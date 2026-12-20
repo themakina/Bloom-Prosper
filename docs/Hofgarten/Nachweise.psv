@@ -561,6 +561,8 @@ dezimal|Core/Decimals.cs|TalTests/DecimalTests.cs|Dezimalkern|OK Dezimalumrechnu
 alphadeckung31|Tal/Landscape.cs|Tal/ArtChecks.cs|Maskenspiel|OK ALPHAABDECKUNG ·|MaskCoverageChecks
 ueberstundevorschlag31|TalCore/Roster.cs|TalTests/WorkforceTests.cs|Personalkern|OK PERSONAL Überstunde vorgeschlagen ·|Urge
 zuchtverwerfen31|TalCore/Breeding.cs|TalTests/BreedingTests.cs|Zuchtkern|OK ZÜCHTUNG Verwerfen ·|Discard
+kuerbissaat31|TalCore/Breeding.cs|TalTests/PollinationTests.cs|Bestaeubungskern|OK KÜRBISSAAT ·|Fruits
+bluehplan31|TalCore/Breeding.cs|TalTests/PollinationTests.cs|Bestaeubungskern|OK BLÜHPLAN ·|Timing
 zuchtverwerfen3d31|Tal/SeedBankWindow.cs|Tal/BreedingChecks.cs|Zuchtspiel|OK VERWERFEN 3D ·|BreedingChecks
 zuchtansehen31|TalCore/Breeding.cs|TalTests/BreedingTests.cs|Zuchtkern|OK ZÜCHTUNG Ansehen ·|Standing
 zuchtansehen3d31|Tal/SeedBankWindow.cs|Tal/BreedingChecks.cs|Zuchtspiel|OK ANSEHEN 3D ·|BreedingChecks
@@ -984,6 +986,11 @@ faltschatten|TalCore/Microclimate.cs|TalTests/HabitatTests.cs|Faltschatten|OK FA
 mastboee|TalCore/Airflow.cs|TalTests/HabitatTests.cs|Mastboee|OK MASTWIND ·|MastByCorner
 boeenmoment|TalCore/ChairFinish.cs|TalTests/ChairFinishTests.cs|Boeenmoment|OK SCHIRMLAST ·|WindPressure
 schirmgriff|Tal/Planner.cs|Tal/ChairChecks.cs|Schirmgriff|OK KLAPPSCHIRM 3D ·|GardenParasolChecks
+teichdosis|TalCore/PondCare.cs|TalTests/FishingTests.cs|Teichdosis|OK TEICHFUTTER ·|Dosing
+teichluft|TalCore/PondCare.cs|TalTests/FishingTests.cs|Teichluft|OK TEICHLUFT ·|Aeration
+teicheis|TalCore/PondCare.cs|TalTests/FishingTests.cs|Teicheis|OK TEICHEIS ·|IceHole
+teichlaub|TalCore/PondCare.cs|TalTests/FishingTests.cs|Teichlaub|OK TEICHLAUB ·|Leaves
+teichpflege3d|Tal/FishingWindow.cs|Tal/FishingChecks.cs|Teichpflegespiel|OK TEICHPFLEGE 3D ·|PondCareChecks
 hofuebergabesperre|TalCore/FarmTakeover.cs|TalTests/TakeoverTests.cs|Hofuebergabekern|OK HOFUEBERGABE SPERREN ·|Blocks
 hofuebergabebilanz|TalCore/FarmTakeover.cs|TalTests/TakeoverTests.cs|Hofuebergabekern|OK HOFUEBERGABE BESTAETIGUNG ·|Confirm
 hofuebergabestand|TalCore/FarmTakeover.cs|TalTests/TakeoverTests.cs|Hofuebergabekern|OK HOFUEBERGABE SPIELSTAND ·|Manipulated

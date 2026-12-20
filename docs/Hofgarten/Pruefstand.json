@@ -1726,12 +1726,28 @@
       "supplement": [
         "Stallpflege-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "5adb4125e62bb38ad6efd9d691eb79c0882ed208e2aef07cbfbcef7f4b3b0466",
+      "results": "9a2a2e71ef543c44f3df81d5b4307554fdb64e723f761b47af134f1a4146cccd",
+      "supplement": [
+        "Abfuellen-Linux.txt"
+      ]
+    },
+    {
+      "platform": "Linux",
+      "code": "411fc917ecde8cc1c7005296cdee37dfeaedc1fff051db92a6514f2d37792592",
+      "results": "993f3d3eaa9156e3ee187e36d091ccacda261121a8e8bb72e413a2c723fbd79c",
+      "supplement": [
+        "Teichpflege-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "5adb4125e62bb38ad6efd9d691eb79c0882ed208e2aef07cbfbcef7f4b3b0466",
-  "results": "9a2a2e71ef543c44f3df81d5b4307554fdb64e723f761b47af134f1a4146cccd",
+  "code": "59daa893c99dec68de189a50058be7f1b358d17e4b7f2c1bc8d494f8d4093cf5",
+  "results": "91f58fc89305eb13abe69b98dd11aff01aa4c9c7228df8a998eb686c2ee8d5c1",
   "supplement": [
-    "Abfuellen-Linux.txt"
+    "Kuerbissaat-Linux.txt"
   ]
 }

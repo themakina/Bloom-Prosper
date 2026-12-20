@@ -77,8 +77,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             !d.Stars.All(Atlas.Names.ContainsKey)||d.Notes.Any(n=>!Atlas.Names.ContainsKey(n.Key)||n.Value!=SafeNote(n.Value)||n.Value.Length==0)||  // ↳ Ergänzt die Bedingung d.Since<1||d.Since>s.Farm.Day||d.Stars…
             d.Picks.Any(x=>!Atlas.Profiles.ContainsKey(x.Key)||x.Value.Last<d.Since||x.Value.Last>s.Farm.Day||  // ↳ Ruft d.Picks.Any auf
                 x.Value.Best is <0 or >2||x.Value.Rounds<1||x.Value.Units<x.Value.Rounds||x.Value.Units>s.Farm.Collection.GetValueOrDefault(x.Key))||  // ↳ Ergänzt die Argumente von d.Picks.Any
-            d.OwnSeeds.Any(x=>!SeedCrop(x.Key)||x.Value<1))throw new InvalidDataException("Gartenbuch beschädigt.");  // ↳ Ruft d.OwnSeeds.Any auf
-        foreach(var t in s.Farm.Tiles)if(t.Ripening!=0&&(!SeedCrop(t.Crop)||t.Ripening is <1 or >2||  // ↳ Verarbeitet jedes t aus s.Farm.Tiles
+            d.OwnSeeds.Any(x=>!BreedCrop(x.Key)||x.Value<1))throw new InvalidDataException("Gartenbuch beschädigt.");  // ↳ Eigene Saat gibt es von Hülsen und von gekennzeichneten Kürbisfrüchten.
+        foreach(var t in s.Farm.Tiles)if(t.Ripening!=0&&(!SeedCrop(t.Crop)&&!FruitSeedBed(s,t)||t.Ripening is <1 or >2||  // ↳ Nachreife gibt es bei Hülsen und bei Kürbis mit gekennzeichneter Frucht.
             t.Age!=Content.Goods[t.Crop].Days))throw new InvalidDataException("Ungültige Samenreife.");  // ↳ Verknüpft die Teilausdrücke mit !=
     }  // ↳ Ende von CheckDiary
     public CropBudget PlanHarvest(string key,int density){  // ↳ Definiert PlanHarvest mit Rückgabetyp CropBudget
@@ -139,7 +139,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     }  // ↳ Ende von Outlook
     void UpdateGarden(){  // ↳ Definiert die Aktion UpdateGarden
         foreach(var t in F.Tiles)  // ↳ Verarbeitet jedes t aus F.Tiles
-            if(t.Ready&&SeedCrop(t.Crop))t.Ripening=Math.Min(2,t.Ripening+1);  // ↳ Setzt t.Ripening auf den kleineren Wert aus (2,t.Ripening+1), falls t.Ready&&SeedCrop(t.Crop)
+            if(t.Ready&&SeedRipening(t))t.Ripening=Math.Min(2,t.Ripening+1);  // ↳ Hülsen und gekennzeichnete Kürbisfrüchte reifen zwei Nächte für die Saat nach.
         int warnings=0;  // ↳ Initialisiert warnings mit 0
         var stressed=Locations().Where(x=>x.Site.Stress).Select(x=>x.Bed.Id).ToHashSet();  // ↳ Initialisiert stressed mit Locations().Where(x=>x.Site.Stress).Select…
         if(Diary.SiteEffects&&S.Water.Quality is {} q)  // ↳ Führt den Zweig aus, wenn Diary.SiteEffects&&S.Water.Quality is {}…
@@ -165,9 +165,9 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     }  // ↳ Ende von Locations
 
     public static bool SeedCrop(string key)=>key is "pea" or "bean";  // ↳ SeedCrop liefert key is "pea" or "bean"
-    internal bool CrossProtected(Tile t)=>SeedCrop(t.Crop)&&PollenOf(t)!=null;  // ↳ Nur die bestäubte Mutter trägt die Kreuzung, der Pollenspender bleibt frei.
+    internal bool CrossProtected(Tile t)=>SeedCrop(t.Crop)&&PollenOf(t)!=null||FruitSeedBed(t)&&t.RemainingCrop==0;  // ↳ Nur die bestäubte Mutter trägt die Kreuzung, beim Kürbis jede gekennzeichnete Frucht.
     public BedHarvest HarvestInfo(Tile t){  // ↳ Liest Ertrag und Zuchtzustand beim Aufruf erneut, auch nach Abbruch und Laden.
-        int units=Game.HarvestUnits(t),nights=NightsToRipe(t)+(SeedCrop(t.Crop)?2-t.Ripening:0);  // ↳ Die beiden Saatnächte beginnen erst nach der Erntereife.
+        int units=Game.HarvestUnits(t),nights=NightsToRipe(t)+(SeedRipening(t)?2-t.Ripening:0);  // ↳ Die beiden Saatnächte beginnen erst nach der Erntereife.
         if(!CrossProtected(t))return new(units,false,nights,t.Crop==""?"Hier wächst nichts.":t.Ready?"":Unripe(t));  // ↳ Handelsware und unbestäubte Pflanzen erfordern keine Freigabe.
         string when=nights>1?$"Saatreife frühestens in {nights} Nächten.":nights==1?"Noch eine Nacht bis zur Saatreife.":  // ↳ Wachstum vor der Frischernte kann sich verzögern.
             CanSaveSeed(t) is {Ok:false} block?block.Message:"Jetzt Saat gewinnen.";  // ↳ Neben dem Saatlager kann auch das Zuchtbuch die Gewinnung sperren.
@@ -188,7 +188,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         }  // ↳ Alle noch verfügbaren Kreuzungen sind berücksichtigt.
         return blocked??(dam==null?null:new StartStep(StartStage.Grow,"","Kreuzung für Saat stehen lassen",HarvestInfo(dam).Reason,dam.Id));  // ↳ Erst wenn keine Kreuzung ausgereift ist, bleiben Reifenächte abzuwarten.
     }  // ↳ Ende des Zuchthinweises.
-    internal bool SeedReady(Tile t)=>t.RemainingCrop==0&&SeedCrop(t.Crop)&&t.Ready&&t.Ripening==2&&F.Seeds[t.Crop]<100_000_000;  // ↳ SeedReady liefert t.RemainingCrop==0&&SeedCrop(t.Crop)&&t…
+    internal bool SeedReady(Tile t)=>t.RemainingCrop==0&&SeedRipening(t)&&t.Ready&&t.Ripening==2&&F.Seeds[t.Crop]<100_000_000;  // ↳ Gilt für Hülsen und für Kürbis mit gekennzeichneter Frucht.
     // The seed carrier gives as many portions as it would have borne units.
     // Each run is one family: a new line, or more seed of a line that breeds true.
     static void ClearPlant(Tile t){  // ↳ Definiert die Aktion ClearPlant
@@ -199,15 +199,13 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 
     Result TakeSeed(Tile t){  // ↳ Definiert TakeSeed mit Rückgabetyp Result
         if(!SeedReady(t))return No("Kein ausgereiftes Saatgut.");  // ↳ Meldet die Ablehnung „Kein ausgereiftes Saatgut.“, falls !SeedReady(t)
+        if(FruitSeedBed(t))return OpenFruits(t);  // ↳ Kürbis gibt je gekennzeichneter Frucht einen eigenen Posten (BP-038.20).
         if(!BookRoom(true))return No(BookFull);  // ↳ Ruft No mit BookFull auf, falls !BookRoom(true)
         string key=t.Crop;  // ↳ Initialisiert key mit t.Crop
         int portions=Math.Min(SeedPortions(t),100_000_000-F.Seeds[key]);  // ↳ Initialisiert portions mit den kleineren Wert aus (SeedPortions(t),100_000_000-F.Seeds[key])
         var choice=Selecting(t);  // ↳ Initialisiert choice mit Selecting(t)
         int pool=SelectionPool;  // ↳ Initialisiert pool mit SelectionPool
-        if(Diary.Trials?.OpenAt(t.Id) is {} trial){  // ↳ Führt den Zweig aus, wenn Diary.Trials?.OpenAt(t.Id) is {} trial
-            EndTrial(trial.Number);  // ↳ Ruft EndTrial mit trial.Number auf
-            AddNotice("Saatgut statt Ernte · Vergleich ohne Frischergebnis archiviert.",BulletinKind.Harvest,t.Id,"trial");  // ↳ Ruft AddNotice auf
-        }  // ↳ Ende von Bedingung Diary.Trials?.OpenAt(t.Id) is {}…
+        SeedTrialEnds(t);  // ↳ Ein laufender Beetvergleich endet ohne Frischergebnis.
         int mother=History(t)?.Line??0;  // ↳ Initialisiert mother mit History(t)?.Line oder ersatzweise 0
         var line=Progeny(t,pool,out bool fresh);  // ↳ Initialisiert line mit Progeny(t,pool,out bool fresh)
         int grade=RememberSeed(t);  // ↳ Initialisiert grade mit RememberSeed(t)
@@ -226,4 +224,10 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             line.Id==mother?$"Sortenecht nachgezogen · {StrainName(line)}":$"Weitere Saat für {StrainName(line)}";  // ↳ Verknüpft die Teilausdrücke mit ==
         return Yes($"{Content.Goods[key].Name} · {Portions(portions)} gewonnen, Beet geräumt. {family}.");  // ↳ Ruft Yes auf
     }  // ↳ Ende von TakeSeed
+    // Saat statt Ernte beendet einen laufenden Beetvergleich ohne Frischergebnis.
+    void SeedTrialEnds(Tile t){  // ↳ Gemeinsam für Hülsen und geöffnete Kürbisfrüchte.
+        if(Diary.Trials?.OpenAt(t.Id) is not {} trial)return;  // ↳ Ohne laufenden Vergleich ändert sich nichts.
+        EndTrial(trial.Number);  // ↳ Ruft EndTrial mit trial.Number auf
+        AddNotice("Saatgut statt Ernte · Vergleich ohne Frischergebnis archiviert.",BulletinKind.Harvest,t.Id,"trial");  // ↳ Ruft AddNotice auf
+    }  // ↳ Ende von SeedTrialEnds
 }  // ↳ Ende von Valley

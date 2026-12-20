@@ -578,9 +578,9 @@ BP-035.53	Spielrasen für den Durchgang freigeben	lifecycle	Bloom Lifecycle	Gepl
 BP-036.02	Vom Sortennamen zur Saat der Grundkultur	botany	Bloom Botany	Kein Modellauftrag	–
 BP-038.18	Unterlage und Tomatensorte getrennt weiterführen	genetics	Bloom Genetics	Geplant	–
 BP-038.19	Feuerbohnenblüten vor Fremdpollen schützen	genetics	Bloom Genetics	Geplant	–
-BP-038.20	Kürbissaat je Mutterfrucht getrennt gewinnen	genetics	Bloom Genetics	Geplant	–
+BP-038.20	Kürbissaat je Mutterfrucht getrennt gewinnen	genetics	Bloom Genetics	Kein Modellauftrag	–
 BP-038.21	Paprikalinien anhand von Geschwistergruppen auswählen	genetics	Bloom Genetics	Geplant	–
-BP-038.22	Blütezeiten von Stangenbohnen für eine Kreuzung abstimmen	genetics	Bloom Genetics	Geplant	–
+BP-038.22	Blütezeiten von Stangenbohnen für eine Kreuzung abstimmen	genetics	Bloom Genetics	Kein Modellauftrag	–
 BP-038.23	Zuckererbsen in eine Elternlinie zurückkreuzen	genetics	Bloom Genetics	Geplant	–
 BP-038.24	Buschbohnensaat mit einer Stichprobe testen	genetics	Bloom Genetics	Geplant	–
 BP-038.25	Buschbohnen als getrennte Sicherheitsreserve lagern	genetics	Bloom Genetics	Geplant	–
@@ -675,12 +675,12 @@ BP-047.02	Teichgrund gegen Steine polstern	population	Bloom Population	Geplant	�
 BP-047.03	Ein Leck in der Teichfolie flicken	population	Bloom Population	Geplant	–
 BP-047.04	Ufer bis zum Anwachsen befestigen	population	Bloom Population	Geplant	–
 BP-047.05	Pflanzkörbe nach Wassertiefe versetzen	population	Bloom Population	Geplant	–
-BP-047.06	Laub vor dem Absinken abschöpfen	population	Bloom Population	Geplant	–
+BP-047.06	Laub vor dem Absinken abschöpfen	population	Bloom Population	Kein Modellauftrag	–
 BP-047.07	Oberflächenreiniger in Windrichtung setzen	population	Bloom Population	Geplant	–
 BP-047.08	Schlamm nur abschnittsweise absaugen	population	Bloom Population	Geplant	–
-BP-047.09	Warme Nächte mit Belüftung überbrücken	population	Bloom Population	Geplant	–
-BP-047.10	Gasaustausch unter der Eisdecke erhalten	population	Bloom Population	Geplant	–
-BP-047.11	Futter nach Wassertemperatur dosieren	population	Bloom Population	Geplant	–
+BP-047.09	Warme Nächte mit Belüftung überbrücken	population	Bloom Population	Kein Modellauftrag	–
+BP-047.10	Gasaustausch unter der Eisdecke erhalten	population	Bloom Population	Kein Modellauftrag	–
+BP-047.11	Futter nach Wassertemperatur dosieren	population	Bloom Population	Kein Modellauftrag	–
 BP-048.03	Futterreste in der Wurmkiste prüfen	recycling	Reststoffe	Geplant	–
 BP-048.04	Herbstlaub zwischen Winterquartier und Rotte aufteilen	recycling	Reststoffe	Geplant	–
 BP-048.05	Reifen Kompost direkt in die Schubkarre sieben	recycling	Reststoffe	Geplant	–
