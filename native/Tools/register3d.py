@@ -275,9 +275,12 @@ LOG.update(Hoflebenspiel='Gartenleben-Linux')  # ↳ Bindet das Tierverhalten un
 PROBE_TYPES.update(Hoflebenspiel='Spiel')  # ↳ Kennzeichnet die tatsächlich im Client nachgespielten Abläufe.
 EVIDENCE.update(Hoflebenspiel='Wildbienen und Kreditregeln im Linux-Spiel')  # ↳ Nennt die im Protokoll geprüften Entscheidungen.
 
-LOG.update(Kochspiel='Kochplan-Linux')  # ↳ Bindet die Küchenproben an den geprüften Hof.
+LOG.update(Kochspiel='Abfuellen-Linux')  # ↳ Herd, Rezeptprüfung und Kochplan wurden mit dem Abfüllen geändert und im selben Lauf erneut geprüft.
 PROBE_TYPES.update(Kochspiel='Spiel')  # ↳ Verweist auf die im Client ausgeführten Arbeitsschritte.
 EVIDENCE.update(Kochspiel='Gemeinsame Zutaten und eigene Obsternte im Linux-Spiel')  # ↳ Beschreibt die beiden neuen Abläufe am Herd.
+LOG.update(Abfuellkern='Abfuellen-Linux', Abfuellspiel='Abfuellen-Linux')  # ↳ Kern und Bedienwege des Abfüllens im selben Linux-Lauf.
+PROBE_TYPES.update(Abfuellkern='Kern', Abfuellspiel='Spiel')  # ↳ Trennt die Kernproben von der Bedienprobe in der Küche.
+EVIDENCE.update(Abfuellkern='Glasheber, Einmachtrichter, Flaschenbürste und Preisschutz im Spielkern', Abfuellspiel='Zubehörkauf, Abkühlfläche, Restglas und Bürstgang über die Küchenansicht')  # ↳ Beschreibt die belegten Teilfunktionen BP-070.04 bis 070.06.
 
 LOG.update(Pflanzspiel='Pflanzplatz-Linux')  # ↳ Bindet die Bedienprobe an den geprüften Hof.
 PROBE_TYPES.update(Pflanzspiel='Spiel')  # ↳ Kennzeichnet den Weg über die Beetkarte im Client.
@@ -773,6 +776,10 @@ LOG.update(Wetterstationkern="Wetterstation-Linux", Wetterstationspiel="Wetterst
 PROBE_TYPES.update(Wetterstationkern="Kern", Wetterstationspiel="Spiel")  # ↳ Trennt Ansage, Messung und Buchung von der Bedienprobe.
 EVIDENCE.update(Wetterstationkern="Talprognose, Kauf, Messung, Umstellen, Laden und Gegenproben im Linux-Kern", Wetterstationspiel="Hofübersicht, Fenster, Kauf, Standortwahl, Talbote und Hofsuche im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang beider Prüfarten.
 
+# BP-047.06, 047.09, 047.10 und 047.11: Teichpflege. Kern und Teichfenster stammen aus demselben vollständigen Linux-Lauf.
+LOG.update(Teichdosis="Teichpflege-Linux", Teichluft="Teichpflege-Linux", Teicheis="Teichpflege-Linux", Teichlaub="Teichpflege-Linux", Teichpflegespiel="Teichpflege-Linux")  # ↳ Alle fünf Belege gehören zum Lauf der Teichpflege.
+PROBE_TYPES.update(Teichdosis="Kern", Teichluft="Kern", Teicheis="Kern", Teichlaub="Kern", Teichpflegespiel="Spiel")  # ↳ Trennt die Teichrechnung im Kern von der Bedienprobe im Teichfenster.
+EVIDENCE.update(Teichdosis="Messung, empfohlene Gabe, Reste und Wasserqualität bei 10 und 22 Grad, Sperren, Angebot und Laden im Linux-Kern", Teichluft="Zwei warme Nächte mit und ohne Belüfter, Teichstrom in der Kostenstelle, Verlust ohne Belüftung, leere Kasse und Laden im Linux-Kern", Teicheis="Erste Eisnacht, Winterstrom, offene Stelle, Zufrieren ohne Strom und Laden im Linux-Kern", Teichlaub="Laub aus dem Wind, Reichweite des Keschers, Ablage am Ufer, Schlamm nach dem Absinken, Gegenproben und Laden im Linux-Kern", Teichpflegespiel="Pflege und Technik im Teichfenster mit Messung, Regler, Laub am Steg, Gerätekauf, Sperre ohne Geld, Nacht mit Belüfter und Laden bei 120 Prozent Schrift im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang der fünf Prüfarten.
 LOG.update(Klangkern="Arbeitstoene-Linux", Klangspiel="Arbeitstoene-Linux")  # ↳ Bindet Hörmodell, Klangerzeugung und die Klangproben im Client an den Lauf mit Arbeitstönen, Brunnen und Windpfeifen.
 
 LOG.update(Hofuebergabekern="Hofuebergabe-Linux", Hofuebergabespiel="Hofuebergabe-Linux")  # ↳ Kern und Hofkasse der Hofübergabe stammen aus demselben Lauf.
