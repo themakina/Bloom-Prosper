@@ -874,6 +874,10 @@ Erst **Auftrag** schickt deine Figur los. Bis zum Abschluss ist **Stopp** kosten
 
 **Hilfe → Lernwege → Mehrere Regale in einem Gang** begleitet dich bei einem größeren Einkauf. Lege die Artikel im Katalog auf die Liste. Mit **Liste speichern & Route ansehen** kommst du zur Wagenstation. Wähle einen passenden Wagen und prüfe das Ausgabenlimit. Über **Rest prüfen** siehst du, was fehlt. Ziehe wichtige Artikel in der Liste nach vorn oder nimm zuerst eine Teilmenge mit.
 
+**Im Pflanzenpavillon** siehst du beim Blick aufs Regal, wie viele Pflanzen noch da sind. „Erwartet +1 · Tag 4“ bedeutet, dass der Markt an Tag 4 mit einer weiteren Pflanze rechnet. Die Lieferung kann sich verzögern. Was bereits in deinem Wagen liegt, bleibt für dich reserviert.
+
+**Welcher Wagen reicht?** Prüfe an der Wagenstation Gewicht und Volumen. In den Einkaufswagen passen zum Beispiel 14 Beutel Kompost und fünf Portionen Erbsensaat. Für die sechste Portion brauchst du einen größeren Wagen. Für den Heimweg gilt die Tragkraft deiner Figur oder ihrer Transporthilfe.
+
 **An der Kasse** · Ein Stopp beendet den Rundgang, die eingepackte Ware bleibt im Wagen. Über **Route** kannst du weitergehen. Bestätige den Einkauf an der Kasse, prüfe an der **Ausgabe** Gewicht und Fahrt und lade die Ware ein. Bei mehreren Fahrten kannst du nach jeder Entladung am Hof genau die schon gelieferten Artikel verwenden. Die übrigen bezahlten Packungen warten an der Ausgabe. Prüfe dort im Beleg die Mengen an der Rampe, unterwegs und am Hof. Über **F1 → Begriffe** kannst du Fachwörter nachschlagen.
 
 **Alternativen** · Über **Handel → Fachmarkt** kannst du weiterhin direkt bestellen. Bei der Direktbestellung holst du die Ware am Dorfplatz ab. Einkäufe aus dem Marktwagen warten dagegen an der Ausgabe im Fachmarkt. Für einen Kübel oder Apfeljungbaum wählst du nach der Lieferung **Am Hof → Im Garten platzieren**. Für Baumaterialien findest du die Bedarfsliste unter **Bauen → Eigenbau**.
