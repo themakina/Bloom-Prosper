@@ -107,7 +107,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Row("Davon in die Sammelbox",r.Recovered+" Stück",405,Milk);  // ↳ Ruft Row auf
         DrawLine(new(190,438),new(565,438),Slate,1.5f);  // ↳ Ruft DrawLine auf
         Row("Strombedarf",Kwh(r.Demand),474,Milk);  // ↳ Ruft Row auf
-        Row("Davon vom Dach",Kwh(r.Sun),512,Milk);  // ↳ Ruft Row auf
+        Row("Davon Eigenstrom",Kwh(r.Sun),512,Milk);  // ↳ Eigenstrom umfasst das Dach und den gespeicherten Überschuss früherer Tage.
         Row("Stromkosten",Euro.Show(r.Cost),552,Ochre);  // ↳ Ruft Row auf
         Hint(r.Denied>0?$"{r.Denied} Kühlorte fallen wegen Kostenlimit oder fehlendem Geld aus.":V.Busy?"Laufende Aufträge können Bestände und Kosten bis Mitternacht noch ändern.":"Die Vorschau gilt für den aktuellen Bestand und die heutigen Stromlimits.",170,627,418,r.Denied>0?Rust:Fade,17,22);  // ↳ Ruft Hint auf
         Button(169,717,202,49,"Kühltechnik",()=>OpenFreight(1),false);  // ↳ Bietet „Kühltechnik“ als Aktion an

@@ -274,7 +274,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 "Jedes Beet steht einmal im Plan. Es zählt die nächste Ernte. Fehlendes Wasser oder eine Wachstumspause können den Termin verschieben.");  // ↳ Verhindert eine Verwechslung der Prognose mit einer fest zugesagten Lieferung.
         if(key=="cool")  // ↳ Unterscheidet sofort bezahlte Schuppentechnik vom Einkauf einzelner Bauteile.
             return ($"Pro Schuppenfeld passt eine Kühlzelle für {Euro.Show(Valley.Cooler.Price)}. Ein Solardach für {Euro.Show(Valley.Cooler.Solar)} setzt eine Zelle voraus.",  // ↳ Bezieht die Preise aus denselben Vorgaben wie der Kauf.
-                "Der Einbau erfolgt sofort, ohne zusätzliche Bauteile. Das Dach senkt den Netzbedarf bei Sonne. Ein knappes Stromlimit kann die Kühlung stoppen.");  // ↳ Erklärt Einbau und laufendes Stromrisiko.
+                $"Der Einbau erfolgt sofort. Der Speicher für {Euro.Show(Valley.Cooler.Battery)} lädt am Solardach. Halte die Reserve oder nutze sie vor dem Netz. Bei zu knappem Limit bleibt die Kühlung aus.");  // ↳ Sofortiger Kauf und Wahl der Versorgung vor der Tagesabrechnung.
         if(key=="construction"&&App.Target is {Kind:"yard"}&&App.Panel is "info" or "context")  // ↳ Verweist für eine bestehende Baustelle auf den zugehörigen Bedarf.
             return ("Öffne den Bauvergleich. Nächster Schritt zeigt die Packungen für eine Montage. Unter Gesamter Rest siehst du alle fehlenden Teile.",  // ↳ Unterscheidet Arbeitsgang und vollständiges Gebäude.
                 "Bezahlt ist noch nicht geliefert. Bring die Teile zum Bauplatz. Erst die letzte Montage macht das Gebäude nutzbar.");  // ↳ Erklärt die getrennten Schritte zwischen Einkauf und Nutzung.

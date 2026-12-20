@@ -182,6 +182,90 @@ public static class EnterpriseTests  // ↳ Definiert die Klasse EnterpriseTests
         Console.WriteLine($"OK KOSTENRECHNUNG VORRAT · 10 Saatportionen {Euro.Show(ten)} statt {Euro.Show(10*list)} · Geschenk verdünnt auf {Euro.Show(first)} je Aussaat · Fachmarkt {Euro.Show(q.Cost)} erst Vorrat, dann Beet · Eigenverbrauch {Euro.Show(eaten.OwnCost)}");  // ↳ Gibt $"OK KOSTENRECHNUNG VORRAT · 10… aus
     }  // ↳ Ende von Supplies
 
+    static void EarlierCooling(Valley original,int site){  // ↳ Vor der sofortigen Ausbuchung blieben abgebaute Anlagen bis zum Tagesabschluss im Buch.
+        var v=Reload(original);  // ↳ Den Hof mit zwei Solardächern vor dem ersten Speicherkauf abzweigen.
+        Do(v.Finish());Do(v.Finish());  // ↳ Das alte Gerät hat bereits einen Tag Abschreibung.
+        var previous=v.AssetRegister().Where(a=>a.Site==site&&a.Kind=="technik").ToArray();  // ↳ Den Restwert von Zelle und Dach unabhängig von der nächsten Zahlung sichern.
+        Check(previous.Length==2&&previous.All(a=>a.Worn>0),"Alte Kühltechnik mit Abschreibung");  // ↳ Der Neupreis wäre als Abgang falsch.
+        v.S.Flow!.Rooms.Remove(site);v=Reload(v);  // ↳ Früheren Rückbau vor dem Tagesabschluss nachstellen, die alten Anlagenkarten sind noch da.
+        var poor=Reload(v);poor.F.Money=Valley.Cooler.Price-.01m;  // ↳ Ein abgelehnter Wiedereinbau darf die alten Karten noch nicht verändern.
+        var before=ValleyStore.Encode(poor);  // ↳ Kasse und Buch gemeinsam vergleichen.
+        Check(!poor.Install(site).Ok&&before.SequenceEqual(ValleyStore.Encode(poor)),"Vorzeitige Ausbuchung bei fehlendem Cent");  // ↳ Erst die erfolgreiche Montage löst den Abgang aus.
+        decimal cash=v.F.Money,rest=previous.Sum(a=>a.Worth);  // ↳ Für den alten Restwert gibt es keine Erstattung.
+        Do(v.Install(site));v=Reload(v);  // ↳ Am gleichen Tag nur die Zelle ersetzen.
+        Check(v.F.Money==cash-Valley.Cooler.Price&&v.Earnings(1).Disposal==rest&&  // ↳ Die Kasse trägt nur den neuen Kaufpreis.
+            v.AssetRegister().Single(a=>a.Site==site&&a.Kind=="technik") is {Name:"Kühlzelle",Worn:0} fresh&&fresh.Cost==Valley.Cooler.Price,"Alter Rückbau vor Neueinbau");  // ↳ Das alte Dach darf nicht wieder erscheinen.
+        Do(v.Finish());v=Reload(v);  // ↳ Der reguläre Abschluss darf den alten Einbau nicht noch einmal entfernen.
+        Check(v.Earnings(2).Disposal==rest&&v.Cold(site) is {Racks:1,Solar:false,Battery:null},"Abgang im Altstand genau einmal");  // ↳ Nur die neue Zelle bleibt am bisherigen Ort.
+    }  // ↳ Ende der Übernahme eines früheren Rückbaus.
+
+    static void BatteryCards(Valley v,int first,int second){  // ↳ Jeder physische Speicher hat auch nach dem Laden genau eine eigene Karte.
+        int index=v.Books.Assets.FindIndex(a=>a.Name=="Batteriespeicher"&&a.Site==first);  // ↳ Die erste Buchung gehört zu einem bestimmten Schuppen.
+        var card=v.Books.Assets[index];  // ↳ Die zweite Anlage bleibt bei allen Gegenproben eingebaut.
+        Reject(v,w=>w.Cold(first)!.Battery=null,"Anlage ohne Speicher");  // ↳ Die Karte allein genügt nicht.
+        Reject(v,w=>w.Books.Assets.RemoveAt(index),"Speicher ohne Karte");  // ↳ Keine stille Neubewertung eines unvollständigen Buchs.
+        Reject(v,w=>w.Books.Assets.Add(card),"Doppelte Speicherkarte");  // ↳ Die Zahl der Buchungen muss stimmen.
+        Reject(v,w=>w.Books.Assets[index]=card with{Site=second},"Zwei Speicher am selben Ort");  // ↳ Gleiche Gesamtzahl bei falscher Verteilung.
+        Reject(v,w=>w.Books.Assets[index]=card with{Kind="bau"},"Speicher als Gebäude");  // ↳ Die Anlage gehört zur Kühltechnik.
+        Reject(v,w=>w.Books.Assets[index]=card with{Cost=0},"Speicher ohne Anschaffungswert");  // ↳ Der Restwert darf null sein, der Anschaffungspreis nicht.
+        Reject(v,w=>w.Books.Assets[index]=card with{Cost=card.Cost+.001m},"Speicher mit Bruchteil eines Cents");  // ↳ Gebuchte Beträge sind ganze Cent.
+        Reject(v,w=>w.Books.Assets[index]=card with{Day=w.F.Day+1},"Speicher mit künftigem Kaufdatum");  // ↳ Nur Sammelposten erhalten einen späteren Stichtag.
+        Reject(v,w=>w.Books.Assets[index]=card with{Life=card.Life-1},"Unzulässige Speicherdauer");  // ↳ Keine frei verkürzte Abschreibung.
+        var earlier=Reload(v);earlier.Game.SetLength(7);  // ↳ Eine spätere Kalenderänderung verkürzt eine frühere Abschreibung nicht.
+        earlier.Books.Assets[index]=card with{Cost=card.Cost-.01m};  // ↳ Einen abweichenden historischen Kaufwert unabhängig vom heutigen Katalog prüfen.
+        earlier=Reload(earlier);  // ↳ Ein bestehendes Betriebsbuch darf keine neuen Listenpreise erhalten.
+        Check(earlier.Books.Assets[index]==(card with{Cost=card.Cost-.01m}),"Früherer Kaufwert oder Nutzungsdauer überschrieben");  // ↳ Der gespeicherte Wert bleibt erhalten.
+        earlier.F.Day=card.Day+card.Life+1;earlier.Books.Closed=earlier.F.Day-1;  // ↳ Für die reine Buchprüfung den Stichtag auf das Ende der Nutzungsdauer setzen.
+        Check(Valley.ValidCostBook(earlier.S)&&earlier.AssetRegister().Single(a=>a.Site==first&&a.Name=="Batteriespeicher").Worth==0,"Vollständig abgeschriebener Speicher");  // ↳ Das Gerät bleibt auch ohne Restwert zugeordnet.
+        Console.WriteLine("OK AKKUABGLEICH · früherer Rückbau, zwei Standorte, fehlende und doppelte Karten, Kaufwerte und vollständige Abschreibung");  // ↳ Die reine Stichtagsprobe ist kein mehrjähriger Spiellauf.
+    }  // ↳ Ende der gegenseitigen Prüfung von Speicher und Anlagenkarte.
+
+    public static void BatteryAssets(){  // ↳ Dieselbe Anschaffung in Betriebsrechnung und Preisschutz prüfen.
+        const decimal price=39.50m,paidIn=900m;  // ↳ Den erwarteten Preis unabhängig von den Inhaltsdaten festhalten.
+        var v=Valley.Create(263);v.F.Money+=paidIn;  // ↳ Das zusätzliche Prüfgeld bleibt als ungeklärter Betrag sichtbar.
+        int life=8*4*v.F.Options.Length;  // ↳ Acht Spieljahre gelten für die Kühltechnik.
+        int Shed(Cell at){  // ↳ Die beiden Schuppen führen getrennte Anlagenkarten.
+            Do(v.Build("shed",at));int id=v.At(at)!.Id;  // ↳ Erst den eigenen Lagerort schaffen.
+            Do(v.Install(id));return id;  // ↳ Pro Standort zunächst eine Kühlzelle ohne Dach einbauen.
+        }  // ↳ Ende der Standortvorbereitung.
+        int first=Shed(new(4,3)),second=Shed(new(-6,4));  // ↳ Die zweite Kühlzelle darf beim Abbau der ersten nicht verschwinden.
+        var bare=ValleyStore.Encode(v);  // ↳ Ohne Solardach gibt es keine Zahlung und keine Anlage.
+        Check(!v.InstallBattery(first).Ok&&bare.SequenceEqual(ValleyStore.Encode(v)),"Einbau ohne Solardach");  // ↳ Auch die Entscheidung gegen den Einbau ist buchungsfrei.
+        Do(v.Install(first,true));Do(v.Install(second,true));  // ↳ Beide Dächer sind echte separate Anschaffungen.
+        EarlierCooling(v,first);  // ↳ Den alten Abbauzustand ohne Batterie unabhängig vom Neukauf prüfen.
+        var tight=Reload(v);tight.F.Money=price-.01m;  // ↳ Die Preisgrenze auf einer getrennten Kopie prüfen.
+        var shortfall=ValleyStore.Encode(tight);  // ↳ Kein Ausbau für einen Cent zu wenig.
+        Check(!tight.InstallBattery(first).Ok&&shortfall.SequenceEqual(ValleyStore.Encode(tight)),"Teilzahlung für Speicher");  // ↳ Keine Teilbuchung bei zu knapper Kasse.
+        tight.F.Money=price;Do(tight.InstallBattery(first));  // ↳ Der genaue Preis muss ausreichen.
+        Check(tight.F.Money==0&&tight.Cold(first)!.Battery!=null,"Genauer Speicherpreis");  // ↳ Auf dem Schuppen ist ein Speicher vorhanden.
+        decimal cash=v.F.Money,construction=v.F.Log.Expense["Hofausbau"],invested=v.Earnings(1).Invested;  // ↳ Vorherige Bauausgaben nicht der Batterie zurechnen.
+        Do(v.InstallBattery(first));  // ↳ Genau ein Speicher am ersten Standort.
+        Check(v.Cold(first)!.Battery!=null&&v.Cold(second)!.Battery==null&&v.F.Money==cash-price&&  // ↳ Die zweite Zelle bleibt unverändert.
+            v.F.Log.Expense["Hofausbau"]==construction+price&&v.Earnings(1) is {Result:0,Running.Length:0} today&&today.Invested==invested+price,"Speicherkauf als Investition");  // ↳ Der Kauf mindert die Kasse, ohne laufenden Aufwand zu verursachen.
+        var once=ValleyStore.Encode(v);  // ↳ Der zweite Klick am selben Dach darf keine Wirkung haben.
+        Check(!v.InstallBattery(first).Ok&&once.SequenceEqual(ValleyStore.Encode(v)),"Doppelter Kauf am selben Schuppen");  // ↳ Weder Kasse noch Anlage noch Ladestand ändern sich.
+        Do(v.InstallBattery(second));v=Reload(v);Audit(v,paidIn);  // ↳ Ein zweites Dach erlaubt einen eigenen Speicher.
+        BatteryCards(v,first,second);  // ↳ Die beiden Einbauorte getrennt mit ihren Anlagenkarten abgleichen.
+        var cards=v.AssetRegister().Where(a=>a.Name=="Batteriespeicher").ToArray();  // ↳ Die Karten nicht mit den Solardächern zusammenfassen.
+        Check(cards.Length==2&&cards.All(a=>a.Kind=="technik"&&a.Cost==price&&a.Life==life&&a.Worn==0&&a.Day==1)&&  // ↳ Jede Karte beginnt mit dem eigenen Kaufpreis.
+            cards.Select(a=>a.Site).Order().SequenceEqual(new[]{first,second}.Order())&&v.F.Money==cash-2*price,"Zwei getrennte Speicheranlagen");  // ↳ Der Standort bleibt nach dem Laden erhalten.
+        Do(v.Finish());Do(v.Finish());v=Reload(v);Audit(v,paidIn);  // ↳ Erst der auf den Kauf folgende Tag zählt für die Abschreibung.
+        decimal wear=decimal.Round(price/life,2,MidpointRounding.AwayFromZero);  // ↳ Einen Tag separat auf ganze Cent runden.
+        Check(v.AssetRegister().Count(a=>a.Name=="Batteriespeicher"&&a.Worn==wear&&a.Worth==price-wear)==2,"Erste Abschreibung der Speicher");  // ↳ Für beide Anlagen gilt dieselbe Nutzungsdauer.
+        var adopted=Reload(v);adopted.S.Books=null;  // ↳ Den Eröffnungsbestand ohne vorhandenes Betriebsbuch getrennt prüfen.
+        adopted=ValleyStore.Decode(ValleyStore.Encode(adopted));Audit(adopted);  // ↳ Bestehende Geräte übernehmen, ohne sie erneut zu bezahlen.
+        Check(adopted.F.Money==v.F.Money&&adopted.Earnings(1).Invested==0&&new[]{first,second}.All(id=>  // ↳ Keine erneute Investition am Übernahmetag.
+            adopted.AssetRegister().Single(a=>a.Site==id&&a.Name=="Batteriespeicher") is {Kind:"technik",Worn:0} asset&&asset.Cost==price&&asset.Day==adopted.F.Day),"Speicher im Anfangsbestand");  // ↳ Ohne Anschaffungsdatum gelten die Regeln der übrigen Kühltechnik.
+        var list=v.AssetRegister();cash=v.F.Money;  // ↳ Den bisherigen Restwert unmittelbar vor dem Abbau sichern.
+        decimal rest=list.Where(a=>a.Site==first&&a.Kind=="technik").Sum(a=>a.Worth);  // ↳ Kühlzelle, Dach und Speicher gehören zum ersten Standort.
+        Do(v.StripCold(first));v=Reload(v);Audit(v,paidIn);  // ↳ Ausbuchung ohne Erstattung noch vor dem Tageswechsel.
+        Check(v.F.Money==cash&&v.Earnings(1).Disposal==rest&&v.AssetRegister().SequenceEqual(list.Where(a=>a.Site!=first||a.Kind!="technik")),"Nur abgebaute Technik ausbuchen");  // ↳ Gebäude und zweiter Standort bleiben vollständig erhalten.
+        Do(v.Install(first));Do(v.Finish());v=Reload(v);Audit(v,paidIn);  // ↳ Ein Neueinbau am selben Tag darf keine entfernte Technik wiederbeleben.
+        Check(v.Earnings(2).Disposal==rest&&v.AssetRegister().Single(a=>a.Site==first&&a.Kind=="technik").Cost==Valley.Cooler.Price&&  // ↳ Kein doppelter Abgang beim Tagesabschluss.
+            v.AssetRegister().Single(a=>a.Name=="Batteriespeicher").Site==second,"Neue Zelle ohne altes Dach und ohne alten Speicher");  // ↳ Nur der zweite Speicher bleibt bestehen.
+        Console.WriteLine("OK AKKUANLAGE · 39,50 € je Speicher, zwei Schuppen, Preisgrenze, Kauf und Anfangsbestand, Abschreibung, Abbau und Neueinbau mit Laden");  // ↳ Die Betriebsprobe getrennt von Stromverbrauch und Netzausfall ausweisen.
+    }  // ↳ Ende der Speicherbilanz.
+
     // Buildings and equipment are assets. They wear day by day and leave the books when removed.
     static Valley Assets(){  // ↳ Definiert Assets mit Rückgabetyp Valley
         var v=Valley.Create(263);  // ↳ Initialisiert v mit Valley.Create(263)
@@ -1363,6 +1447,7 @@ public static class EnterpriseTests  // ↳ Definiert die Klasse EnterpriseTests
         FirstRadish();  // ↳ Ruft FirstRadish auf
         Twin();  // ↳ Ruft Twin auf
         Supplies();  // ↳ Ruft Supplies auf
+        BatteryAssets();  // ↳ Kauf, Übernahme und Ausbuchung von Batteriespeichern prüfen.
         Adoption(Assets());  // ↳ Ruft Adoption mit Assets() auf
         Labour();  // ↳ Ruft Labour auf
         Staff();  // ↳ Ruft Staff auf

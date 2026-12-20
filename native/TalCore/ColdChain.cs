@@ -23,17 +23,38 @@ public sealed class Logistics  // ↳ Definiert die Klasse Logistics
     public decimal Paid,Energy,SelfUsed,Turnover;  // ↳ Legt Paid, Energy, SelfUsed, Turnover vom Typ decimal an
     public int Sales,Transfers,Lost;  // ↳ Legt Sales, Transfers, Lost vom Typ int an
 }  // ↳ Ende von Logistics
+public sealed class SolarBuffer  // ↳ Jeder Speicher gehört genau einem Schuppen und startet leer.
+{  // ↳ Die Ladung bezeichnet bereits nutzbare Energie nach dem Ladeverlust.
+    public decimal Charge;  // ↳ Verfügbare Kilowattstunden in Hundertsteln.
+    public bool Hold;  // ↳ Halten erlaubt das Laden, sperrt aber jede Entnahme.
+}  // ↳ Ende des gespeicherten Zustands.
 public sealed class ColdRoom  // ↳ Definiert die Klasse ColdRoom
 {  // ↳ Beginn von ColdRoom
     public int Racks,Mode=1,Ceiling=200;  // ↳ Legt Racks, Mode, Ceiling vom Typ int an
     public bool Solar;  // ↳ Legt Solar vom Typ bool an
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]  // ↳ Der Grundzustand behält das Format der bisherigen Kühltechnik.
+    public SolarBuffer? Battery;  // ↳ Ohne ausdrücklichen Kauf bleibt das Dach ein reiner Direktversorger.
     public decimal Paid;  // ↳ Legt Paid vom Typ decimal an
     public int ExtraDays;  // ↳ Legt ExtraDays vom Typ int an
 }  // ↳ Ende von ColdRoom
-public sealed record EnergyDay(int Day,decimal Usage,decimal Solar,decimal Cost,int Extra,int Stopped);  // ↳ Definiert den Datensatz EnergyDay
+public sealed record EnergyDay(int Day,decimal Usage,decimal Solar,decimal Cost,int Extra,int Stopped)  // ↳ Solar zählt den gesamten verbrauchten Eigenstrom, einschließlich früher gespeicherter Energie.
+{  // ↳ Die Zählung erfolgt ausschließlich bei Verbrauch.
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]  // ↳ In bisherigen Tageswerten gab es keine Entladung.
+    public decimal FromBattery {get;init;}  // ↳ Dieser Anteil ist in Solar schon enthalten.
+}  // ↳ Ende des Tageszählers.
+public readonly record struct SolarIntake(decimal Stored,decimal Loss,decimal Unused)  // ↳ Die drei Anteile ergeben gemeinsam den verfügbaren Überschuss.
+{  // ↳ Die Vorschau dient dem Vergleich mit dem Kaufpreis und bucht nichts.
+    public decimal GridValue=>Euro.Round(Stored*Valley.Cooler.Tariff);  // ↳ Vergleichswert eines gleich großen Netzbezugs beim aktuellen Tarif, kein Verkaufserlös.
+}  // ↳ Ende der Ladebilanz.
 public sealed record NightQuote(int Site,int Eligible,decimal Load,decimal Sun,decimal Cost,int Extra,bool Enabled,string Reason)  // ↳ Definiert den Datensatz NightQuote
 {  // ↳ Beginn von NightQuote
-    public decimal Grid=>Load-Sun;  // ↳ Grid liefert Load-Sun
+    public decimal Production {get;init;}  // ↳ Nutzbarer Ertrag des Solardachs über den ganzen Tag.
+    public decimal Discharge {get;init;}  // ↳ Nötige Entnahme bei laufender Zelle, wie beim Netz unter Vorbehalt der Kostendeckung.
+    public decimal Grid=>Load-Sun-Discharge;  // ↳ Nur die verbleibende Lücke nach Direktverbrauch und Speicher ist Netzbedarf.
+    public SolarIntake Intake {get;init;}  // ↳ Nur der wirklich eingebaute Speicher kann Energie für später aufnehmen.
+    public decimal Recharge=>Intake.Stored;  // ↳ Nutzbare Ladung nach Verlust und Kapazitätsgrenze.
+    public decimal Surplus=>Production-(Enabled?Sun:0);  // ↳ Bei stehender Kühlung ist der ganze Tagesertrag frei.
+    public decimal After {get;init;}  // ↳ Voraussichtliche Restladung auch bei einer abgeschalteten Zelle.
     public int Saved {get;init;}  // ↳ Definiert die Eigenschaft Saved vom Typ int
     public decimal Available {get;init;}  // ↳ Definiert die Eigenschaft Available vom Typ decimal
 }  // ↳ Ende von NightQuote
@@ -57,12 +78,34 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(!solar&&cold?.Racks>=site.Modules)return No("Erweitere zuerst den Schuppen.");  // ↳ Meldet die Ablehnung „Erweitere zuerst den Schuppen.“, falls !solar&&cold?.Racks>=site.Modules
         decimal cost=solar?Cooler.Solar:Cooler.Price;  // ↳ Initialisiert cost mit je nach solar entweder Cooler.Solar oder Cooler.Price
         if(F.Money<cost||!Euro.Valid(F.Log.Cost+cost))return No($"Für den Einbau brauchst du {Euro.Show(cost)}.");  // ↳ Ruft No auf, falls F.Money<cost||!Euro.Valid(F.Log.Cost…
+        if(cold==null)DisposeCooling(id);  // ↳ Nach früherem Rückbau vor dem Tagesabschluss noch offene Restwerte erst bei einem gültigen Neueinbau ausbuchen.
         Pay(ConstructionAccount,cost,solar?"solar":"cold",site:id);  // ↳ Ruft Pay auf
         cold??=Ledger.Rooms[id]=new();  // ↳ Setzt cold nur dann auf Ledger.Rooms[id]=new(), wenn der Wert fehlt
         if(solar)cold.Solar=true;else cold.Racks++;  // ↳ Setzt cold.Solar auf true, falls solar
         Revision++;  // ↳ Erhöht Revision um eins
         return Yes((solar?"Solardach montiert":"Kühlzelle eingebaut")+$"   ·   −{Euro.Show(cost)}");  // ↳ Ruft Yes mit (solar?"Solardach… auf
     }  // ↳ Ende von Install
+    public static SolarIntake SolarCharge(decimal surplus,decimal charge){  // ↳ Vor dem Kauf und beim Betrieb gilt dieselbe Ladebilanz je Schuppen.
+        decimal room=Cooler.Capacity-charge;  // ↳ Der Speicherinhalt ist bereits nutzbare Energie.
+        decimal input=Math.Min(surplus,decimal.Ceiling(room*100/.90m)/100);  // ↳ Nur die nötigen Hundertstel aus dem Überschuss zum Laden einsetzen.
+        decimal stored=Math.Min(room,decimal.Floor(input*90)/100);  // ↳ 90 % Wirkungsgrad, nutzbare Energie in Hundertsteln kWh abrunden.
+        return new(stored,input-stored,surplus-input);  // ↳ Ladeverlust mit Rundung getrennt vom ungenutzten Überschuss ausweisen.
+    }  // ↳ Ende der Ladebilanz.
+    public Result InstallBattery(int id){  // ↳ Der Kauf folgt den Einbauregeln der zugehörigen Kühltechnik.
+        if(Busy)return No("Beende zuerst die laufenden Arbeiten.");  // ↳ Kein paralleler Umbau.
+        if(id<=0||Depot(id)==null||Cold(id) is not {Solar:true} room)return No("Wähle einen eigenen Schuppen mit Solardach.");  // ↳ Das Dach ist die einzige Ladequelle.
+        if(room.Battery!=null)return No("An diesem Solardach ist schon ein Speicher angeschlossen.");  // ↳ Ein zweiter Klick kann weder nochmals bezahlen noch die Ladung löschen.
+        decimal price=Cooler.Battery;  // ↳ Kauf und Anlagenbuch nutzen dieselbe Preisquelle.
+        if(F.Money<price||!Euro.Valid(F.Log.Cost+price))return No($"Prüfe die Hofkasse. Der Speicher kostet {Euro.Show(price)}.");  // ↳ Keine Teilzahlung oder Überziehung.
+        Pay(ConstructionAccount,price,"battery",site:id);  // ↳ Den Anschaffungswert dem richtigen Schuppen zuordnen.
+        room.Battery=new();Revision++;  // ↳ Erst nach der Zahlung die leere Reserve einbauen und die Vorschau erneuern.
+        return Yes($"Batteriespeicher eingebaut   ·   −{Euro.Show(price)}");  // ↳ Einbau ohne geschenkte Energie.
+    }  // ↳ Ende des Speicherkaufs.
+    public Result SetBatteryHold(int id,bool hold){  // ↳ Die Betriebswahl verändert nur das Verhalten bei der nächsten Abrechnung.
+        if(Cold(id) is not {Solar:true,Battery:{} battery})return No("Baue zuerst einen Speicher am Solardach ein.");  // ↳ Kein Zugriff auf fremde oder entfernte Speicher.
+        if(battery.Hold!=hold){battery.Hold=hold;Revision++;}  // ↳ Wiederholte Freigaben ändern weder Vorschau noch Ladung.
+        return Yes(hold?"Reserve bleibt im Speicher. Bei Bedarf beziehst du Netzstrom.":"Die Kühlung nutzt die Reserve vor dem Netzstrom.");  // ↳ Den Vorrang der Energiequellen bestätigen.
+    }  // ↳ Ende der Speicherwahl.
     public Result ConfigureCold(int id,int mode,int ceiling){  // ↳ Definiert ConfigureCold mit Rückgabetyp Result
         if(Cold(id) is not {} c||mode is <0 or >2||ceiling is <0 or >2000)  // ↳ Meldet die Ablehnung „Wähle einen Kühlbetrieb und ein Tageslimit von 0 bis 20 €.“, falls Cold(id) is not {} c||mode is <0 or…
             return No("Wähle einen Kühlbetrieb und ein Tageslimit von 0 bis 20 €.");  // ↳ Meldet die Ablehnung „Wähle einen Kühlbetrieb und ein Tageslimit von 0 bis 20 €.“
@@ -71,6 +114,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     }  // ↳ Ende von ConfigureCold
     public Result StripCold(int id){  // ↳ Definiert StripCold mit Rückgabetyp Result
         if(Busy||Cold(id)==null||Stored(id)!=0)return No("Erst alle Aufträge beenden und die Zelle leeren.");  // ↳ Meldet die Ablehnung „Erst alle Aufträge beenden und die Zelle leeren.“, falls Busy||Cold(id)==null||Stored(id)!=0
+        DisposeCooling(id);  // ↳ Vor dem Abbau die bisherigen Anlagen dieses Schuppens mit ihrem Restwert ausbuchen.
         Ledger.Rooms.Remove(id);S.Upkeep?.Wear.Remove(id);Revision++;  // ↳ Entfernt id aus Ledger.Rooms
         return Yes("Kühleinrichtung und Solartechnik abgebaut. Kein Verkaufserlös.");  // ↳ Ruft Yes mit "Kühleinrichtung und… auf
     }  // ↳ Ende von StripCold
@@ -81,9 +125,19 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     static int AdvanceCredit(Lot l,int mode)=>Math.Min(l.Cooling+mode,ExtraLimit(l)*3);  // ↳ AdvanceCredit liefert den kleineren Wert aus (l.Cooling+mode,ExtraLimit(l)*3)
     int InRoom(Lot l)=>l.N-(Trip is {Loaded:true} t?t.Lines.Where(x=>x.Lot==l.Id).Sum(x=>x.N):0);  // ↳ InRoom liefert l.N-(Trip is {Loaded:true} t?t.Lines.Where…
 
-    // One settlement per simulated day. Solar represents self-consumption
-    // over the period. There is no battery, feed-in credit or implicit loan.
+    // Ein Tagesabschluss je Schuppen. Das Dach deckt zuerst die Kühlung, danach lädt es den eigenen Speicher.
     public IReadOnlyList<NightQuote> CoolingPlan()=>ProjectCooling(0,0,0);  // ↳ CoolingPlan liefert ProjectCooling(0,0,0)
+    public (NightQuote Night,SolarIntake Purchase,int Stops) CoolingDetails(int id){  // ↳ Das aktuelle Angebot und die Auswirkung eines Speicherkaufs getrennt berechnen.
+        var plan=CoolingPlan();var now=plan.Single(q=>q.Site==id);  // ↳ Die Kühlkarte öffnet nur für eine vorhandene Zelle.
+        if(Cold(id) is not {Solar:true,Battery:null})return (now,default,0);  // ↳ Keine Kaufempfehlung ohne Dach oder bei vorhandenem Speicher.
+        decimal price=Cooler.Battery,bill=plan.Where(q=>q.Enabled).Sum(q=>q.Cost);  // ↳ Der Kauf kann auch einen später abgerechneten Schuppen treffen.
+        decimal cash=F.Money-price,spent=F.Log.Cost+price;  // ↳ Nur die Vorschau zieht die einmaligen Kosten ab.
+        if(cash<0||!Euro.Valid(spent))return (now,default,0);  // ↳ Für einen gesperrten Kauf gilt keine Ladungszusage.
+        if(cash>=bill&&Euro.Valid(spent+bill))return (now,SolarCharge(now.Surplus,0),0);  // ↳ Bei voller Deckung ändern sich die bisherigen Verbraucher nicht.
+        var next=ProjectCooling(0,0,0,budget:new(cash,spent)).ToDictionary(q=>q.Site);  // ↳ Mit dem kleineren Budget erneut in Abrechnungsreihenfolge prüfen.
+        int stops=plan.Count(q=>q.Enabled&&!next[q.Site].Enabled);  // ↳ Nur durch die Anschaffung verlorene Kühlung melden.
+        return (now,SolarCharge(next[id].Surplus,0),stops);  // ↳ Der neue Speicher beginnt leer und lädt erst aus dem verbleibenden Tagesertrag.
+    }  // ↳ Ende der Kaufvorschau.
     public CoolingChoice[] CompareCooling(int site,int ceiling){  // ↳ Definiert CompareCooling mit Rückgabetyp CoolingChoice[]
         if(Cold(site)==null||ceiling is <0 or >2000)return [];  // ↳ Liefert [], falls Cold(site)==null||ceiling is <0 or >2000
         var choices=new CoolingChoice[3];  // ↳ Initialisiert choices mit new CoolingChoice[3]
@@ -96,11 +150,12 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     }  // ↳ Ende von CompareCooling
     // Only the chosen site's settings differ. Earlier rooms still draw from the
     // same cash and later rooms see the remaining balance, just as at midnight.
-    IReadOnlyList<NightQuote> ProjectCooling(int site,int proposal,int ceiling,Lot? incoming=null){  // ↳ Ein voraussichtlicher Zugang aus dem Haus verändert nur die Vorschau.
+    readonly record struct CoolingBudget(decimal Cash,decimal Spent);  // ↳ Guthaben und bereits bezahlte Tageskosten gemeinsam für eine abweichende Vorschau übergeben.
+    IReadOnlyList<NightQuote> ProjectCooling(int site,int proposal,int ceiling,Lot? incoming=null,IReadOnlyDictionary<int,NightQuote>? previous=null,CoolingBudget? budget=null,bool release=false){  // ↳ Nur die Vorschau darf Guthaben, gespeicherte Ladung und die Freigabe am gewählten Schuppen abwandeln.
         if(S.Flow==null||S.Flow.Rooms.Count==0)return [];  // ↳ Liefert [], falls S.Flow==null||S.Flow.Rooms.Count==0
         IEnumerable<Lot> inventory=incoming==null?S.Lots:S.Lots.Append(incoming);  // ↳ Der geplante Teil bleibt im Haus und wird nur im Zielraum mitgerechnet.
         var result=new List<NightQuote>();  // ↳ Initialisiert result mit ein neues Objekt vom Typ List<NightQuote>
-        decimal cash=F.Money,spent=F.Log.Cost,heat=1+HeatCoolingShare/100m;  // ↳ Legt cash, spent, heat vom Typ decimal an
+        decimal cash=budget?.Cash??F.Money,spent=budget?.Spent??F.Log.Cost,heat=1+HeatCoolingShare/100m;  // ↳ Die tatsächliche Abrechnung verwendet stets die heutigen Konten.
         foreach(var (id,c) in S.Flow.Rooms.OrderBy(x=>x.Key)){  // ↳ Setzt ProjectCooling fort
             int n=0,extra=0,saved=0;  // ↳ Legt n, extra, saved vom Typ int an
             int mode=id==site?proposal:c.Mode;  // ↳ Initialisiert mode mit je nach id==site entweder proposal oder c.Mode
@@ -118,14 +173,21 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             decimal weather=F.Weather switch{"sun"=>1,"cloud"=>.62m,"rain"=>.28m,"snow"=>.12m,_=>.45m};  // ↳ Initialisiert weather mit den passenden Fall für F.Weather
             decimal demand=Euro.Round((Cooler.Idle*((n+Cooler.Slots-1)/Cooler.Slots)+Cooler.Load*n)*  // ↳ Initialisiert demand mit den gerundeten Wert aus ((Cooler.Idle*((n+Cooler.Slots-1)/Cooler…
                 (mode==2?1.65m:1)*(F.Season==1?1.3m:F.Season==3?.7m:1)*heat);  // ↳ Ergänzt die Argumente von Euro.Round
-            decimal own=c.Solar?Math.Min(demand,Euro.Round(Cooler.Peak*weather*(F.Season==3?.45m:1m))):0;  // ↳ Initialisiert own mit je nach c.Solar entweder Math.Min(demand… oder 0
-            decimal cost=Euro.Round((demand-own)*Cooler.Tariff);  // ↳ Initialisiert cost mit den gerundeten Wert aus ((demand-own)*Cooler.Tariff)
+            if(mode==0)demand=0;  // ↳ Auch abgeschaltet kann das Dach für spätere Ernten laden.
+            decimal production=c.Solar?Euro.Round(Cooler.Peak*weather*(F.Season==3?.45m:1m)):0;  // ↳ Ohne angeschlossenes Dach entsteht kein Strom.
+            decimal own=Math.Min(demand,production);  // ↳ Der unmittelbare Verbrauch hat immer Vorrang vor dem Laden.
+            decimal charge=previous?[id].After??c.Battery?.Charge??0;  // ↳ Nur die bereits gespeicherte Energie steht als Reserve bereit.
+            decimal draw=c.Battery!=null&&(!c.Battery.Hold||id==site&&release)?Math.Min(demand-own,charge):0;  // ↳ Der Rat testet nur die Freigabe am betroffenen Ort und übergeht keine zweite Sperre.
+            decimal cost=Euro.Round((demand-own-draw)*Cooler.Tariff);  // ↳ Netzbezug nach Anrechnung beider Eigenstromanteile einmal auf Cent runden.
             string reason=mode==0?"Aus":Broken(id)?"Ausgefallen":n==0?"Kein Kühlbedarf":cost>limit/100m?"Limit überschritten":  // ↳ Initialisiert reason mit je nach mode==0 entweder "Aus" oder Broken(id…
                 cost>cash?"Kasse reicht nicht":!Euro.Valid(spent+cost)?"Buchungsgrenze":"Aktiv";  // ↳ Verknüpft die Teilausdrücke mit >
             bool run=reason=="Aktiv";  // ↳ Initialisiert run mit reason=="Aktiv"
             if(run){cash-=cost;spent+=cost;}  // ↳ Führt den Zweig aus, wenn run
-            if(n==0||mode==0)demand=own=cost=0;  // ↳ Setzt demand auf own=cost=0, falls n==0||mode==0
-            result.Add(new(id,n,demand,own,cost,run?extra:0,run,reason){Saved=run?saved:0,Available=available});  // ↳ Ergänzt new(id,n,demand,own,cost… in result
+            decimal left=charge-(run?draw:0);  // ↳ Bei Limit, Ausfall oder fehlendem Geld bleibt die Reserve unangetastet.
+            decimal surplus=production-(run?own:0);  // ↳ Ohne Kühlung steht der ganze Tagesertrag zum Laden bereit.
+            var intake=c.Battery==null?new SolarIntake(0,0,surplus):SolarCharge(surplus,left);  // ↳ Ohne Speicher bleibt der gesamte Überschuss ungenutzt.
+            result.Add(new(id,n,demand,own,cost,run?extra:0,run,reason){Saved=run?saved:0,Available=available,  // ↳ Alle Ansichten greifen auf dieselbe Betriebsentscheidung zu.
+                Production=production,Discharge=draw,Intake=intake,After=left+intake.Stored});  // ↳ Selbst bei Stillstand die wirkliche Ladung nach der Abrechnung zeigen.
         }  // ↳ Ende von ProjectCooling
         return result;  // ↳ Liefert result
     }  // ↳ Ende von ProjectCooling
@@ -134,10 +196,11 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         Meals();  // ↳ Ruft Meals auf
         Array.Clear(Ledger.Bought);  // ↳ Leert Array
         if(Ledger.Rooms.Count==0)return;  // ↳ Beendet den Aufruf, falls Ledger.Rooms.Count==0
-        decimal energy=0,sun=0,paid=0;int extra=0,stopped=0;  // ↳ Legt energy, sun, paid vom Typ decimal an
+        decimal energy=0,sun=0,drawn=0,paid=0;int extra=0,stopped=0;  // ↳ Verbrauch, Eigenanteil, Entladung und Kosten des Hofs getrennt sammeln.
         var ran=new HashSet<int>();  // ↳ Initialisiert ran mit ein neues Objekt vom Typ HashSet<int>
         foreach(var line in CoolingPlan()){  // ↳ Verarbeitet jedes line aus CoolingPlan()
             var room=Cold(line.Site)!;  // ↳ Initialisiert room mit Cold(line.Site)!
+            if(room.Battery is {} battery)battery.Charge=line.After;  // ↳ Einmal bei Tagesabschluss laden oder entladen, auch bei abgeschalteter Kühlung.
             if(!line.Enabled){  // ↳ Führt den Zweig aus, wenn !line.Enabled
                 if(line.Eligible>0&&room.Mode!=0){  // ↳ Führt den Zweig aus, wenn line.Eligible>0&&room.Mode!=0
                     stopped++;F.Log.Events.Add($"{DepotName(line.Site)} · {line.Reason}, keine Kühlung.");  // ↳ Erhöht stopped um eins
@@ -146,7 +209,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             }  // ↳ Ende von Bedingung !line.Enabled
             Pay("Kühlstrom",line.Cost,site:line.Site);ran.Add(line.Site);  // ↳ Ruft Pay auf
             room.Paid+=line.Cost;room.ExtraDays+=line.Extra;  // ↳ Ergänzt room.Paid um line.Cost
-            energy+=line.Load;sun+=line.Sun;paid+=line.Cost;extra+=line.Extra;  // ↳ Ergänzt energy um line.Load
+            energy+=line.Load;sun+=line.Sun+line.Discharge;drawn+=line.Discharge;paid+=line.Cost;extra+=line.Extra;  // ↳ Nur tatsächlich verbrauchte Energie zählt, bloßes Einlagern erzeugt keinen Eigenverbrauch.
             for(int i=S.Lots.Count-1;i>=0;i--){  // ↳ Wiederholt den Schritt, solange i>=0
                 var l=S.Lots[i];  // ↳ Initialisiert l mit S.Lots[i]
                 if(l.Store!=line.Site||!Chillable(l))continue;  // ↳ Wechselt zum nächsten Durchlauf, falls l.Store!=line.Site||!Chillable(l)
@@ -164,9 +227,9 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             }  // ↳ Ende von Zählschleife
         }  // ↳ Ende von Schleife über CoolingPlan()
         Ledger.Paid+=paid;Ledger.SelfUsed+=sun;Ledger.Energy+=energy;  // ↳ Ergänzt Ledger.Paid um paid
-        Ledger.Meter.Insert(0,new(F.Day,energy,sun,paid,extra,stopped));  // ↳ Ruft Ledger.Meter.Insert auf
+        Ledger.Meter.Insert(0,new(F.Day,energy,sun,paid,extra,stopped){FromBattery=drawn});  // ↳ Der Speicheranteil ist im Eigenstrom enthalten.
         if(Ledger.Meter.Count>28)Ledger.Meter.RemoveAt(28);  // ↳ Ruft Ledger.Meter.RemoveAt mit 28 auf, falls Ledger.Meter.Count>28
-        if(energy>0)F.Log.Events.Add($"Kühlung · {energy:0.00} kWh · {sun:0.00} vom Dach · {extra} Portionstage gewonnen.");  // ↳ Ergänzt $"Kühlung · {energy:0.00} kWh ·… in F.Log.Events, falls energy>0
+        if(energy>0)F.Log.Events.Add($"Kühlung · {energy:0.00} kWh · {sun:0.00} Eigenstrom · {extra} Portionstage gewonnen.");  // ↳ Direktverbrauch und Entladung zusammen ausweisen.
         WearAtDusk(ran);  // ↳ Ruft WearAtDusk mit ran auf
     }  // ↳ Ende von CoolAtDusk
     static Ingredient OriginOf(Lot l,int count)=>new(l.Origin,l.Source,l.K,l.Q,count,l.Day,l.Cultivar);  // ↳ OriginOf liefert eine neue Instanz mit (l.Origin,l.Source,l.K,l.Q,count,l.Day,l…
@@ -233,6 +296,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         }  // ↳ Ältere Vorräte bleiben für die Kapazität in ValidMeals berücksichtigt.
         foreach(var (id,r) in p.Rooms){  // ↳ Setzt ValidLedger fort
             if(s.Sites.Find(x=>x.Id==id) is not {Kind:"shed",Owner:0} shed||r.Mode is <0 or >2||r.Ceiling is <0 or >2000||  // ↳ Liefert false, falls s.Sites.Find(x=>x.Id==id) is not…
+               r.Battery is {} b&&(!r.Solar||b.Charge<0||b.Charge>Cooler.Capacity||b.Charge!=decimal.Round(b.Charge,2))||  // ↳ Ladung ohne Dach, Überfüllung und Bruchteile unter der Messgrenze ablehnen.
                r.Racks<1||r.Racks>shed.Modules||!Euro.Valid(r.Paid)||r.Paid>p.Paid||r.ExtraDays<0||  // ↳ Verknüpft die Teilausdrücke mit <
                s.Lots.Where(x=>x.Store==id).Sum(x=>x.N)>r.Racks*Cooler.Slots)return false;  // ↳ Verknüpft die Teilausdrücke mit >
         }  // ↳ Ende von ValidLedger
@@ -240,6 +304,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             if(!f.Kitchen.Any(b=>b.Id==id&&ValidInputs(f,b.K,f.Day,parts)&&parts.All(x=>x.Lot<id)))return false;  // ↳ Liefert false, falls !f.Kitchen.Any(b=>b.Id==id&&ValidInputs…
         int previous=f.Day;  // ↳ Initialisiert previous mit f.Day
         foreach(var m in p.Meter){  // ↳ Verarbeitet jedes m aus p.Meter
+            if(m.FromBattery<0||m.FromBattery>m.Solar||m.FromBattery!=decimal.Round(m.FromBattery,2))return false;  // ↳ Die Entladung kann nie größer als der gesamte Eigenstrom sein.
             if(m.Day>=previous||m.Day<1||m.Usage<0||m.Solar<0||m.Solar>m.Usage||!Euro.Valid(m.Cost)||m.Extra<0||m.Stopped<0)return false;  // ↳ Liefert false, falls m.Day>=previous||m.Day<1||m.Usage<0||m…
             previous=m.Day;  // ↳ Setzt previous auf m.Day
         }  // ↳ Ende von Schleife über p.Meter

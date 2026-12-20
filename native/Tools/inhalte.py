@@ -141,17 +141,75 @@ def mutate(pack,op,key,values):  # ↳ Definiert die Funktion mutate
         check(path[-1] in old,'Unbekanntes Feld')  # ↳ Prüft die Voraussetzung path[-1] in old,'Unbekanntes Feld')
         old[path[-1]]=json.loads(values[1],object_pairs_hook=unique)  # ↳ Ergänzt mutate um old[path[-1]]=json.loads(values[1],o…
     subject(text(rows))  # ↳ Ruft subject auf.
+def cooling_cards(pack):  # ↳ Die beiden bisherigen Karten müssen unter ihren eindeutigen IDs in Schema 1 vorliegen.
+    def card(group,key):  # ↳ Fehlende und doppelte Karten verhindern jede Ergänzung.
+        g=pack[group+'.json']  # ↳ Die Paketprüfung verlangt bereits die vollständige Dateiliste.
+        check(g['schema']==1 and g['id']==group,'Kataloggruppe prüfen · '+group)  # ↳ Nur die bekannte Gruppenzuordnung verwenden.
+        hits=[e for e in g['entries'] if e['id']==key]  # ↳ Die Reihenfolge der redaktionellen Einträge spielt keine Rolle.
+        check(len(hits)==1,'Eindeutige Karte erforderlich · '+key)  # ↳ Eine unklare Zuordnung darf keine fremde Karte ändern.
+        return hits[0]  # ↳ Gibt die geprüfte Karte im übergebenen Paket zurück.
+    card('netz','netz.akku')  # ↳ Das Ziel der beiden Verweise muss bereits im Altbestand liegen.
+    return card('modul','modul.kalt'),card('netz','netz.pv')  # ↳ Nur diese zwei Karten erhalten neue Felder oder Verweise.
+
+def upgrade_cooling(pack):  # ↳ Nur ein ausdrücklich gewählter Import darf ein altes Studio-Profil ergänzen.
+    cold,pv=cooling_cards(pack)  # ↳ Prüft die betroffenen Karten vor jeder Änderung.
+    profile=cold['cooling']  # ↳ Alle sieben ursprünglichen Werte bleiben erhalten.
+    check(isinstance(profile,dict) and set(profile)=={'price','slots','solar','tariff','idle','load','peak'},  # ↳ Auch ein vorhandenes Nullfeld oder ein halbes Speicherprofil sperrt die Übernahme.
+          'Das Kühlprofil muss genau die sieben bisherigen Felder enthalten.')  # ↳ Vollständige neue Profile brauchen keinen Sonderimport.
+    for entry in (cold,pv):  # ↳ Bei einem vorhandenen Verweis ist der Stand nicht eindeutig alt.
+        links=entry['links']  # ↳ Auch beim alten Solarmodul war mindestens ein eigener Verweis Pflicht.
+        check(isinstance(links,list) and links and 'netz.akku' not in links,'Alte Verweise prüfen · '+entry['id'])  # ↳ Keine fehlende Verweisliste durch den neuen Link heilen.
+    defaults=cooling_cards(source(SRC))[0]['cooling']  # ↳ Preis und Kapazität stammen gemeinsam aus dem aktuellen Kühlprofil.
+    profile.update(battery=defaults['battery'],capacity=defaults['capacity'])  # ↳ Ergänzt ausschließlich beide fehlenden Werte im eingelesenen Arbeitsstand.
+    for entry in (cold,pv):entry['links'].append('netz.akku')  # ↳ Die bisherigen Querverweise bleiben in ihrer Reihenfolge erhalten.
+
+def audit_cooling(pack):  # ↳ Prüft alte Entwürfe getrennt vom Import aktueller Daten.
+    import copy  # ↳ Die Teständerungen betreffen nur Kopien der Eingabe.
+    legacy=copy.deepcopy(pack)  # ↳ Ein eigener Tarif und Kartentext machen ein Überschreiben erkennbar.
+    cold,pv=cooling_cards(legacy)  # ↳ Stellt die vorherige Feld- und Verweisstruktur nach.
+    cold['cooling']['tariff']=0.43  # ↳ Der bisherige eigene Tarif soll den Import unverändert überstehen.
+    pv['description']='Solardach auf dem eigenen Geräteschuppen.'  # ↳ Auch eigene Texte dürfen nicht durch die mitgelieferte Karte ersetzt werden.
+    for key in ('battery','capacity'):del cold['cooling'][key]  # ↳ Im alten Schema fehlen die beiden Speicherwerte.
+    for card in (cold,pv):card['links'].remove('netz.akku')  # ↳ Entfernt nur die neuen Verweise.
+    try:trial(legacy,True)  # ↳ Der normale Prüflauf bleibt streng, auch wenn alle vier Ergänzungen fehlen.
+    except ValueError:pass  # ↳ Der unveränderte alte Stand ist kein zulässiges neues Profil.
+    else:raise ValueError('Altes Kühlprofil ohne bewussten Import angenommen')  # ↳ Nur die Importgrenze darf die Lücke schließen.
+    for mask in range(1,16):  # ↳ Alle vierzehn Teilstände und das vollständige neue Profil verweigern den Sonderimport.
+        part={k:copy.deepcopy(legacy[k]) for k in ('modul.json','netz.json')}  # ↳ Nur die beiden geprüften Gruppen sind für die Feldauswahl nötig.
+        unit,roof=cooling_cards(part)  # ↳ Gültige Teilwerte dürfen ebenfalls nicht überschrieben werden.
+        if mask&1:unit['cooling']['battery']=12.34  # ↳ Ein schon gesetzter Preis ist keine Vorgabe für die fehlende Kapazität.
+        if mask&2:unit['cooling']['capacity']=1.23  # ↳ Ein vorhandener Speicherinhalt schließt das alte Profil aus.
+        if mask&4:unit['links'].append('netz.akku')  # ↳ Prüft den ersten Kartenbezug unabhängig vom zweiten.
+        if mask&8:roof['links'].append('netz.akku')  # ↳ Auch das Solardach kann bereits umgestellt worden sein.
+        before=text(part)  # ↳ Eine Ablehnung darf keine Teiländerung hinterlassen.
+        try:upgrade_cooling(part)  # ↳ Prüft dieselbe Importgrenze wie beim eingelesenen Arbeitsordner.
+        except ValueError:check(text(part)==before,'Teilprofil verändert')  # ↳ Auch eigene numerische Werte bleiben unberührt.
+        else:raise ValueError('Kein Altprofil · Kombination '+str(mask))  # ↳ Die vier Ergänzungen müssen gemeinsam fehlen.
+    before=text(legacy)  # ↳ Nach Entfernen der Ergänzungen muss die vollständige Eingabe wiederherstellbar sein.
+    upgrade_cooling(legacy)  # ↳ Wendet die vier erlaubten Ergänzungen an.
+    validate(trial(legacy,True))  # ↳ Der reguläre isolierte Kern prüft alle Gruppen und die neuen Daten.
+    defaults=cooling_cards(source(SRC))[0]['cooling']  # ↳ Verwendet den Stand der mitgelieferten Kühltechnik.
+    for key in ('battery','capacity'):check(cold['cooling'].pop(key)==defaults[key],key)  # ↳ Gegenprobe für beide eingefügten Zahlen.
+    for card in (cold,pv):check(card['links'].pop()=='netz.akku',card['id'])  # ↳ Beide neuen Links stehen hinter den bisherigen.
+    check(text(legacy)==before,'Eigene Katalogwerte beim Import verändert')  # ↳ Der Vergleich erfasst alle übrigen Daten einschließlich eigener Texte.
+    print('OK AKKUIMPORT · Altprofil, eigener Tarif und Text, 14 Teilstände und vollständiges Profil')  # ↳ Der Marker gehört zum Studio und belegt keine Änderung am Spielstand.
+
 def main():  # ↳ Definiert die Funktion main
     parser=argparse.ArgumentParser(description=__doc__)  # ↳ Setzt parser auf argparse.ArgumentParser(descriptio…
     parser.add_argument('mode',choices=['build','check','audit','export','import','create','copy','edit','compare','test'])  # ↳ Ruft parser.add_argument auf.
     parser.add_argument('values',nargs='*')  # ↳ Ruft parser.add_argument auf.
     parser.add_argument('--input',type=Path,default=SRC)  # ↳ Ruft parser.add_argument auf.
     parser.add_argument('--out',type=Path)  # ↳ Ruft parser.add_argument auf.
+    parser.add_argument('--altkuehlung',action='store_true',help='Bei import das vollständige alte Kühlprofil um Speicherwerte und beide Verweise ergänzen.')  # ↳ Ohne diesen Schalter bleibt der Import unverändert streng.
     a=parser.parse_args()  # ↳ Setzt a auf parser.parse_args()
+    if a.altkuehlung:  # ↳ Der Sonderweg ist nur für eine eigene Arbeitskopie und einen neuen Ausgabeordner bestimmt.
+        check(a.mode=='import' and a.input.resolve()!=SRC.resolve() and a.out and not a.out.exists(),  # ↳ Keine Vorschau oder Prüfung darf still Daten ergänzen.
+              'Nur import --altkuehlung mit eigenem --input und neuem --out verwenden.')  # ↳ Die eingebetteten Daten bleiben vollständig ausgeschlossen.
     if a.mode in ('build','check'):  # ↳ Prüft die Bedingung a.mode in ('build','check')
         check(a.input==SRC,'Nur der eingebettete Stand erzeugt verbindliche Kataloge.')  # ↳ Prüft die Voraussetzung a.input==SRC,'Nur der eingebettete Stand…
         documents(trial(),a.mode=='build');return  # ↳ Ruft documents auf.
     pack=source(a.input)  # ↳ Setzt pack auf source(a.input)
+    if a.altkuehlung:upgrade_cooling(pack)  # ↳ Erst nach der regulären Paketprüfung und vor dem unveränderten Kerntest ergänzen.
     if a.mode=='compare':  # ↳ Prüft die Bedingung a.mode=='compare'
         target=source(Path(a.values[0]))  # ↳ Setzt target auf source(Path(a.values[0]))
         for k in pack:sys.stdout.writelines(difflib.unified_diff(text(pack[k]).splitlines(True),text(target[k]).splitlines(True),k,k))  # ↳ Steuert die Schleife mit k in…
@@ -163,6 +221,7 @@ def main():  # ↳ Definiert die Funktion main
         check(source_fields(apple)=={'orchard':{'first':7,'fruit':'apple'}} and  # ↳ Prüft die Voraussetzung source_fields(apple)=={'orchard':{'first':7,'fru…
               'fruit' not in apple['orchard'] and source_fields(pear)==pear and  # ↳ Ergänzt main um 'fruit' not in apple['orchard'] and…
               source_fields(apple)!=pear,'Standardfrucht verändert die Ausgangsdaten')  # ↳ Ruft source_fields auf.
+        audit_cooling(pack)  # ↳ Prüft den einmaligen Altimport im selben isolierten Studio-Ablauf.
         baseline=text(pack)  # ↳ Setzt baseline auf text(pack)
         for key,path,s in [('sort.cox','orchard.price','0.005'),('sort.cox','links','["ware.unknown","saat.jungapfel","FL-004"]'),  # ↳ Steuert die Schleife mit key,path,s in…
             ('motor.e32','machine.capacity','0'),('pack.klein','container.ml','-1'),('rezept.apfelmus','cooking.preferred','"sort.fehlt"'),  # ↳ Ergänzt main um ('motor.e32','machine.capacity','0')…
@@ -184,6 +243,7 @@ def main():  # ↳ Definiert die Funktion main
     if a.mode=='test':return  # ↳ Prüft die Bedingung a.mode=='test':return
     check(a.out and not a.out.exists(),'Neuen Zielordner mit --out angeben')  # ↳ Prüft die Voraussetzung a.out and not a.out.exists(),'Neuen Zielordner…
     write(a.out,pack)  # ↳ Ruft write auf.
+    if a.altkuehlung:print('Ergänzt · modul.kalt mit battery und capacity sowie Verweise auf netz.akku in modul.kalt und netz.pv')  # ↳ Nur nach erfolgreich geprüftem und geschriebenem Import bestätigen.
     print('OK geprüfter Entwurf ·',a.out)  # ↳ Gibt 'OK geprüfter Entwurf ·',a.out aus.
 if __name__=='__main__':  # ↳ Prüft die Bedingung __name__=='__main__'
     try:main()  # ↳ Beginnt einen Abschnitt mit Fehlerbehandlung.

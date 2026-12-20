@@ -9111,6 +9111,7 @@
           "links": [
             "bau.shed",
             "netz.pv",
+            "netz.akku",
             "netz.zaehler",
             "dienst.runde"
           ],
@@ -9123,7 +9124,9 @@
             "tariff": 0.34,
             "idle": 0.48,
             "load": 0.06,
-            "peak": 1.8
+            "peak": 1.8,
+            "battery": 39.5,
+            "capacity": 2.4
           },
           "category": "modul",
           "visual": "Refrigeration · Verdichter",
@@ -9749,10 +9752,11 @@
           "name": "Solarmodul",
           "section": "Strom",
           "links": [
-            "netz.richter"
+            "netz.richter",
+            "netz.akku"
           ],
           "source": "spiel",
-          "description": "Solardach mit Wechselrichter zur Eigenversorgung der Kühlzelle. Erzeugung nach Wetter und Jahreszeit. Kein Verkauf von Überschüssen.",
+          "description": "Das Solardach mit Wechselrichter versorgt die Kühlzelle je nach Wetter und Jahreszeit. Überschüsse lassen sich speichern. Kein Stromverkauf.",
           "category": "netz",
           "visual": "Refrigeration · Solardach",
           "dependencies": [],
@@ -9797,16 +9801,24 @@
             "netz.ladung"
           ],
           "source": "spiel",
-          "description": "Speicherinhalt in kWh getrennt von Ladeleistung in kW verwalten.",
+          "description": "An der Kühlzelle mit Solardach landen 90 % des Überschusses im freien Speicher, abgerundet auf 0,01 kWh. Die Reserve bleibt für spätere Tage und spart Netzstrom.",
           "category": "netz",
-          "visual": "",
-          "dependencies": [],
+          "visual": "Refrigeration · Batteriespeicher",
+          "dependencies": [
+            "modul.kalt",
+            "netz.pv"
+          ],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/CoolingTrials.cs · Batteriespeicher",
+          "playable": true,
           "key": "akku"
         },
         {

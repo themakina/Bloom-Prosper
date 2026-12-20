@@ -4,7 +4,9 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
 public partial class Hud  // ↳ Definiert die Klasse Hud
 {  // ↳ Beginn von Hud
+    internal (int Site,bool Installed,bool Hold,decimal Charge,decimal After,decimal Recharge,decimal Discharge,decimal Grid,decimal Cost,bool Enabled) BatteryView {get;private set;}  // ↳ Die Bedienprobe liest die Werte der zuletzt gezeichneten Kühlzelle.
     void CoolingRoom(){  // ↳ Definiert die Aktion CoolingRoom
+        BatteryView=default;  // ↳ Ohne Kühlzelle gibt es keine Werte vom früheren Standort.
         var sites=S.Sites.Where(b=>b.Owner==0&&b.Kind=="shed").OrderBy(b=>b.Id).ToArray();  // ↳ Initialisiert sites mit ein Array aus S.Sites.Where(b=>b.Owner==0&&b.Kind=…
         T("Kühlraum im Schuppen",170,207,437,25,Ink,false,true);  // ↳ Zeichnet den Text „Kühlraum im Schuppen“
         var spec=Valley.Cooler;  // ↳ Initialisiert spec mit Valley.Cooler
@@ -47,7 +49,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             // Verschleiß und Wartung sind eine freiwillige Regel. Mit ihr zeigt die Zelle ihren Zustand und den Preis der nächsten Wartung.
             Toggle("cold.wear",170,646,426,"Verschleiß und Wartung",V.UpkeepRule,n=>App.Act(V.SetUpkeepRule(n)),  // ↳ Ruft Toggle auf
                 "Freiwillig. Kühlzellen nutzen sich ab. Ab 70 % ist Wartung fällig, bei 100 % fällt die Zelle bis zur Reparatur aus.");  // ↳ Übergibt "Freiwillig. Kühlzellen nutzen sich ab. Ab…
-            if(V.UpkeepRule){  // ↳ Führt den Zweig aus, wenn V.UpkeepRule
+            if(V.UpkeepRule&&!removeCell){  // ↳ Beim Rückbau bleibt die Zeile der Wartung für den Verlusthinweis frei.
                 var service=V.ServiceQuote(b.Id);  // ↳ Initialisiert service mit V.ServiceQuote(b.Id)
                 T($"Verschleiß {service.Wear} %   ·   "+(service.Broken?"ausgefallen":service.Wear>=Valley.WearDue?"Wartung fällig":"in Ordnung"),  // ↳ Ruft T auf
                     170,697,228,16,service.Broken?Rust:service.Wear>=Valley.WearDue?Ochre:Ink);  // ↳ Übergibt 170
@@ -55,28 +57,34 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                     size:15,control:"Wartung",advice:service.Broken?"Repariert die Zelle mit Ersatzteilen. Danach kühlt sie wieder.":"Vorbeugende Wartung setzt den Verschleiß auf 0 %.");  // ↳ Übergibt 15
             }  // ↳ Ende von Bedingung V.UpkeepRule
             if(removeCell){  // ↳ Führt den Zweig aus, wenn removeCell
-                T("Mit Solardach entfernen, ohne Erstattung?",170,722,415,16,Rust);  // ↳ Zeichnet den Text „Mit Solardach entfernen, ohne Erstattung?“
+                T("Kühltechnik ohne Erstattung entfernen?",170,696,426,17,Rust);  // ↳ Warnt vor dem endgültigen Abbau am gewählten Standort.
+                if(cold.Solar)T(cold.Battery==null?"Das Solardach geht verloren.":"Dach, Speicher und Ladung gehen verloren.",170,722,426,16,Rust);  // ↳ Nennt nur die tatsächlich vorhandenen Zusatzanlagen.
                 CancelButton(170,741,203,39,"Abbrechen",()=>removeCell=false);  // ↳ Ruft CancelButton auf
                 RiskButton(384,741,212,39,"Jetzt entfernen",()=>{App.Act(V.StripCold(b.Id));removeCell=false;},true);  // ↳ Ruft RiskButton auf
             }else RiskButton(170,732,426,45,V.Stored(b.Id)==0?"Kühltechnik entfernen":"Vor Rückbau erst leeren",()=>removeCell=true,  // ↳ Ende von Bedingung removeCell
                 blocked:(!V.Busy&&V.Stored(b.Id)==0)?null:V.Busy?"Warte bis zum Arbeitsende.":"Leere die Kühlzelle über Platz schaffen.");  // ↳ Übergibt (!V.Busy&&V.Stored(b.Id)==0)?null:V…
         }else Button(170,523,426,44,"Zum Schuppen",()=>App.Inspect(b.Id,true));  // ↳ Ende von Bedingung cold!=null
         if(cold==null){ColdGuide();return;}  // ↳ Führt den Zweig aus, wenn cold==null
-        var q=V.CoolingPlan().Single(x=>x.Site==b.Id);  // ↳ Initialisiert q mit den eindeutigen Treffer aus V.CoolingPlan()
+        var (q,purchase,stops)=V.CoolingDetails(b.Id);  // ↳ Vergleich bei Zahlung des Kaufpreises aus derselben Hofkasse.
         Box(628,191,803,301,Pine,18);  // ↳ Ruft Box auf
         T($"{V.DepotName(b.Id)}   ·   {V.Stored(b.Id)} / {V.RackCapacity(b.Id)} belegt",655,228,492,26,Milk,false,true);  // ↳ Ruft T auf
         T(q.Reason,1142,228,259,21,q.Enabled?Ochre:Sub,false,false,true);  // ↳ Ruft T auf
         Meter(655,260,744,V.Stored(b.Id)/(double)V.RackCapacity(b.Id),Ochre);  // ↳ Ruft Meter auf
-        T("Prognose bei unverändertem Bestand   /   Abrechnung um Mitternacht",655,299,739,17,Sub);  // ↳ Ruft T auf
-        string[] labels=["Bedarf","Vom Dach","Aus dem Netz",q.Enabled?"Kosten":"Nötiger Betrag"];  // ↳ Initialisiert labels mit ["Bedarf","Vom Dach","Aus dem Netz",q…
-        string[] amounts=[Kwh(q.Load),Kwh(q.Sun),Kwh(q.Grid),Euro.Show(q.Cost)];  // ↳ Initialisiert amounts mit [Kwh(q.Load),Kwh(q.Sun),Kwh(q.Grid),Euro…
-        for(int i=0;i<4;i++){  // ↳ Wiederholt den Schritt, solange i<4
-            T(labels[i],655+i*189,351,173,16,Sub);  // ↳ Ruft T auf
-            T(amounts[i],655+i*189,384,173,25,i==3?Ochre:Milk,false,true);  // ↳ Ruft T auf
-        }  // ↳ Ende von Zählschleife
-        T($"{q.Eligible} Stück mit Kühlbedarf   ·   {q.Extra} davon gewinnen heute einen Tag",655,443,733,18,Milk);  // ↳ Ruft T auf
-        if(V.HeatCoolingShare is >0 and var heat)T($"Hitze {V.HeatToday} °C am Hof   ·   heute {heat} % mehr Strom für die Kühlung",655,474,733,16,Ochre);  // ↳ Ruft T auf, falls V.HeatCoolingShare is >0 and var heat
-        PowerGraph();  // ↳ Ruft PowerGraph auf
+        T("Prognose bis Mitternacht",655,295,382,18,Sub);  // ↳ Bezieht die Prognose auf die nächste Abrechnung.
+        T($"Netztarif   ·   {Euro.Show(spec.Tariff)} / kWh",1047,295,352,17,Sub,false,false,true);  // ↳ Zeigt den Tarif neben dem erwarteten Bezug.
+        string[] labels=["Bedarf","Eigenstrom","Aus dem Netz",q.Enabled?"Netzkosten":"Nötiger Betrag"];  // ↳ Bei einer Sperre ist der Bedarf keine Abbuchung.
+        string[] amounts=[Kwh(q.Load),Kwh(q.Sun+q.Discharge),Kwh(q.Grid),Euro.Show(q.Cost)];  // ↳ Eigenstrom umfasst den direkten Dachstrom und die Entnahme aus dem Speicher.
+        for(int i=0;i<4;i++){  // ↳ Zeigt die vier Größen für dieselbe Zelle und Nacht.
+            T(labels[i],655+i*189,331,173,16,Sub);  // ↳ Ordnet jeder Spalte eine feste Breite zu.
+            T(amounts[i],655+i*189,362,173,24,i==3?Ochre:Milk,false,true);  // ↳ Stellt die Kosten neben die Energiemengen.
+        }  // ↳ Ende der Stromübersicht.
+        string source=q.Enabled?$"Eigenstrom   ·   {Kwh(q.Sun)} direkt vom Dach und {Kwh(q.Discharge)} aus dem Speicher":  // ↳ Trennt beide Quellen ohne eine zweite Netzberechnung.
+            "Kein Kühlbetrieb. Kein Netzbezug und keine Entnahme aus dem Speicher.";  // ↳ Bei einer Sperre zeigen die Spalten nur den Bedarf für den Betrieb.
+        T(source,655,404,744,17,Sub);  // ↳ Erklärt die Prognose auch bei unzureichender Kasse oder zu niedrigem Limit.
+        T($"{q.Eligible} Stück mit Kühlbedarf   ·   {q.Extra} davon gewinnen heute einen Tag",655,438,744,18,Milk);  // ↳ Zeigt den tatsächlichen Zeitgewinn der gewählten Stufe.
+        if(V.HeatCoolingShare is >0 and var heat)T($"Hitze {V.HeatToday} °C am Hof   ·   heute {heat} % mehr Strom für die Kühlung",655,472,744,16,Ochre);  // ↳ Behält den witterungsbedingten Mehrbedarf sichtbar.
+        PowerGraph();  // ↳ Links stehen ausschließlich abgerechnete Tage des ganzen Hofs.
+        BatteryPanel(cold,q,purchase,stops);  // ↳ Den heutigen Betrieb und die Folgen einer Anschaffung getrennt ausweisen.
         void Transfer(bool incoming){  // ↳ Definiert die lokale Funktion Transfer
             originalLoad=null;draft=new(incoming?0:b.Id,incoming?b.Id:Valley.Village,V.TransportLimit(false));FreightTab(0);  // ↳ Setzt originalLoad auf null
         }  // ↳ Ende von Transfer
@@ -101,25 +109,53 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Button(658,714,348,49,"Zur Dorfrunde",()=>FreightTab(0));  // ↳ Bietet „Zur Dorfrunde“ als Aktion an
         Button(1018,714,380,49,"Einbau im Hofatlas",()=>OpenCatalog("modul.kalt"));  // ↳ Bietet „Einbau im Hofatlas“ als Aktion an
     }  // ↳ Ende von ColdGuide
-    void PowerGraph(){  // ↳ Definiert die Aktion PowerGraph
-        var flow=S.Flow!;  // ↳ Initialisiert flow mit S.Flow!
-        T("Strom am Hof   ·   letzte 28 Tage",639,531,430,23,Ink,false,true);  // ↳ Zeichnet den Text „Strom am Hof  ·  letzte 28 Tage“
-        T("Dach unten   /   Netz oben",1121,532,296,16,Green,false,false,true);  // ↳ Zeichnet den Text „Dach unten  /  Netz oben“
-        if(flow.Meter.Count==0){  // ↳ Führt den Zweig aus, wenn flow.Meter.Count==0
-            Hint("Hier erscheinen die abgerechneten Tageswerte aller Kühlzellen. Der erste Balken folgt nach Mitternacht.",640,593,709,Fade,18,26);  // ↳ Ruft Hint auf
-        }else{  // ↳ Ende von Bedingung flow.Meter.Count==0
-            float top=(float)Math.Max(1,flow.Meter.Max(m=>m.Usage));  // ↳ Initialisiert top mit (float)Math.Max(1,flow.Meter.Max(m=>m…
-            for(int i=0;i<flow.Meter.Count;i++){  // ↳ Wiederholt den Schritt, solange i<flow.Meter.Count
-                var d=flow.Meter[i];  // ↳ Initialisiert d mit flow.Meter[i]
-                float grid=(float)(d.Usage-d.Solar)/top*81f,sun=(float)d.Solar/top*81f;  // ↳ Legt grid, sun vom Typ float an
-                int x=1391-27*i;  // ↳ Initialisiert x mit 1391-27*i
-                if(sun>0)Box(x,654-sun,19,sun,Green,2);  // ↳ Ruft Box auf, falls sun>0
-                if(grid>0)Box(x,654-sun-grid,19,grid,new("af6b38"),2);  // ↳ Ruft Box auf, falls grid>0
-                if(d.Stopped>0)T("!",x,564,19,16,Rust,true);  // ↳ Zeichnet den Text „!“, falls d.Stopped>0
-                if(d.Usage==0)Box(x,652,19,2,Fade,1);  // ↳ Ruft Box auf, falls d.Usage==0
-            }  // ↳ Ende von Zählschleife
-            var last=flow.Meter[0];  // ↳ Initialisiert last mit flow.Meter[0]
-            T($"Tag {last.Day}   ·   {Kwh(last.Usage)}   ·   {Euro.Show(last.Cost)}     /     Bisher {Kwh(flow.SelfUsed)} vom Dach     ·     Netz {Euro.Show(flow.Paid)}",641,688,769,17,Ink);  // ↳ Ruft T auf
-        }  // ↳ Ende von Alternativzweig
-    }  // ↳ Ende von PowerGraph
-}  // ↳ Ende von Hud
+    void BatteryPanel(ColdRoom room,NightQuote q,SolarIntake preview,int stops){  // ↳ Die Zelle zeigt entweder den möglichen Kauf oder den tatsächlich vorhandenen Speicher.
+        var spec=Valley.Cooler;var battery=room.Battery;  // ↳ Liest die eingebauten Komponenten und die gemeinsamen technischen Daten.
+        BatteryView=(q.Site,battery!=null,battery?.Hold??false,battery?.Charge??0,q.After,q.Recharge,q.Discharge,q.Grid,q.Cost,q.Enabled);  // ↳ Bezieht die Bedienprobe auf genau die angezeigte Prognose.
+        Box(994,504,437,211,new("edf0e7"),16);  // ↳ Hält den Verlauf links und die Transportaktionen darunter frei.
+        T("Solarspeicher",1011,531,189,20,Ink,false,true);  // ↳ Der Ausbau gilt nur für diesen Schuppen.
+        T(battery==null?Kwh(spec.Capacity):$"{Kwh(battery.Charge)} / {Kwh(spec.Capacity)}",1203,531,211,17,Green,false,false,true);  // ↳ Vor dem Kauf steht nur das Fassungsvermögen, danach auch die aktuelle Ladung.
+        if(battery==null){  // ↳ Ohne Speicher bleiben die bisherigen Kühlregeln wirksam.
+            string? blocked=removeCell?"Brich zuerst den Rückbau ab.":!room.Solar?"Montiere zuerst das Solardach.":  // ↳ Verhindert einen unbeabsichtigten Einbau vor dem Rückbau.
+                V.Busy?"Beende zuerst die laufenden Arbeiten.":F.Money<spec.Battery?$"Es fehlen {Euro.Show(spec.Battery-F.Money)}.":  // ↳ Nennt den fehlenden Betrag für den sofortigen Kauf.
+                !Euro.Valid(F.Log.Cost+spec.Battery)?"Die Buchungsgrenze ist erreicht.":null;  // ↳ Die endgültige Freigabe bleibt beim Einbau im Kern.
+            T(blocked==null?$"Heute +{Kwh(preview.Stored)}   ·   Verlust {Kwh(preview.Loss)}":"Speichert 90 % des Dachüberschusses.",1011,565,403,16,Ink);  // ↳ Bei unverändertem Betrieb den Tagesertrag nach Ladeverlust zeigen.
+            T(blocked==null?$"Gleiche Menge aus dem Netz   ·   {Euro.Show(preview.GridValue)}":"Erst Dach, dann Speicher, zuletzt Netz.",1011,593,403,16,Ink);  // ↳ Ein vermiedener Netzbezug hat nur bei späterer Nutzung einen Wert.
+            string warning=stops==1?"Kauf stoppt heute eine Kühlzelle.":$"Kauf stoppt heute {stops} Kühlzellen.";  // ↳ Der Kauf kann das für den heutigen Netzstrom benötigte Geld verbrauchen.
+            T(blocked??(stops>0?warning:"Kauf sofort. Der Speicher startet leer."),1011,630,403,16,blocked==null&&stops==0?Green:Rust);  // ↳ Bereits vor dem Klick auf mögliche Ausfälle hinweisen.
+            Button(1011,656,403,44,"Speicher kaufen   ·   "+Euro.Show(spec.Battery),()=>App.Act(V.InstallBattery(q.Site)),  // ↳ Bindet den Kauf an den sichtbaren Standort.
+                blocked:blocked,control:"Speicher kaufen",advice:stops>0?warning+" Das Geld für den Netzstrom fehlt dann.":"Speichert überschüssigen Solarstrom für die Kühlung in diesem Schuppen.");  // ↳ Der Zugang bleibt auch ohne Solardach erklärbar.
+            return;  // ↳ Die beiden Modi erscheinen erst nach dem tatsächlichen Einbau.
+        }  // ↳ Ende des Kaufangebots.
+        Meter(1011,554,403,(double)(battery.Charge/spec.Capacity),Green);  // ↳ Zeigt den bereits verfügbaren Vorrat vor der Abrechnung.
+        T($"Laden +{Kwh(q.Recharge)}   ·   Verlust {Kwh(q.Intake.Loss)}",1011,586,403,16,Ink);  // ↳ Ladeverlust und gespeicherten Anteil aus derselben Rechnung ausweisen.
+        T($"Nach der Nacht   ·   {Kwh(q.After)}",1011,613,403,17,Green,false,true);  // ↳ Die tatsächliche Prognose zieht bei einem Ausfall keinen Strom ab.
+        T($"Dach {Kwh(q.Production)}   ·   Ungenutzt {Kwh(q.Intake.Unused)}",1011,639,403,16,Ink);  // ↳ Bei vollem Speicher verfällt der restliche Überschuss ohne Vergütung.
+        ChoiceButton(1011,659,197,42,"Reserve halten",()=>App.Act(V.SetBatteryHold(q.Site,true)),selected:battery.Hold,size:16,  // ↳ Verzichtet bei weiterlaufendem Laden auf eine Entnahme.
+            advice:"Bewahre die Ladung für später auf. Fehlenden Strom liefert das Netz, soweit das Limit reicht.");  // ↳ Erklärt den möglichen Mehrbezug.
+        ChoiceButton(1217,659,197,42,"Reserve nutzen",()=>App.Act(V.SetBatteryHold(q.Site,false)),selected:!battery.Hold,size:16,  // ↳ Erlaubt der Kühlung den Zugriff auf die vorhandene Ladung vor dem Netzbezug.
+            advice:"Nutze die gespeicherte Energie vor dem Netzstrom. Abgerechnet wird erst um Mitternacht.");  // ↳ Die Moduswahl verbraucht selbst keinen Strom.
+    }  // ↳ Ende der Speicherkarte.
+    void PowerGraph(){  // ↳ Zeigt die letzten 28 Tageswerte aller Kühlzellen neben der Speicherkarte.
+        var flow=S.Flow!;  // ↳ Nutzt den abgerechneten Verbrauch des Hofs.
+        T("Kühlstrom am Hof   ·   28 Tage",636,526,342,20,Ink,false,true);  // ↳ Trennt den Verlauf von der Prognose für einen Schuppen.
+        if(flow.Meter.Count==0){  // ↳ Ein neuer Hof hat noch keinen abgerechneten Verbrauch.
+            Hint("Nach Mitternacht erscheint hier der Stromverbrauch aller Kühlzellen.",636,580,342,Fade,17,26);  // ↳ Zeigt bis dahin keine erfundenen Messwerte.
+            return;  // ↳ Ohne Tageswert gibt es noch keinen letzten Balken.
+        }  // ↳ Ende der leeren Ansicht.
+        T("Eigenstrom unten   ·   Netz oben",636,553,342,16,Green);  // ↳ Der Eigenverbrauch enthält auch entladenen Dachstrom.
+        float top=(float)Math.Max(1,flow.Meter.Max(m=>m.Usage));  // ↳ Beide Stromquellen nutzen denselben Maßstab.
+        for(int i=0;i<flow.Meter.Count;i++){  // ↳ Der jüngste Tag steht rechts.
+            var d=flow.Meter[i];int x=964-12*i;  // ↳ Die 28 Balken enden vor der Speicherkarte.
+            float grid=(float)(d.Usage-d.Solar)/top*50f,own=(float)d.Solar/top*50f;  // ↳ Zählt die Entladung im Eigenstrom genau einmal.
+            if(own>0)Box(x,632-own,9,own,Green,1);  // ↳ Zeichnet den selbst gedeckten Bedarf zuerst.
+            if(grid>0)Box(x,632-own-grid,9,grid,new("af6b38"),1);  // ↳ Stapelt den Netzbezug darüber.
+            if(d.Stopped>0)T("!",x-1,572,11,15,Rust,true);  // ↳ Kennzeichnet die Tage mit ausgefallener Kühlung.
+            if(d.Usage==0)Box(x,630,9,2,Fade,1);  // ↳ Auch Tage ohne Verbrauch behalten ihren Platz.
+        }  // ↳ Ende der Verbrauchsreihe.
+        var last=flow.Meter[0];  // ↳ Der letzte abgeschlossene Tag bezieht sich auf alle Schuppen.
+        T($"Tag {last.Day}   ·   {Kwh(last.Usage)}   ·   {Euro.Show(last.Cost)}",636,652,342,16,Ink);  // ↳ Zeigt Energie und tatsächlich bezahlte Netzkosten.
+        T($"Davon aus Speichern   ·   {Kwh(last.FromBattery)}",636,678,342,16,Fade);  // ↳ Nennt die letzte Entnahme getrennt vom Direktverbrauch.
+        T($"Bisher {Kwh(flow.SelfUsed)} selbst   ·   Netz {Euro.Show(flow.Paid)}",636,704,342,16,Ink);  // ↳ Bewahrt die kumulierten Werte der gesamten Hofkühlung.
+    }  // ↳ Ende des Stromverlaufs.
+}  // ↳ Ende der Kühltechnik im Hofmenü.

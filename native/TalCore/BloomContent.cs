@@ -10,7 +10,7 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 public sealed record ImplementSpec(string Action,int Percent,decimal Price,int Grams,int Millilitres);  // ↳ Definiert den Datensatz ImplementSpec
 public sealed record OrchardSpec(decimal Price,int First,int Interval,int Season,int Alone,int Bonus,int Keep,  // ↳ Definiert den Datensatz OrchardSpec
     bool Donor,int Group,string Color,double Crown,string Fruit="apple");  // ↳ Übernimmt Donor vom Typ bool
-public sealed record CoolingSpec(decimal Price,int Slots,decimal Solar,decimal Tariff,decimal Idle,decimal Load,decimal Peak);  // ↳ Definiert den Datensatz CoolingSpec
+public sealed record CoolingSpec(decimal Price,int Slots,decimal Solar,decimal Tariff,decimal Idle,decimal Load,decimal Peak,decimal Battery,decimal Capacity);  // ↳ Battery ist der Kaufpreis des Speichers in Euro, Capacity sein nutzbarer Inhalt in kWh.
 public sealed record ContainerSpec(int Ml,decimal Price,bool Bottle);  // ↳ Definiert den Datensatz ContainerSpec
 public sealed record CookingSpec(int Count,int Nights,decimal Cost,decimal Price,int Keep,string Color,string Preferred);  // ↳ Definiert den Datensatz CookingSpec
 public sealed record MachineSpec(int Year,int Kw,string Drive,int Capacity,double Rate,int Interval,decimal Price,string Hitch,double Width);  // ↳ Definiert den Datensatz MachineSpec
@@ -107,6 +107,10 @@ public sealed class BloomContent  // ↳ Definiert die Klasse BloomContent
                 e.Category=g.Id;  // ↳ Setzt e.Category auf g.Id
                 e.Search=Normal(string.Join(' ',e.Id,g.Name,e.Section,e.Name,e.Description));  // ↳ Setzt e.Search auf Normal(string.Join(' ',e.Id,g.Name,e…
                 db.related.Add(e.Id,[]);  // ↳ Ergänzt e.Id in db.related
+                if(Candidate==null&&e.Id=="netz.akku"){  // ↳ Der Nachweis gilt nur für das eingebettete Kühlprofil, nicht für Entwürfe im Studio.
+                    e.Evidence="native/TalTests/CoolingTrials.cs · "+e.Name;  // ↳ Die Speicherprobe prüft den Betrieb an der Kühlzelle.
+                    e.Status=[..e.Status,Stages[7]];  // ↳ Die vorhandene Karte erhält den Testbeleg ohne weitere Freigabestufen.
+                }  // ↳ Ende der Zuordnung zur Speicherprobe.
                 if(Candidate==null&&e.Id is "dienst.runde" or "netz.pv" or "modul.kalt" or "mittel.kompost"){  // ↳ Führt den Zweig aus, wenn Candidate==null&&e.Id is "dienst.runde"…
                     e.Evidence="native/TalTests/LogisticsTests.cs · "+e.Name;  // ↳ Setzt e.Evidence auf "native/TalTests/LogisticsTests.cs · "+e…
                     e.Status=[..e.Status,Stages[7]];  // ↳ Setzt e.Status auf [..e.Status,Stages[7]]
@@ -150,9 +154,13 @@ public sealed class BloomContent  // ↳ Definiert die Klasse BloomContent
         e.Status=[Stages[1],Stages[3],Stages[4],..graphic==""?Array.Empty<string>():new[]{Stages[5]},Stages[6],  // ↳ Setzt e.Status auf [Stages[1],Stages[3],Stages[4],..graphic=…
             ..evidence==""?Array.Empty<string>():new[]{Stages[7]}];  // ↳ Vervollständigt die Zuweisung an e.Status
     }  // ↳ Ende von Live
+    static bool Price(decimal p)=>Euro.Valid(p)&&p is >0 and <=200;  // ↳ Die Preisgrenze für Katalogteile gilt auch für den Speicher.
+    internal static bool ValidCooling(CoolingSpec unit)=>  // ↳ Prüft die Betriebsdaten beim Laden und bei der Gegenprobe mit veränderten Werten.
+        Price(unit.Price)&&Price(unit.Solar)&&Price(unit.Battery)&&unit.Slots is >=4 and <=40&&  // ↳ Jeder Ausbau benötigt einen eigenen positiven Preis in ganzen Cent.
+        Price(unit.Tariff)&&unit.Tariff<=2&&Price(unit.Idle)&&unit.Idle<=4&&Price(unit.Load)&&unit.Load<=1&&  // ↳ Die bisherigen Grenzen für Tarif und Verbrauch bleiben erhalten.
+        Price(unit.Peak)&&unit.Peak<=10&&unit.Capacity is >0 and <=10&&unit.Capacity==decimal.Round(unit.Capacity,2);  // ↳ Wie beim Tagesertrag sind bis zu zehn kWh in Hundertsteln zulässig.
     void Configure(ContentGroup g,ContentCard e){  // ↳ Definiert die Aktion Configure
         bool Hue(string s)=>Regex.IsMatch(s,"^[a-f0-9]{6}$");  // ↳ Definiert die lokale Funktion Hue
-        bool Price(decimal p)=>Euro.Valid(p)&&p is >0 and <=200;  // ↳ Definiert die lokale Funktion Price
         bool Port(string t)=>t is "Kat1" or "Kat2" or "Pritsche";  // ↳ Definiert die lokale Funktion Port
         Check(new object?[]{e.Orchard,e.Container,e.Cooking,e.Machine,e.Attachment,e.Cooling,e.Recycling,e.Component,e.Implement}.Count(p=>p!=null)<=1,e.Id);  // ↳ Prüft new object?[]{e.Orchard,e…
         if(e.Implement is {} tool){  // ↳ Führt den Zweig aus, wenn e.Implement is {} tool
@@ -172,9 +180,8 @@ public sealed class BloomContent  // ↳ Definiert die Klasse BloomContent
             e.Dependencies=["bau.hut","netz.well"];  // ↳ Setzt e.Dependencies auf ["bau.hut","netz.well"]
             Live(e,"Recycling · Komposter");  // ↳ Ruft Live auf
         }else if(e.Cooling is {} unit){  // ↳ Ende von Bedingung e.Recycling is {} bin
-            Check(e.Id=="modul.kalt"&&Price(unit.Price)&&Price(unit.Solar)&&unit.Slots is >=4 and <=40&&  // ↳ Prüft e.Id=="modul.kalt"&&Price(unit…
-                Price(unit.Tariff)&&unit.Tariff<=2&&Price(unit.Idle)&&unit.Idle<=4&&Price(unit.Load)&&unit.Load<=1&&  // ↳ Ruft Price mit unit.Tariff auf
-                Price(unit.Peak)&&unit.Peak<=10&&e.Links.Contains("bau.shed")&&e.Links.Contains("netz.pv"),e.Id);  // ↳ Ruft Price mit unit.Peak auf
+            Check(e.Id=="modul.kalt"&&ValidCooling(unit)&&e.Links.Contains("bau.shed")&&  // ↳ Nur die Kühlzelle liefert das gemeinsame Betriebsprofil.
+                e.Links.Contains("netz.pv")&&e.Links.Contains("netz.akku"),e.Id);  // ↳ Beide Ausbauten müssen vom Schuppenmodul aus erreichbar sein.
             e.Dependencies=["bau.shed"];  // ↳ Setzt e.Dependencies auf ["bau.shed"]
             Live(e,"Refrigeration · Verdichter");  // ↳ Ruft Live auf
         }else if(e.Orchard is {} a){  // ↳ Ende von Bedingung e.Cooling is {} unit
@@ -232,6 +239,12 @@ public sealed class BloomContent  // ↳ Definiert die Klasse BloomContent
         foreach(var (group,id,view) in new[]{("netz","netz.pv","Refrigeration · Solardach"),("dienst","dienst.runde","Route · Transport")}){  // ↳ Setzt Project fort
             Live(Groups[group].Entries.Single(x=>x.Id==id),view);  // ↳ Ruft Live auf
         }  // ↳ Ende von Project
+        var grid=Groups["netz"].Entries;  // ↳ Die vorhandenen Stromkarten bleiben unter ihren bisherigen Kennungen erreichbar.
+        Check(grid.Single(e=>e.Id=="netz.pv").Links.Contains("netz.akku"),"Speicherverweis am Solardach fehlt");  // ↳ Die Karte des Erzeugers führt direkt zu seinem optionalen Ausbau.
+        var battery=grid.Single(e=>e.Id=="netz.akku");  // ↳ Den Speicher weder als zweite Kühlzelle noch als loses Handelsgebinde anlegen.
+        Check(!battery.Playable,battery.Id);  // ↳ Eine zusätzliche Spielfunktion auf derselben Karte würde den Geräteeintrag überschreiben.
+        battery.Dependencies=["modul.kalt","netz.pv"];  // ↳ Erst die Kühlzelle mit eigenem Solardach kann einen Speicher aufnehmen.
+        Live(battery,"Refrigeration · Batteriespeicher");  // ↳ Der Einbau erfolgt in der Kühltechnik am Schuppen.
         Live(Groups["tier"].Entries.Single(e=>e.Id=="tier.huhn"),"Flock · coop");  // ↳ Ruft Live auf
         Live(Groups["werk"].Entries.Single(e=>e.Id=="werk.angel"),"Fishery · rod");  // ↳ Ruft Live auf
         Live(Groups["saat"].Entries.Single(e=>e.Id=="saat.jungapfel"),"OrchardTree");  // ↳ Ruft Live auf

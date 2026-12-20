@@ -15,6 +15,7 @@ public sealed record MoneyForecast(int Day,decimal Cash,int StockUnits,decimal S
 {  // ↳ Beginn von MoneyForecast
     public decimal MissedPickup {get;init;}  // ↳ Heutiges Ausfallrisiko ohne weitere Verkäufe, getrennt von den festen Zahlungen.
     public decimal MissedAfterSale {get;init;}  // ↳ Beim Verkauf aller Vorräte kann die vor der Abholung verfügbare Kasse höher sein.
+    public int CoolingShortDay {get;init;}  // ↳ Erster Tag mit einem wegen fehlender Mittel nicht mehr erreichbaren Kühlbonus.
     public int Last=>Days[^1].Day;  // ↳ Last liefert Days[^1].Day
     public decimal Wages=>Days.Sum(d=>d.Wages);  // ↳ Wages liefert die Summe für Days
     public decimal Instalments=>Days.Sum(d=>d.Instalment);  // ↳ Instalments liefert die Summe für Days
@@ -83,6 +84,29 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         return (principal,charge);  // ↳ Liefert (principal,charge)
     }  // ↳ Ende von Recover
 
+    Dictionary<int,NightQuote>[] CoolingOutlook(int days){  // ↳ Beim gleichen Wetter und Bedarf kann die Ladung den Netzbezug von Tag zu Tag verändern.
+        var plans=new Dictionary<int,NightQuote>[days];  // ↳ Ablauf und Kasse lesen dieselbe unverbindliche Vorschau.
+        plans[0]=CoolingPlan().ToDictionary(q=>q.Site);  // ↳ Am ersten Abend gilt die echte Ausgangsladung.
+        for(int i=1;i<days;i++){  // ↳ Die Vortagsladung ist frühestens am nächsten Tag verfügbar.
+            var last=plans[i-1];  // ↳ Kein Zugriff auf einen veränderten Spielstand.
+            bool changed=last.Values.Any(q=>q.Recharge>0||q.Enabled&&q.Discharge>0);  // ↳ Bei Stillstand zählt ein bloß errechneter Entnahmebedarf nicht.
+            if(!changed){Array.Fill(plans,last,i,days-i);break;}  // ↳ Bei gleichem Zustand bleiben die folgenden Nächte identisch, etwa auf Höfen ohne Speicher.
+            plans[i]=ProjectCooling(0,0,0,previous:last).ToDictionary(q=>q.Site);  // ↳ Entladene Reserven und wirksame Tageslimits auch für spätere Schuppen berücksichtigen.
+        }  // ↳ Ende der unverbindlichen Folge.
+        return plans;  // ↳ Weder Geld noch gespeicherte Energie ändern sich.
+    }  // ↳ Ende der Kühlprognose.
+    int CoolingRisk(Dictionary<int,NightQuote>[] plans,List<ForecastDay> budget){  // ↳ Den finanziellen Bedarf im Plan stehen lassen, bei der Haltbarkeit aber nur erreichbare Kühlung anrechnen.
+        decimal delta=0;int first=0;  // ↳ Ausgefallene Netzzahlungen lassen mehr Geld für Folgetage übrig.
+        for(int i=1;i<plans.Length;i++){  // ↳ Der heutige Abend hat bereits mit der tatsächlichen Kasse gerechnet.
+            decimal funds=Math.Max(0,budget[i-1].Low+delta);  // ↳ Bis zum Vortag alle geplanten Zahlungen ohne zusätzliche Verkäufe berücksichtigen.
+            if(first==0&&funds>=budget[i].Cooling)continue;  // ↳ Solange nichts ausfällt, gilt der normale Ladeverlauf.
+            var actual=ProjectCooling(0,0,0,previous:plans[i-1],budget:new(funds,0)).ToDictionary(q=>q.Site);  // ↳ Nach dem ersten Engpass auch die ausgebliebene Entladung weitertragen.
+            if(first==0&&plans[i].Values.Any(q=>q.Enabled&&!actual[q.Site].Enabled))first=budget[i].Day;  // ↳ Den ersten tatsächlichen Ausfall zur Erklärung der Lagerfrist merken.
+            delta+=budget[i].Cooling-actual.Values.Where(q=>q.Enabled).Sum(q=>q.Cost);  // ↳ Eine ausgefallene Kühlung bezahlt keinen Netzstrom.
+            plans[i]=actual;  // ↳ Nur die nachfolgende Haltbarkeitsrechnung verwendet diesen Verlauf.
+        }  // ↳ Ende des Verlaufs mit begrenzten Mitteln.
+        return first;  // ↳ Null steht für keinen zusätzlichen Ausfall.
+    }  // ↳ Ende der Prüfung der finanzierbaren Kühlung.
     public MoneyForecast Forecast(int days=ForecastDays){  // ↳ Definiert Forecast mit Rückgabetyp MoneyForecast
         if(days is <1 or >28)throw new ArgumentOutOfRangeException(nameof(days));  // ↳ Lehnt die Eingabe mit ArgumentOutOfRangeException ab, falls days is <1 or >28
         var book=Books;  // ↳ Initialisiert book mit Books
@@ -91,8 +115,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         bool recovery=loan is {Crisis:not 0};  // ↳ Initialisiert recovery mit loan is {Crisis:not 0}
         var dues=loan==null||recovery?[]:loan.Schedule(today).Select(d=>d with{Day=Math.Max(d.Day,today)}).Where(d=>d.Day<=last).ToArray();  // ↳ Initialisiert dues mit je nach loan==null||recovery entweder [] oder loan.Schedule…
         decimal lowCarry=loan?.Carry??0,lowDebt=loan?.Principal??0,highCarry=lowCarry,highDebt=lowDebt;  // ↳ Legt lowCarry, lowDebt, highCarry, highDebt vom Typ decimal an
-        var cooled=CoolingPlan().Where(q=>q.Enabled).ToDictionary(q=>q.Site);  // ↳ Initialisiert cooled mit CoolingPlan().Where(q=>q.Enabled)…
-        decimal night=cooled.Values.Sum(q=>q.Cost);  // ↳ Initialisiert night mit die Summe für cooled.Values
+        var cooling=CoolingOutlook(days);  // ↳ Kosten und Verlängerung der Haltbarkeit folgen demselben Tagesverlauf.
         Dictionary<string,int> valued=new(StringComparer.Ordinal);  // ↳ Initialisiert valued mit eine neue Instanz mit (StringComparer.Ordinal)
         decimal worth=0;int stored=0;  // ↳ Initialisiert worth mit 0
         foreach(var g in S.Lots.GroupBy(l=>(l.K,l.Q)).OrderBy(g=>g.Key.K,StringComparer.Ordinal).ThenBy(g=>g.Key.Q)){  // ↳ Verarbeitet jedes g aus S.Lots.GroupBy(l=>(l.K,l.Q)).OrderBy(g=>g…
@@ -105,23 +128,10 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             .Select(x=>(x.Bed,x.Day,Units:Game.HarvestUnits(x.Bed),Grade:Game.Grade(x.Bed))).ToArray();  // ↳ Ergänzt die Argumente von F.Tiles.Where(t=>t.Bed&&t…
         // The policy charges every insured bed for each night it still grows, as CoverNight does.
         var insured=F.Tiles.Select(t=>(Bed:t,Premium:CoverPremium(t))).Where(x=>x.Premium>0).Select(x=>(Until:RipeDay(x.Bed),x.Premium)).ToArray();  // ↳ Initialisiert insured mit ein Array aus F.Tiles.Select(t=>(Bed:t…
-        // Shelf life as the labels and the running cooling leave it while the store stays as it is.
-        // A cooled lot gains its extra days night by night, exactly as CoolAtDusk grants them.
-        int[] expiring=new int[days];  // ↳ Initialisiert expiring mit new int[days]
-        foreach(var l in S.Lots){  // ↳ Verarbeitet jedes l aus S.Lots
-            int inside=cooled.ContainsKey(l.Store)?InRoom(l):0;  // ↳ Initialisiert inside mit je nach cooled.ContainsKey(l… entweder InRoom(l) oder 0
-            if(l.N>inside&&l.Until<=last)expiring[Math.Max(l.Until,today)-today]+=l.N-inside;  // ↳ Ergänzt expiring[Math.Max(l.Until… um l.N-inside, falls l.N>inside&&l.Until<=last
-            if(inside<=0)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls inside<=0
-            int until=l.Until,credit=l.Cooling,cap=ExtraLimit(l)*3,mode=Cold(l.Store)!.Mode;  // ↳ Legt until, credit, cap, mode vom Typ int an
-            for(int day=today;day<=last;day++){  // ↳ Wiederholt den Schritt, solange day<=last
-                int next=Math.Max(credit,Math.Min(credit+mode,cap));  // ↳ Initialisiert next mit den größeren Wert aus (credit,Math.Min(credit+mode,cap))
-                until+=next/3-credit/3;credit=next;  // ↳ Ergänzt until um next/3-credit/3
-                if(until<=day){expiring[day-today]+=inside;break;}  // ↳ Führt den Zweig aus, wenn until<=day
-            }  // ↳ Ende von Zählschleife
-        }  // ↳ Ende von Schleife über S.Lots
         var list=new List<ForecastDay>(days);  // ↳ Initialisiert list mit ein neues Objekt vom Typ List<ForecastDay>
         decimal low=F.Money,high=F.Money+worth,missed=0,afterSale=0;  // ↳ Legt low, high vom Typ decimal an
         for(int day=today;day<=last;day++){  // ↳ Wiederholt den Schritt, solange day<=last
+            decimal night=cooling[day-today].Values.Where(q=>q.Enabled).Sum(q=>q.Cost);  // ↳ Den Netzanteil genau dieses Tages abziehen.
             decimal wages=Crew.Sum(w=>WageDue(w,day))+MiraDue(day);  // ↳ Initialisiert wages mit Crew.Sum(w=>WageDue(w,day))+MiraDue(day)
             var beds=ripe.Where(x=>x.Day==day).ToArray();  // ↳ Initialisiert beds mit ein Array aus ripe.Where(x=>x.Day==day)
             decimal harvest=beds.GroupBy(x=>(x.Bed.Crop,x.Grade)).OrderBy(g=>g.Key.Crop,StringComparer.Ordinal).ThenBy(g=>g.Key.Grade)  // ↳ Initialisiert harvest mit die Summe für beds.GroupBy(x=>(x.Bed.Crop,x.Grade))…
@@ -139,9 +149,23 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 (Principal:dues.Where(d=>d.Day==day).Sum(d=>d.Principal),Interest:dues.Where(d=>d.Day==day).Sum(d=>d.Interest));  // ↳ Ergänzt den Wert für due
             var top=recovery?Recover(high,ref highCarry,ref highDebt):due;  // ↳ Initialisiert top mit je nach recovery entweder Recover(high,ref… oder due
             low-=due.Principal+due.Interest;high-=top.Principal+top.Interest;  // ↳ Zieht due.Principal+due.Interest von low ab
-            list.Add(new(day,wages,due.Principal,due.Interest,night,cover,beds.Length,beds.Sum(x=>x.Units),harvest,cost,expiring[day-today],wear,low,high));  // ↳ Ergänzt new(day,wages,due.Principal,due… in list
+            list.Add(new(day,wages,due.Principal,due.Interest,night,cover,beds.Length,beds.Sum(x=>x.Units),harvest,cost,0,wear,low,high));  // ↳ Ergänzt new(day,wages,due.Principal,due… in list
         }  // ↳ Ende von Zählschleife
-        return new(today,F.Money,stored,worth,held,recovery,list){MissedPickup=missed,MissedAfterSale=afterSale};  // ↳ Liefert eine neue Instanz mit (today,F.Money,stored,worth,held,recovery…
+        int coolingShort=CoolingRisk(cooling,list);  // ↳ Unterdeckung sichtbar lassen und den stillstehenden Schuppen bei der Haltbarkeit beachten.
+        int[] expiring=new int[days];  // ↳ Initialisiert expiring mit new int[days]
+        foreach(var l in S.Lots){  // ↳ Verarbeitet jedes l aus S.Lots
+            int inside=cooling[0].ContainsKey(l.Store)?InRoom(l):0;  // ↳ Eine heute gesperrte Zelle kann nach dem Laden am nächsten Tag wieder laufen.
+            if(l.N>inside&&l.Until<=last)expiring[Math.Max(l.Until,today)-today]+=l.N-inside;  // ↳ Ergänzt expiring[Math.Max(l.Until… um l.N-inside, falls l.N>inside&&l.Until<=last
+            if(inside<=0)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls inside<=0
+            int until=l.Until,credit=l.Cooling,cap=ExtraLimit(l)*3,mode=Cold(l.Store)!.Mode;  // ↳ Legt until, credit, cap, mode vom Typ int an
+            for(int day=today;day<=last;day++){  // ↳ Wiederholt den Schritt, solange day<=last
+                int next=cooling[day-today][l.Store].Enabled?Math.Max(credit,Math.Min(credit+mode,cap)):credit;  // ↳ Ein verbrauchter Speicher kann die nächste Nacht am Stromlimit scheitern lassen.
+                until+=next/3-credit/3;credit=next;  // ↳ Ergänzt until um next/3-credit/3
+                if(until<=day){expiring[day-today]+=inside;break;}  // ↳ Führt den Zweig aus, wenn until<=day
+            }  // ↳ Ende von Zählschleife
+        }  // ↳ Ende von Schleife über S.Lots
+        for(int i=0;i<days;i++)if(expiring[i]>0)list[i]=list[i] with{Expiring=expiring[i]};  // ↳ Verluste auch dann zeigen, wenn das Netz nach Verbrauch der Reserve zu teuer ist.
+        return new(today,F.Money,stored,worth,held,recovery,list){MissedPickup=missed,MissedAfterSale=afterSale,CoolingShortDay=coolingShort};  // ↳ Kassenplan und realistischer Verderb bleiben getrennt nachlesbar.
     }  // ↳ Ende von Forecast
 
     static string Pieces(int n)=>$"{n} Stück";  // ↳ Pieces liefert $"{n} Stück"
@@ -162,7 +186,9 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             if(f.Cover>0)parts.Add($"Ernteversicherung {Euro.Show(f.Cover)}");  // ↳ Ergänzt $"Ernteversicherung {Euro.Show(f… in parts, falls f.Cover>0
             text.Add($"Bis {until} stehen feste Zahlungen von {Euro.Show(f.Fixed)} an: {string.Join(" · ",parts)}.");  // ↳ Ergänzt $"Bis {until} stehen feste… in text
         }  // ↳ Ende von Alternativzweig
-        text.Add(f.Short is {} gap?$"Ohne Verkäufe reicht die Kasse nicht. Am Abend von Tag {gap.Day} fehlen {Euro.Show(-gap.Low)}. Dann fällt eine Schicht aus"+(f.Cover>0?", eine Rate bleibt offen oder die Ernteversicherung endet.":" oder eine Rate bleibt offen."):  // ↳ Ergänzt f.Short is {} gap?$"Ohne… in text
+        if(f.CoolingShortDay>0&&f.Short is {} shortage)text.Add($"Ohne Verkäufe fehlen an Tag {shortage.Day} {Euro.Show(-shortage.Low)}. An Tag {f.CoolingShortDay} fällt Kühlung aus. Die Haltbarkeit berücksichtigt den Ausfall.");  // ↳ Den ungedeckten Betrag und die Folge für die gelagerte Ware nennen.
+        else  // ↳ Ohne zusätzlichen Kühlausfall gilt der allgemeine Hinweis auf fällige Zahlungen.
+            text.Add(f.Short is {} gap?$"Ohne Verkäufe reicht die Kasse nicht. Am Abend von Tag {gap.Day} fehlen {Euro.Show(-gap.Low)}. Dann fällt eine Schicht aus"+(f.Cover>0?", eine Rate bleibt offen oder die Ernteversicherung endet.":" oder eine Rate bleibt offen."):  // ↳ Ergänzt f.Short is {} gap?$"Ohne… in text
             $"Ohne Verkäufe bleiben am Abend von {until} {Euro.Show(f.Low)} in der Kasse.");  // ↳ Ergänzt die Argumente von text.Add
         if(f.StockUnits>0)text.Add($"Im Lager liegen {Pieces(f.StockUnits)}. Zum heutigen Marktpreis sind das {Euro.Show(f.Stock)} bei {Euro.Show(f.StockCost)} Herstellkosten.");  // ↳ Ergänzt $"Im Lager liegen {Pieces(f… in text, falls f.StockUnits>0
         text.Add(f.Units>0?$"Bis {until} {(f.Beds==1?"kann":"können")} frühestens {BedCount(f.Beds)} reif werden: {Pieces(f.Units)}, zum heutigen Marktpreis {Euro.Show(f.Harvest)} bei bisher {Euro.Show(f.HarvestCost)} Herstellkosten.":  // ↳ Ergänzt f.Units>0?$"Bis {until} {(f.Beds… in text
@@ -170,7 +196,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(f.Stock+f.Harvest>0)text.Add($"Verkaufst du Lager und Ernte zum heutigen Marktpreis, stehen am Abend von {until} {Euro.Show(f.High)} in der Kasse. Das Ergebnis {span} läge dann bei {Euro.Show(f.Result,true)}"+  // ↳ Ergänzt $"Verkaufst du Lager und Ernte… in text, falls f.Stock+f.Harvest>0
             (f.Depreciation>0?$", {Euro.Show(f.Depreciation)} Abschreibung eingerechnet.":"."));  // ↳ Ergänzt die Argumente von text.Add
         if(f.Expiring>0)text.Add($"Bis {until} läuft bei {Pieces(f.Expiring)} im Lager die Haltbarkeit ab, die laufende Kühlung schon eingerechnet.");  // ↳ Ergänzt $"Bis {until} läuft bei {Pieces… in text, falls f.Expiring>0
-        text.Add("Die Prognose bucht und reserviert nichts. Sie rechnet mit dem Dienstplan, Miras festen Tagen, dem Kühlstrom und dem Marktpreis von heute und mit Beeten, die jede Nacht genug Wasser haben.");  // ↳ Ergänzt "Die Prognose bucht und… in text
+        text.Add("Die Prognose bucht und reserviert nichts. Sie nutzt Dienstplan, Miras feste Tage, heutige Marktpreise und genügend Wasser. Bei gleichem Wetter und Kühlbedarf wird die Speicherladung täglich fortgeschrieben.");  // ↳ Gleichbleibende Bedingungen und fortlaufende Energie klar trennen.
         return text;  // ↳ Liefert text
     }  // ↳ Ende von ExplainForecast
 

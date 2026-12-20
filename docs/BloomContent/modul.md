@@ -96,11 +96,11 @@ modul.kalt · Schuppenausbau · Katalogisiert · Datenstruktur vollständig · S
 
 Isoliertes Regal für frische Ernte, Eier und Fisch. Drei Betriebsarten, Abrechnung pro Nacht und eigener Transportweg.
 
-price = 52.5 · slots = 12 · solar = 69.5 · tariff = 0.34 · idle = 0.48 · load = 0.06 · peak = 1.8
+price = 52.5 · slots = 12 · solar = 69.5 · tariff = 0.34 · idle = 0.48 · load = 0.06 · peak = 1.8 · battery = 39.5 · capacity = 2.4
 
 **Datenbezüge** [Geräteschuppen](bau.md#bau.shed)
 
-**Siehe auch** [Geräteschuppen](bau.md#bau.shed) · [Solarmodul](netz.md#netz.pv) · [Verbrauchszähler](netz.md#netz.zaehler) · [Dorfrunde](dienst.md#dienst.runde)
+**Siehe auch** [Geräteschuppen](bau.md#bau.shed) · [Solarmodul](netz.md#netz.pv) · [Batteriespeicher](netz.md#netz.akku) · [Verbrauchszähler](netz.md#netz.zaehler) · [Dorfrunde](dienst.md#dienst.runde)
 
 **Belege** [spiel](Quellen.md#spiel) · Refrigeration · Verdichter · native/TalTests/LogisticsTests.cs · Kühlzelle
 

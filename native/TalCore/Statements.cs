@@ -238,7 +238,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         SoundAmount(l.OwnCost)&&SoundParts(l.Parts));  // ↳ Ruft SoundAmount mit l.OwnCost auf
     static bool SoundPools(Dictionary<int,CostPool>? pools,int next)=>pools!=null&&pools.Count<=8192&&pools.All(p=>p.Key>0&&p.Key<next&&  // ↳ SoundPools liefert pools!=null&&pools.Count<=8192&&pools.All…
         p.Value is {K:not null} pool&&(pool.K==""||Produce(pool.K))&&SoundParts(pool.Parts));  // ↳ Ergänzt die Argumente von pools.All
-    // Shape and bounds only. Honest play can never violate them, so saving never fails here.
+    // ↳ Neben den Wertgrenzen gilt für Batteriespeicher die eindeutige Zuordnung zum Schuppen.
     internal static bool ValidCostBook(State s){  // ↳ Definiert ValidCostBook mit Rückgabetyp bool
         if(s.Books is not {} b)return true;  // ↳ Liefert true, falls s.Books is not {} b
         var f=s.Farm;  // ↳ Initialisiert f mit s.Farm
@@ -247,9 +247,18 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
            b.Notes==null||b.Notes.Count>NoteLimit||!SoundLines(b.Totals)||!SoundPools(b.Centres,f.Next)||!SoundPools(b.Lots,f.Next)||!SoundForecasts(b,f.Day))return false;  // ↳ Verknüpft die Teilausdrücke mit ==
         foreach(var (key,value) in b.Inputs)  // ↳ Setzt ValidCostBook fort
             if(!(Content.Crop(key)||f.Items.ContainsKey(key)||Library.Packaging.ContainsKey(key))||!SoundAmount(value))return false;  // ↳ Liefert false, falls !(Content.Crop(key)||f.Items.ContainsKey…
-        foreach(var a in b.Assets)  // ↳ Verarbeitet jedes a aus b.Assets
+        HashSet<int>? unmatched=null;  // ↳ Auf Höfen ohne Speicher wird keine weitere Menge angelegt.
+        if(s.Flow is {} flow)foreach(var (id,room) in flow.Rooms)  // ↳ Die eingebauten Speicher unabhängig vom Buchwert zählen.
+            if(room.Battery!=null)(unmatched??=[]).Add(id);  // ↳ Auch ein vollständig abgeschriebener Speicher gehört noch zum Schuppen.
+        foreach(var a in b.Assets){  // ↳ Zu jeder Anlage erst die gemeinsamen Wertgrenzen prüfen.
             if(a==null||a.Kind==null||AssetClass(a.Kind)=="Sonstiges"||a.Name is not {Length:<=60}||a.Day<1||a.Day>f.Day+6||  // ↳ Liefert false, falls a==null||a.Kind==null||AssetClass(a.Kind…
                a.Cost<=0||!SoundAmount(a.Cost)||a.Life<0||a.Life>2000||(a.Life>0)!=(AssetYears(a.Kind)>0)||a.Site<0||a.Site>=f.Next)return false;  // ↳ Verknüpft die Teilausdrücke mit <=
+            if(a.Name!=BatteryAssetName)continue;  // ↳ Für frühere Einbauten ohne Speicher gelten die bisherigen Regeln.
+            int seasons=4*AssetYears("technik");  // ↳ Die Saisonlänge beim Kauf kann von der heutigen abweichen.
+            if(a.Kind!="technik"||a.Day<b.Since||a.Day>f.Day||unmatched?.Remove(a.Site)!=true||  // ↳ Die Karte muss genau einmal zu einem tatsächlich eingebauten Speicher passen.
+               a.Life!=7*seasons&&a.Life!=14*seasons&&a.Life!=28*seasons)return false;  // ↳ Den gebuchten Kaufwert beibehalten und nur zulässige Nutzungsdauern annehmen.
+        }  // ↳ Fehlende oder doppelte Zuordnungen dürfen nicht durch andere Standorte ausgeglichen werden.
+        if(unmatched is {Count:>0})return false;  // ↳ Für jeden eingebauten Speicher wird eine eigene Anlagenkarte benötigt.
         int previous=b.Since-1;  // ↳ Initialisiert previous mit b.Since-1
         foreach(var row in b.Days){  // ↳ Verarbeitet jedes row aus b.Days
             if(row==null||row.Day<=previous||row.Day>f.Day||!SoundAmount(row.Labour)||!SoundAmount(row.Written)||!SoundAmount(row.Returned)||  // ↳ Liefert false, falls row==null||row.Day<=previous||row.Day>f…
