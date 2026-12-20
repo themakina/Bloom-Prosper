@@ -777,7 +777,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     // A row may only name a line of a crop that has own lines, and a variety trial needs two different seed lots.
     internal static bool ValidTrialSeed(State s,FieldTrial t){  // ↳ Definiert ValidTrialSeed mit Rückgabetyp bool
         int next=s.Diary?.Bank?.Next??1;  // ↳ Initialisiert next mit s.Diary?.Bank?.Next oder ersatzweise 1
-        bool Known(TrialRow r)=>r.Line==0||SeedCrop(t.Crop)&&r.Line<next;  // ↳ Definiert die lokale Funktion Known
+        bool Known(TrialRow r)=>r.Line==0||BreedCrop(t.Crop)&&r.Line<next;  // ↳ Eigene Linien gibt es bei Hülsen und bei Kürbis aus gekennzeichneter Frucht (BP-038.20), sonst nur Handelssaat.
         return Known(t.A)&&Known(t.B)&&(t.Question!=TrialQuestion.Variety||!t.SameSeed);  // ↳ Liefert Known(t.A)&&Known(t.B)&&(t.Question!…
     }  // ↳ Ende von ValidTrialSeed
     // A finished variety trial goes into the book of each own line that took part.

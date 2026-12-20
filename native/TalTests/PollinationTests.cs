@@ -228,6 +228,20 @@ static class PollinationTests  // ↳ Prüft Kürbissaat je Frucht und Blühplä
         Planned(v,ids,normal.Id);  // ↳ Beschädigte Pläne werden abgewiesen.
         return $"Mutter mit langsamer Linie blüht an Tag {d0+4}, normale Linie einen Tag und schnelle zwei Tage später gesät, Korrektur nach dem Aufgang auf Tag {d0+5}, schnelle Linie ohne Überschneidung, trockene Nacht hebt die Handelssaat auf, Kreuzung am angekündigten Tag";  // ↳ Messwerte für die Erfolgszeile.
     }  // ↳ Ende von Timing
+    // Ein Vergleich zweier Kürbisbeete, eines davon aus eigener Frucht, muss sich speichern lassen.
+    static string Trial(){  // ↳ Liefert die Kennzahl für die Erfolgszeile.
+        var v=Valley.Create(263);v.F.Money=900;  // ↳ Genug Geld für Handelssaat und Beete.
+        Cell own=new(0,0),trade=new(3,0);  // ↳ Ein Beet mit eigener Kürbislinie, eines mit Handelssaat.
+        Hoe(v,own);  // ↳ Herkunftsbeet der eigenen Linie.
+        var line=Inject(v,"pumpkin",Genes(2,2,2,2),2,Bed(v,own).Id,1);  // ↳ Eigene Kürbislinie aus Frucht 1 dieses Beets.
+        var a=Sow(v,own,"pumpkin",line.Id);var b=Sow(v,trade,"pumpkin");  // ↳ Beide Beete wachsen mit derselben Kultur.
+        Ok(v.BeginTrial(a.Id,b.Id,TrialQuestion.Irrigation));  // ↳ Die Frage Bewässerung braucht keine zwei Saatposten.
+        v=Reload(v);  // ↳ Bis 1.5.0.0 lehnte die Ladeprüfung diesen Stand ab, weil sie eigene Linien nur bei Hülsen kannte.
+        var run=v.Diary.Trials!.Runs[0];  // ↳ Der gerade begonnene Vergleich.
+        Check(run.A.Line==line.Id&&run.B.Line==0,"Kürbisvergleich behält die Linie");  // ↳ Die eigene Linie bleibt im Versuch vermerkt.
+        Rejected(v,x=>x.Diary.Trials!.Runs[0].A.Line=x.Diary.Bank!.Next,"Kürbisvergleich mit unbekannter Linie");  // ↳ Eine Linie außerhalb des Zuchtbuchs bleibt verboten.
+        return "Vergleich mit eigener Kürbislinie gespeichert";  // ↳ Teil der Erfolgszeile.
+    }  // ↳ Ende von Trial
     static void Planned(Valley v,int[] ids,int line){  // ↳ Beschädigte Blühpläne werden abgewiesen.
         BloomPlan First(Valley x)=>x.Diary.Bank!.Blooms![0];  // ↳ Der erste gespeicherte Plan.
         Rejected(v,x=>First(x).Bed=First(x).Mother,"Mutter als Elternbestand");  // ↳ Zwei verschiedene Beete.
@@ -243,6 +257,7 @@ static class PollinationTests  // ↳ Prüft Kürbissaat je Frucht und Blühplä
     public static void Run(){  // ↳ Führt beide Teile der Probe aus.
         rejected=0;  // ↳ Zählt die beschädigten Stände dieser Probe.
         string fruits=Fruits();  // ↳ Kürbissaat je Frucht.
+        fruits+=", "+Trial();  // ↳ Ein Vergleich auf Kürbisbeeten mit eigener Linie lässt sich speichern.
         int afterFruits=rejected;  // ↳ Beschädigte Stände des ersten Teils.
         Console.WriteLine($"OK KÜRBISSAAT · {fruits}, Bestäubung vor der Blüte, Artgrenze, Spender ohne offene Blüte, Platz je Pflanze, Nachreife, Frischernte verwirft, Aussaat aus Frucht 2, Beetkosten in der Saat und Betriebsrechnung stimmt, {afterFruits} beschädigte Stände abgewiesen, Speichern und Laden in jedem Schritt");  // ↳ Erfolgszeile für BP-038.20.
         string timing=Timing();  // ↳ Abgestimmte Blütezeiten.
