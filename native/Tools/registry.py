@@ -164,6 +164,8 @@ Stand 13. Dezember 2026. **{sum(summary.values()):,} einzeln referenzierbare Ein
     return data,summary,na+nb  # ↳ Liefert den Vergleichstext und die überprüfbaren Summen.
 
 if __name__=="__main__":  # ↳ Ein Import für die Registerprüfung erzeugt selbst keine Ausgabedateien.
+    from bestand import explain_failures  # ↳ Nennt bei einem Abbruch einen flachen Klon oder abweichende Freigabe-Tags als Ursache.
+    explain_failures()  # ↳ Gilt nur für den eigenen Lauf, ein Import des Moduls bleibt ohne Nebenwirkung.
     from register3d import generate  # ↳ Lädt die Erzeugung des aktuellen Fachregisters.
     _,summary,total=historic_register(root)  # ↳ Zählt die aus den Originalen rekonstruierten Einträge.
     print("Register",sum(summary.values()),"Einträge,",total,"inhaltliche Quellzeilen",dict(summary))  # ↳ Meldet den Umfang getrennt von den aktuellen Freigaben.
