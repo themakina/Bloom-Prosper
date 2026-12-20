@@ -186,7 +186,10 @@ static class VaseTests  // ↳ Der Terrassentisch erhält ausschließlich die be
         }  // ↳ Ende der ungültigen Lagen.
         Yes(v.MoveCup(Table(),false,blocked));v=Read(v);  // ↳ Der leere Vasenplatz bleibt grundsätzlich nutzbar.
         var data=ValleyStore.Encode(v);Check(!v.PlaceBouquet(seat).Ok&&!v.Busy&&data.SequenceEqual(ValleyStore.Encode(v)),"Keine Zustellung auf eine Untertasse");  // ↳ Den Auftrag vor dem ersten Schritt ablehnen.
-        Yes(v.MoveCup(Table(),false,free));Yes(v.PlaceBouquet(seat));  // ↳ Nach dem Abräumen kann zugestellt werden.
+        Yes(v.MoveCup(Table(),false,free));Yes(v.FoldParasol(Table(),true));  // ↳ Freie Unterlage allein genügt nicht.
+        Check(!v.PlaceBouquet(seat).Ok&&!v.Busy,"Keine Zustellung unter gefaltetem Schirm");  // ↳ Die Sperre gilt in beiden Richtungen.
+        Yes(v.FoldParasol(Table(),false));Yes(v.PlaceBouquet(seat));  // ↳ Nach dem Öffnen kann zugestellt werden.
+        Check(!v.FoldParasol(Table(),true).Ok,"Lieferung hält den Schirm offen");  // ↳ Der Platz ist schon auf dem Hinweg reserviert.
         Check(!v.MoveCup(Table(),false,blocked).Ok&&!v.MoveCup(origin,true,new(255,70,25)).Ok,"Keine Änderung im Transport oder aus der alten Karte");  // ↳ Der reservierte Zielpunkt gehört vorerst der Vase.
         v=Wait(v);var flowers=v.S.Bouquet!;  // ↳ Mit den wirklich gebundenen Stielen und der verstellten Tasse arbeiten.
         Check(!v.MoveCup(Table(),true,blocked).Ok&&!v.MoveVase(Table(),flowers,new(0,310,0)).Ok,"Geschirr und Vase gegenseitig geschützt");  // ↳ Die Prüfung gilt für beide Bewegungsrichtungen.
@@ -214,7 +217,9 @@ static class VaseTests  // ↳ Der Terrassentisch erhält ausschließlich die be
         Check(!v.PlaceGardenFurniture(Table(),ChairFinish.Table,null).Ok&&Flowers().Spot==target,"Kein Zurückstellen unter den gefalteten Schirm");  // ↳ Die Umkehrung des Faltwegs ebenso sperren.
         Yes(v.FoldParasol(Table(),false));Yes(v.PlaceGardenFurniture(Table(),ChairFinish.Table,null));  // ↳ Den ursprünglichen Tischstandort wiederherstellen.
         Yes(v.MoveVase(Table(),Flowers(),VaseSpot.Original));Check(Flowers()==originals,"Ausgangsstellung ohne Zusatzdaten");  // ↳ Ein alter Spielstand benötigt keinen Eintrag.
-        Yes(v.FoldParasol(Table(),true));Check(!v.MoveVase(Table(),Flowers(),target).Ok,"Gefalteter Schirm am Tisch");  // ↳ Keine unzulässige Vorschau übernehmen.
+        Check(!v.FoldParasol(Table(),true).Ok&&Flowers()==originals,"Auch am Originalplatz bleiben die Stiele frei");  // ↳ Eine Faltung trifft dort den Strauß.
+        v.S.Sites[v.S.Sites.FindIndex(s=>s.Id==seat)]=Table() with{Chairs=Table().ChairColours with{Folded=true}};  // ↳ Frühere Höfe konnten am unveränderten Platz zuklappen.
+        v=Read(v);Check(Table().ChairColours.Folded&&!v.MoveVase(Table(),Flowers(),target).Ok,"Alte Stellung bleibt ladbar");  // ↳ Die Vase lässt sich erst nach dem Öffnen verschieben.
         Yes(v.FoldParasol(Table(),false));Yes(v.MoveVase(Table(),Flowers(),target));  // ↳ Die Vase vor Abholung und Tageswechsel neu positionieren.
         Yes(v.CollectBouquet(seat));v=Read(v);v.Cancel();v=Wait(v);  // ↳ Vor dem Aufnehmen bleibt der Platz auf dem Tisch bestehen.
         Check(Flowers().Spot==target&&Flowers().Phase==BouquetPhase.Vase&&v.F.Money==cash,"Abbruch ohne Umbuchung");  // ↳ Kein zweiter Strauß und kein Standortverlust.

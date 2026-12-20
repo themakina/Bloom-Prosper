@@ -586,7 +586,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         windHint=folded?(caution?"Gefaltet lassen · starke Böe":"Gefaltet · kleinere Windfläche"):  // ↳ Die Warnung bleibt auch nach dem Zuklappen verständlich.
             caution?"Offen · Zuklappen empfohlen":"Offen · große Dachfläche";  // ↳ Die Entscheidung über die Stellung trifft immer der Spieler.
         string? foldBlock=folded?null:V.VaseFoldBlock(site,site.ChairColours with{Folded=true});  // ↳ Vor dem Zuklappen die Stellung der Vase berücksichtigen.
-        if(foldBlock!=null)windHint="Vase auf Originalplatz stellen";  // ↳ Den Grund auch ohne Mauszeiger am Schirm anzeigen.
+        if(foldBlock!=null)windHint="Vase abholen oder Schirm versetzen";  // ↳ Den Grund auch ohne Mauszeiger am Schirm anzeigen.
         string action=folded?"Aufspannen":"Zuklappen";  // ↳ Das Angebot bezeichnet die nächste Stellung, die Anzeige darunter die aktuelle.
         Button(Left,414,Span,42,action,()=>{  // ↳ Ein Klick ändert die Stellung ohne Farbauftrag oder Kauf.
             if(!current()){App.Tell("Wähle den Schirm erneut.");return;}  // ↳ Eine alte Taste darf keinen anderen Schirm bedienen.

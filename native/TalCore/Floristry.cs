@@ -114,7 +114,7 @@ public sealed partial class Valley
 
     public string? VaseFoldBlock(Site table,ChairFinish arrangement){  // ↳ Auch beim Rückstellen eines Tisches oder Schirms den freien Raum prüfen.
         if(!arrangement.Folded||!arrangement.OnDeck(ChairFinish.Table)||!arrangement.OnDeck(ChairFinish.Parasol))return null;  // ↳ Getrennt aufgestellte Möbel behindern einander nicht.
-        return S.Bouquet is {Spot:not null} b&&b.Terrace==table.Id?"Stelle die Vase zuerst auf ihren Originalplatz.":null;  // ↳ Eine verstellte Vase nie stillschweigend zurückschieben.
+        return S.Bouquet is {Phase:not BouquetPhase.Returning} b&&b.Terrace==table.Id?"Hole zuerst die Vase ab oder versetze den Schirm.":null;  // ↳ Der gefaltete Saum trifft auch am Originalplatz die Stiele, bis die Vase abgehoben ist.
     }  // ↳ Ende des Faltvergleichs.
     public string? VaseBlock(Site table,Bouquet before,VaseSpot spot){  // ↳ Ein Entwurf gilt nur für die tatsächlich betrachtete Vase.
         if(table is not {Kind:"terrace",Owner:0}||!ReferenceEquals(table,By(table.Id))||!ReferenceEquals(before,S.Bouquet)||before is not {Phase:BouquetPhase.Vase}||before.Terrace!=table.Id)return "Wähle die Vase erneut.";  // ↳ Keine Übernahme nach Abholung, Verwelken oder Hofwechsel.
@@ -130,7 +130,9 @@ public sealed partial class Valley
         S.Bouquet=before with{Spot=spot==VaseSpot.Original?null:spot};  // ↳ Nur die Lage ändern, keine Frist und keine Charge erneuern.
         Revision++;return Yes("Vase auf dem Tisch umgestellt.");  // ↳ Das Tischmodell neu zeichnen, ohne eine Zahlung auszulösen.
     }  // ↳ Ende der kostenlosen Umsetzung.
-    public static string? VaseLanding(Site site)=>VaseSpot.Original.Obstacle(site.ChairColours)==null?null:"Rücke die Tasse vom Vasenplatz weg.";  // ↳ Der Anlieferplatz wird erst bei bestätigtem Transport gebraucht.
+    public static string? VaseLanding(Site site)=>  // ↳ Vor dem Weg zum Haus auch über dem Standardplatz freie Höhe verlangen.
+        site.ChairColours.Folded&&site.ChairColours.OnDeck(ChairFinish.Table)&&site.ChairColours.OnDeck(ChairFinish.Parasol)?"Öffne den Schirm oder versetze ihn.":  // ↳ Getrennte Möbel bleiben nutzbar.
+        VaseSpot.Original.Obstacle(site.ChairColours)==null?null:"Rücke die Tasse vom Vasenplatz weg.";  // ↳ Der Anlieferplatz wird erst bei bestätigtem Transport gebraucht.
     public Result PlaceBouquet(int terraceId)=>PlanVase(terraceId,false);
     public Result CollectBouquet(int terraceId)=>PlanVase(terraceId,true);
     Result PlanVase(int id,bool collect){
@@ -220,7 +222,7 @@ public sealed partial class Valley
         if(b.Phase is BouquetPhase.Fetching or BouquetPhase.Outbound or BouquetPhase.Vase or BouquetPhase.Collecting or BouquetPhase.Returning){
             if(By(b.Terrace) is not {Kind:"terrace",Owner:0} seat||seat.ChairColours.InStore(ChairFinish.Table)||Player.Jobs.Exists(j=>j.Tool=="tie"))return false;
             if(b.Phase!=BouquetPhase.Returning&&(b.Spot??VaseSpot.Original).Obstacle(seat.ChairColours)!=null)return false;  // ↳ Kein Geschirr darf den vorgesehenen oder benutzten Platz verdecken.
-            if(VaseFoldBlock(seat,seat.ChairColours)!=null)return false;  // ↳ Kein gesperrter Faltzustand im Spielstand.
+            if(b.Spot!=null&&VaseFoldBlock(seat,seat.ChairColours)!=null)return false;  // ↳ Ältere Höfe mit gefaltetem Schirm am Originalplatz weiter laden und das Aufspannen erlauben.
             if(b.Phase==BouquetPhase.Vase)return !moving;
             return Player.Dispatch==null&&S.Payload==null&&S.Earth==null&&Trip?.Actor!=0&&Player.Jobs.SequenceEqual(VaseRoute(b,seat));
         }
