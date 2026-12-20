@@ -1113,7 +1113,7 @@ Der Dorfplatz ist gepflastert und bepflanzt. Die Bewohner haben feste Adressen u
 
 > **In Entwicklung nach Windows 1.4.0.0** · Öffne **J → Dorfhandel → Anfragen**. Steht dort „Vertrag Tag 4 · Lager −1“, fehlt dir durch diese Fahrt am vierten Tag ein Stück mehr für die Hausabholung. Prüfe vor **Lieferung starten**, ob du es rechtzeitig ersetzen kannst. Ändert sich die Warnung oder die Haltbarkeit der Ladung, prüfe die Anfrage erneut und bestätige die Fahrt noch einmal.
 
-**Liefervertrag** · Unter **J → Dorfhandel → Liefervertrag** wählst du rechts eine gesuchte Ware. Vereinbare eine bis vier Abholungen, die Mindestgüte und die Abnahme bei Fehlmengen. Prüfe vor dem Abschluss die [einzelnen Termine und den Festpreis](#abholtermine-im-liefervertrag). Im Entwicklungsstand laufen mehrere Verträge parallel. Wähle dazu unten **+ Neuer Vertrag**. Kaufanfragen bleiben unabhängig.
+**Liefervertrag** · Unter **J → Dorfhandel → Liefervertrag** wählst du rechts eine gesuchte Ware. Vereinbare die Anzahl der Abholungen, die Mindestgüte und die Abnahme bei Fehlmengen. Prüfe vor dem Abschluss die [einzelnen Termine und den Festpreis](#abholtermine-im-liefervertrag). Im Entwicklungsstand laufen mehrere Verträge parallel. Wähle dazu unten **+ Neuer Vertrag**. Kaufanfragen bleiben unabhängig.
 
 **Machbarkeit** · Die Vorschau berücksichtigt freie Hausware und erwartete Ernten in der gewählten Güte oder besser. **Realistisch** bedeutet, dass der Saldo bis zu jedem Termin ausreicht. Gieße rechtzeitig und bringe die Ernte vor dem Abholabend ins Haus. Bei der Abholung zählt zuerst die niedrigste passende Güte und darin die Charge, die am nächsten abläuft.
 
@@ -1149,7 +1149,7 @@ Beim Feilschen gilt das Gebot je Stück. Für zwei Äpfel zu je 1,20 € erhält
 
 ### Abholtermine im Liefervertrag
 
-**Wann soll das Dorf meine Ware abholen?** Öffne **J → Dorfhandel → Liefervertrag** und wähle rechts die Ware. Sucht ein Betrieb diese Ware, kannst du neben dem Reiter **Liefervertrag** zwischen einem und vier Terminen wählen. Voreingestellt sind vier Abholungen im Wochenabstand, die erste drei Tage nach deiner Zusage. Bei **1 Termin** entfällt die Abstandswahl.
+**Wann soll das Dorf meine Ware abholen?** Öffne **J → Dorfhandel → Liefervertrag** und wähle rechts die Ware. Sucht ein Betrieb diese Ware, kannst du neben dem Reiter **Liefervertrag** die Zahl der Termine wählen. Voreingestellt sind vier Abholungen im Wochenabstand, die erste drei Tage nach deiner Zusage. Bei **1 Termin** entfällt die Abstandswahl.
 
 > **In Entwicklung** · Unter **Erste Abholung** bestimmst du den ersten Abend schon ab morgen. Für Vorlauf und Abstand stehen jeweils 1 bis 28 Tage zur Wahl. Vereinbarst du an Tag 10 drei Termine im Abstand von zwei Tagen mit dem ersten Abend an Tag 15, kommt das Dorf an Tag 15, 17 und 19. Prüfe die Vorschau vor der Zusage. Deine Ernte kann bis dahin reif sein, die Ware im Haus aber schon verdorben.
 
@@ -1160,6 +1160,8 @@ Für drei tägliche Termine hast du je eine volle Ladung in B, A und Premium. Al
 Schließt du an Tag 10 für drei Termine alle zwei Tage ab, kommt der Betrieb mit der Vorgabe abends an Tag 13, 15 und 17. Eine Fehlmenge verschiebt keinen Termin. Nach dem Laden siehst du die verbleibenden Termine mit ihren ursprünglichen Nummern. Bei Gefahr führt **Hofbuch → Übersicht → Lieferungen** zum Vertrag.
 
 **In Entwicklung · Welche Stückzahl passt zu meinem Vorrat?** Wähle neben dem ersten Abholtag die Menge je Termin. Hast du fünf haltbare Radieschen und zwei Termine, kannst du zweimal zwei sicher abgeben. Bei zweimal drei fehlt am zweiten Abend eines. Mit **Teilmenge zulassen** bezahlt der Betrieb dann die beiden übrigen Radieschen. Die vereinbarte Strafe fällt trotzdem an.
+
+**Wie vereinbare ich mehr als vier Abende?** Im Entwicklungsstand darf die letzte Abholung bis zu 112 Tage in der Zukunft liegen. Für die längste tägliche Folge wählst du die erste Abholung morgen, den Abstand **täglich** und die Anzahl **112 ×**. Möchtest du lieber seltener liefern, verkleinere zuerst die Anzahl. Die Seitenwahl oben zeigt je vier Abende und markiert die erste Lücke. Der Gesamtplan zählt über alle Seiten weiter.
 
 **Wie teile ich die Ernte auf?** Im Entwicklungsstand kannst du für Kürbisse zwischen Gasthaus und Mühle wählen. Schließe den ersten Vertrag und öffne unten **+ Neuer Vertrag**. Am Hof gibt es je Abend eine Übergabe. Wähle für den zweiten Betrieb andere Abende. Unter **Je Abend** siehst du, was nach den früheren Abholungen übrig bleibt. Gefährdet deine neue Zusage eine bestehende Lieferung, nennt die Schaltfläche den ersten betroffenen Tag und die zusätzliche Fehlmenge. Ändere die Menge oder den Termin, wenn du dieses Risiko vermeiden möchtest.
 
