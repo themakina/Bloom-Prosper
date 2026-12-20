@@ -575,7 +575,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             if(w.Left)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls w.Left
             if(!w.OnDuty&&w.Seen<F.Day&&PlannedShift(w,F.Day) is {} plan&&F.Minutes+1e-8>=plan.Start){  // ↳ Beginnt die heutige Schicht genau einmal ab ihrer Startminute.
                 BeginShift(w,plan);  // ↳ Ruft BeginShift auf
-                if(w.OnDuty)(started??=[]).Add(w);  // ↳ Ergänzt w in (started??=[]), falls w.OnDuty
+                if(w.OnDuty){(started??=[]).Add(w);ReviewChanges();}  // ↳ Den ersten Schichtbeginn belegen, bevor eine weitere Person antritt.
             }  // ↳ Ende des Schichtantritts.
             if(!w.OnDuty)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls !w.OnDuty
             bool closing=F.Minutes+1e-8>=w.Until;  // ↳ Ein Rundungsrest verlängert die vereinbarte Schicht nicht.
@@ -684,6 +684,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 for(int i=previous;i<S.Lots.Count;i++)w.Load.Add(S.Lots[i].Id);  // ↳ Wiederholt den Schritt, solange i<S.Lots.Count
             }  // ↳ Ende von Bedingung LoadJob(j.Tool)&&S.Lots…
             S.Staff!.Tasks++;  // ↳ Erhöht S.Staff!.Tasks um eins
+            ReviewChanges();  // ↳ Ehrungen am abgeschlossenen Auftrag belegen, auch wenn derselbe Zeitschritt noch eine Ernte enthält.
             Train(w,Demand(j.Tool).Field);  // ↳ Ruft Train auf
         }else if(j.Tool=="deliver"&&MayWheel(w))Train(w,"trade");  // ↳ Ende von Bedingung result.Ok&&StaffTools.Contains(j…
         if(j.Tool!="fill"){  // ↳ Führt den Zweig aus, wenn j.Tool!="fill"
@@ -692,8 +693,13 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             w.Busy+=minutes;w.Began=finished;  // ↳ Die nächste Arbeit beginnt frühestens am tatsächlichen Ende dieser Tätigkeit.
             decimal amount=Euro.Round(w.Rate*Decimals.From(minutes)/60m);  // ↳ Initialisiert amount mit den gerundeten Wert aus (w.Rate*Decimals.From(minutes)/60m)
             if(amount>0&&j.Tool!="deliver")LabourDone(j.Id,amount);  // ↳ Ruft LabourDone auf, falls amount>0&&j.Tool!="deliver"
-            else if(amount>0&&sources.Length>0)  // ↳ Sonst gilt die Bedingung amount>0&&sources.Length>0
-                foreach(var part in sources.GroupBy(x=>x))LabourDone(part.Key,Euro.Round(amount*part.Count()/sources.Length));  // ↳ Verarbeitet jedes part aus sources.GroupBy(x=>x)
+            else if(amount>0&&sources.Length>0){  // ↳ Den einmal gerundeten Heimweg nach Zahl der getragenen Chargen verteilen.
+                int seen=0;decimal given=0;  // ↳ Über die Summe runden, damit auch ein ungerader Restcent genau einmal anfällt.
+                foreach(var part in sources.GroupBy(x=>x).OrderBy(group=>group.Key)){  // ↳ Die Herkunft entscheidet über die Reihenfolge, unabhängig vom Laden.
+                    seen+=part.Count();decimal target=Euro.Round(amount*seen/sources.Length);  // ↳ Beim letzten Anteil muss die Summe den Fahrlohn erreichen.
+                    LabourDone(part.Key,target-given);given=target;  // ↳ Nur den noch offenen Anteil dieser Herkunft zurechnen.
+                }  // ↳ Ende der Aufteilung nach Herkunft.
+            }  // ↳ Ende der Sammelfahrt.
         }  // ↳ Ende von Bedingung j.Tool!="fill"
         if(!result.Ok&&CanJob(j.Tool))a.Jobs.RemoveAll(x=>CanJob(x.Tool));  // ↳ Ruft a.Jobs.RemoveAll mit x=>CanJob(x.Tool) auf, falls !result.Ok&&CanJob(j.Tool)
         if(a.Jobs.Count==0&&finished<w.Until)Dispatch(w,finished);  // ↳ Die nächste Arbeit muss noch vollständig in die Schicht passen.

@@ -526,6 +526,24 @@ public partial class Main  // ↳ Definiert die Klasse Main
             Balanced("in der Nacht zu Tag "+V.F.Day);  // ↳ Ruft Balanced auf
         }  // ↳ Ende von Zählschleife
         Must(V.F.Tiles.Count==3&&V.F.Tiles.All(t=>t.Ready),"Beete werden reif");  // ↳ Prüft „Beete werden reif“
+        var beforeCrew=ValleyStore.Encode(V);  // ↳ Den ursprünglichen Verkaufsvergleich nach der Lohnprobe mit denselben reifen Beeten fortsetzen.
+        Must(V.Engage("enno",Contract.Aushilfe).Ok&&V.SetDuties("enno",0,false).Ok&&V.BookShift("enno",V.F.Day,300,120).Ok,"Nur Ernte durch Enno");  // ↳ Zwei Ernten werden gemeinsam zum Haus getragen.
+        V.Advance(1);var paidShift=V.Payroll.Single().Amount;  // ↳ Die einmalige Zahlung für die angetretene Schicht feststellen.
+        foreach(var pos in beds.Take(2))Must(V.AssignStaff("enno","harvest",V.At(pos)!.Id).Ok,"Gemeinsame Ernte");  // ↳ Das dritte Beet bleibt unverändert.
+        V.Advance(60);ObserveHof();  // ↳ Den vollständigen Weg bis zur Ablieferung abwarten.
+        decimal storedPay=paidShift-V.Earnings(1).IdleLabour;  // ↳ Den Lohnanteil unabhängig vom Lager über den noch ungenutzten Schichtbetrag ermitteln.
+        decimal storedCost=2*seed+basket.Cost+storedPay;  // ↳ Nur das erste der beiden Beete trägt Kompostkosten.
+        Must(storedPay>0&&V.Employee("enno")!.Load==null&&V.ProductResultOf("radish",1) is {Wage:0,Sold:0} crop&&crop.StoredLabour==storedPay&&crop.StoredCost==storedCost,"Arbeitslohn in zwei Ernten ohne Verkauf");  // ↳ Gebundene Arbeit ist kein Verkaufslohn.
+        Balanced("nach Sammelernte");  // ↳ Keine zweite Belastung beim Verteilen des Lohns.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));Open("");yield return 0;  // ↳ Die beiden Chargen aus dem Spielstand übernehmen.
+        var afterCrew=ValleyStore.Encode(V);  // ↳ Ein Wechsel des Zeitraums darf keinen Buchungssatz auslösen.
+        Open("ledger");yield return 0;Hit("Betrieb");yield return 0;Hit("Warum Radieschen");yield return 0;  // ↳ Den regulären Produktbericht lesen.
+        string labour=$"Bestand heute · {Euro.Show(storedCost)} Kosten, davon {Euro.Show(storedPay)} Arbeitslohn";  // ↳ Die tatsächlich sichtbaren Beträge mit der Zahlung vergleichen.
+        Must(Ui.EnterpriseStoredPay==labour,"Herstelllohn im Wochenbericht");Ui.AuditPremium();  // ↳ Die Lohnzeile auch nach dem Laden prüfen.
+        Hit("Betrieb Heute");yield return 0;  // ↳ Der Filter gilt nur für Bewegungen, der Bestand bleibt gleich.
+        Must(Ui.EnterpriseStoredPay==labour&&afterCrew.SequenceEqual(ValleyStore.Encode(V)),"Arbeitslohn bleibt beim Zeitraumwechsel unverändert");  // ↳ Die Anzeige bleibt rein lesend.
+        GD.Print("OK SAMMELLOHN 3D · zwei Ernten, ein Schichtlohn, Laden und Zeitraumwechsel · ",labour);  // ↳ Den ermittelten Betrag für den Nachweis nennen.
+        Open("");LoadWorld(ValleyStore.Decode(beforeCrew));yield return 0;  // ↳ Mit der bisherigen Handernte und allen Verkaufskontrollen fortfahren.
         foreach(var p in beds){Must(Act(V.Order("harvest",p)),"Ernte");Drain();}  // ↳ Verarbeitet jedes p aus beds
         var lots=V.S.Lots.Where(l=>l.K=="radish").OrderBy(l=>l.Id).ToArray();  // ↳ Initialisiert lots mit ein Array aus V.S.Lots.Where(l=>l.K=="radish").OrderBy(l…
         var reaped=V.Balance();  // ↳ Initialisiert reaped mit V.Balance()

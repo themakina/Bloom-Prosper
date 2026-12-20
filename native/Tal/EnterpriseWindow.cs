@@ -9,6 +9,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     int enterpriseTab,enterpriseSpan=7,productPage,assetPage,enterpriseShown,enterpriseReasons;  // ↳ Legt enterpriseTab, enterpriseSpan, productPage, assetPage, enterpriseShown, enterpriseReasons vom Typ int an
     internal string EnterpriseArea {get;private set;}="";  // ↳ Die Fensterprobe liest genau die sichtbare Ergebniszeile.
     internal string EnterpriseEquity {get;private set;}="";  // ↳ Die Bedienprobe liest die tatsächlich angezeigte Eigenkapitalquote.
+    internal string EnterpriseStoredPay {get;private set;}="";  // ↳ Die Fensterprobe nutzt dieselbe Lohnzeile wie das Hofbuch.
     internal string EnterpriseSpoilage {get;private set;}="";  // ↳ Hält den sichtbaren Anteil für die Bedienprobe bereit.
     string productChoice="";  // ↳ Initialisiert productChoice mit ""
     // Read by the client probe. Rows are the listed products or assets, Reasons the sentences shown for the chosen product.
@@ -90,6 +91,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
 
     void ProductBoard(){  // ↳ Definiert die Aktion ProductBoard
         var rows=V.ProductResults(enterpriseSpan).Where(r=>r.Active||r.Stored>0).ToList();  // ↳ Initialisiert rows mit eine Liste aus V.ProductResults(enterpriseSpan).Where(r…
+        EnterpriseStoredPay="";  // ↳ Beim Wechsel auf eine leere Produktseite keinen Lohn stehen lassen.
         EnterpriseSpoilage="";  // ↳ Bei leerer Liste bleibt kein Wert der vorigen Auswahl stehen.
         enterpriseShown=rows.Count;enterpriseReasons=0;  // ↳ Setzt enterpriseShown auf rows.Count
         PageBar("Deckungsbeitrag je Produkt",546,192,440,rows.Count,productPage,5,n=>productPage=n);  // ↳ Ruft PageBar auf
@@ -124,6 +126,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Box(546,498,899,285,Leaf,14);  // ↳ Ruft Box auf
         T(pick.Name+"   ·   "+SpanName(enterpriseSpan),566,528,540,21,Ink,false,true);  // ↳ Ruft T auf
         int line=560;  // ↳ Initialisiert line mit 560
+        if(pick.StoredLabour>0){  // ↳ Nur tatsächlich gebundene Arbeit ausweisen, getrennt vom Verkaufslohn.
+            EnterpriseStoredPay=$"Bestand heute · {Euro.Show(pick.StoredCost)} Kosten, davon {Euro.Show(pick.StoredLabour)} Arbeitslohn";  // ↳ Die Summe enthält den Anteil bereits.
+            line=Paragraph(EnterpriseStoredPay,566,line,540,Ink,15,20)+3;  // ↳ Lange Beträge auf die vorhandene Breite umbrechen.
+        }  // ↳ Ende der Aufschlüsselung für die noch vorhandene Ware.
         foreach(string sentence in Valley.ExplainResult(pick)){  // ↳ Verwendet exakt die ausgewählte Produktzeile der sichtbaren Tabelle.
             if(line>752)break;  // ↳ Verlässt den aktuellen Fall oder die Schleife, falls line>752
             line=Paragraph(sentence,566,line,540,sentence.Contains("bringt Verlust")?Rust:sentence.Contains("bringt Gewinn")?Green:Ink,15,20)+3;  // ↳ Setzt line auf Paragraph(sentence,566,line,540,sentence…
