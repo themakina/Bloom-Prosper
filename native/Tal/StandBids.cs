@@ -43,6 +43,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende der Auswertung der aktuellen Angebote.
     long accountSerial;  // ↳ Eine echte Gesprächsabsage ändert das Gedächtnis auch ohne Warenbewegung.
     int explainedBid;  // ↳ Merkt den Haushalt, dessen Stückgebot im Vergleich geöffnet ist.
+    internal bool BidTasteShown=>bidRows?.Any(p=>p.Label.StartsWith("Geschmack der Ladung "))==true;  // ↳ Die Bedienprobe liest dieselbe Preiszerlegung wie das geöffnete Gebot.
     IReadOnlyList<PricePart>? bidRows;  // ↳ Nutzt die Preiszeilen nur für die unveränderte Auswahl im pausierten Handel.
     internal (int Person,int Units,decimal Unit,decimal? Total) BidView=>  // ↳ Macht die tatsächlich angezeigte Rechnung der Bedienprobe zugänglich.
         (explainedBid,App.Amount,bidRows?.Sum(p=>p.Amount)??0,personal.GetValueOrDefault(explainedBid)?.Price);  // ↳ Trennt die Preisgrenze von einer möglichen eigenen Vorgabe.

@@ -70,9 +70,9 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         var steps=Game.PriceSteps(k,q).ToList();  // ↳ Initialisiert steps mit eine Liste aus Game.PriceSteps(k,q)
         decimal market=Game.Value(k,q,n);  // ↳ Initialisiert market mit Game.Value(k,q,n)
         if(n>1)steps.Add(($"Mengenabschlag im Schnitt bei {n} Stück",market/n));  // ↳ Nennt die Differenz zum ersten Stück nur bei einem tatsächlichen Abschlag.
-        int basic=bid.BidPoints-bid.DemandBoost-bid.Trust-bid.Loyal-bid.Seal-bid.Focus,points=0;  // ↳ Legt basic, points vom Typ int an
+        int basic=bid.BidPoints-bid.DemandBoost-bid.Trust-bid.Loyal-bid.Seal-bid.Focus-bid.Taste,points=0;  // ↳ Legt basic, points vom Typ int an
         foreach(var (label,add) in new[]{("Frische, Vorliebe, Bedarf und Weg",basic-100),("Nachfrage heute",bid.DemandBoost),  // ↳ Setzt StandBidParts fort
-            ("Vertrauen",bid.Trust),("Kundenbuch",bid.Loyal),("Schausiegel",bid.Seal),("Schwerpunkt",bid.Focus)}){  // ↳ Setzt StandBidParts fort
+            ("Vertrauen",bid.Trust),("Kundenbuch",bid.Loyal),("Schausiegel",bid.Seal),("Schwerpunkt",bid.Focus),("Geschmack der Ladung",bid.Taste)}){  // ↳ Setzt StandBidParts fort
             if(add==0)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls add==0
             points+=add;  // ↳ Ergänzt points um add
             steps.Add(($"{label} {(add>0?"+":"−")}{Math.Abs(add)} %",market*(100+points)/100/n));  // ↳ Ergänzt ($"{label} {(add>0?"+":"−"… in steps
