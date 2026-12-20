@@ -16,6 +16,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     MoneyForecast ShownForecast(){  // ↳ Definiert ShownForecast mit Rückgabetyp MoneyForecast
         var key=(V.Revision,F.Day,F.Money,(int)F.Minutes);  // ↳ Initialisiert key mit (V.Revision,F.Day,F.Money,(int)F.Minutes)
         if(forecastShown==null||!ReferenceEquals(forecastOf,V)||key!=forecastKey){  // ↳ Führt den Zweig aus, wenn forecastShown==null||!ReferenceEquals…
+            maintenance=V.ServiceOutlook();serviceIndex=0;serviceLabels=maintenance.Lines.Select(x=>$"{x.Name} · {x.Wear} %").ToArray();  // ↳ Je Prognose nur einmal Kosten und voraussichtlichen Verschleiß bestimmen.
             pickupWeek=V.ForecastPickups();pickupRow=-1;  // ↳ Die Alternativrechnung arbeitet mit derselben aktuellen Woche.
             forecastShown=V.Forecast();forecastOf=V;forecastKey=key;  // ↳ Setzt forecastShown auf V.Forecast()
         }  // ↳ Ende von Bedingung forecastShown==null||!ReferenceE…
@@ -61,12 +62,56 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         LinkButton(1028,715,397,46,"Abholabend prüfen",()=>OpenPickupBudget(item));  // ↳ Die betroffene Vereinbarung ist ohne neue Auswahl auffindbar.
     }  // ↳ Ende des alternativen Abholplans.
 
+    const int serviceView=-2;  // ↳ Neben dem Kassenvergleich und den Abholabenden eine eigene unverbindliche Alternative.
+    Valley.ServicePlan maintenance=new([]);int serviceIndex;string[] serviceLabels=[];  // ↳ Nur die Prognose hält diese Auswahl, der Spielstand bleibt unverändert.
+    internal Valley.ServicePlan? ShownServicePlan=>pickupRow==serviceView?maintenance:null;  // ↳ Die Bedienprobe liest genau den sichtbaren Vergleich.
+    internal Valley.ServiceLine? ShownServiceItem=>ShownServicePlan?.Lines.ElementAtOrDefault(serviceIndex);  // ↳ Eine bestimmte Anlage oder ein bestimmtes Werkzeug.
+    void CheckMaintenance(Valley.ServiceLine item){  // ↳ Erst zum vorhandenen Auftrag springen, nie aus der Prognose zahlen.
+        if(App.Panel!="ledger"||ShownServiceItem!=item||V!=forecastOf||V.Revision!=forecastKey.Revision)return;  // ↳ Keine Aktion aus einem veralteten Hof.
+        var farm=V;var parent=detailReturn;  // ↳ Das ursprüngliche Ziel auch bei einem Umweg behalten.
+        if(item.Site>0){OpenFreight(1,item.Site);SelectCold(2);}  // ↳ Genau die ausgewählte Kühlanlage im Schuppen.
+        else{  // ↳ Die bestehende Geräteliste nimmt die ausgewählte Brause oder das andere Werkzeug auf seiner Seite auf.
+            int index=V.FarmTools().TakeWhile(card=>card.Id!=item.Tool).Count();  // ↳ Reihenfolge der Anlagenansicht.
+            OpenEnterprise(3);toolsOpen=true;toolPage=index/5;  // ↳ Die eigentliche Zahlung bleibt beim Werkzeugeintrag.
+        }  // ↳ Ende der Zielwahl.
+        detailReturn=(farm,"Zur Prognose",()=>{  // ↳ Die Wartung kann inzwischen bezahlt oder der Verschleiß ausgeschaltet sein.
+            if(farm!=V)return;OpenEnterprise(4);detailReturn=parent;forecastShown=null;ShownForecast();  // ↳ Preis, Bestand und Kasse neu lesen.
+            int index=maintenance.Lines.ToList().FindIndex(x=>x.Site==item.Site&&x.Tool==item.Tool);  // ↳ Nach einer Zahlung kann die Reihenfolge wechseln.
+            if(index>=0){pickupRow=serviceView;serviceIndex=index;}  // ↳ Kein anderes Gerät an der alten Listenposition anzeigen.
+        });  // ↳ Ende des Rückwegs.
+    }  // ↳ Ende des Wegs zur Wartung.
+    void ServiceBudget(MoneyForecast f){  // ↳ Jetzt alle fälligen Arbeiten oder bis morgen warten.
+        Box(546,236,446,547,Leaf,14);Box(1008,236,437,547,Leaf,14);  // ↳ Gesamthof und einzelnes Gerät nebeneinander.
+        T("Fällige Arbeiten am Hof",566,270,407,20,Ink,false,true);  // ↳ Die Auswahl rechts ändert die Summe nicht.
+        void Cost(string name,decimal cost,int y){  // ↳ Gegen heutige Kasse rechnen, ohne einen Verkauf vorauszusetzen.
+            T(name,566,y,406,16,Green,false,true);T(Euro.Show(cost),566,y+34,405,22,Ink,false,true);  // ↳ Mehrere Geräte werden je Alternative nur einmal gezählt.
+            decimal balance=f.Cash-cost;  // ↳ Keine Annahme über den Geldfluss bis zum nächsten Morgen.
+            T(balance<0?"Heute fehlen "+Euro.Show(-balance):"Von heute blieben "+Euro.Show(balance),566,y+68,405,16,balance<0?Rust:Ink);  // ↳ Ein Fehlbetrag ist keine Kreditaufnahme.
+        }  // ↳ Ende des Kassenvergleichs.
+        Cost("Heute erledigen",maintenance.Today,325);Cost("Stattdessen morgen",maintenance.Tomorrow,445);  // ↳ Die Alternative enthält auch neue Fälligkeiten nach der Nacht.
+        T($"Heute bereits bezahlt · {Euro.Show(F.Log.Expense.GetValueOrDefault("Instandhaltung"))}",566,572,406,16,Ink);  // ↳ Separater Blick auf echte Buchungen.
+        Hint("Fällig ab 70 %. Bei 100 % ersetzt die Reparatur die Wartung. Für morgen gelten der heutige Kühlplan und keine weiteren Werkzeugeinsätze. Keine automatische Zahlung.",566,621,399,Fade,16,22);  // ↳ Die heutige Vorschau unterstellt weder neue Arbeit noch eine Finanzierung.
+        if(ShownServiceItem is not {} item){Hint("Keine Kühlzelle und kein Werkzeug am Hof.",1028,289,397,Ink,18,26);return;}  // ↳ Eine aktive Regel reicht ohne Anlage nicht aus.
+        Choice("upkeep.order",1028,261,395,serviceLabels,serviceIndex,n=>serviceIndex=n,"Vergleiche den Preis für ein Gerät mit den fälligen Kosten am ganzen Hof.");  // ↳ Die ganze Liste bleibt auch bei vielen Geräten zugänglich.
+        T(item.Site>0?"Kühlanlage":"Handwerkzeug",1028,349,395,19,Ink,false,true);  // ↳ Unterscheidet die beiden Einsatzregeln.
+        T($"Verschleiß · {item.Wear} % → {item.Next} %",1028,391,395,18,Ink);  // ↳ Heute und morgen ohne Wartung.
+        string status=item.Wear>=Valley.WearFail?"Reparatur nötig":item.Wear>=Valley.WearDue?"Wartung fällig":"Noch nicht fällig";  // ↳ Gleiches Urteil wie im Auftrag.
+        T(status,1028,436,395,18,item.Wear>=Valley.WearFail?Rust:Green,false,true);  // ↳ Die Farbe ist keine Voraussetzung für die Einordnung.
+        T(item.Wear==0?"Frisch gewartet":$"Preis heute · {Euro.Show(item.Price)}",1028,480,395,17,Ink);  // ↳ Frühe freiwillige Wartung bleibt aus der Fälligkeitssumme heraus.
+        T($"Morgen fällig · {Euro.Show(item.Later)}",1028,520,395,17,Ink);  // ↳ Bei 99 % ersetzt der Reparaturpreis den bisherigen Wartungspreis.
+        Hint(item.Reason!=""?item.Reason:item.Site>0?"Die ganze Anlage im Schuppen zählt einmal. Nach Reparatur kann wieder Kühlstrom anfallen.":"Erst ein abgeschlossener Einsatz erhöht den Verschleiß. Bei Ausfall entfällt der Zeitvorteil.",1028,571,396,Fade,16,22);  // ↳ Weder eine gesperrte Zahlung noch eine künftige Nutzung versprechen.
+        LinkButton(1028,715,397,46,item.Site>0?"Zur Kühlanlage":"Zu den Werkzeugen",()=>CheckMaintenance(item));  // ↳ Die gewohnte Buchungsstelle verlangt die ausdrückliche Zahlung.
+    }  // ↳ Ende des Kostenvergleichs.
     void ForecastPage(){  // ↳ Definiert die Aktion ForecastPage
         var f=ShownForecast();  // ↳ Initialisiert f mit ShownForecast()
         enterpriseShown=f.Days.Count;  // ↳ Setzt enterpriseShown auf f.Days.Count
         T("Prognose",546,208,200,23,Ink,false,true);  // ↳ Zeichnet den Text „Prognose“
-        T($"Tag {f.Day} bis {f.Last}   ·   Kasse heute {Euro.Show(f.Cash)}",956,210,489,16,Green,false,false,true);  // ↳ Platz für den Vergleich neben dem Titel lassen.
+        if(V.UpkeepRule){  // ↳ Freiwillige Kosten sind keine festen Ausgaben.
+            Button(952,183,200,43,pickupRow==serviceView?"Kassenvergleich":"Wartung",()=>pickupRow=pickupRow==serviceView?-1:serviceView,size:16,control:"Wartungsprognose");  // ↳ Der Vergleich bleibt vom Abholplan getrennt.
+            T($"Kasse {Euro.Show(f.Cash)}",1160,210,285,16,Green,false,false,true);  // ↳ Der Tagesbereich steht in der Wochenansicht.
+        }else T($"Tag {f.Day} bis {f.Last}   ·   Kasse heute {Euro.Show(f.Cash)}",956,210,489,16,Green,false,false,true);  // ↳ Platz für den Vergleich neben dem Titel lassen.
         if(pickupWeek.Count>0)Button(715,183,228,43,ShownPickup==null?"Abholungen":"Kassenvergleich",()=>pickupRow=ShownPickup==null?0:-1,size:16);  // ↳ Nur bei realen Zusagen in der kommenden Woche.
+        if(pickupRow==serviceView){ServiceBudget(f);return;}  // ↳ Keine gleichzeitige Darstellung anderer Zahlungsalternativen.
         if(ShownPickup is {} item){PickupBudgetPage(item);return;}  // ↳ Keine parallele Anzeige der Kasse nach vollständigem Abverkauf.  // ↳ Ruft T auf
         void Tile(int x,string title,string value,Color tone,string note){  // ↳ Definiert die lokale Funktion Tile
             Box(x,236,289,96,Leaf,14);  // ↳ Ruft Box auf
