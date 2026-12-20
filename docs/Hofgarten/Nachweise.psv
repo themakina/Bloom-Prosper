@@ -1002,3 +1002,5 @@ lilienvase35|Tal/Joinery.cs|Tal/BloomFormChecks.cs|Schnittblumenspiel|OK LILIENV
 wiesenstrauss35|TalCore/Wildflowers.cs|TalTests/CutFlowerTests.cs|Schnittblumenkern|OK WIESENSTRAUSS ·|Meadow
 wiesenstrauss3d35|Tal/NatureInspector.cs|Tal/BloomFormChecks.cs|Schnittblumenspiel|OK WIESENSTRAUSS 3D ·|CutFlowerChecks
 zinnien35|TalCore/Flora/Kulturen.json|TalTests/CutFlowerTests.cs|Schnittblumenkern|OK ZINNIEN ·|SummerFlowers
+ansaat35|TalCore/Sward.cs|TalTests/SwardTests.cs|Rasenkern|OK ANSAAT ·|Run
+ansaat3d35|TalCore/Sward.cs|Tal/SwardChecks.cs|Rasenspiel|OK ANSAAT 3D ·|SwardChecks
