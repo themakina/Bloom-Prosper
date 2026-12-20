@@ -279,7 +279,7 @@ public partial class Person  // ↳ Die Körpersprache ergänzt die vorhandene P
         float since=lifeClock-nodAt;  // ↳ Zeit seit Beginn des Nickens
         nod=since<0?0:Smooth(since/.16f)*Smooth((.6f-since)/.28f);  // ↳ Kurz senken und wieder heben
         glancing=Mathf.MoveToward(glancing,lifeClock-noticedAt<1.8f?1:0,dt*3);  // ↳ Bei der Arbeit nur kurz aufsehen
-        direction=Passing(a,direction,dt);  // ↳ Ausweichen bei Gegenverkehr und um Stehende, der Körper dreht leicht mit
+        direction=Passing(v,a,direction,dt);  // ↳ Ausweichen bei Gegenverkehr und um Stehende, der Körper dreht leicht mit
         if(chat==null)return direction;  // ↳ Ohne Gespräch bleibt die Richtung der Weltansicht
         if(partner!=null&&watched!=partner){watched=partner;gazeHold=Math.Max(gazeHold,1.5f);}  // ↳ Im Gespräch gilt der Blick dem Gegenüber
         var toward=across-Position;toward.Y=0;  // ↳ Waagrecht zum Gegenüber
@@ -331,14 +331,15 @@ public partial class Person  // ↳ Die Körpersprache ergänzt die vorhandene P
     // BP-102.10 · Ausweichen: Kommt jemand auf demselben Weg entgegen, halten sich beide etwas rechts. Steht jemand
     // im Weg, geht die Figur auf der freien Seite vorbei. Nur die Darstellung, Weg und Wegzeit bleiben im Kern.
     // Attend führt den Versatz mit der Bildzeit nach und rückt die Figur im selben Bild nach. WorkPosition zeigt
-    // ihn nur, deshalb bleibt ein Bild in der Pause genau gleich.
+    // ihn nur, deshalb bleibt ein Bild in der Pause genau gleich. Neben einer Wand, einem Gebäude oder Zaun bleibt
+    // der Versatz auf dieser Seite klein, damit der Körper nicht hineinragt.
     float swerve,swerveRate;  // ↳ Versatz nach rechts in Metern und seine Änderung je Sekunde
     Vector3 swerveSide,shown,room;  // ↳ Rechte Seite des Wegs, weich nachgeführt, im Bild gezeigter Versatz und Schritt zur Seite im Stand
     bool striding;  // ↳ Die Figur ist in diesem Bild unterwegs, auch wenn sie gerade seitlich ausweicht
     internal Vector3 Room=>room;  // ↳ Für die Probe: Schritt zur Seite im Stand
     internal float Swerve=>swerve;  // ↳ Für die Probe: Versatz nach rechts, negativ nach links
 
-    Vector3 Passing(Agent a,Vector3 direction,float dt){  // ↳ Aus Attend: führt den Versatz nach und liefert die eingedrehte Gehrichtung
+    Vector3 Passing(Valley v,Agent a,Vector3 direction,float dt){  // ↳ Aus Attend: führt den Versatz nach und liefert die eingedrehte Gehrichtung
         if(floor==null)return direction;  // ↳ Ohne Weltansicht keine Nachbarn
         if(a.Next is not Cell step){MakeRoom(a,dt);return direction;}  // ↳ Im Stand höchstens einen kleinen Schritt Platz machen
         var along=Middle(step)-Middle(a.At);  // ↳ Richtung des laufenden Wegstücks
@@ -346,6 +347,8 @@ public partial class Person  // ↳ Die Körpersprache ergänzt die vorhandene P
         along=along.Normalized();var right=along.Cross(Up);  // ↳ Rechte Seite in Gehrichtung
         var turned=swerveSide==Vector3.Zero?right:swerveSide+(right-swerveSide)*(1-MathF.Exp(-dt*8));  // ↳ Nach einer Ecke dreht die Seite in gut einer Zehntelsekunde mit
         swerveSide=turned.LengthSquared()<.0001f?right:turned.Normalized();  // ↳ Bei einer Kehrtwende sofort die neue Seite
+        int dx=(int)MathF.Round(right.X),dz=(int)MathF.Round(right.Z);  // ↳ Rechtes Nachbarfeld im Raster, bei schrägen Wegstücken das schräge
+        float rightRoom=Beside(v,a,step,dx,dz),leftRoom=Beside(v,a,step,-dx,-dz);  // ↳ Platz auf beiden Seiten des Wegs
         float goal=0;  // ↳ Gewünschter Versatz, positiv nach rechts
         foreach(var other in floor.Bystanders){  // ↳ Alle sichtbaren Figuren
             if(other==this||!other.Visible)continue;  // ↳ Nicht sich selbst
@@ -356,10 +359,12 @@ public partial class Person  // ↳ Die Körpersprache ergänzt die vorhandene P
                 goal=Math.Max(goal,.26f*Near(ahead,3.5f,1.5f));  // ↳ Beide halten sich rechts
             }else{  // ↳ Die andere Figur steht
                 if(MathF.Abs(aside)>.55f)continue;  // ↳ Steht sie neben dem Weg, reicht der Abstand
-                float want=(aside>.05f?-.36f:.36f)*Near(ahead,2.5f,1.2f);  // ↳ Auf der freien Seite vorbei, mittig rechts herum
+                float side=aside>.05f?-1:aside<-.05f?1:rightRoom>=leftRoom?1:-1;  // ↳ Auf der freien Seite vorbei, mittig rechts herum, außer rechts ist eine Wand
+                float want=side*.36f*Near(ahead,2.5f,1.2f);  // ↳ Wächst beim Herankommen
                 if(MathF.Abs(want)>MathF.Abs(goal))goal=want;  // ↳ Das stärkere Ausweichen gilt
             }  // ↳ Ende der stehenden Figur
         }  // ↳ Ende der Figuren
+        goal=Math.Clamp(goal,-leftRoom,rightRoom);  // ↳ Neben Wand, Gebäude oder Zaun nur ein kleines Stück zur Seite
         float before=swerve;swerve+=(goal-swerve)*(1-MathF.Exp(-dt*3.5f));swerveRate=(swerve-before)/dt;  // ↳ In etwa einer halben Sekunde hinüber und wieder zurück
         room*=MathF.Exp(-dt*4);  // ↳ Ein Schritt zur Seite aus dem Stand klingt beim Losgehen aus
         var fresh=SwerveOffset(a)+room;  // ↳ Versatz nach diesem Bild
@@ -368,6 +373,11 @@ public partial class Person  // ↳ Die Körpersprache ergänzt die vorhandene P
         if(speed<.3f||direction.LengthSquared()<.0001f)return direction;  // ↳ Ohne Gang keine Drehung
         return direction.Normalized()*speed+swerveSide*(.5f*swerveRate);  // ↳ Der Körper dreht halb so stark wie der Weg in die Ausweichrichtung
     }  // ↳ Ende von Passing
+    static float Beside(Valley v,Agent a,Cell step,int dx,int dz){  // ↳ Wie weit die Figur auf einer Seite vom Weg abrücken darf
+        bool Open(Cell c)=>v.Map.Edge(c,c.Offset(dx,dz));  // ↳ Frei ist die Seite, wenn ein Schritt ins Nachbarfeld möglich wäre, also keine Wand, kein Gebäude und kein Zaun dazwischen
+        bool open=Open(a.At)&&Open(step)&&(!a.Road.TryPeek(out var after)||Open(after));  // ↳ Auch ein Feld vorausschauen, damit der Versatz vor der Wand schon abklingt
+        return open?.36f:.12f;  // ↳ Mit 12 cm Versatz bleibt der Körper im eigenen Feld
+    }  // ↳ Ende von Beside
     static float Near(float ahead,float reach,float ramp)=>ahead>=0?Smooth((reach-ahead)/ramp):Smooth((ahead+.45f)/.3f);  // ↳ Wächst beim Herankommen und klingt knapp einen halben Meter danach aus
     Vector3 SwerveOffset(Agent a)=>swerve==0||swerveSide==Vector3.Zero?Vector3.Zero:  // ↳ Ohne Versatz bleibt der Weg
         swerveSide*(swerve*Math.Clamp((a.Road.Count+(float)(1-a.Alpha))/.9f,0,1));  // ↳ Auf dem letzten knappen Meter zurück zur Wegmitte

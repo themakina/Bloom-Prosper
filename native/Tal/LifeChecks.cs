@@ -136,8 +136,34 @@ public partial class Main  // ↳ Ergänzt Main um die Probe der Körpersprache
         }  // ↳ Ende des Vorbeigehens
         for(int i=0;i<80;i++)World.Display(V,.0125f,false);  // ↳ Eine Sekunde, in der Mira zurück in die Zellmitte rückt
         Must(V.Player.Next==null&&Off(me,V.Player)<.0001f&&Off(mira,V.Helper)<.0001f&&clear>.45f&&around<.4f&&room is >.1f and <=.151f,$"Um Stehende herum · Abstand {100*clear:0} cm, Versatz {100*around:0} cm, Mira tritt {100*room:0} cm zur Seite");  // ↳ Außen herum und zurück in die Zellmitte
+        // Neben Wand, Gebäude oder Zaun: Wer rechts nur wenig Platz hat, rückt nur ein kleines Stück ab, die andere Figur hält sich weiter rechts.
+        Cell[]? Walled(){  // ↳ Sucht neun begehbare Felder in einer Reihe, rechts in der Mitte gesperrt, links überall frei
+            Cell[] ways=[new(1,0),new(-1,0),new(0,1),new(0,-1)];  // ↳ Vier Richtungen entlang der Zellen
+            for(int z=-40;z<40;z++)for(int x=-40;x<40;x++)foreach(var d in ways){  // ↳ Alle Felder der Karte und jede Richtung
+                var row=new Cell[9];for(int i=0;i<9;i++)row[i]=new(x+d.X*i,z+d.Z*i);  // ↳ Neun Felder in einer Reihe
+                if(!row[0].Inside||!row[8].Inside)continue;  // ↳ Nur innerhalb der Karte
+                var r=new Vector3(d.X,0,d.Z).Cross(Vector3.Up);int rx=(int)MathF.Round(r.X),rz=(int)MathF.Round(r.Z);  // ↳ Rechte Seite wie beim Ausweichen
+                bool fits=true;  // ↳ Bis eine Bedingung fehlt
+                for(int i=0;i<9&&fits;i++)fits=(i==8||V.Map.Edge(row[i],row[i+1]))&&V.Map.Edge(row[i],row[i].Offset(-rx,-rz))&&(i is 0 or 8||row[i].Offset(rx,rz).Inside&&!V.Map.Edge(row[i],row[i].Offset(rx,rz)));  // ↳ Begehbar, links frei, rechts in der Mitte gesperrt, und zwar nicht vom Kartenrand
+                if(fits)return row;  // ↳ Die erste passende Reihe
+            }  // ↳ Ende der Suche
+            return null;  // ↳ Keine solche Wand auf der Karte
+        }  // ↳ Ende von Walled
+        var wall=Walled();  // ↳ Weg an einer Wand, einem Gebäude oder Zaun entlang
+        Must(wall!=null,"Weg an einer Wand für die Ausweichprobe");  // ↳ Ohne solche Stelle lässt sich die Begrenzung nicht prüfen
+        var stayP=V.Player.At;var stayH=V.Helper.At;  // ↳ Standorte vor diesem Teil, die späteren Proben erwarten sie
+        Stroll(V.Player,wall!);Stroll(V.Helper,Enumerable.Reverse(wall!).ToArray());  // ↳ Die Hofperson hat die Wand rechts, Mira links
+        for(int i=0;i<4;i++)World.Display(V,.0125f,false);  // ↳ Beide stehen am neuen Ort, bevor gemessen wird
+        float tight=0,miraSwerve=0,gapWall=9;  // ↳ Größter Versatz zur Wand, größter Versatz von Mira und kleinster Abstand
+        for(int i=0;i<2000&&(V.Player.Next!=null||V.Helper.Next!=null);i++){  // ↳ Bis beide am Ziel sind
+            Step(V.Player);Step(V.Helper);World.Display(V,.0125f,false);  // ↳ Weg und Bild im gleichen Takt
+            tight=Math.Max(tight,Off(me,V.Player));miraSwerve=Math.Max(miraSwerve,mira.Swerve);gapWall=Math.Min(gapWall,Flat(me.Position-mira.Position));  // ↳ Versatz beider und Abstand
+        }  // ↳ Ende des Gangs an der Wand
+        Must(Off(me,V.Player)<.0001f&&Off(mira,V.Helper)<.0001f&&tight is >.06f and <.13f&&miraSwerve>.2f&&gapWall>.3f,$"Neben der Wand · Hofperson {100*tight:0} cm, Mira {100*miraSwerve:0} cm, Abstand {100*gapWall:0} cm");  // ↳ Zur Wand hin nur ein kleines Stück, Mira weicht weiter aus
+        V.Player.At=stayP;V.Helper.At=stayH;foreach(var who in new[]{V.Player,V.Helper}){who.Next=null;who.Road.Clear();who.Alpha=0;}  // ↳ Beide zurück an die vorigen Standorte
+        for(int i=0;i<4;i++)World.Display(V,.0125f,false);  // ↳ Die Figuren stehen wieder dort
         yield return 0;  // ↳ Gibt 0 als nächsten Wert aus
-        GD.Print($"OK LEBENDIG · Standbein, Gesten bei Schnee ({string.Join("/",cold)}) und Sommerhitze ({string.Join("/",hot)}), Strecken nach der Arbeit, Begegnung mit Blick und Nicken, Gespräch zugewandt, {held} Haltungen ohne eigene Pose, Bögen an Wegecken ({1000*bent:0} mm), Ausweichen bei Gegenverkehr ({100*gap:0} cm Abstand) und um Stehende ({100*clear:0} cm, Platz {100*room:0} cm), Pause");  // ↳ Meldet die bestandene Probe
+        GD.Print($"OK LEBENDIG · Standbein, Gesten bei Schnee ({string.Join("/",cold)}) und Sommerhitze ({string.Join("/",hot)}), Strecken nach der Arbeit, Begegnung mit Blick und Nicken, Gespräch zugewandt, {held} Haltungen ohne eigene Pose, Bögen an Wegecken ({1000*bent:0} mm), Ausweichen bei Gegenverkehr ({100*gap:0} cm Abstand) und um Stehende ({100*clear:0} cm, Platz {100*room:0} cm), neben der Wand nur {100*tight:0} cm, Pause");  // ↳ Meldet die bestandene Probe
         HenChecks();  // ↳ Alltag der Hühner im Auslauf (HenChecks.cs)
     }  // ↳ Ende von LifeChecks
 }  // ↳ Ende von Main
