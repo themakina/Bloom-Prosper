@@ -787,6 +787,8 @@ Mit „Bestellung prüfen“ öffnest du den Fachmarkt. Dort lassen sich die Men
 
 Unter **Bauen → Hofleuchte → Bausatz planen** kannst du mit Selbstabholung 2,80 € gegenüber dem direkten Aufbau sparen. Platziere die Leuchte nach der Rückkehr. Klicke die Leuchte an und betätige den **Leuchtenschalter**. Bei Tageslicht bleibt sie dunkel. Am Regenspeicher kannst du über **Regenzulauf** den Zufluss schließen und wieder öffnen.
 
+**In Entwicklung · Eine Fahrt buchen** · An der **Ausgabe** wählst du bei freier Aushilfe **Mira**. Lege fest, wie viele Stücke sie mitnimmt und ob sie sofort oder ab 9, 13 oder 17 Uhr lädt. Prüfe die Wegzeit. Mit **Zustellen** zahlst du 3,50 € und belegst Mira sofort. Die Fahrt läuft bis zur Übergabe. Den Rest kannst du danach selbst abholen.
+
 **Abholung wechseln** · Vor dem Verladen kannst du an der Rampe **Abholung freigeben** wählen. Hat Mira eine gebuchte Schicht und einen freien Weg, kann sie die Fahrt übernehmen. Eine schon geladene Lieferung wird zuerst entladen. Danach kannst du den Rest selbst holen.
 
 ### Was kann ich einzeln platzieren?
@@ -939,6 +941,8 @@ Vom Beet aus findest du im Handel die freie Ernte der passenden Kultur und Güte
 > **In Entwicklung · Lohnt sich die geplante Ernte?**
 >
 > Öffne im Saatplan **Absatz prüfen → Verkaufswege**. Sechs erwartete Erbsen, davon vier für einen Vertrag eingeplant, lassen zwei für andere Käufer übrig. Eine Anfrage über drei Erbsen kannst du mit diesen beiden allein nicht erfüllen. Prüfe Frist und Güte und sieh im Lager nach, ob eine passende Charge bis zur Übergabe hält.
+>
+> Wenn die letzte freie Ware verkauft ist, entfällt die Überschusswarnung. Der offene Teil deiner künftigen Ernte braucht weiterhin einen Käufer. Achte auch auf einen Güteverlust durch Frost und vergleiche die einzelnen Abende unter **Für Abholung**.
 >
 > Die Übersicht nennt den heutigen Preis für das erste Stück. Ein Verkauf kann den Kurs schon für das zweite Stück verändern. Die Dorfvorräte zeigen, wie viel der Ort heute eingelagert hat. Die Vorschau verkauft und reserviert nichts.
 
@@ -1097,6 +1101,8 @@ Der Dorfplatz ist gepflastert und bepflanzt. Die Bewohner haben feste Adressen u
 
 **M** öffnet den Handel. Beim Verkauf am Markt zählen Grundpreis und Güte. Bei aktivem Markt wirken auch Nachfrage, Jahreszeit und regionales Angebot auf den Preis. Verkaufst du mehrere Stücke derselben Ware auf einer Fahrt, können spätere Stücke weniger einbringen.
 
+**Warum sinkt das Gebot nach einem Kauf?** Unter **Kundengebote** siehst du den verbleibenden Etat. Klicke auf das Gebot je Stück. Hat der Haushalt noch 73 Cent, kann er für zwei Äpfel höchstens je 36 Cent zahlen. Leere das Preisfeld, um wieder die automatischen Gebote zu vergleichen.
+
 **Wo kann ich verhandeln?** · Am eigenen Hofstand kannst du einen Wunschpreis je Stück eintragen, etwa **3,50 €**. Öffne **Kundengebote → Verhandeln**. Das Höchstgebot des Haushalts begrenzt deinen Spielraum. Die Listenpreise im Fachmarkt und den Marktpreis kannst du hier nicht ändern.
 
 > **In Entwicklung · Noch einmal Preise vergleichen**
@@ -1157,9 +1163,9 @@ Mit **Betrieb vergessen → Betrieb endgültig vergessen** löschst du alle Erin
 
 ### Abholtermine im Liefervertrag
 
-**Wann soll das Dorf meine Ware abholen?** Öffne **J → Dorfhandel → Liefervertrag** und wähle rechts die Ware. Sucht ein Betrieb diese Ware, kannst du neben dem Reiter **Liefervertrag** zwischen einem und vier Terminen wählen. Bei mehreren Abholungen stellst du den Abstand auf einen bis sieben Tage ein. Die erste Abholung ist drei Tage nach deiner Zusage. Voreingestellt sind vier Abholungen im Wochenabstand. Bei **1 Termin** entfällt die Abstandswahl.
+**Wann soll das Dorf meine Ware abholen?** Öffne **J → Dorfhandel → Liefervertrag** und wähle rechts die Ware. Sucht ein Betrieb diese Ware, kannst du neben dem Reiter **Liefervertrag** zwischen einem und vier Terminen wählen. Voreingestellt sind vier Abholungen im Wochenabstand, die erste drei Tage nach deiner Zusage. Bei **1 Termin** entfällt die Abstandswahl.
 
-> **In Entwicklung** · Unter **Erste Abholung** kannst du den Vorlauf von drei auf bis zu sieben Tage verlängern. Vereinbarst du an Tag 10 drei Termine im Abstand von zwei Tagen mit dem ersten Abend an Tag 15, kommt das Dorf an Tag 15, 17 und 19. Prüfe die Vorschau vor der Zusage. Deine Ernte kann bis dahin reif sein, die Ware im Haus aber schon verdorben.
+> **In Entwicklung** · Unter **Erste Abholung** bestimmst du den ersten Abend schon ab morgen. Für Vorlauf und Abstand stehen jeweils 1 bis 28 Tage zur Wahl. Vereinbarst du an Tag 10 drei Termine im Abstand von zwei Tagen mit dem ersten Abend an Tag 15, kommt das Dorf an Tag 15, 17 und 19. Prüfe die Vorschau vor der Zusage. Deine Ernte kann bis dahin reif sein, die Ware im Haus aber schon verdorben.
 
 **Welche Güte soll ich zusagen?** Wähle rechts die **Mindestgüte**. Bei **B** zählen auch A und Premium, bei **A** auch Premium. **Premium** verlangt ausschließlich Premiumware. Voreingestellt ist A. Bessere Ware bringt dir im Vertrag denselben Stückpreis. Ware unter der Grenze bleibt auch bei erlaubter Teilabholung am Hof.
 
@@ -1167,17 +1173,19 @@ Für drei tägliche Termine hast du je eine volle Ladung in B, A und Premium. Al
 
 Schließt du an Tag 10 für drei Termine alle zwei Tage ab, kommt der Betrieb mit der Vorgabe abends an Tag 13, 15 und 17. Eine Fehlmenge verschiebt keinen Termin. Nach dem Laden siehst du die verbleibenden Termine mit ihren ursprünglichen Nummern. Bei Gefahr führt **Hofbuch → Übersicht → Lieferungen** zum Vertrag.
 
+**In Entwicklung · Welche Stückzahl passt zu meinem Vorrat?** Wähle neben dem ersten Abholtag die Menge je Termin. Hast du fünf haltbare Radieschen und zwei Termine, kannst du zweimal zwei sicher abgeben. Bei zweimal drei fehlt am zweiten Abend eines. Mit **Teilmenge zulassen** bezahlt der Betrieb dann die beiden übrigen Radieschen. Die vereinbarte Strafe fällt trotzdem an.
+
 **Welchen Abstand kann ich einhalten?** Vergleiche vor dem Abschluss die Spalten **Lager**, **Ernte**, **Soll**, **Saldo** und **Verfall**. Der Saldo vergleicht den Bedarf bis zum jeweiligen Abend mit den bis dahin nutzbaren Mengen. Der Verfall zeigt den ungenutzten Rest, der seit dem vorherigen Termin seine Haltbarkeit verliert. Im Saldo ist er schon berücksichtigt. Ein späterer Überschuss schließt eine frühere Lücke nicht. Ein längerer Abstand gibt dir mehr Zeit für Pflege und Einlagerung. Früh geerntete Ware kann in der Zwischenzeit verderben. Bei kurzen Abständen muss der nächste Vorrat schneller bereitliegen.
 
 **Wie viel wird wirklich abgeholt?** Unter **Gesamtplan** siehst du die gesamte Entwicklung bis zu jedem Termin. **Je Abend** zeigt, wie viele Stücke der Betrieb am jeweiligen Abend voraussichtlich mitnimmt. Ein Fehlbetrag im Gesamtsaldo löst keine zusätzliche Strafe aus.
 
-Öffne **J → Dorfhandel → Liefervertrag → Bei Fehlmenge**. **Nur vollständig** ist voreingestellt. Reicht die Menge nicht, bleibt die Ware im Haus. Sie kann beim nächsten Termin noch zählen, wenn sie bis dahin frei und haltbar ist. Mit **Teilmenge zulassen** verkaufst du die verfügbaren Stücke zum vereinbarten Stückpreis. Vergleiche vor der Unterschrift die einzelnen Abende. Danach ist deine Wahl verbindlich.
+Öffne **J → Dorfhandel → Liefervertrag → Bei Fehlmenge**. **Nur vollständig** ist voreingestellt. Reicht die Menge nicht, bleibt die Ware im Haus. Sie kann beim nächsten Termin noch zählen, wenn sie bis dahin frei und haltbar ist. Mit **Teilmenge zulassen** verkaufst du ab einem Stück zum vereinbarten Stückpreis. Mit **Ab 4 Stück** bleiben drei Tomaten im Haus. Kommt bis zum Folgetermin eine vierte dazu, kann der Betrieb alle vier abholen. Solange die volle Menge fehlt, bleibt die Strafe möglich. Vergleiche vor der Unterschrift die einzelnen Abende. Danach ist deine Wahl verbindlich.
 
 Du brauchst heute und morgen je sechs Tomaten. Vier liegen im Haus und halten bis morgen. Morgen kommen zwei dazu. Bei **Nur vollständig** kannst du morgen alle sechs liefern. Bei Teilabholung gibst du heute vier und morgen zwei ab. So kann an beiden Abenden eine Strafe anfallen.
 
 **Reicht die Haltbarkeit?** Aktiviere unter **Hofbuch → Übersicht → Regeln** die Regel **Vertrag**. Sie warnt zur vollen Stunde, wenn zu wenig freie Ware in passender Güte bis zum nächsten Abholabend hält. Sechs Tomaten im Haus helfen dir wenig, wenn alle vorher verderben. Öffne im Hofbuch die **Übersicht**. Wähle bei **Lieferungen** zuerst **Zeigen**, dann **Je Abend**. Prüfe die erwartete Ernte getrennt.
 
-**Was verdiene ich?** Je Abholung vereinbarst du das Doppelte der Höchstmenge einer Kaufanfrage dieses Betriebs. Der Stückpreis ergibt sich aus dem Marktpreis der Mindestgüte am Tag der Zusage und dem Aufschlag für Betrieb und Beziehung. **Marktverlauf für Güte A** zeigt dir den freien Vergleichskurs. Mit **Vertragspreis** kehrst du zur Rechnung zurück. Der Betrieb holt die Ware abends am Hof ab und zahlt sofort.
+**Was verdiene ich?** Je Abholung kannst du bis zum Doppelten der Höchstmenge einer Kaufanfrage dieses Betriebs vereinbaren. Der Stückpreis ergibt sich aus dem Marktpreis der Mindestgüte am Tag der Zusage und dem Aufschlag für Betrieb und Beziehung. **Marktverlauf für Güte A** zeigt dir den freien Vergleichskurs. Mit **Vertragspreis** kehrst du zur Rechnung zurück. Der Betrieb holt die Ware abends am Hof ab und zahlt sofort.
 
 Bei vollständiger Erfüllung bekommst du am letzten Abend zusätzlich 10 % des Vertragswerts. Bei einem Einzeltermin kannst du den Bonus schon an diesem Abend verdienen. Bei beiden Einstellungen kostet dich jeder unvollständige Termin ein Viertel des vollen Lieferpreises, höchstens so viel, wie vor der Übergabe in der Kasse liegt.
 
