@@ -4644,10 +4644,11 @@
             "Katalogisiert",
             "Datenstruktur vollständig",
             "Simulationslogik integriert",
-            "Spielerisch nutzbar"
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
+          "evidence": "native/TalTests/RequestTests.cs · Dorfanfrage Mila",
           "playable": true,
           "key": "cafe"
         },
@@ -4678,10 +4679,11 @@
             "Katalogisiert",
             "Datenstruktur vollständig",
             "Simulationslogik integriert",
-            "Spielerisch nutzbar"
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
+          "evidence": "native/TalTests/RequestTests.cs · Dorfanfrage Johann",
           "playable": true,
           "key": "mill"
         },
@@ -4719,10 +4721,11 @@
             "Katalogisiert",
             "Datenstruktur vollständig",
             "Simulationslogik integriert",
-            "Spielerisch nutzbar"
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
+          "evidence": "native/TalTests/RequestTests.cs · Dorfanfrage Emil",
           "playable": true,
           "key": "inn"
         },
@@ -4749,10 +4752,11 @@
             "Katalogisiert",
             "Datenstruktur vollständig",
             "Simulationslogik integriert",
-            "Spielerisch nutzbar"
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
+          "evidence": "native/TalTests/RequestTests.cs · Dorfanfrage Lotte",
           "playable": true,
           "key": "market"
         }

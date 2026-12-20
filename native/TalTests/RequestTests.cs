@@ -138,6 +138,7 @@ static class RequestTests  // ↳ Definiert die Klasse RequestTests
             Check(v.RequestQuote()?.Price==reward,"Bindung über Preiswechsel");  // ↳ Prüft „Bindung über Preiswechsel“
             Ok(v.Ship(v.RequestQuote()!));Drain(v);  // ↳ Ruft Ok auf
             Check(Reload(v).Stock==0,"Beide Güten korrekt abgerechnet");  // ↳ Prüft „Beide Güten korrekt abgerechnet“
+            Proven.Mark(ContentProof.Requests,"firma."+buyer);  // ↳ Anfrage, Preisbindung und Lieferung an diesen Betrieb sind durchgespielt.
         }  // ↳ Ende von Run
         var loss=Valley.Create(263);  // ↳ Initialisiert loss mit Valley.Create(263)
         Ok(loss.ToggleRequests());AddUnit(loss,"lettuce",1);  // ↳ Ruft Ok mit loss.ToggleRequests() auf
@@ -145,5 +146,6 @@ static class RequestTests  // ↳ Definiert die Klasse RequestTests
         Ok(loss.ToggleRequests());Ok(loss.Finish());  // ↳ Ruft Ok mit loss.ToggleRequests() auf
         Check(loss.S.Spoiled==1&&loss.F.World.Draws==0&&Reload(loss).F.World.Open==null,"Kein Los für verdorbene Ware");  // ↳ Prüft „Kein Los für verdorbene Ware“
         Console.WriteLine("OK Dorfanfragen · vier Betriebe, Preisbindung, Güte, Frist, Verderb, Schutz gegen falsche Zusagen");  // ↳ Gibt "OK Dorfanfragen · vier Betriebe… aus
+        Console.WriteLine($"OK TESTNACHWEIS ABNEHMER · {Proven.Settle(ContentProof.Requests)} Katalogkarten mit Anfrage, Preisbindung, Lieferung und Laden");  // ↳ Vergleicht Nachweis und Durchlauf.
     }  // ↳ Ende von Run
 }  // ↳ Ende von RequestTests

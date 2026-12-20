@@ -1003,4 +1003,5 @@ testnachweisbau|TalCore/ContentProof.cs|TalTests/LinearBuildTests.cs|Inhaltsnach
 testnachweisteich|TalCore/ContentProof.cs|TalTests/FishingTests.cs|Inhaltsnachweis|OK TESTNACHWEIS TEICH ·|Run
 testnachweisstall|TalCore/ContentProof.cs|TalTests/FlockTests.cs|Inhaltsnachweis|OK TESTNACHWEIS STALL ·|Run
 testnachweiskueche|TalCore/ContentProof.cs|TalTests/WorkshopTests.cs|Inhaltsnachweis|OK TESTNACHWEIS KÜCHE ·|Run
+testnachweisabnehmer|TalCore/ContentProof.cs|TalTests/RequestTests.cs|Inhaltsnachweis|OK TESTNACHWEIS ABNEHMER ·|Run
 kuebelatlas|Tal/ContentWindow.cs|Tal/ContentChecks.cs|Kuebelspiel|OK KÜBEL 3D ·|PotChecks

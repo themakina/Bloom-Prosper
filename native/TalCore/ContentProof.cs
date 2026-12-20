@@ -16,6 +16,7 @@ public static class ContentProof  // ↳ Definiert die Klasse ContentProof
     public const string Pond="native/TalTests/FishingTests.cs";  // ↳ Fischteich, Dorfsee, beide Fischarten, Fond und Aspik.
     public const string Coop="native/TalTests/FlockTests.cs";  // ↳ Huhn und Ei vom ersten Stall bis zum Verkauf.
     public const string Cook="native/TalTests/WorkshopTests.cs";  // ↳ Tomatensoße und Erdbeerkonfitüre der Ursprungsküche.
+    public const string Requests="native/TalTests/RequestTests.cs";  // ↳ Dorfanfragen der vier Betriebe im Tal.
     // Zuordnung in fester Reihenfolge. Die erste passende Probe gibt den Nachweis, spätere Treffer derselben Karte entfallen.
     internal static IEnumerable<(string Card,string Probe,string Case)> Claims(BloomContent db,Catalog book,PlantAtlas plants){  // ↳ Liefert Karte, Probedatei und Prüffall.
         foreach(var p in plants.Profiles.Values){  // ↳ Alle Anbauprofile in der Reihenfolge von Kulturen.json.
@@ -53,6 +54,8 @@ public static class ContentProof  // ↳ Definiert die Klasse ContentProof
         foreach(var id in new[]{"tier.huhn","ware.egg"})yield return (id,Coop,"Hühnerstall "+db.Cards[id].Name);  // ↳ Huhn, Versorgung, Ei und Verkauf.
         foreach(var id in new[]{"rezept.sauce","ware.sauce","rezept.jam","ware.jam"})  // ↳ Die beiden Rezepte der Ursprungsküche.
             yield return (id,Cook,"Einkochküche "+db.Cards[id].Name);  // ↳ Ansatz, Nächte am Herd, Abholung, Lager, Verkauf oder Verderb.
+        foreach(var id in new[]{"firma.inn","firma.cafe","firma.market","firma.mill"})  // ↳ Die vier Betriebe der Dorfanfragen, weitere Abnehmer erst mit eigener Probe.
+            yield return (id,Requests,"Dorfanfrage "+db.Cards[id].Name);  // ↳ Anfrage nach der Ernte, Preisbindung, Lieferung beider Güten und Laden.
     }  // ↳ Ende von Claims
     internal static void Apply(BloomContent db,Catalog book,PlantAtlas plants){  // ↳ Trägt die Nachweise beim Laden des Katalogs ein.
         foreach(var (id,probe,run) in Claims(db,book,plants)){  // ↳ Geht die Zuordnung in ihrer festen Reihenfolge durch.

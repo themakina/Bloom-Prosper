@@ -64,43 +64,43 @@ Sortenreine Chargen und passende Pollenspender als gemeinsames Angebot.
 <a id="firma.cafe"></a>
 ## Mila
 
-firma.cafe · Abnehmer · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Spielerisch nutzbar
+firma.cafe · Abnehmer · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Spielerisch nutzbar · Getestet
 
 Das Wiesencafé sucht Zutaten für den nächsten Kuchen.
 
 **Siehe auch** [Erdbeere](ware.md#ware.berry) · [Erdbeerkonfitüre](ware.md#ware.jam) · [Hühnerei](ware.md#ware.egg) · [Basilikum](ware.md#ware.basil) · [Basilikumpesto](ware.md#ware.pesto) · [Schnittlauch](ware.md#ware.chive) · [Feldsalat](ware.md#ware.lambslettuce) · [Petersilie](ware.md#ware.parsley) · [Wassermelone](ware.md#ware.watermelon) · [Kartoffelsalat](ware.md#ware.potsalad) · [Pfefferminze](ware.md#ware.mint) · [Minzsirup](ware.md#ware.mintsyrup) · [Dorfrunde](dienst.md#dienst.runde) · [Apfelgelee](rezept.md#rezept.apfelgelee) · [Quittengelee](rezept.md#rezept.quittengelee)
 
-**Belege** [spiel](Quellen.md#spiel)
+**Belege** [spiel](Quellen.md#spiel) · native/TalTests/RequestTests.cs · Dorfanfrage Mila
 
 <a id="firma.mill"></a>
 ## Johann
 
-firma.mill · Abnehmer · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Spielerisch nutzbar
+firma.mill · Abnehmer · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Spielerisch nutzbar · Getestet
 
 Die Mühle packt Gemüsekörbe für die Gäste.
 
 **Siehe auch** [Radieschen](ware.md#ware.radish) · [Kopfsalat](ware.md#ware.lettuce) · [Möhre](ware.md#ware.carrot) · [Kürbis](ware.md#ware.pumpkin) · [Mangold](ware.md#ware.chard) · [Rote Bete](ware.md#ware.beet) · [Kohlrabi](ware.md#ware.kohlrabi) · [Buschbohne](ware.md#ware.bean) · [Zwiebel](ware.md#ware.onion) · [Brokkoli](ware.md#ware.broccoli) · [Ackerbohne](ware.md#ware.broadbean) · [Kartoffel](ware.md#ware.potato) · [Dorfrunde](dienst.md#dienst.runde) · [Apfelkraut](rezept.md#rezept.apfelkraut)
 
-**Belege** [spiel](Quellen.md#spiel)
+**Belege** [spiel](Quellen.md#spiel) · native/TalTests/RequestTests.cs · Dorfanfrage Johann
 
 <a id="firma.inn"></a>
 ## Emil
 
-firma.inn · Abnehmer · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Spielerisch nutzbar
+firma.inn · Abnehmer · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Spielerisch nutzbar · Getestet
 
 Die Küche im Gasthaus plant ein Abendessen.
 
 **Siehe auch** [Tomate](ware.md#ware.tomato) · [Tomatensoße](ware.md#ware.sauce) · [Kürbis](ware.md#ware.pumpkin) · [Karpfen](ware.md#ware.carp) · [Schleie](ware.md#ware.tench) · [Bete im Glas](ware.md#ware.beetjar) · [Spinat](ware.md#ware.spinach) · [Grünkohl](ware.md#ware.kale) · [Grünkohl im Glas](ware.md#ware.kalejar) · [Erbse](ware.md#ware.pea) · [Bohnen im Glas](ware.md#ware.beanjar) · [Zucchini](ware.md#ware.zucchini) · [Gurke](ware.md#ware.cucumber) · [Zwiebelconfit](ware.md#ware.onionjar) · [Knoblauch](ware.md#ware.garlic) · [Eingelegter Knoblauch](ware.md#ware.garlicjar) · [Fenchel](ware.md#ware.fennel) · [Sellerie](ware.md#ware.celery) · [Selleriesalat](ware.md#ware.celerysalad) · [Dorfrunde](dienst.md#dienst.runde) · [Apfelmus](rezept.md#rezept.apfelmus) · [Pflaumenmus](rezept.md#rezept.pflaumenmus)
 
-**Belege** [spiel](Quellen.md#spiel)
+**Belege** [spiel](Quellen.md#spiel) · native/TalTests/RequestTests.cs · Dorfanfrage Emil
 
 <a id="firma.market"></a>
 ## Lotte
 
-firma.market · Abnehmer · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Spielerisch nutzbar
+firma.market · Abnehmer · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Spielerisch nutzbar · Getestet
 
 Am Markt fehlen noch Blumen für einen Strauß.
 
 **Siehe auch** [Lavendel](ware.md#ware.lavender) · [Sonnenblume](ware.md#ware.sunflower) · [Karpfenfond](ware.md#ware.broth) · [Schleie in Aspik](ware.md#ware.aspic) · [Erbsensuppe](ware.md#ware.peasoup) · [Zucchinirelish](ware.md#ware.zucjar) · [Gewürzgurken](ware.md#ware.cucjar) · [Brokkolisuppe](ware.md#ware.brocsoup) · [Dorfrunde](dienst.md#dienst.runde) · [Apfelsaft](rezept.md#rezept.apfelsaft)
 
-**Belege** [spiel](Quellen.md#spiel)
+**Belege** [spiel](Quellen.md#spiel) · native/TalTests/RequestTests.cs · Dorfanfrage Lotte
