@@ -378,7 +378,7 @@ Auf demselben Spielcode unter Linux mit CPU und lokalem Dienst auf Port 8091 lie
 
 ## Benchmark im Gerätefenster
 
-**In Entwicklung** · In **Esc → Bloom Intelligence → Lokales Modell** den laufenden lokalen Dienst einstellen, Anfragen erlauben, **Geräteprofil speichern** und **Benchmark starten**. Die Option **Test abbrechen** beendet die Probe. Beim Profilwechsel, Tabwechsel oder Schließen verfällt das Ergebnis. Weder Modell noch Spielregeln werden automatisch gewechselt.
+**In Entwicklung** · In **Esc → Bloom Intelligence → Lokales Modell** den laufenden lokalen Dienst einstellen, Anfragen erlauben, **Geräteprofil speichern** und unter **Leistung und Test** den **Benchmark starten**. Die Option **Test abbrechen** beendet die Probe. Während der Messung bricht ein Wechsel zu **Verbindung** die Probe ab. Ein abgeschlossenes Ergebnis bleibt beim Wechsel zu **Verbindung** und zurück mit unverändertem Profil erhalten. **Einrichtung**, ein Profilwechsel oder das Schließen der Modellansicht verwerfen das Ergebnis. Weder Modell noch Spielregeln werden automatisch gewechselt.
 
 Zweimal laufen Pflanzenrat, Sitzplatz und Morgenrunde mit festen Beispielen. Das Spiel überträgt keine Daten aus dem geöffneten Hof. Es prüft die Last vor jeder Anfrage und verwendet die gemeinsame Warteschlange ohne den Antwortspeicher des Spiels. Ein serverseitiger Zwischenspeicher ist möglich. Gemessen wird bis zum Abholen im Spielbild. Für sechs gültige Antworten unter der jeweiligen Grenze von 1.400 oder 3.000 ms empfiehlt das Spiel das getestete Profil. Sonst zeigt es eine Alternative oder den konkreten Sperrgrund. Ungültige Antworten werden getrennt gezählt. Pro Versuch gelten höchstens sechs Sekunden, bei kleinerem Profilwert dessen Frist. Die Messung im Menü ersetzt weder den Vergleich aller installierten Modelle noch einen Dauertest bei laufender Simulation.
 
@@ -427,7 +427,7 @@ Auf [18b15020](https://github.com/themakina/Bloom-Prosper/commit/18b15020cef4832
 
 **In Entwicklung.** Bei **1,4 s** zeigt der Benchmark zuerst, wie viele Antworten vor deiner gespeicherten Grenze ankamen. Waren alle sechs Antworten zulässig und lagen mehr davon unter **3 s**, nennt er diese Zahl zusätzlich. Die zweite Zahl stammt aus denselben sechs Aufrufen. Die Empfehlung setzt ein Dienstlimit von mindestens 3 Sekunden voraus.
 
-Zum Vergleichen wähle **Gartenhilfe · 3 s**, klicke auf **Geräteprofil speichern** und anschließend auf **Benchmark starten**. Erst damit beginnt ein neuer Lauf. Eine Empfehlung allein ändert keine Einstellung. Die längere Wartezeit gilt nur für Pflanzenrat, Sitzplatz und Morgenrunde. Auch während einer Anfrage kannst du selbst entscheiden.
+Zum Vergleichen wähle **Gartenhilfe · 3 s**, klicke auf **Geräteprofil speichern** und anschließend unter **Leistung und Test** auf **Benchmark starten**. Erst damit beginnt ein neuer Lauf. Eine Empfehlung allein ändert keine Einstellung. Die längere Wartezeit gilt nur für Pflanzenrat, Sitzplatz und Morgenrunde. Auch während einer Anfrage kannst du selbst entscheiden.
 
 Fällt der Dienst aus, prüfe Start und Port. Bei einem Zeitlimit des Dienstes oder einer ungültigen Auswahl empfiehlt das Spiel keine längere Gartenfrist. Speicher- und Lastgrenzen bleiben wirksam. Wenn keine weitere gültige Antwort vor drei Sekunden ankam, kannst du ein kleineres Modell ausprobieren oder klassisch spielen.
 
