@@ -46,7 +46,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         var farm=V;int amount=App.Amount,stand=App.OfferId;var offerKey=askFor;string price=asking;  // ↳ Nur die Eingabe merken, kein Angebot übernehmen.
         var previous=detailReturn;int packs=purchaseCount;  // ↳ Auch der Rückweg zum Ernteplan und die Einkaufsmenge gehören zum geöffneten Handel.
         var selection=(chosen,grade,lotPage);  // ↳ Auch ein Beet ohne passende Charge ist eine bewusste Auswahl mit Güte −1.
-        if(contract){ShowOverview("deal");DealByEvening=true;}  // ↳ Der Vertrag führt weiterhin zu den einzelnen Abholabenden.
+        if(contract){ShowOverview("deal");SelectAgreement(V.ContractFor(chosen)??V.Deal);DealByEvening=true;}  // ↳ Der Vertrag führt weiterhin zu den einzelnen Abholabenden.
         else{dealView=false;App.Open("village");}  // ↳ Die Anfrage oder der Preisvergleich darf nicht den zuletzt gelesenen Vertrag öffnen.
         detailReturn=(farm,"Zum Handel",()=>{  // ↳ Die allgemeine Menüsteuerung verwirft den Rückweg bei einem anderen Ziel.
             if(V!=farm)return;  // ↳ Eine alte Schaltfläche darf keinen Entwurf auf einen anderen Hof übertragen.
@@ -64,7 +64,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         App.Tell("Die Deckung hat sich geändert. Prüfe Menge und Vertrag erneut.");  // ↳ Die Auswahl bleibt ohne Auftrag stehen.
     }  // ↳ Ende des Hinweises zur erneuten Prüfung.
     (int Next,int Gap,bool Partial,string Warning)? SaleImpact(Trade offer,bool refresh){  // ↳ Vergleicht nur die tatsächliche Verschlechterung durch diesen Verkauf.
-        if(V.Deal is not {} deal||deal.K!=offer.K||offer.Q<deal.Grade)return null;  // ↳ Eine unbeteiligte Ware löst keine Rückfrage aus.
+        if(V.ContractFor(offer.K) is not {} deal)return null;  // ↳ Eine unbeteiligte Ware löst keine Rückfrage aus.
         var risk=refresh?V.TradeDealRisk(offer,false):tradeRisk;  // ↳ Auch bei identischer Ladung können andere Chargen inzwischen fehlen.
         if(risk.Warning=="")return null;  // ↳ Ein weiter sicherer Verkauf bleibt direkt möglich.
         return (deal.Next,Math.Max(0,deal.Units-risk.After),deal.AllowPartial,risk.Warning);  // ↳ Frist, angezeigte Fehlmenge und Abholregel gehören zur Entscheidung.
@@ -156,7 +156,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(grade>=0&&groups.All(g=>g.Key!=(chosen,grade))&&groups.Count>0){chosen=groups[0].Key.K;grade=groups[0].Key.Q;}  // ↳ Bei fehlender Beetkultur keine andere Ware anbieten.
         ShopDealStock="";  // ↳ Nach Vertragsende bleibt kein Hinweis des vorherigen Besuchs stehen.
         int available=groups.Count>0&&grade>=0?V.FreeForSale(chosen,grade):0,limit=Math.Min(available,V.TransportLimit(App.Staff));  // ↳ Prüft die Menge vor den Rückwegen für leere und gebundene Ware.
-        if(limit==0&&V.Deal is {} inactive)ShopDeal(inactive,null);  // ↳ Ohne Angebot bleibt die Vertragsübersicht erreichbar.
+        if(limit==0&&(V.ContractFor(chosen)??V.Deal) is {} inactive)ShopDeal(inactive,null);  // ↳ Ohne Angebot bleibt die Vertragsübersicht erreichbar.
         lotPage=Math.Clamp(lotPage,0,Math.Max(0,(groups.Count-1)/5));  // ↳ Setzt lotPage auf den begrenzten Wert aus (lotPage,0,Math.Max(0,(groups.Count-1)/5))
         i=0;  // ↳ Setzt i auf 0
         foreach(var group in groups.Skip(lotPage*5).Take(5)){  // ↳ Verarbeitet jedes group aus groups.Skip(lotPage*5).Take(5)
@@ -263,7 +263,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         bool custom=stall!=null&&asking.Trim()!="";  // ↳ Initialisiert custom mit stall!=null&&asking.Trim()!=""
         bool valid=!custom||Euro.TryUnit(asking,out unit);  // ↳ Initialisiert valid mit !custom||Euro.TryUnit(asking,out unit)
         QuoteMarket(stall,valid,unit);  // ↳ Ruft QuoteMarket auf
-        if(V.Deal is {} contract)ShopDeal(contract,marketQuote??localQuote);  // ↳ Nutzt die freigabefähige Ladung auch bei einem reinen Hofstandsangebot.
+        if((V.ContractFor(chosen)??V.Deal) is {} contract)ShopDeal(contract,marketQuote??localQuote);  // ↳ Nutzt die freigabefähige Ladung auch bei einem reinen Hofstandsangebot.
         var bid=standBids.FirstOrDefault();  // ↳ Initialisiert bid mit den ersten Treffer oder den Standardwert aus standBids
         // Zwei Verkaufswege, eine Haupthandlung: das höhere Angebot führt, bei Gleichstand der Dorfmarkt.
         bool marketLeads=localQuote==null||marketQuote!=null&&marketQuote.Price>=localQuote.Price;  // ↳ Initialisiert marketLeads mit localQuote==null||marketQuote!…
