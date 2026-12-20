@@ -260,13 +260,14 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         }  // ↳ Ende von Bedingung noticeSettings
         SearchField("journey.find",178,192,456,journeyQuery,s=>{journeyQuery=s;journeyPage=0;},"Funktion, Gebäude, Voraussetzung");  // ↳ Ruft SearchField auf
         Choice("journey.area",651,193,338,groupNames,journeyGroup,n=>{journeyGroup=n;journeyPage=0;},"Nach Tätigkeit eingrenzen.");  // ↳ Ruft Choice auf
-        Choice("journey.filter",1005,193,411,["Alle Möglichkeiten","Jetzt verfügbar","Voraussetzung fehlt","Neu entdeckt","Geplant","Noch nicht nachgelesen","Gemerkt","Zuletzt gelesen","Unbekannt","Entdeckt","Schon geöffnet","Verfügbar und neu"],journeyFilter,  // ↳ Ruft Choice auf
+        Choice("journey.filter",1005,193,411,["Alle Möglichkeiten","Jetzt verfügbar","Voraussetzung fehlt","Neu entdeckt","Geplant","Noch nicht nachgelesen","Gemerkt","Zuletzt gelesen","Unbekannt","Entdeckt","Schon geöffnet","Verfügbar und neu","Ohne Vorschau"],journeyFilter,  // ↳ Ruft Choice auf
             n=>{journeyFilter=n;journeyPage=0;},"Bekannte Möglichkeiten können zeitweise gesperrt sein.");  // ↳ Übergibt n=>{journeyFilter=n;journeyPage=0;}
         var tokens=DiscoverySearch.Prepare(journeyQuery);  // ↳ Initialisiert tokens mit DiscoverySearch.Prepare(journeyQuery)
         bool Included(Opportunity e){  // ↳ Definiert die lokale Funktion Included
             if(journeyGroup!=0&&journeyGroup!=(int)e.Area+1)return false;  // ↳ Liefert false, falls journeyGroup!=0&&journeyGroup!=(int)e…
             if(tokens.Length>0&&DiscoverySearch.Rank(DiscoverySearch.Normalize(e.Title),  // ↳ Liefert false, falls tokens.Length>0&&DiscoverySearch.Rank…
                 DiscoverySearch.Normalize(e.Title+" "+e.Reason+" "+e.Detail+" "+e.Block+" "+Explanation.All[e.Key].Index+" "+Glossary.Keywords(e.Key)),tokens)<0)return false;  // ↳ Übergibt DiscoverySearch.Normalize(e.Title+" "+e…
+            if(journeyFilter==12)return !e.Planned&&(e.Ready||V.Discovery(e)!="Unbekannt");  // ↳ Vertraute Einträge bleiben auch bei zeitweiligen Sperren sichtbar.
             return journeyFilter switch{1=>e.Ready,2=>!e.Ready&&!e.Planned,3=>Unread(e.Key),4=>e.Planned,5=>!V.HelpState.Read.Contains(e.Key),6=>V.HelpState.Stars.Contains(e.Key),7=>V.HelpState.Read.Contains(e.Key),8=>V.Discovery(e)=="Unbekannt",9=>S.Guide?.Learned.Contains(e.Key)==true,10=>V.HelpState.Library?.Opened.Contains(e.Key)==true,11=>V.Discovery(e)=="Neu für dich",_=>true};  // ↳ Liefert den passenden Fall für journeyFilter
         }  // ↳ Ende von Included
         var rows=choices.Where(Included).ToArray();  // ↳ Initialisiert rows mit ein Array aus choices.Where(Included)

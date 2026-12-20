@@ -32,6 +32,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         return b.Spec.Benefit;  // ↳ Liefert b.Spec.Benefit
     }  // ↳ Ende von ObjectState
     decimal? Investment(){  // ↳ Definiert Investment mit Rückgabetyp decimal?
+        if(App.Panel=="land"&&S.Land.Find(p=>p.Key==App.PlotKey) is {Owner:-1} parcel&&V.Adjacent(parcel))return V.LandPrice(parcel);  // ↳ Nur das ausgewählte angrenzende Grundstück bewerten.
+        if(App.Panel=="terrain"&&App.EarthQuote is {} earth)return earth.Price;  // ↳ Bei Erdarbeiten zählt der ausgewiesene Zukauf.
+        if(stain is {} wall)return V.QuoteStain(V.Home.Id,wall.Side,wall.Tone,wall.Rgb).Price;  // ↳ Den Preis der konkreten Hausseite übernehmen.
+        if(chairPaint is {} finish)return finish.Price;  // ↳ Nur die tatsächlich gewählten Bauteile vergleichen.
         if(App.Panel=="build"&&!App.LaneTool&&App.GardenMove==null)return V.BuildCost(App.Proposed(App.Anchor??App.Hover??new(0,0)),App.Moving);  // ↳ Für das vorhandene Möbel ist keine Investition zu planen.
         if(App.Panel=="shop"&&shopping&&checkout is {Cost:>0})return checkout.Cost;  // ↳ Liefert checkout.Cost, falls App.Panel=="shop"&&shopping&&checkout is…
         if(App.Panel=="hall"&&V.Cart!=null)return V.TillQuote().Cost;  // ↳ Liefert V.TillQuote().Cost, falls App.Panel=="hall"&&V.Cart!=null
@@ -120,6 +124,57 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(s.Contains("arbeit")||s.Contains("auftrag"))return "work";  // ↳ Liefert "work", falls s.Contains("arbeit")||s.Contains…
         return Explanation.All[key].First;  // ↳ Liefert Explanation.All[key].First
     }  // ↳ Ende von NextFor
+    decimal? offerPrice;  // ↳ Bei Aufruf der Karte den dort gezeigten Preis festhalten.
+    decimal ownExpense;  // ↳ Ein eigener Betrag gehört nur zur geöffneten Hilfe.
+    void ExpenseEntry(){  // ↳ Auch einen fremden Preiszettel oder mehrere geplante Anschaffungen als Summe prüfen.
+        T("Eigene Ausgabe prüfen",184,245,1000,27,Ink,false,true);  // ↳ Die freie Vergleichsrechnung von der Auswahl trennen.
+        Paragraph("Trage den heutigen Gesamtpreis ein. Die Rechnung prüft sieben Abende mit den bestehenden Verpflichtungen am Hof. Bereits bezahlte Ware und eingeplante Löhne sind berücksichtigt.",184,309,846,Ink,4,19,26);  // ↳ Doppelzählungen beim Eintragen vermeiden.
+        T("Einmaliger Betrag",184,444,550,19,Green);  // ↳ Nur mit einer heute fälligen Ausgabe rechnen.
+        bool ok=MeasureField("help.expense",184,469,639,ownExpense,0,20_000_000m,Unit.Euro,n=>ownExpense=n,"Heute zu zahlender Betrag in Euro.");  // ↳ Auf den Cent genau mit den üblichen Spielreglern arbeiten.
+        string? reason=!ok?"Betrag mit höchstens zwei Nachkommastellen eingeben.":ownExpense<=0?"Trage einen Preis über null ein.":null;  // ↳ Ungültige Eingaben übergehen nie den letzten gültigen Wert.
+        T(reason??"Der Vergleich bucht nichts und ändert deinen Entwurf nicht.",184,561,1160,18,ok?Ink:Rust);  // ↳ Keine Kaufbestätigung versprechen.
+        Button(184,682,394,48,"Zurück zu Kosten und Folgen",()=>{DismissEdit();guideTab=6;},size:17,control:"Eigene Ausgabe schließen");  // ↳ Zum bisherigen Artikel zurückgehen.
+        Button(600,682,430,48,"Sieben Tage prüfen",()=>{if(InvalidAmount("help.expense")||ownExpense<=0)return;DismissEdit();ShowExpense(ownExpense,"Eigene Ausgabe");},blocked:reason,primary:true,size:17,control:"Eigene Woche prüfen");  // ↳ Rechnen erst nach der bewussten Wahl.
+    }  // ↳ Ende der Eigenrechnung.
+    int costReturn;  // ↳ Der Rückweg behält die Auswahl im Bauvergleich oder auf der Entscheidungskarte.
+    string costName="";  // ↳ Der Vergleich gehört zum angezeigten Auftrag.
+    decimal costAmount;  // ↳ Den besprochenen Preis nur im offenen Wegweiser halten.
+    MoneyForecast? beforePurchase;  // ↳ Aktueller Plan ohne diese Ausgabe.
+    internal MoneyForecast? AfterPurchase{get;private set;}  // ↳ Vorschau abzüglich des Einmalpreises, ohne Auftrag oder Reservierung.
+    void ShowExpense(decimal price,string subject){  // ↳ Nur beim bewussten Aufruf rechnen.
+        costReturn=guideTab;costName=subject;costAmount=price;  // ↳ Die Herkunft für die Rückkehr merken.
+        beforePurchase=V.Forecast();AfterPurchase=V.AfterExpense(price);  // ↳ Beide Wochen kommen aus derselben Hofbuchrechnung.
+        guideTab=8;  // ↳ Der Hof bleibt während des Lesens angehalten.
+    }  // ↳ Ende der beiden Vergleichsrechnungen.
+    void ExpenseWindow(){  // ↳ Die Wirkung einer Ausgabe ohne zusätzliche Umsätze zeigen.
+        if(beforePurchase is not {} before)return;  // ↳ Nie einen alten Vergleich nach einem Hofwechsel zeigen.
+        var after=AfterPurchase;  // ↳ Bei fehlender Deckung sind die späteren Beträge unbekannt.
+        T(costName,184,224,720,26,Ink,false,true);  // ↳ Die Auswahl auch auf der Folgeseite benennen.
+        T($"Einmalig heute   ·   {Euro.Show(costAmount)}",184,268,720,20,Green);  // ↳ Den Betrag von den laufenden Kosten trennen.
+        T("Abend",184,328,156,17,Fade);T("Ohne Kauf",361,328,236,17,Fade);T("Nach Kauf",621,328,236,17,Green);  // ↳ Die zwei Kassenstände stehen direkt nebeneinander.
+        for(int i=0;i<before.Days.Count;i++){  // ↳ Alle sieben Abende ausgehend vom aktuellen Hoftag darstellen.
+            int y=370+i*48;var day=before.Days[i];  // ↳ Je Zeile denselben Tag vergleichen.
+            if(i%2==0)Box(176,y-21,704,42,Milk,7);  // ↳ Das Querlesen zwischen den Beträgen erleichtern.
+            T($"Tag {day.Day}",184,y,156,18,Ink);  // ↳ Den Zeitpunkt möglicher Engpässe sichtbar machen.
+            T(Euro.Show(day.Low),361,y,236,18,day.Low<0?Rust:Ink);  // ↳ Schon vor dem Kauf fehlende Mittel zeigen.
+            T(after==null?"–":Euro.Show(after.Days[i].Low),621,y,236,18,after?.Days[i].Low<0?Rust:Green);  // ↳ Ohne Deckung keinen fiktiven Verlauf zeichnen.
+        }  // ↳ Ende der Abendübersicht.
+        Box(901,205,515,494,Pine,18);  // ↳ Grund und nächste Handlung separat lesbar halten.
+        string why=after==null?(costAmount>F.Money?$"Heute fehlen {Euro.Show(costAmount-F.Money)}.":"Der Tagesrahmen reicht heute nicht.")  // ↳ Eine sofortige Sperre hat Vorrang.
+            :after.Short is {} at?$"Am Abend von Tag {at.Day} fehlen {Euro.Show(-at.Low)} ohne weitere Einnahmen.":$"Am Abend von Tag {after.Last} bleiben {Euro.Show(after.Low)} ohne weitere Einnahmen.";  // ↳ Den ersten Engpass benennen.
+        T("KASSE UND VERPFLICHTUNGEN",927,245,460,16,Mint);  // ↳ Verpflichtungen bei unverändertem Betrieb erklären.
+        Paragraph(why,927,289,457,Milk,3,18,24);  // ↳ Ursache und Betrag nennen.
+        if(after!=null){  // ↳ Nur für durchführbare Zahlungen konkrete Kosten nennen.
+            Paragraph($"Sieben Tage · Löhne {Euro.Show(after.Wages)}, Kredit {Euro.Show(after.Instalments+after.Interest)}, Kühlstrom {Euro.Show(after.Cooling)}, Versicherung {Euro.Show(after.Cover)}. Heutiges Strafrisiko {Euro.Show(after.MissedPickup)}.",927,387,457,Milk,5,16,21);  // ↳ Die Einzelposten sind in den Kassenständen bereits enthalten.
+            if(after.CoolingShortDay>0)Paragraph($"Kühlung gefährdet an Tag {after.CoolingShortDay}. Prüfe die Kühltechnik.",927,510,457,Ochre,2,17,22);  // ↳ Geringere Stromkosten durch Ausfall ausdrücklich einordnen.
+        }  // ↳ Ende der Kostenteile.
+        string next=costReturn==7&&!nextBuildStep?"Prüfe im Bauvergleich zunächst nur den nächsten Schritt.":"Prüfe im Hofbuch die Prognose oder verschiebe den Kauf.";  // ↳ Beim Eigenbau ist eine kleinere Bestellung direkt erreichbar.
+        Paragraph(next,927,598,457,Mint,3,17,23);  // ↳ Einen praktischen Rückweg anbieten.
+        T("Schätzung mit heutigen Einstellungen. Neue Betriebskosten und Umsätze bleiben offen.",184,709,1210,16,Fade);  // ↳ Kein Versprechen für die Zukunft.
+        Button(184,752,452,46,costReturn==7?"Zurück zum Bauvergleich":costReturn==9?"Betrag ändern":"Zurück zu Kosten und Folgen",()=>guideTab=costReturn,true,size:17,control:"Zurück zur Ausgabe");  // ↳ Die Vorschau verlässt den Auftrag unverändert.
+        if(costReturn==6)Button(901,752,515,46,"Eigener Betrag",()=>{ownExpense=Math.Min(costAmount,20_000_000m);guideTab=9;},size:17,control:"Eigener Betrag");  // ↳ Alternativen prüfen, ohne den Angebotspreis zu verändern.
+        if(costReturn==7&&!nextBuildStep&&reviewSite is {} site)Button(901,752,515,46,"Nur nächsten Schritt prüfen",()=>ShowBuildReview(site,true),size:17,control:"Kleineren Zukauf prüfen");  // ↳ Abhilfe ohne Kauf, mit neuer Stückliste.
+    }  // ↳ Ende der Siebentageansicht.
     void DecisionCard(Opportunity e){  // ↳ Definiert die Aktion DecisionCard
         string note=guideTrail.Count==0?guideNote:"";  // ↳ Initialisiert note mit je nach guideTrail.Count==0 entweder guideNote oder ""
         var info=Explanation.All[e.Key];  // ↳ Initialisiert info mit Explanation.All[e.Key]
@@ -144,7 +199,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Button(927,647,461,43,"Auch möglich  ·  "+articles[remedy].Title,()=>Explain(remedy),false,true,true,16,"Voraussetzung erklären");  // ↳ Bietet „Voraussetzung erklären“ als Aktion an
         Button(184,745,220,48,"‹  Anleitung",()=>guideTab=0);  // ↳ Bietet „‹ Anleitung“ als Aktion an
         Button(416,745,222,48,"Begriffe dazu",()=>{glossQuery=termKey="";termPage=0;guideTab=2;});  // ↳ Bietet „Begriffe dazu“ als Aktion an
-        Button(650,745,220,48,"Zum Hofrat",()=>guideTab=5);  // ↳ Bietet „Zum Hofrat“ als Aktion an
+        if(offerPrice is decimal price&&price>0)Button(650,745,220,48,"Sieben Tage prüfen",()=>ShowExpense(price,e.Title),size:16,control:"Ausgabe prüfen");  // ↳ Die Rechnung gilt nur für die konkrete Auswahl unter der Hilfe.
+        else Button(650,745,220,48,"Eigener Betrag",()=>guideTab=9,size:17,control:"Eigener Betrag");  // ↳ Bietet „Zum Hofrat“ als Aktion an
         Button(901,745,515,48,articles[remedy].Link+"  ›",()=>GoToTopic(remedy),size:17,control:"Alternative öffnen");  // ↳ Bietet „Alternative öffnen“ als Aktion an
     }  // ↳ Ende von DecisionCard
     void AdviceBoard(GuidanceOptions h){  // ↳ Definiert die Aktion AdviceBoard

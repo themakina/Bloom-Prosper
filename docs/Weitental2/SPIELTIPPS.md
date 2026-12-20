@@ -872,6 +872,10 @@ Für einen Hofstand kostet der sofortige Auftrag 68 €. Wenn du alle Teile neu 
 3. Lies die Spalte **Kaufen**. Teile vor Ort, bezahlte Lieferungen unter **Zulauf** und Vorräte am Hof musst du nicht noch einmal bezahlen. Der Preisvorteil vergleicht den Auftrag mit dem gesamten Materialwert. Der Zukauf zeigt, wie viel du jetzt noch ausgeben müsstest.
 4. Über **Zurück zum Grundriss** oder **Esc** behältst du Lage und Drehung. **Eigenbau** steckt nur die Fläche ab. An der Baustelle öffnet **Bauvergleich → Material prüfen** die Bestellung mit dem gewählten Umfang. Prüfe bei mehreren Baustellen gemeinsam, für welche davon deine Vorräte reichen.
 
+**In Entwicklung · Reicht das Geld auch morgen?** Öffne im Bauvergleich **Zukauf für sieben Tage prüfen**. Die beiden Spalten zeigen für jeden Abend den Kassenstand ohne weitere Einnahmen. Wenn morgen der Lohn für deine Verkaufshilfe fehlt, wähle **Nur nächsten Schritt prüfen**. Vergleiche den kleineren Einkauf noch einmal, bevor du an der Kasse zahlst.
+
+**F1 → Kosten und Folgen** übernimmt den Preis eines konkreten Angebots, etwa für den Sofortbau. Wähle **Sieben Tage prüfen**. Für eine eigene Summe öffne **Eigener Betrag**. Denke an bereits eingeplante Löhne, Kreditraten, Kühlstrom und Versicherungen. Diese rechnet der Hof schon mit. Die Vorschau berücksichtigt das heutige Risiko einer Vertragsstrafe. Künftige Umsätze und neue laufende Kosten der Anschaffung bleiben offen. **Esc** schließt die Hilfe und erhält deinen Entwurf.
+
 **Kühlung und Strom** · Bei **Kühltechnik** erklärt **F1** den Preis und die Voraussetzungen.
 
 ## Gelände verändern
@@ -1465,6 +1469,10 @@ Der Schalter **Musik** stellt nur die Stücke ab, die Geräusche des Tals bleibe
 **Was sagt dir der Ton?** · Bewege die Kamera, denn du hörst die Umgebung dort, wo du hinsiehst. Summen an einem Beet heißt, dass dort gerade Blüten offen sind. Plätschert es an der Regenstation, läuft bei Regen Wasser in die Tonne. Bleibt sie trotz Regen still, ist der Regenzulauf geschlossen. Donner gibt es nur bei Regen mit stürmischen Böen. Eine Münze bestätigt eine Einnahme. Zwei kurze, tiefe Töne bedeuten, dass eine Aktion abgelehnt wurde. Den Grund liest du in der Meldung.
 
 > **In Entwicklung auf main** · Plätschert es am Brunnen, zieht dort gerade jemand Wasser. Pfeift der Wind zwischen Gebäuden, weht Sturm durch eine Düse. Auf der [Windkarte](#wo-steht-ein-beet-windgeschützt) ist sie golden markiert. Düngen, Jäten und Bauen haben eigene Töne: Kompost landet dumpf, eine gezogene Wurzel löst sich mit einem Plopp, und beim Montieren rastet die Ratsche.
+
+**In Entwicklung · Die nächsten Aufträge finden** · Schalte unter **F4** die **Ausführliche Arbeitsliste** ein und speichere das Profil. Mit **U** siehst du die Reihenfolge für jede Person. Blättere mit **Weiter** und klicke auf die Meterangabe, um zum Ziel zu schauen. **Arbeitsplan** führt zurück zu den üblichen Aktionen wie Abbrechen. Unter **Meldungen** kannst du nachlesen, warum es an einer Stelle hakt.
+
+**In Entwicklung · Hinweise dosieren** · Unter **Mehr → Möglichkeiten** lässt **Ohne Vorschau** die verfügbaren und bereits bekannten Wege sichtbar. Wiederholt sich derselbe Hinweis am selben Tag für dasselbe Ziel, steigt die Zahl an der Karte. **Später** lässt sie ungelesen im Verlauf. Ein anderes Ziel kann eine eigene Karte auslösen.
 
 Den Ton für neue Meldungen stellst du unter **Möglichkeiten → Hinweise anpassen** mit **Hinweiston** für den aktuellen Hof ab. Unter **F4** stellt **Hinweistöne stumm** Meldungstöne und Münzen ab. Natur und Arbeit bleiben hörbar.
 
