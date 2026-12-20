@@ -822,6 +822,11 @@ LOG.update(Gaestekern="Gaeste-Linux", Gaestespiel="Gaeste-Linux")  # ↳ Kern un
 PROBE_TYPES.update(Gaestekern="Kern", Gaestespiel="Spiel")  # ↳ Trennt Lohn, Gästetag und Ladeprüfung von den Texten in Hofchronik und Haushaltsbuch.
 EVIDENCE.update(Gaestekern="Anteil je Rang, unveränderter Lohn ohne Gäste, Ruhetage, Etat, Gästetag für einen Abend, Meldung, Haushaltsbuch, ältere Lohnzettel und abgewiesene veränderte Spielstände", Gaestespiel="Satz der Hofchronik und Meldung zu allen sieben Rängen sowie Erklärung im Haushaltsbuch mit Gästetag ohne gekürzten Text")  # ↳ Keine Windows-Bedienung und keine persönliche Abnahme.
 
+# BP-014.06: Baugebühr für weitere Gewächshäuser und Schuppen. Kern und Bauplan stammen aus demselben Linux-Lauf.
+LOG.update(Baugebuehrkern="Baugebuehr-Linux", Baugebuehrspiel="Baugebuehr-Linux")  # ↳ Kern und Bauplan der Baugebühr stammen aus demselben Lauf.
+PROBE_TYPES.update(Baugebuehrkern="Kern", Baugebuehrspiel="Spiel")  # ↳ Trennt Rechenweg und Buchung von Bauplan, Bauvergleich und Schaltflächen.
+EVIDENCE.update(Baugebuehrkern="Gebühr je vorhandenem Haus, Direktbau, Eigenbau beim Abstecken, Baustelle zählt mit, Versetzen, Erweiterung, Rückkauf, verworfene Baustelle, fehlender Cent, andere Bauten, Anlagenbuch und Laden", Baugebuehrspiel="Bauplan, Bauvergleich und Schaltflächen nennen die Gebühr, Eigenbau gesperrt bis zur Gebühr, Abstecken und Auftrag gebucht, vierstellige Beträge ohne gekürzten Text, Laden")  # ↳ Keine Windows-Bedienung und keine persönliche Abnahme.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

@@ -22,12 +22,14 @@ public sealed partial class Valley  // ↳ Ergänzt BuildReview um public sealed
             return Math.Max(0,Length(task)-done)*ClockRate/Rate(Player,task);  // ↳ Bezieht die aktuelle Arbeitsgeschwindigkeit ein und behandelt den Weg getrennt.
         }  // ↳ Ende von Minutes
         decimal cost=rows.Sum(row=>row.Cost);  // ↳ Addiert nur den heutigen Wert der noch zu kaufenden Packungen.
+        decimal due=cost+(site.Kind=="yard"?0:q.Fee);  // ↳ Vor dem Abstecken kommt eine Baugebühr zum Einkauf hinzu, danach ist sie bezahlt.
         string advice=Player.Jobs.Any(j=>q.Id>0&&j.Id==q.Id&&AssemblyJob(j.Tool))?"Die Arbeit läuft. Prüfe den Bedarf erneut, wenn die Figur fertig ist.":  // ↳ Vermeidet eine zweite Aufforderung zum Montieren.
             site.Kind=="yard"&&PendingPurchase?.Yard==q.Id?"Schließe die Lieferung an diese Baustelle ab.":  // ↳ Bis zum Entladen sperrt die Lieferung die Montage.
             site.Kind=="yard"&&q.Block==""?"Der nächste Schritt ist bereit. Wähle Montieren auf der Baustelle.":  // ↳ Verweist bei vollständig bereitgelegten Teilen auf die ausführbare Aktion.
             rows.FirstOrDefault(p=>p.Buy>p.Shelf) is {} scarce?$"Im Markt fehlen {scarce.Buy-scarce.Shelf} × {RangeGoods[scarce.Key].Name}. Prüfe den nächsten Schritt.":  // ↳ Zeigt welche Packung am Regal fehlt.
-            cost>F.Money?$"Zum Einkauf fehlen {Bloom.Euro.Show(cost-F.Money)}. Prüfe den nächsten Schritt oder verkaufe Ernte.":  // ↳ Nennt die Deckungslücke ohne Geld für den Entwurf abzuziehen.
-            site.Kind!="yard"?"Wähle einen freien Platz. Eigenbau steckt ihn kostenlos ab. Der Auftrag baut sofort.":  // ↳ Erklärt den Unterschied zwischen Planung und Direktkauf.
+            due>F.Money?$"Zum Einkauf fehlen {Bloom.Euro.Show(due-F.Money)}. Prüfe den nächsten Schritt oder verkaufe Ernte.":  // ↳ Nennt die Deckungslücke einschließlich einer noch offenen Baugebühr.
+            site.Kind!="yard"?(q.Fee>0?"Wähle einen freien Platz. Eigenbau steckt ihn gegen die Baugebühr ab. Der Auftrag baut sofort.":  // ↳ Weitere Gewächshäuser und Schuppen kosten schon beim Abstecken.
+                "Wähle einen freien Platz. Eigenbau steckt ihn kostenlos ab. Der Auftrag baut sofort."):  // ↳ Erklärt den Unterschied zwischen Planung und Direktkauf.
             rows.Any(row=>row.Delivery>0)?"Hole zuerst die bezahlte Ware ab.":  // ↳ Verhindert einen Rat zum erneuten Kauf bezahlter Ware.
             rows.Any(row=>row.Home>0)?"Mit Vom Hof bringst du vorhandene Teile zum Bauplatz.":  // ↳ Verweist auf den Transport für vorhandene Baustoffe.
             "Öffne Material prüfen und lege deine Rücklage für den Einkauf fest.";  // ↳ Leitet zur vorhandenen Bestellung mit Budgetgrenze weiter.

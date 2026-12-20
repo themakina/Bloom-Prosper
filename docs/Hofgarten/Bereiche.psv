@@ -96,6 +96,7 @@
 003 117 018|Clienttest|native/Tal|Playthrough
 037|Clienttest|native/Tal|BotanyChecks
 014|Clienttest|native/Tal|BuildingChecks
+014 017 094|Clienttest|native/Tal|BuildFeeChecks
 014 015 016 017 030 031 134 135 021 101 068|Clienttest|native/Tal|FreeBuildChecks
 100|Clienttest|native/Tal|CameraChecks
 090 094|Clienttest|native/Tal|ChronicleChecks
@@ -134,6 +135,7 @@
 138|Kern|native/TalCore|DiscoverySearch
 014 018 021|Kern|native/TalCore|Footprint
 014|Kern|native/TalCore|Doorway Placement
+014 094 045 068|Kern|native/TalCore|BuildFees
 087 091|Kern|native/TalCore|Edition
 071 005 068|Kern|native/TalCore|FarmReview
 047|Kern|native/TalCore|Fishing
@@ -186,6 +188,7 @@
 070|Kern|native/TalCore|Workshop
 033|Kern|native/TalCore|Zone
 014|Kerntest|native/TalTests|BearingTests PlacementTests
+014 094 122|Kerntest|native/TalTests|BuildFeeTests
 035 065 063 021|Kern|native/TalCore|Floristry
 035 065 063 115|Kerntest|native/TalTests|FloristryTests
 035 065 063|Client|native/Tal|FloristryWindow

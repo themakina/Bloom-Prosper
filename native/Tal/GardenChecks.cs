@@ -925,6 +925,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
 
     IEnumerable<int> SharedMaterials(){  // ↳ Definiert SharedMaterials mit Rückgabetyp IEnumerable<int>
         LoadWorld(Valley.Create(884));  // ↳ Ruft LoadWorld mit Valley.Create(884) auf
+        V.F.Money+=Enumerable.Range(1,5).Sum(n=>Valley.Fee("shed",n));  // ↳ Deckt die Baugebühr der fünf weiteren Baustellen (BP-014.06), danach steht die Kasse wie vor der Gebühr.
         foreach(int z in new[]{3,8})foreach(int x in new[]{0,-6,6})  // ↳ Verarbeitet jedes z aus new[]{3,8}
             Must(V.Stake(new(0,"shed",new(x,z),0,0)).Ok,"Bauplatz");  // ↳ Prüft „Bauplatz“
         var yards=V.S.Sites.Where(s=>s.Kind=="yard").ToArray();  // ↳ Initialisiert yards mit ein Array aus V.S.Sites.Where(s=>s.Kind=="yard")

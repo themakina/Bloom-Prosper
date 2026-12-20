@@ -917,6 +917,10 @@ Für einen Hofstand kostet der sofortige Auftrag 68 €. Wenn du alle Teile neu 
 3. Lies die Spalte **Kaufen**. Teile vor Ort, bezahlte Lieferungen unter **Zulauf** und Vorräte am Hof musst du nicht noch einmal bezahlen. Der Preisvorteil vergleicht den Auftrag mit dem gesamten Materialwert. Der Zukauf zeigt, wie viel du jetzt noch ausgeben müsstest.
 4. Über **Zurück zum Grundriss** oder **Esc** behältst du Lage und Drehung. **Eigenbau** steckt nur die Fläche ab. An der Baustelle öffnet **Bauvergleich → Material prüfen** die Bestellung mit dem gewählten Umfang. Prüfe bei mehreren Baustellen gemeinsam, für welche davon deine Vorräte reichen.
 
+### Was kostet ein weiteres Gewächshaus?
+
+> **In Entwicklung nach Windows 1.4.0.0 · Baugebühr** · Das erste Gewächshaus kostet 138 €, der erste Geräteschuppen 85 €. Für jedes weitere Haus derselben Art verlangt die Gemeinde eine **Baugebühr**: die Hälfte des Grundpreises für jedes Haus, das schon steht oder abgesteckt ist. Das zweite Gewächshaus kostet so 207 €, das dritte 276 €, der zweite Schuppen 127,50 €. Der Bauplan nennt die Gebühr über den Schaltflächen, der **Bauvergleich** zeigt sie unter „Material und Baugebühr“. Beim **Auftrag** steckt sie im Preis. Beim **Eigenbau** zahlst du sie, wenn du den Platz absteckst. Fehlt dafür Geld, nennt die gesperrte Schaltfläche den Fehlbetrag. Versetzen und weitere Module eines Schuppens kosten keine Gebühr. Rückkauf und Abbau erstatten sie nicht, auch nicht bei einer verworfenen Baustelle. Ob sich ein weiteres Haus lohnt, hängt davon ab, ob die Haushalte die zusätzliche Ernte kaufen können. Mit steigendem [Ansehen](#hofchronik-ansehen-und-stammkunden) kommen mehr Gäste ins Tal.
+
 **Kühlung und Strom** · Bei **Kühltechnik** erklärt **F1** den Preis und die Voraussetzungen.
 
 ## Gelände verändern

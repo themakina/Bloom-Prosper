@@ -551,10 +551,14 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
     }  // ↳ Ende von Fetch.
     static void Salvaged(Probe p, Valley v, string where)  // ↳ Verfolgt den echten Materialkauf bis zum Rückverkauf.
     {  // ↳ Beginn von Salvaged.
-        foreach (var kind in Valley.Library.Construction.Plans.Keys.Order(StringComparer.Ordinal).Append("lamp"))  // ↳ Prüft alle Eigenbauten und zuletzt den Leuchtenbausatz.
+        // Gewächshaus und Schuppen laufen ein zweites Mal als weiteres Haus ihrer Art: Die Baugebühr (BP-014.06) wird beim
+        // Abstecken fällig und der Rückkauf erstattet sie nicht.
+        var plans = Valley.Library.Construction.Plans.Keys.Order(StringComparer.Ordinal).Select(k => (Kind: k, Fee: false));  // ↳ Jeder Eigenbau als erstes Haus seiner Art.
+        foreach (var (kind, fee) in plans.Concat(Valley.FeeKinds.Select(k => (Kind: k, Fee: true))).Append(("lamp", false)))  // ↳ Prüft alle Eigenbauten, weitere Häuser mit Gebühr und zuletzt den Leuchtenbausatz.
         {  // ↳ Beginn von Schleife.
             var x = Load(Save(v));  // ↳ Lädt eine unabhängige Hofkopie.
-            decimal start = x.F.Money;  // ↳ Merkt die Hofkasse vor dem Geschäft.
+            if (fee && !Spot(c => x.Build(kind, c))) { p.Note("P2 Kein Bauplatz für das erste Haus", $"{where} · {kind}"); continue; }  // ↳ Das erste Haus derselben Art steht schon.
+            decimal start = x.F.Money;  // ↳ Merkt die Hofkasse vor dem Geschäft, beim weiteren Haus nach dem ersten.
             int id;  // ↳ Merkt die spätere Kennung des Rückkaufobjekts.
             string bought;  // ↳ Hält die tatsächlichen Einkaufskosten für die Ausgabe bereit.
             if (kind == "lamp")  // ↳ Behandelt die Leuchte als fertigen Bausatz.
@@ -568,20 +572,23 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
             }  // ↳ Ende von Bedingung.
             else  // ↳ Prüft den verbleibenden Fall.
             {  // ↳ Beginn von Bedingung.
+                decimal staked = x.F.Money;  // ↳ Kasse unmittelbar vor dem Abstecken.
                 if (!Spot(c => x.Stake(new Site(0, kind, c, 0, 0)))) { p.Note("P2 Kein Bauplatz für den Eigenbau", $"{where} · {kind}"); continue; }  // ↳ Meldet gegebenenfalls „Kein Bauplatz für den Eigenbau“.
                 id = x.S.Sites.Single(s => s.Kind == "yard").Id;  // ↳ Ermittelt die neue Baustelle.
+                decimal charged = staked - x.F.Money;  // ↳ Beim Abstecken gebuchter Betrag.
+                if (fee ? charged <= 0 || charged != x.BuildFee(kind, id) : charged != 0) p.Note("P1 Baugebühr beim Abstecken falsch gebucht", $"{where} · {kind} · {charged} €");  // ↳ Nur ein weiteres Haus kostet beim Abstecken, und zwar genau die Gebühr.
                 var parts = x.QuoteForSite(id, x.ShoppingFor(id));  // ↳ Erfragt genau das noch fehlende Material.
                 if (parts.Block != "" || !x.Checkout(parts).Ok) { p.Note("P2 Material nicht kaufbar", $"{where} · {kind} · {parts.Block}"); continue; }  // ↳ Meldet gegebenenfalls „Material nicht kaufbar“.
                 Fetch(x);  // ↳ Holt die bezahlten Waren ab.
                 x.Assemble(id);  // ↳ Beauftragt die Montage des Eigenbaus.
                 Drain(x);  // ↳ Wartet die laufende Handlung ab.
                 if (x.By(id)?.Kind != kind) { p.Note("P2 Eigenbau nicht fertig montiert", $"{where} · {kind} · {x.ConstructionPlan(x.By(id)!).Block}"); continue; }  // ↳ Meldet gegebenenfalls „Eigenbau nicht fertig montiert“.
-                bought = $"Material {parts.Cost} €";  // ↳ Merkt den bezahlten Materialpreis.
+                bought = fee ? $"Baugebühr {charged} € und Material {parts.Cost} €" : $"Material {parts.Cost} €";  // ↳ Merkt Gebühr und Materialpreis.
             }  // ↳ Ende von Bedingung.
             var offer = x.Buyback(id);  // ↳ Holt das Rückkaufangebot des Dorfes ein.
             var sold = x.SellParts(offer);  // ↳ Bestätigt den angebotenen Rückkauf.
             p.Bought++;  // ↳ Zählt den geprüften Kaufweg.
-            p.Say($"{where} · Kauf und Rückverkauf · {kind} · {bought} · {(sold.Ok ? $"Rückkauf {offer.Price} €" : sold.Message)} · Saldo {x.F.Money - start} €");  // ↳ Gibt die beobachteten Werte im Kurzlauf aus.
+            p.Say($"{where} · Kauf und Rückverkauf · {kind}{(fee ? " als zweites Haus" : "")} · {bought} · {(sold.Ok ? $"Rückkauf {offer.Price} €" : sold.Message)} · Saldo {x.F.Money - start} €");  // ↳ Gibt die beobachteten Werte im Kurzlauf aus.
             if (!sold.Ok) p.Note("P2 Rückkauf des Eigenbaus nicht ausführbar", $"{where} · {kind} · {sold.Message}");  // ↳ Meldet gegebenenfalls „Rückkauf des Eigenbaus nicht ausführbar“.
             else if (Profit(start, x.F.Money) is { Length: > 0 } gain) p.Note("P0 Kauf und Rückverkauf bringt Gewinn", $"{where} · {kind} · {gain}");  // ↳ Meldet gegebenenfalls „Kauf und Rückverkauf bringt Gewinn“.
         }  // ↳ Ende von Schleife.
