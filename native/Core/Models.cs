@@ -190,7 +190,9 @@ public sealed class Farm  // ↳ Definiert die Klasse Farm
         return n;  // ↳ Liefert n
     }  // ↳ Ende von Used
     public const int ExtraBasketSpace=12;  // ↳ Initialisiert ExtraBasketSpace mit 12
-    public int Capacity(bool bag)=>bag?24+ExtraBasketSpace*Up["bag"]:60+40*Up["house"];  // ↳ Capacity liefert je nach bag entweder 24+ExtraBasketSpa… oder 60+40*Up["house"]
+    // Zusätzliche Lagerplätze aus Kistenregalen in Schuppen (BP-021.32). Der Hof hält den Wert gleich der Summe der Einbauten.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int RackSpace;  // ↳ Ältere Spielstände ohne Regal schreiben das Feld nicht.
+    public int Capacity(bool bag)=>bag?24+ExtraBasketSpace*Up["bag"]:60+40*Up["house"]+RackSpace;  // ↳ Korb wie bisher, Haus mit Schuppenfeldern und eingebauten Regalplätzen.
     public int Free(bool bag)=>Capacity(bag)-Used(bag);  // ↳ Free liefert Capacity(bag)-Used(bag)
     public int Amount(string key)=>Bag[key].Sum()+House[key].Sum();  // ↳ Amount liefert Bag[key].Sum()+House[key].Sum()
     public int Stock(string key,int q)=>Bag[key][q]+House[key][q];  // ↳ Stock liefert Bag[key][q]+House[key][q]

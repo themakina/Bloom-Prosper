@@ -84,6 +84,7 @@ if(args.Contains("--downpour")){DownpourTests.Run();return;}  // ↳ Führt den 
 if(args.Contains("--wetterstation")){StationTests.Run();return;}  // ↳ Prüft nur Talprognose, Kauf, Umstellen und Rückschau der Wetterstation.
 if(args.Contains("--start")){StartTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--start")
 if(args.Contains("--handgriffe")){WorldActionTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--handgriffe")
+if(args.Contains("--einbauten")){FittingTests.Run();return;}  // ↳ Kurzlauf für Kistenregal und Traufrinne am Geräteschuppen (BP-021.32).
 if(args.Contains("--sound")){SoundTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--sound")
 if(args.Contains("--enterprise")){EnterpriseTests.Run();UpkeepTests.Run();DealTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--enterprise")
 if(args.Contains("--hofuebergabe")){TakeoverTests.Run();return;}  // ↳ Kurzlauf der Hofübergabe (BP-072.04).
@@ -158,6 +159,7 @@ FishingTests.Run();  // ↳ Ruft FishingTests.Run auf
 ChronicleTests.Run();  // ↳ Ruft ChronicleTests.Run auf
 ShowTests.Run();  // ↳ Ruft ShowTests.Run auf
 WorldActionTests.Run();  // ↳ Ruft WorldActionTests.Run auf
+FittingTests.Run();  // ↳ Einbauten aus dem Baubuch im Gesamtlauf (BP-021.32).
 SoundTests.Run();  // ↳ Ruft SoundTests.Run auf
 OverviewTests.Run();  // ↳ Ruft OverviewTests.Run auf
 RuleTests.Run();  // ↳ Ruft RuleTests.Run auf

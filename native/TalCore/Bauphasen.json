@@ -148,5 +148,32 @@
         }
       }
     ]
+  },
+  "fittings": {
+    "innen.regal": {
+      "hosts": [
+        "shed"
+      ],
+      "per": "bay",
+      "seconds": 3,
+      "parts": {
+        "stoff.holz": 2,
+        "stoff.stahl": 1
+      },
+      "effect": "storage",
+      "amount": 10
+    },
+    "modul.trauf": {
+      "hosts": [
+        "shed"
+      ],
+      "per": "bay",
+      "seconds": 2.5,
+      "parts": {
+        "modul.trauf": 1
+      },
+      "effect": "rain",
+      "amount": 12
+    }
   }
 }

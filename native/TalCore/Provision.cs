@@ -63,6 +63,8 @@ public sealed class RetailLedger  // ↳ Definiert die Klasse RetailLedger
     public int Installed;  // ↳ Legt Installed vom Typ int an
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public Dictionary<int,AssemblyState>? Works;  // ↳ Legt Works vom Typ Dictionary<int,AssemblyState>? an
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public Dictionary<string,int>? Built;  // ↳ Legt Built vom Typ Dictionary<string,int>? an
+    // Einbauten je Haus (BP-021.32): Kennung des Hauses → Karte des Einbaus → Anzahl. Fehlt bei Höfen ohne Einbau.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public Dictionary<int,Dictionary<string,int>>? Fitted;  // ↳ Die verbauten Teile fehlen im Hauslager, bis der Einbau wieder gelöst ist.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public ShoppingCart? Cart;  // ↳ Legt Cart vom Typ ShoppingCart? an
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public PurchaseSlip? LastSlip;  // ↳ Legt LastSlip vom Typ PurchaseSlip? an
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<HallGuest>? Guests;  // ↳ Legt Guests vom Typ List<HallGuest>? an

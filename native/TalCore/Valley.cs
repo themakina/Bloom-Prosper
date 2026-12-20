@@ -428,6 +428,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             return No("Der Stall muss vor dem Abbau leer sein.");  // ↳ Meldet die Ablehnung „Der Stall muss vor dem Abbau leer sein.“
         if(b.Kind=="kitchen"&&Stove(id)!.Batches.Count>0)  // ↳ Meldet die Ablehnung „Erst die Gläser fertigstellen und abholen.“, falls b.Kind=="kitchen"&&Stove(id)!.Batches…
             return No("Erst die Gläser fertigstellen und abholen.");  // ↳ Meldet die Ablehnung „Erst die Gläser fertigstellen und abholen.“
+        if(FittingBlock(id) is {} fitted)return No(fitted);  // ↳ Einbauten zuerst ausbauen, ihre Teile gehen zurück ins Hauslager (BP-021.32).
         if(b.Kind=="shed"&&Cold(id)!=null)return No("Erst die Kühlzellen leeren und abbauen.");  // ↳ Meldet die Ablehnung „Erst die Kühlzellen leeren und abbauen.“, falls b.Kind=="shed"&&Cold(id)!=null
         if(b.Kind=="shed"&&F.Free(false)<40*b.Modules)return No($"Im Haus müssen {40*b.Modules} Plätze frei sein.");  // ↳ Ruft No auf, falls b.Kind=="shed"&&F.Free(false)<40*b…
         if(b.Form?.Slice!=null)return No("Zuerst die leeren Bereiche unter Mischkultur vereinen.");  // ↳ Meldet die Ablehnung „Zuerst die leeren Bereiche unter Mischkultur vereinen.“, falls b.Form?.Slice!=null

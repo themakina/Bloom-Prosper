@@ -146,6 +146,13 @@ public sealed class BloomContent  // ↳ Definiert die Klasse BloomContent
             var buyer=book.Buyers[customer];buyer.Wants=[..buyer.Wants,e.Key];  // ↳ Initialisiert buyer mit book.Buyers[customer]
         }  // ↳ Ende von Schleife über db.Recipes.Values
         db.Construction=BuildBook.Read(db.Cards);  // ↳ Setzt db.Construction auf BuildBook.Read(db.Cards)
+        foreach(var (id,fit) in db.Construction.Fittings){  // ↳ Einbauten aus dem Baubuch sind spielbar und haben eine eigene Probe (BP-021.32).
+            var card=db.Cards[id];string hosts=string.Join(" oder ",fit.Hosts.Select(kind=>Spec.All[kind].Name));  // ↳ Karte und Hausarten des Einbaus.
+            string proof=Candidate==null?"native/TalTests/FittingTests.cs · ":"";  // ↳ Der Nachweis gilt nur für die eingebetteten Daten, nicht für Entwürfe im Studio.
+            Live(card,$"Einbau am {hosts}"+(card.Component is {} part?" · "+part.Label:""),proof==""?"":proof+card.Name+" ein- und ausbauen");  // ↳ Ersetzt die Baustellenangabe einer Teilkarte durch den Einbau.
+            if(proof!="")foreach(var key in fit.Parts.Keys)  // ↳ Die verwendeten Bauteile sind in derselben Probe gekauft, gebunden und zurückgelegt.
+                if(key!=id&&db.Cards[key] is {Evidence:""} used){used.Evidence=proof+used.Name+" im "+card.Name;used.Status=[..used.Status,Stages[7]];}  // ↳ Vorhandene Nachweise bleiben unverändert.
+        }  // ↳ Ende der Einbauten.
         db.index=db.Cards.Values.OrderBy(e=>e.Name,StringComparer.Create(CultureInfo.GetCultureInfo("de-DE"),true)).ToArray();  // ↳ Setzt db.index auf ein Array aus db.Cards.Values.OrderBy(e=>e.Name…
         return db;  // ↳ Liefert db
     }  // ↳ Ende von Load
