@@ -105,6 +105,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(Ui.SeedLocation==entry.Target&&account.SequenceEqual(ValleyStore.Encode(V)),"Samenweg zum Ziel ohne Buchung");  // ↳ Die Karte bewegt keine Figur.
         Open("");yield return 0;  // ↳ Standortansicht schließen.
         GD.Print("OK SAMENKARTE · Ausbreitung Mittel, leerer Beginn, zweite Seite nach Laden, Ziel ohne erneute Buchung");  // ↳ Nachweis für das Beobachtungsfenster.
+        foreach(var frame in JointChecks())yield return frame;  // ↳ Den Wegzustand unabhängig von Wiesenpflege und Werkzeugen prüfen.
         LoadWorld(Valley.Create(263));yield return 0;  // ↳ Unberührte Wiese für eine tatsächliche Trittspur.
         V.SetNature(HabitatSettings.Natural with{Traffic=3});  // ↳ Starke Verdichtung bei häufiger Nutzung.
         V.F.Money=500;Must(V.Checkout(V.QuoteBasket([new("werk.gabel",1)])).Ok&&V.CollectGoods().Ok,"Grabegabel aus dem Fachmarkt");Drain();  // ↳ Werkzeuge erst nach dem Abholen verwenden.
@@ -137,4 +138,30 @@ public partial class Main  // ↳ Definiert die Klasse Main
         }  // ↳ Ende der Rodungen.
         GD.Print("OK WILDWUCHS · Baumkrone, zwei Heckenmeter, Baumsäge, Standortkarte, Laden und verbleibender Einzelstamm");  // ↳ Sichtprüfung beider Formen und ihrer Entfernung.
     }  // ↳ Ende von GroundMoistureChecks
+    IEnumerable<int> JointChecks(){  // ↳ Der Bestand zwischen den Platten erreicht Oberfläche und Standortkarte.
+        var yard=Valley.Create(263);yard.SetNature(HabitatSettings.Active);  // ↳ Eigene Spielregeln mit aktivem Abrieb.
+        Cell slab=new(0,0);  // ↳ Ein freier Hofmeter gegenüber dem Ausgangspunkt.
+        Must(yard.BuildLine("path",[slab,new(1,0)],pavers:true).Ok&&yard.Finish().Ok,"Pflaster vor Fugenprüfung");  // ↳ Den echten Belag im Hof anlegen.
+        yard.Diary.Nature!.Land!.Moss[36*72+36]=132;  // ↳ Eine bereits länger bewachsene Fuge in der Hofmitte.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(yard)));yield return 0;  // ↳ Die Darstellung muss den geladenen Bestand berücksichtigen.
+        var piece=(MeshInstance3D)Lanes.Model(V.At(slab)!,2);  // ↳ Platten für die tatsächliche Verbindung nach Osten erzeugen.
+        try{  // ↳ Das Einzelmodell nach der Probe freigeben.
+            using var data=piece.Mesh.SurfaceGetArrays(0);  // ↳ Die Blattspitzen stecken im vorhandenen Netz.
+            var uv=data[(int)Mesh.ArrayType.TexUV].AsVector2Array();  // ↳ Das zweite Texturmaß kennzeichnet die Blattfächer.
+            var pos=data[(int)Mesh.ArrayType.Vertex].AsVector3Array();  // ↳ Echte Spitzen oberhalb der höchsten Platte prüfen.
+            Must(Enumerable.Range(0,uv.Length).Any(i=>uv[i].Y< -1.5f&&pos[i].Y>.0841f)&&piece.MaterialOverride is ShaderMaterial finish&&  // ↳ Kein zweites Bodenmaterial nur für die Anzeige.
+                finish.GetShaderParameter("living_soil").As<ImageTexture>()==WindField.Soil(),"Pflaster ohne Verbindung zum Moosbestand");  // ↳ Beide Systeme teilen dieselbe Bodenkarte.
+        }finally{piece.Free();}  // ↳ Keine zusätzliche Szene im Spiel lassen.
+        for(int stage=0;stage<2;stage++){  // ↳ Vor und nach einem tatsächlichen Fußweg nachsehen.
+            int expected=stage==0?132:126;var before=ValleyStore.Encode(V);  // ↳ Ein Schritt bei Verkehrsstufe zwei nimmt sechs Punkte.
+            Ui.OpenNature(slab);yield return 0;Hit("Natur Spielregeln");yield return 0;Hit("Samenwege");yield return 0;Ui.AuditPremium();  // ↳ Den echten Kartenweg mit der ausführlichen Erklärung benutzen.
+            Must(Ui.ShownJoint==expected&&!Ui.HasAction("Mit Grabegabel lockern")&&ValleyStore.Encode(V).SequenceEqual(before),"Fugenanzeige, Abrieb oder ungefragte Änderung");  // ↳ Die Ansicht bleibt buchungsfrei.
+            Hit("Andere Stelle wählen");yield return 0;Open("");yield return 0;  // ↳ Rückweg über die Standortkarte.
+            if(stage==0){  // ↳ Ein einziger Lauf zum Zielmeter.
+                Must(V.Order("walk",slab).Ok,"Gepflasterter Fußweg");Drain();  // ↳ Die Wegsimulation überträgt den Schritt.
+                LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Die Änderung überlebt den nächsten Start.
+            }  // ↳ Ende des Weges.
+        }  // ↳ Ende des Kartenvergleichs.
+        GD.Print("OK FUGENKARTE · Plattenmodell, gemeinsame Bodenkarte, 132 auf 126 Punkte nach einem Schritt, Standort und Laden");  // ↳ Sichtbare Rückmeldung zum überprüften Zustand.
+    }  // ↳ Ende der Pflasterprobe.
 }  // ↳ Ende von Main

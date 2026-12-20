@@ -755,6 +755,8 @@ Wenn du einen Durchgang brauchst, wähle das mittlere Stück und **Abbauen → B
 
 Im Schaugarten liegt Pflaster zwischen der Terrasse und den Gemüsebeeten. Am Gewächshaus führt ein Kiesweg nach Osten und geht in Pflaster über. Zoome nach einem Schauer heran. Moos sitzt in den Fugen, das Wasser bleibt in tieferen Stellen länger stehen. Im Menü **Grafik → Spiegelungen** kannst du die Reflexe einstellen. Nasse Platten ändern das Gehtempo nicht.
 
+> **In Entwicklung · Fugenmoos.** Wähle eine eigene Pflasterplatte unter **Vegetation → Standort → Spielregeln → Samenwege & Boden**. Ab 16 von 255 Punkten kann sich Moos bei eingeschalteter Ausbreitung in der nächsten feuchten Nacht auf eine benachbarte Platte mit gemeinsamer Kante ausbreiten. Auch eine bemooste Wiese kann die Quelle sein. Regen und Nebel helfen, Schatten schützt vor Austrocknung. Bei aktiver Regel **Tritt & Radspuren** reibst du Moos auf häufig begangenen Wegen ab. Die Erde darunter bleibt versiegelt.
+
 **Zuweg planen** · Öffne am Brunnen oder einem eigenen Wirtschaftsgebäude den Wegvorschlag. Ziehe die Punkte an die gewünschte Stelle. Kies und Pflaster kosten 1 bzw. 3 € pro neuem Quadratmeter. Bereits verlegte Stücke behalten ihren Belag. Bestätige erst nach Prüfung der Kosten.
 
 Entwürfe bleiben nach dem Loslassen bearbeitbar. Bei einem Menüwechsel lässt sich eine unterbrochene Planung mit **Strg + Y** fortsetzen. Vor dem Kauf prüft der Hof den aktuellen Bestand noch einmal. **Esc** löst im Werkzeug zuerst den Entwurf. Neue Straßen und Zäune lassen sich unter den im Spiel genannten Bedingungen unmittelbar zurücknehmen.
@@ -786,7 +788,9 @@ Für einen Bogen mit gleichbleibendem Radius wähle **Radius**. In Windows 1.4.0
 > - **Freihand** · Halte die linke Maustaste gedrückt und folge dem gewünschten Verlauf. Beim Loslassen siehst du die geglättete Spur.
 > - **Punkte** · Setze die Zwischenpunkte einzeln. Für Freihand und Punkte sind bis zu 512 Punkte je freier Spur möglich. Bei zu engen Knicken vergrößere den Abstand oder verschmälere den Weg.
 >
-> Für neue Wege zählt die Länge entlang der Biegung mal der Breite. Ein 1 m breiter Kiesweg mit 5,88 m Bogenlänge kostet auf freiem Boden 5,88 €. An einer teilweise belegten Stelle kannst du eine Gerade gleicher Breite und gleichen Belags genau am Ende verlängern. Falls sich der Preis dort nicht centgenau aufteilen lässt, zeichne die Strecke in einem Zug.
+> Für neue Wege zählt die Länge entlang der Biegung mal der Breite. Ein 1 m breiter Kiesweg mit 5,88 m Bogenlänge kostet auf freiem Boden 5,88 €. An einer teilweise belegten Stelle kannst du mit gleicher Breite und gleichem Belag gerade weiterzeichnen. Triff dafür den Endpunkt und folge der Richtung des letzten Stücks. Das gilt auch für **Punkte** und **Freihand**. Falls sich der Preis dort nicht centgenau aufteilen lässt, zeichne die Strecke in einem Zug.
+>
+> **Über Eck** · Zeichne einen 1 m breiten Kiesweg zwei Meter genau nach Osten bis zur Mitte eines Meterfelds. Beginne dort eine zweite Strecke zwei Meter nach Süden. Die Vorschau zeigt **Anschluss** und 2 € Mehrkosten. **Verwerfen** lässt die erste Strecke stehen. Mit **Strecke bauen** bezahlst du für beide zusammen 4 €. **Rücknahme** erstattet vor dem Laden nur die zweite Strecke. Die Ecke braucht auf beiden Seiten genug Platz für die Innenkante. Ein Abzweig mitten im Weg ist damit noch nicht möglich.
 >
 > Ein freier Holzzaun kostet **2 € je angefangenem Meter**, im Raster **2 € je neuem Feld**. Halte Türen und Laufwege frei und prüfe die Vorschau. **Strecke bauen** bezahlt und setzt die Strecke. **Vormerken** ist freiwillig. Ohne offenen Entwurf kannst du die letzte unveränderte Strecke mit **Rücknahme** zurücknehmen. Das geht nur am selben Tag und vor dem Neuladen.
 

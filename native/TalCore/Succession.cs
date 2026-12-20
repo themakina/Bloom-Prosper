@@ -87,7 +87,14 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     {  // ↳ Beginn von Traffic
         if(!p.Inside||Nature.Traffic==0||Land(p)?.Owner!=0)return;  // ↳ Beendet den Aufruf, falls !p.Inside||Nature.Traffic==0||Land(p)?…
         var at=At(p);  // ↳ Initialisiert at mit At(p)
-        if(at?.Pavers==true||at?.Solid==true)return;  // ↳ Beendet den Aufruf, falls at?.Pavers==true||at?.Solid==true
+        if(at?.Pavers==true){  // ↳ Der Tritt reibt den Belag ab, ohne die versiegelte Erde zu verdichten.
+            if(at.Owner==0&&Diary.Nature?.Land is {} yard&&yard.Moss[p.Index]>0){  // ↳ Dorfplatz und unbewachsene Platten ändern keinen Zustand.
+                yard.Moss[p.Index]=ByteRange(yard.Moss[p.Index]-3*Nature.Traffic);  // ↳ Häufig begangene Fugen bleiben niedriger.
+                GroundRevision++;  // ↳ Das vorhandene Bodenbild übernimmt die neue Deckung.
+            }  // ↳ Ende des Abriebs.
+            return;  // ↳ Keine zweite Tritt- oder Radlast auf demselben Meter.
+        }  // ↳ Ende der Pflasterprüfung.
+        if(at?.Solid==true)return;  // ↳ Feste Bauwerke belasten den Untergrund nicht durch Schritte.
         bool wheel=a==Player&&HasBarrow&&WheelHolder==null&&(S.Payload!=null||  // ↳ Initialisiert wheel mit a==Player&&HasBarrow&&WheelHolder==null&&…
             a.Jobs.FirstOrDefault()?.Tool is "harvest" or "collect_goods" or "sell" or "handout" or "unload")||WheelHolder?.Body==a;  // ↳ Ruft a.Jobs.FirstOrDefault auf
         var m=LandMemory();int i=p.Index;  // ↳ Initialisiert m mit LandMemory()
@@ -152,9 +159,11 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         // buildings, occupied cells and protected land have priority.
         const byte occupied=1,verge=2,gate=4,seedTree=8,water=16,animal=32,orchard=64,leaf=128;  // ↳ Legt occupied, verge, gate, seedTree, water, animal vom Typ byte an
         var mask=new byte[Cell.Count];  // ↳ Initialisiert mask mit new byte[Cell.Count]
+        bool[]? joints=null;  // ↳ Ohne eigene Platten braucht der Hof keinen zusätzlichen Nachtpuffer.
         foreach(var s in S.Sites){  // ↳ Verarbeitet jedes s aus S.Sites
             foreach(var p in s.Cells())if(p.Inside){  // ↳ Verarbeitet jedes p aus s.Cells()
                 mask[p.Index]|=s.Kind=="path"&&!s.Pavers?verge:occupied;  // ↳ Aktualisiert mask[p.Index] über |= mit s.Kind=="path"&&!s…
+                if(s.Pavers&&s.Owner==0)(joints??=new bool[Cell.Count])[p.Index]=true;  // ↳ Nur eigenes Pflaster trägt eine veränderliche Fuge.
                 if(s.Kind is "wood" or "apple" or "border" or "pot")mask[p.Index]|=seedTree;  // ↳ Aktualisiert mask[p.Index] über |= mit seedTree, falls s.Kind is "wood" or "apple" or "border"…
                 if(s.Kind=="apple")mask[p.Index]|=orchard;  // ↳ Alle Obstbaumarten tragen zum Obstholz bei.
                 if(s.Kind=="wood")mask[p.Index]|=leaf;  // ↳ Töpfe, Hecken und junger Aufwuchs bleiben bei gewöhnlicher Streu.
@@ -176,6 +185,18 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         bool Wet(Cell p)=>rain||(GroundMoisture(p)??S.Water.OpenGround)>25;  // ↳ Definiert die lokale Funktion Wet
         // Seeds and leaves travel with the air of each place: around a
         // house, through a gap, back towards the wall in its lee.
+        byte[]? mossStart=joints!=null&&!cold&&rules.Spread>0?(byte[])m.Moss.Clone():null;  // ↳ Neue Kolonien verbreiten sich frühestens am folgenden Abend weiter.
+        var noon=joints==null?default:SunPosition.At(F.Season,F.Date,F.Options.Length,12.05f);  // ↳ Fester örtlicher Mittag wie in der Besonnungsprüfung.
+        void GrowJoint(Cell c,int i){  // ↳ Moos bleibt der vorhandene Bodenwert am Standort, kein zweiter Pflanzenbestand.
+            if(cold||SnowCover>0)return;  // ↳ Unter Schnee und im Winter ruht die Ausbreitung.
+            bool Source(Cell q)=>q.Inside&&Plot(q)==Plot(c)&&mossStart![q.Index]>=16&&  // ↳ Nur ein angewachsener Nachbar derselben Parzelle kann besiedeln.
+                (joints![q.Index]||(mask[q.Index]&(occupied|gate))==0);  // ↳ Ein Haus, Beet oder verdeckter Boden ist keine Quelle.
+            if(m.Moss[i]==0&&(mossStart==null||!(Source(c.Offset(-1,0))||Source(c.Offset(1,0))||Source(c.Offset(0,-1))||Source(c.Offset(0,1)))))return;  // ↳ Kein Überspringen von Lücken oder Vermehren über Eck.
+            bool shade=Climate.Shaded(c,noon);  // ↳ Niedrige Einstrahlung erhält die Feuchte zwischen den Steinen.
+            bool damp=rain||F.Weather=="mist"||shade&&S.Water.OpenGround>25;  // ↳ Der Umgebungswert dient als Hinweis auf Restfeuchte, versiegelter Boden erhält keine Gießgabe.
+            int change=damp?rules.Spread*(shade?3:2):shade?-1:-3;  // ↳ Die Fuge wächst bei Feuchte und trocknet bei Sonne schneller aus.
+            m.Moss[i]=ByteRange(m.Moss[i]+change);  // ↳ Auch bei mehreren Quellen genau eine Tagesänderung.
+        }  // ↳ Ende der Pflasterausbreitung.
         var air=rules.Spread>0?Climate:null;  // ↳ Initialisiert air mit je nach rules.Spread>0 entweder Climate oder null
         (int X,int Z) Heading(Cell p)=>air==null||!p.Inside?(dx,dz):air.Step(p.Index,flow);  // ↳ Definiert die lokale Funktion Heading
         if(air!=null&&F.Weather!="snow"&&SnowCover<=0)LeafDrift(flow,rules.Spread,F.Weather=="rain");  // ↳ Ruft LeafDrift auf, falls air!=null&&F.Weather!="snow"&&SnowCover<…
@@ -237,7 +258,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 m.Tracks[i]=ByteRange(load-(cold?2:wet?12:7));  // ↳ Setzt m.Tracks[i] auf ByteRange(load-(cold?2:wet?12:7))
                 if(m.Compaction[i]>0&&load<30&&F.Day%3==0)m.Compaction[i]--;  // ↳ Verringert m.Compaction[i] um eins, falls m.Compaction[i]>0&&load<30&&F.Day%3==0
                 if((mask[i]&(occupied|gate))!=0){  // ↳ Führt den Zweig aus, wenn (mask[i]&(occupied|gate))!=0
-                    m.Wood[i]=m.Moss[i]=0;  // ↳ Setzt m.Wood[i] auf m.Moss[i]=0
+                    m.Wood[i]=0;  // ↳ Durch Platten oder in Durchgängen wachsen keine Bäume.
+                    if(joints?[i]==true)GrowJoint(c,i);else m.Moss[i]=0;  // ↳ Nur die Fugen erlauben einen niedrigen Bestand auf versiegelten Flächen.
                     if((mask[i]&gate)!=0)m.Grass[i]=Min(m.Grass[i],(byte)126);  // ↳ Setzt m.Grass[i] auf Min(m.Grass[i],(byte)126), falls (mask[i]&gate)!=0
                     continue;  // ↳ Wechselt zum nächsten Durchlauf
                 }  // ↳ Ende von Bedingung (mask[i]&(occupied|gate))!=0

@@ -14,8 +14,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 
     // ↳ Jedes einzeln abbaubare Freihandstück enthält seine Mittellinie. 100.000 Punkte brauchen höchstens gut 2 MiB des 8-MiB-Speicherrahmens.
     const string TraceFull="Zu viele gespeicherte Linienpunkte. Teile die Strecke in kürzere Züge oder nutze weniger Punkte.";  // ↳ Keine Spur still kürzen.
-    bool TraceFits(FreeTrace ink,int additional){  // ↳ Reserviert Platz für bestehende und neu hinzukommende Freihandlinien in beiden Bauarten.
-        long used=(long)ink.Count*additional;  // ↳ Zählt wiederholte Einträge so oft, wie sie im Spielstand vorkommen.
+    bool TraceFits(FreeTrace ink,int additional)=>TraceFits((long)ink.Count*additional);  // ↳ Zäune und neue Punktlinien speichern ihre Spur pro Stück.
+    bool TraceFits(long used){  // ↳ Beim Erweitern auch die zusätzliche Punktzahl vorhandener Standorte berücksichtigen.
         foreach(var site in S.Sites)used+=site.Arc?.Ink?.Count??site.Fence?.Ink?.Count??0;
         return used<=100_000;  // ↳ Andere Daten des Spielstands behalten einen eigenen Spielraum.
     }
@@ -60,6 +60,23 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         return new(start.Cell,end.Cell,0,old.Width,false){Ends=new(start.Point,end.Point)};  // ↳ Außerhalb der gemeinsamen Zelle bleibt die bisherige Geometrie unverändert.
     }
 
+    static CircularWalk? ExtendStroke(CircularWalk old,CircularWalk next,Cell tile){  // ↳ Nur am selben Endpunkt und ohne Umbau benachbarter Felder verbinden.
+        if(old.Width!=next.Width||old.Radius!=0||next.Radius!=0||old.Bend!=null||next.Bend!=null||old.Ends==null||next.Ends==null)return null;  // ↳ Kreisbögen und freie Kurven behalten ihre eigene Geometrie.
+        if(old.Ink==null&&next.Ink==null&&ExtendStraight(old,next) is {} simple)return simple;  // ↳ Für Geraden ohne Knick bleibt die bisherige kurze Speicherform erhalten.
+        static Cell Cm(Cell at,FinePoint p)=>new(at.X*100+p.X,at.Z*100+p.Z);  // ↳ Zentimeter verhindern eine Annäherung über Lücken hinweg.
+        static Cell[] Points(CircularWalk line)=>line.Ink?.Points??[Cm(line.Start,line.Ends!.Value.Start),Cm(line.End,line.Ends.Value.End)];  // ↳ Die Punktliste ist eine Kopie für die Ausrichtung.
+        var a=Points(old);var b=Points(next);  // ↳ Den alten Weg in Richtung Anschluss und die Verlängerung vom Anschluss weg lesen.
+        if(a[0]==b[0]||a[0]==b[^1])Array.Reverse(a);  // ↳ Auch am bisherigen Anfang darf angefügt werden.
+        if(a[^1]==b[^1])Array.Reverse(b);  // ↳ Den neuen Abschnitt bei Bedarf in Gegenrichtung lesen.
+        if(a[^1]!=b[0]||a.Length+b.Length-1>FreeTrace.Limit)return null;  // ↳ Der gemeinsame Punkt zählt genau einmal.
+        int x=a[^1].X-a[^2].X,z=a[^1].Z-a[^2].Z,dx=b[1].X-b[0].X,dz=b[1].Z-b[0].Z;  // ↳ Nur die beiden Endsegmente bestimmen den Übergang.
+        bool straight=x*dz==z*dx&&x*dx+z*dz>0;  // ↳ Die Anschlusskante bleibt auf beiden Seiten gleich.
+        bool corner=old.Width==1&&a[^1]==Cm(tile,new(50,50))&&x*dx+z*dz==0&&(x==0||z==0);  // ↳ Bei einem Meter Breite liegt der rechtwinklige Gehrungsschnitt ganz im mittigen Anschlussfeld.
+        if(!straight&&!corner)return null;  // ↳ Keine anderen Teilflächen ohne Prüfung verändern.
+        var first=FinePoint.Split(a[0].X,a[0].Z);var last=FinePoint.Split(b[^1].X,b[^1].Z);  // ↳ Die ursprünglichen äußeren Enden erhalten.
+        var line=new CircularWalk(first.Cell,last.Cell,0,old.Width,false){Ends=new(first.Point,last.Point),Ink=new([..a,..b[1..]])};  // ↳ Nur im gemeinsamen Standort die durchgehende Spur speichern.
+        return line.Problem==""?line:null;  // ↳ Zu kurze Innenseiten und sich schneidende Ränder abweisen.
+    }  // ↳ Ende der Prüfung des Anschlusses.
     Result PlanLine(string kind, IEnumerable<Cell> cells, int dir,bool pavers,  // ↳ Definiert PlanLine mit Rückgabetyp Result
         out Site[] added, out decimal price, out WayMap? checkedMap,out List<PathJoin> joins,CircularWalk? arc)  // ↳ Ergänzt PlanLine um out Site[] added, out decimal…
     {  // ↳ Beginn von PlanLine
@@ -99,11 +116,12 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             if(b.Kind==kind&&b.Owner==0&&b.Fence==null){
                 if(!fresh.Contains(b.At))continue;
                 if(b.Arc==null||b.Arc==arc){fresh.Remove(b.At);continue;}  // ↳ Volle Rasterkreuzungen und identische Spuren bleiben kostenfrei.
-                if(arc==null||b.Pavers!=pavers||ExtendStraight(b.Arc,arc) is not {} longer)
-                    return No("Teilweise belegte Wegfläche. Schließe eine Gerade gleicher Breite und gleichen Belags genau am Ende an.");  // ↳ Keine Lücke durch Auslassen der gesamten Zelle.
+                if(arc==null||b.Pavers!=pavers||ExtendStroke(b.Arc,arc,b.At) is not {} longer)  // ↳ Unvereinbare Teilflächen weder umdeuten noch verkaufen.
+                    return No("Teilweise belegte Wegfläche. Gleicher Belag und Breite. Gerade weiter oder bei 1 m Breite in Feldmitte rechtwinklig abbiegen.");  // ↳ Keine Lücke durch Auslassen der gesamten Zelle.
                 var layout=longer.Layout();
                 if(!layout.Inside||!layout.Tiles.ContainsKey(b.At)||layout.Price(b.At,pavers)!=b.Price+arc.Layout().Price(b.At,pavers))
                     return No("Der Anschluss lässt sich nicht centgenau aufteilen. Zeichne die Strecke in einem Zug.");  // ↳ Der Wert des gemeinsamen Stücks muss beiden Zahlungen entsprechen.
+                if(longer.Ink!=null&&Math.Abs(layout.Area(b.At)-b.Arc.Layout().Area(b.At)-arc.Layout().Area(b.At))>.0001m)return No("Der Anschluss würde die belegte Fläche ändern.");  // ↳ Auch bei gleichem Centbetrag jede zusätzliche oder fehlende Fläche ausschließen.
                 var joined=b with{Arc=longer};
                 if(S.Sites.Any(other=>other.Id!=b.Id&&other.Has(b.At)&&joined.Intersects(other)))return No("Der verlängerte Weg trifft ein Hindernis.");
                 joins.Add(new(index,b,joined));shared.Add(b.At);
@@ -112,6 +130,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             if (b.Cells().Any(p=>fresh.Contains(p)&&(arc==null||b.CutsArc(arc,p)))) return No($"Im Weg steht ein Objekt   ·   {b.Spec.Name}");  // ↳ Ein Kurvenrand neben einer Hauswand darf in derselben Zelle liegen.
             if (fence && b.Entrance && fresh.Contains(b.Door)) return No($"Zugang freihalten   ·   {b.Spec.Name}");  // ↳ Ruft No auf, falls fence && b.Entrance && fresh.Contains(b…
         }  // ↳ Ende von Schleife über S.Sites
+        long growth=joins.Sum(j=>(long)(j.After.Arc?.Ink?.Count??0)-(j.Before.Arc?.Ink?.Count??0));  // ↳ Nur den Zuwachs durch den zusammengesetzten Verlauf erfassen.
+        if(growth>0&&!TraceFits(growth+(long)(arc?.Ink?.Count??0)*(fresh.Count-shared.Count)))return No(TraceFull);  // ↳ Neue Standorte und geänderte Anschlüsse gemeinsam vor dem Kauf prüfen.
         if (fresh.Count == 0) return No("Diese Strecke ist bereits vorhanden.");  // ↳ Meldet die Ablehnung „Diese Strecke ist bereits vorhanden.“, falls fresh.Count == 0
         if (!JoinedStroke(stroke,fence||arc!=null)) return No("Zeichne eine zusammenhängende Strecke ohne Lücken.");  // ↳ Schmale Randstücke bilden eine zusammenhängende Fläche auch neben einer gesperrten Feldmitte.
         if (F.Next < 1 || (long)F.Next + fresh.Count - shared.Count >= 1_000_000_000) return No("Keine weiteren Objekt-IDs verfügbar.");  // ↳ Meldet die Ablehnung „Keine weiteren Objekt-IDs verfügbar.“, falls F.Next < 1 || (long)F.Next + fresh.Count…
@@ -136,6 +156,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             if(walkable.Count==0||!Map.Connected(Home.Door,walkable))return No("Ein Teil des Wegs ist nicht erreichbar.");  // ↳ Vollständig versperrte Wege bleiben unzulässig.
         }  // ↳ Ende der Wegprüfung vor der Buchung.
         if (F.Money < price) return No($"{LineSize(kind,fresh.Count,area)}   ·   {Euro.Show(price)}   ·   fehlen {Euro.Show(price-F.Money)}");  // ↳ Prüft die Bedingung (F.Money < price) return…
+        if(joins.Count>0)return Yes($"Anschluss · {LineSize(kind,fresh.Count,area)} neu · {Euro.Show(price)}");  // ↳ Den Ankauf am alten Ende vor der Bestätigung kenntlich machen.
         return Yes($"{LineSize(kind, fresh.Count,area)} neu   ·   {Euro.Show(price)}");  // ↳ Liefert Yes($"{LineSize(kind, fresh.Count,area)} neu ·…
     }  // ↳ Ende von PlanLine
 

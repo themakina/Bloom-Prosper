@@ -67,6 +67,37 @@ internal static class HabitatTests  // ↳ Definiert die Klasse HabitatTests
         Console.WriteLine("OK SCHNITTKRÄUTER · Schnittlauch, Lavendel, Minze, letzter Durchgang, Austrieb, Ernte, Entfernen, Abbruch, Aussaat und Laden");  // ↳ Gibt "OK SCHNITTKRÄUTER ·… aus
         Console.WriteLine("OK MÄHPINSEL · vier markierte Meter, freie Lücke, Schutz von Beet und fremdem Grundstück, Doppelmarkierung und Laden");  // ↳ Gibt "OK MÄHPINSEL · vier markierte… aus
     }  // ↳ Ende von CutTests
+    static void PavingMoss(){  // ↳ Besiedlung, Abrieb und Sperren über das gemeinsame Bodenraster verfolgen.
+        var v=Valley.Create(263);v.SetNature(HabitatSettings.Natural with{Traffic=2,Spread=2});  // ↳ Gleiche Spielregeln für die Gegenhöfe.
+        Cell from=new(-1,0),a=new(0,0),b=new(1,0),c=new(2,0);  // ↳ Drei Platten in einer Reihe neben einer offenen Wiese.
+        Accept(v.BuildLine("path",[a,b,c],pavers:true));  // ↳ Den vorhandenen Bau und seine Kosten nutzen.
+        v.F.Weather="rain";v.LandscapeNight();  // ↳ Bei Start ohne Bestände reicht Regen allein für keine Besiedlung.
+        Check(v.FloraAt(a).Moss==0&&v.FloraAt(b).Moss==0&&v.GroundMoisture(a)==null,"Pflaster ohne Quelle oder eigener Wasserhaushalt");  // ↳ Versiegelung bleibt erhalten.
+        var land=v.Diary.Nature!.Land!;Array.Clear(land.Moss);land.Moss[from.Index]=30;  // ↳ Einen kräftigen Moosrand als einzige Ausgangsquelle setzen.
+        var off=Reload(v);off.SetNature(off.Nature with{Spread=0});off.LandscapeNight();  // ↳ Ohne Ausbreitung keine neue Kolonie.
+        var snow=Reload(v);snow.F.Weather="snow";snow.LandscapeNight();  // ↳ Schnee deckt die Fuge zu.
+        Check(off.FloraAt(a).Moss==0&&snow.FloraAt(a).Moss==0,"Ausbreitung trotz Abschaltung oder Schnee");  // ↳ Direkter Vergleich am selben Standort.
+        decimal money=v.F.Money;var water=v.S.Water.Total;  // ↳ Bodenbewuchs bezahlt und verbraucht keine zweite Gabe.
+        v.LandscapeNight();  // ↳ Erste feuchte Nacht am Wiesenrand.
+        Check(v.FloraAt(a).Moss is 4 or 6&&v.FloraAt(b).Moss==0&&v.FloraAt(c).Moss==0,"Übertragung nur auf direkten Nachbarn");  // ↳ Eine Kante je Ausbreitung.
+        Array.Clear(land.Moss);land.Moss[a.Index]=15;  // ↳ Ein gerade noch nicht tragfähiger Bestand.
+        v.LandscapeNight();Check(v.FloraAt(a).Moss>=16&&v.FloraAt(b).Moss==0,"Weitergabe noch in derselben Nacht");  // ↳ Unabhängig von der Reihenfolge des Rasters.
+        var copy=Reload(v);v.LandscapeNight();copy.LandscapeNight();  // ↳ Erst am folgenden Abend ist die erste Fuge selbst Quelle.
+        Check(v.FloraAt(b).Moss is 4 or 6&&v.FloraAt(c).Moss==0&&v.FloraAt(b)==copy.FloraAt(b)&&  // ↳ Der zweite Meter erreicht den dritten noch nicht.
+            v.F.Money==money&&v.S.Water.Total==water,"Ausbreitung, Ladeweg, Wassermenge oder Betrag");  // ↳ Zahlung und Wasser bleiben unverändert.
+        var before=copy.FloraAt(a);copy.Traffic(copy.Player,a);  // ↳ Auf Pflaster nur die obere Schicht abreiben.
+        Check(copy.FloraAt(a)==before with{Moss=before.Moss-6}&&copy.FloraAt(b)==v.FloraAt(b),"Abrieb verdichtet den Boden oder entfernt Nachbarbewuchs");  // ↳ Kein zweiter Belastungsweg.
+        copy.S.Water.OpenGround=0;copy.F.Weather="sun";copy.LandscapeNight();  // ↳ Trockener Tag mit Restbestand.
+        Check(copy.FloraAt(a).Moss<before.Moss-6&&copy.FloraAt(a).Shrubs==0,"Trockenverlust oder Gehölz auf Pflaster");  // ↳ Keine Bäume in Fugen.
+        var free=Valley.Create(263);free.SetNature(v.Nature);  // ↳ Dieselbe Regel auf zentimetergenauem Pflaster.
+        var line=new CircularWalk(new(1,1),new(1,3),0,1,false){Ends=new(new(20,0),new(20,0))};  // ↳ Die Mittellinie schneidet zwei benachbarte Zellspalten.
+        Accept(free.BuildLine("path",[],pavers:true,arc:line));free.F.Weather="rain";free.LandscapeNight();  // ↳ Das gespeicherte Raster folgt den wirklich belegten Metern.
+        var surface=free.Diary.Nature!.Land!;Array.Clear(surface.Moss);surface.Moss[new Cell(1,1).Index]=24;  // ↳ Nur ein Quellmeter.
+        free=Reload(free);free.LandscapeNight();  // ↳ Ein laufender Freiformweg nach Laden.
+        Check(free.At(new(1,2)) is {Pavers:true}&&free.At(new(0,2)) is {Pavers:true},"Beide Platten der zweiten Reihe fehlen");  // ↳ Die Gegenprobe prüft keinen angrenzenden Wiesenmeter.
+        Check(free.FloraAt(new(1,2)).Moss>0&&free.FloraAt(new(0,2)).Moss==0,"Freie Fuge oder Sprung über Eck");  // ↳ Die Diagonale darf nicht direkt erreicht werden.
+        Console.WriteLine("OK FUGENMOOS · Wiesenrand, Pflaster, freie Strecke, keine Diagonale, Schnee, Trockenheit, Abrieb ohne Verdichtung und Laden");  // ↳ Eigenständiger Nachweis der realen Ausbreitung.
+    }  // ↳ Ende der Plattenprobe.
     static void WildStands(){  // ↳ Vegetationsgrenzen auf einem bereits länger ungenutzten Grundstück.
         var v=Valley.Create(263);v.SetNature(HabitatSettings.Natural with{Fallow=3,Spread=2});  // ↳ Verwilderung und Aussamung einschalten.
         Cell tree=new(0,0),north=new(0,-1),left=new(4,2),right=new(5,2);  // ↳ Ein Einzelstamm und zwei miteinander verbundene Gehölze.
@@ -258,6 +289,7 @@ internal static class HabitatTests  // ↳ Definiert die Klasse HabitatTests
     {  // ↳ Beginn von Run
         CutTests();  // ↳ Ruft CutTests auf
         KitchenGreens();  // ↳ Eigene Tagesportion, Küchenweg und Verderb.
+        PavingMoss();  // ↳ Bewuchs zwischen versiegelten Platten.
         WildStands();  // ↳ Rodung, Wuchsformen und Bodenfolgen.
         Loosening();  // ↳ Handarbeit und Personal an einer freien Kontur.
         MeadowRoutes();  // ↳ Regen, Ameisen und Wind folgen verschiedenen örtlichen Bedingungen.

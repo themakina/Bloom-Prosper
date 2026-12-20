@@ -91,7 +91,7 @@ public static class Lanes  // ↳ Definiert die Klasse Lanes
                 if(point>first+1)g.Face(first,point-1,point,Y);  // ↳ Prüft die Bedingung (point>first+1)g.Face(first,point-1,point,Y);
             }
         }
-        g.Dress(mask,paved,-1);  // ↳ Ruft g.Dress auf.
+        g.Dress(mask,paved,-2);  // ↳ Freie Wege haben eigene Steinränder, der Dorfplatz bleibt davon getrennt.
         return g.Bake(stone??=GravelMaterial());  // ↳ Liefert g.Bake(stone??=GravelMaterial())
     }  // ↳ Ende von CurvePiece
 
@@ -113,6 +113,19 @@ public static class Lanes  // ↳ Definiert die Klasse Lanes
             if(n.Dot(outside)>0)(b,c)=(c,b);  // ↳ Setzt (b,c) auf (c,b), falls n.Dot(outside)>0
             indices.Add(a);indices.Add(b);indices.Add(c);  // ↳ Ergänzt a in indices
         }  // ↳ Ende von Face
+        void Cushion(Vector3 p,Vector3 along){  // ↳ Zwei kleine Blattfächer wachsen an der tatsächlichen Steinkante.
+            if(along.LengthSquared()<.0025f||Abs(p.X)>.454f||Abs(p.Z)>.454f)return;  // ↳ Keine Überhänge am nächsten Meter oder an abgeschnittenen Resten.
+            var axis=along.Normalized();  // ↳ Die Fuge gibt die Wuchsrichtung vor.
+            for(int k=-1;k<=1;k+=2){  // ↳ Gegenüberliegende Blätter teilen denselben Fuß.
+                var root=p+axis*(k*.013f)-Y*.005f;  // ↳ Die Wurzel liegt unter der Wegoberfläche.
+                var tip=root+Y*(k<0?.027f:.035f)+axis*(k*.018f);  // ↳ Auch ein voller Bestand bleibt wenige Zentimeter hoch.
+                var cross=axis.Cross(Y)*(.007f*k);  // ↳ Der Fächer öffnet sich knapp über dem Stein.
+                int first=Add(root,Y,new(1,-2),new Color("58632b"));  // ↳ Die besondere zweite Koordinate kennzeichnet ausschließlich Moos.
+                Add(tip+cross,Y,new(1,-2),new Color("829943"));  // ↳ Helle Blattspitze.
+                Add(tip-cross-Y*.006f,Y,new(1,-2),new Color("647a31"));  // ↳ Gegenkante in einem dunkleren Grün.
+                Face(first,first+1,first+2,Y);  // ↳ Nur die sichtbare Oberseite in das vorhandene Wegnetz einfügen.
+            }  // ↳ Ende beider Fächer.
+        }  // ↳ Das gemeinsame Material hebt die Blattspitzen nach dem gespeicherten Bewuchs an.
         // Shared, slightly skewed courses. Project the outer grid onto the
         // existing road crown, including dead ends, bends and diagonal joins.
         void Flagstones(int mask,int pattern,Func<float,float,float> height)  // ↳ Definiert die Aktion Flagstones
@@ -140,6 +153,10 @@ public static class Lanes  // ↳ Definiert die Klasse Lanes
             for(int j=0;j<rows;j++)for(int i=0;i<columns;i++){  // ↳ Wiederholt den Schritt, solange j<rows
                 corners[0]=grid[i,j];corners[1]=grid[i+1,j];  // ↳ Setzt corners[0] auf grid[i,j]
                 corners[2]=grid[i+1,j+1];corners[3]=grid[i,j+1];  // ↳ Setzt corners[2] auf grid[i+1,j+1]
+                if(i+1<columns){  // ↳ Innere Fuge nur von der linken Platte aus beleben.
+                    var mid=corners[1].Lerp(corners[2],.46f);  // ↳ Dieselben schrägen Begrenzungen wie die Plattenflächen.
+                    Cushion(mid+Y*height(mid.X,mid.Z),corners[2]-corners[1]);  // ↳ Die vorhandene Hangverformung bewegt später die gesamte Fuge.
+                }  // ↳ Die letzte Spalte besitzt rechts keine eigene Fuge.
                 var centre=(corners[0]+corners[1]+corners[2]+corners[3])*.25f;  // ↳ Initialisiert centre mit (corners[0]+corners[1]+corners[2]+corners…
                 // Bake tone and level into the existing colour channel. A low
                 // flag holds water longer than the one beside it.
@@ -193,6 +210,10 @@ public static class Lanes  // ↳ Definiert die Klasse Lanes
                     float left=a+(cutL?0:.004f),right=b-(cutR?0:.004f);  // ↳ Legt left, right vom Typ float an
                     if(Min(Min(Height(left,back),Height(right,back)),  // ↳ Wechselt zum nächsten Durchlauf, falls Min(Min(Height(left,back),Height(right…
                         Min(Height(left,front),Height(right,front)))<.056f)continue;  // ↳ Übergibt Min(Height(left,front),Height(right,front)…
+                    if(pattern==-2&&row>0&&(row+k)%2==0){  // ↳ Nur frei gezeichnete Hofplatten, kein Dorfpflaster.
+                        float x=(left+right)*.5f,h=Height(x,back);  // ↳ Den wirklichen Untergrund entlang der Fuge prüfen.
+                        if(h>=.06f)Cushion(new(x,h,back),X*(right-left));  // ↳ Am freien Rand nicht über die Kontur hinausragen.
+                    }  // ↳ Ende der freien Steinfuge.
                     int first=pos.Count;  // ↳ Initialisiert first mit pos.Count
                     for(int i=0;i<4;i++){  // ↳ Wiederholt den Schritt, solange i<4
                         bool upper=i>=2,positive=i==1||i==2;  // ↳ Legt upper, positive vom Typ bool an
@@ -341,6 +362,11 @@ public static class Lanes  // ↳ Definiert die Klasse Lanes
         uniform sampler2D pebbles : repeat_enable, filter_linear_mipmap_anisotropic;
         uniform bool paving = false;
         uniform bool square = false;
+        uniform sampler2D living_soil : filter_linear,repeat_disable;  // ↳ Derselbe gespeicherte Mooswert wie beim Kies.
+        float joint_cover(vec2 world_at){  // ↳ Keine Beimischung von Grün aus einem anderen Meter.
+            vec2 uv=(floor(world_at)+vec2(36.5))/72.;  // ↳ Immer den Mittelpunkt des zugehörigen Speicherfelds abtasten.
+            return textureLod(living_soil,uv,0.).r;  // ↳ Auch im Eckpunktprogramm die Originalauflösung verwenden.
+        }  // ↳ Ende der Fugenprobe.
         #ifdef SEALED
         global uniform float bp_detail;
         uniform sampler2D flags_colour : repeat_enable,filter_linear_mipmap_anisotropic;
@@ -349,7 +375,6 @@ public static class Lanes  // ↳ Definiert die Klasse Lanes
         uniform sampler2D flags_occlusion : repeat_enable,filter_linear_mipmap;
         uniform sampler2D flags_relief : repeat_enable,filter_linear_mipmap;
         #else
-        uniform sampler2D living_soil : filter_linear,repeat_disable;
         uniform sampler2D road_relief : repeat_enable,filter_linear_mipmap;
         uniform sampler2D road_occlusion : repeat_enable,filter_linear_mipmap;
         uniform sampler2D road_colour : repeat_enable, filter_linear_mipmap_anisotropic;
@@ -366,6 +391,7 @@ public static class Lanes  // ↳ Definiert die Klasse Lanes
         }
         void vertex() {
             vec2 p=(MODEL_MATRIX*vec4(VERTEX,1.)).xz;
+            if(paving&&UV.y< -1.5)VERTEX.y-=.044*(1.-smoothstep(.02,.46,joint_cover(p))*(1.-bp_weather.z));  // ↳ Ohne Moos oder bei Schnee bleiben die Blattspitzen vollständig unter den Steinen.
             vec2 drift=.014*sin(p.yx*6.8+p*3.1)+.009*sin(p*16.1-p.yx*8.6);
             VERTEX.xz+=drift*(1.-UV.x);
             ground=p+drift*(1.-UV.x);
@@ -410,7 +436,8 @@ public static class Lanes  // ↳ Definiert die Klasse Lanes
                     flecks+=near_detail*(thread.x-thread.y)*.71;
                 }
                 float moss=smoothstep(.38,.82,bed*.62+shelter+.44*flecks+.13*moisture);
-                moss*=max(groove,.69*(1.-smoothstep(.08,.59,UV.x)));
+                float grown=joint_cover(MODEL_MATRIX[3].xz);  // ↳ Feuchte allein erzeugt keine grünen Stellen auf unbesiedelten Steinen.
+                moss=(.5+.5*moss)*smoothstep(0.,.45,grown)*max(groove,.69*(1.-smoothstep(.08,.59,UV.x)));  // ↳ Mikroklima und Vertiefungen variieren die reale Deckung.
                 vec3 tuft=mix(vec3(.129,.166,.064),vec3(.336,.39,.148),clamp(.42+flecks,0.,1.));
                 vec3 seam=vec3(.226,.193,.151)*(.8+.34*gravel.r);
                 c=mix(c,mix(seam,rock,face),cover);
@@ -553,6 +580,7 @@ public static class Lanes  // ↳ Definiert die Klasse Lanes
     {  // ↳ Beginn von PavedSurface
         var mat=new ShaderMaterial{Shader=pavement??=new Shader{Code="#define SEALED\n"+RoadShader}};  // ↳ Initialisiert mat mit ein neues Objekt vom Typ ShaderMaterial
         WindField.BindGround(mat);  // ↳ Ruft WindField.BindGround mit mat auf
+        mat.SetShaderParameter("living_soil",WindField.Soil());  // ↳ Laufende Wiesenkarte gemeinsam nutzen und keine neue Textur pro Platte erzeugen.
         GardenReflection.Bind(mat);  // ↳ Ruft GardenReflection.Bind mit mat auf
         WorldView.MirrorSky(mat);  // ↳ Ruft WorldView.MirrorSky mit mat auf
         BloomAtmosphere.Bind(mat);  // ↳ Ruft BloomAtmosphere.Bind mit mat auf
