@@ -4,9 +4,9 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
 public partial class Main  // ↳ Ergänzt Main um die Probe der Körpersprache
 {  // ↳ Beginn von Main
-    // BP-102.04 bis 102.07 · Körpersprache der Figuren im laufenden Bild: Standbein im ruhigen Stand, Gesten nach
+    // BP-102.04 bis 102.07 und 102.10 · Körpersprache der Figuren im laufenden Bild: Standbein im ruhigen Stand, Gesten nach
     // Wetter und Arbeit, Blick und Nicken bei einer Begegnung, Hinwenden im Gespräch, Bögen an den Ecken des
-    // Zellenwegs und Haltungen für Tätigkeiten ohne eigene Pose. Die Pause hält jede Bewegung an.
+    // Zellenwegs, Haltungen für Tätigkeiten ohne eigene Pose und Ausweichen auf dem Weg. Die Pause hält jede Bewegung an.
     IEnumerable<int> LifeChecks(){  // ↳ Definiert LifeChecks mit Rückgabetyp IEnumerable<int>
         if(!Testing)throw new InvalidOperationException("Nur im isolierten Testhof.");  // ↳ Lehnt die Probe außerhalb des Testhofs ab
         phase="Körpersprache";  // ↳ Setzt phase auf "Körpersprache"
@@ -105,8 +105,38 @@ public partial class Main  // ↳ Ergänzt Main um die Probe der Körpersprache
         World.ChatProbe=null;  // ↳ Wieder die echte Abfrage
         for(int i=0;i<20;i++){V.Advance(.05);World.Display(V,.05f,false);}  // ↳ Eine Sekunde nach dem Gespräch
         Must(me.Shown=="idle"&&mira.Shown=="idle","Gespräch endet");  // ↳ Ohne Gegenüber wieder der ruhige Stand
+
+        // BP-102.10 · Ausweichen: Gegenverkehr hält sich rechts, um eine stehende Figur geht es auf der freien Seite herum.
+        var axis=MathF.Abs(ahead.X)>MathF.Abs(ahead.Z)?new Cell(MathF.Sign(ahead.X),0):new Cell(0,MathF.Sign(ahead.Z));  // ↳ Gerade Richtung entlang der Zellen
+        var line=new Cell[9];for(int i=0;i<9;i++)line[i]=new(V.Player.At.X+axis.X*i,V.Player.At.Z+axis.Z*i);  // ↳ Neun Felder geradeaus vor der Hofperson
+        void Stroll(Agent a,Cell[] path){a.At=path[0];a.Next=path[1];a.Road=new(path[2..]);a.Alpha=0;}  // ↳ Weg ohne Auftrag, die Probe schiebt die Figur selbst
+        void Step(Agent a){if(a.Next is not Cell next)return;a.Alpha+=1.25*.0125;if(a.Alpha>=1){a.At=next;a.Alpha=0;a.Next=a.Road.Count>0?a.Road.Dequeue():null;}}  // ↳ 1,25 Meter je Sekunde, am Feldende zum nächsten Feld
+        float Flat(Vector3 d)=>new Vector2(d.X,d.Z).Length();  // ↳ Waagrechter Abstand
+        float Off(Person p,Agent a)=>Flat(p.Position-WorldView.Locate(a));  // ↳ Abstand zum geraden Zellenweg
+        Stroll(V.Player,line);Stroll(V.Helper,Enumerable.Reverse(line).ToArray());  // ↳ Beide gehen auf demselben Weg aufeinander zu
+        float gap=9,wide=0,pace=0,both=0;bool stilled=false;var was=me.Position;  // ↳ Kleinster Abstand, größter Versatz, größter Schritt, beidseitiges Rechtshalten und Pausenprobe
+        for(int i=0;i<2000&&(V.Player.Next!=null||V.Helper.Next!=null);i++){  // ↳ Bis beide am Ziel sind
+            Step(V.Player);Step(V.Helper);World.Display(V,.0125f,false);  // ↳ Weg und Bild im gleichen Takt
+            gap=Math.Min(gap,Flat(me.Position-mira.Position));wide=Math.Max(wide,Math.Max(Off(me,V.Player),Off(mira,V.Helper)));  // ↳ Abstand der beiden und Versatz vom Weg
+            pace=Math.Max(pace,Flat(me.Position-was));was=me.Position;both=Math.Max(both,Math.Min(me.Swerve,mira.Swerve));  // ↳ Stetigkeit und Rechtshalten beider
+            if(!stilled&&me.Swerve>.15f){  // ↳ Mitten im Ausweichen
+                stilled=true;var mine=me.Position;var hers=mira.Position;  // ↳ Stand vor der Pause
+                World.Display(V,.21f,true);World.Display(V,.21f,true);  // ↳ Zwei Bilder in der Pause
+                Must(mine.IsEqualApprox(me.Position)&&hers.IsEqualApprox(mira.Position),"Pause hält das Ausweichen an");  // ↳ Niemand rückt weiter
+            }  // ↳ Ende der Pausenprobe
+        }  // ↳ Ende des Gegenverkehrs
+        Must(stilled&&V.Player.Next==null&&V.Helper.Next==null&&Off(me,V.Player)<.0001f&&Off(mira,V.Helper)<.0001f,"Ankunft nach dem Ausweichen in der Zellmitte");  // ↳ Am Ziel gilt wieder die Zelle
+        Must(gap>.4f&&both>.2f&&wide<.3f&&pace<.05f,$"Gegenverkehr · Abstand {100*gap:0} cm, beide rechts {100*both:0} cm, Versatz {100*wide:0} cm, Schritt {1000*pace:0} mm");  // ↳ Beide weichen sichtbar und stetig aus, ohne den Weg zu verlassen
+        Stroll(V.Player,line);V.Helper.At=line[4];V.Helper.Next=null;V.Helper.Road.Clear();V.Helper.Alpha=0;  // ↳ Mira steht mitten auf dem Weg
+        for(int i=0;i<40;i++)World.Display(V,.0125f,false);  // ↳ Eine halbe Sekunde, bis beide ruhig stehen
+        float clear=9,around=0;  // ↳ Kleinster Abstand und größter Versatz beim Vorbeigehen
+        for(int i=0;i<2000&&V.Player.Next!=null;i++){  // ↳ Bis die Hofperson am Ziel ist
+            Step(V.Player);World.Display(V,.0125f,false);  // ↳ Nur die Hofperson geht
+            clear=Math.Min(clear,Flat(me.Position-mira.Position));around=Math.Max(around,MathF.Abs(me.Swerve));  // ↳ Abstand zu Mira und Versatz
+        }  // ↳ Ende des Vorbeigehens
+        Must(V.Player.Next==null&&Off(me,V.Player)<.0001f&&Off(mira,V.Helper)<.0001f&&clear>.3f&&around<.4f,$"Um Stehende herum · Abstand {100*clear:0} cm, Versatz {100*around:0} cm");  // ↳ Außen herum und zurück in die Zellmitte
         yield return 0;  // ↳ Gibt 0 als nächsten Wert aus
-        GD.Print($"OK LEBENDIG · Standbein, Gesten bei Schnee ({string.Join("/",cold)}) und Sommerhitze ({string.Join("/",hot)}), Strecken nach der Arbeit, Begegnung mit Blick und Nicken, Gespräch zugewandt, {held} Haltungen ohne eigene Pose, Bögen an Wegecken ({1000*bent:0} mm), Pause");  // ↳ Meldet die bestandene Probe
+        GD.Print($"OK LEBENDIG · Standbein, Gesten bei Schnee ({string.Join("/",cold)}) und Sommerhitze ({string.Join("/",hot)}), Strecken nach der Arbeit, Begegnung mit Blick und Nicken, Gespräch zugewandt, {held} Haltungen ohne eigene Pose, Bögen an Wegecken ({1000*bent:0} mm), Ausweichen bei Gegenverkehr ({100*gap:0} cm Abstand) und um Stehende ({100*clear:0} cm), Pause");  // ↳ Meldet die bestandene Probe
         HenChecks();  // ↳ Alltag der Hühner im Auslauf (HenChecks.cs)
     }  // ↳ Ende von LifeChecks
 }  // ↳ Ende von Main

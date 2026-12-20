@@ -796,10 +796,10 @@ LOG.update(Stallkern="Stallpflege-Linux", Stallspiel="Stallpflege-Linux")  # ↳
 PROBE_TYPES.update(Stallkern="Kern", Stallspiel="Spiel")  # ↳ Trennt die Stallrechnung im Kern von der Bedienung im Stallfenster.
 EVIDENCE.update(Stallkern="Futterautomat, Tanktränke, Einstreu je Feld, Brutnest und abgewiesene Manipulationen mit Laden", Stallspiel="Seite Ausstattung im Hühnerstall mit Klicks, Speichern und Laden")  # ↳ Nennt die belegten Teile der Stallpflege.
 
-# BP-102.04 bis 102.09: Körpersprache der Figuren und Alltag der Hühner. Die Clientproben laufen im vollständigen Linux-Lauf des Pakets.
+# BP-102.04 bis 102.10: Körpersprache der Figuren und Alltag der Hühner. Die Clientproben laufen im vollständigen Linux-Lauf des Pakets.
 LOG.update(Figurenspiel="Koerpersprache-Linux")  # ↳ Standbein, Gesten, Blicke, Gespräch, Wegbögen, Haltungen und der Hühneralltag stammen aus demselben Lauf.
 PROBE_TYPES.update(Figurenspiel="Spiel")  # ↳ Eine Clientprobe der Darstellung, ohne eigene Kernprobe.
-EVIDENCE.update(Figurenspiel="Standbein, Gesten nach Wetter und Arbeit, Begegnung mit Blick und Nicken, Gespräch, Wegbögen, Haltungen ohne eigene Pose, Scharren, Putzen, Kopfnicken und Wetterhaltung der Hühner sowie Pause im Linux-Client ohne Bildausgabe")  # ↳ Nennt die belegten Teile der Körpersprache von Menschen und Hühnern.
+EVIDENCE.update(Figurenspiel="Standbein, Gesten nach Wetter und Arbeit, Begegnung mit Blick und Nicken, Gespräch, Wegbögen, Haltungen ohne eigene Pose, Ausweichen auf dem Weg, Scharren, Putzen, Kopfnicken und Wetterhaltung der Hühner sowie Pause im Linux-Client ohne Bildausgabe")  # ↳ Nennt die belegten Teile der Körpersprache von Menschen und Hühnern.
 
 # BP-035.03: Paprika und Cayenne-Chili als Kulturformen einer Art. Kern, Pflanzenbuch und Beetdeckung stammen aus demselben vollständigen Linux-Lauf.
 LOG.update(Paprikakern="Capsicum-Linux", Paprikaspiel="Capsicum-Linux")  # ↳ Beide Belege gehören zum Lauf mit Paprika und Cayenne-Chili.

@@ -81,6 +81,7 @@ public partial class Person  // ↳ Definiert die Klasse Person
         atTap=glassVisit=false;stepIn=approach=0;Fixture=null;  // ↳ Setzt atTap auf glassVisit=false
         if(SeatStep(v,a,ref at))return at;  // ↳ Liefert at, falls SeatStep(v,a,ref at)
         at=Rounded(a,at);  // ↳ Unterwegs die Ecken des Zellenwegs zu Bögen runden (BodyLanguage.cs)
+        at=Swerved(a,at);  // ↳ Bei Gegenverkehr rechts halten, um Stehende herumgehen (BodyLanguage.cs)
         if(a.Next!=null||a.Jobs.FirstOrDefault() is not {} job||job.Tool!=a.Action||  // ↳ Liefert at, falls a.Next!=null||a.Jobs.FirstOrDefault() is…
             job.Tool is not ("water" or "fill" or "draw_well" or "purify" or "draw_tank" or "store")||  // ↳ Ergänzt die Bedingung a.Next!=null||a.Jobs.FirstOrDefault() is…
             v.By(job.Id) is not {} house||a.At!=house.Door)return at;  // ↳ Ruft v.By mit job.Id auf

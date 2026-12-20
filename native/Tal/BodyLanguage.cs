@@ -1,11 +1,12 @@
 using Godot;  // ↳ Vektoren, Drehungen und Knoten der Figuren
 namespace Tal;  // ↳ Gemeinsamer Namensraum von Hof, Dorf und Figuren
 
-// BP-102.04 bis BP-102.07 · Körpersprache der Figuren auf Hof, Weg und Dorfplatz.
+// BP-102.04 bis BP-102.07 und BP-102.10 · Körpersprache der Figuren auf Hof, Weg und Dorfplatz.
 // Wer still steht, verlagert nach einer Weile das Gewicht auf ein Standbein und macht ab und zu eine Geste,
 // die zu Wetter und vorheriger Arbeit passt. Der Blick springt zu Menschen in der Nähe, im Vorbeigehen
 // nicken sich zwei zu. Unterwegs rundet die Darstellung die Ecken des Zellenwegs ab, und Tätigkeiten
-// ohne eigene Pose zeigen Handarbeit statt eines leeren Stands. Alles folgt nur der pausierbaren Bilduhr
+// ohne eigene Pose zeigen Handarbeit statt eines leeren Stands. Bei Gegenverkehr halten sich beide rechts,
+// um eine stehende Figur geht es außen herum (BP-102.10). Alles folgt nur der pausierbaren Bilduhr
 // und dem Zustand der Simulation. Kein Zufall, keine Buchung und kein Feld im Spielstand.
 public partial class WorldView  // ↳ Die Weltansicht sammelt einmal je Bild, wen die Figuren sehen können
 {  // ↳ Beginn der Sammlung
@@ -278,6 +279,7 @@ public partial class Person  // ↳ Die Körpersprache ergänzt die vorhandene P
         float since=lifeClock-nodAt;  // ↳ Zeit seit Beginn des Nickens
         nod=since<0?0:Smooth(since/.16f)*Smooth((.6f-since)/.28f);  // ↳ Kurz senken und wieder heben
         glancing=Mathf.MoveToward(glancing,lifeClock-noticedAt<1.8f?1:0,dt*3);  // ↳ Bei der Arbeit nur kurz aufsehen
+        direction=Passing(a,direction,dt);  // ↳ Ausweichen bei Gegenverkehr und um Stehende, der Körper dreht leicht mit
         if(chat==null)return direction;  // ↳ Ohne Gespräch bleibt die Richtung der Weltansicht
         if(partner!=null&&watched!=partner){watched=partner;gazeHold=Math.Max(gazeHold,1.5f);}  // ↳ Im Gespräch gilt der Blick dem Gegenüber
         var toward=across-Position;toward.Y=0;  // ↳ Waagrecht zum Gegenüber
@@ -325,6 +327,51 @@ public partial class Person  // ↳ Die Körpersprache ergänzt die vorhandene P
         float v=1-u;  // ↳ Gegenparameter
         return start*(v*v)+corner*(2*u*v)+end*(u*u);  // ↳ Punkt auf dem Bogen, stetig an beiden Enden
     }  // ↳ Ende von CornerPoint
+
+    // BP-102.10 · Ausweichen: Kommt jemand auf demselben Weg entgegen, halten sich beide etwas rechts. Steht jemand
+    // im Weg, geht die Figur auf der freien Seite vorbei. Nur die Darstellung, Weg und Wegzeit bleiben im Kern.
+    // Attend führt den Versatz mit der Bildzeit nach und rückt die Figur im selben Bild nach. WorkPosition zeigt
+    // ihn nur, deshalb bleibt ein Bild in der Pause genau gleich.
+    float swerve,swerveRate;  // ↳ Versatz nach rechts in Metern und seine Änderung je Sekunde
+    Vector3 swerveSide,shown;  // ↳ Rechte Seite des Wegs, weich nachgeführt, und im Bild gezeigter Versatz
+    internal float Swerve=>swerve;  // ↳ Für die Probe: Versatz nach rechts, negativ nach links
+
+    Vector3 Passing(Agent a,Vector3 direction,float dt){  // ↳ Aus Attend: führt den Versatz nach und liefert die eingedrehte Gehrichtung
+        if(a.Next is not Cell step||floor==null)return direction;  // ↳ Im Stand gibt es keinen Versatz
+        var along=Middle(step)-Middle(a.At);  // ↳ Richtung des laufenden Wegstücks
+        if(along.LengthSquared()<.0001f)return direction;  // ↳ Kein Wegstück
+        along=along.Normalized();var right=along.Cross(Up);  // ↳ Rechte Seite in Gehrichtung
+        var turned=swerveSide==Vector3.Zero?right:swerveSide+(right-swerveSide)*(1-MathF.Exp(-dt*8));  // ↳ Nach einer Ecke dreht die Seite in gut einer Zehntelsekunde mit
+        swerveSide=turned.LengthSquared()<.0001f?right:turned.Normalized();  // ↳ Bei einer Kehrtwende sofort die neue Seite
+        float goal=0;  // ↳ Gewünschter Versatz, positiv nach rechts
+        foreach(var other in floor.Bystanders){  // ↳ Alle sichtbaren Figuren
+            if(other==this||!other.Visible)continue;  // ↳ Nicht sich selbst
+            var rel=other.Position-Position;rel.Y=0;  // ↳ Waagrechter Abstand
+            float ahead=rel.Dot(along),aside=rel.Dot(swerveSide);  // ↳ Vor und neben der Figur
+            if(other.pace.LengthSquared()>.09f){  // ↳ Die andere Figur geht
+                if(other.pace.Normalized().Dot(along)>-.5f||MathF.Abs(aside)>.7f)continue;  // ↳ Nur Gegenverkehr auf demselben Weg
+                goal=Math.Max(goal,.26f*Near(ahead,3.5f,1.5f));  // ↳ Beide halten sich rechts
+            }else{  // ↳ Die andere Figur steht
+                if(MathF.Abs(aside)>.55f)continue;  // ↳ Steht sie neben dem Weg, reicht der Abstand
+                float want=(aside>.05f?-.36f:.36f)*Near(ahead,2.5f,1.2f);  // ↳ Auf der freien Seite vorbei, mittig rechts herum
+                if(MathF.Abs(want)>MathF.Abs(goal))goal=want;  // ↳ Das stärkere Ausweichen gilt
+            }  // ↳ Ende der stehenden Figur
+        }  // ↳ Ende der Figuren
+        float before=swerve;swerve+=(goal-swerve)*(1-MathF.Exp(-dt*3.5f));swerveRate=(swerve-before)/dt;  // ↳ In etwa einer halben Sekunde hinüber und wieder zurück
+        var fresh=SwerveOffset(a);  // ↳ Versatz nach diesem Bild
+        if(fresh!=shown){var at=Position+fresh-shown;at.Y=floor.WalkingHeight(at.X,at.Z);Position=lastSpot=at;shown=fresh;}  // ↳ Die Figur im selben Bild nachrücken, auf der Höhe des Bodens
+        float speed=new Vector2(pace.X,pace.Z).Length();  // ↳ Gehgeschwindigkeit
+        if(speed<.3f||direction.LengthSquared()<.0001f)return direction;  // ↳ Ohne Gang keine Drehung
+        return direction.Normalized()*speed+swerveSide*(.5f*swerveRate);  // ↳ Der Körper dreht halb so stark wie der Weg in die Ausweichrichtung
+    }  // ↳ Ende von Passing
+    static float Near(float ahead,float reach,float ramp)=>ahead>=0?Smooth((reach-ahead)/ramp):Smooth((ahead+.45f)/.3f);  // ↳ Wächst beim Herankommen und klingt knapp einen halben Meter danach aus
+    Vector3 SwerveOffset(Agent a)=>swerve==0||swerveSide==Vector3.Zero?Vector3.Zero:  // ↳ Ohne Versatz bleibt der Weg
+        swerveSide*(swerve*Math.Clamp((a.Road.Count+(float)(1-a.Alpha))/.9f,0,1));  // ↳ Auf dem letzten knappen Meter zurück zur Wegmitte
+
+    internal Vector3 Swerved(Agent a,Vector3 at){  // ↳ In WorkPosition nach den Bögen aufgerufen
+        if(a.Next==null){swerve=swerveRate=0;swerveSide=shown=Vector3.Zero;return at;}  // ↳ Im Stand gilt die Zellmitte, der nächste Weg beginnt ohne Versatz
+        shown=SwerveOffset(a);return at+shown;  // ↳ Versatz aus dem letzten Bild, in der Pause unverändert
+    }  // ↳ Ende von Swerved
 }  // ↳ Ende der Körpersprache
 
 // Attrappe für die Kernabfrage des Pakets „Beziehungen zu Dorfbewohnern“ (TalCore/Friendship.cs).
