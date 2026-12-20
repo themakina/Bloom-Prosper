@@ -59,17 +59,21 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             blocked:e!=Device||!Device.Enabled||!Device.Valid()?"Lokale Anfragen zulassen und das Geräteprofil speichern.":null,  // ↳ Erklärt die notwendige Gerätefreigabe.
             advice:"Prüft Tempo und gültige Auswahl, keine fachliche Bewertung. Der Dienst muss laufen.");  // ↳ Grenzt die Aussage der Probe ein.
     }  // ↳ Ende des Gerätefensters.
+    void EditDevice(ModelEndpoint next){  // ↳ Jede tatsächliche Bearbeitung zählt bereits vor dem Speichern.
+        if(next==draftDevice)return;  // ↳ Unveränderte Feldsignale stören keinen laufenden Start.
+        DropSetupChoice();draftDevice=next;  // ↳ Auch eine Rückkehr zu alten Werten erneuert keine Freigabe.
+    }  // ↳ Dienst und gespeichertes Profil laufen unabhängig weiter.
     void DeviceConnection(ModelEndpoint e){  // ↳ Trennt die Verbindung zum Dienst von dessen Leistungsgrenzen.
-        Toggle("model.enabled",158,336,534,"Lokale Anfragen zulassen",e.Enabled,on=>draftDevice=draftDevice with{Enabled=on},"Nur an 127.0.0.1. Diese Freigabe gehört zum Gerät und folgt keinem Spielstand.");  // ↳ Ruft Toggle auf
+        Toggle("model.enabled",158,336,534,"Lokale Anfragen zulassen",e.Enabled,on=>EditDevice(draftDevice with{Enabled=on}),"Nur an 127.0.0.1. Diese Freigabe gehört zum Gerät und folgt keinem Spielstand.");  // ↳ Geänderte Eingabe sofort gegen eine ausstehende CPU-Übernahme absichern.
         // The names the start script gives its three profiles. Any other name is a model of the player's own.
         string[] names=["qwen4-35b-a3b","gemma-4-12b-it","gemma-4-e2b-it"];  // ↳ Initialisiert names mit ["qwen4-35b-a3b","gemma-4-12b-it"…
         int known=Array.IndexOf(names,e.Name);  // ↳ Initialisiert known mit Array.IndexOf(names,e.Name)
         T("Modellprofil",158,410,534,18,Ink);  // ↳ Kennzeichnet die Liste der vom Startskript angebotenen Profile.
         Choice("model.profile",158,441,534,["Qwen4-35B-A3B","Gemma 4 12B IT","Gemma 4 E2B IT","Anderes lokales Modell"],known<0?names.Length:known,  // ↳ Ruft Choice auf
-            i=>draftDevice=draftDevice with{Name=i<names.Length?names[i]:""},"Serverkennung übernehmen oder eigenen Namen eingeben.");  // ↳ Übergibt i=>draftDevice=draftDevice with{Name…
+            i=>EditDevice(draftDevice with{Name=i<names.Length?names[i]:""}),"Serverkennung übernehmen oder eigenen Namen eingeben.");  // ↳ Geänderte Eingabe sofort gegen eine ausstehende CPU-Übernahme absichern.
         T("Modellname beim Dienst",158,507,534,18,Ink);  // ↳ Die Serverkennung bleibt auch bei gefülltem Freitextfeld beschriftet.
-        SearchField("model.name",158,537,534,e.Name,s=>draftDevice=draftDevice with{Name=s},"Modellname des lokalen Servers");  // ↳ Ruft SearchField auf
-        RangeField("model.port","Port",158,618,534,e.Port,1024,65535,n=>draftDevice=draftDevice with{Port=n});  // ↳ Ruft RangeField auf
+        SearchField("model.name",158,537,534,e.Name,s=>EditDevice(draftDevice with{Name=s}),"Modellname des lokalen Servers");  // ↳ Geänderte Eingabe sofort gegen eine ausstehende CPU-Übernahme absichern.
+        RangeField("model.port","Port",158,618,534,e.Port,1024,65535,n=>EditDevice(draftDevice with{Port=n}));  // ↳ Geänderte Eingabe sofort gegen eine ausstehende CPU-Übernahme absichern.
         Hint("Das Profil gilt für diesen Rechner und alle Höfe. Anfragen gehen nur an 127.0.0.1.",158,710,534,Fade,18,25);  // ↳ Stellt den lokalen Umfang vor dem Speichern klar.
         T("Lokales Modell einrichten",773,302,614,26,Milk,false,true);  // ↳ Erklärt den sicheren Weg von der Einrichtung zur Beratung.
         T("1   Dienst starten",773,363,614,20,Mint);  // ↳ Der Dienst läuft außerhalb des Spiels.
@@ -102,23 +106,40 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende der laufenden Prüfung.
     void FinishSetup(ModelEndpoint? ready,bool owned){  // ↳ Nur der eigene Starter kennt den angeforderten CPU-Betrieb.
         if(setupRequest is not {} requested)return;  // ↳ Eine manuelle Wahl oder ein Hofwechsel hat Vorrang.
+        if(draftDevice!=Device){DropSetupChoice();QueueRedraw();return;}  // ↳ Auch bei einem inzwischen abweichenden Entwurf keine neue Gerätefreigabe speichern.
         setupRequest=null;  // ↳ Jede Rückmeldung höchstens einmal übernehmen.
         if(ready==requested&&!owned)setupNote="Dienst schon aktiv. Prüfe „Verbindung“ und die Hardware unter „Leistung und Test“. Das Profil bleibt erhalten.";  // ↳ Eine Kennung allein darf die Grafiksperre nicht aufheben.
         else if(ready==requested){  // ↳ Nur ein geprüfter Start durch das Spiel darf die Freigabe übernehmen.
-            var old=Device;var draft=draftDevice;  // ↳ Eine parallele noch ungesicherte Bearbeitung beibehalten.
-            draftDevice=requested;WriteDevice();  // ↳ Der Dienst selbst erteilt keine fachlichen Freigaben.
-            if(draft!=old)draftDevice=draft;  // ↳ Den offenen Entwurf weiterhin bearbeitbar lassen.
+            draftDevice=requested;WriteDevice();  // ↳ Nur die unveränderte Entscheidung des Spielers übernehmen.
             setupNote=Device==requested?"Verbindung gespeichert. Wähle die Freigabe unter „Bereiche“.":deviceStatus;  // ↳ Die erfolgreiche Übernahme von einem Schreibfehler unterscheiden.
         }  // ↳ Ende der Profilübernahme.
         QueueRedraw();  // ↳ Den abgeschlossenen Auftrag aus der Ansicht entfernen.
     }  // ↳ Ende der einmaligen Ergebnisprüfung.
+    void SetupDraft(ModelEndpoint saved,ModelEndpoint draft){  // ↳ Einen ungespeicherten Port oder eine geänderte Lastgrenze vor dem Start klären.
+        bool limits=draft.Enabled==saved.Enabled&&draft.Name==saved.Name&&draft.Port==saved.Port;  // ↳ Bei reinen Leistungseinstellungen direkt zur richtigen Seite führen.
+        bool Current()=>DeviceHelp&&setupPage&&saved==Device&&draft==draftDevice&&setupRequest==null&&!setup.Busy&&!setup.Owned&&!setup.Ready;  // ↳ Alte Schaltflächen dürfen keine neuere Auswahl verwerfen.
+        T("Geräteprofil geändert",158,350,534,24,Ink,false,true);  // ↳ Die noch offene Entscheidung vom Startfehler abgrenzen.
+        T($"Gespeichert   ·   Port {saved.Port}",158,414,534,19,Green);  // ↳ Der bisherige Dienst bleibt bis zur Bestätigung maßgeblich.
+        T($"Entwurf   ·   Port {draft.Port}",158,456,534,19,Ink);  // ↳ Den gewählten Anschluss auch ohne Speichern prüfen können.
+        Hint(limits?"Du hast die Leistungseinstellungen geändert.":"Du hast die Verbindung geändert. Prüfe auch die Einstellungen unter „Leistung und Test“.",158,520,521,Ink,18,26);  // ↳ Keine privaten Modellnamen aus dem Entwurf ausgeben.
+        Box(741,251,699,553,Pine,19);  // ↳ Den bisherigen Platz für den Startdialog verwenden.
+        T("Vor dem Start",773,310,614,25,Milk,false,true);  // ↳ Auch der Offlineweg verwendet ein Geräteprofil.
+        Hint("Prüfe deine Änderungen und speichere das Geräteprofil. Oder verwirf den Entwurf, um mit den gespeicherten Werten fortzufahren.",773,374,608,Sub,18,26);  // ↳ Keine automatische Auswahl eines anderen Ports.
+        Hint("Beides startet noch keinen Dienst und lädt keine Dateien herunter.",773,526,608,Mint,18,26);  // ↳ Ein Start erfordert eine gesonderte Entscheidung.
+        Button(773,645,629,52,limits?"Leistung prüfen":"Verbindung prüfen",()=>{if(Current()){CloseSetupPage();devicePerformance=limits;}},primary:true);  // ↳ Das Bearbeiten ohne Profilwechsel fortsetzen.
+        Button(773,722,629,52,"Geräteentwurf verwerfen",()=>{if(Current())EditDevice(saved);},dark:true);  // ↳ Nur den angezeigten Entwurf zurücknehmen.
+    }  // ↳ Ende der Entscheidung über ungesicherte Felder.
     void SetupPage(){  // ↳ Startet ausschließlich eine lokale CPU-Installation nach Wahl des Spielers.
         if(setupChoice<0)setupChoice=Math.Max(0,Array.IndexOf(setupNames,setup.Endpoint?.Name??(Device.Enabled?Device.Name:"")));  // ↳ Bei der ersten Einrichtung das kleinste Modell vorauswählen.
-        var next=Device with{Enabled=true,Name=setupNames[setupChoice],Profile=InferenceProfile.Cpu};  // ↳ Behält Port, Zeitgrenze und Reserven bei.
-        bool pending=setupConfirm==next,active=setup.Busy||setup.Ready||setup.Owned||setupRequest!=null;  // ↳ Eine zweite Installation darf die laufende nicht verdrängen.
-        bool supported=ModelSetup.Supported&&!OS.HasFeature("editor");  // ↳ Auch unter Windows muss das laufende Paket für x64 gebaut sein.
-        void Start(bool download){  // ↳ Startbefehle nie aus freien Eingaben bilden.
-            if(!supported||App.Testing||setup.Busy||setup.Ready||setup.Owned||setupRequest!=null||download&&setupConfirm!=next||next.Name!=setupNames[setupChoice])return;  // ↳ Nur eine aktuell bestätigte Profilauswahl zulassen.
+        var saved=Device;int choice=setupChoice;  // ↳ Profil und Paketauswahl an die tatsächlich angezeigte Entscheidung binden.
+        var next=saved with{Enabled=true,Name=setupNames[choice],Profile=InferenceProfile.Cpu};  // ↳ Die bestätigte Einrichtung startet grundsätzlich ein CPU-Profil.
+        bool Active()=>setup.Busy||setup.Ready||setup.Owned||setupRequest!=null;  // ↳ Auch während einer späteren Bearbeitung den Abbruch zugänglich halten.
+        bool pending=setupConfirm==next,active=Active();  // ↳ Der Download benötigt die Zustimmung für genau dieses Paket.
+        if(!active&&draftDevice!=saved&&(App.Testing||ModelSetup.Supported&&!OS.HasFeature("editor"))){SetupDraft(saved,draftDevice);return;}  // ↳ Weder offline noch mit Download still den alten Port verwenden.
+        bool supported=ModelSetup.Supported&&!OS.HasFeature("editor");  // ↳ Nur ein unterstütztes Windows-Paket darf einen Dienst starten.
+        bool Current()=>DeviceHelp&&setupPage&&!Active()&&Device==saved&&draftDevice==saved&&setupChoice==choice;  // ↳ Bei einem schnellen Wechsel keine veraltete Schaltfläche anwenden.
+        void Start(bool download){  // ↳ Die endgültige Entscheidung unmittelbar vor dem Start prüfen.
+            if(!supported||App.Testing||!Current()||(download?setupConfirm!=next:setupConfirm!=null))return;  // ↳ Kein Teststart und keine unbestätigte oder überholte Auswahl.
             setupConfirm=null;setupNote="";  // ↳ Bei einem Fehler muss ein neuer Download wieder bewusst gewählt werden.
             if(setup.Start(next,download))setupRequest=next;  // ↳ Erst nach lokaler Bestätigung als Geräteprofil speichern.
             QueueRedraw();  // ↳ Status sofort statt eines weiteren Startknopfes anzeigen.
@@ -149,16 +170,16 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             Button(773,722,393,52,"Herunterladen und starten",()=>Start(true),primary:true,advice:"Für fehlende Dateien ist Internet nötig. "+memory);  // ↳ Auch die letzte Bestätigung nennt Internetbedarf und das gewählte Profil.
             Button(1182,722,220,52,"Zurück",()=>setupConfirm=null,dark:true,control:"Download verwerfen");  // ↳ Ohne Verbindung oder Dateiänderung zurückkehren.
         }else{  // ↳ Offline-Start kann keine fehlenden Pakete nachladen.
-            Button(773,722,340,52,"Einrichten und starten",()=>{setupConfirm=next;setupNote="";},primary:true,enabled:supported||App.Testing);  // ↳ Zeigt vor jedem Abruf noch einmal Profil und Internetbedarf.
+            Button(773,722,340,52,"Einrichten und starten",()=>{if(Current()){setupConfirm=next;setupNote="";}},primary:true,enabled:supported||App.Testing);  // ↳ Nur zur zweiten Entscheidung wechseln.
             Button(1128,722,274,52,"Offline starten",()=>Start(false),dark:true,enabled:supported);  // ↳ Vorhandene Dateien prüfen, Netzwerkabrufe gesperrt lassen.
         }  // ↳ Ende der Startauswahl.
     }  // ↳ Ende der Einrichtungsseite.
     void DevicePerformance(ModelEndpoint e){  // ↳ Zeigt Lastgrenzen, Gartenfrist und freiwillige Messung auf derselben Seite.
         T("Hardware des Dienstes",158,345,534,18,Ink);  // ↳ Das Profil bezeichnet die Betriebsart des bereits gestarteten Dienstes.
-        Choice("model.hardware",158,377,534,["CPU","Hybrid","GPU"],(int)e.Profile,i=>draftDevice=draftDevice with{Profile=(InferenceProfile)i},"Passend zum Start des Modelldienstes einstellen. Hier wird nur die Lastgrenze angewendet.");  // ↳ Ruft Choice auf
-        RangeField("model.deadline","Dienstlimit",158,462,534,e.Seconds,1,60,n=>draftDevice=draftDevice with{Seconds=n},"s");  // ↳ Trennt die maximale Dienstlaufzeit von der kürzeren Wartezeit im Fenster
-        RangeField("model.ram","RAM frei",158,536,534,e.ReserveMb,128,16384,n=>draftDevice=draftDevice with{ReserveMb=n},"MiB",128);  // ↳ Ruft RangeField auf
-        if(e.Profile!=InferenceProfile.Cpu)RangeField("model.video","Spiel-VRAM",158,610,534,e.VideoLimitMb,128,65536,n=>draftDevice=draftDevice with{VideoLimitMb=n},"MiB",128);  // ↳ Ruft RangeField auf, falls e.Profile!=InferenceProfile.Cpu
+        Choice("model.hardware",158,377,534,["CPU","Hybrid","GPU"],(int)e.Profile,i=>EditDevice(draftDevice with{Profile=(InferenceProfile)i}),"Passend zum Start des Modelldienstes einstellen. Hier wird nur die Lastgrenze angewendet.");  // ↳ Geänderte Eingabe sofort gegen eine ausstehende CPU-Übernahme absichern.
+        RangeField("model.deadline","Dienstlimit",158,462,534,e.Seconds,1,60,n=>EditDevice(draftDevice with{Seconds=n}),"s");  // ↳ Geänderte Eingabe sofort gegen eine ausstehende CPU-Übernahme absichern.
+        RangeField("model.ram","RAM frei",158,536,534,e.ReserveMb,128,16384,n=>EditDevice(draftDevice with{ReserveMb=n}),"MiB",128);  // ↳ Geänderte Eingabe sofort gegen eine ausstehende CPU-Übernahme absichern.
+        if(e.Profile!=InferenceProfile.Cpu)RangeField("model.video","Spiel-VRAM",158,610,534,e.VideoLimitMb,128,65536,n=>EditDevice(draftDevice with{VideoLimitMb=n}),"MiB",128);  // ↳ Geänderte Eingabe sofort gegen eine ausstehende CPU-Übernahme absichern.
         Hint("Die Auswahl prüft die Last des Spiels. CPU, GPU oder Hybrid stellst du beim Start des Dienstes ein.",158,e.Profile==InferenceProfile.Cpu?636:705,534,Fade,18,25);  // ↳ Erklärt die getrennte Hardwarewahl mit Platz für die zusätzliche Grafikspeichergrenze.
         T("Wartezeit und Benchmark",773,302,614,26,Milk,false,true);  // ↳ Ordnet die beiden unterschiedlichen Grenzen im Spiel ein.
         Hint("Das Dienstlimit schließt die Warteschlange ein. Für die Gartenhilfe gilt immer die kürzere Frist.",773,357,614,Sub,18,24);  // ↳ Eine längere Gartenfrist verlängert nie das Dienstlimit.
@@ -167,7 +188,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             T(GardenNext,773,447,614,18,Sub);  // ↳ Die empfohlene Handlung behält eine eigene Zeile.
         }else Hint("Du kannst beim Pflanzenrat, beim Sitzplatz und in der Morgenrunde jederzeit selbst wählen.",773,421,614,Sub,18,24);  // ↳ Auch einen Profilentwurf ohne fremden Messwert erläutern.
         Choice("model.garden",773,487,614,["Gartenhilfe · 1,4 s (Standard)","Gartenhilfe · 3 s"],e.LongerGardenAdvice?1:0,i=>{  // ↳ Bietet ausschließlich die zwei festgelegten Wartezeiten an
-            StopBenchmark();draftDevice=draftDevice with{LongerGardenAdvice=i==1};  // ↳ Verwirft den alten Bericht und ändert vor dem Speichern nur den Entwurf
+            StopBenchmark();EditDevice(draftDevice with{LongerGardenAdvice=i==1});  // ↳ Geänderte Eingabe sofort gegen eine ausstehende CPU-Übernahme absichern.
         },"Für Pflanzenrat, Sitzplatz und Morgenrunde. Ein kürzeres Dienstlimit gilt weiter. Du kannst sofort selbst wählen.");  // ↳ Gilt weder für automatische Entscheidungen noch als neue Freigabe
         if(App.Testing)GardenSlot=ScreenRect(new(765,475,632,61));  // ↳ Misst den verfügbaren Platz vor dem Ende der Fensterzeichnung
         string active="Gespeicherte Wartezeit für Gartenhilfe · "+DeviceBenchmark.GardenTime(Device);  // ↳ Zeigt auch während einer Änderung die weiterhin gültige Wartezeit

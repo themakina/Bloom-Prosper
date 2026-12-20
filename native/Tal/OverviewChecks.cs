@@ -7,6 +7,31 @@ public partial class Main  // ↳ Definiert die Klasse Main
     // Betriebsübersicht im Hofbuch (BP-106.02). Geprüft werden der Weg aus dem Hofbuch, eine Zeile mit
     // Zeigen je Bereich, die Regeln für Bedienelemente, dass Lesen den Hof nicht verändert, und dass jedes
     // Zeigen an seinem Ziel ankommt. Die Werte selbst prüft die Kernprobe OK BETRIEBSÜBERSICHT.
+    IEnumerable<int> SupplyFocusChecks(){  // ↳ Aus dem Hofbuch zur tatsächlich verschobenen Nachbestellung und zurück.
+        phase="Nachschub aus der Betriebsübersicht";int previous=Desk.Text;Desk.Text=120;  // ↳ Auch bei großer Schrift die zwei Wege nebeneinander prüfen.
+        var farm=Valley.Create(263);farm.F.Options.Length=7;farm.F.Money=2000;var pause=farm.ShortageOfSeason(1)!;  // ↳ Der Baustoffhandel liefert in diesem Sommer verspätet.
+        while(farm.F.Day<pause.From-2)Must(farm.Finish().Ok,"Morgen vor der Lieferpause");  // ↳ Die Fälligkeit des Bausatzes fällt in die Pause.
+        string tree=Valley.Library.Varieties.Keys.First();  // ↳ Ein Baum einer anderen Bezugsquelle kommt vorher.
+        Must(farm.Checkout(farm.QuoteBasket([new("lamp",1),new(tree,1)])).Ok&&farm.CollectGoods().Ok,"Nachschub für Baum und Bausatz");  // ↳ Keine erfundenen Lieferdaten.
+        for(int i=0;i<5000&&farm.Busy;i++)farm.Advance(.1);  // ↳ Die beiden Einkäufe bis zum Hof bringen.
+        Must(!farm.Busy&&farm.Finish().Ok,"Nacht mit beiden Nachbestellungen");  // ↳ Erst jetzt ist der Nachschub unterwegs.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(farm)));yield return 0;var raw=ValleyStore.Encode(V);  // ↳ Aus dem geladenen Zustand neu auswählen.
+        Ui.OpenOverview();yield return 0;Hit("Übersicht Lieferungen");yield return 0;yield return 0;  // ↳ Der Markt öffnet mit dem passenden Artikel.
+        Must(Ui.SupplyBoardOpen&&Ui.HighlightedOrder is {} picked&&picked.Load is {Key:"lamp",Units:1}&&picked.Load.Due==pause.From&&picked.Day==pause.Until+1,"Markierte Bestellung statt des früheren Baums");  // ↳ Artikel allein reicht als Nachweis nicht.
+        Ui.AuditPremium();Hit("Regal & Nachschub");yield return 0;  // ↳ Dieselbe Ware am Regal prüfen.
+        Must(Ui.ShownShelf is {Key:"lamp",Delivery.OnOrder:1}&&Ui.HasAction("Zur Betriebsübersicht"),"Regalauskunft der verschobenen Ware");  // ↳ Der Nachschub darf keine eigene Korbposition erzeugen.
+        Hit("Zur Betriebsübersicht");yield return 0;yield return 0;  // ↳ Der Rückweg führt zur ursprünglichen Seite des Hofbuchs.
+        Must(Panel=="ledger"&&Ui.ReviewTab==Hud.OverviewTab&&raw.SequenceEqual(ValleyStore.Encode(V)),"Lieferprüfung ohne Kauf, Zeitfortschritt oder Reservierung");  // ↳ Auch bei einer vorhandenen Lieferpause unverändert.
+        Open("");yield return 0;Must(V.SignDeal(V.DealQuote("tomato"),true).Ok,"Gleichzeitig gefährdete Hofabholung");  // ↳ Ein Kundenvertrag hat einen anderen Zielort als der Nachschub.
+        Ui.OpenOverview();yield return 0;yield return 0;Ui.AuditPremium();Hit("Übersicht Nachschub");yield return 0;  // ↳ Die zweite Auswahl im Lieferfeld.
+        Must(Ui.HighlightedOrder?.Load.Key=="lamp","Auch neben dem Vertrag zur Marktbestellung");  // ↳ Keine versteckte Ablösung des früheren Weges.
+        Hit("Zur Betriebsübersicht");yield return 0;Hit("Übersicht Lieferungen");yield return 0;yield return 0;  // ↳ Das primäre Ziel bleibt der gefährdete Vertrag.
+        Must(Panel=="village"&&Ui.DealView,"Vorrang der Vertragslücke");Open("");yield return 0;  // ↳ Andere Besuche übernehmen den Lieferfokus nicht.
+        LoadWorld(Valley.Create(263));yield return 0;Ui.OpenOverview();yield return 0;Hit("Übersicht Lieferungen");yield return 0;  // ↳ Neuer Hof und leere Lieferliste.
+        Must(Ui.SupplyBoardOpen&&Ui.HighlightedOrder==null&&Ui.HasAction("Zur Betriebsübersicht"),"Leerer Lieferplan ohne vorige Markierung");  // ↳ Ohne Sendung kein vorgetäuschter Wareneingang.
+        Open("");Desk.Text=previous;yield return 0;  // ↳ Ausgangsschrift für die folgenden Proben.
+        GD.Print("OK LIEFERFOKUS 3D · Lieferzeile, verschobener Bausatz, Regal, Rückweg, gleichzeitige Vertragslücke und leerer Hof");  // ↳ Eigenständiger Nachweis des vollständigen Bedienwegs.
+    }  // ↳ Ende der Lieferplanprobe.
     IEnumerable<int> OverviewChecks(){  // ↳ Definiert OverviewChecks mit Rückgabetyp IEnumerable<int>
         phase="Betriebsübersicht";  // ↳ Setzt phase auf "Betriebsübersicht"
         LoadWorld(Valley.Create(263));V.F.Money=400;Open("");yield return 0;  // ↳ Ruft LoadWorld mit Valley.Create(263) auf
@@ -19,6 +44,9 @@ public partial class Main  // ↳ Definiert die Klasse Main
         int regions=Ui.AuditPremium();  // ↳ Initialisiert regions mit Ui.AuditPremium()
         Hit("Betriebsübersicht");yield return 0;yield return 0;  // ↳ Löst „Betriebsübersicht“ im Test aus
         var lines=V.Overview();  // ↳ Initialisiert lines mit V.Overview()
+        Hit("Übersicht Absatz");yield return 0;  // ↳ Ohne Ernten und Saatplan gibt es keinen scheinbaren Verkauf.
+        Must(Ui.DisplayedOutletReview==null&&!Ui.HasAction("Absatz zum Plan"),"Leere Absatzliste ohne Preis");  // ↳ Keine erfundenen Erntemengen.
+        Hit("Absatz zur Übersicht");yield return 0;  // ↳ Der leere Hof bleibt erreichbar.
         Must(Panel=="ledger"&&Ui.ReviewTab==Hud.OverviewTab&&lines.Count==9&&lines.All(l=>Ui.HasAction("Übersicht "+l.Title)),"Eine Zeile je Bereich");  // ↳ Prüft „Eine Zeile je Bereich“
         regions+=Ui.AuditPremium();  // ↳ Ergänzt regions um Ui.AuditPremium()
         Open("");yield return 0;  // ↳ Ruft Open mit "" auf
@@ -60,6 +88,18 @@ public partial class Main  // ↳ Definiert die Klasse Main
         foreach(int id in beds)V.F.Find(id)!.Soil.Moisture=5;  // ↳ Verarbeitet jedes id aus beds
         Open("ledger");yield return 0;  // ↳ Ruft Open mit "ledger" auf
         Ui.OpenOverview();yield return 0;yield return 0;  // ↳ Ruft Ui.OpenOverview auf
+        int planText=Desk.Text;Desk.Text=120;var untouched=ValleyStore.Encode(V);  // ↳ Große Schrift und Vergleich mit exakt demselben Spielstand.
+        Hit("Übersicht Absatz");yield return 0;yield return 0;  // ↳ Öffnet die Auswertung zweier bepflanzter Beete.
+        var offer=Ui.DisplayedOutletReview??throw new InvalidOperationException("Absatz fehlt");  // ↳ Die erste sichtbare Zeile trägt eine echte Kultur.
+        var date=V.HarvestCalendar().Single(d=>d.Day==offer.Day);  // ↳ Vergleiche mit dem tatsächlichen Ernteplan.
+        Must(offer is {Plan:null,Crop:"radish"}&&offer.Market.Unit==V.Game.Price(offer.Crop,offer.Grade)&&  // ↳ Heutiges erstes Stück statt Preisversprechen.
+            offer.Units==date.Beds.Where(t=>t.ForStorage&&t.Crop.Grade==offer.Grade).Sum(t=>t.Crop.Units),"Preis und Menge derselben Güte");  // ↳ Beide Radieschenbeete sind Teil des Plans.
+        regions+=Ui.AuditPremium();Hit("Absatz zum Plan");yield return 0;yield return 0;  // ↳ Öffnet genau den zugehörigen Termin.
+        Must(Ui.ReviewTab==Hud.HarvestCalendarTab&&Ui.HasAction("Erntebeet "+offer.Bed),"Zum passenden Erntetag");  // ↳ Der ausgewählte Ort muss auf der sichtbaren Seite stehen.
+        Hit("Ernteplan Übersicht");yield return 0;  // ↳ Verwendet die bestehende Rückkehrkennung.
+        Must(Ui.DisplayedOutletReview==offer&&untouched.SequenceEqual(ValleyStore.Encode(V)),"Absatz bleibt ohne Buchung");  // ↳ Prüfung und Rückweg lösen keine Ware aus.
+        Hit("Absatz zur Übersicht");Desk.Text=planText;yield return 0;  // ↳ Stellt die Schrift des übrigen Tests wieder her.
+        GD.Print("OK ABSATZBLICK · zwei Beete, Tagespreis je Güte und Sprung zum Erntetag bei 120 %, zurück ohne Buchung");  // ↳ Trennt den Vergleich von den Verkaufswegen des Saatentwurfs.
         var placed=V.Overview().Where(l=>l.Site>0).ToList();  // ↳ Initialisiert placed mit eine Liste aus V.Overview().Where(l=>l.Site>0)
         Must(placed.Any(l=>l.Key=="plants"&&beds.Contains(l.Site))&&placed.All(l=>Ui.HasAction("Übersicht Ort "+l.Title)),"Kritisches Beet mit Ort");  // ↳ Prüft „Kritisches Beet mit Ort“
         regions+=Ui.AuditPremium();  // ↳ Ergänzt regions um Ui.AuditPremium()
@@ -109,6 +149,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(!Ui.DealView,"Zurück zu den Anfragen");  // ↳ Prüft „Zurück zu den Anfragen“
         Open("");yield return 0;  // ↳ Ruft Open mit "" auf
         GD.Print($"OK BETRIEBSÜBERSICHT IM HOFBUCH · {lines.Count} Zeilen · {reached} Ziele erreicht · {jumps} Sprünge zum Beet · Sprung zur fehlenden Person · Lieferungen zum Lieferplan im Fachmarkt · Sprung zum gefährdeten Liefervertrag · gleiche Fehlmenge in Woche 2 im Hofbuch und Dorfhandel · Lesen ohne Wirkung · {regions} Bedienflächen geprüft");  // ↳ Gibt $"OK BETRIEBSÜBERSICHT IM… aus
+        foreach(int frame in SupplyFocusChecks())yield return frame;  // ↳ Die zusätzliche Marktprüfung arbeitet auf einem eigenen Hof.
         foreach(int frame in HarvestCalendarChecks())yield return frame;  // ↳ Prüft nach den bisherigen Sprüngen den Mehrtagesplan bis zur ersten Ernte.
     }  // ↳ Ende von OverviewChecks
 }  // ↳ Ende von Main

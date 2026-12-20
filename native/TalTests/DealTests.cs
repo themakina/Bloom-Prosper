@@ -657,6 +657,32 @@ static class DealTests  // ↳ Definiert die Klasse DealTests
         Check(farm.Deal!.Buyer=="mill"&&Booked(farm,"Vertragsstrafe",false)==q.Penalty,"Letzter Fehlabend trotz Kündigung");  // ↳ Eine Kündigung ersetzt keine fällige Zahlung.
         Console.WriteLine("OK VERTRAGSENDE · nächster Abend bleibt, keine Vorschüsse oder Erstattung, frühere Teilzahlung und Strafe, zweite Zusage, Laden und zwei entfallene Abende");  // ↳ Protokolliert die tatsächlichen Zahlungen.
     }  // ↳ Ende der Kündigungsprobe.
+    static void ColdPickupChecks(){  // ↳ Die Kühlzelle liefert erst nach dem Entladen am Haus.
+        const string k="pumpkin";var v=Valley.Create(263);v.F.Money=600;  // ↳ Kürbis hat zwei geeignete Vertragspartner.
+        Good(v.Build("shed",new(4,3)));int cold=v.At(new(4,3))!.Id;Good(v.Install(cold));Supply(v,k,1,1);  // ↳ Ein Stück Güte A als eigene Charge.
+        Good(v.Send(v.PlanFreight(new(0,cold,1))));  // ↳ Die Kühlware stammt aus einer abgeschlossenen Fahrt.
+        void Arrive(){for(int i=0;i<5000&&v.Busy;i++)v.Advance(.1);Check(!v.Busy,"Umlagerung angekommen");v=Reload(v);}  // ↳ Jede Ankunft muss auch nach Laden gelten.
+        Arrive();int id=v.S.Lots.Single(l=>l.K==k&&l.Store==cold).Id;  // ↳ Die Kennung aus dem tatsächlichen Bestand übernehmen.
+        var expires=v.DealQuote(k,new(2,28){Start=28},true,quantity:2,buyer:"mill");  // ↳ Bis zum zweiten Abend reicht der heutige Kühlgewinn nicht.
+        Check(v.ColdForPickup(id,expires.Last,null,expires) is {After.Stock:0},"Kühlware ohne weitere Verlängerung verfallen");  // ↳ Keine künftigen Kühltage voraussetzen.
+        var gap=Reload(v);Supply(gap,k,1,1);Good(gap.SignDeal(gap.DealQuote(k,new(1,7){Start=1},quantity:2,buyer:"inn"),true));  // ↳ Die erste Abholung braucht beide Stücke oder nimmt keines.
+        var next=gap.DealQuote(k,new(1,7){Start=2},quantity:1,buyer:"mill");  // ↳ Ohne Fahrt bleibt das einzelne Stück für die zweite Zusage frei.
+        Check(next.Weeks.Single().Evening.Stock==1&&gap.ColdForPickup(id,3,null,next) is {After.Stock:0,WorseDay:3},"Erste volle Abholung verdrängt spätere Menge");  // ↳ Mehr Ware ist nicht für jeden Abend günstiger.
+        Supply(v,k,2,1);  // ↳ Zwei weitere Stücke liegen bereits am Haus.
+        var first=v.DealQuote(k,new(1,7){Start=1},quantity:2,buyer:"inn");Good(v.SignDeal(first,true));  // ↳ Zwei Stück braucht der frühere Abholer.
+        var second=v.DealQuote(k,new(1,7){Start=2},true,quantity:2,buyer:"mill");var saved=ValleyStore.Encode(v);  // ↳ Der Folgetermin lässt ein Stück als Teilmenge zu.
+        var plan=v.ColdForPickup(id,3,null,second);  // ↳ Eine Heimfahrt muss beiden Käufern genügen.
+        Check(second.Weeks.Single().Evening.Stock==0&&plan is {Free:1,Capacity:6,Trip.Count:1,After.Stock:1,After.ExpectedPickup:1,WorseDay:0},"Haus und Kühlstück für zwei Abende");  // ↳ Nur der Rest nach der ersten Abholung ist noch frei.
+        var premium=v.DealQuote(k,second.Schedule,true,2,2,"mill");  // ↳ Güte A reicht nicht für Premium.
+        Check(v.ColdForPickup(id,3,null,premium) is {After:null,Trip:null}&&v.ColdForPickup(id,3,null,second,true) is {After:null,Trip:null},"Güte und nicht gebuchte Aushilfe");  // ↳ Keine Verfügbarkeit erfinden.
+        var late=Reload(v);late.F.Minutes=1439.95;  // ↳ Vor Mitternacht fehlt der Heimweg.
+        Check(late.ColdForPickup(id,3,null,second) is {After:null,Trip.CanStart:true}&&saved.SequenceEqual(ValleyStore.Encode(v)),"Fahrzeit und unveränderte Vorschau");  // ↳ Die allgemeine Tour bleibt möglich.
+        Good(v.SignDeal(second,true));v=Reload(v);var active=v.Contracts.Last();  // ↳ Erst der Nutzer bestätigt die zweite Zusage.
+        var live=v.ColdForPickup(id,3,active,null);Check(live?.After==plan!.After,"Vorschau nach Vertragsabschluss und Laden");  // ↳ Beide Verträge gelten weiterhin.
+        Good(v.Send(live!.Trip!));Check(v.ColdForPickup(id,3,active,null) is {Free:0,After:null},"Keine doppelte Fahrt");  // ↳ Reservierte Ware ist nicht erneut verfügbar.
+        Arrive();Check(v.RemainingDealWeeks(v.Contracts.Last()).Single().Evening==plan.After,"Angekommene Teilmenge entspricht der Vorschau");  // ↳ Tatsächliche Umlagerung statt fingierter Hausbuchung.
+        Console.WriteLine("OK ABHOLKÜHLUNG · echte Heimfahrt, Güte, Aushilfe, Zeitfenster und Rest für die zweite Zusage nach Laden");  // ↳ Eigener Nachweis des Kernwegs.
+    }  // ↳ Ende des Vergleichs.
     static void ParallelPickups(){  // ↳ Zwei Betriebe verlangen dieselbe Ware an abwechselnden Abenden.
         const string k="pumpkin";var v=Valley.Create(263);v.F.Money=200;Supply(v,k,5,1);  // ↳ Fünf Kürbisse decken zwei volle und eine halbe Abholung.
         var mill=v.DealQuote(k,new(2,2){Start=2},true,quantity:2,buyer:"mill");  // ↳ Die später fällige Mühle unterschreibt zuerst.
@@ -1256,6 +1282,7 @@ static class DealTests  // ↳ Definiert die Klasse DealTests
         FullCalendar();  // ↳ Die vollständige belegbare Laufzeit ohne überlappende Abende prüfen.
         MarketNights();  // ↳ Variable Erlöse getrennt vom unveränderten Festpreis prüfen.
         EndAfterNext();  // ↳ Die Kündigung beendet nur die gewählte Zusage nach dem nächsten Abend.
+        ColdPickupChecks();  // ↳ Verfolgt eine echte Heimfahrt vor der Bindung und nach der Zusage.
         ParallelPickups();  // ↳ Prüft konkurrierende Ware einschließlich der tatsächlichen Geldbewegung.
         WideDates();  // ↳ Längste und kürzeste Folgen vor den historischen Standardproben prüfen.
         FirstDates();  // ↳ Vergleicht die zusätzlichen Ersttermine mit den bisherigen Folgen.

@@ -15,6 +15,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     enum StorePane { Articles, Basket, Supply, Preorders }  // ↳ Hält genau einen Fachmarktreiter aktiv.
     StorePane storePane;  // ↳ Bleibt beim Blick auf eine Preisaufschlüsselung erhalten.
     void SelectStorePane(StorePane pane){  // ↳ Wechselt die Ansicht ohne Kauf, Mengenänderung oder neue Suche.
+        if(pane!=StorePane.Supply&&detailReturn is {Label:"Zur Betriebsübersicht"})detailReturn=null;  // ↳ Die Markierung gilt nur für den aufgerufenen Lieferplan.
         storePane=pane;shelfDetails=false;ShownShelf=null;basketRows=[];  // ↳ Beendet nur die geöffneten Detailansichten.
     }  // ↳ Die Liste und die Artikelwahl gehören allen Reitern gemeinsam.
     bool shelfDetails;  // ↳ Wechselt innerhalb des Lieferplans zwischen Lieferanten und ausgewähltem Artikel.
@@ -401,12 +402,17 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         LinkButton(605,741,325,42,"Zurück zum Artikel",()=>SelectStorePane(StorePane.Articles));  // ↳ Kehrt ohne Mengenänderung in die Artikelsuche zurück.
         T(d.Supplier.Name,950,762,534,17,Fade,false,false,true);  // ↳ Nennt den zuständigen Lieferanten des ausgewählten Artikels.
     }  // ↳ Ende der Artikeldetails.
+    Inbound? overviewOrder;int overviewArrival;  // ↳ Exakte Nachbestellung aus der pausierten Betriebsübersicht.
+    internal (Inbound Load,int Day)? HighlightedOrder {get;private set;}  // ↳ Prüft die tatsächlich hervorgehobene Lieferung.
     void SupplyBoardView(){  // ↳ Definiert die Aktion SupplyBoardView
         ShownShelf=null;  // ↳ Verwirft beim Zurückschalten den zuvor sichtbaren Regalstand.
         string target=shelfDetails?"Alle Lieferanten":"Regal & Nachschub";  // ↳ Benennt die jeweils erreichbare Gegenseite.
         LinkButton(605,170,287,40,target,()=>shelfDetails=!shelfDetails,control:target);  // ↳ Wechselt im Lieferplan zwischen Lieferanten und ausgewähltem Regal.
+        HighlightedOrder=null;bool overview=detailReturn is {Label:"Zur Betriebsübersicht"} entry&&entry.Farm==V;  // ↳ Ein normaler Marktbesuch bleibt unabhängig.
+        var ordered=overview&&overviewOrder is {} pick&&product==pick.Key&&V.OnTheRoad.Contains(pick)?pick:null;  // ↳ Keine fremde oder bereits gelieferte Position markieren.
+        if(overview)LinkButton(910,170,342,40,"Zur Betriebsübersicht",detailReturn!.Value.Back,size:16);  // ↳ Auch aus der Regalauskunft direkt zum Hofbuch.
         bool showDock=!shelfDetails&&deliverySite==0&&seedOrigin==null&&S.Retail?.Docked is {Count:>0};  // ↳ Der reine Lagerblick unterbricht keine Bau- oder Saatplanung.
-        T(Valley.RangeGoods[product].Name,910,190,showDock?345:595,18,Ink,false,true);  // ↳ Hält den rechten Rand für den Kameraweg frei.
+        if(!overview||!showDock)T(Valley.RangeGoods[product].Name,overview?1265:910,190,overview?241:showDock?345:595,overview?16:18,Ink,false,true);  // ↳ Neben dem Rückweg bleibt die gewählte Ware auch in der Regalauskunft sichtbar.
         if(showDock)LinkButton(1265,170,241,40,"Wareneingang",OpenReceiving,size:16,control:"Wareneingang");  // ↳ Öffnet nur bei tatsächlichen Lieferungen die Einräumansicht.
         if(shelfDetails){ShelfDetails();return;}  // ↳ Die Detailansicht ersetzt die Tabelle der Lieferanten.
         T("LIEFERANT",625,245,200,14,Fade);  // ↳ Zeichnet den Text „LIEFERANT“
@@ -420,6 +426,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             var first=row.Deal is {} deal&&deal.From<=F.Day?V.LeadingKinds(deal).DefaultIfEmpty(from.Kinds[0]).First():from.Kinds[0];  // ↳ Initialisiert first mit je nach row.Deal is {} deal&&deal… entweder V.LeadingKinds… oder from.Kinds[0]
             RowCard(new(605,y,901,46),"Lieferant "+from.Key,()=>{SelectStorePane(StorePane.Articles);storeGroup=(int)first+1;storePage=0;},  // ↳ Zeigt die gewählte Abteilung im Artikelreiter.
                 tip:$"Zeigt die Abteilung {first} im Katalog.");  // ↳ Übergibt $"Zeigt die Abteilung {first} im Katalog."
+            if(ordered!=null&&Valley.SupplierOf(ordered.Key)==from)Box(608,y+3,8,40,Green,3);  // ↳ Farbstrich am Lieferanten und derselbe Name an der Bestellung.
             T(from.Name,625,y+23,200,17,Ink,false,true);  // ↳ Nennt den Lieferanten in der gewählten Zeile.
             T(from.Range,832,y+23,280,15,Fade);  // ↳ Ordnet dem Lieferanten seine Abteilungen zu.
             T(row.Status,1120,y+23,196,16,row.Gap!=null||row.Snow?Rust:Green);  // ↳ Hebt Schnee und Lieferengpässe farblich hervor.
@@ -431,6 +438,12 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         T("UNTERWEGS",607,706,300,14,Fade);  // ↳ Zeichnet den Text „UNTERWEGS“
         if(SupplyBoardDocked() is {Length:>0} docked)T("Heute früh geliefert: "+docked,917,706,580,14,Fade,false,false,true);  // ↳ Nennt die heute bereits eingetroffenen Lieferanten.
         T(SupplyBoardRoad(),607,727,890,16,Ink);  // ↳ Zeigt ausstehende Lieferungen nach Tagen geordnet.
+        if(ordered!=null){  // ↳ Die konkrete Sendung bleibt auch außerhalb der gekürzten Liste sichtbar.
+            HighlightedOrder=(ordered,overviewArrival);Box(605,749,901,79,Leaf,10);  // ↳ Eigene Zeilen unter den Sammelterminen.
+            T($"{ordered.Units} × {Valley.RangeGoods[ordered.Key].Name} · {Valley.SupplierOf(ordered.Key).Name}",623,770,863,17,Ink,false,true);  // ↳ Bestellmenge des Fachmarkts, keine zugesagte Lieferung zum Hof.
+            string due=overviewArrival>ordered.Due?$"Bestellt für Tag {ordered.Due} · verschoben auf voraussichtlich Tag {overviewArrival}":$"Am Markt erwartet an Tag {overviewArrival}";  // ↳ Den ursprünglichen Tag nie als sichere Ankunft ausgeben.
+            T(due,623,805,863,16,Green);return;  // ↳ Die allgemeine Erklärung bleibt beim regulären Marktbesuch erhalten.
+        }  // ↳ Ende der konkreten Sendung.
         Hint("Schnee hält jede Lieferung einen Tag auf. Ab der zweiten Jahreszeit hat in jeder Jahreszeit ein Lieferant für einige Tage einen Engpass, das Postfach kündigt ihn zwei Tage vorher an. Angebotstage dauern drei Tage, vor dem Sortimentswechsel räumen die Gärtnereien zwei Tage lang.",607,752,890,Fade,15,19);  // ↳ Erklärt die Folgen von Schnee, Engpässen und Saisonwechsel.
     }  // ↳ Ende von SupplyBoardView
     void PlantFromShelf(string key){  // ↳ Definiert die Aktion PlantFromShelf

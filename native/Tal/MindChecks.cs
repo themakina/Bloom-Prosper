@@ -2,13 +2,42 @@ using Godot;  // ↳ Importiert Godot
 namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 public partial class Main  // ↳ Definiert die Klasse Main
 {  // ↳ Beginn von Main
+    static void StarterBytes(){  // ↳ Prüft nur den Dateivergleich, keine Ausführung des Starters.
+        using var source=typeof(ModelSetup).Assembly.GetManifestResourceStream("Tal.Start-Modell.ps1")??throw new InvalidOperationException("Modellstarter fehlt.");  // ↳ Original aus demselben Paket.
+        using var copy=new MemoryStream();source.CopyTo(copy);var bytes=copy.ToArray();  // ↳ Keine Dateien auf dem Rechner anlegen oder ändern.
+        static bool Accepted(byte[] data){using var stream=new MemoryStream(data,false);return ModelSetup.Package(stream);}  // ↳ Den identischen Vergleich wie beim Start verwenden.
+        if(!Accepted(bytes)||Accepted(bytes[..^1])||Accepted([..bytes,0]))throw new InvalidOperationException("Paketlänge des Starters.");  // ↳ Vollständige Kopie erlauben, Verlängerung und Kürzung sperren.
+        bytes[bytes.Length/2]^=1;  // ↳ Eine einzelne Abweichung bei gleicher Länge erzeugen.
+        if(Accepted(bytes))throw new InvalidOperationException("Abweichende Skriptkopie akzeptiert.");  // ↳ Die Länge allein reicht nicht als Nachweis.
+        GD.Print("OK STARTERKOPIE · eingebettetes Skript, Kürzung, Zusatzbyte und einzelne Bitänderung im Speicher ohne Ausführung");  // ↳ Plattformgrenzen der Probe benennen.
+    }  // ↳ Ende der Prüfung der Startdatei.
     IEnumerable<int> SetupConsentChecks(){  // ↳ Prüft den letzten ausdrücklich gespeicherten Gerätewunsch ohne Modell oder Netz.
         phase="Gerätefreigabe";  // ↳ Ordnet eine verbliebene Übernahmeberechtigung der Einrichtung zu.
+        StarterBytes();  // ↳ Der Paketvergleich benötigt weder eine Installation noch einen Dienst.
         Open("");LoadWorld(Valley.Create(263));yield return 0;  // ↳ Der erste Hof besitzt keine Freigabe für lokale Anfragen.
         Open("options");yield return 0;Hit("Bloom Intelligence");yield return 0;Hit("Lokales Modell");yield return 0;  // ↳ Verwendet das erreichbare Verbindungsfenster.
         var original=Ui.Endpoint;var before=ValleyStore.Encode(V);  // ↳ Die Wahl ist geräteweit, die Fachrechte gehören zum Hof.
         Must(!original.Enabled&&!Ui.Widget<CheckButton>("model.enabled").ButtonPressed,"Ausgeschaltetes Startprofil");  // ↳ Eine ausdrücklich wiederholte Wahl muss ebenfalls zählen.
         var offered=original with{Enabled=true,Profile=InferenceProfile.Cpu,Name="gemma-4-e2b-it"};  // ↳ Ausschließlich die zur Übernahme vorgemerkte Profilkopie simulieren.
+        var allowed=Ui.Widget<CheckButton>("model.enabled");Ui.ExpectSetupReply(offered);  // ↳ Ein bestätigter Start wartet noch auf die Rückmeldung des Dienstes.
+        allowed.ButtonPressed=true;allowed.ButtonPressed=false;Ui.SendSetupReply(offered);  // ↳ Noch im selben Bild die vorläufige Freigabe zurücknehmen.
+        Must(Ui.SetupChoiceKept(original),"Alte Einrichtung aktiviert lokale Anfragen nach Änderung und Rücknahme im Entwurf");  // ↳ Der unveränderte Endwert darf keine alte Zusage wiederbeleben.
+        int text=Desk.Text;Desk.Text=120;Ui.Widget<HSlider>("model.port").Value=8091;yield return 0;  // ↳ Eine andere Verbindung vorbereiten, ohne das Profil zu speichern.
+        Hit("Einrichtung");yield return 0;yield return 0;Ui.AuditPremium();  // ↳ Beide sicheren Auswege müssen auch mit großer Schrift erreichbar sein.
+        Must(Ui.HasAction("Verbindung prüfen")&&Ui.HasAction("Geräteentwurf verwerfen")&&!Ui.HasAction("Einrichten und starten")&&!Ui.HasAction("Offline starten")&&!Ui.HasAction("Herunterladen und starten"),"Start mit abweichendem Port angeboten");  // ↳ Kein stiller Start am alten Port.
+        Hit("Verbindung prüfen");yield return 0;yield return 0;  // ↳ Die Wahl zur Kontrolle erhalten.
+        Must(Ui.Widget<HSlider>("model.port").Value==8091&&Ui.SetupChoiceKept(original),"Port vor dem Speichern verändert");  // ↳ Entwurf und wirksames Profil bleiben getrennt.
+        Hit("Einrichtung");yield return 0;Hit("Geräteentwurf verwerfen");yield return 0;yield return 0;  // ↳ Erst die bewusste Rückkehr zum gespeicherten Wert schaltet die Einrichtung frei.
+        Must(Ui.HasAction("Einrichten und starten")&&!Ui.HasAction("Herunterladen und starten")&&Ui.SetupChoiceKept(original),"Verwerfen darf keinen Download bestätigen");  // ↳ Noch keine Freigabe und kein Start.
+        Hit("Verbindung");yield return 0;yield return 0;Desk.Text=text;  // ↳ Den bisherigen Pfad für die anschließenden Gegenproben wiederherstellen.
+        Must(Ui.Widget<HSlider>("model.port").Value==original.Port&&before.SequenceEqual(ValleyStore.Encode(V)),"Port oder Hof nach Verwerfen verändert");  // ↳ Kein Eingriff in Hof und Modulrechte.
+        Hit("Leistung und Test");yield return 0;Ui.ExpectSetupReply(offered);Choose("model.hardware",2);Ui.SendSetupReply(offered);  // ↳ Die neue Grafikwahl darf nicht durch den älteren CPU-Start ersetzt werden.
+        Must(Ui.SetupChoiceKept(original),"CPU-Übernahme trotz bearbeiteter Hardware");  // ↳ Auch ein reiner Leistungsentwurf beendet den Auftrag zur Übernahme.
+        Hit("Einrichtung");yield return 0;Must(Ui.HasAction("Leistung prüfen"),"Leistungsentwurf ohne passenden Rückweg");  // ↳ Nur die Leistungsseite muss kontrolliert werden.
+        Hit("Leistung prüfen");yield return 0;yield return 0;  // ↳ Die Hardwarewahl muss erhalten bleiben.
+        Must(Ui.Widget<OptionButton>("model.hardware").Selected==2,"Grafikwahl bei Rückkehr verloren");  // ↳ Keine wirkliche GPU ist für diese Einstellungsprobe nötig.
+        Choose("model.hardware",0);yield return 0;Hit("Verbindung");yield return 0;  // ↳ Vor der Folgeprobe den unveränderten Anfangszustand herstellen.
+        GD.Print("OK STARTENTWURF · geänderter Port, Rückweg und Verwerfen bei 120 % Schrift · simulierte späte Antwort nach Widerruf ohne Download");  // ↳ Keine echte Plattforminstallation behaupten.
         Ui.ExpectSetupReply(offered);Hit("Geräteprofil speichern");  // ↳ Noch vor dem nächsten Bild die unveränderte Sperre bestätigen.
         Ui.SendSetupReply(offered);  // ↳ Nach der bestätigten Sperre trifft die alte Erfolgsmeldung ein.
         bool cancelled=Ui.SetupChoiceKept(original);  // ↳ Keine alte Übernahme darf ausdrücklich ausgeschaltete Anfragen aktivieren.

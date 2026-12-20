@@ -19,7 +19,40 @@ static class UpkeepTests  // ↳ Definiert die Klasse UpkeepTests
         if(rule)Good(v.SetUpkeepRule(true));  // ↳ Ruft Good mit v.SetUpkeepRule(true) auf, falls rule
         return v;  // ↳ Liefert v
     }  // ↳ Ende von Cell
+    static void MaintenanceComparison(){  // ↳ Gleicher Hof mit sofortiger Wartung oder späterer Reparatur.
+        const string tool="werk.brause";var v=Cell(true,out int site);  // ↳ Der Schuppen erhält eine echte Kühlzelle.
+        Good(v.Checkout(v.QuoteBasket([new(tool,1)])));Good(v.CollectGoods());  // ↳ Die Brause zählt erst nach Ankunft.
+        for(int i=0;i<5000&&v.Busy;i++)v.Advance(.1);Check(!v.Busy&&v.InStore(tool)==1,"Werkzeug abgeholt");  // ↳ Keine Bestellung als Werkzeug zählen.
+        v.S.Upkeep!.Tools=new(){[tool]=Valley.WearDue};v.S.Upkeep.Wear[site]=Valley.WearDue-1;  // ↳ Nur die Brause ist bereits fällig.
+        Check(v.ServiceOutlook() is {Today:.29m,Tomorrow:2.92m},"Nächste Nacht erreicht die leere Kühlung die Wartungsgrenze");  // ↳ Auch eine leere Zelle altert.
+        v.S.Upkeep.Wear[site]=Valley.WearFail-1;var raw=ValleyStore.Encode(v);var before=v.Forecast();  // ↳ Das nächste Altern löst einen Ausfall aus.
+        var plan=v.ServiceOutlook();var cell=plan.Lines.Single(x=>x.Site==site);  // ↳ Die Beträge werden je Anlage nur einmal summiert.
+        Check(plan is {Today:2.92m,Tomorrow:10.79m}&&cell is {Wear:99,Next:100,Due:2.63m,Later:10.50m}&&  // ↳ Der Aufschub ersetzt die Wartung durch eine Reparatur.
+            before.Fixed==v.Forecast().Fixed&&before.Low==v.Forecast().Low&&raw.SequenceEqual(ValleyStore.Encode(v)),"Freiwillige Wartung ist keine feste Zahlung");  // ↳ Keine Vormerkung beim Lesen.
+        decimal cash=v.F.Money;Good(v.Service(site));Check(!v.Service(site).Ok&&v.ServiceOutlook().Today==.29m,"Rest nach Wartung");  // ↳ Die Kühlausgabe verschwindet aus der Vorschau.
+        Good(v.ServiceTool(v.ToolService(tool)));v=Reload(v);  // ↳ Die Brause behält nach Laden keinen offenen Bedarf.
+        Check(v.F.Money==cash-plan.Today&&v.F.Log.Expense["Instandhaltung"]==plan.Today&&v.ServiceOutlook().Today==0,"Wartung beider Geräte auf den Cent");  // ↳ Eine Ausgabe je Auftrag im Tagesbuch.
+        var late=ValleyStore.Decode(raw);Good(late.Finish());late=Reload(late);cash=late.F.Money;  // ↳ Ohne Eingriff altert der Schuppen wie angekündigt.
+        Check(late.ServiceOutlook().Today==plan.Tomorrow&&late.Broken(site),"Folgetag mit Ausfall");  // ↳ Nur das Werkzeug bleibt beim gleichen Verschleiß.
+        Good(late.ServiceTool(late.ToolService(tool)));Good(late.Service(site));late=Reload(late);  // ↳ Beide Zahlungen in umgekehrter Reihenfolge.
+        Check(late.F.Money==cash-plan.Tomorrow&&late.F.Log.Expense["Instandhaltung"]==plan.Tomorrow&&late.S.Upkeep!.Repairs==1,"Reparatur statt doppelter Wartung");  // ↳ Buchungen und Kasse stimmen nach Laden.
+        foreach(int limit in new[]{0,1,2}){  // ↳ Begrenzte Summen und beide Zähler auch vor dem Kühlen prüfen.
+            var blocked=ValleyStore.Decode(raw);var state=blocked.S.Upkeep!;  // ↳ Für jede Grenze ein unabhängiger Stand.
+            if(limit==0)state.Spent=1_000_000_000m;else if(limit==1)state.Services=int.MaxValue;else{state.Repairs=int.MaxValue;state.Wear[site]=100;}  // ↳ Noch zulässige Werte vor der Buchung.
+            var image=ValleyStore.Encode(blocked);Check(!blocked.Service(site).Ok&&image.SequenceEqual(ValleyStore.Encode(blocked)),"Wartungsgrenze ohne Kassenabgang");  // ↳ Kein unladbarer Stand durch einen weiteren Auftrag.
+        }  // ↳ Ende der Grenzen.
+        var loaded=Cell(true,out int cooler);Good(loaded.ConfigureCold(cooler,2,2000));  // ↳ Eine tatsächlich laufende Intensivkühlung altert schneller als eine leere Zelle.
+        loaded.F.Bag["apple"][1]++;loaded.S.Lots.Add(new(loaded.F.Next++,"apple",1,1,loaded.F.Day,loaded.F.Day+Valley.ShelfLife("apple")-1));  // ↳ Eine echte Apfelcharge aus dem Haus.
+        Good(loaded.Send(loaded.PlanFreight(new(0,cooler,1))));for(int i=0;i<5000&&loaded.Busy;i++)loaded.Advance(.1);  // ↳ Erst nach der Umlagerung entsteht Kühlbedarf.
+        loaded.S.Upkeep!.Wear[cooler]=97;var night=loaded.CoolingPlan().Single();var projected=loaded.ServiceOutlook();  // ↳ Die Abnutzung hängt vom tatsächlichen Betrieb ab.
+        Check(night.Enabled&&projected.Tomorrow==10.50m&&loaded.ServiceOutlook().Today==2.63m,"Ausfall nur mit Intensivbetrieb");  // ↳ Ohne Kühlung reichte ein weiterer Punkt noch nicht aus.
+        Good(loaded.Finish());loaded=Reload(loaded);Check(loaded.Broken(cooler)&&loaded.ServiceOutlook().Today==projected.Tomorrow&&  // ↳ Der echte Morgen muss der Prognose entsprechen.
+            loaded.F.Reports[^1].Log.Expense.GetValueOrDefault("Kühlstrom")==night.Cost&&loaded.S.Upkeep!.Spent==0,"Nur Kühlstrom abgerechnet, Reparatur bleibt freiwillig");  // ↳ Keine vorweggenommene Zahlung.
+        var off=ValleyStore.Decode(raw);Good(off.SetUpkeepRule(false));Check(off.ServiceOutlook().Lines.Count==0&&!off.Service(site).Ok,"Keine Kosten bei deaktiviertem Verschleiß");  // ↳ Der gespeicherte Verschleiß allein löst nichts aus.
+        Console.WriteLine("OK WARTUNGSPLAN · 2,92 € heute oder 10,79 € morgen, Kühlzelle und Brause, echte Zahlungen, drei Buchungsgrenzen und Laden");  // ↳ Eigener Nachweis für die freiwillige Kostenplanung.
+    }  // ↳ Ende des Kostenvergleichs.
     public static void Run(){  // ↳ Definiert die Aktion Run
+        MaintenanceComparison();  // ↳ Echte Zahlungen bei beiden Zeitpunkten vergleichen.
         var off=Cell(false,out int id);  // ↳ Initialisiert off mit Cell(false,out int id)
         for(int i=0;i<30;i++)Good(off.Finish());  // ↳ Wiederholt den Schritt, solange i<30
         off=Reload(off);  // ↳ Setzt off auf Reload(off)
