@@ -1718,12 +1718,20 @@
       "supplement": [
         "Warumfragen-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "7eeced2ee90b6246c1a3f7ee54aa18b97727360eae22d40d9bafeb33d5bba68b",
+      "results": "627a08f8877943371aa5e48804946fb8fc7e246ae5853813451208e2d15c728e",
+      "supplement": [
+        "Stallpflege-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "7eeced2ee90b6246c1a3f7ee54aa18b97727360eae22d40d9bafeb33d5bba68b",
-  "results": "627a08f8877943371aa5e48804946fb8fc7e246ae5853813451208e2d15c728e",
+  "code": "b422c77a2849b7b35b037c5d35ddb9579828c9120e739e28d586104b380e0877",
+  "results": "cf7a04f3ea32e99d25769bb74a86c7a4760a19313bf6a61269e3d6930cf6740b",
   "supplement": [
-    "Stallpflege-Linux.txt"
+    "Fruchtformen-Linux.txt"
   ]
 }
