@@ -1686,12 +1686,36 @@
       "supplement": [
         "Gartenwind-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "c10eedc17c00f3d9ae3164f9f88047633df47ae520e987f7c1d5530b15f1b711",
+      "results": "fd970dc6faa2545a2d6c038aa7d942ef6fee4758e8dfbbdca318f71379d481c6",
+      "supplement": [
+        "Wetterstation-Linux.txt"
+      ]
+    },
+    {
+      "platform": "Linux",
+      "code": "b06dc29d405517f1322aabfbb50aac55d3368db44a5a4763d6d3ba9f2bfffb6b",
+      "results": "c2c0f04dba3c989bac35890ade1c59fa8199e2792baeb59f5d21790ad012bd1b",
+      "supplement": [
+        "Arbeitstoene-Linux.txt"
+      ]
+    },
+    {
+      "platform": "Linux",
+      "code": "7c0f1bf41dc2ea1c85dd297c9a58b5fb28d7ef842046dd13231396265e25afc7",
+      "results": "ef3900a82f0f0e96bd89aad44fde59b248518f84e0e2e4a993ea2b721610647c",
+      "supplement": [
+        "Hofuebergabe-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "c10eedc17c00f3d9ae3164f9f88047633df47ae520e987f7c1d5530b15f1b711",
-  "results": "fd970dc6faa2545a2d6c038aa7d942ef6fee4758e8dfbbdca318f71379d481c6",
+  "code": "3287bd96b23fc44c24856f85537fd751076e54bc38bbd02d08f08d147f73a7da",
+  "results": "d163601a019f1a3c75d43bb6858df7d2bfbd13b5778599a65f01317c21a9f42e",
   "supplement": [
-    "Wetterstation-Linux.txt"
+    "Warumfragen-Linux.txt"
   ]
 }

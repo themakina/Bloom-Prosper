@@ -257,7 +257,7 @@
 072.01|finance|Kein Modellauftrag|–
 072.02|finance|Kein Modellauftrag|–
 072.03|finance|Kein Modellauftrag|–
-072.04|finance|Geplant|–
+072.04|finance|Kein Modellauftrag|–
 080.01|dynamics|Aktion mit Modellwahl|dynamics.outing
 080.02|dynamics|Teilauskunft|dynamics.inspect
 080.03|economy|Aktion mit Modellwahl|economy.demand
@@ -433,7 +433,7 @@
 065.24|market|Kein Modellauftrag|–
 079.02|automation|Geplant|–
 024.08|priority|Geplant|–
-091.08|analytics|Geplant|–
+091.08|analytics|Kein Modellauftrag|–
 080.04|analytics|Geplant|–
 082.03|validation|Technische Anbindung|–
 086.03|enterprise|Geplant|–

@@ -45,6 +45,7 @@
 106|Client|native/Tal|FieldMap NatureRules SpecimenPage
 103 106 134 032 046 018|Client|native/Tal|NatureInspector
 072 007|Client|native/Tal|FinanceWindow
+072|Client|native/Tal|TakeoverPage
 047 018 021|Client|native/Tal|WaterLight
 047|Client|native/Tal|FishingWindow Waterfront
 064 133 134 136 065 070 094 066 038 043 044|Client|native/Tal|FreightWindow
@@ -98,6 +99,7 @@
 014 015 016 017 030 031 134 135 021 101 068|Clienttest|native/Tal|FreeBuildChecks
 100|Clienttest|native/Tal|CameraChecks
 090 094|Clienttest|native/Tal|ChronicleChecks
+072 090|Clienttest|native/Tal|TakeoverChecks
 090 094 038 064 066|Clienttest|native/Tal|ShowChecks
 038 032 136 134 024|Clienttest|native/Tal|BreedingChecks
 139|Clienttest|native/Tal|ContentChecks
@@ -123,6 +125,7 @@
 115 037|Kern|native/TalCore|ResourceRegister
 017 030|Kern|native/TalCore|Blueprints
 072 007|Kern|native/TalCore|Buyback Financing CropCover
+072 090|Kern|native/TalCore|FarmTakeover
 065 066|Kern|native/TalCore|BuyerChoice SalesRoutes
 090 094 038 064|Kern|native/TalCore|Chronicle
 090 094|Kern|native/TalCore|Ehrungen.psv FarmFocus
@@ -197,6 +200,7 @@
 117|Kerntest|native/TalTests|FarmSeasons GardenYears LogisticsMatrix
 117 071 094|Kerntest|native/TalTests|BalanceTrials
 072 007|Kerntest|native/TalTests|FinanceTests
+072 090|Kerntest|native/TalTests|TakeoverTests
 047|Kerntest|native/TalTests|FishingTests
 050 051 053|Kerntest|native/TalTests|FlockTests CoopGearTests
 024|Kerntest|native/TalTests|GardenRunTests
@@ -372,9 +376,10 @@
 066 071 106 115|Kern|native/TalCore|Deals
 066 106 115 071 079 031|Kerntest|native/TalTests|DealTests
 091|Kern|native/TalCore|BedCauses
-091|Kerntest|native/TalTests|CauseTests
-091 106|Client|native/Tal|CausesWindow
-091|Clienttest|native/Tal|CausesChecks
+091 106 066 094 025 042 071|Kern|native/TalCore|FarmQuestions
+091|Kerntest|native/TalTests|CauseTests QuestionTests
+091 106|Client|native/Tal|CausesWindow QuestionsWindow
+091|Clienttest|native/Tal|CausesChecks QuestionChecks
 015 016 017 140|Kern|native/TalCore|CircularWalk FreeTrace
 015 016|Kern|native/TalCore|FenceTrace
 015 016 017 140|Client|native/Tal|FreeLanes

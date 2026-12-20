@@ -7,8 +7,9 @@ Quelle: docs/Hofgarten/Abhaengigkeiten.psv. Erzeugte Übersicht: docs/Hofgarten/
                                                              Rückgabe 1 bei jeder Abweichung)
   python3 -B native/Tools/abhaengigkeiten.py --schreiben     Übersicht aus der Quelle neu schreiben, danach prüfen
   python3 -B native/Tools/abhaengigkeiten.py --online        neueste stabile Versionen an den offiziellen Quellen
-                                                             abfragen und mit dem Register vergleichen; nur Bericht,
-                                                             mit --streng Rückgabe 1 bei einer Abweichung
+                                                             abfragen und mit dem Register vergleichen, dazu die
+                                                             mitgelieferten Lizenzhinweise von Godot und .NET; nur
+                                                             Bericht, mit --streng Rückgabe 1 bei einer Abweichung
   python3 -B native/Tools/abhaengigkeiten.py --sperrdateien  NuGet-Sperrdateien nach einem Paketwechsel neu erzeugen
                                                              (braucht das .NET SDK aus global.json im PATH)
   python3 -B native/Tools/abhaengigkeiten.py --wert godot    festgelegte Version einer Zeile ausgeben
@@ -38,6 +39,14 @@ BIN_PATH = re.compile(r'bin/(?:Release|Debug)/(net\d+\.\d+)/')  # ↳ Setzt BIN_
 GODOT_PACKAGES = ('GodotSharp', 'GodotSharpEditor', 'Godot.SourceGenerators')  # ↳ Setzt GODOT_PACKAGES auf ('GodotSharp'…
 EXPORT_RID = 'win-x64'  # ↳ Setzt EXPORT_RID auf 'win-x64'
 AGENT = {'User-Agent': 'Bloom-Prosper-Abhaengigkeiten'}  # ↳ Setzt AGENT auf {'User-Agent':…
+# Lizenzhinweise, die Build-Weitental.ps1 aus native/Licenses ins Windows-Paket legt, je Registerzeile mit der
+# offiziellen Quelle zur festgelegten Version. Das Laufzeitpaket von .NET liefert dieselben Texte mit CRLF.
+NOTICES = {  # ↳ Ordnet jeder ausgelieferten Komponente ihre Hinweisdateien und deren Quelle zu.
+    'godot': (('native/Licenses/Godot-COPYRIGHT.txt', 'https://raw.githubusercontent.com/godotengine/godot/{v}-stable/COPYRIGHT.txt'),  # ↳ Drittanbieter der Engine im Exportvorlagen-Stand.
+              ('native/Licenses/Godot-LICENSE.txt', 'https://raw.githubusercontent.com/godotengine/godot/{v}-stable/LICENSE.txt')),  # ↳ MIT-Lizenz der Engine.
+    'dotnet-laufzeit': (('native/Licenses/Dotnet-THIRD-PARTY-NOTICES.txt', 'https://raw.githubusercontent.com/dotnet/runtime/v{v}/THIRD-PARTY-NOTICES.TXT'),  # ↳ Drittanbieter der mitgelieferten Laufzeit.
+                        ('native/Licenses/Dotnet-LICENSE.txt', 'https://raw.githubusercontent.com/dotnet/runtime/v{v}/LICENSE.TXT')),  # ↳ MIT-Lizenz der Laufzeit.
+}  # ↳ Schließt die Zuordnung der Lizenzhinweise.
 
 
 def anchor(title):  # ↳ Definiert die Funktion anchor
@@ -250,11 +259,15 @@ def render(rows):  # ↳ Definiert die Funktion render
             'Der Prüflauf (einzelnachweis.sh) und die Prüfpipeline auf GitHub rufen es auf.',  # ↳ Ergänzt render um 'Der Prüflauf (einzelnachweis.sh)…
             '- `--online` fragt die offiziellen Quellen ab (NuGet, npm, nodejs.org, Releaseindex von .NET, Git-Tags '  # ↳ Ergänzt render um '- `--online` fragt die offiziellen…
             'der Projekte) und meldet neuere stabile Versionen. Bei GitHub-Aktionen prüft es zusätzlich, ob der Tag '  # ↳ Ergänzt render um 'der Projekte) und meldet neuere…
-            'noch auf den festgelegten Commit zeigt. Es ändert nichts.',  # ↳ Ergänzt render um 'noch auf den festgelegten Commit…
+            'noch auf den festgelegten Commit zeigt. Für Godot und die .NET-Laufzeit vergleicht es die Lizenzhinweise '  # ↳ Beschreibt den Abgleich der ausgelieferten Hinweise.
+            'unter native/Licenses, die ins Windows-Paket kommen, mit den Dateien der festgelegten Version. Es ändert '  # ↳ Nennt Ort und Maßstab des Vergleichs.
+            'nichts.',  # ↳ Hält fest, dass der Abgleich nur berichtet.
             '- Versionswechsel: neue Version an der offiziellen Quelle prüfen, keine Vorab-, Beta- oder '  # ↳ Ergänzt render um '- Versionswechsel: neue Version an…
             'Nightly-Versionen. Dann alle Stellen unter „Festgelegt in“ ändern, die Registerzeile anpassen '  # ↳ Ergänzt render um 'Nightly-Versionen. Dann alle…
             '(Festgelegt, Neueste stabile Version, Geprüft am, Stand), bei NuGet-Paketen `--sperrdateien` und zuletzt '  # ↳ Ergänzt render um '(Festgelegt, Neueste stabile…
-            '`--schreiben`. Betrifft der Wechsel das Spiel, folgt ein eigener Prüflauf.',  # ↳ Ergänzt render um '`--schreiben`. Betrifft der…
+            '`--schreiben`. Bei Godot und der .NET-Laufzeit die Lizenzhinweise unter native/Licenses aus der neuen '  # ↳ Verlangt neue Hinweise mit jedem Wechsel der ausgelieferten Komponenten.
+            'Version übernehmen, bei .NET aus dem Laufzeitpaket Microsoft.NETCore.App.Runtime.win-x64. Betrifft der '  # ↳ Nennt die Quelle der .NET-Hinweise im Paket.
+            'Wechsel das Spiel, folgt ein eigener Prüflauf.',  # ↳ Verweist auf den Prüflauf bei Spieländerungen.
             '- Neue Abhängigkeit nur mit tatsächlichem Nutzen und mit vollständiger Zeile. NuGet-Pakete bekommen '  # ↳ Ergänzt render um '- Neue Abhängigkeit nur mit…
             'Sperrdateien, npm-Pakete ein package.json mit package-lock.json. Die Python-Werkzeuge bleiben bei der '  # ↳ Ergänzt render um 'Sperrdateien, npm-Pakete ein…
             'Standardbibliothek, solange kein externes Paket nötig ist.',  # ↳ Ergänzt render um 'Standardbibliothek, solange kein…
@@ -284,8 +297,32 @@ def check():  # ↳ Definiert die Funktion check
 
 
 def fetch(url):  # ↳ Definiert die Funktion fetch
+    return json.loads(fetch_raw(url))  # ↳ Liest die Antwort als JSON.
+
+
+def fetch_raw(url):  # ↳ Lädt eine Datei unverändert, etwa einen Lizenzhinweis.
     with urllib.request.urlopen(urllib.request.Request(url, headers=AGENT), timeout=60) as response:  # ↳ Begrenzt die Lebensdauer von urllib.request.urlopen(urllib.request.Request(ur…
-        return json.loads(response.read())  # ↳ Liefert json.loads(response.read())
+        return response.read()  # ↳ Liefert die Bytes der Antwort.
+
+
+def notices(row):  # ↳ Vergleicht die ausgelieferten Lizenzhinweise einer Zeile mit ihrer Quelle.
+    """Ausgelieferte Lizenzhinweise einer Registerzeile gegen die Quelle zur festgelegten Version, Rückgabe: Abweichungen."""  # ↳ Erklärt Zweck und Rückgabe.
+    differences = 0  # ↳ Zählt fehlende Quellen und abweichende Texte.
+    for path, url in NOTICES.get(row['key'], ()):  # ↳ Prüft jede Hinweisdatei der Komponente.
+        source = expand(url, row)  # ↳ Setzt die festgelegte Version in die Adresse ein.
+        try:  # ↳ Beginnt einen Abschnitt mit Fehlerbehandlung.
+            # Zeilenenden zählen nicht: Das Repository von .NET speichert LF, das Laufzeitpaket CRLF.
+            same = fetch_raw(source).replace(b'\r\n', b'\n') == (ROOT / path).read_bytes().replace(b'\r\n', b'\n')  # ↳ Vergleicht den Text ohne Zeilenenden.
+        except OSError as error:  # ↳ Behandelt fehlende Datei oder Quelle als Abweichung.
+            print(f"{'':16} Lizenzhinweis {path} nicht prüfbar: {error}")  # ↳ Nennt Datei und Fehler.
+            differences += 1  # ↳ Zählt die ungeprüfte Datei mit.
+            continue  # ↳ Springt zum nächsten Durchlauf.
+        if same:  # ↳ Prüft die Bedingung same
+            print(f"{'':16} Lizenzhinweis {path} wie in {version_of(row)}")  # ↳ Bestätigt den Stand der festgelegten Version.
+        else:  # ↳ Verarbeitet den übrigen Fall.
+            print(f"{'':16} Lizenzhinweis {path} weicht von {source} ab, Text von dort übernehmen")  # ↳ Nennt die Quelle für die Aktualisierung.
+            differences += 1  # ↳ Zählt den veralteten Hinweis.
+    return differences  # ↳ Liefert die Zahl der Abweichungen.
 
 
 def key(version):  # ↳ Definiert die Funktion key
@@ -366,6 +403,7 @@ def online(strict):  # ↳ Definiert die Funktion online
             else:  # ↳ Verarbeitet den übrigen Fall.
                 verdict += f' · Tag v{version} zeigt auf den festgelegten Commit'  # ↳ Aktualisiert verdict über += mit f' · Tag v{version} zeigt auf den festgelegten…
         print(f"{r['key']:16} festgelegt {version:10} neueste {found:12} {verdict}")  # ↳ Gibt f"{r['key']:16} festgelegt {version:10} neueste… aus.
+        differences += notices(r)  # ↳ Prüft die ausgelieferten Lizenzhinweise der festgelegten Version.
     print(('ABWEICHUNG' if differences else 'OK') + f' Online-Abgleich · {len(rows)} Einträge · {differences} Abweichungen')  # ↳ Gibt 'ABWEICHUNG' if differences else 'OK') + f'… aus.
     return 1 if strict and differences else 0  # ↳ Liefert 1 if strict and differences else 0
 
