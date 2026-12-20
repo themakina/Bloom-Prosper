@@ -79,7 +79,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         }  // ↳ Ende von Zählschleife
         return points.ToArray();  // ↳ Liefert ein Array aus points
     }  // ↳ Ende der Bildmessung.
-    static int RoadChanges(Color[] a,Color[] b)=>a.Zip(b,(x,y)=>Math.Max(Math.Abs(x.R-y.R),Math.Max(Math.Abs(x.G-y.G),Math.Abs(x.B-y.B))))  // ↳ Stärkste Farbänderung pro Messpunkt.
+    static int PixelChanges(Color[] a,Color[] b)=>a.Zip(b,(x,y)=>Math.Max(Math.Abs(x.R-y.R),Math.Max(Math.Abs(x.G-y.G),Math.Abs(x.B-y.B))))  // ↳ Stärkste Farbänderung pro Messpunkt.
         .Count(d=>d>8f/255);  // ↳ Dieselbe Schwelle wie beim bisherigen Vergleich der Freilandfeuchte.
 
     IEnumerable<int> RoadImageChecks(){  // ↳ Kontrollierter Bildvergleich am festen Pflaster unter demselben Himmel.
@@ -102,10 +102,56 @@ public partial class Main  // ↳ Definiert die Klasse Main
                 (layer==null?film==default:layer.Value.Ice>0?film.Ice>film.Liquid:film.Liquid>film.Ice),"Kamera oder Wegfilm weicht ab");  // ↳ Dominierende Phase auch während der ersten Tagesstunden verlangen.
             shots.Add(SampleRoad(centre));  // ↳ Nur tatsächlich gerenderte Farben auswerten.
         }  // ↳ Kein Versuchsstand wird gespeichert.
-        int wet=RoadChanges(shots[0],shots[1]),ice=RoadChanges(shots[1],shots[2]),drift=RoadChanges(shots[0],shots[3]);  // ↳ Bewegungen außerhalb des Films durch eine trockene Gegenmessung abschätzen.
+        int wet=PixelChanges(shots[0],shots[1]),ice=PixelChanges(shots[1],shots[2]),drift=PixelChanges(shots[0],shots[3]);  // ↳ Bewegungen außerhalb des Films durch eine trockene Gegenmessung abschätzen.
         Must(wet>drift&&ice>drift,$"Kein eindeutiger Wegfilm · Wasser {wet}, Eis {ice}, Kontrolle {drift}");  // ↳ Bei unklarer Bildänderung die Prüfung stoppen.
         GD.Print($"OK WEGBILD · {shots[0].Length} Punkte, trocken zu Wasser {wet}, Wasser zu Eis {ice}, trocken zu trocken {drift} über 8/255, feste Kamera und Himmelsspiegelung");  // ↳ Echte Messwerte für den eingesetzten Renderpfad melden.
     }  // ↳ Ende der kontrollierten Bildprobe.
+
+    IEnumerable<int> SkyFogChecks(){  // ↳ Den sichtbaren Himmelsnebel und die Beleuchtung aus der Himmelskarte getrennt abnehmen.
+        Must(DisplayServer.GetName()!="headless"&&RenderingServer.GetCurrentRenderingMethod()=="gl_compatibility","Himmelsnebel braucht Compatibility mit Bildausgabe");  // ↳ Forward+ benutzt einen anderen Nebelpfad.
+        var farm=Valley.Create(263);farm.F.Minutes=720;farm.F.Weather="sun";  // ↳ Gleiches Licht für alle drei Messungen am Mittag.
+        LoadWorld(farm);SwitchPhoto();  // ↳ Nur die isolierte Bildprobe erhält die Messgeometrie.
+        Graphics.Preset(0);Graphics.Select((int)VisualSettings.Key.Lighting,1);Graphics.Select((int)VisualSettings.Key.Reflections,1);  // ↳ Himmel und Spiegelungen ohne bewegtes Wolkenband oder Weichzeichner.
+        Graphics.Apply(GetViewport(),true);World.ApplyVisuals(Graphics);  // ↳ Den regulären Spielshader für das Himmelslicht benutzen.
+        var env=World.GetChildren().OfType<WorldEnvironment>().Single().Environment;  // ↳ Die tatsächliche Umgebung der Spielwelt prüfen.
+        var original=env.Sky;float fog=env.FogSkyAffect;  // ↳ Für die Gegenprobe nur die Anwendung des Nebels am Himmel ändern.
+        Must(env.FogEnabled&&Mathf.IsEqualApprox(fog,.38f)&&World.ReflectedSky,"Nebel oder Himmelskarte nicht aktiv");  // ↳ Der Messwert muss zur echten Einstellung des Spiels gehören.
+        const uint layer=1u<<19;var eye=World.Eye;var view=eye.CullMask;  // ↳ Eigene Prüfebene außerhalb der regulären Hofobjekte.
+        var sun=World.GetChildren().OfType<DirectionalLight3D>().Single();var lit=sun.LightCullMask;  // ↳ Die Kugel soll das reflektierte Himmelslicht zeigen.
+        var pose=new Transform3D(Basis.Identity,new Vector3(0,25,0));  // ↳ Ruhender Blick über dem Hof zum gleichen Horizont.
+        var sphere=new MeshInstance3D{Layers=layer,Mesh=new SphereMesh{Radius=.55f,Height=1.1f},  // ↳ Eine spiegelnde Kugel in der Mitte der Kamera empfängt das indirekte Licht.
+            MaterialOverride=new StandardMaterial3D{Metallic=1,Roughness=.12f,AlbedoColor=Colors.White},  // ↳ Kein Eigenleuchten und keine vorgegebene Spiegeltextur.
+            CastShadow=GeometryInstance3D.ShadowCastingSetting.Off};  // ↳ Die Messkugel wirft keine Schatten auf den Hof.
+        var before=ValleyStore.Encode(V);var sky=new List<Color[]>();var metal=new List<Color[]>();  // ↳ Bildausschnitte und unveränderten Hof kontrollieren.
+        try{  // ↳ Den Aufbau auch bei einem fehlgeschlagenen Bildvergleich entfernen.
+            marketView=pose;eye.CullMask=layer;sun.LightCullMask=lit&~layer;  // ↳ Das direkte Sonnenlicht darf die Spiegelmessung nicht überlagern.
+            World.AddChild(sphere);sphere.GlobalPosition=pose.Origin+Vector3.Forward*3;  // ↳ Drei Meter vor der Kamera bleibt ein zusammenhängender Himmelsstreifen darüber.
+            foreach(var (minute,amount) in new[]{(720,0f),(720,fog),(720,0f),(60,0f)}){  // ↳ Klar, mit Himmelsnebel, wieder klar und als Lichtkontrolle die Nacht.
+                V.F.Minutes=minute;env.FogSkyAffect=amount;  // ↳ Der Bodennebel und alle anderen Einstellungen bleiben gleich.
+                using var fresh=new Sky{SkyMaterial=original.SkyMaterial,RadianceSize=original.RadianceSize,ProcessMode=Sky.ProcessModeEnum.Quality};  // ↳ Für jeden Durchgang eine vollständige neue Lichtkarte statt der zuletzt berechneten verwenden.
+                env.Sky=fresh;  // ↳ Auch bei unveränderter Sonne eine neue Spiegelung erzwingen.
+                for(int i=0;i<4;i++)yield return 0;  // ↳ Den Durchgang für die Lichtkarte und danach das sichtbare Bild abschließen.
+                Must(pose.IsEqualApprox(eye.GlobalTransform)&&env.FogSkyAffect==amount&&eye.IsPositionInFrustum(sphere.GlobalPosition),"Messaufbau des Himmels verändert");  // ↳ Die beiden Stichproben brauchen eine feste Projektion.
+                using var image=GetViewport().GetTexture().GetImage();  // ↳ Nur echte Bildpunkte des laufenden Renderers lesen.
+                int w=image.GetWidth(),h=image.GetHeight();  // ↳ Auflösung und Skalierung dürfen die Messorte nicht verschieben.
+                var scale=new Vector2(w,h)/GetViewport().GetVisibleRect().Size;  // ↳ Die Kugel in die sichtbare Bildauflösung projizieren.
+                var centre=eye.UnprojectPosition(sphere.GlobalPosition)*scale;  // ↳ Bildschirmposition des Kugelmittelpunkts.
+                float radius=centre.DistanceTo(eye.UnprojectPosition(sphere.GlobalPosition+Vector3.Right*.55f)*scale);  // ↳ Den abgetasteten Kreis sicher innerhalb der Silhouette halten.
+                Must(radius>=12&&centre.Y-radius>h*.18f,"Kugel oder Himmelsstreifen zu klein");  // ↳ Fehlende Auflösung darf die Gegenprobe nicht verdecken.
+                Color[] Band(Vector2 at,float half)=>Enumerable.Range(-10,21).SelectMany(y=>Enumerable.Range(-10,21)  // ↳ Zwei feste Raster mit jeweils 441 Messpunkten.
+                    .Select(x=>image.GetPixel((int)(at.X+x*half*.1f),(int)(at.Y+y*half*.1f)))).ToArray();  // ↳ Nur innerhalb der gewählten Fläche messen.
+                sky.Add(Band(new(w*.5f,h*.1f),h*.06f));metal.Add(Band(centre,radius*.62f));  // ↳ Das innere Quadrat der Kugel enthält keine Hintergrundpixel.
+                env.Sky=original;  // ↳ Die temporäre Strahlungskarte vor dem Freigeben aus der Szene nehmen.
+            }  // ↳ Beide Bildbereiche unter vier kontrollierten Bedingungen erfasst.
+        }finally{  // ↳ Die Messung muss ohne dauerhafte Änderungen enden.
+            V.F.Minutes=720;env.Sky=original;env.FogSkyAffect=fog;eye.CullMask=view;sun.LightCullMask=lit;marketView=null;sphere.Free();  // ↳ Einstellungen, Tageszeit und Szene zurücksetzen.
+        }  // ↳ Der Hof bleibt auch bei fehlender Bildausgabe geschützt.
+        int visible=PixelChanges(sky[0],sky[1]),drift=PixelChanges(sky[0],sky[2]);  // ↳ Die Gegenmessung ohne Nebel begrenzt falsche Farbänderungen.
+        int leak=PixelChanges(metal[0],metal[1]),night=PixelChanges(metal[0],metal[3]);  // ↳ Bei anderem Sonnenstand muss die Spiegelung tatsächlich reagieren.
+        Must(visible>sky[0].Length/4&&drift==0&&leak==0&&night>metal[0].Length/4&&before.SequenceEqual(ValleyStore.Encode(V)),  // ↳ Sichtbarer Nebel, unverändertes Spiegellicht und eine funktionierende Messfläche.
+            $"Himmelsnebel · sichtbar {visible}, Kontrolle {drift}, Spiegel {leak}, Nacht {night}");  // ↳ Die Einzelwerte auch bei einer Abweichung nennen.
+        GD.Print($"OK HIMMELSNEBEL · Compatibility, je {sky[0].Length} Punkte über 8/255, 0 auf 38 % am Himmel {visible}, Kontrolle {drift}, Spiegel {leak}, Tag zu Nacht im Spiegel {night}");  // ↳ Das Ergebnis betrifft nur den geprüften Renderer.
+    }  // ↳ Keine Aussage zur Leistung einer Grafikkarte.
 
     IEnumerable<int> GardenLightChecks()  // ↳ Definiert GardenLightChecks mit Rückgabetyp IEnumerable<int>
     {  // ↳ Beginn von GardenLightChecks
@@ -147,7 +193,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         V.S.Water.OpenGround=0;  // ↳ Setzt V.S.Water.OpenGround auf 0
         for(int i=0;i<5;i++)yield return 0;  // ↳ Wiederholt den Schritt, solange i<5
         var dry=SampleRoad(centre);  // ↳ Bei trockenem Boden dieselbe Messstrecke verwenden.
-        int changed=RoadChanges(wet,dry);  // ↳ Unveränderte Schwelle auf den gemeinsamen Messpunkten anwenden.
+        int changed=PixelChanges(wet,dry);  // ↳ Unveränderte Schwelle auf den gemeinsamen Messpunkten anwenden.
         Must(changed>0,"Kein Unterschied zwischen feuchtem und trockenem Weg");  // ↳ Prüft „Kein Unterschied zwischen feuchtem und trockenem Weg“
         GD.Print($"OK WEGLICHT · {changed}/{wet.Length} Messpunkte über 8/255 · 75 und 0 % Freilandfeuchte");  // ↳ Gibt $"OK WEGLICHT · {changed}/{wet… aus
         V.S.Water.OpenGround=75;  // ↳ Setzt V.S.Water.OpenGround auf 75
@@ -255,6 +301,11 @@ public partial class Main  // ↳ Definiert die Klasse Main
     IEnumerable<int> VisualBenchmark()  // ↳ Definiert VisualBenchmark mit Rückgabetyp IEnumerable<int>
     {  // ↳ Beginn von VisualBenchmark
         Must(Testing && profiling, "Isolierter Vergleich");  // ↳ Prüft „Isolierter Vergleich“
+        if(OS.GetCmdlineUserArgs().Contains("--himmelsnebel")){  // ↳ Eigener Bildvergleich für den in Compatibility verwendeten Himmelsnebel.
+            Must(!OS.GetCmdlineUserArgs().Any(a=>a is "--wegfilm" or "--bodenfahrt" or "--tal-fahrten" or "--tal-wechsel" or "--tal-geometrie"),"Himmelsnebel einzeln anfordern");  // ↳ Andere Messaufträge nicht still überspringen.
+            foreach(var frame in SkyFogChecks())yield return frame;  // ↳ Himmelsfarbe und indirekte Beleuchtung getrennt abtasten.
+            yield break;  // ↳ Der Vergleich ersetzt keine Bildzeitmessung.
+        }  // ↳ Vorhandene Aufrufe bleiben unverändert.
         if(OS.GetCmdlineUserArgs().Contains("--wegfilm")){  // ↳ Eigener kurzer Einzelaufruf ohne den normalen Leistungsbericht.
             Must(!OS.GetCmdlineUserArgs().Any(a=>a is "--bodenfahrt" or "--tal-fahrten" or "--tal-wechsel" or "--tal-geometrie"),"Wegfilm einzeln anfordern");  // ↳ Keine andere angeforderte Untersuchung verdrängen.
             foreach(var frame in RoadImageChecks())yield return frame;  // ↳ Das echte Bild am ruhenden Weg untersuchen.
