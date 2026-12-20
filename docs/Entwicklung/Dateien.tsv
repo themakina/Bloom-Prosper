@@ -91,7 +91,8 @@ docs/Hofgarten/KI.tsv	Erzeugt	Funktionsregister	–	–	UTF-8	–
 docs/Hofgarten/Kartenbedarf.tsv	Erzeugt	Funktionsregister	–	–	UTF-8	–
 docs/Hofgarten/Konflikte.psv	Quelle	Funktionsregister	–	–	UTF-8	–
 docs/Hofgarten/Methoden-1.3.0.0.tsv	Erzeugt	Funktionsregister	–	–	UTF-8	–
-docs/Hofgarten/Methoden-1.4.0.0.tsv	Erzeugt	Funktionsregister	–	–	UTF-8	–
+docs/Hofgarten/Methoden-1.4.0.0.tsv	Erzeugt	Funktionsregister	–	–	UTF-8	docs/Hofgarten/Methoden-1.5.0.0.tsv
+docs/Hofgarten/Methoden-1.5.0.0.tsv	Erzeugt	Funktionsregister	–	–	UTF-8	docs/Hofgarten/Methoden-1.4.0.0.tsv
 docs/Hofgarten/Migration.psv	Quelle	Funktionsregister	–	–	UTF-8	–
 docs/Hofgarten/Module.tsv	Erzeugt	Funktionsregister	–	–	UTF-8	–
 docs/Hofgarten/Nachweise.psv	Quelle	Funktionsregister	–	–	UTF-8	–
@@ -120,6 +121,7 @@ docs/Weitental2/Betriebsvergleich.html	Erzeugt	Spielhilfe und Fachtexte	–	–	
 docs/Weitental2/FRISCHE.md	Quelle	Spielhilfe und Fachtexte	–	–	UTF-8	–
 docs/Weitental2/Freigaben/Windows-1.3.0.0.txt	Quelle	Spielhilfe und Fachtexte	–	–	UTF-8	–
 docs/Weitental2/Freigaben/Windows-1.4.0.0.txt	Quelle	Spielhilfe und Fachtexte	–	–	UTF-8	–
+docs/Weitental2/Freigaben/Windows-1.5.0.0.txt	Quelle	Spielhilfe und Fachtexte	–	–	UTF-8	–
 docs/Weitental2/GESTALTUNG.md	Quelle	Spielhilfe und Fachtexte	–	–	UTF-8	–
 docs/Weitental2/GRAFIK.md	Quelle	Spielhilfe und Fachtexte	–	–	UTF-8	–
 docs/Weitental2/Konzept-Sommermorgen.png	Ressource	Spielhilfe und Fachtexte	–	–	Dateikennung	–
@@ -262,6 +264,7 @@ docs/Weitental2/Tests31/Betriebsuebersicht-Linux.txt	Referenz	Prüfprotokoll und
 docs/Weitental2/Tests31/Bloom-Core.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Bodenfeuchte-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Build-und-Spieltests.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Capsicum-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Chronik-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Dezimalumrechnung-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Dorfkarte-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
@@ -285,6 +288,7 @@ docs/Weitental2/Tests31/Freigabe-1.2-Linux.txt	Referenz	Prüfprotokoll und Messd
 docs/Weitental2/Tests31/Freigabe-1.3-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Freigabe-1.4-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Freigabe-1.4b-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Freigabe-1.5-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Freigabe-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Frosthinweis-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Frostregel-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
@@ -349,6 +353,7 @@ docs/Weitental2/Tests31/Kochplan-Linux.txt	Referenz	Prüfprotokoll und Messdaten
 docs/Weitental2/Tests31/Kompostwege-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Kuehlstrom-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Kuehlwartung-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Kuerbissaat-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Kulturvielfalt-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Lagerregel-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Landpreis-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
@@ -1648,6 +1653,7 @@ native/TalTests/Bildvergleich.ps1	Quelle	Kernproben und Windows-Paket	Messwerkze
 native/TalTests/BotanyTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-035 BP-036	Quelltext	–
 native/TalTests/BreedingTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-038 BP-032 BP-089 BP-066 BP-136 BP-024 BP-134 BP-031	Quelltext	–
 native/TalTests/Build-Weitental.ps1	Quelle	Kernproben und Windows-Paket	Paketprüfung	BP-118	Quelltext	–
+native/TalTests/CapsicumTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-035 BP-036 BP-032 BP-070 BP-103	Quelltext	–
 native/TalTests/CauseTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-091	Quelltext	–
 native/TalTests/ChainTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-103 BP-042 BP-032 BP-066 BP-091 BP-006 BP-115	Quelltext	–
 native/TalTests/ChairFinishTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-018 BP-021 BP-101 BP-115 BP-134 BP-014 BP-046	Quelltext	–
@@ -1711,6 +1717,7 @@ native/TalTests/OverviewTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP
 native/TalTests/PaletteTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-130	Quelltext	–
 native/TalTests/PlacementTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-014	Quelltext	–
 native/TalTests/PlayTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-032	Quelltext	–
+native/TalTests/PollinationTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-038 BP-032 BP-035 BP-005 BP-063	Quelltext	–
 native/TalTests/PrecisionTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-130	Quelltext	–
 native/TalTests/PriceGuard.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-122 BP-115 BP-065 BP-069 BP-072 BP-066 BP-106	Quelltext	–
 native/TalTests/PriceTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-069 BP-064 BP-066 BP-115 BP-065 BP-086	Quelltext	–

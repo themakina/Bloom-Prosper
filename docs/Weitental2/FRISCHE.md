@@ -52,7 +52,7 @@ Unter **Ausruhen → Nachtvorschau** siehst du den heutigen Ablauf, die Wirkung 
 | Schuppen mit einem Feld | **85 €** für Lagerraum mit Platz für eine Kühlzelle |
 | Kühlzelle je Feld | **52,50 €** für bis zu zwölf gekühlte Portionen |
 | Solardach je Schuppen | **69,50 €** für eigenen Strom je nach Wetter und Saison. Überschuss lässt sich nicht verkaufen. |
-| Batteriespeicher je Solardach · **In Entwicklung** | **39,50 €** für bis zu 2,40 kWh [Stromreserve](#wann-lohnt-sich-die-stromreserve) |
+| Batteriespeicher je Solardach | **39,50 €** für bis zu 2,40 kWh [Stromreserve](#wann-lohnt-sich-die-stromreserve) |
 
 Stelle die Leistung und das Tageslimit am Schuppen ein. Drei Kühlpunkte bringen einen weiteren Tag. Die sparsame Stufe gibt einen Punkt je aktiver Nacht, die intensive zwei. Die Verlängerung ist auf die anfängliche Lagerdauer und höchstens zehn Tage begrenzt. Ohne genügende Kasse oder über dem Limit bleibt die Zelle für diesen Tag aus. Für Küche und Stand bringst du Vorräte wieder ins Haus. Eine Tour zu den Haushalten kann direkt am Schuppen starten.
 
@@ -60,7 +60,7 @@ Die Sammelbox fasst 16 ausgeschiedene Portionen. Je vier Reste und zwei Liter Wa
 
 ## Kühlstufen vergleichen und Platz schaffen
 
-> **In Entwicklung** · Wähle unter **Kühltechnik** den Schuppen und öffne **Betrieb → Stufen vergleichen**. Eine fehlende Zelle kannst du unter **Ausbau & Wartung** einbauen. **Solarstrom** bündelt das Dach, den Speicher und den voraussichtlichen Netzbezug.
+Wähle unter **Kühltechnik** den Schuppen und öffne **Betrieb → Stufen vergleichen**. Eine fehlende Zelle kannst du unter **Ausbau & Wartung** einbauen. **Solarstrom** bündelt das Dach, den Speicher und den voraussichtlichen Netzbezug.
 
 Unter **Lieferungen → Kühltechnik → Stufen vergleichen** kannst du ermitteln, was deine Ware über Nacht kostet. Mit zwei Kühlpunkten reicht eine sparsame Nacht für einen weiteren Tag. Mit einem Punkt ist die intensive Stufe dafür nötig. Nach Erreichen der produktabhängigen Obergrenze gewinnt die Ware keine weiteren Tage.
 
@@ -69,8 +69,6 @@ Unter **Lieferungen → Kühltechnik → Stufen vergleichen** kannst du ermittel
 **Andere Touren** · Ist das Ziel voll, kannst du eine andere Zelle prüfen, Ware an den Hof zurückholen oder direkt an Haushalte verkaufen. Der direkte Verkauf braucht passenden Bedarf und Kaufkraft. Die Auswahl zeigt höchstens drei fahrbare Vorschläge. Eine Änderung der Charge ist als automatische Auswahl erkennbar. Kontrolliere die tatsächlichen Chargen im Ladeschein. Vor dem Start kannst du den früheren Entwurf wieder laden.
 
 ## Wann lohnt sich die Stromreserve?
-
-> **In Entwicklung** · Der Batteriespeicher ist im Windows-Paket 1.4.0.0 noch nicht enthalten.
 
 Ist deine Kühlzelle heute fast leer und steht morgen eine große Ernte an? Mit einem Speicher kannst du überschüssigen Strom vom Solardach für die nächste Kühlung am selben Schuppen aufheben.
 
@@ -104,8 +102,6 @@ Unter **Anlagen** findest du den Batteriespeicher beim Schuppen. Vergleiche den 
 **Vor dem Rückbau** · Entfernst du die Kühltechnik, verlierst du auch Solardach, Speicher und Ladung. Du bekommst den Kaufpreis nicht zurück.
 
 ## Wie erreicht die Regenstation entfernte Beete?
-
-> **In Entwicklung** · Der erweiterte Gießkreis ist im Windows-Paket 1.4.0.0 noch nicht enthalten.
 
 Bis **6 m** braucht die Station keinen Strom. Steht ein Beet weiter weg, kannst du die [Solarreserve eines Schuppens](#wann-lohnt-sich-die-stromreserve) mit der Regenstation teilen.
 
