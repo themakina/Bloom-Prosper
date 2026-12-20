@@ -280,7 +280,7 @@ Der [Katalogbestand](docs/BloomContent/README.md) trennt erfasste Karten von ihr
 4. Die Floristik mit Lavendel und Sonnenblumen um Rosen und Lilien mit eigenen Blütenformen erweitern (BP-035.04). Haltbarkeit pro Stiel, Kühlung und Verkauf verbinden.
 5. Imkerei mit Bienenvolk, Tracht, Bestäubung, Honig, Wachs und Kerzen (BP-052.01).
 6. Gräser, Rasen und Heu (BP-035.05), Löwenzahn als Wildpflanze (BP-046.07).
-7. Weidetiere auf einem allgemeinen Tierprofil (BP-052.02), dann Milch, Käse, Joghurt, Butter, Wolle und Garn (BP-054.01) sowie Tiermist und organischer Dünger (BP-048.02). Größtes Paket, berührt Personal, Bauen und Spielstände.
+7. Weidetiere auf einem allgemeinen Tierprofil (BP-052.02), dann Milch, Käse, Joghurt, Butter, Wolle und Garn (BP-054.01) sowie Tiermist und organischer Dünger (BP-048.02). Größtes Paket, berührt Personal, Bauen und Spielstände. Auf main gibt es den Offenstall mit Schafen und Ziegen, Weide, Heuboden (BP-052.04), Tränke, Schur, Melken, Garn, Ziegenfrischkäse, Misthaufen und Kompost aus Mist ([Spieltipp](docs/Weitental2/SPIELTIPPS.md#schafe-und-ziegen-halten)). Als Nächstes Heu aus der Mahd über `Valley.StoreHay` anbinden (BP-035.05), Rinder mit Kuhmilch auf demselben Tierprofil ergänzen, die Hühner darauf umstellen und die Versorgung an das Personal abgeben.
 8. Hofhund und Hofkatze (BP-052.03), Cranberry im Moorbeet (BP-034.05).
 9. Übrige katalogisierte Pflanzen, Tiere, Pilze und Geräte nach dem Register aus Schritt 1.
 

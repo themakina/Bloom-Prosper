@@ -995,3 +995,14 @@ einstreu|TalCore/CoopGear.cs|TalTests/CoopGearTests.cs|Stallkern|OK Einstreu ·|
 brutnest|TalCore/CoopGear.cs|TalTests/CoopGearTests.cs|Stallkern|OK Brutnest ·|Nest
 stallausstattung|TalCore/CoopGear.cs|TalTests/CoopGearTests.cs|Stallkern|OK Stallausstattung ·|Tampered
 stallpflege|Tal/CoopGearWindow.cs|Tal/CoopGearChecks.cs|Stallspiel|OK STALLPFLEGE ·|CoopGearChecks
+weidetiere|TalCore/Pasture.cs|TalTests/PastureTests.cs|Weidekern|OK WEIDETIERE ·|Run
+heuvorrat|TalCore/Pasture.cs|TalTests/PastureTests.cs|Weidekern|OK Weidetiere · Heuvorrat|Arithmetic
+offenstall|TalCore/Pasture.cs|TalTests/PastureTests.cs|Weidekern|OK Weidetiere · Offenstall|Stall
+weidegang|TalCore/Pasture.cs|TalTests/PastureTests.cs|Weidekern|OK Weidetiere · Weide vor Heu|Grazing
+heuboden|TalCore/Pasture.cs|TalTests/PastureTests.cs|Weidekern|OK Weidetiere · Heu hält|Spoilage
+milchwolle|TalCore/Pasture.cs|TalTests/PastureTests.cs|Weidekern|OK Weidetiere · Melken|Products
+weidemist|TalCore/Pasture.cs|TalTests/PastureTests.cs|Weidekern|OK Weidetiere · Ausmisten|Compost
+weidemangel|TalCore/Pasture.cs|TalTests/PastureTests.cs|Weidekern|OK Weidetiere · ohne Versorgung|Neglect
+weidestand|TalCore/Pasture.cs|TalTests/PastureTests.cs|Weidekern|OK Weidetiere · Art, Euter|Tampered
+weideschutz|TalCore/Pasture.cs|TalTests/PriceGuard.cs|Weidekern|OK WEIDETIERE IM PREISSCHUTZ ·|Grazers
+weidespiel|Tal/PastureWindow.cs|Tal/PastureChecks.cs|Weidespiel|OK WEIDETIERE SPIEL ·|PastureChecks

@@ -20,13 +20,13 @@ Im Stall leben einzelne Tiere. Futter, Tränke, Eier und Auslauf im Stall prüfe
 <a id="tier.ziege"></a>
 ## Hausziege
 
-tier.ziege · Weide · Katalogisiert
+tier.ziege · Weide · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Kletter- und Bewegungsflächen sowie stabile Einfriedung einplanen. Milch als eigener Verwertungsweg.
 
 **Siehe auch** [Wiesenheu](mittel.md#mittel.heu) · [Offenstall](bau.md#bau.weidestall) · [Thüringer Waldziege](rasse.md#rasse.wald) · [Ziegenmilch](ware.md#ware.milch)
 
-**Belege** [ziege](Quellen.md#ziege)
+**Belege** [ziege](Quellen.md#ziege) · Pasture · tier.ziege · native/TalTests/PastureTests.cs · Hausziege
 
 <a id="tier.rind"></a>
 ## Hausrind
@@ -42,13 +42,13 @@ Weidefläche, Winterfutter, Tränke und Betreuung bestimmen die mögliche Herden
 <a id="tier.schaf"></a>
 ## Hausschaf
 
-tier.schaf · Weide · Katalogisiert
+tier.schaf · Weide · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Beweidung und Wolle kombinieren. Die Schur benötigt einen Dienst oder geschultes Personal.
 
 **Siehe auch** [Wiesenheu](mittel.md#mittel.heu) · [Schurwolle](ware.md#ware.wolle) · [Malte Becker](person.md#person.hirte)
 
-**Belege** [spiel](Quellen.md#spiel)
+**Belege** [spiel](Quellen.md#spiel) · Pasture · tier.schaf · native/TalTests/PastureTests.cs · Hausschaf
 
 <a id="tier.hund"></a>
 ## Hofhund

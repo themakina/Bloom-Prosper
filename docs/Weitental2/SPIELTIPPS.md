@@ -8,7 +8,7 @@ Die Spieltipps gelten für [Windows 1.4.0.0](https://github.com/themakina/Bloom-
 | --- | --- |
 | Erst einmal umsehen | [Marktviertel in Entwicklung](#das-marktviertel-erkunden) · [Rundgang im Schaugarten](#den-sommergarten-erkunden) · [Kamera](#bedienung-und-kamera) · [Ton und Musik](#ton-und-musik) |
 | Den Garten pflegen | [Beetarten](#welches-beet-passt-zu-meinem-hof) · [Pflanzen und Wasser](#pflanzen-und-wasser) · [Eigene Sorten](#wie-züchte-ich-eine-eigene-sorte) · [Sorten im Hofatlas](#welche-sorten-kann-ich-anbauen) · [Trockenperioden](#was-tun-wenn-es-lange-nicht-regnet) · [Dauerregen](#was-tun-wenn-es-tagelang-regnet) · [Spätfrost](#was-tun-bei-frost-im-frühling) · [Hitze](#was-tun-bei-hitze-im-sommer) · [Starkregen und Hagel](#was-tun-bei-starkregen-und-hagel) · [Temperatur für morgen](#wie-warm-wird-es-morgen) · [Obst und Küche](#obstwiese-und-einkochküche) |
-| Tiere halten | [Hühner](#hühner-versorgen) · [Stall ausstatten](#stall-ausstatten) · [Stallarbeit abgeben](#stallarbeit-abgeben) · [Angeln und Fischzucht](#angeln-und-fische-züchten) |
+| Tiere halten | [Hühner](#hühner-versorgen) · [Stall ausstatten](#stall-ausstatten) · [Stallarbeit abgeben](#stallarbeit-abgeben) · [Angeln und Fischzucht](#angeln-und-fische-züchten) · [Schafe und Ziegen in Entwicklung](#schafe-und-ziegen-halten) |
 | Den Hof ausbauen | [Beete und Wege](#beete-und-wege-gestalten) · [Gebäude](#bauen-und-material-einkaufen) · [Gelände](#gelände-verändern) |
 | Ware bewegen | [Fachmarkt](#einkauf-und-lieferung) · [Routen](#gartenarbeit-planen) · [Lager und Kühlung](#ernte-lagern-und-kühlen) |
 | Den Betrieb führen | [Dorfhandel](#im-dorf-handeln) · [Personal](#personal-einstellen-und-einplanen) · [Aushilfe und Hofkasse](#einen-ausbau-bezahlen) · [Gewinn und Verlust](#was-verdient-der-hof) · [Hofchronik und Stammkunden](#hofchronik-ansehen-und-stammkunden) · [Dorfschau](#dorfschau-und-schausiegel) · [Schwerpunkte](#schwerpunkte-des-hofs) |
@@ -667,6 +667,24 @@ Was im Automaten, im Tank und in der Einstreu liegt, geht beim Abbau des Stalls 
 **Angeln am Dorfsee** · Öffne **K → Am Dorfsee angeln**. Fehlt der See, kannst du zuerst **Dorfsee ergänzen …** wählen und den Ausbau bestätigen. Kaufe eine Angel, wähle Karpfen oder Schleie und stelle die Menge ein. Erst am Steg bezahlst du für Karte und Köder. Nach der Rückkehr hast du bis zum Ende des Folgetags Zeit für den Verkauf über **M** oder die Verarbeitung.
 
 **Fische züchten** · Plane mit **B → Fischteich** eine ebene Fläche auf deinem Hof. Die Breite bestimmt Preis und Zahl der Plätze. Klicke den fertigen Teich an, setze mindestens zwei Jungfische derselben Art ein und halte Platz für den Nachwuchs frei. Ein Pflanzfilter kostet Platz und spart Uferpflege. Die Zucht ist freiwillig. [Spielanleitung](../../native/TalTests/SPIELSTART.txt)
+
+## Schafe und Ziegen halten
+
+> **In Entwicklung auf main** · Offenstall, Schafe und Ziegen fehlen im Windows-Paket noch.
+>
+> 1. Wähle **K → Offenstall · 148,00 €**, setze den Stall auf ein freies Stück Wiese und bestätige mit **Platzieren**. Das Fenster des Offenstalls öffnet sich. Später erreichst du es mit einem Klick auf den Stall oder im Rechtsklickmenü mit **Tiere versorgen**.
+> 2. Wähle **Schaf kaufen · 95,00 €** oder **Ziege kaufen · 120,00 €**. Deine Figur geht zum Stall und bezahlt erst dort. Ein Stall hat Platz für vier Tiere.
+> 3. Nachts fressen die Tiere zuerst das Gras im Umkreis von sechs Metern um den Stall. Was fehlt, kommt vom **Heuboden**. Kaufe Heu mit **+1** (ein Ballen mit 15 kg für 6,90 €) oder **+4**. Ein Schaf braucht 2 kg Futter am Tag, eine Ziege 2,2 kg. Im Winter wächst kein Gras.
+> 4. **Tränke füllen** gießt Wasser aus der Kanne in die Tränke, die 24 Liter fasst. Reicht die Kanne nicht, holt die Figur vorher Wasser am Brunnen. Regen füllt die Tränke etwas nach.
+> 5. **Pflegen** hebt einmal am Tag das Wohlbefinden. Ist die Einstreu verschmutzt, wähle **Ausmisten**.
+>
+> **Wolle und Milch** · Das Vlies eines Schafs wächst bis 3 kg. Ab 1 kg schert **Scheren** außer im Winter jedes volle Vlies, je 500 g ergeben eine Portion Schurwolle. Ziegen bilden jeden Tag Milch im Euter, **Melken** holt ganze Liter. Je besser das Wohlbefinden, desto höher die Güte. Volle Euter und dicke Vliese in der Sommerhitze drücken die Stimmung.
+>
+> **Garn und Frischkäse** · Auf der Seite **Verarbeitung** spinnst du im Landhaus aus einer Portion Wolle vier Stränge Garn. Aus zwei Litern Milch derselben Güte wird ein Ziegenfrischkäse, Lab und Salz kosten 0,40 €. Milch hält drei Tage, Käse acht, in der Kühlzelle länger. Das Café nimmt Milch, Gasthaus und Wochenmarkt nehmen Käse, Wolle und Garn fragt vor allem im Herbst und Winter der Wochenmarkt nach.
+>
+> **Heu und Mist** · Heu hält 42 Tage. Verdorbenes Heu frisst kein Tier, **Heu sortieren** bringt es auf den Misthaufen. Dort reift auch der ausgemistete Mist. Nach zehn Nächten macht **Kompost** aus je 4 kg reifem Mist eine Gabe Kompost für deine Beete. Was die Tiere beim Weiden fallen lassen, düngt gleich die Wiese.
+>
+> **Was passiert ohne Versorgung?** · Hunger, Durst und verschmutzte Einstreu senken Wohlbefinden und Gesundheit. Ab Herbst warnt das Tagesbuch, sobald das Heu für weniger als drei Tage reicht. Nach einigen Nächten ohne Futter und Wasser stirbt ein Tier. Mit **Abgeben** geht ein Tier ohne Erlös an einen Nachbarhof. Angestellte versorgen die Weidetiere noch nicht.
 
 ## Beete und Wege gestalten
 

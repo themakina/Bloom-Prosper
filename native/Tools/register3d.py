@@ -787,6 +787,11 @@ LOG.update(Stallkern="Stallpflege-Linux", Stallspiel="Stallpflege-Linux")  # ↳
 PROBE_TYPES.update(Stallkern="Kern", Stallspiel="Spiel")  # ↳ Trennt die Stallrechnung im Kern von der Bedienung im Stallfenster.
 EVIDENCE.update(Stallkern="Futterautomat, Tanktränke, Einstreu je Feld, Brutnest und abgewiesene Manipulationen mit Laden", Stallspiel="Seite Ausstattung im Hühnerstall mit Klicks, Speichern und Laden")  # ↳ Nennt die belegten Teile der Stallpflege.
 
+# BP-052.02, 052.04, 054.01 und 048.02: Weidetiere im Offenstall. Kern, Preisschutz und Fenster stammen aus demselben Linux-Lauf.
+LOG.update(Weidekern="Weidetiere-Linux", Weidespiel="Weidetiere-Linux")  # ↳ Kernproben, Preisschutz und Bedienprobe der Weidetiere gehören zu einem Lauf.
+PROBE_TYPES.update(Weidekern="Kern", Weidespiel="Spiel")  # ↳ Trennt Weide, Heu, Mist und Erzeugnisse im Kern von der Bedienung am Offenstall.
+EVIDENCE.update(Weidekern="Offenstall, Kauf bei Ankunft, Weide vor Heu, Heuboden mit Haltbarkeit, Tränke, Wohlbefinden, Schur, Melken, Garn, Frischkäse, Misthaufen, Kompost, Hunger, manipulierte Spielstände und Preisschutz im Linux-Kern", Weidespiel="Hofübersicht, Bau, Fenster am Offenstall mit genau einer Haupthandlung, Heu, Tränke, Pflege, Schur, Melken, Verarbeitung, Hilfe, Weltmenü, Hofsuche, Speichern und Laden, Ausmisten und Abgabe im Linux-Client ohne Bildausgabe")  # ↳ Keine Windows-Bedienung und keine persönliche Abnahme ableiten.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

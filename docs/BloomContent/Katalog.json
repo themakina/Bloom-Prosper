@@ -129,14 +129,19 @@
           "source": "spiel",
           "description": "Auslauf und Ruhebereich verbinden. Tränkekapazität und Zugänge begrenzen den Besatz.",
           "category": "bau",
-          "visual": "",
+          "visual": "WorldView · weidestall",
           "dependencies": [],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/PastureTests.cs · Offenstall",
+          "playable": true,
           "key": "weidestall"
         },
         {
@@ -1511,6 +1516,7 @@
             "ware.berry",
             "ware.jam",
             "ware.egg",
+            "ware.milch",
             "ware.basil",
             "ware.chive",
             "ware.lambslettuce",
@@ -1580,6 +1586,7 @@
             "ware.pumpkin",
             "ware.carp",
             "ware.tench",
+            "ware.kaese",
             "ware.beetjar",
             "ware.spinach",
             "ware.kale",
@@ -1617,6 +1624,9 @@
             "ware.sunflower",
             "ware.broth",
             "ware.aspic",
+            "ware.wolle",
+            "ware.garn",
+            "ware.kaese",
             "ware.peasoup",
             "ware.zucjar",
             "ware.cucjar"
@@ -8546,14 +8556,19 @@
           "source": "spiel",
           "description": "Wintervorrat. Lagerbedarf und Verbrauch je Tier gemeinsam kalkulieren.",
           "category": "mittel",
-          "visual": "",
+          "visual": "Pasture · mittel.heu",
           "dependencies": [],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/PastureTests.cs · Heuboden",
+          "playable": true,
           "key": "heu"
         },
         {
@@ -11037,14 +11052,19 @@
           "source": "spiel",
           "description": "Vlies sortieren, kardieren und verspinnen. Garn nach Abzug der Ausschussmenge erfassen.",
           "category": "rezept",
-          "visual": "",
+          "visual": "Pasture · rezept.garn",
           "dependencies": [],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/PastureTests.cs · Wolle spinnen",
+          "playable": true,
           "key": "garn"
         },
         {
@@ -11079,14 +11099,19 @@
           "source": "spiel",
           "description": "Milchcharge zu Käse und separat zu erfassender Molke verarbeiten. Kühlplatz vorab reservieren.",
           "category": "rezept",
-          "visual": "",
+          "visual": "Pasture · rezept.kaese",
           "dependencies": [],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/PastureTests.cs · Frischkäse herstellen",
+          "playable": true,
           "key": "kaese"
         },
         {
@@ -16701,14 +16726,19 @@
           "source": "ziege",
           "description": "Kletter- und Bewegungsflächen sowie stabile Einfriedung einplanen. Milch als eigener Verwertungsweg.",
           "category": "tier",
-          "visual": "",
+          "visual": "Pasture · tier.ziege",
           "dependencies": [],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/PastureTests.cs · Hausziege",
+          "playable": true,
           "key": "ziege"
         },
         {
@@ -16743,14 +16773,19 @@
           "source": "spiel",
           "description": "Beweidung und Wolle kombinieren. Die Schur benötigt einen Dienst oder geschultes Personal.",
           "category": "tier",
-          "visual": "",
+          "visual": "Pasture · tier.schaf",
           "dependencies": [],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/PastureTests.cs · Hausschaf",
+          "playable": true,
           "key": "schaf"
         },
         {
@@ -16864,14 +16899,19 @@
           "source": "spiel",
           "description": "Vlies nach Sauberkeit trennen. Ausbeute nach Sortierung wiegen.",
           "category": "ware",
-          "visual": "",
+          "visual": "Pasture · wolle",
           "dependencies": [],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/PastureTests.cs · Schurwolle",
+          "playable": true,
           "key": "wolle"
         },
         {
@@ -16884,14 +16924,19 @@
           "source": "spiel",
           "description": "Garn in Strängen für regionale Handarbeit und Direktverkauf.",
           "category": "ware",
-          "visual": "",
+          "visual": "Pasture · garn",
           "dependencies": [],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/PastureTests.cs · Wollgarn",
+          "playable": true,
           "key": "garn"
         },
         {
@@ -16965,14 +17010,19 @@
           "source": "spiel",
           "description": "Zeitpunkt und Kühlkette am Lieferlos mitführen.",
           "category": "ware",
-          "visual": "",
+          "visual": "Pasture · milch",
           "dependencies": [],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/PastureTests.cs · Ziegenmilch",
+          "playable": true,
           "key": "milch"
         },
         {
@@ -16985,14 +17035,19 @@
           "source": "spiel",
           "description": "Kleine gekühlte Chargen für die Ladentheke.",
           "category": "ware",
-          "visual": "",
+          "visual": "Pasture · kaese",
           "dependencies": [],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/PastureTests.cs · Ziegenfrischkäse",
+          "playable": true,
           "key": "kaese"
         },
         {

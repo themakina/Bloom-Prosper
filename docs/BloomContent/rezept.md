@@ -99,13 +99,13 @@ count = 3 · nights = 2 · cost = 3.1 · price = 28.9 · keep = 45 · color = d9
 <a id="rezept.garn"></a>
 ## Wolle verspinnen
 
-rezept.garn · Textil · Katalogisiert
+rezept.garn · Textil · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Vlies sortieren, kardieren und verspinnen. Garn nach Abzug der Ausschussmenge erfassen.
 
 **Siehe auch** [Schurwolle](ware.md#ware.wolle) · [Werkbank](innen.md#innen.bank) · [Wollgarn](ware.md#ware.garn)
 
-**Belege** [spiel](Quellen.md#spiel)
+**Belege** [spiel](Quellen.md#spiel) · Pasture · rezept.garn · native/TalTests/PastureTests.cs · Wolle spinnen
 
 <a id="rezept.kerze"></a>
 ## Kerze ziehen
@@ -121,13 +121,13 @@ Wachs und Docht pro Stück bereitstellen. Rückstände im Materialbestand behalt
 <a id="rezept.kaese"></a>
 ## Frischkäse herstellen
 
-rezept.kaese · Kühlware · Katalogisiert
+rezept.kaese · Kühlware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Milchcharge zu Käse und separat zu erfassender Molke verarbeiten. Kühlplatz vorab reservieren.
 
 **Siehe auch** [Ziegenmilch](ware.md#ware.milch) · [Kühltheke](innen.md#innen.kuehlung) · [Ziegenfrischkäse](ware.md#ware.kaese)
 
-**Belege** [spiel](Quellen.md#spiel)
+**Belege** [spiel](Quellen.md#spiel) · Pasture · rezept.kaese · native/TalTests/PastureTests.cs · Frischkäse herstellen
 
 <a id="rezept.korb"></a>
 ## Korb flechten
