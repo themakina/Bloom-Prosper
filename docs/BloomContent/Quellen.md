@@ -622,9 +622,6 @@ Externe Seiten belegen ausgewählte Merkmale oder liefern eine fachliche Orienti
 <a id="flora-bas2"></a>
 **flora:bas2** · <https://plants.ces.ncsu.edu/plants/ocimum-basilicum/>
 
-<a id="flora-bauhausoelrettich"></a>
-**flora:bauhausoelrettich** · <https://www.bauhaus.info/gruenduengungssaatgut/kiepenkerl-gruenduengung-oelrettich/p/33875772>
-
 <a id="flora-beans"></a>
 **flora:beans** · <https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/growing-beans>
 
