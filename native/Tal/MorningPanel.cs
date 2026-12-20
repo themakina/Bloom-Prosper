@@ -81,7 +81,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         else MorningTasks(p);  // ↳ Führt den Alternativzweig aus
         int open=p.Beds.Count(b=>b.Note!=""&&b.Crop!="");  // ↳ Initialisiert open mit p.Beds.Count(b=>b.Note!=""&&b.Crop!="")
         string note=!valid?"Gültige Literzahl eingeben.":p.Overnight?"Über Mitternacht · neuer Bedarf möglich.":  // ↳ Initialisiert note mit je nach !valid entweder "Gültige… oder p.Overnight?"Über…
-            p.Block!=""?p.Block:open>0?$"{open} Beete mit Hinweisen · unter „Beete“ prüfen.":  // ↳ Verknüpft die Teilausdrücke mit !=
+            p.Block!=""?p.Block:open>0?$"{Many(open,"Beet","Beete")} mit Hinweisen · unter „Beete“ prüfen.":  // ↳ Ein einzelnes Beet steht in der Einzahl.
             $"Übrig  {Litres(p.Supply-p.Water)} Wasser   ·   {p.Space-p.Harvest} Lagerplätze";  // ↳ Ergänzt den Wert für note
         T(note,Left,606,Span,16,valid&&p.Block==""&&!p.Overnight?Green:Rust);  // ↳ Ruft T auf
         CancelButton(Left,628,110,43,"Zurück",()=>App.Open("jobs"),size:16,control:"Runde verwerfen");  // ↳ Ruft CancelButton auf

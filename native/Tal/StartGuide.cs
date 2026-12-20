@@ -389,7 +389,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Sign("cash",462,172,56,Ochre);  // ↳ Ruft Sign auf
         T("GESCHAFFT",510,137,400,13,Ochre);  // ↳ Zeichnet den Text „GESCHAFFT“
         T("Dein erster Verkauf",510,166,560,25,Milk,false,true);  // ↳ Zeichnet den Text „Dein erster Verkauf“
-        T($"{Euro.Show(firstSale)} in der Kasse. Nächstes Ziel: drei Beete, Saatgut nachkaufen, vier Stück verkaufen.",510,197,632,16,Sub);  // ↳ Ruft T auf
+        T($"{Euro.Show(firstSale)} eingenommen. Nächstes Ziel: drei Beete, Saatgut nachkaufen, vier Stück verkaufen.",510,197,632,16,Sub);  // ↳ Nennt den Erlös des Verkaufs. Der Kassenstand oben enthält auch das Startgeld.
         Button(430,220,196,42,"Weg zeigen",()=>{firstSale=0;App.GoHome();App.UpdateGuidance(()=>V.StudyCourse("grow"));},true,size:16,control:"Erfolg Weg",  // ↳ Bietet „Weg zeigen“ als Aktion an
             advice:"Der Lernweg „Dein Hof wächst“ markiert jeweils die nächste Schaltfläche. Du führst jeden Schritt selbst aus und kannst jederzeit über × pausieren.");  // ↳ Übergibt "Der Lernweg „Dein Hof wächst“ markiert…
         Button(636,220,214,42,"Mehr Beete anlegen",()=>{firstSale=0;App.GoHome();App.SwitchTool("hoe");},size:16,control:"Erfolg Beete",  // ↳ Bietet „Mehr Beete anlegen“ als Aktion an
