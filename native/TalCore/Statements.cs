@@ -224,7 +224,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         }else text.Add("Im Zeitraum wurde nichts verkauft.");  // ↳ Ende von Bedingung r.Sold>0
         if(r.Lost>0||r.Loss>0)text.Add($"Verdorben oder ausgefallen: {r.Lost} Stück mit {Euro.Show(r.Loss)} Herstellkosten."+  // ↳ Ergänzt $"Verdorben oder ausgefallen: {r… in text, falls r.Lost>0||r.Loss>0
             (r.Loss>0&&r.Margin>0&&r.Loss>=r.Margin?" Der Verderb zehrt den Deckungsbeitrag auf.":""));  // ↳ Ergänzt die Argumente von text.Add
-        if(r.Own>0)text.Add($"Selbst verbraucht, zur Dorfschau gegeben oder verschenkt: {r.Own} Stück mit {Euro.Show(r.OwnCost)} Herstellkosten.");  // ↳ Eigenverbrauch umfasst auch Geschenke an das Dorf (BP-058.16)
+        if(r.Own>0)text.Add($"Selbst verbraucht, verschenkt oder zur Dorfschau gegeben: {r.Own} Stück mit {Euro.Show(r.OwnCost)} Herstellkosten.");  // ↳ Eigenverbrauch umfasst auch Geschenke an das Dorf (BP-058.16)
         if(r.Stored>0)text.Add($"Im Lager: {r.Stored} Stück mit {Euro.Show(r.StoredCost)} Herstellkosten.");  // ↳ Ergänzt $"Im Lager: {r.Stored} Stück mit… in text, falls r.Stored>0
         return text;  // ↳ Liefert text
     }  // ↳ Ende der Erklärung zur Produktzeile.
