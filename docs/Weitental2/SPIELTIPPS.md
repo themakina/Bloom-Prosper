@@ -8,7 +8,7 @@ Die Spieltipps gelten für [Windows 1.4.0.0](https://github.com/themakina/Bloom-
 | --- | --- |
 | Erst einmal umsehen | [Marktviertel in Entwicklung](#das-marktviertel-erkunden) · [Rundgang im Schaugarten](#den-sommergarten-erkunden) · [Kamera](#bedienung-und-kamera) · [Ton und Musik](#ton-und-musik) |
 | Den Garten pflegen | [Beetarten](#welches-beet-passt-zu-meinem-hof) · [Pflanzen und Wasser](#pflanzen-und-wasser) · [Eigene Sorten](#wie-züchte-ich-eine-eigene-sorte) · [Sorten im Hofatlas](#welche-sorten-kann-ich-anbauen) · [Trockenperioden](#was-tun-wenn-es-lange-nicht-regnet) · [Dauerregen](#was-tun-wenn-es-tagelang-regnet) · [Spätfrost](#was-tun-bei-frost-im-frühling) · [Hitze](#was-tun-bei-hitze-im-sommer) · [Starkregen und Hagel](#was-tun-bei-starkregen-und-hagel) · [Temperatur für morgen](#wie-warm-wird-es-morgen) · [Obst und Küche](#obstwiese-und-einkochküche) |
-| Tiere halten | [Hühner](#hühner-versorgen) · [Stallarbeit abgeben](#stallarbeit-abgeben) · [Angeln und Fischzucht](#angeln-und-fische-züchten) |
+| Tiere halten | [Hühner](#hühner-versorgen) · [Stall ausstatten](#stall-ausstatten) · [Stallarbeit abgeben](#stallarbeit-abgeben) · [Angeln und Fischzucht](#angeln-und-fische-züchten) |
 | Den Hof ausbauen | [Beete und Wege](#beete-und-wege-gestalten) · [Gebäude](#bauen-und-material-einkaufen) · [Gelände](#gelände-verändern) |
 | Ware bewegen | [Fachmarkt](#einkauf-und-lieferung) · [Routen](#gartenarbeit-planen) · [Lager und Kühlung](#ernte-lagern-und-kühlen) |
 | Den Betrieb führen | [Dorfhandel](#im-dorf-handeln) · [Personal](#personal-einstellen-und-einplanen) · [Aushilfe und Hofkasse](#einen-ausbau-bezahlen) · [Gewinn und Verlust](#was-verdient-der-hof) · [Hofchronik und Stammkunden](#hofchronik-ansehen-und-stammkunden) · [Dorfschau](#dorfschau-und-schausiegel) · [Schwerpunkte](#schwerpunkte-des-hofs) |
@@ -724,6 +724,17 @@ Für Nachwuchs brauchst du einen Hahn und ein befruchtetes Ei. Versorge den Stal
 
 Angestellte mit dem Fach Tierpflege übernehmen Tränke, Futter, Pflege und Eier für dich. Wie das geht, steht unter [Stallarbeit](#stallarbeit-abgeben).
 
+### Stall ausstatten
+
+> **In Entwicklung auf main** · Im Stall wechselst du oben zwischen **Hühner** und **Ausstattung**. Die Ausstattung nimmt dir tägliche Gänge ab und braucht selbst Pflege.
+
+- **Futterautomat** · Stelle mit dem Regler eine Menge zwischen 50 g und 6 kg ein und wähle **Einfüllen**. Eine Portion Hühnerfutter wiegt 750 g. Sobald im Trog Futter fehlt, rutscht je 750 g im Behälter eine Portion nach, auch in der Nacht. **Entnehmen** legt Futter in die angebrochene Portion neben dem Automaten zurück. Die Seite zeigt, wie viele Nächte Trog und Behälter zusammen reichen.
+- **Tanktränke** · Streue zuerst ein. Dann gießt **Tank füllen** eine Kanne in den Tank, der 24 Liter fasst. Ist der Zulauf offen, läuft jede Nacht so viel in die Rinne, wie die Tiere brauchen. Nach fünf Nächten ist die Rinne verschmutzt. **Rinne reinigen** sperrt den Zulauf und leert die Rinne. Bis du **Zulauf öffnen** wählst, können die Hühner dort nicht trinken.
+- **Einstreu** · **Einstreuen** legt in alle vier Stallfelder frisches Stroh für 6,00 €. Das Feld unter der Tränke wird mit der Zeit nass. Mit **Nasse Stelle** tauschst du nur dieses Feld für 1,50 €. Nasse oder verschmutzte Einstreu senkt das Wohlbefinden.
+- **Brutnest** · Wähle eine Henne als Glucke und markiere mit **Bruteier markieren** bis zu drei befruchtete Eier. Beim Eiersammeln bleiben sie liegen. Die Glucke legt bis zum Schlüpfen nicht. Nach drei versorgten Nächten schlüpfen die Küken.
+
+Was im Automaten, im Tank und in der Einstreu liegt, geht beim Abbau des Stalls verloren. Angestellte füllen Automat und Tank nicht und reinigen auch nicht.
+
 ## Angeln und Fische züchten
 
 **Angeln am Dorfsee** · Öffne **K → Am Dorfsee angeln**. Fehlt der See, kannst du zuerst **Dorfsee ergänzen …** wählen und den Ausbau bestätigen. Kaufe eine Angel, wähle Karpfen oder Schleie und stelle die Menge ein. Erst am Steg bezahlst du für Karte und Köder. Nach der Rückkehr hast du bis zum Ende des Folgetags Zeit für den Verkauf über **M** oder die Verarbeitung.
@@ -969,6 +980,8 @@ Für einen Hofstand kostet der sofortige Auftrag 68 €. Wenn du alle Teile neu 
 3. Lies die Spalte **Kaufen**. Teile vor Ort, bezahlte Lieferungen unter **Zulauf** und Vorräte am Hof musst du nicht noch einmal bezahlen. Der Preisvorteil vergleicht den Auftrag mit dem gesamten Materialwert. Der Zukauf zeigt, wie viel du jetzt noch ausgeben müsstest.
 4. Über **Zurück zum Grundriss** oder **Esc** behältst du Lage und Drehung. **Eigenbau** steckt nur die Fläche ab. An der Baustelle öffnet **Bauvergleich → Material prüfen** die Bestellung mit dem gewählten Umfang. Prüfe bei mehreren Baustellen gemeinsam, für welche davon deine Vorräte reichen.
 
+> **In Entwicklung · Montagefolge** · Öffne beim Entwurf oder an der Baustelle **Bauvergleich → Montagefolge**. Wähle ein Feld, um die restliche Arbeitszeit und die Teile dieses Schritts zu prüfen. Beim Schuppen beginnt jede Phase links am Eingang und läuft Reihe für Reihe nach hinten. Die Vorschau ordnet die Vorräte in dieser Reihenfolge zu. **Zukauf gesamt** gilt für alle offenen Schritte. Der Wechsel zwischen Feldern kostet nichts. Mit **Zurück zur Baustelle** kannst du den nächsten Schritt montieren oder mit **Schritt lösen** die zuletzt verbauten Teile wieder auf der Baustelle ablegen.
+
 **In Entwicklung · Reicht das Geld auch morgen?** Öffne im Bauvergleich **Zukauf für sieben Tage prüfen**. Die beiden Spalten zeigen für jeden Abend den Kassenstand ohne weitere Einnahmen. Wenn morgen der Lohn für deine Verkaufshilfe fehlt, wähle **Nur nächsten Schritt prüfen**. Vergleiche den kleineren Einkauf noch einmal, bevor du an der Kasse zahlst.
 
 **F1 → Kosten und Folgen** übernimmt den Preis eines konkreten Angebots, etwa für den Sofortbau. Wähle **Sieben Tage prüfen**. Für eine eigene Summe öffne **Eigener Betrag**. Denke an bereits eingeplante Löhne, Kreditraten, Kühlstrom und Versicherungen. Diese rechnet der Hof schon mit. Die Vorschau berücksichtigt das heutige Risiko einer Vertragsstrafe. Künftige Umsätze und neue laufende Kosten der Anschaffung bleiben offen. **Esc** schließt die Hilfe und erhält deinen Entwurf.
@@ -1066,6 +1079,8 @@ Auch Grabegabel beim Räumen (+22 %), Rundsichel beim Mähen (+19 %), Bestäubun
 **In Entwicklung · Werkzeuge warten** · Öffne im Hofbuch **Betrieb → Anlagen → Werkzeuge**. Hier schaltest du den Verschleiß für Handwerkzeuge und Kühlzellen gemeinsam ein oder aus. Die Regel ist anfangs aus. Je abgeschlossenem Einsatz mit Werkzeug steigt der Verschleiß um einen Prozentpunkt, auch beim Personal. Nur eine Person erhält gleichzeitig den Zeitvorteil desselben Werkzeugs.
 
 Ab 70 % ist Wartung fällig. Bei 100 % geht die Arbeit im normalen Tempo weiter. Warte, bis keine passende Arbeit mehr ansteht. Wähle dann **Warten** für 5 % oder bei Ausfall **Reparieren** für 20 % des regulären Kaufpreises. Bei der Gießbrause sind das 0,29 € oder 1,15 €. Schaltest du die Regel aus, behält das Werkzeug seinen Verschleiß und bringt wieder den vollen Zeitvorteil.
+
+**Lohnt sich die Wartung heute?** Öffne bei aktivem Verschleiß **Hofbuch → Betrieb → Prognose → Wartung**. Vergleiche die fälligen Arbeiten am ganzen Hof mit den Kosten, wenn du bis morgen wartest. Der Vergleich nimmt für die Nacht den aktuellen Kühlplan an und rechnet ohne weitere Werkzeugeinsätze. Eine einzelne Kühlzelle bei 99 % kostet heute 2,63 € Wartung, nach dem Ausfall 10,50 € Reparatur. Wähle rechts das Gerät. Über **Zur Kühlanlage** oder **Zu den Werkzeugen** kommst du zum Auftrag. Erst dort bestätigst du die Zahlung. **Zur Prognose** zeigt den verbleibenden Bedarf.
 
 **Standort prüfen** · Suche im Hofatlas nach dem Bodenthermometer, dem Bodenfeuchtemesser oder dem Regenmesser. Wechsle zwischen deinen Freilandbeeten und öffne die Standortkarte. Du brauchst dafür kein Gerät zu kaufen. Die Wasserprobe misst den pH-Wert des Gießwassers. Der Boden-pH bleibt offen.
 
@@ -1519,7 +1534,7 @@ Kauft ein Haushalt länger als 10 Tage nichts, ruht eine Stufe. Nach mehr als 28
 
 ## Den Tag planen
 
-Öffne **Esc → Bloom Intelligence → Tagesplanung**. Wähle eine Pflegerunde oder ein Ziel für das Dorf. Die Bewohner kehren nachts heim. Eine laufende Abholung hat Vorrang. Mit **Bloom Dynamics → Täglich automatisch** wählt die Simulation bei Mitternacht ein neues Tagesziel.
+Öffne **Esc → Bloom Intelligence → Tagesplanung**. Wähle eine Pflegerunde oder ein Ziel für das Dorf. Die Bewohner kehren nachts heim. Eine laufende Abholung hat Vorrang. Wähle unter **Bereiche → Bloom Dynamics** den Modus **Täglich automatisch** und **Tagesentscheid erlauben**, damit das Dorf zu Beginn des nächsten Tages ein Ziel festlegt. Bei mehreren Möglichkeiten darf der lokale Dienst den Plan einmal automatisch prüfen. Ein bereits bestätigtes Ziel bleibt beim Laden erhalten. Möchtest du es ändern, öffne **Tagesplanung → Dorfleben planen** und bestätige die neue Wahl mit **Tagesplan übernehmen**.
 
 **Lohnt sich die nächste Aussaat?** · Öffne **Hofbuch → Übersicht → Absatz**. Dein gemerkter Saatplan steht vor den bepflanzten Beeten. Pro Kultur und Güte siehst du den heutigen Preis für das erste Stück, freie Mengen im Haus und im Kühllager sowie die heutigen Einkäufe für die Dorfvorräte. Prüfe Frist, Güte und Stückzahl einer Anfrage. Eine frühe Frist oder eine andere Güte kann den Verkauf verhindern. Der spätere Preis bleibt offen.
 

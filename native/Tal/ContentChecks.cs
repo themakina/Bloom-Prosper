@@ -183,9 +183,9 @@ public partial class Main  // ↳ Definiert die Klasse Main
         }  // ↳ Ende der fünf getrennten Aufträge.
         GD.Print("OK FRUCHTFORMEN 3D · Quitte, Zwetschge, Aprikose, Pfirsich und Granatapfel, Kaufpreis, Reife, Laden, Kontur, Pflücken und leere Krone");  // ↳ Marker erst nach allen Pflanzen und zugehörigen Chargen ausgeben.
     }  // ↳ Ende des Baumvergleichs der Baumschule.
-    IEnumerable<int> ContentChecks(){  // ↳ Definiert ContentChecks mit Rückgabetyp IEnumerable<int>
+    IEnumerable<int> ContentChecks(){  // ↳ Bündelt die Bedienproben des Hofatlas.
         if(!Testing)throw new InvalidOperationException("Nur im Testhof.");  // ↳ Lehnt die Eingabe mit InvalidOperationException ab, falls !Testing
-        foreach(var frame in FruitFormChecks())yield return frame;  // ↳ Die fünf Obstbäume durchlaufen den vorhandenen Inhalts- und Gesamtspieltest.
+        foreach(var frame in FruitFormChecks())yield return frame;  // ↳ Beginnt die Sichtprüfung mit den Obstformen nach Freigabe des Testhofs.
         foreach(var frame in ResourceChecks())yield return frame;  // ↳ Prüft die erreichbaren Karten erst nach dem Schutz des Testhofs.
         foreach(var frame in BaseSeedChecks())yield return frame;  // ↳ Prüft den Fachmarktweg für Sortenkarten.
         foreach(var frame in ReadingChecks())yield return frame;  // ↳ Prüft die Standortverknüpfungen vor dem Obst- und Küchenablauf.

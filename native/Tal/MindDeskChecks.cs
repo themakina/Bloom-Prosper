@@ -65,6 +65,29 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(Ui.Widget<OptionButton>("mind.module").ItemCount==1&&BloomDirectory.Modules[id].Name==name,"Bereich "+name);  // ↳ Prüft Ui.Widget<OptionButton>("mind…
     }  // ↳ Ende von Module
 
+    IEnumerable<int> VillageApproval(){  // ↳ Vom Bereichsschalter bis zur wieder geöffneten Tagesplanung.
+        Open("");LoadWorld(Valley.Create(263));Paused=true;yield return 0;  // ↳ Andere Tagesmodule bleiben im klassischen Zustand.
+        Open("options");yield return 0;Hit("Bloom Intelligence");yield return 0;  // ↳ Der gespeicherte Dienst ist nach der vorherigen Probe aus.
+        foreach(int frame in Module("Bloom Dynamics","dynamics"))yield return frame;  // ↳ Den tatsächlichen Bereich statt einer Prüfoption wählen.
+        Choose("mind.mode",4);yield return 0;Choose("mind.right",0);yield return 0;  // ↳ Selbst der automatische Modus braucht eine Tagesfreigabe.
+        Must(V.Finish().Ok&&V.DayPlan==null,"Kein automatisches Dorfziel bei Leserecht");  // ↳ Keine versteckte Dorfplanung.
+        Choose("mind.right",2);yield return 0;Must(V.Finish().Ok,"Morgen mit Tagesfreigabe");  // ↳ Die Freigabe wirkt erst zum nächsten Tageswechsel.
+        for(int i=0;i<8&&V.F.Weather=="rain";i++)Must(V.Finish().Ok,"Dorfwetter");  // ↳ Bei Regen müsste das Dorf kurze Wege wählen.
+        Must(V.DayPlan!=null&&V.F.Weather!="rain"&&!Ui.Endpoint.Enabled,"Tagesplan ohne lokalen Dienst");  // ↳ Die klassische Kernentscheidung bleibt verfügbar.
+        Hit("Tagesplanung");yield return 0;Hit("Dorfleben planen");yield return 0;yield return 0;  // ↳ Den Vorschlag von Hand aufrufen.
+        var selected=Ui.Proposal!.Selected;Hit("Tagesplan übernehmen");yield return 0;  // ↳ Das Ziel ausdrücklich bestätigen.
+        Must(V.DayPlan?.Focus==selected&&Ui.PlanNote.Contains("nach dem Laden"),"Bestätigtes Tagesziel mit Hinweis");  // ↳ Schutz und bewusste Neuwahl kenntlich machen.
+        var saved=ValleyStore.Encode(V);var service=new ScriptedMind(_=>"shelter");  // ↳ Ein anderes Modellziel würde die Wahl sichtbar verändern.
+        Open("");LoadWorld(ValleyStore.Decode(saved));Paused=true;Ui.UseProbe(service,new MachineLoad(.1,4096,512,.1));  // ↳ Beim Laden wäre jetzt ein Dienst verfügbar.
+        for(int frame=0;frame<10;frame++)yield return 0;  // ↳ Die reguläre Abfrage im laufenden Spiel durchlaufen.
+        Must(!Ui.DailyPending&&service.Calls==0&&V.DayPlan?.Focus==selected&&saved.SequenceEqual(ValleyStore.Encode(V)),"Kein zweiter Dorfentscheid nach dem Laden");  // ↳ Weder Versand noch verdeckter Eintrag.
+        Open("options");yield return 0;Hit("Bloom Intelligence");yield return 0;Hit("Tagesplanung");yield return 0;  // ↳ Nur eine ausdrückliche Neuplanung darf anfragen.
+        Hit("Dorfleben planen");yield return 0;for(int i=0;i<250&&Ui.SuggestionPending;i++){OS.DelayMsec(1);yield return 0;}  // ↳ Die geprüfte neue Wahl abwarten.
+        Must(service.Calls==1&&Ui.Proposal?.Selected=="shelter"&&V.DayPlan?.Focus==selected,"Neuplanung vor Bestätigung unverbindlich");  // ↳ Das bisherige Ziel bleibt bis zur Zustimmung bestehen.
+        Hit("Tagesplan übernehmen");yield return 0;Must(V.DayPlan?.Focus=="shelter"&&selected!="shelter"&&!V.Busy,"Neue Dorfplanung auf Wunsch");  // ↳ Das andere Ziel darf die eigene Wahl jetzt ersetzen.
+        Open("");Ui.EndProbe();yield return 0;  // ↳ Den lokalen Prüfdienst vom Folgetest trennen.
+        GD.Print("OK DORFZIEL · Leserecht, Tagesfreigabe, eigene Bestätigung vor Laden, kein automatischer Zweitversuch, erneute Wahl mit Prüfdienst");  // ↳ Die Bedienprobe benötigt kein Modellpaket.
+    }  // ↳ Ende der Tagesprobe.
     IEnumerable<int> WithdrawDailyDevice(){  // ↳ Prüft die Gerätefreigabe unabhängig von den unveränderten Rechten am Hof.
         Open("");LoadWorld(Valley.Create(263));Paused=true;yield return 0;  // ↳ Beginnt mit eigenem Prüfhof ohne laufende Rückfrage.
         var held=new AnswerProbe(System.Environment.CurrentManagedThreadId);  // ↳ Hält die Tagesantwort bis nach der erneuten Freigabe zurück.
@@ -527,6 +550,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
             "Abbruch beim Laden nur einmal zählen");  // ↳ Nennt die relevante Grenze beim Scheitern
         Ui.EndProbe();  // ↳ Trennt den synthetischen Dienst wieder vom Spiel
         foreach(var frame in WithdrawDailyDevice())yield return frame;  // ↳ Prüft den Gerätewiderruf getrennt vom Laden eines anderen Hofs.
+        foreach(var frame in VillageApproval())yield return frame;  // ↳ Mit ausgeschaltetem Geräteprofil beginnen.
         foreach(var frame in SeatRetry())yield return frame;  // ↳ Prüft die Wiederholung im Sitzplatzfenster mit einem getrennten Prüfhof.
         foreach(var frame in GardenDeadlineChecks())yield return frame;  // ↳ Prüft den getrennten Fristvermerk nach den bisherigen Abbruchproben.
         GD.Print("OK HOFABBRUCH · geladener Hof ohne späte Wahl, ein Widerruf und keine zusätzliche Zeitüberschreitung");  // ↳ Belegt den Abbruch im laufenden Spiel
