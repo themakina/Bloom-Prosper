@@ -523,6 +523,20 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Until(()=>V.Employee("tomke")!.Body.Jobs.Any(j=>j.Tool!="fill"),"Arbeitsbeginn mit Abendvorrang");  // ↳ Eine nötige Füllung der Gießkanne nicht mit der ersten Tätigkeit verwechseln.
         Must(V.Employee("tomke")!.Body.Jobs.Any(j=>j.Tool=="water"&&j.Id==lastBed)&&V.Payroll.Count==1,"Gießen vor der Ernte");  // ↳ Die echte Vergabe muss den angezeigten Vorschlag einlösen.
         GD.Print("OK ABENDVORRANG 3D · ein, aus und nach Laden die trockene Kultur vor der Ernte, ein Schichtlohn");  // ↳ Den Weg über das Personalfenster belegen.
+        Open("");LoadWorld(ValleyStore.Decode(plainRanks));var candidate=V.Employee("tomke")!;  // ↳ Für die individuelle Entscheidung dieselbe Ausgangslage ohne Abendvorrang herstellen.
+        Must(V.SetDuties(candidate.Key,candidate.Duties,false).Ok&&V.BookShift(candidate.Key,V.F.Day,480,360).Ok,"Manuelle Ausgangsschicht");  // ↳ Die Auskunft vor einer Freigabe prüfen.
+        Until(()=>candidate.OnDuty,"Dienstbeginn ohne Automatik");var cashBeforePlan=V.F.Money;  // ↳ Den schon gebuchten Schichtlohn als Referenz verwenden.
+        Must(V.Order("water",beds[^1]).Ok,"Hofleitung belegt die Kanne");Ui.OpenStaff(4);yield return 0;Hit("Vorrang für Tomke");yield return 0;  // ↳ Andere Beete bleiben während des eigenen Auftrags frei.
+        Hit("Vorrang Tomke Gießen Sofort");yield return 0;yield return 0;Ui.AuditPremium();  // ↳ Die persönliche Änderung muss die gesperrte Arbeit einordnen.
+        Must(Ui.DutyPreview is {Skipped.Tool:"water",Next.Tool:"weed"} blocked&&blocked.Block.Contains("Gießkanne")&&candidate.Body.Jobs.Count==0,"Freies Jäten bei belegter Kanne");  // ↳ Auch Sofort kann keine zweite Kanne belegen.
+        Open("");V.Cancel();Ui.OpenStaff(4);yield return 0;yield return 0;  // ↳ Bei Rücknahme der Handarbeit sofort wieder Gießen prüfen.
+        Must(Ui.DutyPreview is {Next.Tool:"water",Rank:1,Why:"eigene Stufe"}&&V.F.Money==cashBeforePlan,"Freies Gießen ohne Vergabe");  // ↳ Erst ein ausdrücklicher Wechsel aktiviert die Automatik.
+        int plannedBed=Ui.DutyPreview!.Next!.Site;Hit("Vorrang Zuständigkeit");yield return 0;  // ↳ Bei der angezeigten Person bleiben.
+        Must(Ui.StaffView is {Tab:0,Person:"tomke"}&&Ui.HasAction("Selbstständig"),"Zuständigkeit von Tomke");  // ↳ Die Vorschau bleibt mit dem gewählten Teammitglied verbunden.
+        Hit("Selbstständig");yield return 0;Open("");LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Freigabe und Stufe beim Laden behalten.
+        Until(()=>V.Employee("tomke")!.Body.Jobs.Any(j=>j.Tool=="water"),"Persönliche Wahl nach dem Laden");  // ↳ Kein erzwungenes Einfügen einer Tätigkeit.
+        Must(V.Employee("tomke")!.Body.Jobs.Single(j=>j.Tool=="water").Id==plannedBed&&V.Payroll.Count==1,"Angezeigtes Ziel zuerst und ein Lohn");  // ↳ Vorschau und echte Vergabe stimmen überein.
+        GD.Print("OK PERSÖNLICHE FOLGE 3D · Kanne gesperrt, Jäten möglich, Freigabe bei Tomke, richtige Vergabe nach Laden");  // ↳ Den Bedienweg über die Zuständigkeit sichern.
         LoadWorld(ValleyStore.Decode(plainRanks));yield return 0;  // ↳ Die alte Probe zu Hof- und Personenwahl unverändert ausführen.
         Ui.OpenStaff(4);yield return 0;  // ↳ Ruft Ui.OpenStaff mit 4 auf
         Must(Ui.StaffView.Tab==4&&Ui.HasAction("Vorrang Jäten und Kompost Sehr hoch"),"Abschnitt Vorrang");  // ↳ Prüft „Abschnitt Vorrang“

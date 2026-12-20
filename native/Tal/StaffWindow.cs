@@ -11,6 +11,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     static readonly string[] teamParts=["Schicht","Zuständigkeit","Lohn und Entwicklung"];  // ↳ Initialisiert teamParts mit ["Schicht","Zuständigkeit","Lohn und…
     static readonly float[] partX=[1000,1111,1257],partW=[105,140,188];  // ↳ Legt partX, partW vom Typ float[] an
     string staffKey="",hireKey="",courseField="care",rosterFor="",rankFor="";  // ↳ Legt staffKey, hireKey, courseField, rosterFor, rankFor vom Typ string an
+    (int Revision,double Minute,string Person) dutyStamp;  // ↳ Für die Pause im Fenster nur bei einer wirklichen Änderung neue Wege prüfen.
+    internal DutyView? DutyPreview;  // ↳ Die Prüfung liest dieselbe Anzeige wie die Hofleitung.
     int timeRankPage;  // ↳ Beim Einstellen mehrerer Aufgaben die Seite im Fenster erhalten.
     int zoneRankPage;  // ↳ Den gewählten Abschnitt bei mehreren gespeicherten Zonen merken.
     bool dismissing;  // ↳ Legt dismissing vom Typ bool an
@@ -49,6 +51,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende der Rücksetzung.
     WeakReference<Valley>? staffFarm;  // ↳ Die Auswahl des letzten Hofs darf nicht auf die neue Bewerberliste übergehen.
     internal void OpenStaff(int tab=-1,string person=""){  // ↳ Definiert die Aktion OpenStaff
+        DutyPreview=null;  // ↳ Keinen Vorschlag aus einem älteren Besuch oder anderen Spielstand übernehmen.
         if(staffFarm==null||!staffFarm.TryGetTarget(out var lastFarm)||lastFarm!=V){  // ↳ Erkennt auch einen neu geladenen Hof mit demselben Startwert.
             rankFor="";zoneRankPage=timeRankPage=0;  // ↳ Beim Wechsel des Hofes in der Gesamtansicht beginnen.
             staffFarm=new(V);hireKey=staffKey="";applicantPage=0;  // ↳ Öffnet die erste passende Bewerbung und respektiert danach ein ausdrücklich gewähltes Teammitglied.
@@ -560,6 +563,19 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             "Frei bedeutet freie Kapazität. Niedrige Stufen steigen alle drei Stunden im Dienst bis Normal. Begonnene Arbeiten laufen weiter.",546,525,880,Fade,16,22);  // ↳ Kein laufender Auftrag wird abgebrochen.
         if(zones.Count>rows)StaffPager(zones.Count,rows,zoneRankPage,page=>zoneRankPage=page);  // ↳ Zur nächsten oder vorherigen Gruppe wechseln.
     }  // ↳ Ende der Zonenvorgaben.
+    void PersonalDuty(Worker person){  // ↳ Den nächsten Einsatz erklären, ohne eine Vergabe vorzunehmen.
+        var stamp=(V.Revision,F.Minutes,person.Key);  // ↳ Auch eine eigene Stufenänderung muss sofort wirksam werden.
+        if(DutyPreview==null||stamp!=dutyStamp){DutyPreview=V.PreviewDuty(person.Key);dutyStamp=stamp;}  // ↳ Die Auskunft bindet weder Werkzeuge noch Arbeitszeit.
+        var view=DutyPreview;  // ↳ Die erste Sperre und das tatsächlich freie Ziel gehören zum selben Vergleich.
+        Box(530,542,915,167,StaffRow,13);  // ↳ Die bisherige allgemeine Erklärung um den konkreten Plan ergänzen.
+        T(person.Auto?"NÄCHSTE VERGABE   ·   JETZIGER STAND":"VORSCHAU   ·   AUTOMATIK AUS",546,566,620,15,Fade);  // ↳ Ausgeschaltet bleibt es bei einer unverbindlichen Vorschau.
+        LinkButton(1200,550,228,36,"Zur Zuständigkeit",()=>{OpenStaff(0,person.Key);teamPart=1;},size:16,control:"Vorrang Zuständigkeit");  // ↳ Die Bereiche derselben Person ohne Umweg prüfen.
+        if(view.Next is {} next)T($"{next.Title}   ·   {Valley.RankNames[view.Rank]}   ·   {view.Why}",546,607,875,18,Green,false,true);  // ↳ Die wirksame persönliche Stufe und ihre Herkunft zusammen zeigen.
+        else T(view.Skipped!=null?"Noch keine passende Aufgabe":view.Block,546,607,875,18,Ink,false,true);  // ↳ Bei laufender Arbeit oder fehlender Schicht keine neue Vergabe vortäuschen.
+        if(view.Skipped is {} skip)Hint($"Übersprungen · {skip.Title} · {view.Block}",546,645,875,Rust,16,22);  // ↳ Die erste höher gereihte Blockade stammt aus der echten Prüfung.
+        else Hint("Vorgezogene Aufgaben bleiben vorn. Nahe Fristen können deine Stufen anheben. Bei der Vergabe prüft der Hof erneut Zugang, Werkzeug und Schichtzeit.",546,645,875,Fade,16,22);  // ↳ Den Unterschied zwischen Ansicht und bindender Vergabe erklären.
+        T("Begonnene Arbeit läuft zu Ende. Niedrige Stufen steigen je drei Dienststunden bis Normal.",546,739,880,15,Fade);  // ↳ Die bisherigen Hinweise auf Wartezeit und laufende Aufträge bewahren.
+    }  // ↳ Eine Auswahl allein ändert keine Zuständigkeiten.
     void StaffRanks(List<Worker> crew,IReadOnlyList<StaffTask> open){  // ↳ Definiert die Aktion StaffRanks
         // The levels of the farm for everyone, or the own levels of one person.
         var who=crew.Find(w=>w.Key==rankFor);  // ↳ Initialisiert who mit crew.Find(w=>w.Key==rankFor)
@@ -608,9 +624,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         T("EINZELNE AUFGABEN",546,494,400,14,Fade);  // ↳ Zeichnet den Text „EINZELNE AUFGABEN“
         T((pinned==0?"Keine Aufgabe vorgezogen":pinned==1?"1 Aufgabe vorgezogen":$"{pinned} Aufgaben vorgezogen")+  // ↳ Ruft T auf
             (waiting>0?$"   ·   {waiting} steigen nach Wartezeit":""),546,518,880,17,Ink);  // ↳ Ergänzt die Argumente von T
-        Hint(who!=null?$"Eigene Stufen gelten nur für {who.Name} und ersetzen dort Zonen- und Hofstufe. Vorgezogene Aufgaben bleiben für alle zuerst, "+  // ↳ Ruft Hint auf
-            "begonnene Arbeit läuft zu Ende. Auch hier steigt Arbeit auf Niedrig oder Freie Kapazität alle drei Stunden im Dienst eine Stufe, höchstens bis Normal.":  // ↳ Ergänzt die Argumente von Hint
-            "Das Personal nimmt die freie Arbeit mit der höchsten Stufe zuerst. Bei gleicher Stufe gehen Tiere vor Ernte, Gießen und Pflege, "+  // ↳ Verknüpft die Teilausdrücke mit +
+        if(who!=null){PersonalDuty(who);return;}  // ↳ Auf der persönlichen Seite die tatsächliche Reihenfolge erläutern.
+        Hint("Das Personal nimmt die freie Arbeit mit der höchsten Stufe zuerst. Bei gleicher Stufe gehen Tiere vor Ernte, Gießen und Pflege, "+  // ↳ Verknüpft die Teilausdrücke mit +
             "danach zählen Tätigkeit und Abstand. Begonnene Arbeit läuft zu Ende. Arbeit auf Niedrig oder "+  // ↳ Ergänzt die Argumente von Hint
             "Freie Kapazität steigt alle drei Stunden im Dienst eine Stufe, höchstens bis Normal, und bleibt so nicht dauerhaft liegen. "+  // ↳ Ergänzt die Argumente von Hint
             "Unter Zonen wählst du eine eigene Stufe je Beetgruppe. Unter Aufgaben ziehst du einzelne Arbeiten mit Sofort vor.",546,552,880,Fade,16,22);  // ↳ Ergänzt die Argumente von Hint
