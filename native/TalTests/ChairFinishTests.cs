@@ -443,6 +443,27 @@ static class ChairFinishTests{  // ↳ Trennt die Möbelprobe von den Hauswände
         Check(v.Dismantle(id).Ok&&Reload(v).By(id+1)==neighbour&&v.F.Money==cash,"Erst jetzt die eigene Terrasse abbauen");  // ↳ Die andere Terrasse bleibt unabhängig erhalten.
         Console.WriteLine("OK WIESENSCHIRM · zwei Schirme, 2,43 und 2,44 m Abstand, hohe Hindernisse beidseitig, Sitzpause, Rückkehr und Laden ohne Zusatzkosten");  // ↳ Erst nach beiden Baureihenfolgen und der Wiederherstellung ausgeben.
     }  // ↳ Ende der Stellprobe für den Gartenschirm.
+    static void PatioClearance(){  // ↳ Ein Kübel beansprucht seinen Platz nur auf der Terrasse.
+        var v=Valley.Create(263);v.F.Money=500;int id=v.F.Next;  // ↳ Die bekannte Vierteldrehung lässt den Zugang von der Seite prüfen.
+        Check(v.Build("terrace",new(3,-4),1).Ok,"Gedrehte Terrasse");  // ↳ Die Stelle wird in örtlichen Millimetern festgelegt.
+        Site Table()=>v.By(id)!;  // ↳ Nach jedem Umstellen die neue Zuordnung lesen.
+        var original=Table();var cash=v.F.Money;int count=v.S.Sites.Count;  // ↳ Ohne Nachkauf zum Ausgangszustand zurückkehren.
+        const int pot=ChairFinish.Lilac;var pose=new ChairPose(1190,380,-90);  // ↳ Der Antritt des rechten Stuhls überdeckt den violetten Kübel.
+        var blocked=v.QuoteChairMove(Table(),2,pose);  // ↳ Die bestehende Kollisionsprüfung bleibt erhalten.
+        Check(!blocked.Ready&&blocked.Reason.Contains("Kübel"),"Echter Kübel im Weg · "+blocked.Reason);  // ↳ Der Tisch oder der Rand ist hier nicht das Hindernis.
+        foreach(bool store in new[]{true,false}){  // ↳ Lager und freier Gartenplatz geben den früheren Platz frei.
+            var target=new Site(0,"planter",new(2,2),0,0){Pivot=new(37,62),Skew=17};  // ↳ Ein Standort mit Zentimeterlage und freiem Winkel.
+            Check((store?v.StoreFurniture(Table(),pot):v.PlaceGardenFurniture(Table(),pot,target)).Ok,"Kübel beiseitestellen");  // ↳ Einzig die Hortensie wechselt den Ort.
+            var move=v.QuoteChairMove(Table(),2,pose);  // ↳ Auf dem geräumten Platz erneut planen.
+            Check(move.Ready&&v.ApplyChairMove(move).Ok,"Platz nach Entfernen des Kübels · "+move.Reason);  // ↳ Keine unsichtbare Sperre behalten.
+            v=Reload(v);var before=ValleyStore.Encode(v);  // ↳ Der Zwischenzustand darf beim Laden nicht verloren gehen.
+            Check(Table().ChairColours.PlaceTwo==pose&&!v.SurveyGardenFurniture(Table(),pot,null).Ok&&!v.PlaceGardenFurniture(Table(),pot,null).Ok&&before.SequenceEqual(ValleyStore.Encode(v)),"Rückweg belegt, nichts überschrieben");  // ↳ Die Rückkehr darf den Zugang nicht erneut versperren.
+            if(store)Reject(v,Table() with{Chairs=Table().ChairColours with{Stored=0}});  // ↳ Auch beim Laden kein Kübel auf dem Antritt.
+            Check(v.ApplyChairMove(v.QuoteChairMove(Table(),2,null)).Ok&&v.PlaceGardenFurniture(Table(),pot,null).Ok,"Stuhl zurück und freien Platz wieder nutzen");  // ↳ Beide Wege bleiben umkehrbar.
+            v=Reload(v);Check(Table()==original&&v.F.Money==cash&&v.S.Sites.Count==count,"Unveränderter Besitz und Geldbetrag nach Rückkehr");  // ↳ Keine zweite Hortensie und keine doppelte Zahlung.
+        }  // ↳ Ende der beiden Standortwechsel.
+        Console.WriteLine("OK KÜBELABSTAND · freier Antritt nach Einlagern und Gartenplatz, Rückkehr, Ladekontrolle und unveränderte Kasse");  // ↳ Nur gültige und geprüfte Zustände melden.
+    }  // ↳ Ende des Abstandsvergleichs.
     static void FurnitureStorage(){  // ↳ Alle sieben Teile einzeln im Lager, am alten Platz und auf der Wiese vergleichen.
         var v=Valley.Create(263);v.F.Money=500;int id=v.F.Next;  // ↳ Zwei sonst identische Terrassen.
         Check(v.Build("terrace",new(3,-4),1).Ok&&v.Build("terrace",new(-7,6)).Ok,"Eigene Möbelgruppen");  // ↳ Die zweite Terrasse bleibt unverändert.
@@ -507,6 +528,7 @@ static class ChairFinishTests{  // ↳ Trennt die Möbelprobe von den Hauswände
         Console.WriteLine("OK TERRASSENSTÜCKE · Tisch, drei Kübel, vier Farben, gleiche Namen, Belegung, Rückkehr und Ladegrenzen");  // ↳ Einschließlich absichtlich vertauschter Verweise.
     }  // ↳ Gegenprobe vor den bisherigen Sitz- und Schirmproben.
     public static void Run(){
+        PatioClearance();  // ↳ Die reale Belegung vor und nach dem Umstellen prüfen.
         FurnitureStorage();  // ↳ Einlagern und erneutes Aufstellen getrennt von den freien Umzügen prüfen.
         PatioSet();  // ↳ Unabhängiger Hof mit Tisch und drei Kübeln.  // ↳ Prüft zwei Tische mit insgesamt vier Stühlen.
         ChairPositions();  // ↳ Prüft die örtliche Lage beider Stühle im selben Kernlauf wie die Platzwahl.

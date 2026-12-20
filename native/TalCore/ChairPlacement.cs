@@ -55,10 +55,10 @@ internal static class ChairDeck{  // ↳ Prüft die belegte Fläche und den voll
         var local=site.Shape.Local(door.X+.5,door.Z+.5);  // ↳ Die Figur steht in der Mitte der erreichten Zelle.
         var start=Point.FromDeck(local.Across,local.Forward);  // ↳ Auch bei einer schrägen Terrasse am tatsächlichen Zugangsweg beginnen.
         var first=layout.Position(1);var second=layout.Position(2);  // ↳ Der freie Stuhl darf auch den Weg zum besetzten Sitz nicht verstellen.
-        return Obstacle(1,first,second,start,layout.PlaceOne==null)??Obstacle(2,second,first,start,layout.PlaceTwo==null);  // ↳ Eine einzige konkrete Sperre genügt zur Korrektur im Entwurf.
+        return Obstacle(1,first,second,start,layout.PlaceOne==null,layout)??Obstacle(2,second,first,start,layout.PlaceTwo==null,layout);  // ↳ Bei der Rückkehr die Belegung beider Seiten erneut prüfen.
     }  // ↳ Die Außenwege bis zur Tür bleiben Aufgabe der Hofkarte.
 
-    static string? Obstacle(int number,ChairPosition seat,ChairPosition other,Point start,bool original){  // ↳ Die Rechtecke folgen dem gedrehten Stuhl, nicht den Weltachsen.
+    static string? Obstacle(int number,ChairPosition seat,ChairPosition other,Point start,bool original,ChairFinish layout){  // ↳ Den festen Zugang auch für vorgemerkte Stuhlplätze prüfen.
         double c=Math.Cos(seat.Yaw),s=Math.Sin(seat.Yaw);  // ↳ Die Vorwärtsrichtung entspricht der Z-Achse der gedrehten Sitzfläche.
         Point Local(Point p)=>new((p.X-seat.X)*c-(p.Z-seat.Z)*s,(p.X-seat.X)*s+(p.Z-seat.Z)*c);  // ↳ Hindernisse in die Achsen des Stuhls drehen.
         Point Corner(double x,double z)=>new(seat.X+x*c+z*s,seat.Z-x*s+z*c);  // ↳ Stuhlecken und Fußraum in Tischkoordinaten prüfen.
@@ -82,7 +82,9 @@ internal static class ChairDeck{  // ↳ Prüft die belegte Fläche und den voll
         }  // ↳ Das seitliche Hinsetzen beschreibt anschließend die vorgesehene Sitzbewegung.
         const double rim=.26;  // ↳ Der größte feste Kübelrand misst 25,6 cm im Radius. Auf dem ursprünglichen Weg darf die Figur das Laub streifen.
         double clearance=original ? rim : Pot;  // ↳ Versetzte Plätze brauchen auch auf dem Weg die volle Breite samt Blättern.
-        foreach(var pot in pots){  // ↳ Der Topf kann sowohl den Stuhl als auch den Weg daneben blockieren.
+        for(int i=0;i<pots.Length;i++){  // ↳ Die Reihenfolge entspricht Gräsern, violetter und heller Hortensie.
+            if(!layout.OnDeck(number)||!layout.OnDeck(ChairFinish.Grass+i))continue;  // ↳ Nur ein tatsächlich aufgestelltes Paar kann zusammenstoßen.
+            var pot=pots[i];  // ↳ Garten und Möbellager beanspruchen keinen Stellplatz am Tisch.
             if(Intersects(pot,Pot,Feet)||Crosses(pot,clearance))return "Am Kübel fehlt Platz für den Stuhl. Rücke ihn vom Kübel weg.";  // ↳ Die Pflanzen bleiben am Rand der Terrasse.
         }  // ↳ Alle drei Kübel sind fest mit der Terrasse verbunden.
         if(Crosses(new(other.X,other.Z),.39))return "Halte den Weg zum Stuhl am anderen Stuhl frei.";  // ↳ 39 cm umfassen die entfernteste Ecke des gegenüberliegenden Stuhls.
