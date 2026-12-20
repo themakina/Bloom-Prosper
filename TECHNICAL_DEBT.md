@@ -20,6 +20,8 @@
 
 - BP-070.01 und BP-034.04 · Der Kochplan vergleicht freie Vorräte für einen Küchenbesuch. Verständlichkeit bei sehr vielen kleinen Ernten derselben Güte und bei belegtem Herd prüfen.
 
+- BP-070.04, BP-070.05 und BP-070.06 · [Abfüllen mit Glasheber, Trichter und Flaschenbürste](docs/Weitental2/SPIELTIPPS.md#obstwiese-und-einkochküche). Der Glasheber hebt je Ansatz höchstens ein fertiges Glas auf die Abkühlfläche. Die Fläche ist im 3D-Bild nicht zu sehen. Topfreste gehören zur Küche und gehen beim Abriss verloren. Der Trichter passt nur auf Gläser der Katalogrezepte, nicht auf Saftflaschen und nicht auf Rezepte ohne eigenes Gebinde wie Tomatensoße. Leergut gibt es nur für Apfelsaft, ohne Pfand und ohne Rücknahme durch einzelne Abnehmer. Ein Bürstgang steht in der Arbeitsliste als Einkochen. Die Betriebsübersicht nennt Topfreste und Leergut nicht. Alles ist nur unter Linux automatisch geprüft, nicht unter Windows und nicht von einer Person gespielt.
+
 - BP-046.02 und BP-103.05 · Die Bestäubung hängt vom Hofzustand ab. Auf großen Grundstücken die Verteilung von Nistplätzen und Flugzielen über mehrere Jahre beobachten. Die Flugbahn an Mauern und unter Dachüberständen im Spiel prüfen.
 
 - BP-015.01, BP-021.02 und BP-022 · Gerade und kreisförmige Wege prüfen an freien Gebäuden den tatsächlich gezeichneten Rand. Kreuzungen, Rückbau und das Tempo der Figuren beziehen sich weiterhin auf Wegfelder. Im selben Feld lässt sich ein zweites Teilstück noch nicht ergänzen. Engstellen und Übergänge zur Markthalle mit Ladung prüfen.

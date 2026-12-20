@@ -606,6 +606,16 @@ So kommst du gut durch Guss und Hagel:
 
 **Einkochküche** · Wähle bei einem Rezept „Prüfen“ oder den Hinweis an einer gesperrten Güte. Vergleiche die freien Portionen am Haus, belegte Plätze, Wartezeit, Gebinde und Geld. „Passende Charge ansehen“ wählt die Ware mit passender Güte aus. Bei fehlender Ernte kannst du den Anbau nachschlagen oder den Dorfsee besuchen. „Ansetzen“ beauftragt die Arbeit. Die Kosten fallen erst am Herd an.
 
+> **In Entwicklung · Abfüllen mit Glasheber, Trichter und Flaschenbürste**
+>
+> Wähle in der Einkochküche unten **Abfüllen**. Dort kaufst du einmal für den ganzen Hof den **Glasheber** für 7,90 €, den **Einmachtrichter** für 4,90 € und die **Flaschenbürste** für 3,40 €. Ohne diese Teile arbeitet die Küche wie bisher.
+>
+> **Glasheber** · Sind alle drei Herdplätze belegt und ist dort ein Glas fertig, hebt die Figur es beim nächsten Ansatz auf die Abkühlfläche. Sie hat zwei Plätze. Gläser im Wasserbad bleiben am Herd, bis ihre Kochzeit vorbei ist. Ist die Abkühlfläche voll, bleibt der Herd belegt. Hole die Gläser unter **Abfüllen** mit **Abholen** ins Lager. Auch auf der Abkühlfläche verderben sie nach ihrer Haltbarkeit.
+>
+> **Einmachtrichter** · Beim Abfüllen von Apfelmus gehen ohne Trichter 44 ml daneben, mit Trichter nur 9 ml. Die gesparten 35 ml bleiben im Topf. Dafür brauchst du je Ansatz 0,5 l Spülwasser, also 2,5 statt 2 Liter. Nach 13 Ansätzen Apfelmus derselben Güte reicht der Topfrest für ein **Restglas**. Es braucht keine frischen Äpfel und kein Kochgeld, nur ein leeres Glas aus dem Regal, 2,5 Liter Wasser und einen freien Herdplatz. Fehlt am Herd das Spülwasser, füllt die Figur ohne Trichter ab.
+>
+> **Flaschenbürste** · Mit der Bürste nimmt dein Hof Leergut zurück. Von je zwei verkauften Flaschen Apfelsaft kommt über Nacht eine leer zurück. Die Leergutkiste fasst zwölf Flaschen. Unter **Abfüllen** bürstest du bis zu sechs auf einmal, jede braucht 0,5 l Wasser. Jede dritte Flasche ist beschädigt und wird ausgesondert. Die sauberen Flaschen stehen im Gebinderegal. Der nächste Saft nimmt zuerst eine davon, ohne neuen Flaschenpreis.
+
 **Kompost** · Öffne am Haus „Komposter am Haus“. Fehlen Geld, Reste oder Wasser, führt die Schaltfläche daneben zur passenden Übersicht.
 
 ### Welche Sorten kann ich anbauen?
