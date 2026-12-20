@@ -613,6 +613,12 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
             else if(a.Jobs.FirstOrDefault()?.Tool=="collect_goods"&&v.PendingPurchase is {InHall:true})direction=Grid(v.Hall.World(43,9))-person.Position;  // ↳ Sonst gilt die Bedingung a.Jobs.FirstOrDefault()?.Tool=…
             else if(a.Jobs.FirstOrDefault()?.Tool=="hoe")direction=new(1,0,1);  // ↳ Sonst gilt die Bedingung a.Jobs.FirstOrDefault()?.Tool=="hoe"
             else if(a.Jobs.FirstOrDefault()?.Tool=="plant")direction=Vector3.Forward;  // ↳ Sonst gilt die Bedingung a.Jobs.FirstOrDefault()?.Tool=="plant"
+            else if(a.Work>0&&a.Jobs is [{Tool:"aisle"} walk]&&v.By(walk.Id) is {} glass){  // ↳ An der Tür zuerst zum Antritt drehen. Im Gang entlang der Mittelachse gehen.
+                var front=Vector3.Back.Rotated(Vector3.Up,Mathf.DegToRad(-glass.Degrees));  // ↳ Derselbe Drehwinkel wie am Gebäude.
+                bool back=Valley.AisleDistance(glass,walk.Units)<a.Work;  // ↳ Bei einem rückwärtigen Ziel zur Tür schauen.
+                direction=a.Work<Valley.AisleApproach(glass)?Locate(glass)+front*(float)Valley.GlassLanding-Grid(glass.Door):-front;  // ↳ Zuerst vor der Tür ausrichten.
+                if(back)direction=-direction;  // ↳ Auf dem Rückweg bleibt die Blickrichtung nach draußen erhalten.
+            }  // ↳ Am Haltepunkt findet keine künstliche Schrittdrehung statt.
             else if(person.Fixture is {} tap)direction=tap-person.Position;  // ↳ Sonst gilt die Bedingung person.Fixture is {} tap
             else if(a==v.Player&&a.Jobs.Count>0&&a.Jobs[0] is {Tool:"sit"} pause&&v.By(pause.Id) is {} table&&v.OccupiedChair(table) is (1 or 2) and var seatNumber)  // ↳ Auch beim Übergang in die Pause zählt der tatsächliche Aufenthaltsort.
                 direction=Locate(v.FurnitureLocation(table,seatNumber))-person.Position;  // ↳ Ein entfernter Tisch zieht den Blick nicht vom freien Sitz ab.
@@ -620,6 +626,7 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
             else if(companion!=null)direction=Locate(companion)-Locate(a);  // ↳ Sonst gilt die Bedingung companion!=null
             person.Prepare(v,a,direction,dt,paused);  // ↳ Ruft person.Prepare auf
             string pose=companion!=null?"greet":a.Action switch {  // ↳ Initialisiert pose mit je nach companion!=null entweder "greet" oder a.Action switch {…
+                "aisle" when a.Jobs[0] is {} visit&&v.By(visit.Id) is {} house=>Math.Abs(a.Work-Valley.AisleDistance(house,visit.Units))>1e-6?"walk":"idle",  // ↳ Der Wegzähler treibt die Schritte an. Am gewählten Punkt ruhen die Füße.
                 "draw_well" or "draw_tank" or "purify"=>"fill","empty_can"=>"water",  // ↳ Für "draw_well" or "draw_tank"… gilt "fill"
                 "take_pack"=>"load","give_back"=>"deliver","mount" or "unbolt"=>"build",  // ↳ Für "take_pack" gilt "load"
                 "collect_goods"=>"load","receive_goods"=>"deliver","switch_site"=>"hen_feed",  // ↳ Für "collect_goods" gilt "load"

@@ -53,6 +53,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
     }  // ↳ Ende der Befallskontrolle.
 
     IEnumerable<int> PremiumChecks(){  // ↳ Definiert PremiumChecks mit Rückgabetyp IEnumerable<int>
+        foreach(int frame in AisleChecks())yield return frame;  // ↳ Die eigenständige Gangwahl am Gewächshaus kontrollieren.
         phase="Hofansicht";  // ↳ Setzt phase auf "Hofansicht"
         if(RequestedFormat() is {} requested)foreach(int frame in UseFormat(requested))yield return frame;  // ↳ Führt den Zweig aus, wenn RequestedFormat() is {} requested
         var desk=Desk;  // ↳ Initialisiert desk mit Desk

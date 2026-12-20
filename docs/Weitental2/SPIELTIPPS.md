@@ -244,6 +244,12 @@ Bei einer anderen Beetgröße rechnet das Spiel Plätze, Ertrag und Saatbedarf a
 
 **Eigene Saat** · Lass Erbsen oder Buschbohnen nach der Reife zwei Nächte stehen. Klicke das Beet an und nimm Saat für den nächsten Durchgang oder ernte die Ware. Die Saat liegt danach als eigener Posten in der [Saatgutbank](#wie-züchte-ich-eine-eigene-sorte). Unter **Einkochküche → Gartenernte** kannst du vier Rezepte ausprobieren. [Pflanzen, Quellen und Spielregeln](BOTANIK.md)
 
+### Wie komme ich ins Gewächshaus?
+
+> **In Entwicklung** · Klicke dein Gewächshaus an. Unter **Mittelgang** wählst du mit dem Regler oder per Zahleneingabe einen Punkt zwischen 55 und 320 cm hinter der Schiebetür. Bei 188 cm stehst du in der Mitte. Klicke auf **Gewächshaus betreten**. Im Pausenmodus gehst du erst nach dem Fortsetzen los.
+>
+> Die Figur bleibt am Ziel stehen. Wähle einen anderen Abstand und **Weitergehen**, um dich zwischen den Arbeitstischen zu bewegen. **Hinausgehen** führt durch die Tür zurück. Auch nach dem Laden kannst du die Karte am Gewächshaus wieder öffnen. Das Betreten kostet nichts und führt keine Pflanzenpflege aus.
+
 ### Wann muss ich trotz Regen gießen?
 
 Mit **Wasser** prüfst du die Bodenreserve der Wiese und deiner Beete. Im Freiland füllt Regen den Boden auf. Unter Glas musst du weiter von Hand oder mit der Bewässerungsstation gießen. Die [Bedarfstabelle](MASTER_CONCEPT.md#bodenfeuchte-und-wasserbedarf) zeigt, wie viel Wasser die einzelnen Kulturen verbrauchen.

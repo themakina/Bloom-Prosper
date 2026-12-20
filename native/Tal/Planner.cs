@@ -595,6 +595,21 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         T($"Modellvergleich {Metric(load.Limit)} Nm",Left+12,566,Span-24,16,Milk);  // ↳ Der Vergleichswert ist eine Spielannahme, keine Sicherheitsgrenze.
         T(folded?$"Offen ca. {Metric(load.OpenMoment)} Nm · F1":"Spielschätzung · Hilfe mit F1",Left+12,593,Span-24,15,caution?Ochre:Milk);  // ↳ Vor dem Aufspannen den Einfluss der größeren Fläche einschätzen.
     }  // ↳ Ende der Windanzeige.
+    Site? aislePlan;  // ↳ Pro ausgewähltem Haus einen Entwurf halten, auch wenn gerade ein Weg läuft.
+    int aisleCm;  // ↳ Gewünschter Abstand hinter der Tür in ganzen Zentimetern.
+    void GlassAccess(Site house,float y){  // ↳ Der Arbeitsbereich über der Zeile bleibt für Saat und Pflege erhalten.
+        int? target=V.AisleTarget(house.Id);  // ↳ Beim Laden den tatsächlichen Auftrag zeigen.
+        if(!ReferenceEquals(aislePlan,house)){aislePlan=house;aisleCm=target is >0?target.Value:188;}  // ↳ Hausmitte als Ausgangslage.
+        RangeField("glass.aisle","Mittelgang",Left,y,Span,aisleCm,Valley.AisleMin,Valley.AisleMax,cm=>aisleCm=cm,"cm",  // ↳ Regler und genaue Eingabe setzen nur den Entwurf.
+            hint:"Abstand hinter der Schiebetür. Die Arbeitstische bleiben frei. Erst mit Betreten oder Weitergehen setzt du dich in Bewegung.");  // ↳ Am Ausgang bleibt der Hof frei zugänglich.
+        string? reason=V.AisleBlock(house);  // ↳ Sperrgrund mit demselben Ziel wie der später ausgeführte Befehl.
+        Button(Left,y+44,target==null?Span:169,40,target==null?"Gewächshaus betreten":"Weitergehen",()=>{  // ↳ Auch bei einer belegten Kultur den freien Gang anbieten.
+            if(App.Act(V.VisitGlass(house,aisleCm)))App.Focus(house);  // ↳ Die Karte bleibt zur Wahl einer zweiten Stelle geöffnet.
+        },blocked:reason??(target==aisleCm?"Dieses Ziel ist schon gewählt.":null),size:16,control:"Gang betreten",  // ↳ Mehrfachklicks erzeugen keinen zweiten Weg.
+            advice:"Du kannst zwischen den Arbeitstischen stehen bleiben. Der Rundgang gießt und erntet nichts.");  // ↳ Spielerisch von der Pflege unterscheiden.
+        if(target!=null)Button(Left+177,y+44,170,40,target==0?"Auf dem Rückweg":"Hinausgehen",()=>App.Act(V.VisitGlass(house,0)),  // ↳ Den aktuellen Ort bis zum Erreichen der Tür erhalten.
+            blocked:target==0?"Du gehst bereits hinaus.":null,size:16,control:"Gang verlassen",advice:"Durch die Schiebetür zum Eingang zurückgehen.");  // ↳ Nur für das tatsächlich besuchte Haus.
+    }  // ↳ Ein Schließen der Karte ändert die Zielwahl im Auftrag nicht.
     void TableOrPot(Site site,int part,Func<bool> current){  // ↳ Ort, Nutzung und Aussehen gelten für das gewählte Stück.
         var place=V.FurnitureLocation(site,part);  // ↳ Die Karte folgt dem Modell.
         T($"Dein Hof · Terrasse {site.Id} · {TableSide(part)}",Left,431,Span,16,Green);  // ↳ Eine zweite gleichnamige Pflanze bleibt unterscheidbar.
@@ -683,7 +698,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         bool outdoor=b.Kind=="bed"&&b.Owner==0;  // ↳ Initialisiert outdoor mit b.Kind=="bed"&&b.Owner==0
         bool divide=outdoor&&tile is {Crop:""};  // ↳ Initialisiert divide mit outdoor&&tile is {Crop:""}
         string heading=outdoor&&b.Form?.Slice!=null?$"Teil · Beet {b.BedNumber}":outdoor?(b.Raised?"Hochbeet":"Ebenerdig"):V.Owner(b.Owner);  // ↳ Auch nach der Aussaat bleibt die gemeinsame Beetnummer sichtbar.
-        MarkSide(b,$"{heading}   /   {b.Area:0.##} m²   ·   {b.Id}",tile is {Crop.Length:>0}?Valley.Content.Goods[tile.Crop].Name:b.Pavers?"Pflasterweg":b.Kind=="apple"?Valley.FruitName(b.Cultivar):b.Spec.Name,(bredBed?593:543)+(invitation!=null||outdoor||tile!=null&&Bloom.Game.PerennialHerb(tile.Crop)?50:0));  // ↳ Behält bei eigenen Stücken die fachliche Überschrift neben der Kennzeichnung.
+        MarkSide(b,$"{heading}   /   {b.Area:0.##} m²   ·   {b.Id}",tile is {Crop.Length:>0}?Valley.Content.Goods[tile.Crop].Name:b.Pavers?"Pflasterweg":b.Kind=="apple"?Valley.FruitName(b.Cultivar):b.Spec.Name,(bredBed?593:543)+(b.Kind=="glass"?96:0)+(invitation!=null||outdoor||tile!=null&&Bloom.Game.PerennialHerb(tile.Crop)?50:0));  // ↳ Behält bei eigenen Stücken die fachliche Überschrift neben der Kennzeichnung.
         if(tile is {Crop.Length:>0}){  // ↳ Führt den Zweig aus, wenn tile is {Crop.Length:>0}
             var p=Planting.For(tile);  // ↳ Initialisiert p mit Planting.For(tile)
             T(p.Plants==1?"Einzelpflanze":b.Form!=null?$"{p.Plants} Plätze in der Kontur":$"{p.Plants} Plätze   ·   {p.PitchCm} × {p.RowCm} cm",Left,235,tile.Crop==""?Span:186,17,Green);  // ↳ Ruft T auf
@@ -934,6 +949,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             },blocked:V.Busy?"Schließe zuerst die laufenden Arbeiten ab.":null,size:16,control:"Beet umbauen",  // ↳ Ende von anonyme Funktion
                 advice:BedAdvice(!b.Raised)+" Kostenlos. Kultur, Erde und Feldversuch bleiben erhalten.");  // ↳ Übergibt BedAdvice(!b.Raised)+" Kostenlos. Kultur,…
         }  // ↳ Ende von Bedingung outdoor
+        if(b is {Kind:"glass",Owner:0})GlassAccess(b,bredBed||perennial?702:652);  // ↳ Den Rundgang unter die tatsächlich vorhandenen Kulturaktionen setzen.
         if(bredBed){  // ↳ Führt den Zweig aus, wenn bredBed
             var strain=V.StrainOf(tile!);  // ↳ Initialisiert strain mit V.StrainOf(tile!)
             Button(Left,652,Span,40,$"{V.StrainName(strain)}   ·   {Valley.Standing(strain)}   ›",()=>OpenSeedBank(bed:b.Id,tab:0),size:15,control:"Zuchtbuch",  // ↳ Bietet „Zuchtbuch“ als Aktion an

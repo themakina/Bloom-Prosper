@@ -11,7 +11,7 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
     // These are also the endpoints of the worker's stream in local coordinates.
     internal static readonly Vector3 WellLip=new(.183f,1.116f,.701f),  // ↳ Legt WellLip, TapLip, ReturnBowl vom Typ Vector3 an
         TapLip=new(.237f,1.116f,.701f),ReturnBowl=new(.237f,.402f,.676f);  // ↳ Ergänzt das Feld WellLip
-    internal const float GlassWidth=4.783f,GlassDepth=3.76f,GlassEave=2.112f,GlassRise=.939f;  // ↳ Legt GlassWidth, GlassDepth, GlassEave, GlassRise vom Typ float an
+    internal const float GlassWidth=4.783f,GlassDepth=(float)(2*Valley.GlassFront),GlassEave=2.112f,GlassRise=.939f;  // ↳ Legt GlassWidth, GlassDepth, GlassEave, GlassRise vom Typ float an
     // One instance per building, one draw surface per material. The stock belongs to
     // the simulation. A stall only displays the number of items that fit on its table.
     static readonly Dictionary<(string,int),ArrayMesh> cache = new();  // ↳ Initialisiert cache mit eine neue Instanz mit ()
