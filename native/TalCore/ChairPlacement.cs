@@ -100,6 +100,7 @@ public sealed partial class Valley{  // ↳ Verstellen und Rückstellen nutzen d
         ChairMove Stop(string why)=>new(seat!,number,pose,current,why);  // ↳ Ein besetzter Platz darf auch in der Vorschau nicht unter der Figur verrutschen.
         if(seat is not {Kind:"terrace",Owner:0}||!ReferenceEquals(By(seat.Id),seat))return Stop("Wähle die eigene Gartenterrasse erneut.");  // ↳ Auch eine identische Terrasse aus einem anderen Spielstand scheidet aus.
         if(number is not (1 or 2))return Stop("Klicke auf einen Stuhl.");  // ↳ Tisch und Schirm haben keine Sitzposition.
+        if(current.Garden(number)!=null)return Stop("Stelle diesen Stuhl zuerst zurück an den Tisch.");  // ↳ Die bisherige Lage bleibt für die Rückkehr frei und unverändert.
         if(number==OccupiedChair(seat)&&PauseChairBlock(seat) is {} reserved)return Stop(reserved);  // ↳ Der tatsächlich genutzte Stuhl bleibt ab dem Hinweg gesperrt. Der andere bleibt verschiebbar.
         if(pose?.Fits(number)==false)return Stop("Prüfe Tischseite, Abstand und Drehung des Stuhls.");  // ↳ Werte außerhalb der Reglergrenzen niemals zum Zeichnen übergeben.
         var next=number==1?current with{PlaceOne=pose}:current with{PlaceTwo=pose};  // ↳ Pausenwahl, Farben, Namen und alle anderen Teile bleiben am selben Platz.

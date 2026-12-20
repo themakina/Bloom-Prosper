@@ -9,16 +9,17 @@
 112|Altkern|native/Core|Profiles
 065 050 066|Altkern|native/Core|Trading
 024|Kern|native/Core|Work
-133 134 138 021|Client|native/Tal|Access
-133 134 021|Client|native/Tal|Interaction
+133 134 138 021 018|Client|native/Tal|Access
+133 134 021 018|Client|native/Tal|Interaction
 021 018 101 134|Client|native/Tal|Joinery
-021|Client|native/Tal|Architecture Facade BuildingSurfaces StorageHall Herbaceous
+021 018 101|Client|native/Tal|Architecture
+021|Client|native/Tal|Facade BuildingSurfaces StorageHall Herbaceous
 021 030|Client|native/Tal|Conservatory
 061|Client|native/Tal|Barrow
-014 017 021|Client|native/Tal|Bearings
+014 017 021 018|Client|native/Tal|Bearings
 041|Client|native/Tal|BinModel CompostWindow
 050 051|Client|native/Tal|BirdView Roost FlockWindow
-100|Client|native/Tal|CameraRig
+100 018 021|Client|native/Tal|CameraRig
 065 062 018|Client|native/Tal|CentreArchitecture CentreView MarketMotion Merchandise Pavilion Storefront
 065 062 018 111 066|Client|native/Tal|CentrePanel
 090 094 038 064 066|Client|native/Tal|ChronicleWindow
@@ -42,15 +43,16 @@
 056|Client|native/Tal|FarmWindow RestWindow
 138|Client|native/Tal|FieldGuide
 106|Client|native/Tal|FieldMap NatureRules SpecimenPage
-103 106 134 032|Client|native/Tal|NatureInspector
+103 106 134 032 046 018|Client|native/Tal|NatureInspector
 072 007|Client|native/Tal|FinanceWindow
-047|Client|native/Tal|FishingWindow Waterfront WaterLight
+047 018 021|Client|native/Tal|WaterLight
+047|Client|native/Tal|FishingWindow Waterfront
 064 133 134 136 065 070 094 066 038 043 044|Client|native/Tal|FreightWindow
 066 064|Client|native/Tal|BudgetBook
 024 042|Client|native/Tal|GardenPanelRoute MorningPanel RouteBookWindow
-136 094 081 084 068 043 044 021 014|Client|native/Tal|GuideSheet
+136 094 081 084 068 043 044 021 014 018|Client|native/Tal|GuideSheet
 140 017 030|Client|native/Tal|Handles
-140 017 030 031 046 014|Client|native/Tal|Sketch
+140 017 030 031 046 014 018 021|Client|native/Tal|Sketch
 140 017 030 031 046|Client|native/Tal|SketchPanel FreeDrawing InkStroke InkPanel
 060 061|Client|native/Tal|HarvestPanel
 105 132|Client|native/Tal|Hud Layout
@@ -58,18 +60,19 @@
 063 065 068 070 071 038 064 094|Client|native/Tal|LotWindow
 137 136 094|Client|native/Tal|Journey
 070|Client|native/Tal|KitchenWindow
-101 011|Client|native/Tal|Landscape Thicket ValleyScenery WildGrowth MeadowForms TerrainSkin SurfaceSet VillageArchitecture
+101 011 021|Client|native/Tal|Landscape
+101 011|Client|native/Tal|Thicket ValleyScenery WildGrowth MeadowForms TerrainSkin SurfaceSet VillageArchitecture
 101 011 030 058 134 018 021|Client|native/Tal|WorldView
 015 101 103|Client|native/Tal|Lanes
 003 105 134 030 031 081 082 043 006 103 021 014 017|Client|native/Tal|Main
 003 105 134|Client|native/Tal|Main.tscn
 117|Messwerkzeug|native/Tal|MarketProfile RenderMonitor
 117 015 101|Messwerkzeug|native/Tal|VisualBenchmark
-091 087 043 044 068 021 134|Client|native/Tal|Operations
+091 087 043 044 068 021 134 014 018|Client|native/Tal|Operations
 034|Client|native/Tal|OrchardTree TreeFinish FruitFinish
 102|Client|native/Tal|Person Wardrobe FieldMotion HandContact WaterMotion
 102 035 030|Client|native/Tal|WorkView
-031 024 030 094 032 038 134 021 025 043 044 014 017|Client|native/Tal|Planner
+031 024 030 094 032 038 134 021 025 043 044 014 017 018 046|Client|native/Tal|Planner
 031 038 065 111|Client|native/Tal|PointSeeds
 031|Client|native/Tal|SeedDensity
 046 101|Client|native/Tal|Dandelions
@@ -88,7 +91,7 @@
 042 043|Client|native/Tal|WaterBook WaterRoute
 139 105 065 066 006 103|Client|native/Tal|Windows
 003 010 050 065|Clienttest|native/Tal|FarmPlaythrough
-003 117|Clienttest|native/Tal|Playthrough
+003 117 018|Clienttest|native/Tal|Playthrough
 037|Clienttest|native/Tal|BotanyChecks
 014|Clienttest|native/Tal|BuildingChecks
 014 015 016 017 030 031 134 135 021 101 068|Clienttest|native/Tal|FreeBuildChecks
@@ -111,9 +114,10 @@
 102|Clienttest|native/Tal|WorkChecks
 105|Asset|native/Tal/Art|*.webp *.ttf
 118|Konfiguration|native/Tal|project.godot export_presets.cfg
-024 032 065 030 066 115 031 043 044 068 038|Kern|native/TalCore|Activity
-021 017|Kern|native/TalCore|Assembly BuildingSupply Bauphasen.json
-114 123 068 044|Katalog|native/TalCore|BloomContent
+024 032 065 030 066 115 031 043 044 068 038 021|Kern|native/TalCore|Activity
+021 017 018|Kern|native/TalCore|Assembly
+021 017|Kern|native/TalCore|BuildingSupply Bauphasen.json
+114 123 068 044 018 021|Katalog|native/TalCore|BloomContent
 114 123|Katalog|native/TalCore|Inhalte/*.json Ausschluss.regex
 115 037|Kern|native/TalCore|ResourceRegister
 017 030|Kern|native/TalCore|Blueprints
@@ -124,7 +128,8 @@
 090 094 038 064 066 110 115|Kern|native/TalCore|VillageShow
 068 044 065 066 115 071 043 038 064 094|Kern|native/TalCore|ColdChain
 138|Kern|native/TalCore|DiscoverySearch
-014|Kern|native/TalCore|Doorway Footprint Placement
+014 018 021|Kern|native/TalCore|Footprint
+014|Kern|native/TalCore|Doorway Placement
 087 091|Kern|native/TalCore|Edition
 071 005 068|Kern|native/TalCore|FarmReview
 047|Kern|native/TalCore|Fishing
@@ -135,7 +140,8 @@
 032|Kern|native/TalCore|Habitat Succession PlantResponse Individuals PlantGuidance
 046|Kern|native/TalCore|WildBees
 032 034 046|Kern|native/TalCore|GroundCare
-032 103 106|Kern|native/TalCore|Microclimate Airflow
+032 103 106 018 021 046|Kern|native/TalCore|Microclimate
+032 103 106 018 046|Kern|native/TalCore|Airflow
 032 046 103|Kern|native/TalCore|PlantMechanics
 103 046 106|Kern|native/TalCore|AirCargo
 103 032 106|Kern|native/TalCore|GroundMoisture
@@ -164,11 +170,11 @@
 067 088 066|Kern|native/TalCore|Requests
 004 056|Kern|native/TalCore|Rest
 031 065 066 106 136 091|Kern|native/TalCore|SeedDemand
-111 110 115 043 044 018 134 021|Kern|native/TalCore|SnapshotRules
+111 110 115 043 044 018 134 021 014|Kern|native/TalCore|SnapshotRules
 111 110 064 115|Kern|native/TalCore|ValleyStore
 013|Kern|native/TalCore|Terrain
 039 038 024 115|Kern|native/TalCore|Trials
-003 010 014 025 030 115 021 043 006 103 018 134 016|Kern|native/TalCore|Valley
+003 010 014 025 030 115 021 043 006 103 018 134 016 046|Kern|native/TalCore|Valley
 043 042|Kern|native/TalCore|WaterQuality WaterWorks
 022|Kern|native/TalCore|WayMap
 070|Kern|native/TalCore|Workshop
@@ -206,7 +212,7 @@
 068 064 066 115|Kerntest|native/TalTests|LogisticsTests
 063|Kerntest|native/TalTests|LotChecks
 034|Kerntest|native/TalTests|OrchardTests
-034 103 106 046 117|Kerntest|native/TalTests|HabitatTests
+034 103 106 046 117 018 021|Kerntest|native/TalTests|HabitatTests
 130|Kerntest|native/TalTests|PaletteTests PrecisionTests
 032|Kerntest|native/TalTests|PlayTests
 069 064 066 115 065 086|Kerntest|native/TalTests|PriceTests
@@ -312,8 +318,9 @@
 101 021 065|Client|native/Tal|Haven HavenModels SurfaceHistory TownDetail
 103 101|Client|native/Tal|Panorama
 103 101|Client|native/Tal|BloomAtmosphere RidgeBirds
-101 046 103|Client|native/Tal|Sod Courtyard Botany
-105 106 130 134 138 021|Client|native/Tal|ObjectCard
+101 046 103 021|Client|native/Tal|Sod
+101 046 103|Client|native/Tal|Courtyard Botany
+105 106 130 134 138 021 018|Client|native/Tal|ObjectCard
 105 106 130 134|Client|native/Tal|Botanical FarmHud LineArt Atlas
 105 106 130 134 032|Client|native/Tal|Navigation
 139 138|Client|native/Tal|ModelPreview ProductSheet
@@ -323,10 +330,10 @@
 103 106|Clienttest|native/Tal|GroundMoistureChecks
 101|Asset|native/Tal/Art|Gartenformen.bpm
 101 114|Asset|native/Tools/Blender|pflanzen.py Gartenformen.blend
-134 024 021|Kern|native/TalCore|WorldActions
+134 024 021 014|Kern|native/TalCore|WorldActions
 134 024 021|Kerntest|native/TalTests|WorldActionTests
 134 133 032|Client|native/Tal|WorldMenu
-021 102 134|Client|native/Tal|SeatMotion
+021 102 134 014|Client|native/Tal|SeatMotion
 134 021 032|Clienttest|native/Tal|WorldChecks
 025 024 057 064 030 115|Kern|native/TalCore|CrewWork
 025 024 057 064|Kern|native/TalCore|Workforce Roster Personal.psv
@@ -342,7 +349,7 @@
 071 069 122 072 068 044|Kern|native/TalCore|Enterprise
 071 069 122 072 068 044 043|Kern|native/TalCore|CashForecast
 071 069 122 072 038 068 044|Kern|native/TalCore|Statements
-071 069 122 025 066 068 044|Kerntest|native/TalTests|EnterpriseTests
+071 069 122 025 066 068 044 021 115|Kerntest|native/TalTests|EnterpriseTests
 071 069|Client|native/Tal|EnterpriseWindow ForecastPage
 071 069 066 065 106 115|Clienttest|native/Tal|EnterpriseChecks
 105 130 131 133 142|Client|native/Tal|Faces
@@ -377,10 +384,10 @@
 018 021 101|Client|native/Tal|HouseFinish
 018 021 101|Clienttest|native/Tal|HouseFinishChecks
 018 021 134 115|Kerntest|native/TalTests|HouseFinishTests
-018 021 101 115 134|Kern|native/TalCore|ChairFinish
-018 021 101 134|Client|native/Tal|ChairFinishView
-018 021 101 134 138|Clienttest|native/Tal|ChairChecks
-018 021 101 115 134|Kerntest|native/TalTests|ChairFinishTests
+018 021 101 115 134 014 046 103|Kern|native/TalCore|ChairFinish
+018 021 101 134 014|Client|native/Tal|ChairFinishView
+018 021 101 134 138 014 046|Clienttest|native/Tal|ChairChecks
+018 021 101 115 134 014 046|Kerntest|native/TalTests|ChairFinishTests
 135 134 024 042|Client|native/Tal|CarePoints
 006 011 110|Client|native/Tal|SeedInput
 058 106 100 081 084|Client|native/Tal|SettlementPanel
@@ -396,6 +403,6 @@
 065 062 064 136 068|Kerntest|native/TalTests|SalesPathsTests
 060 061 115 066|Kerntest|native/TalTests|HaulTests
 110 115|Kerntest|native/TalTests|StoreTests
-134 138 115 021|Kern|native/TalCore|SiteMarks
+134 138 115 021 018|Kern|native/TalCore|SiteMarks
 134 138 021|Client|native/Tal|MarkPanel
-021 134 115|Kern|native/TalCore|ChairPlacement
+021 134 115 014|Kern|native/TalCore|ChairPlacement

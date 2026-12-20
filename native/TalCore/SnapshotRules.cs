@@ -53,6 +53,7 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
         Require(joined.Count == s.Land.Count(p => p.Owner == 0), "Verbindung zum Hof");  // ↳ Prüft „Verbindung zum Hof“
 
         var sites = s.Sites.ToDictionary(b => b.Id);  // ↳ Initialisiert sites mit s.Sites.ToDictionary(b => b.Id)
+        Require(Valley.ValidGardenFurniture(sites),"Zuordnung von Stühlen und Schirm zur Terrasse");  // ↳ Jeder Stellplatz gehört zu genau einem Teil der richtigen Art.
         Require(SiteMark.Valid(s.Marks,sites),"Kennzeichen eigener Objekte und Terrassenteile");  // ↳ Prüft denselben Bestand vor dem Speichern und beim Öffnen.
         Require(s.ParasolTemplate==null||s.ParasolTemplate.Valid,"Muster und Farbtöne der Schirmvorlage");  // ↳ Lässt ältere Höfe ohne Vorlage zu und prüft beide gespeicherten Stofffarben.
         Require(s.Finish==null||s.Finish.Site==original.Home.Id&&s.Finish.Valid(original.AddressOf(original.Home).Finish),"Lasur des eigenen Landhauses");  // ↳ Schützt fremde Fassaden und erhält den bisherigen Vergleich des Ortskerns.
@@ -73,7 +74,7 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
             Require(site.BuiltDay>=0&&site.BuiltDay<=f.Day&&(site.BuiltDay==0||site.Owner==0)&&  // ↳ Prüft „Bauobjekt“
                 site.At.Inside && site.ValidBays && site.Id > 0 && site.Id < f.Next && site.Dir is >= 0 and <= 3 &&  // ↳ Ergänzt die Argumente von Require
                     (site.Id < original.F.Next || site==extra || site.Owner == 0 &&  // ↳ Ergänzt die Argumente von Require
-                    (site.Kind is "bed" or "yard" or "pot" || Spec.Buildable.Contains(site.Kind))), "Bauobjekt");  // ↳ Ergänzt die Argumente von Require
+                    (site.Kind is "bed" or "yard" or "pot" or "chair" or "parasol" || Spec.Buildable.Contains(site.Kind))), "Bauobjekt");  // ↳ Die zusätzlichen Stellplätze benötigen eine gültige Zuordnung zur Terrasse.
             if(site.Chairs is {} chairs)Require(ChairDeck.Block(site,chairs)==null,"Sitzlage und Zugang an der Terrasse");  // ↳ Nach Prüfung von Drehung und Eigentum die beiden gespeicherten Plätze räumlich prüfen.
             if(site.Entrance&&(site.Angled||site.Rows>1||site.Kind=="yard"))  // ↳ Lampen haben keine Tür.
                 Require(site.Door.Inside&&joined.Contains(Valley.Plot(site.Door)), "Eingang außerhalb des Hofs");  // ↳ Prüft „Eingang außerhalb des Hofs“
@@ -84,6 +85,8 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
                 neighbours.Add(site);  // ↳ Merkt sich diesen Grundriss für alle folgenden Objekte.
             }  // ↳ Die vollständige Fläche ist geprüft.
         }  // ↳ Erst danach stehen alle Türen für die Prüfung bereit.
+        foreach(var mast in s.Sites.Where(x=>x.Kind=="parasol"))  // ↳ Erst nach der Prüfung aller Maße und Winkel die überstehenden Dächer abgleichen.
+            Require(!s.Sites.Any(x=>x.Id!=mast.Id&&mast.ParasolHits(x)),"Freier Platz für das Schirmdach");  // ↳ Dachkollisionen können auch über voneinander getrennten Bodenzellen auftreten.
         foreach(var site in s.Sites.Where(s=>s.Pivot!=null||s.Fence!=null))  // ↳ Bezieht frei gebaute Objekte in beide Prüfungsrichtungen ein.
             Require(!s.Sites.Any(b=>b.Id!=site.Id&&(b.BlocksEntrance(site)||site.BlocksEntrance(b))),"Freier Zugang");  // ↳ Keine Wand darf den Abschnitt zur Tür schneiden.
         Require(s.Sites.Count(x => x.Outline == "pump") <= 1 &&  // ↳ Prüft „Regenstation“
@@ -170,6 +173,8 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
         Require(Valley.ValidTakeovers(s),"Hofübergabe");  // ↳ Prüft Tage, Namen und Übergabebilanz jeder bestätigten Hofübergabe.
         Require(RuleBook.Valid(s),"Betriebsregeln oder ihr Verlauf");  // ↳ Prüft „Betriebsregeln oder ihr Verlauf“
         Require(Valley.ValidCostBook(s),"Betriebsrechnung");  // ↳ Prüft „Betriebsrechnung“
+        Require(s.Books==null||s.Books.Assets.All(a=>a.Site==0||sites.GetValueOrDefault(a.Site)?.Kind is not ("chair" or "parasol")),  // ↳ Schirm und Stühle sind bereits im Kaufpreis der Terrasse enthalten.
+            "Terrassenteil mit eigener Anlagenkarte");  // ↳ Auch die Kennung eines noch nicht ausgebuchten Bauwerks bleibt gesperrt.
         var beds = f.Tiles.ToDictionary(b => b.Id);  // ↳ Initialisiert beds mit f.Tiles.ToDictionary(b => b.Id)
         Require(beds.Count == s.Sites.Count(x => x.Grows), "Beetanzahl");  // ↳ Prüft „Beetanzahl“
         foreach (var t in f.Tiles)  // ↳ Verarbeitet jedes t aus f.Tiles
@@ -279,7 +284,7 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
                 (j.PourGoal==0?Irrigation.After(t,j.PourLeft)==0:j.PourGoal<=Irrigation.After(t,j.PourLeft)+.7m)),"Gießrest");  // ↳ Nur ein nach der Nacht nicht messbarer Rest darf das Ziel null haben.
             Require(a.Jobs.All(j=>!j.RegionalPrice||j.Request==0&&(i<2?j.Tool=="sell"&&j.Cents:j.Tool=="meet"&&v.Trip==null)),"Regionale Preiszusage");  // ↳ Lässt die neue Preisart nur für die beiden Seiten eines Centverkaufs zu.
             Require(a.Jobs.All(j=>j.TreeSpot==null||i==0&&j.Tool=="plant"),"Baumstandort ohne Pflanzauftrag");  // ↳ Nur die eigene Pflanzung darf einen Stammort tragen.
-            Require(a.Jobs.All(j=>j.Tool=="sit"?i==0&&v.ValidPause(j):j.Chair==null),"Pause am Sitzplatz");  // ↳ Prüft auch vor Sonderfällen mit eigener Auftragsfolge, dass nur der Spieler einen Sitz reserviert.
+            Require(a.Jobs.All(j=>j.Tool=="sit"?i==0&&v.ValidPause(j):j.Chair==null&&j.GardenSeat==null),"Pause am Sitzplatz");  // ↳ Nur eine eigene Pause darf eine Sitznummer oder den Standort eines Gartenstuhls enthalten.
             Require(a.Jobs.All(j=>j.SeedUnits==0||j.Tool=="sow"&&j.SeedUnits>0),"Saatmenge");  // ↳ Prüft „Saatmenge“
             Require(a.Jobs.All(j=>j.SeedPoints==null&&j.SpotCount==0||i==0&&v.ValidPointOrder(j)),"Punktsaat im Auftrag");  // ↳ Auch vor Sonderfällen wie Lieferung oder Besuch sind fremde Pflanzpunkte unzulässig.
             Require(a.Jobs.All(j=>!j.CutBack||i==0&&j.Tool=="harvest"&&Bloom.Game.PerennialHerb(j.K)&&v.F.Find(j.Id)?.Crop==j.K),"Rückschnitt");  // ↳ Prüft „Rückschnitt“

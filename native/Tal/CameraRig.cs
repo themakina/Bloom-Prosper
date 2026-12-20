@@ -171,6 +171,8 @@ public partial class WorldView  // ↳ Definiert die Klasse WorldView
         // Roof clearance is a constraint on the eye only. It never writes back into
         // the desired orbit or pans the farm sideways when passing a chimney.
         if(!UnderParasol(eye))foreach(var site in v.S.Sites){  // ↳ Beim Gestalten unter dem Schirm würde die Dachhöhe den Stuhl vollständig verdecken.
+            if(site.Kind=="parasol"&&chairPreview!=null&&!Follow&&radius<=1.8f&&  // ↳ Die Nahansicht von Mast und Stuhl darf unter einen freien Schirm blicken.
+               Math.Max(aim.Y,eye.Y)<Rise((float)site.X,(float)site.Z)+Site.CanopyHem(.5f)-.06f)continue;  // ↳ Nur eine vollständig unter dem niedrigsten Saum verlaufende Sichtlinie bleibt unten.
             if(!site.Solid||site.Kind is "wood" or "apple")continue;  // ↳ Wechselt zum nächsten Durchlauf, falls !site.Solid||site.Kind is "wood" or…
             // A greenhouse faded for inspection no longer forces the camera
             // above its ridge. The other roofs still constrain the orbit.
@@ -272,6 +274,8 @@ public partial class WorldView  // ↳ Definiert die Klasse WorldView
     readonly List<int> restored=[];  // ↳ Initialisiert restored mit []
     public override void _ExitTree()  // ↳ Definiert die Aktion _ExitTree
     {  // ↳ Beginn von _ExitTree
+        foldedPick?.Dispose();foldedPick=null;  // ↳ Entfernt bei Hofwechsel auch die Trefferform des geschlossenen Schirms.
+        canopyPick?.Dispose();canopyPick=null;  // ↳ Gibt den einmal aufgebauten Dreiecksbaum zusammen mit der Hofansicht frei.
         foreach(var cover in covers.Values)cover.Restore();  // ↳ Verarbeitet jedes cover aus covers.Values
         covers.Clear();  // ↳ Leert covers
     }  // ↳ Ende von _ExitTree

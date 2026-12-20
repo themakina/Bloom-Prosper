@@ -225,7 +225,8 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Ui.OpenNature(gravel);yield return 0;  // ↳ Ruft Ui.OpenNature mit gravel auf
         Must(Ui.SelectedCargo is {Dust:>.4f} gravelCargo&&Hud.CargoNote(gravelCargo,gravel).Contains("Staub"),"Staub am Kiesweg");  // ↳ Prüft „Staub am Kiesweg“
         Ui.OpenNature(shed);yield return 0;  // ↳ Ruft Ui.OpenNature mit shed auf
-        Must(Ui.SelectedCargo==null&&Ui.CargoTrail.Count==0,"Drinnen steht die Luft");  // ↳ Prüft „Drinnen steht die Luft“
+        Must(Math.Abs(Ui.SelectedWind.Speed-.05f*regional.Speed)<.001f&&Math.Abs(Ui.SelectedWind.Gust-.05f*regional.Gust)<.001f&&  // ↳ Der Schuppen dämpft die Strömung und die Böen, ohne sie ganz zu unterdrücken.
+            Ui.SelectedCargo==null&&Ui.CargoTrail.Count==0,"Restwind ohne Staub- oder Laubtransport im Schuppen");  // ↳ Prüft den getrennten Schutz vor Luftfracht
         Hit("Klima Sonne");yield return 0;  // ↳ Löst „Klima Sonne“ im Test aus
         Open("");yield return 0;  // ↳ Ruft Open mit "" auf
         Must(ValleyStore.Encode(V).SequenceEqual(save),"Luftfracht verändert den Hof");  // ↳ Prüft „Luftfracht verändert den Hof“
