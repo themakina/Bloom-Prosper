@@ -490,6 +490,7 @@ arbeitslohn31|TalCore/Enterprise.cs|TalTests/EnterpriseTests.cs|Betriebkern|OK K
 lohnzehntage31|TalCore/Enterprise.cs|TalTests/EnterpriseTests.cs|Betriebkern|OK KOSTENRECHNUNG ZEHN TAGE ·|StaffDays
 lagerkosten31|TalCore/Enterprise.cs|TalTests/EnterpriseTests.cs|Betriebkern|OK KOSTENRECHNUNG LAGER ·|Storage
 kuechenkosten31|TalCore/Enterprise.cs|TalTests/EnterpriseTests.cs|Betriebkern|OK KOSTENRECHNUNG KÜCHE ·|Kitchen
+rodenkosten|TalCore/Enterprise.cs|TalTests/EnterpriseTests.cs|Betriebkern|OK KOSTENSTELLE NACH RODEN ·|Uproot
 stallkosten31|TalCore/Enterprise.cs|TalTests/EnterpriseTests.cs|Betriebkern|OK KOSTENRECHNUNG STALL ·|Eggs
 kreislauf31|TalCore/Statements.cs|TalTests/EnterpriseTests.cs|Betriebkern|OK KOSTENRECHNUNG KREISLAUF ·|Cycle
 betriebfenster31|Tal/EnterpriseWindow.cs|Tal/EnterpriseChecks.cs|Betriebspiel|OK KOSTENRECHNUNG FENSTER ·|EnterpriseChecks
