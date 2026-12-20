@@ -544,6 +544,10 @@ public partial class Main  // ↳ Definiert die Klasse Main
         phase="Ansehen";  // ↳ Setzt phase auf "Ansehen"
         // Nach mehreren Zuchtjahren steigen Ansehen und Auswahl auf vier Nachkommen ab dem Rang Geschätzter Hof.
         LoadWorld(Valley.Create(263));yield return 0;  // ↳ Ruft LoadWorld mit Valley.Create(263) auf
+        int oldText=Desk.Text;Desk.Text=120;  // ↳ Die zusätzliche Zeile neben dem Rang muss auch bei großer Schrift passen.
+        Open("ledger");yield return 0;Hit("Hofchronik");yield return 0;  // ↳ Maßstab ist der sichtbare Rang eines neuen Hofes.
+        Must(Ui.ChronicleSelection=="1 von 3"&&V.SelectionPool==3,"Erste Auslese neben dem Rang");  // ↳ Der Einstieg braucht keine Auszeichnung.
+        Ui.AuditPremium();Open("");yield return 0;Desk.Text=oldText;  // ↳ Den bestehenden Langzeitfall unverändert vorbereiten.
         var lineage=V.Diary.Bank??=new();  // ↳ Initialisiert lineage mit V.Diary.Bank??=new()
         lineage.Bred=60;lineage.Crossed=50;lineage.Named=8;lineage.Stable=10;lineage.Top=10;lineage.Rare=8;lineage.Mutations=3;  // ↳ Setzt lineage.Bred auf 60
         GrowDay();yield return 0;  // ↳ Ruft GrowDay auf
@@ -558,6 +562,11 @@ public partial class Main  // ↳ Definiert die Klasse Main
         regions=Ui.AuditPremium();  // ↳ Setzt regions auf Ui.AuditPremium()
         LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Ruft LoadWorld auf
         Must(V.SelectionPool==pool&&V.Selection("pea")==Trait.Yield,"Nach dem Laden gleich");  // ↳ Prüft „Nach dem Laden gleich“
+        var savedFame=ValleyStore.Encode(V);Desk.Text=120;  // ↳ Geprüft wird ein höherer Rang nach dem Laden.
+        Open("ledger");yield return 0;Hit("Hofchronik");yield return 0;  // ↳ Vom Hofbuch führt ein Klick zur Auslese des eigenen Rangs.
+        Must(Ui.ChronicleSelection==$"1 von {pool}"&&savedFame.SequenceEqual(ValleyStore.Encode(V)),"Auslese der Saatgutbank auch in der Chronik");  // ↳ Die Anzeige verändert weder Ansehen noch Zuchtwahl.
+        Ui.AuditPremium();Open("");yield return 0;Desk.Text=oldText;  // ↳ Die weiteren Prüfungen erhalten ihren bisherigen Schriftgrad.
+        GD.Print($"OK RANGAUSLESE · Hofchronik und Saatgutbank, 1 von 3 bis 1 von {pool}, nach Laden bei 120 %");  // ↳ Beide tatsächlich geprüften Stufen nennen.
         GD.Print("OK ANSEHEN 3D · Rang ",V.Standing().Title," nach Jahren der Zucht, Saatgutbank nennt die Auslese aus ",pool," Nachkommen",  // ↳ Gibt „OK ANSEHEN 3D · Rang “ aus
             pool<5?" und den Rang für 5":"",", Hinweis passt in eine Zeile, Speichern und Laden · ",regions," Bedienflächen ohne Überlagerung");  // ↳ Übergibt pool<5?" und den Rang für 5":""
         LoadWorld(Valley.Create(263));yield return 0;  // ↳ Ruft LoadWorld mit Valley.Create(263) auf
