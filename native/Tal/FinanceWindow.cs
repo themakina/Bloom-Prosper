@@ -5,7 +5,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
 {  // ↳ Beginn von Hud
     enum FinanceView { Plan, Rules, Sell, Cover, Cash, Takeover }  // ↳ Der Kassenstand ist eine eigene lesende Ansicht, die Hofübergabe seine Unterseite.
     FinanceView financeView,cashOrigin;  // ↳ Merkt den Reiter, dessen Vorschau beim Blick auf den Kassenstand erhalten bleibt.
-    bool showClaims;  // ↳ Trennt die Belege von Abschluss und Kündigung der Police.
+    bool showClaims,includeFrost;  // ↳ Trennt die Belege von Abschluss und Kündigung der Police.
     decimal creditAmount=15;  // ↳ Initialisiert creditAmount mit 15
     int creditWeeks=4,repayPage,partsPage;  // ↳ Legt creditWeeks, repayPage, partsPage vom Typ int an
     MoneyRules terms=new();  // ↳ Initialisiert terms mit eine neue Instanz mit ()
@@ -24,7 +24,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         FinanceSection(FinanceView.Cover);  // ↳ Ruft FinanceSection mit FinanceView.Cover auf
     }  // ↳ Ende von OpenCover
     void FinanceSection(FinanceView view){  // ↳ Definiert die Aktion FinanceSection
-        financeView=view;terms=V.Bank.Rules;showClaims=false;  // ↳ Öffnet die gewählte Seite mit den aktuellen Regeln und der Police vor den Belegen.
+        financeView=view;terms=V.Bank.Rules;showClaims=includeFrost=false;  // ↳ Öffnet die gewählte Seite mit den aktuellen Regeln und der Police vor den Belegen.
         contract=null;chosenOffer=null;repayPage=partsPage=claimPage=0;  // ↳ Verwirft alte Angebote und setzt die drei Seitenzähler zurück.
         creditAmount=Math.Clamp(creditAmount,5,Math.Max(5,V.CreditLimit()));  // ↳ Setzt creditAmount auf den begrenzten Wert aus (creditAmount,5,Math.Max(5,V.CreditLimit()…
         cooling=V.ForecastNight().Cost;  // ↳ Setzt cooling auf V.ForecastNight().Cost
@@ -259,8 +259,17 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(c is {Running:true})Button(546,702,330,47,"Police beenden",()=>App.Act(V.EndCover(),true),  // ↳ Bietet bei aktiver Police die Kündigung an.
             advice:"Beiträge und Erstattungen enden ab heute Nacht. Ein neuer Vertrag gilt nur für neue Aussaaten.");  // ↳ Erklärt die Folgen einer Kündigung.
         else{  // ↳ Wahl vor der ersten Abbuchung.
-            ConfirmButton(546,702,330,47,"Police abschließen",()=>App.Act(V.TakeCover(),true),blocked:V.CoverBlock(),primary:true,advice:"Grunddeckung ohne Spätfrost. Ab jetzt neu gesäte Beete im Freiland.");  // ↳ Der bisherige Weg ändert seinen Umfang nicht.
-            ConfirmButton(898,702,425,47,"Mit Spätfrost abschließen",()=>App.Act(V.TakeCover(true),true),blocked:V.CoverBlock(true),advice:"Grunddeckung und Spätfrost. Kosten für Frost nur im Frühling ab Jahr zwei. Bei der Ernte zählt jeder Verlust nur einmal.");  // ↳ Der Spielkern prüft die Freigabe erneut.
+            ChoiceButton(546,702,205,47,"Grunddeckung",()=>includeFrost=false,selected:!includeFrost,size:17,  // ↳ Die Tarifwahl schließt noch keine Police ab.
+                advice:"Trockenheit und Staunässe für neu gesäte Freilandbeete.");  // ↳ Erläutert den bestehenden Grundtarif.
+            ChoiceButton(761,702,230,47,"Mit Spätfrost",()=>includeFrost=true,selected:includeFrost,size:17,  // ↳ Der Aufpreis bleibt vor Abschluss sichtbar.
+                advice:"Grunddeckung und Spätfrost. Kosten für Frost nur im Frühling ab Jahr zwei.");  // ↳ Keine doppelte Erstattung je Verlust.
+            bool selectedFrost=includeFrost;  // ↳ Gebucht wird genau die am Knopf benannte Variante.
+            ConfirmButton(1001,702,438,47,selectedFrost?"Mit Spätfrost abschließen":"Police abschließen",()=>{  // ↳ Ein einzelner bestätigender Abschluss je Ansicht.
+                if(includeFrost!=selectedFrost)return;  // ↳ Nach einem Tarifwechsel erst die neu gezeichnete Bestätigung akzeptieren.
+                var result=V.TakeCover(selectedFrost);  // ↳ Der Kern prüft die Bedingungen unmittelbar vor der Zusage erneut.
+                if(result.Ok)includeFrost=false;  // ↳ Ein neuer Abschluss beginnt wieder ohne Zusatzkosten.
+                App.Act(result,true);  // ↳ Meldet Abschluss oder konkreten Sperrgrund.
+            },blocked:V.CoverBlock(selectedFrost),advice:"Ab der nächsten Aussaat auf dem Freiland. Jeder Verlust wird nur einmal erstattet.");  // ↳ Nur die gewählte Variante bestätigen.
         }  // ↳ Ende der Tarifwahl.
     }  // ↳ Ende von CoverPage
 
