@@ -140,6 +140,25 @@ dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --real-model gemma-4-e2
 
 Im Godot-Client 4.8 ohne Bildausgabe mit demselben Dienst und `--tal-check --tal-modell=8091:gemma-4-e2b-it --tal-gartenmodell` überschreiten alle drei gesendeten Anfragen die Frist von 1.400 ms. Der Client holt die Zeitüberschreitung nach 1.404 ms für Pflanzenrat, 1.424 ms für Sitzplatz und 1.412 ms für Morgenrunde ab. Damit sind 0 von 3 Antworten rechtzeitig verwendbar. Die Bedienung bleibt frei, kein Modellvorschlag löst eine Buchung aus. Ein Aufruf je Aktion unter paralleler Prüflast erlaubt keine Aussage zur Verteilung oder zur Leistung unter Windows. Ersteinrichtung, Offline-Neustart und Grafikbeschleunigung auf dem Zielgerät sind offen.
 
+### Namenswahl im Spiel bis zum Zuzug
+
+Entwicklungsstand der Namensprobe · BP-058.14 und Teilprüfung BP-082.03. [Bedienung](../Weitental2/SPIELTIPPS.md#lokales-sprachmodell-einrichten). Für einen eigenen Prüflauf unter Linux die bereits geprüfte Gemma-4-E2B-IT-Datei (UD-Q4_K_XL) als `MODELL` und die ausführbare Godot-4.8-.NET-Datei als `GODOT` setzen. Im ersten Terminal den Dienst starten und nach der Probe beenden.
+
+```sh
+llama-server --host 127.0.0.1 --port 8091 --alias gemma-4-e2b-it --model "$MODELL" --threads 2 --threads-batch 2 --ctx-size 4096 --parallel 1 --no-repack --poll 0 --n-gpu-layers 0 --no-ui --offline --cors-origins localhost --jinja --reasoning off --cache-ram 0
+```
+
+Im zweiten Terminal aus dem Projektstamm mit gebautem Client und vorhandenem Importcache ausführen.
+
+```sh
+BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-modell=8091:gemma-4-e2b-it --tal-namensmodell
+BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-halle
+```
+
+**Echter Dienst auf der CPU** · In [LiveNameChecks](../../native/Tal/MindLiveChecks.cs) am Hof mit Welt-Seed 151 blieben Vorschläge nach Laden mit reinem Leserecht gesperrt. Nach der Freigabe im Fenster bestand je ein Orts- und Personenname im ersten Versuch die Fachprüfung. Die Vorschau änderte den gespeicherten Hof nicht. Beide einzeln bestätigten Namen überstanden Laden, Zuzug und erneutes Laden. Das Marktschild und die ursprüngliche Wohnadresse stimmten. Die Gerätefreigabe wurde zurückgenommen. Bei einem gesonderten Wiederholungslauf mit lokaler Durchleitung zur Sichtprüfung entsprachen beide Vorschläge der Zielart und dem vorgegebenen Anfangsbuchstaben. Der Ortsname griff das Bachmotiv auf. Dies ist eine sprachliche Stichprobe, keine allgemeine Qualitätsmessung. `OK NAMENSFENSTER` prüft die technische Annahme, keine Sprachbewertung, Windows-Einrichtung oder Grafikbeschleunigung.
+
+**Kontrollierte späte Antworten** · [TownNameChecks](../../native/Tal/HallChecks.cs) lieferte einen gültigen Namen erst nach Zielwechsel und Rückkehr oder nach Entzug und sofortiger erneuter Freigabe. Beide Male blieb die alte Antwort unverfügbar (`OK NAMENSRÜCKKEHR`). Der Hallenlauf benötigt keinen Modelldienst.
+
 ## Einrichtung und Pflanzenrat im Entwicklungsstand prüfen
 
 [Bedienweg im Spiel](../Weitental2/SPIELTIPPS.md#lokales-sprachmodell-einrichten) · Die folgenden Schritte sind Abnahmekriterien für die Entwicklung nach Windows 1.4.0.0. Die bisherigen Messungen gelten für die jeweils genannten Versionen.
