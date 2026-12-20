@@ -31,6 +31,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende von FrameStops
 
     void DrawGardenRun(){  // ↳ Definiert die Aktion DrawGardenRun
+        if(App.Panel=="morning"&&waterArea is {} area){DrawStops(area.Stops,null,false);return;}  // ↳ Nur die vollständigen Gaben des Flächenvorschlags auf der Karte markieren.
         if(App.Panel=="morning"&&morning is {} preview){  // ↳ Führt den Zweig aus, wenn App.Panel=="morning"&&morning is {}…
             if(PickingCare){CareMarks();return;}  // ↳ In der Auswahl nur die Zielbereiche markieren.
             if(careTab==3){  // ↳ Führt den Zweig aus, wenn careTab==3

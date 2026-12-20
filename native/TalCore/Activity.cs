@@ -268,6 +268,9 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         PlanArea(tool,start,end,key,density,target,null);  // ↳ Ruft PlanArea auf
     public Result Irrigate(Cell start,Cell end,decimal dose)=>  // ↳ Irrigate liefert PlanArea("water",start,end,"",0,100,dose)
         PlanArea("water",start,end,"",0,100,dose);  // ↳ Ruft PlanArea auf
+    IEnumerable<Site> AreaSites(string tool,int left,int right,int top,int bottom)=>  // ↳ Die freie Markierung und die Bestätigung nutzen dieselben berührten Objekte.
+        S.Sites.Where(b=>(b.Grows||b.Kind=="apple"&&tool is "water" or "harvest")&&b.Cells().Any(p=>p.X>=left&&p.X<=right&&p.Z>=top&&p.Z<=bottom))  // ↳ Auch angerissene Teilflächen genau einmal erfassen.
+            .OrderBy(x=>x.At.Z).ThenBy(x=>x.At.X);  // ↳ Bei gleichem Bedarf die bisherige Reihenfolge der Fläche bewahren.
     Result PlanArea(string tool,Cell start,Cell end,string key,int density,int target,decimal? dose){  // ↳ Definiert PlanArea mit Rückgabetyp Result
         if(!Irrigation.ValidDose(dose))return No("Bitte 0 bis 10 Liter mit bis zu zwei Dezimalstellen auswählen.");  // ↳ Ruft No auf, falls !Irrigation.ValidDose(dose)
         if(target is <0 or >100||tool!="water"&&target!=100)return No("Ungültiges Gießziel.");  // ↳ Meldet die Ablehnung „Ungültiges Gießziel.“, falls target is <0 or >100||tool!…
@@ -281,8 +284,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 for(int x=left;x<=right;x+=2)cells.Add(new(((z-top)/2%2==0?x:last-x+left),z));  // ↳ Wiederholt den Schritt, solange x<=right
             }  // ↳ Ende von Zählschleife
         }else{  // ↳ Ende von Bedingung tool=="hoe"
-            cells=S.Sites.Where(b=>(b.Grows||b.Kind=="apple"&&tool is "water" or "harvest")&&b.Cells().Any(p=>p.X>=left&&p.X<=right&&p.Z>=top&&p.Z<=bottom))  // ↳ Setzt cells auf eine Liste aus S.Sites.Where(b=>(b.Grows||b.Kind=…
-                .OrderBy(x=>x.At.Z).ThenBy(x=>x.At.X).Select(x=>x.At).ToList();  // ↳ Ergänzt die Argumente von S.Sites.Where(b=>(b.Grows||b…
+            cells=AreaSites(tool,left,right,top,bottom).Select(x=>x.At).ToList();  // ↳ Die Auftragsvergabe arbeitet mit derselben Auswahl wie die Wasservorschau.
         }  // ↳ Ende von Alternativzweig
         if(cells.Count==0)return No(F.Tiles.Count>0?"In der Auswahl liegen keine Beete.":"Hier gibt es noch kein Beet. Lege zuerst über „Beete“ eines an.");  // ↳ Ruft No auf, falls cells.Count==0
         int n=0;string detail="";  // ↳ Initialisiert n mit 0
