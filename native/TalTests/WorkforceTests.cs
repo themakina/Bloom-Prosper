@@ -1030,6 +1030,50 @@ static class WorkforceTests  // ↳ Definiert die Klasse WorkforceTests
         Console.WriteLine("OK BEETRAHMEN · Personalaussaat und Gießen sperren beide Teile, fremdes Beet frei, Pinselüberschneidung ohne Teilauftrag, Laden und Abbruch");  // ↳ Belegt den Bedienweg in der Kernprobe.
     }  // ↳ Ende der Umbauprobe.
 
+    static void RemovalDuringSowing(){  // ↳ Prüft den Abbau bei einer an die Aushilfe übergebenen Aussaat.
+        var v=Valley.Create(263);  // ↳ Beginnt mit einem neuen Hof ohne laufende Aufträge.
+        v.F.Money=300;  // ↳ Deckt Anlage und Schicht ab.
+        int portions=Planting.For(Valley.Content.Goods["radish"],0).Portions;  // ↳ Ermittelt den Bedarf eines normalen Beetes.
+        v.F.Seeds["radish"]=2*portions;  // ↳ Hält exakt die Saat für zwei Aufträge vor.
+        for(int i=0;i<3;i++)Accept(v.Order("hoe",new(2*i,0)));  // ↳ Lässt ein drittes Beet zum Vergleich frei.
+        Drain(v);  // ↳ Schließt die Beetarbeiten vor der Übergabe ab.
+        int[] beds=v.F.Tiles.Select(t=>t.Id).ToArray();  // ↳ Bewahrt die Kennungen über das Laden hinweg.
+        Accept(v.Engage("tomke",Contract.Aushilfe));  // ↳ Holt eine für Aussaat geeignete Kraft.
+        Accept(v.SetDuties("tomke",0,false));  // ↳ Trennt die Übergabe von automatisch gewählten Tätigkeiten.
+        Accept(v.BookShift("tomke",v.F.Day,300,240));  // ↳ Plant die Schicht am selben Tag.
+        Until(v,()=>v.Crew.Single().OnDuty,"Schicht für Abbauprobe");  // ↳ Wartet bis zur möglichen Zuteilung.
+        foreach(int id in beds.Take(2)){  // ↳ Reserviert sowohl das erste Ziel als auch einen Folgeauftrag.
+            Accept(v.Order("sow",v.By(id)!.At,"radish"));  // ↳ Plant die Aussaat am leeren Beet.
+            Accept(v.AssignStaff("tomke","sow",id));  // ↳ Übergibt den Auftrag mit der gebundenen Saat.
+        }  // ↳ Beide Aufträge liegen jetzt bei der Aushilfe.
+        Until(v,()=>v.Crew.Single().Body.Work>0,"Aussaat vor dem Abbau begonnen");  // ↳ Verlangt bereits geleistete Arbeit.
+        var progress=v.Crew.Single().Body.Work;  // ↳ Hält den tatsächlichen Fortschritt für den Ladevergleich fest.
+        void Protected(){  // ↳ Prüft vor und nach dem Laden dieselben Bedienwege.
+            var body=v.Crew.Single().Body;  // ↳ Holt die Person aus der jeweils aktuellen Hofinstanz.
+            Check(!v.Busy&&body.Work==progress&&body.Jobs.Select(j=>j.Id).SequenceEqual(beds.Take(2))&&  // ↳ Schließt eine Sperre durch eigene Arbeit aus.
+                v.FreeSeed("radish")==0&&v.F.Seeds["radish"]==2*portions,"Aussaat, Fortschritt und Saatbindung");  // ↳ Die Saat ist noch vorhanden, aber nicht frei.
+            var before=ValleyStore.Encode(v);  // ↳ Vergleicht auch den vollständigen Auftrag und die Saatbestände.
+            int revision=v.Revision;  // ↳ Erkennt einen unnötigen Neuaufbau der Karte.
+            foreach(int id in beds.Take(2)){  // ↳ Schützt laufende und vorgemerkte Aussaat gleichermaßen.
+                var preview=v.CanRemoveSite(id);  // ↳ Fragt die Freigabe der Oberfläche ab.
+                var removal=v.Dismantle(id);  // ↳ Versucht auch die bestätigte Entfernung direkt.
+                Check(!preview.Ok&&!removal.Ok&&preview.Message==removal.Message&&preview.Message.Contains(v.Crew.Single().Name),  // ↳ Besteht auf einem übereinstimmenden Grund mit zuständiger Person.
+                    $"Abbau trotz übergebener Aussaat auf Beet {id} · {preview.Message} · {removal.Message}");  // ↳ Nennt das betroffene Beet und den tatsächlichen Ausgang.
+            }  // ↳ Beide belegten Ziele müssen erhalten bleiben.
+            Check(v.CanRemoveSite(beds[2]).Ok&&revision==v.Revision&&before.SequenceEqual(ValleyStore.Encode(v)),  // ↳ Schließt eine pauschale Sperre und stillen Arbeitsverlust aus.
+                "Fremdes Beet gesperrt oder Hof beim Abbauversuch verändert");  // ↳ Meldet ungewollte Nebenwirkungen.
+        }  // ↳ Ende der wiederholbaren Abbauprobe.
+        Protected();  // ↳ Prüft den laufenden Auftrag im Ausgangshof.
+        v=Reload(v);  // ↳ Übernimmt die laufende Arbeit über den echten Spielstand.
+        Protected();  // ↳ Verlangt denselben Schutz nach dem Laden.
+        Accept(v.StopStaff("tomke"));  // ↳ Löst beide Aufträge ausdrücklich über den Personalweg.
+        Check(v.FreeSeed("radish")==2*portions&&v.Crew.Single().Body.Jobs.Count==0,"Abbruch gibt beide Saatmengen frei");  // ↳ Die unverbrauchte Saat ist wieder verfügbar.
+        foreach(int id in beds.Take(2))Accept(v.Dismantle(id));  // ↳ Beide zuvor geschützten Beete lassen sich nun abbauen.
+        v=Reload(v);  // ↳ Prüft den endgültigen Zustand ohne verwaiste Aufträge.
+        Check(beds.Take(2).All(id=>v.By(id)==null)&&v.By(beds[2])!=null&&v.FreeSeed("radish")==2*portions,"Abbau nach Freigabe");  // ↳ Erhält Vergleichsbeet und Saat.
+        Console.WriteLine("OK BEETABBAU · laufende und folgende Aussaat vor und nach Laden geschützt · Abbruch gibt Saat und Abbau frei");  // ↳ Belegt den isolierten Schutz der Arbeitsziele.
+    }  // ↳ Ende der Abbauprobe.
+
     static void Sowing(){  // ↳ Definiert die Aktion Sowing
         var v=Valley.Create(263);  // ↳ Initialisiert v mit Valley.Create(263)
         v.F.Money=300;v.F.Items["compost"]=1;  // ↳ Setzt v.F.Money auf 300
@@ -1560,6 +1604,7 @@ static class WorkforceTests  // ↳ Definiert die Klasse WorkforceTests
         StableRound();  // ↳ Ruft StableRound auf
         StableWeek();  // ↳ Ruft StableWeek auf
         StableRules();  // ↳ Ruft StableRules auf
+        RemovalDuringSowing();  // ↳ Prüft den Abbau während einer übergebenen Aussaat.
         Sowing();  // ↳ Ruft Sowing auf
         Foreman();  // ↳ Ruft Foreman auf
         MiraDays();  // ↳ Ruft MiraDays auf

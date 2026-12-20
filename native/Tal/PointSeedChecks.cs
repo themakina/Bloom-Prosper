@@ -4,6 +4,7 @@ namespace Tal;  // ↳ Prüft den Spielweg im nativen Client.
 public partial class Hud  // ↳ Beobachtet nur in der Probe die tatsächlich gezeichneten Zahlen und Zeichen.
 {  // ↳ Die Probe nimmt keine Bildschirmbilder auf.
     internal List<(int Number,Rect2 Area)>? SeedSight;  // ↳ Positive Werte bezeichnen Saatnummern, null den Messwert und minus eins ein Beetzeichen.
+    internal List<string>? SeedLabels;  // ↳ Hält nur während der Bedienprobe die tatsächlich gezeichneten Punktnamen fest.
     internal float HeaderEdge=>100*HudZoom;  // ↳ Misst gegen die Kopfzeile in der gewählten Oberflächengröße.
     void SeedSightTrace(int number,float x,float y,float w,float h)=>SeedSight?.Add((number,new(x,y,w,h)));  // ↳ Zeichnet die Reihenfolge nur für die Dauer einer Spielprobe auf.
 }  // ↳ Ende der Messhilfe.
@@ -26,7 +27,11 @@ public partial class Main  // ↳ Nutzt die vorhandene Prüffolge für gezeichne
         foreach(var f in Tap(targets[0].X,targets[0].Y))yield return f;  // ↳ Schon ein einzelner Punkt muss eine gültige Auswahl sein.
         Must(PointSeedBed==bed.Id&&SeedPoints.SequenceEqual(expected.Take(1))&&Ui.HasAction("Punkte säen"),"Einzelpunkt ohne Raster");  // ↳ Verlangt keine volle Reihe.
         foreach(var f in Tap(targets[0].X,targets[0].Y))yield return f;  // ↳ Versucht eine Doppelbelegung.
-        Must(SeedPoints.Count==1&&!V.Busy,"Kein doppelter Saatpunkt");  // ↳ Verhindert zwei Pflanzen an demselben Ort.
+        Must(SeedPoints.Count==1&&!V.Busy&&SeedSpacingA is {Count:1,ClosestCm:null,MinimumCm:14,SharedPercent:0}&&SeedSpacingB==null,"Einzelpflanze ohne erfundenen Abstand");  // ↳ Der abgewiesene doppelte Klick belässt die vorige Lage.
+        foreach(var f in Tap(targets[0].X+.16f,targets[0].Y))yield return f;  // ↳ Ein zulässiges enges Paar im frei gezeichneten Beet.
+        Must(SeedSpacingA is {Count:2,ClosestCm:16,SharedPercent:43}&&Ui.HasAction("Punkte säen"),"Wurzelraum vor der Saat · "+SeedSpacingA);  // ↳ Trotz geteilter Wurzeln ist die Position erlaubt.
+        Ui.AuditPremium();Hit("Punkt zurück");yield return 0;yield return 0;  // ↳ Die Vorschau darf keine Arbeit und keine Gebühr auslösen.
+        Must(SeedSpacingA is {Count:1,ClosestCm:null}&&V.FreeSeed("radish")==seeds&&!V.Busy,"Abstand nach Rücknahme");  // ↳ Keine Anzeige des verworfenen Paars.
         foreach(var f in Tap(targets[1].X,targets[1].Y))yield return f;  // ↳ Ergänzt einen zweiten Punkt im oberen Bogen.
         Hit("Punkt zurück");yield return 0;  // ↳ Korrigiert ausschließlich die letzte Auswahl.
         Must(SeedPoints.SequenceEqual(expected.Take(1)),"Erster Punkt bleibt bei Korrektur erhalten");  // ↳ Prüft auch die Reihenfolge.
@@ -153,11 +158,39 @@ public partial class Main  // ↳ Nutzt die vorhandene Prüffolge für gezeichne
         foreach(var f in Place(132,212))yield return f;  // ↳ Zwischen beiden Radieschen lässt sich keine gerade Trennlinie finden.
         Must(SeedPoints.Count==2&&SeedCultures.All(c=>c=="radish")&&MixedPreview==null&&!V.Busy,"Untrennbare Möhre verändert die Radieschen nicht");  // ↳ Eine Ablehnung darf nichts vormerken.
         foreach(var f in Place(283,317))yield return f;  // ↳ Setzt die erste zulässige Wurzel auf die rechte Seite.
+        var labels=Ui.SeedLabels=new();  // ↳ Beobachtet die Nummern ab dem zweiten Punkt der zweiten Art.
         foreach(var f in Place(271,187))yield return f;  // ↳ Der zweite Ort schließt eine waagerechte Teilung aus.
         PlantOffset[] expected=[new(-87,-73),new(-37,71),new(83,117),new(71,-13)];  // ↳ Die vier Orte beziehen sich zunächst auf die gemeinsame Mitte.
         Must(SeedPoints.SequenceEqual(expected)&&SeedCultures.SequenceEqual(new[]{"radish","radish","carrot","carrot"})&&  // ↳ Verlangt die richtige Art pro Klick.
             MixedPreview is {Horizontal:false,Offset:2,FirstCrop:"radish",SecondCrop:"carrot"}&&!Ui.HasAction("Anzahl")&&V.F.Tiles.Count==1,  // ↳ Noch ist nur die vorgeschlagene Teilung sichtbar.
             "Zwei Arten mit senkrechter Vorschau ohne vorzeitige Teilung");  // ↳ Meldet eine Abweichung im Vorschauweg.
+        yield return 0;var before=ValleyStore.Encode(V);  // ↳ Behält den ungeteilten Hof für den abschließenden Vergleich.
+        void Labels(params string[] names)=>Must(labels.SequenceEqual(names),"Gezeichnete Saatnummern · "+string.Join(", ",labels));  // ↳ Prüft auch die Reihenfolge bei wechselnden Kulturen.
+        Labels("A1","A2","B1","B2");  // ↳ Sichtbare und fachliche Nummern bleiben je Kultur getrennt.
+        Must(SeedSpacingA is {Crop:"radish",Count:2,ClosestCm:>0}&&SeedSpacingB is {Crop:"carrot",Count:2,ClosestCm:>0},"Zwei eigene Mindestabstände");  // ↳ Ausschließlich die jeweils eigenen Wurzeln beeinflussen die Vorausschau.
+        Ui.AuditPremium();  // ↳ Auch mit zwei Abstandszeilen bleiben die Bedienelemente erreichbar.
+        foreach(var f in Place(271,187))yield return f;  // ↳ Versucht am Ort von B2 eine dritte Möhre.
+        Must(PointSeedIssue.Contains("B2 und B3")&&PointSeedIssue.Contains("cm")&&SeedPoints.SequenceEqual(expected)&&  // ↳ Nennt die sichtbare Nummer und den abgelehnten neuen Punkt.
+            Ui.HasAction("Punkte säen"),"Möhrenabstand und gültiger Entwurf · "+PointSeedIssue);  // ↳ Der letzte gültige Entwurf bleibt verfügbar.
+        Hit("Punkt zurück");yield return 0;yield return 0;Labels("A1","A2","B1");  // ↳ Entfernt den letzten angenommenen Punkt von B.
+        Hit("Punkt zurück");yield return 0;yield return 0;Labels("1","2");  // ↳ Bei nur einer Kultur entfallen beide Buchstaben.
+        Hit("Punkt zurück");yield return 0;yield return 0;Labels("1");  // ↳ Nimmt auch das zweite Radieschen zurück.
+        foreach(var f in Place(283,317))yield return f;  // ↳ Beginnt den zweiten Bereich erneut vor dem zweiten Radieschen.
+        Choose("pointcrop",Array.IndexOf(CropsList,"radish"));yield return 0;  // ↳ Wechselt für den dritten Klick zurück zur ersten Art.
+        foreach(var f in Place(163,271))yield return f;  // ↳ Fügt das Radieschen wieder am ursprünglichen Ort ein.
+        yield return 0;Labels("A1","B1","A2");  // ↳ Zählt nach Bereich und belässt die Klickreihenfolge.
+        foreach(var f in Place(163,271))yield return f;  // ↳ Prüft den entsprechenden Fehler auch für Bereich A.
+        Must(PointSeedIssue.Contains("A2 und A3")&&SeedPoints.Count==3,"Radieschenabstand · "+PointSeedIssue);  // ↳ Der dritte Klick von A steht nicht für den dritten Punkt der Gesamtfolge.
+        Hit("Punkt zurück");yield return 0;yield return 0;Labels("A1","B1");  // ↳ Entfernt A2 und lässt die Möhre B1 stehen.
+        Hit("Punkt zurück");yield return 0;yield return 0;Labels("1");  // ↳ Entfernt jetzt B1 und behält das erste Radieschen.
+        foreach(var f in Place(163,271))yield return f;  // ↳ Stellt die bisherige Reihenfolge für die anschließende Ernteprobe wieder her.
+        Choose("pointcrop",Array.IndexOf(CropsList,"carrot"));yield return 0;  // ↳ Wählt wieder die zweite Kultur.
+        foreach(var f in Place(283,317))yield return f;  // ↳ Setzt die erste Möhre zurück.
+        foreach(var f in Place(271,187))yield return f;  // ↳ Setzt die zweite Möhre zurück.
+        yield return 0;Labels("A1","A2","B1","B2");Ui.SeedLabels=null;  // ↳ Beendet die Aufzeichnung nach Wiederherstellung.
+        Must(expected.SequenceEqual(SeedPoints)&&before.SequenceEqual(ValleyStore.Encode(V)),"Nummernwechsel ohne Buchung oder Teilung");  // ↳ Prüft alle Positionen und den gesamten Hofzustand.
+        GD.Print("OK WURZELVORSCHAU · 16 cm bei 14 cm Mindestabstand, 43 % bei Reife, Rücknahme, zwei Arten getrennt ohne Buchung");  // ↳ Messwert, Risiko und Buchung getrennt belegen.
+        GD.Print("OK MISCHNUMMERN · A1 A2 B1 B2, beide Abstandsmeldungen, wechselnde Reihenfolge und Rücknahme ohne Buchung");  // ↳ Meldet nur die abgeschlossene Vorschauprobe.
         Choose("pointcrop",Array.IndexOf(CropsList,"chive"));yield return 0;  // ↳ Versucht eine dritte Art im selben Durchgang.
         foreach(var f in Place(327,89))yield return f;  // ↳ Ein freier Ort allein ist keine Erlaubnis für eine weitere Art.
         Must(SeedPoints.SequenceEqual(expected)&&MixedPreview!=null&&Ui.HasAction("Punkte säen")&&  // ↳ Die letzte erlaubte Mischung bleibt erhalten.

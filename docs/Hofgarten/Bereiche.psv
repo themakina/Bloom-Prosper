@@ -160,7 +160,7 @@
 111 110 064 115|Kern|native/TalCore|ValleyStore
 013|Kern|native/TalCore|Terrain
 039 038 024 115|Kern|native/TalCore|Trials
-003 010 014|Kern|native/TalCore|Valley
+003 010 014 025 030 115|Kern|native/TalCore|Valley
 043 042|Kern|native/TalCore|WaterQuality WaterWorks
 022|Kern|native/TalCore|WayMap
 070|Kern|native/TalCore|Workshop
@@ -175,7 +175,8 @@
 004|Kerntest|native/TalTests|ClockTests
 114|Kerntest|native/TalTests|ContentTests
 111|Kerntest|native/TalTests|ContinuityTests MigrationTests
-030 031 042|Kerntest|native/TalTests|ContourTests ShapeTests
+030 031 042|Kerntest|native/TalTests|ContourTests
+030 031 042 017 034|Kerntest|native/TalTests|ShapeTests
 064|Kerntest|native/TalTests|DispatchTests
 010|Kerntest|native/TalTests|ExpansionTests
 117|Kerntest|native/TalTests|FarmSeasons GardenYears LogisticsMatrix
@@ -245,7 +246,8 @@
 070|Client|native/Tal|RecipeWindow
 070|Client|native/Tal|KitchenPlanWindow
 070 065 068 071|Kern|native/TalCore|KitchenPlan
-031|Kern|native/TalCore|PlantPlaces RootSpace PointSowing MixedPoints MixedSowing
+031 034|Kern|native/TalCore|PlantPlaces
+031|Kern|native/TalCore|RootSpace PointSowing MixedPoints MixedSowing
 031|Client|native/Tal|PlantPlaceWindow
 031 032|Clienttest|native/Tal|PlantPlaceChecks RootSpaceChecks PointSeedChecks
 070 034 065 068 071|Clienttest|native/Tal|KitchenPlanChecks
@@ -311,8 +313,9 @@
 134 133 032|Client|native/Tal|WorldMenu
 021 102|Client|native/Tal|SeatMotion
 134 021 032|Clienttest|native/Tal|WorldChecks
-025 024 057 064|Kern|native/TalCore|CrewWork Workforce Roster Personal.psv
-025 024 064 115 071 039|Kerntest|native/TalTests|WorkforceTests
+025 024 057 064 030|Kern|native/TalCore|CrewWork
+025 024 057 064|Kern|native/TalCore|Workforce Roster Personal.psv
+025 024 064 115 071 039 030|Kerntest|native/TalTests|WorkforceTests
 025 024 057 137|Client|native/Tal|StaffWindow CrewView
 025 024 136|Clienttest|native/Tal|StaffChecks
 038 032 060|Kern|native/TalCore|Breeding

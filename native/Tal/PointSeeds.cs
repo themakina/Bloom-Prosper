@@ -16,27 +16,26 @@ public partial class Main  // ↳ Hält den flüchtigen Entwurf getrennt von ber
     internal bool SeedByCount {get;private set;}  // ↳ Im Zahlenmodus wählt ein Weltklick nur das Ziel.
     internal string SeedCountText {get;private set;}="1";  // ↳ Hält auch eine ungültige Eingabe bis zur Korrektur sichtbar.
     internal bool SeedDistributed {get;private set;}  // ↳ Nur eine zur aktuellen Zahl passende Verteilung ist bestätigungsfähig.
-    double? shortest;  // ↳ Berechnet den kleinsten Abstand nur nach Änderungen der Punkte.
+    internal SeedSpacing? SeedSpacingA {get;private set;}  // ↳ Enthält die Einzelkultur oder den ersten tatsächlichen Pflegebereich.
+    internal SeedSpacing? SeedSpacingB {get;private set;}  // ↳ Der zweite Wert gehört nur zur gegenüberliegenden Teilfläche.
+    internal bool SeedNutrients=>V.F.Options.Nutrients;  // ↳ Ohne Nährstoffregel bleibt gemeinsame Wurzelfläche ohne zusätzlichen Wachstumsstress.
     internal IReadOnlyList<PlantOffset> SeedPoints=>seedPoints;  // ↳ Gibt die bestätigungsfähigen Punkte für die Vorschau frei.
     internal int PointSeedBed {get;private set;}  // ↳ Ein Entwurf gehört immer nur zu einem Beet.
     internal string PointSeedCrop {get;private set;}="";  // ↳ Legt die Kultur des nächsten Klicks fest.
     internal bool PointSeedsActive=>Panel=="seeds"&&PointSeedCrop!="";  // ↳ Andere Werkzeuge verwenden weiter die normale Flächenauswahl.
     internal string PointSeedIssue {get;private set;}="";  // ↳ Erklärt den letzten abgelehnten Klick am Entwurf.
-    internal double ClosestSeeds(){  // ↳ Vergleicht nur Paare, deren Ostabstand kleiner als das bisherige Minimum ist.
-        if(shortest is double found)return found;  // ↳ Kamerabewegungen ändern die Abstände nicht.
-        var sorted=seedPoints.OrderBy(p=>p.East).ThenBy(p=>p.South).ToArray();  // ↳ Die nummerierte Reihenfolge im Entwurf bleibt erhalten.
-        double best=double.PositiveInfinity;  // ↳ Die Karte fragt diesen Wert erst bei mindestens zwei Pflanzen ab.
-        for(int i=1;i<sorted.Length;i++)for(int j=i-1;j>=0;j--){  // ↳ Durchsucht den noch relevanten Streifen links von jedem Punkt.
-            double dx=sorted[i].East-sorted[j].East,dz=sorted[i].South-sorted[j].South;  // ↳ Misst in ganzen Zentimetern.
-            if(dx*dx>=best)break;  // ↳ Alle früheren Kandidaten liegen in Ostrichtung mindestens genauso weit entfernt.
-            best=Math.Min(best,dx*dx+dz*dz);  // ↳ Vergleicht die quadrierten Abstände.
-        }  // ↳ Ende der Nachbarsuche.
-        shortest=Math.Sqrt(best);return shortest.Value;  // ↳ Rundet erst bei der Ausgabe.
-    }  // ↳ Ende von ClosestSeeds.
+    void UpdateSeedSpacing(){  // ↳ Berechnet die Vorschau nur bei bestätigten Änderungen der Setzpunkte.
+        SeedSpacingA=SeedSpacingB=null;  // ↳ Entfernt alte Angaben nach Rücknahme oder ungültig gewordener Teilung.
+        if(seedPoints.Count==0||MixedBlock!=null)return;  // ↳ Kein Vergleich für leere oder derzeit gesperrte Flächen.
+        if(MixedPreview is {} plan){  // ↳ Die Lage der Teilbeete bestimmt A und B unabhängig von der Klickfolge.
+            SeedSpacingA=Valley.SeedSpacingFor(plan.FirstCrop,plan.FirstPoints);  // ↳ Vergleicht nur die tatsächlichen Positionen in Bereich A.
+            SeedSpacingB=Valley.SeedSpacingFor(plan.SecondCrop,plan.SecondPoints);  // ↳ Eine Trennlinie erzeugt zwei getrennte Wurzelbestände.
+        }else SeedSpacingA=Valley.SeedSpacingFor(seedCultures[0],seedPoints);  // ↳ Die nächste Werkzeugauswahl ändert die bereits gesetzte Art nicht.
+    }  // ↳ Ende der Aktualisierung ohne Auftrag oder Speicherung.
 
     void ClearSeedPositions(){  // ↳ Verwirft nur Positionen und lässt das ausgewählte Beet bestehen.
         seedCultures.Clear();MixedPreview=null;MixedBlock=null;  // ↳ Vergisst die Aufteilung zusammen mit den Positionen.
-        seedPoints.Clear();SeedDistributed=false;shortest=null;PointSeedIssue="";  // ↳ Eine alte Menge darf nicht mehr gebucht werden.
+        seedPoints.Clear();SeedDistributed=false;SeedSpacingA=SeedSpacingB=null;PointSeedIssue="";  // ↳ Eine alte Menge darf nicht mehr gebucht werden.
     }  // ↳ Ende von ClearSeedPositions.
 
     void ClearPointSeeds(){  // ↳ Verwirft bei einem Werkzeugwechsel auch die Bindung an das alte Beet.
@@ -77,16 +76,17 @@ public partial class Main  // ↳ Hält den flüchtigen Entwurf getrennt von ber
         if(result.Ok)result=V.CheckSowPoints(PointSeedBed,PointSeedCrop,points);  // ↳ Prüft die Saatquelle und Vorräte ohne Vorabbuchung.
         if(!result.Ok){PointSeedIssue=result.Message;return;}  // ↳ Erklärt eine fehlende Verteilung auf der Karte.
         ClearSeedPositions();seedCultures.AddRange(Enumerable.Repeat(PointSeedCrop,points.Length));  // ↳ Auch die verteilten Pflanzen behalten ihre Art beim anschließenden Wechsel zu Einzeln.
-        seedPoints.AddRange(points);SeedDistributed=true;  // ↳ Ersetzt die bisherigen Punkte durch die genaue Vorschau.
+        seedPoints.AddRange(points);SeedDistributed=true;UpdateSeedSpacing();  // ↳ Ersetzt die bisherigen Punkte durch die genaue Vorschau.
     }  // ↳ Ende von DistributePointSeeds.
 
     void RemoveSeed(int index){  // ↳ Ermöglicht auch die gezielte Korrektur eines automatisch gesetzten Punkts.
-        seedPoints.RemoveAt(index);shortest=null;PointSeedIssue="";SeedDistributed=false;  // ↳ Erhält alle übrigen Pflanzen in ihrer Reihenfolge.
+        seedPoints.RemoveAt(index);PointSeedIssue="";SeedDistributed=false;  // ↳ Erhält alle übrigen Pflanzen in ihrer Reihenfolge.
         seedCultures.RemoveAt(index);MixedPreview=null;MixedBlock=null;  // ↳ Entfernt die zugehörige Art und verwirft den veralteten Schnitt.
         if(seedCultures.Count>1&&seedCultures.Any(c=>c!=seedCultures[0])){  // ↳ Nur zwei tatsächlich verbliebene Arten erfordern eine neue Trennung.
             var result=V.CheckMixedPoints(PointSeedBed,seedCultures,seedPoints,out var plan);  // ↳ Beim Entfernen darf sich die passende Metergrenze ändern.
             MixedPreview=plan;MixedBlock=result.Ok?null:result.Message;  // ↳ Behält die übrigen Positionen auch bei fehlender Saat zur Korrektur.
         }  // ↳ Ende der neuen Flächenprüfung.
+        UpdateSeedSpacing();  // ↳ Erst nach der erneuten Prüfung der verbleibenden Teilflächen vergleichen.
         if(seedPoints.Count==0)PointSeedBed=0;  // ↳ Der nächste Klick darf wieder ein anderes Beet wählen.
     }  // ↳ Ende von RemoveSeed.
 
@@ -127,14 +127,14 @@ public partial class Main  // ↳ Hält den flüchtigen Entwurf getrennt von ber
         bool mixed=MixedSeeds||seedCultures.Count>0&&PointSeedCrop!=seedCultures[0];  // ↳ Der erste abweichende Punkt eröffnet die Mischkultur.
         seedPoints.Add(next);seedCultures.Add(PointSeedCrop);  // ↳ Position und Art werden stets gemeinsam geprüft.
         MixedPointPlan? plan=null;  // ↳ Eine fehlgeschlagene Probe darf die gültige Vorschau nicht ersetzen.
-        var check=mixed?V.CheckMixedPoints(site.Id,seedCultures,seedPoints,out plan):  // ↳ Gemeinsame Prüfung einschließlich Trennlinie und Verfügbarkeit beider Arten.
+        var check=mixed?V.CheckMixedPoints(site.Id,seedCultures,seedPoints,out plan,MixedPreview):  // ↳ Bei Ablehnung gelten die Kennungen der weiterhin sichtbaren Teilbeete.
             V.CheckSowPoints(site.Id,PointSeedCrop,seedPoints);  // ↳ Für eine Kultur bleibt der bisherige Auftrag unverändert.
         if(!check.Ok){  // ↳ Ein untrennbarer oder nicht gedeckter Punkt ändert den bisherigen Entwurf nicht.
             seedPoints.RemoveAt(seedPoints.Count-1);seedCultures.RemoveAt(seedCultures.Count-1);  // ↳ Entfernt nur den gerade versuchten Zusatz.
             PointSeedIssue=check.Message;return;  // ↳ Gibt den Grund am geöffneten Saatfenster aus.
         }  // ↳ Ende der Ablehnung.
         MixedPreview=plan;MixedBlock=null;  // ↳ Speichert die zwei Pflegeflächen nur nach erfolgreicher Prüfung.
-        PointSeedBed=site.Id;shortest=null;PointSeedIssue="";  // ↳ Erst ein gültiger Punkt bindet das Beet.
+        PointSeedBed=site.Id;UpdateSeedSpacing();PointSeedIssue="";  // ↳ Erst ein gültiger Punkt bindet das Beet.
     }  // ↳ Ende von PointSeedClick.
 
     internal void ConfirmPointSeeds(){  // ↳ Der einzige Einstieg in den echten Saatauftrag.
@@ -150,6 +150,7 @@ public partial class Main  // ↳ Hält den flüchtigen Entwurf getrennt von ber
 public partial class Hud  // ↳ Zeichnet den Entwurf auf der Welt und seine Auswirkungen in der bestehenden Seitenkarte.
 {  // ↳ Beginn der Anzeige.
     void PointSeedMarks(){  // ↳ Ersetzt die reguläre Reihenvorschau während der Punktsaat.
+        SeedLabels?.Clear();  // ↳ Die Bedienprobe liest nur die Zeichen des aktuellen Bildes.
         var site=App.PointSeedBed>0?V.By(App.PointSeedBed):App.SeedHoverSite;  // ↳ Vor dem ersten Klick folgt die Umrandung dem Zeiger.
         if(site is not {Owner:0,Kind:"bed"}||F.Find(site.Id) is not {Crop:""})return;  // ↳ Keine Markierung einer fremden oder inzwischen belegten Fläche.
         var split=App.MixedPreview;  // ↳ Die Suche nach einer Trennlinie läuft nur bei Änderungen des Entwurfs.
@@ -157,13 +158,18 @@ public partial class Hud  // ↳ Zeichnet den Entwurf auf der Welt und seine Aus
             Outline(split.First,Mint,0,4);  // ↳ Zeigt den ersten Pflegebereich passend zu den Marken A.
             Outline(split.Second,Ochre,0,4);  // ↳ Die zweite Kontur macht auch die gemeinsame Trennkante sichtbar.
         }else Outline(site,Mint,.22f,3.8f);  // ↳ Verwendet auch für geschwungene Beete den wirklichen Rand.
-        for(int i=0;i<App.SeedPoints.Count;i++){  // ↳ Die Nummer bleibt beim Hinzufügen weiterer Punkte erhalten.
+        int first=0,other=0;  // ↳ Beginnt für jede Teilfläche eine eigene Zählung.
+        for(int i=0;i<App.SeedPoints.Count;i++){  // ↳ Behält die globale Klickfolge für Auswahl und Rücknahme bei.
+            string section=split?.Section(App.SeedCultures[i])??"";  // ↳ Verwendet dieselbe Kennung wie die Abstandsprüfung.
+            bool second=section=="B";  // ↳ Unterscheidet die beiden Farben auch bei umgekehrter Pflanzfolge.
+            int index=second?other++:first++;  // ↳ Auch hinter der Kamera liegende Punkte behalten ihren Platz in der Folge.
             if(App.SeedScreen(site,App.SeedPoints[i]) is not {} at)continue;  // ↳ Verwendet denselben Mittelpunkt wie Umschalt und Klick.
             float r=App.SeedRadius(i);  // ↳ Verwendet dieselbe Größe wie beim gezielten Entfernen.
-            bool second=split!=null&&App.SeedCultures[i]==split.SecondCrop;  // ↳ Ordnet auch abwechselnd gesetzte Arten sicher zu.
-            string number=split==null?(i+1).ToString():(second?"B":"A")+(i+1);  // ↳ Unterscheidet beide Bereiche unabhängig von der Farbe.
-            DrawCircle(at,r+1,split!=null&&!second?Mint:Ochre);DrawCircle(at,r,second?Ochre:Pine);  // ↳ Die helle Kontur trennt die Zahl von dunkler Erde.
-            T(number,at.X-r,at.Y,2*r,14,second?Pine:Milk,true);  // ↳ Nummeriert über beide Kulturen hinweg.
+            string number=Valley.SeedNumber(index,section);  // ↳ Kennzeichnet jede sichtbare Pflanze mit ihrer Nummer im späteren Bestand.
+            Color edge=split!=null&&!second?Mint:Ochre;  // ↳ Unterscheidet den ersten Bereich von der ungeteilten Vorschau.
+            DrawCircle(at,r+1,edge);DrawCircle(at,r,second?Ochre:Pine);  // ↳ Zeichnet die Flächenfarben unter die neue Nummer.
+            T(number,at.X-r,at.Y,2*r,14,second?Pine:Milk,true);  // ↳ Zeigt die Nummer der Pflanze innerhalb des zugehörigen Bereichs.
+            SeedLabels?.Add(number);  // ↳ Vergleicht die echte Beschriftung mit der Meldung zum gesetzten Punkt.
             if(SeedSight!=null)SeedSightTrace(i+1,at.X-r,at.Y-r,2*r,2*r);  // ↳ Vergleicht die Nummer nach jeder Kamerabewegung mit ihrem aktuellen Trefferort.
         }  // ↳ Ende der Pflanzpunkte.
     }  // ↳ Ende von PointSeedMarks.
@@ -197,12 +203,25 @@ public partial class Hud  // ↳ Zeichnet den Entwurf auf der Welt und seine Aus
             T($"{area.Area:0.##} m² · Keimziel {Planting.StartWater(good,0)} % · Ertrag bis {used.Yield}",Left+29,y+23,Span-29,15,Fade);  // ↳ Zeigt die Pflegeziele für beide Bereiche.
             if(missing)blocked??=$"Zu wenig freie Saat für {good.Name}.";  // ↳ Kein Teilauftrag bei fehlenden Portionen.
         }  // ↳ Ende der Kulturzeile.
-        T($"Beet {plan.First.BedNumber}   ·   zwei Pflegebereiche",Left,375,Span,17,Ink);  // ↳ Beide Teilflächen behalten die gemeinsame Beetnummer.
+        T($"Säen teilt Beet {plan.First.BedNumber} in A und B.",Left,375,Span,17,Ink);  // ↳ Beide Teilflächen vor der Bestätigung ankündigen.
         Portion("A",plan.FirstCrop,plan.First,plan.FirstPoints.Length,404,Mint);  // ↳ Die Lage im Beet bestimmt die Reihenfolge.
         Portion("B",plan.SecondCrop,plan.Second,plan.SecondPoints.Length,460,Ochre);  // ↳ Dieselbe Regel gilt für die zweite Kultur.
         return blocked;  // ↳ Die Bestätigung gibt beide Bereiche zusammen frei.
     }  // ↳ Ende von MixedSeedSummary.
 
+    void SeedDistance(SeedSpacing sample,string area,int y){  // ↳ Die beiden Arten behalten ihren jeweils eigenen Mindestabstand.
+        string pair=sample.ClosestCm is {} cm?$"Engstes Paar {cm:0.#} cm":"Einzelpflanze";  // ↳ Bei einer Pflanze ist der Abstand nicht messbar.
+        T(area+pair,Left,y,224,15,Ink);  // ↳ Der Abstand der nächsten beiden Setzpunkte gilt im jeweiligen Pflegebereich.
+        T($"Min. {sample.MinimumCm} cm",Left+226,y,121,15,Green,right:true);  // ↳ Die Grenze stammt aus der Platzprüfung der Aussaat.
+    }  // ↳ Ende des Abstandsvergleichs.
+    void SeedRootNote(SeedSpacing a,SeedSpacing? b){  // ↳ Bei Reife den größten gemeinsamen Anteil eines Paars je Teilfläche zeigen.
+        static string Share(SeedSpacing value)=>value.Count<2?"einzeln":$"bis {value.SharedPercent} %";  // ↳ Eine einzelne Wurzel hat keinen Vergleichspartner.
+        T("Geteilter Wurzelraum bei Reife",Left,518,Span,16,Ink,false,true);  // ↳ Die Vorschau sagt weder einen Ernteverlust noch einen aktuellen Mangel voraus.
+        T(b is {} second?$"A {Share(a)}    ·    B {Share(second)}":$"Bis zu {a.SharedPercent} % beim engsten Paar",Left,540,Span,15,Green);  // ↳ Nur innerhalb der jeweiligen Kultur vergleichen.
+        bool overlap=a.SharedPercent>0||b is {SharedPercent:>0};  // ↳ Eine rechnerische Überschneidung allein verursacht noch keinen Schaden.
+        string effect=!overlap?"Keine messbare Überschneidung.":App.SeedNutrients?"Stress nur bei Nährstoffmangel.":"Nährstoffregel ausgeschaltet.";  // ↳ Deaktivierte Folgen nie als wirksam ausweisen.
+        T(effect,Left,563,Span,15,Ink);  // ↳ Mit einem Punkt weniger lässt sich der Vergleich unmittelbar wiederholen.
+    }  // ↳ Ende der Wurzelvorschau.
     void PointSeedPanel(){  // ↳ Zeigt stets nur den Bedarf der wirklich markierten Pflanzen.
         Side("Saatgut   /   Freiland","Punktsaat",590);  // ↳ Lässt die Beetfläche für Weltklicks frei.
         var crop=App.PointSeedCrop;var good=Valley.Content.Goods[crop];  // ↳ Nutzt die beim Start gewählte Kultur.
@@ -224,7 +243,10 @@ public partial class Hud  // ↳ Zeichnet den Entwurf auf der Welt und seine Aus
             App.MixedSeeds?"A und B werden getrennt gepflegt. Umschalt + Klick entfernt einen Punkt.":  // ↳ Benennt die beiden Bereiche vor der Freigabe.
             n==0?"Ein Klick setzt eine Pflanze. Für die nächste Pflanze kannst du oben die Art wechseln.":  // ↳ Weist gleich beim Einstieg auf die Kulturwahl hin.
             "Oben die nächste Kultur wählen. Umschalt + Klick entfernt einen Punkt.";  // ↳ Erklärt die gezielte Korrektur.
-        Hint(guide,Left,319,Span,Ink,16,20);  // ↳ Hält die Hilfe oberhalb der Mengenwahl.
+        if(App.SeedSpacingA is {} rowA&&App.SeedSpacingB is {} rowB){  // ↳ Für beide Kulturen denselben Platz wie den allgemeinen Eingabehinweis verwenden.
+            T("Umschalt + Klick entfernt einen Punkt.",Left,310,Span,15,Fade);  // ↳ Auch während des Abstandsvergleichs bleibt die Einzelkorrektur sichtbar.
+            SeedDistance(rowA,"A · ",332);SeedDistance(rowB,"B · ",354);  // ↳ Die Buchstaben entsprechen den Setzpunkten auf dem Beet.
+        }else Hint(guide,Left,319,Span,Ink,16,20);  // ↳ Ohne vollständigen Mischentwurf bleibt die Anleitung sichtbar.
         string? blocked=null,distribution=null;  // ↳ Die Verteilung und die verbindliche Aussaat haben eigene Freigaben.
         if(bed is {Crop:""}&&V.By(id) is {Kind:"bed",Owner:0}){  // ↳ Beschränkt den Vergleich auf das ausgewählte leere Beet.
             if(App.MixedPreview is {} split)blocked=MixedSeedSummary(split);  // ↳ Teilt auch den angezeigten Bedarf auf die zwei realen Flächen auf.
@@ -243,7 +265,7 @@ public partial class Hud  // ↳ Zeichnet den Entwurf auf der Welt und seine Aus
                     var used=layout.WithSpots(n);  // ↳ Übernimmt Verbrauch und Ertrag direkt aus der gemeinsamen Berechnung.
                     string units=used.Portions==1?"1 Portion":$"{used.Portions} Portionen";  // ↳ Beschriftet auch einzelne Portionen verständlich.
                     T($"Keimziel {Planting.StartWater(current,0)} % · Ertrag bis {used.Yield} · {units}",Left,456,Span,15,Green);  // ↳ Zeigt die Feuchteschwelle der ersten Wachstumsphase.
-                    T(n==1?"1 Pflanze":$"{n} Pflanzen   ·   kleinster Abstand {App.ClosestSeeds():0.#} cm",Left,483,Span,16,Ink);  // ↳ Zeigt den realen Abstand ohne zusätzlichen Dichtebonus.
+                    if(App.SeedSpacingA is {} spacing)SeedDistance(spacing,"",483);  // ↳ Die Berechnung wird bei der Eingabe aktualisiert und beim Zeichnen nur gelesen.
                     if(V.FreeSeed(planted)<used.Portions)blocked="Für die markierten Punkte fehlt freie Saat.";  // ↳ Hält die Anzeige bei geändertem Vorrat aktuell.
                 }  // ↳ Ende der Berechnung für belegte Plätze.
             }  // ↳ Ende des unveränderten Einzelmusters.
@@ -251,10 +273,11 @@ public partial class Hud  // ↳ Zeichnet den Entwurf auf der Welt und seine Aus
         if(n==0)blocked??="Setze zuerst einen Punkt im Beet.";  // ↳ Ohne Punkte erscheint kein Bedarf des Standardmusters.
         string? message=App.PointSeedIssue.Length>0?App.PointSeedIssue:blocked;  // ↳ Zeigt eine ungültige Position, ohne gültige Punkte zu entfernen.
         string ready=App.MixedSeeds?"„Punkte säen“ teilt das Beet und beauftragt beide Kulturen gemeinsam.":"Erst „Punkte säen“ gibt den Auftrag frei.";  // ↳ Nennt die Teilung als Folge der Bestätigung.
-        Hint(message??ready,Left,518,Span,message==null?Green:Rust,16,20);  // ↳ Hält den Hinweis vom Verbrauch getrennt.
+        if(message==null&&App.SeedSpacingA is {} a&&(a.Count>1||App.SeedSpacingB is {Count:>1}))SeedRootNote(a,App.SeedSpacingB);  // ↳ Eine Sperre oder ein fehlgeschlagener Klick hat Vorrang.
+        else Hint(message??ready,Left,518,Span,message==null?Green:Rust,16,20);  // ↳ Kein Wurzelvergleich ohne ein Paar derselben Art.
         if(auto)Button(Left,596,169,38,"Verteilen",App.DistributePointSeeds,blocked:App.SeedDistributed?"Punkte sind verteilt.":distribution,size:16);  // ↳ Erzeugt nur die Vorschau.
         else Button(Left,596,169,38,"Punkt zurück",App.UndoPointSeed,blocked:n==0?"Noch kein Punkt gesetzt.":null,size:16);  // ↳ Ermöglicht die Korrektur ohne Neuanfang.
         Button(Left+177,596,170,38,"Abbrechen",()=>App.Open(""),size:16);  // ↳ Verwirft den gesamten Entwurf ohne Auftrag.
-        Button(Left,645,Span,40,"Punkte säen",App.ConfirmPointSeeds,blocked:blocked,primary:true,size:18);  // ↳ Nur die Bestätigung übergibt die Punkte an den Hof.
+        Button(Left,645,Span,40,"Punkte säen",App.ConfirmPointSeeds,blocked:blocked,primary:true,size:18,advice:ready);  // ↳ Die Abstands- und Wurzelvorschau gibt selbst keine Arbeit frei.
     }  // ↳ Ende von PointSeedPanel.
 }  // ↳ Ende der Anzeige.

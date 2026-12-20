@@ -3,11 +3,13 @@ using static Bloom.Result;  // ↳ Meldet eine gültige Vorschau oder den Grund 
 namespace Tal;  // ↳ Die Planung gehört zum bestehenden Tal.
 
 public sealed record MixedPointPlan(bool Horizontal,int Offset,Site First,Site Second,  // ↳ Das linke oder obere Teilbeet behält die ursprüngliche Kennung.
-    string FirstCrop,string SecondCrop,PlantOffset[] FirstPoints,PlantOffset[] SecondPoints);  // ↳ Die Punkte beziehen sich jeweils auf die Mitte des zugehörigen Teilbeets.
+    string FirstCrop,string SecondCrop,PlantOffset[] FirstPoints,PlantOffset[] SecondPoints){  // ↳ Die beiden Listen beginnen jeweils mit der ersten Pflanze ihres Bereichs.
+    public string Section(string crop)=>crop==FirstCrop?"A":crop==SecondCrop?"B":"";  // ↳ A steht links oder oben, unabhängig von der Klickreihenfolge.
+}  // ↳ Ende der unverbindlichen Teilungsvorschau.
 
 public sealed partial class Valley  // ↳ Plant zwei echte Kulturen mit gemeinsamem Außenrand.
 {  // ↳ Beginn der Mischsaat
-    public Result PlanMixedPoints(int bed,IReadOnlyList<string> crops,IReadOnlyList<PlantOffset> points,out MixedPointPlan? plan){  // ↳ Berechnet die Teilung ohne Änderungen an Hof, Vorrat und Aufträgen.
+    public Result PlanMixedPoints(int bed,IReadOnlyList<string> crops,IReadOnlyList<PlantOffset> points,out MixedPointPlan? plan,MixedPointPlan? visible=null){  // ↳ Die sichtbare Teilung liefert nur die Buchstaben für Meldungen zum nächsten Klick.
         plan=null;  // ↳ Eine abgelehnte Auswahl enthält keinen ausführbaren Restplan.
         if(bed<=0||By(bed) is not {Kind:"bed",Owner:0} site||F.Find(bed) is not {Crop:""}||At(site.At)?.Id!=bed)  // ↳ Prüft die reale Zuordnung von Fläche und freiem Boden.
             return No("Wähle ein eigenes leeres Freilandbeet für die Mischsaat.");  // ↳ Verhindert eine Aussaat in bestehende Kulturen.
@@ -25,8 +27,12 @@ public sealed partial class Valley  // ↳ Plant zwei echte Kulturen mit gemeins
         if(points.Count>layoutA.Plants+layoutB.Plants)return No("Für diese Anzahl reicht die Beetfläche nicht.");  // ↳ Vermeidet übergroße Entwürfe vor der Gruppierung.
         List<PlantOffset> one=[],two=[];  // ↳ Bewahrt die gesetzte Reihenfolge innerhalb jeder Kultur.
         for(int i=0;i<points.Count;i++)(crops[i]==a?one:two).Add(points[i]);  // ↳ Jeder Punkt wird genau einer Gruppe zugewiesen.
-        string issue=ValidSeedPoints(site,one,layoutA);  // ↳ Prüft den ursprünglichen Umriss und die Abstände vor jeder Rundung.
-        if(issue=="")issue=ValidSeedPoints(site,two,layoutB);  // ↳ Prüft auch die zweite Art gegen den ursprünglichen Rand.
+        string Group(Site area,IReadOnlyList<PlantOffset> group,Planting layout,string key){  // ↳ Verwendet vor und nach einer möglichen Teilung die sichtbare Nummerierung.
+            string problem=ValidSeedPoints(area,group,layout,visible?.Section(key)??"");  // ↳ Die zuletzt gültige Vorschau bleibt bei einer Ablehnung auf dem Beet.
+            return problem==""?"":$"{Content.Goods[key].Name} · {problem}";  // ↳ Nennt die Art auch dann, wenn noch keine Teilung sichtbar ist.
+        }  // ↳ Ende der gruppenweisen Prüfung.
+        string issue=Group(site,one,layoutA,a);  // ↳ Prüft die zuerst gesetzte Kultur am ursprünglichen Ort.
+        if(issue=="")issue=Group(site,two,layoutB,b);  // ↳ Die zweite Art beginnt ebenfalls mit der Nummer eins.
         if(issue!="")return No(issue);  // ↳ Ein unzulässiger Punkt wird nicht durch Verschieben gerettet.
         int gap=Math.Max(Clearance(layoutA),Clearance(layoutB));  // ↳ Auch die anspruchsvollere Kultur muss an der gemeinsamen Grenze genug Platz haben.
         string nearby=$"Lass zwischen beiden Kulturen mindestens {gap} cm Platz.";  // ↳ Zeigt den nötigen gemeinsamen Abstand an.
@@ -57,8 +63,8 @@ public sealed partial class Valley  // ↳ Plant zwei echte Kulturen mit gemeins
             var (left,right)=cut.Swap?(b,a):(a,b);  // ↳ Ordnet die Kulturen wie ihre tatsächlichen Standorte an.
             var p=RebaseSeeds(site,first,cut.Swap?two:one);  // ↳ Bezieht die ersten Punkte auf den neuen Mittelpunkt.
             var q=RebaseSeeds(site,second,cut.Swap?one:two);  // ↳ Verfährt auf der anderen Seite mit derselben Rundung.
-            issue=ValidSeedPoints(first,p,Planting.For(Content.Goods[left]).On(first.Area));  // ↳ Prüft die Kapazität und alle Ränder der ersten Teilfläche.
-            if(issue=="")issue=ValidSeedPoints(second,q,Planting.For(Content.Goods[right]).On(second.Area));  // ↳ Prüft die zweite Teilfläche mit der passenden Kultur.
+            issue=Group(first,p,Planting.For(Content.Goods[left]).On(first.Area),left);  // ↳ Prüft die linke oder obere Gruppe gegen ihren neuen Rand.
+            if(issue=="")issue=Group(second,q,Planting.For(Content.Goods[right]).On(second.Area),right);  // ↳ Prüft die andere Gruppe mit ihrer eigenen Pflanzenfolge.
             if(issue!=""){reason=issue;continue;}  // ↳ Eine andere Linie kann die benötigte Fläche bereitstellen.
             if(!MixedSpacing(first,p,second,q,gap)){reason=nearby;continue;}  // ↳ Auch nach dem Runden gilt der kulturübergreifende Abstand.
             if(!Map.Connected(Home.Door,[first.At,second.At])){reason="Beide Teilbeete müssen erreichbar sein.";continue;}  // ↳ Beide Aufträge brauchen einen gangbaren Weg vom Haus.

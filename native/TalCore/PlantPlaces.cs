@@ -120,13 +120,14 @@ public sealed partial class Valley  // ↳ Verbindet freie Pflanzplätze mit Wuc
             if(size==budget)break;  // ↳ Ein erneuter Versuch mit derselben Zahl ergäbe dieselben Plätze.
         }  // ↳ Nicht geschlossene Lücken führen bei der abschließenden Prüfung zur Ablehnung.
     }  // ↳ Ende von RepairSeedRows
-    public static string ValidSeedPoints(Site site,IReadOnlyList<PlantOffset> points,Planting layout){  // ↳ Prüft die geplante Aussaat am vollständigen Pflanzmuster des Beets.
+    public static string SeedNumber(int index,string section="")=>section+(index+1);  // ↳ Zählt immer innerhalb der jeweiligen Kultur, bei Einzelsaat ohne Kennbuchstaben.
+    public static string ValidSeedPoints(Site site,IReadOnlyList<PlantOffset> points,Planting layout,string section=""){  // ↳ Der Bereich dient ausschließlich der Beschriftung von Hinweisen.
         if(site is not {Kind:"bed",Owner:0})return "Wähle ein eigenes Freilandbeet für die Setzpunkte.";  // ↳ Schließt fremde und überdachte Flächen aus.
         if(points.Count==0)return "Setze mindestens einen Punkt ins Beet.";  // ↳ Eine leere Auswahl darf keine Reihensaat auslösen.
         if(points.Count>layout.Plants)return $"Auf dieses Beet passen höchstens {layout.Plants} Setzpunkte.";  // ↳ Begrenzt die Zahl auf die normale Belegung.
         Dictionary<int,PlantOffset> positions=new(points.Count);  // ↳ Nummeriert die Wurzeln in der gewählten Reihenfolge.
         for(int i=0;i<points.Count;i++)positions.Add(i,points[i]);  // ↳ Jeder Punkt wird beim Laden unter derselben Nummer erwartet.
-        return PositionProblem(site,layout,positions,positions.Count,0);  // ↳ Für alle Wurzeln liegen exakte Punkte vor, daher entfällt die Zufallsstreuung.
+        return PositionProblem(site,layout,positions,positions.Count,0,section);  // ↳ Verwendet die angezeigte Bereichskennung bei Rand- und Abstandsfehlern.
     }  // ↳ Ende von ValidSeedPoints
     internal static bool ValidPositions(State state,Tile tile,Dictionary<int,PlantOffset>? moves){  // ↳ Unterscheidet vollständige Punktsaat von einzelnen versetzten Reihenpflanzen.
         if(moves==null)return tile.SpotCount==0;  // ↳ Punktsaat braucht immer die komplette Lage.
@@ -137,12 +138,12 @@ public sealed partial class Valley  // ↳ Verbindet freie Pflanzplätze mit Wuc
         if(moves.Count==0||moves.Count>layout.Plants||moves.Keys.Any(k=>(uint)k>=count))return false;  // ↳ Gleiche Anzahl und eindeutige Indizes erzwingen eine lückenlose Punktfolge.
         return PositionProblem(site,layout,moves,count,state.Seed)=="";  // ↳ Wendet dieselben Abstände wie bei der Aussaat an.
     }  // ↳ Ende von ValidPositions
-    static string PositionProblem(Site site,Planting layout,Dictionary<int,PlantOffset> moves,int count,uint seed){  // ↳ Gemeinsame Prüfung für Setzpunkte und gespeicherte Pflanzen.
+    static string PositionProblem(Site site,Planting layout,Dictionary<int,PlantOffset> moves,int count,uint seed,string section=""){  // ↳ Prüft freie Punkte und gespeicherte Pflanzen mit derselben Geometrie.
         int cm=Clearance(layout);  // ↳ Setzt cm auf Clearance(layout);
         Dictionary<(int,int),List<(int,Vector2)>> cells=[];  // ↳ Ermöglicht eine lokale Abstandsprüfung auch bei großen Flächen.
         foreach(var (id,offset) in moves){  // ↳ Ordnet jede verschobene Wurzel ihrer räumlichen Gruppe zu.
             var p=offset.Metres;  // ↳ Ermittelt p für die Abstandsprüfung.
-            if(!InsidePlot(site,p))return $"Punkt {id+1} muss im Beet liegen, mindestens 4 cm vom Rand entfernt.";  // ↳ Nennt den Punkt am Rand oder außerhalb des Beets.
+            if(!InsidePlot(site,p))return $"Punkt {SeedNumber(id,section)} muss im Beet liegen, mindestens 4 cm vom Rand entfernt.";  // ↳ Bezeichnet den betroffenen Punkt wie auf dem Beet.
             var key=Bucket(p,cm);  // ↳ Ermittelt key für die Abstandsprüfung.
             if(!cells.TryGetValue(key,out var list))cells[key]=list=[];  // ↳ Prüft die Bedingung (!cells.TryGetValue(key,out var…
             list.Add((id,p));  // ↳ Ruft list.Add auf.
@@ -153,7 +154,7 @@ public sealed partial class Valley  // ↳ Verbindet freie Pflanzplätze mit Wuc
             for(int j=z-1;j<=z+1;j++)for(int k=x-1;k<=x+1;k++){  // ↳ Untersucht die eigene Gruppe und ihre acht unmittelbaren Nachbarn.
                 if(!cells.TryGetValue((k,j),out var neighbours))continue;  // ↳ Überspringt Flächen ohne verschobene Pflanzen.
                 foreach(var (index,q) in neighbours)if(index!=i&&Vector2.DistanceSquared(p,q)*10000+.001f<cm*cm)  // ↳ Erfasst auch deckungsgleiche Setzpunkte.
-                    return $"Punkt {i+1} und {index+1} stehen zu nah. Lass mindestens {cm} cm Platz.";  // ↳ Gibt den Mindestabstand der gewählten Kultur an.
+                    return $"Punkt {SeedNumber(i,section)} und {SeedNumber(index,section)} stehen zu nah. Lass mindestens {cm} cm Platz.";  // ↳ Verbindet beide örtlichen Nummern mit dem Mindestabstand der Art.
             }  // ↳ Ende der Nachbarsuche
         }  // ↳ Ende der Prüfung aller Wurzeln
         return "";  // ↳ Alle geprüften Pflanzen haben Platz.

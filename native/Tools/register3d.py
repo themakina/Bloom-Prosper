@@ -412,6 +412,10 @@ LOG.update(Abholplankern="Hofpreise-Linux", Abholplanspiel="Hofpreise-Linux")  #
 PROBE_TYPES.update(Abholplankern="Kern", Abholplanspiel="Spiel")  # ↳ Vertragsrechnung und Bedienweg getrennt prüfen.
 EVIDENCE.update(Abholplankern="Abholmenge und Rest am Folgeabend nach Laden", Abholplanspiel="Drei Abholabende im Saatplan bei 120 % Schrift")  # ↳ Die Vorschau liefert keine Ware aus.
 
+LOG.update(Pflanzpunktekern="Pflanzpunkte-Linux", Pflanzpunktespiel="Pflanzpunkte-Linux")  # ↳ Beide Nachweise stammen aus demselben Prüfpaket.
+PROBE_TYPES.update(Pflanzpunktekern="Kern", Pflanzpunktespiel="Spiel")  # ↳ Die Bedienprobe prüft die Punktvorschau im Spiel.
+EVIDENCE.update(Pflanzpunktekern="Wurzelabstand, Konturdrehung, Rückschnitt und Abbausperre bei Aussaat", Pflanzpunktespiel="Vorschau des Wurzelraums und Saatnummern der Mischkultur")  # ↳ Die Drehprobe bezieht sich auf die freie Kontur.
+
 LOG.update(Hofpreisekern="Hofpreise-Linux", Hofpreisespiel="Hofpreise-Linux")  # ↳ Beide Nachweise stammen aus derselben Prüffassung.
 PROBE_TYPES.update(Hofpreisekern="Kern", Hofpreisespiel="Spiel")  # ↳ Chargenbindung und Bedienweg getrennt belegen.
 EVIDENCE.update(Hofpreisekern="Reservierte Charge, Heimweg und Gegenbuchung", Hofpreisespiel="Preisvergleich am Hofstand und Wagenbeträge am Regal nach Laden")  # ↳ Die Preisprobe trifft keine automatische Anbieterentscheidung.
