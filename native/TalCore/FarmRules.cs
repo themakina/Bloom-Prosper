@@ -453,8 +453,12 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     string? ListSeed()=>F.Tiles.Where(t=>t.Bed&&t.Crop!=""&&RangeGoods.TryGetValue(t.Crop,out var a)&&a.Kind==SupplyKind.Saatgut)  // ↳ ListSeed liefert den ersten Treffer oder den Standardwert aus F.Tiles.Where(t=>t…
         .GroupBy(t=>t.Crop).OrderByDescending(g=>g.Count()).ThenBy(g=>g.Key,StringComparer.Ordinal).Select(g=>g.Key).FirstOrDefault();  // ↳ Ergänzt die Argumente von F.Tiles.Where(t=>t.Bed&&t…
 
-    bool FitsWaterCap(int cap,decimal litres)=>RuleBook.ValidCap(cap)&&litres>0&&litres<=cap-S.Water.Daily&&  // ↳ Verbrauchte Hofmenge zählen, nie bloßes Füllen oder Planen.
-        litres<=S.Water.Can+S.Water.Well-MorningSettings.Keep;  // ↳ Die Rücklage der Morgenrunde auch bei einer kleinen Restmenge schützen.
+    bool FitsWaterCap(int cap,decimal litres)=>RuleWaterBlock(cap,litres,0)==null;  // ↳ Auch vor Ort zählt nur der tatsächliche Verbrauch.
+    internal string? RuleWaterBlock(int cap,decimal litres,decimal planned){  // ↳ Bei der Routenvorschau zählen vorherige Gaben desselben Tages mit.
+        if(!RuleBook.ValidCap(cap)||litres<=0)return "Gießmenge neu prüfen";  // ↳ Ungültige Mengen niemals als freien Rest behandeln.
+        if(litres+planned>cap-S.Water.Daily)return $"Hoflimit von {cap} l reicht nicht";  // ↳ Handarbeit verbraucht Wasser, hat selbst aber kein Limit.
+        return litres+planned>S.Water.Can+S.Water.Well-MorningSettings.Keep?"Wasserrücklage zu knapp":null;  // ↳ Das bloße Füllen der Kanne zählt nicht als Verbrauch.
+    }  // ↳ Für eine kleinere Gabe ist weiterhin eine ausdrückliche Wahl nötig.
     public Result SetRuleWaterCap(string id,int? cap){  // ↳ Für eine ausgewählte Feuchteregel den gesamten heutigen Verbrauch einbeziehen.
         if(S.Rules?.Rules.Find(r=>r.Id==id) is not {Trigger:"dry"} rule)return No("Wähle eine Feuchteregel.");  // ↳ Andere Regeln erwerben keine fremde Begrenzung.
         if(cap is int value&&!RuleBook.ValidCap(value))return No("Wähle eine angezeigte Litergrenze.");  // ↳ Keine heimliche Rundung.
