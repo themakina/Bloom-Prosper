@@ -38,6 +38,7 @@ if(args.Length>0&&args[0]=="--balance-bilanz"){  // ↳ Führt ausschließlich d
     BalanceTrials.CompareBooks(int.Parse(args[1]),int.Parse(args[2]));return;  // ↳ Ein Hof wählt den Startwert 263, zwölf die gesamte Vergleichsreihe.
 }  // ↳ Ende des Bilanzaufrufs.
 if(args is ["--balance-teilmengen",var pairWorlds,var pairDays]){BalanceTrials.CompareParts(int.Parse(pairWorlds),int.Parse(pairDays));return;}  // ↳ Vergleicht den Ausbau mit und ohne Teilverkäufe am Dorfmarkt.
+if(args is ["--balance-ausbau",var growWorlds,var growDays]){BalanceTrials.RunGrowth(int.Parse(growWorlds),int.Parse(growDays));return;}  // ↳ Misst nur Wachstum und Ausbau, die Varianten mit Zielen ab dem zweiten Jahr.
 if(args.Length==3&&args[0]=="--balance"){BalanceTrials.Run(int.Parse(args[1]),int.Parse(args[2]));return;}  // ↳ Führt den Zweig aus, wenn args.Length==3&&args[0]=="--balance"
 if(args.Length==4&&args[0]=="--farm-years"){FarmSeasons.Run(int.Parse(args[1]),int.Parse(args[2]),int.Parse(args[3]));return;}  // ↳ Führt den Zweig aus, wenn args.Length==4&&args[0]=="--farm-years"
 if(args.Contains("--welt")){  // ↳ Den Teilversuch ausdrücklich neben der bisherigen Planprobe wählen.
@@ -86,6 +87,7 @@ if(args.Contains("--winterruhe")){TreeRestTests.Run();return;}  // ↳ Winterruh
 if(args.Contains("--fallobst")){WindfallTests.Run();return;}  // ↳ Fallobst auflesen und sichten einzeln prüfen.
 if(args.Contains("--heat")){HeatTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--heat")
 if(args.Contains("--downpour")){DownpourTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--downpour")
+if(args.Contains("--gaeste")){GuestTests.Run();return;}  // ↳ Prüft nur Gäste im Tal und den Gästetag (BP-094.13).
 if(args.Contains("--wetterstation")){StationTests.Run();return;}  // ↳ Prüft nur Talprognose, Kauf, Umstellen und Rückschau der Wetterstation.
 if(args.Contains("--saattiefe")){SeedSoilTests.Run();return;}  // ↳ Prüft nur Keimwerte, Bodenwelle, Messung, Saatplan und Kälte nach der Aussaat (BP-103.15).
 if(args.Contains("--kohlpause")){RotationTests.Run();return;}  // ↳ Prüft nur die Kohlpause mit Romanesco, Ölrettich und Phacelia (BP-040.04, 040.05).
@@ -170,6 +172,7 @@ RouteTrials.Run();  // ↳ Ruft RouteTrials.Run auf
 FishingTests.Run();  // ↳ Ruft FishingTests.Run auf
 ChronicleTests.Run();  // ↳ Ruft ChronicleTests.Run auf
 ShowTests.Run();  // ↳ Ruft ShowTests.Run auf
+GuestTests.Run();  // ↳ Prüft Gäste im Tal und den Gästetag nach Hofchronik und Dorfschau, weil der Rang den Lohn von auswärts bestimmt.
 WorldActionTests.Run();  // ↳ Ruft WorldActionTests.Run auf
 SoundTests.Run();  // ↳ Ruft SoundTests.Run auf
 OverviewTests.Run();  // ↳ Ruft OverviewTests.Run auf

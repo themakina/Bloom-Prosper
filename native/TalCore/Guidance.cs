@@ -90,6 +90,9 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         observed=(F.Day,Revision,Signals,S.Sites.Count,S.Shifts);  // ↳ Setzt observed auf (F.Day,Revision,Signals,S.Sites.Count,S…
         MarkStaffWarnings();  // ↳ Ruft MarkStaffWarnings auf
     }  // ↳ Ende von BeginObserving
+    // Meldung zu einem neuen Rang. Ab „Bekannter Garten“ nennt sie zusätzlich die Gäste im Tal (BP-094.13).
+    public static string RankNote(int rank,int points)=>$"Neuer Rang · {HonourBook.Ranks[rank].Title} · Dein Hof erreicht mit {points} Ansehen "+  // ↳ Titel und Rang wie bisher.
+        $"Rang {rank+1} von {HonourBook.Ranks.Length}."+(GuestShare(rank) is >0 and var guests?$" Mehr Gäste im Tal: +{guests} % Lohn von auswärts.":"");  // ↳ Ohne Gäste bleibt der Satz weg.
     public Bulletin? Observe(){  // ↳ Definiert Observe mit Rückgabetyp Bulletin?
         var stamp=(F.Day,Revision,Signals,S.Sites.Count,S.Shifts);  // ↳ Initialisiert stamp mit (F.Day,Revision,Signals,S.Sites.Count,S…
         if(previousAccess==null){BeginObserving();return null;}  // ↳ Führt den Zweig aus, wenn previousAccess==null
@@ -148,7 +151,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                     Note($"Auszeichnung · {def.Title} · {def.Text} Ansehen {points}.",BulletinKind.Honour,"chronicle");  // ↳ Ruft Note auf
                 }  // ↳ Ende von Schleife über annals.Honours.Skip(before…
                 if(HonourBook.Rank(points) is var reached&&reached>rank)  // ↳ Ruft Note auf, falls HonourBook.Rank(points) is var…
-                    Note($"Neuer Rang · {HonourBook.Ranks[reached].Title} · Dein Hof erreicht mit {points} Ansehen Rang {reached+1} von {HonourBook.Ranks.Length}.",BulletinKind.Honour,"chronicle");  // ↳ Ruft Note auf
+                    Note(RankNote(reached,points),BulletinKind.Honour,"chronicle");  // ↳ Meldet den Rang samt den Gästen, die ab dem nächsten Lohnabend kommen.
             }  // ↳ Ende von Bedingung now.Honours>before.Honours
         }  // ↳ Ende von Bedingung S.Chronicle is {} annals
         Settle();  // ↳ Ruft Settle auf

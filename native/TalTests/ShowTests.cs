@@ -236,7 +236,7 @@ static class ShowTests  // ↳ Definiert die Klasse ShowTests
             v.Seal("lavender")==0&&v.SealBound("carrot")==3&&v.SealBound("lavender")==0&&Track("siegel") is {Value:6,Earned:2}&&  // ↳ Verknüpft die Teilausdrücke mit ==
             v.Annals.Honours.TakeLast(2).SequenceEqual(new Honour[]{new("siegel_1",8,6),new("siegel_2",8,6)}),"Sechs Schausiegel, keines für die bloße Teilnahme");  // ↳ Ruft SequenceEqual auf
         Check(v.Standing() is {Points:13,Rank:1,Title:"Bekannter Garten"}&&  // ↳ Prüft „Meldung zum neuen Rang“
-            Notes(v,"Neuer Rang · Bekannter Garten · Dein Hof erreicht mit 13 Ansehen Rang 2 von 7.").Length==1&&Notes(v,"Auszeichnung · ").Length==6,"Meldung zum neuen Rang");  // ↳ Verknüpft die Teilausdrücke mit ==
+            Notes(v,"Neuer Rang · Bekannter Garten · Dein Hof erreicht mit 13 Ansehen Rang 2 von 7. Mehr Gäste im Tal: +15 % Lohn von auswärts.").Length==1&&Notes(v,"Auszeichnung · ").Length==6,"Meldung zum neuen Rang");  // ↳ Verknüpft die Teilausdrücke mit ==
         var lines=v.ChronicleLines("Dorfschau").Where(l=>l.Kind=="Dorfschau").ToArray();  // ↳ Initialisiert lines mit ein Array aus v.ChronicleLines("Dorfschau").Where(l=>l…
         Check(lines.Length==7&&lines.Count(l=>l.Title.StartsWith("Gold für "))==3&&lines.Count(l=>l.Title=="Teilnahme mit Lavendel · 44 Punkte")==1&&  // ↳ Prüft „Sieben Einträge in der Chronik“
             lines.Single(l=>l.Title=="Silber für Apfel · 75 Punkte").Text.EndsWith(", benannte Sorte · Charge #"+lots[4]+".")&&  // ↳ Ruft EndsWith auf

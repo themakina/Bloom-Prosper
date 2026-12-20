@@ -35,6 +35,10 @@ public partial class Main  // ↳ Definiert die Klasse Main
         }  // ↳ Ende von Schleife über HonourBook.Tracks.Skip(18)…
         // No name, title or text of the catalogue has to be shrunk or cut on this page.
         Must(Ui.HonourMisfit()=="","Text der Wertungen passt nicht · "+Ui.HonourMisfit());  // ↳ Prüft Ui.HonourMisfit()==""
+        // Gäste im Tal (BP-094.13): Satz der Hofchronik und Meldung zum neuen Rang je Rang (in HonourMisfit), dazu die
+        // Erklärung im Haushaltsbuch mit Gästetag, jeweils mit den Schriften und Breiten des Fensters gemessen.
+        Must(Ui.BudgetMisfit()=="","Erklärung im Haushaltsbuch passt nicht · "+Ui.BudgetMisfit());  // ↳ Höchstens drei Zeilen über dem Aufschlag an der Haustür.
+        GD.Print("OK GÄSTE IM TAL SEITE · ",HonourBook.Ranks.Length," Ränge mit Satz zu den Gästen in der Hofchronik und Meldung zum neuen Rang ohne gekürzten Text · Erklärung im Haushaltsbuch mit Gästetag in drei Zeilen");  // ↳ Clientnachweis für BP-094.13.
         Hit("Wertungen zurück");yield return 0;  // ↳ Löst „Wertungen zurück“ im Test aus
         Must(Ui.ShowView.Page==0&&Ui.HasAction("Wertung ernte"),"Zurück zur ersten Seite");  // ↳ Prüft „Zurück zur ersten Seite“
         Hit("Dorfschau");yield return 0;  // ↳ Löst „Dorfschau“ im Test aus

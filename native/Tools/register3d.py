@@ -817,6 +817,11 @@ LOG.update(Kohlpausekern="Kohlpause-Linux", Kohlpausespiel="Kohlpause-Linux")  #
 PROBE_TYPES.update(Kohlpausekern="Kern", Kohlpausespiel="Spiel")  # ↳ Trennt Regeln, Güte und Speicherstand von der Bedienprobe.
 EVIDENCE.update(Kohlpausekern="Romanesco und Brokkoli, Ölrettich und Phacelia, Radieschen, Pausenende, Laden und Gegenproben im Linux-Kern", Kohlpausespiel="Beetfenster mit Hinweis und Ausweichbeet, Zwischenfrüchte, Ursachen-Seite, Textbreiten und Laden im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang beider Prüfarten.
 
+# BP-094.13: Gäste im Tal. Kern und Seiten stammen aus demselben Linux-Lauf.
+LOG.update(Gaestekern="Gaeste-Linux", Gaestespiel="Gaeste-Linux")  # ↳ Kern und Seiten der Gäste im Tal stammen aus demselben Lauf.
+PROBE_TYPES.update(Gaestekern="Kern", Gaestespiel="Spiel")  # ↳ Trennt Lohn, Gästetag und Ladeprüfung von den Texten in Hofchronik und Haushaltsbuch.
+EVIDENCE.update(Gaestekern="Anteil je Rang, unveränderter Lohn ohne Gäste, Ruhetage, Etat, Gästetag für einen Abend, Meldung, Haushaltsbuch, ältere Lohnzettel und abgewiesene veränderte Spielstände", Gaestespiel="Satz der Hofchronik und Meldung zu allen sieben Rängen sowie Erklärung im Haushaltsbuch mit Gästetag ohne gekürzten Text")  # ↳ Keine Windows-Bedienung und keine persönliche Abnahme.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)
