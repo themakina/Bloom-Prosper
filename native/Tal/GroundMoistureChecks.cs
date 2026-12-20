@@ -77,5 +77,21 @@ public partial class Main  // ↳ Definiert die Klasse Main
             }  // ↳ Ende des Ladevergleichs.
         }  // ↳ Ende beider Geländeformen.
         GD.Print("OK BEETBILD · Senke und Kuppe vor dem Graben, Feuchtekarte und Bodenpuffer direkt danach und nach Laden");  // ↳ Die Texturdaten belegen, keine persönliche Sichtprüfung vorwegnehmen.
+        LoadWorld(Valley.Create(151));yield return 0;  // ↳ Die bewährte freie Baumstelle auf einem frischen Hof nutzen.
+        V.Game.SetLength(28);Must(V.Build("apple",new(-4,1)).Ok,"Obstbaum für Totholz");Drain();  // ↳ Nur die gepflanzte Baumart kann hier Äste abwerfen.
+        Cell? fallen=null;  // ↳ Einen tatsächlichen Astfall auf einer freien Fläche abwarten.
+        for(int n=0;n<24&&fallen==null;n++){  // ↳ Die Winterregel über das Schneewetter auslösen.
+            V.F.Weather="snow";Must(V.Finish().Ok,"Kalte Nacht im Obstgarten");  // ↳ Gewöhnliche Tagesabrechnung verwenden.
+            fallen=Enumerable.Range(0,576).Select(i=>new Cell(i%24-12,i/24-12)).Where(c=>V.Deadwood(c)==(18,0)&&V.MeadowAllowed(c)).Cast<Cell?>().FirstOrDefault();  // ↳ Nur einen freien Bodenpunkt mit dem ersten Eintrag wählen.
+        }  // ↳ Das Feld wird über die Spielwelt bestimmt.
+        Must(fallen.HasValue,"Keine gefallenen Obstzweige");var point=fallen!.Value;  // ↳ Kein Ersatz durch eine leere Messstelle.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Die Holzschicht wie beim echten Fortsetzen wieder einlesen.
+        Ui.OpenNature(point);yield return 0;Hit("Klima Feuchte");yield return 0;  // ↳ Auf der gewählten Fläche die Bodenanzeige aufrufen.
+        Must(Ui.WoodNote.Contains("Obst 18 · Laubbaum 0")&&Ui.WoodNote.Contains("Streu 0"),"Winter · "+Ui.WoodNote);  // ↳ Noch kein Austrag in die Streu.
+        Open("");V.F.Weather="rain";Must(V.Finish().Ok,"Tauwetter");yield return 0;  // ↳ Eine einzige feuchte Wachstumsnacht abwarten.
+        Ui.OpenNature(point);yield return 0;Hit("Klima Sonne");yield return 0;  // ↳ Die Anzeige muss über Kartenwechsel hinweg aktuell sein.
+        Must(Ui.WoodNote.Contains("Obst 16 · Laubbaum 0")&&Ui.WoodNote.Contains("Streu 2"),"Tauwetter · "+Ui.WoodNote);  // ↳ Nur einmal aus dem tatsächlichen Holzlager abziehen.
+        Open("");yield return 0;  // ↳ Die nachfolgenden Prüfungen starten ohne geöffnete Karte.
+        GD.Print("OK HOLZKARTE · gefallene Obstzweige nach Laden, 18 auf 16 und zwei Streu nach Regen");  // ↳ Getrennte Holzarten und Flächenbezug im Spiel bestätigen.
     }  // ↳ Ende von GroundMoistureChecks
 }  // ↳ Ende von Main
