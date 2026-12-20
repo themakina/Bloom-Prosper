@@ -730,6 +730,44 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
         return notes;  // ↳ Liefert die Fehler der Gegenproben.
     }  // ↳ Ende von ReservedCases.
 
+    // ---------------------------------------------------------------------------------------------------------------
+    // Teichpflege · BP-047.09 bis BP-047.11. Teichgeräte, die gemessene Futtergabe und der Teichstrom der Nacht sind
+    // eigene Wege, auf denen Geld den Hof verlässt. Ihre Vorschauen bleiben ohne Wirkung. Kauf, Gabe und eine Nacht mit
+    // Belüfter führen auf zwei geladenen Kopien zum selben Hof. Teiche sind kein Rückkaufbau, Geräte gehen beim Abbau mit.
+    static int Pond(Valley v)  // ↳ Legt am Hof einen Teich mit Karpfen, Schleien und Jungfischen an und misst das Wasser.
+    {  // ↳ Beginn von Pond.
+        if (!Spot(c => v.Build("pond", c))) throw new InvalidOperationException("Preisschutz · kein Platz für den Teich");  // ↳ Sucht wie von Hand den nächsten freien Teichplatz.
+        int id = v.S.Sites.Single(s => s.Kind == "pond" && s.Owner == 0).Id;  // ↳ Merkt sich den eigenen Teich.
+        void Work(string task, string key, int n = 1)  // ↳ Erteilt einen Uferauftrag und wartet, bis die Figur fertig ist.
+        {  // ↳ Beginn von Work.
+            var r = v.Fish(v.PreviewFishing(id, task, key, n));  // ↳ Bucht den Auftrag über dieselbe Vorschau wie das Teichfenster.
+            if (!r.Ok) throw new InvalidOperationException("Preisschutz · Teich " + task + " · " + r.Message);  // ↳ Bricht mit dem Grund ab.
+            for (int i = 0; i < 30000 && (v.Busy || v.Player.Next != null); i++) v.Advance(.1 / Valley.ClockRate);  // ↳ Wartet auf Hinweg und Arbeit.
+        }  // ↳ Ende von Work.
+        Work("fish_stock", "carp", 2);  // ↳ Zwei Karpfen für den Nachwuchs.
+        Work("fish_stock", "tench", 2);  // ↳ Zwei Schleien für den Nachwuchs.
+        for (int night = 0; night < 60 && v.PoolAt(id)!.Total == v.PoolAt(id)!.Adults; night++)  // ↳ Zufutter gibt es nur für Jungfische.
+            if (!v.Finish().Ok) throw new InvalidOperationException("Preisschutz · Teichnacht");  // ↳ Lässt eine Nacht vergehen.
+        if (v.PoolAt(id)!.Total == v.PoolAt(id)!.Adults) throw new InvalidOperationException("Preisschutz · keine Jungfische im Teich");  // ↳ Ohne Nachwuchs wäre die Gabe nicht prüfbar.
+        Work("fish_probe", "carp");  // ↳ Misst das Wasser für die empfohlene Gabe des Tages.
+        v.FlushNotes();  // ↳ Leert die Hinweise wie die übrigen Höfe der Probe.
+        return id;  // ↳ Liefert die Kennung des Teichs.
+    }  // ↳ Ende von Pond.
+    static (string Name, Func<Valley, object?> Ask)[] PondViews(int id) => [  // ↳ Vorschauen der Teichpflege ohne Wirkung.
+        ("Belüfter", x => x.PondDeviceBlock(id, "aerator")),  // ↳ Sperrgrund vor dem Kauf.
+        ("Eisfreihalter", x => x.PondDeviceBlock(id, "deicer")),  // ↳ Sperrgrund vor dem Kauf.
+        ("Teichnacht", x => x.PondPlan(x.PoolAt(id)!, x.By(id)!)),  // ↳ Strom und Sauerstoff der kommenden Nacht.
+        ("Futtervorschau", x => x.FeedForecast(id, 5) is { } f ? new { f.Fed, f.Waste, f.Load } : null),  // ↳ Sättigung und Reste einer halben Ration.
+        ("Futterpreis", x => x.PreviewFishing(id, "fish_feed", "carp", 1, 5)),  // ↳ Preis einer halben Ration am Ufer.
+    ];  // ↳ Ende der Vorschauen.
+    static (string Name, Func<Valley, Result> Act)[] PondDecisions(int id) => [  // ↳ Entscheidungen der Teichpflege auf geladenen Kopien.
+        ("Belüfter", x => x.BuyPondDevice(id, "aerator")),  // ↳ Kauf des Belüfters.
+        ("Eisfreihalter", x => x.BuyPondDevice(id, "deicer")),  // ↳ Kauf des Eisfreihalters.
+        ("Gemessene Gabe", x => x.Fish(x.PreviewFishing(id, "fish_feed", "carp", 1, PondCare.Advice(x.PoolAt(id)!.Probe / 10.0)))),  // ↳ Zufutter nach der heutigen Messung.
+        ("Nacht mit Belüfter", x => x.BuyPondDevice(id, "aerator") is { Ok: false } r ? r :  // ↳ Kauft den Belüfter, schaltet ihn ein und beendet den Tag.
+            x.SetPondDevice(id, "aerator", 3) is { Ok: false } s ? s : x.Finish()),  // ↳ Der Teichstrom wird in der Nacht gebucht.
+    ];  // ↳ Ende der Entscheidungen.
+
     static void FirstPickup()  // ↳ BP-066.10 und BP-115.03 prüfen Vorlauf, Preis und Abholbelege.
     {  // ↳ Die vierwöchige Zusage bleibt nach der ersten Teilabholung bestehen.
         static void Require(bool ok,string why){if(!ok)throw new InvalidOperationException("P0 Ersttermin · "+why);}  // ↳ Jeder Verstoß beendet auch den kurzen Preisschutzlauf.
@@ -813,12 +851,19 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
             if (day > 1) Step(where + " Rückverkauf", () => Salvaged(p, v, where));  // ↳ Führt die Eigenbauten am günstigsten Angebotstag aus.
         }  // ↳ Ende von Schleife.
         Step("Mengenrabatt", () => Bulk(p, Farm()));  // ↳ Prüft die Preisstaffeln über alle zulässigen Nachlässe.
+        Step("Teichpflege", () =>  // ↳ Teichgeräte, gemessene Futtergabe und Teichstrom auf einem Hof mit eigenem Teich.
+        {  // ↳ Beginn der Teichprobe.
+            var pond = Farm();  // ↳ Derselbe Hof wie im ersten Szenario.
+            int id = Pond(pond);  // ↳ Mit Teich, Jungfischen und heutiger Messung.
+            Previewed(p, pond, "Teich", PondViews(id));  // ↳ Jede Vorschau dreimal ohne Wirkung.
+            Reloaded(p, pond, "Teich", PondDecisions(id));  // ↳ Jede Entscheidung auf zwei geladenen Kopien gleich.
+        });  // ↳ Ende der Teichprobe.
         Step("Erster Abholtermin", FirstPickup);  // ↳ Auch beim gesonderten Preisschutzlauf den vereinbarten ersten Abend prüfen.
         var findings = p.Notes.Concat(PreviewCases()).Concat(ReloadCases()).Concat(HaggleCases()).Concat(SplitCases())  // ↳ Verbindet die Beobachtungen mit den gezielten Fehlerproben.
             .Concat(ReturnCases()).Concat(ResaleCases()).Concat(OvernightCases()).Concat(ReservedCases()).ToList();  // ↳ Ergänzt Rückgabe, Rückkauf, Tageswechsel und Sperrverlust.
         var serious = findings.Where(f => !f.StartsWith("P3", StringComparison.Ordinal)).ToList();  // ↳ Lässt ausschließlich Hinweise der Stufe P3 zu.
         if (serious.Count > 0) throw new InvalidOperationException("Preisschutz · " + string.Join(" | ", serious));  // ↳ Beendet den Lauf bei einem schweren Befund.
-        Console.WriteLine($"OK PREISSCHUTZ · Szenario I Preismanipulation auf 3 Höfen, einer am letzten Angebotstag für Bauteile · {p.Looks} Vorschauen ohne Wirkung und ohne wechselndes Angebot · " +  // ↳ Meldet die Zahl der geprüften Vorschauen.
+        Console.WriteLine($"OK PREISSCHUTZ · Szenario I Preismanipulation auf 3 Höfen, einer am letzten Angebotstag für Bauteile, und an einem eigenen Teich mit Geräten, Futtergabe und Nachtstrom · {p.Looks} Vorschauen ohne Wirkung und ohne wechselndes Angebot · " +  // ↳ Meldet die Zahl der geprüften Vorschauen.
             $"{p.Decided} Entscheidungen auf zwei geladenen Kopien gleich · {p.Talks} Verhandlungsstände innerhalb der Zahlungsbereitschaft und nach Laden gleich · " +  // ↳ Ergänzt die Vergleiche nach Laden und die Verhandlungen.
             $"{p.Splits} geteilte Verkäufe innerhalb der Rundungsgrenze (Hofstand je Zusatzfahrt 1 Cent, sonst 0 Cent) · {p.Lines} Preisstaffeln ohne Rabattkante · {p.Returns} Rückgaben ohne Vermehrung · " +  // ↳ Meldet Aufteilungen, Preisstaffeln und Rückgaben.
             $"{p.Bought} Kauf- und Rückkaufwege ohne Gewinn · {p.Pairs} Angebote über Mitternacht abgelehnt oder unverändert · " +  // ↳ Nennt Rückkaufwege und Vergleiche über Mitternacht.

@@ -1058,6 +1058,14 @@ Platz. Am eigenen Teich benötigst du keine Tageskarte. Setze einen Teich
 erst um, wenn er leer ist. Die Abgabe des gesamten Besatzes bringt kein
 Geld.
 
+Unter „Pflege“ misst du am Steg das Wasser. Kaltes Wasser senkt die
+Fresslust, warmes zehrt nachts mehr Sauerstoff. Nach der Messung ist bei
+„Zufutter geben“ die passende Gabe vorgewählt. Reste belasten das Wasser.
+Herbstlaub, das auf den Teich weht, schöpfst du vom Steg aus ab, bevor es
+nach zwei Tagen als Schlamm absinkt. Unter „Technik“ kaufst du Belüfter
+und Eisfreihalter und wählst, wann sie nachts laufen. Den Strom zahlt die
+Hofkasse. Fehlt das Geld, bleiben die Geräte aus.
+
 Einkochen und Kompost ansetzen
 ------------------------------
 
