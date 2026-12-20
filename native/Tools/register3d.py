@@ -772,7 +772,7 @@ PROBE_TYPES.update(Hofzielkern="Kern", Hofzielspiel="Spiel")  # ↳ Hält die Ho
 EVIDENCE.update(Hofzielkern="Übergaben, Vorhaben, Erbsen und Hofbilanz", Hofzielspiel="Beetwahl, Chargen, Vorhaben und Erbsengarten")  # ↳ Nennt die getrennten Nachweise dieses Pakets.
 
 # BP-038.20 und 038.22: Kürbissaat je Frucht und Blühplan. Nur Kernproben, ein Bedienweg fehlt noch.
-LOG.update(Bestaeubungskern="Bestaeubung-Linux")  # ↳ Beide Belege stammen aus dem Lauf der Bestäubung.
+LOG.update(Bestaeubungskern="Kuerbissaat-Linux")  # ↳ Beide Belege stammen aus dem Prüflauf zu Kürbissaat und Blühplan.
 PROBE_TYPES.update(Bestaeubungskern="Kern")  # ↳ Ohne Clientprobe bleibt der Stand technisch.
 EVIDENCE.update(Bestaeubungskern="Etiketten, Nachreife, Saatposten je Frucht, Blühplan mit Korrektur nach dem Aufgang, Laden und Gegenproben im Linux-Kern ohne Bedienweg")  # ↳ Nennt den Umfang der Kernprobe.
 
