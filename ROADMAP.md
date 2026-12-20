@@ -36,7 +36,7 @@ Die Fertig-Liste sammelt, was beim Durchspielen aus Sicht einer Person ohne Vorw
 | Priorität | Was wirkt unfertig? | Registerpunkt | Stand |
 |---|---|---|---|
 | P0 | Ab dem zweiten Jahr fehlen Ziele. Das Geld wächst, neue Aufgaben und lohnende Ausgaben fehlen. Der Umsatz stößt an die Kaufkraft der Haushalte im Dorf | BP-094.08 | Offen, siehe [Balance](GAME_BALANCE.md) |
-| P0 | Die Grafik erreicht das Zielbild nicht. Ein frisch angelegtes Beet ist in der Hofansicht nur ein kleiner runder Fleck | BP-101, BP-030.02 | Offen, siehe [Grafik und Spielgefühl](#nächste-ziele-für-grafik-und-spielgefühl) |
+| P0 | Die Grafik erreicht das Zielbild nicht. Ein frisch angelegtes Beet ist in der Hofansicht nur ein kleiner runder Fleck | BP-101, BP-030.02, BP-136.07 | Grafik offen, siehe [Grafik und Spielgefühl](#nächste-ziele-für-grafik-und-spielgefühl). In Entwicklung auf main: Im Lernweg fährt die Kamera nach „Beete anlegen“ an das erste Beet heran |
 | P0 | Niemand hat das Spiel unter Windows ohne Vorwissen vom Start bis ins zweite Jahr gespielt | BP-118.01, BP-136 | Offen, siehe [Abnahme](#weitere-offene-prüfungen) |
 | P1 | Beim Programmstart erschien das Logo der Spiel-Engine | BP-118.02 | In Entwicklung auf main: eigenes Startbild |
 | P1 | Die Jahreszeit wechselte still, obwohl sich Saisonpreise und das Sortiment des Fachmarkts ändern | BP-103.18 | In Entwicklung auf main: Hofpost und Talbote melden den Wechsel |

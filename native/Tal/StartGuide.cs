@@ -104,6 +104,22 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         View.Focus(new(spot.X+offset,0,spot.Z+offset),20);  // ↳ Bewegt nur die Kamera und erteilt keinen Auftrag.
     }  // ↳ Ende der Rückkehr zur eigenen Wiese.
 
+    // Ein Klick legt ein rundes Beet von einem Meter an. In der Hofansicht aus 17 m ist das nur ein kleiner Fleck.
+    // Im Lernweg fährt die Kamera nach „Beete anlegen“ einmal an die geplante Fläche heran und blickt etwas steiler
+    // auf die Erde. Die Blickrichtung bleibt, die Kamera geht nie weiter weg und folgt keiner Figur, die gerade verfolgt wird (BP-136.07).
+    internal const float FirstBedView=7,FirstBedTilt=.8f;  // ↳ Abstand in Metern und Neigung von 46°: Ein Beet von einem Meter füllt gut ein Sechstel der Bildhöhe.
+    internal void FirstBedOrdered(){  // ↳ Aufruf nach dem ersten erfolgreichen Beetauftrag eines Hofs.
+        if(!StartGuided||View.Follow)return;  // ↳ Frei gespielt oder mit verfolgter Figur bleibt die Kamera, wo sie ist.
+        float left=float.MaxValue,top=float.MaxValue,right=float.MinValue,bottom=float.MinValue;  // ↳ Gemeinsamer Rahmen aller neu geplanten Flächen.
+        foreach(var job in V.Player.Jobs)  // ↳ Vor dem Auftrag gab es keine Beetarbeit, jede gefundene ist neu.
+            if(job is {Tool:"hoe",Form:{} form})foreach(var p in form.Rim){left=Math.Min(left,p.X);right=Math.Max(right,p.X);top=Math.Min(top,p.Y);bottom=Math.Max(bottom,p.Y);}  // ↳ Rand in Weltmetern.
+        if(left>right)return;  // ↳ Ohne gezeichnete Kontur gibt es nichts zu zeigen.
+        float span=Math.Max(right-left,bottom-top);  // ↳ Größte Ausdehnung der geplanten Erde.
+        float range=Math.Min(View.Distance,Math.Max(FirstBedView,span*1.6f));  // ↳ Eine große Fläche passt ganz ins Bild. Die Kamera kommt nur näher, nie weiter weg.
+        View.Focus(new((left+right)*.5f,0,(top+bottom)*.5f),range);  // ↳ Gleitet hin und erteilt keinen Auftrag.
+        View.Pitch=Math.Max(View.Pitch,FirstBedTilt);  // ↳ Von oben verdeckt die Figur beim Umgraben weniger von der Erde.
+    }  // ↳ Ende von FirstBedOrdered
+
     // Das Ziel folgt dem Spielstand und dem, was gerade geöffnet ist. Es wird nichts gemerkt.
     Aim ResolveAim(){  // ↳ Definiert ResolveAim mit Rückgabetyp Aim
         aimStep=null;  // ↳ Setzt aimStep auf null

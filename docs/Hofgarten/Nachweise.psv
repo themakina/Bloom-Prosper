@@ -1012,3 +1012,4 @@ startbild31|Tal/project.godot|Tal/SeasonChecks.cs|Startbildspiel|OK STARTBILD ·
 titel31|Tal/TitleScreen.cs|Tal/TitleChecks.cs|Titelspiel|OK TITELBILD ·|TitleChecks
 lesbar31|Tal/TextFlow.cs|Tal/LegibilityChecks.cs|Lesbarspiel|OK LESBARKEIT ·|LegibilityChecks
 sprechblase31|Tal/StartGuide.cs|Tal/StartChecks.cs|Sprechblasespiel|OK SPRECHBLASE ·|StartChecks
+erstesbeet31|Tal/StartGuide.cs|Tal/StartChecks.cs|Erstesbeetspiel|OK ERSTES BEET NAH ·|StartChecks

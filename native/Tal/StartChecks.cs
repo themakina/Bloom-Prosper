@@ -219,8 +219,10 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(Tool=="hoe"&&Draft==null&&!V.Busy&&V.F.Money==32&&V.F.Tiles.Count==0,"Der Einstieg wählt nur das Werkzeug");  // ↳ Prüft „Der Einstieg wählt nur das Werkzeug“
         Hit("Meterpinsel");yield return 0;  // ↳ Behält die bisherige Beetgröße für die anschließende Bewässerungsprobe.
         Tap(grass);yield return 0;yield return 0;  // ↳ Ruft Tap mit grass auf
+        var freeEye=(World.Target,World.Distance,World.Yaw,World.Pitch);  // ↳ Kamera vor dem ersten Beet ohne Lernweg (BP-136.07).
         Hit("Beete anlegen");yield return 0;  // ↳ Löst „Beete anlegen“ im Test aus
         Must(V.Busy&&V.F.Tiles.Count==0,"Beet bestätigt");  // ↳ Prüft „Beet bestätigt“
+        Must(freeEye==(World.Target,World.Distance,World.Yaw,World.Pitch),"Ohne Lernweg bleibt die Kamera beim ersten Beet stehen");  // ↳ Nur der Lernweg fährt heran.
         PassTime();NoteTime=0;yield return 0;yield return 0;  // ↳ Ruft PassTime auf
         Must(V.F.Tiles.Count==1&&Tool=="hoe"&&Ui.StartLine=="Säe auf dem freien Beet aus"&&Ui.HasAction("Nächster Schritt"),"Nach der Arbeit folgt der nächste Hinweis");  // ↳ Prüft „Nach der Arbeit folgt der nächste Hinweis“
         regions+=Ui.AuditPremium();  // ↳ Ergänzt regions um Ui.AuditPremium()
@@ -293,6 +295,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(Panel==""&&Ui.Pointer.Label=="Beete","Fremdes Fenster über den Zeiger geschlossen");  // ↳ Prüft „Fremdes Fenster über den Zeiger geschlossen“
         int clicks=0,waits=0;  // ↳ Legt clicks, waits vom Typ int an
         int freeBubbles=0,tightBubbles=0,besideWindow=0;float tightCover=0;  // ↳ Sprechblasen ohne und mit Überdeckung, davon neben einem Seitenfenster (BP-136.07).
+        Cell meadowSpot=default;float wasWide=0,nowWide=0,heightPx=0,bedView=0;  // ↳ Erstes Beet in Pixeln vor und nach dem Heranfahren der Kamera (BP-136.07).
         bool house=false;  // ↳ Initialisiert house mit false
         var path=new List<string>();  // ↳ Initialisiert path mit ein neues Objekt vom Typ List<string>
         var kinds=new HashSet<Hud.AimKind>();  // ↳ Initialisiert kinds mit ein neues Objekt vom Typ HashSet<Hud.AimKind>
@@ -327,11 +330,26 @@ public partial class Main  // ↳ Definiert die Klasse Main
             }  // ↳ Ende der Sprechblase
             // Die Schaltfläche trägt dieselbe Aufmerksamkeitsmarke wie in jedem anderen Fenster.
             if(aim.Kind==Hud.AimKind.Control&&Ui.HasAction(aim.Label))Must((Ui.ModeOf(aim.Label)&FaceMode.Attention)!=0,"Markierte Schaltfläche ohne Aufmerksamkeitsmarke · "+name);  // ↳ Prüft (Ui.ModeOf(aim.Label)&FaceMode…, falls aim.Kind==Hud.AimKind.Control&&Ui…
+            // Vor dem Auftrag für das erste Beet: Kamera ankommen lassen und die Breite des Beets im Bild messen.
+            bool firstBed=aim.Kind==Hud.AimKind.Control&&aim.Label=="Beete anlegen"&&V.F.Tiles.Count==0&&!V.Player.Jobs.Any(j=>j.Tool=="hoe");  // ↳ Der Auftrag für das erste Beet.
+            var eye=(World.Yaw,World.Pitch,World.Distance);  // ↳ Blick vor dem Auftrag.
+            if(firstBed){World.Camera(V,0,true);wasWide=Wide(new(meadowSpot.X+.5f,0,meadowSpot.Z+.5f));}  // ↳ Ein Klick malt das Beet um die Mitte des markierten Quadratmeters.
+            if(aim.Kind==Hud.AimKind.Meadow)meadowSpot=aim.Spot;  // ↳ Merkt die markierte Wiese.
             if(aim.Kind==Hud.AimKind.Control)Must(Ui.Click(box.GetCenter()),"Markierte Schaltfläche reagiert nicht · "+name);  // ↳ Prüft Ui.Click(box.GetCenter()), falls aim.Kind==Hud.AimKind.Control
             else Tap(box.GetCenter());  // ↳ Führt den Alternativzweig aus
             clicks++;path.Add(name);kinds.Add(aim.Kind);  // ↳ Erhöht clicks um eins
             yield return 0;yield return 0;  // ↳ Gibt 0 als nächsten Wert aus
+            if(firstBed){  // ↳ Nach „Beete anlegen“ fährt die Kamera an die geplante Fläche heran (BP-136.07).
+                var form=V.Player.Jobs.Single(j=>j.Tool=="hoe").Form!;  // ↳ Genau ein geplantes Beet aus einem Klick.
+                var centre=new Vector3(form.Centre.X,0,form.Centre.Y);  // ↳ Mitte der geplanten Erde.
+                Must(World.Target.DistanceTo(centre)<.05f&&Mathf.IsEqualApprox(World.Distance,Math.Min(eye.Distance,Hud.FirstBedView))&&World.Distance<eye.Distance&&  // ↳ Ziel und Abstand.
+                    World.Yaw==eye.Yaw&&World.Pitch==Math.Max(eye.Pitch,Hud.FirstBedTilt)&&!World.Follow,"Kamera fährt nicht an das erste Beet · "+World.Target+" "+World.Distance);  // ↳ Blickrichtung bleibt, die Neigung wird höchstens steiler.
+                World.Camera(V,0,true);bedView=World.Distance;  // ↳ Endstand ohne Nachlauf.
+                nowWide=Wide(centre);heightPx=GetViewport().GetVisibleRect().Size.Y;  // ↳ Breite im Bild am Ziel der Fahrt.
+                Must(nowWide>=.15f*heightPx&&nowWide>=2*wasWide,"Erstes Beet bleibt klein · "+wasWide+" → "+nowWide+" px");  // ↳ Gut ein Sechstel der Bildhöhe statt eines Flecks.
+            }  // ↳ Ende der Prüfung des ersten Beets
         }  // ↳ Ende von Zählschleife
+        Must(nowWide>0,"Lernweg ohne erstes Beet");  // ↳ Die Messung hat stattgefunden.
         Must(V.HasSold&&V.F.Money>32&&house&&kinds.Count==3&&waits>=4,"Kein Erlös über die markierten Ziele");  // ↳ Prüft „Kein Erlös über die markierten Ziele“
         // Im Verlauf stehen alle Handgriffe. Ungelesen ist nur, was der Hof von sich aus meldet.
         int unread=News.Count(n=>!n.Read);  // ↳ Initialisiert unread mit News.Count(n=>!n.Read)
@@ -351,8 +369,16 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(freeBubbles>0&&besideWindow>0&&freeBubbles+tightBubbles>=clicks/2,"Sprechblasen im Lernweg gezählt · "+freeBubbles+"/"+tightBubbles+"/"+besideWindow);  // ↳ Die Zählung hat die Blasen und den Fall mit Seitenfenster tatsächlich gesehen.
         GD.Print($"OK SPRECHBLASE · {freeBubbles} von {freeBubbles+tightBubbles} Sprechblasen im ersten Verkauf verdecken keine Schaltfläche und keine Beschriftung · "+  // ↳ Zusammenfassung für das Protokoll (BP-136.07).
             "bei „Ausruhen“ bleiben die Knöpfe des offenen Seitenfensters frei, bei „Zum Markt bringen“ bleibt „Hofstand“ lesbar · kein Schließen-Kreuz verdeckt"+(tightBubbles>0?$" · höchstens {tightCover:0} px² verdeckt":""));  // ↳ Knappe Lagen bleiben sichtbar benannt.
+        GD.Print($"OK ERSTES BEET NAH · Lernweg fährt nach „Beete anlegen“ auf {bedView:0} m an das erste Beet heran · ein Meter Beet {wasWide:0} → {nowWide:0} px bei {heightPx:0} px Bildhöhe · "+  // ↳ Zusammenfassung für das Protokoll (BP-136.07).
+            "Blickrichtung bleibt, Neigung mindestens 46° · ohne Lernweg bleibt die Kamera stehen");  // ↳ Beide Wege der Probe.
         foreach(var frame in GrowthChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus GrowthChecks()
     }  // ↳ Ende von StartChecks
+    // Breite eines Beets von einem Meter im Bild: zwei Punkte einen halben Meter links und rechts der Mitte, quer zur Blickrichtung.
+    float Wide(Vector3 centre){  // ↳ Liefert den Abstand in Pixeln.
+        var right=World.Eye.GlobalTransform.Basis.X with{Y=0};  // ↳ Waagerecht quer zum Blick.
+        right=right.Normalized()*.5f;  // ↳ Halber Meter.
+        return OnScreen(centre-right).DistanceTo(OnScreen(centre+right));  // ↳ Projektion beider Ränder.
+    }  // ↳ Ende von Wide
 
     IEnumerable<int> BrushGuideChecks(){  // ↳ Folgt bei einer gesperrten Fläche der tatsächlichen Bedienung im Lernweg.
         LoadWorld(Valley.Create(263));Open("");yield return 0;yield return 0;  // ↳ Beginnt vor dem ersten Beet mit der Begrüßung.
