@@ -1,5 +1,28 @@
 # 1.4.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Regenstation am Solarspeicher
+
+[Spielcode 0d01a3a64319](https://github.com/themakina/Bloom-Prosper/commit/0d01a3a64319466f7b295928a06fac547a4caa7e3260caa1b790691e76e12100) · [Prüfstand 1523910fcb82](https://github.com/themakina/Bloom-Prosper/commit/1523910fcb821cea94ad0dfa62007d182a6b83f381db0e7695fb2a3a192c5e40) · [Vollständiger Lauf unter Linux](Tests31/Solarpumpe-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Solarpumpe-Linux.txt 'Regenstation, Kühlvorrang, Energiebilanz und Rückwege unter Linux. Persönliche Abnahme offen.' --regen --tal-regen --tal-betrieb --tal-kauf --tal-rueckwege --regeln --tal-regeln --enterprise --preiswege --preisschutz
+```
+
+**Kern.** Über `--logistics` acht Abende mit drei Radieschenbeeten vergleichen. Bei 24 l Brunnenwasser erhalten die Beete je nach Reichweite jeweils 4,5 l oder bleiben trocken. Nach 0,86 kWh für zwölf Äpfel bleiben 1,54 kWh. Mit 1.540 Wh geschütztem Rest fällt die Station auf 6 m zurück. Bei 1.530 Wh bekommen auch beide Beete in 8 m Entfernung Wasser. Der Verbrauch beträgt zusammen 10 Wh. Eine ungenutzte Erweiterung, ein leeres Fass und eine abgeschaltete Station verbrauchen nichts. Bei vollem Akku zählt die Nachladung nach dem Pumpen. Der Kassenplan übernimmt die Restladung. Weitere Pumpengänge an späteren Tagen bleiben mangels gesicherter Bodenwerte offen.
+
+**Laden und Bedienung.** `--quality` prüft alte Programme, ungültige Zuordnungen, Rückbau an beiden Enden und erneuten Aufbau. `--tal-check --tal-freight` prüft Programm und Solarstrom mit 120 % Schrift, den Entwurf beim Stufenvergleich, die Rückkehr über Kühltechnik, Übernahme, Versetzen sowie eine Gabe von 5 l mit 0,01 kWh. Die Schaltflächenprüfung zählt 96 Bedienflächen über beide Reiter.
+
+**Zusätzlicher Vergleich im Linux-Kern.** Acht Verläufe von je sieben Abenden, je einmal durchgehend und einmal mit Neuladen nach jedem Abend. Hof 263 mit 600 € Versuchskasse, Regenstation bei (0, 0), Kühlzelle mit Solardach und Speicher bei (4, 3). Zwei sonnige Ladetage. Drei Radieschenbeete bei (3, 0), (8, 0) und (−8, 0) mit anfangs trockener Erde und Feindosierung. Tonne vorab mit zwei oder drei Kannen aus dem Brunnen füllen. Eine Wetterfolge bleibt sonnig, in der anderen regnet es am dritten Versuchstag. Die Wettertage vorgeben, weil der bisherige Zufall für Unkraut auch spätere Wetterwürfe verschieben kann. Die gespeicherten Zustände beider Durchläufe, Wasser- und Stromzähler stimmen bei allen 56 Vergleichen überein.
+
+| Radius und Anfangsvorrat | Wasser gesamt | Pumpenstrom | Reife nach Abenden bei Sonne in 3 m, 8 m und −8 m | Mit Regen am dritten Tag |
+| --- | ---: | ---: | --- | --- |
+| 6 m, 24 l | 9 l | 0 Wh | 2, offen, offen | 2, 4, 4 |
+| 9 m, 24 l, 2.400 Wh geschützt | 9 l | 0 Wh | 2, offen, offen | 2, 4, 4 |
+| 9 m, 24 l, freie Reserve | 22,5 l | 20 Wh | 2, 2, offen | 2, 2, 3 |
+| 9 m, 36 l, freie Reserve | 27 l | 20 Wh | 2, 2, 2 | 2, 2, 2 |
+
+„Offen“ bedeutet nach sieben Abenden noch unreif. Bei gleicher Trockenheit bestimmt die Beetkennung die Reihenfolge. Der Ansatz von 10 Wh für den abendlichen Druckaufbau ist ein Spielwert. Anschlussleistung, gleichzeitiger Gewächshausbetrieb, Leitungswege und eine persönliche Spielprobe bleiben offen.
+
 ## Reihen, Kaufanfragen und Abholbelege
 
 [Spielcode 28abaf4cdd3e](https://github.com/themakina/Bloom-Prosper/commit/28abaf4cdd3e921844b42e415b883f39949cf4d6feede026f9c5944927a6edcc) · [Prüfstand 836c7238aa62](https://github.com/themakina/Bloom-Prosper/commit/836c7238aa62c2479f052f93067c7bed560f07aa71d88a4d4d93ec6456c08bc3) · [Vollständiger Lauf unter Linux](Tests31/ReihenUndAbholung-Linux.txt)

@@ -481,6 +481,18 @@ LOG.update(Marktfrist="ReihenUndAbholung-Linux")  # ↳ Ordnet die Probe dem vol
 PROBE_TYPES.update(Marktfrist="Spiel")  # ↳ Prüft die Entscheidung im Fenster Kaufanfragen.
 EVIDENCE.update(Marktfrist="Anzeige der Vertragslücke vor der Freigabe und getrennte Buchung von Marktanfrage und Hausabholung")  # ↳ Beschreibt die belegte Teilfunktion.
 
+LOG.update(Pumpenstrom="Solarpumpe-Linux")  # ↳ Ordnet die Probe dem vollständigen Lauf Solarpumpe zu.
+PROBE_TYPES.update(Pumpenstrom="Kern")  # ↳ Prüft die Reichweite und beide Verbrauchszähler.
+EVIDENCE.update(Pumpenstrom="Druckaufbau, Mindestreserve und Ladung nach der Kühlung bei drei Radieschenbeeten und zwei Kannen Wasser")  # ↳ Beschreibt die belegte Teilfunktion.
+
+LOG.update(Pumpenschutz="Solarpumpe-Linux")  # ↳ Ordnet die Probe dem vollständigen Lauf Solarpumpe zu.
+PROBE_TYPES.update(Pumpenschutz="Kern")  # ↳ Prüft Stationsprogramm und Rückbau.
+EVIDENCE.update(Pumpenschutz="Ungültige Anschlüsse, Grenzwerte und Tageszähler, Abriss beider Anlagenteile und erneute Installation")  # ↳ Beschreibt die belegte Teilfunktion.
+
+LOG.update(Pumpenspiel="Solarpumpe-Linux")  # ↳ Ordnet die Probe dem vollständigen Lauf Solarpumpe zu.
+PROBE_TYPES.update(Pumpenspiel="Spiel")  # ↳ Prüft den Weg vom Stationsentwurf in die Kühltechnik und zurück.
+EVIDENCE.update(Pumpenspiel="Zwei Reiter bei großer Schrift, freie Restladung, Stufenvergleich, Übernahme, Laden, Versetzen und fünf Liter auf acht Meter")  # ↳ Beschreibt die belegte Teilfunktion.
+
 LOG.update(Hauswertkern="Hauswert-Linux")  # ↳ Die beiden Änderungen an derselben Teilabholung werden im Lauf Hauswert geprüft.
 PROBE_TYPES.update(Hauswertkern="Kern")  # ↳ Die Probe lädt gezielt geänderte Belege im Spielkern.
 EVIDENCE.update(Hauswertkern="Teilabholung am Haus mit unabhängig veränderter Zahlung oder Stückzahl")  # ↳ Preis und Menge werden getrennt mit dem Vertrag verglichen.
