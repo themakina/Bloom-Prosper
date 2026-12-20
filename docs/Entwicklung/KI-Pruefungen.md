@@ -184,6 +184,8 @@ Im Godot-Client 4.8 ohne Bildausgabe mit demselben Dienst und `--tal-check --tal
 
 ### Namenswahl im Spiel bis zum Zuzug
 
+**Zwei bestätigte Vorschläge.** Mit [Spielcode 815cca69232f](https://github.com/themakina/Bloom-Prosper/commit/815cca69232fbdff461108b5a6070f7394274e3a91eaced2274059dc746916a9) hat der laufende Godot-Client auf Debian 13.7 (AMD EPYC 9V45, CPU-Kontingent für vier Kerne, 16 GiB RAM) den unten beschriebenen Weg bis zum Zuzug geprüft. Der lokale Dienst llama.cpp b13368 mit Gemma 4 E2B IT UD-Q4_K_XL, zwei CPU-Threads und 4096 Kontextplätzen antwortete bei Orts- und Rufname jeweils im ersten Versuch. Zwei gültige Antworten, keine Zeitüberschreitung und kein Rückfall. Reines Leserecht sperrte die Übernahme. Beide Namen blieben nach Bestätigung und Laden erhalten. Der Dienst meldete für die beiden Anfragen 19,02 und 10,80 Sekunden bei parallelen Prüfungen. Die Werte erfassen die Serverzeit. Sie eignen sich weder als Messung der gesamten Bedienzeit noch für eine Hardwareempfehlung. Windows und GPU sind separat zu prüfen.
+
 Entwicklungsstand der Namensprobe · BP-058.14 und Teilprüfung BP-082.03. [Bedienung](../Weitental2/SPIELTIPPS.md#lokales-sprachmodell-einrichten). Für einen eigenen Prüflauf unter Linux die bereits geprüfte Gemma-4-E2B-IT-Datei (UD-Q4_K_XL) als `MODELL` und die ausführbare Godot-4.8-.NET-Datei als `GODOT` setzen. Im ersten Terminal den Dienst starten und nach der Probe beenden.
 
 ```sh
