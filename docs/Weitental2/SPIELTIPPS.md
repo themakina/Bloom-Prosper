@@ -598,6 +598,18 @@ So kommst du gut durch Guss und Hagel:
 
 **Zwetschgen und Quitten einkochen** · Unter **Obsternte** stehen auch Pflaumenmus und Quittengelee. Ein Ansatz braucht drei Zwetschgen oder drei Quitten, zwei Liter Wasser und ein Glas, nach zwei Nächten holst du es ab. Stammen die Früchte von der Hauszwetschge oder der Konstantinopeler Apfelquitte, steigt die Güte um eine Stufe. Zwetschgen halten frisch nur wenige Tage, als Mus 30 Tage. Äpfel ersetzen die Frucht nicht.
 
+**Welches Glas passt zu meiner Ernte?** · Klicke in der Einkochküche wiederholt auf **Obsternte**, um zu blättern. Bei nur zwei Zwetschgen kannst du schon Konfitüre kochen. Mit drei Früchten hast du die Wahl zwischen Mus und länger haltbaren Trockenpflaumen. Jeder Ansatz braucht zwei Liter Wasser und ein freies Gebinde.
+
+| Rezept | Früchte | Gebinde | Nächte | Haltbarkeit ab Fertigstellung |
+|---|---|---|---:|---:|
+| Pflaumenkonfitüre | 2 Zwetschgen | Kleines Glas | 1 | 26 Tage |
+| Trockenpflaumen | 3 Zwetschgen | Weithalsglas | 3 | 54 Tage |
+| Aprikosenmus | 3 Aprikosen | Weithalsglas | 1 | 24 Tage |
+| Pfirsichkompott | 2 Pfirsiche | Weithalsglas | 1 | 28 Tage |
+| Granatapfelgelee | 2 Granatäpfel | Kleines Glas | 2 | 45 Tage |
+
+Vergleiche unter **Obsternte** den heutigen Wert der Früchte mit dem Erlös für das Glas abzüglich Herd und Verpackung. Die bevorzugte Sorte kann die Güte verbessern. Der Preis kann sich ändern, bis du die Ware zum Markt bringst.
+
 **Einkochküche** · Wähle bei einem Rezept „Prüfen“ oder den Hinweis an einer gesperrten Güte. Vergleiche die freien Portionen am Haus, belegte Plätze, Wartezeit, Gebinde und Geld. „Passende Charge ansehen“ wählt die Ware mit passender Güte aus. Bei fehlender Ernte kannst du den Anbau nachschlagen oder den Dorfsee besuchen. „Ansetzen“ beauftragt die Arbeit. Die Kosten fallen erst am Herd an.
 
 **Kompost** · Öffne am Haus „Komposter am Haus“. Fehlen Geld, Reste oder Wasser, führt die Schaltfläche daneben zur passenden Übersicht.
