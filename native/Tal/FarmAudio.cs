@@ -198,7 +198,7 @@ public partial class FarmAudio : Node  // ↳ Definiert die Klasse FarmAudio mit
                 float level=Mathf.Clamp(1-ear.DistanceTo(WorldView.Locate(a))/25,0,1);  // ↳ Initialisiert level mit den begrenzten Wert aus (1-ear.DistanceTo(WorldView.Locate(a))/25…
                 if(level>0)Sound(tools,"splash",.146f*level,.1f);  // ↳ Ruft Sound auf, falls level>0
                 break;  // ↳ Verlässt den aktuellen Fall oder die Schleife
-            case "fish_clean" or "fish_filter" when Hit(.32)||Hit(.68):Sound(tools,"leaves",.08f);break;  // ↳ Ergänzt die Deklaration von Fallunterscheidung für tool
+            case "fish_clean" or "fish_filter" or "fish_skim" when Hit(.32)||Hit(.68):Sound(tools,"leaves",.08f);break;  // ↳ Laub und Uferpflanzen rascheln, auch beim Abschöpfen mit dem Kescher.
             case "fish_feed" when Hit(.21):Sound(tools,"grain",.07f);break;  // ↳ Ergänzt die Deklaration von Fallunterscheidung für tool
             case "take_pack" or "give_back" when Hit(.44):Sound(tools,"grain",.08f);break;  // ↳ Ergänzt die Deklaration von Fallunterscheidung für tool
             case "mount" or "unbolt" when Hit(.28)||Hit(.68):Sound(tools,tool,.15f,.06f);break;  // ↳ Zweimal je Bauschritt: Ansetzen und Festziehen oder Lösen und Abnehmen mit Ratsche.
