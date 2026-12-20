@@ -82,7 +82,7 @@ static class ContentTests  // ↳ Definiert die Klasse ContentTests
         string[] references=["FL-010","FL-160","FL-343","FL-143","FL-153","FL-194"];  // ↳ Habanero steht für Capsicum chinense, der Sammelname Chili bleibt bei seiner bisherigen Kennung.
         Check(genera.Length==0&&references.Select(id=>Valley.Atlas.Names[id].Taxon.Species).SequenceEqual(  // ↳ Jede Bezugsart muss beim richtigen Pflanzennamen stehen.
             ["Rhododendron periclymenoides","Rhododendron catawbiense","Capsicum chinense","Capsicum annuum","Thymus serpyllum","Thymus vulgaris"]),"sechs Bezugsarten");  // ↳ Auch Quendel und Thymian sind getrennt belegt.
-        Check(!Valley.Atlas.ByName.ContainsKey("FL-343")&&!Valley.Atlas.ByName.ContainsKey("FL-342"),"Reine Bezugsnamen ohne Beetkultur");  // ↳ Weder Habanero noch Ölrettich erhalten allein durch den Eintrag Saatgut.
+        Check(!Valley.Atlas.ByName.ContainsKey("FL-343")&&Valley.Atlas.ByName.TryGetValue("FL-342",out var oil)&&oil.Key=="oilradish","Habanero ohne Beetkultur, Ölrettich als Gründüngung");  // ↳ Habanero bleibt ein reiner Bezugsname und erhält kein Saatgut. Ölrettich ist seit der Kohlpause (BP-040.04) die Beetkultur „oilradish“.
         var trialBook=Data.Copy(Data.Book);  // ↳ Die frühere Gattungsüberschneidung ohne Eingriff in den Spielkatalog nachstellen.
         foreach(var tree in Valley.TreeFruits)trialBook.Goods.Add(tree.Key,book.Goods[tree.Key]);  // ↳ Der Pflanzenatlas erwartet auch die Baumfrüchte des Tals.
         var trialAtlas=PlantAtlas.Install(trialBook);  // ↳ Nur die unabhängige Kopie erhält die frühere Zuordnung.
