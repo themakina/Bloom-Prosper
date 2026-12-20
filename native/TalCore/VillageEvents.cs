@@ -226,6 +226,9 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um Dorfkalender und 
     public IReadOnlyList<EventPush> EventMarket(int day)=>EventOn(day) is {} e  // ↳ Liest nur, ändert nichts.
         ?e.Wares.Select(w=>new EventPush(w,e.Spec.Push,e.Start,e.End-day+1,e.Name)).ToList():[];  // ↳ Ein Schub je gefragter Ware, Restdauer einschließlich des Tages.
 
+    // Schub der Termine für die Börse im Tal (BP-066.11): MarketDawn setzt die Nachfrage aus dem Kurs neu und nimmt den
+    // Schub über diesen Haken auf. So wirkt er mit und ohne Börse genau einmal, nur am Termintag und nicht im Kurs.
+    partial void CalendarPush(string key,int day,ref int permille)=>permille+=EventMarket(day).Where(x=>x.Ware==key).Sum(x=>x.Permille);  // ↳ Summe der Schübe dieser Ware am Tag.
     // Nachfrage am Termintag: Beim Tageswechsel vor jedem Termintag hebt der Kalender die Nachfrage jeder gefragten Ware
     // um ihren Schub, im Band 0,82 bis 1,18, in dem Anfragen und Lieferverträge ihren Eröffnungskurs nachrechnen.
     // Eingekochtes folgt seiner Zutat wie in der Nacht des Kerns. Läuft in DryDawn nach der Nachfrageregel des Kerns und
