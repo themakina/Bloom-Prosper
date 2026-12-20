@@ -4242,133 +4242,133 @@ neu	–	–	native/TalCore/CoopGear.cs	Tal.Valley.HatchNest(Flock,bool)	251	–	
 neu	–	–	native/TalCore/CoopGear.cs	Tal.Valley.ValidGear(Flock)	269	–	BP-050 BP-051 BP-053	Fachvergleich offen
 geändert	native/TalCore/Counsel.cs	Tal.Valley.Suggestions(decimal ?)	native/TalCore/Counsel.cs	Tal.Valley.Suggestions(decimal ?)	70	–	BP-137 BP-136	Fachvergleich offen
 neu	–	–	native/TalCore/Counsel.cs	Tal.Valley.WaterHint(int)	55	–	BP-137 BP-136	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.DutyView.ctor(StaffTask ?,int,string,StaffTask ?,string)	6	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.StaffTask.ctor(string,int,string,int,string)	7	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.StaffTask.Kept.get	9	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.StaffTask.Kept.init	9	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.StaffTask.Wanted	10	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.StaffTask.Due.get	12	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.StaffTask.Due.init	12	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.StaffTask.ZoneLevel.get	13	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.StaffTask.ZoneLevel.init	13	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.StaffTask.Rank.get	14	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.StaffTask.Rank.init	14	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.StaffTask.Why.get	15	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.StaffTask.Why.init	15	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.StaffQuote.ctor(string,bool,string,double,double,decimal,string)	18	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.StaffQuote.Code.get	20	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.StaffQuote.Code.init	20	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.CanJob(string)	30	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.CropJob(string)	31	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.LoadJob(string)	33	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.Coop(int)	34	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.StaffWater(TaskOrder)	35	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.StaffLoad(TaskOrder,int,int)	37	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.FodderPromised(int)	40	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.HomeRun()	42	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.StaffSowing	45	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.PlannedSowing(int)	46	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.SowOpen(TaskOrder)	47	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.Beds(IReadOnlyList < int >)	49	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.CanHolder	50	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.StaffCanBlock	51	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.WheelHolder	52	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.PlayerUsesCan	53	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.CanUse	55	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.WheelUse	56	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.PracticeGoal(int)	57	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.WheelFree	59	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.CrewCarries(int)	61	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.StaffHand(Worker)	62	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.MayWheel(Worker)	64	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.StaffLimit(Worker)	65	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.LoadUnits(Worker)	66	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.CrewCells()	67	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.CrewStands(Site)	69	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.StaffJobTitle(TaskOrder)	72	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.StaffKit(Worker)	78	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.StaffImplement(Worker,TaskOrder,int)	85	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.StaffRate(Worker,TaskOrder,int)	93	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.InTrial(int)	101	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.TaskOpen(string,Site)	103	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.CoopOpen(string,Site,Flock)	118	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.Kept(string,Site)	123	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.Wanted(string,Site)	136	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.AreaOf(string)	143	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.AreaName(string)	144	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.TaskKey(string,int)	145	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.ValidWait(string,int)	147	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.ValidTaskKey(string)	149	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.AreaRank(string)	150	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.PinOf(string,int)	151	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.OwnRank(Worker,string)	153	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.AreaRank(Worker,string)	154	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.Waited(string,int)	155	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.Lifted(int,int)	158	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.TaskDue(string,int)	160	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.DueRank(int ?)	161	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.SetTaskDeadline(string,int,int)	162	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.TaskFinished(TaskOrder)	180	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.EveningPriority	183	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.SetEveningPriority(bool)	184	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.PickupWork.ctor(int,int,int,int,int,int)	189	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.PickupWork.Benefits	190	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.TodayPickupWork()	192	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.PickupWorkFor(HashSet < int > ?)	193	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.EveningWork()	205	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.TaskRank(string,int)	211	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.TaskRank(string,int,( int Rank , int Index ),( HashSet < int > Served , HashSet < int > Harvest ) ?)	212	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.RankFor(Worker,StaffTask)	227	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.LowArea(StaffTask)	230	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.SetAreaRank(string,int)	234	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.SetPersonRank(string,string,int)	245	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.PinTask(string,int,bool)	258	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.AgeTasks()	278	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.StaffJob(string,Site)	299	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.StaffJobOpen(TaskOrder)	301	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.AssignedWorker(int)	302	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.SameWork(TaskOrder,string,int)	304	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.Claimant(string,int)	305	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.OpenStaffTasks()	309	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.StaffBlock(string,int)	329	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.StaffHolder(string,int)	330	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.StaffReservation(string,int ?,bool,bool)	331	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.StaffClaim(string,Site ?,List < TaskOrder >)	344	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.StoreSeconds(Worker)	365	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.PathSeconds(Cell,List < Cell >)	366	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.NeedsStaffFill(decimal,decimal,decimal)	372	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.FollowingWork(Worker,HashSet < Cell >)	373	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.Projection(Worker,HashSet < Cell > ?)	376	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.Projection(Worker,HashSet < Cell > ?).Walk(Cell)	383	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.QuoteStaff(string,string,int)	416	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.QuoteStaff(Worker,TaskOrder,double ?)	421	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.QuoteStaff(Worker,TaskOrder,double ?).Refuse(string,string)	424	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.AssignStaff(string,string,int)	502	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.HandOver(string)	518	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.HandOver(string).Spare(TaskOrder)	527	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.HandOver(string).Refuse(string)	533	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.Enlist(Worker,TaskOrder)	569	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.Duty(Worker,string)	574	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.StableShort(Worker)	576	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.PreviewDuty(string)	586	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.ChooseDuty(Worker,double ?)	599	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.Dispatch(Worker,double ?)	616	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.StandDown(Worker)	625	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.Settle(Worker)	631	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.Unsown(Worker,IEnumerable < TaskOrder >)	636	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.StopStaff(string)	641	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.Qualify(Worker,string,int)	654	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.Train(Worker,string)	660	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.StepCrew(double)	669	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.Delegate(List < Worker >)	698	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.Delegate(List < Worker >).Open(TaskOrder)	700	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.Drop(Worker)	718	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.StepWorker(Worker,double,double)	721	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.CloseShift(Worker)	815	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.Recall(Worker)	833	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.StaffRerouted()	842	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.ValidShiftSize(Worker)	855	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.ValidStaff()	866	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.DutyView.ctor(StaffTask ?,int,string,StaffTask ?,string)	6	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.StaffTask.ctor(string,int,string,int,string)	7	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.StaffTask.Kept.get	9	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.StaffTask.Kept.init	9	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.StaffTask.Wanted	10	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.StaffTask.Due.get	12	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.StaffTask.Due.init	12	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.StaffTask.ZoneLevel.get	13	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.StaffTask.ZoneLevel.init	13	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.StaffTask.Rank.get	14	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.StaffTask.Rank.init	14	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.StaffTask.Why.get	15	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.StaffTask.Why.init	15	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.StaffQuote.ctor(string,bool,string,double,double,decimal,string)	18	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.StaffQuote.Code.get	20	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.StaffQuote.Code.init	20	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.CanJob(string)	30	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.CropJob(string)	31	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.LoadJob(string)	33	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.Coop(int)	34	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.StaffWater(TaskOrder)	35	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.StaffLoad(TaskOrder,int,int)	37	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.FodderPromised(int)	40	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.HomeRun()	42	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.StaffSowing	45	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.PlannedSowing(int)	46	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.SowOpen(TaskOrder)	47	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.Beds(IReadOnlyList < int >)	49	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.CanHolder	50	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.StaffCanBlock	51	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.WheelHolder	52	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.PlayerUsesCan	53	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.CanUse	55	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.WheelUse	56	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.PracticeGoal(int)	57	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.WheelFree	59	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.CrewCarries(int)	61	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.StaffHand(Worker)	62	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.MayWheel(Worker)	64	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.StaffLimit(Worker)	65	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.LoadUnits(Worker)	66	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.CrewCells()	67	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.CrewStands(Site)	69	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.StaffJobTitle(TaskOrder)	72	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.StaffKit(Worker)	78	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.StaffImplement(Worker,TaskOrder,int)	85	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.StaffRate(Worker,TaskOrder,int)	93	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.InTrial(int)	101	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.TaskOpen(string,Site)	103	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.CoopOpen(string,Site,Flock)	118	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.Kept(string,Site)	123	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.Wanted(string,Site)	136	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.AreaOf(string)	143	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.AreaName(string)	144	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.TaskKey(string,int)	145	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.ValidWait(string,int)	147	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.ValidTaskKey(string)	149	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.AreaRank(string)	150	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.PinOf(string,int)	151	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.OwnRank(Worker,string)	153	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.AreaRank(Worker,string)	154	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.Waited(string,int)	155	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.Lifted(int,int)	158	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.TaskDue(string,int)	160	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.DueRank(int ?)	161	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.SetTaskDeadline(string,int,int)	162	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.TaskFinished(TaskOrder)	180	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.EveningPriority	183	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.SetEveningPriority(bool)	184	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.PickupWork.ctor(int,int,int,int,int,int)	189	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.PickupWork.Benefits	190	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.TodayPickupWork()	192	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.PickupWorkFor(HashSet < int > ?)	193	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.EveningWork()	205	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.TaskRank(string,int)	211	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.TaskRank(string,int,( int Rank , int Index ),( HashSet < int > Served , HashSet < int > Harvest ) ?)	212	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.RankFor(Worker,StaffTask)	227	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.LowArea(StaffTask)	230	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.SetAreaRank(string,int)	234	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.SetPersonRank(string,string,int)	245	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.PinTask(string,int,bool)	258	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.AgeTasks()	278	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.StaffJob(string,Site)	299	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.StaffJobOpen(TaskOrder)	301	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.AssignedWorker(int)	302	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.SameWork(TaskOrder,string,int)	304	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.Claimant(string,int)	305	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.OpenStaffTasks()	309	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.StaffBlock(string,int)	329	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.StaffHolder(string,int)	330	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.StaffReservation(string,int ?,bool,bool)	331	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.StaffClaim(string,Site ?,List < TaskOrder >)	344	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.StoreSeconds(Worker)	365	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.PathSeconds(Cell,List < Cell >)	366	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.NeedsStaffFill(decimal,decimal,decimal)	372	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.FollowingWork(Worker,HashSet < Cell >)	373	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.Projection(Worker,HashSet < Cell > ?)	376	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.Projection(Worker,HashSet < Cell > ?).Walk(Cell)	383	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.QuoteStaff(string,string,int)	416	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.QuoteStaff(Worker,TaskOrder,double ?)	421	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.QuoteStaff(Worker,TaskOrder,double ?).Refuse(string,string)	424	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.AssignStaff(string,string,int)	502	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.HandOver(string)	518	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.HandOver(string).Spare(TaskOrder)	527	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.HandOver(string).Refuse(string)	533	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.Enlist(Worker,TaskOrder)	569	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.Duty(Worker,string)	574	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.StableShort(Worker)	576	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.PreviewDuty(string)	586	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.ChooseDuty(Worker,double ?)	599	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.Dispatch(Worker,double ?)	616	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.StandDown(Worker)	625	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.Settle(Worker)	631	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.Unsown(Worker,IEnumerable < TaskOrder >)	636	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.StopStaff(string)	641	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.Qualify(Worker,string,int)	654	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.Train(Worker,string)	660	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.StepCrew(double)	669	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.Delegate(List < Worker >)	698	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.Delegate(List < Worker >).Open(TaskOrder)	700	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.Drop(Worker)	718	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.StepWorker(Worker,double,double)	721	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.CloseShift(Worker)	815	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.Recall(Worker)	833	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.StaffRerouted()	842	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.ValidShiftSize(Worker)	855	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
+neu	–	–	native/TalCore/CrewWork.cs	Tal.Valley.ValidStaff()	866	–	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Fachvergleich offen
 neu	–	–	native/TalCore/CropCover.cs	Tal.CoverClaim.ctor(int,int,string,int,int,int,int,decimal,decimal)	11	–	BP-072 BP-007	Fachvergleich offen
 neu	–	–	native/TalCore/CropCover.cs	Tal.CoverClaim.Cause.get	14	–	BP-072 BP-007	Fachvergleich offen
 neu	–	–	native/TalCore/CropCover.cs	Tal.CoverClaim.Cause.init	14	–	BP-072 BP-007	Fachvergleich offen
@@ -5376,47 +5376,47 @@ geändert	native/TalCore/GardenRun.cs	Tal.GardenRun.SetWaterTarget(int,int ?)	na
 geändert	native/TalCore/GardenRun.cs	Tal.GardenRun.SetLitres(decimal,int ?)	native/TalCore/GardenRun.cs	Tal.GardenRun.SetLitres(decimal,int ?)	248	–	BP-024 BP-042 BP-115	Fachvergleich offen
 geändert	native/TalCore/GardenRun.cs	Tal.GardenRun.MinimumLitres(int)	native/TalCore/GardenRun.cs	Tal.GardenRun.MinimumLitres(int)	254	–	BP-024 BP-042 BP-115	Fachvergleich offen
 geändert	native/TalCore/GardenRun.cs	Tal.GardenRun.Apply(Valley)	native/TalCore/GardenRun.cs	Tal.GardenRun.Apply(Valley)	289	–	BP-024 BP-042 BP-115	Fachvergleich offen
-neu	–	–	native/TalCore/GlassVents.cs	Tal.GlassStep.ctor(int,int,int)	20	–	BP-045 BP-103 BP-021 BP-046 BP-071	Fachvergleich offen
-neu	–	–	native/TalCore/GlassVents.cs	Tal.GlassOutlook.ctor(int,int,int,int,decimal)	50	–	BP-045 BP-103 BP-021 BP-046 BP-071	Fachvergleich offen
-neu	–	–	native/TalCore/GlassVents.cs	Tal.Valley.GlassOf(int)	61	–	BP-045 BP-103 BP-021 BP-046 BP-071	Fachvergleich offen
-neu	–	–	native/TalCore/GlassVents.cs	Tal.Valley.OwnGlass(Site ?)	62	–	BP-045 BP-103 BP-021 BP-046 BP-071	Fachvergleich offen
-neu	–	–	native/TalCore/GlassVents.cs	Tal.Valley.GlassAir.ctor(float,float,float)	65	–	BP-045 BP-103 BP-021 BP-046 BP-071	Fachvergleich offen
-neu	–	–	native/TalCore/GlassVents.cs	Tal.Valley.GlassAirOf(int)	69	–	BP-045 BP-103 BP-021 BP-046 BP-071	Fachvergleich offen
-neu	–	–	native/TalCore/GlassVents.cs	Tal.Valley.GlassToday(GlassRoom,Site)	77	–	BP-045 BP-103 BP-021 BP-046 BP-071	Fachvergleich offen
-neu	–	–	native/TalCore/GlassVents.cs	Tal.Valley.Outdoor(int,float,float)	87	–	BP-045 BP-103 BP-021 BP-046 BP-071	Fachvergleich offen
-neu	–	–	native/TalCore/GlassVents.cs	Tal.Valley.Wax(float)	96	–	BP-045 BP-103 BP-021 BP-046 BP-071	Fachvergleich offen
-neu	–	–	native/TalCore/GlassVents.cs	Tal.Valley.Quarter(int,int)	102	–	BP-045 BP-103 BP-021 BP-046 BP-071	Fachvergleich offen
-neu	–	–	native/TalCore/GlassVents.cs	Tal.Valley.Simulate(GlassRoom,Site)	104	–	BP-045 BP-103 BP-021 BP-046 BP-071	Fachvergleich offen
-neu	–	–	native/TalCore/GlassVents.cs	Tal.Valley.Afternoon(GlassDay)	141	–	BP-045 BP-103 BP-021 BP-046 BP-071	Fachvergleich offen
-neu	–	–	native/TalCore/GlassVents.cs	Tal.Valley.GlassNight(Site)	143	–	BP-045 BP-103 BP-021 BP-046 BP-071	Fachvergleich offen
-neu	–	–	native/TalCore/GlassVents.cs	Tal.Valley.GlassRow(Site,Planting,int,LocalClimate)	151	–	BP-045 BP-103 BP-021 BP-046 BP-071	Fachvergleich offen
-neu	–	–	native/TalCore/GlassVents.cs	Tal.Valley.StateAt(GlassRoom ?,int,int)	159	–	BP-045 BP-103 BP-021 BP-046 BP-071	Fachvergleich offen
-neu	–	–	native/TalCore/GlassVents.cs	Tal.Valley.Now	167	–	BP-045 BP-103 BP-021 BP-046 BP-071	Fachvergleich offen
-neu	–	–	native/TalCore/GlassVents.cs	Tal.Valley.GlassOpening(int)	170	–	BP-045 BP-103 BP-021 BP-046 BP-071	Fachvergleich offen
-neu	–	–	native/TalCore/GlassVents.cs	Tal.Valley.GlassShade(int)	180	–	BP-045 BP-103 BP-021 BP-046 BP-071	Fachvergleich offen
-neu	–	–	native/TalCore/GlassVents.cs	Tal.Valley.RowLight(int,int,int,int)	183	–	BP-045 BP-103 BP-021 BP-046 BP-071	Fachvergleich offen
-neu	–	–	native/TalCore/GlassVents.cs	Tal.Valley.GlassJob(string)	194	–	BP-045 BP-103 BP-021 BP-046 BP-071	Fachvergleich offen
-neu	–	–	native/TalCore/GlassVents.cs	Tal.Valley.GlassSeconds(string)	195	–	BP-045 BP-103 BP-021 BP-046 BP-071	Fachvergleich offen
-neu	–	–	native/TalCore/GlassVents.cs	Tal.Valley.GlassConflict(Site,string,int)	198	–	BP-045 BP-103 BP-021 BP-046 BP-071	Fachvergleich offen
-neu	–	–	native/TalCore/GlassVents.cs	Tal.Valley.GlassMoney(string)	214	–	BP-045 BP-103 BP-021 BP-046 BP-071	Fachvergleich offen
-neu	–	–	native/TalCore/GlassVents.cs	Tal.Valley.SetVent(int,int)	222	–	BP-045 BP-103 BP-021 BP-046 BP-071	Fachvergleich offen
-neu	–	–	native/TalCore/GlassVents.cs	Tal.Valley.SetShade(int,int)	223	–	BP-045 BP-103 BP-021 BP-046 BP-071	Fachvergleich offen
-neu	–	–	native/TalCore/GlassVents.cs	Tal.Valley.FitOpener(int)	224	–	BP-045 BP-103 BP-021 BP-046 BP-071	Fachvergleich offen
-neu	–	–	native/TalCore/GlassVents.cs	Tal.Valley.FitCloth(int)	225	–	BP-045 BP-103 BP-021 BP-046 BP-071	Fachvergleich offen
-neu	–	–	native/TalCore/GlassVents.cs	Tal.Valley.GlassOrder(int,string,int)	226	–	BP-045 BP-103 BP-021 BP-046 BP-071	Fachvergleich offen
-neu	–	–	native/TalCore/GlassVents.cs	Tal.Valley.GlassWord(string,int)	238	–	BP-045 BP-103 BP-021 BP-046 BP-071	Fachvergleich offen
-neu	–	–	native/TalCore/GlassVents.cs	Tal.Valley.ValidGlassJob(TaskOrder)	244	–	BP-045 BP-103 BP-021 BP-046 BP-071	Fachvergleich offen
-neu	–	–	native/TalCore/GlassVents.cs	Tal.Valley.TurnGlass(Agent,TaskOrder)	250	–	BP-045 BP-103 BP-021 BP-046 BP-071	Fachvergleich offen
-neu	–	–	native/TalCore/GlassVents.cs	Tal.Valley.Change(GlassRoom,int,int)	269	–	BP-045 BP-103 BP-021 BP-046 BP-071	Fachvergleich offen
-neu	–	–	native/TalCore/GlassVents.cs	Tal.Valley.ValidGlass()	276	–	BP-045 BP-103 BP-021 BP-046 BP-071	Fachvergleich offen
-neu	–	–	native/TalCore/GlassVents.cs	Tal.Valley.ValidGlass().Fits(int,int)	284	–	BP-045 BP-103 BP-021 BP-046 BP-071	Fachvergleich offen
-neu	–	–	native/TalCore/GlassVents.cs	Tal.Valley.Sketch(Site,int,int,bool,bool)	297	–	BP-045 BP-103 BP-021 BP-046 BP-071	Fachvergleich offen
-neu	–	–	native/TalCore/GlassVents.cs	Tal.Valley.AfternoonWith(Site,int,int,bool,bool)	307	–	BP-045 BP-103 BP-021 BP-046 BP-071	Fachvergleich offen
-neu	–	–	native/TalCore/GlassVents.cs	Tal.Valley.OpenerOutlook(int)	310	–	BP-045 BP-103 BP-021 BP-046 BP-071	Fachvergleich offen
-neu	–	–	native/TalCore/GlassVents.cs	Tal.Valley.GlassHandles(Site)	320	–	BP-045 BP-103 BP-021 BP-046 BP-071	Fachvergleich offen
-neu	–	–	native/TalCore/GlassVents.cs	Tal.Valley.GlassHandles(Site).Vent(string,int,Func < string >)	324	–	BP-045 BP-103 BP-021 BP-046 BP-071	Fachvergleich offen
-neu	–	–	native/TalCore/GlassVents.cs	Tal.Valley.OpenerText(GlassOutlook)	341	–	BP-045 BP-103 BP-021 BP-046 BP-071	Fachvergleich offen
-neu	–	–	native/TalCore/GlassVents.cs	Tal.Valley.ShadeText(Site,int)	343	–	BP-045 BP-103 BP-021 BP-046 BP-071	Fachvergleich offen
+neu	–	–	native/TalCore/GlassVents.cs	Tal.GlassStep.ctor(int,int,int)	20	–	BP-045 BP-103 BP-021 BP-046 BP-071 BP-025 BP-115	Fachvergleich offen
+neu	–	–	native/TalCore/GlassVents.cs	Tal.GlassOutlook.ctor(int,int,int,int,decimal)	50	–	BP-045 BP-103 BP-021 BP-046 BP-071 BP-025 BP-115	Fachvergleich offen
+neu	–	–	native/TalCore/GlassVents.cs	Tal.Valley.GlassOf(int)	61	–	BP-045 BP-103 BP-021 BP-046 BP-071 BP-025 BP-115	Fachvergleich offen
+neu	–	–	native/TalCore/GlassVents.cs	Tal.Valley.OwnGlass(Site ?)	62	–	BP-045 BP-103 BP-021 BP-046 BP-071 BP-025 BP-115	Fachvergleich offen
+neu	–	–	native/TalCore/GlassVents.cs	Tal.Valley.GlassAir.ctor(float,float,float)	65	–	BP-045 BP-103 BP-021 BP-046 BP-071 BP-025 BP-115	Fachvergleich offen
+neu	–	–	native/TalCore/GlassVents.cs	Tal.Valley.GlassAirOf(int)	69	–	BP-045 BP-103 BP-021 BP-046 BP-071 BP-025 BP-115	Fachvergleich offen
+neu	–	–	native/TalCore/GlassVents.cs	Tal.Valley.GlassToday(GlassRoom,Site)	77	–	BP-045 BP-103 BP-021 BP-046 BP-071 BP-025 BP-115	Fachvergleich offen
+neu	–	–	native/TalCore/GlassVents.cs	Tal.Valley.Outdoor(int,float,float)	87	–	BP-045 BP-103 BP-021 BP-046 BP-071 BP-025 BP-115	Fachvergleich offen
+neu	–	–	native/TalCore/GlassVents.cs	Tal.Valley.Wax(float)	96	–	BP-045 BP-103 BP-021 BP-046 BP-071 BP-025 BP-115	Fachvergleich offen
+neu	–	–	native/TalCore/GlassVents.cs	Tal.Valley.Quarter(int,int)	102	–	BP-045 BP-103 BP-021 BP-046 BP-071 BP-025 BP-115	Fachvergleich offen
+neu	–	–	native/TalCore/GlassVents.cs	Tal.Valley.Simulate(GlassRoom,Site)	104	–	BP-045 BP-103 BP-021 BP-046 BP-071 BP-025 BP-115	Fachvergleich offen
+neu	–	–	native/TalCore/GlassVents.cs	Tal.Valley.Afternoon(GlassDay)	141	–	BP-045 BP-103 BP-021 BP-046 BP-071 BP-025 BP-115	Fachvergleich offen
+neu	–	–	native/TalCore/GlassVents.cs	Tal.Valley.GlassNight(Site)	143	–	BP-045 BP-103 BP-021 BP-046 BP-071 BP-025 BP-115	Fachvergleich offen
+neu	–	–	native/TalCore/GlassVents.cs	Tal.Valley.GlassRow(Site,Planting,int,LocalClimate)	151	–	BP-045 BP-103 BP-021 BP-046 BP-071 BP-025 BP-115	Fachvergleich offen
+neu	–	–	native/TalCore/GlassVents.cs	Tal.Valley.StateAt(GlassRoom ?,int,int)	159	–	BP-045 BP-103 BP-021 BP-046 BP-071 BP-025 BP-115	Fachvergleich offen
+neu	–	–	native/TalCore/GlassVents.cs	Tal.Valley.Now	167	–	BP-045 BP-103 BP-021 BP-046 BP-071 BP-025 BP-115	Fachvergleich offen
+neu	–	–	native/TalCore/GlassVents.cs	Tal.Valley.GlassOpening(int)	170	–	BP-045 BP-103 BP-021 BP-046 BP-071 BP-025 BP-115	Fachvergleich offen
+neu	–	–	native/TalCore/GlassVents.cs	Tal.Valley.GlassShade(int)	180	–	BP-045 BP-103 BP-021 BP-046 BP-071 BP-025 BP-115	Fachvergleich offen
+neu	–	–	native/TalCore/GlassVents.cs	Tal.Valley.RowLight(int,int,int,int)	183	–	BP-045 BP-103 BP-021 BP-046 BP-071 BP-025 BP-115	Fachvergleich offen
+neu	–	–	native/TalCore/GlassVents.cs	Tal.Valley.GlassJob(string)	194	–	BP-045 BP-103 BP-021 BP-046 BP-071 BP-025 BP-115	Fachvergleich offen
+neu	–	–	native/TalCore/GlassVents.cs	Tal.Valley.GlassSeconds(string)	195	–	BP-045 BP-103 BP-021 BP-046 BP-071 BP-025 BP-115	Fachvergleich offen
+neu	–	–	native/TalCore/GlassVents.cs	Tal.Valley.GlassConflict(Site,string,int)	198	–	BP-045 BP-103 BP-021 BP-046 BP-071 BP-025 BP-115	Fachvergleich offen
+neu	–	–	native/TalCore/GlassVents.cs	Tal.Valley.GlassMoney(string)	214	–	BP-045 BP-103 BP-021 BP-046 BP-071 BP-025 BP-115	Fachvergleich offen
+neu	–	–	native/TalCore/GlassVents.cs	Tal.Valley.SetVent(int,int)	222	–	BP-045 BP-103 BP-021 BP-046 BP-071 BP-025 BP-115	Fachvergleich offen
+neu	–	–	native/TalCore/GlassVents.cs	Tal.Valley.SetShade(int,int)	223	–	BP-045 BP-103 BP-021 BP-046 BP-071 BP-025 BP-115	Fachvergleich offen
+neu	–	–	native/TalCore/GlassVents.cs	Tal.Valley.FitOpener(int)	224	–	BP-045 BP-103 BP-021 BP-046 BP-071 BP-025 BP-115	Fachvergleich offen
+neu	–	–	native/TalCore/GlassVents.cs	Tal.Valley.FitCloth(int)	225	–	BP-045 BP-103 BP-021 BP-046 BP-071 BP-025 BP-115	Fachvergleich offen
+neu	–	–	native/TalCore/GlassVents.cs	Tal.Valley.GlassOrder(int,string,int)	226	–	BP-045 BP-103 BP-021 BP-046 BP-071 BP-025 BP-115	Fachvergleich offen
+neu	–	–	native/TalCore/GlassVents.cs	Tal.Valley.GlassWord(string,int)	239	–	BP-045 BP-103 BP-021 BP-046 BP-071 BP-025 BP-115	Fachvergleich offen
+neu	–	–	native/TalCore/GlassVents.cs	Tal.Valley.ValidGlassJob(TaskOrder)	245	–	BP-045 BP-103 BP-021 BP-046 BP-071 BP-025 BP-115	Fachvergleich offen
+neu	–	–	native/TalCore/GlassVents.cs	Tal.Valley.TurnGlass(Agent,TaskOrder)	251	–	BP-045 BP-103 BP-021 BP-046 BP-071 BP-025 BP-115	Fachvergleich offen
+neu	–	–	native/TalCore/GlassVents.cs	Tal.Valley.Change(GlassRoom,int,int)	270	–	BP-045 BP-103 BP-021 BP-046 BP-071 BP-025 BP-115	Fachvergleich offen
+neu	–	–	native/TalCore/GlassVents.cs	Tal.Valley.ValidGlass()	277	–	BP-045 BP-103 BP-021 BP-046 BP-071 BP-025 BP-115	Fachvergleich offen
+neu	–	–	native/TalCore/GlassVents.cs	Tal.Valley.ValidGlass().Fits(int,int)	285	–	BP-045 BP-103 BP-021 BP-046 BP-071 BP-025 BP-115	Fachvergleich offen
+neu	–	–	native/TalCore/GlassVents.cs	Tal.Valley.Sketch(Site,int,int,bool,bool)	298	–	BP-045 BP-103 BP-021 BP-046 BP-071 BP-025 BP-115	Fachvergleich offen
+neu	–	–	native/TalCore/GlassVents.cs	Tal.Valley.AfternoonWith(Site,int,int,bool,bool)	308	–	BP-045 BP-103 BP-021 BP-046 BP-071 BP-025 BP-115	Fachvergleich offen
+neu	–	–	native/TalCore/GlassVents.cs	Tal.Valley.OpenerOutlook(int)	311	–	BP-045 BP-103 BP-021 BP-046 BP-071 BP-025 BP-115	Fachvergleich offen
+neu	–	–	native/TalCore/GlassVents.cs	Tal.Valley.GlassHandles(Site)	321	–	BP-045 BP-103 BP-021 BP-046 BP-071 BP-025 BP-115	Fachvergleich offen
+neu	–	–	native/TalCore/GlassVents.cs	Tal.Valley.GlassHandles(Site).Vent(string,int,Func < string >)	325	–	BP-045 BP-103 BP-021 BP-046 BP-071 BP-025 BP-115	Fachvergleich offen
+neu	–	–	native/TalCore/GlassVents.cs	Tal.Valley.OpenerText(GlassOutlook)	342	–	BP-045 BP-103 BP-021 BP-046 BP-071 BP-025 BP-115	Fachvergleich offen
+neu	–	–	native/TalCore/GlassVents.cs	Tal.Valley.ShadeText(Site,int)	344	–	BP-045 BP-103 BP-021 BP-046 BP-071 BP-025 BP-115	Fachvergleich offen
 geändert	native/TalCore/GroundCare.cs	Tal.Valley.GardenWork(string)	native/TalCore/GroundCare.cs	Tal.Valley.GardenWork(string)	8	–	BP-032 BP-034 BP-046	Fachvergleich offen
 neu	–	–	native/TalCore/GroundCare.cs	Tal.Valley.DandelionAt(Cell)	10	–	BP-032 BP-034 BP-046	Fachvergleich offen
 geändert	native/TalCore/GroundCare.cs	Tal.Valley.CanTend(string,Cell)	native/TalCore/GroundCare.cs	Tal.Valley.CanTend(string,Cell)	58	–	BP-032 BP-034 BP-046	Fachvergleich offen
@@ -7731,17 +7731,19 @@ neu	–	–	native/TalTests/GardenAdviceTests.cs	GardenAdviceTests.LeafSymptoms(
 geändert	native/TalTests/GardenAdviceTests.cs	GardenAdviceTests.Today()	native/TalTests/GardenAdviceTests.cs	GardenAdviceTests.Today()	492	–	BP-032 BP-021 BP-024 BP-080 BP-030	Fachvergleich offen
 geändert	native/TalTests/GardenAdviceTests.cs	GardenAdviceTests.Run()	native/TalTests/GardenAdviceTests.cs	GardenAdviceTests.Run()	618	–	BP-032 BP-021 BP-024 BP-080 BP-030	Fachvergleich offen
 geändert	native/TalTests/GardenLoopback.cs	GardenLoopback.Probe(Valley,BloomTicket,string,string,string)	native/TalTests/GardenLoopback.cs	GardenLoopback.Probe(Valley,BloomTicket,string,string,string)	35	–	BP-081 BP-032 BP-021 BP-024	Fachvergleich offen
-neu	–	–	native/TalTests/GlassTests.cs	Tal.GlassTests.Check(bool,string)	11	–	BP-045 BP-103 BP-046	Fachvergleich offen
-neu	–	–	native/TalTests/GlassTests.cs	Tal.GlassTests.Work(Valley,Result)	12	–	BP-045 BP-103 BP-046	Fachvergleich offen
-neu	–	–	native/TalTests/GlassTests.cs	Tal.GlassTests.Reload(Valley)	17	–	BP-045 BP-103 BP-046	Fachvergleich offen
-neu	–	–	native/TalTests/GlassTests.cs	Tal.GlassTests.Until(Valley,int)	18	–	BP-045 BP-103 BP-046	Fachvergleich offen
-neu	–	–	native/TalTests/GlassTests.cs	Tal.GlassTests.NextDay(Valley,string)	19	–	BP-045 BP-103 BP-046	Fachvergleich offen
-neu	–	–	native/TalTests/GlassTests.cs	Tal.GlassTests.Wax(float)	21	–	BP-045 BP-103 BP-046	Fachvergleich offen
-neu	–	–	native/TalTests/GlassTests.cs	Tal.GlassTests.House(uint)	23	–	BP-045 BP-103 BP-046	Fachvergleich offen
-neu	–	–	native/TalTests/GlassTests.cs	Tal.GlassTests.Sow(Valley,Site,string)	29	–	BP-045 BP-103 BP-046	Fachvergleich offen
-neu	–	–	native/TalTests/GlassTests.cs	Tal.GlassTests.HeatDays(Valley,Tile)	35	–	BP-045 BP-103 BP-046	Fachvergleich offen
-neu	–	–	native/TalTests/GlassTests.cs	Tal.GlassTests.Asset(Valley,string,decimal)	36	–	BP-045 BP-103 BP-046	Fachvergleich offen
-neu	–	–	native/TalTests/GlassTests.cs	Tal.GlassTests.Run()	38	–	BP-045 BP-103 BP-046	Fachvergleich offen
+neu	–	–	native/TalTests/GlassTests.cs	Tal.GlassTests.Check(bool,string)	11	–	BP-045 BP-103 BP-046 BP-025 BP-115	Fachvergleich offen
+neu	–	–	native/TalTests/GlassTests.cs	Tal.GlassTests.Work(Valley,Result)	12	–	BP-045 BP-103 BP-046 BP-025 BP-115	Fachvergleich offen
+neu	–	–	native/TalTests/GlassTests.cs	Tal.GlassTests.Reload(Valley)	17	–	BP-045 BP-103 BP-046 BP-025 BP-115	Fachvergleich offen
+neu	–	–	native/TalTests/GlassTests.cs	Tal.GlassTests.Until(Valley,int)	18	–	BP-045 BP-103 BP-046 BP-025 BP-115	Fachvergleich offen
+neu	–	–	native/TalTests/GlassTests.cs	Tal.GlassTests.NextDay(Valley,string)	19	–	BP-045 BP-103 BP-046 BP-025 BP-115	Fachvergleich offen
+neu	–	–	native/TalTests/GlassTests.cs	Tal.GlassTests.Wax(float)	21	–	BP-045 BP-103 BP-046 BP-025 BP-115	Fachvergleich offen
+neu	–	–	native/TalTests/GlassTests.cs	Tal.GlassTests.House(uint)	23	–	BP-045 BP-103 BP-046 BP-025 BP-115	Fachvergleich offen
+neu	–	–	native/TalTests/GlassTests.cs	Tal.GlassTests.Sow(Valley,Site,string)	29	–	BP-045 BP-103 BP-046 BP-025 BP-115	Fachvergleich offen
+neu	–	–	native/TalTests/GlassTests.cs	Tal.GlassTests.HeatDays(Valley,Tile)	35	–	BP-045 BP-103 BP-046 BP-025 BP-115	Fachvergleich offen
+neu	–	–	native/TalTests/GlassTests.cs	Tal.GlassTests.Asset(Valley,string,decimal)	36	–	BP-045 BP-103 BP-046 BP-025 BP-115	Fachvergleich offen
+neu	–	–	native/TalTests/GlassTests.cs	Tal.GlassTests.Occupancy()	38	–	BP-045 BP-103 BP-046 BP-025 BP-115	Fachvergleich offen
+neu	–	–	native/TalTests/GlassTests.cs	Tal.GlassTests.Occupancy().BothWays(paramsstring [  ])	44	–	BP-045 BP-103 BP-046 BP-025 BP-115	Fachvergleich offen
+neu	–	–	native/TalTests/GlassTests.cs	Tal.GlassTests.Run()	73	–	BP-045 BP-103 BP-046 BP-025 BP-115	Fachvergleich offen
 geändert	native/TalTests/GuideTests.cs	GuideTests.Run()	native/TalTests/GuideTests.cs	GuideTests.Run()	117	–	BP-137 BP-031 BP-136 BP-094 BP-106 BP-065	Fachvergleich offen
 neu	–	–	native/TalTests/GuideTests.cs	GuideTests.SeedHints()	20	–	BP-137 BP-031 BP-136 BP-094 BP-106 BP-065	Fachvergleich offen
 neu	–	–	native/TalTests/GuideTests.cs	GuideTests.SeedHints().Correct(StartStep)	40	–	BP-137 BP-031 BP-136 BP-094 BP-106 BP-065	Fachvergleich offen

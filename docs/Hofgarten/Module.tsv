@@ -351,7 +351,7 @@ native/TalCore/CircularWalk.cs	Kern	BP-015 BP-016 BP-017 BP-140	51	–
 native/TalCore/ColdChain.cs	Kern	BP-068 BP-044 BP-065 BP-066 BP-115 BP-071 BP-043 BP-038 BP-064 BP-094	63	–
 native/TalCore/CoopGear.cs	Kern	BP-050 BP-051 BP-053	17	–
 native/TalCore/Counsel.cs	Kern	BP-137 BP-136	22	–
-native/TalCore/CrewWork.cs	Kern	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	127	–
+native/TalCore/CrewWork.cs	Kern	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	127	–
 native/TalCore/CropCover.cs	Kern	BP-072 BP-007	34	–
 native/TalCore/Deals.cs	Kern	BP-066 BP-071 BP-106 BP-115	147	–
 native/TalCore/DecisionMemory.cs	Kern	BP-083 BP-085 BP-058	20	–
@@ -397,7 +397,7 @@ native/TalCore/FrostSpell.cs	Kern	BP-103 BP-032 BP-042 BP-066 BP-091	61	–
 native/TalCore/GardenDiary.cs	Kern	BP-032 BP-038 BP-136	30	–
 native/TalCore/GardenRun.cs	Kern	BP-024 BP-042 BP-115	71	–
 native/TalCore/Gartencenter.json	Kern	BP-018 BP-065	0	–
-native/TalCore/GlassVents.cs	Kern	BP-045 BP-103 BP-021 BP-046 BP-071	41	–
+native/TalCore/GlassVents.cs	Kern	BP-045 BP-103 BP-021 BP-046 BP-071 BP-025 BP-115	41	–
 native/TalCore/Glossary.cs	Kern	BP-136 BP-138	6	–
 native/TalCore/GroundCare.cs	Kern	BP-032 BP-034 BP-046	26	–
 native/TalCore/GroundMoisture.cs	Kern	BP-103 BP-032 BP-106	19	–
@@ -575,7 +575,7 @@ native/TalTests/GardenLoopback.cs	Kerntest	BP-081 BP-032 BP-021 BP-024	2	–
 native/TalTests/GardenRunTests.cs	Kerntest	BP-024	6	–
 native/TalTests/GardenTrials.cs	Kerntest	BP-040	6	–
 native/TalTests/GardenYears.cs	Kerntest	BP-117	3	–
-native/TalTests/GlassTests.cs	Kerntest	BP-045 BP-103 BP-046	11	–
+native/TalTests/GlassTests.cs	Kerntest	BP-045 BP-103 BP-046 BP-025 BP-115	13	–
 native/TalTests/GuideTests.cs	Kerntest	BP-137 BP-031 BP-136 BP-094 BP-106 BP-065	11	–
 native/TalTests/HabitatTests.cs	Kerntest	BP-034 BP-103 BP-106 BP-046 BP-117 BP-018 BP-021	69	–
 native/TalTests/HallTests.cs	Kerntest	BP-065 BP-062 BP-111 BP-115 BP-066	56	–

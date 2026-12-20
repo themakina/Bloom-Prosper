@@ -1,17 +1,17 @@
 # Registerprüfung · 1.5.0.0 · 2026-12-20
 
-[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...3ca0165fc675ffc29eaf573eee75f61d213107eb9a17bd18ba9a6dedec5797ed) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/8e4f3badee4b0eb00bb03531782cdb5e05168d2aacfd3a382c4d041af2e61edc) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.5.0.0.tsv)
+[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...43ad2fadbf656b9f6f09a3cb90ed9082aae01e156c1adbf42bbed3bdc11054f2) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/638d8bfdb7f08743f760d7dd6f8b22b60cb9f5cc661c644774fa600276401d33) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.5.0.0.tsv)
 
 Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 553 C#-Dateien einschließlich Altbestand, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
 
 | Merkmal | 0.2.0.30 | 1.5.0.0 |
 |---|---:|---:|
-| Roslyn-Einträge | 4231 | 11761 |
+| Roslyn-Einträge | 4231 | 11763 |
 | Eigene Unterfunktions-IDs | 168 | 722 |
 | Themen mit eigener Untergliederung | 59 | 92 |
 | Mehrdimensionale Prüfwerte je Unterfunktion | 13 | 13 |
 
-**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 32, Vorschau-Archiv 21, Zusammengeführt 16, geändert 938, neu 7658, verschoben und geändert 11, Überarbeitet 129. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
+**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 32, Vorschau-Archiv 21, Zusammengeführt 16, geändert 938, neu 7660, verschoben und geändert 11, Überarbeitet 129. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
 
 **Wortlautvergleich** · 187 normalisierte Gruppen. 89 mit gemeinsamer Zuständigkeit, 94 mit mehreren fachlichen Bezügen, 4 mit Nachfolgeregel. Davon 47 mit unterschiedlichen Altstatus. [Abgrenzung](docs/Hofgarten/Textgruppen.psv) und [Konfliktentscheidungen](docs/Hofgarten/Konflikte.psv) bewahren die Originale. Semantische Ähnlichkeit über verschiedene Formulierungen hinweg bleibt eine Fachprüfung.
 
@@ -40,6 +40,7 @@ Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Mess
 
 ## Befunde und Grenzen
 
+- [Belegte Arbeit im Gewächshaus](https://github.com/themakina/Bloom-Prosper/blob/638d8bfdb7f08743f760d7dd6f8b22b60cb9f5cc661c644774fa600276401d33/docs/Weitental2/Tests31/Glasbelegung-Linux.txt) · Wenn im Gewächshaus eine Gartenkraft eingeteilt ist, nennt das Menü die Person und ihre Aufgabe. Lüften, Schattieren und Einbauten werden nach Abschluss oder Abbruch wieder möglich. Linux ohne Bildausgabe.
 - [Fallobst, Küchenvorräte und Einzelwahl](https://github.com/themakina/Bloom-Prosper/blob/8e4f3badee4b0eb00bb03531782cdb5e05168d2aacfd3a382c4d041af2e61edc/docs/Weitental2/Tests31/Hofgriffe-Linux.txt) · Die Erntemenge bleibt beim Baumabbau nachvollziehbar. Vor dem Küchenabbau lässt sich der Verlust prüfen. Henkel und Untertasse öffnen die Karte des richtigen Gedecks. Linux ohne Bildausgabe.
 - [Saatbilder und Hofausbau](https://github.com/themakina/Bloom-Prosper/blob/2a63a752d7d312249970758ee0b24b391329e4b849b57f9768b5c90d0f373b30/docs/Weitental2/Tests31/Obsthain-Linux.txt) · Paprika und Cayenne-Chili tragen verschiedene Motive. Der Abgleich umfasst die Tagespreise, die Saattiefe, den Austrieb und das Fallobst im ausgebauten Hof. Linux ohne Bildausgabe.
 - [Hofausbau und Absatzplanung](https://github.com/themakina/Bloom-Prosper/blob/fcb27e7b7498b7f4a1a6f4b7c17227598509038d8f25f465c0818e8369bd4270/docs/Weitental2/Tests31/Topfreste-Linux.txt) · Spülwasser, Topfreste, Absatz vor Aussaat, gekühlte Abholung, Frostschaden, Wartung, Montage, Früchte und Bodenschichten. [Prüfumfang und Grenzen](https://github.com/themakina/Bloom-Prosper/blob/main/docs/Weitental2/TESTING.md#hofausbau-und-absatzplanung).

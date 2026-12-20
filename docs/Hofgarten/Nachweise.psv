@@ -1251,3 +1251,4 @@ abholnacht183|TalCore/Deals.cs|TalTests/LogisticsTests.cs|Abholnachtkern|OK ABHO
 abholnacht3d183|Tal/FarmReviewWindow.cs|Tal/FreightChecks.cs|Abholnachtspiel|OK ABHOLNACHT 3D ·|PickupNightChecks
 vasengriff183|Tal/ChairFinishView.cs|Tal/ChairChecks.cs|Vasengriffspiel|OK VASENGRIFF 3D ·|VasePlaceChecks
 saatrampe183|Tal/SeedShopping.cs|Tal/HallChecks.cs|Saatrampe|OK SAATRAMPE 3D ·|SeedDockChecks
+glasbelegung183|TalCore/GlassVents.cs|TalTests/GlassTests.cs|Glasbelegungkern|OK GLASBELEGUNG ·|Occupancy

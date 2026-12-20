@@ -311,6 +311,7 @@ docs/Weitental2/Tests31/Geraeteprofil-Linux.txt	Referenz	Prüfprotokoll und Mess
 docs/Weitental2/Tests31/Geschmacksnachfrage-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Gestaltung-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Gewitterwarnung-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Glasbelegung-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Glaslueftung-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Grafik-Windows.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/GrasUndModell-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
@@ -1485,7 +1486,7 @@ native/TalCore/CircularWalk.cs	Quelle	Hofsimulation	Kern	BP-015 BP-016 BP-017 BP
 native/TalCore/ColdChain.cs	Quelle	Hofsimulation	Kern	BP-068 BP-044 BP-065 BP-066 BP-115 BP-071 BP-043 BP-038 BP-064 BP-094	Quelltext	–
 native/TalCore/CoopGear.cs	Quelle	Hofsimulation	Kern	BP-050 BP-051 BP-053	Quelltext	–
 native/TalCore/Counsel.cs	Quelle	Hofsimulation	Kern	BP-137 BP-136	Quelltext	–
-native/TalCore/CrewWork.cs	Quelle	Hofsimulation	Kern	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115	Quelltext	–
+native/TalCore/CrewWork.cs	Quelle	Hofsimulation	Kern	BP-025 BP-024 BP-057 BP-064 BP-030 BP-115 BP-045	Quelltext	–
 native/TalCore/CropCover.cs	Quelle	Hofsimulation	Kern	BP-072 BP-007	Quelltext	–
 native/TalCore/Deals.cs	Quelle	Hofsimulation	Kern	BP-066 BP-071 BP-106 BP-115	Quelltext	–
 native/TalCore/DecisionMemory.cs	Quelle	Hofsimulation	Kern	BP-083 BP-085 BP-058	Quelltext	–
@@ -1531,7 +1532,7 @@ native/TalCore/FrostSpell.cs	Quelle	Hofsimulation	Kern	BP-103 BP-032 BP-042 BP-0
 native/TalCore/GardenDiary.cs	Quelle	Hofsimulation	Kern	BP-032 BP-038 BP-136	Quelltext	–
 native/TalCore/GardenRun.cs	Quelle	Hofsimulation	Kern	BP-024 BP-042 BP-115	Quelltext	–
 native/TalCore/Gartencenter.json	Quelle	Hofsimulation	Kern	BP-018 BP-065	JSON	–
-native/TalCore/GlassVents.cs	Quelle	Hofsimulation	Kern	BP-045 BP-103 BP-021 BP-046 BP-071	Quelltext	–
+native/TalCore/GlassVents.cs	Quelle	Hofsimulation	Kern	BP-045 BP-103 BP-021 BP-046 BP-071 BP-025 BP-115	Quelltext	–
 native/TalCore/Glossary.cs	Quelle	Hofsimulation	Kern	BP-136 BP-138	Quelltext	–
 native/TalCore/GroundCare.cs	Quelle	Hofsimulation	Kern	BP-032 BP-034 BP-046	Quelltext	–
 native/TalCore/GroundMoisture.cs	Quelle	Hofsimulation	Kern	BP-103 BP-032 BP-106	Quelltext	–
@@ -1718,7 +1719,7 @@ native/TalTests/GardenLoopback.cs	Quelle	Kernproben und Windows-Paket	Kerntest	B
 native/TalTests/GardenRunTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-024	Quelltext	–
 native/TalTests/GardenTrials.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-040	Quelltext	–
 native/TalTests/GardenYears.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-117	Quelltext	–
-native/TalTests/GlassTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-045 BP-103 BP-046	Quelltext	–
+native/TalTests/GlassTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-045 BP-103 BP-046 BP-025 BP-115	Quelltext	–
 native/TalTests/GuideTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-137 BP-031 BP-136 BP-094 BP-106 BP-065	Quelltext	–
 native/TalTests/HabitatTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-034 BP-103 BP-106 BP-046 BP-117 BP-018 BP-021	Quelltext	–
 native/TalTests/HallTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-065 BP-062 BP-111 BP-115 BP-066	Quelltext	–

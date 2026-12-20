@@ -1502,6 +1502,10 @@ LOG.update(Saatrampe="Hofgriffe-Linux")  # ↳ Bindet die Prüfung an den gemein
 PROBE_TYPES.update(Saatrampe="Spiel")  # ↳ Ordnet die geprüfte Ebene zu.
 EVIDENCE.update(Saatrampe="Fünfter Posten nach Teilabholung und Laden, geänderter Saatwunsch, Rückkehr zum gespeicherten Saatplan und Aussaat nach der Restabholung.")  # ↳ Beschreibt die belegte Wirkung.
 
+LOG.update(Glasbelegungkern="Glasbelegung-Linux")  # ↳ Bindet die Prüfung an den gemeinsamen Lauf.
+PROBE_TYPES.update(Glasbelegungkern="Kern")  # ↳ Ordnet die geprüfte Ebene zu.
+EVIDENCE.update(Glasbelegungkern="Personalpflege sperrt Einbau und Bedienung von Dachfenster und Schattierung am selben Gewächshaus. Gegenrichtung, Abbruch und Laden prüfen die eindeutige Belegung.")  # ↳ Beschreibt die belegte Wirkung.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)
