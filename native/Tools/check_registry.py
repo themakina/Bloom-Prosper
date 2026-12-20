@@ -158,9 +158,49 @@ print(f'OK KI-REGISTER · {total} Einzelzuordnungen, neue BP, Dubletten und unbe
 
 from arbeitsplan import STAND  # ↳ Bindet arbeitsplan import STAND ein.
 from dokulinks import PUBLIC, archive_path, check_overview, published_proof  # ↳ Prüft die Zuordnung zwischen Freigabe und Paketnachweis.
-require(archive_path(dict(version='1.2.0.0',report='Tests31/'))=='Tests31/Windows-Archiv.txt','Älterer Paketnachweis')  # ↳ Verlangt den bisherigen Pfad für frühere Stände.
+require(all(archive_path(dict(version=v,report='Tests31/')) is None for v in ('1.0.0.0','1.1.0.0','1.2.0.0')),'Linux-Export ist kein Windows-Anhang')  # ↳ Hält den Linux-Export von der Prüfung veröffentlichter Windows-Pakete getrennt.
 require(archive_path(dict(version='1.3.0.0'))=='docs/Weitental2/Freigaben/Windows-1.3.0.0.txt','Paket je Version')  # ↳ Verlangt einen eigenen Nachweis ab 1.3.
 rejects(lambda:archive_path(dict(version='../falsch')))  # ↳ Ungültige Versionsangaben dürfen keinen Dateipfad ergeben.
+
+def check_windows_assets():  # ↳ Prüft die Veröffentlichung mit kleinen lokalen Prüfdaten ohne Internet oder Upload.
+    import hashlib  # ↳ Berechnet beide Summen aus unterschiedlichen Prüfinhalten.
+    from unittest.mock import patch  # ↳ Stellt vorübergehende Abbrüche und fehlende Downloads nach.
+    from urllib.error import HTTPError  # ↳ Unterscheidet dauerhafte HTTP-Fehler von unterbrochenen Übertragungen.
+    from dokulinks import release_read, verify_package  # ↳ Prüft dieselben Funktionen wie der Hauptzweig.
+    version = '9.9.9.9'  # ↳ Der Probelauf gehört zu keiner bestehenden Freigabe.
+    tag = 'release-' + version  # ↳ Die erwartete Ausgabe muss zu beiden Dateinamen passen.
+    name = f'Bloom-Prosper-{version}-Windows-x64.zip'  # ↳ Der Archivname folgt der Windows-Konvention.
+    data = b'Archiv'  # ↳ Verwendet wenige Bytes anstelle eines neuen Exports.
+    digest = hashlib.sha256(data).hexdigest()  # ↳ Die Windows-Prüfung und der Upload müssen denselben Inhalt meinen.
+    sums = f'{digest}  {name}\n'.encode()  # ↳ Bildet die kanonische Summendatei des Workflows.
+    local = f'OK ZIP mit check_package.py --compare · {len(data)} Bytes\nSHA256 {digest} {name}\n'  # ↳ Bindet die Größe und den Namen an den lokalen Beleg.
+    def asset(file, content):  # ↳ Erstellt einen einzelnen Anhang entsprechend der öffentlichen GitHub-Antwort.
+        return dict(name=file, size=len(content), digest='sha256:' + hashlib.sha256(content).hexdigest(),  # ↳ Getrennte Werte für Paket und Summendatei.
+                    browser_download_url=f'{PUBLIC}/releases/download/{tag}/{file}', state='uploaded')  # ↳ Verlangt einen erreichbaren, vollständig hochgeladenen Anhang.
+    package, checksum = asset(name, data), asset('SHA256SUMS.txt', sums)  # ↳ Das Prüfpaar hat voneinander unabhängige Namen und Summen.
+    notes = ' '.join('[Datei](' + a['browser_download_url'] + ')' for a in (package, checksum))  # ↳ Die Hinweise verlinken beide Anhänge direkt.
+    release = dict(tag_name=tag, draft=False, prerelease=False, assets=[package, checksum], body=notes)  # ↳ Erzeugt eine in sich stimmige Probe.
+    require(verify_package(version, local, release, sums) == digest, 'Windows-Prüfsummen')  # ↳ Der Sollfall liefert die erwartete Prüfsumme des Archivs.
+    for wrong in (dict(tag_name='pruefarchiv'), dict(draft=True), dict(prerelease=True), dict(body=''),  # ↳ Eine Kopie unter anderem Tag ist auch bei gleichem Inhalt keine Freigabe.
+                  dict(assets=[package]), dict(assets=[package, checksum, checksum]), dict(assets=[asset(name, b'Neubau'), checksum]),  # ↳ Prüft einen fehlenden, doppelten und neu gebauten Anhang.
+                  dict(assets=[dict(package, size=7), checksum]), dict(assets=[package, asset('SHA256SUMS.txt', b'falsch')])):  # ↳ Prüft beide Metadaten auch bei sonst richtigen Belegen.
+        rejects(lambda: verify_package(version, local, {**release, **wrong}, sums))  # ↳ Eine Abweichung muss den Lauf abbrechen.
+    rejects(lambda: verify_package(version, local + local, release, sums))  # ↳ Verhindert die Auswahl der günstigeren von mehreren Summen.
+    rejects(lambda: verify_package(version, local.replace(version, '1.0.0.0'), release, sums))  # ↳ Das Archiv einer früheren Version darf nicht herangezogen werden.
+    rejects(lambda: verify_package(version, local, release, sums + sums))  # ↳ Die Summendatei muss genau eine Zeile enthalten.
+    with patch('dokulinks.sleep'), patch('dokulinks.open_public', side_effect=[TimeoutError(), TimeoutError(), FileNotFoundError()]) as request:  # ↳ Simuliert drei Übertragungsfehler ohne echte Wartezeit.
+        try:  # ↳ Nur der Aufrufer kann aus dem letzten Netzfehler einen sichtbaren Warnhinweis machen.
+            release_read('Probe')  # ↳ Eine unerreichbare Ausgabe darf niemals einen leeren Erfolg zurückgeben.
+        except FileNotFoundError:  # ↳ Die dritte Störung muss unverändert zurückkommen.
+            require(request.call_count == 3, 'Wiederholungsgrenze')  # ↳ Hält die Automatikkosten begrenzt.
+        else:  # ↳ Eine verschluckte Störung würde eine Prüfung vortäuschen.
+            raise AssertionError('Netzfehler unterdrückt')  # ↳ Verhindert einen falschen Erfolg auf main.
+    with patch('dokulinks.open_public', side_effect=HTTPError('Probe', 404, 'fehlt', {}, None)):  # ↳ Ein fehlender Anhang ist kein vorübergehendes Zeitproblem.
+        rejects(lambda: release_read('Probe'))  # ↳ Auch im kurzen Hauptzweiglauf muss die Prüfung abbrechen.
+    print('OK Windows-Anhänge · Paket, Größe, Tag, zwei Summen, Neuausgabe, Mehrdeutigkeit und Netzfehler')  # ↳ Nennt die tatsächlich geprüften Merkmale.
+
+check_windows_assets()  # ↳ Ergänzt die bestehende Offline-Prüfung der Freigabekette.
+
 
 public=published_proof(STAND)  # ↳ Setzt public auf published_proof(STAND)
 require(public['version']==STAND.get('published',STAND['version']),'Öffentlicher Prüfstand')  # ↳ Prüft die Voraussetzung public['version']==STAND.get('published',STAND['…
