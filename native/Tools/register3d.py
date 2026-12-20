@@ -807,6 +807,11 @@ PROBE_TYPES.update(Obstruhekern="Kern", Obstruhespiel="Spiel", Fallobstkern="Ker
 EVIDENCE.update(Obstruhekern="Kältestunden, Ende der Ruhe und Austrieb zweier Winter, spätester Austrieb, Laden und unzulässige Stände im Linux-Kern", Obstruhespiel="Kronenkarte gleich dem Kern, Standortfenster und Laden im Linux-Client ohne Bildausgabe",  # ↳ Nennt den Umfang der Prüfarten zur Winterruhe.
                 Fallobstkern="Fallen, Faulen, Auflesen, Sichten, Küche, Rollsammler, Laden und unzulässige Stände im Linux-Kern", Fallobstspiel="Liegendes Obst im Baummodell, Standortfenster, Weltmenü an Baum und Haus und Laden im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang der Prüfarten zum Fallobst.
 
+# BP-100.03: Ego-Ansicht der Hofperson. Kern und Client stammen aus demselben vollständigen Linux-Lauf.
+LOG.update(Egokern="Egoansicht-Linux", Egospiel="Egoansicht-Linux")  # ↳ Beide Belege gehören zum Lauf Egoansicht.
+PROBE_TYPES.update(Egokern="Kern", Egospiel="Spiel")  # ↳ Trennt den Gehbefehl im Kern von Kamera und Bedienung im Client.
+EVIDENCE.update(Egokern="Schritte in Blickrichtung über den Gehbefehl, gleiches Ziel, Richtungswechsel, Ablehnung, Laden und laufende Arbeit im Linux-Kern", Egospiel="Taste und Kameramenü, Auge im Kopf, Blick, Gehen, Anhalten, Rückkehr und unveränderter Spielstand im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang beider Prüfarten.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

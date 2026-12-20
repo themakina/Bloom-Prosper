@@ -430,3 +430,4 @@
 034 023 063 070|Kern|native/TalCore|Windfall
 034 023 063 070|Kerntest|native/TalTests|WindfallTests
 034 023|Clienttest|native/Tal|WindfallChecks
+100 024 134|Client|native/Tal|EgoView
