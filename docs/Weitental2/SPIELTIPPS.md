@@ -787,6 +787,8 @@ Mit „Bestellung prüfen“ öffnest du den Fachmarkt. Dort lassen sich die Men
 
 Unter **Bauen → Hofleuchte → Bausatz planen** kannst du mit Selbstabholung 2,80 € gegenüber dem direkten Aufbau sparen. Platziere die Leuchte nach der Rückkehr. Klicke die Leuchte an und betätige den **Leuchtenschalter**. Bei Tageslicht bleibt sie dunkel. Am Regenspeicher kannst du über **Regenzulauf** den Zufluss schließen und wieder öffnen.
 
+**In Entwicklung · Eine Fahrt buchen** · An der **Ausgabe** wählst du bei freier Aushilfe **Mira**. Lege fest, wie viele Stücke sie mitnimmt und ob sie sofort oder ab 9, 13 oder 17 Uhr lädt. Prüfe die Wegzeit. Mit **Zustellen** zahlst du 3,50 € und belegst Mira sofort. Die Fahrt läuft bis zur Übergabe. Den Rest kannst du danach selbst abholen.
+
 **Abholung wechseln** · Vor dem Verladen kannst du an der Rampe **Abholung freigeben** wählen. Hat Mira eine gebuchte Schicht und einen freien Weg, kann sie die Fahrt übernehmen. Eine schon geladene Lieferung wird zuerst entladen. Danach kannst du den Rest selbst holen.
 
 ### Was kann ich einzeln platzieren?
