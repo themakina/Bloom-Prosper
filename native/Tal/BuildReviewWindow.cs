@@ -73,11 +73,11 @@ public partial class Hud  // ↳ Erweitert die Spieloberfläche um den Vergleich
             T(amount,1206,top,185,18,Ochre,false,true,true);  // ↳ Richtet auch größere Beträge am rechten Kassenrand aus.
         }  // ↳ Ende der Betragszeile.
         LineItem(placed?"Auftrag zum Vergleich":"Auftrag sofort",Euro.Show(q.Turnkey),302);  // ↳ Nennt den Direktpreis auf der Baustelle nur noch als Vergleichswert.
-        LineItem("Material insgesamt",Euro.Show(q.Materials),338);  // ↳ Bewertet auch vorhandene Materialien im Gesamtpreis des Eigenbaus.
+        LineItem(q.Fee>0?"Material und Baugebühr":"Material insgesamt",Euro.Show(q.Materials+q.Fee),338);  // ↳ Der Eigenbau trägt dieselbe Baugebühr wie der Auftrag, der Vorteil bleibt Grundpreis minus Material.
         LineItem("Preisvorteil Eigenbau",Euro.Show(q.Saving),374);  // ↳ Vergleicht den Direktpreis mit dem gesamten Materialwert.
         DrawLine(new(983,401),new(1393,401),Sub,1);  // ↳ Trennt Gesamtpreise und noch offene Zahlungen.
         LineItem(nextBuildStep?"Zukauf für Schritt":"Zukauf bis zum Ende",Euro.Show(page.Cost),433);  // ↳ Passt die Beschriftung der Einkaufskosten an den gewählten Umfang an.
-        decimal rest=F.Money-page.Cost;  // ↳ Prüft die Kasse ausschließlich gegen den noch offenen Einkauf.
+        decimal rest=F.Money-page.Cost-(placed?0:q.Fee);  // ↳ Prüft die Kasse gegen den offenen Einkauf und vor dem Abstecken auch gegen die Baugebühr.
         LineItem(rest<0?"Zum Kauf fehlen":"Danach in der Kasse",Euro.Show(Math.Abs(rest)),469);  // ↳ Zeigt entweder den verbleibenden Kassenstand oder den fehlenden Betrag.
         Paragraph(page.Advice,983,523,409,Milk,5,17,22);  // ↳ Gibt eine zum Zustand der Baustelle passende Handlung an.
         if(page.Cost>0)Button(983,650,409,47,"Zukauf für sieben Tage prüfen",()=>ShowExpense(page.Cost,"Zukauf · "+q.Name),dark:true,size:17,control:"Zukauf prüfen");  // ↳ Nur offene Käufe beeinflussen die Kasse.
@@ -85,6 +85,18 @@ public partial class Hud  // ↳ Erweitert die Spieloberfläche um den Vergleich
         Button(184,755,280,42,"Bauanleitung",()=>Explain("construction"),size:17,control:"Bauanleitung");  // ↳ Öffnet den allgemeinen Ablauf im selben Wegweiser.
         Button(480,755,450,42,placed?"Zurück zur Baustelle":"Zurück zum Grundriss",CloseGuide,!placed,size:17,control:"Bauvergleich schließen");  // ↳ Kehrt ohne Auftrag zum Grundriss oder zur Baustelle zurück.
         if(placed)Button(960,755,456,42,"Material prüfen",()=>{CloseGuide();OpenMaterials(q.Id);justPhase=nextBuildStep;},true,size:17,control:"Zum Materialbedarf");  // ↳ Öffnet für die Baustelle die Budgetprüfung mit dem gewählten Umfang.
-        else T("Abstecken ist kostenlos. Du kaufst noch nichts.",960,776,456,17,Green);  // ↳ Erklärt den kostenlosen ersten Schritt vor dem Einkauf.
+        else T(StakeLine(q.Fee),960,776,456,17,Green);  // ↳ Nennt vor dem Einkauf, ob das Abstecken schon Geld kostet.
     }  // ↳ Ende des geöffneten Bauvergleichs.
+    static string StakeLine(decimal fee)=>fee>0?$"Abstecken kostet {Euro.Show(fee)} Baugebühr.":"Abstecken ist kostenlos. Du kaufst noch nichts.";  // ↳ Satz unter dem Bauvergleich, mit oder ohne Baugebühr (BP-014.06).
+    // Platzprobe der Baugebühr mit dem Betrag für zwanzig vorhandene Häuser: Der Hinweis im Bauplan hat zwei Zeilen
+    // über den Schaltflächen, der Satz im Bauvergleich eine Zeile. Liefert den ersten Text, der nicht passt, sonst "".
+    internal string FeeNoteMisfit(){  // ↳ Wird von der Spielprobe der Baugebühr aufgerufen.
+        foreach(string kind in Valley.FeeKinds){  // ↳ Gewächshaus und Geräteschuppen haben verschiedene Sätze.
+            decimal fee=Valley.Fee(kind,20);  // ↳ Vierstellige Beträge sind der breiteste Fall.
+            string note=Valley.FeeText(kind,fee),line=StakeLine(fee);  // ↳ Beide Texte aus derselben Quelle wie im Spiel.
+            if(Wrapped(note,Span,15,3)>2)return note;  // ↳ Breite und Schriftgrad des Hinweises im Bauplan.
+            if(Body.GetStringSize(line,fontSize:17).X>456)return line;  // ↳ Breite des Satzes unter dem Bauvergleich.
+        }  // ↳ Ende der beiden Gebäudearten.
+        return "";  // ↳ Alles passt.
+    }  // ↳ Ende von FeeNoteMisfit.
 }  // ↳ Ende der Bauansicht.

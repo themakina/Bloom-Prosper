@@ -50,17 +50,17 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         var cold=offer.Cold;  // ↳ Die Kosten beziehen sich auf den Kühlraum, nicht nur auf die Charge.
         CardFor(597,"Kühlung","cold",offer.ColdBlock,cold==null?["Keine passende Einlagerung"]:[  // ↳ Nennt nur einen konkret erreichbaren Lagerort.
             V.DepotName(cold.Route.Options.Target),  // ↳ Ziel des geprüften Transports.
-            $"{cold.Route.Count} Stück · {cold.Space} Plätze frei",  // ↳ Die freie Kapazität ist kein Kaufvorschlag.
+            $"{cold.Route.Count} Stück · {Many(cold.Space,"Platz","Plätze")} frei",  // ↳ Die freie Kapazität ist kein Kaufvorschlag.
             $"Umlagern · {Math.Ceiling(cold.Route.Minutes)} Min.",  // ↳ Zeit bis zur Einlagerung.
             $"Raumkosten nachts · {Euro.Show(cold.Night.Cost)}",  // ↳ Einschließlich anderer Ware und Dachstrom.
-            $"Fristgewinn diese Nacht · {cold.Gain} Tage"],  // ↳ Nur für die konkrete Ware berechnete Verlängerung.
+            $"Fristgewinn diese Nacht · {(cold.Gain==1?"1 Tag":$"{cold.Gain} Tage")}"],  // ↳ Nur für die konkrete Ware berechnete Verlängerung.
             "Kosten für den gesamten Kühlraum in der nächsten Nacht. Kein Verkauf.");  // ↳ Der Vergleich weist keine erfundenen Stückkosten aus.
         var cook=offer.Cook;  // ↳ Das Rezept wird aus der tatsächlich nutzbaren Ware ermittelt.
         CardFor(1023,"Küche","cook",offer.CookBlock,cook==null?["Kein passendes Rezept"]:[  // ↳ Die Küche wird nicht automatisch gebaut oder erweitert.
             Product(cook.Recipe)+" · "+Euro.Show(cook.Cost),  // ↳ Zeigt die Ausgabe am Herd ohne fiktiven Erlös.
             $"{cook.Need} gleicher Güte · {cook.Free} frei",  // ↳ Der Posten darf mit anderen passenden Zutaten ergänzt werden.
             $"Wasser {Litres(cook.WaterNeed)} · {Litres(cook.Water)} da",  // ↳ Bedarf und erreichbares Wasser.
-            $"{cook.Slots} Plätze frei · fertig Tag {cook.Ready}",  // ↳ Bezieht die Warteliste am Herd ein.
+            $"{Many(cook.Slots,"Platz","Plätze")} frei · fertig Tag {cook.Ready}",  // ↳ Bezieht die Warteliste am Herd ein.
             $"Haltbarkeit · {Valley.ShelfLife(lot.K)} auf {cook.Keep} Tage"],  // ↳ Vergleicht die Katalogfristen beider Produkte.
             cook==null?"Prüfe den Küchenbestand.":$"Küche #{cook.Kitchen} · {(cook.Nights==1?"eine Nacht":cook.Nights+" Nächte")} am Herd. Erlös noch offen.");  // ↳ Keine Zahlung aus einem bloßen Rezept.
         Box(171,646,1258,128,Pine,14);  // ↳ Hält Auswahl und verbindliche Bestätigung räumlich getrennt.

@@ -43,6 +43,7 @@ if(args.Length>0&&args[0]=="--balance-bilanz"){  // ↳ Führt ausschließlich d
     BalanceTrials.CompareBooks(int.Parse(args[1]),int.Parse(args[2]));return;  // ↳ Ein Hof wählt den Startwert 263, zwölf die gesamte Vergleichsreihe.
 }  // ↳ Ende des Bilanzaufrufs.
 if(args is ["--balance-teilmengen",var pairWorlds,var pairDays]){BalanceTrials.CompareParts(int.Parse(pairWorlds),int.Parse(pairDays));return;}  // ↳ Vergleicht den Ausbau mit und ohne Teilverkäufe am Dorfmarkt.
+if(args is ["--balance-ausbau",var growWorlds,var growDays]){BalanceTrials.RunGrowth(int.Parse(growWorlds),int.Parse(growDays));return;}  // ↳ Misst nur Wachstum und Ausbau, die Varianten mit Zielen ab dem zweiten Jahr.
 if(args.Length==3&&args[0]=="--balance"){BalanceTrials.Run(int.Parse(args[1]),int.Parse(args[2]));return;}  // ↳ Führt den Zweig aus, wenn args.Length==3&&args[0]=="--balance"
 if(args.Length==4&&args[0]=="--farm-years"){FarmSeasons.Run(int.Parse(args[1]),int.Parse(args[2]),int.Parse(args[3]));return;}  // ↳ Führt den Zweig aus, wenn args.Length==4&&args[0]=="--farm-years"
 if(args.Contains("--welt")){  // ↳ Den Teilversuch ausdrücklich neben der bisherigen Planprobe wählen.
@@ -92,8 +93,13 @@ if(args.Contains("--winterruhe")){TreeRestTests.Run();return;}  // ↳ Winterruh
 if(args.Contains("--fallobst")){WindfallTests.Run();return;}  // ↳ Fallobst auflesen und sichten einzeln prüfen.
 if(args.Contains("--heat")){HeatTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--heat")
 if(args.Contains("--downpour")){DownpourTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--downpour")
+if(args.Contains("--gaeste")){GuestTests.Run();return;}  // ↳ Prüft nur Gäste im Tal und den Gästetag (BP-094.13).
+if(args.Contains("--baugebuehr")){BuildFeeTests.Run();return;}  // ↳ Prüft nur die Baugebühr für weitere Gewächshäuser und Schuppen (BP-014.06).
 if(args.Contains("--wetterstation")){StationTests.Run();return;}  // ↳ Prüft nur Talprognose, Kauf, Umstellen und Rückschau der Wetterstation.
 if(args.Contains("--saattiefe")){SeedSoilTests.Run();return;}  // ↳ Prüft nur Keimwerte, Bodenwelle, Messung, Saatplan und Kälte nach der Aussaat (BP-103.15).
+if(args.Contains("--kohlpause")){RotationTests.Run();return;}  // ↳ Prüft nur die Kohlpause mit Romanesco, Ölrettich und Phacelia (BP-040.04, 040.05).
+if(args.Contains("--jahreszeit")){SeasonTests.Run();return;}  // ↳ Prüft nur Hofpost und Talbote zum Jahreszeitenwechsel (BP-103.18).
+if(args.Contains("--kompostecke")){CompostKitTests.Run();return;}  // ↳ Prüft nur Sieb über der Schubkarre und Wurmkiste am Komposter.
 if(args.Contains("--gewaechshaus")){GlassTests.Run();return;}  // ↳ Prüft nur Lüftung, Fensteröffner und Schattierung im Gewächshaus (BP-045.06/07).
 if(args.Contains("--start")){StartTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--start")
 if(args.Contains("--handgriffe")){WorldActionTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--handgriffe")
@@ -143,6 +149,8 @@ HeatTests.Run();  // ↳ Ruft HeatTests.Run auf
 DownpourTests.Run();  // ↳ Ruft DownpourTests.Run auf
 StationTests.Run();  // ↳ Prüft Talprognose und Wetterstation nach den Wetterketten, weil die Station deren Abendtemperatur misst.
 SeedSoilTests.Run();  // ↳ Prüft die Bodentemperatur in Saattiefe nach der Wetterstation, beide lesen dasselbe Hofklima.
+SeasonTests.Run();  // ↳ Prüft den Jahreszeitenwechsel nach den Wetterketten, weil deren Kopfzeilen im Talboten Vorrang haben.
+CompostKitTests.Run();  // ↳ Prüft Sieb über der Schubkarre und Wurmkiste am Komposter (BP-048.05, BP-048.03).
 GlassTests.Run();  // ↳ Prüft Lüftung und Schattierung unter Glas nach der Wetterstation, die im Gewächshaus dieselbe Luft misst.
 GardenTrials.Run();  // ↳ Ruft GardenTrials.Run auf
 ContinuityTests.Run();  // ↳ Ruft ContinuityTests.Run auf
@@ -177,11 +185,14 @@ RouteTrials.Run();  // ↳ Ruft RouteTrials.Run auf
 FishingTests.Run();  // ↳ Ruft FishingTests.Run auf
 ChronicleTests.Run();  // ↳ Ruft ChronicleTests.Run auf
 ShowTests.Run();  // ↳ Ruft ShowTests.Run auf
+GuestTests.Run();  // ↳ Prüft Gäste im Tal und den Gästetag nach Hofchronik und Dorfschau, weil der Rang den Lohn von auswärts bestimmt.
+BuildFeeTests.Run();  // ↳ Prüft die Baugebühr für weitere Gewächshäuser und Schuppen in Direktbau, Eigenbau und Anlagenbuch.
 WorldActionTests.Run();  // ↳ Ruft WorldActionTests.Run auf
 SoundTests.Run();  // ↳ Ruft SoundTests.Run auf
 OverviewTests.Run();  // ↳ Ruft OverviewTests.Run auf
 RuleTests.Run();  // ↳ Ruft RuleTests.Run auf
 CauseTests.Run();  // ↳ Ruft CauseTests.Run auf
+RotationTests.Run();  // ↳ Prüft die Kohlpause nach den Ursachen, weil sie dort als eigener Einfluss erscheint.
 LogicAudit.Check();  // ↳ Prüft
 FloristryTests.Run();
 VaseTests.Run();

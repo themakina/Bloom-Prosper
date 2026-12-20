@@ -258,6 +258,6 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(limits!=null&&!limits.Allows(live))return No("Pflegegrenzen überschritten. Bitte neu planen.");  // ↳ Die gesamte frische Vorschau vor der ersten Auftragserteilung prüfen.
         SetGardenRoute(live.Stops.Select(s=>limits?.Water!=null&&s.Job is {Tool:"water",DoseLitres:0}?s.Job with{NeedCap=s.Applied}:s.Job).ToList());  // ↳ Bedarf höchstens bis zur bestätigten Menge, Auffüllen behält seine schon feste Dosis.
         RecordStep("morning");  // ↳ Ruft RecordStep mit "morning" auf
-        return Yes($"Morgenrunde · {live.Stops.Count} Arbeiten auf {live.Beds.Count(b=>b.Active)} Beeten.");  // ↳ Ruft Yes auf
+        return Yes($"Morgenrunde · {(live.Stops.Count==1?"1 Arbeit":$"{live.Stops.Count} Arbeiten")} auf {(live.Beds.Count(b=>b.Active) is 1?"1 Beet":$"{live.Beds.Count(b=>b.Active)} Beeten")}.");  // ↳ Ruft Yes auf
     }  // ↳ Ende des gemeinsam geprüften Pflegeauftrags.
 }  // ↳ Ende von Valley

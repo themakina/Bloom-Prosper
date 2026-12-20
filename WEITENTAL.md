@@ -14,11 +14,15 @@ Klicke ein Objekt mit der rechten Maustaste an. Vor der Arbeit siehst du Weg, Ze
 
 Entpacke den gesamten Windows-Ordner und starte `BloomAndProsper.exe`. Die PCK-Datei und der Datenordner müssen neben dem Programm bleiben. Beim ersten Start erhältst du einen Hof. Bei späteren Starts öffnet sich der zuletzt gewählte Spielstand, sofern er noch vorhanden ist.
 
+> **In Entwicklung nach Windows 1.5.0.0** · Vor dem Hof erscheint ein Titelbild mit Hauptmenü. **Weiterspielen** oder **Enter** öffnet den Hof, beim ersten Start heißt die Schaltfläche **Spiel beginnen**. Von dort erreichst du auch **Spielstände und neuer Hof** (**F2**), die **Einstellungen**, die **Spielhilfe** (**F1**) und **Spiel beenden**. Bis du weiterspielst, steht die Zeit still.
+
 Unter **F2 → Neues Spiel** wählst du einen freien der drei Speicherplätze, den Namen deiner Figur und eine Welt. Gib einen Zahlencode als Startwert ein oder wähle **Neue Zufallswelt**. Auf einem bestehenden Hof kannst du unter **F2 → Figur anpassen** den Namen und die Auswahl zwischen Bäuerin und Bauer ändern. Mit **Übernehmen** spielst du auf demselben Hof weiter.
 
 ## Das erste Beet anlegen
 
 Auf einem neuen Hof zeigt dir eine Karte den Einstieg. **Weg zeigen** markiert bis zum ersten Verkauf jeweils die nächste Schaltfläche, die Wiese oder das Beet. Du führst jeden Schritt selbst aus und kannst mit **×** pausieren. Mit **Frei spielen** entfallen die Markierungen. Über der Werkzeugleiste steht dann der nächste Schritt. [Wie geht es nach dem ersten Verkauf weiter?](#nach-dem-ersten-verkauf)
+
+> **In Entwicklung nach Windows 1.5.0.0** · Mit **Weg zeigen** fährt die Kamera nach **Beete anlegen** an dein erstes Beet heran. So siehst du aus der Nähe, wie es angelegt wird.
 
 1. Öffne **Beete**. Male mit dem [Pinsel](docs/Weitental2/SPIELTIPPS.md#wie-male-ich-ein-beet-oder-eine-mähspur) eine kleine Fläche auf der freien Wiese. Für gleichmäßige Beete wechsle zu **Rechteck**. Prüfe die Vorschau und bestätige mit **Beete anlegen**.
 2. Öffne **Saatgut** und wähle eine Kultur, für die du Saat hast. Prüfe den Bedarf für das Beet. Unter [Pflanzdichte](docs/Weitental2/SPIELTIPPS.md#welche-pflanzdichte-passt-zum-beet) erfährst du, wie sich **Weit**, **Normal**, **Eng** und **Einzelexemplar** unterscheiden.

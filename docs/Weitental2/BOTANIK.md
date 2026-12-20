@@ -43,6 +43,8 @@ Suche im Pflanzenbuch nach „Beta vulgaris“. Wähle bei Mangold **Vergleich m
 
 Willst du mehrfach schneiden, plane Platz für Mangold ein. Wenn du eine Lieferung erst später erfüllen möchtest, lässt dir Rote Bete mehr Zeit. Du kannst sie auch zu Bete im Glas verarbeiten.
 
+> **In Entwicklung nach Windows 1.4.0.0** · Auch Brokkoli, Grünkohl, Kohlrabi und der neue Romanesco gehören zu einer Art, *Brassica oleracea*. Nach Kohl und nach Ölrettich braucht ein Beet ein Spieljahr Pause, bevor dort wieder Kohl wächst. Die Rainfarn-Phacelia unterbricht diese Pause nicht. [Wann darf wieder Kohl ins Beet?](SPIELTIPPS.md#wann-darf-wieder-kohl-ins-beet)
+
 Wähle die [Pflanzdichte](SPIELTIPPS.md#welche-pflanzdichte-passt-zum-beet) und öffne **Kosten und Erlös**. Das Buch rechnet mit einer vollen ersten Ernte auf 4 m² zum heutigen Dorfpreis und zieht die Saatkosten ab. Bei enger Saat setzt die Vorschau Güte B an, sonst Güte A. Die angebotene Menge beeinflusst den Stückpreis. Weitere Schnitte, Wege, Dünger, Käuferbudget und Ernteausfälle musst du selbst einplanen.
 
 **Saat kaufen** öffnet den Handel. Bezahlt wird an der Kasse. Hast du noch freie Saat, kannst du direkt **Aussaat** wählen.
@@ -76,13 +78,13 @@ Wähle die [Pflanzdichte](SPIELTIPPS.md#welche-pflanzdichte-passt-zum-beet) und 
 | Namen zum Nachschlagen | 304 | Ohne eigenes Anbauprofil |
 | Sortenkarten im Hofatlas | 157 | 9 Obstsorten mit eigener Spielmechanik und 148 Saatgutnamen |
 
-> **In Entwicklung auf main** · Mit Paprika und Cayenne-Chili zählt das Pflanzenbuch 341 Namen, davon 332 Pflanzenbegriffe. 38 Namen haben ein eigenes Spielprofil, darunter 32 Beetkulturen, und 303 dienen zum Nachschlagen.
+> **In Entwicklung auf main** · Mit Paprika und Cayenne-Chili sowie Romanesco, Ölrettich und Rainfarn-Phacelia zählt das Pflanzenbuch 342 Namen, davon 333 Pflanzenbegriffe. 41 Namen haben ein eigenes Spielprofil, darunter 35 Beetkulturen, und 301 dienen zum Nachschlagen.
 
 Die 148 Saatgutkarten verweisen auf 95 verschiedene Einträge im Pflanzenbuch. Selbst gezüchtete Linien deines Hofs kommen gesondert hinzu. Du findest sie in der Saatgutbank.
 
 **Sicherheit.** Das Pflanzenbuch ist eine Spielhilfe. Verwende es weder zur Bestimmung noch als Empfehlung zum Verzehr. Eine fehlende Warnung sagt nichts über die Sicherheit einer Art aus. Unter **Giftwarnungen** findest du beispielsweise die rohe Buschbohne, den Fliegenpilz und die Frühjahrslorchel. Isländisch Moos steht unter **Flechten**.
 
-**Quellen.** Im [Pflanzenverzeichnis](Pflanzenbestand.tsv) stehen Namen, Hinweise und Quellen je Eintrag. 195 Namen haben mindestens einen ergänzenden Beleg. Bei 145 steht in der [Namensliste](../../native/TalCore/Flora/Namen.psv) nur der ursprüngliche Auftrag. Die Zuordnung ist dort vorläufig. Die Enzyklopädie V08 ist ein Ausgangspunkt für die Recherche. Ein Handelsangebot belegt einen Namen. Anbauwerte, Standort, Verwechslungsrisiken und Nutzung benötigen jeweils eigene fachliche Nachweise.
+**Quellen.** Im [Pflanzenverzeichnis](Pflanzenbestand.tsv) stehen Namen, Hinweise und Quellen je Eintrag. 198 Namen haben mindestens einen ergänzenden Beleg. Bei 144 steht in der [Namensliste](../../native/TalCore/Flora/Namen.psv) nur der ursprüngliche Auftrag. Die Zuordnung ist dort vorläufig. Die Enzyklopädie V08 ist ein Ausgangspunkt für die Recherche. Ein Handelsangebot belegt einen Namen. Anbauwerte, Standort, Verwechslungsrisiken und Nutzung benötigen jeweils eigene fachliche Nachweise.
 
 - [Taxa](../../native/TalCore/Flora/Taxa.psv) und [Belege](../../native/TalCore/Flora/Belege.psv) führen die botanischen Zuordnungen. Bei Mangold und Roter Bete verweisen die Schlüssel w1 und vegDE auf die Universität von Minnesota und das Artenverzeichnis. Bei Pfefferminze und Walnuss führen mint und nut zu Kew. Für Warnungen zu Bohnen und Pilzen sind haz2 und mush hinterlegt, für Isländisch Moos moss.
 - [Sortenkarten](../../native/TalCore/Inhalte/sort.json) verweisen über ihre Quellenkennung auf das [Quellenverzeichnis](../../native/TalCore/Inhalte/Quellen.json) oder mit der Vorsilbe flora auf die botanischen Belege. Die Preise und Zeiträume für [Obstbäume](../../native/TalCore/Orchard.cs) sind Spielwerte.

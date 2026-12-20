@@ -1,17 +1,17 @@
 # Registerprüfung · 1.5.0.0 · 2026-12-20
 
-[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...43ad2fadbf656b9f6f09a3cb90ed9082aae01e156c1adbf42bbed3bdc11054f2) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/638d8bfdb7f08743f760d7dd6f8b22b60cb9f5cc661c644774fa600276401d33) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.5.0.0.tsv)
+[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...6ef350e774e353a1f43c7b6b7e9819870e6592d9777d513bb980592d34e7f38b) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/87848ee63fad4455170d0fa6c6b68ead9d120f23abb456f3ba5e5f92c393eb0a) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.5.0.0.tsv)
 
-Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 553 C#-Dateien einschließlich Altbestand, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
+Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 570 C#-Dateien einschließlich Altbestand, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
 
 | Merkmal | 0.2.0.30 | 1.5.0.0 |
 |---|---:|---:|
-| Roslyn-Einträge | 4231 | 11763 |
-| Eigene Unterfunktions-IDs | 168 | 722 |
+| Roslyn-Einträge | 4231 | 11966 |
+| Eigene Unterfunktions-IDs | 168 | 728 |
 | Themen mit eigener Untergliederung | 59 | 92 |
 | Mehrdimensionale Prüfwerte je Unterfunktion | 13 | 13 |
 
-**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 32, Vorschau-Archiv 21, Zusammengeführt 16, geändert 938, neu 7660, verschoben und geändert 11, Überarbeitet 129. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
+**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 32, Vorschau-Archiv 21, Zusammengeführt 16, geändert 954, neu 7867, nicht zugeordnet 4, verschoben und geändert 11, Überarbeitet 129. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
 
 **Wortlautvergleich** · 187 normalisierte Gruppen. 89 mit gemeinsamer Zuständigkeit, 94 mit mehreren fachlichen Bezügen, 4 mit Nachfolgeregel. Davon 47 mit unterschiedlichen Altstatus. [Abgrenzung](docs/Hofgarten/Textgruppen.psv) und [Konfliktentscheidungen](docs/Hofgarten/Konflikte.psv) bewahren die Originale. Semantische Ähnlichkeit über verschiedene Formulierungen hinweg bleibt eine Fachprüfung.
 
@@ -19,9 +19,9 @@ Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spie
 
 | Typ | Methoden vorher / jetzt | Dateien | Höchster Verzweigungswert vorher / jetzt | Aktuelle Prüfstelle |
 |---|---:|---:|---:|---|
-| Hud | 396 / 1150 | 107 | 123 / 247 | [Tal.Hud.Info()](native/Tal/Planner.cs) |
-| Valley | 551 / 1960 | 136 | 95 / 241 | [Tal.Valley.ValidStaff()](native/TalCore/CrewWork.cs) |
-| Main | 113 / 206 | 21 | 45 / 129 | [Tal.Main.HandlePointer(InputEventMouseButton)](native/Tal/Main.cs) |
+| Hud | 396 / 1171 | 109 | 123 / 247 | [Tal.Hud.Info()](native/Tal/Planner.cs) |
+| Valley | 551 / 2007 | 139 | 95 / 241 | [Tal.Valley.ValidStaff()](native/TalCore/CrewWork.cs) |
+| Main | 113 / 207 | 22 | 45 / 129 | [Tal.Main.HandlePointer(InputEventMouseButton)](native/Tal/Main.cs) |
 
 Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Messwerkzeug. Roslyn zählt Verzweigungen und logische Operatoren nach [Structure.cs](native/Tools/Methoden/Structure.cs). Die Zuordnung der aktuellen Dateien gilt für beide Stände. Das Verfahren misst keine Entwicklungszeit.
 
@@ -40,6 +40,12 @@ Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Mess
 
 ## Befunde und Grenzen
 
+- [Kohlpause nach Kreuzblütlern](https://github.com/themakina/Bloom-Prosper/blob/87848ee63fad4455170d0fa6c6b68ead9d120f23abb456f3ba5e5f92c393eb0a/docs/Weitental2/Tests31/Sammlung1-Linux.txt) · [Spielcode 6ef350e774e3](https://github.com/themakina/Bloom-Prosper/commit/6ef350e774e353a1f43c7b6b7e9819870e6592d9777d513bb980592d34e7f38b). Romanesco und Brokkoli auf demselben Beet mit Hinweis, Ausweichbeet, Güteabzug und Ursache, Ölrettich und Phacelia zwischen zwei Kohlkulturen, Entfernen, Radieschen, Pausenende, fünf falsche Spielstände und das Beetfenster im Spiel. Windows und persönliche Abnahme offen.
+- [Gäste im Tal und Gästetag](https://github.com/themakina/Bloom-Prosper/blob/87848ee63fad4455170d0fa6c6b68ead9d120f23abb456f3ba5e5f92c393eb0a/docs/Weitental2/Tests31/Sammlung1-Linux.txt) · [Spielcode 6ef350e774e3](https://github.com/themakina/Bloom-Prosper/commit/6ef350e774e353a1f43c7b6b7e9819870e6592d9777d513bb980592d34e7f38b). Lohn ohne Gäste für alle Haushalte und Wochentage unverändert, 15 % je Rang, Ruhetage und Etat von 200 €, Rangaufstieg mit Meldung und Haushaltsbuch auf Hof 263, Gästetag für eine Nacht mit Laden und sieben abgewiesene Spielstände. Texte der Hofchronik und des Haushaltsbuchs im Client ohne Kürzung. Windows und persönliche Abnahme offen.
+- [Baugebühr für weitere Gewächshäuser und Schuppen](https://github.com/themakina/Bloom-Prosper/blob/87848ee63fad4455170d0fa6c6b68ead9d120f23abb456f3ba5e5f92c393eb0a/docs/Weitental2/Tests31/Sammlung1-Linux.txt) · [Spielcode 6ef350e774e3](https://github.com/themakina/Bloom-Prosper/commit/6ef350e774e353a1f43c7b6b7e9819870e6592d9777d513bb980592d34e7f38b). Gebühr ohne Hof, Direktbau, Eigenbau beim Abstecken mit Bauvergleich, mitzählende Baustelle, Versetzen, Erweiterung, Rückkauf und Abbau ohne Erstattung, fehlender Cent, andere Bauten und Laden auf Hof 263. Preisschutz mit zweitem Gewächshaus und zweitem Schuppen. Bauplan, Bauvergleich und Schaltflächen im Client ohne gekürzten Text. Windows und persönliche Abnahme offen.
+- [Jahreszeitenwechsel, Startbild, Titelbild, lesbare Texte und Sprechblase](https://github.com/themakina/Bloom-Prosper/blob/87848ee63fad4455170d0fa6c6b68ead9d120f23abb456f3ba5e5f92c393eb0a/docs/Weitental2/Tests31/Sammlung1-Linux.txt) · [Spielcode 6ef350e774e3](https://github.com/themakina/Bloom-Prosper/commit/6ef350e774e353a1f43c7b6b7e9819870e6592d9777d513bb980592d34e7f38b). Vier Wechsel im ersten Jahr mit Saisonware, Aufschlag und Fachmarkt ohne Buchung, Talbote mit eigener Zeile, Karte mit Weg zum Talboten, Laden ohne Wiederholung, Startbild aus der Projekteinstellung und Titelbild mit Hauptmenü bei stehender Zeit in drei Bildformaten, Zahl und Einheit im Umbruch, eigene Erklärungen beim Zeigen, Kompass in Worten, Zähltext in der Einzahl, freie Sprechblase und erstes Beet aus der Nähe im Lernweg. Windows und persönliche Abnahme offen.
+- [Korrekturen aus der Codeprüfung](https://github.com/themakina/Bloom-Prosper/blob/87848ee63fad4455170d0fa6c6b68ead9d120f23abb456f3ba5e5f92c393eb0a/docs/Weitental2/Tests31/Sammlung1-Linux.txt) · [Spielcode 6ef350e774e3](https://github.com/themakina/Bloom-Prosper/commit/6ef350e774e353a1f43c7b6b7e9819870e6592d9777d513bb980592d34e7f38b). Roden bucht die Saat sofort als Verlust, eine Neusaat am selben Tag trägt nach dem Laden nur ihre eigene Saat. Beetvergleich mit eigener Kürbislinie und korrigierter Blühplan nach verspäteter Aussaat speichern und laden wieder, der Blühplan unter Glas rechnet mit dem Wachstumstag Vorsprung. Windows offen.
+- [Wurmkiste und Sieb über der Schubkarre](https://github.com/themakina/Bloom-Prosper/blob/87848ee63fad4455170d0fa6c6b68ead9d120f23abb456f3ba5e5f92c393eb0a/docs/Weitental2/Tests31/Sammlung1-Linux.txt) · [Spielcode 6ef350e774e3](https://github.com/themakina/Bloom-Prosper/commit/6ef350e774e353a1f43c7b6b7e9819870e6592d9777d513bb980592d34e7f38b). Registerbeispiel mit 2 kg außerhalb der Karre, volle Karre nach 18 Siebgängen, Überfütterung und Futterpause bei gleicher Wurmzahl, elf abgelehnte Spielstände, Käufe, Siebgang, Kontrolle, Karton, Humusernte und Hausmodell im Client. Keine Aussage zu Windows oder persönlicher Spielabnahme.
 - [Belegte Arbeit im Gewächshaus](https://github.com/themakina/Bloom-Prosper/blob/638d8bfdb7f08743f760d7dd6f8b22b60cb9f5cc661c644774fa600276401d33/docs/Weitental2/Tests31/Glasbelegung-Linux.txt) · Wenn im Gewächshaus eine Gartenkraft eingeteilt ist, nennt das Menü die Person und ihre Aufgabe. Lüften, Schattieren und Einbauten werden nach Abschluss oder Abbruch wieder möglich. Linux ohne Bildausgabe.
 - [Fallobst, Küchenvorräte und Einzelwahl](https://github.com/themakina/Bloom-Prosper/blob/8e4f3badee4b0eb00bb03531782cdb5e05168d2aacfd3a382c4d041af2e61edc/docs/Weitental2/Tests31/Hofgriffe-Linux.txt) · Die Erntemenge bleibt beim Baumabbau nachvollziehbar. Vor dem Küchenabbau lässt sich der Verlust prüfen. Henkel und Untertasse öffnen die Karte des richtigen Gedecks. Linux ohne Bildausgabe.
 - [Saatbilder und Hofausbau](https://github.com/themakina/Bloom-Prosper/blob/2a63a752d7d312249970758ee0b24b391329e4b849b57f9768b5c90d0f373b30/docs/Weitental2/Tests31/Obsthain-Linux.txt) · Paprika und Cayenne-Chili tragen verschiedene Motive. Der Abgleich umfasst die Tagespreise, die Saattiefe, den Austrieb und das Fallobst im ausgebauten Hof. Linux ohne Bildausgabe.

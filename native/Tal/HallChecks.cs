@@ -108,7 +108,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
             Must(picture!=null&&picture!=fallback&&picture.GetWidth()>0&&seen.Add(picture)&&  // ↳ Die Bilder zweier Kulturen dürfen nicht auf dieselbe Vorlage zurückfallen.
                 picture==World.Centre.PrintedSeed("bulk."+seed.Key),"Eindeutiges Saatbild für "+seed.Key);  // ↳ Einzelportion und Sechserpack müssen dagegen zusammenpassen.
         }  // ↳ Bis hierher ist kein Einkauf erfolgt.
-        Must(seen.Count>=32&&Valley.RangeGoods.ContainsKey("paprika")&&Valley.RangeGoods.ContainsKey("chili"),"Alle 32 Kulturmotive einschließlich Paprika und Chili");  // ↳ Ein verkleinertes Sortiment darf die Prüfung nicht abkürzen.
+        Must(seen.Count>=35&&Valley.RangeGoods.ContainsKey("paprika")&&Valley.RangeGoods.ContainsKey("chili")&&Valley.RangeGoods.ContainsKey("phacelia"),"Alle 35 Kulturmotive einschließlich Paprika, Chili und der Gründüngung");  // ↳ Ein verkleinertes Sortiment darf die Prüfung nicht abkürzen.
         var pea=World.Centre.PrintedSeed("pea");decimal cash=V.F.Money;  // ↳ Hält Vorlage und Hofkasse für die Rückkehr fest.
         Open("shop");yield return 0;Hit("Fachmarkt");yield return 0;  // ↳ Wechselt über den Handel zu den Artikeln.
         var search=Ui.Widget<LineEdit>("retail.search");  // ↳ Nutzt dieselbe Suche wie beim Einkauf.
@@ -741,8 +741,15 @@ public partial class Main  // ↳ Definiert die Klasse Main
         GD.Print("OK REST 3D · fehlende Küche aus der Restliste planen, Einkauf und Guthaben unverändert");  // ↳ Gibt "OK REST 3D · fehlende Küche aus… aus
         phase="Saisonregal und Dorfeinkauf";  // ↳ Setzt phase auf "Saisonregal und Dorfeinkauf"
         {  // ↳ Beginn von HallChecks
-            var winter=Valley.Create(263);winter.F.Options.Length=7;winter.F.Money=500;  // ↳ Initialisiert winter mit Valley.Create(263)
-            while(winter.F.Season<3)Must(winter.Finish().Ok,"Tageswechsel");  // ↳ Wiederholt den Block, solange winter.F.Season<3
+            // Die Wünsche der Dorfrunde hängen am ganzen Sortiment. Neue Waren verschieben sie, deshalb nimmt die Probe
+            // ab Tal 263 den ersten Winter, in dem ein Haushalt etwas wünscht, das gerade Saison hat.
+            Valley winter=null!;  // ↳ Das gefundene Wintertal
+            for(uint seed=263;seed<463;seed++){  // ↳ Höchstens 200 Täler wie bei der Suche nach dem Kräuterwunsch
+                winter=Valley.Create(seed);winter.F.Options.Length=7;winter.F.Money=500;  // ↳ Kurze Jahreszeiten und genug Geld wie bisher
+                while(winter.F.Season<3)Must(winter.Finish().Ok,"Tageswechsel");  // ↳ Spielt bis zum Winter
+                var round=winter;  // ↳ Feste Kopie für die Abfrage der Wünsche
+                if(Enumerable.Range(0,Valley.VillageShoppingTimes.Length).SelectMany(i=>round.VillageVisit(i).Wanted).Any(round.InSeason))break;  // ↳ Ein Wunsch mit Saison genügt
+            }  // ↳ Ende der Suche
             LoadWorld(winter);Open("");yield return 0;  // ↳ Ruft LoadWorld mit winter auf
         }  // ↳ Ende von HallChecks
         {  // ↳ Beginn von HallChecks
@@ -774,7 +781,11 @@ public partial class Main  // ↳ Definiert die Klasse Main
         }  // ↳ Ende von HallChecks
         {  // ↳ Beginn von HallChecks
             // A household buys one of the two packs this round was planned for. The round drops that rack and goes on.
-            var spring=Valley.Create(263);spring.F.Money=1000;  // ↳ Initialisiert spring mit Valley.Create(263)
+            // Der Wunsch des ersten Haushalts hängt am ganzen Sortiment. Neue Kulturen verschieben ihn, deshalb sucht die Probe
+            // wie die Kernprobe ab Tal 263 das erste Tal, in dem er genau ein Kraut aus der Staudengärtnerei wünscht.
+            uint herbs=Enumerable.Range(263,200).Select(n=>(uint)n).First(seed=>  // ↳ Erstes Tal ab 263 mit genau einem Kräuterwunsch
+                Valley.Create(seed).VillageVisit(0) is (>=2,[var k])&&Valley.RangeGoods[k].Kind==SupplyKind.Kräuter);  // ↳ Haushalt ab Nummer 2, ein einziger Wunsch aus den Kräutern
+            var spring=Valley.Create(herbs);spring.F.Money=1000;  // ↳ Hof mit diesem Wunsch und genug Geld
             string key=spring.VillageVisit(0).Wanted[0];  // ↳ Initialisiert key mit spring.VillageVisit(0).Wanted[0]
             Must(spring.SaveBasket([new(key,2),new("pea",1)]).Ok,"Liste für zwei Regale");  // ↳ Prüft „Liste für zwei Regale“
             LoadWorld(spring);Open("");yield return 0;  // ↳ Ruft LoadWorld mit spring auf

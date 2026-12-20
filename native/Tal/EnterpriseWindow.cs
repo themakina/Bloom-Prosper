@@ -41,13 +41,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     static string SpanName(int days)=>days==1?"Heute":days+" Tage";  // ↳ SpanName liefert je nach days==1 entweder "Heute" oder days+" Tage"
     // Wrapped text that reports where the next line starts.
     int Paragraph(string text,float x,int y,float width,Color tone,int size,int step){  // ↳ Definiert Paragraph mit Rückgabetyp int
-        string row="";  // ↳ Initialisiert row mit ""
-        foreach(string word in text.Split(' ')){  // ↳ Verarbeitet jedes word aus text.Split(' ')
-            string next=row==""?word:row+" "+word;  // ↳ Initialisiert next mit je nach row=="" entweder word oder row+" "+word
-            if(Body.GetStringSize(next,fontSize:size).X>width&&row!=""){T(row,x,y,width,size,tone);y+=step;row=word;}  // ↳ Führt den Zweig aus, wenn Body.GetStringSize(next,fontSize:size)…
-            else row=next;  // ↳ Führt den Alternativzweig aus
-        }  // ↳ Ende von Schleife über text.Split(' ')
-        T(row,x,y,width,size,tone);  // ↳ Ruft T auf
+        var lines=Rows(text,width,size,true);  // ↳ Gemeinsamer Umbruch, Einheiten bleiben bei ihrer Zahl (BP-105.06).
+        for(int i=0;i<lines.Count;i++){T(lines[i],x,y,width,size,tone);if(i<lines.Count-1)y+=step;}  // ↳ Zeichnet die Zeilen untereinander.
         return y+step;  // ↳ Liefert y+step
     }  // ↳ Ende von Paragraph
     void SpanButtons(){  // ↳ Definiert die Aktion SpanButtons

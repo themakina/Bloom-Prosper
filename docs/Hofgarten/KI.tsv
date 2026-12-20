@@ -108,6 +108,7 @@ BP-116	Datenbasierte Mods	content	Bloom Content	Geplant	–
 BP-117	Bloom Simulation Lab und Benchmark	lab	Bloom Simulation Lab	Kein Modellauftrag	–
 BP-118	Native Windows-Ausgabe	development	Bloom Development Center	Kein Modellauftrag	–
 BP-118.01	Windows-Spiel starten und Verkauf fortsetzen	development	Bloom Development Center	Kein Modellauftrag	–
+BP-118.02	Startbild beim Programmstart	development	Bloom Development Center	Kein Modellauftrag	–
 BP-119	Legion 5 und RTX 5080	scale	Simulationslast	Kein Modellauftrag	–
 BP-120	Skalierung und Grafikbudget	scale	Simulationslast	Kein Modellauftrag	–
 BP-121	Dauerhafter Mechanik-Audit	register	Funktionsregister	Kein Modellauftrag	–
@@ -343,6 +344,7 @@ BP-138.02	Wissen suchen und vergleichen	interaction	Bedienung	Kein Modellauftrag
 BP-139.01	Produkt vom Suchtreffer bis ins Regal	interaction	Bedienung	Kein Modellauftrag	–
 BP-006.01	Spielbarer Sommergarten	engine	Bloom Engine	Kein Modellauftrag	–
 BP-006.02	Welt mit Zahl oder Text starten	engine	Bloom Engine	Kein Modellauftrag	–
+BP-006.03	Titelbild mit Hauptmenü beim Programmstart	engine	Bloom Engine	Kein Modellauftrag	–
 BP-021.06	Gartenterrasse bauen und umsetzen	engine	Bloom Engine	Kein Modellauftrag	–
 BP-021.07	Schiebetür am Gewächshaus	engine	Bloom Engine	Kein Modellauftrag	–
 BP-101.05	Möbel, Beschläge und Keramik	experience	Bloom Experience	Kein Modellauftrag	–
@@ -358,6 +360,7 @@ BP-105.02	Rollen und Zustände der Schaltflächen	interaction	Bedienung	Kein Mod
 BP-105.03	Werkzeugleiste, Navigation und eigene Zeichen	interaction	Bedienung	Kein Modellauftrag	–
 BP-105.04	Regelprüfung der Bedienelemente in drei Bildformaten	interaction	Bedienung	Kein Modellauftrag	–
 BP-105.05	Ruhige Fenster und Menüs	interaction	Bedienung	Kein Modellauftrag	–
+BP-105.06	Lesbare Texte beim Umbruch, Zählen und Zeigen	interaction	Bedienung	Kein Modellauftrag	–
 BP-131.02	Kosten, Wirkung, Sperre und Ausweg am Auslöser	interaction	Bedienung	Kein Modellauftrag	–
 BP-042.04	Grundwasser, Brunnenmenge und Wasserlieferung	resources	Bloom Resources	Kein Modellauftrag	–
 BP-066.01	Knappheit im Tal mit Preisaufschlag und Mehrbedarf	market	Bloom Market	Kein Modellauftrag	–
@@ -589,8 +592,8 @@ BP-038.27	Maisreihen durch zeitversetzte Blüte trennen	genetics	Bloom Genetics	
 BP-039.03	Perlitanteile in Anzuchtschalen vergleichen	research	Bloom Research	Geplant	–
 BP-039.04	Substratstruktur über mehrere Gießgänge prüfen	research	Bloom Research	Geplant	–
 BP-040.03	Freilandwerte im Hofatlas vergleichen	resources	Bloom Resources	Kein Modellauftrag	–
-BP-040.04	Romanesco in die Kohlpause einrechnen	resources	Bloom Resources	Geplant	–
-BP-040.05	Ölrettich vor einer Kohlkultur ersetzen	resources	Bloom Resources	Geplant	–
+BP-040.04	Romanesco in die Kohlpause einrechnen	resources	Bloom Resources	Kein Modellauftrag	–
+BP-040.05	Ölrettich vor einer Kohlkultur ersetzen	resources	Bloom Resources	Kein Modellauftrag	–
 BP-040.06	Kohlpausen nach Beetumbau erhalten	resources	Bloom Resources	Geplant	–
 BP-040.07	Bentonit auf sandige Teilflächen begrenzen	resources	Bloom Resources	Geplant	–
 BP-040.08	Bodenkruste nach der Reihenbreite bearbeiten	resources	Bloom Resources	Geplant	–
@@ -681,9 +684,9 @@ BP-047.08	Schlamm nur abschnittsweise absaugen	population	Bloom Population	Gepla
 BP-047.09	Warme Nächte mit Belüftung überbrücken	population	Bloom Population	Kein Modellauftrag	–
 BP-047.10	Gasaustausch unter der Eisdecke erhalten	population	Bloom Population	Kein Modellauftrag	–
 BP-047.11	Futter nach Wassertemperatur dosieren	population	Bloom Population	Kein Modellauftrag	–
-BP-048.03	Futterreste in der Wurmkiste prüfen	recycling	Reststoffe	Geplant	–
+BP-048.03	Futterreste in der Wurmkiste prüfen	recycling	Reststoffe	Kein Modellauftrag	–
 BP-048.04	Herbstlaub zwischen Winterquartier und Rotte aufteilen	recycling	Reststoffe	Geplant	–
-BP-048.05	Reifen Kompost direkt in die Schubkarre sieben	recycling	Reststoffe	Geplant	–
+BP-048.05	Reifen Kompost direkt in die Schubkarre sieben	recycling	Reststoffe	Kein Modellauftrag	–
 BP-050.04	Futter nach dem Verbrauch nachrutschen lassen	population	Bloom Population	Kein Modellauftrag	–
 BP-050.05	Geflügelauslauf zwischen Weideabschnitten wechseln	population	Bloom Population	Geplant	–
 BP-051.02	Belegte Brutnester vom Eiersammeln ausnehmen	population	Bloom Population	Kein Modellauftrag	–
@@ -759,6 +762,7 @@ BP-103.14	Regenschatten am Gebäude messen	climate	Bloom Atmosphere	Geplant	–
 BP-103.15	Bodentemperatur in Saattiefe prüfen	climate	Bloom Atmosphere	Kein Modellauftrag	–
 BP-103.16	Tauwetter durch Schneeräumen vorbereiten	climate	Bloom Atmosphere	Geplant	–
 BP-103.17	Lokale Vorhersagen gegen Messwerte prüfen	climate	Bloom Atmosphere	Kein Modellauftrag	–
+BP-103.18	Jahreszeitenwechsel im Tal ankündigen	climate	Bloom Atmosphere	Kein Modellauftrag	–
 BP-014.03	Eingang, Bewegungsfläche und Ausweg im Haus prüfen	objects	Bloom Objects	Geplant	–
 BP-014.04	Beckentreppe und Rückweg vor dem Bau prüfen	objects	Bloom Objects	Geplant	–
 BP-017.07	Umbau und Rückbau an zwei Räumen nachvollziehen	objects	Bloom Objects	Geplant	–
@@ -843,5 +847,7 @@ BP-094.09	Ein freiwilliges Vorhaben nach dem Hofaufbau anheften	relations	Bloom 
 BP-094.10	Einladung des Gasthauses nach der Dorfschau entscheiden	relations	Bloom Social	Kein Modellauftrag	–
 BP-094.11	Bezahlte Dorfrunden der eingeladenen Linie an zwei Tagen zählen	relations	Bloom Social	Kein Modellauftrag	–
 BP-094.12	Eigene Sorte auf der Speisekarte und in der Hofchronik erhalten	relations	Bloom Social	Kein Modellauftrag	–
+BP-094.13	Gäste im Tal mit steigendem Ansehen	households	Haushalte	Kein Modellauftrag	–
 BP-106.04	Voraussichtlichen Absatz und Überschuss im Saatplan vergleichen	space	Bloom Space	Kein Modellauftrag	–
 BP-014.05	Jedes Objekt am gewählten Bildpunkt platzieren und versetzen	objects	Bloom Objects	Kein Modellauftrag	–
+BP-014.06	Baugebühr für weitere Gewächshäuser und Schuppen	objects	Bloom Objects	Kein Modellauftrag	–

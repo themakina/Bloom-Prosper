@@ -67,7 +67,7 @@ public sealed partial class Game  // ↳ Definiert die Klasse Game
     public int Grade(Tile t)=>GradeWith(t,Impact(t).Grade);  // ↳ Grade liefert GradeWith(t,Impact(t).Grade)
     // Dieselbe Güte bei einem anderen Standorteinfluss, etwa ohne einen belegten Schaden. Keine Bestandsänderung.
     public int GradeWith(Tile t,int site)=>Math.Clamp(1-(t.Crop==""?0:Planting.For(t).GradePenalty)+(t.Feed?1:0)+(Rotation(t,t.Crop)?1:0)-Math.Min(t.Care,2)  // ↳ GradeWith liefert den begrenzten Wert aus (1-(t.Crop==""?0:Planting.For(t)…
-        -(S.Options.Nutrients&&t.Soil.Deficit?1:0)-(t.Exposure>=2?1:0)+site,0,2);  // ↳ Ergänzt die Argumente von Math.Clamp
+        -(S.Options.Nutrients&&t.Soil.Deficit?1:0)-(t.Exposure>=2?1:0)-CabbagePenalty(t)+site,0,2);  // ↳ Kohl aus einer Aussaat in der Kohlpause verliert zusätzlich eine Stufe.
     public string Advice(Tile t,string crop)=>Advice(t,crop,0);  // ↳ Advice liefert Advice(t,crop,0)
     public string Advice(Tile t,string crop,int density){  // ↳ Definiert Advice mit Rückgabetyp string
         var a=Book.Goods[crop];var soil=t.Soil;  // ↳ Initialisiert a mit Book.Goods[crop]
@@ -83,6 +83,8 @@ public sealed partial class Game  // ↳ Definiert die Klasse Game
         if(soil.K-present.K*remaining<n*future.K)low.Add("Kalium");  // ↳ Ergänzt "Kalium" in low, falls soil.K-present.K*remaining<n*future.K
         string last=t.Crop!=""?t.Crop:t.Last;  // ↳ Initialisiert last mit je nach t.Crop!="" entweder t.Crop oder t.Last
         string bonus=last!=""&&Book.Goods[last].Family!=a.Family?"Familienwechsel  ·  ":"";  // ↳ Initialisiert bonus mit je nach last!=""&&Book.Goods[last… entweder "Familienwechsel… oder ""
+        string pause=PauseAdvice(t,crop);  // ↳ Hinweis zur Kohlpause aus CropRotation.cs.
+        if(pause!="")bonus=pause+"  ·  "+(Cabbage(a)?"":bonus);  // ↳ Die Warnung steht vorn. Bei Kohl in der Pause hebt sie den Familienwechsel auf.
         return bonus+(!S.Options.Nutrients?"Bodenregel aus":low.Count==0?"Nährstoffe reichen":"Knapp: "+string.Join(", ",low));  // ↳ Liefert bonus+(!S.Options.Nutrients?"Bodenregel…
     }  // ↳ Ende von Advice
     void Work(int xp=1){S.Xp+=xp;if(S.Options.Health)S.Health=Math.Max(15,S.Health-1);}  // ↳ Definiert die Aktion Work
@@ -133,7 +135,7 @@ public sealed partial class Game  // ↳ Definiert die Klasse Game
             // cycle. A regular final harvest can still clear the stand.
             if(tool=="cutback")t.Round=Math.Min(t.Round,g.Cycles-1);  // ↳ Hält einen weiteren Austrieb auch nach dem letzten regulären Erntezyklus offen.
             if(t.Round<g.Cycles)t.Age=g.Days-g.Regrow;  // ↳ Setzt t.Age auf g.Days-g.Regrow, falls t.Round<g.Cycles
-            else{t.Density=t.SpotCount=0;t.Crop="";t.Age=0;t.Round=0;}  // ↳ Führt den Alternativzweig aus
+            else{Vacate(t);t.Density=t.SpotCount=0;t.Crop="";t.Age=0;t.Round=0;}  // ↳ Räumt das Beet. Ein Kreuzblütler mit langer Standzeit startet zuvor die Kohlpause.
             t.Water=t.Feed=t.Weed=t.Soil.Deficit=false;t.Care=0;t.Exposure=t.Ripening=0;  // ↳ Setzt t.Water auf t.Feed=t.Weed=t.Soil.Deficit=false
             return Yes($"+{units} {g.Name}  ·  {Book.Quality[q]}");  // ↳ Ruft Yes auf
         }  // ↳ Ende von Bedingung tool is "basket" or…
@@ -146,6 +148,7 @@ public sealed partial class Game  // ↳ Definiert die Klasse Game
             int portions=layout.WithSpots(job.SpotCount).Portions;  // ↳ Bucht nur die wirklich benötigten Portionen.
             if(S.Seeds[c]<portions)return No("Saatgut fehlt. Mit M zum Markt.");  // ↳ Meldet die Ablehnung „Saatgut fehlt. Mit M zum Markt.“, falls S.Seeds[c]<portions
             t.LocalBook=Book;t.Exposure=t.Ripening=0;S.Seeds[c]-=portions;t.Density=job.Density;t.SpotCount=job.SpotCount;S.Stats["sown"]++;t.Crop=c;t.Age=t.Round=0;  // ↳ Setzt t.LocalBook auf Book
+            t.CabbagePause=SownPause(t,c);  // ↳ Kohl merkt sich die bei der Aussaat noch offene Kohlpause.
             if(t.Plan==c)t.Plan="";  // ↳ Setzt t.Plan auf "", falls t.Plan==c
             Work();return Yes(Book.Goods[c].Name+" gesät");  // ↳ Ruft Work auf
         }  // ↳ Ende von Bedingung tool=="seed"

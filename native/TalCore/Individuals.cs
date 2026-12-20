@@ -150,7 +150,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 land.Litter[at]=ByteRange(land.Litter[at]+remaining/2);  // ↳ Frische Reste ergeben Streu und keinen sofortigen Humusbonus.
             }  // ↳ Die Fläche bleibt als Beet erhalten.
             F.Log.Events.Add($"Beet {t.Id} · {t.Definition.Name} vollständig abgestorben. Keine Ernte oder Saat. Das Beet ist wieder frei.");  // ↳ Auch am nächsten Morgen ist der Verlust erklärbar.
-        }else if(added>0)F.Log.Events.Add($"Beet {t.Id} · {added} Pflanzen abgestorben. Ursache und verbleibende Ernte unter Vegetation → Bestand.");  // ↳ Ergänzt $"Beet {t.Id} · {added} Pflanzen… in F.Log.Events, falls added>0
+        }else if(added>0)F.Log.Events.Add($"Beet {t.Id} · {(added==1?"1 Pflanze":$"{added} Pflanzen")} abgestorben. Ursache und verbleibende Ernte unter Vegetation → Bestand.");  // ↳ Ergänzt $"Beet {t.Id} · {added} Pflanzen… in F.Log.Events, falls added>0
         return dead;  // ↳ Liefert dead
     }  // ↳ Ende von DevelopShoots
 

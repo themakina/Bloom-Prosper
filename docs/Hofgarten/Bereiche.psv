@@ -18,7 +18,7 @@
 021 030 045|Client|native/Tal|Conservatory
 061|Client|native/Tal|Barrow
 014 017 021 018|Client|native/Tal|Bearings
-041|Client|native/Tal|BinModel CompostWindow
+041 048|Client|native/Tal|BinModel CompostWindow
 050 051 053|Client|native/Tal|BirdView Roost FlockWindow CoopGearWindow
 100 018 021|Client|native/Tal|CameraRig
 065 062 018|Client|native/Tal|CentreArchitecture CentreView MarketMotion Merchandise Pavilion Storefront
@@ -50,7 +50,7 @@
 047 018 021|Client|native/Tal|WaterLight
 047|Client|native/Tal|FishingWindow Waterfront
 064 133 134 136 065 070 094 066 038 043 044|Client|native/Tal|FreightWindow
-066 064|Client|native/Tal|BudgetBook
+066 064 094|Client|native/Tal|BudgetBook
 024 042|Client|native/Tal|GardenPanelRoute MorningPanel RouteBookWindow
 136 094 081 084 068 043 044 021 014 018|Client|native/Tal|GuideSheet
 140 017 030|Client|native/Tal|Handles
@@ -97,6 +97,7 @@
 003 117 018|Clienttest|native/Tal|Playthrough
 037|Clienttest|native/Tal|BotanyChecks
 014|Clienttest|native/Tal|BuildingChecks
+014 017 094|Clienttest|native/Tal|BuildFeeChecks
 014 015 016 017 030 031 134 135 021 101 068|Clienttest|native/Tal|FreeBuildChecks
 100|Clienttest|native/Tal|CameraChecks
 090 094|Clienttest|native/Tal|ChronicleChecks
@@ -136,6 +137,7 @@
 138|Kern|native/TalCore|DiscoverySearch
 014 018 021|Kern|native/TalCore|Footprint
 014|Kern|native/TalCore|Doorway Placement
+014 094 045 068|Kern|native/TalCore|BuildFees
 087 091|Kern|native/TalCore|Edition
 071 005 068 066|Kern|native/TalCore|FarmReview
 047|Kern|native/TalCore|Fishing
@@ -158,7 +160,8 @@
 136 138 094|Kern|native/TalCore|Walkthrough
 137|Kern|native/TalCore|Guidance Opportunities
 060 061|Kern|native/TalCore|Hauling
-066|Kern|native/TalCore|Households HouseholdBook PriceRoutes
+066 094|Kern|native/TalCore|Households HouseholdBook
+066|Kern|native/TalCore|PriceRoutes
 042 043 044 068|Kern|native/TalCore|Irrigation
 015 016 134 014|Kern|native/TalCore|LinearBuild
 063|Kern|native/TalCore|LotReview
@@ -174,7 +177,7 @@
 036 035|Katalog|native/TalCore|PlantAtlas Flora/*.psv Flora/*.json
 030|Kern|native/TalCore|PlotContour Shapes
 030 046|Kern|native/TalCore|FieldBrush
-041 066|Kern|native/TalCore|Recycling
+041 048 066|Kern|native/TalCore|Recycling
 067 088 066|Kern|native/TalCore|Requests
 004 056|Kern|native/TalCore|Rest
 031 065 066 106 136 091|Kern|native/TalCore|SeedDemand
@@ -188,6 +191,7 @@
 070 115 131|Kern|native/TalCore|Workshop
 033|Kern|native/TalCore|Zone
 014|Kerntest|native/TalTests|BearingTests PlacementTests
+014 094 122|Kerntest|native/TalTests|BuildFeeTests
 035 065 063 021|Kern|native/TalCore|Floristry
 035 065 063 115|Kerntest|native/TalTests|FloristryTests
 035 065 063|Client|native/Tal|FloristryWindow
@@ -204,6 +208,7 @@
 010|Kerntest|native/TalTests|ExpansionTests
 117|Kerntest|native/TalTests|FarmSeasons GardenYears LogisticsMatrix
 117 071 094|Kerntest|native/TalTests|BalanceTrials
+094 066 090|Kerntest|native/TalTests|GuestTests
 072 007|Kerntest|native/TalTests|FinanceTests
 072 090|Kerntest|native/TalTests|TakeoverTests
 047|Kerntest|native/TalTests|FishingTests
@@ -269,11 +274,22 @@
 103 032 091|Kerntest|native/TalTests|DownpourTests
 103 005 069 087|Kern|native/TalCore|WeatherStation
 103 005 087|Kerntest|native/TalTests|StationTests
+103 137 087 065 066|Kern|native/TalCore|SeasonNews
+103 137 087|Kerntest|native/TalTests|SeasonTests
+103 137 087 118|Clienttest|native/Tal|SeasonChecks
+118 105|Asset|native/Tal/Art|splash.png
+006 001 105 136|Client|native/Tal|TitleScreen
+006 105|Clienttest|native/Tal|TitleChecks
+105 087 106|Client|native/Tal|TextFlow
+105 106|Clienttest|native/Tal|LegibilityChecks
 103 087 105|Client|native/Tal|SkyPanel
 103 087 105|Clienttest|native/Tal|SkyChecks
 103 032 036 040|Kern|native/TalCore|SeedSoil
 103 032|Kerntest|native/TalTests|SeedSoilTests
 103 032 105|Clienttest|native/Tal|SoilChecks
+048 041 063|Kern|native/TalCore|WormBin
+048 041 061 068|Kerntest|native/TalTests|CompostKitTests
+048 041 061|Clienttest|native/Tal|CompostKitChecks
 045 103 021 046 071 025 115|Kern|native/TalCore|GlassVents
 045 103 046 025 115|Kerntest|native/TalTests|GlassTests
 045 103 021|Clienttest|native/Tal|GlassChecks
@@ -392,11 +408,14 @@
 071 068|Kerntest|native/TalTests|UpkeepTests
 066 071 106 115|Kern|native/TalCore|Deals
 066 106 115 071 079 031|Kerntest|native/TalTests|DealTests
-091|Kern|native/TalCore|BedCauses
+091 040|Kern|native/TalCore|BedCauses
 091 106 066 094 025 042 071|Kern|native/TalCore|FarmQuestions
 091|Kerntest|native/TalTests|CauseTests QuestionTests
 091 106|Client|native/Tal|CausesWindow QuestionsWindow
 091|Clienttest|native/Tal|CausesChecks QuestionChecks
+040 035 091|Kern|native/Core|CropRotation
+040 035 036 091|Kerntest|native/TalTests|RotationTests
+040 091|Clienttest|native/Tal|RotationChecks
 015 016 017 140|Kern|native/TalCore|CircularWalk FreeTrace
 015 016|Kern|native/TalCore|FenceTrace
 015 016 017 140|Client|native/Tal|FreeLanes

@@ -100,6 +100,7 @@ public sealed class State  // ↳ Definiert die Klasse State
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public SupplyDeal? Deal;  // ↳ Legt Deal vom Typ SupplyDeal? an
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public CropCover? Cover;  // ↳ Legt Cover vom Typ CropCover? an
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public HouseholdBook? Budgets;  // ↳ Legt Budgets vom Typ HouseholdBook? an
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public GuestDay? GuestDay;  // ↳ Gästetag für den heutigen Abend, fehlt ohne Entscheidung einer Spielleitung (BP-094.13).
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public SettlementBook? Settlement;  // ↳ Bewahrt Baugrenze und belegte Einzüge ohne zusätzliche Handelshaushalte.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public InspectionBook? Inspections;  // ↳ Legt Inspections vom Typ InspectionBook? an
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public Guidance? Guide;  // ↳ Legt Guide vom Typ Guidance? an
@@ -372,7 +373,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         var obj=new Site(old?.Id??F.Next,kind,at,dir,0){Extension=old?.Extension??extension,Pavers=old?.Pavers??false,Skew=old?.Skew??0,Pivot=old?.Pivot,ExtraRows=old?.ExtraRows??0};  // ↳ Ermittelt obj für Build.
         return BuildSite(obj,moving);  // ↳ Liefert BuildSite(obj,moving)
     }  // ↳ Ende von Build
-    public decimal BuildCost(Site proposed,int moving)=>moving==0?(proposed.Kind=="lamp"&&InStore("lamp")>0||proposed.Kind=="apple"&&SaplingReady(proposed)?0:proposed.Price):  // ↳ BuildCost liefert je nach moving==0 entweder (proposed.Kind=… oder Math.Max(0…
+    public decimal BuildCost(Site proposed,int moving)=>moving==0?(proposed.Kind=="lamp"&&InStore("lamp")>0||proposed.Kind=="apple"&&SaplingReady(proposed)?0:proposed.Price+BuildFee(proposed.Kind)):  // ↳ Ein neues Gewächshaus oder ein neuer Schuppen enthält die Baugebühr (BuildFees.cs), Versetzen und Erweitern nicht.
         Math.Max(0,proposed.Price-(By(moving)?.Price??0));  // ↳ Ruft Math.Max auf
     public Result BuildSite(Site design,int moving=0){  // ↳ Definiert BuildSite mit Rückgabetyp Result
         if(Busy)return No("Schließe zuerst die laufenden Arbeiten ab.");  // ↳ Meldet die Ablehnung „Schließe zuerst die laufenden Arbeiten ab.“, falls Busy

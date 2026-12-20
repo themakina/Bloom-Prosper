@@ -21,6 +21,8 @@ public sealed record ContentCard(string Id,string Name,string Section,string[] L
 {  // ↳ Beginn von ContentCard
     public ImplementSpec? Implement {get;init;}  // ↳ Definiert die Eigenschaft Implement vom Typ ImplementSpec?
     public BuildingPack? Component {get;init;}  // ↳ Definiert die Eigenschaft Component vom Typ BuildingPack?
+    public SieveSpec? Sieve {get;init;}  // ↳ Durchwurfsieb über der Schubkarre, nur werk.sieb (BP-048.05)
+    public WormSpec? Worms {get;init;}  // ↳ Wurmkiste am Komposter, nur modul.wurm (BP-048.03)
     public string Category {get;internal set;}="";  // ↳ Definiert die Eigenschaft Category vom Typ string
     public string Visual {get;internal set;}="";  // ↳ Definiert die Eigenschaft Visual vom Typ string
     public string[] Dependencies {get;internal set;}=[];  // ↳ Definiert die Eigenschaft Dependencies vom Typ string[]
@@ -115,6 +117,10 @@ public sealed class BloomContent  // ↳ Definiert die Klasse BloomContent
                     e.Evidence="native/TalTests/LogisticsTests.cs · "+e.Name;  // ↳ Setzt e.Evidence auf "native/TalTests/LogisticsTests.cs · "+e…
                     e.Status=[..e.Status,Stages[7]];  // ↳ Setzt e.Status auf [..e.Status,Stages[7]]
                 }  // ↳ Ende von Bedingung Candidate==null&&e.Id is "dienst…
+                if(Candidate==null&&e.Id is "werk.sieb" or "modul.wurm"){  // ↳ Sieb und Wurmkiste haben eine eigene Kernprobe.
+                    e.Evidence="native/TalTests/CompostKitTests.cs · "+e.Name;  // ↳ Kauf, Arbeiten, Nachtlauf und Speicherstand
+                    e.Status=[..e.Status,Stages[7]];  // ↳ Testbeleg ohne weitere Freigabestufen
+                }  // ↳ Ende der Zuordnung zur Kompostprobe
                 if(e.Id is "bau.border" or "netz.lantern"){e.Visual="WorldView · "+e.Key;e.Status=[Stages[1],Stages[5]];}  // ↳ Führt den Zweig aus, wenn e.Id is "bau.border" or "netz.lantern"
                 if(e.Visual==""&&e.Status.Length==0)e.Status=[Stages[1]];  // ↳ Setzt e.Status auf [Stages[1]], falls e.Visual==""&&e.Status.Length==0
                 if(e.Playable&&Candidate==null&&e.Id is "sort.discovery" or "sort.grieve" or "sort.cox" or "sort.bramley"  // ↳ Führt den Zweig aus, wenn e.Playable&&Candidate==null&&e.Id is…
@@ -164,7 +170,7 @@ public sealed class BloomContent  // ↳ Definiert die Klasse BloomContent
     void Configure(ContentGroup g,ContentCard e){  // ↳ Definiert die Aktion Configure
         bool Hue(string s)=>Regex.IsMatch(s,"^[a-f0-9]{6}$");  // ↳ Definiert die lokale Funktion Hue
         bool Port(string t)=>t is "Kat1" or "Kat2" or "Pritsche";  // ↳ Definiert die lokale Funktion Port
-        Check(new object?[]{e.Orchard,e.Container,e.Cooking,e.Machine,e.Attachment,e.Cooling,e.Recycling,e.Component,e.Implement}.Count(p=>p!=null)<=1,e.Id);  // ↳ Prüft new object?[]{e.Orchard,e…
+        Check(new object?[]{e.Orchard,e.Container,e.Cooking,e.Machine,e.Attachment,e.Cooling,e.Recycling,e.Component,e.Implement,e.Sieve,e.Worms}.Count(p=>p!=null)<=1,e.Id);  // ↳ Höchstens ein Spielprofil je Karte, auch für Sieb und Wurmkiste.
         if(e.Implement is {} tool){  // ↳ Führt den Zweig aus, wenn e.Implement is {} tool
             Check(g.Id=="werk"&&Price(tool.Price)&&tool.Grams is >0 and <7000&&tool.Millilitres is >0 and <10000&&  // ↳ Prüft g.Id=="werk"&&Price(tool.Price…
                 tool.Percent is >0 and <=75&&tool.Action is "hoe" or "pick" or "sow" or "weed" or "harvest" or "feed" or "plant" or "mount" or "water" or "prune"  // ↳ Bisherige Handgriffe.
@@ -178,9 +184,20 @@ public sealed class BloomContent  // ↳ Definiert die Klasse BloomContent
         if(e.Recycling is {} bin){  // ↳ Führt den Zweig aus, wenn e.Recycling is {} bin
             Check(e.Id=="mittel.kompost"&&Price(bin.Price)&&bin.Portions is >=2 and <=8&&bin.Capacity>=bin.Portions&&  // ↳ Prüft e.Id=="mittel.kompost"&&Price…
                 bin.Capacity<=32&&bin.Water is >=1 and <=8&&bin.Maturity is >=2 and <=28&&  // ↳ Verknüpft die Teilausdrücke mit <=
+                bin.Fines is >=1000 and <=20000&&bin.Wood>=100&&bin.Wood*2<=bin.Fines&&bin.Fines<=Valley.CartLimit&&  // ↳ Ein reifer Ansatz passt in eine leere Karre, Holz höchstens halb so viel wie Feinanteil.
                 e.Links.Contains("bau.hut")&&e.Links.Contains("netz.well"),e.Id);  // ↳ Sucht "bau.hut" in e.Links
             e.Dependencies=["bau.hut","netz.well"];  // ↳ Setzt e.Dependencies auf ["bau.hut","netz.well"]
             Live(e,"Recycling · Komposter");  // ↳ Ruft Live auf
+        }else if(e.Sieve is {} sieve){  // ↳ Durchwurfsieb für die Kompostecke
+            Check(e.Id=="werk.sieb"&&Price(sieve.Price)&&sieve.Mesh is >=5 and <=30&&e.Links.Contains("mittel.kompost"),e.Id);  // ↳ Preis, Maschenweite und Bezug zum Kompost
+            e.Dependencies=["mittel.kompost"];  // ↳ Das Sieb wird am Komposter gekauft.
+            Live(e,"Recycling · Durchwurfsieb über der Schubkarre");  // ↳ Im Spiel als Zubehör des Komposters
+        }else if(e.Worms is {} worms){  // ↳ Wurmkiste für die Kompostecke
+            Check(e.Id=="modul.wurm"&&Price(worms.Price)&&worms.Worms is >=250 and <=4000&&worms.Appetite is >=50 and <=1000&&  // ↳ Preis, Besatz und Tagesration
+                worms.Residue is >=100 and <=2000&&worms.Humus is >=10 and <=60&&worms.Portion is >=250 and <=4000&&  // ↳ Gramm je Rest, Humusanteil und Gramm je Gabe
+                e.Links.Contains("mittel.kompost")&&e.Links.Contains("wild.wurm"),e.Id);  // ↳ Bezug zu Kompost und Regenwurm
+            e.Dependencies=["mittel.kompost"];  // ↳ Die Würmer fressen aus der Sammelbox des Komposters.
+            Live(e,"Recycling · Wurmkiste am Komposter");  // ↳ Im Spiel neben dem Komposter
         }else if(e.Cooling is {} unit){  // ↳ Ende von Bedingung e.Recycling is {} bin
             Check(e.Id=="modul.kalt"&&ValidCooling(unit)&&e.Links.Contains("bau.shed")&&  // ↳ Nur die Kühlzelle liefert das gemeinsame Betriebsprofil.
                 e.Links.Contains("netz.pv")&&e.Links.Contains("netz.akku"),e.Id);  // ↳ Beide Ausbauten müssen vom Schuppenmodul aus erreichbar sein.

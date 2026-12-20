@@ -397,7 +397,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 else Capitalise(account,"ausstattung","",cost);  // ↳ Führt den Alternativzweig aus
                 break;  // ↳ Verlässt den aktuellen Fall oder die Schleife
             case "Ausrüstung" or "Ausbau":  // ↳ Ergänzt die Deklaration von Fallunterscheidung für account
-                Capitalise(account,"geraet",item switch{"bag"=>"Erntekorb","barrow"=>"Schubkarre","rod"=>"Angel","station"=>"Wetterstation","aerator"=>"Teichbelüfter","deicer"=>"Eisfreihalter","vent"=>"Fensteröffner","shade"=>"Schattiergewebe",_=>KitchenToolName(item)??"Ausrüstung"},cost,  // ↳ Korb, Karre, Angel, Wetterstation, Teichgeräte, Fensteröffner, Schattiergewebe und Küchenzubehör erscheinen mit eigenem Namen unter den Anlagen.
+                Capitalise(account,"geraet",item switch{"bag"=>"Erntekorb","barrow"=>"Schubkarre","rod"=>"Angel","station"=>"Wetterstation","aerator"=>"Teichbelüfter","deicer"=>"Eisfreihalter","vent"=>"Fensteröffner","shade"=>"Schattiergewebe",  // ↳ Korb, Karre, Angel, Wetterstation, Teichgeräte, Glasgeräte und Küchenzubehör erscheinen mit eigenem Namen unter den Anlagen.
+                    "sieve"=>"Durchwurfsieb","worms"=>"Wurmkiste",_=>KitchenToolName(item)??"Ausrüstung"},cost,  // ↳ Sieb und Wurmkiste der Kompostecke (BP-048.05, BP-048.03) ebenso.
                     item is "aerator" or "deicer"?paySite:0);  // ↳ Teichgeräte gehören zum Teich und gehen beim Abbau mit ab.
                 break;  // ↳ Verlässt den aktuellen Fall oder die Schleife
             case "Grundstücke":Capitalise(account,"land","Grundstück",cost);break;  // ↳ Behandelt den Wert "Grundstücke"
@@ -558,6 +559,9 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 break;  // ↳ Verlässt den aktuellen Fall oder die Schleife
             case "fish_give":  // ↳ Behandelt den Wert "fish_give"
                 if(result.Ok)ScrapCentre(j.Id);  // ↳ Ruft ScrapCentre mit j.Id auf, falls result.Ok
+                break;  // ↳ Verlässt den aktuellen Fall oder die Schleife
+            case "uproot":  // ↳ Kultur entfernen: Saat, Kompost und Lohn der gerodeten Kultur sind sofort ihr Verlust.
+                if(result.Ok)ScrapCentre(j.Id);  // ↳ Wie in der Nacht, nur sofort; eine neue Aussaat am selben Tag beginnt mit leerer Kostenstelle.
                 break;  // ↳ Verlässt den aktuellen Fall oder die Schleife
             case "cook":  // ↳ Behandelt den Wert "cook"
                 if(F.Kitchen.Count>batches){  // ↳ Führt den Zweig aus, wenn F.Kitchen.Count>batches

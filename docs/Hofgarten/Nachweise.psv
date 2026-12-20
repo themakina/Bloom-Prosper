@@ -344,6 +344,9 @@ fallobstverderb31|TalCore/Windfall.cs|TalTests/WindfallTests.cs|Fallobstkern|OK 
 rollsammler31|TalCore/Windfall.cs|TalTests/WindfallTests.cs|Fallobstkern|OK FALLOBST ROLLSAMMLER ·|Roller
 fallobststand31|TalCore/Windfall.cs|TalTests/WindfallTests.cs|Fallobstkern|OK FALLOBST STAND ·|Store
 auflesen31|Tal/OrchardTree.cs|Tal/WindfallChecks.cs|Fallobstspiel|OK AUFLESEN ·|WindfallChecks
+kompostsieb31|TalCore/Recycling.cs|TalTests/CompostKitTests.cs|Kompostkern|OK KOMPOSTSIEB ·|Sieve
+wurmkiste31|TalCore/WormBin.cs|TalTests/CompostKitTests.cs|Kompostkern|OK WURMKISTE ·|Worms
+kompostecke31|Tal/CompostWindow.cs|Tal/CompostKitChecks.cs|Kompostspiel|OK KOMPOSTECKE SPIEL ·|CompostKitChecks
 frostbluete31|TalCore/Orchard.cs|TalTests/FrostTests.cs|Kettenkern|OK SPÄTFROST BLÜTEN ·|Blossoms
 frostmarkt31|TalCore/FrostSpell.cs|TalTests/FrostTests.cs|Kettenkern|OK SPÄTFROST MARKT ·|Market
 frostjahre31|TalCore/FrostSpell.cs|TalTests/ChainTests.cs|Kettenkern|OK SPÄTFROST JAHRE ·|Years
@@ -500,6 +503,7 @@ arbeitslohn31|TalCore/Enterprise.cs|TalTests/EnterpriseTests.cs|Betriebkern|OK K
 lohnzehntage31|TalCore/Enterprise.cs|TalTests/EnterpriseTests.cs|Betriebkern|OK KOSTENRECHNUNG ZEHN TAGE ·|StaffDays
 lagerkosten31|TalCore/Enterprise.cs|TalTests/EnterpriseTests.cs|Betriebkern|OK KOSTENRECHNUNG LAGER ·|Storage
 kuechenkosten31|TalCore/Enterprise.cs|TalTests/EnterpriseTests.cs|Betriebkern|OK KOSTENRECHNUNG KÜCHE ·|Kitchen
+rodenkosten|TalCore/Enterprise.cs|TalTests/EnterpriseTests.cs|Betriebkern|OK KOSTENSTELLE NACH RODEN ·|Uproot
 stallkosten31|TalCore/Enterprise.cs|TalTests/EnterpriseTests.cs|Betriebkern|OK KOSTENRECHNUNG STALL ·|Eggs
 kreislauf31|TalCore/Statements.cs|TalTests/EnterpriseTests.cs|Betriebkern|OK KOSTENRECHNUNG KREISLAUF ·|Cycle
 betriebfenster31|Tal/EnterpriseWindow.cs|Tal/EnterpriseChecks.cs|Betriebspiel|OK KOSTENRECHNUNG FENSTER ·|EnterpriseChecks
@@ -1129,6 +1133,19 @@ einstreu|TalCore/CoopGear.cs|TalTests/CoopGearTests.cs|Stallkern|OK Einstreu ·|
 brutnest|TalCore/CoopGear.cs|TalTests/CoopGearTests.cs|Stallkern|OK Brutnest ·|Nest
 stallausstattung|TalCore/CoopGear.cs|TalTests/CoopGearTests.cs|Stallkern|OK Stallausstattung ·|Tampered
 stallpflege|Tal/CoopGearWindow.cs|Tal/CoopGearChecks.cs|Stallspiel|OK STALLPFLEGE ·|CoopGearChecks
+kohlpause|Core/CropRotation.cs|TalTests/RotationTests.cs|Kohlpausekern|OK KOHLPAUSE ·|Run
+kohlpausespiel|TalCore/BedCauses.cs|Tal/RotationChecks.cs|Kohlpausespiel|OK KOHLPAUSE IM SPIEL ·|RotationChecks
+gaeste31|TalCore/Households.cs|TalTests/GuestTests.cs|Gaestekern|OK GÄSTE IM TAL ·|Run
+gaestespiel31|Tal/ChronicleWindow.cs|Tal/ShowChecks.cs|Gaestespiel|OK GÄSTE IM TAL SEITE ·|ShowChecks
+baugebuehr31|TalCore/BuildFees.cs|TalTests/BuildFeeTests.cs|Baugebuehrkern|OK BAUGEBÜHR ·|Run
+baugebuehrspiel31|Tal/Planner.cs|Tal/BuildFeeChecks.cs|Baugebuehrspiel|OK BAUGEBÜHR IM SPIEL ·|BuildFeeChecks
+jahreszeit31|TalCore/SeasonNews.cs|TalTests/SeasonTests.cs|Jahreszeitkern|OK JAHRESZEIT ·|Run
+jahreszeitspiel31|Tal/BulletinCard.cs|Tal/SeasonChecks.cs|Jahreszeitspiel|OK JAHRESZEIT KARTE ·|SeasonChecks
+startbild31|Tal/project.godot|Tal/SeasonChecks.cs|Startbildspiel|OK STARTBILD ·|SeasonChecks
+titel31|Tal/TitleScreen.cs|Tal/TitleChecks.cs|Titelspiel|OK TITELBILD ·|TitleChecks
+lesbar31|Tal/TextFlow.cs|Tal/LegibilityChecks.cs|Lesbarspiel|OK LESBARKEIT ·|LegibilityChecks
+sprechblase31|Tal/StartGuide.cs|Tal/StartChecks.cs|Sprechblasespiel|OK SPRECHBLASE ·|StartChecks
+erstesbeet31|Tal/StartGuide.cs|Tal/StartChecks.cs|Erstesbeetspiel|OK ERSTES BEET NAH ·|StartChecks
 mobellager|TalCore/ChairFinish.cs|TalTests/ChairFinishTests.cs|Moebellagerkern|OK MÖBELLAGER ·|FurnitureStorage
 mobellager3d|Tal/Planner.cs|Tal/ChairChecks.cs|Moebellagerspiel|OK MÖBELLAGER 3D ·|FurnitureStorageChecks
 schlussbilanz|TalCore/Financing.cs|TalTests/FinanceTests.cs|Schlussbilanzkern|OK SCHLUSSBILANZ ·|Closure

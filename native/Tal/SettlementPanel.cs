@@ -123,7 +123,7 @@ public partial class Hud
             hint:"Obergrenze im Marktviertel. Auch bei einer Senkung bleibt jedes bewohnte Haus erhalten.");  // ↳ Die Vorschau verändert kein Grundstück.
         Button(Left,566,169,36,"Baustopp",()=>plannedHomes=s.Homes,size:16,control:"Wohnplätze sperren");  // ↳ Die Grenze auf die heutige Einwohnerschaft setzen.
         Button(Left+177,566,170,36,"Ganzes Viertel",()=>plannedHomes=16,size:16);  // ↳ Die Nachfrage entscheidet weiterhin über jeden Zuzug.
-        T(plannedHomes<=s.Homes?"Kein Zuzug   ·   Alle Häuser bleiben.":$"Noch {plannedHomes-s.Homes} Plätze frei   ·   aktuell {s.Zoned} erlaubt",Left,624,Span,16,Green);  // ↳ Freie Plätze und tatsächlich wirksame Grenze unterscheiden.
+        T(plannedHomes<=s.Homes?"Kein Zuzug   ·   Alle Häuser bleiben.":$"Noch {Many(plannedHomes-s.Homes,"Platz","Plätze")} frei   ·   aktuell {s.Zoned} erlaubt",Left,624,Span,16,Green);  // ↳ Freie Plätze und tatsächlich wirksame Grenze unterscheiden.
         Button(Left,645,104,39,"Zeigen",SeeQuarter,size:16,control:"Viertel zeigen");  // ↳ Ohne Bau oder Wegauftrag zurück zum Überblick.
         Button(Left+112,645,235,39,"Ausweisung bestätigen",()=>App.Act(V.ZoneHomes(plannedHomes)),  // ↳ Der Kern validiert den Entwurf erneut.
             blocked:plannedHomes==s.Zoned?"Diese Grenze gilt bereits.":null,primary:true,size:16);  // ↳ Kein doppelter Auftrag.

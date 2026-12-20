@@ -479,7 +479,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         bool crew=V.Shift;  // ↳ Initialisiert crew mit V.Shift
         if(crew){  // ↳ Führt den Zweig aus, wenn crew
             bool free=S.Trips<4&&V.Helper.Jobs.Count==0&&V.Helper.Next==null;  // ↳ Initialisiert free mit S.Trips<4&&V.Helper.Jobs.Count==0&&V…
-            Button(Left+172,590,175,42,$"Mira · {4-S.Trips} Wege",()=>{  // ↳ Bietet „Rückgabe mit Mira“ als Aktion an
+            Button(Left+172,590,175,42,"Mira · "+Many(4-S.Trips,"Weg","Wege"),()=>{  // ↳ Bietet „Rückgabe mit Mira“ als Aktion an
                 if(App.Act(V.StartReturn(offer!,true),true)){returnDesk=false;returnPick.Clear();View.Track(V.Helper);}  // ↳ Führt den Zweig aus, wenn App.Act(V.StartReturn(offer!,true),true)
             },false,free&&offer is {Block:""},size:15,control:"Rückgabe mit Mira",  // ↳ Ende von anonyme Funktion
                 advice:offer is not {Block:""}?block:free?"Mira bringt die Ware in der gebuchten Schicht zum Markt.":"Kein Weg in dieser Schicht frei.");  // ↳ Übergibt offer is not {Block:""}?block:free?"Mira…

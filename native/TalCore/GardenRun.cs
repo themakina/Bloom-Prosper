@@ -292,7 +292,7 @@ public sealed class GardenRun  // ↳ Definiert die Klasse GardenRun
         if(preview.FirstOrDefault(s=>s.WaterBlock!=null)?.WaterBlock is {} block)return Result.No(block+". Menge oder Reihenfolge ändern.");  // ↳ Eine unmögliche Gabe darf keinen wirksamen Auftrag ersetzen.
         // No assignment to Work, Next, Alpha or Road. An active head cannot have moved.
         target.SetGardenRoute(plan);  // ↳ Ruft target.SetGardenRoute mit plan auf
-        return Result.Yes(plan.Count==0?"Offene Gartenarbeiten verworfen.":$"Gartenarbeit geplant   ·   {plan.Count} Aufträge");  // ↳ Liefert Result.Yes(plan.Count==0?"Offene…
+        return Result.Yes(plan.Count==0?"Offene Gartenarbeiten verworfen.":$"Gartenarbeit geplant   ·   {(plan.Count==1?"1 Auftrag":$"{plan.Count} Aufträge")}");  // ↳ Liefert Result.Yes(plan.Count==0?"Offene…
     }  // ↳ Ende von Apply
 }  // ↳ Ende von GardenRun
 

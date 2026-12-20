@@ -133,7 +133,7 @@ public static class SeedSoilTests  // ↳ Bündelt die Proben der Bodentemperatu
         v=Reload(v);  // ↳ Speicherstand mit zwei Messungen.
         Check(v.SoilLog!.Log.Count==2&&v.SoilLog.Log[0]==cold&&v.SoilLog.Log[1]==noon,"Messungen nach dem Laden");  // ↳ Einträge unverändert.
         Check(v.Finish().Ok&&Plan(v,bed,"tomato") is {Verdict:SoilVerdict.Stale,Facts:"Zuletzt an Tag 1 gemessen.",Advice:"Morgens vor 9 Uhr am Beet messen."},"Veraltete Messung");  // ↳ Neuer Tag, neue Messung.
-        Check(Plan(v,bed,"radish") is {Verdict:SoilVerdict.Hardy,Facts:"Radieschen verträgt kühlen Boden ohne Kälte.",Advice:"Keine Messung nötig.",Cold:false},"Kältefeste Kultur");  // ↳ Nur Auskunft.
+        Check(Plan(v,bed,"radish") is {Verdict:SoilVerdict.Hardy,Facts:"Radieschen verträgt kühlen Boden.",Advice:"Keine Messung nötig.",Cold:false},"Kältefeste Kultur");  // ↳ Nur Auskunft.
 
         // Gewächshaus: Glas schützt die Keimung, dort gibt es weder Messung noch Kälte durch den Boden.
         Check(v.Build("glass",new(4,4)).Ok,"Gewächshaus");Work(v,Result.Yes(""));  // ↳ Baut ein Gewächshausbeet.

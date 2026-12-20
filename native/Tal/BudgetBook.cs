@@ -49,13 +49,17 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     // etwa mit Lieblingswaren, Vertrauen, Kundenbuch, Schausiegel und Schwerpunkt zugleich, rückt sie
     // nach oben, statt unten aus dem Fenster zu laufen. Text und Höhe gelten bis zur nächsten Spielminute.
     internal float DoorTop(string text){  // ↳ Definiert DoorTop mit Rückgabetyp float
-        int lines=1;string line="";  // ↳ Initialisiert lines mit 1
-        foreach(var word in text.Split(' ')){  // ↳ Verarbeitet jedes word aus text.Split(' ')
-            string next=line==""?word:line+" "+word;  // ↳ Initialisiert next mit je nach line=="" entweder word oder line+" "+word
-            if(Body.GetStringSize(next,fontSize:14).X>578&&line!=""){lines++;line=word;}else line=next;  // ↳ Führt den Zweig aus, wenn Body.GetStringSize(next,fontSize:14)…
-        }  // ↳ Ende von Schleife über text.Split(' ')
+        int lines=Rows(text,578,14,true).Count;  // ↳ Dieselben Zeilen wie Hint beim Zeichnen (BP-105.06).
         return DoorBottom-DoorLine*Math.Max(0,lines-DoorLines);  // ↳ Liefert DoorBottom-DoorLine*Math.Max(0…
     }  // ↳ Ende von DoorTop
+    // Gäste im Tal (BP-094.13): Die Erklärung unter einer vollen Woche bleibt mit Gästetag in drei Zeilen über dem
+    // Aufschlag an der Haustür. Gemessen mit den größten Beträgen und einem Anlass von 24 Zeichen.
+    internal string BudgetMisfit(){  // ↳ Liefert den Text, der nicht passt, sonst "".
+        decimal most=Valley.OutsideCap(Valley.MostGuests,Valley.GuestDayMost);  // ↳ Höchster Lohn von auswärts mit Gästen und Gästetag.
+        var week=new BudgetDay(7,3,0m,7*12m,5*most,999.99m,999.99m);  // ↳ Volle Woche mit fünf Lohntagen und dreistelligen Ausgaben.
+        string text=Valley.BudgetSentence(week,new PaySlip(1,0m,12m,most,Valley.MostGuests,Valley.GuestDayMost),most-39.50m,"Erntedankfest im Dorftal");  // ↳ Längster Anlass.
+        return Wrapped(text,578,15,4)>3?text:"";  // ↳ Vier Zeilen reichen bis an den Aufschlag an der Haustür.
+    }  // ↳ Ende von BudgetMisfit
     (string Text,float Top) ShownDoor(int id){  // ↳ Definiert ShownDoor mit Rückgabetyp (string Text,float Top)
         ShownDemand();  // ↳ Ruft ShownDemand auf
         if(doorShown.Household!=id){string text=V.ExplainDoor(id);doorShown=(id,text,DoorTop(text));}  // ↳ Führt den Zweig aus, wenn doorShown.Household!=id

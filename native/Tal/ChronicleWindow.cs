@@ -203,7 +203,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         else if(chronicleTab==ShowTab&&V.InnLetters.Count>0&&innLine==0){  // ↳ Der übliche Zugang zu allen Briefen bleibt erhalten.
             var letter=V.InnLetters.LastOrDefault(x=>x.Pending)??V.InnLetters[^1];  // ↳ Eine offene Einladung hat beim Einstieg Vorrang.
             Button(178,663,300,42,letter.Pending?"Einladung vom Gasthaus":"Gasthaus · Einladungen",()=>{showLot=0;SelectInn(letter.Line);},dark:true,size:16,control:"Gasthausbriefe");  // ↳ Bietet die Briefe im bestehenden Schaufenster an.
-        }else Hint("Ansehen bringt kein Geld und stellt keine Aufgaben.",178,678,300,Sub,15,20);  // ↳ Ohne Briefe bleibt der übliche Hinweis erhalten.
+        }else Hint(Valley.GuestText(fame.Rank),178,678,300,Sub,15,20);  // ↳ Ohne Briefe nennt die Spalte, was der Rang den Haushalten bringt (Gäste im Tal).
         Button(155,738,166,45,"Hofkasse",()=>OpenFinance());  // ↳ Bietet „Hofkasse“ als Aktion an
         Button(331,738,171,45,"Haushalte",()=>OpenFreight(4));  // ↳ Bietet „Haushalte“ als Aktion an
         switch(chronicleTab){  // ↳ Wählt den Fall für chronicleTab
@@ -233,6 +233,12 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 Fit(def.Id,$"Nächste Stufe   ·   {t.Ratio(def.Need,def.Need)}",392,15);Fit(def.Id,t.Aim(def.Need,def.Need),302,15);Fit(def.Id,t.Aim(0,def.Need),302,15);  // ↳ Ruft Fit auf
             }  // ↳ Ende von Schleife über tiers
         }  // ↳ Ende von Schleife über HonourBook.Tracks
+        // Gäste im Tal: der Satz der linken Spalte und die Meldung zum neuen Rang auf der Karte passen je in zwei Zeilen.
+        for(int rank=0;rank<HonourBook.Ranks.Length&&found=="";rank++){  // ↳ Prüft jeden Rang, die Meldung mit dem höchsten möglichen Ansehen.
+            if(Wrapped(Valley.GuestText(rank),300,15,3)>2)found="Gäste im Tal · "+Valley.GuestText(rank);  // ↳ Mehr als zwei Zeilen reichen bis an die Schaltflächen.
+            string note=Valley.RankNote(rank,HonourBook.Total).Split(" · ",3)[2];  // ↳ Text unter dem Titel der Karte, wie in HonourNote.
+            if(rank>0&&Wrapped(note,368,16,3)>2)found="Neuer Rang · "+note;  // ↳ Die Karte zeigt höchstens zwei Zeilen und kürzt sonst mit „…“.
+        }  // ↳ Ende der Prüfung je Rang
         return found;  // ↳ Liefert found
     }  // ↳ Ende von HonourMisfit
     void HonourBoard(IReadOnlyList<TrackState> tracks,Chronicle book){  // ↳ Definiert die Aktion HonourBoard
@@ -638,7 +644,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             T(c.Name,x+64,y+26,w-200,17,Ink,false,true);  // ↳ Ruft T auf
             int medal=V.ClassMedal(c.Key);  // ↳ Initialisiert medal mit V.ClassMedal(c.Key)
             T(medal>0?"bisher "+ShowBook.Medals[medal]:"ohne Medaille",x+w-146,y+26,126,14,medal>0?MedalTone(medal):Fade,false,false,true);  // ↳ Ruft T auf
-            T(c.Key=="glas"?$"{c.Items.Length} Gläser aus der Hofküche":string.Join(", ",c.Items.Select(Product)),x+64,y+48,w-84,13,Fade);  // ↳ Ruft T auf
+            T(c.Key=="glas"?Many(c.Items.Length,"Glas","Gläser")+" aus der Hofküche":string.Join(", ",c.Items.Select(Product)),x+64,y+48,w-84,13,Fade);  // ↳ Ruft T auf
             var entry=V.FocusOf(c.Key);  // ↳ Initialisiert entry mit V.FocusOf(c.Key)
             string block=V.FocusBlock(c.Key),bonus=$"+{FocusBook.Bonus} %";  // ↳ Legt block, bonus vom Typ string an
             (string state,Color tone)=entry switch{  // ↳ Setzt (string state,Color tone) auf den passenden Fall für entry

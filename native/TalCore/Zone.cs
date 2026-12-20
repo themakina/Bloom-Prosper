@@ -41,7 +41,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             var zone=S.Zones.Find(z=>z.Id==change);if(zone==null)return No("Diese Gruppe wurde aufgelöst.");  // ↳ Initialisiert zone mit S.Zones.Find(z=>z.Id==change)
             zone.Beds=ids;zone.Crop=crop;  // ↳ Setzt zone.Beds auf ids
         }  // ↳ Ende von Alternativzweig
-        return Yes($"{ids.Count} Beete als Gruppe gespeichert.");  // ↳ Ruft Yes auf
+        return Yes(ids.Count==1?"1 Beet als Gruppe gespeichert.":$"{ids.Count} Beete als Gruppe gespeichert.");  // ↳ Ruft Yes auf
     }  // ↳ Ende von Group
     public Result GroupOrder(int zoneId,string tool)=>GroupOrder(zoneId,tool,0);  // ↳ GroupOrder liefert GroupOrder(zoneId,tool,0)
     public Result GroupOrder(int zoneId,string tool,int density){  // ↳ Definiert GroupOrder mit Rückgabetyp Result

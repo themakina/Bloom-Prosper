@@ -2641,13 +2641,13 @@ Lactuca sativa · Asteraceae · Römersalat
 <a id="fl-284"></a>
 ## Romanesco
 
-FL-284 · Kulturform · Katalogisiert
+FL-284 · Kulturform · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
 
-Brassica oleracea · Brassicaceae
+Brassica oleracea · Brassicaceae · Die spiraligen Röschen bilden einen einzigen Kopf, danach ist das Beet frei. Als Kohl braucht Romanesco ein Jahr Abstand zum letzten Kreuzblütler auf demselben Beet.
 
-**Siehe auch** [Veronica F1](sort.md#sort.veronicaf1)
+**Siehe auch** [Romanesco](ware.md#ware.romanesco) · [Romanesco · Saatgut](saat.md#saat.romanesco) · [Veronica F1](sort.md#sort.veronicaf1)
 
-**Belege** [flora:gbif3042845](Quellen.md#flora-gbif3042845) · [flora:obi2191116309656](Quellen.md#flora-obi2191116309656)
+**Belege** [flora:gbif3042845](Quellen.md#flora-gbif3042845) · [flora:obi2191116309656](Quellen.md#flora-obi2191116309656) · PlantBook · romanesco
 
 <a id="fl-285"></a>
 ## Rübstiel
@@ -2924,11 +2924,13 @@ Trifolium pratense · Fabaceae · Wiesenklee
 <a id="fl-311"></a>
 ## Rainfarn-Phacelia
 
-FL-311 · Art · Katalogisiert
+FL-311 · Art · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
 
-Phacelia tanacetifolia · Boraginaceae · Bienenfreund · Die Familie folgt hier der weiten Fassung der Boraginaceae. GBIF trennt die Hydrophyllaceae ab.
+Phacelia tanacetifolia · Boraginaceae · Bienenfreund · Die Familie folgt hier der weiten Fassung der Boraginaceae. GBIF trennt die Hydrophyllaceae ab. · Zwischenfrucht zur Gründüngung und Bienenweide. Mit keiner Gemüsefamilie verwandt, eine laufende Kohlpause läuft weiter. Die blauen Blütenwickel gehen in Sträuße.
 
-**Belege** [flora:gbif2928226](Quellen.md#flora-gbif2928226) · [flora:obi9290917](Quellen.md#flora-obi9290917) · [flora:ncphaceliatanacetifolia](Quellen.md#flora-ncphaceliatanacetifolia)
+**Siehe auch** [Rainfarn-Phacelia](ware.md#ware.phacelia) · [Rainfarn-Phacelia · Saatgut](saat.md#saat.phacelia)
+
+**Belege** [flora:gbif2928226](Quellen.md#flora-gbif2928226) · [flora:obi9290917](Quellen.md#flora-obi9290917) · [flora:ncphaceliatanacetifolia](Quellen.md#flora-ncphaceliatanacetifolia) · PlantBook · phacelia
 
 <a id="fl-312"></a>
 ## Gewöhnlicher Hornklee
@@ -3221,11 +3223,13 @@ Capsicum annuum · Solanaceae · Chili,Cayenne,Peperoni · Lange, scharfe Schote
 <a id="fl-342"></a>
 ## Ölrettich
 
-FL-342 · Kulturform · Katalogisiert
+FL-342 · Kulturform · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
 
-Raphanus sativus · Brassicaceae · Gründüngungsrettich · Die Varietät oleiformis der Rettichart wird als Zwischenfrucht gesät. Als Kreuzblütler zählt sie zur Kohlpause.
+Raphanus sativus · Brassicaceae · Gründüngungsrettich · Die Varietät oleiformis der Rettichart wird als Zwischenfrucht gesät. Als Kreuzblütler zählt sie zur Kohlpause. · Zwischenfrucht zur Gründüngung. Die Pfahlwurzel lockert den Boden. Als Kreuzblütler beginnt die Kohlpause nach seiner Räumung neu, vor Kohl besser Phacelia säen. Junge Blätter schmecken scharf.
 
-**Belege** [flora:gbif7678610](Quellen.md#flora-gbif7678610) · [flora:bauhausoelrettich](Quellen.md#flora-bauhausoelrettich)
+**Siehe auch** [Ölrettich](ware.md#ware.oilradish) · [Ölrettich · Saatgut](saat.md#saat.oilradish)
+
+**Belege** [flora:gbif7678610](Quellen.md#flora-gbif7678610) · [flora:bauhausoelrettich](Quellen.md#flora-bauhausoelrettich) · PlantBook · oilradish
 
 <a id="fl-343"></a>
 ## Habanero

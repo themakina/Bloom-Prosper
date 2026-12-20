@@ -83,6 +83,17 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
                 Paint("b7a579","M14 44L19 33L23 34L22 26L31 32L38 27L39 34Q57 37 46 52L42 58L31 54L23 59Z")+Line("f5e1ab","M19 43Q27 37 35 40M28 49L31 48M40 45L43 43"),  // ↳ Helle Rippen und Wurzelansätze an der erdigen Schale.
             "mint"=>Paint("287b63","M31 35L20 34L23 31L13 30L14 23L7 18L11 8L24 8L23 13L30 14L29 20L36 23ZM35 39L39 25L45 25L47 19L59 18L57 32L53 32L51 41L44 38L39 44Z")+  // ↳ Gezähnte Minzblätter sitzen sich paarweise gegenüber.
                 Paint("65ad67","M31 48L20 53L18 49L8 49L5 37L16 36L17 40L25 39Z")+Vein("M30 57L34 34L15 14M33 41L53 24M31 47L14 42M23 23L23 17"),  // ↳ Die hellen Nerven verbinden Blätter und Spross.
+            "romanesco"=>Leaf("M8 58Q3 45 17 44L32 53L47 44Q61 45 56 58Z")+Paint("a6c64c","M32 5L51 47Q32 55 13 47Z")+  // ↳ Spitzer Romanescokopf über einem Blattkranz.
+                Paint("cde274","M32 9L38 21L26 21ZM24 25L30 35L18 35ZM40 25L46 35L34 35ZM32 33L38 44L26 44ZM19 38L24 46L14 46ZM45 38L50 46L40 46Z")+  // ↳ Die Röschen stehen selbst wieder als kleine Spitzen.
+                Line("6f9a35","M32 5L32 51M22 24Q32 31 42 24M16 37Q32 46 48 37"),  // ↳ Spirallinien gliedern den Kegel.
+            "oilradish"=>Leaf("M30 31Q9 29 7 9Q25 7 30 31M34 31Q38 5 57 7Q55 29 34 31")+Vein("M30 31L13 12M34 31L52 11")+  // ↳ Zwei raue Rettichblätter.
+                Paint("eef0e4","M26 31Q32 27 38 31L34 59Q32 63 30 59Z")+Paint("9cc45a","M26 31Q32 27 38 31L37 37Q32 34 27 37Z")+  // ↳ Lange weiße Pfahlwurzel mit grüner Schulter.
+                Line("b9b8a8","M29 42L31 43M33 48L35 49M30 54L31 55")+  // ↳ Feine Seitenwurzeln an der Rübe.
+                "<circle cx='49' cy='41' r='3.4' fill='#efe6f5'/><circle cx='54' cy='47' r='3' fill='#e2d3ef'/><circle cx='47' cy='50' r='2.6' fill='#f4eef8'/>",  // ↳ Helle Blüten der Zwischenfrucht.
+            "phacelia"=>Leaf("M30 60Q28 45 20 41Q8 41 6 31Q16 31 22 37Q20 27 12 21Q22 19 28 31L30 60Z")+  // ↳ Gefiedertes Phaceliablatt links.
+                Leaf("M34 60Q36 47 44 43Q56 43 58 33Q48 33 42 39Q44 29 52 23Q42 21 36 33L34 60Z")+Line(dark,"M32 60L32 27Q32 15 42 11Q50 9 50 17")+  // ↳ Rechts ein zweites Blatt, der Blütenstand rollt sich ein.
+                "<circle cx='32' cy='27' r='3.4' fill='#7b78d6'/><circle cx='33' cy='20' r='3.4' fill='#8f8ce0'/><circle cx='37' cy='14' r='3.4' fill='#7b78d6'/>"+  // ↳ Blauviolette Blüten entlang der Wickel.
+                "<circle cx='43' cy='11' r='3.2' fill='#8f8ce0'/><circle cx='48' cy='12' r='3' fill='#7b78d6'/><circle cx='50' cy='17' r='2.6' fill='#a9a6ec'/>",  // ↳ Die jüngsten Blüten sitzen am eingerollten Ende.
             _=>""  // ↳ Neue Kulturarten brauchen eine eigene Zeichnung und fallen bei der Sortimentsprüfung auf.
         };  // ↳ Die Karten der ursprünglichen Kulturen werden separat eingelesen.
     }  // ↳ Jede Zeichnung gehört eindeutig zu einem Saatgut.
@@ -210,7 +221,8 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
                 "kale"=>"3c7357","cucumber"=>"4d7d3b","onion"=>"c79a52","garlic"=>"b9ad97","lambslettuce"=>"6c9a48",  // ↳ Für "kale" gilt "3c7357"
                 "parsley"=>"3f8a3c","fennel"=>"9fbf6b","broccoli"=>"3f6e3a","watermelon"=>"d2464f","broadbean"=>"8fa35a",  // ↳ Für "parsley" gilt "3f8a3c"
                 "potato"=>"a87f4a","celery"=>"b5b47a","mint"=>"4fa585",  // ↳ Für "potato" gilt "a87f4a"
-                "paprika"=>"c8321e","chili"=>"a8231a",_=>"4e984e"});  // ↳ Paprika und Chili tragen ein kräftiges Rot auf der Saattüte.
+                "paprika"=>"c8321e","chili"=>"a8231a",  // ↳ Paprika und Chili tragen ein kräftiges Rot auf der Saattüte.
+                "romanesco"=>"8fb446","oilradish"=>"7f9c5a","phacelia"=>"6f72c4",_=>"4e984e"});  // ↳ Romanesco, Ölrettich und Phacelia bekommen eigene Tüten
             float d=bulk?.143f:.034f;  // ↳ Initialisiert d mit je nach bulk entweder .143f oder .034f
             Box(0,.133f,-d*.5f,.175f,.264f,d,bulk?new("b89363"):paper,Coat.Linen);  // ↳ Ruft Box auf
             Box(0,.262f,-d*.5f,.18f,.024f,d+.003f,Tone(paper,.92f),Coat.Linen);  // ↳ Ruft Box auf

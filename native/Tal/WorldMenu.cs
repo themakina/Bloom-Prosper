@@ -126,17 +126,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         ?new(Cost:(a.Money>0?Euro.Show(a.Money)+"   ·   ":"")+Lasting(a.Minutes)+(a.Metres>=1?$" mit {a.Metres:0} m Weg":""),  // ↳ Ergänzt die Deklaration von DeedBrief
             Effect:a.Effect==""?null:a.Effect,Needs:a.Needs==""?null:a.Needs)  // ↳ Übergibt a.Effect==""?null:a.Effect
         :new(Block:a.Reason);  // ↳ Ergänzt die Deklaration von DeedBrief
-    int Wrapped(string text,float width,int size,int max){  // ↳ Definiert Wrapped mit Rückgabetyp int
-        int lines=1;string line="";  // ↳ Initialisiert lines mit 1
-        foreach(var word in text.Split(' ',StringSplitOptions.RemoveEmptyEntries)){  // ↳ Verarbeitet jedes word aus text.Split(' ',StringSplitOptions…
-            string next=line==""?word:line+" "+word;  // ↳ Initialisiert next mit je nach line=="" entweder word oder line+" "+word
-            if(line!=""&&Body.GetStringSize(next,fontSize:size).X>width){  // ↳ Führt den Zweig aus, wenn line!=""&&Body.GetStringSize(next…
-                if(lines==max)return max;  // ↳ Liefert max, falls lines==max
-                lines++;line=word;  // ↳ Erhöht lines um eins
-            }else line=next;  // ↳ Ende von Bedingung line!=""&&Body.GetStringSize…
-        }  // ↳ Ende von Schleife über text.Split(' '…
-        return lines;  // ↳ Liefert lines
-    }  // ↳ Ende von Wrapped
+    int Wrapped(string text,float width,int size,int max)=>Math.Min(max,Rows(text,width,size).Count);  // ↳ Zeilen wie Paragraph, höchstens max (BP-105.06).
     // Opens beside the pointer between status bar and tools, flips at the right edge and shrinks on small windows.
     void BeginPopup(float w,float h){  // ↳ Definiert die Aktion BeginPopup
         float z=HudZoom,top=105*z,bottom=ScreenSize.Y-138*z;  // ↳ Legt z, top, bottom vom Typ float an

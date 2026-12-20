@@ -230,7 +230,15 @@
         "mittel.kompost"
       ],
       "source": "handelmodulwurm",
-      "description": "Kompostwürmer zersetzen geeignete organische Reste. Zu viel Futter und Staunässe stören die Rotte."
+      "description": "Kompostwürmer zersetzen geeignete organische Reste. Zu viel Futter und Staunässe stören die Rotte.",
+      "worms": {
+        "price": 64.9,
+        "worms": 1000,
+        "appetite": 300,
+        "residue": 400,
+        "humus": 40,
+        "portion": 1000
+      }
     }
   ]
 }

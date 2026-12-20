@@ -478,9 +478,9 @@ public partial class Person : Node3D  // ↳ Definiert die Klasse Person mit Nod
             float x=148*ring*MathF.Sin(angle),z=99*ring*MathF.Cos(angle);  // ↳ Legt x, z vom Typ float an
             float y=(units<4?12:38)+(i>=9?55:0);  // ↳ Initialisiert y mit (units<4?12:38)+(i>=9?55:0)
             if(item=="apple")lot.Apple(x,y,z,i);  // ↳ Ruft lot.Apple auf, falls item=="apple"
-            else if(item is "lavender" or "sunflower"){  // ↳ Sonst gilt die Bedingung item is "lavender" or "sunflower"
+            else if(item is "lavender" or "sunflower" or "phacelia"){  // ↳ Sonst gilt die Bedingung item is "lavender", "sunflower" or "phacelia"
                 lot.Rod("497241",new(x,y,z),new(x+28,y+142,z),7);  // ↳ Ruft lot.Rod auf
-                if(item=="lavender")lot.Dot("9866ad",x+26,y+143,z,22,57,24);  // ↳ Ruft lot.Dot auf, falls item=="lavender"
+                if(item is "lavender" or "phacelia")lot.Dot(item=="phacelia"?"6f72c4":"9866ad",x+26,y+143,z,22,57,24);  // ↳ Setzt die Blütenähre, Phacelia blauviolett
                 else {  // ↳ Führt den Alternativzweig aus
                     lot.Dot("eab337",x+26,y+142,z,47,49,26);  // ↳ Ruft lot.Dot auf
                     lot.Dot("744627",x+26,y+142,z+17,30,30,16);  // ↳ Ruft lot.Dot auf
@@ -491,7 +491,7 @@ public partial class Person : Node3D  // ↳ Definiert die Klasse Person mit Nod
             }else if(item is "pea" or "bean" or "zucchini" or "cucumber" or "broadbean" or "chili"){  // ↳ Ende von Bedingung item is "beet" or "kohlrabi"
                 float w=item switch{"zucchini"=>28,"cucumber"=>22,"broadbean"=>15,"chili"=>9,_=>11};  // ↳ Chilischoten sind die schmalsten Stangen im Korb.
                 for(int t=-1;t<2;t++)lot.Rod(item switch{"zucchini"=>"367044","cucumber"=>"4d7d3b","chili"=>"b3201b",_=>"7fa14a"},new(x+t*13,y-8,z-48),new(x+18+t*13,y+54,z+38),w,w*(item=="chili"?.35f:.7f));  // ↳ Rote Chilis laufen spitz zu, die übrigen Hülsen und Früchte nur leicht.
-            }else if(item is "chard" or "basil" or "chive" or "spinach" or "kale" or "lambslettuce" or "parsley" or "mint"){  // ↳ Ende von Bedingung item is "pea" or "bean" or…
+            }else if(item is "chard" or "basil" or "chive" or "spinach" or "kale" or "lambslettuce" or "parsley" or "mint" or "oilradish"){  // ↳ Ende von Bedingung item is "pea" or "bean" or…
                 for(int t=-2;t<=2;t++){  // ↳ Wiederholt den Schritt, solange t<=2
                     lot.Rod(item=="chard"?"dc7854":"93ae4e",new(x,y,z),new(x+t*16,y+78,z+t*8),6,4);  // ↳ Ruft lot.Rod auf
                     if(item!="chive")lot.Dot(item=="kale"?"346346":"649240",x+t*17,y+74,z+t*8,21,34,11);  // ↳ Ruft lot.Dot auf, falls item!="chive"
@@ -502,8 +502,9 @@ public partial class Person : Node3D  // ↳ Definiert die Klasse Person mit Nod
             }else{  // ↳ Ende von Bedingung item=="carrot"
                 string colour=item switch{"tomato"=>"c4432d","lettuce"=>"8eb252",  // ↳ Initialisiert colour mit den passenden Fall für item
                     "berry"=>"b3242b","pumpkin"=>"d47824","watermelon"=>"3d6b35","potato"=>"b8955e",  // ↳ Für "berry" gilt "b3242b"
-                    "onion"=>"c79a52","garlic"=>"ece4d2","celery"=>"c9c29a","fennel"=>"dde5c0","broccoli"=>"3f6e3a","paprika"=>"c8321e",_=>"bf3d5a"};  // ↳ Gemüsepaprika liegt reif und rot im Korb.
-                float r=item switch{"pumpkin"=>56,"watermelon"=>58,"lettuce"=>49,"broccoli"=>40,"celery"=>40,"fennel"=>38,  // ↳ Initialisiert r mit den passenden Fall für item
+                    "onion"=>"c79a52","garlic"=>"ece4d2","celery"=>"c9c29a","fennel"=>"dde5c0","broccoli"=>"3f6e3a","paprika"=>"c8321e",  // ↳ Gemüsepaprika liegt reif und rot im Korb.
+                    "romanesco"=>"9cc04f",_=>"bf3d5a"};  // ↳ Romanesco liegt hellgrün auf dem Stand
+                float r=item switch{"pumpkin"=>56,"watermelon"=>58,"lettuce"=>49,"broccoli"=>40,"romanesco"=>38,"celery"=>40,"fennel"=>38,  // ↳ Initialisiert r mit den passenden Fall für item
                     "tomato"=>37,"paprika"=>34,"onion"=>27,"potato"=>26,"berry"=>23,"garlic"=>22,_=>28};  // ↳ Die Paprika ist etwas kleiner als eine Fleischtomate.
                 lot.Dot(colour,x,y,z,r,r*.91f,r);  // ↳ Ruft lot.Dot auf
                 lot.Dot("5e863c",x+6,y+r*.87f,z,21,item=="radish"?33:7,13);  // ↳ Ruft lot.Dot auf

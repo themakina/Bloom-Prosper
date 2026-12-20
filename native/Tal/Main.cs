@@ -117,7 +117,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
     Vector2 last;  // ↳ Legt last vom Typ Vector2 an
     int previousSignal;  // ↳ Legt previousSignal vom Typ int an
     internal bool Photo;  // ↳ Legt Photo vom Typ bool an
-    internal bool Frozen=>Photo||Ui?.Examining==true||Ui?.Explaining==true||Paused||Panel is "nature" or "retreat" or "morning" or "route" or "flock" or "fishery" or "preserves" or "flora" or "seedbank" or "catalog" or "freight" or "farm" or "staff" or "profiles" or "day" or "help" or "graphics" or "options" or "shop" or "village" or "ledger" or "desk";  // ↳ Frozen liefert Photo||Ui?.Examining==true||Ui?.Explaining…
+    internal bool Frozen=>Photo||Ui?.Examining==true||Ui?.Explaining==true||Paused||Panel is "nature" or "retreat" or "morning" or "route" or "flock" or "fishery" or "preserves" or "flora" or "seedbank" or "catalog" or "freight" or "farm" or "staff" or "profiles" or "day" or "help" or "graphics" or "options" or "shop" or "village" or "ledger" or "desk" or "title";  // ↳ Frozen liefert Photo||Ui?.Examining==true||Ui?.Explaining…, auch das Titelbild hält die Zeit an.
     internal Site? Target=>Selected>0?V.By(Selected):null;  // ↳ Target liefert je nach Selected>0 entweder V.By(Selected) oder null
     internal int Density;  // ↳ Legt Density vom Typ int an
     internal static string[] CropsList=>cropKeys;  // ↳ CropsList liefert cropKeys
@@ -167,6 +167,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
             { loaded=false;Open("profiles");Tell("Startplatz gerade nicht verfügbar. "+e.Message); }  // ↳ Beginn von Fehlerbehandlung
         }  // ↳ Ende von Alternativzweig
         if(migrated!=""&&loaded){Tell(migrated);NoteTime=9;Preferences();}  // ↳ Führt den Zweig aus, wenn migrated!=""&&loaded
+        ShowTitle();  // ↳ Zeigt vor dem geladenen Hof das Titelbild mit Hauptmenü (BP-006.03).
         GetTree().AutoAcceptQuit=false;  // ↳ Setzt GetTree().AutoAcceptQuit auf false
     }  // ↳ Ende von _Ready
     LineEdit InputBox(int x,int y,int width,int length){  // ↳ Definiert InputBox mit Rückgabetyp LineEdit
@@ -459,7 +460,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
         if(Testing){TestFrame();return;}  // ↳ Führt den Zweig aus, wenn Testing
         Meter.Frame();  // ↳ Ruft Meter.Frame auf
         float dt=Math.Min(.24f,(float)delta);Ui.TickUi(dt);  // ↳ Initialisiert dt mit den kleineren Wert aus (.24f,(float)delta)
-        if(!V.Resting&&!Ui.Explaining&&!Ui.CameraCaptured&&!pressWorld&&turnStart==null&&grab==null&&!Ui.HasCursor&&!Ui.Editing&&!Field.Visible&&Panel is not ("nature" or "profiles" or "help" or "graphics" or "options" or "day" or "shop" or "village" or "ledger" or "flock" or "fishery" or "preserves" or "flora" or "seedbank" or "catalog" or "freight" or "farm" or "staff" or "desk")){  // ↳ Führt den Zweig aus, wenn !V.Resting&&!Ui.Explaining&&!Ui…
+        if(!V.Resting&&!Ui.Explaining&&!Ui.CameraCaptured&&!pressWorld&&turnStart==null&&grab==null&&!Ui.HasCursor&&!Ui.Editing&&!Field.Visible&&Panel is not ("nature" or "profiles" or "help" or "graphics" or "options" or "day" or "shop" or "village" or "ledger" or "flock" or "fishery" or "preserves" or "flora" or "seedbank" or "catalog" or "freight" or "farm" or "staff" or "desk" or "title")){  // ↳ Führt den Zweig aus, wenn !V.Resting&&!Ui.Explaining&&!Ui…, nie unter dem Titelbild.
             int Axis(Key a,Key b)=>(Input.IsKeyPressed(a)?1:0)-(Input.IsKeyPressed(b)?1:0);  // ↳ Definiert die lokale Funktion Axis
             if(!Input.IsKeyPressed(Key.Ctrl)&&!Input.IsKeyPressed(Key.Alt)&&!Input.IsKeyPressed(Key.Meta)){  // ↳ Führt den Zweig aus, wenn !Input.IsKeyPressed(Key.Ctrl)&&!Input…
                 var axis=new Vector2(Axis(Shortcut("right"),Shortcut("left")),Axis(Shortcut("down"),Shortcut("up")));  // ↳ Initialisiert axis mit ein neues Objekt vom Typ Vector2
@@ -521,7 +522,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
             possible=SiteCheck(b).Ok;  // ↳ Die andere Sitzposition darf auch während einer Pause frei sein.
             World.Preview(b,possible,seat.Table,seat.Number);return;  // ↳ Zeigt die Farben des gewählten Stuhls am neuen Ort.
         }  // ↳ Das übrige Bauen verwendet weiterhin die gewöhnliche Finanzierung.
-        possible=!V.Busy&&(V.F.Money>=V.BuildCost(b,Moving)||Moving==0&&Valley.HasAssembly(b.Kind))&&SiteCheck(b).Ok;  // ↳ Setzt possible auf !V.Busy&&(V.F.Money>=V.BuildCost(b,Moving…
+        possible=!V.Busy&&(V.F.Money>=V.BuildCost(b,Moving)||Moving==0&&Valley.HasAssembly(b.Kind)&&V.FeeGap(b)==null)&&SiteCheck(b).Ok;  // ↳ Eigenbau bleibt möglich, solange die Kasse eine fällige Baugebühr deckt.
         World.Preview(b,possible,Moving>0&&b.Kind=="terrace"?V.By(Moving):null);  // ↳ Die Sitzgruppe wandert in der Vorschau mit, während der Bauvorschlag unverändert bleibt.
     }  // ↳ Ende von ShowPlan
     Cell? pressedPlot;  // ↳ Hält den genauen Einzelgriff getrennt vom unveränderten Anfang der Flächenauswahl.

@@ -7,6 +7,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     public const decimal BarrowPrice=135;  // ↳ Initialisiert BarrowPrice mit 135
     public bool HasBarrow=>S.Barrow;  // ↳ HasBarrow liefert S.Barrow
     public const int HandLimit=6, BasketLimit=14, BarrowLimit=24;  // ↳ Legt HandLimit, BasketLimit, BarrowLimit vom Typ int an
+    public const int BarrowKg=65;  // ↳ Zuladung der Schubkarre in Kilogramm, gilt für Fachmarktwege und den Kompost in der Karre.
     public int TransportLimit(bool staff)=>!staff&&HasBarrow&&WheelHolder==null?BarrowLimit:F.Up["bag"]==0?HandLimit:BasketLimit;  // ↳ TransportLimit liefert je nach !staff&&HasBarrow&&WheelH… entweder BarrowLimit oder F.Up["bag"]=…
     public int LoadLimit=>TransportLimit(false);  // ↳ LoadLimit liefert TransportLimit(false)
     public bool Carried(int lotId)=>S.Payload?.Contains(lotId)==true;  // ↳ Carried liefert S.Payload?.Contains(lotId)==true

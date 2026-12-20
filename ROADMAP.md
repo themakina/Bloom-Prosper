@@ -8,7 +8,7 @@
 
 **Zuerst Preise und Belegung absichern.** Ein Hof darf Ware, Arbeitszeit und Geld jeweils nur einmal verwenden. Darauf bauen verlässliche Verträge, Aufgabenplanung und die optionale lokale KI auf. Die Fachbereiche entwickeln ihre spielbaren Abläufe parallel weiter.
 
-[Nächste Runde](#vom-ersten-verkauf-zur-eigenen-sorte-im-dorf) · [Abhängigkeiten](#welche-arbeiten-hängen-voneinander-ab) · [Prioritäten](#prioritäten-der-spielwelt) · [Fachaufträge](#offene-arbeit-je-fachgebiet) · [Abnahme](#weitere-offene-prüfungen)
+[Fertig-Liste](#was-fehlt-damit-das-spiel-fertig-wirkt) · [Nächste Runde](#vom-ersten-verkauf-zur-eigenen-sorte-im-dorf) · [Abhängigkeiten](#welche-arbeiten-hängen-voneinander-ab) · [Prioritäten](#prioritäten-der-spielwelt) · [Fachaufträge](#offene-arbeit-je-fachgebiet) · [Abnahme](#weitere-offene-prüfungen)
 
 ## Was kann ich schon spielen?
 
@@ -24,6 +24,7 @@ Die Tabelle zeigt den **Entwicklungsstand**. Für das [Windows-Paket](https://gi
 | Bedienung und Hilfe · BP-131 bis BP-142 | Karte, Fachmarkt, Hofkasse und Geräteprofil über Reiter bedienen, nach dem Saatkauf zur Fläche zurückkehren und Pflege im Mischbeet über drei Zugänge auslösen | Rückwege und große Schrift in weiteren Fenstern prüfen, persönliche Bedienproben durchführen |
 | Saatgut und Fachmarkt · BP-035, BP-065 | Saatgutnamen im Hofatlas suchen, zur Grundkultur wechseln und acht zusätzliche Werkzeuge einsetzen, Nachschub und Bedarf einzelner Teilflächen prüfen | Weitere Sorten und Baustoffe erst mit eigener Funktion und messbarem Nutzen freischalten |
 | Pflanzen und Umwelt · BP-032, BP-034, BP-040 bis BP-047, BP-103 | Bodenfeuchte, Bodentemperatur und Regen prüfen, Trockenheit und Staunässe unterscheiden, am Teich Wasser messen, Futter dosieren, Laub abschöpfen und Belüfter oder Eisfreihalter betreiben. Obstbäume nach einem milden und einem kalten Winter unterschiedlich austreiben sehen, Fallobst auflesen und am Landhaus sichten | Wasserschichten, Schadbilder und Wetterschutz am gleichen Standort vergleichen. Teichlaub in den Kompost übernehmen, Eis, Laub und Teichgeräte im Bild zeigen. Wild- und Waldbäume nach der Witterung austreiben lassen, Fallobst an Angestellte übergeben |
+| Pflanzen und Umwelt · BP-032, BP-040 bis BP-047, BP-103 | Bodenfeuchte, Bodentemperatur und Regen prüfen, Trockenheit und Staunässe unterscheiden. Auf main nach Kohl oder Ölrettich die [Kohlpause](docs/Weitental2/SPIELTIPPS.md#wann-darf-wieder-kohl-ins-beet) im Beetfenster sehen und ein Beet ohne Pause wählen | Wasserschichten, Schadbilder und Wetterschutz am gleichen Standort vergleichen. Gründüngung auf Humus und Stickstoff wirken lassen |
 | Bloom Intelligence · BP-081 bis BP-084 | Geräteprofil mit sechs Fragen prüfen, Zeit für drei Gartenhilfen wählen, die Sitzplatzlage bei erneuter Prüfung behalten und den Hof offline führen | [Modell im Windows-Paket](docs/Entwicklung/KI-Pruefungen.md) mit CPU, GPU und Hybridbetrieb messen, Empfehlung und tatsächlichen Nutzen vergleichen |
 | Preise und Dorfleben · BP-066.08, BP-066.09, BP-086 | Haushaltswochen vom Gebot aus vergleichen. Nachbarhöfe treffen eigene Entscheidungen | Fixkosten und Sparen vertiefen, Preisstrategie vor wirksamer Modellwahl prüfen |
 | Bauen und Freizeit · BP-018, BP-021, BP-047 | Gebäude und Gartenobjekte platzieren, bezahlte Farben für Wandbelag, Fensterrahmen, Sitzfläche, Gestell, Schirmstoff und Mast getrennt wiederverwenden, zwei Stofffarben in drei Mustern verteilen, Tisch, Stühle, Schirm und drei Kübel einzeln stellen, gestalten und einlagern | Weitere Oberflächen, Auflagen für Dekoration und Wechsel zwischen Terrassen. Danach eigene Wände, Räume und Badebecken mit Wasserbilanz |
@@ -32,6 +33,29 @@ Die Tabelle zeigt den **Entwicklungsstand**. Für das [Windows-Paket](https://gi
 | Leistung und Langzeitspiel · BP-117, BP-141 | Grafikeinstellungen wählen und vorhandene Höfe weiterführen | Große Höfe im direkten Vergleich messen, den Langzeitlauf mit aktiven Betrieben und die höchsten Grafikstufen auf geeigneter Hardware prüfen |
 
 **Vollständig spielbare Abläufe liefern.** Die Fachbereiche bündeln offene Arbeiten nach Priorität und Abhängigkeiten bis zur [Abnahme der betroffenen Teilfunktionen](docs/Hofgarten/Funktionen.psv). Für jede Mechanik und jeden Inhalt zählt der [belegte Weg im Spiel](DEVELOPMENT_STANDARDS.md#abgleich-bei-jeder-änderung) bis zum nutzbaren Ergebnis. Katalogeinträge, vorbereitete Modellzugänge und Berufsprofile allein schalten keine Aktion frei. Fehlende Schritte bleiben im Register und in der Planung sichtbar.
+
+## Was fehlt, damit das Spiel fertig wirkt?
+
+Die Fertig-Liste sammelt, was beim Durchspielen aus Sicht einer Person ohne Vorwissen unfertig wirkt: Einstieg, erste Woche, erste Jahreszeit und zweites Jahr. Grundlage sind Durchgänge im Entwicklungsstand, keine Abnahme unter Windows. **P0** betrifft jeden Hof, **P1** fällt in den ersten Spielstunden auf, **P2** ist Feinschliff. Erledigte Punkte bleiben bis zur nächsten Freigabe mit dem Vermerk „In Entwicklung auf main“ stehen.
+
+| Priorität | Was wirkt unfertig? | Registerpunkt | Stand |
+|---|---|---|---|
+| P0 | Ab dem zweiten Jahr fehlen Ziele. Das Geld wächst, neue Aufgaben und lohnende Ausgaben fehlen. Der Umsatz stößt an die Kaufkraft der Haushalte im Dorf | BP-094.08 | Offen, siehe [Balance](GAME_BALANCE.md) |
+| P0 | Die Grafik erreicht das Zielbild nicht. Ein frisch angelegtes Beet ist in der Hofansicht nur ein kleiner runder Fleck | BP-101, BP-030.02, BP-136.07 | Grafik offen, siehe [Grafik und Spielgefühl](#nächste-ziele-für-grafik-und-spielgefühl). In Entwicklung auf main: Im Lernweg fährt die Kamera nach „Beete anlegen“ an das erste Beet heran |
+| P0 | Niemand hat das Spiel unter Windows ohne Vorwissen vom Start bis ins zweite Jahr gespielt | BP-118.01, BP-136 | Offen, siehe [Abnahme](#weitere-offene-prüfungen) |
+| P1 | Beim Programmstart erschien das Logo der Spiel-Engine | BP-118.02 | In Entwicklung auf main: eigenes Startbild |
+| P1 | Die Jahreszeit wechselte still, obwohl sich Saisonpreise und das Sortiment des Fachmarkts ändern | BP-103.18 | In Entwicklung auf main: Hofpost und Talbote melden den Wechsel |
+| P1 | Es gab keinen Titelbildschirm mit Hauptmenü. Das Spiel öffnete direkt den Hof | BP-006.03 | In Entwicklung auf main: Titelbild mit Weiterspielen, Spielständen, Einstellungen, Spielhilfe und Beenden. Eigene Zeilen für neues Spiel und Laden sowie Mitwirkende offen |
+| P1 | Viele Einträge im Katalog sind nicht spielbar. Ziegen, Schafe und Bienen fehlen | BP-115.05 | Offen |
+| P1 | Die Sprechblase der Einführung überdeckte Schaltflächen im Fensterkopf und die Beschriftung „Hofstand“ | BP-136.07 | In Entwicklung auf main: die Sprechblase sucht eine Lage neben dem Ziel, die keine Schaltfläche und keine Beschriftung verdeckt |
+| P1 | Die Fenster für Garten und Gießen sind sehr dicht beschrieben | BP-105.05 | Offen |
+| P2 | Auf Rechnern ohne deutsche Spracheinstellung stehen manche Dezimalzahlen mit Punkt, etwa „9.8 h“ neben „1,07 m/s“. Große Zahlen haben keinen Tausenderpunkt, etwa „10777 m zu Fuß“ | BP-105 | Offen |
+| P2 | Einzahl und Mehrzahl passten nicht überall, etwa „1 Beete erntereif“ oder „1 Plätze frei“ | BP-105.06 | In Entwicklung auf main für Nachtruhe, Morgenrunde, Lager, Wege, Gruppen, Hofübersicht und Brunnen. Arbeitsplan, Handel, Betriebsfenster und Texte für das lokale Modell offen |
+| P2 | Nach dem ersten Verkauf stand der Erlös als Kassenstand da | BP-136.07 | In Entwicklung auf main |
+| P2 | Gelände, Hofverwaltung, Hofbuch und Bedienung unter „Mehr“ sowie Figur verfolgen und Kameramenü in der Kartenansicht zeigten beim Zeigen nur den allgemeinen Satz zur Auswahl eines Beets | BP-105.06 | In Entwicklung auf main: jeder Eintrag erklärt seinen Zweck |
+| P2 | Neben dem Kompass der Karte stehen Blickrichtung und Neigung ohne Erklärung als „032° / 33°“ | BP-105.06 | In Entwicklung auf main: der Hinweis beim Zeigen nennt „Blickrichtung 032° nach Nordosten, Neigung 33° nach unten“ |
+| P2 | Beim Zeilenumbruch rutschte eine Einheit allein in die nächste Zeile, etwa „21“ am Ende und „°C“ am Anfang der nächsten Zeile im Talboten | BP-105.06 | In Entwicklung auf main: Zahl und Einheit bleiben in allen Fließtexten zusammen |
+| P2 | Mitwirkende und Lizenzen lassen sich im Spiel nicht aufrufen. Die Texte liegen nur dem Paket bei | BP-001 | Offen |
 
 ## Welche Arbeiten hängen voneinander ab?
 
@@ -77,7 +101,7 @@ Die Tabelle ordnet den Auftrag zur intelligenten Spielwelt nach Fachgebiet und A
 | P1 | 080.04 KI-Entscheidungen mit Gründen und Nachprüfung | 21 | Lokale KI |
 | P1 | 082.03 Berechtigungsstufen je KI-Modul | 22 | Lokale KI |
 | P1 | [Wirtschaftliche Balance](GAME_BALANCE.md) mit `--balance` | 11 | Balance |
-| P1 | 094.08 Ausbauziele für das zweite Jahr und danach | 23, Lückenliste | Balance, danach Langzeitmotivation |
+| P1 | 094.08 Ausbauziele für das zweite Jahr und danach, erster Schritt 094.13 [Gäste im Tal](GAME_BALANCE.md#wie-viel-mehr-kann-das-dorf-mit-gästen-kaufen), zweiter Schritt 014.06 [Baugebühr für weitere Gewächshäuser und Schuppen](GAME_BALANCE.md#was-kostet-das-zehnte-gewächshaus), beide in Entwicklung auf main | 23, Lückenliste | Balance, danach Langzeitmotivation |
 | P1 | 007.03 Spielprofile von Sandbox bis Experte | 24 | noch ohne Bereich |
 | P2 | 086.03 Konkurrenzbetriebe mit eigenem Zustand | 7 | noch ohne Bereich, nach P1 |
 | P2 | 083.05 Gedächtnis mit Gewicht und Verfall | 8 | Lokale KI |
@@ -203,7 +227,7 @@ Die Abschnittsnummern beziehen sich auf den Entwicklungsauftrag. Die [Fachquelle
 | 5–6 | Vorrang, Vertretung und Überstunden in BP-024.07 und BP-025.11 mit BP-025.12, Gebiet und Schichtende abgleichen. Betriebsregeln BP-079.01 um verknüpfte Bedingungen erweitern. Tageslimit, Rücklage und erneute Prüfung bei Bestätigung erhalten. |
 | 7.1–7.3 | Knappheit, Bedarf und Vertrauen aus BP-066.01 bis BP-066.04 einmal einrechnen. Die Aufschlüsselung BP-066.05 auf alle Verkaufswege ausdehnen. Eigene Betriebe mit Standort und Kapital vor Wettbewerb um Kunden und Preise aufbauen. |
 | 8–9 | BP-069, BP-071 und BP-072.01 bis BP-072.06 mit freiwilliger Sanierung und Betriebsaufgabe prüfen. Verschleiß und Wartung der Kühlzellen (BP-071.07) auf weitere Geräte ausweiten. Mietfahrzeuge, Rückgabe gegen Beleg und gebündelte Fahrten in BP-060 bis BP-065 zusammenführen. |
-| 10–12 | BP-032, BP-040 bis BP-043 und BP-046 verbinden. Salzbilanz BP-043.03 über mehrere Ernten prüfen. Für BP-038 Herkunft und Saatposten erhalten, zertifizierte Herkunft mit BP-063.02 ergänzen. Kürbissaat je Frucht (BP-038.20) und Blühpläne (BP-038.22) laufen auf main im Spielkern. Als Nächstes Weltmenü und Saatgutbank für Kürbis und Blühplan öffnen. |
+| 10–12 | BP-032, BP-040 bis BP-043 und BP-046 verbinden. Die Kohlpause nach Kreuzblütlern (BP-040.04, BP-040.05) ist auf main. Als Nächstes die Pause beim Teilen und Zusammenlegen von Beeten erhalten (BP-040.06) und Zwischenfrüchte auf den Boden wirken lassen (BP-041). Salzbilanz BP-043.03 über mehrere Ernten prüfen. Für BP-038 Herkunft und Saatposten erhalten, zertifizierte Herkunft mit BP-063.02 ergänzen. [Wurmkiste und Sieb über der Schubkarre](docs/Weitental2/SPIELTIPPS.md#wie-nutze-ich-sieb-und-wurmkiste-am-komposter) (BP-048.03, BP-048.05) sind auf main spielbar. Als Nächstes Herbstlaub zwischen Winterquartier und Rotte aufteilen (BP-048.04) und die Schubkarre mit Kompost für Ernte und Personal belegen. Kürbissaat je Frucht (BP-038.20) und Blühpläne (BP-038.22) laufen auf main im Spielkern. Als Nächstes Weltmenü und Saatgutbank für Kürbis und Blühplan öffnen. |
 | 13–14 | Wetterfolgen BP-103.07 bis BP-103.13 bis zur Abrechnung verfolgen. Die [Solarreserve](docs/Weitental2/TESTING.md#solarstrom-für-die-kühlzelle) BP-044.09 und BP-068.02 versorgt die Kühlung. Die [Regenstation](docs/Weitental2/FRISCHE.md#wie-erreicht-die-regenstation-entfernte-beete) nutzt mit BP-044.08 die freigegebene Restladung für einen größeren Gießkreis. Als Nächstes den täglichen Energieverbrauch von der zeitgleichen Leistung von Kühlung BP-068.01, Pumpe und Gewächshaus BP-045.01 am gemeinsamen Anschluss unterscheiden. Pumpzeit verschieben oder freie Speicherleistung einsetzen und die gefährdete Lieferung bis zur Übergabe vergleichen. |
 | 15–16 | BP-080 bis BP-087 offline und mit echtem Modell vergleichen. Bei BP-056, BP-058 und BP-094.03 Kaufverhalten und Erinnerungen den richtigen Haushalten zuordnen. |
 | 17–18 | BP-088 und BP-089 um Vorsorge ergänzen. Freischaltungen aus BP-094.01 bis BP-094.06 und BP-038.10 auf weitere Fachgebiete übertragen (BP-094.07). |

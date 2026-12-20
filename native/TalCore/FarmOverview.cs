@@ -99,7 +99,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         int critical=F.Tiles.Count(t=>Thirsty(t)||FrostThreat(t)||Waterlogged(t));  // ↳ Initialisiert critical mit F.Tiles.Count(t=>Thirsty(t)||FrostThreat(t…
         // Das dringendste Beet: Frost vor Staunässe vor Durst.
         var worst=F.Tiles.FirstOrDefault(FrostThreat)??F.Tiles.FirstOrDefault(t=>Waterlogged(t))??F.Tiles.FirstOrDefault(Thirsty);  // ↳ Initialisiert worst mit F.Tiles.FirstOrDefau… oder ersatzweise F.Tiles.FirstOrDefau…
-        lines.Add(new("plants","Kritische Pflanzen",critical==0?"keine":$"{critical} Beete",critical==0?0:frost+soggy>0?2:1,  // ↳ Ergänzt new("plants","Kritische… in lines
+        lines.Add(new("plants","Kritische Pflanzen",critical==0?"keine":critical==1?"1 Beet":$"{critical} Beete",critical==0?0:frost+soggy>0?2:1,  // ↳ Ergänzt new("plants","Kritische… in lines
             critical==0?"Kein Beet braucht jetzt Wasser, Vlies oder Abfluss.":  // ↳ Übergibt critical==0?"Kein Beet braucht jetzt…
                 string.Join(", ",new[]{thirsty>0?$"{thirsty} brauchen Wasser":"",frost>0?$"{frost} erfrieren heute Nacht":"",soggy>0?$"{soggy} stehen im Wasser":""}.Where(x=>x!=""))+".",  // ↳ Verknüpft die Teilausdrücke mit +
             frost>0?"chain:frost":soggy>0?"chain:wet":"plants"){Site=worst?.Id??0});  // ↳ Übergibt frost>0?"chain:frost":soggy>0?"chain:wet":…
@@ -114,7 +114,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         var who=crew.FirstOrDefault(w=>Absent(w,F.Day))??(waiting>0?crew.FirstOrDefault(w=>w.OnDuty&&w.Body.Jobs.Count==0):null);  // ↳ Initialisiert who mit crew.FirstOrDefault… oder ersatzweise (waiting>0?crew…
         lines.Add(new("staff","Personal",crew.Count==0?"niemand angestellt":$"{duty} im Dienst, davon {busy} beschäftigt, {away} abwesend",  // ↳ Ergänzt new("staff","Personal",crew… in lines
             away>0?1:0,crew.Count==0?"Alle Arbeit macht der Hof selbst.":away>0?$"{away} von {crew.Count} fehlen heute.":  // ↳ Übergibt away>0?1:0
-                duty>busy&&waiting>0?$"{duty-busy} im Dienst ohne Arbeit, {waiting} Aufträge warten.":"Alle Angestellten sind verfügbar.","staff"){Person=who?.Key??""});  // ↳ Verknüpft die Teilausdrücke mit &&
+                duty>busy&&waiting>0?$"{duty-busy} im Dienst ohne Arbeit, {(waiting==1?"1 Auftrag wartet":$"{waiting} Aufträge warten")}.":"Alle Angestellten sind verfügbar.","staff"){Person=who?.Key??""});  // ↳ Verknüpft die Teilausdrücke mit &&
 
         var stuck=open.FirstOrDefault(t=>t.Holder==""&&!t.Wanted);  // ↳ Initialisiert stuck mit den ersten Treffer oder den Standardwert aus open
         lines.Add(new("tasks","Offene Aufträge",open.Count==0?"keine offen":$"{running} in Arbeit, {waiting} warten, {blocked} blockiert",blocked>0?1:0,  // ↳ Ergänzt new("tasks","Offene Aufträge"… in lines

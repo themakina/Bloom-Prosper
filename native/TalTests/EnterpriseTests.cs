@@ -775,6 +775,24 @@ public static class EnterpriseTests  // ↳ Definiert die Klasse EnterpriseTests
         Console.WriteLine("OK KOSTENRECHNUNG ZWILLING · Hof mit drei Ladevorgängen führt Zeichen für Zeichen dasselbe Betriebsbuch wie der durchgespielte Hof · Vorrat und Kostenstelle verschwinden und kehren zurück");  // ↳ Gibt "OK KOSTENRECHNUNG ZWILLING ·… aus
     }  // ↳ Ende von Twin
 
+    // Befund der Codeprüfung vom 20.12.: „Kultur entfernen“ ließ die Kostenstelle bis zur Nacht stehen. Eine Neusaat am
+    // selben Tag übernahm dann Saat, Kompost und Lohn der gerodeten Kultur in ihre eigenen Herstellkosten.
+    static void Uproot(){
+        var v=Valley.Create(263);  // ↳ Hof ohne Zahlung außerhalb der Buchungen, damit die Bilanzprüfung ohne Ausgleich gilt.
+        var at=new Cell(0,0);  // ↳ Ein einzelnes Beet genügt für den Kostenweg.
+        Sow(v,at);  // ↳ Hacken, Radieschen säen und gießen wie in den übrigen Kostenproben.
+        int bed=v.At(at)!.Id;  // ↳ Die Kostenstelle trägt die Nummer des Beets.
+        decimal grown=v.Books.Centres[bed].Value,loss=v.Books.Totals.GetValueOrDefault("radish")?.Loss??0;  // ↳ Kosten der ersten Aussaat und bisheriger Verlust der Radieschen.
+        Check(grown>0&&v.Books.Centres[bed].K=="radish","Kostenstelle der Radieschen vor dem Roden");  // ↳ Die Saat liegt in der Kostenstelle des Beets.
+        Work(v,v.Order("uproot",at));  // ↳ Kultur mit Wurzeln entfernen, ohne Ernte und ohne Saat.
+        Check(v.F.Find(bed)!.Crop==""&&!v.Books.Centres.ContainsKey(bed)&&v.Books.Totals["radish"].Loss==loss+grown,"Gerodete Kultur sofort als Verlust gebucht");  // ↳ Wie die Nacht, nur ohne Warten.
+        v=ValleyStore.Decode(ValleyStore.Encode(v));  // ↳ Ein Spielstand zwischen Roden und Neusaat ändert nichts am Ergebnis.
+        Work(v,v.Order("sow",at,"radish"));  // ↳ Neusaat am selben Tag auf demselben Beet.
+        Check(v.F.Day==1&&v.Books.Centres[bed].Value==grown&&v.Books.Centres[bed].K=="radish","Neusaat trägt nur ihre eigene Saat");  // ↳ Ohne Korrektur stünde hier die doppelte Saat.
+        Audit(v);  // ↳ Bilanz, Kassenbrücke und Erlöse bleiben in sich stimmig.
+        Console.WriteLine("OK KOSTENSTELLE NACH RODEN · Saat der gerodeten Kultur sofort als Verlust · Neusaat am selben Tag nur mit eigener Saat · nach dem Laden gleich");  // ↳ Meldet die Probe im vollen Kernlauf.
+    }
+
     static void WaterBeds(Valley v){  // ↳ Definiert die Aktion WaterBeds
         foreach(var t in v.F.Tiles.Where(t=>t.Crop!=""&&!t.Ready&&!v.Game.Wet(t)).ToArray())Work(v,v.Order("water",v.By(t.Id)!.At));  // ↳ Verarbeitet jedes t aus v.F.Tiles.Where(t=>t.Crop!=""&&!t…
     }  // ↳ Ende von WaterBeds
@@ -1529,6 +1547,7 @@ public static class EnterpriseTests  // ↳ Definiert die Klasse EnterpriseTests
         AreaResults();  // ↳ Prüft den Flächenbezug der Ergebnisrechnung.
         FirstRadish();  // ↳ Ruft FirstRadish auf
         Twin();  // ↳ Ruft Twin auf
+        Uproot();  // ↳ Roden und Neusaat am selben Tag führen über dieselbe Kostenstelle des Beets.
         Supplies();  // ↳ Ruft Supplies auf
         BatteryAssets();  // ↳ Kauf, Übernahme und Ausbuchung von Batteriespeichern prüfen.
         Adoption(Assets());  // ↳ Ruft Adoption mit Assets() auf

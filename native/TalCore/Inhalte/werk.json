@@ -333,7 +333,11 @@
         "werk.schippe"
       ],
       "source": "handelwerksieb",
-      "description": "Die Maschen trennen gröbere Holzreste vom reifen Kompost. Grobe Anteile können zurück in die nächste Rotte."
+      "description": "Die Maschen trennen gröbere Holzreste vom reifen Kompost. Grobe Anteile können zurück in die nächste Rotte.",
+      "sieve": {
+        "price": 29.99,
+        "mesh": 15
+      }
     },
     {
       "id": "werk.regen",

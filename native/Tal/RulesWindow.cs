@@ -38,7 +38,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         "well"=>$"{limit} l",  // ↳ Für "well" gilt $"{limit} l"
         "store"=>$"{limit} %",  // ↳ Für "store" gilt $"{limit} %"
         "cash"=>$"{limit} €",  // ↳ Für "cash" gilt $"{limit} €"
-        "absent"=>$"{limit} Stunden",  // ↳ Für "absent" gilt $"{limit} Stunden"
+        "absent"=>limit==1?"1 Stunde":$"{limit} Stunden",  // ↳ Abwesenheit in Stunden, „1 Stunde“ in Einzahl (BP-105.06).
         "deal"=>limit==0?"am Liefertag":limit==1?"1 Tag vorher":$"{limit} Tage vorher",  // ↳ Für "deal" gilt je nach limit==0 entweder "am Liefertag" oder limit==1?"1 Tag…
         _=>limit==1?"1 Beet":$"{limit} Beete"  // ↳ Für _ gilt je nach limit==1 entweder "1 Beet" oder $"{limit} Beete"
     };  // ↳ Ende von RuleValue

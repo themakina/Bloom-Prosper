@@ -7,7 +7,7 @@ Die Spieltipps gelten für [Windows 1.5.0.0](https://github.com/themakina/Bloom-
 | Dein Ziel | Direkt zum Thema |
 | --- | --- |
 | Erst einmal umsehen | [Marktviertel](#das-marktviertel-erkunden) · [Rundgang im Schaugarten](#den-sommergarten-erkunden) · [Kamera](#bedienung-und-kamera) · [Ton und Musik](#ton-und-musik) |
-| Den Garten pflegen | [Beetarten](#welches-beet-passt-zu-meinem-hof) · [Pflanzen und Wasser](#pflanzen-und-wasser) · [Eigene Sorten](#wie-züchte-ich-eine-eigene-sorte) · [Sorten im Hofatlas](#welche-sorten-kann-ich-anbauen) · [Trockenperioden](#was-tun-wenn-es-lange-nicht-regnet) · [Dauerregen](#was-tun-wenn-es-tagelang-regnet) · [Spätfrost](#was-tun-bei-frost-im-frühling) · [Hitze](#was-tun-bei-hitze-im-sommer) · [Starkregen und Hagel](#was-tun-bei-starkregen-und-hagel) · [Temperatur für morgen](#wie-warm-wird-es-morgen) · [Boden vor der Aussaat](#wann-ist-der-boden-warm-genug-für-tomaten) · [Obst und Küche](#obstwiese-und-einkochküche) · [Austrieb nach dem Winter](#wann-treiben-meine-obstbäume-aus) · [Fallobst](#was-mache-ich-mit-fallobst) |
+| Den Garten pflegen | [Beetarten](#welches-beet-passt-zu-meinem-hof) · [Pflanzen und Wasser](#pflanzen-und-wasser) · [Kohlpause](#wann-darf-wieder-kohl-ins-beet) · [Eigene Sorten](#wie-züchte-ich-eine-eigene-sorte) · [Sorten im Hofatlas](#welche-sorten-kann-ich-anbauen) · [Trockenperioden](#was-tun-wenn-es-lange-nicht-regnet) · [Dauerregen](#was-tun-wenn-es-tagelang-regnet) · [Spätfrost](#was-tun-bei-frost-im-frühling) · [Hitze](#was-tun-bei-hitze-im-sommer) · [Starkregen und Hagel](#was-tun-bei-starkregen-und-hagel) · [Temperatur für morgen](#wie-warm-wird-es-morgen) · [Boden vor der Aussaat](#wann-ist-der-boden-warm-genug-für-tomaten) · [Obst und Küche](#obstwiese-und-einkochküche) · [Sieb und Wurmkiste](#wie-nutze-ich-sieb-und-wurmkiste-am-komposter) · [Austrieb nach dem Winter](#wann-treiben-meine-obstbäume-aus) · [Fallobst](#was-mache-ich-mit-fallobst) |
 | Tiere halten | [Hühner](#hühner-versorgen) · [Stall ausstatten](#stall-ausstatten) · [Stallarbeit abgeben](#stallarbeit-abgeben) · [Angeln und Fischzucht](#angeln-und-fische-züchten) · [Teichpflege](#wie-pflege-ich-den-teich) |
 | Den Hof ausbauen | [Beete und Wege](#beete-und-wege-gestalten) · [Gebäude](#bauen-und-material-einkaufen) · [Gelände](#gelände-verändern) |
 | Ware bewegen | [Fachmarkt](#einkauf-und-lieferung) · [Routen](#gartenarbeit-planen) · [Lager und Kühlung](#ernte-lagern-und-kühlen) |
@@ -263,6 +263,14 @@ Mit **Einzeln** behältst du die Verteilung und kannst sie korrigieren. Halte **
 Willst du die Kreuzung erhalten, lass die Hülsen bis zur Saatreife stehen. Du kannst einen bestätigten Frischernteauftrag noch vor dem ersten Pflücken abbrechen. Sobald der erste Korb geerntet ist, bleibt der Rest Frischware. Du kannst später weiterpflücken. Zwei zusätzliche Nächte bringen diesem Beet kein Saatgut mehr.
 
 **Eigene Saat** · Lass Erbsen oder Buschbohnen nach der Reife zwei Nächte stehen. Klicke das Beet an und nimm Saat für den nächsten Durchgang oder ernte die Ware. Die Saat liegt danach als eigener Posten in der [Saatgutbank](#wie-züchte-ich-eine-eigene-sorte). Unter **Einkochküche → Gartenernte** kannst du vier Rezepte ausprobieren. [Pflanzen, Quellen und Spielregeln](BOTANIK.md)
+
+### Wann darf wieder Kohl ins Beet?
+
+> **In Entwicklung nach Windows 1.4.0.0** · Neu im **Saatgut** sind **Romanesco** sowie **Ölrettich** und **Rainfarn-Phacelia** zur Gründüngung. Romanesco, Brokkoli, Grünkohl und Kohlrabi zählen als Kohl. Räumst du Kohl oder Ölrettich ab, braucht das Beet ein Spieljahr Pause, bevor dort wieder Kohl wächst. Das Spieljahr hat vier Jahreszeiten in der Länge, die du für deinen Hof gewählt hast. Radieschen stehen nur zwei Tage und lösen keine Pause aus.
+>
+> Wähle unter **Saatgut** eine Kohlart und klicke ein freies Beet an. Läuft dort noch eine Pause, nennt das Beetfenster die restlichen Tage und das nächste freie Beet ohne Pause, etwa **Kohlpause noch 28 Tage · Beet 12 ohne Pause**. Säst du trotzdem, verliert der Kohl auf diesem Beet eine Gütestufe, auch bei einer zweiten Ernte. Unter **Hofbuch → Übersicht → Ursachen** steht beim Beet dann **Kohlpause** mit den Tagen, die gefehlt haben.
+>
+> **Welche Zwischenfrucht passt vor Kohl?** · Ölrettich ist selbst ein Kreuzblütler. Erntest oder entfernst du ihn, beginnt die Pause an diesem Tag neu. Die Rainfarn-Phacelia ist mit keiner Gemüsefamilie verwandt. Unter ihr läuft die Pause weiter und endet zum alten Termin. Bevor du säst, zeigt dir das Beetfenster, was die Zwischenfrucht mit der Pause macht. Ölrettich nimmt das Gasthaus, die Blüten der Phacelia nimmt der Markt.
 
 ### Wie komme ich ins Gewächshaus?
 
@@ -736,7 +744,16 @@ Wähle in der Einkochküche unten **Abfüllen**. Dort kaufst du einmal für den 
 
 **Flaschenbürste** · Mit der Bürste nimmt dein Hof Leergut zurück. Von je zwei verkauften Flaschen Apfelsaft kommt über Nacht eine leer zurück. Die Leergutkiste fasst zwölf Flaschen. Unter **Abfüllen** bürstest du bis zu sechs auf einmal, jede braucht 0,5 l Wasser. Jede dritte Flasche ist beschädigt und wird ausgesondert. Die sauberen Flaschen stehen im Gebinderegal. Der nächste Saft nimmt zuerst eine davon, ohne neuen Flaschenpreis.
 
-**Kompost** · Öffne am Haus „Komposter am Haus“. Fehlen Geld, Reste oder Wasser, führt die Schaltfläche daneben zur passenden Übersicht.
+**Kompost** · Öffne am Haus „Komposter am Haus“. Fehlen Geld, Reste oder Wasser, führt die Schaltfläche daneben zur passenden Übersicht. Sieb und Wurmkiste erklärt [der nächste Abschnitt](#wie-nutze-ich-sieb-und-wurmkiste-am-komposter).
+### Wie nutze ich Sieb und Wurmkiste am Komposter?
+
+> **In Entwicklung nach Windows 1.4.0.0** · Öffne am Haus **Komposter am Haus**. Das Fenster hat drei Seiten: **Komposter**, **Sieb und Karre** und **Wurmkiste**. Die Hofsuche findet auch „Durchwurfsieb“ und „Wurmkiste“. Beide Teile brauchen einen aufgestellten Komposter und stehen nach dem Kauf sichtbar am Haus.
+>
+> **Sieb und Karre** · Für einmalig 29,99 € kaufst du ein **Durchwurfsieb**. Mit einer eigenen Schubkarre wählst du bei reifem Kompost **In die Karre sieben**. Je Ansatz fallen 4 kg Feinanteil in die Karre, 1 kg grobes Holz bleibt im Sieb. Das Holz kommt beim nächsten **Mischung ansetzen** in die Rotte und lockert sie: Sie reift je Nacht einen Punkt schneller, höchstens drei Punkte. Die Karre fasst 65 kg. Was nicht mehr hineinpasst, bleibt als Siebrest am Komposter und kommt beim nächsten Siebgang nach. **Karre leeren** bringt ganze Gaben zu 4 kg in den Kompostvorrat. Ohne Karre siebst du wie bisher auf der Seite **Komposter**.
+>
+> **Wurmkiste** · Für einmalig 64,90 € kaufst du eine **Wurmkiste** mit 1000 Kompostwürmern. **Kontrollieren und füttern** zeigt zuerst, wie viel Futter noch unverarbeitet liegt und wie feucht die Kiste ist. Danach kommt ein Rest aus der Sammelbox mit 0,4 kg dazu. Die Würmer schaffen je Nacht 300 g, im Sommer 450 g und im Winter 150 g. Füttere erst nach, wenn weniger als eine Tagesration in der Kiste liegt. Bei zu viel Futter wird die Kiste nass und die Würmer werden langsamer. Dann helfen **Karton einschichten** und eine Futterpause. 40 % des Gefressenen werden Wurmhumus. Je volles Kilogramm holst du mit **Humus ernten** eine Gabe Kompost in den Vorrat.
+>
+> Vor dem **Rückbau** des Komposters leerst du die Karre und erntest den Wurmhumus. Sieb und Wurmkiste gehen ohne Erlös mit.
 
 **In Entwicklung** · Wähle unter **Handel → Hofatlas** eine Karte und öffne **Integration**. Du siehst, welche Funktion die Karte hat, was noch fehlt und wie viele Einträge der ganzen Gruppe spielbar sind. Mit **Zur Karte** behältst du deine Suche. Suche zum Beispiel nach **Blütenfrost** und öffne **Blüten prüfen**, um die Folgen für deine Apfelbäume zu sehen.
 
@@ -1076,6 +1093,10 @@ Für einen Hofstand kostet der sofortige Auftrag 68 €. Wenn du alle Teile neu 
 **In Entwicklung · Reicht das Geld auch morgen?** Öffne im Bauvergleich **Zukauf für sieben Tage prüfen**. Die beiden Spalten zeigen für jeden Abend den Kassenstand ohne weitere Einnahmen. Wenn morgen der Lohn für deine Verkaufshilfe fehlt, wähle **Nur nächsten Schritt prüfen**. Vergleiche den kleineren Einkauf noch einmal, bevor du an der Kasse zahlst.
 
 **F1 → Kosten und Folgen** übernimmt den Preis eines konkreten Angebots, etwa für den Sofortbau. Wähle **Sieben Tage prüfen**. Für eine eigene Summe öffne **Eigener Betrag**. Denke an bereits eingeplante Löhne, Kreditraten, Kühlstrom und Versicherungen. Diese rechnet der Hof schon mit. Die Vorschau berücksichtigt das heutige Risiko einer Vertragsstrafe. Künftige Umsätze und neue laufende Kosten der Anschaffung bleiben offen. **Esc** schließt die Hilfe und erhält deinen Entwurf.
+
+### Was kostet ein weiteres Gewächshaus?
+
+> **In Entwicklung nach Windows 1.4.0.0 · Baugebühr** · Das erste Gewächshaus kostet 138 €, der erste Geräteschuppen 85 €. Für jedes weitere Haus derselben Art verlangt die Gemeinde eine **Baugebühr**: die Hälfte des Grundpreises für jedes Haus, das schon steht oder abgesteckt ist. Das zweite Gewächshaus kostet so 207 €, das dritte 276 €, der zweite Schuppen 127,50 €. Der Bauplan nennt die Gebühr über den Schaltflächen, der **Bauvergleich** zeigt sie unter „Material und Baugebühr“. Beim **Auftrag** steckt sie im Preis. Beim **Eigenbau** zahlst du sie, wenn du den Platz absteckst. Fehlt dafür Geld, nennt die gesperrte Schaltfläche den Fehlbetrag. Versetzen und weitere Module eines Schuppens kosten keine Gebühr. Rückkauf und Abbau erstatten sie nicht, auch nicht bei einer verworfenen Baustelle. Ob sich ein weiteres Haus lohnt, hängt davon ab, ob die Haushalte die zusätzliche Ernte kaufen können. Mit steigendem [Ansehen](#hofchronik-ansehen-und-stammkunden) kommen mehr Gäste ins Tal.
 
 **Kühlung und Strom** · Bei **Kühltechnik** erklärt **F1** den Preis und die Voraussetzungen.
 
@@ -1585,6 +1606,8 @@ Jede Auszeichnung bringt Ansehen. Das Ansehen bleibt dir erhalten und bestimmt, 
 | 170 | Aushängeschild des Tals | 3 |
 | 250 | Legende des Tals | 3 |
 
+> **In Entwicklung nach Windows 1.4.0.0 · Gäste im Tal** · Ab **Bekannter Garten** kommen Gäste ins Tal. Die vier Haushalte verdienen dann an ihren Arbeitstagen von auswärts mehr: 15 % je Rang über **Neuer Hof**, bei **Geschätzter Hof** 30 % und bei **Legende des Tals** 90 %. Ein neuer Rang zählt ab dem nächsten Lohnabend. Mehr Geld hat ein Haushalt nur, wenn er vorher bei dir eingekauft hat, denn sein Etat bleibt bei höchstens 200 €. Ansehen bringt dir also kein Geld in die Kasse, aber ein großer Hof findet mit wachsendem Ruf mehr Käufer. Unter **J → Hofchronik** steht der Anteil deines Rangs links unter dem Ansehen. Im [Haushaltsbuch](FRISCHE.md#warum-kauft-ein-haushalt-nichts) nennt der Satz zum Lohn von morgen, wie viel davon die Gäste bringen. An einem Tag mit besonders vielen Gästen steht der Anlass dahinter, etwa „Markttag“.
+
 **Was zählt für Zucht und Personal?** · Von den 33 Wertungen betreffen elf deine [Saatgutbank](#wie-züchte-ich-eine-eigene-sorte) und deine [Angestellten](#personal-einstellen-und-einplanen). Für die 35 Auszeichnungen zählen eigene Linien, Kreuzungen, Hofsorten, samenfeste und seltene Linien, Generationen und Mutationen sowie Einstellungen, Schichten, erledigte Arbeiten und Fortbildungen. Eine Kündigung oder ein aufgebrauchter Saatposten nimmt dir keine Auszeichnung.
 
 **Was steht in der Chronik?** · Der Abschnitt **Chronik** nennt jede Auszeichnung, jeden neuen Rang und jedes abgeschlossene Hofjahr mit dem Tag. Dort steht auch jede bestätigte [Hofübergabe](#einen-ausbau-bezahlen) mit beiden Personen. Mit dem Suchfeld und dem Jahresfilter findest du alte Einträge wieder. Unter **Jahre** entsteht nach dem letzten Tag eines Hofjahres eine Seite mit Ernte, Verkauf, Ergebnis und der Kultur des Jahres. Darüber stehen das laufende Jahr und deine Hofrekorde, vom besten Tagesergebnis bis zur besten Dorfschau.
@@ -1698,6 +1721,8 @@ Mit **Absatz für alle drei Höfe** lässt du jeden Betrieb diese Regel ab seine
 **J → Der Talbote** öffnet aktuelle Meldungen über Markt, Wetter und gegebenenfalls die Ernte. Der Hofrat führt zu einem passenden Beet, zum Vorrat oder zur Planung. Er führt keine Arbeiten eigenständig aus. Das erste Marktblatt erscheint nach dem ersten Tageswechsel.
 
 Liefert ein Nachbarhof dieselbe Ware, zeigt dir der Talbote, wie sich der Stückpreis für Güte A verändert hat. Steht dort „unverändert“, öffne mit **M** den Handel und prüfe das Angebot für deine Güte und Menge, bevor du den Verkauf verschiebst.
+
+> **In Entwicklung nach Windows 1.5.0.0** · **Was bringt die neue Jahreszeit?** · Am ersten Morgen einer neuen Jahreszeit meldet die Hofpost etwa **Sommer im Tal**. Sie nennt die Saisonware, die im Dorf jetzt mehr bringt, bei aktivem Markt mit dem Aufschlag, zum Beispiel 12 %. Was auf deinen Beeten wächst, steht zuerst. Dazu nennt sie die Abteilungen, die der Fachmarkt wieder führt oder bis zu ihrer nächsten Saison zurücknimmt. **Ansehen** öffnet den Talboten, der an diesem Tag unter dem Wetter eine eigene Zeile wie **Sommeranfang im Tal** trägt. Die Meldung bucht nichts und bleibt unter **Mehr › Nachrichten**.
 
 **Wie lang dauert ein Spieltag?** · Oben neben der Uhrzeit wählst du das Tempo, auch mit den Tasten **1**, **2** und **3**. Bei **1×** vergeht eine Spielminute je Sekunde. Ein Tag von 07:00 Uhr bis Mitternacht dauert so 17 Minuten, mit **2×** die Hälfte und mit **4×** ein Viertel. Jeder Weg und jeder Handgriff kostet bei jedem Tempo dieselbe Spielzeit, ein höheres Tempo verkürzt nur das Zusehen. Beim Ausruhen läuft die Uhr von selbst schneller.
 
@@ -1838,6 +1863,7 @@ Alle Schaltflächen sind nach derselben Regel gestaltet. So erkennst du, was ein
 - Text mit Pfeil ohne Fläche führt in ein anderes Fenster (↗) oder zurück (←). Solche Verweise stehen vor allem oben im Fensterkopf. Das **Spielmenü** unter **Esc** ist eine kurze Liste mit **Weiterspielen** als einziger hervorgehobener Schaltfläche, das **Hofbuch** führt links über seine Seiten.
 - Tastenkürzel stehen als kleine Taste an der Schaltfläche oder leichter gesetzt hinter der Beschriftung.
 - Unter **F4** macht **Hoher Kontrast und deckende Fenster** Rahmen und Schrift kräftiger. **Weniger Bewegung** schaltet die Übergänge ab.
+- **In Entwicklung nach Windows 1.5.0.0** · Zeigst du auf einen Eintrag unter **Mehr** oder in der Kartenansicht, nennt der Hinweis seinen Zweck, etwa bei **Gelände**, **Hofbuch** oder **Figur verfolgen**. Neben der Karte stehen Blickrichtung und Neigung der Kamera als „032° / 33°“. Zeigst du auf den Kompass, nennt der Hinweis beides in Worten, etwa „Blickrichtung 032° nach Nordosten, Neigung 33° nach unten“. Bricht ein Text um, bleiben Zahl und Einheit wie „21 °C“ oder „12,50 €“ in derselben Zeile.
 
 ### Handgriffe am Objekt
 

@@ -136,6 +136,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         var preview=empty.At(empty.Pos);  // ↳ Die Beetkopie liest den Boden nur, sie wird nie dem Hof hinzugefügt.
         preview.LocalBook=Content;preview.Crop=plan.Crop;preview.Density=plan.Density;  // ↳ Verwendet die echte Anbaufläche, Fruchtfolge und Versorgung am Standort.
         preview.Age=preview.Round=preview.SpotCount=preview.Exposure=preview.Ripening=preview.RemainingCrop=preview.PickedCrop=0;  // ↳ Keine Resternte oder Einzelpunkte aus einem anderen Durchgang.
+        preview.CabbagePause=Game.SownPause(empty,plan.Crop);  // ↳ Kohl in der laufenden Kohlpause verliert auch in der Vorschau eine Gütestufe.
         var seed=SeedPlan(plan.Crop,plan.Density,preview.SquareMetres);  // ↳ Berücksichtigt den gewählten Saatposten und seine bereits gebundenen Portionen.
         var line=Line(seed.Line);  // ↳ Ohne bekannte Zuchtlinie gelten die Werte der Handelssaat.
         int pace=line==null?0:Genome.Head(line.Score(Trait.Pace),false);  // ↳ Schnelle Linien beginnen früher, langsame benötigen eine zusätzliche Wachstumsnacht.

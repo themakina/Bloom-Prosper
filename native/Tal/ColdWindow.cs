@@ -35,7 +35,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(b==null){  // ↳ Ohne Schuppen führt der erste Schritt zum Bauplan.
             SelectCold(2);  // ↳ Es gibt noch keinen Betrieb zu steuern.
             Hint("Plane einen neuen Schuppen mit 4 × 3 m. Jedes Feld bietet Platz für eine Kühlzelle. Das Solardach ist optional.",170,268,417,Fade,20,28);  // ↳ Die anfängliche Modulgröße vor dem Wechsel zeigen.
-            Button(170,422,426,49,$"Schuppen planen   ·   {Euro.Show(Spec.All["shed"].Price)}",BuildShed,true);  // ↳ Öffnet nur den Entwurf.
+            Button(170,422,426,49,$"Schuppen planen   ·   {Euro.Show(V.NextPrice("shed"))}",BuildShed,true);  // ↳ Öffnet nur den Entwurf und nennt den Preis samt Baugebühr, falls schon eine Schuppenbaustelle steht.
             ColdGuide();return;  // ↳ Der Dorfhandel bleibt ohne Kühlung nutzbar.
         }  // ↳ Ende des Einstiegs ohne Gebäude.
         fridge=b.Id;  // ↳ Verankert alle Handlungen am gewählten Schuppen.
