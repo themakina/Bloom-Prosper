@@ -250,23 +250,32 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Open("village");yield return 0;if(!Ui.DealView){Hit("Liefervertrag");yield return 0;}  // ↳ Öffnet das Angebot unabhängig vom zuletzt benutzten Reiter.
         Choose("price-history",Array.IndexOf(Valley.Content.Goods.Keys.Where(Valley.Produce).ToArray(),q.K));yield return 0;  // ↳ Wählt die frische Ware im Dorfhandel.
         var first=Ui.Widget<OptionButton>("deal.first");var font=first.GetThemeFont("font");  // ↳ Liest die tatsächlich dargestellte Auswahl und ihre Schrift aus.
-        Must(first.Visible&&first.Selected==0&&first.ItemCount==5&&Ui.DealRows[0].Day==4,"Drei Tage Vorlauf als Vorgabe");  // ↳ Die bisherige Frist bleibt ohne Eingriff erhalten.
-        for(int i=0;i<5;i++){  // ↳ Prüft alle zulässigen Abende einzeln.
+        Must(first.Visible&&first.Selected==2&&first.ItemCount==28&&Ui.DealRows[0].Day==4,"Drei Tage Vorlauf als Vorgabe");  // ↳ Die bisherige Frist bleibt ohne Eingriff erhalten.
+        for(int i=0;i<28;i++){  // ↳ Prüft alle zulässigen Abende einzeln.
             string text=first.GetItemText(i);  // ↳ Die Meldung muss den Kalendertag statt nur der Wartezeit nennen.
-            Must(text.Contains($"Erste Abholung · Tag {4+i}")&&font.GetStringSize(text,fontSize:(int)Math.Round(Botanical.BodySize*1.2)).X<=first.Size.X-36,text);  // ↳ Lässt Platz für Pfeil und Ränder bei 120 Prozent.
+            Must(text.Contains($"Erste Abholung · Tag {2+i}")&&font.GetStringSize(text,fontSize:(int)Math.Round(Botanical.BodySize*1.2)).X<=first.Size.X-36,text);  // ↳ Lässt Platz für Pfeil und Ränder bei 120 Prozent.
         }  // ↳ Ende der Beschriftungsprüfung.
         Ui.AuditPremium();var before=ValleyStore.Encode(V);decimal cash=V.F.Money;  // ↳ Vergleicht die folgenden Ansichten mit demselben Hof.
-        Choose("deal.first",2);yield return 0;Choose("deal.count",1);yield return 0;Choose("deal.interval",1);yield return 0;  // ↳ Umfang und Rhythmus nach dem Vorlauf einstellen.
-        Must(first.Selected==2&&Ui.DealRows.SequenceEqual(V.DealQuote(q.K,cycle).Weeks)&&Ui.DealRows[0].Evening.ExpectedPickup==8&&  // ↳ Die acht Stück reichen am letzten gültigen Abend.
+        var gaps=Ui.Widget<OptionButton>("deal.interval");  // ↳ Vergleicht die wirkliche Auswahl mit den angebotenen Abständen.
+        Must(gaps.ItemCount==28&&gaps.Selected==6,"Wochenabstand bei 28 möglichen Intervallen");  // ↳ Der Normalfall bleibt eine Woche.
+        Choose("deal.first",0);yield return 0;Choose("deal.interval",0);yield return 0;  // ↳ Schon morgen eine erste Abholung mit kurzer Frist anfordern.
+        Must(Ui.DealRows.Select(w=>w.Day).SequenceEqual(new[]{2,3,4,5})&&Ui.DealRows[0].Evening.ExpectedPickup==8,"Täglich ab morgen");  // ↳ Die haltbare Ladung steht am ersten Abend bereit.
+        Choose("deal.first",14);yield return 0;Choose("deal.interval",7);yield return 0;  // ↳ Beide neuen Bereiche unabhängig voneinander bedienen.
+        Must(Ui.DealRows.Select(w=>w.Day).SequenceEqual(new[]{16,24,32,40})&&Ui.DealRows[0].Expiring==8,"Acht Tage zwischen vier Spätterminen");  // ↳ Der Hausvorrat ist vor der Abholung verdorben.
+        Choose("deal.first",27);yield return 0;Choose("deal.interval",27);yield return 0;Ui.AuditPremium();  // ↳ Die äußerste Frist bleibt vor Bestätigung änderbar.
+        Must(Ui.DealRows.Select(w=>w.Day).SequenceEqual(new[]{29,57,85,113})&&before.SequenceEqual(ValleyStore.Encode(V)),"Längste Terminfolge ohne Buchung");  // ↳ Kontrolliert auch die Kalenderfolge über die Jahresgrenze.
+        GD.Print("OK LANGFRIST 3D · täglich ab morgen, 15 Tage Vorlauf mit acht Tagen Abstand, 28 Tage bis Tag 113, Verfall und Rückwahl");  // ↳ Prüft die Anzeige vor der folgenden echten Bestätigung.
+        Choose("deal.first",4);yield return 0;Choose("deal.count",1);yield return 0;Choose("deal.interval",1);yield return 0;  // ↳ Umfang und Rhythmus nach dem Vorlauf einstellen.
+        Must(first.Selected==4&&Ui.DealRows.SequenceEqual(V.DealQuote(q.K,cycle).Weeks)&&Ui.DealRows[0].Evening.ExpectedPickup==8&&  // ↳ Die acht Stück reichen am letzten gültigen Abend.
             Ui.DealRiskLine.Contains("Lücke bei Termin 2")&&Ui.DealRows[1].Day==8,"Erster Termin bleibt bei geändertem Rhythmus gedeckt");  // ↳ Erst der zweite Termin fällt aus.
-        Hit("Vertrag je Abend");yield return 0;Choose("deal.first",3);yield return 0;  // ↳ Verschiebt die erste Abholung um genau einen Tag über die Frist.
+        Hit("Vertrag je Abend");yield return 0;Choose("deal.first",5);yield return 0;  // ↳ Verschiebt die erste Abholung um genau einen Tag über die Frist.
         Must(Ui.DealByEvening&&Ui.DealRows[0] is {Day:7,Expiring:8,Evening:{Stock:0,Missing:8,ExpectedPickup:0}}&&  // ↳ Abgelaufene Radieschen dürfen keinen einzigen Bedarf mehr decken.
             Ui.DealRows[1].Day==9&&Ui.DealRiskLine.Contains("Lücke bei Termin 1"),"Verderb verschiebt die erste Lücke");  // ↳ Auch der Folgeabend verschiebt sich.
         Ui.AuditPremium();Hit("Vertrag Gesamtplan");yield return 0;  // ↳ Kehrt zur kumulierten Ansicht zurück.
-        Must(!Ui.DealByEvening&&Ui.DealRows[1].Balance==-16&&first.Selected==3,"Zwei fehlende Lieferungen im Gesamtplan");  // ↳ Kein Stück darf aus der vorigen Wahl übernommen werden.
-        Choose("deal.first",2);Hit("Liefervertrag schließen");yield return 0;  // ↳ Bestätigt absichtlich noch die vorherige Schaltfläche vor dem nächsten Bild.
+        Must(!Ui.DealByEvening&&Ui.DealRows[1].Balance==-16&&first.Selected==5,"Zwei fehlende Lieferungen im Gesamtplan");  // ↳ Kein Stück darf aus der vorigen Wahl übernommen werden.
+        Choose("deal.first",4);Hit("Liefervertrag schließen");yield return 0;  // ↳ Bestätigt absichtlich noch die vorherige Schaltfläche vor dem nächsten Bild.
         Must(V.Deal==null&&Note.Contains("Angebot hat sich geändert")&&before.SequenceEqual(ValleyStore.Encode(V)),"Veraltete Zusage ohne Buchung abgewiesen");  // ↳ Auch Geld, Zeit und Ware müssen unverändert bleiben.
-        Must(first.Selected==2&&Ui.DealRows[0] is {Day:6,Expiring:0,Evening.ExpectedPickup:8},"Neue Zusage erst nach frischer Vorschau");  // ↳ Die Rückwahl macht die vorhandenen Stücke wieder nutzbar.
+        Must(first.Selected==4&&Ui.DealRows[0] is {Day:6,Expiring:0,Evening.ExpectedPickup:8},"Neue Zusage erst nach frischer Vorschau");  // ↳ Die Rückwahl macht die vorhandenen Stücke wieder nutzbar.
         Hit("Liefervertrag schließen");yield return 0;  // ↳ Erst jetzt den geprüften Vertrag annehmen.
         Must(!first.Visible&&V.Deal is {Next:6,Done:0} deal&&deal.Schedule==cycle&&deal.Price==q.Price&&V.F.Money==cash&&V.Stock==8,"Zusagen ohne vorgezogene Abholung");  // ↳ Frist und Preis bleiben fest, Zahlung und Entnahme folgen erst später.
         var saved=ValleyStore.Encode(V);LoadWorld(ValleyStore.Decode(saved));yield return 0;  // ↳ Prüft die Zusage über den regulären Ladeweg.

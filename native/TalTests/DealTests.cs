@@ -527,11 +527,35 @@ static class DealTests  // ↳ Definiert die Klasse DealTests
         }  // ↳ Ende der Abrechnungsvarianten.
         Console.WriteLine("OK ABHOLMENGE · 1 bis 8 je Abend, erste Lücke, Preisaufschlüsselung, zwei Abende mit und ohne Teilmenge nach Laden");  // ↳ Nur nach vollständiger Kassenprüfung ausgeben.
     }  // ↳ Ende der Mengenprobe.
+    static void WideDates(){  // ↳ Vergleicht jede angebotene Kombination und spielt die Grenzen über echte Abholungen.
+        const string k="tomato";var farm=Valley.Create(263);farm.F.Money=200;  // ↳ Die Höfe beginnen bei demselben Markt und Geldstand.
+        var original=ValleyStore.Encode(farm);var standard=farm.DealQuote(k);int count=0;  // ↳ Nur der Termin ändert sich zwischen den Angeboten.
+        for(int lead=1;lead<=28;lead++)for(int events=1;events<=4;events++)for(int gap=1;gap<=28;gap++){  // ↳ Prüft auch beliebige ungerade Abstände zwischen den Wochen.
+            if(events==1&&gap!=7)continue;  // ↳ Ein einzelner Abend hat kein wählbares Intervall.
+            var cycle=new DealCycle(events,gap){Start=lead==3?null:lead};var plan=farm.DealQuote(k,cycle);  // ↳ Drei Tage bleiben die eindeutige historische Vorgabe.
+            Check(plan.Ok&&plan.First==1+lead&&plan.Last==1+lead+(events-1)*gap&&plan.Price==standard.Price&&plan.Weeks.Count==events&&  // ↳ Der gleiche Festpreis gilt vom morgigen Abend bis zum längsten Angebot.
+                plan.Weeks.Select((w,i)=>w.Day==1+lead+i*gap).All(x=>x),"Unstimmige Terminreihe "+cycle);count++;  // ↳ Jeder Zwischentermin ist wichtig, auch bei gedeckter Gesamtsumme.
+        }  // ↳ Ende des Angebotsvergleichs.
+        Check(count==2380&&original.SequenceEqual(ValleyStore.Encode(farm)),"Alle Terminvarianten ohne Buchung");  // ↳ 28 erste Abende mit je einem Einzeltermin und 84 mehrteiligen Folgen.
+        foreach(int days in new[]{1,8,15,28}){  // ↳ Untergrenze, beide Seiten der zweiten Woche und äußerster Abholtag.
+            var v=ValleyStore.Decode(original);var cycle=new DealCycle(4,days){Start=days,PartialFrom=2};  // ↳ Auch die neu vereinbarte Teilgrenze muss bis zum letzten Tag erhalten bleiben.
+            var q=v.DealQuote(k,cycle,true,quantity:3);Good(v.SignDeal(q));  // ↳ Drei Tomaten je Termin zu einem heute vereinbarten Stückpreis.
+            for(int i=1;i<=4;i++){  // ↳ Bis zur letzten Abholung darf es weder einen verfrühten Bonus noch eine Fehlbuchung geben.
+                int due=1+i*days;while(v.F.Day<due)Good(v.Finish());  // ↳ Verwendet den echten Tageswechsel einschließlich aller Jahreszeiten.
+                v=Reload(v);Check(v.Deal is {} d&&d.Schedule==cycle&&d.Next==due&&d.Done==i-1&&d.Missed==0&&v.F.Money==200+(i-1)*q.Price,"Frist vor Abholung "+due);  // ↳ Am längsten Termin liegt die Zusage genau 112 Tage zurück.
+                Supply(v,k,3,1);Good(v.Finish());v=Reload(v);  // ↳ Frische Ware kommt erst am fälligen Tag und wird nur einmal abgeholt.
+                Check(v.DealStock(k,1)==0&&Booked(v,"Lieferungen",true)==q.Price&&Booked(v,"Vertragsbonus",true)==(i==4?q.Bonus:0)&&  // ↳ Der Markt der neuen Jahreszeit darf die Rate nicht verändern.
+                    v.F.Money==200+i*q.Price+(i==4?q.Bonus:0),"Festpreis bis zur letzten Abholung "+due);  // ↳ Beide Buchungen fließen auf den Cent in die Hofkasse.
+            }  // ↳ Ende der echten Abholungen.
+            Check(v.Deal==null,"Vertrag nach vier Abholungen beendet");  // ↳ Ein abgeschlossenes Angebot läuft auch nach Laden nicht weiter.
+        }  // ↳ Ende des Fristenvergleichs.
+        Console.WriteLine("OK LANGFRIST · 2.380 Terminfolgen, Vorlauf und Abstand 1, 8, 15 und 28 Tage, vier Festpreiszahlungen und ein Bonus bis Tag 113 nach Laden");  // ↳ Meldet nur die belegten Zahlungsfolgen.
+    }  // ↳ Ende der Prüfung über den längsten Belegzeitraum.
     static void FirstDates(){  // ↳ Ergänzt die 22 bisherigen Folgen mit drei Tagen Vorlauf um alle späteren Anfänge.
         const string k="tomato";var v=Valley.Create(263);v.F.Money=200;  // ↳ Derselbe Markt und dieselbe Kaufkraft für alle Angebote.
         var before=ValleyStore.Encode(v);var standard=v.DealQuote(k);int plans=0;  // ↳ Die Wahl allein darf noch keine Zusage anlegen.
         var reset=new DealCycle(4,7){Start=6} with{Start=null};  // ↳ Nach der Rückwahl gilt die ursprüngliche Folge ohne Zusatzfeld.
-        Check(Valley.DealLead==3&&Valley.DealMaxLead==7&&reset==DealCycle.Standard&&reset.Lead==3&&  // ↳ Die frühere Voreinstellung bleibt an Tag vier des neuen Hofs fällig.
+        Check(Valley.DealLead==3&&Valley.DealMaxLead==28&&Valley.DealMaxGap==28&&reset==DealCycle.Standard&&reset.Lead==3&&  // ↳ Die frühere Voreinstellung bleibt an Tag vier des neuen Hofs fällig.
             standard.First==4&&standard.Rate is {Cycle:null}&&v.DealQuote(k,reset).Weeks.SequenceEqual(standard.Weeks),"Drei Tage Vorlauf nach Rückwahl");  // ↳ Auch der Festpreisbeleg bleibt im alten Format.
         Check(System.Text.Json.JsonSerializer.SerializeToElement(new DealCycle(2,1),Data.Json).EnumerateObject().Count()==2,"Alte Folge ohne Zusatzfelder");  // ↳ Nur Anzahl und Intervall werden bei der bisherigen Wahl gespeichert.
         for(int lead=4;lead<=7;lead++)for(int count=1;count<=4;count++)for(int gap=count==1?7:1;gap<=7;gap++){  // ↳ Eine Einzelabholung behält den festen Wochenabstand.
@@ -586,7 +610,7 @@ static class DealTests  // ↳ Definiert die Klasse DealTests
             Check(Reload(sample).Deal?.Schedule==cycle&&sample.RemainingDealWeeks().SequenceEqual(q.Weeks),"Laufende Folge nach Laden");  // ↳ Vergleicht die Vorschau mit dem unterschriebenen Plan.
         }  // ↳ Ende der vollen Auswahl.
         Check(plans==22&&before.SequenceEqual(ValleyStore.Encode(v)),"Auswahl verändert nichts");  // ↳ Auch wiederholte Vorschauen sind rein lesend.
-        foreach(var invalid in new DealCycle[]{new(0,7),new(5,2),new(1,2),new(2,0),new(4,8),new(int.MaxValue,int.MinValue)})  // ↳ Unzulässige Eingaben werden nie zur Berechnung von Fristen benutzt.
+        foreach(var invalid in new DealCycle[]{new(0,7),new(5,2),new(1,2),new(2,0),new(4,29),new(int.MaxValue,int.MinValue)})  // ↳ Unzulässige Eingaben werden nie zur Berechnung von Fristen benutzt.
             Check(!v.DealQuote(k,invalid).Ok&&!v.SignDeal(ordinary with{Schedule=invalid}).Ok,"Ungültige Folge abweisen");  // ↳ Die erneute Bestätigung prüft dieselben Grenzen.
         var stale=v.DealQuote(k,new(3,2));  // ↳ Zwei Vorschauen mit gleichem Preis und verschiedener Fälligkeit.
         Check(!v.SignDeal(stale with{Schedule=new(3,1)}).Ok&&!v.SignDeal(stale with{Need=1}).Ok&&before.SequenceEqual(ValleyStore.Encode(v)),"Geänderte Termine ohne Buchung abgewiesen");  // ↳ Preisgleichheit reicht nicht für eine Zusage.
@@ -967,6 +991,7 @@ static class DealTests  // ↳ Definiert die Klasse DealTests
         MissedBeforeRepayment();  // ↳ Prüft gleichzeitig fällige Lieferung und Rate.
         MinimumGrade();  // ↳ Prüft die Gütewahl vor dem Standardablauf.
         Quantities();  // ↳ Prüft die vereinbarte Stückzahl vor den unterschiedlichen Vorlaufzeiten.
+        WideDates();  // ↳ Längste und kürzeste Folgen vor den historischen Standardproben prüfen.
         FirstDates();  // ↳ Vergleicht die zusätzlichen Ersttermine mit den bisherigen Folgen.
         Cycles();  // ↳ Prüft die echte Auswahl und Auszahlung vor dem Belegvergleich.
         LimitedPickup(new(1,7));LimitedPickup(new(2,1));  // ↳ Prüft die letzte Bonuszahlung auch bei einer oder zwei Abholungen.
