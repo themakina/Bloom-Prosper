@@ -81,6 +81,23 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         return stage==0?"":$"{HeatStageName(stage)} · {HeatToday} °C am Hof"+(run>1?$" · {run} heiße Tage in Folge":"");  // ↳ Liefert je nach stage==0 entweder "" oder $"{HeatStageName…
     }  // ↳ Ende von HeatHeadline
 
+    string CoolingStopAdvice(IReadOnlyList<NightQuote> plan,int count){  // ↳ Den ersten Stillstand in der tatsächlichen Reihenfolge der Stromabrechnung erklären.
+        var q=plan.First(x=>!x.Enabled&&x.Eligible>0&&Cold(x.Site)!.Mode!=0);  // ↳ Abgeschaltete und leere Räume brauchen keinen Eingriff.
+        string prefix=(count>1?$"{count} Stopps · ":"")+DepotName(q.Site)+" · ";  // ↳ Bei mehreren Ausfällen die Reichweite des Hinweises eingrenzen.
+        if(q.Reason=="Ausgefallen")return prefix+"Kühlung ausgefallen. Prüfe die Reparatur.";  // ↳ Ein höheres Limit kann keinen Defekt beheben.
+        var room=Cold(q.Site)!;  // ↳ Für die Probe gelten unveränderte Stufe und Kostenobergrenze.
+        string price=Euro.Show(q.Cost);  // ↳ Benötigter Netzbezug bei den derzeitigen Einstellungen.
+        if(room.Battery is {Hold:true,Charge:>0}){  // ↳ Nur eine bewusst zurückgehaltene Ladung kann zusätzlichen Spielraum schaffen.
+            var test=ProjectCooling(q.Site,room.Mode,room.Ceiling,release:true);  // ↳ Dieselbe Kasse und Buchungsgrenze wie am Abend, ohne den Speicher umzustellen.
+            var alternative=test.Single(x=>x.Site==q.Site);  // ↳ Beide Stromkosten beziehen sich auf denselben Schuppen.
+            if(alternative.Enabled&&plan.Zip(test).All(x=>!x.First.Enabled||x.Second.Enabled))  // ↳ Bei gleicher Schuppenfolge darf kein aktiver Raum verdrängt werden.
+                return prefix+$"{q.Reason}. Wähle „Reserve nutzen“ für {Euro.Show(alternative.Cost)} statt {price} Stromkosten.";  // ↳ Nur eine allein wirksame Freigabe empfehlen.
+        }  // ↳ Bei weiterhin fehlender Deckung bleibt der tatsächliche Sperrgrund maßgeblich.
+        if(q.Reason=="Kasse reicht nicht")return prefix+$"Für {price} Netzstrom fehlen {Euro.Show(q.Cost-q.Available)} in der Kasse.";  // ↳ Die verbleibende Kasse berücksichtigt vorher abgerechnete Schuppen.
+        if(q.Reason=="Limit überschritten")return prefix+$"{price} Netzstrom über dem Limit. Prüfe die Kühlstufe und die Kasse.";  // ↳ Auch ein höheres Limit garantiert keine ausreichende Kasse.
+        return prefix+$"{q.Reason}. Prüfe die Kühlstufe.";  // ↳ Auch die Buchungsgrenze ausdrücklich benennen.
+    }  // ↳ Ende der unverbindlichen Kühlhilfe.
+
     // Die Glieder in der Reihenfolge ihrer Wirkung. Alle Werte stammen aus dem laufenden Spielstand.
     public CausalChain HeatChain()  // ↳ Definiert HeatChain mit Rückgabetyp CausalChain
     {  // ↳ Beginn von HeatChain
@@ -149,7 +166,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 cooled==0&&stopped==0?0:stopped>0&&share>0?3:share>=20?2:share>0?1:0,  // ↳ Übergibt cooled==0&&stopped==0?0:stopped>0&&share>0…
                 $"Je wärmer die Luft, desto mehr Strom braucht eine Kühlzelle. An heißen Tagen kommen je Grad über {HeatLedger.CoolBase} °C {HeatLedger.CoolStep} % dazu, abgerechnet um Mitternacht.",  // ↳ Übergibt $"Je wärmer die Luft, desto mehr Strom…
                 plan.Count==0?"Eine Kühlzelle im Schuppen hält Ernte länger frisch. Bei Hitze braucht sie mehr Strom.":  // ↳ Übergibt plan.Count==0?"Eine Kühlzelle im Schuppen…
-                    stopped>0?"Limit oder Kasse stoppen heute Nacht eine Kühlung. Hebe das Tageslimit an, sonst verliert die Ware ihren Zeitgewinn.":  // ↳ Verknüpft die Teilausdrücke mit >
+                    stopped>0?CoolingStopAdvice(plan,stopped):  // ↳ Konkrete Abhilfe für den ersten geplanten Stillstand nennen.
                     roof?"Das Solardach deckt an sonnigen Tagen einen Teil des Mehrbedarfs. Prüfe das Tageslimit im Kühlraum.":  // ↳ Ergänzt den Wert für links
                     "Ein Solardach senkt den Netzbedarf an sonnigen, heißen Tagen. Prüfe das Tageslimit im Kühlraum.",  // ↳ Ergänzt den Wert für links
                 "cold",share>0?$"+{share} %":"–"),  // ↳ Übergibt "cold"

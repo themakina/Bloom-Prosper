@@ -103,9 +103,9 @@ Verfügbares Wasser und Nachfüllrate begrenzen die Versorgung.
 
 netz.pv · Strom · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
-Solardach mit Wechselrichter zur Eigenversorgung der Kühlzelle. Erzeugung nach Wetter und Jahreszeit. Kein Verkauf von Überschüssen.
+Das Solardach mit Wechselrichter versorgt die Kühlzelle je nach Wetter und Jahreszeit. Überschüsse lassen sich speichern. Kein Stromverkauf.
 
-**Siehe auch** [Wechselrichter](netz.md#netz.richter) · [Eigenverbrauch](labor.md#labor.strom) · [Pultdach](modul.md#modul.dach) · [Kühlzelle](modul.md#modul.kalt)
+**Siehe auch** [Wechselrichter](netz.md#netz.richter) · [Batteriespeicher](netz.md#netz.akku) · [Eigenverbrauch](labor.md#labor.strom) · [Pultdach](modul.md#modul.dach) · [Kühlzelle](modul.md#modul.kalt)
 
 **Belege** [spiel](Quellen.md#spiel) · Refrigeration · Solardach · native/TalTests/LogisticsTests.cs · Solarmodul
 
@@ -123,13 +123,15 @@ Eingangsleistung und Umwandlungsverluste vom nutzbaren Wechselstrom trennen.
 <a id="netz.akku"></a>
 ## Batteriespeicher
 
-netz.akku · Strom · Katalogisiert
+netz.akku · Strom · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
-Speicherinhalt in kWh getrennt von Ladeleistung in kW verwalten.
+An der Kühlzelle mit Solardach landen 90 % des Überschusses im freien Speicher, abgerundet auf 0,01 kWh. Die Reserve bleibt für spätere Tage und spart Netzstrom.
 
-**Siehe auch** [Ladepunkt](netz.md#netz.ladung) · [Kühlhaus](bau.md#bau.kuehl) · [Eigenverbrauch](labor.md#labor.strom) · [Wechselrichter](netz.md#netz.richter) · [Regenfasspumpe](netz.md#netz.fasspumpe)
+**Datenbezüge** [Kühlzelle](modul.md#modul.kalt) · [Solarmodul](netz.md#netz.pv)
 
-**Belege** [spiel](Quellen.md#spiel)
+**Siehe auch** [Ladepunkt](netz.md#netz.ladung) · [Kühlhaus](bau.md#bau.kuehl) · [Eigenverbrauch](labor.md#labor.strom) · [Kühlzelle](modul.md#modul.kalt) · [Solarmodul](netz.md#netz.pv) · [Wechselrichter](netz.md#netz.richter) · [Regenfasspumpe](netz.md#netz.fasspumpe)
+
+**Belege** [spiel](Quellen.md#spiel) · Refrigeration · Batteriespeicher · native/TalTests/CoolingTrials.cs · Batteriespeicher
 
 <a id="netz.sammler"></a>
 ## Regensammler

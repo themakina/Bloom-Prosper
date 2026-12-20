@@ -59,6 +59,16 @@ python -B native/Tools/inhalte.py test --input Eingelesen
 python -B native/Tools/inhalte.py audit
 ~~~
 
+**Älteren Entwurf mit Kühlzelle übernehmen.** Für ein vollständiges Studio-Paket aus der Zeit vor dem Batteriespeicher gibt es einen einmaligen Import in einen neuen Ordner. Der normale Import und die Inhaltsprüfung bleiben streng. Mit dem Schalter `--altkuehlung` übernimmt Bloom Studio den Speicherpreis und die Kapazität aus dem mitgelieferten Profil. Es ergänzt `cooling.battery` und `cooling.capacity` auf `modul.kalt` sowie je einen Verweis auf `netz.akku` von `modul.kalt` und `netz.pv`. Alle vier Angaben müssen fehlen. Die bisherigen sieben Kühlwerte, eigenen Texte und vorhandenen Verweise bleiben erhalten. Prüfe insbesondere, ob eigene Beschreibungen den neuen Ausbau zutreffend erklären.
+
+~~~text
+python -B native/Tools/inhalte.py import --altkuehlung --input Altentwurf --out MitSpeicher
+python -B native/Tools/inhalte.py compare MitSpeicher --input Altentwurf
+python -B native/Tools/inhalte.py test --input MitSpeicher
+~~~
+
+Der Import prüft das ergänzte Paket im Spielkern, bevor er das Ergebnis schreibt. Die Eingabe bleibt unverändert. Der Schalter kann bei Schema 1 eine absichtliche Entfernung aller vier Angaben nicht von einem alten Paket unterscheiden. Verwende ihn daher nur für bekannte Altentwürfe. Bei teilweise vorhandenen Angaben zuerst einen aktuellen Katalog exportieren und die eigenen Änderungen mit `compare` abgleichen. Die Probe `audit` prüft die Übernahme und die Ablehnung aller 14 unvollständigen Kombinationen.
+
 **Neuanlage.** Als Einzeldatei beispielsweise einen Eintrag aus der Liste entries eines exportierten Katalogs verwenden. ID, Bezeichnung und tatsächliche Eigenschaften neu festlegen. Mit dem folgenden Aufruf wird der geprüfte Eintrag in einer separaten Kopie ergänzt.
 
 ~~~text
@@ -90,7 +100,7 @@ Preise und Mengen in den Beispielen beziehen sich auf den damaligen Stand. Den a
 
 ### Lager, Kreislauf und Zustellung
 
-Die Instanzen entstehen nur aus einer passenden Aktion. [Kühlmodul](../BloomContent/modul.md) und [Solardach](../BloomContent/netz.md) liefern die Regeln für Platz, Kosten und Leistung. [Kompost](../BloomContent/mittel.md) verwendet echte Reste und Wasser. Die [Dorfrunde](../BloomContent/dienst.md) bezieht ihre Möglichkeiten aus Zugängen, Ware und Bedarf. Die vier Karten begründen keine neuen Arten. [Beispiel einer Lieferung](../Weitental2/FRISCHE.md)
+Die Instanzen entstehen nur aus einer passenden Aktion. [Kühlmodul](../BloomContent/modul.md#modul.kalt), [Solardach](../BloomContent/netz.md#netz.pv) und [Batteriespeicher](../BloomContent/netz.md#netz.akku) liefern die Regeln für Platz, Kosten und die Nutzung von überschüssigem Solarstrom. [Kompost](../BloomContent/mittel.md) verwendet echte Reste und Wasser. Die [Dorfrunde](../BloomContent/dienst.md) bezieht ihre Möglichkeiten aus Zugängen, Ware und Bedarf. Die fünf Karten begründen keine neuen Arten. [Beispiel einer Lieferung](../Weitental2/FRISCHE.md)
 
 ### Vom Jungbaum zum Erlös
 

@@ -906,3 +906,10 @@ punktvorrat|Tal/PointSeeds.cs|Tal/PointSeedChecks.cs|Hofblickpunkt|OK PUNKTVORRA
 punkteinkauf|Tal/PointSeeds.cs|Tal/PointSeedChecks.cs|Hofblickpunkt|OK PUNKTEINKAUF ·|MixedSeedChecks
 punktwechsel|Tal/PointSeeds.cs|Tal/PointSeedChecks.cs|Hofblickpunkt|OK PUNKTWECHSEL ·|PointSeedChecks
 punktposten|TalCore/PointSowing.cs|TalTests/BreedingTests.cs|Hofblickposten|OK PUNKTPOSTEN ·|SeedLots
+solarreserve|TalCore/ColdChain.cs|TalTests/CoolingTrials.cs|Solarspeicher|OK SOLARRESERVE ·|SolarReserve
+ladebilanz|TalCore/ColdChain.cs|TalTests/CoolingTrials.cs|Solarspeicher|OK LADEBILANZ ·|SolarReserve
+stromdeckung|TalCore/CashForecast.cs|TalTests/CoolingTrials.cs|Solarspeicher|OK STROMDECKUNG ·|SolarReserve
+akkuanlage|TalCore/Enterprise.cs|TalTests/EnterpriseTests.cs|Solarkasse|OK AKKUANLAGE ·|BatteryAssets
+akkuabgleich|TalCore/Statements.cs|TalTests/EnterpriseTests.cs|Solarkasse|OK AKKUABGLEICH ·|BatteryCards
+akkukarte|TalCore/BloomContent.cs|TalTests/ContentTests.cs|Solarkarte|OK AKKUKARTE ·|BatteryCard
+solarspiel|Tal/ColdWindow.cs|Tal/FreightChecks.cs|Solarspiel|OK SOLARRESERVE 3D ·|SolarReserveChecks

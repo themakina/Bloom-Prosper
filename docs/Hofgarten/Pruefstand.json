@@ -1590,12 +1590,20 @@
       "supplement": [
         "Hauswert-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "716c5c88e148b880b1e2173f6a342bf9539fcbb6a4b0fbf9b094582d3bfde777",
+      "results": "cc23163b8c6a5dd8ba5b61523f95a66c233ad3d2a1da7251ba5ed85083e3c5da",
+      "supplement": [
+        "Hofblick-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "716c5c88e148b880b1e2173f6a342bf9539fcbb6a4b0fbf9b094582d3bfde777",
-  "results": "cc23163b8c6a5dd8ba5b61523f95a66c233ad3d2a1da7251ba5ed85083e3c5da",
+  "code": "fba5dd993e06d7545724b601c3f58832f37632c93d21f64c87ceb4c7b3222b7c",
+  "results": "a885eec9c8468c33054931bbf79f01e906a846f3e0b60f2d6c63223ea276b5a9",
   "supplement": [
-    "Hofblick-Linux.txt"
+    "Solarhof-Linux.txt"
   ]
 }

@@ -111,6 +111,7 @@
       "links": [
         "bau.shed",
         "netz.pv",
+        "netz.akku",
         "netz.zaehler",
         "dienst.runde"
       ],
@@ -123,7 +124,9 @@
         "tariff": 0.34,
         "idle": 0.48,
         "load": 0.06,
-        "peak": 1.8
+        "peak": 1.8,
+        "battery": 39.50,
+        "capacity": 2.40
       }
     },
     {

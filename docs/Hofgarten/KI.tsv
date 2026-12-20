@@ -420,7 +420,7 @@ BP-079.01	Betriebsregeln mit Auslöser, Grenzen, Vorschlag, Kostenlimit und Verl
 BP-066.05	Preisaufschlüsselung für jeden Verkaufsweg	households	Haushalte	Kein Modellauftrag	–
 BP-066.06	Lieferverträge mit Machbarkeitsprüfung	market	Bloom Market	Kein Modellauftrag	–
 BP-103.13	Hitzewelle, Hagel, Starkregen und Überflutung	climate	Bloom Atmosphere	Kein Modellauftrag	–
-BP-068.02	Stromversorgung mit Verbrauch und Ausfall	networks	Bloom Networks	Geplant	–
+BP-068.02	Stromversorgung mit Verbrauch und Ausfall	networks	Bloom Networks	Kein Modellauftrag	–
 BP-091.07	Ursachen für Güte und Ertrag je Beet, später für Gewinn und Aufträge	botany	Bloom Botany	Kein Modellauftrag	–
 BP-094.07	Freischaltungen mit Meldung und Übersicht	relations	Bloom Social	Geplant	–
 BP-115.03	Integritätsregeln aus dem Master-Auftrag in der Logikprüfung	validation	Bloom Validation	Kein Modellauftrag	–
@@ -629,7 +629,7 @@ BP-044.05	Neigungswinkel der Solarmodule ändern	networks	Bloom Networks	Geplant
 BP-044.06	Verschattung vor einer Solarmontage prüfen	networks	Bloom Networks	Geplant	–
 BP-044.07	Wechselrichter auf Ertragsspitzen auslegen	networks	Bloom Networks	Geplant	–
 BP-044.08	Akkureserve für die Nacht sichern	networks	Bloom Networks	Geplant	–
-BP-044.09	Solarstrom für den Abend speichern	networks	Bloom Networks	Geplant	–
+BP-044.09	Solarstrom für den Abend speichern	networks	Bloom Networks	Kein Modellauftrag	–
 BP-044.10	Teichpumpe direkt mit Sonne betreiben	networks	Bloom Networks	Geplant	–
 BP-044.11	Dachwasser vor Wartung umleiten	networks	Bloom Networks	Geplant	–
 BP-044.12	Fallrohr nach Nennweite anschließen	networks	Bloom Networks	Geplant	–

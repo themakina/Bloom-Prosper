@@ -990,6 +990,8 @@ Das Lager am Haus ist ungekühlt. Ein Geräteschuppen schafft zusätzliche Lager
 
 Wähle **Einstellungen übernehmen**, wenn Stufe und Limit auch für die folgenden Nächte gelten sollen. **Zur Kühltechnik** verwirft den Entwurf. Die normalen Regler in der Kühltechnik ändern die Einstellungen sofort. Bezahlt wird der Strom um Mitternacht.
 
+> **In Entwicklung** · Am Schuppen mit Solardach findest du in der **Kühltechnik** die Taste **Speicher kaufen**. Mit **Reserve halten** kannst du Strom für eine größere Ernte aufheben. Unter [Wann lohnt sich die Stromreserve?](FRISCHE.md#wann-lohnt-sich-die-stromreserve) siehst du, wann **Reserve nutzen** die Kühlung trotz knappem Tageslimit ermöglicht.
+
 Ist die Zelle voll, bereitet **Platz schaffen** eine Fahrt zum Hoflager vor. Bei einer blockierten Tour führt **Alternativen prüfen** zu weiteren Möglichkeiten. Über **Als Entwurf ansehen** kommst du zum Ladeschein. Über **Vorigen Entwurf laden** holst du die ursprüngliche Auswahl zurück. Prüfe Start, Ziel und Menge, bevor du jemanden losschickst.
 
 Der Rückweg oben in der Hofkasse oder im Wasserbuch führt je nach Einstieg zur Baustelle, zum Rezept, zur Kühlung oder zum Komposter. Aus der Zutatencharge gelangst du zur gewählten Küche und Güte zurück. Mit dem Schließen des Menüs endet der Rückweg. [Spielregeln und Beispiele](FRISCHE.md)

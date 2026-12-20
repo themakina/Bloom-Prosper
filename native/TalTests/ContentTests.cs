@@ -95,8 +95,18 @@ static class ContentTests  // ↳ Definiert die Klasse ContentTests
         Check(cards.Single(c=>c.Id=="sort.delikett").Links.Contains("FL-303")&&!keys.ContainsKey("sort.delikett"),"Keine Erbsensaat für die Zuckererbse Delikett");  // ↳ Verhindert einen Ersatz über die gemeinsame Art Pisum sativum.
         Console.WriteLine($"OK GRUNDKULTUREN · {keys.Count} von {cards.Length} Saatgutkarten führen zu {count} Grundkulturen · Harzfeuer F1 zu Tomate, Delikett ohne Erbsenersatz");  // ↳ Meldet die tatsächlich ermittelten Anzahlen.
     }  // ↳ Ende der Prüfung der Saatartikel.
+    static void BatteryCard(BloomContent db){  // ↳ Verfolgt den kaufbaren Ausbau von der Stromkarte bis zum Kühlprofil.
+        var storage=db.Cards["netz.akku"];var cooler=Valley.Cooler;  // ↳ Das im Spiel geladene Profil ist auch die Quelle des Hofatlas.
+        Check(db.Search("Batteriespeicher","netz",true).Contains(storage)&&storage.Dependencies.SequenceEqual(["modul.kalt","netz.pv"])&&  // ↳ Die Speicherkarte ist unter spielbaren Einträgen auffindbar.
+            storage.Dependencies.All(id=>db.Cards[id].Playable&&db.Related(id).Contains(storage.Id)),"Speicher an Kühlzelle und Solardach");  // ↳ Beide benötigten Ausbauten verweisen auf denselben Speicher.
+        Check(cooler is {Battery:39.50m,Capacity:2.40m}&&BloomContent.ValidCooling(cooler),"Preis und Kapazität des Speichers");  // ↳ Prüft die vereinbarten Werte in Euro und kWh getrennt.
+        foreach(decimal value in new[]{0m,-1m,1.001m,decimal.MaxValue})  // ↳ Fehlende, negative, zu feine und übergroße Werte dürfen das Profil nicht passieren.
+            Check(!BloomContent.ValidCooling(cooler with{Battery=value})&&!BloomContent.ValidCooling(cooler with{Capacity=value}),"Ungültiges Speicherprofil");  // ↳ Beide Felder einzeln ändern, das eingebettete Original bleibt erhalten.
+        Console.WriteLine("OK AKKUKARTE · Preis, Kapazität, Kühlzelle, Solardach und ungültige Profile");  // ↳ Belegt die Inhaltsprüfung getrennt von Kauf und Energiebilanz.
+    }  // ↳ Ende der Prüfung des Speichereintrags.
     public static void Run(){  // ↳ Definiert die Aktion Run
         var db=Valley.Library;  // ↳ Initialisiert db mit Valley.Library
+        BatteryCard(db);  // ↳ Die Karte gehört zum normalen Inhaltslauf und zur vollständigen Kernprobe.
         Check(db.Groups.Count==32&&db.Cards.Count==db.Groups.Values.Sum(g=>g.Entries.Count)&&db.Cards.Values.All(e=>e.Status.Contains("Katalogisiert")&&!e.Status.Contains("Freigegeben")),"Register");  // ↳ Prüft „Register“
         Check(db.Search("MALUS domestica","flora",true).Any(e=>e.Id=="FL-004")&&  // ↳ Prüft „Filter“
             db.Search("kuehl",playable:false).Any(e=>e.Id=="innen.kuehlung")&&!db.Search("Rotes Höhenvieh",playable:true).Any(),"Filter");  // ↳ Ruft Any auf

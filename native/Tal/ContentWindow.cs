@@ -224,7 +224,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             T($"{t.Hitch}   ·   ab {t.Kw} kW   ·   {Metric(t.Width)} m   ·   {Euro.Show(t.Price)}",663,446,730,20,Green);  // ↳ Ruft T auf
             Hint("Nach Anschluss und Nennleistung passend im Modellvergleich",663,488,712,Fade);  // ↳ Zeigt den Hinweis „Nach Anschluss und Nennleistung passend im Modellvergleich“
             Hint(string.Join("   ·   ",Db.Groups["motor"].Entries.Where(e=>e.Machine is {} m&&m.Hitch==t.Hitch&&m.Kw>=t.Kw).Select(e=>e.Name)),663,538,718,Ink);  // ↳ Ruft Hint auf
-        }else if(card.Id is "mittel.kompost" or "netz.pv" or "modul.kalt" or "dienst.runde"){  // ↳ Ende von Bedingung card.Attachment is {} t
+        }else if(card.Id is "mittel.kompost" or "netz.pv" or "netz.akku" or "modul.kalt" or "dienst.runde"){  // ↳ Solardach und Speicher führen zum selben Schuppenfenster wie die Kühlzelle.
+            if(card.Id=="netz.akku")T($"Speicher   {Kwh(Valley.Cooler.Capacity)}   ·   Einbau   {Euro.Show(Valley.Cooler.Battery)}",663,454,730,19,Green);  // ↳ Der Hofatlas nennt die nutzbare Energie und den tatsächlichen Gerätepreis.
             int section=card.Id switch{"mittel.kompost"=>5,"dienst.runde"=>0,_=>1};  // ↳ Initialisiert section mit den passenden Fall für card.Id
             string label=section switch{5=>"Zum Komposter",0=>"Dorfrunde planen",_=>"Zur Kühltechnik"};  // ↳ Initialisiert label mit den passenden Fall für section
             Button(663,520,397,54,label,()=>OpenFreight(section),true);  // ↳ Ruft Button auf

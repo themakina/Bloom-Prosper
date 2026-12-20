@@ -436,6 +436,43 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(Panel==""&&V.Trip==null&&!V.Busy&&blocked.SequenceEqual(ValleyStore.Encode(V)),"Schließen ohne Auftrag");  // ↳ Es gab keine zusätzliche Buchung.
         Desk.Text=previous;GD.Print($"OK CHARGENRÜCKWEG · Seite zwei, Filter, Ziel, Tastaturfokus, Maus und Sperre · {controls} Bedienflächen bei 120 % Schrift");  // ↳ Meldet ausschließlich den tatsächlich durchlaufenen Weg.
     }  // ↳ Ende der Bedienprobe für einzelne Chargen.
+    IEnumerable<int> SolarReserveChecks(){  // ↳ Vergleicht dieselbe Kühlzelle mit gehaltener und genutzter Solarreserve.
+        int previous=Desk.Text;Desk.Text=120;  // ↳ Prüft auch die Bedienflächen mit großer Schrift.
+        LoadWorld(Valley.Create(263));yield return 0;  // ↳ Beginnt auf einem Hof ohne Kühltechnik.
+        V.F.Money=520;V.F.Weather="sun";V.F.Forecast="rain";  // ↳ Auf einen sonnigen Ladetag folgt ein Regentag mit geringerem Ertrag.
+        Must(V.Build("shed",new(4,3)).Ok,"Schuppen für das Solardach");  // ↳ Verwendet einen eigenen Schuppen auf der Hofwiese.
+        int id=V.At(new(4,3))!.Id;  // ↳ Verfolgt dasselbe Gerät über beide Abende.
+        Inspect(id,false);yield return 0;Hit("Kühltechnik");yield return 0;Hit("Zelle einbauen");yield return 0;  // ↳ Erreicht den Einbau über das Gebäude.
+        Must(Ui.Locked("Speicher kaufen")&&V.Cold(id) is {Solar:false,Battery:null},"Ohne Dach kein Speicherkauf");  // ↳ Die Kühlzelle allein liefert keinen Ladestrom.
+        Hit("Dach montieren");yield return 0;yield return 0;  // ↳ Schaltet das Angebot über das Solardach frei.
+        decimal cash=V.F.Money;  // ↳ Misst nur den Preis des zusätzlichen Speichers.
+        Must(Ui.HasAction("Speicher kaufen")&&!Ui.BatteryView.Installed&&Valley.Cooler.Battery==39.50m&&Valley.Cooler.Capacity==2.40m,"Speicherangebot nach Dachmontage");  // ↳ Prüft die festgelegten Gerätedaten vor dem Kauf.
+        Ui.AuditPremium();Hit("Speicher kaufen");yield return 0;yield return 0;  // ↳ Bestätigt den Kauf genau einmal.
+        var empty=Ui.BatteryView;  // ↳ Liest die tatsächliche Anzeige und ihre Vorschau getrennt.
+        Must(empty.Site==id&&empty.Installed&&!empty.Hold&&empty.Charge==0&&empty.Recharge==1.62m&&empty.After==1.62m&&  // ↳ Bei leerer Zelle ergeben 1,80 kWh vom Dach nach Ladeverlust 1,62 kWh.
+            !Ui.HasAction("Speicher kaufen")&&V.F.Money==cash-39.50m&&V.Cold(id)!.Battery is {Charge:0,Hold:false},"Ein Kauf, Ladung erst am Abend");  // ↳ Die Anzeige darf den Speicher nicht vorzeitig füllen.
+        Hit("Reserve halten");yield return 0;Ui.AuditPremium();  // ↳ Hält künftige Überschüsse für später zurück.
+        Must(Ui.BatteryView.Hold&&V.F.Money==cash-39.50m,"Reserve halten ohne weiteren Kauf");  // ↳ Eine Betriebswahl kostet nichts.
+        Open("");Must(V.Finish().Ok&&V.F.Weather=="rain"&&V.Cold(id)!.Battery is {Charge:1.62m,Hold:true},"Sonnenüberschuss trotz Haltewahl gespeichert");  // ↳ Die Einstellung betrifft nur die Entnahme.
+        V.F.Bag["apple"][1]+=6;  // ↳ Sechs Äpfel benötigen in der sparsamen Stufe zusammen 0,84 kWh.
+        for(int i=0;i<6;i++)V.S.Lots.Add(new(V.F.Next++,"apple",1,1,V.F.Day,V.F.Day+Valley.ShelfLife("apple")-1));  // ↳ Jeder Apfel besitzt eine eigene frische Charge.
+        Must(V.Send(V.PlanFreight(new(0,id,6))).Ok,"Sechs Äpfel in die Kühlzelle");Drain();  // ↳ Nur die tatsächlich eingelagerte Ware benötigt Strom.
+        var saved=ValleyStore.Encode(V);LoadWorld(ValleyStore.Decode(saved));yield return 0;  // ↳ Übernimmt Ladung und Betriebswahl aus dem Spielstand.
+        Open("shop");yield return 0;Hit("Lieferungen");yield return 0;Hit("Kühltechnik");yield return 0;yield return 0;  // ↳ Öffnet die gespeicherte Kühlung über den Handelsweg.
+        var kept=Ui.BatteryView;  // ↳ Die direkte Dachleistung sinkt im Regen auf 0,50 kWh.
+        Must(kept.Site==id&&kept.Enabled&&kept.Hold&&kept.Charge==1.62m&&kept.After==1.62m&&kept.Discharge==0&&kept.Grid==.34m&&kept.Cost==.12m,"Gehaltene Reserve und Netzpreis nach Laden");  // ↳ Der verbleibende Bedarf wird aus dem Netz bezahlt.
+        var held=ValleyStore.Decode(saved);  // ↳ Vergleicht beide Entscheidungen aus demselben unbezahlten Ausgangszustand.
+        Must(held.Finish().Ok&&held.Cold(id)!.Battery is {Charge:1.62m}&&held.S.Flow!.Meter[0] is {Usage:.84m,Solar:.50m,FromBattery:0,Cost:.12m},"Gehaltene Reserve mit echtem Netzbezug");  // ↳ Bestätigt die erste Vorschau am tatsächlichen Zähler.
+        cash=V.F.Money;Hit("Reserve nutzen");yield return 0;yield return 0;Ui.AuditPremium();  // ↳ Gibt die Reserve am selben Regentag frei.
+        var use=Ui.BatteryView;  // ↳ Die Vorschau trennt den bisherigen Ladestand von der nächsten Entnahme.
+        Must(use.Enabled&&!use.Hold&&use.Charge==1.62m&&use.Discharge==.34m&&use.After==1.28m&&use.Grid==0&&use.Cost==0&&  // ↳ Der Speicher ersetzt nur den nach dem Dach verbleibenden Netzbedarf.
+            V.F.Money==cash&&V.Cold(id)!.Battery is {Charge:1.62m,Hold:false},"Freigabe ohne vorzeitige Entladung");  // ↳ Das Umschalten löst keine Abrechnung aus.
+        Open("");Must(V.Finish().Ok,"Regentag aus der Reserve kühlen");  // ↳ Bucht die Entnahme genau einmal.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Prüft auch den bereits abgerechneten Speicherstand.
+        Must(V.S.Flow!.Meter[0] is {Usage:.84m,Solar:.84m,FromBattery:.34m,Cost:0}&&V.Cold(id)!.Battery is {Charge:1.28m,Hold:false}&&  // ↳ Die Entladung ist im Eigenverbrauch enthalten.
+            V.F.Money==held.F.Money+.12m&&V.Stored(id)==6&&V.S.Lots.Where(l=>l.Store==id).All(l=>l.Cooling==1),"Gleiche Kühlung für zwölf Cent weniger Netzstrom");  // ↳ Die Äpfel haben tatsächlich Kühlzeit erhalten.
+        Desk.Text=previous;GD.Print("OK SOLARRESERVE 3D · Speicher gekauft · 1,62 kWh gehalten · im Regen 0,34 kWh genutzt · 0,12 € gespart · Ladung und Zähler nach Laden");  // ↳ Meldet beide geprüften Betriebsarten.
+    }  // ↳ Ende der Solarreserveprobe.
     IEnumerable<int> FreightChecks(){  // ↳ Definiert FreightChecks mit Rückgabetyp IEnumerable<int>
         if(!Testing)throw new InvalidOperationException("Nur im Testhof.");  // ↳ Lehnt die Eingabe mit InvalidOperationException ab, falls !Testing
         phase="Lieferungen";  // ↳ Setzt phase auf "Lieferungen"
@@ -447,6 +484,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         foreach(int frame in StandTrialChecks())yield return frame;  // ↳ Prüft den unverbindlichen Vergleich vor dem echten Verkauf.
         foreach(int frame in MarketPriceChecks())yield return frame;  // ↳ Prüft die direkte Marktlieferung vor der Dorfrunde.
         foreach(int frame in SlipPriceChecks())yield return frame;  // ↳ Prüft die geplante Preisrechnung vor dem bisherigen Ablauf.
+        foreach(int frame in SolarReserveChecks())yield return frame;  // ↳ Prüft den Speicher unabhängig von der anschließenden Kühltour.
         LoadWorld(Valley.Create(263));yield return 0;  // ↳ Ruft LoadWorld mit Valley.Create(263) auf
         var start=ValleyStore.Encode(V);  // ↳ Initialisiert start mit ValleyStore.Encode(V)
         Open("shop");yield return 0;Hit("Lieferungen");yield return 0;yield return 0;  // ↳ Ruft Open mit "shop" auf
@@ -473,7 +511,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         var shed=V.At(new(4,3))!;  // ↳ Initialisiert shed mit V.At(new(4,3))!
         Inspect(shed.Id,false);yield return 0;  // ↳ Ruft Inspect auf
         Hit("Kühltechnik");yield return 0;KeyPress(Key.F1);yield return 0;  // ↳ Ruft die Anleitung direkt vor dem Kauf der Kühlzelle auf.
-        Must(Ui.GuideTopic=="cool"&&Ui.ToolHelp("cool").Steps.Contains(Bloom.Euro.Show(Valley.Cooler.Solar))&&Ui.ToolHelp("cool").Risk.Contains("sofort")&&V.Cold(shed.Id)==null,"Hilfe vor der Kühlzelle nennt Preis und Soforteinbau ohne Buchung");  // ↳ Prüft die Anleitung gegen die Einkaufskosten ohne vorzeitigen Einbau.
+        Must(Ui.GuideTopic=="cool"&&Ui.ToolHelp("cool").Steps.Contains(Bloom.Euro.Show(Valley.Cooler.Solar))&&Ui.ToolHelp("cool").Risk.Contains("sofort")&&Ui.ToolHelp("cool").Risk.Contains(Bloom.Euro.Show(Valley.Cooler.Battery))&&V.Cold(shed.Id)==null,"Hilfe vor der Kühlzelle nennt Preis und Soforteinbau ohne Buchung");  // ↳ Prüft die Anleitung gegen die Einkaufskosten ohne vorzeitigen Einbau.
         KeyPress(Key.Escape);yield return 0;Hit("Zelle einbauen");yield return 0;  // ↳ Kehrt zum Schuppen zurück und löst erst jetzt den Kauf aus.
         Must(V.RackCapacity(shed.Id)==12&&World.HasRotor(shed.Id),"Kühlmodul im Bestand und Modell");  // ↳ Prüft „Kühlmodul im Bestand und Modell“
         Hit("Dach montieren");yield return 0;  // ↳ Löst „Dach montieren“ im Test aus

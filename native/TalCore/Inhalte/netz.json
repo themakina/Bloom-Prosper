@@ -109,10 +109,11 @@
       "name": "Solarmodul",
       "section": "Strom",
       "links": [
-        "netz.richter"
+        "netz.richter",
+        "netz.akku"
       ],
       "source": "spiel",
-      "description": "Solardach mit Wechselrichter zur Eigenversorgung der Kühlzelle. Erzeugung nach Wetter und Jahreszeit. Kein Verkauf von Überschüssen."
+      "description": "Das Solardach mit Wechselrichter versorgt die Kühlzelle je nach Wetter und Jahreszeit. Überschüsse lassen sich speichern. Kein Stromverkauf."
     },
     {
       "id": "netz.richter",
@@ -132,7 +133,7 @@
         "netz.ladung"
       ],
       "source": "spiel",
-      "description": "Speicherinhalt in kWh getrennt von Ladeleistung in kW verwalten."
+      "description": "An der Kühlzelle mit Solardach landen 90 % des Überschusses im freien Speicher, abgerundet auf 0,01 kWh. Die Reserve bleibt für spätere Tage und spart Netzstrom."
     },
     {
       "id": "netz.sammler",

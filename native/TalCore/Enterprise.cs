@@ -120,6 +120,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 {  // ↳ Beginn von Valley
     public const string SeedPart="Saatgut",FeedPart="Dünger",FodderPart="Futter",StockPart="Besatz",InputPart="Zutaten",  // ↳ Legt SeedPart, FeedPart, FodderPart, StockPart, InputPart, ProcessPart, PackPart, CoolingPart, LabourPart, FeePart vom Typ string an
         ProcessPart="Verarbeitung",PackPart="Gebinde",CoolingPart="Kühlung",LabourPart="Arbeitslohn",FeePart="Gebühr";  // ↳ Ergänzt das Feld SeedPart
+    const string BatteryAssetName="Batteriespeicher";  // ↳ Kauf und Eröffnungsbilanz benennen dieselbe Anlage gleich.
     const int BookDays=112,NoteLimit=40;  // ↳ Legt BookDays, NoteLimit vom Typ int an
     internal CostBook Books=>S.Books??=AdoptBooks(S);  // ↳ Books liefert S.Books??=AdoptBooks(S)
 
@@ -206,6 +207,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             foreach(var (id,room) in flow.Rooms.OrderBy(x=>x.Key)){  // ↳ Setzt AdoptBooks fort
                 AddAsset(book,f.Day,year,"technik","Kühlzelle",Cooler.Price*room.Racks,id);  // ↳ Ruft AddAsset auf
                 if(room.Solar)AddAsset(book,f.Day,year,"technik","Solardach",Cooler.Solar,id);  // ↳ Ruft AddAsset auf, falls room.Solar
+                if(room.Battery!=null)AddAsset(book,f.Day,year,"technik",BatteryAssetName,Cooler.Battery,id);  // ↳ Jeden vorhandenen Speicher einmal dem richtigen Schuppen zuordnen.
             }  // ↳ Ende von Bedingung s.Flow is {} flow
         if(f.Up.GetValueOrDefault("bag")>0)AddAsset(book,f.Day,year,"geraet","Erntekorb",BasketCost,0);  // ↳ Ruft AddAsset auf, falls f.Up.GetValueOrDefault("bag")>0
         if(s.Barrow)AddAsset(book,f.Day,year,"geraet","Schubkarre",BarrowPrice,0);  // ↳ Ruft AddAsset auf, falls s.Barrow
@@ -319,6 +321,15 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         AddAsset(Books,F.Day,4*F.Options.Length,kind,name,cost,site);  // ↳ Ruft AddAsset auf
         Tally(CostToday().Invested,account,cost);  // ↳ Ruft Tally auf
     }  // ↳ Ende von Capitalise
+    void DisposeCooling(int id){  // ↳ Beim Abbau bleibt der Schuppen erhalten und kann noch am selben Tag neu ausgestattet werden.
+        var book=Books;  // ↳ Den letzten abgeschlossenen Tag als Stichtag für die Restwerte verwenden.
+        for(int i=book.Assets.Count-1;i>=0;i--){  // ↳ Alle Einbauten dieses Standorts entfernen, auch nach schrittweisem Ausbau.
+            var asset=book.Assets[i];  // ↳ Andere Kühlhäuser und Gebäude behalten ihre eigenen Anlagenkarten.
+            if(asset.Kind!="technik"||asset.Site!=id)continue;  // ↳ Nur die abgebaute Kühltechnik ausbuchen.
+            CostToday().Disposal+=asset.Worth(book.Closed);  // ↳ Der Abgang mindert das Ergebnis ohne Erstattung an der Kasse.
+            book.Assets.RemoveAt(i);  // ↳ Beim Tagesabschluss darf kein zweiter Abgang anfallen.
+        }  // ↳ Frühere Einträge behalten beim Entfernen ihre Position.
+    }  // ↳ Ende der Ausbuchung der Kühltechnik.
     void ScrapCentre(int id){  // ↳ Definiert die Aktion ScrapCentre
         if(!Books.Centres.Remove(id,out var pool))return;  // ↳ Beendet den Aufruf, falls !Books.Centres.Remove(id,out var pool)
         WriteOff(pool);  // ↳ Ruft WriteOff mit pool auf
@@ -374,6 +385,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 break;  // ↳ Verlässt den aktuellen Fall oder die Schleife
             case ConstructionAccount:  // ↳ Behandelt den Wert ConstructionAccount
                 if(item is "path" or "fence" or "lamp")Capitalise(account,"wege","",cost);  // ↳ Ruft Capitalise auf, falls item is "path" or "fence" or "lamp"
+                else if(item=="battery")Capitalise(account,"technik",BatteryAssetName,cost,paySite);  // ↳ Den gezahlten Preis am Einbauort über die Nutzungsdauer der Kühltechnik abschreiben.
                 else if(item is "cold" or "solar")Capitalise(account,"technik",item=="cold"?"Kühlzelle":"Solardach",cost,paySite);  // ↳ Sonst gilt die Bedingung item is "cold" or "solar"
                 else if(paySite!=0&&Spec.All.TryGetValue(item,out var spec))Capitalise(account,"bau",spec.Name,cost,paySite);  // ↳ Sonst gilt die Bedingung paySite!=0&&Spec.All.TryGetValue(item,out…
                 else Capitalise(account,"ausstattung","",cost);  // ↳ Führt den Alternativzweig aus

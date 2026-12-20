@@ -55,7 +55,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         }  // ↳ Ende von Schleife über S.Workshops
         return new(items.OrderByDescending(i=>i.Loss).ThenBy(i=>i.Site).ThenBy(i=>i.Lot).ToArray(),  // ↳ Liefert eine neue Instanz mit (items.OrderByDescending(i=>i.Loss).ThenBy…
             GatherWaste()?.Sum(x=>x.N)??0,enabled.Values.Sum(p=>p.Cost),enabled.Values.Sum(p=>p.Load),  // ↳ Übergibt GatherWaste()?.Sum(x=>x.N)??0
-            enabled.Values.Sum(p=>p.Sun),plan.Count(p=>!p.Enabled&&p.Eligible>0&&Cold(p.Site)!.Mode>0));  // ↳ Übergibt enabled.Values.Sum(p=>p.Sun)
+            enabled.Values.Sum(p=>p.Sun+p.Discharge),plan.Count(p=>!p.Enabled&&p.Eligible>0&&Cold(p.Site)!.Mode>0));  // ↳ Der Abendbericht umfasst den Direktverbrauch und die tatsächlich nutzbare Reserve.
     }  // ↳ Ende von ForecastNight
 
     // The partial current day is never compared with a full day.
