@@ -212,6 +212,8 @@ Bei einer anderen Beetgröße rechnet das Spiel Plätze, Ertrag und Saatbedarf a
 >
 > Prüfe den Saatbedarf beider Arten und bestätige mit **Punkte säen**. Die beiden Bereiche bleiben Teil eines Beets. Jeder hat seine eigene Pflege und Reife. **Anzahl** gilt für eine einzige Kultur.
 >
+> **In Entwicklung auf main** · Fehlt Saat, kannst du trotzdem Punkte setzen. Öffne **Saatbedarf** und prüfe pro Kultur, wie viele Portionen frei, gebunden und noch abzuholen sind. Bei einer eigenen Sorte zählt der gewählte Posten. Öffne **Zum Fachmarkt**, kaufe die fehlende Saat und hole sie ab. Über **Saatgut → Zum Entwurf** kehrst du zu den Punkten zurück. Das Spiel prüft Platz und Vorrat erneut. Du kannst einen Punktentwurf für den Einkauf merken. Beim Laden oder Hofwechsel verfällt er.
+>
 > **Pflege an ausgewählten Stellen**
 >
 > Öffne **Gießen**, **Düngen**, **Jäten** oder **Ernten** und klicke **Punkte wählen**. Markiere die benötigten Beetbereiche. Erneutes Anklicken entfernt den Bereich. Mit **Strg + Z** entfernst du den zuletzt gesetzten Punkt. Die Arbeit gilt für den ganzen markierten Bereich. **Auswahl prüfen** öffnet die Morgenrunde mit Verbrauch, Zeit und Weg. Hier gilt beim Gießen der Bedarf des Beets mit Rücklage. Einen festen Literwert gibst du direkt an der Gießkanne ein.

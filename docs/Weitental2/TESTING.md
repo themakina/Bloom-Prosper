@@ -1,5 +1,19 @@
 # 1.4.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Saatbedarf und Liefertermine auf dem Hof
+
+[Spielcode 716c5c88e148](https://github.com/themakina/Bloom-Prosper/commit/716c5c88e148b880b1e2173f6a342bf9539fcbb6a4b0fbf9b094582d3bfde777) · [Prüfstand cc23163b8c6a](https://github.com/themakina/Bloom-Prosper/commit/cc23163b8c6a5dd8ba5b61523f95a66c233ad3d2a1da7251ba5ed85083e3c5da) · [Linux-Protokoll](Tests31/Hofblick-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Hofblick-Linux.txt 'Punktsaat, Saatreife, Heimwege und Liefertermine unter Linux. Persönliche Abnahme offen.' --regen --tal-regen --tal-kauf --tal-betrieb --preiswege --preisschutz --regeln --tal-regeln --enterprise
+```
+
+**Saatgut und Beet.** Die Probe zeichnet Punkte vor dem Einkauf. Sie bezahlt die fehlende Möhrensaat, holt sie ab und bestätigt zwei Radieschen und zwei Möhren am gewählten Beet. Bei Belegung wird der frühere Entwurf erklärt und verworfen. Ein Spielstandswechsel entfernt den Verweis. Die Kernprobe prüft zwei Saatposten und die Freigabe nach einem Storno. Beim Setzen neben einer stehenden oder vorgemerkten Reihe scheitern 13 cm Abstand, 14 cm genügen. Die Gegenrichtung mit der Reihe als zweitem Auftrag bleibt offen.
+
+**Saatreife und Personal.** Die Tastaturprobe mit 120 % Schrift öffnet das Mutterbeet. Ein überholter Vorschlag und fehlender Saatplatz erzeugen keinen Auftrag. Die Kernprobe lädt den Brunnenweg bei 128 Aufträgen, sperrt eine weitere Aufgabe und prüft beim Heimweg einen Praxispunkt je Ernte. Sie weist leere, doppelte und nachgestellte Heimwege zurück.
+
+**Verkauf und Übergabe.** Bei zwei Stück Verkauf ist Tag 5 die erste gefährdete Frist. Ein Stück lässt beide Termine gedeckt. Der Hofstand rechnet fünf Stück und eine Strafe ab. Eine geänderte Auswahl braucht eine neue Entscheidung. Bei gleichzeitiger Hausabholung über Mitternacht bleiben Übergabepreis, Warenmenge und beide Kassen auch nach dem Laden konsistent. Die automatisierten Proben ersetzen keine persönliche Abnahme.
+
 ## Betrag und Stückzahl bei der Hausabholung
 
 [Spielcode 7dbcc7c5a693](https://github.com/themakina/Bloom-Prosper/commit/7dbcc7c5a693f88b014616f78565040b2a725e12e6740f927f99d514ed7cdb2b) · [Prüfstand 64b0c2ba9e8f](https://github.com/themakina/Bloom-Prosper/commit/64b0c2ba9e8f3e8d162ad8cffab31c31b4f8ee786ab7873d474d2113a94acf5e) · [Linux-Protokoll](Tests31/Hauswert-Linux.txt)

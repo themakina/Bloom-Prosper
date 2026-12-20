@@ -893,3 +893,16 @@ hausbeleg|TalCore/Deals.cs|TalTests/DealTests.cs|Hausbelegkern|OK HAUSBELEG ·|M
 standwechsel3d|Tal/StandBids.cs|Tal/FreightChecks.cs|Kassenwegspiel|OK STANDWECHSEL 3D ·|StandChangeChecks
 hauswert|TalCore/Deals.cs|TalTests/DealTests.cs|Hauswertkern|OK HAUSWERT ·|PickupProof
 teilbeleg|TalCore/Deals.cs|TalTests/DealTests.cs|Hauswertkern|OK TEILBELEG ·|PickupProof
+abendpreis|TalCore/Activity.cs|TalTests/DealTests.cs|Hofblickhandel|OK ABENDPREIS ·|EveningPrice
+verkaufsfrist3d|Tal/Windows.cs|Tal/EnterpriseChecks.cs|Hofblickverkauf|OK VERKAUFSFRIST 3D ·|SaleDeadlineChecks
+teilfrist3d|Tal/Windows.cs|Tal/EnterpriseChecks.cs|Hofblickverkauf|OK TEILFRIST 3D ·|StandDeadlineChecks
+angebotswechsel3d|Tal/Windows.cs|Tal/EnterpriseChecks.cs|Hofblickverkauf|OK ANGEBOTSWECHSEL 3D ·|LiveOfferChecks
+saatreife|TalCore/GardenDiary.cs|TalTests/BreedingTests.cs|Hofblicksaat|OK SAATREIFE ·|HarvestHints
+saatreife3d|Tal/StartGuide.cs|Tal/BreedingChecks.cs|Hofblicksaatspiel|OK SAATREIFE 3D ·|BreedingChecks
+teilabstand|TalCore/PlantPlaces.cs|TalTests/ShapeTests.cs|Hofblickabstand|OK TEILABSTAND ·|SectionSpacing
+schichtgrenze148|TalCore/CrewWork.cs|TalTests/WorkforceTests.cs|Hofblickschicht|OK SCHICHTGRENZE ·|ShiftLimit
+personalheimweg148|TalCore/CrewWork.cs|TalTests/WorkforceTests.cs|Hofblickschicht|OK PERSONALHEIMWEG ·|StaffReturn
+punktvorrat|Tal/PointSeeds.cs|Tal/PointSeedChecks.cs|Hofblickpunkt|OK PUNKTVORRAT ·|MixedSeedChecks
+punkteinkauf|Tal/PointSeeds.cs|Tal/PointSeedChecks.cs|Hofblickpunkt|OK PUNKTEINKAUF ·|MixedSeedChecks
+punktwechsel|Tal/PointSeeds.cs|Tal/PointSeedChecks.cs|Hofblickpunkt|OK PUNKTWECHSEL ·|PointSeedChecks
+punktposten|TalCore/PointSowing.cs|TalTests/BreedingTests.cs|Hofblickposten|OK PUNKTPOSTEN ·|SeedLots
