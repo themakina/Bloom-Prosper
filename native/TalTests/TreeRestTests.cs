@@ -33,10 +33,21 @@ public static class TreeRestTests  // ↳ Kernprobe zu Valley.RestNight, Leafout
     }  // ↳ Ende von Night
     sealed class Expect{public int Since,Ended,Bud,Chill,Heat;}  // ↳ Nachgerechneter Stand eines Baums.
     // Ein Tageswechsel mit unabhängiger Nachrechnung beider Bäume vor dem Abschluss.
-    static void Day(Valley v,string sky,Dictionary<int,Expect?> expect)  // ↳ Setzt das Wetter für morgen und schließt den Tag.
+    static void Day(Valley v,string sky,Dictionary<int,Expect?> expect,Dictionary<string,Expect?>? wild=null)  // ↳ Setzt das Wetter für morgen und schließt den Tag.
     {  // ↳ Beginn von Day
         int length=v.F.Options.Length;  // ↳ Tage je Jahreszeit.
         bool spring=v.F.Season==0||v.F.Season==3&&v.F.Date==length,latest=v.F.Season==0&&v.F.Date==length;  // ↳ Morgen im Frühling, Morgen im Sommer.
+        foreach(var kind in wild?.Keys.ToList()??[]){  // ↳ Jede Waldbaumart im Klima am Hof.
+            var need=Valley.WildNeeds[kind];var e=wild![kind];  // ↳ Bedarf und Stand der Art.
+            if(v.F.Season==2&&(e==null||e.Bud>0))wild[kind]=e=new(){Since=v.F.Day};  // ↳ Neue Ruhe ab dem Herbst.
+            if(e==null||e.Bud>0)continue;  // ↳ Ohne Ruhe oder schon ausgetrieben.
+            float high=v.ClimateAt(v.Home).Temperature;int low=Night(v,v.Home);  // ↳ Tagesgang am Haus.
+            e.Chill+=Hours(v,Band(low,high,0,7.2));  // ↳ Kältestunden zählen bis zum Austrieb.
+            if(e.Ended>0)e.Heat+=Hours(v,Warmth(low,high,4.5));  // ↳ Wärme erst nach dem Ende der Ruhe.
+            else if(e.Chill>=need.Chill)e.Ended=v.F.Day+1;  // ↳ Ruhe endet zum nächsten Morgen.
+            if(latest&&e.Ended==0)e.Ended=v.F.Day+1;  // ↳ Spätestens mit dem Frühling.
+            if(e.Ended>0&&(spring&&e.Heat>=need.Heat||latest))e.Bud=v.F.Day+1;  // ↳ Sichtbarer Austrieb zum nächsten Morgen.
+        }  // ↳ Ende von Schleife über Waldbaumarten
         foreach(var id in expect.Keys.ToList()){  // ↳ Jeder beobachtete Baum.
             var t=v.Fruit(id)!;t.Moisture=4;var site=v.By(id)!;var need=v.NeedOf(t);var e=expect[id];  // ↳ Baum, Ort und Bedarf.
             if(v.F.Season==2&&(e==null||e.Bud>0))expect[id]=e=new(){Since=v.F.Day};  // ↳ Neue Ruhe ab dem Herbst.
@@ -50,6 +61,11 @@ public static class TreeRestTests  // ↳ Kernprobe zu Valley.RestNight, Leafout
         }  // ↳ Ende von Schleife über expect.Keys.ToList()
         v.F.Forecast=sky;  // ↳ Wetter des nächsten Tags.
         Check(v.Finish().Ok,"Tagesabschluss");  // ↳ Schließt den Tag.
+        foreach(var (kind,e) in wild??[]){  // ↳ Vergleicht Kern und Nachrechnung je Waldbaumart.
+            var r=v.S.WildRest?.GetValueOrDefault(kind);  // ↳ Stand im Kern.
+            Check(e==null?r==null:r!=null&&r.Since==e.Since&&r.Chill==e.Chill&&r.Heat==e.Heat&&r.Ended==e.Ended&&r.Bud==e.Bud,  // ↳ Jede Nacht exakt gleich.
+                $"Tag {v.F.Day} · {Valley.WildNames[kind]} · Kern {r?.Chill}/{r?.Heat}/{r?.Ended}/{r?.Bud} · Probe {e?.Chill}/{e?.Heat}/{e?.Ended}/{e?.Bud}");  // ↳ Nennt beide Stände.
+        }  // ↳ Ende von Schleife über Waldbaumarten
         foreach(var (id,e) in expect){  // ↳ Vergleicht Kern und Nachrechnung.
             var r=v.Fruit(id)!.Rest;  // ↳ Stand im Kern.
             Check(e==null?r==null:r!=null&&r.Since==e.Since&&r.Chill==e.Chill&&r.Heat==e.Heat&&r.Ended==e.Ended&&r.Bud==e.Bud,  // ↳ Jede Nacht exakt gleich.
@@ -97,7 +113,8 @@ public static class TreeRestTests  // ↳ Kernprobe zu Valley.RestNight, Leafout
     // beiden Höfen gleich. Verglichen wird am Morgen, an dem der Apfel nach dem milden Winter sichtbar austreibt: Kältesumme,
     // Ende der Ruhe und Austrieb beider Arten auf beiden Höfen. Im dritten Jahr tauschen die Höfe den Winter, damit der
     // Befund nicht an einem einzelnen Jahr hängt.
-    sealed class Farm{public Valley V=null!;public int Apple,Apricot;public Dictionary<int,Expect?> Expect=[];public TreeRest? Before;}  // ↳ Hof mit zwei beobachteten Bäumen.
+    sealed class Farm{public Valley V=null!;public int Apple,Apricot;public Dictionary<int,Expect?> Expect=[];public TreeRest? Before;  // ↳ Hof mit zwei beobachteten Bäumen.
+        public Dictionary<string,Expect?> Wild=Valley.WildNeeds.Keys.ToDictionary(k=>k,_=>(Expect?)null);}  // ↳ Dazu die Waldbaumarten am Hof, noch ohne Herbst.
     readonly record struct Seen(int Chill,int Heat,int Ended,int Bud,bool Out,float? Leaf);  // ↳ Stand eines Baums am Vergleichstag.
     static Farm Plant()  // ↳ Neuer Hof mit Apfel und Aprikose.
     {  // ↳ Beginn von Plant
@@ -116,11 +133,15 @@ public static class TreeRestTests  // ↳ Kernprobe zu Valley.RestNight, Leafout
     // Eine Nacht auf einem Hof mit Nachrechnung und den Regeln für Herbst, Winter und Sommer.
     static void Night(Farm h,string sky)  // ↳ Schließt einen Tag mit vorgegebenem Himmel.
     {  // ↳ Beginn von Night
-        Day(h.V,sky,h.Expect);  // ↳ Tageswechsel mit Nachrechnung.
+        Day(h.V,sky,h.Expect,h.Wild);  // ↳ Tageswechsel mit Nachrechnung der Obstbäume und Waldbaumarten.
         var v=h.V;var a=v.Fruit(h.Apple)!;bool first=v.F.Season==2&&v.F.Date==1;  // ↳ Erster Herbstmorgen: Die neue Ruhe beginnt erst in dieser Nacht.
         if(first&&a.Rest is {} last){Check(last.Bud>0&&v.Sprouted(a)&&v.Leafout(a)==null,"Erster Herbstmorgen mit dem Austrieb des Frühlings");h.Before=new(){Chill=last.Chill,Bud=last.Bud};}  // ↳ Merkt den Stand des vorigen Winters.
         if(v.F.Season is 2 or 3&&!first&&a.Rest is {} resting)Check(!v.Sprouted(a)&&v.Leafout(a)==null&&resting.Bud==0&&resting.Since>v.F.Day-2*v.F.Options.Length,"Herbst und Winter in Ruhe");  // ↳ Ab der ersten Herbstnacht ruht der Baum.
         if(v.F.Season==1&&a.Rest is {} done)Check(done.Bud>0&&done.Bud<=v.F.Day&&v.Leafout(a)==null&&v.Sprouted(a),"Im Sommer ausgetrieben");  // ↳ Spätestens zum Sommer treibt jeder Baum aus.
+        foreach(var (kind,w) in v.S.WildRest??[]){  // ↳ Dieselben Regeln für jede Waldbaumart.
+            if(v.F.Season is 2 or 3&&!first)Check(w.Bud==0&&v.WildLeafout(kind)==null,"Wald in Ruhe · "+Valley.WildNames[kind]);  // ↳ Herbst und Winter ohne Austrieb.
+            if(v.F.Season==1)Check(w.Bud>0&&w.Bud<=v.F.Day&&v.WildLeafout(kind)==null,"Wald im Sommer ausgetrieben · "+Valley.WildNames[kind]);  // ↳ Spätestens zum Sommer.
+        }  // ↳ Ende von Schleife über Waldbaumarten
     }  // ↳ Ende von Night
     static void Winters()  // ↳ Vergleich zweier Winter am gleichen Kalendertag.
     {  // ↳ Beginn von Winters
@@ -128,6 +149,8 @@ public static class TreeRestTests  // ↳ Kernprobe zu Valley.RestNight, Leafout
         int length=one.V.F.Options.Length;  // ↳ Tage je Jahreszeit. Verglichen wird am Morgen, an dem der Apfel nach dem milden Winter austreibt.
         var young=one.V.Fruit(one.Apple)!;  // ↳ Apfelbaum im ersten Frühling.
         Check(one.V.Leafout(young)==null&&one.V.Sprouted(young)&&one.V.RestNote(young).Contains("gezählt ab dem ersten Herbsttag"),"Erster Frühling nach dem Kalender");  // ↳ Ohne Winter gilt der Kalender.
+        Check(one.V.S.WildRest==null&&Valley.WildNeeds.Keys.All(k=>one.V.WildLeafout(k)==null),"Wald im ersten Frühling nach dem Kalender");  // ↳ Noch kein Herbst beobachtet.
+        var woods=new List<string>();  // ↳ Messwerte der Waldbaumarten beider Jahre.
         var lines=new List<string>();var summary=new List<string>();  // ↳ Messwerte und Kurzfassung beider Jahre.
         for(int year=2;year<=3;year++){  // ↳ Zwei Winter hintereinander.
             var (mild,snowy)=year==2?(one,two):(two,one);  // ↳ Hof mit mildem und Hof mit verschneitem Winter.
@@ -151,6 +174,16 @@ public static class TreeRestTests  // ↳ Kernprobe zu Valley.RestNight, Leafout
             lines.Add($"Jahr {year}, {When(mild.V,mild.V.F.Day)} · Apfel mild {Show(mild.V,ma,"apple")} · verschneit {Show(snowy.V,sa,"apple")} · Aprikose mild {Show(mild.V,mc,"apricot")} · verschneit {Show(snowy.V,sc,"apricot")}");  // ↳ Messwerte des Jahres.
             Console.WriteLine("BEFUND Winterruhe · "+lines[^1]);  // ↳ Messwerte beider Höfe und Arten.
             Check(ma.Chill>sa.Chill&&mc.Chill>sc.Chill,$"Schneetage unter 0 °C bringen keine Kältestunden · Jahr {year}");  // ↳ Mehr Kälte im Band im milden Winter, für beide Arten.
+            foreach(var h in new[]{mild,snowy}){  // ↳ Austriebsfolge im Wald auf beiden Höfen.
+                var w=h.V.S.WildRest!;int Late(string k)=>w[k].Bud==0?int.MaxValue:w[k].Bud;  // ↳ Noch nicht ausgetrieben zählt als später.
+                Check(Late("shrub")<=Late("maple")&&Late("maple")<=Late("beech")&&w["shrub"].Bud>0,$"Gebüsch vor Ahorn, Ahorn vor Buche · Jahr {year}");  // ↳ Reihenfolge der Richtwerte.
+                foreach(var (k,r) in w)Check(h.V.WildLeafout(k)==(r.Bud==0?1f:(h.V.F.Date-1-(h.V.F.Day-r.Bud))/(float)length),"Waldkrone folgt dem Austrieb · "+Valley.WildNames[k]);  // ↳ Derselbe Anteil wie bei Obstbäumen.
+            }  // ↳ Ende von Schleife über Höfe
+            var (mw,sw)=(mild.V.S.WildRest!,snowy.V.S.WildRest!);  // ↳ Wald nach mildem und nach verschneitem Winter.
+            Check(mw["beech"].Chill>sw["beech"].Chill,$"Schneetage bringen auch im Wald keine Kältestunden · Jahr {year}");  // ↳ Gleiche Regel wie am Obstbaum.
+            string Wood(Valley v,TreeRest r)=>r.Bud>0?"ausgetrieben am "+When(v,r.Bud):r.Ended>0?"Ruhe beendet am "+When(v,r.Ended):"in Ruhe";  // ↳ Stand in Worten.
+            woods.Add($"Jahr {year}: "+string.Join(", ",Valley.WildNeeds.Keys.Select(k=>$"{Valley.WildNames[k]} {mw[k].Chill}/{sw[k].Chill} Kältestunden, {Wood(mild.V,mw[k])}/{Wood(snowy.V,sw[k])}")));  // ↳ Messwerte des Jahres.
+            Console.WriteLine("BEFUND Waldbäume · "+woods[^1]);  // ↳ Mild/verschneit je Art.
             Check(sa.Ended==0||ma.Ended<sa.Ended,$"Apfel beendet die Ruhe nach dem milden Winter früher · Jahr {year}");  // ↳ 1.200 Kältestunden früher erreicht.
             Check(ma.Out&&ma.Leaf<1&&(!sa.Out||sa.Bud==ma.Bud),$"Apfel treibt nach dem verschneiten Winter nicht früher aus · Jahr {year}");  // ↳ Wärme zählt dort erst später.
             if(year==2)Check(!sa.Out&&sa.Leaf==1&&mc.Out&&sc.Out,"Am gleichen Morgen treibt der Apfel nur nach dem milden Winter aus, die Aprikose nach beiden");  // ↳ Sichtbarer Unterschied je Art.
@@ -160,6 +193,8 @@ public static class TreeRestTests  // ↳ Kernprobe zu Valley.RestNight, Leafout
         }  // ↳ Ende von Zählschleife
         Console.WriteLine($"OK WINTERRUHE · {Valley.RestNeeds.Count} Baumarten · Kältestunden 0 bis 7,2 °C und Gradstunden über 4,5 °C jede Nacht nachgerechnet · "+  // ↳ Zusammenfassung der Probe.
             "milder gegen verschneiten Winter (Kältestunden mild/verschneit) · "+string.Join(" · ",summary)+" · Aprikose beendet die Ruhe nie später als der Apfel · Laden mitten im Frühling");  // ↳ Befund beider Jahre.
+        Console.WriteLine($"OK WALDAUSTRIEB · {Valley.WildNeeds.Count} Waldbaumarten im Klima am Hof jede Nacht nachgerechnet · Gebüsch vor Ahorn vor Buche auf beiden Höfen · "+  // ↳ Zusammenfassung für den Wald.
+            "mild/verschneit · "+string.Join(" · ",woods)+" · erster Frühling nach dem Kalender · Laden mitten im Frühling");  // ↳ Befund beider Jahre.
     }  // ↳ Ende von Winters
 
     // Speichern und Laden, alte Stände ohne Winterruhe, Prüfregel und spätester Austrieb.
@@ -188,9 +223,22 @@ public static class TreeRestTests  // ↳ Kernprobe zu Valley.RestNight, Leafout
         Reject(r=>r.Since=v.F.Day,"Ruhe beginnt heute");  // ↳ Beginn liegt in einer vergangenen Nacht.
         Reject(r=>r.Chill=-1,"Negative Kältesumme");  // ↳ Keine negativen Stunden.
         Reject(r=>{r.Ended=r.Bud=0;r.Heat=5;},"Wärme vor dem Ende der Ruhe");  // ↳ Wärme zählt erst danach.
+        Check(v.S.WildRest is {Count:3} wild&&Valley.WildNeeds.Keys.SequenceEqual(wild.Keys)&&wild.Values.All(r=>r.Bud>0),"Waldbaumarten im Speicherstand");  // ↳ Je Art ein Eintrag, im Sommer ausgetrieben.
+        void Spoil(Action<Valley> spoil,string what)  // ↳ Ein unzulässiger Waldstand darf nicht gespeichert werden.
+        {  // ↳ Beginn von Spoil
+            var copy=FarmFixtures.Reload(v);spoil(copy);  // ↳ Verdirbt eine Kopie.
+            try{ValleyStore.Encode(copy);}catch(InvalidDataException){return;}  // ↳ Die Prüfregel lehnt ab.
+            Check(false,"Ungültiger Waldstand gespeichert · "+what);  // ↳ Sonst Fehler.
+        }  // ↳ Ende von Spoil
+        Spoil(c=>c.S.WildRest!.Remove("maple"),"Waldbaumart fehlt");  // ↳ Jede Art genau einmal.
+        Spoil(c=>c.S.WildRest!["oak"]=c.S.WildRest["beech"],"Unbekannte Waldbaumart");  // ↳ Nur Arten aus WildNeeds.
+        Spoil(c=>{var r=c.S.WildRest!["beech"];r.Ended=r.Bud=0;r.Heat=5;},"Wärme vor dem Ende der Ruhe im Wald");  // ↳ Dieselbe Reihenfolge wie am Obstbaum.
+        var bare=FarmFixtures.Reload(v);bare.S.WildRest=null;bare=FarmFixtures.Reload(bare);  // ↳ Alter Spielstand ohne Wald.
+        Check(bare.S.WildRest==null&&Valley.WildNeeds.Keys.All(k=>bare.WildLeafout(k)==null),"Alter Stand ohne Wald folgt dem Kalender");  // ↳ Bis zum ersten Herbst.
         var old=FarmFixtures.Reload(v);old.S.Trees.Single().Rest=null;  // ↳ Alter Spielstand ohne Feld.
         old=FarmFixtures.Reload(old);  // ↳ Lädt das alte Format.
         Check(old.S.Trees.Single().Rest==null&&old.Sprouted(old.S.Trees.Single())&&old.Leafout(old.S.Trees.Single())==null,"Alter Stand folgt dem Kalender");  // ↳ Im Sommer ohne Ruhe sichtbar belaubt.
-        Console.WriteLine("OK WINTERRUHE STAND · spätester Austrieb zum ersten Sommermorgen auch ohne volle Kältesumme · Laden bytegleich · fünf unzulässige Stände abgelehnt · alter Stand ohne Winterruhe folgt dem Kalender");  // ↳ Zusammenfassung.
+        Console.WriteLine("OK WINTERRUHE STAND · spätester Austrieb zum ersten Sommermorgen auch ohne volle Kältesumme · Laden bytegleich · fünf unzulässige Stände abgelehnt · alter Stand ohne Winterruhe folgt dem Kalender · "+  // ↳ Zusammenfassung.
+            "Wald mit je einem Eintrag für Gebüsch, Ahorn und Buche · drei unzulässige Waldstände abgelehnt · alter Stand ohne Wald folgt dem Kalender");  // ↳ Waldbaumarten im Speicherstand.
     }  // ↳ Ende von Store
 }  // ↳ Ende von TreeRestTests
