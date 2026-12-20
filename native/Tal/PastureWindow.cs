@@ -41,6 +41,9 @@ public partial class Hud  // ↳ Ergänzt die Oberfläche um die Weidetiere.
             case "kaese":  // ↳ Runder Frischkäse mit Anschnitt.
                 Part(-40,-10,80,34,"e8dcc0",14);Part(-36,-16,72,30,"f6f1e1",14);  // ↳ Papier und Laib.
                 Part(-6,-16,26,30,"fffaf0",6);Dot(-20,-2,3,"e0d4b8");Dot(26,4,3,"e0d4b8");return;  // ↳ Anschnitt und Kräuter.
+            case "joghurt":  // ↳ Joghurtglas mit Deckel.
+                Part(-20,-24,40,54,"cfd8d4",10);Part(-17,-18,34,45,"fbf8f0",8);  // ↳ Glas und Joghurt.
+                Part(-22,-32,44,10,"6f8796",3);Part(-14,2,28,13,"e8dcc0",3);return;  // ↳ Deckel und Etikett.
             case "wolle":  // ↳ Lockerer Wollballen.
                 foreach(var (a,b,r) in new[]{(-18f,6f,22f),(6f,-6f,24f),(20f,10f,18f),(-4f,16f,18f)})Dot(a,b,r,"ece6d6");  // ↳ Vlieswolke.
                 Dot(-8,-4,8,"f8f4ea");return;  // ↳ Lichtpunkt.
@@ -213,7 +216,7 @@ public partial class Hud  // ↳ Ergänzt die Oberfläche um die Weidetiere.
             "Öffnet die Karte des Offenstalls. Abbauen geht erst ohne Tiere und mit sauberer Einstreu.");  // ↳ Hinweis am Verweis.
     }  // ↳ Ende von PastureWindow
 
-    // Seite „Verarbeitung“: Vorrat der vier Waren und die Arbeiten im Landhaus.
+    // Seite „Verarbeitung“: Vorrat der fünf Waren und die Arbeiten im Landhaus.
     void FoldProducts(bool free)  // ↳ Aufruf aus PastureWindow.
     {  // ↳ Beginn von FoldProducts
         int Best(string k,int need)=>Enumerable.Range(0,3).Reverse().FirstOrDefault(q=>V.FreeIngredient(k,q)>=need,-1);  // ↳ Beste Güte mit genug freier Ware im Haus.
@@ -221,26 +224,28 @@ public partial class Hud  // ↳ Ergänzt die Oberfläche um die Weidetiere.
         T("Vorrat im Haus",168,215,300,26,Ink,false,true);  // ↳ Überschrift.
         T("Freie Ware nach Güte",470,216,355,17,Fade,right:true);  // ↳ Erklärung der Spalten.
         for(int i=0;i<Pasture.Goods.Length;i++){  // ↳ Eine Zeile je Ware.
-            string k=Pasture.Goods[i];var good=Valley.Content.Goods[k];int y=256+i*62;  // ↳ Ware, Katalogeintrag und Zeile.
-            Box(168,y,657,54,i%2==0?new("edf0e7"):new("f4f3e9"),11);  // ↳ Hintergrund im Wechsel.
-            Icon(k,203,y+27,42);  // ↳ Symbol der Ware.
-            T(good.Name,240,y+20,210,18,Ink);  // ↳ Name der Ware.
-            T($"{Valley.ShelfLife(k)} Tage haltbar",240,y+41,210,14,Fade);  // ↳ Haltbarkeit ab Herstellung.
-            for(int q=0;q<3;q++)T($"{Valley.Content.Quality[q]}  {V.FreeIngredient(k,q)}",470+q*120,y+28,112,17,V.FreeIngredient(k,q)>0?Ink:Fade,right:true);  // ↳ Freie Menge je Güte.
+            string k=Pasture.Goods[i];var good=Valley.Content.Goods[k];int y=250+i*56;  // ↳ Ware, Katalogeintrag und Zeile, fünf Zeilen bis 524.
+            Box(168,y,657,50,i%2==0?new("edf0e7"):new("f4f3e9"),11);  // ↳ Hintergrund im Wechsel.
+            Icon(k,203,y+25,40);  // ↳ Symbol der Ware.
+            T(good.Name,240,y+18,210,18,Ink);  // ↳ Name der Ware.
+            T($"{Valley.ShelfLife(k)} Tage haltbar",240,y+37,210,14,Fade);  // ↳ Haltbarkeit ab Herstellung.
+            for(int q=0;q<3;q++)T($"{Valley.Content.Quality[q]}  {V.FreeIngredient(k,q)}",470+q*120,y+26,112,17,V.FreeIngredient(k,q)>0?Ink:Fade,right:true);  // ↳ Freie Menge je Güte.
         }  // ↳ Ende der Waren.
-        Box(168,520,657,98,new("f4eddd"),11);  // ↳ Rahmen der Erläuterung.
-        Hint($"Aus einer Portion Wolle spinnst du {Pasture.YarnPerWool} Stränge Garn. Für einen Frischkäse brauchst du {Pasture.MilkPerCheese} Liter Ziegenmilch derselben Güte, Lab und Salz kosten {Euro.Show(Pasture.CheeseCost)}.",185,548,620,Ink,17,23);  // ↳ Rezepte in einem Satz.
-        Box(168,632,657,66,new("e4eee6"),11);  // ↳ Hinweisfeld.
-        Hint(free?"Gesponnen und gekäst wird im Landhaus. Verkaufe Garn und Käse über den Handel.":"Deine Figur ist unterwegs. Schließe das Fenster, damit die Arbeit weitergeht.",185,655,620,Ink,17,23);  // ↳ Wo die Arbeit geschieht.
+        Box(168,536,657,110,new("f4eddd"),11);  // ↳ Rahmen der Erläuterung.
+        Hint($"Eine Portion Wolle ergibt {Pasture.YarnPerWool} Stränge Garn. Ein Frischkäse braucht {Pasture.MilkPerCheese} Liter Ziegenmilch einer Güte, Lab und Salz kosten {Euro.Show(Pasture.CheeseCost)}. "+  // ↳ Rezepte für Garn und Käse.
+            $"Ein Liter Milch ergibt {Pasture.JarsPerLitre} Gläser Joghurt, Kultur und Glas kosten {Euro.Show(Pasture.YogurtCost)} je Glas.",185,562,620,Ink,17,23);  // ↳ Und für Joghurt.
+        Box(168,658,657,108,new("e4eee6"),11);  // ↳ Hinweisfeld mit Abnehmern.
+        Hint(free?"Verarbeitet wird im Landhaus. Milch und Joghurt kauft das Café, Käse das Gasthaus. Der Wochenmarkt nimmt Wolle, Garn, Käse und Joghurt, Wolle und Garn vor allem im Herbst und Winter.":  // ↳ Wer die Waren kauft, wie in den Wünschen der Abnehmer.
+            "Deine Figur ist unterwegs. Schließe das Fenster, damit die Arbeit weitergeht.",185,684,620,Ink,17,23);  // ↳ Wo die Arbeit geschieht.
 
-        // Rechte Karte: Spinnen und Käsen mit der besten freien Güte.
+        // Rechte Karte: Spinnen, Käsen und Joghurt mit der besten freien Güte.
         Box(851,188,581,578,Pine,18);  // ↳ Dunkle Karte wie im Hühnerstall.
         T("Im Landhaus",876,222,302,26,Milk,false,true);  // ↳ Überschrift.
-        int wool=Best("wolle",1),milk=Best("milch",Pasture.MilkPerCheese);  // ↳ Güte der nächsten Verarbeitung oder -1.
+        int wool=Best("wolle",1),milk=Best("milch",Pasture.MilkPerCheese),cup=Best("milch",1);  // ↳ Güte der nächsten Verarbeitung oder -1, Joghurt braucht nur einen Liter.
         HerdQuote Ask(string tool,int grade,int units)=>V.PreviewHerding(V.Home.Id,tool,"",Math.Max(0,grade),units);  // ↳ Vorschau im Landhaus.
         string? Block(HerdQuote q,int grade,string none)=>grade<0?none:q.Ok?null:q.Problem;  // ↳ Grund aus dem Kern oder fehlende Zutat.
-        // Genau eine Haupthandlung: zuerst die haltbare Wolle spinnen, sonst die frische Milch verkäsen.
-        string lead=wool>=0&&Ask("pas_spin",wool,1).Ok?"Wolle spinnen 1":milk>=0&&Ask("pas_cheese",milk,1).Ok?"Frischkäse 1":"";  // ↳ Name der hervorgehobenen Bedienfläche.
+        // Genau eine Haupthandlung: zuerst die haltbare Wolle spinnen, sonst die frische Milch verkäsen, sonst einen einzelnen Liter als Joghurt ansetzen.
+        string lead=wool>=0&&Ask("pas_spin",wool,1).Ok?"Wolle spinnen 1":milk>=0&&Ask("pas_cheese",milk,1).Ok?"Frischkäse 1":cup>=0&&Ask("pas_yogurt",cup,1).Ok?"Joghurt 1":"";  // ↳ Name der hervorgehobenen Bedienfläche.
         Icon("garn",900,290,46);  // ↳ Spinnen.
         T("Wolle spinnen",937,278,450,19,Milk);  // ↳ Bezeichnung.
         T(wool<0?"Keine freie Wolle im Haus":$"Güte {Valley.Content.Quality[wool]}   ·   {V.FreeIngredient("wolle",wool)} Portionen frei",937,303,450,16,Sub);  // ↳ Zutat.
@@ -259,8 +264,14 @@ public partial class Hud  // ↳ Ergänzt die Oberfläche um die Weidetiere.
                 blocked:Block(q,milk,"Melke zuerst eine Ziege."),primary:lead==$"Frischkäse {units}",dark:true,size:16,control:$"Frischkäse {units}");  // ↳ Grund aus dem Kern.
         }  // ↳ Ende der Mengen.
         DrawLine(new(876,560),new(1407,560),Slate,2);  // ↳ Trennlinie.
-        T("Verkauf",876,590,250,19,Milk);  // ↳ Bezeichnung.
-        Hint("Milch nimmt das Café, Käse das Gasthaus und der Wochenmarkt. Wolle und Garn fragt der Wochenmarkt vor allem im Herbst und Winter nach.",877,620,528,Sub,16,22);  // ↳ Wer die Waren kauft, wie in den Wünschen der Abnehmer.
+        Icon("joghurt",900,602,46);  // ↳ Joghurt ansetzen.
+        T("Joghurt ansetzen",937,590,450,19,Milk);  // ↳ Bezeichnung.
+        T(cup<0?"Kein Liter freie Milch im Haus":$"Güte {Valley.Content.Quality[cup]}   ·   {V.FreeIngredient("milch",cup)} l frei",937,615,450,16,Sub);  // ↳ Zutat.
+        for(int u=1;u<=Pasture.MaxYogurt;u++){  // ↳ Ein oder zwei Liter.
+            int litres=u;var q=Ask("pas_yogurt",cup,litres);  // ↳ Vorschau dieser Menge.
+            Button(876+(u-1)*274,642,257,45,$"{litres} l   ·   {litres*Pasture.JarsPerLitre} Gläser   ·   {Euro.Show(Pasture.YogurtCost*litres*Pasture.JarsPerLitre)}",()=>Work("pas_yogurt",cup,litres),  // ↳ Joghurt vormerken.
+                blocked:Block(q,cup,"Melke zuerst eine Ziege."),primary:lead==$"Joghurt {litres}",dark:true,size:16,control:$"Joghurt {litres}");  // ↳ Grund aus dem Kern.
+        }  // ↳ Ende der Mengen.
         LinkButton(876,712,250,44,"Handel öffnen",()=>App.Open("shop"),false,true,true,16,"Handel öffnen");  // ↳ Zum Verkauf.
     }  // ↳ Ende von FoldProducts
 }  // ↳ Ende von Hud

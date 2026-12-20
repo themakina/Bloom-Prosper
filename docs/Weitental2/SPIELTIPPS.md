@@ -688,7 +688,7 @@ Unter **Technik** kaufst du einen **Belüfter** für 49,90 € und einen **Eisfr
 >
 > **Wolle und Milch** · Das Vlies eines Schafs wächst bis 3 kg. Ab 1 kg schert **Scheren** außer im Winter jedes volle Vlies, je 500 g ergeben eine Portion Schurwolle. Ziegen bilden jeden Tag Milch im Euter, **Melken** holt ganze Liter. Je besser das Wohlbefinden, desto höher die Güte. Volle Euter und dicke Vliese in der Sommerhitze drücken die Stimmung.
 >
-> **Garn und Frischkäse** · Auf der Seite **Verarbeitung** spinnst du im Landhaus aus einer Portion Wolle vier Stränge Garn. Aus zwei Litern Milch derselben Güte wird ein Ziegenfrischkäse, Lab und Salz kosten 0,40 €. Milch hält drei Tage, Käse acht, in der Kühlzelle länger. Das Café nimmt Milch, Gasthaus und Wochenmarkt nehmen Käse, Wolle und Garn fragt vor allem im Herbst und Winter der Wochenmarkt nach.
+> **Garn, Frischkäse und Joghurt** · Auf der Seite **Verarbeitung** spinnst du im Landhaus aus einer Portion Wolle vier Stränge Garn. Aus zwei Litern Milch derselben Güte wird ein Ziegenfrischkäse, Lab und Salz kosten 0,40 €. Schon ein einzelner Liter reicht für **Joghurt ansetzen**: Er ergibt zwei Gläser Ziegenjoghurt mit je 500 g, Kultur und Glas kosten 0,30 € je Glas. Milch hält drei Tage, Joghurt fünf, Käse acht, in der Kühlzelle länger. Das Café nimmt Milch und Joghurt, das Gasthaus Käse. Der Wochenmarkt nimmt Käse und Joghurt, Wolle und Garn fragt er vor allem im Herbst und Winter nach.
 >
 > **Heu und Mist** · Heu hält 42 Tage. Verdorbenes Heu frisst kein Tier, **Heu sortieren** bringt es auf den Misthaufen. Dort reift auch der ausgemistete Mist. Nach zehn Nächten macht **Kompost** aus je 4 kg reifem Mist eine Gabe Kompost für deine Beete. Was die Tiere beim Weiden fallen lassen, düngt gleich die Wiese.
 >

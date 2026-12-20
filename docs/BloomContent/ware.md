@@ -68,7 +68,7 @@ ware.milch · Kühlware · Katalogisiert · Datenstruktur vollständig · Simula
 
 Zeitpunkt und Kühlkette am Lieferlos mitführen.
 
-**Siehe auch** [Hausziege](tier.md#tier.ziege) · [Kühltheke](innen.md#innen.kuehlung) · [Mila](firma.md#firma.cafe) · [Frischkäse herstellen](rezept.md#rezept.kaese)
+**Siehe auch** [Hausziege](tier.md#tier.ziege) · [Kühltheke](innen.md#innen.kuehlung) · [Mila](firma.md#firma.cafe) · [Frischkäse herstellen](rezept.md#rezept.kaese) · [Joghurt ansetzen](rezept.md#rezept.joghurt)
 
 **Belege** [spiel](Quellen.md#spiel) · Pasture · milch · native/TalTests/PastureTests.cs · Ziegenmilch
 
@@ -82,6 +82,17 @@ Kleine gekühlte Chargen für die Ladentheke.
 **Siehe auch** [Frischkäse herstellen](rezept.md#rezept.kaese) · [Emil](firma.md#firma.inn) · [Lotte](firma.md#firma.market)
 
 **Belege** [spiel](Quellen.md#spiel) · Pasture · kaese · native/TalTests/PastureTests.cs · Ziegenfrischkäse
+
+<a id="ware.joghurt"></a>
+## Ziegenjoghurt
+
+ware.joghurt · Milchprodukt · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
+
+Glas mit 500 g aus eigener Ziegenmilch. Kurz haltbar, in der Kühlzelle länger.
+
+**Siehe auch** [Joghurt ansetzen](rezept.md#rezept.joghurt) · [Mila](firma.md#firma.cafe) · [Lotte](firma.md#firma.market)
+
+**Belege** [spiel](Quellen.md#spiel) · Pasture · joghurt · native/TalTests/PastureTests.cs · Ziegenjoghurt
 
 <a id="ware.bund"></a>
 ## Wiesenstrauß

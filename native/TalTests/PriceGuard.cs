@@ -545,10 +545,10 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
     }  // ↳ Ende von Spot.
     // ---------------------------------------------------------------------------------------------------------------
     // Weidetiere (BP-052.02, 052.04, 054.01, 048.02): Tiere und Heu kaufen, Tränke, Pflege, Ausmisten, Schur, Melken,
-    // Kompost, Abgabe sowie Spinnen und Käsen im Landhaus. Jede Vorschau bleibt ohne Wirkung und gleich, dieselbe Arbeit
-    // auf zwei geladenen Kopien führt zum selben Hof, Tiere, Heu sowie Lab und Salz werden genau einmal bezahlt. Ware
-    // entsteht nur aus Schur und Melken und wandelt sich beim Spinnen und Käsen im festen Verhältnis, Kompost nur aus
-    // reifem Mist. Eine Abgabe bringt kein Geld, und der Offenstall hat keinen Rückkauf.
+    // Kompost, Abgabe sowie Spinnen, Käsen und Joghurt im Landhaus. Jede Vorschau bleibt ohne Wirkung und gleich, dieselbe
+    // Arbeit auf zwei geladenen Kopien führt zum selben Hof, Tiere, Heu, Lab und Salz sowie Kultur und Gläser werden genau
+    // einmal bezahlt. Ware entsteht nur aus Schur und Melken und wandelt sich beim Spinnen, Käsen und Joghurt im festen
+    // Verhältnis, Kompost nur aus reifem Mist. Eine Abgabe bringt kein Geld, und der Offenstall hat keinen Rückkauf.
     static void Grazers(Probe p)  // ↳ Ein Offenstall mit Schaf und Ziege auf dem Vergleichshof.
     {  // ↳ Beginn von Grazers.
         int notes = p.Notes.Count;  // ↳ Befunde vor diesem Vorgang.
@@ -576,7 +576,7 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
             ("Heuvorrat", "pas_hay", "", 0, Pasture.MaxBales, id), ("Tränke", "pas_water", "", 0, 0, id), ("Pflege", "pas_care", "", 0, 0, id),  // ↳ Versorgung.
             ("Ausmisten", "pas_muck", "", 0, 0, id), ("Schur", "pas_shear", "", 0, 0, id), ("Melken", "pas_milk", "", 0, 0, id),  // ↳ Einstreu und Ertrag.
             ("Kompost", "pas_compost", "", 0, 0, id), ("Abgabe", "pas_give", goat.ToString(System.Globalization.CultureInfo.InvariantCulture), 0, 0, id),  // ↳ Mist und Abgabe.
-            ("Spinnen", "pas_spin", "", wool, 1, home), ("Käsen", "pas_cheese", "", milk, 1, home)];  // ↳ Verarbeitung im Landhaus.
+            ("Spinnen", "pas_spin", "", wool, 1, home), ("Käsen", "pas_cheese", "", milk, 1, home), ("Joghurt", "pas_yogurt", "", milk, 1, home)];  // ↳ Verarbeitung im Landhaus.
         Previewed(p, v, "Weidetiere", works.Select(w => (w.Name, (Func<Valley, object?>)(x => x.PreviewHerding(w.Site, w.Tool, w.Key, w.Grade, w.Units))))  // ↳ Alle Vorschauen.
             .Append(("Stallansicht", x => x.ViewFold(id))));  // ↳ Die Ansicht im Fenster.
         Reloaded(p, v, "Weidetiere", works.Select(w => (w.Name, (Func<Valley, Result>)(x => x.Herding(w.Site, w.Tool, w.Key, w.Grade, w.Units)))));  // ↳ Dieselben Arbeiten auf geladenen Kopien.
@@ -588,7 +588,7 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
             if (!quote.Ok || !x.Herding(w.Site, w.Tool, w.Key, w.Grade, w.Units).Ok) { p.Note("P0 Weidetiere lehnen eine gültige Arbeit ab", $"{w.Name} · {quote.Problem}"); continue; }  // ↳ Jede Arbeit ist hier zulässig.
             Drain(x);  // ↳ Arbeit und Heimweg abschließen.
             if (x.F.Money != cash - quote.Cost) p.Note("P0 Weidetiere buchen nicht genau den Vorschaubetrag", $"{w.Name} · {cash} € − {quote.Cost} € ≠ {x.F.Money} €");  // ↳ Genau einmal bezahlt, die Abgabe bringt nichts.
-            int made = w.Tool switch { "pas_shear" or "pas_milk" => quote.Units, "pas_spin" or "pas_cheese" => quote.Units - quote.Amount, _ => 0 };  // ↳ Ware nur aus Ertrag und Verarbeitung.
+            int made = w.Tool switch { "pas_shear" or "pas_milk" => quote.Units, "pas_spin" or "pas_cheese" or "pas_yogurt" => quote.Units - quote.Amount, _ => 0 };  // ↳ Ware nur aus Ertrag und Verarbeitung.
             if (Units(x) != units + made) p.Note("P0 Weidetiere vermehren oder verlieren Ware", $"{w.Name} · {units} + {made} ≠ {Units(x)}");  // ↳ Genau die angekündigte Menge.
             int gained = w.Tool == "pas_compost" ? quote.Units : 0;  // ↳ Kompost nur aus reifem Mist.
             if (x.F.Items["compost"] != compost + gained) p.Note("P0 Weidetiere erzeugen Kompost ohne Mist", $"{w.Name} · {compost} + {gained} ≠ {x.F.Items["compost"]}");  // ↳ Gaben wie angekündigt.
@@ -599,7 +599,7 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
         p.Bought++;  // ↳ Zählt den Rückkaufweg.
         if (v.Buyback(id).Ok) p.Note("P0 Offenstall hat einen Rückkauf", "Stall mit Tieren");  // ↳ Der Stall bringt beim Abbau kein Geld.
         if (p.Notes.Count == notes)  // ↳ Nur ohne neuen Befund melden.
-            Console.WriteLine($"OK WEIDETIERE IM PREISSCHUTZ · {works.Length + 1} Vorschauen ohne Wirkung, {works.Length} Arbeiten nach Laden gleich, Tiere, Heu sowie Lab und Salz genau einmal bezahlt, Ware nur aus Schur, Melken, Spinnen und Käsen, Kompost nur aus reifem Mist, Abgabe ohne Erlös, kein Rückkauf des Offenstalls");  // ↳ Eigener Nachweis im Preisschutzlauf.
+            Console.WriteLine($"OK WEIDETIERE IM PREISSCHUTZ · {works.Length + 1} Vorschauen ohne Wirkung, {works.Length} Arbeiten nach Laden gleich, Tiere, Heu, Lab und Salz sowie Kultur und Gläser genau einmal bezahlt, Ware nur aus Schur, Melken, Spinnen, Käsen und Joghurt, Kompost nur aus reifem Mist, Abgabe ohne Erlös, kein Rückkauf des Offenstalls");  // ↳ Eigener Nachweis im Preisschutzlauf.
     }  // ↳ Ende von Grazers.
 
     static void Fetch(Valley x)  // ↳ Holt das gekaufte Baumaterial vollständig ab.

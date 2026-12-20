@@ -178,6 +178,17 @@
       "description": "Milchcharge zu Käse und separat zu erfassender Molke verarbeiten. Kühlplatz vorab reservieren."
     },
     {
+      "id": "rezept.joghurt",
+      "name": "Joghurt ansetzen",
+      "section": "Kühlware",
+      "links": [
+        "ware.milch",
+        "ware.joghurt"
+      ],
+      "source": "spiel",
+      "description": "Ziegenmilch mit Kultur ansetzen und in Gläser abfüllen. Ein Liter ergibt zwei Gläser."
+    },
+    {
       "id": "rezept.korb",
       "name": "Korb flechten",
       "section": "Handwerk",

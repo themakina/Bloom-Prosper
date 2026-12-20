@@ -54,12 +54,13 @@ public sealed class Pasture  // ↳ Alle Offenställe des Hofs mit gemeinsamem H
     public const string Kind="weidestall";  // ↳ Bauart des Offenstalls, gleich der Katalogkarte bau.weidestall.
     public const int Places=4,TroughLitres=24,RainLitres=8;  // ↳ Plätze je Stall, Fassung der Tränke und Regenwasser je Regentag.
     public const int BaleGrams=15000,LoftGrams=120000,HayKeep=42,MaxBales=4;  // ↳ Ein Ballen wiegt 15 kg, ein Heuboden fasst 120 kg, Heu hält 42 Tage, höchstens vier Ballen je Kauf.
-    public const decimal BalePrice=6.90m,CheeseCost=.40m;  // ↳ Preis eines Heuballens und Lab mit Salz je Frischkäse.
+    public const decimal BalePrice=6.90m,CheeseCost=.40m,YogurtCost=.30m;  // ↳ Preis eines Heuballens, Lab mit Salz je Frischkäse sowie Kultur und Glas je Joghurt.
     public const int GrassGrams=4,GrassFloor=40,Radius=6;  // ↳ Ein Graspunkt sind 4 g Futter (Trockenmasse wie Heu), unter 40 Punkten bleibt die Grasnarbe stehen, Weide bis 6 m um den Stall.
     public const int HumusGrams=250,DirtyGrams=4000,MuckMin=500,HeapLimit=400_000;  // ↳ Weidemist je Humuspunkt, Grenze für verschmutzte Einstreu je Tier, kleinste Mistmenge, größter Misthaufen.
     public const int RipeNights=10,CompostGrams=4000,CompostLimit=100_000_000,MaxCompost=10;  // ↳ Reifezeit, Mist je Kompostgabe, Grenze des Kompostlagers wie beim Komposter, höchstens zehn Gaben je Gang.
     public const int FleeceMax=3000,ShearMin=1000,WoolPortion=500,YarnPerWool=4,MaxSpin=2;  // ↳ Vlies in Gramm, Schur ab 1 kg, 500 g je Portion, vier Stränge je Portion, höchstens zwei Portionen je Gang.
     public const int MilkUnit=1000,MilkPerCheese=2,MaxCheese=4;  // ↳ Ein Liter je Flasche, zwei Liter je Frischkäse, höchstens vier Käse je Gang.
+    public const int JarsPerLitre=2,MaxYogurt=2;  // ↳ Ein Liter Milch ergibt zwei Gläser Joghurt mit je 500 g, höchstens zwei Liter je Gang.
     public int Since;  // ↳ Tag des ersten Offenstalls.
     public int Bought,Lost,Given;  // ↳ Gekaufte, gestorbene und abgegebene Tiere.
     public long HayIn,HayFed,HayWaste;  // ↳ Eingelagertes, verfüttertes und als verdorben aussortiertes Heu in Gramm.
@@ -68,6 +69,7 @@ public sealed class Pasture  // ↳ Alle Offenställe des Hofs mit gemeinsamem H
     public long Grazed;  // ↳ Insgesamt abgeweidetes Gras in Gramm.
     public int Compost;  // ↳ Kompostgaben aus dem Misthaufen.
     public long Wool,Milk,Spun,Curdled,Yarn,Cheese;  // ↳ Geschorene Portionen, gemolkene Liter, versponnene Portionen, verkäste Liter, Stränge und Käse.
+    public long Cultured,Yogurt;  // ↳ Zu Joghurt angesetzte Liter und abgefüllte Gläser, in älteren Spielständen null.
     public List<Herd> Herds=[];  // ↳ Eine Tiergruppe je Offenstall in Bauordnung.
     public List<HayLot> Hay=[];  // ↳ Heupartien vom ältesten zum jüngsten Einlagerungstag.
     public List<ManureLot> Heap=[];  // ↳ Mist auf dem Misthaufen vom ältesten zum jüngsten Tag.
@@ -78,20 +80,20 @@ public sealed class Pasture  // ↳ Alle Offenställe des Hofs mit gemeinsamem H
     public static AnimalProfile Profile(string key)=>Array.Find(Profiles,p=>p.Key==key)??throw new InvalidDataException("Unbekanntes Weidetier.");  // ↳ Nur bekannte Arten.
     public static bool Breed(string key)=>Array.Exists(Profiles,p=>p.Key==key);  // ↳ Prüft einen Artschlüssel ohne Ausnahme.
     public static readonly string[] Names=["Flocke","Wolke","Lotte","Bella","Hanni","Resi","Paula","Mona","Frieda","Liesel","Nelli","Wilma"];  // ↳ Rufnamen nach Tiernummer.
-    public static readonly string[] Goods=["wolle","garn","milch","kaese"];  // ↳ Waren der Weidetiere, Schlüssel wie die Karten ware.wolle bis ware.kaese.
-    public static bool IsGood(string key)=>key is "wolle" or "garn" or "milch" or "kaese";  // ↳ Diese Waren entstehen nur bei den Weidetieren.
+    public static readonly string[] Goods=["wolle","garn","milch","kaese","joghurt"];  // ↳ Waren der Weidetiere, Schlüssel wie die Karten ware.wolle bis ware.joghurt.
+    public static bool IsGood(string key)=>key is "wolle" or "garn" or "milch" or "kaese" or "joghurt";  // ↳ Diese Waren entstehen nur bei den Weidetieren.
     public static bool Job(string tool)=>tool.StartsWith("pas_",StringComparison.Ordinal);  // ↳ Alle Arbeiten der Weidetiere tragen dieses Kürzel.
-    public static bool AtHome(string tool)=>tool is "pas_spin" or "pas_cheese";  // ↳ Spinnen und Käsen geschehen im Landhaus.
+    public static bool AtHome(string tool)=>tool is "pas_spin" or "pas_cheese" or "pas_yogurt";  // ↳ Spinnen, Käsen und Joghurt ansetzen geschehen im Landhaus.
     public static bool Durable(string key)=>key is "wolle" or "garn";  // ↳ Wolle und Garn verderben nicht und gewinnen in der Kühlzelle keine Tage.
-    public static readonly string[] Tools=["pas_buy","pas_hay","pas_water","pas_care","pas_muck","pas_shear","pas_milk","pas_sort","pas_compost","pas_give","pas_spin","pas_cheese"];  // ↳ Alle Arbeiten in der Reihenfolge des Fensters.
-    public static string? Uses(string tool)=>tool switch{"pas_spin"=>"wolle","pas_cheese"=>"milch",_=>null};  // ↳ Zutat einer Verarbeitung, für die Sperre im Handel.
+    public static readonly string[] Tools=["pas_buy","pas_hay","pas_water","pas_care","pas_muck","pas_shear","pas_milk","pas_sort","pas_compost","pas_give","pas_spin","pas_cheese","pas_yogurt"];  // ↳ Alle Arbeiten in der Reihenfolge des Fensters.
+    public static string? Uses(string tool)=>tool switch{"pas_spin"=>"wolle","pas_cheese" or "pas_yogurt"=>"milch",_=>null};  // ↳ Zutat einer Verarbeitung, für die Sperre im Handel.
     public static string Weight(long grams)=>Measures.Show(grams/1000m,Unit.Kilogram);  // ↳ Gramm als Kilogramm mit Komma, gemeinsame Messschreibweise.
 
-    internal static void AddGoods(Catalog c){  // ↳ Trägt Wolle, Garn, Milch und Frischkäse in den Katalog des Tals ein.
+    internal static void AddGoods(Catalog c){  // ↳ Trägt Wolle, Garn, Milch, Frischkäse und Joghurt in den Katalog des Tals ein.
         // Wochennachfrage ohne Zufallszug: Wetter und Würfe bestehender Höfe bleiben gleich. Ohne Vorrat entstehen keine Anfragen.
-        c.Buyers["cafe"].Wants=[..c.Buyers["cafe"].Wants,"milch"];  // ↳ Das Café nimmt frische Ziegenmilch.
+        c.Buyers["cafe"].Wants=[..c.Buyers["cafe"].Wants,"milch","joghurt"];  // ↳ Das Café nimmt frische Ziegenmilch und Joghurt fürs Frühstück.
         c.Buyers["inn"].Wants=[..c.Buyers["inn"].Wants,"kaese"];  // ↳ Das Gasthaus nimmt Frischkäse für die Brotzeit.
-        c.Buyers["market"].Wants=[..c.Buyers["market"].Wants,"wolle","garn","kaese"];  // ↳ Der Wochenmarkt nimmt Wolle, Garn und Käse.
+        c.Buyers["market"].Wants=[..c.Buyers["market"].Wants,"wolle","garn","kaese","joghurt"];  // ↳ Der Wochenmarkt nimmt Wolle, Garn, Käse und Joghurt.
         c.Goods.Add("wolle",new Good{Name="Schurwolle",Latin="Lana ovis",Family="Weidetiere",Base=9.50m,Yield=24,Season=[2,3],  // ↳ Eine Portion mit 500 g gewaschenem Vlies, gefragt in Herbst und Winter.
             WeeklyDemand=true,Note="Portion mit 500 g Vlies aus der Schur. Lange haltbar."});  // ↳ Hinweis für Katalog und Lager.
         c.Goods.Add("garn",new Good{Name="Wollgarn",Latin="Filum laneum",Family="Weidetiere",Base=6.80m,Yield=8,Season=[2,3],  // ↳ Ein Strang mit 100 g, gefragt in Herbst und Winter.
@@ -100,6 +102,8 @@ public sealed class Pasture  // ↳ Alle Offenställe des Hofs mit gemeinsamem H
             WeeklyDemand=true,Note="Ein Liter frisch gemolken. Drei Tage haltbar, in der Kühlzelle länger."});  // ↳ Hinweis für Katalog und Lager.
         c.Goods.Add("kaese",new Good{Name="Ziegenfrischkäse",Latin="Caseus caprinus",Family="Weidetiere",Base=11.90m,Yield=MaxCheese,Season=[0,1],  // ↳ 250 g aus zwei Litern Milch.
             WeeklyDemand=true,Note="250 g aus zwei Litern Ziegenmilch. Acht Tage haltbar."});  // ↳ Hinweis für Katalog und Lager.
+        c.Goods.Add("joghurt",new Good{Name="Ziegenjoghurt",Latin="Iogurtum caprinum",Family="Weidetiere",Base=3.40m,Yield=MaxYogurt*JarsPerLitre*2,Season=[0,1],  // ↳ Ein Glas mit 500 g, gefragt in Frühling und Sommer.
+            WeeklyDemand=true,Note="Glas mit 500 g aus einem halben Liter Ziegenmilch. Fünf Tage haltbar, in der Kühlzelle länger."});  // ↳ Hinweis für Katalog und Lager.
     }  // ↳ Ende von AddGoods
 
     public static bool Spoiled(HayLot h,int day)=>day-h.Day>HayKeep;  // ↳ Nach 42 Tagen auf dem Boden ist Heu verdorben.
@@ -183,7 +187,7 @@ public sealed partial class Valley  // ↳ Weidetiere als Teil des Tals.
         return stored;  // ↳ Eingelagerte Menge.
     }  // ↳ Ende von StoreHay
 
-    // Baut die Auftragsform einer Arbeit. Spinnen und Käsen geschehen im Landhaus, alle übrigen Arbeiten am Offenstall.
+    // Baut die Auftragsform einer Arbeit. Spinnen, Käsen und Joghurt geschehen im Landhaus, alle übrigen Arbeiten am Offenstall.
     TaskOrder? PastureOrder(int site,string tool,string key,int grade,int units){  // ↳ Liefert null für unbekannte Arbeiten oder Ziele.
         if(Array.IndexOf(Pasture.Tools,tool)<0)return null;  // ↳ Nur bekannte Arbeiten.
         if(Pasture.AtHome(tool))return site==Home.Id?new(tool,Home.Door,Home.Id,"",grade,units):null;  // ↳ Verarbeitung am Landhaus.
@@ -223,6 +227,7 @@ public sealed partial class Valley  // ↳ Weidetiere als Teil des Tals.
             }  // ↳ Ende des Melkens.
             case "pas_spin":return (0,j.Units*Pasture.YarnPerWool,j.Q,j.Units);  // ↳ Vier Stränge je Portion Wolle in derselben Güte.
             case "pas_cheese":return (Pasture.CheeseCost*j.Units,j.Units,j.Q,j.Units*Pasture.MilkPerCheese);  // ↳ Zwei Liter Milch je Käse.
+            case "pas_yogurt":return (Pasture.YogurtCost*j.Units*Pasture.JarsPerLitre,j.Units*Pasture.JarsPerLitre,j.Q,j.Units);  // ↳ Units sind Liter Milch, daraus zwei Gläser je Liter in derselben Güte.
             default:return (0,0,0,0);  // ↳ Pflege, Kauf und Abgabe bewegen keine Ware.
         }  // ↳ Ende der Fallunterscheidung.
     }  // ↳ Ende von HerdTerms
@@ -284,6 +289,11 @@ public sealed partial class Valley  // ↳ Weidetiere als Teil des Tals.
                 if(j.Units is <1 or >Pasture.MaxCheese||j.Q is <0 or >2)return $"Stelle einen bis {Pasture.MaxCheese} Käse aus Milch einer Güte her.";  // ↳ Kleine Mengen einer Güte.
                 if(checkout&&FreeIngredient("milch",j.Q)<amount)return $"Im Haus liegen keine {amount} Liter freie Milch dieser Güte.";  // ↳ Zwei Liter je Käse.
                 break;  // ↳ Weiter mit der Kasse.
+            case "pas_yogurt":  // ↳ Joghurt ansetzen.
+                if(j.Units is <1 or >Pasture.MaxYogurt||j.Q is <0 or >2)return $"Setze einen bis {Pasture.MaxYogurt} Liter Milch einer Güte als Joghurt an.";  // ↳ Kleine Mengen einer Güte.
+                if(checkout&&FreeIngredient("milch",j.Q)<amount)return $"Im Haus liegen keine {amount} Liter freie Milch dieser Güte.";  // ↳ Ein Liter je zwei Gläser.
+                if(checkout&&Capacity-Stock<units-amount)return "Im Lager ist kein Platz für den Joghurt.";  // ↳ Aus einem Liter werden zwei Gläser.
+                break;  // ↳ Weiter mit der Kasse.
             default:return "Unbekannte Arbeit bei den Weidetieren.";  // ↳ Fremde Kürzel ablehnen.
         }  // ↳ Ende der Fallunterscheidung.
         if(checkout&&cost>F.Money)return $"Es fehlen {Euro.Show(cost-F.Money)}.";  // ↳ Die Kasse muss die Arbeit tragen.
@@ -291,10 +301,10 @@ public sealed partial class Valley  // ↳ Weidetiere als Teil des Tals.
         return "";  // ↳ Kein Hinderungsgrund.
     }  // ↳ Ende von HerdProblem
 
-    // Prüft eine Arbeit ohne sie vorzumerken. site ist der Offenstall oder beim Spinnen und Käsen das Landhaus.
+    // Prüft eine Arbeit ohne sie vorzumerken. site ist der Offenstall oder bei der Verarbeitung das Landhaus.
     public HerdQuote PreviewHerding(int site,string tool,string key="",int grade=0,int units=0){  // ↳ Vorschau für Fenster und Handgriffe.
         if(PastureOrder(site,tool,key,grade,units) is not {} order)  // ↳ Unbekannte Arbeit oder fremdes Ziel.
-            return new(new(tool,default,site),0,0,0,0,Pasture.AtHome(tool)?"Spinnen und Käsen geschehen im Landhaus.":"Wähle einen eigenen Offenstall.");  // ↳ Ohne gültiges Ziel keine Arbeit.
+            return new(new(tool,default,site),0,0,0,0,Pasture.AtHome(tool)?"Verarbeitet wird im Landhaus.":"Wähle einen eigenen Offenstall.");  // ↳ Ohne gültiges Ziel keine Arbeit.
         var h=Pasture.AtHome(tool)?null:HerdAt(site);  // ↳ Tiergruppe des Stalls.
         var (cost,n,q,amount)=HerdTerms(order,h);  // ↳ Kosten und Mengen wie bei Ankunft.
         bool fill=tool=="pas_water"&&h!=null&&S.Water.Can<Math.Min(h.Missing,S.Water.LitresPerCan)&&S.Water.Well>0;  // ↳ Vorher die Kanne am Brunnen füllen.
@@ -414,6 +424,11 @@ public sealed partial class Valley  // ↳ Weidetiere als Teil des Tals.
                 Withdraw("milch",grade,amount);  // ↳ Milch aus Hauslager und Chargen.
                 FoldLot("kaese",grade,units,0,false);p.Curdled+=amount;p.Cheese+=units;Revision++;  // ↳ Käse in derselben Güte.
                 return Yes($"{units} × {Content.Goods["kaese"].Name}   ·   Güte {Content.Quality[grade]}   ·   −{Euro.Show(cost)}");  // ↳ Rückmeldung mit Kosten.
+            case "pas_yogurt":  // ↳ Milch zu Joghurt.
+                Pay("Verarbeitung",cost,"joghurt",units);  // ↳ Kultur und Gläser über den gemeinsamen Buchungsweg.
+                Withdraw("milch",grade,amount);  // ↳ Milch aus Hauslager und Chargen.
+                FoldLot("joghurt",grade,units,0,false);p.Cultured+=amount;p.Yogurt+=units;Revision++;  // ↳ Joghurt in derselben Güte.
+                return Yes($"{units} Gläser {Content.Goods["joghurt"].Name}   ·   Güte {Content.Quality[grade]}   ·   −{Euro.Show(cost)}");  // ↳ Rückmeldung mit Kosten.
             default:return No("Unbekannte Arbeit bei den Weidetieren.");  // ↳ Fremde Kürzel ablehnen.
         }  // ↳ Ende der Fallunterscheidung.
     }  // ↳ Ende von DoPasture
@@ -571,7 +586,7 @@ public sealed partial class Valley  // ↳ Weidetiere als Teil des Tals.
         Check(p.Since>=1&&p.Since<=f.Day);  // ↳ Beginn der Weidetierhaltung im gültigen Bereich.
         Check(p.Herds.Count==stalls.Count&&p.Herds.Select(h=>h.Id).SequenceEqual(stalls.Select(b=>b.Id).Order()));  // ↳ Je Stall genau eine Gruppe in Bauordnung.
         Check(new[]{p.Bought,p.Lost,p.Given,p.Compost}.All(n=>n>=0)&&new[]{p.HayIn,p.HayFed,p.HayWaste,p.DungMade,p.DungField,p.DungMucked,  // ↳ Keine negativen Zähler.
-            p.HeapIn,p.HeapOut,p.Grazed,p.Wool,p.Milk,p.Spun,p.Curdled,p.Yarn,p.Cheese}.All(n=>n>=0));  // ↳ Auch die langen Summen.
+            p.HeapIn,p.HeapOut,p.Grazed,p.Wool,p.Milk,p.Spun,p.Curdled,p.Yarn,p.Cheese,p.Cultured,p.Yogurt}.All(n=>n>=0));  // ↳ Auch die langen Summen.
         foreach(var h in p.Herds){  // ↳ Jede Gruppe.
             Check(h.Animals.Count<=Pasture.Places&&h.Trough is >=0 and <=Pasture.TroughLitres&&h.Dung is >=0 and <=10_000_000&&h.Joy is >=0 and <=100);  // ↳ Stall im Rahmen.
             Check(h.Grazed is >=0 and <=100_000&&h.Fed is >=0 and <=100_000&&h.Short is >=0 and <=100_000&&h.Thirst is >=0 and <=1000);  // ↳ Nachtwerte im Rahmen. Der Bedarf kann sich seit der Nacht durch Kauf oder Abgabe geändert haben.
@@ -586,7 +601,8 @@ public sealed partial class Valley  // ↳ Weidetiere als Teil des Tals.
         Check(p.DungMade==p.Herds.Sum(h=>(long)h.Dung)+p.DungField+p.DungMucked);  // ↳ Jedes Gramm Mist liegt im Stall, auf der Weide oder kam auf den Haufen.
         Check(p.HeapIn==p.DungMucked+p.HayWaste&&p.HeapGrams==p.HeapIn-p.HeapOut&&p.HeapOut==(long)p.Compost*Pasture.CompostGrams);  // ↳ Misthaufen bis zum Kompost geschlossen.
         Check(p.Bought-p.Lost-p.Given==p.Animals);  // ↳ Jedes lebende Tier wurde gekauft und weder abgegeben noch verloren.
-        Check(p.Yarn==p.Spun*Pasture.YarnPerWool&&p.Curdled==p.Cheese*Pasture.MilkPerCheese&&p.Spun<=p.Wool&&p.Curdled<=p.Milk);  // ↳ Garn und Käse nur aus eigener Wolle und Milch.
+        Check(p.Yarn==p.Spun*Pasture.YarnPerWool&&p.Curdled==p.Cheese*Pasture.MilkPerCheese&&p.Yogurt==p.Cultured*Pasture.JarsPerLitre&&  // ↳ Garn, Käse und Joghurt im festen Verhältnis.
+            p.Spun<=p.Wool&&p.Curdled+p.Cultured<=p.Milk);  // ↳ Nur aus eigener Wolle und Milch, jeder Liter wird höchstens einmal verarbeitet.
         Check(p.Wool<=f.Collection.GetValueOrDefault("wolle")&&p.Milk<=f.Collection.GetValueOrDefault("milch"));  // ↳ Geschoren und gemolken ist höchstens, was der Hof gesammelt hat.
     }  // ↳ Ende von ValidatePasture
 }  // ↳ Ende von Valley

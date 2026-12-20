@@ -255,7 +255,7 @@ public sealed class BloomContent  // ↳ Definiert die Klasse BloomContent
         Live(Groups["werk"].Entries.Single(e=>e.Id=="werk.angel"),"Fishery · rod");  // ↳ Ruft Live auf
         Live(Groups["saat"].Entries.Single(e=>e.Id=="saat.jungapfel"),"OrchardTree");  // ↳ Ruft Live auf
         foreach(var (group,id,what) in new[]{("tier","tier.schaf","Hausschaf"),("tier","tier.ziege","Hausziege"),("mittel","mittel.heu","Heuboden"),  // ↳ Weidetiere, Heu und die Verarbeitung im Landhaus (BP-052.02, 052.04, 054.01).
-            ("rezept","rezept.garn","Wolle spinnen"),("rezept","rezept.kaese","Frischkäse herstellen")})  // ↳ Spinnen und Käsen sind Arbeiten im Landhaus, keine Rezepte der Einkochküche.
+            ("rezept","rezept.garn","Wolle spinnen"),("rezept","rezept.kaese","Frischkäse herstellen"),("rezept","rezept.joghurt","Joghurt ansetzen")})  // ↳ Spinnen, Käsen und Joghurt sind Arbeiten im Landhaus, keine Rezepte der Einkochküche.
             Live(Groups[group].Entries.Single(e=>e.Id==id),"Pasture · "+id,"native/TalTests/PastureTests.cs · "+what);  // ↳ Die Karten zeigen jetzt die Spielfunktion samt Probe.
     }  // ↳ Ende von Project
     public IEnumerable<string> Related(string id)=>related[id].Distinct();  // ↳ Related liefert related[id].Distinct()

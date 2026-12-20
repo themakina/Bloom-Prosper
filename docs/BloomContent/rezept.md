@@ -129,6 +129,17 @@ Milchcharge zu Käse und separat zu erfassender Molke verarbeiten. Kühlplatz vo
 
 **Belege** [spiel](Quellen.md#spiel) · Pasture · rezept.kaese · native/TalTests/PastureTests.cs · Frischkäse herstellen
 
+<a id="rezept.joghurt"></a>
+## Joghurt ansetzen
+
+rezept.joghurt · Kühlware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
+
+Ziegenmilch mit Kultur ansetzen und in Gläser abfüllen. Ein Liter ergibt zwei Gläser.
+
+**Siehe auch** [Ziegenmilch](ware.md#ware.milch) · [Ziegenjoghurt](ware.md#ware.joghurt)
+
+**Belege** [spiel](Quellen.md#spiel) · Pasture · rezept.joghurt · native/TalTests/PastureTests.cs · Joghurt ansetzen
+
 <a id="rezept.korb"></a>
 ## Korb flechten
 

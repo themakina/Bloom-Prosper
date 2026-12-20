@@ -91,7 +91,7 @@ public partial class Main  // ↳ Ergänzt die Spielprobe um die Weidetiere.
         var dawn=V.Finish();Must(dawn.Ok,dawn.Message);yield return 0;  // ↳ Eine Nacht mit den normalen Regeln.
         Must(Herd() is {Short:0,Thirst:0,Grazed:>0},$"Erste Nacht auf der Weide · Gras {Herd().Grazed} g, Heu {Herd().Fed} g");  // ↳ Satt und ohne Durst.
 
-        // Schur, Melken, Spinnen und Käsen. Vlies und Euter stehen wie nach einigen Wochen auf der Weide.
+        // Schur, Melken, Spinnen, Käsen und Joghurt. Vlies und Euter stehen wie nach einigen Wochen auf der Weide.
         var flock=Herd();flock.Animals[0].Wool=1200;flock.Animals[1].Udder=2*Pasture.MilkUnit;flock.Trough=Pasture.TroughLitres;  // ↳ Gültiger Stand, Regen hat die Tränke wieder gefüllt.
         var shear=V.PreviewHerding(id,"pas_shear");var milking=V.PreviewHerding(id,"pas_milk");  // ↳ Vorschau beider Arbeiten.
         Inspect(id,false);yield return 0;Audit();Same("Volles Vlies");  // ↳ Fenster mit vollem Vlies und Euter.
@@ -111,6 +111,16 @@ public partial class Main  // ↳ Ergänzt die Spielprobe um die Weidetiere.
         Must(!Ui.FoldProductsShown,"Neuer Besuch beginnt bei den Tieren");Hit("Seite Verarbeitung");yield return 0;  // ↳ Wie im Hühnerstall.
         cash=V.F.Money;Hit("Frischkäse 1");yield return 0;Drain();yield return 0;  // ↳ Einen Frischkäse aus zwei Litern.
         Must(V.S.Lots.Single(l=>l.K=="kaese") is {N:1} cheese&&cheese.Q==milkGrade&&V.AvailableStock("milch",milkGrade)==0&&V.F.Money==cash-Pasture.CheeseCost,"Frischkäse hergestellt");  // ↳ Lab und Salz bezahlt.
+        // Ein einzelner Liter reicht nicht für Käse, aber für zwei Gläser Joghurt. Die übrige Wolle führt weiter.
+        Herd().Animals[1].Udder=Pasture.MilkUnit;  // ↳ Ein Liter im Euter wie nach einem Tag.
+        Inspect(id,false);yield return 0;Hit("Ziegen melken");yield return 0;Drain();yield return 0;  // ↳ Die Figur melkt einen Liter.
+        int cupGrade=V.S.Lots.Single(l=>l.K=="milch").Q;  // ↳ Güte des neuen Liters.
+        Inspect(id,false);yield return 0;Hit("Seite Verarbeitung");yield return 0;Audit();  // ↳ Verarbeitung mit einem Liter Milch.
+        Must(Ui.RoleOf("Wolle spinnen 1")==FaceRole.Primary&&Ui.HasAction("Joghurt 1")&&Ui.Locked("Frischkäse 1")&&Ui.Locked("Joghurt 2")&&  // ↳ Joghurt aus einem Liter ist frei, Käse und zwei Liter fehlen.
+            Ui.TipFor("Joghurt 2")==V.PreviewHerding(V.Home.Id,"pas_yogurt","",cupGrade,2).Problem,"Joghurt · "+Ui.TipFor("Joghurt 2"));  // ↳ Grund aus dem Kern.
+        cash=V.F.Money;Hit("Joghurt 1");yield return 0;Drain();yield return 0;  // ↳ Einen Liter ansetzen.
+        Must(V.S.Lots.Single(l=>l.K=="joghurt") is {N:Pasture.JarsPerLitre} jar&&jar.Q==cupGrade&&V.AvailableStock("milch",cupGrade)==0&&  // ↳ Zwei Gläser derselben Güte.
+            V.F.Money==cash-Pasture.YogurtCost*Pasture.JarsPerLitre,"Joghurt angesetzt");  // ↳ Kultur und Gläser bezahlt.
 
         // Hilfe über F1 und das Weltmenü erklärt die Weidetiere, nicht die Hühner.
         Inspect(id,false);yield return 0;KeyPress(Key.F1);yield return 0;  // ↳ F1 im offenen Fenster des Offenstalls.
@@ -164,8 +174,8 @@ public partial class Main  // ↳ Ergänzt die Spielprobe um die Weidetiere.
 
         var found=Ui.FaceIssues.Except(issues).ToArray();Must(found.Length==0,string.Join(" / ",found));  // ↳ Keine neuen Befunde an Beschriftungen und Trefferflächen.
         Open("");Store=primary;Slot=slot;  // ↳ Stellt Speicherort und Platz wieder her.
-        GD.Print($"OK WEIDETIERE SPIEL · Modell in der Fläche mit Tieren und Auslage für Milch, Käse, Wolle und Garn · Bau über die Hofübersicht für {Euro.Show(Spec.All[Pasture.Kind].Price)}, ",  // ↳ Gibt das Ergebnis aus.
-            $"Schaf und Ziege erst am Stall bezahlt · Heu, Tränke und Pflege, erste Nacht auf der Weide · Schur, Melken, Garn und Frischkäse über das Fenster · ",  // ↳ Ergänzt die Arbeiten.
+        GD.Print($"OK WEIDETIERE SPIEL · Modell in der Fläche mit Tieren und Auslage für Milch, Käse, Joghurt, Wolle und Garn · Bau über die Hofübersicht für {Euro.Show(Spec.All[Pasture.Kind].Price)}, ",  // ↳ Gibt das Ergebnis aus.
+            $"Schaf und Ziege erst am Stall bezahlt · Heu, Tränke und Pflege, erste Nacht auf der Weide · Schur, Melken, Garn, Frischkäse und Joghurt über das Fenster · ",  // ↳ Ergänzt die Arbeiten.
             $"F1, Objekthilfe, Weltmenü, Hofübersicht und Hofsuche führen zum Offenstall · Speichern und Laden · Ausmisten ohne Verlust · Abgabe mit Rückfrage · {views} Ansichten ohne neue Befunde");  // ↳ Ergänzt Wege und Regeln.
         LoadWorld(Valley.Create(263));yield return 0;  // ↳ Hinterlässt einen frischen Hof ohne offenes Fenster.
     }  // ↳ Ende von PastureChecks

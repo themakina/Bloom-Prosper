@@ -97,7 +97,7 @@ public static partial class Architecture  // ↳ Ergänzt die gemeinsamen Modell
             Box(-.33f,.68f,0,.06f,.1f,.04f,coat);  // ↳ Stummelschwanz.
         }  // ↳ Ende von Goat
 
-        // Milchflasche, Frischkäse, Wollknäuel und Garnstrang für die Auslage. Der Tisch liegt bei -0,106 m.
+        // Milchflasche, Frischkäse, Joghurtglas, Wollknäuel und Garnstrang für die Auslage. Der Tisch liegt bei -0,106 m.
         void FoldGoods(string crop)  // ↳ Ware der Weidetiere am Marktstand.
         {  // ↳ Beginn von FoldGoods
             const float floor=-.106f;  // ↳ Dieselbe Tischhöhe wie bei Eingemachtem.
@@ -110,6 +110,10 @@ public static partial class Architecture  // ↳ Ergänzt die gemeinsamen Modell
                 case "kaese":  // ↳ Runder Frischkäse auf Papier.
                     Turn(Y*floor,Y*(floor+.008f),.08f,.08f,new Color("e8dcc0"),Coat.Linen,16);  // ↳ Papier.
                     Turn(Y*(floor+.008f),Y*(floor+.06f),.065f,.062f,new Color("f6f1e1"),Coat.Lime,16);  // ↳ Käselaib.
+                    break;  // ↳ Fertig.
+                case "joghurt":  // ↳ Weißes Joghurtglas mit taubenblauem Deckel.
+                    Turn(Y*floor,Y*(floor+.09f),.04f,.04f,new Color("fbf8f0"),Coat.Lime,14);  // ↳ Glas mit Joghurt.
+                    Turn(Y*(floor+.09f),Y*(floor+.104f),.043f,.043f,new Color("6f8796"),Coat.Iron,14);  // ↳ Deckel.
                     break;  // ↳ Fertig.
                 case "wolle":  // ↳ Gewaschenes Vlies als lockerer Ballen.
                     Round(new(0,floor+.05f,0),.1f,.055f,new Color("ece6d6"));  // ↳ Unterer Teil.

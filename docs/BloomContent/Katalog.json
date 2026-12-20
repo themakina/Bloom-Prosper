@@ -1517,6 +1517,7 @@
             "ware.jam",
             "ware.egg",
             "ware.milch",
+            "ware.joghurt",
             "ware.basil",
             "ware.chive",
             "ware.lambslettuce",
@@ -1630,6 +1631,7 @@
             "ware.wolle",
             "ware.garn",
             "ware.kaese",
+            "ware.joghurt",
             "ware.peasoup",
             "ware.zucjar",
             "ware.cucjar",
@@ -11149,6 +11151,32 @@
           "key": "kaese"
         },
         {
+          "id": "rezept.joghurt",
+          "name": "Joghurt ansetzen",
+          "section": "Kühlware",
+          "links": [
+            "ware.milch",
+            "ware.joghurt"
+          ],
+          "source": "spiel",
+          "description": "Ziegenmilch mit Kultur ansetzen und in Gläser abfüllen. Ein Liter ergibt zwei Gläser.",
+          "category": "rezept",
+          "visual": "Pasture · rezept.joghurt",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/PastureTests.cs · Joghurt ansetzen",
+          "playable": true,
+          "key": "joghurt"
+        },
+        {
           "id": "rezept.korb",
           "name": "Korb flechten",
           "section": "Handwerk",
@@ -17183,6 +17211,31 @@
           "evidence": "native/TalTests/PastureTests.cs · Ziegenfrischkäse",
           "playable": true,
           "key": "kaese"
+        },
+        {
+          "id": "ware.joghurt",
+          "name": "Ziegenjoghurt",
+          "section": "Milchprodukt",
+          "links": [
+            "rezept.joghurt"
+          ],
+          "source": "spiel",
+          "description": "Glas mit 500 g aus eigener Ziegenmilch. Kurz haltbar, in der Kühlzelle länger.",
+          "category": "ware",
+          "visual": "Pasture · joghurt",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/PastureTests.cs · Ziegenjoghurt",
+          "playable": true,
+          "key": "joghurt"
         },
         {
           "id": "ware.bund",

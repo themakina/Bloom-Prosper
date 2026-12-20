@@ -57,7 +57,7 @@ static class PastureTests  // ↳ Offenstall, Weide, Heuboden, Tränke, Misthauf
         Stall();  // ↳ Bau, Kauf, Abgabe, Abbau und Spielstand ohne Weidetiere.
         Grazing();  // ↳ Weide, Heu, Wasser, Mist und Wohlbefinden über die Nächte.
         Spoilage();  // ↳ Heu verdirbt nach 42 Tagen.
-        Products();  // ↳ Schur, Spinnen, Melken, Käse und Verkauf.
+        Products();  // ↳ Schur, Spinnen, Melken, Käse, Joghurt und Verkauf.
         Compost();  // ↳ Misthaufen bis zum Kompost und Grenze des Kompostlagers.
         Neglect();  // ↳ Hunger, Durst und Tod ohne Versorgung.
         Tampered();  // ↳ Verfälschte Spielstände werden abgelehnt.
@@ -70,7 +70,7 @@ static class PastureTests  // ↳ Offenstall, Weide, Heuboden, Tränke, Misthauf
         Check(Pasture.Share(5000,[4000,2000]).SequenceEqual([3334,1666]),"Knappes Heu nach Bedarf");  // ↳ Abgerundeter Anteil, Rest an die erste Gruppe.
         Check(Pasture.Share(9000,[4000,2000]).SequenceEqual([4000,2000])&&Pasture.Share(0,[4000]).SequenceEqual([0]),"Genug oder kein Heu");  // ↳ Nie mehr als der Bedarf.
         Check(Pasture.Share(7,[3,3,3]).Sum()==7&&Pasture.Share(7,[3,3,3]).All(n=>n<=3),"Rundungsrest");  // ↳ Der Rest geht vollständig, aber nie über den Bedarf.
-        Check(Valley.ShelfLife("milch")==3&&Valley.ShelfLife("kaese")==8&&Valley.ShelfLife("wolle")==90&&Valley.ShelfLife("garn")==180,"Haltbarkeit");  // ↳ Milch drei Tage, Käse acht, Wolle und Garn lange.
+        Check(Valley.ShelfLife("milch")==3&&Valley.ShelfLife("kaese")==8&&Valley.ShelfLife("joghurt")==5&&Valley.ShelfLife("wolle")==90&&Valley.ShelfLife("garn")==180,"Haltbarkeit");  // ↳ Milch drei Tage, Joghurt fünf, Käse acht, Wolle und Garn lange.
         Check(Pasture.Goods.All(k=>Valley.Content.Goods[k].WeeklyDemand&&Valley.Produce(k)),"Wochennachfrage ohne Zufallszug");  // ↳ Neue Waren ändern Wetter und Würfe bestehender Höfe nicht.
         Check(!Spec.Buildable.Contains(Pasture.Kind)&&Valley.Plannable(Pasture.Kind)&&Spec.All[Pasture.Kind].Price==148,"Bauplan außerhalb des Baumenüs");  // ↳ Bauraster und Baumenü bleiben unverändert.
         Console.WriteLine("OK Weidetiere · Heuvorrat in Tagen, Verteilung, Haltbarkeit und Wochennachfrage");  // ↳ Teilergebnis.
@@ -174,7 +174,7 @@ static class PastureTests  // ↳ Offenstall, Weide, Heuboden, Tränke, Misthauf
         // Ein Tag Milch reicht für einen Frischkäse aus zwei Litern. Die Zutat ist für den Handel gesperrt, solange der Auftrag läuft.
         for(int day=0;day<3&&v.AvailableStock("milch",lot.Q)<2;day++){Tend(v,id);Night(v);if(Problem(v,id,"pas_milk")=="")Work(v,id,"pas_milk");}  // ↳ Weitere Milch sammeln.
         int q=v.S.Lots.Where(l=>l.K=="milch").GroupBy(l=>l.Q).First(g=>v.AvailableStock("milch",g.Key)>=2).Key;  // ↳ Eine Güte mit genug Milch.
-        Check(Problem(v,v.Home.Id,"pas_cheese",grade:q,units:5)=="Stelle einen bis 4 Käse aus Milch einer Güte her."&&Problem(v,id,"pas_cheese",grade:q,units:1)=="Spinnen und Käsen geschehen im Landhaus.","Käse nur im Landhaus");  // ↳ Feste Grenzen.
+        Check(Problem(v,v.Home.Id,"pas_cheese",grade:q,units:5)=="Stelle einen bis 4 Käse aus Milch einer Güte her."&&Problem(v,id,"pas_cheese",grade:q,units:1)=="Verarbeitet wird im Landhaus.","Käse nur im Landhaus");  // ↳ Feste Grenzen.
         decimal cash=v.F.Money;int milkBefore=v.AvailableStock("milch",q);  // ↳ Kasse und Milch vor dem Käsen.
         Do(v.Herding(v.Home.Id,"pas_cheese","",q,1));  // ↳ Frischkäse vormerken.
         Check(v.FreeForSale("milch",q)==0&&v.IngredientHeld("milch",q),"Milch für den Käse gesperrt");  // ↳ Kein Verkauf der vorgemerkten Zutat.
@@ -182,6 +182,19 @@ static class PastureTests  // ↳ Offenstall, Weide, Heuboden, Tränke, Misthauf
         Check(v.AvailableStock("milch",q)==milkBefore-2&&v.AvailableStock("kaese",q)==1&&v.F.Money==cash-Pasture.CheeseCost&&p.Cheese==1&&p.Curdled==2,"Frischkäse aus zwei Litern");  // ↳ Lab und Salz kosten 0,40 EUR.
         decimal cheese=Sell(v,"kaese");  // ↳ Frischkäse innerhalb seiner acht Tage verkaufen.
         Check(cheese>0&&v.AvailableStock("kaese",q)==0,"Käse verkauft");  // ↳ Der Wochenmarkt nimmt den Käse.
+        // Ein Liter Milch ergibt zwei Gläser Joghurt. Kultur und Glas kosten 0,30 EUR je Glas, der Joghurt hält fünf Tage.
+        for(int day=0;day<3&&!v.S.Lots.Any(l=>l.K=="milch"&&v.AvailableStock("milch",l.Q)>=1);day++){Tend(v,id);Night(v);if(Problem(v,id,"pas_milk")=="")Work(v,id,"pas_milk");}  // ↳ Frische Milch sammeln.
+        int yq=v.S.Lots.Where(l=>l.K=="milch").GroupBy(l=>l.Q).First(g=>v.AvailableStock("milch",g.Key)>=1).Key;  // ↳ Eine Güte mit mindestens einem Liter.
+        Check(Problem(v,v.Home.Id,"pas_yogurt",grade:yq,units:3)=="Setze einen bis 2 Liter Milch einer Güte als Joghurt an."&&Problem(v,id,"pas_yogurt",grade:yq,units:1)=="Verarbeitet wird im Landhaus.","Joghurt nur im Landhaus");  // ↳ Feste Grenzen.
+        cash=v.F.Money;int milkLeft=v.AvailableStock("milch",yq);  // ↳ Kasse und Milch vor dem Ansetzen.
+        Do(v.Herding(v.Home.Id,"pas_yogurt","",yq,1));  // ↳ Einen Liter vormerken.
+        Check(v.FreeForSale("milch",yq)==0&&v.IngredientHeld("milch",yq),"Milch für den Joghurt gesperrt");  // ↳ Kein Verkauf der vorgemerkten Zutat.
+        Done(v);  // ↳ Im Landhaus ansetzen und abfüllen.
+        var jar=v.S.Lots.Single(l=>l.K=="joghurt");  // ↳ Eine Charge Joghurt.
+        Check(v.AvailableStock("milch",yq)==milkLeft-1&&jar.N==Pasture.JarsPerLitre&&jar.Q==yq&&jar.Until==v.F.Day+4&&v.F.Money==cash-Pasture.YogurtCost*Pasture.JarsPerLitre&&p.Cultured==1&&p.Yogurt==2,"Zwei Gläser aus einem Liter");  // ↳ Fünf Tage haltbar, 0,60 EUR für Kultur und Gläser.
+        Check(Valley.ExtraLimit(jar)==5,"Joghurt gewinnt in der Kühlzelle Tage");  // ↳ Wie Milch und Käse, anders als Wolle und Garn.
+        decimal yogurt=Sell(v,"joghurt");  // ↳ Joghurt am Wochenmarkt verkaufen.
+        Check(yogurt>0&&v.AvailableStock("joghurt",yq)==0,"Joghurt verkauft");  // ↳ Erlös über den gemeinsamen Handelsweg.
         // Wolle wächst 60 g am Tag. Ab 1 kg wird ein ganzes Vlies geschoren, im Winter nicht.
         var sheep=h.Animals.Single(a=>a.Kind=="schaf");  // ↳ Das Schaf.
         while(sheep.Wool<Pasture.ShearMin){Tend(v,id);if(Problem(v,id,"pas_milk")=="")Work(v,id,"pas_milk");Night(v);}  // ↳ Bis zum ersten vollen Vlies.
@@ -199,7 +212,7 @@ static class PastureTests  // ↳ Offenstall, Weide, Heuboden, Tränke, Misthauf
         sheep.Wool=Math.Max(sheep.Wool,Pasture.ShearMin);  // ↳ Ein volles Vlies für die Winterprobe.
         Check(Problem(v,id,"pas_shear")=="Im Winter behalten die Schafe ihr Vlies.","Keine Winterschur");  // ↳ BP-054.01: Schur nur außerhalb des Winters.
         v=CheckedReload(v,Check);  // ↳ Spielstand mit Chargen, Kasse und Tieren.
-        Console.WriteLine($"OK Weidetiere · Melken {litres} l, Frischkäse aus 2 l verkauft für {cheese} EUR, Schur {portions} Portionen, Garn verkauft für {sold} EUR, keine Winterschur");  // ↳ Teilergebnis.
+        Console.WriteLine($"OK Weidetiere · Melken {litres} l, Frischkäse aus 2 l verkauft für {cheese} EUR, Joghurt aus 1 l verkauft für {yogurt} EUR, Schur {portions} Portionen, Garn verkauft für {sold} EUR, keine Winterschur");  // ↳ Teilergebnis.
     }  // ↳ Ende von Products
 
     static void Compost(){  // ↳ Vom Stallmist zum Kompost.

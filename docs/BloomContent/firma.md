@@ -68,7 +68,7 @@ firma.cafe · Abnehmer · Katalogisiert · Datenstruktur vollständig · Simulat
 
 Das Wiesencafé sucht Zutaten für den nächsten Kuchen.
 
-**Siehe auch** [Erdbeere](ware.md#ware.berry) · [Erdbeerkonfitüre](ware.md#ware.jam) · [Hühnerei](ware.md#ware.egg) · [Ziegenmilch](ware.md#ware.milch) · [Basilikum](ware.md#ware.basil) · [Schnittlauch](ware.md#ware.chive) · [Feldsalat](ware.md#ware.lambslettuce) · [Petersilie](ware.md#ware.parsley) · [Wassermelone](ware.md#ware.watermelon) · [Kartoffelsalat](ware.md#ware.potsalad) · [Pfefferminze](ware.md#ware.mint) · [Minzsirup](ware.md#ware.mintsyrup) · [Dorfrunde](dienst.md#dienst.runde) · [Apfelgelee](rezept.md#rezept.apfelgelee) · [Quittengelee](rezept.md#rezept.quittengelee)
+**Siehe auch** [Erdbeere](ware.md#ware.berry) · [Erdbeerkonfitüre](ware.md#ware.jam) · [Hühnerei](ware.md#ware.egg) · [Ziegenmilch](ware.md#ware.milch) · [Ziegenjoghurt](ware.md#ware.joghurt) · [Basilikum](ware.md#ware.basil) · [Schnittlauch](ware.md#ware.chive) · [Feldsalat](ware.md#ware.lambslettuce) · [Petersilie](ware.md#ware.parsley) · [Wassermelone](ware.md#ware.watermelon) · [Kartoffelsalat](ware.md#ware.potsalad) · [Pfefferminze](ware.md#ware.mint) · [Minzsirup](ware.md#ware.mintsyrup) · [Dorfrunde](dienst.md#dienst.runde) · [Apfelgelee](rezept.md#rezept.apfelgelee) · [Quittengelee](rezept.md#rezept.quittengelee)
 
 **Belege** [spiel](Quellen.md#spiel)
 
@@ -101,6 +101,6 @@ firma.market · Abnehmer · Katalogisiert · Datenstruktur vollständig · Simul
 
 Am Markt fehlen noch Blumen für einen Strauß.
 
-**Siehe auch** [Lavendel](ware.md#ware.lavender) · [Sonnenblume](ware.md#ware.sunflower) · [Karpfenfond](ware.md#ware.broth) · [Schleie in Aspik](ware.md#ware.aspic) · [Schurwolle](ware.md#ware.wolle) · [Wollgarn](ware.md#ware.garn) · [Ziegenfrischkäse](ware.md#ware.kaese) · [Erbsensuppe](ware.md#ware.peasoup) · [Zucchinirelish](ware.md#ware.zucjar) · [Gewürzgurken](ware.md#ware.cucjar) · [Chiliflocken](ware.md#ware.chiliflakes) · [Dorfrunde](dienst.md#dienst.runde) · [Apfelsaft](rezept.md#rezept.apfelsaft)
+**Siehe auch** [Lavendel](ware.md#ware.lavender) · [Sonnenblume](ware.md#ware.sunflower) · [Karpfenfond](ware.md#ware.broth) · [Schleie in Aspik](ware.md#ware.aspic) · [Schurwolle](ware.md#ware.wolle) · [Wollgarn](ware.md#ware.garn) · [Ziegenfrischkäse](ware.md#ware.kaese) · [Ziegenjoghurt](ware.md#ware.joghurt) · [Erbsensuppe](ware.md#ware.peasoup) · [Zucchinirelish](ware.md#ware.zucjar) · [Gewürzgurken](ware.md#ware.cucjar) · [Chiliflocken](ware.md#ware.chiliflakes) · [Dorfrunde](dienst.md#dienst.runde) · [Apfelsaft](rezept.md#rezept.apfelsaft)
 
 **Belege** [spiel](Quellen.md#spiel)
