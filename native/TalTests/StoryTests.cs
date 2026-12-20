@@ -283,17 +283,18 @@ static class StoryTests  // ↳ Kernprobe und Messung der Talgeschichte.
     }  // ↳ Ende von Measure
     public static void MeasureMaster(int worlds,int days){  // ↳ Misst den Stand des Meisterbriefs auf durchgehend gespielten Höfen (BP-094.15).
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(worlds);  // ↳ Mindestens eine Welt.
-        foreach(var (variant,grow,expand) in new[]{("Wachstum",true,true),("Grundhof",false,false)}){  // ↳ Hof mit Ausbau und Hof ohne Ausbau.
+        foreach(var (variant,grow,expand,careless) in new[]{("Wachstum",true,true,false),("Grundhof",false,false,false),("Nachlässig",false,false,true)}){  // ↳ Hof mit Ausbau, ohne Ausbau und mit nachlässiger Pflege.
             int passed=0;  // ↳ Höfe, die im letzten geschlossenen Jahr bestehen würden.
             for(int w=0;w<worlds;w++){  // ↳ Jede Welt.
                 uint seed=unchecked(263u+2654435761u*(uint)w);  // ↳ Dieselbe Weltfolge wie die Balanceprobe.
                 Valley? farm=null;  // ↳ Gespielter Hof.
-                BalanceTrials.Play(seed,days,8,v=>{v.BeginStory();farm=v;},expand:expand,grow:grow);  // ↳ Durchgehend mit Talgeschichte.
+                BalanceTrials.Play(seed,days,8,v=>{v.BeginStory();farm=v;},expand:expand,careless:careless,grow:grow);  // ↳ Durchgehend mit Talgeschichte.
                 var f=farm!;int year=f.F.Year-1;  // ↳ Letztes geschlossenes Hofjahr.
                 var m=f.MasterStanding(year>=1?year:null);  // ↳ Stand wie bei einer Prüfung am Jahresende.
                 if(m.Passed)passed++;  // ↳ Zählt bestandene Höfe.
                 Console.WriteLine($"MEISTERBRIEF {variant} · Welt {seed} · Tag {f.F.Day} · Jahr {m.Year} · {m.Points} von {MasterBook.Max} · "+  // ↳ Punkte je Hof.
-                    string.Join(" · ",m.Parts.Select(p=>$"{p.Name} {p.Points} ({p.Now})")));  // ↳ Punkte und Stand je Bedingung.
+                    string.Join(" · ",m.Parts.Select(p=>$"{p.Name} {p.Points} ({p.Now})"))+  // ↳ Punkte und Stand je Bedingung.
+                    $" · Ehrungen {f.Standing().Honours} · Schwerpunkte {f.FocusUsed} · Personal {f.Crew.Count()}");  // ↳ Weitere Kennzahlen für die Wahl der Bedingungen.
             }  // ↳ Ende der Welten.
             Console.WriteLine($"OK MEISTERBRIEF MESSUNG · {variant} · {worlds} Welten · {days} Tage · {passed} bestanden");  // ↳ Zusammenfassung je Variante.
         }  // ↳ Ende der Varianten.
