@@ -1552,7 +1552,8 @@
             "ware.onion",
             "ware.broccoli",
             "ware.broadbean",
-            "ware.potato"
+            "ware.potato",
+            "ware.paprika"
           ],
           "source": "spiel",
           "description": "Die Mühle packt Gemüsekörbe für die Gäste.",
@@ -1590,7 +1591,9 @@
             "ware.onionjar",
             "ware.garlic",
             "ware.fennel",
-            "ware.celery"
+            "ware.celery",
+            "ware.paprikaspice",
+            "ware.chili"
           ],
           "source": "spiel",
           "description": "Die Küche im Gasthaus plant ein Abendessen.",
@@ -1619,7 +1622,8 @@
             "ware.aspic",
             "ware.peasoup",
             "ware.zucjar",
-            "ware.cucjar"
+            "ware.cucjar",
+            "ware.chiliflakes"
           ],
           "source": "spiel",
           "description": "Am Markt fehlen noch Blumen für einen Strauß.",
@@ -2221,7 +2225,7 @@
           "section": "Gattung / Gruppe",
           "links": [],
           "source": "flora:auftrag",
-          "description": "Capsicum · Solanaceae",
+          "description": "Capsicum · Solanaceae · Chilis · Scharfe Früchte mehrerer Capsicum-Arten. Im Garten ist das Cayenne-Chili wählbar, eine Kulturform der Paprika.",
           "category": "flora",
           "visual": "",
           "dependencies": [],
@@ -4348,19 +4352,25 @@
         {
           "id": "FL-143",
           "name": "Paprika",
-          "section": "Gattung / Gruppe",
-          "links": [],
-          "source": "flora:auftrag",
-          "description": "Capsicum · Solanaceae",
+          "section": "Art",
+          "links": [
+            "ware.paprika"
+          ],
+          "source": "flora:gbif2932944,flora:vegDE",
+          "description": "Capsicum annuum · Solanaceae · Gemüsepaprika,Spanischer Pfeffer · Im Garten wird Gemüsepaprika angebaut. Blockpaprika, Spitzpaprika und Cayenne-Chili sind Kulturformen derselben Art. · Gemüsepaprika braucht Wärme und reift langsam von Grün zu Rot. Nicht nach Tomate oder Kartoffel, alle sind Nachtschattengewächse.",
           "category": "flora",
-          "visual": "",
+          "visual": "PlantBook · paprika",
           "dependencies": [],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
           "evidence": "",
-          "playable": false,
+          "playable": true,
           "key": "FL-143"
         },
         {
@@ -7848,6 +7858,30 @@
           "evidence": "",
           "playable": false,
           "key": "FL-340"
+        },
+        {
+          "id": "FL-341",
+          "name": "Cayenne-Chili",
+          "section": "Kulturform",
+          "links": [
+            "ware.chili"
+          ],
+          "source": "flora:gbif2932944",
+          "description": "Capsicum annuum · Solanaceae · Chili,Cayenne,Peperoni · Lange, scharfe Schoten, die sich gut trocknen lassen. Dieselbe Art wie die Paprika. · Scharfe Schoten derselben Art wie die Paprika. Braucht Wärme und reift spät. Zwei Chilis gleicher Güte ergeben ein Glas Chiliflocken.",
+          "category": "flora",
+          "visual": "PlantBook · chili",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "FL-341"
         }
       ]
     },
@@ -11409,6 +11443,56 @@
           "evidence": "",
           "playable": true,
           "key": "mintsyrup"
+        },
+        {
+          "id": "rezept.paprikaspice",
+          "name": "Paprikagewürz",
+          "section": "Grundrezept",
+          "links": [
+            "bau.kitchen",
+            "ware.paprika"
+          ],
+          "source": "spiel",
+          "description": "2 × Paprika + 2 l Wasser. 2 Nächte. 2,40 €.",
+          "category": "rezept",
+          "visual": "JarIcon · paprikaspice",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "paprikaspice"
+        },
+        {
+          "id": "rezept.chiliflakes",
+          "name": "Chiliflocken",
+          "section": "Grundrezept",
+          "links": [
+            "bau.kitchen",
+            "ware.chili"
+          ],
+          "source": "spiel",
+          "description": "2 × Cayenne-Chili + 2 l Wasser. 3 Nächte. 1,60 €.",
+          "category": "rezept",
+          "visual": "JarIcon · chiliflakes",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "chiliflakes"
         }
       ]
     },
@@ -12535,6 +12619,56 @@
           "evidence": "",
           "playable": true,
           "key": "mint"
+        },
+        {
+          "id": "saat.paprika",
+          "name": "Paprika · Saatgut",
+          "section": "Saatportion",
+          "links": [
+            "FL-143",
+            "ware.paprika"
+          ],
+          "source": "spiel",
+          "description": "14,60 € je Portion. Gemüsepaprika braucht Wärme und reift langsam von Grün zu Rot. Nicht nach Tomate oder Kartoffel, alle sind Nachtschattengewächse.",
+          "category": "saat",
+          "visual": "PlantBook · paprika",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "paprika"
+        },
+        {
+          "id": "saat.chili",
+          "name": "Cayenne-Chili · Saatgut",
+          "section": "Saatportion",
+          "links": [
+            "FL-341",
+            "ware.chili"
+          ],
+          "source": "spiel",
+          "description": "12,30 € je Portion. Scharfe Schoten derselben Art wie die Paprika. Braucht Wärme und reift spät. Zwei Chilis gleicher Güte ergeben ein Glas Chiliflocken.",
+          "category": "saat",
+          "visual": "PlantBook · chili",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "chili"
         }
       ]
     },
@@ -18280,6 +18414,102 @@
           "key": "mintsyrup"
         },
         {
+          "id": "ware.paprika",
+          "name": "Paprika",
+          "section": "Frischware",
+          "links": [
+            "FL-143"
+          ],
+          "source": "spiel",
+          "description": "12,40 € Grundpreis. Gemüsepaprika braucht Wärme und reift langsam von Grün zu Rot. Nicht nach Tomate oder Kartoffel, alle sind Nachtschattengewächse.",
+          "category": "ware",
+          "visual": "Waren · paprika",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "paprika"
+        },
+        {
+          "id": "ware.paprikaspice",
+          "name": "Paprikagewürz",
+          "section": "Küchenware",
+          "links": [
+            "rezept.paprikaspice"
+          ],
+          "source": "spiel",
+          "description": "34,60 € Grundpreis. ",
+          "category": "ware",
+          "visual": "Waren · paprikaspice",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "paprikaspice"
+        },
+        {
+          "id": "ware.chili",
+          "name": "Cayenne-Chili",
+          "section": "Frischware",
+          "links": [
+            "FL-341"
+          ],
+          "source": "spiel",
+          "description": "10,80 € Grundpreis. Scharfe Schoten derselben Art wie die Paprika. Braucht Wärme und reift spät. Zwei Chilis gleicher Güte ergeben ein Glas Chiliflocken.",
+          "category": "ware",
+          "visual": "Waren · chili",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "chili"
+        },
+        {
+          "id": "ware.chiliflakes",
+          "name": "Chiliflocken",
+          "section": "Küchenware",
+          "links": [
+            "rezept.chiliflakes"
+          ],
+          "source": "spiel",
+          "description": "30,90 € Grundpreis. ",
+          "category": "ware",
+          "visual": "Waren · chiliflakes",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "chiliflakes"
+        },
+        {
           "id": "ware.apfelmus",
           "name": "Apfelmus",
           "section": "Küchenware",
@@ -18991,15 +19221,26 @@
           ],
           "source": "handelwerkroller",
           "description": "Die Drahttrommel liest Fallobst vom Boden auf. Vor der Verarbeitung müssen beschädigte Früchte aussortiert werden.",
+          "implement": {
+            "action": "gather_fallen",
+            "percent": 40,
+            "price": 47.99,
+            "grams": 750,
+            "millilitres": 5100
+          },
           "category": "werk",
-          "visual": "",
+          "visual": "Werkzeugregal · Fallobst auflesen",
           "dependencies": [],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
           "evidence": "",
-          "playable": false,
+          "playable": true,
           "key": "roller"
         },
         {

@@ -1337,6 +1337,20 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
                     Round(new Vector3(Mathf.Cos(a)*.06f,0,Mathf.Sin(a)*.06f),.062f,.096f,Vary(new Color("d38421")));  // ↳ Ruft Round auf
                 }  // ↳ Ende von Zählschleife
                 Turn(Y*.062f,Y*.144f,.021f,.012f,old,Coat.Timber,6);  // ↳ Ruft Turn auf
+            }else if(crop is "paprika" or "chili"){  // ↳ Paprika als kantige Früchte, Chili als schmale Schoten.
+                bool hot=crop=="chili";  // ↳ Unterscheidet die Schoten von der Gemüsepaprika.
+                for(int i=0;i<(hot?7:3);i++){  // ↳ Sieben Schoten oder drei Früchte in der Kiste.
+                    if(hot){  // ↳ Schoten liegen schräg nebeneinander.
+                        var m=new Vector3(Rand(-.08f,.08f),i*.009f-.03f,Rand(-.03f,.03f));  // ↳ Ansatz der Schote.
+                        var end=m+new Vector3(.018f,.012f,-.096f);  // ↳ Spitze der Schote.
+                        Turn(m,end,.012f,.002f,Vary(new Color("b3201b")),Coat.Lime,7);  // ↳ Rote, spitz zulaufende Schote.
+                        Turn(m,m+new Vector3(-.006f,.014f,.016f),.004f,.003f,green,Coat.Lime,5);  // ↳ Kurzer grüner Stiel.
+                    }else{  // ↳ Gemüsepaprika.
+                        var p=new Vector3(Mathf.Cos(i*2.39f)*.061f,i*.028f-.013f,Mathf.Sin(i*2.39f)*.061f);  // ↳ Lage wie bei den runden Früchten.
+                        Round(p,.058f,.074f,Vary(new Color(i==2?"4f7d2c":"c8321e")));  // ↳ Zwei rote und eine grüne Frucht, etwas höher als breit.
+                        Turn(p+Y*.068f,p+Y*.096f+X*.01f,.008f,.006f,green,Coat.Lime,5);  // ↳ Kurzer grüner Stiel.
+                    }  // ↳ Ende der Unterscheidung
+                }  // ↳ Ende von Zählschleife
             }else{  // ↳ Ende von Bedingung crop=="pumpkin"
                 bool berry=crop=="berry",radish=crop=="radish";  // ↳ Legt berry, radish vom Typ bool an
                 int n=berry?11:3;  // ↳ Initialisiert n mit je nach berry entweder 11 oder 3

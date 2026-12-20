@@ -4,23 +4,29 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
 // Ursachen für Güte und Ertrag im Hofbuch (BP-091.07, erste Stufe). Links die bepflanzten Beete, die größten Verluste
 // zuerst, rechts die Einflüsse des gewählten Beets mit Wirkung und Empfehlung. Alles stammt aus Valley.CausesOf, also
-// aus derselben Rechnung wie Wachstum und Ernte. Die Seite zeigt nur und ändert nichts.
+// aus derselben Rechnung wie Wachstum und Ernte. Die Seite zeigt nur und ändert nichts. Der Reiter Betrieb zeigt die
+// Warum-Fragen zum ganzen Hof (BP-091.08, QuestionsWindow.cs).
 public partial class Hud  // ↳ Definiert die Klasse Hud
 {  // ↳ Beginn von Hud
     internal const int CausesTab=10;  // ↳ Initialisiert CausesTab mit 10
     int causeBed;  // ↳ Legt causeBed vom Typ int an
     (int Revision,int Day,int Minute) causeStamp=(-1,0,0);  // ↳ Initialisiert causeStamp mit (-1,0,0)
     IReadOnlyList<BedCauses> causeList=[];  // ↳ Initialisiert causeList mit []
-    internal void OpenCauses()=>OpenReview(CausesTab);  // ↳ OpenCauses liefert OpenReview(CausesTab)
+    internal void OpenCauses(){OpenReview(CausesTab);causeMode=0;}  // ↳ Öffnet die Ursachen mit dem Reiter Beete.
 
     static string Signed(int n,string unit)=>(n>0?"+":"−")+Math.Abs(n)+" "+unit;  // ↳ Signed liefert (n>0?"+":"−")+Math.Abs(n)+" "+unit
 
     void CausesWindow()  // ↳ Definiert die Aktion CausesWindow
     {  // ↳ Beginn von CausesWindow
         Modal(233,65,1134,746,$"{S.Village}    /    Tag {F.Day}    /    {Euro.Show(F.Money)}","Ursachen");  // ↳ Ruft Modal auf
+        bool business=causeMode==1&&!fromHarvestCalendar;  // ↳ Aus dem Ernteplan kommt immer ein Beet.
+        TabButton(441,111,120,43,"Beete",()=>causeMode=0,!business,size:16,control:"Ursachen Beete",advice:"Was Güte und erwartete Ernte jedes Beets bestimmt.");  // ↳ Reiter der Beete.
+        TabButton(567,111,120,43,"Betrieb",()=>{causeMode=1;fromHarvestCalendar=false;},business,size:16,control:"Ursachen Betrieb",  // ↳ Reiter der Warum-Fragen.
+            advice:"Warum-Fragen zu Ergebnis, Warenwert, Kundschaft, Personal, Bewässerung, Liefervertrag, Lager und Kühlstrom.");  // ↳ Nennt die Fragen.
         if(fromHarvestCalendar)LinkButton(781,111,160,43,"Ernteplan",()=>{reviewTab=HarvestCalendarTab;fromHarvestCalendar=false;},control:"Zurück zum Ernteplan");  // ↳ Kehrt zum gewählten Tag und zur angezeigten Beetgruppe zurück.
         LinkButton(951,111,160,43,"Übersicht",()=>reviewTab=OverviewTab,control:"Ursachen Übersicht");  // ↳ Ruft LinkButton auf
         LinkButton(1121,111,160,43,"Tagesbuch",()=>reviewTab=0,control:"Ursachen Tagesbuch");  // ↳ Ruft LinkButton auf
+        if(business){QuestionsWindow();return;}  // ↳ Die Fragen zum Betrieb haben eine eigene Seite.
         // Neu gerechnet nach jeder Änderung am Hof und jeder Spielminute, nicht in jedem Bild.
         var stamp=(V.Revision,F.Day,(int)F.Minutes);  // ↳ Initialisiert stamp mit (V.Revision,F.Day,(int)F.Minutes)
         if(stamp!=causeStamp){causeList=V.CropCauses();causeStamp=stamp;}  // ↳ Führt den Zweig aus, wenn stamp!=causeStamp

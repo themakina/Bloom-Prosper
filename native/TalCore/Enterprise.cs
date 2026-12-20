@@ -383,6 +383,12 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             case "Kühlstrom":  // ↳ Behandelt den Wert "Kühlstrom"
                 if(paySite!=0)ChillCost(paySite,cost);  // ↳ Ruft ChillCost auf, falls paySite!=0
                 break;  // ↳ Verlässt den aktuellen Fall oder die Schleife
+            case PondCare.Account:  // ↳ Strom für Belüfter und Eisfreihalter (BP-047.09, 047.10).
+                if(paySite!=0&&By(paySite)?.Kind=="pond"&&PoolAt(paySite) is {Total:>0} pond){  // ↳ Mit Besatz trägt der Fischbestand den Strom wie das Futter.
+                    Tally(CostCentre(paySite,pond.Carp.Total>=pond.Tench.Total?"carp":"tench").Parts,PondCare.Account,cost);  // ↳ Kostenstelle des Teichs unter der häufigeren Art.
+                    Tally(CostToday().Stocked,account,cost);  // ↳ Aktiviert im Bestand statt im laufenden Aufwand.
+                }  // ↳ Ohne Fische bleibt der Strom laufender Aufwand des Tages.
+                break;  // ↳ Verlässt den aktuellen Fall oder die Schleife
             case ConstructionAccount:  // ↳ Behandelt den Wert ConstructionAccount
                 if(item is "path" or "fence" or "lamp")Capitalise(account,"wege","",cost);  // ↳ Ruft Capitalise auf, falls item is "path" or "fence" or "lamp"
                 else if(item=="battery")Capitalise(account,"technik",BatteryAssetName,cost,paySite);  // ↳ Den gezahlten Preis am Einbauort über die Nutzungsdauer der Kühltechnik abschreiben.
@@ -391,7 +397,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 else Capitalise(account,"ausstattung","",cost);  // ↳ Führt den Alternativzweig aus
                 break;  // ↳ Verlässt den aktuellen Fall oder die Schleife
             case "Ausrüstung" or "Ausbau":  // ↳ Ergänzt die Deklaration von Fallunterscheidung für account
-                Capitalise(account,"geraet",item switch{"bag"=>"Erntekorb","barrow"=>"Schubkarre","rod"=>"Angel","station"=>"Wetterstation",_=>"Ausrüstung"},cost);  // ↳ Schreibt Korb, Karre, Angel und Wetterstation unter eigenem Namen ins Anlagenbuch.
+                Capitalise(account,"geraet",item switch{"bag"=>"Erntekorb","barrow"=>"Schubkarre","rod"=>"Angel","station"=>"Wetterstation","aerator"=>"Teichbelüfter","deicer"=>"Eisfreihalter",_=>KitchenToolName(item)??"Ausrüstung"},cost,  // ↳ Korb, Karre, Angel, Wetterstation, Teichgeräte und Küchenzubehör erscheinen mit eigenem Namen unter den Anlagen.
+                    item is "aerator" or "deicer"?paySite:0);  // ↳ Teichgeräte gehören zum Teich und gehen beim Abbau mit ab.
                 break;  // ↳ Verlässt den aktuellen Fall oder die Schleife
             case "Grundstücke":Capitalise(account,"land","Grundstück",cost);break;  // ↳ Behandelt den Wert "Grundstücke"
             case "Baumschule":  // ↳ Behandelt den Wert "Baumschule"

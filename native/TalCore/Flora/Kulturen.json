@@ -919,6 +919,92 @@
       }
     },
     {
+      "ref": "FL-143",
+      "key": "paprika",
+      "use": "Frucht",
+      "climate": "warm",
+      "shade": false,
+      "height": 65,
+      "root": 2,
+      "guidance": "Gemüsepaprika braucht Wärme und reift langsam von Grün zu Rot. Nicht nach Tomate oder Kartoffel, alle sind Nachtschattengewächse.",
+      "model": "basil",
+      "keep": 8,
+      "buyer": "mill",
+      "emergence": 37,
+      "peak": 68,
+      "good": {
+        "family": "Nachtschattengewächse",
+        "across": 3,
+        "rows": 3,
+        "seed": 14.6,
+        "base": 12.4,
+        "days": 5,
+        "water": 55,
+        "n": 9,
+        "p": 6,
+        "k": 12,
+        "regrow": 2,
+        "cycles": 3,
+        "season": [
+          1
+        ],
+        "yield": 2
+      },
+      "process": {
+        "key": "paprikaspice",
+        "name": "Paprikagewürz",
+        "count": 2,
+        "cost": 2.4,
+        "nights": 2,
+        "base": 34.6,
+        "keep": 75,
+        "buyer": "inn"
+      }
+    },
+    {
+      "ref": "FL-341",
+      "key": "chili",
+      "use": "Frucht",
+      "climate": "warm",
+      "shade": false,
+      "height": 55,
+      "root": 2,
+      "guidance": "Scharfe Schoten derselben Art wie die Paprika. Braucht Wärme und reift spät. Zwei Chilis gleicher Güte ergeben ein Glas Chiliflocken.",
+      "model": "basil",
+      "keep": 10,
+      "buyer": "inn",
+      "emergence": 35,
+      "peak": 64,
+      "good": {
+        "family": "Nachtschattengewächse",
+        "across": 4,
+        "rows": 3,
+        "seed": 12.3,
+        "base": 10.8,
+        "days": 6,
+        "water": 50,
+        "n": 7,
+        "p": 6,
+        "k": 11,
+        "regrow": 2,
+        "cycles": 3,
+        "season": [
+          1
+        ],
+        "yield": 2
+      },
+      "process": {
+        "key": "chiliflakes",
+        "name": "Chiliflocken",
+        "count": 2,
+        "cost": 1.6,
+        "nights": 3,
+        "base": 30.9,
+        "keep": 90,
+        "buyer": "market"
+      }
+    },
+    {
       "ref": "FL-156",
       "key": "quince",
       "use": "Obst",
