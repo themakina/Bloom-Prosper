@@ -601,7 +601,7 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
                 "collect_goods"=>"load","receive_goods"=>"deliver","switch_site"=>"hen_feed",  // ↳ Für "collect_goods" gilt "load"
                 "blend"=>"cook","sift"=>"hen_feed","packrun"=>"load","handout"=>"sell","unload" or "recall"=>"deliver",  // ↳ Für "blend" gilt "cook"
                 "save_seed" or "cross"=>"weed","roots"=>"water","fish_filter"=>"plant","fish_feed"=>"hen_feed","fish_clean"=>"hoe",  // ↳ Für "save_seed" or "cross" gilt "weed"
-                "fish_stock" or "fish_give"=>"fish_pail",_=>a.Action  // ↳ Für "fish_stock" or… gilt "fish_pail"
+                "fish_stock" or "fish_give"=>"fish_pail","fish_probe"=>"water_sample","fish_skim"=>"hoe",_=>a.Action  // ↳ Für "fish_stock" or… gilt "fish_pail". Messen hält das Thermometer wie eine Wasserprobe, der Kescher zieht wie die Hacke.
             };  // ↳ Ende von Schleife über v.S.People
             var job=a.Jobs.FirstOrDefault();  // ↳ Initialisiert job mit den ersten Treffer oder den Standardwert aus a.Jobs
             bool mine=a==v.Player;  // ↳ Initialisiert mine mit a==v.Player

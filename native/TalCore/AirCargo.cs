@@ -203,7 +203,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     // to rest and turn into humus there. A wall stops them at its foot.
     // Hedges, fences and standing crops drop the share they screen in front
     // of them. Paving and beds are swept clean on the way. Leaves that
-    // reach water or leave the own land are gone.
+    // reach an own pond float there (BP-047.06). Leaves on other water or
+    // beyond the own land are gone.
     internal int LeafDrift(Wind flow,int strength,bool wet)  // ↳ Definiert LeafDrift mit Rückgabetyp int
     {  // ↳ Beginn von LeafDrift
         if(Diary.Nature?.Land is not {} land||strength<=0||flow.Speed<=0)return 0;  // ↳ Liefert 0, falls Diary.Nature?.Land is not {}…
@@ -245,7 +246,10 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             for(int leg=0;leg<reach&&load>0;leg++){  // ↳ Wiederholt den Schritt, solange leg<reach&&load>0
                 var (dx,dz)=grid.Step(at.Index,flow);  // ↳ Setzt var (dx,dz) auf grid.Step(at.Index,flow)
                 var next=at.Offset(dx,dz);  // ↳ Initialisiert next mit at.Offset(dx,dz)
-                if(!next.Inside||!owned[next.Index]||grid.Pool(next.Index)){gone=true;break;}  // ↳ Führt den Zweig aus, wenn !next.Inside||!owned[next.Index]||grid…
+                if(!next.Inside||!owned[next.Index]||grid.Pool(next.Index)){  // ↳ Laub verlässt das eigene Land oder erreicht Wasser.
+                    if(next.Inside&&grid.Pool(next.Index))LeafOnPond(next.Index,load,flow);  // ↳ Ein eigener Teich nimmt das Laub auf (BP-047.06), der Dorfsee nicht.
+                    gone=true;break;  // ↳ Vom Ursprungsfeld ist es in jedem Fall fort.
+                }  // ↳ Ende von Bedingung Wasser oder fremdes Land
                 int j=next.Index;  // ↳ Initialisiert j mit next.Index
                 float held=grid.Catch(j);  // ↳ Initialisiert held mit grid.Catch(j)
                 if(held>=1)break;  // ↳ Verlässt den aktuellen Fall oder die Schleife, falls held>=1

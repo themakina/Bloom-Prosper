@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;  // ↳ Neue Zähler entfallen im Spielstand, solange sie null sind.
 using Bloom;  // ↳ Importiert Bloom
 using static Bloom.Result;  // ↳ Importiert Bloom.Result
 namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
@@ -37,11 +38,12 @@ public sealed class Fishery  // ↳ Definiert die Klasse Fishery
 public sealed class StockGroup  // ↳ Definiert die Klasse StockGroup
 {  // ↳ Beginn von StockGroup
     public int Adults,Clock,Added,Born,Caught,Given;  // ↳ Legt Adults, Clock, Added, Born, Caught, Given vom Typ int an
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Died;  // ↳ Fische, die an Sauerstoffmangel verendet sind (BP-047.09, 047.10).
     public List<int> Young=[];  // ↳ Initialisiert Young mit []
     public int Total=>Adults+Young.Count;  // ↳ Total liefert Adults+Young.Count
 }  // ↳ Ende von StockGroup
 
-public sealed class Pool  // ↳ Definiert die Klasse Pool
+public sealed partial class Pool  // ↳ Definiert die Klasse Pool. Wasser, Geräte und Laub stehen in PondCare.cs.
 {  // ↳ Beginn von Pool
     public int Id,Quality=86,Taken;  // ↳ Legt Id, Quality, Taken vom Typ int an
     public bool Fed,Cleaned,Reeds;  // ↳ Legt Fed, Cleaned, Reeds vom Typ bool an
@@ -71,7 +73,7 @@ public sealed class Pool  // ↳ Definiert die Klasse Pool
     public int NextQuality(Site b,string weather,int season){  // ↳ Definiert NextQuality mit Rückgabetyp int
         int density=Total*10/Limit(b);  // ↳ Initialisiert density mit Total*10/Limit(b)
         int delta=(b.Kind=="lake"?11:Reeds?12:6)-density+(weather=="rain"?6:0)  // ↳ Initialisiert delta mit (b.Kind=="lake"?11:Reeds?12:6)-density+…
-            -(season==1&&weather=="sun"?3:0)-(Fed?3:0);  // ↳ Ergänzt den Wert für delta
+            -(season==1&&weather=="sun"?3:0)-FeedStrain;  // ↳ Futter belastet nach gefressener Menge und Resten (BP-047.11).
         return Math.Clamp(Quality+delta,0,100);  // ↳ Liefert den begrenzten Wert aus (Quality+delta,0,100)
     }  // ↳ Ende von NextQuality
 }  // ↳ Ende von Pool
@@ -138,10 +140,11 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 
     // The full lot stays together and has the usual mandatory walk to the store.
     internal static double CastTime(TaskOrder job)=>2+job.Units*(job.K=="carp"?4.5:6.5);  // ↳ CastTime liefert 2+job.Units*(job.K=="carp"?4.5:6.5)
-    public FishQuote PreviewFishing(int id,string tool,string key,int n=1)=>FishingQuote(id,tool,key,n,true);  // ↳ PreviewFishing liefert FishingQuote(id,tool,key,n,true)
-    FishQuote FishingQuote(int id,string tool,string key,int n,bool preview){  // ↳ Definiert FishingQuote mit Rückgabetyp FishQuote
+    // dose nennt bei Zufutter die Gabe in Zehnteln der Ration. 0 ist die volle Ration wie bisher.
+    public FishQuote PreviewFishing(int id,string tool,string key,int n=1,int dose=0)=>FishingQuote(id,tool,key,n,true,dose);  // ↳ PreviewFishing liefert FishingQuote(id,tool,key,n,true,dose)
+    FishQuote FishingQuote(int id,string tool,string key,int n,bool preview,int dose=0){  // ↳ Definiert FishingQuote mit Rückgabetyp FishQuote
         var site=By(id);  // ↳ Initialisiert site mit By(id)
-        var order=new TaskOrder(tool,site?.Door??default,id,key,Units:n);  // ↳ Initialisiert order mit ein neues Objekt vom Typ TaskOrder
+        var order=new TaskOrder(tool,site?.Door??default,id,key,tool=="fish_feed"?dose:0,n);  // ↳ Nur Zufutter trägt die Gabe im Auftrag.
         if(site==null||PoolAt(id) is not {} pool||!Fishery.IsFish(key))  // ↳ Liefert eine neue Instanz mit (order,0,0,0,0,"Wähle ein Gewässer und…, falls site==null||PoolAt(id) is not {}…
             return new(order,0,0,0,0,"Wähle ein Gewässer und eine Fischart.");  // ↳ Liefert eine neue Instanz mit (order,0,0,0,0,"Wähle ein Gewässer und…
         bool lake=site.Kind=="lake";  // ↳ Initialisiert lake mit site.Kind=="lake"
@@ -150,7 +153,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         decimal cost=tool switch{  // ↳ Initialisiert cost mit den passenden Fall für tool
             "fish_stock"=>fish.StockPrice*n,  // ↳ Für "fish_stock" gilt fish.StockPrice*n
             "fish_catch"=>Fishery.Bait*n+(lake&&pool.Taken==0?Fishery.Permit:0),  // ↳ Für "fish_catch" gilt Fishery.Bait*n+(lake&&pool.Taken=…
-            "fish_feed"=>.80m*pool.Ration,"fish_filter"=>12.50m*site.Modules,_=>0};  // ↳ Für "fish_feed" gilt .80m*pool.Ration
+            "fish_feed"=>dose is >=0 and <=9?FeedCost(pool,dose):0,"fish_filter"=>12.50m*site.Modules,_=>0};  // ↳ Zufutter kostet den Anteil der Ration, volle Ration wie bisher 0,80 € je Portion.
         string problem=CheckFishing(order,site,pool,free,space,cost,true);  // ↳ Initialisiert problem mit CheckFishing(order,site,pool,free,space…
         if(preview&&problem==""&&(Player.Jobs.Count!=0||Player.Next!=null))problem="Beende zuerst die laufende Arbeit.";  // ↳ Setzt problem auf "Beende zuerst die laufende Arbeit.", falls preview&&problem==""&&(Player.Jobs…
         if(preview&&problem==""&&F.Minutes+Length(order)*ClockRate>=1440)problem="Zu wenig Zeit vor Mitternacht.";  // ↳ Setzt problem auf "Zu wenig Zeit vor Mitternacht.", falls preview&&problem==""&&F.Minutes+Length…
@@ -159,8 +162,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     string CheckFishing(TaskOrder j,Site b,Pool pool,int free,int space,decimal cost,bool checkout){  // ↳ Definiert CheckFishing mit Rückgabetyp string
         int n=j.Units;  // ↳ Initialisiert n mit j.Units
         bool lake=b.Kind=="lake";  // ↳ Initialisiert lake mit b.Kind=="lake"
-        if(j.Goal!=b.Door||b.Owner!=(lake?1:0)||j!=new TaskOrder(j.Tool,b.Door,b.Id,j.K,Units:n)||  // ↳ Liefert "Kein gültiger Auftrag für dieses Gewässer…, falls j.Goal!=b.Door||b.Owner!=(lake?1:0)||j!…
-            !Fishery.IsFish(j.K)||n<1||lake&&j.Tool!="fish_catch")  // ↳ Ergänzt die Bedingung j.Goal!=b.Door||b.Owner!=(lake?1:0)||j!…
+        if(j.Goal!=b.Door||b.Owner!=(lake?1:0)||j!=new TaskOrder(j.Tool,b.Door,b.Id,j.K,j.Tool=="fish_feed"?j.Q:0,n)||  // ↳ Liefert "Kein gültiger Auftrag für dieses Gewässer…, falls j.Goal!=b.Door||b.Owner!=(lake?1:0)||j!…
+            !Fishery.IsFish(j.K)||n<1||j.Q is <0 or >9||lake&&j.Tool!="fish_catch")  // ↳ Die Gabe liegt zwischen einem Zehntel und der vollen Ration.
             return "Kein gültiger Auftrag für dieses Gewässer.";  // ↳ Liefert "Kein gültiger Auftrag für dieses Gewässer…
         switch(j.Tool){  // ↳ Wählt den Fall für j.Tool
             case "fish_catch":  // ↳ Behandelt den Wert "fish_catch"
@@ -183,8 +186,16 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 if(n!=1||pool.Quality==100||pool.Cleaned)return "Heute ist keine weitere Pflege nötig.";  // ↳ Liefert "Heute ist keine weitere Pflege nötig.", falls n!=1||pool.Quality==100||pool.Cleaned
                 break;  // ↳ Verlässt den aktuellen Fall oder die Schleife
             case "fish_feed":  // ↳ Behandelt den Wert "fish_feed"
-                if(n!=1||pool.Total==0||pool.Fed)return "Nur einmal täglich bei Besatz zufüttern.";  // ↳ Liefert "Nur einmal täglich bei Besatz zufüttern.", falls n!=1||pool.Total==0||pool.Fed
+                if(n!=1||pool.Total==0||pool.FedToday)return "Nur einmal täglich bei Besatz zufüttern.";  // ↳ Liefert "Nur einmal täglich bei Besatz zufüttern.", falls n!=1||pool.Total==0||pool.FedToday
                 if(pool.Total==pool.Adults)return "Zufutter hilft nur beim Wachstum der Jungfische.";  // ↳ Liefert "Zufutter hilft nur beim Wachstum der…, falls pool.Total==pool.Adults
+                break;  // ↳ Verlässt den aktuellen Fall oder die Schleife
+            case "fish_probe":  // ↳ Wasser messen (BP-047.11)
+                if(n!=1||pool.Probed==F.Day)return "Das Wasser ist heute bereits gemessen.";  // ↳ Eine Messung je Tag genügt, das Wasser ändert sich erst nachts.
+                break;  // ↳ Verlässt den aktuellen Fall oder die Schleife
+            case "fish_skim":  // ↳ Laub abschöpfen (BP-047.06)
+                if(n!=1||pool.Floating==0)return "Auf dem Wasser schwimmt kein Laub.";  // ↳ Ohne Laub keine Arbeit.
+                if(ReachableLeaves(b.Id)==0)return "Das Laub treibt außerhalb der Reichweite des Keschers.";  // ↳ Vom Steg aus reicht der Kescher drei Meter weit.
+                if(LeafRoom(b)==0)return "Am Steg ist kein freier Boden für das Laub.";  // ↳ Das Laub braucht einen Ablageplatz am Ufer.
                 break;  // ↳ Verlässt den aktuellen Fall oder die Schleife
             case "fish_give":  // ↳ Behandelt den Wert "fish_give"
                 if(pool.Total==0||n!=pool.Total)return "Der Besatz hat sich geändert. Prüfe die Abgabe erneut.";  // ↳ Liefert "Der Besatz hat sich geändert. Prüfe die…, falls pool.Total==0||n!=pool.Total
@@ -204,7 +215,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     }  // ↳ Ende von FishingWalk
     public Result Fish(FishQuote plan){  // ↳ Definiert Fish mit Rückgabetyp Result
         var j=plan.Order;  // ↳ Initialisiert j mit plan.Order
-        var live=PreviewFishing(j.Id,j.Tool,j.K,j.Units);  // ↳ Initialisiert live mit PreviewFishing(j.Id,j.Tool,j.K,j.Units)
+        var live=PreviewFishing(j.Id,j.Tool,j.K,j.Units,j.Q);  // ↳ Vergleicht mit dem heutigen Angebot einschließlich der Futtergabe.
         if(!live.Ok)return No(live.Problem);  // ↳ Ruft No mit live.Problem auf, falls !live.Ok
         if(plan!=live)return No("Das Angebot hat sich geändert. Prüfe Besatz und Preis.");  // ↳ Meldet die Ablehnung „Das Angebot hat sich geändert. Prüfe Besatz und Preis.“, falls plan!=live
         var walk=FishingWalk(j);  // ↳ Initialisiert walk mit FishingWalk(j)
@@ -220,7 +231,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     Result FinishFishing(TaskOrder j){  // ↳ Definiert FinishFishing mit Rückgabetyp Result
         var p=PoolAt(j.Id)!;  // ↳ Initialisiert p mit PoolAt(j.Id)!
         var b=By(j.Id)!;  // ↳ Initialisiert b mit By(j.Id)!
-        var quote=FishingQuote(j.Id,j.Tool,j.K,j.Units,false);  // ↳ Initialisiert quote mit FishingQuote(j.Id,j.Tool,j.K,j.Units,false…
+        var quote=FishingQuote(j.Id,j.Tool,j.K,j.Units,false,j.Q);  // ↳ Rechnet am Ufer mit derselben Gabe wie im Auftrag.
         string error=quote.Problem;  // ↳ Initialisiert error mit quote.Problem
         if(Player.At!=b.Door||error!="")return No(error==""?"Ufer nicht erreicht.":error);  // ↳ Ruft No auf, falls Player.At!=b.Door||error!=""
         int n=j.Units;  // ↳ Initialisiert n mit j.Units
@@ -234,8 +245,29 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 return Yes($"{n} × {name} eingesetzt   ·   −{Euro.Show(quote.Cost)}");  // ↳ Ruft Yes auf
             case "fish_feed":  // ↳ Behandelt den Wert "fish_feed"
                 Pay("Teichfutter",quote.Cost);  // ↳ Ruft Pay auf
-                p.Fed=true;  // ↳ Setzt p.Fed auf true
-                return Yes($"Jungfische versorgt   ·   −{Euro.Show(quote.Cost)}");  // ↳ Ruft Yes auf
+                FeedPond(p,b,j.Q);  // ↳ Fresslust nach Wassertemperatur bestimmt Sättigung und Futterreste.
+                return Yes((p.Fed?"Jungfische satt":"Jungfische versorgt")+(p.Rest>0?$"   ·   {PondCare.Tenths(p.Rest)} Portionen Futterreste":"   ·   ohne Futterreste")+$"   ·   −{Euro.Show(quote.Cost)}");  // ↳ Nennt Sättigung und Reste.
+            case "fish_probe":{  // ↳ Wasser messen
+                int warmth=(int)Math.Round(PondWater(p,b)*10);  // ↳ Thermometer am Steg, auf Zehntelgrad.
+                p.Warmth??=warmth;p.Probed=F.Day;p.Probe=warmth;  // ↳ Hält Tag und Ergebnis fest.
+                double t=warmth/10.0;  // ↳ Gemessene Temperatur.
+                return Yes($"Wasser {PondCare.Tenths(warmth)} °C   ·   Fresslust {(int)Math.Round(PondCare.Appetite(t)*100)} %   ·   empfohlen {PondCare.Advice(t)*10} % der Ration");  // ↳ Nennt Messwert und Empfehlung.
+            }  // ↳ Ende von fish_probe
+            case "fish_skim":{  // ↳ Laub abschöpfen
+                int room=LeafRoom(b),taken=0;  // ↳ Platz am Ufer und abgeschöpfte Menge.
+                var leaves=p.Leaves!;  // ↳ Schwimmendes Laub, die Prüfung verlangt welches in Reichweite.
+                for(int i=0;i<leaves.Count&&taken<room;i++){  // ↳ In Landereihenfolge, bis der Platz am Ufer erschöpft ist.
+                    if(!InReach(b,leaves[i].Cell))continue;  // ↳ Nur Laub in Reichweite des Stegs.
+                    int part=Math.Min(leaves[i].N,room-taken);taken+=part;  // ↳ Nimmt so viel, wie abgelegt werden kann.
+                    leaves[i]=leaves[i] with{N=leaves[i].N-part};  // ↳ Verringert die Menge auf dem Wasser.
+                }  // ↳ Ende von Zählschleife
+                leaves.RemoveAll(l=>l.N==0);  // ↳ Entfernt leer gewordene Laubfelder.
+                if(leaves.Count==0)p.Leaves=null;  // ↳ Ohne Laub entfällt die Liste.
+                p.LeafOut+=taken;  // ↳ Laubbilanz des Teichs.
+                PileLeaves(b,taken);  // ↳ Legt das Laub am Ufer ab, dort verrottet es zu Humus.
+                int near=ReachableLeaves(b.Id),far=p.Floating-near;  // ↳ Was danach noch schwimmt.
+                return Yes($"{PondCare.Kilos(taken)} Laub abgeschöpft und am Ufer abgelegt"+(near>0?$"   ·   {PondCare.Kilos(near)} finden am Steg keinen Platz":"")+(far>0?$"   ·   {PondCare.Kilos(far)} außer Reichweite":""));  // ↳ Nennt Menge, Verbleib und Rest im Teich.
+            }  // ↳ Ende von fish_skim
             case "fish_filter":  // ↳ Behandelt den Wert "fish_filter"
                 Pay("Pflanzfilter",quote.Cost);p.Reeds=true;  // ↳ Ruft Pay auf
                 return Yes($"Bepflanzte Uferzone   ·   {p.Capacity(b)} Plätze verbleiben   ·   −{Euro.Show(quote.Cost)}");  // ↳ Ruft Yes auf
@@ -246,7 +278,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 foreach(var g in new[]{p.Carp,p.Tench}){  // ↳ Verarbeitet jedes g aus new[]{p.Carp,p.Tench}
                     g.Given+=g.Total;g.Adults=0;g.Clock=0;g.Young.Clear();  // ↳ Ergänzt g.Given um g.Total
                 }  // ↳ Ende von Schleife über new[]{p.Carp,p.Tench}
-                p.Fed=false;  // ↳ Setzt p.Fed auf false
+                p.Fed=false;p.Dose=p.Rest=p.FeedLoad=0;  // ↳ Ohne Fische bleibt auch keine Futtergabe offen.
                 return Yes($"{n} Fische unentgeltlich an die Teichwirtschaft abgegeben.");  // ↳ Ruft Yes auf
             case "fish_catch":  // ↳ Behandelt den Wert "fish_catch"
                 Pay("Angeln",quote.Cost);  // ↳ Ruft Pay auf
@@ -269,22 +301,24 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     void PoolNight(){  // ↳ Definiert die Aktion PoolNight
         foreach(var p in Waters.Pools){  // ↳ Verarbeitet jedes p aus Waters.Pools
             var b=By(p.Id)!;  // ↳ Initialisiert b mit By(p.Id)!
+            var (stress,deaths)=OwnPond(b)?PondNight(p,b):(false,0);  // ↳ Wasser, Eis, Strom, Laub und Sauerstoff der Nacht (BP-047.06, 047.09, 047.10).
             int quality=p.NextQuality(b,F.Weather,F.Season);  // ↳ Initialisiert quality mit p.NextQuality(b,F.Weather,F.Season)
             for(int i=0;i<2;i++){  // ↳ Wiederholt den Schritt, solange i<2
                 var f=Fishery.Species[(F.Day+i)%2];  // ↳ Initialisiert f mit Fishery.Species[(F.Day+i)%2]
                 var g=p.Group(f.Key);  // ↳ Initialisiert g mit p.Group(f.Key)
-                int growth=p.Growth(f,F.Season);  // ↳ Initialisiert growth mit p.Growth(f,F.Season)
+                int growth=stress?0:p.Growth(f,F.Season);  // ↳ Bei Sauerstoffmangel wächst kein Jungfisch.
                 for(int ix=g.Young.Count-1;ix>=0;ix--){  // ↳ Wiederholt den Schritt, solange ix>=0
                     g.Young[ix]+=growth;  // ↳ Ergänzt g.Young[ix] um growth
                     if(g.Young[ix]<f.Growth)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls g.Young[ix]<f.Growth
                     g.Young.RemoveAt(ix);g.Adults++;  // ↳ Ruft g.Young.RemoveAt mit ix auf
                 }  // ↳ Ende von Zählschleife
-                if(g.Adults<2||p.Total>=p.Capacity(b)||p.Quality<65||F.Season==3)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls g.Adults<2||p.Total>=p.Capacity(b)||p…
+                if(stress||g.Adults<2||p.Total>=p.Capacity(b)||p.Quality<65||F.Season==3)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls g.Adults<2||p.Total>=p.Capacity(b)||p…
                 if(++g.Clock<f.Breeding)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls ++g.Clock<f.Breeding
                 g.Clock=0;g.Young.Add(0);g.Born++;  // ↳ Setzt g.Clock auf 0
                 if(b.Owner==0&&F.Log.Events.Count<500)F.Log.Events.Add($"Teich {b.Id}   ·   Nachwuchs bei {Content.Goods[f.Key].Name}");  // ↳ Ergänzt $"Teich {b.Id} · Nachwuchs bei… in F.Log.Events, falls b.Owner==0&&F.Log.Events.Count<500
             }  // ↳ Ende von Zählschleife
-            p.Quality=quality;p.Cleaned=false;p.Fed=false;p.Taken=0;  // ↳ Setzt p.Quality auf quality
+            for(int k=0;k<deaths&&p.Total>0;k++)LoseFish(p,b);  // ↳ Starker Mangel kostet einen Fisch.
+            p.Quality=quality;p.Cleaned=false;p.Fed=false;p.Taken=0;p.Dose=p.Rest=p.FeedLoad=0;  // ↳ Die Tagesarbeiten beginnen morgen neu.
         }  // ↳ Ende von Schleife über Waters.Pools
     }  // ↳ Ende von PoolNight
 
@@ -313,9 +347,9 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                     g.Clock>=0&&g.Clock<spec.Breeding&&(g.Adults>=2||g.Clock==0)&&  // ↳ Verknüpft die Teilausdrücke mit >=
                     g.Added>=0&&g.Born>=0&&g.Born<=farm.Day/spec.Breeding&&g.Caught>=0&&g.Given>=0&&  // ↳ Verknüpft die Teilausdrücke mit >=
                     (!lake||g.Adults>=2&&g.Given==0&&g.Added==0)&&  // ↳ Ergänzt die Argumente von Check
-                    start+g.Added+g.Born-g.Caught-g.Given==g.Total);  // ↳ Verknüpft die Teilausdrücke mit ==
+                    g.Died>=0&&start+g.Added+g.Born-g.Caught-g.Given-g.Died==g.Total);  // ↳ Verknüpft die Teilausdrücke mit ==
             }  // ↳ Ende von Schleife über Fishery.Species
-            Check(p.Total<=max&&(!lake||p.Taken<=p.Carp.Caught+p.Tench.Caught));  // ↳ Prüft p.Total<=max&&(!lake||p.Taken<=p…
+            Check(p.Total<=max&&(!lake||p.Taken<=p.Carp.Caught+p.Tench.Caught)&&ValidPondCare(p,b!,farm.Day));  // ↳ Prüft Besatzgrenze, Tageskarte und die Teichpflege mit Gerät, Bestand und Laubbilanz.
         }  // ↳ Ende von Schleife über waters.Pools
     }  // ↳ Ende von ValidatePools
 }  // ↳ Ende von Valley
