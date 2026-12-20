@@ -919,6 +919,92 @@
       }
     },
     {
+      "ref": "FL-143",
+      "key": "paprika",
+      "use": "Frucht",
+      "climate": "warm",
+      "shade": false,
+      "height": 65,
+      "root": 2,
+      "guidance": "Gemüsepaprika braucht Wärme und reift langsam von Grün zu Rot. Nicht nach Tomate oder Kartoffel, alle sind Nachtschattengewächse.",
+      "model": "basil",
+      "keep": 8,
+      "buyer": "mill",
+      "emergence": 37,
+      "peak": 68,
+      "good": {
+        "family": "Nachtschattengewächse",
+        "across": 3,
+        "rows": 3,
+        "seed": 14.6,
+        "base": 12.4,
+        "days": 5,
+        "water": 55,
+        "n": 9,
+        "p": 6,
+        "k": 12,
+        "regrow": 2,
+        "cycles": 3,
+        "season": [
+          1
+        ],
+        "yield": 2
+      },
+      "process": {
+        "key": "paprikaspice",
+        "name": "Paprikagewürz",
+        "count": 2,
+        "cost": 2.4,
+        "nights": 2,
+        "base": 34.6,
+        "keep": 75,
+        "buyer": "inn"
+      }
+    },
+    {
+      "ref": "FL-341",
+      "key": "chili",
+      "use": "Frucht",
+      "climate": "warm",
+      "shade": false,
+      "height": 55,
+      "root": 2,
+      "guidance": "Scharfe Schoten derselben Art wie die Paprika. Braucht Wärme und reift spät. Zwei Chilis gleicher Güte ergeben ein Glas Chiliflocken.",
+      "model": "basil",
+      "keep": 10,
+      "buyer": "inn",
+      "emergence": 35,
+      "peak": 64,
+      "good": {
+        "family": "Nachtschattengewächse",
+        "across": 4,
+        "rows": 3,
+        "seed": 12.3,
+        "base": 10.8,
+        "days": 6,
+        "water": 50,
+        "n": 7,
+        "p": 6,
+        "k": 11,
+        "regrow": 2,
+        "cycles": 3,
+        "season": [
+          1
+        ],
+        "yield": 2
+      },
+      "process": {
+        "key": "chiliflakes",
+        "name": "Chiliflocken",
+        "count": 2,
+        "cost": 1.6,
+        "nights": 3,
+        "base": 30.9,
+        "keep": 90,
+        "buyer": "market"
+      }
+    },
+    {
       "ref": "FL-156",
       "key": "quince",
       "use": "Obst",
@@ -967,6 +1053,109 @@
       "height": 300,
       "root": 3,
       "guidance": "Im Baumenü pflanzen. Wärmeliebend und frostempfindlich, trägt erst im Herbst. Geschützten, sonnigen Platz wählen."
+    },
+    {
+      "ref": "FL-284",
+      "key": "romanesco",
+      "use": "Blütenstand",
+      "climate": "kühl",
+      "shade": false,
+      "height": 58,
+      "root": 2,
+      "guidance": "Die spiraligen Röschen bilden einen einzigen Kopf, danach ist das Beet frei. Als Kohl braucht Romanesco ein Jahr Abstand zum letzten Kreuzblütler auf demselben Beet.",
+      "model": "kale",
+      "keep": 4,
+      "buyer": "inn",
+      "emergence": 35,
+      "peak": 62,
+      "good": {
+        "family": "Kreuzblütler",
+        "across": 3,
+        "rows": 2,
+        "seed": 13.9,
+        "base": 17.6,
+        "days": 5,
+        "water": 55,
+        "n": 12,
+        "p": 6,
+        "k": 10,
+        "regrow": 0,
+        "cycles": 1,
+        "season": [
+          1,
+          2
+        ],
+        "yield": 1
+      }
+    },
+    {
+      "ref": "FL-342",
+      "key": "oilradish",
+      "use": "Gründüngung",
+      "climate": "mild",
+      "shade": true,
+      "height": 90,
+      "root": 3,
+      "guidance": "Zwischenfrucht zur Gründüngung. Die Pfahlwurzel lockert den Boden. Als Kreuzblütler beginnt die Kohlpause nach seiner Räumung neu, vor Kohl besser Phacelia säen. Junge Blätter schmecken scharf.",
+      "model": "spinach",
+      "keep": 3,
+      "buyer": "inn",
+      "emergence": 28,
+      "peak": 58,
+      "good": {
+        "family": "Kreuzblütler",
+        "across": 4,
+        "rows": 4,
+        "seed": 4.45,
+        "base": 6.8,
+        "days": 4,
+        "water": 45,
+        "n": 6,
+        "p": 4,
+        "k": 6,
+        "regrow": 0,
+        "cycles": 1,
+        "season": [
+          1,
+          2
+        ],
+        "yield": 1
+      }
+    },
+    {
+      "ref": "FL-311",
+      "key": "phacelia",
+      "use": "Gründüngung",
+      "climate": "mild",
+      "shade": false,
+      "height": 70,
+      "root": 2,
+      "guidance": "Zwischenfrucht zur Gründüngung und Bienenweide. Mit keiner Gemüsefamilie verwandt, eine laufende Kohlpause läuft weiter. Die blauen Blütenwickel gehen in Sträuße.",
+      "model": "basil",
+      "keep": 3,
+      "buyer": "market",
+      "emergence": 26,
+      "peak": 55,
+      "good": {
+        "family": "Raublattgewächse",
+        "across": 4,
+        "rows": 4,
+        "seed": 4.25,
+        "base": 6.4,
+        "days": 4,
+        "water": 42,
+        "n": 5,
+        "p": 4,
+        "k": 6,
+        "regrow": 0,
+        "cycles": 1,
+        "season": [
+          0,
+          1,
+          2
+        ],
+        "yield": 1
+      }
     }
   ]
 }

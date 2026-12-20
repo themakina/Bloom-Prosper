@@ -11,7 +11,6 @@ internal sealed class LensPass  // ↳ Definiert die Klasse LensPass
     static Shader? filter,colourFilter;  // ↳ Legt filter, colourFilter vom Typ Shader? an
     internal bool DepthPass=>quad?.Visible==true&&material?.Shader==filter;  // ↳ DepthPass liefert quad?.Visible==true&&material?.Shader=…
     bool useFocus,useMotion;  // ↳ Legt useFocus, useMotion vom Typ bool an
-    bool lastPhoto;  // ↳ Legt lastPhoto vom Typ bool an
     int airQuality;  // ↳ Legt airQuality vom Typ int an
     Vector3 layer=new(-1,-1,-1);  // ↳ Initialisiert layer mit eine neue Instanz mit (-1,-1,-1)
     public float Density=>Math.Max(0,layer.X);  // ↳ Density liefert den größeren Wert aus (0,layer.X)
@@ -78,16 +77,17 @@ internal sealed class LensPass  // ↳ Definiert die Klasse LensPass
     internal void Frame(Camera3D camera,float distance,bool photo,float dt)  // ↳ Definiert die Aktion Frame
     {  // ↳ Beginn von Frame
         if(quad?.Visible!=true)return;  // ↳ Beendet den Aufruf, falls quad?.Visible!=true
-        if(useFocus&&(photo!=lastPhoto||Mathf.Abs(lastDistance-distance)>.02f)){  // ↳ Führt den Zweig aus, wenn useFocus&&(photo!=lastPhoto||Mathf.Abs…
-            material!.SetShaderParameter("focal_distance",photo?distance:-distance);  // ↳ Ruft material!.SetShaderParameter auf
-            lastPhoto=photo;lastDistance=distance;  // ↳ Setzt lastPhoto auf photo
-        }  // ↳ Ende von Bedingung useFocus&&(photo!…
+        float focus=useFocus&&photo?distance:-1f;  // ↳ Die Tiefenschärfe ist ausschließlich für die Fotoansicht freigegeben.
+        if(Mathf.Abs(lastDistance-focus)>.0001f){  // ↳ Auch kleine Zoomänderungen in der Nahansicht nachführen.
+            material!.SetShaderParameter("focal_distance",focus);  // ↳ Beim Verlassen von F10 sofort neutrale Schärfe herstellen.
+            lastDistance=focus;  // ↳ In ruhenden Bildern die Übergabe sparen.
+        }  // ↳ Ende der Fokusanpassung.
         if(!useMotion)return;  // ↳ Beendet den Aufruf, falls !useMotion
         var basis=camera.GlobalBasis;  // ↳ Initialisiert basis mit camera.GlobalBasis
         var turn=basis.Z-lastAim;lastAim=basis.Z;  // ↳ Initialisiert turn mit basis.Z-lastAim
         var motion=new Vector2(basis.X.Dot(turn),-basis.Y.Dot(turn));  // ↳ Initialisiert motion mit ein neues Objekt vom Typ Vector2
         // Limit to a few pixels. Suppress cuts, pauses and the still view.
-        if(photo||dt<=0||motion.LengthSquared()>.0064f)motion=Vector2.Zero;  // ↳ Setzt motion auf Vector2.Zero, falls photo||dt<=0||motion.LengthSquared()>…
+        if(photo||dt<=0||dt>.1f||turn.LengthSquared()>.0064f)motion=Vector2.Zero;  // ↳ Den vollen Richtungswechsel vor der Projektion prüfen, auch bei einem fast entgegengesetzten Blick.
         material!.SetShaderParameter("motion",(motion*(.0028f/Mathf.Max(.008f,dt))).LimitLength(.003f));  // ↳ Ruft material!.SetShaderParameter auf
     }  // ↳ Ende von Frame
 
@@ -366,19 +366,7 @@ internal sealed class LensPass  // ↳ Definiert die Klasse LensPass
                 c+=vec3(1.,.752,.413)*min(.29,(.34*filtered+2.67*columns)*len*.052)*shafts*gain;
                 c=mix(c,cool,min(.28,1.-exp(-fog*len*.018)))+gold*min(.34,1.-exp(-scatter));
             }
-            // Only extremely close foreground, when depth focus is enabled.
-            // Stop before reaching anything around the character or the bed.
-            if(focal_distance< -6. && depth< -focal_distance*.29){
-                float soft=(1.-smoothstep(.075,.29,depth/(-focal_distance)))*
-                    smoothstep(.61,.97,length((uv-.5)*vec2(1.94,1.77)));
-                vec2 ring=vec2(2.4,.51)*soft;
-                vec3 foreground=vec3(0.);
-                for(int i=0;i<8;i++){
-                    foreground+=textureLod(scene,uv+ring*px,0.).rgb;
-                    ring=mat2(vec2(-.791,.716),vec2(-.716,-.791))*ring;
-                }
-                c=mix(c,foreground*.125,.85*soft);
-            }
+            // Nur der Hintergrund auf dem Foto wird weich. Die Spielansicht bleibt auch am Rand scharf.
             if(focal_distance>0. && depth>focal_distance*1.22){
                 float blur=smoothstep(focal_distance*1.22,focal_distance*2.7,depth);
                 vec2 r=px*blur*2.3;

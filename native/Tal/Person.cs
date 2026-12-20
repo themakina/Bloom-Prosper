@@ -241,7 +241,27 @@ public partial class Person : Node3D  // ↳ Definiert die Klasse Person mit Nod
     internal float HeadHeight=>Math.Clamp(head.Position.Y+.069f,.77f,1.62f);  // ↳ HeadHeight liefert den begrenzten Wert aus (head.Position.Y+.069f,.77f,1.62f)
     const string Leather="67432c", Sole="302c2a", Copper="d5a866", Thread="b99c6b", Steel="676a68";  // ↳ Legt Leather, Sole, Copper, Thread, Steel vom Typ string an
 
-    static Skin Head(bool male,int variant,string complexion,string hair,string cloth)  // ↳ Definiert Head mit Rückgabetyp Skin
+    static readonly Ring[] FieldCap=[new(132,90,109,-5),new(171,93,110,-6),new(198,78,87,-9),new(219,44,55,-11),new(225,14,17,-11)];  // ↳ Innenprofil der Kappe für Sicht- und Passprobe
+    static readonly Ring[] SoftCap=[new(131,87,107,-3),new(160,91,107,-4),new(188,82,94,-3),new(218,49,59),new(226,11,18)];  // ↳ Dieselbe Stoffkontur beim Prüfen und Zeichnen verwenden
+    static void HairStyle(Skin h,int style,bool covered,string hair,string cloth){  // ↳ Neue Frisuren lassen den Nacken über dem Regenkragen frei
+        if(covered)h.Form(hair,new(46,36,35,-52),new(85,69,55,-44),new(131,79,79,-19),new(154,80,94,-4),new(188,68,77,-6),new(209,42,46,-6),new(216,8,10,-6));  // ↳ Unter dem Stoff die oberen Strähnen enger zusammenlegen
+        else h.Form(hair,new(46,36,35,-52),new(85,69,55,-44),new(131,83,82,-23),new(154,84,98,-2),new(188,75,85),new(209,47,51),new(217,8,10));  // ↳ Ohne Kopfbedeckung das volle Volumen zeigen
+        if(style==2){  // ↳ Kurze Locken am Hinterkopf unter dem Mützenrand
+            for(int row=0;row<3;row++)for(int i=-4;i<=4;i++){  // ↳ Versetzte Reihen mit freien Ohren und freiem Nacken
+                float phi=(i+.24f*(row%2))*.32f;  // ↳ Den Hinterkopf bis zur Schläfe umschließen
+                h.Dot(hair,MathF.Sin(phi)*(60+6*row),64+21*row,-39-MathF.Cos(phi)*54,17,17,19,10);  // ↳ Die Oberkante bleibt unter dem Mützenrand
+            }  // ↳ Gleiches Volumen für alle Haarfarben
+        }else if(style==1){  // ↳ Den Zopf im Nacken zu einem geflochtenen Knoten binden
+            h.Dot(hair,0,87,-107,44,35,43,12);  // ↳ Den Ansatz unter der Kappe und über dem Kragen halten
+            h.Form(cloth,new(76,46,44,-109),new(86,46,44,-109));  // ↳ Ein Band aus demselben Stoff wie das Hemd verwenden
+            for(int n=0;n<8;n++){  // ↳ Abwechselnd versetzte Strähnen um den Haarknoten legen
+                float a=n*MathF.Tau/8;  // ↳ Gleichmäßig am Hinterkopf verteilen
+                h.Dot(hair,MathF.Cos(a)*32,86+MathF.Sin(a)*21,-135-5*(n%2),16,15,19,12);  // ↳ Die geflochtene Struktur von hinten erkennbar machen
+            }  // ↳ Nacken und Rücken bleiben frei
+        }  // ↳ Der Kurzschnitt benötigt keine Ergänzung
+    }  // ↳ Die Schläfen sind Teil der Gesichtsgeometrie
+
+    static Skin Head(bool male,int variant,string complexion,string hair,string cloth,Attire? attire)  // ↳ Den Kopf auf Frisur und Kopfbedeckung abstimmen
     {  // ↳ Beginn von Head
         var h=new Skin();  // ↳ Initialisiert h mit ein neues Objekt vom Typ Skin
         h.Form(complexion,new(-47,53,50),new(-15,44,47),new(38,43,46,-7));  // ↳ Ruft h.Form auf
@@ -288,18 +308,21 @@ public partial class Person : Node3D  // ↳ Definiert die Klasse Person mit Nod
                 h.Curve(hair,4,new(70*s,138,39),new(73*s,109,31),new(68*s,84,35),new(70*s,57,20));  // ↳ Ruft h.Curve auf
             }  // ↳ Ende von Bedingung !male
         }  // ↳ Ende von Schleife über new[]{-1,1}
-        h.Form(hair,new(42,36,35,-52),new(85,69,55,-44),new(131,83,82,-23),  // ↳ Ruft h.Form auf
-               new(154,84,98,-2),new(188,75,85),new(209,47,51),new(217,8,10));  // ↳ Übergibt new(154,84,98,-2)
-        if(!male){  // ↳ Führt den Zweig aus, wenn !male
-            h.Dot(hair,0,66,-112,53,51,56,12);  // ↳ Ruft h.Dot auf
-            h.Form(cloth,new(63,41,39,-106),new(76,43,35,-106));  // ↳ Ruft h.Form auf
-            for(int n=0;n<6;n++){  // ↳ Wiederholt den Schritt, solange n<6
-                h.Dot(hair,(n%2-.5f)*24,39-n*27,-99-n*5,33-n*2,31,30-n*2);  // ↳ Ruft h.Dot auf
-                h.Dot("573c2b",(n%2-.5f)*31,40-n*27,-120-n*3,19-n,20,10);  // ↳ Ruft h.Dot auf
-            }  // ↳ Ende von Zählschleife
-            h.Form(cloth,new(-95,26,22,-127),new(-83,27,24,-127));  // ↳ Ruft h.Form auf
-            h.Form(hair,new(-142,23,13,-146),new(-91,17,14,-129));  // ↳ Ruft h.Form auf
-        }  // ↳ Ende von Bedingung !male
+        if(attire!=null)HairStyle(h,attire.Style,attire.Active.Hat!=1,hair,cloth);  // ↳ Die gewählte Frisur auf die aktuelle Kopfbedeckung abstimmen
+        else{  // ↳ Unveränderte Formen für Altstände und Dorffiguren
+            h.Form(hair,new(42,36,35,-52),new(85,69,55,-44),new(131,83,82,-23),  // ↳ Ruft h.Form auf
+                   new(154,84,98,-2),new(188,75,85),new(209,47,51),new(217,8,10));  // ↳ Übergibt new(154,84,98,-2)
+            if(!male){  // ↳ Bestehende Figuren behalten den bisherigen langen Zopf
+                h.Dot(hair,0,66,-112,53,51,56,12);  // ↳ Ruft h.Dot auf
+                h.Form(cloth,new(63,41,39,-106),new(76,43,35,-106));  // ↳ Ruft h.Form auf
+                for(int n=0;n<6;n++){  // ↳ Wiederholt den Schritt, solange n<6
+                    h.Dot(hair,(n%2-.5f)*24,39-n*27,-99-n*5,33-n*2,31,30-n*2);  // ↳ Ruft h.Dot auf
+                    h.Dot("573c2b",(n%2-.5f)*31,40-n*27,-120-n*3,19-n,20,10);  // ↳ Ruft h.Dot auf
+                }  // ↳ Ende von Zählschleife
+                h.Form(cloth,new(-95,26,22,-127),new(-83,27,24,-127));  // ↳ Ruft h.Form auf
+                h.Form(hair,new(-142,23,13,-146),new(-91,17,14,-129));  // ↳ Ruft h.Form auf
+            }  // ↳ Ende von Bedingung !male
+        }  // ↳ Beide Modelle nutzen dasselbe Gesicht
         if(variant%4==2){  // ↳ Führt den Zweig aus, wenn variant%4==2
             foreach(int side in new[]{-1,1}){  // ↳ Verarbeitet jedes side aus new[]{-1,1}
                 for(int k=0;k<14;k++){  // ↳ Wiederholt den Schritt, solange k<14
@@ -313,9 +336,9 @@ public partial class Person : Node3D  // ↳ Definiert die Klasse Person mit Nod
             }  // ↳ Ende von Schleife über new[]{-1,1}
             h.Rod("b38853",new(-11,91,100),new(11,91,100),1.5f);  // ↳ Ruft h.Rod auf
         }  // ↳ Ende von Bedingung variant%4==2
-        if(variant%3==0){  // ↳ Führt den Zweig aus, wenn variant%3==0
+        if(attire==null?variant%3==0:attire.Active.Hat==0){  // ↳ Die Kappe bleibt die anfängliche Kopfbedeckung
             string cap=male?"234452":"19786f";  // ↳ Initialisiert cap mit je nach male entweder "234452" oder "19786f"
-            h.Form(cap,new(132,90,109,-5),new(171,93,110,-6),new(198,78,87,-9),new(219,44,55,-11),new(225,14,17,-11));  // ↳ Ruft h.Form auf
+            h.Form(cap,FieldCap);  // ↳ Geprüfte Kappenkontur verwenden
             h.Form("263b44",new(124,79,61,101),new(128,86,69,101),new(134,78,58,100));  // ↳ Ruft h.Form auf
             h.Form(cap,new(128,79,65,101),new(133,87,68,101),new(140,72,48,92));  // ↳ Ruft h.Form auf
             h.Hollow("213d42",new(130,92,111,-6),new(138,92,111,-6));  // ↳ Ruft h.Hollow auf
@@ -323,25 +346,26 @@ public partial class Person : Node3D  // ↳ Definiert die Klasse Person mit Nod
             h.Curve("e2f5ea",2.5f,new(-12,165,104),new(1,159,106),new(12,178,101));  // ↳ Ruft h.Curve auf
             foreach(int side in new[]{-1,1})  // ↳ Verarbeitet jedes side aus new[]{-1,1}
                 h.Curve("477073",1.3f,new(side*48,140,87),new(side*44,184,80),new(side*23,213,50),new(0,225,-10));  // ↳ Ruft h.Curve auf
-        }else if(male){  // ↳ Ende von Bedingung variant%3==0
-            h.Form(cloth,new(131,87,107,-3),new(160,91,107,-4),new(188,82,94,-3),new(218,49,59),new(226,11,18));  // ↳ Ruft h.Form auf
+        }else if(attire?.Active.Hat==2||attire==null&&male){  // ↳ Die Stoffmütze ist unabhängig vom Gesicht wählbar
+            h.Form(cloth,SoftCap);  // ↳ Geprüfte Mützenkontur verwenden
             h.Form(cloth,new(121,70,53,100),new(126,79,56,102),new(139,74,51,75));  // ↳ Ruft h.Form auf
             h.Dot(cloth,0,226,0,13,6,13);  // ↳ Ruft h.Dot auf
             h.Form(Leather,new(131,88,108,-3),new(145,90,109,-3));  // ↳ Ruft h.Form auf
-        }else{  // ↳ Ende von Bedingung male
+        }else if(attire==null){  // ↳ Das alte Stirnband der übrigen Figuren beibehalten
             h.Form(cloth,new(131,85,105,-6),new(149,88,107,-5),new(156,86,103,-4));  // ↳ Ruft h.Form auf
         }  // ↳ Ende von Alternativzweig
         return h;  // ↳ Liefert h
     }  // ↳ Ende von Head
 
-    public void Build(bool male,int variant)  // ↳ Definiert die Aktion Build
+    public void Build(bool male,int variant)=>Dress(male,variant,null);  // ↳ Die übrigen Figuren behalten ihre bisherige Garderobe
+    internal void Dress(bool male,int variant,Attire? attire)  // ↳ Die gewählte Kombination nur beim Wechsel neu aufbauen
     {  // ↳ Beginn von Build
         foreach(Node n in GetChildren()){RemoveChild(n);n.QueueFree();}  // ↳ Verarbeitet jedes n aus GetChildren()
         variant&=0x7fffffff;  // ↳ Aktualisiert variant über &= mit 0x7fffffff
         phaseBias=(variant%19)*1.31f;  // ↳ Setzt phaseBias auf (variant%19)*1.31f
-        width=male?.189f:.166f;  // ↳ Setzt width auf je nach male entweder .189f oder .166f
+        width=(attire?.Frame==1||attire==null&&male)?.189f:.166f;  // ↳ Beide Schulterbreiten stehen jeder Figur offen
         priorTime=-1;  // ↳ Setzt priorTime auf -1
-        Assemble(male,variant);  // ↳ Ruft Assemble auf
+        Assemble(male,variant,attire);  // ↳ Körperform und Garnitur gemeinsam anpassen
         cargo=new MeshInstance3D{Name="Verkaufsware"};  // ↳ Setzt cargo auf ein neues Objekt vom Typ MeshInstance3D
         basket.AddChild(cargo);  // ↳ Hängt cargo in den Szenenbaum ein
         loadedKind="";loadedUnits=0;basketScale=1;barrow=false;cart=null;secondCount=0;  // ↳ Setzt loadedKind auf ""
@@ -359,6 +383,13 @@ public partial class Person : Node3D  // ↳ Definiert die Klasse Person mit Nod
     internal bool HandlingSample=>previousAction=="water_sample"&&implement.Visible;  // ↳ HandlingSample liefert previousAction=="water_sample"&&implement…
     internal bool FillingCan=>previousAction=="fill"&&can.Visible;  // ↳ FillingCan liefert previousAction=="fill"&&can.Visible
     internal bool HandlingCrop=>previousAction=="harvest"&&implement.Visible;  // ↳ HandlingCrop liefert previousAction=="harvest"&&implement…
+    internal void PrepareParcel(){  // ↳ Nur die Einräumkraft trägt im Korb ein neutrales Paket aus der heutigen Lieferung.
+        var parcel=new Skin();  // ↳ Die eigene Person erhält das Modell einmalig vor dem ersten Gang.
+        parcel.Form("bc8553",new(54,110,78),new(220,110,78),new(234,95,66));  // ↳ Das Packstück bleibt innerhalb der Korböffnung und ragt über den Rand.
+        parcel.Form("ead9ab",new(181,112,80),new(207,112,80));  // ↳ Die helle Banderole hebt sich vom Paket ab.
+        parcel.Form("f8f2dc",new(234,58,32),new(236,58,32));  // ↳ Das Paketetikett enthält weder einen erfundenen Preis noch eine Mengenangabe.
+        cargo.Mesh=parcel.Bake(fabric);  // ↳ Die Tragepose blendet das Paket beim leeren Rückweg aus.
+    }  // ↳ Waren und Ladungszähler der Spielfigur bleiben unverändert.
     internal void HarvestCargo(Valley v)=>MixedCargo(v,v.S.Payload,v.LoadLimit>Valley.HandLimit);  // ↳ HarvestCargo liefert MixedCargo(v,v.S.Payload,v…
     internal void MixedCargo(Valley v,List<int>? ids,bool big){  // ↳ Definiert die Aktion MixedCargo
         int n=ids?.Count??0,id=n>0?ids![^1]:0;  // ↳ Legt n, id vom Typ int an
@@ -447,9 +478,9 @@ public partial class Person : Node3D  // ↳ Definiert die Klasse Person mit Nod
             float x=148*ring*MathF.Sin(angle),z=99*ring*MathF.Cos(angle);  // ↳ Legt x, z vom Typ float an
             float y=(units<4?12:38)+(i>=9?55:0);  // ↳ Initialisiert y mit (units<4?12:38)+(i>=9?55:0)
             if(item=="apple")lot.Apple(x,y,z,i);  // ↳ Ruft lot.Apple auf, falls item=="apple"
-            else if(item is "lavender" or "sunflower"){  // ↳ Sonst gilt die Bedingung item is "lavender" or "sunflower"
+            else if(item is "lavender" or "sunflower" or "phacelia"){  // ↳ Sonst gilt die Bedingung item is "lavender", "sunflower" or "phacelia"
                 lot.Rod("497241",new(x,y,z),new(x+28,y+142,z),7);  // ↳ Ruft lot.Rod auf
-                if(item=="lavender")lot.Dot("9866ad",x+26,y+143,z,22,57,24);  // ↳ Ruft lot.Dot auf, falls item=="lavender"
+                if(item is "lavender" or "phacelia")lot.Dot(item=="phacelia"?"6f72c4":"9866ad",x+26,y+143,z,22,57,24);  // ↳ Setzt die Blütenähre, Phacelia blauviolett
                 else {  // ↳ Führt den Alternativzweig aus
                     lot.Dot("eab337",x+26,y+142,z,47,49,26);  // ↳ Ruft lot.Dot auf
                     lot.Dot("744627",x+26,y+142,z+17,30,30,16);  // ↳ Ruft lot.Dot auf
@@ -457,10 +488,10 @@ public partial class Person : Node3D  // ↳ Definiert die Klasse Person mit Nod
             }else if(item is "beet" or "kohlrabi"){  // ↳ Ende von Bedingung item is "lavender" or…
                 lot.Dot(item=="beet"?"842943":"a5be64",x,y,z,47,43,47);  // ↳ Ruft lot.Dot auf
                 lot.Dot("598433",x+8,y+53,z+6,25,30,17);  // ↳ Ruft lot.Dot auf
-            }else if(item is "pea" or "bean" or "zucchini" or "cucumber" or "broadbean"){  // ↳ Ende von Bedingung item is "beet" or "kohlrabi"
-                float w=item switch{"zucchini"=>28,"cucumber"=>22,"broadbean"=>15,_=>11};  // ↳ Initialisiert w mit den passenden Fall für item
-                for(int t=-1;t<2;t++)lot.Rod(item switch{"zucchini"=>"367044","cucumber"=>"4d7d3b",_=>"7fa14a"},new(x+t*13,y-8,z-48),new(x+18+t*13,y+54,z+38),w,w*.7f);  // ↳ Wiederholt den Schritt, solange t<2
-            }else if(item is "chard" or "basil" or "chive" or "spinach" or "kale" or "lambslettuce" or "parsley" or "mint"){  // ↳ Ende von Bedingung item is "pea" or "bean" or…
+            }else if(item is "pea" or "bean" or "zucchini" or "cucumber" or "broadbean" or "chili"){  // ↳ Ende von Bedingung item is "beet" or "kohlrabi"
+                float w=item switch{"zucchini"=>28,"cucumber"=>22,"broadbean"=>15,"chili"=>9,_=>11};  // ↳ Chilischoten sind die schmalsten Stangen im Korb.
+                for(int t=-1;t<2;t++)lot.Rod(item switch{"zucchini"=>"367044","cucumber"=>"4d7d3b","chili"=>"b3201b",_=>"7fa14a"},new(x+t*13,y-8,z-48),new(x+18+t*13,y+54,z+38),w,w*(item=="chili"?.35f:.7f));  // ↳ Rote Chilis laufen spitz zu, die übrigen Hülsen und Früchte nur leicht.
+            }else if(item is "chard" or "basil" or "chive" or "spinach" or "kale" or "lambslettuce" or "parsley" or "mint" or "oilradish"){  // ↳ Ende von Bedingung item is "pea" or "bean" or…
                 for(int t=-2;t<=2;t++){  // ↳ Wiederholt den Schritt, solange t<=2
                     lot.Rod(item=="chard"?"dc7854":"93ae4e",new(x,y,z),new(x+t*16,y+78,z+t*8),6,4);  // ↳ Ruft lot.Rod auf
                     if(item!="chive")lot.Dot(item=="kale"?"346346":"649240",x+t*17,y+74,z+t*8,21,34,11);  // ↳ Ruft lot.Dot auf, falls item!="chive"
@@ -471,9 +502,10 @@ public partial class Person : Node3D  // ↳ Definiert die Klasse Person mit Nod
             }else{  // ↳ Ende von Bedingung item=="carrot"
                 string colour=item switch{"tomato"=>"c4432d","lettuce"=>"8eb252",  // ↳ Initialisiert colour mit den passenden Fall für item
                     "berry"=>"b3242b","pumpkin"=>"d47824","watermelon"=>"3d6b35","potato"=>"b8955e",  // ↳ Für "berry" gilt "b3242b"
-                    "onion"=>"c79a52","garlic"=>"ece4d2","celery"=>"c9c29a","fennel"=>"dde5c0","broccoli"=>"3f6e3a",_=>"bf3d5a"};  // ↳ Für "onion" gilt "c79a52"
-                float r=item switch{"pumpkin"=>56,"watermelon"=>58,"lettuce"=>49,"broccoli"=>40,"celery"=>40,"fennel"=>38,  // ↳ Initialisiert r mit den passenden Fall für item
-                    "tomato"=>37,"onion"=>27,"potato"=>26,"berry"=>23,"garlic"=>22,_=>28};  // ↳ Für "tomato" gilt 37
+                    "onion"=>"c79a52","garlic"=>"ece4d2","celery"=>"c9c29a","fennel"=>"dde5c0","broccoli"=>"3f6e3a","paprika"=>"c8321e",  // ↳ Gemüsepaprika liegt reif und rot im Korb.
+                    "romanesco"=>"9cc04f",_=>"bf3d5a"};  // ↳ Romanesco liegt hellgrün auf dem Stand
+                float r=item switch{"pumpkin"=>56,"watermelon"=>58,"lettuce"=>49,"broccoli"=>40,"romanesco"=>38,"celery"=>40,"fennel"=>38,  // ↳ Initialisiert r mit den passenden Fall für item
+                    "tomato"=>37,"paprika"=>34,"onion"=>27,"potato"=>26,"berry"=>23,"garlic"=>22,_=>28};  // ↳ Die Paprika ist etwas kleiner als eine Fleischtomate.
                 lot.Dot(colour,x,y,z,r,r*.91f,r);  // ↳ Ruft lot.Dot auf
                 lot.Dot("5e863c",x+6,y+r*.87f,z,21,item=="radish"?33:7,13);  // ↳ Ruft lot.Dot auf
             }  // ↳ Ende von Alternativzweig
@@ -592,9 +624,11 @@ public partial class Person : Node3D  // ↳ Definiert die Klasse Person mit Nod
     public void Pose(float seconds,float walkMetres,string action,float workProgress,string product="")  // ↳ Definiert die Aktion Pose
     {  // ↳ Beginn von Pose
         if(hips==null)return;  // ↳ Beendet den Aufruf, falls hips==null
-        if(action=="uproot")action="weed";  // ↳ Setzt action auf "weed", falls action=="uproot"
+        if(action is "uproot" or "loosen_soil")action="weed";  // ↳ Beide Handgriffe setzen in Bodennähe an.
+        if(action=="clear_wood")action="prune";  // ↳ Die Baumsäge folgt dem Arbeitsgriff für den Gehölzschnitt.  // ↳ Setzt action auf "weed", falls action=="uproot"
         float dt=seconds-priorTime;  // ↳ Initialisiert dt mit seconds-priorTime
         bool reset=priorTime<0||dt<0;  // ↳ Initialisiert reset mit priorTime<0||dt<0
+        BalanceLoad(action,dt,reset);  // ↳ Schritt und Oberkörper erhalten die Last aus demselben Bild.
         bool carryingCan=action is "carry_can" or "hold_can";  // ↳ Initialisiert carryingCan mit action is "carry_can" or "hold_can"
         float walking=action is "walk" or "carry" or "carry_can"?1:0;  // ↳ Initialisiert walking mit je nach action is "walk" or… entweder 1 oder 0
         if(atTap&&action is "fill" or "store"){  // ↳ Führt den Zweig aus, wenn atTap&&action is "fill" or "store"
@@ -670,6 +704,42 @@ public partial class Person : Node3D  // ↳ Definiert die Klasse Person mit Nod
             origin=fromHips.Origin.Lerp(origin,blend);  // ↳ Setzt origin auf fromHips.Origin.Lerp(origin,blend)
             waist=fromHips.Basis.Slerp(waist,blend);  // ↳ Setzt waist auf fromHips.Basis.Slerp(waist,blend)
         }  // ↳ Ende von Bedingung blend<1
+        Span<float> strides=stackalloc float[2];  // ↳ Keine neuen Laufzeitobjekte pro Schritt anlegen.
+        for(int i=0;i<2;i++){  // ↳ Vor dem Oberkörper beide belasteten Füße auf die Geländeoberfläche setzen.
+            int side=i*2-1;var pair=sides[i];  // ↳ Der Versatz der Beine beträgt einen halben Schritt.
+            float phase=(cycle+.5f*i)%1;  // ↳ Initialisiert phase mit (cycle+.5f*i)%1
+            float swing=MathF.Max(0,phase*2-1);  // ↳ Initialisiert swing mit den größeren Wert aus (0,phase*2-1)
+            float air=MathF.Sin(swing*MathF.PI);  // ↳ Initialisiert air mit MathF.Sin(swing*MathF.PI)
+            float strideZ=phase<=.5f?.32f-1.28f*phase:-.32f+.64f*Smooth(swing);  // ↳ Initialisiert strideZ mit je nach phase<=.5f entweder .32f-1.28f*phase oder -.32f+.64f*Smooth…
+            strides[i]=strideZ;  // ↳ Den zugehörigen Abstand für die Gegenbewegung der Arme merken.
+            float toe=gait*(phase<.5f  // ↳ Initialisiert toe mit gait*(phase<.5f ?-.14f*(1-Smooth(phase/…
+                ?-.14f*(1-Smooth(phase/.078f))+.22f*Smooth((phase-.39f)/.11f)  // ↳ Ergänzt den Wert für toe
+                :.22f-.36f*swing+.185f*MathF.Sin(swing*MathF.Tau));  // ↳ Ergänzt den Wert für toe
+            float step=air*air*.078f*gait;  // ↳ Initialisiert step mit air*air*.078f*gait
+            float yaw=side*(.109f+.245f*bend-.035f*gait);  // ↳ Initialisiert yaw mit side*(.109f+.245f*bend-.035f*gait)
+            var ankle=new Vector3(side*(.11f-.031f*gait+.061f*bend),.091f+step,  // ↳ Initialisiert ankle mit new Vector3(side*(.11f-.031f*gait+…
+                gait*strideZ+(1-gait)*side*(.05f+.082f*bend))+Twist(yaw)*RollContact(toe);  // ↳ Übergibt gait*strideZ+(1-gait)*side*(.05f+…
+            ankle=SeatFoot(side,ankle);  // ↳ Setzt ankle auf SeatFoot(side,ankle)
+            if(planting&&i==1)ankle+=new Vector3(0,.066f*MathF.Sin(envelope*MathF.PI),lean*.91f);  // ↳ Ergänzt ankle um new Vector3(0,.066f*MathF.Sin…, falls planting&&i==1
+            if(footBlend<1){  // ↳ Führt den Zweig aus, wenn footBlend<1
+                // ↳ Den Fuß vor dem Abstellen kurz anheben, damit die Sohle nicht über den Boden schleift.
+                var previous=pair.FromAnkle;  // ↳ Initialisiert previous mit pair.FromAnkle
+                float clearance=Math.Min(.061f,previous.DistanceTo(ankle)*.23f)*MathF.Sin(footBlend*MathF.PI);  // ↳ Initialisiert clearance mit Math.Min(.061f,previous.DistanceTo(ankle)*…
+                var next=previous.Lerp(ankle,footBlend);  // ↳ Initialisiert next mit previous.Lerp(ankle,footBlend)
+                next.Y=Math.Max(next.Y,.091f+RollContact(toe).Y)+clearance;  // ↳ Setzt next.Y auf Math.Max(next.Y,.091f+RollContact(toe).Y)…
+                ankle=next;  // ↳ Setzt ankle auf next
+            }  // ↳ Ende von Bedingung footBlend<1
+            pair.Unadjusted=ankle;  // ↳ Setzt pair.Unadjusted auf ankle
+            var boot=FootSupport(ref ankle,yaw,toe);  // ↳ Initialisiert boot mit FootSupport(ref ankle,yaw,toe)
+            pair.Boot.Transform=new(boot,ankle);  // ↳ Gedrehte Schuhe an die ausgeglichene Knöchelhöhe setzen.
+            pair.Stance=gait>.71f&&phase is >=.09f and <.39f&&footBlend>.92f;  // ↳ Nur das Standbein hinterlässt einen Abdruck.
+            if(gait>0&&seat==0&&floor!=null){  // ↳ An Böschungen beide Beine an einer gemeinsamen Hüfte halten.
+                var hip=origin+waist*new Vector3(side*.088f,0,0);  // ↳ Die seitliche Gewichtsverlagerung verändert die Reichweite beider Beine.
+                var diff=hip-ankle;  // ↳ Ausschließlich die nötige Höhe verändern, nie die Beinlängen.
+                float reach=MathF.Sqrt(Math.Max(0,.889f*.889f-diff.X*diff.X-diff.Z*diff.Z));  // ↳ Einen Millimeter Reserve vor dem ganz gestreckten Knie belassen.
+                origin.Y-=Math.Max(0,diff.Y-reach);  // ↳ Die tiefere erreichbare Standposition gilt auch für Rumpf und getragene Last.
+            }  // ↳ Ende der Haltungskorrektur.
+        }  // ↳ Ende der Fußarbeit.
         hips.Transform=new(waist,origin);  // ↳ Setzt hips.Transform auf eine neue Instanz mit (waist,origin)
         float pitch=.044f+.052f*gait-.011f*breath+bend*(low?1.17f:1.04f)-.048f*load+.103f*effort+(shopping is not null and not CartSize.Handkorb?.106f:0)-.1f*seat;  // ↳ Initialisiert pitch mit .044f+.052f*gait-.011f*breath+bend*(low?1…
         float twist=(.128f-.075f*load)*MathF.Cos(beat)*gait+(low?.155f*MathF.Sin(p*MathF.Tau):0)-.14f*stretch+.057f*rest;  // ↳ Initialisiert twist mit (.128f-.075f*load)*MathF.Cos(beat)*gait+…
@@ -799,7 +869,7 @@ public partial class Person : Node3D  // ↳ Definiert die Klasse Person mit Nod
         }  // ↳ Ende von Bedingung watering
         if(tending)Tend(action,p,envelope);  // ↳ Ruft Tend auf, falls tending
         bool held=tending||dig||watering;  // ↳ Initialisiert held mit tending||dig||watering
-        SetGrasp(held||loaded||picking||build);  // ↳ Ruft SetGrasp auf
+        SetGrasp(held||loaded||picking||build,held);  // ↳ Ruft SetGrasp auf
         if(held)FitHands(action,tending?implement:dig?hoe:can,spine,shoulder,blend);  // ↳ Ruft FitHands auf, falls held
         for(int j=0;j<drops.Length;j++){  // ↳ Wiederholt den Schritt, solange j<drops.Length
             var drop=drops[j];  // ↳ Initialisiert drop mit drops[j]
@@ -818,33 +888,9 @@ public partial class Person : Node3D  // ↳ Definiert die Klasse Person mit Nod
         for(int i=0;i<2;i++){  // ↳ Wiederholt den Schritt, solange i<2
             int side=i*2-1;  // ↳ Initialisiert side mit i*2-1
             var pair=sides[i];  // ↳ Initialisiert pair mit sides[i]
-            float phase=(cycle+.5f*i)%1;  // ↳ Initialisiert phase mit (cycle+.5f*i)%1
-            float swing=MathF.Max(0,phase*2-1);  // ↳ Initialisiert swing mit den größeren Wert aus (0,phase*2-1)
-            float air=MathF.Sin(swing*MathF.PI);  // ↳ Initialisiert air mit MathF.Sin(swing*MathF.PI)
-            float strideZ=phase<=.5f?.32f-1.28f*phase:-.32f+.64f*Smooth(swing);  // ↳ Initialisiert strideZ mit je nach phase<=.5f entweder .32f-1.28f*phase oder -.32f+.64f*Smooth…
-            float toe=gait*(phase<.5f  // ↳ Initialisiert toe mit gait*(phase<.5f ?-.14f*(1-Smooth(phase/…
-                ?-.14f*(1-Smooth(phase/.078f))+.22f*Smooth((phase-.39f)/.11f)  // ↳ Ergänzt den Wert für toe
-                :.22f-.36f*swing+.185f*MathF.Sin(swing*MathF.Tau));  // ↳ Ergänzt den Wert für toe
-            float step=air*air*.078f*gait;  // ↳ Initialisiert step mit air*air*.078f*gait
-            float yaw=side*(.109f+.245f*bend-.035f*gait);  // ↳ Initialisiert yaw mit side*(.109f+.245f*bend-.035f*gait)
-            var ankle=new Vector3(side*(.11f-.031f*gait+.061f*bend),.091f+step,  // ↳ Initialisiert ankle mit new Vector3(side*(.11f-.031f*gait+…
-                gait*strideZ+(1-gait)*side*(.05f+.082f*bend))+Twist(yaw)*RollContact(toe);  // ↳ Übergibt gait*strideZ+(1-gait)*side*(.05f+…
-            ankle=SeatFoot(side,ankle);  // ↳ Setzt ankle auf SeatFoot(side,ankle)
-            if(planting&&i==1)ankle+=new Vector3(0,.066f*MathF.Sin(envelope*MathF.PI),lean*.91f);  // ↳ Ergänzt ankle um new Vector3(0,.066f*MathF.Sin…, falls planting&&i==1
-            if(footBlend<1){  // ↳ Führt den Zweig aus, wenn footBlend<1
-                // Lift the settling foot, rather than dragging it over the ground.
-                var previous=pair.FromAnkle;  // ↳ Initialisiert previous mit pair.FromAnkle
-                float clearance=Math.Min(.061f,previous.DistanceTo(ankle)*.23f)*MathF.Sin(footBlend*MathF.PI);  // ↳ Initialisiert clearance mit Math.Min(.061f,previous.DistanceTo(ankle)*…
-                var next=previous.Lerp(ankle,footBlend);  // ↳ Initialisiert next mit previous.Lerp(ankle,footBlend)
-                next.Y=Math.Max(next.Y,.091f+RollContact(toe).Y)+clearance;  // ↳ Setzt next.Y auf Math.Max(next.Y,.091f+RollContact(toe).Y)…
-                ankle=next;  // ↳ Setzt ankle auf next
-            }  // ↳ Ende von Bedingung footBlend<1
-            pair.Unadjusted=ankle;  // ↳ Setzt pair.Unadjusted auf ankle
-            var boot=FootSupport(ref ankle,yaw,toe);  // ↳ Initialisiert boot mit FootSupport(ref ankle,yaw,toe)
+            var ankle=pair.Boot.Position;float strideZ=strides[i];  // ↳ Stand und gemeinsamer Hüftausgleich wurden bereits für beide Seiten bestimmt.
             var leg=origin+waist*new Vector3(side*.088f,0,0);  // ↳ Initialisiert leg mit origin+waist*new Vector3(side*.088f,0,0)
             Reach(pair.Thigh,pair.Shin,leg,ankle,new(side*(.12f+.74f*bend),0,1),.447f,.443f);  // ↳ Ruft Reach auf
-            pair.Boot.Transform=new(boot,ankle);  // ↳ Setzt pair.Boot.Transform auf eine neue Instanz mit (boot,ankle)
-            pair.Stance=gait>.71f&&phase is >=.09f and <.39f&&footBlend>.92f;  // ↳ Setzt pair.Stance auf gait>.71f&&phase is >=.09f and <…
 
             var start=spine+shoulder*new Vector3(side*width,.429f,0);  // ↳ Initialisiert start mit spine+shoulder*new Vector3(side*width,…
             float travel=-strideZ*gait;  // ↳ Initialisiert travel mit -strideZ*gait
@@ -930,6 +976,7 @@ public partial class Person : Node3D  // ↳ Definiert die Klasse Person mit Nod
             var grasp=pair.Grip=!held&&blend<1?pair.FromGrip.Lerp(palm,blend):palm;  // ↳ Initialisiert grasp mit pair.Grip=!held&&blend<1?pair.FromGrip…
             gripShift+=(grasp-palm)*.5f;  // ↳ Ergänzt gripShift um (grasp-palm)*.5f
             Reach(pair.Sleeve,pair.Arm,start,grasp,new Vector3(side*.34f,-.47f,-.83f),.307f,.317f);  // ↳ Ruft Reach auf
+            if(held)WrapHandle(action,i);  // ↳ Drehung und Handwurzel der Gerätehand folgen dem endgültigen Ellbogen.
         }  // ↳ Ende von Zählschleife
         if(blend<1){  // ↳ Führt den Zweig aus, wenn blend<1
             // Belt-to-hand pickup. Both hands and the shared load enter together.

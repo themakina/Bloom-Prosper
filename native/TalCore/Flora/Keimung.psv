@@ -1,0 +1,36 @@
+Kultur|Saattiefe|Keimgrenze|Beleg|Grundlage
+radish|2|4|keimaces|Radish 40 °F
+carrot|1|4|keimaces|Carrot 40 °F
+lettuce|1|2|keimaces|Lettuce 35 °F
+tomato|1|10|keimaces|Tomato 50 °F
+berry|1|10|keimaces|Spielwert wie Tomato 50 °F
+pumpkin|3|16|keimaces|Pumpkin 60 °F
+lavender|1|10|keimaces|Spielwert wie Tomato 50 °F
+sunflower|3|10|keimucanr|wie Corn 50 °F
+chard|2|4|keimaces|Chard (Swiss) 40 °F
+beet|2|4|keimaces|Beet 40 °F
+spinach|2|2|keimaces|Spinach 35 °F
+kale|1|4|keimaces|wie Cabbage 40 °F
+kohlrabi|1|4|keimaces|wie Cabbage 40 °F
+pea|4|4|keimaces|Pea (English) 40 °F
+bean|3|16|keimaces|Bean (Snap) 60 °F
+zucchini|3|16|keimaces|Squash 60 °F
+basil|1|16|keimaces|Spielwert wie Pepper 60 °F
+chive|1|2|keimaces|wie Onion 35 °F
+cucumber|2|16|keimaces|Cucumber 60 °F
+onion|1|2|keimaces|Onion 35 °F
+garlic|5|0|keimucanr|Garlic 32 °F
+lambslettuce|1|2|keimaces|wie Lettuce 35 °F
+parsley|1|4|keimaces|Parsley 40 °F
+fennel|1|4|keimaces|wie Celery 40 °F
+broccoli|1|4|keimucanr|Broccoli 40 °F
+watermelon|3|16|keimaces|Watermelon 60 °F
+broadbean|6|4|keimaces|wie Pea (English) 40 °F
+potato|10|10|keimaces|Spielwert wie Tomato 50 °F
+celery|1|4|keimaces|Celery 40 °F
+mint|1|10|keimaces|Spielwert wie Tomato 50 °F
+paprika|1|16|keimaces|Pepper 60 °F
+chili|1|16|keimaces|wie Pepper 60 °F
+romanesco|1|4|keimucanr|wie Broccoli 40 °F
+oilradish|2|4|keimaces|wie Radish 40 °F
+phacelia|2|4|keimaces|Spielwert wie Radish 40 °F

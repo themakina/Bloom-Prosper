@@ -6,20 +6,25 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     // Use the Core's existing bulletin. Opening or filtering it cannot draw a new price.
     public IEnumerable<string> Edition(){  // ↳ Definiert Edition mit Rückgabetyp IEnumerable<string>
         string dry=ChainHeadline() is {Length:>0} chain?chain:StormHeadline() is {Length:>0} storm?storm:HeatWaveHeadline();  // ↳ Initialisiert dry mit je nach ChainHeadline() is… entweder chain oder StormHeadline()…
+        string season=SeasonHeadline();  // ↳ Am ersten Tag einer Jahreszeit eine eigene Zeile unter der Wetterlage (BP-103.18).
         if(dry!="")yield return dry;  // ↳ Gibt dry als nächsten Wert aus, falls dry!=""
+        if(season!="")yield return season;  // ↳ Der Anfang der Jahreszeit steht unter einer Wetterwarnung.
         if(F.World.News.Count==0){  // ↳ Führt den Zweig aus, wenn F.World.News.Count==0
             yield return "Die erste Marktausgabe erscheint nach deinem ersten Tagesabschluss.";  // ↳ Gibt "Die erste Marktausgabe erscheint nach… als nächsten Wert aus
             yield return WeatherLine("Heute");  // ↳ Wetter und Talprognose für heute und morgen.
         }else{  // ↳ Ende von Bedingung F.World.News.Count==0
-            // Vier Zeilen passen auf die Seite. Preis und Wetter bleiben, die Erntezeile weicht der Wetterlage.
+            // Vier Zeilen passen auf die Seite. Preis und Wetter bleiben. Für Wetterlage und Jahreszeit weichen von hinten
+            // zuerst die Erntezeile und dann die Zeile der Hofküche.
             var news=F.World.News.Take(4).ToList();  // ↳ Initialisiert news mit eine Liste aus F.World.News.Take(4)
-            if(dry!=""&&news.Count==4)news.RemoveAt(2);  // ↳ Ruft news.RemoveAt mit 2 auf, falls dry!=""&&news.Count==4
+            int room=4-(dry!=""?1:0)-(season!=""?1:0);  // ↳ Zeilen, die neben Wetterlage und Jahreszeit frei bleiben.
+            while(news.Count>room&&news.Count>2)news.RemoveAt(news.Count-2);  // ↳ Entfernt die Zeile vor dem Wetter, solange zu viele Zeilen da sind.
             // Die Wetterzeile des Kerns kennt keine Temperatur. Sie erscheint mit der Talprognose (BP-103.13).
             foreach(string s in news) yield return s.StartsWith("Wetter · ",StringComparison.Ordinal)?WeatherLine("Wetter"):s.Replace("Münzen","€");  // ↳ Ersetzt nur die Wetterzeile, alle anderen Meldungen bleiben.
         }  // ↳ Ende von Alternativzweig
     }  // ↳ Ende von Edition
-    // Wetter mit Talprognose in ganzen Grad: für heute die Ansage vom Vorabend, für morgen die heutige Ansage.
-    string WeatherLine(string today)=>$"{today} · {Content.Weather[F.Weather]} {ForecastToday} °C   /   Morgen · {Content.Weather[F.Forecast]} {ForecastTomorrow} °C";  // ↳ Zeile des Talboten.
+    // Wetter mit Talprognose in ganzen Grad: für heute die Ansage vom Vorabend, für morgen die heutige Ansage. Zwischen
+    // Zahl und Einheit steht ein geschütztes Leerzeichen, damit der Umbruch im Talboten „21“ nicht von „°C“ trennt.
+    string WeatherLine(string today)=>$"{today} · {Content.Weather[F.Weather]} {ForecastToday}\u00A0°C   /   Morgen · {Content.Weather[F.Forecast]} {ForecastTomorrow}\u00A0°C";  // ↳ Zeile des Talboten, Grad und Zahl bleiben zusammen.
     public (string Text,int Site,string Menu) FarmAdvice(){  // ↳ Definiert FarmAdvice mit Rückgabetyp (string Text,int Site,string Menu)
         if(CreditWarning(true) is {} warning)return (warning+" Öffne die Hofkasse für deinen Ratenplan und Alternativen.",0,"finance");  // ↳ Liefert (warning+" Öffne die Hofkasse für deinen…, falls CreditWarning(true) is {} warning
         if(PendingPurchase is {Carrier:-1,Leg:CargoLeg.Back} back)return ($"{back.Total()-back.Delivered} Stück warten im Hauslager auf den Weg zurück zum Fachmarkt. Starte die Fahrt an der Ausgabe oder beende die Rückgabe.",Market.Id,"info");  // ↳ Liefert ($"{back.Total()-back.Delivered} Stück…, falls PendingPurchase is {Carrier:-1…

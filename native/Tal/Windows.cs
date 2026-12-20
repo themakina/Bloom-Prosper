@@ -41,12 +41,51 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         }  // ↳ Ende der Preisprüfung.
         return smallerQuote;  // ↳ Die Freigabe erfolgt weiterhin über den normalen Marktverkauf.
     }  // ↳ Ende der Teilmengenprüfung.
+    sealed record ReleaseQuestion(Valley Farm,int Revision,int Day,string Panel,string ActionLabel,string AcceptLabel,TradeLoss Loss,Func<TradeLoss?> Check,Action Accepted);  // ↳ Ausschließlich ein flüchtiger Entwurf in der geöffneten Ansicht.
+    ReleaseQuestion? release;  // ↳ Ein früherer Klick ist kein allgemeiner Verzicht auf Vertragsware.
+    internal TradeLoss? PendingLoss=>release?.Loss;  // ↳ Bezieht sich auf die tatsächlich angezeigte Rückfrage.
+    internal bool KeepCargo(){  // ↳ Eine offene Rückfrage verwerfen, ohne das Gespräch oder die Mengenauswahl zu schließen.
+        if(release==null)return false;release=null;return true;  // ↳ Weder ein Auftrag noch eine Absage an den Kunden.
+    }  // ↳ Ende des Abbruchs.
+    void OfferAfterCheck(Trade offer,Action confirmed)=>ReleaseAfterCheck(  // ↳ Hausanfrage, Markt und persönliche Gebote verwenden dieselbe Kontrolle.
+        $"{offer.Units} × {Product(offer.K)} für {Euro.Show(offer.Price)}",()=>V.SaleLoss(offer),confirmed);  // ↳ Der schon angebotene Preis und die Ladung bleiben unverändert.
+    void ReleaseAfterCheck(string action,Func<TradeLoss?> check,Action confirmed,string accept="Trotz Lücke verkaufen"){  // ↳ Nur ein zusätzlicher Fehlbestand braucht eine zweite ausdrückliche Entscheidung.
+        if(release!=null)return;  // ↳ Ein Doppelklick auf den ursprünglichen Auftrag ist keine Freigabe.
+        if(check() is not {} risk){confirmed();return;}  // ↳ Bei freier Ware bleibt der gewohnte direkte Weg erhalten.
+        release=new(V,V.Revision,F.Day,App.Panel,action,accept,risk,check,confirmed);  // ↳ Eine einzelne Entscheidung genau an den gezeigten Hof und Auftrag binden.
+    }  // ↳ Ende der Freigabevorbereitung.
+    void CheckDispatch(string action,IEnumerable<int> units,Action confirmed){  // ↳ Tour, Lagerwechsel und Zutaten greifen auf dieselben freien Stücke zu.
+        if(V.Deal==null){confirmed();return;}  // ↳ Ohne Verpflichtung genügt die gewohnte Auftragsprüfung.
+        var chosenLots=units.ToArray();  // ↳ Je Einheit eine Kennung festhalten, auch bei mehreren Stücken derselben Charge.
+        ReleaseAfterCheck(action,()=>V.CargoLoss(chosenLots),confirmed,"Trotz Lücke beauftragen");  // ↳ Auch Umlagern und Kochen können die spätere Abholung verhindern.
+    }  // ↳ Ende der Auftragsprüfung.
+    void ReleaseCard(ReleaseQuestion ask){  // ↳ Die früheste durch den Verkauf verschlechterte Verpflichtung mit ihren wirklichen Bedingungen zeigen.
+        var risk=ask.Loss;var d=risk.Contract;  // ↳ Ein zweiter Betrieb derselben Ware darf nicht mit dem früheren verwechselt werden.
+        Modal(397,201,806,492,"Vor der Freigabe","Vertragsware abgeben?",false);  // ↳ Keine Bedienung der verdeckten Auswahl.
+        T(ask.ActionLabel,432,338,736,21,Ink,false,true);  // ↳ Verkauf und früher vereinbarte Abholung getrennt benennen.
+        T($"Tag {risk.Day} · {Valley.Content.Buyers[d.Buyer].Name} erwartet {d.Units} × {Product(d.K)}",432,382,736,19,Ink);  // ↳ Nennen des betroffenen Abends statt des ersten Vertrags.
+        T($"Lager bis dahin · {risk.Before} → {risk.After} Stück · {risk.Additional} zusätzlich fehlen",432,426,736,18,Rust,false,true);  // ↳ Der Vergleich enthält nur freie, dann noch haltbare Hausware.
+        T($"Abholung aus Lager · {risk.PreviousPickup} → {risk.ExpectedPickup} Stück · insgesamt fehlen {risk.Missing}",432,469,736,17,Ink);  // ↳ Auch eine volle oder anteilige Mindestabnahme wird berücksichtigt.
+        Hint($"Ohne Ersatz drohen bis zu {Euro.Show(d.Penalty)} Strafe an diesem Abend. Spätere Abende können ebenfalls betroffen sein. Künftige Ernten sind hier nicht eingerechnet.",432,508,736,Ink,17,24);  // ↳ Kein vorweggenommener Ausfall und keine zweite Strafe aus einem Plansaldo.
+        CancelButton(432,606,320,51,"Ware behalten",()=>KeepCargo());  // ↳ Menge und Kundenauswahl bleiben bestehen.
+        ConfirmButton(766,606,402,51,ask.AcceptLabel,()=>{  // ↳ Erst diese Handlung erlaubt das Übergehen der früheren Zusage.
+            if(!ReferenceEquals(release,ask))return;release=null;  // ↳ Eine Wiederholung des alten Tastendrucks bleibt ohne Wirkung.
+            if(ask.Farm!=V||ask.Day!=F.Day||ask.Panel!=App.Panel||ask.Revision!=V.Revision||ask.Check()!=ask.Loss){  // ↳ Veränderte Gefahr vor dem ersten Auftrag verwerfen.
+                RetrySaleNotice();return;  // ↳ Im Ursprungsfenster das aktualisierte Angebot prüfen.
+            }  // ↳ Ende der erneuten Prüfung.
+            ask.Accepted();  // ↳ Die ursprüngliche Fachprüfung von Preis, Charge, Weg und Rechten bleibt zusätzlich verbindlich.
+        },primary:true);  // ↳ Freigabe nur für diesen Auftrag.
+    }  // ↳ Ende der Einzelentscheidung.
     internal string ShopDealStock {get;private set;}="";  // ↳ Sichtbare Deckung der nächsten Abholung, ohne Buchung oder Reservierung.
     void ReviewShopDeal(bool contract){  // ↳ Preise, Kaufanfragen und Abholabende teilen sich den Rückweg in denselben Verkauf.
         var farm=V;int amount=App.Amount,stand=App.OfferId;var offerKey=askFor;string price=asking;  // ↳ Nur die Eingabe merken, kein Angebot übernehmen.
         var previous=detailReturn;int packs=purchaseCount;  // ↳ Auch der Rückweg zum Ernteplan und die Einkaufsmenge gehören zum geöffneten Handel.
         var selection=(chosen,grade,lotPage);  // ↳ Auch ein Beet ohne passende Charge ist eine bewusste Auswahl mit Güte −1.
-        if(contract){ShowOverview("deal");DealByEvening=true;}  // ↳ Der Vertrag führt weiterhin zu den einzelnen Abholabenden.
+        if(contract){  // ↳ Beim Sprung zuerst die tatsächlich durch den Verkauf gefährdete Abholung wählen.
+            var loss=checkedTrade is {} current&&current.K==chosen?V.SaleLoss(current):null;  // ↳ Ohne Verkaufsangebot weiterhin den ersten Termin dieser Ware zeigen.
+            ShowOverview("deal");SelectAgreement(loss?.Contract??V.ContractFor(chosen)??V.Deal);DealByEvening=true;  // ↳ Den betroffenen Betrieb statt des zuerst fälligen Vertrags wählen.
+            focusDeadline=loss?.Day??0;  // ↳ Auch die fünfte oder eine spätere Zeile gezielt aufschlagen.
+        }  // ↳ Der Vertrag führt weiterhin zu den einzelnen Abholabenden.
         else{dealView=false;App.Open("village");}  // ↳ Die Anfrage oder der Preisvergleich darf nicht den zuletzt gelesenen Vertrag öffnen.
         detailReturn=(farm,"Zum Handel",()=>{  // ↳ Die allgemeine Menüsteuerung verwirft den Rückweg bei einem anderen Ziel.
             if(V!=farm)return;  // ↳ Eine alte Schaltfläche darf keinen Entwurf auf einen anderen Hof übertragen.
@@ -64,7 +103,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         App.Tell("Die Deckung hat sich geändert. Prüfe Menge und Vertrag erneut.");  // ↳ Die Auswahl bleibt ohne Auftrag stehen.
     }  // ↳ Ende des Hinweises zur erneuten Prüfung.
     (int Next,int Gap,bool Partial,string Warning)? SaleImpact(Trade offer,bool refresh){  // ↳ Vergleicht nur die tatsächliche Verschlechterung durch diesen Verkauf.
-        if(V.Deal is not {} deal||deal.K!=offer.K||offer.Q<deal.Grade)return null;  // ↳ Eine unbeteiligte Ware löst keine Rückfrage aus.
+        if(V.ContractFor(offer.K) is not {} deal)return null;  // ↳ Eine unbeteiligte Ware löst keine Rückfrage aus.
         var risk=refresh?V.TradeDealRisk(offer,false):tradeRisk;  // ↳ Auch bei identischer Ladung können andere Chargen inzwischen fehlen.
         if(risk.Warning=="")return null;  // ↳ Ein weiter sicherer Verkauf bleibt direkt möglich.
         return (deal.Next,Math.Max(0,deal.Units-risk.After),deal.AllowPartial,risk.Warning);  // ↳ Frist, angezeigte Fehlmenge und Abholregel gehören zur Entscheidung.
@@ -156,7 +195,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(grade>=0&&groups.All(g=>g.Key!=(chosen,grade))&&groups.Count>0){chosen=groups[0].Key.K;grade=groups[0].Key.Q;}  // ↳ Bei fehlender Beetkultur keine andere Ware anbieten.
         ShopDealStock="";  // ↳ Nach Vertragsende bleibt kein Hinweis des vorherigen Besuchs stehen.
         int available=groups.Count>0&&grade>=0?V.FreeForSale(chosen,grade):0,limit=Math.Min(available,V.TransportLimit(App.Staff));  // ↳ Prüft die Menge vor den Rückwegen für leere und gebundene Ware.
-        if(limit==0&&V.Deal is {} inactive)ShopDeal(inactive,null);  // ↳ Ohne Angebot bleibt die Vertragsübersicht erreichbar.
+        if(limit==0&&(V.ContractFor(chosen)??V.Deal) is {} inactive)ShopDeal(inactive,null);  // ↳ Ohne Angebot bleibt die Vertragsübersicht erreichbar.
         lotPage=Math.Clamp(lotPage,0,Math.Max(0,(groups.Count-1)/5));  // ↳ Setzt lotPage auf den begrenzten Wert aus (lotPage,0,Math.Max(0,(groups.Count-1)/5))
         i=0;  // ↳ Setzt i auf 0
         foreach(var group in groups.Skip(lotPage*5).Take(5)){  // ↳ Verarbeitet jedes group aus groups.Skip(lotPage*5).Take(5)
@@ -263,7 +302,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         bool custom=stall!=null&&asking.Trim()!="";  // ↳ Initialisiert custom mit stall!=null&&asking.Trim()!=""
         bool valid=!custom||Euro.TryUnit(asking,out unit);  // ↳ Initialisiert valid mit !custom||Euro.TryUnit(asking,out unit)
         QuoteMarket(stall,valid,unit);  // ↳ Ruft QuoteMarket auf
-        if(V.Deal is {} contract)ShopDeal(contract,marketQuote??localQuote);  // ↳ Nutzt die freigabefähige Ladung auch bei einem reinen Hofstandsangebot.
+        if((V.ContractFor(chosen)??V.Deal) is {} contract)ShopDeal(contract,marketQuote??localQuote);  // ↳ Nutzt die freigabefähige Ladung auch bei einem reinen Hofstandsangebot.
         var bid=standBids.FirstOrDefault();  // ↳ Initialisiert bid mit den ersten Treffer oder den Standardwert aus standBids
         // Zwei Verkaufswege, eine Haupthandlung: das höhere Angebot führt, bei Gleichstand der Dorfmarkt.
         bool marketLeads=localQuote==null||marketQuote!=null&&marketQuote.Price>=localQuote.Price;  // ↳ Initialisiert marketLeads mit localQuote==null||marketQuote!…
@@ -380,10 +419,106 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(S.Journal.Count==0)T("Hier erscheinen deine ersten Ernten, Käufe und Verkäufe.",604,612,652,17,Fade);  // ↳ Zeichnet den Text „Hier erscheinen deine ersten Ernten, Käufe und Verkäufe.“, falls S.Journal.Count==0
         int n=0;foreach(string text in S.Journal.Take(6))T(text,604,610+25*n++,652,16,Fade);  // ↳ Initialisiert n mit 0
     }  // ↳ Ende von Ledger
+    ClosingStatement? finalReport;  // ↳ Beim Öffnen einmal aus dem eingefrorenen Hof berechnen.
+    int closingTab,closingPage;  // ↳ Bilanz und Chronik haben getrennte Bedienwege.
+    internal bool CloseStatement(){  // ↳ Escape und ein Wechsel des Spielstands schließen nur die Abschlussseite.
+        if(finalReport==null)return false;  // ↳ Bei den normalen Speicherplätzen ändert sich nichts.
+        finalReport=null;closingTab=closingPage=0;return true;  // ↳ Keine Daten der früheren Leitung im neuen Hof anzeigen.
+    }
+    void ShowStatement(ClosingStatement book){  // ↳ Diese Seite besitzt keinen schreibenden Fachbefehl.
+        TabButton(504,232,286,42,"Schlussbilanz",()=>closingTab=0,closingTab==0,size:18);  // ↳ Der letzte gebuchte Abend und die Restschuld.
+        TabButton(802,232,286,42,"Hofchronik",()=>closingTab=1,closingTab==1,size:18);  // ↳ Alle bis zum Aufgabeabend belegten Ereignisse.
+        if(closingTab==0){  // ↳ Kurze Zeilen halten auch lange Geldbeträge vollständig sichtbar.
+            void Entry(int y,string label,decimal? value){  // ↳ Fehlende Werte nie mit einer erfundenen Null ausweisen.
+                T(label,512,y,286,17,Ink);  // ↳ Die Bedeutung steht direkt neben dem Betrag.
+                T(value is decimal amount?Euro.Show(amount):"kein Tagesbeleg",800,y,284,17,Ink,false,false,true);  // ↳ Einheit und Vorzeichen bleiben Teil des Wertes.
+            }
+            var b=book.Balance;  // ↳ Bilanz mit denselben Buchwerten wie in der Hofkasse.
+            T($"Tag {book.Day} · seit Tag {book.Since} in Sanierung",512,311,564,20,Rust,false,true);  // ↳ Kein Datum aus dem unbespielten Folgetag übernehmen.
+            Entry(347,"Einnahmen des Tages",book.Revenue);  // ↳ Originalbeleg statt einer nachgerechneten Vorschau.
+            Entry(378,"Ausgaben des Tages",book.Expense);  // ↳ Gebuchte Ausgaben sind kein pauschaler Verlust.
+            Entry(409,"Kasse am Abend",book.Cash);  // ↳ Abschluss der letzten tatsächlich gespielten Periode.
+            Entry(451,"Vorräte und Kulturen",b.Supplies+b.Growing+b.Goods);  // ↳ Einsatzmittel, laufende Kulturen und fertige Ware.
+            Entry(482,"Anlagen zum Buchwert",b.Assets);  // ↳ Nach Wertminderung, ohne angenommene Verkäufe.
+            Entry(513,"Vermögen mit Kasse",b.Total);  // ↳ Grundlage des Eigenkapitals.
+            Entry(544,"Offene Kreditsumme",b.Debt);  // ↳ Der Kreditbetrag enthält keine künftigen Zinsen.
+            Entry(575,"Eigenkapital",b.Equity);  // ↳ Die Bilanz enthält den Kredit genau einmal.
+            Entry(617,"Zinsen zusätzlich offen",book.Interest);  // ↳ Gestundete Zinsen von den bilanzierten Schulden unterscheiden.
+            Entry(648,"Zu zahlen insgesamt",b.Debt+book.Interest);  // ↳ Dieselbe Summe wie in der letzten Warnung.
+        }else if(book.History.Count>0){  // ↳ Ohne geprüfte Ereignisse keine Einträge vortäuschen.
+            PageBar("Ereignisse",506,299,578,book.History.Count,closingPage,1,p=>closingPage=p);  // ↳ Im letzten Jahr beginnen und bis zur Gründung zurückblättern.
+            var line=book.History[closingPage];  // ↳ Ein Ereignis hat Platz für seinen Zusammenhang.
+            T($"Tag {line.Day} · Jahr {line.Year} · {line.Kind}",514,380,560,17,Green);  // ↳ Zeitpunkt des tatsächlichen Ereignisses.
+            Hint(line.Title,514,412,560,Ink,20,26);  // ↳ Titel unabhängig vom Beschreibungstext umbrechen.
+            Hint(line.Text,514,490,560,Fade,17,23);  // ↳ Keine neu erfundene Erklärung für das Hofende.
+        }else Hint("Für diesen Hof liegen keine Chronikeinträge vor.",514,373,556,Fade,18,24);  // ↳ Alte Spielstände ohne Chronik.
+        Button(508,681,580,46,"Zu den Speicherplätzen",()=>CloseStatement(),size:18);  // ↳ Laden oder einen neuen Hof anlegen, keine weitere Simulation.
+    }
     SeedInput seedPreview;  // ↳ Unveränderten Text bei der Anzeige nicht pro Bild neu berechnen
     internal string WorldSeedPreview=>seedPreview.Preview;  // ↳ Dieselbe Zahlenzeile für Vorschau und Bedienprobe
     internal string FarmWeatherText=>App.MustChoose?"":S.SeedWeather?"Wetter nach Welt-Seed":"Wetter nach Spielverlauf";  // ↳ Ohne aktiven Hof keine Regel der vorläufigen Welt ausgeben.
+    Attire? closetDraft,priorDress;  // ↳ Aktuelle Anprobe und Ausgangswahl getrennt halten
+    Agent? fittingOwner;  // ↳ Anprobe beim Wechsel der Person verwerfen
+    ModelPreview? fittingView;  // ↳ Eine von der Welt unabhängige Drehansicht verwenden
+    bool fittingRain;  // ↳ Regen nur in der Vorschau zuschalten
+    float fittingTurn;  // ↳ Den Blickwinkel beim Wechsel der Farbe erhalten
+    internal bool CloseCloset(){  // ↳ Temporäre Figur und Licht gemeinsam abbauen
+        if(closetDraft==null)return false;  // ↳ Außerhalb der Anprobe bleibt Escape unverändert
+        fittingView?.Close();fittingView=null;  // ↳ Den zusätzlichen Bildspeicher wieder freigeben
+        closetDraft=priorDress=null;fittingOwner=null;  // ↳ Keine Bezüge auf den vorigen Spielstand behalten
+        return true;  // ↳ Zurück zur Speicherplatzauswahl
+    }  // ↳ Keine Änderung an der gespeicherten Kombination
+    void BeginCloset(){  // ↳ Die aktive Garnitur als Ausgangspunkt zeigen
+        fittingOwner=V.Player;priorDress=V.Player.Clothes;  // ↳ Auch unveränderte ältere Spielstände akzeptieren
+        fittingTurn=0;fittingRain=F.Weather is "rain" or "snow";  // ↳ Mit den aktuellen Außenbedingungen beginnen
+        TryClothes(priorDress??Attire.First(S.Male));  // ↳ Den Entwurf erst beim Anziehen speichern
+    }  // ↳ Freiwillige Wahl ohne Besuchspflicht
+    void TryClothes(Attire outfit){  // ↳ Nur auf eine Eingabe hin neu zuschneiden
+        fittingView?.Close();closetDraft=outfit;  // ↳ Auch beim Fachwechsel beide Kombinationen bewahren
+        var doll=new Person();doll.Dress(S.Male,0,outfit);  // ↳ Die echte Garderobe und Körpergeometrie übernehmen
+        doll.FitSample(fittingRain,V.Player.MarksFor(outfit.Visiting));  // ↳ Flecken dem richtigen Fach entnehmen
+        fittingView=new ModelPreview(this,doll);fittingView.Turn(fittingTurn,.92f);  // ↳ Nur das angeforderte Bild rendern
+    }  // ↳ Das Modell auf dem Hof bleibt bis zur Bestätigung unverändert
+    void ClosetPanel(Attire choice){  // ↳ Die aktuell ausgewählte Garnitur wird angezogen
+        Modal(205,58,1190,782,"Hof   /   Figur","Garderobe");  // ↳ Vorschau und Wahl auf einer Seite halten
+        bool visit=choice.Visiting;var set=choice.Active;  // ↳ Das ausgewählte Fach bestimmt den Schnitt
+        string Marks(bool other)=>V.Player.MarksFor(other)==0?"sauber":"mit Erde";  // ↳ Den Zustand beider Garnituren kenntlich machen
+        ChoiceButton(246,176,300,47,"Arbeit · "+Marks(false),()=>TryClothes(choice with{Visiting=false}),!visit,control:"Arbeitskleidung");  // ↳ Arbeitslatz und eigene Flecken zeigen
+        ChoiceButton(558,176,300,47,"Freizeit · "+Marks(true),()=>TryClothes(choice with{Visiting=true}),visit,control:"Freizeitkleidung");  // ↳ Ein Besuch erlaubt beide Schnitte
+        void Change(Garb item)=>TryClothes(visit?choice with{Leisure=item}:choice with{Work=item});  // ↳ Das andere Fach unverändert lassen
+        void Row(int y,string label,int current,string[] options,Action<int> use){  // ↳ Direkte Wahl mit beschrifteten Tasten
+            T(label,247,y+29,139,18,Ink);  // ↳ Alle Farben auch ohne Farberkennung unterscheiden
+            float w=480f/options.Length;  // ↳ Die verfügbare Breite gleichmäßig verteilen
+            for(int i=0;i<options.Length;i++){  // ↳ Die Reihenfolge folgt den geprüften Modellvarianten
+                int k=i;  // ↳ Jeden Knopf fest an seinen Wert binden
+                ChoiceButton(385+i*w,y,w-6,43,options[i],()=>use(k),current==i,size:16,control:label+" "+options[i]);  // ↳ Wahl durch Text und Markierung erkennbar machen
+            }  // ↳ Sämtliche Varianten ohne Blättern erreichen
+        }  // ↳ Gemeinsame Bedienung für Figur und Kleidung
+        Row(240,"Hemd",set.Shirt,["Rot","Blau","Grün","Ocker","Lila","Wein"],i=>Change(set with{Shirt=i}));  // ↳ Farbe des Hemds unter der Jacke
+        Row(295,"Hose",set.Pants,["Jeans","Erde","Moos"],i=>Change(set with{Pants=i}));  // ↳ Farbe der Hose mit passenden Nähten
+        Row(350,"Regenjacke",set.Oilskin,["Gelb","Grün","Blau","Kupfer"],i=>Change(set with{Oilskin=i}));  // ↳ Ölzeug bei Regen und Schnee
+        Row(405,"Kopf",set.Hat,["Kappe","Ohne","Mütze"],i=>Change(set with{Hat=i}));  // ↳ Das Haar ohne Kopfbedeckung prüfen
+        T("Für beide Garnituren",247,487,610,21,Green,false,true);  // ↳ Gemeinsame Körpermerkmale klar abgrenzen
+        Row(504,"Schultern",choice.Frame,["Schmal","Breit"],i=>TryClothes(choice with{Frame=i}));  // ↳ Das Gesicht unverändert lassen
+        Row(559,"Hautton",choice.Skin,["Pfirsich","Honig","Bronze","Kastanie"],i=>TryClothes(choice with{Skin=i}));  // ↳ Den Teint unabhängig vom Stoff wählen
+        Row(614,"Frisur",choice.Style,["Kurz","Zopf","Locken"],i=>TryClothes(choice with{Style=i}));  // ↳ Die Frisur für beide Schnitte festlegen
+        Row(669,"Haarfarbe",choice.Hair,["Braun","Schwarz","Gold","Silber"],i=>TryClothes(choice with{Hair=i}));  // ↳ Auch die Brauen einfärben
+        Box(888,176,470,335,new("e2eae3"),13);  // ↳ Heller ruhiger Grund hinter dem Modell
+        DrawTextureRect(fittingView!.Picture,new(888,176,470,335),false);  // ↳ Richtige Proportionen des Vorschaubildes erhalten
+        void Turn(float step){fittingTurn+=step;fittingView.Turn(step);}  // ↳ Kleidung auch von hinten betrachten
+        Button(888,524,94,44,"‹",()=>Turn(-.6f),control:"Anprobe links");  // ↳ Den Blick nach links drehen
+        ChoiceButton(994,524,256,44,"Regen zeigen",()=>{fittingRain=!fittingRain;TryClothes(choice);},fittingRain);  // ↳ Die Jacke auch bei Sonne prüfen
+        Button(1262,524,96,44,"›",()=>Turn(.6f),control:"Anprobe rechts");  // ↳ Den Blick nach rechts drehen
+        Hint("Bei Regen und Schnee trägst du draußen die gewählte Jacke. Am Morgen sind beide Garnituren sauber. Du kannst in beiden arbeiten und zu Besuch gehen.",892,600,455,Ink,18,25);  // ↳ Wetter und Dauer der Spuren erklären
+        CancelButton(246,748,242,50,"Verwerfen",()=>CloseCloset());  // ↳ Die Figur auf dem Hof nicht ändern
+        T("Beide Garnituren merken · kostenlos",504,780,460,17,Fade,true);  // ↳ Kosten und Umfang verdeutlichen
+        ConfirmButton(978,748,380,50,visit?"Freizeitkleidung anziehen":"Arbeitskleidung anziehen",()=>{  // ↳ Die aktiv gewählte Garnitur übernehmen
+            if(fittingOwner==null||closetDraft!=choice||!App.Act(V.Wear(fittingOwner,priorDress,choice)))return;  // ↳ Nur den angezeigten Entwurf übernehmen
+            App.World.Redress(V);App.World.Display(V,0,false);App.Open("");  // ↳ Die laufende Tätigkeit mit neuer Kleidung fortsetzen
+        },primary:true,control:"Anziehen");  // ↳ Zurück zum Hof
+    }  // ↳ Die übrigen Hofdaten bleiben unverändert
     void Profiles(){  // ↳ Definiert die Aktion Profiles
+        if(closetDraft!=null){ClosetPanel(closetDraft);return;}  // ↳ Die offene Anprobe belegt eine eigene Seite
         App.Field.Position=CentreOffset+new Vector2(628,350);  // ↳ Setzt App.Field.Position auf CentreOffset+new Vector2(628,350)
         App.Seed.Position=CentreOffset+new Vector2(628,451);  // ↳ Setzt App.Seed.Position auf CentreOffset+new Vector2(628,451)
         Modal(468,122,664,636,"Bloom & Prosper   /   Speicherplätze",App.Field.Visible?(App.Creating?"Neues Spiel":"Figur anpassen"):V.FarmClosed?"Der Hof ist aufgegeben":"Deine Spielstände",!App.MustChoose&&!V.FarmClosed);  // ↳ Ruft Modal auf
@@ -455,6 +590,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             RiskButton(791,610,298,54,"Dauerhaft löschen",App.DeleteSlot,true);  // ↳ Ruft RiskButton auf
             return;  // ↳ Beendet den Aufruf
         }  // ↳ Ende von Bedingung App.RemovePrompt
+        if(V.FarmClosed&&finalReport is {} report){ShowStatement(report);return;}  // ↳ Der Abschluss bleibt ein Teil der gesperrten Spielstandsauswahl.
         // Bei der Platzwahl führt genau ein Platz: der erste belegte, sonst der erste freie.
         // Im laufenden Spiel ist „Jetzt speichern“ die Haupthandlung.
         int lead=0;  // ↳ Initialisiert lead mit 0
@@ -477,16 +613,22 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             }else{  // ↳ Ende von Bedingung exists
                 Button(776,y+17,142,48,"Neues Spiel",()=>App.Personal(true,i),i==lead);  // ↳ Bietet „Neues Spiel“ als Aktion an
                 Button(926,y+17,159,48,"Hier weiterspielen",()=>App.CopyTo(i),  // ↳ Bietet „Hier weiterspielen“ als Aktion an
-                    blocked:(!App.MustChoose)?null:"Wähle zuerst einen Spielstand oder lege einen neuen Hof an.",size:16,control:"Kopie "+i);  // ↳ Übergibt (!App.MustChoose)?null:"Wähle zuerst einen…
+                    blocked:V.FarmClosed?"Dieser Hof ist abgeschlossen.":!App.MustChoose?null:"Wähle zuerst einen Spielstand oder lege einen neuen Hof an.",size:16,control:"Kopie "+i);  // ↳ Übergibt (!App.MustChoose)?null:"Wähle zuerst einen…
             }  // ↳ Ende von Alternativzweig
         }  // ↳ Ende von Zählschleife
         if(!App.MustChoose){  // ↳ Die Angaben gelten für den geöffneten Hof, nicht für die anderen Speicherplätze.
             T($"Dein Hof   ·   {AreaText(FarmArea)}     /     Welt-Seed   {S.Seed}",508,548,580,18,Fade);  // ↳ Lässt unter der Weltzahl Platz für die gespeicherte Wetterregel.
             T(FarmWeatherText,508,579,580,17,Fade);  // ↳ Zeigt auch bei älteren Höfen den Einfluss des Spielverlaufs.
         }  // ↳ Ende der Angaben zum aktiven Hof.
-        Button(505,600,283,50,"Figur anpassen",()=>App.Personal(false,App.Slot),  // ↳ Bietet „Figur anpassen“ als Aktion an
+        if(V.FarmClosed){  // ↳ Geschlossene Höfe können betrachtet, aber nicht mehr umgestaltet werden.
+            Button(505,600,584,50,"Bilanz und Chronik",()=>{closingTab=closingPage=0;finalReport=V.FinalStatement();},primary:true,size:19,advice:"Zeige den Abschluss und die belegten Ereignisse dieses Hofs.");  // ↳ Aus dem eingefrorenen Zustand lesen.
+            T("Wähle einen Spielstand oder starte auf einem freien Platz.",507,694,580,16,Fade);  // ↳ Die drei Platzzeilen bleiben bedienbar.
+            return;  // ↳ Änderungen der Figur und Kopieren als laufender Hof entfallen.
+        }
+        Button(505,600,193,50,"Figur anpassen",()=>App.Personal(false,App.Slot),  // ↳ Bietet „Figur anpassen“ als Aktion an
             blocked:(!App.MustChoose)?null:"Wähle zuerst einen Spielstand oder lege einen neuen Hof an.");  // ↳ Übergibt (!App.MustChoose)?null:"Wähle zuerst einen…
-        Button(804,600,286,50,"Jetzt speichern",()=>App.Save(),  // ↳ Bietet „Jetzt speichern“ als Aktion an
+        Button(706,600,183,50,"Garderobe",BeginCloset,blocked:App.MustChoose?"Wähle zuerst einen Spielstand oder lege einen neuen Hof an.":null);  // ↳ Beide Garnituren im aktiven Hof erreichen
+        Button(897,600,193,50,"Jetzt speichern",()=>App.Save(),  // ↳ Bietet „Jetzt speichern“ als Aktion an
             blocked:(!App.MustChoose)?null:"Wähle zuerst einen Spielstand oder lege einen neuen Hof an.",primary:true);  // ↳ Übergibt (!App.MustChoose)?null:"Wähle zuerst einen…
         Button(505,664,283,48,"Schaugarten testen",()=>App.PreviewGarden(),control:"Schaugarten");  // ↳ Startet immer bei der bisherigen Landhausvorschau.
         T("Freiwillig auf einem freien Platz",804,693,289,17,Fade);  // ↳ Zeichnet den Text „Freiwillig auf einem freien Platz“

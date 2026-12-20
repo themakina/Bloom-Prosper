@@ -13,7 +13,7 @@ internal static class BalanceTrials  // ↳ Definiert die Klasse BalanceTrials
     public sealed record Pace(uint Seed,int FirstSale,decimal Week1,decimal Week2,decimal Season1,decimal Season2,  // ↳ Definiert den Datensatz Pace
         int Upgrade,int Beds,int Harvests,int Sold,int Lost,int Stalled,decimal Minimum,decimal End,decimal WorkMinutes,int LatestEnd,int WeatherLost,int Parcels=0,decimal LandSpent=0,int AllLand=0,int Units=0,long Neighbours=0,int Revised=0,int GoalsDone=0,int AllGoals=0,int Idle=0,decimal Unspent=0,  // ↳ Bewahrt halbe Arbeitsminuten beim Vergleich mehrerer Höfe.
         decimal[]? Turnover=null,int Spoiled=0,int Glass=0,int Points=0,int Rank=0,decimal GlassSpent=0,  // ↳ Behält die bisherigen Kennzahlen der Ausbauprobe bei.
-        int Stock=0,int PartSales=0,int PartUnits=0,decimal PartRevenue=0);  // ↳ Erfasst den Restbestand sowie Zahl, Menge und Umsatz der Teilverkäufe.
+        int Stock=0,int PartSales=0,int PartUnits=0,decimal PartRevenue=0,int GlassYear1=0,int GlassYear2=0);  // ↳ Erfasst Restbestand, Teilverkäufe und die Häuser am Ende des ersten und zweiten Jahres.
 
     // World decisions in the mode "Täglich automatisch" (Bloom Economy, World, Dynamics). world 1: the core decides
     // every morning, as without a model. world 2: a stand-in for a local model that picks against the player wherever
@@ -56,9 +56,9 @@ internal static class BalanceTrials  // ↳ Definiert die Klasse BalanceTrials
             for(int i=0;i<3600;i++){  // ↳ Wiederholt den Schritt, solange i<3600
                 var c=new Cell(i%60-30,i/60-30);  // ↳ Initialisiert c mit ein neues Objekt vom Typ Cell
                 if(!v.CheckSite(new Site(0,kind,c,0,0)).Ok)continue;  // ↳ Prüft die Fläche ohne Buchung.
-                decimal before=v.F.Money;  // ↳ Erfasst die Kasse vor dem Bau.
+                decimal before=v.F.Money,price=v.NextPrice(kind);  // ↳ Erfasst die Kasse und den Preis samt Baugebühr vor dem Bau.
                 if(!v.Build(kind,c).Ok)continue;  // ↳ Nur tatsächlich errichtete Gebäude zählen.
-                Require(before-v.F.Money==Spec.All[kind].Price&&v.F.Money>=40,"Baukosten und Rücklage "+kind);  // ↳ Prüft Ausgaben und Restkasse getrennt.
+                Require(before-v.F.Money==price&&v.F.Money>=40,"Baukosten und Rücklage "+kind);  // ↳ Prüft Ausgaben und Restkasse getrennt.
                 if(kind=="glass"&&glass){  // ↳ Verknüpft die Kosten mit dem wirklich errichteten Gewächshaus.
                     houses.Add(v.At(c)!.Id);glassSpent+=before-v.F.Money;  // ↳ Erfasst die konkrete Fläche und ihre Zahlung.
                 }  // ↳ Ende der Gebäudebuchung.
@@ -103,6 +103,7 @@ internal static class BalanceTrials  // ↳ Definiert die Klasse BalanceTrials
         int weather=0,lastLoss=0;  // ↳ Legt weather, lastLoss vom Typ int an
         int LossNow()=>(v.S.Dry?.Lost??0)+(v.S.Wet?.Lost??0)+(v.S.Frost?.Lost??0);  // ↳ Definiert die lokale Funktion LossNow
         var turnover=new decimal[(days+55)/56];  // ↳ Ordnet den Umsatz auch für angebrochene Jahre zu.
+        int glassYear1=0,glassYear2=0;  // ↳ Häuser am Ende des ersten und zweiten Spieljahres.
         int seasonHarvest=0,seasonSpoiled=0,spoiledBefore=0,today=0;  // ↳ Vergleicht Verderb und tatsächliche Ernte je Jahreszeit.
         void Tend(Cell pos,int id,int i,List<string> ranked){  // ↳ Pflegt Freiland und Gewächshaus mit derselben Arbeitsfolge.
             if(meter!=null&&v.F.Day!=today)return;  // ↳ Nach automatischem Tageswechsel erst den nächsten Tag planen.
@@ -188,11 +189,11 @@ internal static class BalanceTrials  // ↳ Definiert die Klasse BalanceTrials
             if(grow&&v.F.Day==day){  // ↳ Führt den Zweig aus, wenn grow&&v.F.Day==day
                 if(v.F.Up["bag"]==0&&v.F.Money>=Valley.BasketCost+40&&v.Upgrade().Ok){goalsDone++;boughtThisSeason++;}  // ↳ Führt den Zweig aus, wenn v.F.Up["bag"]==0&&v.F.Money>=Valley…
                 foreach(var kind in GoalKinds){  // ↳ Verarbeitet jedes kind aus GoalKinds
-                    if(built.Contains(kind)||v.F.Money<Spec.All[kind].Price+40)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls built.Contains(kind)||v.F.Money<Spec.All…
+                    if(built.Contains(kind)||v.F.Money<v.NextPrice(kind)+40)continue;  // ↳ Überspringt eine Bauart, die schon steht oder deren Preis samt Baugebühr und Rücklage fehlt.
                     if(Place(kind)){built.Add(kind);goalsDone++;boughtThisSeason++;}  // ↳ Führt den Zweig aus, wenn Place(kind)
                 }  // ↳ Ende von Schleife über GoalKinds
                 if(glass&&built.Contains("glass")&&soldOut&&houses.Count<GlassGoal&&boughtThisSeason==0&&  // ↳ Prüft die vorige Jahreszeit und begrenzt zusätzliche Bauten.
-                   v.F.Money>=Spec.All["glass"].Price+40&&Place("glass")){  // ↳ Nach dem Bau müssen mindestens vierzig Euro verfügbar bleiben.
+                   v.F.Money>=v.NextPrice("glass")+40&&Place("glass")){  // ↳ Nach dem Bau samt Baugebühr müssen mindestens vierzig Euro verfügbar bleiben.
                     goalsDone++;boughtThisSeason++;  // ↳ Erfasst das zusätzliche Haus und dessen Ausbauziel.
                 }  // ↳ Ende der Erweiterung.
                 if(allGoals==0&&OpenGoals()==0)allGoals=day;  // ↳ Setzt allGoals auf day, falls allGoals==0&&OpenGoals()==0
@@ -201,6 +202,7 @@ internal static class BalanceTrials  // ↳ Definiert die Klasse BalanceTrials
             // Clock time the plain player is done with the day (7:00 = 420 minutes).
             used.Add((int)Math.Round(v.F.Minutes));  // ↳ Ergänzt (int)Math.Round(v.F.Minutes) in used
             turnover[(day-1)/56]+=v.F.Log.Gain;  // ↳ Ordnet die Einnahmen dem laufenden Spieljahr zu.
+            if(day==56)glassYear1=houses.Count;if(day==112)glassYear2=houses.Count;  // ↳ Hält fest, wie schnell die Ausbauprobe Häuser baut.
             Require(v.Finish().Ok,"Tagesabschluss");  // ↳ Prüft „Tagesabschluss“
             meter?.Closed();  // ↳ Erst nach Verderb, Buchung und Verarbeitung auswerten.
             // The core has booked its morning decisions. A model may revise each of them once.
@@ -230,7 +232,7 @@ internal static class BalanceTrials  // ↳ Definiert die Klasse BalanceTrials
         return new(seed,firstSale,w1,w2,s1,s2,upgrade,beds.Count,harvests,sold,v.S.Flow?.Lost??0,stalled,minimum,v.F.Money,  // ↳ Liefert eine neue Instanz mit (seed,firstSale,w1,w2,s1,s2,upgrade,beds…
             order.Length==0?0:Measures.MedianOfSorted(order.Select(x=>(decimal)x).ToArray())-420,order.Length==0?0:order[^1],weather,parcels,landSpent,allLand,  // ↳ Ermittelt die mittlere Arbeitsdauer ab sieben Uhr und den spätesten Feierabend getrennt.
             v.Diary.Picks.Values.Sum(x=>x.Units),v.Neighbours.Sum(f=>f.Units),revised,goalsDone+parcels,allGoals,idle,v.F.Money,  // ↳ Verknüpft die Erntemengen mit dem erreichten Ausbau.
-            turnover,v.S.Spoiled,houses.Count,fame.Points,fame.Rank,glassSpent,v.Stock,partSales,partUnits,partRevenue);  // ↳ Übernimmt die Messwerte für den Vergleich der Varianten.
+            turnover,v.S.Spoiled,houses.Count,fame.Points,fame.Rank,glassSpent,v.Stock,partSales,partUnits,partRevenue,glassYear1,glassYear2);  // ↳ Übernimmt die Messwerte für den Vergleich der Varianten.
     }  // ↳ Ende von Play
 
     // Variants change only the starting state of the probe, never the game rules.
@@ -513,9 +515,13 @@ internal static class BalanceTrials  // ↳ Definiert die Klasse BalanceTrials
     }  // ↳ Ende der Teilmengenprobe.
     public static void Run(int worlds,int days){  // ↳ Definiert die Aktion Run
         foreach(var (name,setup,expand,careless,world) in Variants)Run(worlds,days,name,setup,expand,careless,world);  // ↳ Setzt Run fort
+        RunGrowth(worlds,days);  // ↳ Wachstum und Ausbau wie in --balance-ausbau.
+    }  // ↳ Ende von Run
+    // Nur die beiden Varianten mit Zielen ab dem zweiten Jahr (Wachstum und Ausbau), etwa für Gäste im Tal (BP-094.13).
+    public static void RunGrowth(int worlds,int days){  // ↳ Kürzerer Messlauf mit denselben Startwerten wie --balance.
         Run(worlds,days,"Wachstum",null,true,false,0,true);  // ↳ Ruft Run auf
         Run(worlds,days,"Ausbau",null,true,false,0,true,true);  // ↳ Misst zusätzlich die Nutzung eigener Gewächshäuser.
-    }  // ↳ Ende von Run
+    }  // ↳ Ende von RunGrowth
     static void Run(int worlds,int days,string variant,Action<Valley>? setup,bool expand,bool careless,int world,bool grow=false,bool glass=false){  // ↳ Führt jede Variante mit denselben Startwerten aus.
         var all=new List<Pace>();  // ↳ Initialisiert all mit ein neues Objekt vom Typ List<Pace>
         for(int s=0;s<worlds;s++){  // ↳ Wiederholt den Schritt, solange s<worlds
@@ -528,7 +534,7 @@ internal static class BalanceTrials  // ↳ Definiert die Klasse BalanceTrials
             (world>0?$" · Nachbarlieferungen {Median(all.Select(p=>(decimal)p.Neighbours))} Stück · Modell änderte {Median(all.Select(p=>(decimal)p.Revised))} Entscheidungen":"")+  // ↳ Ergänzt die Argumente von Console.WriteLine
             (grow?$" · Ziele erreicht {Median(all.Select(p=>(decimal)p.GoalsDone))} · alle Ziele Tag {Median(all.Select(p=>(decimal)(p.AllGoals==0?days+1:p.AllGoals)))} · Jahreszeiten ohne Ziel {Median(all.Select(p=>(decimal)p.Idle))} von {days/14} · Kasse ohne Verwendung {Median(all.Select(p=>p.Unspent))} €"+  // ↳ Fasst Investitionen und Leerlauf zusammen.
                 $" · Umsatz je Jahr {string.Join(" / ",Enumerable.Range(0,(days+55)/56).Select(y=>Median(all.Select(p=>p.Turnover![y]))+" €"))} · verdorben {Median(all.Select(p=>(decimal)p.Spoiled))} Stück · Ansehen {Median(all.Select(p=>(decimal)p.Points))} (Rang {Median(all.Select(p=>(decimal)p.Rank+1))})":"")+  // ↳ Vergleicht Umsatz, Verluste und Ansehen der Höfe.
-            (glass?$" · Gewächshäuser {Median(all.Select(p=>(decimal)p.Glass))} (höchstens {all.Max(p=>p.Glass)}) · Baukosten {Median(all.Select(p=>p.GlassSpent))} €":"")+  // ↳ Zeigt die bewirtschafteten Häuser und deren Baukosten.
+            (glass?$" · Gewächshäuser {Median(all.Select(p=>(decimal)p.Glass))} (höchstens {all.Max(p=>p.Glass)}) · nach Jahr 1 und 2 {Median(all.Select(p=>(decimal)p.GlassYear1))} und {Median(all.Select(p=>(decimal)p.GlassYear2))} · Baukosten {Median(all.Select(p=>p.GlassSpent))} €":"")+  // ↳ Zeigt die bewirtschafteten Häuser, ihr Bautempo und ihre Baukosten samt Gebühr.
             (expand?$" · Parzellen {Median(all.Select(p=>(decimal)p.Parcels))} für {Median(all.Select(p=>p.LandSpent))} € · alle gekauft Tag {Median(all.Select(p=>(decimal)(p.AllLand==0?days+1:p.AllLand)))}":""));  // ↳ Ergänzt die Argumente von Console.WriteLine
     }  // ↳ Ende von Run
 }  // ↳ Ende von BalanceTrials

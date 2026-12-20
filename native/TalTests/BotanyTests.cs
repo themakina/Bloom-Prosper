@@ -60,7 +60,7 @@ static class BotanyTests  // ↳ Definiert die Klasse BotanyTests
         Check(Hit("Lauchzwiebel","FL-213")&&Hit("Lauchzwiebel","FL-222")&&Hit("Rucola","FL-255")&&Hit("Rucola","FL-260"),"Mehrdeutige Handelsnamen");  // ↳ Hält beide möglichen Arten unter jedem Handelsnamen auffindbar.
         Check(Hit("Waldknoblauch","FL-012")&&Hit("Inkapflaume","FL-233")&&Hit("Gypsophila elegans","FL-337")&&Hit("Chenopodium foliosum","FL-338"),"Weitere Suchnamen");  // ↳ Prüft die Suche über alte und neue Einträge hinweg.
         var v=Valley.Create(61);  // ↳ Initialisiert v mit Valley.Create(61)
-        Check(v.F.Seeds.Count==30&&v.F.Seeds.Values.Sum()==6&&v.F.Money==32&&v.Stock==0&&v.F.Tiles.Count==0&&  // ↳ Prüft „Handstart“
+        Check(v.F.Seeds.Count==35&&v.F.Seeds.Values.Sum()==6&&v.F.Money==32&&v.Stock==0&&v.F.Tiles.Count==0&&  // ↳ Prüft „Handstart“
             v.Diary.Picks.Count==0&&!Data.Book.Crop("pea")&&v.S.Sites.Count(s=>s.Owner==0)==2,"Handstart");  // ↳ Verknüpft die Teilausdrücke mit ==
         foreach(var e in all.Where(x=>!a.ByName.ContainsKey(x.Id)))  // ↳ Verarbeitet jedes e aus all.Where(x=>!a.ByName.ContainsKey(x.Id))
             Check(!v.Buy(e.Id).Ok&&!v.Buy(e.Name).Ok&&!v.Order("sow",new(0,0),e.Id).Ok,"keine Lizenz durch Lexikon");  // ↳ Prüft „keine Lizenz durch Lexikon“
@@ -199,7 +199,37 @@ static class BotanyTests  // ↳ Definiert die Klasse BotanyTests
         Check(v.Outlook(outside,"basil",0).Cold&&!v.Outlook(glass,"basil",0).Cold,"Schutz");  // ↳ Prüft „Schutz“
         Console.WriteLine("OK Standort · Sommerschutz, Qualität, Wurzelkonkurrenz, Abstand, Option und Winter unter Glas");  // ↳ Gibt "OK Standort · Sommerschutz,… aus
     }  // ↳ Ende von Exposure
-    public static void Run(){  // ↳ Definiert die Aktion Run
+    static void GlassVisit(){  // ↳ Leeres Haus und bepflanzter Gang müssen dieselbe sichere Strecke erlauben.
+        foreach(int turn in new[]{0,1}){  // ↳ Süd- und Westzugang im selben Gelände.
+            var v=Valley.Create(263);v.F.Money=500;  // ↳ Kein Zufall in der Ausgangslage.
+            Ok(v.Build("glass",new(4,4),turn));int id=v.S.Sites.Single(b=>b.Kind=="glass").Id;  // ↳ Das echte Gebäude liefert die Zugangszelle.
+            Site House()=>v.By(id)!;  // ↳ Auch nach dem Laden immer das aktuelle Haus abfragen.
+            decimal money=v.F.Money,water=v.S.Water.Total;  // ↳ Der reine Besuch hat keinen Warenwert.
+            Check(!v.VisitGlass(House(),0).Ok&&!v.VisitGlass(House(),321).Ok&&!v.Busy,"Rückwand und Ausgang ohne Besuch");  // ↳ Keine falsche Belegung.
+            Ok(v.VisitGlass(House(),314));  // ↳ Zentimetergenaues Ziel hinter der Tür.
+            Check(!v.VisitGlass(House(),314).Ok&&!v.Order("walk",v.Home.Door).Ok,"Keine doppelten Wege");  // ↳ Solange die Figur innen ist, muss der Ausgang zuerst frei sein.
+            for(int i=0;i<700&&v.Player.Work==0;i++)v.Advance(.05);  // ↳ Bis zum Anfang des Antritts laufen.
+            Check(v.Player.Work>0&&v.Player.At==House().Door,"Der Weg führt durch die Tür");  // ↳ Kein Sprung aus dem Hof.
+            v=Reload(v);double first=v.S.Distance-v.Player.Work;  // ↳ Auf der Schwelle speichern und den Innenweg getrennt bilanzieren.
+            double far=Valley.AisleDistance(House(),314),near=Valley.AisleDistance(House(),61);  // ↳ Außenweg und gemeinsames gerades Gangstück.
+            for(int i=0;i<60;i++)v.Advance(.1);  // ↳ Am Ziel bleibt die Figur auch ohne neue Eingabe stehen.
+            Check(v.Player.Work==far&&v.AisleTarget(id)==314&&!v.Dismantle(id).Ok,"Aufenthalt sperrt den Abbau");  // ↳ Auch im leeren Haus.
+            v=Reload(v);double atRest=v.S.Distance;v.Advance(.2);  // ↳ Am Ziel darf die Wegsumme nicht weiterlaufen.
+            Check(v.S.Distance==atRest,"Stillstand zählt keine Schritte");  // ↳ Eine Pause beeinflusst weder Preis noch Standort.
+            var bad=Reload(v);bad.Player.Jobs[0]=bad.Player.Jobs[0] with{Units=321};  // ↳ Gefälschtes Ziel hinter den Tischen.
+            bool blocked=false;try{SnapshotRules.Validate(bad.S,loading:true);}catch(InvalidDataException){blocked=true;}  // ↳ Gegenprobe muss am Zustand scheitern.
+            Check(blocked,"Unzulässiges Ziel geladen");  // ↳ Den gültigen Hof weiterverwenden.
+            Ok(v.VisitGlass(House(),61));for(int i=0;i<40;i++)v.Advance(.1);  // ↳ Innerhalb des Gangs zurück zum vorderen Arbeitstisch.
+            Check(v.Player.Work==near&&v.Player.Jobs.Count==1,"Ein gemeinsamer Weg bei Zielwechsel");  // ↳ Kein Neustart vor der Tür.
+            v.Cancel();v.Advance(.1);v=Reload(v);  // ↳ Auch ein Abbruch verlässt den Gang über den Eingang.
+            Check(v.AisleTarget(id)==0&&v.Player.Work>0,"Rückweg nach Laden");Done(v);  // ↳ Gehen bis zur ursprünglichen Zugangszelle.
+            Check(v.Player.At==House().Door&&Math.Abs(v.S.Distance-first-2*far)<1e-6&&v.F.Money==money&&v.S.Water.Total==water,"Strecke und Bilanz");  // ↳ Kein kostenloser Sprung und keine Pflege.
+            Ok(v.VisitGlass(House(),100));Ok(v.VisitGlass(House(),0));Check(!v.Busy,"Abbruch vor dem Eintritt");  // ↳ Keine Reservierung am Ziel.
+        }  // ↳ Erst nach beiden Drehrichtungen bestätigen.
+        Console.WriteLine("OK MITTELGANG · zwei Hausrichtungen, 314 und 61 cm, Stillstand, Rückweg und Abbruch, falsches Ziel, Laufmeter und drei Ladephasen");  // ↳ Eigene Kernprobe für BP-021.07.
+    }
+    public static void Run(){
+        GlassVisit();  // ↳ Zugang ohne Gießauftrag prüfen.
         Index();  // ↳ Ruft Index auf
         foreach(var p in Valley.Atlas.Profiles.Values.Where(p=>p.Added)){  // ↳ Verarbeitet jedes p aus Valley.Atlas.Profiles.Values.Where(p=>p…
             foreach(int d in new[]{-2,-1,0,1})Round(p,d);  // ↳ Verarbeitet jedes d aus new[]{-2,-1,0,1}

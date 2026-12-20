@@ -38,6 +38,7 @@ static class WaterBookTests  // ↳ Definiert die Klasse WaterBookTests
     }  // ↳ Ende von Sample
     public static void Run(){  // ↳ Definiert die Aktion Run
         PumpSafeguards();  // ↳ Die unabhängige Anschlussprüfung vor den bisherigen Wasserproben ausführen.
+        LogisticsTests.FilterNight();  // ↳ Den Tagesverbrauch mit der tatsächlichen Kühlung derselben Nacht vergleichen.
         Mix();Transport();Control();Effects();Cycles();  // ↳ Ruft Mix auf
     }  // ↳ Ende von Run
     static void PumpSafeguards(){  // ↳ Sichert die Verbindung und ihren Rückbau unabhängig vom Wasserbedarf einzelner Beete.

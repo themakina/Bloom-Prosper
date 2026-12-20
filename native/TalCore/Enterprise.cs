@@ -397,7 +397,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 else Capitalise(account,"ausstattung","",cost);  // ↳ Führt den Alternativzweig aus
                 break;  // ↳ Verlässt den aktuellen Fall oder die Schleife
             case "Ausrüstung" or "Ausbau":  // ↳ Ergänzt die Deklaration von Fallunterscheidung für account
-                Capitalise(account,"geraet",item switch{"bag"=>"Erntekorb","barrow"=>"Schubkarre","rod"=>"Angel","station"=>"Wetterstation","aerator"=>"Teichbelüfter","deicer"=>"Eisfreihalter",_=>KitchenToolName(item)??"Ausrüstung"},cost,  // ↳ Korb, Karre, Angel, Wetterstation, Teichgeräte und Küchenzubehör erscheinen mit eigenem Namen unter den Anlagen.
+                Capitalise(account,"geraet",item switch{"bag"=>"Erntekorb","barrow"=>"Schubkarre","rod"=>"Angel","station"=>"Wetterstation","aerator"=>"Teichbelüfter","deicer"=>"Eisfreihalter","vent"=>"Fensteröffner","shade"=>"Schattiergewebe",  // ↳ Korb, Karre, Angel, Wetterstation, Teichgeräte, Glasgeräte und Küchenzubehör erscheinen mit eigenem Namen unter den Anlagen.
+                    "sieve"=>"Durchwurfsieb","worms"=>"Wurmkiste",_=>KitchenToolName(item)??"Ausrüstung"},cost,  // ↳ Sieb und Wurmkiste der Kompostecke (BP-048.05, BP-048.03) ebenso.
                     item is "aerator" or "deicer"?paySite:0);  // ↳ Teichgeräte gehören zum Teich und gehen beim Abbau mit ab.
                 break;  // ↳ Verlässt den aktuellen Fall oder die Schleife
             case "Grundstücke":Capitalise(account,"land","Grundstück",cost);break;  // ↳ Behandelt den Wert "Grundstücke"
@@ -559,6 +560,9 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             case "fish_give":  // ↳ Behandelt den Wert "fish_give"
                 if(result.Ok)ScrapCentre(j.Id);  // ↳ Ruft ScrapCentre mit j.Id auf, falls result.Ok
                 break;  // ↳ Verlässt den aktuellen Fall oder die Schleife
+            case "uproot":  // ↳ Kultur entfernen: Saat, Kompost und Lohn der gerodeten Kultur sind sofort ihr Verlust.
+                if(result.Ok)ScrapCentre(j.Id);  // ↳ Wie in der Nacht, nur sofort; eine neue Aussaat am selben Tag beginnt mit leerer Kostenstelle.
+                break;  // ↳ Verlässt den aktuellen Fall oder die Schleife
             case "cook":  // ↳ Behandelt den Wert "cook"
                 if(F.Kitchen.Count>batches){  // ↳ Führt den Zweig aus, wenn F.Kitchen.Count>batches
                     var batch=F.Kitchen[^1];  // ↳ Initialisiert batch mit F.Kitchen[^1]
@@ -629,9 +633,10 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             taken[origin]=taken.GetValueOrDefault(origin)+n;  // ↳ Setzt taken[origin] auf taken.GetValueOrDefault(origin)+n
             foreach(var line in lines){  // ↳ Verarbeitet jedes line aus lines
                 if(lost){line.Lost+=n;line.Loss+=cost;}  // ↳ Führt den Zweig aus, wenn lost
-                else if(staff==1)line.Helper+=n;  // ↳ Sonst gilt die Bedingung staff==1
+                else if(staff==1&&Shift)line.Helper+=n;  // ↳ Nur der heutige Dienst erhält die Stückzahl für die noch offene Tagesabrechnung.
             }  // ↳ Ende von Schleife über lines
             if(lost)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls lost
+            if(staff==1&&!Shift)LateShiftUnits(lot.K,n);  // ↳ Eine nach Mitternacht beendete Fahrt gehört noch zum bezahlten Einsatz.
             var sale=openSales.GetValueOrDefault(lot.K);  // ↳ Initialisiert sale mit openSales.GetValueOrDefault(lot.K)
             openSales[lot.K]=sale with{Cost=sale.Cost+cost,Via=purpose,Buyer=buyer};  // ↳ Setzt openSales[lot.K] auf eine Kopie von sale mit angepassten Werten
         }  // ↳ Ende von GoodsOut
@@ -693,6 +698,17 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     }  // ↳ Ende von CloseBooks
     // Mira's shift is spread over the pieces she sold that day. Without a sale it stays unassigned.
     // The open day is shared the same way the night will share it.
+    void LateShiftUnits(string key,int units){  // ↳ Nur den Produktanteil der vorigen Schicht ändern, Erlös und Warenabgang bleiben beim tatsächlichen Verkauf.
+        int day=S.Shifts;  // ↳ Während eines laufenden Verkaufs ist keine neue Schicht buchbar.
+        if(day!=F.Day-1||day<Books.Since||LogOf(day) is not {} log||log.Expense.GetValueOrDefault("Aushilfe")<=0)return;  // ↳ Keinen Verkaufslohn vor einer alten Eröffnungsbilanz erfinden.
+        var row=CostRow(day,true)!;  // ↳ Eine Schicht ohne vorherigen Verkauf braucht eventuell ihre erste Produktzeile.
+        foreach(var (k,line) in row.Products){  // ↳ Nur die bisher verteilten Anteile dieser einen Schicht zurücknehmen.
+            if(line.Helper==0||line.Wage==0)continue;  // ↳ Herstelllohn und andere Tage bleiben unberührt.
+            var total=LineOf(Books.Totals,k);total.Wage=Math.Max(0,total.Wage-line.Wage);line.Wage=0;  // ↳ Keine zweite Belastung beim folgenden Verteilen im Gesamtbuch.
+        }  // ↳ Der Schichtlohn selbst bleibt unverändert im Tagesbericht.
+        LineOf(row.Products,key).Helper+=units;LineOf(Books.Totals,key).Helper+=units;  // ↳ Ein neu verkauftes Stück zählt einmal zum ursprünglichen Dienst.
+        ShareWage(row,log);  // ↳ Die vorhandene centgenaue Aufteilung erneut mit allen Stücken der Schicht durchführen.
+    }  // ↳ Ende der Zuordnung nach Mitternacht.
     static Dictionary<string,decimal> WageShares(CostDay? row,Daybook log){  // ↳ Definiert WageShares mit Rückgabetyp Dictionary<string,decimal>
         Dictionary<string,decimal> shares=[];  // ↳ Initialisiert shares mit []
         if(row==null)return shares;  // ↳ Liefert shares, falls row==null

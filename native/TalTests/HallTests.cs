@@ -39,8 +39,53 @@ static class HallTests  // ↳ Definiert die Klasse HallTests
         }  // ↳ Ende von Zählschleife
         Console.WriteLine($"OK ANBAU · {Valley.RangeGoods.Count} feste Regalorte und 372 zusätzliche Produkte in vier Drehungen");  // ↳ Gibt $"OK ANBAU · {Valley.RangeGoods… aus
     }  // ↳ Ende von Extend
+    static void ToolService(){  // ↳ Zwei Kulturen, Handarbeit und Personal unter gemeinsamer Werkzeugwartung vergleichen.
+        const string nozzle="werk.brause",weeder="werk.pendel";  // ↳ Die Brause braucht zusätzlich die eine Gießkanne.
+        var v=Valley.Create(151);v.F.Money=200m;var a=new Cell(0,0);var b=new Cell(2,0);  // ↳ Zwei getrennte Arbeitsorte schaffen.
+        Accept(v.Checkout(v.QuoteBasket([new(nozzle,1),new(weeder,1)])));  // ↳ Die Zahlung allein verleiht kein verwendbares Gerät.
+        Check(!v.FarmTools().Any()&&!v.ToolService(nozzle).Ok,"Kein Werkzeug vor der Abholung");  // ↳ Die Ausgabe ist noch im Markt.
+        Accept(v.CollectGoods());Drain(v);Accept(v.Buy("pea",1));  // ↳ Erst nach Ankunft am Haus verwenden.
+        foreach(var point in new[]{a,b}){Accept(v.Order("hoe",point));Drain(v);Accept(v.Order("sow",point,point==a?"radish":"pea"));Drain(v);}  // ↳ Erbsen und Radieschen wirklich säen.
+        Accept(v.Irrigate(a,a,1));Drain(v);Check(v.ToolWear(nozzle)==0,"Ohne Regel kein Verschleiß");  // ↳ Das bisherige Spielverhalten bleibt erhalten.
+        Accept(v.SetUpkeepRule(true));Accept(v.Irrigate(b,b,1));v.Cancel();Drain(v);  // ↳ Eine zurückgenommene Arbeit darf nichts verbrauchen.
+        Check(v.ToolWear(nozzle)==0&&!v.ToolService(nozzle).Ok,"Abbruch vor Einsatz");  // ↳ Auch eine vorzeitige Bezahlung ist ausgeschlossen.
+        Accept(v.Irrigate(a,a,1));Drain(v);var first=v.ToolService(nozzle);  // ↳ Kosten und Zustand vor dem zweiten Einsatz feststellen.
+        Accept(v.Irrigate(b,b,1));Check(!v.ServiceTool(first).Ok,"Gebrauchte Brause im Auftrag gebunden");Drain(v);  // ↳ Auf die Freigabe der Kanne warten.
+        v=Reload(v);var both=v.ToolService(nozzle);decimal cash=v.F.Money;  // ↳ Nach beiden Kulturen genau zwei Einsätze.
+        Check(first is {Wear:1,Price:.29m}&&both is {Wear:2,Ok:true}&&!v.ServiceTool(first).Ok,"Veraltete Wartung abgewiesen");  // ↳ Die alte Freigabe bleibt auch bei identischem Betrag ungültig.
+        Accept(v.ServiceTool(both));Check(v.F.Money==cash-.29m&&!v.ServiceTool(both).Ok&&v.ToolWear(nozzle)==0,"Wartung einmal bezahlt");  // ↳ Das Gerät bleibt am Hof.
+        v.S.Upkeep!.Tools=new(){[nozzle]=99};v=Reload(v);  // ↳ Die letzte Nutzung vor dem Ausfall in einem erlaubten Zustand beginnen.
+        Invalid(v,x=>x.S.Upkeep!.Tools![nozzle]=101);Invalid(v,x=>x.S.Upkeep!.Tools!["werk.baumsaege"]=5);  // ↳ Kein Überlauf oder Verschleiß einer nicht gelieferten Säge.
+        GardenRun Trial(int wear){  // ↳ Dieselbe eingereihte Doppelfahrt vor und nach der letzten Nutzung vergleichen.
+            var test=Reload(v);test.S.Upkeep!.Tools![nozzle]=wear;  // ↳ Die Vergleichshöfe unterscheiden sich nur im Zustand der Brause.
+            Accept(test.Irrigate(a,b,1));var plan=GardenRun.Begin(test)!;  // ↳ Zwei verschiedene Kulturen mit derselben Dosis einplanen.
+            Check(plan.Stops.Count==2&&test.ToolWear(nozzle)==wear,"Routenentwurf verbraucht nichts");  // ↳ Nur der echte Abschluss darf abnutzen.
+            Drain(test);Check(test.ToolWear(nozzle)==100,"Zwei Gaben bis zur Ausfallgrenze");  // ↳ Auch ohne Bonus schließt die zweite Gabe ab.
+            return plan;  // ↳ Die ursprünglichen Zeitangaben der Vorschau vergleichen.
+        }  // ↳ Ende des unmittelbaren Zeitvergleichs.
+        var good=Trial(98);var final=Trial(99);var broken=Trial(100);  // ↳ Mit zwei, einem und keinem verbleibenden Einsatz rechnen.
+        Check(good.Minutes<final.Minutes&&final.Minutes<broken.Minutes&&good.Stops[0].Minutes==final.Stops[0].Minutes,"Erst die zweite Gabe nach dem Ausfall langsamer");  // ↳ Eine letzte beschleunigte Arbeit darf nicht für alle Ziele gelten.
+        Accept(v.Irrigate(a,a,1));Drain(v);var repair=v.ToolService(nozzle);  // ↳ Ein echter Einsatz erreicht die Ausfallgrenze.
+        var job=new TaskOrder("water",a);Check(repair is {Broken:true,Price:1.15m}&&v.WorkTool(job)==null,"Ab 100 Prozent Handarbeit");  // ↳ Keine Beschleunigung bis zur Reparatur.
+        decimal reserve=v.S.Water.Can+v.S.Water.Well;Accept(v.Irrigate(b,b,1));Drain(v);  // ↳ Ausfall sperrt keine normale Gießarbeit.
+        Check(v.ToolWear(nozzle)==100&&v.S.Water.Can+v.S.Water.Well==reserve-1,"Unveränderte Gabe trotz Ausfall");  // ↳ Ohne Bonus gilt die gleiche Menge.
+        var poor=Reload(v);poor.F.Money=1;Check(!poor.ServiceTool(repair).Ok&&poor.ToolWear(nozzle)==100&&poor.F.Money==1,"Reparatur nicht bezahlbar");  // ↳ Die Gegenprobe belastet kein anderes Konto.
+        Accept(v.ServiceTool(repair));Check(v.WorkTool(job)?.Id==nozzle&&v.S.Upkeep!.Spent==1.44m&&v.F.Log.Expense["Instandhaltung"]==1.44m,"Wartung und Reparatur im Hofbuch");  // ↳ Nur die gebuchten Leistungen verändern die Kasse.
+        Accept(v.Engage("tomke",Contract.Aushilfe));Accept(v.SetDuties("tomke",0,false));Accept(v.BookShift("tomke",v.F.Day,300,180));  // ↳ Eine Person darf Arbeiten nur nach Zuteilung übernehmen.
+        Wait(v,()=>v.Employee("tomke")!.OnDuty);foreach(var t in v.F.Tiles){t.Weed=true;t.Soil.Moisture=10;}  // ↳ Zwei reale Pflegeziele für denselben Jäter vorbereiten.
+        Accept(v.AssignStaff("tomke","weed",v.At(a)!.Id));Accept(v.Order("weed",b));  // ↳ Parallele Arbeiten auf verschiedenen Kulturen sind erlaubt.
+        Check(!v.StaffKit(v.Employee("tomke")!).Contains(Valley.Library.Cards[weeder].Name),"Nur eine Person mit dem Jäter");  // ↳ Die Spielerfigur erhält das Werkzeug zuerst.
+        v=Reload(v);Wait(v,()=>!v.Busy);  // ↳ Die eigene Arbeit findet unmittelbar am Standort statt.
+        Check(v.ToolWear(weeder)==1&&v.StaffKit(v.Employee("tomke")!).Contains(Valley.Library.Cards[weeder].Name),"Nach Freigabe genau ein Einsatz und Übergabe ans Team");  // ↳ Kein gleichzeitiger Bonus am zweiten Beet.
+        Wait(v,()=>v.Employee("tomke")!.Body.Jobs.Count==0);  // ↳ Jetzt auch die Übergabe bis zum Ende prüfen.
+        Check(v.ToolWear(weeder)==2&&v.F.Tiles.All(t=>!t.Weed),"Übergabe nach dem eigenen Jäten");  // ↳ Die Person erhält den Jäter erst, wenn die eigene Arbeit am näheren Beet beendet ist.
+        Accept(v.AssignStaff("tomke","water",v.At(a)!.Id));Check(!v.Irrigate(b,b,1).Ok,"Kanne trotz zweier Ziele exklusiv");  // ↳ Mit Ausrüstung bleibt die reale Kanne gebunden.
+        v=Reload(v);Wait(v,()=>v.Employee("tomke")!.Body.Jobs.Count==0);Check(v.ToolWear(nozzle)==1,"Personal nutzt die Brause einmal");  // ↳ Die vollständige Gabe ist ein einziger Einsatz.
+        Console.WriteLine("OK WERKZEUGPFLEGE · zwei Kulturen, Hand und Personal, Abbruch, Laden, 0,29 € Wartung und 1,15 € Reparatur");  // ↳ Den gemeinsamen Einsatz und die tatsächlichen Preise belegen.
+    }  // ↳ Ende der Werkzeugprobe.
     static void GardenTools(){  // ↳ Prüft die neuen Fachmarktwerkzeuge vom Einkauf bis zur tatsächlichen Gartenarbeit.
         var v=Valley.Create(151);v.F.Money=200m;  // ↳ Verwendet einen eigenen Testhof mit Budget für beide Geräte und den Obstbaum.
+        Accept(v.SetUpkeepRule(true));  // ↳ Auch die bisherige Brausen- und Sägeprobe mit dem freiwilligen Verschleiß durchlaufen.
         var pour=new TaskOrder("water",new(0,0));  // ↳ Bezieht den Aufsatz ausschließlich auf das Gießen im Beet.
         var prune=new TaskOrder("prune",new(-4,1));  // ↳ Bestimmt die eigene Schnittarbeit unabhängig von der Ernte.
         double waterRate=v.Rate(v.Player,pour),cutRate=v.Rate(v.Player,prune);  // ↳ Misst beide Ausgangswerte ohne Ausrüstung.
@@ -66,10 +111,12 @@ static class HallTests  // ↳ Definiert die Klasse HallTests
         Accept(v.Order("prune",v.By(tree)!.At));Drain(v);v=Reload(v);  // ↳ Schneidet die Krone am echten Arbeitsort und lädt den Hof erneut.
         Check(v.SincePruning(tree)==0&&!v.Order("prune",v.By(tree)!.At).Ok,"Schnittpause trotz Baumsäge");  // ↳ Die Säge verkürzt nur die Arbeit und lässt die Erholung unberührt.
         Check(!v.Checkout(v.QuoteBasket([new("werk.brause",1)])).Ok&&!v.Checkout(v.QuoteBasket([new("werk.baumsaege",1)])).Ok,"Doppelkauf");  // ↳ Prüft beide Kaufsperren nach der Nachlieferung.
+        Check(v.ToolWear("werk.brause")==1&&v.ToolWear("werk.baumsaege")==1,"Nur je eine erfolgreiche Arbeit");  // ↳ Die Wartefrist und der Kauf verschleißen die Säge nicht.
         Console.WriteLine("OK GARTENGERÄTE · 24,25 € · Gießbrause +16 % bei einem Liter, Baumsäge +24 %, Schnittpause, Laden und Doppelkauf");  // ↳ Belegt die geprüften Wirkungen im Kernprotokoll.
     }  // ↳ Ende der Werkzeugprobe.
     static void FieldTools(){  // ↳ Prüft die fünf Handgeräte für Saatgut, Wiese und Beet.
         var v=Valley.Create(61);v.F.Money=200m;  // ↳ Bietet ausreichend Guthaben für einen gemeinsamen Einkauf.
+        Accept(v.SetUpkeepRule(true));  // ↳ Fünf Feldgeräte unter derselben freiwilligen Regel ausführen.
         (string Key,string Action,int Percent)[] tools=[("werk.gabel","uproot",22),("werk.sichel","mow",19),  // ↳ Räumen und Mähen sind getrennte Arbeitsschritte.
             ("werk.pinsel","cross",17),("werk.hippe","save_seed",18),("werk.pinzette","nurse",15)];  // ↳ Unterscheidet Bestäubung, Saatgewinnung und Pflege.
         var basket=tools.Select(t=>new BasketLine(t.Key,1)).ToArray();  // ↳ Stellt die neuen Artikel zusammen.
@@ -107,6 +154,7 @@ static class HallTests  // ↳ Definiert die Klasse HallTests
         for(int i=0;i<8&&!v.CanCross(bed,donor).Ok;i++)Grow();  // ↳ Wartet auf zwei gleichzeitig blühende Pflanzen.
         Accept(v.Cross(at,donor));Drain(v);  // ↳ Überträgt den Pollen mit dem Pinsel.
         Check(v.PollenOf(bed)?.Id==line.Id&&!v.Cross(at,donor).Ok,"Vaterlinie und einmalige Bestäubung");  // ↳ Prüft die Herkunft und die Sperre gegen doppelte Bestäubung.
+        Check(tools.All(t=>v.ToolWear(t.Key)==1)&&Reload(v).FarmTools().Count()==5,"Je ein erfolgreicher Einsatz auf Wiese, bei Radieschen und Erbse");  // ↳ Fehlversuche beim Züchten und Entfernen bleiben ohne Abnutzung.
         Console.WriteLine("OK FELDWERKZEUGE · fünf Arbeitsraten, Abholung, Laden, Mahd, Zuchtgrenzen, Pflege und Räumen");  // ↳ Meldet die geprüften Grenzen.
     }  // ↳ Ende der Geräteprobe.
     static void ReceiptPrices(){  // ↳ BP-115.03 · Der Hof und der Händler müssen für dieselben Packungen denselben Betrag belegen.
@@ -172,6 +220,7 @@ static class HallTests  // ↳ Definiert die Klasse HallTests
         ReturnWindow();  // ↳ Prüft die Rückgabe aus mehreren Belegen.
         ReceiptPrices();  // ↳ Prüft die gegenseitige Deckung der Fachmarktbelege.
         FieldTools();  // ↳ Prüft Werkzeuge für Feld und Wiese.
+        ToolService();  // ↳ Die gemeinsame Pflege bei Handarbeit und im Dienst belegen.
         GardenTools();  // ↳ Prüft den Kauf und Einsatz von Gießbrause und Baumsäge vor den übrigen Fachmarktproben.
         Extend();  // ↳ Ruft Extend auf
         MaterialChecks();  // ↳ Ruft MaterialChecks auf
@@ -181,6 +230,7 @@ static class HallTests  // ↳ Definiert die Klasse HallTests
         MarketTours();  // ↳ Ruft MarketTours auf
         MixedPickup();  // ↳ Zwei selbst getragene Säcke und die bezahlte Restmenge für Mira prüfen.
         ResumePurchase();  // ↳ Ruft ResumePurchase auf
+        ShelfSaleChecks();  // ↳ Prüft die autonome Preiswahl getrennt vom allgemeinen Saisonschluss.
         SeasonalRange();  // ↳ Ruft SeasonalRange auf
         ShopperClock();  // ↳ Prüft den Einkauf vor den Konkurrenzfällen.
         VillageShoppers();  // ↳ Ruft VillageShoppers auf
@@ -286,10 +336,40 @@ static class HallTests  // ↳ Definiert die Klasse HallTests
             paid.Rate(paid.Player,work)>rate&&paid.Rate(paid.Helper,work)==1,"Werkzeugfreigabe");  // ↳ Verknüpft die Teilausdrücke mit >
         Accept(paid.Finish());Check(!paid.Checkout(paid.QuoteBasket([new("werk.spaten",1)])).Ok,"Keine unnötige Zweitausstattung");  // ↳ Prüft den Erfolg von paid.Finish()
         Console.WriteLine("OK EINZELFAHRT · Spaten 21,50 € + 3,50 € Zustellung, 7 € Rest, Werkzeug erst nach Entladung");  // ↳ Gibt "OK EINZELFAHRT · Spaten 21,50 €… aus
+        CourierWindows();  // ↳ Ergänzt die unveränderte Expressfahrt um eine zeitlich festgelegte Teilmenge.
         GardenCentre();  // ↳ Ruft GardenCentre auf
         foreach(var kind in new[]{"stand","shed","glass","coop","kitchen","pump"})Make(kind);  // ↳ Verarbeitet jedes kind aus new[]{"stand","shed","glass","coop"…
         Console.WriteLine("OK EIGENBAU · 6 Gebäudetypen · Material, Storno, Umlagern, Teilmontage, Demontage und Inbetriebnahme");  // ↳ Gibt "OK EIGENBAU · 6 Gebäudetypen ·… aus
     }  // ↳ Ende von Run
+    static void CourierWindows(){  // ↳ Der bezahlte Weg darf nur seine eigene Menge und sein eigenes Zeitfenster bedienen.
+        var v=Valley.Create(37);v.F.Money=100;int seeds=v.InStore("pea");  // ↳ Keine gebuchte Schicht und ein freier Zugang.
+        Accept(v.Checkout(v.QuoteBasket([new("pea",4)])));var order=v.PendingPurchase!;  // ↳ Vier bereits bezahlte Portionen ohne Eingang ins Haus.
+        decimal cash=v.F.Money;var initial=ValleyStore.Encode(v);  // ↳ Die Fracht ist noch nicht bezahlt.
+        var slot=new CourierSlot(v.F.Day,540,2);  // ↳ Zwei Portionen ab neun Uhr, der Rest bleibt an der Ausgabe.
+        foreach(int start in new[]{0,540,780,1020})Check(v.QuoteCourier(order,0,slot with{Start=start},out int time).Ok&&time>0&&time<CourierSlot.Window,"Weg und Ladezeit im Lieferfenster");  // ↳ Jede angebotene Tageszeit ist beim Morgenstart erreichbar.
+        foreach(var bad in new[]{slot with{Day=2},slot with{Start=541},slot with{Units=0},slot with{Units=5}})  // ↳ Auch eine tragbare Menge kann größer als der bereits bezahlte Rest sein.
+            Check(!v.BookCourier(order,0,bad).Ok,"Ungültige Teilfahrt");  // ↳ Keine Kosten durch unzulässige Angaben.
+        Check(v.CourierUnits==4&&initial.SequenceEqual(ValleyStore.Encode(v)),"Reine Lieferauskunft");  // ↳ Gleiche Uhr, Kasse, Belege und Ware.
+        Accept(v.BookCourier(order,0,slot));v.Cancel(true);  // ↳ Ein Abbruch darf keinen weiteren kostenpflichtigen Start ermöglichen.
+        Check(!v.BookCourier(order,0,slot).Ok&&!v.Hire().Ok&&!v.CollectGoods().Ok&&v.F.Money==cash-Valley.CourierFee,"Mira und Ware einmal gebunden");  // ↳ Keine Doppelvergabe und keine zweite Zahlung.
+        v=Reload(v);Invalid(v,w=>w.PendingPurchase!.Slot=slot with{Units=1});  // ↳ Beide Arbeitsaufträge belegen die gewählte Stückzahl.
+        Invalid(v,w=>w.PendingPurchase!.Slot=slot with{Start=559});  // ↳ Außerhalb der angebotenen Fenster kann kein Termin gespeichert sein.
+        Invalid(v,w=>w.PendingPurchase!.Slot=null);  // ↳ Ein gelöschter Teilbeleg darf keine volle Handladung ergeben.
+        v.Advance((slot.Start-v.F.Minutes-.125)/Valley.ClockRate);v=Reload(v);  // ↳ Einen Bruchteil einer Minute vor Beginn laden.
+        Check(v.PendingPurchase is {Courier:true,Carrier:1,OnBoard:0,Delivered:0}&&v.Helper.Work==0&&v.InStore("pea")==seeds,"Wartezeit ohne Verladung");  // ↳ Kein vorzeitiger Start durch Laden oder Abbruch.
+        v.Advance(.25/Valley.ClockRate);Check(Math.Abs(v.Helper.Work-.125/Valley.ClockRate)<.00001,"Nur die Zeit seit neun Uhr zählt");  // ↳ Auch über die Zeitgrenze hinweg den wirklichen Ladeanteil messen.
+        Wait(v,()=>v.PendingPurchase?.OnBoard>0);v=Reload(v);  // ↳ Den aufgeteilten Weg während der Fahrt speichern.
+        Check(v.PendingPurchase is {OnBoard:2,Delivered:0}&&v.InStore("pea")==seeds,"Nur zwei unterwegs und noch keine Freigabe");  // ↳ Die Ausgabe ist keine frühzeitige Einlagerung.
+        Drain(v);v=Reload(v);var rest=v.PendingPurchase!;  // ↳ Erst die Übergabe gibt die ersten Portionen frei.
+        Check(v.F.Minutes<slot.Start+CourierSlot.Window&&rest is {Delivered:2,Courier:false,Slot:null,Carrier:-1}&&  // ↳ Fenster und Reservierung enden mit der Teilabgabe.
+            v.InStore("pea")==seeds+2&&v.CourierUnits==2&&!v.BookCourier(rest,2,slot).Ok,"Teilmenge erhalten, altes Zeitfenster vorbei");  // ↳ Kein stiller Anschlussauftrag.
+        Accept(v.AssignPickup(rest,2,false,true));Drain(v);v=Reload(v);  // ↳ Den Rest persönlich abholen und die Abrechnung erneut laden.
+        Check(v.PendingPurchase==null&&v.InStore("pea")==seeds+4&&v.F.Money==cash-Valley.CourierFee&&  // ↳ Vier Portionen ohne doppelte Zugänge.
+            v.F.Log.Expense.GetValueOrDefault("Zustellung")==Valley.CourierFee,"Genau eine Zustellung bezahlt");  // ↳ Keine gesonderte Gebühr für den eigenen Weg.
+        var full=ValleyStore.Decode(initial);Accept(full.BookCourier(full.PendingPurchase!,0,new(full.F.Day,0,4)));  // ↳ Sofort und voll nutzt die alte Form.
+        Check(Reload(full).PendingPurchase is {Slot:null,Courier:true},"Bisherige Sofortfahrt ohne neue Pflichtwerte");  // ↳ Kein weiterer Wartezustand bei früheren Buchungen.
+        Console.WriteLine("OK LIEFERFENSTER · zwei von vier ab neun, erst nach Entladung verfügbar, Rest selbst abgeholt, einmal 3,50 €, Wartezeit und Fahrt nach Laden");  // ↳ Belegt beide Teile des Einkaufs.
+    }  // ↳ Ende der Prüfung bezahlter Teilfahrten.
     static void GardenCentre(){  // ↳ Definiert die Aktion GardenCentre
         var v=Valley.Create(263);v.F.Money=5000;  // ↳ Initialisiert v mit Valley.Create(263)
         var pots=Valley.Pots.Keys.Order().ToArray();  // ↳ Initialisiert pots mit ein Array aus Valley.Pots.Keys.Order()
@@ -453,6 +533,38 @@ static class HallTests  // ↳ Definiert die Klasse HallTests
         while(v.F.Season!=season||v.F.Date<date)Accept(v.Finish());  // ↳ Wiederholt den Block, solange v.F.Season!=season||v.F.Date<date
         return Reload(v);  // ↳ Liefert Reload(v)
     }  // ↳ Ende von OnDate
+    static void ShelfSaleChecks(){  // ↳ Beobachtet die Regalentscheidung vor dem Saisonschluss im Frühling und Herbst.
+        var start=Valley.Create(263);start.F.Options.Length=7;start.F.Money=500;  // ↳ Fünfter Frühlingstag vor zwei regulären Aktionstagen.
+        Accept(start.SaveBasket([new("pea",1)]));  // ↳ Ein aktiver Fachmarkt hat die Saison ab Beginn beobachtet.
+        while(start.F.Day<4)Accept(start.Finish());  // ↳ Zwischenstand vor der Entscheidung für eine Alternative mit geringerem Vorrat sichern.
+        var v=Reload(start);Accept(v.Finish());  // ↳ Jetzt kommen ausschließlich Gehölze und Sträucher vor der Sommerpause in Frage.
+        var key=v.S.Retail!.Surplus!.Key;var article=Valley.RangeGoods[key];  // ↳ Die Entscheidung muss auf das volle Regal genau eines Artikels fallen.
+        var same=Valley.RangeGoods.Values.First(p=>p.Key!=key&&p.Kind==article.Kind);  // ↳ Eine gleichartige Pflanze bekommt keinen Mitnahmeeffekt.
+        Check(v.OnShelf(key)==2&&v.Off(key)==10&&v.Off(same.Key)==0&&v.BargainFor(key)?.ShelfKey==key&&  // ↳ Die Regalaktion ist auf die gewählte Sorte beschränkt.
+            Valley.RangeGoods.Keys.Count(v.ShelfSaleFor)==1&&v.BargainBoard().First().Contains(article.Name),"Einzelner Restposten vor der Sommerpause");  // ↳ Das Angebot ist im Lieferplan auffindbar.
+        var old=Reload(v);old.S.Retail!.Surplus=null;old=Reload(old);  // ↳ Ein Spielstand ohne Auswahl erhält nach dem Laden keine rückwirkende Aktion.
+        Check(old.Off(key)==0&&!old.ShelfSaleFor(key),"Keine nachträgliche Preissenkung im Altstand");  // ↳ Vorhandene Bestellungen bleiben unberührt.
+        Invalid(v,x=>x.S.Retail!.Surplus=new(x.F.Day-1,key));  // ↳ Ein alter Aktionsbeleg darf nicht weiterwirken.
+        Invalid(v,x=>x.S.Retail!.Surplus=new(x.F.Day,"pea"));  // ↳ Ganzjahresware kann nicht vor einer Saisonpause stehen.
+        var occupied=Reload(start);Accept(occupied.Checkout(occupied.QuoteBasket([new(key,1)])));  // ↳ Eine bereits abgesetzte Pflanze scheidet bei gleicher Kalenderlage aus.
+        Accept(occupied.Finish());occupied=Reload(occupied);  // ↳ Der reale Verkauf bestimmt die folgende Entscheidung.
+        Check(occupied.S.Retail!.Surplus is {} other&&other.Key!=key&&occupied.OnShelf(key)==1&&occupied.Off(key)==0,"Abverkauf vor Bestandsaktion");  // ↳ Ein einzelner verbliebener Topf gilt nicht als voller Überbestand.
+        var single=Euro.Round(v.ListPrice(key,1)*.90m);var pair=Euro.Round(v.ListPrice(key,2)*.90m);  // ↳ Rechnet unabhängig auf den Cent für Einzel- und Gesamtbeleg.
+        decimal cash=v.F.Money,capital=v.S.Retail.Capital;var offer=v.QuoteBasket([new(key,2)]);  // ↳ Beide Kassen vor der Übernahme festhalten.
+        Check(offer.Cost==pair&&v.BasketParts(offer).Single().Sum(t=>t.Amount)==pair&&v.ShelfPrice(key,1)==single,"Beide Töpfe im Aktionsbeleg");  // ↳ Dieselbe Summe steht in der Preisaufschlüsselung.
+        Accept(v.Checkout(offer));v=Reload(v);  // ↳ Beide verkauften Töpfe dürfen keinen zweiten Posten aktivieren.
+        Check(v.OnShelf(key)==0&&v.ShelfSaleFor(key)&&v.PendingPurchase!.Lines.Single().Price==pair&&  // ↳ Die bezahlte Ware liegt unabhängig vom leeren Regal an der Ausgabe.
+            v.F.Money==cash-pair&&v.S.Retail!.Capital==capital+pair,"Aktionspreis nach Laden auf beiden Konten");  // ↳ Das Kapital des Händlers steigt um die volle Zahlung.
+        Accept(v.Finish());v=Reload(v);  // ↳ Der nächste Tag wechselt zum regulären Saisonschluss.
+        Check(v.S.Retail!.Surplus==null&&v.Off(key)==25&&v.PendingPurchase!.Lines.Single().Price==pair,"Kein gestapelter Rabatt und kein neuer Abholpreis");  // ↳ Der alte Beleg wird nicht auf den neuen Rabatt umgerechnet.
+        while(v.F.Day<19){v.F.Forecast="cloud";Accept(v.Finish());}  // ↳ Am fünften Herbsttag endet der Verkauf der milden Saisonpflanzen in zwei Tagen.
+        var autumn=v.S.Retail!.Surplus!.Key;v.F.Forecast="cloud";  // ↳ Die zweitägige Lieferzeit reicht noch für eine Vorbestellung.
+        var request=v.QuotePreorder(autumn,3);  // ↳ Zusätzliche Pflanzen werden nicht aus dem Überbestand geliefert.
+        Check(v.Off(autumn)==10&&request.Block==""&&request.Price==v.ListPrice(autumn,3),"Keine Regalermäßigung auf nachbestellte Ware");  // ↳ Die zwei Regaltöpfe bleiben unberührt.
+        Accept(v.PlacePreorder(request));v=Reload(v);  // ↳ Anfrage und Rabatt können am selben Tag nebeneinander bestehen.
+        Check(v.PreorderOf(autumn)?.Price==request.Price&&v.ShelfSaleFor(autumn)&&v.OnShelf(autumn)==2,"Vorbestellung und Regal getrennt");  // ↳ Der Preis für Lieferantenware bleibt fest.
+        Console.WriteLine("OK RESTPOSTEN · volle und angebrochene Pflanzregale, Einzelpreis, zwei Töpfe, Altstand, Laden, Kassen und Vorbestellung");  // ↳ Belegt nur das tatsächlich getestete Saisonfenster.
+    }  // ↳ Ende der Gegenprobe zur Nachfrage.
     static void SeasonalRange(){  // ↳ Definiert die Aktion SeasonalRange
         string herb=Valley.RangeGoods.Values.First(p=>p.Kind==SupplyKind.Kräuter).Key;  // ↳ Initialisiert herb mit Valley.RangeGoods.Values.First(p=>p.Kind=…
         string shrub=Valley.RangeGoods.Values.First(p=>p.Kind==SupplyKind.Sträucher).Key;  // ↳ Initialisiert shrub mit Valley.RangeGoods.Values.First(p=>p.Kind=…
@@ -487,12 +599,32 @@ static class HallTests  // ↳ Definiert die Klasse HallTests
         Check(tour.Gaps.Single() is {Reason:ShoppingBarrier.Season,Held:1,Selected:0,Open:1}&&tour.Picks.Single().Key=="pea","Rundgang ohne Saisonware");  // ↳ Prüft „Rundgang ohne Saisonware“
         Walk(v,v.Hall.Checkout);Accept(v.PayAtTill(v.TillQuote()));  // ↳ Ruft Walk auf
         Check(v.PendingPurchase!.Lines.Single() is {Units:1}&&v.PendingPurchase.Lines[0].Key==herb,"Wagen bezahlt");  // ↳ Prüft „Wagen bezahlt“
+        var next=OnDate(2,7);int spring=next.F.Day+8;  // ↳ Nach dem letzten Herbsttag folgen genau sieben Wintertage.
+        int units=Valley.RangeGoods[herb].Refill+1;  // ↳ Der Fehlbestand übersteigt eine Nachtladung.
+        Accept(next.Checkout(next.QuoteBasket([new(herb,units)])));  // ↳ Die Bestellung bezahlt der Hof zum tatsächlichen Saisonpreis.
+        decimal price=next.PendingPurchase!.Lines.Single().Price,capital=next.S.Retail!.Capital;  // ↳ Abholung und Markteinkauf sind getrennte Vorgänge.
+        for(int day=next.F.Day;day<spring;day++){  // ↳ Prüft die Pause bis zum ersten Verkaufsmorgen.
+            next.F.Forecast="cloud";var outlook=next.Outlook(herb);  // ↳ Schnee bleibt der eigenen Transportprobe vorbehalten.
+            Check(outlook.Next==spring&&outlook.Units==units-1&&outlook.Missing==units&&next.S.Retail!.Capital==capital,"Keine vorzeitige Saisonbuchung");  // ↳ Der Händler hat bislang nichts bezahlt.
+            if(day<spring-2)Check(outlook.Resume==spring-2&&outlook.Tonight==0&&outlook.Later==units&&outlook.OnOrder==0,"Winterpause");  // ↳ Abfahrt erst zwei Tage vor dem Verkauf.
+            else Check(outlook.Resume==0&&outlook.Tonight==(day==spring-2?units-1:1)&&outlook.OnOrder+outlook.Tonight+(day==spring-2?1:0)==units,"Teilbestellung mit Vorlauf");  // ↳ Nach der ersten Ladung bleibt nur ein Stück offen.
+            Accept(next.Finish());next=Reload(next);  // ↳ Keine gesonderte Speicherung eines unbestätigten Lieferplans nötig.
+        }  // ↳ Beginn des Verkaufsfensters.
+        Check(next.InSeason(herb)&&next.Outlook(herb) is {OnOrder:1,Missing:1}&&next.PendingPurchase!.Lines.Single().Price==price&&  // ↳ Der Hof hat weiterhin seinen vollständigen bezahlten Abholbeleg.
+            next.S.Retail!.Capital==capital-(units-1)*next.SupplierUnitCost(herb),"Frühjahrsbeginn mit Teilmenge");  // ↳ Der Markt zahlt erst beim tatsächlichen Wareneingang.
+        next.F.Forecast="cloud";Accept(next.Finish());next=Reload(next);  // ↳ Die zweite Ladung folgt am nächsten Morgen.
+        Check(next.Outlook(herb).Missing==0&&next.S.Retail!.Capital==capital-units*next.SupplierUnitCost(herb),"Keine doppelte Beschaffung");  // ↳ Erst jetzt ist das Regal wieder vollständig befüllt.
+        Console.WriteLine("OK SAISONVORLAUF · Winterpause, erste Teilmenge zum Frühjahr, Restladung, Laden, Marktgeld und alter Hofbeleg");  // ↳ Meldet nur die geprüften Wege.
         Console.WriteLine($"OK SAISONSORTIMENT · {Valley.RangeGoods[herb].Name} im Winter und {Valley.RangeGoods[shrub].Name} im Sommer nicht im Regal · Obstbäume ganzjährig · bezahlte Ware und Wageninhalt bleiben · Rundgang meldet den Saisongrund");  // ↳ Gibt $"OK SAISONSORTIMENT · {Valley… aus
     }  // ↳ Ende von SeasonalRange
     // BP-065.10 · Households walk to the rack themselves. Whoever gets there first takes the last pack.
     static bool Near(Agent a,Cell c,int cells)=>Math.Abs(a.At.X-c.X)+Math.Abs(a.At.Z-c.Z)<=cells;  // ↳ Near liefert Math.Abs(a.At.X-c.X)+Math.Abs(a.At.Z-c.Z)<…
+    // Der erste Dorfeinkauf soll ein Kraut aus der Staudengärtnerei treffen: zwei Tage Lieferzeit, eine Packung je Nacht.
+    // Der Wunsch hängt am ganzen Sortiment. Neue Kulturen verschieben ihn, deshalb sucht die Probe ab Tal 263 das erste passende Tal.
+    static readonly uint HerbWorld=Enumerable.Range(263,200).Select(n=>(uint)n).First(seed=>  // ↳ Erstes Tal ab 263 mit genau einem Kräuterwunsch
+        Valley.Create(seed).VillageVisit(0) is (>=2,[var k])&&Valley.RangeGoods[k].Kind==SupplyKind.Kräuter);  // ↳ Haushalt ab Nummer 2, ein einziger Wunsch aus den Kräutern
     static (Valley v,int who,string key) LastPack(){  // ↳ Definiert LastPack mit Rückgabetyp (Valley v,int who,string key)
-        var v=Valley.Create(263);v.F.Money=1000;  // ↳ Initialisiert v mit Valley.Create(263)
+        var v=Valley.Create(HerbWorld);v.F.Money=1000;  // ↳ Tal, in dem der erste Haushalt ein Kraut aus der Staudengärtnerei wünscht
         var (who,wanted)=v.VillageVisit(0);  // ↳ Setzt var (who,wanted) auf v.VillageVisit(0)
         Check(who>=2&&wanted.Length==1,"Dorfeinkauf geplant");  // ↳ Prüft „Dorfeinkauf geplant“
         string key=wanted[0];  // ↳ Initialisiert key mit wanted[0]
@@ -645,7 +777,7 @@ static class HallTests  // ↳ Definiert die Klasse HallTests
         Check(w.InCart(same)==1&&w.VillageBought(same)==0&&w.VillageHeld(same)==0&&w.OnShelf(same)==0&&w.TillLine.Count==0&&  // ↳ Prüft „Wageninhalt geschützt“
               w.Whereabouts(w.S.People[who])=="Auf dem Heimweg","Wageninhalt geschützt");  // ↳ Verknüpft die Teilausdrücke mit ==
         // Two racks on the round. The household takes one of the two wanted packs, the rest stays planned.
-        var t=Valley.Create(263);t.F.Money=1000;  // ↳ Initialisiert t mit Valley.Create(263)
+        var t=Valley.Create(HerbWorld);t.F.Money=1000;  // ↳ Dasselbe Tal wie in LastPack, damit Haushalt und Wunsch passen
         Accept(t.SaveBasket([new(key,2),new("pea",1)]));  // ↳ Prüft den Erfolg von t.SaveBasket([new(key,2),new…
         Walk(t,t.Hall.Service);Accept(t.TakeCart(CartSize.Einkaufswagen));  // ↳ Ruft Walk auf
         Check(t.OnShelf(key)==2&&t.F.Minutes<620,"zwei Packungen vor dem Dorfeinkauf");  // ↳ Prüft „zwei Packungen vor dem Dorfeinkauf“
@@ -1108,7 +1240,11 @@ static class HallTests  // ↳ Definiert die Klasse HallTests
               "Saisonschluss vor Angebot");  // ↳ Übergibt "Saisonschluss vor Angebot"
         var clearance=Reload(both);clearance.F.Money=500;  // ↳ Nutzt die wirkliche Abverkaufsfrist einer saisonalen Pflanze.
         Accept(clearance.Checkout(clearance.QuoteBasket([new(plant,1)])));  // ↳ Erzeugt eine echte Lücke noch während des Angebots.
-        Check(clearance.PlanShelf(plant,1) is {InSeason:true,NextInSeason:false,OfferEnds:true,Shortfall:1},"Angebot und Saison enden vor der Lieferung");  // ↳ Ein aufgefülltes Regal bedeutet außerhalb der Saison keine Kaufmöglichkeit.
+        var deferred=clearance.PlanShelf(plant,1);  // ↳ Ohne Saisonprüfung würde die Lieferung außerhalb des Sortiments eintreffen.
+        int due=clearance.F.Day+Valley.SupplierOf(plant).Days;  // ↳ Unabhängiger Vergleich mit dem normalen Liefervorlauf.
+        Check(!Valley.OfferSeasons(Valley.RangeGoods[plant].Kind).Contains(Season(clearance,due))&&  // ↳ Die reguläre Lieferung würde das Verkaufsfenster verpassen.
+            deferred is {InSeason:true,NextInSeason:true,OfferEnds:true,Shortfall:0,Delivery:{Tonight:0,Later:1,OnOrder:0}}&&  // ↳ Die vertagte Lieferung wird erst nach der Pause nutzbar.
+            deferred.Delivery.Next==sale.Until+clearance.F.Options.Length+1&&deferred.Delivery.Resume>sale.Until,"Angebot endet vor der neu geplanten Lieferung");  // ↳ Die heutige Ermäßigung gilt nicht zur Wiederöffnung.
         while(both.F.Day<=sale.Until)Accept(both.Finish());  // ↳ Wiederholt den Block, solange both.F.Day<=sale.Until
         Check(!both.InSeason(plant)&&both.Off(plant)==0&&both.Bargains.All(b=>!b.Clearance),"nach dem Saisonschluss außerhalb der Saison");  // ↳ Prüft „nach dem Saisonschluss außerhalb der Saison“
         Console.WriteLine($"OK ANGEBOTE · {windows} Angebotsfenster in sechs Kalendern, Saisonschluss von Baumschule und Staudengärtnerei · {percent} % auf Kompost von Tag {deal15.From} bis {deal15.Until}, alter Preis an der Kasse abgewiesen, Beleg nach dem Angebot gültig · Mengenrabatt und {seedDays.Percent} % auf Saat an der Kasse · {village.S.People[visit.Who].Name} zahlt den Angebotspreis · an Tag {meet} gilt {sale.Percent} % Saisonschluss vor {small.Percent} % Angebot");  // ↳ Gibt $"OK ANGEBOTE · {windows}… aus

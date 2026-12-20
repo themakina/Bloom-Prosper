@@ -21,6 +21,7 @@ public sealed partial class Valley  // ↳ Erweitert den Hof um die gemeinsame P
         List<BatchPreview> rows=[];  // ↳ Sammelt die Ergebnisse in der gewählten Reihenfolge.
         int day=F.Day+stove.Batches.Sum(number=>Pot(number)!.Left);  // ↳ Zählt die ausstehenden Nächte, bis der Herd wieder frei wird.
         int slots=StovePlaces(stove);  // ↳ Abholbereite Gläser belegen ihren Platz, außer der Glasheber setzt sie ab.
+        decimal water=0,supply=S.Water.Can+S.Water.Well;  // ↳ Kanne und Brunnen werden über alle Ansätze nur einmal verteilt.
         decimal total=0;  // ↳ Beginnt ohne Kochkosten.
         foreach(var wish in wishes){  // ↳ Berücksichtigt jeden Wunsch genau einmal.
             if(wish.Grade is <0 or >2||!Content.Recipe(wish.Recipe))throw new ArgumentException("Unbekanntes Rezept oder falsche Güte.");  // ↳ Nur bekannte Rezepte mit zulässiger Güte lassen sich vergleichen.
@@ -35,12 +36,12 @@ public sealed partial class Valley  // ↳ Erweitert den Hof um die gemeinsame P
                 int count=boxes[vessel]=boxes.GetValueOrDefault(vessel)+1;  // ↳ Zählt dieses Gebinde genau einmal für den Ansatz.
                 if(count>Packs.Empty(vessel))missing=Library.Packaging[vessel].Name;  // ↳ Zählt auch gebürstete Flaschen. Nennt das fehlende Gebinde bei Rezepten mit demselben Glas.
             }  // ↳ Ende von CompareBatches
+            water+=BatchWater(FunnelReady(wish.Recipe),supply-water);  // ↳ Frühere Ansätze haben Vorrang bei der Verteilung des Spülwassers.
             total+=good.Cost;  // ↳ Summiert nur die Kosten am Herd, da der Kauf des Gebindes getrennt erfolgt.
             day+=good.Nights;  // ↳ Hängt die Kochdauer an die bisherigen Ansätze an.
             rows.Add(new(wish,Array.AsReadOnly(ids),good.Count-ids.Length,missing,rows.Count>=slots,day));  // ↳ Die Reihenfolge am Herd legt den frühesten Abholtag fest.
         }  // ↳ Ende von CompareBatches
-        decimal water=PotWater*rows.Count;  // ↳ Jeder Ansatz benötigt die reguläre Wassermenge.
-        return new(rows.AsReadOnly(),slots,total,Math.Max(0,total-F.Money),water,Math.Max(0,water-S.Water.Can-S.Water.Well),Player.Jobs.Count>0||Player.Next!=null||CanHolder!=null);  // ↳ Die Personalreservierung verhindert auch den Start eines weiteren Ansatzes.
+        return new(rows.AsReadOnly(),slots,total,Math.Max(0,total-F.Money),water,Math.Max(0,water-supply),Player.Jobs.Count>0||Player.Next!=null||CanHolder!=null);  // ↳ Die Personalreservierung verhindert auch den Start eines weiteren Ansatzes.
     }  // ↳ Ende von CompareBatches
 }  // ↳ Ende von CompareBatches
 
@@ -108,10 +109,11 @@ public sealed partial class Valley  // ↳ Nutzt die regulären Prüfungen für 
             block="Baue zuerst eine eigene Einkochküche.";  // ↳ Keine automatische Anschaffung bei fehlendem Herd.
             foreach(var stove in S.Workshops.OrderBy(w=>w.Id)){  // ↳ Prüft auch eine zweite Küche bei belegten Plätzen.
                 var check=CheckCooking(stove.Id,key,lot.Q);  // ↳ Erfasst Wasser, Geld, Zutaten, Gebinde und freie Plätze.
-                var row=CompareBatches(stove.Id,[new(key,lot.Q)]).Rows.Single();  // ↳ Ordnet zuerst die Ware mit der kürzesten Restfrist zu.
+                var plan=CompareBatches(stove.Id,[new(key,lot.Q)]);  // ↳ Der Chargenvergleich nutzt denselben Wasserbedarf wie der Kochplan.
+                var row=plan.Rows.Single();  // ↳ Ordnet zuerst die Ware mit der kürzesten Restfrist zu.
                 string why=lot.Store!=0?"Bringe die Charge zuerst ins Haus.":check.Block!=""?check.Block:  // ↳ Fremde Ware im Haus darf die gewählte Charge nicht ersetzen.
                     !row.Lots.Contains(lot.Id)?"Die Küche verwendet zuerst andere Chargen.":"";  // ↳ Die Auswahl muss tatsächlich im nächsten Ansatz enthalten sein.
-                var choice=new LotCook(stove.Id,key,good.Count,check.Free,check.Slots,check.Water,PotWater,  // ↳ Die Mengen beziehen sich nur auf diese Güte.
+                var choice=new LotCook(stove.Id,key,good.Count,check.Free,check.Slots,check.Water,plan.Water,  // ↳ Die Mengen beziehen sich nur auf diese Güte.
                     good.Nights,row.Ready,ShelfLife(key),good.Cost,row.Lots,why);  // ↳ Der Abholtag enthält auch bereits wartende Ansätze.
                 if(why==""){block="";return choice;}  // ↳ Unter passenden Herden entscheidet die Gebäudenummer.
                 first??=choice;  // ↳ Auch ein gesperrtes Rezept lässt sich erklären.

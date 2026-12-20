@@ -21,9 +21,11 @@ public partial class Main  // ↳ Definiert die Klasse Main
     internal void ConfirmStroke(){  // ↳ Definiert die Aktion ConfirmStroke
         if(Draft==null)return;  // ↳ Beendet den Aufruf, falls Draft==null
         if(ShapeError!=""){Tell(ShapeError);return;}  // ↳ Führt den Zweig aus, wenn ShapeError!=""
+        bool first=Tool=="hoe"&&V.F.Tiles.Count==0&&!V.Player.Jobs.Any(j=>j.Tool=="hoe");  // ↳ Vor dem Auftrag: Noch kein Beet und keines in Arbeit (BP-136.07).
         bool ok=Tool=="mowbrush"?Act(V.MowBrush(Draft,LeaveMargin)):Tool=="hoe"?Act(V.PrepareBeds(Draft,Layout,Aligned,RowGap,BedGap,Across,RaisedBeds,PlanTurn)):  // ↳ Setzt ok auf Tool=="mowbrush"?Act(V.MowBrush(Dr…
             Act(V.BuildLine(Plan,PrecisePath?[]:Shapes.Trail(Draft,Plan=="path"?PathWidth:1),PlanTurn,Plan=="path"&&Pavers,ArcFor(Draft)),true);  // ↳ Ruft Act auf.
         if(ok){ResetDrawing();Eraser=false;}  // ↳ Leert nur den erfolgreich bestätigten Entwurf und beendet das Radieren.
+        if(ok&&first)Ui.FirstBedOrdered();  // ↳ Der Lernweg zeigt das erste Beet aus der Nähe.
     }  // ↳ Ende von ConfirmStroke
     internal bool Aligned=true,RaisedBeds;  // ↳ Legt Aligned, RaisedBeds vom Typ bool an
     internal bool LaneTool=>Tool=="build"&&Moving==0&&Plan is "fence" or "path";  // ↳ LaneTool liefert Tool=="build"&&Moving==0&&Plan is "fence"…
@@ -298,7 +300,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
 {  // ↳ Beginn von Main
     internal int PhaseIndex;  // ↳ Legt PhaseIndex vom Typ int an
     internal bool ErasePhase,ShiftPhase;  // ↳ Legt ErasePhase, ShiftPhase vom Typ bool an
-    internal bool CanPlan=>Moving==0&&Plan is not ("pot" or "chair" or "parasol")&&(Panel=="garden"||Panel=="build");  // ↳ Ein vorhandener Schirm ist ebenso wie der Stuhl keine vervielfältigbare Bauvorlage.
+    internal bool CanPlan=>Moving==0&&Plan!="pot"&&!ChairFinish.Linked(Plan)&&(Panel=="garden"||Panel=="build");  // ↳ Ein vorhandener Schirm ist ebenso wie der Stuhl keine vervielfältigbare Bauvorlage.
     internal Blueprint? ActivePhase(){  // ↳ Definiert ActivePhase mit Rückgabetyp Blueprint?
         if(!CanPlan||ShapeError!="")return null;  // ↳ Liefert null, falls !CanPlan||ShapeError!=""
         if(Tool=="hoe"&&Draft!=null)return new("bed",Draft.ToArray(),(int)Layout,Direction:PlanTurn,Align:Aligned,RowGap:RowGap,BedGap:BedGap,Across:Across){Raised=RaisedBeds};  // ↳ Liefert eine neue Instanz mit ("bed",Draft.ToArray(),(int)Layout…, falls Tool=="hoe"&&Draft!=null

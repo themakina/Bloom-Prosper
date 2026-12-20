@@ -310,7 +310,7 @@ ware.plum · Frischware · Katalogisiert · Datenstruktur vollständig · Simula
 
 5,00 € Grundpreis. Spätsommerfrucht für Kuchen und Mus.
 
-**Siehe auch** [Pflaume](flora.md#fl-148) · [Pflaumenmus](rezept.md#rezept.pflaumenmus)
+**Siehe auch** [Pflaume](flora.md#fl-148) · [Pflaumenmus](rezept.md#rezept.pflaumenmus) · [Pflaumenkonfitüre](rezept.md#rezept.pflaumenkonfituere) · [Trockenpflaumen](rezept.md#rezept.trockenpflaumen)
 
 **Belege** [spiel](Quellen.md#spiel) · Waren · plum
 
@@ -321,7 +321,7 @@ ware.apricot · Frischware · Katalogisiert · Datenstruktur vollständig · Sim
 
 8,00 € Grundpreis. Frühe Sommerfrucht, druckempfindlich.
 
-**Siehe auch** [Aprikose](flora.md#fl-005)
+**Siehe auch** [Aprikose](flora.md#fl-005) · [Aprikosenmus](rezept.md#rezept.aprikosenmus)
 
 **Belege** [spiel](Quellen.md#spiel) · Waren · apricot
 
@@ -332,7 +332,7 @@ ware.peach · Frischware · Katalogisiert · Datenstruktur vollständig · Simul
 
 8,00 € Grundpreis. Saftige Sommerfrucht, kurz haltbar.
 
-**Siehe auch** [Pfirsich](flora.md#fl-147)
+**Siehe auch** [Pfirsich](flora.md#fl-147) · [Pfirsichkompott](rezept.md#rezept.pfirsichkompott)
 
 **Belege** [spiel](Quellen.md#spiel) · Waren · peach
 
@@ -343,7 +343,7 @@ ware.pomegranate · Frischware · Katalogisiert · Datenstruktur vollständig ·
 
 12,00 € Grundpreis. Wärmeliebend. Braucht einen geschützten, sonnigen Platz.
 
-**Siehe auch** [Granatapfel](flora.md#fl-232)
+**Siehe auch** [Granatapfel](flora.md#fl-232) · [Granatapfelgelee](rezept.md#rezept.granatapfelgelee)
 
 **Belege** [spiel](Quellen.md#spiel) · Waren · pomegranate
 
@@ -677,6 +677,83 @@ ware.mintsyrup · Küchenware · Katalogisiert · Datenstruktur vollständig · 
 
 **Belege** [spiel](Quellen.md#spiel) · Waren · mintsyrup
 
+<a id="ware.paprika"></a>
+## Paprika
+
+ware.paprika · Frischware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+12,40 € Grundpreis. Gemüsepaprika braucht Wärme und reift langsam von Grün zu Rot. Nicht nach Tomate oder Kartoffel, alle sind Nachtschattengewächse.
+
+**Siehe auch** [Paprika](flora.md#fl-143) · [Johann](firma.md#firma.mill) · [Paprikagewürz](rezept.md#rezept.paprikaspice) · [Paprika · Saatgut](saat.md#saat.paprika)
+
+**Belege** [spiel](Quellen.md#spiel) · Waren · paprika
+
+<a id="ware.paprikaspice"></a>
+## Paprikagewürz
+
+ware.paprikaspice · Küchenware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+34,60 € Grundpreis.
+
+**Siehe auch** [Paprikagewürz](rezept.md#rezept.paprikaspice) · [Emil](firma.md#firma.inn)
+
+**Belege** [spiel](Quellen.md#spiel) · Waren · paprikaspice
+
+<a id="ware.chili"></a>
+## Cayenne-Chili
+
+ware.chili · Frischware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+10,80 € Grundpreis. Scharfe Schoten derselben Art wie die Paprika. Braucht Wärme und reift spät. Zwei Chilis gleicher Güte ergeben ein Glas Chiliflocken.
+
+**Siehe auch** [Cayenne-Chili](flora.md#fl-341) · [Emil](firma.md#firma.inn) · [Chiliflocken](rezept.md#rezept.chiliflakes) · [Cayenne-Chili · Saatgut](saat.md#saat.chili)
+
+**Belege** [spiel](Quellen.md#spiel) · Waren · chili
+
+<a id="ware.chiliflakes"></a>
+## Chiliflocken
+
+ware.chiliflakes · Küchenware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+30,90 € Grundpreis.
+
+**Siehe auch** [Chiliflocken](rezept.md#rezept.chiliflakes) · [Lotte](firma.md#firma.market)
+
+**Belege** [spiel](Quellen.md#spiel) · Waren · chiliflakes
+
+<a id="ware.romanesco"></a>
+## Romanesco
+
+ware.romanesco · Frischware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+17,60 € Grundpreis. Die spiraligen Röschen bilden einen einzigen Kopf, danach ist das Beet frei. Als Kohl braucht Romanesco ein Jahr Abstand zum letzten Kreuzblütler auf demselben Beet.
+
+**Siehe auch** [Romanesco](flora.md#fl-284) · [Emil](firma.md#firma.inn) · [Romanesco · Saatgut](saat.md#saat.romanesco)
+
+**Belege** [spiel](Quellen.md#spiel) · Waren · romanesco
+
+<a id="ware.oilradish"></a>
+## Ölrettich
+
+ware.oilradish · Frischware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+6,80 € Grundpreis. Zwischenfrucht zur Gründüngung. Die Pfahlwurzel lockert den Boden. Als Kreuzblütler beginnt die Kohlpause nach seiner Räumung neu, vor Kohl besser Phacelia säen. Junge Blätter schmecken scharf.
+
+**Siehe auch** [Ölrettich](flora.md#fl-342) · [Emil](firma.md#firma.inn) · [Ölrettich · Saatgut](saat.md#saat.oilradish)
+
+**Belege** [spiel](Quellen.md#spiel) · Waren · oilradish
+
+<a id="ware.phacelia"></a>
+## Rainfarn-Phacelia
+
+ware.phacelia · Frischware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+6,40 € Grundpreis. Zwischenfrucht zur Gründüngung und Bienenweide. Mit keiner Gemüsefamilie verwandt, eine laufende Kohlpause läuft weiter. Die blauen Blütenwickel gehen in Sträuße.
+
+**Siehe auch** [Rainfarn-Phacelia](flora.md#fl-311) · [Lotte](firma.md#firma.market) · [Rainfarn-Phacelia · Saatgut](saat.md#saat.phacelia)
+
+**Belege** [spiel](Quellen.md#spiel) · Waren · phacelia
+
 <a id="ware.apfelmus"></a>
 ## Apfelmus
 
@@ -742,3 +819,58 @@ ware.quittengelee · Küchenware · Katalogisiert · Datenstruktur vollständig 
 **Siehe auch** [Quittengelee](rezept.md#rezept.quittengelee)
 
 **Belege** [spiel](Quellen.md#spiel) · JarIcon · d9902f
+
+<a id="ware.pflaumenkonfituere"></a>
+## Pflaumenkonfitüre
+
+ware.pflaumenkonfituere · Küchenware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+16,75 € Grundpreis. 26 Tage ab Fertigstellung.
+
+**Siehe auch** [Pflaumenkonfitüre](rezept.md#rezept.pflaumenkonfituere)
+
+**Belege** [spiel](Quellen.md#spiel) · JarIcon · 912f52
+
+<a id="ware.trockenpflaumen"></a>
+## Trockenpflaumen
+
+ware.trockenpflaumen · Küchenware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+26,50 € Grundpreis. 54 Tage ab Fertigstellung.
+
+**Siehe auch** [Trockenpflaumen](rezept.md#rezept.trockenpflaumen)
+
+**Belege** [spiel](Quellen.md#spiel) · JarIcon · 4a2632
+
+<a id="ware.aprikosenmus"></a>
+## Aprikosenmus
+
+ware.aprikosenmus · Küchenware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+32,50 € Grundpreis. 24 Tage ab Fertigstellung.
+
+**Siehe auch** [Aprikosenmus](rezept.md#rezept.aprikosenmus)
+
+**Belege** [spiel](Quellen.md#spiel) · JarIcon · e08b2c
+
+<a id="ware.pfirsichkompott"></a>
+## Pfirsichkompott
+
+ware.pfirsichkompott · Küchenware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+22,75 € Grundpreis. 28 Tage ab Fertigstellung.
+
+**Siehe auch** [Pfirsichkompott](rezept.md#rezept.pfirsichkompott)
+
+**Belege** [spiel](Quellen.md#spiel) · JarIcon · dc785f
+
+<a id="ware.granatapfelgelee"></a>
+## Granatapfelgelee
+
+ware.granatapfelgelee · Küchenware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+32,50 € Grundpreis. 45 Tage ab Fertigstellung.
+
+**Siehe auch** [Granatapfelgelee](rezept.md#rezept.granatapfelgelee)
+
+**Belege** [spiel](Quellen.md#spiel) · JarIcon · 9c2137

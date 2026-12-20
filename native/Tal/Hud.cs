@@ -88,7 +88,7 @@ public partial class Hud:Control  // ↳ Definiert die Klasse Hud mit Control
     }  // ↳ Ende von Card
     void Icon(string key,float x,float y,float size){  // ↳ Definiert die Aktion Icon
         if(key is "lake" or "pond" or "carp" or "tench"){FishIcon(key,x,y,size);return;}  // ↳ Führt den Zweig aus, wenn key is "lake" or "pond" or "carp" or…
-        if(Flora.Profiles.TryGetValue(key,out var form)&&form.Added){GardenIcon(form.Model,x,y,size);return;}  // ↳ Führt den Zweig aus, wenn Flora.Profiles.TryGetValue(key,out var…
+        if(Flora.Profiles.TryGetValue(key,out var form)&&form.Added){GardenIcon(form.Model,x,y,size,key);return;}  // ↳ Zeichnet neue Beetkulturen in der Form ihres Vorbilds, Fruchtkulturen mit eigener Frucht.
         if(Valley.Content.Recipe(key)||key=="kitchen"){JarIcon(key,x,y,size);return;}  // ↳ Führt den Zweig aus, wenn Valley.Content.Recipe(key)||key=…
         if(Valley.TreeFruitKey(key)){  // ↳ Führt den Zweig aus, wenn Valley.TreeFruitKey(key)
             // Baumfrüchte zeigen das Apfelzeichen in der Farbe ihrer ersten Sorte, der Apfel bleibt rot.
@@ -116,11 +116,8 @@ public partial class Hud:Control  // ↳ Definiert die Klasse Hud mit Control
         Write(serif?display:Body,text,x,y,w,size,c,right?HorizontalAlignment.Right:center?HorizontalAlignment.Center:HorizontalAlignment.Left);  // ↳ Gibt serif?display:Body aus
     }  // ↳ Ende von T
     void Hint(string text,float x,float y,float width,Color c,int size=18,int line=24){  // ↳ Definiert die Aktion Hint
-        string s="";foreach(var part in text.Split(' ')){  // ↳ Initialisiert s mit ""
-            string next=s==""?part:s+" "+part;  // ↳ Initialisiert next mit je nach s=="" entweder part oder s+" "+part
-            if(Body.GetStringSize(next,fontSize:size).X>width&&s!=""){T(s,x,y,width,size,c);y+=line;s=part;}  // ↳ Führt den Zweig aus, wenn Body.GetStringSize(next,fontSize:size)…
-            else s=next;  // ↳ Führt den Alternativzweig aus
-        }T(s,x,y,width,size,c);  // ↳ Ende von Schleife über text.Split(' ')
+        var lines=Rows(text,width,size,true);  // ↳ Gemeinsamer Umbruch, Einheiten bleiben bei ihrer Zahl, doppelte Leerzeichen bleiben (BP-105.06).
+        for(int i=0;i<lines.Count;i++){T(lines[i],x,y,width,size,c);y+=line;}  // ↳ Zeichnet jede Zeile und rückt um den Zeilenabstand weiter.
     }  // ↳ Ende von Hint
     bool Hot(Rect2 r)=>ScreenRect(r).HasPoint(MouseAt);  // ↳ Hot liefert ScreenRect(r).HasPoint(MouseAt)
     // A single condition controls availability and the explanation, including keyboard navigation.
@@ -174,6 +171,10 @@ public partial class Hud:Control  // ↳ Definiert die Klasse Hud mit Control
                         status=$"{(int)(100*done)} %   ·   "+quantity;  // ↳ Setzt status auf $"{(int)(100*done)} % · "+quantity
                     }  // ↳ Ende von Bedingung units==0
                 }  // ↳ Ende von Bedingung a.Work>0&&Valley.Length(j)>0
+                if(j.Tool=="aisle"&&V.By(j.Id) is {} house){  // ↳ Dieser freiwillige Aufenthalt hat kein festes Zeitende.
+                    double left=Math.Abs(Valley.AisleDistance(house,j.Units)-a.Work);  // ↳ Nur die noch fehlende Gangstrecke anzeigen.
+                    status=j.Units==0?"Gang · zum Ausgang":left<1e-6?$"Im Gang · {j.Units} cm":$"Ziel im Gang · {j.Units} cm";  // ↳ Unterwegs, am Ziel und auf dem Rückweg unterscheiden.
+                }  // ↳ Wasser- und Erntemengen bleiben unverändert.
                 if(j.Tool=="mow"&&j.Cut>0){  // ↳ Führt den Zweig aus, wenn j.Tool=="mow"&&j.Cut>0
                     int left=a.Jobs.Sum(task=>System.Numerics.BitOperations.PopCount((uint)task.Cut));  // ↳ Initialisiert left mit die Summe für a.Jobs
                     status=$"Noch {left} m²   ·   "+(a.Work>0?$"{100*a.Work/Valley.Length(j):0} %":"unterwegs");  // ↳ Setzt status auf $"Noch {left} m² · "+(a.Work>0?$"{100*a…
@@ -238,7 +239,7 @@ public partial class Hud:Control  // ↳ Definiert die Klasse Hud mit Control
                 "harvest" or "weed" or "feed"=>"Einzelnes Beet anklicken oder über mehrere Beete ziehen",  // ↳ Für "harvest" or "weed" or… gilt "Einzelnes Beet anklicken oder über…
                 _ when S.Body.WorkRate<1=>"Ausruhen   ·   Müdigkeit, Hunger und Durst beeinflussen dein Arbeitstempo.",  // ↳ Für _ gilt "Ausruhen · Müdigkeit, Hunger und Durst…
                 _ when missing>0=>Held(ref careTip,(int)App.Shortcut("farm"),static k=>(Key)k+"   ·   Im Stall fehlt noch Futter oder Wasser."),  // ↳ Für _ gilt Held(ref careTip,(int)App.Shortcut("farm")…
-                _ when due>0=>Held(ref dueTip,due,static n=>$"Heute fällig   ·   {n} Waren   ·   Im Betrieb prüfen oder verkaufen."),  // ↳ Für _ gilt Held(ref dueTip,due,static n=>$"Heute…
+                _ when due>0=>Held(ref dueTip,due,static n=>$"Heute fällig   ·   {Many(n,"Ware","Waren")}   ·   Im Betrieb prüfen oder verkaufen."),  // ↳ Heute fällige Ware, „1 Ware“ in Einzahl (BP-105.06).
                 _ when S.Workshops.Any(w=>w.Ready.Count>0)=>App.Shortcut("farm")+"   ·   Frische Gläser in der Einkochküche abholen.",  // ↳ Für _ gilt App.Shortcut("farm")+" · Frische Gläser in…
                 _ when S.Flocks.Any(f=>f.Eggs.Count>0)=>App.Shortcut("farm")+"   ·   Die Hühner haben Eier gelegt.",  // ↳ Für _ gilt App.Shortcut("farm")+" · Die Hühner haben…
                 _ when App.Panel=="info"&&App.Target is {Kind:"market"}=>"Wähle einen Namen für das Wohnhaus oder begleite jemanden mit „Folgen“.",  // ↳ Für _ gilt "Wähle einen Namen für das Wohnhaus oder…
@@ -266,6 +267,9 @@ public partial class Hud:Control  // ↳ Definiert die Klasse Hud mit Control
         if(App==null||App.V==null||Body==null)return;  // ↳ Beendet den Aufruf, falls App==null||App.V==null||Body==null
         var previous=FocusedCareControl();  // ↳ Sichert die aktuelle Tastaturwahl vor dem Neuaufbau der Trefferflächen.
         paper.Clear();hits.Clear();dead.Clear();live.Clear();hints.Clear();clippedAtPointer=valueAtPointer="";BeginFaces();  // ↳ Leert paper
+        if(release is {} ask){  // ↳ Vor einer konkurrierenden Entnahme ist nur die einzelne Freigabe bedienbar.
+            ShadeWorld();BeginBlock(CentreOffset);ReleaseCard(ask);EndBlock();HideUnused();HoverTip();DrawCursor();return;  // ↳ Alle darunterliegenden Tasten und Preisfelder ausblenden.
+        }  // ↳ Ende der isolierten Rückfrage.
         if(sheet!=null){  // ↳ Führt den Zweig aus, wenn sheet!=null
             ShadeWorld();BeginBlock(CentreOffset);ProductView(sheet);EndBlock();HideUnused();HoverTip();DrawCursor();return;  // ↳ Ruft ShadeWorld auf
         }  // ↳ Ende von Bedingung sheet!=null
@@ -296,6 +300,7 @@ public partial class Hud:Control  // ↳ Definiert die Klasse Hud mit Control
             case "inbox":Inbox();break;  // ↳ Behandelt den Wert "inbox"
             case "paper":Paper();break;  // ↳ Behandelt den Wert "paper"
             case "sky":SkyPanel();break;  // ↳ Wetterstation mit Talprognose (BP-103.17).
+            case "title":TitleScreen();break;  // ↳ Titelbild mit Hauptmenü beim Programmstart (BP-006.03).
             case "station":StationPanel();break;  // ↳ Behandelt den Wert "station"
             case "supply":Supply();break;  // ↳ Behandelt den Wert "supply"
             case "waterplan":WaterTool();break;  // ↳ Behandelt den Wert "waterplan"
@@ -309,7 +314,7 @@ public partial class Hud:Control  // ↳ Definiert die Klasse Hud mit Control
             case "garden":GardenPanel();break;  // ↳ Behandelt den Wert "garden"
             case "land":PlotPanel();break;  // ↳ Behandelt den Wert "land"
             case "nature":case "staff":case "flock":case "fishery":case "preserves":case "catalog":case "freight":case "flora":case "seedbank":case "farm":case "shop":case "day":case "profiles":case "village":case "ledger":case "help":case "options":  // ↳ Behandelt den Wert "nature"
-                hits.Clear();dead.Clear();live.Clear();hints.Clear();faces.Clear();clipped.Clear();clippedAtPointer=valueAtPointer="";ShadeWorld();BeginBlock(CentreOffset);  // ↳ Leert hits
+                hits.Clear();dead.Clear();live.Clear();hints.Clear();faces.Clear();clipped.Clear();inked.Clear();clippedAtPointer=valueAtPointer="";ShadeWorld();BeginBlock(CentreOffset);  // ↳ Leert hits, Flächen und Beschriftungen unter dem großen Fenster
                 if(App.Panel=="nature")NatureWindow();  // ↳ Ruft NatureWindow auf, falls App.Panel=="nature"
                 else if(App.Panel=="graphics")VisualWindow();  // ↳ Sonst gilt die Bedingung App.Panel=="graphics"
                 else if(App.Panel=="fishery"&&App.Target is {Kind:"pond" or "lake"} pool)FishingWindow(pool);  // ↳ Sonst gilt die Bedingung App.Panel=="fishery"&&App.Target is…
@@ -328,7 +333,7 @@ public partial class Hud:Control  // ↳ Definiert die Klasse Hud mit Control
                 break;  // ↳ Verlässt den aktuellen Fall oder die Schleife
         }  // ↳ Ende von Fallunterscheidung für App.Panel
         FinishPanel();HideUnused();LiveMeter();  // ↳ Ruft FinishPanel auf
-        if(App.Panel!=""&&!InPanel&&App.Panel!="context"){BeginBlock(CentreOffset);GuideRibbon();EndBlock();}  // ↳ Führt den Zweig aus, wenn App.Panel!=""&&!InPanel&&App.Panel!…
+        if(App.Panel!=""&&!InPanel&&App.Panel!="context"){if(App.Panel!="title"){BeginBlock(CentreOffset);GuideRibbon();EndBlock();}}  // ↳ Unter Fenstern das Hinweisband, über dem Titelbild weder Band noch Begrüßung.
         else {GuideRibbon();BulletinCard();ObjectReading();SecondaryNavigation();}  // ↳ Führt den Alternativzweig aus
         RestoreCareFocus(previous);  // ↳ Aktualisiert den Fokus, bevor Hinweis und Ring gezeichnet werden.
         StartPointer();HoverTip();DrawCursor();  // ↳ Ruft StartPointer auf

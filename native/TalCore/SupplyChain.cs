@@ -18,7 +18,8 @@ public sealed record Shortage(Supplier Supplier,int From,int Until);  // ↳ Def
 public sealed record SupplyOutlook(Supplier Supplier,int OnOrder,int Next,int Units,Shortage? Gap,bool Snow)  // ↳ Fasst den ersten Zugang getrennt vom gesamten Nachbestellbedarf zusammen.
 {  // ↳ Beginn des Lieferausblicks.
     public int Tonight {get;init;}  // ↳ Diese Menge würde der Händler heute Nacht zusätzlich bestellen.
-    public int Later {get;init;}  // ↳ Dieser Rest passt erst in spätere Bestellungen.
+    public int Later {get;init;}  // ↳ Der Rest umfasst auch vorläufig ausgesetzte Bestellungen.
+    public int Resume {get;init;}  // ↳ Nennt den Abend der nächsten möglichen Bestellung nach einer Saisonpause, sonst null Tage Wartezeit.
     public int Missing=>OnOrder+Tonight+Later;  // ↳ Die erste Ankunft ist in diesen Mengen bereits enthalten.
 }  // ↳ Ende des Lieferausblicks.
 public sealed record ShelfPlan(string Key,int Wanted,int Free,int Cart,int Baskets,bool InSeason,bool NextInSeason,int OfferUntil,SupplyOutlook Delivery)  // ↳ Vergleicht eine Wunschmenge mit dem Regalbestand und dem ersten erwarteten Nachschub.
@@ -82,7 +83,16 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     public IReadOnlyList<Inbound> OnTheRoad=>S.Retail?.Incoming??(IReadOnlyList<Inbound>)[];  // ↳ OnTheRoad liefert S.Retail?.Incoming oder ersatzweise (IReadOnlyList<Inbou…
     public int OnOrder(string key)=>OnTheRoad.Where(s=>s.Key==key).Sum(s=>s.Units);  // ↳ OnOrder liefert die Summe für OnTheRoad.Where(s=>s.Key==key)
     int OpenNeed(string key)=>S.Retail?.Shelves.GetValueOrDefault(key) is {} stock?OpenNeedOf(stock):0;  // ↳ Liest den bezahlten Regalabgang auch bei alten Höfen ohne Händlerbuch.
-    static int NightOrder(string key,int open)=>Math.Min(open,RangeGoods[key].Refill);  // ↳ Verwendet dieselbe Nachfüllgrenze für Vorschau und Nachtbestellung.
+    static int NightOrder(string key,int open)=>Math.Min(open,RangeGoods[key].Refill);  // ↳ Wendet dieselbe Mengengrenze bei Planung und Bestellung an.
+    int FirstShelfDate(string key,int due){  // ↳ Die Disposition vermeidet neue Lieferungen in eine absehbare Verkaufspause.
+        var seasons=OfferSeasons(RangeGoods[key].Kind);  // ↳ Dieselben Jahreszeiten steuern das sichtbare Regal.
+        if(seasons.Count==4)return due;  // ↳ Ganzjährige Ware wird wie bisher sofort bestellt.
+        int expected=ShortageOn(due) is {} gap&&gap.Supplier==SupplierOf(key)?gap.Until+1:due;  // ↳ Eine feststehende Liefersperre kann die Ankunft hinter das Saisonende schieben.
+        if(seasons.Contains(SeasonOn(expected)))return due;  // ↳ Noch rechtzeitig nutzbare Ware fährt unverändert los.
+        int start=expected-CalendarOf(expected)%F.Options.Length;  // ↳ Berechnet den Beginn der geschlossenen Saison unabhängig vom Startmonat.
+        do start+=F.Options.Length;while(!seasons.Contains(SeasonOn(start)));  // ↳ Bestellt mit dem regulären Vorlauf zum ersten offenen Morgen.
+        return start;  // ↳ Spätere Schneeverschiebungen ändern bereits aufgegebene Bestellungen nicht.
+    }  // ↳ Ende der Saisonprüfung für neue Regallieferungen.
     public ShelfPlan PlanShelf(string key,int wanted){  // ↳ Prüft die aktuelle Artikelauswahl ohne Änderung des Händlerbuchs.
         var delivery=Outlook(key);  // ↳ Verwendet dieselben erwarteten Ankünfte wie der Lieferplan.
         bool listed=delivery.Next!=0&&OfferSeasons(RangeGoods[key].Kind).Contains(SeasonOn(delivery.Next));  // ↳ Berücksichtigt den Sortimentswechsel bis zur ersten Lieferung.
@@ -100,16 +110,19 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         }  // ↳ Ende von Add
         foreach(var load in OnTheRoad.Where(s=>s.Key==key)){ordered+=load.Units;Add(load.Due,load.Units);}  // ↳ Verarbeitet jedes load aus OnTheRoad.Where(s=>s.Key==key)
         // Whatever is still missing goes out with tonight's order.
-        int open=OpenNeed(key)-ordered,tonight=NightOrder(key,open);  // ↳ Zieht laufende Bestellungen vor Anwendung der Nachfüllgrenze ab.
-        if(tonight>0)Add(F.Day+from.Days,tonight);  // ↳ Berücksichtigt die geplante Lieferung beim frühesten Termin.
+        int open=OpenNeed(key)-ordered,portion=NightOrder(key,open);  // ↳ Bereits bestellte Ware bleibt unabhängig von der Saison unterwegs.
+        int due=F.Day+from.Days,first=portion>0?FirstShelfDate(key,due):due;  // ↳ Erst den freien Fehlbestand zum nächsten nutzbaren Termin disponieren.
+        if(portion>0)Add(first,portion);  // ↳ Die Vorschau nennt auch während einer Pause die erste erwartete Teilmenge.
+        int tonight=first==due?portion:0;  // ↳ In der Pause fährt kein zusätzlicher Wagen los.
         var gap=ShortageAhead is {} ahead&&ahead.Supplier==from&&ahead.From<=F.Day+2?ahead:null;  // ↳ Initialisiert gap mit je nach ShortageAhead is {}… entweder ahead oder null
-        return new(from,ordered,next,units,gap,next!=0&&snow){Tonight=tonight,Later=open-tonight};  // ↳ Weist den noch unbestellten Rest getrennt aus.
+        return new(from,ordered,next,units,gap,next!=0&&snow){Tonight=tonight,Later=open-tonight,Resume=first==due?0:first-from.Days};  // ↳ Zieht die Lieferdauer vom nächsten geeigneten Morgen ab.
     }  // ↳ Ende von Outlook
     public string DayName(int day)=>(day-F.Day) switch{<=0=>"heute",1=>"morgen früh",2=>"übermorgen",var n=>$"in {n} Tagen"};  // ↳ DayName liefert den passenden Fall für (day-F.Day)
     // One sentence for every place that used to promise goods for the next morning.
     public string RestockNote(string key){  // ↳ Definiert RestockNote mit Rückgabetyp string
         var o=Outlook(key);  // ↳ Initialisiert o mit Outlook(key)
-        if(o.Next==0)return "";  // ↳ Liefert "", falls o.Next==0
+        if(o.Next==0)return "";  // ↳ Für ein volles Regal ist kein Lieferhinweis nötig.
+        if(o.Resume>0&&o.OnOrder==0)return $"Saisonpause · Bestellung an Tag {o.Resume}, Nachschub ab Tag {o.Next}.";  // ↳ Unterscheidet spätere Bestellung und Ankunft.
         if(o.Gap is {} gap&&o.Next>gap.Until)  // ↳ Liefert $"Lieferengpass bis Tag {gap.Until} ·…, falls o.Gap is {} gap&&o.Next>gap.Until
             return $"Lieferengpass bis Tag {gap.Until} · Nachschub {DayName(o.Next)}.";  // ↳ Liefert $"Lieferengpass bis Tag {gap.Until} ·…
         if(o.Snow)return $"Schnee hält die Lieferung auf. Nachschub {DayName(o.Next)}.";  // ↳ Liefert $"Schnee hält die Lieferung auf. Nachschub…, falls o.Snow
@@ -120,7 +133,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     public string SupplyText(SupplyOutlook o){  // ↳ Formatiert den bereits ermittelten Lieferstand für den Katalog.
         if(o.Next==0)return o.Supplier.Name+" · "+(o.Gap is {} ahead?ahead.From<=F.Day?$"Engpass bis Tag {ahead.Until}":$"Engpass ab Tag {ahead.From}":  // ↳ Liefert o.Supplier.Name+" · "+(o.Gap is {}…, falls o.Next==0
             o.Supplier.Days==1?"liefert über Nacht":$"liefert in {o.Supplier.Days} Tagen");  // ↳ Verknüpft die Teilausdrücke mit ==
-        if(o.Gap is {} gap&&o.Next>gap.Until)return $"Engpass · Nachschub {DayName(o.Next)}";  // ↳ Liefert $"Engpass · Nachschub {DayName(o.Next)}", falls o.Gap is {} gap&&o.Next>gap.Until
+        if(o.Resume>0&&o.OnOrder==0)return $"Saisonpause · ab Tag {o.Next}";  // ↳ Zeigt auch am Artikel den frühesten Nachschub.
+        if(o.Gap is {} gap&&o.Next>gap.Until)return $"Engpass · Nachschub {DayName(o.Next)}";  // ↳ Bei sonstigem Lieferstau bleibt die Engpassanzeige erhalten.
         return o.Snow?$"Schnee · Nachschub {DayName(o.Next)}":$"Nachschub {DayName(o.Next)} · {o.Units} Stück";  // ↳ Liefert je nach o.Snow entweder $"Schnee ·… oder $"Nachschub…
     }  // ↳ Ende des Lieferhinweises.
     // The delivery board of the garden centre, one row per supplier. Next includes tonight's order.
@@ -164,8 +178,10 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         // Every night the retailer orders what the racks lack and what is not on the road yet.
         foreach(var (key,stock) in shop.Shelves.OrderBy(p=>p.Key,StringComparer.Ordinal)){  // ↳ Setzt RestockRetail fort
             int open=OpenNeedOf(stock)-road.Where(s=>s.Key==key).Sum(s=>s.Units);  // ↳ Bestellt nur noch nicht gedeckte Verkäufe.
-            int units=NightOrder(key,open);  // ↳ Hält die im Lieferplan ausgewiesene Nachtgrenze ein.
-            if(units>0)road.Add(new(key,units,F.Day+SupplierOf(key).Days-1));  // ↳ Ergänzt new(key,units,F.Day+SupplierOf… in road, falls units>0
+            int units=NightOrder(key,open);  // ↳ Die nächtliche Obergrenze gilt auch bei aufgelaufenem Bedarf.
+            if(units<=0)continue;  // ↳ Ohne ungebundenen Bedarf erfolgt keine zweite Bestellung.
+            int due=F.Day+SupplierOf(key).Days-1;  // ↳ Der Tageswechsel liegt bereits hinter dem Bestellabend.
+            if(FirstShelfDate(key,due)==due)road.Add(new(key,units,due));  // ↳ Nur den zusätzlichen Nachschub vor der Saisonpause aussetzen.
         }  // ↳ Ende von RestockRetail
         bool snow=F.Weather=="snow";  // ↳ Initialisiert snow mit F.Weather=="snow"
         var gap=ShortageOn(F.Day);  // ↳ Initialisiert gap mit ShortageOn(F.Day)
@@ -185,6 +201,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             stock.Cost+=wholesale*units;shop.Capital-=wholesale*units;  // ↳ Ergänzt stock.Cost um wholesale*units
             if(units>0)vans.Add(SupplierOf(load.Key).Key);  // ↳ Ergänzt SupplierOf(load.Key).Key in vans, falls units>0
         }  // ↳ Ende von Schleife über road.OrderBy(s=>s.Due)…
+        ChooseShelfSale(shop);  // ↳ Berücksichtigt die tatsächlichen Regalmengen nach der Ankunft und noch vorhandene Bestellungen.
         SettlePreorders(shop,vans);  // ↳ Ruft SettlePreorders auf
         shop.Docked=vans.Count==0?null:[..Suppliers.Select(s=>s.Key).Where(vans.Contains)];  // ↳ Setzt shop.Docked auf je nach vans.Count==0 entweder null oder [..Suppliers…
         // One entry per article and morning, in a fixed order. An empty road is not stored.

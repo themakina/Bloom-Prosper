@@ -100,11 +100,11 @@ Persea americana · Lauraceae
 <a id="fl-010"></a>
 ## Azalee
 
-FL-010 · Gattung / Gruppe · Katalogisiert
+FL-010 · Art · Katalogisiert
 
-Rhododendron · Ericaceae · Sammelbezeichnung innerhalb der Rhododendren. · Giftig
+Rhododendron periclymenoides · Ericaceae · Wildazalee als Beispiel für die Azaleen. · Giftig
 
-**Belege** [flora:gifts](Quellen.md#flora-gifts)
+**Belege** [flora:gifts](Quellen.md#flora-gifts) · [flora:ncsu010](Quellen.md#flora-ncsu010)
 
 <a id="fl-011"></a>
 ## Baldrian
@@ -279,7 +279,7 @@ Cichorium intybus · Asteraceae · Brüsseler Salat
 
 FL-029 · Gattung / Gruppe · Katalogisiert
 
-Capsicum · Solanaceae
+Capsicum · Solanaceae · Chilis · Scharfe Früchte mehrerer Capsicum-Arten. Im Garten ist das Cayenne-Chili wählbar, eine Kulturform der Paprika.
 
 **Siehe auch** [Bhut Jolokia Red](sort.md#sort.bhutjolokiared) · [Lemon Drop](sort.md#sort.lemondrop) · [Trinidad Moruga Scorpion](sort.md#sort.trinidadmorugascorpion)
 
@@ -1345,13 +1345,13 @@ Brassica rapa · Brassicaceae · Pakchoi,Bok Choy
 <a id="fl-143"></a>
 ## Paprika
 
-FL-143 · Gattung / Gruppe · Katalogisiert
+FL-143 · Art · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
 
-Capsicum · Solanaceae
+Capsicum annuum · Solanaceae · Gemüsepaprika,Spanischer Pfeffer · Im Garten wird Gemüsepaprika angebaut. Blockpaprika, Spitzpaprika und Cayenne-Chili sind Kulturformen derselben Art. · Gemüsepaprika braucht Wärme und reift langsam von Grün zu Rot. Nicht nach Tomate oder Kartoffel, alle sind Nachtschattengewächse.
 
-**Siehe auch** [California Wonder](sort.md#sort.californiawonder) · [Pusztagold](sort.md#sort.pusztagold) · [Yolo Wonder B](sort.md#sort.yolowonderb)
+**Siehe auch** [Paprika](ware.md#ware.paprika) · [Paprika · Saatgut](saat.md#saat.paprika) · [California Wonder](sort.md#sort.californiawonder) · [Pusztagold](sort.md#sort.pusztagold) · [Yolo Wonder B](sort.md#sort.yolowonderb)
 
-**Belege** [flora:auftrag](Quellen.md#flora-auftrag)
+**Belege** [flora:gbif2932944](Quellen.md#flora-gbif2932944) · [flora:vegDE](Quellen.md#flora-vegde) · [flora:ncsu143](Quellen.md#flora-ncsu143) · PlantBook · paprika
 
 <a id="fl-144"></a>
 ## Pastinake
@@ -1447,11 +1447,11 @@ Vaccinium vitis-idaea · Ericaceae
 <a id="fl-153"></a>
 ## Quendel
 
-FL-153 · Gattung / Gruppe · Katalogisiert
+FL-153 · Art · Katalogisiert
 
-Thymus · Lamiaceae · Wilder Thymian
+Thymus serpyllum · Lamiaceae · Wilder Thymian · Hier der Sand-Thymian.
 
-**Belege** [flora:auftrag](Quellen.md#flora-auftrag)
+**Belege** [flora:ncsu153](Quellen.md#flora-ncsu153)
 
 <a id="fl-154"></a>
 ## Queller
@@ -1516,11 +1516,11 @@ Rheum · Polygonaceae
 <a id="fl-160"></a>
 ## Rhododendron
 
-FL-160 · Gattung / Gruppe · Katalogisiert
+FL-160 · Art · Katalogisiert
 
-Rhododendron · Ericaceae · Alpenrose · Giftig
+Rhododendron catawbiense · Ericaceae · Alpenrose · Als Beispiel der Catawba-Rhododendron. · Giftig
 
-**Belege** [flora:gifts](Quellen.md#flora-gifts)
+**Belege** [flora:gifts](Quellen.md#flora-gifts) · [flora:ncsu160](Quellen.md#flora-ncsu160)
 
 <a id="fl-161"></a>
 ## Ringelblume
@@ -1842,13 +1842,13 @@ Abies · Pinaceae
 <a id="fl-194"></a>
 ## Thymian
 
-FL-194 · Gattung / Gruppe · Katalogisiert
+FL-194 · Art · Katalogisiert
 
-Thymus · Lamiaceae
+Thymus vulgaris · Lamiaceae · Hier der Echte Thymian.
 
 **Siehe auch** [Winterkönig](sort.md#sort.winterkoenig)
 
-**Belege** [flora:auftrag](Quellen.md#flora-auftrag)
+**Belege** [flora:ncsu194](Quellen.md#flora-ncsu194)
 
 <a id="fl-195"></a>
 ## Tomate
@@ -2641,13 +2641,13 @@ Lactuca sativa · Asteraceae · Römersalat
 <a id="fl-284"></a>
 ## Romanesco
 
-FL-284 · Kulturform · Katalogisiert
+FL-284 · Kulturform · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
 
-Brassica oleracea · Brassicaceae
+Brassica oleracea · Brassicaceae · Die spiraligen Röschen bilden einen einzigen Kopf, danach ist das Beet frei. Als Kohl braucht Romanesco ein Jahr Abstand zum letzten Kreuzblütler auf demselben Beet.
 
-**Siehe auch** [Veronica F1](sort.md#sort.veronicaf1)
+**Siehe auch** [Romanesco](ware.md#ware.romanesco) · [Romanesco · Saatgut](saat.md#saat.romanesco) · [Veronica F1](sort.md#sort.veronicaf1)
 
-**Belege** [flora:gbif3042845](Quellen.md#flora-gbif3042845) · [flora:obi2191116309656](Quellen.md#flora-obi2191116309656)
+**Belege** [flora:gbif3042845](Quellen.md#flora-gbif3042845) · [flora:obi2191116309656](Quellen.md#flora-obi2191116309656) · PlantBook · romanesco
 
 <a id="fl-285"></a>
 ## Rübstiel
@@ -2924,11 +2924,13 @@ Trifolium pratense · Fabaceae · Wiesenklee
 <a id="fl-311"></a>
 ## Rainfarn-Phacelia
 
-FL-311 · Art · Katalogisiert
+FL-311 · Art · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
 
-Phacelia tanacetifolia · Boraginaceae · Bienenfreund · Die Familie folgt hier der weiten Fassung der Boraginaceae. GBIF trennt die Hydrophyllaceae ab.
+Phacelia tanacetifolia · Boraginaceae · Bienenfreund · Die Familie folgt hier der weiten Fassung der Boraginaceae. GBIF trennt die Hydrophyllaceae ab. · Zwischenfrucht zur Gründüngung und Bienenweide. Mit keiner Gemüsefamilie verwandt, eine laufende Kohlpause läuft weiter. Die blauen Blütenwickel gehen in Sträuße.
 
-**Belege** [flora:gbif2928226](Quellen.md#flora-gbif2928226) · [flora:obi9290917](Quellen.md#flora-obi9290917) · [flora:ncphaceliatanacetifolia](Quellen.md#flora-ncphaceliatanacetifolia)
+**Siehe auch** [Rainfarn-Phacelia](ware.md#ware.phacelia) · [Rainfarn-Phacelia · Saatgut](saat.md#saat.phacelia)
+
+**Belege** [flora:gbif2928226](Quellen.md#flora-gbif2928226) · [flora:obi9290917](Quellen.md#flora-obi9290917) · [flora:ncphaceliatanacetifolia](Quellen.md#flora-ncphaceliatanacetifolia) · PlantBook · phacelia
 
 <a id="fl-312"></a>
 ## Gewöhnlicher Hornklee
@@ -3206,3 +3208,34 @@ FL-340 · Art · Katalogisiert
 Sanguisorba minor · Rosaceae · Kleiner Wiesenknopf,Poterium sanguisorba · Der Kleine Wiesenknopf gehört zu den Rosengewächsen. Er wird auch als Poterium sanguisorba geführt.
 
 **Belege** [flora:gbif3029430](Quellen.md#flora-gbif3029430) · [flora:obi7742448](Quellen.md#flora-obi7742448)
+
+<a id="fl-341"></a>
+## Cayenne-Chili
+
+FL-341 · Kulturform · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+Capsicum annuum · Solanaceae · Chili,Cayenne,Peperoni · Lange, scharfe Schoten, die sich gut trocknen lassen. Dieselbe Art wie die Paprika. · Scharfe Schoten derselben Art wie die Paprika. Braucht Wärme und reift spät. Zwei Chilis gleicher Güte ergeben ein Glas Chiliflocken.
+
+**Siehe auch** [Cayenne-Chili](ware.md#ware.chili) · [Cayenne-Chili · Saatgut](saat.md#saat.chili)
+
+**Belege** [flora:gbif2932944](Quellen.md#flora-gbif2932944) · PlantBook · chili
+
+<a id="fl-342"></a>
+## Ölrettich
+
+FL-342 · Kulturform · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+Raphanus sativus · Brassicaceae · Gründüngungsrettich · Die Varietät oleiformis der Rettichart wird als Zwischenfrucht gesät. Als Kreuzblütler zählt sie zur Kohlpause. · Zwischenfrucht zur Gründüngung. Die Pfahlwurzel lockert den Boden. Als Kreuzblütler beginnt die Kohlpause nach seiner Räumung neu, vor Kohl besser Phacelia säen. Junge Blätter schmecken scharf.
+
+**Siehe auch** [Ölrettich](ware.md#ware.oilradish) · [Ölrettich · Saatgut](saat.md#saat.oilradish)
+
+**Belege** [flora:gbif7678610](Quellen.md#flora-gbif7678610) · [flora:bauhausoelrettich](Quellen.md#flora-bauhausoelrettich) · PlantBook · oilradish
+
+<a id="fl-343"></a>
+## Habanero
+
+FL-343 · Art · Katalogisiert
+
+Capsicum chinense · Solanaceae · Die Habanero steht hier beispielhaft für Capsicum chinense. Im Garten ist Cayenne-Chili wählbar.
+
+**Belege** [flora:ncsu029](Quellen.md#flora-ncsu029)

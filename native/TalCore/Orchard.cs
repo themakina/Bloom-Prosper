@@ -8,7 +8,26 @@ public sealed class FruitTree  // ↳ Definiert die Klasse FruitTree
     public int Id,Days,Moisture=3,Fruit,RipeDay,LastPick;  // ↳ Legt Id, Days, Moisture, Fruit, RipeDay, LastPick vom Typ int an
     // Nächte mit Blütenfrost im laufenden Jahr. Der nächste Frühling beginnt wieder ohne.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Frost;  // ↳ Legt Frost vom Typ int an
+    // Winterruhe seit dem letzten Herbst (BP-103.04). Ohne Eintrag treibt der Baum im Frühling nach dem Kalender aus.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public TreeRest? Rest;  // ↳ Alte Spielstände ohne Feld bleiben gültig.
+    // Fallobst unter dem Baum (BP-034.13): alle gefallenen Früchte und wie viele davon schon faulen.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Ground,Rotten;  // ↳ Alte Spielstände ohne Fallobst bleiben gültig.
     public int Stage=>Days<3?0:Days<6?1:Days<9?2:3;  // ↳ Stage liefert je nach Days<3 entweder 0 oder Days<6?1:Days<9?2…
+    // Sechs feste Fruchtansätze, mit je drei Bit für bis zu sieben belastete Nächte. Kein Verlauf pro Spieltag.
+    public const int Spurs=6,FreshBendMm=65;  // ↳ Die Frucht zieht sofort am Stiel. Das Holz gibt über Nacht weiter nach.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int BoughMemory;  // ↳ Alte Bäume starten ohne angenommene Vorbelastung.
+    public int BoughNights(int spur){  // ↳ Liest nur die Vorgeschichte des angesprochenen Fruchtzweigs.
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual((uint)spur,(uint)Spurs);  // ↳ Außerhalb der sechs Ansätze gibt es keine gespeicherte Last.
+        return (BoughMemory>>(3*spur))&7;  // ↳ Je Zweig ein Wert zwischen null und sieben.
+    }  // ↳ Ende der Abfrage.
+    public int ResidualBendMm(int spur)=>BoughNights(spur)*7;  // ↳ Sieben Millimeter Restbiegung je noch wirksamer Nacht.
+    public int BoughBendMm(int spur)=>ResidualBendMm(spur)+(spur<Fruit?FreshBendMm:0);  // ↳ Beim Pflücken verschwindet nur die direkte Last.
+    internal void RememberLoad(){  // ↳ Misst die eben vergangene Nacht vor Fruchtfall oder neuem Ertrag.
+        if(Fruit==0&&BoughMemory==0)return;  // ↳ Bei vollständig entspannten Zweigen ist nichts zu tun.
+        int next=0;  // ↳ Liest alle Zweige aus demselben Stand.
+        for(int i=0;i<Spurs;i++)next|=Math.Clamp(BoughNights(i)+(i<Fruit?1:-1),0,7)<<(3*i);  // ↳ Ein unbelasteter Ast erholt sich über Nacht.
+        BoughMemory=next;  // ↳ Lädt und speichert mit dem zugehörigen Baum.
+    }  // ↳ Ende des täglichen Übergangs.
 }  // ↳ Ende von FruitTree
 // Frucht eines Obstbaums. Die Sorte in Inhalte/sort.json nennt sie im Feld fruit, ohne Angabe ist es der Apfel.
 // Name, Mehrzahl, Baum und Ernte stehen hier, damit Texte und Bücher keine Apfelwörter fest einbauen.
@@ -143,14 +162,15 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         return Yes($"+{count} {fruit.Plural}   ·   aus eigenem Anbau");  // ↳ Ruft Yes auf
     }  // ↳ Ende von Pick
     void FruitNight(){  // ↳ Definiert die Aktion FruitNight
+        RestNight();  // ↳ Kältestunden, Ende der Ruhe und Austrieb vor dem Wachstum der Nacht fortschreiben.
+        WindfallNight();  // ↳ Liegendes Fallobst fault weiter, bevor neue Früchte fallen.
         foreach(var t in S.Trees){  // ↳ Verarbeitet jedes t aus S.Trees
             if(F.Season!=3&&t.Moisture>0){t.Moisture--;t.Days++;}  // ↳ Führt den Zweig aus, wenn F.Season!=3&&t.Moisture>0
         }  // ↳ Ende von Schleife über S.Trees
         foreach(var t in S.Trees){  // ↳ Verarbeitet jedes t aus S.Trees
             if(t.Fruit>0){  // ↳ Führt den Zweig aus, wenn t.Fruit>0
                 if(F.Day+1-t.RipeDay>=7||F.Season==3){  // ↳ Führt den Zweig aus, wenn F.Day+1-t.RipeDay>=7||F.Season==3
-                    F.Log.Events.Add($"{t.Fruit} {FruitOf(By(t.Id)?.Cultivar).Plural} sind vom Baum gefallen.");  // ↳ Ergänzt $"{t.Fruit} {FruitOf(By(t.Id)?… in F.Log.Events
-                    S.Fallen+=t.Fruit;t.Fruit=0;t.LastPick=t.Days;t.RipeDay=0;  // ↳ Ergänzt S.Fallen um t.Fruit
+                    Drop(t);  // ↳ Die Früchte fallen und bleiben als Fallobst unter dem Baum liegen.
                 }  // ↳ Ende von Bedingung F.Day+1-t.RipeDay>=7||F.Season=…
             }else if(F.Season is 1 or 2){  // ↳ Ende von Bedingung t.Fruit>0
                 var tree=By(t.Id)!;var a=Variety(tree);  // ↳ Initialisiert tree mit By(t.Id)!

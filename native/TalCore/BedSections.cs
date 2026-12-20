@@ -142,6 +142,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         other.Id=second.Id;other.SquareMetres=second.Area;  // ↳ Setzt other.Id auf second.Id
         var d=t.Soil;  // ↳ Initialisiert d mit t.Soil
         other.Soil=new(){N=d.N,P=d.P,K=d.K,Deficit=d.Deficit};  // ↳ Kopiert die Nährstoffwerte in einen unabhängigen Boden für den zweiten Teil.
+        other.Soil.Layers=d.Layers;other.Soil.BufferPh=d.BufferPh;  // ↳ Beide Teilflächen übernehmen dieselben relativen Ausgangswerte ohne Literverdopplung.
         other.Soil.SetMoisture(d.ExactMoisture);  // ↳ Ruft other.Soil.SetMoisture mit d.ExactMoisture auf
         t.Pos=new(first.At.X,first.At.Z);t.SquareMetres=first.Area;  // ↳ Setzt t.Pos auf eine neue Instanz mit (first.At.X,first.At.Z)
         if(S.Water.Quality is {} q&&q.Root.TryGetValue(id,out var salt)){  // ↳ Führt den Zweig aus, wenn S.Water.Quality is {} q&&q.Root…
@@ -164,6 +165,11 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         decimal Mean(Func<Tile,decimal> read)=>group.Sum(b=>read(F.Find(b.Id)!)*Decimals.From(b.Area))/Decimals.From(outer.Area);  // ↳ Gewichtet jeden Messwert mit der Teilfläche, damit kleine Bereiche das Ergebnis nicht verzerren.
         var soil=new Dirt{N=(int)Math.Round(Mean(x=>x.Soil.N)),P=(int)Math.Round(Mean(x=>x.Soil.P)),K=(int)Math.Round(Mean(x=>x.Soil.K))};  // ↳ Initialisiert soil mit ein neues Objekt vom Typ Dirt
         soil.SetMoisture(Math.Round(Mean(x=>x.Soil.ExactMoisture),1));  // ↳ Ruft soil.SetMoisture auf
+        if(group.Any(b=>F.Find(b.Id)!.Soil.Layers!=null)){  // ↳ Beim Vereinigen die Füllstände flächengewichtet übernehmen und keine gemeinsame Vorgeschichte vortäuschen.
+            int total=(int)(soil.ExactMoisture*10),top=Math.Clamp((int)Math.Round(Mean(x=>LayersOf(x).Upper)),Math.Max(0,total-600),Math.Min(400,total));  // ↳ Am Rand den Rundungsrest der geeigneten Schicht geben.
+            soil.Layers=new(0,top,total-top,0,0,0,0,0,0,0);  // ↳ Die gemeinsame Bilanz beginnt heute.
+        }  // ↳ Ende der Wasserübernahme.
+        if(group.Any(b=>F.Find(b.Id)!.Soil.BufferPh!=null))soil.BufferPh=Math.Round(Mean(x=>x.Soil.BufferPh??7m),5);  // ↳ Das Pufferungsmodell bezieht unbewertete Teilflächen neutral ein.
         var site=main with{At=outer.Style==PlotStyle.Rectangle?outer.Points[0]:outer.Anchor,Form=outer.Style==PlotStyle.Rectangle?null:outer};  // ↳ Initialisiert site mit eine Kopie von main mit angepassten Werten
         S.Sites[S.Sites.IndexOf(main)]=site;  // ↳ Setzt S.Sites[S.Sites.IndexOf(main)] auf site
         t.SquareMetres=outer.Area;t.Soil=soil;t.Pos=new(site.At.X,site.At.Z);  // ↳ Setzt t.SquareMetres auf outer.Area

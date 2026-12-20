@@ -34,6 +34,7 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
         v.F.Money = 3000;  // ↳ Stellt 3000 Euro für die Kaufproben bereit.
         if (!v.SetMoneyRules(new(CreditRisk.Normal)).Ok) throw new InvalidOperationException("Preisschutz · Kreditprofil");  // ↳ Verlangt die normale Kreditregel.
         if (!v.Build("stand", new(0, 5)).Ok) throw new InvalidOperationException("Preisschutz · kein Platz für den Hofstand");  // ↳ Stellt den Hofstand für Gebote auf.
+        if (!v.Build("glass", new(4, -4)).Ok) throw new InvalidOperationException("Preisschutz · kein Platz für das Gewächshaus");  // ↳ Gewächshaus für Fensteröffner und Schattiergewebe (BP-045.06/07).
         Stock(v, "apple", apples);  // ↳ Lagert die gewünschte Apfelmenge ein.
         Stock(v, "carrot", carrots);  // ↳ Lagert die Möhren für die Verkaufsteilung ein.
         v.FlushNotes();  // ↳ Schließt ausstehende Meldungen vor dem Vergleich ab.
@@ -127,6 +128,8 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
             ("Drainage", x => x.DrainOffer(2)),  // ↳ Fragt die Vorschau ab für „Drainage“.
             ("Hagelnetz", x => x.HailNetOffer(2)),  // ↳ Fragt die Vorschau ab für „Hagelnetz“.
             ("Wetterstation", x => x.StationOffer(x.Home.Id)),  // ↳ Das Angebot für die Wetterstation darf beim Ansehen weder Kasse noch Standort ändern.
+            ("Fensteröffner", x => x.OpenerOutlook(Glass(x))),  // ↳ Die Kaufvorschau rechnet mit einer Kopie des Gewächshauses.
+            ("Gewächshausmenü", x => x.ActionsAt(Glass(x))),  // ↳ Das Rechtsklickmenü plant Lüftung und Einbau nur zur Ansicht und nimmt den Auftrag wieder heraus.
             ("Rückkauf", x => x.Buyback(stand)),  // ↳ Fragt die Vorschau ab für „Rückkauf“.
             ("Verhandlung", x => x.Brain.Prepare(talk) is { } t ? new { t.Available, t.State.Block, t.State.Native, t.State.Options } : null),  // ↳ Fragt die Vorschau ab für „Verhandlung“.
         ];  // ↳ Schließt die Liste der Prüffälle ab.
@@ -167,6 +170,7 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
     }  // ↳ Ende von PreviewCases.
 
     // ---------------------------------------------------------------------------------------------------------------
+    static int Glass(Valley v) => v.S.Sites.First(s => s.Kind == "glass" && s.Owner == 0).Id;  // ↳ Das eigene Gewächshaus des Prüfhofs.
     // Vorgang 2 · Speichern und Laden vor einer Verhandlung. Dieselbe Entscheidung auf zwei geladenen Kopien desselben
     // Spielstands führt zum selben Ergebnis, zum selben Spielstand und nach der Übergabe zum selben Hof. Dazwischen spielt
     // eine dritte Kopie den Vorgang ganz durch, damit nichts außerhalb des Spielstands vom einen Laden zum nächsten mitläuft.
@@ -188,6 +192,10 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
             ("Rückkauf", x => x.SellParts(x.Buyback(stand))),  // ↳ Prüft die Entscheidung für „Rückkauf“.
             ("Wasserlieferung", x => x.ConfirmWaterDelivery(x.WaterOffer(100))),  // ↳ Prüft die Entscheidung für „Wasserlieferung“.
             ("Wetterstation", x => x.ConfirmStation(x.StationOffer(x.Home.Id))),  // ↳ Der Kauf der Wetterstation bucht auf beiden Kopien gleich.
+            ("Durchwurfsieb", x => x.Bin == null && !x.InstallBin().Ok ? Result.No("Kein Komposter.") : x.BuySieve()),  // ↳ Komposter und Sieb buchen auf beiden Kopien gleich.
+            ("Wurmkiste", x => x.Bin == null && !x.InstallBin().Ok ? Result.No("Kein Komposter.") : x.BuyWorms()),  // ↳ Komposter und Wurmkiste buchen auf beiden Kopien gleich.
+            ("Fensteröffner", x => x.FitOpener(Glass(x))),  // ↳ Der Einbau bucht bei Ankunft auf beiden Kopien gleich.
+            ("Schattiergewebe", x => x.FitCloth(Glass(x))),  // ↳ Das Gewebe bucht bei Ankunft auf beiden Kopien gleich.
         ];  // ↳ Schließt die Liste der Prüffälle ab.
     }  // ↳ Ende von Decisions.
     static void Reloaded(Probe p, Valley v, string where, IEnumerable<(string Name, Func<Valley, Result> Act)> decisions)  // ↳ Vergleicht dieselbe Entscheidung und ihre Folgen auf zwei Kopien.
@@ -551,10 +559,15 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
     }  // ↳ Ende von Fetch.
     static void Salvaged(Probe p, Valley v, string where)  // ↳ Verfolgt den echten Materialkauf bis zum Rückverkauf.
     {  // ↳ Beginn von Salvaged.
-        foreach (var kind in Valley.Library.Construction.Plans.Keys.Order(StringComparer.Ordinal).Append("lamp"))  // ↳ Prüft alle Eigenbauten und zuletzt den Leuchtenbausatz.
+        // Gewächshaus und Schuppen laufen ein zweites Mal als weiteres Haus ihrer Art: Die Baugebühr (BP-014.06) wird beim
+        // Abstecken fällig und der Rückkauf erstattet sie nicht.
+        // Der Prüfhof hat seit BP-045.06 schon ein Gewächshaus. Dessen erster Durchlauf ist deshalb bereits ein weiteres Haus.
+        var plans = Valley.Library.Construction.Plans.Keys.Order(StringComparer.Ordinal).Select(k => (Kind: k, Fee: false));  // ↳ Jeder Eigenbau auf dem Hof, wie er steht.
+        foreach (var (kind, fee) in plans.Concat(Valley.FeeKinds.Select(k => (Kind: k, Fee: true))).Append(("lamp", false)))  // ↳ Prüft alle Eigenbauten, weitere Häuser mit Gebühr und zuletzt den Leuchtenbausatz.
         {  // ↳ Beginn von Schleife.
             var x = Load(Save(v));  // ↳ Lädt eine unabhängige Hofkopie.
-            decimal start = x.F.Money;  // ↳ Merkt die Hofkasse vor dem Geschäft.
+            if (fee && !Spot(c => x.Build(kind, c))) { p.Note("P2 Kein Bauplatz für das erste Haus", $"{where} · {kind}"); continue; }  // ↳ Das erste Haus derselben Art steht schon.
+            decimal start = x.F.Money;  // ↳ Merkt die Hofkasse vor dem Geschäft, beim weiteren Haus nach dem ersten.
             int id;  // ↳ Merkt die spätere Kennung des Rückkaufobjekts.
             string bought;  // ↳ Hält die tatsächlichen Einkaufskosten für die Ausgabe bereit.
             if (kind == "lamp")  // ↳ Behandelt die Leuchte als fertigen Bausatz.
@@ -568,20 +581,24 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
             }  // ↳ Ende von Bedingung.
             else  // ↳ Prüft den verbleibenden Fall.
             {  // ↳ Beginn von Bedingung.
+                decimal staked = x.F.Money;  // ↳ Kasse unmittelbar vor dem Abstecken.
+                int before = x.SameKind(kind);  // ↳ Häuser derselben Art, die schon stehen oder abgesteckt sind.
                 if (!Spot(c => x.Stake(new Site(0, kind, c, 0, 0)))) { p.Note("P2 Kein Bauplatz für den Eigenbau", $"{where} · {kind}"); continue; }  // ↳ Meldet gegebenenfalls „Kein Bauplatz für den Eigenbau“.
                 id = x.S.Sites.Single(s => s.Kind == "yard").Id;  // ↳ Ermittelt die neue Baustelle.
+                decimal charged = staked - x.F.Money;  // ↳ Beim Abstecken gebuchter Betrag.
+                if (charged != x.BuildFee(kind, id) || fee && charged <= 0 || before == 0 && charged != 0) p.Note("P1 Baugebühr beim Abstecken falsch gebucht", $"{where} · {kind} · {charged} €");  // ↳ Nur ein weiteres Haus kostet beim Abstecken, und zwar genau die Gebühr. Das erste Haus einer Art bleibt frei.
                 var parts = x.QuoteForSite(id, x.ShoppingFor(id));  // ↳ Erfragt genau das noch fehlende Material.
                 if (parts.Block != "" || !x.Checkout(parts).Ok) { p.Note("P2 Material nicht kaufbar", $"{where} · {kind} · {parts.Block}"); continue; }  // ↳ Meldet gegebenenfalls „Material nicht kaufbar“.
                 Fetch(x);  // ↳ Holt die bezahlten Waren ab.
                 x.Assemble(id);  // ↳ Beauftragt die Montage des Eigenbaus.
                 Drain(x);  // ↳ Wartet die laufende Handlung ab.
                 if (x.By(id)?.Kind != kind) { p.Note("P2 Eigenbau nicht fertig montiert", $"{where} · {kind} · {x.ConstructionPlan(x.By(id)!).Block}"); continue; }  // ↳ Meldet gegebenenfalls „Eigenbau nicht fertig montiert“.
-                bought = $"Material {parts.Cost} €";  // ↳ Merkt den bezahlten Materialpreis.
+                bought = charged > 0 ? $"Baugebühr {charged} € und Material {parts.Cost} €" : $"Material {parts.Cost} €";  // ↳ Merkt Gebühr und Materialpreis, die Gebühr nur, wenn sie anfiel.
             }  // ↳ Ende von Bedingung.
             var offer = x.Buyback(id);  // ↳ Holt das Rückkaufangebot des Dorfes ein.
             var sold = x.SellParts(offer);  // ↳ Bestätigt den angebotenen Rückkauf.
             p.Bought++;  // ↳ Zählt den geprüften Kaufweg.
-            p.Say($"{where} · Kauf und Rückverkauf · {kind} · {bought} · {(sold.Ok ? $"Rückkauf {offer.Price} €" : sold.Message)} · Saldo {x.F.Money - start} €");  // ↳ Gibt die beobachteten Werte im Kurzlauf aus.
+            p.Say($"{where} · Kauf und Rückverkauf · {kind}{(fee ? " als weiteres Haus" : "")} · {bought} · {(sold.Ok ? $"Rückkauf {offer.Price} €" : sold.Message)} · Saldo {x.F.Money - start} €");  // ↳ Gibt die beobachteten Werte im Kurzlauf aus.
             if (!sold.Ok) p.Note("P2 Rückkauf des Eigenbaus nicht ausführbar", $"{where} · {kind} · {sold.Message}");  // ↳ Meldet gegebenenfalls „Rückkauf des Eigenbaus nicht ausführbar“.
             else if (Profit(start, x.F.Money) is { Length: > 0 } gain) p.Note("P0 Kauf und Rückverkauf bringt Gewinn", $"{where} · {kind} · {gain}");  // ↳ Meldet gegebenenfalls „Kauf und Rückverkauf bringt Gewinn“.
         }  // ↳ Ende von Schleife.
@@ -785,10 +802,16 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
         var q=v.DealQuote(k,cycle,true);var standard=v.DealQuote(k);  // ↳ Beide Angebote nutzen den Kurs des Unterschriftstags.
         Require(q.Ok&&q.First==6&&q.Price==121.20m&&q.Price==standard.Price&&q.Rate?.Cycle==cycle&&  // ↳ Trotz späterer Abholung bleiben acht Stück zu je 15,15 Euro zugesagt.
             v.DealQuoteParts(k,cycle).Sum(x=>x.Amount)==q.Price,"Abholpreis am ersten Abend");  // ↳ Die sichtbare Aufschlüsselung muss auf den Cent aufgehen.
-        foreach(int start in new[]{int.MinValue,0,2,3,8,int.MaxValue}){  // ↳ Drei gilt ausschließlich als fehlendes Zusatzfeld.
+        foreach(int start in new[]{1,2,8,14,28}){  // ↳ Kürzere und längere Zusagen halten den Preis, ersetzen aber kein schon gelesenes Angebot.
+            var dated=cycle with{Start=start};var proposal=v.DealQuote(k,dated,true);  // ↳ Bezieht den gewünschten Termin aus demselben Markt.
+            Require(proposal.Ok&&proposal.First==v.F.Day+start&&proposal.Price==q.Price&&!v.SignDeal(q with{Schedule=dated}).Ok,"Abweichender Vorlauf "+start);  // ↳ Eine geänderte Terminfolge braucht eine neue Zustimmung.
+        }  // ↳ Ende der zusätzlichen Preisvergleiche.
+        foreach(int start in new[]{int.MinValue,-1,0,3,29,int.MaxValue}){  // ↳ Drei gilt ausschließlich als fehlendes Zusatzfeld.
             var invalid=cycle with{Start=start};  // ↳ Ungültige Werte nicht still auf die Standardfrist kürzen.
             Require(!v.DealQuote(k,invalid).Ok&&!v.SignDeal(q with{Schedule=invalid}).Ok,"Ungültiger Vorlauf "+start);  // ↳ Angebot und Bestätigung getrennt absichern.
         }  // ↳ Ende der ungültigen Terminwerte.
+        var daily=v.DealQuote(k,cycle with{Spot=true},true);  // ↳ Eine gleiche heutige Summe macht die Zahlungsformen nicht austauschbar.
+        Require(daily.Ok&&daily.Price==q.Price&&!v.SignDeal(q with{Schedule=daily.Schedule}).Ok&&!v.SignDeal(daily with{Rate=q.Rate}).Ok&&raw.SequenceEqual(Save(v)),"Unterschrift nach Preiswechsel");  // ↳ Kein rückwirkender Wechsel und keine Nebenbuchung.
         var other=v.DealQuote(k,cycle with{Start=4},true);  // ↳ Ein zulässiger Nachbartermin gilt nicht für die gewählte Zusage.
         foreach(var forged in new[]{q with{First=other.First},q with{Schedule=other.Schedule},q with{Weeks=other.Weeks},  // ↳ Tag, Folge und Einzelabende getrennt austauschen.
             q with{Rate=other.Rate},q with{Price=q.Price+.01m},q with{Rate=q.Rate! with{Unit=15.16m}}})  // ↳ Fremde Preisbelege und einzelne Centabweichungen abweisen.
@@ -799,6 +822,8 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
         Reject(legacy,d=>d.Next=6,"Altfrist verschoben");  // ↳ Die neue Wahl darf den Altvertrag nicht nachträglich verlängern.
         Reject(legacy,d=>{d.Cycle=cycle;d.Next=6;},"Vorlauf ohne Beleg");  // ↳ Ein passend verschobener Termin braucht eine neue Zusage.
         Require(v.SignDeal(q).Ok,"Spätere Abholung bestätigen");var signed=Save(v);  // ↳ Erst jetzt besteht die Bindung.
+        Reject(signed,d=>{var weaker=cycle with{Stake=20};d.Cycle=weaker;d.Rate=d.Rate! with{Cycle=weaker};d.Penalty=6.06m;},"Geringere Strafe trotz unverändertem Bonus");  // ↳ Zwei geänderte Abreden dürfen keinen höheren Vorteil erzeugen.
+        Reject(signed,d=>{var stronger=cycle with{Stake=120};d.Cycle=stronger;d.Rate=d.Rate! with{Cycle=stronger};d.Penalty=36.36m;d.Bonus=58.18m;},"Anteil jenseits der höchsten erlaubten Stufe");  // ↳ Auch rechnerisch zusammenpassende Werte brauchen eine gültige Wahl.
         Reject(signed,d=>{var bad=cycle with{Start=3};d.Cycle=bad;d.Next=4;d.Rate=d.Rate! with{Cycle=bad};},"Doppelte Darstellung des Standardvorlaufs");  // ↳ Auch bei gleichem Preis und stimmigem Datum eine unzulässige Doppelbelegung abweisen.
         Reject(signed,d=>d.Next=4,"Rückfall auf Standardfrist");  // ↳ Die Frist bleibt an den gewählten Vorlauf gebunden.
         Reject(signed,d=>d.Rate=other.Rate,"Falscher Preisbeleg");  // ↳ Ein anderer Start bei identischem Kurs ist unzulässig.
@@ -824,6 +849,14 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
 
     // ---------------------------------------------------------------------------------------------------------------
     // Für den vollen Kernlauf: alle Proben auf drei Höfen, dazu alle Gegenproben. Scheitert an jedem Befund P0 bis P2.
+    // Fallobst (BP-034.13): Ware erreicht den Hof über das Sichten am Haus. Das Weltmenü an Baum und Haus bucht beim
+    // Ansehen nichts, Auflesen und Sichten führen auf zwei geladenen Kopien zum selben Hof.
+    static void Windfall(Probe p)  // ↳ Hof mit gefüllter Fallobstkiste und frischem Fallobst unter dem Bestäuber.
+    {  // ↳ Beginn von Windfall.
+        var (v, _, donor, _) = WindfallTests.Gathered();  // ↳ Discovery aufgelesen und noch nicht gesichtet.
+        Previewed(p, v, "Fallobsthof", [("Fallobst am Baum", x => x.ActionsAt(donor)), ("Fallobst am Haus", x => x.ActionsAt(x.Home.Id))]);  // ↳ Weltmenü ohne Wirkung.
+        Reloaded(p, v, "Fallobsthof", [("Fallobst auflesen", x => x.Perform(donor, Valley.GatherWork)), ("Fallobst sichten", x => x.Perform(x.Home.Id, Valley.SortWork))]);  // ↳ Gleiche Buchung auf zwei Kopien.
+    }  // ↳ Ende von Windfall.
     public static void Check(bool verbose = false)  // ↳ Führt alle zehn Vorgänge und ihre Gegenproben aus.
     {  // ↳ Beginn von Check.
         var p = new Probe(verbose);  // ↳ Sammelt die echten Befunde getrennt von den Gegenproben.
@@ -858,6 +891,7 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
             Reloaded(p, pond, "Teich", PondDecisions(id));  // ↳ Jede Entscheidung auf zwei geladenen Kopien gleich.
         });  // ↳ Ende der Teichprobe.
         Step("Erster Abholtermin", FirstPickup);  // ↳ Auch beim gesonderten Preisschutzlauf den vereinbarten ersten Abend prüfen.
+        Step("Fallobst", () => Windfall(p));  // ↳ Fallobst erreicht das Lager nur über das Sichten am Haus.
         var findings = p.Notes.Concat(PreviewCases()).Concat(ReloadCases()).Concat(HaggleCases()).Concat(SplitCases())  // ↳ Verbindet die Beobachtungen mit den gezielten Fehlerproben.
             .Concat(ReturnCases()).Concat(ResaleCases()).Concat(OvernightCases()).Concat(ReservedCases()).ToList();  // ↳ Ergänzt Rückgabe, Rückkauf, Tageswechsel und Sperrverlust.
         var serious = findings.Where(f => !f.StartsWith("P3", StringComparison.Ordinal)).ToList();  // ↳ Lässt ausschließlich Hinweise der Stufe P3 zu.
@@ -872,7 +906,7 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
     // Kurzlauf für die Entwicklung: Befunde einzeln statt Abbruch.
     public static void Report()  // ↳ Startet den Kurzlauf mit ausführlichen Befunden.
     {  // ↳ Beginn von Report.
-        try { Check(true); }  // ↳ Führt die Prüfung mit Zeitmessung aus.
+        try { Check(true); LinearBuildTests.PathCorner(); }  // ↳ Nur im Einzelaufruf ergänzen, der Gesamtlauf prüft die Wegkosten bereits beim Streckenbau.
         catch (InvalidOperationException e) { foreach (var f in e.Message.Split(" | ")) Console.WriteLine("BEFUND " + f); Environment.ExitCode = 1; }  // ↳ Gibt die Befunde einzeln aus und kennzeichnet den Prozess als fehlgeschlagen.
     }  // ↳ Ende von Report.
 }  // ↳ Ende von PriceGuard.

@@ -27,7 +27,7 @@ Die OBI-Suche nach Saatgut enthielt 4.809 unterschiedliche Artikelnummern einsch
 | 76 weitere Katalogkarten | Unter anderem [Werkzeuge](../BloomContent/werk.md), [Baustoffe](../BloomContent/stoff.md), [Infrastruktur](../BloomContent/netz.md), [Pflanzmaterial](../BloomContent/saat.md) und [Mietgeräte](../BloomContent/dienst.md). |
 | Sieben spielbare Werkzeuge | Kosten, Gewicht, Volumen und Wirkung sind eigene Spielwerte. Die ersten 187 und die danach ergänzten zwei Regale behalten ihre Orte. Die fünf weiteren Geräte belegen eine neue Reihe. |
 
-[Zweck aller 339 Ergänzungen und 302 konkrete Anforderungen](Sortiment.md) · 58 Saatgutnamen verweisen im Fachmarkt auf die Grundkultur. Drei Messkarten führen zu Standortwerten.
+[Zweck aller 339 Ergänzungen und 302 konkrete Anforderungen](Sortiment.md) · 61 Saatgutnamen verweisen im Fachmarkt auf die Grundkultur, drei davon seit BP-035.03 auf die Paprika. Drei Messkarten führen zu Standortwerten.
 
 **Nächste Schritte** · Für weitere Anbauprofile erst Saatmengen, Wuchs, Wetter, Krankheiten, Ertrag und Absatz samt Altständen prüfen. Für Stegplatten Wärme, Licht und Materialbedarf mit dem Gewächshaus verbinden. Bei Bewässerungssack und Fasspumpe die Wasserbilanz und bei Mietgeräten Hinweg, Kapazität, Kosten, Rückgabe und gleichzeitige Reservierung prüfen. Die [Roadmap](../../ROADMAP.md) behält ihre Prioritäten.
 
@@ -131,6 +131,10 @@ Hinzu kommen je Ansatz 2 l Wasser und das Gebinde. Die angegebenen Stücke sind 
 ## Status und Herkunft
 
 Das [Ressourcenregister](../../native/TalCore/ResourceRegister.cs) bewertet die Integration in acht Stufen. Die letzte Stufe bedeutet vollständige Integration ins Spiel. Die Spalte **Vollprüfung** im Katalog verlangt darüber hinaus die redaktionelle Freigabe. Unterschiede zwischen diesen beiden Zahlen sind daher möglich.
+
+Die [Tabelle je Karte](../Hofgarten/Ressourcen.tsv) enthält die Stufe, offene Punkte und den Bedienweg, bei Waren auch Herkunft und Absatz. Beide Quoten zählen alle Karten der jeweiligen Gruppe. Spielbar ist eine Karte ab Stufe sechs. Für Stufe acht braucht sie einen Funktionsbeleg und einen geprüften Weg im Spiel. Die Probe `--tal-check --tal-content` öffnet diese Wege nach dem Laden einzeln und kontrolliert die Vorschau auf unbeabsichtigte Buchungen. Im Kern prüft `--content` zusätzlich Karten ohne Spielfunktion, fehlende Waren und fehlenden Absatz.
+
+Nach dem Release-Build von Tal.Tests erzeugt `python3 -B native/Tools/inhalte.py build` die Tabelle zusammen mit den Katalogen. `python3 -B native/Tools/inhalte.py check` vergleicht sie bytegenau. Für einen gezielten Durchlauf dienen `Tal.Tests --ressourcen` und `Tal.Tests --ressourcen --check` im Projektstamm.
 
 Die [Grafikaufträge](../Hofgarten/Qualitaet.psv) unterscheiden je nach Einsatz Modell, Material, Wachstum, Saison, Detailstufen, Kollision, Ton und Vorschau. Lizenz und Maßstab gehören zu jeder Prüfung.
 

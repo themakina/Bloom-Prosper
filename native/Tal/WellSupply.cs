@@ -50,7 +50,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         T($"Noch lieferbar   {quote.Room} l",190,470,335,21,Ice,false,true);  // ↳ Ruft T auf
         T($"Grundwasser   {V.Groundwater} %",190,543,335,18,Milk);  // ↳ Ruft T auf
         T(Valley.DryStageName(V.DryStage),190,588,335,22,Milk,false,true);  // ↳ Ruft T auf
-        Hint($"Seit {V.DryDays} Tagen ohne Niederschlag. Das Grundwasser erholt sich bei Regen oder Schnee.",190,637,330,Sub,17,24);  // ↳ Ruft Hint auf
+        Hint((V.DryDays==0?"Bisher kein trockener Tag in Folge.":V.DryDays==1?"Seit einem Tag ohne Niederschlag.":$"Seit {V.DryDays} Tagen ohne Niederschlag.")+" Das Grundwasser erholt sich bei Regen oder Schnee.",190,637,330,Sub,17,24);  // ↳ Ruft Hint auf
 
         T("Fehlmenge ausgleichen",600,220,780,27,Ink,false,true);  // ↳ Zeichnet den Text „Fehlmenge ausgleichen“
         Hint("Du kannst die heutige Lücke zum normalen Morgenvorrat auffüllen. Bereits entnommenes Wasser erhöht die Liefermenge nicht.",600,267,782,Ink,18,25);  // ↳ Ruft Hint auf

@@ -30,7 +30,7 @@ action = pick · percent = 26 · price = 16.75 · grams = 1180 · millilitres = 
 
 **Siehe auch** [Belüftete Erntekiste](pack.md#pack.kiste) · [Rollsammler](werk.md#werk.roller)
 
-**Belege** [spiel](Quellen.md#spiel) · Werkzeugregal · Äpfel pflücken
+**Belege** [spiel](Quellen.md#spiel) · Werkzeugregal · Obst pflücken
 
 <a id="werk.schere"></a>
 ## Bypass-Schere
@@ -262,13 +262,15 @@ Federnde Zinken sammeln Blätter von der Grasnarbe. Trockenes Laub kann als Stru
 <a id="werk.roller"></a>
 ## Rollsammler
 
-werk.roller · Obsternte · Katalogisiert
+werk.roller · Obsternte · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
 
 Die Drahttrommel liest Fallobst vom Boden auf. Vor der Verarbeitung müssen beschädigte Früchte aussortiert werden.
 
+action = gather_fallen · percent = 40 · price = 47.99 · grams = 750 · millilitres = 5100
+
 **Siehe auch** [Obstpflücker](werk.md#werk.pflueck) · [Apfel](flora.md#fl-004)
 
-**Belege** [handelwerkroller](Quellen.md#handelwerkroller)
+**Belege** [handelwerkroller](Quellen.md#handelwerkroller) · Werkzeugregal · Fallobst auflesen
 
 <a id="werk.anzuchtschale"></a>
 ## Anzuchtschale
@@ -284,13 +286,17 @@ Flache Schale für die Aussaat. Abzugslöcher und eine Auffangschale helfen beim
 <a id="werk.sieb"></a>
 ## Durchwurfsieb
 
-werk.sieb · Bodenarbeit · Katalogisiert
+werk.sieb · Bodenarbeit · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Die Maschen trennen gröbere Holzreste vom reifen Kompost. Grobe Anteile können zurück in die nächste Rotte.
 
+price = 29.99 · mesh = 15
+
+**Datenbezüge** [Reifkompost](mittel.md#mittel.kompost)
+
 **Siehe auch** [Reifkompost](mittel.md#mittel.kompost) · [Kompostschaufel](werk.md#werk.schippe)
 
-**Belege** [handelwerksieb](Quellen.md#handelwerksieb)
+**Belege** [handelwerksieb](Quellen.md#handelwerksieb) · Recycling · Durchwurfsieb über der Schubkarre · native/TalTests/CompostKitTests.cs · Durchwurfsieb
 
 <a id="werk.regen"></a>
 ## Regenmesser

@@ -11,7 +11,7 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
     // These are also the endpoints of the worker's stream in local coordinates.
     internal static readonly Vector3 WellLip=new(.183f,1.116f,.701f),  // ↳ Legt WellLip, TapLip, ReturnBowl vom Typ Vector3 an
         TapLip=new(.237f,1.116f,.701f),ReturnBowl=new(.237f,.402f,.676f);  // ↳ Ergänzt das Feld WellLip
-    internal const float GlassWidth=4.783f,GlassDepth=3.76f,GlassEave=2.112f,GlassRise=.939f;  // ↳ Legt GlassWidth, GlassDepth, GlassEave, GlassRise vom Typ float an
+    internal const float GlassWidth=4.783f,GlassDepth=(float)(2*Valley.GlassFront),GlassEave=2.112f,GlassRise=.939f;  // ↳ Legt GlassWidth, GlassDepth, GlassEave, GlassRise vom Typ float an
     // One instance per building, one draw surface per material. The stock belongs to
     // the simulation. A stall only displays the number of items that fit on its table.
     static readonly Dictionary<(string,int),ArrayMesh> cache = new();  // ↳ Initialisiert cache mit eine neue Instanz mit ()
@@ -48,6 +48,8 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
                 case "lamp" or "lantern": b.Lamp();break;  // ↳ Ergänzt die Deklaration von Fallunterscheidung für kind
                 case "border": b.Border(variation);break;  // ↳ Behandelt den Wert "border"
                 case "parasol": b.GardenParasol(ChairFinish.Original,0);break;  // ↳ Der gemeinsame Modellkatalog liefert Geometrie und Bodenkontakt des Sockels.
+                case "bistro": b.GardenTable(ChairFinish.Original);break;  // ↳ Die Platzvorschau ersetzt den Grundton durch die tatsächliche Ausführung.
+                case "planter": b.GardenPot(ChairFinish.Original,ChairFinish.Grass,0,variation);break;  // ↳ Vorschau eines einzeln greifbaren Pflanzkübels.
                 case "chair": b.GardenSeat(ChairFinish.Original,1);break;  // ↳ Liefert den freien Stuhl mit seinen vier echten Bodenkontakten für den Schatten.
                 case "terrace": b.Terrace(variation);break;  // ↳ Behandelt den Wert "terrace"
                 case "glass": b.Glasshouse();break;  // ↳ Behandelt den Wert "glass"
@@ -129,7 +131,7 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
     static Color Tone(Color c,float s)=>new(c.R*s,c.G*s,c.B*s);  // ↳ Tone liefert eine neue Instanz mit (c.R*s,c.G*s,c.B*s)
     sealed partial class Builder  // ↳ Definiert die Klasse Builder
     {  // ↳ Beginn von Builder
-        readonly Random rnd;  // ↳ Legt rnd vom Typ Random an
+        Random rnd;  // ↳ Legt rnd vom Typ Random an
         public Builder(int seed=7313){rnd=new(seed);}  // ↳ Initialisiert eine Instanz von Builder
         readonly Dictionary<Coat,Batch> surfaces=[];  // ↳ Initialisiert surfaces mit []
         Basis basis=Basis.Identity;  // ↳ Initialisiert basis mit Basis.Identity
@@ -600,10 +602,10 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
         }  // ↳ Ende von CottageDoor
         // Volumes stay inside the plot. The entrance faces +Z, aligned with the door cell.
         static readonly Color graphite=new("34444f"), aluminium=new("b6cad2"), concrete=new("c8c9c4");  // ↳ Legt graphite, aluminium, concrete vom Typ Color an
-        void Glazing(float x,float low,float width,float height,int lights,float offset=.06f)  // ↳ Definiert die Aktion Glazing
+        void Glazing(float x,float low,float width,float height,int lights,float offset=.06f,Color? trim=null)  // ↳ Definiert die Aktion Glazing
         {  // ↳ Beginn von Glazing
             float y=low+height*.5f;  // ↳ Initialisiert y mit low+height*.5f
-            Box(x,y,offset,width+.1f,height+.1f,.099f,graphite,Coat.Iron);  // ↳ Ruft Box auf
+            Box(x,y,offset,width+.1f,height+.1f,.099f,trim??graphite,Coat.Iron);  // ↳ Ruft Box auf
             var glass=new Color("3b5f6e");  // ↳ Initialisiert glass mit ein neues Objekt vom Typ Color
             float bay=width/lights;  // ↳ Initialisiert bay mit width/lights
             for(int i=0;i<lights;i++){  // ↳ Wiederholt den Schritt, solange i<lights
@@ -1277,7 +1279,7 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
             if(crop=="apple"){Apple();return;}  // ↳ Führt den Zweig aus, wenn crop=="apple"
             if(crop=="egg"){Egg();return;}  // ↳ Führt den Zweig aus, wenn crop=="egg"
             if(Valley.Content.Recipe(crop)){Preserve(crop is "jam" or "aspic" or "beetjar");return;}  // ↳ Führt den Zweig aus, wenn Valley.Content.Recipe(crop)
-            if(crop is "sunflower" or "lavender"){  // ↳ Führt den Zweig aus, wenn crop is "sunflower" or "lavender"
+            if(crop is "sunflower" or "lavender" or "phacelia"){  // ↳ Führt den Zweig aus, wenn crop is "sunflower", "lavender" or "phacelia"
                 int count=crop=="sunflower"?1:7;  // ↳ Initialisiert count mit je nach crop=="sunflower" entweder 1 oder 7
                 for(int i=0;i<count;i++){  // ↳ Wiederholt den Schritt, solange i<count
                     var blossom=new Vector3(count==1?0:(i-3)*.028f,Rand(.061f,.134f),Rand(.021f,.081f));  // ↳ Initialisiert blossom mit ein neues Objekt vom Typ Vector3
@@ -1287,7 +1289,7 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
                         for(int k=0;k<15;k++)  // ↳ Wiederholt den Schritt, solange k<15
                             Leaf(blossom,blossom+new Vector3(Mathf.Cos(k*Mathf.Tau/15),Mathf.Sin(k*Mathf.Tau/15),0)*.136f,.026f,new Color("f5b136"));  // ↳ Ruft Leaf auf
                     }else{  // ↳ Ende von Bedingung count==1
-                        Round(blossom,.019f,.05f,Vary(new Color("875ca8")));  // ↳ Ruft Round auf
+                        Round(blossom,.019f,.05f,Vary(new Color(crop=="phacelia"?"6f72c4":"875ca8")));  // ↳ Zeichnet die Blütenähre, bei Phacelia blauviolett
                     }  // ↳ Ende von Alternativzweig
                 }  // ↳ Ende von Zählschleife
             }else if(crop is "kohlrabi" or "beet"){  // ↳ Ende von Bedingung crop is "sunflower" or…
@@ -1310,12 +1312,12 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
                     Turn(m,end,r,r*.49f,col,Coat.Lime,9);  // ↳ Ruft Turn auf
                     Turn(end,end-Y*.014f-X*.022f,r*.5f,.008f,green,Coat.Lime,6);  // ↳ Ruft Turn auf
                 }  // ↳ Ende von Zählschleife
-            }else if(crop is "kale" or "chard" or "spinach" or "basil" or "chive" or "lambslettuce" or "parsley" or "mint" or "broccoli"){  // ↳ Ende von Bedingung crop is "bean" or "pea" or…
+            }else if(crop is "kale" or "chard" or "spinach" or "basil" or "chive" or "lambslettuce" or "parsley" or "mint" or "broccoli" or "romanesco" or "oilradish"){  // ↳ Ende von Bedingung crop is "bean" or "pea" or…
                 bool thin=crop=="chive";  // ↳ Initialisiert thin mit crop=="chive"
                 for(int j=0;j<(thin?27:13);j++){  // ↳ Wiederholt den Schritt, solange j<(thin?27:13)
                     var stem=new Vector3(Rand(-.045f,.045f),.012f,Rand(-.025f,.033f));  // ↳ Initialisiert stem mit ein neues Objekt vom Typ Vector3
                     var tip=new Vector3(Rand(-.114f,.114f),Rand(.108f,.172f),Rand(-.093f,.093f));  // ↳ Initialisiert tip mit ein neues Objekt vom Typ Vector3
-                    var col=Vary(crop is "kale" or "broccoli"?new Color("346346"):green);  // ↳ Initialisiert col mit Vary(crop is "kale" or "broccoli"?new…
+                    var col=Vary(crop is "kale" or "broccoli"?new Color("346346"):crop=="romanesco"?new Color("8fb446"):green);  // ↳ Romanesco liegt hellgrün in der Kiste, Kohl und Brokkoli dunkel
                     Turn(-Y*.111f+stem*.48f,stem,thin?.004f:.009f,.005f,crop=="chard"?new Color("d76246"):light,Coat.Lime,5);  // ↳ Ruft Turn auf
                     if(thin)Turn(stem,tip,.004f,.002f,col,Coat.Lime,5);else Leaf(stem,tip,crop=="basil"?.023f:.044f,col);  // ↳ Ruft Turn auf, falls thin
                 }  // ↳ Ende von Zählschleife
@@ -1337,6 +1339,20 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
                     Round(new Vector3(Mathf.Cos(a)*.06f,0,Mathf.Sin(a)*.06f),.062f,.096f,Vary(new Color("d38421")));  // ↳ Ruft Round auf
                 }  // ↳ Ende von Zählschleife
                 Turn(Y*.062f,Y*.144f,.021f,.012f,old,Coat.Timber,6);  // ↳ Ruft Turn auf
+            }else if(crop is "paprika" or "chili"){  // ↳ Paprika als kantige Früchte, Chili als schmale Schoten.
+                bool hot=crop=="chili";  // ↳ Unterscheidet die Schoten von der Gemüsepaprika.
+                for(int i=0;i<(hot?7:3);i++){  // ↳ Sieben Schoten oder drei Früchte in der Kiste.
+                    if(hot){  // ↳ Schoten liegen schräg nebeneinander.
+                        var m=new Vector3(Rand(-.08f,.08f),i*.009f-.03f,Rand(-.03f,.03f));  // ↳ Ansatz der Schote.
+                        var end=m+new Vector3(.018f,.012f,-.096f);  // ↳ Spitze der Schote.
+                        Turn(m,end,.012f,.002f,Vary(new Color("b3201b")),Coat.Lime,7);  // ↳ Rote, spitz zulaufende Schote.
+                        Turn(m,m+new Vector3(-.006f,.014f,.016f),.004f,.003f,green,Coat.Lime,5);  // ↳ Kurzer grüner Stiel.
+                    }else{  // ↳ Gemüsepaprika.
+                        var p=new Vector3(Mathf.Cos(i*2.39f)*.061f,i*.028f-.013f,Mathf.Sin(i*2.39f)*.061f);  // ↳ Lage wie bei den runden Früchten.
+                        Round(p,.058f,.074f,Vary(new Color(i==2?"4f7d2c":"c8321e")));  // ↳ Zwei rote und eine grüne Frucht, etwas höher als breit.
+                        Turn(p+Y*.068f,p+Y*.096f+X*.01f,.008f,.006f,green,Coat.Lime,5);  // ↳ Kurzer grüner Stiel.
+                    }  // ↳ Ende der Unterscheidung
+                }  // ↳ Ende von Zählschleife
             }else{  // ↳ Ende von Bedingung crop=="pumpkin"
                 bool berry=crop=="berry",radish=crop=="radish";  // ↳ Legt berry, radish vom Typ bool an
                 int n=berry?11:3;  // ↳ Initialisiert n mit je nach berry entweder 11 oder 3

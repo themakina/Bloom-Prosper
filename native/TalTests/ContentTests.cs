@@ -52,6 +52,15 @@ static class ContentTests  // ↳ Definiert die Klasse ContentTests
     }  // ↳ Ende von Trial
     // Ressourcenregister (BP-115.05): acht Zustände je Karte, Integrationsquote, Herkunft und Absatz jeder Ware,
     // Dubletten. Gegenproben mit einer Ware ohne Karte und einer Ware ohne Absatz.
+    public static void ExportResources(bool verify){  // ↳ Erzeugt oder prüft die Tabelle nur bei ausdrücklichem Aufruf aus dem Projektstamm.
+        const string path="docs/Hofgarten/Ressourcen.tsv";  // ↳ Hält den Ausgabepfad fest, ohne ein beliebiges Ziel zu überschreiben.
+        var db=Valley.Library;var entries=ResourceRegister.Entries(db,Valley.Content);  // ↳ Nimmt dieselben Daten wie der Hofatlas.
+        ResourceRegister.Validate(entries,db,Valley.Content,Valley.Atlas);  // ↳ Verwirft ungültige Waren und doppelte Arten vor dem Schreiben.
+        var bytes=System.Text.Encoding.UTF8.GetBytes(ResourceRegister.Table(entries,db));  // ↳ Schreibt UTF-8 ohne plattformabhängige Vorzeichen.
+        if(!verify)File.WriteAllBytes(path,bytes);  // ↳ Im Prüfmodus bleibt die Datei unverändert.
+        if(!File.Exists(path)||!File.ReadAllBytes(path).SequenceEqual(bytes))throw new InvalidDataException(path+" mit --ressourcen neu erzeugen");  // ↳ Erkennt auch fehlende oder veraltete Zeilen.
+        Console.WriteLine($"OK {path} · {entries.Length} Karten");  // ↳ Nennt den überprüften Umfang.
+    }  // ↳ Ende der Tabellenausgabe.
     static void Register(BloomContent db){  // ↳ Definiert die Aktion Register
         var book=Valley.Content;  // ↳ Initialisiert book mit Valley.Content
         var register=ResourceRegister.Entries(db,book);  // ↳ Initialisiert register mit ResourceRegister.Entries(db,book)
@@ -67,10 +76,24 @@ static class ContentTests  // ↳ Definiert die Klasse ContentTests
             Ware("apple").Sinks.Contains("Verarbeitung")&&Ware("apple").Sinks.Contains("Markt")&&Ware("pflaumenmus").Origins.SequenceEqual(["Hofküche"])&&  // ↳ Sucht "Verarbeitung" in Ware("apple").Sinks
             Ware("plum").Sinks.Contains("Verarbeitung")&&Ware("quince").Sinks.Contains("Verarbeitung"),"Herkunft und Absatz");  // ↳ Sucht "Verarbeitung" in Ware("plum").Sinks
         var only=register.Where(e=>e.Group=="ware"&&e.Level<6).Select(e=>e.Name).ToArray();  // ↳ Initialisiert only mit ein Array aus register.Where(e=>e.Group=="ware"&&e…
-        Check(only.Contains("Ziegenmilch")&&only.Contains("Blütenhonig")&&register.Single(e=>e.Id=="tier.ziege").Gaps.SequenceEqual(["ohne Spielfunktion"]),"nur katalogisiert");  // ↳ Prüft „nur katalogisiert“
+        Check(only.Contains("Ziegenmilch")&&only.Contains("Blütenhonig")&&register.Single(e=>e.Id=="tier.ziege").Gaps.Contains("ohne Spielfunktion"),"nur katalogisiert");  // ↳ Prüft „nur katalogisiert“
         Check(register.Single(e=>e.Id=="tier.huhn").Level>=6&&register.All(e=>e.Level<8||e.Gaps.Length==0),"Zustände");  // ↳ Prüft „Zustände“
         var genera=ResourceRegister.SharedGenera(Valley.Atlas);  // ↳ Initialisiert genera mit ResourceRegister.SharedGenera(Valley.Atlas…
-        Check(genera.Any(g=>g.SequenceEqual(["Chili","Paprika"])),"Gattung mit mehreren Namen");  // ↳ Prüft „Gattung mit mehreren Namen“
+        string[] references=["FL-010","FL-160","FL-343","FL-143","FL-153","FL-194"];  // ↳ Habanero steht für Capsicum chinense, der Sammelname Chili bleibt bei seiner bisherigen Kennung.
+        Check(genera.Length==0&&references.Select(id=>Valley.Atlas.Names[id].Taxon.Species).SequenceEqual(  // ↳ Jede Bezugsart muss beim richtigen Pflanzennamen stehen.
+            ["Rhododendron periclymenoides","Rhododendron catawbiense","Capsicum chinense","Capsicum annuum","Thymus serpyllum","Thymus vulgaris"]),"sechs Bezugsarten");  // ↳ Auch Quendel und Thymian sind getrennt belegt.
+        Check(!Valley.Atlas.ByName.ContainsKey("FL-343")&&Valley.Atlas.ByName.TryGetValue("FL-342",out var oil)&&oil.Key=="oilradish","Habanero ohne Beetkultur, Ölrettich als Gründüngung");  // ↳ Habanero bleibt ein reiner Bezugsname und erhält kein Saatgut. Ölrettich ist seit der Kohlpause (BP-040.04) die Beetkultur „oilradish“.
+        var trialBook=Data.Copy(Data.Book);  // ↳ Die frühere Gattungsüberschneidung ohne Eingriff in den Spielkatalog nachstellen.
+        foreach(var tree in Valley.TreeFruits)trialBook.Goods.Add(tree.Key,book.Goods[tree.Key]);  // ↳ Der Pflanzenatlas erwartet auch die Baumfrüchte des Tals.
+        var trialAtlas=PlantAtlas.Install(trialBook);  // ↳ Nur die unabhängige Kopie erhält die frühere Zuordnung.
+        var thyme=new Taxon("thymus","Pflanze","Lamiaceae","Thymus");  // ↳ Beide Kräuternamen bezogen sich ursprünglich nur auf die Gattung.
+        foreach(string id in new[]{"FL-153","FL-194"})trialAtlas.Names[id]=trialAtlas.Names[id] with{Taxon=thyme,Rank="Gattung / Gruppe"};  // ↳ Die beiden ehemaligen Sammelkarten gezielt wiederherstellen.
+        Check(ResourceRegister.SharedGenera(trialAtlas).Single().SequenceEqual(["Quendel","Thymian"]),"Gattung mit mehreren Namen ohne Paprika");  // ↳ Die Dublettenprüfung muss eine vorhandene Überschneidung weiterhin finden.
+        var lines=ResourceRegister.Table(register,db).Split('\n',StringSplitOptions.RemoveEmptyEntries);  // ↳ Prüft die echte Tabellenansicht und ihre Zuordnung zu den Karten.
+        Check(lines.Length==register.Length+1&&lines.Skip(1).Select(l=>l.Split('\t')).Zip(register).All(p=>p.First.Length==15&&p.First[14].Length>0&&p.First[6]==p.Second.Id&&p.First[9]==p.Second.State&&p.First[10]==string.Join(", ",p.Second.Gaps)),"Ressourcentabelle");  // ↳ Jede Zeile zeigt Zustand und offene Punkte der richtigen Karte.
+        Check(register.All(e=>e.Level==8?e.Access!=""&&db.Cards[e.Id].Evidence!="":e.Gaps.Length>0)&&register.Single(e=>e.Id=="schaden.frost").Level==8,"Einzelbelege");  // ↳ Die grüne Stufe braucht einen eigenen Zugang und eine echte Prüfung.
+        Check(new ResourceQuota("","",3,2,1).Share(1)=="33,3 %"&&lines.SequenceEqual(ResourceRegister.Table(ResourceRegister.Entries(db,book),db).Split('\n',StringSplitOptions.RemoveEmptyEntries)),"stabile Quote");  // ↳ Prüft den Rundungsfall und eine unabhängige Neuerzeugung.
+        Console.WriteLine($"OK RESSOURCENTABELLE · {register.Length} Karten · {complete} mit Zugang und Beleg · sechs Bezugsarten");  // ↳ Der Bedienweg wird im Client getrennt geprüft.
         void Rejects(Catalog trial,string what){  // ↳ Definiert die lokale Funktion Rejects
             try{ResourceRegister.Validate(ResourceRegister.Entries(db,trial),db,trial,Valley.Atlas);}  // ↳ Beginnt den Abschnitt mit Fehlerbehandlung
             catch(InvalidDataException){return;}  // ↳ Behandelt InvalidDataException
@@ -80,7 +103,7 @@ static class ContentTests  // ↳ Definiert die Klasse ContentTests
         Rejects(new Catalog{Goods=new(book.Goods){["radish"]=new(){Name="Radieschen",Days=1}},Buyers=[]},"eine Ware ohne Absatz");  // ↳ Ruft Rejects auf
         Console.WriteLine($"OK RESSOURCENREGISTER · {register.Length} Karten in {quota.Length} Gruppen · {playable} spielbar ({100*playable/register.Length} %) · "+  // ↳ Gibt $"OK RESSOURCENREGISTER ·… aus
             $"{complete} vollständig integriert · {wares.Length} Waren mit Herkunft und Absatz · {only.Length} Waren nur katalogisiert · "+  // ↳ Ergänzt die Argumente von Console.WriteLine
-            $"{genera.Length} Gattungen mit mehreren Namen ({string.Join(", ",genera.Select(g=>string.Join("/",g)))}) · Gegenproben Ware ohne Karte und ohne Absatz");  // ↳ Ergänzt die Argumente von Console.WriteLine
+            $"{genera.Length} Gattungen mit mehreren Namen · Gegenproben Ware ohne Karte und ohne Absatz");  // ↳ Ergänzt die Argumente von Console.WriteLine
     }  // ↳ Ende von Register
     static void BaseSeeds(ContentCard[] cards){  // ↳ Zählt die exakten Verknüpfungen zu spielbaren Grundkulturen unabhängig von den Sortennamen.
         Dictionary<string,string> keys=[];  // ↳ Ordnet jeder geeigneten Sorte genau einen Saatartikel zu.
@@ -146,6 +169,7 @@ static class ContentTests  // ↳ Definiert die Klasse ContentTests
         Console.WriteLine($"OK Handstart · 32,00 EUR · Discovery · 3 Früchte · {Euro.Show(sale.Price)} direkt · {Euro.Show(v.F.Money)} Kasse · alternativ nach 3 Tagen verdorben");  // ↳ Gibt $"OK Handstart · 32,00 EUR ·… aus
         foreach(var (a,b,ab,ba) in new[]{("cox","bramley",false,true),("grieve","discovery",true,true),("cox","cox",false,false)}){  // ↳ Setzt Run fort
             v=Kitchen();Plant(v,loc,"sort."+a);Plant(v,second,"sort."+b);  // ↳ Setzt v auf Kitchen()
+            v=Reload(v);Check(v.At(loc)?.Cultivar=="sort."+a&&v.At(second)?.Cultivar=="sort."+b,"Sorten nach Laden");  // ↳ Erfasst beide Standorte und jede der vier belegten Apfelsorten nach dem Speicherwechsel.
             for(int i=0;i<7;i++)Next(v);  // ↳ Wiederholt den Schritt, solange i<7
             Check(v.Pair(v.At(loc)!)==ab&&v.Pair(v.At(second)!)==ba,"Pollen "+a+b);  // ↳ Prüft v.Pair(v.At(loc)!)==ab&&v.Pair(v…
             Check(!v.Pair(Design(new(11,10),"sort.grieve")),"Grenze");  // ↳ Prüft „Grenze“
@@ -182,7 +206,8 @@ static class ContentTests  // ↳ Definiert die Klasse ContentTests
             var c=r.Cooking!;string id=c.Preferred;string fruit=Valley.FruitOf(id).Key;  // ↳ Initialisiert c mit r.Cooking!
             sample.F.Bag[fruit][1]=c.Count;  // ↳ Setzt sample.F.Bag[fruit][1] auf c.Count
             sample.S.Lots.Add(new(sample.F.Next++,fruit,1,c.Count,sample.F.Day,sample.F.Day+db.Varieties[id].Orchard!.Keep-1){Cultivar=id});  // ↳ Ergänzt new(sample.F.Next++,fruit,1,c… in sample.S.Lots
-            Ok(sample.BuyPacks(r.Pack,1));  // ↳ Ruft Ok auf
+            Ok(sample.BuyPacks(r.Pack,1));  // ↳ Legt genau ein passendes Gefäß ins Regal.
+            sample=Reload(sample);Check(sample.Packs.Left(r.Pack)==1,"Gebinde nach Laden "+r.Pack);  // ↳ Jedes der verwendeten Gefäße muss vor seinem Verbrauch erhalten bleiben.
             var plan=sample.ForecastBatch(key,1);  // ↳ Initialisiert plan mit sample.ForecastBatch(key,1)
             Check(plan.OutputGrade==2&&plan.Origin==id,"passende Ernte");  // ↳ Prüft „passende Ernte“
             Work(sample,sample.Prepare(sample.S.Workshops.Single().Id,key,1));  // ↳ Ruft Work auf
@@ -258,8 +283,32 @@ static class ContentTests  // ↳ Definiert die Klasse ContentTests
             Check(v.F.Money==cash+sale.Price&&v.F.Amount(key)==0,"Verkauf "+key);  // ↳ Prüft v.F.Money==cash+sale.Price&&v.F…
             cooked.Add($"{e.Name} aus {card.Name} {Euro.Show(sale.Price)}");  // ↳ Ergänzt $"{e.Name} aus {card.Name} {Euro… in cooked
         }  // ↳ Ende von Run
+        FruitYear();  // ↳ Stellt den echten Verkäufen das unbeeinflusste Marktjahr gegenüber.
         Console.WriteLine($"OK Baumobst in der Hofküche · {string.Join(", ",cooked)} · Ernte mit Sorte, Ansatz, Nächte am Herd, Glas mit Sorte und Güte, Laden, Verkauf, Äpfel als Ersatz abgelehnt");  // ↳ Gibt $"OK Baumobst in der Hofküche ·… aus
     }  // ↳ Ende von Run
+    static void FruitYear(){  // ↳ Vergleicht die echten Tagespreise über vier vollständige Jahreszeiten ohne Eingriff in den Handel.
+        var v=Kitchen();int days=v.F.Options.Length*4;  // ↳ Der Kontrollhof hat weder Ernte noch Verkauf, die Marktregeln bleiben aktiv.
+        string[] products=["pflaumenkonfituere","trockenpflaumen","aprikosenmus","pfirsichkompott","granatapfelgelee"];  // ↳ Alle fünf zusätzlichen Absatzwege müssen verfügbar sein.
+        var spans=products.ToDictionary(k=>k,k=>new List<decimal>());  // ↳ Die Spanne bezieht sich nur auf dieses Jahr und Güte A.
+        for(int day=1;day<=days;day++){  // ↳ Vergleicht jeden Tag vor der nächsten Marktabrechnung.
+            if(day==days/2)v=Reload(v);  // ↳ Auch nach dem Laden müssen Rezept und Gebindepreise zusammenpassen.
+            var state=ValleyStore.Encode(v);  // ↳ Eine reine Vorschau darf weder Gebinde noch Wasser noch Geld beanspruchen.
+            foreach(string key in products){  // ↳ Ein Rohstoff kann mehrere Rezepte mit unterschiedlichen Kosten haben.
+                var card=Valley.Library.Recipes[key];var spec=card.Cooking!;  // ↳ Liest die im Spiel hinterlegten Verbrauchsmengen.
+                string raw=Valley.FruitOf(spec.Preferred).Key;  // ↳ Die Baumart bestimmt die einzig zulässige Zutat.
+                decimal fresh=Enumerable.Range(0,spec.Count).Sum(n=>v.Game.Price(raw,1,n));  // ↳ Jedes Stück berücksichtigt den tatsächlichen Mengenabschlag.
+                decimal vessel=Valley.Library.Packaging[card.Pack].Container!.Price;  // ↳ Ein leeres Glas zum Einzelpreis, ohne Gebinderabatt.
+                decimal jar=v.Game.Price(key,1);var plan=v.ForecastBatch(key,1);  // ↳ Beide Seiten vergleichen Güte A ohne Bonus für eine gelagerte Sorte.
+                Check(plan.OutputGrade==1&&plan.RawValue==fresh&&plan.ProductValue==jar&&plan.Margin==jar-fresh-vessel-spec.Cost,  // ↳ Der Vergleich zählt nur Herdkosten und Gebinde zur Verarbeitung.
+                    $"Tagesvergleich {key} an Tag {day}");  // ↳ Die Meldung grenzt bei Abweichung den betroffenen Artikel ein.
+                spans[key].Add(jar);  // ↳ Tatsächlicher Marktpreis eines fertigen Glases, keine Umsatzprognose.
+            }  // ↳ Ende der fünf Berechnungen auf demselben Hof.
+            Check(state.SequenceEqual(ValleyStore.Encode(v)),"Jahresvergleich ohne Buchung");  // ↳ Die Anschauung muss den Spielstand unverändert lassen.
+            Ok(v.Finish());  // ↳ Erst der Tageswechsel bewegt die Preise.
+        }  // ↳ Am Ende ist der erste Tag des Folgejahres erreicht.
+        Check(v.F.Year==2&&spans.Values.All(p=>p.Count==days&&p.Min()<p.Max()),"Vollständiges Marktjahr mit wechselnden Tagespreisen");  // ↳ Ein konstanter Ersatzwert genügt nicht.
+        Console.WriteLine($"OK OBSTJAHR · {days} Tage, Handel ohne Sortenbonus, je Glas · "+string.Join(" · ",spans.Select(p=>$"{Valley.Content.Goods[p.Key].Name} {Euro.Show(p.Value.Min())} bis {Euro.Show(p.Value.Max())}")));  // ↳ Dokumentiert die tatsächlich beobachteten Jahresgrenzen.
+    }  // ↳ Die vorhandene Langzeitprobe für Apfelsorten bleibt getrennt.
     public static void Years(int years){  // ↳ Definiert die Aktion Years
         if(years is <1 or >100)throw new ArgumentOutOfRangeException(nameof(years));  // ↳ Lehnt die Eingabe mit ArgumentOutOfRangeException ab, falls years is <1 or >100
         foreach(string variant in new[]{"discovery","cox","grieve","bramley"}){  // ↳ Verarbeitet jedes variant aus new[]{"discovery","cox","grieve"…

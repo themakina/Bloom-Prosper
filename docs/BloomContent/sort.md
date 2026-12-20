@@ -92,7 +92,7 @@ price = 26.9 · first = 10 · interval = 6 · season = 0 · alone = 4 · bonus =
 
 **Datenbezüge** [Pflaume](flora.md#fl-148) · [Veredelter Jungbaum](saat.md#saat.jungapfel)
 
-**Siehe auch** [Pflaume](flora.md#fl-148) · [Veredelter Jungbaum](saat.md#saat.jungapfel) · [Pflaumenmus](rezept.md#rezept.pflaumenmus)
+**Siehe auch** [Pflaume](flora.md#fl-148) · [Veredelter Jungbaum](saat.md#saat.jungapfel) · [Pflaumenmus](rezept.md#rezept.pflaumenmus) · [Pflaumenkonfitüre](rezept.md#rezept.pflaumenkonfituere) · [Trockenpflaumen](rezept.md#rezept.trockenpflaumen)
 
 **Belege** [spiel](Quellen.md#spiel) · OrchardTree · 4a3a7a
 
@@ -107,7 +107,7 @@ price = 34.9 · first = 11 · interval = 8 · season = 1 · alone = 4 · bonus =
 
 **Datenbezüge** [Aprikose](flora.md#fl-005) · [Veredelter Jungbaum](saat.md#saat.jungapfel)
 
-**Siehe auch** [Aprikose](flora.md#fl-005) · [Veredelter Jungbaum](saat.md#saat.jungapfel)
+**Siehe auch** [Aprikose](flora.md#fl-005) · [Veredelter Jungbaum](saat.md#saat.jungapfel) · [Aprikosenmus](rezept.md#rezept.aprikosenmus)
 
 **Belege** [spiel](Quellen.md#spiel) · OrchardTree · f29a3a
 
@@ -122,7 +122,7 @@ price = 29.9 · first = 9 · interval = 7 · season = 1 · alone = 4 · bonus = 
 
 **Datenbezüge** [Pfirsich](flora.md#fl-147) · [Veredelter Jungbaum](saat.md#saat.jungapfel)
 
-**Siehe auch** [Pfirsich](flora.md#fl-147) · [Veredelter Jungbaum](saat.md#saat.jungapfel)
+**Siehe auch** [Pfirsich](flora.md#fl-147) · [Veredelter Jungbaum](saat.md#saat.jungapfel) · [Pfirsichkompott](rezept.md#rezept.pfirsichkompott)
 
 **Belege** [spiel](Quellen.md#spiel) · OrchardTree · c8424a
 
@@ -137,7 +137,7 @@ price = 39.9 · first = 14 · interval = 10 · season = 2 · alone = 3 · bonus 
 
 **Datenbezüge** [Granatapfel](flora.md#fl-232) · [Veredelter Jungbaum](saat.md#saat.jungapfel)
 
-**Siehe auch** [Granatapfel](flora.md#fl-232) · [Veredelter Jungbaum](saat.md#saat.jungapfel)
+**Siehe auch** [Granatapfel](flora.md#fl-232) · [Veredelter Jungbaum](saat.md#saat.jungapfel) · [Granatapfelgelee](rezept.md#rezept.granatapfelgelee)
 
 **Belege** [spiel](Quellen.md#spiel) · OrchardTree · b3202c
 

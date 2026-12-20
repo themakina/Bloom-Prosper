@@ -15,8 +15,12 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende von ZoomAtlas
     // Kompass und Kamerataste stehen in jedem Bild: Texte nur bei neuem Wert, Dreiecke in einem festen Puffer.
     Action? openCamera;  // ↳ Legt openCamera vom Typ Action? an
-    Key cameraKey;  // ↳ Legt cameraKey vom Typ Key an
-    string cameraTip="";  // ↳ Initialisiert cameraTip mit ""
+    ((Key,int,int),string?) cameraTip;  // ↳ Hinweis zur Kamera, neu gebildet bei anderer Taste, Blickrichtung oder Neigung.
+    static readonly Dictionary<string,string> Compass=new(){["N"]="Norden",["NO"]="Nordosten",["O"]="Osten",["SO"]="Südosten",  // ↳ Himmelsrichtungen ausgeschrieben.
+        ["S"]="Süden",["SW"]="Südwesten",["W"]="Westen",["NW"]="Nordwesten"};  // ↳ Dieselben acht Abschnitte wie beim Wind.
+    // Der Hinweis erklärt die beiden Zahlen neben dem Kompass: Blickrichtung im Uhrzeigersinn ab Norden und Neigung nach unten (BP-105.06).
+    internal static string CameraTip(Key key,int heading,int tilt)=>  // ↳ Liefert den Hinweis zur Kamera am Kompass.
+        $"Blickrichtung {heading:000}° nach {Compass[Wind.Compass(heading)]}, Neigung {tilt}° nach unten. Drehen, Neigung und Verfolgerkamera.   {key}";  // ↳ Erklärt „032° / 33°“ in Worten.
     ((int,int),string?) bearingText;  // ↳ Legt bearingText vom Typ ((int,int),string?) an
     readonly Vector2[] three=new Vector2[3];  // ↳ Initialisiert three mit new Vector2[3]
     Vector2[] Three(Vector2 a,Vector2 b,Vector2 c){three[0]=a;three[1]=b;three[2]=c;return three;}  // ↳ Definiert Three mit Rückgabetyp Vector2[]
@@ -25,8 +29,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Card(x,y,186,242,Pine,21);  // ↳ Ruft Card auf
         openCamera??=()=>App.StartMenu("camera");  // ↳ Setzt openCamera nur dann auf ()=>App.StartMenu("camera"), wenn der Wert fehlt
         var key=App.Shortcut("camera");  // ↳ Initialisiert key mit App.Shortcut("camera")
-        if(key!=cameraKey||cameraTip==""){cameraKey=key;cameraTip="Drehen, Neigung und Verfolgerkamera.   "+key;}  // ↳ Führt den Zweig aus, wenn key!=cameraKey||cameraTip==""
-        ActionFace(new(x+9,y+6,168,41),"Kamera",openCamera,flat:true,tip:cameraTip);  // ↳ Ruft ActionFace auf
+        var cameraHint=Held(ref cameraTip,(key,View.Heading,View.Tilt),static k=>CameraTip(k.Item1,k.Item2,k.Item3));  // ↳ Bildet den Hinweis nur bei neuem Wert.
+        ActionFace(new(x+9,y+6,168,41),"Kamera",openCamera,flat:true,tip:cameraHint);  // ↳ Ruft ActionFace auf
         var origin=new Vector2(1443,666);  // ↳ Initialisiert origin mit ein neues Objekt vom Typ Vector2
         DrawArc(origin,17,0,Mathf.Tau,38,Milk,1.35f,true);  // ↳ Ruft DrawArc auf
         var tip=Vector2.Up.Rotated(-Mathf.DegToRad(View.Heading));  // ↳ Initialisiert tip mit Vector2.Up.Rotated(-Mathf.DegToRad(View…

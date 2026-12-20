@@ -148,7 +148,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 t.Exposure=Math.Min(2,t.Exposure+days);warnings++;  // ↳ Setzt t.Exposure auf den kleineren Wert aus (2,t.Exposure+days)
             }  // ↳ Ende von Bedingung stressed.Contains(t.Id)&&t…
         StudyNight(stressed);  // ↳ Ruft StudyNight mit stressed auf
-        if(warnings>0)F.Log.Events.Add($"Standortstress auf {warnings} Beeten. Ab zwei belasteten Wachstumstagen sinkt die Güte.");  // ↳ Ergänzt $"Standortstress auf {warnings}… in F.Log.Events, falls warnings>0
+        if(warnings>0)F.Log.Events.Add($"Standortstress auf {(warnings==1?"1 Beet":$"{warnings} Beeten")}. Ab zwei belasteten Wachstumstagen sinkt die Güte.");  // ↳ Meldet Standortstress mit passender Einzahl (BP-105.06).
     }  // ↳ Ende von UpdateGarden
 
     // One spatial index per walk, shared by advice and the daily stress calculation.
@@ -189,7 +189,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     internal bool SeedReady(Tile t)=>t.RemainingCrop==0&&SeedRipening(t)&&t.Ready&&t.Ripening==2&&F.Seeds[t.Crop]<100_000_000;  // ↳ Gilt für Hülsen und für Kürbis mit gekennzeichneter Frucht.
     // The seed carrier gives as many portions as it would have borne units.
     // Each run is one family: a new line, or more seed of a line that breeds true.
-    static void ClearPlant(Tile t){  // ↳ Definiert die Aktion ClearPlant
+    void ClearPlant(Tile t){  // ↳ Räumt das Beet beim Umbruch und bei der Saatguternte.
+        Game.Vacate(t);  // ↳ Ein geräumter Kreuzblütler mit langer Standzeit beginnt die Kohlpause neu (BP-040.05).
         t.SpotCount=0;  // ↳ Räumt beim Umbruch und bei der Saatguternte auch die frühere Punktanzahl ab.
         t.Last=t.Crop;t.Crop="";t.RemainingCrop=t.PickedCrop=0;t.Round=t.Age=t.Density=t.Ripening=t.Exposure=t.Care=0;  // ↳ Setzt t.Last auf t.Crop
         t.Water=t.Feed=t.Weed=t.Soil.Deficit=false;  // ↳ Setzt t.Water auf t.Feed=t.Weed=t.Soil.Deficit=false

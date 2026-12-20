@@ -108,6 +108,7 @@
 117|lab|Kein Modellauftrag|–
 118|development|Kein Modellauftrag|–
 118.01|development|Kein Modellauftrag|–
+118.02|development|Kein Modellauftrag|–
 119|scale|Kein Modellauftrag|–
 120|scale|Kein Modellauftrag|–
 121|register|Kein Modellauftrag|–
@@ -183,7 +184,7 @@
 034.05|lifecycle|Geplant|–
 035.01|lifecycle|Kein Modellauftrag|–
 035.02|lifecycle|Kein Modellauftrag|–
-035.03|lifecycle|Geplant|–
+035.03|lifecycle|Kein Modellauftrag|–
 035.04|lifecycle|Kein Modellauftrag|–
 035.05|lifecycle|Geplant|–
 039.01|research|Kein Modellauftrag|–
@@ -343,6 +344,7 @@
 139.01|interaction|Kein Modellauftrag|–
 006.01|engine|Kein Modellauftrag|–
 006.02|engine|Kein Modellauftrag|–
+006.03|engine|Kein Modellauftrag|–
 021.06|engine|Kein Modellauftrag|–
 021.07|engine|Kein Modellauftrag|–
 101.05|experience|Kein Modellauftrag|–
@@ -358,6 +360,7 @@
 105.03|interaction|Kein Modellauftrag|–
 105.04|interaction|Kein Modellauftrag|–
 105.05|interaction|Kein Modellauftrag|–
+105.06|interaction|Kein Modellauftrag|–
 131.02|interaction|Kein Modellauftrag|–
 042.04|resources|Kein Modellauftrag|–
 066.01|market|Kein Modellauftrag|–
@@ -526,7 +529,7 @@
 034.10|lifecycle|Geplant|–
 034.11|lifecycle|Geplant|–
 034.12|lifecycle|Geplant|–
-034.13|lifecycle|Geplant|–
+034.13|lifecycle|Kein Modellauftrag|–
 035.06|lifecycle|Geplant|–
 035.07|lifecycle|Geplant|–
 035.08|lifecycle|Geplant|–
@@ -589,8 +592,8 @@
 039.03|research|Geplant|–
 039.04|research|Geplant|–
 040.03|resources|Kein Modellauftrag|–
-040.04|resources|Geplant|–
-040.05|resources|Geplant|–
+040.04|resources|Kein Modellauftrag|–
+040.05|resources|Kein Modellauftrag|–
 040.06|resources|Geplant|–
 040.07|resources|Geplant|–
 040.08|resources|Geplant|–
@@ -641,8 +644,8 @@
 045.03|climate|Geplant|–
 045.04|climate|Geplant|–
 045.05|climate|Geplant|–
-045.06|climate|Geplant|–
-045.07|climate|Geplant|–
+045.06|climate|Kein Modellauftrag|–
+045.07|climate|Kein Modellauftrag|–
 045.08|climate|Geplant|–
 045.09|climate|Geplant|–
 045.10|climate|Geplant|–
@@ -681,9 +684,9 @@
 047.09|population|Kein Modellauftrag|–
 047.10|population|Kein Modellauftrag|–
 047.11|population|Kein Modellauftrag|–
-048.03|recycling|Geplant|–
+048.03|recycling|Kein Modellauftrag|–
 048.04|recycling|Geplant|–
-048.05|recycling|Geplant|–
+048.05|recycling|Kein Modellauftrag|–
 050.04|population|Kein Modellauftrag|–
 050.05|population|Geplant|–
 051.02|population|Kein Modellauftrag|–
@@ -756,9 +759,10 @@
 089.03|risk|Geplant|–
 089.04|risk|Geplant|–
 103.14|climate|Geplant|–
-103.15|climate|Geplant|–
+103.15|climate|Kein Modellauftrag|–
 103.16|climate|Geplant|–
 103.17|climate|Kein Modellauftrag|–
+103.18|climate|Kein Modellauftrag|–
 014.03|objects|Geplant|–
 014.04|objects|Geplant|–
 017.07|objects|Geplant|–
@@ -843,5 +847,7 @@
 094.10|relations|Kein Modellauftrag|–
 094.11|relations|Kein Modellauftrag|–
 094.12|relations|Kein Modellauftrag|–
+094.13|households|Kein Modellauftrag|–
 106.04|space|Kein Modellauftrag|–
 014.05|objects|Kein Modellauftrag|–
+014.06|objects|Kein Modellauftrag|–

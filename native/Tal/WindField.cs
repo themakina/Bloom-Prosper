@@ -142,6 +142,7 @@ internal sealed class WindField  // ↳ Definiert die Klasse WindField
     public void Begin(Valley v,float time)  // ↳ Definiert die Aktion Begin
     {  // ↳ Beginn von Begin
         PlotCare(v);  // ↳ Ruft PlotCare mit v auf
+        LeafoutMap.Update(v);  // ↳ Austrieb der Obstbäume nach ihrer Winterruhe für die Kronen.
         var wind=v.Airflow;  // ↳ Initialisiert wind mit v.Airflow
         float dt=lastTime<0?0:Math.Clamp(time-lastTime,0,1);  // ↳ Initialisiert dt mit je nach lastTime<0 entweder 0 oder Math.Clamp…
         lastTime=time;  // ↳ Setzt lastTime auf time
@@ -311,6 +312,7 @@ internal sealed class WindField  // ↳ Definiert die Klasse WindField
         return (x,z);  // ↳ Liefert (x,z)
     }  // ↳ Ende von Carried
 
+    internal byte ContactAt(Cell c)=>cells[((c.Z+36)*Span+c.X+36)*4+1];  // ↳ Den gespeicherten Kontaktdruck einer Wiesenstelle für die Laufprobe lesen
     public void Touch(Vector3 point,float strength)  // ↳ Definiert die Aktion Touch
     {  // ↳ Beginn von Touch
         if(!sampling)return;  // ↳ Beendet den Aufruf, falls !sampling

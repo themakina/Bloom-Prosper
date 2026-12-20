@@ -34,7 +34,7 @@ Am [Sortenwunsch](SPIELTIPPS.md#dorfschau-und-schausiegel) kannst du eine einzel
 
 **Seit 1.1.0.0.** Öffne **Frische & Wege → Haushalte** und wähle unten **Haushaltsbuch**. Die Hofsuche findet die Seite auch unter „Etat“. Oben wählst du einen der vier Haushalte.
 
-Links steht sein Buch der letzten sieben Tage: **Lohn**, Ausgaben **bei dir** und im **Fachmarkt** und der **Etat** am Abend, darunter die Summe. Lohn kommt am Morgen für den Vortag. Von auswärts verdient ein Haushalt an fünf von sieben Tagen, dazu kommt sein Anteil an deinem Hofausbau. Mehr als 200 € hält kein Haushalt, ein voller Etat wächst also nicht weiter. Ganz unten steht, woraus sich sein Aufschlag an der Haustür zusammensetzt: 18 % auf seine Lieblingswaren unter den Waren von heute, 4 % auf andere, dazu sein Vertrauen aus der Knappheit und seine Stufe als Stammkunde. Hat eine Ware von heute ein Schausiegel oder gehört sie zu deinem Schwerpunkt, nennt der letzte Satz den höchsten Zuschlag, der je Ware für alle Haushalte hinzukommt.
+Links steht sein Buch der letzten sieben Tage: **Lohn**, Ausgaben **bei dir** und im **Fachmarkt** und der **Etat** am Abend, darunter die Summe. Lohn kommt am Morgen für den Vortag. Von auswärts verdient ein Haushalt an fünf von sieben Tagen, dazu kommt sein Anteil an deinem Hofausbau. Mehr als 200 € hält kein Haushalt, ein voller Etat wächst also nicht weiter. **In Entwicklung nach Windows 1.4.0.0** · Mit deinem Ansehen kommen [Gäste ins Tal](SPIELTIPPS.md#hofchronik-ansehen-und-stammkunden), dann steigt der Lohn von auswärts, und der Satz zum Lohn von morgen nennt den Anteil der Gäste. Ganz unten steht, woraus sich sein Aufschlag an der Haustür zusammensetzt: 18 % auf seine Lieblingswaren unter den Waren von heute, 4 % auf andere, dazu sein Vertrauen aus der Knappheit und seine Stufe als Stammkunde. Hat eine Ware von heute ein Schausiegel oder gehört sie zu deinem Schwerpunkt, nennt der letzte Satz den höchsten Zuschlag, der je Ware für alle Haushalte hinzukommt.
 
 Rechts zeigt **Nachfrage im Dorf heute** für jede Ware der Jahreszeit und jede Ware auf deinem Hof, wie viele Stück das Dorf heute kaufen würde und zu welchem Wert. Die mittlere Spalte nennt, was der gewählte Haushalt davon nimmt, oder warum er nichts nimmt: **Vorrat voll**, **Bedarf für heute gedeckt**, **Etat zu klein** oder zum Beispiel **Etat reicht für 1 von 3**. Die Rechnung folgt der Dorfrunde. Zuerst kommen die Haushalte mit dem höchsten Aufschlag an die Reihe, jeder bis zu Bedarf und Etat, und mit jedem Stück fällt der Preis. Liegt die Ware schon auf deinem Hof, rechnet die Nachfrage mit der Charge, die die Dorfrunde zuerst mitnähme, also mit ihrer Güte und dem Geschmack deiner eigenen Sorte. Die Tour rechnet die Preise in der Reihenfolge ihrer Wege, deshalb kann der Erlös je Haushalt etwas abweichen.
 
@@ -46,10 +46,14 @@ Rechts zeigt **Nachfrage im Dorf heute** für jede Ware der Jahreszeit und jede 
 
 Unter **Ausruhen → Nachtvorschau** siehst du den heutigen Ablauf, die Wirkung der Kühlung und den erwarteten Verlust. Wähle eine Charge oder ein betroffenes Gebäude. Die Vorschau nimmt an, dass bis Mitternacht keine weitere Ware bewegt wird. Unabgeholte Eier und Fertigware können bereits im Gebäude verfallen. Ein eigener Schuppen nützt erst nach dem Einbau einer Zelle und der tatsächlichen Umlagerung.
 
+> **In Entwicklung · Was bleibt nach der Abholung übrig?** Die Nachtvorschau trennt die fällige Lieferung vom erwarteten Verderb. Verfallen am Abend sieben ungekühlte Tomaten und nimmt der Betrieb sechs ab, bleibt eine für die freie Sammelbox. Sind nur fünf vorhanden und hast du ausschließlich eine vollständige Lieferung vereinbart, holt der Betrieb keine ab. Ware und Geld wechseln erst beim Tagesabschluss den Besitzer.
+
 | Anschaffung | Preis und Nutzen |
 | --- | --- |
 | Komposter am Haus | **19,90 €** für die Verwertung pflanzlicher Reste |
-| Schuppen mit einem Feld | **85 €** für Lagerraum mit Platz für eine Kühlzelle |
+| Durchwurfsieb am Komposter · **In Entwicklung** | **29,99 €** zum [Sieben in die Schubkarre](SPIELTIPPS.md#wie-nutze-ich-sieb-und-wurmkiste-am-komposter) |
+| Wurmkiste am Komposter · **In Entwicklung** | **64,90 €** für [Wurmhumus aus Resten der Sammelbox](SPIELTIPPS.md#wie-nutze-ich-sieb-und-wurmkiste-am-komposter) |
+| Schuppen mit einem Feld | **85 €** für Lagerraum mit Platz für eine Kühlzelle. **In Entwicklung:** Jeder weitere Schuppen kostet zusätzlich 42,50 € [Baugebühr](SPIELTIPPS.md#was-kostet-ein-weiteres-gewächshaus) je vorhandenem Schuppen. |
 | Kühlzelle je Feld | **52,50 €** für bis zu zwölf gekühlte Portionen |
 | Solardach je Schuppen | **69,50 €** für eigenen Strom je nach Wetter und Saison. Überschuss lässt sich nicht verkaufen. |
 | Batteriespeicher je Solardach | **39,50 €** für bis zu 2,40 kWh [Stromreserve](#wann-lohnt-sich-die-stromreserve) |
@@ -79,7 +83,9 @@ Ist deine Kühlzelle heute fast leer und steht morgen eine große Ernte an? Mit 
 
 **Beispiel für eine Nacht.** Die Kühlung braucht 1,98 kWh. Das Dach liefert 0,50 kWh und im Speicher liegt 1,00 kWh. Hältst du die Reserve, kosten 1,48 kWh aus dem Netz **0,50 €**. Nutzt du die Reserve, bleiben 0,48 kWh Netzbezug für **0,16 €**. Bei einem Tageslimit von 20 ct kann die Zelle in diesem Beispiel nur mit der Reserve laufen, sofern das Geld reicht. Danach ist der Speicher leer.
 
-**Was passiert um Mitternacht?** Der Hof rechnet einmal am Tag ab. Vom Überschuss gelangen 90 % in den Speicher, abgerundet auf 0,01 kWh und höchstens bis zur Kapazitätsgrenze. Bei 1,12 kWh Überschuss gewinnt ein leerer Speicher 1,00 kWh. Auch bei leerer, abgeschalteter oder ausgefallener Kühlung kann das Dach den Speicher laden.
+**Was ändert sich durch die Umkehrosmose?** Im **Wasserbuch → Hofstrom** kannst du für einen einzelnen Auftrag den Akku dieses Schuppens wählen. Die Entnahme zählt schon am Brunnen. Mit **Rest halten** lässt du Strom für die Nacht übrig. Verbraucht die Aufbereitung im Beispiel oben 70 Wh aus dem Akku, muss die Kühlzelle nachts 0,55 kWh aus dem Netz beziehen. Das kostet 0,19 € statt 0,16 €. Der Preisvergleich im Wasserbuch hilft dir, den Nachlass des Dienstes gegen diese Zusatzkosten abzuwägen.
+
+**Was passiert um Mitternacht?** Der Hof rechnet die Kühlung und die Regenstation einmal am Tag ab. Vom Überschuss gelangen 90 % in den Speicher, abgerundet auf 0,01 kWh und höchstens bis zur Kapazitätsgrenze. Bei 1,12 kWh Überschuss gewinnt ein leerer Speicher 1,00 kWh. Auch bei leerer, abgeschalteter oder ausgefallener Kühlung kann das Dach den Speicher laden.
 
 Bleibt die Kühlung stehen, zeigen Bedarf und Kosten in der Vorschau, was für den Betrieb nötig wäre. Die Zelle verbraucht dann keine Reserve und du zahlst keinen Kühlstrom. Am erwarteten Ladestand erkennst du, wie viel Energie nach der Abrechnung bleibt.
 
@@ -106,7 +112,7 @@ Unter **Anlagen** findest du den Batteriespeicher beim Schuppen. Vergleiche den 
 Bis **6 m** braucht die Station keinen Strom. Steht ein Beet weiter weg, kannst du die [Solarreserve eines Schuppens](#wann-lohnt-sich-die-stromreserve) mit der Regenstation teilen.
 
 1. Drücke **V** und wähle unter **Solarstrom** einen Schuppen mit Speicher. Über **Zur Kühltechnik** kannst du dessen Vorrat und die Kühlstufe prüfen. **Zur Regenstation** bringt dich zum Entwurf zurück.
-2. Stelle unter **Rest halten** ein, wie viele Wattstunden die Pumpe im Speicher lassen soll. Die Kühlung dieses Schuppens darf zuerst auf die Ladung zugreifen. **Reserve halten** im Kühlfenster sperrt den Speicher für beide Geräte.
+2. Stelle unter **Rest halten** ein, wie viele Wattstunden die Pumpe im Speicher lassen soll. Die Kühlung dieses Schuppens darf zuerst auf die Ladung zugreifen. **Reserve halten** im Kühlfenster sperrt den Speicher für Kühlung, Regenstation und Wasseraufbereitung.
 3. Wechsle zu **Programm**, aktiviere **Am Abend bewässern** und wähle höchstens **9 m**. Der Kreis zeigt die heutige Reichweite. Prüfe Wassermenge, Anzahl der versorgten Beete und die Angabe „davon außen“. Erst **Plan übernehmen** stellt die Anlage um.
 
 **Beispiel mit zwei entfernten Beeten.** Nach der Kühlung sind noch 1,54 kWh vorhanden. Bei einer Rücklage von 1.540 Wh bleiben der Station höchstens 6 m. Bei 1.530 Wh reichen die freien 10 Wh für beide Beete. Die Pumpe braucht nur dann Strom, wenn mindestens ein Beet jenseits der 6 m Wasser bekommt. Sie bezieht keinen Netzstrom. Neue Überschüsse vom Dach stehen erst nach der Abrechnung für den nächsten Abend bereit.
