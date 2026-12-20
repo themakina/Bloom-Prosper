@@ -201,7 +201,7 @@ public partial class FarmAudio : Node  // ↳ Definiert die Klasse FarmAudio mit
             case "fish_clean" or "fish_filter" or "fish_skim" when Hit(.32)||Hit(.68):Sound(tools,"leaves",.08f);break;  // ↳ Laub und Uferpflanzen rascheln, auch beim Abschöpfen mit dem Kescher.
             case "fish_feed" when Hit(.21):Sound(tools,"grain",.07f);break;  // ↳ Ergänzt die Deklaration von Fallunterscheidung für tool
             case "take_pack" or "give_back" when Hit(.44):Sound(tools,"grain",.08f);break;  // ↳ Ergänzt die Deklaration von Fallunterscheidung für tool
-            case "mount" or "unbolt" when Hit(.28)||Hit(.68):Sound(tools,"paving",.14f);break;  // ↳ Ergänzt die Deklaration von Fallunterscheidung für tool
+            case "mount" or "unbolt" when Hit(.28)||Hit(.68):Sound(tools,tool,.15f,.06f);break;  // ↳ Zweimal je Bauschritt: Ansetzen und Festziehen oder Lösen und Abnehmen mit Ratsche.
             case "earth":  // ↳ Behandelt den Wert "earth"
                 double cycle=Valley.Duration("hoe");  // ↳ Initialisiert cycle mit Valley.Duration("hoe")
                 if(Math.Floor(a.Work/cycle-.24)>Math.Floor(phase/cycle-.24)||  // ↳ Ruft Sound auf, falls Math.Floor(a.Work/cycle-.24)>Math.Floor…
@@ -211,8 +211,11 @@ public partial class FarmAudio : Node  // ↳ Definiert die Klasse FarmAudio mit
             case "water" or "roots" or "hen_water" or "empty_can" when Hit(.13)&&v.S.Water.Can>0: Sound(tools,"pour",.134f);break;  // ↳ Ergänzt die Deklaration von Fallunterscheidung für tool
             case "water_sample" when Hit(.27): Sound(tools,"pail",.047f);break;  // ↳ Ergänzt die Deklaration von Fallunterscheidung für tool
             case "fill" or "store" or "draw_well" or "purify" or "draw_tank" when Hit(.12): Sound(tools,"pail",.125f);break;  // ↳ Ergänzt die Deklaration von Fallunterscheidung für tool
+            case "feed" when Hit(.3):Sound(tools,"compost",.12f,.08f);break;  // ↳ Düngen: Kompost schöpfen, auf das Beet werfen und rieseln lassen.
+            case "weed" when Hit(.3):Sound(tools,"weed",.14f,.1f);break;  // ↳ Jäten: Kraut greifen, mit der Wurzel ziehen und ausschütteln.
+            case "uproot" when Hit(.25)||Hit(.62):Sound(tools,"weed",.14f,.1f);break;  // ↳ Pflanzen entfernen klingt wie zweimal Jäten.
             case "sow" when Hit(.36)||Hit(.86):  // ↳ Ergänzt die Deklaration von Fallunterscheidung für tool
-            case "feed" or "harvest" or "save_seed" or "cross" or "weed" when Hit(.37):  // ↳ Ergänzt die Deklaration von Fallunterscheidung für tool
+            case "harvest" or "save_seed" or "cross" when Hit(.37):  // ↳ Ernte, Saatgut und Kreuzung behalten den Laubton.
                 Sound(tools,"leaves",tool=="sow"?.083f:.124f,.13f);break;  // ↳ Ruft Sound auf
             case "hen_feed" or "sift" when Hit(.19): Sound(tools,"grain",.081f);break;  // ↳ Ergänzt die Deklaration von Fallunterscheidung für tool
             case "hen_give" or "hen_hen" or "hen_rooster" or "hen_care" when Hit(.33):  // ↳ Ergänzt die Deklaration von Fallunterscheidung für tool

@@ -8,7 +8,7 @@ Die Spieltipps gelten für [Windows 1.4.0.0](https://github.com/themakina/Bloom-
 | --- | --- |
 | Erst einmal umsehen | [Marktviertel in Entwicklung](#das-marktviertel-erkunden) · [Rundgang im Schaugarten](#den-sommergarten-erkunden) · [Kamera](#bedienung-und-kamera) · [Ton und Musik](#ton-und-musik) |
 | Den Garten pflegen | [Beetarten](#welches-beet-passt-zu-meinem-hof) · [Pflanzen und Wasser](#pflanzen-und-wasser) · [Eigene Sorten](#wie-züchte-ich-eine-eigene-sorte) · [Sorten im Hofatlas](#welche-sorten-kann-ich-anbauen) · [Trockenperioden](#was-tun-wenn-es-lange-nicht-regnet) · [Dauerregen](#was-tun-wenn-es-tagelang-regnet) · [Spätfrost](#was-tun-bei-frost-im-frühling) · [Hitze](#was-tun-bei-hitze-im-sommer) · [Starkregen und Hagel](#was-tun-bei-starkregen-und-hagel) · [Temperatur für morgen](#wie-warm-wird-es-morgen) · [Obst und Küche](#obstwiese-und-einkochküche) |
-| Tiere halten | [Hühner](#hühner-versorgen) · [Stallarbeit abgeben](#stallarbeit-abgeben) · [Angeln und Fischzucht](#angeln-und-fische-züchten) · [Teichpflege](#wie-pflege-ich-den-teich) |
+| Tiere halten | [Hühner](#hühner-versorgen) · [Stall ausstatten](#stall-ausstatten) · [Stallarbeit abgeben](#stallarbeit-abgeben) · [Angeln und Fischzucht](#angeln-und-fische-züchten) · [Teichpflege](#wie-pflege-ich-den-teich) |
 | Den Hof ausbauen | [Beete und Wege](#beete-und-wege-gestalten) · [Gebäude](#bauen-und-material-einkaufen) · [Gelände](#gelände-verändern) |
 | Ware bewegen | [Fachmarkt](#einkauf-und-lieferung) · [Routen](#gartenarbeit-planen) · [Lager und Kühlung](#ernte-lagern-und-kühlen) |
 | Den Betrieb führen | [Dorfhandel](#im-dorf-handeln) · [Personal](#personal-einstellen-und-einplanen) · [Aushilfe und Hofkasse](#einen-ausbau-bezahlen) · [Gewinn und Verlust](#was-verdient-der-hof) · [Hofchronik und Stammkunden](#hofchronik-ansehen-und-stammkunden) · [Dorfschau](#dorfschau-und-schausiegel) · [Schwerpunkte](#schwerpunkte-des-hofs) |
@@ -606,6 +606,16 @@ So kommst du gut durch Guss und Hagel:
 
 **Einkochküche** · Wähle bei einem Rezept „Prüfen“ oder den Hinweis an einer gesperrten Güte. Vergleiche die freien Portionen am Haus, belegte Plätze, Wartezeit, Gebinde und Geld. „Passende Charge ansehen“ wählt die Ware mit passender Güte aus. Bei fehlender Ernte kannst du den Anbau nachschlagen oder den Dorfsee besuchen. „Ansetzen“ beauftragt die Arbeit. Die Kosten fallen erst am Herd an.
 
+> **In Entwicklung · Abfüllen mit Glasheber, Trichter und Flaschenbürste**
+>
+> Wähle in der Einkochküche unten **Abfüllen**. Dort kaufst du einmal für den ganzen Hof den **Glasheber** für 7,90 €, den **Einmachtrichter** für 4,90 € und die **Flaschenbürste** für 3,40 €. Ohne diese Teile arbeitet die Küche wie bisher.
+>
+> **Glasheber** · Sind alle drei Herdplätze belegt und ist dort ein Glas fertig, hebt die Figur es beim nächsten Ansatz auf die Abkühlfläche. Sie hat zwei Plätze. Gläser im Wasserbad bleiben am Herd, bis ihre Kochzeit vorbei ist. Ist die Abkühlfläche voll, bleibt der Herd belegt. Hole die Gläser unter **Abfüllen** mit **Abholen** ins Lager. Auch auf der Abkühlfläche verderben sie nach ihrer Haltbarkeit.
+>
+> **Einmachtrichter** · Beim Abfüllen von Apfelmus gehen ohne Trichter 44 ml daneben, mit Trichter nur 9 ml. Die gesparten 35 ml bleiben im Topf. Dafür brauchst du je Ansatz 0,5 l Spülwasser, also 2,5 statt 2 Liter. Nach 13 Ansätzen Apfelmus derselben Güte reicht der Topfrest für ein **Restglas**. Es braucht keine frischen Äpfel und kein Kochgeld, nur ein leeres Glas aus dem Regal, 2,5 Liter Wasser und einen freien Herdplatz. Fehlt am Herd das Spülwasser, füllt die Figur ohne Trichter ab.
+>
+> **Flaschenbürste** · Mit der Bürste nimmt dein Hof Leergut zurück. Von je zwei verkauften Flaschen Apfelsaft kommt über Nacht eine leer zurück. Die Leergutkiste fasst zwölf Flaschen. Unter **Abfüllen** bürstest du bis zu sechs auf einmal, jede braucht 0,5 l Wasser. Jede dritte Flasche ist beschädigt und wird ausgesondert. Die sauberen Flaschen stehen im Gebinderegal. Der nächste Saft nimmt zuerst eine davon, ohne neuen Flaschenpreis.
+
 **Kompost** · Öffne am Haus „Komposter am Haus“. Fehlen Geld, Reste oder Wasser, führt die Schaltfläche daneben zur passenden Übersicht.
 
 ### Welche Sorten kann ich anbauen?
@@ -640,6 +650,17 @@ Der Plan rechnet mit einem Start heute und einem Herd, der die Ansätze nacheina
 Für Nachwuchs brauchst du einen Hahn und ein befruchtetes Ei. Versorge den Stall drei Nächte lang während der Brut. Nach sieben weiteren versorgten Nächten ist das Küken ausgewachsen.
 
 Angestellte mit dem Fach Tierpflege übernehmen Tränke, Futter, Pflege und Eier für dich. Wie das geht, steht unter [Stallarbeit](#stallarbeit-abgeben).
+
+### Stall ausstatten
+
+> **In Entwicklung auf main** · Im Stall wechselst du oben zwischen **Hühner** und **Ausstattung**. Die Ausstattung nimmt dir tägliche Gänge ab und braucht selbst Pflege.
+
+- **Futterautomat** · Stelle mit dem Regler eine Menge zwischen 50 g und 6 kg ein und wähle **Einfüllen**. Eine Portion Hühnerfutter wiegt 750 g. Sobald im Trog Futter fehlt, rutscht je 750 g im Behälter eine Portion nach, auch in der Nacht. **Entnehmen** legt Futter in die angebrochene Portion neben dem Automaten zurück. Die Seite zeigt, wie viele Nächte Trog und Behälter zusammen reichen.
+- **Tanktränke** · Streue zuerst ein. Dann gießt **Tank füllen** eine Kanne in den Tank, der 24 Liter fasst. Ist der Zulauf offen, läuft jede Nacht so viel in die Rinne, wie die Tiere brauchen. Nach fünf Nächten ist die Rinne verschmutzt. **Rinne reinigen** sperrt den Zulauf und leert die Rinne. Bis du **Zulauf öffnen** wählst, können die Hühner dort nicht trinken.
+- **Einstreu** · **Einstreuen** legt in alle vier Stallfelder frisches Stroh für 6,00 €. Das Feld unter der Tränke wird mit der Zeit nass. Mit **Nasse Stelle** tauschst du nur dieses Feld für 1,50 €. Nasse oder verschmutzte Einstreu senkt das Wohlbefinden.
+- **Brutnest** · Wähle eine Henne als Glucke und markiere mit **Bruteier markieren** bis zu drei befruchtete Eier. Beim Eiersammeln bleiben sie liegen. Die Glucke legt bis zum Schlüpfen nicht. Nach drei versorgten Nächten schlüpfen die Küken.
+
+Was im Automaten, im Tank und in der Einstreu liegt, geht beim Abbau des Stalls verloren. Angestellte füllen Automat und Tank nicht und reinigen auch nicht.
 
 ## Angeln und Fische züchten
 
@@ -1211,6 +1232,8 @@ Unter **Dorfhandel → Liefervertrag** siehst du, welche Stücke vor der jeweili
 
 **Betriebsaufgabe als freiwillige Regel** · Unter **J → Hofkasse → Kreditregeln** steht neben **Insolvenz mit Sanierung** der Schalter **Betriebsaufgabe**. Er ist anfangs aus und lässt sich nur zusammen mit der Sanierung wählen. Mit ihm endet ein Hof, der seine Schuld nicht mehr bedienen kann: Frühestens vier Wochen nach Beginn der Sanierung genügt eine ganze Woche ohne Sanierungsrate. Jeder Abend mit mehr als 8,00 € in der Kasse zahlt eine Rate und verschiebt das Ende um eine Woche. Der **Ratenplan** nennt den Abend, an dem der Hof sonst endet. Danach steht die Zeit still, und es bleiben **Laden** oder **Neues Spiel**. Ohne den Schalter bleibt der Hof immer erhalten.
 
+> **In Entwicklung auf main · Den Hof übergeben** · Öffne **J → Hofkasse → Kassenstand** und wähle **Hofübergabe**. Die Hofsuche findet die Seite auch unter „Nachfolge“. Trage den Namen der Person ein, die den Hof übernimmt, und wähle **Bäuerin** oder **Bauer**. Die Gegenüberstellung zeigt für dich und die neue Leitung Eigentum, Kasse und Bilanz, Verpflichtungen wie Kredit, Liefervertrag und Löhne, Zuständigkeiten und private Mittel. Sie ändert noch nichts. Erst **Übergabe bestätigen** wechselt Name und Figur der Hofleitung. Flächen, Tiere, Personal, Kasse, Schulden und Verträge bleiben beim Hof, es fließt kein Geld. Die [Hofchronik](#hofchronik-ansehen-und-stammkunden) hält die Übergabe mit Vermögen, Schulden und Kasse fest. An Menschen, die schon im Tal leben oder sich beworben haben, kannst du den Hof nicht übergeben. Beende vorher die laufende Arbeit deiner Figur. Je Tag ist eine Übergabe möglich. **Nicht übergeben** lässt alles, wie es ist.
+
 [Zurück zur Themenübersicht](#spieltipps-für-hof-und-garten)
 
 ### Was passiert, wenn ich eine Rate verpasse?
@@ -1272,7 +1295,7 @@ Jede Auszeichnung bringt Ansehen. Das Ansehen bleibt dir erhalten und bestimmt, 
 
 **Was zählt für Zucht und Personal?** · Von den 33 Wertungen betreffen elf deine [Saatgutbank](#wie-züchte-ich-eine-eigene-sorte) und deine [Angestellten](#personal-einstellen-und-einplanen). Für die 35 Auszeichnungen zählen eigene Linien, Kreuzungen, Hofsorten, samenfeste und seltene Linien, Generationen und Mutationen sowie Einstellungen, Schichten, erledigte Arbeiten und Fortbildungen. Eine Kündigung oder ein aufgebrauchter Saatposten nimmt dir keine Auszeichnung.
 
-**Was steht in der Chronik?** · Der Abschnitt **Chronik** nennt jede Auszeichnung, jeden neuen Rang und jedes abgeschlossene Hofjahr mit dem Tag. Mit dem Suchfeld und dem Jahresfilter findest du alte Einträge wieder. Unter **Jahre** entsteht nach dem letzten Tag eines Hofjahres eine Seite mit Ernte, Verkauf, Ergebnis und der Kultur des Jahres. Darüber stehen das laufende Jahr und deine Hofrekorde, vom besten Tagesergebnis bis zur besten Dorfschau.
+**Was steht in der Chronik?** · Der Abschnitt **Chronik** nennt jede Auszeichnung, jeden neuen Rang und jedes abgeschlossene Hofjahr mit dem Tag. **In Entwicklung auf main** steht dort auch jede bestätigte [Hofübergabe](#einen-ausbau-bezahlen) mit beiden Personen. Mit dem Suchfeld und dem Jahresfilter findest du alte Einträge wieder. Unter **Jahre** entsteht nach dem letzten Tag eines Hofjahres eine Seite mit Ernte, Verkauf, Ergebnis und der Kultur des Jahres. Darüber stehen das laufende Jahr und deine Hofrekorde, vom besten Tagesergebnis bis zur besten Dorfschau.
 
 **Wie werden Haushalte zu Stammkunden?** · Jeder Tag, an dem ein Haushalt bei dir kauft, zählt einen Punkt. Ein Tag mit Premiumware zählt doppelt. Ab 5 Punkten kennt dich der Haushalt, ab 14 ist er Stammkunde, ab 32 treuer Stammkunde. Je Stufe bietet er am Hofstand 2 Prozentpunkte mehr und zahlt an der Haustür 2 Prozentpunkte mehr. In den Kundengeboten steht der Anteil neben dem Gebot, zum Beispiel „Stammkunde +4 %“.
 
@@ -1321,6 +1344,8 @@ Kauft ein Haushalt länger als 10 Tage nichts, ruht eine Stufe. Nach mehr als 28
 **Lieferungen** führt bei einem Engpass zur ersten gefährdeten Abholung. Muss noch Ware reifen, ist die Zeile **zu beachten**. Reicht auch die erwartete Ernte nicht aus, wird die offene Menge in den letzten drei Tagen **wichtig**. Prüfe dann den [Vertrag](#offene-lieferwochen-lesen) und die mögliche Strafe. Ohne Vertragslücke öffnet **Zeigen** den Lieferplan im Fachmarkt. **Lager** nennt, wie viele Stück heute Nacht verderben, wenn du sie nicht verkaufst, verarbeitest oder kühlst. Betrifft eine Zeile ein bestimmtes Beet, einen Baum oder den Stall, bringt dich **Zum Beet**, **Zum Baum** oder **Zum Stall** in der Hofansicht dorthin. Fehlt jemand oder ist jemand im Dienst ohne Arbeit, öffnet **Zur Person** diese Person im Fenster Personal.
 
 **Warum bringt ein Beet weniger?** · Öffne **Hofbuch → Übersicht → Ursachen**. Links stehen deine bepflanzten Beete, die größten Verluste zuerst, mit Güte und erwarteter Ernte. Tippe ein Beet an: Rechts steht jeder Einfluss mit seiner Wirkung, etwa **Pflegerückstand −1 Güte** oder **Trockenstress −1 Stück**, und was du dagegen tun kannst. Zusammen ergeben die Zeilen genau die Güte und die Ernte, mit denen das Spiel rechnet. **Pflanzenverlauf** öffnet den Verlauf dieses Beets.
+
+> **In Entwicklung · Warum-Fragen zum ganzen Hof** · Unter **Hofbuch → Übersicht → Ursachen → Betrieb** stehen acht Fragen: **Ergebnis**, **Warenwert**, **Kundschaft**, **Personal**, **Bewässerung**, **Liefervertrag**, **Lager** und **Kühlstrom**. Tippe eine Frage an. Rechts steht die Antwort mit dem Ausgangswert, jeder Ursache und dem Ergebnis, auf den Cent so, wie das Spiel rechnet. Beim Ergebnis wählst du **7 Tage** oder **28 Tage**, beim Warenwert wechselst du mit **‹** und **›** die Ware. **Kundschaft** zeigt je Haushalt, was er in den letzten 7 Tagen bei dir und im Fachmarkt ausgegeben hat, verglichen mit den 7 Tagen davor, und ob seine Stufe im [Kundenbuch](#hofchronik-ansehen-und-stammkunden) ruht. Tippe eine Zeile an, um ihren Rat zu lesen. **Zum Beet** oder **Zum Haus** zeigt den Ort in der Hofansicht. Oben rechts öffnet ein Verweis den passenden Bereich, etwa **Ergebnis**, **Handel** oder das **Haushaltsbuch**. Von dort führt **Zurück zur Frage** zu deiner Frage, Ware und Zeile zurück.
 
 **Woran soll der Hof dich erinnern?** · Öffne **Hofbuch → Übersicht → Regeln**. Wähle **Feuchte**, **Saatvorrat**, **Ernte**, **Brunnen**, **Lager**, **Kasse**, **Ausfall**, **Vertrag** oder **Frost**, stelle die Grenze und die Meldungen am Tag ein und tippe **Regel anlegen**. Zu jeder vollen Stunde prüft der Hof deine Regeln und meldet sich in der Hofpost, zum Beispiel wenn ein Beet unter 35 % Feuchte fällt oder weniger als 50 € in der Kasse liegen. **Ruht** schaltet eine Regel ab, **×** entfernt sie. Unter **Verlauf** stehen die letzten Meldungen.
 
@@ -1415,6 +1440,8 @@ Der Schalter **Musik** stellt nur die Stücke ab, die Geräusche des Tals bleibe
 **Wann spielt Musik?** · Kurz nach dem Start und nach dem Aufstehen beginnt ein Stück. Danach bleibt es ein bis zwei Minuten still, bevor das nächste folgt. An hellen Tagen hörst du das Tagesstück der Jahreszeit, am Abend sowie bei Regen, Nebel und Schnee das ruhigere. Unten im Fenster steht, welches Stück gerade läuft. Liegt das Spielfenster im Hintergrund, hält die Musik an und setzt später an derselben Stelle fort.
 
 **Was sagt dir der Ton?** · Bewege die Kamera, denn du hörst die Umgebung dort, wo du hinsiehst. Summen an einem Beet heißt, dass dort gerade Blüten offen sind. Plätschert es an der Regenstation, läuft bei Regen Wasser in die Tonne. Bleibt sie trotz Regen still, ist der Regenzulauf geschlossen. Donner gibt es nur bei Regen mit stürmischen Böen. Eine Münze bestätigt eine Einnahme. Zwei kurze, tiefe Töne bedeuten, dass eine Aktion abgelehnt wurde. Den Grund liest du in der Meldung.
+
+> **In Entwicklung auf main** · Plätschert es am Brunnen, zieht dort gerade jemand Wasser. Pfeift der Wind zwischen Gebäuden, weht Sturm durch eine Düse. Auf der [Windkarte](#wo-steht-ein-beet-windgeschützt) ist sie golden markiert. Düngen, Jäten und Bauen haben eigene Töne: Kompost landet dumpf, eine gezogene Wurzel löst sich mit einem Plopp, und beim Montieren rastet die Ratsche.
 
 Den Ton für neue Meldungen stellst du unter **Möglichkeiten → Hinweise anpassen** mit **Hinweiston** für den aktuellen Hof ab. Unter **F4** stellt **Hinweistöne stumm** Meldungstöne und Münzen ab. Natur und Arbeit bleiben hörbar.
 

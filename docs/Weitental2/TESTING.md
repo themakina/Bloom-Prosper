@@ -24,6 +24,103 @@ bash native/Tools/einzelnachweis.sh . Teichpflege-Linux.txt 'Teichpflege mit Was
 
 Diese Proben verwenden die Spielbefehle und die Godot-Oberfläche mit synthetischen Eingaben. Unter Windows ist dieser Stand weder gebaut noch gestartet. Eine Spielsaison mit Teich, Herbstlaub und Winter bleibt persönlich zu prüfen.
 
+## Abfüllen in der Einkochküche
+
+[Spielcode 5adb4125e62b](https://github.com/themakina/Bloom-Prosper/commit/5adb4125e62bb38ad6efd9d691eb79c0882ed208e2aef07cbfbcef7f4b3b0466) · [Prüfstand 9a2a2e71ef54](https://github.com/themakina/Bloom-Prosper/commit/9a2a2e71ef543c44f3df81d5b4307554fdb64e723f761b47af134f1a4146cccd) · [Vollständiger Prüflauf unter Linux](Tests31/Abfuellen-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Abfuellen-Linux.txt 'Abfüllen mit Glasheber, Einmachtrichter und Flaschenbürste in der Einkochküche unter Linux, Windows und persönliche Küchenwoche offen.'
+```
+
+**Zubehör.** Der [Kern](../../native/TalTests/FillingTests.cs) kauft Glasheber, Einmachtrichter und Flaschenbürste je einmal zu 7,90 €, 4,90 € und 3,40 €. Gebucht wird über denselben Weg wie Erntekorb und Angel, als Ausrüstung mit Anlage. Ohne Küche oder Geld bucht der Kauf nichts, ein zweiter Kauf desselben Teils ist gesperrt. Ältere Spielstände laden ohne die neuen Felder. Kurzlauf: `dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --abfuellen`.
+
+**Glasheber (BP-070.06).** Am vollen Herd hebt der nächste Ansatz das älteste fertige Glas auf die Abkühlfläche mit zwei Plätzen, auch bei vollem Lager. Gläser im Wasserbad bleiben am Herd, bis ihre Nächte vorüber sind. Ist die Fläche voll, bleibt der Herd belegt. Abholung, Verderb nach der Haltbarkeit, Laden und fünf ungültige Spielstände sind geprüft.
+
+**Einmachtrichter (BP-070.05).** Beim Weithalsglas gehen ohne Trichter 44 ml und mit Trichter 9 ml verloren, beim Sturzglas 21 und 4 ml. 13 Ansätze Apfelmus ergeben aus derselben Rohware ohne Trichter 13 und mit Trichter 14 volle Gläser. Das Restglas kostet weder Rohware noch Kochgeld und bekommt keinen Sortenvorteil. Ohne Spülwasser füllt die Figur ohne Trichter ab. Sechs ungültige Spielstände lehnt das Laden ab.
+
+**Flaschenbürste (BP-070.04).** Von je zwei verkauften Saftflaschen kommt über Nacht eine in die Leergutkiste mit zwölf Plätzen. Von drei gebürsteten Flaschen stehen zwei sauber im Regal, eine wird ausgesondert. Der nächste Saft füllt zuerst eine saubere Flasche, ohne Neukauf. Gebürstete Flaschen tragen keinen Rückgabebeleg für den Fachmarkt. Die Probe gegen Preismanipulation (`--preisschutz`) führt Zubehörkauf, Leergut und Restglas mit.
+
+**Bedienung.** Im [Spiel](../../native/Tal/FillingChecks.cs) kauft die Probe das Zubehör unter **Abfüllen** in der Küche, kocht am vollen Herd ein weiteres Glas und holt das abgehobene Glas von der Abkühlfläche. In einem zweiten Hof setzt sie ein Restglas ohne frische Äpfel und ohne Geldbuchung an und bürstet drei Flaschen, zwei stehen danach sauber im Regal. Nach dem Laden bleiben beide Stände gleich. Die Bedienregeln gelten bei 120 % Schrift mit einer Haupthandlung je Karte. Kurzlauf: `--tal-check --tal-kochplan`.
+
+Diese Proben verwenden die Spielbefehle und die Godot-Oberfläche mit synthetischen Eingaben. Unter Windows ist dieser Stand weder gebaut noch gestartet. Eine Küchenwoche mit allen drei Teilen bleibt persönlich zu prüfen.
+
+## Ausstattung im Hühnerstall
+
+[Spielcode 7eeced2ee90b](https://github.com/themakina/Bloom-Prosper/commit/7eeced2ee90b6246c1a3f7ee54aa18b97727360eae22d40d9bafeb33d5bba68b) · [Prüfstand 627a08f88779](https://github.com/themakina/Bloom-Prosper/commit/627a08f8877943371aa5e48804946fb8fc7e246ae5853813451208e2d15c728e) · [Vollständiger Prüflauf unter Linux](Tests31/Stallpflege-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Stallpflege-Linux.txt 'Ausstattung im Hühnerstall mit Futterautomat, Tanktränke, Einstreu und Brutnest unter Linux, Windows offen.'
+```
+
+**Futterautomat.** Der [Kern](../../native/TalTests/CoopGearTests.cs) füllt ein Kilogramm ein und entnimmt 200 Gramm. Behälter und Trog ergeben zusammen 800 g, auch nach dem Laden. Fehlt Futter im Lager, nennt die Ablehnung die fehlenden Portionen. 3 kg reichen zwei Hennen fünf Nächte. Kurzlauf: `dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --stallpflege`.
+
+**Tanktränke.** Ohne Einstreu bleibt der Tank gesperrt. Während der Reinigung trinkt an der Rinne kein Huhn. Nach dem Öffnen laufen 2 l nach und der Tank sinkt von 22 auf 20 l. Ab der sechsten Nacht mit Trinkbetrieb ist die Rinne verschmutzt.
+
+**Einstreu.** Bei einem von vier gleich belegten Feldern kostet der Austausch 1,50 €, ein Viertel der Neubelegung für 6,00 €. Der Mist enthält 1,3 kg nur aus diesem Feld. Eine Nacht auf durchnässter Einstreu senkt das Wohlbefinden um 6, eine trockene Stelle schadet nicht.
+
+**Brutnest.** Drei Bruteier liegen unter der Glucke, aus dem Nachbarnest kommen genau zwei Eier ins Lager. Die Brutzeiten bleiben nach dem Laden erhalten, nach drei versorgten Nächten schlüpfen drei Küken. Manipulierte Behälter, Tanks, Felder und Brutnester weist das Laden zurück.
+
+**Bedienung.** Im [Spiel](../../native/Tal/CoopGearChecks.cs) öffnet „Stall öffnen“ die Seite **Hühner**, der Reiter **Ausstattung** zeigt Futterautomat, Tanktränke, Einstreu und Brutnest. Gesperrte Schaltflächen nennen ihren Grund, etwa „Streue den Stall zuerst ein“. Die Probe füllt 1 kg ein, entnimmt 200 g, streut für 6,00 € ein, füllt den Tank, reinigt die Rinne, prüft die gesperrte Tränke auf der Seite Hühner, öffnet den Zulauf, erneuert die nasse Stelle für 1,50 €, wählt eine Glucke und markiert zwei Bruteier. Nach dem Laden liegt das Brutnest unverändert, nach drei Nächten schlüpfen zwei Küken. Die Bedienregeln prüfen 97 Bedienflächen. Kurzlauf: `$GODOT --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-stallpflege`.
+
+Diese Proben verwenden die Spielbefehle und die Godot-Oberfläche mit synthetischen Eingaben. Unter Windows ist dieser Stand weder gebaut noch gestartet. Eine Spielwoche mit Automat, Tank und Brutnest bleibt persönlich zu prüfen.
+
+## Warum-Fragen zum Betrieb
+
+[Spielcode 3287bd96b23f](https://github.com/themakina/Bloom-Prosper/commit/3287bd96b23fc44c24856f85537fd751076e54bc38bbd02d08f08d147f73a7da) · [Prüfstand d163601a019f](https://github.com/themakina/Bloom-Prosper/commit/d163601a019f1a3c75d43bb6858df7d2bfbd13b5778599a65f01317c21a9f42e) · [Vollständiger Prüflauf unter Linux](Tests31/Warumfragen-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Warumfragen-Linux.txt 'Warum-Fragen zum Betrieb unter Hofbuch → Übersicht → Ursachen → Betrieb: acht Fragen zu Ergebnis, Warenwert, Kundschaft, Personal, Bewässerung, Liefervertrag, Lager und Kühlstrom, jede Summe auf den Cent wie die Rechnung des Kerns, Sprünge mit Rückweg, Spielstand unverändert (BP-091.08). Offen: KI-Entscheidungen, Windows, persönliche Abnahme.'
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --ursachen
+BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-ursachen
+```
+
+**Im Kern.** Die [Kernprobe](../../native/TalTests/QuestionTests.cs) stellt auf zehn Höfen alle acht Fragen für 7 und 28 Tage und für jede Auswahl. Jede Antwort muss auf den Cent aufgehen und dem Wert der Rechnung ihres Bereichs gleichen: Ergebnis des Hofbuchs, Marktpreis, Ausgaben der Haushalte im Haushaltsbuch, freie Aufträge, Wasserbilanz, Vertragssaldo, freie Plätze und Kühlstrom. Ein Hof verkauft 30 Tage lang täglich, sodass das Ergebnis gegen den Zeitraum davor steigt und sinkt. Ein Haushalt wird nach acht Kauftagen mit Premiumware Stammkunde, nach elf Tagen ohne Einkauf ruht seine Stufe, die Kundschaft meldet den Rückgang gegen die Woche davor, und eine abgesagte Übergabe erscheint mit 2 Vertrauen Abzug. Tomke steht ohne Zuständigkeit, bei zurückgehaltenem Gießen und ohne Selbstständigkeit still und arbeitet danach. Kühlzellen zeigen Grundlast, Last je Stück, Kühlstufe und Solardach, dazu den Stillstand bei leerer Kasse und zu kleinem Limit. Der Liefervertrag steht ohne Ware, mit Ware für den ersten Abend und vollständig gedeckt da. Vor und nach den Fragen ist der gespeicherte Spielstand byteweise gleich, nach dem Laden sind die Antworten gleich.
+
+**Im Spiel.** Die [Clientprobe](../../native/Tal/QuestionChecks.cs) öffnet Hofbuch → Übersicht → Ursachen → Betrieb, wählt jede Frage und vergleicht sie mit dem Kern. Sie wechselt auf 28 Tage, springt ins Ergebnis, zur zweiten Ware im Handel, ins Haushaltsbuch des Haushalts in der zweiten Zeile der Kundschaft, in die Vorräte und in die Kühltechnik und kehrt jeweils mit „Zurück zur Frage“ zu Frage, Ware, Zeitraum und Zeile zurück. Tomke ohne Zuständigkeit führt zu ihrer Zuständigkeit im Team, die Zeile zum trockenen Beet, die Bewässerung zur Gießkanne und die Kundschaft zum Wohnhaus. Beim nächsten Öffnen bleibt die Frage gemerkt. Fragen und Sprünge ändern den Spielstand nicht. Alle Bedienflächen liegen ohne Überlagerung im Bild.
+
+Persönliche Abnahme und die Prüfung unter Windows fehlen.
+
+## Hofübergabe mit Bilanz und Chronik
+
+[Spielcode 7c0f1bf41dc2](https://github.com/themakina/Bloom-Prosper/commit/7c0f1bf41dc2ea1c85dd297c9a58b5fb28d7ef842046dd13231396265e25afc7) · [Prüfstand ef3900a82f0f](https://github.com/themakina/Bloom-Prosper/commit/ef3900a82f0f0e96bd89aad44fde59b248518f84e0e2e4a993ea2b721610647c) · [Vollständiger Prüflauf unter Linux](Tests31/Hofuebergabe-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Hofuebergabe-Linux.txt 'Hofübergabe mit Vorschau, Übergabebilanz und Chronik unter Linux. Windows und persönliche Abnahme offen.' --enterprise --tal-betrieb
+```
+
+**Sperren ohne Wirkung.** Der [Kern](../../native/TalTests/TakeoverTests.cs) ruft auf Hof 263 die Vorschau unter **Hofkasse → Kassenstand → Hofübergabe** mit acht gesperrten Eingaben auf: leer, nur Leerzeichen, der eigene Name in Kleinschreibung, Mira, der Vorname einer Bewerbung in Großschreibung, der Ortsname, 23 Zeichen und ein Steuerzeichen. Jede nennt ihren Grund, die Bestätigung nennt denselben. Die Vorschau ändert keinen Byte des Spielstands. Nach einem Hackauftrag und nach einer Nacht lehnt die Bestätigung die alte Vorschau ab. Eine Vorschau aus der Zeit vor dem Laden gehört zu einer anderen Hofinstanz und wird ebenfalls abgelehnt.
+
+**Bestätigung und Chronik.** Auf Hof 263 bestätigt der Kern an Tag 3 „ Jale “ als Bäuerin. Name und Figur wechseln, die Kasse bleibt bei 32,00 €. Außer Name, Figur und der Liste der Übergaben bleibt der Spielstand gleich. Der Eintrag nennt Tag 3, beide Personen, Vermögen 62,00 €, Schulden 0,00 € und Kasse 32,00 €. Eine zweite Bestätigung derselben Vorschau und eine zweite Übergabe am selben Tag werden abgelehnt. Die Chronik zeigt „Hofübergabe an Jale“, die Suche findet beide Personen, die Gründungszeile nennt weiter die erste Leitung. An Tag 4 macht eine Buchung von Mira an festen Tagen die Vorschau ungültig. Danach übernimmt die erste Leitung den Hof als Bauer zurück, nach dem Laden stehen zwei Übergaben in der Chronik.
+
+**Spielstand.** Elf manipulierte Übergaben verhindern das Speichern: Tag nach heute, Tag 0, leerer Name, dieselbe Person auf beiden Seiten, Leerzeichen am Namensanfang, 23 Zeichen, negatives Vermögen, Schulden von 200,01 €, ein Bruchteil eines Cents, zwei Übergaben am selben Tag und eine leere Liste. Die echte Übergabe lädt danach unverändert.
+
+**Ausgebauter Hof.** Auf Hof 783 mit 800 € stehen ein Hühnerstall mit Huhn, ein Erbsenbeet mit Liefervertrag, eine Teilzeitkraft mit Tagesplanung, Mira an festen Tagen, eine Betriebsregel, ein Kredit über 25 €, die Ernteversicherung und drei Radieschen im Lager. Die Gegenüberstellung nennt alles davon. Nach der Übergabe an Jale ist der Spielstand bis auf Name und Figur gleich, und ein Zwilling ohne Übergabe bleibt über drei Nächte gleich. Die [Clientprobe](../../native/Tal/TakeoverChecks.cs) bedient denselben Weg mit Sperren, **Nicht übergeben**, Laden vor der Bestätigung und Bestätigung als Bauer. Nach dem Laden führt die Hofsuche mit „Nachfolge“ zur leeren Seite. Der 22 Zeichen lange Name „Johanna-Friederike Ost“ passt auf diesem Hof ohne Kürzung in die Tabelle und in die Chronikzeile.
+
+Zur gezielten Wiederholung nach den regulären Builds:
+
+```bash
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --hofuebergabe
+BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-uebergabe
+```
+
+Die Gegenüberstellung wurde lokal in der OpenGL-Softwaredarstellung angesehen. Windows, große Schrift, Tastaturbedienung und die persönliche Abnahme bleiben offen.
+
+## Arbeitstöne, Brunnen und Windpfeifen
+
+[Spielcode b06dc29d4055](https://github.com/themakina/Bloom-Prosper/commit/b06dc29d405517f1322aabfbb50aac55d3368db44a5a4763d6d3ba9f2bfffb6b) · [Prüfstand c2c0f04dba3c](https://github.com/themakina/Bloom-Prosper/commit/c2c0f04dba3c989bac35890ade1c59fa8199e2792baeb59f5d21790ad012bd1b) · [Vollständiger Prüflauf unter Linux](Tests31/Arbeitstoene-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Arbeitstoene-Linux.txt 'Eigene Arbeitstöne für Düngen, Jäten, Pflanzen entfernen, Montieren und Demontieren, Brunnenplätschern und Windpfeifen in Düsen unter Linux. Hörprobe unter Windows offen.'
+```
+
+**Arbeitstöne.** Im [Kern](../../native/TalTests/SoundTests.cs) jeden der 39 Klänge zweimal berechnen und vergleichen. Beim Kompost muss nach dem Aufprall zwischen 60 und 140 Hz mehr als zehnmal so viel Energie liegen wie beim Schöpfen davor. Die Ratsche beim Montieren und Demontieren muss zwischen 3,3 und 4,3 kHz mehr als viermal so viel Energie haben wie zwischen 150 und 450 Hz. [Im Spiel](../../native/Tal/SoundChecks.cs) arbeitet die Figur ohne Buchung je einmal Düngen, Jäten, Pflanzen entfernen sowie Montieren und Demontieren am Schuppen durch. Düngen und Jäten klingen je einmal, die drei übrigen Arbeiten zweimal. Laubton und Pflasterschlag dürfen dabei nicht mehr erklingen.
+
+**Brunnen.** Im Kern holt eine Person aus dem Dorf im Schaugarten Wasser am Hofbrunnen. Zur Hälfte der Arbeit plätschert es am Brunnen deutlich, in 9 m Abstand leiser, in 30 m nicht mehr. Beim Ansetzen und nach dem Abstellen bleibt es still, beim Aufbereiten plätschert es ebenso, bei leerem Brunnen nie. Im Spiel setzt das Plätschern beim Kannefüllen der Figur binnen einer halben Sekunde ein und verklingt nach dem Strahl. Zwischen 40 und 90 Hz hat der Klang weniger als ein Zehntel der Energie seines Strahls bei 1 bis 1,5 kHz, er brummt also nicht.
+
+**Windpfeifen.** Im Kern an einem Sturmtag des Schaugartens alle Düsen der Windkarte suchen. An der stärksten pfeift es deutlich, an der von allen Düsen am weitesten entfernten Stelle nicht. Der Pfeifklang hat um 730 Hz mehr als dreißigmal so viel Energie wie um 400 Hz und um 2,65 kHz. Bei frischem Wind pfeift es leiser oder gar nicht, an einem ruhigen Sonnentag nirgends. Im Spiel über der stärksten Düse das Pfeifen höher als den Grundton hören, an einem stillen Sonnentag nicht. Die Zahl der Orte mit eigenem Strahler steigt von 13 auf 15, alle ohne Entfernungsfilter der Engine.
+
+Die Proben prüfen Auslöser, Ort, Pegel und Tonlage. Niemand hat die sechs neuen Geräusche bisher angehört. Die Hörprobe unter Windows mit Lautsprechern und Kopfhörern und der zeitliche Abgleich mit der sichtbaren Figur bleiben offen.
+
 ## Wetterstation und Talprognose
 
 [Spielcode c10eedc17c00](https://github.com/themakina/Bloom-Prosper/commit/c10eedc17c00f3d9ae3164f9f88047633df47ae520e987f7c1d5530b15f1b711) · [Prüfstand fd970dc6faa2](https://github.com/themakina/Bloom-Prosper/commit/fd970dc6faa2545a2d6c038aa7d942ef6fee4758e8dfbbdca318f71379d481c6) · [Vollständiger Prüflauf unter Linux](Tests31/Wetterstation-Linux.txt)
@@ -493,7 +590,7 @@ dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --habitat-replay 120
 
 ### Hörliste und Fahrten vorbereiten
 
-**F2 · Hörliste.** In der technischen Probe erzeugt [Klangprobe](../../native/Tools/Klangprobe/Program.cs) acht Musikstücke und 33 Geräusche. Mit beiden Besetzungen entstehen 49 WAV-Dateien. Bei einer zweiten Ausgabe in denselben Ordner bleiben alle Dateien bytegleich. Dauer und leere Beurteilungsfelder wurden maschinell geprüft. Für die persönliche Abnahme einen neuen Ordner außerhalb der Arbeitskopie wählen, die Hörliste mit Lautsprechern und Kopfhörern getrennt ausfüllen und danach 30 Minuten im Spiel prüfen. Keine Hördateien oder persönlichen Listen hochladen.
+**F2 · Hörliste.** In der technischen Probe erzeugt [Klangprobe](../../native/Tools/Klangprobe/Program.cs) acht Musikstücke und 39 Geräusche. Mit beiden Besetzungen entstehen 55 WAV-Dateien. Bei einer zweiten Ausgabe in denselben Ordner bleiben alle Dateien bytegleich. Dauer und leere Beurteilungsfelder wurden maschinell geprüft. Für die persönliche Abnahme einen neuen Ordner außerhalb der Arbeitskopie wählen, die Hörliste mit Lautsprechern und Kopfhörern getrennt ausfüllen und danach 30 Minuten im Spiel prüfen. Keine Hördateien oder persönlichen Listen hochladen.
 
 ```sh
 dotnet run --project native/Tools/Klangprobe -c Release -- "$AUSGABE" --alle
