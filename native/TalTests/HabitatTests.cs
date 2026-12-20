@@ -936,6 +936,38 @@ internal static class HabitatTests  // ↳ Definiert die Klasse HabitatTests
         Console.WriteLine($"OK LUFTFRACHT · Driftweg frei {(int)MathF.Round(open.Length)} m in 4 s, durch die Düse mit Schritten bis {(int)MathF.Round(100*stride)} cm, an der Wand entlang um die Ecke in die Tasche, {ways} Wege ohne Wand · Staub von Kies, Trampelpfad und trockenem Beet, keiner bei Regen, Nebel und Schnee · Laub einer Böennacht: {taken} von 100 ziehen ab, {held} bleiben vor dem Zaun, {wallFoot} am Wandfuß, {lost} gehen über die Grenze, im Windschatten bleibt alles liegen · Samen mit der Luft am Ort, Regel Ausbreitung und Laden");  // ↳ Gibt $"OK LUFTFRACHT · Driftweg frei… aus
     }  // ↳ Ende von AirCargoReadings
 
+    static void LastCrown(Valley original){  // ↳ Nach 14 echten Trockenstressnächten genau eine gefährdete Pflanze behandeln.
+        var risk=Reload(original);var bed=risk.F.Tiles.Single();  // ↳ Derselbe geschädigte Tomatenbestand wie bei der Mindesternte.
+        static Result Choose(Valley v,bool allow){  // ↳ In jeder geladenen Kopie die tatsächlich vorhandene Pflanze auswählen.
+            var t=v.F.Tiles.Single();return v.PermitLoss(t,v.History(t)!,v.F.Day,allow);  // ↳ Die Freigabe gilt weder hofweit noch für eine spätere Aussaat.
+        }  // ↳ Ende der Bestandswahl.
+        static void Close(Valley v,int moisture){  // ↳ Den nächsten Tag einmal identisch belasten oder die Wasserversorgung wiederherstellen.
+            v.F.Weather="sun";v.F.Tiles.Single().Soil.Moisture=moisture;Accept(v.Finish());  // ↳ Der normale Tagesabschluss entscheidet über den Verlust.
+        }  // ↳ Ende der Nacht.
+        var older=risk.History(bed)!;int day=risk.F.Day;var cash=risk.F.Money;  // ↳ Alte Auswahl, Tag und Kasse vor dem Bestätigen merken.
+        Accept(Choose(risk,true));Check(!Choose(risk,true).Ok&&risk.F.Money==cash,"Doppelte Freigabe");  // ↳ Die Ausnahme kauft weder Ernte noch Saat.
+        risk=Reload(risk);Check(!risk.PermitLoss(bed,older,day,false).Ok,"Alte Beetwahl nach Laden");  // ↳ Eine fremde Instanz kann die Entscheidung nicht überschreiben.
+        var stop=Reload(risk);Accept(Choose(stop,false));Close(stop,0);  // ↳ Rücknahme vor der Nacht behält den Mindestschutz.
+        Check(stop.F.Tiles.Single().Crop=="tomato","Widerruf unwirksam");  // ↳ Der Kontrollbestand bleibt stehen.
+        var rain=Reload(risk);Close(rain,82);  // ↳ Bei rechtzeitiger Erholung ist die Freigabe kein Befehl zum Absterben.
+        Check(rain.History(rain.F.Tiles.Single()) is {LossDay:0},"Freigabe nach Erholung geblieben");  // ↳ Die Erlaubnis darf sich nicht verlängern.
+        var protectedCrop=Reload(risk);Accept(protectedCrop.SignDeal(protectedCrop.DealQuote("tomato")));  // ↳ Den Vertrag erst nach der Einwilligung abschließen.
+        protectedCrop=Reload(protectedCrop);Close(protectedCrop,0);  // ↳ Auch neue Verpflichtungen über einen Speicherwechsel prüfen.
+        Check(protectedCrop.F.Tiles.Single().Crop=="tomato"&&!Choose(protectedCrop,true).Ok,"Liefervertrag umgangen");  // ↳ Derselbe Schutz bei früher und später Vertragswahl.
+        var policy=Seed();Accept(policy.SetDryRule(2));Accept(policy.TakeCover());  // ↳ Die Versicherung beginnt am Tag der Aussaat.
+        policy.SetNature(HabitatSettings.Relaxed with{Damage=3});  // ↳ Ohne Versuch oder Liefervertrag verbleibt die Police als eigene Sperre.
+        for(int i=0;i<14;i++)Close(policy,0);  // ↳ Gleiche Trockenbelastung bis zum letzten Trieb.
+        Check(!Choose(policy,true).Ok&&policy.LossBlock(policy.F.Tiles.Single())?.Contains("Ernteversicherung")==true,"Versicherte Pflanze gefährdet");  // ↳ Kein freiwilliger Verlust bei versicherter Ernte.
+        var broken=Reload(risk);broken.History(broken.F.Tiles.Single())!.LossDay++;  // ↳ Keine vorgestellte Erlaubnis akzeptieren.
+        bool refused=false;try{ValleyStore.Encode(broken);}catch(InvalidDataException){refused=true;}  // ↳ Die Sicherungsprüfung muss das falsche Datum erkennen.
+        Check(refused,"Falscher Freigabetag");  // ↳ Ein späterer Totalausfall wäre unbeabsichtigt.
+        var stock=risk.Stock;int seed=risk.F.Seeds["tomato"];Close(risk,0);risk=Reload(risk);  // ↳ Die schwere Belastung bleibt bestehen.
+        Check(risk.F.Tiles.Single().Crop==""&&risk.F.Money==stop.F.Money&&risk.Stock==stock&&risk.F.Seeds["tomato"]==seed&&!risk.Order("harvest",new(0,0)).Ok,"Totalausfall buchte Ware oder Saat");  // ↳ Kein nachträglicher Mindestverkauf.
+        Work(risk,risk.Order("sow",new(0,0),"radish"));  // ↳ Ein leer gewordenes Beet kann erneut angebaut werden.
+        Check(Reload(risk).History(risk.F.Tiles.Single()) is {LossDay:0},"Folgekultur übernahm das Risiko");  // ↳ Die nächste Pflanze startet mit Schutz.
+        Console.WriteLine("OK MINDESTERTRAG · Ausfall nur nach Freigabe und weiterer Dürre, Widerruf, Erholung, Liefervertrag, Laden und Wiedersaat");  // ↳ Den seltenen Sonderpfad gesondert belegen.
+    }  // ↳ Ende der Prüfung auf den letzten Trieb.
+
     static void Individuals()  // ↳ Definiert die Aktion Individuals
     {  // ↳ Beginn von Individuals
         var a=Seed();  // ↳ Initialisiert a mit Seed()
@@ -954,6 +986,7 @@ internal static class HabitatTests  // ↳ Definiert die Klasse HabitatTests
         int[] lost=places.Where(k=>a.Specimen(t,k).Dead).ToArray();  // ↳ Initialisiert lost mit ein Array aus places.Where(k=>a.Specimen(t,k).Dead)
         Check(lost.Length>0&&lost.Length<n&&a.Game.HarvestUnits(t)>=1,"Ausfall und Mindesternte");  // ↳ Prüft „Ausfall und Mindesternte“
         Check(lost.Any(k=>a.Specimen(t,k).Decay>1&&a.FloraAt(a.RootLocation(t,k)).Humus>0),"Kein Abbau zu Humus");  // ↳ Prüft „Kein Abbau zu Humus“
+        LastCrown(a);  // ↳ Den unveränderten Kontrollhof neben der einmaligen Ausnahme fortführen.
         var survivor=Reload(a);  // ↳ Initialisiert survivor mit Reload(a)
         var plant=survivor.F.Tiles.Single();  // ↳ Initialisiert plant mit den eindeutigen Treffer aus survivor.F.Tiles
         for(int i=0;i<4;i++){  // ↳ Wiederholt den Schritt, solange i<4

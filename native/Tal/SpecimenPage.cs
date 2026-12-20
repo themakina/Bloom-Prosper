@@ -4,6 +4,8 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
 public partial class Hud  // ↳ Definiert die Klasse Hud
 {  // ↳ Beginn von Hud
+    PlantHistory? lossQuery;  // ↳ Nur eine unverbindliche Frage für den ausgewählten Bestand merken.
+    int lossQueryDay;  // ↳ Beim Tageswechsel nie eine frühere Frage übernehmen.
     int selectedShoot;  // ↳ Legt selectedShoot vom Typ int an
     internal static string PodStatus(Tile bed){  // ↳ Definiert die Aktion PodStatus.
         string stage=WorldView.PhaseOf(bed) switch{  // ↳ Ergänzt SpecimenPage um string stage=WorldView.PhaseOf(bed)…
@@ -62,7 +64,23 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         string help=r?.Shoots==null?"Ab dem ersten Tageswechsel siehst du individuelle Messwerte. Jeder Platz beginnt mit 100 %.":  // ↳ Initialisiert help mit je nach r?.Shoots==null entweder "Ab dem ersten… oder s.Dead?"Abgestorb…
             s.Dead?"Abgestorben. Das Gewebe wird zu Humus. Schäden im Beet durch "+DamageNames(r.Scars)+". Die übrigen Pflanzen weiter versorgen.":  // ↳ Ergänzt den Wert für help
             Diagnosis(reading.Causes,r);  // ↳ Ruft Diagnosis auf
-        Hint(help,673,651,772,Ink,17,21);  // ↳ Ruft Hint auf
+        if(!t.Ready&&r!=null&&V.Nature.Damage==3&&n-gone==1&&Valley.LastShoot(r))LossChoice(t,r);  // ↳ Erst bei akuter Gefährdung des letzten Triebs eine Ausnahme anbieten.
+        else Hint(help,673,651,772,Ink,17,21);  // ↳ Alle anderen Bestände behalten die normale Diagnose.  // ↳ Ruft Hint auf
         CareButton("nurse",place.At);  // ↳ Ruft CareButton auf
     }  // ↳ Ende von SpecimenPage
+    void LossChoice(Tile t,PlantHistory history){  // ↳ Ausnahme für genau diese Nacht mit getrennter Bestätigung.
+        var block=V.LossBlock(t);int day=F.Day;bool allowed=history.LossDay==day;  // ↳ Nach einem neuen Vertrag den aktuellen Sperrgrund anzeigen.
+        bool ask=!allowed&&block==null&&lossQuery==history&&lossQueryDay==day;  // ↳ Nur derselbe Bestand und derselbe Tag dürfen bestätigt werden.
+        if(!ask)lossQuery=null;  // ↳ Die Frage nicht auf einen anderen Bestand übertragen.
+        string note=block??(ask||allowed?"Nur diese Nacht · Stirbt die letzte Pflanze, gehen Ernte und Saat verloren.":"Letzte Pflanze schwer geschädigt. Die Mindesternte bleibt geschützt.");  // ↳ Eindeutige Folge vor dem zweiten Klick.
+        T(note,672,650,776,17,block==null&&!allowed&&!ask?Ink:Rust);  // ↳ Aktuelle Schutzlage neben der Bestandsanzeige.
+        if(allowed){  // ↳ Die Wahl noch vor der Nacht rückgängig machen.
+            Button(670,679,379,42,"Mindesternte schützen",()=>App.Act(V.PermitLoss(t,history,day,false)),size:17,control:"Ausfall widerrufen");  // ↳ Rücknahme ist auch bei inzwischen gesperrtem Bestand möglich.
+        }else if(ask){  // ↳ Zweiter Klick an anderer Stelle gegen unbeabsichtigten Doppelklick.
+            Button(670,679,379,42,"Schutz behalten",()=>lossQuery=null,size:17,control:"Schutz behalten");  // ↳ Abbruch ohne Änderung der Spielwelt.
+            Button(1062,679,392,42,"Nur heute · Ausfall zulassen",()=>{  // ↳ Erst diese Schaltfläche erlaubt den möglichen Ausfall.
+                lossQuery=null;App.Act(V.PermitLoss(t,history,day,true));  // ↳ Der Kern prüft Verträge und Aufgaben nochmals.
+            },size:17,control:"Ausfall zulassen");  // ↳ Keine automatische Freigabe durch eine Pflegeaktion.
+        }else Button(670,679,379,42,"Totalausfall prüfen",()=>{lossQuery=history;lossQueryDay=day;},blocked:block,size:17,control:"Totalausfall prüfen");  // ↳ Aufrufen und Lesen haben keine Wirkung auf die Kultur.
+    }  // ↳ Ende der bedingten Freigabe.
 }  // ↳ Ende von Hud

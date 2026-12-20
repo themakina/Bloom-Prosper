@@ -28,6 +28,29 @@ public partial class WorldView  // ↳ Definiert die Klasse WorldView
 
 public partial class Main  // ↳ Definiert die Klasse Main
 {  // ↳ Beginn von Main
+    IEnumerable<int> LossChecks(){  // ↳ Den Gefahrenhinweis an einer echten, ausgetrockneten Tomate bedienen.
+        LoadWorld(Valley.Create(263));yield return 0;  // ↳ Derselbe Hof wie im Kernvergleich.
+        var at=new Cell(0,0);Must(V.Order("hoe",at).Ok,"Tomatenbeet");Drain();  // ↳ Ein normales Beet anlegen.
+        if(V.F.Seeds["tomato"]==0)Must(V.Buy("tomato").Ok,"Tomatensaat");  // ↳ Nur bei leerem Anfangsvorrat kaufen.
+        Must(V.Order("sow",at,"tomato").Ok,"Tomate säen");Drain();  // ↳ Der Schutz gilt zunächst automatisch.
+        V.F.Options.Weeds=false;V.SetNature(HabitatSettings.Relaxed with{Damage=3});  // ↳ Ohne weitere Umweltregeln den schweren Schaden isolieren.
+        var bed=V.F.Tiles.Single();  // ↳ Nur dieser Bestand ist betroffen.
+        for(int i=0;i<14;i++){V.F.Weather="sun";bed.Soil.Moisture=0;Must(V.Finish().Ok,"Trockener Tag");}  // ↳ Dieselbe lange Dürre wie im Kernversuch.
+        Ui.OpenNature(at);yield return 0;Hit("Natur Bestand");yield return 0;  // ↳ Direkt die Einzelpflanzen öffnen.
+        var before=ValleyStore.Encode(V);  // ↳ Auch eine abgebrochene Nachfrage darf nichts buchen.
+        Hit("Totalausfall prüfen");yield return 0;Ui.AuditPremium();  // ↳ Getrennte Abbruch- und Freigabeflächen kontrollieren.
+        Hit("Schutz behalten");yield return 0;Must(before.SequenceEqual(ValleyStore.Encode(V)),"Nachfrage änderte den Hof");  // ↳ Abbruch ohne gespeicherte Auswahl.
+        Hit("Totalausfall prüfen");yield return 0;Hit("Ausfall zulassen");yield return 0;  // ↳ Nur der ausdrückliche zweite Klick gilt.
+        Must(Ui.HasAction("Ausfall widerrufen")&&V.History(bed)!.LossDay==V.F.Day&&bed.Crop=="tomato","Freigabe statt Sofortverlust");  // ↳ Vor dem Abend bleibt die Kultur bestehen.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Das Zeitfenster ist nach Laden dasselbe.
+        Ui.OpenNature(at);yield return 0;Hit("Natur Bestand");yield return 0;  // ↳ Den geladenen Bestand wieder ansehen.
+        Hit("Ausfall widerrufen");yield return 0;  // ↳ Freigabe bei noch lebender Pflanze zurücknehmen.
+        Must(V.History(V.F.Tiles.Single())!.LossDay==0&&Ui.HasAction("Totalausfall prüfen"),"Schutz nicht wiederhergestellt");  // ↳ Die Freigabe ist erneut zweistufig erforderlich.
+        Must(V.SignDeal(V.DealQuote("tomato")).Ok,"Tomatenvertrag");yield return 0;  // ↳ Ein Vertrag derselben Kultur nimmt die Ausnahme zurück.
+        Must(!Ui.HasAction("Totalausfall prüfen")&&Ui.BlockReason("Totalausfall prüfen").Contains("Liefervertrag"),"Sperrgrund fehlt");  // ↳ Der Vertrag ist als Ursache erkennbar.
+        GD.Print("OK AUSFALLWAHL · Bestand, getrennte Freigabe, Abbruch, Widerruf nach Laden und Vertragssperre");  // ↳ Bedienweg getrennt von der Nachtabrechnung belegen.
+    }  // ↳ Ende der Spielprüfung.
+
     IEnumerable<int> PestChecks(){  // ↳ Über den echten Pflanzenverlauf einen nachgewiesenen Eintrag behandeln.
         var garden=Valley.Create(263);garden.F.Options.Weeds=false;garden.SetNature(HabitatSettings.Relaxed with{Infestation=3});  // ↳ Nur die Befallsregel aktivieren.
         Cell source=new(0,0),target=new(3,0);  // ↳ Beide Freilandbeete liegen in Reichweite.
@@ -234,6 +257,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         GD.Print($"OK PFLANZENWIND · Krone der höchsten Beetkultur in {felt.Crown:0.00} m, Tageswert 14 Uhr, fünf Pflanzennetze mit Auslenkung, Schwingdauer und Blattspiel aus der Kerntabelle, Stamm, Ast und Blatt, Sturmneigung {MathF.Sqrt(lodged.X*lodged.X+lodged.Z*lodged.Z):0.00} in Windrichtung");  // ↳ Gibt $"OK PFLANZENWIND · Krone der… aus
         foreach(int frame in AirCargoChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus AirCargoChecks()
         foreach(int frame in GroundMoistureChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus GroundMoistureChecks()
+        foreach(int frame in LossChecks())yield return frame;  // ↳ Schutzwahl neben dem unveränderten Regelfall prüfen.
         foreach(int frame in PestChecks())yield return frame;  // ↳ Die Befallsanzeige getrennt vom Bodenklima bedienen.
         LoadWorld(Valley.Create(263));yield return 0;  // ↳ Ruft LoadWorld mit Valley.Create(263) auf
         Hit("Beete");yield return 0;Hit("Meterpinsel");yield return 0;  // ↳ Wählt für den einzelnen Bodenmeter ausdrücklich das Raster.

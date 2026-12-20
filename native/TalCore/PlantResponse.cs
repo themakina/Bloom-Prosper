@@ -170,6 +170,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         var rules=Nature;  // ↳ Initialisiert rules mit Nature
         var neighbours=rules.Infestation>0?PestSources():null;  // ↳ Ohne eingeschaltete Befallsregel keine zusätzlichen Wege berechnen.
         var activity=BeeFlights();  // ↳ Nutzt am Abend eine gemeinsame Besuchsliste für alle Pflanzen.
+        List<Tile>? failed=null;  // ↳ Das Räumen bis nach der letzten Nachbarschaftsmessung aufschieben.
         int delayed=0,injured=0,health=0,thirsty=0,soaked=0,bitten=0;  // ↳ Legt delayed, injured, health, thirsty, soaked, bitten vom Typ int an
         foreach(var t in F.Tiles){  // ↳ Verarbeitet jedes t aus F.Tiles
             if(t.Crop=="")continue;  // ↳ Wechselt zum nächsten Durchlauf, falls t.Crop==""
@@ -212,6 +213,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 }  // ↳ Ende von Bedingung damage>0
             }  // ↳ Ende von Bedingung rules.Damage>0&&(chronic||r…
             int dead=DevelopShoots(t,r,a,damage);  // ↳ Initialisiert dead mit DevelopShoots(t,r,a,damage)
+            if(dead>0&&dead==r.Shoots!.Length/4){(failed??=[]).Add(t);continue;}  // ↳ Abgestorbene Bestände benötigen keine weitere Wachstumsrechnung.
             r.Wheel=0;  // ↳ Setzt r.Wheel auf 0
             r.Vigor=Clamp(100+(r.SeedGrade-1)*4-r.Stress/2-r.Scar/3,16,110);  // ↳ Setzt r.Vigor auf Clamp(100+(r.SeedGrade-1)*4-r.Stress/2-r…
             int load=rules.Climate;  // ↳ Initialisiert load mit rules.Climate
@@ -237,6 +239,9 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             r.Days.Add(new(F.Day,a.Water,r.Vigor,r.Stress,r.Scar,(int)Round(micro.SunHours*10),  // ↳ Ergänzt new(F.Day,a.Water,r.Vigor,r… in r.Days
                 (int)Round(micro.Temperature),r.Causes));  // ↳ Übergibt (int)Round(micro.Temperature)
         }  // ↳ Ende von Schleife über F.Tiles
+        if(failed!=null)foreach(var lost in failed){  // ↳ Alle Nachbarn wurden noch mit derselben Bepflanzung ausgewertet.
+            ClearPlant(lost);Stubble(lost);  // ↳ Bestehenden Umbruch ohne Auszahlung oder Saatrückgabe verwenden.
+        }  // ↳ Das freie Beet darf in dieser Nacht nicht mehr wachsen.
         if(thirsty>0){  // ↳ Führt den Zweig aus, wenn thirsty>0
             S.Dry!.Thirst=Min(DryLedger.Counter,S.Dry.Thirst+thirsty);  // ↳ Setzt S.Dry!.Thirst auf Min(DryLedger.Counter,S.Dry.Thirst+thirsty…
             F.Log.Events.Add($"Trockenstress auf {thirsty} Beet{(thirsty>1?"en":"")}. Jeder weitere Tag ohne genug Wasser mindert Güte und Menge dieser Ernte.");  // ↳ Ergänzt $"Trockenstress auf {thirsty}… in F.Log.Events

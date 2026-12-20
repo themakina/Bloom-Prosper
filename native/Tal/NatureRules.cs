@@ -74,6 +74,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Hint(Diagnosis(a.Causes,r),670,603,761,Ink,18,23);  // ↳ Ruft Hint auf
         string risk=V.Nature.Damage==0?"Zusätzliche Ernteschäden sind aus. Die bisherigen Anbauregeln gelten weiter.":  // ↳ Kennzeichnet die abgeschaltete Schadensregel
             r==null?"Ernteverlust durch Umweltfolgen ohne Pflanzenakte unbekannt.":  // ↳ Fehlende Aufzeichnungen belegen keinen Verlust von null Stück
+            r.LossDay==F.Day&&V.LossBlock(t)==null?"Nur diese Nacht ist ein Totalausfall möglich. Unter Bestand kannst du widerrufen.":  // ↳ Keine garantierte Mindesternte bei ausdrücklich zugelassener Ausnahme.
             $"Ertrag unter Risiko   ·   {r.Missing} Stück weniger durch Umweltfolgen. Mindestens ein Stück bleibt.";  // ↳ Verwendet die gespeicherte Minderungsmenge
         T(risk,671,696,772,17,Green);  // ↳ Ruft T auf
         // Im Freiland entscheidet der Boden, ab welcher Nässe sich Wasser an den Wurzeln staut, und die Kultur,
@@ -96,7 +97,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         ("Ausbreitung","Samen und Laub wandern mit der Luft am Ort, Samen leichter an Wasser- und Auslaufrändern."),  // ↳ Ergänzt das Feld rules
         ("Tritt & Radspuren","Leicht erzeugt nur Spuren. Ab Mittel verdichtet sich Boden. Mit Schäden leiden Pflanzen unter Rädern."),  // ↳ Ergänzt das Feld rules
         ("Mikroklima","Verdunstung verbraucht Bodenfeuchte. Anhaltender Stress kann Wachstumstage kosten."),  // ↳ Ergänzt das Feld rules
-        ("Pflanzenschäden","Wirkt auf Güte und Ertrag. Stark kann bei Dürre, Pilz oder Sturm Einzelpflanzen töten."),  // ↳ Ergänzt das Feld rules
+        ("Pflanzenschäden","Stark kann Pflanzen töten. Totalausfall nur nach Bestätigung unter Bestand."),  // ↳ Ergänzt das Feld rules
         ("Sturm","Böen in Kronenhöhe legen Triebe um oder brechen sie. Dauerhafte Folgen erfordern Pflanzenschäden."),  // ↳ Ergänzt das Feld rules
         ("Schädlinge & Pilze","Nässe und Wärme fördern Befall. Prüfe im Pflanzenverlauf die Befallswege und pflege auch Nachbarbeete.")  // ↳ Ergänzt das Feld rules
     ];  // ↳ Ergänzt das Feld rules
