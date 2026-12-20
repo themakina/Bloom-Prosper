@@ -69,7 +69,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             int now=tile.Soil.Moisture,after=(int)Irrigation.After(tile,leg.Applied);  // ↳ Legt now, after vom Typ int an
             T($"{stop+1}   ·   {tile.Definition.Name}   ·   {now} → {after} %",Left,339,Span,18,Ink);  // ↳ Ruft T auf
             Meter(Left,356,Span,after*.01,Green);  // ↳ Ruft Meter auf
-            T($"Bedarf {Planting.For(tile).Water} %   ·   {Litres(leg.Applied)} geplant   ·   mind. {Litres(run.MinimumLitres(stop))}",Left,380,Span,16,Green);  // ↳ Ruft T auf
+            T(leg.Job.NeedCap is decimal cap?$"Bedarf {Litres(run.MinimumLitres(stop))} · bis {Litres(cap)} frei":  // ↳ Die gespeicherte Obergrenze vom aktuellen Bedarf unterscheiden.
+                $"Bedarf {Planting.For(tile).Water} %   ·   {Litres(leg.Applied)} geplant   ·   mind. {Litres(run.MinimumLitres(stop))}",Left,380,Span,16,Green);  // ↳ Manuelle Mengen und Ziele unverändert beschriften.
         }else T("Wähle ein Beet auf der Route.",Left,352,Span,17,Ink);  // ↳ Ende von Bedingung leg.Job.Tool=="water"&&F.Find…
         ChoiceButton(Left,400,166,35,"Offene Beete",()=>individual=false,  // ↳ Ruft ChoiceButton auf
             blocked:(count>1)?null:"Keine weiteren offenen Beete in diesem Auftrag.",selected:!one,size:16);  // ↳ Übergibt (count>1)?null:"Keine weiteren offenen…

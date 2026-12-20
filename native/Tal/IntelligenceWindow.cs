@@ -81,6 +81,40 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         string spare=gateLoad.SpareMb>=10240?$"{gateLoad.SpareMb/1024} GiB":$"{gateLoad.SpareMb} MiB";  // ↳ Initialisiert spare mit je nach gateLoad.SpareMb>=10240 entweder $"{gateLoad… oder $"{gateLoad…
         return $"Jetzt möglich   ·   {spare} Arbeitsspeicher frei   ·   Spiel nutzt {gateLoad.Cpu*100:0} % des Prozessors";  // ↳ Liefert $"Jetzt möglich · {spare} Arbeitsspeicher…
     }  // ↳ Ende von GateNote
+    CareRouteLimits? careDraft;  // ↳ Der Entwurf gehört ausschließlich zur aktuellen Bereichsansicht.
+    void CareLimitWindow(CareRouteLimits draft){  // ↳ Wasser und geplante Zeit für den einzelnen bestätigten Pflegeweg begrenzen.
+        var farm=V;var policy=V.Policy("botany");  // ↳ Eine veraltete Bestätigung weder auf einen anderen Hof noch auf neue Einstellungen übertragen.
+        Box(151,250,447,556,Pine,18);  // ↳ Den Geltungsbereich unabhängig vom aktuellen Entwurf zeigen.
+        T("Pflegewege",178,296,390,23,Milk,false,true);  // ↳ Den Einstieg auch über die Tagesplanung benennen.
+        Hint("Diese Grenzen gelten für Tagesplanung → Pflegewege vergleichen. Die Morgenrunde von Hand, der Pflanzenrat und die kurze Behandlung bleiben unabhängig.",178,354,388,Milk,18,26);  // ↳ Kein allgemeines Hoflimit versprechen.
+        T("Bisher gespeichert",178,614,391,19,Milk,false,true);  // ↳ Den letzten bestätigten Rahmen vom Entwurf trennen.
+        Hint(policy.Care?.Caption()??"Ohne Pflegegrenzen",178,656,388,Sub,17,24);  // ↳ Keine neuen Zahlen als bereits wirksame Wahl ausgeben.
+        T("Pflegegrenzen je Weg",651,286,745,25,Ink,false,true);  // ↳ Keine Tages- oder Wochenabrechnung vortäuschen.
+        Toggle("route.cap",650,333,751,"Gießmenge begrenzen",draft.Water!=null,enabled=>{  // ↳ Auch reines Jäten ohne Wasser als eigene Wahl zulassen.
+            if(V==farm&&careDraft!=null)careDraft=careDraft with{Water=enabled?0m:null};  // ↳ Der Schalter verändert zunächst nur den Entwurf.
+        },"Bei null Litern bleiben nur Wege ohne Gießen möglich.");  // ↳ Die Null ist für Wasser eine echte Schranke.
+        bool valid=true;  // ↳ Bei ausgeschalteter Mengengrenze gibt es kein Zahlenfeld zu prüfen.
+        if(draft.Water is decimal litres){  // ↳ Nur die tatsächlich genutzte Eingabe sichtbar halten.
+            T("Höchstens Liter",651,429,252,17,Ink);  // ↳ Mit der Einheit der Morgenrunde arbeiten.
+            valid=MeasureField("route.water",924,411,499,litres,0,84,Unit.Litre,x=>{  // ↳ Auf den Hundertstelliter genau auswählen.
+                if(V==farm&&careDraft?.Water!=null)careDraft=careDraft with{Water=x};  // ↳ Verspätete Texteingaben können die Grenze nicht wieder einschalten.
+            },"Gesamte Gießmenge über alle Beete dieses Weges.");  // ↳ Den Rahmen klar von der Menge je Beet unterscheiden.
+        }else T("Es gilt die Wasserrücklage der Morgenrunde.",651,429,753,17,Fade);  // ↳ Die bestehende Rücklage bleibt immer geschützt.
+        T("Höchstens Minuten",651,509,263,17,Ink);  // ↳ Die Zeitgrenze bezieht sich auf die gesamte Vorschau.
+        RangeField("route.time","",924,491,499,draft.Minutes,0,1440,x=>{  // ↳ Dieselbe Minutenauflösung wie bei Lieferfahrten.
+            if(V==farm&&careDraft!=null)careDraft=careDraft with{Minutes=x};  // ↳ Die Auswahl ohne Auftrag oder vorherige Speicherung ändern.
+        },hint:"Geschätzte Dauer mit Fußweg und Nachfüllen. Null bedeutet keine Zeitgrenze.");  // ↳ Die tatsächliche Arbeitsdauer kann abweichen.
+        Hint("Mit Wassergrenze gilt je Beet höchstens die bestätigte Menge. Bei 0 l kannst du nur ohne Gießen arbeiten. Die Rücklage bleibt bestehen.",651,580,756,Ink,17,24);  // ↳ Keine geschätzte Restmenge als Zusage ausgeben.
+        Hint("0 Minuten lässt die Zeit offen. Geprüft wird die geschätzte Dauer beim Start. Bereits bestätigte Wege bleiben bestehen.",651,668,756,Fade,16,22);  // ↳ Kein Abbruch einer bereits begonnenen Pflege.
+        Button(650,750,241,46,"Abbrechen",()=>careDraft=null);  // ↳ Nicht bestätigte Änderungen verwerfen.
+        Button(900,750,241,46,"Ohne Grenzen",()=>careDraft=new(),advice:"Erst Speichern entfernt die Grenzen für neue Wege.");  // ↳ Die bisherige Regel nicht sofort abschalten.
+        ConfirmButton(1150,750,278,46,"Grenzen speichern",()=>{  // ↳ Erst nach ausdrücklicher Zustimmung die geprüfte Freigabe ändern.
+            if(farm!=V||careDraft!=draft||policy!=V.Policy("botany")||!mindOpen||mindTab!=0||moduleId!="botany"||InvalidAmount("route.water")&&draft.Water!=null)return;  // ↳ Ungültige oder veraltete Angaben können den vorigen Wert nicht bestätigen.
+            if(App.Act(V.ConfigureMind("botany",policy with{Care=draft==new CareRouteLimits()?null:draft}))){  // ↳ Ohne Grenzen wieder die frühere unveränderte Einstellung verwenden.
+                careDraft=null;App.RememberGarden();SelectModule("botany");  // ↳ Die gespeicherte Grenze und aktuelle Rechte erneut anzeigen.
+            }  // ↳ Ende der bestätigten Eingabe.
+        },blocked:valid?null:"Bitte die Gießmenge mit höchstens zwei Nachkommastellen eingeben.",primary:true);  // ↳ Bei ungültiger Eingabe keine stille Rückkehr zum alten Wert.
+    }  // ↳ Ende des Pflegefensters.
     TourLimits? tourDraft;  // ↳ Nur der aktuelle Entwurf für Bloom Logistics.
     void TourWindow(TourLimits draft){  // ↳ Persönliche Empfänger und Zeitbedarf von der Preisverhandlung getrennt einstellen.
         var farm=V;var policy=V.Policy("logistics");  // ↳ Vor der Übernahme noch einmal den Hof und die Regel prüfen.
@@ -149,6 +183,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         },blocked:valid?null:"Bitte die markierte Eingabe berichtigen.",primary:true,advice:"Für künftige Verhandlungszusagen in diesem Hof übernehmen.");  // ↳ Laufende Lieferungen bleiben unverändert.
     }  // ↳ Keine Änderungen an Gerät oder anderen Bereichen.
     void OpenMind(){  // ↳ Definiert die Aktion OpenMind
+        careDraft=null;  // ↳ Kein Entwurf aus einer früheren Sitzung oder einem anderen Hof.
         showFarmPrices=false;  // ↳ Bei jedem Einstieg die Standardansicht öffnen.
         tourDraft=null;  // ↳ Nicht gespeicherte Tourgrenzen nur in der aktuellen Ansicht halten.
         mindOpen=true;mindTab=0;forgetPrompt=false;mindQuery="";deviceStatus="";  // ↳ Setzt mindOpen auf true
@@ -190,6 +225,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         else ModuleWindow();  // ↳ Führt den Alternativzweig aus
     }  // ↳ Ende von IntelligenceWindow
     void OpenMindTab(int tab){  // ↳ Definiert die Aktion OpenMindTab
+        careDraft=null;  // ↳ Verlassen der Seite ist keine Bestätigung.
         showFarmPrices=false;  // ↳ Beim Reiterwechsel mit dem Protokoll beginnen.
         tourDraft=null;  // ↳ Nicht gespeicherte Tourgrenzen nur in der aktuellen Ansicht halten.
         marketDraft=null;  // ↳ Beim Verlassen des Profils unbestätigte Eingaben verwerfen.
@@ -200,6 +236,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         memoryBuyer=contractQuery="";historyPage=0;  // ↳ Keine Abholsuche in einen neuen Hof oder einen anderen Reiter übernehmen.
     }  // ↳ Ende von OpenMindTab
     void ModuleWindow(){  // ↳ Definiert die Aktion ModuleWindow
+        if(careDraft is {} care){CareLimitWindow(care);return;}  // ↳ Keine verdeckten Bereichsschalter unter dem Entwurf.
         if(tourDraft is {} limits){TourWindow(limits);return;}  // ↳ Bevor die Bereichsauswahl wieder bedienbar ist zuerst den Entwurf abschließen.
         if(marketDraft is {} draft){MarketWindow(draft);return;}  // ↳ Das Profil ersetzt nur während der Bearbeitung die Bereichsliste.
         var modules=BloomDirectory.List.Where(m=>string.Join(" ",m.Id,m.Name,m.Purpose,m.Inputs,m.Decision).Contains(mindQuery,StringComparison.OrdinalIgnoreCase)).ToArray();  // ↳ Initialisiert modules mit ein Array aus BloomDirectory.List.Where(m=>string.Join("…
@@ -268,6 +305,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         }  // ↳ Ende von Alternativzweig
         if(m.Id=="world")Toggle("world.price",662,497,756,"Eigene Preisgrenzen der Nachbarhöfe",p.PricePlans,  // ↳ Freiwillige Änderung nur für neu geplante Kulturen.
             enable=>Set(p with{PricePlans=enable}),"Ab dem nächsten Anbau im Tagesbetrieb. Zu niedrige Gebote können die Lieferung um höchstens zwei aktive Tage verschieben.");  // ↳ Alte Pläne bleiben bestehen.
+        if(m.Id=="botany")Button(1050,493,382,46,"Pflegegrenzen",()=>careDraft=p.Care??new(),advice:"Liter und geplante Minuten für Pflegewege der Tagesplanung festlegen.");  // ↳ Rechts neben der optionalen Kurzpflege.
         if(m.Id=="logistics")Button(662,493,366,46,"Tourgrenzen",()=>tourDraft=p.Tour??new(),advice:"Empfänger, Menge, Mindesterlös und verfügbare Zeit für die Tagesplanung wählen.");  // ↳ Vor der Auswahl sind noch keine Waren gebunden.
         if(market)RangeField("mind.strength","Intensität",662,497,768,p.Strength,1,3,i=>Set(p with{Strength=i}),hint:"Stärkere Reaktion auf Vorgeschichte und Verhandlungsrunden.");  // ↳ Ruft RangeField auf, falls market
         Box(659,560,776,159,new("e4eee7"),15);  // ↳ Ruft Box auf
@@ -283,6 +321,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             daily?(p.Mode==Assistance.Autonomous?"Der Kern entscheidet am Morgen. Ein freigegebenes lokales Modell darf einmal am Tag ändern.":  // ↳ Ergänzt den Wert für tip
                 "Klassisch zeigt nur, was zur Wahl stünde. Nichts davon wirkt auf das Spiel."):  // ↳ Ergänzt den Wert für tip
             m.Id=="dynamics"&&p.Mode==Assistance.Autonomous?p.CanOrder?"Am Morgen höchstens eine automatische Modellfrage. Ein bestätigtes Tagesziel bleibt auch nach dem Laden erhalten.":"Ohne Tagesfreigabe ruht die automatische Dorfplanung." :  // ↳ Eine spätere eigene Planung ist davon unabhängig.
+            m.Id=="botany"&&p.Care!=null?"Pflegeweg · "+p.Care.Caption()+". Manuelle Morgenrunde unabhängig.":  // ↳ Die gespeicherte Grenze im normalen Bereich anzeigen.
             m.Id=="health"?"Aus sperrt Sprechstunde und Kurzpflege. Der lokale Einzelrat bleibt für Standort und Wasser verfügbar.":  // ↳ Die Zuständigkeit für die Befunde von der normalen Pflege abgrenzen.
             m.Id=="priority"?"Morgenrunde · Bei mehreren Schritten darf das Modell ab Analyse mit Vorschlagsrecht einen Schritt vorziehen. Du startest die Runde selbst.":  // ↳ Die Wirkung ist eine veränderbare Reihenfolge.
             m.Id=="advisor"?!p.CanOrder?"Zum Öffnen eines Hinweises brauchst du die Freigabe im Modus Klassisch oder Entscheidung.":"Erst mit deiner Wahl öffnet sich der Hinweis. Es beginnt keine Arbeit.":  // ↳ Freigabe im Tagesplan erläutern.
@@ -300,7 +339,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         },blocked:!p.CanOrder?"Nur Auskunft. Modus und Rechte prüfen.":ticket.Available?null:ticket.State.Block,  // ↳ Ende von anonyme Funktion
           advice:ticket.State.Condition+" "+ticket.Spec.Cost,primary:true);  // ↳ Übergibt ticket.State.Condition+" "+ticket.Spec…
         if(market)Button(1050,749,382,46,"Hofgrenzen",()=>marketDraft=p.Limits??new(),advice:"Tages- und Wochenrahmen, Stückpreis, Kasse und freien Bestand prüfen.");  // ↳ Alle bestätigten Grenzwerte sind über das Profil erreichbar.
-        else Button(1050,749,382,46,"Bereich zurücksetzen",()=>Set(new(){Tour=p.Tour}),advice:"Modus und Rechte zurücksetzen. Gespeicherte Tourgrenzen bleiben bestehen.");  // ↳ Grenzen nur ausdrücklich im eigenen Editor entfernen.
+        else Button(1050,749,382,46,"Bereich zurücksetzen",()=>Set(new(){Tour=p.Tour,Care=p.Care}),advice:"Modus und Rechte zurücksetzen. Gespeicherte Tour- und Pflegegrenzen bleiben bestehen.");  // ↳ Ein Wechsel des Modus darf die Grenzen nicht still aufheben.
         if(market)LinkButton(1150,254,280,45,"Bereich zurücksetzen",()=>Set(new(){Limits=p.Limits}),advice:"Modus und Rechte zurücksetzen. Gespeicherte Hofgrenzen bleiben bestehen.");  // ↳ Ein einfacher Reset darf die Sicherung nicht aufheben.
     }  // ↳ Ende von ModuleWindow
 }  // ↳ Ende von Hud
