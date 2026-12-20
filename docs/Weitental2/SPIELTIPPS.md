@@ -1028,6 +1028,8 @@ Vom Beet aus findest du im Handel die freie Ernte der passenden Kultur und Güte
 > Wenn die letzte freie Ware verkauft ist, entfällt die Überschusswarnung. Der offene Teil deiner künftigen Ernte braucht weiterhin einen Käufer. Achte auch auf einen Güteverlust durch Frost und vergleiche die einzelnen Abende unter **Für Abholung**.
 >
 > Die Übersicht nennt den heutigen Preis für das erste Stück. Ein Verkauf kann den Kurs schon für das zweite Stück verändern. Die Dorfvorräte zeigen, wie viel der Ort heute eingelagert hat. Die Vorschau verkauft und reserviert nichts.
+>
+> Unter **Absatz prüfen → Nachbarhöfe** vergleichst du die Lieferpläne der drei Betriebe mit deiner ersten Ernte. Liefert ein Betrieb dieselbe Kultur, solange deine Ware im Haus frisch bleibt, kann das Angebot am Regionalmarkt steigen. Prüfe den tatsächlichen Preis am Verkaufstag. Die Nachbarhöfe planen selbst, wenn du unter **Bloom Intelligence → Bereiche → Bloom World** den Modus **Täglich automatisch** wählst.
 
 **Was mache ich, wenn das Saatziel belegt ist?** Im Saatplan siehst du den Grund, den gemerkten Abstand und wie viel Saat frei oder noch abzuholen ist. Über **Transport und Ausgabe** erreichst du die bezahlte Restmenge auch bei belegtem Ziel. Fordere die nächste Fahrt an. Mit **Anderes Beet wählen** kannst du einen freien Bereich doppelt anklicken. Öffne **Saatgut wählen → Bedarf & Einkauf** und prüfe die Menge für die neue Fläche. Erst deine Freigabe startet die Aussaat. Hast du eine Portion Erbsen zu Hause und holst sechs weitere ab, bleiben nach der Aussaat von zwei Portionen noch fünf frei.
 
