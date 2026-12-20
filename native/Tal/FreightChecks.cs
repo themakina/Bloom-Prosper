@@ -436,6 +436,49 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(Panel==""&&V.Trip==null&&!V.Busy&&blocked.SequenceEqual(ValleyStore.Encode(V)),"Schließen ohne Auftrag");  // ↳ Es gab keine zusätzliche Buchung.
         Desk.Text=previous;GD.Print($"OK CHARGENRÜCKWEG · Seite zwei, Filter, Ziel, Tastaturfokus, Maus und Sperre · {controls} Bedienflächen bei 120 % Schrift");  // ↳ Meldet ausschließlich den tatsächlich durchlaufenen Weg.
     }  // ↳ Ende der Bedienprobe für einzelne Chargen.
+    IEnumerable<int> SolarPumpChecks(){  // ↳ Prüft die optionale Reichweite mit echter Ladung und Regenwasser auf einem eigenen Hof.
+        int previous=Desk.Text;Desk.Text=120;LoadWorld(Valley.Create(263));yield return 0;  // ↳ Der Bedienweg muss auch mit großer Schrift erreichbar bleiben.
+        V.F.Money=600;V.F.Weather="sun";V.F.Forecast="rain";  // ↳ Ein Sonnentag lädt den Akku, Regen füllt am nächsten Morgen die Tonne.
+        Must(V.Build("pump",new(0,3)).Ok&&V.Build("shed",new(4,3)).Ok,"Regenstation und Schuppen");  // ↳ Beide Gebäude stehen auf dem eigenen Hof.
+        int id=V.At(new(4,3))!.Id;  // ↳ Die Auswahl muss nach dem Laden auf denselben Schuppen zeigen.
+        Must(V.Install(id).Ok&&V.Install(id,true).Ok&&V.InstallBattery(id).Ok&&V.Finish().Ok,"Solarstrom für die Pumpe");  // ↳ Der leere Kühlraum gibt seinen Überschuss an den Speicher ab.
+        V.F.Forecast="cloud";Must(V.Finish().Ok&&V.S.Water.Reserve==24&&V.Cold(id)!.Battery is {Charge:2.07m},"Regenwasser und zwei echte Ladeabende");  // ↳ Aus 1,62 und 0,45 kWh entsteht die Reserve vor dem Betriebsabend.
+        Cell far=new(-8,1);Must(V.Order("hoe",far).Ok,"Entferntes Beet");Drain();  // ↳ Nur ein einziges Beet darf die Wasserbilanz beeinflussen.
+        Must(Valley.Range(V.At(far)!,V.Pump!) is >6 and <=9&&V.Order("sow",far,"radish").Ok,"Radieschen außerhalb des Grundkreises");Drain();  // ↳ Die zusätzliche Reichweite muss für diese Pflanzung erforderlich sein.
+        V.F.Tiles.Single().Soil.SetMoisture(0);V.F.Forecast="cloud";  // ↳ Das trockene Beet braucht eine vollständige Gabe aus der Tonne.
+        var original=V.CurrentStation();KeyPress(Key.V);yield return 0;yield return 0;  // ↳ Der direkte Zugang startet im Programm.
+        int pumpHits=Ui.AuditPremium();  // ↳ Im Programm alle Bedienflächen bei großer Schrift auf Überlagerungen prüfen.
+        var reach=Ui.Widget<HSlider>("reach");reach.Value=9;yield return 0;  // ↳ Ohne Speicher darf der Regler keinen erweiterten Radius zulassen.
+        Must(reach.MaxValue==Valley.BaseReach&&Station is {Radius:6,BatterySite:0}&&Ui.PumpView is {EffectiveRadius:6,Served:0,Litres:0},"Ohne Speicher nur sechs Meter");  // ↳ Die Ferngabe bleibt aus der Prognose heraus.
+        Ui.Widget<HSlider>("quota").Value=19;yield return 0;Hit("Solarstrom");yield return 0;  // ↳ Eine bisherige Programmeinstellung muss den Reiterwechsel überstehen.
+        Choose("pump.battery",1);yield return 0;yield return 0;  // ↳ Der erste Eintrag nach der stromlosen Wahl ist das einzige Solardach mit Akku.
+        pumpHits+=Ui.AuditPremium();  // ↳ Auch im Reiter Solarstrom Schaltflächen, Wahlfeld und beide Eingaben prüfen.
+        var reserve=Ui.Widget<HSlider>("pump.reserve");Must(reserve.MaxValue==2400&&reserve.Step==10,"Reserve in zehn Wattstunden");  // ↳ Der Regler orientiert sich an der tatsächlichen Kapazität.
+        reserve.Value=2070;yield return 0;Hit("Programm");yield return 0;yield return 0;  // ↳ Zunächst bleibt die gesamte vorhandene Ladung geschützt.
+        Must(Ui.Widget<HSlider>("reach").MaxValue==Valley.SolarReach,"Erweiterte Reichweite fehlt");  // ↳ Die gewählte Anlage erlaubt die Planung bis neun Meter.
+        Ui.Widget<HSlider>("reach").Value=9;yield return 0;Hit("Solarstrom");yield return 0;yield return 0;  // ↳ Schaltet für die gemeinsame Vorschau zurück zur Stromwahl.
+        Must(Station is {Radius:9,Quota:19,KeepWh:2070}&&Station.BatterySite==id&&Ui.PumpView is {EffectiveRadius:6,PumpEnergy:0,Served:0,PowerReason.Length:>0},"Geschützte Ladung darf keine Ferngabe erlauben");  // ↳ Die heutige neue Solarernte steht noch nicht zur Verfügung.
+        Ui.Widget<HSlider>("pump.reserve").Value=2060;yield return 0;yield return 0;var draft=Station;  // ↳ Genau zehn Wattstunden dürfen entnommen werden.
+        Must(draft is {KeepWh:2060}&&Ui.PumpView is {Ok:true,EffectiveRadius:9,Served:1,Distant:1,Litres:5,PumpEnergy:Valley.PumpKwh}&&V.CurrentStation()==original,"Eine Ferngabe nur als Entwurf");  // ↳ Der laufende Hof behält sein früheres Programm.
+        Hit("Zur Kühltechnik");yield return 0;yield return 0;Hit("Stufen vergleichen");yield return 0;  // ↳ Den Entwurf beim Abstecher in die Kühlstufen behalten.
+        Hit("Zur Kühltechnik");yield return 0;Must(Ui.HasAction("Zur Regenstation"),"Rückweg nach dem Stufenvergleich fehlt");  // ↳ Mit demselben Entwurf zur Pumpe zurückkehren können.
+        Hit("Reserve halten");yield return 0;Hit("Zur Regenstation");yield return 0;yield return 0;  // ↳ Das Halten des Akkus soll auch die Fernbewässerung sperren.
+        Must(Panel=="station"&&Station==draft&&Ui.HasAction("Zur Kühltechnik")&&Ui.PumpView is {EffectiveRadius:6,PumpEnergy:0,Litres:0,PowerReason.Length:>0},"Rückweg mit Entwurf und gehaltener Reserve");  // ↳ Der Solarreiter zeigt den aktuellen Sperrgrund statt der alten Prognose.
+        Hit("Zur Kühltechnik");yield return 0;Hit("Reserve nutzen");yield return 0;Hit("Zur Regenstation");yield return 0;yield return 0;  // ↳ Die Freigabe ändert nur die Speicherwahl am Schuppen.
+        Must(Station==draft&&V.CurrentStation()==original&&Ui.PumpView is {EffectiveRadius:9,Served:1,Distant:1,PumpEnergy:Valley.PumpKwh},"Rückkehr nach Freigabe");  // ↳ Der unbestätigte Radius ist weiterhin nur ein Vorschlag.
+        Hit("Programm übernehmen");yield return 0;Must(V.CurrentStation()==draft&&V.S.Water.Pumped==0&&V.Cold(id)!.Battery!.Charge==2.07m,"Übernahme ohne sofortigen Verbrauch");  // ↳ Die Abrechnung erfolgt erst am Abend.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;KeyPress(Key.V);yield return 0;yield return 0;  // ↳ Öffnet die tatsächliche Station im wieder eingelesenen Spiel.
+        Must(Station==draft&&V.CurrentStation()==draft&&Ui.Widget<HSlider>("reach").Value==9,"Programm nach Laden");  // ↳ Speicher, Mindestladung und Reichweite gehören zum selben Programm.
+        Hit("Solarstrom");yield return 0;Choose("pump.battery",0);yield return 0;yield return 0;  // ↳ Abwählen darf den bestätigten Anschluss nicht entfernen.
+        Must(Station is {BatterySite:0,Radius:6,KeepWh:0}&&V.CurrentStation()==draft,"Zurück zum Grundkreis als Vorschau");  // ↳ Ohne Akku sind Zusatzradius und Restladung unwirksam.
+        Hit("Zurücksetzen");yield return 0;yield return 0;  // ↳ Der gespeicherte Anschluss wird ohne neue Zahlung wieder angezeigt.
+        Must(Station==draft&&Ui.Widget<OptionButton>("pump.battery").Selected==1&&Ui.Widget<HSlider>("pump.reserve").Value==2060,"Speicher und Restladung wiederhergestellt");  // ↳ Beide Steuerelemente folgen der Rücknahme.
+        Open("");BeginMove(V.Pump!);yield return 0;yield return 0;  // ↳ Die vorhandene Station am ursprünglichen Platz als versetzbaren Entwurf öffnen.
+        Must(Moving==draft!.Site&&Ui.PumpView is {EffectiveRadius:9}&&V.CurrentStation()==draft,"Kreis beim Versetzen der Station");  // ↳ Der Entwurf hat eine vorläufige Kennung und behält die gewählte Reichweite.
+        SwitchTool("look");Open("");Must(V.Finish().Ok,"Abend mit Fernbewässerung");  // ↳ Die tatsächlich ausgeführte Gabe mit der letzten Anzeige vergleichen.
+        Must(V.S.Water is {Pumped:5,Reserve:19}&&V.F.Tiles.Single().Age==1&&V.S.Flow!.Meter[0].Pump==Valley.PumpKwh,"Fünf Liter, Wachstum und genau ein Pumpenlauf");  // ↳ Der Tageswechsel zählt die Energie getrennt von der Kühlung.
+        Desk.Text=previous;GD.Print($"OK SOLARPUMPE 3D · 6 und 9 m, Reserve, Stufenvergleich und Rückkehr, Übernahme, Laden, Rücknahme, Versetzen und Ferngabe mit 5 l und 0,01 kWh · {pumpHits} Bedienflächen bei 120 % Schrift");  // ↳ Meldet den vollständig geprüften Bedienweg.
+    }  // ↳ Ende der Prüfung der stromgestützten Bewässerung.
     IEnumerable<int> SolarReserveChecks(){  // ↳ Vergleicht dieselbe Kühlzelle mit gehaltener und genutzter Solarreserve.
         int previous=Desk.Text;Desk.Text=120;  // ↳ Prüft auch die Bedienflächen mit großer Schrift.
         LoadWorld(Valley.Create(263));yield return 0;  // ↳ Beginnt auf einem Hof ohne Kühltechnik.
@@ -484,6 +527,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         foreach(int frame in StandTrialChecks())yield return frame;  // ↳ Prüft den unverbindlichen Vergleich vor dem echten Verkauf.
         foreach(int frame in MarketPriceChecks())yield return frame;  // ↳ Prüft die direkte Marktlieferung vor der Dorfrunde.
         foreach(int frame in SlipPriceChecks())yield return frame;  // ↳ Prüft die geplante Preisrechnung vor dem bisherigen Ablauf.
+        foreach(int frame in SolarPumpChecks())yield return frame;  // ↳ Prüft beide Programme der Station vor der unabhängigen Kühlprobe.
         foreach(int frame in SolarReserveChecks())yield return frame;  // ↳ Prüft den Speicher unabhängig von der anschließenden Kühltour.
         LoadWorld(Valley.Create(263));yield return 0;  // ↳ Ruft LoadWorld mit Valley.Create(263) auf
         var start=ValleyStore.Encode(V);  // ↳ Initialisiert start mit ValleyStore.Encode(V)

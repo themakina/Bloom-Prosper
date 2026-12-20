@@ -3,6 +3,61 @@ using Tal;  // ↳ Importiert Tal
 // Same account and same perishable goods before the forecast and on waking.
 public static partial class LogisticsTests  // ↳ Definiert die Klasse LogisticsTests
 {  // ↳ Beginn von LogisticsTests
+    static void PumpReserve(){  // ↳ Prüft die gemeinsame Abendabrechnung von Kühlraum, Pumpe und Regentonne.
+        var start=Valley.Create(263);start.F.Money=600;  // ↳ Finanziert die Anschaffungen im Prüfhof.
+        Check(Valley.BaseReach==6&&Valley.SolarReach==9&&Valley.PumpKwh==.01m,"Grundradius und Solarunterstützung");  // ↳ Hält die vereinbarten Grenzwerte unabhängig von der Verbrauchsrechnung fest.
+        Yes(start.Build("pump",new(0,0)));int store=Build(start,new(4,3),true);  // ↳ Ein Schuppen mit Solardach versorgt eine eigene Station.
+        start.F.Forecast="sun";Yes(start.Finish());Yes(start.InstallBattery(store));  // ↳ Vor dem Kauf darf keine Sonnenenergie im neuen Speicher liegen.
+        var full=Reload(start);full.F.Forecast="sun";Yes(full.Finish());full.F.Forecast="cloud";Yes(full.Finish());  // ↳ Zwei sonnige Abende laden die Reserve regulär bis zur Obergrenze.
+        Check(full.Cold(store)!.Battery!.Charge==2.40m&&full.F.Weather=="cloud","Voller Speicher vor dem bewölkten Pumpentag");  // ↳ Die Dachleistung am Prüftag beträgt 1,12 kWh.
+        Valley Garden(Valley source){  // ↳ Legt frische Beete erst nach den Ladetagen an.
+            var v=Reload(source);v.F.Forecast="sun";v.F.Seeds["radish"]=3;  // ↳ Am nächsten Morgen darf kein Regen den Verbrauch verdecken.
+            foreach(int x in new[]{3,8,-8}){  // ↳ Das erste Beet erhält bei knapper Menge zuerst Wasser.
+                var at=new Cell(x,0);Work(v,v.Order("hoe",at));Work(v,v.Order("sow",at,"radish"));  // ↳ Nutzt den normalen Arbeitsweg für alle drei Beete.
+                var bed=v.F.Find(v.At(at)!.Id)!;bed.Soil.Moisture=0;bed.Water=false;  // ↳ Jedes trockene Beet braucht bei Feindosierung 4,5 Liter.
+                Check(Valley.Range(v.At(at)!,v.Pump!)==Math.Abs(x),"Entfernung zum Stationsmittelpunkt");  // ↳ Die beiden äußeren Ziele liegen jenseits des Grundradius.
+            }  // ↳ Ende des Beetaufbaus.
+            Yes(v.StartWaterBook());  // ↳ Erfasst den Brunnen als tatsächliche Herkunft aller Gaben.
+            for(int i=0;i<2;i++){Work(v,v.Order("fill",v.Well.At));Work(v,v.Order("store",v.Pump!.At));}  // ↳ Füllt zweimal zwölf Liter über die Kanne ein.
+            Yes(v.ProgramStation(v.CurrentStation()! with{Fine=true,Radius=9,BatterySite=store}));  // ↳ Verbindet die Station über das normale Programm mit dem Speicher.
+            return Reload(v);  // ↳ Die Verbindung muss einen Neustart überstehen.
+        }  // ↳ Ende des gemeinsamen Aufbaus.
+        void Night(Valley source,string test,int served,decimal after,decimal recharge,int? radius=null,decimal? available=null,decimal cooling=0){  // ↳ Vergleicht die unverbindliche Anzeige mit einem echten Abend.
+            var v=Reload(source);var program=v.CurrentStation()!;var water=v.S.Water;  // ↳ Jede Variante beginnt mit dem gespeicherten Programm.
+            Check(program==source.CurrentStation()&&program.BatterySite==store&&program.Radius==9&&program.Fine,test+" · Programm geladen");  // ↳ Ein Rückfall darf das gewählte Fernziel nicht löschen.
+            decimal tank=water.Reserve,total=water.Total,money=v.F.Money,litres=served*4.5m,pump=served>1 ? .01m : 0;  // ↳ Auch zwei ferne Gaben benötigen zusammen nur eine Entnahme.
+            var before=ValleyStore.Encode(v);var estimate=v.Estimate(program);var quote=v.CoolingPlan().Single();  // ↳ Beide Ansichten müssen denselben Energiebedarf zeigen.
+            Check(estimate.Ok&&estimate.Served==served&&estimate.Distant==Math.Max(0,served-1)&&estimate.Litres==litres&&  // ↳ Erreichbarkeit allein zählt noch nicht als Wassergabe.
+                (radius==null||estimate.EffectiveRadius==radius)&&(available==null||estimate.Available==available)&&  // ↳ Die verfügbare Ladung stammt ausschließlich vom Vortag nach der Kühlung.
+                (radius!=6||!string.IsNullOrWhiteSpace(estimate.PowerReason))&&estimate.PumpEnergy==pump,test+" · Stationsvorschau "+estimate);  // ↳ Eine verkürzte Reichweite braucht einen sichtbaren Grund.
+            Check(quote.Pump==pump&&quote.Discharge==cooling&&quote.Recharge==recharge&&quote.After==after&&quote.Cost==0&&  // ↳ Die Pumpenenergie erscheint getrennt von der Kühlentnahme.
+                before.SequenceEqual(ValleyStore.Encode(v)),test+" · Energievorschau "+quote);  // ↳ Erst der Tageswechsel darf die Buchungen auslösen.
+            Yes(v.Finish());v=Reload(v);water=v.S.Water;var book=water.Quality!;  // ↳ Liest nur die tatsächlich gespeicherten Verbrauchswerte.
+            Check(water.Reserve==tank-litres&&water.Pumped==litres&&water.Total==total+litres&&book.Withdrawn==24&&  // ↳ Das Ablassen einer Tonne darf nicht als Bewässerung zählen.
+                book.Tank.Well==water.Reserve&&book.Used.Well==water.Total&&water.Total+water.Reserve==24,test+" · Tank und Wasserbuch");  // ↳ Das gesamte eingefüllte Brunnenwasser bleibt nachweisbar.
+            foreach(var bed in v.F.Tiles){  // ↳ Die beiden fernen Beete dürfen keine Gabe aus dem Grundradius erhalten.
+                bool wet=served>1||served==1&&bed.Id==v.At(new(3,0))!.Id;  // ↳ Im Nahbetrieb wird nur das erste Beet bedient.
+                Check((book.LastDose?.GetValueOrDefault(bed.Id).Well??0)==(wet?4.5m:0),test+" · Wassergabe an Beet "+bed.Id);  // ↳ Prüft die tatsächliche Herkunft je Beet.
+            }  // ↳ Ende der Einzelgaben.
+            var meter=v.Ledger.Meter[0];decimal load=cooling>0?1.98m:0;  // ↳ Nur die letzte Vergleichsgruppe kühlt zwölf Äpfel.
+            Check(meter.Pump==pump&&meter.FromBattery==cooling&&meter.Usage==load&&meter.Solar==load&&meter.Cost==0&&  // ↳ Die Pumpe erhöht den Kühlverbrauch nicht.
+                v.Ledger.Energy==load&&v.Ledger.SelfUsed==load&&v.Cold(store)!.Battery!.Charge==after&&v.F.Money==money,test+" · Strombilanz "+meter);  // ↳ Weder Netzbezug noch eine zweite Entnahme sind zulässig.
+        }  // ↳ Ende der gemeinsamen Abendprobe.
+        Night(Garden(start),"Erster Ladetag",1,1.62m,1.62m,6,0);  // ↳ Die frische Sonne steht erst morgen für die Pumpe bereit.
+        var ready=Garden(full);Night(ready,"Voll mit Überschuss",3,2.40m,.01m,9,2.40m);  // ↳ Der Platz für die Nachladung entsteht erst durch das Pumpen.
+        var held=Reload(ready);Yes(held.SetBatteryHold(store,true));Night(held,"Reserve gehalten",1,2.40m,0,6);  // ↳ Die nahe Station arbeitet trotz gesperrtem Speicher.
+        var empty=Reload(ready);Yes(empty.EmptyStation(empty.Pump!.Id));Night(empty,"Tonne leer",0,2.40m,0);  // ↳ Ohne Wasser entfällt die Pumpenentnahme.
+        var off=Reload(ready);Yes(off.ProgramStation(off.CurrentStation()! with{Auto=false}));Night(off,"Automatik aus",0,2.40m,0);  // ↳ Eine gespeicherte Verbindung löst allein nichts aus.
+        var near=Reload(ready);Yes(near.ProgramStation(near.CurrentStation()! with{Quota=5}));Night(near,"Nur nahe Gabe",1,2.40m,0);  // ↳ Fernziele ohne ausreichendes Restbudget kosten keinen Strom.
+        Supply(ready,"apple",12);Send(ready,new(0,store,6));Send(ready,new(0,store,6));  // ↳ Die Kühlung beansprucht zuerst 1,98 minus 1,12 kWh.
+        Yes(ready.ProgramStation(ready.CurrentStation()! with{KeepWh=1540}));Night(ready,"Geschützte Restladung",1,1.54m,0,6,1.54m,.86m);  // ↳ Die Kühlung lässt genau die geschützte Menge übrig.
+        Yes(ready.ProgramStation(ready.CurrentStation()! with{KeepWh=1530}));  // ↳ Der heutige Stromspielraum genügt genau für die Pumpe.
+        var beforePlan=ValleyStore.Encode(ready);  // ↳ Ein Blick in den Kassenplan verändert die reale Ladung nicht.
+        Check(ready.Forecast(3).Days is [{Cooling:0},{Cooling:0},{Cooling:.06m}]&&beforePlan.SequenceEqual(ValleyStore.Encode(ready)),  // ↳ Dreimal 0,86 kWh abzüglich 2,39 kWh ergibt Netzbezug von 0,19 kWh ohne weitere angenommene Pumpengänge.
+            "Pumpe und Kühlung im Kassenplan");  // ↳ Ein zweiter Pumpenlauf würde die Rechnung auf sieben Cent erhöhen.
+        Night(ready,"Letzte freie 10 Wh",3,1.53m,0,9,1.54m,.86m);  // ↳ Die letzte freie Einheit genügt für beide entfernten Gaben.
+        Console.WriteLine("OK PUMPENRESERVE · 3 und 8 m, 24 l Brunnenwasser, Kühlung zuerst, 10 Wh einmal, Halten, leere Tonne, Aus, Begrenzung und Nachladung");  // ↳ Bestätigt die vollständige Prüfung nach dem Laden.
+    }  // ↳ Ende der Pumpenprobe.
     static void SolarReserve(){  // ↳ Vergleicht Anschaffung, Speicherstand und tatsächlich abgerechneten Netzbezug.
         var v=Valley.Create(263);v.F.Money=500;  // ↳ Finanziert einen Schuppen, ein Dach und einen Speicher.
         int id=Build(v,new(4,3));var bare=ValleyStore.Encode(v);  // ↳ Die Kühlung allein liefert keinen eigenen Strom.
@@ -80,6 +135,7 @@ public static partial class LogisticsTests  // ↳ Definiert die Klasse Logistic
         Console.WriteLine("OK SOLARRESERVE · Kauf, Ladeverlust, Kapazität, Halten, fehlender Cent, einmalige Entladung, 0,16 und 0,50 Euro nach Laden");  // ↳ Meldet nur vollständig abgerechnete Gegenproben.
     }  // ↳ Ende der Speicherprüfung.
     static void CoolingChoices(){  // ↳ Definiert die Aktion CoolingChoices
+        PumpReserve();  // ↳ Prüft den Abend mit angeschlossener Pumpe vor den reinen Kühlfällen.
         SolarReserve();  // ↳ Prüft die Stromquelle vor dem Vergleich der Kühlstufen.
         var v=Valley.Create(263);v.F.Money=500;  // ↳ Initialisiert v mit Valley.Create(263)
         int a=Build(v,new(4,3)),b=Build(v,new(-6,4));  // ↳ Legt a, b vom Typ int an

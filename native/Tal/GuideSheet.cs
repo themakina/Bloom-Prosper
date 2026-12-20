@@ -272,6 +272,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(key=="harvest"&&App.Panel=="ledger"&&reviewTab==HarvestCalendarTab)  // ↳ Beschreibt die Prognose getrennt vom Erntewerkzeug.
             return ("Wähle links den frühesten Erntetag. Über Zum Beet gelangst du zur Pflanze. Unter Ursachen siehst du, wie Güte und Menge entstehen. Blättere bei vielen Beeten weiter.",  // ↳ Erklärt Auswahl, Blättern und den direkten Weg zum Beet.
                 "Jedes Beet steht einmal im Plan. Es zählt die nächste Ernte. Fehlendes Wasser oder eine Wachstumspause können den Termin verschieben.");  // ↳ Verhindert eine Verwechslung der Prognose mit einer fest zugesagten Lieferung.
+        if(key=="pump"&&App.Panel=="station"&&App.Station!=null)  // ↳ Am bestehenden Gerät den freiwilligen Anschluss erklären.
+            return ("Wähle unter Solarstrom einen Speicher und unter Programm bis zu 9 m. Prüfe den Kreis und die Menge. Übernimm dann den Plan.",  // ↳ Die Vorschau lässt den Wasserstand unverändert.
+                "Die Kühlung hat Vorrang. Ein Abend mit Wasser über 6 m kostet 10 Wh. Bei gesperrtem oder leerem Akku bleiben bis zu 6 m nutzbar.");  // ↳ Tonne und Filter begrenzen auch den erweiterten Kreis.
         if(key=="cool")  // ↳ Unterscheidet sofort bezahlte Schuppentechnik vom Einkauf einzelner Bauteile.
             return ($"Pro Schuppenfeld passt eine Kühlzelle für {Euro.Show(Valley.Cooler.Price)}. Ein Solardach für {Euro.Show(Valley.Cooler.Solar)} setzt eine Zelle voraus.",  // ↳ Bezieht die Preise aus denselben Vorgaben wie der Kauf.
                 $"Der Einbau erfolgt sofort. Der Speicher für {Euro.Show(Valley.Cooler.Battery)} lädt am Solardach. Halte die Reserve oder nutze sie vor dem Netz. Bei zu knappem Limit bleibt die Kühlung aus.");  // ↳ Sofortiger Kauf und Wahl der Versorgung vor der Tagesabrechnung.

@@ -918,3 +918,6 @@ reihenhilfe|TalCore/SeedDemand.cs|TalTests/GuideTests.cs|Saatabstand|OK REIHENHI
 hauszuordnung|TalCore/Deals.cs|TalTests/DealTests.cs|Hausmenge|OK HAUSZUORDNUNG ·|PickupProof
 lieferwirkung|TalCore/NeighbourFarms.cs|TalTests/PriceTests.cs|Nachbarwirkung|OK LIEFERWIRKUNG ·|NeighbourPrice
 anfragefrist|Tal/VillageMarket.cs|Tal/EnterpriseChecks.cs|Marktfrist|OK ANFRAGEFRIST 3D ·|RequestDeadlineChecks
+pumpenreserve|TalCore/Irrigation.cs|TalTests/CoolingTrials.cs|Pumpenstrom|OK PUMPENRESERVE ·|PumpReserve
+pumpenschutz|TalCore/SnapshotRules.cs|TalTests/WaterBookTests.cs|Pumpenschutz|OK PUMPENSCHUTZ ·|PumpSafeguards
+solarpumpe|Tal/Operations.cs|Tal/FreightChecks.cs|Pumpenspiel|OK SOLARPUMPE 3D ·|SolarPumpChecks

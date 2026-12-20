@@ -110,7 +110,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         CaptureLot(panel);var origin=lotOrigin;lotFocus=null;  // ↳ Merkt die Herkunft vor dem Zurücksetzen der Seiten.
         if(panel is not (0 or 7))lotOrigin=null;  // ↳ Eine neue Fachansicht beendet den bisherigen Rückweg.
         slipRows=[];  // ↳ Kehrt beim Reiterwechsel zur Tourübersicht zurück.
-        detailReturn=null;  // ↳ Setzt detailReturn auf null
+        if(routePage is not (1 or 9)||panel is not (1 or 9))detailReturn=null;  // ↳ Beim Vergleich der Kühlstufen den Rückweg zur Regenstation behalten.
         if(panel is 3 or 4 or 6 or 7 or 8 or 11)originalLoad=null;  // ↳ Setzt originalLoad auf null, falls panel is 3 or 4 or 6 or 7 or 8 or 11
         if(panel==6){  // ↳ Führt den Zweig aus, wenn panel==6
             repeatDays=V.FindRoute(draft)?.Interval??0;  // ↳ Setzt repeatDays auf V.FindRoute(draft)?… oder ersatzweise 0
@@ -125,7 +125,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     void FreightWindow(){  // ↳ Definiert die Aktion FreightWindow
         CheckLotOrigin();  // ↳ Zeigt bei ungültig gewordener Ladung zuerst die betroffene Charge.
         Modal(139,65,1322,745,$"{S.Village}     /     Tag {F.Day}     /     {Euro.Show(F.Money)}     /     {V.Stock} Stück im Bestand","Frische & Wege");  // ↳ Ruft Modal auf
-        if(routePage==2&&useView==null)ReturnButton(1081,74);  // ↳ Ein übergeordneter Rückweg erscheint wieder nach der Rückkehr zur Charge.
+        if(routePage==1||routePage==2&&useView==null)ReturnButton(1081,74);  // ↳ Zeigt auch über der Kühltechnik den Rückweg zur Regenstation, wenn sie das Fenster geöffnet hat.
         else if(lotOrigin is {} origin){  // ↳ Nutzt den freien Platz über den Reitern für den Rückweg.
             bool review=origin.Filter>=0,keyboard=HasCursor;  // ↳ Der Prüfplan besitzt einen eigenen Rückweg und eine andere Seitengröße.
             LinkButton(1081,74,250,32,review?"Zur Prüfung":"Zur Charge",()=>ReturnToLot(review,keyboard),size:16);  // ↳ Führt zur gewählten Ware ohne einen Transport auszulösen.

@@ -778,15 +778,15 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         // Whatever the day has earned is entered under its own date before the books turn.
         ReviewHonours();  // ↳ Ruft ReviewHonours auf
         var annals=Annals;  // ↳ Initialisiert annals mit Annals
-        CoolAtDusk();  // ↳ Ruft CoolAtDusk auf
+        bool boosted=CoolAtDusk();  // ↳ Die Kühlung hat Vorrang, nur der alte Ladungsrest kann die Reichweite erhöhen.
         decimal? eveningPrice=midnight&&confirmedSale.Sale is {Request:0,Agreed:0} sale?BasePrice(sale):null;  // ↳ Die Vertragsabholung erhöht das Marktangebot erst nach der bereits erteilten Zusage.
         DealsAtDusk();  // ↳ Ruft DealsAtDusk auf
         var wasteAtHome=GatherWaste();  // ↳ Bereits abgeholte Ware ausschließen, auslaufende Transportreservierungen aber noch beachten.
         WiltBouquet();
         if(midnight){FreightMidnight();PrepareMidnight(eveningPrice);}  // ↳ Prüft Ladungen und Fristen nach der Abholung mit der Preisgrundlage vom Abend.
         decimal irrigation=0;  // ↳ Initialisiert irrigation mit 0
-        if(Pump is {} pump)  // ↳ Setzt irrigation auf WaterAtDusk(pump), falls Pump is {} pump
-            irrigation=WaterAtDusk(pump);  // ↳ Setzt irrigation auf WaterAtDusk(pump)
+        if(Pump is {} pump)  // ↳ Wasser erst nach der Abrechnung der verfügbaren Energie verteilen.
+            irrigation=WaterAtDusk(pump,boosted);  // ↳ Die einmalige Freigabe gilt für alle erreichten Beete dieses Abends.
         PoolNight();  // ↳ Ruft PoolNight auf
         FruitNight();  // ↳ Ruft FruitNight auf
         UpdateGarden();  // ↳ Ruft UpdateGarden auf

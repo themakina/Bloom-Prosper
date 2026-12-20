@@ -138,6 +138,9 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
         Valley.CheckDiary(s);  // ↳ Ruft Valley.CheckDiary mit s auf
         Valley.CheckPacks(s);  // ↳ Ruft Valley.CheckPacks mit s auf
         Require(Valley.ValidLedger(s),"Warenbelege, Kühlzellen oder Verbrauch");  // ↳ Prüft „Warenbelege, Kühlzellen oder Verbrauch“
+        if(s.Water.Program is {BatterySite:>0} program)  // ↳ Ursprüngliche Stationen benötigen keinen Schuppen.
+            Require(s.Flow?.Rooms.GetValueOrDefault(program.BatterySite) is {Solar:true,Battery:not null}&&  // ↳ Jeder gespeicherte Anschluss muss einen installierten Speicher besitzen.
+                s.Sites.Any(x=>x.Kind=="pump"&&x.Owner==0)&&s.Sites.Any(x=>x.Id==program.BatterySite&&x.Kind=="shed"&&x.Owner==0),"Stromanschluss der Regenstation");  // ↳ Beide Enden der Leitung gehören zum eigenen Hof.
         Require(Valley.ValidUpkeep(s),"Verschleiß und Wartung");  // ↳ Prüft „Verschleiß und Wartung“
         Require(f.Seeds.Count == book.Start.Seeds.Count && book.Start.Seeds.Keys.All(k => f.Seeds[k] is >= 0 and <= 100_000_000)  // ↳ Prüft „Saatgut und Vorräte“
                 && book.Supplies.Keys.All(k => f.Items[k] is >= 0 and <= 100_000_000) &&  // ↳ Ergänzt die Argumente von Require

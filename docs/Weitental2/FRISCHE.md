@@ -97,6 +97,20 @@ Unter **Anlagen** findest du den Batteriespeicher beim Schuppen. Vergleiche den 
 
 **Vor dem Rückbau** · Entfernst du die Kühltechnik, verlierst du auch Solardach, Speicher und Ladung. Du bekommst den Kaufpreis nicht zurück.
 
+## Wie erreicht die Regenstation entfernte Beete?
+
+> **In Entwicklung** · Der erweiterte Gießkreis ist im Windows-Paket 1.4.0.0 noch nicht enthalten.
+
+Bis **6 m** braucht die Station keinen Strom. Steht ein Beet weiter weg, kannst du die [Solarreserve eines Schuppens](#wann-lohnt-sich-die-stromreserve) mit der Regenstation teilen.
+
+1. Drücke **V** und wähle unter **Solarstrom** einen Schuppen mit Speicher. Über **Zur Kühltechnik** kannst du dessen Vorrat und die Kühlstufe prüfen. **Zur Regenstation** bringt dich zum Entwurf zurück.
+2. Stelle unter **Rest halten** ein, wie viele Wattstunden die Pumpe im Speicher lassen soll. Die Kühlung dieses Schuppens darf zuerst auf die Ladung zugreifen. **Reserve halten** im Kühlfenster sperrt den Speicher für beide Geräte.
+3. Wechsle zu **Programm**, aktiviere **Am Abend bewässern** und wähle höchstens **9 m**. Der Kreis zeigt die heutige Reichweite. Prüfe Wassermenge, Anzahl der versorgten Beete und die Angabe „davon außen“. Erst **Plan übernehmen** stellt die Anlage um.
+
+**Beispiel mit zwei entfernten Beeten.** Nach der Kühlung sind noch 1,54 kWh vorhanden. Bei einer Rücklage von 1.540 Wh bleiben der Station höchstens 6 m. Bei 1.530 Wh reichen die freien 10 Wh für beide Beete. Die Pumpe braucht nur dann Strom, wenn mindestens ein Beet jenseits der 6 m Wasser bekommt. Sie bezieht keinen Netzstrom. Neue Überschüsse vom Dach stehen erst nach der Abrechnung für den nächsten Abend bereit.
+
+**Wenn ein Beet trocken bleibt**, schau zuerst unter **Programm** nach der Tonne, dem Filter und dem Tageslimit. Für eine Gabe muss genug Wasser da sein. Sind 9 m eingestellt und nur 6 m möglich, zeigt **Solarstrom** den Grund. Du kannst einen Teil des Vorrats freigeben, Wasser nachfüllen oder das Beet mit der Kanne gießen. Beim Abbau der Kühltechnik endet die Verbindung. Nach einem Neubau wählst du den Speicher erneut.
+
 ## Was hat sich gelohnt?
 
 **J → Zeitvergleich** stellt 7, 14, 28 oder 56 abgeschlossene Tage der Vorperiode gegenüber. Der heutige Tag bleibt bis Mitternacht im Tagesbuch. Investitionen verändern die Kasse sofort. Die Anzeige ist eine Geldflussrechnung. Eigenarbeit, Restwerte und Abschreibungen sind nicht eingepreist. Vergleiche zum Beispiel eine Woche mit täglichen Lieferungen mit einer Woche, in der du Ware kühlst und mehrere Haushalte auf einmal belieferst. Achte dabei auch auf Stromkosten und Verderb.

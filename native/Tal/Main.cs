@@ -230,7 +230,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
         FreshChoice=null;  // ↳ Beim Fensterwechsel bleibt keine alte Ernteeinwilligung zurück.
         EmptyPrompt=false;UprootTarget=0;  // ↳ Setzt EmptyPrompt auf false
         if(which=="shop"&&Panel!="shop")Ui.SelectHarvest(Panel is "info" or "context"?Selected:0);  // ↳ Die Beetkultur vor dem Zurücksetzen der Auswahl an den Handel übergeben.
-        if(which=="station"){Station=V.CurrentStation();Selected=Station?.Site??0;}else Station=null;  // ↳ Führt den Zweig aus, wenn which=="station"
+        if(which=="station"){Station=V.CurrentStation();Selected=Station?.Site??0;StationPower=false;}else Station=null;  // ↳ Eine neu geöffnete Regenstation beginnt beim bestätigten Wasserprogramm.
         Selection=null;UpdateEarth(null);Ui.DismissEdit();Ui.Unfold();Ui.ResetPoultry();Ui.ResetFishing();Panel=which;RemovePrompt=ReloadPrompt=false;Creating=false;PendingSlot=0;Field.Visible=Seed.Visible=false;  // ↳ Setzt Selection auf null
         ResetDrawing();padDrag=orbit=pan=false;  // ↳ Ruft ResetDrawing auf
         if(which!="build")Moving=0;  // ↳ Setzt Moving auf 0, falls which!="build"

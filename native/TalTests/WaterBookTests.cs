@@ -37,8 +37,43 @@ static class WaterBookTests  // ↳ Definiert die Klasse WaterBookTests
         return v;  // ↳ Liefert v
     }  // ↳ Ende von Sample
     public static void Run(){  // ↳ Definiert die Aktion Run
+        PumpSafeguards();  // ↳ Die unabhängige Anschlussprüfung vor den bisherigen Wasserproben ausführen.
         Mix();Transport();Control();Effects();Cycles();  // ↳ Ruft Mix auf
     }  // ↳ Ende von Run
+    static void PumpSafeguards(){  // ↳ Sichert die Verbindung und ihren Rückbau unabhängig vom Wasserbedarf einzelner Beete.
+        var v=Sample();v.F.Money=1500;  // ↳ Der Hof besitzt bereits eine Station mit Regenwasser und ein aktives Wasserbuch.
+        var basic=v.CurrentStation()! with{Radius=6,Quota=37,Fine=true};Accept(v.ProgramStation(basic));  // ↳ Eine vorhandene Dosierung soll jeden Wechsel der Stromquelle überstehen.
+        Accept(v.Build("shed",new(4,3)));int id=v.At(new(4,3))!.Id;  // ↳ Schuppen und Station besitzen verschiedene Standortnummern.
+        Accept(v.Install(id));Accept(v.Install(id,true));Morning(v,"cloud");  // ↳ Ein Solardach allein liefert noch keinen Speicheranschluss.
+        var old=System.Text.Json.JsonSerializer.SerializeToElement(v.S.Water.Program,Data.Json);  // ↳ Die bisherigen Felder des Stationsprogramms bleiben ohne Anschluss unverändert.
+        var meter=System.Text.Json.JsonSerializer.SerializeToElement(v.Ledger.Meter[0],Data.Json);  // ↳ Auch eine Nacht ohne Pumpenstrom benötigt keinen neuen Eintrag im Tagesbeleg.
+        Check(!old.TryGetProperty("batterySite",out _)&&!old.TryGetProperty("keepWh",out _)&&!meter.TryGetProperty("pump",out _),"Altes Speicherformat ohne Anschluss");  // ↳ Nullwerte dürfen keine neuen Pflichtfelder erzeugen.
+        var saved=ValleyStore.Encode(v);v=ValleyStore.Decode(saved);  // ↳ Den Stand ohne Verbindungsfelder tatsächlich laden.
+        Check(v.CurrentStation()==basic&&saved.SequenceEqual(ValleyStore.Encode(v)),"Unveränderte Station nach Laden");  // ↳ Gleiche Dosierung und identische gespeicherte Daten.
+        void Invalid(StationDraft draft){  // ↳ Dieselbe fehlerhafte Einstellung am Bedienweg und an der Speichergrenze prüfen.
+            var before=ValleyStore.Encode(v);  // ↳ Eine Ablehnung darf keine Nebenwirkung haben.
+            Check(!v.Estimate(draft).Ok&&!v.ProgramStation(draft).Ok&&before.SequenceEqual(ValleyStore.Encode(v)),"Unzulässiges Pumpenprogramm "+draft);  // ↳ Weder als Vorschau noch als Auftrag zulassen.
+            Reject(v,w=>w.S.Water.Program=w.S.Water.Settings() with{Radius=draft.Radius,BatterySite=draft.BatterySite,KeepWh=draft.KeepWh});  // ↳ Auch ein direkt verändertes Stationsprogramm muss scheitern.
+        }  // ↳ Ende der gemeinsamen Gegenprobe.
+        var linked=basic with{BatterySite=id,KeepWh=2400,Radius=9};  // ↳ Beide zugelassenen Obergrenzen gemeinsam ausschöpfen.
+        Invalid(basic with{BatterySite=id});Accept(v.InstallBattery(id));  // ↳ Der Schuppen allein ist keine Batterie, auch bei nur sechs Metern.
+        Invalid(basic with{Radius=7});Invalid(basic with{KeepWh=10});  // ↳ Ohne Verbindung weder zusätzliche Reichweite noch eine Reserve speichern.
+        foreach(int wrong in new[]{-1,basic.Site,v.F.Next})Invalid(basic with{BatterySite=wrong});  // ↳ Negative, fachfremde und noch nicht vergebene Standorte abweisen.
+        foreach(int amount in new[]{-10,11,2410})Invalid(linked with{KeepWh=amount});  // ↳ Untergrenze, Zehnerschritt und Höchstmenge getrennt prüfen.
+        Invalid(linked with{Radius=10});Accept(v.ProgramStation(linked));  // ↳ Auch eine gültige Verbindung erweitert den Radius höchstens auf neun Meter.
+        v=ValleyStore.Decode(ValleyStore.Encode(v));Check(v.CurrentStation()==linked,"Verbindung und volle Reserve nach Laden");  // ↳ Keine stille Rückkehr zum Grundradius.
+        foreach(decimal wrong in new[]{-.01m,.001m,.02m})Reject(v,w=>w.Ledger.Meter[0]=w.Ledger.Meter[0] with{Pump=wrong});  // ↳ Tageswerte dürfen weder negativ noch gebrochen oder mehrfach angesetzt sein.
+        var other=ValleyStore.Decode(ValleyStore.Encode(v));  // ↳ Stationsabbau und Batterierückbau getrennt vom selben Zustand aus prüfen.
+        Check(!other.Dismantle(basic.Site).Ok&&other.CurrentStation()==linked,"Volle Station schützt die Verbindung");  // ↳ Bei abgewiesenem Abbau bleibt das Programm erhalten.
+        Accept(other.EmptyStation(basic.Site));Accept(other.Dismantle(basic.Site));other=ValleyStore.Decode(ValleyStore.Encode(other));  // ↳ Die leere Station darf mitsamt ihrem Programm verschwinden.
+        Check(other.Pump==null&&other.S.Water.Program==null&&other.Cold(id)?.Battery!=null,"Nur die Station entfernt");  // ↳ Der Schuppen behält seine eigene Ausrüstung.
+        Accept(other.Build("pump",new(-3,1)));Check(other.CurrentStation() is {BatterySite:0,KeepWh:0,Radius:6},"Neue Station ohne Altanschluss");  // ↳ Der Neubau erbt keine fremde Konfiguration.
+        Accept(v.StripCold(id));v=ValleyStore.Decode(ValleyStore.Encode(v));  // ↳ Beim Verlust des Speichers muss der Hof unmittelbar wieder ladbar sein.
+        Check(v.CurrentStation()==basic,"Rückbau trennt nur den Speicher und begrenzt die Reichweite");  // ↳ Mengenlimit, feine Dosierung und Automatik bleiben bestehen.
+        Accept(v.Install(id));Accept(v.Install(id,true));Accept(v.InstallBattery(id));  // ↳ Eine neue Anlage an derselben Stelle ist keine stillschweigende Freigabe.
+        Check(ValleyStore.Decode(ValleyStore.Encode(v)).CurrentStation()==basic,"Kein Wiederanschluss beim Umbau");  // ↳ Auch nach Laden bleibt die Wahl beim Spieler.
+        Console.WriteLine("OK PUMPENSCHUTZ · Stationsprogramm und Tageszähler, Laden, Abbau beider Seiten und Neubau ohne Wiederanschluss");  // ↳ Meldet nur die geprüften Konfigurationsgrenzen.
+    }  // ↳ Ende der Anschlussprüfung.
     static void Mix(){  // ↳ Definiert die Aktion Mix
         var raw=WaterValues.Mix(new(Well:4),263)!.Value;  // ↳ Initialisiert raw mit WaterValues.Mix(new(Well:4),263)!.Value
         var rain=WaterValues.Mix(new(Rain:2),263)!.Value;  // ↳ Initialisiert rain mit WaterValues.Mix(new(Rain:2),263)!.Value

@@ -52,6 +52,8 @@ Mit **F2 → Schaugarten testen** öffnest du die Auswahl der freien Speicherpl�
 2. **An den Beeten** · Öffne **Wasser** und vergleiche die Feuchte im Freiland und unter Glas. Braucht das Gewächshaus Wasser, gib einen Gießauftrag. Die Schiebetür öffnet sich, wenn die Figur zur Arbeit am Eingang ankommt.
 3. **An der Regenstation** · Die blaue Säule zeigt den Vorrat in der Tonne. Öffne mit **V** das Bewässerungsprogramm. So kannst du entscheiden, welche Arbeit du der Station überlässt.
 
+> **In Entwicklung** · Öffne mit **V** die Regenstation. Unter **Solarstrom** kannst du einen Schuppen mit Speicher auswählen. Wechsle zu **Programm**, stelle bis zu 9 m ein und prüfe vor der Übernahme, [welche Beete wirklich Wasser bekommen](FRISCHE.md#wie-erreicht-die-regenstation-entfernte-beete).
+
 [Eigene Terrasse bauen](#eine-terrasse-anlegen) · [Wann muss ich trotz Regen gießen?](#wann-muss-ich-trotz-regen-gießen)
 
 > **In Entwicklung** · Im [Pflanzenrat mit lokaler KI](#lokales-sprachmodell-einrichten) kannst du Fragen zu deinem Beet stellen. Das Fenster öffnet sich erst nach Freigabe und erfolgreicher Modellprüfung. Im Windows-Download 1.4.0.0 ist es auch ohne Modell verfügbar.
