@@ -40,6 +40,33 @@ public partial class Main  // ↳ Definiert die Klasse Main
 
     // Measure the real viewport in memory. Keep only numbers, never a recording
     // or a player save. The reference composition precedes the close-up.
+    IEnumerable<int> SoilRide(){  // ↳ Dieselbe kurze Kamerabewegung über die echten Beete auf allen Grafikstufen.
+        Must(DisplayServer.GetName()!="headless","Bodenfahrt benötigt Bildausgabe");  // ↳ Keine Aussage aus einem reinen Logiklauf ableiten.
+        bool brief=OS.GetCmdlineUserArgs().Contains("--short");  // ↳ Unter Softwaregrafik genügt eine kleine Funktionsstichprobe.
+        LoadWorld(Example());World.MorningView(V);  // ↳ Den Schaugarten stets im gleichen Zustand öffnen.
+        SwitchPhoto();  // ↳ Den Hof während der Messung unverändert halten.
+        var bed=V.S.Sites.First(s=>s.Kind=="bed"&&s.Owner==0);  // ↳ Echte Erdfläche im Schaugarten.
+        var centre=WorldView.Locate(bed);var before=ValleyStore.Encode(V);  // ↳ Vergleichbare Blickmitte und unveränderliche Ausgangslage.
+        foreach(int profile in VisualSettings.DisplayOrder){  // ↳ Keine Stufe wegen schwächerer Hardware auslassen.
+            Graphics.Preset(profile);Graphics.Apply(GetViewport(),true);World.ApplyVisuals(Graphics);  // ↳ Auch Texturwechsel über den regulären Grafikweg anstoßen.
+            void Pose(float t){  // ↳ Gleicher Zoom, gleicher Winkel und gleiche seitliche Bewegung.
+                World.Focus(centre+Vector3.Right*(t-.5f),6.5f-2*t);World.Pitch=.97f+.15f*t;World.Yaw=.28f+.47f*t;  // ↳ Zwischen Beet und Furchen wechseln.
+                World.Camera(V,0,true);marketView=World.Eye.GlobalTransform;  // ↳ Sofort auf die beabsichtigte Position setzen.
+            }  // ↳ Ende eines Kameraschritts.
+            for(int i=0;i<(brief?2:4)||Crops.SoilPending&&i<120;i++){Pose(0);yield return 0;}  // ↳ Hintergrundladen außerhalb der Zeitmessung beenden.
+            Must(!Crops.SoilPending,"Bodenkarten laden nicht rechtzeitig");  // ↳ Unvollständig gewechselte Profile nicht messen.
+            var start=World.Eye.GlobalPosition;var ms=new double[brief?3:7];long draws=0,triangles=0;  // ↳ Ein kurzer Funktionstest ohne feste Leistungsgrenze.
+            for(int i=0;i<ms.Length;i++){  // ↳ Drei oder sieben gleichmäßig verteilte Ansichten.
+                long begin=Stopwatch.GetTimestamp();Pose((i+1f)/ms.Length);yield return 0;  // ↳ Den Bildwechsel bis zur nächsten Aktualisierung messen.
+                ms[i]=Stopwatch.GetElapsedTime(begin).TotalMilliseconds;  // ↳ Nur die Bewegung und Ausgabe in die Stichprobe aufnehmen.
+                draws+=(long)RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalDrawCallsInFrame);  // ↳ Zeichenaufwand unabhängig von der Zeit zählen.
+                triangles+=(long)RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalPrimitivesInFrame);  // ↳ Dieselbe Geometrie vor und nach Materialwechsel erkennen.
+            }  // ↳ Ende der Kamerastichprobe.
+            Array.Sort(ms);  // ↳ Ein einzelner langsamer Bildwechsel bestimmt nicht die Mitte.
+            Must(draws>0&&triangles>0&&start.DistanceTo(World.Eye.GlobalPosition)>1&&before.SequenceEqual(ValleyStore.Encode(V)),"Bodenfahrt ohne Bild, Bewegung oder unveränderten Hof");  // ↳ Keine simulierte Bewegung oder Umbuchung.
+            GD.Print($"OK BODENFAHRT · {Graphics.Title} · {ms.Length} Bilder · Median {ms[ms.Length/2]:F1} ms · {draws} Zeichenaufrufe · {triangles} Primitive");  // ↳ Summen beziehen sich auf die gemessenen Bilder.
+        }  // ↳ Ende der Grafikstufen.
+    }  // ↳ Ende der kurzen Bodenfahrt.
     IEnumerable<int> GardenLightChecks()  // ↳ Definiert GardenLightChecks mit Rückgabetyp IEnumerable<int>
     {  // ↳ Beginn von GardenLightChecks
         Must(DisplayServer.GetName()!="headless"&&Graphics.Profile==5,"Bildausgabe mit Ultra+ erforderlich");  // ↳ Prüft „Bildausgabe mit Ultra+ erforderlich“
@@ -201,6 +228,11 @@ public partial class Main  // ↳ Definiert die Klasse Main
     IEnumerable<int> VisualBenchmark()  // ↳ Definiert VisualBenchmark mit Rückgabetyp IEnumerable<int>
     {  // ↳ Beginn von VisualBenchmark
         Must(Testing && profiling, "Isolierter Vergleich");  // ↳ Prüft „Isolierter Vergleich“
+        if(OS.GetCmdlineUserArgs().Contains("--bodenfahrt")){  // ↳ Die Nahfahrt ist vom vollständigen Bildzeitvergleich getrennt.
+            Must(!OS.GetCmdlineUserArgs().Any(a=>a is "--tal-fahrten" or "--tal-wechsel" or "--tal-geometrie"),"Bodenfahrt einzeln anfordern");  // ↳ Keinen angeforderten Vergleich still auslassen.
+            foreach(var frame in SoilRide())yield return frame;  // ↳ Über dieselben Beete mit allen verfügbaren Grafikprofilen fahren.
+            yield break;  // ↳ Keine weiteren Höfe für die Einzelprobe laden.
+        }  // ↳ Ende der optionalen Bodenfahrt.
         bool rides=OS.GetCmdlineUserArgs().Contains("--tal-fahrten");  // ↳ Startet die Fahrten nur im ausdrücklich gewählten Lichtvergleich.
         if(rides)Must(!Filming&&DisplayServer.GetName()!="headless","Kamerafahrten brauchen Bildausgabe ohne Aufnahme");  // ↳ Schließt Bilddateien und den Blindtreiber vor dem ersten Bild aus.
         // Windows can reduce the requested client area to leave room for the title bar.
