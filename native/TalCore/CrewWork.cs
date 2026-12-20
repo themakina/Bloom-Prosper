@@ -366,14 +366,22 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     }  // ↳ Ende von PathSeconds
     // Where and when the present list of jobs ends. Goods always go home before other work.
     bool NeedsStaffFill(decimal can,decimal well,decimal need)=>well>0&&can<Math.Min(S.Water.LitresPerCan,need);  // ↳ Planung und Arbeitsbeginn verwenden dieselbe Schwelle für den Brunnenweg.
-    (Cell At,double Minute,int Carried,decimal Can,decimal Well) Projection(Worker w){  // ↳ Gibt auch den Wasserstand nach den bereits eingereihten Arbeiten zurück.
+    internal void FollowingWork(Worker w,HashSet<Cell> later){  // ↳ Nur fest eingereihte Arbeiten der aktiven Schicht betrachten.
+        if(w.Body.Jobs.Count>1||w.Body.Jobs.Count==1&&w.Body.Next==null&&w.Way.Count==0)Projection(w,later);  // ↳ Eine einzelne bereits begonnene Strecke steht im laufenden Weg.
+    }  // ↳ Weitere spontane Vergaben bleiben offen.
+    (Cell At,double Minute,int Carried,decimal Can,decimal Well) Projection(Worker w,HashSet<Cell>? later=null){  // ↳ Für die Wegeauswahl dieselben Zwischenhalte wie für die Vergabe verwenden.
         decimal can=S.Water.Can,well=S.Water.Well;  // ↳ Rechnet nur mit lokalen Mengen und verändert keine Reservierung.
         var a=w.Body;var at=a.Next??a.At;  // ↳ Initialisiert a mit w.Body
         double t=F.Minutes+(a.Next is Cell step?(1-a.Alpha)*Map.Cost(a.At,step)*ClockRate:0);  // ↳ Initialisiert t mit F.Minutes+(a.Next is Cell step?(1-a.Alpha…
         int carried=LoadUnits(w),limit=StaffLimit(w);  // ↳ Legt carried, limit vom Typ int an
         Dictionary<string,int>? uses=UpkeepRule&&a.Jobs.Count>1?[]:null;  // ↳ Nur in längeren Auftragsfolgen den bevorstehenden Verschleiß fortschreiben.
+        bool planned=later!=null&&a.Next==null&&w.Way.Count==0;  // ↳ Den schon laufenden Abschnitt nur aus dem tatsächlichen Restweg beziehen.
         void Walk(Cell goal){  // ↳ Definiert die lokale Funktion Walk
-            if(Map.Find(at,goal) is {} path){t+=PathSeconds(at,path)*ClockRate;at=goal;}  // ↳ Führt den Zweig aus, wenn Map.Find(at,goal) is {} path
+            if(Map.Find(at,goal) is {} path){  // ↳ Der Abschnitt muss heute begehbar sein.
+                if(planned)later!.UnionWith(path);  // ↳ Je Feld nur einmal zählen, auch nach erneutem Füllen der Kanne.
+                t+=PathSeconds(at,path)*ClockRate;at=goal;  // ↳ Unveränderte Zeit und Position für das folgende Ziel übernehmen.
+            }  // ↳ Ende der Wegeprüfung.
+            planned=later!=null;  // ↳ Ab dem nächsten Weg steht kein Schritt mehr fest.
         }  // ↳ Ende von Walk
         for(int i=0;i<a.Jobs.Count;i++){  // ↳ Wiederholt den Schritt, solange i<a.Jobs.Count
             var j=a.Jobs[i];  // ↳ Initialisiert j mit a.Jobs[i]
