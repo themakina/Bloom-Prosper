@@ -624,7 +624,7 @@ Bei 58 Saatgutkarten führt **Saatgut der Grundkultur** zu einer von 20 anbaubar
 
 Im Beet kannst du 30 Kulturen anbauen. **Saatgut → Pflanzenbuch → Im Spiel** hilft dir bei der Auswahl.
 
-> **In Entwicklung auf main** · Paprika und Cayenne-Chili kommen als Beetkulturen hinzu, dann sind es 32. Beide wachsen nur im Sommer gut und sind frostempfindlich wie die Tomate. Nach Tomate, Kartoffel oder einander bringt der Fruchtwechsel keinen Vorteil. In der Einkochküche wird aus zwei Paprika ein Glas Paprikagewürz und aus zwei Schoten ein Glas Chiliflocken. [Paprika, Chili und Peperoni im Pflanzenbuch](BOTANIK.md#arten-kulturformen-und-sorten)
+> **In Entwicklung auf main** · Paprika, Cayenne-Chili und die Aubergine kommen als Beetkulturen hinzu, dann sind es 33. Alle drei wachsen nur im Sommer gut und sind frostempfindlich wie die Tomate. Nach Tomate, Kartoffel oder einander bringt der Fruchtwechsel keinen Vorteil. In der Einkochküche wird aus zwei Paprika ein Glas Paprikagewürz, aus zwei Schoten ein Glas Chiliflocken und aus zwei Auberginen ein Glas eingelegte Auberginen. Frische Auberginen nimmt das Gasthaus, roh isst sie niemand. [Paprika, Chili und Peperoni im Pflanzenbuch](BOTANIK.md#arten-kulturformen-und-sorten)
 
 ### Reichen die Äpfel für Mus und Saft?
 

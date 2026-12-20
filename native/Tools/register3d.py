@@ -801,6 +801,11 @@ LOG.update(Paprikakern="Capsicum-Linux", Paprikaspiel="Capsicum-Linux")  # ↳ B
 PROBE_TYPES.update(Paprikakern="Kern", Paprikaspiel="Spiel")  # ↳ Trennt Namen, Klima, Fruchtwechsel und Hofküche von Pflanzenbuch und Beetbild.
 EVIDENCE.update(Paprikakern="Art und Kulturformen, Suche, Frostgrenze, Fruchtwechsel, Hofküche, Beetrat, ältere Spielstände und Regalplätze im Linux-Kern", Paprikaspiel="Pflanzenbuch mit Peperoni und Chili sowie Beetdeckung von Paprika und Chili im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang beider Prüfarten.
 
+# BP-035.55: Aubergine als Beetkultur. Kern und Beetdeckung stammen aus demselben vollständigen Linux-Lauf.
+LOG.update(Auberginekern="Aubergine-Linux", Auberginespiel="Aubergine-Linux")  # ↳ Beide Belege gehören zum Lauf mit der Aubergine.
+PROBE_TYPES.update(Auberginekern="Kern", Auberginespiel="Spiel")  # ↳ Trennt Namen, Klima, Fruchtwechsel und Hofküche vom Beetbild.
+EVIDENCE.update(Auberginekern="Art, Suche, Grundsaat, Frostgrenze, Fruchtwechsel, Hofküche, Beetrat, ältere Spielstände und Regalplätze im Linux-Kern", Auberginespiel="Beetdeckung der Aubergine im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang beider Prüfarten.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

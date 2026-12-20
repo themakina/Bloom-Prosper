@@ -276,7 +276,7 @@ Der [Katalogbestand](docs/BloomContent/README.md) trennt erfasste Karten von ihr
 
 1. BP-115.05 · Lücken und Integrationsquote je Karte im Register und im Spiel zeigen. Vorhandene Mechaniken wie Blütenfrost mit der passenden Karte verbinden.
 2. BP-034.04 · Pflaumenmus und Quittengelee mit den verfügbaren Chargen abgleichen. Weitere Rezepte für Pflaume, Aprikose, Pfirsich und Granatapfel sowie Dörren als eigenen Arbeitsschritt ergänzen.
-3. BP-035.03 · Paprika und Cayenne-Chili als Kulturformen von *Capsicum annuum* mit Paprikagewürz und Chiliflocken sind auf main unter Linux geprüft. Als Nächstes eine eigene Blattform, eine Gewürzmischung aus mehreren Zutaten, Trocknen als eigener Arbeitsschritt, Pflücken nach Reifestand (BP-035.31) und Lose nach Schärfe (BP-035.41).
+3. BP-035.03 · Paprika und Cayenne-Chili als Kulturformen von *Capsicum annuum* mit Paprikagewürz und Chiliflocken sind auf main unter Linux geprüft. Als Nächstes eine eigene Blattform, eine Gewürzmischung aus mehreren Zutaten, Trocknen als eigener Arbeitsschritt, Pflücken nach Reifestand (BP-035.31) und Lose nach Schärfe (BP-035.41). Die Aubergine (BP-035.55) mit eingelegten Auberginen ist unter Linux geprüft.
 4. Die Floristik mit Lavendel und Sonnenblumen um Rosen und Lilien mit eigenen Blütenformen erweitern (BP-035.04). Haltbarkeit pro Stiel, Kühlung und Verkauf verbinden.
 5. Imkerei mit Bienenvolk, Tracht, Bestäubung, Honig, Wachs und Kerzen (BP-052.01).
 6. Gräser, Rasen und Heu (BP-035.05), Löwenzahn als Wildpflanze (BP-046.07).

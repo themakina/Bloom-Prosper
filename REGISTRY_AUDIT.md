@@ -1,17 +1,17 @@
 # Registerprüfung · 1.5.0.0 · 2026-12-20
 
-[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...610a7354496464e62fa4bfe80cc18e6a50c60d73f64b2e8cce83bf38634ac712) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/bb5056cf40e1ac8a22e4475aba9b8411e7b9a1fe2cda587181e148cfc7e2f2cd) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.5.0.0.tsv)
+[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...8af30ed24ef36d6d99e7753f0fa11a1708e78dc427f2fe5b83eb3b5440348a10) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/a596f2bc84c617081d8124e84c2f6ce546a178a5b05a50ac540d0f7b6f51385d) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.5.0.0.tsv)
 
-Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 538 C#-Dateien einschließlich Altbestand, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
+Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 539 C#-Dateien einschließlich Altbestand, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
 
 | Merkmal | 0.2.0.30 | 1.5.0.0 |
 |---|---:|---:|
-| Roslyn-Einträge | 4231 | 10412 |
-| Eigene Unterfunktions-IDs | 168 | 722 |
+| Roslyn-Einträge | 4231 | 10428 |
+| Eigene Unterfunktions-IDs | 168 | 723 |
 | Themen mit eigener Untergliederung | 59 | 92 |
 | Mehrdimensionale Prüfwerte je Unterfunktion | 13 | 13 |
 
-**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 22, Vorschau-Archiv 21, Zusammengeführt 16, geändert 850, neu 6319, nicht zugeordnet 10, verschoben und geändert 11, Überarbeitet 100. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
+**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 22, Vorschau-Archiv 21, Zusammengeführt 16, geändert 850, neu 6335, nicht zugeordnet 10, verschoben und geändert 11, Überarbeitet 100. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
 
 **Wortlautvergleich** · 187 normalisierte Gruppen. 89 mit gemeinsamer Zuständigkeit, 94 mit mehreren fachlichen Bezügen, 4 mit Nachfolgeregel. Davon 47 mit unterschiedlichen Altstatus. [Abgrenzung](docs/Hofgarten/Textgruppen.psv) und [Konfliktentscheidungen](docs/Hofgarten/Konflikte.psv) bewahren die Originale. Semantische Ähnlichkeit über verschiedene Formulierungen hinweg bleibt eine Fachprüfung.
 
@@ -40,6 +40,7 @@ Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Mess
 
 ## Befunde und Grenzen
 
+- [Aubergine als Beetkultur](https://github.com/themakina/Bloom-Prosper/blob/a596f2bc84c617081d8124e84c2f6ce546a178a5b05a50ac540d0f7b6f51385d/docs/Weitental2/Tests31/Aubergine-Linux.txt) · [Spielcode 8af30ed24ef3](https://github.com/themakina/Bloom-Prosper/commit/8af30ed24ef36d6d99e7753f0fa11a1708e78dc427f2fe5b83eb3b5440348a10). Art Solanum melongena mit eigener Saat, Suche nach Melanzani, Black Beauty und Pinstripe F1 mit Grundsaat, Frostgrenze der Tomate und Winterkälte außer unter Glas, kein Vorteil im Fruchtwechsel unter Nachtschattengewächsen, eingelegte Auberginen mit Abnehmer und Haltbarkeit, Beetrat, zwei ältere Spielstände und zwei Regalplätze in vier Drehungen. Im Spiel die Beetdeckung. Dorfeinkauf-Proben wählen ihr Tal mit Kräuterwunsch selbst. Eigene Blattform, Sichtprüfung unter Windows und persönliche Abnahme bleiben offen.
 - [Paprika und Chili als Kulturformen einer Art](https://github.com/themakina/Bloom-Prosper/blob/bb5056cf40e1ac8a22e4475aba9b8411e7b9a1fe2cda587181e148cfc7e2f2cd/docs/Weitental2/Tests31/Capsicum-Linux.txt) · [Spielcode 610a73544964](https://github.com/themakina/Bloom-Prosper/commit/610a7354496464e62fa4bfe80cc18e6a50c60d73f64b2e8cce83bf38634ac712). Eine Art mit drei Kulturformen und Chili als Gattung ohne Saat, Suche nach Peperoni und Cayenne, Frostgrenze der Tomate und Winterkälte außer unter Glas, kein Vorteil im Fruchtwechsel unter Nachtschattengewächsen, Paprikagewürz und Chiliflocken mit Abnehmer und Haltbarkeit, Beetrat, zwei ältere Spielstände und vier Regalplätze in vier Drehungen. Im Spiel Pflanzenbuch und Beetdeckung. Eigene Blattform, Sichtprüfung unter Windows und persönliche Abnahme bleiben offen.
 
 - **Freigabe 1.5.0.0** · [Spielcode 090a51fe94ba](https://github.com/themakina/Bloom-Prosper/commit/090a51fe94ba5d72a069ecfd98c3b16b6b1f42c81595a4bd71016f0354f3b545) · [Linux-Protokoll](https://github.com/themakina/Bloom-Prosper/blob/e31baeaa3e89cf48f5b95a2c46f04e6007e508f1f5836410c00744d47a01721e/docs/Weitental2/Tests31/Freigabe-1.5-Linux.txt) · [Windows-Prüfung](https://github.com/themakina/Bloom-Prosper/actions/runs/50662021982). Der Freigabelauf belegt den Stand nach der Kürbissaat mit der Versionsnummer 1.5.0.0 mit 936 Erfolgsmeldungen wie im Vorgängerlauf. Das entpackte Windows-Paket bestand die Referenzprüfung. Die Prüfsumme stimmte nach erneutem Download überein. Ein Start mit Grafikkarte, eine Hörprobe und die persönliche Abnahme mit Bild und Ton stehen aus.

@@ -721,6 +721,28 @@ ware.chiliflakes · Küchenware · Katalogisiert · Datenstruktur vollständig �
 
 **Belege** [spiel](Quellen.md#spiel) · Waren · chiliflakes
 
+<a id="ware.aubergine"></a>
+## Aubergine
+
+ware.aubergine · Frischware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+13,60 € Grundpreis. Aubergine braucht viel Wärme, einen langen Sommer und reift langsam. Nicht nach Tomate, Kartoffel oder Paprika, alle sind Nachtschattengewächse.
+
+**Siehe auch** [Aubergine](flora.md#fl-008) · [Emil](firma.md#firma.inn) · [Eingelegte Auberginen](rezept.md#rezept.auberjar) · [Aubergine · Saatgut](saat.md#saat.aubergine)
+
+**Belege** [spiel](Quellen.md#spiel) · Waren · aubergine
+
+<a id="ware.auberjar"></a>
+## Eingelegte Auberginen
+
+ware.auberjar · Küchenware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+38,40 € Grundpreis.
+
+**Siehe auch** [Eingelegte Auberginen](rezept.md#rezept.auberjar) · [Lotte](firma.md#firma.market)
+
+**Belege** [spiel](Quellen.md#spiel) · Waren · auberjar
+
 <a id="ware.apfelmus"></a>
 ## Apfelmus
 

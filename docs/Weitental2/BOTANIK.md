@@ -76,7 +76,7 @@ Wähle die [Pflanzdichte](SPIELTIPPS.md#welche-pflanzdichte-passt-zum-beet) und 
 | Namen zum Nachschlagen | 304 | Ohne eigenes Anbauprofil |
 | Sortenkarten im Hofatlas | 157 | 9 Obstsorten mit eigener Spielmechanik und 148 Saatgutnamen |
 
-> **In Entwicklung auf main** · Mit Paprika und Cayenne-Chili zählt das Pflanzenbuch 341 Namen, davon 332 Pflanzenbegriffe. 38 Namen haben ein eigenes Spielprofil, darunter 32 Beetkulturen, und 303 dienen zum Nachschlagen.
+> **In Entwicklung auf main** · Mit Paprika, Cayenne-Chili und Aubergine zählt das Pflanzenbuch 341 Namen, davon 332 Pflanzenbegriffe. 39 Namen haben ein eigenes Spielprofil, darunter 33 Beetkulturen, und 302 dienen zum Nachschlagen. Die Aubergine findest du auch als Melanzani, die Sorten Black Beauty und Pinstripe F1 führen zu ihrer Saat.
 
 Die 148 Saatgutkarten verweisen auf 95 verschiedene Einträge im Pflanzenbuch. Selbst gezüchtete Linien deines Hofs kommen gesondert hinzu. Du findest sie in der Saatgutbank.
 

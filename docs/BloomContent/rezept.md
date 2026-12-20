@@ -293,3 +293,14 @@ rezept.chiliflakes · Grundrezept · Katalogisiert · Datenstruktur vollständig
 **Siehe auch** [Einkochküche](bau.md#bau.kitchen) · [Cayenne-Chili](ware.md#ware.chili) · [Chiliflocken](ware.md#ware.chiliflakes)
 
 **Belege** [spiel](Quellen.md#spiel) · JarIcon · chiliflakes
+
+<a id="rezept.auberjar"></a>
+## Eingelegte Auberginen
+
+rezept.auberjar · Grundrezept · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+2 × Aubergine + 2 l Wasser. 2 Nächte. 3,00 €.
+
+**Siehe auch** [Einkochküche](bau.md#bau.kitchen) · [Aubergine](ware.md#ware.aubergine) · [Eingelegte Auberginen](ware.md#ware.auberjar)
+
+**Belege** [spiel](Quellen.md#spiel) · JarIcon · auberjar

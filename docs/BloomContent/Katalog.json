@@ -1593,7 +1593,8 @@
             "ware.fennel",
             "ware.celery",
             "ware.paprikaspice",
-            "ware.chili"
+            "ware.chili",
+            "ware.aubergine"
           ],
           "source": "spiel",
           "description": "Die Küche im Gasthaus plant ein Abendessen.",
@@ -1623,7 +1624,8 @@
             "ware.peasoup",
             "ware.zucjar",
             "ware.cucjar",
-            "ware.chiliflakes"
+            "ware.chiliflakes",
+            "ware.auberjar"
           ],
           "source": "spiel",
           "description": "Am Markt fehlen noch Blumen für einen Strauß.",
@@ -1827,18 +1829,24 @@
           "id": "FL-008",
           "name": "Aubergine",
           "section": "Art",
-          "links": [],
+          "links": [
+            "ware.aubergine"
+          ],
           "source": "flora:vegDE",
-          "description": "Solanum melongena · Solanaceae · Melanzani",
+          "description": "Solanum melongena · Solanaceae · Melanzani · Aubergine braucht viel Wärme, einen langen Sommer und reift langsam. Nicht nach Tomate, Kartoffel oder Paprika, alle sind Nachtschattengewächse.",
           "category": "flora",
-          "visual": "",
+          "visual": "PlantBook · aubergine",
           "dependencies": [],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
           "evidence": "",
-          "playable": false,
+          "playable": true,
           "key": "FL-008"
         },
         {
@@ -11493,6 +11501,31 @@
           "evidence": "",
           "playable": true,
           "key": "chiliflakes"
+        },
+        {
+          "id": "rezept.auberjar",
+          "name": "Eingelegte Auberginen",
+          "section": "Grundrezept",
+          "links": [
+            "bau.kitchen",
+            "ware.aubergine"
+          ],
+          "source": "spiel",
+          "description": "2 × Aubergine + 2 l Wasser. 2 Nächte. 3,00 €.",
+          "category": "rezept",
+          "visual": "JarIcon · auberjar",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "auberjar"
         }
       ]
     },
@@ -12669,6 +12702,31 @@
           "evidence": "",
           "playable": true,
           "key": "chili"
+        },
+        {
+          "id": "saat.aubergine",
+          "name": "Aubergine · Saatgut",
+          "section": "Saatportion",
+          "links": [
+            "FL-008",
+            "ware.aubergine"
+          ],
+          "source": "spiel",
+          "description": "15,20 € je Portion. Aubergine braucht viel Wärme, einen langen Sommer und reift langsam. Nicht nach Tomate, Kartoffel oder Paprika, alle sind Nachtschattengewächse.",
+          "category": "saat",
+          "visual": "PlantBook · aubergine",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "aubergine"
         }
       ]
     },
@@ -18508,6 +18566,54 @@
           "evidence": "",
           "playable": true,
           "key": "chiliflakes"
+        },
+        {
+          "id": "ware.aubergine",
+          "name": "Aubergine",
+          "section": "Frischware",
+          "links": [
+            "FL-008"
+          ],
+          "source": "spiel",
+          "description": "13,60 € Grundpreis. Aubergine braucht viel Wärme, einen langen Sommer und reift langsam. Nicht nach Tomate, Kartoffel oder Paprika, alle sind Nachtschattengewächse.",
+          "category": "ware",
+          "visual": "Waren · aubergine",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "aubergine"
+        },
+        {
+          "id": "ware.auberjar",
+          "name": "Eingelegte Auberginen",
+          "section": "Küchenware",
+          "links": [
+            "rezept.auberjar"
+          ],
+          "source": "spiel",
+          "description": "38,40 € Grundpreis. ",
+          "category": "ware",
+          "visual": "Waren · auberjar",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "auberjar"
         },
         {
           "id": "ware.apfelmus",

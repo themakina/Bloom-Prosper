@@ -1758,12 +1758,20 @@
       "supplement": [
         "Freigabe-1.5-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "610a7354496464e62fa4bfe80cc18e6a50c60d73f64b2e8cce83bf38634ac712",
+      "results": "bb5056cf40e1ac8a22e4475aba9b8411e7b9a1fe2cda587181e148cfc7e2f2cd",
+      "supplement": [
+        "Capsicum-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "610a7354496464e62fa4bfe80cc18e6a50c60d73f64b2e8cce83bf38634ac712",
-  "results": "bb5056cf40e1ac8a22e4475aba9b8411e7b9a1fe2cda587181e148cfc7e2f2cd",
+  "code": "8af30ed24ef36d6d99e7753f0fa11a1708e78dc427f2fe5b83eb3b5440348a10",
+  "results": "a596f2bc84c617081d8124e84c2f6ce546a178a5b05a50ac540d0f7b6f51385d",
   "supplement": [
-    "Capsicum-Linux.txt"
+    "Aubergine-Linux.txt"
   ]
 }

@@ -90,7 +90,7 @@ firma.inn · Abnehmer · Katalogisiert · Datenstruktur vollständig · Simulati
 
 Die Küche im Gasthaus plant ein Abendessen.
 
-**Siehe auch** [Tomate](ware.md#ware.tomato) · [Tomatensoße](ware.md#ware.sauce) · [Kürbis](ware.md#ware.pumpkin) · [Karpfen](ware.md#ware.carp) · [Schleie](ware.md#ware.tench) · [Bete im Glas](ware.md#ware.beetjar) · [Spinat](ware.md#ware.spinach) · [Grünkohl](ware.md#ware.kale) · [Erbse](ware.md#ware.pea) · [Bohnen im Glas](ware.md#ware.beanjar) · [Zucchini](ware.md#ware.zucchini) · [Gurke](ware.md#ware.cucumber) · [Zwiebelconfit](ware.md#ware.onionjar) · [Knoblauch](ware.md#ware.garlic) · [Fenchel](ware.md#ware.fennel) · [Sellerie](ware.md#ware.celery) · [Paprikagewürz](ware.md#ware.paprikaspice) · [Cayenne-Chili](ware.md#ware.chili) · [Dorfrunde](dienst.md#dienst.runde) · [Apfelmus](rezept.md#rezept.apfelmus) · [Pflaumenmus](rezept.md#rezept.pflaumenmus)
+**Siehe auch** [Tomate](ware.md#ware.tomato) · [Tomatensoße](ware.md#ware.sauce) · [Kürbis](ware.md#ware.pumpkin) · [Karpfen](ware.md#ware.carp) · [Schleie](ware.md#ware.tench) · [Bete im Glas](ware.md#ware.beetjar) · [Spinat](ware.md#ware.spinach) · [Grünkohl](ware.md#ware.kale) · [Erbse](ware.md#ware.pea) · [Bohnen im Glas](ware.md#ware.beanjar) · [Zucchini](ware.md#ware.zucchini) · [Gurke](ware.md#ware.cucumber) · [Zwiebelconfit](ware.md#ware.onionjar) · [Knoblauch](ware.md#ware.garlic) · [Fenchel](ware.md#ware.fennel) · [Sellerie](ware.md#ware.celery) · [Paprikagewürz](ware.md#ware.paprikaspice) · [Cayenne-Chili](ware.md#ware.chili) · [Aubergine](ware.md#ware.aubergine) · [Dorfrunde](dienst.md#dienst.runde) · [Apfelmus](rezept.md#rezept.apfelmus) · [Pflaumenmus](rezept.md#rezept.pflaumenmus)
 
 **Belege** [spiel](Quellen.md#spiel)
 
@@ -101,6 +101,6 @@ firma.market · Abnehmer · Katalogisiert · Datenstruktur vollständig · Simul
 
 Am Markt fehlen noch Blumen für einen Strauß.
 
-**Siehe auch** [Lavendel](ware.md#ware.lavender) · [Sonnenblume](ware.md#ware.sunflower) · [Karpfenfond](ware.md#ware.broth) · [Schleie in Aspik](ware.md#ware.aspic) · [Erbsensuppe](ware.md#ware.peasoup) · [Zucchinirelish](ware.md#ware.zucjar) · [Gewürzgurken](ware.md#ware.cucjar) · [Chiliflocken](ware.md#ware.chiliflakes) · [Dorfrunde](dienst.md#dienst.runde) · [Apfelsaft](rezept.md#rezept.apfelsaft)
+**Siehe auch** [Lavendel](ware.md#ware.lavender) · [Sonnenblume](ware.md#ware.sunflower) · [Karpfenfond](ware.md#ware.broth) · [Schleie in Aspik](ware.md#ware.aspic) · [Erbsensuppe](ware.md#ware.peasoup) · [Zucchinirelish](ware.md#ware.zucjar) · [Gewürzgurken](ware.md#ware.cucjar) · [Chiliflocken](ware.md#ware.chiliflakes) · [Eingelegte Auberginen](ware.md#ware.auberjar) · [Dorfrunde](dienst.md#dienst.runde) · [Apfelsaft](rezept.md#rezept.apfelsaft)
 
 **Belege** [spiel](Quellen.md#spiel)

@@ -80,13 +80,13 @@ Cynara cardunculus · Asteraceae
 <a id="fl-008"></a>
 ## Aubergine
 
-FL-008 · Art · Katalogisiert
+FL-008 · Art · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
 
-Solanum melongena · Solanaceae · Melanzani
+Solanum melongena · Solanaceae · Melanzani · Aubergine braucht viel Wärme, einen langen Sommer und reift langsam. Nicht nach Tomate, Kartoffel oder Paprika, alle sind Nachtschattengewächse.
 
-**Siehe auch** [Black Beauty](sort.md#sort.blackbeauty) · [Pinstripe F1](sort.md#sort.pinstripef1)
+**Siehe auch** [Aubergine](ware.md#ware.aubergine) · [Aubergine · Saatgut](saat.md#saat.aubergine) · [Black Beauty](sort.md#sort.blackbeauty) · [Pinstripe F1](sort.md#sort.pinstripef1)
 
-**Belege** [flora:vegDE](Quellen.md#flora-vegde)
+**Belege** [flora:vegDE](Quellen.md#flora-vegde) · PlantBook · aubergine
 
 <a id="fl-009"></a>
 ## Avocado

@@ -555,3 +555,14 @@ saat.chili · Saatportion · Katalogisiert · Datenstruktur vollständig · Simu
 **Siehe auch** [Cayenne-Chili](flora.md#fl-341) · [Cayenne-Chili](ware.md#ware.chili)
 
 **Belege** [spiel](Quellen.md#spiel) · PlantBook · chili
+
+<a id="saat.aubergine"></a>
+## Aubergine · Saatgut
+
+saat.aubergine · Saatportion · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+15,20 € je Portion. Aubergine braucht viel Wärme, einen langen Sommer und reift langsam. Nicht nach Tomate, Kartoffel oder Paprika, alle sind Nachtschattengewächse.
+
+**Siehe auch** [Aubergine](flora.md#fl-008) · [Aubergine](ware.md#ware.aubergine)
+
+**Belege** [spiel](Quellen.md#spiel) · PlantBook · aubergine
