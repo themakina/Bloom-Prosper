@@ -274,12 +274,14 @@ static class PastureTests  // ↳ Offenstall, Weide, Heuboden, Tränke, Misthauf
         Try("Fünf Tiere",()=>{for(int i=0;i<3;i++)h.Animals.Add(new(){Id=v.F.Next+i,Kind="schaf",Since=v.F.Day});},()=>h.Animals.RemoveRange(2,3));  // ↳ Höchstens vier Plätze.
         Try("Gruppe ohne Stall",()=>p.Herds.Add(new(){Id=999_999}),()=>p.Herds.RemoveAt(p.Herds.Count-1));  // ↳ Je Stall genau eine Gruppe.
         Try("Garn ohne Wolle",()=>{p.Yarn+=4;p.Spun++;},()=>{p.Yarn-=4;p.Spun--;});  // ↳ Garn nur aus geschorener Wolle.
+        Try("Joghurt ohne Milch",()=>{p.Yogurt+=2;p.Cultured++;},()=>{p.Yogurt-=2;p.Cultured--;});  // ↳ Joghurt nur aus gemolkener Milch.
+        Try("Ein Glas Joghurt zu viel",()=>p.Yogurt++,()=>p.Yogurt--);  // ↳ Genau zwei Gläser je angesetztem Liter.
         Try("Tränke übervoll",()=>h.Trough=Pasture.TroughLitres+1,()=>h.Trough=Pasture.TroughLitres);  // ↳ Fassung der Tränke.
         Do(v.Herding(id,"pas_care"));  // ↳ Ein gespeicherter Auftrag.
         var job=v.Player.Jobs.Single();  // ↳ Der Pflegeauftrag.
         v.Player.Jobs[0]=job with{Units=3};Reject(v,"Auftrag mit fremder Menge");v.Player.Jobs[0]=job;  // ↳ Genau die vorgemerkte Form.
         v.Player.Jobs.Add(new("pas_muck",job.Goal,id));Reject(v,"Zwei Stallarbeiten");v.Player.Jobs.RemoveAt(1);  // ↳ Nur eine Arbeit dieser Art.
         Done(v);ValleyStore.Encode(v);  // ↳ Unverändert gültig.
-        Console.WriteLine("OK Weidetiere · Art, Euter, Vlies, Gesundheit, Heubilanz, Bestandsbilanz, Plätze, Gruppen, Garnbilanz, Tränke und Aufträge geprüft");  // ↳ Teilergebnis.
+        Console.WriteLine("OK Weidetiere · Art, Euter, Vlies, Gesundheit, Heubilanz, Bestandsbilanz, Plätze, Gruppen, Garnbilanz, Joghurtbilanz, Tränke und Aufträge geprüft");  // ↳ Teilergebnis.
     }  // ↳ Ende von Tampered
 }  // ↳ Ende von PastureTests

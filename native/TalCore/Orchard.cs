@@ -53,7 +53,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             if(!Valley.Content.Goods.TryAdd(t.Key,new Good{Name=t.Name,Latin=t.Latin,Family=t.Family,  // ↳ Lehnt die Eingabe mit InvalidOperationException ab, falls !Valley.Content.Goods.TryAdd(t.Key,new…
                 Base=t.Base,Yield=6,Season=t.Season,Note=t.Note,WeeklyDemand=t.Key!="apple"}))  // ↳ Setzt Base auf t.Base
                 throw new InvalidOperationException(t.Name+" doppelt definiert");  // ↳ Lehnt die Eingabe mit InvalidOperationException ab
-        Pasture.AddGoods(Content);  // ↳ Wolle, Garn, Ziegenmilch und Frischkäse der Weidetiere (BP-054.01), ohne Zufallszug in der Wochennachfrage.
+        Pasture.AddGoods(Content);  // ↳ Wolle, Garn, Ziegenmilch, Frischkäse und Joghurt der Weidetiere (BP-054.01), ohne Zufallszug in der Wochennachfrage.
         Atlas=PlantAtlas.Install(Content);  // ↳ Setzt Atlas auf PlantAtlas.Install(Content)
         Library=BloomContent.Load(Content,Atlas);  // ↳ Setzt Library auf BloomContent.Load(Content,Atlas)
     }  // ↳ Ende von Valley
