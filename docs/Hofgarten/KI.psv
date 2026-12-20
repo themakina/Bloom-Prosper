@@ -422,7 +422,7 @@
 103.13|climate|Kein Modellauftrag|–
 068.02|networks|Kein Modellauftrag|–
 091.07|botany|Kein Modellauftrag|–
-094.07|relations|Geplant|–
+094.07|relations|Kein Modellauftrag|–
 115.03|validation|Kein Modellauftrag|–
 066.07|market|Kein Modellauftrag|–
 066.08|market|Kein Modellauftrag|–
@@ -792,6 +792,7 @@
 056.05|relations|Geplant|–
 056.06|relations|Geplant|–
 056.07|relations|Geplant|–
+056.08|relations|Kein Modellauftrag|–
 058.01|households|Geplant|–
 058.02|households|Geplant|–
 058.03|households|Geplant|–

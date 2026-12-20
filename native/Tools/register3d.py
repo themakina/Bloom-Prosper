@@ -787,6 +787,11 @@ LOG.update(Stallkern="Stallpflege-Linux", Stallspiel="Stallpflege-Linux")  # ↳
 PROBE_TYPES.update(Stallkern="Kern", Stallspiel="Spiel")  # ↳ Trennt die Stallrechnung im Kern von der Bedienung im Stallfenster.
 EVIDENCE.update(Stallkern="Futterautomat, Tanktränke, Einstreu je Feld, Brutnest und abgewiesene Manipulationen mit Laden", Stallspiel="Seite Ausstattung im Hühnerstall mit Klicks, Speichern und Laden")  # ↳ Nennt die belegten Teile der Stallpflege.
 
+# BP-056.08 und 094.07: Fertigkeiten der Hofleitung und Freischaltungen. Kern und Reiter der Hofchronik stammen aus demselben Linux-Lauf.
+LOG.update(Fertigkeitskern="Fertigkeiten-Linux", Fertigkeitsspiel="Fertigkeiten-Linux")  # ↳ Fächer, Stufen, Kniffe und der Reiter Fertigkeiten stammen aus demselben Lauf.
+PROBE_TYPES.update(Fertigkeitskern="Kern", Fertigkeitsspiel="Spiel")  # ↳ Trennt Erfahrung und Freischaltungen im Kern von der Bedienung in der Hofchronik.
+EVIDENCE.update(Fertigkeitskern="Katalog, Wachstum durch eigene Arbeit, Kniffe, Freischaltung über den Rang und zwölf abgewiesene Manipulationen mit Laden", Fertigkeitsspiel="Reiter Fertigkeiten über Hofbuch, Meldekarte, Hofpost und Hofsuche, eine Stufe durch eigene Arbeit, Speichern und Laden ohne neue Meldung")  # ↳ Nennt die belegten Teile der Fertigkeiten.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

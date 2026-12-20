@@ -420,3 +420,7 @@
 134 138 115 021 018|Kern|native/TalCore|SiteMarks
 134 138 021|Client|native/Tal|MarkPanel
 021 134 115 014|Kern|native/TalCore|ChairPlacement
+056 094 025 038 090|Kern|native/TalCore|Skills
+056 094 090|Client|native/Tal|SkillWindow
+056 094 090|Clienttest|native/Tal|SkillChecks
+056 094|Kerntest|native/TalTests|SkillTests

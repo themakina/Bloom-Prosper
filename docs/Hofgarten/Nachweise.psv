@@ -995,3 +995,10 @@ einstreu|TalCore/CoopGear.cs|TalTests/CoopGearTests.cs|Stallkern|OK Einstreu ·|
 brutnest|TalCore/CoopGear.cs|TalTests/CoopGearTests.cs|Stallkern|OK Brutnest ·|Nest
 stallausstattung|TalCore/CoopGear.cs|TalTests/CoopGearTests.cs|Stallkern|OK Stallausstattung ·|Tampered
 stallpflege|Tal/CoopGearWindow.cs|Tal/CoopGearChecks.cs|Stallspiel|OK STALLPFLEGE ·|CoopGearChecks
+fertigkeitskatalog|TalCore/Skills.cs|TalTests/SkillTests.cs|Fertigkeitskern|OK FERTIGKEITSKATALOG ·|Catalogue
+fertigkeitsstufen|TalCore/Skills.cs|TalTests/SkillTests.cs|Fertigkeitskern|OK FERTIGKEITEN ·|Growth
+fertigkeitsstand|TalCore/Skills.cs|TalTests/SkillTests.cs|Fertigkeitskern|OK FERTIGKEITEN IM SPIELSTAND ·|Tampering
+freischaltungen|TalCore/Skills.cs|TalTests/SkillTests.cs|Fertigkeitskern|OK FREISCHALTUNGEN ·|Knacks
+freischaltrang|TalCore/Skills.cs|TalTests/SkillTests.cs|Fertigkeitskern|OK FREISCHALTUNG ÜBER DEN RANG ·|Ranks
+fertigkeitsfenster|Tal/SkillWindow.cs|Tal/SkillChecks.cs|Fertigkeitsspiel|OK FERTIGKEITEN FENSTER ·|SkillChecks
+fertigkeitsspiel|Tal/SkillWindow.cs|Tal/SkillChecks.cs|Fertigkeitsspiel|OK FERTIGKEITEN SPIEL ·|SkillChecks

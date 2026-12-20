@@ -1,13 +1,13 @@
-using Godot;
-using Bloom;
-namespace Tal;
+using Godot;  // ↳ Importiert Godot für GD.Print
+using Bloom;  // ↳ Importiert Bloom für gemeinsame Hilfen des Spiels
+namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
 // Clientprobe der Fertigkeiten und Freischaltungen (BP-056.08, BP-094.07). Sie nimmt die Wege, die ein Spieler in
 // den Reiter hat: Hofbuch, Meldekarte, Hofpost und Hofsuche. Eine Stufe entsteht durch echte eigene Arbeit.
 // Lesen verändert den Hof nicht, und nach dem Laden meldet sich nichts ein zweites Mal.
-public partial class Main
-{
-    IEnumerable<int> SkillChecks(){
+public partial class Main  // ↳ Ergänzt Main um die Proben der Fertigkeiten
+{  // ↳ Beginn von Main
+    IEnumerable<int> SkillChecks(){  // ↳ Fenster, Meldungen, Hofpost, Hofsuche, Speichern und Schaugarten der Fertigkeiten
         phase="Fertigkeiten";  // ↳ Name der Probe in Befunden.
         var primary=Store;int slot=Slot;Store=new(System.IO.Path.Combine(QaDir,"fertigkeiten"));  // ↳ Eigene Spielstände der Probe.
         string[] misfits=Ui.SkillMisfits();  // ↳ Alle Texte des Reiters und der Karten an ihrem Platz.

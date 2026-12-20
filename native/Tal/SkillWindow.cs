@@ -1,12 +1,12 @@
-using Godot;
-using Bloom;
-namespace Tal;
+using Godot;  // ↳ Importiert Godot
+using Bloom;  // ↳ Importiert Bloom für gemeinsame Hilfen des Spiels
+namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
 // Reiter „Fertigkeiten“ der Hofchronik (BP-056.08, BP-094.07). Oben stehen die vier Fächer der Hofleitung mit
 // Stufe, Erfahrung und Tempo, darunter alle Freischaltungen. Eine gewählte Freischaltung zeigt Nutzen,
 // Voraussetzung und den Weg zu ihrem Ort. Die Seite liest nur und verändert den Hof nicht.
-public partial class Hud
-{
+public partial class Hud  // ↳ Ergänzt Hud um den Reiter Fertigkeiten der Hofchronik
+{  // ↳ Beginn von Hud
     const int SkillTab=6;  // ↳ Siebter Reiter der Hofchronik.
     int unlockChoice;  // ↳ Gewählte Zeile der Freischaltungen.
     // Schlüssel der gewählten Freischaltung, für Proben und den Rückweg von einer Meldung.
@@ -17,7 +17,7 @@ public partial class Hud
 
     // Öffnet den Reiter. Genannt werden kann eine Freischaltung über Schlüssel oder Titel oder eine Stufe wie
     // „Gärtnern Stufe 3“. Dann steht die Freischaltung dieser Stufe oder die nächste gesperrte des Fachs im Vordergrund.
-    internal void OpenSkills(string name=""){
+    internal void OpenSkills(string name=""){  // ↳ Öffnet den Reiter und wählt eine Freischaltung über Schlüssel, Titel oder Fach und Stufe
         OpenChronicle(SkillTab);  // ↳ Öffnet Hofbuch und Chronik beim neuen Reiter.
         int pos=Array.FindIndex(SkillBook.Unlocks,u=>u.Key==name||u.Title==name);  // ↳ Sucht zuerst eine Freischaltung mit diesem Namen.
         if(pos<0&&Array.Find(SkillBook.Fields,f=>name.StartsWith(f.Name+" Stufe ",StringComparison.Ordinal)) is {} field){  // ↳ Sonst eine Stufe eines Fachs.
@@ -34,7 +34,7 @@ public partial class Hud
     UnlockState[] unlockRows=[];  // ↳ Alle Freischaltungen in der Reihenfolge des Katalogs.
     string[] skillLevels=[],skillWorks=[],skillPoints=[],skillRates=[],unlockDays=[],unlockHeads=[];  // ↳ Zeilen je Fach und je Freischaltung.
     string skillSince="",unlockCount="";  // ↳ Kopfzeilen der beiden Bereiche.
-    void ReadSkills(){
+    void ReadSkills(){  // ↳ Baut die Texte nur neu, wenn sich Hof, Tag oder Auszeichnungen geändert haben
         var key=(V,V.Revision,F.Day,S.Chronicle?.Honours.Count??0);  // ↳ Arbeit, Tageswechsel und Auszeichnungen ändern die Seite.
         if(skillKey==key)return;  // ↳ Sonst bleiben die gebildeten Texte gültig.
         skillKey=key;  // ↳ Merkt den neuen Stand.
@@ -49,7 +49,7 @@ public partial class Hud
         unlockCount=$"{unlockRows.Count(u=>u.Open)} von {unlockRows.Length} offen";  // ↳ Stand der Freischaltungen.
     }  // ↳ Ende von ReadSkills
 
-    void SkillBoard(){
+    void SkillBoard(){  // ↳ Zeichnet vier Fächer, die Liste der Freischaltungen und die gewählte Freischaltung
         ReadSkills();  // ↳ Bildet die Texte bei Bedarf neu.
         T("Fertigkeiten der Hofleitung",546,208,440,23,Ink,false,true);  // ↳ Titel des Reiters.
         T(skillSince,1002,210,438,16,Green,false,false,true);  // ↳ Beginn der Erfahrung rechts im Kopf.
@@ -91,7 +91,7 @@ public partial class Hud
     }  // ↳ Ende von SkillBoard
 
     // Weg zum Ort einer Freischaltung. Fehlt der Ort auf dem Hof, steht statt des Wegs der Grund.
-    (string Label,Action? Go,string Missing) UnlockPlace(Unlock u){
+    (string Label,Action? Go,string Missing) UnlockPlace(Unlock u){  // ↳ Liefert den Weg zum Ort einer Freischaltung oder den Grund, warum es ihn noch nicht gibt
         switch(u.Path){  // ↳ Je Ort ein bestehendes Fenster.
             case "focus":return ("Schwerpunkte ansehen",()=>ChronicleSection(FocusTab),"");  // ↳ Reiter Schwerpunkte derselben Chronik.
             case "seedbank":return ("Saatgutbank öffnen",()=>OpenSeedBank(),"");  // ↳ Saatgutbank mit ihren Merkmalen.
@@ -111,7 +111,7 @@ public partial class Hud
     }  // ↳ Ende von UnlockPlace
 
     // Texte des Reiters und der Meldekarten, die an ihrem Platz nicht ungekürzt stehen. Die Probe erwartet keine.
-    internal string[] SkillMisfits(){
+    internal string[] SkillMisfits(){  // ↳ Listet Texte, die nicht in ihre Fläche passen, für die Probe
         var misfits=new List<string>();  // ↳ Gesammelte Befunde.
         void Fit(string text,Font font,int size,float width,string where){  // ↳ Misst eine Zeile in ihrer Schrift.
             float w=font.GetStringSize(text,fontSize:size).X;  // ↳ Breite in Pixeln.
