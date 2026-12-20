@@ -28,7 +28,7 @@ label = Lärchenleisten · grams = 3200 · millilitres = 8000 · price = 8.5 · 
 
 **Siehe auch** [Hinterlüftete Holzfassade](modul.md#modul.fassade) · [Nisthilfe für Wildbienen](dekor.md#dekor.nist) · [Starenkasten](dekor.md#dekor.kasten) · [Pergola](dekor.md#dekor.pergola) · [Werkbank](innen.md#innen.bank) · [Sitzbank](innen.md#innen.sitz) · [Kistenregal](innen.md#innen.regal) · [Holzschutzlasur](mittel.md#mittel.lasur) · [Fledermauskasten](modul.md#modul.fledermaus) · [Alpental](region.md#region.alp) · [Nordische Seenplatte](region.md#region.nord) · [Lehmputz](stoff.md#stoff.lehm)
 
-**Belege** [fas](Quellen.md#fas) · Baustelle · Lärchenleisten · native/TalTests/FittingTests.cs · Lärchenholz im Kistenregal
+**Belege** [fas](Quellen.md#fas) · Baustelle · Lärchenleisten · native/TalTests/FittingTests.cs · Kistenregal ein- und ausbauen · Bauteil Lärchenholz
 
 <a id="stoff.stahl"></a>
 ## Verzinktes Stahlblech
@@ -41,12 +41,12 @@ label = Stahlprofile · grams = 3000 · millilitres = 5000 · price = 9.5 · she
 
 **Siehe auch** [Sektionaltor](modul.md#modul.tor) · [Sortiertisch](innen.md#innen.tisch) · [Kistenregal](innen.md#innen.regal) · [Pultdach](modul.md#modul.dach) · [Verzinkte Beetkante](modul.md#modul.beetkante) · [Montageratsche](werk.md#werk.ratsche)
 
-**Belege** [spiel](Quellen.md#spiel) · Baustelle · Stahlprofile · native/TalTests/FittingTests.cs · Verzinktes Stahlblech im Kistenregal
+**Belege** [spiel](Quellen.md#spiel) · Baustelle · Stahlprofile · native/TalTests/FittingTests.cs · Kistenregal ein- und ausbauen · Bauteil Verzinktes Stahlblech
 
 <a id="stoff.stein"></a>
 ## Granit
 
-stoff.stein · Naturstein · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+stoff.stein · Naturstein · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Raue Bruchflächen. Gewicht und unregelmäßige Kanten beim Versetzen berücksichtigen.
 
@@ -54,7 +54,7 @@ label = Sockelstein · grams = 4500 · millilitres = 2100 · price = 6 · shelf 
 
 **Siehe auch** [Trockenmauer](dekor.md#dekor.stein)
 
-**Belege** [spiel](Quellen.md#spiel) · Baustelle · Sockelstein
+**Belege** [spiel](Quellen.md#spiel) · Baustelle · Sockelstein · native/TalTests/HallTests.cs · Eigenbau Hofstand · Bauteil Granit
 
 <a id="stoff.beton"></a>
 ## Ortbeton

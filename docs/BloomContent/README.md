@@ -19,7 +19,7 @@ Eine Karte bezeichnet einen Begriff, eine Sorte, eine Form oder einen Datensatz.
 | [Möbel und Innenausstattung](innen.md) | BP-021 | 1.000–2.000 | 8 | 1 | 1 | 0 |
 | [Forschung](labor.md) | BP-039 | 500–1.000 | 12 | 0 | 0 | 0 |
 | [Betriebsmittel](mittel.md) | BP-048 | offen | 18 | 1 | 1 | 0 |
-| [Gebäudemodule](modul.md) | BP-021 | 500–1.500 | 18 | 5 | 2 | 0 |
+| [Gebäudemodule](modul.md) | BP-021 | 500–1.500 | 18 | 5 | 5 | 0 |
 | [Maschinen und Fahrzeuge](motor.md) | BP-075 | 300–600 | 6 | 0 | 0 | 0 |
 | [Infrastruktur](netz.md) | BP-044 | 300–600 | 23 | 7 | 4 | 0 |
 | [Verpackungen](pack.md) | BP-073 | 200–500 | 8 | 3 | 3 | 0 |
@@ -32,12 +32,12 @@ Eine Karte bezeichnet einen Begriff, eine Sorte, eine Form oder einen Datensatz.
 | [Krankheiten und Schädlinge](schaden.md) | BP-040 | 200–500 | 5 | 0 | 0 | 0 |
 | [Pflanzensorten](sort.md) | BP-034 | 3.000–10.000 | 157 | 9 | 4 | 0 |
 | [Gartenstile](stil.md) | BP-018 | 20–40 | 5 | 0 | 0 | 0 |
-| [Materialien und Oberflächen](stoff.md) | BP-021 | 300–600 | 20 | 3 | 2 | 0 |
+| [Materialien und Oberflächen](stoff.md) | BP-021 | 300–600 | 20 | 3 | 3 | 0 |
 | [Ton und Animation](szene.md) | BP-104 | offen | 4 | 0 | 0 | 0 |
 | [Nutz- und Haustiere](tier.md) | BP-052 | 20–30 | 8 | 3 | 0 | 0 |
 | [Waren und Produkte](ware.md) | BP-063 | 5.000–10.000 | 71 | 61 | 0 | 0 |
 | [Handwerkzeuge und Geräte](werk.md) | BP-023 | 150–300 | 37 | 17 | 0 | 0 |
 | [Wildtiere und Bodenleben](wild.md) | BP-046 | 100–250 | 6 | 0 | 0 | 0 |
-| **Gesamt** | | | 918 | 224 | 24 | 0 |
+| **Gesamt** | | | 918 | 224 | 28 | 0 |
 
 Die Tiersortierung trennt Nutzung und Wildvorkommen. Saatgut, Ware und Anbauprofil zählen getrennt. Das Spiel führt die 231 Namen des Pflanzenauftrags weiter. Sammelbezeichnungen sind keine zusätzlichen Arten. Der Hofatlas lädt bei der Suche keine 3D-Modelle.

@@ -287,8 +287,11 @@ static class HallTests  // ↳ Definiert die Klasse HallTests
         Accept(paid.Finish());Check(!paid.Checkout(paid.QuoteBasket([new("werk.spaten",1)])).Ok,"Keine unnötige Zweitausstattung");  // ↳ Prüft den Erfolg von paid.Finish()
         Console.WriteLine("OK EINZELFAHRT · Spaten 21,50 € + 3,50 € Zustellung, 7 € Rest, Werkzeug erst nach Entladung");  // ↳ Gibt "OK EINZELFAHRT · Spaten 21,50 €… aus
         GardenCentre();  // ↳ Ruft GardenCentre auf
-        foreach(var kind in new[]{"stand","shed","glass","coop","kitchen","pump"})Make(kind);  // ↳ Verarbeitet jedes kind aus new[]{"stand","shed","glass","coop"…
-        Console.WriteLine("OK EIGENBAU · 6 Gebäudetypen · Material, Storno, Umlagern, Teilmontage, Demontage und Inbetriebnahme");  // ↳ Gibt "OK EIGENBAU · 6 Gebäudetypen ·… aus
+        var plans=Valley.Library.Construction.Plans;  // ↳ Alle Gebäudetypen mit Bauphasen aus Bauphasen.json.
+        foreach(var kind in plans.Keys)Make(kind);  // ↳ Baut jeden Gebäudetyp einmal vollständig im Eigenbau.
+        var claimed=Valley.Library.Cards.Values.Where(e=>e.Evidence.StartsWith("native/TalTests/HallTests.cs · Eigenbau ",StringComparison.Ordinal)).ToArray();  // ↳ Baustoffe mit dem Testnachweis dieser Probe.
+        Check(claimed.Length>0&&claimed.All(e=>built.Contains(e.Id)),"Testnachweis ohne Eigenbau");  // ↳ Jeder Beleg verlangt einen Baustoff, den die Probe gekauft und verbaut hat.
+        Console.WriteLine($"OK EIGENBAU · {plans.Count} Gebäudetypen · Material, Storno, Umlagern, Teilmontage, Demontage und Inbetriebnahme · {built.Count} Baustoffe nach Bauphasen verbaut, {claimed.Length} davon mit Testnachweis aus dieser Probe");  // ↳ Meldet Umfang und belegte Baustoffe.
     }  // ↳ Ende von Run
     static void GardenCentre(){  // ↳ Definiert die Aktion GardenCentre
         var v=Valley.Create(263);v.F.Money=5000;  // ↳ Initialisiert v mit Valley.Create(263)
@@ -1902,6 +1905,7 @@ static class HallTests  // ↳ Definiert die Klasse HallTests
         Check(v.ConstructionPlan(v.By(id)!).Step==1&&v.F.Money==32-unit*2&&v.S.Retail!.List.Single()==new BasketLine("pea",1),"Montage und persönliche Liste");  // ↳ Prüft „Montage und persönliche Liste“
         Console.WriteLine("OK MATERIALPLAN · 3.201 Budgets, Centgrenze, Teilkauf, Hauslager, offene Fahrt, Laden und Montage");  // ↳ Gibt "OK MATERIALPLAN · 3.201 Budgets… aus
     }  // ↳ Ende von MaterialChecks
+    static readonly HashSet<string> built=[];  // ↳ Baustoffe, die der Eigenbau gekauft, geliefert und vollständig verbaut hat.
     static void Make(string kind){  // ↳ Definiert die Aktion Make
         var v=Valley.Create(884);int capacity=v.Capacity;  // ↳ Initialisiert v mit Valley.Create(884)
         var plan=new Site(0,kind,new(0,3),0,0);  // ↳ Initialisiert plan mit ein neues Objekt vom Typ Site
@@ -1914,6 +1918,8 @@ static class HallTests  // ↳ Definiert die Klasse HallTests
         var budget=v.PlanMaterials(id,false,0);  // ↳ Initialisiert budget mit v.PlanMaterials(id,false,0)
         Check(budget.Covered==3&&budget.Draft==quote.Cost&&budget.Order.SequenceEqual(rows),"Gesamtbedarf "+kind);  // ↳ Prüft budget.Covered==3&&budget.Draft=…
         Check(quote.Cost==c.Materials&&rows.Length==c.Parts.Length,"Stückliste");  // ↳ Prüft „Stückliste“
+        var counts=Valley.Library.Construction.Plans[kind].Counts;  // ↳ Menge je Baustoff über alle drei Bauphasen.
+        Check(rows.Length==counts.Count&&rows.All(r=>counts.GetValueOrDefault(r.Key)==r.Units),"Stückliste nach Bauphasen "+kind);  // ↳ Jeder Baustoff steht mit seiner vollen Menge auf der Einkaufsliste.
         if(kind=="stand"){  // ↳ Führt den Zweig aus, wenn kind=="stand"
             Walk(v,v.Hall.Service);Accept(v.TakeCart(CartSize.Plattformwagen));  // ↳ Ruft Walk auf
             foreach(var l in rows){Accept(v.FetchItem(l.Key,l.Units));Drain(v);}  // ↳ Verarbeitet jedes l aus rows
@@ -1937,5 +1943,6 @@ static class HallTests  // ↳ Definiert die Klasse HallTests
         int completed=v.F.Day==1?0:v.F.Day;  // ↳ Initialisiert completed mit je nach v.F.Day==1 entweder 0 oder v.F.Day
         Check(v.By(id)==plan with{Id=id,BuiltDay=completed}&&v.F.Money==500-c.Materials&&rows.All(r=>v.InStore(r.Key)==0)&&  // ↳ Prüft v.By(id)==plan with{Id=id…
             (kind!="shed"||v.Capacity==capacity+40),"Fertigstellung "+kind);  // ↳ Ergänzt die Argumente von Check
+        built.UnionWith(rows.Select(r=>r.Key));  // ↳ Alle Baustoffe dieses Gebäudetyps sind gekauft, geliefert und verbaut.
     }  // ↳ Ende von Make
 }  // ↳ Ende von HallTests

@@ -9028,10 +9028,11 @@
             "Datenstruktur vollständig",
             "Simulationslogik integriert",
             "Grafisch umgesetzt",
-            "Spielerisch nutzbar"
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
+          "evidence": "native/TalTests/HallTests.cs · Eigenbau Geräteschuppen · Bauteil Sektionaltor",
           "playable": true,
           "key": "tor"
         },
@@ -9062,10 +9063,11 @@
             "Datenstruktur vollständig",
             "Simulationslogik integriert",
             "Grafisch umgesetzt",
-            "Spielerisch nutzbar"
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
+          "evidence": "native/TalTests/HallTests.cs · Eigenbau Hofstand · Bauteil Pultdach",
           "playable": true,
           "key": "dach"
         },
@@ -9095,10 +9097,11 @@
             "Datenstruktur vollständig",
             "Simulationslogik integriert",
             "Grafisch umgesetzt",
-            "Spielerisch nutzbar"
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
+          "evidence": "native/TalTests/HallTests.cs · Eigenbau Gewächshaus · Bauteil Lüftungsflügel",
           "playable": true,
           "key": "luft"
         },
@@ -9743,7 +9746,7 @@
             "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "native/TalTests/FittingTests.cs · Zonenventil im Regenzisterne",
+          "evidence": "native/TalTests/FittingTests.cs · Regenzisterne ein- und ausbauen · Bauteil Zonenventil",
           "playable": true,
           "key": "ventil"
         },
@@ -16336,7 +16339,7 @@
             "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "native/TalTests/FittingTests.cs · Lärchenholz im Kistenregal",
+          "evidence": "native/TalTests/FittingTests.cs · Kistenregal ein- und ausbauen · Bauteil Lärchenholz",
           "playable": true,
           "key": "holz"
         },
@@ -16370,7 +16373,7 @@
             "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "native/TalTests/FittingTests.cs · Verzinktes Stahlblech im Kistenregal",
+          "evidence": "native/TalTests/FittingTests.cs · Kistenregal ein- und ausbauen · Bauteil Verzinktes Stahlblech",
           "playable": true,
           "key": "stahl"
         },
@@ -16400,10 +16403,11 @@
             "Datenstruktur vollständig",
             "Simulationslogik integriert",
             "Grafisch umgesetzt",
-            "Spielerisch nutzbar"
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
+          "evidence": "native/TalTests/HallTests.cs · Eigenbau Hofstand · Bauteil Granit",
           "playable": true,
           "key": "stein"
         },

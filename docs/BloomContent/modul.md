@@ -22,7 +22,7 @@ label = Rinnenset · grams = 2400 · millilitres = 9600 · price = 12.9 · shelf
 <a id="modul.tor"></a>
 ## Sektionaltor
 
-modul.tor · Erschließung · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+modul.tor · Erschließung · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Breite und lichte Höhe statt Außenmaß für die Durchfahrt prüfen.
 
@@ -30,12 +30,12 @@ label = Torbausatz · grams = 5400 · millilitres = 9300 · price = 14.5 · shel
 
 **Siehe auch** [Verzinktes Stahlblech](stoff.md#stoff.stahl) · [Maschinenhalle](bau.md#bau.halle)
 
-**Belege** [spiel](Quellen.md#spiel) · Baustelle · Torbausatz
+**Belege** [spiel](Quellen.md#spiel) · Baustelle · Torbausatz · native/TalTests/HallTests.cs · Eigenbau Geräteschuppen · Bauteil Sektionaltor
 
 <a id="modul.dach"></a>
 ## Pultdach
 
-modul.dach · Dach · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+modul.dach · Dach · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Neigung und Ausrichtung fließen in Entwässerung und nutzbare Modulfläche ein.
 
@@ -43,12 +43,12 @@ label = Dachpaket · grams = 3100 · millilitres = 9000 · price = 13 · shelf =
 
 **Siehe auch** [Verzinktes Stahlblech](stoff.md#stoff.stahl) · [Solarmodul](netz.md#netz.pv) · [Maschinenhalle](bau.md#bau.halle) · [Bitumenschindel](stoff.md#stoff.schindel)
 
-**Belege** [spiel](Quellen.md#spiel) · Baustelle · Dachpaket
+**Belege** [spiel](Quellen.md#spiel) · Baustelle · Dachpaket · native/TalTests/HallTests.cs · Eigenbau Hofstand · Bauteil Pultdach
 
 <a id="modul.luft"></a>
 ## Lüftungsflügel
 
-modul.luft · Fenster · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+modul.luft · Fenster · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Manuelle Öffnung oder sensorgeführte Lüftung gegen Überwärmung.
 
@@ -56,7 +56,7 @@ label = Fensterfeld · grams = 5200 · millilitres = 9600 · price = 16.5 · she
 
 **Siehe auch** [Bodenfühler](netz.md#netz.fuehler) · [Folientunnel](bau.md#bau.folie) · [Automatischer Fensteröffner](modul.md#modul.fenster)
 
-**Belege** [spiel](Quellen.md#spiel) · Baustelle · Fensterfeld
+**Belege** [spiel](Quellen.md#spiel) · Baustelle · Fensterfeld · native/TalTests/HallTests.cs · Eigenbau Gewächshaus · Bauteil Lüftungsflügel
 
 <a id="modul.fassade"></a>
 ## Hinterlüftete Holzfassade

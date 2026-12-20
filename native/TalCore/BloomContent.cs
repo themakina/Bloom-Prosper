@@ -152,8 +152,14 @@ public sealed class BloomContent  // ↳ Definiert die Klasse BloomContent
             bool site=db.Construction.Plans.Values.Any(r=>r.Steps.Any(s=>s.Parts.ContainsKey(id)));  // ↳ Die Karte ist zugleich Baustoff einer Bauphase, etwa der Faltspeicher der Regenstation.
             Live(card,(site?"Baustelle · ":"")+"Einbau "+hosts+(card.Component is {} part?" · "+part.Label:""),proof==""?"":proof+card.Name+" ein- und ausbauen");  // ↳ Ersetzt die Baustellenangabe einer Teilkarte durch den Einbau, Baustoffe behalten sie.
             if(proof!="")foreach(var key in fit.Parts.Keys)  // ↳ Die verwendeten Bauteile sind in derselben Probe gekauft, gebunden und zurückgelegt.
-                if(key!=id&&db.Cards[key] is {Evidence:""} used){used.Evidence=proof+used.Name+" im "+card.Name;used.Status=[..used.Status,Stages[7]];}  // ↳ Vorhandene Nachweise bleiben unverändert.
+                if(key!=id&&db.Cards[key] is {Evidence:""} used){used.Evidence=proof+card.Name+" ein- und ausbauen · Bauteil "+used.Name;used.Status=[..used.Status,Stages[7]];}  // ↳ Vorhandene Nachweise bleiben unverändert.
         }  // ↳ Ende der Einbauten.
+        if(Candidate==null)foreach(var (kind,plan) in db.Construction.Plans)  // ↳ Der Eigenbau jedes Gebäudetyps kauft, liefert und verbaut alle Baustoffe seiner Bauphasen (BP-021.01, HallTests.Make).
+            foreach(var key in plan.Counts.Keys)  // ↳ Baustoffe in der Reihenfolge der Bauphasen. Der erste Gebäudetyp mit dem Baustoff gibt den Beleg.
+                if(db.Cards[key] is {Evidence:"",Playable:true} part){  // ↳ Belege aus den Einbauten und anderen Proben gehen vor.
+                    part.Evidence="native/TalTests/HallTests.cs · Eigenbau "+Spec.All[kind].Name+" · Bauteil "+part.Name;  // ↳ Probedatei, Gebäudetyp und Baustoff wie bei den Einbauten.
+                    part.Status=[..part.Status,Stages[7]];  // ↳ Ergänzt nur die Stufe „Getestet“.
+                }  // ↳ Ende der Baustoffe eines Bauplans.
         db.index=db.Cards.Values.OrderBy(e=>e.Name,StringComparer.Create(CultureInfo.GetCultureInfo("de-DE"),true)).ToArray();  // ↳ Setzt db.index auf ein Array aus db.Cards.Values.OrderBy(e=>e.Name…
         return db;  // ↳ Liefert db
     }  // ↳ Ende von Load

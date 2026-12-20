@@ -63,7 +63,7 @@ label = Ventilsatz · grams = 1300 · millilitres = 1500 · price = 12 · shelf 
 
 **Siehe auch** [Bodenfühler](netz.md#netz.fuehler) · [Feuchtegeführte Bewässerung](labor.md#labor.regel) · [Tropfschlauch](netz.md#netz.tropf) · [Verbrauchszähler](netz.md#netz.zaehler) · [Weidetränke](netz.md#netz.trog) · [Wasserverteiler](netz.md#netz.verteiler)
 
-**Belege** [spiel](Quellen.md#spiel) · Baustelle · Ventilsatz · native/TalTests/FittingTests.cs · Zonenventil im Regenzisterne
+**Belege** [spiel](Quellen.md#spiel) · Baustelle · Ventilsatz · native/TalTests/FittingTests.cs · Regenzisterne ein- und ausbauen · Bauteil Zonenventil
 
 <a id="netz.fuehler"></a>
 ## Bodenfühler
