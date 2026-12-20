@@ -1694,12 +1694,28 @@
       "supplement": [
         "Wetterstation-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "b06dc29d405517f1322aabfbb50aac55d3368db44a5a4763d6d3ba9f2bfffb6b",
+      "results": "c2c0f04dba3c989bac35890ade1c59fa8199e2792baeb59f5d21790ad012bd1b",
+      "supplement": [
+        "Arbeitstoene-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "b06dc29d405517f1322aabfbb50aac55d3368db44a5a4763d6d3ba9f2bfffb6b",
-  "results": "c2c0f04dba3c989bac35890ade1c59fa8199e2792baeb59f5d21790ad012bd1b",
+  "code": "d42ba1b6def71c72fc7d1fcab25ed1d73c041e19186fa0fcb69ab887ff718219",
+  "results": "3ec82b5af22d2f4f68bd886f547d43eccf93f64e29352b0cb5dc9cedaf8d46bb",
   "supplement": [
-    "Arbeitstoene-Linux.txt"
-  ]
+    "Austrieb-Fallobst-Linux.txt",
+    "Winterruhe-Fallobst-Linux.txt"
+  ],
+  "parallel": {
+    "Winterruhe-Fallobst-Linux.txt": {
+      "platform": "Linux",
+      "code": "41974945c37547e14e130e317c582a28cb458f231a35819b9c151485b1714eb1",
+      "results": "f64b22a5b3c31efd109ad9574a62d3d5fc2988c5ed2484ca761434fb3b9b0760"
+    }
+  }
 }
