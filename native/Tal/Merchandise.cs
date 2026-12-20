@@ -22,9 +22,74 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
     // aisle, cart and dispatch stack. One extra printed face per seed type.
     static Shader? lithography;  // ↳ Legt lithography vom Typ Shader? an
     static readonly HashSet<string> drawings=["tomato","radish","carrot","lettuce","pumpkin","berry","lavender","sunflower"];  // ↳ Initialisiert drawings mit ["tomato","radish","carrot","lettuce"…
+    static readonly Dictionary<string,Texture2D> seedImages=[];  // ↳ Einzel- und Großpackungen teilen sich eine Druckvorlage pro Art.
+    static string SeedDrawing(string key){  // ↳ Zeichnet die Arten ohne vorhandenes Kartenbild in einem gemeinsamen Rahmen von 64 Punkten.
+        static string Paint(string ink,string body)=>$"<path fill='#{ink}' d='{body}'/>";  // ↳ Geschlossene Farbflächen halten Früchte auch in der Regalansicht erkennbar.
+        static string Line(string ink,string marks)=>$"<path fill='none' stroke='#{ink}' stroke-width='2' d='{marks}'/>";  // ↳ Feine Linien ergänzen Blattadern und Fruchtstruktur.
+        static string Peas(int x,int y,int r)=>$"<circle cx='{x}' cy='{y}' r='{r}' fill='#c7df60' stroke='#447334' stroke-width='1.4'/>";  // ↳ Die Körner liegen in der geöffneten Hülse.
+        const string leaf="438052",lime="9bc858",light="e4ed99",dark="235948";  // ↳ Wiederkehrende Druckfarben verbinden die unterschiedlichen Pflanzenbilder.
+        string Leaf(string path)=>Paint(leaf,path);  // ↳ Das mittlere Blattgrün bildet den Grundton der Kräuter.
+        string Vein(string path)=>Line(light,path);  // ↳ Helle Rippen folgen der Form des jeweiligen Blatts.
+        return key switch{  // ↳ Form, Farbe und Anschnitt orientieren sich am Erntegut.
+            "chard"=>Leaf("M30 49Q7 43 11 33Q1 20 16 16Q17 1 32 9Q49 1 50 16Q66 20 52 35Q54 46 30 49Z")+  // ↳ Das gewellte Mangoldblatt umschließt den roten Stiel.
+                Paint("d94b52","M24 58L32 12L35 59Z")+Line("ed8070","M29 36L16 24M32 29L45 16M30 41L48 32"),  // ↳ Rote Seitenadern setzen den Stiel fort.
+            "beet"=>Leaf("M30 27Q1 17 18 6Q29 4 30 27M33 27Q31 4 52 5Q58 18 33 27")+  // ↳ Zwei Blätter wachsen aus dem Rübenkopf.
+                Paint("933055","M28 21C-1 18 9 52 29 53L37 61L35 53C58 48 61 17 34 22Z")+Line("df6b7e","M17 35Q16 27 26 27M31 25L42 11"),  // ↳ Rote Bete läuft in eine feine Wurzel aus.
+            "spinach"=>Leaf("M31 55Q-5 49 13 21Q35 -9 49 17Q57 26 51 31L58 45Q49 54 31 55Z")+  // ↳ Das Spinatblatt hat einen langen Rücken und zwei seitliche Spitzen.
+                Vein("M25 60L37 13M31 35L19 25M33 31L46 23M27 48L15 39M29 44L47 37"),  // ↳ Die helle Mittelrippe führt bis zum Stiel.
+            "kale"=>Paint(dark,"M28 53Q8 58 14 46Q1 45 10 34Q-1 25 14 23Q5 12 25 15Q24 1 36 8Q48 0 49 18Q63 15 53 30Q67 37 51 40Q59 54 35 50Z")+  // ↳ Der Blattrand des Grünkohls ist stark gekraust.
+                Line("88b776","M26 60L38 14M29 46L14 35M31 38L45 31L48 23M34 30L22 21M33 45L47 43"),  // ↳ Verzweigte Stiele verbinden die Blattlappen.
+            "kohlrabi"=>Leaf("M30 40L17 18Q2 25 7 7Q23 3 21 16L33 30L31 14Q21 11 32 3Q42 9 36 16L36 28L45 15Q47 5 60 9Q60 24 48 19L37 40Z")+  // ↳ Die Blattstiele sitzen oben an der Kohlrabiknolle.
+                Paint("9ebb59","M31 24C58 24 57 56 32 57C4 57 6 22 31 24Z")+Vein("M18 39Q18 31 30 29M16 45L19 48"),  // ↳ Helle Knolle mit Ansatz einer Blattnarbe.
+            "pea"=>Leaf("M5 55Q15 6 54 11L60 5L56 17Q50 57 5 55Z")+Paint(lime,"M9 51Q21 20 53 15Q42 45 9 51Z")+  // ↳ Offene Erbsenschote in schräger Lage.
+                Peas(18,43,5)+Peas(28,35,6)+Peas(38,26,6)+Peas(47,19,4)+Vein("M13 52Q46 50 53 23"),  // ↳ Die vier Körner folgen der Hülse.
+            "bean"=>Leaf("M9 54Q31 44 27 19L31 9Q47 48 9 54M24 58Q52 44 34 9L41 12Q65 45 24 58Z")+  // ↳ Zwei lange grüne Bohnen hängen an einem Stiel.
+                Line("82b849","M19 47Q35 37 32 12L23 5M35 52Q55 37 37 13L32 12"),  // ↳ Die Bohnennaht bleibt auf der Außenseite sichtbar.
+            "zucchini"=>Paint("35613a","M13 39Q31 30 43 14L52 21Q43 42 29 55C13 65 3 50 13 39Z")+  // ↳ Zucchini mit schmalem Hals und dickerem Fruchtende.
+                Paint("9ab64c","M40 16L50 9L52 3L59 8L54 14L54 24Z")+Line("90ba5d","M16 48Q29 42 43 23M23 52Q35 45 47 24"),  // ↳ Die längs laufenden Streifen beginnen am Stiel.
+            "basil"=>Leaf("M31 54Q-2 52 6 25Q32 25 31 54M33 39Q35 8 59 18Q62 40 33 39Z")+  // ↳ Basilikum hat gegenständige Blätter.
+                Paint("82bc50","M31 34Q9 20 23 4Q43 11 31 34Z")+Vein("M34 60L31 30L25 14M32 51L14 35M32 38L51 23"),  // ↳ Die junge Spitze öffnet sich über dem Blattpaar.
+            "chive"=>Leaf("M27 59L9 17L32 52L28 7L36 51L53 19L38 59Z")+Line(dark,"M32 59L44 17M34 59L17 26")+  // ↳ Schlanke Schnittlauchröhren stehen im Büschel.
+                Paint("985aaa","M30 18L34 12L34 6L41 7L46 3L49 8L56 9L54 15L58 20L51 23L48 29L41 26L34 27L34 21Z")+Line("e9bad3","M42 10L39 14M49 14L46 19M39 20L42 22"),  // ↳ Der violette Blütenball sitzt auf einem eigenen Stängel.
+            "cucumber"=>Paint("33785a","M7 43Q21 17 46 9C57 4 63 18 54 24L20 55C13 62 2 53 7 43Z")+  // ↳ Abgerundete Gurke mit ungleichmäßigem Rand.
+                Line("9ac760","M12 43Q25 24 47 14M18 47L19 45M24 36L25 34M34 34L35 33M42 24L44 22M49 19L50 19"),  // ↳ Kurze Punkte und Lichtkante zeichnen die Schale.
+            "onion"=>Paint("cb7c36","M24 8Q33 19 14 29C-3 49 30 66 49 51Q65 35 42 23Q33 18 36 6L31 12Z")+  // ↳ Die gelbe Zwiebel trägt einen trockenen Hals.
+                Line("ffe39b","M27 23Q9 40 23 49M32 26Q28 43 32 51M39 25Q54 37 42 50")+Line("9e6138","M31 55L25 60M34 55L36 60"),  // ↳ Bogenlinien kennzeichnen die Schichten.
+            "garlic"=>Paint("ae819c","M24 56Q2 52 8 36Q10 28 24 24L34 4L40 8L35 24Q59 26 57 43Q55 57 24 56Z")+  // ↳ Violette Haut fasst die einzelnen Zehen zusammen.
+                Paint("f5e1be","M17 51Q4 39 25 28Q17 37 17 51M23 52Q21 32 32 27Q44 39 35 54ZM40 52Q46 40 38 29Q62 43 40 52Z"),  // ↳ Drei helle Zehen sind am Knoblauch erkennbar.
+            "lambslettuce"=>Leaf("M32 38C-1 45 -1 19 13 18Q26 16 32 38M32 38C30 4 54 1 57 18Q57 31 32 38M32 38C67 24 65 56 45 51Z")+  // ↳ Die Löffelblätter des Feldsalats bilden eine Rosette.
+                Paint(lime,"M32 38C6 28 21 -3 34 9Q44 19 32 38M32 38C11 31 5 62 24 57Q35 54 32 38Z")+Vein("M19 49L32 38L47 20M32 38L30 18"),  // ↳ Die Blattpaare laufen zum Zentrum.
+            "parsley"=>Leaf("M16 58L28 34L12 31L4 18L13 20L10 9L23 16L29 6L35 20L48 4L48 12L60 9L54 24L41 29L56 31L59 42L50 41L50 50L36 47L31 39L20 60Z")+  // ↳ Die Blattspitzen der Petersilie sind tief eingeschnitten.
+                Vein("M20 56L31 35L48 17M30 36L17 23M33 33L48 40M30 32L28 20"),  // ↳ Vom Hauptstiel gehen drei Blattgruppen aus.
+            "fennel"=>Line("568655","M25 43L19 13L9 9M32 46L37 6M28 26L13 19M34 26L51 10M40 44L48 21L58 18M43 33L54 30")+  // ↳ Feine Fenchelzweige über der Knolle.
+                Paint("b3ca68","M30 58Q3 56 15 36L23 23L29 34L39 24L40 35L51 30Q60 57 30 58Z")+Vein("M26 33Q14 43 28 54M37 32Q41 47 34 54M45 39L40 51"),  // ↳ Die Blattbasen liegen schalenförmig übereinander.
+            "broccoli"=>Paint("94ba56","M25 59L26 42L10 28L17 20L29 33L30 16L39 20L36 37L52 21L54 33L38 46L40 59Z")+  // ↳ Starker verzweigter Brokkolistrunk.
+                Paint(dark,"M18 36Q1 39 6 23Q9 15 16 16Q18 3 35 9Q46 4 48 17Q65 16 58 33Q53 42 43 35Q31 45 18 36Z")+Line("579b54","M11 26Q14 18 21 24M24 16Q30 11 35 16M39 25Q48 18 53 25M23 31Q28 24 33 30"),  // ↳ Einzelne Röschen gliedern den Blütenkopf.
+            "watermelon"=>Leaf("M5 18L59 18Q54 55 31 54Q9 51 5 18Z")+Paint("f7e2a4","M8 18H56Q51 48 31 49Q13 48 8 18Z")+  // ↳ Halbmond mit dunkler Schale und hellem Innenrand.
+                Paint("d94648","M10 18H54Q49 45 31 46Q16 45 10 18Z")+Line("532d37","M19 26L20 29M27 34L28 36M33 25L33 29M40 35L41 32M46 25L45 27"),  // ↳ Dunkle Kerne kennzeichnen das rote Fruchtfleisch.
+            "broadbean"=>Paint("849c46","M7 47Q1 35 16 29Q16 17 29 17Q36 3 53 11L60 6L55 16Q60 30 46 35Q40 49 28 45Q13 60 7 47Z")+  // ↳ Die breite Hülse der Ackerbohne wölbt sich über den Kernen.
+                Paint("d8d98a","M10 40Q18 26 26 37Q30 49 16 48ZM23 27Q33 13 40 26Q41 39 28 34ZM36 17Q50 6 52 20Q54 30 42 26Z")+Line("6b592f","M15 41L19 38M27 29L32 25M42 20L46 17"),  // ↳ Die großen Bohnen tragen dunkle Nabelstreifen.
+            "potato"=>Paint("a46a3e","M26 28C18 2 51 2 55 16C65 34 45 50 26 28Z")+Paint("d39d51","M6 39C10 22 42 14 46 38C54 60 2 66 6 39Z")+  // ↳ Zwei ungleich geformte Kartoffeln mit ockerfarbener Schale.
+                Line("7e4a31","M16 39L18 38M29 46L32 45M35 32L36 34M43 14L46 16M52 22L50 24")+Line("f2cb81","M15 34Q20 27 29 28"),  // ↳ Kleine Augen und helle Schalenkante.
+            "celery"=>Leaf("M24 34L7 28L6 14L14 16L18 8L23 17L27 6L39 4L40 16L52 9L50 18L59 20L53 32L38 36Z")+  // ↳ Das Selleriegrün fächert sich über der Knolle auf.
+                Paint("b7a579","M14 44L19 33L23 34L22 26L31 32L38 27L39 34Q57 37 46 52L42 58L31 54L23 59Z")+Line("f5e1ab","M19 43Q27 37 35 40M28 49L31 48M40 45L43 43"),  // ↳ Helle Rippen und Wurzelansätze an der erdigen Schale.
+            "mint"=>Paint("287b63","M31 35L20 34L23 31L13 30L14 23L7 18L11 8L24 8L23 13L30 14L29 20L36 23ZM35 39L39 25L45 25L47 19L59 18L57 32L53 32L51 41L44 38L39 44Z")+  // ↳ Gezähnte Minzblätter sitzen sich paarweise gegenüber.
+                Paint("65ad67","M31 48L20 53L18 49L8 49L5 37L16 36L17 40L25 39Z")+Vein("M30 57L34 34L15 14M33 41L53 24M31 47L14 42M23 23L23 17"),  // ↳ Die hellen Nerven verbinden Blätter und Spross.
+            _=>""  // ↳ Neue Kulturarten brauchen eine eigene Zeichnung und fallen bei der Sortimentsprüfung auf.
+        };  // ↳ Die Karten der ursprünglichen Kulturen werden separat eingelesen.
+    }  // ↳ Jede Zeichnung gehört eindeutig zu einem Saatgut.
+    static Texture2D SeedImage(string crop){  // ↳ Erzeugt die Druckvorlage nur beim ersten Modell einer Art.
+        if(seedImages.TryGetValue(crop,out var image))return image;  // ↳ Auch nach dem Laden bleibt die bestehende Textur verwendbar.
+        if(drawings.Contains(crop))return seedImages[crop]=GD.Load<Texture2D>($"res://Art/{crop}.webp");  // ↳ Die vorhandenen Kartenbilder bleiben unverändert.
+        var body=SeedDrawing(crop);  // ↳ Die übrigen Arten haben botanische Linienzeichnungen.
+        using var paper=new Image();  // ↳ Gibt die Arbeitsfläche nach dem Hochladen frei.
+        string print="<svg xmlns='http://www.w3.org/2000/svg' width='64' height='64' stroke-linecap='round' stroke-linejoin='round'>"+body+"</svg>";  // ↳ Alle Zeichnungen passen in dieselbe Druckfläche.
+        if(body==""||paper.LoadSvgFromString(print,3)!=Error.Ok)return seedImages[crop]=GD.Load<Texture2D>("res://Art/seed.webp");  // ↳ Ein neuer, noch ungezeichneter Artikel bleibt benutzbar, die Sortimentsprobe meldet den Ersatz.
+        paper.FixAlphaEdges();paper.GenerateMipmaps();  // ↳ Erhält farbige Ränder auch bei der Verkleinerung im Regal.
+        return seedImages[crop]=ImageTexture.CreateFromImage(paper);  // ↳ Teilt dieselbe Auflösung mit der vergrößerten Produktansicht.
+    }  // ↳ Die Druckvorlage ist unabhängig vom jeweiligen Bestand.
     static void PrintPacket(ArrayMesh mesh,string crop)  // ↳ Definiert die Aktion PrintPacket
     {  // ↳ Beginn von PrintPacket
-        if(!drawings.Contains(crop))return;  // ↳ Beendet den Aufruf, falls !drawings.Contains(crop)
         lithography??=new Shader{Code="""
             shader_type spatial;
             render_mode diffuse_burley;
@@ -41,7 +106,7 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
             }
             """};  // ↳ Ende von Anfangswerte
         var art=new ShaderMaterial{Shader=lithography,ResourceName="Saatbild "+crop};  // ↳ Initialisiert art mit ein neues Objekt vom Typ ShaderMaterial
-        art.SetShaderParameter("motif",GD.Load<Texture2D>($"res://Art/{crop}.webp"));  // ↳ Ruft art.SetShaderParameter auf
+        art.SetShaderParameter("motif",SeedImage(crop));  // ↳ Alle Saatpackungen zeigen das passende Bild in der bedruckten Vorderfläche.
         var front=new Batch();  // ↳ Initialisiert front mit ein neues Objekt vom Typ Batch
         front.Add(new(-.082f,.199f,.004f),Z,new(0,0),Colors.White);  // ↳ Ergänzt new(-.082f,.199f,.004f) in front
         front.Add(new(.082f,.199f,.004f),Z,new(1,0),Colors.White);  // ↳ Ergänzt new(.082f,.199f,.004f) in front
@@ -137,25 +202,13 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
             Box(0,.015f,.003f,.176f,.023f,.005f,tint,Coat.Linen);  // ↳ Ruft Box auf
             // A folded seal, two registration bars and a hanging slot.
             Box(0,.259f,.005f,.036f,.009f,.004f,graphite,Coat.Linen);  // ↳ Ruft Box auf
-            for(int j=0;j<3;j++)  // ↳ Wiederholt den Schritt, solange j<3
-                Box(-.013f*j,.229f+.012f*j,.005f,.115f-.026f*j,.0043f,.002f,paper,Coat.Linen);  // ↳ Ruft Box auf
-            if(drawings.Contains(key))return;  // ↳ Beendet den Aufruf, falls drawings.Contains(key)
-            // Draw the varietal vignette as coloured faces in the pack surface.
-            var mid=new Vector3(0,.116f,.006f);  // ↳ Initialisiert mid mit ein neues Objekt vom Typ Vector3
-            for(int k=0;k<12;k++){  // ↳ Wiederholt den Schritt, solange k<12
-                float a=Mathf.Tau*k/12,b=Mathf.Tau*(k+1)/12;  // ↳ Legt a, b vom Typ float an
-                float R(float z)=>key switch{  // ↳ Definiert die lokale Funktion R
-                    "sunflower" or "chive"=>.049f+.016f*Cos(6*z),  // ↳ Für "sunflower" or "chive" gilt .049f+.016f*Cos(6*z)
-                    "carrot" or "berry" or "radish"=>.049f+.011f*Sin(z),  // ↳ Für "carrot" or "berry" or… gilt .049f+.011f*Sin(z)
-                    "bean" or "pea" or "zucchini"=>.045f+.021f*Sin(2*z),  // ↳ Für "bean" or "pea" or… gilt .045f+.021f*Sin(2*z)
-                    _=>.054f+.004f*Sin(4*z)};  // ↳ Für _ gilt .054f+.004f*Sin(4*z)
-                Panel(Coat.Linen,Tone(tint,.88f+.19f*Sin(a)),Z,mid,  // ↳ Ruft Panel auf
-                    mid+(X*Cos(a)+Y*Sin(a))*R(a),mid+(X*Cos(b)+Y*Sin(b))*R(b));  // ↳ Übergibt mid+(X*Cos(a)+Y*Sin(a))*R(a)
-            }  // ↳ Ende von Zählschleife
-            Panel(Coat.Linen,new("518340"),Z,new(-.014f,.159f,.008f),new(.046f,.196f,.008f),new(.036f,.168f,.008f));  // ↳ Ruft Panel auf
-            Panel(Coat.Linen,new("80a94b"),Z,new(.013f,.16f,.009f),new(-.025f,.193f,.009f),new(-.041f,.189f,.009f));  // ↳ Ruft Panel auf
-            if(key=="sunflower")Turn(mid,mid+Z*.004f,.031f,.031f,old,Coat.Linen,9);  // ↳ Ruft Turn auf, falls key=="sunflower"
-
+            if(bulk){  // ↳ Auf der breiten Packung steht ein Korn für jede der sechs enthaltenen Portionen.
+                for(int j=0;j<6;j++){  // ↳ Der Abstand lässt die Anzahl auch aus der Nähe abzählen.
+                    var seed=new Vector3((j-2.5f)*.023f,.231f,.005f);  // ↳ Legt die Körner in die grüne Kopfleiste.
+                    Turn(seed,seed+Z*.002f,.0075f,.0075f,paper,Coat.Linen,8);  // ↳ Das helle Zeichen hebt sich von der dunklen Banderole ab.
+                }  // ↳ Das Pflanzenbild darunter bleibt vollständig frei.
+            }else for(int j=0;j<3;j++)  // ↳ Bei der Einzelportion bleibt die bisherige Schriftleiste erhalten.
+                Box(-.013f*j,.229f+.012f*j,.005f,.115f-.026f*j,.0043f,.002f,paper,Coat.Linen);  // ↳ Die Linien laufen zur Aufhängung hin schmaler zu.
         }  // ↳ Ende von Packet
 
         void Jar(string name)  // ↳ Definiert die Aktion Jar
