@@ -313,7 +313,7 @@ public sealed partial class Valley{  // ↳ Nutzt dieselbe Kasse wie die Hauslas
                 var home=table with{Chairs=restored};  // ↳ Den bisher freien Platz am Tisch vor der Übernahme prüfen.
                 if(S.Sites.Any(x=>x.Kind=="parasol"&&x.Id!=current&&x.ParasolHits(home)))return No("Ein anderer Schirm ragt über den Tisch. Versetze ihn zuerst.");  // ↳ Das bisherige eigene Dach verschwindet beim Umsetzen.
             }  // ↳ Ende der Rückkehrprüfung.
-            if(VaseFoldBlock(table,restored) is {} vase)return No(vase);  // ↳ Tisch und gefalteter Schirm dürfen sich beim Zurückstellen nicht über der Vase treffen.
+            if((parasol||number==ChairFinish.Table)&&VaseFoldBlock(table,restored) is {} vase)return No(vase);  // ↳ Tisch und gefalteter Schirm dürfen sich beim Zurückstellen nicht über der Vase treffen.
             if(ChairDeck.Block(table,restored) is {} reason)return No(reason);  // ↳ Auch nach einer Drehung der Terrasse den Antritt prüfen.
             return Yes(number>=ChairFinish.Table?"Zurück auf die Terrasse":"Zurück an den Tisch");  // ↳ Die Terrasse hält die ursprüngliche Grundfläche frei.
         }  // ↳ Ende der Rückgabeprüfung.
