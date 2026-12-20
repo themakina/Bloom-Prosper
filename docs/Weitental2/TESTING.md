@@ -1,5 +1,19 @@
 # 1.4.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Sortenwunsch am Gasthaus
+
+[Spielcode 0682dff3cf8a](https://github.com/themakina/Bloom-Prosper/commit/0682dff3cf8ad08e5b04044f5e8eb81974fff476ffad950b3cc3afd0dd66d7b5) · [Prüfstand dfe061b02a73](https://github.com/themakina/Bloom-Prosper/commit/dfe061b02a73be5fb938219c67d24f4627113ea75606c8deb75feb4856477b42) · [Vollständiger Lauf unter Linux](Tests31/Sortenwunsch-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Sortenwunsch-Linux.txt 'Wiederanbau für das Gasthaus, Chargenbindung und Korbprüfung unter Linux. Persönliche Abnahme offen.' --wege --enterprise --preiswege --preisschutz --regeln --tal-betrieb --tal-rueckwege --logik-personal
+```
+
+**Eine Erbse im Folgejahr.** Die [Kernprobe](../../native/TalTests/ShowTests.cs) sät die in „Talgold“ umbenannte „Talperle“ erneut aus und erntet sie. Bei sieben Tagen je Saison zählt eine bezahlte Abgabe an Tag 42 noch für den Wunsch, an Tag 43 bleibt sie ein gewöhnlicher Verkauf. Eine zu knappe Käuferkasse oder eine überschrittene Buchungsgrenze lässt den Wunsch offen. Nach Laden bleiben beide ursprünglichen Liefertage und der Name auf der Speisekarte erhalten.
+
+**Chargenwechsel.** Beim Abgleich von BP-115.03 und BP-066.07 erhielt die falsche Linie bei absichtlich vertauschten Chargendaten einen Liefertag. Der Preis von 10,83 € unterschied die Erbsen nicht. Die Gegenprobe ändert bei gleicher Kennung und gleichem Preis nur die Sorte. Die alte Vorschau ist danach unwirksam. Vor und nach dem Beladen hält die Fahrt an, eine bereits geladene Erbse kommt zurück. Das Laden des widersprüchlichen Stands wird abgelehnt. Alte Ladescheine ohne Sortenangaben bleiben gültig. Ein gemeinsames Entfernen aller Sortenangaben ist von diesem Altformat nicht zu unterscheiden.
+
+**Spielprobe.** Bei 120 % Schrift vom Gericht zur freien Erbse wechseln. Mit zwei Chargen nur beim betroffenen Posten vor der gefährdeten Lieferfrist warnen. Ladeschein prüfen, manuell versenden und erneut laden. Der Wunsch ist nach einer bezahlten Erbse erfüllt. Die persönliche Kontrolle am Zielgerät steht aus.
+
 ## Wetter nach Welt-Seed
 
 [Spielcode 889065fd090f](https://github.com/themakina/Bloom-Prosper/commit/889065fd090f073e2c69c82012d949d37b0aa045696cac53867eac8833219285) · [Prüfstand a8db00aceace](https://github.com/themakina/Bloom-Prosper/commit/a8db00aceace1c37ba4e261d1ab8149c25d4ab17b503a8032065e238145f13d3) · [Vollständiger Lauf unter Linux](Tests31/Weltwetter-Linux.txt)

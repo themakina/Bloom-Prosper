@@ -927,3 +927,6 @@ terminbindung|TalCore/Deals.cs|TalTests/PriceGuard.cs|Abholbindung|OK TERMINBIND
 ersttermin3d|Tal/VillageMarket.cs|Tal/EnterpriseChecks.cs|Abholwahl|OK ERSTTERMIN 3D ·|DealFirstChecks
 wetterfolge|Core/Cultivation.cs|TalTests/ChainTests.cs|Weltwetterkern|OK WETTERFOLGE ·|WeatherSequence
 wetterwahl|Tal/Windows.cs|Tal/StartChecks.cs|Weltwetterspiel|OK WETTERWAHL 3D ·|SeedWeatherChecks
+sortenwunsch|TalCore/VillageShow.cs|TalTests/ShowTests.cs|Sortenwunschkern|OK SORTENWUNSCH ·|RepeatOrder
+sortenwunsch3d|Tal/ChronicleWindow.cs|Tal/ShowChecks.cs|Sortenwunschspiel|OK SORTENWUNSCH 3D ·|ShowChecks
+linienwechsel|TalCore/Freight.cs|TalTests/ShowTests.cs|Linienbeleg|OK LINIENWECHSEL ·|LineSwitch

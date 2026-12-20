@@ -1638,12 +1638,20 @@
       "supplement": [
         "Abholbeginn-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "889065fd090f073e2c69c82012d949d37b0aa045696cac53867eac8833219285",
+      "results": "a8db00aceace1c37ba4e261d1ab8149c25d4ab17b503a8032065e238145f13d3",
+      "supplement": [
+        "Weltwetter-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "889065fd090f073e2c69c82012d949d37b0aa045696cac53867eac8833219285",
-  "results": "a8db00aceace1c37ba4e261d1ab8149c25d4ab17b503a8032065e238145f13d3",
+  "code": "0682dff3cf8ad08e5b04044f5e8eb81974fff476ffad950b3cc3afd0dd66d7b5",
+  "results": "dfe061b02a73be5fb938219c67d24f4627113ea75606c8deb75feb4856477b42",
   "supplement": [
-    "Weltwetter-Linux.txt"
+    "Sortenwunsch-Linux.txt"
   ]
 }
