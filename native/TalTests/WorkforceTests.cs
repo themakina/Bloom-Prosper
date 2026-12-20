@@ -19,8 +19,8 @@ static class WorkforceTests  // ↳ Definiert die Klasse WorkforceTests
     }  // ↳ Ende von Until
     static void Clock(Valley v,int minute)=>Until(v,()=>v.F.Minutes>=minute,"Uhrzeit "+minute);  // ↳ Clock liefert Until(v,()=>v.F.Minutes>=minute,"Uhrzeit "…
     static decimal Wages(Valley v)=>v.F.Log.Expense.GetValueOrDefault("Löhne");  // ↳ Wages liefert v.F.Log.Expense.GetValueOrDefault("Löhne")
-    static Valley Farm(int beds=6,bool dry=true){  // ↳ Definiert Farm mit Rückgabetyp Valley
-        var v=Valley.Create(263);  // ↳ Initialisiert v mit Valley.Create(263)
+    static Valley Farm(int beds=6,bool dry=true,uint seed=263){  // ↳ Definiert Farm mit Rückgabetyp Valley
+        var v=Valley.Create(seed);  // ↳ Die gleiche Hofanlage auch unter verschiedenen Weltzahlen vergleichen.
         v.F.Seeds["radish"]=40;  // ↳ Setzt v.F.Seeds["radish"] auf 40
         for(int i=0;i<beds;i++)Accept(v.Order("hoe",new(2*(i%6),4*(i/6))));  // ↳ Wiederholt den Schritt, solange i<beds
         Drain(v);  // ↳ Ruft Drain mit v auf
@@ -1524,6 +1524,64 @@ static class WorkforceTests  // ↳ Definiert die Klasse WorkforceTests
             "eigene Stufe Sofort für Gießen geht bei Tomke der Stufe des Hofs vor, wieder wie der Hof auf Wunsch · ungültige Stufen abgelehnt");  // ↳ Ergänzt die Argumente von Console.WriteLine
     }  // ↳ Ende von Ranks
 
+    static void FirstShiftProof(){  // ↳ Ein gemeinsamer Zeitschritt kann zwei Dienstbeginne enthalten.
+        var farm=Farm(1);  // ↳ Zwei Aushilfen sollen an einem Tag starten.
+        int minute=(int)Math.Ceiling(farm.F.Minutes/5)*5+5;  // ↳ Zwischen den Schichten liegen fünf Minuten.
+        foreach(string key in new[]{"tomke","enno"}){  // ↳ Die erste Schicht beginnt vor der zweiten.
+            Accept(farm.Engage(key,Contract.Aushilfe));Accept(farm.SetDuties(key,0,false));  // ↳ Keine Ernte darf die Chronik zwischenzeitlich auslösen.
+            Accept(farm.BookShift(key,farm.F.Day,minute,120));minute+=5;  // ↳ Beide Löhne werden erst bei Dienstbeginn fällig.
+        }  // ↳ Ende der Schichtplanung.
+        decimal? spent=null;  // ↳ Die gesamte Auszahlung beider Schichten vergleichen.
+        foreach(double dt in new[]{600d,1d,1d/15,1d/60}){  // ↳ Auch beide Schichten in einem Sprung antreten lassen.
+            var v=Reload(farm);  // ↳ Beide Schichten sind noch vorgemerkt.
+            for(double left=(minute-v.F.Minutes)/Valley.ClockRate;left>1e-8;){double span=Math.Min(left,dt);v.Advance(span);left-=span;}  // ↳ Bis fünf Minuten nach dem zweiten Dienstbeginn vorrücken.
+            spent??=Wages(v);  // ↳ Die erste Schrittlänge dient als Vergleich.
+            Check(v.Payroll.Count==2&&spent>0&&Wages(v)==spent&&v.F.Money==farm.F.Money-spent,"Beide Löhne beim Dienstantritt");  // ↳ Jeder Lohn ist genau einmal bezahlt.
+            Check(v.Annals.Honours.SingleOrDefault(h=>h.Id=="schicht_1") is {Proof:1,Day:1},"Erste Schicht vor zweitem Dienstbeginn");  // ↳ Der zweite Dienstbeginn darf den ersten Beleg nicht verändern.
+        }  // ↳ Ende des Vergleichs am selben Kalendertag.
+    }  // ↳ Ende der Probe zum Ehrungszeitpunkt.
+    static void SharedHomeWage(){  // ↳ Bei einer gemeinsamen Rückfahrt darf kein Cent doppelt auf zwei Ernten landen.
+        int odd=0;  // ↳ Mindestens eine Fahrt muss einen unteilbaren Restcent aufweisen.
+        foreach(string key in new[]{"enno","tomke"})foreach(bool backwards in new[]{false,true}){  // ↳ Unterschiedliche Stundenlöhne und Heimwege abdecken.
+            var start=Farm(2,seed:key=="enno"?263u:67u);Ripen(start);  // ↳ Zwei echte Radieschenbeete in einer Ladung zum Haus bringen.
+            Accept(start.Engage(key,Contract.Aushilfe));Accept(start.SetDuties(key,0,false));  // ↳ Nur die beiden ausgewählten Ernten erledigen lassen.
+            Accept(start.BookShift(key,start.F.Day,300,120));Until(start,()=>start.Employee(key)!.OnDuty,"Sammelfahrt im Dienst");  // ↳ Die Schicht bezahlt den Lohn einmalig.
+            foreach(var bed in start.F.Tiles.OrderBy(t=>backwards?-t.Id:t.Id))Accept(start.AssignStaff(key,"harvest",bed.Id));  // ↳ Die Reihenfolge bestimmt den letzten Abholort.
+            decimal[]? wages=null;  // ↳ Die gesamten Lohnanteile beider Chargen nach der Heimfahrt vergleichen.
+            foreach(double step in new[]{1d/60,1d/15,1,60}){  // ↳ Ein einziger Zeitaufruf kann beide Ernten enthalten.
+                var shift=Reload(start);  // ↳ Die gleiche begonnene Schicht mit offenen Aufträgen laden.
+                for(double left=60;left>1e-8;){double span=Math.Min(step,left);shift.Advance(span);left-=span;}  // ↳ Eine Stunde in unterschiedlichen Schritten verfolgen.
+                var first=shift.Annals.Honours.SingleOrDefault(h=>h.Id=="ernte_1");  // ↳ Direkt nach Ablauf der Stunde prüfen, ohne einen weiteren Zeitschritt.
+                Check(first is {Proof:1}&&first.Day==start.F.Day,$"Erste Ernte {key}, Schritt {step}, Beleg {first}");  // ↳ Auch im langen Schritt muss die erste Ernte den ersten Punkt auslösen.
+                decimal[] costs=shift.Books.Lots.OrderBy(x=>x.Key).Select(x=>x.Value.Parts.GetValueOrDefault(Valley.LabourPart)).ToArray();  // ↳ Ernte und Rückweg je Charge einbeziehen.
+                wages??=costs;Check(costs.Length==2&&costs.All(x=>x>0)&&costs.SequenceEqual(wages),"Lohn je Charge unabhängig vom Takt");  // ↳ Beide Chargen müssen ihren genauen Arbeitslohn tragen.
+                Check(Reload(shift).Annals.Honours.Single(h=>h.Id=="ernte_1")==first,"Erste Ernte bleibt einmalig");  // ↳ Der gespeicherte Beleg bleibt erhalten.
+            }  // ↳ Ende des gemeinsamen Vergleichs von Chronik und Arbeitslohn.
+            decimal[]? reference=null;  // ↳ Die Centbeträge unter drei Schrittlängen vergleichen.
+            foreach(double dt in new[]{.37,1d/15,1d/60}){  // ↳ Einen groben und zwei übliche Bildtakte verwenden.
+                var v=Reload(start);Worker Person()=>v.Employee(key)!;  // ↳ Bei jedem Laden die aktuelle Arbeitskraft ermitteln.
+                for(int i=0;i<6000&&Person().Body.Jobs.FirstOrDefault()?.Tool!="deliver";i++)v.Advance(dt);  // ↳ Bis zum echten Rücktransport arbeiten.
+                Check(v.LoadUnits(Person())==2&&Person().Load?.Count==2,"Zwei Chargen auf dem Weg zum Haus");  // ↳ Eine einzelne Charge würde den Rundungsfall nicht prüfen.
+                if(dt<.3)v=Reload(v);  // ↳ Den Transport auch unterwegs speichern und fortsetzen.
+                var load=Person().Load!.ToArray();double before=Person().Busy;decimal cash=v.F.Money;  // ↳ Nur den Rückweg vom letzten Beet bis zum Haus messen.
+                decimal Labour(int id)=>v.Books.Lots[id].Parts.GetValueOrDefault(Valley.LabourPart);  // ↳ Vom bestehenden Erntelohn jeder Charge ausgehen.
+                var paid=load.Select(Labour).ToArray();decimal unused=v.Earnings(1).IdleLabour;  // ↳ Den noch nicht zugerechneten Schichtlohn festhalten.
+                for(int i=0;i<6000&&Person().Load!=null;i++)v.Advance(dt);  // ↳ Den Transport ohne weitere Aufträge beenden.
+                decimal amount=Euro.Round(Person().Rate*Decimals.From(Person().Busy-before)/60m);  // ↳ Die tatsächlich gearbeiteten Minuten einmal auf Cent runden.
+                decimal[] split=load.Select((id,i)=>Labour(id)-paid[i]).ToArray();  // ↳ Den Zugang in beiden Chargen getrennt nachrechnen.
+                Check(amount>0&&split.Sum()==amount&&Math.Abs(split[0]-split[1])<=.01m,$"Rückfahrt {key}, umgekehrt {backwards}, Lohn {amount}, verteilt {split[0]} und {split[1]}");  // ↳ Nur ein ungerader Cent darf die Chargen unterscheiden.
+                Check(Person().Load==null&&v.F.Money==cash&&v.Payroll.Count==1&&v.Earnings(1).IdleLabour==unused-amount,"Einmaliger Lohn und Leerlauf nach Rückfahrt");  // ↳ Die Verteilung ist keine zweite Auszahlung.
+                reference??=split;Check(split.SequenceEqual(reference),"Lohnanteile nach Laden und Bildwechsel");  // ↳ Keine Schwankung durch andere Zeitschritte dulden.
+                decimal stored=load.Sum(Labour);  // ↳ Beide Chargen tragen den Lohn ihrer vollständigen Arbeitskette.
+                Check(v.ProductResultOf("radish",1)?.StoredLabour==stored,"Lohn vor dem Tageswechsel");  // ↳ Für die neue Hofbuchzeile gelten die unveränderten Chargen.
+                Accept(v.Finish());v=Reload(v);  // ↳ Den Dienst ohne weitere Aufgaben abschließen und am Folgetag laden.
+                Check(v.Earnings(1).IdleLabour==0&&v.Earnings(2).IdleLabour==unused-amount&&v.ProductResultOf("radish",1)?.StoredLabour==stored,"Vortagslohn im Bestand, kein zweiter Schichtlohn");  // ↳ Die Tagesfilter dürfen die Buchung weder verschieben noch wiederholen.
+                if(amount*100%2!=0)odd++;  // ↳ Den Rundungsfall explizit zählen.
+            }  // ↳ Ende des Taktvergleichs.
+        }  // ↳ Ende der verschiedenen Schichten.
+        Check(odd>0,"Ungerader Cent beim Laden fehlt");  // ↳ Beim Ändern der Laufzeiten eine aussagekräftige Probe erhalten.
+        Console.WriteLine("OK SAMMELLOHN · zwei Chargen, zwei Schichten, beide Heimwege, vier Bildtakte, erste Ernte, einmalige Centverteilung und Laden");  // ↳ Die Kontrolle separat im Nachweis aufführen.
+    }  // ↳ Ende der Bestands- und Lohnprobe.
     static void WorkFrames(){  // ↳ BP-024.06 · Vergleicht dieselbe Bewässerung vom Schichtbeginn bis nach Dienstende.
         var farm=Farm(3);  // ↳ Drei trockene Beete erfordern mehrere Wege mit der Kanne.
         int start=(int)Math.Ceiling(farm.F.Minutes/5)*5+5;  // ↳ Wählt eine freie Schicht in wenigen Spielminuten.
@@ -1706,6 +1764,8 @@ static class WorkforceTests  // ↳ Definiert die Klasse WorkforceTests
         Console.WriteLine($"OK PFLEGEVERGLEICH · Welt 263 · Tag 1 · 5 Gaben, 19 von 20 l, 1 Beet gejätet · Spielminuten ab 08 Uhr einzeln {hand:F2}, Morgenrunde {round:F2}, Personal {team:F2} · Lohn 0 / 0 / 22,32 € · Kanne, Laden und beide Schichtenden");  // ↳ Berichtet Messwerte ohne Schluss auf den Bedienaufwand.
     }  // ↳ Ende des Pflegevergleichs.
     public static void Run(){  // ↳ Definiert die Aktion Run
+        FirstShiftProof();  // ↳ Den Beleg der ersten Schicht unabhängig von der Bildrate prüfen.
+        SharedHomeWage();  // ↳ Gemeinsame Arbeitszeit im Lager vor den übrigen Schichtproben prüfen.
         StudyReservations();  // ↳ Prüft die Teilübergabe vor dem Start eines Beetvergleichs.
         CareComparison();  // ↳ Vergleicht denselben Saatbestand von Hand, in der Morgenrunde und mit zwei Aushilfen.
         CutHandover();  // ↳ Prüft die Übernahme eines Rückschnitts.
