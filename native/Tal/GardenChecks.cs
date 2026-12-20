@@ -147,7 +147,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         var door=World.GlassDoor(glass.Id);  // ↳ Initialisiert door mit World.GlassDoor(glass.Id)
         var house=door.GetParent<MeshInstance3D>();  // ↳ Initialisiert house mit door.GetParent<MeshInstance3D>()
         List<Vector3> faces=[];  // ↳ Initialisiert faces mit []
-        foreach(var part in house.GetChildren().OfType<MeshInstance3D>().Prepend(house)){  // ↳ Verarbeitet jedes part aus house.GetChildren().OfType<MeshInstance3D>…
+        foreach(var part in house.GetChildren().OfType<MeshInstance3D>().Where(p=>p.Visible).Prepend(house)){  // ↳ Nur sichtbare Bauteile verdecken, ein eingezogenes Gewebe nicht.
             for(int i=0;i<part.Mesh.GetSurfaceCount();i++){  // ↳ Wiederholt den Schritt, solange i<part.Mesh.GetSurfaceCount()
                 if(part.Mesh.SurfaceGetMaterial(i)?.ResourceName=="Klarglas")continue;  // ↳ Wechselt zum nächsten Durchlauf, falls part.Mesh.SurfaceGetMaterial(i)?…
                 using var arrays=part.Mesh.SurfaceGetArrays(i);  // ↳ Initialisiert arrays mit part.Mesh.SurfaceGetArrays(i)
@@ -221,22 +221,21 @@ public partial class Main  // ↳ Definiert die Klasse Main
         GD.Print("OK REGENRINNE · zwei Ausläufe in 24 Drehungen, Pause, Nachlauf und Versiegen");  // ↳ Gibt "OK REGENRINNE · zwei Ausläufe… aus
         var vent=World.Vent(glass.Id);  // ↳ Initialisiert vent mit World.Vent(glass.Id)
         float actual=vent.Angle;  // ↳ Initialisiert actual mit vent.Angle
-        var sun=SunPosition.At(V.F.Season,V.F.Date,V.F.Options.Length,(int)V.F.Minutes/60f);  // ↳ Initialisiert sun mit SunPosition.At(V.F.Season,V.F.Date,V.F…
-        Must(Mathf.IsEqualApprox(actual,Architecture.RoofVent.Opening(V.ClimateAt(glass).Temperature,sun.Height,V.F.Weather)),  // ↳ Prüft „Dachflügel an Standort und Uhrzeit“
-            "Dachflügel an Standort und Uhrzeit");  // ↳ Übergibt "Dachflügel an Standort und Uhrzeit"
-        Must(Architecture.RoofVent.Opening(35,.9f,"rain")==0&&Architecture.RoofVent.Opening(35,.9f,"snow")==0&&  // ↳ Prüft „Geschlossenes Dach bei Niederschlag, nachts und im Kalten“
-            Architecture.RoofVent.Opening(35,-.1f,"sun")==0&&Architecture.RoofVent.Opening(14,.46f,"sun")==0,  // ↳ Verknüpft die Teilausdrücke mit ==
-            "Geschlossenes Dach bei Niederschlag, nachts und im Kalten");  // ↳ Übergibt "Geschlossenes Dach bei Niederschlag,…
+        // Der Flügel zeigt die Lüftung aus dem Spielstand (BP-045.06): ohne Eintrag geschlossen, von Hand ganz offen.
+        Must(Mathf.IsEqualApprox(actual,Architecture.RoofVent.Opening(V.GlassOpening(glass.Id))),"Dachflügel nach der Lüftung im Spielstand");  // ↳ Bild und Kern stimmen überein.
+        Must(Architecture.RoofVent.Opening(0)==0&&Architecture.RoofVent.Opening(-1)==0&&  // ↳ Zu und fremde Werte unter null bleiben zu.
+            Architecture.RoofVent.Opening(2)==Architecture.RoofVent.Lift&&Architecture.RoofVent.Opening(1)==Architecture.RoofVent.Lift,  // ↳ Ganz offen ist der bisherige Hub.
+            "Geschlossener und ganz offener Flügel");  // ↳ Grenzen der Stellung.
         float last=-1;  // ↳ Initialisiert last mit -1
         for(int i=0;i<12;i++){  // ↳ Wiederholt den Schritt, solange i<12
-            vent.Pose(Architecture.RoofVent.Opening(20+i,.66f,"sun"));  // ↳ Ruft vent.Pose auf
+            vent.Pose(Architecture.RoofVent.Opening(i/11f));  // ↳ Zwölf Stellungen von zu bis ganz offen.
             Must(vent.End.DistanceTo(vent.Tip)<.0001f&&vent.Tip.Y>last&&  // ↳ Prüft vent.End.DistanceTo(vent.Tip)<…
                 Math.Abs(vent.Elbow.DistanceTo(vent.Base)-.393f)<.0001f,"Gelenke der Dachlüftung "+i);  // ↳ Verknüpft die Teilausdrücke mit <
             last=vent.Tip.Y;  // ↳ Setzt last auf vent.Tip.Y
         }  // ↳ Ende von Zählschleife
         Must(vent.Tip.Y-vent.Base.Y>.55f,"Hub Dachflügel");  // ↳ Prüft „Hub Dachflügel“
         vent.Pose(actual);  // ↳ Ruft vent.Pose mit actual auf
-        GD.Print("OK DACHFLÜGEL · Standorttemperatur, Sonnenhöhe, Niederschlag und zwölf Scherenstellungen");  // ↳ Gibt "OK DACHFLÜGEL ·… aus
+        GD.Print("OK DACHFLÜGEL · Lüftung aus dem Spielstand, zu und ganz offen, zwölf Scherenstellungen");  // ↳ Meldet Bild und Stellung des Flügels.
         GD.Print("OK REGENDACH · 24 Drehungen, First und beide Traufen, freier Vorplatz");  // ↳ Gibt "OK REGENDACH · 24 Drehungen,… aus
     }  // ↳ Ende von RoofChecks
 

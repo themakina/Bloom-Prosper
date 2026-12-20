@@ -780,6 +780,10 @@ EVIDENCE.update(Bestaeubungskern="Etiketten, Nachreife, Saatposten je Frucht, Bl
 LOG.update(Wetterstationkern="Wetterstation-Linux", Wetterstationspiel="Wetterstation-Linux")  # ↳ Beide Belege gehören zum Lauf der Wetterstation.
 PROBE_TYPES.update(Wetterstationkern="Kern", Wetterstationspiel="Spiel")  # ↳ Trennt Ansage, Messung und Buchung von der Bedienprobe.
 EVIDENCE.update(Wetterstationkern="Talprognose, Kauf, Messung, Umstellen, Laden und Gegenproben im Linux-Kern", Wetterstationspiel="Hofübersicht, Fenster, Kauf, Standortwahl, Talbote und Hofsuche im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang beider Prüfarten.
+# BP-045.06, BP-045.07, BP-045.01: Fensteröffner und Schattiergewebe im Gewächshaus. Kern und Spiel stammen aus demselben Linux-Lauf.
+LOG.update(Glaslueftungkern="Glaslueftung-Linux", Glaslueftungspiel="Glaslueftung-Linux")  # ↳ Beide Belege gehören zum Lauf mit Lüftung und Gewebe.
+PROBE_TYPES.update(Glaslueftungkern="Kern", Glaslueftungspiel="Spiel")  # ↳ Trennt Tagesverlauf, Buchung und Laden von der Bedienprobe.
+EVIDENCE.update(Glaslueftungkern="Tagesverlauf, Kauf, Vorschau, Nachtkälte, Reihenlicht, Jahreszeitvergleich und Speicherteile im Linux-Kern", Glaslueftungspiel="Rechtsklickmenü, Kauf, Dachflügel, Gewebebahn und Laden im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang beider Prüfarten.
 
 # BP-047.06, 047.09, 047.10 und 047.11: Teichpflege. Kern und Teichfenster stammen aus demselben vollständigen Linux-Lauf.
 LOG.update(Teichdosis="Teichpflege-Linux", Teichluft="Teichpflege-Linux", Teicheis="Teichpflege-Linux", Teichlaub="Teichpflege-Linux", Teichpflegespiel="Teichpflege-Linux")  # ↳ Alle fünf Belege gehören zum Lauf der Teichpflege.
@@ -810,6 +814,11 @@ LOG.update(Obstruhekern="Obstwinter-Linux", Obstruhespiel="Obstwinter-Linux", Fa
 PROBE_TYPES.update(Obstruhekern="Kern", Obstruhespiel="Spiel", Fallobstkern="Kern", Fallobstspiel="Spiel")  # ↳ Trennt Rechnung und Speicherstand von der Bedienprobe.
 EVIDENCE.update(Obstruhekern="Kältestunden, Ende der Ruhe und Austrieb zweier Winter, spätester Austrieb, Laden und unzulässige Stände im Linux-Kern", Obstruhespiel="Kronenkarte gleich dem Kern, Standortfenster und Laden im Linux-Client ohne Bildausgabe",  # ↳ Nennt den Umfang der Prüfarten zur Winterruhe.
                 Fallobstkern="Fallen, Faulen, Auflesen, Sichten, Küche, Rollsammler, Laden und unzulässige Stände im Linux-Kern", Fallobstspiel="Liegendes Obst im Baummodell, Standortfenster, Weltmenü an Baum und Haus und Laden im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang der Prüfarten zum Fallobst.
+
+# BP-103.15: Bodentemperatur in Saattiefe. Kern und Saatplan stammen aus demselben vollständigen Linux-Lauf.
+LOG.update(Saattiefekern="Saattiefe-Linux", Saattiefespiel="Saattiefe-Linux")  # ↳ Beide Belege gehören zum Lauf der Bodentemperatur.
+PROBE_TYPES.update(Saattiefekern="Kern", Saattiefespiel="Spiel")  # ↳ Trennt Bodenwelle, Messung und Kälte von der Bedienprobe.
+EVIDENCE.update(Saattiefekern="Keimwerte, Bodenwelle, Messung, Saatplan, Kälte nach der Aussaat, Laden und Gegenproben im Linux-Kern", Saattiefespiel="Weltmenü, Saatplan mit Messen, Warnung an der Freigabe und Aussaat trotz Warnung im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang beider Prüfarten.
 
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}

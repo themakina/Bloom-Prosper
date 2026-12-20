@@ -1766,12 +1766,28 @@
       "supplement": [
         "Capsicum-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "d4deecc848ea222c0877ef3571fbe8677bc5b38ee9e76ba1ffea15ac372ba003",
+      "results": "150fc070d86c5ff0ebea308ca47f7fdb7acc7c9b7d8d45f05298cb84ad0617bd",
+      "supplement": [
+        "Obstwinter-Linux.txt"
+      ]
+    },
+    {
+      "platform": "Linux",
+      "code": "7af65533c7dc800c0580866c66a555fe2cbb0115278d9ac5e8127d629d8b2b7c",
+      "results": "c731a7de2474079258da9d992d3c0e014230cbf80827587500ef00a881b4751b",
+      "supplement": [
+        "Saattiefe-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "d4deecc848ea222c0877ef3571fbe8677bc5b38ee9e76ba1ffea15ac372ba003",
-  "results": "150fc070d86c5ff0ebea308ca47f7fdb7acc7c9b7d8d45f05298cb84ad0617bd",
+  "code": "c715b35de89ee278a7c4971d8b08f275d5f62187c8c4e00fc8ca08e814353759",
+  "results": "05202ffb9863e71a956839156684f19702aed2081bbafb18bc0f8b510173704c",
   "supplement": [
-    "Obstwinter-Linux.txt"
+    "Glaslueftung-Linux.txt"
   ]
 }

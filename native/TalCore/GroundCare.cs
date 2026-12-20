@@ -5,7 +5,7 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
 public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 {  // ↳ Beginn von Valley
-    internal static bool GardenWork(string tool)=>tool is "mow" or "prune" or "nurse" or "uproot" or "dandelion"||WindfallWork(tool);  // ↳ Pflege, Wildsalat und Fallobst belegen jeweils einen eigenen Arbeitsgang.
+    internal static bool GardenWork(string tool)=>tool is "mow" or "prune" or "nurse" or "uproot" or "dandelion" or "soil_probe"||WindfallWork(tool);  // ↳ Pflege, Wildsalat, Bodenmessung und Fallobst belegen jeweils einen eigenen Arbeitsgang.
 
     public bool DandelionAt(Cell c)=>c.Inside&&F.Season!=3&&F.Weather!="snow"&&  // ↳ Im Winter und bei Schneefall ist kein Wildsalat verfügbar.
         Wind.Noise(S.Seed,c.X,c.Z,120)<1f/32&&FloraAt(c) is {Height:>72,Flowers:>46,Shrubs:<10}&&  // ↳ Die feste Streuung für FL-120 verwendet dieselbe Blüten- und Nachwuchsgrenze wie die Wiese.
@@ -22,6 +22,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     public Result CanTend(string tool,Cell p)  // ↳ Definiert CanTend mit Rückgabetyp Result
     {  // ↳ Beginn von CanTend
         if(!p.Inside||Land(p)?.Owner!=0)return No("Auf dem eigenen Grundstück arbeiten.");  // ↳ Meldet die Ablehnung „Auf dem eigenen Grundstück arbeiten.“, falls !p.Inside||Land(p)?.Owner!=0
+        if(tool=="soil_probe")return SoilProbeBlock(p);  // ↳ Bodenmessung nur an einem freien eigenen Beet (BP-103.15).
         if(WindfallWork(tool))return WindfallReady(tool,p);  // ↳ Fallobst am eigenen Obstbaum auflesen oder am Haus sichten.
         if(tool=="dandelion"){  // ↳ Vor der Auswahl auch die Erreichbarkeit und laufende Arbeiten prüfen.
             if(Player.Jobs.Count!=0||Trip?.Actor==0)return No("Zuerst den laufenden Auftrag abschließen.");  // ↳ Keine zweite Pflückrunde auf Vorrat.
@@ -152,6 +153,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     internal bool ValidGardenWork(TaskOrder j)  // ↳ Definiert ValidGardenWork mit Rückgabetyp bool
     {  // ↳ Beginn von ValidGardenWork
         if(j.Tool=="dandelion")return j==new TaskOrder("dandelion",j.Goal)&&WildSalad(j.Goal).Ok&&Map.Free(j.Goal);  // ↳ Nur ein reiner Pflückauftrag an einer vorhandenen Pflanze ist gültig.
+        if(j.Tool=="soil_probe")return By(j.Id) is {} probe&&ValidSoilProbe(j,probe);  // ↳ Messung nur an einem weiterhin freien eigenen Beet.
         if(j.Tool=="mow")return j==new TaskOrder("mow",j.Goal)&&j.Goal.Inside&&Land(j.Goal)?.Owner==0&&Map.Free(j.Goal);  // ↳ Liefert j==new TaskOrder("mow",j.Goal)&&j.Goal…, falls j.Tool=="mow"
         if(By(j.Id) is not {Owner:0} b)return false;  // ↳ Liefert false, falls By(j.Id) is not {Owner:0} b
         if(j.Tool=="uproot")return b.Grows&&F.Find(j.Id) is {Crop.Length:>0} plant&&  // ↳ Liefert b.Grows&&F.Find(j.Id) is {Crop.Length:>0}…, falls j.Tool=="uproot"
@@ -175,6 +177,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 
     Result FinishGardenWork(TaskOrder j)  // ↳ Definiert FinishGardenWork mit Rückgabetyp Result
     {  // ↳ Beginn von FinishGardenWork
+        if(j.Tool=="soil_probe")return FinishSoilProbe(j);  // ↳ Misst bei Ankunft, das Beet wird dort erneut geprüft.
         if(WindfallWork(j.Tool))return FinishWindfall(j);  // ↳ Fallobst prüft und bucht selbst.
         if(j.Tool=="dandelion"){  // ↳ Bei Ankunft kann sich der Bestand seit der Vorschau geändert haben.
             var ready=WildSalad(j.Goal);if(!ready.Ok)return ready;  // ↳ Erst nach erneuter Prüfung wird die Pflanze genutzt.

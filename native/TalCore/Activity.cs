@@ -97,6 +97,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         "tie"=>4/ClockRate,"vase_fetch" or "vase_set" or "vase_collect" or "vase_return"=>1/ClockRate,"collect_goods"=>1.35,"receive_goods"=>1.05,"draw_well"=>2.8,"draw_tank"=>2.3,"purify"=>6.0,"water_sample"=>3.1,"empty_can"=>1.2,  // ↳ Für "collect_goods" gilt 1.35
         "blend"=>3.8,"sift"=>2.5,"packrun"=>1.4,"handout"=>1.8,"unload" or "recall"=>1.15,  // ↳ Für "blend" gilt 3.8
         "dandelion"=>1.25,  // ↳ Das Pflücken dauert so lange wie ein einfacher Erntegang.
+        "soil_probe"=>3/ClockRate,  // ↳ Thermometer stecken und ablesen dauert drei Spielminuten (BP-103.15).
         "uproot"=>2.3,"mow"=>3.3,"prune"=>3.8,"nurse"=>2.6,"save_seed"=>2.35,"cross"=>3.4,"sit"=>PauseMinutes/ClockRate,  // ↳ Für "uproot" gilt 2.3
         GatherWork=>2.4,SortWork=>1.6,  // ↳ Fallobst auflesen dauert fast so lange wie Pflücken, das Sichten am Haus kürzer (BP-034.13).
         "return" or "deliver"=>1.05,"load"=>1.15,"cook"=>3.25,"jar"=>1.3,"hen_feed"=>1.45,"hen_water"=>1.65,"hen_care"=>2,"hen_breed"=>1.6,"hen_collect"=>1.5,  // ↳ Für "return" or "deliver" gilt 1.05
@@ -111,6 +112,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         "water_sample"=>"Wasser prüfen","empty_can"=>"Kanne leeren",  // ↳ Für "water_sample" gilt "Wasser prüfen"
         "blend"=>"Kompost ansetzen","sift"=>"Kompost sieben","packrun"=>"Ladung abholen","unload"=>"Ware einlagern","handout"=>"Dorfrunde","recall"=>"Rücktransport",  // ↳ Für "blend" gilt "Kompost ansetzen"
         "dandelion"=>"Löwenzahn pflücken und essen",  // ↳ Benennt die unmittelbare Verwendung als Wildsalat.
+        "soil_probe"=>"Bodentemperatur messen",  // ↳ Messung in Saattiefe am Beet.
         "uproot"=>"Pflanzen entfernen","mow"=>"Mähen","prune"=>"Krone schneiden","nurse"=>"Pflanzen pflegen","save_seed"=>"Saatgut gewinnen","cross"=>"Blüten kreuzen",  // ↳ Für "uproot" gilt "Pflanzen entfernen"
         GatherWork=>"Fallobst auflesen",SortWork=>"Fallobst sichten",  // ↳ Zwei getrennte Arbeitsgänge am Baum und am Haus.
         "rest"=>"Ausruhen","drink"=>"Wasser trinken","meal"=>"Mahlzeit","snack"=>"Eigene Ernte essen","sit"=>"Pause machen",  // ↳ Für "rest" gilt "Ausruhen"
@@ -181,6 +183,12 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 var salad=CanTend(tool,at);if(!salad.Ok)return salad;  // ↳ Prüft Weg, Hunger, Besitz, Bewuchs und laufende Arbeit.
                 jobs.Add(new(tool,at));  // ↳ Ein Einzelauftrag ohne Artikel, Menge oder Kosten genügt.
                 return Yes(Label(tool)+" vorgemerkt");  // ↳ Die Blätter bleiben bis zur tatsächlichen Ankunft stehen.
+            case "soil_probe":  // ↳ Messung in der Saattiefe der gewählten Kultur an einem freien Beet (BP-103.15).
+                if(jobs.Count!=0)return No("Für die Messung zuerst den laufenden Auftrag abschließen.");  // ↳ Ein eigener Arbeitsgang wie die Pflege.
+                if(SeedDepth.Of(key) is not {} depth)return No("Wähle zuerst eine Saat. Die Saattiefe hängt von der Kultur ab.");  // ↳ Ohne Kultur keine Tiefe.
+                if(!depth.Chilling)return No($"{Content.Goods[key].Name} verträgt kühlen Boden. Keine Messung nötig.");  // ↳ Gemessen wird nur für Wärmekeimer.
+                var probe=CanTend(tool,at);if(!probe.Ok)return probe;  // ↳ Freies eigenes Beet mit Zugang.
+                job=new(tool,obj!.Door,obj.Id,key,depth.Depth);break;  // ↳ Hält Kultur und Tiefe im Auftrag fest.
             case "mow":case "prune":case "nurse":case "uproot":  // ↳ Behandelt den Wert "mow"
                 if(jobs.Count!=0)return No("Für die Pflanzenpflege zuerst den laufenden Auftrag abschließen.");  // ↳ Ruft No auf, falls jobs.Count!=0
                 var care=CanTend(tool,at);  // ↳ Initialisiert care mit CanTend(tool,at)

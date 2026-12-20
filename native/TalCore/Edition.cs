@@ -18,8 +18,9 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             foreach(string s in news) yield return s.StartsWith("Wetter · ",StringComparison.Ordinal)?WeatherLine("Wetter"):s.Replace("Münzen","€");  // ↳ Ersetzt nur die Wetterzeile, alle anderen Meldungen bleiben.
         }  // ↳ Ende von Alternativzweig
     }  // ↳ Ende von Edition
-    // Wetter mit Talprognose in ganzen Grad: für heute die Ansage vom Vorabend, für morgen die heutige Ansage.
-    string WeatherLine(string today)=>$"{today} · {Content.Weather[F.Weather]} {ForecastToday} °C   /   Morgen · {Content.Weather[F.Forecast]} {ForecastTomorrow} °C";  // ↳ Zeile des Talboten.
+    // Wetter mit Talprognose in ganzen Grad: für heute die Ansage vom Vorabend, für morgen die heutige Ansage. Zwischen
+    // Zahl und Einheit steht ein geschütztes Leerzeichen, damit der Umbruch im Talboten „21“ nicht von „°C“ trennt.
+    string WeatherLine(string today)=>$"{today} · {Content.Weather[F.Weather]} {ForecastToday}\u00A0°C   /   Morgen · {Content.Weather[F.Forecast]} {ForecastTomorrow}\u00A0°C";  // ↳ Zeile des Talboten, Grad und Zahl bleiben zusammen.
     public (string Text,int Site,string Menu) FarmAdvice(){  // ↳ Definiert FarmAdvice mit Rückgabetyp (string Text,int Site,string Menu)
         if(CreditWarning(true) is {} warning)return (warning+" Öffne die Hofkasse für deinen Ratenplan und Alternativen.",0,"finance");  // ↳ Liefert (warning+" Öffne die Hofkasse für deinen…, falls CreditWarning(true) is {} warning
         if(PendingPurchase is {Carrier:-1,Leg:CargoLeg.Back} back)return ($"{back.Total()-back.Delivered} Stück warten im Hauslager auf den Weg zurück zum Fachmarkt. Starte die Fahrt an der Ausgabe oder beende die Rückgabe.",Market.Id,"info");  // ↳ Liefert ($"{back.Total()-back.Delivered} Stück…, falls PendingPurchase is {Carrier:-1…

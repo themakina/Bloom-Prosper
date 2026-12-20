@@ -7,7 +7,7 @@ Die Spieltipps gelten für [Windows 1.5.0.0](https://github.com/themakina/Bloom-
 | Dein Ziel | Direkt zum Thema |
 | --- | --- |
 | Erst einmal umsehen | [Marktviertel in Entwicklung](#das-marktviertel-erkunden) · [Rundgang im Schaugarten](#den-sommergarten-erkunden) · [Kamera](#bedienung-und-kamera) · [Ton und Musik](#ton-und-musik) |
-| Den Garten pflegen | [Beetarten](#welches-beet-passt-zu-meinem-hof) · [Pflanzen und Wasser](#pflanzen-und-wasser) · [Eigene Sorten](#wie-züchte-ich-eine-eigene-sorte) · [Sorten im Hofatlas](#welche-sorten-kann-ich-anbauen) · [Trockenperioden](#was-tun-wenn-es-lange-nicht-regnet) · [Dauerregen](#was-tun-wenn-es-tagelang-regnet) · [Spätfrost](#was-tun-bei-frost-im-frühling) · [Hitze](#was-tun-bei-hitze-im-sommer) · [Starkregen und Hagel](#was-tun-bei-starkregen-und-hagel) · [Temperatur für morgen](#wie-warm-wird-es-morgen) · [Obst und Küche](#obstwiese-und-einkochküche) · [Austrieb nach dem Winter](#wann-treiben-meine-obstbäume-aus) · [Fallobst](#was-mache-ich-mit-fallobst) |
+| Den Garten pflegen | [Beetarten](#welches-beet-passt-zu-meinem-hof) · [Pflanzen und Wasser](#pflanzen-und-wasser) · [Eigene Sorten](#wie-züchte-ich-eine-eigene-sorte) · [Sorten im Hofatlas](#welche-sorten-kann-ich-anbauen) · [Trockenperioden](#was-tun-wenn-es-lange-nicht-regnet) · [Dauerregen](#was-tun-wenn-es-tagelang-regnet) · [Spätfrost](#was-tun-bei-frost-im-frühling) · [Hitze](#was-tun-bei-hitze-im-sommer) · [Starkregen und Hagel](#was-tun-bei-starkregen-und-hagel) · [Temperatur für morgen](#wie-warm-wird-es-morgen) · [Boden vor der Aussaat](#wann-ist-der-boden-warm-genug-für-tomaten) · [Obst und Küche](#obstwiese-und-einkochküche) · [Austrieb nach dem Winter](#wann-treiben-meine-obstbäume-aus) · [Fallobst](#was-mache-ich-mit-fallobst) |
 | Tiere halten | [Hühner](#hühner-versorgen) · [Stall ausstatten](#stall-ausstatten) · [Stallarbeit abgeben](#stallarbeit-abgeben) · [Angeln und Fischzucht](#angeln-und-fische-züchten) · [Teichpflege](#wie-pflege-ich-den-teich) |
 | Den Hof ausbauen | [Beete und Wege](#beete-und-wege-gestalten) · [Gebäude](#bauen-und-material-einkaufen) · [Gelände](#gelände-verändern) |
 | Ware bewegen | [Fachmarkt](#einkauf-und-lieferung) · [Routen](#gartenarbeit-planen) · [Lager und Kühlung](#ernte-lagern-und-kühlen) |
@@ -553,7 +553,19 @@ So kommst du gut durch die Hitze:
 - **Schatten nutzen.** Hohe Nachbarn und Bäume kühlen ein Beet um bis zu 2 Grad. Kulturen mit kühlem Anspruch wie Kopfsalat und Spinat stehen im Sommer am besten dort.
 - **Feuchte Lagen wählen.** Senken und die Nähe zum Teich trocknen langsamer aus. Bei Regen staut ein Beet in einer Senke dafür eine Stufe früher Wasser. Mehr dazu unter [Wo trocknet der Boden zuerst?](#wo-trocknet-der-boden-zuerst)
 - **Kühlung einplanen.** An heißen Tagen braucht jede Kühlzelle je Grad über 25 °C 5 % mehr Strom, bei 30 °C ein Viertel mehr. Der Kühlraum nennt den Zuschlag. Ein Solardach deckt an sonnigen Tagen einen Teil, ein zu knappes Tageslimit stoppt die Kühlung in der Nacht.
-- **Gewächshaus im Blick behalten.** Unter Glas ist es mehrere Grad wärmer als draußen. Das Feld **Hitzelast der Kulturen** nennt die Beete unter Glas eigens.
+- **Gewächshaus im Blick behalten.** Unter Glas ist es mehrere Grad wärmer als draußen. Das Feld **Hitzelast der Kulturen** nennt die Beete unter Glas eigens. Ein offenes Dachfenster und ein Schattiergewebe halten das Haus kühler, siehe [Das Gewächshaus lüften und beschatten](#das-gewächshaus-lüften-und-beschatten).
+
+### Das Gewächshaus lüften und beschatten
+
+> **In Entwicklung auf main** · Klicke mit der rechten Maustaste auf dein Gewächshaus. Nach den Beetarbeiten stehen dort die Handgriffe für Dachfenster und Schattierung. Jede Zeile nennt vorher ihre Wirkung, meist die Wärme heute am Nachmittag unter Glas. Die Figur geht zur Tür und stellt um. Öffnen, Schließen und Ausziehen kosten nichts.
+>
+> **Dachfenster öffnen** stellt den Flügel im Dach ganz auf. Am Nachmittag bleibt es dann einige Grad kühler, und die Luft unter Glas wird trockener. **Dachfenster schließen** hält die Wärme wieder im Haus. Bleibt das Fenster über den Abend offen, kommt die Nachtkälte herein. In einer Frostnacht leiden empfindliche Kulturen wie Basilikum dann auch unter Glas. Schließe das Fenster deshalb vor kalten Nächten.
+>
+> **Fensteröffner einbauen · 46,00 €** rüstet einen Öffner mit Wachszylinder nach, der ohne Strom arbeitet. Ab etwa 17 °C im Haus öffnet er den Flügel, bei 26 °C steht der Flügel ganz offen. Kühlt es ab, schließt er langsamer, als er geöffnet hat. Vor dem Kauf nennt die Zeile die Wärme heute am Nachmittag ohne und mit Öffner und an wie vielen erfassten Tagen die Kultur im Haus unter Hitze litt. Mit eingebautem Öffner hält **Dachfenster verriegeln** den Flügel zu, etwa vor einer kalten Nacht. **Fensteröffner entriegeln** lässt ihn wieder arbeiten.
+>
+> **Schattiergewebe anbringen · 24,00 €** hängt eine eingezogene Bahn in einer Kassette unter das Dach. **Schattierung halb ausziehen** überspannt die hintere Hälfte der Reihen, **Schattierung ganz ausziehen** alle Reihen. Überspannte Reihen erhalten nur halb so viel Licht, und das ganze Haus bleibt etwas kühler. Die übrigen Reihen behalten das volle Licht. **Schattierung einziehen** gibt allen Reihen das Licht zurück.
+>
+> Öffner und Gewebe kaufst du einzeln. Beide stehen danach unter **Anlagen** in der [Betriebsrechnung](#was-verdient-der-hof). Stellung und Bahn bleiben beim Speichern und Laden erhalten.
 
 ## Was tun bei Starkregen und Hagel?
 
@@ -591,6 +603,14 @@ Der **Talbote** nennt neben dem Wetter die Tagestemperatur für heute und morgen
 Mit **Hier aufstellen · 58,00 €** kaufst du eine eigene Station am Landhaus. Mit **Vorige** und **Nächste** wählst du vorher ein eigenes Beet, das Gewächshaus oder einen eigenen Obstbaum. **Zeigen** führt die Kamera dorthin. Jeden Abend misst die Station die Tagestemperatur an ihrem Standort und schreibt die Ansage vom Vorabend daneben, etwa **angesagt 12 °C, gemessen 9 °C, 3 °C Unterschreitung**. Ein Eintrag bleibt so stehen, auch wenn sich das Wetter später ändert. Ab drei Messungen nennt das Fenster, wie warm es morgen an deinem Standort etwa wird.
 
 **Hierher umstellen** kostet nichts. Die alten Einträge behalten ihren Standort, der neue Ort beginnt eine eigene Rückschau. Verschwindet das Beet, steht die Station am nächsten Abend wieder am Landhaus. So erkennst du kühle und warme Lagen deines Hofs, bevor du dort empfindliche Kulturen pflanzt.
+
+## Wann ist der Boden warm genug für Tomaten?
+
+> **In Entwicklung nach Windows 1.4.0.0** · Tomaten, Kürbis, Sonnenblumen, Buschbohnen, Zucchini, Basilikum, Gurken und Wassermelonen keimen nur in warmem Boden. Im Frühling ist die Luft am Nachmittag oft schon mild, während die Erde in Saattiefe nach Sonnenaufgang noch kalt ist. Wähle ein freies Beet, dann **Saatgut wählen** und **Bedarf & Einkauf**. Der Saatplan nennt die Saattiefe und die Keimgrenze, bei Tomaten etwa **1 cm tief · keimt ab 10 °C**.
+>
+> Mit **Messen** neben dieser Zeile oder per Rechtsklick aufs freie Beet und **Bodentemperatur messen** geht deine Figur zum Beet und misst in Saattiefe. Das dauert drei Minuten. Danach zeigt der Saatplan den Messwert mit Uhrzeit, darunter das Tagesmittel und die Oberfläche um 14 Uhr. Liegt der Wert unter der Keimgrenze, warnt er: **Unter 10 °C: Die Saat bekäme Kälte.** Am verlässlichsten ist eine Messung am Morgen vor 9 Uhr, denn kurz nach Sonnenaufgang ist der Boden am kältesten. Ein späterer Wert über der Grenze gibt die Aussaat nicht frei.
+>
+> Säst du trotzdem, bekommt die Saat in der ersten Nacht **Kälte** wie in einer kalten Frühlingsnacht, auch wenn der Nachmittag warm war. Radieschen, Salat, Erbsen und andere kühle Kulturen keimen auch in kaltem Boden, für sie nennt der Saatplan nur Tiefe und Keimgrenze. Im Gewächshaus keimt die Saat geschützt.
 
 ## Obstwiese und Einkochküche
 

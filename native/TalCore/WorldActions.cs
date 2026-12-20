@@ -125,6 +125,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(b.Owner==0){  // ↳ Führt den Zweig aus, wenn b.Owner==0
             if(b.Grows&&F.Find(b.Id) is {} bed){  // ↳ Führt den Zweig aus, wenn b.Grows&&F.Find(b.Id) is {} bed
                 foreach(var handle in BedHandles(b,bed,seed,density))yield return handle;  // ↳ Verarbeitet jedes handle aus BedHandles(b,bed,seed,density)
+                if(b.Kind=="glass")foreach(var handle in GlassHandles(b))yield return handle;  // ↳ Danach Lüftung, Fensteröffner und Schattierung (BP-045.06/07).
             }else if(b.Kind=="apple"&&Fruit(b.Id) is {} tree){  // ↳ Ende von Bedingung b.Grows&&F.Find(b.Id) is {} bed
                 yield return new("pick",Label("pick"),()=>Order("pick",b.At),()=>$"+{tree.Fruit} {FruitOn(tree).Plural}"){  // ↳ Gibt new("pick",Label("pick"),()=>Order("pick"… als nächsten Wert aus
                     Guard=()=>tree.Fruit>0?Room(tree.Fruit):null,Lead=true};  // ↳ Setzt Guard auf ()=>tree.Fruit>0?Room(tree.Fruit):null
@@ -191,6 +192,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                     ()=>(pattern.Plants==1?"1 Platz":$"{pattern.Plants} Plätze")+$" · reif nach {good.Days} Tagen"){  // ↳ Übergibt ()=>(pattern.Plants==1?"1…
                     Needs=source.Line>0?$"{pattern.Portions} × {source.Name}":$"{pattern.Portions} × Saat",Lead=true};  // ↳ Setzt Needs auf je nach source.Line>0 entweder $"{pattern… oder $"{pattern…
             }  // ↳ Ende von Bedingung Content.Crop(seed)&&Planting…
+            if(b.Kind=="bed"&&SoilProbeCrop(b.Id,seed) is {} probe)  // ↳ Freilandbeet mit gewählter oder geplanter Kultur (BP-103.15).
+                yield return new("soil_probe",Label("soil_probe"),()=>Order("soil_probe",b.At,probe.Crop),()=>SoilProbeEffect(b.Id,probe));  // ↳ Misst in der Saattiefe dieser Kultur.
             yield break;  // ↳ Beendet die Folge
         }  // ↳ Ende von Bedingung bed.Crop==""
         string name=Content.Goods[bed.Crop].Name;  // ↳ Initialisiert name mit Content.Goods[bed.Crop].Name
