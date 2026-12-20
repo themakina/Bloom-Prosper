@@ -335,6 +335,7 @@ starkregen31|TalCore/DownpourSpell.cs|TalTests/DownpourTests.cs|Kettenkern|OK ST
 wetterstation31|TalCore/WeatherStation.cs|TalTests/StationTests.cs|Wetterstationkern|OK WETTERSTATION ·|Run
 wetterstationspiel31|Tal/SkyPanel.cs|Tal/SkyChecks.cs|Wetterstationspiel|OK WETTERSTATION FENSTER ·|SkyChecks
 winterruhe31|TalCore/TreeRest.cs|TalTests/TreeRestTests.cs|Obstruhekern|OK WINTERRUHE ·|Winters
+waldaustrieb31|TalCore/TreeRest.cs|TalTests/TreeRestTests.cs|Obstruhekern|OK WALDAUSTRIEB ·|Winters
 winterruhestand31|TalCore/TreeRest.cs|TalTests/TreeRestTests.cs|Obstruhekern|OK WINTERRUHE STAND ·|Store
 austriebskarte31|Tal/LeafoutMap.cs|Tal/LeafoutChecks.cs|Obstruhespiel|OK AUSTRIEBSKARTE ·|LeafoutChecks
 fallobst31|TalCore/Windfall.cs|TalTests/WindfallTests.cs|Fallobstkern|OK FALLOBST ·|Example

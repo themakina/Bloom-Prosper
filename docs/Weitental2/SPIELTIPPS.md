@@ -623,6 +623,8 @@ Wähle in der Einkochküche unten **Abfüllen**. Dort kaufst du einmal für den 
 > Jede Art braucht unterschiedlich viel Kälte: Apfel 1.200 Kältestunden, Zwetschge 800, Aprikose 700, Pfirsich 650, Quitte 300 und Granatapfel 200. Aprikose und Pfirsich treiben meist zuerst aus, Quitte und Granatapfel zuletzt, weil sie danach viel Wärme brauchen. Ein milder, bewölkter Winter bringt mehr Kältestunden als ein Winter mit Dauerfrost. Nach einem Schneewinter treibt dein Apfel darum später aus. Spätestens am ersten Sommermorgen treibt jeder Baum aus.
 >
 > Öffne **Vegetation** und klicke links auf deinen Obstbaum. Unter **Bewuchs und Boden** stehen die Kältestunden, das Ende der Ruhe, der Austrieb und der Vergleich mit dem vorigen Winter. Blüten erfrieren nur an Bäumen, die schon ausgetrieben haben, ruhende Knospen sind frosthart. [Was tun bei Frost im Frühling?](#was-tun-bei-frost-im-frühling)
+>
+> **In Entwicklung auf main** · Auch Wald und Gebüsch ums Tal ruhen über den Winter. Jede Art zählt ihre Kältestunden im Klima am Hof: Das Gebüsch wird zuerst grün, danach der Ahorn, zuletzt die Buchen und der Laubwald in der Ferne. Nach einem Schneewinter treiben die Buchen später aus.
 
 ### Was mache ich mit Fallobst?
 
