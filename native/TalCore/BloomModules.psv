@@ -50,6 +50,6 @@ development|44|Bloom Development Center|Erweiterungen verfolgen|Teilfunktionen u
 archive|45|Projektarchiv|Kompatibilität nachvollziehen|Versionsnummern und Prüfsummen|Lücken markieren|Keine Dateioperation im Spiel
 register|01|Funktionsregister|Abhängigkeiten finden|BP-Kennungen und Testbezüge|fehlende Einträge melden|Geplantes bleibt gesperrt
 encyclopedia|27|Bloom Encyclopedia|Pflanzenwissen verknüpfen|bekannte Arten und Begriffe|Erklärung auswählen|Nur bekannte Eigenschaften
-economy|14|Bloom Economy|Dynamische Nachfrage und regionale Marktreaktionen|Saison, Wetter, Vortagespreise und Lieferungen der Nachbarhöfe|gefragte Ware des Tages wählen|Aufschlag nur innerhalb der Standgrenze
+economy|14|Bloom Economy|Dynamische Nachfrage, Börsenkurse und regionale Marktreaktionen|Saison, Wetter, Vortagespreise, Knappheit, Angebot und Lieferungen der Nachbarhöfe|gefragte Ware des Tages und Marktmeldung für morgen wählen|Aufschlag nur innerhalb der Standgrenze, Kurs im Band 0,82 bis 1,18
 world|16|Bloom World|Eigenständig wirtschaftende Nachbarbetriebe|Saisonkulturen, Vortagespreise und Fruchtwechsel|nächste Kultur eines Nachbarhofs wählen|Feste Reifezeit und höchstens fünf Stück je Lieferung
 advisor|39|Bloom Advisor|Situationsabhängige Hilfestellungen|Hinweise des Hofrats, Uhrzeit und Wetter|wichtigsten Hinweis auswählen|Kein Auftrag ohne eigene Bestätigung

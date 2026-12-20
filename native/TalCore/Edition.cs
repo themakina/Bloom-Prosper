@@ -13,6 +13,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         }else{  // ↳ Ende von Bedingung F.World.News.Count==0
             // Vier Zeilen passen auf die Seite. Preis und Wetter bleiben, die Erntezeile weicht der Wetterlage.
             var news=F.World.News.Take(4).ToList();  // ↳ Initialisiert news mit eine Liste aus F.World.News.Take(4)
+            // Mit der Börse im Tal ersetzt die Börsenzeile die Preiszeile des Kerns, die immer zuerst steht (BP-066.11).
+            if(MarketLine() is {Length:>0} market&&news.Count>0)news[0]=market;  // ↳ Talindex und Anlass statt der größten Einzeländerung.
             if(dry!=""&&news.Count==4)news.RemoveAt(2);  // ↳ Ruft news.RemoveAt mit 2 auf, falls dry!=""&&news.Count==4
             // Die Wetterzeile des Kerns kennt keine Temperatur. Sie erscheint mit der Talprognose (BP-103.13).
             foreach(string s in news) yield return s.StartsWith("Wetter · ",StringComparison.Ordinal)?WeatherLine("Wetter"):s.Replace("Münzen","€");  // ↳ Ersetzt nur die Wetterzeile, alle anderen Meldungen bleiben.

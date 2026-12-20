@@ -137,6 +137,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         Brain.Publish(new(kind,note.Actor,note.Site,F.Day,note.Id));  // ↳ Ruft Brain.Publish auf
     }  // ↳ Ende von RecordOutcome
     void NewDayInMind(){  // ↳ Definiert die Aktion NewDayInMind
+        MarketMorning();  // ↳ Die Börse meldet ihre heutige Meldung auch auf Höfen ohne Bloom Intelligence (BP-066.11).
         if(S.Intelligence==null)return;  // ↳ Beendet den Aufruf, falls S.Intelligence==null
         S.Intelligence.Village=null;S.Intelligence.Demand=null;scenic.Clear();  // ↳ Setzt S.Intelligence.Village auf null
         // Arrivals first, so that the decisions of the new day already know them.
