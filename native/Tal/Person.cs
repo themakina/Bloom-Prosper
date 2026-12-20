@@ -799,7 +799,7 @@ public partial class Person : Node3D  // ↳ Definiert die Klasse Person mit Nod
         }  // ↳ Ende von Bedingung watering
         if(tending)Tend(action,p,envelope);  // ↳ Ruft Tend auf, falls tending
         bool held=tending||dig||watering;  // ↳ Initialisiert held mit tending||dig||watering
-        SetGrasp(held||loaded||picking||build);  // ↳ Ruft SetGrasp auf
+        SetGrasp(held||loaded||picking||build,held);  // ↳ Ruft SetGrasp auf
         if(held)FitHands(action,tending?implement:dig?hoe:can,spine,shoulder,blend);  // ↳ Ruft FitHands auf, falls held
         for(int j=0;j<drops.Length;j++){  // ↳ Wiederholt den Schritt, solange j<drops.Length
             var drop=drops[j];  // ↳ Initialisiert drop mit drops[j]
@@ -930,6 +930,7 @@ public partial class Person : Node3D  // ↳ Definiert die Klasse Person mit Nod
             var grasp=pair.Grip=!held&&blend<1?pair.FromGrip.Lerp(palm,blend):palm;  // ↳ Initialisiert grasp mit pair.Grip=!held&&blend<1?pair.FromGrip…
             gripShift+=(grasp-palm)*.5f;  // ↳ Ergänzt gripShift um (grasp-palm)*.5f
             Reach(pair.Sleeve,pair.Arm,start,grasp,new Vector3(side*.34f,-.47f,-.83f),.307f,.317f);  // ↳ Ruft Reach auf
+            if(held)WrapHandle(action,i);  // ↳ Drehung und Handwurzel der Gerätehand folgen dem endgültigen Ellbogen.
         }  // ↳ Ende von Zählschleife
         if(blend<1){  // ↳ Führt den Zweig aus, wenn blend<1
             // Belt-to-hand pickup. Both hands and the shared load enter together.

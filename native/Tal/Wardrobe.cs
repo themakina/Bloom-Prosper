@@ -248,6 +248,7 @@ public partial class Person  // ↳ Definiert die Klasse Person
             clothes[(male,identity)]=chosen=Tailor(male,identity,width,fabric);  // ↳ Setzt clothes[(male,identity)] auf chosen=Tailor(male,identity,width,fabric)
         }  // ↳ Ende von Bedingung !clothes.TryGetValue((male…
         if(sharedTools.Count==0)MakeTools(fabric);  // ↳ Ruft MakeTools mit fabric auf, falls sharedTools.Count==0
+        Array.Clear(palms);Array.Clear(wrists);grasping=fitted=false;  // ↳ Alte Gelenke gehören zur abgelegten Figur.
         outfit=chosen;  // ↳ Setzt outfit auf chosen
         MeshInstance3D Attach(string label,ArrayMesh? mesh=null,Node? parent=null){  // ↳ Definiert die lokale Funktion Attach
             var n=new MeshInstance3D{Name=label,Mesh=mesh??outfit.GetValueOrDefault(label)??sharedTools[label]};  // ↳ Initialisiert n mit ein neues Objekt vom Typ MeshInstance3D
@@ -402,6 +403,7 @@ public partial class Person  // ↳ Definiert die Klasse Person
 
             Add("Oberschenkel"+i,jeans);Add("Unterschenkel"+i,shins);  // ↳ Ruft Add auf
             Add("Stiefel"+i,boots);Add("Ärmel"+i,sleeves);Add("Handschuh"+i,Glove(skin,i,false,material));  // ↳ Ruft Add auf
+            Add("Unterarm"+i,Glove(skin,i,false,material,true));  // ↳ Unterarm ohne feste Hand für den drehbaren Werkzeuggriff.
             Add("Griff"+i,Glove(skin,i,true,material));  // ↳ Ruft Add auf
         }  // ↳ Ende von Zählschleife
 

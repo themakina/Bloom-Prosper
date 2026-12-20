@@ -121,6 +121,12 @@ Die mitgelieferte **Bildvergleich.ps1** startet standardmäßig Mittel und Hoch 
 
 Bei der [automatischen Prüfung](../../native/Tools/bildvergleich.py) vergleichen wir Spielzustand, Kameraposition und Messbedingungen. Der Kurzlauf umfasst je sechs Aufwärmbilder und zwölf gemessene Bildzeiten. Die Wechselprobe beobachtet Speicher, Knoten und Ressourcen über vier Runden mit je sechs Orten. [Ergebnisse und Grenzen](TESTING.md)
 
+## Werkzeuggriffe in der Nahansicht
+
+Im Entwicklungsstand folgen die Finger der Achse des Stiels, des Kannenbügels oder des jeweiligen Scherenschenkels. Die Handwurzel verbindet den gedrehten Handschuh mit dem gebeugten Unterarm. Die beiden Seiten des Mähwerkzeugs haben unterschiedlich dicke Griffe.
+
+`--tal-check --tal-werk` umfasst die Nahansicht bei der Arbeit und einen Test beider Schulterbreiten in zehn Tätigkeiten. Die Prüfung vergleicht die Ausrichtung beider Handkanten mit dem Werkzeug, die Dreiecke der Handschuhe mit dem Griffquerschnitt und den Winkel am Ellbogen. Die persönliche Sichtprüfung aus wechselnden Blickrichtungen bleibt offen.
+
 ## Fotofokus und Kameraschwenk
 
 Im Entwicklungsstand misst die Kamera den Abstand zum Ziel erst nach der Ausweichbewegung über Gelände und Dächern. Die Fotoansicht verwendet ihn für die Hintergrundunschärfe. Bei einem harten Richtungswechsel, über 100 ms Bildabstand und in der Fotoansicht setzt die Bewegungsunschärfe aus.

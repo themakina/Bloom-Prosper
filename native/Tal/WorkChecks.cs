@@ -91,6 +91,51 @@ public partial class Main  // ↳ Definiert die Klasse Main
         }  // ↳ Ende von Zählschleife
         Must(max<.004f&&World.Contact(2.5f,2.5f)>.07f&&World.Contact(1.5f,2.5f)==0,"Wegübergang");  // ↳ Prüft „Wegübergang“
         yield return 0;  // ↳ Gibt 0 als nächsten Wert aus
+        GloveChecks();  // ↳ Die echte Nahansicht und die vollständige Gelenkmessung gehören zur selben Probe.
         GD.Print("OK HANDARBEIT · Nahansicht, Rückkehr, Hacke, dichte Saat, Gießstrahl, Pause, Laden und 100 Wegproben");  // ↳ Gibt "OK HANDARBEIT · Nahansicht,… aus
     }  // ↳ Ende von WorkChecks
+    void GloveChecks(){  // ↳ Abstände am tatsächlichen Netz prüfen, unabhängig vom Blickwinkel.
+        float largest=0,bendMin=180,bendMax=0,clearance=1;int count=0;  // ↳ Werte in Metern und Grad sammeln.
+        var checkedFists=new HashSet<Mesh>();  // ↳ Einmal pro starrer Geometrie alle Dreieckskanten prüfen.
+        foreach(bool male in new[]{false,true}){  // ↳ Beide Schulterbreiten über denselben Ablauf führen.
+            var worker=new Person();World.AddChild(worker);worker.Build(male,2);worker.QueueFree();  // ↳ Eigenes Modell pro Körperform ohne Veränderung des laufenden Auftrags.
+            foreach(var name in new[]{"hoe","water","fill","store","hen_water","carry_can","hold_can","mow","prune","nurse"}){  // ↳ Alle Werkzeuge mit zwei festen Griffen.
+                for(int i=0;i<=48;i++){  // ↳ Einschließlich Übernahme und Ablegen.
+                    worker.Pose(1+count++*.04f,i*.04f,name,i/48f);  // ↳ Gleiche Phasenauflösung wie bei der bisherigen Griffprobe.
+                    worker.CheckPalm(name,checkedFists,ref largest,ref bendMin,ref bendMax,ref clearance);  // ↳ Beide Kontaktpunkte am gezeichneten Modell kontrollieren.
+                    Must(worker.GripError(name)<.001f&&worker.PoseFinite,$"Gelenke bei {name} in Schritt {i}");  // ↳ Auch das bisherige Unterarmziel muss erreichbar bleiben.
+                }  // ↳ Ende der Phasen.
+            }  // ↳ Ende der Geräte.
+            worker.Pose(1+count*.04f,0,"idle",0);Must(worker.FreeHands,"Alle Finger beim Ablegen freigeben");  // ↳ Keine doppelt sichtbare Hand beim Wechsel.
+        }  // ↳ Ende der Körperformen.
+        Must(checkedFists.Count==8&&largest<.001f&&clearance>=-.0001f&&clearance<.003f&&bendMin>5&&bendMax<164,$"Finger {checkedFists.Count} · Achse {largest} · Luft {clearance} · Ellbogen {bendMin} bis {bendMax}");  // ↳ Ein ausgestreckter oder vollständig eingeklappter Arm gilt als Fehler.
+        GD.Print($"OK FINGERGRIFF · {count} Haltungen, {checkedFists.Count} Handschuhe, Achsfehler {largest*1000:F3} mm, Freiraum {clearance*1000:F2} mm, Ellbogen {bendMin:F1} bis {bendMax:F1} Grad");  // ↳ Echte Messwerte anstelle einer persönlichen Sichtabnahme.
+    }  // ↳ Ende von GloveChecks.
+}  // ↳ Ende der Bedienprobe.
+
+public partial class Person  // ↳ Geometrie der realen Finger und Arme für den isolierten Lauf prüfen.
+{  // ↳ Beginn der Netzprüfung.
+    internal bool FreeHands=>palms.All(p=>p is {Visible:false})&&wrists.All(w=>w is {Visible:false});  // ↳ Gehende Figuren dürfen keine zusätzliche Faust zeigen.
+    internal void CheckPalm(string action,HashSet<Mesh> seen,ref float error,ref float low,ref float high,ref float gap){  // ↳ Gelenke auf beiden Seiten auswerten.
+        for(int i=0;i<2;i++){  // ↳ Linker und rechter Griff haben verschiedene Richtungen.
+            var arm=sides[i];var hand=palms[i]!;var rod=GripRod(action,i*2-1);  // ↳ Die Zugrichtung folgt dem echten Werkzeug.
+            var transform=arm.Arm.Transform*hand.Transform;  // ↳ Hand und Griff in denselben Raum transformieren.
+            if(!hand.Visible||!wrists[i]!.Visible||!transform.IsFinite()||!wrists[i]!.Transform.IsFinite())throw new InvalidOperationException("Ungültige Handlage "+action);  // ↳ Unsichtbare oder entartete Hand nicht als Erfolg zählen.
+            foreach(int sign in new[]{-1,1})error=Math.Max(error,(transform*new Vector3(0,0,sign*.035f)).DistanceTo(rod.Centre+rod.Along*(sign*.035f)));  // ↳ Beide Kanten messen auch einen verdrehten Handschuh.
+            float angle=Mathf.RadToDeg(arm.Sleeve.Basis.Y.AngleTo(arm.Arm.Basis.Y));  // ↳ Winkel zwischen den tatsächlich gezeichneten Armsegmenten.
+            low=Math.Min(low,angle);high=Math.Max(high,angle);  // ↳ Grenzlagen auch während der Scherenbewegung erfassen.
+            if(!seen.Add(hand.Mesh))continue;  // ↳ Die Achse wurde für jede Lage geprüft, das unveränderte Netz genügt einmal.
+            var points=hand.Mesh.GetFaces();if(points.Length==0)throw new InvalidOperationException("Leerer Handschuh");  // ↳ Tatsächliche Dreiecke aus dem Godot-Netz beziehen.
+            for(int j=0;j<points.Length;j+=3){  // ↳ Jedes Dreieck auf die Ebene quer zum Griff projizieren.
+                Vector2 At(int n)=>new(points[j+n].X,points[j+n].Y);  // ↳ Die Z-Achse verläuft längs durch den Griff.
+                var ab=At(0).Cross(At(1));var bc=At(1).Cross(At(2));var ca=At(2).Cross(At(0));  // ↳ Liegt die Achse vollständig im Innern, reichen Kantenabstände allein nicht.
+                if(ab>0&&bc>0&&ca>0||ab<0&&bc<0&&ca<0)throw new InvalidOperationException("Handfläche im Griff "+action);  // ↳ Eine den Schaft überdeckende Fläche zurückweisen.
+                for(int k=0;k<3;k++){  // ↳ Auch der kürzeste Abstand innerhalb der jeweiligen Kante zählt.
+                    var a=At(k);var b=At((k+1)%3);var d=b-a;  // ↳ Senkrechte Kanten können auf einen Punkt fallen.
+                    var foot=a+d*Math.Clamp(-a.Dot(d)/Math.Max(d.LengthSquared(),1e-15f),0,1);  // ↳ Auf das echte Kantenstück begrenzen.
+                    gap=Math.Min(gap,foot.Length()-rod.Radius*.001f);  // ↳ Ein negativer Wert bezeichnet eine Durchdringung.
+                }  // ↳ Ende der Kanten.
+            }  // ↳ Ende der Dreiecke.
+        }  // ↳ Ende der beiden Hände.
+    }  // ↳ Ende von CheckPalm.
 }  // ↳ Ende von Main

@@ -1485,6 +1485,8 @@ Mit **Auswahl** lassen sich auch die kleinen Marken über Apfelbaum, Hühnerstal
 
 **Nahansicht** · Klicke während der Arbeit unten links auf den Namen. Drehe mit Q und E und sieh zu, wie die Figur den Boden lockert, sät oder gießt. Mit **F** kehrst du zur vorherigen Perspektive zurück. Die Belegung lässt sich unter F4 ändern.
 
+**In Entwicklung** · Schau beim Gießen von der Seite auf die Kanne. Eine Hand hält den oberen Bügel, die andere führt den hinteren Griff. Beim Schneiden folgen beide Hände der Bewegung der Schere.
+
 **F10** schaltet die Oberfläche aus, pausiert die Simulation und lässt die Kamera frei. F10 oder Esc beendet den Modus. Er legt keine Bilddatei an.
 
 **Bessere Sicht** · Der Zoom hält den Bodenpunkt unter dem Mauszeiger. Beim Folgen werden verdeckende Gebäude durchsichtig.

@@ -121,11 +121,14 @@ public partial class Person  // ↳ Definiert die Klasse Person
             }  // ↳ Ende von Zählschleife
         }  // ↳ Ende von Alternativzweig
     }  // ↳ Ende von Tend
-    Vector3 ToolGrip(string action,int side)  // ↳ Definiert ToolGrip mit Rückgabetyp Vector3
-    {  // ↳ Beginn von ToolGrip
-        if(action=="mow")return implement.Transform*(side>0?new Vector3(.093f,.782f,-.031f):new Vector3(0,.974f,0));  // ↳ Liefert implement.Transform*(side>0?new Vector3(…, falls action=="mow"
-        return (side<0?implement:accessory).Transform*new Vector3(.047f*side,-.079f,-.032f);  // ↳ Liefert (side<0?implement:accessory).Transform*new…
-    }  // ↳ Ende von ToolGrip
+    Handle ToolGrip(string action,int side){  // ↳ Die Hand sitzt mittig am Gummi der tatsächlich bewegten Werkzeughälfte.
+        if(action=="mow"){  // ↳ Der seitliche Zweitgriff steht schräg zum Stiel.
+            var branch=new Vector3(103,-4,-32);  // ↳ Richtung des Quergriffs am Mähwerkzeug.
+            return side<0?At(implement,new(0,974,0),Up,23):At(implement,new Vector3(0,786,0)+branch*.57f,branch,19);  // ↳ Vier Finger bleiben auf dem Griff.
+        }  // ↳ Ende des Mähwerkzeugs.
+        var a=new Vector3(side*61,-146,-61);var b=new Vector3(side*33,2,0);  // ↳ Enden der gummierten Scherenschenkel.
+        return At(side<0?implement:accessory,a.Lerp(b,.29f),b-a,15);  // ↳ Beide Hände folgen der Öffnung um das gemeinsame Scharnier.
+    }  // ↳ Ende von ToolGrip.
     Vector3 CartContact(CartSize kind,int side,Vector3 hand)  // ↳ Definiert CartContact mit Rückgabetyp Vector3
     {  // ↳ Beginn von CartContact
         if(kind==CartSize.Handkorb)return side<0?hand:new Vector3(.39f,.851f,.07f);  // ↳ Liefert je nach side<0 entweder hand oder new Vector3(.39f,…, falls kind==CartSize.Handkorb
