@@ -16,11 +16,19 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     internal bool TaxNoticeTab=>financeView==FinanceView.Taxes&&taxNotice;  // ↳ Die Spielprobe erkennt den offenen Reiter.
     readonly List<(string Text,int Size,float Width,bool Serif)> taxTexts=[];  // ↳ Alle Zeilen des letzten Bildes mit ihrer Breite.
     // Texte der Seite, die breiter als ihr Platz sind. Die Spielprobe verlangt eine leere Liste.
-    internal IEnumerable<string> TaxCut=>taxTexts.Where(t=>(t.Serif?display:Body).GetStringSize(t.Text,fontSize:t.Size).X>t.Width).Select(t=>t.Text);  // ↳ Misst wie T.
+    internal IEnumerable<string> TaxCut=>taxTexts.Where(t=>(t.Serif?display:Body).GetStringSize(t.Text,fontSize:t.Size).X>t.Width).Select(t=>t.Text).Concat(taxLong);  // ↳ Misst wie T, dazu zu lange Hinweise.
+    readonly List<string> taxLong=[];  // ↳ Hinweise, die mehr Zeilen brauchen, als bis zur nächsten Fläche Platz ist.
     void TaxText(string text,float x,float y,float w,int size,Color c,bool serif=false,bool right=false){  // ↳ Schreibt und merkt eine Zeile.
         T(text,x,y,w,size,c,false,serif,right);  // ↳ Dieselbe Schrift wie T.
         taxTexts.Add((text,size,w,serif));  // ↳ Für die Breitenprobe.
     }  // ↳ Ende von TaxText
+    // Hinweis mit demselben Umbruch wie Hint. Braucht er mehr als lines Zeilen, meldet die Breitenprobe ihn.
+    void TaxHint(string text,float x,float y,float w,Color c,int size,int line,int lines){  // ↳ Schreibt und zählt die Zeilen.
+        Hint(text,x,y,w,c,size,line);  // ↳ Dieselbe Darstellung wie alle Hinweise.
+        int n=1;string s="";  // ↳ Zeilen und laufende Zeile.
+        foreach(var part in text.Split(' ')){string next=s==""?part:s+" "+part;if(Body.GetStringSize(next,fontSize:size).X>w&&s!=""){n++;s=part;}else s=next;}  // ↳ Bricht wie Hint um.
+        if(n>lines)taxLong.Add($"{n} statt {lines} Zeilen · {text}");  // ↳ Für die Spielprobe.
+    }  // ↳ Ende von TaxHint
 
     // Öffnet die Seite. Liegt eine Erklärung bereit, beginnt sie auf dem Reiter der Erklärung.
     internal void OpenTaxes(){  // ↳ Wird aus dem Kassenstand und der Hofsuche gerufen.
@@ -30,7 +38,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
 
     void TaxPage(){  // ↳ Baut die sichtbare Seite der Steuern.
         var b=V.Taxes;  // ↳ Das Steuerbuch, ohne Regel null.
-        TaxShown=null;taxTexts.Clear();  // ↳ Wird nur auf dem Reiter der Erklärung gesetzt, die Zeilen beginnen neu.
+        TaxShown=null;taxTexts.Clear();taxLong.Clear();  // ↳ Wird nur auf dem Reiter der Erklärung gesetzt, die Zeilen beginnen neu.
         TabButton(546,193,166,43,"Überblick",()=>taxNotice=false,!taxNotice,size:17);  // ↳ Laufendes Jahr und Steuerpflicht.
         TabButton(723,193,265,43,"Erklärung und Bescheid",()=>taxNotice=true,taxNotice,size:17);  // ↳ Abgabe und Bescheid getrennt vom Schalter.
         TaxState=b==null?"Keine Steuerpflicht":b.Running?$"Steuerpflicht seit Tag {b.Since}":$"Steuerpflicht beendet an Tag {b.Ended}";  // ↳ Stand der freiwilligen Regel.
@@ -67,14 +75,14 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         TaxRow(1041,483,$"Darin {rate} % Umsatzsteuer",Euro.Show(vat));  // ↳ Im Preis enthaltene Steuer.
         TaxRow(1041,521,"Vorsteuerpauschale",Euro.Show(vat));  // ↳ Gleich hoch wie die Umsatzsteuer.
         TaxRow(1041,559,"Zahllast",Euro.Show(0));  // ↳ Nichts an das Finanzamt.
-        Hint(b==null?$"Freiwillig. Ab dem Beginn zählt jeder Tag. Der Gewinn wird auf ein Kalenderjahr hochgerechnet und nach dem Tarif {tariff.Law} besteuert, mit {Euro.Show(tariff.Allowance)} Freibetrag für Land- und Forstwirte und Verlustvortrag.":  // ↳ Erklärt die Regel vor dem Beginn.
+        TaxHint(b==null?$"Freiwillig. Ab dem Beginn zählt jeder Tag. Der Gewinn wird auf ein Kalenderjahr hochgerechnet und nach dem Tarif {tariff.Law} besteuert, mit {Euro.Show(tariff.Allowance)} Freibetrag für Land- und Forstwirte und Verlustvortrag.":  // ↳ Erklärt die Regel vor dem Beginn.
             V.Taxed?"Nach dem Jahresende liegt die Erklärung bereit. Gib sie bis Ende Frühling ab, sonst schätzt das Finanzamt mit 10 % Aufschlag. Fällige Beträge zieht die Hofkasse am Abend ein, soweit Geld da ist.":  // ↳ Erklärt Frist und Zahlung.
-            "Die Steuerpflicht ist beendet. Offene Erklärungen, Bescheide und Beträge laufen weiter. Ein neuer Beginn zählt ab seinem Tag.",  // ↳ Erklärt das Ende.
-            546,652,910,Fade,17,23);  // ↳ Unter den beiden Karten.
+            "Die Steuerpflicht ist beendet. Offene Erklärungen, Bescheide und Beträge laufen weiter. Ein neuer Beginn ist heute noch oder ab dem nächsten Jahr möglich.",  // ↳ Erklärt das Ende.
+            546,652,910,Fade,17,23,2);  // ↳ Unter den beiden Karten, zwei Zeilen bis zur Schaltfläche.
         if(!V.Taxed)ConfirmButton(546,714,330,48,"Steuerpflicht beginnen",()=>App.Act(V.SetTaxRule(true),true),blocked:V.TaxRuleBlock(true),primary:true,  // ↳ Die einzige Haupthandlung des Reiters.
             advice:"Ab heute zählt jeder Tag zum Steuerjahr. Die erste Erklärung folgt nach dem Jahresende.");  // ↳ Erklärt die Wirkung vor der Bestätigung.
         else Button(546,714,330,48,"Steuerpflicht beenden",()=>App.Act(V.SetTaxRule(false),true),  // ↳ Beendet die freiwillige Regel.
-            advice:"Ab heute zählt kein Tag mehr. Offene Erklärungen und Beträge bleiben bestehen.");  // ↳ Erklärt die Folgen des Endes.
+            advice:"Ab heute zählt kein Tag mehr. Offene Erklärungen und Beträge bleiben. Ein neuer Beginn ist heute noch oder ab dem nächsten Jahr möglich.");  // ↳ Erklärt die Folgen des Endes.
     }  // ↳ Ende von TaxOverview
 
     void TaxNoticeView(TaxBook? b){  // ↳ Offene Erklärung oder jüngster Bescheid.
@@ -82,8 +90,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         var y=pending??last;var n=pending!=null?V.TaxReturn():last?.Notice;  // ↳ Die Vorschau rechnet wie der spätere Bescheid.
         TaxShown=n;  // ↳ Für die Spielprobe.
         if(y==null||n==null){  // ↳ Noch nichts zu zeigen.
-            Hint(b==null?"Noch keine Steuerpflicht. Du kannst sie im Überblick beginnen.":  // ↳ Ohne Regel.
-                "Noch keine Erklärung. Sie liegt nach dem Ende des ersten Jahres mit Steuerpflicht bereit und ist bis Ende Frühling abzugeben.",546,410,910,Ink,18,25);  // ↳ Mit Regel im ersten Jahr.
+            TaxHint(b==null?"Noch keine Steuerpflicht. Du kannst sie im Überblick beginnen.":  // ↳ Ohne Regel.
+                "Noch keine Erklärung. Sie liegt nach dem Ende des ersten Jahres mit Steuerpflicht bereit und ist bis Ende Frühling abzugeben.",546,410,910,Ink,18,25,3);  // ↳ Mit Regel im ersten Jahr, darunter ist die Karte frei.
             return;  // ↳ Keine Zahlen und keine Schaltfläche.
         }  // ↳ Ende des leeren Reiters
         var tariff=y.Tariff??TaxTariff.Y2026;  // ↳ Tarif des Steuerjahres.

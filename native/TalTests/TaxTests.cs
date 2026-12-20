@@ -181,14 +181,20 @@ public static class TaxTests  // ↳ Bündelt die Kernproben der Steuern.
         Until(v,174);  // ↳ Drei weitere Abende.
         Check(Year(v,4) is {Days:2,From:169,To:170}&&!v.Taxed&&v.Taxes!.Ended==171,"Nach dem Ende zählt kein Tag");  // ↳ Tage 169 und 170 zählen.
         v=Reload(v);  // ↳ Beendete Pflicht übersteht das Laden.
-        Console.WriteLine($"OK STEUERN JAHRESLAUF · Jahr 1 erklärt, Bescheid {Euro.Show(Year(v,1).Notice!.Tax)} und Nachzahlung nach einem Monat · Vorauszahlung {Euro.Show(53.66m)} je Jahreszeit, bei leerer Kasse offen, Säumniszuschlag 0,50 € · Jahr 2 geschätzt {Euro.Show(Year(v,2).Notice!.Tax)} mit Verspätungszuschlag · Jahr 3 Verlust mit Erstattung {Euro.Show(272.39m)} und Vortrag {Euro.Show(600)} · Tarifankündigung ab Jahr 4 · Ende nach Tag 170 · {Euro.Show(v.Taxes!.Paid)} gezahlt");  // ↳ Beleg für den Prüflauf.
 
-        // Ende und Beginn am selben Tag heben sich auf. Ein späterer Beginn zählt ab seinem Tag.
+        // Ende und Beginn am selben Tag heben sich auf. Nach einem Ende beginnt die Pflicht erst im nächsten Jahr wieder.
         var w=Valley.Create(11);Good(w.SetTaxRule(true));Until(w,3);  // ↳ Zweiter Hof mit Pflicht ab Tag 1.
         Good(w.SetTaxRule(false));Good(w.SetTaxRule(true));  // ↳ Ende und Widerruf am selben Tag.
         Check(w.Taxes is {Since:1,Ended:0},"Widerruf am selben Tag");  // ↳ Der Beginn bleibt.
-        Until(w,5);Good(w.SetTaxRule(false));Until(w,8);Good(w.SetTaxRule(true));Until(w,10);  // ↳ Pause von Tag 5 bis 7.
-        Check(Year(w,1) is {Days:5,From:1,To:8}&&w.Taxes is {Since:8,Ended:0},"Pause zählt nicht · Tage "+Year(w,1).Days);  // ↳ Tage 1 bis 4 und 8, Tag 9 wird morgen gezählt.
+        Until(w,5);Good(w.SetTaxRule(false));Until(w,8);  // ↳ Ende an Tag 5.
+        string still=LogicAudit.Raw(w);Refused(w.SetTaxRule(true),"Die Steuerpflicht für Jahr 1 ist beendet. Ein neuer Beginn ist ab Jahr 2 möglich.","Wiederbeginn im selben Jahr");  // ↳ Keine Pause einzelner Tage.
+        Check(LogicAudit.Raw(w)==still&&Year(w,1) is {Days:4,From:1,To:4}&&w.Taxes is {Since:1,Ended:5},"Nach dem Ende zählt kein Tag · Tage "+Year(w,1).Days);  // ↳ Tage 1 bis 4.
+        Until(w,57);Check(w.F.Year==2&&w.TaxRuleBlock(true)==null,"Im nächsten Jahr wieder möglich");Good(w.SetTaxRule(true));Until(w,60);  // ↳ Beginn am ersten Tag von Jahr 2.
+        Check(Year(w,2) is {Days:2,From:57,To:58}&&Year(w,1) is {Days:4,Closed:true}&&w.Taxes is {Since:57,Ended:0},"Wiederbeginn im nächsten Jahr · Tage "+Year(w,2).Days);  // ↳ Tag 59 wird morgen gezählt.
+        w=Reload(w);  // ↳ Der Wiederbeginn übersteht das Laden.
+        var z=Valley.Create(11);Good(z.SetTaxRule(true));Until(z,57);Good(z.SetTaxRule(false));Until(z,58);  // ↳ Ende am ersten Tag eines Jahres vor jeder Zählung.
+        Refused(z.SetTaxRule(true),"Die Steuerpflicht für Jahr 2 ist beendet","Wiederbeginn nach Ende am Jahresanfang");  // ↳ Auch dann kein ausgelassener Tag.
+        Console.WriteLine($"OK STEUERN JAHRESLAUF · Jahr 1 erklärt, Bescheid {Euro.Show(Year(v,1).Notice!.Tax)} und Nachzahlung nach einem Monat · Vorauszahlung {Euro.Show(53.66m)} je Jahreszeit, bei leerer Kasse offen, Säumniszuschlag 0,50 € · Jahr 2 geschätzt {Euro.Show(Year(v,2).Notice!.Tax)} mit Verspätungszuschlag · Jahr 3 Verlust mit Erstattung {Euro.Show(272.39m)} und Vortrag {Euro.Show(600)} · Tarifankündigung ab Jahr 4 · Ende nach Tag 170, Wiederbeginn erst im nächsten Jahr · {Euro.Show(v.Taxes!.Paid)} gezahlt");  // ↳ Beleg für den Prüflauf.
     }  // ↳ Ende von Years
 
     // Manipulierte Steuerbücher werden beim Speichern und Laden abgelehnt.
@@ -207,6 +213,7 @@ public static class TaxTests  // ↳ Bündelt die Kernproben der Steuern.
             (()=>y1.Assessed=0,()=>y1.Assessed=58,"Bescheid ohne Tag"),  // ↳ Bescheid braucht seinen Tag.
             (()=>b.Counted=v.F.Day,()=>b.Counted=v.F.Day-2,"Gezählter Tag in der Zukunft"),  // ↳ Heute ist noch nicht abgeschlossen.
             (()=>b.Since=0,()=>b.Since=1,"Steuerbuch ohne Beginn"),  // ↳ Ohne Beginn kein Buch.
+            (()=>b.Since=60,()=>b.Since=1,"Wiederbeginn mitten im laufenden Jahr"),  // ↳ Tage 57 bis 59 sind schon gezählt.
             (()=>b.Loss=-1,()=>b.Loss=0,"Negativer Verlustvortrag"),  // ↳ Nur Eurobeträge ab null.
             (()=>b.Open.Add(new(2,TaxClaim.Settlement,-5,70)),()=>b.Open.Clear(),"Negative Forderung"),  // ↳ Forderungen sind positiv.
             (()=>b.Open.Add(new(2,(TaxClaim)9,5,70)),()=>b.Open.Clear(),"Unbekannte Forderung"),  // ↳ Nur bekannte Arten.

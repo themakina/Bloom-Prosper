@@ -129,6 +129,7 @@ public sealed class TaxBook  // ↳ Definiert die Klasse TaxBook.
                y.Assessed!=0&&(!y.Closed||y.Assessed<y.Filed||y.Assessed>f.Day))return false;  // ↳ Bescheid nach der Abgabe und nicht in der Zukunft.
             if(y.Notice is {} n&&(n.Year!=y.Year||n.Days!=y.Days||n.Profit!=y.Profit||n.Prepaid!=y.Prepaid||n.Estimated!=(y.Filed==0)||  // ↳ Der Bescheid gehört zum Jahr.
                !Euro.Valid(n.Before)||Valley.Assess(y,n.Before,y.Tariff??TaxTariff.Y2026,n.Estimated)!=n))return false;  // ↳ Und folgt genau aus der Rechnung.
+            if(y.Year==f.Year&&y.Days>0&&y.From<b.Since)return false;  // ↳ Ein Beginn mitten im laufenden Jahr nach gezählten Tagen wäre ein ausgelassener Zeitraum.
             last=y.Year;  // ↳ Merkt das Jahr für die Reihenfolge.
         }  // ↳ Ende der Steuerjahre
         foreach(var d in b.Open)  // ↳ Prüft jede offene Forderung.
@@ -162,9 +163,12 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um die Steuern.
     public static decimal FlatVatIn(decimal sales,TaxTariff t)=>Euro.Round(sales*t.FlatVat/(1+t.FlatVat));  // ↳ Betrag mal Satz durch eins plus Satz.
 
     public string? TaxRuleBlock(bool on)=>FarmClosed?"Der Hof ist aufgegeben.":  // ↳ Nach der Betriebsaufgabe keine Änderung.
-        on&&Taxed?"Die Steuerpflicht läuft bereits.":!on&&!Taxed?"Es läuft keine Steuerpflicht.":null;  // ↳ Doppelter Beginn oder Ende ohne Wirkung.
+        on&&Taxed?"Die Steuerpflicht läuft bereits.":!on&&!Taxed?"Es läuft keine Steuerpflicht.":  // ↳ Doppelter Beginn oder Ende ohne Wirkung.
+        on&&S.Taxes is {Ended:>0} b&&b.Ended!=F.Day&&TaxYearNow!=null?  // ↳ Nach einem Ende in diesem Jahr kein tageweises Aus- und Einschalten.
+            $"Die Steuerpflicht für Jahr {F.Year} ist beendet. Ein neuer Beginn ist ab Jahr {F.Year+1} möglich.":null;  // ↳ Nennt das erste mögliche Jahr.
     // Beginn oder Ende der Steuerpflicht. Der heutige Tag zählt ab dem Beginn mit, nach dem Ende nicht mehr. Offene
-    // Erklärungen, Bescheide und Forderungen bleiben bestehen.
+    // Erklärungen, Bescheide und Forderungen bleiben bestehen. Ein Ende lässt sich am selben Tag zurücknehmen, sonst
+    // beginnt die Pflicht frühestens im nächsten Spieljahr wieder. So lassen sich einzelne Tage nicht auslassen.
     public Result SetTaxRule(bool on){  // ↳ Schaltet die freiwillige Regel.
         if(TaxRuleBlock(on) is {} reason)return No(reason);  // ↳ Nennt den Sperrgrund.
         if(on){  // ↳ Beginn der Steuerpflicht.
@@ -173,8 +177,8 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um die Steuern.
             b.Ended=0;Revision++;  // ↳ Der heutige Tag zählt mit.
             return Yes($"Steuerpflicht ab Tag {F.Day} · Der Hofgewinn wird jährlich versteuert, die Erklärung folgt nach dem Jahresende.");  // ↳ Meldet den Beginn.
         }  // ↳ Ende des Beginns
-        S.Taxes!.Ended=F.Day;Revision++;  // ↳ Ab heute zählt kein Tag mehr.
-        return Yes("Steuerpflicht beendet · Ab heute zählt kein Gewinn mehr. Offene Erklärungen und Beträge bleiben bestehen.");  // ↳ Meldet das Ende.
+        var book=S.Taxes!;book.Ended=F.Day;YearRow(book,F.Year);Revision++;  // ↳ Ab heute zählt kein Tag mehr, das laufende Jahr ist als beendet vermerkt.
+        return Yes($"Steuerpflicht beendet · Ab heute zählt kein Gewinn mehr. Offene Erklärungen und Beträge bleiben bestehen. Ein neuer Beginn ist heute oder ab Jahr {F.Year+1} möglich.");  // ↳ Meldet das Ende.
     }  // ↳ Ende von SetTaxRule
 
     // Rechnet Erklärung oder Bescheid eines Steuerjahres. Eine Schätzung legt 10 % auf einen Gewinn und erkennt keinen

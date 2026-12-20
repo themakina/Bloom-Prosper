@@ -64,7 +64,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         CashEstimate=$"{label} geschätzt   {Euro.Show(balance)}";  // ↳ Zeigt sowohl Restkasse als auch Fehlbetrag mit Centwert.
         T(CashEstimate,1080,82,381,17,shortfall?Rust:Green,false,false,true);  // ↳ Warnt vor einer Lücke, bevor der Spieler eine Zahlung bestätigt.
         switch(financeView){  // ↳ Baut nur die sichtbare Seite auf.
-            case FinanceView.Cash:CashPosition(bank,premium,payment,label,balance,shortfall,risk,tax,after);break;  // ↳ Erklärt die Kopfbeträge ohne Buchung.
+            case FinanceView.Cash:CashPosition(bank,premium,payment,label,balance,shortfall,risk);break;  // ↳ Erklärt die Kopfbeträge ohne Buchung.
             case FinanceView.Rules:CreditRules(bank);break;  // ↳ Zeigt Kreditregeln und Rückzahlungsbeispiel.
             case FinanceView.Plan:RatePreview(bank);break;  // ↳ Öffnet den Ratenplan.
             case FinanceView.Sell:PartsOffers();break;  // ↳ Öffnet den Bauteilverkauf.
@@ -76,7 +76,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         BeginBlock(CentreOffset);  // ↳ Meldungen und Hilfe bleiben zentriert.
     }  // ↳ Ende von FinanceWindow
 
-    void CashPosition(Financing bank,decimal premium,decimal payment,string label,decimal balance,bool shortfall,decimal risk,decimal tax,decimal after){  // ↳ Vergleicht gebuchte Werte mit der erwarteten Nacht.
+    void CashPosition(Financing bank,decimal premium,decimal payment,string label,decimal balance,bool shortfall,decimal risk){  // ↳ Vergleicht gebuchte Werte mit der erwarteten Nacht.
+        decimal tax=V.TaxTonight;  // ↳ Dieselben Steuern des Abends wie im Kopf, die Signatur bleibt wie im Methodenvergleich (BP-071.10).
         T("Kassenstand und nächste Zahlungen",546,210,910,27,Ink,false,true);  // ↳ Ordnet die beiden Übersichten zeitlich ein.
         Box(546,257,450,335,Pine,18);  // ↳ Fasst die bereits gebuchten Finanzwerte zusammen.
         Box(1016,257,450,335,Pine,18);  // ↳ Trennt die Schätzung vom tatsächlichen Stand.
@@ -97,7 +98,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(taxed)Row(1041,top+3*step,"Steuern",tax);  // ↳ Vorauszahlung, Nachzahlung und Zuschläge des Abends (BP-071.10).
         Row(1041,544,label,balance);  // ↳ Übernimmt Restkasse oder Fehlbetrag aus dem Kopf.
         if(risk>0)Hint($"Bei heutigem Vorrat sind {Euro.Show(risk)} Vertragsstrafe eingerechnet. Mögliche Erlöse aus einer Teilabholung bleiben offen.",546,635,910,Rust,18,24);  // ↳ Erklärt den bedingten Abzug ohne automatische Buchung.
-        else Hint(F.Money<cooling+premium?"Der Beitrag ist nicht gedeckt. Die Police endet heute Nacht ohne Schulden.":shortfall&&payment+tax>after&&payment<=after&&after>=0?  // ↳ Die Rate ist gedeckt, die Steuern nicht.
+        else Hint(F.Money<cooling+premium?"Der Beitrag ist nicht gedeckt. Die Police endet heute Nacht ohne Schulden.":shortfall&&tax>0&&balance<=tax?  // ↳ Die Rate ist gedeckt, die Steuern nicht: der Fehlbetrag ist höchstens so groß wie die Steuern.
             "Die Steuern bleiben offen und werden an den nächsten Abenden eingezogen. Auf offene Steuern fällt je angefangenen Monat 1 % Säumniszuschlag an.":shortfall?"Die Rate bleibt offen. Verkaufe Ware, prüfe die Laufzeit oder biete Bauteile an.":  // ↳ Unterscheidet einen fehlenden Beitrag von einer offenen Rate.
             "Ohne weitere Käufe und Einnahmen. Kühlung und Versicherung werden zuerst abgerechnet.",546,635,910,shortfall?Rust:Fade,18,24);  // ↳ Erläutert die Grenzen der Schätzung.
         Button(546,714,212,48,"Vorräte",()=>App.Open("supply"));  // ↳ Öffnet den verfügbaren Bestand.

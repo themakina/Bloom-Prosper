@@ -4,7 +4,7 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
 // Spielprobe der Steuern (BP-071.10). Sie nimmt den Weg Hofbuch → Hofkasse → Kassenstand → Steuern und die Hofsuche
 // „Steuererklärung“, beginnt die Steuerpflicht über die Seite, gibt die Erklärung für Jahr 1 ab, liest den Bescheid am
-// nächsten Tag, prüft Kassenstand, Betriebsrechnung, Speichern und Laden. Jede Zeile der Seite muss in ihren Platz passen,
+// nächsten Tag, prüft Kassenstand, Betriebsrechnung, Speichern, Laden und das Ende der Pflicht. Jede Zeile der Seite muss in ihren Platz passen,
 // die Regelprüfung der Bedienelemente läuft auf jeder besuchten Ansicht mit.
 public partial class Main  // ↳ Definiert die Klasse Main
 {  // ↳ Beginn von Main
@@ -80,8 +80,17 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(V!=farm&&V.LastAssessed?.Notice==notice&&ValleyStore.Encode(V).SequenceEqual(ValleyStore.Encode(farm)),"Steuerbuch nach dem Laden");  // ↳ Bytegleich.
         foreach(var f in Page())yield return f;Hit("Erklärung und Bescheid");yield return 0;  // ↳ Seite nach dem Laden.
         Must(Ui.TaxShown==notice,"Bescheid nach dem Laden");Fits("Bescheid nach dem Laden");  // ↳ Dieselben Zahlen.
+        // Ende über die Seite. Am selben Tag lässt es sich zurücknehmen, nach dem Abend erst im nächsten Jahr.
+        Hit("Überblick");yield return 0;Hit("Steuerpflicht beenden");yield return 0;int end=V.F.Day;  // ↳ Die Spielerin beendet die Steuerpflicht.
+        Must(!V.Taxed&&Ui.TaxState==$"Steuerpflicht beendet an Tag {end}"&&Ui.HasAction("Steuerpflicht beginnen")&&!Ui.Locked("Steuerpflicht beginnen")&&  // ↳ Heute noch zurücknehmbar.
+            Note.StartsWith("Steuerpflicht beendet",StringComparison.Ordinal),"Ende über die Seite");  // ↳ Meldung des Kerns.
+        Fits("Überblick nach dem Ende");  // ↳ Zeilen und Bedienelemente.
+        Open("");yield return 0;Must(V.Finish().Ok,"Abend nach dem Ende");foreach(var f in Page())yield return f;  // ↳ Am nächsten Tag wieder auf der Seite.
+        Must(Ui.Locked("Steuerpflicht beginnen")&&V.TaxRuleBlock(true)==$"Die Steuerpflicht für Jahr {V.F.Year} ist beendet. Ein neuer Beginn ist ab Jahr {V.F.Year+1} möglich."&&  // ↳ Gesperrt mit Grund.
+            !V.Taxed&&V.Taxes!.Ended==end,"Wiederbeginn erst im nächsten Jahr");  // ↳ Das Ende bleibt.
+        Fits("Überblick mit gesperrtem Beginn");  // ↳ Gesperrte Schaltfläche mit Grund.
         var found=Ui.FaceIssues.Except(issues).ToArray();Must(found.Length==0,string.Join(" / ",found));  // ↳ Keine neuen Befunde an Beschriftungen und Trefferflächen.
         Open("");Store=primary;Slot=slot;  // ↳ Stellt Speicherort und Platz wieder her.
-        GD.Print($"OK STEUERN FENSTER · Hofbuch → Hofkasse → Kassenstand → Steuern und Hofsuche „Steuererklärung“ · Steuerpflicht über die Seite begonnen · Erklärung für Jahr 1 mit {Euro.Show(notice!.Tax)} abgegeben, Bescheid am Abend · Fehlbetrag im Kassenstand · Steuerzeile in der Ergebnisrechnung · Laden bytegleich · {views} Ansichten ohne gekürzte Zeile");  // ↳ Beleg für den Prüflauf.
+        GD.Print($"OK STEUERN FENSTER · Hofbuch → Hofkasse → Kassenstand → Steuern und Hofsuche „Steuererklärung“ · Steuerpflicht über die Seite begonnen · Erklärung für Jahr 1 mit {Euro.Show(notice!.Tax)} abgegeben, Bescheid am Abend · Fehlbetrag im Kassenstand · Steuerzeile in der Ergebnisrechnung · Laden bytegleich · Ende über die Seite, Wiederbeginn erst im nächsten Jahr · {views} Ansichten ohne gekürzte Zeile");  // ↳ Beleg für den Prüflauf.
     }  // ↳ Ende von TaxChecks
 }  // ↳ Ende von Main
