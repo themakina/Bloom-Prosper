@@ -103,7 +103,7 @@ def documents(data,update):  # ↳ Definiert die Funktion documents
         for e in g['entries']:  # ↳ Steuert die Schleife mit e in g['entries']
             eid=e['id']  # ↳ Setzt eid auf e['id']
             lines.extend([f'<a id="{eid.lower()}"></a>',f"## {e['name']}",'',f"{eid} · {e['section']} · "+' · '.join(e['status']),'',e['description'].rstrip(),''])  # ↳ Ruft lines.extend auf.
-            for spec in ['orchard','container','cooking','machine','attachment','cooling','recycling','component','implement']:  # ↳ Steuert die Schleife mit spec in…
+            for spec in ['orchard','container','cooking','machine','attachment','cooling','recycling','component','implement','sieve','worms']:  # ↳ Zeigt jedes Spielprofil der Karte, auch Sieb und Wurmkiste.
                 if spec in e:  # ↳ Prüft die Bedingung spec in e
                     lines.extend([' · '.join(str(a)+' = '+str(b) for a,b in e[spec].items()),''])  # ↳ Ruft lines.extend auf.
             def refs(ids):  # ↳ Definiert die Funktion refs

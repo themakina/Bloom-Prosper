@@ -8592,7 +8592,9 @@
             "portions": 4,
             "capacity": 16,
             "water": 2,
-            "maturity": 6
+            "maturity": 6,
+            "fines": 4000,
+            "wood": 1000
           },
           "category": "mittel",
           "visual": "Recycling · Komposter",
@@ -9338,15 +9340,30 @@
           ],
           "source": "handelmodulwurm",
           "description": "Kompostwürmer zersetzen geeignete organische Reste. Zu viel Futter und Staunässe stören die Rotte.",
+          "worms": {
+            "price": 64.9,
+            "worms": 1000,
+            "appetite": 300,
+            "residue": 400,
+            "humus": 40,
+            "portion": 1000
+          },
           "category": "modul",
-          "visual": "",
-          "dependencies": [],
+          "visual": "Recycling · Wurmkiste am Komposter",
+          "dependencies": [
+            "mittel.kompost"
+          ],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/CompostKitTests.cs · Wurmkiste",
+          "playable": true,
           "key": "wurm"
         }
       ]
@@ -19032,15 +19049,26 @@
           ],
           "source": "handelwerksieb",
           "description": "Die Maschen trennen gröbere Holzreste vom reifen Kompost. Grobe Anteile können zurück in die nächste Rotte.",
+          "sieve": {
+            "price": 29.99,
+            "mesh": 15
+          },
           "category": "werk",
-          "visual": "",
-          "dependencies": [],
+          "visual": "Recycling · Durchwurfsieb über der Schubkarre",
+          "dependencies": [
+            "mittel.kompost"
+          ],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/CompostKitTests.cs · Durchwurfsieb",
+          "playable": true,
           "key": "sieb"
         },
         {

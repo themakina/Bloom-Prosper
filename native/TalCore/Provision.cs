@@ -246,7 +246,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     }  // ↳ Ende von BookPurchase
     internal static bool SupplyJob(string tool)=>tool is "collect_goods" or "receive_goods";  // ↳ SupplyJob liefert tool is "collect_goods" or "receive_goods"
     static (int Kg,int Litres) Dimensions(int limit)=>limit switch{  // ↳ Dimensions liefert den passenden Fall für limit
-        BarrowLimit=>(65,85),BasketLimit=>(14,24),_=>(7,10)  // ↳ Für BarrowLimit gilt (65,85)
+        BarrowLimit=>(BarrowKg,85),BasketLimit=>(14,24),_=>(7,10)  // ↳ Die Schubkarre trägt BarrowKg Kilogramm und 85 Liter.
     };  // ↳ Ende von Dimensions
     // Sequential packing preserves the order of the receipt. A delivered prefix and a contiguous
     // cargo range are sufficient even for mixed orders split over multiple trips.

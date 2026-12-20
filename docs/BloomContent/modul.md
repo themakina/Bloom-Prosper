@@ -206,10 +206,14 @@ Eine durchsichtige Haube hält die Luft feucht. Nach dem Auflaufen verringert L�
 <a id="modul.wurm"></a>
 ## Wurmkiste
 
-modul.wurm · Verwertung · Katalogisiert
+modul.wurm · Verwertung · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Kompostwürmer zersetzen geeignete organische Reste. Zu viel Futter und Staunässe stören die Rotte.
 
+price = 64.9 · worms = 1000 · appetite = 300 · residue = 400 · humus = 40 · portion = 1000
+
+**Datenbezüge** [Reifkompost](mittel.md#mittel.kompost)
+
 **Siehe auch** [Regenwürmer](wild.md#wild.wurm) · [Reifkompost](mittel.md#mittel.kompost)
 
-**Belege** [handelmodulwurm](Quellen.md#handelmodulwurm)
+**Belege** [handelmodulwurm](Quellen.md#handelmodulwurm) · Recycling · Wurmkiste am Komposter · native/TalTests/CompostKitTests.cs · Wurmkiste
