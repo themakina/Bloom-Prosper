@@ -286,7 +286,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(V.F.Money==32&&Ui.HasAction("Kredit verbindlich aufnehmen"),"keine Buchung bei Vorschau");  // ↳ Prüft „keine Buchung bei Vorschau“
         Hit("Kassenstand");yield return 0;  // ↳ Sieht die Nachtkosten zwischen Angebot und verbindlicher Bestätigung nach.
         Ui.AuditPremium();  // ↳ Kontrolliert die getrennten Ziele in der schmalen Kasse.
-        Must(V.Bank.Loan==null&&V.F.Money==32&&Ui.HasAction("Vorräte")&&Ui.HasAction("Kühlkosten")&&!Ui.HasAction("Kredit verbindlich aufnehmen"),"Kassenstand ohne Auszahlung oder verdeckte Bestätigung");  // ↳ Der lesende Reiter zeigt nur die beiden Auswege.
+        Must(V.Bank.Loan==null&&V.F.Money==32&&Ui.HasAction("Vorräte")&&Ui.HasAction("Kühlkosten")&&!Ui.HasAction("Kredit verbindlich aufnehmen"),"Kassenstand ohne Auszahlung oder verdeckte Bestätigung");  // ↳ Der lesende Reiter zeigt nur Wege ohne Buchung: Vorräte, Kühlkosten und Hofübergabe.
         Hit("Ratenplan");yield return 0;  // ↳ Kehrt zur unterbrochenen Prüfung zurück.
         Must(V.Bank.Loan==null&&V.F.Money==32&&Ui.HasAction("Kredit verbindlich aufnehmen"),"Kreditentwurf nach Rückkehr");  // ↳ Erst der folgende bewusste Klick darf die Auszahlung starten.
         Hit("Kredit verbindlich aufnehmen");yield return 0;  // ↳ Löst „Kredit verbindlich aufnehmen“ im Test aus
