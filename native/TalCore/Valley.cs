@@ -28,6 +28,8 @@ public sealed record Spec(string Name,int Width,int Depth,decimal Price,string B
         ["coop"]=new("Hühnerstall",6,5,96,"Ein Stall mit Auslauf für sechs Tiere. Hühner kaufst du separat."),  // ↳ Setzt ["coop"] auf eine neue Instanz mit ("Hühnerstall",6,5,96,"Ein Stall mit…
         ["kitchen"]=new("Einkochküche",5,4,124,"Früchte, Gemüse und Fisch haltbar machen. Ein Herd mit drei Plätzen."),  // ↳ Setzt ["kitchen"] auf eine neue Instanz mit ("Einkochküche",5,4,124,"Früchte, Gemüse…
         ["terrace"]=new("Gartenterrasse",4,3,48,"Pflaster, Sitzgruppe, Schirm und Staudenbeet als Einheit. Der Platz bleibt für Möbel reserviert. Frei drehbar und versetzbar."),  // ↳ Setzt ["terrace"] auf eine neue Instanz mit ("Gartenterrasse",4,3,48,"Pflaster,…
+        ["chair"]=new("Gartenstuhl",1,1,0,"Gehört zur Terrasse. Stelle ihn einzeln in den Garten oder wieder an den Tisch."),  // ↳ Kein eigener Kauf und kein zusätzlicher Verkaufswert.
+        ["parasol"]=new("Sonnenschirm",1,1,0,"Gehört zur Terrasse. Stelle den Fuß frei auf oder bringe den Schirm an den Tisch zurück."),  // ↳ Kein eigener Kauf und keine zusätzliche Anlage.
         ["glass"]=new("Gewächshaus",5,4,138,"Ein Tag Vorsprung. Unter Glas ist auch bei Regen Bewässerung nötig.")  // ↳ Setzt ["glass"] auf eine neue Instanz mit ("Gewächshaus",5,4,138,"Ein Tag Vorsprung.…
     };  // ↳ Ende von Anfangswerte
     public static readonly string[] Buildable=["path","fence","lamp","stand","shed","pump","glass","apple","coop","kitchen","pond","terrace"];  // ↳ Initialisiert Buildable mit ["path","fence","lamp","stand","shed"…
@@ -58,7 +60,7 @@ public sealed partial record Site(int Id,string Kind,Cell At,int Dir,int Owner) 
     public double Z=>Form?.Centre.Y??At.Z+(Pivot?.Z/100d??(Angled?.5:D*.5));  // ↳ Ermittelt Z für die aktuelle Auswahl.
     public bool Solid=>Kind is not ("path" or "bed");  // ↳ Solid liefert Kind is not ("path" or "bed")
     public bool Grows=>Kind is "bed" or "glass";  // ↳ Grows liefert Kind is "bed" or "glass"
-    public bool Entrance=>Kind is not ("path" or "fence" or "lamp" or "wood" or "border" or "lantern");  // ↳ Entrance liefert Kind is not ("path" or "fence" or "lamp"…
+    public bool Entrance=>Kind is not ("path" or "fence" or "lamp" or "wood" or "border" or "lantern" or "parasol");  // ↳ Der Schirmfuß braucht keinen Eingang und ist kein Sitzplatz.
     public Cell Door=>!Solid?At:Angled?Shape.Approach(Kind=="pond"?0:-Extension*Spec.Width*.5):Extension==0||Kind=="pond"?Dir switch {  // ↳ Door liefert je nach !Solid entweder At oder Angled?Shape…
         0=>At.Offset(W/2,D),1=>At.Offset(-1,D/2),2=>At.Offset(W/2,-1),_=>At.Offset(W,D/2)}:Dir switch {  // ↳ Für 0 gilt At.Offset(W/2,D)
         0=>At.Offset(Spec.Width/2,D),1=>At.Offset(-1,Spec.Width/2),2=>At.Offset(W-Spec.Width/2-1,-1),_=>At.Offset(W,D-Spec.Width/2-1)};  // ↳ Für 0 gilt At.Offset(Spec.Width/2,D)
@@ -314,6 +316,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             if(old.Kind=="terrace"){  // ↳ Der Bauentwurf enthält die Möbelpositionen erst beim endgültigen Umzug.
                 if(PauseChairBlock(old) is {} reserved)return No(reserved);  // ↳ Bereits der Hinweg zur Pause sperrt den Umzug der ganzen Gruppe.
                 if(ChairDeck.Block(proposed,old.ChairColours) is {} chairIssue)return No(chairIssue);  // ↳ Bei geänderter Drehung den Weg von der neuen Tür zu beiden Sitzen prüfen.
+                proposed=proposed with{Chairs=old.Chairs};  // ↳ Auch in der Vorschau nur ein tatsächlich am Tisch verbliebenes Dach berücksichtigen.
             }  // ↳ Eine Sperre lässt den bisherigen Tisch und seine Einrichtung unverändert.
             if(old.Door!=proposed.Door&&StaffSiteBlock(moving) is {} reason)return No(reason);  // ↳ Ein neuer Zugang würde den Arbeitsauftrag beim Neuberechnen der Wege verwerfen.
             if(old.Kind=="shed"&&Stored(moving)>0&&(old.X!=proposed.X||old.Z!=proposed.Z||old.Degrees!=proposed.Degrees))  // ↳ Prüft die Bedingung (old.Kind=="shed"&&Stored(moving)>0&&(old.X!=pro…
@@ -324,7 +327,11 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 return No("Entnimm den Besatz vor einem Umbau oder gib ihn ab.");  // ↳ Meldet die Ablehnung „Entnimm den Besatz vor einem Umbau oder gib ihn ab.“
             if(proposed.Modules<old.Modules)return No($"Mindestens {old.Modules} Module behalten.");  // ↳ Ruft No auf, falls proposed.Modules<old.Modules
         }  // ↳ Ende von Bedingung moving!=0
-        if((Site.Rotatable(proposed.Kind)||proposed.Angled&&proposed.Entrance)&&Land(proposed.Door)?.Owner!=0)return No("Der Eingang muss auf deinem Hof liegen.");  // ↳ Auch frei versetzte Kübel bleiben vom eigenen Hof aus erreichbar.
+        return SurveyGround(proposed,moving,occupied,showRoute,out path);  // ↳ Reguläre Baupläne durchlaufen zuerst alle objektspezifischen Prüfungen.
+    }  // ↳ Ende der Prüfung regulärer Pläne.
+    Result SurveyGround(Site proposed,int moving,bool occupied,bool showRoute,out List<Cell>? path,int sourceTable=0){  // ↳ Der Fuß bleibt wie ein Gebäude gesperrt, nur der zugehörige bisherige Schirm entfällt.
+        path=null;  // ↳ Nur eine zugängliche Lage mit angefordertem Weg liefert einen Verlauf.
+        if(proposed.Entrance&&(Site.Rotatable(proposed.Kind)||proposed.Angled)&&Land(proposed.Door)?.Owner!=0)return No("Der Eingang muss auf deinem Hof liegen.");  // ↳ Nur bei einem tatsächlichen Eingang muss auch die Tür auf dem Hof liegen.
         if(proposed.Cells().Any(p=>Land(p)?.Owner!=0))return No("Die ganze Fläche muss dir gehören. Wähle die Wiese am Haus.");  // ↳ Nennt neben der Grundstücksgrenze einen Ausgangspunkt für die neue Platzsuche.
         if(!Level(proposed))return No("Erst die Baufläche im Geländemenü einebnen.");  // ↳ Meldet die Ablehnung „Erst die Baufläche im Geländemenü einebnen.“, falls !Level(proposed)
         if(proposed.Kind=="pump"&&S.Sites.Any(x=>x.Outline=="pump"&&x.Id!=moving))return No("Eine Regenstation ist schon gebaut oder in Arbeit.");  // ↳ Meldet die Ablehnung „Eine Regenstation ist schon gebaut oder in Arbeit.“, falls proposed.Kind=="pump"&&S.Sites.Any(x=>x…
@@ -333,6 +340,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             return No("Zu nah an einem Baum. Mindestens 4 m Abstand.");  // ↳ Meldet die Ablehnung „Zu nah an einem Baum. Mindestens 4 m Abstand.“
         var conflict=rest.FirstOrDefault(proposed.Intersects);  // ↳ Benachbarte Grundrisse dürfen dieselbe Zelle berühren.
         if(conflict!=null)return No($"Überschneidung mit {conflict.Spec.Name}. Verschiebe den Entwurf.");  // ↳ Benennt das tatsächliche Hindernis.
+        if(proposed.Kind=="parasol"?rest.Any(x=>x.Id!=sourceTable&&proposed.ParasolHits(x)):  // ↳ Den neuen Mast mit allen anderen Schirmen und hohen Bauwerken vergleichen.
+            rest.Any(x=>x.Kind=="parasol"&&x.ParasolHits(proposed)))return No("Das Schirmdach braucht mehr Abstand. Verschiebe den Entwurf.");  // ↳ Auch ein später errichtetes oder versetztes Gebäude muss das Dach freihalten.
         if(rest.Any(proposed.BlocksEntrance))return No("Eingang freihalten.");  // ↳ Erhält öffentliche und eigene Zugänge.
         if(proposed.Entrance&&(!proposed.Door.Inside||rest.Any(x=>x.BlocksEntrance(proposed))))return No("Der Eingang wäre blockiert.");  // ↳ Prüft die neue Tür auch in umgekehrter Baureihenfolge.
         if(proposed.Solid){  // ↳ Schützt Personen und laufende Aufträge vor dem Buchen.
@@ -408,6 +417,10 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(HoldsVase(id))return No(VaseInUse);
         if(Busy)return No("Schließe die laufenden Arbeiten ab.");  // ↳ Meldet die Ablehnung „Schließe die laufenden Arbeiten ab.“, falls Busy
         var b=By(id);if(b==null||b.Owner!=0||b.Kind is "hut" or "well")return No("Das Objekt kann nicht abgebaut werden.");  // ↳ Initialisiert b mit By(id)
+        if(b.Kind=="chair")return No("Stelle den Stuhl über seine Karte zurück an den Tisch.");  // ↳ Der Stellplatz ist kein selbständig gekauftes Möbel.
+        if(b.Kind=="parasol")return No("Stelle den Schirm über seine Karte zurück an den Tisch.");  // ↳ Den Fuß niemals losgelöst vom ursprünglichen Kauf abbauen.
+        if(b.Chairs?.GardenParasol!=null)return No("Stelle zuerst den Schirm an den Tisch zurück.");  // ↳ Den Tisch als Bezug für die auswärtige Einrichtung erhalten.
+        if(b.Chairs is {} chairs&&(chairs.GardenOne!=null||chairs.GardenTwo!=null))return No("Stelle zuerst alle Gartenstühle an den Tisch zurück.");  // ↳ Beim Abbauen der Terrasse dürfen keine verwaisten Standorte bleiben.
         if(b.Kind=="yard"&&(PendingPurchase?.Yard==id||WorkAt(id)!.Delivered.Count!=0))return No("Zuerst den Transport abschließen und Material zurückholen.");  // ↳ Meldet die Ablehnung „Zuerst den Transport abschließen und Material zurückholen.“, falls b.Kind=="yard"&&(PendingPurchase?.Yard=…
         if(b.Kind=="pond"&&PoolAt(id)!.Total>0)return No("Erst die Fische entnehmen oder abgeben.");  // ↳ Meldet die Ablehnung „Erst die Fische entnehmen oder abgeben.“, falls b.Kind=="pond"&&PoolAt(id)!.Total>0
         if(b.Kind=="coop"&&!S.Flocks.Single(x=>x.Id==id).CanRemove)  // ↳ Meldet die Ablehnung „Der Stall muss vor dem Abbau leer sein.“, falls b.Kind=="coop"&&!S.Flocks.Single(x=>x.Id…

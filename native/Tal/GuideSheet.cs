@@ -16,7 +16,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     readonly List<(Rect2 bounds,string label,bool allowed,string? tip)> hints=[];  // ↳ Initialisiert hints mit []
     static readonly string[] guideTabs=["Anleitung","Lernwege","Begriffe","Unterstützung","Wissen","Hofrat"];  // ↳ Initialisiert guideTabs mit ["Anleitung","Lernwege","Begriffe"…
     string ContextTopic(){  // ↳ Definiert ContextTopic mit Rückgabetyp string
-        if(GuideTerrace!=null||chairPaint!=null||ChairDraft!=null)return "stuhl";  // ↳ F1 erklärt die Aktionen am gewählten Teil.
+        if(GuideTerrace!=null||chairPaint!=null||ChairDraft!=null||App.GardenMove!=null)return "stuhl";  // ↳ Auch der freie Stuhlplatz öffnet die Hilfe für Sitzmöbel.
         if(stain!=null)return "lasur";  // ↳ F1 erklärt die ausgewählte Wand und den Direktauftrag.
         string? named=App.Target?.Kind;  // ↳ Initialisiert named mit App.Target?.Kind
         if(App.Panel is "info" or "context"&&F.Tiles.Find(t=>t.Id==App.Selected) is {} plot)  // ↳ Liefert je nach plot.Crop=="" entweder "sow" oder plot.Ready?"harve…, falls App.Panel is "info" or "context"&&F…
@@ -53,8 +53,12 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(App.MustChoose||App.Field.Visible||App.Listening)return;  // ↳ Beendet den Aufruf, falls App.MustChoose||App.Field.Visible||App…
         if(!Explaining){  // ↳ Führt den Zweig aus, wenn !Explaining
             hits.Clear();articles=V.Possibilities().ToDictionary(x=>x.Key);  // ↳ Leert hits
+            if(App.GardenMove is {} move&&articles.TryGetValue("stuhl",out var chair))  // ↳ Der Hilfelink darf die unbestätigte Lage nicht verlieren.
+                articles["stuhl"]=chair with{Site=move.Table.Id,Link="Zurück zum Entwurf"};  // ↳ Benennt die Rückkehr zum Werkzeug eindeutig.
             if(GuideTerrace is {} terrace&&articles.TryGetValue("stuhl",out var seat))  // ↳ Anleitung und Kostenkarte erhalten denselben ortsbezogenen Rückweg.
-                articles["stuhl"]=seat with{Site=terrace.Id,Link=App.TerracePart==0?"Zurück zum Schirm":"Zurück zum Stuhl"};  // ↳ Die Rückkehr behält die getroffene Auswahl und den unbestätigten Entwurf.
+                articles["stuhl"]=App.TerracePart==ChairFinish.Parasol&&chairPaint==null?  // ↳ Die Schirmkarte erklärt Windlast, die Farbansicht weiterhin die Gestaltung.
+                    seat with{Site=terrace.Id,Link="Zurück zum Schirm",Title="Schirm und Wind",Detail="Die Karte schätzt die Böe am Mast. Die Windkraft in Newton (N) und ihre Angriffshöhe bestimmen das Kippmoment in Newtonmetern (Nm)."}:  // ↳ Die Einheiten beziehen sich auf denselben Standort.
+                    seat with{Site=terrace.Id,Link=App.TerracePart==0?"Zurück zum Schirm":"Zurück zum Stuhl"};  // ↳ Die Hilfe führt zum selben Einzelstück zurück.
             guideTrail.Clear();guideNote=note;  // ↳ Leert guideTrail
             coursePage=Math.Max(0,Array.IndexOf(Valley.Courses.Keys.ToArray(),V.HelpState.Course))/8;  // ↳ Setzt coursePage auf Math.Max(0,Array.IndexOf(Valley.Courses…
         }  // ↳ Ende von Bedingung !Explaining
@@ -72,7 +76,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         hits.Clear();DismissEdit();ResetGuide();QueueRedraw();  // ↳ Leert hits
     }  // ↳ Ende von CloseGuide
     void GoToTopic(string key){  // ↳ Definiert die Aktion GoToTopic
-        if(key=="stuhl"&&GuideTerrace!=null){CloseGuide();return;}  // ↳ Ein erneuter Inspektoraufruf würde den Entwurf löschen und die erste Terrasse ansteuern.
+        if(key=="stuhl"&&(GuideTerrace!=null||App.GardenMove!=null)){CloseGuide();return;}  // ↳ Karte und laufender Stuhlentwurf bleiben hinter der Hilfe erhalten.
         CloseGuide();  // ↳ Ruft CloseGuide auf
         if(key=="shopping_walk"&&V.Cart!=null){EnterHall();return;}  // ↳ Führt den Zweig aus, wenn key=="shopping_walk"&&V.Cart!=null
         Launch(key);  // ↳ Ruft Launch mit key auf
@@ -273,9 +277,14 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(guideTab==7)BuildReviewWindow();  // ↳ Zeichnet die pausierte Bauvorschau im Wegweiser.
     }  // ↳ Ende von GuideSheet
     internal (string Steps,string Risk) ToolHelp(string key){  // ↳ Erklärt zuerst das aktive Werkzeug und die Folgen der nächsten Handlung.
+        if(key=="stuhl"&&App.GardenMove?.Number==ChairFinish.Parasol)return ("Klicke auf die Wiese. Ziehe den Sockel und drehe den Schirm am goldenen Griff. Der Kreis zeigt, wie weit das Dach reicht.","Auch gefaltet bleibt der Platz zum Öffnen reserviert. „Platzieren“ oder Enter bestätigt. „Abbrechen“ verwirft die Vorschau.");  // ↳ Der Dachkreis in der Stellvorschau gilt unabhängig von der sichtbaren Faltung.
+        if(key=="stuhl"&&App.GardenMove!=null)return ("Wiese anklicken, Stuhl ziehen und am goldenen Griff drehen. Mit Strg und Pfeiltasten stellst du ihn auf den Zentimeter genau.","Lass den Zugang frei. „Platzieren“ oder Enter bestätigt. Esc beendet zuerst einen laufenden Zug. „Abbrechen“ verwirft den Entwurf.");  // ↳ Die Hilfeseite beschreibt die konkrete Aktion in der freien Vorschau.
+        if(key=="stuhl"&&GuideTerrace!=null&&App.TerracePart==ChairFinish.Parasol&&chairPaint==null)  // ↳ Die freie Aufstellung und der Farbentwurf haben eigene Hilfetexte.
+            return ("„Zuklappen“ verringert die Windlast. „Aufspannen“ gibt mehr Schatten. Vergleiche vorher den Wert „Offen“ bei derselben Böe mit dem Modellwert.",  // ↳ Gegenüberstellung beider Stellungen ohne automatische Aktion.
+                "Der Platz zum Öffnen bleibt reserviert. Der Modellwert ist keine reale Sicherheitsgrenze. Der Schirm schließt sich nicht von selbst und nimmt keinen Schaden.");  // ↳ Die Empfehlung bleibt eine reine Entscheidungshilfe.
         if(key=="stuhl"&&GuideTerrace!=null)  // ↳ Zeigt die Hilfe für das getroffene Möbel statt einer gemeinsamen Auswahl.
-            return App.TerracePart==0?("Klicke auf den Schirm und wähle „Gestalten“. Stelle Stoff, Kontrast und Muster ein oder streiche den Mast.","Die Vorlage ist kostenlos. Erst der Farbauftrag kostet Geld. Unter „Kennzeichen“ gibst du dem Schirm einen Namen."):  // ↳ Die Stoffvorlage und der Mast bleiben eigenständig.
-                ("Am Stuhl kannst du gestalten, den Platz ändern und ein Kennzeichen setzen. „Hier sitzen“ pausiert 30 Minuten, ohne den Pausenplatz zu wechseln.","Nach „Pipette“ zeigt „Ziel wählen“ beide Stühle. Klicke auf den anderen Stuhl und wähle „Gestalten“, dasselbe Material und „Übertragen“.");  // ↳ Trennt die einmalige Pause und die freiwillige Farbübergabe.
+            return App.TerracePart==0?("„Frei stellen“ bringt den Schirm in den Garten, „Zum Tisch“ zurück. „Gestalten“ ändert Stoff, Kontrast, Muster oder Mast.","Die Vorlage ist kostenlos. Erst der Farbauftrag kostet Geld. Unter „Kennzeichen“ gibst du dem Schirm einen Namen."):  // ↳ Sowohl am Tisch als auch im Garten bleibt der Schirm selbst das Ziel der Gestaltung.
+                ("„Frei stellen“ versetzt den Stuhl in den Garten, „Zum Tisch“ holt ihn zurück. „Hier sitzen“ pausiert 30 Minuten, ohne den Pausenplatz zu wechseln.","„Pipette“ merkt die Farbe. „Ziel wählen“ zeigt den anderen Stuhl. Klicke ihn an, wähle „Gestalten“, dasselbe Material und „Übertragen“.");  // ↳ Der andere Stuhl ist auch bei getrennten Standorten direkt erreichbar.
         var info=Explanation.All[key];  // ↳ Ermittelt info für GuideSheet.
         if(key=="settings"&&DeviceHelp&&draftDevice==Device&&GardenDelay is {Length:>0} delay)  // ↳ Nur das aktuelle gespeicherte Profil erklärt die Beobachtung im Hof.
             return (delay+" Auch nach sechs schnellen Testantworten gilt die Frist im Spiel.",  // ↳ Benennt die betroffene Hilfe trotz eines erfolgreichen Kurztests.

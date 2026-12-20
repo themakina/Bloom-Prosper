@@ -8,8 +8,9 @@ public partial class Main  // ↳ Definiert die Klasse Main
     string phase="Start";  // ↳ Initialisiert phase mit "Start"
     bool pictures=>OS.GetCmdlineUserArgs().Contains("--tal-view");  // ↳ pictures liefert OS.GetCmdlineUserArgs().Contains…
     // Match a known checkpoint, never use a supplied name as a path.
-    readonly string? diagnosticView=OS.GetCmdlineUserArgs()  // ↳ Initialisiert diagnosticView mit OS.GetCmdlineUserArgs() .FirstOrDefault…
-        .FirstOrDefault(arg=>arg.StartsWith("--tal-diagnose=",StringComparison.Ordinal))?["--tal-diagnose=".Length..];  // ↳ Ergänzt die Argumente von OS.GetCmdlineUserArgs()…
+    readonly HashSet<string> diagnosticViews=OS.GetCmdlineUserArgs()  // ↳ Mehrere bekannte Ansichten lassen sich im selben Lauf vergleichen.
+        .Where(arg=>arg.StartsWith("--tal-diagnose=",StringComparison.Ordinal))  // ↳ Ohne ausdrückliche Auswahl entsteht keine Bilddatei.
+        .Select(arg=>arg["--tal-diagnose=".Length..]).ToHashSet(StringComparer.Ordinal);  // ↳ Nur die Namen der im Prüfcode vorgesehenen Haltepunkte werden abgefragt.
     void Must(bool ok,string context){if(!ok)throw new InvalidOperationException(phase+" · "+context+" / "+Note);}  // ↳ Definiert die Aktion Must
     void Hit(string label){  // ↳ Definiert die Aktion Hit
         phase=label;  // ↳ Setzt phase auf label
@@ -33,11 +34,11 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(DisplayServer.GetName()!="headless" && World.Eye.Current && World.Eye.IsInsideTree() &&  // ↳ Prüft DisplayServer.GetName()!…
              GetViewport().GetTexture().GetWidth()>0 && GetViewport().GetTexture().GetHeight()>0,  // ↳ Verknüpft die Teilausdrücke mit >
              "Keine aktive 3D-Ansicht "+name);  // ↳ Übergibt "Keine aktive 3D-Ansicht "+name
-        if(diagnosticView==name)  // ↳ Führt den Zweig aus, wenn diagnosticView==name
-        {  // ↳ Beginn von Bedingung diagnosticView==name
+        if(diagnosticViews.Contains(name))  // ↳ Verwendet ausschließlich den Namen aus dem Prüfablauf als Dateinamen.
+        {  // ↳ Beginn von Bildprüfung am benannten Haltepunkt
             using var img=GetViewport().GetTexture().GetImage();  // ↳ Initialisiert img mit GetViewport().GetTexture().GetImage()
             Must(img.SavePng(System.IO.Path.Combine(QaDir,name+".png"))==Error.Ok,"Bildprobe");  // ↳ Prüft „Bildprobe“
-        }  // ↳ Ende von Bedingung diagnosticView==name
+        }  // ↳ Ende von Bildprüfung am benannten Haltepunkt
         GD.Print("OK VIEW ",name);  // ↳ Gibt „OK VIEW “ aus
     }  // ↳ Ende von Shot
     void BundledRuntime(){  // ↳ Definiert die Aktion BundledRuntime

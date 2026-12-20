@@ -47,6 +47,8 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
                 case "well": b.Well();break;  // ↳ Behandelt den Wert "well"
                 case "lamp" or "lantern": b.Lamp();break;  // ↳ Ergänzt die Deklaration von Fallunterscheidung für kind
                 case "border": b.Border(variation);break;  // ↳ Behandelt den Wert "border"
+                case "parasol": b.GardenParasol(ChairFinish.Original,0);break;  // ↳ Der gemeinsame Modellkatalog liefert Geometrie und Bodenkontakt des Sockels.
+                case "chair": b.GardenSeat(ChairFinish.Original,1);break;  // ↳ Liefert den freien Stuhl mit seinen vier echten Bodenkontakten für den Schatten.
                 case "terrace": b.Terrace(variation);break;  // ↳ Behandelt den Wert "terrace"
                 case "glass": b.Glasshouse();break;  // ↳ Behandelt den Wert "glass"
                 default: throw new ArgumentOutOfRangeException(nameof(kind),kind,"Unbekannter Gebäudetyp");  // ↳ Behandelt alle übrigen Werte
@@ -56,6 +58,7 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
             soles[mesh]=b.Sole();  // ↳ Setzt soles[mesh] auf b.Sole()
         }  // ↳ Ende von Bedingung !cache.TryGetValue((kind…
         var model=new MeshInstance3D{ Name=kind, Mesh=mesh };  // ↳ Initialisiert model mit ein neues Objekt vom Typ MeshInstance3D
+        if(kind is "parasol" or "terrace")model.CastShadow=GeometryInstance3D.ShadowCastingSetting.DoubleSided;  // ↳ Auch die fast senkrechten Falten werfen am Tisch und auf der Wiese beidseitig Schatten.
         bases.Add(model,soles[mesh]);  // ↳ Ergänzt model in bases
         if(kind=="glass")SlidingDoor(model);  // ↳ Ruft SlidingDoor mit model auf, falls kind=="glass"
         if(kind=="shed"){  // ↳ Führt den Zweig aus, wenn kind=="shed"

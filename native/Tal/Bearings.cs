@@ -85,8 +85,9 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Anchor=cell;Pivot=point;  // ↳ Die normale Vorschau prüft nur die jüngste Lage je Bild statt jede Mausmeldung.
         if(!release)return;  // ↳ Während der Bewegung darf die Vorschau auch einen blockierten Standort erklären.
         lastPreview=null;var check=SiteCheck(Proposed(cell));  // ↳ Beim Loslassen Belegung, Eigentum und Wege frisch im Spielkern prüfen.
-        EndSiteDrag(check.Ok&&!V.Busy);  // ↳ Ein blockierter Zielpunkt wird niemals übernommen.
-        if(!check.Ok||V.Busy)Tell(V.Busy?"Laufende Arbeiten zuerst abschließen.":check.Message);  // ↳ Nach der Rückkehr bleibt der konkrete Sperrgrund lesbar.
+        bool busy=GardenMove==null&&V.Busy;  // ↳ Für den Stuhl entscheidet die eigene Belegungsprüfung auch bei einer laufenden Pause.
+        EndSiteDrag(check.Ok&&!busy);  // ↳ Nur ein zulässiger Zug bleibt als Entwurf stehen.
+        if(!check.Ok||busy)Tell(busy?"Laufende Arbeiten zuerst abschließen.":check.Message);  // ↳ Bei belegtem Stuhl den konkreten Ablehnungsgrund melden.
     }  // ↳ Ende des Ziehens im freien Baumodus.
     Cell? BuildingHover(Vector2 position){  // ↳ Liefert das Ziel unter der Maus.
         if(FineBed)return FineGroundCell(position);  // ↳ Unterteilt nur beim Malen von Beeterde, nie bei der Gebäudeplatzierung.
@@ -121,6 +122,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         RefreshSite();  // ↳ Ruft RefreshSite auf
     }  // ↳ Ende von TurnTo
     internal void BeginMove(Site b){  // ↳ Definiert die Aktion BeginMove
+        if(b.Kind is "chair" or "parasol"){Inspect(b.Id,false);return;}  // ↳ Für beide Gartenmöbel gibt es ausschließlich den Weg über die Einzelkarte.
         SwitchTool("build");  // ↳ Ruft SwitchTool mit "build" auf
         if(b.Display!=null)PotKey=b.Display;  // ↳ Setzt PotKey auf b.Display, falls b.Display!=null
         Plan=b.Kind;Moving=b.Id;PlanTurn=b.Dir;Fine=b.Skew;Pivot=b.Pivot;  // ↳ Setzt Plan auf b.Kind;Moving=b.Id;PlanTurn=b.Dir;…
