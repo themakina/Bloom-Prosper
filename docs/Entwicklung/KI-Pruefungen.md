@@ -2,6 +2,33 @@
 
 [Architektur](Spielwelt.md) · [Spieltests und Prüfgrenzen](../Weitental2/TESTING.md) · [Prüfablauf](../../TESTING.md)
 
+## Namen mit lokalem Modell prüfen
+
+[Spielcode 3d16e57e](https://github.com/themakina/Bloom-Prosper/commit/3d16e57ee50cfef446e89824bda564cc13057e75bf95f05410c30089667eecd3) · Debian 13, AMD EPYC 9V45, CPU, Gemma 4 E2B IT (UD-Q4_K_XL), Kontext 4096, eine Anfrage gleichzeitig. Im Kern entstehen bei Welt-Seed 3 je ein Orts- und Rufname im ersten Versuch. Die beiden Aufrufe von `SuggestName` mit einer Frist von 35 Sekunden dauern 4.506 und 2.156 ms. Beide Vorschläge bestehen die Spielprüfung und bleiben nach Übernahme mit `AcceptName` und dem Laden erhalten. Zwei Aufrufe, keine Fristüberschreitung und kein Ersatzname. Die Lastwerte für die Freigabe sind vorgegeben.
+
+Im Godot-Client 4.8 ohne Bildausgabe mit demselben Dienst und `--tal-check --tal-modell=8091:gemma-4-e2b-it --tal-gartenmodell` überschreiten alle drei gesendeten Anfragen die Frist von 1.400 ms. Der Client holt die Zeitüberschreitung nach 1.404 ms für Pflanzenrat, 1.424 ms für Sitzplatz und 1.412 ms für Morgenrunde ab. Damit sind 0 von 3 Antworten rechtzeitig verwendbar. Die Bedienung bleibt frei, kein Modellvorschlag löst eine Buchung aus. Ein Aufruf je Aktion unter paralleler Prüflast erlaubt keine Aussage zur Verteilung oder zur Leistung unter Windows. Ersteinrichtung, Offline-Neustart und Grafikbeschleunigung auf dem Zielgerät sind offen.
+
+## Einrichtung und Pflanzenrat im Entwicklungsstand prüfen
+
+[Bedienweg im Spiel](../Weitental2/SPIELTIPPS.md#lokales-sprachmodell-einrichten) · Die folgenden Schritte sind Abnahmekriterien für die Entwicklung nach Windows 1.4.0.0. Die bisherigen Messungen gelten für die jeweils genannten Versionen.
+
+1. Im entpackten Windows-Paket ein CPU-Profil wählen. Vor und nach Abbruch des Internethinweises prüfen, dass kein Download beginnt. Den ersten Abruf nur mit **Herunterladen und starten** auslösen. **Offline starten** getrennt mit fehlenden und vollständigen Dateien prüfen. **Dienst beenden** darf keinen fremden Prozess beenden. GPU und Hybrid mit eigenem Server getrennt prüfen.
+2. Nach erfolgreicher Einrichtung die automatisch gespeicherte CPU-Verbindung prüfen. Kein Spielbereich darf dadurch zusätzliche Rechte erhalten. Gerätefreigabe aus, nur als Entwurf, gespeichert und wieder entzogen prüfen. Beim Bereich **Bloom Botany** nacheinander **Klassisch**, **Analyse** mit **Nur lesen** und **Analyse** mit **Vorschläge** wählen. Nur die letzte Kombination darf bei gespeicherter Gerätefreigabe und passendem Dienst den Pflanzenrat öffnen. Alle Zugänge am Beet prüfen, auch über die Feuchteanzeige und den Standort.
+3. Die [Modellliste](../../native/Tal/BedService.cs) mit `BedService.CheckReplies()` ohne Server prüfen. Für die Verbindungsprobe ausschließlich `GET http://127.0.0.1:<Port>/v1/models` ohne Proxy, Umleitung, Cookies oder Hofdaten zulassen. Fehlender Dienst, Abbruch, Fristüberschreitung von zwei Sekunden, Fehlerstatus, mehr als 64 KiB Antwortinhalt und abweichende Kennung müssen den Zugang sperren. Nur eine exakt passende Kennung in `data[].id` zählt. Nach einem Profilwechsel darf eine alte Antwort das Fenster nicht öffnen.
+4. Ohne Modell Feuchte, Standort, Verlauf, Pflege und Teilgabe prüfen. Bei aktivem Dienst am trockenen Beet die Menge ändern, abbrechen und anschließend genau eine Gabe bestätigen. Die Modellliste belegt nur die gemeldete Kennung. Den tatsächlichen Versand einer Frage und eine rechtzeitige gültige Antwort unabhängig davon prüfen.
+
+## Platzbedarf der Modelldateien
+
+Das [Linux-Protokoll](../Weitental2/Tests31/Sprachmodell-Linux.txt) und der [Windows-Starter](../../native/TalTests/Start-Modell.ps1) nennen für Gemma 4 E2B und Qwen4-35B-A3B dieselben Dateien und Prüfsummen. Ein GiB entspricht 1.073.741.824 Byte.
+
+| CPU-Profil | Modell | Platz auf dem Datenträger |
+| --- | --- | --- |
+| Klein | Gemma 4 E2B | 3.184.496.736 Byte, rund 3 GiB |
+| Gemma4 | Gemma 4 12B | Geschätzt 7 GiB laut Startskript. Die Linux-Messung mit 6.716.356.800 Byte betrifft eine andere Quantisierung. |
+| Qwen4 | Qwen4-35B-A3B | Zusammen 35.184.587.040 Byte für zwei Dateien, rund 32,8 GiB |
+
+Der Dienst, sein Archiv und das Entpacken brauchen zusätzlichen Platz. Die Werte beschreiben die Modelldateien. Für die Auswahl nach Arbeitsspeicher verwendet das Skript eigene Grenzen.
+
 ## Aktive 3D-Fassung
 
 [Modulschnittstellen](../../native/TalTests/IntelligenceTests.cs), [Weltentscheidungen](../../native/TalTests/WorldMindTests.cs) und [Bedienwege](../../native/Tal/MindChecks.cs) prüfen. Bei Änderungen an Aufträgen und Verhandlungen auch Abbruch, veraltete Angebote, Laden während der Lieferung und doppelte Übergaben testen.

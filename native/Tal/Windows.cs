@@ -339,6 +339,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(S.Journal.Count==0)T("Hier erscheinen deine ersten Ernten, Käufe und Verkäufe.",604,612,652,17,Fade);  // ↳ Zeichnet den Text „Hier erscheinen deine ersten Ernten, Käufe und Verkäufe.“, falls S.Journal.Count==0
         int n=0;foreach(string text in S.Journal.Take(6))T(text,604,610+25*n++,652,16,Fade);  // ↳ Initialisiert n mit 0
     }  // ↳ Ende von Ledger
+    SeedInput seedPreview;  // ↳ Unveränderten Text bei der Anzeige nicht pro Bild neu berechnen
+    internal string WorldSeedPreview=>seedPreview.Preview;  // ↳ Dieselbe Zahlenzeile für Vorschau und Bedienprobe
     void Profiles(){  // ↳ Definiert die Aktion Profiles
         App.Field.Position=CentreOffset+new Vector2(628,350);  // ↳ Setzt App.Field.Position auf CentreOffset+new Vector2(628,350)
         App.Seed.Position=CentreOffset+new Vector2(628,451);  // ↳ Setzt App.Seed.Position auf CentreOffset+new Vector2(628,451)
@@ -348,12 +350,14 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             ChoiceButton(806,257,165,46,"Bauer",()=>App.Male=true,App.Male);  // ↳ Ruft ChoiceButton auf
             T("Name",628,330,341,17,Fade);  // ↳ Zeichnet den Text „Name“
             if(App.Creating){  // ↳ Führt den Zweig aus, wenn App.Creating
-                T("Welt-Seed",628,431,341,17,Fade);  // ↳ Zeichnet den Text „Welt-Seed“
-                Button(627,514,345,40,"Neue Zufallswelt",()=>App.Seed.Text=Main.RandomSeed().ToString());  // ↳ Bietet „Neue Zufallswelt“ als Aktion an
+                T("Welt-Seed · Zahl oder Text",628,431,341,17,Fade);  // ↳ Beide Eingabearten am Feld erklären
+                if(seedPreview.Text!=App.Seed.Text)seedPreview=SeedInput.Read(App.Seed.Text);  // ↳ Änderungen einschließlich Zufallswahl sofort übernehmen
+                T(WorldSeedPreview,516,520,562,17,seedPreview.Error==null?Green:Rust,true);  // ↳ Die Zahl zum Nachspielen oder den Sperrgrund vor dem Anlegen zeigen
+                Button(627,535,345,40,"Neu würfeln",()=>App.Seed.Text=Main.RandomSeed().ToString(System.Globalization.CultureInfo.InvariantCulture));  // ↳ Nur das Eingabefeld ändern, keinen Hof anlegen
             }  // ↳ Ende von Bedingung App.Creating
             Hint(App.Creating?"Du startest mit 32,00 €, Brunnen, Handwerkzeug, vier Radieschen- und zwei Möhrensamen.":"Der Name und das Erscheinungsbild ändern sich auch im aktuellen Spiel.",516,593,562,Fade,18,25);  // ↳ Ruft Hint auf
             CancelButton(508,667,243,52,"Zurück",()=>App.Open("profiles"));  // ↳ Ruft CancelButton auf
-            ConfirmButton(771,667,321,52,App.Creating?"Spiel starten":"Übernehmen",App.ConfirmPerson,true);  // ↳ Ruft ConfirmButton auf
+            ConfirmButton(771,667,321,52,App.Creating?"Spiel starten":"Übernehmen",App.ConfirmPerson,blocked:App.Creating?seedPreview.Error:null,primary:true);  // ↳ Beim Anpassen einer bestehenden Figur bleibt das ausgeblendete Feld wirkungslos
             return;  // ↳ Beendet den Aufruf
         }  // ↳ Ende von Bedingung App.Field.Visible
         if(App.GardenPreview){  // ↳ Führt den Zweig aus, wenn App.GardenPreview

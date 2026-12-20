@@ -3,7 +3,237 @@ using Tal;  // ↳ Importiert Tal
 public static class ShapeTests  // ↳ Definiert die Klasse ShapeTests
 {  // ↳ Beginn von ShapeTests
     static void Check(bool yes,string fact){if(!yes)throw new Exception("Planung · "+fact);}  // ↳ Definiert die Aktion Check
+    static void MixedPoints(){  // ↳ Prüft die Zuordnung frei gesetzter Wurzeln zu zwei selbständig nutzbaren Kulturen.
+        var v=Valley.Create(263);  // ↳ Legt einen reproduzierbaren Hof an.
+        void Complete(){  // ↳ Lässt die Figur alle vorgemerkten Schritte ausführen.
+            for(int i=0;i<8000&&v.Busy;i++)v.Advance(.1);  // ↳ Begrenzt die Wartezeit bei fehlerhafter Wegeplanung.
+            Check(!v.Busy,"Auftrag für Mischpunkte hängt");  // ↳ Verlangt einen abgeschlossenen Arbeitsgang.
+        }  // ↳ Ende von Complete
+        Check(v.PrepareBeds([new(0,0),new(400,0),new(400,400),new(0,400)],PlotStyle.InkBed).Ok,"Freies Beet zur Mischpunktsaat");Complete();  // ↳ Verwendet eine frei gezeichnete Außenfläche.
+        var bed=v.S.Sites.Single(b=>b.Kind=="bed");  // ↳ Alle Eingaben beziehen sich auf die bisherige Beetmitte.
+        const string a="radish",b="carrot";  // ↳ Wählt zwei Kulturen mit unterschiedlicher Wachstumsdauer.
+        string[] crops=[b,a,b,a];  // ↳ Der erste Klick gehört absichtlich zur rechten Fläche.
+        PlantOffset[] sites=[new(83,117),new(-87,-73),new(71,-13),new(-37,71)];  // ↳ Nur die senkrechte Grenze bei zwei Metern trennt diese Gruppen.
+        void Block(string[] keys,PlantOffset[] points,string reason){  // ↳ Vergleicht die Ablehnung in Vorschau und verbindlichem Auftrag.
+            var before=ValleyStore.Encode(v);  // ↳ Erfasst auch die nächste freie Beetnummer und die Vorräte.
+            Check(!v.CheckMixedPoints(bed.Id,keys,points,out _).Ok&&!v.SowMixedPoints(bed.Id,keys,points).Ok&&  // ↳ Ein unzulässiger Entwurf darf keinen einzelnen Auftrag durchlassen.
+                before.SequenceEqual(ValleyStore.Encode(v)),reason);  // ↳ Bei Ablehnung bleibt auch die Außenfläche ungeteilt.
+        }  // ↳ Ende von Block
+        int radish=v.F.Seeds[a],carrot=v.F.Seeds.GetValueOrDefault(b);  // ↳ Merkt die ursprüngliche Zahl an Portionen.
+        v.F.Seeds[b]=0;Block(crops,sites,"Fehlende zweite Saat ohne Teilbuchung");  // ↳ Auch die verfügbare erste Kultur darf nicht reserviert werden.
+        v.F.Seeds[b]=Math.Max(1,carrot);carrot=v.F.Seeds[b];  // ↳ Stellt für die Geometrieproben ausreichend Saatgut bereit.
+        Block([a,b,a,b],[new(-80,-80),new(80,-80),new(80,80),new(-80,80)],"Schachbrett nicht geradlinig teilbar");  // ↳ Keine Trennachse darf Pflanzen vertauschen.
+        Block([a,b],[new(-1,0),new(1,0)],"Beidseits zu dicht an der Teilungsgrenze");  // ↳ Prüft den Mindestabstand zum inneren Rand.
+        Block([a,b],[new(-80,-80),new(-30,-30)],"Keine Metergrenze zwischen beiden Kulturen");  // ↳ Verschiedene Punkte allein genügen nicht zur Teilung.
+        Block(crops,[sites[0],sites[1],sites[0],sites[3]],"Doppelte Wurzel innerhalb einer Kultur");  // ↳ Gültige Trennung hebt die Abstandsregeln nicht auf.
+        Block([a,"unbekannt"],[sites[1],sites[0]],"Unbekannte Kultur");  // ↳ Verhindert den Zugriff auf einen ungültigen Saatgutschlüssel.
+        Block([a,b,"chive"],[sites[1],sites[0],sites[3]],"Dritte Kultur");  // ↳ Erlaubt nur zwei unabhängige Teilflächen.
+        Block([a,b],sites,"Unterschiedliche Zahl von Pflanzen und Orten");  // ↳ Kein stilles Abschneiden der Eingabe.
+        var empty=ValleyStore.Encode(v);  // ↳ Auch gültige Vorschauen dürfen noch nichts verändern.
+        var rotated=sites.Select(p=>new PlantOffset(p.South,p.East)).ToArray();  // ↳ Tauscht die Achsen für eine eindeutige waagerechte Teilung.
+        Check(v.CheckMixedPoints(bed.Id,crops,rotated,out var horizontal).Ok&&horizontal is {Horizontal:true,Offset:2},"Waagerechte Mischpunkte");  // ↳ Prüft beide möglichen Trennrichtungen.
+        Check(v.CheckMixedPoints(bed.Id,crops,sites,out var plan).Ok&&plan is {Horizontal:false,Offset:2,FirstCrop:a,SecondCrop:b}&&  // ↳ Die räumliche Seite zählt unabhängig von der Eingabereihenfolge.
+            plan.First.Area==8&&plan.Second.Area==8&&empty.SequenceEqual(ValleyStore.Encode(v)),"Zwei gleiche Teilflächen ohne Buchung");  // ↳ Verhindert eine vorzeitige Änderung.
+        Check(v.SowMixedPoints(bed.Id,crops,sites).Ok&&v.Player.Jobs.Count==2&&v.FreeSeed(a)==radish-1&&v.FreeSeed(b)==carrot-1,"Beide Saaten gemeinsam reserviert");  // ↳ Bestätigt genau einen Auftrag pro Art.
+        v=ValleyStore.Decode(ValleyStore.Encode(v));  // ↳ Der geladene Hof muss die Zuordnung beider Aufträge tragen.
+        var left=v.At(new(1,1))!;var right=v.At(new(2,1))!;  // ↳ Liest die tatsächlichen Bereiche anhand ihrer Weltlage.
+        Check(left.BedNumber==bed.Id&&right.BedNumber==bed.Id&&left.Id!=right.Id,"Gemeinsamer Rahmen mit eigenen Kennungen");  // ↳ Keine unabhängigen Ersatzbeete.
+        Complete();v=ValleyStore.Decode(ValleyStore.Encode(v));  // ↳ Prüft beide fertig gesäten Kulturen nach einem zweiten Laden.
+        bool Same(Site part,string key){  // ↳ Rechnet gespeicherte Wurzelorte in das ursprüngliche Bezugssystem zurück.
+            var tile=v.F.Find(part.Id)!;  // ↳ Verwendet die aktuelle Kachel nach jedem Laden.
+            var actual=v.PlantPlaces(tile).Select(p=>PlantOffset.At(p+part.Form!.Centre-bed.Form!.Centre));  // ↳ Die verschobene Teilmitte darf keine Wurzel versetzen.
+            return tile.Crop==key&&tile.SpotCount==2&&actual.SequenceEqual(sites.Where((_,i)=>crops[i]==key));  // ↳ Auch die Reihenfolge innerhalb der Kultur bleibt erhalten.
+        }  // ↳ Ende von Same
+        Check(Same(left,a)&&Same(right,b)&&v.F.Seeds[a]==radish-1&&v.F.Seeds[b]==carrot-1,"Unveränderte Weltorte und genau eine Portion pro Art");  // ↳ Prüft Auswahl und Verbrauch.
+        int dry=v.Game.Moisture(v.F.Find(right.Id)!);  // ↳ Erfasst die unberührte Vergleichsfläche.
+        Check(v.Order("water",left.At).Ok,"Nur die Radieschen wässern");Complete();  // ↳ Pflegt die linke Fläche getrennt.
+        Check(v.Game.Wet(v.F.Find(left.Id)!)&&v.Game.Moisture(v.F.Find(right.Id)!)==dry,"Gießen bleibt auf den linken Bereich begrenzt");  // ↳ Verhindert gemeinsamen Wasserverbrauch.
+        void Grow(Site target){  // ↳ Wartet mit regulären Tageswechseln bis zur Reife der gewählten Kultur.
+            for(int day=0;day<25&&!v.F.Find(target.Id)!.Ready;day++){  // ↳ Begrenzt die Wartezeit bei ausbleibendem Wachstum.
+                foreach(var part in new[]{left,right}){  // ↳ Versorgt nur tatsächlich wachsende Pflanzen.
+                    var t=v.F.Find(part.Id)!;  // ↳ Holt den Bestand der jeweiligen Teilfläche.
+                    if(t.Crop==""||t.Ready||v.Game.Wet(t)||v.S.Water.Need(t)==0)continue;  // ↳ Überspringt geräumte oder versorgte Flächen.
+                    Check(v.Order("water",part.At).Ok,"Mischkultur wässern");Complete();  // ↳ Pflegt jeden Bereich über einen eigenen Auftrag.
+                }  // ↳ Ende der Pflege
+                Check(v.Finish().Ok,"Wachstumsnacht der Mischkultur");  // ↳ Lässt beide Kulturen im selben Wetter wachsen.
+            }  // ↳ Ende der Wachstumsphase
+            Check(v.F.Find(target.Id)!.Ready,"Teilfläche erntereif");  // ↳ Die Probe setzt das Alter nicht von Hand.
+        }  // ↳ Ende von Grow
+        Grow(left);  // ↳ Erntet die schnellere Kultur zuerst.
+        var neighbour=v.F.Find(right.Id)!;int age=neighbour.Age;var shoots=v.History(neighbour)!.Shoots!.ToArray();  // ↳ Hält den exakten Zustand der anderen Kultur fest.
+        int stock=v.Stock,first=v.Game.HarvestUnits(v.F.Find(left.Id)!);  // ↳ Erwartet nur die tatsächlich reife Teilmenge.
+        Check(v.Order("harvest",left.At).Ok,"Radieschen ernten");v=ValleyStore.Decode(ValleyStore.Encode(v));Complete();  // ↳ Unterbricht den ersten Ernteauftrag durch Laden.
+        neighbour=v.F.Find(right.Id)!;  // ↳ Vergleicht den geladenen Nachbarbestand mit der vorherigen Aufnahme.
+        Check(v.Stock==stock+first&&v.F.Find(left.Id) is {Crop:"",SpotCount:0}&&Same(right,b)&&neighbour.Age==age&&  // ↳ Die zweite Kultur bleibt vollständig bestehen.
+            v.History(neighbour)!.Shoots!.SequenceEqual(shoots)&&!v.JoinBed(left.Id).Ok,"Ernte ohne Verlust der benachbarten Möhren");  // ↳ Das belegte Beet darf noch nicht vereinigt werden.
+        Grow(right);stock=v.Stock;int second=v.Game.HarvestUnits(v.F.Find(right.Id)!);  // ↳ Ermittelt die zweite Ernte getrennt nach ihrem eigenen Wachstum.
+        Check(v.Order("harvest",right.At).Ok,"Möhren ernten");Complete();  // ↳ Nutzt denselben Ernteweg an einer anderen Fläche.
+        Check(v.Stock==stock+second&&v.JoinBed(right.Id).Ok&&v.By(bed.Id)!.Form!.Points.SequenceEqual(bed.Form!.Points),"Beide Ernten und ursprünglicher Rand");  // ↳ Erst nach vollständiger Räumung lassen sich die Flächen vereinen.
+        Console.WriteLine("OK MISCHPUNKTE KERN · beide Achsen, Sperren ohne Teilbuchung, Weltorte, Einzelpflege und zwei Ernten nach Laden");  // ↳ Meldet den vollständigen Kernweg.
+    }  // ↳ Ende von MixedPoints
+
+    static void PointSeeds(){  // ↳ Verfolgt eine selbst gewählte Teilbelegung von der Vorschau bis zur Ernte.
+        var v=Valley.Create(263);  // ↳ Verwendet dieselbe Wetterfolge für die gesamte Prüfung.
+        void Complete(){  // ↳ Lässt die Figur alle Wege und Arbeiten tatsächlich ausführen.
+            for(int i=0;i<8000&&v.Busy;i++)v.Advance(.1);  // ↳ Begrenzt die Wartezeit bei fehlerhafter Wegfindung.
+            Check(!v.Busy,"Auftrag für die Punktsaat hängt");  // ↳ Prüft die fertige Arbeit.
+        }  // ↳ Ende von Complete
+        static void Reject(byte[] source,Action<Valley> change,string reason){  // ↳ Verändert für jeden Gegenfall eine neue Kopie des gültigen Stands.
+            var bad=ValleyStore.Decode(source);change(bad);  // ↳ Vermeidet gegenseitige Einflüsse der Fehlerfälle.
+            try{ValleyStore.Encode(bad);}catch(InvalidDataException){return;}  // ↳ Erwartet die fachliche Ablehnung vor dem Schreiben.
+            throw new Exception("Ungültige Punktsaat angenommen · "+reason);  // ↳ Meldet das fehlende Prüfkriterium.
+        }  // ↳ Ende von Reject
+        Cell[] rim=[new(0,0),new(400,0),new(400,200),new(0,200)];  // ↳ Erst auf acht Quadratmetern tragen Radieschen bei voller Belegung zwei Ernteeinheiten.
+        Check(v.PrepareBeds(rim,PlotStyle.InkBed).Ok,"Freies Beet zur Punktsaat");Complete();  // ↳ Erstellt das Beet über die normale Auftragsfolge.
+        var site=v.S.Sites.Single(s=>s.Kind=="bed");int id=site.Id;  // ↳ Verwendet die stabile Beetkennung auch nach dem Laden.
+        PlantOffset[] points=[new(-73,-61),new(27,39),new(68,-49)];  // ↳ Drei unterschiedliche Orte abseits der Standardreihen.
+        const string crop="radish";int seeds=v.F.Seeds[crop];  // ↳ Vergleicht Vorrat und Reservierung getrennt.
+        var empty=ValleyStore.Encode(v);  // ↳ Hält den Zustand vor jeder Vorschau fest.
+        Check(v.CheckSowPoints(id,crop,[points[0]]).Ok&&v.CheckSowPoints(id,crop,points).Ok,"Eine Pflanze oder Teilbelegung möglich");  // ↳ Die Auswahl muss keine volle Reihe ergeben.
+        var all=(from z in new[]{-75,-25,25,75} from x in new[]{-175,-125,-75,-25,25,75,125,175} select new PlantOffset(x,z)).ToArray();  // ↳ Verteilt die ganze Normalbelegung mit sicheren Abständen.
+        Check(v.CheckSowPoints(id,crop,all).Ok&&!v.CheckSowPoints(id,crop,[..all,new(0,0)]).Ok,"Obergrenze der freien Wahl");  // ↳ Auch ein geometrisch freier weiterer Platz darf die Beetkapazität nicht erhöhen.
+        Check(!v.DistributeSeeds(id,crop,0,out _).Ok&&!v.DistributeSeeds(id,crop,all.Length+1,out _).Ok,"Unzulässige Anzahl nicht still ändern");  // ↳ Weder null noch Überbelegung darf eine andere Anzahl ergeben.
+        foreach(int count in new[]{1,3,all.Length}){  // ↳ Vergleicht Einzelwahl, Teilbelegung und volle Kapazität.
+            Check(v.DistributeSeeds(id,crop,count,out var auto).Ok&&auto.Length==count&&auto.Distinct().Count()==count&&v.CheckSowPoints(id,crop,auto).Ok,"Verteilung passt zum Beet und Auftrag");  // ↳ Auch die selbsttätige Verteilung unterliegt der normalen Lageprüfung.
+            Check(v.DistributeSeeds(id,crop,count,out var again).Ok&&auto.SequenceEqual(again),"Wiederholbare Punkte in derselben Reihenfolge");  // ↳ Vorschauen verbrauchen keinen Zufallswert.
+        }  // ↳ Ende der Anzahlprobe
+        PlantOffset[][] invalid=[[],[points[0],points[0]],[new(0,0),new(1,1)],[new(199,0)],[new(202,0)],[new(int.MaxValue,0)]];  // ↳ Deckt Leere, Überlagerung, Abstand und Beetgrenze ab.
+        foreach(var bad in invalid)Check(!v.CheckSowPoints(id,crop,bad).Ok&&!v.SowPoints(id,crop,bad).Ok,"Ungültige Punktlage blockiert");  // ↳ Vorschau und Ausführung müssen gleich entscheiden.
+        Check(ValleyStore.Encode(v).SequenceEqual(empty),"Punktvorschau und Ablehnungen ohne Buchung");  // ↳ Prüft auch den unveränderten Zufallsstand.
+        var chosen=points.ToArray();  // ↳ Übergibt bewusst ein veränderliches Eingabefeld.
+        Check(v.SowPoints(id,crop,chosen).Ok,"Punktsaat beauftragt");chosen[0]=chosen[1];  // ↳ Simuliert eine spätere Änderung im geöffneten Werkzeug.
+        var order=v.Player.Jobs.Single();  // ↳ Die drei Punkte ergeben genau einen Spielerauftrag.
+        Check(order.SeedPoints!.SequenceEqual(points)&&order.SeedUnits==1&&v.FreeSeed(crop)==seeds-1&&v.F.Seeds[crop]==seeds,"Unabhängige Auswahl und eine Reservierung");  // ↳ Keine vorzeitige Ausgabe.
+        v.Advance(.1);var pending=ValleyStore.Encode(v);  // ↳ Unterbricht einen bereits begonnenen Auftrag.
+        Reject(pending,b=>b.Player.Jobs[0]=order with{SeedUnits=2},"Portionen");  // ↳ Verhindert Mehrverbrauch durch eine falsche Mengenangabe.
+        Reject(pending,b=>b.Player.Jobs[0]=order with{Density=1},"Dichte");  // ↳ Schließt eine zweite Berechnung über Reihenabstände aus.
+        Reject(pending,b=>b.Player.Jobs[0]=order with{SeedPoints=null},"fehlende Auswahl");  // ↳ Ein laufender Auftrag darf nicht zur Reihensaat werden.
+        Reject(pending,b=>b.Player.Jobs[0]=order with{SeedPoints=points[..2]},"gekürzte Auswahl");  // ↳ Prüft die unabhängig gespeicherte Zahl der Pflanzen.
+        Reject(pending,b=>b.Helper.Jobs.Add(order),"fremder Auftrag");  // ↳ Nur die Spielfigur darf diese konkrete Auswahl ausführen.
+        Reject(pending,b=>b.Player.Jobs[0]=order with{SeedPoints=[points[0],points[0],points[2]]},"Doppelpunkt");  // ↳ Verhindert eine ungültige Ausführung nach dem Laden.
+        v=ValleyStore.Decode(pending);v.Cancel();  // ↳ Bricht den geladenen Auftrag ausdrücklich ab.
+        Check(!v.Busy&&v.F.Find(id)!.Crop==""&&v.FreeSeed(crop)==seeds,"Abbruch gibt die Portion ohne Aussaat frei");  // ↳ Prüft das leere Beet und den vollständigen Vorrat.
+        Check(v.SowPoints(id,crop,points).Ok,"Neue Prüfung nach Abbruch");  // ↳ Erlaubt einen neuen Auftrag auf derselben Fläche.
+        v=ValleyStore.Decode(ValleyStore.Encode(v));Complete();  // ↳ Führt ausschließlich die zweite Wahl aus.
+        var planted=ValleyStore.Encode(v);v=ValleyStore.Decode(planted);  // ↳ Prüft die fertige Kultur unabhängig vom Arbeitsauftrag.
+        var tile=v.F.Find(id)!;  // ↳ Holt den Bestand aus dem geladenen Hof.
+        Check(tile.Crop==crop&&tile.SpotCount==3&&v.F.Seeds[crop]==seeds-1&&v.PlantPlaces(tile).SequenceEqual(points.Select(p=>p.Metres)),"Drei beständige Orte und einmaliger Saatverbrauch");  // ↳ Verifiziert alle Pflanzorte in ihrer Auswahlreihenfolge.
+        Reject(planted,b=>b.F.Find(id)!.SpotCount=0,"gelöschte Punktzahl");  // ↳ Die bei der Aussaat gespeicherte Belegung muss weiterhin übereinstimmen.
+        Reject(planted,b=>b.Diary.Nature=null,"fehlende Pflanzengeschichte");  // ↳ Ohne Standorte wäre nur eine falsche Reihenbelegung möglich.
+        Reject(planted,b=>b.History(b.F.Find(id)!)!.Positions!.Remove(1),"fehlender Punkt");  // ↳ Verlangt eine vollständige Zuordnung.
+        Reject(planted,b=>b.History(b.F.Find(id)!)!.Positions![1]=points[0],"doppelte Wurzel");  // ↳ Schützt die belegten Abstände auch im fertigen Beet.
+        Reject(planted,b=>b.History(b.F.Find(id)!)!.Shoots=new byte[16],"falsche Anzahl Pflanzenzustände");  // ↳ Verhindert vier gespeicherte Zustände für drei Pflanzen.
+        var full=Bloom.Planting.For(tile.Definition).On(tile.SquareMetres);  // ↳ Ermittelt die Vergleichsernte einer vollständigen Normalbelegung.
+        int limit=Math.Max(1,full.Yield*points.Length/full.Plants);  // ↳ Leitet die Grenze unabhängig von der Berechnung für Teilbelegung ab.
+        Check(Bloom.Planting.For(tile).Yield==limit&&limit<full.Yield,$"Ernte nach tatsächlicher Belegung begrenzt · {full.Yield} bei {full.Plants}, {Bloom.Planting.For(tile).Yield} statt {limit} bei {points.Length}");  // ↳ Schließt die volle Flächenernte aus.
+        for(int day=0;day<20&&!tile.Ready;day++){  // ↳ Nutzt reguläres Wachstum statt das Alter vorzugeben.
+            if(!v.Game.Wet(tile)&&v.S.Water.Need(tile)>0){var water=v.Order("water",site.At);Check(water.Ok,"Teilbelegung gießen · "+water.Message);Complete();}  // ↳ Verhindert Trockenstress während der Wachstumsprobe.
+            Check(v.Finish().Ok,"Wachstumsnacht der Punktsaat");  // ↳ Berechnet auch den individuellen Pflanzenzustand.
+            v=ValleyStore.Decode(ValleyStore.Encode(v));tile=v.F.Find(id)!;  // ↳ Wiederholt die Prüfung nach jeder Nacht am geladenen Bestand.
+            Check(v.History(tile)?.Shoots?.Length==12&&v.PlantPlaces(tile).SequenceEqual(points.Select(p=>p.Metres)),"Drei Pflanzenzustände mit bleibenden Wurzeln");  // ↳ Vier Zustandswerte gehören jeweils zu einer Pflanze.
+        }  // ↳ Ende der Wachstumsphase
+        int units=v.Game.HarvestUnits(tile),stock=v.Stock;  // ↳ Berücksichtigt den tatsächlichen Standort bei der Erntemenge.
+        Check(tile.Ready&&units>=1&&units<=limit&&v.Order("harvest",site.At).Ok,"Reife Teilernte abholen");Complete();  // ↳ Lässt die begrenzte Menge ins Lager bringen.
+        v=ValleyStore.Decode(ValleyStore.Encode(v));  // ↳ Prüft den geräumten Bestand nach erneutem Laden.
+        Check(v.Stock==stock+units&&v.F.Find(id) is {Crop:"",SpotCount:0}&&v.F.Seeds[crop]==seeds-1,"Begrenzte Ernte ohne Restbelegung und Doppelverbrauch");  // ↳ Das Beet steht wieder für eine neue Kultur frei.
+        Console.WriteLine("OK PUNKTERNTE · Abbruch, Auftrag, sichere Punktlage, Wachstum und anteilige Ernte nach Laden");  // ↳ Meldet den vollständigen Kernweg.
+    }  // ↳ Ende von PointSeeds
+
+    static void InkBeds(){  // ↳ Prüft die freien Konturen ohne Umweg über eine Maske oder das Meterraster.
+        var v=Valley.Create(263);  // ↳ Beginnt mit einem freien Hof und vier Saatportionen Radieschen.
+        var before=ValleyStore.Encode(v);  // ↳ Prüft später alle Ablehnungen gegen dieselben Ausgangsdaten.
+        Cell[] triangle=[new(-137,-82),new(36,-82),new(-137,43)];  // ↳ Rechtwinkliges Dreieck mit 173 cm Breite und 125 cm Höhe.
+        var outline=new BedOutline(PlotStyle.InkBed,triangle);  // ↳ Verwendet die Originalpunkte im negativen Bereich und über beide Nullachsen.
+        Check(outline.Problem==""&&outline.Area==1.08125&&outline.Rim.Count==3&&  // ↳ 21.625 halbe Quadratzentimeter bleiben ohne Rasterrundung erhalten.
+            outline.Contains(-1.32f,.21f)&&!outline.Contains(.03f,.03f),"Dreieck ohne rechteckigen Ersatz");  // ↳ Die unbemalte Ecke bleibt frei.
+        Check(outline.Cells.ToHashSet().SetEquals([new(-2,-1),new(-1,-1),new(0,-1),new(-2,0),new(-1,0)])&&  // ↳ Erfasst auch Meter ohne innenliegenden Mittelpunkt.
+            v.InspectInk(triangle.Reverse().ToArray()).Area==outline.Area,"belegte Meter und umgekehrte Richtung");  // ↳ Die Flächenberechnung ist unabhängig vom Umlaufsinn.
+        Cell[] edge=[new(1100,0),new(1200,0),new(1200,100),new(1100,100)];  // ↳ Reicht genau bis an die östliche Grundstücksgrenze.
+        Check(v.InspectInk(edge) is {Hint:"",Ready.Count:1,Area:1},"Tangente an fremdem Land");  // ↳ Die Grenzlinie allein belegt kein Nachbarfeld.
+        var spill=edge.ToArray();spill[1]=new(1201,0);  // ↳ Eine einzige Ecke reicht einen Zentimeter über das Grundstück.
+        Check(v.InspectInk(spill) is {Ready.Count:0,Skipped.Count:1}&&  // ↳ Der fremde Meter wird trotz des schmalen Dreiecks erfasst.
+            !v.PrepareBeds([..triangle,FieldBrush.Break,..spill],PlotStyle.InkBed).Ok,"keine Teilbuchung auf fremdem Grund");  // ↳ Die erste gültige Insel darf nicht vorab beginnen.
+        Cell[] half=[new(0,0),new(100,0),new(100,50),new(0,50)];  // ↳ Die zulässige Mindestfläche liegt vollständig in einem Bodenmeter.
+        Cell[] other=half.Select(c=>c.Offset(0,51)).ToArray();  // ↳ Einen Zentimeter Abstand zeichnen, aber denselben Bodenmeter belegen.
+        Cell[] separate=[..half,FieldBrush.Break,..other.Select(c=>c.Offset(200,0))];  // ↳ Verschiebt die zweite Insel auf freie Bodenmeter.
+        Check(FieldBrush.ValidContours(separate)&&v.InspectInk(separate) is {Area:1,Ready.Count:2,Hint:""},  // ↳ Beide Umrisse bleiben unabhängig.
+            "getrennte Inseln ab jeweils 0,50 m²");  // ↳ Die Lücke zwischen den Beeten erhält keine Fläche.
+        Cell[] small=[new(0,0),new(100,0),new(100,49),new(0,49)];  // ↳ Der begonnene Entwurf ist noch einen Zentimeter zu schmal.
+        Check(v.InspectInk(small) is {Area:.49,Ready.Count:0,Hint.Length:>0},"Fläche vor Erreichen der Mindestgröße");  // ↳ Die Anzeige bleibt vor der Freigabe messbar.
+        Check(FieldBrush.ValidContours([new(3500,3500),new(3600,3500),new(3600,3600),new(3500,3600)]),  // ↳ Am äußersten Rand sind Eckpunkte erlaubt, nicht aber weitere Bodenmeter.
+            "letzter ganzer Meter der Karte");  // ↳ Die Vorlage bleibt unabhängig vom Eigentümer gültig.
+        static Cell[] Strip(int count,int z)=>[..Enumerable.Range(0,count-2).Select(i=>new Cell(i-1024,z)),  // ↳ Viele echte Zentimeterpunkte auf einer geraden Beetkante.
+            new(count-1027,z+100),new(-1024,z+100)];  // ↳ Schließt den Streifen über zwei weitere Ecken.
+        var limit=Strip(2048,0);  // ↳ Die erste Insel schöpft die zulässige Länge genau aus.
+        Check(FieldBrush.ValidContours([..limit,FieldBrush.Break,..Strip(2047,200)])&&  // ↳ Mit Trenner umfasst der Entwurf genau 4.096 Einträge.
+            !FieldBrush.ValidContours([..limit,FieldBrush.Break,..Strip(2048,200)])&&!FieldBrush.ValidContours(Strip(2049,0)),  // ↳ Prüft die Grenze je Vorlage und je Insel getrennt.
+            "Punktgrenzen der Beetzeichnung");  // ↳ Zulässige gerade Teilstücke gelten nicht als Selbstschnitt.
+        Cell[][] invalid=[[],small,[..half,half[0]],[..half,FieldBrush.Break,..other],[..half,FieldBrush.Break],  // ↳ Ungültige Mindestgröße, doppelte Ecken, geteilte Meter und leere Kontur.
+            [FieldBrush.Break,..half],[..half,FieldBrush.Break,FieldBrush.Break,..triangle],  // ↳ Trenner müssen zwischen zwei vollständigen Inseln liegen.
+            [new(0,0),new(200,0),new(0,150),new(170,150)],  // ↳ Die Schlusskante kreuzt eine andere trotz nicht verschwindender Flächensumme.
+            [new(0,0),new(200,0),new(100,0),new(100,100),new(0,100)],  // ↳ Eine überlappende Kehrtwende ist kein einfacher Rand.
+            [new(-3601,0),new(0,0),new(0,100)],[new(int.MaxValue,0),new(0,0),new(0,100)]];  // ↳ Unzulässige Koordinaten vor der Flächenrechnung erkennen.
+        foreach(var bad in invalid)Check(!FieldBrush.ValidContours(bad)&&!v.PrepareBeds(bad,PlotStyle.InkBed).Ok,"defekten Umriss angenommen");  // ↳ Vorlagen und Aufträge folgen denselben Regeln.
+        Check(before.SequenceEqual(ValleyStore.Encode(v)),"Vorschau und Sperren ohne Nebenwirkungen");  // ↳ Weder Geld noch Aufträge oder Speicher haben sich geändert.
+        Cell[] wide=[new(-137,-82),new(63,-82),new(63,43),new(-137,43)];  // ↳ Der Schnitt bei null trennt 137 cm von 63 cm Breite.
+        var parts=new BedOutline(PlotStyle.InkBed,wide).Divide(1,false,2);  // ↳ Prüft die Mischkultur am exakten ursprünglichen Umriss.
+        Check(parts is [{Area:1.7125},{Area:.7875}],"Teilflächen aus den Zentimeterkanten");  // ↳ Das Rechteck bleibt zusammen 2,50 m² groß.
+        Check(v.PrepareBeds(triangle,PlotStyle.InkBed).Ok&&!v.PrepareBeds(triangle,PlotStyle.InkBed).Ok,"freie Kontur nur einmal geplant");  // ↳ Prüft eine zweite Bestellung vor Abschluss.
+        v=FarmFixtures.CheckedReload(v,Check);  // ↳ Lädt die gespeicherte Arbeit vor dem ersten Spatenstich.
+        Check(v.Player.Jobs.Single().Form?.Points.SequenceEqual(triangle)==true,"Zentimeterecken im Auftrag");  // ↳ Die Punktfolge bleibt unverändert.
+        v.Advance(100);v=FarmFixtures.CheckedReload(v,Check);  // ↳ Führt den Auftrag aus und vergleicht den fertigen Spielstand.
+        var bed=v.At(outline.Anchor)!;  // ↳ Verwendet den tatsächlich belegten Meter des Dreiecks.
+        Check(bed is {Area:1.08125,Form.Style:PlotStyle.InkBed}&&v.Order("sow",bed.At,"radish").Ok,"Aussaat auf freiem Umriss");  // ↳ Eine kleine Fläche benötigt eine ganze Portion.
+        v.Advance(100);v=FarmFixtures.CheckedReload(v,Check);  // ↳ Prüft die Pflanzen nach der Aussaat und einem erneuten Laden.
+        var tile=v.F.Find(bed.Id)!;  // ↳ Ermittelt die Erdpflanzen über die gespeicherte Beetkennung.
+        Check(tile.Crop=="radish"&&v.F.Seeds["radish"]==3&&Bloom.Planting.For(tile).Plants==4&&  // ↳ Fünf berührte Meter dürfen nicht die Aussaatmenge bestimmen.
+            v.By(bed.Id)!.Form!.Roots(4).All(p=>outline.Contains(p.X,p.Y)),"vier Wurzeln im tatsächlichen Dreieck");  // ↳ Keine Pflanze liegt in der ausgesparten Ecke.
+        Console.WriteLine("OK BEETKONTUR KERN · 1,08125 m², Grenzlinie, Inseln, Schnitt, Teilflächen, Laden und vier Radieschen");  // ↳ Meldet die vollständig geprüfte Bediengrundlage.
+    }  // ↳ Ende der Probe zur freien Beetzeichnung.
+    static void FineBeds(){  // ↳ Prüft die Zehntelmetermaske vom ersten Strich bis zu den gesäten Pflanzen.
+        var v=Valley.Create(263);  // ↳ Beginnt mit einer freien Hofmitte und dem üblichen Saatvorrat.
+        Check(FieldBrush.FineScale==10&&FieldBrush.FineLimit==4096,"Maßstab und Pixelgrenze");  // ↳ Zehn Schritte ergeben einen Meter.
+        Check(FieldBrush.Metre(new(-1,-10))==new Cell(-1,-1)&&FieldBrush.Metre(new(-11,9))==new Cell(-2,0),  // ↳ Westlich und nördlich der Nullachse muss abgerundet werden.
+            "negative Zehntelmeter im richtigen Bodenmeter");  // ↳ Prüft auch die genaue Metergrenze.
+        Check(FieldBrush.FineInside(new(-360,359))&&!FieldBrush.FineInside(new(-361,359))&&  // ↳ Der negative Kartenrand gehört noch zur Karte.
+            !FieldBrush.FineInside(new(0,360))&&FieldBrush.FineDisc(new(-360,359),1).Count()==3,"Rand der feinen Spur");  // ↳ Der Eckstempel darf nur drei Pixel setzen.
+        var diagonal=FieldBrush.FineSweep(new(-42,-1),new(-38,3)).ToArray();  // ↳ Zeichnet außerhalb des Zahlenbereichs der groben Zellkoordinaten.
+        Check(diagonal.Length==9&&diagonal.Reverse().SequenceEqual(FieldBrush.FineSweep(new(-38,3),new(-42,-1)))&&  // ↳ Hin- und Rückweg treffen dieselben Pixel.
+            diagonal.Zip(diagonal.Skip(1)).All(p=>Math.Abs(p.First.X-p.Second.X)+Math.Abs(p.First.Z-p.Second.Z)==1),"zusammenhängende Diagonale");  // ↳ Eckkontakte allein verbinden keine Inseln.
+        Cell[] half=Enumerable.Range(0,50).Select(i=>new Cell(-10+i%10,-8+i/10)).ToArray();  // ↳ Ein Meter Breite und fünfzig Zentimeter Tiefe im selben Bodenmeter.
+        Cell[] near=half.Select(p=>p.Offset(0,6)).ToArray();  // ↳ Lässt eine Zeile frei, teilt aber noch den Bodenmeter.
+        Cell[] far=half.Select(p=>p.Offset(20,0)).ToArray();  // ↳ Die zweite Insel steht mit Abstand auf eigenem Boden.
+        Cell[] full=Enumerable.Range(0,4096).Select(i=>new Cell(i%64-32,i/64-32)).ToArray();  // ↳ Eine zusammenhängende Fläche an der erlaubten Obergrenze.
+        var before=ValleyStore.Encode(v);  // ↳ Dient als vollständiger Vergleich nach Vorschauen und Ablehnungen.
+        Check(v.InspectFinePaint(full) is {Hint:"",Area:40.96,Ready.Count:1},"4.096 Pixel an der Obergrenze");  // ↳ Die Fläche folgt der Pixelzahl und nicht den angeschnittenen Bodenmetern.
+        Check(v.InspectFinePaint(near).Hint==""&&v.InspectFinePaint([..half,..far]) is {Hint:"",Area:1,Ready.Count:2},  // ↳ Beide Testinseln sind einzeln groß genug und getrennt nutzbar.
+            "zwei unabhängige Halbquadratmeter");  // ↳ Die Kollision hat keine zu kleine Fläche als Ursache.
+        Cell[][] invalid=[[],half[..49],[..half,..far[..49]],[..half,..near],[..half,half[0]],  // ↳ Prüft leere und zu kleine Inseln, geteilte Bodenmeter und doppelte Pixel.
+            [..half,new(-361,0)],[..full,new(32,0)]];  // ↳ Prüft Kartenrand und eine zusammenhängende Fläche mit genau einem Pixel zu viel.
+        foreach(var bad in invalid)Check(v.InspectFinePaint(bad).Hint!=""&&!v.PrepareBeds(bad,PlotStyle.FinePaint).Ok,"ungültige Pixelspur angenommen");  // ↳ Auch die gültige Hälfte eines gesperrten Auftrags bleibt unangetastet.
+        Check(before.SequenceEqual(ValleyStore.Encode(v)),"Vorschau und Ablehnungen ohne Teilbuchung");  // ↳ Prüft die gesamte Welt einschließlich Auftragsliste und Vorräten.
+        var plan=v.InspectFinePaint(half);  // ↳ Prüft den ersten zulässigen Flächenwert vor der Buchung.
+        Check(plan.Hint==""&&plan.Area==.5&&plan.Ready.SequenceEqual([new Cell(-1,-1)])&&  // ↳ Der genaue halbe Quadratmeter belegt nur einen Bodenmeter.
+            plan.Painted is [var shape]&&shape.Contains(-.5f,-.5f)&&!shape.Contains(-.5f,-.1f),"feine Kontur im Bodenmeter");  // ↳ Ein Klick auf die unbemalte Hälfte liegt außerhalb des Beets.
+        Check(v.PrepareBeds(half,PlotStyle.FinePaint).Ok&&!v.PrepareBeds(half,PlotStyle.FinePaint).Ok,"doppelte Bodenbelegung abweisen");  // ↳ Ein zweiter identischer Auftrag wäre eine Doppelbuchung.
+        v=FarmFixtures.CheckedReload(v,Check);  // ↳ Lädt den offenen Beetauftrag mit den ursprünglichen Pixeln.
+        Check(v.Player.Jobs.Single().Form is {Style:PlotStyle.FinePaint,Area:.5} form&&form.Points.ToHashSet().SetEquals(half),"gespeicherte feine Spur");  // ↳ Prüft alle Koordinaten unabhängig von der Reihenfolge.
+        v.Advance(100);v=FarmFixtures.CheckedReload(v,Check);  // ↳ Bearbeitet das Beet und lädt die fertige Kontur erneut.
+        var bed=v.At(new(-1,-1))!;  // ↳ Sucht das Beet in der Welt und nicht an der Pixeladresse.
+        Check(!v.Busy&&v.F.Tiles.Count==1&&bed is {Area:.5,Form.Style:PlotStyle.FinePaint},"genau ein halber Quadratmeter angelegt");  // ↳ Der Auftrag darf sich beim Laden nicht vervielfachen.
+        int seeds=v.F.Seeds["radish"];  // ↳ Ermittelt den Saatvorrat vor der Reservierung.
+        Check(v.Order("sow",bed.At,"radish").Ok&&v.FreeSeed("radish")==seeds-1,"eine Portion reserviert");  // ↳ Auch für die Mindestfläche wird eine ganze Portion reserviert.
+        v=FarmFixtures.CheckedReload(v,Check);v.Advance(100);v=FarmFixtures.CheckedReload(v,Check);  // ↳ Lädt die Reservierung und nach der Aussaat die tatsächliche Abbuchung.
+        var tile=v.F.Find(bed.Id)!;  // ↳ Verwendet die gespeicherte Identität der ersten Insel.
+        Check(!v.Busy&&tile.Crop=="radish"&&v.F.Seeds["radish"]==seeds-1&&Bloom.Planting.For(tile).Plants==2,  // ↳ Für 0,50 m² ergeben sich zwei Pflanzen aus einer Saatportion.
+            "flächenbezogene Aussaat nach dem Laden");  // ↳ Der volle Bodenmeter würde vier Pflanzen ergeben.
+        Console.WriteLine("OK FEINPINSEL · 10 cm, 50 bis 4.096 Pixel, getrennte Inseln, Bodenbelegung, Laden und zwei Radieschen");  // ↳ Meldet nur die vollständig bestandene Probe.
+    }  // ↳ Ende der Probe zur feinen Beetspur.
     internal static void FreeBeds(){  // ↳ Definiert die Aktion FreeBeds
+        MixedPoints();  // ↳ Prüft die gemeinsame Wahl zweier Arten und ihren getrennten Verlauf.
+        PointSeeds();  // ↳ Prüft die begrenzte Ernte nach freier Einzelwahl.
+        InkBeds();  // ↳ Prüft freie Konturen im gezielten und im vollständigen Kernlauf.
+        FineBeds();  // ↳ Prüft feine Beetspuren auch im gezielten Lauf für Gartenformen.
         Cell[] corners=[new(0,0),new(6,0),new(6,2),new(2,2),new(2,6),new(0,6)];  // ↳ Initialisiert corners mit [new(0,0),new(6,0),new(6,2),new(2,2),new(2…
         foreach(var style in new[]{PlotStyle.Oval,PlotStyle.Triangle,PlotStyle.Polygon}){  // ↳ Verarbeitet jedes style aus new[]{PlotStyle.Oval,PlotStyle.Triangle…
             var v=Valley.Create(263);  // ↳ Initialisiert v mit Valley.Create(263)

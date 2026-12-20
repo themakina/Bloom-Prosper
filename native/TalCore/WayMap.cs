@@ -35,14 +35,21 @@ public sealed class WayMap  // ↳ Definiert die Klasse WayMap
 
     internal MarketHall? Extension {get;init;}  // ↳ Die Markthalle behält ihr eigenes Wegenetz.
     byte[]? blockedEdges;  // ↳ Ein Bit je Laufrichtung speichert gesperrte Abschnitte an freien Wänden.
+    static IEnumerable<Cell> GuardArea(Site site){  // ↳ Eine schräge Bewegung kann den Zaun schneiden, obwohl keine der beiden Zielzellen ihn enthält.
+        if(site.Fence==null)return site.Cells();  // ↳ Erhält die bisherige Prüfung aller anderen Objekte.
+        return from x in Enumerable.Range(-1,3) from z in Enumerable.Range(-1,3) select site.At.Offset(x,z);  // ↳ Prüft auch die acht unmittelbar benachbarten Laufpunkte.
+    }
     internal WayMap GuardCorners(IEnumerable<Site> sites){  // ↳ Berechnet die Sperren beim Aufbau der Karte statt bei jeder Wegsuche.
-        foreach(var site in sites.Where(b=>b.Solid&&b.Pivot!=null)){  // ↳ Bei herkömmlichen Bauten ist das ganze Feld schon gesperrt.
+        foreach(var site in sites.Where(b=>b.Solid&&(b.Pivot!=null||b.Fence!=null))){  // ↳ Bei herkömmlichen Bauten ist das ganze Feld schon gesperrt.
             var shape=site.Shape;  // ↳ Dreht die Prüflinien in die Ebene des Gebäudes.
-            foreach(var p in site.Cells()){  // ↳ Prüft die Randzellen aller freien Grundrisse.
+            foreach(var p in GuardArea(site)){  // ↳ Prüft die Randzellen aller freien Grundrisse.
                 if(!p.Inside||!Free(p))continue;  // ↳ Gesperrte Mittelpunkte kann keine Route nutzen.
                 for(int n=0;n<Steps.Length;n++){  // ↳ Berücksichtigt auch die diagonalen Schritte.
                     var (dx,dz)=Steps[n];var q=p.Offset(dx,dz);  // ↳ Bestimmt das Ziel des Schritts.
-                    if(!q.Inside||!Free(q)||!shape.Crosses(p.X+.5,p.Z+.5,q.X+.5,q.Z+.5,Site.Passage))continue;  // ↳ Beide Füße müssen an der Ecke vorbeipassen.
+                    if(!q.Inside||!Free(q))continue;  // ↳ Die Zielzelle muss grundsätzlich betretbar sein.
+                    bool blocked=site.Fence!=null?site.FenceCrosses(p.X+.5,p.Z+.5,q.X+.5,q.Z+.5):  // ↳ Prüft gegen die tatsächlich gezeichneten Riegel und Pfosten.
+                        shape.Crosses(p.X+.5,p.Z+.5,q.X+.5,q.Z+.5,Site.Passage);  // ↳ Beibehaltung der bisherigen Prüfung für Gebäude.
+                    if(!blocked)continue;  // ↳ Beide Füße müssen an der Ecke vorbeipassen.
                     blockedEdges??=new byte[Cell.Count];  // ↳ Ohne geschnittene Wege bleibt der Speicher frei.
                     blockedEdges[p.Index]|=(byte)(1<<n);  // ↳ Sperrt den Hinweg.
                     blockedEdges[q.Index]|=(byte)(1<<((n&4)|((n+2)&3)));  // ↳ Gegenrichtungen liegen in jeder Vierergruppe um zwei Plätze versetzt.

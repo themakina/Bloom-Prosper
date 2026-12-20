@@ -11,6 +11,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
             !(Station!=null&&Station!=V.CurrentStation()))return;  // ↳ Ergänzt die Bedingung Draft==null&&Anchor==null&&Selection=…
         var held=(Panel,Tool,Moving,Plan,PlanTurn,Fine,Bays,DepthRows,PathWidth,Trace,Layout,Aligned,RowGap,BedGap,Across,Pavers,RaisedBeds);  // ↳ Initialisiert held mit (Panel,Tool,Moving,Plan,PlanTurn,Fine,Bays…
         var settings=(EarthMode,EarthStep,EarthRadius,TargetLevel,Selection,Station,Anchor,Pivot,BendRadius,ReverseBend,bendEnds,FreeStraight);  // ↳ Initialisiert settings mit (EarthMode,EarthStep,EarthRadius…
+        var ink=(InkMode,InkWidth,Eraser);  // ↳ Die Zeichenart gehört zum angefangenen Beet.
         var path=Draft?.ToList();  // ↳ Initialisiert path mit Draft?.ToList()
         ResumeDraft=()=>{  // ↳ Setzt ResumeDraft auf ()=>{ if(held.Moving!=0&&V.By(held.Moving)…
             if(held.Moving!=0&&V.By(held.Moving)==null||settings.Station!=null&&V.Pump?.Id!=settings.Station.Site){  // ↳ Führt den Zweig aus, wenn held.Moving!=0&&V.By(held.Moving)=…
@@ -21,6 +22,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
             (Panel,Tool,Moving,Plan,PlanTurn,Fine,Bays,DepthRows,PathWidth,Trace,Layout,Aligned,RowGap,BedGap,Across,Pavers,RaisedBeds)=held;  // ↳ Setzt (Panel,Tool,Moving,Plan… auf held
             (EarthMode,EarthStep,EarthRadius,TargetLevel,Selection,Station,Anchor,Pivot,BendRadius,ReverseBend,bendEnds,FreeStraight)=settings;  // ↳ Setzt (EarthMode,EarthStep… auf settings
             if(Selection!=null)UpdateEarth(Selection);  // ↳ Ruft UpdateEarth mit Selection auf, falls Selection!=null
+            if(InkBed)(InkMode,InkWidth,Eraser)=ink;  // ↳ Ohne ungewollten Wechsel zwischen Malen und Radieren zurückkehren.
             if(Drawing){Draft=path;UpdateDraft();}  // ↳ Führt den Zweig aus, wenn Drawing
             RefreshSite();  // ↳ Ruft RefreshSite auf
         };  // ↳ Ende von anonyme Funktion
@@ -265,6 +267,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             if(cursor>=0&&cursor<n){  // ↳ Führt den Zweig aus, wenn cursor>=0&&cursor<n
                 bool tab=flyout==""&&RoleAt(cursor)==FaceRole.Tab;  // ↳ Kartenmenü und normale Aktionen haben eine eigene Fokusfolge.
                 string panel=App.Panel;  // ↳ Ein anderes Fenster darf keine Auswahl übernehmen.
+                hitPoint=hits[cursor].rect.GetCenter();  // ↳ Tastaturaktionen verwenden die aktuelle Bedienfläche ohne einen früheren Mausklick.
                 Acknowledge(hits[cursor].rect);var id=hits[cursor].label;var run=hits[cursor].handler;ClearCursor();hits.Clear();  // ↳ Ruft Acknowledge mit hits[cursor].rect auf
                 run();  // ↳ Eine Aktion kann das Menü öffnen, schließen oder nur die Kartenliste wechseln.
                 if(tab&&panel==App.Panel)pendingTab=(panel,id);  // ↳ Der alte Trefferindex kann jetzt auf eine ganz andere Handlung zeigen.

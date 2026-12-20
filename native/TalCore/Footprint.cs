@@ -42,6 +42,14 @@ public readonly partial struct Footprint  // ↳ Teilt Lage, Sichtkontur und Üb
     static readonly (double C,double S)[] Axes=Enumerable.Range(0,360)  // ↳ Initialisiert Axes mit ein Array aus Enumerable.Range(0,360) .Select(i=>(Math…
         .Select(i=>(Math.Round(Math.Cos(i*Math.PI/180),12),Math.Round(Math.Sin(i*Math.PI/180),12))).ToArray();  // ↳ Ergänzt die Argumente von Enumerable.Range(0,360)…
     readonly double x,z,c,s,w,d,rx,rz,r;  // ↳ Legt x, z, c, s, w, d, rx, rz, r vom Typ double an
+    internal Footprint(System.Numerics.Vector2 a,System.Numerics.Vector2 b){  // ↳ Misst einen waagrechten Zaunriegel oder einen quadratischen Pfosten in Weltmetern.
+        x=(a.X+(double)b.X)*.5;z=(a.Y+(double)b.Y)*.5;  // ↳ Die Mittellinie bleibt frei im Gelände.
+        double length=System.Numerics.Vector2.Distance(a,b);  // ↳ Pfosten haben nur einen Standort.
+        if(length==0){c=1;s=0;w=d=.074;}  // ↳ Deckt auch die leicht überstehende Pfostenkappe ab.
+        else{c=(b.X-a.X)/length;s=(b.Y-a.Y)/length;w=length*.5;d=.033;}  // ↳ Die Streben messen wie im Modell 6,6 cm.
+        rx=w*Math.Abs(c)+d*Math.Abs(s);rz=w*Math.Abs(s)+d*Math.Abs(c);  // ↳ Nur die tatsächlich berührten Zellen prüfen.
+        r=.5*(Math.Abs(c)+Math.Abs(s));  // ↳ Projektion der Meterzelle für die Überlappungsprüfung.
+    }  // ↳ Ende der Zaunkontur
     public Footprint(Site site){  // ↳ Initialisiert eine Instanz von Footprint
         x=site.X;z=site.Z;w=site.Width*.5;d=site.Depth*.5;  // ↳ Setzt x auf site.X
         (c,s)=Axes[site.Degrees];  // ↳ Setzt (c,s) auf Axes[site.Degrees]

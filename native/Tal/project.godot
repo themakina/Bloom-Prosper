@@ -26,6 +26,10 @@ anti_aliasing/quality/msaa_3d=1
 lights_and_shadows/directional_shadow/size=2048
 
 [shader_globals]
+bp_district_shift={
+"type": "float",
+"value": 0.0
+}
 bp_district={
 "type": "vec2",
 "value": Vector2(1, 0)

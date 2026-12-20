@@ -213,11 +213,26 @@ Umbau möglich ist.
 Beete und Mähspuren mit dem Pinsel zeichnen
 -------------------------------------------
 
-Bei „Beete“ und „Mehr → Rasen mähen“ malst du mit der linken Maustaste
-mehrere Striche. Strg + Mausrad ändert die Breite von 1 bis 9 m. Umschalt
-oder „Radierer“ entfernt Markierungen. Strg + Z und Strg + Y gelten je
-Strich. Für einzelne 2 × 2 m große Beete wähle „Gruppen“. Bestätige mit
-„Beete anlegen“, „Jetzt mähen“ oder Eingabe. Beim Mähen mit Rechteck beginnt
+Unter „Beete“ startest du mit dem freien Pinsel. Halte die linke
+Maustaste gedrückt und male mit 10 bis 300 cm Breite. Ein Klick setzt einen
+runden Abdruck. Mit „Kontur“ zeichnest du den Außenrand. Beim Loslassen
+schließt sich die Fläche. Für eine Sichel male einen runden Abdruck und
+radiere seitlich eine Bucht aus. Die Anzeige misst die übrige Fläche in m².
+
+Jedes Beet braucht mindestens 0,50 m². Ein Bodenmeter kann nur zu einem
+Beet gehören. Umschalt oder „Radierer“ nimmt am Rand Erde weg. Geschlossene
+Löcher sind nicht möglich. Strg + Z und Strg + Y gelten je Strich.
+Mit „Vormerken“ sicherst du eine Vorlage. „Versetzen“ setzt ihren ersten
+Randpunkt unter den Zeiger. Erst „Beete anlegen“ oder Eingabe startet die
+Arbeit. Unter T bringt dich „Erde malen“ direkt zum freien Pinsel.
+
+Für Kästchen wählst du „10 cm“ mit 10, 30 oder 50 cm Breite oder „1 m“
+mit 1 bis 9 m Breite. Strg + Mausrad ändert die Pinselbreite.
+„Frei“ löst das Raster. Über „Beetgruppe“ und „Stempel“ setzt du einzelne
+2 × 2 m große Beete. Die Geländehöhe änderst du separat unter T.
+
+Unter „Mehr → Rasen mähen“ malst du mehrere Striche in ganzen Metern.
+Bestätige mit „Jetzt mähen“ oder Eingabe. Beim Mähen mit Rechteck beginnt
 die Arbeit beim Loslassen.
 
 „Blühsaum“ lässt einen Meter Wiese um Beete stehen. Spare weitere Nistplätze
@@ -322,10 +337,14 @@ Erntereife Pflanzen und Pflanzen unter Glas bleiben an ihrem Platz.
 Pflanzenrat, Hofrat und gemeinsame Beetpflege
 ---------------------------------------------
 
-Prüfe bei hängenden Blättern im Pflanzenrat die Feuchte und den
+Prüfe bei hängenden Blättern unter „Wasser“ die Feuchte und den
 Wasserbedarf. Ist das Beet vergeben oder die Kanne für ein anderes Ziel
 reserviert, zeigt die Pflanzensprechstunde den Grund. Bei Blattbefall siehst
 du vor der Pflege, wie viel Befall voraussichtlich bleibt.
+
+Standort, Pflanzenverlauf und alle Pflegearbeiten bleiben ohne Modell
+zugänglich. Für eine Teilgabe wähle „Gießen“ und „Liter je Beet“. Der Zugang
+zum Pflanzenrat in der Entwicklungsversion steht in Abschnitt 11.
 
 Vergleiche im Hofrat die Beetnummern. Die Wasserhilfe kann dich zu einem
 anderen trockenen Beet führen. Düngt die Aushilfe bereits das erste Beet,
@@ -774,9 +793,15 @@ Gebäude benötigen eine ebene Fläche.
 Wege und Zäune
 --------------
 
-Kiesweg und Holzzaun bieten auch Gerade, Kurve oder Freihand. Für eine Kurve
-zuerst vom Anfang zum Ende ziehen und loslassen. Forme dann den Bogen mit
-der Maus und bestätige ihn mit einem Klick. Esc verwirft den Entwurf.
+Kiesweg und Holzzaun beginnen in „Frei“. Ein Klick mit „Gerade“ setzt ein
+Meterstück um den Mauspunkt. Du kannst ziehen, mit „Freihand“ eine Spur
+zeichnen oder über „Punkte“ Zwischenziele setzen. „Raster“ rastet in ganze
+Meterfelder ein. Ein freier Zaun kostet je angefangenem Meter 2 €, ein
+Rasterzaun je neuem Feld 2 €.
+
+Für eine Kurve ziehst du zuerst vom Anfang zum Ende. Lasse los, forme
+den Bogen mit der Maus und bestätige ihn mit einem Klick. Esc verwirft
+den Entwurf.
 Bestätige mit „Strecke bauen“. Wähle 1 bis 5 m Breite, Kies für 1 €/m² oder
 Pflaster für 3 €/m². Rot bedeutet, dass die gesamte Strecke abgelehnt wird.
 Bereits verlegter Kies an einer Kreuzung kostet nichts. Direkt nach dem Bau
@@ -830,7 +855,8 @@ Bauen → Kiesweg → Gerade erlaubt in „Frei“ zentimetergenaue Endpunkte. B
 „Radius“ wechselt R die Bogenseite. Ein größerer Radius macht den Bogen
 flacher. Am Gebäude versetzt Strg + Pfeil den Drehpunkt um 1 cm, mit
 Umschalt um 10 cm. „Raster“ rastet wieder ein. „Frei“ oder Strg + Klick löst
-die Bindung.
+die Bindung. Auch Lampen, Töpfe und junge Apfelbäume kannst du frei
+platzieren. Ein gepflanzter Apfelbaum bleibt verwurzelt.
 
 Öffne am Hofstand oder Schuppen „Bauvergleich“. Vergleiche den Sofortauftrag
 mit Material und Montagezeit im Eigenbau. „Nächster Schritt“ und „Gesamter
@@ -1071,6 +1097,27 @@ rückgängig.
 Den lokalen Dienst einrichten
 -----------------------------
 
+In Entwicklung · CPU-Einrichtung im Spiel
+
+Im Windows-Download 1.4.0.0 verwendest du das Startskript weiter unten. In
+der Entwicklungsversion wählst du unter Esc → Bloom Intelligence → Lokales
+Modell → Einrichtung das CPU-Profil. Für die Dateien von Gemma 4 E2B
+brauchst du rund 3 GiB, für Gemma 4 12B geschätzt 7 GiB und für
+Qwen4-35B-A3B rund 32,8 GiB. Lass Platz für den Dienst und das Entpacken.
+
+„Einrichten und starten“ zeigt den Internethinweis. Erst „Herunterladen und
+starten“ erlaubt den Abruf fehlender Dateien. Sind sie schon vorhanden,
+wähle „Offline starten“. Mit „Dienst beenden“ stoppst du den vom Spiel
+gestarteten Dienst. Für GPU oder Hybrid brauchst du einen eigenen Server.
+
+Nach erfolgreicher Einrichtung speichert das Spiel die CPU-Verbindung
+automatisch. Prüfe die Gerätefreigabe unter „Verbindung“. Für den
+Pflanzenrat wähle unter „Bereiche“ bei Bloom Botany mindestens „Analyse“ und
+„Vorschläge“. Das Fenster öffnet sich nur, wenn der lokale Dienst die exakte
+Modellkennung meldet. Prüfe bei Problemen auch den Port.
+
+Manueller Start mit Windows PowerShell
+
 Das lokale Modell ist optional und anfangs aus. Öffne Windows PowerShell im
 entpackten Ordner. Mit dem folgenden Befehl lädt das Skript fehlende Dateien
 von GitHub und Hugging Face und prüft vorhandene Dateien vor dem Start.
@@ -1113,7 +1160,7 @@ Geräteprofil und freiwilliger Modelltest
 ----------------------------------------
 
 Gleiche unter Esc → Bloom Intelligence → Lokales Modell → Verbindung die
-Modellkennung und den Port mit dem Startfenster ab. Die Vorgabe ist Port
+Modellkennung und den Port mit dem Dienst ab. Die Vorgabe ist Port
 8080. Erlaube lokale Anfragen und bestätige mit „Geräteprofil speichern“.
 „Jetzt möglich“ oder „Jetzt gesperrt“ zeigt, ob eine Anfrage möglich ist und
 welche Grenze sie gegebenenfalls verhindert.

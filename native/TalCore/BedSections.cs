@@ -7,6 +7,27 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 public sealed record BedSlice(int Parent,int Left,int Top,int Right,int Bottom)  // ↳ Bindet den Ausschnitt über Parent an das gemeinsame Beet.
 {  // ↳ Beginn von BedSlice
     [JsonIgnore] public bool Valid=>Parent>0&&Left>=-Cell.Half&&Top>=-Cell.Half&&Right<=Cell.Half&&Bottom<=Cell.Half&&Left<Right&&Top<Bottom;  // ↳ Valid liefert Parent>0&&Left>=-Cell.Half&&Top>=-Cell…
+    internal bool Includes(Cell metre)=>metre.X>=Left&&metre.X<Right&&metre.Z>=Top&&metre.Z<Bottom;  // ↳ Weist jede Pixelspalte und jede Pixelzeile am Schnitt genau einer Seite zu.
+    internal double InkArea(Cell[] points){  // ↳ Misst die geteilte Fläche am Zentimeteroriginal, nicht am gerundeten Darstellungsrand.
+        decimal area=0;  // ↳ Summiert signierte Trapeze in Quadratzentimetern.
+        for(int i=0;i<points.Length;i++){  // ↳ Betrachtet jede Kante mit ihrer ursprünglichen Orientierung.
+            var a=points[i];var b=points[(i+1)%points.Length];  // ↳ Schließt auch die letzte Kante ein.
+            int low=Math.Max(Top*100,Math.Min(a.Z,b.Z)),high=Math.Min(Bottom*100,Math.Max(a.Z,b.Z));  // ↳ Beschränkt die Höhe auf den Abschnitt der Teilfläche.
+            if(low>=high)continue;  // ↳ Waagerechte und außerhalb liegende Kanten leisten keinen Flächenbeitrag.
+            decimal X(int z)=>a.X+(decimal)(b.X-a.X)*(z-a.Z)/(b.Z-a.Z);  // ↳ Behält auch Bruchteile eines Zentimeters an einer schrägen Schnittkante.
+            decimal from=X(low),to=X(high);  // ↳ Ein gerader Rand verläuft zwischen den beiden Schnittpunkten.
+            decimal WidthFrom(int boundary){  // ↳ Bestimmt die mittlere nichtnegative Breite rechts einer Schnittlinie.
+                decimal x=from-boundary*100,y=to-boundary*100;  // ↳ Bezieht die beiden Breiten auf dieselbe Schnittlinie.
+                if(x<=0&&y<=0)return 0;  // ↳ Der Rand liegt vollständig links.
+                if(x>=0&&y>=0)return (x+y)/2;  // ↳ Die mittlere Breite eines ganzen Trapezes ist der Mittelwert seiner Basen.
+                decimal peak=Math.Max(x,y);  // ↳ Bei einem Schnitt bleibt nur ein Dreieck.
+                return peak*peak/(2*Math.Abs(y-x));  // ↳ Berücksichtigt den tatsächlich rechts liegenden Höhenanteil.
+            }  // ↳ Ende der Breitenbestimmung.
+            area+=(WidthFrom(Left)-WidthFrom(Right))*(high-low)*Math.Sign(b.Z-a.Z);  // ↳ Nur der Streifen zwischen beiden Schnittlinien zählt.
+        }  // ↳ Ende der Flächensumme.
+        return (double)(Math.Abs(area)/10000);  // ↳ Liefert die Abschnittsfläche in Quadratmetern.
+    }  // ↳ Ende der genauen Flächenmessung.
+
     internal Vector2[] Clip(Vector2[] rim){  // ↳ Schneidet den gebogenen oder eckigen Rand auf die Grenzen der Teilfläche zu.
         // Sutherland-Hodgman. Keep edges on the cut, omit repeated corner points.
         void Side(bool horizontal,float limit,bool greater){  // ↳ Definiert die lokale Funktion Side
@@ -112,7 +133,10 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(parts.Length!=2||S.Sites.Count>=Cell.Count)return No("Wähle zwei zusammenhängende Bereiche mit je mindestens 0,5 m².");  // ↳ Ruft No auf, falls parts.Length!=2||S.Sites.Count>=Cell…
         if(!Map.Connected(Home.Door,parts.Select(p=>p.Anchor)))return No("Beide Bereiche müssen erreichbar sein.");  // ↳ Vermeidet Teilflächen, die vom Hof aus nicht mehr erreichbar sind.
         var first=site with{At=parts[0].Anchor,Form=parts[0]};  // ↳ Initialisiert first mit eine Kopie von site mit angepassten Werten
-        var second=site with{Id=F.Next++,At=parts[1].Anchor,Form=parts[1]};  // ↳ Nur der neue Teil erhält eine neue ID. Bestehende Verweise auf den ersten bleiben gültig.
+        if(F.Next>=999_999_999)return No("Keine weitere Beetkennung verfügbar.");  // ↳ Die nächste freie Nummer muss nach der Teilung im Speicherbereich bleiben.
+        var second=site with{Id=F.Next,At=parts[1].Anchor,Form=parts[1]};  // ↳ Verwendet dieselbe vorläufige Kennung wie die beiden geplanten Saataufträge.
+        if(!first.ValidBays||!second.ValidBays)return No("Die Teilbereiche passen nicht zur Lage des Beets.");  // ↳ Unzulässige Formen dürfen keine Kennung oder Bodenwerte verändern.
+        F.Next++;  // ↳ Nur die zweite Fläche erhält jetzt eine neue Kennung.
         var t=F.Find(id)!;  // ↳ Initialisiert t mit F.Find(id)!
         var other=t.At(new(second.At.X,second.At.Z));  // ↳ Initialisiert other mit t.At(new(second.At.X,second.At.Z))
         other.Id=second.Id;other.SquareMetres=second.Area;  // ↳ Setzt other.Id auf second.Id

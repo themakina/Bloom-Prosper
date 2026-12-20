@@ -2,6 +2,19 @@ using Bloom;  // ↳ Importiert Bloom
 using Godot;  // ↳ Importiert Godot
 namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
+public partial class Hud  // ↳ Schaltet das Gerät nur für die abgeschlossene Bedienprobe aus.
+{
+    internal void DisableNameProbe(){  // ↳ Verändert weder Windows-Profil noch lokale Konfigurationsdateien.
+        if(!App.Testing)throw new InvalidOperationException();  // ↳ Kein Zugriff im laufenden Spiel.
+        device=new();  // ↳ Die Freigabe des Hofs bleibt für die Gegenprobe bestehen.
+    }
+}
+
+public partial class WorldView  // ↳ Die Namensprobe liest das tatsächliche Schild am aufgebauten Markt.
+{
+    internal string MarketNameSign(int id)=>view[id].model.GetChildren().OfType<Label3D>().Single(label=>label.Text.StartsWith("FACHMARKT",StringComparison.Ordinal)).Text;  // ↳ Das Schild muss genau einmal am aktuellen Modell hängen.
+}
+
 public partial class Main  // ↳ Definiert die Klasse Main
 {  // ↳ Beginn von Main
     void PressObject(Cell cell,float height){  // ↳ Definiert die Aktion PressObject
@@ -116,6 +129,109 @@ public partial class Main  // ↳ Definiert die Klasse Main
         return count;
     }
 
+    sealed class LocalNameProbe:ILocalInference  // ↳ Liefert zwei Ortsnamen und einen Vornamen ohne echten Modellzugriff.
+    {
+        public readonly List<string> Requests=[];  // ↳ Der Spielthread prüft die Varianten nach Abschluss der jeweiligen Anfrage.
+        public Task<string> Complete(ModelQuery request,CancellationToken cancel){  // ↳ Verwendet dieselbe strukturierte Antwort wie der lokale Dienst.
+            cancel.ThrowIfCancellationRequested();Requests.Add(request.Context);  // ↳ Zählt nur tatsächlich ausgelöste Anfragen.
+            string answer=Requests.Count switch{1=>"Birkenhain",2=>"Waldbach",_=>"Jette"};  // ↳ Die Vorschau darf den ersten Ortsnamen noch nicht speichern.
+            return Task.FromResult("{\"name\":\""+answer+"\"}");  // ↳ Das echte Auslesen und die Namensprüfung bleiben aktiv.
+        }
+    }
+    IEnumerable<int> TownNameChecks(){  // ↳ Bedienprobe für Ort, Wohnplatz, Abbruch und Freigabe.
+        phase="Lokale Namensvorschläge";LoadWorld(Valley.NewFarm(263));Open("");  // ↳ Nutzt eine eigene Welt ohne früheren Namensentwurf.
+        var rights=new ModulePolicy(Assistance.Analysis,Permission:Authority.Propose);  // ↳ Kein automatisches Entscheidungsrecht.
+        Must(V.ConfigureMind("creative",rights).Ok,"Freigabe für Vorschläge");  // ↳ Gibt den Bereich unabhängig vom Gerät frei.
+        var homes=V.QuarterHomes().ToArray();string village=V.S.Village;decimal cash=V.F.Money;  // ↳ Hält den tatsächlichen Ausgangszustand fest.
+        Ui.DisableNameProbe();yield return 0;Hit("Karte");yield return 0;Hit("Ortsentwicklung");yield return 0;  // ↳ Startet ohne lokales Modell.
+        Must(!Ui.HasAction("Namen")&&Ui.HasAction("Ortsbewohner")&&Ui.HasAction("Ortswachstum")&&V.QuarterHomes().SequenceEqual(homes),"Ausgangsnamen ohne Modell");  // ↳ Die reguläre Ortsansicht bleibt nutzbar.
+        var dummy=new LocalNameProbe();Ui.UseProbe(dummy,new MachineLoad(0,0));yield return 0;  // ↳ Das freigegebene Prüfgerät hat zunächst zu wenig Speicher.
+        Hit("Namen");yield return 0;Hit("Namen vorschlagen");yield return 0;  // ↳ Der Lastschutz muss bereits vor der Modellanfrage greifen.
+        Must(dummy.Requests.Count==0&&!Ui.HasAction("Namen übernehmen")&&V.S.Village==village,"Namensprüfung ohne verfügbaren Speicher");  // ↳ Kein Ersatzname bei gesperrtem Dienst.
+        var load=new MachineLoad(.1,4096,512,.1);Ui.UseLoad(load);  // ↳ Genügend Reserven für den kontrollierten Aufruf.
+        IEnumerable<int> Propose(){  // ↳ Nutzt die sichtbare Taste und den normalen Fenstertakt.
+            Hit("Namen vorschlagen");yield return 0;  // ↳ Nur die ausdrückliche Auswahl startet die Anfrage.
+            for(int i=0;i<500&&!Ui.HasAction("Namen übernehmen");i++){OS.DelayMsec(2);yield return 0;}  // ↳ Wartet begrenzt auf die Rückkehr zum Spielthread.
+            Must(Ui.HasAction("Namen übernehmen"),"Geprüfter Namensvorschlag fehlt");  // ↳ Keine direkte Übergabe am Bedienweg vorbei.
+        }
+        foreach(int f in Propose())yield return f;  // ↳ Erster Vorschlag für den Ort.
+        foreach(int f in Propose())yield return f;  // ↳ Weitere Variante für dasselbe Ziel am selben Tag.
+        Must(dummy.Requests.Count==2&&dummy.Requests[0]!=dummy.Requests[1]&&V.S.Village==village,"Andere Variante ohne vorzeitige Übernahme");  // ↳ Derselbe Ort erhält eine geänderte Vorgabe.
+        World.Display(V,0,true);  // ↳ Die beiden Vorschläge dürfen das bisherige Schild nicht verändern.
+        Must(World.MarketNameSign(V.Market.Id)=="FACHMARKT   ·   "+village.ToUpperInvariant(),"Marktschild vor Übernahme");  // ↳ Liest den bisherigen Schriftzug direkt aus der Szene.
+        Hit("Namen übernehmen");yield return 0;Must(V.S.Village=="Waldbach","Bestätigter Ortsname");  // ↳ Übernimmt erst den zweiten Entwurf.
+        World.Display(V,0,true);  // ↳ Verwendet dieselbe laufende Welt ohne Laden oder Regalwechsel.
+        Must(World.MarketNameSign(V.Market.Id)=="FACHMARKT   ·   WALDBACH","Marktschild nach Übernahme");  // ↳ Nur der letzte Entwurf wird gültig.
+        Hit("Personenname");yield return 0;foreach(int f in Propose())yield return f;  // ↳ Die erste Person erhält eine eigene Auswahl.
+        Hit("Nächste Person");yield return 0;  // ↳ Verwirft die Vorschau beim Wechsel des Wohnplatzes.
+        Must(!Ui.HasAction("Namen übernehmen")&&V.QuarterHomes().SequenceEqual(homes),"Kein fremder Vorschlag auf der nächsten Person");  // ↳ Beide bisherigen Vornamen bleiben unverändert.
+        foreach(int f in Propose())yield return f;Hit("Namen übernehmen");yield return 0;  // ↳ Bestätigt einen eigenen Vorschlag nur für die zweite Person.
+        Must(V.QuarterHomes()[1].Name=="Jette"&&V.QuarterHomes()[0].Name==homes[0].Name&&V.F.Money==cash,"Nur die ausgewählte Person umbenannt");  // ↳ Prüft die Zielbindung ohne Kosten.
+        var saved=ValleyStore.Decode(ValleyStore.Encode(V));  // ↳ Lädt die bestätigten Namen aus dem regulären Speicherformat.
+        Must(saved.S.Village=="Waldbach"&&saved.QuarterHomes().SequenceEqual(V.QuarterHomes()),"Bestätigte Namen nach Laden");  // ↳ Die Zuordnung zu den einzelnen Häusern bleibt erhalten.
+        Hit("Ortsname");yield return 0;  // ↳ Die folgenden Abbrüche betreffen den bestätigten Ortsnamen.
+        foreach(string reason in new[]{"Anfrage abbrechen","Widerruf","Schließen"}){  // ↳ Unterscheidet Abbruch, Entzug und Fensterwechsel.
+            var pending=new AnswerProbe(System.Environment.CurrentManagedThreadId);Ui.UseProbe(pending,load);  // ↳ Hält die echte Verarbeitung vor der Antwort an.
+            Hit("Namen vorschlagen");yield return 0;  // ↳ Öffnet eine Anforderung mit noch ausstehender Antwort.
+            for(int i=0;i<500&&!pending.Started;i++){OS.DelayMsec(2);yield return 0;}  // ↳ Erst den laufenden Versand abbrechen.
+            Must(pending.Started&&Ui.HasAction("Anfrage abbrechen"),"Laufende Anfrage vor "+reason);  // ↳ Prüft den sichtbaren Abbruchweg.
+            if(reason=="Widerruf")Must(V.ConfigureMind("creative",new(Assistance.Classic)).Ok,"Widerruf im offenen Fenster");  // ↳ Entzieht die Freigabe des Hofes.
+            else if(reason=="Schließen")KeyPress(Key.Escape);else Hit(reason);  // ↳ Schließt das Menü oder bricht nur den Auftrag ab.
+            yield return 0;  // ↳ Lässt die Oberfläche den Widerruf auswerten.
+            for(int i=0;i<500&&!pending.Stopped;i++){OS.DelayMsec(2);yield return 0;}  // ↳ Die laufende Inferenz muss den Abbruch erhalten.
+            Must(pending.Stopped&&V.S.Village=="Waldbach"&&!Ui.HasAction("Namen übernehmen"),"Offene Antwort nach "+reason);  // ↳ Kein später Vorschlag nach Entzug.
+            if(reason=="Widerruf"){  // ↳ Schaltet den Bereich für die abschließende Abbruchprobe erneut ein.
+                Must(!Ui.HasAction("Namen")&&V.ConfigureMind("creative",rights).Ok,"Verborgener Reiter bei Widerruf");  // ↳ Eine neue Freigabe stellt keine alte Vorschau wieder her.
+                yield return 0;Hit("Namen");yield return 0;  // ↳ Öffnet den Reiter ausdrücklich neu.
+            }
+        }
+        Ui.EndProbe();Must(Panel==""&&V.F.Money==cash&&!V.Busy,"Namenswahl ohne Hofauftrag");  // ↳ Schließt den simulierten Dienst vor der nächsten Probe.
+        LoadWorld(saved);Open("");yield return 0;  // ↳ Derselbe Spieltag und dieselbe Welt behalten die bestätigten Namen, aber keine offenen Versuche.
+        World.Display(V,0,true);  // ↳ Aktualisiert nach dem Laden auch die sichtbaren Beschriftungen.
+        Must(World.MarketNameSign(V.Market.Id)=="FACHMARKT   ·   WALDBACH","Marktschild nach Laden");  // ↳ Prüft die Beschriftung unabhängig vom gespeicherten Ortsnamen.
+        var resumed=new LocalNameProbe();Ui.UseProbe(resumed,load);yield return 0;  // ↳ Nutzt denselben kontrollierten Aufruf ohne Zugriff auf ein echtes Modell.
+        Hit("Karte");yield return 0;Hit("Ortsentwicklung");yield return 0;Hit("Namen");yield return 0;  // ↳ Der neue Besuch beginnt beim Ortsnamen.
+        foreach(int f in Propose())yield return f;  // ↳ Vergleicht die erste ungesperrte Anfrage mit der ersten nach dem Laden.
+        Must(resumed.Requests.Single()==dummy.Requests[0]&&V.S.Village=="Waldbach","Weder Lastsperre noch Laden überspringt die erste Variante");  // ↳ Der frühere Namensentwurf wurde nicht ungefragt übernommen.
+        Open("");Ui.EndProbe();yield return 0;  // ↳ Der zuletzt gespeicherte Ortsname bleibt bestehen.
+        GD.Print("OK NAMENSVORSCHLAG · Gerät aus, Lastgrenze, zwei Varianten, Ortsname und Vorname, Laden, Zielwechsel, Abbruch, Widerruf und Schließen");  // ↳ Belegt die Bedienung mit kontrollierter Inferenz.
+    }
+    IEnumerable<int> QuarterSceneChecks(){  // ↳ Prüft die Ausweisung im Kartenmenü und die zugehörigen Modelle in derselben Spielwelt.
+        phase="Wohnviertel und Marktbesucher";  // ↳ Prüft die neue Ortslage abseits der bisherigen Achsen.
+        var village=Enumerable.Range(1,128).Select(i=>Valley.NewFarm((uint)i)).First(v=>v.Hall.Shift!=0);  // ↳ Verwendet den ersten tatsächlich versetzten Fachmarkt.
+        LoadWorld(village);Open("");yield return 0;  // ↳ Startet ohne frühere Marktbesucher oder geänderte Baugrenzen.
+        foreach(var f in MarketMapChecks())yield return f;  // ↳ Kontrolliert die Ortslage auf der Karte vor der Ausweisung.
+        var homes=V.QuarterHomes().ToArray();var sites=V.S.Sites.Select(s=>s.Id).ToArray();  // ↳ Merkt sich Wohnadressen und alle echten Grundstücksobjekte.
+        int next=V.F.Next;decimal cash=V.F.Money;V.F.Minutes=420;  // ↳ Um sieben Uhr ist die zweite Person auf dem Weg zum Regal.
+        Hit("Karte");yield return 0;Hit("Ortsentwicklung");yield return 0;  // ↳ Öffnet die Ausweisung über die Karte.
+        Must(Panel=="settlement"&&V.Settlement().Zoned==Valley.HomeLimit,"Ausgangslage der Ausweisung");  // ↳ Prüft Menü und verfügbare Plätze.
+        Hit("Wohnplätze sperren");yield return 0;  // ↳ Schlägt den heutigen Bestand als Obergrenze vor.
+        Must(V.Settlement().Zoned==Valley.HomeLimit,"Baustopp ohne Bestätigung");  // ↳ Die Vorschau darf den Ortsplan noch nicht verändern.
+        Hit("Ausweisung bestätigen");yield return 0;Hit("Ganzes Viertel");yield return 0;  // ↳ Bestätigt den Baustopp und plant die erneute Freigabe.
+        Must(V.Settlement().Zoned==homes.Length,"Baugrenze vor erneuter Freigabe");  // ↳ Nur die erste Bestätigung gilt bereits.
+        Hit("Ausweisung bestätigen");yield return 0;Hit("Ortsbewohner");yield return 0;  // ↳ Wechselt von der bestätigten Planung zum einzelnen Haus.
+        Hit("Haus zeigen");yield return 0;World.Camera(V,0,true);World.Display(V,0,true);  // ↳ Richtet die Spielkamera mit dem echten Bedienelement aus.
+        var till=World.Centre.ToLocal(WorldView.Grid(V.Hall.Checkout));  // ↳ Rechnet die Kasse mit der tatsächlichen Modelltransformation zurück.
+        Must(Math.Abs(till.X-46.5f)<.001f&&Math.Abs(till.Z-4.5f)<.001f,"Verschobene Kasse im Marktmodell");  // ↳ Der Ortswechsel verschiebt das ganze Gebäude mit dem Kassenplatz.
+        var block=World.GetNode<Node3D>("Wohnviertel");int builds=World.QuarterBuilds;  // ↳ Prüft die aufgebauten Häuser direkt im Szenenbaum.
+        Must(World.QuarterHouses==homes.Length&&builds>0&&block.GetNode<MeshInstance3D>("Straßen").Mesh!=null,"Häuser und Straßen");  // ↳ Erwartet begehbare Straßen als sichtbares Modell.
+        foreach(var home in homes){  // ↳ Gleicht jede einzelne Hausnummer mit dem erzeugten Haus ab.
+            var house=block.GetNode<MeshInstance3D>($"Wohnhaus {home.Index+1}");  // ↳ Nutzt die stabile Zuordnung zum Wohnplatz.
+            Must(house.Mesh!=null&&house.IsVisibleInTree()&&house.GlobalPosition.DistanceTo(WorldView.Locate(home.Site))<.001f,"Wohnhaus "+home.Name);  // ↳ Prüft Modell und Position auch nach Drehung des Viertels.
+        }
+        Hit("Nächste Person");yield return 0;Hit("Standort zeigen");yield return 0;  // ↳ Folgt der zweiten Person in die Halle.
+        World.Camera(V,0,true);World.Display(V,0,true);var walk=V.QuarterWalks().Single(w=>w.Home==1);  // ↳ Liest die aktuelle Position unabhängig von der Darstellung.
+        var point=new Vector3(walk.At.X,.014f,walk.At.Y);  // ↳ Der Fußpunkt liegt knapp über dem Hallenboden.
+        Must(walk.Walking&&V.Hall.Indoors(new Cell(Mathf.FloorToInt(point.X),Mathf.FloorToInt(point.Z)))&&World.QuarterCount>0&&  // ↳ Erwartet einen sichtbaren Marktbummel im Innenraum.
+            World.QuarterPerson(walk.Home) is {} person&&person.IsVisibleInTree()&&person.Position.DistanceTo(point)<.002f&&  // ↳ Verhindert eine bloße Zählerprüfung oder die Verwechslung mit einem Stammkunden.
+            person.Basis.Z.Dot(new Vector3(walk.Facing.X,0,walk.Facing.Y))>.999f&&World.Centre.TillSignal=="FREI","Marktbummel ohne Kassenbelegung");  // ↳ Prüft die Laufrichtung und die freie Kasse.
+        KeyPress(Key.Escape);yield return 0;  // ↳ Schließt das Fenster ohne weiteren Auftrag.
+        Must(Panel==""&&V.Settlement().Zoned==Valley.HomeLimit&&!V.Busy&&V.F.Next==next&&V.F.Money==cash&&  // ↳ Die Ausweisung kauft keine Gebäude.
+            V.QuarterHomes().SequenceEqual(homes)&&V.S.Sites.Select(s=>s.Id).SequenceEqual(sites),"Ausweisung ohne Umbau am Hof");  // ↳ Weder Wohnplätze noch Grundstücke ändern sich vor dem Tagesabschluss.
+        V.F.Minutes=1439;World.Display(V,0,true);  // ↳ Behält die Kamera am Markt und prüft den letzten Tagesabschnitt.
+        Must(World.QuarterCount==0&&World.Centre.Aperture<.05f&&World.QuarterBuilds==builds,"Nachtruhe ohne Neuaufbau");  // ↳ Die Besucher verschwinden und die Wohnhäuser bleiben bestehen.
+        GD.Print("OK FACHMARKTLEBEN · Baugrenze, Wohnhäuser, Standort und Blickrichtung beim Marktbummel, freie und besuchte Kasse, Scan und Nachtruhe");  // ↳ Meldet die gemeinsame Probe nach dem echten Einkauf.
+    }
     IEnumerable<int> HallChecks(){  // ↳ Definiert HallChecks mit Rückgabetyp IEnumerable<int>
         phase="Wegweiser";  // ↳ Setzt phase auf "Wegweiser"
         LoadWorld(Valley.Create(263));Open("");yield return 0;  // ↳ Ruft LoadWorld mit Valley.Create(263) auf
@@ -127,7 +243,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         var axis=WeatherView.DistrictAxis(V.Hall.Turn);  // ↳ Initialisiert axis mit WeatherView.DistrictAxis(V.Hall.Turn)
         var spot=V.Hall.Checkout;  // ↳ Initialisiert spot mit V.Hall.Checkout
         var point=new Vector2(spot.X+.5f,spot.Z+.5f);  // ↳ Initialisiert point mit ein neues Objekt vom Typ Vector2
-        Must(point.Dot(axis)==46.5f&&point.Dot(new Vector2(-axis.Y,axis.X))==4.5f,"Marktdach über Kasse und Regalen");  // ↳ Prüft „Marktdach über Kasse und Regalen“
+        Must(point.Dot(axis)==46.5f&&point.Dot(new Vector2(-axis.Y,axis.X))==4.5f+V.Hall.Shift,"Marktdach über Kasse und Regalen");  // ↳ Prüft „Marktdach über Kasse und Regalen“
         Must(CentreView.InAisle(new(55,2,2),new(55,0,-1))&&  // ↳ Prüft „Regalblick unter der Decke, von oben und vor der Lagerwand“
             !CentreView.InAisle(new(55,6,2),new(55,0,-1))&&  // ↳ Ergänzt die Argumente von Must
             !CentreView.InAisle(new(55,2,9),new(55,0,6)),"Regalblick unter der Decke, von oben und vor der Lagerwand");  // ↳ Ergänzt die Argumente von Must
@@ -316,6 +432,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
             Must(V.Notices[0] is {Kind:BulletinKind.Market} queued&&queued.Text==V.Message,"Wartemeldung im Marktpostfach");  // ↳ Prüft „Wartemeldung im Marktpostfach“
             // The trolley waits beside the line, on free floor and clear of the customer ahead.
             World.Display(V,0,true);  // ↳ Ruft World.Display auf
+            Must(V.GuestOf(who) is {Paying:true,Served:>0,Basket.Count:>0}&&World.Centre.TillSignal=="SCAN","Kassenscan vor dem wartenden Hof");  // ↳ Prüft den Scan bei echter Bedienung mit Ware.
             var trolley=World.Centre.TrolleyAt;  // ↳ Initialisiert trolley mit World.Centre.TrolleyAt
             Must(V.Map.Free(new(Mathf.FloorToInt(trolley.X),Mathf.FloorToInt(trolley.Z)))&&  // ↳ Prüft „Einkaufswagen neben der Schlange“
                 new Vector2(trolley.X,trolley.Z).DistanceTo(new((float)guest.X,(float)guest.Z))>.95f&&  // ↳ Verknüpft die Teilausdrücke mit >
@@ -341,13 +458,17 @@ public partial class Main  // ↳ Definiert die Klasse Main
             bool AtDoor()=>hall.Local(guest.At) is {X:43,Z:1 or 2};  // ↳ Definiert die lokale Funktion AtDoor
             for(int i=0;i<2000&&!AtDoor();i++)V.Advance(.05);  // ↳ Wiederholt den Schritt, solange i<2000&&!AtDoor()
             World.Display(V,0,true);yield return 0;  // ↳ Ruft World.Display auf
+            Must(World.Centre.TillSignal=="BESUCH","Kassenbesuch nach dem Bezahlen");  // ↳ Die Figur bleibt an der Kasse, der Scan ist beendet.
             Must(AtDoor()&&V.Player.At==hall.Checkout&&World.Centre.Aperture>.95f&&World.Actor(guest).DrawnUnits==1&&  // ↳ Prüft „Schiebetür öffnet für den Dorfkunden“
                 V.Whereabouts(guest)=="Mit Einkauf heim","Schiebetür öffnet für den Dorfkunden");  // ↳ Verknüpft die Teilausdrücke mit ==
             for(int i=0;i<6000&&V.GuestOf(who)!=null;i++)V.Advance(.05);  // ↳ Wiederholt den Schritt, solange i<6000&&V.GuestOf(who)!=null
             World.Display(V,0,true);  // ↳ Ruft World.Display auf
-            Must(V.Indoors(guest)&&!World.Outdoors(who)&&V.HallGuests.Count==0&&World.Centre.Aperture<.05f,"Dorfkunde mit Einkauf zu Hause");  // ↳ Prüft „Dorfkunde mit Einkauf zu Hause“
+            bool entering=V.QuarterWalks().Any(w=>World.Centre.AtEntrance(new(w.At.X,.014f,w.At.Y)));  // ↳ Ein anderer Spaziergänger kann die Schiebetür weiterhin offen halten.
+            Must(V.Indoors(guest)&&!World.Outdoors(who)&&V.HallGuests.Count==0&&(entering?World.Centre.Aperture>.95f:World.Centre.Aperture<.05f),"Dorfkunde mit Einkauf zu Hause");  // ↳ Prüft „Dorfkunde mit Einkauf zu Hause“
         }  // ↳ Ende von HallChecks
         GD.Print("OK KASSE 3D · Schiebetür für Dorfkunden, Korb mit Packung, Kunde an der Kasse, Anstellen, Platz in der Schlange, Wagen neben der Reihe, Verlassen, Laden in der Schlange, Aufrücken und Bezahlen");  // ↳ Gibt "OK KASSE 3D · Schiebetür für… aus
+        foreach(int frame in TownNameChecks())yield return frame;  // ↳ Trennt die Namensprobe vom unveränderten Marktbesuch.
+        foreach(int frame in QuarterSceneChecks())yield return frame;  // ↳ Ergänzt die echte Warteschlange um Besucher ohne eigenen Kauf.
         phase="Lieferplan und Lieferzeiten";  // ↳ Setzt phase auf "Lieferplan und Lieferzeiten"
         {  // ↳ Beginn von HallChecks
             // Summer, three days before the building supplier runs short.

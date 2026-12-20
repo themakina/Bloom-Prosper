@@ -273,6 +273,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         GD.Print("OK Perspektiven · drei Ansichten, Richtungsregler, Norden und Rückkehr");  // ↳ Gibt "OK Perspektiven · drei… aus
         World.Focus(new(0,0,1),20);World.Pitch=.87f;World.Yaw=0;yield return 0;yield return 0;  // ↳ Ruft World.Focus auf
         Hit("Beete");yield return 0;  // ↳ Löst „Beete“ im Test aus
+        Hit("Beetgruppe");yield return 0;  // ↳ Zeigt die Anordnung der klassischen Beetgruppen.
         Hit("Rechteck");yield return 0;  // ↳ Für die Vergleichsmengen der folgenden Ernte ein klassisches Vier-Quadratmeter-Beet wählen.
         Plot(0,0);yield return 0;Hit("Beete anlegen");Drain();Must(V.F.Tiles.Count==1,"Hacke");yield return 0;  // ↳ Ruft Plot auf
         Hit("Saatgut");yield return 0;  // ↳ Löst „Saatgut“ im Test aus

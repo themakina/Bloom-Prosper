@@ -64,7 +64,8 @@ public sealed record MindAnswer(long Ticket,string Choice,string Tone,ReplyKind 
 }  // ↳ Ende von MindAnswer
 public sealed record ModelQuery(string Context,string[] Ids,int Tokens,int Priority,ModelEndpoint Device)  // ↳ Definiert den Datensatz ModelQuery
 {  // ↳ Beginn von ModelQuery
-    internal string Action {get;init;}="";  // ↳ Definiert die Eigenschaft Action vom Typ string
+    internal string Action {get;init;}="";  // ↳ Bestehende Aufträge bestimmen damit die passende Aufgabe.
+    internal bool NameRequest {get;init;}  // ↳ Nur der Spielkern kann das gesonderte Antwortformat für Namensideen wählen.
     internal string Brief {get;init;}="";  // ↳ Definiert die Eigenschaft Brief vom Typ string
 }  // ↳ Ende von ModelQuery
 public interface ILocalInference  // ↳ Definiert die Schnittstelle ILocalInference
@@ -92,17 +93,17 @@ public sealed class LoopbackChat : ILocalInference  // ↳ Definiert die Klasse 
     public async Task<string> Complete(ModelQuery q,CancellationToken token){  // ↳ Definiert Complete mit Rückgabetyp Task<string>
         if(!q.Device.Enabled||!q.Device.Valid()||OperatingSystem.IsBrowser())throw new InvalidOperationException();  // ↳ Lehnt die Eingabe mit InvalidOperationException ab, falls !q.Device.Enabled||!q.Device.Valid(…
         var url=new Uri($"http://127.0.0.1:{q.Device.Port}/v1/chat/completions");  // ↳ Initialisiert url mit ein neues Objekt vom Typ Uri
-        var schema=new { type="object",properties=new {  // ↳ Initialisiert schema mit new { type="object",properties=new {…
+        object schema=q.NameRequest?NameReply.Schema:new { type="object",properties=new {  // ↳ Nur für eine Namensidee entfällt die bisherige Auswahl aus Handlungskennungen.
             choice=new {type="string",@enum=q.Ids},  // ↳ Ergänzt den Wert für schema
             tone=new {type="string",@enum=new[]{"warm","direct","careful"}}},  // ↳ Ergänzt den Wert für schema
             required=new[]{"choice","tone"},additionalProperties=false };  // ↳ Ergänzt den Wert für schema
         var payload=new{  // ↳ Initialisiert payload mit new{ model=q.Device.Name,stream=false…
             model=q.Device.Name,stream=false,temperature=0,max_tokens=Math.Clamp(q.Tokens/8,40,96),  // ↳ Ergänzt den Wert für payload
             messages=new[]{  // ↳ Ergänzt den Wert für payload
-                new {role="system",content=Instruction(q.Action,q.Brief)},  // ↳ Ergänzt den Wert für payload
+                new {role="system",content=q.NameRequest?NameReply.Instruction:Instruction(q.Action,q.Brief)},  // ↳ Für Namen gilt eine feste Aufgabe ohne Benutzereingaben.
                 new {role="user",content=q.Context}},  // ↳ Ergänzt den Wert für payload
             chat_template_kwargs=new {enable_thinking=false},  // ↳ Ergänzt den Wert für payload
-            response_format=new{type="json_schema",json_schema=new{name="bloom_choice",strict=true,schema}}};  // ↳ Ergänzt den Wert für payload
+            response_format=new{type="json_schema",json_schema=new{name=q.NameRequest?"bloom_name":"bloom_choice",strict=true,schema}}};  // ↳ Trennt den freien Namen von einer erlaubten Spielentscheidung.
         using var req=new HttpRequestMessage(HttpMethod.Post,url){Content=new StringContent(JsonSerializer.Serialize(payload),Encoding.UTF8,"application/json")};  // ↳ Initialisiert req mit ein neues Objekt vom Typ HttpRequestMessage
         using var response=await http.SendAsync(req,HttpCompletionOption.ResponseHeadersRead,token).ConfigureAwait(false);  // ↳ Initialisiert response mit await http.SendAsync(req…
         response.EnsureSuccessStatusCode();  // ↳ Ruft response.EnsureSuccessStatusCode auf
@@ -138,7 +139,7 @@ public sealed class LoopbackChat : ILocalInference  // ↳ Definiert die Klasse 
                 message.TryGetProperty("content",out var other)&&other.ValueKind!=JsonValueKind.Null&&  // ↳ Verknüpft die Teilausdrücke mit &&
                 (other.ValueKind!=JsonValueKind.String||!string.IsNullOrWhiteSpace(other.GetString())))throw new InvalidDataException();  // ↳ Ergänzt die Bedingung calls.ValueKind!=JsonValueKind…
             var fn=Object(Object(calls[0]).GetProperty("function"));  // ↳ Initialisiert fn mit Object(Object(calls[0]).GetProperty…
-            if(fn.GetProperty("name").GetString()!="bloom_choice")throw new InvalidDataException();  // ↳ Lehnt die Eingabe mit InvalidDataException ab, falls fn.GetProperty("name").GetString()!…
+            if(fn.GetProperty("name").GetString()!=(q.NameRequest?"bloom_name":"bloom_choice"))throw new InvalidDataException();  // ↳ Verwirft einen Werkzeugaufruf aus einem fremden Antwortformat.
             return fn.GetProperty("arguments").GetString()??"";  // ↳ Liefert fn.GetProperty… oder ersatzweise ""
         }  // ↳ Ende von Bedingung message.TryGetProperty…
         if(finish.ValueKind==JsonValueKind.String&&finish.GetString()=="tool_calls")throw new InvalidDataException();  // ↳ Lehnt die Eingabe mit InvalidDataException ab, falls finish.ValueKind==JsonValueKind…
@@ -246,7 +247,9 @@ public sealed class MindService  // ↳ Definiert die Klasse MindService
                     if(!limit.IsCancellationRequested)work.Timing?.End();  // ↳ Das Ende der eigenen Wartefrist belegt kein Ende im Dienst
                 }  // ↳ Ende des beobachteten Aufrufs
                 limit.Token.ThrowIfCancellationRequested();  // ↳ Ruft limit.Token.ThrowIfCancellationRequested auf
-                if(TryDecode(text,work.Request.Ids,out var id,out var tone)){  // ↳ Führt den Zweig aus, wenn TryDecode(text,work.Request.Ids,out var…
+                if(work.Request.NameRequest){  // ↳ Namensideen benötigen keine Kennung einer Spielhandlung und keinen Tonfall.
+                    result=NameReply.Read(text) is {} name?Local(result,name,"direct",ReplyKind.Local):result with{Kind=ReplyKind.Invalid};  // ↳ Weder Vorschlagsnamen noch ungültige Inhalte landen im Antwortspeicher.
+                }else if(TryDecode(text,work.Request.Ids,out var id,out var tone)){  // ↳ Für alle bisherigen Anfragen bleibt die vollständige Auswahlprüfung erhalten.
                     result=Local(result,id,tone,ReplyKind.Local);  // ↳ Setzt result auf Local(result,id,tone,ReplyKind.Local)
                     if(work.Key!="")lock(gate){  // ↳ Messwerte verdrängen keine Antworten des Spiels.
                         if(cache.Count>=128)cache.Remove(cache.MinBy(x=>x.Value.At).Key);  // ↳ Entfernt cache.MinBy(x=>x.Value.At).Key aus cache, falls cache.Count>=128

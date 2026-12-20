@@ -14,7 +14,8 @@ public partial class Main  // ↳ Definiert die Klasse Main
     Vector2 grabAt;  // ↳ Legt grabAt vom Typ Vector2 an
     Cell startCell;  // ↳ Legt startCell vom Typ Cell an
     string? shapeError;  // ↳ Legt shapeError vom Typ string? an
-    internal string ShapeError=>!Nodes?"":shapeError??=PlotContour.Problem(Draft??[],Tool=="hoe");  // ↳ ShapeError liefert je nach !Nodes entweder "" oder shapeError??…
+    internal string ShapeError=>!Nodes?"":LanePoints?(Draft is {Count:>=2}?"":"Setze mindestens zwei Punkte."):  // ↳ Die freie Linienprüfung erfolgt an den vollständigen Zentimeterpunkten.
+        shapeError??=PlotContour.Problem(Draft??[],Tool=="hoe");  // ↳ Verwendet die bisherige Prüfung für Beete und Rasterlinien.
     PointEdit Snapshot()=>new(Draft?.ToArray()??[],SelectedPoint);  // ↳ Snapshot liefert eine neue Instanz mit (Draft?.ToArray()??[],SelectedPoint)
     void ClearPoints(){  // ↳ Definiert die Aktion ClearPoints
         grab=null;undoPoints.Clear();redoPoints.Clear();SelectedPoint=-1;shapeError=null;  // ↳ Setzt grab auf null
@@ -48,10 +49,11 @@ public partial class Main  // ↳ Definiert die Klasse Main
     // Beds have corner coordinates. Lanes run through the centre of each cell.
     Vector2? PointScreen(Cell c){  // ↳ Definiert PointScreen mit Rückgabetyp Vector2?
         float offset=Tool=="hoe"?0:.5f;  // ↳ Initialisiert offset mit je nach Tool=="hoe" entweder 0 oder .5f
-        var a=World.OnGround(new(c.X+offset,0,c.Z+offset));  // ↳ Initialisiert a mit World.OnGround(new(c.X+offset,0,c.Z+offset…
+        var a=World.OnGround(LanePoints?new(c.X/100f,0,c.Z/100f):new(c.X+offset,0,c.Z+offset));  // ↳ Initialisiert a mit World.OnGround(new(c.X+offset,0,c.Z+offset…
         return World.Eye.IsPositionBehind(a)?null:World.Eye.UnprojectPosition(a);  // ↳ Liefert je nach World.Eye.IsPositionBehin… entweder null oder World.Eye…
     }  // ↳ Ende von PointScreen
     Cell? PointCell(Vector2 screen){  // ↳ Definiert PointCell mit Rückgabetyp Cell?
+        if(LanePoints)return FineGround(screen) is {} q?Cm(q.Cell,q.Point):null;  // ↳ Ermöglicht freie Punkte innerhalb derselben Meterzelle.
         if(Tool!="hoe")return ToCell(screen);  // ↳ Liefert ToCell(screen), falls Tool!="hoe"
         if(World.Ground(screen) is not {} p)return null;  // ↳ Liefert null, falls World.Ground(screen) is not {} p
         Cell cell=new(Mathf.RoundToInt(p.X),Mathf.RoundToInt(p.Z));  // ↳ Initialisiert cell mit eine neue Instanz mit (Mathf.RoundToInt(p.X),Mathf.RoundToInt(p…
@@ -65,11 +67,16 @@ public partial class Main  // ↳ Definiert die Klasse Main
             if(!insert){yield return (i,p,a);continue;}  // ↳ Führt den Zweig aus, wenn !insert
             if(i==Draft.Count-1&&(Tool!="hoe"||Draft.Count<3))continue;  // ↳ Wechselt zum nächsten Durchlauf, falls i==Draft.Count-1&&(Tool!="hoe"||Draft…
             var b=Draft[(i+1)%Draft.Count];  // ↳ Initialisiert b mit Draft[(i+1)%Draft.Count]
-            // Only offer an insertion that preserves the line exactly.
-            int dx=b.X-a.X,dz=b.Z-a.Z,g=Math.Abs(dx),t=Math.Abs(dz);  // ↳ Legt dx, dz, g, t vom Typ int an
-            while(t>0)(g,t)=(t,g%t);  // ↳ Wiederholt den Block, solange t>0
-            if(g<2||PointScreen(b) is not {} q)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls g<2||PointScreen(b) is not {} q
-            var mid=a.Offset(dx/g*(g/2),dz/g*(g/2));  // ↳ Initialisiert mid mit a.Offset(dx/g*(g/2),dz/g*(g/2))
+            if(PointScreen(b) is not {} q)continue;  // ↳ Beide Enden müssen für die Abstandsprüfung sichtbar sein.
+            Cell mid;  // ↳ Zeichnen und Anklicken verwenden dieselbe Einfügestelle.
+            if(LanePoints){  // ↳ Eine freie Linie braucht keinen exakt auf der Kante liegenden Rasterpunkt.
+                mid=new((int)Math.Round((a.X+b.X)/2d),(int)Math.Round((a.Z+b.Z)/2d));  // ↳ Rundet die Mitte unabhängig von der Zeichenrichtung auf ganze Zentimeter.
+            }else{  // ↳ Im Meterraster bleibt der bisherige Kantenverlauf exakt erhalten.
+                int dx=b.X-a.X,dz=b.Z-a.Z,g=Math.Abs(dx),t=Math.Abs(dz);  // ↳ Bestimmt die Verschiebung zwischen den Rasterpunkten.
+                while(t>0)(g,t)=(t,g%t);  // ↳ Der größte gemeinsame Teiler zählt die möglichen Teilstrecken.
+                if(g<2)continue;  // ↳ Zwischen den Enden liegt kein weiterer Rasterpunkt.
+                mid=a.Offset(dx/g*(g/2),dz/g*(g/2));  // ↳ Wählt einen Rasterpunkt nahe der Mitte.
+            }  // ↳ Ende der Wahl des Zwischenpunkts.
             if(PointScreen(mid) is {} m&&Math.Min(m.DistanceTo(p),m.DistanceTo(q))>25)yield return (i+1,m,mid);  // ↳ Gibt (i+1,m,mid) als nächsten Wert aus, falls PointScreen(mid) is {} m&&Math.Min(m…
         }  // ↳ Ende von Zählschleife
     }  // ↳ Ende von Handles
@@ -86,6 +93,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
             }  // ↳ Ende von Schleife über Handles(plus)
             if(!insert)break;  // ↳ Verlässt den aktuellen Fall oder die Schleife, falls !insert
         }  // ↳ Ende von Schleife über new[]{false,true}
+        if(insert&&LanePoints&&Draft?.Count>=FreeTrace.Limit){Tell("Die Linie hat bereits 512 Punkte.");return;}  // ↳ Belässt die vorhandene Spur bei Erreichen der Obergrenze.
         if(insert&&Draft?.Count>=1024){Tell("Die Vorlage hat bereits 1.024 Punkte.");return;}  // ↳ Führt den Zweig aus, wenn insert&&Draft?.Count>=1024
         grab=Snapshot();grabAt=p;startCell=cell;SelectedPoint=index;NoteTime=0;  // ↳ Setzt grab auf Snapshot()
         if(insert){Draft??=[];Draft.Insert(index,cell);}  // ↳ Führt den Zweig aus, wenn insert
@@ -150,7 +158,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         int n=App.Draft?.Count??0;  // ↳ Initialisiert n mit App.Draft?.Count oder ersatzweise 0
         if(n>0||App.HasRedo){  // ↳ Führt den Zweig aus, wenn n>0||App.HasRedo
             Card(436,562,729,49,Pine,13);  // ↳ Ruft Card auf
-            string measure=App.ShapeError==""?PlotContour.Measure(App.Draft!,area).ToString("0.#",CultureInfo.GetCultureInfo("de-DE"))+(area?" m² Umriss":" m Linie"):"in Planung";  // ↳ Initialisiert measure mit je nach App.ShapeError=="" entweder PlotContour… oder "in Planung"
+            string measure=App.ShapeError==""?(PlotContour.Measure(App.Draft!,area)/(App.LanePoints?100d:1d)).ToString("0.#",CultureInfo.GetCultureInfo("de-DE"))+(area?" m² Umriss":" m Linie"):"in Planung";  // ↳ Initialisiert measure mit je nach App.ShapeError=="" entweder PlotContour… oder "in Planung"
             T($"{n} "+(n==1?"Punkt":"Punkte")+"   ·   "+measure,451,588,285,16,Milk,true);  // ↳ Ruft T auf
             Button(741,569,143,35,"Punkt löschen",App.RemovePoint,  // ↳ Bietet „Punkt löschen“ als Aktion an
                 blocked:(App.SelectedPoint>=0)?null:"Wähle zuerst einen gesetzten Punkt.",dark:true,size:15);  // ↳ Übergibt (App.SelectedPoint>=0)?null:"Wähle zuerst…

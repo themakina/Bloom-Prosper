@@ -7,6 +7,7 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 /// <summary>Metres, +Z entrance, origin at the ground under the centre. Geometry is visual only.</summary>
 public static partial class Architecture  // ↳ Definiert die Klasse Architecture
 {  // ↳ Beginn von Architecture
+    internal const float LampOffset=-.136f,LampRadius=.18f;  // ↳ Leuchtenmodell und Grasnarbe beziehen sich auf dieselbe Sockelmitte und Stellfläche.
     // These are also the endpoints of the worker's stream in local coordinates.
     internal static readonly Vector3 WellLip=new(.183f,1.116f,.701f),  // ↳ Legt WellLip, TapLip, ReturnBowl vom Typ Vector3 an
         TapLip=new(.237f,1.116f,.701f),ReturnBowl=new(.237f,.402f,.676f);  // ↳ Ergänzt das Feld WellLip
@@ -1070,9 +1071,9 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
         }  // ↳ Ende von Glasshouse
         public void Lamp()  // ↳ Definiert die Aktion Lamp
         {  // ↳ Beginn von Lamp
-            float x=-.136f;  // ↳ Initialisiert x mit -.136f
+            float x=LampOffset;  // ↳ Hält Mast und Bodenausschnitt an derselben Stelle.
             void Ring(float lo,float hi,float r,float end,Color c)=>Turn(new(x,lo,0),new(x,hi,0),r,end,c,Coat.Iron,12);  // ↳ Definiert die lokale Funktion Ring
-            Ring(0,.091f,.18f,.18f,graphite);  // ↳ Ruft Ring auf
+            Ring(0,.091f,LampRadius,LampRadius,graphite);  // ↳ Ruft Ring auf
             Ring(.091f,.448f,.098f,.082f,graphite);  // ↳ Ruft Ring auf
             Ring(.448f,2.658f,.069f,.046f,graphite);  // ↳ Ruft Ring auf
             Ring(.464f,.482f,.083f,.083f,aluminium);  // ↳ Ruft Ring auf

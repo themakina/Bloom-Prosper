@@ -1,7 +1,11 @@
 using static Bloom.Result;  // ↳ Importiert Bloom.Result
 namespace Bloom;  // ↳ Ordnet die Typen dem Namensraum Bloom zu
 
-public readonly record struct Job(string Tool,Point Point,int Id=0,string Choice="",bool Diag=false){public int Density {get;init;} public int Carry {get;init;}}  // ↳ Definiert den Datensatz Job
+public readonly record struct Job(string Tool,Point Point,int Id=0,string Choice="",bool Diag=false){  // ↳ Verbindet die Tätigkeit mit ihrem Ziel.
+    public int Density {get;init;}  // ↳ Bezeichnet die gewünschte Reihendichte.
+    public int Carry {get;init;}  // ↳ Begrenzt die Entnahme bei einer Teilernte.
+    public int SpotCount {get;init;}  // ↳ Enthält nur bei Punktsaat die Anzahl tatsächlich gesetzter Pflanzen.
+}
 // Optional site model for spatial clients. All crop accounting stays in Game.
 public readonly record struct GrowthImpact(int Missing,int Grade,int Evaporation,bool Paused);  // ↳ Definiert den Datensatz GrowthImpact
 
@@ -69,7 +73,8 @@ public sealed partial class Game  // ↳ Definiert die Klasse Game
         int remaining=first==null?0:first.Days-t.Age+first.Regrow*(first.Cycles-t.Round-1);  // ↳ Initialisiert remaining mit je nach first==null entweder 0 oder first.Days-t.Age…
         int n=a.Days+a.Regrow*(a.Cycles-1);  // ↳ Initialisiert n mit a.Days+a.Regrow*(a.Cycles-1)
         var future=Planting.For(a,density);  // ↳ Initialisiert future mit Planting.For(a,density)
-        var present=first==null?default:Planting.For(first,t.Density);  // ↳ Initialisiert present mit je nach first==null entweder default oder Planting.For…
+        var present=first==null?default:Planting.For(first,t.Density);  // ↳ Rechnet mit der Sorte aus dem Katalog dieses Hofs.
+        if(first!=null&&t.SpotCount>0)present=present.On(t.SquareMetres).WithSpots(t.SpotCount);  // ↳ Für die Fruchtfolge zählt nur der Nährstoffbedarf der gesetzten Pflanzen.
         List<string> low=[];  // ↳ Initialisiert low mit []
         if(soil.N-present.N*remaining<n*future.N)low.Add("Stickstoff");  // ↳ Ergänzt "Stickstoff" in low, falls soil.N-present.N*remaining<n*future.N
         if(soil.P-present.P*remaining<n*future.P)low.Add("Phosphor");  // ↳ Ergänzt "Phosphor" in low, falls soil.P-present.P*remaining<n*future.P
@@ -83,6 +88,7 @@ public sealed partial class Game  // ↳ Definiert die Klasse Game
     public Result Apply(Job job)  // ↳ Definiert Apply mit Rückgabetyp Result
     {  // ↳ Beginn von Apply
         var tool=job.Tool;var c=job.Choice;  // ↳ Initialisiert tool mit job.Tool
+        if(job.SpotCount!=0&&(tool!="seed"||job.SpotCount<0||job.Density!=0))return No("Setzpunkte gelten nur für die Aussaat mit normalem Abstand.");  // ↳ Weist unpassende Mengen vor jeder Buchung ab.
         if(tool=="walk")return Yes("");  // ↳ Ruft Yes mit "" auf, falls tool=="walk"
         if(tool is "hoe" or "build"){  // ↳ Führt den Zweig aus, wenn tool is "hoe" or "build"
             var k=tool=="hoe"?"bed":c;  // ↳ Initialisiert k mit je nach tool=="hoe" entweder "bed" oder c
@@ -125,16 +131,19 @@ public sealed partial class Game  // ↳ Definiert die Klasse Game
             // cycle. A regular final harvest can still clear the stand.
             if(tool=="cutback")t.Round=Math.Min(t.Round,g.Cycles-1);  // ↳ Hält einen weiteren Austrieb auch nach dem letzten regulären Erntezyklus offen.
             if(t.Round<g.Cycles)t.Age=g.Days-g.Regrow;  // ↳ Setzt t.Age auf g.Days-g.Regrow, falls t.Round<g.Cycles
-            else{t.Density=0;t.Crop="";t.Age=0;t.Round=0;}  // ↳ Führt den Alternativzweig aus
+            else{t.Density=t.SpotCount=0;t.Crop="";t.Age=0;t.Round=0;}  // ↳ Führt den Alternativzweig aus
             t.Water=t.Feed=t.Weed=t.Soil.Deficit=false;t.Care=0;t.Exposure=t.Ripening=0;  // ↳ Setzt t.Water auf t.Feed=t.Weed=t.Soil.Deficit=false
             return Yes($"+{units} {g.Name}  ·  {Book.Quality[q]}");  // ↳ Ruft Yes auf
         }  // ↳ Ende von Bedingung tool is "basket" or…
         if(tool=="seed"){  // ↳ Führt den Zweig aus, wenn tool=="seed"
             if(t.Crop!="")return No("Hier wächst schon etwas.");  // ↳ Meldet die Ablehnung „Hier wächst schon etwas.“, falls t.Crop!=""
             if(!Book.Crop(c)||!Planting.Valid(job.Density))return No("Ungültige Aussaat.");  // ↳ Meldet die Ablehnung „Ungültige Aussaat.“, falls !Book.Crop(c)||!Planting.Valid(job…
-            int portions=Planting.For(Book.Goods[c],job.Density).On(t.SquareMetres).Portions;  // ↳ Initialisiert portions mit Planting.For(Book.Goods[c],job.Density).On…
+            if(!Planting.ValidArea(t.SquareMetres))return No("Ungültige Pflanzfläche.");  // ↳ Keine ungültige Fläche in die Mengenrechnung übernehmen.
+            var layout=Planting.For(Book.Goods[c],job.Density).On(t.SquareMetres);  // ↳ Die reguläre Belegung ist die Obergrenze.
+            if(job.SpotCount>layout.Plants)return No("Zu viele Setzpunkte für diese Fläche.");  // ↳ Lässt Saatgut und Beet unverändert.
+            int portions=layout.WithSpots(job.SpotCount).Portions;  // ↳ Bucht nur die wirklich benötigten Portionen.
             if(S.Seeds[c]<portions)return No("Saatgut fehlt. Mit M zum Markt.");  // ↳ Meldet die Ablehnung „Saatgut fehlt. Mit M zum Markt.“, falls S.Seeds[c]<portions
-            t.LocalBook=Book;t.Exposure=t.Ripening=0;S.Seeds[c]-=portions;t.Density=job.Density;S.Stats["sown"]++;t.Crop=c;t.Age=t.Round=0;  // ↳ Setzt t.LocalBook auf Book
+            t.LocalBook=Book;t.Exposure=t.Ripening=0;S.Seeds[c]-=portions;t.Density=job.Density;t.SpotCount=job.SpotCount;S.Stats["sown"]++;t.Crop=c;t.Age=t.Round=0;  // ↳ Setzt t.LocalBook auf Book
             if(t.Plan==c)t.Plan="";  // ↳ Setzt t.Plan auf "", falls t.Plan==c
             Work();return Yes(Book.Goods[c].Name+" gesät");  // ↳ Ruft Work auf
         }  // ↳ Ende von Bedingung tool=="seed"

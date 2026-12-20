@@ -67,9 +67,42 @@ internal static class HabitatTests  // ↳ Definiert die Klasse HabitatTests
         Console.WriteLine("OK SCHNITTKRÄUTER · Schnittlauch, Lavendel, Minze, letzter Durchgang, Austrieb, Ernte, Entfernen, Abbruch, Aussaat und Laden");  // ↳ Gibt "OK SCHNITTKRÄUTER ·… aus
         Console.WriteLine("OK MÄHPINSEL · vier markierte Meter, freie Lücke, Schutz von Beet und fremdem Grundstück, Doppelmarkierung und Laden");  // ↳ Gibt "OK MÄHPINSEL · vier markierte… aus
     }  // ↳ Ende von CutTests
+    static void WildSalad(){  // ↳ Zwei Läufe auf derselben Wiese unterscheiden Pflücken und Mähen.
+        var v=Valley.Create(263);Cell plant=new(3,1),outside=new(24,22);  // ↳ Der erste Ort trägt im Ausgangshof eine Rosette, der zweite gehört nicht zum Hof.
+        Check(v.DandelionAt(plant)&&Reload(v).DandelionAt(plant),"Fester Löwenzahnstandort fehlt");  // ↳ Die Auswahl hängt weder vom Zeiger noch vom Ladezeitpunkt ab.
+        var full=v.CanTend("dandelion",plant);  // ↳ Die Figur ist zu Beginn satt.
+        Check(!full.Ok&&full.Message.Contains("satt")&&!v.Order("dandelion",plant).Ok&&!v.Busy,"Satt und doch gepflückt");  // ↳ Auch der direkte Auftrag muss sperren.
+        v.S.Body=v.S.Body with{Hunger=12};  // ↳ Genügend Hunger für die ganze Portion.
+        var denied=v.CanTend("dandelion",outside);  // ↳ Prüft die Grundstücksgrenze vor der Pflanzensuche.
+        Check(!denied.Ok&&denied.Message.Contains("eigenen")&&!v.Order("dandelion",outside).Ok,"Fremde Wiese freigegeben");  // ↳ Die Ablehnung nennt den Besitz.
+        var lawn=Reload(v);var before=v.FloraAt(plant);decimal cash=v.F.Money;int stock=v.Stock;  // ↳ Identischer Ausgangspunkt für die Gegenprobe.
+        Accept(v.Order("dandelion",plant));  // ↳ Verwendet dieselbe Auftragsfolge wie der Handgriff im Spiel.
+        Check(!v.Order("dandelion",plant).Ok&&!v.MowBrush([plant]).Ok&&v.Player.Jobs.Count==1,"Doppelernte oder Mahd während des Pflückens");  // ↳ Die Sperre gilt bereits auf dem Weg.
+        for(int i=0;i<2000&&v.Player.Work==0&&v.Busy;i++)v.Advance(.05);  // ↳ Erst nach tatsächlicher Ankunft unterbrechen.
+        Check(v.Player.At==plant&&v.Player.Work>0&&v.FloraAt(plant).Flowers==before.Flowers,"Vorzeitig geerntet");  // ↳ Die Arbeit am Ziel muss begonnen haben.
+        var copy=Reload(v);  // ↳ Der Auftrag wird mitten im Pflücken gesichert.
+        Check(copy.Player.Jobs.Single()==new TaskOrder("dandelion",plant)&&copy.Player.Work==v.Player.Work&&copy.S.Body==v.S.Body,"Unterbrochener Wildsalat");  // ↳ Fortschritt und Bedarf bleiben erhalten.
+        var invalid=Reload(copy);invalid.Player.Jobs[0]=invalid.Player.Jobs[0] with{Units=1};  // ↳ Der Salat darf keine Handelsmenge tragen.
+        bool rejected=false;try{ValleyStore.Encode(invalid);}catch(InvalidDataException){rejected=true;}  // ↳ Verhindert unerlaubte Daten im Auftrag.
+        Check(rejected,"Warenmenge im Pflückauftrag akzeptiert");  // ↳ Die ursprüngliche Kopie bleibt gültig.
+        var start=copy.S.Body;double time=copy.F.Minutes;  // ↳ Berücksichtigt den gewöhnlichen Hungerzuwachs während der Arbeit.
+        Work(v,Result.Yes(""));Work(copy,Result.Yes(""));copy=Reload(copy);  // ↳ Beendet Original und geladene Fassung gleich und prüft das gespeicherte Ergebnis.
+        double expected=start.After(copy.F.Minutes-time,false).Hunger-5;  // ↳ Die Wirkung entspricht genau einem verzehrten Salat.
+        Check(Math.Abs(copy.S.Body.Hunger-expected)<1e-8&&copy.S.Body==v.S.Body&&copy.F.Money==cash&&copy.Stock==stock,"Wirkung, Geld oder Vorrat nach Laden");  // ↳ Keine doppelte Wirkung und kein Lagerzugang.
+        Check(!copy.DandelionAt(plant)&&!copy.Order("dandelion",plant).Ok&&copy.FloraAt(plant).Flowers==9&&copy.FloraAt(plant).Height==before.Height,"Blätter erneut verfügbar oder Gras mit entfernt");  // ↳ Pflücken ersetzt keine Mahd.
+        Work(copy,copy.MowBrush([plant]));  // ↳ Das ungekürzte Gras lässt sich anschließend mähen.
+        Check(!copy.DandelionAt(plant)&&copy.FloraAt(plant).Height==23,"Mahd nach dem Pflücken");  // ↳ Der Schnitt lässt keine zweite Ernte entstehen.
+        Accept(lawn.MowBrush([plant]));  // ↳ In umgekehrter Reihenfolge kommt zuerst die Mahd.
+        Check(!lawn.Order("dandelion",plant).Ok,"Mahd durch Pflücken unterbrochen");  // ↳ Laufende Pflege bleibt geschützt.
+        Work(lawn,Result.Yes(""));lawn=Reload(lawn);  // ↳ Auch der gemähte Ort muss gespeichert bleiben.
+        Check(!lawn.DandelionAt(plant)&&!lawn.Order("dandelion",plant).Ok&&lawn.S.Body.Hunger>=12,"Wildsalat trotz Mahd");  // ↳ Mähen allein sättigt nicht.
+        Console.WriteLine("OK WILDSALAT · eigene Wiese, satt, Weg, Laden beim Pflücken, einmalige Wirkung und beide Mähfolgen");  // ↳ Meldet nur die vollständige Gegenprobe.
+    }
+
     internal static void Run()  // ↳ Definiert die Aktion Run
     {  // ↳ Beginn von Run
         CutTests();  // ↳ Ruft CutTests auf
+        WildSalad();  // ↳ Prüft die eigenständige Nutzung der Wiesenpflanze.
         WindReadings();  // ↳ Ruft WindReadings auf
         AirflowReadings();  // ↳ Ruft AirflowReadings auf
         WindLoadReadings();  // ↳ Ruft WindLoadReadings auf

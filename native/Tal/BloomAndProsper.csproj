@@ -14,4 +14,5 @@
  <ItemGroup><EmbeddedResource Include="Schaugarten.bloomtal" LogicalName="Tal.Schaugarten" /></ItemGroup>
  <ItemGroup><EmbeddedResource Include="Haven/Katalog.psv" LogicalName="Tal.Haven" /></ItemGroup>
  <ItemGroup><EmbeddedResource Include="Art/Gartenformen.bpm" LogicalName="Tal.Gartenformen" /></ItemGroup>
+ <ItemGroup><EmbeddedResource Include="../TalTests/Start-Modell.ps1" LogicalName="Tal.Start-Modell.ps1" /></ItemGroup>
 </Project>

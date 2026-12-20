@@ -16,6 +16,7 @@ public static class Lanes  // ↳ Definiert die Klasse Lanes
 
     public static Node3D Model(Site b,int mask,Relief? terrain=null)  // ↳ Definiert Model mit Rückgabetyp Node3D
     {  // ↳ Beginn von Model
+        if(b.Fence!=null)return new MeshInstance3D{Mesh=Rail(0,b.Dir,b)};  // ↳ Der freie Zaun hat eigene Enden und keine Verbindung zu zufälligen Nachbarzellen.
         mask &= 255;  // ↳ Aktualisiert mask über &= mit 255
         if(b.Kind=="path"){  // ↳ Führt den Zweig aus, wenn b.Kind=="path"
         // A change to a neighbouring tile must not reshuffle the stones underfoot.
@@ -638,7 +639,7 @@ public static class Lanes  // ↳ Definiert die Klasse Lanes
         return oakSurface;  // ↳ Liefert oakSurface
     }  // ↳ Ende von Oak
 
-    static ArrayMesh Rail(int mask,int dir)  // ↳ Definiert Rail mit Rückgabetyp ArrayMesh
+    static ArrayMesh Rail(int mask,int dir,Site? drawn=null)  // ↳ Definiert Rail mit Rückgabetyp ArrayMesh
     {  // ↳ Beginn von Rail
         var g=new Geometry();  // ↳ Initialisiert g mit ein neues Objekt vom Typ Geometry
         Color wood=new("ae8157"),rail=new("996441"),cap=new("775038"),steel=new("444445");  // ↳ Legt wood, rail, cap, steel vom Typ Color an
@@ -685,7 +686,12 @@ public static class Lanes  // ↳ Definiert die Klasse Lanes
                 Panel(l-side-up,r-side-up,r+side-up,l+side-up,cap,-Y);  // ↳ Ruft Panel auf
             }  // ↳ Ende von Schleife über new[]{.389f,.85f}
         }  // ↳ Ende von Span
-        if(mask==0){  // ↳ Führt den Zweig aus, wenn mask==0
+        if(drawn?.Fence is {} fence){  // ↳ Freie Streben folgen der gezeichneten Kurve auch innerhalb einer einzigen Meterzelle.
+            var part=FenceTrace.For(fence)[drawn.At];  // ↳ Jeder Pfosten wird nur von seinem Teilstück getragen.
+            Vector3 Here(System.Numerics.Vector2 point)=>new(point.X-(float)drawn.X,0,point.Y-(float)drawn.Z);  // ↳ Der Weltaufbau verschiebt das Modell zum Standort.
+            foreach(var post in part.Posts)Post(Here(post));  // ↳ Die Stützen folgen der Länge des Strichs.
+            foreach(var span in part.Spans)Span(Here(span.A),Here(span.B));  // ↳ Übernimmt den genauen Anfang und das Ende jeder Strebe.
+        }else if(mask==0){  // ↳ Führt den Zweig aus, wenn mask==0
             var end=((dir&1)==0?X:Z)*.421f;  // ↳ Initialisiert end mit ((dir&1)==0?X:Z)*.421f
             Post(-end);Post(end);Span(-end,end);  // ↳ Ruft Post mit -end auf
         }else{  // ↳ Ende von Bedingung mask==0

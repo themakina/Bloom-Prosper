@@ -26,7 +26,12 @@ public sealed class Desk  // ↳ Definiert die Klasse Desk
     public int Dock{get;set;}=1;  // ↳ Definiert die Eigenschaft Dock vom Typ int
     public string Favourite{get;set;}="terrain";  // ↳ Definiert die Eigenschaft Favourite vom Typ string
     public Dictionary<string,long> Keys{get;set;}=new();  // ↳ Definiert die Eigenschaft Keys vom Typ Dictionary<string,long>
+    public int RowDensity{get;set;}  // ↳ Wählt für neue Reihensaaten dieses Profils die normale Dichte, wenn kein Wert gespeichert ist.
+    public Dictionary<string,int> SeedOverrides{get;set;}=new();  // ↳ Speichert nur ausdrücklich abweichend gewählte Kulturen.
+    public int SeedDensity(string crop)=>SeedOverrides.GetValueOrDefault(crop,RowDensity);  // ↳ Eine persönliche Kulturvorgabe hat Vorrang vor der gemeinsamen Einstellung.
     public void Clamp(){  // ↳ Definiert die Aktion Clamp
+        if(RowDensity is < -1 or >1)RowDensity=0;  // ↳ Ungültige Profildaten führen zur normalen Aussaat.
+        SeedOverrides=(SeedOverrides??new()).Where(p=>p.Value is >=-1 and <=1&&Valley.Content.Crop(p.Key)).ToDictionary();  // ↳ Übernimmt nur vorhandene Kulturen und zulässige Reihenmuster.
         HudSize=Math.Clamp(HudSize,80,100);  // ↳ Setzt HudSize auf den begrenzten Wert aus (HudSize,80,100)
         Size=Math.Clamp(Size,80,113);Text=Math.Clamp(Text,90,120);  // ↳ Setzt Size auf den begrenzten Wert aus (Size,80,113)
         Opacity=Math.Clamp(Opacity,75,100);Overlay=Math.Clamp(Overlay,20,100);  // ↳ Setzt Opacity auf den begrenzten Wert aus (Opacity,75,100)
@@ -65,7 +70,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
 
 public partial class Hud  // ↳ Definiert die Klasse Hud
 {  // ↳ Beginn von Hud
-    static bool IsSide(string panel)=>panel is "retreat" or "morning" or "hall" or "camera" or "info" or "terrain" or "build" or "garden" or "seeds" or "land" or "zones" or "station" or "find" or "paper" or "inbox" or "jobs" or "route" or "supply" or "waterplan";  // ↳ IsSide liefert panel is "retreat" or "morning" or "hall"…
+    static bool IsSide(string panel)=>panel is "retreat" or "morning" or "hall" or "camera" or "info" or "terrain" or "build" or "garden" or "seeds" or "land" or "zones" or "station" or "find" or "paper" or "inbox" or "jobs" or "route" or "supply" or "waterplan" or "settlement";  // ↳ IsSide liefert panel is "retreat" or "morning" or "hall"…
     bool side,folded,grab,resize;  // ↳ Legt side, folded, grab, resize vom Typ bool an
     internal bool CameraCaptured=>grab||resize||GetViewport().GuiGetFocusOwner() is Godot.Range range&&range.IsVisibleInTree();  // ↳ CameraCaptured liefert grab||resize||GetViewport()…
     Rect2 panelRect;  // ↳ Legt panelRect vom Typ Rect2 an
@@ -108,7 +113,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     string PanelTitle()=>App.Panel switch{  // ↳ PanelTitle liefert den passenden Fall für App.Panel
         "hall"=>"Fachmarkt","camera"=>"Kamera","station"=>"Regenstation","info"=>App.Target?.Spec.Name??"Auswahl","terrain"=>"Gelände","seeds"=>"Saatgut",  // ↳ Für "hall" gilt "Fachmarkt"
         "nature"=>"Vegetation","retreat"=>"Sitzplatz","morning"=>"Morgenrunde","waterplan"=>"Gießkanne","garden"=>"Garten","build"=>"Bauplanung","find"=>"Suche","inbox"=>"Nachrichten","paper"=>"Der Talbote","jobs"=>"Arbeitsplan","route"=>"Gartenroute",  // ↳ Für "nature" gilt "Vegetation"
-        "supply"=>"Lager","zones"=>"Zonen",_=>"Grundstück"  // ↳ Für "supply" gilt "Lager"
+        "supply"=>"Lager","zones"=>"Zonen","settlement"=>"Ortsentwicklung",_=>"Grundstück"  // ↳ Für "supply" gilt "Lager"
     };  // ↳ Ende von PanelTitle
     void FinishPanel(){  // ↳ Definiert die Aktion FinishPanel
         if(!side)return;  // ↳ Beendet den Aufruf, falls !side

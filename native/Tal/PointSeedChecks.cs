@@ -1,0 +1,137 @@
+using Godot;  // ↳ Verwendet die echte Kamera, Eingabe und Pflanzengrafik.
+namespace Tal;  // ↳ Prüft den Spielweg im nativen Client.
+
+public partial class Main  // ↳ Nutzt die vorhandene Prüffolge für gezeichnete Beete.
+{  // ↳ Beginn des Prüfbereichs
+    IEnumerable<int> PointSeedChecks(byte[] empty){  // ↳ Wählt drei freie Wurzelorte auf dem soeben gezeichneten S.
+        var bed=V.S.Sites.Single(b=>b.Kind=="bed");  // ↳ Beide Teilflächen gehören zu demselben freien Beet.
+        int seeds=V.F.Seeds["radish"];  // ↳ Trennt die Reservierung vom späteren Verbrauch.
+        Open("");yield return 0;  // ↳ Schließt das Bauwerkzeug vor der Saatgutwahl.
+        Hit("Saatgut");yield return 0;Hit("Radieschen");yield return 0;  // ↳ Wählt die Kultur wie im normalen Spiel.
+        Hit("Punktsaat");yield return 0;  // ↳ Aktiviert die freie Einzelwahl.
+        Must(PointSeedsActive&&SeedPoints.Count==0&&!Ui.HasAction("Punkte säen"),"Keine leere Punktsaat");  // ↳ Vor dem ersten Klick fehlt der Auftrag.
+        IEnumerable<int> Tap(float x,float z){  // ↳ Verwendet einen ungerasterten Weltpunkt auf der Beetoberfläche.
+            var p=World.Eye.UnprojectPosition(World.OnGround(new(x,0,z))+Vector3.Up*Architecture.BedLift(bed));  // ↳ Berücksichtigt die Geländehöhe unter dem Zeiger.
+            Must(GetViewport().GetVisibleRect().HasPoint(p)&&!Ui.Covered(p),"Freier Saatpunkt "+p);  // ↳ Stellt sicher, dass der Zeiger im Spielfeld liegt.
+            BrushEvent(p,true);yield return 0;BrushEvent(p,false);yield return 0;  // ↳ Setzt einen Punkt per linker Maustaste.
+        }  // ↳ Ende von Tap
+        System.Numerics.Vector2[] targets=[new(1.13f,1.27f),new(1.63f,1.69f),new(2.83f,3.17f)];  // ↳ Wählt zwei Orte oben und einen im unteren Bogen.
+        var expected=targets.Select(p=>PlantOffset.At(p-bed.Form!.Centre)).ToArray();  // ↳ Rechnet die unabhängigen Sollorte relativ zur Beetmitte.
+        foreach(var f in Tap(targets[0].X,targets[0].Y))yield return f;  // ↳ Schon ein einzelner Punkt muss eine gültige Auswahl sein.
+        Must(PointSeedBed==bed.Id&&SeedPoints.SequenceEqual(expected.Take(1))&&Ui.HasAction("Punkte säen"),"Einzelpunkt ohne Raster");  // ↳ Verlangt keine volle Reihe.
+        foreach(var f in Tap(targets[0].X,targets[0].Y))yield return f;  // ↳ Versucht eine Doppelbelegung.
+        Must(SeedPoints.Count==1&&!V.Busy,"Kein doppelter Saatpunkt");  // ↳ Verhindert zwei Pflanzen an demselben Ort.
+        foreach(var f in Tap(targets[1].X,targets[1].Y))yield return f;  // ↳ Ergänzt einen zweiten Punkt im oberen Bogen.
+        Hit("Punkt zurück");yield return 0;  // ↳ Korrigiert ausschließlich die letzte Auswahl.
+        Must(SeedPoints.SequenceEqual(expected.Take(1)),"Erster Punkt bleibt bei Korrektur erhalten");  // ↳ Prüft auch die Reihenfolge.
+        foreach(var target in targets.Skip(1))foreach(var f in Tap(target.X,target.Y))yield return f;  // ↳ Belegt beide Bögen.
+        Must(SeedPoints.SequenceEqual(expected)&&!V.Busy&&V.FreeSeed("radish")==seeds,"Drei Punkte vor Bestätigung ohne Reservierung");  // ↳ Die Vorschau verändert weder Vorrat noch Auftrag.
+        var middle=SeedScreen(bed,expected[1])!.Value;  // ↳ Verwendet die sichtbare Nummer zwei zwischen den beiden anderen Saatorten.
+        BrushEvent(middle,true,true);yield return 0;BrushEvent(middle,false,true);yield return 0;  // ↳ Entfernt den mittleren Punkt mit Umschalt und linkem Klick.
+        Must(SeedPoints.SequenceEqual(new[]{expected[0],expected[2]})&&!V.Busy&&V.FreeSeed("radish")==seeds,"Nur der gewählte mittlere Punkt entfällt");  // ↳ Schließt eine bloße Rücknahme des letzten Punkts aus.
+        Hit("Punkt zurück");yield return 0;  // ↳ Beginnt die Korrektur wieder am ersten Punkt.
+        foreach(var target in targets.Skip(1))foreach(var f in Tap(target.X,target.Y))yield return f;  // ↳ Stellt die ursprüngliche Reihenfolge durch freie Klicks her.
+        Must(SeedPoints.SequenceEqual(expected),"Korrigierte Punktsaat vor dem Auftrag");  // ↳ Bestätigt die drei Orte erst nach der Korrektur.
+        Hit("Punkte säen");yield return 0;  // ↳ Erst die ausdrückliche Bestätigung beauftragt die Aussaat.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Lädt den offenen Auftrag vor der Ausführung.
+        Must(V.Player.Jobs.Single().SeedPoints!.SequenceEqual(expected)&&V.F.Seeds["radish"]==seeds&&V.FreeSeed("radish")==seeds-1,"Eine Portion im geladenen Punktauftrag reserviert");  // ↳ Prüft die unveränderte Auswahl und den verfügbaren Bestand.
+        Drain();  // ↳ Lässt die Figur alle drei Pflanzen gemeinsam säen.
+        var tile=V.F.Find(bed.Id)!;  // ↳ Verwendet den tatsächlich besäten Bestand.
+        Must(tile.SpotCount==3&&tile.Crop=="radish"&&V.F.Seeds["radish"]==seeds-1,"Drei Radieschen mit einer Portion");  // ↳ Schließt eine Abbuchung je Klick aus.
+        tile.Age=tile.Definition.Days;  // ↳ Zeigt wie die Reihenprobe die ausgewachsene Grafik ohne Jahreszeitenwechsel.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Prüft den Modellaufbau aus dem fertigen Spielstand.
+        Must(V.PlantPlaces(V.F.Find(bed.Id)!).SequenceEqual(expected.Select(p=>p.Metres))&&V.F.Seeds["radish"]==seeds-1,"Geladene Punktlage und Verbrauch");  // ↳ Verhindert den Rückfall auf Reihenplätze.
+        using var batch=World.CropLayer(bed.Id).SurfaceGetArrays(0);  // ↳ Untersucht die im Pflanzenmodell verankerten Wurzeln.
+        var pivots=System.Runtime.InteropServices.MemoryMarshal.Cast<byte,Half>(batch[(int)Mesh.ArrayType.Custom0].AsByteArray().AsSpan()).ToArray();  // ↳ Liest jeweils zwei lokale Koordinaten pro Scheitelpunkt.
+        var roots=new HashSet<Vector2>();  // ↳ Zählt wiederholte Scheitelpunkte derselben Pflanze nur einmal.
+        for(int i=0;i<pivots.Length;i+=2)roots.Add(new((float)pivots[i],(float)pivots[i+1]));  // ↳ Behält die Lage relativ zur Beetmitte bei.
+        Must(roots.Count==3&&expected.All(p=>roots.Any(r=>r.DistanceTo(new(p.East/100f,p.South/100f))<.002f)),"Drei Modellwurzeln an genau den angeklickten Stellen");  // ↳ Gestattet nur die Rundung des Grafikformats.
+        GD.Print("OK PUNKTAUSSAAT · drei Radieschen im freien S, Korrektur, Bestätigung, Auftrag und Kultur geladen, Wurzelorte im Modell");  // ↳ Meldet den vollständigen Bedienweg.
+        LoadWorld(ValleyStore.Decode(empty));yield return 0;  // ↳ Beginnt die Anzahlwahl auf dem gleichen noch leeren S.
+        World.Focus(new(2.2f,0,3.05f),15);World.Pitch=1.23f;World.Yaw=0;World.Camera(V,0,true);yield return 0;  // ↳ Stellt den Ausschnitt der Pinselprobe wieder her.
+        Hit("Saatgut");yield return 0;Hit("Radieschen");yield return 0;  // ↳ Öffnet die reguläre Dichtewahl.
+        Choose("density",4);yield return 0;  // ↳ Wechselt direkt zur freien Anzahl.
+        foreach(var f in Tap(targets[0].X,targets[0].Y))yield return f;  // ↳ Legt nur das Zielbeet fest.
+        Must(PointSeedsActive&&PointSeedBed==bed.Id&&SeedPoints.Count==0&&!Ui.HasAction("Punkte säen"),"Zielwahl ohne stillen Aussaatvorschlag");  // ↳ Erst die Verteilung darf Punkte setzen.
+        Ui.Widget<HSlider>("seedcount").Value=3;yield return 0;Hit("Verteilen");yield return 0;  // ↳ Verteilt drei Pflanzen ohne weitere Ortsklicks.
+        var layout=SeedPoints.ToArray();  // ↳ Hält die zuerst gezeigte Verteilung fest.
+        Must(layout.Length==3&&layout.Distinct().Count()==3&&V.CheckSowPoints(bed.Id,"radish",layout).Ok&&!V.Busy,"Drei erlaubte Vorschauorte auf dem S");  // ↳ Prüft die freien Einbuchtungen über die gültige Beetgeometrie.
+        var amount=Ui.Widget<LineEdit>("seedcount.number");  // ↳ Prüft die echte Texteingabe neben dem Schieber.
+        foreach(var invalid in new[]{"1,5","","0","999999999999"}){  // ↳ Erfasst Bruchteile, leere Werte, Null und einen Überlauf.
+            amount.Text=invalid;amount.EmitSignal(LineEdit.SignalName.TextChanged,invalid);yield return 0;  // ↳ Übergibt den Inhalt wie bei einer Tastatureingabe.
+            Must(SeedPoints.Count==0&&!Ui.HasAction("Verteilen")&&!Ui.HasAction("Punkte säen")&&!V.Busy&&V.FreeSeed("radish")==seeds,"Ungültige Menge verwirft die alte Saatfreigabe");  // ↳ Keine automatische Rundung und kein Rückgriff auf die vorherige Zahl.
+        }  // ↳ Ende der ungültigen Mengen.
+        amount.Text="3";amount.EmitSignal(LineEdit.SignalName.TextChanged,amount.Text);yield return 0;  // ↳ Korrigiert den Wert ohne Wechsel des Beets.
+        Must(Ui.HasAction("Verteilen")&&!Ui.HasAction("Punkte säen"),"Zahl allein erteilt keinen Auftrag");  // ↳ Die Freigabe erfordert eine neue Vorschau.
+        Hit("Verteilen");yield return 0;  // ↳ Setzt erneut drei Punkte vor der Änderung über den Regler.
+        Ui.Widget<HSlider>("seedcount").Value=2;yield return 0;  // ↳ Verwirft die veraltete Dreierauswahl.
+        Must(SeedPoints.Count==0&&!Ui.HasAction("Punkte säen")&&V.FreeSeed("radish")==seeds,"Anzahlwechsel ohne alte Freigabe und Reservierung");  // ↳ Keine Buchung oder veraltete Vorschau.
+        Ui.Widget<HSlider>("seedcount").Value=3;yield return 0;Hit("Verteilen");yield return 0;  // ↳ Wiederholt die ursprüngliche Verteilung.
+        Hit("Einzeln");yield return 0;  // ↳ Übernimmt die Verteilung als bearbeitbaren Entwurf.
+        Must(SeedPoints.SequenceEqual(layout)&&V.FreeSeed("radish")==seeds,"Erneute Verteilung und Einzelwahl erhalten die Vorschau");  // ↳ Kein neues Losen beim Werkzeugwechsel.
+        Hit("Punkte säen");Drain();yield return 0;  // ↳ Führt erst nach Bestätigung die gezeigte Auswahl aus.
+        Must(V.PlantPlaces(V.F.Find(bed.Id)!).SequenceEqual(layout.Select(p=>p.Metres))&&V.F.Seeds["radish"]==seeds-1,"Gezeigte Verteilung entspricht der Aussaat");  // ↳ Verhindert einen Rückfall auf die Standardreihe.
+        GD.Print("OK SAATVERTEILUNG · Anzahl im freien S, neue Vorschau nach Änderung, Einzelwahl und bestätigte Pflanzenorte");  // ↳ Meldet den zweiten Weg zur freien Aussaat.
+        foreach(var f in MixedSeedChecks())yield return f;  // ↳ Prüft die automatische Zuordnung zweier Arten auf einem eigenen Hof.
+        LoadWorld(ValleyStore.Decode(empty));yield return 0;  // ↳ Überlässt der bisherigen Reihenprobe dasselbe leere Beet.
+    }  // ↳ Ende von PointSeedChecks
+
+    IEnumerable<int> MixedSeedChecks(){  // ↳ Prüft die automatische Teilung nach freier Wahl zweier Pflanzenarten.
+        LoadWorld(Valley.Create(263));yield return 0;  // ↳ Startet ohne frühere Pflanzen oder Aufträge.
+        Must(V.PrepareBeds([new(0,0),new(400,0),new(400,400),new(0,400)],PlotStyle.InkBed).Ok,"Freies Beet zur Mischsaat");Drain();  // ↳ Die Außenfläche hat noch keine Teilung.
+        var parent=V.S.Sites.Single(s=>s.Kind=="bed");  // ↳ Merkt die gemeinsame Beetnummer für beide späteren Bereiche.
+        if(V.F.Seeds.GetValueOrDefault("carrot")==0)Must(V.Buy("carrot").Ok,"Möhrensaat beschaffen");  // ↳ Verwendet die reguläre Saatgutversorgung.
+        int radish=V.F.Seeds["radish"],carrot=V.F.Seeds["carrot"];  // ↳ Prüft die Reservierung für jede Kultur einzeln.
+        World.Focus(new(2.2f,0,3.05f),15);World.Pitch=1.23f;World.Yaw=0;World.Camera(V,0,true);yield return 0;  // ↳ Hält die Eingabepunkte außerhalb der Seitenleiste.
+        Hit("Saatgut");yield return 0;Hit("Radieschen");yield return 0;Hit("Punktsaat");yield return 0;  // ↳ Beginnt die freie Einzelwahl.
+        IEnumerable<int> Place(int x,int z){  // ↳ Verwendet ungerasterte Weltorte in Zentimetern.
+            var p=World.Eye.UnprojectPosition(World.OnGround(new(x/100f,0,z/100f)));  // ↳ Rechnet den tatsächlichen Bodenpunkt in die Zeigerposition um.
+            Must(!Ui.Covered(p)&&GetViewport().GetVisibleRect().HasPoint(p),"Mischpunkt auf freier Weltfläche");  // ↳ Prüft den Bedienweg vor dem Klick.
+            BrushEvent(p,true);yield return 0;BrushEvent(p,false);yield return 0;  // ↳ Die Welt erhält einen vollständigen Mausklick.
+        }  // ↳ Ende von Place
+        foreach(var f in Place(113,127))yield return f;  // ↳ Beginnt links oben mit dem ersten Radieschen.
+        foreach(var f in Place(163,271))yield return f;  // ↳ Das zweite Radieschen liegt im unteren Bereich.
+        Choose("pointcrop",Array.IndexOf(CropsList,"carrot"));yield return 0;  // ↳ Wechselt die Art im laufenden Entwurf.
+        foreach(var f in Place(132,212))yield return f;  // ↳ Zwischen beiden Radieschen lässt sich keine gerade Trennlinie finden.
+        Must(SeedPoints.Count==2&&SeedCultures.All(c=>c=="radish")&&MixedPreview==null&&!V.Busy,"Untrennbare Möhre verändert die Radieschen nicht");  // ↳ Eine Ablehnung darf nichts vormerken.
+        foreach(var f in Place(283,317))yield return f;  // ↳ Setzt die erste zulässige Wurzel auf die rechte Seite.
+        foreach(var f in Place(271,187))yield return f;  // ↳ Der zweite Ort schließt eine waagerechte Teilung aus.
+        PlantOffset[] expected=[new(-87,-73),new(-37,71),new(83,117),new(71,-13)];  // ↳ Die vier Orte beziehen sich zunächst auf die gemeinsame Mitte.
+        Must(SeedPoints.SequenceEqual(expected)&&SeedCultures.SequenceEqual(new[]{"radish","radish","carrot","carrot"})&&  // ↳ Verlangt die richtige Art pro Klick.
+            MixedPreview is {Horizontal:false,Offset:2,FirstCrop:"radish",SecondCrop:"carrot"}&&!Ui.HasAction("Anzahl")&&V.F.Tiles.Count==1,  // ↳ Noch ist nur die vorgeschlagene Teilung sichtbar.
+            "Zwei Arten mit senkrechter Vorschau ohne vorzeitige Teilung");  // ↳ Meldet eine Abweichung im Vorschauweg.
+        Choose("pointcrop",Array.IndexOf(CropsList,"chive"));yield return 0;  // ↳ Versucht eine dritte Art im selben Durchgang.
+        foreach(var f in Place(327,89))yield return f;  // ↳ Ein freier Ort allein ist keine Erlaubnis für eine weitere Art.
+        Must(SeedPoints.SequenceEqual(expected)&&MixedPreview!=null&&Ui.HasAction("Punkte säen")&&  // ↳ Die letzte erlaubte Mischung bleibt erhalten.
+            V.FreeSeed("radish")==radish&&V.FreeSeed("carrot")==carrot&&!V.Busy,"Dritte Art ohne Verlust oder Teilbuchung abgelehnt");  // ↳ Noch wurde keine Portion reserviert.
+        Hit("Punkte säen");yield return 0;  // ↳ Bestätigt die beiden tatsächlich gezeigten Kulturen.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Unterbricht die Arbeitsfolge vor der ersten fertigen Aussaat.
+        Must(V.Player.Jobs.Count==2&&V.FreeSeed("radish")==radish-1&&V.FreeSeed("carrot")==carrot-1,"Beide Punktaufträge nach Laden");Drain();  // ↳ Ein Auftrag je Teilfläche mit eigener Reservierung.
+        var left=V.At(new(1,1))!;var right=V.At(new(2,1))!;  // ↳ Ermittelt die beiden Teilflächen über die Spielkarte.
+        Must(left.Id!=right.Id&&left.BedNumber==parent.Id&&right.BedNumber==parent.Id&&V.F.Tiles.Count==2,"Ein Außenbeet mit zwei selbständigen Kulturen");  // ↳ Prüft die gemeinsame Herkunft.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Prüft die getrennte Pflege am geladenen, noch wachsenden Bestand.
+        Must(V.S.Water.Need(V.F.Find(left.Id)!)>0,"Radieschen benötigen vor der Reife Wasser");  // ↳ Reife Pflanzen haben keinen Gießbedarf mehr.
+        int dry=V.Game.Moisture(V.F.Find(right.Id)!);  // ↳ Erfasst den Zustand der nicht gewählten Fläche.
+        Hit("Gießen");yield return 0;Plot(1,1);Drain();yield return 0;  // ↳ Pflegt nur den linken Bereich über das normale Werkzeug.
+        Must(V.Game.Wet(V.F.Find(left.Id)!)&&V.Game.Moisture(V.F.Find(right.Id)!)==dry,"Getrennte Bewässerung der Mischpunkte");  // ↳ Die rechte Hälfte bleibt unberührt.
+        foreach(var t in V.F.Tiles)t.Age=t.Definition.Days;  // ↳ Zeigt die reifen Modelle, das reguläre Wachstum läuft in der Kernprobe.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Erzeugt die Pflanzengrafik aus beiden gespeicherten Kulturen.
+        void Roots(int id,string crop,int start){  // ↳ Prüft die Weltorte unabhängig vom geänderten Mittelpunkt jeder Teilfläche.
+            var part=V.By(id)!;var tile=V.F.Find(id)!;  // ↳ Holt die geladenen Daten der betreffenden Kultur.
+            Must(tile.Crop==crop&&tile.SpotCount==2,"Zwei Pflanzen der gewählten Kultur "+crop);  // ↳ Prüft die Zuordnung vor dem Zugriff auf die Grafik.
+            using var batch=World.CropLayer(id).SurfaceGetArrays(0);  // ↳ Liest die Wurzelorte aus dem sichtbaren Modell.
+            var pivots=System.Runtime.InteropServices.MemoryMarshal.Cast<byte,Half>(batch[(int)Mesh.ArrayType.Custom0].AsByteArray().AsSpan()).ToArray();  // ↳ Liest pro Scheitelpunkt die zwei lokalen Koordinaten.
+            var roots=new HashSet<PlantOffset>();  // ↳ Fasst die vielen Scheitelpunkte derselben Wurzel zusammen.
+            for(int i=0;i<pivots.Length;i+=2)roots.Add(PlantOffset.At(new System.Numerics.Vector2((float)pivots[i],(float)pivots[i+1])+part.Form!.Centre-parent.Form!.Centre));  // ↳ Rechnet auf den ursprünglichen Bezugspunkt zurück.
+            Must(roots.SetEquals(expected.Skip(start).Take(2)),"Weltorte der Mischkultur erhalten · "+crop);  // ↳ Der neue Beetmittelpunkt darf keine Wurzel versetzen.
+        }  // ↳ Ende von Roots
+        Roots(left.Id,"radish",0);Roots(right.Id,"carrot",2);  // ↳ Beide Kulturen müssen nach dem Laden am geklickten Ort stehen.
+        Open("");yield return 0;Hit("Ernten");yield return 0;Plot(1,1);Drain();yield return 0;  // ↳ Erntet ausschließlich die Radieschen.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Baut das nun halb leere Beet erneut auf.
+        Must(V.F.Find(left.Id)!.Crop==""&&V.S.Lots.Any(l=>l.K=="radish")&&!V.S.Lots.Any(l=>l.K=="carrot"),"Nur die Radieschen wurden eingelagert");  // ↳ Keine verfrühte zweite Ernte.
+        Roots(right.Id,"carrot",2);  // ↳ Die Modellwurzeln der Möhren bleiben erhalten.
+        Hit("Ernten");yield return 0;Plot(2,1);Drain();yield return 0;  // ↳ Erntet die verbliebene Kultur getrennt.
+        Must(V.F.Find(right.Id)!.Crop==""&&V.S.Lots.Any(l=>l.K=="carrot")&&V.F.Seeds["radish"]==radish-1&&V.F.Seeds["carrot"]==carrot-1,"Möhren geerntet und beide Saatmengen einmal verbraucht");  // ↳ Prüft die abschließende Buchung.
+        GD.Print("OK MISCHPUNKTE · automatische Teilung, abgelehnte Klicks, beide Modelle am Weltort, Einzelpflege und zwei Ernten nach Laden");  // ↳ Bestätigt die vollständige Bedienfolge.
+    }  // ↳ Ende von MixedSeedChecks
+}  // ↳ Ende des Prüfbereichs

@@ -11,31 +11,32 @@ public static partial class Crops  // ↳ Definiert die Klasse Crops
     // Profile changes in flight select from the completed maps, never from an
     // earlier request. No material or texture is created per plot or per frame.
     static readonly Haven.Entry field=Haven.Select("Textur","Erde");  // ↳ Initialisiert field mit Haven.Select("Textur","Erde")
-    internal static readonly string[] NearSoil=[  // ↳ Initialisiert NearSoil mit [ field.Channel("diff",true),field.Channel…
-        field.Channel("diff",true),field.Channel("nor_gl",true),field.Channel("disp",true)];  // ↳ Ruft field.Channel auf
-    static readonly MapFamily pigments=new(NearSoil[0],NearSoil[1]);  // ↳ Initialisiert pigments mit eine neue Instanz mit (NearSoil[0],NearSoil[1])
-    static readonly MapFamily pores=new(NearSoil[2]);  // ↳ Initialisiert pores mit eine neue Instanz mit (NearSoil[2])
+    internal static readonly string[] NearSoil=[  // ↳ Zwei Nahkarten und ein vollständiger hochauflösender Bodensatz.
+        field.Channel("diff",2),field.Channel("nor_gl",2),  // ↳ Die bisherige Stufe Hoch bleibt bei 2K.
+        field.Channel("diff",4),field.Channel("nor_gl",4),field.Channel("rough",4),  // ↳ Farbe, Normalen und Rauheit bilden den Anfang des 4K-Satzes.
+        field.Channel("ao",4),field.Channel("disp",4)];  // ↳ Abschattung und Höhenprofil ergänzen die feinen Bodenstrukturen.
+    static readonly MapFamily pigments=new(NearSoil[..2]);  // ↳ Hält bei höherer Auflösung das 2K-Paar zum direkten Zurückschalten bereit.
+    static readonly MapFamily fineSoil=new(NearSoil[2..]);  // ↳ Stellt alle fünf Karten gemeinsam bereit.
+    internal static bool SoilPending=>pigments.Pending||fineSoil.Pending;  // ↳ Die Profilprobe wartet auch auf abgewählte Karten.
     static SurfaceSet? soilSet;  // ↳ Legt soilSet vom Typ SurfaceSet? an
     internal static SurfaceSet Loam=>soilSet??=Haven.Get("Erde");  // ↳ Loam liefert soilSet??=Haven.Get("Erde")
     internal static void SoilQuality(int texture,int detail)  // ↳ Definiert die Aktion SoilQuality
     {  // ↳ Beginn von SoilQuality
         pigments.Request(texture>=2);  // ↳ Ruft pigments.Request mit texture>=2 auf
-        pores.Request(texture>=3&&detail>=3);  // ↳ Ruft pores.Request mit texture>=3&&detail>=3 auf
+        fineSoil.Request(texture>=3&&detail>=3);  // ↳ Ruft fineSoil.Request mit texture>=3&&detail>=3 auf
         Retile();  // ↳ Ruft Retile auf
     }  // ↳ Ende von SoilQuality
     internal static void PollSoil()  // ↳ Definiert die Aktion PollSoil
     {  // ↳ Beginn von PollSoil
         // Drain both queues even when the colour pair has just arrived.
         bool loaded=pigments.Poll();  // ↳ Initialisiert loaded mit pigments.Poll()
-        if(pores.Poll()||loaded)Retile();  // ↳ Ruft Retile auf, falls pores.Poll()||loaded
+        if(fineSoil.Poll()||loaded)Retile();  // ↳ Ruft Retile auf, falls fineSoil.Poll()||loaded
     }  // ↳ Ende von PollSoil
     static void Retile()  // ↳ Definiert die Aktion Retile
     {  // ↳ Beginn von Retile
         var next=Haven.Get("Erde");  // ↳ Initialisiert next mit Haven.Get("Erde")
-        if(pigments.Ready){  // ↳ Führt den Zweig aus, wenn pigments.Ready
-            next=next with{Colour=pigments[0],Normal=pigments[1]};  // ↳ Setzt next auf eine Kopie von next mit angepassten Werten
-            if(pores.Ready)next=next with{Height=pores[0]};  // ↳ Setzt next auf eine Kopie von next mit angepassten Werten, falls pores.Ready
-        }  // ↳ Ende von Bedingung pigments.Ready
+        if(fineSoil.Ready)next=new(fineSoil[0],fineSoil[1],fineSoil[2],fineSoil[3],fineSoil[4]);  // ↳ Bindet nur den vollständigen und weiterhin gewählten 4K-Satz.
+        else if(pigments.Ready)next=next with{Colour=pigments[0],Normal=pigments[1]};  // ↳ Nutzt bei Hoch die beiden Nahkarten neben den unveränderten Grundkarten.
         if(next==soilSet)return;  // ↳ Beendet den Aufruf, falls next==soilSet
         soilSet=next;  // ↳ Setzt soilSet auf next
         foreach(var skin in crusts)if(skin!=null)next.Bind(skin,"soil");  // ↳ Verarbeitet jedes skin aus crusts

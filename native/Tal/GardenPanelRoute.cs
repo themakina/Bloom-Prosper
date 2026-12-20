@@ -32,6 +32,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
 
     void DrawGardenRun(){  // ↳ Definiert die Aktion DrawGardenRun
         if(App.Panel=="morning"&&morning is {} preview){  // ↳ Führt den Zweig aus, wenn App.Panel=="morning"&&morning is {}…
+            if(PickingCare){CareMarks();return;}  // ↳ In der Auswahl nur die Zielbereiche markieren.
             if(careTab==3){  // ↳ Führt den Zweig aus, wenn careTab==3
                 if(ViewedStep is {} step)DrawStops(step.Stops,null,true);  // ↳ Ruft DrawStops auf, falls ViewedStep is {} step
             }else DrawStops(preview.Stops,null,true);  // ↳ Ende von Bedingung careTab==3

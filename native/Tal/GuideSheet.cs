@@ -30,7 +30,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             "build"=>App.Plan switch{"pot"=>"pots","path" or "fence"=>"paths","lamp"=>"lighting",_ when Explanation.All.ContainsKey(App.Plan)=>App.Plan,_=>"construction"},  // ↳ Für "build" gilt den passenden Fall für App.Plan
             "nature"=>"nature","morning"=>"morning","jobs" or "route"=>"work","zones"=>"zones","supply"=>"inventory","garden"=>"garden","seeds"=>"sow",  // ↳ Für "nature" gilt "nature"
             "station"=>"pump","waterplan"=>"water","farm"=>"work","staff"=>"crew","day"=>"rest","profiles"=>"saving",  // ↳ Für "station" gilt "pump"
-            "village"=>"village","land"=>"land","terrain"=>"earth","flock"=>"coop",  // ↳ Für "village" gilt "village"
+            "village" or "settlement"=>"village","land"=>"land","terrain"=>"earth","flock"=>"coop",  // ↳ Für "village" gilt "village"
             "fishery"=>named=="lake"?"lake":"pond","catalog"=>"atlas","flora"=>"book","seedbank"=>"breeding",  // ↳ Für "fishery" gilt je nach named=="lake" entweder "lake" oder "pond"
             "preserves"=>"kitchen","ledger"=>reviewTab switch{HarvestCalendarTab=>"harvest",1=>"history",2=>"night",3=>"bank",4=>"trial",ChronicleTab=>"chronicle",ChainTab=>"chain",EnterpriseTab=>"enterprise",_=>"history"},  // ↳ Verknüpft den Ernteplan mit der Erntehilfe und bewahrt die Hilfethemen der anderen Hofbuchseiten.
             "freight"=>routePage switch{1 or 9=>"cool",2 or 8=>"stock",3=>"slips",4=>"buyers",5=>"recycle",6=>"plans",7=>"dispatch",_=>"routes"},  // ↳ Für "freight" gilt den passenden Fall für routePage
@@ -279,6 +279,15 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(key=="nature"&&App.Tool is "mow" or "mowbrush")  // ↳ Prüft die Bedingung (key=="nature"&&App.Tool is "mow" or "mowbrush")
             return ("Wähle Pinsel und ziehe mit der linken Maustaste über hohes Gras. Strg + Mausrad ändert die Breite. Umschalt radiert. Jetzt mähen startet die Arbeit.",  // ↳ Liefert ("Wähle Pinsel und ziehe mit der linken…
                 "Blühsaum lässt einen Meter Wiese um Beete stehen. Diese Stellen leuchten gold. Der Radierer ändert nur den Entwurf.");  // ↳ Ergänzt GuideSheet um "Blühsaum lässt einen Meter Wiese…
+        if(key=="garden"&&App.InkBed)  // ↳ Den freien Pinsel samt den beiden freiwilligen Rastern erklären.
+            return ("Male eine Spur oder zeichne mit Kontur den Rand. Beim Loslassen füllt sich die Fläche. Frei folgt deiner Hand. 10 cm oder 1 m schalten das Raster ein.",  // ↳ Die Auswahl verändert nur den Entwurf.
+                "Jedes Beet braucht 0,50 m². Eine Einbuchtung bleibt frei. Getrennte Beete brauchen getrennte Bodenmeter. Umschalt radiert.");  // ↳ Die feinere Zeichnung behält die Bodenbelegung bei.
+        if(key=="paths"&&App.LaneTool&&App.Plan=="fence")  // ↳ Die Abrechnung von Zaunholz gilt unabhängig vom Wegbelag.
+            return ("Ein Klick mit Gerade setzt ein Meterstück. R dreht es um die Mitte. Ziehe einen längeren Zaun oder wähle Kurve, Freihand oder Punkte.",  // ↳ Ein freier Einzelklick hat eine feste Länge.
+                "Frei kostet jeder angefangene Meter 2 €. Im Raster kostet jedes neue Feld 2 €. Halte die Zugänge zum Hof offen.");  // ↳ Die Preisregeln beider Modi unterscheiden.
+        if(key=="paths"&&App.LaneTool&&!App.Radial&&!App.StraightPath)  // ↳ Eine Linie kann aus Mausbewegungen oder selbst gewählten Punkten entstehen.
+            return ("Frei folgt dem Zeiger. Raster setzt ganze Felder. Für eine Kurve ziehst du zuerst die Grundlinie und legst dann die Biegung fest.",  // ↳ Die Kontrollstelle folgt nach den beiden Endpunkten.
+                "Prüfe Länge, Breite, Belag und Preis. Sehr enge Kurven können sich innen überschneiden. Zeichne dann einen weiteren Bogen.");  // ↳ Ein ungültiger Entwurf startet keinen Bau.
         if(key=="paths"&&App.StraightPath)  // ↳ Erläutert die beiden Längenberechnungen direkt beim Zeichnen.
             return ("Ziehe eine Gerade auf der Wiese. Frei verbindet beide Mauspunkte. Raster füllt ganze Meterfelder bis zu den Enden.",  // ↳ Der Nutzer kann die gleiche Strecke vor dem Kauf vergleichen.
                 "Ein freier Kiesweg von 5 m Länge und 1 m Breite kostet 5 €. Wähle Breite und Belag, dann Strecke bauen.");  // ↳ Veranschaulicht die Kosten einer neuen Strecke.

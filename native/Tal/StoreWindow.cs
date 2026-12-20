@@ -426,10 +426,11 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende von SupplyBoardView
     void PlantFromShelf(string key){  // ↳ Definiert die Aktion PlantFromShelf
         if(V.InStore(key)<1){App.Tell("Erst die Ware am Haus abladen.");return;}  // ↳ Führt den Zweig aus, wenn V.InStore(key)<1
-        App.SwitchTool("build");  // ↳ Ruft App.SwitchTool mit "build" auf
+        bool pot=Valley.Potted(key);  // ↳ Die Ware legt die Art der Platzierung fest.
+        App.StartBuilding(pot?"pot":"apple");  // ↳ Startet die Planung mit der für das Objekt passenden Platzierung.
         App.Bays=App.DepthRows=1;App.Fine=App.PlanTurn=0;  // ↳ Setzt App.Bays auf App.DepthRows=1
-        if(Valley.Potted(key)){App.Plan="pot";App.PotKey=key;App.Pivot=new(50,50);}  // ↳ Setzt einen Kübel ab dem ersten Klick frei auf die Wiese.
-        else{App.Plan="apple";App.Sapling=key;}  // ↳ Führt den Alternativzweig aus
+        if(pot)App.PotKey=key;  // ↳ Setzt einen Kübel ab dem ersten Klick frei auf die Wiese.
+        else App.Sapling=key;  // ↳ Führt den Alternativzweig aus
         App.GoHome();App.RefreshSite();  // ↳ Ruft App.GoHome auf
     }  // ↳ Ende von PlantFromShelf
     void StoreReceipt(CollectOrder? order,bool active,Action<string> select){  // ↳ Definiert die Aktion StoreReceipt

@@ -14,6 +14,15 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     Theme fieldTheme=null!;  // ↳ Initialisiert fieldTheme mit null!
     internal T Widget<T>(string id) where T:Control=>(T)fields[id];  // ↳ Widget liefert (T)fields[id]
     internal bool Editing=>GetViewport().GuiGetFocusOwner() is LineEdit l&&l.IsVisibleInTree();  // ↳ Editing liefert GetViewport().GuiGetFocusOwner() is…
+    internal bool BrushEditorFocused(){  // ↳ Nur die Eingabe zum gewählten Pinsel darf direkt in einen Strich übergehen.
+        bool Focused(string id)=>fields.TryGetValue(id+".number",out var field)&&  // ↳ Verwendet das vorhandene Zahlenfeld des Reglers.
+            field is SpinBox box&&box.IsVisibleInTree()&&box.GetLineEdit().HasFocus();  // ↳ Verborgene und fremde Eingabefelder bleiben ausgeschlossen.
+        return App.Tool switch{  // ↳ Trennt die Beeteinstellungen von den Geländewerkzeugen.
+            "hoe"=>Focused("brush")||Focused("finebrush")||Focused("inkbrush"),  // ↳ Erkennt die Breite des Meterpinsels und der feinen Spitze.
+            "terrain"=>Focused("radius")||Focused("target")||Focused("step"),  // ↳ Erfasst Radius, Zielhöhe und Höhe pro Schritt.
+            _=>false  // ↳ Bei anderen Werkzeugen beendet der Weltklick nur die Texteingabe.
+        };  // ↳ Ende der Werkzeugwahl.
+    }  // ↳ Ende der Fokusprüfung.
     internal void ProfileField(LineEdit field){  // ↳ Definiert die Aktion ProfileField
         field.Theme=fieldTheme;field.AddThemeFontSizeOverride("font_size",22);AddChild(field);  // ↳ Setzt field.Theme auf fieldTheme
     }  // ↳ Ende von ProfileField
@@ -22,6 +31,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     internal void DismissEdit(){GetViewport().GuiReleaseFocus();}  // ↳ Definiert die Aktion DismissEdit
 
     internal void OnMenuChanged(){  // ↳ Definiert die Aktion OnMenuChanged.
+        densityView=false;densitySite=0;  // ↳ Beim Menüwechsel bleiben nur die ausdrücklich gemerkten Saatvorgaben erhalten.
         seedArea=0;  // ↳ Ein Menüwechsel löst nur die Auswahl der Oberfläche, der gemerkte Saatplan bleibt im Gartenbuch.
         atlasDraft=false;  // ↳ Verhindert die Übernahme eines früheren Einkaufsentwurfs nach Fenster- oder Hofwechseln.
         editingPlant=0;  // ↳ Verlässt die Pflanzkarte ohne eine unbestätigte Änderung zu buchen.

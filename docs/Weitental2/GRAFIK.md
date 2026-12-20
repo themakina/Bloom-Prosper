@@ -38,7 +38,7 @@ Bei den veröffentlichten Bildern von [Garden Simulator](https://store.steampowe
 - Die [Wuchsformen](../../native/Tal/Crops.cs) drehen sich um feste Wurzelpunkte. Die Triebe der Tomate, die Blätter des Kopfsalats und die Kürbisstiele reagieren mit ihren eigenen Gelenken auf Wassermangel. Die Früchte liegen an der Furche oder hängen am Fruchtstand. Erbsen und Bohnen tragen geformte Hülsen. [Tomaten](../../native/Tal/PlantForms.cs) sind an Bambusstäbe gebunden. Kopfsalat hat einen geschichteten Kopf und Kürbisse bilden Ranken und gerippte Früchte.
 - Pro offenem Wiesenmeter trägt die [Grasnarbe](../../native/Tal/Sod.cs) 64 Wurzelgruppen mit je zwei bis zehn Trieben. Auch in der niedrigsten Dichte bleiben die beiden ausladenden Basisblätter erhalten. Zwischen gekrümmten Halmen stehen [Klee, Blüten und Samenstände](../../native/Tal/MeadowForms.cs). Steine und Stroh sitzen auf der Furche. Im [Pflaster](../../native/Tal/Lanes.cs) wechseln die Fugen von Reihe zu Reihe. Auf nassem Grund hinterlassen die Schuhe vorübergehend Abdrücke.
 - [Kontaktschatten](../../native/Tal/GroundContact.cs) folgen den unteren Modellkanten von Stufen, Kübeln und Fundamenten. Ein gemeinsames Feld wird beim Aufstellen, Versetzen und Entfernen erneuert. Die [Niederschlagsprobe](https://github.com/themakina/Bloom-Prosper/blob/35a8d9848af2b0c293346ce62046e2ed3c89d78fda5868a9af235619848ed432/docs/Weitental2/Tests30/Natur/Spiel.txt) prüft 24 Drehungen des Glasdachs.
-- [30 CC0-Materialien](../../native/Licenses/Poly-Haven.txt) liefern 124 Oberflächenkarten, davon 91 in 1K, 32 in 2K und eine in 4K. Zusätzlich enthält das Paket sieben glTF-Modelle mit 22 Bildkarten und drei HDR-Panoramen. Die Zuordnung gilt für eigene Höfe, Schaugarten, Markt und Dorf.
+- [30 CC0-Materialien](../../native/Licenses/Poly-Haven.txt) liefern im Entwicklungsstand 128 Oberflächenkarten, davon 91 in 1K, 32 in 2K und fünf in 4K. Zusätzlich enthält das Paket sieben glTF-Modelle mit 22 Bildkarten und drei HDR-Panoramen. Die Zuordnung gilt für eigene Höfe, Schaugarten, Markt und Dorf.
 - [Licht und Schatten](../../native/Tal/Daylight.cs) reagieren auf Tageszeit und Wetter. Filmische Tonwertkurve, Bewölkung und gestaffelte Sonnenschatten wirken auf die Darstellung. Die Schattenkarte bestimmt die Auflösung, die Lichtqualität die Anzahl der Schattenbereiche.
 - Das [Himmelslicht](../../native/Tal/SkyLight.cs) nutzt dieselbe Wolkenverteilung für die direkte Ansicht und die Umgebungsbeleuchtung. [Wasser und Glas](../../native/Tal/WaterLight.cs) spiegeln die Umgebung über eine vereinfachte Höhen- und Farbkarte der Gebäude und Bäume. Der [Morgendunst](../../native/Tal/LensPass.cs) wird über feuchtem Boden dichter. Die Effekte hängen vom Grafikprofil ab. Compatibility bleibt Standard.
 
@@ -50,7 +50,7 @@ Der [Katalog](../../native/Tal/Haven/Katalog.psv) enthält die Originalquelle, C
 |---|---|---|
 | Beetpflanzen und Stauden | 20 Blender-Formen für Tomate, Kürbis und Salat, zwei fotografierte Blattoberflächen, vier Aderprofile und gebogene Blätter auf artspezifischen Modellen. Wuchs, Mangel und Krankheit beeinflussen die Erscheinung. | Eigene Blattaufnahmen für jede Art. |
 | Bäume | Rinde an Stamm und Ästen, belaubte Kronen und Schatten am Fuß. | Feinere Übergänge an Wurzeln und Schnittflächen. |
-| Wiese und Unterwuchs | Grasnarbe mit leafy_grass bis 2K, einzelne Halme, Klee, Mohn, Salbei, Margeriten und vier Farnformen. Mahd verändert den Bestand. | Weitere Wildkräuter nach Standort. |
+| Wiese und Unterwuchs | Grasnarbe mit leafy_grass bis 2K, einzelne Halme, Klee, Mohn, Salbei, Margeriten und vier Farnformen. Die Blüten stehen locker in der Wiese. Mahd und Nachwuchs ändern die sichtbaren Gruppen. Löwenzahn bleibt auch bei geringer Grasdichte auffindbar. | Weitere Wildkräuter nach Standort. |
 | Erde, Kompost, Mulch und Sand | Feuchter Auslauf mit mud_forest, Bodenrelief, dunkle Gießstelle, Laub, Humus, Schnittgut und sandiges Ufer. | Eigene Fotosätze für Kompost und Mulch. |
 | Stein und Kies | Moosiger Fels, Schotter, Ufersteine und Teichgrund. | Kleine Steine sind teilweise modelliert und eingefärbt. |
 | Straßen, Wege und Plätze | Asphalt an der Anlieferung, Kopfsteinpflaster im Dorf, Kies und Platten auf dem Hof. In Entwicklung sind [unregelmäßige Hofplatten](SPIELTIPPS.md#welcher-weg-passt-zu-meinem-hof) mit Moos, Restnässe und Spiegelungen. | Kein dauerhaft ausgefahrener Straßenbelag. Bildabnahme auf Zielhardware offen. |
@@ -65,11 +65,23 @@ Der [Katalog](../../native/Tal/Haven/Katalog.psv) enthält die Originalquelle, C
 | Wasser und Ufer | Gekachelter Grund aus Sand und Kies, Uferbewuchs, Trübung, Wellen, Eis und Spiegellicht. | Dynamische Strömung und vollständige Unterwasseroptik. |
 | Ferne und Himmel | Luftaufnahme für entfernten Bewuchs. Drei HDR-Panoramen folgen Sonnenstand und Wetter. | Übergänge im Fernbereich auf weiteren Geräten prüfen. |
 
-Die [Modelle](../../native/Tal/HavenModels.cs) werden über ihre Begrenzungen am Aufstandspunkt ausgerichtet. Regalplätze, Begehbarkeit, Besitz, Preise und Bedienung bleiben beim jeweiligen Spielobjekt. Farne und Blumen am Rand wachsen auf freien Flächen und belegen keine Bauplätze. Ein Verkaufsobjekt und sein animiertes Arbeitsmodell können unterschiedliche Geometrien nutzen.
+Die [Modelle](../../native/Tal/HavenModels.cs) werden über ihre Begrenzungen am Aufstandspunkt ausgerichtet. Regalplätze, Begehbarkeit, Besitz, Preise und Bedienung bleiben beim jeweiligen Spielobjekt. Farne und Wiesenblüten wachsen auf freien Flächen. Sie reservieren keine Bauplätze. Die gelben Löwenzahnrosetten nutzen ein gemeinsames Modell mit einer einfacheren Fernansicht. Die Vegetationskarte und die Aktion zum Pflücken verwenden dieselben Fundorte. Ein Verkaufsobjekt und sein animiertes Arbeitsmodell können unterschiedliche Geometrien nutzen.
 
 Farbe, Normalen und Rauheit bilden den Grundsatz. Verdeckung und Höhe ergänzen geeignete Flächen. Das Feinrelief der Erde nutzt tiefenabhängigen UV-Versatz und Eigenverschattung. Beetkanten, Furchen, Steine, Dachpfannen und Blätter erhalten räumliche Konturen. Versetzte Muster, lokale Masken, gedrehte Flächen und Bewuchs brechen die Wiederholung. Eine flächendeckende geometrische Verschiebung der Oberflächen ist nicht aktiv.
 
-Mipmaps und GPU-Kompression gehören zum Import. Hochauflösende Paare für Rinde, Wiese und Boden werden im Hintergrund geladen. Auf integrierter Grafik und CPU-Geräten schalten Rinde und Wiese erst mit Texturstufe 3 um. Die 4K-Höhenkarte setzt Texturen und Details auf Stufe 3 voraus. Bei Rücknahme wechseln die gemeinsam verwendeten Materialien auf die Grundkarten. Offene Ladeaufträge dürfen danach keine veralteten Karten einblenden. Ohne BPTC bleibt der berechnete Himmel erhalten. Für 8K-Karten fehlt bislang ein belegter Vorteil in der Spielkamera.
+Mipmaps und GPU-Kompression gehören zum Import. Hochauflösende Paare für Rinde, Wiese und Boden werden im Hintergrund geladen. Auf integrierter Grafik und CPU-Geräten schalten Rinde und Wiese erst mit Texturstufe 3 um. Der Beetboden übernimmt alle fünf 4K-Karten gemeinsam, sobald Texturen und Details mindestens Stufe 3 erreichen und der vollständige Satz vorliegt. Bei Rücknahme wechseln die gemeinsam verwendeten Materialien auf die Grundkarten. Offene Ladeaufträge dürfen danach keine veralteten Karten einblenden. Ohne BPTC bleibt der berechnete Himmel erhalten. Für 8K-Karten fehlt bislang ein belegter Vorteil in der Spielkamera.
+
+### Beetboden aus Fotografien
+
+Für [farm_soil von Amal Kumar](https://polyhaven.com/a/farm_soil) liegen Farbe und OpenGL-Normalen in 1K, 2K und 4K vor. Rauheit, Höhe und Umgebungsverdeckung gibt es in 1K und 4K. Der [Katalog](../../native/Tal/Haven/Katalog.psv) und die [CC0-Angaben](../../native/Licenses/Poly-Haven.txt) benennen die Quelle. Die Karten werden mit dem Spiel ausgeliefert. Im Spiel ist kein Download nötig.
+
+| Auswahl | Gebundene Texturen auf dem Beet |
+|---|---|
+| Texturen unter Stufe 2 | Alle fünf Kanäle in 1K |
+| Ab Texturstufe 2, solange Texturen oder Details unter Stufe 3 liegen | Farbe und Normalen in 2K, die übrigen Kanäle in 1K |
+| Texturen und Details ab Stufe 3 | Alle fünf Kanäle in 4K, das 2K-Paar bleibt für schnelle Wechsel verfügbar |
+
+Der Linux-Import erzeugt für die fünf S3TC-Karten einschließlich Mipmaps insgesamt rund 64 MiB. Davon entfallen rund 53,3 MiB auf die vier ergänzten Karten. Das sind Größen der importierten Texturdaten. Der tatsächliche Spitzenverbrauch an Grafikspeicher hängt von Gerät, Treiber und weiteren geladenen Materialien ab. Eine Verdoppelung beider Achsen auf 8K würde bei gleicher Kompression rund 256 MiB für diesen Satz beanspruchen. Der Bildgewinn bei gleichem Kamerastand auf der Zielhardware bleibt zu messen.
 
 ## Eigene Messung
 

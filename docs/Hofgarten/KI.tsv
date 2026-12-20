@@ -133,6 +133,7 @@ BP-007.04	Umweltregeln je Hof	difficulty	Spielregeln	Kein Modellauftrag	–
 BP-010.01	Nachbarfläche erwerben	objects	Bloom Objects	Kein Modellauftrag	–
 BP-010.02	Eigentumsgrenzen und Ausbauten erhalten	objects	Bloom Objects	Kein Modellauftrag	–
 BP-011.01	Talrand und Wiesenabschnitte	space	Bloom Space	Kein Modellauftrag	–
+BP-011.02	Fachmarkt und Wohnviertel nach Welt-Seed anordnen	space	Bloom Space	Kein Modellauftrag	–
 BP-013.01	Natürlicher Boden und Feuchte	space	Bloom Space	Kein Modellauftrag	–
 BP-015.01	Offene und versiegelte Wegflächen	space	Bloom Space	Kein Modellauftrag	–
 BP-017.01	Entwurf vor Kauf	objects	Bloom Objects	Kein Modellauftrag	–
@@ -204,7 +205,7 @@ BP-046.03	Mähen und Nachwachsen	ecology	Bloom Ecology	Indirekter Bezug	–
 BP-046.04	Ausbreitung von Gras, Moos und Wildblumen	ecology	Bloom Ecology	Indirekter Bezug	–
 BP-046.05	Junggehölze und Verwilderung	ecology	Bloom Ecology	Indirekter Bezug	–
 BP-046.06	Sturm und Standortschutz	ecology	Bloom Ecology	Indirekter Bezug	–
-BP-046.07	Löwenzahn als Wildpflanze	ecology	Bloom Ecology	Geplant	–
+BP-046.07	Löwenzahn als Wildpflanze	ecology	Bloom Ecology	Indirekter Bezug	–
 BP-047.01	Wellen, Ufer und Wasserzustand	population	Bloom Population	Kein Modellauftrag	–
 BP-048.01	Fehlende Kompostmittel beheben	recycling	Reststoffe	Kein Modellauftrag	–
 BP-048.02	Tiermist und organischer Dünger	recycling	Reststoffe	Geplant	–
@@ -341,6 +342,7 @@ BP-138.01	Fachbegriffe suchen	interaction	Bedienung	Kein Modellauftrag	–
 BP-138.02	Wissen suchen und vergleichen	interaction	Bedienung	Kein Modellauftrag	–
 BP-139.01	Produkt vom Suchtreffer bis ins Regal	interaction	Bedienung	Kein Modellauftrag	–
 BP-006.01	Spielbarer Sommergarten	engine	Bloom Engine	Kein Modellauftrag	–
+BP-006.02	Welt mit Zahl oder Text starten	engine	Bloom Engine	Kein Modellauftrag	–
 BP-021.06	Gartenterrasse bauen und umsetzen	engine	Bloom Engine	Kein Modellauftrag	–
 BP-021.07	Schiebetür am Gewächshaus	engine	Bloom Engine	Kein Modellauftrag	–
 BP-101.05	Möbel, Beschläge und Keramik	experience	Bloom Experience	Kein Modellauftrag	–
@@ -411,6 +413,7 @@ BP-024.06	Dorfbesuche unabhängig von der Bildrate	priority	Arbeitsplanung	Kein 
 BP-017.04	Baupläne speichern und abschnittsweise freigeben	interaction	Bedienung	Geplant	–
 BP-025.13	Funktionale Zonen mit eigenen Regeln	workforce	Bloom Workforce	Geplant	–
 BP-106.02	Betriebsübersicht mit Sprung zur Ursache	space	Bloom Space	Kein Modellauftrag	–
+BP-106.03	Fachmarkteingang auf der Minikarte zeigen	space	Bloom Space	Kein Modellauftrag	–
 BP-024.07	Aufgabenprioritäten in sechs Stufen	priority	Arbeitsplanung	Kein Modellauftrag	–
 BP-025.12	Mehr Angestellte mit Gruppen und Leitung	workforce	Bloom Workforce	Geplant	–
 BP-079.01	Betriebsregeln mit Auslöser, Grenzen, Vorschlag, Kostenlimit und Verlauf	automation	Bloom Automation	Kein Modellauftrag	–
@@ -424,6 +427,7 @@ BP-115.03	Integritätsregeln aus dem Master-Auftrag in der Logikprüfung	validat
 BP-066.07	Eine Preisrechnung für alle Absatzwege	market	Bloom Market	Kein Modellauftrag	–
 BP-066.08	Preisstrategien der Anbieter mit Preisversuchen	market	Bloom Market	Kein Modellauftrag	–
 BP-081.04	Konkrete Preiswahl des lokalen Modells in geprüften Grenzen	market	Bloom Market	Geplant	–
+BP-081.05	Lokales CPU-Modell im Windows-Paket einrichten	intelligence	Bloom Intelligence	Technische Anbindung	–
 BP-066.09	Haushalte planen Bedarf, Vorräte und Budget	households	Haushalte	Kein Modellauftrag	–
 BP-066.10	Lieferverträge vollständig im Betrieb	market	Bloom Market	Kein Modellauftrag	–
 BP-065.24	Fachmarkt plant Einkauf, Preise und Sortiment selbst	market	Bloom Market	Kein Modellauftrag	–
@@ -450,6 +454,7 @@ BP-023.01	Gießbrause und Baumsäge einsetzen	units	Mengen und Maße	Kein Modell
 BP-036.01	Pflanzennamen und Handelsformen nachschlagen	botany	Bloom Botany	Kein Modellauftrag	–
 BP-013.02	Dränschicht vom Oberboden trennen	space	Bloom Space	Geplant	–
 BP-013.03	Versickerungsschacht im Höhenplan prüfen	space	Bloom Space	Geplant	–
+BP-013.04	Gelände mit freier Spur formen	space	Bloom Space	Kein Modellauftrag	–
 BP-014.01	Durchfahrt bei teilweise geöffnetem Tor prüfen	objects	Bloom Objects	Geplant	–
 BP-014.02	Zimmertüren bis zur Montage sperren	objects	Bloom Objects	Geplant	–
 BP-015.02	Bordstein an der Einfahrt absenken	space	Bloom Space	Geplant	–
@@ -462,6 +467,7 @@ BP-016.02	Gemeinsame Pfosten an Zaunecken erhalten	objects	Bloom Objects	Geplant
 BP-016.03	Schwenkbereich eines Gartentors freihalten	objects	Bloom Objects	Geplant	–
 BP-016.04	Weidetore nach dem Durchgang verriegeln	objects	Bloom Objects	Geplant	–
 BP-016.05	Zaun auf einer Stützkante befestigen	objects	Bloom Objects	Geplant	–
+BP-016.06	Holzzaun frei zeichnen und Zugänge freihalten	objects	Bloom Objects	Kein Modellauftrag	–
 BP-017.05	Angebrochene Schindelpakete nutzen	objects	Bloom Objects	Geplant	–
 BP-017.06	Balken nach Schnittliste beschaffen	objects	Bloom Objects	Geplant	–
 BP-018.01	Kapuzinerkresse als Rand oder Sichtschutz führen	objects	Bloom Objects	Geplant	–
@@ -809,6 +815,8 @@ BP-059.06	Ferienwohnung nach Abreise wieder freigeben	relations	Bloom Social	Gep
 BP-107.01	Ein Bild aus dem Fotomodus lokal speichern	experience	Bloom Experience	Geplant	–
 BP-067.03	Ein eigenes Fachgeschäft betreiben	market	Bloom Market	Geplant	–
 BP-058.12	Selbstständig arbeiten und Verantwortung übergeben	households	Haushalte	Geplant	–
+BP-058.13	Wohnplätze im Marktviertel ausweisen	households	Haushalte	Indirekter Bezug	–
+BP-058.14	Namen für Ort und Bewohner vorschlagen	creative	Bloom Creative	Technische Anbindung	–
 BP-067.04	Individuelle Bestellung vom Wunsch bis zur Übergabe	market	Bloom Market	Geplant	–
 BP-035.54	Einen Strauß gestalten und nach Vorlage binden	lifecycle	Bloom Lifecycle	Geplant	–
 BP-073.02	Blumen mit Zubehör und Geschenken kombinieren	production	Bloom Production	Geplant	–

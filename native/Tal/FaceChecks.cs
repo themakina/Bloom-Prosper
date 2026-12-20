@@ -258,6 +258,17 @@ public partial class Main  // ↳ Definiert die Klasse Main
         tile.Soil.Moisture=Math.Min(tile.Soil.Moisture,12);  // ↳ Setzt tile.Soil.Moisture auf den kleineren Wert aus (tile.Soil.Moisture,12)
         decimal need=V.ConsultBed(bed.Id)!.Missing;  // ↳ Initialisiert need mit V.ConsultBed(bed.Id)!.Missing
         Must(need>1,"Trockenes Beet "+need);  // ↳ Prüft need>1
+        var botanyProbe=new AnswerProbe(System.Environment.CurrentManagedThreadId);  // ↳ Stellt ein lokales Prüfmodell ohne externe Verbindung bereit.
+        Ui.UseProbe(botanyProbe,new MachineLoad(.1,4096,512,.1));  // ↳ Ein erreichbarer Dienst allein gibt noch keine Beratung frei.
+        Must(V.ConfigureMind("botany",new(Assistance.Classic)).Ok,"Klassische Pflanzenpflege");  // ↳ Sperrt ausdrücklich die Botanikfreigabe.
+        Inspect(bed.Id,false);yield return 0;  // ↳ Öffnet dasselbe Beet mit verfügbarem Dienst und abgeschaltetem Modul.
+        Must(Ui.DeedReady("Pflanzenrat")==null&&Ui.HasAction("Standort"),"Keine Beratung bei klassischer Botanik");  // ↳ Auch ein deaktivierter Ratknopf darf nicht stehen bleiben.
+        var beforeCare=(tile.Soil.ExactMoisture,V.S.Water.Can,V.S.Water.Well,V.Player.Jobs.Count);  // ↳ Hält Boden, Vorräte und Aufträge vor dem Direktversuch fest.
+        Ui.OpenCounsel(bed);yield return 0;yield return 0;  // ↳ Eine veraltete Aktion darf das gesperrte Fenster nicht umgehen.
+        Must(Ui.DeedReady("Gießen bestätigen")==null&&Ui.DeedReady("Lokalen Rat fragen")==null&&Ui.DeedReady("Beetrat schließen")==null&&  // ↳ Prüft die tatsächliche Abwesenheit der Beratungselemente.
+            Ui.DeedReady("Prüfung abbrechen")==null&&!Ui.WaitingForOpinion&&!botanyProbe.Started&&beforeCare==(tile.Soil.ExactMoisture,V.S.Water.Can,V.S.Water.Well,V.Player.Jobs.Count),"Keine Beratung oder Buchung ohne Freigabe");  // ↳ Schließt eine verborgene Anfrage und einen Wasserverbrauch aus.
+        Open("");  // ↳ Schließt die gewöhnliche Beetansicht vor der positiven Gegenprobe.
+        Must(V.ConfigureMind("botany",new(Assistance.Analysis,Permission:Authority.Propose)).Ok,"Botanik für die Mengenprüfung freigegeben");  // ↳ Erhält sämtliche folgenden Prüfungen der Dosierung mit aktivem Prüfmodell.
         V.S.Water.Can=1;V.S.Water.Well=0;  // ↳ Setzt V.S.Water.Can auf 1
         Ui.OpenCounsel(bed);yield return 0;yield return 0;  // ↳ Ruft Ui.OpenCounsel mit bed auf
         var brief=Ui.BriefOf("Gießen bestätigen");  // ↳ Initialisiert brief mit Ui.BriefOf("Gießen bestätigen")
@@ -293,6 +304,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Ui.OpenCounsel(bed);yield return 0;yield return 0;  // ↳ Ruft Ui.OpenCounsel mit bed auf
         Hit("Gießen bestätigen");Drain();yield return 0;  // ↳ Löst „Gießen bestätigen“ im Test aus
         Must(tile.Soil.Moisture>moisture&&V.S.Water.Can+V.S.Water.Well<V.S.Water.LitresPerCan+V.S.Water.WellCapacity,"Gegossen");  // ↳ Prüft „Gegossen“
+        Ui.EndProbe();  // ↳ Nach der bestätigten Wassergabe prüfen die nächsten Bedienwege ohne Testmodell weiter.
         GD.Print($"OK GIESSEN AM AUSLÖSER · Bedarf {Measures.Show(need,Unit.Litre)} · Teilgabe bei 1 l · Sperre und Nachfüllweg ohne Wasser · Wasserlieferung in der Trockenperiode · Abbruch · Bestätigen");  // ↳ Gibt $"OK GIESSEN AM AUSLÖSER ·… aus
         foreach(int step in ToolBriefChecks())yield return step;  // ↳ Verarbeitet jedes step aus ToolBriefChecks()
 

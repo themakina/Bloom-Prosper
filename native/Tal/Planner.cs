@@ -58,6 +58,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende von Marks
 
     void SeedMarkers(){  // ↳ Definiert die Aktion SeedMarkers
+        if(App.PointSeedsActive){PointSeedMarks();return;}  // ↳ Zeigt ausschließlich die selbst gesetzten Punkte.
         if(App.Tool=="sow" && App.Hover is Cell plantCell && V.At(plantCell) is {Grows:true,Owner:0} target && F.Find(target.Id) is {Crop:""}){  // ↳ Führt den Zweig aus, wenn App.Tool=="sow" && App.Hover is Cell…
             var pattern=Planting.For(Valley.Content.Goods[App.Crop],App.Density).On(target.Form?.Area??4);  // ↳ Initialisiert pattern mit Planting.For(Valley.Content.Goods[App.Crop…
             bool enough=V.FreeSeed(App.Crop)>=pattern.Portions;  // ↳ Initialisiert enough mit V.FreeSeed(App.Crop)>=pattern.Portions
@@ -74,6 +75,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 if(enough)DrawCircle(screen,3,Ochre);  // ↳ Ruft DrawCircle auf, falls enough
                 else DrawLine(screen-new Vector2(3,0),screen+new Vector2(3,0),Coral,2);  // ↳ Führt den Alternativzweig aus
             }  // ↳ Ende von Zählschleife
+            if(densityView)return;  // ↳ Der Vergleich nennt die Plätze und den Verbrauch bereits neben der Fläche.
             Mark(WorldView.Locate(target)+Vector3.Up*(target.Raised?Architecture.FieldLift+1.1f:1.1f),enough?$"{pattern.Plants} Plätze · {pattern.Portions} × Saat":"Saatgut fehlt",Pine,enough?Ochre:Coral,178);  // ↳ Ruft Mark auf
         }  // ↳ Ende von Bedingung App.Tool=="sow" && App.Hover is…
     }  // ↳ Ende von SeedMarkers
@@ -297,18 +299,23 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende von Zones
     internal void SyncSeeds()=>seedPage=Math.Max(0,Array.IndexOf(Main.CropsList,App.Crop))/SeedRows;  // ↳ SyncSeeds liefert seedPage=Math.Max(0,Array.IndexOf(Main…
     void Seeds(){  // ↳ Definiert die Aktion Seeds
+        if(App.PointSeedsActive){PointSeedPanel();return;}  // ↳ Wechselt innerhalb derselben Saatkarte zur Einzelplatzierung.
+        if(densityView){DensityPanel();return;}  // ↳ Ersetzt die Sortenliste vorübergehend durch den Vergleich der vier Saatmuster.
         if(planningSeed){SeedDemandPanel();return;}  // ↳ Führt den Zweig aus, wenn planningSeed
         Side("Garten   /   Aussaat","Saatgut",614);  // ↳ Ruft Side auf
         int row=0;  // ↳ Initialisiert row mit 0
-        Button(Left+141,169,94,34,"‹",()=>seedPage--,  // ↳ Bietet „‹“ als Aktion an
-            blocked:(seedPage>0)?null:"Du bist am Anfang der Liste.",size:23,control:"Saat zurück");  // ↳ Übergibt (seedPage>0)?null:"Du bist am Anfang der…
-        PageButton(Left+244,169,99,34,$"{seedPage+1} / {(Main.CropsList.Length+SeedRows-1)/SeedRows}   ›",()=>seedPage++,  // ↳ Ruft PageButton auf
-            blocked:((seedPage+1)*SeedRows<Main.CropsList.Length)?null:"Es gibt keine weiteren Einträge.",control:"Saat weiter");  // ↳ Übergibt ((seedPage+1)*SeedRows<Main.CropsList…
+        Button(Left+133,169,106,34,"Punktsaat",()=>App.BeginPointSeeds(seedArea),size:15,  // ↳ Startet ohne Saatverbrauch und übernimmt ein gezielt aufgerufenes Beet.
+            blocked:seedArea!=0&&V.By(seedArea) is not {Kind:"bed",Owner:0}?"Wähle ein eigenes Freilandbeet.":null,  // ↳ Gewächshäuser behalten ihr bestehendes Saatmuster.
+            advice:"Erst die Kultur wählen, dann jede Pflanze einzeln im Beet setzen.");  // ↳ Nennt die Reihenfolge bereits in der normalen Saatliste.
+        Button(Left+244,169,38,34,"‹",()=>seedPage--,  // ↳ Hält den bisherigen Rückweg neben der Punktsaat bereit.
+            blocked:seedPage>0?null:"Du bist am Anfang der Liste.",size:23,control:"Saat zurück");  // ↳ Sperrt den Anfang der Liste.
+        PageButton(Left+287,169,60,34,$"{seedPage+1}/{(Main.CropsList.Length+SeedRows-1)/SeedRows} ›",()=>seedPage++,  // ↳ Zeigt Seitennummer und Seitenzahl im verbleibenden Platz.
+            blocked:(seedPage+1)*SeedRows<Main.CropsList.Length?null:"Es gibt keine weiteren Einträge.",size:15,control:"Saat weiter");  // ↳ Bewahrt die bisherige Bedienkennung.
         foreach(var k in Main.CropsList.Skip(seedPage*SeedRows).Take(SeedRows)){  // ↳ Verarbeitet jedes k aus Main.CropsList.Skip(seedPage*SeedRows)…
             var good=Valley.Content.Goods[k];int y=217+row++*35;  // ↳ Initialisiert good mit Valley.Content.Goods[k]
             Rect2 r=new(Left,y,Span,32);bool selected=App.Crop==k;  // ↳ Initialisiert r mit eine neue Instanz mit (Left,y,Span,32)
-            int moist=Planting.For(good,App.Density).Water,stock=V.FreeSeed(k);  // ↳ Legt moist, stock vom Typ int an
-            RowCard(r,good.Name,()=>{App.Crop=k;App.Tool="sow";},selected,radius:Botanical.Control,  // ↳ Ruft RowCard auf
+            int moist=Planting.StartWater(good,App.Density),stock=V.FreeSeed(k);  // ↳ Legt moist, stock vom Typ int an
+            RowCard(r,good.Name,()=>{if(App.Crop!=k)App.Density=App.Desk.SeedDensity(k);App.Crop=k;App.Tool="sow";},selected,radius:Botanical.Control,  // ↳ Ruft RowCard auf
                 tip:$"{good.Name}   ·   reif nach {good.Days} {(good.Days==1?"Nacht":"Nächten")}   ·   braucht {moist} % Bodenfeuchte   ·   "+  // ↳ Übergibt $"{good.Name} · reif nach {good.Days} {…
                 (stock==1?"1 Saatportion frei":stock>0?$"{stock} Saatportionen frei":"kein Saatgut, Nachschub über „Bedarf & Einkauf“"));  // ↳ Ergänzt die Argumente von RowCard
             Icon(k,Left+18,y+16,27);  // ↳ Ruft Icon auf
@@ -319,7 +326,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         var chosen=seedArea>0?V.By(seedArea):App.Hover is {} cell?V.At(cell):null;  // ↳ Ein ausdrücklich ausgewählter Bereich behält Vorrang vor der Mausposition.
         var area=chosen is {Grows:true,Owner:0}&&F.Find(chosen.Id) is {} plot?plot.SquareMetres:4;  // ↳ Verwendet dieselbe Anbaufläche wie der Auftrag.
         var p=Planting.For(Valley.Content.Goods[App.Crop],App.Density).On(area);  // ↳ Initialisiert p mit Planting.For(Valley.Content.Goods[App.Crop…
-        DensityChoice(Left,503,Span);  // ↳ Ruft DensityChoice auf
+        Choice("density",Left,503,201,sowChoices,App.Density==-2?3:App.Density+1,PickDensity,  // ↳ Derselbe Index wie im Pflanzenbuch, zusätzlich eine frei verteilbare Anzahl.
+            "Pflanzdichte auswählen oder die Anzahl im Beet verteilen. Wirkung zeigt alle Unterschiede.");  // ↳ Erläutert die Auswahl ohne die Liste zu überladen.
+        Button(Left+209,503,138,37,"Wirkung",()=>{densitySite=seedArea;densityView=true;},size:16,control:"Dichtewirkung",  // ↳ Die Vergleichsansicht reserviert keine Saat.
+            advice:"Ertrag, Güte, Verbrauch und persönliche Vorgaben vergleichen.");  // ↳ Macht den Weg zu den Voreinstellungen auffindbar.  // ↳ Ruft DensityChoice auf
         T(area!=4?$"{area:0.##} m²   ·   {p.Plants} Pflanzplätze":Valley.Content.Goods[App.Crop].Name+(p.Plants==1?"   ·   Einzelpflanze":$"   ·   {p.Across} × {p.Rows}   ·   {p.PitchCm} × {p.RowCm} cm"),Left,559,Span,17,Green);  // ↳ Ruft T auf
         T(area!=4?$"{p.Portions} × Saat  ·  max. {p.Yield}  ·  voll {Math.Ceiling(area*250)/100:0.##} l":$"{p.Portions} × Saat   ·   max. {p.Yield}   ·   Wasser {p.Water} %",Left,584,Span,17,Ink);  // ↳ Ruft T auf
         // One bed takes its seed from one lot. Trade seed comes first unless a line was chosen in the seed bank.
@@ -342,7 +352,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende von Seeds
     void BuildPanel(){  // ↳ Definiert die Aktion BuildPanel
         string Label(string k)=>k switch{"apple"=>"apple","pump"=>"sprinkler","glass"=>"sprout","stand"=>"shop","terrace"=>"build","shed"=>"build","path"=>"stone",_=>k};  // ↳ Definiert die lokale Funktion Label
-        Side("Hof   /   Bauplanung",App.Moving==0?"Bauplätze":App.Plan=="shed"?"Umbau":"Versetzen",App.Radial||App.StraightPath||Site.FreePosition(App.Plan)?630:578);  // ↳ Ruft Side auf.
+        Side("Hof   /   Bauplanung",App.Moving==0?"Bauplätze":App.Plan=="shed"?"Umbau":"Versetzen",App.LaneTool||Site.FreePosition(App.Plan)?630:578);  // ↳ Ruft Side auf.
         Button(Left+186,161,152,38,"Gelände   "+App.Shortcut("terrain"),()=>App.Open("terrain"),size:17,control:"Gelände");  // ↳ Bietet „Gelände“ als Aktion an
         int i=0;  // ↳ Initialisiert i mit 0
         var b=App.Proposed(App.Anchor??App.Hover??new(0,0));  // ↳ Initialisiert b mit App.Proposed(App.Anchor??App.Hover??new(0…
@@ -521,15 +531,17 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             Meter(Left,514,Span,tile.Soil.Moisture*.01,Green);  // ↳ Ruft Meter auf
             string t=tile.Crop==""?"sow":tile.Ready?"harvest":tile.Weed?"weed":"water";  // ↳ Initialisiert t mit je nach tile.Crop=="" entweder "sow" oder tile.Ready?"harve…
             bool sow=t=="sow",dry=S.Water.Need(tile)>0;  // ↳ Legt sow, dry vom Typ bool an
-            if(sow)Button(Left,412,166,48,"Saatgut wählen",()=>ChooseSeedsAt(b),true);  // ↳ Bietet „Saatgut wählen“ als Aktion an, falls sow
-            else{  // ↳ Führt den Alternativzweig aus
-                // Ernte, Jäten und Gießen folgen dem Objektmenü. Ist Gießen die vorrangige Arbeit,
-                // führt der hervorgehobene Handgriff dorthin. Im Pflanzenrat bleibt die Dosierung frei.
-                bool lead=Deed(b,t,Left,412,100,48,t=="water"?null:!dry,16,t=="water"?"Beet gießen":null);  // ↳ Übernimmt die Hauptaktion des Objektmenüs und lässt den Pflanzenrat als zweite Möglichkeit erreichbar.
-                Button(Left+107,412,127,48,t!="water"&&dry?"Rat & Gießen":"Pflanzenrat",  // ↳ Bietet „Pflanzenrat“ als Aktion an
-                    ()=>OpenCounsel(b),!lead,size:16,control:"Pflanzenrat");  // ↳ Übergibt ()=>OpenCounsel(b)
-            }  // ↳ Ende von Alternativzweig
-            Button(Left+(sow?175:241),412,sow?172:106,48,"Standort",()=>OpenNature(b),size:16,  // ↳ Bietet „Standort“ als Aktion an
+            bool counsel=!sow&&CanAskPlant,extraWater=!sow&&!counsel&&t!="water"&&dry;  // ↳ Auch neben Ernte oder Jäten muss ein trockenes Beet ohne Modell gegossen werden können.
+            bool pair=counsel||extraWater,siteFirst=false;  // ↳ Zwei große Tasten reichen aus, wenn keine weitere Arbeit ansteht.
+            if(sow)Button(Left,412,166,48,"Saatgut wählen",()=>ChooseSeedsAt(b),true);  // ↳ Der Aussaatweg bleibt unverändert.
+            else{  // ↳ Folgt der Reihenfolge des Objektmenüs und seinen Sperrgründen.
+                bool lead=Deed(b,t,Left,412,pair?100:166,48,t=="water"?null:!dry,16,t=="water"?"Beet gießen":null);  // ↳ Hebt nötige Arbeit weiterhin hervor.
+                if(counsel)Button(Left+107,412,127,48,t!="water"&&dry?"Rat & Gießen":"Pflanzenrat",  // ↳ Der zusätzliche Zugang setzt eine örtliche Modellfreigabe voraus.
+                    ()=>OpenCounsel(b),!lead,size:16,control:"Pflanzenrat");  // ↳ Erst ein Klick prüft das Modell.
+                else if(extraWater)Deed(b,"water",Left+107,412,127,48,true,16,"Beet gießen");  // ↳ Verwendet dieselbe Vorschau und Ausführung wie das gewöhnliche Gießen.
+                else siteFirst=!lead;  // ↳ Ohne vorrangige Arbeit führt die Hauptaktion zum Standort.
+            }
+            Button(Left+(pair?241:175),412,pair?106:172,48,"Standort",()=>OpenNature(b),siteFirst,size:16,  // ↳ Standort und Verlauf bleiben unabhängig vom Modell verfügbar.
                 advice:"Licht, Wind, Verlauf und Pflanzenpflege prüfen.");  // ↳ Übergibt "Licht, Wind, Verlauf und Pflanzenpflege…
         }else if(b.Kind=="apple"&&V.Fruit(b.Id) is {} t){  // ↳ Ende von Bedingung b.Grows&&tile!=null
             var variety=Valley.Variety(b);int first=variety?.First??9;  // ↳ Initialisiert variety mit Valley.Variety(b)

@@ -103,7 +103,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             case Destination.Finance:OpenFinance();break;  // ↳ Behandelt den Wert Destination.Finance
             case Destination.Village:App.Open("village");break;  // ↳ Behandelt den Wert Destination.Village
             case Destination.Build:  // ↳ Behandelt den Wert Destination.Build
-                App.SwitchTool("build");App.Plan=choice.Plan;App.Bays=App.PathWidth=App.DepthRows=1;  // ↳ Ruft App.SwitchTool mit "build" auf
+                App.StartBuilding(choice.Plan);App.Bays=App.PathWidth=App.DepthRows=1;  // ↳ Startet die Planung mit der für das Objekt passenden Platzierung.
                 App.Pavers=false;App.Sapling=null;App.RefreshSite();break;  // ↳ Setzt App.Pavers auf false
             case Destination.Map:App.Open("");App.Overlay=key=="water"?"water":"ready";break;  // ↳ Behandelt den Wert Destination.Map
             case Destination.Inspect:App.Inspect(choice.Site,true);break;  // ↳ Behandelt den Wert Destination.Inspect

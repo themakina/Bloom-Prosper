@@ -5,13 +5,28 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
 public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 {  // ↳ Beginn von Valley
-    internal static bool GardenWork(string tool)=>tool is "mow" or "prune" or "nurse" or "uproot";  // ↳ GardenWork liefert tool is "mow" or "prune" or "nurse" or…
+    internal static bool GardenWork(string tool)=>tool is "mow" or "prune" or "nurse" or "uproot" or "dandelion";  // ↳ Pflege und Wildsalat belegen jeweils einen eigenen Arbeitsgang.
+
+    public bool DandelionAt(Cell c)=>c.Inside&&F.Season!=3&&F.Weather!="snow"&&  // ↳ Im Winter und bei Schneefall ist kein Wildsalat verfügbar.
+        Wind.Noise(S.Seed,c.X,c.Z,120)<1f/32&&FloraAt(c) is {Height:>72,Flowers:>46,Shrubs:<10}&&  // ↳ Die feste Streuung für FL-120 verwendet dieselbe Blüten- und Nachwuchsgrenze wie die Wiese.
+        MeadowAllowed(c);  // ↳ Nur freie Wiese auf eigenem Grund, abseits von Zugängen.
+
+    Result WildSalad(Cell c){  // ↳ Vor dem Losgehen und vor dem Pflücken gelten dieselben Voraussetzungen.
+        if(!DandelionAt(c))return No("Hier wächst gerade kein Löwenzahn. Nach dem Mähen müssen Gras und Blüten nachwachsen.");  // ↳ Ein entfernter Bestand kann nicht erneut geerntet werden.
+        if(S.Body.Hunger<1)return No("Du bist noch satt. Lass den Löwenzahn stehen.");  // ↳ Verbraucht keine Blätter ohne Hunger.
+        return Yes("Junge Blätter sofort als Wildsalat essen. Bis zu 5 Punkte weniger Hunger.");  // ↳ Die Blätter gelangen nicht ins Warenlager.
+    }
 
     public int SincePruning(int id)=>Diary.Nature?.Pruned.GetValueOrDefault(id) is >0 and var day?F.Day-day:-1;  // ↳ SincePruning liefert je nach Diary.Nature?.Pruned… entweder F.Day-day oder -1
 
     public Result CanTend(string tool,Cell p)  // ↳ Definiert CanTend mit Rückgabetyp Result
     {  // ↳ Beginn von CanTend
         if(!p.Inside||Land(p)?.Owner!=0)return No("Auf dem eigenen Grundstück arbeiten.");  // ↳ Meldet die Ablehnung „Auf dem eigenen Grundstück arbeiten.“, falls !p.Inside||Land(p)?.Owner!=0
+        if(tool=="dandelion"){  // ↳ Vor der Auswahl auch die Erreichbarkeit und laufende Arbeiten prüfen.
+            if(Player.Jobs.Count!=0||Trip?.Actor==0)return No("Zuerst den laufenden Auftrag abschließen.");  // ↳ Keine zweite Pflückrunde auf Vorrat.
+            var ready=WildSalad(p);  // ↳ Prüft den aktuellen Bestand und den Hunger ohne eine Änderung.
+            return ready.Ok&&Map.Find(Player.Next??Player.At,p)==null?No("Kein Zugang zum Löwenzahn."):ready;  // ↳ Die Figur muss zur Pflanze gelangen können.
+        }
         if(tool=="mow"){  // ↳ Führt den Zweig aus, wenn tool=="mow"
             if(!MeadowAllowed(p))return No("Wähle eine freie Wiesenfläche abseits der Eingänge.");  // ↳ Meldet die Ablehnung „Wähle eine freie Wiesenfläche abseits der Eingänge.“, falls !MeadowAllowed(p)
             int area=CuttingArea(p).Count();  // ↳ Initialisiert area mit CuttingArea(p).Count()
@@ -135,6 +150,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 
     internal bool ValidGardenWork(TaskOrder j)  // ↳ Definiert ValidGardenWork mit Rückgabetyp bool
     {  // ↳ Beginn von ValidGardenWork
+        if(j.Tool=="dandelion")return j==new TaskOrder("dandelion",j.Goal)&&WildSalad(j.Goal).Ok&&Map.Free(j.Goal);  // ↳ Nur ein reiner Pflückauftrag an einer vorhandenen Pflanze ist gültig.
         if(j.Tool=="mow")return j==new TaskOrder("mow",j.Goal)&&j.Goal.Inside&&Land(j.Goal)?.Owner==0&&Map.Free(j.Goal);  // ↳ Liefert j==new TaskOrder("mow",j.Goal)&&j.Goal…, falls j.Tool=="mow"
         if(By(j.Id) is not {Owner:0} b)return false;  // ↳ Liefert false, falls By(j.Id) is not {Owner:0} b
         if(j.Tool=="uproot")return b.Grows&&F.Find(j.Id) is {Crop.Length:>0} plant&&  // ↳ Liefert b.Grows&&F.Find(j.Id) is {Crop.Length:>0}…, falls j.Tool=="uproot"
@@ -157,6 +173,13 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 
     Result FinishGardenWork(TaskOrder j)  // ↳ Definiert FinishGardenWork mit Rückgabetyp Result
     {  // ↳ Beginn von FinishGardenWork
+        if(j.Tool=="dandelion"){  // ↳ Bei Ankunft kann sich der Bestand seit der Vorschau geändert haben.
+            var ready=WildSalad(j.Goal);if(!ready.Ok)return ready;  // ↳ Erst nach erneuter Prüfung wird die Pflanze genutzt.
+            LandMemory().Flowers[j.Goal.Index]=9;  // ↳ Die Rosette treibt wie nach der Mahd neu aus. Gras und Nachbarpflanzen bleiben stehen.
+            GroundRevision++;CoverRevision++;  // ↳ Auch bei unverändertem Bodenbelag die sichtbaren Blüten erneuern.
+            S.Body=S.Body with{Hunger=Math.Max(0,S.Body.Hunger-5)};  // ↳ Der kleine Salat sättigt weniger als eine Mahlzeit.
+            return Yes("Löwenzahn gepflückt und die jungen Blätter als Wildsalat gegessen.");  // ↳ Meldet die tatsächliche Nutzung erst nach der Ernte.
+        }
         var at=j.Tool=="mow"?j.Goal:By(j.Id)?.At??j.Goal;  // ↳ Initialisiert at mit je nach j.Tool=="mow" entweder j.Goal oder By(j.Id)?.At??j…
         var check=CanTend(j.Tool,at);  // ↳ Initialisiert check mit CanTend(j.Tool,at)
         if(!check.Ok)return check;  // ↳ Liefert check, falls !check.Ok

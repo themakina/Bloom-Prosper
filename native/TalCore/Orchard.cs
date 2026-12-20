@@ -62,8 +62,12 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     public static string FruitName(string? id)=>id==null?"Apfelbaum":Library.Varieties[id].Name;  // ↳ FruitName liefert je nach id==null entweder "Apfelbaum" oder Library.Varieties…
     // Bestäuben kann nur ein Baum derselben Frucht.
     static bool SameFruit(Site b,Site donor)=>FruitOf(b.Cultivar)==FruitOf(donor.Cultivar);  // ↳ SameFruit liefert FruitOf(b.Cultivar)==FruitOf(donor…
+    static double TreeDistanceSquared(Site a,Site b){  // ↳ Vergleicht die festen Grenzen in Quadratzentimetern ohne Rundungsfehler an der Metergrenze.
+        double x=Math.Round((a.X-b.X)*100),z=Math.Round((a.Z-b.Z)*100);  // ↳ Beide Stammorte liegen auf ganzen Zentimetern.
+        return x*x+z*z;  // ↳ Auch diagonale Abstände bleiben bis zum Vergleich exakt.
+    }
     public static bool Compatible(Site b,Site donor){  // ↳ Definiert Compatible mit Rückgabetyp bool
-        if(b.Kind!="apple"||donor.Kind!="apple"||donor.Id==b.Id||Range(b,donor)>8||!SameFruit(b,donor))return false;  // ↳ Liefert false, falls b.Kind!="apple"||donor.Kind!…
+        if(b.Kind!="apple"||donor.Kind!="apple"||donor.Id==b.Id||TreeDistanceSquared(b,donor)>800*800||!SameFruit(b,donor))return false;  // ↳ Liefert false, falls b.Kind!="apple"||donor.Kind!…
         var a=Variety(b);var other=Variety(donor);  // ↳ Initialisiert a mit Variety(b)
         if(other==null)return true;  // ↳ Liefert true, falls other==null
         return other.Donor&&(a==null||b.Cultivar!=donor.Cultivar&&Math.Abs(a.Group-other.Group)<=1);  // ↳ Liefert other.Donor&&(a==null||b.Cultivar!=donor…
@@ -98,11 +102,12 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(F.Money<BuildCost(b,0))return No($"Ein {FruitOf(b.Cultivar).Tree} kostet {Euro.Show(b.Price)}.");  // ↳ Ruft No auf, falls F.Money<BuildCost(b,0)
         var route=Map.Find(Player.Next??Player.At,b.Door);  // ↳ Initialisiert route mit Map.Find(Player.Next??Player.At,b.Door)
         if(route==null)return No("Kein Zugang zum Pflanzloch.");  // ↳ Meldet die Ablehnung „Kein Zugang zum Pflanzloch.“, falls route==null
-        Player.Jobs.Add(new("plant",b.Door,K:b.Cultivar??""));  // ↳ Ergänzt new("plant",b.Door,K:b… in Player.Jobs
+        Player.Jobs.Add(new("plant",b.Door,K:b.Cultivar??""){TreeSpot=b.Pivot is {} pivot?new SaplingSpot(b.At,pivot):null});  // ↳ Merkt Stamm und Zugang getrennt für freie Pflanzorte vor.
         return Yes(SaplingReady(b)?"Jungbaum aus dem Lager eingeplant.":"Pflanzauftrag vorgemerkt. Zahlung beim Pflanzen.");  // ↳ Ruft Yes auf
     }  // ↳ Ende von PrepareSapling
-    Result Plant(Cell door,string variant){  // ↳ Definiert Plant mit Rückgabetyp Result
-        var b=new Site(F.Next,"apple",door.Offset(0,-1),0,0){Cultivar=variant==""?null:variant};  // ↳ Initialisiert b mit ein neues Objekt vom Typ Site
+    Result Plant(TaskOrder job){  // ↳ Führt den geprüften Pflanzauftrag am Ziel aus.
+        var variant=job.K;var b=job.SaplingSite(F.Next);  // ↳ Pflanzt genau am vorgesehenen Punkt.
+        if(!b.ValidBays||b.Door!=job.Goal)return No("Der Zugang passt nicht zum Pflanzloch.");  // ↳ Prüft denselben Zugang wie im gespeicherten Auftrag.
         var ok=CheckSite(b);if(!ok.Ok)return ok;  // ↳ Initialisiert ok mit CheckSite(b)
         decimal price=BuildCost(b,0);  // ↳ Initialisiert price mit BuildCost(b,0)
         if(F.Money<price)return No("Nicht genug Geld für den Jungbaum.");  // ↳ Meldet die Ablehnung „Nicht genug Geld für den Jungbaum.“, falls F.Money<price

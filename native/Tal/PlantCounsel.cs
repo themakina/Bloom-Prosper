@@ -68,7 +68,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     BedTopic topic;  // ↳ Legt topic vom Typ BedTopic an
     string quantityError="";  // ↳ Initialisiert quantityError mit ""
     bool quantityInQuestion;  // ↳ Legt quantityInQuestion vom Typ bool an
-    void AskPlant(string text){  // ↳ Definiert die Aktion AskPlant
+    void AskPlant(string text){  // ↳ Liest ausschließlich Eingaben der aktiven Beratung.
+        if(!PlantActive)return;  // ↳ Ein spätes Feldsignal darf keine bereits geschlossene Beratung ändern.
         ForgetOpinion();careFocus="";  // ↳ Ruft ForgetOpinion auf
         plantQuestion=text;  // ↳ Setzt plantQuestion auf text
         var query=bedDraft?.ReadQuestion(text);  // ↳ Initialisiert query mit bedDraft?.ReadQuestion(text)
@@ -114,19 +115,70 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         "tomato"=>"Warum hängt meine Tomate?","lettuce"=>"Warum hängt mein Kopfsalat?",  // ↳ Für "tomato" gilt "Warum hängt meine Tomate?"
         "pumpkin"=>"Warum hängt mein Kürbis?",_=>"Was braucht meine Pflanze?"  // ↳ Für "pumpkin" gilt "Warum hängt mein Kürbis?"
     };  // ↳ Ende von BedQuestion
-    internal void OpenCounsel(Site site){  // ↳ Definiert die Aktion OpenCounsel
-        OpenNature(site);  // ↳ Ruft OpenNature mit site auf
-        climateTab=4;careFocus="";ForgetOpinion();  // ↳ Setzt climateTab auf 4
-        invalidMeasures.Remove("bed.dose");  // ↳ Entfernt "bed.dose" aus invalidMeasures
-        bedDraft=V.ConsultBed(site.Id);  // ↳ Setzt bedDraft auf V.ConsultBed(site.Id)
-        AskPlant(BedQuestion(bedDraft?.Crop??""));  // ↳ Ruft AskPlant auf
-    }  // ↳ Ende von OpenCounsel
+    bool CanAskPlant{  // ↳ Die Freigabe am Gerät ist unabhängig vom jeweiligen Spielstand.
+        get{
+            if(OperatingSystem.IsBrowser()||!Device.Enabled||!Device.Valid())return false;  // ↳ Ohne gültiges lokales Geräteprofil gibt es keine Sprechstunde.
+            var rights=V.Policy("botany");  // ↳ Liest nur die aktuelle Freigabe und erstellt keinen Modellauftrag.
+            return rights.Mode>=Assistance.Analysis&&rights.Permission>=Authority.Propose;  // ↳ Leserechte allein erlauben keine Empfehlungen.
+        }
+    }
+    internal Func<CancellationToken,Task<bool>>? ProbeBedReady {get;set;}  // ↳ Nur die Bedienprobe kann eine verzögerte Antwort ohne Netz simulieren.
+    ModelEndpoint? bedDevice;  // ↳ Das Ergebnis gilt allein für das angefragte Profil.
+    Valley? bedWorld;  // ↳ Gleiche Beetnummern verschiedener Höfe dürfen sich nie eine Prüfung teilen.
+    int bedTarget;  // ↳ Hält den Auftrag am ursprünglich ausgewählten Standort fest.
+    string bedCrop="",bedNotice="";  // ↳ Ein Kulturwechsel entwertet die Antwort ebenso wie der Wechsel des Beets.
+    Task<bool>? bedCheck;  // ↳ Der Hauptfaden liest nur vollständig abgeschlossene Prüfungen.
+    CancellationTokenSource? bedStop;  // ↳ Der Standort kann jede noch laufende Prüfung sofort abbrechen.
+    long bedRenew;  // ↳ Die nächste Prüfung richtet sich nach der verstrichenen echten Zeit.
+    bool BedContext=>bedWorld==V&&bedDevice==Device&&App.Panel=="nature"&&CanAskPlant&&  // ↳ Weder ein neuer Hof noch der Entzug der Freigabe darf die Eingabe öffnen.
+        MeasuredSite==bedTarget&&F.Find(bedTarget)?.Crop==bedCrop;  // ↳ Prüft die Zuordnung auch beim Wechsel innerhalb der Standortkarte.
+    bool PlantActive=>climateTab==4&&bedDraft!=null&&BedContext;  // ↳ Sichert auch die kurze Zeit zwischen Eingabe und Neuzeichnen.
+    void EndCounsel(string notice=""){  // ↳ Beendet die Bereitschaftsprüfung und jede zugehörige Beratung gemeinsam.
+        bedStop?.Cancel();bedStop?.Dispose();bedStop=null;bedCheck=null;  // ↳ Ein verspätetes Ergebnis wird nicht mehr ausgewertet.
+        if(climateTab==4){climateTab=0;ForgetOpinion();DismissEdit();}  // ↳ Andere offene Beratungen behalten ihren eigenen Abbruchweg.
+        bedWorld=null;bedDevice=null;bedDraft=null;bedCrop=plantQuestion=careFocus="";  // ↳ Vergisst private Eingaben vor dem nächsten Öffnen.
+        if(notice=="")bedTarget=0;bedNotice=notice;  // ↳ Bei Abbruch bleibt die normale Standortansicht ohne Fehlermeldung.
+    }
+    void CheckBedService(){  // ↳ Startet ausschließlich eine angeforderte Prüfung oder deren fällige Erneuerung.
+        bedStop=new();var token=bedStop.Token;  // ↳ Der Abbruch gilt nur für diese Abfrage.
+        bedCheck=App.Testing&&probeService!=null?Task.FromResult(true):  // ↳ Der ausdrücklich eingesetzte Prüfdienst benötigt keine echte Verbindung.
+            App.Testing&&ProbeBedReady is {} check?check(token):BedService.Ready(Device,token);  // ↳ Im Spiel entscheidet ausschließlich die lokale Modellliste.
+    }
+    void PollCounsel(){  // ↳ Nutzt den bestehenden Fenstertakt ohne eigenen Timer oder Hintergrundschleife.
+        if(bedWorld==null)return;  // ↳ Ein geschlossener Pflanzenrat fragt weder Einstellungen noch Dienst ab.
+        if(!BedContext||climateTab!=(bedDraft==null?0:4)){  // ↳ Auch ein anderer Standortreiter beendet die laufende Prüfung.
+            EndCounsel();QueueRedraw();return;  // ↳ Die Antwort darf keine frühere Ansicht wiederherstellen.
+        }
+        long now=System.Environment.TickCount64;  // ↳ Die Simulationsgeschwindigkeit beeinflusst das Intervall nicht.
+        if(bedCheck==null&&now>=bedRenew)CheckBedService();  // ↳ Erneuert erst zehn Sekunden nach dem letzten Erfolg.
+        if(bedCheck is not {IsCompleted:true} done)return;  // ↳ Während der ersten Prüfung bleibt der Standort vollständig bedienbar.
+        bedStop?.Dispose();bedStop=null;bedCheck=null;  // ↳ Gibt die abgeschlossene Prüfung ohne erneuten Versand frei.
+        if(!done.IsCompletedSuccessfully||!done.Result){  // ↳ Auch bei einem Dienstabbruch bleibt die klassische Pflege erhalten.
+            EndCounsel("Modell nicht erreichbar. Prüfe den lokalen Dienst und öffne den Rat erneut über das Beet.");  // ↳ Keine automatische Wiederholung im Hintergrund.
+            QueueRedraw();return;  // ↳ Entfernt gegebenenfalls laufende Eingaben aus der Ansicht.
+        }
+        bedRenew=now+10_000;  // ↳ Nur das geöffnete Fenster darf eine Folgeprüfung auslösen.
+        if(bedDraft!=null)return;  // ↳ Eine Erneuerung verändert weder die Frage noch die eingegebene Wassermenge.
+        bedDraft=V.ConsultBed(bedTarget);  // ↳ Liest den aktuellen Beetstand erst nach der Freigabe.
+        if(bedDraft==null){EndCounsel();QueueRedraw();return;}  // ↳ Eine inzwischen entfernte Kultur hat keine Sprechstunde.
+        climateTab=4;invalidMeasures.Remove("bed.dose");  // ↳ Erst jetzt darf die Eingabe erscheinen.
+        AskPlant(BedQuestion(bedDraft.Crop));ClearCursor();QueueRedraw();  // ↳ Startet mit der passenden Frage und ohne automatische Modellanfrage.
+    }
+    internal void OpenCounsel(Site site){  // ↳ Nur ein ausdrückliches Öffnen löst die erste lokale Prüfung aus.
+        OpenNature(site);  // ↳ Bis zur Zusage bleibt der reguläre Standort sichtbar.
+        if(!CanAskPlant||F.Find(site.Id) is not {Crop.Length:>0} tile)return;  // ↳ Bei deaktivierter KI wird kein Dienst kontaktiert.
+        if(MeasuredSite!=site.Id)sampleCell=site.Cells().FirstOrDefault(c=>V.At(c)?.Id==site.Id,site.At);  // ↳ Eine ausgesparte Mitte darf die Prüfung nicht zu einem fremden Beet führen.
+        if(MeasuredSite!=site.Id)return;  // ↳ Zeigt ohne sichere Zuordnung nur die Standortdaten.
+        bedWorld=V;bedDevice=Device;bedTarget=site.Id;bedCrop=tile.Crop;  // ↳ Bindet die Prüfung an diesen Hof und diese Kultur.
+        bedRenew=0;PollCounsel();  // ↳ Sofortige Prüfantworten stehen bereits beim ersten Zeichnen bereit.
+    }
     void BedWindow(){  // ↳ Definiert die Aktion BedWindow
         if(bedDraft is not {} a||V.By(a.Id) is not {} place||F.Find(a.Id)?.Crop!=a.Crop){  // ↳ Führt den Zweig aus, wenn bedDraft is not {} a||V.By(a.Id) is not…
             Modal(206,231,1188,236,"Pflanzenrat","Das Beet hat sich geändert. Bitte erneut untersuchen.");return;  // ↳ Ruft Modal auf
         }  // ↳ Ende von Bedingung bedDraft is not {} a||V.By(a.Id)…
-        void Back(int tab){ForgetOpinion();bedDraft=null;climateTab=tab;}  // ↳ Definiert die lokale Funktion Back
-        void Set(decimal dose){  // ↳ Definiert die lokale Funktion Set
+        void Back(int tab){EndCounsel();climateTab=tab;}  // ↳ Definiert die lokale Funktion Back
+        void Set(decimal dose){  // ↳ Passt die Vorschau des gewählten Beets an.
+            if(!PlantActive)return;  // ↳ Verwirft Feldsignale nach dem Schließen.
             ForgetOpinion();careFocus="";  // ↳ Ruft ForgetOpinion auf
             if(quantityInQuestion||quantityError!="")AskPlant("Muss ich heute gießen?");  // ↳ Ruft AskPlant auf, falls quantityInQuestion||quantityError!=""
             bedDraft=V.ConsultBed(place.Id,dose);  // ↳ Setzt bedDraft auf V.ConsultBed(place.Id,dose)
@@ -172,7 +224,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             // Am Auslöser: Verbrauch, Wirkung, Bedarf gegen Vorrat und der Weg aus einer Sperre.
             BriefLines(brief with{For=null},831,blocked==null?441:377,519,17,24);  // ↳ Ruft BriefLines auf
             ConfirmButton(831,588,519,52,careFocus=="water"?"Empfohlene Menge bestätigen":"Gießen bestätigen",()=>{  // ↳ Ruft ConfirmButton auf
-                if(InvalidAmount("bed.dose")||quantityError!=""||a!=bedDraft||topic==BedTopic.OtherCrop)return;  // ↳ Beendet den Aufruf, falls InvalidAmount("bed.dose"…
+                if(!PlantActive||InvalidAmount("bed.dose")||quantityError!=""||a!=bedDraft||topic==BedTopic.OtherCrop)return;  // ↳ Beendet den Aufruf, falls InvalidAmount("bed.dose"…
                 if(App.Act(V.ConfirmPour(a)))App.Open("");else OpenCounsel(place);  // ↳ Ruft App.Open mit "" auf, falls App.Act(V.ConfirmPour(a))
             },blocked:blocked,control:"Gießen bestätigen");  // ↳ Ende von anonyme Funktion
         }else{  // ↳ Ende von Bedingung a.Missing>0
@@ -183,7 +235,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 Hint(work.Description,831,448,512,Ink,19,26);  // ↳ Ruft Hint auf
                 if(work.Block!="")Hint(work.Block,831,552,514,Rust,17,22);  // ↳ Ruft Hint auf, falls work.Block!=""
                 ConfirmButton(831,594,519,48,Valley.Label(work.Tool)+" bestätigen",()=>{  // ↳ Ruft ConfirmButton auf
-                    if(a!=bedDraft||topic==BedTopic.OtherCrop)return;  // ↳ Beendet den Aufruf, falls a!=bedDraft||topic==BedTopic.OtherCrop
+                    if(!PlantActive||a!=bedDraft||topic==BedTopic.OtherCrop)return;  // ↳ Beendet den Aufruf, falls a!=bedDraft||topic==BedTopic.OtherCrop
                     if(App.Act(V.ConfirmBedWork(a)))App.Open("");else OpenCounsel(place);  // ↳ Ruft App.Open mit "" auf, falls App.Act(V.ConfirmBedWork(a))
                 },blocked:work.Block==""?null:work.Block,control:"Beetarbeit bestätigen");  // ↳ Ende von anonyme Funktion
             }else Hint("Kanne und Brunnen bleiben unverändert. Im Pflanzenverlauf kannst du frühere Belastungen und die Blattgesundheit prüfen.",831,414,500,Ink,19,27);  // ↳ Ende von Bedingung a.FollowUp is {} work&&topic!…
@@ -192,7 +244,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         T(opinionText==""?"Direkt am Beet berechnet · der lokale Modellrat ist optional.":opinionText,225,706,1130,18,Fade);  // ↳ Ruft T auf
         // Die lokale Anfrage läuft im Hintergrund. Solange zeigt die Schaltfläche Verarbeitung und nimmt keine zweite an.
         if(opinionJob!=null)Busy("Lokalen Rat fragen");  // ↳ Ruft Busy mit "Lokalen Rat fragen" auf, falls opinionJob!=null
-        Button(225,751,240,49,"Lokalen Rat fragen",()=>RequestOpinion(new("botany.bed",0,a.Id,Grade:(int)topic,Ask:a.Dose),x=>careFocus=x.Id),  // ↳ Bietet „Lokalen Rat fragen“ als Aktion an
+        Button(225,751,240,49,"Lokalen Rat fragen",()=>{if(PlantActive&&a==bedDraft)RequestOpinion(new("botany.bed",0,a.Id,Grade:(int)topic,Ask:a.Dose),x=>careFocus=x.Id);},  // ↳ Bietet „Lokalen Rat fragen“ als Aktion an
             enabled:quantityError==""&&!InvalidAmount("bed.dose")&&topic is not (BedTopic.Unknown or BedTopic.OtherCrop));  // ↳ Übergibt quantityError==""&&!InvalidAmount("bed…
         // Eine Empfehlung des lokalen Rats lenkt die Aufmerksamkeit, sie wählt nichts aus.
         if(careFocus is "site" or "history")Attend(careFocus=="site"?"Standort":"Verlauf und Pflege");  // ↳ Ruft Attend auf, falls careFocus is "site" or "history"

@@ -39,7 +39,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende von StartRound
     internal void PollTalk(){  // ↳ Definiert die Aktion PollTalk
         PollBenchmark();  // ↳ Holt die Testantwort im selben Bild wie reguläre Anfragen ab.
-        PollOpinion();PollAmends();PollDaily();  // ↳ Ruft PollOpinion auf
+        PollCounsel();PollTownName();PollOpinion();PollAmends();PollDaily();  // ↳ Ruft PollOpinion auf
         if(suggestion is not {IsCompleted:true} job||talk==null&&dayProposal==null)return;  // ↳ Beendet den Aufruf, falls suggestion is not {IsCompleted:true}…
         CancelTurn();  // ↳ Ruft CancelTurn auf
         if(dayProposal!=null){CompletePlan(job,dayProposal);QueueRedraw();return;}  // ↳ Führt den Zweig aus, wenn dayProposal!=null
@@ -59,7 +59,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     void CloseMind(){  // ↳ Schließt die offene Beratung.
         talkRows=[];  // ↳ Entfernt die Preisansicht auch bei einem Wechsel des Hofs.
         StopBenchmark();  // ↳ Schließt auch die laufende Geräteprüfung.
-        ForgetOpinion();ForgetAmends();bedDraft=null;ClearPlanner();talk=null;mindOpen=false;forgetPrompt=false;amendsText=forgetHabit="";  // ↳ Ruft ForgetOpinion auf
+        EndCounsel();LeaveNames();ForgetOpinion();ForgetAmends();ClearPlanner();talk=null;mindOpen=false;forgetPrompt=false;amendsText=forgetHabit="";  // ↳ Ruft ForgetOpinion auf
     }  // ↳ Ende von CloseMind
     internal bool BackFromMind(){  // ↳ Definiert BackFromMind mit Rückgabetyp bool
         if(talk==null&&!mindOpen)return false;  // ↳ Liefert false, falls talk==null&&!mindOpen

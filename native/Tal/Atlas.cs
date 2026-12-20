@@ -4,9 +4,10 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
 public partial class Hud  // ↳ Definiert die Klasse Hud
 {  // ↳ Beginn von Hud
+    internal Rect2 MarketBadge {get;private set;}  // ↳ Das Ziel auf der Minikarte verwendet dieselben Bildschirmkoordinaten wie der Kartensprung.
     Rect2 atlas;  // ↳ Legt atlas vom Typ Rect2 an
-    int atlasLevel=1;  // ↳ Initialisiert atlasLevel mit 1
-    static readonly float[] UnitsPerMap=[78,46,29,18];  // ↳ Initialisiert UnitsPerMap mit [78,46,29,18]
+    int atlasLevel=2;  // ↳ Initialisiert atlasLevel mit 1
+    static readonly float[] UnitsPerMap=[124,78,46,29,18];  // ↳ Initialisiert UnitsPerMap mit [124,78,46,29,18]
     bool ZoomAtlas(InputEventMouseButton m){  // ↳ Definiert ZoomAtlas mit Rückgabetyp bool
         if(!atlas.HasPoint(m.Position)||InPanel&&panelRect.HasPoint(m.Position)||Explaining||App.Panel!=""&&!InPanel)return false;  // ↳ Liefert false, falls !atlas.HasPoint(m.Position…
         atlasLevel=Math.Clamp(atlasLevel+(m.ButtonIndex==MouseButton.WheelUp?1:-1),0,UnitsPerMap.Length-1);  // ↳ Setzt atlasLevel auf den begrenzten Wert aus (atlasLevel+(m.ButtonIndex==MouseButton…
@@ -40,6 +41,13 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         float span=UnitsPerMap[atlasLevel],scale=sideLength/span;  // ↳ Legt span, scale vom Typ float an
         var centre=new Vector2(View.Look.X,View.Look.Z);  // ↳ Initialisiert centre mit ein neues Objekt vom Typ Vector2
         if(atlasLevel>0&&Math.Max(MathF.Abs(centre.X),MathF.Abs(centre.Y))<=12)centre=Vector2.Zero;  // ↳ Setzt centre auf Vector2.Zero, falls atlasLevel>0&&Math.Max(MathF.Abs(centre…
+        var hall=V.Hall;  // ↳ Alle Kartensymbole folgen derselben Ortsdrehung und demselben Versatz wie die 3D-Welt.
+        if(atlasLevel==0){  // ↳ Die äußerste Stufe umfasst auch Halle und Wohnviertel.
+            var low=hall.World(-36,Math.Min(-36-hall.Shift,hall.LimitZ));  // ↳ Die alte Region reicht in jeder Richtung bis zur 36-Meter-Grenze.
+            var high=hall.World(72,53);  // ↳ Das Viertel reicht über die alte Dorfgrenze hinaus.
+            centre=new((low.X+high.X+1)*.5f,(low.Z+high.Z+1)*.5f);  // ↳ Mitten der äußeren Zellen mitteln.
+            span=MathF.Max(span,Math.Max(Math.Abs(high.X-low.X),Math.Abs(high.Z-low.Z))+9);scale=sideLength/span;  // ↳ Auch ein längeres Außenlager passt in die Übersicht.
+        }  // ↳ Ende der festen Gesamtkarte.
         Vector2 P(double u,double v)=>r.GetCenter()+(new Vector2((float)u,(float)v)-centre)*scale;  // ↳ Definiert die lokale Funktion P
         void Fill(Rect2 box,Color tint){  // ↳ Definiert die lokale Funktion Fill
             if(limits.Intersects(box))DrawRect(limits.Intersection(box),tint);  // ↳ Ruft DrawRect auf, falls limits.Intersects(box)
@@ -72,21 +80,57 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 }  // ↳ Ende von Zählschleife
             }  // ↳ Ende von Bedingung p.Owner==0||App.Overlay=="land"
         }  // ↳ Ende von Schleife über S.Land
+        Rect2 Section(int x0,int z0,int x1,int z1){  // ↳ Gegenüberliegende Eckzellen inklusive ihrer Fläche projizieren.
+            var a=hall.World(x0,z0);var b=hall.World(x1,z1);  // ↳ Drehung und Marktstandort nicht in der Karte nachbauen.
+            return new(P(Math.Min(a.X,b.X),Math.Min(a.Z,b.Z)),new Vector2(Math.Abs(a.X-b.X)+1,Math.Abs(a.Z-b.Z)+1)*scale);  // ↳ Alle vier Ausrichtungen ergeben ein positives Rechteck.
+        }  // ↳ Ende der Kartenprojektion.
+        var district=Section(36,Math.Min(-14,hall.LimitZ),72,53);  // ↳ Bei großer Vergrößerung am Hof keine Häuser oder Spaziergänger berechnen.
+        if(limits.Intersects(district)){  // ↳ Öffentliche Flächen erscheinen unabhängig von den kaufbaren Parzellen.
+            Fill(Section(36,-14,63,13),new("887a5e"));  // ↳ Vorplatz und Warenannahme.
+            Fill(Section(36,14,72,53),new("617949"));  // ↳ Wohnviertel am Markt.
+            Color street=new("cebe92");  // ↳ Dieselbe Farbe an Anschluss, Fußwegen und Straßen.
+            Fill(Section(36,1-hall.Shift,40,2-hall.Shift),street);  // ↳ Vorplatz am tatsächlichen Ende der Dorfstraße.
+            Fill(Section(39,Math.Min(1,1-hall.Shift),40,44),street);  // ↳ Verbindung zum Eingang und ins Wohngebiet.
+            Fill(Section(40,1,44,2),street);  // ↳ Zwei Türen an der Vorderseite.
+            Fill(Section(39,22,71,23),street);Fill(Section(39,42,71,43),street);  // ↳ Die beiden Querstraßen.
+            foreach(var home in V.QuarterHomes()){  // ↳ Nur bewohnte Parzellen erhalten ein Dach auf der Karte.
+                var h=home.Site;var roof=new Rect2(P(h.At.X,h.At.Z),new Vector2(h.W,h.D)*scale);  // ↳ Die Adresse liefert bereits Weltkoordinaten.
+                Fill(roof,Milk);Fill(new(roof.Position,roof.Size*new Vector2(1,.55f)),new("b76b48"));  // ↳ Gleiche Darstellung wie bei den Häusern im Ortskern.
+            }  // ↳ Ende der Wohnhäuser.
+            Fill(Section(MarketHall.Front,hall.LimitZ,MarketHall.Back,MarketHall.South),new("264b54"));  // ↳ Die Fachmarkthalle ist kein Stand am Dorfplatz.
+            Fill(Section(MarketHall.Front,MarketHall.North,MarketHall.Back,MarketHall.South).Grow(-1),new("488185"));  // ↳ Hauptgebäude mit sichtbarer Außenkante.
+            Fill(Section(MarketHall.Front,1,MarketHall.Front+1,2),Ochre);  // ↳ Eingangsbereich.
+            foreach(var w in V.QuarterWalks()){  // ↳ Nur zeitlich aktive Ausflüge darstellen.
+                var here=P(w.At.X,w.At.Y);  // ↳ Kein zweites Drehen bereits umgerechneter Personen.
+                if(limits.Grow(-2).HasPoint(here))DrawCircle(here,1.7f,Ice,true,-1,true);  // ↳ Der Spieler bleibt durch seine größere goldene Marke erkennbar.
+            }  // ↳ Ende der Personenanzeige.
+        }  // ↳ Ende der öffentlichen Erweiterung.
         foreach(var b in S.Sites){  // ↳ Verarbeitet jedes b aus S.Sites
             var tint=b.Kind switch{  // ↳ Initialisiert tint mit den passenden Fall für b.Kind
                 "path"=>new Color("d4c397"),"market"=>new("ac5645"),"pond" or "lake"=>Ice,  // ↳ Für "path" gilt ein neues Objekt vom Typ Color
                 "wood" or "apple"=>new("45672e"),"glass"=>new("d2e5bc"),_=>b.Grows?new("664627"):Milk  // ↳ Für "wood" or "apple" gilt eine neue Instanz mit ("45672e")
             };  // ↳ Ende von Schleife über S.Sites
-            var box=new Rect2(P(b.At.X,b.At.Z),new Vector2(b.W,b.D)*scale);  // ↳ Initialisiert box mit ein neues Objekt vom Typ Rect2
-            if(!limits.Intersects(box))continue;  // ↳ Wechselt zum nächsten Durchlauf, falls !limits.Intersects(box)
-            if(b.Kind is "wood" or "apple"){MarkTree(box.GetCenter(),Math.Clamp(scale*(b.Kind=="wood"?2.56f:1.75f),2,13),b.Id);continue;}  // ↳ Führt den Zweig aus, wenn b.Kind is "wood" or "apple"
+            var corner=b.Angled?P(b.X-b.W*.5,b.Z-b.D*.5):P(b.At.X,b.At.Z);  // ↳ Bei freier Lage bezeichnet die Ankerzelle keine Gebäudeecke.
+            var box=new Rect2(corner,new Vector2(b.W,b.D)*scale);  // ↳ Für rechtwinklige Lagen genügt das genaue Rechteck.
+            if(!limits.Intersects(b.Skew==0?box:box.Grow(box.Size.Length()*.5f)))continue;  // ↳ Schräg stehende Gebäude können in den Kartenausschnitt hineinragen.
+            if(b.Kind is "wood" or "apple"){MarkTree(P(b.X,b.Z),Math.Clamp(scale*(b.Kind=="wood"?2.56f:1.75f),2,13),b.Id);continue;}  // ↳ Führt den Zweig aus, wenn b.Kind is "wood" or "apple"
             if(b.Grows&&F.Find(b.Id) is {} bed){  // ↳ Führt den Zweig aus, wenn b.Grows&&F.Find(b.Id) is {} bed
                 if(App.Overlay=="water")tint=V.Game.Wet(bed)?Ice:Warning;  // ↳ Setzt tint auf je nach V.Game.Wet(bed) entweder Ice oder Warning, falls App.Overlay=="water"
                 else if(App.Overlay=="ready")tint=bed.Ready?Ochre:Mint;  // ↳ Sonst gilt die Bedingung App.Overlay=="ready"
                 else if(bed.Crop.Length>0&&b.Kind!="glass")tint=new("435827");  // ↳ Sonst gilt die Bedingung bed.Crop.Length>0&&b.Kind!="glass"
             }  // ↳ Ende von Bedingung b.Grows&&F.Find(b.Id) is {} bed
             if(b.Angled){  // ↳ Führt den Zweig aus, wenn b.Angled
-                foreach(var q in b.Cells())Fill(new(P(q.X,q.Z),Vector2.One*scale),tint);  // ↳ Verarbeitet jedes q aus b.Cells()
+                if(b.Skew==0){Fill(box,tint);continue;}  // ↳ Bei freier Verschiebung bleibt die Größe des Bauwerks erhalten.
+                var shape=b.Shape;  // ↳ Verwendet dieselben Eckpunkte wie die Kollisionsprüfung.
+                Vector2 Corner(double x,double z){var point=shape.World(x,z);return P(point.X,point.Z);}  // ↳ Überträgt den gedrehten Grundriss auf die Karte.
+                double w=b.Width*.5,d=b.Depth*.5;  // ↳ Halbe Seitenlängen vor der Drehung.
+                Vector2[] outline=[Corner(-w,-d),Corner(w,-d),Corner(w,d),Corner(-w,d)];  // ↳ Umlaufende Kontur ohne Meterstufen.
+                if(outline.All(point=>limits.HasPoint(point)))DrawColoredPolygon(outline,tint);  // ↳ Sichtbare Grundrisse benötigen keinen Zuschnitt.
+                else{  // ↳ Begrenzt die Zeichnung auf den Kartenrand.
+                    Vector2[] clip=[limits.Position,new(limits.End.X,limits.Position.Y),limits.End,new(limits.Position.X,limits.End.Y)];  // ↳ Sichtbarer Kartenausschnitt.
+                    foreach(var part in Geometry2D.IntersectPolygons(outline,clip))  // ↳ Zeigt nur den sichtbaren Anteil.
+                        if(part.Length>=3&&Geometry2D.TriangulatePolygon(part).Length>0)DrawColoredPolygon(part,tint);  // ↳ Lässt reine Randkontakte aus.
+                }
                 continue;  // ↳ Wechselt zum nächsten Durchlauf
             }  // ↳ Ende von Bedingung b.Angled
             if(b.Kind!="path")Fill(new(box.Position+Vector2.One,box.Size),new("384526"));  // ↳ Ruft Fill auf, falls b.Kind!="path"
@@ -121,12 +165,36 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             DrawArc(focus,radius,0,Mathf.Tau,40,Milk,2.2f,true);  // ↳ Ruft DrawArc auf
             DrawLine(focus,focus+Vector2.Up.Rotated(Mathf.DegToRad(View.Heading))*radius,Ochre,1.7f,true);  // ↳ Ruft DrawLine auf
         }  // ↳ Ende von Bedingung limits.Grow(-radius).HasPoint…
+        var entrance=P(hall.Door.X+.5,hall.Door.Z+.5);  // ↳ Die Markierung sitzt am tatsächlichen Eingang, nie am Marktstand im Dorf.
+        var safe=limits.Grow(-13);  // ↳ Das Symbol bleibt beim Zoomen vollständig klickbar.
+        var direction=entrance-r.GetCenter();  // ↳ Auch ein Ziel außerhalb des Ausschnitts weist in die richtige Richtung.
+        float factor=Math.Max(1f,Math.Max(Math.Abs(direction.X)/(safe.Size.X*.5f),Math.Abs(direction.Y)/(safe.Size.Y*.5f)));  // ↳ Den Strahl bis zum sicheren Rand kürzen.
+        var badge=r.GetCenter()+direction/factor;  // ↳ Am Rand schneidet die Richtungslinie das Symbol.
+        var target=new Rect2(badge-new Vector2(12,12),new Vector2(24,24));  // ↳ Der übrige Kartenausschnitt bleibt frei anklickbar.
+        DrawCircle(badge,11,Ochre,true,-1,true);Sign("shop",badge.X,badge.Y,17,Pine);  // ↳ Der Einkaufswagen ist unabhängig von der Farbe lesbar.
+        if(factor>1){  // ↳ Ein kleiner Pfeil markiert den Weg aus dem sichtbaren Ausschnitt.
+            var d=direction.Normalized();var winglet=d.Orthogonal()*4;  // ↳ Zwei Flanken entlang der Zielrichtung.
+            DrawColoredPolygon(Three(badge+d*14,badge+d*9-winglet,badge+d*9+winglet),Ochre);  // ↳ Kein vorgetäuschter Standort am Kartenrand.
+        }  // ↳ Ende der Richtungsanzeige.
         Frame(r,Hot(r)?Milk:Edge,10,2);  // ↳ Ruft Frame auf
-        hits.Add((r,()=>{  // ↳ Ergänzt (r,()=>{ var pos=atlas.HasPoint… in hits
-            var pos=atlas.HasPoint(GetLocalMousePosition())&&!HasCursor?  // ↳ Initialisiert pos mit je nach atlas.HasPoint… entweder centre+(GetLocalM… oder centre
-                centre+(GetLocalMousePosition()-atlas.GetCenter())*(span/atlas.Size.X):centre;  // ↳ Verknüpft die Teilausdrücke mit +
+        MarketBadge=ScreenRect(target);  // ↳ Das Symbol bleibt Teil der einzigen Kartenfläche.
+        hits.Add((r,()=>{  // ↳ Ein Klick hat genau ein Ziel, auch mit skalierter Oberfläche.
+            if(MarketBadge.HasPoint(hitPoint)){View.ShelfView(hall.Entrance);return;}  // ↳ Nur die Kamera zum wirklichen Eingang bewegen.
+            var pos=atlas.HasPoint(hitPoint)?centre+(hitPoint-atlas.GetCenter())*(span/atlas.Size.X):centre;  // ↳ Restliche Karte an der angeklickten Stelle zentrieren.
             View.Focus(new(pos.X,0,pos.Y),Math.Min(View.Distance,28));  // ↳ Ruft View.Focus auf
         },"Minikarte"));  // ↳ Ende von anonyme Funktion
-        hints.Add((atlas,"Minikarte",true,"Klick zum Ort. Mausrad ändert den Maßstab, „Karte“ wechselt die Ebene."));  // ↳ Ergänzt (atlas,"Minikarte",true,"Klick… in hints
+        hints.Add((atlas,"Minikarte",true,"Klick zum Ort. Mausrad zoomt. Der Einkaufswagen zeigt den Fachmarkt."));  // ↳ Ergänzt (atlas,"Minikarte",true,"Klick… in hints
+        hints.Add((MarketBadge,"Fachmarkt auf Karte",true,"Fachmarkt zeigen · Keine Fahrt und kein Kauf."));  // ↳ Die Markthalle bleibt von der Ortsansicht unterscheidbar.
     }  // ↳ Ende von Mini
 }  // ↳ Ende von Hud
+
+public partial class Main
+{
+    IEnumerable<int> MarketMapChecks(){  // ↳ Startet aus dem Dorf mit geschlossenem Bedienfenster.
+        var cash=V.F.Money;var here=V.Player.At;  // ↳ Der reine Kamerasprung darf keinen Beschaffungsweg beginnen.
+        Must(Ui.Click(Ui.MarketBadge.GetCenter()),"Minikarte am Fachmarktsymbol anklicken");yield return 0;  // ↳ Das Ziel muss auch außerhalb der kleinen Karte erreichbar sein.
+        var door=WorldView.Grid(V.Hall.Entrance);  // ↳ Der echte Innenzugang folgt dem Startwert.
+        Must(Math.Abs(World.Target.X-door.X)<.001f&&Math.Abs(World.Target.Z-door.Z)<.001f&&!V.Busy&&V.Player.At==here&&V.F.Money==cash,"Karte führt ohne Lauf oder Kauf in den Fachmarkt");  // ↳ Kein Sprung zum Dorfstand.
+        GD.Print("OK MARKTKARTE · Eingang auf der Minikarte, Kamera ohne Wegauftrag und ohne Buchung");  // ↳ Trennt den Kartennachweis vom Ladenbesuch.
+    }  // ↳ Ende der Kartenprobe.
+}

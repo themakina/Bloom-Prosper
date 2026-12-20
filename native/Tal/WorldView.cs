@@ -182,13 +182,15 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
     }  // ↳ Ende von HitVolume
     // Pick the closest building face or trunk, even when the pointer is over the roof.
     public Cell? Pick(Valley v,Vector2 cursor)=>Pick(v,cursor,out _);  // ↳ Pick liefert Pick(v,cursor,out _)
-    internal Cell? Pick(Valley v,Vector2 cursor,out float distance,bool bedsOnly=false){  // ↳ Definiert Pick mit Rückgabetyp Cell?
+    internal Cell? Pick(Valley v,Vector2 cursor,out float distance,bool bedsOnly=false)=>  // ↳ Vorhandene Flächen- und Sichtprüfungen behalten ihren Zellbezug.
+        Pick(v,cursor,out distance,out _,bedsOnly);  // ↳ Nur die Objektauswahl benötigt die zusätzliche Identität.
+    internal Cell? Pick(Valley v,Vector2 cursor,out float distance,out Site? selected,bool bedsOnly=false){  // ↳ Behält das tatsächlich getroffene Objekt auch in gemeinsam berührten Zellen.
         var origin=Eye.ProjectRayOrigin(cursor);var dir=Eye.ProjectRayNormal(cursor);  // ↳ Initialisiert origin mit Eye.ProjectRayOrigin(cursor)
         float closest=Ground(cursor) is {} p?origin.DistanceTo(p):float.PositiveInfinity;  // ↳ Initialisiert closest mit je nach Ground(cursor) is {} p entweder origin.DistanceTo… oder float.PositiveInf…
-        Cell? hit=null;  // ↳ Initialisiert hit mit null
-        void Consider(Aabb box,Cell at){  // ↳ Definiert die lokale Funktion Consider
-            if(HitVolume(box,origin,dir,ref closest))hit=at;  // ↳ Setzt hit auf at, falls HitVolume(box,origin,dir,ref closest)
-        }  // ↳ Ende von Consider
+        Cell? hit=null;Site? nearest=null;  // ↳ Bodenpunkt und getroffener Gegenstand bleiben voneinander unabhängig.
+        void Consider(Aabb box,Site site){  // ↳ Nur ein näherer Körper darf die bisherige Auswahl ersetzen.
+            if(HitVolume(box,origin,dir,ref closest)){hit=site.At;nearest=site;}  // ↳ Die räumliche Prüfung entscheidet statt der Reihenfolge im Hof.
+        }
         foreach(var b in v.S.Sites){  // ↳ Verarbeitet jedes b aus v.S.Sites
             // A low camera can see a whole row of boards above the ground
             // behind it. Keep the actual metre cell for rectangle selection.
@@ -198,7 +200,7 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
                     float t=(y-origin.Y)/dir.Y;  // ↳ Initialisiert t mit (y-origin.Y)/dir.Y
                     var at=origin+dir*t;  // ↳ Initialisiert at mit origin+dir*t
                     if(t>0&&t<closest&&shape.Contains(at.X,at.Z)){  // ↳ Führt den Zweig aus, wenn t>0&&t<closest&&shape.Contains(at.X,at.Z…
-                        closest=t;hit=new Cell(Mathf.FloorToInt(at.X),Mathf.FloorToInt(at.Z));  // ↳ Setzt closest auf t
+                        closest=t;nearest=b;hit=new Cell(Mathf.FloorToInt(at.X),Mathf.FloorToInt(at.Z));  // ↳ Setzt closest auf t
                     }  // ↳ Ende von Bedingung t>0&&t<closest&&shape.Contains…
                 }  // ↳ Ende von Bedingung dir.Y<-.00001f
                 continue;  // ↳ Wechselt zum nächsten Durchlauf
@@ -207,13 +209,27 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
                 var frame=new Aabb(new(b.At.X,Rise((float)b.X,(float)b.Z),b.At.Z),  // ↳ Initialisiert frame mit ein neues Objekt vom Typ Aabb
                     new(b.W,Architecture.FieldLift+Architecture.BoardTop,b.D));  // ↳ Übergibt new(b.W,Architecture.FieldLift…
                 if(HitVolume(frame,origin,dir,ref closest)){  // ↳ Führt den Zweig aus, wenn HitVolume(frame,origin,dir,ref closest)
-                    var point=origin+dir*closest;  // ↳ Initialisiert point mit origin+dir*closest
+                    nearest=b;var point=origin+dir*closest;  // ↳ Initialisiert point mit origin+dir*closest
                     hit=new Cell(Math.Clamp(Mathf.FloorToInt(point.X),b.At.X,b.At.X+b.W-1),  // ↳ Setzt hit auf ein neues Objekt vom Typ Cell
                                  Math.Clamp(Mathf.FloorToInt(point.Z),b.At.Z,b.At.Z+b.D-1));  // ↳ Übergibt Math.Clamp(Mathf.FloorToInt(point.Z),b.At…
                 }  // ↳ Ende von Bedingung HitVolume(frame,origin,dir,ref…
                 continue;  // ↳ Wechselt zum nächsten Durchlauf
             }  // ↳ Ende von Bedingung b.Raised
-            if(bedsOnly||!b.Solid)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls bedsOnly||!b.Solid
+            if(bedsOnly||!b.Solid)continue;  // ↳ Wege und leere Beetflächen bleiben durchsichtig.
+            if(b.Fence is {} fence){  // ↳ Nur die gezeichneten Streben und Pfosten lassen sich treffen.
+                var piece=FenceTrace.For(fence)[b.At];  // ↳ Dasselbe Teilstück wie beim Modellaufbau.
+                float floor=Rise((float)b.X,(float)b.Z);  // ↳ Die Bauprüfung verlangt eine ebene Standfläche.
+                foreach(var post in piece.Posts)Consider(new Aabb(new(post.X-.074f,floor,post.Y-.074f),new(.148f,1.128f,.148f)),b);  // ↳ Erfasst Pfosten bis zur Kappe.
+                foreach(var rail in piece.Spans){
+                    var delta=rail.B-rail.A;  // ↳ Transformiert den Sichtstrahl in die Richtung des Riegels.
+                    var axis=new Basis(Vector3.Up,Mathf.Atan2(delta.Y,delta.X));
+                    var local=axis*(origin-new Vector3(rail.A.X,floor,rail.A.Y));  // ↳ Die lokale X-Achse beginnt am Anfang der Strebe.
+                    var size=new Vector3(delta.Length(),.108f,.066f);
+                    if(HitVolume(new Aabb(new(0,.335f,-.033f),size),local,axis*dir,ref closest)){hit=b.At;nearest=b;}  // ↳ Unterer Querriegel.
+                    if(HitVolume(new Aabb(new(0,.796f,-.033f),size),local,axis*dir,ref closest)){hit=b.At;nearest=b;}  // ↳ Oberer Querriegel.
+                }
+                continue;
+            }  // ↳ Wechselt zum nächsten Durchlauf, falls bedsOnly||!b.Solid
             float height=b.Kind switch{"pond" or "lake"=>.36f,"terrace"=>2.53f,"hut"=>4.5f,"inn"=>7.8f,"house"=>6.2f,"well"=>2.5f,"stand" or "market"=>2.8f,"shed"=>3.1f,  // ↳ Initialisiert height mit den passenden Fall für b.Kind
                 "coop"=>2.7f,"kitchen"=>3.95f,"wood"=>5,"apple"=>1+(v.Fruit(b.Id)?.Stage??0),"fence"=>1.1f,"lamp"=>3.2f,_=>2.8f};  // ↳ Für "coop" gilt 2.7f
             if(view.TryGetValue(b.Id,out var shown)&&shown.model is MeshInstance3D shell)  // ↳ Setzt height auf shell.GetAabb().End.Y, falls view.TryGetValue(b.Id,out var shown…
@@ -225,9 +241,9 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
                 origin=inverse*(origin-OnGround(Locate(b)));dir=inverse*dir;  // ↳ Setzt origin auf inverse*(origin-OnGround(Locate(b)))
                 var corner=new Vector3(-b.Width*.5f,0,-b.Depth*.5f);  // ↳ Initialisiert corner mit ein neues Objekt vom Typ Vector3
                 if(b.Kind=="coop"){  // ↳ Führt den Zweig aus, wenn b.Kind=="coop"
-                    Consider(new Aabb(corner,new(b.Width,height,1.9f)),b.At);height=.95f;  // ↳ Ruft Consider auf
+                    Consider(new Aabb(corner,new(b.Width,height,1.9f)),b);height=.95f;  // ↳ Ruft Consider auf
                 }  // ↳ Ende von Bedingung b.Kind=="coop"
-                Consider(new Aabb(corner,new(b.Width,height,b.Depth)),b.At);  // ↳ Ruft Consider auf
+                Consider(new Aabb(corner,new(b.Width,height,b.Depth)),b);  // ↳ Ruft Consider auf
                 origin=oldOrigin;dir=oldDirection;continue;  // ↳ Setzt origin auf oldOrigin
             }  // ↳ Ende von Bedingung b.Angled
             var box=new Aabb(new(b.At.X,Rise((float)b.X,(float)b.Z),b.At.Z),new(b.W,height,b.D));  // ↳ Initialisiert box mit ein neues Objekt vom Typ Aabb
@@ -235,17 +251,17 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
                 // Only the rear house blocks a high ray. Leave the space over the run open.
                 var half=b.Dir%2==0?new Vector3(b.W,2.7f,1.9f):new Vector3(1.9f,2.7f,b.D);  // ↳ Initialisiert half mit je nach b.Dir%2==0 entweder new Vector3(b.W,2… oder new Vector3(1.9f…
                 var rear=box.Position+new Vector3(b.Dir==1?b.W-half.X:0,0,b.Dir==2?b.D-half.Z:0);  // ↳ Initialisiert rear mit box.Position+new Vector3(b.Dir==1?b.W-half…
-                Consider(new Aabb(rear,half),b.At);  // ↳ Ruft Consider auf
+                Consider(new Aabb(rear,half),b);  // ↳ Ruft Consider auf
                 box.Size=new(b.W,.95f,b.D);  // ↳ Setzt box.Size auf eine neue Instanz mit (b.W,.95f,b.D)
             }  // ↳ Ende von Bedingung b.Kind=="coop"
-            Consider(box,b.At);  // ↳ Ruft Consider auf
+            Consider(box,b);  // ↳ Ruft Consider auf
         }  // ↳ Ende von Schleife über v.S.Sites
-        distance=closest;  // ↳ Setzt distance auf closest
+        selected=nearest;distance=closest;  // ↳ Setzt distance auf closest
         return hit;  // ↳ Liefert hit
     }  // ↳ Ende von Pick
     static readonly (int dx,int dz)[] LaneOffsets=[(0,-1),(1,0),(0,1),(-1,0),(1,-1),(1,1),(-1,1),(-1,-1)];  // ↳ Initialisiert LaneOffsets mit [(0,-1),(1,0),(0,1),(-1,0),(1,-1),(1,1),…
     static int LinkMask(Site site, Dictionary<Cell,string> lanes){  // ↳ Definiert LinkMask mit Rückgabetyp int
-        if(site.Kind is not ("path" or "fence"))return 0;  // ↳ Liefert 0, falls site.Kind is not ("path" or "fence")
+        if(site.Fence!=null||site.Kind is not ("path" or "fence"))return 0;  // ↳ Liefert 0, falls site.Kind is not ("path" or "fence")
         int mask=0;  // ↳ Initialisiert mask mit 0
         for(int i=0;i<LaneOffsets.Length;i++){  // ↳ Wiederholt den Schritt, solange i<LaneOffsets.Length
             var (dx,dz)=LaneOffsets[i];  // ↳ Setzt var (dx,dz) auf LaneOffsets[i]
@@ -283,7 +299,7 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
             foreach(var c in site.Cells())bedSurface[c]=site;  // ↳ Verarbeitet jedes c aus site.Cells()
             if(site.Kind=="glass")bedSurface.TryAdd(site.Door,site);  // ↳ Ruft bedSurface.TryAdd auf, falls site.Kind=="glass"
         }  // ↳ Ende von Bedingung site.Grows
-        var lanes=sites.Where(b=>b.Kind is "path" or "fence").ToDictionary(b=>b.At,b=>b.Kind);  // ↳ Initialisiert lanes mit sites.Where(b=>b.Kind is "path" or "fence"…
+        var lanes=sites.Where(b=>b.Fence==null&&b.Kind is ("path" or "fence")).ToDictionary(b=>b.At,b=>b.Kind);  // ↳ Initialisiert lanes mit sites.Where(b=>b.Kind is "path" or "fence"…
         SquareMeshes(v,lanes);  // ↳ Ruft SquareMeshes auf
         var ids=sites.Select(x=>x.Id).ToHashSet();  // ↳ Initialisiert ids mit sites.Select(x=>x.Id).ToHashSet()
         foreach(int id in view.Keys.Where(k=>!ids.Contains(k)).ToArray()){view[id].model.QueueFree();view.Remove(id);topsoils.Remove(id);RemovePlant(id);}  // ↳ Verarbeitet jedes id aus view.Keys.Where(k=>!ids.Contains(k))…
@@ -308,7 +324,7 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
             int stems=0;  // ↳ Nur eine aufgestellte Vase hat sichtbare Stiele.
             var flowers=b.Kind=="terrace"?v.TableFlowers(b.Id,out stems):null;  // ↳ Der Kern bestimmt Art und frische Restmenge.
             var shape=new ModelShape(b.At,b.Dir,b.Skew,b.Pivot,b.Extension,b.ExtraRows,b.Pavers,  // ↳ Verwendet Zellwerte und Zentimeter direkt.
-                b.Arc,b.Raised,mask,b.Form?.Slice,b.Form?.Area);  // ↳ Friert auch die gemeinsame Beetkante für den nächsten Vergleich ein.
+                b.Arc??b.Fence,b.Raised,mask,b.Form?.Slice,b.Form?.Area);  // ↳ Friert auch die gemeinsame Beetkante für den nächsten Vergleich ein.
             var growth=new ModelGrowth(bed?.Crop,bed?.Density,stage,bed?.Weed,b.Kind is "wood" or "apple" or "pot"?v.F.Season:0,  // ↳ Nur saisonabhängige Pflanzen wechseln das Modell zur Jahreszeit.
                 b.Cultivar,orchard?.Stage,orchard?.Fruit,rings,cut);  // ↳ Nimmt die aktuellen Baumwerte vor dem nächsten Wachstum auf.
             int compost=b.Kind=="hut"&&v.Bin is {} binState?binState.Ready?3:binState.Running?2:1:0;  // ↳ Unterscheidet fehlenden, leeren, laufenden und fertigen Kompost.
@@ -323,6 +339,7 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
                 details=":"+string.Join(',',shop.Shelves.Select(p=>v.OnShelf(p.Key)));  // ↳ Liest alle sichtbaren Regalbestände in ihrer bisherigen Reihenfolge.
                 if(shop.Order is {} o)details+=":"+ (o.Total()-o.Delivered-o.OnBoard);  // ↳ Ergänzt die noch nicht abgeholte Menge.
             }  // ↳ Ende von Bedingung b.Kind=="market"&&v.S.Retail is…
+            if(b.Kind=="market")details+=":ort:"+v.S.Village;  // ↳ Der bestätigte Ortsname gehört auch ohne Regalwechsel zum sichtbaren Schild.
             char arm=markedPlots.GetValueOrDefault(b.Id);  // ↳ Initialisiert arm mit markedPlots.GetValueOrDefault(b.Id)
             var key=new ModelState(shape,growth,stock,b.Id==sale?.Id?sale.K:"",compost,b.Kind=="pond"&&v.PoolAt(b.Id)?.Reeds==true,  // ↳ Aktualisiert auch Ware und Schilf bei gleichem Standort.
                 b.Kind=="hut"?v.S.Finish:null,ChairSurface.For(b),flowers,stems,arm,details);  // ↳ Die kurzfristige Farbvorschau bleibt getrennt vom bezahlten Anstrich.
@@ -402,6 +419,7 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
     }  // ↳ Ende von Refresh
     internal int Impressions=>windMap.Impressions;  // ↳ Impressions liefert windMap.Impressions
     public void Display(Valley v,float dt,bool paused){  // ↳ Definiert die Aktion Display
+        ShowQuarter(v);  // ↳ Das erste Bild und ein Zuzug erweitern das Viertel, sonst bleibt die Geometrie unverändert.
         if(seen!=v.Revision)Refresh(v);  // ↳ Ruft Refresh mit v auf, falls seen!=v.Revision
         if(!paused){clock+=dt;GrowShoots();}  // ↳ Führt den Zweig aus, wenn !paused
         MoveHatch(v);  // ↳ Ruft MoveHatch mit v auf
@@ -422,7 +440,8 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
         sparrows.Show(life.Quality,v.F.Season,v.F.Weather,colour,clock);  // ↳ Ruft sparrows.Show auf
         weather.Fly(paused?0:dt,v.F.Weather,v.F.Season,colour);  // ↳ Ruft weather.Fly auf
         Architecture.CottageDaylight(colour);  // ↳ Ruft Architecture.CottageDaylight mit colour auf
-        centre.ShowHall(v,Eye.Position,Look,colour,dt,people[0]);  // ↳ Ruft centre.ShowHall auf
+        bool walkers=ShowQuarterPeople(v,dt,paused);  // ↳ Fußgänger vor dem Eingang zusammen mit dem Viertel darstellen
+        centre.ShowHall(v,Eye.Position,Look,colour,dt,people[0],walkers,paused);  // ↳ Türsensor und Kassenanzeige auch ohne eigenen Wagen bedienen
         foreach(var (id,lights) in interiors)  // ↳ Setzt Display fort
             lights.Set(id==0?!v.Sleeping:v.WindowsLit(v.S.People[id]),colour,lightQuality);  // ↳ Ruft lights.Set auf
         foreach(var pool in v.Waters.Pools){  // ↳ Verarbeitet jedes pool aus v.Waters.Pools

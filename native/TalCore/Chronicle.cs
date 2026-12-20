@@ -408,7 +408,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         int span=4*F.Options.Length;  // ↳ Initialisiert span mit 4*F.Options.Length
         int Year(int day)=>Chronicle.YearOf(F,day);  // ↳ Definiert die lokale Funktion Year
         List<ChronicleLine> lines=[new(book.Since,Year(book.Since),"Hof",book.Since==1?"Hof gegründet":"Hofchronik begonnen",  // ↳ Initialisiert lines mit [new(book.Since,Year(book.Since),"Hof"…
-            book.Since==1?$"{S.Name} beginnt in {S.Village} mit einem Landhaus, einem Brunnen und sechs Saatportionen.":  // ↳ Übergibt book.Since==1?$"{S.Name} beginnt in {S…
+            book.Since==1?$"{S.Name} beginnt in {FoundingVillage} mit einem Landhaus, einem Brunnen und sechs Saatportionen.":  // ↳ Der historische Gründungsort folgt keiner späteren Umbenennung.
             "Frühere Tage sind so weit eingetragen, wie Hofbuch und Belege sie noch nachweisen.",0)];  // ↳ Ergänzt den Wert für lines
         foreach(var p in book.Years)lines.Add(new(p.Year*span,p.Year,"Jahresseite",$"Jahr {p.Year} abgeschlossen",PageText(p),0));  // ↳ Verarbeitet jedes p aus book.Years
         foreach(var (key,m) in book.Records.OrderBy(e=>e.Value.Day).ThenBy(e=>e.Key,StringComparer.Ordinal))  // ↳ Setzt ChronicleLines fort

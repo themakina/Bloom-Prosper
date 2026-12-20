@@ -133,6 +133,7 @@
 010.01|objects|Kein Modellauftrag|–
 010.02|objects|Kein Modellauftrag|–
 011.01|space|Kein Modellauftrag|–
+011.02|space|Kein Modellauftrag|–
 013.01|space|Kein Modellauftrag|–
 015.01|space|Kein Modellauftrag|–
 017.01|objects|Kein Modellauftrag|–
@@ -204,7 +205,7 @@
 046.04|ecology|Indirekter Bezug|–
 046.05|ecology|Indirekter Bezug|–
 046.06|ecology|Indirekter Bezug|–
-046.07|ecology|Geplant|–
+046.07|ecology|Indirekter Bezug|–
 047.01|population|Kein Modellauftrag|–
 048.01|recycling|Kein Modellauftrag|–
 048.02|recycling|Geplant|–
@@ -341,6 +342,7 @@
 138.02|interaction|Kein Modellauftrag|–
 139.01|interaction|Kein Modellauftrag|–
 006.01|engine|Kein Modellauftrag|–
+006.02|engine|Kein Modellauftrag|–
 021.06|engine|Kein Modellauftrag|–
 021.07|engine|Kein Modellauftrag|–
 101.05|experience|Kein Modellauftrag|–
@@ -411,6 +413,7 @@
 017.04|interaction|Geplant|–
 025.13|workforce|Geplant|–
 106.02|space|Kein Modellauftrag|–
+106.03|space|Kein Modellauftrag|–
 024.07|priority|Kein Modellauftrag|–
 025.12|workforce|Geplant|–
 079.01|automation|Kein Modellauftrag|–
@@ -424,6 +427,7 @@
 066.07|market|Kein Modellauftrag|–
 066.08|market|Kein Modellauftrag|–
 081.04|market|Geplant|–
+081.05|intelligence|Technische Anbindung|–
 066.09|households|Kein Modellauftrag|–
 066.10|market|Kein Modellauftrag|–
 065.24|market|Kein Modellauftrag|–
@@ -450,6 +454,7 @@
 036.01|botany|Kein Modellauftrag|–
 013.02|space|Geplant|–
 013.03|space|Geplant|–
+013.04|space|Kein Modellauftrag|–
 014.01|objects|Geplant|–
 014.02|objects|Geplant|–
 015.02|space|Geplant|–
@@ -462,6 +467,7 @@
 016.03|objects|Geplant|–
 016.04|objects|Geplant|–
 016.05|objects|Geplant|–
+016.06|objects|Kein Modellauftrag|–
 017.05|objects|Geplant|–
 017.06|objects|Geplant|–
 018.01|objects|Geplant|–
@@ -809,6 +815,8 @@
 107.01|experience|Geplant|–
 067.03|market|Geplant|–
 058.12|households|Geplant|–
+058.13|households|Indirekter Bezug|–
+058.14|creative|Technische Anbindung|–
 067.04|market|Geplant|–
 035.54|lifecycle|Geplant|–
 073.02|production|Geplant|–

@@ -178,7 +178,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             T($"{a.Alone} Früchte   ·   +{a.Bonus} bei Fremdbestäubung   ·   {a.Keep} Tage haltbar",664,469,724,18,Ink);  // ↳ Ruft T auf
             T(a.Donor?"Spendet Pollen für andere passende Sorten im Umkreis von 8 m.":"Braucht eine andere Sorte für den Bonus. Kein Pollenspender.",664,504,723,17,Fade);  // ↳ Ruft T auf
             Button(663,539,371,49,"Pflanzort wählen   ·   "+Euro.Show(a.Price),()=>{  // ↳ Bietet „Sorte planen“ als Aktion an
-                App.SwitchTool("build");App.Plan="apple";App.Sapling=card.Id;App.RefreshSite();  // ↳ Ruft App.SwitchTool mit "build" auf
+                App.StartBuilding("apple");App.Sapling=card.Id;App.RefreshSite();  // ↳ Startet die Planung mit der für das Objekt passenden Platzierung.
             },true,control:"Sorte planen");  // ↳ Ende von anonyme Funktion
             Button(1047,539,353,49,"Alle Obstrezepte",()=>{atlasQuery="Obstverarbeitung";availableOnly=true;groupIndex=Array.IndexOf(categories,"rezept");});  // ↳ Bietet „Alle Obstrezepte“ als Aktion an
         }else if(card.Category=="sort"&&card.Links.FirstOrDefault(Flora.Names.ContainsKey) is {} plant){  // ↳ Zeigt Sorten ohne eigenes Anbauprofil als reine Katalogeinträge.
@@ -207,7 +207,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             Button(663,538,356,49,b.Vessel.Name+"   ·   "+b.Empty+" im Regal",()=>FocusProduct(card.Pack,true));  // ↳ Ruft Button auf
             var stove=V.By(fromStove)??S.Sites.Find(x=>x.Kind=="kitchen"&&x.Owner==0);  // ↳ Initialisiert stove mit V.By(fromStove) oder ersatzweise S.Sites.Find(x=>x…
             Button(1034,538,364,49,stove==null?"Küche planen":"An der Küche ansehen",()=>{  // ↳ Ruft Button auf
-                if(stove==null){App.SwitchTool("build");App.Plan="kitchen";App.RefreshSite();return;}  // ↳ Führt den Zweig aus, wenn stove==null
+                if(stove==null){App.StartBuilding("kitchen");App.RefreshSite();return;}  // ↳ Startet die Planung mit der für das Objekt passenden Platzierung.
                 applePage=Array.IndexOf(Db.Recipes.Keys.ToArray(),card.Key)/2;BackToStove(stove.Id);  // ↳ Setzt applePage auf Array.IndexOf(Db.Recipes.Keys.ToArray()…
             },false);  // ↳ Ende von anonyme Funktion
         }else if(card.Machine is {} m){  // ↳ Ende von Bedingung card.Cooking is {} c
@@ -239,7 +239,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             }  // ↳ Ende von Bedingung card.Key=="apple"
             Button(1108,548,290,43,"Handel öffnen",()=>App.Open("shop"),true);  // ↳ Bietet „Handel öffnen“ als Aktion an
         }else if(card.Playable&&Spec.Buildable.Contains(card.Key)&&card.Category is "bau" or "dekor" or "netz"){  // ↳ Ende von Bedingung card.Category=="ware"&&Valley…
-            Button(663,505,389,51,"Standort planen",()=>{App.SwitchTool("build");App.Plan=card.Key;App.Bays=App.DepthRows=1;App.Sapling=null;App.RefreshSite();},true);  // ↳ Bietet „Standort planen“ als Aktion an
+            Button(663,505,389,51,"Standort planen",()=>{App.StartBuilding(card.Key);App.Bays=App.DepthRows=1;App.Sapling=null;App.RefreshSite();},true);  // ↳ Startet die Planung mit der für das Objekt passenden Platzierung.
         }else{  // ↳ Ende von Bedingung card.Playable&&Spec.Buildable…
             T(card.Playable?"Im Spiel verfügbar":"Katalogstudie",663,439,722,20,Green,false,true);  // ↳ Ruft T auf
             Hint(card.Playable?"Öffne die Verknüpfungen für verwandte Waren, Anbau oder Handel.":"Dieser Eintrag beschreibt einen Ausbauvorschlag. Er verändert weder deinen Bestand noch die laufende Simulation.",663,484,704,Fade);  // ↳ Ruft Hint auf

@@ -2,11 +2,11 @@
 
 [Startseite](../../README.md) · [Schritt für Schritt zum ersten Verkauf](../../WEITENTAL.md) · [Spielumfang A–Z](../../SPIELUMFANG.md)
 
-Die Spieltipps gelten für [Windows 1.4.0.0](https://github.com/themakina/Bloom-Prosper/releases/latest). Wähle dein Ziel in der Tabelle oder springe zu den [weiteren Spielhilfen](#weitere-spielhilfen).
+Die Spieltipps gelten für [Windows 1.4.0.0](https://github.com/themakina/Bloom-Prosper/releases/latest). Hinweise mit **In Entwicklung** beschreiben Änderungen, die im Windows-Paket noch fehlen. Wähle dein Ziel in der Tabelle oder springe zu den [weiteren Spielhilfen](#weitere-spielhilfen).
 
 | Dein Ziel | Direkt zum Thema |
 | --- | --- |
-| Erst einmal umsehen | [Rundgang im Schaugarten](#den-sommergarten-erkunden) · [Kamera](#bedienung-und-kamera) · [Ton und Musik](#ton-und-musik) |
+| Erst einmal umsehen | [Marktviertel in Entwicklung](#das-marktviertel-erkunden) · [Rundgang im Schaugarten](#den-sommergarten-erkunden) · [Kamera](#bedienung-und-kamera) · [Ton und Musik](#ton-und-musik) |
 | Den Garten pflegen | [Beetarten](#welches-beet-passt-zu-meinem-hof) · [Pflanzen und Wasser](#pflanzen-und-wasser) · [Eigene Sorten](#wie-züchte-ich-eine-eigene-sorte) · [Sorten im Hofatlas](#welche-sorten-kann-ich-anbauen) · [Trockenperioden](#was-tun-wenn-es-lange-nicht-regnet) · [Dauerregen](#was-tun-wenn-es-tagelang-regnet) · [Spätfrost](#was-tun-bei-frost-im-frühling) · [Hitze](#was-tun-bei-hitze-im-sommer) · [Starkregen und Hagel](#was-tun-bei-starkregen-und-hagel) · [Obst und Küche](#obstwiese-und-einkochküche) |
 | Tiere halten | [Hühner](#hühner-versorgen) · [Stallarbeit abgeben](#stallarbeit-abgeben) · [Angeln und Fischzucht](#angeln-und-fische-züchten) |
 | Den Hof ausbauen | [Beete und Wege](#beete-und-wege-gestalten) · [Gebäude](#bauen-und-material-einkaufen) · [Gelände](#gelände-verändern) |
@@ -22,6 +22,20 @@ Die Spieltipps gelten für [Windows 1.4.0.0](https://github.com/themakina/Bloom-
 - Unter **Bloom Intelligence → Lokales Modell** stellst du bei **Verbindung** die Kennung und den Port ein. Wähle **Leistung und Test**, um das Geräteprofil zu prüfen.
 - Mit **F6** startest du die Tastaturbedienung. **Tab** wechselt das Ziel. **Eingabe** oder **Leertaste** öffnen einen Reiter. **Esc** löst zunächst den Tastaturfokus.
 
+## Das Marktviertel erkunden
+
+> **In Entwicklung** · Diese Möglichkeiten kommen nach der Windows-Version 1.4.0.0.
+>
+> **Eine Welt wiederfinden** · Wähle auf einem freien Speicherplatz **Neues Spiel**. Gib bei **Welt-Seed** eine Zahl von 0 bis 4294967295 oder einen Text ein. „Frühlingswiese“ ergibt zum Beispiel **1683439629**. Notiere dir die angezeigte Zahl, um mit demselben Grundriss neu zu beginnen. **Neu würfeln** behält deinen Namen und deine Figur bei. Für deinen bisherigen Fortschritt lädst du den gespeicherten Hof.
+>
+> **Den Fachmarkt finden** · Klicke auf den Einkaufswagen in der Minikarte. Die Kamera springt zum Eingang. Deine Figur bleibt stehen und du kaufst nichts. Unter **Karte → Ortsentwicklung** oder über die Hofsuche findest du das Wohnviertel neben dem Markt.
+>
+> **Zuzug steuern** · Unter **Wachstum** bestimmst du mit **Wohnplätze** die Obergrenze von 0 bis 16 Häusern, einschließlich der vorhandenen Häuser. Stehen dort sechs Häuser und du erlaubst acht, bleibt Platz für zwei weitere. Wähle **Ausweisung bestätigen**. Ein bestätigter **Baustopp** beendet eine laufende Serie. Alle Häuser bleiben stehen.
+>
+> Ist Platz frei, entsteht nach drei Tagesabschlüssen in Folge mit mindestens 50 Punkten Nachfrage ein Haus. Vier verschiedene aktive Beetkulturen und ein Obstbaum ergeben bereits 50 Punkte. Sinkt die Nachfrage an einem Abend darunter, beginnt die Serie von vorn. Unter **Wachstum** siehst du die bezahlten Hofkäufe der vier Dorfhaushalte. Bei gleichbleibender Anziehung nennt das Spiel den noch nötigen Betrag für heute. Bei drei aktiven Kulturen ohne weitere Attraktivität und 3,79 € Hofkäufen fehlen 21 Cent. Eine ausstehende Lieferung zählt erst, wenn der Haushalt bezahlt hat.
+>
+> **Die Nachbarn besuchen** · Öffne **Bewohner** und wähle **Haus zeigen**. Ist die Person unterwegs, führt dich **Standort zeigen** zu ihr. Die Nachbarn aus dem Viertel stöbern an den Regalen und gehen wieder nach Hause. Im Fachmarkt kaufen weiterhin die vier Haushalte aus dem Ortskern.
+
 ## Den Sommergarten erkunden
 
 Mit **F2 → Schaugarten testen** öffnest du die Auswahl der freien Speicherplätze. Wähle zum Beispiel **Auf Platz 1**, wenn dieser Platz frei ist. Du kannst den Hof ganz normal weiterspielen.
@@ -31,6 +45,10 @@ Mit **F2 → Schaugarten testen** öffnest du die Auswahl der freien Speicherpl�
 3. **An der Regenstation** · Die blaue Säule zeigt den Vorrat in der Tonne. Öffne mit **V** das Bewässerungsprogramm. So kannst du entscheiden, welche Arbeit du der Station überlässt.
 
 [Eigene Terrasse bauen](#eine-terrasse-anlegen) · [Wann muss ich trotz Regen gießen?](#wann-muss-ich-trotz-regen-gießen)
+
+> **In Entwicklung** · Im [Pflanzenrat mit lokaler KI](#lokales-sprachmodell-einrichten) kannst du Fragen zu deinem Beet stellen. Das Fenster öffnet sich erst nach Freigabe und erfolgreicher Modellprüfung. Im Windows-Download 1.4.0.0 ist es auch ohne Modell verfügbar.
+>
+> **Ohne Modell gießen** · Vergleiche unter **Wasser** die Bodenfeuchte. Öffne am Beet **Standort** und **Pflanzenverlauf**, um Licht, Belastungen und Pflege nachzusehen. Unter **Gießen → Exakt bis Bedarf** bekommt das Beet die fehlende Menge. Für eine Teilgabe wähle **Liter je Beet**, gib zum Beispiel **0,25** ein und prüfe vor dem Klick aufs Beet die Vorschau. Jäten, Düngen, Pflanzenpflege und Ernte bleiben direkt am Beet möglich.
 
 Am Morgen nach dem Regen steht die Tomate unter Glas trocken. Klicke über dem Gewächshaus auf **Prüfen**. Die Wiese hat 75 % Feuchte, die Tomate 25 %. Das Dach hält den Regen ab. Bis zur Mindestfeuchte von 60 % fehlen ihr 3,5 l.
 
@@ -120,7 +138,7 @@ Im **Schaugarten** kannst du beide Bauarten nebeneinander ansehen. Die Wahl der 
 
 ### Wie lege ich ein rundes oder frei geformtes Beet an?
 
-Für ein zusammenhängendes Beet wähle unter **Beete** eine Form. Die Vorschau zeigt Größe und Fläche. Die Punkte rasten im Meterabstand ein. Eine angeschnittene Zelle bleibt für den Bau anderer Objekte reserviert.
+Für ein zusammenhängendes Beet wähle unter **Beete** eine der drei Formen aus der Tabelle. Die Vorschau zeigt Größe und Fläche. Die Punkte rasten im Meterabstand ein. Eine angeschnittene Zelle bleibt für den Bau anderer Objekte reserviert.
 
 | Form | Bedienung |
 | --- | --- |
@@ -128,7 +146,7 @@ Für ein zusammenhängendes Beet wähle unter **Beete** eine Form. Die Vorschau 
 | **Dreieck** | Ziehe von der Spitzenseite zur Grundseite. Mit **R** oder **+90°** drehst du den Entwurf. |
 | **Freiform** | Setze mindestens drei Ecken. Die letzte Kante schließt sich automatisch. Ziehe Ecken, nutze das Plus an einer Kante oder entferne eine Ecke mit **Entf**. Die Kanten dürfen sich nicht kreuzen. |
 
-Für ein L setze sechs Ecken. Lass auf der Innenseite genug freie Meter für deinen [Weg](#welcher-weg-passt-zu-meinem-hof). Wähle **Ebenerdig** oder **Hochbeet** und bestätige mit **Beete anlegen**. Für mehrere Standardbeete wähle **Rechteck**, **Umriss** oder **Punkte**. Mit **Gruppen** setzt du einzelne Beete von 2 × 2 m. Ein erneuter Klick nimmt den Stempel zurück. Der [Pinsel](#wie-male-ich-ein-beet-oder-eine-mähspur) ist beim Öffnen vorausgewählt und folgt deinem Strich.
+Für ein L setze sechs Ecken. Lass auf der Innenseite genug freie Meter für deinen [Weg](#welcher-weg-passt-zu-meinem-hof). Wähle **Ebenerdig** oder **Hochbeet** und bestätige mit **Beete anlegen**. In **Windows 1.4.0.0** wähle für mehrere Standardbeete **Rechteck**, **Umriss** oder **Punkte**. Mit **Gruppen** setzt du einzelne Beete von 2 × 2 m. Ein erneuter Klick nimmt den Stempel zurück. Der [Pinsel](#wie-male-ich-ein-beet-oder-eine-mähspur) ist beim Öffnen vorausgewählt und folgt deinem Strich.
 
 ### Wie pflanze ich mehrere Kulturen in ein Beet?
 
@@ -153,9 +171,9 @@ Eine trockene Fläche speichert 2,5 l je m². Ein bereits feuchter Boden braucht
 
 Klicke auf reifen **Schnittlauch**, **Lavendel** oder **Pfefferminze** und wähle **Zurückschneiden**. Das Schnittgut zählt als Ernte. Versorge das Beet weiter, damit die Pflanze aus den Wurzeln erneut austreibt. Das geht auch beim letzten regulären Erntedurchgang. Die normale Aktion **Ernten** räumt die Kultur nach dem letzten Durchgang. Über **Kultur entfernen → Ja, entfernen** räumst du auch unreife Pflanzen ohne Ernte und ohne Saatgutrückgabe. Das Beet bleibt bestehen.
 
-Öffne **Mehr → Rasen mähen** oder suche die Aktion mit **L**. Der **Pinsel** ist sofort aktiv. Ziehe über deine eigene Wiese mit hohem Gras und lass die Taste zwischen getrennten Strichen los. Das Gras dazwischen bleibt stehen. Übermalen erhält die Markierung. Mit **Umschalt** oder dem **Radierer** nimmst du sie zurück. Erst **Jetzt mähen** oder **Eingabe** startet den gemalten Auftrag. Beete und fremde Grundstücke bleiben geschützt. [Breite, Rücknahme und Blühsaum](#wie-male-ich-ein-beet-oder-eine-mähspur)
+Öffne **Mehr → Rasen mähen** oder suche die Aktion mit **L**. Der **Pinsel** ist sofort aktiv. Ziehe über die freie eigene Wiese und lass die Taste zwischen getrennten Strichen los. Auch bei kurzem Gras kann eine Stelle mit vielen Blüten oder jungem Gehölz in den Schnitt fallen. Unter **Karte → Ebenen → Vegetation → Standort** siehst du die Werte für Höhe, Blüten und Gehölze. Das Gras dazwischen bleibt stehen. Übermalen erhält die Markierung. Mit **Umschalt** oder dem **Radierer** nimmst du sie zurück. Erst **Jetzt mähen** oder **Eingabe** startet den gemalten Auftrag. Beete und fremde Grundstücke bleiben geschützt. [Breite, Rücknahme und Blühsaum](#wie-male-ich-ein-beet-oder-eine-mähspur)
 
-Für einen einzelnen Quadratmeter wähle die kleinste Pinselspitze. Mit **Rechteck** startet die Mahd gleich beim Loslassen. Die Figur arbeitet in Bahnen mit bis zu neun Quadratmetern pro Halt. Nach einem Stopp bleiben fertige Abschnitte kurz. Das Schnittgut bleibt als Mulch liegen. Lässt du einen Streifen mit Blüten neben den Beeten stehen, hilft das der [Bestäubung](#wie-helfe-ich-den-wildbienen).
+Für einen einzelnen Quadratmeter wähle die kleinste Pinselspitze. Mit **Rechteck** startet die Mahd gleich beim Loslassen. Die Figur arbeitet in Bahnen mit bis zu neun Quadratmetern pro Halt. Nach einem Stopp bleiben fertige Abschnitte kurz. Der Schnitt kürzt das Gras, entfernt den jungen Gehölzaufwuchs und verringert die Blüten. Das Schnittgut bleibt als Mulch liegen. Lässt du einen Streifen mit Blüten neben den Beeten stehen, hilft das der [Bestäubung](#wie-helfe-ich-den-wildbienen).
 
 ### Welche Pflanzdichte passt zum Beet?
 
@@ -169,6 +187,36 @@ Im Menü **Saatgut** wählst du für eine der **30 Beetkulturen** den Pflanzabst
 | **Einzelexemplar** | 1 Portion | Auf dieser Fläche wächst eine einzelne Pflanze mit geringerem Bedarf und einer Ertragseinheit. |
 
 Bei einer anderen Beetgröße rechnet das Spiel Plätze, Ertrag und Saatbedarf auf die Fläche um. Für jede Teilfläche einer Mischkultur brauchst du ganze Saatportionen. Prüfe die Vorschau, bevor du den Auftrag erteilst.
+
+> **In Entwicklung · Pflanzabstände vergleichen**
+>
+> Öffne **Saatgut → Wirkung**. Klicke zum Vergleichen auf ein eigenes, leeres Beet. Ohne gewähltes Beet gelten 4 m². Vergleiche die Zahl der Pflanzen, die nötigen Saatportionen und den Grundertrag. Prüfe auch die nötige Bodenfeuchte und den Güteabzug. Klicke ein Muster an, um den täglichen Bedarf an Stickstoff, Phosphor und Kalium und das Unkrautrisiko zu sehen, wenn diese Spielregeln aktiv sind.
+>
+> Wähle **Weit**, **Normal** oder **Eng**. Mit **Für alle Kulturen** merkst du dir das Reihenmuster für neue Aussaaten in deinem Oberflächenprofil. Bestehende Ausnahmen bleiben erhalten. Mit **Für diese Kultur** kannst du zum Beispiel nur die Tomaten weiter auseinander pflanzen. **Vorgabe erben** löscht die Ausnahme. **Einzelexemplar** und **Punktsaat** lassen die Vorgaben unverändert.
+>
+> **Einzelne Pflanzen direkt setzen**
+>
+> Öffne **Saatgut → Radieschen → Punktsaat** und klicke für jede Pflanze einmal in ein eigenes, leeres Freilandbeet. Alle Punkte gehören ins selbe Beet. Halte mindestens 4 cm Abstand zum Rand. Stehen zwei Punkte zu nah, zeigt dir das Spiel den nötigen Abstand. In einem [frei gemalten Beet](#wie-male-ich-ein-beet-oder-eine-mähspur) kannst du zwei Radieschen in den oberen Bogen eines S setzen und eines in den unteren.
+>
+> **Zwei Kulturen im selben Umriss**
+>
+> Bleibe in **Einzeln**. Setze zum Beispiel Radieschen im oberen Bogen eines S. Wähle oben im Saatfenster die zweite Kultur und klicke in den unteren Bogen. A und B zeigen, welcher Punkt wohin gehört. Die Vorschau sucht eine gerade Trennlinie an einer vollen Metergrenze. Beide Bereiche brauchen je mindestens 0,50 m² und einen erreichbaren Zugang. Zu eng verschachtelte Punkte bleiben gesperrt. Du kannst die zuletzt gewählten Stellen korrigieren.
+>
+> Prüfe den Saatbedarf beider Arten und bestätige mit **Punkte säen**. Die beiden Bereiche bleiben Teil eines Beets. Jeder hat seine eigene Pflege und Reife. **Anzahl** gilt für eine einzige Kultur.
+>
+> **Pflege an ausgewählten Stellen**
+>
+> Öffne **Gießen**, **Düngen**, **Jäten** oder **Ernten** und klicke **Punkte wählen**. Markiere die benötigten Beetbereiche. Erneutes Anklicken entfernt den Bereich. Mit **Strg + Z** entfernst du den zuletzt gesetzten Punkt. Die Arbeit gilt für den ganzen markierten Bereich. **Auswahl prüfen** öffnet die Morgenrunde mit Verbrauch, Zeit und Weg. Hier gilt beim Gießen der Bedarf des Beets mit Rücklage. Einen festen Literwert gibst du direkt an der Gießkanne ein.
+>
+> Mit **Arbeiten → Punkte wählen** bearbeitest du die Auswahl erneut. Prüfe bei knapper Wassermenge die Teilmenge vor dem Start der Runde.
+>
+> **Eine Anzahl verteilen**
+>
+> Wähle **Anzahl** bei der Pflanzdichte oder in der **Punktsaat**. Die Zahl deiner bisherigen Punkte wird übernommen. **Wenn du die Menge änderst, werden die bisherigen Punkte gelöscht.** Klicke das gewünschte Beet an, falls es noch nicht ausgewählt ist. Stelle die Menge per Regler oder Zahlenfeld ein und klicke **Verteilen**. Änderst du die Menge, verteile die Pflanzen erneut.
+>
+> Mit **Einzeln** behältst du die Verteilung und kannst sie korrigieren. Halte **Umschalt** gedrückt und klicke einen nummerierten Punkt an, um ihn zu entfernen. Klicke dann an die neue Stelle. **Punkt zurück** entfernt den letzten Punkt. **Abbrechen** oder **Esc** verwirft den Entwurf. Prüfe die Pflanzenzahl und die Saatportionen. Erst **Punkte säen** reserviert die Saat. Deine Figur sät selbst und verbraucht die Portionen am Beet.
+>
+> **Wie viel Saat brauche ich?** Du kannst mit einer Pflanze beginnen. Die höchste Zahl entspricht der Belegung bei **Normal**. Auf 8 m² sind das bis zu 32 Radieschen. Die ersten 16 brauchen zusammen eine Portion, ab der 17. Pflanze brauchst du zwei. Drei Radieschen liefern ohne Schäden eine Ertragseinheit, 32 liefern zwei. Die nötige Bodenfeuchte bleibt gleich. Unter **Hofbuch → Beetvergleich** kannst du den Saatverbrauch der beiden Beete vergleichen.
 
 **Das Pflanzenbuch** · Wähle **Saatgut → Pflanzenbuch**. Suche „Mangold“, merke ihn zum Vergleich und öffne „Rote Bete“. Ändere das Pflanzmuster und wechsle zu **Kosten und Erlös**. Das Buch berücksichtigt Kosten, Güte und die heute voraussichtlich erzielbaren Preise. Über **Alle anzeigen** findest du auch die reinen Nachschlageeinträge.
 
@@ -236,20 +284,46 @@ Das Zuchtbuch fasst 240 Linien. Verbrauchte Linien ohne Namen trägt es von selb
 
 ### Wie male ich ein Beet oder eine Mähspur?
 
-Öffne **Beete** oder **Mehr → Rasen mähen**. Du hast sofort einen Pinsel in der Hand.
+**Windows 1.4.0.0** · Öffne **Beete** oder **Mehr → Rasen mähen**. Beide Pinsel markieren ganze Quadratmeter.
 
 1. Halte die linke Maustaste und zeichne ein L. Hebe ab und male mit etwas Abstand einen zweiten Strich. Die Lücke bleibt frei. Beim Übermalen bleibt die Markierung bestehen.
 2. **Strg + Mausrad** macht die Spitze schmaler oder breiter. Du kannst auch im Beetfenster die **Breite** wählen oder beim Mähen **−** und **+** drücken. Die fünf Größen reichen von 1 bis 9 m.
 3. Halte **Umschalt** oder wähle **Radierer**, um nur die Markierung zu entfernen. **Strg + Z** nimmt den letzten Strich zurück, **Strg + Y** stellt ihn wieder her. Lass die Taste auf der Wiese los. Bei einem Abbruch über einem Fenster bleiben die übrigen Striche erhalten.
 4. Prüfe die Fläche und bestätige mit **Beete anlegen** oder **Jetzt mähen**. Auch **Enter** startet den Auftrag. Die Figur arbeitet die Fläche ab. Beim Mähen mit **Rechteck** beginnt die Arbeit sofort nach dem Loslassen.
 
-**Ein Beet oder mehrere?** Verbundene Striche ergeben eine bepflanzbare Fläche mit abgerundeten Außenkanten. Inseln bleiben getrennt. Rund um ein ausgespartes Loch entstehen mehrere Beete, die du einzeln bepflanzt. Die kleinste Einheit ist ein Wiesenmeter. Für einzelne 2 × 2 m große Beete wähle **Gruppen**.
+**Ein Beet oder mehrere?** Verbundene Striche ergeben eine bepflanzbare Fläche mit abgerundeten Außenkanten. Inseln bleiben getrennt. Rund um ein ausgespartes Loch entstehen mehrere Beete, die du einzeln bepflanzt. Beim normalen Pinsel ist die kleinste Einheit ein Quadratmeter. Für einzelne 2 × 2 m große Beete wähle **Gruppen**.
 
 **Warum bleibt eine Stelle rot?** Auch ein Eingang oder ein bereits geplanter Platz kann im Weg sein. Radiere die Überschneidung aus. Bei einem gesperrten Beet startet der ganze gemalte Auftrag erst nach der Korrektur.
 
-**Wie behalte ich Blüten?** Aktiviere beim Mähen **Blühsaum**. Gold zeigt, wo ein Meter Wiese um deine Beete stehen bleibt. Der Saum schützt vorhandene Blüten. Er pflanzt keine neuen. Für einen schmalen Pfad durch diesen Streifen schalte die Option aus und male die Spur selbst.
+**Wie behalte ich Blüten?** Schalte beim Mähpinsel **Blühsaum** ein. Gold markiert die Stellen deiner Spur, die direkt neben einem eigenen Beet liegen, auch diagonal an den Ecken. Dieser eine Meter Wiese bleibt stehen. Der Saum erhält vorhandene Blüten und schafft keine neuen. Liegt die ganze Spur im Saum, male weiter außen oder schalte den Schutz aus. Beim **Rechteck** gibt es diesen Schutz nicht.
 
-Für runde Beete wählst du **Oval**. Mit **Gruppen** legst du mehrere Standardbeete an.
+> **In Entwicklung · Einzelformen und Beetgruppen**
+>
+> Öffne **Beete → Einzelformen → Pinsel**. **Frei** ist vorausgewählt. Über **Bauen → Gelände → Erde malen** erreichst du denselben Pinsel. Du zeichnest bepflanzbare Erde, die Geländehöhe bleibt gleich.
+>
+> Stelle für **Malen** oder **Radierer** die Breite ein. Für **10, 20, 30, 60, 100, 200 oder 300 cm** genügt ein Klick. Mit dem Zahlenfeld oder **Strg + Mausrad** kannst du die Breite in Schritten von 1 cm ändern.
+>
+> - **Malen** · Ein Klick setzt einen Kreis. Ziehen malt eine Spur mit runden Enden. Wo sich Striche überlappen, zählt die Fläche nur einmal. Schließt du mit dem Pinsel einen Ring, füllt sich die Mitte automatisch. Das klappt auch über mehrere Striche hinweg. **Rückgängig** entfernt den letzten Strich samt Füllung.
+> - **Kontur** · Zeichne den Rand in einem Zug. Beim Loslassen schließt sich der Umriss und füllt sich. Vermeide Kreuzungen und ziehe die Kontur vollständig auf der Wiese.
+> - **Radierer** · Schneide eine Bucht vom Rand her aus. Ein Loch mitten im Beet ist gesperrt. Mit **Rückgängig** holst du den vorigen Rand zurück.
+>
+> **Eine Sichel aus zwei Klicks** · Wähle **Malen** mit 300 cm und klicke einmal auf eine freie Stelle. Stelle den **Radierer** auf 270 cm und klicke etwa 1,20 m rechts der Kreismitte. Die beiden Spitzen bleiben stehen. So entstehen rund 4 m² Beetfläche ohne vorgegebene Form. Du kannst direkt **Beete anlegen** wählen. **Vormerken** brauchst du nur, wenn du den Entwurf später weiterbearbeiten möchtest.
+>
+> Die Vorschau misst die Fläche innerhalb des gezeichneten Rands. Jede getrennte Insel braucht mindestens **0,50 m²**. Zwei Inseln dürfen keinen Bodenmeter gemeinsam belegen. Halte die Fläche auf eigenem Land und lass Eingänge frei. Der freie Entwurf fasst 2.048 Randpunkte je Insel und insgesamt 4.096 Punkte einschließlich der Trenner. Die Handarbeit kostet 0 €. Nach Abschluss kannst du säen.
+>
+> Unter **Einzelformen** findest du auch **Oval**, **Dreieck** und **Freiform**. Im zweiten Reiter **Beetgruppe** planst du Beete von je 2 × 2 m. Ziehe ein **Rechteck**, setze einzelne **Stempel**, zeichne einen **Umriss** oder lege die Ecken mit **Punkte** fest. Ein erneuter Klick nimmt einen Stempel zurück.
+>
+> **In Entwicklung · Wann hilft ein Raster?**
+>
+> Bei leerem Entwurf wechselst du unter **Pinsel** zwischen **Frei**, **10 cm** und **1 m**. Mit **1 m** malst du wie in Windows 1.4.0.0. Für ein feineres Raster wähle **10 cm**.
+>
+> Wähle eine Breite von **10, 30 oder 50 cm**. Probiere zuerst die 10-cm-Spitze aus. Halte die linke Maustaste gedrückt und fülle fünf Reihen mit je zehn Pixeln. Ein Pixel misst 10 × 10 cm. Die 50 Pixel ergeben genau die Mindestfläche von **0,50 m²** für ein Beet. Überschreitest du die Grenze von 4.096 Pixeln pro Entwurf, entfällt der letzte Strich.
+>
+> Jede Insel braucht diese Mindestfläche. Verbinde die Pixel an den Kanten und fülle Löcher aus. Berühren zwei Inseln denselben Quadratmeter, verbinde sie oder lasse mehr Abstand. Für ein zweites Beet bleibt der ganze Quadratmeter gesperrt, auch wenn du darin nur ein Pixel des ersten Beets markierst. Prüfe den Umriss und wähle **Beete anlegen**.
+>
+> **In Entwicklung · Über ein Fenster hinweg malen**
+>
+> Beim Malen mit dem Beetpinsel und beim Mähen kannst du die linke Maustaste über einem Fenster gedrückt halten. Male auf der anderen Seite weiter und lass auf der Wiese los. Beide Teile bleiben markiert, die Lücke unter dem Fenster bleibt frei. Lässt du über dem Fenster los, entfällt nur der laufende Strich. Beim Mähen bleibt die kleinste Einheit ein Quadratmeter.
 
 ### Wie kann ich eine einzelne Pflanze versetzen?
 
@@ -273,6 +347,16 @@ Wähle unter **Vegetation → Bestand** eine Pflanze und öffne **Versetzen**. D
 Stehen die Pflanzen eng und fehlen Nährstoffe, wachsen sie langsamer. Versetze eine der beiden oder versorge das Beet mit Kompost. Bei ausreichender Versorgung und bei ausgeschalteter Nährstoffregel hat die Überschneidung keine Folgen. Bei mehreren Nachbarn zählt pro Pflanze die stärkste Überschneidung.
 
 **Wann kommen die nächsten Hülsen?** Bei Erbsen und Buschbohnen zeigt **Bestand** die Wachstumsphase und die nächste Ernte. Nach dem ersten Pflücken verschwinden die reifen Hülsen. Lass die Pflanzen stehen und gieße bei Bedarf. Der neue Austrieb bleibt am gewählten Platz. Nach der zweiten Ernte ist das Beet wieder frei.
+
+> **In Entwicklung · Blüten auf der Wiese**
+>
+> Wildblumen stehen in lockeren Gruppen zwischen dem Gras. Nach dem Mähen verschwinden die Blüten auf den geschnittenen Feldern. Sie können mit dem Bewuchs zurückkehren. Mit dem **Blühsaum** lässt du einen Streifen am Beet stehen. Die Markierung schützt nur die betroffenen Felder deiner Pinselspur.
+>
+> **Löwenzahn finden und pflücken**
+>
+> Öffne **Karte → Ebenen → Vegetation → Standort** und wähle **Bewuchs**. Goldene Punkte zeigen Löwenzahn auf deiner freien Wiese. Fahre mit der Maus über einen Punkt, prüfe den Namen und klicke das Feld an. Wähle **Löwenzahn pflücken**, wenn deine Figur hungrig ist und der Weg frei ist. Die Figur geht zur Pflanze und isst die jungen Blätter dort als Wildsalat. Das senkt den Hunger um bis zu fünf Punkte. Es entsteht kein Vorrat.
+>
+> Auch das Mähen entfernt Löwenzahn. Spare die Stelle mit dem Radierer aus, wenn du später pflücken willst. Nach einem Schnitt müssen Gras und Blüten erst nachwachsen. Im Winter und bei Schneefall findest du keinen Löwenzahn.
 
 ### Wie helfe ich den Wildbienen?
 
@@ -543,13 +627,13 @@ Du spielst auf **einem zusammenhängenden Hof**. Mit **G** oder **K → Hof erwe
 
 Wähle vor dem Anlegen die [Beetart](#welches-beet-passt-zu-meinem-hof). Mit **Vormerken** speicherst du sie zusammen mit dem Grundriss.
 
-**Beete → Punkte** · Setze Ecken auf der Wiese. Ziehe einen Punkt zum Versetzen oder klicke auf ein Plus, um eine Kante zu teilen. Mit Entf entfernst du den markierten Punkt. Strg + Z und Strg + Y gehen jeweils einen Schritt zurück oder vor. Unter **Bauen** findest du denselben Modus für Wege und Zäune.
+**Beete → Punkte** in Windows 1.4.0.0 · Setze Ecken auf der Wiese. Ziehe einen Punkt zum Versetzen oder klicke auf ein Plus, um eine Kante zu teilen. Mit Entf entfernst du den markierten Punkt. Strg + Z und Strg + Y gehen jeweils einen Schritt zurück oder vor. Unter **Bauen** findest du denselben Modus für Wege und Zäune.
 
 **Deine erste Skizze** · Setze mit **Punkte** die vier Ecken eines Rechtecks von 6 × 4 m auf einer freien, ebenen Stelle. Wähle „Metergenau“. Es passen sechs Beete hinein. Ziehst du die rechte untere Ecke 2 m nach links, bleiben 20 m² Umriss und vier ganze Beete mit zusammen 16 m². Mit „Vormerken“ sicherst du den Plan. Erst „Beete anlegen“ schickt deine Figur los. Saatgut wählst du anschließend separat.
 
 - **Gärten zeichnen.** Unter **Beete** ist der [Pinsel](#wie-male-ich-ein-beet-oder-eine-mähspur) vorausgewählt. Rote Stellen sperren den gemalten Auftrag, bis du die Überschneidungen entfernst. Bei **Rechteck** oder **Umriss** siehst du dagegen, welche Standardbeete Platz finden und welche Stellen ausgelassen werden. Prüfe Beet- und Reihenlücken. Mit **Metergenau** setzt du die erste Ecke auch zwischen die üblichen Rasterpositionen. Nach **Beete anlegen** arbeitet die Figur die Reihe ab.
 
-- **Wege und Zäune.** Bei einer Kurve zunächst von Anfang bis Ende ziehen, loslassen, den Bogen mit der Maus formen und klicken. Bereits vorhandene Anschlüsse bleiben bei der Abrechnung frei. Wähle Breite und Belag und prüfe den Gesamtpreis vor „Strecke bauen“. Mit Strg + Z nimmst du im Werkzeug die letzte unveränderte Strecke zurück.
+- **Wege und Zäune.** Bei einer Kurve zunächst von Anfang bis Ende ziehen, loslassen, den Bogen mit der Maus formen und klicken. Wähle bei Wegen Breite und Belag. Prüfe den Gesamtpreis vor **Strecke bauen**. Mit Strg + Z nimmst du im Werkzeug die letzte unveränderte Strecke zurück.
 
 ### Welcher Weg passt zu meinem Hof?
 
@@ -582,7 +666,20 @@ Wähle **Bauen → Kiesweg → Gerade** und ziehe mit gedrückter linker Maustas
 
 Für einen neuen Kiesweg von 5 m Länge und 1 m Breite zahlst du 5 €. Mit **Raster** füllt der Weg ganze Meterfelder. Ziehst du waagerecht fünf Meter weit, zählt das Raster das Startfeld und fünf weitere Felder. Dann kostet der Weg 6 €. Wechsle vor dem Kauf zwischen den beiden Varianten und vergleiche die Preise. **Strecke bauen** bestätigt deinen Entwurf.
 
-Für einen Bogen mit gleichbleibendem Radius wähle **Radius**. Mit **Punkte** kannst du weiterhin einzelne Wegstücke auf dem Raster verbinden.
+Für einen Bogen mit gleichbleibendem Radius wähle **Radius**. In Windows 1.4.0.0 folgen **Kurve**, **Freihand**, **Punkte** und Holzzäune dem Meterraster.
+
+> **In Entwicklung · Wege und Zäune frei zeichnen**
+>
+> Wähle **Bauen → Kiesweg** oder **Bauen → Holzzaun**. Entscheide dich vor dem Zeichnen für **Frei** oder **Raster**. Frei setzt die Punkte zentimetergenau. Bei einer offenen Kurve oder Punktfolge musst du die Strecke erst verwerfen oder bauen, bevor du wechselst.
+>
+> - **Gerade** · Ein Klick setzt ein 1 m langes Stück. Mit **R** drehst du es um seine Mitte. Ziehe für eine längere Strecke vom Anfang bis zum Ende.
+> - **Kurve** · Ziehe die Verbindung zwischen den Enden und lass los. Bewege die Maus seitlich, bis die Biegung passt. Ein Klick fixiert den Bogen. Der Zeiger steuert die Biegung, die Strecke muss den Zeiger dabei nicht berühren.
+> - **Freihand** · Halte die linke Maustaste gedrückt und folge dem gewünschten Verlauf. Beim Loslassen siehst du die geglättete Spur.
+> - **Punkte** · Setze die Zwischenpunkte einzeln. Für Freihand und Punkte sind bis zu 512 Punkte je freier Spur möglich. Bei zu engen Knicken vergrößere den Abstand oder verschmälere den Weg.
+>
+> Für neue Wege zählt die Länge entlang der Biegung mal der Breite. Ein 1 m breiter Kiesweg mit 5,88 m Bogenlänge kostet auf freiem Boden 5,88 €. An einer teilweise belegten Stelle kannst du eine Gerade gleicher Breite und gleichen Belags genau am Ende verlängern. Falls sich der Preis dort nicht centgenau aufteilen lässt, zeichne die Strecke in einem Zug.
+>
+> Ein freier Holzzaun kostet **2 € je angefangenem Meter**, im Raster **2 € je neuem Feld**. Halte Türen und Laufwege frei und prüfe die Vorschau. **Strecke bauen** bezahlt und setzt die Strecke. **Vormerken** ist freiwillig. Ohne offenen Entwurf kannst du die letzte unveränderte Strecke mit **Rücknahme** zurücknehmen. Das geht nur am selben Tag und vor dem Neuladen.
 
 ### Wie zeichne ich einen Kreisweg?
 
@@ -647,6 +744,12 @@ Wähle **Bauen → Hofstand** und klicke direkt auf die Wiese. Der Klick legt de
 
 Schuppen, Gewächshaus, Einkochküche, Hühnerstall, Regenstation, Fischteich und Gartenterrasse lassen sich genauso ausrichten. Hofleuchten und Kübel kannst du ebenfalls frei verschieben. Für ihre Drehung stehen Vierteldrehungen zur Wahl. **F1** erklärt die aktuelle Aufgabe. Mit **Esc** kommst du zum Entwurf zurück.
 
+> **In Entwicklung · Frei bauen und Bäume setzen**
+>
+> Bei frei platzierbaren Objekten kannst du mit gedrückter linker Maustaste die Position korrigieren. Lass am gewünschten Mittelpunkt los. Kontrolliere den Zugang vor der Bestätigung. Beim Versetzen einer Vorlage folgt der Mittelpunkt dem Zeiger.
+>
+> Auch **Bauen → Apfelbaum** startet frei. Ziehe den Baum an seinen Platz und wähle **Platzieren**. Für den einfachen Apfelbaum werden die 24 € erst beim Pflanzen fällig. Sorten aus dem Hofatlas haben eigene Preise. Für die Bestäubung zählt der Abstand zwischen den Stämmen, höchstens 8 m.
+
 ### Lohnt sich der Eigenbau?
 
 Für einen Hofstand kostet der sofortige Auftrag 68 €. Wenn du alle Teile neu kaufst, kosten sie zusammen 51,50 €. Du sparst 16,50 € und brauchst 9,4 Spielminuten für die Montage. Dazu kommen Einkauf und Transport. Brauchst du den Stand vor Ladenschluss, kann sich der Auftrag lohnen.
@@ -661,6 +764,10 @@ Für einen Hofstand kostet der sofortige Auftrag 68 €. Wenn du alle Teile neu 
 ## Gelände verändern
 
 Wähle **Bauen → Gelände** oder drücke **T**. Mit Radius null ziehst du ein Rechteck. Wähle 1 bis 5 m für den Pinsel. Stelle Stärke oder Zielhöhe ein. Die Vorschau zeigt die spätere Geländehöhe, die betroffenen Quadratmeter samt Böschung, den Zeitbedarf und die Kosten. Bei „Einebnen“ legt der erste Punkt die Zielhöhe fest. „Glätten“ mildert Übergänge. „Nullhöhe“ setzt nur die gewählte Fläche auf die Ausgangshöhe.
+
+> **In Entwicklung · Gelände frei formen**
+>
+> Wähle einen Radius von 1 bis 5 m und ziehe mit gedrückter linker Maustaste ein L. Die Vorschau folgt der Biegung. Die Höhenpunkte liegen weiterhin einen Meter auseinander. Bei Radius null ziehst du wie gewohnt ein Rechteck. Für bepflanzbare Erde ohne Höhenänderung öffne [**Erde malen**](#wie-male-ich-ein-beet-oder-eine-mähspur).
 
 **Ein erster Versuch** gelingt auf einer freien Fläche von 2 × 2 m. Mit 40 cm Höhe brauchst du einschließlich Böschung 4,8 m³ Erde. Ohne Vorrat kosten 5 m³ insgesamt 20 €. 0,2 m³ bleiben übrig. Wer vorher anderswo Boden abträgt, spart den entsprechenden Zukauf. Bestehende Wege, Eingänge, Brunnen, Bauten, Beete und die Grundstücksgrenze brauchen Abstand.
 
@@ -762,7 +869,7 @@ Unter **Morgenrunde → Heute** siehst du bis zu drei mögliche Schritte. Die Au
 
 **Welches Beet braucht Wasser?** Prüfe im **Hofrat** die Beetnummer. Neben einem dringenden Pflanzenhinweis kann die Wasserhilfe ein anderes trockenes Beet nennen. Ist das erste zum Düngen vergeben und die Kanne frei, kannst du das zweite gießen.
 
-**Wann kann ich wieder gießen?** Ist das Beet vergeben oder die Kanne für ein anderes Beet reserviert, prüfe unter **X → Team → Zuständigkeit** die Aufträge der Person. Warte möglichst auf den Abschluss. Ein Stopp beendet alle ihre offenen Aufträge, verwirft auch übergebene Aussaaten und schaltet die selbstständige Arbeit aus. Öffne anschließend den **Pflanzenrat** erneut und prüfe den Restbedarf. Auch ein Gießvorschlag aus den Regeln wartet auf die freie Kanne. Entscheide dich für Handarbeit oder bestätige den Vorschlag. Nur eine Person kann die Kanne zur selben Zeit nutzen. Bei Blattbefall siehst du vor der Bestätigung, wie stark Insekten und Infektion nach der Pflege zurückgehen. Eine Behandlung kann Befall zurücklassen.
+**Wann kann ich wieder gießen?** Ist das Beet vergeben oder die Kanne für ein anderes Beet reserviert, prüfe unter **X → Team → Zuständigkeit** die Aufträge der Person. Warte möglichst auf den Abschluss. Ein Stopp beendet alle ihre offenen Aufträge, verwirft auch übergebene Aussaaten und schaltet die selbstständige Arbeit aus. Prüfe anschließend mit **Gießen → Exakt bis Bedarf** am Beet den Restbedarf. Auch ein Gießvorschlag aus den Regeln wartet auf die freie Kanne. Entscheide dich für Handarbeit oder bestätige den Vorschlag. Nur eine Person kann die Kanne zur selben Zeit nutzen. Bei Blattbefall siehst du vor der Bestätigung, wie stark Insekten und Infektion nach der Pflege zurückgehen. Eine Behandlung kann Befall zurücklassen.
 
 ### Wenn das Wasser nur für einige Beete reicht
 
@@ -1112,7 +1219,15 @@ Passt ein Vorschlag nicht mehr, etwa weil du das Beet inzwischen gegossen hast, 
 
 ## Lokales Sprachmodell einrichten
 
-Du kannst auch ohne Sprachmodell verhandeln, Ausflüge planen und Pflegewege vergleichen. Dann schlägt das Spiel selbst vor. Wenn du das Modell nutzen möchtest, findest du die Installationsschritte unter [Start und Download](../../native/TalTests/SPIELSTART.txt).
+> **In Entwicklung · Einrichtung im Spiel**
+> Der Windows-Download 1.4.0.0 nutzt weiterhin das [Startskript](../../native/TalTests/SPIELSTART.txt). Für den neuen Zugang öffnest du **Esc → Bloom Intelligence → Lokales Modell → Einrichtung**.
+>
+> 1. **CPU-Profil wählen.** Plane für die Modelldateien etwa 3 GiB für Gemma 4 E2B, rund 7 GiB für Gemma 4 12B oder 32,8 GiB für Qwen4-35B-A3B ein. Lass zusätzlich Platz für den Dienst und das Entpacken. [Wie genau sind diese Werte?](../Entwicklung/KI-Pruefungen.md#platzbedarf-der-modelldateien)
+> 2. **Dateien bereitstellen.** **Einrichten und starten** zeigt den Internethinweis. Erst **Herunterladen und starten** erlaubt den Abruf fehlender Dateien von GitHub und Hugging Face. Hast du die passenden Dateien schon, wähle **Offline starten**. Zum Beenden des vom Spiel gestarteten Dienstes wähle **Dienst beenden**. Für GPU oder Hybrid richtest du weiterhin einen eigenen Server ein.
+> 3. **Verbindung prüfen.** Bei erfolgreicher Einrichtung speichert das Spiel die CPU-Verbindung automatisch. Prüfe unter **Verbindung** die Modellkennung, den Port und die Freigabe für lokale Anfragen. Einen eigenen Dienst trägst du dort selbst ein und wählst **Geräteprofil speichern**.
+> 4. **Pflanzenrat freigeben.** Wähle unter **Bloom Intelligence → Bereiche → Bloom Botany** mindestens den Modus **Analyse** und die Freigabe **Vorschläge**. Öffne den **Pflanzenrat** an einem eigenen bepflanzten Beet. Der lokale Dienst muss die gespeicherte Kennung exakt melden. Bleibt das Fenster geschlossen, prüfe Dienst, Kennung, Port und beide Freigaben. [Deine Beetpflege](#den-sommergarten-erkunden) bleibt auch ohne Modell verfügbar.
+
+Du kannst auch ohne Sprachmodell verhandeln, Ausflüge planen und Pflegewege vergleichen. Das Spiel schlägt dafür passende Handlungen vor.
 
 Im Spiel ist der lokale Dienst anfangs aus. Gleiche nach dem Start des Servers die Kennung und den Port unter **Lokales Modell → Verbindung** ab. Aktiviere **Lokale Anfragen zulassen** und wähle **Geräteprofil speichern**. Unter **Bereiche** bei **Bloom Market**, **Bloom Dynamics** oder **Bloom Botany** die gewünschte Freigabe wählen. Analyse zeigt eine Empfehlung. Entscheidung lässt das Modell eine geprüfte Option wählen. Die Zusage bleibt bei dir. Die Freigabegrenze am Markt gilt für ein einzelnes Gebot.
 
@@ -1122,7 +1237,7 @@ Im Spiel ist der lokale Dienst anfangs aus. Gleiche nach dem Start des Servers d
 
 **Warum antwortet das Modell gerade nicht?** · Nach dem Speichern steht im Reiter **Lokales Modell** die Zeile **Jetzt möglich** oder **Jetzt gesperrt**. Eine Sperre nennt ihre Grenze, zum Beispiel **Arbeitsspeicher knapp** oder **Prozessor ausgelastet**. Dieselbe Begründung steht an einer Anfrage, die das Spiel deshalb selbst beantwortet hat. Bleibt eine Antwort länger aus als das Zeitlimit, gilt der Vorschlag des Spiels. Du verlierst dadurch nichts.
 
-**Welches Modell passt zu meinem Rechner?** · Bei hoher Last kann selbst das kleine Modell die Antwortfrist verpassen. Probiere einen Pflanzenrat aus und prüfe die Rückmeldung unter **Lokales Modell**. Die [Messungen unter Linux](../Entwicklung/KI-Pruefungen.md#acht-bereiche-und-echtes-sprachmodell) liefern eine Orientierung für den CPU-Betrieb.
+**Welches Modell passt zu meinem Rechner?** · Bei hoher Last kann selbst das kleine Modell die Antwortfrist verpassen. Prüfe unter **Lokales Modell → Leistung und Test** zunächst die [sechs Testfragen](#das-lokale-modell-testen). Die [Messungen unter Linux](../Entwicklung/KI-Pruefungen.md#acht-bereiche-und-echtes-sprachmodell) liefern eine Orientierung für den CPU-Betrieb.
 
 **Bei 16 GB Arbeitsspeicher und 6 GB Grafikspeicher** kannst du mit `-Profil Klein` zuerst Gemma 4 E2B auf der CPU testen. So bleibt mehr Arbeitsspeicher für die Spielwelt als beim größeren Modell. Die Automatik berücksichtigt nur den Arbeitsspeicher. Die 6 GB Grafikspeicher teilt sich der Modelldienst im GPU- oder Hybridbetrieb mit der Grafik des Spiels. Dafür brauchst du einen eigenen kompatiblen Server. Die Geschwindigkeit hängt vom Rechner und der Auslastung ab. Für einen zweiten Rechner den Ordner `Lokale-Modelle` neben das passende Startskript kopieren. Mit `.\Start-Modell.ps1 -Profil Klein -Pruefen` prüfst du die Dateien ohne Download. Bei einer neuen Serverversion kann ein neues CPU-Archiv nötig sein. Bereits passende Modellgewichte bleiben verwendbar.
 

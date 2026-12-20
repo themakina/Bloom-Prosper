@@ -14,6 +14,11 @@ public partial class WorldView  // ↳ Definiert die Klasse WorldView
             var local=new Vector3(x-(float)bed.X,0,z-(float)bed.Z);  // ↳ Initialisiert local mit ein neues Objekt vom Typ Vector3
             float baseY=Rise((float)bed.X,(float)bed.Z);  // ↳ Initialisiert baseY mit Rise((float)bed.X,(float)bed.Z)
             if(bed.Form is {} form){  // ↳ Führt den Zweig aus, wenn bed.Form is {} form
+                if(Crops.EarthRim(form,bed.Raised) is {} bank){  // ↳ Auf gezeichneter Erde gibt es keine unsichtbare Brettstufe.
+                    if(!form.Contains(x,z))return terrain;  // ↳ Lässt den Fuß außerhalb direkt auf dem Gras.
+                    float bankY=bank.Height(new(local.X,local.Z),Crops.Variant(valley.S.Seed,bed.At),out _,out _);  // ↳ Nutzt den gleichen Verlauf wie die sichtbare Böschung.
+                    return Math.Max(terrain,baseY+bankY);  // ↳ Verhindert Einsinken am flachen äußeren Übergang.
+                }  // ↳ Ende der freien Flachbeete.
                 float rimDistance=form.DistanceToRim(x,z);  // ↳ Initialisiert rimDistance mit form.DistanceToRim(x,z)
                 if(!form.Contains(x,z)&&rimDistance>.03f)return terrain;  // ↳ Liefert terrain, falls !form.Contains(x,z)&&rimDistance>.03f
                 float height=boards&&rimDistance<.03f?Architecture.BoardTop:  // ↳ Initialisiert height mit je nach boards&&rimDistance<.03f entweder Architecture… oder Crops.GardenHeigh…

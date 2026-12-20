@@ -22,6 +22,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         PollBenchmark();  // ↳ Prüft die Last vor der ersten Anfrage.
     }  // ↳ Ende von StartBenchmark
     void PollBenchmark(){  // ↳ Prüft die Rückgabe ohne auf den Dienst zu warten.
+        PollSetup();  // ↳ Der Start darf auch nach Verlassen der Einstellungen zu Ende laufen.
         if(benchmark is not {} run)return;  // ↳ Außerhalb der Probe entstehen keine Lastabfragen.
         if(!mindOpen||mindTab!=1||draftDevice!=Device){StopBenchmark();return;}  // ↳ Ein Profilwechsel entwertet den Befund.
         if(run.Done||benchmarkStop==null)return;  // ↳ Die Empfehlung bleibt bis zum Wechsel sichtbar.
@@ -37,11 +38,15 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             Hint("Das lokale Modell ist in der Desktopversion verfügbar. Im Browser gelten die klassischen Regeln.",158,345,754,Ink);  // ↳ Verweist auf die lokale Fassung.
             return;  // ↳ Im Browser gibt es keinen Modellzugriff.
         }  // ↳ Ende der Browseransicht.
-        TabButton(158,255,260,46,"Verbindung",()=>{  // ↳ Zeigt Gerätedaten ohne gleichzeitigen Zugriff auf die Testfelder.
-            if(benchmark is {Done:false})StopBenchmark();  // ↳ Keine neue Testfrage im Hintergrund, abgeschlossene Ergebnisse bleiben beim selben Profil erhalten.
-            devicePerformance=false;  // ↳ Ein Seitenwechsel verändert keine Einstellung.
-        },!devicePerformance);  // ↳ Beim Öffnen ist die Freigabe am Gerät direkt erreichbar.
-        TabButton(432,255,260,46,"Leistung und Test",()=>devicePerformance=true,devicePerformance);  // ↳ Die Auswahl allein löst keine Anfrage aus.
+        TabButton(158,255,157,46,"Verbindung",()=>{  // ↳ Manuelle Verbindung für eigene Dienste.
+            if(benchmark is {Done:false})StopBenchmark();  // ↳ Beendet nur den laufenden Leistungstest.
+            CloseSetupPage();devicePerformance=false;  // ↳ Keine ausstehende Bestätigung beim späteren Wiederöffnen.
+        },!devicePerformance&&!setupPage,size:16);  // ↳ Der aktive Reiter folgt der sichtbaren Seite.
+        TabButton(323,255,150,46,"Einrichtung",()=>{  // ↳ Das Öffnen löst weder Installation noch Modellanfrage aus.
+            StopBenchmark();devicePerformance=false;setupPage=true;  // ↳ Der Gerätevorschlag und die Verbindung bleiben getrennt.
+        },setupPage,size:16);  // ↳ Zeigt den gewählten Reiter.
+        TabButton(481,255,211,46,"Leistung und Test",()=>{CloseSetupPage();devicePerformance=true;},devicePerformance,size:16);  // ↳ Keinen Download beim Wechsel zur Messung bestätigen.
+        if(setupPage){SetupPage();return;}  // ↳ Es gibt jeweils nur eine aktive Eingabefläche.
         var e=draftDevice;  // ↳ Auch ungespeicherte Eingaben bleiben beim Wechsel erhalten.
         Box(741,251,699,553,Pine,19);  // ↳ Gemeinsame Fläche für Hinweise, Prüfstand und Speichern.
         if(devicePerformance)DevicePerformance(e);else DeviceConnection(e);  // ↳ Nur die sichtbare Seite meldet aktive Eingabefelder an.
@@ -68,12 +73,71 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Hint("Das Profil gilt für diesen Rechner und alle Höfe. Anfragen gehen nur an 127.0.0.1.",158,710,534,Fade,18,25);  // ↳ Stellt den lokalen Umfang vor dem Speichern klar.
         T("Lokales Modell einrichten",773,302,614,26,Milk,false,true);  // ↳ Erklärt den sicheren Weg von der Einrichtung zur Beratung.
         T("1   Dienst starten",773,363,614,20,Mint);  // ↳ Der Dienst läuft außerhalb des Spiels.
-        Hint("Starte Start-Modell.ps1 aus dem Windows-Paket. Die Modellgewichte beziehst du separat.",773,401,614,Sub,18,24);  // ↳ Die Einrichtung installiert kein Modell.
+        Hint("Unter „Einrichtung“ kannst du das Modell installieren. Der erste Download braucht Internet.",773,401,614,Sub,18,24);  // ↳ Die Einrichtung installiert kein Modell.
         T("2   Verbindung speichern",773,464,614,20,Mint);  // ↳ Trennt die Freigabe des Geräts von derjenigen des Hofs.
         Hint("Prüfe Modellname und Port. Erlaube lokale Anfragen und speichere das Geräteprofil.",773,501,614,Sub,18,24);  // ↳ Beschreibt die Eingaben auf der linken Seite.
         T("3   Bereiche freigeben",773,565,614,20,Mint);  // ↳ Die Module bleiben in der Hand des Spielers.
         Hint("Wähle unter „Bereiche“ Modus und Freigabe. Unter „Leistung und Test“ kannst du die Antwortzeit prüfen.",773,599,614,Sub,18,24);  // ↳ Verweist auf die getrennten Wege zur Hofentscheidung und zum freiwilligen Test.
     }  // ↳ Ende der Verbindungseinstellungen.
+    readonly ModelSetup setup=new();  // ↳ Ein eigener Dienst je laufendem Spiel, unabhängig vom geladenen Hof.
+    static readonly string[] setupNames=["gemma-4-e2b-it","gemma-4-12b-it","qwen4-35b-a3b"];  // ↳ Nur die festgelegten Paketkennungen gelangen an die Einrichtung.
+    static readonly string[] setupTitles=["Gemma 4 E2B IT","Gemma 4 12B IT","Qwen4-35B-A3B"];  // ↳ Lesbare Bezeichnungen passend zur Profilauswahl.
+    static readonly string[] setupSizes=["ca. 3 GiB","ca. 7 GiB","ca. 32,8 GiB"];  // ↳ Modellgewichte ohne Serverarchiv und Arbeitsordner.
+    bool setupPage;  // ↳ Die Einrichtung ersetzt weder die manuelle Verbindung noch den Leistungstest.
+    int setupChoice=-1;  // ↳ Die erste Anzeige übernimmt ein gespeichertes Paket oder das kleine Einstiegsprofil.
+    ModelEndpoint? setupConfirm,setupRequest;  // ↳ Bestätigung und laufender Start sind an eine konkrete Profilkopie gebunden.
+    string setupNote="",lastSetup="";  // ↳ Nur Zustandswechsel erfordern eine neue Anzeige.
+    void CloseSetupPage(){setupPage=false;setupConfirm=null;setupChoice=-1;}  // ↳ Ein nicht bestätigter Download verfällt beim Verlassen.
+    public override void _ExitTree(){setup.Dispose();}  // ↳ Beendet beim Spielende ausschließlich den selbst gestarteten Rechnerdienst.
+    void PollSetup(){  // ↳ Den Spielablauf während des Downloads nicht anhalten.
+        if(setupRequest is {} requested&&!setup.Busy){  // ↳ Eine fehlgeschlagene Installation verändert die bisherige Verbindung nicht.
+            setupRequest=null;  // ↳ Eine Rückmeldung höchstens einmal speichern.
+            if(setup.Ready&&setup.Endpoint==requested){  // ↳ Nur das bestätigte und lokal nachgewiesene Profil übernehmen.
+                var old=Device;var draft=draftDevice;  // ↳ Abweichende manuelle Entwürfe müssen nach der Speicherung editierbar bleiben.
+                draftDevice=requested;SaveDevice();  // ↳ Dieselbe lokale Gerätesicherung wie bei einer manuellen Verbindung verwenden.
+                if(draft!=old)draftDevice=draft;  // ↳ Eine parallele Bearbeitung nicht verwerfen.
+                setupNote=Device==requested?"Verbindung gespeichert. Wähle die Freigabe unter „Bereiche“.":deviceStatus;  // ↳ Erteilt keine neuen Fachrechte.
+            }  // ↳ Ende der Profilübernahme.
+            QueueRedraw();  // ↳ Aktualisiert auch die Kopfzeile mit der gespeicherten Freigabe.
+        }  // ↳ Ende der einmaligen Abholung.
+        if(setupPage&&lastSetup!=setup.Status){lastSetup=setup.Status;QueueRedraw();}  // ↳ Nur lokale Statusmeldungen anzeigen.
+    }  // ↳ Ende der Startabfrage.
+    void SetupPage(){  // ↳ Startet ausschließlich eine lokale CPU-Installation nach Wahl des Spielers.
+        if(setupChoice<0)setupChoice=Math.Max(0,Array.IndexOf(setupNames,setup.Endpoint?.Name??(Device.Enabled?Device.Name:"")));  // ↳ Bei der ersten Einrichtung das kleinste Modell vorauswählen.
+        var next=Device with{Enabled=true,Name=setupNames[setupChoice],Profile=InferenceProfile.Cpu};  // ↳ Behält Port, Zeitgrenze und Reserven bei.
+        bool pending=setupConfirm==next,active=setup.Busy||setup.Ready||setup.Owned||setupRequest!=null;  // ↳ Eine zweite Installation darf die laufende nicht verdrängen.
+        bool supported=OperatingSystem.IsWindows()&&!OS.HasFeature("editor");  // ↳ Die automatische Einrichtung benötigt das exportierte Windows-Paket.
+        void Start(bool download){  // ↳ Startbefehle nie aus freien Eingaben bilden.
+            if(!supported||App.Testing||setup.Busy||setup.Ready||setup.Owned||setupRequest!=null||download&&setupConfirm!=next||next.Name!=setupNames[setupChoice])return;  // ↳ Nur eine aktuell bestätigte Profilauswahl zulassen.
+            setupConfirm=null;setupNote="";  // ↳ Bei einem Fehler muss ein neuer Download wieder bewusst gewählt werden.
+            if(setup.Start(next,download))setupRequest=next;  // ↳ Erst nach lokaler Bestätigung als Geräteprofil speichern.
+            QueueRedraw();  // ↳ Status sofort statt eines weiteren Startknopfes anzeigen.
+        }  // ↳ Ende der lokalen Startanforderung.
+        T("Modell für die CPU",158,349,534,22,Ink,false,true);  // ↳ Für GPU und Hybrid bleibt die manuelle Verbindung erhalten.
+        if(active)T(setup.Endpoint?.Name??next.Name,158,410,534,20,Green);  // ↳ Keine irreführende Profilwahl während des Starts.
+        else Choice("model.setup",158,381,534,setupTitles,setupChoice,i=>{setupChoice=i;setupConfirm=null;setupNote="";},"Paket auswählen. Bei einer Änderung erneut bestätigen.");  // ↳ Keine stillschweigende Größenänderung nach Zustimmung.
+        T($"Modellgröße   ·   {setupSizes[setupChoice]}",158,474,534,20,Green,false,true);  // ↳ Downloadgröße vor dem Start sichtbar machen.
+        Hint("Plane zusätzlich Platz für den Dienst und das Entpacken ein. Das kleine Modell benötigt am wenigsten Speicher.",158,516,527,Ink,18,25);  // ↳ Näherungswerte unabhängig vom freien Speicher erklären.
+        Hint($"Nach erfolgreichem Start speichert das Spiel das CPU-Profil mit Port {next.Port} und erlaubt lokale Anfragen. Rechte je Bereich wählst du selbst.",158,625,531,Ink,18,25);  // ↳ Geräteeinwilligung und Fachfreigabe getrennt erklären.
+        Box(741,251,699,553,Pine,19);  // ↳ Status und Bestätigung neben den Paketdaten.
+        T(active?"Lokaler Dienst":pending?"Download bestätigen":"Automatische Einrichtung",773,307,617,25,Milk,false,true);  // ↳ Der erste Klick dient nur der Übersicht.
+        T("Für den Download ist eine Internetverbindung nötig.",773,366,631,18,Ochre,false,true);  // ↳ Auch vor dem ersten Klick sichtbar.
+        Hint("Fehlende Dateien kommen von GitHub und Hugging Face. Das Spiel prüft die Dateien und startet den Dienst auf diesem Rechner. Vorhandene Pakete kannst du offline starten.",773,407,616,Sub,18,25);  // ↳ Keine Hofdaten an den Downloadanbieter übermitteln.
+        string status=setup.Status;  // ↳ Der Dienst liefert ausschließlich festgelegte Rückmeldungen.
+        if(pending)status=$"{setupTitles[setupChoice]}   ·   {setupSizes[setupChoice]} plus Dienst";  // ↳ Direkt vor dem Download dieselbe Wahl wiederholen.
+        else if(!supported)status="Die automatische Einrichtung ist im Windows-Paket verfügbar. Einen eigenen Dienst kannst du unter „Verbindung“ eintragen.";  // ↳ Weiterhin bestehende Anschlüsse auf anderen Plattformen nutzen.
+        Hint(status,773,544,614,Milk,18,24);  // ↳ Zeigt Fehler auch bei abgebrochener oder fehlender Verbindung.
+        if(setupNote!="")Hint(setupNote,773,635,614,Mint,17,23);  // ↳ Getrennte Rückmeldung zur Speicherung.
+        if(active){  // ↳ Ein laufender Start kann abgebrochen werden.
+            Button(773,722,629,52,setup.Busy?"Abbrechen":setup.Owned?"Dienst beenden":"Verbindungsprüfung beenden",()=>{setupRequest=null;setupNote="";setup.Stop();},dark:true,control:"Einrichtung beenden");  // ↳ Beendet niemals fremde Dienste.
+        }else if(pending){  // ↳ Der Download bleibt von der netzfreien Wahl klar getrennt.
+            Button(773,722,393,52,"Herunterladen und starten",()=>Start(true),primary:true);  // ↳ Einziger Pfad, der das Herunterladen erlaubt.
+            Button(1182,722,220,52,"Zurück",()=>setupConfirm=null,dark:true,control:"Download verwerfen");  // ↳ Ohne Verbindung oder Dateiänderung zurückkehren.
+        }else{  // ↳ Offline-Start kann keine fehlenden Pakete nachladen.
+            Button(773,722,340,52,"Einrichten und starten",()=>{setupConfirm=next;setupNote="";},primary:true,enabled:supported||App.Testing);  // ↳ Zeigt vor jedem Abruf noch einmal Profil und Internetbedarf.
+            Button(1128,722,274,52,"Offline starten",()=>Start(false),dark:true,enabled:supported);  // ↳ Vorhandene Dateien prüfen, Netzwerkabrufe gesperrt lassen.
+        }  // ↳ Ende der Startauswahl.
+    }  // ↳ Ende der Einrichtungsseite.
     void DevicePerformance(ModelEndpoint e){  // ↳ Zeigt Lastgrenzen, Gartenfrist und freiwillige Messung auf derselben Seite.
         T("Hardware des Dienstes",158,345,534,18,Ink);  // ↳ Das Profil bezeichnet die Betriebsart des bereits gestarteten Dienstes.
         Choice("model.hardware",158,377,534,["CPU","Hybrid","GPU"],(int)e.Profile,i=>draftDevice=draftDevice with{Profile=(InferenceProfile)i},"Passend zum Start des Modelldienstes einstellen. Hier wird nur die Lastgrenze angewendet.");  // ↳ Ruft Choice auf

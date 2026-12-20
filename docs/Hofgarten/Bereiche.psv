@@ -37,7 +37,7 @@
 056|Client|native/Tal|FarmWindow RestWindow
 138|Client|native/Tal|FieldGuide
 106|Client|native/Tal|FieldMap NatureRules SpecimenPage
-103 106|Client|native/Tal|NatureInspector
+103 106 134|Client|native/Tal|NatureInspector
 072 007|Client|native/Tal|FinanceWindow
 047|Client|native/Tal|FishingWindow Waterfront WaterLight
 064|Client|native/Tal|FreightWindow
@@ -45,16 +45,16 @@
 024 042|Client|native/Tal|GardenPanelRoute MorningPanel RouteBookWindow
 136|Client|native/Tal|GuideSheet
 140 017 030|Client|native/Tal|Handles
-140 017 030 031 046|Client|native/Tal|Sketch SketchPanel
+140 017 030 031 046|Client|native/Tal|Sketch SketchPanel FreeDrawing InkStroke InkPanel
 060 061|Client|native/Tal|HarvestPanel
 105 132|Client|native/Tal|Hud Layout
 063|Client|native/Tal|InspectionWindow LotWindow
 137 136|Client|native/Tal|Journey
 070|Client|native/Tal|KitchenWindow
 101 011|Client|native/Tal|Landscape Thicket ValleyScenery WildGrowth MeadowForms TerrainSkin SurfaceSet VillageArchitecture
-101 011 030|Client|native/Tal|WorldView
+101 011 030 058 134|Client|native/Tal|WorldView
 015 101 103|Client|native/Tal|Lanes
-003 105|Client|native/Tal|Main Main.tscn
+003 105 134|Client|native/Tal|Main Main.tscn
 117|Messwerkzeug|native/Tal|MarketProfile RenderMonitor
 117 015 101|Messwerkzeug|native/Tal|VisualBenchmark
 091 087|Client|native/Tal|Operations
@@ -62,6 +62,8 @@
 102|Client|native/Tal|Person Wardrobe FieldMotion HandContact WaterMotion
 102 035 030|Client|native/Tal|WorkView
 031 024 030|Client|native/Tal|Planner
+031|Client|native/Tal|PointSeeds SeedDensity
+046 101|Client|native/Tal|Dandelions
 037|Client|native/Tal|PlantBook
 006|Szenario|native/Tal|Schaugarten.bloomtal
 006 030|Szenario|native/Tal|ReferenceFarm
@@ -75,7 +77,8 @@
 003 010 050 065|Clienttest|native/Tal|FarmPlaythrough
 003 117|Clienttest|native/Tal|Playthrough
 037|Clienttest|native/Tal|BotanyChecks
-014|Clienttest|native/Tal|BuildingChecks FreeBuildChecks
+014|Clienttest|native/Tal|BuildingChecks
+014 015 016 017 030 031 134 135 021 101|Clienttest|native/Tal|FreeBuildChecks
 100|Clienttest|native/Tal|CameraChecks
 090 094|Clienttest|native/Tal|ChronicleChecks ShowChecks
 038 032|Clienttest|native/Tal|BreedingChecks
@@ -83,12 +86,12 @@
 013|Clienttest|native/Tal|EarthChecks
 047|Clienttest|native/Tal|FishingChecks
 064 068|Clienttest|native/Tal|FreightChecks
-065 062 136|Clienttest|native/Tal|HallChecks ShopChecks
+065 062 136 058 081|Clienttest|native/Tal|HallChecks ShopChecks
 060|Clienttest|native/Tal|HarvestChecks
 105 134|Clienttest|native/Tal|InteractionChecks
 024|Clienttest|native/Tal|MorningChecks
 043 072 039 007|Clienttest|native/Tal|QualityChecks
-017|Clienttest|native/Tal|SketchChecks
+017 030 101|Clienttest|native/Tal|SketchChecks
 058|Clienttest|native/Tal|VillageChecks
 120|Clienttest|native/Tal|VisualChecks
 102|Clienttest|native/Tal|WorkChecks
@@ -172,7 +175,7 @@
 110|Kerntest|native/TalTests|IntegrityTests SaveTrial StoreTests
 121 110 025 065|Kerntest|native/TalTests|LogicAudit
 122 115 065 069 072|Kerntest|native/TalTests|PriceGuard
-015|Kerntest|native/TalTests|LinearBuildTests
+015 016|Kerntest|native/TalTests|LinearBuildTests
 068 064|Kerntest|native/TalTests|LogisticsTests
 063|Kerntest|native/TalTests|LotChecks
 034|Kerntest|native/TalTests|OrchardTests
@@ -186,7 +189,7 @@
 067|Kerntest|native/TalTests|RequestTests
 013|Kerntest|native/TalTests|TerrainTests
 039|Kerntest|native/TalTests|TrialTests
-058|Kerntest|native/TalTests|VillageTests
+058 103 110|Kerntest|native/TalTests|VillageTests
 042|Kerntest|native/TalTests|WaterTests
 022|Kerntest|native/TalTests|WayTests
 070|Kerntest|native/TalTests|WorkshopTests
@@ -223,9 +226,9 @@
 070|Client|native/Tal|RecipeWindow
 070|Client|native/Tal|KitchenPlanWindow
 070|Kern|native/TalCore|KitchenPlan
-031|Kern|native/TalCore|PlantPlaces RootSpace
+031|Kern|native/TalCore|PlantPlaces RootSpace PointSowing MixedPoints MixedSowing
 031|Client|native/Tal|PlantPlaceWindow
-031 032|Clienttest|native/Tal|PlantPlaceChecks RootSpaceChecks
+031 032|Clienttest|native/Tal|PlantPlaceChecks RootSpaceChecks PointSeedChecks
 070 034|Clienttest|native/Tal|KitchenPlanChecks
 137 136|Kern|native/TalCore|Counsel Readiness
 064|Kern|native/TalCore|DispatchAdvice
@@ -233,7 +236,7 @@
 137|Kerntest|native/TalTests|CounselTests
 103 101|Client|native/Tal|SolarCycle SkyLight LensPass
 101 103 120|Clienttest|native/Tal|WeatherChecks GeometryBudget
-101 035 032 006 030 015 034 046 031 042|Clienttest|native/Tal|ArtChecks GardenChecks
+101 035 032 006 030 015 034 046 031 042 081 084|Clienttest|native/Tal|ArtChecks GardenChecks
 118|Paketprüfung|native/TalTests|Build-Weitental.ps1 Test-Weitental.ps1 SPIELSTART.txt check_package.py Forward-Plus.cmd
 117 119 120|Messwerkzeug|native/TalTests|Bildvergleich.ps1
 117 119 120|Prüfwerkzeug|native/Tools|bildvergleich.py
@@ -248,7 +251,7 @@
 081 084|Kern|native/TalCore|LocalReasoning ModelAdvice DeviceBenchmark
 085 065|Kern|native/TalCore|NeighbourBid
 080 032 022|Kern|native/TalCore|FieldAdvisor CarePlanner LivingWorld
-081 132|Client|native/Tal|DeviceWindow IntelligenceWindow
+081 132 084|Client|native/Tal|DeviceWindow IntelligenceWindow
 085 065 080|Client|native/Tal|TalkWindow DayPlanner
 080 083 086|Client|native/Tal|ValleyPulse
 085 132|Clienttest|native/Tal|MindChecks
@@ -257,7 +260,7 @@
 082 080 081 083 084 085|Kerntest|native/TalTests|IntelligenceTests ReasoningTests WorldMindTests DeviceBenchmarkTests
 080 081 083 086 091|Kerntest|native/TalTests|WorldDecisionTests RealModelTests
 101|Kerntest|native/TalTests|ShowGarden
-032 042 080 134|Client|native/Tal|PlantCounsel
+032 042 080 134 081 084|Client|native/Tal|PlantCounsel
 032 042 080 134|Kern|native/TalCore|PlantConsult
 021 080 101|Client|native/Tal|SeatPanel
 021 080|Kern|native/TalCore|SeatDesign
@@ -319,7 +322,10 @@
 091|Kerntest|native/TalTests|CauseTests
 091 106|Client|native/Tal|CausesWindow
 091|Clienttest|native/Tal|CausesChecks
-015 017 140|Kern|native/TalCore|CircularWalk
+015 016 017 140|Kern|native/TalCore|CircularWalk FreeTrace
+015 016|Kern|native/TalCore|FenceTrace
+015 016 017 140|Client|native/Tal|FreeLanes
+034 017|Clienttest|native/Tal|OrchardInputChecks
 017 021 131 134|Kern|native/TalCore|BuildReview
 017 021 131 134|Client|native/Tal|BuildReviewWindow
 017 021 131 134|Clienttest|native/Tal|BuildReviewChecks
@@ -334,3 +340,14 @@
 018 021 101|Client|native/Tal|ChairFinishView
 018 021 101|Clienttest|native/Tal|ChairChecks
 018 021|Kerntest|native/TalTests|ChairFinishTests
+135 134 024 042|Client|native/Tal|CarePoints
+006 011 110|Client|native/Tal|SeedInput
+058 106 100 081 084|Client|native/Tal|SettlementPanel
+058 011 101|Client|native/Tal|QuarterView
+058 065 102|Client|native/Tal|QuarterPeople
+058 065 110|Kern|native/TalCore|Settlement
+058 011 022 110|Kern|native/TalCore|Quarter
+058 022 065 103|Kern|native/TalCore|QuarterWalks
+032 081 084 134|Client|native/Tal|BedService
+081 084 105|Client|native/Tal|ModelSetup
+058 081 082 084|Kern|native/TalCore|LocalNames

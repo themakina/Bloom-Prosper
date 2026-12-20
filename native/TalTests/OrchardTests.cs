@@ -28,7 +28,34 @@ internal static class OrchardTests  // ↳ Definiert die Klasse OrchardTests
         }  // ↳ Ende der vier Vorratsproben.
         Console.WriteLine("OK WURZELPFLEGE · unter 1 l kein Leerlaufauftrag · zwei halbe Liter gemeinsam genutzt · Rest und Kanne nach Laden frei");  // ↳ Kennzeichnet die Personalprobe am Baum.
     }  // ↳ Ende der Probe zur Wurzelpflege.
+    static void FineTree(){  // ↳ Prüft die freie Stammposition mit einem Zugang zwei Felder weiter.
+        var v=Valley.Create(151,"Oskar",true);  // ↳ Gleiche Bedingungen wie bei der Pflanzung im Meterraster.
+        var plan=new Site(0,"apple",new(-4,1),0,0){Pivot=new FinePoint(3,65)};  // ↳ Der Stamm steht zwischen vier Bodenfeldern.
+        Check(plan.Door==new Cell(-4,3)&&plan.Cells().Count()==4,"Fußabdruck und Zugang");  // ↳ Der Zugang darf keine berührte Fläche belegen.
+        Ok(v.BuildSite(plan));v=FarmFixtures.CheckedReload(v,Check);  // ↳ Vor dem Eintreffen am Pflanzloch speichern.
+        Check(v.F.Money==32&&v.S.Trees.Count==0&&v.Player.Jobs.Single().Goal==plan.Door,"Zugang ohne vorzeitige Zahlung");  // ↳ Noch kein Baum im Bestand.
+        foreach(var point in new[]{new FinePoint(3,35),new FinePoint(100,65)}){  // ↳ Prüft einen falschen Zugang und eine Lage außerhalb der Ankerzelle.
+            var bad=FarmFixtures.Reload(v);bool rejected=false;  // ↳ Die gültige Warteschlange bleibt erhalten.
+            bad.Player.Jobs[0]=bad.Player.Jobs[0] with{TreeSpot=new SaplingSpot(plan.At,point)};  // ↳ Ändert nur den Stammort im Auftrag.
+            try{FarmFixtures.Reload(bad);}catch(InvalidDataException){rejected=true;}  // ↳ Die Prüfsumme allein belegt keine gültige Pflanzung.
+            Check(rejected,"Unpassender Pflanzort angenommen");  // ↳ Beide Abweichungen müssen auffallen.
+        }
+        Work(v);v=FarmFixtures.CheckedReload(v,Check);  // ↳ Den fertigen Baum ebenfalls neu einlesen.
+        var tree=v.By(v.S.Trees.Single().Id)!;  // ↳ Nur eine Pflanzung und eine Buchung sind erlaubt.
+        Check(tree.At==plan.At&&tree.Pivot==plan.Pivot&&tree.X==-3.97&&tree.Z==1.65&&tree.Door==plan.Door&&v.F.Money==8,"Stammmitte und Zahlung");  // ↳ Nicht vom Zugang auf die Lage schließen.
+        Check(tree.Cells().Count(c=>!v.Climate.OpenGround(c))==1,"Nur ein Stamm im Kleinklima");  // ↳ Grenzüberstände erzeugen keine weiteren Stämme.
+        var neben=new Site(0,"lamp",new(-5,1),0,0){Pivot=new FinePoint(3,65)};  // ↳ Die Leuchte grenzt genau an den Baum.
+        Check(!tree.Intersects(neben)&&tree.Intersects(neben with{Pivot=new FinePoint(4,65)}),"Berührung und ein Zentimeter Überlappung");  // ↳ Keine Sperre der gesamten Meterzelle.
+        var donor=plan with{At=plan.At.Offset(-4,0)};  // ↳ Von −7,97 m bis −3,97 m beträgt der Abstand genau vier Meter.
+        Ok(v.CheckSite(donor));  // ↳ Bei exakt vier Metern ist die Pflanzung erlaubt.
+        Check(!v.CheckSite(donor with{Pivot=new FinePoint(4,65)}).Ok,"3,99 m Baumabstand");  // ↳ Einen Zentimeter näher bleibt gesperrt.
+        donor=plan with{At=plan.At.Offset(8,0)};  // ↳ Prüft die äußere Grenze der Bestäubung getrennt.
+        Check(Valley.Compatible(tree,donor)&&!Valley.Compatible(tree,donor with{Pivot=new FinePoint(4,65)}),"8,00 und 8,01 m Bestäubung");  // ↳ Die Reichweite endet genau bei acht Metern.
+        Check(!v.BuildSite(plan with{At=new(1,1)},tree.Id).Ok,"Verwurzelter Baum bleibt stehen");  // ↳ Der freie Pflanzort ist keine Umzugserlaubnis.
+        Console.WriteLine("OK BAUMMITTE · Zugang und Stamm getrennt · Zentimetergrenze · Laden vor und nach dem Pflanzen");  // ↳ Kennzeichnet die vollständige Probe.
+    }
     public static void Run(){  // ↳ Definiert die Aktion Run
+        FineTree();  // ↳ Stellt die freie Lage dem bisherigen Standort im Meterraster gegenüber.
         var v=Valley.Create(151,"Oskar",true);  // ↳ Initialisiert v mit Valley.Create(151,"Oskar",true)
         var original=ValleyStore.Encode(v);  // ↳ Initialisiert original mit ValleyStore.Encode(v)
         Cell tree=new(-4,1),pair=new(1,1);  // ↳ Legt tree, pair vom Typ Cell an
@@ -39,7 +66,7 @@ internal static class OrchardTests  // ↳ Definiert die Klasse OrchardTests
         v.Cancel();Work(v);  // ↳ Ruft v.Cancel auf
         Check(v.F.Money==32&&v.At(tree)==null,"Abbruch");  // ↳ Prüft „Abbruch“
         Ok(v.Build("apple",tree));v.Advance(.31);v=ValleyStore.Decode(ValleyStore.Encode(v));Work(v);  // ↳ Ruft Ok mit v.Build("apple",tree) auf
-        Check(v.F.Money==8&&v.S.Trees.Count==1,"Pflanzen und Speichern");  // ↳ Prüft „Pflanzen und Speichern“
+        Check(v.F.Money==8&&v.S.Trees.Count==1&&v.By(v.S.Trees.Single().Id) is {Pivot:null} saved&&saved.At==tree,"Pflanzen und Speichern");  // ↳ Prüft „Pflanzen und Speichern“
         RootWater(v);  // ↳ Prüft den ersten Baum auch im automatischen Dienst.
         var first=v.S.Trees.Single();  // ↳ Initialisiert first mit den eindeutigen Treffer aus v.S.Trees
         Check(!v.Build("apple",tree.Offset(2,0)).Ok&&!v.Build("apple",pair).Ok,"Abstandsregel und Kosten");  // ↳ Prüft „Abstandsregel und Kosten“

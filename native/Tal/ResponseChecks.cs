@@ -39,7 +39,8 @@ public partial class Main  // ↳ Definiert die Klasse Main
     IEnumerable<int> ResponseChecks(){  // ↳ Definiert ResponseChecks mit Rückgabetyp IEnumerable<int>
         Must(Testing&&profiling&&DisplayServer.GetName()!="headless","Aktive Grafik erforderlich");  // ↳ Prüft „Aktive Grafik erforderlich“
         LoadWorld(Example());  // ↳ Ruft LoadWorld mit Example() auf
-        V.ConfigureMind("botany",new(Assistance.Analysis,Permission:Authority.Propose));  // ↳ Ruft V.ConfigureMind auf
+        Must(V.ConfigureMind("botany",new(Assistance.Analysis,Permission:Authority.Propose)).Ok,"Analyse für die Eingabeprobe freigegeben");  // ↳ Aktiviert die Beratung ausdrücklich vor dem ersten Klick.
+        Ui.UseProbe(new AnswerProbe(System.Environment.CurrentManagedThreadId),new MachineLoad(.1,4096,512,.1));  // ↳ Öffnet den Beratungsweg nur mit einem verfügbaren lokalen Prüfmodell.
         World.MorningView(V);  // ↳ Ruft World.MorningView mit V auf
         for(int i=0;i<8;i++)yield return 0;  // ↳ Wiederholt den Schritt, solange i<8
         var ledger=ValleyStore.Encode(V);  // ↳ Initialisiert ledger mit ValleyStore.Encode(V)
@@ -113,7 +114,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
             Press("Beetrat schließen");yield return 0;  // ↳ Ruft Press mit "Beetrat schließen" auf
             Must(Panel==""&&silent.Stopped&&!V.Busy&&ledger.SequenceEqual(ValleyStore.Encode(V)),"Abbruch ohne Buchung");  // ↳ Prüft „Abbruch ohne Buchung“
             GD.Print($"OK BEDIENUNG · {rendered} dargestellte Bilder während der Zeitgrenze, lokale Prüfantwort, Abbruch, ungültige und verspätete Auswahl");  // ↳ Gibt $"OK BEDIENUNG · {rendered}… aus
-        }finally{RenderingServer.FramePostDraw-=Drawn;}  // ↳ Ende von geschützter Abschnitt
+        }finally{RenderingServer.FramePostDraw-=Drawn;Ui.EndProbe();}  // ↳ Trennt Messung und Prüfmodell auch bei einem Abbruch.
         Must(samples.Count==handlers.Count&&samples.Count>=10&&samples.All(double.IsFinite),"Messpunkte bis Zeichenschluss");  // ↳ Prüft „Messpunkte bis Zeichenschluss“
         samples.Sort();handlers.Sort();  // ↳ Ruft samples.Sort auf
         GD.Print($"OK EINGABE · {samples.Count} synthetische Klicks, Median bis Rückkehr {Measures.MedianOfSorted(handlers):0.00} ms, bis FramePostDraw {Measures.MedianOfSorted(samples):0.00} ms, Maximum {samples[^1]:0.00} ms");  // ↳ Berechnet beide Mediane aus den jeweils sortierten Zeiten bis Rückkehr und bis Zeichenschluss.

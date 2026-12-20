@@ -1398,12 +1398,76 @@
       "supplement": [
         "Freigabe-1.4b-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "31b6c472b3621f72a5bcbbdb5e4a6bf664bf6219c047eacf8b0ba38ff1fc886a",
+      "results": "c12b7b0304adab1603211921a0050c6efbd5675e05864c2f37341743d2d747e8",
+      "supplement": [
+        "NativesSpiel-Linux.txt"
+      ]
+    },
+    {
+      "platform": "Linux",
+      "code": "c46ed9cde697bddee62b7c3254ed37245201ce633206e3340fa47dfa2bba259e",
+      "results": "842e4018d02aef3e4fa702d95e8e684af1966924032f1719028395944f19f0f5",
+      "supplement": [
+        "Feinpinsel-Linux.txt"
+      ]
+    },
+    {
+      "platform": "Linux",
+      "code": "cd5aa206af8fbbe5c5015e143315117d73ee562a84e22369bd3f2dd3d351dfaa",
+      "results": "31382b45f6f5beda741fb017a9384ddf213be9148a12465fe6f659038acc4e08",
+      "supplement": [
+        "FreiesZeichnen-Linux.txt"
+      ]
+    },
+    {
+      "platform": "Linux",
+      "code": "e06a8016c212f2b118dcc03108a90df80958533fd29b91785fbf88978ab84caf",
+      "results": "1a6a23303a2d2ccfd7571293659fd2cfe50f640cf39e1f2a68f686df50eb8e4b",
+      "supplement": [
+        "Wiesenblueten-Linux.txt"
+      ]
+    },
+    {
+      "platform": "Linux",
+      "code": "42ce2e071d6b26e7acc8fd08f0230d924cf98a10c07c57fadf294590f0fef630",
+      "results": "cbe7762a687fa0ba2369a9fe00b70b156006ea7d1b50cd7cbd4e79ed541b3bce",
+      "supplement": [
+        "Mischpunkte-Linux.txt"
+      ]
+    },
+    {
+      "platform": "Linux",
+      "code": "cf8df7eae449cc85c0a062efbf87b1d78a7ee19e4040686cb97f6ec4d26fe91d",
+      "results": "7b86ac1a9b7c573261a8741ea010e16f898270a9ff4b0781d9e88ee303173418",
+      "supplement": [
+        "Marktviertel-Linux.txt"
+      ]
+    },
+    {
+      "platform": "Linux",
+      "code": "49fd65c623899f75584ef7a91a5135b27011cbbf2d4053515cd44e37cf7d1ead",
+      "results": "9590d3f7618f62a0c4b55f49bb35eb1dcf3a7c2f9a215824f761efbaa473a58c",
+      "supplement": [
+        "GrasUndModell-Linux.txt"
+      ]
+    },
+    {
+      "platform": "Linux",
+      "code": "3d16e57ee50cfef446e89824bda564cc13057e75bf95f05410c30089667eecd3",
+      "results": "f7cc32257f094cbdb93904718801dfb6eaee80392ff5512413d6f5cbf05401ba",
+      "supplement": [
+        "Punktwahl-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "31b6c472b3621f72a5bcbbdb5e4a6bf664bf6219c047eacf8b0ba38ff1fc886a",
-  "results": "c12b7b0304adab1603211921a0050c6efbd5675e05864c2f37341743d2d747e8",
+  "code": "7bddca8426b7f7e8e123dc5984f8feebd5a4d1dc979a6d18ccc544c61746d0ee",
+  "results": "970f70c85d7e5d7e695d569aec8dcbf2b06a01fb6ea06a47d95e6be8d4f727c9",
   "supplement": [
-    "NativesSpiel-Linux.txt"
+    "Sockelgras-Linux.txt"
   ]
 }

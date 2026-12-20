@@ -61,7 +61,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         openMore??=()=>{bool open=flyout=="other";CloseList();OpenList(open?"":"other");};  // ↳ Setzt openMore nur dann auf ()=>{bool open=flyout=…, wenn der Wert fehlt
         Row(153,"home","Hof",App.Shortcut("home"),"Hof  H",goHome,info:"Kamera zum Hof zurückholen.");  // ↳ Ruft Row auf
         bool map=flyout=="map",more=flyout=="other";  // ↳ Legt map, more vom Typ bool an
-        Row(204,"map","Karte",Key.None,"Karte",openMap,map||App.Panel=="zones",info:"Übersicht, Kartenebenen und Kameraführung.");  // ↳ Ruft Row auf
+        Row(204,"map","Karte",Key.None,"Karte",openMap,map||App.Panel is "zones" or "settlement",info:"Übersicht, Kartenebenen und Kameraführung.");  // ↳ Ruft Row auf
         Row(253,"shop","Markt",App.Shortcut("shop"),"Markthalle",openMarket,App.Panel=="hall",true);  // ↳ Ruft Row auf
         Row(303,"supply","Lager",App.Shortcut("supply"),"Schnell supply",openSupply,App.Panel=="supply");  // ↳ Ruft Row auf
         Row(352,"jobs","Arbeit",App.Shortcut("jobs"),"Schnell jobs",openJobs,App.Panel=="jobs");  // ↳ Ruft Row auf
@@ -76,7 +76,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         float z=HudZoom;  // ↳ Initialisiert z mit HudZoom
         float x=navArea.End.X/HudZoom+11;  // ↳ Initialisiert x mit navArea.End.X/HudZoom+11
         bool map=flyout=="map";  // ↳ Initialisiert map mit flyout=="map"
-        int h=map?242:502;  // ↳ Vier Einträge und eine Reiterzeile lassen die Legende unter dem Menü frei.
+        int h=map?330:502;  // ↳ Vier Einträge und eine Reiterzeile lassen die Legende unter dem Menü frei.
         int top=map?158:180;  // ↳ Initialisiert top mit je nach map entweder 158 oder 180
         var start=new Vector2(x,top)*z;  // ↳ Initialisiert start mit new Vector2(x,top)*z
         if(InPanel&&panelRect.Intersects(new(start,new Vector2(296,h)*z)))  // ↳ Setzt start.X auf den kleineren Wert aus (ScreenSize.X-303*z,panelRect.End.X+10), falls InPanel&&panelRect.Intersects(new(start…
@@ -111,6 +111,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 Link("people",View.InCloseUp?"Zurück":View.Follow?"Lösen":"Folgen","Figur verfolgen",View.ToggleFollow,View.Follow,"track");  // ↳ Ruft Link auf
                 Link("camera","Kamera","Kameramenü",()=>App.StartMenu("camera"),App.Panel=="camera","camera");  // ↳ Ruft Link auf
             }  // ↳ Ende der Kartenansicht.
+            Link("shop","Fachmarkt zeigen","Fachmarkt zeigen",()=>View.ShelfView(V.Hall.Entrance),help:"Zum Eingang schauen, ohne die Figur zu bewegen.");  // ↳ Der Kartensprung ist auch mit der Tastatur erreichbar.
+            Link("home","Ortsentwicklung","Ortsentwicklung",OpenSettlement,App.Panel=="settlement",help:"Wohnplätze ausweisen, die Nachfrage prüfen und Nachbarn besuchen.");  // ↳ Beide Kartenreiter führen ins Marktviertel.
         }else{  // ↳ Ende von Bedingung map
             Link("find","Hof durchsuchen","Schnell find",()=>App.StartMenu("find"),App.Panel=="find","find");  // ↳ Ruft Link auf
             Link("post","Nachrichten","Schnell inbox",()=>App.StartMenu("inbox"),App.Panel=="inbox","inbox");  // ↳ Ruft Link auf

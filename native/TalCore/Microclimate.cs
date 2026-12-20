@@ -103,6 +103,7 @@ public sealed partial class ClimateGrid  // ↳ Definiert die Klasse ClimateGrid
                 h=Valley.Atlas.Profiles[t.Crop].Height*.01f*t.Age/Max(1,t.Definition.Days);  // ↳ Setzt h auf Valley.Atlas.Profiles[t.Crop].Height*…
             byte density=site.Kind=="bed"?Crop:Density(site.Kind);  // ↳ Initialisiert density mit je nach site.Kind=="bed" entweder Crop oder Density(site.Kind…
             foreach(var c in site.Cells()){  // ↳ Verarbeitet jedes c aus site.Cells()
+                if(site.Kind=="apple"&&site.Pivot!=null&&c!=site.At)continue;  // ↳ Die Krone gehört zu einem einzigen Stamm, auch an der Grenze mehrerer Felder.
                 if(!c.Inside)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls !c.Inside
                 int i=c.Index;  // ↳ Initialisiert i mit c.Index
                 top[i]=baseHeight[i]+h;owner[i]=site.Id;dense[i]=density;  // ↳ Setzt top[i] auf baseHeight[i]+h

@@ -46,6 +46,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
             Must(Ui.FocusName==label,"Nicht über Tab erreichbar · "+label);  // ↳ Kein direkter Zugriff darf einen unerreichbaren Knopf verdecken.
         }  // ↳ Ende der Tastaturwahl.
         Hit("Einstieg zeigen");yield return 0;Hit("Beete");yield return 0;  // ↳ Aktiviert den Lernweg und die Beetzeichnung.
+        Hit("Meterpinsel");yield return 0;  // ↳ Prüft die fremde Auswahl wie bisher mit einem ganzen Bodenmeter.
         World.Focus(new(13,0,1),20);World.Yaw=.62f;World.Pitch=.87f;World.Camera(V,0,true);yield return 0;  // ↳ Zeigt fremden Grund mit gedrehter Kamera.
         Plot(14,0);yield return 0;yield return 0;targets+=Ui.AuditFaces();Shot("fokus-wiese");  // ↳ Prüft den Rückweg direkt über der Werkzeugleiste.
         void CheckBubble(){  // ↳ Der goldene Lernhinweis ist selbst keine Taste und entgeht dadurch der üblichen Trefferprüfung.
@@ -110,10 +111,41 @@ public partial class Main  // ↳ Definiert die Klasse Main
 
     // Der Qualitätsmaßstab: Ein neuer Spieler erreicht ohne Anleitung von außen den ersten Verkauf.
     // Die Probe klickt im geführten Teil ausschließlich, was das Spiel selbst markiert.
+    IEnumerable<int> WorldSeedChecks(){  // ↳ Echte Weltanlage außerhalb der übrigen Testspielstände
+        phase="Welt-Seed";  // ↳ Fehler im Eingabeweg ausweisen
+        Must(SeedInput.Read("000263") is {Number:263,Error:null}&&SeedInput.Read("0") is {Number:0,Error:null}&&  // ↳ Führende Nullen und Untergrenze beibehalten
+            SeedInput.Read("4294967295") is {Number:uint.MaxValue,Error:null},"Zahlenschlüssel einschließlich Obergrenze");  // ↳ Alle 32 Bit bleiben verwendbar
+        Must(SeedInput.Read(" Frühlingswiese ") is {Number:1683439629,Error:null}&&  // ↳ Unabhängiger Vergleichswert des zusammengesetzten Umlauts
+            SeedInput.Read("FrühlingswiesE").Number==3443249600,"Großschreibung bleibt unterscheidbar");  // ↳ Keine sprachabhängige Umwandlung
+        var primary=Store;int slot=Slot;  // ↳ Vorherige Testplätze für die nächsten Proben bewahren
+        Store=new(System.IO.Path.Combine(QaDir,"weltseed",Guid.NewGuid().ToString("N")));  // ↳ Auch bei einer Wiederholung nur eigene neue Plätze verwenden
+        try{  // ↳ Die Auswahl auch bei einem vorzeitigen Testende zurückstellen
+            Slot=1;LoadWorld(Valley.Create(263));Must(Save(false),"Ausgangshof sichern");  // ↳ Einen bestehenden Hof als Gegenprobe behalten
+            Store.Create(3,Valley.Create(734));Open("profiles");yield return 0;yield return 0;  // ↳ Den mittleren Speicherplatz frei lassen
+            Hit("Neues Spiel");yield return 0;Hit("Bauer");yield return 0;  // ↳ Dieselbe Auswahl wie im Spiel benutzen
+            Field.Text="Lenn";  // ↳ Die Namenswahl soll beim Würfeln bestehen bleiben
+            foreach(string invalid in new[]{"   ","4294967296","123456789012345","-1",new string('a',129)}){  // ↳ Auch eine unbemerkt gekürzte Eingabe würde den Test verletzen
+                Seed.Text=invalid;yield return 0;  // ↳ Vorschau und Schaltfläche neu zeichnen
+                Must(Ui.Locked("Spiel starten")&&!Store.Exists(2)&&Slot==1&&V.S.Seed==263,"Ungültiger Schlüssel gesperrt");  // ↳ Kein Platzwechsel vor der Bestätigung
+            }  // ↳ Ende der ungültigen Eingaben
+            Hit("Neu würfeln");yield return 0;  // ↳ Frische Zufallszahl nur vorschlagen
+            Must(uint.TryParse(Seed.Text,out _)&&Field.Text=="Lenn"&&Male&&PendingSlot==2&&!Store.Exists(2),"Zufall bewahrt Profil und Ziel");  // ↳ Keine vorzeitige Weltanlage
+            Seed.Text="Fru\u0308hlingswiese";yield return 0;  // ↳ Getrenntes Trema über das echte Eingabefeld
+            Must(Ui.HasAction("Spiel starten")&&Ui.WorldSeedPreview=="Zum Nachspielen · 1683439629","Textschlüssel vor Freigabe");  // ↳ Numerische Vorschau auf Gleichheit prüfen
+            Hit("Spiel starten");yield return 0;  // ↳ Erst dieser Klick darf den neuen Platz belegen
+            var saved=Store.Load(2);var replay=Valley.NewFarm(1683439629,"Lenn",true);  // ↳ Numerischer Schlüssel ohne Eingabetext
+            Must(Slot==2&&V.S.Seed==1683439629&&saved.S.Seed==V.S.Seed&&saved.S.Male&&saved.Player.Name=="Lenn"&&  // ↳ Schlüssel und Figur müssen auch nach dem Laden erhalten bleiben
+                Store.Load(1).S.Seed==263&&Store.Load(3).S.Seed==734&&saved.S.VillageEdition==2&&  // ↳ Bestehende Spielstände und neue Dorfversion unterscheiden
+                saved.Hall.Shift==replay.Hall.Shift&&saved.S.Sites.Select(s=>s.At).SequenceEqual(replay.S.Sites.Select(s=>s.At)),"Zahl wiederholt die gespeicherte Welt");  // ↳ Tatsächliche Bebauung statt nur den Schlüssel vergleichen
+            GD.Print("OK WELTSEED · Frühlingswiese → 1683439629 · NFC, Zahlengrenzen, Sperren, Würfeln, Platz 2, Laden und numerische Wiederholung");  // ↳ Nachweis der vollständigen Eingabefolge
+        }finally{Store=primary;Slot=slot;}  // ↳ Keine fremden Teststände bearbeiten
+    }  // ↳ Ende der Weltanlageprobe
+
     IEnumerable<int> StartChecks(){  // ↳ Definiert StartChecks mit Rückgabetyp IEnumerable<int>
         if(!Testing)throw new InvalidOperationException("Nur im isolierten Testhof.");  // ↳ Lehnt die Eingabe mit InvalidOperationException ab, falls !Testing
         foreach(int frame in MeadowFocusChecks())yield return frame;  // ↳ Prüft die Fokuswechsel vor der unabhängigen Lernwegprobe.
         if(OS.GetCmdlineUserArgs().Contains("--tal-fokus"))yield break;  // ↳ Der gesonderte Grafiklauf misst nur die betroffenen Ansichten.
+        foreach(var frame in WorldSeedChecks())yield return frame;  // ↳ Weltanlage vor dem eigentlichen Hofeinstieg prüfen
         foreach(var frame in BrushGuideChecks())yield return frame;  // ↳ Prüft die Korrektur eines Pinselentwurfs auf einem eigenen Hof.
         phase="Einstieg";  // ↳ Setzt phase auf "Einstieg"
         LoadWorld(Valley.Create(263));Open("");yield return 0;yield return 0;  // ↳ Ruft LoadWorld mit Valley.Create(263) auf
@@ -146,6 +178,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         NoteTime=0;yield return 0;yield return 0;  // ↳ Setzt NoteTime auf 0
         Hit("Nächster Schritt");yield return 0;yield return 0;  // ↳ Löst „Nächster Schritt“ im Test aus
         Must(Tool=="hoe"&&Draft==null&&!V.Busy&&V.F.Money==32&&V.F.Tiles.Count==0,"Der Einstieg wählt nur das Werkzeug");  // ↳ Prüft „Der Einstieg wählt nur das Werkzeug“
+        Hit("Meterpinsel");yield return 0;  // ↳ Behält die bisherige Beetgröße für die anschließende Bewässerungsprobe.
         Tap(grass);yield return 0;yield return 0;  // ↳ Ruft Tap mit grass auf
         Hit("Beete anlegen");yield return 0;  // ↳ Löst „Beete anlegen“ im Test aus
         Must(V.Busy&&V.F.Tiles.Count==0,"Beet bestätigt");  // ↳ Prüft „Beet bestätigt“
@@ -200,6 +233,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Open("");yield return 0;yield return 0;  // ↳ Ruft Open mit "" auf
         var second=V.BedSpot() ?? throw new InvalidOperationException("Keine zweite freie Wiese am Haus");  // ↳ Initialisiert second mit V.BedSpot() oder ersatzweise throw new InvalidOpe…
         Hit("Beete");yield return 0;yield return 0;  // ↳ Löst „Beete“ im Test aus
+        Hit("Meterpinsel");yield return 0;  // ↳ Bereitet das zweite Beet mit derselben Größe vor.
         Tap(OnScreen(new(second.X+1,0,second.Z+1)));yield return 0;yield return 0;  // ↳ Ruft Tap auf
         Hit("Beete anlegen");yield return 0;  // ↳ Löst „Beete anlegen“ im Test aus
         Open("");NoteTime=0;yield return 0;yield return 0;  // ↳ Ruft Open mit "" auf
@@ -275,6 +309,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(V.Build("path",new(2,0)).Ok,"Kiesweg für die Pinselprobe");  // ↳ Legt ein belegtes Feld mitten in die spätere Spur.
         World.Focus(new(2,0,1),20);World.Pitch=.87f;World.Yaw=0;World.Camera(V,0,true);yield return 0;  // ↳ Hält beide Inseln außerhalb der Menüflächen.
         Hit("Beete");yield return 0;yield return 0;  // ↳ Öffnet den Pinsel auf dem unbestellten Hof.
+        Hit("Meterpinsel");yield return 0;  // ↳ Prüft ganze Felder am Kiesweg und die bisherige Radiererführung.
         var money=V.F.Money;  // ↳ Der Weg ist bezahlt und alle folgenden Entwürfe müssen kostenlos bleiben.
         void Blocked(int ready){  // ↳ Die Sperre gilt auch dann, wenn eine getrennte Insel frei wäre.
             Must(BedPreview is {Skipped.Count:1} plan&&plan.Ready.Count==ready&&Ui.Locked("Beete anlegen")&&  // ↳ Vergleicht tatsächliche Inseln und gesperrte Bestätigung.
@@ -298,7 +333,9 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(Ui.Pointer.Kind==Hud.AimKind.Meadow,"Malen führt zur freien Wiese");  // ↳ Erst der aktive Pinsel bekommt ein Ziel in der Welt.
         Plot(0,3);yield return 0;yield return 0;  // ↳ Beginnt einen neuen Entwurf ohne Sperre.
         Must(Ui.Pointer.Label=="Beete anlegen"&&!Ui.Locked("Beete anlegen"),"Freie Wiese direkt bestätigen");  // ↳ Prüft die freie Fläche unabhängig vom Radieren.
-        Hit("Rechteck");yield return 0;yield return 0;  // ↳ Verwirft den Pinselentwurf ohne Auftrag.
+        Must(Ui.Locked("Beetgruppe")&&Draft!=null,"Reiterwechsel schützt den freien Entwurf");  // ↳ Der Wechsel erfordert eine bewusste Entscheidung über die Markierung.
+        Hit("Lösen");yield return 0;Hit("Beetgruppe");yield return 0;  // ↳ Löst die Zeichnung ausdrücklich vor dem Wechsel.
+        Hit("Rechteck");yield return 0;yield return 0;  // ↳ Prüft die Rückkehr zur Wiese mit dem Gruppenwerkzeug.
         Must(!Eraser&&Draft==null&&Ui.Pointer.Kind==Hud.AimKind.Meadow,"Rechteck führt zurück auf die Wiese");  // ↳ Verhindert einen alten Hinweis auf den Radierer.
         Plot(0,2);yield return 0;yield return 0;  // ↳ Wählt ein freies Rechteck neben dem Weg.
         Must(Ui.Pointer.Label=="Beete anlegen"&&!Ui.Locked("Beete anlegen")&&!V.Busy&&V.F.Tiles.Count==0&&V.F.Money==money,  // ↳ Kein Lernschritt darf den Bau selbst auslösen.
@@ -311,7 +348,9 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Hit("Lösen");yield return 0;  // ↳ Die Teilmenge wird nicht beauftragt.
         var meadow=V.BedSpot()??throw new InvalidOperationException("Eigene Wiese für die Rückkehr fehlt");  // ↳ Verwendet dieselbe Erreichbarkeitsprüfung wie der Lernweg.
         foreach(string shape in new[]{"Rechteck","Pinsel"}){  // ↳ Führt beide Werkzeuge von der Nachbarparzelle zurück zum Hof.
+            if(shape=="Pinsel"){Hit("Einzelformen");yield return 0;}  // ↳ Kehrt über den Reiter zum Pinsel für einzelne Beetformen zurück.
             Hit(shape);yield return 0;  // ↳ Behält das gewählte Werkzeug bis zum nächsten gültigen Entwurf.
+            if(shape=="Pinsel"){Hit("Meterpinsel");yield return 0;}  // ↳ Prüft die Grundstücksgrenze an ganzen Metern.
             World.Focus(new(13,0,1),20);World.Yaw=.62f;World.Camera(V,0,true);yield return 0;  // ↳ Blickt mit gedrehter Kamera auf die Grundstücksgrenze.
             if(PaintBed){  // ↳ Ein Strich über die Grenze muss sich weiterhin ausbessern lassen.
                 SketchInput(new(11,0),new(14,0));yield return 0;yield return 0;  // ↳ Der erste Meter des zusammenhängenden Strichs gehört zum eigenen Hof.

@@ -51,6 +51,92 @@ public partial class Landscape  // ↳ Definiert die Klasse Landscape
         return m.Bake(sward:true);  // ↳ Liefert m.Bake(sward:true)
     }  // ↳ Ende von SodForm
 
+    static bool GrassSpace(byte[] cells,int i)=>cells[i]==0&&cells[i+1]==0&&cells[i+2]<=ContourOnly;  // ↳ Nur gemalte Beete geben ihren Rest für Gras frei, Wege und Bauwerke bleiben gesperrt.
+    readonly List<BedOutline> cuts=[],plannedCuts=[];  // ↳ Unveränderliche Beetumrisse per Referenz vergleichen, auch beim Laden in denselben Metern.
+    readonly record struct GrassFoot(float X,float Z,float Radius);  // ↳ Speichert nur den sichtbaren Standkreis in Weltmetern.
+    readonly List<GrassFoot> feet=[],plannedFeet=[];  // ↳ Vergleicht Lage und Radius ohne Bildaufbau bei unveränderten Sockeln.
+    static bool RoundFoot(Site site)=>site.Pivot.HasValue&&site.Kind is ("lamp" or "pot");  // ↳ Erhält alle Sperren der übrigen Bauten und der festen Ortsbeleuchtung.
+    static GrassFoot FootOf(Site site){  // ↳ Folgt der Ausrichtung des Modells statt der Mitte seines belegten Meters.
+        if(site.Kind=="lamp"){  // ↳ Der untere Ring des Leuchtenpfostens sitzt seitlich unter dem Ausleger.
+            float angle=Mathf.DegToRad(site.Degrees);  // ↳ Die Welt dreht das Modell um die negative Hochachse.
+            return new((float)site.X+Architecture.LampOffset*Cos(angle),(float)site.Z+Architecture.LampOffset*Sin(angle),Architecture.LampRadius);  // ↳ Entspricht dem ersten Ring in Architecture.Lamp.
+        }  // ↳ Ende des Leuchtensockels.
+        float height=Valley.Pots[site.Display!].Height*.01f;  // ↳ Nutzt dieselben Größenklassen wie der sichtbare Kübel in GardenStock.
+        float radius=Architecture.PotRadius(height);  // ↳ Unterscheidet kleine, mittlere und große Töpfe.
+        return new((float)site.X,(float)site.Z,radius*.63f);  // ↳ Der schmale Stellring lässt Gras unter dem ausladenden Rand stehen.
+    }  // ↳ Ende der Sockelbestimmung.
+    ImageTexture? grassCut;  // ↳ Gemeinsame einkanalige Maske für Grasnarbe, lange Halme und Randbüschel.
+    Vector4 cutRect;  // ↳ Ursprung und Kehrwerte der Ausdehnung in Weltmetern.
+    byte[] CutPixels(IReadOnlyList<BedOutline> cuts,out int width,out int height,out Vector4 rect){  // ↳ Liefert den tatsächlichen Inhalt der Wiesenmaske vor dem Übertragen an die Grafikkarte.
+        int x0=Border,z0=Border,x1=-Border,z1=-Border;  // ↳ Begrenzung an ganzen Metern ausrichten.
+        foreach(var form in cuts)foreach(var c in form.Cells){  // ↳ Auch schmale Ausläufer und negative Koordinaten einbeziehen.
+            x0=Math.Min(x0,c.X);x1=Math.Max(x1,c.X+1);  // ↳ Linker und rechter Außenrand.
+            z0=Math.Min(z0,c.Z);z1=Math.Max(z1,c.Z+1);  // ↳ Oberer und unterer Außenrand.
+        }  // ↳ Ende des Flächenvergleichs.
+        foreach(var (x,z,r) in feet){  // ↳ Nimmt nur die vom Sockel berührten Meter in die gemeinsame Textur auf.
+            x0=Math.Min(x0,Math.Max(-Border,(int)Floor(x-r)));x1=Math.Max(x1,Math.Min(Border,(int)Ceiling(x+r)));  // ↳ Beschränkt den Ausschnitt auf die Breite der Wiese.
+            z0=Math.Min(z0,Math.Max(-Border,(int)Floor(z-r)));z1=Math.Max(z1,Math.Min(Border,(int)Ceiling(z+r)));  // ↳ Beschränkt auch Nord- und Südrand auf die Karte.
+        }  // ↳ Ende der gemeinsamen Ausdehnung.
+        int scale=Math.Max(x1-x0,z1-z0)<=40?100:50;  // ↳ Ein Zentimeter je Abtastung, bei sehr weit verteilten Beeten zwei, höchstens 4000 je Achse.
+        width=(x1-x0)*scale;height=(z1-z0)*scale;  // ↳ Kein Speicher für die Wiese außerhalb des Ausschnitts.
+        var pixels=new byte[width*height];  // ↳ Null lässt Gras durch, 255 hält Erde frei.
+        foreach(var form in cuts){  // ↳ Die tatsächlichen Außenkanten begrenzen auch konkave Beete.
+            var rows=new List<float>?[form.Depth*scale];  // ↳ Schnittpunkte je Zeile, unabhängig von der Anzahl anderer Beete.
+            int top=form.Cells.Min(c=>c.Z);  // ↳ In ganzen Metern, wie die belegte Fläche der Kontur.
+            var rim=form.Rim;  // ↳ Dieselbe Geometrie wie bei Flächenprüfung und Bepflanzung.
+            for(int i=0,j=rim.Count-1;i<rim.Count;j=i++){  // ↳ Schließt auch das letzte Randstück.
+                var a=rim[j];var b=rim[i];  // ↳ Endpunkte in Weltmetern.
+                if(a.Y>b.Y)(a,b)=(b,a);  // ↳ Jede gemeinsame Ecke zählt je Richtung nur einmal.
+                int last=Math.Min(rows.Length,(int)Ceiling((b.Y-top)*scale-.5f));  // ↳ Die obere Grenze des Intervalls ist offen.
+                for(int y=Math.Max(0,(int)Ceiling((a.Y-top)*scale-.5f));y<last;y++){  // ↳ Waagerechte Kanten haben keine Zeilenlänge.
+                    float x=a.X+(b.X-a.X)*((y+.5f)/scale+top-a.Y)/(b.Y-a.Y);  // ↳ Schneidet die Kante auf Höhe der Texelmitte.
+                    (rows[y]??=[]).Add((x-x0)*scale);  // ↳ Speichert die Schnittposition relativ zur Textur.
+                }  // ↳ Ende der Kante.
+            }  // ↳ Ende des Umrisses.
+            for(int y=0;y<rows.Length;y++){  // ↳ Auch mehrere getrennte Streifen in einer Zeile gehören zum selben Beet.
+                if(rows[y] is not {} row)continue;  // ↳ Freie Buchten bleiben unberührt.
+                row.Sort();  // ↳ Wechselweise Eintritt und Austritt aus der Erde.
+                for(int i=1;i<row.Count;i+=2){  // ↳ Jedes Paar deckt nur eine zusammenhängende Innenfläche ab.
+                    int left=Math.Clamp((int)Ceiling(row[i-1]-.5f),0,width),right=Math.Clamp((int)Ceiling(row[i]-.5f),0,width);  // ↳ Zentren im halboffenen Intervall auswählen.
+                    pixels.AsSpan(((top-z0)*scale+y)*width+left,right-left).Fill(255);  // ↳ Auch bereits gezeichnete Nachbarbeete bleiben erhalten.
+                }  // ↳ Ende der Streifen.
+            }  // ↳ Ende der Zeilen.
+        }  // ↳ Ende der Beete.
+        foreach(var (x,z,r) in feet){  // ↳ Ergänzt die fertige Beetmaske, ohne bereits geschnittene Stellen zu löschen.
+            float cx=(x-x0)*scale,cz=(z-z0)*scale,radius=r*scale;  // ↳ Rechnet Weltkoordinaten in die aktuelle Maskenauflösung um.
+            int last=Math.Min(height,(int)Ceiling(cz+radius));  // ↳ Begrenzt den letzten Streifen am Kartenrand.
+            for(int y=Math.Max(0,(int)Floor(cz-radius));y<last;y++){  // ↳ Besucht nur Bildzeilen des kleinen Standrings.
+                float dy=y+.5f-cz;  // ↳ Misst am Mittelpunkt des jeweiligen Bildpunkts.
+                if(Abs(dy)>=radius)continue;  // ↳ Vermeidet eine negative Wurzel auf den äußeren Zeilen.
+                float half=Sqrt(radius*radius-dy*dy);  // ↳ Berechnet die halbe Länge der Kreissehne.
+                int left=Math.Clamp((int)Ceiling(cx-half-.5f),0,width),right=Math.Clamp((int)Ceiling(cx+half-.5f),0,width);  // ↳ Schneidet beide Seiten am Texturrand ab.
+                pixels.AsSpan(y*width+left,right-left).Fill(255);  // ↳ Lässt die übrigen Grashalme im selben Meter stehen.
+            }  // ↳ Ende der Kreiszeilen.
+        }  // ↳ Ende der runden Sockel.
+        rect=new(x0,z0,1f/(x1-x0),1f/(z1-z0));  // ↳ Weltpositionen relativ zur vollständigen Maske abbilden.
+        return pixels;  // ↳ Das Bytefeld wird nach dem Hochladen nicht im Arbeitsspeicher aufbewahrt.
+    }  // ↳ Ende der Maskenberechnung.
+
+    void RefreshGrassCut(Valley valley){  // ↳ Nur die Fläche zwischen den äußersten gemalten Beeten belegen.
+        plannedCuts.Clear();plannedFeet.Clear();  // ↳ Die Liste bleibt über unveränderte Spielschritte hinweg wiederverwendbar.
+        foreach(var site in valley.S.Sites)  // ↳ Geteilte Beete liefern gemeinsam genau einen Außenrand.
+            if(site.Grows&&site.Id==site.BedNumber&&site.Form is {Style:PlotStyle.InkBed or PlotStyle.FinePaint} form)plannedCuts.Add(form.Outer??form);  // ↳ Keine Grasnaht zwischen zwei Saatgruppen.
+            else if(RoundFoot(site))plannedFeet.Add(FootOf(site));  // ↳ Fügt auch ohne vorhandenes Beet alle frei platzierten Sockel in einem Durchgang hinzu.
+        if(plannedCuts.SequenceEqual(cuts)&&plannedFeet.SequenceEqual(feet))return;  // ↳ Wasser, Aussaat und Tageszeit lösen keinen erneuten Texturtransfer aus.
+        feet.Clear();feet.AddRange(plannedFeet);  // ↳ Übernimmt die neue Lage erst nach dem gemeinsamen Vergleich.
+        cuts.Clear();cuts.AddRange(plannedCuts);  // ↳ Erst nach einer Änderung den Kontursatz ersetzen.
+        cutRect=default;  // ↳ Ohne weitere Beete bleibt die Zusatzprüfung im Shader ausgeschaltet.
+        if(cuts.Count>0||feet.Count>0){  // ↳ Die Konturen liegen innerhalb der 72 Meter breiten Wiesenfläche.
+            var pixels=CutPixels(cuts,out int width,out int height,out cutRect);  // ↳ Die Weltkoordinaten gehören zu genau diesen Bilddaten.
+            using var image=Image.CreateFromData(width,height,false,Image.Format.R8,pixels);  // ↳ Ohne weichgezeichnete Abstandsstufen bis zur Kante schneiden.
+            if(grassCut==null)grassCut=ImageTexture.CreateFromImage(image);else grassCut.SetImage(image);  // ↳ Dieselbe Texturkennung auch bei Größenänderungen verwenden.
+        }  // ↳ Ende der Texturerzeugung.
+        foreach(var mat in meadowFinishes){  // ↳ Alle Wiesenmaterialien folgen auch nach einem Dichtewechsel derselben Kontur.
+            mat.SetShaderParameter("cut_rect",cutRect);  // ↳ Bei Abriss des letzten Beets sofort freigeben.
+            mat.SetShaderParameter("bed_cut",grassCut!);  // ↳ Gemeinsam genutzte Maskendaten binden.
+        }  // ↳ Ende der Materialanpassung.
+    }  // ↳ Ende der Konturaktualisierung.
+
     internal bool ContinuousSod(){  // ↳ Definiert ContinuousSod mit Rückgabetyp bool
         int open=0;  // ↳ Initialisiert open mit 0
         for(int z=-Border;z<Border;z++)for(int x=-Border;x<Border;x++)  // ↳ Wiederholt den Schritt, solange z<Border

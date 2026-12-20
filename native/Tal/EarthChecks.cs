@@ -44,6 +44,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Plot(-4,1,3,0);yield return 0;Hit("Strecke bauen");yield return 0;  // ↳ Ruft Plot auf
         Must(V.At(new(-1,1))?.Kind=="path"&&V.F.Money==8,"Hangweg");  // ↳ Prüft „Hangweg“
         Hit("Beete");yield return 0;  // ↳ Löst „Beete“ im Test aus
+        Hit("Meterpinsel");yield return 0;  // ↳ Belegt wie bisher genau einen Meter der eingeebneten Terrasse.
         Plot(0,0);yield return 0;Hit("Beete anlegen");Drain();yield return 0;Must(V.F.Tiles.Count==1,"Terrassenbeet");  // ↳ Ruft Plot auf
         Hit("Saatgut");yield return 0;Hit("Radieschen");yield return 0;  // ↳ Löst „Saatgut“ im Test aus
         Plot(0,0);Drain();yield return 0;  // ↳ Ruft Plot auf

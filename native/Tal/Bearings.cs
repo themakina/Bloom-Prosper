@@ -53,19 +53,20 @@ public partial class Main  // ↳ Definiert die Klasse Main
         var q=FinePoint.Split(Mathf.RoundToInt(p.X*100),Mathf.RoundToInt(p.Z*100));  // ↳ Ermittelt q für FineKey.
         return q.Cell.Inside?q:null;  // ↳ Liefert q.Cell.Inside?q:null
     }  // ↳ Ende von FineKey
-    Cell? BuildingHover(Vector2 position){  // ↳ Folgt dem Mauszeiger bis zum Festlegen des Drehpunkts.
-        if(PrecisePath&&pressWorld&&!Ui.Covered(position)&&FineGround(position) is {} target)return BendTo(target);  // ↳ Aktualisiert die Kurve auch bei Bewegung innerhalb desselben Meters.
+    Cell? BuildingHover(Vector2 position){  // ↳ Liefert das Ziel unter der Maus.
+        if(FineBed)return FineGroundCell(position);  // ↳ Unterteilt nur beim Malen von Beeterde, nie bei der Gebäudeplatzierung.
+        if(InkBed||PrecisePath){  // ↳ Der Mauszeiger liefert auch innerhalb desselben Bodenmeters neue Positionen.
+            InkCursor=null;  // ↳ Kein alter Zielpunkt hinter einem Fenster.
+            if(Ui.Covered(position)||FineGround(position) is not {} spot)return null;  // ↳ Nur die sichtbare Welt abtasten.
+            InkCursor=new(spot.Cell.X*100+spot.Point.X,spot.Cell.Z*100+spot.Point.Z);  // ↳ Absolute Zentimeter beiderseits des Weltursprungs.
+            return spot.Cell;  // ↳ Die übrige Bedienung erhält weiter das zugehörige Feld.
+        }
         if(!FreeLocation||Anchor!=null||Ui.Covered(position))return ToCell(position);  // ↳ Bestehende Werkzeugauswahl für Raster und feste Anker.
         if(FineGround(position) is not {} q)return null;  // ↳ Prüft die Bedingung (FineGround(position) is not {} q)return null;
         Pivot=q.Point;  // ↳ Setzt Pivot auf q.Point;
         return q.Cell;  // ↳ Liefert q.Cell
     }  // ↳ Ende von BuildingHover
-    Cell BendTo((Cell Cell,FinePoint Point) target){  // ↳ Vorschau und abschließender Mausklick nutzen denselben Punkt.
-        if(bendEnds is {} ends&&ends.End!=target.Point){bendEnds=ends with{End=target.Point};lastStroke=null;}  // ↳ Verwirft den alten Verlauf schon bei einem Zentimeter Änderung.
-        return target.Cell;  // ↳ Liefert die zugehörige Zelle für den gespeicherten Entwurf.
-    }  // ↳ Ende der Aktualisierung des Bogenendes.
     void ChooseLocation(Vector2 position,Cell start,Cell end,bool ctrl){  // ↳ Bestätigt die genaue Position beim Loslassen.
-        if(PrecisePath&&FineGround(position) is {} target)end=BendTo(target);  // ↳ Erfasst das Ende auch ohne vorangegangene Mausbewegung.
         if(Tool=="build"&&Site.FreePosition(Plan)&&(FreeLocation||ctrl)){  // ↳ Der angeklickte Bodenpunkt gilt auch beim Versetzen.
             if(FineGround(position) is not {} q)return;  // ↳ Prüft die Bedingung (FineGround(position) is not {} q)return;
             Pivot=q.Point;end=q.Cell;  // ↳ Setzt Pivot auf q.Point;end=q.Cell;
@@ -154,18 +155,21 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Button(Left+177,349,170,37,"Zurücksetzen",()=>App.BeginMove(existing),size:16);  // ↳ Bietet „Zurücksetzen“ als Aktion an
         T("„Tor ausrichten“ setzt den Zugang an die alte Stelle.",Left,410,Span,15,Fade);  // ↳ Zeichnet den Text „„Tor ausrichten“ setzt den Zugang an die alte Stelle.“
     }  // ↳ Ende von StoreOptions
-    void MarkForm(BedOutline form,Color tint,float opacity,float stroke,bool raised){  // ↳ Definiert die Aktion MarkForm
+    void MarkForm(BedOutline form,Color tint,float opacity,float stroke,bool raised,float? drawHeight=null){  // ↳ Den feinen Bodenstrich direkt unter der Maus zeichnen.
+        if(form.Rim.Count<3)return;  // ↳ Ein noch offener Strich hat keine füllbare Beetfläche.
         var points=new Vector2[form.Rim.Count+1];  // ↳ Initialisiert points mit new Vector2[form.Rim.Count+1]
         for(int i=0;i<form.Rim.Count;i++){  // ↳ Wiederholt den Schritt, solange i<form.Rim.Count
             var v=form.Rim[i];  // ↳ Initialisiert v mit form.Rim[i]
-            var at=View.OnGround(new(v.X,raised?Architecture.FieldLift+.13f:.13f,v.Y));  // ↳ Initialisiert at mit View.OnGround(new(v.X,raised?Architecture…
+            var at=View.OnGround(new(v.X,drawHeight??(raised?Architecture.FieldLift+.13f:.13f),v.Y));  // ↳ Andere Umrisse bleiben oberhalb von Pflanzen und Einfassungen sichtbar.
             if(View.Eye.IsPositionBehind(at))return;  // ↳ Beendet den Aufruf, falls View.Eye.IsPositionBehind(at)
             points[i]=View.Eye.UnprojectPosition(at);  // ↳ Setzt points[i] auf View.Eye.UnprojectPosition(at)
         }  // ↳ Ende von Zählschleife
         points[^1]=points[0];  // ↳ Setzt points[^1] auf points[0]
-        // At an oblique angle the outline may project onto a line.
-        if(opacity>0&&Geometry2D.TriangulatePolygon(points[..^1]).Length>0)  // ↳ Ruft DrawColoredPolygon auf, falls opacity>0&&Geometry2D.TriangulatePolygon…
-            DrawColoredPolygon(points[..^1],new Color(tint,opacity*StylePrefs.Overlay*.01f));  // ↳ Ruft DrawColoredPolygon auf
+        if(opacity>0){  // ↳ Eine reine Umrandung braucht keine Flächenzerlegung.
+            var polygon=points[..^1];  // ↳ Der doppelte Schlusspunkt gehört nur zum Linienzug.
+            if(Geometry2D.TriangulatePolygon(polygon).Length>0)  // ↳ Bei flachem Blickwinkel kann die projizierte Kontur zu einer Linie werden.
+                DrawColoredPolygon(polygon,new Color(tint,opacity*StylePrefs.Overlay*.01f));  // ↳ Nutzt auch für Einbuchtungen genau den geprüften Außenrand.
+        }  // ↳ Ende der Flächenfüllung.
         DrawPolyline(points,tint,stroke,true);  // ↳ Ruft DrawPolyline auf
     }  // ↳ Ende von MarkForm
     void Outline(Site b,Color c,float opacity,float stroke=2){  // ↳ Definiert die Aktion Outline

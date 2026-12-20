@@ -49,8 +49,8 @@ public sealed partial record Site(int Id,string Kind,Cell At,int Dir,int Owner) 
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public string? BuildAs {get;init;}  // ↳ Definiert die Eigenschaft BuildAs vom Typ string?
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public string? Display {get;init;}  // ↳ Definiert die Eigenschaft Display vom Typ string?
     [JsonIgnore] internal string Outline=>BuildAs??Kind;  // ↳ Outline liefert BuildAs oder ersatzweise Kind
-    public bool ValidBays=>(Chairs==null||Kind=="terrace"&&Owner==0&&Chairs.Saved(Id))&&ValidArc&&(Pivot==null||Owner==0&&Pivot.Value.ValidFor(Outline))&&(Form==null||Kind=="bed"&&Owner==0&&Dir==0&&Form.Problem==""&&At==Form.Anchor)&&(!Raised||Kind=="bed")&&(Kind=="pot"?Display!=null&&Valley.Potted(Display):Display==null)&&(Kind=="yard"?BuildAs!=null&&Valley.HasAssembly(BuildAs):BuildAs==null)&&(Cultivar==null||Kind=="apple"&&Dir==0&&Valley.Library.Varieties.ContainsKey(Cultivar))&&(Basin==0||Kind=="lake"&&Basin is 1 or 2)&&FitsStyle(Outline,Skew,ExtraRows)&&(!Pavers||Kind=="path")&&(Extension==0||Outline is "shed" or "pond"&&Extension is 1 or 2);  // ↳ Prüft Bauform und zulässige Farben einschließlich der ursprünglichen Schirmvariante dieser Terrasse.
-    public decimal Price=>Arc!=null?Arc.Layout().Price(At,Pavers):Cultivar is {} key&&Valley.Library.Varieties.TryGetValue(key,out var card)?card.Orchard!.Price:Pavers?3:Spec.Price*Modules;  // ↳ Ermittelt Price für die aktuelle Auswahl.
+    public bool ValidBays=>(Chairs==null||Kind=="terrace"&&Owner==0&&Chairs.Saved(Id))&&ValidArc&&ValidFence&&(Pivot==null||Owner==0&&Pivot.Value.ValidFor(Outline))&&(Form==null||Kind=="bed"&&Owner==0&&Dir==0&&Form.Problem==""&&At==Form.Anchor)&&(!Raised||Kind=="bed")&&(Kind=="pot"?Display!=null&&Valley.Potted(Display):Display==null)&&(Kind=="yard"?BuildAs!=null&&Valley.HasAssembly(BuildAs):BuildAs==null)&&(Cultivar==null||Kind=="apple"&&Dir==0&&Valley.Library.Varieties.ContainsKey(Cultivar))&&(Basin==0||Kind=="lake"&&Basin is 1 or 2)&&FitsStyle(Outline,Skew,ExtraRows)&&(!Pavers||Kind=="path")&&(Extension==0||Outline is "shed" or "pond"&&Extension is 1 or 2);  // ↳ Prüft Bauform und zulässige Farben einschließlich der ursprünglichen Schirmvariante dieser Terrasse.
+    public decimal Price=>Fence!=null?FencePart.Price:Arc!=null?Arc.Layout().Price(At,Pavers):Cultivar is {} key&&Valley.Library.Varieties.TryGetValue(key,out var card)?card.Orchard!.Price:Pavers?3:Spec.Price*Modules;  // ↳ Ermittelt Price für die aktuelle Auswahl.
     public Spec Spec=>Display!=null?Spec.All["pot"] with{Name=Valley.Atlas.Names[Display].Name}:BuildAs==null?Spec.All[Kind]:Valley.SiteSpec(BuildAs);  // ↳ Spec liefert je nach Display!=null entweder Spec.All["pot"]… oder BuildAs=…
     public int W=>Dir%2==0?Width:Depth;  // ↳ W liefert je nach Dir%2==0 entweder Width oder Depth
     public int D=>Dir%2==0?Depth:Width;  // ↳ D liefert je nach Dir%2==0 entweder Depth oder Width
@@ -63,11 +63,12 @@ public sealed partial record Site(int Id,string Kind,Cell At,int Dir,int Owner) 
         0=>At.Offset(W/2,D),1=>At.Offset(-1,D/2),2=>At.Offset(W/2,-1),_=>At.Offset(W,D/2)}:Dir switch {  // ↳ Für 0 gilt At.Offset(W/2,D)
         0=>At.Offset(Spec.Width/2,D),1=>At.Offset(-1,Spec.Width/2),2=>At.Offset(W-Spec.Width/2-1,-1),_=>At.Offset(W,D-Spec.Width/2-1)};  // ↳ Für 0 gilt At.Offset(Spec.Width/2,D)
     public IEnumerable<Cell> Cells(){  // ↳ Definiert Cells mit Rückgabetyp IEnumerable<Cell>
+        if(Fence!=null){foreach(var c in FencePart.Touched)yield return c;yield break;}  // ↳ Prüft die Holzbreite auch an Besitzgrenzen.
         if(Form!=null){foreach(var c in Form.Cells)yield return c;yield break;}  // ↳ Führt den Zweig aus, wenn Form!=null
         if(Angled){foreach(var cell in Shape.Touched())yield return cell;yield break;}  // ↳ Führt den Zweig aus, wenn Angled
         for(int z=0;z<D;z++)for(int x=0;x<W;x++)yield return At.Offset(x,z);  // ↳ Wiederholt den Schritt, solange z<D
     }  // ↳ Ende von Cells
-    public bool Has(Cell c)=>Form!=null?Form.Cells.Contains(c):Angled?Shape.Overlaps(c):c.X>=At.X&&c.Z>=At.Z&&c.X<At.X+W&&c.Z<At.Z+D;  // ↳ Has liefert je nach Form!=null entweder Form.Cells… oder Angled?Shape…
+    public bool Has(Cell c)=>Fence!=null?FencePart.Touched.Contains(c):Form!=null?Form.Cells.Contains(c):Angled?Shape.Overlaps(c):c.X>=At.X&&c.Z>=At.Z&&c.X<At.X+W&&c.Z<At.Z+D;  // ↳ Has liefert je nach Form!=null entweder Form.Cells… oder Angled?Shape…
 }  // ↳ Ende von Site
 public sealed record Parcel(Cell Key,decimal Price,int Owner);  // ↳ Definiert den Datensatz Parcel
 public sealed record Lot(int Id,string K,int Q,int N,int Day,int Until){  // ↳ Definiert den Datensatz Lot
@@ -94,6 +95,7 @@ public sealed class State  // ↳ Definiert die Klasse State
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public SupplyDeal? Deal;  // ↳ Legt Deal vom Typ SupplyDeal? an
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public CropCover? Cover;  // ↳ Legt Cover vom Typ CropCover? an
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public HouseholdBook? Budgets;  // ↳ Legt Budgets vom Typ HouseholdBook? an
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public SettlementBook? Settlement;  // ↳ Bewahrt Baugrenze und belegte Einzüge ohne zusätzliche Handelshaushalte.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public InspectionBook? Inspections;  // ↳ Legt Inspections vom Typ InspectionBook? an
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public Guidance? Guide;  // ↳ Legt Guide vom Typ Guidance? an
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public IntelligenceBook? Intelligence;  // ↳ Legt Intelligence vom Typ IntelligenceBook? an
@@ -105,7 +107,9 @@ public sealed class State  // ↳ Definiert die Klasse State
     public int Version=2;  // ↳ Initialisiert Version mit 2
     public uint Seed;  // ↳ Legt Seed vom Typ uint an
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int VillageEdition;  // ↳ Legt VillageEdition vom Typ int an
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public int? MarketShift;  // ↳ Alte Ortspläne enthalten keinen Versatz, neue speichern auch die Mittellage ausdrücklich.
     public string Name="Mila",Village="";  // ↳ Legt Name, Village vom Typ string an
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<LocalName>? LocalNames;  // ↳ Speichert ausschließlich übernommene Namen, ältere Höfe behalten das bisherige Format.
     public bool Male,Lights=true;  // ↳ Legt Male, Lights vom Typ bool an
     public Farm Farm=new();  // ↳ Initialisiert Farm mit eine neue Instanz mit ()
     public Irrigation Water=new();  // ↳ Initialisiert Water mit eine neue Instanz mit ()
@@ -169,6 +173,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     public string Owner(int who)=>who switch{0=>S.Name, -1=>"Zu verkaufen", 1=>"Gemeinde "+S.Village,_=>Buyers.First(a=>a.Id==who).Name};  // ↳ Owner liefert den passenden Fall für who
     public static double Range(Site a,Site b)=>Math.Sqrt(Math.Pow(a.X-b.X,2)+Math.Pow(a.Z-b.Z,2));  // ↳ Range liefert Math.Sqrt(Math.Pow(a.X-b.X,2)+Math.Pow(a…
     public static Valley Create(uint seed,string name="Mila",bool male=false)=>Populate(seed,name,male,1,true);  // ↳ Create liefert Populate(seed,name,male,1,true)
+    public static Valley NewFarm(uint seed,string name="Mila",bool male=false)=>Populate(seed,name,male,2,true);  // ↳ Neue Höfe erhalten einen von fünf Fachmarktstandorten entlang der Dorfseite.
     static uint VillageDraw(uint rng)=>unchecked(rng*1664525u+1013904223u);  // ↳ VillageDraw liefert unchecked(rng*1664525u+1013904223u)
     public static int VillageTurn(uint seed)=>(int)(VillageDraw(VillageDraw(seed))>>30);  // ↳ VillageTurn liefert (int)(VillageDraw(VillageDraw(seed))>>30)
     internal static Valley Populate(uint seed,string name,bool male,int edition,bool lake=false){  // ↳ Definiert Populate mit Rückgabetyp Valley
@@ -222,7 +227,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         }  // ↳ Ende von Bedingung lake
         Grove(s,Draw);  // ↳ Ruft Grove auf
         s.VillageEdition=edition;  // ↳ Setzt s.VillageEdition auf edition
-        if(edition==1)Square(s,Rotate,turn);  // ↳ Ruft Square auf, falls edition==1
+        if(edition is 1 or 2)Square(s,Rotate,turn);  // ↳ Der Dorfplatz, sämtliche Türen und die bestehenden Kennungen bleiben unverändert.
+        if(edition==2)s.MarketShift=4*((int)(Mix(seed,477)%5)-2);  // ↳ Bestimmt die Lage unabhängig von den Zufallsfolgen für Hof, Handel und Bäume.
         s.Books=OpenBooks(s);  // ↳ Setzt s.Books auf OpenBooks(s)
         return new(s);  // ↳ Liefert eine neue Instanz mit (s)
     }  // ↳ Ende von Populate
@@ -235,7 +241,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         foreach(var site in s.Sites)if(site.Form!=null&&s.Farm.Find(site.Id) is {} bed)bed.SquareMetres=site.Area;  // ↳ Verarbeitet jedes site aus s.Sites
         Game = new(s.Farm, s.Seed, Content) { RainStoredInSoil = true, RaisedBed = t=>By(t.Id)?.Raised==true,  // ↳ Setzt Game auf eine neue Instanz mit (s.Farm, s.Seed, Content)
             Deliveries = this, Conditions = Response, Scarcity = Scarcity, Daybreak = DryDawn };  // ↳ Setzt Deliveries auf this
-        Hall=new(Market.Dir);  // ↳ Setzt Hall auf eine neue Instanz mit (Market.Dir)
+        Hall=new(Market.Dir,s.MarketShift??0);  // ↳ Rekonstruiert den Fachmarkt vor dem Wegenetz, bei alten Höfen in der ursprünglichen Mittellage.
         Map = MapFor(S.Sites);  // ↳ Setzt Map auf MapFor(S.Sites)
         confirmedDeal=DealState();  // ↳ Bindet beim Laden auch die Beträge und den Fortschritt alter Verträge.
         issuedRequest=CurrentTerms();  // ↳ Bindet den Hof an die beim Laden geprüfte Anfrage ohne Änderungen am Speicherformat.
@@ -307,7 +313,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(!Level(proposed))return No("Erst die Baufläche im Geländemenü einebnen.");  // ↳ Meldet die Ablehnung „Erst die Baufläche im Geländemenü einebnen.“, falls !Level(proposed)
         if(proposed.Kind=="pump"&&S.Sites.Any(x=>x.Outline=="pump"&&x.Id!=moving))return No("Eine Regenstation ist schon gebaut oder in Arbeit.");  // ↳ Meldet die Ablehnung „Eine Regenstation ist schon gebaut oder in Arbeit.“, falls proposed.Kind=="pump"&&S.Sites.Any(x=>x…
         var rest=S.Sites.Where(x=>x.Id!=moving).ToArray();  // ↳ Initialisiert rest mit ein Array aus S.Sites.Where(x=>x.Id!=moving)
-        if(proposed.Kind=="apple"&&rest.Any(x=>x.Kind is "apple" or "wood"&&Range(proposed,x)<4))  // ↳ Meldet die Ablehnung „Zu nah an einem Baum. Mindestens 4 m Abstand.“, falls proposed.Kind=="apple"&&rest.Any(x=>x…
+        if(proposed.Kind=="apple"&&rest.Any(x=>x.Kind is "apple" or "wood"&&TreeDistanceSquared(proposed,x)<400*400))  // ↳ Meldet die Ablehnung „Zu nah an einem Baum. Mindestens 4 m Abstand.“, falls proposed.Kind=="apple"&&rest.Any(x=>x…
             return No("Zu nah an einem Baum. Mindestens 4 m Abstand.");  // ↳ Meldet die Ablehnung „Zu nah an einem Baum. Mindestens 4 m Abstand.“
         var conflict=rest.FirstOrDefault(proposed.Intersects);  // ↳ Benachbarte Grundrisse dürfen dieselbe Zelle berühren.
         if(conflict!=null)return No($"Überschneidung mit {conflict.Spec.Name}. Verschiebe den Entwurf.");  // ↳ Benennt das tatsächliche Hindernis.

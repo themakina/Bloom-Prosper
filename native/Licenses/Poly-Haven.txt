@@ -11,7 +11,9 @@ https://polyhaven.com/a/grass_ground
 https://polyhaven.com/a/leafy_grass
 
 Amal Kumar · farm_soil mit zusätzlichen 1K-Karten für Höhe und Umgebungsverdeckung
-Nahaufnahmen von farm_soil verwenden zusätzlich 2K diff, 2K nor_gl und 4K disp.
+Für Beete stehen diff und nor_gl zusätzlich in 2K bereit. Die höchste Stufe nutzt
+farm_soil in 4K für Farbe (diff), Normalen (nor_gl), Rauheit (rough), Höhe (disp)
+und Umgebungsverdeckung (ao). Die Karten stammen aus der CC0-Fotogrammetrie von Poly Haven.
 https://polyhaven.com/a/farm_soil
 gravel_road mit zusätzlicher Höhenkarte und Umgebungsverdeckung in 1K sowie Farbe und OpenGL-Normalen in 2K.
 https://polyhaven.com/a/gravel_road

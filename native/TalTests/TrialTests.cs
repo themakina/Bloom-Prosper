@@ -29,7 +29,43 @@ static class TrialTests  // ↳ Definiert die Klasse TrialTests
         try{ValleyStore.Encode(copy);Check(false,"Falscher Versuch zugelassen");}  // ↳ Beginnt den Abschnitt mit Fehlerbehandlung
         catch(InvalidDataException){}  // ↳ Behandelt InvalidDataException
     }  // ↳ Ende von Reject
+    static void PointTrial(){  // ↳ Zwei gleich große Flächen tragen dieselbe Kultur mit unterschiedlicher Belegung.
+        var v=Valley.Create(263);  // ↳ Der erste Hof enthält genug Radieschensaat für beide Beete.
+        const string crop="radish";  // ↳ Das reguläre Muster ergibt vier Pflanzen je Quadratmeter.
+        foreach(int x in new[]{0,2})Work(v,v.PrepareBeds([new(x,0),new(x+2,0),new(x+2,4),new(x,4)],PlotStyle.Polygon));  // ↳ Legt zwei freie Beete mit jeweils acht Quadratmetern an.
+        var beds=v.S.Sites.Where(b=>b.Kind=="bed").OrderBy(b=>b.Id).ToArray();  // ↳ Verwendet die echten Anker der freien Konturen.
+        int seeds=v.F.Seeds[crop];  // ↳ Vergleicht die Buchung mit dem späteren Bericht.
+        Work(v,v.SowPoints(beds[0].Id,crop,[new(-50,-100),new(30,0),new(-20,110)]));  // ↳ Die drei Punkte benötigen zusammen eine Portion.
+        Work(v,v.Order("sow",beds[1].At,crop));  // ↳ Für die volle zweite Fläche werden zwei Portionen benötigt.
+        Check(v.F.Seeds[crop]==seeds-3,"Saatverbrauch beider Testflächen");  // ↳ Belegt, dass nicht zweimal das volle Beet abgerechnet wurde.
+        Work(v,v.BeginTrial(beds[0].Id,beds[1].Id,TrialQuestion.Spacing));  // ↳ Beobachtet den Abstand ohne Änderung der Aussaat.
+        v=ValleyStore.Decode(ValleyStore.Encode(v));  // ↳ Prüft die Verbindung zum laufenden Pflanzenbestand.
+        var trial=Current(v);  // ↳ Die Daten stammen aus dem geladenen Versuch.
+        Check(!trial.SameStart&&trial.A.SpotCount==3&&trial.B.SpotCount==0&&  // ↳ Gleiche Dichte im Saatwerkzeug bedeutet noch keine gleiche Belegung.
+            trial.A.Layout(crop) is {Plants:3,Portions:1}&&trial.B.Layout(crop) is {Plants:32,Portions:2}&&  // ↳ Prüft die beiden im Hofbuch verwendeten Mengen.
+            trial.A.SeedReplacement==v.Game.PurchasePrice(crop,1)&&trial.B.SeedReplacement==v.Game.PurchasePrice(crop,2),"Teilbelegung und Vergleichspreise");  // ↳ Der Saatwert folgt den tatsächlich verbrauchten Portionen.
+        Reject(v,r=>r.A.SpotCount=0);Reject(v,r=>r.B.SpotCount=1);  // ↳ Ein laufender Versuch darf weder freie Punkte verlieren noch eine Reihe umdeuten.
+        for(int day=0;day<20&&v.F.Tiles.Any(t=>!t.Ready);day++){  // ↳ Wartet mit regulärer Pflege auf die Reife beider Kulturen.
+            foreach(var site in beds){  // ↳ Versorgt nur das jeweils bedürftige Beet.
+                var t=v.F.Find(site.Id)!;  // ↳ Die Pflanzenzahl bleibt während des Wachstums am Beet.
+                if(!t.Ready&&t.Weed)Work(v,v.Order("weed",site.At));  // ↳ Lässt Beikraut die Vergleichsprobe nicht blockieren.
+                if(!t.Ready&&!v.Game.Wet(t)&&v.S.Water.Need(t)>0&&v.S.Water.Can+v.S.Water.Well>0)Work(v,v.Order("water",site.At));  // ↳ Nutzt nur verfügbares Wasser.
+            }  // ↳ Abschluss der Pflege.
+            Night(v,"rain");  // ↳ Regen sichert die Bodenfeuchte für den folgenden Versuchstag.
+        }  // ↳ Abschluss der Reifezeit.
+        foreach(var site in beds){  // ↳ Die große Reihenfläche kann mehrere Körbe benötigen.
+            do{  // ↳ Der Vergleich endet erst mit der letzten tatsächlichen Abholung.
+                int stock=v.Stock;Work(v,v.Order("harvest",site.At));  // ↳ Erntet und lagert die tragbare Teilmenge ein.
+                Check(v.Stock>stock,"Erntegang ohne Einlagerung");  // ↳ Beendet die Probe bei einer blockierten Rückfahrt.
+            }while(v.F.Find(site.Id)!.RemainingCrop>0);  // ↳ Holt den Rest desselben Erntedurchgangs ab.
+        }  // ↳ Beide Beete sind vollständig abgeerntet.
+        v=ValleyStore.Decode(ValleyStore.Encode(v));trial=Current(v);  // ↳ Auch nach dem Räumen der Beete bleiben beide Aussaaten unterscheidbar.
+        Check(trial.Completed&&trial.A.Layout(crop).Plants==3&&trial.B.Layout(crop).Portions==2,"Belegung im Versuchsarchiv");  // ↳ Das Archiv leitet die Belegung nicht aus dem inzwischen freien Beet ab.
+        Reject(v,r=>r.A.Harvest=r.A.Harvest! with{Units=r.B.Layout(crop).Yield});  // ↳ Einträge einer vollen Ernte auf der teilbelegten Fläche sind unzulässig.
+        Console.WriteLine("OK PUNKTVERSUCH · 8 m² je Beet · 3 und 32 Radieschen · 1 und 2 Saatportionen · Laden, Ernte und Archiv");  // ↳ Meldet ausschließlich den abgeschlossenen Vergleich.
+    }  // ↳ Ende der Probe zur Punktsaat im Beetvergleich.
     public static void Run(){  // ↳ Definiert die Aktion Run
+        PointTrial();  // ↳ Prüft die Punktwahl auch im gezielten Qualitätslauf.
         var v=Pair();  // ↳ Initialisiert v mit Pair()
         var a=v.At(West)!.Id;var b=v.At(East)!.Id;  // ↳ Initialisiert a mit v.At(West)!.Id
         var start=ValleyStore.Encode(v);  // ↳ Initialisiert start mit ValleyStore.Encode(v)

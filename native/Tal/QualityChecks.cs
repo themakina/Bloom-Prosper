@@ -188,6 +188,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Hit("Möglichkeit sow");yield return 0;  // ↳ Löst „Möglichkeit sow“ im Test aus
         Hit("Ziel sow");yield return 0;  // ↳ Löst „Ziel sow“ im Test aus
         Must(Panel=="garden"&&Tool=="hoe"&&ValleyStore.Encode(V).SequenceEqual(before),"Einstieg ohne Buchung");  // ↳ Prüft „Einstieg ohne Buchung“
+        Hit("Meterpinsel");yield return 0;  // ↳ Prüft die Saatfreischaltung weiter auf einem einzelnen Bodenmeter.
         Use(new(0,0),new(0,0));yield return 0;Hit("Beete anlegen");Drain();ObserveHof();yield return 0;  // ↳ Ruft Use auf
         Must(News.Any(n=>n.Path=="sow"&&!n.Read),"Saat neu");  // ↳ Prüft „Saat neu“
         LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Ruft LoadWorld auf

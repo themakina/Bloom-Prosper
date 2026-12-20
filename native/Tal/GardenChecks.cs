@@ -47,11 +47,56 @@ public partial class Landscape  // ↳ Definiert die Klasse Landscape
             throw new InvalidOperationException("Blüten auf dem neuen Weg");  // ↳ Lehnt die Eingabe mit InvalidOperationException ab
         Sync(garden);  // ↳ Ruft Sync mit garden auf
         if(!previous.SetEquals(Roots()))throw new InvalidOperationException("Veränderter Saum nach Laden");  // ↳ Lehnt die Eingabe mit InvalidOperationException ab, falls !previous.SetEquals(Roots())
+        MowingChecks();  // ↳ Prüft die Einzelmahd unabhängig vom bereits bebauten Schaugarten.
+        Sync(garden);  // ↳ Stellt vor dem abschließenden Vergleich wieder den Schaugarten dar.
         Density(original);  // ↳ Ruft Density mit original auf
         if(!initial.SetEquals(Roots())||!ValleyStore.Encode(garden).SequenceEqual(saved))  // ↳ Lehnt die Eingabe mit InvalidOperationException ab, falls !initial.SetEquals(Roots()…
             throw new InvalidOperationException("Blütensaum änderte den Garten");  // ↳ Lehnt die Eingabe mit InvalidOperationException ab
         GD.Print("OK BLÜTENWECHSEL · fünf Arten in drei Entfernungsstufen, vier Dichten, Wegbau und Rückkehr zum unveränderten Schaugarten");  // ↳ Gibt "OK BLÜTENWECHSEL · fünf Arten… aus
     }  // ↳ Ende von FlowerChecks
+
+    void MowingChecks()  // ↳ Prüft große und kleine Blütengruppen auf derselben reproduzierbaren Startwiese.
+    {  // ↳ Beginn von MowingChecks
+        static Cell At(Vector3 p)=>new(Mathf.FloorToInt(p.X),Mathf.FloorToInt(p.Z));  // ↳ Ordnet auch westliche Wurzeln ihrer tatsächlichen Schnittzelle zu.
+        HashSet<(int Kind,Vector3 Root)> Blooms(int level){  // ↳ Vergleicht Standorte samt Art unabhängig von der Reihenfolge im Grafikpuffer.
+            Density(level);  // ↳ Verwendet dieselbe Umschaltung wie die Grafikeinstellung.
+            var roots=wildflowers.SelectMany((c,i)=>c.Poses.Select(p=>(i,p.Origin))).ToHashSet();  // ↳ Erfasst alle fünf Arten.
+            foreach(var sector in sectors.Where(s=>s.Petals)){  // ↳ Erfasst zusätzlich die kleinen Wiesenblüten ohne GPU-Rücklesen.
+                var points=sector.FlowerRoots!;  // ↳ Nur Blütensektoren führen die sichtbaren Wurzeln.
+                if(points.Count!=sector.Batch.VisibleInstanceCount)throw new InvalidOperationException("Blütenzahl und Grafikpuffer weichen ab");  // ↳ Ignoriert keine verwaiste Instanz.
+                roots.UnionWith(points.Select(p=>(-1,p)));  // ↳ Unterscheidet kleine Gruppen von den fünf modellierten Arten.
+            }  // ↳ Ende der Sektoren
+            return roots;  // ↳ Gibt eine von der nächsten Umschaltung unabhängige Kopie zurück.
+        }  // ↳ Ende von Blooms
+        var lawn=Valley.Create(263);  // ↳ Beginnt ohne Aufträge oder angelegte Beete.
+        Sync(lawn);  // ↳ Zeigt die Startwiese im echten Landschaftsknoten.
+        var before=Enumerable.Range(0,4).Select(Blooms).ToArray();  // ↳ Sichert je Dichte alle unveränderten Standorte.
+        foreach(bool small in new[]{false,true}){  // ↳ Schneidet in zwei unabhängigen Durchläufen je genau eine Zelle.
+            var meadow=ValleyStore.Decode(ValleyStore.Encode(lawn));  // ↳ Verwendet für beide Aufträge denselben ungemähten Hof.
+            var cell=before.Skip(1).SelectMany(b=>b.Where(r=>(r.Kind<0)==small).Select(r=>At(r.Root)).OrderBy(c=>c.Z).ThenBy(c=>c.X))  // ↳ Bevorzugt eine schon bei niedriger Dichte sichtbare Blüte.
+                .First(c=>meadow.InspectMowing([c],false,out _,out _).Ok);  // ↳ Wählt nur erreichbare eigene Wiese ohne Blühsaumschutz.
+            if(!meadow.MowBrush([cell],margin:false).Ok)throw new InvalidOperationException("Einzelmahd nicht angenommen");  // ↳ Beauftragt den Spieler über den Mähpinsel.
+            meadow=ValleyStore.Decode(ValleyStore.Encode(meadow));  // ↳ Lädt den offenen Auftrag vor dem ersten Arbeitsschritt.
+            Sync(meadow);  // ↳ Prüft beim Schnitt die Aktualisierung am selben Hofobjekt.
+            if(!meadow.Player.Jobs.SelectMany(Valley.MowingSquares).SequenceEqual([cell])||!Blooms(3).SetEquals(before[3]))  // ↳ Der Auftrag darf noch nichts entfernen.
+                throw new InvalidOperationException("Ziel oder Blüten vor der Mahd verändert");  // ↳ Trennt Auftragsfehler vom tatsächlichen Schnitt.
+            for(int i=0;i<1000&&meadow.Busy;i++)meadow.Advance(.2);  // ↳ Lässt den Spieler hinlaufen und mähen.
+            for(int pass=0;pass<2;pass++){  // ↳ Vergleicht sofort nach dem Schnitt und nach erneutem Laden.
+                if(pass==1)meadow=ValleyStore.Decode(ValleyStore.Encode(meadow));  // ↳ Prüft die gespeicherte Vegetation ohne laufenden Auftrag.
+                Sync(meadow);  // ↳ Aktualisiert die sichtbaren Wurzeln vor jeder Dichteänderung.
+                if(meadow.Busy||meadow.FloraAt(cell) is not {Height:23,Flowers:9,Shrubs:0})throw new InvalidOperationException("Einzelmahd nicht abgeschlossen");  // ↳ Verlangt das tatsächliche Schnittergebnis.
+                for(int level=3;level>=0;level--)  // ↳ Prüft zuerst ohne Dichtewechsel und danach alle niedrigeren Einstellungen.
+                    if(!Blooms(level).SetEquals(before[level].Where(r=>At(r.Root)!=cell)))  // ↳ Kein Rest am Ziel und kein Verlust an anderer Stelle.
+                        throw new InvalidOperationException($"Mahd an {cell} bei Dichte {level}, Ladeprobe {pass}");  // ↳ Meldet die betroffene Darstellung.
+            }  // ↳ Ende der Ladeprobe
+            for(int day=0;day<40&&meadow.FloraAt(cell).Flowers<=46;day++)  // ↳ Wartet begrenzt auf natürlichen Nachwuchs.
+                if(!meadow.Finish().Ok)throw new InvalidOperationException("Tageswechsel nach Mahd blockiert");  // ↳ Verwendet den regulären Tagesabschluss.
+            Sync(meadow);  // ↳ Holt den nachgewachsenen Bestand aus der Simulation.
+            if(meadow.FloraAt(cell).Flowers<=46||!Blooms(3).Where(r=>At(r.Root)==cell).ToHashSet().SetEquals(before[3].Where(r=>At(r.Root)==cell)))  // ↳ Nachbarzellen dürfen sich während der vergangenen Tage entwickeln.
+                throw new InvalidOperationException($"Blüten an {cell} nicht standorttreu nachgewachsen");  // ↳ Prüft genaue Lage und Art der zurückgekehrten Blüten.
+        }  // ↳ Ende der beiden Einzelaufträge
+        GD.Print("OK WIESENMAHD · Einzelauftrag ohne Blühsaum, vier Dichten, andere Blüten unverändert, Auftrag und Schnitt geladen, Nachwuchs am selben Ort");  // ↳ Bestätigt die vollständige Probe.
+    }  // ↳ Ende von MowingChecks
 }  // ↳ Ende von Landscape
 
 public partial class Main  // ↳ Definiert die Klasse Main
@@ -335,6 +380,13 @@ public partial class Main  // ↳ Definiert die Klasse Main
             for(int i=0;i<pivots.Length;i+=2)roots.Add(new((float)pivots[i]+form.Centre.X,(float)pivots[i+1]+form.Centre.Y));  // ↳ Wiederholt den Schritt, solange i<pivots.Length
             Must(roots.Count==Bloom.Planting.For(plant).Plants&&roots.All(p=>form.Contains(p.X,p.Y)&&World.Contact(p.X,p.Y)>.24f),  // ↳ Prüft „Wurzeln und Höhe im freien Hochbeet“
                 "Wurzeln und Höhe im freien Hochbeet");  // ↳ Übergibt "Wurzeln und Höhe im freien Hochbeet"
+            if(style==PlotStyle.Polygon){  // ↳ Das ungeteilte L lässt die Mitte seines umschließenden Rechtecks frei.
+                Must(V.At(Valley.CentreOf(site))?.Id!=id,"Freie Mitte des L-Beets");  // ↳ Die Gegenprobe muss ohne Korrektur die falsche Messzelle treffen.
+                Ui.ProbePlant(false);Inspect(id,false);yield return 0;Hit("Standort");yield return 0;  // ↳ Öffnet die Messung über die Beetkarte ohne Gerät oder Modell.
+                Must(Ui.MeasuredSite==id&&Ui.HasAction("Verlauf & Pflege")&&!Ui.HasAction("Pflanzenrat"),"Standort des ganzen L-Beets ohne KI");  // ↳ Der Pflegeweg bleibt am richtigen Beet, die Beratung bleibt gesperrt.
+                Ui.EndProbe();Open("");yield return 0;  // ↳ Kehrt vor dem Rückschnitt zur gewohnten Geräteauswahl zurück.
+                GD.Print("OK BEETMESSPUNKT · L-Beet nach Laden, Standort und Pflege ohne Pflanzenrat");  // ↳ Belegt den Weg nach echter Aussaat und erneutem Laden.
+            }  // ↳ Die Gegenprobe verändert weder die Pflanze noch ihren Wasserbedarf.
             Inspect(id,true);yield return 0;  // ↳ Ruft Inspect auf
             Hit("Zurückschneiden");Drain();yield return 0;  // ↳ Löst „Zurückschneiden“ im Test aus
             Must(V.F.Find(id) is {Crop:"chive",Ready:false},"Austrieb nach Klick");  // ↳ Prüft „Austrieb nach Klick“
@@ -376,9 +428,18 @@ public partial class Main  // ↳ Definiert die Klasse Main
         GD.Print("OK BEETKONTUR · Kreis, Dreieck und L als einzelne Hochbeete, Vorschau, Vorlage laden, Wurzeln, Höhenkontakt, Schnitt und bestätigtes Entfernen");  // ↳ Gibt "OK BEETKONTUR · Kreis, Dreieck… aus
         LoadWorld(Valley.Create(263));yield return 0;  // ↳ Ruft LoadWorld mit Valley.Create(263) auf
         World.Focus(new(2,0,1),20);World.Pitch=.87f;World.Yaw=0;World.Camera(V,0,true);yield return 0;  // ↳ Ruft World.Focus auf
-        Hit("Beete");yield return 0;Hit("Gruppen");yield return 0;  // ↳ Wählt „Beete“ und lässt die Ansicht aktualisieren.
+        Hit("Beete");yield return 0;  // ↳ Öffnet wie beim ersten Einstieg die Einzelformen.
+        Must(InkBed&&Ui.HasAction("Pinsel")&&Ui.HasAction("Freiform")&&!Ui.Shows("Gruppen"),"Einzelformen ohne Gruppenwerkzeuge");  // ↳ Zeigt nur die vier passenden Formen.
+        foreach(var f in BrushClick("Fein 10 cm"))yield return f;  // ↳ Wählt die feine Rasterspitze am Bildschirm.
+        Must(FineBed,"Feinraster über die Pinselzeile");  // ↳ Die kurze Beschriftung behält ihre Bedienkennung.
+        foreach(var f in BrushClick("Frei"))yield return f;  // ↳ Kehrt ohne Umweg zur freien Spur zurück.
+        Must(InkBed&&InkMode=="Malen","Freier Pinsel nach Rasterwechsel");  // ↳ Prüft die tatsächliche Ausrichtung statt nur die Anzeige.
+        foreach(var f in BrushClick("Beetgruppe"))yield return f;  // ↳ Öffnet die Gruppe über einen sichtbaren Reiter.
+        Must(Layout==PlotStyle.Rectangle&&Ui.HasAction("Umriss")&&Ui.HasAction("Punkte")&&!Ui.Shows("Pinsel"),"Beetgruppe mit vier eigenen Werkzeugen");  // ↳ Stellt die Oberfläche auf Gruppen um.
+        foreach(var f in BrushClick("Gruppen"))yield return f;  // ↳ Wählt den Stempel über die bisherige Kennung.
         Plot(0,0,2,0);yield return 0;Plot(4,2);yield return 0;  // ↳ Ruft Plot auf
-        Must(BedPreview?.Ready.Count==3,"Zwei getrennte Beetstriche");  // ↳ Prüft „Zwei getrennte Beetstriche“
+        Must(BedPreview?.Ready.Count==3,"Zwei getrennte Beetstriche");  // ↳ Prüft die unveränderte Stempelfunktion.
+        Must(Ui.Locked("Einzelformen")&&Ui.TipFor("Einzelformen").Contains("löse")&&Draft!=null,"Stempelentwurf vor Reiterwechsel geschützt");  // ↳ Erklärt den sicheren Wechsel vor der nächsten Eingabe.
         Plot(4,2);yield return 0;  // ↳ Ruft Plot auf
         Must(BedPreview?.Ready.Count==2,"Stelle aus dem Beetpinsel nehmen");  // ↳ Prüft „Stelle aus dem Beetpinsel nehmen“
         StepPoint(false);yield return 0;  // ↳ Ruft StepPoint mit false auf
@@ -401,7 +462,8 @@ public partial class Main  // ↳ Definiert die Klasse Main
             LoadWorld(Valley.Create(263));  // ↳ Ruft LoadWorld mit Valley.Create(263) auf
             yield return 0;  // ↳ Gibt 0 als nächsten Wert aus
             Hit("Beete");yield return 0;  // ↳ Löst „Beete“ im Test aus
-            if(!paint){Hit("Rechteck");yield return 0;}  // ↳ Die frühere 2 × 2 m große Vergleichsfläche bleibt ein eigener Prüffall.
+            if(!paint){Hit("Beetgruppe");yield return 0;}  // ↳ Der Rechteckvergleich liegt im Reiter für Beetgruppen.
+            Hit(paint?"Meterpinsel":"Rechteck");yield return 0;  // ↳ Die frühere 2 × 2 m große Vergleichsfläche bleibt ein eigener Prüffall.
             Must(!RaisedBeds,"Neue Beete zunächst ebenerdig");  // ↳ Prüft „Neue Beete zunächst ebenerdig“
             Hit("Hochbeet");Draft=[new(0,0)];UpdateDraft();yield return 0;  // ↳ Löst „Hochbeet“ im Test aus
             Hit("Vormerken");yield return 0;  // ↳ Löst „Vormerken“ im Test aus
@@ -426,8 +488,88 @@ public partial class Main  // ↳ Definiert die Klasse Main
         GD.Print("OK BEETART · Auswahl, Bauphase, Laden, Anlegen und Umbau in beide Richtungen");  // ↳ Gibt "OK BEETART · Auswahl, Bauphase,… aus
     }  // ↳ Ende von BedStyleChecks
 
+    IEnumerable<int> DandelionChecks()  // ↳ Prüft die nutzbare Wildpflanze über Karte, Spielerauftrag und sichtbare Wiese.
+    {  // ↳ Beginn von DandelionChecks
+        var lawn=Valley.Create(263);  // ↳ Verwendet eine unveränderte Startwiese mit reproduzierbaren Standorten.
+        lawn.S.Body=lawn.S.Body with{Hunger=12};  // ↳ Ermöglicht einen messbaren Verzehr ohne Sättigungsgrenze.
+        LoadWorld(lawn);yield return 0;  // ↳ Baut Karte und Landschaft aus demselben Spielstand.
+        var plants=(from z in Enumerable.Range(-12,24) from x in Enumerable.Range(-12,24)  // ↳ Durchsucht den Kartenbereich in fester Reihenfolge.
+                    let c=new Cell(x,z) where V.DandelionAt(c)&&V.CanTend("dandelion",c).Ok  // ↳ Verwendet nur erreichbare, tatsächlich nutzbare Pflanzen.
+                    select c).Take(2).ToArray();  // ↳ Trennt die Pflückstelle von der späteren Mähstelle.
+        Must(plants.Length==2,"Zwei erreichbare Löwenzahnpflanzen");  // ↳ Verhindert eine leere Vergleichsprobe.
+        var pick=plants[0];var cut=plants[1];  // ↳ Behält die beiden Weltpositionen auch nach dem Laden.
+        void CheckPlants(bool first,bool second){  // ↳ Vergleicht die Simulation mit den sichtbaren Pflanzen bei jeder Dichte.
+            var land=World.GetChildren().OfType<Landscape>().Single();  // ↳ Ermittelt nach dem Laden erneut den aktiven Knoten.
+            land.Sync(V);  // ↳ Zeigt den abgeschlossenen Auftrag noch vor einer Dichteänderung.
+            Must(V.DandelionAt(pick)==first&&V.DandelionAt(cut)==second,"Löwenzahn am falschen Standort");  // ↳ Prüft die Entscheidung des Kerns.
+            for(int level=0;level<4;level++){  // ↳ Nutzbare Wildpflanzen bleiben auch bei sparsamer Grafik erkennbar.
+                land.Density(level);  // ↳ Schaltet die echte Wiesendarstellung um.
+                Must(land.ShowsDandelion(pick)==first&&land.ShowsDandelion(cut)==second,$"Löwenzahn bei Dichte {level}");  // ↳ Prüft die beiden eingetragenen Pflanzenmittelpunkte.
+            }  // ↳ Ende der vier Dichten
+        }  // ↳ Ende von CheckPlants
+        CheckPlants(true,true);  // ↳ Beide Pflanzen müssen vor dem ersten Eingriff erkennbar sein.
+        Hit("Karte");yield return 0;Hit("Vegetation");yield return 0;  // ↳ Öffnet die echte Vegetationskarte.
+        Ui.OpenNature(pick);yield return 0;  // ↳ Wählt die erste Pflanze für die Standortansicht.
+        var body=V.S.Body;double start=V.F.Minutes;  // ↳ Berücksichtigt den normalen Hungeranstieg auf dem Hinweg.
+        Hit("Löwenzahn pflücken");  // ↳ Nutzt den freigegebenen Knopf anstelle eines direkten Kernbefehls.
+        Must(V.Busy&&!V.Order("dandelion",pick).Ok,"Löwenzahn nicht doppelt beauftragen");  // ↳ Ein zweiter Auftrag darf nicht vorgemerkt werden.
+        Drain();yield return 0;  // ↳ Lässt die Spielfigur die Blätter holen und verzehren.
+        Must(Math.Abs(V.S.Body.Hunger-(body.After(V.F.Minutes-start,false).Hunger-5))<.001,"Löwenzahn mindert Hunger um fünf Punkte");  // ↳ Verlangt die tatsächliche Wirkung genau einmal.
+        CheckPlants(false,true);  // ↳ Die unberührte Vergleichspflanze bleibt nutzbar.
+        Ui.OpenNature(pick);yield return 0;  // ↳ Öffnet denselben Standort nach dem Pflücken.
+        Must(!Ui.HasAction("Löwenzahn pflücken")&&Ui.BlockReason("Löwenzahn pflücken")!=""&&!V.Order("dandelion",pick).Ok,"Keine zweite Ernte am selben Standort");  // ↳ Verlangt sowohl die Erklärung als auch die Sperre im Kern.
+        Open("");  // ↳ Schließt die Karte vor dem Mähauftrag.
+        Must(V.MowBrush([cut],margin:false).Ok,"Zweite Löwenzahnpflanze mähen");Drain();yield return 0;  // ↳ Schneidet die zweite Pflanze statt sie zu verzehren.
+        CheckPlants(false,false);  // ↳ Auch der Schnitt entfernt die sichtbare Pflanze.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Liest beide Veränderungen aus dem gespeicherten Hof.
+        CheckPlants(false,false);  // ↳ Beim Neuaufbau darf keine der beiden Pflanzen wieder erscheinen.
+        Must(!V.Order("dandelion",pick).Ok&&!V.Order("dandelion",cut).Ok&&!V.Busy,"Keine Nutzung nach Pflücken oder Mahd und Laden");  // ↳ Schließt eine erneute Wirkung nach dem Laden aus.
+        GD.Print("OK LÖWENZAHN · Vegetationskarte, Hungerwirkung, Doppelsperre, Mahd, vier Dichten und Laden");  // ↳ Meldet die vollständig geprüfte Bedienfolge.
+    }  // ↳ Ende von DandelionChecks
+
+    IEnumerable<int> ModelSetupChecks(){  // ↳ Prüft die Bestätigungsseite unabhängig von Windows und ohne Netzabruf.
+        ModelSetup.CheckCommands();  // ↳ Nur die ausgewählten CPU-Pakete und ausdrücklich freigegebene Abrufe akzeptieren.
+        Must(BedService.CheckReplies(),"Modellliste, exakter Name, Kodierung und Größenlimit");  // ↳ Kein Erfolg allein durch eine offene Verbindung.
+        var prior=Ui.Endpoint;var bytes=ValleyStore.Encode(V);  // ↳ Rücknahme darf weder Gerät noch Hof verändern.
+        Hit("Einrichtung");yield return 0;Ui.AuditPremium();  // ↳ Alle Eingabeflächen mit dem tatsächlichen Layout prüfen.
+        Must(!Ui.HasAction("Herunterladen und starten")&&!Ui.HasAction("Geräteprofil speichern"),"Kein direkter Download");  // ↳ Keine implizite Einwilligung durch den Seitenwechsel.
+        Hit("Einrichten und starten");yield return 0;Ui.AuditPremium();  // ↳ Zeigt den belegten Downloadweg, ohne ihn auszuführen.
+        Must(Ui.HasAction("Herunterladen und starten"),"Zweite Entscheidung zum Download");  // ↳ Eine eigene Taste ist für den Abruf notwendig.
+        Choose("model.setup",1);yield return 0;  // ↳ Das Paket nach der Vorschau ändern.
+        Must(!Ui.HasAction("Herunterladen und starten"),"Freigabe an Paket binden");  // ↳ Ein größeres Modell verlangt eine neue Bestätigung.
+        Hit("Einrichten und starten");yield return 0;Hit("Download verwerfen");yield return 0;  // ↳ Abbruch vor dem ersten Zugriff.
+        Hit("Verbindung");yield return 0;  // ↳ Manuelle Verbindung weiterhin nutzbar.
+        Must(Ui.Endpoint==prior&&Ui.HasAction("Geräteprofil speichern")&&ValleyStore.Encode(V).SequenceEqual(bytes),"Paketvorschau ohne Profil- oder Hofänderung");  // ↳ Rückkehr verändert keine Freigabe.
+        GD.Print("OK MODELLSETUP · drei CPU-Profile, Paketwechsel und Abbruch ohne Abruf, lokale Modellkennung und Antwortgrenzen");  // ↳ Trennt den Bediennachweis von einer Windows-Installation.
+    }  // ↳ Ende der Einrichtungsprobe.
+    IEnumerable<int> AdviceAccessChecks(){  // ↳ Sperrt den vollständigen Pflanzenrat bei fehlendem Dienst oder entzogenem Recht.
+        LoadWorld(Example());World.MorningView(V);yield return 0;  // ↳ Vergleichbare trockene Tomaten unter Glas.
+        var glass=V.S.Sites.Single(b=>b.Kind=="glass");decimal total=V.S.Water.Total;  // ↳ Die Vorschau darf keinen Vorrat verändern.
+        Must(V.ConfigureMind("botany",new(Assistance.Analysis,Permission:Authority.Propose)).Ok,"Beratung freigeben");  // ↳ Das Modul alleine genügt noch nicht.
+        Ui.ProbePlant(false);yield return 0;Hit("Feuchte am Beet");yield return 0;  // ↳ Ohne Gerätefreigabe zur normalen Detailansicht.
+        Must(Panel=="info"&&Selected==glass.Id&&!Ui.HasAction("Pflanzenrat")&&Ui.HasAction("Beet gießen"),"Manuelle Pflege ohne Modell");  // ↳ Die gewöhnliche Pflege darf nicht vom Dienst abhängen.
+        Hit("Standort");yield return 0;  // ↳ Auch der zweite Zugang bleibt ohne Modell geschlossen.
+        Must(!Ui.HasAction("Pflanzenrat")&&Ui.HasAction("Verlauf & Pflege"),"Standort ohne Fragefeld");  // ↳ Der Pflegeverlauf bleibt verfügbar.
+        var delayed=new TaskCompletionSource<bool>();CancellationToken pending=default;  // ↳ Eine verspätete Antwort nach dem Schließen absichtlich zustellen.
+        Ui.ProbePlant(true);Ui.ProbeBedReady=token=>{pending=token;return delayed.Task;};  // ↳ Keine externe Verbindung im automatisierten Lauf.
+        Ui.OpenCounsel(glass);yield return 0;yield return 0;  // ↳ Auf die Dienstprüfung warten, ohne den Pflanzenrat zu öffnen.
+        Must(Ui.HasAction("Prüfung abbrechen")&&!Ui.HasAction("Lokalen Rat fragen"),"Kein Rat während der Dienstprüfung");  // ↳ Noch kein bedienbares Fragefeld.
+        Hit("Prüfung abbrechen");yield return 0;delayed.SetResult(true);yield return 0;  // ↳ Die vorherige Prüfung darf keinen neuen Reiter öffnen.
+        Must(pending.IsCancellationRequested&&!Ui.HasAction("Lokalen Rat fragen"),"Abbruch vor Rückmeldung");  // ↳ Nachweis der Abbruchweitergabe.
+        Ui.ProbeBedReady=_=>Task.FromResult(false);Ui.OpenCounsel(glass);yield return 0;yield return 0;  // ↳ Ein freigegebenes Gerät ohne das gewählte Modell.
+        Must(!Ui.HasAction("Lokalen Rat fragen")&&Ui.HasAction("Verlauf & Pflege"),"Fehlender Dienst am Standort");  // ↳ Rückweg und Werte bleiben sichtbar.
+        Ui.ProbeBedReady=_=>Task.FromResult(true);Ui.OpenCounsel(glass);yield return 0;yield return 0;  // ↳ Nur eine positive Probe lässt den Zugriff zu.
+        Must(Ui.HasAction("Lokalen Rat fragen")&&Ui.Widget<LineEdit>("bed.question").Visible,"Rat mit geprüftem Dienst");  // ↳ Echter Eingabeweg der Beratung.
+        Ui.ProbePlant(false);yield return 0;yield return 0;  // ↳ Entzug während des offenen Fensters.
+        Must(!Ui.HasAction("Lokalen Rat fragen")&&!Ui.Widget<LineEdit>("bed.question").Visible&&!V.Busy&&V.S.Water.Total==total,"Entzug ohne Wasserverbrauch");  // ↳ Kein Auftrag aus veralteter Berechtigung.
+        Ui.ProbeBedReady=null;Ui.EndProbe();Open("");  // ↳ Prüftechnik und temporäres Geräteprofil vollständig verwerfen.
+        GD.Print("OK RATZUGANG · manuelle Pflege ohne Modell, verspätete Antwort, Abbruch, fehlender Dienst, Zugang und Entzug ohne Auftrag");  // ↳ Kein echter Modellaufruf in dieser Probe.
+    }  // ↳ Ende der Zugangsprüfung.
+
     IEnumerable<int> RainMorningChecks()  // ↳ Definiert RainMorningChecks mit Rückgabetyp IEnumerable<int>
     {  // ↳ Beginn von RainMorningChecks
+        foreach(var frame in AdviceAccessChecks())yield return frame;  // ↳ Offline-Bedienung vor den positiven Beratungsschritten prüfen.
+        foreach(var frame in DandelionChecks())yield return frame;  // ↳ Prüft die Wiesenpflanze auf einem eigenen Startstand.
         foreach(var frame in FormChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus FormChecks()
         foreach(var frame in BedStyleChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus BedStyleChecks()
         MeasuredFlowChecks();  // ↳ Ruft MeasuredFlowChecks auf
@@ -439,6 +581,8 @@ public partial class Main  // ↳ Definiert die Klasse Main
         RoofChecks(glass);  // ↳ Ruft RoofChecks mit glass auf
         GlassSight(glass);  // ↳ Ruft GlassSight mit glass auf
         GroundChecks(glass);  // ↳ Ruft GroundChecks mit glass auf
+        Must(V.ConfigureMind("botany",new(Assistance.Analysis,Permission:Authority.Propose)).Ok,"Pflanzenrat für die Gießprobe");  // ↳ Echte Freigabe des Fachbereichs.
+        Ui.UseProbe(new ScriptedMind(_=>"water"),new MachineLoad(.1,4096,512,.1));yield return 0;  // ↳ Die folgende Bedienprobe nutzt eine vorgegebene lokale Antwort.
         var label=Ui.ActionArea("Feuchte am Beet");  // ↳ Initialisiert label mit Ui.ActionArea("Feuchte am Beet")
         Must(label.HasArea()&&!label.Intersects(Ui.ActionArea("Karte"))&&!label.Intersects(Ui.ActionArea("Mehr")),  // ↳ Prüft „Beetanzeige verdeckt Schnellzugriff oder Kartenebene“
             "Beetanzeige verdeckt Schnellzugriff oder Kartenebene");  // ↳ Übergibt "Beetanzeige verdeckt Schnellzugriff oder…
@@ -633,7 +777,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(V.ConsultBed(tile.Id) is {CanPour:false} advice&&advice.Next.Contains("Nicht gießen")&&  // ↳ Prüft „Pflanzenrat nach dem Gießen“
             V.History(tile)?.Care is {Litres:3.5m},"Pflanzenrat nach dem Gießen");  // ↳ Ruft V.History mit tile auf
         GD.Print("OK VERSICKERN · Strahlkontakt, Teilmenge, Pause, Abbruch, Laden und Einziehen am selben Boden");  // ↳ Gibt "OK VERSICKERN · Strahlkontakt,… aus
-        GD.Print("OK PFLANZENRAT · Standort, Offline-Auswahl, Menge, Abbruch, Bestätigung und Nässe");  // ↳ Gibt "OK PFLANZENRAT · Standort,… aus
+        GD.Print("OK PFLANZENRAT · Standort, Prüfmodell, Menge, Abbruch, Bestätigung und Nässe");  // ↳ Gibt "OK PFLANZENRAT · Standort,… aus
         GD.Print("OK REGENMORGEN · Wiese 75 %, Glas 25 → 60 %, 3,5 l einmalig, Zoom, Tür, Auftreffpunkt, Abbruch, Laden und Aufrichtung");  // ↳ Gibt "OK REGENMORGEN · Wiese 75 %,… aus
         Inspect(glass.Id,false);yield return 0;Hit("Pflanzenrat");yield return 0;  // ↳ Ruft Inspect auf
         Must(!Ui.HasAction("Gießen bestätigen")&&Ui.HasAction("Beetarbeit bestätigen")&&V.Player.Jobs.Count==0,  // ↳ Prüft „Bei ausreichender Feuchte nur die andere Pflege anbieten“
@@ -643,6 +787,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         V.Cancel();  // ↳ Ruft V.Cancel auf
         Must(tile.Weed&&w.Total==total+required,"Pflege abbrechen");  // ↳ Prüft „Pflege abbrechen“
         GD.Print("OK PFLEGEWAHL · bei feuchter Tomate Jäten statt Gießen, einzeln bestätigt und abgebrochen");  // ↳ Gibt "OK PFLEGEWAHL · bei feuchter… aus
+        Ui.EndProbe();  // ↳ Die folgende Bauprobe verwendet keinen Beratungsdienst.
         SurfaceChecks();CropVariantChecks();  // ↳ Ruft SurfaceChecks auf
         Paused=true;  // ↳ Setzt Paused auf true
         var original=ValleyStore.Encode(V);  // ↳ Initialisiert original mit ValleyStore.Encode(V)
@@ -1073,3 +1218,11 @@ public partial class WorldView  // ↳ Definiert die Klasse WorldView
     internal bool BedLayersAt(int id,float y)=>Mathf.IsEqualApprox(topsoils[id].node.GlobalPosition.Y,y)&&  // ↳ BedLayersAt liefert Mathf.IsEqualApprox(topsoils[id].node…
         Mathf.IsEqualApprox(specimens[id].Mesh.ToGlobal(Vector3.Up*.098f).Y,y+.098f);  // ↳ Ruft Mathf.IsEqualApprox auf
 }  // ↳ Ende von WorldView
+
+public partial class Hud  // ↳ Gerätewechsel auf den lokalen Prüfhof beschränken.
+{  // ↳ Beginn des Zugangshelfers.
+    internal void ProbePlant(bool allowed){  // ↳ Keine Einstellung auf das Gerät schreiben.
+        if(!App.Testing)throw new InvalidOperationException();  // ↳ Nur für den internen Bedienlauf.
+        probeService=null;device=new(allowed);QueueRedraw();  // ↳ Bereitschaft getrennt von der gespeicherten Zugriffserlaubnis prüfen.
+    }  // ↳ Ende des temporären Gerätewechsels.
+}  // ↳ Ende der Zugriffshilfe.

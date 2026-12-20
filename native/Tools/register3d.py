@@ -365,6 +365,41 @@ LOG.update(Freibau='Freibau-Linux',Baukanten='Freibau-Linux')  # ↳ Ordnet Maus
 PROBE_TYPES.update(Freibau='Spiel',Baukanten='Kern')  # ↳ Unterscheidet den Durchlauf im Spiel von der Kernprüfung.
 EVIDENCE.update(Freibau='Bauen und Wege mit freien Mauspunkten im Linux-Spiel',Baukanten='Konturen, Zugang und Laden im Linux-Kern')  # ↳ Zeigt die Reichweite der beiden Belege im Register.
 
+LOG.update(Feinpinselkern="Feinpinsel-Linux",Feinpinselspiel="Feinpinsel-Linux")  # ↳ Bindet alle sechs Pinselproben an denselben Linux-Lauf.
+PROBE_TYPES.update(Feinpinselkern="Kern",Feinpinselspiel="Spiel")  # ↳ Unterscheidet die Fachregeln von den Eingaben im Spiel.
+EVIDENCE.update(Feinpinselkern="Pixelgrenzen, Belegung, Geländekosten und Laden",Feinpinselspiel="Strichbreite, Fensterwechsel, Beetauftrag und freie Geländespur")  # ↳ Benennt den geprüften Umfang beider Wege.
+LOG.update(Freizeichnenkern="FreiesZeichnen-Linux",Freizeichnenspiel="FreiesZeichnen-Linux")  # ↳ Belegt Fachregeln und Bedienung im selben Prüflauf.
+PROBE_TYPES.update(Freizeichnenkern="Kern",Freizeichnenspiel="Spiel")  # ↳ Trennt die Berechnung von der tatsächlichen Bedienung.
+EVIDENCE.update(Freizeichnenkern="Freie Konturen, Flächen und Baukosten",Freizeichnenspiel="Pinsel, Radierer und genaue Positionen")  # ↳ Benennt die geprüften Teile.
+
+LOG.update(Wiesenbluetenspiel="Wiesenblueten-Linux", Wiesenbluetenkern="Wiesenblueten-Linux")  # ↳ Verknüpft Wiese, Saat, Pinsel und Boden mit dem gemeinsamen Linux-Lauf.
+PROBE_TYPES.update(Wiesenbluetenspiel="Spiel", Wiesenbluetenkern="Kern")  # ↳ Trennt die Fachregeln für Saat, Beetvergleich und Wildsalat von den Proben im Spiel.
+EVIDENCE.update(Wiesenbluetenkern="Wildsalat, Punktsaat mit anteiliger Ernte und Beetvergleich", Wiesenbluetenspiel="Wiesenblüten, Löwenzahn, Pinselfüllung, Saatpunkte, Dichte und Bodenkarten")  # ↳ Benennt die Probe im Spiel ohne persönliche Bildabnahme.
+
+LOG.update(Mischpunktekern="Mischpunkte-Linux", Mischpunktespiel="Mischpunkte-Linux")  # ↳ Bindet die Mischsaat und die Auswahl der Pflegebereiche an den gemeinsamen Lauf.
+PROBE_TYPES.update(Mischpunktekern="Kern", Mischpunktespiel="Spiel")  # ↳ Trennt die Regeln für Teilbeete von den Bedienproben.
+EVIDENCE.update(Mischpunktekern="Gemeinsame Saatplanung mit getrennter Belegung und Ernte", Mischpunktespiel="Punktsaat mit zwei Kulturen und Auswahl ganzer Pflegebereiche")  # ↳ Beschreibt die Linux-Proben im Spiel ohne persönliche Bildabnahme.
+
+LOG.update(Marktviertelkern="Marktviertel-Linux", Marktviertelspiel="Marktviertel-Linux")  # ↳ Bindet Ortswachstum und Marktbesuche an den gemeinsamen Linux-Lauf.
+PROBE_TYPES.update(Marktviertelkern="Kern", Marktviertelspiel="Spiel")  # ↳ Trennt die Regeln für Wohnplätze von der Szene im Fachmarkt.
+EVIDENCE.update(Marktviertelkern="Marktlagen, Ortsentwicklung und Spielstand", Marktviertelspiel="Weltstart, Minikarte, Wohnhäuser, Wege zum Fachmarkt und Kassenanzeige")  # ↳ Beschreibt die automatische Prüfung ohne persönliche Grafikabnahme.
+
+LOG.update(Ratzugangspiel="GrasUndModell-Linux", Modelleinrichtungsspiel="GrasUndModell-Linux")  # ↳ Beide Fensterproben gehören zum selben Linux-Lauf.
+PROBE_TYPES.update(Ratzugangspiel="Spiel", Modelleinrichtungsspiel="Spiel")  # ↳ Kennzeichnet ausschließlich die Bedienproben des Clients.
+EVIDENCE.update(Ratzugangspiel="Freigabe und Entzug des Pflanzenrats", Modelleinrichtungsspiel="Einrichtungslogik ohne Windows-Installation oder Modellantwort")  # ↳ Begrenzt die Aussage der Proben auf den geprüften Weg.
+
+LOG.update(Graskantenspiel="GrasUndModell-Linux", Ortsalltagkern="GrasUndModell-Linux", Namensfenster="GrasUndModell-Linux")  # ↳ Belegt Kontur und Ortsleben im gemeinsamen Lauf.
+PROBE_TYPES.update(Graskantenspiel="Spiel", Ortsalltagkern="Kern", Namensfenster="Spiel")  # ↳ Hält Ortsregeln und Bedienprobe auseinander.
+EVIDENCE.update(Graskantenspiel="Grasnarbe und Erde am freien Beet", Ortsalltagkern="Wege bei Wetterwechsel und gespeicherte Namen", Namensfenster="Namenswahl mit kontrollierter Antwort")  # ↳ Die Fensterprobe benötigt kein laufendes Sprachmodell.
+
+LOG.update(Punktwahlkern="Punktwahl-Linux", Punktwahlspiel="Punktwahl-Linux")  # ↳ Bindet neue und wiederholte Prüfungen an diesen Stand.
+PROBE_TYPES.update(Punktwahlkern="Kern", Punktwahlspiel="Spiel")  # ↳ Unterscheidet Namensvorgaben und Bedienwege.
+EVIDENCE.update(Punktwahlkern="Ortsbedarf und Vorgaben für Ortsnamen und Vornamen", Punktwahlspiel="Objektauswahl, Messpunkt, Erdsaum und Ortsanzeige")  # ↳ Die Fensterprobe verwendet kontrollierte Antworten.
+
+LOG.update(Sockelgras="Sockelgras-Linux")  # ↳ Bindet die Maskenprüfung an den zugehörigen Spielcode.
+PROBE_TYPES.update(Sockelgras="Spiel")  # ↳ Die Probe nutzt die Weltanzeige ohne Bildausgabe.
+EVIDENCE.update(Sockelgras="Grasnarbe am Lampenfuß und Beetrand")  # ↳ Geprüft sind Lage und freie Zwischenfläche.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)
