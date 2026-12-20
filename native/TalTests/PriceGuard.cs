@@ -34,6 +34,7 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
         v.F.Money = 3000;  // ↳ Stellt 3000 Euro für die Kaufproben bereit.
         if (!v.SetMoneyRules(new(CreditRisk.Normal)).Ok) throw new InvalidOperationException("Preisschutz · Kreditprofil");  // ↳ Verlangt die normale Kreditregel.
         if (!v.Build("stand", new(0, 5)).Ok) throw new InvalidOperationException("Preisschutz · kein Platz für den Hofstand");  // ↳ Stellt den Hofstand für Gebote auf.
+        if (!v.Build("glass", new(4, -4)).Ok) throw new InvalidOperationException("Preisschutz · kein Platz für das Gewächshaus");  // ↳ Gewächshaus für Fensteröffner und Schattiergewebe (BP-045.06/07).
         Stock(v, "apple", apples);  // ↳ Lagert die gewünschte Apfelmenge ein.
         Stock(v, "carrot", carrots);  // ↳ Lagert die Möhren für die Verkaufsteilung ein.
         v.FlushNotes();  // ↳ Schließt ausstehende Meldungen vor dem Vergleich ab.
@@ -127,6 +128,8 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
             ("Drainage", x => x.DrainOffer(2)),  // ↳ Fragt die Vorschau ab für „Drainage“.
             ("Hagelnetz", x => x.HailNetOffer(2)),  // ↳ Fragt die Vorschau ab für „Hagelnetz“.
             ("Wetterstation", x => x.StationOffer(x.Home.Id)),  // ↳ Das Angebot für die Wetterstation darf beim Ansehen weder Kasse noch Standort ändern.
+            ("Fensteröffner", x => x.OpenerOutlook(Glass(x))),  // ↳ Die Kaufvorschau rechnet mit einer Kopie des Gewächshauses.
+            ("Gewächshausmenü", x => x.ActionsAt(Glass(x))),  // ↳ Das Rechtsklickmenü plant Lüftung und Einbau nur zur Ansicht und nimmt den Auftrag wieder heraus.
             ("Rückkauf", x => x.Buyback(stand)),  // ↳ Fragt die Vorschau ab für „Rückkauf“.
             ("Verhandlung", x => x.Brain.Prepare(talk) is { } t ? new { t.Available, t.State.Block, t.State.Native, t.State.Options } : null),  // ↳ Fragt die Vorschau ab für „Verhandlung“.
         ];  // ↳ Schließt die Liste der Prüffälle ab.
@@ -167,6 +170,7 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
     }  // ↳ Ende von PreviewCases.
 
     // ---------------------------------------------------------------------------------------------------------------
+    static int Glass(Valley v) => v.S.Sites.First(s => s.Kind == "glass" && s.Owner == 0).Id;  // ↳ Das eigene Gewächshaus des Prüfhofs.
     // Vorgang 2 · Speichern und Laden vor einer Verhandlung. Dieselbe Entscheidung auf zwei geladenen Kopien desselben
     // Spielstands führt zum selben Ergebnis, zum selben Spielstand und nach der Übergabe zum selben Hof. Dazwischen spielt
     // eine dritte Kopie den Vorgang ganz durch, damit nichts außerhalb des Spielstands vom einen Laden zum nächsten mitläuft.
@@ -190,6 +194,8 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
             ("Wetterstation", x => x.ConfirmStation(x.StationOffer(x.Home.Id))),  // ↳ Der Kauf der Wetterstation bucht auf beiden Kopien gleich.
             ("Durchwurfsieb", x => x.Bin == null && !x.InstallBin().Ok ? Result.No("Kein Komposter.") : x.BuySieve()),  // ↳ Komposter und Sieb buchen auf beiden Kopien gleich.
             ("Wurmkiste", x => x.Bin == null && !x.InstallBin().Ok ? Result.No("Kein Komposter.") : x.BuyWorms()),  // ↳ Komposter und Wurmkiste buchen auf beiden Kopien gleich.
+            ("Fensteröffner", x => x.FitOpener(Glass(x))),  // ↳ Der Einbau bucht bei Ankunft auf beiden Kopien gleich.
+            ("Schattiergewebe", x => x.FitCloth(Glass(x))),  // ↳ Das Gewebe bucht bei Ankunft auf beiden Kopien gleich.
         ];  // ↳ Schließt die Liste der Prüffälle ab.
     }  // ↳ Ende von Decisions.
     static void Reloaded(Probe p, Valley v, string where, IEnumerable<(string Name, Func<Valley, Result> Act)> decisions)  // ↳ Vergleicht dieselbe Entscheidung und ihre Folgen auf zwei Kopien.

@@ -268,14 +268,15 @@ public sealed partial class ClimateGrid  // ↳ Definiert die Klasse ClimateGrid
         }  // ↳ Ende von Schleife über sunlight
         float shade=1-hours/noon.Hours;  // ↳ Initialisiert shade mit 1-hours/noon.Hours
         float flux=Flux(f.Weather);  // ↳ Anteil der Sonnenstrahlung beim heutigen Wetter, wie in der Talprognose.
-        float light=flux*hours*(glass?.87f:1f);  // ↳ Initialisiert light mit flux*hours*(glass?.87f:1f)
+        var room=glass?farm.GlassAirOf(ignore):Valley.GlassAir.Closed;  // ↳ Lüftung und Schattierung des Gewächshauses (BP-045.06/07), geschlossen ohne Gewebe alles 1.
+        float light=flux*hours*(glass?.87f*room.Light:1f);  // ↳ Glas lässt 87 % durch, ausgezogenes Gewebe nimmt den überspannten Reihen Licht.
         float rain=f.Weather=="rain"?4+16*Wind.Noise(seed,day,87):0;  // ↳ Initialisiert rain mit je nach f.Weather=="rain" entweder 4+16*Wind.Noise… oder 0
         float breeze=wind.Speed;  // ↳ Initialisiert breeze mit wind.Speed
         float air=ValleyAir(seed,day,noon.Year,flux)  // ↳ Beginnt mit der Luft des offenen Tals, die auch die Talprognose ansagt.
             -.11f*h+1.84f*paving-1.61f*damp-2.12f*shade;  // ↳ Ergänzt Höhe, Pflaster, Wassernähe und Schatten des Felds.
         if(f.Weather=="snow")air=Min(-1,air);  // ↳ Setzt air auf Min(-1,air), falls f.Weather=="snow"
-        if(glass)air+=4.6f+light*.28f;  // ↳ Ergänzt air um 4.6f+light*.28f, falls glass
-        float humidity=Math.Clamp(61+15*damp+10*shade+24*(1-flux)-.94f*(air-13)-1.3f*breeze+(glass?9:0),22,99);  // ↳ Initialisiert humidity mit den begrenzten Wert aus (61+15*damp+10*shade+24*(1-flux)-.94f*…
+        if(glass)air+=(4.6f+light*.28f)*room.Keep;  // ↳ Glasüberschuss, offene Lüftung führt einen Teil davon ab.
+        float humidity=Math.Clamp(61+15*damp+10*shade+24*(1-flux)-.94f*(air-13)-1.3f*breeze+(glass?9*room.Damp:0),22,99);  // ↳ Feuchte aus Wasser, Schatten, Wolken, Luft und Wind, unter Glas 9 Punkte mehr, offene Lüftung nimmt sie mit.
         // During sustained precipitation the wet canopy limits drying even
         // at an exposed site. The greenhouse has its own humidity balance.
         if(!glass&&rain>0)humidity=Max(humidity,73+rain*.89f);  // ↳ Setzt humidity auf Max(humidity,73+rain*.89f), falls !glass&&rain>0
@@ -285,7 +286,7 @@ public sealed partial class ClimateGrid  // ↳ Definiert die Klasse ClimateGrid
         float evaporation=Math.Clamp((light*.54f+Max(0,air)*.32f+breeze*.72f)*(1.23f-humidity*.01f)  // ↳ Initialisiert evaporation mit den begrenzten Wert aus ((light*.54f+Max(0,air)*.32f+breeze*.72f)*…
             *(soil==SoilKind.Sand?1.33f:soil==SoilKind.Ton?.73f:1)*(1+.21f*incline),0,28);
         return new(light,noon.Hours,air,ground,humidity,evaporation,breeze,wind.Gust,  // ↳ Liefert eine neue Instanz mit (light,noon.Hours,air,ground,humidity…
-            wind.Shelter,incline,glass,soil,Math.Clamp(shade,0,1),glass?0:rain,h,xLight,zLight);  // ↳ Übergibt wind.Shelter
+            wind.Shelter,incline,glass,soil,Math.Clamp(room.Light<1?1-(1-shade)*room.Light:shade,0,1),glass?0:rain,h,xLight,zLight);  // ↳ Übergibt Windschutz, Neigung, Glas, Boden, Schatten samt ausgezogenem Gewebe, Regen und Höhe.
     }  // ↳ Ende von At
 }  // ↳ Ende von ClimateGrid
 

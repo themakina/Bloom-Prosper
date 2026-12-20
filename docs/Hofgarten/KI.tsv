@@ -641,8 +641,8 @@ BP-045.02	Anzuchthauben je Schale lüften	climate	Bloom Atmosphere	Geplant	–
 BP-045.03	Späte Fruchtansätze unter Schutz ausreifen lassen	climate	Bloom Atmosphere	Geplant	–
 BP-045.04	Heizwasser im Gewächshaus prüfen	climate	Bloom Atmosphere	Geplant	–
 BP-045.05	Anzuchtschalen von unten wärmen	climate	Bloom Atmosphere	Geplant	–
-BP-045.06	Dachfenster ohne Motor öffnen	climate	Bloom Atmosphere	Geplant	–
-BP-045.07	Teilflächen im Glashaus beschatten	climate	Bloom Atmosphere	Geplant	–
+BP-045.06	Dachfenster ohne Motor öffnen	climate	Bloom Atmosphere	Kein Modellauftrag	–
+BP-045.07	Teilflächen im Glashaus beschatten	climate	Bloom Atmosphere	Kein Modellauftrag	–
 BP-045.08	Anzuchtkammer mit Stegplatten abtrennen	climate	Bloom Atmosphere	Geplant	–
 BP-045.09	Feuchtenest durch Umluft auflösen	climate	Bloom Atmosphere	Geplant	–
 BP-045.10	Kondenswasser bei geschlossenen Fenstern sammeln	climate	Bloom Atmosphere	Geplant	–
