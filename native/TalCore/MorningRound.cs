@@ -45,6 +45,7 @@ public sealed class MorningRound  // ↳ Definiert die Klasse MorningRound
     public int Harvest {get;}  // ↳ Definiert die Eigenschaft Harvest vom Typ int
     public int Trips {get;}  // ↳ Definiert die Eigenschaft Trips vom Typ int
     public int Refill {get;}  // ↳ Definiert die Eigenschaft Refill vom Typ int
+    public int Hosed {get;}  // ↳ Davon am Beet aus dem Schlauch gefüllt (BP-042.09).
     public double Minutes {get;}  // ↳ Definiert die Eigenschaft Minutes vom Typ double
     public double Metres {get;}  // ↳ Definiert die Eigenschaft Metres vom Typ double
     public bool Overnight=>Start+Minutes>=1440;  // ↳ Overnight liefert Start+Minutes>=1440
@@ -57,7 +58,7 @@ public sealed class MorningRound  // ↳ Definiert die Klasse MorningRound
         Bags=v.F.Items["compost"];Space=v.Capacity-v.Stock;  // ↳ Setzt Bags auf v.F.Items["compost"]
         Water=stops.Sum(s=>s.Applied);Compost=beds.Count(b=>b.Feed);  // ↳ Setzt Water auf die Summe für stops
         Harvest=stops.Sum(s=>s.Unloaded);Trips=stops.Sum(s=>s.Drops);  // ↳ Setzt Harvest auf die Summe für stops
-        Refill=stops.Sum(s=>s.Refills);  // ↳ Setzt Refill auf die Summe für stops
+        Refill=stops.Sum(s=>s.Refills);Hosed=stops.Sum(s=>s.Hosed);  // ↳ Zählt alle Füllungen und die am Schlauch.
         Minutes=stops.Sum(s=>s.Minutes);Metres=stops.Sum(s=>s.Metres);  // ↳ Setzt Minutes auf die Summe für stops
     }  // ↳ Ende von MorningRound
 }  // ↳ Ende von MorningRound

@@ -104,7 +104,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             }  // ↳ Ende von Bedingung job.Tool=="fill"
             do{  // ↳ Durchläuft den Block mindestens einmal
             if(well>0&&can<need&&job.Tool is "water" or "roots"){  // ↳ Führt den Zweig aus, wenn well>0&&can<need&&job.Tool is "water" or…
-                Walk(Well.Door);seconds+=Duration("fill");  // ↳ Ruft Walk mit Well.Door auf
+                Walk(HoseServes(Player,job)?job.Goal:Well.Door);seconds+=Duration("fill");  // ↳ Füllt am Brunnen, mit Schlauchwagen am Beet (BP-042.09).
                 decimal drawn=Math.Min(well,S.Water.LitresPerCan-can);can+=drawn;well-=drawn;  // ↳ Initialisiert drawn mit den kleineren Wert aus (well,S.Water.LitresPerCan-can)
             }  // ↳ Ende von Bedingung well>0&&can<need&&job.Tool is…
             Walk(job.Goal);  // ↳ Ruft Walk mit job.Goal auf

@@ -98,7 +98,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             int delivered=singleTour&&trip>0?stops.First(x=>x.Tour==trip&&x.Unloaded>0).Unloaded:estimate.Quantity;  // ↳ Initialisiert delivered mit je nach singleTour&&trip>0 entweder stops.First(x=>x… oder estimate.Quantity
             Mark(WorldView.Locate(V.Home)+Vector3.Up*2.7f,$"Haus   +{delivered} Stück",Pine,Ice,147);  // ↳ Ruft Mark auf
         }  // ↳ Ende von Bedingung estimate is {Trips:>0}
-        if(stops.Any(s=>s.Draw>0))Mark(WorldView.Locate(V.Well)+Vector3.Up*1.65f,"Brunnen  +"+stops.Sum(x=>x.Draw)+" l",Pine,Ice,138);  // ↳ Ruft Mark auf, falls stops.Any(s=>s.Draw>0)
+        if(stops.Any(s=>s.Draw>0&&s.Hosed==0))Mark(WorldView.Locate(V.Well)+Vector3.Up*1.65f,"Brunnen  +"+stops.Where(x=>x.Hosed==0).Sum(x=>x.Draw)+" l",Pine,Ice,138);  // ↳ Marke am Brunnen nur für Füllungen dort, nicht für Füllungen am Schlauch (BP-042.09).
         // Keep the selected stop on top if several jobs use the same bed.
         for(int n=stops.Count;n>0;n--){  // ↳ Wiederholt den Schritt, solange n>0
             int i=(n+stop)%stops.Count;  // ↳ Initialisiert i mit (n+stop)%stops.Count
@@ -153,7 +153,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             T(leg.LeftStanding>0?$"Kein Platz für {leg.LeftStanding} Stück im Lager":  // ↳ Ruft T auf
                 leg.Tour>0?$"Tour {leg.Tour}   ·   {leg.Carrying} / {estimate!.Limit} Stück"+(leg.Unloaded>0?"   ·   zum Haus":"   ·   weiter"):  // ↳ Verknüpft die Teilausdrücke mit >
                 !run.CanChange(stop)?"Gebunden   ·   bleibt an dieser Stelle":  // ↳ Ergänzt die Argumente von T
-                leg.Draw>0?$"Zuerst am Brunnen {leg.Draw} l nachfüllen":$"Ziel   ·   {j.Goal.X} m / {j.Goal.Z} m",Left,437,Span,16,Ink);  // ↳ Verknüpft die Teilausdrücke mit >
+                leg.Draw>0?(leg.Hosed>0?$"Am Beet aus dem Schlauch {leg.Draw} l nachfüllen":$"Zuerst am Brunnen {leg.Draw} l nachfüllen"):$"Ziel   ·   {j.Goal.X} m / {j.Goal.Z} m",Left,437,Span,16,Ink);  // ↳ Nennt den Ort der Füllung: Schlauch am Beet oder Brunnen.
             void MoveStop(int to){  // ↳ Definiert die lokale Funktion MoveStop
                 if(run.Swap(stop,to)){stop=to;PickEstimate(0);}  // ↳ Führt den Zweig aus, wenn run.Swap(stop,to)
             }  // ↳ Ende von MoveStop

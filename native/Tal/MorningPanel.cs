@@ -63,7 +63,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         int n=p.Beds.Count(b=>b.Active);  // ↳ Initialisiert n mit p.Beds.Count(b=>b.Active)
         T($"{n} von {p.Beds.Count} Beeten   ·   ca. {Math.Ceiling(p.Minutes)} Min.",Left+12,241,Span-24,19,Milk);  // ↳ Ruft T auf
         T($"{Litres(p.Water)} Wasser   ·   {p.Compost} × Kompost   ·   {p.Harvest} × Ernte",Left+12,268,Span-24,16,Ice);  // ↳ Ruft T auf
-        T($"{Meters(p.Metres)}   ·   {p.Refill} × Brunnen   ·   {p.Trips} × zum Haus",Left+12,294,Span-24,15,Sub);  // ↳ Ruft T auf
+        T($"{Meters(p.Metres)}   ·   {p.Refill-p.Hosed} × Brunnen   ·   {p.Trips} × zum Haus",Left+12,294,Span-24,15,Sub);  // ↳ Weg und Gänge zu Brunnen und Haus. Füllungen am Schlauch zählen nicht als Gang (BP-042.09).
         bool valid=!InvalidAmount("care.keep");  // ↳ Initialisiert valid mit !InvalidAmount("care.keep")
         string[] labels=["Arbeiten","Beete","Profil","Heute"];  // ↳ Initialisiert labels mit ["Arbeiten","Beete","Profil","Heute"]
         for(int i=0;i<labels.Length;i++){  // ↳ Wiederholt den Schritt, solange i<labels.Length

@@ -131,6 +131,7 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
         Require(s.Soil==null||s.Soil.Valid(s.Farm.Day,s.Farm.Next),"Messungen in Saattiefe");  // ↳ Prüft Tag, Uhrzeit, Beet, Tiefe und Werte der Bodenmessungen (BP-103.15).
         Require(s.Gauges==null||s.Gauges.Valid(s.Farm.Day,s.Farm.Next),"Regenmesser, Plätze oder Ablesungen");  // ↳ Prüft Plätze, Inhalt und Rückschau der Regenmesser (BP-103.14).
         Require(s.Water.Soaked<=s.Farm.Day,"Regen im Boden");  // ↳ Die Teilgabe aus Regen liegt nicht in der Zukunft.
+        Require(s.Hose==null||s.Hose.Valid(s.Farm.Day),"Schlauchwagen");  // ↳ Kauftag und Zähler des Schlauchwagens (BP-042.09).
         ValidatePeople(valley, original, sites);  // ↳ Ruft ValidatePeople auf
         return valley;  // ↳ Liefert valley
     }  // ↳ Ende von Validate
@@ -423,7 +424,7 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
                     case "store":  // ↳ Behandelt den Wert "store"
                         var supply = sites[job.Id];  // ↳ Initialisiert supply mit sites[job.Id]
                         Require(supply.Kind == (job.Tool == "fill" ? "well" : "pump") &&  // ↳ Prüft „Wasserziel“
-                                job.Goal == supply.Door, "Wasserziel");  // ↳ Verknüpft die Teilausdrücke mit ==
+                                (job.Goal == supply.Door || job.Tool == "fill" && v.ValidHoseFill(a, job)), "Wasserziel");  // ↳ Am Brunnen oder mit Schlauchwagen am Eingang des Beets, das gleich danach gegossen wird.
                         break;  // ↳ Verlässt den aktuellen Fall oder die Schleife
                     case "save_seed":  // ↳ Behandelt den Wert "save_seed"
                         Require(sites[job.Id] is {Grows:true,Owner:0} target&&job.Goal==target.Door&&  // ↳ Prüft „Saatgewinnung“

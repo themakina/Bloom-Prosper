@@ -31,7 +31,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             "camera"=>"camera","find"=>"search","graphics"=>"graphics","options" or "desk"=>"settings",  // ↳ Für "camera" gilt "camera"
             "build"=>App.Plan switch{"pot"=>"pots","path" or "fence"=>"paths","lamp"=>"lighting",_ when Explanation.All.ContainsKey(App.Plan)=>App.Plan,_=>"construction"},  // ↳ Für "build" gilt den passenden Fall für App.Plan
             "nature"=>"nature","morning"=>"morning","jobs" or "route"=>"work","zones"=>"zones","supply"=>"inventory","garden"=>"garden","seeds"=>"sow",  // ↳ Für "nature" gilt "nature"
-            "station"=>"pump","waterplan"=>"water","farm"=>"work","staff"=>"crew","day"=>"rest","profiles"=>"saving",  // ↳ Für "station" gilt "pump"
+            "station"=>"pump","waterplan" or "hose"=>"water","farm"=>"work","staff"=>"crew","day"=>"rest","profiles"=>"saving",  // ↳ Für "station" gilt "pump"
             "village" or "settlement"=>"village","land"=>"land","terrain"=>"earth","flock"=>"coop",  // ↳ Für "village" gilt "village"
             "fishery"=>named=="lake"?"lake":"pond","catalog"=>"atlas","flora"=>"book","seedbank"=>"breeding",  // ↳ Für "fishery" gilt je nach named=="lake" entweder "lake" oder "pond"
             "preserves"=>"kitchen","ledger"=>reviewTab switch{HarvestCalendarTab=>"harvest",1=>"history",2=>"night",3=>"bank",4=>"trial",ChronicleTab=>"chronicle",ChainTab=>"chain",EnterpriseTab=>"enterprise",_=>"history"},  // ↳ Verknüpft den Ernteplan mit der Erntehilfe und bewahrt die Hilfethemen der anderen Hofbuchseiten.
