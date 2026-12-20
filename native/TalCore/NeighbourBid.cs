@@ -160,6 +160,7 @@ public sealed partial class BloomHub  // ↳ Definiert die Klasse BloomHub
         var ask=previous.Ask with{Round=previous.Ask.Round+1,Previous=previous.Pick!.Unit,Ask=unit};  // ↳ Initialisiert ask mit eine Kopie von previous.Ask mit angepassten Werten
         var next=Prepare(ask);  // ↳ Initialisiert next mit Prepare(ask)
         if(next==null||!next.Available)return null;  // ↳ Liefert null, falls next==null||!next.Available
+        next.PriorUnit=previous.Pick!.Unit;  // ↳ Den geprüften Stückpreis der Vorstufe behalten, bei Haushaltswechsel beginnt eine neue Folge.
         previous.Consumed=true;valid.Remove(previous.Code);  // ↳ Setzt previous.Consumed auf true
         return next;  // ↳ Liefert next
     }  // ↳ Ende von Counter

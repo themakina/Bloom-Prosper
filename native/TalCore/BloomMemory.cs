@@ -9,10 +9,13 @@ public sealed record Exchange(long Id,int Actor,int Seller,int Site,string Item,
     int Day,decimal Requested,decimal Unit,string Choice,ConversationEnd Outcome)  // ↳ Übernimmt Day vom Typ int
 {  // ↳ Beginn von Exchange
     public decimal Total=>Unit*Count;  // ↳ Total liefert Unit*Count
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public decimal? PriorUnit {get;init;}  // ↳ Nur zugesagte Gegenangebote haben einen geprüften Vergleichspreis.
+    [JsonIgnore] public decimal? PaidDifference=>Outcome==ConversationEnd.Delivered?(Unit-PriorUnit)*Count:null;  // ↳ Ohne echte Übergabe gibt es keinen Vergleich mit bezahltem Geld.
     public bool Matches(int seller,TaskOrder job)=>job.Tool=="sell"&&job.Direct&&job.Buyer==Actor&&Seller==seller&&  // ↳ Matches liefert job.Tool=="sell"&&job.Direct&&job.Buyer=…
         Site==job.Id&&Item==job.K&&Count==job.Units&&Grade==job.Q&&Unit==job.UnitPrice;  // ↳ Verknüpft die Teilausdrücke mit ==
     internal bool Valid(int day,long max)=>Id>0&&Id<=max&&Day>=1&&Day<=day&&Seller is 0 or 1&&Actor is >=2 and <=5&&  // ↳ Valid liefert Id>0&&Id<=max&&Day>=1&&Day<=day&&Seller is…
         Site>0&&Grade is >=0 and <=2&&Count is >=1 and <=Valley.CupboardSize&&Euro.Valid(Requested)&&  // ↳ Verknüpft die Teilausdrücke mit >
+        (PriorUnit==null||Outcome!=ConversationEnd.Declined&&PriorUnit is >0 and <=200&&Euro.Valid(PriorUnit.Value)&&PriorUnit.Value*Count<=200)&&  // ↳ Keine Absage, ungültigen Centbeträge oder unbezahlbare Beträge als Ausgangsgebot zulassen.
         Unit>0&&Euro.Valid(Unit)&&Unit<=200&&Total<=200&&Item!=null&&Valley.Produce(Item)&&  // ↳ Verknüpft die Teilausdrücke mit >
         Choice is "match" or "careful" or "middle" or "limit"&&Enum.IsDefined(Outcome);  // ↳ Ergänzt die Deklaration von Valid
 }  // ↳ Ende von Exchange

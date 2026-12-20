@@ -206,6 +206,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         amendsText=result.Message;  // ↳ Setzt amendsText auf result.Message
         App.Act(result);  // ↳ Ruft App.Act mit result auf
     }  // ↳ Ende von SettleAmends
+    internal static string PaidComparison(Exchange e)=>e.PaidDifference is decimal change?  // ↳ Erst nach erfolgter Zahlung vergleichen.
+        $"Vorheriges Gebot {Euro.Show(e.Total-change)} · Unterschied zum Erlös {Cash(change)}":"";  // ↳ Die Differenz ist keine zusätzliche Einnahme.
     internal static (string Price,string Result) MemoryReceipt(Exchange e){  // ↳ Vergleicht ausschließlich die Preise des abgeschlossenen Gesprächs.
         string wish=e.Requested>0?$"Wunsch {Euro.Show(e.Requested)}":"Kein Preiswunsch";  // ↳ Null steht für eine freie Anfrage und keinen kostenlosen Verkauf.
         string outcome=e.Outcome switch{  // ↳ Nur die Übergabe führt zu einer Einnahme.
@@ -288,7 +290,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(reserved)T($"Unterwegs   ·   {Euro.Show(S.Intelligence!.Pending!.Total)}",620,362,776,17,Ochre);  // ↳ Für laufende Wege eine eigene Zeile lassen.
         if(m==null){T("Noch kein abgeschlossenes Gespräch.",620,405,758,19,Sub);return;}  // ↳ Führt den Zweig aus, wenn m==null
         var receipts=V.RecallTalks(relative,contractQuery);  // ↳ Die Suche bleibt auf diesen Haushalt beschränkt.
-        int size=reserved?5:6,pages=Math.Max(1,(receipts.Count+size-1)/size);  // ↳ Den Platz für unterwegs befindliche Ware respektieren.
+        bool compare=receipts.Any(e=>e.PaidDifference!=null);  // ↳ Bei einem Verkauf mit Vergleich eine dritte Zeile freihalten.
+        int size=compare?(reserved?3:4):reserved?5:6,pages=Math.Max(1,(receipts.Count+size-1)/size);  // ↳ Auch neben laufenden Wegen bleiben alle Belege erreichbar.
         historyPage=Math.Clamp(historyPage,0,pages-1);  // ↳ Nach einer neuen Auswahl nur erreichbare Seiten anzeigen.
         VisibleTalks=receipts.Skip(historyPage*size).Take(size).ToArray();  // ↳ Liste und dargestellte Treffer verwenden dieselben Daten.
         if(receipts.Count==0)T("Kein passendes Gespräch.",620,405,758,19,Sub);  // ↳ Keine alten Ergebnisse unter einer leeren Suche anzeigen.
@@ -297,7 +300,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             var receipt=MemoryReceipt(e);  // ↳ Nutzt den Gesprächsbeleg dieses Haushalts.
             T($"Tag {e.Day}   ·   {e.Count} × {Product(e.Item)}   ·   {Valley.Content.Quality[e.Grade]}",620,y,411,17,Milk);  // ↳ Macht Warengüte und Menge vergleichbar.
             T(receipt.Result,1036,y,370,16,e.Outcome==ConversationEnd.Delivered?Ochre:Milk,false,false,true);  // ↳ Hält Ablehnung und Abbruch vom Umsatz getrennt.
-            T(receipt.Price,620,y+25,786,16,Sub);y+=62;  // ↳ Zeigt Wunsch und gewähltes Gebot in derselben Einheit.
+            T(receipt.Price,620,y+25,786,16,Sub);  // ↳ Unveränderte Stückbeträge und Gesamtpreis.
+            if(e.PaidDifference!=null)T(PaidComparison(e),620,y+50,786,16,Ochre);  // ↳ Nur echte Zahlungen erhalten einen Vergleich.
+            y+=compare?88:62;  // ↳ Den gesamten Text vor dem nächsten Eintrag sichtbar halten.
         }  // ↳ Ende der Gesprächsliste.
         if(pages>1)Button(623,731,775,44,historyPage+1<pages?"Ältere Gespräche":"Neuere Gespräche",()=>historyPage=(historyPage+1)%pages,dark:true);  // ↳ Auch umfangreichere Trefferlisten vollständig durchblättern.
     }  // ↳ Ende von MemoryWindow

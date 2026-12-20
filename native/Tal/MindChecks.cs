@@ -129,12 +129,14 @@ public partial class Main  // ↳ Definiert die Klasse Main
         controls+=Ui.AuditPremium();  // ↳ Prüft die Rückwege bei ausgeblendeter Eingabe.
         var first=Ui.TalkPriceView;  // ↳ Liest die tatsächlich dargestellten Zeilen.
         Must(first.Count>1&&first[^1].Amount>3.50m&&first.Sum(p=>p.Amount)==2*first[^1].Amount&&!Ui.HasAction("Lieferung zusagen"),"Ungesendeter Entwurf ersetzt kein Gebot");  // ↳ Der Entwurf darf die Antwort weder ändern noch bestätigen.
+        Must(Ui.ProposedDifference==null,"Kein voriges Angebot in Runde eins");  // ↳ Die noch ungesendete Eingabe liefert keinen Vergleich.
         Hit("Zum Gespräch");yield return 0;yield return 0;  // ↳ Wechselt zurück in dieselbe Runde.
         Must(Ui.Widget<LineEdit>("talk.price").Text=="3,50","Preiswunsch bleibt beim Lesen erhalten");  // ↳ Schützt die noch nicht abgeschickte Eingabe.
         Hit("Gegenangebot");yield return 0;yield return 0;  // ↳ Übermittelt den Wunsch erst mit dem regulären Befehl.
         Hit("Preis erklären");yield return 0;yield return 0;  // ↳ Öffnet die neu ausgewählte Antwort.
         var next=Ui.TalkPriceView;  // ↳ Die Erklärung muss nun den vereinbarten Wunschpreis enthalten.
         Must(next.Count(p=>p.Label=="Wunschpreis")==1&&next[^1].Amount==3.50m&&next.Sum(p=>p.Amount)==7m,"Zwei Äpfel zu je 3,50 €");  // ↳ Verlangt den Wunschpreis genau einmal vor der weiteren Menge.
+        Must(Ui.ProposedDifference==7m-first.Sum(p=>p.Amount)&&Ui.ProposedDifference<0&&V.Experience(partner)==null,"Unverbindliche Differenz für beide Stücke");  // ↳ Weder Zahlungen noch Gesprächsabschlüsse aus der Vorschau ableiten.
         Hit("Zurück zu den Geboten");yield return 0;yield return 0;  // ↳ Schließt das Gespräch ohne Zusage oder Absage.
         Must(Ui.TalkPriceView.Count==0&&pristine.SequenceEqual(ValleyStore.Encode(V)),"Preiszeilen ohne Buchung und ohne Erinnerung");  // ↳ Kontrolliert den unveränderten Hof und die geleerte Ansicht.
         Ui.Widget<HSlider>("bids.amount").Value=1;yield return 0;  // ↳ Setzt Ui.Widget<HSlider>("bids… auf 1
@@ -154,6 +156,8 @@ public partial class Main  // ↳ Definiert die Klasse Main
         GD.Print("OK GEBOTSVERGLEICH · Erstgebot, ungesendeter Preis, Rückkehr, gewählter Haushalt und Betrag ohne Buchung");  // ↳ Keine Bewohnerdaten ins Protokoll aufnehmen.
         Hit("Zurück zu den Geboten");yield return 0;Must(V.Experience(who)==null,"Unverbindliche Auskunft");  // ↳ Löst „Zurück zu den Geboten“ im Test aus
         Hit("Verhandeln "+who);yield return 0;  // ↳ Ruft Hit mit "Verhandeln "+who auf
+        Hit("Preis erklären");yield return 0;var priorTotal=Ui.TalkPriceView.Sum(p=>p.Amount);  // ↳ Den tatsächlichen Vergleichsbetrag aus der Preisaufschlüsselung lesen.
+        Hit("Zum Gespräch");yield return 0;  // ↳ Der einzelne Apfel hat eine eigene Vergleichsbasis.
         var edit=Ui.Widget<LineEdit>("talk.price");  // ↳ Initialisiert edit mit Ui.Widget<LineEdit>("talk.price")
         foreach(var text in new[]{"3,555","3,50"}){  // ↳ Verarbeitet jedes text aus new[]{"3,555","3,50"}
             edit.Text=text;edit.EmitSignal(LineEdit.SignalName.TextChanged,text);yield return 0;  // ↳ Setzt edit.Text auf text
@@ -176,6 +180,9 @@ public partial class Main  // ↳ Definiert die Klasse Main
             declined.Result.EndsWith("Erlös 0,00 €")&&declined.Result.Contains("Von dir abgelehnt")&&receiptSave.SequenceEqual(ValleyStore.Encode(V)),  // ↳ Lesen verändert weder Gedächtnis noch Kasse.
             "Preisvergleich mit eigener Absage ohne fiktiven Erlös");  // ↳ Belegt die tatsächliche Abfolge beider Verhandlungen.
         GD.Print("OK GEBOTSRÜCKBLICK · Wunsch und Gebot je Stück, Gesamtgebot, 3,50 € bezahlt, eigene Absage ohne Erlös, nach Laden ohne Änderung");  // ↳ Kennzeichnet die Preisprobe.
+        Must(priorTotal>0&&recent[1].PaidDifference==3.50m-priorTotal&&Hud.PaidComparison(recent[1]).Contains(Bloom.Euro.Show(priorTotal))&&  // ↳ Den bezahlten Einzelverkauf mit dem vorherigen Gesamtgebot vergleichen.
+            Hud.PaidComparison(recent[0])=="","Realer Preisvergleich nur für bezahlte Übergaben");  // ↳ Die separate Absage ist keine Einnahme.
+        GD.Print("OK RUNDENVERGLEICH · Angebot für zwei Stück unbezahlt, Vergleich des Einzelverkaufs nach Übergabe und Laden, Absage ohne Erlös");  // ↳ Der Rückblick ist unabhängig von der Vorschau.
         var search=Ui.Widget<LineEdit>("memory.talks");  // ↳ Die neue Haushaltssuche über das sichtbare Eingabefeld bedienen.
         search.Text="Welche Äpfel wurden bezahlt?";search.EmitSignal(LineEdit.SignalName.TextChanged,search.Text);yield return 0;  // ↳ Eine Zahlung darf keine Absage zeigen.
         Must(Ui.VisibleTalks.Single()==recent[1],"Nur die tatsächlich bezahlte Übergabe");  // ↳ Den genauen Beleg prüfen.
