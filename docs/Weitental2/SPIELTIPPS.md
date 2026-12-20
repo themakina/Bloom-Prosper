@@ -1331,6 +1331,8 @@ Wähle die freie Charge aus Haus oder Kühlzelle. Achte auf den Vertragsbedarf u
 >
 > **Was habe ich davon?** An einem Termin kommen Gäste von auswärts ins Tal. Die Haushalte verdienen an diesem Abend mehr, beim Markttag 15 %, beim Wanderhändler 10 % und an den Festen 20 bis 40 %. Zwei bis drei Waren der Jahreszeit sind dann stärker gefragt. Der Kalender nennt sie unter **Gefragt**. Halte sie bereit, wenn du an diesem Tag verkaufen möchtest. Eingemachtes aus diesen Waren ist ebenso gefragt.
 >
+> **Was passiert bei Regen?** Sagt der Wetterbericht für einen Markttag Regen an, verlegt das Dorf ihn am Vorabend auf den nächsten freien Tag. Die Hofpost meldet **Markttag verlegt** mit dem neuen Termin, Kalender und Talbote zeigen **verlegt**. Gefragt bleiben dieselben Waren. Ein Markttag wird nur einmal verlegt, Feste und der Wanderhändler finden immer statt.
+>
 > **Wo sind die Haushalte?** Sie kommen nacheinander zum Termin und stehen auf dem Platz oder am Gasthof, bei Regen treffen sie sich im Gasthof. Wimpel zwischen den Laternen, Marktstände und der Planwagen sind Schmuck und sperren keinen Weg. Stände und Wagen stehen ab einer Dreiviertelstunde vor Beginn bis eine Stunde nach Schluss, abends leuchten die Festlichter.
 >
 > Höfe aus einem älteren Spielstand ohne den neuen Dorfplatz haben keinen Dorfkalender. Der Kalender sagt das und empfiehlt einen neuen Hof.

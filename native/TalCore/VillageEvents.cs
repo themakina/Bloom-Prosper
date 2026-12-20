@@ -14,6 +14,8 @@ namespace Tal;  // ↳ Ordnet den Dorfkalender dem Tal zu.
 // Bestände setzt der Dorfkalender nie selbst. Zufall stammt nur aus Mix mit der Weltzahl und einem eigenen Kanal,
 // deshalb sehen zwei gleiche Höfe denselben Kalender, und keine andere Ziehung
 // verschiebt sich. Höfe aus Valley.Create (Proben, Balance-Messung) bleiben ohne Dorfleben.
+// BP-088.04 · Termine im Freien weichen dem Regen aus: Sagt der Wetterbericht für den ersten Tag eines Markttags Regen
+// an, verlegt das Dorf ihn am Vorabend einmal auf den nächsten möglichen Tag (ShelterEvents).
 
 // Eine Ereignisart im Katalog. Open und Close sind Spielminuten, in denen die Haushalte kommen. Guests ist der Gästetag
 // in Prozent, Gap der kleinste Abstand zweier Termine derselben Art, Chance die tägliche Neigung des Dorfrats in
@@ -26,6 +28,7 @@ public sealed record VillageEventSpec(string Key,string Kind,string Name,int Day
     public string Where=>Place=="inn"?"am Gasthof":"auf dem Dorfplatz";  // ↳ Ort in Sätzen der Hofpost und des Talboten.
     public string Whither=>Place=="inn"?"zum Gasthof":"auf den Dorfplatz";  // ↳ Ziel in Sätzen wie „kommen auf den Dorfplatz“.
     public string Spot=>Place=="inn"?"Gasthof":"Dorfplatz";  // ↳ Ort als Wort für Kalender und Listen.
+    public bool Outdoor=>!Fixed&&Place=="square";  // ↳ Wählbare Termine im Freien, die bei angesagtem Regen ausweichen; Feste und der Gasthof bleiben.
 }  // ↳ Ende von VillageEventSpec
 
 // Ein wählbares Ereignis für die Spielleitung: Kennung, Art, Name, erster Tag, Dauer, Anlass und Wirkung in Worten.
@@ -36,17 +39,21 @@ public sealed record ValleyEventOption(string Key,string Kind,string Name,int St
 public sealed record EventPush(string Ware,int Permille,int Start,int Days,string Cause);  // ↳ Unveränderlicher Schub.
 
 // Ein Termin im Dorfkalender, fest oder geplant. By nennt die Herkunft: Jahreszeitenfest, Dorfrat oder Spielleitung.
-public sealed record ValleyEventDate(VillageEventSpec Spec,int Start,string By,IReadOnlyList<string> Wares)  // ↳ Art, erster Tag, Herkunft, gefragte Waren.
+// From ist der ursprünglich geplante erste Tag, wenn Regen den Termin verschoben hat, sonst 0.
+public sealed record ValleyEventDate(VillageEventSpec Spec,int Start,string By,IReadOnlyList<string> Wares,int From=0)  // ↳ Art, erster Tag, Herkunft, gefragte Waren, früherer Tag.
 {  // ↳ Beginn von ValleyEventDate
+    public bool Moved=>From>0;  // ↳ Wegen Regen verschoben?
     public string Key=>Spec.Key;  // ↳ Kennung der Art.
     public string Name=>Spec.Name;  // ↳ Name für Hofpost, Talbote und Kalender.
     public int End=>Start+Spec.Days-1;  // ↳ Letzter Tag des Termins.
     public bool Covers(int day)=>day>=Start&&day<=End;  // ↳ Liegt der Tag im Termin?
 }  // ↳ Ende von ValleyEventDate
 
-// Ein geplanter Termin im Spielstand: Art, erster Tag, Tag der Planung und Herkunft „dorf“ oder „leitung“.
+// Ein geplanter Termin im Spielstand: Art, erster Tag, Tag der Planung und Herkunft „dorf“ oder „leitung“. From steht
+// nur nach einer Verschiebung im Spielstand, ältere und unverschobene Termine bleiben bytegleich.
 public sealed record PlannedEvent([property:JsonRequired] string Key,[property:JsonRequired] int Start,  // ↳ Art und erster Tag.
-    [property:JsonRequired] int Booked,[property:JsonRequired] string By);  // ↳ Planungstag und Herkunft.
+    [property:JsonRequired] int Booked,[property:JsonRequired] string By,  // ↳ Planungstag und Herkunft.
+    [property:JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] int From=0);  // ↳ Ursprünglicher erster Tag nach einer Verschiebung wegen Regen, sonst 0.
 
 public sealed class VillageEventBook  // ↳ Speicherteil des Dorfkalenders, nur vorhanden, wenn etwas geplant ist oder eine Spielleitung plant.
 {  // ↳ Beginn von VillageEventBook
@@ -62,7 +69,9 @@ public sealed class VillageEventBook  // ↳ Speicherteil des Dorfkalenders, nur
         var last=new Dictionary<string,int>();  // ↳ Letzter Beginn je Art für den Mindestabstand.
         foreach(var p in Planned){  // ↳ Prüft jeden Termin.
             if(p==null||Valley.EventSpec(p.Key) is not {Fixed:false} spec||p.By is not ("dorf" or "leitung"))return false;  // ↳ Nur wählbare Arten und bekannte Herkunft.
-            if(p.Booked<1||p.Booked>day||p.Start<p.Booked+Valley.EventLead||p.Start>p.Booked+Valley.EventHorizon)return false;  // ↳ Geplant im erlaubten Vorlauf.
+            int first=p.From>0?p.From:p.Start;  // ↳ Ursprünglich geplanter erster Tag.
+            if(p.Booked<1||p.Booked>day||first<p.Booked+Valley.EventLead||first>p.Booked+Valley.EventHorizon)return false;  // ↳ Geplant im erlaubten Vorlauf.
+            if(p.From>0&&(!spec.Outdoor||p.From-1>day||p.Start<p.From+1||p.Start>p.From-1+Valley.EventHorizon))return false;  // ↳ Verschoben nur im Freien, am Vorabend und nach den Regeln der Planung.
             if(p.Start+spec.Days-1<day-Valley.EventMemory)return false;  // ↳ Alte Termine räumt der Morgen ab.
             if(p.Start<=previousEnd+1)return false;  // ↳ Aufsteigend, ohne Überschneidung und mit einem freien Tag dazwischen.
             if(last.TryGetValue(p.Key,out int before)&&p.Start-before<spec.Gap)return false;  // ↳ Mindestabstand derselben Art.
@@ -106,7 +115,7 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um Dorfkalender und 
 
     // Fest an einem Tag: am Schautag jeder Jahreszeit das Fest dieser Jahreszeit.
     VillageEventSpec? FestivalSpec(int day)=>VillageLife&&ShowBook.Held(day,SeasonLength)?EventCatalog[ShowBook.Season(day,SeasonLength)]:null;  // ↳ Feste Termine ohne Speicher.
-    ValleyEventDate Dated(VillageEventSpec spec,int start,string by)=>new(spec,start,by,EventWares(spec,start));  // ↳ Termin mit seinen gefragten Waren.
+    ValleyEventDate Dated(VillageEventSpec spec,int start,string by,int from=0)=>new(spec,start,by,EventWares(spec,from>0?from:start),from);  // ↳ Termin mit seinen gefragten Waren; verschobene behalten die angekündigten.
 
     // Gefragte Waren eines Termins: bevorzugte oder alle Saisonwaren ohne Rezept, ausgewählt nach Weltzahl und Tag.
     // Hofpost, Talbote und Kalender fragen oft. Die Auswahl hängt nur von Weltzahl, Katalog und Tag ab, daher der Speicher.
@@ -130,7 +139,7 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um Dorfkalender und 
         if(!VillageLife||day<1)return null;  // ↳ Ohne Dorfleben gibt es keine Termine.
         if(FestivalSpec(day) is {} fest)return Dated(fest,day,"fest");  // ↳ Jahreszeitenfest am Schautag.
         if(S.Events?.Planned.Find(p=>p.Start<=day&&day<p.Start+EventSpec(p.Key)!.Days) is {} plan)  // ↳ Geplanter Termin, der den Tag abdeckt.
-            return Dated(EventSpec(plan.Key)!,plan.Start,plan.By);  // ↳ Mit Herkunft aus dem Spielstand.
+            return Dated(EventSpec(plan.Key)!,plan.Start,plan.By,plan.From);  // ↳ Mit Herkunft und früherem Tag aus dem Spielstand.
         return null;  // ↳ Kein Termin.
     }  // ↳ Ende von EventOn
     public ValleyEventDate? EventToday=>EventOn(F.Day);  // ↳ Heutiger Termin für Fenster und Proben.
@@ -233,6 +242,7 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um Dorfkalender und 
     // Nachfrageregel des Kerns ab. Eine Börse, die danach die Nachfrage aus eigenen Kursen neu setzt, nimmt EventMarket
     // selbst auf, so wirkt der Schub genau einmal.
     void EventDawn(){  // ↳ Aufruf aus DryDawn.
+        ShelterEvents();  // ↳ Erst das Wetter von morgen, dann die Nachfrage von heute.
         foreach(var push in EventMarket(F.Day)){  // ↳ Gefragte Waren des neuen Tages, ohne Termin keine.
             if(!F.Market.TryGetValue(push.Ware,out var quote))continue;  // ↳ Nur Waren, die der Markt führt.
             quote.Interest=Math.Clamp(quote.Interest*(1+push.Permille/1000d),.82,1.18);  // ↳ Schub in Promille, im Band der Anfragen.
@@ -240,6 +250,23 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um Dorfkalender und 
                 if(good.Input==push.Ware&&Content.Recipe(key)&&F.Market.TryGetValue(key,out var jar))jar.Interest=quote.Interest;  // ↳ Folgt der Zutat.
         }  // ↳ Ende von Schleife über EventMarket
     }  // ↳ Ende von EventDawn
+
+    // Regen am Vorabend (BP-088.04): Beginnt morgen ein wählbarer Termin im Freien und sagt der Wetterbericht Regen an,
+    // verlegt das Dorf ihn einmal auf den ersten Tag, den auch die Planung erlauben würde (frühestens übermorgen, höchstens
+    // zwei Wochen voraus, ein freier Tag zu anderen Terminen, Abstand derselben Art). Die angekündigten Waren bleiben.
+    // Läuft beim Tageswechsel vor Nachfrage, Börse und Hofpost, so gilt die Nachfrage für morgen weiter ab dem Vorabend als
+    // endgültig. Findet sich kein Tag, bleibt der Termin, und die Haushalte gehen bei Regen wie bisher in den Gasthof.
+    internal void ShelterEvents(){  // ↳ Aufruf aus EventDawn, für Proben auch direkt.
+        if(!VillageLife||F.Forecast is not ("rain" or "snow")||S.Events is not {} book)return;  // ↳ Nur bei angesagtem Niederschlag.
+        int i=book.Planned.FindIndex(p=>p.Start==F.Day+1&&p.From==0&&EventSpec(p.Key) is {Outdoor:true});  // ↳ Morgen beginnender, noch nicht verschobener Termin im Freien.
+        if(i<0)return;  // ↳ Nichts auszuweichen.
+        var plan=book.Planned[i];var spec=EventSpec(plan.Key)!;  // ↳ Termin und Art.
+        book.Planned.RemoveAt(i);  // ↳ Der Termin selbst blockiert seine neuen Tage nicht.
+        int start=Enumerable.Range(F.Day+EventLead,EventHorizon-EventLead+1).FirstOrDefault(d=>EventBlock(spec,d)=="");  // ↳ Erster erlaubter Tag oder 0.
+        book.Planned.Add(start>0?plan with{Start=start,From=plan.Start}:plan);  // ↳ Verschoben oder unverändert zurück.
+        book.Planned.Sort((a,b)=>a.Start.CompareTo(b.Start));  // ↳ Hält die Liste nach erstem Tag geordnet.
+        if(start>0)Revision++;  // ↳ Fenster und Dorfplatz lesen den neuen Tag.
+    }  // ↳ Ende von ShelterEvents
 
     // Morgen eines neuen Tages: räumt alte Termine ab, lässt ohne Spielleitung den Dorfrat planen und setzt am
     // Ereignistag den Gästetag. Läuft nach der Lohnnacht der Haushalte, die den Gästetag des Vortags verbraucht.
@@ -286,7 +313,7 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um Dorfkalender und 
         foreach(var e in EventsAhead(F.Day,F.Day+3)){  // ↳ Der nächste Termin zuerst.
             string when=e.Covers(F.Day)?"Heute":e.Start==F.Day+1?"Morgen":$"In {e.Start-F.Day} Tagen";  // ↳ Zeitangabe.
             string show=e.Spec.Fixed?$"mit {ShowName(e.Start)} ":"";  // ↳ Feste nennen die Dorfschau mit.
-            return ($"Dorfleben · {when} {e.Name}",$"{show}{e.Spec.Where}, {HoursText(e.Spec.Open,e.Spec.Close)[4..]}");  // ↳ Ort und Zeiten, etwa „8 bis 13 Uhr“.
+            return ($"Dorfleben · {when} {e.Name}",$"{show}{e.Spec.Where}, {HoursText(e.Spec.Open,e.Spec.Close)[4..]}"+(e.Moved?", verlegt":""));  // ↳ Ort und Zeiten, etwa „8 bis 13 Uhr“, und ob Regen den Termin verlegt hat; der Grund steht in der Hofpost.
         }  // ↳ Ende von Schleife über EventsAhead
         return ("","");  // ↳ Kein Termin in Sicht.
     }  // ↳ Ende von EventHeadline
@@ -295,7 +322,9 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um Dorfkalender und 
 
     // Hofpost am Morgen: am Vortag und am ersten Tag eines wählbaren Termins. Feste nennt die Ankündigung der Dorfschau.
     // Was, wann und wo steht vorn, damit die Karte es in zwei Zeilen zeigt. Anlass und Gäste folgen im vollen Text.
-    string? EventNotice(){  // ↳ Text oder null.
+    internal string? EventNotice(){  // ↳ Text oder null, für Proben auch direkt lesbar.
+        if(EventsAhead(F.Day+EventLead,F.Day+EventHorizon).FirstOrDefault(x=>x.From==F.Day+1) is {} moved)  // ↳ Heute früh wegen Regen verlegt.
+            return $"Dorfleben · {moved.Name} verlegt: Für morgen ist Regen angesagt. Neuer Termin {(moved.Start==F.Day+2?"übermorgen":$"in {moved.Start-F.Day} Tagen")} {moved.Spec.Where} {HoursText(moved.Spec.Open,moved.Spec.Close)}.";  // ↳ Was, warum und wann neu.
         var e=EventToday is {} now&&now.Start==F.Day?now:EventOn(F.Day+1) is {} next&&next.Start==F.Day+1?next:null;  // ↳ Beginnt heute oder morgen ein Termin?
         if(e==null||e.Spec.Fixed)return null;  // ↳ Feste kündigt die Dorfschau an.
         string when=e.Start==F.Day?"Heute":"Morgen";  // ↳ Heute oder morgen.

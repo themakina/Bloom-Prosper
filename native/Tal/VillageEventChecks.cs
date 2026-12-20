@@ -41,7 +41,22 @@ public partial class Main  // ↳ Ergänzt die Clientproben um das Dorfleben.
         Must(ValleyStore.Encode(V).SequenceEqual(untouched),"Ansehen ändert den Hof nicht");  // ↳ Lesen legt nichts an.
 
         // Vorabend: Die Hofpost kündigt den Markttag an. Karte, Posteingang, Talbote und Hofsuche führen in den Kalender.
-        Night();yield return 0;  // ↳ Morgen des Vortags.
+        // Sagt der Wetterbericht für den Markttag Regen an, verlegt das Dorf ihn vorher (BP-088.04). Dann nennt die Hofpost
+        // den neuen Tag, der Kalender zeigt ihn als verlegt, und die Probe folgt ihm an seinen Vorabend.
+        Night();yield return 0;  // ↳ Morgen des ersten Vortags.
+        bool shifted=V.EventOn(market)==null;  // ↳ Hat Regen den Markttag verlegt?
+        if(shifted){  // ↳ Auf Weltzahl 263 ist für den Markttag Regen angesagt.
+            var moved=V.EventsAhead(V.F.Day,V.F.Day+Valley.EventHorizon).First(e=>e.Key=="markttag");  // ↳ Neuer Tag des Markttags.
+            var shift=News.FirstOrDefault(n=>n.Path=="events"&&n.Day==V.F.Day);  // ↳ Meldung des Dorflebens von heute.
+            Must(moved.From==market&&shift!=null&&shift.Text.StartsWith("Dorfleben · Markttag verlegt: Für morgen ist Regen angesagt. Neuer Termin",StringComparison.Ordinal),  // ↳ Was, warum und wann neu.
+                "Hofpost zum verlegten Markttag · "+shift?.Text);  // ↳ Nennt die Meldung.
+            Open("events");yield return 0;yield return 0;  // ↳ Kalender mit dem verlegten Markttag.
+            Must(Ui.CalendarRows.FirstOrDefault() is {Key:"markttag",Moved:true},"Kalender zeigt den verlegten Markttag");  // ↳ Erste Zeile der Liste.
+            Fits($"{moved.Spec.Spot}   ·   8 bis 13 Uhr   ·   verlegt",14,span-90,"verlegter Termin in der Liste");Ui.AuditFaces();  // ↳ Zweite Zeile ungekürzt.
+            Open("");yield return 0;  // ↳ Schließt das Fenster.
+            market=moved.Start;  // ↳ Die Probe folgt dem neuen Tag.
+            while(V.F.Day<market-1){Night();yield return 0;}  // ↳ Bis zum neuen Vorabend.
+        }  // ↳ Ende von Bedingung shifted
         var notice=News.FirstOrDefault(n=>n.Path=="events"&&n.Day==V.F.Day);  // ↳ Meldung des Dorflebens von heute.
         Must(notice!=null&&notice.Text.StartsWith("Dorfleben · Morgen ist Markttag auf dem Dorfplatz von 8 bis 13 Uhr.",StringComparison.Ordinal),"Hofpost am Vorabend");  // ↳ Was, wo und wann zuerst.
         Ui.ForgetAnnouncements();Ui.Present(notice!);Open("");yield return 0;yield return 0;  // ↳ Zeigt genau diese Karte.
@@ -81,7 +96,7 @@ public partial class Main  // ↳ Ergänzt die Clientproben um das Dorfleben.
         Look(WorldView.Locate(V.Market)+new Vector3(0,0,2),30,1.05f,0);yield return 0;yield return 0;Shot("dorffest-platz");  // ↳ Der ganze Platz von oben.
         Open("events");yield return 0;yield return 0;  // ↳ Kalender am Markttag.
         Must(Ui.HasAction("Termin zeigen"),"Zeigen am heutigen Termin");  // ↳ Weg zum Ort.
-        Fits(today.Name,26,span-118,"Name heute",true);Fits($"{today.Spec.Spot}   ·   8 bis 13 Uhr",16,span,"Ort heute");Fits(today.Spec.Look,14,span,"Schmuck heute");  // ↳ Zeilen des heutigen Termins.
+        Fits(today.Name,26,span-118,"Name heute",true);Fits($"{today.Spec.Spot}   ·   8 bis 13 Uhr"+(today.Moved?"   ·   verlegt":""),16,span,"Ort heute");Fits(today.Spec.Look,14,span,"Schmuck heute");  // ↳ Zeilen des heutigen Termins.
         Fits($"Auf dem Dorfplatz: {V.Buyers.Count()} von {V.Buyers.Count()} Haushalten",15,span,"Lage heute");  // ↳ Zeile zu den Haushalten.
         regions+=Ui.AuditPremium();Ui.AuditFaces();  // ↳ Prüft das Fenster mit Termin.
         Hit("Termin zeigen");yield return 0;  // ↳ Kamera zum Dorfplatz.
@@ -125,6 +140,7 @@ public partial class Main  // ↳ Ergänzt die Clientproben um das Dorfleben.
         Look(new((float)mast[0].X,0,(float)mast[0].Z),13,.3f,.9f);yield return 0;yield return 0;Shot("dorffest-mast");  // ↳ Mittelstück aus der Nähe, vom Platz her ohne Baumkrone davor.
         Must(Ui.FaceIssues.Count==issues,"Bedienregeln\n"+string.Join("\n",Ui.FaceIssues));  // ↳ Keine neuen Befunde der Bedienregeln.
         GD.Print($"OK DORFFEST · Kalender mit kommenden Terminen, Hofpost-Karte, Posteingang, Talbote und Hofsuche führen hinein, Zeigen am Termin · "+  // ↳ Meldet das Ergebnis.
+            (shifted?"Markttag wegen Regen verlegt mit Hofpost und Kalender · ":"")+  // ↳ Nennt den verlegten Markttag, wenn der Wetterbericht ihn brachte.
             $"Markttag mit {garlands} Girlanden und {stalls.Count} Ständen nach Uhrzeit, Planwagen über Nacht und Abbau · {fest.Name} mit Mittelstück · {regions} Bedienflächen ohne Überlagerung · Ansehen ohne Wirkung");  // ↳ Zählt den Schmuck.
     }  // ↳ Ende von VillageEventChecks
 }  // ↳ Ende von Main
