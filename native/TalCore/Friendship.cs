@@ -232,7 +232,9 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um Freundschaften
     string? PatronTalk(Patron p)=>F.Day==p.Last?"Danke für den Einkauf heute. Alles war frisch.":F.Day-1==p.Last?"Danke für deine Ware von gestern.":  // ↳ Einkauf heute oder gestern
         p.Days>=Patron.Known?$"Ich kaufe gern bei dir ein, schon an {p.Days} Tagen.":null;  // ↳ Sonst die Zahl der Einkaufstage
     string? SeasonTalk(int id){  // ↳ Eine Lieblingsware der Person, die jetzt Saison hat
-        var fresh=Content.Goods.Where(g=>g.Value.Season.Contains(F.Season)&&Favorite(id,g.Key)).Select(g=>g.Key).Order(StringComparer.Ordinal).ToArray();  // ↳ Lieblingswaren der Jahreszeit
+        var season=Content.Goods.Where(g=>g.Value.Season.Contains(F.Season)).Select(g=>g.Key).Order(StringComparer.Ordinal).ToArray();  // ↳ Waren, die jetzt Saison haben
+        var fresh=season.Where(FriendCards.Card(id).Loves.Contains).ToArray();  // ↳ Zuerst ein Lieblingsgeschenk, so weist das Gespräch auf ein passendes Geschenk hin
+        if(fresh.Length==0)fresh=season.Where(k=>Favorite(id,k)).ToArray();  // ↳ Sonst eine Ware, die der Haushalt an der Haustür gern kauft
         if(fresh.Length==0)return null;  // ↳ Ohne Saisonware kein Thema
         string pick=fresh[(int)(Mix(S.Seed,unchecked(F.Day*7+id))%(uint)fresh.Length)];  // ↳ Feste Wahl je Tag
         return $"Im {Content.Seasons[F.Season]} freue ich mich immer auf {Content.Goods[pick].Name}.";  // ↳ Nennt die Ware mit Namen

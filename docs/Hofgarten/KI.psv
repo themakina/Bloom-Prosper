@@ -792,7 +792,7 @@
 056.05|relations|Geplant|–
 056.06|relations|Geplant|–
 056.07|relations|Geplant|–
-058.01|households|Geplant|–
+058.01|relations|Indirekter Bezug|–
 058.02|households|Geplant|–
 058.03|households|Geplant|–
 058.04|households|Geplant|–
@@ -817,6 +817,9 @@
 058.12|households|Geplant|–
 058.13|households|Indirekter Bezug|–
 058.14|creative|Technische Anbindung|–
+058.15|relations|Aktion mit Modellwahl|relations.chat
+058.16|relations|Kein Modellauftrag|–
+058.17|relations|Kein Modellauftrag|–
 067.04|market|Geplant|–
 035.54|lifecycle|Geplant|–
 073.02|production|Geplant|–

@@ -4,6 +4,8 @@
 
 ## Welche Übergaben sind noch offen?
 
+- BP-058.01 und BP-058.15 bis BP-058.17 · Die [Freundschaft im Dorf](docs/Weitental2/SPIELTIPPS.md#mit-dem-dorf-freundschaft-schließen) gilt nur für die vier kaufenden Haushalte. Dorffeste zählen noch nicht doppelt, und der Talbote nennt Geburtstage noch nicht, obwohl `Valley.BirthdayLine` dafür bereitsteht. Die Figuren zeigen das Gespräch noch nicht als Geste, `Valley.ChatPartner` nennt dafür vier Spielminuten lang das Gegenüber. Briefe und Geburtstage stehen nur in der Hofpost, weil Hofmeldungen keine Karten werden. Geschenke kommen nur aus dem Hoflager. Der Tipp „Meine Gäste fragen gerade oft nach …“ nutzt die Haustürvorlieben, Geschenke dagegen die festen Lieblingsgeschenke aus `Freundschaft.psv`. Unter Windows sind Fenster, Hingehen und Modellwahl weder gebaut noch persönlich gespielt.
+
 - BP-050.04, BP-051.02, BP-053.01 und BP-053.03 · Futterautomat, Tanktränke, Einstreu und Brutnest bedient nur die Hofperson. Angestellte füllen Automat und Tank nicht, reinigen nicht und rechnen den Automaten nicht in ihre Futterplanung ein. Beim Abriss des Stalls gehen Futter im Automaten, Wasser im Tank, Einstreu und Mist verloren. Der Mist wird noch nicht verwertet. Stroh steht als gewöhnliche Ausgabe und nicht in der Eierkostenstelle. Bei gesperrtem Zulauf meldet die Hofpost fehlendes Wasser, ohne auf den Zulauf zu verweisen. Die Seite „Ausstattung“ und die Bruteier im Stall unter Windows mit großer Schrift ansehen.
 
 - BP-106.02 · Der Ernteplan nennt die früheste Reife aus den ausstehenden Wachstumsnächten. Künftiger Wassermangel, Wachstumspausen und ein noch nicht begonnener Wiederaustrieb sind keine festen Termine. Nachfrage, Marktpreis und Lagerbelegung am jeweiligen Tag bleiben getrennt.

@@ -787,6 +787,11 @@ LOG.update(Stallkern="Stallpflege-Linux", Stallspiel="Stallpflege-Linux")  # ↳
 PROBE_TYPES.update(Stallkern="Kern", Stallspiel="Spiel")  # ↳ Trennt die Stallrechnung im Kern von der Bedienung im Stallfenster.
 EVIDENCE.update(Stallkern="Futterautomat, Tanktränke, Einstreu je Feld, Brutnest und abgewiesene Manipulationen mit Laden", Stallspiel="Seite Ausstattung im Hühnerstall mit Klicks, Speichern und Laden")  # ↳ Nennt die belegten Teile der Stallpflege.
 
+# BP-058.01, 058.15, 058.16 und 058.17: Freundschaft im Dorf. Kern und Seitenfenster stammen aus demselben Linux-Lauf.
+LOG.update(Freundschaftkern="Freundschaft-Linux", Freundschaftspiel="Freundschaft-Linux")  # ↳ Plaudern, Geschenke und Briefe je Stufe stammen aus demselben Lauf.
+PROBE_TYPES.update(Freundschaftkern="Kern", Freundschaftspiel="Spiel")  # ↳ Trennt Punkte, Buchung und Modellwahl im Kern von der Bedienung im Seitenfenster.
+EVIDENCE.update(Freundschaftkern="Begegnung, Plaudern, Modellwahl unter erlaubten Zeilen, Geschenke als Eigenverbrauch, Briefe je Stufe, Nachlassen und Laden im Linux-Kern", Freundschaftspiel="Hofsuche, Personenkarte, Hofpost, Hingehen, Plaudern, Geschenk und Modellwahl im Seitenfenster Freunde im Dorf ohne Bildausgabe")  # ↳ Keine Windows-Bedienung und keine persönliche Abnahme ableiten.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

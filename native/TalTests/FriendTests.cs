@@ -73,6 +73,19 @@ public static class FriendTests  // ↳ Bündelt die Proben der Freundschaft.
         // „Mag es“: was der Haushalt an der Haustür bevorzugt kauft, und Waren derselben Schauklasse wie ein Lieblingsgeschenk.
         Check(probe.Favorite(4,"lambslettuce")&&probe.Taste(4,"lambslettuce")==GiftTaste.Liked&&!probe.Favorite(4,"quince")&&probe.Taste(4,"quince")==GiftTaste.Liked&&  // ↳ Feldsalat und Quitte im Café.
             probe.Taste(4,"radish")==GiftTaste.Neutral&&probe.Taste(4,"apple")==GiftTaste.Loved,"Vorlieben im Café");  // ↳ Radieschen neutral, Apfel Lieblingsgeschenk.
+        // Das Gespräch zur Jahreszeit nennt zuerst ein Lieblingsgeschenk, das gerade Saison hat, und weist so auf ein passendes Geschenk hin.
+        int hinted=0;  // ↳ Personen mit einem Lieblingsgeschenk der Jahreszeit.
+        for(int quarter=0;quarter<4;quarter++){  // ↳ Alle vier Jahreszeiten.
+            var year=Valley.Create(263);while(year.F.Season!=quarter)Check(year.Finish().Ok,"Jahreszeit "+quarter);  // ↳ Hof in der gewünschten Jahreszeit.
+            for(int id=2;id<=5;id++){  // ↳ Alle vier Haushalte.
+                var loved=year.Loved(id).Where(k=>Valley.Content.Goods[k].Season.Contains(quarter)).Select(k=>Valley.Content.Goods[k].Name).ToArray();  // ↳ Lieblingsgeschenke mit Saison.
+                if(loved.Length==0)continue;  // ↳ Sonst nennt die Zeile eine Ware, die der Haushalt an der Haustür gern kauft.
+                var said=year.ChatLines(id).FirstOrDefault(l=>l.Id=="season");  // ↳ Zeile zur Jahreszeit.
+                Check(said!=null&&loved.Any(n=>said.Text.EndsWith(" "+n+".",StringComparison.Ordinal)),$"Gespräch zur Jahreszeit {quarter} bei {id}");  // ↳ Nennt ein Lieblingsgeschenk.
+                hinted++;  // ↳ Zählt die geprüften Fälle.
+            }  // ↳ Ende der Haushalte
+        }  // ↳ Ende der Jahreszeiten
+        Check(hinted>=4,"Zu wenige Gespräche zur Jahreszeit geprüft");  // ↳ Mindestens ein Fall je Jahreszeit im Mittel.
         Check(Valley.FriendLevelOf(0)==0&&Valley.FriendLevelOf(59)==0&&Valley.FriendLevelOf(60)==1&&Valley.FriendLevelOf(899)==4&&  // ↳ Schwellen der Stufen.
             Valley.FriendLevelOf(900)==5&&Valley.FriendLevelOf(Valley.FriendMax)==5,"Stufenschwellen");  // ↳ Herzensfreundschaft ab 900.
         Check(ActionDirectory.Standard.Find(FriendChat.Key) is {} adapter&&ActionDirectory.Standard.In("relations").Contains(adapter.Spec)&&  // ↳ Die Gesprächszeile ist registriert.
@@ -251,7 +264,7 @@ public static class FriendTests  // ↳ Bündelt die Proben der Freundschaft.
         }  // ↳ Ende der Gegenproben
         Check(FarmFixtures.Reload(Valley.Create(9)).S.Friends==null,"Hof ohne Freundschaft lädt ohne Speicherteil");  // ↳ Ältere Höfe bleiben unverändert.
         Console.WriteLine($"OK FREUNDSCHAFT · Plaudern nur bei Begegnung, einmal je Tag, +{Valley.FriendTalk} Punkte unabhängig von der Zeile, Geste {Valley.FriendGesture} Spielminuten, "+  // ↳ Meldet das Ergebnis.
-            $"Hingehen trifft {met} von {tries} beim ersten Weg, {night} Nachtwege abgelehnt · Modellwahl nur unter {allowed.Count} erlaubten Zeilen, erfundene Zeile fällt auf die Kernregel · {talks} Gespräche mit einer Person · "+  // ↳ Gespräche und Modell.
+            $"Hingehen trifft {met} von {tries} beim ersten Weg, {night} Nachtwege abgelehnt · Modellwahl nur unter {allowed.Count} erlaubten Zeilen, erfundene Zeile fällt auf die Kernregel · {talks} Gespräche mit einer Person · {hinted} Gespräche zur Jahreszeit nennen ein Lieblingsgeschenk · "+  // ↳ Gespräche und Modell.
             $"Geschenke wie Eigenverbrauch gebucht, Lieblingsware +{Valley.GiftLoved+Valley.GiftGrade}, Abneigung −{-Valley.GiftDisliked}, neutral +{Valley.GiftNeutral}, zwei je Woche, Geburtstag ×{Valley.GiftBirthday} ohne Wochenlimit · "+  // ↳ Geschenke.
             $"Briefe je Stufe einmal, Saatgut ab Stufe 3, Erholung ab Stufe 4, Saatgut zur Jahreszeit ab Stufe 5 in zwei Jahreszeiten · Nachlassen endet an der Stufe · "+  // ↳ Stufen und Nachlassen.
             $"Vertrauen, Treue, Aufschläge, Markt und Kasse unverändert · Laden gleich, {refused} falsche Speicherteile abgelehnt");  // ↳ Geschäft und Speicherstand.
