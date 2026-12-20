@@ -10,7 +10,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
 {  // ↳ Beginn von Hud
     static readonly string[] seedCrops=Main.CropsList.Where(Valley.SeedCrop).ToArray();  // ↳ Initialisiert seedCrops mit ein Array aus Main.CropsList.Where(Valley.SeedCrop)
     // Kulturen der Saatgutbank: Erbse und Buschbohne immer, andere Kulturen ab der ersten gelieferten Handelssorte (BP-036.03).
-    string[] BankCrops()=>[..seedCrops,..Main.CropsList.Where(k=>!Valley.SeedCrop(k)&&V.SortLines(k).Any())];  // ↳ Eine Kultur bleibt in der Liste, auch wenn ihre Sorte aufgebraucht ist.
+    string[] BankCrops()=>[..seedCrops,..Main.CropsList.Where(k=>!Valley.SeedCrop(k)&&V.BankCrop(k))];  // ↳ Dieselbe Regel wie Saatplan und Beetinspektor. Eine Kultur bleibt in der Liste, auch wenn ihre Sorte aufgebraucht ist.
     static string SortCount(int n)=>n==1?"1 Handelssorte":$"{n} Handelssorten";  // ↳ Zählt gekaufte Sorten getrennt von eigenen Linien.
     static readonly string[] bankFilters=["Alle Linien","Mit Saat im Vorrat","Benannte Sorten","Zurzeit auf einem Beet"];  // ↳ Initialisiert bankFilters mit ["Alle Linien","Mit Saat im Vorrat"…
     static readonly string[] bankTabs=["Merkmale","Stammbaum","Zuchthistorie","Kreuzen"];  // ↳ Initialisiert bankTabs mit ["Merkmale","Stammbaum","Zuchthistorie"…
