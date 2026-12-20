@@ -127,6 +127,12 @@ Im Entwicklungsstand folgen die Finger der Achse des Stiels, des Kannenbügels o
 
 `--tal-check --tal-werk` umfasst die Nahansicht bei der Arbeit und einen Test beider Schulterbreiten in zehn Tätigkeiten. Die Prüfung vergleicht die Ausrichtung beider Handkanten mit dem Werkzeug, die Dreiecke der Handschuhe mit dem Griffquerschnitt und den Winkel am Ellbogen. Die persönliche Sichtprüfung aus wechselnden Blickrichtungen bleibt offen.
 
+## Schritte an Böschungen
+
+Im Entwicklungsstand folgen die Steigung und der seitliche Halt des Schuhs dem Gelände. In der Nähe prüft das Spiel an Kanten beide gedrehten Ränder von Sohle und Absatz. Die Hüfte senkt sich nur so weit, wie es für den Kontakt am Knöchel nötig ist. Das Gewicht im Fachmarkt, der Füllstand der Kanne und die Auslastung von Korb oder Karre bestimmen die jeweilige Haltung. Die Simulation der Gehzeit bleibt unverändert.
+
+Die Probe `--tal-check --tal-werk` schüttet ein Plateau auf, füllt die Kanne und lädt den Hof erneut. Auf der Böschung misst sie das Schuhnetz gegen die Bodenhöhe und die Lage des Unterschenkels zum Knöchel. Sie prüft acht Richtungen im freien Gang und mit Kanne, kleinem Korb, großem Korb und Schubkarre. Die persönliche Sichtprobe auf weiteren Wegübergängen bleibt offen.
+
 ## Fotofokus und Kameraschwenk
 
 Im Entwicklungsstand misst die Kamera den Abstand zum Ziel erst nach der Ausweichbewegung über Gelände und Dächern. Die Fotoansicht verwendet ihn für die Hintergrundunschärfe. Bei einem harten Richtungswechsel, über 100 ms Bildabstand und in der Fotoansicht setzt die Bewegungsunschärfe aus.

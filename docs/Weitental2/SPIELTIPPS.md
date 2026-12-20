@@ -1485,7 +1485,7 @@ Mit **Auswahl** lassen sich auch die kleinen Marken über Apfelbaum, Hühnerstal
 
 **Nahansicht** · Klicke während der Arbeit unten links auf den Namen. Drehe mit Q und E und sieh zu, wie die Figur den Boden lockert, sät oder gießt. Mit **F** kehrst du zur vorherigen Perspektive zurück. Die Belegung lässt sich unter F4 ändern.
 
-**In Entwicklung** · Schau beim Gießen von der Seite auf die Kanne. Eine Hand hält den oberen Bügel, die andere führt den hinteren Griff. Beim Schneiden folgen beide Hände der Bewegung der Schere.
+**In Entwicklung** · Schau beim Gießen von der Seite auf die Kanne. Eine Hand hält den oberen Bügel, die andere führt den hinteren Griff. Beim Schneiden folgen beide Hände der Bewegung der Schere. Mit **Folgen** kannst du an einer Böschung den freien Gang mit dem Rückweg vom Brunnen oder einer Ernte mit vollem Korb vergleichen. Die Figur passt Schritte und Körperhaltung an die Last an.
 
 **F10** schaltet die Oberfläche aus, pausiert die Simulation und lässt die Kamera frei. F10 oder Esc beendet den Modus. Er legt keine Bilddatei an.
 

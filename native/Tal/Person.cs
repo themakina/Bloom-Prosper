@@ -595,6 +595,7 @@ public partial class Person : Node3D  // ↳ Definiert die Klasse Person mit Nod
         if(action=="uproot")action="weed";  // ↳ Setzt action auf "weed", falls action=="uproot"
         float dt=seconds-priorTime;  // ↳ Initialisiert dt mit seconds-priorTime
         bool reset=priorTime<0||dt<0;  // ↳ Initialisiert reset mit priorTime<0||dt<0
+        BalanceLoad(action,dt,reset);  // ↳ Schritt und Oberkörper erhalten die Last aus demselben Bild.
         bool carryingCan=action is "carry_can" or "hold_can";  // ↳ Initialisiert carryingCan mit action is "carry_can" or "hold_can"
         float walking=action is "walk" or "carry" or "carry_can"?1:0;  // ↳ Initialisiert walking mit je nach action is "walk" or… entweder 1 oder 0
         if(atTap&&action is "fill" or "store"){  // ↳ Führt den Zweig aus, wenn atTap&&action is "fill" or "store"
@@ -670,6 +671,42 @@ public partial class Person : Node3D  // ↳ Definiert die Klasse Person mit Nod
             origin=fromHips.Origin.Lerp(origin,blend);  // ↳ Setzt origin auf fromHips.Origin.Lerp(origin,blend)
             waist=fromHips.Basis.Slerp(waist,blend);  // ↳ Setzt waist auf fromHips.Basis.Slerp(waist,blend)
         }  // ↳ Ende von Bedingung blend<1
+        Span<float> strides=stackalloc float[2];  // ↳ Keine neuen Laufzeitobjekte pro Schritt anlegen.
+        for(int i=0;i<2;i++){  // ↳ Vor dem Oberkörper beide belasteten Füße auf die Geländeoberfläche setzen.
+            int side=i*2-1;var pair=sides[i];  // ↳ Der Versatz der Beine beträgt einen halben Schritt.
+            float phase=(cycle+.5f*i)%1;  // ↳ Initialisiert phase mit (cycle+.5f*i)%1
+            float swing=MathF.Max(0,phase*2-1);  // ↳ Initialisiert swing mit den größeren Wert aus (0,phase*2-1)
+            float air=MathF.Sin(swing*MathF.PI);  // ↳ Initialisiert air mit MathF.Sin(swing*MathF.PI)
+            float strideZ=phase<=.5f?.32f-1.28f*phase:-.32f+.64f*Smooth(swing);  // ↳ Initialisiert strideZ mit je nach phase<=.5f entweder .32f-1.28f*phase oder -.32f+.64f*Smooth…
+            strides[i]=strideZ;  // ↳ Den zugehörigen Abstand für die Gegenbewegung der Arme merken.
+            float toe=gait*(phase<.5f  // ↳ Initialisiert toe mit gait*(phase<.5f ?-.14f*(1-Smooth(phase/…
+                ?-.14f*(1-Smooth(phase/.078f))+.22f*Smooth((phase-.39f)/.11f)  // ↳ Ergänzt den Wert für toe
+                :.22f-.36f*swing+.185f*MathF.Sin(swing*MathF.Tau));  // ↳ Ergänzt den Wert für toe
+            float step=air*air*.078f*gait;  // ↳ Initialisiert step mit air*air*.078f*gait
+            float yaw=side*(.109f+.245f*bend-.035f*gait);  // ↳ Initialisiert yaw mit side*(.109f+.245f*bend-.035f*gait)
+            var ankle=new Vector3(side*(.11f-.031f*gait+.061f*bend),.091f+step,  // ↳ Initialisiert ankle mit new Vector3(side*(.11f-.031f*gait+…
+                gait*strideZ+(1-gait)*side*(.05f+.082f*bend))+Twist(yaw)*RollContact(toe);  // ↳ Übergibt gait*strideZ+(1-gait)*side*(.05f+…
+            ankle=SeatFoot(side,ankle);  // ↳ Setzt ankle auf SeatFoot(side,ankle)
+            if(planting&&i==1)ankle+=new Vector3(0,.066f*MathF.Sin(envelope*MathF.PI),lean*.91f);  // ↳ Ergänzt ankle um new Vector3(0,.066f*MathF.Sin…, falls planting&&i==1
+            if(footBlend<1){  // ↳ Führt den Zweig aus, wenn footBlend<1
+                // ↳ Den Fuß vor dem Abstellen kurz anheben, damit die Sohle nicht über den Boden schleift.
+                var previous=pair.FromAnkle;  // ↳ Initialisiert previous mit pair.FromAnkle
+                float clearance=Math.Min(.061f,previous.DistanceTo(ankle)*.23f)*MathF.Sin(footBlend*MathF.PI);  // ↳ Initialisiert clearance mit Math.Min(.061f,previous.DistanceTo(ankle)*…
+                var next=previous.Lerp(ankle,footBlend);  // ↳ Initialisiert next mit previous.Lerp(ankle,footBlend)
+                next.Y=Math.Max(next.Y,.091f+RollContact(toe).Y)+clearance;  // ↳ Setzt next.Y auf Math.Max(next.Y,.091f+RollContact(toe).Y)…
+                ankle=next;  // ↳ Setzt ankle auf next
+            }  // ↳ Ende von Bedingung footBlend<1
+            pair.Unadjusted=ankle;  // ↳ Setzt pair.Unadjusted auf ankle
+            var boot=FootSupport(ref ankle,yaw,toe);  // ↳ Initialisiert boot mit FootSupport(ref ankle,yaw,toe)
+            pair.Boot.Transform=new(boot,ankle);  // ↳ Gedrehte Schuhe an die ausgeglichene Knöchelhöhe setzen.
+            pair.Stance=gait>.71f&&phase is >=.09f and <.39f&&footBlend>.92f;  // ↳ Nur das Standbein hinterlässt einen Abdruck.
+            if(gait>0&&seat==0&&floor!=null){  // ↳ An Böschungen beide Beine an einer gemeinsamen Hüfte halten.
+                var hip=origin+waist*new Vector3(side*.088f,0,0);  // ↳ Die seitliche Gewichtsverlagerung verändert die Reichweite beider Beine.
+                var diff=hip-ankle;  // ↳ Ausschließlich die nötige Höhe verändern, nie die Beinlängen.
+                float reach=MathF.Sqrt(Math.Max(0,.889f*.889f-diff.X*diff.X-diff.Z*diff.Z));  // ↳ Einen Millimeter Reserve vor dem ganz gestreckten Knie belassen.
+                origin.Y-=Math.Max(0,diff.Y-reach);  // ↳ Die tiefere erreichbare Standposition gilt auch für Rumpf und getragene Last.
+            }  // ↳ Ende der Haltungskorrektur.
+        }  // ↳ Ende der Fußarbeit.
         hips.Transform=new(waist,origin);  // ↳ Setzt hips.Transform auf eine neue Instanz mit (waist,origin)
         float pitch=.044f+.052f*gait-.011f*breath+bend*(low?1.17f:1.04f)-.048f*load+.103f*effort+(shopping is not null and not CartSize.Handkorb?.106f:0)-.1f*seat;  // ↳ Initialisiert pitch mit .044f+.052f*gait-.011f*breath+bend*(low?1…
         float twist=(.128f-.075f*load)*MathF.Cos(beat)*gait+(low?.155f*MathF.Sin(p*MathF.Tau):0)-.14f*stretch+.057f*rest;  // ↳ Initialisiert twist mit (.128f-.075f*load)*MathF.Cos(beat)*gait+…
@@ -818,33 +855,9 @@ public partial class Person : Node3D  // ↳ Definiert die Klasse Person mit Nod
         for(int i=0;i<2;i++){  // ↳ Wiederholt den Schritt, solange i<2
             int side=i*2-1;  // ↳ Initialisiert side mit i*2-1
             var pair=sides[i];  // ↳ Initialisiert pair mit sides[i]
-            float phase=(cycle+.5f*i)%1;  // ↳ Initialisiert phase mit (cycle+.5f*i)%1
-            float swing=MathF.Max(0,phase*2-1);  // ↳ Initialisiert swing mit den größeren Wert aus (0,phase*2-1)
-            float air=MathF.Sin(swing*MathF.PI);  // ↳ Initialisiert air mit MathF.Sin(swing*MathF.PI)
-            float strideZ=phase<=.5f?.32f-1.28f*phase:-.32f+.64f*Smooth(swing);  // ↳ Initialisiert strideZ mit je nach phase<=.5f entweder .32f-1.28f*phase oder -.32f+.64f*Smooth…
-            float toe=gait*(phase<.5f  // ↳ Initialisiert toe mit gait*(phase<.5f ?-.14f*(1-Smooth(phase/…
-                ?-.14f*(1-Smooth(phase/.078f))+.22f*Smooth((phase-.39f)/.11f)  // ↳ Ergänzt den Wert für toe
-                :.22f-.36f*swing+.185f*MathF.Sin(swing*MathF.Tau));  // ↳ Ergänzt den Wert für toe
-            float step=air*air*.078f*gait;  // ↳ Initialisiert step mit air*air*.078f*gait
-            float yaw=side*(.109f+.245f*bend-.035f*gait);  // ↳ Initialisiert yaw mit side*(.109f+.245f*bend-.035f*gait)
-            var ankle=new Vector3(side*(.11f-.031f*gait+.061f*bend),.091f+step,  // ↳ Initialisiert ankle mit new Vector3(side*(.11f-.031f*gait+…
-                gait*strideZ+(1-gait)*side*(.05f+.082f*bend))+Twist(yaw)*RollContact(toe);  // ↳ Übergibt gait*strideZ+(1-gait)*side*(.05f+…
-            ankle=SeatFoot(side,ankle);  // ↳ Setzt ankle auf SeatFoot(side,ankle)
-            if(planting&&i==1)ankle+=new Vector3(0,.066f*MathF.Sin(envelope*MathF.PI),lean*.91f);  // ↳ Ergänzt ankle um new Vector3(0,.066f*MathF.Sin…, falls planting&&i==1
-            if(footBlend<1){  // ↳ Führt den Zweig aus, wenn footBlend<1
-                // Lift the settling foot, rather than dragging it over the ground.
-                var previous=pair.FromAnkle;  // ↳ Initialisiert previous mit pair.FromAnkle
-                float clearance=Math.Min(.061f,previous.DistanceTo(ankle)*.23f)*MathF.Sin(footBlend*MathF.PI);  // ↳ Initialisiert clearance mit Math.Min(.061f,previous.DistanceTo(ankle)*…
-                var next=previous.Lerp(ankle,footBlend);  // ↳ Initialisiert next mit previous.Lerp(ankle,footBlend)
-                next.Y=Math.Max(next.Y,.091f+RollContact(toe).Y)+clearance;  // ↳ Setzt next.Y auf Math.Max(next.Y,.091f+RollContact(toe).Y)…
-                ankle=next;  // ↳ Setzt ankle auf next
-            }  // ↳ Ende von Bedingung footBlend<1
-            pair.Unadjusted=ankle;  // ↳ Setzt pair.Unadjusted auf ankle
-            var boot=FootSupport(ref ankle,yaw,toe);  // ↳ Initialisiert boot mit FootSupport(ref ankle,yaw,toe)
+            var ankle=pair.Boot.Position;float strideZ=strides[i];  // ↳ Stand und gemeinsamer Hüftausgleich wurden bereits für beide Seiten bestimmt.
             var leg=origin+waist*new Vector3(side*.088f,0,0);  // ↳ Initialisiert leg mit origin+waist*new Vector3(side*.088f,0,0)
             Reach(pair.Thigh,pair.Shin,leg,ankle,new(side*(.12f+.74f*bend),0,1),.447f,.443f);  // ↳ Ruft Reach auf
-            pair.Boot.Transform=new(boot,ankle);  // ↳ Setzt pair.Boot.Transform auf eine neue Instanz mit (boot,ankle)
-            pair.Stance=gait>.71f&&phase is >=.09f and <.39f&&footBlend>.92f;  // ↳ Setzt pair.Stance auf gait>.71f&&phase is >=.09f and <…
 
             var start=spine+shoulder*new Vector3(side*width,.429f,0);  // ↳ Initialisiert start mit spine+shoulder*new Vector3(side*width,…
             float travel=-strideZ*gait;  // ↳ Initialisiert travel mit -strideZ*gait

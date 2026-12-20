@@ -91,9 +91,41 @@ public partial class Main  // ↳ Definiert die Klasse Main
         }  // ↳ Ende von Zählschleife
         Must(max<.004f&&World.Contact(2.5f,2.5f)>.07f&&World.Contact(1.5f,2.5f)==0,"Wegübergang");  // ↳ Prüft „Wegübergang“
         yield return 0;  // ↳ Gibt 0 als nächsten Wert aus
+        foreach(var frame in GradeChecks())yield return frame;  // ↳ Echte Böschung und Lasten zusätzlich zur flachen Wegprobe.
         GloveChecks();  // ↳ Die echte Nahansicht und die vollständige Gelenkmessung gehören zur selben Probe.
         GD.Print("OK HANDARBEIT · Nahansicht, Rückkehr, Hacke, dichte Saat, Gießstrahl, Pause, Laden und 100 Wegproben");  // ↳ Gibt "OK HANDARBEIT · Nahansicht,… aus
     }  // ↳ Ende von WorkChecks
+    IEnumerable<int> GradeChecks(){  // ↳ Steile Kanten mit den Bewegungsformen aus dem Spiel vergleichen.
+        LoadWorld(Valley.Create(263));V.F.Money=100;  // ↳ Derselbe Hof wie beim Versetzen der Leuchte auf dem Plateau.
+        Must(V.OrderEarth(new("raise",new(0,0),new(1,1),4)).Ok,"Böschung aufschütten");Drain();  // ↳ Das Gelände selbst wendet die Steigungsgrenze an.
+        Must(V.Order("fill",V.Well.At).Ok,"Volle Gießkanne für den Rückweg");Drain();  // ↳ Nur der eigene Brunnen füllt die Kanne.
+        var saved=ValleyStore.Encode(V);LoadWorld(ValleyStore.Decode(saved));  // ↳ Die Probe beginnt nach dem echten Laden.
+        World.Focus(new(0,0,1),6);World.Camera(V,0,true);yield return 0;  // ↳ Mit der nahen Darstellung und dem tatsächlichen Boden messen.
+        Must(V.S.Water.Can==V.S.Water.LitresPerCan&&Math.Abs(V.Elevation(1,1)-.4)<.001,"Höhe und Füllstand");  // ↳ Testgelände und Last vor Beginn sichern.
+        float sink=0,hover=0,stretch=0,loadError=0;int poses=0,stands=0;  // ↳ Alle Extremwerte über Richtungen und Lasten sammeln.
+        foreach(var mode in new[]{"walk","carry_can","hand","basket","barrow"}){  // ↳ Freier Gang, Kanne, beide Korbgrößen und volle Karre.
+            var actor=new Person();World.AddChild(actor);actor.Build(true,3);actor.QueueFree();  // ↳ Eine Figur je Gangart im selben Bild und mit derselben Kleidung.
+            var contacts=actor.SoleMesh();Must(contacts.Length>=30,"Sohlen- und Absatzprofil");  // ↳ Echte untere Eckpunkte des Schuhnetzes.
+            for(int turn=0;turn<8;turn++){  // ↳ Aufwärts, abwärts, quer und diagonal über die Böschung.
+                float yaw=Mathf.Tau*turn/8;var heading=new Vector3(Mathf.Sin(yaw),0,Mathf.Cos(yaw));  // ↳ Gleichmäßig verteilte Blickrichtungen.
+                for(int step=0;step<=40;step++){  // ↳ Ein vollständiger Doppelschritt plus Übergänge.
+                    float distance=step*.04f;var at=new Vector3(-.35f,0,.45f)+heading*(distance-.8f);  // ↳ Rund um die obere und untere Geländekante.
+                    actor.Place(World,at);actor.Prepare(V,V.Player,heading,0,false);  // ↳ Die Last wird im Spiel erst nach der Richtung aufgebaut.
+                    actor.Barrow(mode=="barrow",V.Map);  // ↳ Bei einer vollen Karre den Radstand am Boden nachführen.
+                    int units=mode switch{"hand"=>Valley.HandLimit,"basket"=>Valley.BasketLimit,"barrow"=>Valley.BarrowLimit,_=>0};  // ↳ Volles zugelassenes Volumen des jeweiligen Trägers.
+                    if(units>0)actor.Cargo("carrot",units,mode!="hand");  // ↳ Einschließlich beider Körbe auf der Karre.
+                    actor.WaterMotion(V,null,mode=="carry_can");  // ↳ Die Kanne trägt ihren gespeicherten Wasserstand.
+                    actor.Pose(1+distance, distance,units>0?"carry":mode,0);poses++;  // ↳ Der Schritt hängt an der Strecke, unabhängig von der Bewegungsrichtung.
+                    float expected=mode=="walk"?0:mode=="carry_can"?.84f:1;  // ↳ Das erste Bild nach Laden muss bereits die passende Last darstellen.
+                    loadError=Math.Max(loadError,Math.Abs(actor.VisibleEffort-expected));  // ↳ Auch ein einzelner Schritt mit übernommener Vorlast fällt auf.
+                    actor.TestSoles(contacts,ref sink,ref hover,ref stretch,ref stands);  // ↳ Gleiche Grenzwerte über alle Richtungen.
+                }  // ↳ Ende des Doppelschritts.
+            }  // ↳ Ende der Richtungen.
+        }  // ↳ Ende der Lasten.
+        Must(stands>700&&sink<.002f&&hover<.002f&&stretch<.002f&&loadError<.001f,$"Bodenkontakt {stands}, Einsinken {sink}, Luft {hover}, Knöchel {stretch}, Last {loadError}");  // ↳ Zwei Millimeter Spiel an den gemessenen Sohlenkanten.
+        GD.Print($"OK HANGSCHRITT · {poses} Lagen, {stands} Standkontakte, Tiefe {sink*1000:F2} mm, Luft {hover*1000:F2} mm, Gelenkfehler {stretch*1000:F2} mm, acht Richtungen und fünf Lastfälle");  // ↳ Reproduzierbare Geometrie getrennt von der Sichtprobe ausweisen.
+    }  // ↳ Ende von GradeChecks.
+
     void GloveChecks(){  // ↳ Abstände am tatsächlichen Netz prüfen, unabhängig vom Blickwinkel.
         float largest=0,bendMin=180,bendMax=0,clearance=1;int count=0;  // ↳ Werte in Metern und Grad sammeln.
         var checkedFists=new HashSet<Mesh>();  // ↳ Einmal pro starrer Geometrie alle Dreieckskanten prüfen.
@@ -115,6 +147,19 @@ public partial class Main  // ↳ Definiert die Klasse Main
 
 public partial class Person  // ↳ Geometrie der realen Finger und Arme für den isolierten Lauf prüfen.
 {  // ↳ Beginn der Netzprüfung.
+    internal float VisibleEffort=>effort;  // ↳ Der in der tatsächlichen Körperhaltung verwendete Lastanteil.
+    internal Vector3[] SoleMesh()=>((MeshInstance3D)sides[0].Boot).Mesh.GetFaces().Where(p=>p.Y<-.09099f).Distinct().ToArray();  // ↳ Das Schuhnetz ist unabhängig von den Stützpunkten der Bodenprüfung.
+    internal void TestSoles(Vector3[] contacts,ref float sink,ref float hover,ref float stretch,ref int stands){  // ↳ Ein Doppelschritt prüft die Sohlen beider Beine.
+        foreach(var leg in sides){  // ↳ Auch den gerade schwingenden Fuß auf Durchdringung prüfen.
+            var pose=leg.Boot.Transform;float gap=float.PositiveInfinity;  // ↳ Abstand der am weitesten unten liegenden Profilstelle.
+            foreach(var contact in contacts){  // ↳ Absatz und vorderer Ballen teilen die tatsächliche Spieloberfläche.
+                var point=pose*contact;gap=Math.Min(gap,point.Y-LocalFloor(point));  // ↳ Nach der vollständigen Fußdrehung nachmessen.
+            }  // ↳ Ende der Sohlenprüfung.
+            sink=Math.Max(sink,-gap);  // ↳ Auch die Außenkante darf nicht im Gelände verschwinden.
+            if(leg.Stance){stands++;hover=Math.Max(hover,gap);}  // ↳ Nur das Standbein muss aufliegen.
+            stretch=Math.Max(stretch,(leg.Shin.Transform*new Vector3(0,-.443f,0)).DistanceTo(pose.Origin));  // ↳ Keine Lücke am Knöchel durch eine zu große Schritthöhe.
+        }  // ↳ Ende der beiden Seiten.
+    }  // ↳ Ende von TestSoles.
     internal bool FreeHands=>palms.All(p=>p is {Visible:false})&&wrists.All(w=>w is {Visible:false});  // ↳ Gehende Figuren dürfen keine zusätzliche Faust zeigen.
     internal void CheckPalm(string action,HashSet<Mesh> seen,ref float error,ref float low,ref float high,ref float gap){  // ↳ Gelenke auf beiden Seiten auswerten.
         for(int i=0;i<2;i++){  // ↳ Linker und rechter Griff haben verschiedene Richtungen.
