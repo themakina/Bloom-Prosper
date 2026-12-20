@@ -77,6 +77,10 @@ public sealed partial record ChairFinish(int SeatOne=0xb78454,int FrameOne=0x304
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public int? LilacTint {get;init;}  // ↳ Keramik der violetten Hortensie.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public int? WhiteTint {get;init;}  // ↳ Keramik der hellen Hortensie.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public bool Folded {get;init;}  // ↳ Ohne gespeicherte Stellung bleibt der Schirm geöffnet.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public byte Stored {get;init;}  // ↳ Ein Bit je eigenem Stück der Terrasse. Alte Höfe haben keines eingelagert.
+    public bool InStore(int number)=>Piece(number)&&(Stored&(1<<number))!=0;  // ↳ Ein freier Stellplatz im Garten allein sagt nichts über das Lager.
+    public bool OnDeck(int number)=>Piece(number)&&!InStore(number)&&Garden(number)==null;  // ↳ Darstellung, Kollision und Benutzung lesen dieselbe Zuordnung.
+    internal ChairFinish Place(int number,int? id)=>WithGarden(number,id) with{Stored=(byte)(Stored&~(1<<number))};  // ↳ Stellt genau dieses Stück wieder auf.
     public int? Garden(int number)=>number switch{  // ↳ Am Tisch bleibt die ursprüngliche Stellung für die Rückkehr erhalten.
         Parasol=>GardenParasol,1=>GardenOne,2=>GardenTwo,Table=>GardenTable,Grass=>GardenGrass,Lilac=>GardenLilac,White=>GardenWhite,_=>throw new ArgumentOutOfRangeException(nameof(number))  // ↳ Der Schirm und beide Stühle haben jeweils höchstens einen Stellplatz.
     };  // ↳ Ende der Standortwahl.
@@ -87,7 +91,7 @@ public sealed partial record ChairFinish(int SeatOne=0xb78454,int FrameOne=0x304
     };  // ↳ Ende der Zuordnung.
     static bool Valid(int value)=>value is >=0 and <=0xffffff;  // ↳ Nur deckende RGB-Werte sind erlaubt.
     static bool Changed(int? value,int original)=>value is not int tint||Valid(tint)&&tint!=original;  // ↳ Nur echte Farbabweichungen gehören in den Spielstand.
-    internal bool Saved(int id)=>this!=Original&&Rotation is >=0 and <10&&SecondChair!=false&&Valid(SeatOne)&&Valid(FrameOne)&&Valid(SeatTwo)&&Valid(FrameTwo)&&  // ↳ Nur die Abweichung vom ersten Platz ist als Zusatzwert zulässig.
+    internal bool Saved(int id)=>this!=Original&&Stored<(1<<(Last+1))&&Rotation is >=0 and <10&&SecondChair!=false&&Valid(SeatOne)&&Valid(FrameOne)&&Valid(SeatTwo)&&Valid(FrameTwo)&&  // ↳ Nur die Abweichung vom ersten Platz ist als Zusatzwert zulässig.
         Changed(TopTint,OriginalTop)&&Changed(FootTint,OriginalFoot)&&Changed(GrassTint,OriginalPot(Grass,id))&&  // ↳ Bei den Kübeln zählt die ursprüngliche Terrassenkennung.
         Changed(LilacTint,OriginalPot(Lilac,id))&&Changed(WhiteTint,OriginalPot(White,id))&&  // ↳ Jeder weitere Stellplatz wird beim Wiederaufbau genau einmal zugeordnet.
         (GardenOne is null or >0)&&(GardenTwo is null or >0)&&(GardenOne==null||GardenOne!=GardenTwo)&&  // ↳ Nur zwei verschiedene tatsächliche Standorte dürfen gleichzeitig belegt sein.
@@ -122,7 +126,7 @@ public sealed partial record Site{  // ↳ Die Instanz trägt die Farben beider 
     [JsonIgnore] public (double X,double Z) ParasolCentre=>Outline=="terrace"?Shape.World(ChairPosition.TableX,ChairPosition.TableZ):(X,Z);  // ↳ Der Mast sitzt im gedrehten Tisch oder mittig im freien Fuß.
     internal bool ParasolHits(Site other){  // ↳ Vom freien Schirm aus auch die Hindernisse jenseits seines Sockels prüfen.
         if(other.Outline is "parasol" or "terrace"){  // ↳ Auch der Schirm eines zweiten Tischs hat seinen eigenen Mittelpunkt.
-            if(other.Chairs?.GardenParasol!=null)return false;  // ↳ Ein ins Freie gestellter Schirm zählt nur noch an seinem wirklichen Ort.
+            if(!other.ChairColours.OnDeck(ChairFinish.Parasol))return false;  // ↳ Ein ins Freie gestellter Schirm zählt nur noch an seinem wirklichen Ort.
             var centre=other.ParasolCentre;double dx=X-centre.X,dz=Z-centre.Z;  // ↳ Die Lage des freien Fußes ist bereits der Mittelpunkt des Dachs.
             return dx*dx+dz*dz<4*ParasolRadius*ParasolRadius-1e-9;  // ↳ Berührungen der beiden Kreise sind zulässig.
         }  // ↳ Ende des Vergleichs zweier Schirme.
@@ -153,6 +157,7 @@ public sealed partial class Valley{  // ↳ Nutzt dieselbe Kasse wie die Hauslas
     public ChairOffer QuoteParasol(Site seat,ParasolStyle style){  // ↳ Die Kalkulation vergleicht den Entwurf mit dem gegenwärtigen Schirm dieser Terrasse.
         ChairOffer Stop(string reason)=>new(seat,ChairFinish.Parasol,ChairPart.Stoff,style?.Cloth??0,0,0,0,reason);  // ↳ Unzulässige Angebote erhalten keine verwendbare Vorlage.
         if(seat is not {Kind:"terrace",Owner:0}||By(seat.Id)!=seat)return Stop("Wähle die eigene Gartenterrasse erneut.");  // ↳ Ein abgebauter oder versetzter Schirm braucht eine neue Prüfung.
+        if(seat.ChairColours.InStore(ChairFinish.Parasol))return Stop("Stelle zuerst den Schirm auf.");  // ↳ Ein eingelagerter Schirm lässt sich nicht im Hof bemustern.
         if(style is not {Valid:true})return Stop("Prüfe das Muster und beide Stofffarben.");  // ↳ Ungültige Farben und Muster vor der Berechnung abweisen.
         var current=seat.ChairColours.Style(seat.Id);int changed=0;  // ↳ Auch beim ersten Anstrich zählen die vorhandenen zehn Farben.
         for(int i=0;i<10;i++)if(current.Colour(i)!=style.Colour(i))changed++;  // ↳ Beim Tausch von Farben und Muster jede sichtbare Änderung genau einmal berechnen.
@@ -168,6 +173,7 @@ public sealed partial class Valley{  // ↳ Nutzt dieselbe Kasse wie die Hauslas
     public ChairOffer QuoteChair(Site seat,int number,ChairPart part,int rgb){  // ↳ Nur die gegenwärtige eigene Terrasse ist ein zulässiges Ziel.
         ChairOffer Stop(string reason)=>new(seat,number,part,rgb,0,0,0,reason);  // ↳ Sperrt unzulässige Vorschläge ohne Betrag.
         if(seat is not {Kind:"terrace",Owner:0}||By(seat.Id)!=seat)return Stop("Wähle die eigene Gartenterrasse erneut.");  // ↳ Sperrt abgeräumte, versetzte und fremde Objekte.
+        if(seat.ChairColours.InStore(number))return Stop("Stelle dieses Stück zuerst auf.");  // ↳ Kein unsichtbarer oder überholter Anstrich.
         if(rgb is <0 or >0xffffff)return Stop("Wähle die Farbe erneut.");  // ↳ Auch unmittelbar übermittelte Farbwerte müssen gültig sein.
         if(number==ChairFinish.Parasol&&part==ChairPart.Stoff)return QuoteParasol(seat,seat.ChairColours.Style(seat.Id) with{Cloth=rgb});  // ↳ Die bisherige Farbwahl verändert ausschließlich die fünf Hauptbahnen.
         decimal area=(number,part) switch{  // ↳ Schirmflächen lassen sich weder an einem Stuhl noch mit fremder Nummer bestellen.
@@ -219,7 +225,7 @@ public sealed partial class Valley{  // ↳ Nutzt dieselbe Kasse wie die Hauslas
             if(table.Chairs is not {} seats)continue;  // ↳ Höfe ohne gestaltete Sitzgruppe benötigen keine Zuordnung.
             for(int n=ChairFinish.Parasol;n<=ChairFinish.Last;n++){  // ↳ Schirm und beide Stühle einzeln gegen die Standortliste prüfen.
                 if(seats.Garden(n) is not int id)continue;  // ↳ Ein am Tisch verbliebener Stuhl hat keinen weiteren Eintrag.
-                if(table is not {Kind:"terrace",Owner:0}||id<=table.Id||!used.Add(id)||  // ↳ Die Kennung des Stellplatzes entsteht erst nach dem Tisch.
+                if(seats.InStore(n)||table is not {Kind:"terrace",Owner:0}||id<=table.Id||!used.Add(id)||  // ↳ Die Kennung des Stellplatzes entsteht erst nach dem Tisch.
                    !sites.TryGetValue(id,out var piece)||piece.Kind!=GardenKind(n)||piece.Owner!=0||piece.Pivot==null||piece.BuiltDay!=table.BuiltDay)return false;  // ↳ Art, Eigentum, genaue Lage und ursprünglichen Kauftag sichern.
             }  // ↳ Ende der beiden Sitzplätze.
         }  // ↳ Ende der Zuordnungsprüfung.
@@ -237,21 +243,38 @@ public sealed partial class Valley{  // ↳ Nutzt dieselbe Kasse wie die Hauslas
     public Result FoldParasol(Site table,bool folded){  // ↳ Den vorhandenen Schirm unmittelbar und ohne Kauf bedienen.
         if(table is not {Kind:"terrace",Owner:0}||!ReferenceEquals(By(table.Id),table))return No("Wähle deine Terrasse erneut.");  // ↳ Die Freigabe gilt nur für die angezeigte Einrichtung.
         var finish=table.ChairColours;  // ↳ Standort, Farben und Sitze bleiben beim Wechsel erhalten.
+        if(finish.InStore(ChairFinish.Parasol))return No("Stelle zuerst den Schirm auf.");  // ↳ Beim Auslagern bleibt die letzte Öffnung erhalten.
         if(finish.Folded==folded)return No(folded?"Der Schirm ist schon geschlossen.":"Der Schirm ist schon offen.");  // ↳ Wiederholte Eingaben verändern weder Karte noch Klima.
         UpdateChairs(table,finish with{Folded=folded},true);  // ↳ Die erneuerte Karte verwirft veraltete Licht- und Windwerte und erhöht die Revision.
         return Yes(folded?"Schirm geschlossen. Der Platz zum Öffnen bleibt frei.":"Schirm geöffnet.");  // ↳ Das volle Dach bleibt auch geschlossen bei jeder Platzprüfung reserviert.
     }  // ↳ Ende des manuellen Wechsels ohne Auftrag und Buchung.
+    string? FurnitureBlock(Site table,int number){  // ↳ Einlagern, Aufstellen und Umzug prüfen denselben Besitz und dieselbe Belegung.
+        if(table is not {Kind:"terrace",Owner:0}||!ReferenceEquals(By(table.Id),table))return "Wähle deine Terrasse erneut.";  // ↳ Alte und fremde Karten verwerfen.
+        if(!ChairFinish.Piece(number))return "Wähle ein Stück deiner Terrasse.";  // ↳ Eine Terrasse lässt sich hier nicht einlagern.
+        if(number is 1 or 2&&OccupiedChair(table)==number)return "Beende zuerst die Pause auf diesem Stuhl.";  // ↳ Auch der Weg zum Platz belegt den Sitz.
+        if(Busy&&(Helper.Jobs.Count!=0||Player.Jobs is not [{Tool:"sit"}]))return "Schließe zuerst die laufenden Arbeiten ab.";  // ↳ Wege und aktive Arbeiten schützen.
+        if(table.ChairColours.Garden(number) is int id&&(FurnitureOwner(id) is not {} owner||!ReferenceEquals(owner.Table,table)||owner.Number!=number))return "Prüfe die Zuordnung zur Terrasse.";  // ↳ Keine fremde Garteninstanz entfernen.
+        return null;  // ↳ Aufstellung und Einlagerung haben noch eigene Bedingungen.
+    }
+    public string? StoreFurnitureBlock(Site table,int number){  // ↳ Sperrgrund für Karte und Ausführung.
+        if(FurnitureBlock(table,number) is {} block)return block;  // ↳ Bei veralteter Auswahl keine Standortänderung.
+        if(table.ChairColours.InStore(number))return "Dieses Stück ist schon eingelagert.";  // ↳ Doppelbetätigung schützen.
+        return number==ChairFinish.Table&&HoldsVase(table.Id)?VaseInUse:null;  // ↳ Eine Vase braucht ihren wirklichen Stellplatz.
+    }
+    public Result StoreFurniture(Site table,int number){  // ↳ Das Stück bleibt Teil des bezahlten Terrassensatzes.
+        if(StoreFurnitureBlock(table,number) is {} block)return No(block);  // ↳ Unmittelbar vor dem Umstellen noch einmal prüfen.
+        var finish=table.ChairColours;  // ↳ Name, Markierung und Farben bleiben am Eigentümer.
+        if(finish.Garden(number) is int id)S.Sites.Remove(By(id)!);  // ↳ Nur der belegte Gartenplatz wird frei.
+        UpdateChairs(table,finish.WithGarden(number,null) with{Stored=(byte)(finish.Stored|(1<<number))},true);  // ↳ Wege, Schatten und Suche aktualisieren.
+        return Yes("Eingelagert. Über die Hofsuche wieder aufstellen.");  // ↳ Die Suche führt zur selben Karte.
+    }
     public Result SurveyGardenFurniture(Site table,int number,Site? target){  // ↳ Prüft einen Standortwechsel ohne Reservierung, Kauf oder Materialverbrauch.
-        if(table is not {Kind:"terrace",Owner:0}||!ReferenceEquals(By(table.Id),table))return No("Wähle deine Terrasse erneut.");  // ↳ Fremde oder inzwischen ersetzte Objektkarten sind ungültig.
-        if(!ChairFinish.Piece(number))return No("Wähle ein Stück deiner Terrasse.");  // ↳ Nur gekaufte Teile der Terrasse lassen sich versetzen.
-        bool parasol=number==ChairFinish.Parasol;  // ↳ Der Mast ist kein möglicher Sitzplatz.
-        if(number is 1 or 2&&OccupiedChair(table)==number)return No("Beende zuerst die Pause auf diesem Stuhl.");  // ↳ Die Null für einen freien Tisch bezeichnet keine laufende Schirmpause.
-        if(Busy&&(Helper.Jobs.Count!=0||Player.Jobs is not [{Tool:"sit"}]))return No("Schließe zuerst die laufenden Arbeiten ab.");  // ↳ Nur der freie Stuhl darf während einer Pause bewegt werden.
-        int? current=table.ChairColours.Garden(number);  // ↳ Die Quelle ist stets der tatsächlich verknüpfte Standort.
-        if(current is int id&&(FurnitureOwner(id) is not {} owner||!ReferenceEquals(owner.Table,table)||owner.Number!=number))return No("Prüfe die Zuordnung zur Terrasse.");  // ↳ Niemals eine andere Sache unter derselben Kennung ersetzen.
+        if(FurnitureBlock(table,number) is {} block)return No(block);  // ↳ Identische Regeln für Quelle und Arbeitszustand.
+        bool parasol=number==ChairFinish.Parasol;  // ↳ Nur das Schirmdach kann über den Platz hinausragen.
+        int? current=table.ChairColours.Garden(number);  // ↳ Ein eingelagertes Stück belegt keine Fläche.
         if(target==null){  // ↳ Die Rückgabe stellt den Stuhl ohne Kauf am bisherigen Tischplatz auf.
-            if(current==null)return No(number>=ChairFinish.Table?"Dieses Stück steht schon auf der Terrasse.":parasol?"Der Schirm steht bereits am Tisch.":"Der Stuhl steht bereits am Tisch.");  // ↳ Keine doppelte Rückgabe zulassen.
-            var restored=table.ChairColours.WithGarden(number,null);  // ↳ Die gespeicherte Tischpose und die übrige Einrichtung bleiben erhalten.
+            if(table.ChairColours.OnDeck(number))return No(number>=ChairFinish.Table?"Dieses Stück steht schon auf der Terrasse.":parasol?"Der Schirm steht bereits am Tisch.":"Der Stuhl steht bereits am Tisch.");  // ↳ Keine doppelte Rückgabe zulassen.
+            var restored=table.ChairColours.Place(number,null);  // ↳ Die gespeicherte Tischpose und die übrige Einrichtung bleiben erhalten.
             if(parasol){  // ↳ Beim Zurückstellen gilt wieder die gedrehte Tischmitte.
                 var home=table with{Chairs=restored};  // ↳ Den bisher freien Platz am Tisch vor der Übernahme prüfen.
                 if(S.Sites.Any(x=>x.Kind=="parasol"&&x.Id!=current&&x.ParasolHits(home)))return No("Ein anderer Schirm ragt über den Tisch. Versetze ihn zuerst.");  // ↳ Das bisherige eigene Dach verschwindet beim Umsetzen.
@@ -269,13 +292,13 @@ public sealed partial class Valley{  // ↳ Nutzt dieselbe Kasse wie die Hauslas
     public Result PlaceGardenFurniture(Site table,int number,Site? target){  // ↳ Die Freigabe prüft noch einmal die aktuelle Terrasse und die Belegung.
         var check=SurveyGardenFurniture(table,number,target);if(!check.Ok)return check;  // ↳ Vor dieser Entscheidung bleiben alle Standorte unverändert.
         int? old=table.ChairColours.Garden(number),next=null;  // ↳ Ein Wechsel innerhalb der Wiese benötigt keine zweite Kennung.
-        if(target==null)S.Sites.Remove(By(old!.Value)!);  // ↳ Nur den Außenstandort entfernen, niemals das gekaufte Möbel oder sein Kennzeichen.
+        if(target==null){if(old is int id)S.Sites.Remove(By(id)!);}  // ↳ Nur den Außenstandort entfernen, niemals das gekaufte Möbel oder sein Kennzeichen.
         else{  // ↳ Das Herausstellen und das Verschieben teilen dieselbe Platzierung.
             next=old??F.Next++;  // ↳ Nur ein neuer Stellplatz verbraucht eine freie Kennung.
             var piece=target with{Id=next.Value,BuiltDay=table.BuiltDay};  // ↳ Das Alter gehört weiterhin zum Kauf der Sitzgruppe.
             if(old==null)S.Sites.Add(piece);else S.Sites[S.Sites.IndexOf(By(old.Value)!)]=piece;  // ↳ Verschieben ersetzt genau den bisherigen Eintrag.
         }  // ↳ Ende des Standortwechsels.
-        UpdateChairs(table,table.ChairColours.WithGarden(number,next),true);  // ↳ Erst mit vollständiger Zuordnung die Wege und die Hofansicht erneuern.
+        UpdateChairs(table,table.ChairColours.Place(number,next),true);  // ↳ Erst mit vollständiger Zuordnung die Wege und die Hofansicht erneuern.
         if(number>=ChairFinish.Table)return Yes(Spec.All[GardenKind(number)].Name+(target==null?" steht wieder auf der Terrasse.":" steht im Garten."));  // ↳ Die Platzierung erzeugt keinen Kauf.
         if(number==ChairFinish.Parasol)return Yes(target==null?"Der Schirm steht wieder am Tisch.":"Der Schirm steht im Garten.");  // ↳ Beim Standortwechsel fallen keine neuen Kosten an.
         return Yes(target==null?"Der Stuhl steht wieder am Tisch.":"Der Stuhl steht im Garten.");  // ↳ Keine Buchung und kein neues Möbel.
@@ -287,6 +310,7 @@ public sealed partial class Valley{  // ↳ Nutzt dieselbe Kasse wie die Hauslas
     public Result SetPauseChair(Site seat,int number){  // ↳ Wählt nur den Platz für die nächste Pause und startet keinen Weg.
         if(PauseChairBlock(seat) is {} reason)return No(reason);  // ↳ Prüft die Belegung auch nach einem Menüwechsel.
         if(number is not (1 or 2))return No("Klicke auf einen Stuhl.");  // ↳ Schirm und unbekannte Stühle sind keine Sitzplätze.
+        if(seat.ChairColours.InStore(number))return No("Stelle diesen Stuhl zuerst auf.");  // ↳ Der Pausenplatz muss existieren.
         var next=seat.ChairColours with{SecondChair=number==2?true:null};  // ↳ Der erste Platz benötigt keinen Eintrag im Spielstand.
         if(next!=seat.ChairColours)UpdateChairs(seat,next);  // ↳ Eine wiederholte Auswahl verändert den Hof nicht.
         return Yes("Dieser Stuhl ist jetzt dein Pausenplatz.");  // ↳ Bestätigt die Wahl ohne Material und Kosten.

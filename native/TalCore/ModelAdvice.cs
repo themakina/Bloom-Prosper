@@ -80,6 +80,7 @@ public sealed partial class BloomHub  // ↳ Definiert die Klasse BloomHub
         if(answer.FromModel&&ticket.Spec.Id==NeighbourBid.Key&&MarketBlock(ticket,ticket.State.Options.First(o=>o.Id==answer.Choice)) is {} denied)  // ↳ Auch verzögert eingetroffene Antworten müssen jetzt noch zulässig sein.
             return Result.No(denied);  // ↳ Keine Übernahme eines inzwischen ausgeschlossenen Preises.
         if(answer.Kind==ReplyKind.Cancelled)return Result.Yes(answer.Status);  // ↳ Lässt die manuelle Wahl, ihren Ursprung und den Tagesabschluss unverändert
+        if(ticket.HandPicked)return Result.No("Deine eigene Wahl bleibt bestehen.");  // ↳ Ein später Modellvorschlag oder eine Rückfallauswahl ersetzt keinen Handentscheid.
         var policy=world.Policy(ticket.Spec.Module);  // ↳ Initialisiert policy mit world.Policy(ticket.Spec.Module)
         if(answer.FromModel&&(policy.Mode<Assistance.Analysis||policy.Permission<Authority.Propose))  // ↳ Liefert Result.No("Keine Modellfreigabe für dieses…, falls answer.FromModel&&(policy…
             return Result.No("Keine Modellfreigabe für dieses Angebot.");  // ↳ Liefert Result.No("Keine Modellfreigabe für dieses…

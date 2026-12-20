@@ -13,9 +13,12 @@ public sealed record ModulePolicy(Assistance Mode=Assistance.Classic,int Strengt
     ModelTier Tier=ModelTier.Balanced,Authority Permission=Authority.Dispatch)  // ↳ Übernimmt Tier vom Typ ModelTier
 {  // ↳ Beginn von ModulePolicy
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] public MarketLimits? Limits {get;init;}  // ↳ Ohne ausdrücklich gespeicherte Grenzen bleibt die bisherige Politik gültig.
-    internal bool ValidFor(string module)=>Valid()&&(module=="market"||Limits==null&&Mode!=Assistance.Recommendation);  // ↳ Diese Verkaufsgrenzen gelten nur für die verhandelten Hofstandgebote.
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] public TourLimits? Tour {get;init;}  // ↳ Alte Höfe ohne Einschränkung beibehalten.
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)] public bool PricePlans {get;init;}  // ↳ Nur neue Anbaupläne der Nachbarn dürfen mit eigenem Preisziel starten.
+    internal bool ValidFor(string module)=>Valid()&&(module=="market"||Limits==null&&Mode!=Assistance.Recommendation)&&(module=="logistics"||Tour==null)&&  // ↳ Grenzen sind an den jeweiligen Bereich gebunden.
+        (module=="world"||!PricePlans);  // ↳ Keine Preiswahl in fremden Bereichen.
     public bool Valid()=>Enum.IsDefined(Mode)&&Strength is >=1 and <=3&&Interval is 5 or 15 or 60 or 180&&  // ↳ Valid liefert Enum.IsDefined(Mode)&&Strength is >=1 and…
-        Enum.IsDefined(Tier)&&Enum.IsDefined(Permission)&&(Limits==null||Limits.Valid());  // ↳ Ruft Enum.IsDefined mit Tier auf
+        Enum.IsDefined(Tier)&&Enum.IsDefined(Permission)&&(Limits==null||Limits.Valid())&&(Tour==null||Tour.Valid());  // ↳ Auch beim Laden sämtliche Grenzen prüfen.
     public bool CanRead=>Mode!=Assistance.Off;  // ↳ CanRead liefert Mode!=Assistance.Off
     public bool CanOrder=>Mode is Assistance.Classic or Assistance.Decision or Assistance.Autonomous&&Permission==Authority.Dispatch;  // ↳ Auch mit früherem Auftragsrecht bleibt eine Empfehlung unverbindlich.
 }  // ↳ Ende von ModulePolicy
@@ -135,6 +138,7 @@ public sealed class BloomTicket  // ↳ Definiert die Klasse BloomTicket
     internal readonly BloomHub Owner;  // ↳ Legt Owner vom Typ BloomHub an
     internal readonly string Seal;  // ↳ Legt Seal vom Typ string an
     internal ComparedBids? Comparison;  // ↳ Nur das laufende Gespräch darf genau einen Preisvergleich öffnen.
+    internal bool HandPicked;  // ↳ Die eigene Auswahl beendet die Übernahme später eintreffender Antworten.
     internal bool MarketAnswered;  // ↳ Eine bereits angezeigte Verhandlungswahl darf keine zweite Antwort ersetzen.
     internal bool DailyReview;  // ↳ Nur die tatsächlich ausgegebene Tagesrückfrage darf einen Kernentscheid abschließen
     public decimal? PriorUnit {get;internal set;}  // ↳ Nur ein geprüfter Rundenwechsel kennt das unmittelbar vorige Stückgebot.
@@ -160,6 +164,7 @@ public sealed partial class BloomHub  // ↳ Definiert die Klasse BloomHub
     readonly Valley world;  // ↳ Legt world vom Typ Valley an
     readonly ActionDirectory catalog;  // ↳ Legt catalog vom Typ ActionDirectory an
     long serial;  // ↳ Legt serial vom Typ long an
+    readonly Dictionary<string,long> settledThrough=[];  // ↳ Je Aktionsart nur die letzte Grenze der bereits offenen Vorgänge halten.
     readonly HashSet<long> valid=[];  // ↳ Initialisiert valid mit []
     readonly Queue<long> recent=[];  // ↳ Initialisiert recent mit []
     readonly Queue<WorldEvent> news=[];  // ↳ Initialisiert news mit []
@@ -208,6 +213,7 @@ public sealed partial class BloomHub  // ↳ Definiert die Klasse BloomHub
     }  // ↳ Ende von Prepare
     public Result Validate(BloomTicket ticket,string decision,bool confirm){  // ↳ Definiert Validate mit Rückgabetyp Result
         if(confirm&&ticket.Comparison!=null)return Result.No("Erst einen Haushalt wählen oder den Vergleich schließen.");  // ↳ Keine alte Zusage beim Mitbieten.
+        if(ticket.Code<=settledThrough.GetValueOrDefault(ticket.Spec.Id))return Result.No("Die Auswahl wurde schon bestätigt. Bitte neu anfragen.");  // ↳ Auch bei unverändertem Vorschlag konkurrierende Bestätigungen sperren.
         if(ticket.Owner!=this||ticket.Consumed||!valid.Contains(ticket.Code))  // ↳ Liefert Result.No("Vorgang beendet oder fremder…, falls ticket.Owner!=this||ticket…
             return Result.No("Vorgang beendet oder fremder Hof. Bitte neu anfragen.");  // ↳ Liefert Result.No("Vorgang beendet oder fremder…
         if(ticket.State.Block!=""||!BloomDirectory.Key(decision)||ticket.State.Options.FirstOrDefault(x=>x.Id==decision) is not {} choice)  // ↳ Liefert Result.No("Das gehört nicht zum geprüften…, falls ticket.State.Block!=""||!BloomDirectory…
@@ -232,6 +238,7 @@ public sealed partial class BloomHub  // ↳ Definiert die Klasse BloomHub
             if(ticket.Spec.Id==NeighbourBid.Key&&ticket.PriorUnit is decimal prior&&world.S.Intelligence?.Pending is {} sale)  // ↳ Nur das bestätigte Gespräch besitzt jetzt einen laufenden Auftrag.
                 world.S.Intelligence.Pending=sale with{PriorUnit=prior};  // ↳ Die Basis des Vergleichs mit der Lieferung speichern und niemals als Zahlung werten.
             ticket.Consumed=true;valid.Remove(ticket.Code);  // ↳ Setzt ticket.Consumed auf true
+            settledThrough[ticket.Spec.Id]=serial;  // ↳ Nur bereits eröffnete Parallelvorgänge derselben Aktionsart abschließen.
             Record(ticket,choice);  // ↳ Ruft Record auf
         }  // ↳ Ende von Bedingung result.Ok
         return result;  // ↳ Liefert result
@@ -242,6 +249,7 @@ public sealed partial class BloomHub  // ↳ Definiert die Klasse BloomHub
         var status=Validate(ticket,decision,false);  // ↳ Initialisiert status mit Validate(ticket,decision,false)
         if(!status.Ok)return status;  // ↳ Liefert status, falls !status.Ok
         ticket.Selected=decision;  // ↳ Setzt ticket.Selected auf decision
+        ticket.HandPicked=true;  // ↳ Weitere Handwahl bleibt möglich, Modell und Rückfall dürfen sie nicht überschreiben.
         return status;  // ↳ Liefert status
     }  // ↳ Ende von Choose
 }  // ↳ Ende von BloomHub

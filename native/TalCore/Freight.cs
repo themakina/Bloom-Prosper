@@ -3,6 +3,7 @@ using System.Text.Json.Serialization;  // ↳ Lässt die fehlende Sortenzuordnun
 using static Bloom.Result;  // ↳ Importiert Bloom.Result
 namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
+public sealed record TradeLoss(SupplyDeal Contract,int Day,int Before,int After,int Missing,int Additional,int PreviousPickup,int ExpectedPickup);  // ↳ Erster Abend, dessen freie Lagerdeckung durch genau diese Ladung sinkt.
 public sealed record Shipment(int Source,int Target,int Limit,bool Staff=false,int Lot=0,int Mask=15,bool Revenue=false,bool Fastest=true);  // ↳ Definiert den Datensatz Shipment
 public sealed record ParcelLine(int Lot,int N,int Person,decimal Value){  // ↳ Hält die bestätigte Menge und Sorte unabhängig von der späteren Charge fest.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public int? SeedLine {get;init;}  // ↳ Null ohne Beleg, 0 für Handelssaat, sonst die feste Liniennummer.
@@ -136,10 +137,15 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     }  // ↳ Ende von QuoteRoutes
     public string FreightDealNote(Manifest plan)=>plan.CanStart&&plan.Options.Source==0?  // ↳ Nur ein möglicher Abgang aus dem Haus berührt die Abholung.
         StockDealNote(plan.Lines.SelectMany(l=>Enumerable.Repeat(l.Lot,l.N))):"";  // ↳ Für jede Einheit der Fahrt zählt die tatsächlich zugeordnete Charge.
-    public string StockDealNote(IEnumerable<int> units)=>StockDealRisk(units,false).Warning;  // ↳ Küche und Dorfrunde benötigen nur den ersten schlechter gedeckten Abend.
+    public string StockDealNote(IEnumerable<int> units)=>StockDealRisk(units,false,out _).Warning;  // ↳ Küche und Dorfrunde benötigen nur den ersten schlechter gedeckten Abend.
     public (int Stock,int After,string Warning,int Reduced) TradeDealRisk(Trade offer,bool shorten=true)=>  // ↳ Nur für die erste Anzeige wird zusätzlich die größte sichere Teilmenge gesucht.
-        StockDealRisk(offer.Load?.Copy()??[],shorten);  // ↳ Bei der Freigabe genügt die erneute Prüfung der tatsächlichen Ladung.
-    (int Stock,int After,string Warning,int Reduced) StockDealRisk(IEnumerable<int> units,bool shorten){  // ↳ Verwendet für alle Absatzwege dieselben Abholfristen.
+        StockDealRisk(offer.Load?.Copy()??[],shorten,out _);  // ↳ Bei der Freigabe genügt die erneute Prüfung der tatsächlichen Ladung.
+    public TradeLoss? SaleLoss(Trade offer)=>CargoLoss(offer.Load?.Copy()??[]);  // ↳ Der genaue Abholbedarf liegt vor der Freigabe unabhängig vom gewählten Käufer fest.
+    public TradeLoss? CargoLoss(IEnumerable<int> units){  // ↳ Auch bei einer gemischten Ladung die schon vorhandene Berechnung nutzen.
+        StockDealRisk(units,false,out var affected);return affected;  // ↳ Keine eigene Zweitrechnung und kein Textvergleich für die Zuordnung.
+    }  // ↳ Ende der fachlichen Zuordnung.
+    (int Stock,int After,string Warning,int Reduced) StockDealRisk(IEnumerable<int> units,bool shorten,out TradeLoss? affected){  // ↳ Nur auf ausdrücklichen Wunsch eine kleinere Ladung suchen.
+        affected=null;  // ↳ Kein Nachteil, wenn die Lagerdeckung an allen Abenden gleich gut bleibt.
         if(Deal==null||!DealIntact)return (0,0,"",0);  // ↳ Verträge nur bei gültigen Zusagen gegen die Ladung prüfen.
         var cargo=units.ToArray();  // ↳ Reihenfolge der angebotenen Teilmengen erhalten.
         var keys=cargo.Select(id=>FindLot(id)?.K).ToHashSet();  // ↳ Auch gemischte Touren können mehr als einen Abnehmer betreffen.
@@ -156,6 +162,9 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         for(int i=0;i<before.Length;i++){  // ↳ Prüft alle noch offenen Abende in ihrer Reihenfolge.
             int lost=after[i].Evening.Missing-before[i].Evening.Missing;  // ↳ Nur die zusätzliche Fehlmenge gehört zum Verkauf.
             if(lost<=0)continue;  // ↳ Eine bestehende Lücke ist kein neuer Verlust.
+            int day=before[i].Day;var order=contracts.Single(d=>PickupDays(d).Contains(day));  // ↳ Pro Hofabend ist genau eine unterschriebene Abholung zulässig.
+            var prior=before[i].Evening;var next=after[i].Evening;  // ↳ Nur die Abendzahlen verwenden, keine kumulierte Lücke als Ausfall werten.
+            affected=new(order,day,prior.Stock,next.Stock,next.Missing,lost,prior.ExpectedPickup,next.ExpectedPickup);  // ↳ Der spätere Vertrag und seine Teilgrenze können vom ersten abweichen.
             int safe=0;  // ↳ Ohne passende Teilmenge entfällt die Schaltfläche.
             if(shorten)for(int n=cargo.Length-1;n>0;n--){  // ↳ Sucht absteigend die größte kleinere Menge auf derselben Entnahmereihenfolge.
                 var trial=Projection(n);  // ↳ Rechnet jeden Versuch aus dem unberührten Vorrat.

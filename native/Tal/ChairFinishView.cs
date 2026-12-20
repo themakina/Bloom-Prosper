@@ -91,7 +91,7 @@ public partial class WorldView{  // ↳ Richtet die Ansicht auf den ausgewählte
     }  // ↳ Die Auswahl ändert nicht die Ausrichtung der Terrasse.
     int paintSource;  // ↳ Merkt für die freiwillige Zielansicht nur die gerade geöffnete Ausgangskarte.
     internal void FrameChairPair(Site site,bool panelRight){  // ↳ Die Pipette bietet auf Wunsch beide echten Klickziele an.
-        if(paintSource is 1 or 2&&(site.ChairColours.Garden(1)!=null||site.ChairColours.Garden(2)!=null)){  // ↳ Getrennte Sitze können viele Meter auseinander stehen.
+        if(paintSource is 1 or 2&&(!site.ChairColours.OnDeck(1)||!site.ChairColours.OnDeck(2))){  // ↳ Getrennte Sitze können viele Meter auseinander stehen.
             FaceChair(site,3-paintSource,ChairPart.Sitzfläche,panelRight);return;  // ↳ Zeigt das Ziel erst auf Wunsch, ohne die Auswahl oder den Entwurf zu wechseln.
         }  // ↳ Bei gemeinsamem Standort bleibt die gewohnte Übersicht erhalten.
         Yaw=-Mathf.DegToRad(site.Degrees);  // ↳ Blickt vom Zugang unter den Schirm, auch nach einer Drehung der Terrasse.
@@ -207,7 +207,7 @@ public partial class Hud{  // ↳ Teilt den Farbmischer mit der bestehenden Haus
         var size=Architecture.TerraceSpan*scale;Box(centre.X-size.X/2,centre.Y-size.Y/2,size.X,size.Y,Pine,7);  // ↳ Der Rand folgt der tatsächlichen Pflasterfläche.
         DrawCircle(table,scale*.50f,Sub,true,-1,true);DrawCircle(table,2,Ink);  // ↳ Die Tischplatte und ihr Mittelpunkt dienen als Maßbezug.
         for(int n=1;n<=2;n++){  // ↳ Zeigt auch die unveränderte Lage des Nachbarstuhls.
-            if(move.Preview.Garden(n)!=null)continue;  // ↳ Die Pflasterskizze zeigt nur Stühle, die tatsächlich am Tisch stehen.
+            if(!move.Preview.OnDeck(n))continue;  // ↳ Die Pflasterskizze zeigt nur Stühle, die tatsächlich am Tisch stehen.
             var p=table+Architecture.ChairOffset(move.Preview,n)*scale;  // ↳ Ein besetzter Stuhl bleibt wie im Modell am ursprünglichen Ort.
             var forward=Architecture.ChairFrame(move.Preview,n).Z;var dir=new Vector2(forward.X,forward.Z);  // ↳ Die Markierung zeigt die tatsächliche Blickrichtung.
             bool chosen=n==move.Number;var ink=chosen?Milk:Sub;  // ↳ Die zusätzliche Linie kennzeichnet die aktive Wahl auch ohne Farbe.

@@ -105,6 +105,7 @@ public sealed partial class Valley
     public Result CollectBouquet(int terraceId)=>PlanVase(terraceId,true);
     Result PlanVase(int id,bool collect){
         if(By(id) is not {Kind:"terrace",Owner:0} seat)return No("Wähle deine Gartenterrasse.");
+        if(seat.ChairColours.InStore(ChairFinish.Table))return No("Stelle zuerst den Gartentisch auf.");  // ↳ Ein eingelagerter Tisch trägt keine Vase.
         if(S.Bouquet is not {} b||b.Phase!=(collect?BouquetPhase.Vase:BouquetPhase.Bound)||collect&&b.Terrace!=id||!ValidBouquet())
             return No(collect?"Auf dieser Terrasse steht kein freier Strauß.":"Binde im Handel zuerst einen Strauß.");
         if(FarmClosed||Player.Jobs.Count!=0||Player.Dispatch!=null||Trip?.Actor==0||S.Payload!=null||S.Earth!=null)
@@ -185,7 +186,7 @@ public sealed partial class Valley
         }
         if(b.Phase!=BouquetPhase.Transit&&b.Sent!=0)return false;
         if(b.Phase is BouquetPhase.Fetching or BouquetPhase.Outbound or BouquetPhase.Vase or BouquetPhase.Collecting or BouquetPhase.Returning){
-            if(By(b.Terrace) is not {Kind:"terrace",Owner:0} seat||Player.Jobs.Exists(j=>j.Tool=="tie"))return false;
+            if(By(b.Terrace) is not {Kind:"terrace",Owner:0} seat||seat.ChairColours.InStore(ChairFinish.Table)||Player.Jobs.Exists(j=>j.Tool=="tie"))return false;
             if(b.Phase==BouquetPhase.Vase)return !moving;
             return Player.Dispatch==null&&S.Payload==null&&S.Earth==null&&Trip?.Actor!=0&&Player.Jobs.SequenceEqual(VaseRoute(b,seat));
         }

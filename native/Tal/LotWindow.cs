@@ -76,7 +76,14 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             T(note,193,710,842,16,Sub);  // ↳ Oben bleiben Preis und Ziel, die Karte darüber erklärt die Dauer.
             T(risk,193,744,842,17,Ochre,false,true);  // ↳ Der Termin ist sichtbar, bevor die Freigabe einen Auftrag startet.
         }else Paragraph(state.Notice!=""?state.Notice:note,193,715,842,Ochre,2,16,22);  // ↳ Eine Ablehnung erklärt die notwendige neue Auswahl.
-        ConfirmButton(1065,684,341,52,"Auftrag bestätigen",()=>ConfirmUse(state),blocked:state.Choice==""?"Wähle zuerst einen verfügbaren Weg.":null,  // ↳ Erst eine konkrete Wahl kann eine Arbeit auslösen.
+        void Decide(){  // ↳ Lieferschein und Rezept enthalten nur die für diesen Weg vorgesehenen Einheiten.
+            IEnumerable<int> items=state.Choice switch{  // ↳ Die angezeigte Ladung muss auch beim Wechsel zwischen den drei Angeboten passen.
+                "delivery"=>delivery!.Lines.SelectMany(l=>Enumerable.Repeat(l.Lot,l.N)),  // ↳ Eine Fahrt kann weniger Stücke enthalten als der Gesamtvorrat.
+                "cold"=>cold!.Route.Lines.SelectMany(l=>Enumerable.Repeat(l.Lot,l.N)),  // ↳ Nur die tatsächlich einlagerbaren Stücke fehlen im Haus.
+                "cook"=>cook!.Lots,_=>[]};  // ↳ Die Zutaten können aus mehreren Chargen stammen.
+            CheckDispatch(summary,items,()=>ConfirmUse(state));  // ↳ Nach Freigabe bleiben alle bisherigen fachlichen Prüfungen bestehen.
+        }  // ↳ Ende der Freigabe einer einzelnen Verwertungsart.
+        ConfirmButton(1065,684,341,52,"Auftrag bestätigen",Decide,blocked:state.Choice==""?"Wähle zuerst einen verfügbaren Weg.":null,  // ↳ Erst eine konkrete Wahl kann eine Arbeit auslösen.
             primary:true,dark:true,size:17,control:"Verwertung bestätigen",advice:risk==""?note:risk+" · "+note);  // ↳ Der Tastaturhinweis nennt dieselbe Auswirkung und Herkunft.
     }  // ↳ Ende des Vergleichs der Verwertungswege.
     void Logbook(){  // ↳ Definiert die Aktion Logbook

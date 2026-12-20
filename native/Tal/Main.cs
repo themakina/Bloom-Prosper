@@ -173,7 +173,8 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
         var box=new LineEdit{Position=new(x,y),Size=new(width,48),MaxLength=length,Visible=false,Alignment=HorizontalAlignment.Center};  // ↳ Initialisiert box mit ein neues Objekt vom Typ LineEdit
         Ui.ProfileField(box);return box;  // ↳ Ruft Ui.ProfileField mit box auf
     }  // ↳ Ende von InputBox
-    internal void LoadWorld(Valley v){  // ↳ Definiert die Aktion LoadWorld
+    internal void LoadWorld(Valley v){  // ↳ Lädt den ausgewählten Hof.
+        Ui.CloseStatement();  // ↳ Definiert die Aktion LoadWorld
         GardenMove=null;tableReturn=null;SitePreviewPending=false;  // ↳ Beim Hofwechsel weder Stellvorschau noch alte Rückkehrprüfung weiterverwenden.
         if(World!=null)Ui.DropSetupChoice();  // ↳ Ein anderer oder erneut geladener Hof übernimmt keine ausstehende Profilfreigabe.
         waitingPoints=null;  // ↳ Entwürfe im Fachmarkt dürfen nie in einen geladenen oder neuen Hof gelangen.
@@ -676,6 +677,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
         if(k.Keycode==Key.F6&&!Listening&&Ui.KeyboardAction(k)){GetViewport().SetInputAsHandled();return;}  // ↳ Führt den Zweig aus, wenn k.Keycode==Key.F6&&!Listening&&Ui…
         if(Ui.Editing&&!Field.Visible){if(k.Keycode==Key.Escape){Ui.DismissEdit();GetViewport().SetInputAsHandled();}return;}  // ↳ Führt den Zweig aus, wenn Ui.Editing&&!Field.Visible
         if(Listening&&ShortcutEvent(k))return;  // ↳ Beendet den Aufruf, falls Listening&&ShortcutEvent(k)
+        if(k.Keycode==Key.Escape&&Ui.KeepCargo()){GetViewport().SetInputAsHandled();return;}  // ↳ Die Vertragswarnung verlassen, ohne den Verkauf auszuführen.
         if(k.Keycode==Key.Escape&&Ui.CancelColdRemoval()){GetViewport().SetInputAsHandled();return;}  // ↳ Verwirft die Rückbaufrage vor dem Verlassen der Tastaturführung oder Kühlansicht.
         if((!Field.Visible||Ui.HasCursor)&&Ui.KeyboardAction(k)){GetViewport().SetInputAsHandled();return;}  // ↳ Führt den Zweig aus, wenn (!Field.Visible||Ui.HasCursor)&&Ui…
         if(Panel is "nature" or "retreat" or "morning" or "route"&&k.Keycode is Key.Space or Key.Key1 or Key.Key2 or Key.Key3)return;  // ↳ Beendet den Aufruf, falls Panel is "nature" or "retreat" or…
@@ -687,6 +689,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
             if(Ui.BackFromSeedDemand())return;  // ↳ Erst ein weiterer Abbruch verlässt die Saatwahl.
             if(Ui.CloseFence()||Ui.CloseMark())return;  // ↳ Esc verwirft zuerst den Entwurf im Inspektor.
             if(Ui.CloseStain())return;  // ↳ Esc führt von der Lasur zur unveränderten Hausauswahl zurück.
+            if(Panel=="profiles"&&Ui.CloseStatement())return;  // ↳ Zuerst zur Platzwahl zurückkehren.
             if(Field.Visible||RemovePrompt||ReloadPrompt||GardenPreview||BackupPreview!=null){Open("profiles");return;}  // ↳ Führt den Zweig aus, wenn Field.Visible||RemovePrompt||ReloadPromp…
             if(GardenMove!=null){BackToPiece();return;}  // ↳ Esc verlässt den Stuhlentwurf ohne Bestätigung. Ein aktiver Griff fängt Esc zuvor selbst ab.
             if(MustChoose||CancelDrawing())return;  // ↳ Alle weiteren Entwürfe behalten die bisherige Rücknahme.

@@ -114,7 +114,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 int part=n;var tag=labels?.Find(x=>x.Badge.Part==part);  // ↳ Hält das richtige Stück für die spätere Auswahl fest.
                 string kind=PieceKind(part),name=tag?.Badge.Name??kind;  // ↳ Der eigene Name steht vor der Gattungsbezeichnung.
                 var position=V.FurnitureLocation(site,part);  // ↳ Zeigt den aktuellen Gartenplatz auch beim gleichnamigen Gegenstück.
-                string side=$"{TableSide(part)} · {position.At.X}, {position.At.Z} m";  // ↳ Trennt gleich benannte Stücke auch auf mehreren Terrassen.
+                bool stored=site.ChairColours.InStore(part);  // ↳ Die Treffer bleiben einzeln auffindbar, auch ohne Weltposition.
+                string side=(stored?"Lager · ":"")+$"{TableSide(part)} · {position.At.X}, {position.At.Z} m";  // ↳ Trennt gleich benannte Stücke auch auf mehreren Terrassen.
                 void OpenPiece(){  // ↳ Öffnet direkt die Aktionen des einzelnen Stücks.
                     if(V!=farm||V.By(site.Id)!=site||V.FurnitureLocation(site,part)!=position||V.MarkOf(site.Id,part)!=tag?.Badge){  // ↳ Eine inzwischen versetzte oder umbenannte Einrichtung muss erneut gewählt werden.
                         App.Tell("Das Objekt hat sich geändert. Suche es erneut.");return;  // ↳ Verhindert eine Auswahl im falschen Hof.
@@ -122,7 +123,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                     if(part<0)App.Inspect(site.Id,true);else App.InspectPiece(site.Id,part,true);  // ↳ Der Platz selbst bleibt als eigenes Ziel erhalten.
                 }  // ↳ Beendet die Auswahl ohne den Namenseditor zu öffnen.
                 string sub=position!=site?"Garten · "+side:kind==name?side:side+" · "+kind;  // ↳ Hält die Tischseite auch bei langer Beschriftung sichtbar.
-                index.Add(new(name,sub,$"{terms} {kind} {tag?.Detail} {(tag==null?"":"Kennzeichen")}",3,OpenPiece,tag,name+" · "+side));  // ↳ Auch benannte Stücke bleiben über die Möbelart auffindbar.
+                index.Add(new(name,sub,$"{terms} {kind} {(stored?"Eingelagert Möbellager":"")} {tag?.Detail} {(tag==null?"":"Kennzeichen")}",3,OpenPiece,tag,name+" · "+side));  // ↳ Auch benannte Stücke bleiben über die Möbelart auffindbar.
             }  // ↳ Hat alle eigenständigen Ziele dieser Terrasse erfasst.
             return;  // ↳ Verhindert einen weiteren Sammel-Eintrag.
         }  // ↳ Alle anderen Objekte behalten ihren Suchweg.

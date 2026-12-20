@@ -424,6 +424,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(Busy)return No("Schließe die laufenden Arbeiten ab.");  // ↳ Meldet die Ablehnung „Schließe die laufenden Arbeiten ab.“, falls Busy
         var b=By(id);if(b==null||b.Owner!=0||b.Kind is "hut" or "well")return No("Das Objekt kann nicht abgebaut werden.");  // ↳ Initialisiert b mit By(id)
         if(b.Kind is "bistro" or "planter")return No("Stelle das Stück über seine Karte zurück auf die Terrasse.");  // ↳ Ein freier Standort ist keine eigene Anschaffung.
+        if(b.Chairs is {Stored:>0})return No("Stelle die eingelagerten Stücke über die Hofsuche wieder auf.");  // ↳ Beim Rückbau darf kein Möbelstück im Lager verloren gehen.
         if(b.Chairs is {} set&&(set.GardenTable!=null||set.GardenGrass!=null||set.GardenLilac!=null||set.GardenWhite!=null))return No("Stelle erst den Tisch und die Kübel zurück auf die Terrasse.");  // ↳ Keine verwaisten Stücke beim Abbau.
         if(b.Kind=="chair")return No("Stelle den Stuhl über seine Karte zurück an den Tisch.");  // ↳ Der Stellplatz ist kein selbständig gekauftes Möbel.
         if(b.Kind=="parasol")return No("Stelle den Schirm über seine Karte zurück an den Tisch.");  // ↳ Den Fuß niemals losgelöst vom ursprünglichen Kauf abbauen.

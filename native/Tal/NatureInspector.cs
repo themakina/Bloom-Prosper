@@ -54,6 +54,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         lossQuery=null;  // ↳ Ein neu geöffnetes Fenster beginnt ohne unbestätigte Verlustfrage.
         pestPanel=false;  // ↳ Den Pflanzenverlauf mit der üblichen Tagesansicht öffnen.
         showSoil=false;  // ↳ Neue Standorte beginnen mit der vertrauten Übersicht.
+        meadowRoutePage=-1;  // ↳ Beim Ortswechsel oder erneuten Öffnen keine alte Samenseite über den Spielregeln zeigen.
         climateTab=0;  // ↳ Setzt climateTab auf 0
         windReference=null;  // ↳ Setzt windReference auf null
         ComparedWind=null;  // ↳ Setzt ComparedWind auf null
@@ -454,7 +455,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             T(WoodNote,671,576,768,16,Ink);  // ↳ Die Übergänge ergänzen den vorhandenen Bodenbefund.
             bool tree=site?.Kind=="apple";  // ↳ Initialisiert tree mit site?.Kind=="apple"
             string why=tree?"Der Schnitt verkleinert die Krone und lässt mehr Licht durch. Er ist erst nach der Ernte möglich. Der Baum wächst sechs Tage nach.":  // ↳ Initialisiert why mit je nach tree entweder "Der Schnitt… oder "Klicke auf eine…
-                "Klicke auf eine freie Stelle der eigenen Wiese. Mähen kürzt bis zu neun Felder. Blüten und Gehölze gehen zurück. Das Schnittgut zersetzt sich zu Humus. Wärme und Regen beschleunigen das Nachwachsen.";  // ↳ Ergänzt den Wert für why
+                "Klicke auf eine freie Stelle der eigenen Wiese. Mähen kürzt bis zu neun Felder. Blüten und Jungwuchs gehen zurück. Für verholzte Stämme brauchst du die Baumsäge. Das Schnittgut wird zu Humus.";  // ↳ Ergänzt den Wert für why
             if(!tree){  // ↳ Prüft die Bedingung (!tree)
                 int near=V.BeeFlights().Count(v=>Math.Abs(v.Flower.X-sampleCell.X)<=3&&Math.Abs(v.Flower.Z-sampleCell.Z)<=3);  // ↳ Setzt near auf V.BeeFlights().Count(v=>Math.Abs(v…
                 why=$"Wildbienen am Hof {V.BeeCount} · {near} Besuche im Umkreis. Blühsaum im Mähpinsel erhält Futter und Nistplätze. Beim Mähen sinken Gras und Blüten, das Schnittgut wird zu Humus.";  // ↳ Setzt why auf $"Wildbienen am Hof {V.BeeCount}…

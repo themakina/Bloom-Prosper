@@ -22,6 +22,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     static readonly int[] enterpriseSpans=[1,7,28,Valley.BookWindow];  // ↳ Initialisiert enterpriseSpans mit [1,7,28,Valley.BookWindow]
 
     void ResetEnterprise(){  // ↳ Definiert die Aktion ResetEnterprise
+        pickupRow=-1;  // ↳ Nach dem Schließen immer zuerst die normale Kassenprognose öffnen.
         toolsOpen=false;toolPage=0;  // ↳ Beim Hofwechsel keine offene Werkzeugseite übernehmen.
         enterpriseTab=productPage=assetPage=enterpriseShown=enterpriseReasons=0;enterpriseSpan=7;productChoice="";  // ↳ Setzt enterpriseTab auf productPage=assetPage=enterpriseShown…
     }  // ↳ Ende von ResetEnterprise

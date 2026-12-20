@@ -270,6 +270,9 @@ public partial class Hud:Control  // ↳ Definiert die Klasse Hud mit Control
         if(App==null||App.V==null||Body==null)return;  // ↳ Beendet den Aufruf, falls App==null||App.V==null||Body==null
         var previous=FocusedCareControl();  // ↳ Sichert die aktuelle Tastaturwahl vor dem Neuaufbau der Trefferflächen.
         paper.Clear();hits.Clear();dead.Clear();live.Clear();hints.Clear();clippedAtPointer=valueAtPointer="";BeginFaces();  // ↳ Leert paper
+        if(release is {} ask){  // ↳ Vor einer konkurrierenden Entnahme ist nur die einzelne Freigabe bedienbar.
+            ShadeWorld();BeginBlock(CentreOffset);ReleaseCard(ask);EndBlock();HideUnused();HoverTip();DrawCursor();return;  // ↳ Alle darunterliegenden Tasten und Preisfelder ausblenden.
+        }  // ↳ Ende der isolierten Rückfrage.
         if(sheet!=null){  // ↳ Führt den Zweig aus, wenn sheet!=null
             ShadeWorld();BeginBlock(CentreOffset);ProductView(sheet);EndBlock();HideUnused();HoverTip();DrawCursor();return;  // ↳ Ruft ShadeWorld auf
         }  // ↳ Ende von Bedingung sheet!=null

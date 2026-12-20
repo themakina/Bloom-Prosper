@@ -103,7 +103,7 @@ public sealed partial class ClimateGrid  // ↳ Definiert die Klasse ClimateGrid
                 owner[i]=-1;dense[i]=Brush;  // ↳ Setzt owner[i] auf -1
             }  // ↳ Ende von Zählschleife
         }  // ↳ Ende von Bedingung v.Diary.Nature?.Land is {} cover
-        foreach(var table in v.S.Sites)if(table.Chairs is {Folded:true} finish)  // ↳ Auch nach Versetzen der Terrasse kann der freie Schirm vor seinem Tisch gespeichert sein.
+        foreach(var table in v.S.Sites)if(table.Chairs is {Folded:true} finish&&!finish.InStore(ChairFinish.Parasol))  // ↳ Auch nach Versetzen der Terrasse kann der freie Schirm vor seinem Tisch gespeichert sein.
             (foldedMasts??=[]).Add(finish.Garden(0)??table.Id);  // ↳ Der Stoff liegt entweder am Tisch oder auf der Wiese, nie an beiden Orten.
         var crops=v.F.Tiles.ToDictionary(t=>t.Id);  // ↳ Initialisiert crops mit v.F.Tiles.ToDictionary(t=>t.Id)
         foreach(var site in v.S.Sites){  // ↳ Verarbeitet jedes site aus v.S.Sites
@@ -118,7 +118,7 @@ public sealed partial class ClimateGrid  // ↳ Definiert die Klasse ClimateGrid
                 "wood"=>6.15f,"apple"=>1.18f+(v.Fruit(site.Id)?.Stage??0)*1.19f,  // ↳ Für "wood" gilt 6.15f
                 "house"=>5.28f,"inn"=>6.72f,"hut"=>3.68f,"shed"=>3.13f,  // ↳ Für "house" gilt 5.28f
                 "glass"=>2.51f,"kitchen"=>3.36f,"coop"=>1.97f,"fence"=>1.27f,  // ↳ Für "glass" gilt 2.51f
-                "terrace"=>folded||site.ChairColours.Garden(0)!=null?.96f:Site.CanopyHeight,  // ↳ Nur der offene Schirm am Tisch behält die frühere gemeinsame Höhe.
+                "terrace"=>folded||!site.ChairColours.OnDeck(ChairFinish.Parasol)?.96f:Site.CanopyHeight,  // ↳ Nur der offene Schirm am Tisch behält die frühere gemeinsame Höhe.
                 "pump"=>1.63f,"market"=>3.05f,"stand"=>2.26f,"border"=>.85f,  // ↳ Unveränderte Höhen der übrigen Objekte.
                 "yard"=>1.04f,"pot"=>.68f,"well"=>.94f,_=>0  // ↳ Für "yard" gilt 1.04f
             };  // ↳ Ende von Schleife über v.S.Sites

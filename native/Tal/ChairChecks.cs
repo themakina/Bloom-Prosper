@@ -774,6 +774,42 @@ public partial class Main{  // ↳ Prüft das Gestaltungswerkzeug direkt am gedr
         Must(Other().ChairColours.Style(id+1)==style&&Other().ChairColours.SeatOne==0xc48639&&First()==original&&V.F.Money==cash-6.05m,"Ziel, Farben und Kosten nach Laden");  // ↳ Keine versehentliche Änderung am Ausgangsschirm.
         GD.Print("OK MUSTERTRANSFER 3D · vier Sitze, Metall gesperrt, Abbruch, Einzelwahl, Muster 2× um 36° gedreht, acht geänderte Bahnen für 6,05 € nach Laden");  // ↳ Anzeige, Wirkung und Abrechnung gemeinsam.
     }  // ↳ Die ursprüngliche Terrassenauswahl bleibt unabhängig.
+    IEnumerable<int> FurnitureStorageChecks(){  // ↳ Rückweg aus dem Lager auch ohne Weltposition und ohne Auswahlreiter.
+        var farm=Valley.Create(263);farm.F.Money=500;int id=farm.F.Next;  // ↳ Zwei benachbarte Gruppen mit getrennten Namen und Bauteilen.
+        Must(farm.Build("terrace",new(3,-4),1).Ok&&farm.Build("terrace",new(-7,6)).Ok,"Terrassen für das Lager");  // ↳ Die zweite Terrasse dient als Vergleich.
+        Must(farm.SetMark(farm.By(id)!,1,"Gartenruhe",0x552c41,MarkShape.Kreis,null).Ok,"Benannter Stuhl für die Suche");  // ↳ Das Kennzeichen bleibt nach der Einlagerung lesbar.
+        LoadWorld(farm);Open("");Paused=true;yield return 0;yield return 0;  // ↳ Die laufende Pause bleibt erhalten.
+        Site Table()=>V.By(id)!;  // ↳ Änderungen an der ausgewählten Instanz nach Laden erneut lesen.
+        var before=ValleyStore.Encode(V);var other=V.By(id+1);var cash=V.F.Money;  // ↳ Vergleich über sieben vollständige Wege.
+        for(int part=0;part<=ChairFinish.Last;part++){  // ↳ Schirm, beide Stühle, Tisch und drei Kübel.
+            InspectPiece(id,part,false);yield return 0;yield return 0;  // ↳ Die Karte des Teils öffnen.
+            var old=World.ChairMesh(id);var near=World.ChairMesh(id+1);  // ↳ Geteilte Modelle dürfen sich nicht gemeinsam ändern.
+            Hit("Einlagern");yield return 0;yield return 0;Ui.AuditFaces();  // ↳ Auch mit großer Schrift auf Überlauf prüfen.
+            Must(TerracePart==part&&Table().ChairColours.InStore(part)&&!Ui.HasAction("Einlagern")&&Ui.HasAction("Zurückstellen")&&!Ui.HasAction("Hier sitzen"),"Im Lager ohne Weltaktionen · "+part);  // ↳ Kein unsichtbarer Sitzplatz.
+            Must(World.ChairMesh(id)!=old&&World.ChairMesh(id+1)==near&&V.By(id+1)==other,"Nur das eine Teil verschwindet · "+part);  // ↳ Die Nachbargruppe bleibt vollständig.
+            if(part==1){  // ↳ Ohne Weltklick im neuen Hof zur gleichen Karte zurückkehren.
+                LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));Open("");Paused=true;yield return 0;yield return 0;  // ↳ Eine eigene Zielsuche nach Laden.
+                Open("find");yield return 0;var query=Ui.Widget<LineEdit>("global");  // ↳ Über das normale Suchfeld zum Lager.
+                query.GrabFocus();query.Text="Eingelagert";query.EmitSignal(LineEdit.SignalName.TextChanged,query.Text);yield return 0;yield return 0;  // ↳ Der Suchbegriff funktioniert ohne den eigenen Namen.
+                Hit($"Treffer Gartenruhe · Lager · links · {Table().At.X}, {Table().At.Z} m");yield return 0;yield return 0;  // ↳ Das Kennzeichen führt zur richtigen Einzelkarte.
+                Must(Panel=="info"&&TerracePart==1&&Selected==id&&Ui.ReadingSite!=id,"Kein schwebendes Schild im Hof");  // ↳ Keine falsche Position auf der Terrasse.
+                KeyPress(Key.F1);yield return 0;Must(Ui.Explaining&&Ui.GuideTopic=="stuhl","Hilfe für das Möbellager");KeyPress(Key.Escape);yield return 0;  // ↳ Nur die Hilfe schließen.
+                var held=ValleyStore.Encode(V);Hit("Frei stellen");yield return 0;KeyPress(Key.Escape);yield return 0;yield return 0;  // ↳ Kein Auslagern beim Werkzeugwechsel.
+                Must(Panel=="info"&&TerracePart==1&&held.SequenceEqual(ValleyStore.Encode(V)),"Abbruch lässt den Stuhl eingelagert");  // ↳ Die Auswahl bleibt dieselbe.
+            }
+            Hit("Zurückstellen");yield return 0;yield return 0;  // ↳ Die Lage wird erst nach der Bestätigung wieder wirksam.
+            Must(Table().ChairColours.OnDeck(part)&&V.F.Money==cash&&Paused&&Ui.HasAction("Einlagern"),"Rückkehr ohne Zweitkauf · "+part);  // ↳ Die Pause bleibt bestehen.
+        }
+        var expected=ValleyStore.Decode(before);  // ↳ Vierzehn bestätigte Aktionen schreiben je eine Meldung ins Hofbuch.
+        Must(V.S.Journal.Count==expected.S.Journal.Count+14&&V.S.Journal.Take(14).Count(line=>line.Contains("Eingelagert."))==7&&V.S.Journal.Skip(14).SequenceEqual(expected.S.Journal),"Alle Lagerwege genau einmal vermerkt");  // ↳ Vorige Meldungen bleiben vollständig erhalten.
+        foreach(var entry in V.S.Journal.Take(14).Reverse()){  // ↳ Den Hof unverändert lassen und nur die zugehörigen Meldungen nachbilden.
+            string message=entry[(entry.IndexOf("  ·  ",StringComparison.Ordinal)+5)..];  // ↳ Entfernt ausschließlich die Tageskennung.
+            expected.Say(message,true);expected.AddNotice(message,BulletinKind.Farm,id,read:true);  // ↳ Jede Bestätigung erscheint auch unter den gelesenen Hofmeldungen.
+            expected.FlushNotes();expected.Observe();  // ↳ Bereits sichtbare Hinweise bleiben im selben Zustand wie im Spiel.
+        }  // ↳ Nur die nachgeprüften Einträge auf den Vergleichshof übertragen.
+        Must(ValleyStore.Encode(expected).SequenceEqual(ValleyStore.Encode(V)),"Sieben Lagerwege ändern nur die Meldungen");  // ↳ Keine unsichtbaren Änderungen an Eigentum oder der Kasse.
+        GD.Print("OK MÖBELLAGER 3D · sieben Einzelkarten, Nachbargruppe, Lagersuche, F1, Abbruch, Rückkehr und Pause nach Laden");  // ↳ Beleg für den tatsächlich bedienten Rückweg.
+    }
     IEnumerable<int> PatioPieceChecks(){  // ↳ Mit Weltklick durch die Preisanzeige und wieder zurück zur Terrasse.
         var farm=Valley.Create(263);farm.F.Money=500;int id=farm.F.Next;  // ↳ Spielbarer Hof mit benachbarter Vergleichsgruppe.
         Must(farm.Build("terrace",new(3,-4),1).Ok&&farm.Build("terrace",new(-7,6)).Ok,"Zwei gleiche Gruppen für Tisch und Kübel");  // ↳ Ausgangspreis 96 Euro.
@@ -917,6 +953,7 @@ public partial class Main{  // ↳ Prüft das Gestaltungswerkzeug direkt am gedr
             foreach(int frame in GardenParasolChecks(id))yield return frame;  // ↳ Der Schirm desselben Tisches folgt nach der Rückkehr beider Sitze.
             foreach(int frame in TwinSeatChecks())yield return frame;
             foreach(int frame in SampleAndPatternChecks())yield return frame;  // ↳ Unterschiedliche Gruppen und Materialien trennen.
+            foreach(int frame in FurnitureStorageChecks())yield return frame;  // ↳ Einlagerung vor der freien Aufstellung prüfen.
             foreach(int frame in PatioPieceChecks())yield return frame;  // ↳ Bestehende Stuhlprobe um Tisch und drei Kübel ergänzen.  // ↳ Ergänzt die Einzelproben um zwei Sitze am selben Zugang mit freiem Schirm.
             var found=Ui.FaceIssues.Except(issues).ToArray();Must(found.Length==0,string.Join(" / ",found));  // ↳ Untersucht Beschriftungen und Bedienflächen.
             GD.Print($"OK STUHLFARBEN 3D · {GetWindow().Size} · {targets} Ziele · zwei Tische, getrennte Teile, Pipette, Abbruch, 2,17 €, Modellwechsel und 22° nach Laden");  // ↳ Kennzeichnet den erfolgreich geprüften Ablauf.

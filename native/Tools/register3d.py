@@ -134,9 +134,12 @@ PROBE_TYPES.update(Tageskern='Kern',Tagesspiel='Spiel')  # ↳ Ruft PROBE_TYPES.
 EVIDENCE.update(Tageskern='Uhr und erster Verkauf bei drei Tempi im Linux-Kern',Tagesspiel='Linux-Client ohne Bildausgabe')  # ↳ Ruft EVIDENCE.update auf.
 PROBE_TYPES.update(Regelkern='Kern',Regelspiel='Spiel')  # ↳ Ruft PROBE_TYPES.update auf.
 EVIDENCE.update(Regelkern='Betriebsregeln im Linux-Kern',Regelspiel='Linux-Client ohne Bildausgabe')  # ↳ Ruft EVIDENCE.update auf.
-LOG.update(Ursachkern='Ursachen-Linux',Ursachspiel='Erntereife-Linux')  # ↳ Ruft LOG.update auf.
+LOG.update(Ursachkern='Warumfragen-Linux',Ursachspiel='Warumfragen-Linux')  # ↳ Die Ursachen laufen im Lauf der Warum-Fragen mit, der die Seite Ursachen geändert hat.
 PROBE_TYPES.update(Ursachkern='Kern',Ursachspiel='Spiel')  # ↳ Ruft PROBE_TYPES.update auf.
 EVIDENCE.update(Ursachkern='Ursachen im Linux-Kern',Ursachspiel='Linux-Client ohne Bildausgabe')  # ↳ Ruft EVIDENCE.update auf.
+LOG.update(Warumkern='Warumfragen-Linux',Warumspiel='Warumfragen-Linux')  # ↳ Belegt die Warum-Fragen im Kern und im Hofbuch mit demselben Lauf.
+PROBE_TYPES.update(Warumkern='Kern',Warumspiel='Spiel')  # ↳ Trennt die Rechnung der Antworten von der Bedienung im Hofbuch.
+EVIDENCE.update(Warumkern='Acht Fragen auf zehn Höfen, jede Summe auf den Cent wie die Rechnung des Kerns, Spielstand unverändert und nach dem Laden gleich',Warumspiel='Reiter Betrieb, Antworten wie im Kern, Sprünge mit Rückweg, gemerkte Frage und Bedienflächen')  # ↳ Beschreibt den Umfang beider Belege.
 ROOT = Path(__file__).resolve().parents[2]  # ↳ Setzt ROOT auf Path(__file__).resolve().parents[2…
 
 def require(ok, message):  # ↳ Definiert die Funktion require
