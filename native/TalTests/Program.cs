@@ -80,16 +80,18 @@ if(args.Contains("--wet")){WetTests.Run();return;}  // ↳ Führt den Zweig aus,
 if(args.Contains("--frost")){FrostTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--frost")
 if(args.Contains("--heat")){HeatTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--heat")
 if(args.Contains("--downpour")){DownpourTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--downpour")
-if(args.Contains("--wetterstation")){StationTests.Run();return;}
-if(args.Contains("--gewaechshaus")){GlassTests.Run();return;}  // ↳ Prüft nur Lüftung, Fensteröffner und Schattierung im Gewächshaus (BP-045.06/07).  // ↳ Prüft nur Talprognose, Kauf, Umstellen und Rückschau der Wetterstation.
+if(args.Contains("--wetterstation")){StationTests.Run();return;}  // ↳ Prüft nur Talprognose, Kauf, Umstellen und Rückschau der Wetterstation.
+if(args.Contains("--gewaechshaus")){GlassTests.Run();return;}  // ↳ Prüft nur Lüftung, Fensteröffner und Schattierung im Gewächshaus (BP-045.06/07).
 if(args.Contains("--start")){StartTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--start")
 if(args.Contains("--handgriffe")){WorldActionTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--handgriffe")
 if(args.Contains("--sound")){SoundTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--sound")
 if(args.Contains("--enterprise")){EnterpriseTests.Run();UpkeepTests.Run();DealTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--enterprise")
+if(args.Contains("--hofuebergabe")){TakeoverTests.Run();return;}  // ↳ Kurzlauf der Hofübergabe (BP-072.04).
 CounselTests.Run();  // ↳ Ruft CounselTests.Run auf
 PrecisionTests.Run();  // ↳ Ruft PrecisionTests.Run auf
 DecimalTests.Run();  // ↳ Ruft DecimalTests.Run auf
 FinanceTests.Run();  // ↳ Ruft FinanceTests.Run auf
+TakeoverTests.Run();  // ↳ Prüft die Hofübergabe mit Kredit, Personal und Vertrag im Gesamtlauf.
 EnterpriseTests.Run();  // ↳ Ruft EnterpriseTests.Run auf
 HouseFinishTests.Run();  // ↳ Sichert die Auswahl und Abrechnung der Holzlasur auch im Gesamtlauf.
 UpkeepTests.Run();  // ↳ Ruft UpkeepTests.Run auf
