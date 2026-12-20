@@ -98,6 +98,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         "blend"=>3.8,"sift"=>2.5,"packrun"=>1.4,"handout"=>1.8,"unload" or "recall"=>1.15,  // ↳ Für "blend" gilt 3.8
         "dandelion"=>1.25,  // ↳ Das Pflücken dauert so lange wie ein einfacher Erntegang.
         "soil_probe"=>3/ClockRate,  // ↳ Thermometer stecken und ablesen dauert drei Spielminuten (BP-103.15).
+        "rain_gauge"=>1/ClockRate,  // ↳ Becher ablesen und ausleeren dauert eine Spielminute (BP-103.14).
         "uproot"=>2.3,"mow"=>3.3,"prune"=>3.8,"nurse"=>2.6,"save_seed"=>2.35,"cross"=>3.4,"sit"=>PauseMinutes/ClockRate,  // ↳ Für "uproot" gilt 2.3
         "return" or "deliver"=>1.05,"load"=>1.15,"cook"=>3.25,"jar"=>1.3,"hen_feed"=>1.45,"hen_water"=>1.65,"hen_care"=>2,"hen_breed"=>1.6,"hen_collect"=>1.5,  // ↳ Für "return" or "deliver" gilt 1.05
         "fish_filter"=>4.5,"fish_catch"=>5,"fish_stock"=>2.2,"fish_clean"=>3.6,"fish_feed"=>1.65,"fish_give"=>2.5,  // ↳ Für "fish_filter" gilt 4.5
@@ -112,6 +113,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         "blend"=>"Kompost ansetzen","sift"=>"Kompost sieben","packrun"=>"Ladung abholen","unload"=>"Ware einlagern","handout"=>"Dorfrunde","recall"=>"Rücktransport",  // ↳ Für "blend" gilt "Kompost ansetzen"
         "dandelion"=>"Löwenzahn pflücken und essen",  // ↳ Benennt die unmittelbare Verwendung als Wildsalat.
         "soil_probe"=>"Bodentemperatur messen",  // ↳ Messung in Saattiefe am Beet.
+        "rain_gauge"=>"Regenmesser ablesen",  // ↳ Ablesen und Ausleeren am Platz des Bechers.
         "uproot"=>"Pflanzen entfernen","mow"=>"Mähen","prune"=>"Krone schneiden","nurse"=>"Pflanzen pflegen","save_seed"=>"Saatgut gewinnen","cross"=>"Blüten kreuzen",  // ↳ Für "uproot" gilt "Pflanzen entfernen"
         "rest"=>"Ausruhen","drink"=>"Wasser trinken","meal"=>"Mahlzeit","snack"=>"Eigene Ernte essen","sit"=>"Pause machen",  // ↳ Für "rest" gilt "Ausruhen"
         "earth"=>"Erdarbeiten","return"=>"Rücktransport","deliver"=>"Einlagern","load"=>"Ware abholen","cook"=>"Einkochen","jar"=>"Glas abholen","hen_hen"=>"Henne einziehen lassen","hen_rooster"=>"Hahn einziehen lassen",  // ↳ Für "earth" gilt "Erdarbeiten"
@@ -165,6 +167,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(ExclusiveVisit(jobs))
             return No("Erst den aktuellen Besuch abschließen.");  // ↳ Meldet die Ablehnung „Erst den aktuellen Besuch abschließen.“
         if(jobs.Count>=WorkLimit)return No("Erst die Auftragsliste abarbeiten.");  // ↳ Meldet die Ablehnung „Erst die Auftragsliste abarbeiten.“, falls jobs.Count>=WorkLimit
+        if(tool=="rain_gauge")return StageGaugeReading(jobs,key);  // ↳ Becher und Platz bestimmen das Ziel, nicht der angeklickte Ort (BP-103.14).
         if(!at.Inside&&(tool!="walk"||!Hall.Contains(at)))return No("Außerhalb der Region.");  // ↳ Meldet die Ablehnung „Außerhalb der Region.“, falls !at.Inside&&(tool!="walk"||!Hall…
         var obj=section?.Site??At(at);  // ↳ Prüft bei der Mischsaat den künftigen Anker, sonst das tatsächlich angeklickte Objekt.
         bool cutBack=tool=="cutback";  // ↳ Initialisiert cutBack mit tool=="cutback"

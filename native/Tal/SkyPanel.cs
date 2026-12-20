@@ -64,6 +64,7 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um die Wetterstation.
         Button(Left,626,Span,47,buy?$"Hier aufstellen   ·   {Euro.Show(offer.Cost)}":"Hierher umstellen",()=>App.Act(V.ConfirmStation(offer),true),  // ↳ Bucht nur das gezeigte Angebot.
             blocked:offer.Ok?null:offer.Reason,primary:true,control:buy?"Wetterstation aufstellen":"Wetterstation umstellen",  // ↳ Nennt den Sperrgrund aus dem Kern.
             advice:buy?"Einmalig, im Anlagenbuch als Gerät. Umstellen kostet danach nichts.":"Frühere Einträge behalten ihren Standort.");  // ↳ Erklärt Kosten und Folgen.
-        LinkButton(Left,680,Span,34,"Zum Talboten",()=>App.Open("paper"),size:15,control:"Zum Talboten");  // ↳ Rückweg zu Wetter und Marktbericht.
+        LinkButton(Left,680,170,34,"Zum Talboten",()=>App.Open("paper"),size:15,control:"Zum Talboten");  // ↳ Rückweg zu Wetter und Marktbericht.
+        LinkButton(Left+177,680,170,34,"Regenmesser",()=>App.Open("rain"),size:15,control:"Zu den Regenmessern",advice:"Regen am Hof und im Regenschatten der Gebäude.");  // ↳ Weg zu den Regenmessern (BP-103.14).
     }  // ↳ Ende von SkyPanel
 }  // ↳ Ende von Hud

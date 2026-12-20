@@ -23,7 +23,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         foreach(var (id,layer,expected) in new[]{  // ↳ Vergleicht die Anzeigen mit den tatsächlichen Werten des Beets.
             ("werk.messer","Feuchte",$"Bodenfeuchte   {V.Game.Moisture(V.F.Find(bed.Id)!)} %"),  // ↳ Prüft den Wasserhaushalt des Beets.
             ("werk.thermometer","Wärme",$"Boden   {climate.GroundTemperature:0.0} °C"),  // ↳ Verlangt die Bodentemperatur statt der Lufttemperatur.
-            ("werk.regen","Sonne",$"Regen heute   {climate.Rain:0.0} mm"),  // ↳ Prüft den Regen in der normalen Standortansicht.
+            ("werk.regen","Sonne",$"Regen heute   {V.RainOn(bed):0.0} mm"),  // ↳ Prüft den Regen am Beet mit seinem Anteil im Regenschatten (BP-103.14).
             ("werk.bodentest","","")}){  // ↳ Prüft, dass der Wasserwert keinen Bodenwert vortäuscht.
             Open("shop");yield return 0;Hit("Hofatlas");yield return 0;yield return 0;  // ↳ Öffnet den Katalog wie im Handel.
             Hit("Alle Kataloge");yield return 0;  // ↳ Entfernt den vorherigen Gruppenfilter.

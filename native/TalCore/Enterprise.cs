@@ -391,7 +391,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 else Capitalise(account,"ausstattung","",cost);  // ↳ Führt den Alternativzweig aus
                 break;  // ↳ Verlässt den aktuellen Fall oder die Schleife
             case "Ausrüstung" or "Ausbau":  // ↳ Ergänzt die Deklaration von Fallunterscheidung für account
-                Capitalise(account,"geraet",item switch{"bag"=>"Erntekorb","barrow"=>"Schubkarre","rod"=>"Angel","station"=>"Wetterstation",_=>"Ausrüstung"},cost);  // ↳ Schreibt Korb, Karre, Angel und Wetterstation unter eigenem Namen ins Anlagenbuch.
+                Capitalise(account,"geraet",item switch{"bag"=>"Erntekorb","barrow"=>"Schubkarre","rod"=>"Angel","station"=>"Wetterstation","gauge"=>"Regenmesser",_=>"Ausrüstung"},cost);  // ↳ Schreibt Korb, Karre, Angel, Wetterstation und Regenmesser unter eigenem Namen ins Anlagenbuch.
                 break;  // ↳ Verlässt den aktuellen Fall oder die Schleife
             case "Grundstücke":Capitalise(account,"land","Grundstück",cost);break;  // ↳ Behandelt den Wert "Grundstücke"
             case "Baumschule":  // ↳ Behandelt den Wert "Baumschule"

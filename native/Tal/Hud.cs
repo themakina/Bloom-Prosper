@@ -296,6 +296,7 @@ public partial class Hud:Control  // ↳ Definiert die Klasse Hud mit Control
             case "inbox":Inbox();break;  // ↳ Behandelt den Wert "inbox"
             case "paper":Paper();break;  // ↳ Behandelt den Wert "paper"
             case "sky":SkyPanel();break;  // ↳ Wetterstation mit Talprognose (BP-103.17).
+            case "rain":RainPanel();break;  // ↳ Regenmesser und Regenschatten am Hof (BP-103.14).
             case "station":StationPanel();break;  // ↳ Behandelt den Wert "station"
             case "supply":Supply();break;  // ↳ Behandelt den Wert "supply"
             case "waterplan":WaterTool();break;  // ↳ Behandelt den Wert "waterplan"

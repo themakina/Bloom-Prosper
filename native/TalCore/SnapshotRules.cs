@@ -129,6 +129,8 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
         Require(s.Downpour==null||s.Downpour.Valid(s.Farm.Day,s.Farm.Next),"Gewittergüsse oder Hagelnetze am Hof");  // ↳ Prüft „Gewittergüsse oder Hagelnetze am Hof“
         Require(s.Station==null||s.Station.Valid(s.Farm.Day,s.Farm.Next),"Wetterstation, Talprognose oder Rückschau");  // ↳ Prüft Standort, offene Ansage und Einträge der Wetterstation.
         Require(s.Soil==null||s.Soil.Valid(s.Farm.Day,s.Farm.Next),"Messungen in Saattiefe");  // ↳ Prüft Tag, Uhrzeit, Beet, Tiefe und Werte der Bodenmessungen (BP-103.15).
+        Require(s.Gauges==null||s.Gauges.Valid(s.Farm.Day,s.Farm.Next),"Regenmesser, Plätze oder Ablesungen");  // ↳ Prüft Plätze, Inhalt und Rückschau der Regenmesser (BP-103.14).
+        Require(s.Water.Soaked<=s.Farm.Day,"Regen im Boden");  // ↳ Die Teilgabe aus Regen liegt nicht in der Zukunft.
         ValidatePeople(valley, original, sites);  // ↳ Ruft ValidatePeople auf
         return valley;  // ↳ Liefert valley
     }  // ↳ Ende von Validate

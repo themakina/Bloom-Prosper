@@ -59,6 +59,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             "cook" or "jar"=>!ValidKitchen(j),  // ↳ Für "cook" or "jar" gilt !ValidKitchen(j)
             "dandelion"=>!ValidGardenWork(j),  // ↳ Schnee oder veränderter Bewuchs können die Ernte vor der Ankunft verhindern.
             "soil_probe"=>!ValidGardenWork(j),  // ↳ Ein inzwischen bepflanztes Beet braucht keine Messung mehr.
+            "rain_gauge"=>!ValidGardenWork(j),  // ↳ Ein umgestellter Regenmesser wird am alten Platz nicht mehr abgelesen.
             "snack"=>!ValidBreak(j),  // ↳ Für "snack" gilt !ValidBreak(j)
             _=>j.Tool.StartsWith("fish_",StringComparison.Ordinal)||j.Tool.StartsWith("hen_",StringComparison.Ordinal)&&!ValidPoultry(j)  // ↳ Für _ gilt j.Tool.StartsWith("fish_",StringComparison…
         };  // ↳ Ende von Obsolete
