@@ -135,6 +135,7 @@ public sealed class BloomTicket  // ↳ Definiert die Klasse BloomTicket
     internal readonly BloomHub Owner;  // ↳ Legt Owner vom Typ BloomHub an
     internal readonly string Seal;  // ↳ Legt Seal vom Typ string an
     internal bool DailyReview;  // ↳ Nur die tatsächlich ausgegebene Tagesrückfrage darf einen Kernentscheid abschließen
+    public decimal? PriorUnit {get;internal set;}  // ↳ Nur ein geprüfter Rundenwechsel kennt das unmittelbar vorige Stückgebot.
     internal bool Consumed;  // ↳ Legt Consumed vom Typ bool an
     internal ReplyKind Source=ReplyKind.Native;  // ↳ Initialisiert Source mit ReplyKind.Native
     internal string Proposal;  // ↳ Legt Proposal vom Typ string an
@@ -225,6 +226,8 @@ public sealed partial class BloomHub  // ↳ Definiert die Klasse BloomHub
         var choice=ticket.State.Options.First(a=>a.Id==decision);  // ↳ Initialisiert choice mit ticket.State.Options.First(a=>a.Id=…
         var result=catalog.Find(ticket.Spec.Id)!.Execute(world,ticket.Ask,choice);  // ↳ Initialisiert result mit catalog.Find(ticket.Spec.Id)!.Execute…
         if(result.Ok){  // ↳ Führt den Zweig aus, wenn result.Ok
+            if(ticket.Spec.Id==NeighbourBid.Key&&ticket.PriorUnit is decimal prior&&world.S.Intelligence?.Pending is {} sale)  // ↳ Nur das bestätigte Gespräch besitzt jetzt einen laufenden Auftrag.
+                world.S.Intelligence.Pending=sale with{PriorUnit=prior};  // ↳ Die Basis des Vergleichs mit der Lieferung speichern und niemals als Zahlung werten.
             ticket.Consumed=true;valid.Remove(ticket.Code);  // ↳ Setzt ticket.Consumed auf true
             Record(ticket,choice);  // ↳ Ruft Record auf
         }  // ↳ Ende von Bedingung result.Ok

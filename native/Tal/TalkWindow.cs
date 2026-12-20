@@ -19,6 +19,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     bool staleOffer;  // ↳ Legt staleOffer vom Typ bool an
     IReadOnlyList<PricePart> talkRows=[];  // ↳ Bewahrt nur die geöffnete Rechnung der laufenden Gesprächsrunde.
     internal IReadOnlyList<PricePart> TalkPriceView=>talkRows;  // ↳ Stellt der Bedienprobe die im Fenster verwendeten Centbeträge bereit.
+    internal decimal? ProposedDifference=>talkRows.Count>0&&talk?.PriorUnit is decimal old&&talk.Pick is {} bid?bid.Total-old*talk.Ask.Count:null;  // ↳ Gegenüber dem unmittelbar vorigen Gebot für genau dieselbe Menge.
     void ShowTalkPrice(OptionNote bid,int count){  // ↳ Zeigt die ausgewählte Antwort ohne Zusage oder neue Modellanfrage.
         T("So entsteht das Gebot",647,215,460,24,Ink,false,true);  // ↳ Ordnet die Rechnung dem sichtbaren Gebot zu.
         LinkButton(1120,192,245,46,"Zum Gespräch",()=>talkRows=[]);  // ↳ Behält beim Zurückkehren die Runde und den Eingabeentwurf.
@@ -26,7 +27,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         int y=DrawPriceRows(talkRows,647,294,748,22);  // ↳ Nutzt die gemeinsame Darstellung für Grundpreis, Zuschläge und Mengenanteil.
         T($"Bei Übergabe   ·   {count} × {Euro.Show(bid.Unit)}",653,y+9,518,19,Ink,false,true);  // ↳ Erklärt den gebotenen Stückpreis unabhängig von der noch nicht gesendeten Eingabe.
         T(Euro.Show(bid.Total),1195,y+9,194,19,Green,false,true,true);  // ↳ Übernimmt die Gesamtsumme direkt aus dem geprüften Angebot.
-        T("Du hast noch nichts zugesagt.",653,y+47,728,16,Fade);  // ↳ Verdeutlicht die unverbindliche Ansicht.
+        string comparison=ProposedDifference is decimal change?$"Vorher {Euro.Show(bid.Total-change)} · Unterschied {Cash(change)} · noch keine Zusage":"Du hast noch nichts zugesagt.";  // ↳ Die Differenz ist kein Erlös und keine weitere Preiszeile.
+        T(comparison,653,y+47,728,16,Fade);  // ↳ Der Vergleich verändert die Summe der Preiszeilen nicht.
     }  // ↳ Ende der Gesprächsrechnung.
     internal IReadOnlyList<(int Actor,OptionNote Bid)>? OtherOffers {get;private set;}  // ↳ Nur das geöffnete Vergleichsfenster hält die zusätzlichen Erstgebote.
     void CompareOffers(BloomTicket ticket,IReadOnlyList<(int Actor,OptionNote Bid)> offers){  // ↳ Den laufenden Preis mit echten Erstrunden weiterer Haushalte vergleichen.
