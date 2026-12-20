@@ -1,0 +1,41 @@
+# Freundschaft im Dorf (BP-058.01, BP-058.15 bis BP-058.17). Felder durch | getrennt, Kommentare mit #.
+# Die Namen der Personen stehen im Spielstand und können sich ändern. Texte sprechen deshalb in der ersten Person ohne eigenen Namen.
+# person|Haushalt|Vorstellung im ersten Gespräch|Geburtstag Jahreszeit 0 bis 3|Geburtstag als Vierzehntel der Jahreszeit 1 bis 12|Abneigung (Warenschlüssel, Leerzeichen getrennt)|Grund der Abneigung|Saatgut als Gegengeschenk der Stufe 3|Tipp ab Stufe 2 (wunsch, wetter, haustuer, markt)
+person|2|Ich führe den Gasthof am Dorfplatz.|0|5|lavender sunflower|Schnittblumen gehören für mich nicht in die Küche.|tomato|wunsch
+person|3|Ich mahle drüben in der Mühle.|1|9|jam|Eingemachtes ist mir zu süß.|carrot|wetter
+person|4|Mir gehört das kleine Café.|2|3|onion garlic|Zwiebeln und Knoblauch passen nicht ins Café.|berry|haustuer
+person|5|Ich stehe jeden Morgen am Wochenmarkt.|3|11|carp tench|Fisch hat am Markt seinen eigenen Stand.|sunflower|markt
+# brief|Haushalt|Stufe 1 bis 5|Brief beim Erreichen der Stufe
+brief|2|1|Schön, dass du so oft vorbeischaust. Im Gasthof erzählen die Leute schon von deinem Hof.
+brief|2|2|Du hast ein gutes Gespür für frische Ware. Komm ruhig öfter auf einen Plausch vorbei.
+brief|2|3|Für gute Freunde lege ich in der Küche immer etwas zur Seite. Diesmal ist es für deine Beete.
+brief|2|4|Wenn der Tag lang war, setz dich einen Moment zu mir. Ein Gespräch tut uns beiden gut.
+brief|2|5|Du gehörst inzwischen zum Gasthof wie der Stammtisch. Danke für deine Freundschaft.
+brief|3|1|Die Mühle klappert lauter, wenn du vorbeigehst. Schön, dich kennenzulernen.
+brief|3|2|Wer so früh aufsteht wie du, versteht etwas vom Wetter. Ich sag dir gern, was der Himmel vorhat.
+brief|3|3|Mein Vater hat mir das Säen beigebracht. Ich gebe dir etwas davon weiter.
+brief|3|4|Nach einem Plausch mit dir geht die Arbeit leichter. Dir hoffentlich auch.
+brief|3|5|Eine Freundschaft wie unsere ist mehr wert als ein voller Kornspeicher.
+brief|4|1|Im Café sprechen die Gäste von deinem Hof. Schön, dass wir uns jetzt kennen.
+brief|4|2|Ich verrate dir gern, was meine Gäste mögen. Dann weißt du, was sich an meiner Tür lohnt.
+brief|4|3|Für deine Beete lege ich dir Saat von meinen liebsten Beeren bei. Ich freue mich auf die Ernte.
+brief|4|4|Komm vorbei, wenn du müde bist. Bei mir gibt es immer ein offenes Ohr.
+brief|4|5|Du bist mir ans Herz gewachsen. Ohne dich wäre das Tal nur halb so schön.
+brief|5|1|Am Markt sieht man viele Gesichter. Deins merke ich mir gern.
+brief|5|2|Ich höre am Stand jeden Tag, was die Leute suchen. Frag mich ruhig danach.
+brief|5|3|Ein Händler teilt nicht jede Saat. Dir gebe ich gern etwas ab.
+brief|5|4|Ein Plausch mit dir ist die beste Pause vom Marktgeschrei.
+brief|5|5|Auf dich kann man bauen. Ich bin froh, dass wir Freunde sind.
+# geschichte|Haushalt|Stufe 3 bis 5|Persönliche Zeile im Gespräch ab dieser Stufe
+geschichte|2|3|Den Gasthof hat schon meine Großmutter geführt. Ihre Rezepte koche ich bis heute.
+geschichte|2|4|Wenn der letzte Gast gegangen ist, sitze ich gern noch draußen und schaue in die Sterne.
+geschichte|2|5|Irgendwann koche ich ein Fest für das ganze Tal. Du wärst mein erster Gast.
+geschichte|3|3|Das Mühlrad läuft seit über hundert Jahren. Ich kenne jedes Knarren.
+geschichte|3|4|Früher wollte ich in die Stadt. Heute bin ich froh, dass ich geblieben bin.
+geschichte|3|5|Wenn das Rad im Winter stillsteht, schnitze ich Löffel. Einer ist schon für dich.
+geschichte|4|3|Meine Kuchen backe ich nach Gefühl. Ein Rezept habe ich nie aufgeschrieben.
+geschichte|4|4|Im Frühling stelle ich die ersten Blumen auf die Tische. Dann beginnt für mich das Jahr.
+geschichte|4|5|Wenn ich einmal ein zweites Café eröffne, hängt ein Bild von deinem Hof an der Wand.
+geschichte|5|3|Ich stehe seit zwanzig Jahren am Markt. Das Wetter erkenne ich an den Kunden.
+geschichte|5|4|Am liebsten verkaufe ich Gläser mit Eingemachtem. Die erzählen vom ganzen Jahr.
+geschichte|5|5|Wenn der Markt leer ist, zähle ich nicht das Geld, sondern die guten Gespräche.

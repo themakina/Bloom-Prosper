@@ -81,6 +81,7 @@ if(args.Contains("--frost")){FrostTests.Run();return;}  // ↳ Führt den Zweig 
 if(args.Contains("--heat")){HeatTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--heat")
 if(args.Contains("--downpour")){DownpourTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--downpour")
 if(args.Contains("--wetterstation")){StationTests.Run();return;}  // ↳ Prüft nur Talprognose, Kauf, Umstellen und Rückschau der Wetterstation.
+if(args.Contains("--freundschaft")){FriendTests.Run();return;}  // ↳ Prüft nur Freundschaft, Gespräche, Geschenke und Stufen im Dorf (BP-058).
 if(args.Contains("--start")){StartTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--start")
 if(args.Contains("--handgriffe")){WorldActionTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--handgriffe")
 if(args.Contains("--sound")){SoundTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--sound")
@@ -124,6 +125,7 @@ FrostTests.Run();  // ↳ Ruft FrostTests.Run auf
 HeatTests.Run();  // ↳ Ruft HeatTests.Run auf
 DownpourTests.Run();  // ↳ Ruft DownpourTests.Run auf
 StationTests.Run();  // ↳ Prüft Talprognose und Wetterstation nach den Wetterketten, weil die Station deren Abendtemperatur misst.
+FriendTests.Run();  // ↳ Prüft Freundschaften, Gespräche und Geschenke im Dorf (BP-058).
 GardenTrials.Run();  // ↳ Ruft GardenTrials.Run auf
 ContinuityTests.Run();  // ↳ Ruft ContinuityTests.Run auf
 WayTests.Run();  // ↳ Ruft WayTests.Run auf

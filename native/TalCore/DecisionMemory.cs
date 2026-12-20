@@ -48,7 +48,7 @@ public static class DecisionNames  // ↳ Definiert die Klasse DecisionNames
         DemandPulse.Key=>"Tagesnachfrage",NeighbourSeason.Key=>"Nachbarbetrieb",DispatchPlanner.Key=>"Verkaufstour",  // ↳ Für DemandPulse.Key gilt "Tagesnachfrage"
         SiteOutlook.Key=>"Beetprognose",Reconciliation.Key=>"Aussprache",PlantTriage.Key=>"Pflanzensprechstunde",  // ↳ Für SiteOutlook.Key gilt "Beetprognose"
         SituationAdvice.Key=>"Hofrat",NeighbourBid.Key=>"Verhandlung","dynamics.outing"=>"Dorfleben","botany.route"=>"Pflegeweg",  // ↳ Für SituationAdvice.Key gilt "Hofrat"
-        "botany.nurse"=>"Beetpflege",_=>BloomDirectory.Modules.GetValueOrDefault(action.Split('.')[0])?.Name??action};  // ↳ Für "botany.nurse" gilt "Beetpflege"
+        "botany.nurse"=>"Beetpflege",FriendChat.Key=>"Plaudern",_=>BloomDirectory.Modules.GetValueOrDefault(action.Split('.')[0])?.Name??action};  // ↳ Für "botany.nurse" gilt "Beetpflege", für die Gesprächszeile „Plaudern“
     public static string Kind(string action,string kind)=>action switch{  // ↳ Kind liefert den passenden Fall für action
         DispatchPlanner.Key=>DispatchPlanner.GoalName(kind),SiteOutlook.Key=>SiteOutlook.Name(kind),  // ↳ Für DispatchPlanner.Key gilt DispatchPlanner.GoalName(kind)
         PlantTriage.Key=>PlantTriage.Name(kind),SituationAdvice.Key=>SituationAdvice.Name(kind),_=>kind};  // ↳ Für PlantTriage.Key gilt PlantTriage.Name(kind)
