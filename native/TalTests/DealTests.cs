@@ -65,6 +65,12 @@ static class DealTests  // ↳ Definiert die Klasse DealTests
             var loaded=ReadOutlet(Reload(farm));  // ↳ Rekonstruiert die Vorschau aus der gespeicherten Vereinbarung.
             Check(rows.SequenceEqual(loaded.Pickups)&&(loaded with{Pickups=rows})==plan,"Gleiche Abholvorschau nach Laden");  // ↳ Prüft alle Einzelwerte und Gesamtsummen.
         }  // ↳ Ende der beiden Freigaben.
+        var two=Reload(empty);Good(two.RememberSowing(small,"pea",0));  // ↳ Zwei Erbsen und zwei voneinander getrennte Einzeltermine in der Frischezeit.
+        string buyer=Valley.DealBuyer("pea")!;  // ↳ Verwendet den tatsächlichen Abnehmer der Kultur.
+        Good(two.SignDeal(two.DealQuote("pea",new(1,7){Start=4},quantity:1,buyer:buyer)));  // ↳ Ein Stück am Reifetag.
+        Good(two.SignDeal(two.DealQuote("pea",new(1,7){Start=5},true,quantity:2,buyer:buyer)));  // ↳ Am Folgetag kann nur das zweite Stück angeboten werden.
+        var shared=ReadOutlet(Reload(two));  // ↳ Kein bereits zugeteiltes Stück steht nach dem Laden nochmals zur Verfügung.
+        Check(shared is {Allocated:2,Unsecured:0,Required:3}&&shared.Pickups.Select(p=>p.Planned).SequenceEqual([1,1]),"Zwei Erbsen über zwei Verträge nur einmal verplanen");  // ↳ Die offene Menge gehört genau dem zweiten Termin.
         var gated=Reload(empty);Good(gated.RememberSowing(small,"pea",0));  // ↳ Dieselben zwei Erbsen brauchen bei einer Mindestzahl von drei weitere Ware.
         Good(gated.SignDeal(gated.DealQuote("pea",new(3,1){PartialFrom=3},true)));  // ↳ Alle drei Termine verwenden dieselbe Schwelle.
         var loose=ReadOutlet(Reload(gated));  // ↳ Die Schwelle muss den gespeicherten Saatplan erreichen.
@@ -540,6 +546,14 @@ static class DealTests  // ↳ Definiert die Klasse DealTests
         var both=v.Contracts.ToArray();var rows=both.SelectMany(d=>v.RemainingDealWeeks(d)).OrderBy(r=>r.Day).ToArray();  // ↳ Gemeinsamer Zeitstrahl aus den getrennten Vertragstabellen.
         Check(both.Length==2&&both[0].Buyer=="inn"&&both[1].Buyer=="mill"&&rows.Select(r=>r.Evening.Stock).SequenceEqual([5,3,1,1])&&  // ↳ Bei fehlender Vollmenge bleibt ein Stück für den anderen Abnehmer.
             rows.Select(r=>r.Evening.ExpectedPickup).SequenceEqual([2,2,0,1])&&v.DealPriority().Risk?.Day==4,"Keine Mehrfachnutzung nach Laden");  // ↳ Fünf Stück werden höchstens einmal verbraucht.
+        var surplus=Reload(v);Supply(surplus,k,4,1);  // ↳ Neun Stück stehen vier Lieferungen zu je zwei gegenüber.
+        var offer=surplus.Offer(surplus.Market.Id,k,1,2)!;var risk=surplus.TradeDealRisk(offer);  // ↳ Zwei Stück aus dem Haus lassen die Mühle am letzten Termin zu kurz kommen.
+        Check(offer.Units==2&&risk.Warning.Contains("Tag 5")&&risk.Reduced==1&&surplus.TradeDealRisk(surplus.Offer(surplus.Market.Id,k,1,1)!).Warning=="","Nur ein freies Stück neben den vier Zusagen");  // ↳ Der Markt darf die gleiche Ware nicht zweimal als frei bewerten.
+        string Text(SupplyDeal d)=>System.Text.Json.JsonSerializer.Serialize(d,Data.Json);  // ↳ Bearbeitet nur den zweiten Preisbeleg im gespeicherten Hof.
+        var image=ValleyStore.Encode(v);var later=Reload(v).Contracts.Last();string original=Text(later);  // ↳ Die Zusatzliste enthält die Mühle.
+        later.Next=2;later.Cycle=later.Schedule with{Start=1};later.Rate=later.Rate! with{Cycle=later.Cycle};  // ↳ Beide Verträge wären einzeln plausibel, teilen aber dieselben Abende.
+        try{ValleyStore.Decode(MigrationTests.Edit(image,original,Text(later),"BPTAL02\n"));Check(false,"Doppelt belegter Hausabend geladen");}  // ↳ Die kombinierte Ladeprüfung muss das trotz zweier passender Einzelbelege ablehnen.
+        catch(InvalidDataException e)when(e.Message.Contains("(Liefervertrag)")){}  // ↳ Nur der erwartete Widerspruch am Vertragskalender gilt.
         var duplicate=Reload(v);duplicate.S.FurtherDeals!.Add(duplicate.Deal!);Reject(duplicate);  // ↳ Keine zusätzlichen Termine durch mehrfache Referenzen beim Speichern.
         var changed=Reload(v);changed.S.FurtherDeals![0].Price+=.01m;Reject(changed);Check(!changed.Finish().Ok,"Geänderte zweite Zusage");  // ↳ Auch eine spätere Abholung ist vor Tagesabschluss geschützt.
         Good(v.Finish());v=Reload(v);decimal money=v.F.Money;  // ↳ Noch keine Bewegung vor dem ersten Abholtag.
