@@ -1694,12 +1694,20 @@
       "supplement": [
         "Wetterstation-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "b06dc29d405517f1322aabfbb50aac55d3368db44a5a4763d6d3ba9f2bfffb6b",
+      "results": "c2c0f04dba3c989bac35890ade1c59fa8199e2792baeb59f5d21790ad012bd1b",
+      "supplement": [
+        "Arbeitstoene-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "b06dc29d405517f1322aabfbb50aac55d3368db44a5a4763d6d3ba9f2bfffb6b",
-  "results": "c2c0f04dba3c989bac35890ade1c59fa8199e2792baeb59f5d21790ad012bd1b",
+  "code": "7c0f1bf41dc2ea1c85dd297c9a58b5fb28d7ef842046dd13231396265e25afc7",
+  "results": "ef3900a82f0f0e96bd89aad44fde59b248518f84e0e2e4a993ea2b721610647c",
   "supplement": [
-    "Arbeitstoene-Linux.txt"
+    "Hofuebergabe-Linux.txt"
   ]
 }
