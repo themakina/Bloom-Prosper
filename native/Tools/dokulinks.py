@@ -343,6 +343,8 @@ def main():  # ↳ Definiert die Funktion main
     parser.add_argument("--extern", action="store_true", help="Erreichbarkeit externer Seiten prüfen")  # ↳ Ruft parser.add_argument auf.
     parser.add_argument("--download", action="store_true", help="Aktuelle Windows-ZIP abrufen und SHA-256 prüfen")  # ↳ Ruft parser.add_argument auf.
     args = parser.parse_args()  # ↳ Setzt args auf parser.parse_args()
+    from bestand import explain_failures, show_history_hint  # ↳ Erklärt Abbrüche durch einen flachen Klon oder abweichende Freigabe-Tags.
+    explain_failures()  # ↳ Gilt für Abbrüche der Seitenprüfung, etwa beim Lesen des Archivstands.
     files = markdown_files()  # ↳ Setzt files auf markdown_files()
     errors = [(name, n, msg) for name in sorted(files)  # ↳ Setzt errors auf [(name, n, msg) for name in…
               for n, msg in check_page(ROOT / name, public=name in PAGES)]  # ↳ Steuert die Schleife mit n, msg in check_page(ROOT / name, public=name…
@@ -359,6 +361,7 @@ def main():  # ↳ Definiert die Funktion main
                 failed = True  # ↳ Setzt failed auf True
         except (OSError, ValueError, KeyError, TypeError) as error:  # ↳ Behandelt einen Fehler im vorhergehenden Abschnitt.
             print("GitHub-Veröffentlichungen prüfen ·", error)  # ↳ Gibt "GitHub-Veröffentlichungen prüfen ·", error aus.
+            show_history_hint()  # ↳ Nennt einen flachen Klon oder abweichende Freigabe-Tags als mögliche Ursache.
             failed = True  # ↳ Setzt failed auf True
         for address in external_links():  # ↳ Steuert die Schleife mit address in external_links()
             try:  # ↳ Beginnt einen Abschnitt mit Fehlerbehandlung.
@@ -379,6 +382,7 @@ def main():  # ↳ Definiert die Funktion main
             check_download()  # ↳ Ruft check_download auf.
         except (OSError, ValueError, KeyError, TypeError, subprocess.CalledProcessError) as error:  # ↳ Behandelt einen Fehler im vorhergehenden Abschnitt.
             print("Download prüfen ·", error)  # ↳ Gibt "Download prüfen ·", error aus.
+            show_history_hint()  # ↳ Der Prüfstand wird mit dem Quell-Tag verglichen, ein veralteter Tag zeigt sich hier.
             return 1  # ↳ Liefert 1
     return int(failed)  # ↳ Liefert int(failed)
 

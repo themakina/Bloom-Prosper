@@ -4,7 +4,7 @@ import re  # ↳ Bindet re ein.
 import subprocess  # ↳ Bindet subprocess ein.
 import sys  # ↳ Bindet sys ein.
 
-from bestand import ROOT, git, rev  # ↳ Bindet bestand import ROOT, git, rev ein.
+from bestand import ROOT, git, rev, show_history_hint  # ↳ Bindet bestand import ROOT, git, rev und den Hinweis zur Git-Geschichte ein.
 
 
 def read(path):  # ↳ Definiert die Funktion read
@@ -169,6 +169,7 @@ def main():  # ↳ Definiert die Funktion main
         issues = inspect()  # ↳ Setzt issues auf inspect()
     except (OSError, KeyError, ValueError, TypeError, subprocess.CalledProcessError) as error:  # ↳ Behandelt einen Fehler im vorhergehenden Abschnitt.
         print("Standvergleich unvollständig ·", error, file=sys.stderr)  # ↳ Gibt "Standvergleich unvollständig ·", error… aus.
+        show_history_hint()  # ↳ Nennt einen flachen Klon oder abweichende Freigabe-Tags samt Abhilfe, falls einer davon vorliegt.
         return 2  # ↳ Liefert 2
     return int(args.streng and bool(issues))  # ↳ Liefert int(args.streng and bool(issues))
 
