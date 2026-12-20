@@ -68,7 +68,7 @@ firma.cafe · Abnehmer · Katalogisiert · Datenstruktur vollständig · Simulat
 
 Das Wiesencafé sucht Zutaten für den nächsten Kuchen.
 
-**Siehe auch** [Erdbeere](ware.md#ware.berry) · [Erdbeerkonfitüre](ware.md#ware.jam) · [Hühnerei](ware.md#ware.egg) · [Basilikum](ware.md#ware.basil) · [Schnittlauch](ware.md#ware.chive) · [Feldsalat](ware.md#ware.lambslettuce) · [Petersilie](ware.md#ware.parsley) · [Wassermelone](ware.md#ware.watermelon) · [Kartoffelsalat](ware.md#ware.potsalad) · [Pfefferminze](ware.md#ware.mint) · [Minzsirup](ware.md#ware.mintsyrup) · [Dorfrunde](dienst.md#dienst.runde) · [Apfelgelee](rezept.md#rezept.apfelgelee) · [Quittengelee](rezept.md#rezept.quittengelee)
+**Siehe auch** [Erdbeere](ware.md#ware.berry) · [Erdbeerkonfitüre](ware.md#ware.jam) · [Hühnerei](ware.md#ware.egg) · [Basilikum](ware.md#ware.basil) · [Schnittlauch](ware.md#ware.chive) · [Feldsalat](ware.md#ware.lambslettuce) · [Petersilie](ware.md#ware.parsley) · [Wassermelone](ware.md#ware.watermelon) · [Kartoffelsalat](ware.md#ware.potsalad) · [Pfefferminze](ware.md#ware.mint) · [Minzsirup](ware.md#ware.mintsyrup) · [Radicchio](ware.md#ware.radicchio) · [Dorfrunde](dienst.md#dienst.runde) · [Apfelgelee](rezept.md#rezept.apfelgelee) · [Quittengelee](rezept.md#rezept.quittengelee)
 
 **Belege** [spiel](Quellen.md#spiel)
 
@@ -90,7 +90,7 @@ firma.inn · Abnehmer · Katalogisiert · Datenstruktur vollständig · Simulati
 
 Die Küche im Gasthaus plant ein Abendessen.
 
-**Siehe auch** [Tomate](ware.md#ware.tomato) · [Tomatensoße](ware.md#ware.sauce) · [Kürbis](ware.md#ware.pumpkin) · [Karpfen](ware.md#ware.carp) · [Schleie](ware.md#ware.tench) · [Bete im Glas](ware.md#ware.beetjar) · [Spinat](ware.md#ware.spinach) · [Grünkohl](ware.md#ware.kale) · [Erbse](ware.md#ware.pea) · [Bohnen im Glas](ware.md#ware.beanjar) · [Zucchini](ware.md#ware.zucchini) · [Gurke](ware.md#ware.cucumber) · [Zwiebelconfit](ware.md#ware.onionjar) · [Knoblauch](ware.md#ware.garlic) · [Fenchel](ware.md#ware.fennel) · [Sellerie](ware.md#ware.celery) · [Paprikagewürz](ware.md#ware.paprikaspice) · [Cayenne-Chili](ware.md#ware.chili) · [Aubergine](ware.md#ware.aubergine) · [Lauch](ware.md#ware.leek) · [Pastinake](ware.md#ware.parsnip) · [Dorfrunde](dienst.md#dienst.runde) · [Apfelmus](rezept.md#rezept.apfelmus) · [Pflaumenmus](rezept.md#rezept.pflaumenmus)
+**Siehe auch** [Tomate](ware.md#ware.tomato) · [Tomatensoße](ware.md#ware.sauce) · [Kürbis](ware.md#ware.pumpkin) · [Karpfen](ware.md#ware.carp) · [Schleie](ware.md#ware.tench) · [Bete im Glas](ware.md#ware.beetjar) · [Spinat](ware.md#ware.spinach) · [Grünkohl](ware.md#ware.kale) · [Erbse](ware.md#ware.pea) · [Bohnen im Glas](ware.md#ware.beanjar) · [Zucchini](ware.md#ware.zucchini) · [Gurke](ware.md#ware.cucumber) · [Zwiebelconfit](ware.md#ware.onionjar) · [Knoblauch](ware.md#ware.garlic) · [Fenchel](ware.md#ware.fennel) · [Sellerie](ware.md#ware.celery) · [Paprikagewürz](ware.md#ware.paprikaspice) · [Cayenne-Chili](ware.md#ware.chili) · [Aubergine](ware.md#ware.aubergine) · [Lauch](ware.md#ware.leek) · [Pastinake](ware.md#ware.parsnip) · [Schwarzwurzel](ware.md#ware.scorzonera) · [Dorfrunde](dienst.md#dienst.runde) · [Apfelmus](rezept.md#rezept.apfelmus) · [Pflaumenmus](rezept.md#rezept.pflaumenmus)
 
 **Belege** [spiel](Quellen.md#spiel)
 

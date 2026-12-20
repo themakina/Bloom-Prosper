@@ -557,6 +557,9 @@ auberginebeet31|Tal/PlantForms.cs|Tal/ArtChecks.cs|Auberginespiel|OK BEETDECKUNG
 lauch31|TalCore/Flora/Kulturen.json|TalTests/WinterVegTests.cs|Wintergemuesekern|OK LAUCH UND PASTINAKE ·|Run
 lauchbeet31|Tal/PlantForms.cs|Tal/ArtChecks.cs|Wintergemuesespiel|OK BEETDECKUNG · leek ·|CoverageChecks
 pastinakebeet31|Tal/PlantForms.cs|Tal/ArtChecks.cs|Wintergemuesespiel|OK BEETDECKUNG · parsnip ·|CoverageChecks
+schwarzwurzel31|TalCore/Flora/Kulturen.json|TalTests/ScorzoneraTests.cs|Schwarzwurzelkern|OK SCHWARZWURZEL UND RADICCHIO ·|Run
+schwarzwurzelbeet31|Tal/PlantForms.cs|Tal/ArtChecks.cs|Schwarzwurzelspiel|OK BEETDECKUNG · scorzonera ·|CoverageChecks
+radicchiobeet31|Tal/PlantForms.cs|Tal/ArtChecks.cs|Schwarzwurzelspiel|OK BEETDECKUNG · radicchio ·|CoverageChecks
 landpreis31|TalCore/Valley.cs|TalTests/ExpansionTests.cs|Balancekern|OK Ein Hof ·|Run
 landpreisspiel31|TalCore/Valley.cs|Tal/FarmPlaythrough.cs|Balancespiel|OK LANDPREIS ·|NewFarmChecks
 obstbaum31|TalCore/Orchard.cs|TalTests/ContentTests.cs|Obstkern|OK Obstbäume ·|Run

@@ -811,6 +811,11 @@ LOG.update(Wintergemuesekern="Wintergemuese-Linux", Wintergemuesespiel="Winterge
 PROBE_TYPES.update(Wintergemuesekern="Kern", Wintergemuesespiel="Spiel")  # ↳ Trennt Namen, Klima, Fruchtwechsel und Handel vom Beetbild.
 EVIDENCE.update(Wintergemuesekern="Arten mit Saatgutbeleg, Suche, Grundsaat, Frostgrenze, Fruchtwechsel, Abnehmer, Beetrat, ältere Spielstände und Regalplätze im Linux-Kern", Wintergemuesespiel="Beetdeckung von Lauch und Pastinake im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang beider Prüfarten.
 
+# BP-035.57: Schwarzwurzel und Radicchio. Kern und Beetdeckung stammen aus demselben vollständigen Linux-Lauf.
+LOG.update(Schwarzwurzelkern="Schwarzwurzel-Linux", Schwarzwurzelspiel="Schwarzwurzel-Linux")  # ↳ Beide Belege gehören zum Lauf mit Schwarzwurzel und Radicchio.
+PROBE_TYPES.update(Schwarzwurzelkern="Kern", Schwarzwurzelspiel="Spiel")  # ↳ Trennt Namen, Klima, Fruchtwechsel und Handel vom Beetbild.
+EVIDENCE.update(Schwarzwurzelkern="Arten, Suche, Grundsaat, Frostgrenze, Fruchtwechsel, Abnehmer, Beetrat, ältere Spielstände und Regalplätze im Linux-Kern", Schwarzwurzelspiel="Beetdeckung von Schwarzwurzel und Radicchio im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang beider Prüfarten.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

@@ -1518,7 +1518,8 @@
             "ware.watermelon",
             "ware.potsalad",
             "ware.mint",
-            "ware.mintsyrup"
+            "ware.mintsyrup",
+            "ware.radicchio"
           ],
           "source": "spiel",
           "description": "Das Wiesencafé sucht Zutaten für den nächsten Kuchen.",
@@ -1596,7 +1597,8 @@
             "ware.chili",
             "ware.aubergine",
             "ware.leek",
-            "ware.parsnip"
+            "ware.parsnip",
+            "ware.scorzonera"
           ],
           "source": "spiel",
           "description": "Die Küche im Gasthaus plant ein Abendessen.",
@@ -5065,18 +5067,24 @@
           "id": "FL-178",
           "name": "Schwarzwurzel",
           "section": "Art",
-          "links": [],
+          "links": [
+            "ware.scorzonera"
+          ],
           "source": "flora:vegDE",
-          "description": "Scorzonera hispanica · Asteraceae",
+          "description": "Scorzonera hispanica · Asteraceae · Wintergemüse mit langer schwarzer Wurzel. Verträgt Frost und bleibt bis zur Ernte im Beet. Nicht nach Salat, Sonnenblume oder Radicchio, alle sind Korbblütler.",
           "category": "flora",
-          "visual": "",
+          "visual": "PlantBook · scorzonera",
           "dependencies": [],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
           "evidence": "",
-          "playable": false,
+          "playable": true,
           "key": "FL-178"
         },
         {
@@ -6823,18 +6831,24 @@
           "id": "FL-282",
           "name": "Radicchio",
           "section": "Kulturform",
-          "links": [],
+          "links": [
+            "ware.radicchio"
+          ],
           "source": "flora:gbif5392252,flora:obi2191116305863",
-          "description": "Cichorium intybus · Asteraceae",
+          "description": "Cichorium intybus · Asteraceae · Herbst- und Wintersalat mit festem rotem Kopf. Verträgt Kälte und Halbschatten. Nicht nach Salat, Sonnenblume oder Schwarzwurzel, alle sind Korbblütler.",
           "category": "flora",
-          "visual": "",
+          "visual": "PlantBook · radicchio",
           "dependencies": [],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
           "evidence": "",
-          "playable": false,
+          "playable": true,
           "key": "FL-282"
         },
         {
@@ -12791,6 +12805,56 @@
           "evidence": "",
           "playable": true,
           "key": "parsnip"
+        },
+        {
+          "id": "saat.scorzonera",
+          "name": "Schwarzwurzel · Saatgut",
+          "section": "Saatportion",
+          "links": [
+            "FL-178",
+            "ware.scorzonera"
+          ],
+          "source": "spiel",
+          "description": "7,20 € je Portion. Wintergemüse mit langer schwarzer Wurzel. Verträgt Frost und bleibt bis zur Ernte im Beet. Nicht nach Salat, Sonnenblume oder Radicchio, alle sind Korbblütler.",
+          "category": "saat",
+          "visual": "PlantBook · scorzonera",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "scorzonera"
+        },
+        {
+          "id": "saat.radicchio",
+          "name": "Radicchio · Saatgut",
+          "section": "Saatportion",
+          "links": [
+            "FL-282",
+            "ware.radicchio"
+          ],
+          "source": "spiel",
+          "description": "6,20 € je Portion. Herbst- und Wintersalat mit festem rotem Kopf. Verträgt Kälte und Halbschatten. Nicht nach Salat, Sonnenblume oder Schwarzwurzel, alle sind Korbblütler.",
+          "category": "saat",
+          "visual": "PlantBook · radicchio",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "radicchio"
         }
       ]
     },
@@ -18726,6 +18790,54 @@
           "evidence": "",
           "playable": true,
           "key": "parsnip"
+        },
+        {
+          "id": "ware.scorzonera",
+          "name": "Schwarzwurzel",
+          "section": "Frischware",
+          "links": [
+            "FL-178"
+          ],
+          "source": "spiel",
+          "description": "13,40 € Grundpreis. Wintergemüse mit langer schwarzer Wurzel. Verträgt Frost und bleibt bis zur Ernte im Beet. Nicht nach Salat, Sonnenblume oder Radicchio, alle sind Korbblütler.",
+          "category": "ware",
+          "visual": "Waren · scorzonera",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "scorzonera"
+        },
+        {
+          "id": "ware.radicchio",
+          "name": "Radicchio",
+          "section": "Frischware",
+          "links": [
+            "FL-282"
+          ],
+          "source": "spiel",
+          "description": "10,80 € Grundpreis. Herbst- und Wintersalat mit festem rotem Kopf. Verträgt Kälte und Halbschatten. Nicht nach Salat, Sonnenblume oder Schwarzwurzel, alle sind Korbblütler.",
+          "category": "ware",
+          "visual": "Waren · radicchio",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "radicchio"
         },
         {
           "id": "ware.apfelmus",

@@ -1690,13 +1690,13 @@ Galanthus · Amaryllidaceae · Gattung. Die Referenz beschreibt das Kleine Schne
 <a id="fl-178"></a>
 ## Schwarzwurzel
 
-FL-178 · Art · Katalogisiert
+FL-178 · Art · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
 
-Scorzonera hispanica · Asteraceae
+Scorzonera hispanica · Asteraceae · Wintergemüse mit langer schwarzer Wurzel. Verträgt Frost und bleibt bis zur Ernte im Beet. Nicht nach Salat, Sonnenblume oder Radicchio, alle sind Korbblütler.
 
-**Siehe auch** [Einjährige Riesen](sort.md#sort.einjaehrigeriesen)
+**Siehe auch** [Schwarzwurzel](ware.md#ware.scorzonera) · [Schwarzwurzel · Saatgut](saat.md#saat.scorzonera) · [Einjährige Riesen](sort.md#sort.einjaehrigeriesen)
 
-**Belege** [flora:vegDE](Quellen.md#flora-vegde)
+**Belege** [flora:vegDE](Quellen.md#flora-vegde) · PlantBook · scorzonera
 
 <a id="fl-179"></a>
 ## Seifenrinde
@@ -2619,13 +2619,13 @@ Zea mays · Poaceae · Popcornmais
 <a id="fl-282"></a>
 ## Radicchio
 
-FL-282 · Kulturform · Katalogisiert
+FL-282 · Kulturform · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
 
-Cichorium intybus · Asteraceae
+Cichorium intybus · Asteraceae · Herbst- und Wintersalat mit festem rotem Kopf. Verträgt Kälte und Halbschatten. Nicht nach Salat, Sonnenblume oder Schwarzwurzel, alle sind Korbblütler.
 
-**Siehe auch** [Di Treviso](sort.md#sort.ditreviso)
+**Siehe auch** [Radicchio](ware.md#ware.radicchio) · [Radicchio · Saatgut](saat.md#saat.radicchio) · [Di Treviso](sort.md#sort.ditreviso)
 
-**Belege** [flora:gbif5392252](Quellen.md#flora-gbif5392252) · [flora:obi2191116305863](Quellen.md#flora-obi2191116305863)
+**Belege** [flora:gbif5392252](Quellen.md#flora-gbif5392252) · [flora:obi2191116305863](Quellen.md#flora-obi2191116305863) · PlantBook · radicchio
 
 <a id="fl-283"></a>
 ## Romanasalat

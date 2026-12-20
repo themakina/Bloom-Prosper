@@ -588,3 +588,25 @@ saat.parsnip · Saatportion · Katalogisiert · Datenstruktur vollständig · Si
 **Siehe auch** [Pastinake](flora.md#fl-144) · [Pastinake](ware.md#ware.parsnip)
 
 **Belege** [spiel](Quellen.md#spiel) · PlantBook · parsnip
+
+<a id="saat.scorzonera"></a>
+## Schwarzwurzel · Saatgut
+
+saat.scorzonera · Saatportion · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+7,20 € je Portion. Wintergemüse mit langer schwarzer Wurzel. Verträgt Frost und bleibt bis zur Ernte im Beet. Nicht nach Salat, Sonnenblume oder Radicchio, alle sind Korbblütler.
+
+**Siehe auch** [Schwarzwurzel](flora.md#fl-178) · [Schwarzwurzel](ware.md#ware.scorzonera)
+
+**Belege** [spiel](Quellen.md#spiel) · PlantBook · scorzonera
+
+<a id="saat.radicchio"></a>
+## Radicchio · Saatgut
+
+saat.radicchio · Saatportion · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+6,20 € je Portion. Herbst- und Wintersalat mit festem rotem Kopf. Verträgt Kälte und Halbschatten. Nicht nach Salat, Sonnenblume oder Schwarzwurzel, alle sind Korbblütler.
+
+**Siehe auch** [Radicchio](flora.md#fl-282) · [Radicchio](ware.md#ware.radicchio)
+
+**Belege** [spiel](Quellen.md#spiel) · PlantBook · radicchio

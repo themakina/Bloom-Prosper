@@ -192,6 +192,7 @@
 035 036 032 070 103|Kerntest|native/TalTests|CapsicumTests
 035 036 032 070 103|Kerntest|native/TalTests|AubergineTests
 035 036 032 070 103|Kerntest|native/TalTests|WinterVegTests
+035 036 032 070 103|Kerntest|native/TalTests|ScorzoneraTests
 090 094 111|Kerntest|native/TalTests|ChronicleTests
 090 094 111 038 064 066 115|Kerntest|native/TalTests|ShowTests
 004|Kerntest|native/TalTests|ClockTests

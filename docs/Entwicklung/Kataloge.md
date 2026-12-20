@@ -27,7 +27,7 @@ Die OBI-Suche nach Saatgut enthielt 4.809 unterschiedliche Artikelnummern einsch
 | 76 weitere Katalogkarten | Unter anderem [Werkzeuge](../BloomContent/werk.md), [Baustoffe](../BloomContent/stoff.md), [Infrastruktur](../BloomContent/netz.md), [Pflanzmaterial](../BloomContent/saat.md) und [Mietgeräte](../BloomContent/dienst.md). |
 | Sieben spielbare Werkzeuge | Kosten, Gewicht, Volumen und Wirkung sind eigene Spielwerte. Die ersten 187 und die danach ergänzten zwei Regale behalten ihre Orte. Die fünf weiteren Geräte belegen eine neue Reihe. |
 
-[Zweck aller 339 Ergänzungen und 302 konkrete Anforderungen](Sortiment.md) · 65 Saatgutnamen verweisen im Fachmarkt auf die Grundkultur, drei davon seit BP-035.03 auf die Paprika, zwei seit BP-035.55 auf die Aubergine und je einer seit BP-035.56 auf Lauch und Pastinake. Drei Messkarten führen zu Standortwerten.
+[Zweck aller 339 Ergänzungen und 302 konkrete Anforderungen](Sortiment.md) · 67 Saatgutnamen verweisen im Fachmarkt auf die Grundkultur, drei davon seit BP-035.03 auf die Paprika, zwei seit BP-035.55 auf die Aubergine, je einer seit BP-035.56 auf Lauch und Pastinake und seit BP-035.57 auf Schwarzwurzel und Radicchio. Drei Messkarten führen zu Standortwerten.
 
 **Nächste Schritte** · Für weitere Anbauprofile erst Saatmengen, Wuchs, Wetter, Krankheiten, Ertrag und Absatz samt Altständen prüfen. Für Stegplatten Wärme, Licht und Materialbedarf mit dem Gewächshaus verbinden. Bei Bewässerungssack und Fasspumpe die Wasserbilanz und bei Mietgeräten Hinweg, Kapazität, Kosten, Rückgabe und gleichzeitige Reservierung prüfen. Die [Roadmap](../../ROADMAP.md) behält ihre Prioritäten.
 

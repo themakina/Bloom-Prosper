@@ -765,6 +765,28 @@ ware.parsnip · Frischware · Katalogisiert · Datenstruktur vollständig · Sim
 
 **Belege** [spiel](Quellen.md#spiel) · Waren · parsnip
 
+<a id="ware.scorzonera"></a>
+## Schwarzwurzel
+
+ware.scorzonera · Frischware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+13,40 € Grundpreis. Wintergemüse mit langer schwarzer Wurzel. Verträgt Frost und bleibt bis zur Ernte im Beet. Nicht nach Salat, Sonnenblume oder Radicchio, alle sind Korbblütler.
+
+**Siehe auch** [Schwarzwurzel](flora.md#fl-178) · [Emil](firma.md#firma.inn) · [Schwarzwurzel · Saatgut](saat.md#saat.scorzonera)
+
+**Belege** [spiel](Quellen.md#spiel) · Waren · scorzonera
+
+<a id="ware.radicchio"></a>
+## Radicchio
+
+ware.radicchio · Frischware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+10,80 € Grundpreis. Herbst- und Wintersalat mit festem rotem Kopf. Verträgt Kälte und Halbschatten. Nicht nach Salat, Sonnenblume oder Schwarzwurzel, alle sind Korbblütler.
+
+**Siehe auch** [Radicchio](flora.md#fl-282) · [Mila](firma.md#firma.cafe) · [Radicchio · Saatgut](saat.md#saat.radicchio)
+
+**Belege** [spiel](Quellen.md#spiel) · Waren · radicchio
+
 <a id="ware.apfelmus"></a>
 ## Apfelmus
 
