@@ -785,6 +785,56 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
     }  // ↳ Ende der Gegenproben zur ersten Abholung.
 
     // ---------------------------------------------------------------------------------------------------------------
+    // Imkerei (BP-052.01): Volk kaufen, durchsehen, füttern, abgeben und Honig ernten. Jede Vorschau bleibt ohne Wirkung
+    // und gleich, dieselbe Arbeit auf zwei geladenen Kopien führt zum selben Hof, Volk, Futter und Gläser werden genau
+    // einmal bezahlt, Ware entsteht nur bei der Ernte, und der Bienenstand hat keinen Rückkauf.
+    static void Bees(Probe p)  // ↳ Drei Bienenstände auf dem Vergleichshof.
+    {  // ↳ Beginn von Bees.
+        int notes = p.Notes.Count;  // ↳ Befunde vor diesem Vorgang.
+        var v = Farm();  // ↳ Der gewohnte Prüfhof mit 3.000 €.
+        var ids = new int[3];  // ↳ Stand mit starkem Volk, leerer Stand und Stand mit schwachem Volk.
+        for (int i = 0; i < 3; i++)  // ↳ Drei Stände über den regulären Baubefehl.
+        {  // ↳ Beginn von Schleife.
+            if (!Spot(c => v.Build("hive", c))) throw new InvalidOperationException("Preisschutz · kein Platz für den Bienenstand");  // ↳ Ohne Stand keine Probe.
+            ids[i] = v.S.Sites.Last(x => x.Kind == "hive").Id;  // ↳ Der zuletzt gebaute Stand.
+        }  // ↳ Ende von Schleife.
+        var strong = v.Colony(ids[0])!; strong.Bees = 30000; strong.Stores = 6000; strong.Honey = 3000; strong.Since = v.F.Day;  // ↳ Starkes Volk mit drei Kilo Honig.
+        var weak = v.Colony(ids[2])!; weak.Bees = 12000; weak.Stores = 6000; weak.Since = v.F.Day;  // ↳ Volk ohne erntbaren Honig, bereit für Futter.
+        v.S.Apiary!.Bought = 2; v = Load(Save(v));  // ↳ Zwei gekaufte Völker als gültiger Spielstand.
+        Previewed(p, v, "Imkerei", [  // ↳ Alle Vorschauen am Bienenstand.
+            ("Volk kaufen", x => x.PreviewBees(ids[1], "bee_buy")),  // ↳ Kauf für die leere Beute.
+            ("Durchsicht", x => x.PreviewBees(ids[0], "bee_check")),  // ↳ Durchsicht des starken Volks.
+            ("Honigernte", x => x.PreviewBees(ids[0], "bee_harvest")),  // ↳ Ernte mit Glaskosten.
+            ("Winterfutter", x => x.PreviewBees(ids[2], "bee_feed")),  // ↳ Futter für das schwache Volk.
+            ("Volk abgeben", x => x.PreviewBees(ids[2], "bee_give")),  // ↳ Abgabe ohne Erlös.
+            ("Tracht", x => x.ShownForage()),  // ↳ Anzeige der Tagestracht.
+        ]);  // ↳ Ende der Vorschauen.
+        Reloaded(p, v, "Imkerei", [  // ↳ Dieselben Arbeiten auf geladenen Kopien.
+            ("Volk kaufen", x => x.Beekeeping(ids[1], "bee_buy")),  // ↳ Kauf erst am Stand.
+            ("Durchsicht", x => x.Beekeeping(ids[0], "bee_check")),  // ↳ Durchsicht ohne Kosten.
+            ("Honigernte", x => x.Beekeeping(ids[0], "bee_harvest")),  // ↳ Ernte mit Heimweg.
+            ("Winterfutter", x => x.Beekeeping(ids[2], "bee_feed")),  // ↳ Futter mit Buchung.
+        ]);  // ↳ Ende der Entscheidungen.
+        foreach (var (tool, site) in new[] { ("bee_buy", ids[1]), ("bee_check", ids[0]), ("bee_harvest", ids[0]), ("bee_feed", ids[2]), ("bee_give", ids[2]) })  // ↳ Jede Arbeit auf eigener Kopie.
+        {  // ↳ Beginn von Schleife.
+            var x = Load(Save(v)); decimal cash = x.F.Money; int units = Units(x), honey = x.Colony(site)!.Honey;  // ↳ Kasse, Ware und Honigraum vorher.
+            var quote = x.PreviewBees(site, tool);  // ↳ Angebot der Vorschau.
+            p.Bought++;  // ↳ Zählt den geprüften Kaufweg.
+            if (!quote.Ok || !x.Beekeeping(site, tool).Ok) { p.Note("P0 Imkerei lehnt eine gültige Arbeit ab", $"{tool} · {quote.Problem}"); continue; }  // ↳ Jede Arbeit ist hier zulässig.
+            Drain(x);  // ↳ Arbeit und Heimweg abschließen.
+            if (x.F.Money != cash - quote.Cost) p.Note("P0 Imkerei bucht nicht genau den Vorschaubetrag", $"{tool} · {cash} € − {quote.Cost} € ≠ {x.F.Money} €");  // ↳ Genau einmal bezahlt.
+            int made = tool == "bee_harvest" ? quote.Units + quote.Plates : 0;  // ↳ Nur die Ernte bringt Ware.
+            if (Units(x) != units + made) p.Note("P0 Imkerei vermehrt oder verliert Ware", $"{tool} · {units} + {made} ≠ {Units(x)}");  // ↳ Ware genau aus der Ernte.
+            if (tool == "bee_harvest" && x.Colony(site)!.Honey != honey - quote.Units * Apiary.JarGrams) p.Note("P0 Honigernte entnimmt eine andere Menge", $"{honey} g − {quote.Units} Gläser ≠ {x.Colony(site)!.Honey} g");  // ↳ Jedes Glas leert genau 250 g aus dem Honigraum.
+            if (Consistent(x) is { Length: > 0 } broken) p.Note("P0 Ware nach der Imkerei ohne eindeutige Charge", $"{tool} · {broken}");  // ↳ Chargen und Lager stimmen.
+        }  // ↳ Ende von Schleife.
+        p.Bought++;  // ↳ Zählt den Rückkaufweg.
+        if (v.Buyback(ids[1]).Ok) p.Note("P0 Bienenstand hat einen Rückkauf", "leerer Stand");  // ↳ Der Stand bringt beim Abbau kein Geld.
+        if (p.Notes.Count == notes)  // ↳ Nur ohne neuen Befund melden.
+            Console.WriteLine("OK IMKEREI IM PREISSCHUTZ · 6 Vorschauen ohne Wirkung, 4 Arbeiten nach Laden gleich, Volk, Futter und Gläser genau einmal bezahlt, Ware nur aus der Ernte, kein Rückkauf des Stands");  // ↳ Eigener Nachweis im Preisschutzlauf.
+    }  // ↳ Ende von Bees.
+
+    // ---------------------------------------------------------------------------------------------------------------
     // Für den vollen Kernlauf: alle Proben auf drei Höfen, dazu alle Gegenproben. Scheitert an jedem Befund P0 bis P2.
     public static void Check(bool verbose = false)  // ↳ Führt alle zehn Vorgänge und ihre Gegenproben aus.
     {  // ↳ Beginn von Check.
@@ -811,6 +861,7 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
             Step(where + " Reservierung", () => Reserved(p, Farm(seed, apples: 5, day: day), where));  // ↳ Reserviert die gesamte Apfelmenge eines eigenen Prüfhofs.
             if (day > 1) Step(where + " Rückverkauf", () => Salvaged(p, v, where));  // ↳ Führt die Eigenbauten am günstigsten Angebotstag aus.
         }  // ↳ Ende von Schleife.
+        Step("Imkerei", () => Bees(p));  // ↳ Prüft Vorschau, Laden und Buchung am Bienenstand (BP-052.01).
         Step("Mengenrabatt", () => Bulk(p, Farm()));  // ↳ Prüft die Preisstaffeln über alle zulässigen Nachlässe.
         Step("Erster Abholtermin", FirstPickup);  // ↳ Auch beim gesonderten Preisschutzlauf den vereinbarten ersten Abend prüfen.
         var findings = p.Notes.Concat(PreviewCases()).Concat(ReloadCases()).Concat(HaggleCases()).Concat(SplitCases())  // ↳ Verbindet die Beobachtungen mit den gezielten Fehlerproben.

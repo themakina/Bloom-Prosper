@@ -81,7 +81,7 @@ public readonly record struct BeeForage(int Valley,int Meadow,int Beds,int Bloss
 }  // ↳ Ende von BeeForage
 
 // Vorschau einer Arbeit an der Beute mit Kosten, Menge und Güte.
-public sealed record HiveQuote(TaskOrder Order,decimal Cost,int Units,int Grade,string Problem)  // ↳ Dieselbe Rechnung gilt bei Planung und Ankunft.
+public sealed record HiveQuote(TaskOrder Order,decimal Cost,int Units,int Plates,int Grade,string Problem)  // ↳ Dieselbe Rechnung gilt bei Planung und Ankunft, Plates zählt die Wachsplatten einer Ernte.
 {  // ↳ Beginn von HiveQuote
     public bool Ok=>Problem=="";  // ↳ Ohne Hinderungsgrund kann die Arbeit vorgemerkt werden.
 }  // ↳ Ende von HiveQuote
@@ -137,28 +137,34 @@ public sealed partial class Valley  // ↳ Imkerei als Teil des Tals.
         return Math.Min(6,points);  // ↳ Höchstens sechs Punkte aus der Imkerei.
     }  // ↳ Ende von HiveVisits
 
-    // Höchstmenge einer Ernte: ganze Gläser aus dem Honigraum, begrenzt durch Korb und Lager.
-    public int HarvestJars(Colony h)=>Math.Max(0,Math.Min(Math.Min(h.Honey/Apiary.JarGrams,Apiary.MaxHarvest),Math.Min(LoadLimit,Capacity-Stock)));  // ↳ Kein Glas ohne Platz.
+    // Ladung einer Ernte. Volle Wachsplatten aus dem Wachsrest früherer Ernten bekommen zuerst einen Platz, ein Platz
+    // bleibt immer für Honig. Der Rest sind ganze Gläser aus dem Honigraum, begrenzt durch Korb und Lager.
+    public (int Jars,int Plates) HarvestLoad(Colony h){  // ↳ Gläser und Platten, die heute in Korb und Lager passen.
+        int room=Math.Max(0,Math.Min(LoadLimit,Capacity-Stock));  // ↳ Freie Plätze in Korb und Lager.
+        int plates=Math.Min(Math.Min((S.Apiary?.Wax??0)/Apiary.PlateGrams,Apiary.MaxPlates),Math.Max(0,room-1));  // ↳ Fertige Platten, höchstens sechs, ohne den letzten Platz.
+        int jars=Math.Max(0,Math.Min(Math.Min(h.Honey/Apiary.JarGrams,Apiary.MaxHarvest),room-plates));  // ↳ Ganze Gläser im übrigen Platz.
+        return (jars,jars>0?plates:0);  // ↳ Ohne Honigernte keine Platte.
+    }  // ↳ Ende von HarvestLoad
 
     public HiveQuote PreviewBees(int site,string tool){  // ↳ Prüft eine Arbeit an der Beute ohne sie vorzumerken.
         var b=By(site);  // ↳ Der gewählte Bienenstand.
         var order=new TaskOrder(tool,b?.Door??default,site);  // ↳ Ein Auftrag ohne Ware und Menge, die Menge folgt bei Ankunft.
         if(b is not {Kind:"hive",Owner:0}||Colony(site) is not {} h||!Apiary.Job(tool))  // ↳ Nur eigene Bienenstände.
-            return new(order,0,0,0,"Wähle einen eigenen Bienenstand.");  // ↳ Ohne Stand keine Arbeit.
-        var (cost,units,grade)=BeeTerms(tool,h);  // ↳ Kosten, Menge und Güte wie bei Ankunft.
+            return new(order,0,0,0,0,"Wähle einen eigenen Bienenstand.");  // ↳ Ohne Stand keine Arbeit.
+        var (cost,units,plates,grade)=BeeTerms(tool,h);  // ↳ Kosten, Menge, Platten und Güte wie bei Ankunft.
         string problem=BeeProblem(tool,h,cost,true);  // ↳ Grund gegen die Arbeit oder leer.
         if(problem==""&&Player.Jobs.Count!=0)problem="Erst die laufende Arbeit abschließen.";  // ↳ Die Beute wird allein besucht.
         if(problem==""&&F.Minutes+Length(order)*ClockRate>=1440)problem="Zu wenig Zeit vor Mitternacht.";  // ↳ Die Arbeit endet vor dem Tageswechsel.
-        return new(order,cost,units,grade,problem);  // ↳ Vorschau für Fenster und Handgriffe.
+        return new(order,cost,units,plates,grade,problem);  // ↳ Vorschau für Fenster und Handgriffe.
     }  // ↳ Ende von PreviewBees
 
     // Kosten, Menge und Güte einer Arbeit. Gläser zahlt die Ernte, Futter und Ableger die jeweilige Arbeit.
-    (decimal Cost,int Units,int Grade) BeeTerms(string tool,Colony h){  // ↳ Gemeinsame Rechnung für Vorschau und Ankunft.
-        if(tool=="bee_buy")return (Apiary.ColonyPrice,1,0);  // ↳ Ein Ableger.
-        if(tool=="bee_feed")return (Apiary.FeedPrice,Apiary.FeedGrams,0);  // ↳ Eine Futtergabe in Gramm.
-        if(tool!="bee_harvest")return (0,0,0);  // ↳ Durchsicht und Abgabe kosten nichts.
-        int jars=HarvestJars(h);  // ↳ Ganze Gläser mit Platz in Korb und Lager.
-        return (jars*JarPrice,jars,Apiary.Ripe(h,F.Day)?2:1);  // ↳ Nach einer Durchsicht beste Güte.
+    (decimal Cost,int Units,int Plates,int Grade) BeeTerms(string tool,Colony h){  // ↳ Gemeinsame Rechnung für Vorschau und Ankunft.
+        if(tool=="bee_buy")return (Apiary.ColonyPrice,1,0,0);  // ↳ Ein Ableger.
+        if(tool=="bee_feed")return (Apiary.FeedPrice,Apiary.FeedGrams,0,0);  // ↳ Eine Futtergabe in Gramm.
+        if(tool!="bee_harvest")return (0,0,0,0);  // ↳ Durchsicht und Abgabe kosten nichts.
+        var (jars,plates)=HarvestLoad(h);  // ↳ Ganze Gläser und fertige Platten mit Platz in Korb und Lager.
+        return (jars*JarPrice,jars,plates,Apiary.Ripe(h,F.Day)?2:1);  // ↳ Nur Gläser kosten Geld, nach einer Durchsicht beste Güte.
     }  // ↳ Ende von BeeTerms
 
     string BeeProblem(string tool,Colony h,decimal cost,bool checkout){  // ↳ Grund gegen eine Arbeit oder leer.
@@ -176,7 +182,7 @@ public sealed partial class Valley  // ↳ Imkerei als Teil des Tals.
                 if(h.Empty)return "Die Beute ist leer.";  // ↳ Ohne Volk kein Honig.
                 if(F.Season==3)return "Im Winter bleibt der Honig beim Volk.";  // ↳ Keine Ernte in der Winterruhe.
                 if(h.Honey<Apiary.MinHarvest)return $"Erst ab {Apiary.MinHarvest/1000} kg im Honigraum ernten.";  // ↳ Mindestens vier Gläser.
-                if(HarvestJars(h)==0)return LoadLimit<1?"Der Korb ist voll.":"Im Lager ist kein Platz frei.";  // ↳ Ohne Platz bleibt der Honig in der Beute.
+                if(checkout&&HarvestLoad(h).Jars==0)return LoadLimit<1?"Der Korb ist voll.":"Im Lager ist kein Platz frei.";  // ↳ Ohne Platz bleibt der Honig in der Beute. Gespeicherte Aufträge prüfen den Platz erst am Stand, denn Angestellte füllen das Lager unterwegs.
                 break;  // ↳ Weiter mit der Kasse.
             case "bee_feed":  // ↳ Futter geben.
                 if(h.Empty)return "Die Beute ist leer.";  // ↳ Ohne Volk kein Futter.
@@ -212,7 +218,7 @@ public sealed partial class Valley  // ↳ Imkerei als Teil des Tals.
     internal Result DoBees(Agent actor,TaskOrder j){  // ↳ Führt die Arbeit am Bienenstand aus.
         if(actor!=Player||Player.At!=j.Goal||!ValidBeeWork(j))return No("Die Arbeit am Bienenstand ist nicht mehr möglich.");  // ↳ Nur die Spielfigur am Stand.
         var a=S.Apiary!;var h=Colony(j.Id)!;  // ↳ Imkerei und Volk.
-        var (cost,units,grade)=BeeTerms(j.Tool,h);  // ↳ Rechnung bei Ankunft.
+        var (cost,units,plates,grade)=BeeTerms(j.Tool,h);  // ↳ Rechnung bei Ankunft.
         string problem=BeeProblem(j.Tool,h,cost,true);  // ↳ Jetzt auch mit Kasse.
         if(problem!="")return No(problem);  // ↳ Ohne Buchung abbrechen.
         switch(j.Tool){  // ↳ Je Arbeit die Wirkung.
@@ -236,9 +242,8 @@ public sealed partial class Valley  // ↳ Imkerei als Teil des Tals.
                 Pay("Imkereibedarf",cost,"pack.klein",units);  // ↳ Gläser mit Deckel für die Ernte.
                 h.Honey-=units*Apiary.JarGrams;  // ↳ Nur der Inhalt der vollen Gläser verlässt den Honigraum.
                 HiveLot("honig",grade,units,j.Id);a.Jars+=units;  // ↳ Eine Charge mit Herkunft vom Bienenstand.
-                a.Wax=Math.Min(Apiary.WaxLimit,a.Wax+units*Apiary.JarGrams*Apiary.WaxPerKilo/1000);  // ↳ Entdeckelungswachs fällt beim Schleudern an, der Wachsklotz fasst höchstens 50 kg.
-                int plates=Math.Min(Math.Min(a.Wax/Apiary.PlateGrams,Apiary.MaxPlates),Math.Min(LoadLimit-units,Capacity-Stock));  // ↳ Nur volle Platten mit Platz.
-                if(plates>0){HiveLot("wachs",1,plates,j.Id);a.Wax-=plates*Apiary.PlateGrams;a.Plates+=plates;}  // ↳ Wachs ist eine eigene Ware, kein Teil des Honigs.
+                if(plates>0){HiveLot("wachs",1,plates,j.Id);a.Wax-=plates*Apiary.PlateGrams;a.Plates+=plates;}  // ↳ Platten aus dem Wachsrest früherer Ernten, eine eigene Ware und kein Teil des Honigs.
+                a.Wax=Math.Min(Apiary.WaxLimit,a.Wax+units*Apiary.JarGrams*Apiary.WaxPerKilo/1000);  // ↳ Das Entdeckelungswachs dieser Ernte gehört zur nächsten Platte, der Wachsklotz fasst höchstens 50 kg.
                 Revision++;  // ↳ Fenster und Lager aktualisieren.
                 return Yes($"{units} Gläser {Content.Goods["honig"].Name}"+(plates>0?$" und {plates} × {Content.Goods["wachs"].Name}":"")+  // ↳ Rückmeldung zur Ernte.
                     $"   ·   Güte {Content.Quality[grade]}   ·   −{Euro.Show(cost)}");  // ↳ Mit Güte und Glaskosten.

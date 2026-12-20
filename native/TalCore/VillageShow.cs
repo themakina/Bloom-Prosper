@@ -98,7 +98,7 @@ public static class ShowBook  // ↳ Definiert die Klasse ShowBook
         new("frucht","Fruchtgemüse und Hülsen",["tomato","pumpkin","zucchini","pea","bean","cucumber","broadbean"]),  // ↳ Ergänzt das Feld Classes
         new("kraut","Kräuter und Blüten",["lavender","sunflower","basil","chive","parsley","mint"]),  // ↳ Ergänzt das Feld Classes
         new("obst","Obst und Beeren",["apple","berry","watermelon","quince","plum","apricot","peach","pomegranate"]),  // ↳ Ergänzt das Feld Classes
-        new("tier","Stall und Teich",["egg","carp","tench"]),  // ↳ Ergänzt das Feld Classes
+        new("tier","Stall, Teich und Bienen",["egg","carp","tench","honig","wachs"]),  // ↳ Eier, Fische sowie Honig und Wachs vom Bienenstand teilen sich eine Klasse.
         new("glas","Eingemachtes",Valley.Content.Goods.Keys.Where(Valley.Content.Recipe).ToArray())  // ↳ Ergänzt das Feld Classes
     ];  // ↳ Ergänzt das Feld Classes
     static readonly Dictionary<string,ShowClass> byKey=Classes.ToDictionary(c=>c.Key);  // ↳ Initialisiert byKey mit Classes.ToDictionary(c=>c.Key)
