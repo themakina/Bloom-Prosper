@@ -30,6 +30,8 @@ public partial class Main  // ↳ Definiert die Klasse Main
             beds.Add(V.At(c)!.Id);  // ↳ Ergänzt V.At(c)!.Id in beds
         }  // ↳ Ende von Zählschleife
         Must(beds.Count==2,"Zwei Beete");  // ↳ Prüft „Zwei Beete“
+        Must(V.SetChainRules(3,3,3).Ok,"Wetterstufen vorbereiten");  // ↳ Die Gegenprobe nutzt vier wirksame Ereignisarten.
+        var history=V.History(V.F.Find(beds[1])!)!;history.Hail=1;history.Frost=3;history.Rot=6;history.Thirst=6;  // ↳ Nur das zweite Beet enthält überlagerte Schäden.
         Ui.OpenCauses();yield return 0;yield return 0;  // ↳ Ruft Ui.OpenCauses auf
         var list=V.CropCauses();  // ↳ Initialisiert list mit V.CropCauses()
         Must(list.Count==2&&Ui.HasAction($"Ursachen Beet {beds[0]}")&&Ui.HasAction($"Ursachen Beet {beds[1]}"),"Beide Beete in der Liste");  // ↳ Prüft „Beide Beete in der Liste“
@@ -38,6 +40,15 @@ public partial class Main  // ↳ Definiert die Klasse Main
             Must(c.Grade==V.Game.Grade(t)&&c.Units==V.Game.HarvestUnits(t)&&c.GradeSum==c.Grade&&c.UnitSum==c.Units,$"Beet {c.Bed} wie im Kern");  // ↳ Prüft c.Grade==V.Game.Grade(t)&&c…
         }  // ↳ Ende von Schleife über list
         regions+=Ui.AuditPremium();  // ↳ Ergänzt regions um Ui.AuditPremium()
+        int scale=Desk.Text;Desk.Text=120;var before=ValleyStore.Encode(V);  // ↳ Auch bei großer Schrift müssen beide Wechsel erreichbar sein.
+        Hit($"Ursachen Beet {beds[1]}");yield return 0;yield return 0;  // ↳ Die Summenseite des betroffenen Beets wählen.
+        Hit("Ursachen Wetter");yield return 0;yield return 0;  // ↳ Über die echte Schaltfläche die Einzelwirkungen öffnen.
+        Must(Ui.ShownWeather is {Weather.Count:4,WeatherGrade:-1,WeatherLoss:3} shown&&shown.Bed==beds[1]&&shown.Weather.Any(w=>w.Label=="Hagel"&&w.Count==1),"Hagel und drei Nachtfolgen am gewählten Beet");  // ↳ Keine doppelte Anrechnung beim gemeinsamen Auftreten.
+        regions+=Ui.AuditPremium();Hit("Ursachen Wetter");yield return 0;yield return 0;  // ↳ Dieselbe Fläche führt zur Rechnung zurück.
+        Must(Ui.ShownWeather==null&&Ui.HasAction("Ursachen Wetter"),"Zurück zur Rechnung desselben Beets");  // ↳ Keine Auswahländerung durch den Seitenwechsel.
+        Hit("Ursachen Wetter");yield return 0;Hit($"Ursachen Beet {beds[0]}");yield return 0;yield return 0;  // ↳ Direkt aus den Details ein anderes Beet öffnen.
+        Must(Ui.ShownWeather==null&&!Ui.HasAction("Ursachen Wetter")&&before.SequenceEqual(ValleyStore.Encode(V)),"Kein alter Beleg am gesunden Beet und keine Hofänderung");  // ↳ Nur das betroffene Beet darf die Detailseite anbieten.
+        Desk.Text=scale;GD.Print("OK WETTERBILANZ · Hofbuch bei 120 % Schrift · vier Einzelbelege, einmaliger Abzug, Rechnung und Beetwechsel ohne Buchung");  // ↳ Die folgende Probe verwendet wieder die bisherige Schriftgröße.
         Hit($"Ursachen Beet {list[^1].Bed}");yield return 0;  // ↳ Ruft Hit auf
         regions+=Ui.AuditPremium();  // ↳ Ergänzt regions um Ui.AuditPremium()
         Hit("Ursachen Pflanzenverlauf");yield return 0;  // ↳ Löst „Ursachen Pflanzenverlauf“ im Test aus
