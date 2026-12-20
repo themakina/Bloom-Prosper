@@ -84,6 +84,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Open("options");yield return 0;Hit("Bloom Intelligence");yield return 0;Hit("Tagesplanung");yield return 0;  // ↳ Nur eine ausdrückliche Neuplanung darf anfragen.
         Hit("Dorfleben planen");yield return 0;for(int i=0;i<250&&Ui.SuggestionPending;i++){OS.DelayMsec(1);yield return 0;}  // ↳ Die geprüfte neue Wahl abwarten.
         Must(service.Calls==1&&Ui.Proposal?.Selected=="shelter"&&V.DayPlan?.Focus==selected,"Neuplanung vor Bestätigung unverbindlich");  // ↳ Das bisherige Ziel bleibt bis zur Zustimmung bestehen.
+        for(int frame=0;frame<4&&!Ui.HasAction("Tagesplan übernehmen");frame++)yield return 0;  // ↳ Erst der nächste Bildaufbau nach der asynchronen Auswahl gibt die echte Bestätigung frei.
         Hit("Tagesplan übernehmen");yield return 0;Must(V.DayPlan?.Focus=="shelter"&&selected!="shelter"&&!V.Busy,"Neue Dorfplanung auf Wunsch");  // ↳ Das andere Ziel darf die eigene Wahl jetzt ersetzen.
         Open("");Ui.EndProbe();yield return 0;  // ↳ Den lokalen Prüfdienst vom Folgetest trennen.
         GD.Print("OK DORFZIEL · Leserecht, Tagesfreigabe, eigene Bestätigung vor Laden, kein automatischer Zweitversuch, erneute Wahl mit Prüfdienst");  // ↳ Die Bedienprobe benötigt kein Modellpaket.
