@@ -22,21 +22,34 @@ foreach ($case in @(@(7.8, 'Klein'), @(11.9, 'Klein'), @(12, 'Gemma4'), @(15.7, 
     $profil, $text = Pick 'Auto' $case[0]  # ↳ Ergänzt Pick um $profil, $text = Pick 'Auto'…
     Must ($profil -eq $case[1] -and $text -like "Profil $($case[1]):*") "Auto bei $($case[0]) GiB ergibt $profil"  # ↳ Ergänzt Pick um Must ($profil -eq $case[1] -and…
 }  # ↳ Ende von Pick
-$profil, $text = Pick 'Gemma4' 15.7  # ↳ Ergänzt Pick um $profil, $text = Pick 'Gemma4' 15.7
+foreach ($case in @(@((12GB-1),'Klein',12287),@(12GB,'Gemma4',12288),@((44GB-1),'Gemma4',45055),@(44GB,'Qwen4',45056))) {  # ↳ Unterkante und ein Byte weniger gegenüberstellen.
+    $profil,$text=Select-Profil 'Auto' $case[0] 'CPU' $false  # ↳ Die reale Auswahl ohne Starter und Download aufrufen.
+    Must ($profil -eq $case[1] -and $text -like "*$($case[2]) MiB erkannt*") "Falsche Speicheranzeige bei $($case[0]) Byte"  # ↳ Der Text darf die Sperre nicht durch Aufrunden verschleiern.
+}  # ↳ Beide Schwellwerte sind getrennt geprüft.
+foreach ($case in @(@((12GB-1),'Klein'),@(12GB,'Gemma4'),@((44GB-1),'Gemma4'))) {  # ↳ Auch kleine Maschinen sollen direkt ein wählbares Profil erhalten.
+    $stopped=$null  # ↳ Die letzte Sperre nicht weiterverwenden.
+    try { $null=Select-Profil 'Qwen4' $case[0] 'CPU' $false } catch { $stopped=$_.Exception.Message }  # ↳ Den manuellen CPU-Start ohne Übersteuerung prüfen.
+    Must ($stopped -like "*-Profil $($case[1]) *") "Unpassende Ausweichwahl bei $($case[0]) Byte"  # ↳ Das nächstkleinere zulässige Profil muss genannt sein.
+    $profil,$text=Select-Profil $case[1] $case[0] 'CPU' $false  # ↳ Bei identischem Speicher die empfohlene Alternative prüfen.
+    Must ($profil -eq $case[1]) 'Alternative blockiert'  # ↳ Keine zweite Sperre hinter dem Hinweis zulassen.
+}  # ↳ Es werden nur Auswahlregeln geprüft.
+$profil,$text=Pick 'Auto' 0  # ↳ Die bisherige Wahl bei unbekanntem Speicher beibehalten.
+Must ($profil -eq 'Gemma4' -and $text -like '*unbekannt*kleinste Paket*' -and $text -notlike '*jeden Rechner*') 'Unbelegte Größenempfehlung'  # ↳ Keine garantierte Eignung vorspiegeln.
+$profil, $text = Pick 'Gemma4' 15.7  # ↳ Die explizite Wahl oberhalb der Grenze prüfen.
 Must ($profil -eq 'Gemma4') 'Gemma4 von Hand'  # ↳ Ergänzt Pick um Must ($profil -eq 'Gemma4') 'Gemma4…
 $stopped = $null  # ↳ Setzt $stopped auf $null
 try { $null = Pick 'Qwen4' 15.7 } catch { $stopped = $_.Exception.Message }  # ↳ Beginnt einen Abschnitt mit Fehlerbehandlung.
-Must ($stopped -like '*dieser hat 16 GB*-Profil Gemma4*-Trotzdem*') "Qwen4 auf 16 GB im CPU-Betrieb hält nicht an: $stopped"  # ↳ Ergänzt Pick um Must ($stopped -like '*dieser hat…
+Must ($stopped -like '*44 GiB*48 GB*16076 MiB*-Profil Gemma4*-Trotzdem*') "CPU-Grenze für Qwen4 fehlt: $stopped"  # ↳ Gemeldete MiB und empfohlene Rechnergröße getrennt prüfen.
 $profil, $text = Pick 'Qwen4' 15.7 'CPU' $true  # ↳ Ergänzt Pick um $profil, $text = Pick 'Qwen4' 15.7…
 Must ($profil -eq 'Qwen4' -and $text -like '*Start erzwungen.') 'Qwen4 mit -Trotzdem'  # ↳ Ergänzt Pick um Must ($profil -eq 'Qwen4' -and…
 $profil, $text = Pick 'Qwen4' 31.8 'Hybrid'  # ↳ Ergänzt Pick um $profil, $text = Pick 'Qwen4' 31.8…
 Must ($profil -eq 'Qwen4' -and $text -like '*Hybrid*Grafikspeicher*') 'Qwen4 im Hybridbetrieb mit Hinweis'  # ↳ Ergänzt Pick um Must ($profil -eq 'Qwen4' -and…
 $profil, $text = Pick 'Qwen4' 0  # ↳ Ergänzt Pick um $profil, $text = Pick 'Qwen4' 0
 Must ($profil -eq 'Qwen4' -and $text -eq 'Profil Qwen4') 'Qwen4 bei unbekanntem Speicher'  # ↳ Ergänzt Pick um Must ($profil -eq 'Qwen4' -and…
-# Gemma 4 12B on 8 GB behaves like Qwen4 on 16 GB. The small model fits every machine.
+# Das kleine Profil hat keine feste Startsperre.  # ↳ Die Geräteprobe bleibt zur Beurteilung nötig.
 $stopped = $null  # ↳ Setzt $stopped auf $null
 try { $null = Pick 'Gemma4' 7.8 } catch { $stopped = $_.Exception.Message }  # ↳ Beginnt einen Abschnitt mit Fehlerbehandlung.
-Must ($stopped -like '*Gemma 4 12B*16 GB*dieser hat 8 GB*-Profil Klein*-Trotzdem*') "Gemma4 auf 8 GB im CPU-Betrieb hält nicht an: $stopped"  # ↳ Ergänzt Pick um Must ($stopped -like '*Gemma 4…
+Must ($stopped -like '*Gemma 4 12B*12 GiB*16 GB*7987 MiB*-Profil Klein*-Trotzdem*') "CPU-Grenze für Gemma4 fehlt: $stopped"  # ↳ Kein Aufrunden auf acht GiB.
 $profil, $text = Pick 'Gemma4' 7.8 'CPU' $true  # ↳ Ergänzt Pick um $profil, $text = Pick 'Gemma4' 7.8…
 Must ($profil -eq 'Gemma4' -and $text -like '*Start erzwungen.') 'Gemma4 mit -Trotzdem'  # ↳ Ergänzt Pick um Must ($profil -eq 'Gemma4' -and…
 $profil, $text = Pick 'Gemma4' 7.8 'GPU'  # ↳ Ergänzt Pick um $profil, $text = Pick 'Gemma4' 7.8…
@@ -131,5 +144,6 @@ function Test-Archiv([string]$Ordner) {  # ↳ Prüft Download und Wiederverwend
 Test-Archiv $folder  # ↳ Ausgaben und Übertragung ausschließlich mit Attrappe testen
 Write-Output 'OK MODELLPAKET · Internethinweis vor Abruf, Unterbrechung, Fortsetzung, fertige Teildatei ohne Netz, Sitzung getrennt'  # ↳ Zusätzlicher eigener Prüfnachweis
 Write-Output 'OK MODELLARCHIV · Fehlerhafte Übertragung und veränderte lokale Datei abgewiesen, gültige Datei auch offline angenommen'  # ↳ Meldet den Umfang der netzlosen Probe.
-$gb = [math]::Round($ram / 1GB)  # ↳ Setzt $gb auf [math]::Round($ram / 1GB)
-Write-Output "OK STARTPROFIL · Auto wählt Klein unter 12 GiB, Gemma4 bei 16 und 32 GB und bei unbekanntem Speicher, Qwen4 ab 48 GB · Qwen4 auf 16 GB und Gemma4 auf 8 GB halten im CPU-Betrieb vor jedem Download an und starten nur mit -Trotzdem, im Hybrid- und GPU-Betrieb mit Hinweis · Klein auf jedem Rechner · dieser Rechner $gb GB, Auto wählt $expected, ohne -Herunterladen kein Ordner und kein Download"  # ↳ Ergänzt Pick um Write-Output "OK STARTPROFIL · Auto…
+$mib = [math]::Floor($ram / 1MB)  # ↳ Dem Starter entsprechend nur ganze MiB ausweisen.
+Write-Output "OK STARTPROFIL · Auto ab 12 GiB Gemma4, ab 44 GiB Qwen4, darunter Klein und bei unbekanntem Speicher Gemma4 · CPU-Sperre vor Download, -Trotzdem, Hybrid und GPU mit Hinweis · dieser Rechner meldet $mib MiB, Auto wählt $expected, ohne -Herunterladen kein Ordner und kein Download"  # ↳ Nur die belegten Auswahlregeln protokollieren.
+Write-Output 'OK RAMWAHL · 12 und 44 GiB jeweils genau und ein Byte darunter, Ausweichprofil bei gleichem Speicher ohne zweite CPU-Sperre, keine Leistungsmessung'  # ↳ Synthetische Schwellen von echter Hardware trennen.
