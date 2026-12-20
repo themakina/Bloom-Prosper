@@ -377,14 +377,15 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Value(1077,302,"Noch aufzufüllen",d.Missing);  // ↳ Fasst die drei folgenden, getrennten Mengen zusammen.
         Value(1077,338,"Davon unterwegs",d.OnOrder);  // ↳ Nennt nur die bereits bestellten Stücke.
         Value(1077,374,"Heute Nacht geplant",d.Tonight);  // ↳ Berücksichtigt den bereits unterwegs befindlichen Teil.
-        Value(1077,410,"Später noch zu bestellen",d.Later);  // ↳ Zeigt den offenen Rest nach der nächsten Nacht.
+        Value(1077,410,d.Resume>0?"Bis zur Saison vertagt":"Später noch zu bestellen",d.Later);  // ↳ Vertagte Stücke sind weder im Wagen noch heute Nacht bestellt.
         Value(1077,451,"Höchstens je Nacht",item.Refill);  // ↳ Erklärt den Grund für mehrere Teillieferungen.
         T(d.Next==0?"Kein Nachschub ausstehend":$"Erster Nachschub voraussichtlich {V.DayName(d.Next)} · Tag {d.Next} · {d.Units} Stück",607,518,894,20,Ink,false,true);  // ↳ Beschreibt die erste Teilmenge, ohne sie erneut auf die offenen Bestellungen zu schlagen.
         string status=d.Next==0?"":!plan.NextInSeason?" Am Liefertag außerhalb der Saison.":  // ↳ Eine Anlieferung allein löst keine Saisonfreigabe aus.
             plan.Shortfall==1?" Nach der ersten Lieferung fehlt ein Stück.":plan.Shortfall>1?$" Nach der ersten Lieferung fehlen {plan.Shortfall} Stück.":  // ↳ Benennt die Restlücke nach dem ersten Termin.
             plan.Wanted>plan.Available?" Mit dem ersten Nachschub würde die Menge reichen.":"";  // ↳ Bereits vorhandene Mengen brauchen keine Lieferzusage.
         T($"Wunsch {plan.Wanted} · heute kaufbar {plan.Available}.{status}",607,557,894,16,Ink);  // ↳ Vergleicht die ausgewählte Menge statt einer möglicherweise abweichenden Liste.
-        string reason=d.Gap is {} gap&&d.Next>gap.Until?$"Engpass bis Tag {gap.Until}. ":d.Snow?"Schnee kann die Lieferung verzögern. ":"";  // ↳ Nennt angekündigte Verzögerungen aus der Lieferplanung.
+        string reason=d.Resume>0?$"Saisonpause · neue Bestellung an Tag {d.Resume}. ":  // ↳ Der Bestellabend liegt vor der Wiederöffnung, eine laufende Lieferung behält ihren Termin.
+            d.Gap is {} gap&&d.Next>gap.Until?$"Engpass bis Tag {gap.Until}. ":d.Snow?"Schnee kann die Lieferung verzögern. ":"";  // ↳ Beibehaltung der sonstigen Lieferwarnungen.
         string offer=plan.OfferEnds?$"Das heutige Angebot endet an Tag {plan.OfferUntil} vor der Lieferung.":  // ↳ Warnt vor dem Ablauf eines für diesen Artikel geltenden Nachlasses.
             !plan.InSeason?V.SeasonBlock(product):V.OfferNote(product);  // ↳ Erklärt gegebenenfalls den heutigen Sortimentswechsel oder das Angebotsende.
         Hint(reason+offer,607,594,894,plan.OfferEnds||!plan.InSeason||reason!=""?Rust:Green,16,20);  // ↳ Hält Angebotsdatum und Lieferdatum getrennt.

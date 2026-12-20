@@ -566,6 +566,22 @@ static class HallTests  // ↳ Definiert die Klasse HallTests
         Check(tour.Gaps.Single() is {Reason:ShoppingBarrier.Season,Held:1,Selected:0,Open:1}&&tour.Picks.Single().Key=="pea","Rundgang ohne Saisonware");  // ↳ Prüft „Rundgang ohne Saisonware“
         Walk(v,v.Hall.Checkout);Accept(v.PayAtTill(v.TillQuote()));  // ↳ Ruft Walk auf
         Check(v.PendingPurchase!.Lines.Single() is {Units:1}&&v.PendingPurchase.Lines[0].Key==herb,"Wagen bezahlt");  // ↳ Prüft „Wagen bezahlt“
+        var next=OnDate(2,7);int spring=next.F.Day+8;  // ↳ Nach dem letzten Herbsttag folgen genau sieben Wintertage.
+        int units=Valley.RangeGoods[herb].Refill+1;  // ↳ Der Fehlbestand übersteigt eine Nachtladung.
+        Accept(next.Checkout(next.QuoteBasket([new(herb,units)])));  // ↳ Die Bestellung bezahlt der Hof zum tatsächlichen Saisonpreis.
+        decimal price=next.PendingPurchase!.Lines.Single().Price,capital=next.S.Retail!.Capital;  // ↳ Abholung und Markteinkauf sind getrennte Vorgänge.
+        for(int day=next.F.Day;day<spring;day++){  // ↳ Prüft die Pause bis zum ersten Verkaufsmorgen.
+            next.F.Forecast="cloud";var outlook=next.Outlook(herb);  // ↳ Schnee bleibt der eigenen Transportprobe vorbehalten.
+            Check(outlook.Next==spring&&outlook.Units==units-1&&outlook.Missing==units&&next.S.Retail!.Capital==capital,"Keine vorzeitige Saisonbuchung");  // ↳ Der Händler hat bislang nichts bezahlt.
+            if(day<spring-2)Check(outlook.Resume==spring-2&&outlook.Tonight==0&&outlook.Later==units&&outlook.OnOrder==0,"Winterpause");  // ↳ Abfahrt erst zwei Tage vor dem Verkauf.
+            else Check(outlook.Resume==0&&outlook.Tonight==(day==spring-2?units-1:1)&&outlook.OnOrder+outlook.Tonight+(day==spring-2?1:0)==units,"Teilbestellung mit Vorlauf");  // ↳ Nach der ersten Ladung bleibt nur ein Stück offen.
+            Accept(next.Finish());next=Reload(next);  // ↳ Keine gesonderte Speicherung eines unbestätigten Lieferplans nötig.
+        }  // ↳ Beginn des Verkaufsfensters.
+        Check(next.InSeason(herb)&&next.Outlook(herb) is {OnOrder:1,Missing:1}&&next.PendingPurchase!.Lines.Single().Price==price&&  // ↳ Der Hof hat weiterhin seinen vollständigen bezahlten Abholbeleg.
+            next.S.Retail!.Capital==capital-(units-1)*next.SupplierUnitCost(herb),"Frühjahrsbeginn mit Teilmenge");  // ↳ Der Markt zahlt erst beim tatsächlichen Wareneingang.
+        next.F.Forecast="cloud";Accept(next.Finish());next=Reload(next);  // ↳ Die zweite Ladung folgt am nächsten Morgen.
+        Check(next.Outlook(herb).Missing==0&&next.S.Retail!.Capital==capital-units*next.SupplierUnitCost(herb),"Keine doppelte Beschaffung");  // ↳ Erst jetzt ist das Regal wieder vollständig befüllt.
+        Console.WriteLine("OK SAISONVORLAUF · Winterpause, erste Teilmenge zum Frühjahr, Restladung, Laden, Marktgeld und alter Hofbeleg");  // ↳ Meldet nur die geprüften Wege.
         Console.WriteLine($"OK SAISONSORTIMENT · {Valley.RangeGoods[herb].Name} im Winter und {Valley.RangeGoods[shrub].Name} im Sommer nicht im Regal · Obstbäume ganzjährig · bezahlte Ware und Wageninhalt bleiben · Rundgang meldet den Saisongrund");  // ↳ Gibt $"OK SAISONSORTIMENT · {Valley… aus
     }  // ↳ Ende von SeasonalRange
     // BP-065.10 · Households walk to the rack themselves. Whoever gets there first takes the last pack.
@@ -1187,7 +1203,11 @@ static class HallTests  // ↳ Definiert die Klasse HallTests
               "Saisonschluss vor Angebot");  // ↳ Übergibt "Saisonschluss vor Angebot"
         var clearance=Reload(both);clearance.F.Money=500;  // ↳ Nutzt die wirkliche Abverkaufsfrist einer saisonalen Pflanze.
         Accept(clearance.Checkout(clearance.QuoteBasket([new(plant,1)])));  // ↳ Erzeugt eine echte Lücke noch während des Angebots.
-        Check(clearance.PlanShelf(plant,1) is {InSeason:true,NextInSeason:false,OfferEnds:true,Shortfall:1},"Angebot und Saison enden vor der Lieferung");  // ↳ Ein aufgefülltes Regal bedeutet außerhalb der Saison keine Kaufmöglichkeit.
+        var deferred=clearance.PlanShelf(plant,1);  // ↳ Ohne Saisonprüfung würde die Lieferung außerhalb des Sortiments eintreffen.
+        int due=clearance.F.Day+Valley.SupplierOf(plant).Days;  // ↳ Unabhängiger Vergleich mit dem normalen Liefervorlauf.
+        Check(!Valley.OfferSeasons(Valley.RangeGoods[plant].Kind).Contains(Season(clearance,due))&&  // ↳ Die reguläre Lieferung würde das Verkaufsfenster verpassen.
+            deferred is {InSeason:true,NextInSeason:true,OfferEnds:true,Shortfall:0,Delivery:{Tonight:0,Later:1,OnOrder:0}}&&  // ↳ Die vertagte Lieferung wird erst nach der Pause nutzbar.
+            deferred.Delivery.Next==sale.Until+clearance.F.Options.Length+1&&deferred.Delivery.Resume>sale.Until,"Angebot endet vor der neu geplanten Lieferung");  // ↳ Die heutige Ermäßigung gilt nicht zur Wiederöffnung.
         while(both.F.Day<=sale.Until)Accept(both.Finish());  // ↳ Wiederholt den Block, solange both.F.Day<=sale.Until
         Check(!both.InSeason(plant)&&both.Off(plant)==0&&both.Bargains.All(b=>!b.Clearance),"nach dem Saisonschluss außerhalb der Saison");  // ↳ Prüft „nach dem Saisonschluss außerhalb der Saison“
         Console.WriteLine($"OK ANGEBOTE · {windows} Angebotsfenster in sechs Kalendern, Saisonschluss von Baumschule und Staudengärtnerei · {percent} % auf Kompost von Tag {deal15.From} bis {deal15.Until}, alter Preis an der Kasse abgewiesen, Beleg nach dem Angebot gültig · Mengenrabatt und {seedDays.Percent} % auf Saat an der Kasse · {village.S.People[visit.Who].Name} zahlt den Angebotspreis · an Tag {meet} gilt {sale.Percent} % Saisonschluss vor {small.Percent} % Angebot");  // ↳ Gibt $"OK ANGEBOTE · {windows}… aus

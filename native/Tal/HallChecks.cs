@@ -209,6 +209,27 @@ public partial class Main  // ↳ Definiert die Klasse Main
         }  // ↳ Auch am letzten Morgen ist die Ware am Hof von der Nachlieferung getrennt.
         GD.Print("OK PAVILLON 3D · zwei Obstbäume im Außengang, Kasse, einzelne Verladung, Laden und zwei Liefertermine am Pflanzenregal");  // ↳ Der Nachweis verlangt Fahrt und sichtbare Auffüllung.
     }  // ↳ Die folgende Katalogprobe verwendet einen unabhängigen Hof.
+    IEnumerable<int> ShelfPauseChecks(){  // ↳ Kauft am letzten Frühlingstag vor der Sommerpause der Sträucher.
+        int previous=Desk.Text;Desk.Text=120;  // ↳ Prüft die neue Erklärung mit der höchsten Schriftgröße.
+        var farm=Valley.Create(263);farm.F.Options.Length=7;farm.F.Money=500;  // ↳ Sieben Sommertage und genug Geld für die reguläre Zahlung.
+        while(farm.F.Date<7)Must(farm.Finish().Ok,"Letzter Frühlingstag");  // ↳ Kein direkter Eingriff in Markt oder Kalender.
+        int autumn=farm.F.Day+8;var bush=Valley.RangeGoods.Values.First(p=>p.Kind==SupplyKind.Sträucher);  // ↳ Ein Strauch kommt regulär drei Tage nach der Bestellung.
+        LoadWorld(farm);Open("");yield return 0;  // ↳ Öffnet den Prüfstand vor dem ersten Einkauf.
+        Inspect(V.Market.Id,true);yield return 0;Hit("Fachmarkt");yield return 0;  // ↳ Der Zugang erfolgt über den Fachmarkt der Karte.
+        var field=Ui.Widget<LineEdit>("retail.search");  // ↳ Benutzt die reguläre Artikelsuche.
+        field.Text=bush.Name;field.EmitSignal(LineEdit.SignalName.TextChanged,bush.Name);yield return 0;  // ↳ Sucht den tatsächlichen Artikelnamen.
+        Hit("Artikel "+bush.Key);yield return 0;Ui.Widget<HSlider>("retail.count").Value=1;yield return 0;  // ↳ Lässt einen Topf als Restbestand im Regal.
+        Hit("Auf die Liste");yield return 0;Hit("Marktkorb");yield return 0;Hit("Fachmarkt bezahlen");yield return 0;  // ↳ Löst den regulären Kauf zum Aktionspreis aus.
+        var saved=ValleyStore.Encode(V);  // ↳ Die folgende Anzeige muss vollständig ohne Nebenwirkungen bleiben.
+        Hit("Lieferplan");yield return 0;Hit("Regal & Nachschub");yield return 0;yield return 0;  // ↳ Prüft die Seite vor dem Saisonwechsel.
+        Must(Ui.ShownShelf is {Available:1,OfferEnds:true,Delivery:{Tonight:0,Later:1,OnOrder:0}} plan&&plan.Delivery.Resume==autumn-3&&  // ↳ Ein Stück bleibt heute verfügbar, das zweite wird erst vor dem Herbst nachbestellt.
+            plan.Delivery.Next==autumn&&V.RestockNote(bush.Key).Contains($"Bestellung an Tag {autumn-3}")&&  // ↳ Die reguläre Lieferfrist passt zum ersten Verkaufstag.
+            V.PendingPurchase!.Lines.Single().Price==Euro.Round(V.ListPrice(bush.Key,1)*.75m),"Saisonpause mit Aktionspreis und Bestellabend");  // ↳ Der bestätigte Saisonschluss bleibt auf dem Abholschein.
+        Ui.AuditPremium();Hit("Zurück zum Artikel");yield return 0;  // ↳ Direkter Rückweg vor der Abholung.
+        Must(saved.SequenceEqual(ValleyStore.Encode(V))&&Ui.Widget<LineEdit>("retail.search").Text==bush.Name,"Keine zweite Bestellung aus der Vorschau");  // ↳ Auch die Suche bleibt erhalten.
+        KeyPress(Key.Escape);Desk.Text=previous;yield return 0;  // ↳ Der folgende Prüfhof bekommt die bisherige Schriftgröße.
+        GD.Print("OK SAISONPAUSE 3D · Strauch im Saisonschluss, Restbestand, Bestellabend vor dem Herbst, Rückweg und unveränderter Beleg");  // ↳ Nennt nur die geprüften Schritte.
+    }  // ↳ Ende der Bedienprobe.
     IEnumerable<int> ShelfSupplyChecks(){  // ↳ Folgt drei gekauften Obstbäumen vom Katalog bis zum vollen Regal.
         var farm=Valley.Create(263);farm.F.Money=2000;  // ↳ Stellt den Testhof vor seinem ersten Fachmarkteinkauf bereit.
         string tree=Valley.Library.Varieties.Keys.First(),name=Valley.RangeGoods[tree].Name;  // ↳ Nutzt einen ganzjährig verkäuflichen Baum mit einem Stück Nachfüllgrenze.
@@ -390,6 +411,48 @@ public partial class Main  // ↳ Definiert die Klasse Main
         }finally{Desk.Text=previous;}  // ↳ Stellt die Schriftgröße zuverlässig wieder her.
         GD.Print("OK ORTSTAFEL · neun Häuser von Anfang an oder ab Tag zehn, lange Namen, Bewohner und Karte zum Fachmarkt, Rückkehr bei 120 % Schrift ohne Buchung");  // ↳ Belegt die Anzeige unabhängig vom Kerntest.
     }  // ↳ Ende des Kartenweges.
+    IEnumerable<int> WinterQuarterChecks(){  // ↳ Prüft einen vollen Ort an einem Schneetag mit gleichzeitigem Dorfeinkauf.
+        phase="Bummel im vollen Viertel";  // ↳ Dieser Besuch soll die Geldbewegungen der vier Käufer nicht verändern.
+        int previous=Desk.Text;Desk.Text=120;  // ↳ Die weitere Schaltfläche muss mit großer Schrift erreichbar sein.
+        var farm=Valley.NewFarm(3);farm.F.Money=520;  // ↳ Neun Häuser stehen schon am ersten Morgen.
+        Must(farm.Build("terrace",new(3,-4),1).Ok&&farm.Build("pond",new(1,2)).Ok,"Hof als Ausflugsziel");  // ↳ Die bewährte Wachstumsvorlage liefert dreißig Punkte.
+        foreach(int x in new[]{-4,-8}){  // ↳ Mit beiden Bäumen wächst das Viertel ohne künstliche Handelsbuchung.
+            Must(farm.Build("apple",new(x,1)).Ok,"Baum im Prüfhof");farm.Advance(100/Valley.ClockRate);  // ↳ Schließt jeden Pflanzweg tatsächlich ab.
+        }  // ↳ Erst danach zählen die Tagesabschlüsse.
+        for(int i=0;i<21;i++)Must(farm.Finish().Ok,"Einzug bis zum letzten Wohnplatz");  // ↳ Sieben neue Häuser zu je drei echten Tagen.
+        Must(farm.QuarterSize==16&&farm.SaveBasket([new("pea",1)]).Ok,"Volles Viertel und Dorfkunden aktiviert");  // ↳ Die reguläre Einkaufsliste aktiviert die Einkaufstouren der vier Haushalte.
+        farm.F.Weather="snow";  // ↳ Der Schneetag prüft die langsameren Wege vor der Halle.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(farm)));Open("");yield return 0;  // ↳ Die Tageswege stammen vollständig aus dem geladenen Hof.
+        var snapshot=ValleyStore.Encode(V);decimal cash=V.F.Money,shop=V.VillageTakings,total=V.Buyers.Sum(a=>a.Wallet);  // ↳ Hält alle Gegenkonten vor dem ersten Marktbesuch fest.
+        Hit("Karte");yield return 0;Hit("Ortsentwicklung");yield return 0;Hit("Ortsbewohner");yield return 0;  // ↳ Öffnet die gewohnte Bewohneransicht.
+        var active=V.QuarterWalks().ToArray();  // ↳ Kopiert den wiederverwendeten Bewegungspuffer vor dem nächsten Zeitschritt.
+        Must(active.Length>=2,"Mehrere ausgehende Personen am Morgen");  // ↳ Eine einzelne Person würde keinen Durchlauf der Schnellwahl belegen.
+        int selected=0;  // ↳ Die Bewohnerliste beginnt am ersten Haus.
+        for(int n=0;n<=active.Length;n++){  // ↳ Prüft auch den Sprung vom letzten zum ersten laufenden Bummel.
+            var person=active.FirstOrDefault(w=>w.Home>selected,active[0]);selected=person.Home;  // ↳ Nimmt nur eine tatsächlich laufende oder am Regal wartende Person.
+            Hit("Bummel zeigen");yield return 0;yield return 0;  // ↳ Wechselt mit genau einem Klick Anschrift und Kameraziel.
+            var trip=V.QuarterOuting(selected)!.Value;  // ↳ Liest die Rückkehr aus der geplanten Weglänge.
+            Must(Ui.TownBoard.Person==$"{person.Name} · {selected+1} von 16"&&Ui.QuarterHours==$"Wieder zu Hause gegen {(int)trip.End/60:00}:{(int)trip.End%60:00} Uhr"&&  // ↳ Name und Uhrzeit gehören zum selben Haus.
+                Math.Abs(World.Target.X-person.At.X)<.001f&&Math.Abs(World.Target.Z-person.At.Y)<.001f,"Falsche Person beim Bummel");  // ↳ Der Blick gehört zur Person und nicht zur Haustür.
+        }  // ↳ Die Kamera bleibt auf dem letzten gewählten Rundgang.
+        Ui.AuditPremium();Must(snapshot.SequenceEqual(ValleyStore.Encode(V)),"Bummelauswahl ohne Buchung oder Wegauftrag");  // ↳ Die Übersicht darf den Einkauf nicht vorziehen.
+        var copy=ValleyStore.Decode(snapshot);bool together=false,returned=false;  // ↳ Die zweite Welt setzt denselben Besuch nach dem Laden fort.
+        while(V.F.Minutes<1438.5){  // ↳ Beobachtet beide Einkaufszeiten bis kurz vor Mitternacht.
+            V.Advance(1/Valley.ClockRate);copy.Advance(1/Valley.ClockRate);  // ↳ Beide Uhren gehen um eine Spielminute weiter.
+            var walkers=V.QuarterWalks();  // ↳ Die sichtbaren Hausbesitzer sind keine zusätzlichen Käufer.
+            Must(walkers.SequenceEqual(copy.QuarterWalks()),"Abweichender Rückweg nach Laden");  // ↳ Prüft auch Position, Blickrichtung und aktuellen Anlass.
+            together|=walkers.Count>0&&V.HallGuests.Count>0;  // ↳ Mindestens ein echter Haushaltsbesuch fällt in die Zeit eines Bummels.
+            returned|=walkers.Any(w=>w.Purpose=="Auf dem Heimweg");  // ↳ Die Rückkehr gehört zum beobachteten Tagesablauf.
+        }  // ↳ Die Händler rechnen nur tatsächlich verkaufte Ware ab.
+        yield return 0;yield return 0;  // ↳ Aktualisiert den Schalter ohne Wechsel der gewählten Person.
+        decimal paid=V.VillageTakings-shop;  // ↳ Der Umsatz wird gegen die vier Geldbörsen und deren Einträge geprüft.
+        Must(together&&returned&&V.QuarterWalks().Count==0&&V.QuarterOuting(selected)==null&&Ui.Locked("Bummel zeigen")&&  // ↳ Spätabends sind alle zurück und kein weiterer Besuch auswählbar.
+            Ui.QuarterHours=="Heute kein weiterer Bummel"&&Ui.Locked("Standort zeigen"),"Heimkehr und Nachtruhe im vollen Viertel");  // ↳ Auch die letzte Person lässt keine Geisterposition zurück.
+        Must(paid>0&&V.F.Money==cash&&V.Buyers.Count()==4&&total-V.Buyers.Sum(a=>a.Wallet)==paid&&  // ↳ Die sechzehn Spaziergänger erhöhen weder Etat noch Umsatz.
+            V.Buyers.Sum(a=>V.BudgetOf(a.Id).Last().Shop)==paid&&V.VillageTakings==copy.VillageTakings,"Nur vier Haushaltskassen beim Einkauf");  // ↳ Der Kauf ist in beiden Welten genau einmal verbucht.
+        KeyPress(Key.Escape);Desk.Text=previous;yield return 0;  // ↳ Gibt den üblichen Bedienzustand für den folgenden Hallentest zurück.
+        GD.Print("OK WINTERBUMMEL 3D · 16 Wohnplätze, aktive Besuche, Rückkehrzeit, Laden im Schnee, Nachtruhe und vier Haushaltskassen");  // ↳ Der Nachweis verbindet den Kamerablick mit der Gegenbuchung im Fachmarkt.
+    }  // ↳ Die nächste Probe beginnt auf einem eigenen Hof.
     IEnumerable<int> QuarterSceneChecks(){  // ↳ Prüft die Ausweisung im Kartenmenü und die zugehörigen Modelle in derselben Spielwelt.
         phase="Wohnviertel und Marktbesucher";  // ↳ Prüft die neue Ortslage abseits der bisherigen Achsen.
         var village=Enumerable.Range(1,128).Select(i=>Valley.NewFarm((uint)i)).First(v=>v.Hall.Shift!=0);  // ↳ Verwendet den ersten tatsächlich versetzten Fachmarkt.
@@ -675,6 +738,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         GD.Print("OK KASSE 3D · Schiebetür für Dorfkunden, Korb mit Packung, Kunde an der Kasse, Anstellen, Platz in der Schlange, Wagen neben der Reihe, Verlassen, Laden in der Schlange, Aufrücken und Bezahlen");  // ↳ Gibt "OK KASSE 3D · Schiebetür für… aus
         foreach(int frame in TownNameChecks())yield return frame;  // ↳ Trennt die Namensprobe vom unveränderten Marktbesuch.
         foreach(int frame in TownBoardChecks())yield return frame;  // ↳ Prüft die sichtbare Ortsherkunft nach dem Namenstest auf getrennten Höfen.
+        foreach(int frame in WinterQuarterChecks())yield return frame;  // ↳ Prüft die erreichbare Bewohnerwahl vor den übrigen Ortswegen.
         foreach(int frame in QuarterSceneChecks())yield return frame;  // ↳ Ergänzt die echte Warteschlange um Besucher ohne eigenen Kauf.
         phase="Lieferplan und Lieferzeiten";  // ↳ Setzt phase auf "Lieferplan und Lieferzeiten"
         {  // ↳ Beginn von HallChecks
@@ -944,6 +1008,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(V.F.Tiles.Single() is {Crop:"pea",Feed:true}&&V.InStore("compost")==0&&V.InStore("pea")==0,"Verwendung am Beet");  // ↳ Prüft „Verwendung am Beet“
         GD.Print("OK MARKTHALLE 3D · Weg, Schiebetür, Dachschnitt, Regalprojektion, Korb, Rückgabe, Kasse, Rampe, Transport, Laden, Saat und Kompost");  // ↳ Gibt "OK MARKTHALLE 3D · Weg,… aus
         foreach(var frame in PavilionChecks())yield return frame;  // ↳ Verknüpft den Außenverkauf mit der Hallen- und Vollprobe.
+        foreach(var frame in ShelfPauseChecks())yield return frame;  // ↳ Prüft die saisonale Disposition vor der ganzjährigen Lieferung.
         foreach(var frame in ShelfSupplyChecks())yield return frame;  // ↳ Prüft vor der Mischabholung den Katalog und die automatische Nachbestellung.
         foreach(var frame in SeedPrintChecks())yield return frame;  // ↳ Prüft die Bilder vor dem Beladen des nächsten Wagens.
         foreach(var frame in CartMotionChecks())yield return frame;  // ↳ Die Warenfahrt gehört zur begehbaren Halle und zur Vollprobe.
