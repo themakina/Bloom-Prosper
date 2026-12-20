@@ -907,7 +907,36 @@ static class DealTests  // ↳ Definiert die Klasse DealTests
         Console.WriteLine("OK VERTRAGSKASSE · 25,70 € Ausfallrisiko vor 12,24 € Rate · Tag 8 nach Laden · Entwarnung durch Ersatzware");  // ↳ Kennzeichnet die Gegenprobe beider Tagesabschlüsse.
     }  // ↳ Ende von MissedBeforeRepayment
 
+    static void ContractRecall(){  // ↳ Liefert echte Belege aus dem Tagesabschluss statt vorbereiteter Erinnerungen.
+        var v=Valley.Create(263);v.F.Money=500;  // ↳ Genügend Geld für eine tatsächliche Vertragsstrafe.
+        var q=v.DealQuote("radish",new(3,1),true);Good(v.SignDeal(q));  // ↳ Zwei Teilmengen und ein Ausfall im selben Vertrag.
+        Until(ref v,q.First);Supply(v,q.K,3,1);Good(v.Finish());v=Reload(v);  // ↳ Die erste Zahlung erfolgt für drei Stück.
+        var note=v.RecallContracts(q.Buyer,"Radieschen Fehlmenge").Single();  // ↳ Fehlmenge findet auch teilweise erfüllte Lieferungen.
+        Check(note.Paid==Booked(v,"Lieferungen",true)&&note.Fee==Booked(v,"Vertragsstrafe",false)&&note.Units==3&&note.Times==1,"Erinnerung an die Teilzahlung");  // ↳ Nur den verbuchten Betrag ausweisen.
+        var old=Reload(v);old.S.Intelligence!.Contracts=null;old=Reload(old);  // ↳ Einen früheren Hof mit laufendem Vertrag und Einzelbeleg nachstellen.
+        var untouched=ValleyStore.Encode(old);  // ↳ Ein bloßer Rückblick schreibt nichts.
+        Check(old.RecallContracts(q.Buyer).Single()==note&&untouched.SequenceEqual(ValleyStore.Encode(old)),"Beleg aus altem Hof");  // ↳ Keine fiktive Vertragsgeschichte aus Kalendersummen bilden.
+        var disabled=Reload(old);disabled.S.Intelligence!.Policies["memory"]=new(Assistance.Off);disabled=Reload(disabled);  // ↳ Ein früherer Hof hatte die Erinnerung bereits ausgeschaltet.
+        Good(disabled.ConfigureMind("memory",new()));Check(disabled.RecallContracts(q.Buyer).Count==0,"Kein Nachlesen bei früherer Sperre");  // ↳ Beim Einschalten keine alten Einzelbelege in das Gedächtnis kopieren.
+        Good(old.ForgetContracts(q.Buyer));old=Reload(old);  // ↳ Ein vorhandener Originalbeleg darf das Vergessen nicht aufheben.
+        Check(old.Deal!.Pickups!.Count==1&&old.RecallContracts(q.Buyer).Count==0,"Vertrag bleibt nach Vergessen erhalten");  // ↳ Nur das Gedächtnis wurde bereinigt.
+        Good(old.ConfigureMind("memory",new(Assistance.Off)));Good(old.Finish());old=Reload(old);  // ↳ Auch bei deaktivierter Erinnerung läuft der Vertrag weiter.
+        Good(old.ConfigureMind("memory",new()));Check(old.RecallContracts(q.Buyer).Count==0&&old.Deal!.Pickups!.Count==2,"Keine nachträgliche Aufzeichnung");  // ↳ Kein Wiederaufleben der alten Belege.
+        Supply(v,q.K,2,1);Good(v.Finish());Good(v.Finish());v=Reload(v);  // ↳ Eine weitere Teilzahlung und anschließend ein fehlender Bestand.
+        Check(v.Deal==null&&v.RecallContracts(q.Buyer,"teilweise").Single() is {Times:2,Units:2}&&v.RecallContracts(q.Buyer,"Strafe").Count==2,"Verdichtung nach Ausgang");  // ↳ Der letzte Teilbetrag ersetzt die frühere Anzeige.
+        Check(v.RecallContracts(q.Buyer,"geliefert").Count==0,"Ausfall ist keine vollständige Lieferung");  // ↳ Eine ausgefallene Lieferung darf keine Treffer für vollständige Erfüllung liefern.
+        var next=v.DealQuote("tomato",new(1,7));Good(v.SignDeal(next));Until(ref v,next.First);  // ↳ Ein anderer Betrieb bestellt eine andere Ware.
+        Supply(v,next.K,next.Units,1);Good(v.Finish());v=Reload(v);  // ↳ Hier ist der einmalige Abschlussbonus möglich.
+        var full=v.RecallContracts(next.Buyer,"erfüllt").Single();  // ↳ Die Suche erkennt auch erfüllte Abholungen mit Bonus.
+        Check(full.Bonus==next.Bonus&&full.Paid==next.Price&&next.Buyer!=q.Buyer&&v.RecallContracts(q.Buyer,"Tomate").Count==0,"Keine fremde Ware");  // ↳ Kein Vermischen der Käufer oder Zahlungen.
+        var tampered=Reload(v);var notes=tampered.S.Intelligence!.Contracts!;notes.Add(notes[0]);Reject(tampered);  // ↳ Ein verdoppelter Beleg ist kein weiterer Verkauf.
+        tampered=Reload(v);tampered.S.Intelligence!.Contracts![0]=full with{Buyer=q.Buyer};Reject(tampered);  // ↳ Kein fremder Vertragspartner für diese Ware.
+        Good(v.ForgetContracts(q.Buyer));v=Reload(v);  // ↳ Den ersten Betrieb einzeln löschen.
+        Check(v.RecallContracts(next.Buyer).Single()==full&&v.RecallContracts(q.Buyer).Count==0&&!v.ForgetContracts(q.Buyer).Ok,"Betriebe getrennt löschen");  // ↳ Alle anderen Belege bleiben erhalten.
+        Console.WriteLine("OK VERTRAGSGEDÄCHTNIS · Zwei Betriebe, Teilmenge, Ausfall, Bonus, Altbeleg, Suchbegriffe, Lesesperre, Vergessen und Laden");  // ↳ Ausschließlich anonymisierte Prüfergebnisse ausgeben.
+    }  // ↳ Abschluss der Gegenprobe für Abholungen.
     public static void Run(){  // ↳ Definiert die Aktion Run
+        ContractRecall();  // ↳ Nur abgeschlossene Termine als Betriebserinnerung auswerten.
         ShiftedCash();  // ↳ Prüft die Zahlungsfolge bei selbst gewähltem Vorlauf.
         MissedBeforeRepayment();  // ↳ Prüft gleichzeitig fällige Lieferung und Rate.
         MinimumGrade();  // ↳ Prüft die Gütewahl vor dem Standardablauf.

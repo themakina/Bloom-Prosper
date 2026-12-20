@@ -83,6 +83,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende von GateNote
     void OpenMind(){  // ↳ Definiert die Aktion OpenMind
         mindOpen=true;mindTab=0;forgetPrompt=false;mindQuery="";deviceStatus="";  // ↳ Setzt mindOpen auf true
+        memoryBuyer=contractQuery="";historyPage=0;  // ↳ Keine Abholsuche in einen neuen Hof oder einen anderen Reiter übernehmen.
         CloseSetupPage();draftDevice=Device;SelectModule("market");  // ↳ Setzt draftDevice auf Device
     }  // ↳ Ende von OpenMind
     void SelectModule(string id){  // ↳ Definiert die Aktion SelectModule
@@ -123,6 +124,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         CloseSetupPage();devicePerformance=false;  // ↳ Nach einem echten Hauptwechsel beginnt das Gerätefenster wieder bei der Verbindung.
         StopBenchmark();  // ↳ Verwirft die Messung beim Tabwechsel.
         ClearPlanner();ForgetAmends();mindTab=tab;forgetPrompt=false;forgetHabit="";  // ↳ Ruft ClearPlanner auf
+        memoryBuyer=contractQuery="";historyPage=0;  // ↳ Keine Abholsuche in einen neuen Hof oder einen anderen Reiter übernehmen.
     }  // ↳ Ende von OpenMindTab
     void ModuleWindow(){  // ↳ Definiert die Aktion ModuleWindow
         var modules=BloomDirectory.List.Where(m=>string.Join(" ",m.Id,m.Name,m.Purpose,m.Inputs,m.Decision).Contains(mindQuery,StringComparison.OrdinalIgnoreCase)).ToArray();  // ↳ Initialisiert modules mit ein Array aus BloomDirectory.List.Where(m=>string.Join("…

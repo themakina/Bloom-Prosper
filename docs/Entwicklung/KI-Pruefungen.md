@@ -134,6 +134,15 @@ dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --real-model gemma-4-e2
 
 **Offen bleiben** der Nutzen im mehrjährigen Vergleich, Prüfungen mit natürlichem Spieltempo und sichtbarer Grafik, die Bildzeit und die Geräteprüfung mit Windows und GPU. Die Prüfung der CPU-Fristen liefert keine Aussage über eine bestimmte Laptop-Grafikkarte.
 
+## Abholungen im Betriebsgedächtnis
+
+BP-083.02 · [Bedienung und Vergessen](../Weitental2/SPIELTIPPS.md#abholtermine-im-liefervertrag). Die Suche nach Waren und Ereignissen verknüpft Begriffe im Spiel mit gebuchten Ergebnissen. „Fehlmenge“ umfasst beispielsweise Ausfälle und Teilabholungen. Die Suche nutzt lokal die Schreibvarianten der Hofchronik. Sie sendet weder Daten noch Suchtexte an ein Modell. Eine freie Sprachsuche über beliebige Hofdaten ist damit nicht belegt.
+
+Im [Hofgedächtnis](../../native/TalCore/BloomMemory.cs) bleibt je Betrieb und angefragter Ware für höchstens fünf Ergebnisse je eine Zeile mit Häufigkeit und letztem Termin erhalten. Die Ergebnisse unterscheiden vollständige Abholung, Abholung mit Bonus, Teilabholung, Ausfall und Buchungsgrenze. Bei alten Höfen lassen sich nur geprüfte Einzelbelege des noch laufenden Vertrags übernehmen. Eine leere Liste nach dem Vergessen verhindert, dass diese Belege wieder als Erinnerung auftauchen. Ein abgeschlossener Altvertrag ohne Einzelbelege lässt sich aus dem Tageserlös nicht eindeutig rekonstruieren.
+
+- [Kernprobe](../../native/TalTests/DealTests.cs) mit `--enterprise` und `OK VERTRAGSGEDÄCHTNIS` prüft zwei Betriebe, die Zusammenfassung wiederholter Teilabholungen, Ausfall, Bonus, getrenntes Vergessen, Althöfe und das Abweisen doppelter oder falsch zugeordneter Daten.
+- [Bedienprobe](../../native/Tal/MindChecks.cs) mit `--tal-check --tal-mind` und `OK ABHOLRÜCKBLICK` sucht nach einem abgeschlossenen Vertrag, wechselt bei offener Löschbestätigung zum anderen Betrieb und prüft die Kasse sowie erneutes Laden. Beide Läufe arbeiten ohne Sprachmodell.
+
 ## Namen mit lokalem Modell prüfen
 
 [Spielcode 3d16e57e](https://github.com/themakina/Bloom-Prosper/commit/3d16e57ee50cfef446e89824bda564cc13057e75bf95f05410c30089667eecd3) · Debian 13, AMD EPYC 9V45, CPU, Gemma 4 E2B IT (UD-Q4_K_XL), Kontext 4096, eine Anfrage gleichzeitig. Im Kern entstehen bei Welt-Seed 3 je ein Orts- und Rufname im ersten Versuch. Die beiden Aufrufe von `SuggestName` mit einer Frist von 35 Sekunden dauern 4.506 und 2.156 ms. Beide Vorschläge bestehen die Spielprüfung und bleiben nach Übernahme mit `AcceptName` und dem Laden erhalten. Zwei Aufrufe, keine Fristüberschreitung und kein Ersatzname. Die Lastwerte für die Freigabe sind vorgegeben.
