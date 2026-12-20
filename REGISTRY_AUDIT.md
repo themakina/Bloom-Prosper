@@ -1,17 +1,17 @@
 # Registerprüfung · 1.4.0.0 · 2026-12-19
 
-[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...f2be787d145a5e7e955af50d4a1313224562740fb9e27eeeacc508e644855c03) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/60c2aa0438e5ab334c663173e1122d7b0725df7cbe89638bf64b5e78a35a105d) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.4.0.0.tsv)
+[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...c35dcef462006cecb2a9ff61eed2430ef31982e3823529f12d35daf6b09ef7af) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/c2da388fef90b2acdade8b86c90c78c84674ec64e077f5c606e6ac298b10b6c7) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.4.0.0.tsv)
 
 Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 512 C#-Dateien einschließlich Altbestand, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
 
 | Merkmal | 0.2.0.30 | 1.4.0.0 |
 |---|---:|---:|
-| Roslyn-Einträge | 4231 | 9359 |
+| Roslyn-Einträge | 4231 | 9394 |
 | Eigene Unterfunktions-IDs | 168 | 721 |
 | Themen mit eigener Untergliederung | 59 | 92 |
 | Mehrdimensionale Prüfwerte je Unterfunktion | 13 | 13 |
 
-**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 20, Vorschau-Archiv 21, Zusammengeführt 16, geändert 777, neu 5262, nicht zugeordnet 6, verschoben und geändert 11, Überarbeitet 87. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
+**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 20, Vorschau-Archiv 21, Zusammengeführt 16, geändert 777, neu 5297, nicht zugeordnet 6, verschoben und geändert 11, Überarbeitet 87. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
 
 **Wortlautvergleich** · 187 normalisierte Gruppen. 89 mit gemeinsamer Zuständigkeit, 94 mit mehreren fachlichen Bezügen, 4 mit Nachfolgeregel. Davon 47 mit unterschiedlichen Altstatus. [Abgrenzung](docs/Hofgarten/Textgruppen.psv) und [Konfliktentscheidungen](docs/Hofgarten/Konflikte.psv) bewahren die Originale. Semantische Ähnlichkeit über verschiedene Formulierungen hinweg bleibt eine Fachprüfung.
 
@@ -19,8 +19,8 @@ Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spie
 
 | Typ | Methoden vorher / jetzt | Dateien | Höchster Verzweigungswert vorher / jetzt | Aktuelle Prüfstelle |
 |---|---:|---:|---:|---|
-| Hud | 396 / 943 | 101 | 123 / 212 | [Tal.Hud.Info()](native/Tal/Planner.cs) |
-| Valley | 551 / 1537 | 122 | 95 / 226 | [Tal.Valley.ValidStaff()](native/TalCore/CrewWork.cs) |
+| Hud | 396 / 953 | 101 | 123 / 221 | [Tal.Hud.Info()](native/Tal/Planner.cs) |
+| Valley | 551 / 1539 | 122 | 95 / 226 | [Tal.Valley.ValidStaff()](native/TalCore/CrewWork.cs) |
 | Main | 113 / 191 | 21 | 45 / 97 | [Tal.Main.HandlePointer(InputEventMouseButton)](native/Tal/Main.cs) |
 
 Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Messwerkzeug. Roslyn zählt Verzweigungen und logische Operatoren nach [Structure.cs](native/Tools/Methoden/Structure.cs). Die Zuordnung der aktuellen Dateien gilt für beide Stände. Das Verfahren misst keine Entwicklungszeit.
@@ -40,6 +40,7 @@ Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Mess
 
 ## Befunde und Grenzen
 
+- [Die Erbsencharge für das Gasthaus wählen](https://github.com/themakina/Bloom-Prosper/blob/c2da388fef90b2acdade8b86c90c78c84674ec64e077f5c606e6ac298b10b6c7/docs/Weitental2/Tests31/Gasthauswahl-Linux.txt) · [Spielcode c35dcef46200](https://github.com/themakina/Bloom-Prosper/commit/c35dcef462006cecb2a9ff61eed2430ef31982e3823529f12d35daf6b09ef7af). Die Kühlcharge erreicht das Gasthaus, der Lagerbestand für die fällige Abholung bleibt gedeckt. Ein Standortwechsel verlangt eine neue Auswahl. Der Verkauf zählt einmal.
 - [Aussaat auf eigenen Beetformen](https://github.com/themakina/Bloom-Prosper/blob/60c2aa0438e5ab334c663173e1122d7b0725df7cbe89638bf64b5e78a35a105d/docs/Weitental2/Tests31/Pflanzpunkte-Linux.txt) · [Spielcode f2be787d145a](https://github.com/themakina/Bloom-Prosper/commit/f2be787d145a5e7e955af50d4a1313224562740fb9e27eeeacc508e644855c03). Die Proben decken eine frei gezeichnete S-Kurve, getrennte Nummern und Abstände zweier Kulturen sowie den Rückschnitt punktweise gesetzter Minze ab.
 - [Hofpreise und Abholtermine](https://github.com/themakina/Bloom-Prosper/blob/284e5d12ba04a0b54c9a3065aa6a6a5b9d76a9c30e00567760c8d9c1faaa7dc5/docs/Weitental2/Tests31/Hofpreise-Linux.txt) · [Spielcode 429bab32ef2b](https://github.com/themakina/Bloom-Prosper/commit/429bab32ef2b4f0255911d92e485507b89fb79aeac8c0634827ed15903d4195e). Preisvergleich ohne Kauf, unveränderte Ladung auf dem Rückweg und die Verteilung einer kleinen Ernte mit und ohne Teilabholung. Keine autonome Preiswahl.
 - [Dorfhandel und Teilabholung](https://github.com/themakina/Bloom-Prosper/blob/f803888f618cc29bc1ab2b970c7cf54de6d22d1278a6a7416efa8cf06ed732bd/docs/Weitental2/Tests31/Weltvergleich-Linux.txt) · [Spielcode 8cc2db58031d](https://github.com/themakina/Bloom-Prosper/commit/8cc2db58031d25fd423131ae677b724467fbbff58df48e1a4b9170447480b130). Die einzelne Fahrt mit Mira, die Haushaltsrücklage bis auf einen Cent und 100 übereinstimmende Jahresstände sind geprüft. Der Handel erhält Testware. Eine volle Unternehmensbilanz bleibt offen.

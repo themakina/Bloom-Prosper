@@ -879,3 +879,10 @@ drehform|TalCore/Blueprints.cs|TalTests/ShapeTests.cs|Pflanzpunktekern|OK DREHFO
 punktschnitt|TalCore/PointSowing.cs|TalTests/ShapeTests.cs|Pflanzpunktekern|OK PUNKTSCHNITT ·|PointCuts
 mischnummern|Tal/PointSeeds.cs|Tal/PointSeedChecks.cs|Pflanzpunktespiel|OK MISCHNUMMERN ·|MixedSeedChecks
 beetabbau|TalCore/Valley.cs|TalTests/WorkforceTests.cs|Pflanzpunktekern|OK BEETABBAU ·|RemovalDuringSowing
+gasthauswahl|TalCore/VillageShow.cs|TalTests/ShowTests.cs|Gasthauswahlkern|OK GASTHAUSWAHL ·|InnLotChoice
+gasthauswahl3d|Tal/ChronicleWindow.cs|Tal/ShowChecks.cs|Gasthauswahlspiel|OK GASTHAUSWAHL 3D ·|ShowChecks
+gasthausmenge3d|Tal/FreightWindow.cs|Tal/ShowChecks.cs|Gasthauswahlspiel|OK GASTHAUSMENGE 3D ·|ShowChecks
+standherkunft3d|Tal/StandBids.cs|Tal/FreightChecks.cs|Sortenanzeigespiel|OK STANDHERKUNFT 3D ·|StandOriginChecks
+frachtsorte3d|Tal/FreightWindow.cs|Tal/ShowChecks.cs|Sortenanzeigespiel|OK FRACHTSORTE 3D ·|ShowChecks
+gasthaustuer3d|Tal/Planner.cs|Tal/ShowChecks.cs|Gasthauswahlspiel|OK GASTHAUSTÜR 3D ·|ShowChecks
+gewaechshauswechsel|TalCore/Valley.cs|TalTests/WorkforceTests.cs|Versetzenkern|OK GEWÄCHSHAUSWECHSEL ·|MoveDuringSowing
