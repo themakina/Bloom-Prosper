@@ -824,6 +824,14 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
 
     // ---------------------------------------------------------------------------------------------------------------
     // Für den vollen Kernlauf: alle Proben auf drei Höfen, dazu alle Gegenproben. Scheitert an jedem Befund P0 bis P2.
+    // Fallobst (BP-034.13): Ware erreicht den Hof über das Sichten am Haus. Das Weltmenü an Baum und Haus bucht beim
+    // Ansehen nichts, Auflesen und Sichten führen auf zwei geladenen Kopien zum selben Hof.
+    static void Windfall(Probe p)  // ↳ Hof mit gefüllter Fallobstkiste und frischem Fallobst unter dem Bestäuber.
+    {  // ↳ Beginn von Windfall.
+        var (v, _, donor, _) = WindfallTests.Gathered();  // ↳ Discovery aufgelesen und noch nicht gesichtet.
+        Previewed(p, v, "Fallobsthof", [("Fallobst am Baum", x => x.ActionsAt(donor)), ("Fallobst am Haus", x => x.ActionsAt(x.Home.Id))]);  // ↳ Weltmenü ohne Wirkung.
+        Reloaded(p, v, "Fallobsthof", [("Fallobst auflesen", x => x.Perform(donor, Valley.GatherWork)), ("Fallobst sichten", x => x.Perform(x.Home.Id, Valley.SortWork))]);  // ↳ Gleiche Buchung auf zwei Kopien.
+    }  // ↳ Ende von Windfall.
     public static void Check(bool verbose = false)  // ↳ Führt alle zehn Vorgänge und ihre Gegenproben aus.
     {  // ↳ Beginn von Check.
         var p = new Probe(verbose);  // ↳ Sammelt die echten Befunde getrennt von den Gegenproben.
@@ -858,6 +866,7 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
             Reloaded(p, pond, "Teich", PondDecisions(id));  // ↳ Jede Entscheidung auf zwei geladenen Kopien gleich.
         });  // ↳ Ende der Teichprobe.
         Step("Erster Abholtermin", FirstPickup);  // ↳ Auch beim gesonderten Preisschutzlauf den vereinbarten ersten Abend prüfen.
+        Step("Fallobst", () => Windfall(p));  // ↳ Fallobst erreicht das Lager nur über das Sichten am Haus.
         var findings = p.Notes.Concat(PreviewCases()).Concat(ReloadCases()).Concat(HaggleCases()).Concat(SplitCases())  // ↳ Verbindet die Beobachtungen mit den gezielten Fehlerproben.
             .Concat(ReturnCases()).Concat(ResaleCases()).Concat(OvernightCases()).Concat(ReservedCases()).ToList();  // ↳ Ergänzt Rückgabe, Rückkauf, Tageswechsel und Sperrverlust.
         var serious = findings.Where(f => !f.StartsWith("P3", StringComparison.Ordinal)).ToList();  // ↳ Lässt ausschließlich Hinweise der Stufe P3 zu.
