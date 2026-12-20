@@ -248,6 +248,12 @@ vergleich31|Tal/FinanceWindow.cs|Tal/EnterpriseChecks.cs|Hoflebenspiel|OK REGELV
 kochplan31|TalCore/KitchenPlan.cs|Tal/KitchenPlanChecks.cs|Kochspiel|OK KOCHPLAN ·|KitchenPlanChecks
 obsternte31|Tal/KitchenWindow.cs|Tal/KitchenPlanChecks.cs|Kochspiel|OK OBSTERNTE ·|PlumKitchenChecks
 kochen31|Tal/RecipeWindow.cs|Tal/ContentChecks.cs|Kochspiel|OK REZEPT 3D ·|ContentChecks
+kuechenzubehoer|TalCore/Filling.cs|TalTests/FillingTests.cs|Abfuellkern|OK KÜCHENZUBEHÖR ·|Tools
+glasheber|TalCore/Filling.cs|TalTests/FillingTests.cs|Abfuellkern|OK GLASHEBER ·|Lifter
+einmachtrichter|TalCore/Filling.cs|TalTests/FillingTests.cs|Abfuellkern|OK EINMACHTRICHTER ·|Funnel
+flaschenbuerste|TalCore/Filling.cs|TalTests/FillingTests.cs|Abfuellkern|OK FLASCHENBÜRSTE ·|Bottles
+abfuellschutz|TalCore/Filling.cs|TalTests/FillingTests.cs|Abfuellkern|OK ABFÜLLEN IM PREISSCHUTZ ·|Guard
+abfuellspiel|Tal/FillingWindow.cs|Tal/FillingChecks.cs|Abfuellspiel|OK ABFÜLLEN ·|FillingChecks
 
 bauvergleich31|TalCore/BuildReview.cs|Tal/BuildReviewChecks.cs|Bauhilfe|OK BAUVERGLEICH ·|BuildReviewChecks
 kuehlhilfe31|Tal/GuideSheet.cs|Tal/FreightChecks.cs|Bauhilfe|OK FRISCHE ·|FreightChecks
@@ -328,6 +334,16 @@ hitze31|TalCore/HeatSpell.cs|TalTests/HeatTests.cs|Kettenkern|OK HITZE ·|Run
 starkregen31|TalCore/DownpourSpell.cs|TalTests/DownpourTests.cs|Kettenkern|OK STARKREGEN ·|Run
 wetterstation31|TalCore/WeatherStation.cs|TalTests/StationTests.cs|Wetterstationkern|OK WETTERSTATION ·|Run
 wetterstationspiel31|Tal/SkyPanel.cs|Tal/SkyChecks.cs|Wetterstationspiel|OK WETTERSTATION FENSTER ·|SkyChecks
+saattiefe31|TalCore/SeedSoil.cs|TalTests/SeedSoilTests.cs|Saattiefekern|OK SAATTIEFE ·|Run
+saattiefespiel31|Tal/SeedShopping.cs|Tal/SoilChecks.cs|Saattiefespiel|OK SAATTIEFE IM SPIEL ·|SoilChecks
+winterruhe31|TalCore/TreeRest.cs|TalTests/TreeRestTests.cs|Obstruhekern|OK WINTERRUHE ·|Winters
+winterruhestand31|TalCore/TreeRest.cs|TalTests/TreeRestTests.cs|Obstruhekern|OK WINTERRUHE STAND ·|Store
+austriebskarte31|Tal/LeafoutMap.cs|Tal/LeafoutChecks.cs|Obstruhespiel|OK AUSTRIEBSKARTE ·|LeafoutChecks
+fallobst31|TalCore/Windfall.cs|TalTests/WindfallTests.cs|Fallobstkern|OK FALLOBST ·|Example
+fallobstverderb31|TalCore/Windfall.cs|TalTests/WindfallTests.cs|Fallobstkern|OK FALLOBST VERDERB ·|Rot
+rollsammler31|TalCore/Windfall.cs|TalTests/WindfallTests.cs|Fallobstkern|OK FALLOBST ROLLSAMMLER ·|Roller
+fallobststand31|TalCore/Windfall.cs|TalTests/WindfallTests.cs|Fallobstkern|OK FALLOBST STAND ·|Store
+auflesen31|Tal/OrchardTree.cs|Tal/WindfallChecks.cs|Fallobstspiel|OK AUFLESEN ·|WindfallChecks
 frostbluete31|TalCore/Orchard.cs|TalTests/FrostTests.cs|Kettenkern|OK SPÄTFROST BLÜTEN ·|Blossoms
 frostmarkt31|TalCore/FrostSpell.cs|TalTests/FrostTests.cs|Kettenkern|OK SPÄTFROST MARKT ·|Market
 frostjahre31|TalCore/FrostSpell.cs|TalTests/ChainTests.cs|Kettenkern|OK SPÄTFROST JAHRE ·|Years
@@ -536,10 +552,16 @@ betriebsregeln31|TalCore/FarmRules.cs|TalTests/RuleTests.cs|Regelkern|OK BETRIEB
 betriebsregelspiel31|Tal/RulesWindow.cs|Tal/RulesChecks.cs|Regelspiel|OK BETRIEBSREGELN IM HOFBUCH ·|RulesChecks
 ursachen31|TalCore/BedCauses.cs|TalTests/CauseTests.cs|Ursachkern|OK URSACHEN ·|Run
 ursachenspiel31|Tal/CausesWindow.cs|Tal/CausesChecks.cs|Ursachspiel|OK URSACHEN IM HOFBUCH ·|CausesChecks
+warumfragen|TalCore/FarmQuestions.cs|TalTests/QuestionTests.cs|Warumkern|OK WARUM ·|Run
+warumfragenspiel|Tal/QuestionsWindow.cs|Tal/QuestionChecks.cs|Warumspiel|OK WARUM IM HOFBUCH ·|QuestionChecks
 kulturfolge31|TalCore/Flora/Kulturen.json|TalTests/BotanyTests.cs|Kulturkern|OK Kulturfolge ·|Run
 kulturschau31|TalCore/VillageShow.cs|TalTests/ShowTests.cs|Kulturkern|OK Schauordnung ·|Rules
 kulturform31|Tal/PlantForms.cs|Tal/ArtChecks.cs|Kulturspiel|OK BLATTPROBE ·|SpecimenChecks
 kulturspiel31|TalCore/Flora/Kulturen.json|Tal/BotanyChecks.cs|Kulturspiel|OK KULTUREN ·|BotanyChecks
+paprika31|TalCore/Flora/Kulturen.json|TalTests/CapsicumTests.cs|Paprikakern|OK PAPRIKA UND CHILI ·|Run
+paprikabuch31|TalCore/Flora/Namen.psv|Tal/BotanyChecks.cs|Paprikaspiel|OK PFLANZENBUCH ·|BotanyChecks
+paprikabeet31|Tal/PlantForms.cs|Tal/ArtChecks.cs|Paprikaspiel|OK BEETDECKUNG · paprika ·|CoverageChecks
+chilibeet31|Tal/PlantForms.cs|Tal/ArtChecks.cs|Paprikaspiel|OK BEETDECKUNG · chili ·|CoverageChecks
 landpreis31|TalCore/Valley.cs|TalTests/ExpansionTests.cs|Balancekern|OK Ein Hof ·|Run
 landpreisspiel31|TalCore/Valley.cs|Tal/FarmPlaythrough.cs|Balancespiel|OK LANDPREIS ·|NewFarmChecks
 obstbaum31|TalCore/Orchard.cs|TalTests/ContentTests.cs|Obstkern|OK Obstbäume ·|Run
@@ -553,6 +575,8 @@ dezimal|Core/Decimals.cs|TalTests/DecimalTests.cs|Dezimalkern|OK Dezimalumrechnu
 alphadeckung31|Tal/Landscape.cs|Tal/ArtChecks.cs|Maskenspiel|OK ALPHAABDECKUNG ·|MaskCoverageChecks
 ueberstundevorschlag31|TalCore/Roster.cs|TalTests/WorkforceTests.cs|Personalkern|OK PERSONAL Überstunde vorgeschlagen ·|Urge
 zuchtverwerfen31|TalCore/Breeding.cs|TalTests/BreedingTests.cs|Zuchtkern|OK ZÜCHTUNG Verwerfen ·|Discard
+kuerbissaat31|TalCore/Breeding.cs|TalTests/PollinationTests.cs|Bestaeubungskern|OK KÜRBISSAAT ·|Fruits
+bluehplan31|TalCore/Breeding.cs|TalTests/PollinationTests.cs|Bestaeubungskern|OK BLÜHPLAN ·|Timing
 zuchtverwerfen3d31|Tal/SeedBankWindow.cs|Tal/BreedingChecks.cs|Zuchtspiel|OK VERWERFEN 3D ·|BreedingChecks
 zuchtansehen31|TalCore/Breeding.cs|TalTests/BreedingTests.cs|Zuchtkern|OK ZÜCHTUNG Ansehen ·|Standing
 zuchtansehen3d31|Tal/SeedBankWindow.cs|Tal/BreedingChecks.cs|Zuchtspiel|OK ANSEHEN 3D ·|BreedingChecks
@@ -976,10 +1000,21 @@ faltschatten|TalCore/Microclimate.cs|TalTests/HabitatTests.cs|Faltschatten|OK FA
 mastboee|TalCore/Airflow.cs|TalTests/HabitatTests.cs|Mastboee|OK MASTWIND ·|MastByCorner
 boeenmoment|TalCore/ChairFinish.cs|TalTests/ChairFinishTests.cs|Boeenmoment|OK SCHIRMLAST ·|WindPressure
 schirmgriff|Tal/Planner.cs|Tal/ChairChecks.cs|Schirmgriff|OK KLAPPSCHIRM 3D ·|GardenParasolChecks
+teichdosis|TalCore/PondCare.cs|TalTests/FishingTests.cs|Teichdosis|OK TEICHFUTTER ·|Dosing
+teichluft|TalCore/PondCare.cs|TalTests/FishingTests.cs|Teichluft|OK TEICHLUFT ·|Aeration
+teicheis|TalCore/PondCare.cs|TalTests/FishingTests.cs|Teicheis|OK TEICHEIS ·|IceHole
+teichlaub|TalCore/PondCare.cs|TalTests/FishingTests.cs|Teichlaub|OK TEICHLAUB ·|Leaves
+teichpflege3d|Tal/FishingWindow.cs|Tal/FishingChecks.cs|Teichpflegespiel|OK TEICHPFLEGE 3D ·|PondCareChecks
 hofuebergabesperre|TalCore/FarmTakeover.cs|TalTests/TakeoverTests.cs|Hofuebergabekern|OK HOFUEBERGABE SPERREN ·|Blocks
 hofuebergabebilanz|TalCore/FarmTakeover.cs|TalTests/TakeoverTests.cs|Hofuebergabekern|OK HOFUEBERGABE BESTAETIGUNG ·|Confirm
 hofuebergabestand|TalCore/FarmTakeover.cs|TalTests/TakeoverTests.cs|Hofuebergabekern|OK HOFUEBERGABE SPIELSTAND ·|Manipulated
 hofuebergabebetrieb|TalCore/FarmTakeover.cs|TalTests/TakeoverTests.cs|Hofuebergabekern|OK HOFUEBERGABE BETRIEB ·|Whole
 hofuebergabespiel|Tal/TakeoverPage.cs|Tal/TakeoverChecks.cs|Hofuebergabespiel|OK HOFUEBERGABE SPIEL ·|TakeoverChecks
+futterautomat|TalCore/CoopGear.cs|TalTests/CoopGearTests.cs|Stallkern|OK Futterautomat ·|Feeder
+tanktraenke|TalCore/CoopGear.cs|TalTests/CoopGearTests.cs|Stallkern|OK Tanktränke ·|Drinker
+einstreu|TalCore/CoopGear.cs|TalTests/CoopGearTests.cs|Stallkern|OK Einstreu ·|Litter
+brutnest|TalCore/CoopGear.cs|TalTests/CoopGearTests.cs|Stallkern|OK Brutnest ·|Nest
+stallausstattung|TalCore/CoopGear.cs|TalTests/CoopGearTests.cs|Stallkern|OK Stallausstattung ·|Tampered
+stallpflege|Tal/CoopGearWindow.cs|Tal/CoopGearChecks.cs|Stallspiel|OK STALLPFLEGE ·|CoopGearChecks
 glaslueftung31|TalCore/GlassVents.cs|TalTests/GlassTests.cs|Glaslueftungkern|OK GEWÄCHSHAUS ·|Run
 glaslueftungspiel31|Tal/Conservatory.cs|Tal/GlassChecks.cs|Glaslueftungspiel|OK GEWÄCHSHAUS IM SPIEL ·|GlassChecks

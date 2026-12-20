@@ -68,6 +68,7 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
             Require(sites[t.Id].Kind=="apple"&&t.Days>=0&&t.Days<f.Day&&t.LastPick>=0&&t.LastPick<=t.Days&&t.Frost is >=0 and <=FrostLedger.Blossom&&  // ↳ Prüft „Baumzustand“
                 t.Moisture is >=0 and <=4&&(t.Fruit==0?t.RipeDay==0:Valley.ValidFruit(t,sites[t.Id])&&  // ↳ Ergänzt die Argumente von Require
                 t.RipeDay>0&&t.RipeDay<=f.Day&&t.RipeDay>f.Day-7),"Baumzustand");  // ↳ Verknüpft die Teilausdrücke mit >
+        Require(Valley.OrchardValid(s),"Winterruhe oder Fallobst");  // ↳ Ruhe in zulässiger Reihenfolge, Fallobst am Baum und in der Kiste.
         Dictionary<Cell,List<Site>> occupied=[];  // ↳ Indexiert auch mehrere getrennte Konturen in einer Randzelle.
         foreach (var site in s.Sites)  // ↳ Verarbeitet jedes site aus s.Sites
         {  // ↳ Beginn von Schleife über s.Sites
@@ -128,6 +129,7 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
         Require(s.Heat==null||s.Heat.Valid(s.Farm.Day),"Hitzetage am Hof");  // ↳ Prüft „Hitzetage am Hof“
         Require(s.Downpour==null||s.Downpour.Valid(s.Farm.Day,s.Farm.Next),"Gewittergüsse oder Hagelnetze am Hof");  // ↳ Prüft „Gewittergüsse oder Hagelnetze am Hof“
         Require(s.Station==null||s.Station.Valid(s.Farm.Day,s.Farm.Next),"Wetterstation, Talprognose oder Rückschau");  // ↳ Prüft Standort, offene Ansage und Einträge der Wetterstation.
+        Require(s.Soil==null||s.Soil.Valid(s.Farm.Day,s.Farm.Next),"Messungen in Saattiefe");  // ↳ Prüft Tag, Uhrzeit, Beet, Tiefe und Werte der Bodenmessungen (BP-103.15).
         Require(valley.ValidGlass(),"Lüftung, Fensteröffner oder Schattierung im Gewächshaus");  // ↳ Prüft Teile, Zustand und Tagesprotokoll je Gewächshaus (BP-045.06/07).
         ValidatePeople(valley, original, sites);  // ↳ Ruft ValidatePeople auf
         return valley;  // ↳ Liefert valley
@@ -142,7 +144,7 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
                 f.Options.Length is 7 or 14 or 28 && f.Options.Pace is 1 or 2 or 4 && f.Options.Reserve &&  // ↳ Ergänzt die Argumente von Require
                 book.Weather.ContainsKey(f.Weather) && book.Weather.ContainsKey(f.Forecast), "Hof und Zeit");  // ↳ Sucht f.Weather in book.Weather
         Require(f.Up["house"] == s.Sites.Where(x => x.Kind == "shed").Sum(x=>x.Modules) && f.Up["bag"] is 0 or 1 &&  // ↳ Prüft „Hofausstattung“
-                f.Up["water"] == 0 && f.Up["kitchen"] == s.Workshops.Count && f.Orders.Count == 0 && f.Kitchen.Count <= 3*s.Workshops.Count, "Hofausstattung");  // ↳ Verknüpft die Teilausdrücke mit ==
+                f.Up["water"] == 0 && f.Up["kitchen"] == s.Workshops.Count && f.Orders.Count == 0 && f.Kitchen.Count <= (Workshop.Slots+Workshop.Cooling)*s.Workshops.Count, "Hofausstattung");  // ↳ Verknüpft die Teilausdrücke mit ==
         Valley.CheckDiary(s);  // ↳ Ruft Valley.CheckDiary mit s auf
         Valley.CheckPacks(s);  // ↳ Ruft Valley.CheckPacks mit s auf
         Require(Valley.ValidLedger(s),"Warenbelege, Kühlzellen oder Verbrauch");  // ↳ Prüft „Warenbelege, Kühlzellen oder Verbrauch“

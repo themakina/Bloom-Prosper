@@ -55,5 +55,6 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(Panel=="ledger"&&Ui.ReviewTab==Hud.CausesTab,"Übersicht führt zu den Ursachen");  // ↳ Prüft „Übersicht führt zu den Ursachen“
         Open("");yield return 0;  // ↳ Ruft Open mit "" auf
         GD.Print($"OK URSACHEN IM HOFBUCH · leere Seite · {list.Count} Beete mit Güte und erwarteter Ernte wie im Kern · Beet gewählt · Pflanzenverlauf des Beets · Rückweg zur Übersicht · erwartete Ernten der Übersicht führen hierher · {regions} Bedienflächen geprüft");  // ↳ Gibt $"OK URSACHEN IM HOFBUCH · leere… aus
+        foreach(var frame in QuestionChecks())yield return frame;  // ↳ Die Warum-Fragen zum Betrieb (BP-091.08) stehen auf derselben Seite und laufen mit.
     }  // ↳ Ende von CausesChecks
 }  // ↳ Ende von Main
