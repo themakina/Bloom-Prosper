@@ -188,6 +188,36 @@ public partial class Main  // ↳ Definiert die Klasse Main
         LoadWorld(original);yield return 0;  // ↳ Die vorhandene Probe setzt vor der tatsächlichen Aussaat fort.
         GD.Print("OK SAATFROST 3D · vier Abende vor der Aussaat, Frost und Güte B, Vergleich mit A, Laden, keine Buchung");  // ↳ Nur nach beiden vollständigen Folgen ausgeben.
     }  // ↳ Ende des Vergleichs im Saatplan.
+    IEnumerable<int> ParallelDealChecks(){  // ↳ Zwei gesonderte Preisangebote für die fünf Kürbisse desselben Hofes.
+        phase="Parallele Abholung";int previous=Desk.Text;Desk.Text=120;  // ↳ Kontrolliert die eigentliche Vertragskarte auch bei großer Schrift.
+        LoadWorld(Valley.Create(263));yield return 0;V.F.Money=200;const string k="pumpkin";  // ↳ Gasthaus und Mühle suchen beide Kürbisse.
+        for(int i=0;i<5;i++){V.F.Bag[k][1]++;V.S.Lots.Add(new(V.F.Next++,k,1,1,V.F.Day,V.F.Day+Valley.ShelfLife(k)-1));}  // ↳ Fünf freie Stücke für vier Termine zu je zwei.
+        Open("village");yield return 0;if(!Ui.DealView){Hit("Liefervertrag");yield return 0;}  // ↳ Über den Dorfhandel zur Wahl des Abnehmers.
+        Choose("price-history",Array.IndexOf(Valley.Content.Goods.Keys.Where(Valley.Produce).ToArray(),k));yield return 0;  // ↳ Die Warenwahl bestimmt die tatsächlich interessierten Käufer.
+        var buyers=Ui.Widget<OptionButton>("deal.buyer");  // ↳ Echte Liste der an dieser Ware interessierten Betriebe.
+        Must(buyers.Visible&&buyers.ItemCount==2&&buyers.GetItemText(1)==Valley.Content.Buyers["mill"].Name,"Beide Kürbisabnehmer sichtbar");  // ↳ Kein erfundener Interessent.
+        Choose("deal.buyer",1);yield return 0;Choose("deal.count",1);yield return 0;Choose("deal.interval",1);yield return 0;  // ↳ Mühle zuerst mit zwei Terminen im Zweitagesabstand.
+        Choose("deal.first",1);yield return 0;Choose("deal.quantity",1);yield return 0;Choose("deal.partial",1);yield return 0;  // ↳ Ab zwei Tagen Vorlauf auch einzelne Stücke annehmen lassen.
+        var millPrice=Ui.DealUnitLine;Hit("Liefervertrag schließen");yield return 0;yield return 0;  // ↳ Diese Zusage bleibt beim Öffnen eines weiteren Entwurfs bestehen.
+        var slots=Ui.Widget<OptionButton>("deal.slot");var saved=ValleyStore.Encode(V);  // ↳ Die Vertragsauswahl bleibt ohne eigene Buchung.
+        Must(V.Deal is {Buyer:"mill",Next:3}&&slots.ItemCount==2&&slots.GetItemText(1).Contains("Neuer Vertrag"),"Neuen Vertrag öffnen");  // ↳ Ein Vertrag und eine freie Auswahl.
+        Choose("deal.slot",1);yield return 0;Choose("deal.count",1);yield return 0;Choose("deal.interval",1);yield return 0;  // ↳ Zweites Angebot der gleichen Ware zu anderen Bedingungen.
+        Choose("deal.quantity",1);yield return 0;Choose("deal.first",1);yield return 0;  // ↳ Beide Abende sind durch die Mühle belegt.
+        Must(buyers.Selected==0&&Ui.DealUnitLine!=millPrice&&!Ui.HasAction("Liefervertrag schließen")&&Ui.BlockReason("Liefervertrag schließen").Contains("Tag 3"),"Eigener Preis und gesperrter Hausabend");  // ↳ Die Sperre nennt den ersten Konflikt.
+        Choose("deal.first",0);yield return 0;Ui.AuditPremium();  // ↳ Am Tag vor der Mühle kann das Gasthaus abholen.
+        Must(Ui.DealConflict.Contains("Tag 5")&&Ui.DealRows[1].Evening.ExpectedPickup==0&&saved.SequenceEqual(ValleyStore.Encode(V)),"Verdrängung vor Unterschrift ohne Zahlung");  // ↳ Die eigene zweite Abholung und der spätere Nachteil sind sichtbar.
+        Hit("Liefervertrag schließen");yield return 0;yield return 0;  // ↳ Erst das ausdrücklich gelesene Risiko erlaubt die Unterschrift.
+        Must(slots.ItemCount==3&&slots.Selected==0&&V.Contracts.Count()==2,"Chronologische Umsortierung nach Abschluss");  // ↳ Das früher fällige Gasthaus steht nun vorn.
+        Choose("deal.slot",1);yield return 0;Hit("Vertrag je Abend");yield return 0;  // ↳ Wechsel zur schon vorher bestätigten Mühle.
+        Must(Ui.DealRows.Select(w=>w.Evening.ExpectedPickup).SequenceEqual(new[]{2,1})&&Ui.DealUnitLine==millPrice,"Mühle behält Preis und die letzte Teilmenge");  // ↳ Die übrige Ware wird nicht doppelt verwendet.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;Open("village");yield return 0;if(!Ui.DealView){Hit("Liefervertrag");yield return 0;}  // ↳ Beim Wiedereinstieg ist die erste Fälligkeit aktiv.
+        Must(Ui.DealRows.Select(w=>w.Day).SequenceEqual(new[]{2,4})&&Ui.DealRows[1].Evening.Stock==1,"Gemeinsamer Lagerplan nach Laden");  // ↳ Nur die Mühle darf das letzte einzelne Stück annehmen.
+        var inn=V.Contracts.First();var mill=V.Contracts.Last();  // ↳ Getrennte Festpreise und Strafen vor dem ersten Wechsel sichern.
+        while(V.F.Day<=5)Must(V.Finish().Ok,"Vier Abholabende bestätigen");  // ↳ Vom Tageswechsel bis zur letzten Teillieferung.
+        Must(V.Deal==null&&V.Stock==0&&V.F.Money==200+inn.Price+mill.Price*1.5m-inn.Penalty-mill.Penalty,"Getrennte Zahlungen und Fehltermine");  // ↳ Kein Bonus und keine Nachlieferung.
+        Desk.Text=previous;LoadWorld(Valley.Create(263));yield return 0;  // ↳ Weiter ohne geänderte Schrift oder zusätzliche Verträge.
+        GD.Print("OK PARALLELABHOLUNG 3D · 120 % · Kürbis für Gasthaus und Mühle, belegter Abend, Warnung vor Tag 5, Vertragswechsel, Laden und fünf bezahlte Stücke");  // ↳ Beleg für beide tatsächlich bedienten Abnehmer.
+    }  // ↳ Ende der parallelen Vertragswahl.
     IEnumerable<int> DealQuantityChecks(){  // ↳ Zeigt am selben Vorrat den Unterschied zwischen kleiner Zusage und erlaubter Teilmenge.
         phase="Abholmenge";int previous=Desk.Text;Desk.Text=120;  // ↳ Prüft die beiden benachbarten Auswahllisten in großer Schrift.
         LoadWorld(Valley.Create(263));yield return 0;  // ↳ Ein unabhängiger Vertrag ohne frühere Bedienwahl.
@@ -1046,6 +1076,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         AddTomato();Open("village");yield return 0;  // ↳ Die letzte freie Lagereinheit ersetzt die Ernte.
         Must(Ui.DealRows.All(w=>w.NightRisk==0)&&Ui.DealHarvestNote.Contains("Einlagerung"),"Passende Ersatzware hebt die Warnung auf");  // ↳ Der tatsächliche Frost auf dem Beet löst keine pauschale Warnung aus.
         foreach(int frame in DealCycleChecks())yield return frame;  // ↳ Prüft zusätzlich die Wahl und die laufenden Termine nach dem Laden.
+        foreach(int frame in ParallelDealChecks())yield return frame;  // ↳ Prüft mehrere Zusagen vor den bisherigen Einzelmengen.
         foreach(int frame in DealQuantityChecks())yield return frame;  // ↳ Kontrolliert die freie Menge und die Abrechnung nach dem Laden.
         foreach(int frame in DealFirstChecks())yield return frame;  // ↳ Prüft anschließend den Vorlauf und die Haltbarkeit am ersten Abholabend.
         foreach(int frame in RequestDeadlineChecks())yield return frame;  // ↳ Eine echte Kaufanfrage vor der Hausabholung prüfen.

@@ -1140,7 +1140,7 @@ Der Dorfplatz ist gepflastert und bepflanzt. Die Bewohner haben feste Adressen u
 
 > **In Entwicklung nach Windows 1.4.0.0** · Öffne **J → Dorfhandel → Anfragen**. Steht dort „Vertrag Tag 4 · Lager −1“, fehlt dir durch diese Fahrt am vierten Tag ein Stück mehr für die Hausabholung. Prüfe vor **Lieferung starten**, ob du es rechtzeitig ersetzen kannst. Ändert sich die Warnung oder die Haltbarkeit der Ladung, prüfe die Anfrage erneut und bestätige die Fahrt noch einmal.
 
-**Liefervertrag** · Unter **J → Dorfhandel → Liefervertrag** wählst du rechts eine gesuchte Ware. Vereinbare eine bis vier Abholungen, die Mindestgüte und die Abnahme bei Fehlmengen. Prüfe vor dem Abschluss die [einzelnen Termine und den Festpreis](#abholtermine-im-liefervertrag). Es kann immer nur ein Vertrag laufen. Kaufanfragen bleiben unabhängig.
+**Liefervertrag** · Unter **J → Dorfhandel → Liefervertrag** wählst du rechts eine gesuchte Ware. Vereinbare eine bis vier Abholungen, die Mindestgüte und die Abnahme bei Fehlmengen. Prüfe vor dem Abschluss die [einzelnen Termine und den Festpreis](#abholtermine-im-liefervertrag). Im Entwicklungsstand laufen mehrere Verträge parallel. Wähle dazu unten **+ Neuer Vertrag**. Kaufanfragen bleiben unabhängig.
 
 **Machbarkeit** · Die Vorschau berücksichtigt freie Hausware und erwartete Ernten in der gewählten Güte oder besser. **Realistisch** bedeutet, dass der Saldo bis zu jedem Termin ausreicht. Gieße rechtzeitig und bringe die Ernte vor dem Abholabend ins Haus. Bei der Abholung zählt zuerst die niedrigste passende Güte und darin die Charge, die am nächsten abläuft.
 
@@ -1204,6 +1204,8 @@ Schließt du an Tag 10 für drei Termine alle zwei Tage ab, kommt der Betrieb mi
 
 **In Entwicklung · Welche Stückzahl passt zu meinem Vorrat?** Wähle neben dem ersten Abholtag die Menge je Termin. Hast du fünf haltbare Radieschen und zwei Termine, kannst du zweimal zwei sicher abgeben. Bei zweimal drei fehlt am zweiten Abend eines. Mit **Teilmenge zulassen** bezahlt der Betrieb dann die beiden übrigen Radieschen. Die vereinbarte Strafe fällt trotzdem an.
 
+**Wie teile ich die Ernte auf?** Im Entwicklungsstand kannst du für Kürbisse zwischen Gasthaus und Mühle wählen. Schließe den ersten Vertrag und öffne unten **+ Neuer Vertrag**. Am Hof gibt es je Abend eine Übergabe. Wähle für den zweiten Betrieb andere Abende. Unter **Je Abend** siehst du, was nach den früheren Abholungen übrig bleibt. Gefährdet deine neue Zusage eine bestehende Lieferung, nennt die Schaltfläche den ersten betroffenen Tag und die zusätzliche Fehlmenge. Ändere die Menge oder den Termin, wenn du dieses Risiko vermeiden möchtest.
+
 **Welchen Abstand kann ich einhalten?** Vergleiche vor dem Abschluss die Spalten **Lager**, **Ernte**, **Soll**, **Saldo** und **Verfall**. Der Saldo vergleicht den Bedarf bis zum jeweiligen Abend mit den bis dahin nutzbaren Mengen. Der Verfall zeigt den ungenutzten Rest, der seit dem vorherigen Termin seine Haltbarkeit verliert. Im Saldo ist er schon berücksichtigt. Ein späterer Überschuss schließt eine frühere Lücke nicht. Ein längerer Abstand gibt dir mehr Zeit für Pflege und Einlagerung. Früh geerntete Ware kann in der Zwischenzeit verderben. Bei kurzen Abständen muss der nächste Vorrat schneller bereitliegen.
 
 **Wie viel wird wirklich abgeholt?** Unter **Gesamtplan** siehst du die gesamte Entwicklung bis zu jedem Termin. **Je Abend** zeigt, wie viele Stücke der Betrieb am jeweiligen Abend voraussichtlich mitnimmt. Ein Fehlbetrag im Gesamtsaldo löst keine zusätzliche Strafe aus.
@@ -1218,7 +1220,7 @@ Du brauchst heute und morgen je sechs Tomaten. Vier liegen im Haus und halten bi
 
 Bei vollständiger Erfüllung bekommst du am letzten Abend zusätzlich 10 % des Vertragswerts. Bei einem Einzeltermin kannst du den Bonus schon an diesem Abend verdienen. Bei beiden Einstellungen kostet dich jeder unvollständige Termin ein Viertel des vollen Lieferpreises, höchstens so viel, wie vor der Übergabe in der Kasse liegt.
 
-Kann der Hof den Betrag einschließlich eines fälligen Bonus wegen einer Buchungsgrenze nicht verbuchen, entfällt diese Abholung ohne Warenabgang und ohne Strafe. Der Bonus für vollständige Erfüllung entfällt in beiden Fällen. Es kann immer nur ein Vertrag laufen. Kaufanfragen bleiben unabhängig.
+Kann der Hof den Betrag einschließlich eines fälligen Bonus wegen einer Buchungsgrenze nicht verbuchen, entfällt diese Abholung ohne Warenabgang und ohne Strafe. Der Bonus für vollständige Erfüllung entfällt in beiden Fällen. Im Entwicklungsstand laufen mehrere Verträge parallel. Wähle dazu unten **+ Neuer Vertrag**. Kaufanfragen bleiben unabhängig.
 
 **Schaffe ich heute noch eine Teilernte?** Wenn du **Teilmenge zulassen** vereinbart hast, öffne am Abholtag **Je Abend**. Von sechs Tomaten liegt eine im Haus und zwei sind reif am Beet. Bei **Teilernte +2 · danach fehlen 3** kannst du noch drei statt einer Tomate verkaufen. Die Strafe kann trotzdem anfallen.
 
