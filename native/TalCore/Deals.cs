@@ -15,11 +15,16 @@ public readonly record struct DealCycle(int Count,int Every){  // ↳ BP-066.10 
     public static DealCycle Standard=>new(Valley.DealWeeks,Valley.DealEvery);  // ↳ Frühere Verträge und neue Entwürfe beginnen mit vier Wochen.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public int? Start {get;init;}  // ↳ Nur ein abweichender Vorlauf ergänzt die bisherige Terminfolge im Vertrag und im Preisbeleg.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public bool Spot {get;init;}  // ↳ Nur nach ausdrücklicher Wahl zählt der Markt am Abholabend.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public int? Stake {get;init;}  // ↳ Beide Geldfolgen lassen sich gemeinsam auf einen Anteil der bisherigen Regel absenken.
+    [JsonIgnore] public int Strength=>Stake??100;  // ↳ Bestehende Höfe behalten ohne neues Feld den vollen bisherigen Satz.
+    internal decimal ShortfallFee(decimal amount)=>Euro.Round(amount*Valley.DealPenaltyShare*Strength/100);  // ↳ Erst am Ende auf Cent runden, jeweils für einen ausgefallenen Abend.
+    internal decimal CompletionBonus(decimal amount)=>Euro.Round(amount*Count*Valley.DealBonusShare*Strength/100);  // ↳ Der gleiche Anteil gilt für die vollständige Summe aller Abholungen.
     [JsonIgnore] public int Lead=>Start??Valley.DealLead;  // ↳ Bleibt ohne eigenen Vorlauf bei den bisherigen drei Tagen.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public int? PartialFrom {get;init;}  // ↳ Ohne Mindestwahl gilt bei erlaubter Teilabholung weiterhin jedes einzelne Stück.
     internal bool FitsPartial(int units,bool allow)=>PartialFrom is not int n||allow&&n>=2&&n<units;  // ↳ Ein Stück und die volle Menge haben schon eigene eindeutige Vertragsformen.
     internal int Threshold(int units,bool allow)=>allow?PartialFrom??1:units;  // ↳ Die Abendplanung, der Ernteweg und die Abrechnung verwenden dieselbe Mindestzahl.
     [JsonIgnore] public bool Valid=>Count is >=1 and <=Valley.DealHorizon&&Every is >=1 and <=Valley.DealMaxGap&&  // ↳ Vor der Berechnung beide Faktoren gegen den Kalender begrenzen.
+        (Stake is null or 20 or 40 or 60 or 80)&&  // ↳ Kein kostenloser Bonus, keine Erhöhung oder zweite Darstellung der Vorgabe.
         (Count>1||Every==Valley.DealEvery)&&(Start is null or (>=1 and <=Valley.DealMaxLead and not Valley.DealLead))&&Lead+Span<=Valley.DealHorizon;  // ↳ Für den Einzeltermin und den üblichen Vorlauf gibt es jeweils nur eine gültige Schreibweise.
     internal int? BoundUntil(int signed)=>Lead is <3 or >7||Every>7||Count>Valley.DealWeeks?signed+Lead+Span:null;  // ↳ Neue Zeiträume binden zusätzlich den letzten Tag, alte Belege behalten ihr Format.
     [JsonIgnore] public int Span=>(Count-1)*Every;  // ↳ Zeit zwischen erster und letzter Abholung.
@@ -319,7 +324,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             BoundUntil=schedule.BoundUntil(F.Day),  // ↳ Hält bei erweiterten Abständen den letzten garantierten Festpreistag fest.
             Quantity=units==maximum?null:units,Cycle=schedule==DealCycle.Standard?null:schedule,AllowPartial=allowPartial,  // ↳ Belegt die gewählte Menge und Terminfolge nur für abweichende Vereinbarungen.
             Market=F.Options.Market,Gap=F.Options.Market?Scarcity(k):0};  // ↳ Mit aktiver Marktregel gehört die heutige Knappheit zum Beleg.
-        decimal penalty=Euro.Round(price*DealPenaltyShare),bonus=Euro.Round(price*schedule.Count*DealBonusShare);  // ↳ Die Strafe bezieht sich auf eine Lieferung, der Bonus auf die gesamte Zusage.
+        decimal penalty=schedule.ShortfallFee(price),bonus=schedule.CompletionBonus(price);  // ↳ Die Strafe bezieht sich auf eine Lieferung, der Bonus auf die gesamte Zusage.
         var all=DealSources(k).Where(l=>l.From<=last).ToArray();  // ↳ Andere Abnehmer dürfen ihre günstigeren Güten zuerst einsetzen.
         var sources=all.Where(l=>l.Grade>=grade).ToArray();  // ↳ Für die Angebotsmenge selbst gilt nur die gewählte Güte.
         int need=units*schedule.Count,stock=sources.Where(l=>!l.Harvest).Sum(l=>l.Units),growing=sources.Where(l=>l.Harvest).Sum(l=>l.Units);  // ↳ Erhält die Gesamtmengen für den Angebotsvergleich.
@@ -562,7 +567,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         }  // ↳ Ende der Prüfung des Änderungsbelegs.
         return d.Done+d.Missed<schedule.Count&&  // ↳ Ein gespeicherter Vertrag braucht mindestens einen offenen Termin.
             d.Next==d.Signed+schedule.Lead+(d.Done+d.Missed)*schedule.Every&&d.Next>=day&&ValidPickups(d)&&  // ↳ Der Vorlauf gilt einmal, nur abgerechnete Abende verschieben den nächsten Termin.
-            d.Price>0&&Euro.Valid(d.Price*schedule.Count)&&d.Penalty==Euro.Round(d.Price*DealPenaltyShare)&&  // ↳ Prüft Gesamtpreis und Strafe je ausgefallener Abholung.
-            d.Bonus==Euro.Round(d.Price*schedule.Count*DealBonusShare)&&(d.Cycle==null||Euro.Valid(d.Price*schedule.Count+d.Bonus));  // ↳ Sonderfolgen müssen wie im Angebot einschließlich Bonus buchbar sein.
+            d.Price>0&&Euro.Valid(d.Price*schedule.Count)&&d.Penalty==schedule.ShortfallFee(d.Price)&&  // ↳ Prüft Gesamtpreis und Strafe je ausgefallener Abholung.
+            d.Bonus==schedule.CompletionBonus(d.Price)&&(d.Cycle==null||Euro.Valid(d.Price*schedule.Count+d.Bonus));  // ↳ Sonderfolgen müssen wie im Angebot einschließlich Bonus buchbar sein.
     }  // ↳ Ende von ValidDeal
 }  // ↳ Ende von Valley

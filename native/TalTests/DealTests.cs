@@ -533,6 +533,26 @@ static class DealTests  // ↳ Definiert die Klasse DealTests
         }  // ↳ Ende der Abrechnungsvarianten.
         Console.WriteLine("OK ABHOLMENGE · 1 bis 8 je Abend, erste Lücke, Preisaufschlüsselung, zwei Abende mit und ohne Teilmenge nach Laden");  // ↳ Nur nach vollständiger Kassenprüfung ausgeben.
     }  // ↳ Ende der Mengenprobe.
+    static void RiskShares(){  // ↳ Beide Geldbeträge bleiben auch bei erneuter Vertragsprüfung an dieselbe Stufe gebunden.
+        const string k="radish";var seed=Valley.Create(263);seed.F.Money=200;  // ↳ Acht Radieschen ergeben an diesem Morgen 121,20 Euro.
+        var cycle=new DealCycle(2,1){Start=1};var raw=ValleyStore.Encode(seed);  // ↳ Die beiden Abende erlauben einen getrennten Vergleich nach der ersten Zahlung.
+        foreach(int bad in new[]{int.MinValue,-20,0,1,19,21,99,100,120,int.MaxValue}){  // ↳ Auch die Vorgabe wird nur durch das fehlende Zusatzfeld gespeichert.
+            var invalid=cycle with{Stake=bad};Check(!invalid.Valid&&!seed.DealQuote(k,invalid).Ok,"Kein unzulässiges Verhältnis");  // ↳ Keine Berechnung mit ungültigem Anteil.
+        }  // ↳ Ende der ausgeschlossenen Eingaben.
+        foreach(var (strength,fee,bonus) in new[]{(20,6.06m,4.85m),(40,12.12m,9.70m),(60,18.18m,14.54m),(80,24.24m,19.39m),(100,30.30m,24.24m)}){  // ↳ Die Centwerte sind unabhängig vom produktiven Rechenweg vorgegeben.
+            var schedule=cycle with{Stake=strength==100?null:strength};var q=seed.DealQuote(k,schedule);  // ↳ Für jede Stufe gilt derselbe Markt und dieselbe Menge.
+            Check(q.Price==121.20m&&q.Bonus==bonus&&q.Penalty==fee&&raw.SequenceEqual(ValleyStore.Encode(seed)),"Vorschau der vereinbarten Beträge");  // ↳ Kein versteckter Aufpreis oder Vorschuss.
+            foreach(bool full in new[]{false,true}){  // ↳ Der gleiche Vertrag kann in voller Erfüllung oder mit einem einzigen Fehltermin enden.
+                var v=Reload(seed);Good(v.SignDeal(q));Good(v.Finish());Supply(v,k,8,1);Good(v.Finish());v=Reload(v);  // ↳ Erster Abend mit voller Lieferung.
+                Check(v.Deal!.Schedule.Strength==strength&&v.F.Money==321.20m,"Vereinbarung nach Laden ohne vorzeitigen Bonus");  // ↳ Die Wahl bleibt über den Zahlungszeitpunkt hinaus bestehen.
+                if(full)Supply(v,k,8,1);Good(v.Finish());v=Reload(v);  // ↳ Den zweiten Abend wie im echten Spiel abrechnen.
+                Check(v.Deal==null&&v.F.Money==321.20m+(full?121.20m+bonus:-fee)&&Booked(v,"Vertragsbonus",true)==(full?bonus:0)&&Booked(v,"Vertragsstrafe",false)==(full?0:fee),"Entweder Bonus oder Strafe auf den Cent");  // ↳ Keine doppelte Buchung beim Laden.
+            }  // ↳ Ende der beiden Zahlungspfade.
+        }  // ↳ Ende der vereinbarten Stufen.
+        var standard=seed.DealQuote(k);Good(seed.SignDeal(standard));var legacy=ValleyStore.Encode(seed);  // ↳ Unveränderter Standard ohne zusätzliche Terminangaben.
+        Check(standard.Rate!.Cycle==null&&ValleyStore.Encode(ValleyStore.Decode(legacy)).SequenceEqual(legacy),"Bisheriger Beleg ohne neuen Risikoanteil");  // ↳ Kein stiller Wechsel bei alten Höfen.
+        Console.WriteLine("OK ABHOLANTEIL · fünf gekoppelte Stufen von 6,06 bis 30,30 Euro Strafe und 4,85 bis 24,24 Euro Bonus, je zwei Abende und alte Preisbindung");  // ↳ Tatsächlich gebuchte Beträge für beide Enden protokollieren.
+    }  // ↳ Ende der Stufenprüfung.
     static void FullCalendar(){  // ↳ Zwei Verträge belegen alle 112 Abende im gesicherten Rechnungszeitraum.
         var v=Valley.Create(263);v.F.Money=200;const string k="pumpkin";var first=new DealCycle(56,2){Start=1,Spot=true};  // ↳ Das Gasthaus holt an den geraden Tagen ab.
         var daily=new DealCycle(112,1){Start=1};var all=v.DealQuote(k,daily);  // ↳ Ein Einzelvertrag ist ebenfalls bis zum letzten nachprüfbaren Abend möglich.
@@ -1210,6 +1230,7 @@ static class DealTests  // ↳ Definiert die Klasse DealTests
         MissedBeforeRepayment();  // ↳ Prüft gleichzeitig fällige Lieferung und Rate.
         MinimumGrade();  // ↳ Prüft die Gütewahl vor dem Standardablauf.
         Quantities();  // ↳ Prüft die vereinbarte Stückzahl vor den unterschiedlichen Vorlaufzeiten.
+        RiskShares();  // ↳ Sämtliche Stufen mit tatsächlicher Zahlung prüfen.
         FullCalendar();  // ↳ Die vollständige belegbare Laufzeit ohne überlappende Abende prüfen.
         MarketNights();  // ↳ Variable Erlöse getrennt vom unveränderten Festpreis prüfen.
         EndAfterNext();  // ↳ Die Kündigung beendet nur die gewählte Zusage nach dem nächsten Abend.
