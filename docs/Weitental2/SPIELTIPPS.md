@@ -2,7 +2,7 @@
 
 [Startseite](../../README.md) · [Schritt für Schritt zum ersten Verkauf](../../WEITENTAL.md) · [Spielumfang A–Z](../../SPIELUMFANG.md)
 
-Die Spieltipps gelten für [Windows 1.4.0.0](https://github.com/themakina/Bloom-Prosper/releases/latest). Hinweise mit **In Entwicklung** beschreiben Änderungen, die im Windows-Paket noch fehlen. Wähle dein Ziel in der Tabelle oder springe zu den [weiteren Spielhilfen](#weitere-spielhilfen).
+Die Spieltipps gelten für [Windows 1.5.0.0](https://github.com/themakina/Bloom-Prosper/releases/latest). Wähle dein Ziel in der Tabelle oder springe zu den [weiteren Spielhilfen](#weitere-spielhilfen).
 
 | Dein Ziel | Direkt zum Thema |
 | --- | --- |
@@ -24,27 +24,25 @@ Die Spieltipps gelten für [Windows 1.4.0.0](https://github.com/themakina/Bloom-
 
 ## Saat, Zucht und Vorrat im Tageshinweis
 
-> **In Entwicklung nach Windows 1.4.0.0** · Die tägliche Empfehlung berücksichtigt Fläche, Abstand und verfügbare Portionen. Ein 8 m² großes Radieschenbeet braucht bei normalem Abstand zwei Portionen, bei engem vier. Bestellte Saat bleibt bis zur Abholung getrennt. Im offenen Saatplan startet ein Klick neben dem Fenster keine Aussaat. Prüfe nach dem Einkauf den Bereich und wähle **Aussaat freigeben**. **Esc** führt zur Saatwahl zurück.
->
-> Eine bestäubte Mutterpflanze bleibt bei der Sammelernte stehen. Im Liefervertrag siehst du die Menge, die nur bei Aufgabe der Kreuzung hinzukäme. Wähle am Beet **Kreuzung behalten**, wenn du später Saat gewinnen möchtest. Eine gezielte Frischernte durch dich oder eine Gartenkraft verlangt die Entscheidung **Kreuzung aufgeben und ernten**. Sie betrifft nur das angezeigte Beet. Nach dem Laden musst du neu entscheiden.
->
-> Der Markt nimmt freie Ware aus dem Haus an. Bei drei gekühlten Äpfeln und zwei im Haus kannst du dort höchstens zwei anbieten. Für die Kühlcharge öffnet **Absatz prüfen** den Vergleich. Liefere direkt ins Dorf oder wähle **Ins Haus planen**. Der Vergleich startet keine Fahrt. Prüfe Menge, Weg und Käuferbudget vor der Freigabe.
+Die tägliche Empfehlung berücksichtigt Fläche, Abstand und verfügbare Portionen. Ein 8 m² großes Radieschenbeet braucht bei normalem Abstand zwei Portionen, bei engem vier. Bestellte Saat bleibt bis zur Abholung getrennt. Im offenen Saatplan startet ein Klick neben dem Fenster keine Aussaat. Prüfe nach dem Einkauf den Bereich und wähle **Aussaat freigeben**. **Esc** führt zur Saatwahl zurück.
+
+Eine bestäubte Mutterpflanze bleibt bei der Sammelernte stehen. Im Liefervertrag siehst du die Menge, die nur bei Aufgabe der Kreuzung hinzukäme. Wähle am Beet **Kreuzung behalten**, wenn du später Saat gewinnen möchtest. Eine gezielte Frischernte durch dich oder eine Gartenkraft verlangt die Entscheidung **Kreuzung aufgeben und ernten**. Sie betrifft nur das angezeigte Beet. Nach dem Laden musst du neu entscheiden.
+
+Der Markt nimmt freie Ware aus dem Haus an. Bei drei gekühlten Äpfeln und zwei im Haus kannst du dort höchstens zwei anbieten. Für die Kühlcharge öffnet **Absatz prüfen** den Vergleich. Liefere direkt ins Dorf oder wähle **Ins Haus planen**. Der Vergleich startet keine Fahrt. Prüfe Menge, Weg und Käuferbudget vor der Freigabe.
 
 ## Das Marktviertel erkunden
 
-> **In Entwicklung** · Diese Möglichkeiten kommen nach der Windows-Version 1.4.0.0.
->
-> **Eine Welt wiederfinden** · Wähle auf einem freien Speicherplatz **Neues Spiel**. Gib bei **Welt-Seed** eine Zahl von 0 bis 4294967295 oder einen Text ein. „Frühlingswiese“ ergibt zum Beispiel **1683439629**. Notiere dir die angezeigte Zahl, um mit demselben Grundriss neu zu beginnen. **Neu würfeln** behält deinen Namen, deine Figur und die Wetterwahl bei. Für deinen bisherigen Fortschritt lädst du den gespeicherten Hof.
->
-> **Zwei Höfe vergleichen** · Lass **Wetter nach Welt-Seed** bei beiden Gründungen eingeschaltet. Mit derselben Zahl und demselben Kalender regnet es an denselben Tagen. Ob deine Beete nass genug sind, hängt weiter von Standort, Boden und Bewässerung ab. Schaltest du die Option vor dem Start aus, kann auch die Hofarbeit die weitere Wetterfolge verändern. Die Wetterregel des laufenden Hofs steht bei den Speicherplätzen. Ältere Spielstände behalten **Wetter nach Spielverlauf**.
->
-> **Den Fachmarkt finden** · Klicke auf den Einkaufswagen in der Minikarte. Die Kamera springt zum Eingang. Deine Figur bleibt stehen und du kaufst nichts. Unter **Karte → Ortsentwicklung** oder über die Hofsuche findest du das Wohnviertel neben dem Markt.
->
-> **Zuzug steuern** · Unter **Wachstum** bestimmst du mit **Wohnplätze** die Obergrenze von 0 bis 16 Häusern, einschließlich der vorhandenen Häuser. Stehen dort sechs Häuser und du erlaubst acht, bleibt Platz für zwei weitere. Wähle **Ausweisung bestätigen**. Ein bestätigter **Baustopp** beendet eine laufende Serie. Alle Häuser bleiben stehen.
->
-> Ist Platz frei, entsteht nach drei Tagesabschlüssen in Folge mit mindestens 50 Punkten Nachfrage ein Haus. Vier verschiedene aktive Beetkulturen und ein Obstbaum ergeben bereits 50 Punkte. Sinkt die Nachfrage an einem Abend darunter, beginnt die Serie von vorn. Unter **Wachstum** siehst du die bezahlten Hofkäufe der vier Dorfhaushalte. Bei gleichbleibender Anziehung nennt das Spiel den noch nötigen Betrag für heute. Bei drei aktiven Kulturen ohne weitere Attraktivität und 3,79 € Hofkäufen fehlen 21 Cent. Eine ausstehende Lieferung zählt erst, wenn der Haushalt bezahlt hat.
->
-> **Die Nachbarn besuchen** · Öffne **Bewohner** und wähle **Haus zeigen**. Ist die Person unterwegs, führt dich **Standort zeigen** zu ihr. Die Nachbarn aus dem Viertel stöbern an den Regalen und gehen wieder nach Hause. Im Fachmarkt kaufen weiterhin die vier Haushalte aus dem Ortskern.
+**Eine Welt wiederfinden** · Wähle auf einem freien Speicherplatz **Neues Spiel**. Gib bei **Welt-Seed** eine Zahl von 0 bis 4294967295 oder einen Text ein. „Frühlingswiese“ ergibt zum Beispiel **1683439629**. Notiere dir die angezeigte Zahl, um mit demselben Grundriss neu zu beginnen. **Neu würfeln** behält deinen Namen, deine Figur und die Wetterwahl bei. Für deinen bisherigen Fortschritt lädst du den gespeicherten Hof.
+
+**Zwei Höfe vergleichen** · Lass **Wetter nach Welt-Seed** bei beiden Gründungen eingeschaltet. Mit derselben Zahl und demselben Kalender regnet es an denselben Tagen. Ob deine Beete nass genug sind, hängt weiter von Standort, Boden und Bewässerung ab. Schaltest du die Option vor dem Start aus, kann auch die Hofarbeit die weitere Wetterfolge verändern. Die Wetterregel des laufenden Hofs steht bei den Speicherplätzen. Ältere Spielstände behalten **Wetter nach Spielverlauf**.
+
+**Den Fachmarkt finden** · Klicke auf den Einkaufswagen in der Minikarte. Die Kamera springt zum Eingang. Deine Figur bleibt stehen und du kaufst nichts. Unter **Karte → Ortsentwicklung** oder über die Hofsuche findest du das Wohnviertel neben dem Markt.
+
+**Zuzug steuern** · Unter **Wachstum** bestimmst du mit **Wohnplätze** die Obergrenze von 0 bis 16 Häusern, einschließlich der vorhandenen Häuser. Stehen dort sechs Häuser und du erlaubst acht, bleibt Platz für zwei weitere. Wähle **Ausweisung bestätigen**. Ein bestätigter **Baustopp** beendet eine laufende Serie. Alle Häuser bleiben stehen.
+
+Ist Platz frei, entsteht nach drei Tagesabschlüssen in Folge mit mindestens 50 Punkten Nachfrage ein Haus. Vier verschiedene aktive Beetkulturen und ein Obstbaum ergeben bereits 50 Punkte. Sinkt die Nachfrage an einem Abend darunter, beginnt die Serie von vorn. Unter **Wachstum** siehst du die bezahlten Hofkäufe der vier Dorfhaushalte. Bei gleichbleibender Anziehung nennt das Spiel den noch nötigen Betrag für heute. Bei drei aktiven Kulturen ohne weitere Attraktivität und 3,79 € Hofkäufen fehlen 21 Cent. Eine ausstehende Lieferung zählt erst, wenn der Haushalt bezahlt hat.
+
+**Die Nachbarn besuchen** · Öffne **Bewohner** und wähle **Haus zeigen**. Ist die Person unterwegs, führt dich **Standort zeigen** zu ihr. Die Nachbarn aus dem Viertel stöbern an den Regalen und gehen wieder nach Hause. Im Fachmarkt kaufen weiterhin die vier Haushalte aus dem Ortskern.
 
 ## Den Sommergarten erkunden
 
@@ -54,13 +52,13 @@ Mit **F2 → Schaugarten testen** öffnest du die Auswahl der freien Speicherpl�
 2. **An den Beeten** · Öffne **Wasser** und vergleiche die Feuchte im Freiland und unter Glas. Braucht das Gewächshaus Wasser, gib einen Gießauftrag. Die Schiebetür öffnet sich, wenn die Figur zur Arbeit am Eingang ankommt.
 3. **An der Regenstation** · Die blaue Säule zeigt den Vorrat in der Tonne. Öffne mit **V** das Bewässerungsprogramm. So kannst du entscheiden, welche Arbeit du der Station überlässt.
 
-> **In Entwicklung** · Öffne mit **V** die Regenstation. Unter **Solarstrom** kannst du einen Schuppen mit Speicher auswählen. Wechsle zu **Programm**, stelle bis zu 9 m ein und prüfe vor der Übernahme, [welche Beete wirklich Wasser bekommen](FRISCHE.md#wie-erreicht-die-regenstation-entfernte-beete).
+Öffne mit **V** die Regenstation. Unter **Solarstrom** kannst du einen Schuppen mit Speicher auswählen. Wechsle zu **Programm**, stelle bis zu 9 m ein und prüfe vor der Übernahme, [welche Beete wirklich Wasser bekommen](FRISCHE.md#wie-erreicht-die-regenstation-entfernte-beete).
 
 [Eigene Terrasse bauen](#eine-terrasse-anlegen) · [Wann muss ich trotz Regen gießen?](#wann-muss-ich-trotz-regen-gießen)
 
-> **In Entwicklung** · Im [Pflanzenrat mit lokaler KI](#lokales-sprachmodell-einrichten) kannst du Fragen zu deinem Beet stellen. Das Fenster öffnet sich erst nach Freigabe und erfolgreicher Modellprüfung. Im Windows-Download 1.4.0.0 ist es auch ohne Modell verfügbar.
->
-> **Ohne Modell gießen** · Vergleiche unter **Wasser** die Bodenfeuchte. Öffne am Beet **Standort** und **Pflanzenverlauf**, um Licht, Belastungen und Pflege nachzusehen. Unter **Gießen → Exakt bis Bedarf** bekommt das Beet die fehlende Menge. Für eine Teilgabe wähle **Liter je Beet**, gib zum Beispiel **0,25** ein und prüfe vor dem Klick aufs Beet die Vorschau. Jäten, Düngen, Pflanzenpflege und Ernte bleiben direkt am Beet möglich.
+Im [Pflanzenrat mit lokaler KI](#lokales-sprachmodell-einrichten) kannst du Fragen zu deinem Beet stellen. Das Fenster öffnet sich erst nach Freigabe und erfolgreicher Modellprüfung.
+
+**Ohne Modell gießen** · Vergleiche unter **Wasser** die Bodenfeuchte. Öffne am Beet **Standort** und **Pflanzenverlauf**, um Licht, Belastungen und Pflege nachzusehen. Unter **Gießen → Exakt bis Bedarf** bekommt das Beet die fehlende Menge. Für eine Teilgabe wähle **Liter je Beet**, gib zum Beispiel **0,25** ein und prüfe vor dem Klick aufs Beet die Vorschau. Jäten, Düngen, Pflanzenpflege und Ernte bleiben direkt am Beet möglich.
 
 Am Morgen nach dem Regen steht die Tomate unter Glas trocken. Klicke über dem Gewächshaus auf **Prüfen**. Die Wiese hat 75 % Feuchte, die Tomate 25 %. Das Dach hält den Regen ab. Bis zur Mindestfeuchte von 60 % fehlen ihr 3,5 l.
 
@@ -108,7 +106,7 @@ Der Wind bewegt nicht nur Pflanzen. Er nimmt Laub, Schnittgut und Samen mit, und
 - **Was du im Hof fliegen siehst.** Über blühender Wiese treibt im Frühling und Sommer Blütenstaub, im Herbst segelt Laub aus den Kronen. Liegt Laub offen auf der Wiese, hebt jede Böe ab etwa 4,5 m/s an seinem Ort ein paar Blätter ab und lässt sie ein Stück weiter wieder fallen. Von Kies, Trampelpfaden und trockenen Beeten steigt ab etwa 5,5 m/s Staub auf. Alles folgt der Luft an seinem Ort: Es weicht Wänden aus, wird in Lücken schneller und kreist hinter Gebäuden. Bei Regen, Nebel und Schnee bleibt alles liegen. Wie viel davon zu sehen ist, stellst du unter **Menü → Grafik und Leistung → Umgebung** ein.
 - **Die Windkarte zeigt den Weg.** Wähle unter **Karte → Ebenen → Vegetation → Standort → Wind** ein Feld. Eine goldene Linie zeigt, wohin die Luft dort Leichtes in den nächsten 10 Sekunden trägt. Darunter steht, wie weit und in welche Himmelsrichtung, ob Laub auffliegt und ob Staub aufsteigt. In einem Wirbel steht dort, dass Leichtes kreist.
 - **Laub sammelt sich im Windschatten.** In einer Nacht mit Böen ab etwa 4,5 m/s hebt der Wind einen Teil des Laubs und des Schnittguts von der offenen Wiese ab. Es wandert mit der Luft, durch Lücken zwischen Gebäuden weiter als im Schutz. Liegen bleibt es dort, wo die Luft zur Ruhe kommt: hinter einem Haus, am Fuß einer Wand, vor einem Zaun oder einer Hecke. Ein Zaun hält knapp die Hälfte zurück, der Rest zieht weiter. An diesen Stellen wird aus dem Laub Humus.
-- **Was den Hof verlässt, ist fort.** Laub, das über die Grundstücksgrenze oder in einen Teich weht, kommt nicht zurück. Nasses Laub bleibt eher liegen. Unter Schnee bewegt sich nichts. **In Entwicklung nach Windows 1.4.0.0** schwimmt Laub auf einem eigenen Teich noch zwei Nächte und lässt sich vom Steg [abschöpfen](#wie-pflege-ich-den-teich), danach sinkt es als Schlamm ab.
+- **Was den Hof verlässt, ist fort.** Laub, das über die Grundstücksgrenze weht, kommt nicht zurück. Nasses Laub bleibt eher liegen. Unter Schnee bewegt sich nichts. Auf einem eigenen Teich schwimmt Laub noch zwei Nächte und lässt sich vom Steg [abschöpfen](#wie-pflege-ich-den-teich), danach sinkt es als Schlamm ab.
 - **Samen folgen der Luft am Ort.** Wildblumen breiten sich in die Richtung aus, in die die Luft an ihrer Stelle strömt. Dicht hinter einem Schuppen kann das die Gegenrichtung zum Talwind sein.
 
 Beides gehört zur Regel **Ausbreitung** unter **Karte → Ebenen → Vegetation → Spielregeln**. Auf **Aus** bleibt Laub liegen, wo es fällt. Höhere Stufen bewegen mehr.
@@ -158,7 +156,7 @@ Für ein zusammenhängendes Beet wähle unter **Beete** eine der drei Formen aus
 | **Dreieck** | Ziehe von der Spitzenseite zur Grundseite. Mit **R** oder **+90°** drehst du den Entwurf. |
 | **Freiform** | Setze mindestens drei Ecken. Die letzte Kante schließt sich automatisch. Ziehe Ecken, nutze das Plus an einer Kante oder entferne eine Ecke mit **Entf**. Die Kanten dürfen sich nicht kreuzen. |
 
-Für ein L setze sechs Ecken. Lass auf der Innenseite genug freie Meter für deinen [Weg](#welcher-weg-passt-zu-meinem-hof). Wähle **Ebenerdig** oder **Hochbeet** und bestätige mit **Beete anlegen**. In **Windows 1.4.0.0** wähle für mehrere Standardbeete **Rechteck**, **Umriss** oder **Punkte**. Mit **Gruppen** setzt du einzelne Beete von 2 × 2 m. Ein erneuter Klick nimmt den Stempel zurück. Der [Pinsel](#wie-male-ich-ein-beet-oder-eine-mähspur) ist beim Öffnen vorausgewählt und folgt deinem Strich.
+Für ein L setze sechs Ecken. Lass auf der Innenseite genug freie Meter für deinen [Weg](#welcher-weg-passt-zu-meinem-hof). Wähle **Ebenerdig** oder **Hochbeet** und bestätige mit **Beete anlegen**. Für mehrere Standardbeete von je 2 × 2 m wähle den Reiter **Beetgruppe** mit **Rechteck**, **Stempel**, **Umriss** oder **Punkte**. Ein erneuter Klick nimmt einen Stempel zurück. Der [Pinsel](#wie-male-ich-ein-beet-oder-eine-mähspur) ist beim Öffnen vorausgewählt und folgt deinem Strich.
 
 ### Wie pflanze ich mehrere Kulturen in ein Beet?
 
@@ -200,45 +198,45 @@ Im Menü **Saatgut** wählst du für eine der **30 Beetkulturen** den Pflanzabst
 
 Bei einer anderen Beetgröße rechnet das Spiel Plätze, Ertrag und Saatbedarf auf die Fläche um. Für jede Teilfläche einer Mischkultur brauchst du ganze Saatportionen. Prüfe die Vorschau, bevor du den Auftrag erteilst.
 
-> **In Entwicklung · Pflanzabstände vergleichen**
->
-> Öffne **Saatgut → Wirkung**. Klicke zum Vergleichen auf ein eigenes, leeres Beet. Ohne gewähltes Beet gelten 4 m². Vergleiche die Zahl der Pflanzen, die nötigen Saatportionen und den Grundertrag. Prüfe auch die nötige Bodenfeuchte und den Güteabzug. Klicke ein Muster an, um den täglichen Bedarf an Stickstoff, Phosphor und Kalium und das Unkrautrisiko zu sehen, wenn diese Spielregeln aktiv sind.
->
-> Wähle **Weit**, **Normal** oder **Eng**. Mit **Für alle Kulturen** merkst du dir das Reihenmuster für neue Aussaaten in deinem Oberflächenprofil. Bestehende Ausnahmen bleiben erhalten. Mit **Für diese Kultur** kannst du zum Beispiel nur die Tomaten weiter auseinander pflanzen. **Vorgabe erben** löscht die Ausnahme. **Einzelexemplar** und **Punktsaat** lassen die Vorgaben unverändert.
->
-> **Einzelne Pflanzen direkt setzen**
->
-> Öffne **Saatgut → Radieschen → Punktsaat** und klicke für jede Pflanze einmal in ein eigenes, leeres Freilandbeet. Alle Punkte gehören ins selbe Beet. Halte mindestens 4 cm Abstand zum Rand. Stehen zwei Punkte zu nah, zeigt dir das Spiel den nötigen Abstand. In einem [frei gemalten Beet](#wie-male-ich-ein-beet-oder-eine-mähspur) kannst du zwei Radieschen in den oberen Bogen eines S setzen und eines in den unteren.
->
-> **Zwei Kulturen im selben Umriss**
->
-> Bleibe in **Einzeln**. Setze zum Beispiel Radieschen im oberen Bogen eines S. Wähle oben im Saatfenster die zweite Kultur und klicke in den unteren Bogen. A und B zeigen, welcher Punkt wohin gehört. Die Vorschau sucht eine gerade Trennlinie an einer vollen Metergrenze. Beide Bereiche brauchen je mindestens 0,50 m² und einen erreichbaren Zugang. Zu eng verschachtelte Punkte bleiben gesperrt. Du kannst die zuletzt gewählten Stellen korrigieren.
->
-> Prüfe den Saatbedarf beider Arten und bestätige mit **Punkte säen**. Die beiden Bereiche bleiben Teil eines Beets. Jeder hat seine eigene Pflege und Reife. **Anzahl** gilt für eine einzige Kultur.
->
-> **Eine Reihe neben einem Einzelpunkt** · Hast du im Nachbarbereich schon eine Möhre gesetzt oder vorgemerkt, prüfe den Abstand zur nächsten Pflanze der Radieschenreihe. Bei 13 cm bleibt die Reihe gesperrt, 14 cm reichen aus. Du kannst die gepflanzte [Möhre versetzen](#wie-kann-ich-eine-einzelne-pflanze-versetzen) oder per **Punktsaat** einen freien Platz für das Radieschen wählen. Dein gemerkter Saatplan bleibt bei einer Abstandssperre erhalten.
->
-> **In Entwicklung auf main** · Fehlt Saat, kannst du trotzdem Punkte setzen. Öffne **Saatbedarf** und prüfe pro Kultur, wie viele Portionen frei, gebunden und noch abzuholen sind. Bei einer eigenen Sorte zählt der gewählte Posten. Öffne **Zum Fachmarkt**, kaufe die fehlende Saat und hole sie ab. Über **Saatgut → Zum Entwurf** kehrst du zu den Punkten zurück. Das Spiel prüft Platz und Vorrat erneut. Du kannst einen Punktentwurf für den Einkauf merken. Beim Laden oder Hofwechsel verfällt er.
->
-> **Pflege an ausgewählten Stellen**
->
-> Öffne **Gießen**, **Düngen**, **Jäten** oder **Ernten** und klicke **Punkte wählen**. Markiere die benötigten Beetbereiche. Erneutes Anklicken entfernt den Bereich. Mit **Strg + Z** entfernst du den zuletzt gesetzten Punkt. Die Arbeit gilt für den ganzen markierten Bereich. **Auswahl prüfen** öffnet die Morgenrunde mit Verbrauch, Zeit und Weg. Hier gilt beim Gießen der Bedarf des Beets mit Rücklage. Einen festen Literwert gibst du direkt an der Gießkanne ein.
->
-> Mit **Arbeiten → Punkte wählen** bearbeitest du die Auswahl erneut. Prüfe bei knapper Wassermenge die Teilmenge vor dem Start der Runde.
->
-> **Eine Anzahl verteilen**
->
-> Wähle **Anzahl** bei der Pflanzdichte oder in der **Punktsaat**. Die Zahl deiner bisherigen Punkte wird übernommen. **Wenn du die Menge änderst, werden die bisherigen Punkte gelöscht.** Klicke das gewünschte Beet an, falls es noch nicht ausgewählt ist. Stelle die Menge per Regler oder Zahlenfeld ein und klicke **Verteilen**. Änderst du die Menge, verteile die Pflanzen erneut.
->
-> Mit **Einzeln** behältst du die Verteilung und kannst sie korrigieren. Halte **Umschalt** gedrückt und klicke einen nummerierten Punkt an, um ihn zu entfernen. Klicke dann an die neue Stelle. **Punkt zurück** entfernt den letzten Punkt. **Abbrechen** oder **Esc** verwirft den Entwurf. Prüfe die Pflanzenzahl und die Saatportionen. Erst **Punkte säen** reserviert die Saat. Deine Figur sät selbst und verbraucht die Portionen am Beet.
->
-> **Wie viel Saat brauche ich?** Du kannst mit einer Pflanze beginnen. Die höchste Zahl entspricht der Belegung bei **Normal**. Auf 8 m² sind das bis zu 32 Radieschen. Die ersten 16 brauchen zusammen eine Portion, ab der 17. Pflanze brauchst du zwei. Drei Radieschen liefern ohne Schäden eine Ertragseinheit, 32 liefern zwei. Die nötige Bodenfeuchte bleibt gleich. Unter **Hofbuch → Beetvergleich** kannst du den Saatverbrauch der beiden Beete vergleichen.
+**Pflanzabstände vergleichen**
+
+Öffne **Saatgut → Wirkung**. Klicke zum Vergleichen auf ein eigenes, leeres Beet. Ohne gewähltes Beet gelten 4 m². Vergleiche die Zahl der Pflanzen, die nötigen Saatportionen und den Grundertrag. Prüfe auch die nötige Bodenfeuchte und den Güteabzug. Klicke ein Muster an, um den täglichen Bedarf an Stickstoff, Phosphor und Kalium und das Unkrautrisiko zu sehen, wenn diese Spielregeln aktiv sind.
+
+Wähle **Weit**, **Normal** oder **Eng**. Mit **Für alle Kulturen** merkst du dir das Reihenmuster für neue Aussaaten in deinem Oberflächenprofil. Bestehende Ausnahmen bleiben erhalten. Mit **Für diese Kultur** kannst du zum Beispiel nur die Tomaten weiter auseinander pflanzen. **Vorgabe erben** löscht die Ausnahme. **Einzelexemplar** und **Punktsaat** lassen die Vorgaben unverändert.
+
+**Einzelne Pflanzen direkt setzen**
+
+Öffne **Saatgut → Radieschen → Punktsaat** und klicke für jede Pflanze einmal in ein eigenes, leeres Freilandbeet. Alle Punkte gehören ins selbe Beet. Halte mindestens 4 cm Abstand zum Rand. Stehen zwei Punkte zu nah, zeigt dir das Spiel den nötigen Abstand. In einem [frei gemalten Beet](#wie-male-ich-ein-beet-oder-eine-mähspur) kannst du zwei Radieschen in den oberen Bogen eines S setzen und eines in den unteren.
+
+**Zwei Kulturen im selben Umriss**
+
+Bleibe in **Einzeln**. Setze zum Beispiel Radieschen im oberen Bogen eines S. Wähle oben im Saatfenster die zweite Kultur und klicke in den unteren Bogen. A und B zeigen, welcher Punkt wohin gehört. Die Vorschau sucht eine gerade Trennlinie an einer vollen Metergrenze. Beide Bereiche brauchen je mindestens 0,50 m² und einen erreichbaren Zugang. Zu eng verschachtelte Punkte bleiben gesperrt. Du kannst die zuletzt gewählten Stellen korrigieren.
+
+Prüfe den Saatbedarf beider Arten und bestätige mit **Punkte säen**. Die beiden Bereiche bleiben Teil eines Beets. Jeder hat seine eigene Pflege und Reife. **Anzahl** gilt für eine einzige Kultur.
+
+**Eine Reihe neben einem Einzelpunkt** · Hast du im Nachbarbereich schon eine Möhre gesetzt oder vorgemerkt, prüfe den Abstand zur nächsten Pflanze der Radieschenreihe. Bei 13 cm bleibt die Reihe gesperrt, 14 cm reichen aus. Du kannst die gepflanzte [Möhre versetzen](#wie-kann-ich-eine-einzelne-pflanze-versetzen) oder per **Punktsaat** einen freien Platz für das Radieschen wählen. Dein gemerkter Saatplan bleibt bei einer Abstandssperre erhalten.
+
+Fehlt Saat, kannst du trotzdem Punkte setzen. Öffne **Saatbedarf** und prüfe pro Kultur, wie viele Portionen frei, gebunden und noch abzuholen sind. Bei einer eigenen Sorte zählt der gewählte Posten. Öffne **Zum Fachmarkt**, kaufe die fehlende Saat und hole sie ab. Über **Saatgut → Zum Entwurf** kehrst du zu den Punkten zurück. Das Spiel prüft Platz und Vorrat erneut. Du kannst einen Punktentwurf für den Einkauf merken. Beim Laden oder Hofwechsel verfällt er.
+
+**Pflege an ausgewählten Stellen**
+
+Öffne **Gießen**, **Düngen**, **Jäten** oder **Ernten** und klicke **Punkte wählen**. Markiere die benötigten Beetbereiche. Erneutes Anklicken entfernt den Bereich. Mit **Strg + Z** entfernst du den zuletzt gesetzten Punkt. Die Arbeit gilt für den ganzen markierten Bereich. **Auswahl prüfen** öffnet die Morgenrunde mit Verbrauch, Zeit und Weg. Hier gilt beim Gießen der Bedarf des Beets mit Rücklage. Einen festen Literwert gibst du direkt an der Gießkanne ein.
+
+Mit **Arbeiten → Punkte wählen** bearbeitest du die Auswahl erneut. Prüfe bei knapper Wassermenge die Teilmenge vor dem Start der Runde.
+
+**Eine Anzahl verteilen**
+
+Wähle **Anzahl** bei der Pflanzdichte oder in der **Punktsaat**. Die Zahl deiner bisherigen Punkte wird übernommen. **Wenn du die Menge änderst, werden die bisherigen Punkte gelöscht.** Klicke das gewünschte Beet an, falls es noch nicht ausgewählt ist. Stelle die Menge per Regler oder Zahlenfeld ein und klicke **Verteilen**. Änderst du die Menge, verteile die Pflanzen erneut.
+
+Mit **Einzeln** behältst du die Verteilung und kannst sie korrigieren. Halte **Umschalt** gedrückt und klicke einen nummerierten Punkt an, um ihn zu entfernen. Klicke dann an die neue Stelle. **Punkt zurück** entfernt den letzten Punkt. **Abbrechen** oder **Esc** verwirft den Entwurf. Prüfe die Pflanzenzahl und die Saatportionen. Erst **Punkte säen** reserviert die Saat. Deine Figur sät selbst und verbraucht die Portionen am Beet.
+
+**Wie viel Saat brauche ich?** Du kannst mit einer Pflanze beginnen. Die höchste Zahl entspricht der Belegung bei **Normal**. Auf 8 m² sind das bis zu 32 Radieschen. Die ersten 16 brauchen zusammen eine Portion, ab der 17. Pflanze brauchst du zwei. Drei Radieschen liefern ohne Schäden eine Ertragseinheit, 32 liefern zwei. Die nötige Bodenfeuchte bleibt gleich. Unter **Hofbuch → Beetvergleich** kannst du den Saatverbrauch der beiden Beete vergleichen.
 
 **Das Pflanzenbuch** · Wähle **Saatgut → Pflanzenbuch**. Suche „Mangold“, merke ihn zum Vergleich und öffne „Rote Bete“. Ändere das Pflanzmuster und wechsle zu **Kosten und Erlös**. Das Buch berücksichtigt Kosten, Güte und die heute voraussichtlich erzielbaren Preise. Über **Alle anzeigen** findest du auch die reinen Nachschlageeinträge.
 
-> **In Entwicklung · Frisch ernten oder Saat ziehen**
->
-> Willst du die Kreuzung erhalten, lass die Hülsen bis zur Saatreife stehen. Du kannst einen bestätigten Frischernteauftrag noch vor dem ersten Pflücken abbrechen. Sobald der erste Korb geerntet ist, bleibt der Rest Frischware. Du kannst später weiterpflücken. Zwei zusätzliche Nächte bringen diesem Beet kein Saatgut mehr.
+**Frisch ernten oder Saat ziehen**
+
+Willst du die Kreuzung erhalten, lass die Hülsen bis zur Saatreife stehen. Du kannst einen bestätigten Frischernteauftrag noch vor dem ersten Pflücken abbrechen. Sobald der erste Korb geerntet ist, bleibt der Rest Frischware. Du kannst später weiterpflücken. Zwei zusätzliche Nächte bringen diesem Beet kein Saatgut mehr.
 
 **Eigene Saat** · Lass Erbsen oder Buschbohnen nach der Reife zwei Nächte stehen. Klicke das Beet an und nimm Saat für den nächsten Durchgang oder ernte die Ware. Die Saat liegt danach als eigener Posten in der [Saatgutbank](#wie-züchte-ich-eine-eigene-sorte). Unter **Einkochküche → Gartenernte** kannst du vier Rezepte ausprobieren. [Pflanzen, Quellen und Spielregeln](BOTANIK.md)
 
@@ -304,46 +302,46 @@ Das Zuchtbuch fasst 240 Linien. Verbrauchte Linien ohne Namen trägt es von selb
 
 ### Wie male ich ein Beet oder eine Mähspur?
 
-**Windows 1.4.0.0** · Öffne **Beete** oder **Mehr → Rasen mähen**. Beide Pinsel markieren ganze Quadratmeter.
+**Im Meterraster** · Öffne **Mehr → Rasen mähen** oder wähle unter **Beete → Einzelformen → Pinsel** das Raster **1 m**. Dann markieren beide Pinsel ganze Quadratmeter.
 
 1. Halte die linke Maustaste und zeichne ein L. Hebe ab und male mit etwas Abstand einen zweiten Strich. Die Lücke bleibt frei. Beim Übermalen bleibt die Markierung bestehen.
 2. **Strg + Mausrad** macht die Spitze schmaler oder breiter. Du kannst auch im Beetfenster die **Breite** wählen oder beim Mähen **−** und **+** drücken. Die fünf Größen reichen von 1 bis 9 m.
 3. Halte **Umschalt** oder wähle **Radierer**, um nur die Markierung zu entfernen. **Strg + Z** nimmt den letzten Strich zurück, **Strg + Y** stellt ihn wieder her. Lass die Taste auf der Wiese los. Bei einem Abbruch über einem Fenster bleiben die übrigen Striche erhalten.
 4. Prüfe die Fläche und bestätige mit **Beete anlegen** oder **Jetzt mähen**. Auch **Enter** startet den Auftrag. Die Figur arbeitet die Fläche ab. Beim Mähen mit **Rechteck** beginnt die Arbeit sofort nach dem Loslassen.
 
-**Ein Beet oder mehrere?** Verbundene Striche ergeben eine bepflanzbare Fläche mit abgerundeten Außenkanten. Inseln bleiben getrennt. Rund um ein ausgespartes Loch entstehen mehrere Beete, die du einzeln bepflanzt. Beim normalen Pinsel ist die kleinste Einheit ein Quadratmeter. Für einzelne 2 × 2 m große Beete wähle **Gruppen**.
+**Ein Beet oder mehrere?** Verbundene Striche ergeben eine bepflanzbare Fläche mit abgerundeten Außenkanten. Inseln bleiben getrennt. Rund um ein ausgespartes Loch entstehen mehrere Beete, die du einzeln bepflanzt. Im Meterraster ist die kleinste Einheit ein Quadratmeter. Für einzelne 2 × 2 m große Beete wähle den Reiter **Beetgruppe**.
 
 **Warum bleibt eine Stelle rot?** Auch ein Eingang oder ein bereits geplanter Platz kann im Weg sein. Radiere die Überschneidung aus. Bei einem gesperrten Beet startet der ganze gemalte Auftrag erst nach der Korrektur.
 
 **Wie behalte ich Blüten?** Schalte beim Mähpinsel **Blühsaum** ein. Gold markiert die Stellen deiner Spur, die direkt neben einem eigenen Beet liegen, auch diagonal an den Ecken. Dieser eine Meter Wiese bleibt stehen. Der Saum erhält vorhandene Blüten und schafft keine neuen. Liegt die ganze Spur im Saum, male weiter außen oder schalte den Schutz aus. Beim **Rechteck** gibt es diesen Schutz nicht.
 
-> **In Entwicklung · Einzelformen und Beetgruppen**
->
-> Öffne **Beete → Einzelformen → Pinsel**. **Frei** ist vorausgewählt. Über **Bauen → Gelände → Erde malen** erreichst du denselben Pinsel. Du zeichnest bepflanzbare Erde, die Geländehöhe bleibt gleich.
->
-> Stelle für **Malen** oder **Radierer** die Breite ein. Für **10, 20, 30, 60, 100, 200 oder 300 cm** genügt ein Klick. Mit dem Zahlenfeld oder **Strg + Mausrad** kannst du die Breite in Schritten von 1 cm ändern.
->
-> - **Malen** · Ein Klick setzt einen Kreis. Ziehen malt eine Spur mit runden Enden. Wo sich Striche überlappen, zählt die Fläche nur einmal. Schließt du mit dem Pinsel einen Ring, füllt sich die Mitte automatisch. Das klappt auch über mehrere Striche hinweg. **Rückgängig** entfernt den letzten Strich samt Füllung.
-> - **Kontur** · Zeichne den Rand in einem Zug. Beim Loslassen schließt sich der Umriss und füllt sich. Vermeide Kreuzungen und ziehe die Kontur vollständig auf der Wiese.
-> - **Radierer** · Schneide eine Bucht vom Rand her aus. Ein Loch mitten im Beet ist gesperrt. Mit **Rückgängig** holst du den vorigen Rand zurück.
->
-> **Eine Sichel aus zwei Klicks** · Wähle **Malen** mit 300 cm und klicke einmal auf eine freie Stelle. Stelle den **Radierer** auf 270 cm und klicke etwa 1,20 m rechts der Kreismitte. Die beiden Spitzen bleiben stehen. So entstehen rund 4 m² Beetfläche ohne vorgegebene Form. Du kannst direkt **Beete anlegen** wählen. **Vormerken** brauchst du nur, wenn du den Entwurf später weiterbearbeiten möchtest.
->
-> Die Vorschau misst die Fläche innerhalb des gezeichneten Rands. Jede getrennte Insel braucht mindestens **0,50 m²**. Zwei Inseln dürfen keinen Bodenmeter gemeinsam belegen. Halte die Fläche auf eigenem Land und lass Eingänge frei. Der freie Entwurf fasst 2.048 Randpunkte je Insel und insgesamt 4.096 Punkte einschließlich der Trenner. Die Handarbeit kostet 0 €. Nach Abschluss kannst du säen.
->
-> Unter **Einzelformen** findest du auch **Oval**, **Dreieck** und **Freiform**. Im zweiten Reiter **Beetgruppe** planst du Beete von je 2 × 2 m. Ziehe ein **Rechteck**, setze einzelne **Stempel**, zeichne einen **Umriss** oder lege die Ecken mit **Punkte** fest. Ein erneuter Klick nimmt einen Stempel zurück.
->
-> **In Entwicklung · Wann hilft ein Raster?**
->
-> Bei leerem Entwurf wechselst du unter **Pinsel** zwischen **Frei**, **10 cm** und **1 m**. Mit **1 m** malst du wie in Windows 1.4.0.0. Für ein feineres Raster wähle **10 cm**.
->
-> Wähle eine Breite von **10, 30 oder 50 cm**. Probiere zuerst die 10-cm-Spitze aus. Halte die linke Maustaste gedrückt und fülle fünf Reihen mit je zehn Pixeln. Ein Pixel misst 10 × 10 cm. Die 50 Pixel ergeben genau die Mindestfläche von **0,50 m²** für ein Beet. Überschreitest du die Grenze von 4.096 Pixeln pro Entwurf, entfällt der letzte Strich.
->
-> Jede Insel braucht diese Mindestfläche. Verbinde die Pixel an den Kanten und fülle Löcher aus. Berühren zwei Inseln denselben Quadratmeter, verbinde sie oder lasse mehr Abstand. Für ein zweites Beet bleibt der ganze Quadratmeter gesperrt, auch wenn du darin nur ein Pixel des ersten Beets markierst. Prüfe den Umriss und wähle **Beete anlegen**.
->
-> **In Entwicklung · Über ein Fenster hinweg malen**
->
-> Beim Malen mit dem Beetpinsel und beim Mähen kannst du die linke Maustaste über einem Fenster gedrückt halten. Male auf der anderen Seite weiter und lass auf der Wiese los. Beide Teile bleiben markiert, die Lücke unter dem Fenster bleibt frei. Lässt du über dem Fenster los, entfällt nur der laufende Strich. Beim Mähen bleibt die kleinste Einheit ein Quadratmeter.
+**Einzelformen und Beetgruppen**
+
+Öffne **Beete → Einzelformen → Pinsel**. **Frei** ist vorausgewählt. Über **Bauen → Gelände → Erde malen** erreichst du denselben Pinsel. Du zeichnest bepflanzbare Erde, die Geländehöhe bleibt gleich.
+
+Stelle für **Malen** oder **Radierer** die Breite ein. Für **10, 20, 30, 60, 100, 200 oder 300 cm** genügt ein Klick. Mit dem Zahlenfeld oder **Strg + Mausrad** kannst du die Breite in Schritten von 1 cm ändern.
+
+- **Malen** · Ein Klick setzt einen Kreis. Ziehen malt eine Spur mit runden Enden. Wo sich Striche überlappen, zählt die Fläche nur einmal. Schließt du mit dem Pinsel einen Ring, füllt sich die Mitte automatisch. Das klappt auch über mehrere Striche hinweg. **Rückgängig** entfernt den letzten Strich samt Füllung.
+- **Kontur** · Zeichne den Rand in einem Zug. Beim Loslassen schließt sich der Umriss und füllt sich. Vermeide Kreuzungen und ziehe die Kontur vollständig auf der Wiese.
+- **Radierer** · Schneide eine Bucht vom Rand her aus. Ein Loch mitten im Beet ist gesperrt. Mit **Rückgängig** holst du den vorigen Rand zurück.
+
+**Eine Sichel aus zwei Klicks** · Wähle **Malen** mit 300 cm und klicke einmal auf eine freie Stelle. Stelle den **Radierer** auf 270 cm und klicke etwa 1,20 m rechts der Kreismitte. Die beiden Spitzen bleiben stehen. So entstehen rund 4 m² Beetfläche ohne vorgegebene Form. Du kannst direkt **Beete anlegen** wählen. **Vormerken** brauchst du nur, wenn du den Entwurf später weiterbearbeiten möchtest.
+
+Die Vorschau misst die Fläche innerhalb des gezeichneten Rands. Jede getrennte Insel braucht mindestens **0,50 m²**. Zwei Inseln dürfen keinen Bodenmeter gemeinsam belegen. Halte die Fläche auf eigenem Land und lass Eingänge frei. Der freie Entwurf fasst 2.048 Randpunkte je Insel und insgesamt 4.096 Punkte einschließlich der Trenner. Die Handarbeit kostet 0 €. Nach Abschluss kannst du säen.
+
+Unter **Einzelformen** findest du auch **Oval**, **Dreieck** und **Freiform**. Im zweiten Reiter **Beetgruppe** planst du Beete von je 2 × 2 m. Ziehe ein **Rechteck**, setze einzelne **Stempel**, zeichne einen **Umriss** oder lege die Ecken mit **Punkte** fest. Ein erneuter Klick nimmt einen Stempel zurück.
+
+**Wann hilft ein Raster?**
+
+Bei leerem Entwurf wechselst du unter **Pinsel** zwischen **Frei**, **10 cm** und **1 m**. Mit **1 m** markierst du ganze Quadratmeter wie oben beschrieben. Für ein feineres Raster wähle **10 cm**.
+
+Wähle eine Breite von **10, 30 oder 50 cm**. Probiere zuerst die 10-cm-Spitze aus. Halte die linke Maustaste gedrückt und fülle fünf Reihen mit je zehn Pixeln. Ein Pixel misst 10 × 10 cm. Die 50 Pixel ergeben genau die Mindestfläche von **0,50 m²** für ein Beet. Überschreitest du die Grenze von 4.096 Pixeln pro Entwurf, entfällt der letzte Strich.
+
+Jede Insel braucht diese Mindestfläche. Verbinde die Pixel an den Kanten und fülle Löcher aus. Berühren zwei Inseln denselben Quadratmeter, verbinde sie oder lasse mehr Abstand. Für ein zweites Beet bleibt der ganze Quadratmeter gesperrt, auch wenn du darin nur ein Pixel des ersten Beets markierst. Prüfe den Umriss und wähle **Beete anlegen**.
+
+**Über ein Fenster hinweg malen**
+
+Beim Malen mit dem Beetpinsel und beim Mähen kannst du die linke Maustaste über einem Fenster gedrückt halten. Male auf der anderen Seite weiter und lass auf der Wiese los. Beide Teile bleiben markiert, die Lücke unter dem Fenster bleibt frei. Lässt du über dem Fenster los, entfällt nur der laufende Strich. Beim Mähen bleibt die kleinste Einheit ein Quadratmeter.
 
 ### Wie kann ich eine einzelne Pflanze versetzen?
 
@@ -368,15 +366,15 @@ Stehen die Pflanzen eng und fehlen Nährstoffe, wachsen sie langsamer. Versetze 
 
 **Wann kommen die nächsten Hülsen?** Bei Erbsen und Buschbohnen zeigt **Bestand** die Wachstumsphase und die nächste Ernte. Nach dem ersten Pflücken verschwinden die reifen Hülsen. Lass die Pflanzen stehen und gieße bei Bedarf. Der neue Austrieb bleibt am gewählten Platz. Nach der zweiten Ernte ist das Beet wieder frei.
 
-> **In Entwicklung · Blüten auf der Wiese**
->
-> Wildblumen stehen in lockeren Gruppen zwischen dem Gras. Nach dem Mähen verschwinden die Blüten auf den geschnittenen Feldern. Sie können mit dem Bewuchs zurückkehren. Mit dem **Blühsaum** lässt du einen Streifen am Beet stehen. Die Markierung schützt nur die betroffenen Felder deiner Pinselspur.
->
-> **Löwenzahn finden und pflücken**
->
-> Öffne **Karte → Ebenen → Vegetation → Standort** und wähle **Bewuchs**. Goldene Punkte zeigen Löwenzahn auf deiner freien Wiese. Fahre mit der Maus über einen Punkt, prüfe den Namen und klicke das Feld an. Wähle **Löwenzahn pflücken**, wenn deine Figur hungrig ist und der Weg frei ist. Die Figur geht zur Pflanze und isst die jungen Blätter dort als Wildsalat. Das senkt den Hunger um bis zu fünf Punkte. Es entsteht kein Vorrat.
->
-> Auch das Mähen entfernt Löwenzahn. Spare die Stelle mit dem Radierer aus, wenn du später pflücken willst. Nach einem Schnitt müssen Gras und Blüten erst nachwachsen. Im Winter und bei Schneefall findest du keinen Löwenzahn.
+**Blüten auf der Wiese**
+
+Wildblumen stehen in lockeren Gruppen zwischen dem Gras. Nach dem Mähen verschwinden die Blüten auf den geschnittenen Feldern. Sie können mit dem Bewuchs zurückkehren. Mit dem **Blühsaum** lässt du einen Streifen am Beet stehen. Die Markierung schützt nur die betroffenen Felder deiner Pinselspur.
+
+**Löwenzahn finden und pflücken**
+
+Öffne **Karte → Ebenen → Vegetation → Standort** und wähle **Bewuchs**. Goldene Punkte zeigen Löwenzahn auf deiner freien Wiese. Fahre mit der Maus über einen Punkt, prüfe den Namen und klicke das Feld an. Wähle **Löwenzahn pflücken**, wenn deine Figur hungrig ist und der Weg frei ist. Die Figur geht zur Pflanze und isst die jungen Blätter dort als Wildsalat. Das senkt den Hunger um bis zu fünf Punkte. Es entsteht kein Vorrat.
+
+Auch das Mähen entfernt Löwenzahn. Spare die Stelle mit dem Radierer aus, wenn du später pflücken willst. Nach einem Schnitt müssen Gras und Blüten erst nachwachsen. Im Winter und bei Schneefall findest du keinen Löwenzahn.
 
 ### Wie helfe ich den Wildbienen?
 
@@ -588,11 +586,11 @@ So kommst du gut durch Guss und Hagel:
 
 ## Wie warm wird es morgen?
 
-> **In Entwicklung nach Windows 1.4.0.0** · Der **Talbote** nennt neben dem Wetter die Tagestemperatur für heute und morgen. Diese **Talprognose** gilt für das offene Tal. Dein Hof kann wärmer oder kälter sein, etwa am gepflasterten Haus, am Teich, im Schatten oder unter Glas. Öffne **Betrieb** (**K**). Unter **Heute im Blick → Wetter morgen** steht die Ansage für morgen. Ein Klick darauf öffnet die **Wetterstation**, die Hofsuche findet sie ebenfalls.
->
-> Mit **Hier aufstellen · 58,00 €** kaufst du eine eigene Station am Landhaus. Mit **Vorige** und **Nächste** wählst du vorher ein eigenes Beet, das Gewächshaus oder einen eigenen Obstbaum. **Zeigen** führt die Kamera dorthin. Jeden Abend misst die Station die Tagestemperatur an ihrem Standort und schreibt die Ansage vom Vorabend daneben, etwa **angesagt 12 °C, gemessen 9 °C, 3 °C Unterschreitung**. Ein Eintrag bleibt so stehen, auch wenn sich das Wetter später ändert. Ab drei Messungen nennt das Fenster, wie warm es morgen an deinem Standort etwa wird.
->
-> **Hierher umstellen** kostet nichts. Die alten Einträge behalten ihren Standort, der neue Ort beginnt eine eigene Rückschau. Verschwindet das Beet, steht die Station am nächsten Abend wieder am Landhaus. So erkennst du kühle und warme Lagen deines Hofs, bevor du dort empfindliche Kulturen pflanzt.
+Der **Talbote** nennt neben dem Wetter die Tagestemperatur für heute und morgen. Diese **Talprognose** gilt für das offene Tal. Dein Hof kann wärmer oder kälter sein, etwa am gepflasterten Haus, am Teich, im Schatten oder unter Glas. Öffne **Betrieb** (**K**). Unter **Heute im Blick → Wetter morgen** steht die Ansage für morgen. Ein Klick darauf öffnet die **Wetterstation**, die Hofsuche findet sie ebenfalls.
+
+Mit **Hier aufstellen · 58,00 €** kaufst du eine eigene Station am Landhaus. Mit **Vorige** und **Nächste** wählst du vorher ein eigenes Beet, das Gewächshaus oder einen eigenen Obstbaum. **Zeigen** führt die Kamera dorthin. Jeden Abend misst die Station die Tagestemperatur an ihrem Standort und schreibt die Ansage vom Vorabend daneben, etwa **angesagt 12 °C, gemessen 9 °C, 3 °C Unterschreitung**. Ein Eintrag bleibt so stehen, auch wenn sich das Wetter später ändert. Ab drei Messungen nennt das Fenster, wie warm es morgen an deinem Standort etwa wird.
+
+**Hierher umstellen** kostet nichts. Die alten Einträge behalten ihren Standort, der neue Ort beginnt eine eigene Rückschau. Verschwindet das Beet, steht die Station am nächsten Abend wieder am Landhaus. So erkennst du kühle und warme Lagen deines Hofs, bevor du dort empfindliche Kulturen pflanzt.
 
 ## Obstwiese und Einkochküche
 
@@ -606,15 +604,15 @@ So kommst du gut durch Guss und Hagel:
 
 **Einkochküche** · Wähle bei einem Rezept „Prüfen“ oder den Hinweis an einer gesperrten Güte. Vergleiche die freien Portionen am Haus, belegte Plätze, Wartezeit, Gebinde und Geld. „Passende Charge ansehen“ wählt die Ware mit passender Güte aus. Bei fehlender Ernte kannst du den Anbau nachschlagen oder den Dorfsee besuchen. „Ansetzen“ beauftragt die Arbeit. Die Kosten fallen erst am Herd an.
 
-> **In Entwicklung · Abfüllen mit Glasheber, Trichter und Flaschenbürste**
->
-> Wähle in der Einkochküche unten **Abfüllen**. Dort kaufst du einmal für den ganzen Hof den **Glasheber** für 7,90 €, den **Einmachtrichter** für 4,90 € und die **Flaschenbürste** für 3,40 €. Ohne diese Teile arbeitet die Küche wie bisher.
->
-> **Glasheber** · Sind alle drei Herdplätze belegt und ist dort ein Glas fertig, hebt die Figur es beim nächsten Ansatz auf die Abkühlfläche. Sie hat zwei Plätze. Gläser im Wasserbad bleiben am Herd, bis ihre Kochzeit vorbei ist. Ist die Abkühlfläche voll, bleibt der Herd belegt. Hole die Gläser unter **Abfüllen** mit **Abholen** ins Lager. Auch auf der Abkühlfläche verderben sie nach ihrer Haltbarkeit.
->
-> **Einmachtrichter** · Beim Abfüllen von Apfelmus gehen ohne Trichter 44 ml daneben, mit Trichter nur 9 ml. Die gesparten 35 ml bleiben im Topf. Dafür brauchst du je Ansatz 0,5 l Spülwasser, also 2,5 statt 2 Liter. Nach 13 Ansätzen Apfelmus derselben Güte reicht der Topfrest für ein **Restglas**. Es braucht keine frischen Äpfel und kein Kochgeld, nur ein leeres Glas aus dem Regal, 2,5 Liter Wasser und einen freien Herdplatz. Fehlt am Herd das Spülwasser, füllt die Figur ohne Trichter ab.
->
-> **Flaschenbürste** · Mit der Bürste nimmt dein Hof Leergut zurück. Von je zwei verkauften Flaschen Apfelsaft kommt über Nacht eine leer zurück. Die Leergutkiste fasst zwölf Flaschen. Unter **Abfüllen** bürstest du bis zu sechs auf einmal, jede braucht 0,5 l Wasser. Jede dritte Flasche ist beschädigt und wird ausgesondert. Die sauberen Flaschen stehen im Gebinderegal. Der nächste Saft nimmt zuerst eine davon, ohne neuen Flaschenpreis.
+**Abfüllen mit Glasheber, Trichter und Flaschenbürste**
+
+Wähle in der Einkochküche unten **Abfüllen**. Dort kaufst du einmal für den ganzen Hof den **Glasheber** für 7,90 €, den **Einmachtrichter** für 4,90 € und die **Flaschenbürste** für 3,40 €. Ohne diese Teile arbeitet die Küche wie bisher.
+
+**Glasheber** · Sind alle drei Herdplätze belegt und ist dort ein Glas fertig, hebt die Figur es beim nächsten Ansatz auf die Abkühlfläche. Sie hat zwei Plätze. Gläser im Wasserbad bleiben am Herd, bis ihre Kochzeit vorbei ist. Ist die Abkühlfläche voll, bleibt der Herd belegt. Hole die Gläser unter **Abfüllen** mit **Abholen** ins Lager. Auch auf der Abkühlfläche verderben sie nach ihrer Haltbarkeit.
+
+**Einmachtrichter** · Beim Abfüllen von Apfelmus gehen ohne Trichter 44 ml daneben, mit Trichter nur 9 ml. Die gesparten 35 ml bleiben im Topf. Dafür brauchst du je Ansatz 0,5 l Spülwasser, also 2,5 statt 2 Liter. Nach 13 Ansätzen Apfelmus derselben Güte reicht der Topfrest für ein **Restglas**. Es braucht keine frischen Äpfel und kein Kochgeld, nur ein leeres Glas aus dem Regal, 2,5 Liter Wasser und einen freien Herdplatz. Fehlt am Herd das Spülwasser, füllt die Figur ohne Trichter ab.
+
+**Flaschenbürste** · Mit der Bürste nimmt dein Hof Leergut zurück. Von je zwei verkauften Flaschen Apfelsaft kommt über Nacht eine leer zurück. Die Leergutkiste fasst zwölf Flaschen. Unter **Abfüllen** bürstest du bis zu sechs auf einmal, jede braucht 0,5 l Wasser. Jede dritte Flasche ist beschädigt und wird ausgesondert. Die sauberen Flaschen stehen im Gebinderegal. Der nächste Saft nimmt zuerst eine davon, ohne neuen Flaschenpreis.
 
 **Kompost** · Öffne am Haus „Komposter am Haus“. Fehlen Geld, Reste oder Wasser, führt die Schaltfläche daneben zur passenden Übersicht.
 
@@ -625,6 +623,8 @@ So kommst du gut durch Guss und Hagel:
 Bei 58 Saatgutkarten führt **Saatgut der Grundkultur** zu einer von 20 anbaubaren Grundkulturen. Bei Harzfeuer F1 öffnet sich die Tomatensaat. Dein Einkaufsentwurf bleibt erhalten. Du kaufst damit keine besondere Zuchtlinie. Delikett führt zur Zuckererbse. Dafür gibt es keinen direkten Kauf von gewöhnlicher Erbsensaat. [Arten, Kulturformen und Sorten](BOTANIK.md#arten-kulturformen-und-sorten)
 
 Im Beet kannst du 30 Kulturen anbauen. **Saatgut → Pflanzenbuch → Im Spiel** hilft dir bei der Auswahl.
+
+> **In Entwicklung auf main** · Paprika und Cayenne-Chili kommen als Beetkulturen hinzu, dann sind es 32. Beide wachsen nur im Sommer gut und sind frostempfindlich wie die Tomate. Nach Tomate, Kartoffel oder einander bringt der Fruchtwechsel keinen Vorteil. In der Einkochküche wird aus zwei Paprika ein Glas Paprikagewürz und aus zwei Schoten ein Glas Chiliflocken. [Paprika, Chili und Peperoni im Pflanzenbuch](BOTANIK.md#arten-kulturformen-und-sorten)
 
 ### Reichen die Äpfel für Mus und Saft?
 
@@ -653,7 +653,7 @@ Angestellte mit dem Fach Tierpflege übernehmen Tränke, Futter, Pflege und Eier
 
 ### Stall ausstatten
 
-> **In Entwicklung auf main** · Im Stall wechselst du oben zwischen **Hühner** und **Ausstattung**. Die Ausstattung nimmt dir tägliche Gänge ab und braucht selbst Pflege.
+Im Stall wechselst du oben zwischen **Hühner** und **Ausstattung**. Die Ausstattung nimmt dir tägliche Gänge ab und braucht selbst Pflege.
 
 - **Futterautomat** · Stelle mit dem Regler eine Menge zwischen 50 g und 6 kg ein und wähle **Einfüllen**. Eine Portion Hühnerfutter wiegt 750 g. Sobald im Trog Futter fehlt, rutscht je 750 g im Behälter eine Portion nach, auch in der Nacht. **Entnehmen** legt Futter in die angebrochene Portion neben dem Automaten zurück. Die Seite zeigt, wie viele Nächte Trog und Behälter zusammen reichen.
 - **Tanktränke** · Streue zuerst ein. Dann gießt **Tank füllen** eine Kanne in den Tank, der 24 Liter fasst. Ist der Zulauf offen, läuft jede Nacht so viel in die Rinne, wie die Tiere brauchen. Nach fünf Nächten ist die Rinne verschmutzt. **Rinne reinigen** sperrt den Zulauf und leert die Rinne. Bis du **Zulauf öffnen** wählst, können die Hühner dort nicht trinken.
@@ -670,11 +670,11 @@ Was im Automaten, im Tank und in der Einstreu liegt, geht beim Abbau des Stalls 
 
 ### Wie pflege ich den Teich?
 
-> **In Entwicklung nach Windows 1.4.0.0** · Klicke deinen Teich an und wähle **Teich bewirtschaften**. Unter **Pflege** misst **Wasser messen** am Steg Wassertemperatur und Fresslust. Unter 6 °C fressen Karpfen und Schleien kaum, ab 20 °C die volle Ration. Wählst du danach **Zufutter geben**, ist die empfohlene Gabe vorgewählt. Mit dem Regler stellst du 10 bis 100 % der Ration ein, der Hinweis darunter zeigt, ob die Jungfische satt werden und wie viel übrig bleibt. Reste belasten das Wasser stärker als gefressenes Futter, eine kleinere Gabe kostet weniger.
->
-> Im Herbst weht Laub auf den Teich und treibt zum Ufer unter dem Wind. Mit **Laub abschöpfen** holst du vom Steg aus alles, was bis 3 m entfernt schwimmt, und legst es am Ufer ab. Nach zwei Nächten sinkt Laub als Schlamm ab, und Schlamm zehrt nachts Sauerstoff.
->
-> Unter **Technik** kaufst du einen **Belüfter** für 49,90 € und einen **Eisfreihalter** für 39,90 €. Der Belüfter läuft **Bei Bedarf** nur in Nächten, in denen der Sauerstoff knapp würde, oder **Jede Nacht**. Fehlt in warmen Nächten mit dichtem Besatz der Sauerstoff, wachsen die Fische nicht, im schlimmsten Fall verendet einer. Friert der Teich zu, hält der Eisfreihalter **Bei Eis** eine kleine Stelle offen, damit Luft ans Wasser kommt. Die Ansicht zeigt für die kommende Nacht Laufzeit, Sauerstoff und Stromkosten. Den Strom zahlt nachts die Hofkasse. Fehlt das Geld, bleiben die Geräte aus, und die Hofpost meldet es.
+Klicke deinen Teich an und wähle **Teich bewirtschaften**. Unter **Pflege** misst **Wasser messen** am Steg Wassertemperatur und Fresslust. Unter 6 °C fressen Karpfen und Schleien kaum, ab 20 °C die volle Ration. Wählst du danach **Zufutter geben**, ist die empfohlene Gabe vorgewählt. Mit dem Regler stellst du 10 bis 100 % der Ration ein, der Hinweis darunter zeigt, ob die Jungfische satt werden und wie viel übrig bleibt. Reste belasten das Wasser stärker als gefressenes Futter, eine kleinere Gabe kostet weniger.
+
+Im Herbst weht Laub auf den Teich und treibt zum Ufer unter dem Wind. Mit **Laub abschöpfen** holst du vom Steg aus alles, was bis 3 m entfernt schwimmt, und legst es am Ufer ab. Nach zwei Nächten sinkt Laub als Schlamm ab, und Schlamm zehrt nachts Sauerstoff.
+
+Unter **Technik** kaufst du einen **Belüfter** für 49,90 € und einen **Eisfreihalter** für 39,90 €. Der Belüfter läuft **Bei Bedarf** nur in Nächten, in denen der Sauerstoff knapp würde, oder **Jede Nacht**. Fehlt in warmen Nächten mit dichtem Besatz der Sauerstoff, wachsen die Fische nicht, im schlimmsten Fall verendet einer. Friert der Teich zu, hält der Eisfreihalter **Bei Eis** eine kleine Stelle offen, damit Luft ans Wasser kommt. Die Ansicht zeigt für die kommende Nacht Laufzeit, Sauerstoff und Stromkosten. Den Strom zahlt nachts die Hofkasse. Fehlt das Geld, bleiben die Geräte aus, und die Hofpost meldet es.
 
 ## Beete und Wege gestalten
 
@@ -684,7 +684,7 @@ Du spielst auf **einem zusammenhängenden Hof**. Mit **G** oder **K → Hof erwe
 
 Wähle vor dem Anlegen die [Beetart](#welches-beet-passt-zu-meinem-hof). Mit **Vormerken** speicherst du sie zusammen mit dem Grundriss.
 
-**Beete → Punkte** in Windows 1.4.0.0 · Setze Ecken auf der Wiese. Ziehe einen Punkt zum Versetzen oder klicke auf ein Plus, um eine Kante zu teilen. Mit Entf entfernst du den markierten Punkt. Strg + Z und Strg + Y gehen jeweils einen Schritt zurück oder vor. Unter **Bauen** findest du denselben Modus für Wege und Zäune.
+**Beete → Beetgruppe → Punkte** · Setze Ecken auf der Wiese. Ziehe einen Punkt zum Versetzen oder klicke auf ein Plus, um eine Kante zu teilen. Mit Entf entfernst du den markierten Punkt. Strg + Z und Strg + Y gehen jeweils einen Schritt zurück oder vor. Unter **Bauen** findest du denselben Modus für Wege und Zäune.
 
 **Deine erste Skizze** · Setze mit **Punkte** die vier Ecken eines Rechtecks von 6 × 4 m auf einer freien, ebenen Stelle. Wähle „Metergenau“. Es passen sechs Beete hinein. Ziehst du die rechte untere Ecke 2 m nach links, bleiben 20 m² Umriss und vier ganze Beete mit zusammen 16 m². Mit „Vormerken“ sicherst du den Plan. Erst „Beete anlegen“ schickt deine Figur los. Saatgut wählst du anschließend separat.
 
@@ -713,9 +713,9 @@ Entwürfe bleiben nach dem Loslassen bearbeitbar. Bei einem Menüwechsel lässt 
 
 Wähle **B → Gartenterrasse** und klicke auf eine freie Fläche von **4 × 3 m**. Halte den markierten Zugang frei. Mit **R** drehst du die Vorschau um 90°. Für eine genauere Ausrichtung ziehst du den goldenen Griff oder gibst den Winkel ein.
 
-Der Direktbau kostet **48 €**. Bestätige mit **Auftrag** oder nutze **Vormerken**, wenn du erst noch etwas verkaufen möchtest. In **Windows 1.4.0.0** haben die Möbel feste Plätze am Tisch. Mit **Versetzen** ziehen Sitzgruppe, Sonnenschirm und Stauden gemeinsam um.
+Der Direktbau kostet **48 €**. Bestätige mit **Auftrag** oder nutze **Vormerken**, wenn du erst noch etwas verkaufen möchtest. Mit **Versetzen** ziehen Sitzgruppe, Sonnenschirm und Stauden gemeinsam um.
 
-In **Windows 1.4.0.0** klickst du mit der rechten Maustaste auf die Terrasse und wählst **Pause machen**. Deine Figur geht zum Tisch, setzt sich für 30 Minuten und ist danach um bis zu 10 Prozentpunkte weniger müde. Bei Regen und Schnee und wenn die Figur ausgeruht ist, bleibt der Handgriff gesperrt. Ein anderer Auftrag beendet die Pause vorzeitig. [Weitere Handgriffe](#handgriffe-am-objekt)
+Klicke mit der rechten Maustaste auf die Terrasse und wähle **Pause machen**. Deine Figur geht zum Tisch, setzt sich für 30 Minuten und ist danach um bis zu 10 Prozentpunkte weniger müde. Bei Regen und Schnee und wenn die Figur ausgeruht ist, bleibt der Handgriff gesperrt. Ein anderer Auftrag beendet die Pause vorzeitig. [Weitere Handgriffe](#handgriffe-am-objekt)
 
 ### Wie baue ich einen Weg ohne Raster?
 
@@ -723,20 +723,20 @@ Wähle **Bauen → Kiesweg → Gerade** und ziehe mit gedrückter linker Maustas
 
 Für einen neuen Kiesweg von 5 m Länge und 1 m Breite zahlst du 5 €. Mit **Raster** füllt der Weg ganze Meterfelder. Ziehst du waagerecht fünf Meter weit, zählt das Raster das Startfeld und fünf weitere Felder. Dann kostet der Weg 6 €. Wechsle vor dem Kauf zwischen den beiden Varianten und vergleiche die Preise. **Strecke bauen** bestätigt deinen Entwurf.
 
-Für einen Bogen mit gleichbleibendem Radius wähle **Radius**. In Windows 1.4.0.0 folgen **Kurve**, **Freihand**, **Punkte** und Holzzäune dem Meterraster.
+Für einen Bogen mit gleichbleibendem Radius wähle **Radius**. Mit **Raster** folgen **Kurve**, **Freihand**, **Punkte** und Holzzäune dem Meterraster.
 
-> **In Entwicklung · Wege und Zäune frei zeichnen**
->
-> Wähle **Bauen → Kiesweg** oder **Bauen → Holzzaun**. Entscheide dich vor dem Zeichnen für **Frei** oder **Raster**. Frei setzt die Punkte zentimetergenau. Bei einer offenen Kurve oder Punktfolge musst du die Strecke erst verwerfen oder bauen, bevor du wechselst.
->
-> - **Gerade** · Ein Klick setzt ein 1 m langes Stück. Mit **R** drehst du es um seine Mitte. Ziehe für eine längere Strecke vom Anfang bis zum Ende.
-> - **Kurve** · Ziehe die Verbindung zwischen den Enden und lass los. Bewege die Maus seitlich, bis die Biegung passt. Ein Klick fixiert den Bogen. Der Zeiger steuert die Biegung, die Strecke muss den Zeiger dabei nicht berühren.
-> - **Freihand** · Halte die linke Maustaste gedrückt und folge dem gewünschten Verlauf. Beim Loslassen siehst du die geglättete Spur.
-> - **Punkte** · Setze die Zwischenpunkte einzeln. Für Freihand und Punkte sind bis zu 512 Punkte je freier Spur möglich. Bei zu engen Knicken vergrößere den Abstand oder verschmälere den Weg.
->
-> Für neue Wege zählt die Länge entlang der Biegung mal der Breite. Ein 1 m breiter Kiesweg mit 5,88 m Bogenlänge kostet auf freiem Boden 5,88 €. An einer teilweise belegten Stelle kannst du eine Gerade gleicher Breite und gleichen Belags genau am Ende verlängern. Falls sich der Preis dort nicht centgenau aufteilen lässt, zeichne die Strecke in einem Zug.
->
-> Ein freier Holzzaun kostet **2 € je angefangenem Meter**, im Raster **2 € je neuem Feld**. Halte Türen und Laufwege frei und prüfe die Vorschau. **Strecke bauen** bezahlt und setzt die Strecke. **Vormerken** ist freiwillig. Ohne offenen Entwurf kannst du die letzte unveränderte Strecke mit **Rücknahme** zurücknehmen. Das geht nur am selben Tag und vor dem Neuladen.
+**Wege und Zäune frei zeichnen**
+
+Wähle **Bauen → Kiesweg** oder **Bauen → Holzzaun**. Entscheide dich vor dem Zeichnen für **Frei** oder **Raster**. Frei setzt die Punkte zentimetergenau. Bei einer offenen Kurve oder Punktfolge musst du die Strecke erst verwerfen oder bauen, bevor du wechselst.
+
+- **Gerade** · Ein Klick setzt ein 1 m langes Stück. Mit **R** drehst du es um seine Mitte. Ziehe für eine längere Strecke vom Anfang bis zum Ende.
+- **Kurve** · Ziehe die Verbindung zwischen den Enden und lass los. Bewege die Maus seitlich, bis die Biegung passt. Ein Klick fixiert den Bogen. Der Zeiger steuert die Biegung, die Strecke muss den Zeiger dabei nicht berühren.
+- **Freihand** · Halte die linke Maustaste gedrückt und folge dem gewünschten Verlauf. Beim Loslassen siehst du die geglättete Spur.
+- **Punkte** · Setze die Zwischenpunkte einzeln. Für Freihand und Punkte sind bis zu 512 Punkte je freier Spur möglich. Bei zu engen Knicken vergrößere den Abstand oder verschmälere den Weg.
+
+Für neue Wege zählt die Länge entlang der Biegung mal der Breite. Ein 1 m breiter Kiesweg mit 5,88 m Bogenlänge kostet auf freiem Boden 5,88 €. An einer teilweise belegten Stelle kannst du eine Gerade gleicher Breite und gleichen Belags genau am Ende verlängern. Falls sich der Preis dort nicht centgenau aufteilen lässt, zeichne die Strecke in einem Zug.
+
+Ein freier Holzzaun kostet **2 € je angefangenem Meter**, im Raster **2 € je neuem Feld**. Halte Türen und Laufwege frei und prüfe die Vorschau. **Strecke bauen** bezahlt und setzt die Strecke. **Vormerken** ist freiwillig. Ohne offenen Entwurf kannst du die letzte unveränderte Strecke mit **Rücknahme** zurücknehmen. Das geht nur am selben Tag und vor dem Neuladen.
 
 ### Wie zeichne ich einen Kreisweg?
 
@@ -760,51 +760,49 @@ Mit **Pipette** merkst du dir den aktuellen Ton. Das geht auch beim Ausprobieren
 
 Beispiel mit dem Mischton aus 52 Rot, 109 Grün und 170 Blau. Am Eingang kosten 9,11 m² mit 1,2 l Lasur 12,54 €. Am rechten Giebel kosten 10,27 m² mit 1,3 l zusätzlich 13,93 €. Für beide Aufträge zusammen sind das 26,47 €. Die Lasur ist bei diesem Direktauftrag im Preis enthalten. Es wird keine Ware aus dem Lager abgebucht.
 
-> **In Entwicklung · Stuhl oder Schirm auswählen**
->
-> Klicke mit **Auswahl** im Hof auf die Sitzfläche oder Lehne eines Stuhls oder auf den Mast des Sonnenschirms. Auch ohne eigenen Namen hat jedes dieser Stücke eine Karte. Dort öffnest du **Gestalten** oder **Kennzeichen**. Zum Beispiel kannst du an einem Stuhl die Sitzfläche färben und den anderen unverändert lassen. **Zur Terrasse** bringt dich zurück zur Sitzgruppe.
->
-> Mit **Hier sitzen** ruhst du dich einmal für 30 Minuten auf dem angeklickten Stuhl aus. Am Tisch gehst du über den Zugang der Terrasse, auf der Wiese direkt zum freien Platz vor dem Stuhl. Dein bevorzugter Sitz bleibt erhalten. **Als Pausenplatz** merkt sich den Stuhl für spätere Pausen. Klicke mit der rechten Maustaste auf die Terrasse und wähle **Pause machen**, um den gemerkten Sitz zu nutzen.
+**Stuhl oder Schirm auswählen**
 
-> **In Entwicklung · Stuhl oder Schirm auf die Wiese stellen**
->
-> Öffne die Karte des Stücks und wähle **Frei stellen**. Klicke auf eine ebene Stelle deiner Wiese. Ziehe das Quadrat mit der linken Maustaste. Mit **Strg + Pfeil** verschiebst du es um 1 cm. Drehe es am goldenen Griff oder gib den **Winkel** ein. Erst **Platzieren** übernimmt die Lage. **Abbrechen** lässt das Stück am alten Ort. Beides ist kostenlos.
->
-> **Beispiel** · Stelle einen Stuhl an den Rand des Schirms. Halte den Zugang vor dem Sitz frei. Der Kreis zeigt den Dachrand. Ein Stuhl passt darunter, eine hohe Leuchte braucht mehr Abstand. Vergleiche am selben Spieltag unter **Karte → Ebenen → Vegetation → Standort → Sonne** den Wert **Licht pro Tag** am Beet vor und nach dem Umstellen. Bei tief stehender Sonne kann Licht unter dem Saum durchfallen.
->
-> **Bei Wind** · Klicke am Tisch oder auf der Wiese auf den Schirm. Die Karte zeigt die örtliche Böe in m/s, die Kraft in N und das Kippmoment in Nm. Mit **Zuklappen** verkleinerst du den Schatten. Am zugeklappten Schirm siehst du, welches Kippmoment bei derselben Böe nach dem **Aufspannen** zu erwarten wäre. Beides ist kostenlos. Der Platz für das offene Dach bleibt reserviert. Die Windanzeige ist eine Spielhilfe. Du entscheidest selbst, wann du zuklappst. Der Schirm nimmt keinen Sturmschaden.
->
-> **Zur Terrasse** öffnet die Karte der Gruppe. **Zum Tisch** stellt das ausgewählte Stück sofort kostenlos zurück. Ist der Sitz belegt, beende zuerst die Pause. Ragt ein anderer Schirm über die Rückkehrstelle, versetze ihn zuerst. Name, Farben und Muster bleiben erhalten. Vor dem Abbau der Terrasse musst du alle Stücke zurückstellen.
+Klicke mit **Auswahl** im Hof auf die Sitzfläche oder Lehne eines Stuhls oder auf den Mast des Sonnenschirms. Auch ohne eigenen Namen hat jedes dieser Stücke eine Karte. Dort öffnest du **Gestalten** oder **Kennzeichen**. Zum Beispiel kannst du an einem Stuhl die Sitzfläche färben und den anderen unverändert lassen. **Zur Terrasse** bringt dich zurück zur Sitzgruppe.
 
-> **In Entwicklung · Eigene Namen vergeben**
->
-> Öffne an einem eigenen Hofobjekt **Kennzeichen**. Für einen Stuhl oder den Schirm öffnest du **Kennzeichen** auf seiner eigenen Karte. Gib dem Platz einen Namen mit bis zu 24 Zeichen, etwa „Morgensonne“. Wähle Kreis, Raute oder Quadrat und eine von vier Farben. Mit **Übernehmen** speicherst du diese Kennzeichnung kostenlos. Mit **Zurück** verwirfst du die Vorschau.
->
-> Drücke **L** in der Standardbelegung und suche nach „Morgensonne“. Auch ohne Namen findest du **Gartenstuhl** und **Sonnenschirm**. Tragen beide Stühle denselben Namen, prüfe die Tischseite und den Standort. Klicke auf den Treffer, um die Karte zu öffnen. Auf der Objektkarte kannst du bei genügend Platz auch direkt auf das Kennzeichen klicken. **Kennzeichen entfernen** löscht die Bezeichnung und das Symbol am gewählten Teil. Der Stuhl bleibt stehen und behält seinen Anstrich.
+Mit **Hier sitzen** ruhst du dich einmal für 30 Minuten auf dem angeklickten Stuhl aus. Am Tisch gehst du über den Zugang der Terrasse, auf der Wiese direkt zum freien Platz vor dem Stuhl. Dein bevorzugter Sitz bleibt erhalten. **Als Pausenplatz** merkt sich den Stuhl für spätere Pausen. Klicke mit der rechten Maustaste auf die Terrasse und wähle **Pause machen**, um den gemerkten Sitz zu nutzen.
 
-> **In Entwicklung · Farbe mitnehmen** · Öffne am Stuhl **Gestalten** und nimm mit der **Pipette** zum Beispiel die Farbe der Sitzfläche auf. Klicke auf **Ziel wählen** und dann auf den anderen Stuhl derselben Terrasse. Das geht auch, wenn er auf der Wiese steht. Wähle unter **Gestalten** wieder die Sitzfläche und dann **Übertragen**. Prüfe den Preis vor **Jetzt streichen**. Die Pipette leert sich beim Abbrechen oder beim Hofwechsel.
+**Stuhl oder Schirm auf die Wiese stellen**
 
-> **In Entwicklung · Einen Stuhl am Tisch ausrichten**
->
-> Klicke auf einen Stuhl am Tisch und öffne **Stuhl stellen**. Bei einem Stuhl auf der Wiese wählst du zuerst **Zum Tisch**. Jeder Stuhl bleibt auf seiner Tischseite. Klicke auf das Terrassenpflaster oder ziehe die Regler für **Quer**, **Tiefe** oder **Blickwinkel**. Für eine genaue Lage kannst du Millimeter und Grad eingeben. Die Vorschau zeigt die Ausrichtung zum Tisch. Prüfe bei einer Warnung auch den Platz neben dem Stuhl. Dort tritt die Figur an, bevor sie sich setzt.
->
-> **Originalplatz zeigen** holt die Ausgangslage in die Vorschau. Erst **Übernehmen** stellt diesen Stuhl um. **Abbrechen** lässt alles stehen. Beides kostet nichts. Den Sitz für die nächste Pause bestimmst du weiterhin separat. Bis zum Ende der Pause kannst du den freien Nachbarstuhl auf seiner Tischseite umstellen.
+Öffne die Karte des Stücks und wähle **Frei stellen**. Klicke auf eine ebene Stelle deiner Wiese. Ziehe das Quadrat mit der linken Maustaste. Mit **Strg + Pfeil** verschiebst du es um 1 cm. Drehe es am goldenen Griff oder gib den **Winkel** ein. Erst **Platzieren** übernimmt die Lage. **Abbrechen** lässt das Stück am alten Ort. Beides ist kostenlos.
 
-**Windows 1.4.0.0 · Pausenplatz wählen** · Wähle an jeder Gartenterrasse den linken oder rechten Sitzplatz. Die Auswahl bleibt beim Laden und Versetzen erhalten. Während der Pause bleibt der Platz belegt.
+**Beispiel** · Stelle einen Stuhl an den Rand des Schirms. Halte den Zugang vor dem Sitz frei. Der Kreis zeigt den Dachrand. Ein Stuhl passt darunter, eine hohe Leuchte braucht mehr Abstand. Vergleiche am selben Spieltag unter **Karte → Ebenen → Vegetation → Standort → Sonne** den Wert **Licht pro Tag** am Beet vor und nach dem Umstellen. Bei tief stehender Sonne kann Licht unter dem Saum durchfallen.
 
-**Windows 1.4.0.0 · Stühle färben** · Wähle an deiner Gartenterrasse **Gestalten** und dann den gewünschten Stuhl. Für die **Sitzfläche** aus sieben Holzlatten zahlst du 0,73 €, für das **Gestell** 0,71 €. Arbeit und Material sind enthalten. Die Lehne bleibt unverändert. Wähle ein Farbfeld oder **Frei mischen**. Erst **Jetzt streichen** bezahlt das gewählte Teil.
+**Bei Wind** · Klicke am Tisch oder auf der Wiese auf den Schirm. Die Karte zeigt die örtliche Böe in m/s, die Kraft in N und das Kippmoment in Nm. Mit **Zuklappen** verkleinerst du den Schatten. Am zugeklappten Schirm siehst du, welches Kippmoment bei derselben Böe nach dem **Aufspannen** zu erwarten wäre. Beides ist kostenlos. Der Platz für das offene Dach bleibt reserviert. Die Windanzeige ist eine Spielhilfe. Du entscheidest selbst, wann du zuklappst. Der Schirm nimmt keinen Sturmschaden.
 
-**Windows 1.4.0.0 · Den Sonnenschirm färben** · Wähle an deiner Gartenterrasse **Gestalten → Schirm → Stoff**. Mit **Jetzt färben** bezahlst du 3,78 € für die fünf farbigen Bahnen und ihren herabhängenden Rand. Die hellen Bahnen, Nähte und Streben behalten ihre Farbe. Wähle **Mast** für den Blick unter den Schirm. **Jetzt streichen** lasiert den Holzschaft für 0,43 €. Der Preis enthält Arbeit und Material. Für 2,80 m² Stoff brauchst du 350 ml Textilfarbe, für 0,32 m² Holz 40 ml Lasur. Du brauchst dafür keinen eigenen Vorrat. Beide Anstriche bleiben beim Versetzen der Terrasse erhalten.
+**Zur Terrasse** öffnet die Karte der Gruppe. **Zum Tisch** stellt das ausgewählte Stück sofort kostenlos zurück. Ist der Sitz belegt, beende zuerst die Pause. Ragt ein anderer Schirm über die Rückkehrstelle, versetze ihn zuerst. Name, Farben und Muster bleiben erhalten. Vor dem Abbau der Terrasse musst du alle Stücke zurückstellen.
 
-> **In Entwicklung · Den Sonnenschirm gestalten** · Klicke im Hof auf den Sonnenschirm und öffne **Gestalten**. Wähle unter **Stoff** und **Kontrast** je eine Farbe. Unter **Muster** zeigt die Vorschau, wie sich die Farben über die zehn Bahnen und ihren herabhängenden Rand verteilen. Probiere **Wechsel**, **Paare** und **Hälften**. Um einen einfarbigen Schirm zu erhalten, gib für beide Farben dieselben Werte ein.
->
-> **Was kostet das Färben?** Der Auftrag gilt nur für die Bahnen, deren Farbe sich ändert. Eine Bahn entspricht 0,56 m² und 70 ml Textilfarbe. Vier Bahnen kosten 3,02 €, fünf 3,78 € und alle zehn zusammen 7,56 €. Arbeit und Material sind enthalten. Erst **Jetzt färben** bezahlt den Entwurf. Die Nähte und Streben behalten ihre Farbe. Wähle **Mast** für den Blick unter den Schirm. **Jetzt streichen** lasiert den Holzschaft für 0,43 €.
->
-> **Eine Hofvorlage verwenden** · Klicke unter **Muster** auf **Speichern** oder **Ersetzen**. Die beiden Farben und das Muster bleiben für diesen Hof erhalten, auch wenn du die Gestaltung abbrichst und später den Spielstand lädst. Am zweiten Schirm zeigt **Vorlage laden** den Entwurf kostenlos. Du kannst ihn vor der Freigabe abwandeln. Der erste Schirm behält sein Aussehen.
+**Eigene Namen vergeben**
 
-**Windows 1.4.0.0 · Denselben Ton übernehmen** · Mit der **Pipette** kannst du auch einen Entwurf aufnehmen. Wähle am anderen Stuhl dasselbe Teil und dann **Übertragen**. Prüfe den Preis und bestätige den zweiten Anstrich separat. **Abbrechen** oder Esc verwerfen den Entwurf und leeren die Pipette. Mit **Original** kannst du einen bezahlten Anstrich gegen die üblichen Kosten zurücksetzen.
+Öffne an einem eigenen Hofobjekt **Kennzeichen**. Für einen Stuhl oder den Schirm öffnest du **Kennzeichen** auf seiner eigenen Karte. Gib dem Platz einen Namen mit bis zu 24 Zeichen, etwa „Morgensonne“. Wähle Kreis, Raute oder Quadrat und eine von vier Farben. Mit **Übernehmen** speicherst du diese Kennzeichnung kostenlos. Mit **Zurück** verwirfst du die Vorschau.
 
-**Windows 1.4.0.0 · Eine bezahlte Farbe wiederfinden** · Öffne **Gestalten** am Landhaus oder an der Gartenterrasse. Wähle eine Wand oder das gewünschte Teil am Stuhl oder Schirm. Unter **Zuletzt** findest du bis zu vier zuletzt bezahlte Farben getrennt für Hauswand, Sitzfläche, Gestell, Schirmstoff und Mast. Möchtest du einen einzelnen Farbton am zweiten Schirm verwenden, öffne **Gestalten** an seiner Terrasse und wähle den Ton unter **Zuletzt**. Oben links steht der jüngste Ton. Wähle ihn zum Ausprobieren. Erst **Jetzt färben**, **Jetzt streichen** oder **Jetzt lasieren** bezahlt die gewählte Fläche. Beim Laden beginnt die Liste leer. Du kannst mit der Pipette auch eine gespeicherte Farbe aufnehmen. Am Schirm lässt sich ein Entwurf auf dasselbe Teil zurückübertragen. Beim Wechsel der Terrasse schließt sich die Gestaltung.
+Drücke **L** in der Standardbelegung und suche nach „Morgensonne“. Auch ohne Namen findest du **Gartenstuhl** und **Sonnenschirm**. Tragen beide Stühle denselben Namen, prüfe die Tischseite und den Standort. Klicke auf den Treffer, um die Karte zu öffnen. Auf der Objektkarte kannst du bei genügend Platz auch direkt auf das Kennzeichen klicken. **Kennzeichen entfernen** löscht die Bezeichnung und das Symbol am gewählten Teil. Der Stuhl bleibt stehen und behält seinen Anstrich.
+
+**Farbe mitnehmen** · Öffne am Stuhl **Gestalten** und nimm mit der **Pipette** zum Beispiel die Farbe der Sitzfläche auf. Klicke auf **Ziel wählen** und dann auf den anderen Stuhl derselben Terrasse. Das geht auch, wenn er auf der Wiese steht. Wähle unter **Gestalten** wieder die Sitzfläche und dann **Übertragen**. Prüfe den Preis vor **Jetzt streichen**. Die Pipette leert sich beim Abbrechen oder beim Hofwechsel.
+
+**Einen Stuhl am Tisch ausrichten**
+
+Klicke auf einen Stuhl am Tisch und öffne **Stuhl stellen**. Bei einem Stuhl auf der Wiese wählst du zuerst **Zum Tisch**. Jeder Stuhl bleibt auf seiner Tischseite. Klicke auf das Terrassenpflaster oder ziehe die Regler für **Quer**, **Tiefe** oder **Blickwinkel**. Für eine genaue Lage kannst du Millimeter und Grad eingeben. Die Vorschau zeigt die Ausrichtung zum Tisch. Prüfe bei einer Warnung auch den Platz neben dem Stuhl. Dort tritt die Figur an, bevor sie sich setzt.
+
+**Originalplatz zeigen** holt die Ausgangslage in die Vorschau. Erst **Übernehmen** stellt diesen Stuhl um. **Abbrechen** lässt alles stehen. Beides kostet nichts. Den Sitz für die nächste Pause bestimmst du weiterhin separat. Bis zum Ende der Pause kannst du den freien Nachbarstuhl auf seiner Tischseite umstellen.
+
+**Pausenplatz wählen** · Wähle an jeder Gartenterrasse den linken oder rechten Sitzplatz. Die Auswahl bleibt beim Laden und Versetzen erhalten. Während der Pause bleibt der Platz belegt.
+
+**Stühle färben** · Wähle an deiner Gartenterrasse **Gestalten** und dann den gewünschten Stuhl. Für die **Sitzfläche** aus sieben Holzlatten zahlst du 0,73 €, für das **Gestell** 0,71 €. Arbeit und Material sind enthalten. Die Lehne bleibt unverändert. Wähle ein Farbfeld oder **Frei mischen**. Erst **Jetzt streichen** bezahlt das gewählte Teil.
+
+**Den Sonnenschirm gestalten** · Klicke im Hof auf den Sonnenschirm und öffne **Gestalten**. Wähle unter **Stoff** und **Kontrast** je eine Farbe. Unter **Muster** zeigt die Vorschau, wie sich die Farben über die zehn Bahnen und ihren herabhängenden Rand verteilen. Probiere **Wechsel**, **Paare** und **Hälften**. Um einen einfarbigen Schirm zu erhalten, gib für beide Farben dieselben Werte ein.
+
+**Was kostet das Färben?** Der Auftrag gilt nur für die Bahnen, deren Farbe sich ändert. Eine Bahn entspricht 0,56 m² und 70 ml Textilfarbe. Vier Bahnen kosten 3,02 €, fünf 3,78 € und alle zehn zusammen 7,56 €. Arbeit und Material sind enthalten. Erst **Jetzt färben** bezahlt den Entwurf. Die Nähte und Streben behalten ihre Farbe. Wähle **Mast** für den Blick unter den Schirm. **Jetzt streichen** lasiert den Holzschaft für 0,43 €. Du brauchst dafür keinen eigenen Vorrat. Beide Anstriche bleiben beim Versetzen der Terrasse erhalten.
+
+**Eine Hofvorlage verwenden** · Klicke unter **Muster** auf **Speichern** oder **Ersetzen**. Die beiden Farben und das Muster bleiben für diesen Hof erhalten, auch wenn du die Gestaltung abbrichst und später den Spielstand lädst. Am zweiten Schirm zeigt **Vorlage laden** den Entwurf kostenlos. Du kannst ihn vor der Freigabe abwandeln. Der erste Schirm behält sein Aussehen.
+
+**Denselben Ton übernehmen** · Mit der **Pipette** kannst du auch einen Entwurf aufnehmen. Wähle am anderen Stuhl dasselbe Teil und dann **Übertragen**. Prüfe den Preis und bestätige den zweiten Anstrich separat. **Abbrechen** oder Esc verwerfen den Entwurf und leeren die Pipette. Mit **Original** kannst du einen bezahlten Anstrich gegen die üblichen Kosten zurücksetzen.
+
+**Eine bezahlte Farbe wiederfinden** · Öffne **Gestalten** am Landhaus oder an der Gartenterrasse. Wähle eine Wand oder das gewünschte Teil am Stuhl oder Schirm. Unter **Zuletzt** findest du bis zu vier zuletzt bezahlte Farben getrennt für Hauswand, Sitzfläche, Gestell, Schirmstoff und Mast. Möchtest du einen einzelnen Farbton am zweiten Schirm verwenden, öffne **Gestalten** an seiner Terrasse und wähle den Ton unter **Zuletzt**. Oben links steht der jüngste Ton. Wähle ihn zum Ausprobieren. Erst **Jetzt färben**, **Jetzt streichen** oder **Jetzt lasieren** bezahlt die gewählte Fläche. Beim Laden beginnt die Liste leer. Du kannst mit der Pipette auch eine gespeicherte Farbe aufnehmen. Am Schirm lässt sich ein Entwurf auf dasselbe Teil zurückübertragen. Beim Wechsel der Terrasse schließt sich die Gestaltung.
 
 **Eine andere Lage prüfen** · Öffne **B → Gartenterrasse → Sitzplatz gestalten** und wähle **Weitere Lage**. Probiere einen Pflasterzugang und prüfe denselben Wunsch erneut. Die gewählte Lage und die dort verfügbare Ausstattung bleiben in der Vorschau. Läuft die Zeit ab, kannst du **Wunsch prüfen** erneut wählen. Wählst du selbst eine Leuchte, endet die laufende Anfrage. Erst **Jetzt bauen** kostet Geld oder Material.
 
@@ -827,8 +825,6 @@ Unter **Bauen → Hofleuchte → Bausatz planen** kannst du mit Selbstabholung 2
 **Abholung wechseln** · Vor dem Verladen kannst du an der Rampe **Abholung freigeben** wählen. Hat Mira eine gebuchte Schicht und einen freien Weg, kann sie die Fahrt übernehmen. Eine schon geladene Lieferung wird zuerst entladen. Danach kannst du den Rest selbst holen.
 
 ### Was kann ich einzeln platzieren?
-
-**Entwicklungsstand.** Die folgende Übersicht umfasst auch das Ziehen einer Bauvorschau. Für die veröffentlichte **Windows-Version 1.4.0.0** gilt der [Spielumfang von A bis Z](../../SPIELUMFANG.md).
 
 Wähle **Bauen** (**B**) und in **Frei** einen Standort. Ziehe die Grundfläche mit der linken Maustaste. **Esc**, Rechtsklick oder Loslassen an einer gesperrten Stelle verwirft den Zug. Erst **Auftrag**, **Eigenbau**, **Ausbauen** oder **Versetzen** bestätigt. Eigenbau steckt zunächst nur die Baustelle ab.
 
@@ -874,11 +870,11 @@ Wähle **Bauen → Hofstand** und klicke direkt auf die Wiese. Der Klick legt de
 
 Schuppen, Gewächshaus, Einkochküche, Hühnerstall, Regenstation, Fischteich und Gartenterrasse lassen sich genauso ausrichten. Hofleuchten und Kübel kannst du ebenfalls frei verschieben. Für ihre Drehung stehen Vierteldrehungen zur Wahl. **F1** erklärt die aktuelle Aufgabe. Mit **Esc** kommst du zum Entwurf zurück.
 
-> **In Entwicklung · Frei bauen und Bäume setzen**
->
-> Bei frei platzierbaren Objekten kannst du mit gedrückter linker Maustaste die Position korrigieren. Lass am gewünschten Mittelpunkt los. Kontrolliere den Zugang vor der Bestätigung. Beim Versetzen einer Vorlage folgt der Mittelpunkt dem Zeiger.
->
-> Auch **Bauen → Apfelbaum** startet frei. Ziehe den Baum an seinen Platz und wähle **Platzieren**. Für den einfachen Apfelbaum werden die 24 € erst beim Pflanzen fällig. Sorten aus dem Hofatlas haben eigene Preise. Für die Bestäubung zählt der Abstand zwischen den Stämmen, höchstens 8 m.
+**Frei bauen und Bäume setzen**
+
+Bei frei platzierbaren Objekten kannst du mit gedrückter linker Maustaste die Position korrigieren. Lass am gewünschten Mittelpunkt los. Kontrolliere den Zugang vor der Bestätigung. Beim Versetzen einer Vorlage folgt der Mittelpunkt dem Zeiger.
+
+Auch **Bauen → Apfelbaum** startet frei. Ziehe den Baum an seinen Platz und wähle **Platzieren**. Für den einfachen Apfelbaum werden die 24 € erst beim Pflanzen fällig. Sorten aus dem Hofatlas haben eigene Preise. Für die Bestäubung zählt der Abstand zwischen den Stämmen, höchstens 8 m.
 
 ### Lohnt sich der Eigenbau?
 
@@ -895,9 +891,9 @@ Für einen Hofstand kostet der sofortige Auftrag 68 €. Wenn du alle Teile neu 
 
 Wähle **Bauen → Gelände** oder drücke **T**. Mit Radius null ziehst du ein Rechteck. Wähle 1 bis 5 m für den Pinsel. Stelle Stärke oder Zielhöhe ein. Die Vorschau zeigt die spätere Geländehöhe, die betroffenen Quadratmeter samt Böschung, den Zeitbedarf und die Kosten. Bei „Einebnen“ legt der erste Punkt die Zielhöhe fest. „Glätten“ mildert Übergänge. „Nullhöhe“ setzt nur die gewählte Fläche auf die Ausgangshöhe.
 
-> **In Entwicklung · Gelände frei formen**
->
-> Wähle einen Radius von 1 bis 5 m und ziehe mit gedrückter linker Maustaste ein L. Die Vorschau folgt der Biegung. Die Höhenpunkte liegen weiterhin einen Meter auseinander. Bei Radius null ziehst du wie gewohnt ein Rechteck. Für bepflanzbare Erde ohne Höhenänderung öffne [**Erde malen**](#wie-male-ich-ein-beet-oder-eine-mähspur).
+**Gelände frei formen**
+
+Wähle einen Radius von 1 bis 5 m und ziehe mit gedrückter linker Maustaste ein L. Die Vorschau folgt der Biegung. Die Höhenpunkte liegen weiterhin einen Meter auseinander. Bei Radius null ziehst du wie gewohnt ein Rechteck. Für bepflanzbare Erde ohne Höhenänderung öffne [**Erde malen**](#wie-male-ich-ein-beet-oder-eine-mähspur).
 
 **Ein erster Versuch** gelingt auf einer freien Fläche von 2 × 2 m. Mit 40 cm Höhe brauchst du einschließlich Böschung 4,8 m³ Erde. Ohne Vorrat kosten 5 m³ insgesamt 20 €. 0,2 m³ bleiben übrig. Wer vorher anderswo Boden abträgt, spart den entsprechenden Zukauf. Bestehende Wege, Eingänge, Brunnen, Bauten, Beete und die Grundstücksgrenze brauchen Abstand.
 
@@ -973,11 +969,11 @@ Wähle am leeren Beet **Saatgut wählen** und lege Kultur, Teilfläche und Absta
 
 Vom Beet aus findest du im Handel die freie Ernte der passenden Kultur und Güte im gesamten Hauslager. Auch Ware anderer Beete kann dazugehören. Bei einem Liefervertrag zählt jeder Abholabend für sich. Fehlen am zweiten Termin zehn Stück, gleicht eine große Ernte vor dem vierten Termin die frühere Lücke nicht aus.
 
-> **In Entwicklung · Lohnt sich die geplante Ernte?**
->
-> Öffne im Saatplan **Absatz prüfen → Verkaufswege**. Sechs erwartete Erbsen, davon vier für einen Vertrag eingeplant, lassen zwei für andere Käufer übrig. Eine Anfrage über drei Erbsen kannst du mit diesen beiden allein nicht erfüllen. Prüfe Frist und Güte und sieh im Lager nach, ob eine passende Charge bis zur Übergabe hält.
->
-> Die Übersicht nennt den heutigen Preis für das erste Stück. Ein Verkauf kann den Kurs schon für das zweite Stück verändern. Die Dorfvorräte zeigen, wie viel der Ort heute eingelagert hat. Die Vorschau verkauft und reserviert nichts.
+**Lohnt sich die geplante Ernte?**
+
+Öffne im Saatplan **Absatz prüfen → Verkaufswege**. Sechs erwartete Erbsen, davon vier für einen Vertrag eingeplant, lassen zwei für andere Käufer übrig. Eine Anfrage über drei Erbsen kannst du mit diesen beiden allein nicht erfüllen. Prüfe Frist und Güte und sieh im Lager nach, ob eine passende Charge bis zur Übergabe hält.
+
+Die Übersicht nennt den heutigen Preis für das erste Stück. Ein Verkauf kann den Kurs schon für das zweite Stück verändern. Die Dorfvorräte zeigen, wie viel der Ort heute eingelagert hat. Die Vorschau verkauft und reserviert nichts.
 
 **Was mache ich, wenn das Saatziel belegt ist?** Im Saatplan siehst du den Grund, den gemerkten Abstand und wie viel Saat frei oder noch abzuholen ist. Über **Transport und Ausgabe** erreichst du die bezahlte Restmenge auch bei belegtem Ziel. Fordere die nächste Fahrt an. Mit **Anderes Beet wählen** kannst du einen freien Bereich doppelt anklicken. Öffne **Saatgut wählen → Bedarf & Einkauf** und prüfe die Menge für die neue Fläche. Erst deine Freigabe startet die Aussaat. Hast du eine Portion Erbsen zu Hause und holst sechs weitere ab, bleiben nach der Aussaat von zwei Portionen noch fünf frei.
 
@@ -1110,9 +1106,9 @@ Unter **Handel → Lieferungen → Prüfen** kannst du verdächtige Ware zurück
 
 Das Lager am Haus ist ungekühlt. Ein Geräteschuppen schafft zusätzliche Lagerplätze. Für eine Kühlfahrt rüstest du den Schuppen unter **Kühltechnik** mit einer Kühlzelle aus. Der Einbau erfolgt sofort. Mit der ersten Kühlzelle kannst du auch ein Solardach kaufen. Erst **Umlagern** schickt jemanden mit der ausgewählten Ware zum Schuppen. Für eine Abholung aus dem Hauslager musst du die Ware rechtzeitig zurückbringen. Auch gesperrte Chargen können verderben. Unter **Handel → Lieferungen** öffnet **Prüfen** die Chargenprüfung und **Absatz** den Vergleich möglicher Verkaufswege.
 
-> **In Entwicklung · Wo finde ich die Einstellungen?**
->
-> Wähle zuerst den Schuppen. Ohne Zelle öffnet sich **Ausbau & Wartung**. Dort kannst du eine Zelle einbauen, warten oder ausbauen. Mit Zelle findest du auf **Betrieb** die Kühlstufe, das Tageslimit, den Vergleich und die Warenwege. Unter **Solarstrom** siehst du, wie viel Strom vom Dach und aus dem Speicher kommt. Prüfe bei jedem Wechsel den Standort links oben.
+**Wo finde ich die Einstellungen?**
+
+Wähle zuerst den Schuppen. Ohne Zelle öffnet sich **Ausbau & Wartung**. Dort kannst du eine Zelle einbauen, warten oder ausbauen. Mit Zelle findest du auf **Betrieb** die Kühlstufe, das Tageslimit, den Vergleich und die Warenwege. Unter **Solarstrom** siehst du, wie viel Strom vom Dach und aus dem Speicher kommt. Prüfe bei jedem Wechsel den Standort links oben.
 
 Öffne **Handel → Lieferungen → Kühltechnik** und wähle einen Schuppen mit Kühlzelle. Über **Stufen vergleichen** siehst du, wie viele Stücke mit jeder Einstellung einen weiteren Tag gewinnen. „Davon heute fällig“ zählt die Stücke, die ohne diesen Zeitgewinn heute ablaufen würden. Mit **Bedarf einsetzen** testest du die heute nötigen Netzstromkosten als Tageslimit. Achte auf die anderen Schuppen. Sie teilen sich das Geld in der Hofkasse.
 
@@ -1120,7 +1116,7 @@ Das Lager am Haus ist ungekühlt. Ein Geräteschuppen schafft zusätzliche Lager
 
 Wähle **Einstellungen übernehmen**, wenn Stufe und Limit auch für die folgenden Nächte gelten sollen. **Zur Kühltechnik** verwirft den Entwurf. Die normalen Regler in der Kühltechnik ändern die Einstellungen sofort. Bezahlt wird der Strom um Mitternacht.
 
-> **In Entwicklung** · Am Schuppen mit Solardach findest du unter **Kühltechnik → Solarstrom** die Taste **Speicher kaufen**. Mit **Reserve halten** kannst du Strom für eine größere Ernte aufheben. Unter [Wann lohnt sich die Stromreserve?](FRISCHE.md#wann-lohnt-sich-die-stromreserve) siehst du, wann **Reserve nutzen** die Kühlung trotz knappem Tageslimit ermöglicht.
+Am Schuppen mit Solardach findest du unter **Kühltechnik → Solarstrom** die Taste **Speicher kaufen**. Mit **Reserve halten** kannst du Strom für eine größere Ernte aufheben. Unter [Wann lohnt sich die Stromreserve?](FRISCHE.md#wann-lohnt-sich-die-stromreserve) siehst du, wann **Reserve nutzen** die Kühlung trotz knappem Tageslimit ermöglicht.
 
 Ist die Zelle voll, bereitet **Platz schaffen** eine Fahrt zum Hoflager vor. Bei einer blockierten Tour führt **Alternativen prüfen** zu weiteren Möglichkeiten. Über **Als Entwurf ansehen** kommst du zum Ladeschein. Über **Vorigen Entwurf laden** holst du die ursprüngliche Auswahl zurück. Prüfe Start, Ziel und Menge, bevor du jemanden losschickst.
 
@@ -1136,13 +1132,13 @@ Der Dorfplatz ist gepflastert und bepflanzt. Die Bewohner haben feste Adressen u
 
 **Wo kann ich verhandeln?** · Am eigenen Hofstand kannst du einen Wunschpreis je Stück eintragen, etwa **3,50 €**. Öffne **Kundengebote → Verhandeln**. Das Höchstgebot des Haushalts begrenzt deinen Spielraum. Die Listenpreise im Fachmarkt und den Marktpreis kannst du hier nicht ändern.
 
-> **In Entwicklung · Noch einmal Preise vergleichen**
->
-> Öffne im Handel den **Dorfhandel**. Mit **Zum Handel** kommst du zur Auswahl zurück. Prüfe am eigenen Stand den Preis und die Menge. Sie kann kleiner sein, wenn inzwischen Ware gesperrt wurde oder die gewählte Person weniger tragen kann. Ist die Ernte aus dem gewählten Beet noch nicht da, bleibt die Menge bei null. Wähle eine andere Ware selbst aus, wenn du stattdessen etwas aus dem Lager verkaufen willst.
+**Noch einmal Preise vergleichen**
+
+Öffne im Handel den **Dorfhandel**. Mit **Zum Handel** kommst du zur Auswahl zurück. Prüfe am eigenen Stand den Preis und die Menge. Sie kann kleiner sein, wenn inzwischen Ware gesperrt wurde oder die gewählte Person weniger tragen kann. Ist die Ernte aus dem gewählten Beet noch nicht da, bleibt die Menge bei null. Wähle eine andere Ware selbst aus, wenn du stattdessen etwas aus dem Lager verkaufen willst.
 
 **J → Dorfhandel** zeigt dir, wer an deiner Ware interessiert ist. Behalte eine frische Ernte über Mitternacht, prüfe Preis und Frist und entscheide dann zwischen direktem Verkauf und Lieferung. Mira kann eine Lieferung gegen Schichtlohn übernehmen. Im Dorfhandel kannst du Anfragen ein- und ausschalten. Auf einem neuen Hof sind sie aktiv. Das Angebot ist freiwillig.
 
-> **In Entwicklung nach Windows 1.4.0.0** · Öffne **J → Dorfhandel → Anfragen**. Steht dort „Vertrag Tag 4 · Lager −1“, fehlt dir durch diese Fahrt am vierten Tag ein Stück mehr für die Hausabholung. Prüfe vor **Lieferung starten**, ob du es rechtzeitig ersetzen kannst. Ändert sich die Warnung oder die Haltbarkeit der Ladung, prüfe die Anfrage erneut und bestätige die Fahrt noch einmal.
+Öffne **J → Dorfhandel → Anfragen**. Steht dort „Vertrag Tag 4 · Lager −1“, fehlt dir durch diese Fahrt am vierten Tag ein Stück mehr für die Hausabholung. Prüfe vor **Lieferung starten**, ob du es rechtzeitig ersetzen kannst. Ändert sich die Warnung oder die Haltbarkeit der Ladung, prüfe die Anfrage erneut und bestätige die Fahrt noch einmal.
 
 **Liefervertrag** · Unter **J → Dorfhandel → Liefervertrag** wählst du rechts eine gesuchte Ware. Vereinbare eine bis vier Abholungen, die Mindestgüte und die Abnahme bei Fehlmengen. Prüfe vor dem Abschluss die [einzelnen Termine und den Festpreis](#abholtermine-im-liefervertrag). Es kann immer nur ein Vertrag laufen. Kaufanfragen bleiben unabhängig.
 
@@ -1182,7 +1178,7 @@ Beim Feilschen gilt das Gebot je Stück. Für zwei Äpfel zu je 1,20 € erhält
 
 **Wann soll das Dorf meine Ware abholen?** Öffne **J → Dorfhandel → Liefervertrag** und wähle rechts die Ware. Sucht ein Betrieb diese Ware, kannst du neben dem Reiter **Liefervertrag** zwischen einem und vier Terminen wählen. Bei mehreren Abholungen stellst du den Abstand auf einen bis sieben Tage ein. Die erste Abholung ist drei Tage nach deiner Zusage. Voreingestellt sind vier Abholungen im Wochenabstand. Bei **1 Termin** entfällt die Abstandswahl.
 
-> **In Entwicklung** · Unter **Erste Abholung** kannst du den Vorlauf von drei auf bis zu sieben Tage verlängern. Vereinbarst du an Tag 10 drei Termine im Abstand von zwei Tagen mit dem ersten Abend an Tag 15, kommt das Dorf an Tag 15, 17 und 19. Prüfe die Vorschau vor der Zusage. Deine Ernte kann bis dahin reif sein, die Ware im Haus aber schon verdorben.
+Unter **Erste Abholung** kannst du den Vorlauf von drei auf bis zu sieben Tage verlängern. Vereinbarst du an Tag 10 drei Termine im Abstand von zwei Tagen mit dem ersten Abend an Tag 15, kommt das Dorf an Tag 15, 17 und 19. Prüfe die Vorschau vor der Zusage. Deine Ernte kann bis dahin reif sein, die Ware im Haus aber schon verdorben.
 
 **Welche Güte soll ich zusagen?** Wähle rechts die **Mindestgüte**. Bei **B** zählen auch A und Premium, bei **A** auch Premium. **Premium** verlangt ausschließlich Premiumware. Voreingestellt ist A. Bessere Ware bringt dir im Vertrag denselben Stückpreis. Ware unter der Grenze bleibt auch bei erlaubter Teilabholung am Hof.
 
@@ -1232,7 +1228,7 @@ Unter **Dorfhandel → Liefervertrag** siehst du, welche Stücke vor der jeweili
 
 **Betriebsaufgabe als freiwillige Regel** · Unter **J → Hofkasse → Kreditregeln** steht neben **Insolvenz mit Sanierung** der Schalter **Betriebsaufgabe**. Er ist anfangs aus und lässt sich nur zusammen mit der Sanierung wählen. Mit ihm endet ein Hof, der seine Schuld nicht mehr bedienen kann: Frühestens vier Wochen nach Beginn der Sanierung genügt eine ganze Woche ohne Sanierungsrate. Jeder Abend mit mehr als 8,00 € in der Kasse zahlt eine Rate und verschiebt das Ende um eine Woche. Der **Ratenplan** nennt den Abend, an dem der Hof sonst endet. Danach steht die Zeit still, und es bleiben **Laden** oder **Neues Spiel**. Ohne den Schalter bleibt der Hof immer erhalten.
 
-> **In Entwicklung auf main · Den Hof übergeben** · Öffne **J → Hofkasse → Kassenstand** und wähle **Hofübergabe**. Die Hofsuche findet die Seite auch unter „Nachfolge“. Trage den Namen der Person ein, die den Hof übernimmt, und wähle **Bäuerin** oder **Bauer**. Die Gegenüberstellung zeigt für dich und die neue Leitung Eigentum, Kasse und Bilanz, Verpflichtungen wie Kredit, Liefervertrag und Löhne, Zuständigkeiten und private Mittel. Sie ändert noch nichts. Erst **Übergabe bestätigen** wechselt Name und Figur der Hofleitung. Flächen, Tiere, Personal, Kasse, Schulden und Verträge bleiben beim Hof, es fließt kein Geld. Die [Hofchronik](#hofchronik-ansehen-und-stammkunden) hält die Übergabe mit Vermögen, Schulden und Kasse fest. An Menschen, die schon im Tal leben oder sich beworben haben, kannst du den Hof nicht übergeben. Beende vorher die laufende Arbeit deiner Figur. Je Tag ist eine Übergabe möglich. **Nicht übergeben** lässt alles, wie es ist.
+**Den Hof übergeben** · Öffne **J → Hofkasse → Kassenstand** und wähle **Hofübergabe**. Die Hofsuche findet die Seite auch unter „Nachfolge“. Trage den Namen der Person ein, die den Hof übernimmt, und wähle **Bäuerin** oder **Bauer**. Die Gegenüberstellung zeigt für dich und die neue Leitung Eigentum, Kasse und Bilanz, Verpflichtungen wie Kredit, Liefervertrag und Löhne, Zuständigkeiten und private Mittel. Sie ändert noch nichts. Erst **Übergabe bestätigen** wechselt Name und Figur der Hofleitung. Flächen, Tiere, Personal, Kasse, Schulden und Verträge bleiben beim Hof, es fließt kein Geld. Die [Hofchronik](#hofchronik-ansehen-und-stammkunden) hält die Übergabe mit Vermögen, Schulden und Kasse fest. An Menschen, die schon im Tal leben oder sich beworben haben, kannst du den Hof nicht übergeben. Beende vorher die laufende Arbeit deiner Figur. Je Tag ist eine Übergabe möglich. **Nicht übergeben** lässt alles, wie es ist.
 
 [Zurück zur Themenübersicht](#spieltipps-für-hof-und-garten)
 
@@ -1295,7 +1291,7 @@ Jede Auszeichnung bringt Ansehen. Das Ansehen bleibt dir erhalten und bestimmt, 
 
 **Was zählt für Zucht und Personal?** · Von den 33 Wertungen betreffen elf deine [Saatgutbank](#wie-züchte-ich-eine-eigene-sorte) und deine [Angestellten](#personal-einstellen-und-einplanen). Für die 35 Auszeichnungen zählen eigene Linien, Kreuzungen, Hofsorten, samenfeste und seltene Linien, Generationen und Mutationen sowie Einstellungen, Schichten, erledigte Arbeiten und Fortbildungen. Eine Kündigung oder ein aufgebrauchter Saatposten nimmt dir keine Auszeichnung.
 
-**Was steht in der Chronik?** · Der Abschnitt **Chronik** nennt jede Auszeichnung, jeden neuen Rang und jedes abgeschlossene Hofjahr mit dem Tag. **In Entwicklung auf main** steht dort auch jede bestätigte [Hofübergabe](#einen-ausbau-bezahlen) mit beiden Personen. Mit dem Suchfeld und dem Jahresfilter findest du alte Einträge wieder. Unter **Jahre** entsteht nach dem letzten Tag eines Hofjahres eine Seite mit Ernte, Verkauf, Ergebnis und der Kultur des Jahres. Darüber stehen das laufende Jahr und deine Hofrekorde, vom besten Tagesergebnis bis zur besten Dorfschau.
+**Was steht in der Chronik?** · Der Abschnitt **Chronik** nennt jede Auszeichnung, jeden neuen Rang und jedes abgeschlossene Hofjahr mit dem Tag. Dort steht auch jede bestätigte [Hofübergabe](#einen-ausbau-bezahlen) mit beiden Personen. Mit dem Suchfeld und dem Jahresfilter findest du alte Einträge wieder. Unter **Jahre** entsteht nach dem letzten Tag eines Hofjahres eine Seite mit Ernte, Verkauf, Ergebnis und der Kultur des Jahres. Darüber stehen das laufende Jahr und deine Hofrekorde, vom besten Tagesergebnis bis zur besten Dorfschau.
 
 **Wie werden Haushalte zu Stammkunden?** · Jeder Tag, an dem ein Haushalt bei dir kauft, zählt einen Punkt. Ein Tag mit Premiumware zählt doppelt. Ab 5 Punkten kennt dich der Haushalt, ab 14 ist er Stammkunde, ab 32 treuer Stammkunde. Je Stufe bietet er am Hofstand 2 Prozentpunkte mehr und zahlt an der Haustür 2 Prozentpunkte mehr. In den Kundengeboten steht der Anteil neben dem Gebot, zum Beispiel „Stammkunde +4 %“.
 
@@ -1307,7 +1303,7 @@ Kauft ein Haushalt länger als 10 Tage nichts, ruht eine Stufe. Nach mehr als 28
 
 ## Mit dem Dorf Freundschaft schließen
 
-> **In Entwicklung · Freunde im Dorf**
+> **In Entwicklung auf main** · Freunde im Dorf
 >
 > Mit den vier Menschen aus dem Dorf, anfangs Hanna, Jonas, Ida und Leon, kannst du plaudern und ihnen Geschenke machen. Öffne mit **Strg + F** die Suche und wähle **Freunde im Dorf**. Du kannst auch eine Person aus dem Dorf anklicken und **Freundschaft** wählen. Oben im Fenster wählst du die Person. Solange das Fenster offen ist, steht die Zeit still.
 >
@@ -1337,13 +1333,13 @@ Kauft ein Haushalt länger als 10 Tage nichts, ruht eine Stufe. Nach mehr als 28
 
 **Wie nehme ich teil?** · Es gibt sieben Schauklassen: Wurzeln und Knollen, Blattgemüse, Fruchtgemüse und Hülsen, Kräuter und Blüten, Obst und Beeren, Stall und Teich sowie Eingemachtes. Klicke eine Klasse an. Rechts siehst du schon vor der Schau, welche Ware aus deinem Lager wie viele Punkte bekäme. Am Schautag reichst du mit **Einreichen** je Klasse ein Stück ein. Es bleibt bei der Schau und bringt kein Geld. Unter [Betrieb](#was-verdient-der-hof) steht es mit seinen Herstellkosten beim Eigenverbrauch. Die Jury nimmt nur freie Ware aus dem Hoflager an, deren Herkunft lückenlos belegt ist. Bei gesperrter Ware nennt die Seite den Grund. Du musst nichts einreichen. Dein Hof läuft auch ohne Schau.
 
-> **In Entwicklung · Eigene Erbsen im Gasthaus**
->
-> **Wie kommt meine Erbse auf die Speisekarte?** Reiche eine benannte Erbsensorte aus eigener Zucht ein. Für die Einladung vom Gasthaus genügt die Teilnahme. Nimm die Einladung an und verkaufe dem Gasthaus an zwei verschiedenen Tagen innerhalb der Frist Erbsen dieser Linie. Der Name, den die Sorte beim zweiten Verkauf trägt, steht auf der Speisekarte.
->
-> **Wie erkennt das Gasthaus meine Sorte wieder?** Öffne im Frühjahr oder Sommer des nächsten Jahres am Gasthaus die **Speisekarte**. Wähle dein Gericht und **Sortenwunsch**. Eine Erbse derselben Linie genügt. Hast du die Sorte inzwischen umbenannt, vergleiche die Liniennummer im Zuchtbuch. Eine gleichnamige Erbse aus anderer Zucht zählt für dieses Gericht nicht.
->
-> Wähle die freie Charge aus Haus oder Kühlzelle. Achte auf den Vertragsbedarf und den möglichen Erlös. Erst der Versand startet die Dorfrunde. Der Wunsch ist erfüllt, sobald das Gasthaus die Erbse bezahlt hat. Verkaufst du diese Erbse im Rahmen einer anderen Dorfrunde an das Gasthaus, zählt sie ebenfalls. Du kannst den Wunsch ohne Kosten verfallen lassen. Dein Gericht bleibt auf der Karte.
+**Eigene Erbsen im Gasthaus**
+
+**Wie kommt meine Erbse auf die Speisekarte?** Reiche eine benannte Erbsensorte aus eigener Zucht ein. Für die Einladung vom Gasthaus genügt die Teilnahme. Nimm die Einladung an und verkaufe dem Gasthaus an zwei verschiedenen Tagen innerhalb der Frist Erbsen dieser Linie. Der Name, den die Sorte beim zweiten Verkauf trägt, steht auf der Speisekarte.
+
+**Wie erkennt das Gasthaus meine Sorte wieder?** Öffne im Frühjahr oder Sommer des nächsten Jahres am Gasthaus die **Speisekarte**. Wähle dein Gericht und **Sortenwunsch**. Eine Erbse derselben Linie genügt. Hast du die Sorte inzwischen umbenannt, vergleiche die Liniennummer im Zuchtbuch. Eine gleichnamige Erbse aus anderer Zucht zählt für dieses Gericht nicht.
+
+Wähle die freie Charge aus Haus oder Kühlzelle. Achte auf den Vertragsbedarf und den möglichen Erlös. Erst der Versand startet die Dorfrunde. Der Wunsch ist erfüllt, sobald das Gasthaus die Erbse bezahlt hat. Verkaufst du diese Erbse im Rahmen einer anderen Dorfrunde an das Gasthaus, zählt sie ebenfalls. Du kannst den Wunsch ohne Kosten verfallen lassen. Dein Gericht bleibt auf der Karte.
 
 **Wie wertet die Jury?** · Nach festen Punkten, ohne Zufall und ohne Mitbewerber. Güte B bringt 25 Punkte, A 40 und Premium 55. Frische bringt bis zu 30 Punkte, am meisten kurz nach Ernte oder Einkochen. Ware, die zur Jahreszeit der Schau Saison hat, bekommt 10 Punkte dazu. Trägt die Charge einen Sortennamen, zum Beispiel bei Äpfeln einer Sorte, kommen 5 Punkte dazu. Das gilt auch für die Ernte einer eigenen [Hofsorte](#wie-züchte-ich-eine-eigene-sorte), wenn du die Linie spätestens am Schautag benannt hast. Am Schautag geerntete Saisonware einer Hofsorte erreicht so schon in Güte A die 85 Punkte für Gold. Ab 55 Punkten gibt es Bronze, ab 70 Silber und ab 85 Gold.
 
@@ -1371,7 +1367,7 @@ Kauft ein Haushalt länger als 10 Tage nichts, ruht eine Stufe. Nach mehr als 28
 
 **Warum bringt ein Beet weniger?** · Öffne **Hofbuch → Übersicht → Ursachen**. Links stehen deine bepflanzten Beete, die größten Verluste zuerst, mit Güte und erwarteter Ernte. Tippe ein Beet an: Rechts steht jeder Einfluss mit seiner Wirkung, etwa **Pflegerückstand −1 Güte** oder **Trockenstress −1 Stück**, und was du dagegen tun kannst. Zusammen ergeben die Zeilen genau die Güte und die Ernte, mit denen das Spiel rechnet. **Pflanzenverlauf** öffnet den Verlauf dieses Beets.
 
-> **In Entwicklung · Warum-Fragen zum ganzen Hof** · Unter **Hofbuch → Übersicht → Ursachen → Betrieb** stehen acht Fragen: **Ergebnis**, **Warenwert**, **Kundschaft**, **Personal**, **Bewässerung**, **Liefervertrag**, **Lager** und **Kühlstrom**. Tippe eine Frage an. Rechts steht die Antwort mit dem Ausgangswert, jeder Ursache und dem Ergebnis, auf den Cent so, wie das Spiel rechnet. Beim Ergebnis wählst du **7 Tage** oder **28 Tage**, beim Warenwert wechselst du mit **‹** und **›** die Ware. **Kundschaft** zeigt je Haushalt, was er in den letzten 7 Tagen bei dir und im Fachmarkt ausgegeben hat, verglichen mit den 7 Tagen davor, und ob seine Stufe im [Kundenbuch](#hofchronik-ansehen-und-stammkunden) ruht. Tippe eine Zeile an, um ihren Rat zu lesen. **Zum Beet** oder **Zum Haus** zeigt den Ort in der Hofansicht. Oben rechts öffnet ein Verweis den passenden Bereich, etwa **Ergebnis**, **Handel** oder das **Haushaltsbuch**. Von dort führt **Zurück zur Frage** zu deiner Frage, Ware und Zeile zurück.
+**Warum-Fragen zum ganzen Hof** · Unter **Hofbuch → Übersicht → Ursachen → Betrieb** stehen acht Fragen: **Ergebnis**, **Warenwert**, **Kundschaft**, **Personal**, **Bewässerung**, **Liefervertrag**, **Lager** und **Kühlstrom**. Tippe eine Frage an. Rechts steht die Antwort mit dem Ausgangswert, jeder Ursache und dem Ergebnis, auf den Cent so, wie das Spiel rechnet. Beim Ergebnis wählst du **7 Tage** oder **28 Tage**, beim Warenwert wechselst du mit **‹** und **›** die Ware. **Kundschaft** zeigt je Haushalt, was er in den letzten 7 Tagen bei dir und im Fachmarkt ausgegeben hat, verglichen mit den 7 Tagen davor, und ob seine Stufe im [Kundenbuch](#hofchronik-ansehen-und-stammkunden) ruht. Tippe eine Zeile an, um ihren Rat zu lesen. **Zum Beet** oder **Zum Haus** zeigt den Ort in der Hofansicht. Oben rechts öffnet ein Verweis den passenden Bereich, etwa **Ergebnis**, **Handel** oder das **Haushaltsbuch**. Von dort führt **Zurück zur Frage** zu deiner Frage, Ware und Zeile zurück.
 
 **Woran soll der Hof dich erinnern?** · Öffne **Hofbuch → Übersicht → Regeln**. Wähle **Feuchte**, **Saatvorrat**, **Ernte**, **Brunnen**, **Lager**, **Kasse**, **Ausfall**, **Vertrag** oder **Frost**, stelle die Grenze und die Meldungen am Tag ein und tippe **Regel anlegen**. Zu jeder vollen Stunde prüft der Hof deine Regeln und meldet sich in der Hofpost, zum Beispiel wenn ein Beet unter 35 % Feuchte fällt oder weniger als 50 € in der Kasse liegen. **Ruht** schaltet eine Regel ab, **×** entfernt sie. Unter **Verlauf** stehen die letzten Meldungen.
 
@@ -1399,7 +1395,7 @@ Passt ein Vorschlag nicht mehr, etwa weil du das Beet inzwischen gegossen hast, 
 
 **J → Der Talbote** öffnet aktuelle Meldungen über Markt, Wetter und gegebenenfalls die Ernte. Der Hofrat führt zu einem passenden Beet, zum Vorrat oder zur Planung. Er führt keine Arbeiten eigenständig aus. Das erste Marktblatt erscheint nach dem ersten Tageswechsel.
 
-> **In Entwicklung nach Windows 1.4.0.0** · Liefert ein Nachbarhof dieselbe Ware, zeigt dir der Talbote, wie sich der Stückpreis für Güte A verändert hat. Steht dort „unverändert“, öffne mit **M** den Handel und prüfe das Angebot für deine Güte und Menge, bevor du den Verkauf verschiebst.
+Liefert ein Nachbarhof dieselbe Ware, zeigt dir der Talbote, wie sich der Stückpreis für Güte A verändert hat. Steht dort „unverändert“, öffne mit **M** den Handel und prüfe das Angebot für deine Güte und Menge, bevor du den Verkauf verschiebst.
 
 **Wie lang dauert ein Spieltag?** · Oben neben der Uhrzeit wählst du das Tempo, auch mit den Tasten **1**, **2** und **3**. Bei **1×** vergeht eine Spielminute je Sekunde. Ein Tag von 07:00 Uhr bis Mitternacht dauert so 17 Minuten, mit **2×** die Hälfte und mit **4×** ein Viertel. Jeder Weg und jeder Handgriff kostet bei jedem Tempo dieselbe Spielzeit, ein höheres Tempo verkürzt nur das Zusehen. Beim Ausruhen läuft die Uhr von selbst schneller.
 
@@ -1409,13 +1405,13 @@ Passt ein Vorschlag nicht mehr, etwa weil du das Beet inzwischen gegossen hast, 
 
 ## Lokales Sprachmodell einrichten
 
-> **In Entwicklung · Einrichtung im Spiel**
-> Der Windows-Download 1.4.0.0 nutzt weiterhin das [Startskript](../../native/TalTests/SPIELSTART.txt). Für den neuen Zugang öffnest du **Esc → Bloom Intelligence → Lokales Modell → Einrichtung**.
->
-> 1. **CPU-Profil wählen.** Plane für die Modelldateien etwa 3 GiB für Gemma 4 E2B, rund 7 GiB für Gemma 4 12B oder 32,8 GiB für Qwen4-35B-A3B ein. Lass zusätzlich Platz für den Dienst und das Entpacken. [Wie genau sind diese Werte?](../Entwicklung/KI-Pruefungen.md#platzbedarf-der-modelldateien)
-> 2. **Dateien bereitstellen.** **Einrichten und starten** zeigt den Internethinweis. Erst **Herunterladen und starten** erlaubt den Abruf fehlender Dateien von GitHub und Hugging Face. Hast du die passenden Dateien schon, wähle **Offline starten**. Zum Beenden des vom Spiel gestarteten Dienstes wähle **Dienst beenden**. Für GPU oder Hybrid richtest du weiterhin einen eigenen Server ein.
-> 3. **Verbindung prüfen.** Bei erfolgreicher Einrichtung speichert das Spiel die CPU-Verbindung automatisch. Prüfe unter **Verbindung** die Modellkennung, den Port und die Freigabe für lokale Anfragen. Einen eigenen Dienst trägst du dort selbst ein und wählst **Geräteprofil speichern**.
-> 4. **Pflanzenrat freigeben.** Wähle unter **Bloom Intelligence → Bereiche → Bloom Botany** mindestens den Modus **Analyse** und die Freigabe **Vorschläge**. Öffne den **Pflanzenrat** an einem eigenen bepflanzten Beet. Der lokale Dienst muss die gespeicherte Kennung exakt melden. Bleibt das Fenster geschlossen, prüfe Dienst, Kennung, Port und beide Freigaben. [Deine Beetpflege](#den-sommergarten-erkunden) bleibt auch ohne Modell verfügbar.
+**Einrichtung im Spiel**
+Öffne **Esc → Bloom Intelligence → Lokales Modell → Einrichtung**. Das [Startskript](../../native/TalTests/SPIELSTART.txt) bleibt der Weg von Hand.
+
+1. **CPU-Profil wählen.** Plane für die Modelldateien etwa 3 GiB für Gemma 4 E2B, rund 7 GiB für Gemma 4 12B oder 32,8 GiB für Qwen4-35B-A3B ein. Lass zusätzlich Platz für den Dienst und das Entpacken. [Wie genau sind diese Werte?](../Entwicklung/KI-Pruefungen.md#platzbedarf-der-modelldateien)
+2. **Dateien bereitstellen.** **Einrichten und starten** zeigt den Internethinweis. Erst **Herunterladen und starten** erlaubt den Abruf fehlender Dateien von GitHub und Hugging Face. Hast du die passenden Dateien schon, wähle **Offline starten**. Zum Beenden des vom Spiel gestarteten Dienstes wähle **Dienst beenden**. Für GPU oder Hybrid richtest du weiterhin einen eigenen Server ein.
+3. **Verbindung prüfen.** Bei erfolgreicher Einrichtung speichert das Spiel die CPU-Verbindung automatisch. Prüfe unter **Verbindung** die Modellkennung, den Port und die Freigabe für lokale Anfragen. Einen eigenen Dienst trägst du dort selbst ein und wählst **Geräteprofil speichern**.
+4. **Pflanzenrat freigeben.** Wähle unter **Bloom Intelligence → Bereiche → Bloom Botany** mindestens den Modus **Analyse** und die Freigabe **Vorschläge**. Öffne den **Pflanzenrat** an einem eigenen bepflanzten Beet. Der lokale Dienst muss die gespeicherte Kennung exakt melden. Bleibt das Fenster geschlossen, prüfe Dienst, Kennung, Port und beide Freigaben. [Deine Beetpflege](#den-sommergarten-erkunden) bleibt auch ohne Modell verfügbar.
 
 Du kannst auch ohne Sprachmodell verhandeln, Ausflüge planen und Pflegewege vergleichen. Das Spiel schlägt dafür passende Handlungen vor.
 
@@ -1467,7 +1463,7 @@ Der Schalter **Musik** stellt nur die Stücke ab, die Geräusche des Tals bleibe
 
 **Was sagt dir der Ton?** · Bewege die Kamera, denn du hörst die Umgebung dort, wo du hinsiehst. Summen an einem Beet heißt, dass dort gerade Blüten offen sind. Plätschert es an der Regenstation, läuft bei Regen Wasser in die Tonne. Bleibt sie trotz Regen still, ist der Regenzulauf geschlossen. Donner gibt es nur bei Regen mit stürmischen Böen. Eine Münze bestätigt eine Einnahme. Zwei kurze, tiefe Töne bedeuten, dass eine Aktion abgelehnt wurde. Den Grund liest du in der Meldung.
 
-> **In Entwicklung auf main** · Plätschert es am Brunnen, zieht dort gerade jemand Wasser. Pfeift der Wind zwischen Gebäuden, weht Sturm durch eine Düse. Auf der [Windkarte](#wo-steht-ein-beet-windgeschützt) ist sie golden markiert. Düngen, Jäten und Bauen haben eigene Töne: Kompost landet dumpf, eine gezogene Wurzel löst sich mit einem Plopp, und beim Montieren rastet die Ratsche.
+Plätschert es am Brunnen, zieht dort gerade jemand Wasser. Pfeift der Wind zwischen Gebäuden, weht Sturm durch eine Düse. Auf der [Windkarte](#wo-steht-ein-beet-windgeschützt) ist sie golden markiert. Düngen, Jäten und Bauen haben eigene Töne: Kompost landet dumpf, eine gezogene Wurzel löst sich mit einem Plopp, und beim Montieren rastet die Ratsche.
 
 Den Ton für neue Meldungen stellst du unter **Möglichkeiten → Hinweise anpassen** mit **Hinweiston** für den aktuellen Hof ab. Unter **F4** stellt **Hinweistöne stumm** Meldungstöne und Münzen ab. Natur und Arbeit bleiben hörbar.
 
