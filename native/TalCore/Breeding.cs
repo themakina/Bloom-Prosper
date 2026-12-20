@@ -155,6 +155,8 @@ public sealed class Strain  // ↳ Definiert die Klasse Strain
     [JsonIgnore] public bool Crossbred=>Sire>0;  // ↳ Crossbred liefert Sire>0
     // Vitality of the stored seed. A state of the lot, never inherited.
     [JsonIgnore] public int SeedGrade=>Seeds==0?1:Math.Clamp((Grade+Seeds/2)/Seeds,0,2);  // ↳ SeedGrade liefert je nach Seeds==0 entweder 1 oder Math.Clamp((Grade…
+    // Handelssorte aus dem Fachmarkt nach ihrer Karte in sort.json (BP-036.03). Fehlt bei Handelssaat und eigenen Linien.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public string? Variety;  // ↳ Kartenkennung wie sort.saxa, nur in der Sortenliste der Saatgutbank.
 }  // ↳ Ende von Strain
 
 public enum BreedingEvent { Line=1, Seed, Cross, Name, Mutation, Trial, Discard }  // ↳ Definiert die Aufzählung BreedingEvent
@@ -180,6 +182,9 @@ public sealed class SeedBank  // ↳ Definiert die Klasse SeedBank
     // Families already drawn per pair of parents, keyed "mother:father", father 0 for selfing.
     public Dictionary<string,int> Broods=[];  // ↳ Initialisiert Broods mit []
     public List<BreedingEntry> Log=[];  // ↳ Initialisiert Log mit []
+    // Gekaufte Handelssorten mit festen Erbanlagen, je Sorte eine Linie (BP-036.03). Sie zählen nicht als Zuchtlinien
+    // und belegen keinen Platz im Zuchtbuch. Fehlt, bis die erste Sorte geliefert wird.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<Strain>? Sorts;  // ↳ Nummern aus derselben Folge wie die Zuchtlinien.
     // Lifetime counts. They never fall, not even when old lines leave the book.
     public int Bred,Crossed,Named,Stable,Top,Rare,Mutations;  // ↳ Legt Bred, Crossed, Named, Stable, Top, Rare, Mutations vom Typ int an
     // Finished variety trials. Absent in books written before trials knew the seed of their beds.
@@ -217,6 +222,7 @@ public sealed class SeedBank  // ↳ Definiert die Klasse SeedBank
             known.Add(l.Id,l);last=l.Id;  // ↳ Ergänzt l.Id in known
             stock[l.Crop]=stock.GetValueOrDefault(l.Crop)+l.Seeds;  // ↳ Setzt stock[l.Crop] auf stock.GetValueOrDefault(l.Crop)+l.Seeds
         }  // ↳ Ende von Schleife über Lines
+        if(Lines.Any(l=>l.Variety!=null)||!ValidSorts(f,known,stock))return false;  // ↳ Handelssorten stehen nur in ihrer eigenen Liste (BP-036.03).
         if(stock.Any(x=>x.Value>f.Seeds[x.Key])||  // ↳ Liefert false, falls stock.Any(x=>x.Value>f.Seeds[x.Key])||…
             Bred<Lines.Count(l=>!l.Founder)||Named<names.Count||Top<Lines.Select(l=>l.Generation).DefaultIfEmpty().Max()||  // ↳ Verknüpft die Teilausdrücke mit <
             Mutations<Lines.Count(l=>l.Mutant)||Stable>Bred||Rare>Bred||Named>Bred||Mutations>Bred)return false;  // ↳ Verknüpft die Teilausdrücke mit <
@@ -243,6 +249,20 @@ public sealed class SeedBank  // ↳ Definiert die Klasse SeedBank
         }  // ↳ Ende von Schleife über s.Diary?.Nature?.Beds.Values…
         return true;  // ↳ Liefert true
     }  // ↳ Ende von Valid
+    // Handelssorten tragen die festen Erbanlagen ihrer Karte, keinen Stammbaum und keinen Namen. Je Sorte gibt es
+    // eine Linie. Ihre Nummern teilen die Folge der Zuchtlinien, ihr Vorrat zählt zum Saatlager der Kultur.
+    bool ValidSorts(Farm f,Dictionary<int,Strain> known,Dictionary<string,int> stock){  // ↳ Prüft die Sortenliste beim Laden und nach jeder Änderung.
+        var seen=new HashSet<string>();  // ↳ Merkt die bereits geprüften Kartenkennungen.
+        foreach(var l in Sorts??[]){  // ↳ Prüft jede gelieferte Sorte.
+            if(l==null||l.Variety==null||!seen.Add(l.Variety)||!Valley.Library.TradeVarieties.TryGetValue(l.Variety,out var sort)||  // ↳ Nur bekannte Sorten, jede höchstens einmal.
+                l.Crop!=sort.Crop||l.Genes!=Valley.VarietyGenes(sort)||l.Id<1||l.Id>=Next||l.Born<1||l.Born>f.Day||  // ↳ Erbanlagen und Kultur folgen allein der Karte.
+                l.Last<0||l.Last>f.Day||l.Last!=0&&l.Last<l.Born||l.Seeds<0||l.Seeds>100_000_000||l.Grade<0||l.Grade>2*l.Seeds||  // ↳ Dieselben Grenzen wie bei Zuchtlinien.
+                l.Saved<l.Seeds||l.Sown<0||l.Picked<0||l.Dam!=0||l.Sire!=0||l.Bed!=0||l.Generation!=0||l.Filial!=1||  // ↳ Kein Stammbaum und kein Herkunftsbeet am Hof.
+                l.Name!=null||l.NamedOn!=0||l.Founder||l.Mutant||l.Selected!=0||!known.TryAdd(l.Id,l))return false;  // ↳ Keine Nummer doppelt mit einer Zuchtlinie.
+            stock[l.Crop]=stock.GetValueOrDefault(l.Crop)+l.Seeds;  // ↳ Der Sortenvorrat ist Teil des Saatlagers der Kultur.
+        }  // ↳ Ende der Sortenliste.
+        return true;  // ↳ Alle Sorten sind gültig.
+    }  // ↳ Ende von ValidSorts
     // Saves without a breeding book may not carry any reference to one.
     internal static bool Unused(State s)=>s.Lots.All(l=>l.Line==0)&&  // ↳ Unused liefert s.Lots.All(l=>l.Line==0)&& (s.Diary?…
         (s.Diary?.Nature?.Beds.Values.All(r=>r is {Line:0,Sire:0})??true);  // ↳ Ergänzt die Deklaration von Unused
@@ -268,7 +288,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 
     public Strain? Line(int id){  // ↳ Definiert Line mit Rückgabetyp Strain?
         if(id<=0||Diary.Bank is not {} bank)return null;  // ↳ Liefert null, falls id<=0||Diary.Bank is not {} bank
-        if(strains==null||strains.Count!=bank.Lines.Count)strains=bank.Lines.ToDictionary(l=>l.Id);  // ↳ Setzt strains auf bank.Lines.ToDictionary(l=>l.Id), falls strains==null||strains.Count!=bank.Lines…
+        if(strains==null||strains.Count!=bank.Lines.Count+(bank.Sorts?.Count??0))strains=bank.Lines.Concat(bank.Sorts??[]).ToDictionary(l=>l.Id);  // ↳ Zuchtlinien und Handelssorten teilen eine Nummernfolge.
         return strains.GetValueOrDefault(id);  // ↳ Liefert strains.GetValueOrDefault(id)
     }  // ↳ Ende von Line
     // Own lines, newest first. Trade seed is not a line of the farm.
@@ -289,16 +309,17 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     // Seed line of a stand by number. 0 is trade seed, also for crops without own lines.
     public int LineOf(Tile t)=>History(t)?.Line??0;  // ↳ LineOf liefert History(t)?.Line oder ersatzweise 0
     public Strain? PollenOf(Tile t)=>t.RemainingCrop==0&&History(t) is {Sire:>0} r?Line(r.Sire):null;  // ↳ Nach dem ersten Pflücken ist der Spender nur noch ein historischer Verweis, auch in älteren Höfen.
-    public string StrainName(Strain line)=>line.Name!=null?$"„{line.Name}“":line.Trade?"Handelssaat":$"Linie {line.Id}";  // ↳ StrainName liefert je nach line.Name!=null entweder $"„{line.Name}“" oder line.Trade?"Hande…
+    public string StrainName(Strain line)=>line.Name!=null?$"„{line.Name}“":line.Variety!=null?$"„{SortName(line)}“":line.Trade?"Handelssaat":$"Linie {line.Id}";  // ↳ Eine Handelssorte trägt ihren Namen aus dem Handel.
     public string StrainName(int id)=>Line(id) is {} line?StrainName(line):id==0?"Handelssaat":$"Linie {id}";  // ↳ StrainName liefert je nach Line(id) is {} line entweder StrainName(line) oder id==0?"Handelssaa…
     public string StrainTitle(Strain line)=>Content.Goods[line.Crop].Name+" "+StrainName(line);  // ↳ StrainTitle liefert Content.Goods[line.Crop].Name+" "…
-    public static string Standing(Strain line)=>line.Trade?"Hybridsaat aus dem Handel":  // ↳ Standing liefert je nach line.Trade entweder "Hybridsaat aus… oder line.Name!…
+    public static string Standing(Strain line)=>line.Variety!=null?line.Stability==100?"Samenfeste Handelssorte":"F1-Hybride aus dem Handel":  // ↳ Handelssorten nach ihrer Herkunft.
+        line.Trade?"Hybridsaat aus dem Handel":  // ↳ Standing liefert je nach line.Trade entweder "Hybridsaat aus… oder line.Name!…
         line.Name!=null?line.Stability==100?"Samenfeste Hofsorte":"Hofsorte":  // ↳ Verknüpft die Teilausdrücke mit !=
         line.Stability==100?"Samenfeste Linie":line.Stability>=SeedBank.NameStability?"Stabile Linie":"Zuchtlinie";  // ↳ Verknüpft die Teilausdrücke mit ==
     public static string RarityName(int rarity)=>rarity switch{0=>"Verbreitet",1=>"Besonders",2=>"Selten",_=>"Rarität"};  // ↳ RarityName liefert den passenden Fall für rarity
     public static string Brief(Strain line)=>string.Join(" · ",Enum.GetValues<Trait>().Select(t=>  // ↳ Brief liefert string.Join(" · ",Enum.GetValues<Trait>()…
         $"{(t==Trait.Hardiness?"Widerstand":Genome.Traits[(int)t])} {line.Score(t)+1}"))+" von 5";  // ↳ Ergänzt die Argumente von Enum.GetValues<Trait>()…
-    public string Origin(Strain line)=>line.Trade?"Aus dem Handel. Hybridsaat: Der Nachbau spaltet in den Merkmalen auf.":  // ↳ Origin liefert je nach line.Trade entweder "Aus dem Handel.… oder (line.Crossbred?$…
+    public string Origin(Strain line)=>line.Variety!=null?VarietyOrigin(line):line.Trade?"Aus dem Handel. Hybridsaat: Der Nachbau spaltet in den Merkmalen auf.":  // ↳ Handelssorten nennen den Fachmarkt statt eines Beets.
         (line.Crossbred?$"Kreuzung · Mutter {StrainName(line.Dam)} × Vater {StrainName(line.Sire)}":$"Selbstung · Mutter {StrainName(line.Dam)}")+  // ↳ Verknüpft die Teilausdrücke mit +
         $" · entstanden an Tag {line.Born} auf Beet {line.Bed}"+(line.Last>line.Born?$" · zuletzt gewonnen an Tag {line.Last}":"");  // ↳ Ergänzt die Deklaration von Origin
 
@@ -360,7 +381,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     }  // ↳ Ende von Pedigree
 
     // ---- Seed lots ----------------------------------------------------
-    public int OwnSeed(string crop)=>Diary.Bank?.Lines.Where(l=>l.Crop==crop).Sum(l=>l.Seeds)??0;  // ↳ OwnSeed liefert Diary.Bank?.Lines… oder ersatzweise 0
+    public int OwnSeed(string crop)=>Diary.Bank?.Lines.Concat(Diary.Bank.Sorts??[]).Where(l=>l.Crop==crop).Sum(l=>l.Seeds)??0;  // ↳ Eigene Linien und gekaufte Handelssorten zählen nicht zur Handelssaat.
     public int TradeStock(string crop)=>F.Seeds[crop]-OwnSeed(crop);  // ↳ TradeStock liefert F.Seeds[crop]-OwnSeed(crop)
     static int Queued(IEnumerable<TaskOrder> jobs,string crop,int line)=>jobs.Where(j=>j.Tool=="sow"&&j.K==crop&&j.Line==line).Sum(j=>j.SeedCost);  // ↳ Queued liefert die Summe für jobs.Where(j=>j.Tool=="sow"&&j.K==crop&&j…
     public int FreeOf(string crop,int line)=>FreeOf(crop,line,Player.Jobs);  // ↳ FreeOf liefert FreeOf(crop,line,Player.Jobs)
@@ -383,7 +404,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         }  // ↳ Ende von Bedingung choice!=0
         int trade=FreeOf(crop,0,jobs);  // ↳ Initialisiert trade mit FreeOf(crop,0,jobs)
         if(trade>=portions)return new(true,0,"Handelssaat",trade,"");  // ↳ Liefert eine neue Instanz mit (true,0,"Handelssaat",trade,""), falls trade>=portions
-        foreach(var line in (Diary.Bank?.Lines??[]).Where(l=>l.Crop==crop&&l.Seeds>0)){  // ↳ Verarbeitet jedes line aus (Diary.Bank?.Lines??[]).Where(l=>l.Crop=…
+        foreach(var line in (Diary.Bank?.Sorts??[]).Concat(Diary.Bank?.Lines??[]).Where(l=>l.Crop==crop&&l.Seeds>0)){  // ↳ Nach der Handelssaat zuerst gekaufte Sorten, dann eigene Saatposten.
             int left=FreeOf(crop,line.Id,jobs);  // ↳ Initialisiert left mit FreeOf(crop,line.Id,jobs)
             if(left>=portions)return new(true,line.Id,StrainName(line),left,"");  // ↳ Liefert eine neue Instanz mit (true,line.Id,StrainName(line),left,""), falls left>=portions
         }  // ↳ Ende von Schleife über (Diary.Bank?.Lines??[])…
@@ -575,7 +596,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     public static string CleanName(string text)=>string.Join(' ',string.Concat(text.Where(c=>  // ↳ CleanName liefert je nach string.Join(' ',string… entweder joined[..SeedBank… oder joined
         !char.IsControl(c)&&!char.IsSurrogate(c)&&c is not ('„' or '“' or '”' or '"' or '|'))).Split(' ',StringSplitOptions.RemoveEmptyEntries))  // ↳ Verknüpft die Teilausdrücke mit &&
         is var joined&&joined.Length>SeedBank.NameLength?joined[..SeedBank.NameLength].TrimEnd():joined;  // ↳ Ergänzt die Deklaration von CleanName
-    public Result CanName(Strain line)=>line.Trade?No("Handelssaat lässt sich nicht benennen. Gewinne zuerst eigenes Saatgut."):  // ↳ CanName liefert je nach line.Trade entweder No("Handelssaat… oder line.Stability<Se…
+    public Result CanName(Strain line)=>line.Variety!=null?No("Eine Handelssorte trägt ihren Namen aus dem Handel. Benennen lässt sich nur eigene Saat."):  // ↳ Der Sortenname aus dem Fachmarkt bleibt.
+        line.Trade?No("Handelssaat lässt sich nicht benennen. Gewinne zuerst eigenes Saatgut."):  // ↳ CanName liefert je nach line.Trade entweder No("Handelssaat… oder line.Stability<Se…
         line.Stability<SeedBank.NameStability?No($"Ein Sortenname braucht {SeedBank.NameStability} % Stabilität, diese Linie hat {line.Stability} %. Weiter auslesen und Saat gewinnen."):  // ↳ Verknüpft die Teilausdrücke mit <
         Yes("");  // ↳ Ruft Yes mit "" auf
     public Result NameLine(int id,string name){  // ↳ Definiert NameLine mit Rückgabetyp Result
@@ -709,25 +731,26 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     // One day of age that a quick line brought into its growth phase. Trials deduct it when they compare the start.
     internal int Lead(Tile t)=>Bred(t) is {} line&&Genome.Head(line.Score(Trait.Pace),t.Round>0)>0?Math.Min(1,t.Age):0;  // ↳ Lead liefert je nach Bred(t) is {}… entweder Math.Min(1,t.Age) oder 0
     string VarietyBlock(Tile a,Tile b){  // ↳ Definiert VarietyBlock mit Rückgabetyp string
-        if(!SeedCrop(a.Crop))return $"Von {Content.Goods[a.Crop].Name} gibt es nur Handelssaat. Ein Sortenversuch gelingt bisher mit Erbse und Buschbohne.";  // ↳ Liefert $"Von {Content.Goods[a.Crop].Name} gibt es…, falls !SeedCrop(a.Crop)
+        if(!LineCrop(a.Crop))return $"Von {Content.Goods[a.Crop].Name} gibt es nur Handelssaat. Ein Sortenversuch gelingt bisher mit Erbse, Buschbohne und Kulturen mit Handelssorten im Fachmarkt.";  // ↳ Ohne eigene Linie und ohne kaufbare Sorte gibt es nichts zu vergleichen.
         if(LineOf(a)==LineOf(b))  // ↳ Liefert $"Beide Beete tragen {StrainName(StrainOf…, falls LineOf(a)==LineOf(b)
-            return $"Beide Beete tragen {StrainName(StrainOf(a))}. Ein Sortenversuch braucht zwei verschiedene Saatposten, etwa eine eigene Linie neben Handelssaat.";  // ↳ Liefert $"Beide Beete tragen {StrainName(StrainOf…
+            return $"Beide Beete tragen {StrainName(StrainOf(a))}. Ein Sortenversuch braucht zwei verschiedene Saatposten, etwa "+  // ↳ Nennt ein erreichbares Beispiel für diese Kultur.
+                (SeedCrop(a.Crop)?"eine eigene Linie":"eine Handelssorte aus dem Fachmarkt")+" neben Handelssaat.";  // ↳ Ohne Saatgewinnung bleibt nur die gekaufte Sorte.
         return "";  // ↳ Liefert ""
     }  // ↳ Ende von VarietyBlock
     // Two growing beds of one crop with different seed that no comparison watches yet. Trade seed stands first as the reference.
     public (Tile A,Tile B)? VarietyPair(){  // ↳ Definiert VarietyPair mit Rückgabetyp (Tile A,Tile B)?
-        foreach(var beds in StudyBeds().Where(t=>SeedCrop(t.Crop)&&By(t.Id)?.Owner==0).GroupBy(t=>t.Crop)){  // ↳ Verarbeitet jedes beds aus StudyBeds().Where(t=>SeedCrop(t.Crop)&&By…
+        foreach(var beds in StudyBeds().Where(t=>LineCrop(t.Crop)&&By(t.Id)?.Owner==0).GroupBy(t=>t.Crop)){  // ↳ Auch Beete mit einer Handelssorte neben Handelssaat bilden ein Paar.
             var first=beds.OrderBy(LineOf).ThenBy(t=>t.Id).First();  // ↳ Initialisiert first mit beds.OrderBy(LineOf).ThenBy(t=>t.Id).First…
             if(beds.Where(t=>LineOf(t)!=LineOf(first)).OrderBy(t=>t.Id).FirstOrDefault() is {} other)return (first,other);  // ↳ Liefert (first,other), falls beds.Where(t=>LineOf(t)!=LineOf(first))…
         }  // ↳ Ende von Schleife über StudyBeds().Where(t…
         return null;  // ↳ Liefert null
     }  // ↳ Ende von VarietyPair
     // Seed of a trial bed by name. Empty for crops without own lines, where every bed carries trade seed.
-    public string TrialSeed(FieldTrial trial,TrialRow row)=>SeedCrop(trial.Crop)?StrainName(row.Line):"";  // ↳ TrialSeed liefert je nach SeedCrop(trial.Crop) entweder StrainName(row… oder ""
+    public string TrialSeed(FieldTrial trial,TrialRow row)=>SeedCrop(trial.Crop)||trial.A.Line>0||trial.B.Line>0?StrainName(row.Line):"";  // ↳ Mit einer Handelssorte nennt auch das Handelssaatbeet seine Saat.
     // A row may only name a line of a crop that has own lines, and a variety trial needs two different seed lots.
     internal static bool ValidTrialSeed(State s,FieldTrial t){  // ↳ Definiert ValidTrialSeed mit Rückgabetyp bool
         int next=s.Diary?.Bank?.Next??1;  // ↳ Initialisiert next mit s.Diary?.Bank?.Next oder ersatzweise 1
-        bool Known(TrialRow r)=>r.Line==0||SeedCrop(t.Crop)&&r.Line<next;  // ↳ Definiert die lokale Funktion Known
+        bool Known(TrialRow r)=>r.Line==0||(SeedCrop(t.Crop)||s.Diary?.Bank?.Sorts?.Exists(l=>l.Id==r.Line&&l.Crop==t.Crop)==true)&&r.Line<next;  // ↳ Andere Kulturen kennen nur die Linie ihrer Handelssorte.
         return Known(t.A)&&Known(t.B)&&(t.Question!=TrialQuestion.Variety||!t.SameSeed);  // ↳ Liefert Known(t.A)&&Known(t.B)&&(t.Question!…
     }  // ↳ Ende von ValidTrialSeed
     // A finished variety trial goes into the book of each own line that took part.

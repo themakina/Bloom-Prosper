@@ -166,7 +166,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             decimal value=Euro.Round(line.Price*count/line.Units);  // ↳ Initialisiert value mit den gerundeten Wert aus (line.Price*count/line.Units)
             if(kind==SupplyKind.Großpackungen)yield return (SeedOf(line.Key),count*6,value);  // ↳ Gibt (SeedOf(line.Key),count*6,value) als nächsten Wert aus, falls kind==SupplyKind.Großpackungen
             else if(kind is SupplyKind.Saatgut or SupplyKind.Küche||s.Farm.Items.ContainsKey(line.Key))  // ↳ Sonst gilt die Bedingung kind is SupplyKind.Saatgut or SupplyKind…
-                yield return (line.Key,count,value);  // ↳ Gibt (line.Key,count,value) als nächsten Wert aus
+                yield return (kind==SupplyKind.Saatgut?SeedOf(line.Key):line.Key,count,value);  // ↳ Saat einer Handelssorte zählt zum Saatvorrat ihrer Kultur.
         }  // ↳ Ende von OnOrder
     }  // ↳ Ende von OnOrder
 
@@ -435,7 +435,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         foreach(var line in lines){  // ↳ Verarbeitet jedes line aus lines
             var article=RangeGoods[line.Key];  // ↳ Initialisiert article mit RangeGoods[line.Key]
             switch(article.Kind){  // ↳ Wählt den Fall für article.Kind
-                case SupplyKind.Saatgut or SupplyKind.Küche:KeepInput("Fachmarkt",line.Key,line.Price);break;  // ↳ Ergänzt die Deklaration von Fallunterscheidung für article.Kind
+                case SupplyKind.Saatgut or SupplyKind.Küche:KeepInput("Fachmarkt",SeedOf(line.Key),line.Price);break;  // ↳ Sortensaat erhöht den Buchwert der Saat ihrer Kultur, Gläser bleiben unter ihrer Kennung.
                 case SupplyKind.Großpackungen:KeepInput("Fachmarkt",SeedOf(line.Key),line.Price);break;  // ↳ Behandelt den Wert SupplyKind.Großpackungen
                 case SupplyKind.Garten or SupplyKind.Tierbedarf:  // ↳ Ergänzt die Deklaration von Fallunterscheidung für article.Kind
                     if(F.Items.ContainsKey(line.Key))KeepInput("Fachmarkt",line.Key,line.Price);  // ↳ Ruft KeepInput auf, falls F.Items.ContainsKey(line.Key)

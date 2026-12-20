@@ -235,7 +235,15 @@
         "FL-001"
       ],
       "source": "obisort7742141",
-      "description": "Saatgut für Puffbohne „Dreifach Weiße“ (Vicia faba)."
+      "description": "Saatgut für Puffbohne „Dreifach Weiße“ (Vicia faba).",
+      "seed": {
+        "yield": 3,
+        "taste": 3,
+        "pace": 3,
+        "hardiness": 3,
+        "hybrid": false,
+        "basis": ""
+      }
     },
     {
       "id": "sort.gruenehangdown",
@@ -245,7 +253,15 @@
         "FL-001"
       ],
       "source": "obisort2191116306822",
-      "description": "Saatgut für Puffbohne „Grüne Hangdown“ (Vicia faba)."
+      "description": "Saatgut für Puffbohne „Grüne Hangdown“ (Vicia faba).",
+      "seed": {
+        "yield": 3,
+        "taste": 3,
+        "pace": 3,
+        "hardiness": 3,
+        "hybrid": false,
+        "basis": ""
+      }
     },
     {
       "id": "sort.greenglobe",
@@ -285,7 +301,15 @@
         "FL-013"
       ],
       "source": "obisort9303678",
-      "description": "Bio-Saatgut für Basilikum „Großer Grüner Genoveser“ (Ocimum basilicum)."
+      "description": "Bio-Saatgut für Basilikum „Großer Grüner Genoveser“ (Ocimum basilicum).",
+      "seed": {
+        "yield": 3,
+        "taste": 3,
+        "pace": 3,
+        "hardiness": 3,
+        "hybrid": false,
+        "basis": ""
+      }
     },
     {
       "id": "sort.opal",
@@ -295,7 +319,15 @@
         "FL-013"
       ],
       "source": "obisort2191098418179",
-      "description": "Saatgut für Basilikum „Opal“ (Ocimum basilicum)."
+      "description": "Saatgut für Basilikum „Opal“ (Ocimum basilicum).",
+      "seed": {
+        "yield": 3,
+        "taste": 3,
+        "pace": 3,
+        "hardiness": 3,
+        "hybrid": false,
+        "basis": ""
+      }
     },
     {
       "id": "sort.piccolino",
@@ -305,7 +337,15 @@
         "FL-013"
       ],
       "source": "obisort2191116305023",
-      "description": "Saatgut für Basilikum „Piccolino“ (Ocimum basilicum)."
+      "description": "Saatgut für Basilikum „Piccolino“ (Ocimum basilicum).",
+      "seed": {
+        "yield": 3,
+        "taste": 3,
+        "pace": 3,
+        "hardiness": 3,
+        "hybrid": false,
+        "basis": ""
+      }
     },
     {
       "id": "sort.goldenteepee",
@@ -315,7 +355,15 @@
         "FL-025"
       ],
       "source": "obisort2191116303906",
-      "description": "Saatgut für Buschbohne „Golden Teepee“ (Phaseolus vulgaris)."
+      "description": "Saatgut für Buschbohne „Golden Teepee“ (Phaseolus vulgaris).",
+      "seed": {
+        "yield": 3,
+        "taste": 3,
+        "pace": 3,
+        "hardiness": 3,
+        "hybrid": false,
+        "basis": ""
+      }
     },
     {
       "id": "sort.maxi",
@@ -325,7 +373,15 @@
         "FL-025"
       ],
       "source": "obisort2191116309021",
-      "description": "Saatgut für Buschbohne „Maxi“ (Phaseolus vulgaris)."
+      "description": "Saatgut für Buschbohne „Maxi“ (Phaseolus vulgaris).",
+      "seed": {
+        "yield": 3,
+        "taste": 3,
+        "pace": 3,
+        "hardiness": 3,
+        "hybrid": false,
+        "basis": ""
+      }
     },
     {
       "id": "sort.saxa",
@@ -335,7 +391,15 @@
         "FL-025"
       ],
       "source": "obisort2191098419473",
-      "description": "Saatgut für Buschbohne „Saxa“ (Phaseolus vulgaris). Im Handel als sehr frühe Sorte geführt."
+      "description": "Saatgut für Buschbohne „Saxa“ (Phaseolus vulgaris). Im Handel als sehr frühe Sorte geführt.",
+      "seed": {
+        "yield": 3,
+        "taste": 3,
+        "pace": 5,
+        "hardiness": 3,
+        "hybrid": false,
+        "basis": "Sehr frühe Sorte laut Angebot"
+      }
     },
     {
       "id": "sort.scuba",
@@ -345,7 +409,15 @@
         "FL-025"
       ],
       "source": "obisort2191098418582",
-      "description": "Saatgut für Buschbohne „Scuba“ (Phaseolus vulgaris)."
+      "description": "Saatgut für Buschbohne „Scuba“ (Phaseolus vulgaris).",
+      "seed": {
+        "yield": 3,
+        "taste": 3,
+        "pace": 3,
+        "hardiness": 3,
+        "hybrid": false,
+        "basis": ""
+      }
     },
     {
       "id": "sort.bhutjolokiared",
@@ -405,7 +477,15 @@
         "FL-053"
       ],
       "source": "obisort2191116305436",
-      "description": "Saatgut für Feldsalat „Elan“ (Valerianella locusta)."
+      "description": "Saatgut für Feldsalat „Elan“ (Valerianella locusta).",
+      "seed": {
+        "yield": 3,
+        "taste": 3,
+        "pace": 3,
+        "hardiness": 3,
+        "hybrid": false,
+        "basis": ""
+      }
     },
     {
       "id": "sort.vit",
@@ -415,7 +495,15 @@
         "FL-053"
       ],
       "source": "obisort2191185144615",
-      "description": "Saatgut für Feldsalat „Vit“ (Valerianella locusta)."
+      "description": "Saatgut für Feldsalat „Vit“ (Valerianella locusta).",
+      "seed": {
+        "yield": 3,
+        "taste": 3,
+        "pace": 3,
+        "hardiness": 3,
+        "hybrid": false,
+        "basis": ""
+      }
     },
     {
       "id": "sort.halbhohergruenerkrauser",
@@ -425,7 +513,15 @@
         "FL-069"
       ],
       "source": "obisort2191098419954",
-      "description": "Saatgut für Grünkohl „Halbhoher Grüner Krauser“ (Brassica oleracea)."
+      "description": "Saatgut für Grünkohl „Halbhoher Grüner Krauser“ (Brassica oleracea).",
+      "seed": {
+        "yield": 3,
+        "taste": 3,
+        "pace": 3,
+        "hardiness": 3,
+        "hybrid": false,
+        "basis": ""
+      }
     },
     {
       "id": "sort.marketmore",
@@ -435,7 +531,15 @@
         "FL-071"
       ],
       "source": "obisort4238788",
-      "description": "Saatgut für Gurke „Marketmore“ (Cucumis sativus)."
+      "description": "Saatgut für Gurke „Marketmore“ (Cucumis sativus).",
+      "seed": {
+        "yield": 3,
+        "taste": 3,
+        "pace": 3,
+        "hardiness": 3,
+        "hybrid": false,
+        "basis": ""
+      }
     },
     {
       "id": "sort.picolino",
@@ -445,7 +549,15 @@
         "FL-071"
       ],
       "source": "obisort4576138",
-      "description": "Saatgut für Gurke „Picolino“ (Cucumis sativus)."
+      "description": "Saatgut für Gurke „Picolino“ (Cucumis sativus).",
+      "seed": {
+        "yield": 3,
+        "taste": 3,
+        "pace": 3,
+        "hardiness": 3,
+        "hybrid": false,
+        "basis": ""
+      }
     },
     {
       "id": "sort.bolerof1",
@@ -455,7 +567,15 @@
         "FL-095"
       ],
       "source": "obisort2191098391250",
-      "description": "Saatgut für Möhre „Bolero F1“ (Daucus carota). F1 bezeichnet die erste Generation einer Kreuzung."
+      "description": "Saatgut für Möhre „Bolero F1“ (Daucus carota). F1 bezeichnet die erste Generation einer Kreuzung.",
+      "seed": {
+        "yield": 3,
+        "taste": 3,
+        "pace": 3,
+        "hardiness": 3,
+        "hybrid": true,
+        "basis": ""
+      }
     },
     {
       "id": "sort.hilmar",
@@ -465,7 +585,15 @@
         "FL-095"
       ],
       "source": "obisort2191116306716",
-      "description": "Saatband für Möhre „Hilmar“ (Daucus carota)."
+      "description": "Saatband für Möhre „Hilmar“ (Daucus carota).",
+      "seed": {
+        "yield": 3,
+        "taste": 3,
+        "pace": 3,
+        "hardiness": 3,
+        "hybrid": false,
+        "basis": ""
+      }
     },
     {
       "id": "sort.nantaise2",
@@ -475,7 +603,15 @@
         "FL-095"
       ],
       "source": "obisort2191150688403",
-      "description": "Saatgut für Möhre „Nantaise 2“ (Daucus carota)."
+      "description": "Saatgut für Möhre „Nantaise 2“ (Daucus carota).",
+      "seed": {
+        "yield": 3,
+        "taste": 3,
+        "pace": 3,
+        "hardiness": 3,
+        "hybrid": false,
+        "basis": ""
+      }
     },
     {
       "id": "sort.purplehazef1",
@@ -485,7 +621,15 @@
         "FL-095"
       ],
       "source": "obisort2191116310713",
-      "description": "Saatgut für Möhre „Purple Haze F1“ (Daucus carota). F1 bezeichnet die erste Generation einer Kreuzung."
+      "description": "Saatgut für Möhre „Purple Haze F1“ (Daucus carota). F1 bezeichnet die erste Generation einer Kreuzung.",
+      "seed": {
+        "yield": 3,
+        "taste": 3,
+        "pace": 3,
+        "hardiness": 3,
+        "hybrid": true,
+        "basis": ""
+      }
     },
     {
       "id": "sort.roteriesen2",
@@ -495,7 +639,15 @@
         "FL-095"
       ],
       "source": "obisort2295186",
-      "description": "Saatgut für Möhre „Rote Riesen 2“ (Daucus carota)."
+      "description": "Saatgut für Möhre „Rote Riesen 2“ (Daucus carota).",
+      "seed": {
+        "yield": 3,
+        "taste": 3,
+        "pace": 3,
+        "hardiness": 3,
+        "hybrid": false,
+        "basis": ""
+      }
     },
     {
       "id": "sort.vollenda",
@@ -505,7 +657,15 @@
         "FL-095"
       ],
       "source": "obisort7744659",
-      "description": "Saatgut für Möhre „Vollenda“ (Daucus carota)."
+      "description": "Saatgut für Möhre „Vollenda“ (Daucus carota).",
+      "seed": {
+        "yield": 3,
+        "taste": 3,
+        "pace": 3,
+        "hardiness": 3,
+        "hybrid": false,
+        "basis": ""
+      }
     },
     {
       "id": "sort.delikatessblauer",
@@ -515,7 +675,15 @@
         "FL-103"
       ],
       "source": "obisort2191150688373",
-      "description": "Saatgut für Kohlrabi „Delikateß blauer“ (Brassica oleracea)."
+      "description": "Saatgut für Kohlrabi „Delikateß blauer“ (Brassica oleracea).",
+      "seed": {
+        "yield": 3,
+        "taste": 3,
+        "pace": 3,
+        "hardiness": 3,
+        "hybrid": false,
+        "basis": ""
+      }
     },
     {
       "id": "sort.lanro",
@@ -525,7 +693,15 @@
         "FL-103"
       ],
       "source": "obisort2191116305993",
-      "description": "Saatgut für Kohlrabi „Lanro“ (Brassica oleracea)."
+      "description": "Saatgut für Kohlrabi „Lanro“ (Brassica oleracea).",
+      "seed": {
+        "yield": 3,
+        "taste": 3,
+        "pace": 3,
+        "hardiness": 3,
+        "hybrid": false,
+        "basis": ""
+      }
     },
     {
       "id": "sort.superschmelz",
@@ -535,7 +711,15 @@
         "FL-103"
       ],
       "source": "obisort2191098391014",
-      "description": "Saatgut für Kohlrabi „Superschmelz“ (Brassica oleracea). Im Handel als späte Sorte mit großen Knollen geführt."
+      "description": "Saatgut für Kohlrabi „Superschmelz“ (Brassica oleracea). Im Handel als späte Sorte mit großen Knollen geführt.",
+      "seed": {
+        "yield": 3,
+        "taste": 3,
+        "pace": 1,
+        "hardiness": 3,
+        "hybrid": false,
+        "basis": "Späte Sorte laut Angebot"
+      }
     },
     {
       "id": "sort.marino",
@@ -585,7 +769,15 @@
         "FL-126"
       ],
       "source": "obisort2191116306754",
-      "description": "Saatgut für Mangold „Bright Lights“ (Beta vulgaris)."
+      "description": "Saatgut für Mangold „Bright Lights“ (Beta vulgaris).",
+      "seed": {
+        "yield": 3,
+        "taste": 3,
+        "pace": 3,
+        "hardiness": 3,
+        "hybrid": false,
+        "basis": ""
+      }
     },
     {
       "id": "sort.feurio",
@@ -595,7 +787,15 @@
         "FL-126"
       ],
       "source": "obisort2191116307386",
-      "description": "Saatgut für Mangold „Feurio“ (Beta vulgaris)."
+      "description": "Saatgut für Mangold „Feurio“ (Beta vulgaris).",
+      "seed": {
+        "yield": 3,
+        "taste": 3,
+        "pace": 3,
+        "hardiness": 3,
+        "hybrid": false,
+        "basis": ""
+      }
     },
     {
       "id": "sort.joichoif1",
@@ -655,7 +855,15 @@
         "FL-145"
       ],
       "source": "obisort7744816",
-      "description": "Saatgut für Petersilie „Afrodite“ (Petroselinum crispum)."
+      "description": "Saatgut für Petersilie „Afrodite“ (Petroselinum crispum).",
+      "seed": {
+        "yield": 3,
+        "taste": 3,
+        "pace": 3,
+        "hardiness": 3,
+        "hybrid": false,
+        "basis": ""
+      }
     },
     {
       "id": "sort.einfacheschnitt2",
@@ -665,7 +873,15 @@
         "FL-145"
       ],
       "source": "obisort2191116306747",
-      "description": "Saatgut für Petersilie „Einfache Schnitt 2“ (Petroselinum crispum)."
+      "description": "Saatgut für Petersilie „Einfache Schnitt 2“ (Petroselinum crispum).",
+      "seed": {
+        "yield": 3,
+        "taste": 3,
+        "pace": 3,
+        "hardiness": 3,
+        "hybrid": false,
+        "basis": ""
+      }
     },
     {
       "id": "sort.grueneperle",
@@ -675,7 +891,15 @@
         "FL-145"
       ],
       "source": "obisort2191098423494",
-      "description": "Saatgut für Petersilie „Grüne Perle“ (Petroselinum crispum). Im Handel als gekrauste Petersilie geführt."
+      "description": "Saatgut für Petersilie „Grüne Perle“ (Petroselinum crispum). Im Handel als gekrauste Petersilie geführt.",
+      "seed": {
+        "yield": 3,
+        "taste": 3,
+        "pace": 3,
+        "hardiness": 3,
+        "hybrid": false,
+        "basis": ""
+      }
     },
     {
       "id": "sort.laura",
@@ -685,7 +909,15 @@
         "FL-145"
       ],
       "source": "obisort8651911",
-      "description": "Saatgut für Petersilie „Laura“ (Petroselinum crispum)."
+      "description": "Saatgut für Petersilie „Laura“ (Petroselinum crispum).",
+      "seed": {
+        "yield": 3,
+        "taste": 3,
+        "pace": 3,
+        "hardiness": 3,
+        "hybrid": false,
+        "basis": ""
+      }
     },
     {
       "id": "sort.parat",
@@ -695,7 +927,15 @@
         "FL-157"
       ],
       "source": "obisort2305688",
-      "description": "Saatgut für Radieschen „Parat“ (Raphanus sativus)."
+      "description": "Saatgut für Radieschen „Parat“ (Raphanus sativus).",
+      "seed": {
+        "yield": 3,
+        "taste": 3,
+        "pace": 3,
+        "hardiness": 3,
+        "hybrid": false,
+        "basis": ""
+      }
     },
     {
       "id": "sort.riesenbutter",
@@ -705,7 +945,15 @@
         "FL-157"
       ],
       "source": "obisort1195213",
-      "description": "Saatgut für Radieschen „Riesenbutter“ (Raphanus sativus)."
+      "description": "Saatgut für Radieschen „Riesenbutter“ (Raphanus sativus).",
+      "seed": {
+        "yield": 3,
+        "taste": 3,
+        "pace": 3,
+        "hardiness": 3,
+        "hybrid": false,
+        "basis": ""
+      }
     },
     {
       "id": "sort.sora",
@@ -715,7 +963,15 @@
         "FL-157"
       ],
       "source": "obisort2191116309472",
-      "description": "Saatgut für Radieschen „Sora“ (Raphanus sativus)."
+      "description": "Saatgut für Radieschen „Sora“ (Raphanus sativus).",
+      "seed": {
+        "yield": 3,
+        "taste": 3,
+        "pace": 3,
+        "hardiness": 3,
+        "hybrid": false,
+        "basis": ""
+      }
     },
     {
       "id": "sort.vitessa",
@@ -725,7 +981,15 @@
         "FL-157"
       ],
       "source": "obisort1928068",
-      "description": "Saatband für Radieschen „Vitessa“ (Raphanus sativus)."
+      "description": "Saatband für Radieschen „Vitessa“ (Raphanus sativus).",
+      "seed": {
+        "yield": 3,
+        "taste": 3,
+        "pace": 3,
+        "hardiness": 3,
+        "hybrid": false,
+        "basis": ""
+      }
     },
     {
       "id": "sort.fiestagitana",
@@ -745,7 +1009,15 @@
         "FL-165"
       ],
       "source": "obisort2191098423616",
-      "description": "Saatgut für Rote Rübe „Cylindra“ (Beta vulgaris)."
+      "description": "Saatgut für Rote Rübe „Cylindra“ (Beta vulgaris).",
+      "seed": {
+        "yield": 3,
+        "taste": 3,
+        "pace": 3,
+        "hardiness": 3,
+        "hybrid": false,
+        "basis": ""
+      }
     },
     {
       "id": "sort.rotekugel2",
@@ -755,7 +1027,15 @@
         "FL-165"
       ],
       "source": "obisort2191098419770",
-      "description": "Saatgut für Rote Rübe „Rote Kugel 2“ (Beta vulgaris)."
+      "description": "Saatgut für Rote Rübe „Rote Kugel 2“ (Beta vulgaris).",
+      "seed": {
+        "yield": 3,
+        "taste": 3,
+        "pace": 3,
+        "hardiness": 3,
+        "hybrid": false,
+        "basis": ""
+      }
     },
     {
       "id": "sort.roodkop",
@@ -775,7 +1055,15 @@
         "FL-168"
       ],
       "source": "obisort5859947",
-      "description": "Saatband für Kopfsalat „Analena“ (Lactuca sativa)."
+      "description": "Saatband für Kopfsalat „Analena“ (Lactuca sativa).",
+      "seed": {
+        "yield": 3,
+        "taste": 3,
+        "pace": 3,
+        "hardiness": 3,
+        "hybrid": false,
+        "basis": ""
+      }
     },
     {
       "id": "sort.meikoningin",
@@ -785,7 +1073,15 @@
         "FL-168"
       ],
       "source": "obisort2191098419251",
-      "description": "Saatgut für Kopfsalat „Meikoningin“ (Lactuca sativa)."
+      "description": "Saatgut für Kopfsalat „Meikoningin“ (Lactuca sativa). Im Handel als frühe, treibfähige Sorte geführt.",
+      "seed": {
+        "yield": 3,
+        "taste": 3,
+        "pace": 5,
+        "hardiness": 3,
+        "hybrid": false,
+        "basis": "Frühe Sorte laut Angebot"
+      }
     },
     {
       "id": "sort.debelleville",
@@ -805,7 +1101,15 @@
         "FL-176"
       ],
       "source": "obisort2191116306501",
-      "description": "Saatscheiben für Schnittlauch „Miro“ (Allium schoenoprasum)."
+      "description": "Saatscheiben für Schnittlauch „Miro“ (Allium schoenoprasum).",
+      "seed": {
+        "yield": 3,
+        "taste": 3,
+        "pace": 3,
+        "hardiness": 3,
+        "hybrid": false,
+        "basis": ""
+      }
     },
     {
       "id": "sort.nelly",
@@ -815,7 +1119,15 @@
         "FL-176"
       ],
       "source": "obisort2295780",
-      "description": "Saatgut für Schnittlauch „Nelly“ (Allium schoenoprasum)."
+      "description": "Saatgut für Schnittlauch „Nelly“ (Allium schoenoprasum).",
+      "seed": {
+        "yield": 3,
+        "taste": 3,
+        "pace": 3,
+        "hardiness": 3,
+        "hybrid": false,
+        "basis": ""
+      }
     },
     {
       "id": "sort.staro",
@@ -825,7 +1137,15 @@
         "FL-176"
       ],
       "source": "obisort5857487",
-      "description": "Saatgut für Schnittlauch „Staro“ (Allium schoenoprasum)."
+      "description": "Saatgut für Schnittlauch „Staro“ (Allium schoenoprasum).",
+      "seed": {
+        "yield": 3,
+        "taste": 3,
+        "pace": 3,
+        "hardiness": 3,
+        "hybrid": false,
+        "basis": ""
+      }
     },
     {
       "id": "sort.einjaehrigeriesen",
@@ -845,7 +1165,15 @@
         "FL-183"
       ],
       "source": "obisort9290628",
-      "description": "Saatgut für Sonnenblume „Gummy Bear“ (Helianthus annuus)."
+      "description": "Saatgut für Sonnenblume „Gummy Bear“ (Helianthus annuus).",
+      "seed": {
+        "yield": 3,
+        "taste": 3,
+        "pace": 3,
+        "hardiness": 3,
+        "hybrid": false,
+        "basis": ""
+      }
     },
     {
       "id": "sort.herbstschoenheit",
@@ -855,7 +1183,15 @@
         "FL-183"
       ],
       "source": "obisort2191178755873",
-      "description": "Saatgut für Sonnenblume „Herbstschönheit“ (Helianthus annuus). Die Blüten werden als orange-rot beschrieben."
+      "description": "Saatgut für Sonnenblume „Herbstschönheit“ (Helianthus annuus). Die Blüten werden als orange-rot beschrieben.",
+      "seed": {
+        "yield": 3,
+        "taste": 3,
+        "pace": 3,
+        "hardiness": 3,
+        "hybrid": false,
+        "basis": ""
+      }
     },
     {
       "id": "sort.hoheriesen",
@@ -865,7 +1201,15 @@
         "FL-183"
       ],
       "source": "obisort7742547",
-      "description": "Saatgut für Sonnenblume „Hohe Riesen“ (Helianthus annuus)."
+      "description": "Saatgut für Sonnenblume „Hohe Riesen“ (Helianthus annuus).",
+      "seed": {
+        "yield": 3,
+        "taste": 3,
+        "pace": 3,
+        "hardiness": 3,
+        "hybrid": false,
+        "basis": ""
+      }
     },
     {
       "id": "sort.sunstar",
@@ -875,7 +1219,15 @@
         "FL-183"
       ],
       "source": "obisort2191178758287",
-      "description": "Saatgut für Sonnenblume „Sunstar“ (Helianthus annuus). Das Angebot nennt gelbe Blüten."
+      "description": "Saatgut für Sonnenblume „Sunstar“ (Helianthus annuus). Das Angebot nennt gelbe Blüten.",
+      "seed": {
+        "yield": 3,
+        "taste": 3,
+        "pace": 3,
+        "hardiness": 3,
+        "hybrid": false,
+        "basis": ""
+      }
     },
     {
       "id": "sort.heliosf1",
@@ -885,7 +1237,15 @@
         "FL-184"
       ],
       "source": "obisort9285669",
-      "description": "Saatband für Spinat „Helios F1“ (Spinacia oleracea). F1 bezeichnet die erste Generation einer Kreuzung."
+      "description": "Saatband für Spinat „Helios F1“ (Spinacia oleracea). F1 bezeichnet die erste Generation einer Kreuzung.",
+      "seed": {
+        "yield": 3,
+        "taste": 3,
+        "pace": 3,
+        "hardiness": 3,
+        "hybrid": true,
+        "basis": ""
+      }
     },
     {
       "id": "sort.matador",
@@ -895,7 +1255,15 @@
         "FL-184"
       ],
       "source": "obisort2191116306488",
-      "description": "Saatgut für Spinat „Matador“ (Spinacia oleracea)."
+      "description": "Saatgut für Spinat „Matador“ (Spinacia oleracea).",
+      "seed": {
+        "yield": 3,
+        "taste": 3,
+        "pace": 3,
+        "hardiness": 3,
+        "hybrid": false,
+        "basis": ""
+      }
     },
     {
       "id": "sort.winterkoenig",
@@ -915,7 +1283,15 @@
         "FL-195"
       ],
       "source": "obisort2191098417837",
-      "description": "Saatgut für Tomate „Gartenperle“ (Solanum lycopersicum)."
+      "description": "Saatgut für Tomate „Gartenperle“ (Solanum lycopersicum).",
+      "seed": {
+        "yield": 3,
+        "taste": 3,
+        "pace": 3,
+        "hardiness": 3,
+        "hybrid": false,
+        "basis": ""
+      }
     },
     {
       "id": "sort.harzfeuerf1",
@@ -925,7 +1301,15 @@
         "FL-195"
       ],
       "source": "obisort2300168",
-      "description": "Saatgut für Tomate „Harzfeuer F1“ (Solanum lycopersicum). F1 bezeichnet die erste Generation einer Kreuzung."
+      "description": "Saatgut für Tomate „Harzfeuer F1“ (Solanum lycopersicum). F1 bezeichnet die erste Generation einer Kreuzung.",
+      "seed": {
+        "yield": 3,
+        "taste": 3,
+        "pace": 3,
+        "hardiness": 3,
+        "hybrid": true,
+        "basis": ""
+      }
     },
     {
       "id": "sort.hellfrucht",
@@ -935,7 +1319,15 @@
         "FL-195"
       ],
       "source": "obisort2191116306921",
-      "description": "Saatgut für Tomate „Hellfrucht“ (Solanum lycopersicum)."
+      "description": "Saatgut für Tomate „Hellfrucht“ (Solanum lycopersicum).",
+      "seed": {
+        "yield": 3,
+        "taste": 3,
+        "pace": 3,
+        "hardiness": 3,
+        "hybrid": false,
+        "basis": ""
+      }
     },
     {
       "id": "sort.hildsmatina",
@@ -945,7 +1337,15 @@
         "FL-195"
       ],
       "source": "obisort2191116310027",
-      "description": "Saatgut für Tomate „Hilds Matina“ (Solanum lycopersicum)."
+      "description": "Saatgut für Tomate „Hilds Matina“ (Solanum lycopersicum).",
+      "seed": {
+        "yield": 3,
+        "taste": 3,
+        "pace": 3,
+        "hardiness": 3,
+        "hybrid": false,
+        "basis": ""
+      }
     },
     {
       "id": "sort.phantasiaf1",
@@ -955,7 +1355,15 @@
         "FL-195"
       ],
       "source": "obisort2191116305795",
-      "description": "Saatgut für Tomate „Phantasia F1“ (Solanum lycopersicum). F1 bezeichnet die erste Generation einer Kreuzung."
+      "description": "Saatgut für Tomate „Phantasia F1“ (Solanum lycopersicum). F1 bezeichnet die erste Generation einer Kreuzung.",
+      "seed": {
+        "yield": 3,
+        "taste": 3,
+        "pace": 3,
+        "hardiness": 3,
+        "hybrid": true,
+        "basis": ""
+      }
     },
     {
       "id": "sort.sacherf1",
@@ -965,7 +1373,15 @@
         "FL-195"
       ],
       "source": "obisort2191116304163",
-      "description": "Saatgut für Tomate „Sacher F1“ (Solanum lycopersicum). F1 bezeichnet die erste Generation einer Kreuzung."
+      "description": "Saatgut für Tomate „Sacher F1“ (Solanum lycopersicum). F1 bezeichnet die erste Generation einer Kreuzung.",
+      "seed": {
+        "yield": 3,
+        "taste": 3,
+        "pace": 3,
+        "hardiness": 3,
+        "hybrid": true,
+        "basis": ""
+      }
     },
     {
       "id": "sort.spartaf1",
@@ -975,7 +1391,15 @@
         "FL-195"
       ],
       "source": "obisort2191116305870",
-      "description": "Saatgut für Tomate „Sparta F1“ (Solanum lycopersicum). F1 bezeichnet die erste Generation einer Kreuzung."
+      "description": "Saatgut für Tomate „Sparta F1“ (Solanum lycopersicum). F1 bezeichnet die erste Generation einer Kreuzung.",
+      "seed": {
+        "yield": 3,
+        "taste": 3,
+        "pace": 3,
+        "hardiness": 3,
+        "hybrid": true,
+        "basis": ""
+      }
     },
     {
       "id": "sort.crimsonsweet",
@@ -985,7 +1409,15 @@
         "FL-201"
       ],
       "source": "obisort2191116309618",
-      "description": "Saatgut für Wassermelone „Crimson Sweet“ (Citrullus lanatus)."
+      "description": "Saatgut für Wassermelone „Crimson Sweet“ (Citrullus lanatus).",
+      "seed": {
+        "yield": 3,
+        "taste": 3,
+        "pace": 3,
+        "hardiness": 3,
+        "hybrid": false,
+        "basis": ""
+      }
     },
     {
       "id": "sort.sugarbaby",
@@ -995,7 +1427,15 @@
         "FL-201"
       ],
       "source": "obisort2191098391380",
-      "description": "Saatgut für Wassermelone „Sugar Baby“ (Citrullus lanatus). Das Angebot nennt kleine Früchte."
+      "description": "Saatgut für Wassermelone „Sugar Baby“ (Citrullus lanatus). Das Angebot nennt eine frühe Sorte mit kleinen Früchten.",
+      "seed": {
+        "yield": 3,
+        "taste": 3,
+        "pace": 5,
+        "hardiness": 3,
+        "hybrid": false,
+        "basis": "Frühe Sorte laut Angebot"
+      }
     },
     {
       "id": "sort.freddy",
@@ -1025,7 +1465,15 @@
         "FL-219"
       ],
       "source": "obisort7742281",
-      "description": "Saatgut für Zucchini „Coucourzelle“ (Cucurbita pepo)."
+      "description": "Saatgut für Zucchini „Coucourzelle“ (Cucurbita pepo).",
+      "seed": {
+        "yield": 3,
+        "taste": 3,
+        "pace": 3,
+        "hardiness": 3,
+        "hybrid": false,
+        "basis": ""
+      }
     },
     {
       "id": "sort.goldrushf1",
@@ -1035,7 +1483,15 @@
         "FL-219"
       ],
       "source": "obisort2191116314018",
-      "description": "Saatgut für Zucchini „Gold Rush F1“ (Cucurbita pepo). F1 bezeichnet die erste Generation einer Kreuzung."
+      "description": "Saatgut für Zucchini „Gold Rush F1“ (Cucurbita pepo). F1 bezeichnet die erste Generation einer Kreuzung.",
+      "seed": {
+        "yield": 3,
+        "taste": 3,
+        "pace": 3,
+        "hardiness": 3,
+        "hybrid": true,
+        "basis": ""
+      }
     },
     {
       "id": "sort.goldenbantam",
@@ -1055,7 +1511,15 @@
         "FL-222"
       ],
       "source": "obisort2191116311390",
-      "description": "Saatgut für Sommerzwiebel „Stuttgarter Riesen“ (Allium cepa)."
+      "description": "Saatgut für Sommerzwiebel „Stuttgarter Riesen“ (Allium cepa).",
+      "seed": {
+        "yield": 3,
+        "taste": 3,
+        "pace": 3,
+        "hardiness": 3,
+        "hybrid": false,
+        "basis": ""
+      }
     },
     {
       "id": "sort.totemf1",

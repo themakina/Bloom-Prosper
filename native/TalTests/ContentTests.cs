@@ -88,12 +88,15 @@ static class ContentTests  // ↳ Definiert die Klasse ContentTests
             string plant=card.Links.Single(Valley.Atlas.Names.ContainsKey);  // ↳ Verwendet die Pflanzenkennung direkt.
             if(!Valley.Atlas.ByName.TryGetValue(plant,out var profile)||!Valley.Content.Crop(profile.Key))continue;  // ↳ Schließt reine Lexikoneinträge und Obstbäume aus.
             Check(Valley.RangeGoods[profile.Key].Kind==SupplyKind.Saatgut&&profile.Ref==plant,"Grundkultur "+card.Id);  // ↳ Prüft die Rückverknüpfung zum Saatgut der Grundkultur.
+            Check(card.Playable&&card.Seed!=null&&Valley.TradeVarietyOf(card.Id)?.Crop==profile.Key&&Valley.SeedOf(card.Id)==profile.Key&&  // ↳ Jede exakte Sorte ist als Handelssorte dieser Kultur kaufbar (BP-036.03).
+                Valley.RangeGoods[card.Id] is {Kind:SupplyKind.Saatgut} item&&item.Name.EndsWith($"„{card.Name}“",StringComparison.Ordinal),"Handelssorte "+card.Id);  // ↳ Der Artikel trägt den Sortennamen der Karte.
             keys.Add(card.Id,profile.Key);  // ↳ Erfasst das Ziel der Sorte.
         }  // ↳ Ende der Zählung.
         int count=keys.Values.Distinct().Count();  // ↳ Zählt jede Grundkultur unabhängig von der Anzahl ihrer Sorten einmal.
         Check(keys.Count>=58&&count>=20&&keys["sort.harzfeuerf1"]=="tomato","Tomatensaat für Harzfeuer F1");  // ↳ Sichert die nachgewiesenen Verknüpfungen auch bei späteren Ergänzungen.
+        Check(Valley.Library.TradeVarieties.Count==keys.Count&&keys.Keys.All(Valley.Library.TradeVarieties.ContainsKey),"Handelssorten genau aus den exakten Verknüpfungen");  // ↳ Keine Sorte ohne eigene Beetkultur.
         Check(cards.Single(c=>c.Id=="sort.delikett").Links.Contains("FL-303")&&!keys.ContainsKey("sort.delikett"),"Keine Erbsensaat für die Zuckererbse Delikett");  // ↳ Verhindert einen Ersatz über die gemeinsame Art Pisum sativum.
-        Console.WriteLine($"OK GRUNDKULTUREN · {keys.Count} von {cards.Length} Saatgutkarten führen zu {count} Grundkulturen · Harzfeuer F1 zu Tomate, Delikett ohne Erbsenersatz");  // ↳ Meldet die tatsächlich ermittelten Anzahlen.
+        Console.WriteLine($"OK GRUNDKULTUREN · {keys.Count} von {cards.Length} Saatgutkarten führen zu {count} Grundkulturen und sind als Handelssorte im Fachmarkt · Harzfeuer F1 zu Tomate, Delikett ohne Erbsenersatz");  // ↳ Meldet die tatsächlich ermittelten Anzahlen.
     }  // ↳ Ende der Prüfung der Saatartikel.
     static void BatteryCard(BloomContent db){  // ↳ Verfolgt den kaufbaren Ausbau von der Stromkarte bis zum Kühlprofil.
         var storage=db.Cards["netz.akku"];var cooler=Valley.Cooler;  // ↳ Das im Spiel geladene Profil ist auch die Quelle des Hofatlas.
@@ -111,11 +114,11 @@ static class ContentTests  // ↳ Definiert die Klasse ContentTests
         Check(db.Search("MALUS domestica","flora",true).Any(e=>e.Id=="FL-004")&&  // ↳ Prüft „Filter“
             db.Search("kuehl",playable:false).Any(e=>e.Id=="innen.kuehlung")&&!db.Search("Rotes Höhenvieh",playable:true).Any(),"Filter");  // ↳ Ruft Any auf
         var seedCards=db.Search("","sort").Where(c=>c.Orchard==null).ToArray();  // ↳ Trennt Saatgutnamen von Bäumen mit Anbauprofil.
-        Check(seedCards.Length>=148&&seedCards.All(c=>!c.Playable&&c.Links.Count(Valley.Atlas.Names.ContainsKey)==1),"Sorten mit genau einem Pflanzeneintrag");  // ↳ Schließt eine Anbaufreigabe durch den Handelsnamen aus.
+        Check(seedCards.Length>=148&&seedCards.All(c=>c.Playable==(c.Seed!=null)&&c.Links.Count(Valley.Atlas.Names.ContainsKey)==1),"Sorten mit genau einem Pflanzeneintrag");  // ↳ Nur Karten mit belegten Sortenmerkmalen werden spielbar.
         BaseSeeds(seedCards);  // ↳ Prüft die Saatartikel der Grundkulturen.
         Check(db.Search("Vertus 2","sort").Single().Links.Contains("FL-300")&&!db.Search("Vertus 2","sort",true).Any(),"Wirsing ohne Kauf");  // ↳ Prüft die Suche vor und nach dem Filter für spielbare Inhalte.
         Check(db.Search("Stegplatte","stoff").Any(c=>c.Links.Contains("bau.glass"))&&db.Search("Pikierstab","werk").Any(c=>c.Links.Contains("werk.anzuchtschale")),"Baustoffe und Anzucht");  // ↳ Prüft die fachlichen Verweise über Kataloggrenzen hinweg.
-        Console.WriteLine($"OK SORTIMENT · {seedCards.Length} Saatgutnamen ohne Anbaufreigabe · Wirsing, Gewächshaus und Anzucht verknüpft");  // ↳ Meldet die geprüfte Auswahl getrennt vom Gesamtbestand.
+        Console.WriteLine($"OK SORTIMENT · {seedCards.Length} Saatgutnamen, {seedCards.Count(c=>c.Playable)} davon als Handelssorte kaufbar, {seedCards.Count(c=>!c.Playable)} ohne Anbaufreigabe · Wirsing, Gewächshaus und Anzucht verknüpft");  // ↳ Meldet die geprüfte Auswahl getrennt vom Gesamtbestand.
         foreach(var e in db.Cards.Values){  // ↳ Verarbeitet jedes e aus db.Cards.Values
             foreach(string k in e.Links)Check(db.Related(k).Contains(e.Id),"Gegenverweis "+e.Id);  // ↳ Verarbeitet jedes k aus e.Links
             Check(e.Licence!=""&&e.Source.Split(',').All(db.Sources.ContainsKey),"Quellen");  // ↳ Prüft „Quellen“

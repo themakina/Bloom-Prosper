@@ -451,6 +451,27 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
                 if (x.F.Money != cash || x.Preorders.Count != 0) p.Note("P0 Gestrichene Vorbestellung bucht", $"{where} · Kasse {cash} → {x.F.Money} €");  // ↳ Meldet gegebenenfalls „Gestrichene Vorbestellung bucht“.
             }  // ↳ Ende von Bedingung.
         }  // ↳ Ende von Bedingung.
+        {  // ↳ BP-036.03 · Eine Handelssorte kommt als eigene Linie ins Saatlager und geht über dieselbe Linie zurück.
+            var x = Load(save);  // ↳ Lädt eine unabhängige Hofkopie.
+            string sort = Valley.Library.TradeVarieties.Keys.First(k => x.OnDisplay(k) >= 2), crop = Valley.SeedOf(sort);  // ↳ Die erste Sorte mit zwei Portionen im Regal.
+            decimal cash = x.F.Money; int seeds = x.F.Seeds[crop];  // ↳ Merkt Kasse und Saatlager der Kultur.
+            var bought = x.QuoteBasket([new(sort, 2)]);  // ↳ Zwei Portionen der Sorte.
+            if (bought.Block != "" || !x.Checkout(bought).Ok || !x.CollectGoods().Ok) p.Note("P2 Kauf einer Handelssorte nicht ausführbar", $"{where} · {sort} · {bought.Block}");  // ↳ Meldet gegebenenfalls „Kauf einer Handelssorte nicht ausführbar“.
+            else  // ↳ Prüft den verbleibenden Fall.
+            {  // ↳ Beginn von Bedingung.
+                Drain(x);  // ↳ Wartet die Abholung ab.
+                var back = x.QuoteReturn([new(sort, 2)]);  // ↳ Gibt beide Portionen unbenutzt zurück.
+                if (back.Block != "" || !x.StartReturn(back).Ok) p.Note("P2 Rückgabe einer Handelssorte nicht ausführbar", $"{where} · {sort} · {back.Block}");  // ↳ Meldet gegebenenfalls „Rückgabe einer Handelssorte nicht ausführbar“.
+                else  // ↳ Prüft den verbleibenden Fall.
+                {  // ↳ Beginn von Bedingung.
+                    Drain(x);  // ↳ Wartet die Übergabe am Fachmarkt ab.
+                    p.Returns++;  // ↳ Zählt die abgeschlossene Rückgabe der Sorte.
+                    p.Say($"{where} · Rückgabe · Handelssorte {sort} · {bought.Cost} € bezahlt, {back.Cost} € zurück · Saat {seeds} → {x.F.Seeds[crop]}");  // ↳ Gibt die beobachteten Werte im Kurzlauf aus.
+                    if (back.Cost != bought.Cost || x.F.Seeds[crop] != seeds || x.VarietyStock(sort) != 0 || x.RefundOnBoard != 0 || x.F.Money - cash != back.Cost - bought.Cost)  // ↳ Weder Geld noch Saat dürfen sich vermehren.
+                        p.Note("P0 Rückgabe einer Handelssorte vermehrt Geld oder Saat", $"{where} · {sort} · Kasse {cash} → {x.F.Money} €, Saat {seeds} → {x.F.Seeds[crop]}");  // ↳ Meldet gegebenenfalls „Rückgabe einer Handelssorte vermehrt Geld oder Saat“.
+                }  // ↳ Ende von Bedingung.
+            }  // ↳ Ende von Bedingung.
+        }  // ↳ Ende von Bedingung.
     }  // ↳ Ende von Returned.
     static List<string> ReturnCases()  // ↳ Prüft die Erkennung unvereinbarer Geld- und Warenbewegungen.
     {  // ↳ Beginn von ReturnCases.

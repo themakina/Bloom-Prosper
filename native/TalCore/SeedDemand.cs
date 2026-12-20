@@ -204,7 +204,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     public int OrderedSeed(string crop){  // ↳ Die restliche bezahlte Saat gehört auch nach einem Flächenwechsel zum Hof.
         if(PendingPurchase is not {FromShop:true} order||!Content.Crop(crop))return 0;  // ↳ Zählt weder Rückgaben noch andere Artikel als Saat.
         int remaining=order.Total()-order.Delivered;  // ↳ Bereits entladene Portionen zählen zum Hofvorrat.
-        return InShipment(order,crop,order.Delivered,remaining)+6*InShipment(order,"bulk."+crop,order.Delivered,remaining);  // ↳ Zählt offene Einzelportionen und Sechserpackungen einschließlich laufender Fahrten.
+        return InShipment(order,crop,order.Delivered,remaining)+6*InShipment(order,"bulk."+crop,order.Delivered,remaining)+  // ↳ Zählt offene Einzelportionen und Sechserpackungen einschließlich laufender Fahrten.
+            VarietyKeys(crop).Sum(key=>InShipment(order,key,order.Delivered,remaining));  // ↳ Bezahlte Sortensaat derselben Kultur kommt ebenfalls ins Saatlager.
     }  // ↳ Ende der bezahlten Restmenge.
     SeedDemand SeedQuote(string crop,int beds,int open,IEnumerable<int> areaPortions,int fallback){  // ↳ Trennt den freien Vorrat von unterwegs befindlicher und zugesagter Saat.
         int free=FreeSeed(crop),required=Math.Max(0,beds-open)*fallback;  // ↳ Nur der Vorauskauf zählt noch nicht angelegte Beete.
@@ -219,8 +220,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         int ordered=OrderedSeed(crop);  // ↳ Rechnet nur die noch nicht entladene Saat an.
         string pack="bulk."+crop;  // ↳ Unterscheidet Einzelportionen und Großpackungen im Warenkorb.
         int singles=InCart(crop),bundles=InCart(pack);  // ↳ Legt singles, bundles vom Typ int an
-        int held=singles+6*bundles;  // ↳ Initialisiert held mit singles+6*bundles
-        int preordered=(PreorderOf(crop)?.Units??0)+6*(PreorderOf(pack)?.Units??0);  // ↳ Vorbestellte Ware senkt nur den offenen Einkauf, bis sie bezahlt und abgeholt ist.
+        int held=singles+6*bundles+VarietyKeys(crop).Sum(InCart);  // ↳ Sortensaat im Wagen deckt den Bedarf wie Handelssaat.
+        int preordered=(PreorderOf(crop)?.Units??0)+6*(PreorderOf(pack)?.Units??0)+VarietyKeys(crop).Sum(key=>PreorderOf(key)?.Units??0);  // ↳ Vorbestellte Ware senkt nur den offenen Einkauf, bis sie bezahlt und abgeholt ist, auch bei Sorten.
         int missing=Math.Max(0,required-free-ordered-held-preordered);  // ↳ Initialisiert missing mit den größeren Wert aus (0,required-free-ordered-held-preordered)
         int available=OnShelf(crop),bulks=OnShelf(pack);  // ↳ Legt available, bulks vom Typ int an
         decimal Price(int n,int bulk)=>(n==0?0:ShelfPrice(crop,n))+(bulk==0?0:ShelfPrice(pack,bulk));  // ↳ Definiert die lokale Funktion Price

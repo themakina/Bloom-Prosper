@@ -71,6 +71,7 @@ if(args.Contains("--content")){ContentTests.Run();return;}  // ↳ Führt den Zw
 if(args.Length==2&&args[0]=="--flora-years"){GardenYears.Run(int.Parse(args[1]));return;}  // ↳ Führt den Zweig aus, wenn args.Length==2&&args[0]=="--flora-years"
 if(args.Contains("--flora")){BotanyTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--flora")
 if(args.Contains("--breeding")){BreedingTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--breeding")
+if(args.Contains("--handelssorten")){TradeSeedTests.Run();return;}  // ↳ Handelssorten aus dem Fachmarkt (BP-036.03) allein prüfen.
 if(args.Contains("--stallpflege")){FlockTests.Run();return;}  // ↳ Hühnerstall samt Futterautomat, Tanktränke, Einstreu und Brutnest allein prüfen
 if(args.Contains("--pond")){FishingTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--pond")
 if(args.Contains("--brunnen")){WellSupplyTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--brunnen")
@@ -115,6 +116,7 @@ LogisticsTests.Run();  // ↳ Ruft LogisticsTests.Run auf
 ContentTests.Run();  // ↳ Ruft ContentTests.Run auf
 BotanyTests.Run();  // ↳ Ruft BotanyTests.Run auf
 BreedingTests.Run();  // ↳ Ruft BreedingTests.Run auf
+TradeSeedTests.Run();  // ↳ Handelssorten nach der Züchtung, weil sie deren Saatgutbank nutzen.
 ClockTests.Run();  // ↳ Ruft ClockTests.Run auf
 VillageTests.Run();  // ↳ Ruft VillageTests.Run auf
 PriceTests.Run();  // ↳ Ruft PriceTests.Run auf

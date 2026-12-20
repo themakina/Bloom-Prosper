@@ -98,6 +98,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 $"{Label(tool.Action)} · +{tool.Percent} % Arbeitstempo bei eigener Arbeit nach Abholung.");  // ↳ Übergibt $"{Label(tool.Action)} · +{tool.Percent} %…
         foreach(var product in GardenGoods())yield return product;  // ↳ Verarbeitet jedes product aus GardenGoods()
         yield return new("lamp","Leuchtenbausatz",SupplyKind.Bauteile,3600,6800,12,2,"Hofleuchte · beim Einzelbau automatisch verwenden");  // ↳ Gibt new("lamp","Leuchtenbausatz",SupplyKind… als nächsten Wert aus
+        foreach(var product in VarietyGoods())yield return product;  // ↳ Handelssorten (BP-036.03) stehen zuletzt, damit Regale und Dorfeinkäufe bestehender Höfe gleich bleiben.
     }  // ↳ Ende von MakeRange
     RetailLedger Retail()=>S.Retail??=new(){Since=F.Day};  // ↳ Retail liefert S.Retail??=new(){Since=F.Day}
     // The garden centre follows the planting season with its ornamental plants. Seed, supplies, technology,
@@ -128,6 +129,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         SupplyKind.Obstbäume=>(S.Retail?.Shelves.GetValueOrDefault(key)?.Received??0)-(S.Retail?.Planted?.GetValueOrDefault(key)??0),  // ↳ Für SupplyKind.Obstbäume gilt (S.Retail?.Shelves.GetValueOrDefault(key)?…
         SupplyKind.Großpackungen=>F.Seeds[SeedOf(key)]/6,  // ↳ Für SupplyKind.Großpackungen gilt F.Seeds[SeedOf(key)]/6
         >=SupplyKind.Kräuter=>(S.Retail?.Shelves.GetValueOrDefault(key)?.Received??0)-S.Sites.Count(b=>b.Display==key),  // ↳ Für >=SupplyKind.Kräuter gilt (S.Retail?.Shelves.GetValueOrDefault(key)?…
+        SupplyKind.Saatgut when IsTradeVariety(key)=>VarietyStock(key),  // ↳ Eine Handelssorte zählt nur ihre eigene Linie, nicht das ganze Saatlager der Kultur.
         SupplyKind.Küche=>Packs.Left(key), SupplyKind.Saatgut=>F.Seeds[key],  // ↳ Für SupplyKind.Küche gilt Packs.Left(key)
         SupplyKind.Bauteile when key!="lamp"=>PartInventory(key),  // ↳ Für SupplyKind.Bauteile gilt PartInventory(key)
         SupplyKind.Bauteile=>(S.Retail?.Shelves.GetValueOrDefault(key)?.Received??0)-(S.Retail?.Installed??0),  // ↳ Für SupplyKind.Bauteile gilt (S.Retail?.Shelves.GetValueOrDefault(key)?…
@@ -142,7 +144,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         SupplyKind.Küche=>PackQuote(key,units),  // ↳ Für SupplyKind.Küche gilt PackQuote(key,units)
         SupplyKind.Bauteile when key!="lamp"=>Library.Cards[key].Component!.Price*units,  // ↳ Für SupplyKind.Bauteile gilt Library.Cards[key].Component!.Price*units
         SupplyKind.Bauteile=>Euro.Round(Spec.All[key].Price*.80m*units),  // ↳ Für SupplyKind.Bauteile gilt den gerundeten Wert aus (Spec.All[key].Price*.80m*units)
-        _=>Game.PurchasePrice(key,units)  // ↳ Für _ gilt Game.PurchasePrice(key,units)
+        _=>Game.PurchasePrice(SeedOf(key),units)  // ↳ Saat einer Handelssorte kostet wie die Saat ihrer Grundkultur, samt Staffel.
     };  // ↳ Ende von ListPrice
     public Result SaveBasket(IEnumerable<BasketLine> rows){  // ↳ Definiert SaveBasket mit Rückgabetyp Result
         var copy=rows.Take(RangeGoods.Count+1).ToList();  // ↳ Initialisiert copy mit eine Liste aus rows.Take(RangeGoods.Count+1)
@@ -194,7 +196,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             }  // ↳ Ende der Regalprüfung.
             if(product.Kind is SupplyKind.Saatgut or SupplyKind.Großpackungen){  // ↳ Rechnet alle Packungen in die Lagergröße der jeweiligen Kultur um.
                 string crop=SeedOf(key);seeds??=[];  // ↳ Legt die Mengenliste erst bei der ersten Kultur an.
-                seeds[crop]=seeds.GetValueOrDefault(crop)+l.Units*(crop==key?1:6);  // ↳ Einzelportionen und Sechserpackungen teilen dasselbe Saatlager.
+                seeds[crop]=seeds.GetValueOrDefault(crop)+l.Units*(product.Kind==SupplyKind.Großpackungen?6:1);  // ↳ Einzelportionen, Sorten und Sechserpackungen teilen dasselbe Saatlager der Kultur.
             }  // ↳ Ende der Saatzählung.
             var room=ReceivingSpace(product,jars);  // ↳ Initialisiert room mit ReceivingSpace(product,jars)
             if(l.Units>room.Units)reason??=room.Message;  // ↳ Setzt reason nur dann auf room.Message, wenn der Wert fehlt, falls l.Units>room.Units
@@ -372,6 +374,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                     // Apportion cents by cumulative quantity. The last part takes the exact remainder.
                     Packs.Paid+=Euro.Round(line.Price*(before+count)/line.Units)-Euro.Round(line.Price*before/line.Units);  // ↳ Ergänzt Packs.Paid um Euro.Round(line.Price*(before…
                     break;  // ↳ Verlässt den aktuellen Fall oder die Schleife
+                case SupplyKind.Saatgut when IsTradeVariety(id):ReceiveVariety(id,count);break;  // ↳ Sortensaat landet als eigene Linie in der Saatgutbank und im Saatlager der Kultur.
                 case SupplyKind.Saatgut:F.Seeds[id]+=count;break;  // ↳ Behandelt den Wert SupplyKind.Saatgut
                 case SupplyKind.Großpackungen:F.Seeds[SeedOf(id)]+=count*6;break;  // ↳ Behandelt den Wert SupplyKind.Großpackungen
                 case SupplyKind.Werkzeuge:case SupplyKind.Bauteile:case SupplyKind.Obstbäume:case >=SupplyKind.Kräuter:break;  // ↳ Behandelt den Wert SupplyKind.Werkzeuge

@@ -410,7 +410,7 @@ static class HallTests  // ↳ Definiert die Klasse HallTests
     static void SeedPlans(){  // ↳ Definiert die Aktion SeedPlans
         var v=Valley.Create(263);  // ↳ Initialisiert v mit Valley.Create(263)
         var original=ValleyStore.Encode(v);  // ↳ Initialisiert original mit ValleyStore.Encode(v)
-        var crops=Valley.RangeGoods.Values.Where(p=>p.Kind==SupplyKind.Saatgut).ToList();  // ↳ Initialisiert crops mit eine Liste aus Valley.RangeGoods.Values.Where(p=>p.Kind=…
+        var crops=Valley.RangeGoods.Values.Where(p=>p.Kind==SupplyKind.Saatgut&&!Valley.IsTradeVariety(p.Key)).ToList();  // ↳ Saat der Grundkulturen. Handelssorten haben keine Großpackung und prüft TradeSeedTests.
         int n=0;  // ↳ Initialisiert n mit 0
         foreach(var crop in crops){  // ↳ Verarbeitet jedes crop aus crops
             string key=crop.Key;  // ↳ Initialisiert key mit crop.Key
@@ -1304,7 +1304,7 @@ static class HallTests  // ↳ Definiert die Klasse HallTests
         // Every step is saved and loaded, so each state has passed the checks of the save game.
         var soak=Valley.Create(263);soak.F.Money=50000;soak.S.Barrow=true;  // ↳ Initialisiert soak mit Valley.Create(263)
         var dice=new Random(169);  // ↳ Initialisiert dice mit ein neues Objekt vom Typ Random
-        string[] wares=[..Valley.RangeGoods.Values.Where(p=>Valley.PreorderLimit(p)>0).Select(p=>p.Key)];  // ↳ Initialisiert wares mit [..Valley.RangeGoods.Values.Where(p…
+        string[] wares=[..Valley.RangeGoods.Values.Where(p=>Valley.PreorderLimit(p)>0&&!Valley.IsTradeVariety(p.Key)).Select(p=>p.Key)];  // ↳ Derselbe Zufallslauf wie vor den Handelssorten. Deren Vorbestellung prüft TradeSeedTests.
         int asked=0,settled=0,lapsed=0,struck=0,pieces=0;  // ↳ Legt asked, settled, lapsed, struck, pieces vom Typ int an
         for(int n=0;n<40;n++){  // ↳ Wiederholt den Schritt, solange n<40
             for(int k=0;k<2;k++){  // ↳ Wiederholt den Schritt, solange k<2

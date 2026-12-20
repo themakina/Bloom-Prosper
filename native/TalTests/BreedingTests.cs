@@ -839,14 +839,15 @@ static class BreedingTests  // ↳ Definiert die Klasse BreedingTests
         var slow=Inject(v,"pea",Genes(2,2,0,2),4);  // ↳ Initialisiert slow mit Inject(v,"pea",Genes(2,2,0,2),4)
         Cell c0=new(0,0),c1=new(3,0),c2=new(6,0),c3=new(9,0),c4=new(0,3),c5=new(3,3),c6=new(6,3),c7=new(9,3);  // ↳ Legt c0, c1, c2, c3, c4, c5, c6, c7 vom Typ Cell an
         Sow(v,c0,"pea");Sow(v,c1,"pea",rich.Id);Sow(v,c2,"pea");Sow(v,c3,"pea",slow.Id);  // ↳ Ruft Sow auf
-        Sow(v,c6,"pea",rich.Id);Sow(v,c7,"pea",slow.Id);Sow(v,c4,"radish");Sow(v,c5,"radish");  // ↳ Ruft Sow auf
+        Check(!Valley.LineCrop("fennel"),"Fenchel ohne Linien");  // ↳ Radieschen haben seit BP-036.03 Handelssorten, Fenchel noch nicht.
+        Sow(v,c6,"pea",rich.Id);Sow(v,c7,"pea",slow.Id);Sow(v,c4,"fennel");Sow(v,c5,"fennel");  // ↳ Zwei Beete einer Kultur ohne Linien.
         int Id(Cell c)=>Bed(v,c).Id;  // ↳ Definiert die lokale Funktion Id
         FieldTrial Run(int number)=>v.Diary.Trials!.Runs.Single(t=>t.Number==number);  // ↳ Definiert die lokale Funktion Run
         void Ship(){if(v.Stock>=6){var lot=v.S.Lots[0];Work(v,v.Ship(v.Offer(v.Market.Id,lot.K,lot.Q,lot.N)!));}}  // ↳ Definiert die lokale Funktion Ship
         byte[] start=ValleyStore.Encode(v);  // ↳ Initialisiert start mit ValleyStore.Encode(v)
         Check(v.StudyBlock(Id(c0),Id(c2),TrialQuestion.Variety).StartsWith("Beide Beete tragen Handelssaat.")&&  // ↳ Prüft „Sperrgründe“
               v.StudyBlock(Id(c1),Id(c6),TrialQuestion.Variety).StartsWith($"Beide Beete tragen Linie {rich.Id}.")&&  // ↳ Ruft StartsWith auf
-              v.StudyBlock(Id(c4),Id(c5),TrialQuestion.Variety).StartsWith("Von Radieschen gibt es nur Handelssaat.")&&  // ↳ Ruft StartsWith auf
+              v.StudyBlock(Id(c4),Id(c5),TrialQuestion.Variety).StartsWith("Von Fenchel gibt es nur Handelssaat.")&&  // ↳ Kultur ohne eigene Linien und ohne Handelssorten.
               v.StudyBlock(Id(c0),Id(c1),TrialQuestion.Variety)==""&&v.StudyBlock(Id(c0),Id(c2))==""&&v.StudyBlock(Id(c1),Id(c6),TrialQuestion.Spacing)=="","Sperrgründe");  // ↳ Verknüpft die Teilausdrücke mit ==
         No(v.BeginTrial(Id(c0),Id(c2),TrialQuestion.Variety),"zwei verschiedene Saatposten","Gleiche Saat");  // ↳ Meldet die Ablehnung „zwei verschiedene Saatposten“
         No(v.BeginTrial(Id(c4),Id(c5),TrialQuestion.Variety),"nur Handelssaat","Kultur ohne eigene Linien");  // ↳ Meldet die Ablehnung „nur Handelssaat“
@@ -918,7 +919,7 @@ static class BreedingTests  // ↳ Definiert die Klasse BreedingTests
         seed=Run(5);  // ↳ Setzt seed auf Run(5)
         Check(!seed.Running&&!seed.Completed&&seed.A.Ripe==regrow&&seed.B.Ripe==regrow+1&&v.BreedingRecord().Trials==2&&  // ↳ Prüft „Saatgewinnung beendet den Versuch ohne Ergebnis“
               v.BreedingLog().Count(n=>n.Kind==BreedingEvent.Trial)==3,"Saatgewinnung beendet den Versuch ohne Ergebnis");  // ↳ Verknüpft die Teilausdrücke mit ==
-        Console.WriteLine($"OK ZÜCHTUNG Sortenversuch · Beetvergleich mit der Frage Sorte, Sperrgründe bei gleicher Saat und bei Radieschen, Linie gegen Handelssaat „{won.Text}“, "+  // ↳ Gibt $"OK ZÜCHTUNG Sortenversuch ·… aus
+        Console.WriteLine($"OK ZÜCHTUNG Sortenversuch · Beetvergleich mit der Frage Sorte, Sperrgründe bei gleicher Saat und bei Fenchel, Linie gegen Handelssaat „{won.Text}“, "+  // ↳ Gibt $"OK ZÜCHTUNG Sortenversuch ·… aus
             $"zwei Linien gegeneinander, andere Frage mit verschiedener Saat als abweichender Start, Saatgewinnung ohne Ergebnis, {rejected-before} beschädigte Stände abgewiesen, Speichern und Laden in jeder Phase");  // ↳ Ergänzt die Argumente von Console.WriteLine
     }  // ↳ Ende von Varieties
 
