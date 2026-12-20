@@ -329,7 +329,9 @@ Das Zuchtbuch fasst 240 Linien. Verbrauchte Linien ohne Namen trägt es von selb
 >
 > **Eine Sichel aus zwei Klicks** · Wähle **Malen** mit 300 cm und klicke einmal auf eine freie Stelle. Stelle den **Radierer** auf 270 cm und klicke etwa 1,20 m rechts der Kreismitte. Die beiden Spitzen bleiben stehen. So entstehen rund 4 m² Beetfläche ohne vorgegebene Form. Du kannst direkt **Beete anlegen** wählen. **Vormerken** brauchst du nur, wenn du den Entwurf später weiterbearbeiten möchtest.
 >
-> Die Vorschau misst die Fläche innerhalb des gezeichneten Rands. Jede getrennte Insel braucht mindestens **0,50 m²**. Zwei Inseln dürfen keinen Bodenmeter gemeinsam belegen. Halte die Fläche auf eigenem Land und lass Eingänge frei. Der freie Entwurf fasst 2.048 Randpunkte je Insel und insgesamt 4.096 Punkte einschließlich der Trenner. Die Handarbeit kostet 0 €. Ein ebenerdiges Beet liegt nach Abschluss grob umgegraben, mit Schollen und einer dunklen Kante zum Gras. Wenn du säst, wird die Erde feinkrümelig.
+> Die Vorschau misst die Fläche innerhalb des gezeichneten Rands. Jede getrennte Insel braucht mindestens **0,50 m²**. Zwei Inseln dürfen keinen Bodenmeter gemeinsam belegen. Halte die Fläche auf eigenem Land und lass Eingänge frei. Der freie Entwurf fasst 2.048 Randpunkte je Insel und insgesamt 4.096 Punkte einschließlich der Trenner. Die Handarbeit kostet 0 €.
+>
+> **In Entwicklung** · Ein neues Beet liegt nach Abschluss grob umgegraben, mit Schollen. Am ebenerdigen Beet führt eine dunkle Kante ins Gras, im Hochbeet bleibt der Holzrand frei. Wenn du säst, wird die Erde feinkrümelig.
 >
 > Unter **Einzelformen** findest du auch **Oval**, **Dreieck** und **Freiform**. Im zweiten Reiter **Beetgruppe** planst du Beete von je 2 × 2 m. Ziehe ein **Rechteck**, setze einzelne **Stempel**, zeichne einen **Umriss** oder lege die Ecken mit **Punkte** fest. Ein erneuter Klick nimmt einen Stempel zurück.
 >

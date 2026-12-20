@@ -16,7 +16,7 @@ public static partial class Crops  // ↳ Definiert die Klasse Crops
         int[] triangles=Geometry2D.TriangulatePolygon(rim);  // ↳ Initialisiert triangles mit Geometry2D.TriangulatePolygon(rim)
         if(triangles.Length<3)throw new InvalidOperationException("Ungültige Beetkontur");  // ↳ Lehnt die Eingabe mit InvalidOperationException ab, falls triangles.Length<3
         var bank=EarthRim(form,raised);  // ↳ Nur gezeichnete Flachbeete gehen ohne Holzbretter ins Gras über.
-        var earth=new Geometry(variant){Bank=bank,Dug=key.Length==0};  // ↳ Verwendet dieselbe Randkurve für Wurzeln und Krume. Ohne Kultur liegt die Erde frisch umgegraben.
+        var earth=new Geometry(variant){Bank=bank,Dug=key.Length==0,Clearance=bank==null?BoardClearance(form,rim):null};  // ↳ Verwendet dieselbe Randkurve für Wurzeln und Krume. Ohne Kultur liegt die Erde frisch umgegraben, an Brettern mit Abstand.
         bed.AddChild(new MeshInstance3D{Name="Krume",Mesh=earth.FreeGround(rim,triangles)});  // ↳ Ein durchgehendes Netz wirft den Schatten der Böschung.
         if(bank==null)Architecture.FormBoards(bed,rim,variant,raised,form);  // ↳ Erhält insbesondere den tragenden Rahmen am Hochbeet.
         if(weeds){  // ↳ Führt den Zweig aus, wenn weeds
@@ -62,6 +62,22 @@ public static partial class Crops  // ↳ Definiert die Klasse Crops
         }  // ↳ Ende von Zählschleife
         return result;  // ↳ Liefert result
     }  // ↳ Ende von RootsAlong
+
+    // Bretter und Pfosten ragen bis zu 4,4 cm über den Umriss nach innen. Innere Kanten zu gleich hohen
+    // Nachbarbeeten tragen keine Bretter, dort reicht die Krume ohne Abstand bis zur Kante.
+    internal const float BoardInset=.05f;  // ↳ Breitester Pfosten plus 6 mm Luft.
+    internal static Func<Vector2,float> BoardClearance(BedOutline form,Vector2[] rim){  // ↳ Liefert den freien Abstand eines Punkts zur Innenseite der Bretter.
+        var edges=Enumerable.Range(0,rim.Length).Where(form.OutsideEdge).Select(i=>(rim[i],rim[(i+1)%rim.Length])).ToArray();  // ↳ Nur Außenkanten tragen Bretter.
+        return p=>{  // ↳ Wird für jede Scholle einmal aufgerufen.
+            float best=float.MaxValue;  // ↳ Ohne Außenkante bleibt der Abstand unbegrenzt.
+            foreach(var (a,b) in edges){  // ↳ Prüft jede Brettkante.
+                var run=b-a;float length=run.LengthSquared();  // ↳ Richtung und Länge der Kante.
+                float t=length<1e-12f?0:Math.Clamp((p-a).Dot(run)/length,0,1);  // ↳ Lage des nächsten Punkts auf der Kante.
+                best=Math.Min(best,p.DistanceTo(a+run*t));  // ↳ Merkt den kleinsten Abstand.
+            }  // ↳ Ende der Kanten.
+            return best-BoardInset;  // ↳ Zieht die Tiefe von Brett und Pfosten ab.
+        };  // ↳ Ende der Abstandsmessung.
+    }  // ↳ Ende von BoardClearance
 
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<BedOutline,EarthBank> banks=new();  // ↳ Gibt den Suchindex mit der letzten Referenz auf die Form wieder frei.
     internal static EarthBank? EarthRim(BedOutline form,bool raised)=>  // ↳ Beschränkt den Erdrand auf beide gezeichneten Flachbeete.
@@ -161,13 +177,14 @@ public static partial class Crops  // ↳ Definiert die Klasse Crops
             }  // ↳ Ende der Flächenauswertung.
             for(int i=0;i<normals.Count;i++)normals[i]=normals[i].Y>0?normals[i].Normalized():V.Up;  // ↳ Sichert auch entartete Spitzen ab.
             var mesh=Bake(Soil(false));  // ↳ Erhält die vorhandene Feuchtefärbung der Krume.
-            Clods(mesh,bank,rim,triangles);  // ↳ Legt Schollen oder Krümel als zweite Oberfläche auf dieselbe Krume.
+            Clods(mesh,p=>{bank.Height(p,variant,out float edge,out _);return edge;},rim,triangles);  // ↳ Legt Schollen oder Krümel als zweite Oberfläche auf dieselbe Krume, gemessen ab der Stechkante.
             return mesh;  // ↳ Die Feuchte des Beets färbt über das gemeinsame Material beide Oberflächen.
         }  // ↳ Ende der Erdböschung.
-        public bool Dug;  // ↳ Ein unbestelltes Flachbeet zeigt grobe Schollen, ein bestelltes feine Krümel.
+        public bool Dug;  // ↳ Ein unbestelltes Beet zeigt grobe Schollen, ein bestelltes feine Krümel.
+        public Func<Vector2,float>? Clearance;  // ↳ Freier Abstand zur Innenseite der Bretter. Ohne Wert bleibt eine Krume ohne Böschung glatt.
         // Lumps of turned soil rest on the triangles of the finished bank mesh.
         // They form a second surface, so area and rim checks of the soil stay exact.
-        void Clods(ArrayMesh mesh,EarthBank bank,Vector2[] rim,int[] triangles){  // ↳ Legt Schollen oder Krümel als zweite Oberfläche auf die Krume.
+        void Clods(ArrayMesh mesh,Func<Vector2,float> clearance,Vector2[] rim,int[] triangles){  // ↳ Legt Schollen oder Krümel als zweite Oberfläche auf die Krume. clearance misst den freien Abstand zu Stechkante oder Brett.
             var ground=positions.ToArray();var faces=near.ToArray();  // ↳ Merkt sich die fertige Krume als Auflagefläche.
             var shares=new float[triangles.Length/3];float area=0;  // ↳ Sammelt die Flächenanteile der Umrissdreiecke.
             for(int i=0;i<triangles.Length;i+=3){  // ↳ Misst jedes Dreieck des gezeichneten Umrisses.
@@ -212,8 +229,8 @@ public static partial class Crops  // ↳ Definiert die Klasse Crops
                 var p=rim[triangles[k]]+(rim[triangles[k+1]]-rim[triangles[k]])*u+(rim[triangles[k+2]]-rim[triangles[k]])*w;  // ↳ Bestimmt die Lage in der Beetebene.
                 float size=R(0,1);  // ↳ Bevorzugt kleine Stücke, große bleiben seltener.
                 float r=Dug?.012f+.026f*size*size:.0055f+.0095f*size*size;  // ↳ Grobe Schollen bis 7,6 cm, feine Krümel bis 3 cm Durchmesser.
-                bank.Height(p,variant,out float distance,out _);  // ↳ Misst den Abstand zur Stechkante.
-                if(distance<.028f)continue;  // ↳ Hält den Fuß der Stechkante frei.
+                float distance=clearance(p);  // ↳ Misst den Abstand zur Stechkante oder zur Innenseite der Bretter.
+                if(distance<.028f)continue;  // ↳ Hält den Fuß der Stechkante und die Bretter frei.
                 r=Math.Min(r,(distance-.012f)/1.15f);  // ↳ Auf der Flanke liegen nur kleine Brocken, keiner ragt über den Rand.
                 if(Floor(p.X,p.Y) is not {} floor)continue;  // ↳ Verwirft Stellen ohne Krume darunter.
                 bool stone=!Dug&&n%6==0;  // ↳ Mischt unter die feinen Krümel einzelne Steinchen.
@@ -282,7 +299,9 @@ public static partial class Crops  // ↳ Definiert die Klasse Crops
             }  // ↳ Ende von Fill
             for(int i=0;i<triangles.Length;i+=3)  // ↳ Wiederholt den Schritt, solange i<triangles.Length
                 Fill(rim[triangles[i]],rim[triangles[i+1]],rim[triangles[i+2]],depth);  // ↳ Ruft Fill auf
-            return Bake(Soil(false));  // ↳ Liefert Bake(Soil(false))
+            var mesh=Bake(Soil(false));  // ↳ Die Krume bleibt die erste Oberfläche.
+            if(Clearance!=null)Clods(mesh,Clearance,rim,triangles);  // ↳ Beete mit Brettrand und Hochbeete erhalten dieselben Schollen wie Flachbeete.
+            return mesh;  // ↳ Liefert Krume und Schollen in einem Netz.
         }  // ↳ Ende von FreeGround
     }  // ↳ Ende von Geometry
 }  // ↳ Ende von Crops

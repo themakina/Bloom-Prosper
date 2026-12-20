@@ -265,6 +265,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         var dug=Crops.FreeBed(form,"",0,false,3,0,false);  // ↳ Unbestelltes Beet direkt nach dem Umgraben.
         var again=Crops.FreeBed(form,"",0,false,3,0,false);  // ↳ Zweiter Aufbau mit derselben Variante.
         var sown=Crops.FreeBed(form,"radish",0,false,3,0,false);  // ↳ Frisch gesätes Beet ohne sichtbare Keimlinge.
+        var raised=Crops.FreeBed(form,"",0,false,3,0,true);  // ↳ Unbestelltes Hochbeet mit Brettrahmen aus derselben Kontur.
         try{  // ↳ Gibt die Probemodelle in jedem Fall frei.
             ArrayMesh Earth(Node3D bed)=>(ArrayMesh)bed.GetNode<MeshInstance3D>("Krume").Mesh;  // ↳ Liest die echte Krume des Modells.
             // Every lump ends with its peak, the only point whose normal points straight up.
@@ -311,9 +312,14 @@ public partial class Main  // ↳ Definiert die Klasse Main
             float Bright(Func<float,bool> where)=>Enumerable.Range(0,ground.Length).Where(i=>where(form.DistanceToRim(ground[i].X+form.Centre.X,ground[i].Z+form.Centre.Y))).Average(i=>tones[i].Luminance);  // ↳ Mittlere Helligkeit nach Randabstand.
             float edge=Bright(d=>d<.006f)/Bright(d=>d>.15f);  // ↳ Vergleicht den Fuß der Stechkante mit der Beetmitte.
             Must(edge<.5f,"Dunkle Stechkante · "+edge);  // ↳ Ohne Abdunklung lag das Verhältnis bei etwa 0,7.
+            var high=Lumps(Earth(raised));  // ↳ Misst die Schollen im Hochbeet.
+            using var framed=Earth(raised).SurfaceGetArrays(1);  // ↳ Liest ihre Punkte für den Abstand zu den Brettern.
+            var boxed=framed[(int)Mesh.ArrayType.Vertex].AsVector3Array();  // ↳ Alle Punkte der Schollen im Hochbeet.
+            float gap=boxed.Min(p=>form.DistanceToRim(p.X+form.Centre.X,p.Z+form.Centre.Y));  // ↳ Kleinster Abstand zum Umriss, auf dem Bretter und Pfosten stehen.
+            Must(Earth(raised).GetSurfaceCount()==2&&high.Count>=form.Area*200&&high.All(c=>c.Sink<-.003f)&&boxed.All(p=>form.Contains(p.X+form.Centre.X,p.Z+form.Centre.Y))&&gap>=Crops.BoardInset+.008f,"Schollen im Hochbeet mit Abstand zu den Brettern · "+high.Count+" / "+gap);  // ↳ Bretter und Pfosten ragen höchstens 4,4 cm nach innen, kein Brocken steckt im Holz.
             Must(World.LooseSoil(loaded.Id) is {} built&&built.GetSurfaceCount()==2&&World.SoilMaterial(loaded.Id) is ShaderMaterial,"Krümel unter der Feuchteanzeige des geladenen Beets");  // ↳ Das Feuchtematerial überdeckt alle Oberflächen der Krume.
-            GD.Print($"OK SCHOLLEN · {coarse.Count} Schollen bis {coarse.Max(c=>c.Reach)*200:0.0} cm breit nach dem Umgraben, {fine.Count} Krümel nach der Saat, Stechkante {edge:0.00} der Beetmitte, Füße in der Krume, gleiche Variante, Großbeet begrenzt, geladenes Beet mit Feuchteanzeige");  // ↳ Geometrienachweis ohne Bildvergleich.
-        }finally{dug.Free();again.Free();sown.Free();}  // ↳ Gibt die Probemodelle frei.
+            GD.Print($"OK SCHOLLEN · {coarse.Count} Schollen bis {coarse.Max(c=>c.Reach)*200:0.0} cm breit nach dem Umgraben, {fine.Count} Krümel nach der Saat, Stechkante {edge:0.00} der Beetmitte, Hochbeet {high.Count} Schollen ab {gap*100:0.0} cm vom Rand, Füße in der Krume, gleiche Variante, Großbeet begrenzt, geladenes Beet mit Feuchteanzeige");  // ↳ Geometrienachweis ohne Bildvergleich.
+        }finally{dug.Free();again.Free();sown.Free();raised.Free();}  // ↳ Gibt die Probemodelle frei.
     }  // ↳ Ende der Schollenprobe.
     void GrassEdgeChecks(Site bed){  // ↳ Das freihändig gezeichnete und wieder geladene S enthält zwei konkave Buchten.
         var land=World.GetChildren().OfType<Landscape>().Single();  // ↳ Den wirklichen Wiesenknoten der Szene verwenden.

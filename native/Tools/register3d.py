@@ -787,7 +787,7 @@ EVIDENCE.update(Rahmenspiel="Lage an beiden oberen Bildecken, freie Bildmitte be
 # BP-101.02: Schollen, Krümel und Stechkante an frei gemalten Flachbeeten. Die Modellprobe läuft im Linux-Client ohne Bildausgabe.
 LOG.update(Schollenspiel="Hofbild-Linux")  # ↳ Bindet die Probe der umgegrabenen Erde an den gemeinsamen Lauf mit Laubrahmen und Hüttentür.
 PROBE_TYPES.update(Schollenspiel="Spiel")  # ↳ Eine Probe im Client.
-EVIDENCE.update(Schollenspiel="Schollen nach dem Umgraben, feine Krümel nach der Saat, Füße in der Krume, dunkle Stechkante, gleiche Variante, Obergrenze im Großbeet und Feuchteanzeige am geladenen Beet")  # ↳ Nennt den Umfang ohne Bildvergleich.
+EVIDENCE.update(Schollenspiel="Schollen nach dem Umgraben, feine Krümel nach der Saat, Füße in der Krume, dunkle Stechkante, Schollen im Hochbeet mit Abstand zu den Brettern, gleiche Variante, Obergrenze im Großbeet und Feuchteanzeige am geladenen Beet")  # ↳ Nennt den Umfang ohne Bildvergleich.
 
 # BP-101.05: Gießkanne und Holzeimer von Poly Haven vor der Tür der eigenen Hütte. Die Lageprobe läuft im Linux-Client ohne Bildausgabe.
 LOG.update(Tuerspiel="Hofbild-Linux")  # ↳ Stammt aus demselben Lauf wie die Schollen.
