@@ -524,7 +524,34 @@ public partial class Main  // ↳ Definiert die Klasse Main
             GD.Print("OK REGALDIFFERENZ · 120 % Schrift, vier und fünf Erbsenportionen, 7,88 € hin und zurück, Tagesangebot mit Kompost, Laden, Wagenlimit und Kassenbeleg");  // ↳ Der Marker gilt erst nach beiden Zahlungen.
         }finally{Desk.Text=previous;}  // ↳ Stellt die vorgefundene Schriftgröße wieder her.
     }  // ↳ Ende der Regalprobe.
+    IEnumerable<int> CourierChecks(){  // ↳ Verfolgt eine einzelne bezahlte Handladung und die eigene Abholung des Rests.
+        phase="Zeitfenster an der Ausgabe";int previous=Desk.Text;Desk.Text=120;  // ↳ Die verfügbare Breite an der Rampe mit vergrößerter Schrift prüfen.
+        LoadWorld(Valley.Create(37));yield return 0;V.F.Money=100;int stock=V.InStore("pea");  // ↳ Auf diesem Hof ist Mira noch nicht für eine Schicht gebucht.
+        Must(V.Checkout(V.QuoteBasket([new("pea",4)])).Ok,"Vier Erbsenportionen zur Ausgabe");  // ↳ Echte Zahlung für Ware, die noch nicht genutzt werden kann.
+        decimal cash=V.F.Money;var before=ValleyStore.Encode(V);  // ↳ Eine reine Fahrtauskunft kostet nichts.
+        Ui.MarketObject(V.Hall.Dock,true);yield return 0;Hit("Einzellieferung");yield return 0;  // ↳ An der Ausgabe den zweiten Transportweg öffnen.
+        Must(Ui.Widget<OptionButton>("courier.start").Selected==0&&Ui.Widget<OptionButton>("courier.units").Selected==3,"Sofortige volle Ladung voreingestellt");  // ↳ Der bisherige Weg bleibt als Ausgangswahl erhalten.
+        Choose("courier.start",1);Choose("courier.units",1);yield return 0;Ui.AuditPremium();  // ↳ Zwei Stück im ersten späteren Lieferfenster wählen.
+        Hit("Zustellung abbrechen");yield return 0;  // ↳ Vor der Zahlung ist der Rückweg frei.
+        Must(before.SequenceEqual(ValleyStore.Encode(V))&&Ui.HasAction("Ab Rampe"),"Keine Bindung durch die Vorschau");  // ↳ Noch kein Geld und keine reservierte Zeit.
+        Hit("Einzellieferung");yield return 0;Choose("courier.start",1);Choose("courier.units",1);yield return 0;  // ↳ Die Wahl bewusst erneut treffen.
+        Hit("Zustellung buchen");yield return 0;yield return 0;  // ↳ Erst die ausdrückliche Freigabe darf belasten.
+        Must(V.PendingPurchase is {Slot:{Units:2,Start:540},OnBoard:0} o&&Ui.PickupNote(o).Contains("9–12 Uhr")&&  // ↳ Die Anzeige muss zum gespeicherten Termin passen.
+            V.F.Money==cash-Valley.CourierFee&&!Ui.HasAction("Ab Rampe")&&!Ui.HasAction("Zustellung buchen"),"Eine Fahrt bezahlt, keine zweite Vergabe");  // ↳ Solange Mira wartet, bleibt der bezahlte Auftrag gebunden.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));Ui.MarketObject(V.Hall.Dock,true);yield return 0;  // ↳ Die Wartezeit muss auch nach Laden gelten.
+        V.Advance((539-V.F.Minutes)/Valley.ClockRate);yield return 0;  // ↳ Die letzte volle Minute vor neun kontrollieren.
+        Must(V.InStore("pea")==stock&&V.PendingPurchase is {OnBoard:0,Delivered:0}&&V.Helper.Work==0,"Vor neun wartet die ganze Bestellung");  // ↳ Weder Verladung noch Einlagerung vorwegnehmen.
+        Drain();yield return 0;yield return 0;  // ↳ Die bezahlte Teilladung bis zum Haus begleiten.
+        Must(V.PendingPurchase is {Delivered:2,Carrier:-1,Slot:null}&&V.InStore("pea")==stock+2&&Ui.HasAction("Ab Rampe"),"Zwei am Hof und zwei an der Ausgabe");  // ↳ Der zweite Transport bleibt eine eigene Entscheidung.
+        Hit("Einzellieferung");yield return 0;Choose("courier.start",1);yield return 0;  // ↳ Ein bereits begonnenes Fenster darf nicht wieder angeboten werden.
+        Must(Ui.Locked("Zustellung buchen"),"Verstrichener Start gesperrt");Hit("Zustellung abbrechen");yield return 0;  // ↳ Ohne weitere Kosten zur Eigenabholung.
+        Hit("Ab Rampe");Drain();yield return 0;  // ↳ Erst die eigene Rückkehr vervollständigt die Bestellung.
+        Must(V.PendingPurchase==null&&V.InStore("pea")==stock+4&&V.F.Money==cash-Valley.CourierFee,"Vier Portionen nach genau einer bezahlten Fahrt");  // ↳ Durch das Aufteilen entsteht keine Doppelbuchung.
+        Desk.Text=previous;LoadWorld(Valley.Create(263));yield return 0;  // ↳ Den nächsten Einkauf unabhängig beginnen.
+        GD.Print("OK LIEFERFENSTER 3D · 120 %, Vorschau und Abbruch, zwei ab neun, Laden, Start gesperrt, Rest selbst abgeholt, einmal 3,50 €");  // ↳ Belegt die Freigabe und beide Wareneingänge.
+    }  // ↳ Ende des Vergleichs an der Ausgabe.
     IEnumerable<int> ShopChecks(){  // ↳ Definiert ShopChecks mit Rückgabetyp IEnumerable<int>
+        foreach(int frame in CourierChecks())yield return frame;  // ↳ Prüft die Zustellung und Selbstabholung im Fachmarkt.
         foreach(int frame in RackDifferenceChecks())yield return frame;  // ↳ Prüft den Preis vor der Entnahme im gezielten Einkaufslauf und im vollständigen Spieltest.
         foreach(int frame in SeedBasketBackChecks())yield return frame;  // ↳ Prüft den Rückweg vor den bestehenden Warenkorb- und Abholungsproben.
         foreach(int frame in StoreTabChecks())yield return frame;  // ↳ Prüft die Navigation vor den fachlichen Einkaufswegen.
