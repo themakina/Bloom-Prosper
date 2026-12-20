@@ -1,17 +1,17 @@
 # Registerprüfung · 1.5.0.0 · 2026-12-20
 
-[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...610a7354496464e62fa4bfe80cc18e6a50c60d73f64b2e8cce83bf38634ac712) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/bb5056cf40e1ac8a22e4475aba9b8411e7b9a1fe2cda587181e148cfc7e2f2cd) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.5.0.0.tsv)
+[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...d4deecc848ea222c0877ef3571fbe8677bc5b38ee9e76ba1ffea15ac372ba003) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/150fc070d86c5ff0ebea308ca47f7fdb7acc7c9b7d8d45f05298cb84ad0617bd) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.5.0.0.tsv)
 
-Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 538 C#-Dateien einschließlich Altbestand, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
+Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 545 C#-Dateien einschließlich Altbestand, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
 
 | Merkmal | 0.2.0.30 | 1.5.0.0 |
 |---|---:|---:|
-| Roslyn-Einträge | 4231 | 10412 |
+| Roslyn-Einträge | 4231 | 10488 |
 | Eigene Unterfunktions-IDs | 168 | 722 |
 | Themen mit eigener Untergliederung | 59 | 92 |
 | Mehrdimensionale Prüfwerte je Unterfunktion | 13 | 13 |
 
-**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 22, Vorschau-Archiv 21, Zusammengeführt 16, geändert 850, neu 6319, nicht zugeordnet 10, verschoben und geändert 11, Überarbeitet 100. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
+**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 23, Vorschau-Archiv 21, Zusammengeführt 16, geändert 850, neu 6395, nicht zugeordnet 10, verschoben und geändert 11, Überarbeitet 102. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
 
 **Wortlautvergleich** · 187 normalisierte Gruppen. 89 mit gemeinsamer Zuständigkeit, 94 mit mehreren fachlichen Bezügen, 4 mit Nachfolgeregel. Davon 47 mit unterschiedlichen Altstatus. [Abgrenzung](docs/Hofgarten/Textgruppen.psv) und [Konfliktentscheidungen](docs/Hofgarten/Konflikte.psv) bewahren die Originale. Semantische Ähnlichkeit über verschiedene Formulierungen hinweg bleibt eine Fachprüfung.
 
@@ -19,8 +19,8 @@ Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spie
 
 | Typ | Methoden vorher / jetzt | Dateien | Höchster Verzweigungswert vorher / jetzt | Aktuelle Prüfstelle |
 |---|---:|---:|---:|---|
-| Hud | 396 / 1033 | 107 | 123 / 226 | [Tal.Hud.Info()](native/Tal/Planner.cs) |
-| Valley | 551 / 1740 | 130 | 95 / 229 | [Tal.Valley.ValidStaff()](native/TalCore/CrewWork.cs) |
+| Hud | 396 / 1034 | 107 | 123 / 226 | [Tal.Hud.Info()](native/Tal/Planner.cs) |
+| Valley | 551 / 1760 | 132 | 95 / 229 | [Tal.Valley.ValidStaff()](native/TalCore/CrewWork.cs) |
 | Main | 113 / 201 | 21 | 45 / 109 | [Tal.Main.HandlePointer(InputEventMouseButton)](native/Tal/Main.cs) |
 
 Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Messwerkzeug. Roslyn zählt Verzweigungen und logische Operatoren nach [Structure.cs](native/Tools/Methoden/Structure.cs). Die Zuordnung der aktuellen Dateien gilt für beide Stände. Das Verfahren misst keine Entwicklungszeit.
@@ -40,6 +40,7 @@ Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Mess
 
 ## Befunde und Grenzen
 
+- [Winterruhe der Obstbäume und Fallobst](https://github.com/themakina/Bloom-Prosper/blob/150fc070d86c5ff0ebea308ca47f7fdb7acc7c9b7d8d45f05298cb84ad0617bd/docs/Weitental2/Tests31/Obstwinter-Linux.txt) · [Spielcode d4deecc848ea](https://github.com/themakina/Bloom-Prosper/commit/d4deecc848ea222c0877ef3571fbe8677bc5b38ee9e76ba1ffea15ac372ba003). Kältestunden und Wärme jede Nacht unabhängig nachgerechnet, zwei Winter am selben Kalendertag mit unterschiedlichem Austrieb des Apfels, Blütenfrost nur nach dem Austrieb, Kronenkarte gleich dem Kern. Fallobst fällt nach einer Woche, fault ohne Zufall, wird am Baum aufgelesen und am Haus gesichtet, drei von fünf Äpfeln in Güte B. Weltmenü, Standortfenster und liegendes Obst im Client, Laden bytegleich, Gegenproben. Bild auf einer Grafikkarte, Windows und zwei persönlich gespielte Winter bleiben offen.
 - [Paprika und Chili als Kulturformen einer Art](https://github.com/themakina/Bloom-Prosper/blob/bb5056cf40e1ac8a22e4475aba9b8411e7b9a1fe2cda587181e148cfc7e2f2cd/docs/Weitental2/Tests31/Capsicum-Linux.txt) · [Spielcode 610a73544964](https://github.com/themakina/Bloom-Prosper/commit/610a7354496464e62fa4bfe80cc18e6a50c60d73f64b2e8cce83bf38634ac712). Eine Art mit drei Kulturformen und Chili als Gattung ohne Saat, Suche nach Peperoni und Cayenne, Frostgrenze der Tomate und Winterkälte außer unter Glas, kein Vorteil im Fruchtwechsel unter Nachtschattengewächsen, Paprikagewürz und Chiliflocken mit Abnehmer und Haltbarkeit, Beetrat, zwei ältere Spielstände und vier Regalplätze in vier Drehungen. Im Spiel Pflanzenbuch und Beetdeckung. Eigene Blattform, Sichtprüfung unter Windows und persönliche Abnahme bleiben offen.
 
 - **Freigabe 1.5.0.0** · [Spielcode 090a51fe94ba](https://github.com/themakina/Bloom-Prosper/commit/090a51fe94ba5d72a069ecfd98c3b16b6b1f42c81595a4bd71016f0354f3b545) · [Linux-Protokoll](https://github.com/themakina/Bloom-Prosper/blob/e31baeaa3e89cf48f5b95a2c46f04e6007e508f1f5836410c00744d47a01721e/docs/Weitental2/Tests31/Freigabe-1.5-Linux.txt) · [Windows-Prüfung](https://github.com/themakina/Bloom-Prosper/actions/runs/50662021982). Der Freigabelauf belegt den Stand nach der Kürbissaat mit der Versionsnummer 1.5.0.0 mit 936 Erfolgsmeldungen wie im Vorgängerlauf. Das entpackte Windows-Paket bestand die Referenzprüfung. Die Prüfsumme stimmte nach erneutem Download überein. Ein Start mit Grafikkarte, eine Hörprobe und die persönliche Abnahme mit Bild und Ton stehen aus.
