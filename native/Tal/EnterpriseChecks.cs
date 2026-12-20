@@ -112,6 +112,49 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(V.F.Money==cash+offer.Price&&V.DealStock(q.K,1)==15,"Bestätigte Ladung genau einmal bezahlt");  // ↳ Die beiden gesperrten Stücke bleiben außerhalb der Deckung.
         GD.Print("OK ANGEBOTSWECHSEL 3D · volle Karre ohne Käufer · alte Kürzung verworfen · neue Vertragslücke vor erneuter Marktfreigabe");  // ↳ Meldet nur den vollständig geprüften Bedienweg.
     }  // ↳ Ende der Prüfung am Verkaufsfenster.
+    IEnumerable<int> DealFirstChecks(){  // ↳ Prüft den ersten Abholabend über die sichtbare Vertragswahl.
+        phase="Erste Hausabholung";int previous=Desk.Text;Desk.Text=120;  // ↳ Die Auswahl muss auch mit großer Schrift lesbar bleiben.
+        LoadWorld(Valley.Create(263));yield return 0;  // ↳ Startet auf einem eigenen Hof ohne laufende Zusagen.
+        var cycle=new DealCycle(2,2){Start=5};var q=V.DealQuote("radish",cycle);  // ↳ Der Hof soll am letzten Frischetag und zwei Tage später liefern.
+        int until=V.F.Day+Valley.ShelfLife(q.K)-1;  // ↳ Die Haltbarkeit folgt dem echten Warenkatalog.
+        Must(q is {Ok:true,Grade:1,Units:8,First:6,Last:8}&&until==6,"Radieschen bis einschließlich Tag sechs");  // ↳ Verankert beide Termine unabhängig von der Anzeige.
+        for(int i=0;i<q.Units;i++){  // ↳ Genau eine Abholung ist aus dem vorhandenen Vorrat möglich.
+            V.F.Bag[q.K][q.Grade]++;  // ↳ Legt jeweils ein Radieschen in den Bestand.
+            V.S.Lots.Add(new(V.F.Next++,q.K,q.Grade,1,V.F.Day,until));  // ↳ Jede Charge besitzt einen eigenen Frischebeleg.
+        }  // ↳ Die acht Stück sind weder verkauft noch gebunden.
+        Open("village");yield return 0;if(!Ui.DealView){Hit("Liefervertrag");yield return 0;}  // ↳ Öffnet das Angebot unabhängig vom zuletzt benutzten Reiter.
+        Choose("price-history",Array.IndexOf(Valley.Content.Goods.Keys.Where(Valley.Produce).ToArray(),q.K));yield return 0;  // ↳ Wählt die frische Ware im Dorfhandel.
+        var first=Ui.Widget<OptionButton>("deal.first");var font=first.GetThemeFont("font");  // ↳ Liest die tatsächlich dargestellte Auswahl und ihre Schrift aus.
+        Must(first.Visible&&first.Selected==0&&first.ItemCount==5&&Ui.DealRows[0].Day==4,"Drei Tage Vorlauf als Vorgabe");  // ↳ Die bisherige Frist bleibt ohne Eingriff erhalten.
+        for(int i=0;i<5;i++){  // ↳ Prüft alle zulässigen Abende einzeln.
+            string text=first.GetItemText(i);  // ↳ Die Meldung muss den Kalendertag statt nur der Wartezeit nennen.
+            Must(text.Contains($"Erste Abholung · Tag {4+i}")&&font.GetStringSize(text,fontSize:(int)Math.Round(Botanical.BodySize*1.2)).X<=first.Size.X-36,text);  // ↳ Lässt Platz für Pfeil und Ränder bei 120 Prozent.
+        }  // ↳ Ende der Beschriftungsprüfung.
+        Ui.AuditPremium();var before=ValleyStore.Encode(V);decimal cash=V.F.Money;  // ↳ Vergleicht die folgenden Ansichten mit demselben Hof.
+        Choose("deal.first",2);yield return 0;Choose("deal.count",1);yield return 0;Choose("deal.interval",1);yield return 0;  // ↳ Umfang und Rhythmus nach dem Vorlauf einstellen.
+        Must(first.Selected==2&&Ui.DealRows.SequenceEqual(V.DealQuote(q.K,cycle).Weeks)&&Ui.DealRows[0].Evening.ExpectedPickup==8&&  // ↳ Die acht Stück reichen am letzten gültigen Abend.
+            Ui.DealRiskLine.Contains("Lücke bei Termin 2")&&Ui.DealRows[1].Day==8,"Erster Termin bleibt bei geändertem Rhythmus gedeckt");  // ↳ Erst der zweite Termin fällt aus.
+        Hit("Vertrag je Abend");yield return 0;Choose("deal.first",3);yield return 0;  // ↳ Verschiebt die erste Abholung um genau einen Tag über die Frist.
+        Must(Ui.DealByEvening&&Ui.DealRows[0] is {Day:7,Expiring:8,Evening:{Stock:0,Missing:8,ExpectedPickup:0}}&&  // ↳ Abgelaufene Radieschen dürfen keinen einzigen Bedarf mehr decken.
+            Ui.DealRows[1].Day==9&&Ui.DealRiskLine.Contains("Lücke bei Termin 1"),"Verderb verschiebt die erste Lücke");  // ↳ Auch der Folgeabend verschiebt sich.
+        Ui.AuditPremium();Hit("Vertrag Gesamtplan");yield return 0;  // ↳ Kehrt zur kumulierten Ansicht zurück.
+        Must(!Ui.DealByEvening&&Ui.DealRows[1].Balance==-16&&first.Selected==3,"Zwei fehlende Lieferungen im Gesamtplan");  // ↳ Kein Stück darf aus der vorigen Wahl übernommen werden.
+        Choose("deal.first",2);Hit("Liefervertrag schließen");yield return 0;  // ↳ Bestätigt absichtlich noch die vorherige Schaltfläche vor dem nächsten Bild.
+        Must(V.Deal==null&&Note.Contains("Angebot hat sich geändert")&&before.SequenceEqual(ValleyStore.Encode(V)),"Veraltete Zusage ohne Buchung abgewiesen");  // ↳ Auch Geld, Zeit und Ware müssen unverändert bleiben.
+        Must(first.Selected==2&&Ui.DealRows[0] is {Day:6,Expiring:0,Evening.ExpectedPickup:8},"Neue Zusage erst nach frischer Vorschau");  // ↳ Die Rückwahl macht die vorhandenen Stücke wieder nutzbar.
+        Hit("Liefervertrag schließen");yield return 0;  // ↳ Erst jetzt den geprüften Vertrag annehmen.
+        Must(!first.Visible&&V.Deal is {Next:6,Done:0} deal&&deal.Schedule==cycle&&deal.Price==q.Price&&V.F.Money==cash&&V.Stock==8,"Zusagen ohne vorgezogene Abholung");  // ↳ Frist und Preis bleiben fest, Zahlung und Entnahme folgen erst später.
+        var saved=ValleyStore.Encode(V);LoadWorld(ValleyStore.Decode(saved));yield return 0;  // ↳ Prüft die Zusage über den regulären Ladeweg.
+        Open("village");yield return 0;if(!Ui.DealView){Hit("Liefervertrag");yield return 0;}  // ↳ Zeigt den laufenden Vertrag erneut.
+        Hit("Vertrag je Abend");yield return 0;Ui.AuditPremium();  // ↳ Die Abendansicht ist weiterhin lesbar und rein informativ.
+        Must(!first.Visible&&!Ui.HasAction("Liefervertrag schließen")&&V.Deal is {Next:6} restored&&restored.Schedule==cycle&&  // ↳ Eine laufende Zusage darf nicht erneut verhandelbar sein.
+            Ui.DealRows[0].Day==6&&Ui.DealRows[1].Day==8&&saved.SequenceEqual(ValleyStore.Encode(V)),"Feste Termine nach Laden");  // ↳ Bestätigt den unveränderten Hof mit beiden Abholabenden.
+        while(V.F.Day<6)Must(V.Finish().Ok,"Bis zur vereinbarten Abholung");  // ↳ Lässt insbesondere den früheren Standardtermin verstreichen.
+        Must(V.Stock==8&&V.Deal is {Next:6,Done:0}&&V.Finish().Ok&&V.Stock==0&&V.Deal is {Done:1,Next:8}&&  // ↳ Die Übergabe geschieht erst am gewählten Abend vor dem Verderb.
+            V.F.Reports[^1].Log.Income.GetValueOrDefault("Lieferungen")==q.Price,"Erste Zahlung an Tag sechs");  // ↳ Vergleicht die tatsächliche Buchung mit der Preiszusage.
+        Desk.Text=previous;LoadWorld(Valley.Create(263));yield return 0;  // ↳ Gibt die ursprüngliche Schriftgröße an die übrigen Proben zurück.
+        GD.Print("OK ERSTTERMIN 3D · 120 % · Tag 6 gedeckt, Tag 7 verdorben · alte Zusage abgewiesen · nach Laden bezahlt und nächster Termin Tag 8");  // ↳ Bestätigt die Bedienung erst nach der echten Abholung.
+    }  // ↳ Ende der Terminprobe.
     IEnumerable<int> DealCycleChecks(){  // ↳ Wählt die Laufzeit im Dorf und verfolgt die echte Abholung bis ins Buch.
         static bool Fits(OptionButton field){  // ↳ Kontrolliert jede Auswahl auch bei 120 Prozent Schriftgröße.
             int size=(int)Math.Round(Botanical.BodySize*1.2);  // ↳ Entspricht der Größenberechnung im Dorfhandel.
@@ -849,6 +892,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         AddTomato();Open("village");yield return 0;  // ↳ Die letzte freie Lagereinheit ersetzt die Ernte.
         Must(Ui.DealRows.All(w=>w.NightRisk==0)&&Ui.DealHarvestNote.Contains("Einlagerung"),"Passende Ersatzware hebt die Warnung auf");  // ↳ Der tatsächliche Frost auf dem Beet löst keine pauschale Warnung aus.
         foreach(int frame in DealCycleChecks())yield return frame;  // ↳ Prüft zusätzlich die Wahl und die laufenden Termine nach dem Laden.
+        foreach(int frame in DealFirstChecks())yield return frame;  // ↳ Prüft anschließend den Vorlauf und die Haltbarkeit am ersten Abholabend.
         foreach(int frame in RequestDeadlineChecks())yield return frame;  // ↳ Eine echte Kaufanfrage vor der Hausabholung prüfen.
         foreach(int frame in SaleDeadlineChecks())yield return frame;  // ↳ Prüft die Folgefrist am echten Marktangebot.
         foreach(int frame in StandDeadlineChecks())yield return frame;  // ↳ Prüft den Hofstand und die bestehende Fehlmenge bei Teilabholung.

@@ -387,6 +387,8 @@ static class LogicAudit  // ↳ Definiert die Klasse LogicAudit
             {  // ↳ Beginn von Fallunterscheidung für run.R.Next(6)
                 string k = Pick(run, Crops);  // ↳ Initialisiert k mit Pick(run, Crops)
                 var cycle = (run.Done % 4) switch { 0 => new DealCycle(1,7), 1 => new DealCycle(4,1), 2 => new DealCycle(3,2), _ => DealCycle.Standard };  // ↳ Variiert die Terminfolge ohne weiteren Zufallszug.
+                int lead = Valley.DealLead + run.Done % (Valley.DealMaxLead - Valley.DealLead + 1);  // ↳ Die Vorlaufwahl ändert die Folge der Zufallszahlen nicht.
+                if (lead != Valley.DealLead) cycle = cycle with { Start = lead };  // ↳ Der Standardvertrag behält seine bisherige Darstellung.
                 var terms = Quote(run, "Vertragsangebot", () => v.DealQuote(k,cycle,run.Done%3==0));  // ↳ Prüft den gewählten Entwurf ohne Nebenwirkung.
                 // Terms may go stale before signing. Signing has to check them again and refuse without side effects.
                 if (run.R.Next(4) == 0) { run.Last = "Zeit vor Vertrag"; v.Advance(run.R.Next(60, 1500)); }  // ↳ Führt den Zweig aus, wenn run.R.Next(4) == 0
@@ -1022,7 +1024,8 @@ static class LogicAudit  // ↳ Definiert die Klasse LogicAudit
                 if (seen.Terms != terms) run.Note("P0 Vertragsbedingungen verändert", $"{seen.Terms} → {terms}");  // ↳ Ruft run.Note auf, falls seen.Terms != terms
                 if (settled < seen.Settled) run.Note("P0 Vertragslieferung zurückgesetzt", $"{seen.Settled} → {settled}");  // ↳ Ruft run.Note auf, falls settled < seen.Settled
             }  // ↳ Ende von Bedingung run.Deal is { } seen && seen…
-            if (!d.Schedule.Valid || settled >= d.Schedule.Count || d.Next != d.Signed + Valley.DealLead + settled * d.Schedule.Every)  // ↳ Bei laufender Zusage muss der nächste Termin aus der vereinbarten Folge hervorgehen.
+            int first = d.Signed + (d.Schedule.Start ?? 3);  // ↳ Den Vorlauf oder die drei Tage des Altvertrags unabhängig nachrechnen.
+            if (!d.Schedule.Valid || d.Cycle != d.Rate?.Cycle || settled >= d.Schedule.Count || d.Next != first + settled * d.Schedule.Every)  // ↳ Zusage, Preisbeleg und nächste Fälligkeit müssen übereinstimmen.
                 run.Note("P0 Liefertermin nicht genau einmal abgerechnet", $"Termin Tag {d.Next} nach {settled} Abrechnungen seit Tag {d.Signed}");  // ↳ Ruft run.Note auf
             if (d.AllowPartial)  // ↳ Den Stückpreis und die fällige Strafe unabhängig von der Buchungsroutine nachrechnen.
             {  // ↳ Jede verstrichene Abholung erhält genau einen Nachweis.
@@ -1030,7 +1033,7 @@ static class LogicAudit  // ↳ Definiert die Klasse LogicAudit
                 int filled=0;  // ↳ Bezahlte Teile zählen nicht für den Erfüllungsbonus.
                 for (int i=0;i<settled&&i<(d.Pickups?.Count??0);i++)  // ↳ Jeden Termin ab Vertragsbeginn neu bestimmen.
                 {  // ↳ Anfang der einzelnen Prüfung.
-                    var slip=d.Pickups![i];int date=d.Signed+Valley.DealLead+i*d.Schedule.Every;  // ↳ Die echte Frist ergibt sich aus dem Vertrag.
+                    var slip=d.Pickups![i];int date=first+i*d.Schedule.Every;  // ↳ Jeden Teilbeleg vom ersten vereinbarten Abend aus nachzählen.
                     if (slip.Day!=date||slip.Before is not {} start) { run.Note("P0 Teilbeleg ohne Ausgangslage", d.K);continue; }  // ↳ Ein fehlender oder vertauschter Termin ist kein regulärer Ausfall.
                     bool blocked=d.LimitedDays?.Contains(date)==true;  // ↳ Technische Ausfälle kosten keine Strafe.
                     int quantity=blocked?0:start.Offered;  // ↳ Ohne Buchungsgrenze gilt die vorbereitete Menge.

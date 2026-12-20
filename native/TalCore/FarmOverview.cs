@@ -96,7 +96,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         var risk=weeks.FirstOrDefault(w=>w.Balance<0)??weeks.FirstOrDefault(w=>w.Stock<w.Required);  // ↳ Eine echte Lücke geht einer nur mit Ernte erfüllbaren Frist vor.
         if(S.Deal is {} contract&&risk!=null){  // ↳ Zeigt den ersten betroffenen Termin auch bei vollständiger Deckung der nächsten Lieferung.
             string good=Content.Goods[contract.K].Name;  // ↳ Nennt die im Vertrag vereinbarte Ware.
-            int level=risk.Balance<0&&risk.Day-F.Day<=DealLead?2:1;  // ↳ Eine nahe Lücke ist wichtig, ein ferner Engpass oder Erntebedarf ist zu beachten.
+            const int warningDays=3;  // ↳ Eine ungedeckte Abholung wird drei Tage vorher wichtig, unabhängig vom gewählten Vorlauf.
+            int level=risk.Balance<0&&risk.Day-F.Day<=warningDays?2:1;  // ↳ Ferne Lücken und noch ausstehende Ernten bleiben Hinweise.
             string value=$"{transit} · {good} · {contract.Schedule.Label(risk.Week)}, Tag {risk.Day}"+(gap!=null?" · Lieferengpass":"");  // ↳ Trennt den gefährdeten Abholtag von den eingehenden Lieferungen.
             string cause=risk.Balance<0  // ↳ Der Saldo enthält die erwartete Ernte bereits, deshalb zählt sie nicht nochmals zur Deckung.
                 ?$"Lager {risk.Stock}, Ernte {risk.Growing} erwartet, {-risk.Balance} von {risk.Required} fehlen. Bei Ausfall bis {Euro.Show(contract.Penalty)}."  // ↳ Eine mögliche Strafe ist weder sicher noch bereits gebucht.

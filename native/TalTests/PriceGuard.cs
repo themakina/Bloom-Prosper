@@ -727,6 +727,60 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
         return notes;  // ↳ Liefert die Fehler der Gegenproben.
     }  // ↳ Ende von ReservedCases.
 
+    static void FirstPickup()  // ↳ BP-066.10 und BP-115.03 prüfen Vorlauf, Preis und Abholbelege.
+    {  // ↳ Die vierwöchige Zusage bleibt nach der ersten Teilabholung bestehen.
+        static void Require(bool ok,string why){if(!ok)throw new InvalidOperationException("P0 Ersttermin · "+why);}  // ↳ Jeder Verstoß beendet auch den kurzen Preisschutzlauf.
+        static string Contract(SupplyDeal d)=>JsonSerializer.Serialize(d,Data.Json);  // ↳ Im Spielstand ausschließlich den Vertrag ersetzen.
+        static byte[] Changed(byte[] raw,Action<SupplyDeal> alter){  // ↳ Eine formal lesbare Testdatei erzeugen.
+            var d=Load(raw).Deal!;string before=Contract(d);  // ↳ Jede Änderung beginnt auf einer eigenen Kopie.
+            alter(d);return MigrationTests.Edit(raw,before,Contract(d),"BPTAL02\n");  // ↳ Den geänderten Vertrag mit neuer Prüfsumme vorlegen.
+        }  // ↳ Das Original bleibt unverändert.
+        static void Reject(byte[] raw,Action<SupplyDeal> alter,string why){  // ↳ Nur die fachliche Ablehnung des Vertrags zählt.
+            try{Load(Changed(raw,alter));}catch(InvalidDataException e)when(e.Message.Contains("(Liefervertrag)")){return;}  // ↳ Ein Fehler im Dateikopf wäre kein Vertragsnachweis.
+            throw new InvalidOperationException("P0 Ersttermin beim Laden · "+why);  // ↳ Unwidersprochen übernommene Änderungen melden.
+        }  // ↳ Ende der Ladegegenprobe.
+        const string k="radish";var v=Valley.Create(263);v.F.Money=200m;  // ↳ Genug Geld für die Vertragsstrafe vorhalten.
+        var raw=Save(v);var cycle=new DealCycle(4,7){Start=5};  // ↳ Gleiche Wochenfolge wie bisher, aber zwei Tage später beginnen.
+        var q=v.DealQuote(k,cycle,true);var standard=v.DealQuote(k);  // ↳ Beide Angebote nutzen den Kurs des Unterschriftstags.
+        Require(q.Ok&&q.First==6&&q.Price==121.20m&&q.Price==standard.Price&&q.Rate?.Cycle==cycle&&  // ↳ Trotz späterer Abholung bleiben acht Stück zu je 15,15 Euro zugesagt.
+            v.DealQuoteParts(k,cycle).Sum(x=>x.Amount)==q.Price,"Abholpreis am ersten Abend");  // ↳ Die sichtbare Aufschlüsselung muss auf den Cent aufgehen.
+        foreach(int start in new[]{int.MinValue,0,2,3,8,int.MaxValue}){  // ↳ Drei gilt ausschließlich als fehlendes Zusatzfeld.
+            var invalid=cycle with{Start=start};  // ↳ Ungültige Werte nicht still auf die Standardfrist kürzen.
+            Require(!v.DealQuote(k,invalid).Ok&&!v.SignDeal(q with{Schedule=invalid}).Ok,"Ungültiger Vorlauf "+start);  // ↳ Angebot und Bestätigung getrennt absichern.
+        }  // ↳ Ende der ungültigen Terminwerte.
+        var other=v.DealQuote(k,cycle with{Start=4},true);  // ↳ Ein zulässiger Nachbartermin gilt nicht für die gewählte Zusage.
+        foreach(var forged in new[]{q with{First=other.First},q with{Schedule=other.Schedule},q with{Weeks=other.Weeks},  // ↳ Tag, Folge und Einzelabende getrennt austauschen.
+            q with{Rate=other.Rate},q with{Price=q.Price+.01m},q with{Rate=q.Rate! with{Unit=15.16m}}})  // ↳ Fremde Preisbelege und einzelne Centabweichungen abweisen.
+            Require(!v.SignDeal(forged).Ok&&raw.SequenceEqual(Save(v)),"Geändertes Angebot angenommen oder gebucht");  // ↳ Weder Reservierung noch Zahlung vor einer gültigen Zusage.
+        var old=Load(raw);Require(old.SignDeal(standard).Ok,"Standardabschluss");  // ↳ Der frühere Vertrag kennt keine Vorlaufwahl.
+        var legacy=Save(Load(Changed(Save(old),d=>d.Rate=null)));  // ↳ Eine gültige Altzusage ohne Preisbeleg übernehmen.
+        Require(Load(legacy).Deal?.Next==4,"Altvertrag ohne Vorlauf");  // ↳ Der alte Abholabend bleibt am vierten Tag.
+        Reject(legacy,d=>d.Next=6,"Altfrist verschoben");  // ↳ Die neue Wahl darf den Altvertrag nicht nachträglich verlängern.
+        Reject(legacy,d=>{d.Cycle=cycle;d.Next=6;},"Vorlauf ohne Beleg");  // ↳ Ein passend verschobener Termin braucht eine neue Zusage.
+        Require(v.SignDeal(q).Ok,"Spätere Abholung bestätigen");var signed=Save(v);  // ↳ Erst jetzt besteht die Bindung.
+        Reject(signed,d=>{var bad=cycle with{Start=3};d.Cycle=bad;d.Next=4;d.Rate=d.Rate! with{Cycle=bad};},"Doppelte Darstellung des Standardvorlaufs");  // ↳ Auch bei gleichem Preis und stimmigem Datum eine unzulässige Doppelbelegung abweisen.
+        Reject(signed,d=>d.Next=4,"Rückfall auf Standardfrist");  // ↳ Die Frist bleibt an den gewählten Vorlauf gebunden.
+        Reject(signed,d=>d.Rate=other.Rate,"Falscher Preisbeleg");  // ↳ Ein anderer Start bei identischem Kurs ist unzulässig.
+        Reject(signed,d=>{d.Cycle=other.Schedule;d.Next=5;},"Abweichender Vorlauf im Vertrag");  // ↳ Termin und Folge ohne passenden Preisbeleg ablehnen.
+        Reject(signed,d=>{d.Price=121.28m;d.Penalty=30.32m;d.Bonus=48.51m;d.Rate=d.Rate! with{Unit=15.16m};},"Kurs mit Folgebeträgen");  // ↳ Rechnerisch passende Summen am echten Kurs prüfen.
+        v=Load(signed);  // ↳ Auf dem unveränderten geladenen Hof weiterspielen.
+        while(v.F.Day<q.First){  // ↳ Das Warnfenster orientiert sich an der verbleibenden Zeit.
+            Require(v.Overview().Single(x=>x.Key=="freight").Level==(q.First-v.F.Day<=3?2:1),"Warnstufe vor der Abholung");  // ↳ Der längere Vorlauf darf die höhere Stufe nicht vorziehen.
+            Require(v.Finish().Ok,"Tageswechsel bis zum Abholabend");  // ↳ Echte Tage ohne Verschieben der Spieluhr durchlaufen.
+        }  // ↳ Am vereinbarten Tag ist die gesamte Menge offen.
+        Stock(v,k,2);var due=Save(v);var loaded=Load(due);var deal=loaded.Deal!;  // ↳ Zwei echte Stück machen einen unberechtigten Warenabgang sichtbar.
+        var later=cycle with{Start=6};deal.Cycle=later;deal.Rate=q.Rate! with{Cycle=later};deal.Next=q.First+1;  // ↳ Die ansonsten plausible Verschiebung um einen Abend verletzt die bereits erteilte Zusage.
+        Require(!loaded.Finish().Ok,"Abrechnung nach Vertragswechsel");  // ↳ Die ursprüngliche Zusage schützt den laufenden Hof.
+        deal.Cycle=cycle;deal.Rate=q.Rate;deal.Next=q.First;  // ↳ Nur die absichtlichen Änderungen zurücknehmen.
+        Require(due.SequenceEqual(Save(loaded)),"Geld, Vorrat oder Tag nach Ablehnung verändert");  // ↳ Die Referenz umfasst auch Bücher und Chargen.
+        Require(loaded.Finish().Ok,"Ursprüngliche Teilabholung");var paid=Save(loaded);  // ↳ Die Übergabe legt den Abend im Warenbeleg fest.
+        var slip=Load(paid).Deal!.Pickups!.Single();  // ↳ Genau ein Beleg für den ersten Abend.
+        Require(slip.Day==6&&slip.Units==2&&slip.Paid==30.30m&&slip.Fee==30.30m,"Teilbetrag und Strafe getrennt");  // ↳ Zahlung und Strafe gleichen sich auf den Cent aus.
+        Reject(paid,d=>{d.Cycle=other.Schedule;d.Rate=other.Rate;d.Next--;},"Erster Abend widerspricht Teilbeleg");  // ↳ Der gebuchte Abend begrenzt auch gemeinsam verschobene Termine.
+        Reject(paid,d=>d.Pickups=d.Pickups!.SetItem(0,slip with{Day=5}),"Verschobener Abholbeleg");  // ↳ Den bestätigten Abend nicht allein zurückdatieren.
+        Console.WriteLine("OK TERMINBINDUNG · Tag 6 zu 121,20 € · Warnfenster drei Tage · Altvertrag, Preisbindung und Teilbeleg vor und nach Laden");  // ↳ Eindeutiger Nachweis im Preisschutzlauf.
+    }  // ↳ Ende der Gegenproben zur ersten Abholung.
+
     // ---------------------------------------------------------------------------------------------------------------
     // Für den vollen Kernlauf: alle Proben auf drei Höfen, dazu alle Gegenproben. Scheitert an jedem Befund P0 bis P2.
     public static void Check(bool verbose = false)  // ↳ Führt alle zehn Vorgänge und ihre Gegenproben aus.
@@ -755,6 +809,7 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
             if (day > 1) Step(where + " Rückverkauf", () => Salvaged(p, v, where));  // ↳ Führt die Eigenbauten am günstigsten Angebotstag aus.
         }  // ↳ Ende von Schleife.
         Step("Mengenrabatt", () => Bulk(p, Farm()));  // ↳ Prüft die Preisstaffeln über alle zulässigen Nachlässe.
+        Step("Erster Abholtermin", FirstPickup);  // ↳ Auch beim gesonderten Preisschutzlauf den vereinbarten ersten Abend prüfen.
         var findings = p.Notes.Concat(PreviewCases()).Concat(ReloadCases()).Concat(HaggleCases()).Concat(SplitCases())  // ↳ Verbindet die Beobachtungen mit den gezielten Fehlerproben.
             .Concat(ReturnCases()).Concat(ResaleCases()).Concat(OvernightCases()).Concat(ReservedCases()).ToList();  // ↳ Ergänzt Rückgabe, Rückkauf, Tageswechsel und Sperrverlust.
         var serious = findings.Where(f => !f.StartsWith("P3", StringComparison.Ordinal)).ToList();  // ↳ Lässt ausschließlich Hinweise der Stufe P3 zu.
