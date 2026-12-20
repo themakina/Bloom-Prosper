@@ -25,6 +25,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         Grade("Pflanzdichte",-Planting.For(t).GradePenalty,"Mit mehr Abstand säen.");  // ↳ Ruft Grade auf
         Grade("Dünger",t.Feed?1:0,"Wirkt, solange das Beet gedüngt ist.");  // ↳ Ruft Grade auf
         Grade("Fruchtwechsel",Game.Rotation(t,t.Crop)?1:0,"Nach einer anderen Pflanzenfamilie säen.");  // ↳ Ruft Grade auf
+        Grade("Kohlpause",-Game.CabbagePenalty(t),$"Gesät {Game.PauseDays(t.CabbagePause)} zu früh. Kohl erst ein Jahr nach Kreuzblütlern säen.");  // ↳ Kohl aus einer Aussaat in der Kohlpause (BP-040.04).
         Grade("Pflegerückstand",-Math.Min(t.Care,2),"Jäten und pflegen.");  // ↳ Ruft Grade auf
         Grade("Nährstoffmangel",F.Options.Nutrients&&t.Soil.Deficit?-1:0,"Kompost oder Dünger geben.");  // ↳ Ruft Grade auf
         Grade("Standort",t.Exposure>=2?-1:0,"Schatten, Salz und Enge meiden.");  // ↳ Ruft Grade auf

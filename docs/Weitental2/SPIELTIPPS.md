@@ -7,7 +7,7 @@ Die Spieltipps gelten für [Windows 1.5.0.0](https://github.com/themakina/Bloom-
 | Dein Ziel | Direkt zum Thema |
 | --- | --- |
 | Erst einmal umsehen | [Marktviertel in Entwicklung](#das-marktviertel-erkunden) · [Rundgang im Schaugarten](#den-sommergarten-erkunden) · [Kamera](#bedienung-und-kamera) · [Ton und Musik](#ton-und-musik) |
-| Den Garten pflegen | [Beetarten](#welches-beet-passt-zu-meinem-hof) · [Pflanzen und Wasser](#pflanzen-und-wasser) · [Eigene Sorten](#wie-züchte-ich-eine-eigene-sorte) · [Sorten im Hofatlas](#welche-sorten-kann-ich-anbauen) · [Trockenperioden](#was-tun-wenn-es-lange-nicht-regnet) · [Dauerregen](#was-tun-wenn-es-tagelang-regnet) · [Spätfrost](#was-tun-bei-frost-im-frühling) · [Hitze](#was-tun-bei-hitze-im-sommer) · [Starkregen und Hagel](#was-tun-bei-starkregen-und-hagel) · [Temperatur für morgen](#wie-warm-wird-es-morgen) · [Boden vor der Aussaat](#wann-ist-der-boden-warm-genug-für-tomaten) · [Obst und Küche](#obstwiese-und-einkochküche) · [Austrieb nach dem Winter](#wann-treiben-meine-obstbäume-aus) · [Fallobst](#was-mache-ich-mit-fallobst) |
+| Den Garten pflegen | [Beetarten](#welches-beet-passt-zu-meinem-hof) · [Pflanzen und Wasser](#pflanzen-und-wasser) · [Kohlpause](#wann-darf-wieder-kohl-ins-beet) · [Eigene Sorten](#wie-züchte-ich-eine-eigene-sorte) · [Sorten im Hofatlas](#welche-sorten-kann-ich-anbauen) · [Trockenperioden](#was-tun-wenn-es-lange-nicht-regnet) · [Dauerregen](#was-tun-wenn-es-tagelang-regnet) · [Spätfrost](#was-tun-bei-frost-im-frühling) · [Hitze](#was-tun-bei-hitze-im-sommer) · [Starkregen und Hagel](#was-tun-bei-starkregen-und-hagel) · [Temperatur für morgen](#wie-warm-wird-es-morgen) · [Boden vor der Aussaat](#wann-ist-der-boden-warm-genug-für-tomaten) · [Obst und Küche](#obstwiese-und-einkochküche) · [Austrieb nach dem Winter](#wann-treiben-meine-obstbäume-aus) · [Fallobst](#was-mache-ich-mit-fallobst) |
 | Tiere halten | [Hühner](#hühner-versorgen) · [Stall ausstatten](#stall-ausstatten) · [Stallarbeit abgeben](#stallarbeit-abgeben) · [Angeln und Fischzucht](#angeln-und-fische-züchten) · [Teichpflege](#wie-pflege-ich-den-teich) |
 | Den Hof ausbauen | [Beete und Wege](#beete-und-wege-gestalten) · [Gebäude](#bauen-und-material-einkaufen) · [Gelände](#gelände-verändern) |
 | Ware bewegen | [Fachmarkt](#einkauf-und-lieferung) · [Routen](#gartenarbeit-planen) · [Lager und Kühlung](#ernte-lagern-und-kühlen) |
@@ -239,6 +239,14 @@ Mit **Einzeln** behältst du die Verteilung und kannst sie korrigieren. Halte **
 Willst du die Kreuzung erhalten, lass die Hülsen bis zur Saatreife stehen. Du kannst einen bestätigten Frischernteauftrag noch vor dem ersten Pflücken abbrechen. Sobald der erste Korb geerntet ist, bleibt der Rest Frischware. Du kannst später weiterpflücken. Zwei zusätzliche Nächte bringen diesem Beet kein Saatgut mehr.
 
 **Eigene Saat** · Lass Erbsen oder Buschbohnen nach der Reife zwei Nächte stehen. Klicke das Beet an und nimm Saat für den nächsten Durchgang oder ernte die Ware. Die Saat liegt danach als eigener Posten in der [Saatgutbank](#wie-züchte-ich-eine-eigene-sorte). Unter **Einkochküche → Gartenernte** kannst du vier Rezepte ausprobieren. [Pflanzen, Quellen und Spielregeln](BOTANIK.md)
+
+### Wann darf wieder Kohl ins Beet?
+
+> **In Entwicklung nach Windows 1.4.0.0** · Neu im **Saatgut** sind **Romanesco** sowie **Ölrettich** und **Rainfarn-Phacelia** zur Gründüngung. Romanesco, Brokkoli, Grünkohl und Kohlrabi zählen als Kohl. Räumst du Kohl oder Ölrettich ab, braucht das Beet ein Spieljahr Pause, bevor dort wieder Kohl wächst. Das Spieljahr hat vier Jahreszeiten in der Länge, die du für deinen Hof gewählt hast. Radieschen stehen nur zwei Tage und lösen keine Pause aus.
+>
+> Wähle unter **Saatgut** eine Kohlart und klicke ein freies Beet an. Läuft dort noch eine Pause, nennt das Beetfenster die restlichen Tage und das nächste freie Beet ohne Pause, etwa **Kohlpause noch 28 Tage · Beet 12 ohne Pause**. Säst du trotzdem, verliert der Kohl auf diesem Beet eine Gütestufe, auch bei einer zweiten Ernte. Unter **Hofbuch → Übersicht → Ursachen** steht beim Beet dann **Kohlpause** mit den Tagen, die gefehlt haben.
+>
+> **Welche Zwischenfrucht passt vor Kohl?** · Ölrettich ist selbst ein Kreuzblütler. Erntest oder entfernst du ihn, beginnt die Pause an diesem Tag neu. Die Rainfarn-Phacelia ist mit keiner Gemüsefamilie verwandt. Unter ihr läuft die Pause weiter und endet zum alten Termin. Bevor du säst, zeigt dir das Beetfenster, was die Zwischenfrucht mit der Pause macht. Ölrettich nimmt das Gasthaus, die Blüten der Phacelia nimmt der Markt.
 
 ### Wann muss ich trotz Regen gießen?
 

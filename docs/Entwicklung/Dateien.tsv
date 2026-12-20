@@ -350,6 +350,7 @@ docs/Weitental2/Tests31/Klang-Linux.txt	Referenz	Prüfprotokoll und Messdaten	�
 docs/Weitental2/Tests31/Klangmessung-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Kleinmodell-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Kochplan-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Kohlpause-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Kompostwege-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Kuehlstrom-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Kuehlwartung-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
@@ -482,6 +483,7 @@ native/Checks/Metrics.cs	Quelle	Kompatibilitätsprüfung	Altprüfung	BP-112	Quel
 native/Checks/Parity.cs	Quelle	Kompatibilitätsprüfung	Altprüfung	BP-112	Quelltext	–
 native/Checks/Program.cs	Quelle	Kompatibilitätsprüfung	Altprüfung	BP-112	Quelltext	–
 native/Core/Bloom.Core.csproj	Quelle	Gemeinsame Spielregeln	–	–	Projekt-XML	–
+native/Core/CropRotation.cs	Quelle	Gemeinsame Spielregeln	Kern	BP-040 BP-035 BP-091	Quelltext	–
 native/Core/Cultivation.cs	Quelle	Gemeinsame Spielregeln	Kern	BP-032 BP-040 BP-030 BP-031 BP-034 BP-006 BP-103	Quelltext	–
 native/Core/Decimals.cs	Quelle	Gemeinsame Spielregeln	Kern	BP-069 BP-122	Quelltext	–
 native/Core/Director.cs	Quelle	Gemeinsame Spielregeln	Kern	BP-080 BP-083	Quelltext	–
@@ -1028,6 +1030,8 @@ native/Tal/Roost.cs	Quelle	Godot-Client	Client	BP-050 BP-051 BP-053	Quelltext	�
 native/Tal/Roost.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/RootSpaceChecks.cs	Quelle	Godot-Client	Clienttest	BP-031 BP-032	Quelltext	–
 native/Tal/RootSpaceChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/RotationChecks.cs	Quelle	Godot-Client	Clienttest	BP-040 BP-091	Quelltext	–
+native/Tal/RotationChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/RouteBookWindow.cs	Quelle	Godot-Client	Client	BP-024 BP-042	Quelltext	–
 native/Tal/RouteBookWindow.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/RulesChecks.cs	Quelle	Godot-Client	Clienttest	BP-079 BP-066	Quelltext	–
@@ -1448,7 +1452,7 @@ native/TalCore/Assembly.cs	Quelle	Hofsimulation	Kern	BP-021 BP-017 BP-018	Quellt
 native/TalCore/Ausschluss.regex	Quelle	Hofsimulation	Katalog	BP-114 BP-123	UTF-8	–
 native/TalCore/Bargains.cs	Quelle	Hofsimulation	Kern	BP-065 BP-062	Quelltext	–
 native/TalCore/Bauphasen.json	Quelle	Hofsimulation	Kern	BP-021 BP-017	JSON	–
-native/TalCore/BedCauses.cs	Quelle	Hofsimulation	Kern	BP-091	Quelltext	–
+native/TalCore/BedCauses.cs	Quelle	Hofsimulation	Kern	BP-091 BP-040	Quelltext	–
 native/TalCore/BedOutline.cs	Quelle	Hofsimulation	Kern	BP-030 BP-031	Quelltext	–
 native/TalCore/BedSections.cs	Quelle	Hofsimulation	Kern	BP-030 BP-031 BP-134	Quelltext	–
 native/TalCore/Begriffe.psv	Quelle	Hofsimulation	Kern	BP-136 BP-138	UTF-8	–
@@ -1733,6 +1737,7 @@ native/TalTests/RainTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-043
 native/TalTests/RealModelTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-080 BP-081 BP-083 BP-086 BP-091	Quelltext	–
 native/TalTests/ReasoningTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-082 BP-080 BP-081 BP-083 BP-084 BP-085	Quelltext	–
 native/TalTests/RequestTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-067	Quelltext	–
+native/TalTests/RotationTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-040 BP-035 BP-036 BP-091	Quelltext	–
 native/TalTests/RouteTrials.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-060 BP-061	Quelltext	–
 native/TalTests/RuleTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-079 BP-066	Quelltext	–
 native/TalTests/SPIELSTART.txt	Quelle	Kernproben und Windows-Paket	Paketprüfung	BP-118	UTF-8	–
