@@ -133,6 +133,8 @@ Im Entwicklungsstand folgen die Steigung und der seitliche Halt des Schuhs dem G
 
 Die Probe `--tal-check --tal-werk` schüttet ein Plateau auf, füllt die Kanne und lädt den Hof erneut. Auf der Böschung misst sie das Schuhnetz gegen die Bodenhöhe und die Lage des Unterschenkels zum Knöchel. Sie prüft acht Richtungen im freien Gang und mit Kanne, kleinem Korb, großem Korb und Schubkarre. Die persönliche Sichtprobe auf weiteren Wegübergängen bleibt offen.
 
+**Reifenspur in Entwicklung** · Das Kontaktfeld der Wiese erhält den Aufstandspunkt aus der Achse des gedrehten Schubkarrenrads. Die Hoffigur und das Personal nutzen dasselbe Feld. Je nach belegten Plätzen sinken die Halme mit 64 bis 100 Prozent der maximalen Druckwirkung ein. Diese Näherung verändert weder Boden noch Ertrag. In der Pause bleibt die Spur stehen. Die Probe `--tal-check --tal-ernte` vergleicht die Druckwerte unter dem sichtbaren Rad in acht Richtungen, beim Ausweichen am Haus und beim Aufrichten der Halme.
+
 ## Fotofokus und Kameraschwenk
 
 Im Entwicklungsstand misst die Kamera den Abstand zum Ziel erst nach der Ausweichbewegung über Gelände und Dächern. Die Fotoansicht verwendet ihn für die Hintergrundunschärfe. Bei einem harten Richtungswechsel, über 100 ms Bildabstand und in der Fotoansicht setzt die Bewegungsunschärfe aus.

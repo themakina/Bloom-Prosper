@@ -846,6 +846,17 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Hit("Betrieb Heute");yield return 0;  // ↳ Löst „Betrieb Heute“ im Test aus
         Must(Ui.EnterpriseView is {Tab:0,Span:1,Rows:1,Product:"radish"}&&Ui.EnterpriseView.Reasons==reason.Count,"Heute mit Verlust und allen Gründen");  // ↳ Prüft „Heute mit Verlust und allen Gründen“
         Ui.AuditPremium();Shot("betrieb-verlust");  // ↳ Ruft Ui.AuditPremium auf
+        int savedText=Desk.Text;Desk.Text=120;var ledgerBefore=ValleyStore.Encode(V);  // ↳ Beide Vergleichsspalten müssen mit der größten Schrift bedienbar sein.
+        Hit("Zeiten vergleichen");yield return 0;Ui.AuditPremium();  // ↳ Ausgangspunkt ist die Produktkarte mit dem gebuchten Verkaufslohn.
+        Must(Ui.ProductTime is {Key:"radish",Days:1,Current:{} current,Previous:{} prior}&&prior.From==harvestDay&&  // ↳ Der Erntetag wird nicht nochmals zum Folgetag gerechnet.
+            prior.Margin==byHand.Margin&&current.Wage==Valley.ShiftCost&&current.AfterLoss==today.Margin&&  // ↳ Die Beträge stammen aus den vorigen beiden Verkäufen, nicht aus einer Preisschätzung.
+            Ui.ProductTime.Change==today.Margin-byHand.Margin,"Eigener Verkauf und Schicht im Zeitvergleich");  // ↳ Ein Wechsel vom Überschuss zum Verlust bleibt erkennbar.
+        Hit("Abschnitt 56");yield return 0;Ui.AuditPremium();  // ↳ Für zwei volle 56-Tage-Zeiträume ist dieser Hof zu jung.
+        Must(Ui.ProductTime is {Days:56,Change:null,Current:null,Previous:null},"Fehlende Zeiträume bleiben offen");  // ↳ Kein fiktiver Vergleich mit einem Startwert von null.
+        Hit("Abschnitt 1");yield return 0;Hit("Zur Produktliste");yield return 0;Ui.AuditPremium();  // ↳ Zurück zur alten Produktauswahl ohne eine Buchung.
+        Must(Ui.ProductTime==null&&Ui.EnterpriseView is {Span:1,Product:"radish"}&&ledgerBefore.SequenceEqual(ValleyStore.Encode(V)),"Unveränderte Produktauswahl und Bücher");  // ↳ Der Vergleich verändert weder Vorräte noch Geschäftszahlen.
+        GD.Print("OK PRODUKTZEIT 3D · Radieschen, Vortag und laufender Tag, Verkaufslohn, fehlendes Vorjahr und Rückweg bei 120 %");  // ↳ Eigenständiger Nachweis der Bedienung.
+        Desk.Text=savedText;  // ↳ Die anschließenden Vergleiche laufen mit der bisherigen Schrift.
         Hit("Betrieb 7 Tage");yield return 0;  // ↳ Löst „Betrieb 7 Tage“ im Test aus
         Must(Ui.EnterpriseView is {Span:7,Rows:1}&&Ui.EnterpriseView.Reasons==V.ExplainProduct("radish",7).Count,"Woche");  // ↳ Prüft „Woche“
         Hit("Warum Radieschen");yield return 0;  // ↳ Löst „Warum Radieschen“ im Test aus
@@ -901,13 +912,21 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(Ui.HasAction("Treffer Versicherungspolice"),"Hofsuche findet die Police unter Ernteversicherung");  // ↳ Prüft „Hofsuche findet die Police unter Ernteversicherung“
         Hit("Treffer Versicherungspolice");yield return 0;  // ↳ Löst „Treffer Versicherungspolice“ im Test aus
         Must(Panel=="ledger"&&Ui.CoverView is {Open:true,Claims:0}&&Ui.HasAction("Police abschließen")&&!V.Insured&&V.CoverBlock()==null,"Hofsuche führt zur Ernteversicherung");  // ↳ Prüft „Hofsuche führt zur Ernteversicherung“
-        Ui.AuditPremium();Shot("kasse-versicherung-leer");  // ↳ Ruft Ui.AuditPremium auf
+        int policyText=Desk.Text;Desk.Text=120;yield return 0;  // ↳ Zwei Tarife müssen auch bei großer Schrift erreichbar bleiben.
+        Ui.AuditPremium();Shot("kasse-versicherung-leer");  // ↳ Vor dem Kauf ist der Hof unverändert.
+        decimal policyCash=V.F.Money;Hit("Mit Spätfrost abschließen");yield return 0;  // ↳ Wählt die neue Police über den Hofkassenreiter.
+        Must(V.Cover is {Running:true,Frost:true,Adjustment:0}&&V.F.Money==policyCash&&!Ui.HasAction("Police abschließen")&&!Ui.HasAction("Mit Spätfrost abschließen"),"Zusatzschutz nur einmal und ohne Anzahlung");  // ↳ Vor der ersten Nacht wird kein Beitrag fällig.
+        Ui.AuditPremium();Hit("Police beenden");yield return 0;  // ↳ Kehrt zur freien Wahl zurück.
+        Must(!V.Insured&&Ui.HasAction("Mit Spätfrost abschließen")&&V.F.Money==policyCash,"Keine Belastung bei Kündigung vor der ersten Nacht");  // ↳ Prüft die Rückkehr zur Grunddeckung.
+        Desk.Text=policyText;yield return 0;  // ↳ Bewahrt die ursprüngliche Schriftgröße für die übrige Partie.  // ↳ Ruft Ui.AuditPremium auf
         Hit("Schadensbelege");yield return 0;  // ↳ Wechselt vor dem ersten Vertrag zum leeren Belegblick.
         Must(Ui.CoverView is {Open:true,Claims:0}&&!Ui.HasAction("Police abschließen")&&!V.Insured,"Belege schließen keine Police ab");  // ↳ Bestätigt die Trennung von Vertrag und Belegen.
         Hit("Police");yield return 0;  // ↳ Kehrt zum geprüften Angebot zurück.
         Hit("Police abschließen");yield return 0;  // ↳ Löst „Police abschließen“ im Test aus
         Must(V.Cover is {Running:true} policy&&policy.Since==V.F.Day&&Ui.HasAction("Police beenden")&&!Ui.HasAction("Police abschließen"),"Police über die Hofkasse abgeschlossen");  // ↳ Prüft „Police über die Hofkasse abgeschlossen“
-        Open("");yield return 0;  // ↳ Ruft Open mit "" auf
+        Must(V.Cover is {Frost:false},"Tarifwechsel ohne stillen Frostschutz");  // ↳ Das vorige Wahlmerkmal ist nach dem neuen Abschluss gelöscht.
+        GD.Print("OK FROSTPOLICE 3D · zwei Deckungen bei 120 %, Abschluss, Kündigung vor der ersten Nacht und Grunddeckung ohne Anzahlung");  // ↳ Erfasst den vollständigen Bedienweg.
+        Open("");yield return 0;  // ↳ Kehrt zum Hof zurück.
         Must(Act(V.SetDryRule(3)),"Trockenperioden stark");  // ↳ Prüft „Trockenperioden stark“
         for(int i=0;i<10&&V.DryStage==0;i++){Drain();V.F.Forecast="sun";var dry=V.Finish();Must(dry.Ok,dry.Message);ObserveHof();}  // ↳ Wiederholt den Schritt, solange i<10&&V.DryStage==0
         Must(V.DryStage>0,"trockene Tage");  // ↳ Prüft „trockene Tage“

@@ -26,9 +26,22 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Ui.ExpectSetupReply(offered);Ui.SendSetupReply(offered);  // ↳ Eine aktuelle, passende Antwort bleibt wirksam.
         Must(Ui.SetupChoiceKept(offered),"Bestätigtes Profil genau einmal übernommen");  // ↳ Die automatische Einrichtung erfüllt ihre eigentliche Aufgabe weiterhin.
         Open("options");yield return 0;Hit("Bloom Intelligence");yield return 0;Hit("Lokales Modell");yield return 0;  // ↳ Nun ein tatsächlich geändertes Profil speichern.
+        Hit("Leistung und Test");yield return 0;  // ↳ Den bisherigen Dienst vor der Einrichtung selbst auswählen.
+        foreach(var profile in new[]{InferenceProfile.Hybrid,InferenceProfile.Gpu}){  // ↳ Beide grafischen Profile mit derselben lokalen Modellkennung vergleichen.
+            Choose("model.hardware",(int)profile);yield return 0;Hit("Geräteprofil speichern");yield return 0;  // ↳ Die wirkliche Gerätewahl übernehmen.
+            var selected=offered with{Profile=profile};Ui.UseLoad(new(.1,4096,selected.VideoLimitMb+1,.1));  // ↳ Kontrollierte Überschreitung der Grafikgrenze ohne Hardwaremessung.
+            Must(Ui.SetupChoiceKept(selected)&&Ui.GateText.Contains("Grafikspeicher"),"Grafikgrenze vor der Einrichtung "+profile);  // ↳ Keine Scheinprobe mit dem falschen Ausgangsprofil.
+            Ui.ExpectSetupReply(offered);Ui.SendSetupReply(offered,owned:false);  // ↳ Der vorhandene Dienst stimmt in Kennung und Port mit dem CPU-Angebot überein.
+            Must(Ui.SetupChoiceKept(selected)&&Ui.GateText.Contains("Grafikspeicher"),"Vorhandener Dienst verliert Grafikgrenze "+profile);  // ↳ Kennung allein belegt keine CPU-Ausführung.
+        }  // ↳ Die Abfrage hat weder einen Prozess gestartet noch einen Download ausgelöst.
+        Choose("model.hardware",0);yield return 0;Hit("Verbindung");yield return 0;  // ↳ Das normale Ausgangsprofil für den Widerruf vorbereiten.
         Ui.Widget<CheckButton>("model.enabled").ButtonPressed=false;yield return 0;Choose("model.profile",0);yield return 0;  // ↳ Das ursprüngliche Standardprofil wiederherstellen.
         Ui.ExpectSetupReply(offered);Hit("Geräteprofil speichern");Ui.SendSetupReply(offered);  // ↳ Die spätere Änderung schlägt auch einen nachlaufenden Erfolg.
         Must(Ui.SetupChoiceKept(original)&&second.SequenceEqual(ValleyStore.Encode(V)),"Geänderte Sperre und Fachrechte bleiben erhalten");  // ↳ Keine Modellanfrage und kein Schreibzugriff auf den Hof.
+        Ui.ExpectSetupReply(offered);Ui.SendSetupReply(offered,owned:false);  // ↳ Der eigene Dienst kann weiterlaufen, während lokale Anfragen gesperrt bleiben.
+        Must(Ui.SetupChoiceKept(original)&&second.SequenceEqual(ValleyStore.Encode(V)),"Vorhandener Dienst hebt Leseverbot auf");  // ↳ Eine gesperrte Verbindung bleibt gesperrt.
+        Ui.EndProbe();  // ↳ Die reine Prüfgröße für den Grafikspeicher verwerfen.
+        GD.Print("OK DIENSTHERKUNFT · bestehende Kennung und Port, Hybrid und GPU behalten die geprüfte Lastsperre, Aus bleibt Aus, simulierte Startmeldung");  // ↳ Keine Hardwaremessung behaupten.
         Open("");  // ↳ Das folgende Spiel beginnt ohne übernommenes Fenster.
         yield return 0;  // ↳ Vor der nächsten Probe alle alten Bedienelemente ausblenden.
         GD.Print("OK PROFILÜBERNAHME · ausgeschaltetes Profil erneut gespeichert, Hofwechsel ohne alte Übernahme, kein Download");  // ↳ Die Kontrolle benötigt keinen laufenden Dienst.
@@ -135,6 +148,36 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Hit("Zum Spielmenü");yield return 0;Open("");  // ↳ Nächster Prüfhof.
         GD.Print("OK PREISKARTEN · freiwillige Preisgrenzen ab Anbau, Mindestpreis, Ablehnung und Lager nach Laden, zurück zum Protokoll");  // ↳ Nur die sichtbare Bedienung belegen.
     }  // ↳ Bestehende Standardlieferung bleibt gesondert geprüft.
+    IEnumerable<int> HealthAccessChecks(){  // ↳ Eine ausgeschaltete Pflanzengesundheit an den echten Schaltflächen prüfen.
+        Open("");LoadWorld(Valley.Create(263));yield return 0;  // ↳ Mit einem frisch gegründeten Hof beginnen.
+        Must(V.Order("hoe",new(0,0)).Ok,"Diagnosebeet");Drain();Must(V.Order("sow",new(0,0),"radish").Ok,"Radieschen");Drain();  // ↳ Eine eindeutig zugeordnete Beetakte anlegen.
+        V.Diary.Nature!.Settings=HabitatSettings.Active;  // ↳ Die Befallssimulation im Prüfstand ausdrücklich aktivieren.
+        var tile=V.F.Tiles.Single();var plot=V.By(tile.Id)!;tile.Soil.SetMoisture(67);V.History(tile)!.Insects=70;  // ↳ Ein befallenes Beet mit ausreichender Feuchte prüfen.
+        var plant=V.UrgentPlant()!;string button="Beet "+plant.Id+" pflegen";  // ↳ Dasselbe Ziel vor und nach der Sperre verfolgen.
+        Open("options");yield return 0;Hit("Bloom Intelligence");yield return 0;Hit("Bereiche");yield return 0;  // ↳ Ohne Abkürzung zur Freigabe.
+        foreach(int frame in Module("Bloom Botany","botany"))yield return frame;  // ↳ Die tatsächliche Ausgangslage prüfen.
+        Choose("mind.mode",3);yield return 0;Must(Ui.HasAction(button),"Blattpflege verfügbar");  // ↳ Der belegte Befall erlaubt die Handlung.
+        foreach(int frame in Module("Pflanzengesundheit","health"))yield return frame;  // ↳ Die gesonderte Diagnosewahl aufrufen.
+        Choose("mind.mode",0);yield return 0;  // ↳ Nur dieses Modul ausschalten.
+        foreach(int frame in Module("Bloom Botany","botany"))yield return frame;  // ↳ Ein erlaubtes Botanikmodul darf den Widerruf nicht umgehen.
+        Must(!Ui.HasAction(button)&&V.Policy("botany").CanOrder,"Keine Kurzpflege ohne Diagnose");  // ↳ Die gesperrte Pflege ist nicht anklickbar.
+        Hit("Zum Spielmenü");yield return 0;Open("");yield return 0;  // ↳ Das Gerät unabhängig vom Hof vorbereiten.
+        var model=new ScriptedMind(q=>q.Ids.Contains("nurse")?"nurse":"site");  // ↳ Der Prüfdienst zieht eine zulässige Blattpflege vor.
+        Ui.ProbePlant(true);Ui.UseProbe(model,new MachineLoad(.1,4096));Ui.OpenCounsel(plot);yield return 0;yield return 0;  // ↳ Der Einzelrat bleibt unabhängig vom Kurzweg bedienbar.
+        Must(Ui.HasAction("Lokalen Rat fragen")&&Ui.HasAction("Beetarbeit bestätigen")&&model.Calls==0,"Handpflege ohne automatischen Versand");  // ↳ Das Öffnen allein stellt keine Modellfrage.
+        foreach(bool enabled in new[]{false,true,false}){  // ↳ Nach Freigabe erneut widerrufen und die Auswahl vergleichen.
+            Must(V.ConfigureMind("health",new(enabled?Assistance.Classic:Assistance.Off)).Ok,"Diagnose bei offenem Rat ändern");yield return 0;yield return 0;  // ↳ Keine Gesprächsdaten durch die Umschaltung versenden.
+            Must(Ui.ProposedCare==""&&Ui.HasAction("Lokalen Rat fragen"),"Alter Rat entfällt");  // ↳ Keine Empfehlung aus dem vorherigen Berechtigungsstand anzeigen.
+            Hit("Lokalen Rat fragen");yield return 0;  // ↳ Nur der ausdrückliche Klick übermittelt die jeweils erlaubten Daten.
+            for(int i=0;i<400&&Ui.WaitingForOpinion;i++)yield return 0;  // ↳ Asynchrone Antwort ohne blockierendes Warten entgegennehmen.
+            Must(Ui.ProposedCare==(enabled?"nurse":"site")&&!V.Busy,"Erlaubter Auswahlumfang "+Ui.Response);  // ↳ Ohne Diagnose bleibt nur der Standortvorschlag.
+        }  // ↳ Der letzte Durchgang kann die zuvor geprüfte eingeschränkte Antwort wiederverwenden.
+        Hit("Beetarbeit bestätigen");yield return 0;yield return 0;  // ↳ Die Vorschau vor dem Rechtewechsel ist nicht mehr verbindlich.
+        Must(!V.Busy&&Ui.HasAction("Beetarbeit bestätigen")&&Ui.ProposedCare=="","Erneute Vorschau nach Freigabewechsel");  // ↳ Nur die erneut geprüfte Arbeit ist bestätigbar.
+        Hit("Beetarbeit bestätigen");yield return 0;Must(V.Player.Jobs.Count(j=>j.Tool=="nurse")==1,"Eine manuelle Pflege");  // ↳ Die Diagnosegrenze verhindert keine eigene Behandlung.
+        Drain();Ui.EndProbe();Open("");yield return 0;  // ↳ Den vorbereiteten Dienst wieder freigeben.
+        GD.Print("OK DIAGNOSEZUGANG · Kurzpflege gesperrt, Rat auf ausdrückliche Frage, Freigabewechsel, Standort statt Behandlung und eine Handpflege");  // ↳ Keine echte Modellinferenz behaupten.
+    }  // ↳ Ende des Bedienwegs.
     IEnumerable<int> TourPermissionChecks(){  // ↳ Im eigenen Hof über die Bedienelemente der Bereiche steuern.
         Open("");LoadWorld(Valley.Create(263));yield return 0;V.F.Money=200;  // ↳ Frische Marktbedingungen.
         Must(V.Build("stand",new(0,5)).Ok,"Hofstand für Tour");Stock("apple",3);Stock("radish",3);  // ↳ Zwei Waren für echte Dorfwege.
@@ -166,6 +209,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         foreach(var step in ContractMemoryChecks())yield return step;  // ↳ Getrennter Betrieb ohne Modellzugriff.
         foreach(var step in FarmOfferChecks())yield return step;  // ↳ Den eigenständigen Preisweg im Talgeschehen vor den Logistikrechten prüfen.
         foreach(var step in TourPermissionChecks())yield return step;  // ↳ Tourgrenzen und Aussprache vor dem ersten Einzelgebot prüfen.
+        foreach(var step in HealthAccessChecks())yield return step;  // ↳ Die Diagnosefreigabe über die Spieloberfläche prüfen.
         foreach(var step in PriceAdviceChecks())yield return step;  // ↳ Den Empfehlungsweg von der anschließenden verbindlichen Zusage trennen.
         phase="Bloom Intelligence";  // ↳ Setzt phase auf "Bloom Intelligence"
         Open("");LoadWorld(Valley.Create(263));yield return 0;V.F.Money=200;  // ↳ Ruft Open mit "" auf
@@ -311,9 +355,9 @@ public partial class Hud  // ↳ Kontrolliert eine verspätete Profilübernahme 
         if(!App.Testing||setup.Busy||setup.Ready||setup.Owned)throw new InvalidOperationException("Nur ohne Dienst im Testhof.");  // ↳ Niemals einen echten Start oder fremden Dienst verändern.
         setupRequest=request;  // ↳ Kein Aufruf von Start, keine Modellanfrage und kein Download.
     }  // ↳ Ende der Vorgabe.
-    internal void SendSetupReply(ModelEndpoint? reply){  // ↳ Übergibt ein reines Prüfergebnis ohne Prozessstart.
+    internal void SendSetupReply(ModelEndpoint? reply,bool owned=true){  // ↳ Eine eigene oder schon vorhandene Dienstmeldung ohne Systemstart prüfen.
         if(!App.Testing)throw new InvalidOperationException();  // ↳ Kein Zugriff außerhalb der Bedienprobe.
-        FinishSetup(reply);  // ↳ Verwendet den echten Übernahmeweg der laufenden Einrichtung.
+        FinishSetup(reply,owned);  // ↳ Dieselbe Unterscheidung wie bei einer echten Startmeldung nutzen.
     }  // ↳ Ende der Ergebnisvorgabe.
     internal bool SetupChoiceKept(ModelEndpoint expected)=>setupRequest==null&&Device==expected&&ReadDevice()==expected;  // ↳ Vergleicht Sitzung, lokale Datei und die weiter bestehende Übernahmeberechtigung.
 }  // ↳ Ende der Prüfzugriffe.

@@ -310,7 +310,7 @@ ware.plum · Frischware · Katalogisiert · Datenstruktur vollständig · Simula
 
 5,00 € Grundpreis. Spätsommerfrucht für Kuchen und Mus.
 
-**Siehe auch** [Pflaume](flora.md#fl-148) · [Pflaumenmus](rezept.md#rezept.pflaumenmus)
+**Siehe auch** [Pflaume](flora.md#fl-148) · [Pflaumenmus](rezept.md#rezept.pflaumenmus) · [Pflaumenkonfitüre](rezept.md#rezept.pflaumenkonfituere) · [Trockenpflaumen](rezept.md#rezept.trockenpflaumen)
 
 **Belege** [spiel](Quellen.md#spiel) · Waren · plum
 
@@ -321,7 +321,7 @@ ware.apricot · Frischware · Katalogisiert · Datenstruktur vollständig · Sim
 
 8,00 € Grundpreis. Frühe Sommerfrucht, druckempfindlich.
 
-**Siehe auch** [Aprikose](flora.md#fl-005)
+**Siehe auch** [Aprikose](flora.md#fl-005) · [Aprikosenmus](rezept.md#rezept.aprikosenmus)
 
 **Belege** [spiel](Quellen.md#spiel) · Waren · apricot
 
@@ -332,7 +332,7 @@ ware.peach · Frischware · Katalogisiert · Datenstruktur vollständig · Simul
 
 8,00 € Grundpreis. Saftige Sommerfrucht, kurz haltbar.
 
-**Siehe auch** [Pfirsich](flora.md#fl-147)
+**Siehe auch** [Pfirsich](flora.md#fl-147) · [Pfirsichkompott](rezept.md#rezept.pfirsichkompott)
 
 **Belege** [spiel](Quellen.md#spiel) · Waren · peach
 
@@ -343,7 +343,7 @@ ware.pomegranate · Frischware · Katalogisiert · Datenstruktur vollständig ·
 
 12,00 € Grundpreis. Wärmeliebend. Braucht einen geschützten, sonnigen Platz.
 
-**Siehe auch** [Granatapfel](flora.md#fl-232)
+**Siehe auch** [Granatapfel](flora.md#fl-232) · [Granatapfelgelee](rezept.md#rezept.granatapfelgelee)
 
 **Belege** [spiel](Quellen.md#spiel) · Waren · pomegranate
 
@@ -742,3 +742,58 @@ ware.quittengelee · Küchenware · Katalogisiert · Datenstruktur vollständig 
 **Siehe auch** [Quittengelee](rezept.md#rezept.quittengelee)
 
 **Belege** [spiel](Quellen.md#spiel) · JarIcon · d9902f
+
+<a id="ware.pflaumenkonfituere"></a>
+## Pflaumenkonfitüre
+
+ware.pflaumenkonfituere · Küchenware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+16,75 € Grundpreis. 26 Tage ab Fertigstellung.
+
+**Siehe auch** [Pflaumenkonfitüre](rezept.md#rezept.pflaumenkonfituere)
+
+**Belege** [spiel](Quellen.md#spiel) · JarIcon · 912f52
+
+<a id="ware.trockenpflaumen"></a>
+## Trockenpflaumen
+
+ware.trockenpflaumen · Küchenware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+26,50 € Grundpreis. 54 Tage ab Fertigstellung.
+
+**Siehe auch** [Trockenpflaumen](rezept.md#rezept.trockenpflaumen)
+
+**Belege** [spiel](Quellen.md#spiel) · JarIcon · 4a2632
+
+<a id="ware.aprikosenmus"></a>
+## Aprikosenmus
+
+ware.aprikosenmus · Küchenware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+32,50 € Grundpreis. 24 Tage ab Fertigstellung.
+
+**Siehe auch** [Aprikosenmus](rezept.md#rezept.aprikosenmus)
+
+**Belege** [spiel](Quellen.md#spiel) · JarIcon · e08b2c
+
+<a id="ware.pfirsichkompott"></a>
+## Pfirsichkompott
+
+ware.pfirsichkompott · Küchenware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+22,75 € Grundpreis. 28 Tage ab Fertigstellung.
+
+**Siehe auch** [Pfirsichkompott](rezept.md#rezept.pfirsichkompott)
+
+**Belege** [spiel](Quellen.md#spiel) · JarIcon · dc785f
+
+<a id="ware.granatapfelgelee"></a>
+## Granatapfelgelee
+
+ware.granatapfelgelee · Küchenware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+32,50 € Grundpreis. 45 Tage ab Fertigstellung.
+
+**Siehe auch** [Granatapfelgelee](rezept.md#rezept.granatapfelgelee)
+
+**Belege** [spiel](Quellen.md#spiel) · JarIcon · 9c2137

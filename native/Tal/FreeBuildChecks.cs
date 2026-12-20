@@ -317,6 +317,25 @@ public partial class Main  // ↳ Verwendet die echte Kamera, Bauleiste und Welt
         var loaded=ValleyStore.Decode(ValleyStore.Encode(V));  // ↳ Lädt diesmal den fertig gebauten Weg.
         Must(planned!.Layout().Tiles.Keys.All(c=>loaded.At(c)?.Arc==planned),"Freier Weg nach Neustart");  // ↳ Vergleicht jedes belegte Teilstück mit der Vorschau.
         GD.Print("OK FREIBAU · freie Mausklicks, 1 cm bis zur Wand, Gerade, freiwilliges Raster, Bogenenden und Bauphase nach Laden");  // ↳ Markiert die abgeschlossene Spielprobe.
+        foreach(var frame in FreePathStart("Gerade"))yield return frame;  // ↳ Für den neuen Anschluss einen eigenen unveränderten Hof öffnen.
+        var cash=V.F.Money;Cell corner=new(-2,0);  // ↳ Die Feldmitte liegt im negativen Kartenbereich.
+        MouseAt(-3.5f,.5f,true);MouseAt(-1.5f,.5f,false);yield return 0;  // ↳ Zwei Meter bis zur Mitte des Anschlussfelds zeichnen.
+        Hit("Strecke bauen");yield return 0;  // ↳ Nur den ersten Schenkel freigeben.
+        var original=V.At(corner)!;  // ↳ Die bekannte Kennung bleibt beim Anschluss erhalten.
+        Hit("Punkte");yield return 0;  // ↳ Im selben Bauwerkzeug zur freien Punktfolge wechseln.
+        void Turn(){  // ↳ Denselben Eckpunkt für Vorschau und Freigabe wählen.
+            foreach(float z in new[]{.5f,2.5f}){MouseAt(-1.5f,z,true);MouseAt(-1.5f,z,false);}  // ↳ Die geplante Strecke führt nach Süden.
+        }  // ↳ Ende der beiden Klicks.
+        Turn();yield return 0;Ui.AuditPremium();  // ↳ Nur den Angebotszustand anzeigen.
+        Must(RoadOK&&RoadHint.Contains("Anschluss")&&RoadHint.Contains(Bloom.Euro.Show(2))&&V.F.Money==cash-2,"Anschluss vor dem Kauf · "+RoadHint);  // ↳ Den Mehrpreis und die erste Zahlung prüfen.
+        Hit("Kurve abbrechen");yield return 0;  // ↳ Den Anschluss ohne Kauf verwerfen.
+        Must(V.At(corner)==original&&V.F.Money==cash-2&&Draft==null,"Erster Weg nach Verwerfen der Ecke");  // ↳ Ein Abbruch darf den Bestand nicht zurücknehmen.
+        Turn();yield return 0;Hit("Strecke bauen");yield return 0;  // ↳ Dieselben Punkte jetzt bestätigen.
+        var restored=ValleyStore.Decode(ValleyStore.Encode(V));  // ↳ Die Ecke aus dem echten Spielstand lesen.
+        Must(restored.At(corner) is {Arc.Ink:not null} joint&&joint.Id==original.Id&&Math.Abs(joint.Area-1)<.0001&&restored.F.Money==cash-4,"Gemeinsame Ecke mit vier Metern nach Laden");  // ↳ Einmalige Zahlung und geschlossene Ecke.
+        Hit("Bau zurücknehmen");yield return 0;  // ↳ Die letzte Verbindung wieder lösen.
+        Must(V.At(corner)==original&&V.F.Money==cash-2,"Gerade nach Anschlussrücknahme");  // ↳ Erstattung auf den zweiten Kauf begrenzen.
+        GD.Print("OK WEGECKE 3D · Gerade und Punktlinie, Vorschau, Verwerfen, Anschluss für zwei Euro, Laden und Rücknahme");  // ↳ Beide bestätigten Schenkel durch die Bauleiste prüfen.
         foreach(var frame in FreeCurveChecks())yield return frame;  // ↳ Prüft die selbst geformte Kurve unabhängig vom festen Radius.
         foreach(var f in FreeInkChecks("Freihand"))yield return f;  // ↳ Folgt der gezogenen Linie über mehrere Mausbewegungen.
         foreach(var f in FreeInkChecks("Punkte"))yield return f;  // ↳ Vergleicht dieselbe Lage mit einzeln gesetzten Punkten.

@@ -1905,8 +1905,26 @@ static class WorkforceTests  // ↳ Definiert die Klasse WorkforceTests
         }  // ↳ Ende des Dreitagesvergleichs.
         Console.WriteLine("OK PFLEGEDIENST · 3 Tage mit Laden, Gießen und Jäten vor und nach Urlaub, 3 Löhne, manuelle Zuteilung und Gießsperre");  // ↳ Eigener Nachweis für die Ausführung.
     }  // ↳ Ende der Schichtprobe.
+    static void PersonalOrder(){  // ↳ Eine freie, eine blockierte und eine bereits begonnene Aufgabe derselben Person vergleichen.
+        var v=Farm(3);v.F.Tiles[0].Weed=true;Accept(v.Engage("tomke",Contract.Aushilfe));  // ↳ Ein Standort eignet sich für Jäten und Gießen.
+        var w=v.Employee("tomke")!;int duties=w.Duties;Accept(v.SetDuties(w.Key,duties,false));  // ↳ Die Prüfung selbst darf die Automatik nicht starten.
+        Accept(v.SetPersonRank(w.Key,"water",1));Accept(v.SetAreaRank("care",2));  // ↳ Persönliche Stufe vor der Wahl des Hofs.
+        Check(v.PreviewDuty(w.Key) is {Next:null,Block.Length:>0},"Keine Vergabe vor Schichtbeginn");  // ↳ Keine unverbindliche Rangliste als wirksame Schicht darstellen.
+        Accept(v.BookShift(w.Key,v.F.Day,300,360));Until(v,()=>w.OnDuty,"Beginn der persönlichen Reihenfolge");  // ↳ Die Untersuchung verwendet eine echte Zusage und Lohnabrechnung.
+        int dry=v.PreviewDuty(w.Key).Next!.Site;var saved=ValleyStore.Encode(v);  // ↳ Den freien Ausgangszustand für einen Vergleich festhalten.
+        Check(v.PreviewDuty(w.Key) is {Next.Tool:"water",Rank:1,Why:"eigene Stufe",Skipped:null}&&saved.SequenceEqual(ValleyStore.Encode(v)),"Vorschau vergibt nichts");  // ↳ Die eigene Wahl ist weder zusätzlicher Lohn noch Auftrag.
+        Accept(v.Order("water",At(v,2)));v=Reload(v);w=v.Employee("tomke")!;  // ↳ Die Kanne bleibt bei der Hofleitung, das erste Beet dagegen frei.
+        var next=v.PreviewDuty(w.Key);Check(next is {Next.Tool:"weed",Rank:2,Why:"Hofstufe",Skipped.Tool:"water"}&&next.Block.Contains("Gießkanne"),"Kanne überspringen");  // ↳ Eine niedrigere freie Tätigkeit statt des blockierten Auftrags erklären.
+        v.Cancel();Check(v.PreviewDuty(w.Key).Next?.Site==dry,"Freigegebene Kanne");  // ↳ Die Sperre muss unmittelbar nach Abbruch verschwinden.
+        Accept(v.SetDuties(w.Key,0,true));Check(v.PreviewDuty(w.Key).Next==null,"Ohne Zuständigkeit keine Vergabe");  // ↳ Die Stufe allein genügt nicht.
+        Accept(v.SetDuties(w.Key,duties,true));v=Reload(v);w=v.Employee("tomke")!;  // ↳ Erst jetzt die bestätigte Automatik arbeiten lassen.
+        Until(v,()=>w.Body.Jobs.Any(j=>j.Tool=="water"),"Persönlicher Arbeitsbeginn");  // ↳ Die reguläre Suche zur nächsten vollen Fünf-Minuten-Grenze abwarten.
+        Check(w.Body.Jobs.First(j=>j.Tool=="water").Id==dry&&v.PreviewDuty(w.Key) is {Next:null,Block.Length:>0}&&v.Payroll.Count==1,"Gewählte Vergabe, laufender Auftrag und ein Lohn");  // ↳ Keine neue Vergabe während der laufenden Arbeit.
+        Console.WriteLine("OK PERSÖNLICHE FOLGE · persönliche Stufe, belegte Kanne, freie Pflege, Zuständigkeit, Abbruch und Laden");  // ↳ Vorschau und reguläre Vergabe sind über denselben Auftrag verbunden.
+    }  // ↳ Der Ausgangshof benötigt keine zusätzlichen Speicherfelder.
     public static void Run(){  // ↳ Definiert die Aktion Run
         FirstShiftProof();  // ↳ Den Beleg der ersten Schicht unabhängig von der Bildrate prüfen.
+        PersonalOrder();  // ↳ Die individuelle Arbeitsfolge mit und ohne Freigabe prüfen.
         SharedHomeWage();  // ↳ Gemeinsame Arbeitszeit im Lager vor den übrigen Schichtproben prüfen.
         CareShifts();  // ↳ Vorschau und tatsächliche Diensttage abgleichen.
         StudyReservations();  // ↳ Prüft die Teilübergabe vor dem Start eines Beetvergleichs.

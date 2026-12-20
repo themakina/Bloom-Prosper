@@ -108,6 +108,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     ];  // ↳ Ergänzt das Feld chainRules
     int meadowRoutePage=-1;  // ↳ Nur die sichtbare Seite der vergangenen Nacht merken.
     internal Cell SeedLocation=>sampleCell;  // ↳ Prüft die tatsächlich gewählte Karte nach dem Sprung aus einer Zeile.
+    internal int? ShownJoint {get;private set;}  // ↳ Angezeigten Moosbestand am gewählten Pflastermeter prüfen.
     void MeadowRoutePage(){  // ↳ Jeder Weg nennt genau eine Quelle, ein Ziel und die transportierte Art.
         var routes=V.LastSeedRoutes;  // ↳ Nur ablesen, keine erneute Verteilung.
         const int rows=5;int last=Math.Max(0,(routes.Count-1)/rows);meadowRoutePage=Math.Min(meadowRoutePage,last);  // ↳ Wechsel auf einen kleineren Bestand bleibt sicher.
@@ -130,6 +131,16 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             T($"{meadowRoutePage+1} / {last+1}",367,622,119,17,Ink,true);  // ↳ Sichtbarer Stand.
             Button(498,601,213,42,"Nächste Seite",()=>meadowRoutePage++,blocked:meadowRoutePage==last?"Letzte Seite.":null,size:16);  // ↳ Die letzte Seite nicht überschreiten.
         }  // ↳ Ende der Seitenwahl.
+        ShownJoint=null;  // ↳ Bei einem Standortwechsel keinen alten Plattenwert behalten.
+        if(V.At(sampleCell) is {Pavers:true,Owner:0}){  // ↳ Nutzflächen und Dorfplatz behalten ihre bisherige Anzeige.
+            ShownJoint=V.FloraAt(sampleCell).Moss;  // ↳ Identischer Bestand für die Standortkarte und das Pflastermaterial.
+            Box(140,659,1316,152,new Color("e4eee7"),12);  // ↳ Derselbe Platz wie bei Wiesenpflege.
+            T($"Pflaster {sampleCell.X} / {sampleCell.Z}   ·   Fugenmoos {ShownJoint} / 255",157,691,905,19,Ink,false,true);  // ↳ Keine scheinbare Bodenfeuchte unter versiegelten Platten nennen.
+            string spread=V.Nature.Spread==0?"Ausbreitung ist ausgeschaltet.":"Ab 16 Punkten kann Moos auf angrenzende Platten übergehen.";  // ↳ Die eigene Einstellung bestimmt die Erklärung.
+            Hint(spread+" Regen und Nebel fördern den Bewuchs. Schatten hält Feuchte, Schritte reiben Moos ab.",157,726,870,Ink,17,24);  // ↳ Natürliche Pflege durch die Wahl der Laufwege.
+            Button(1060,743,374,47,"Andere Stelle wählen",()=>{meadowRoutePage=-1;climateTab=0;},size:16);  // ↳ Auf benachbarte Meter wechseln.
+            return;  // ↳ Auf Stein weder Säge noch Grabegabel anbieten.
+        }  // ↳ Ende des Pflasters.
         var ground=V.FloraAt(sampleCell);bool woody=ground.Woody&&V.MeadowAllowed(sampleCell);  // ↳ Erst kräftiges Wildholz entfernen, dann den freiliegenden Boden lockern.
         var check=woody?V.CheckWildWood(sampleCell):V.CheckLoosening(sampleCell);  // ↳ Die Karte bezieht sich auf genau einen Standort.
         Box(140,659,1316,152,new Color("e4eee7"),12);  // ↳ Boden und Wildgehölze teilen sich den Arbeitsbereich.

@@ -24,18 +24,29 @@ internal sealed class CarePlanner:IBloomAdapter  // ↳ Definiert die Klasse Car
         var plots=beds.GroupBy(x=>v.By(x.Id)!.Door).ToDictionary(g=>g.Key,g=>g.First());  // ↳ Initialisiert plots mit beds.GroupBy(x=>v.By(x.Id)!.Door)…
         var nearest=v.Map.Nearest(v.Player.At,plots.Keys.ToHashSet());  // ↳ Initialisiert nearest mit v.Map.Nearest(v.Player.At,plots.Keys…
         var goods=Remaining(v.Helper,v.Helper.Road);  // ↳ Miras tatsächlicher Lieferabschnitt umfasst auch die Rückfahrt.
+        HashSet<Cell> pending=[],assigned=[];  // ↳ Noch nicht begonnene Wege getrennt von den laufenden zählen.
+        var start=v.Helper.At;  // ↳ Beim Verladen steht Mira noch an der Rampe.
+        for(int i=0;i<v.Helper.Jobs.Count;i++){  // ↳ Nur Aufträge berücksichtigen, deren Ziel bereits feststeht.
+            var job=v.Helper.Jobs[i];  // ↳ Die Reihenfolge der bestätigten Fracht beibehalten.
+            if((i>0||goods.Count==0)&&v.Map.Find(start,job.Goal) is {} path)pending.UnionWith(path);  // ↳ Den laufenden ersten Weg nicht ein zweites Mal zählen.
+            start=job.Goal;  // ↳ Der nächste Abschnitt beginnt am bisherigen Ziel.
+        }  // ↳ Ungesicherte spätere Fahrten bleiben offen.
         HashSet<Cell> team=[],busy=[];  // ↳ Ein Feld kann bereits auf mehreren Wegen liegen.
         bool workforce=v.Policy("workforce").CanRead;  // ↳ Bei abgeschaltetem Personalbereich bleiben die Wege der Schichten privat.
-        if(workforce)foreach(var worker in v.Crew.Where(w=>w.OnDuty)){  // ↳ Für jede aktive Schicht nur den angetretenen Abschnitt heranziehen.
+        if(workforce)foreach(var worker in v.Crew.Where(w=>w.OnDuty)){  // ↳ Bestätigte und laufende Wege jeder aktiven Schicht unterscheiden.
+            v.FollowingWork(worker,assigned);  // ↳ Die persönliche Reihenfolge erst nach ausdrücklicher Lesefreigabe einbeziehen.
             foreach(var c in Remaining(worker.Body,worker.Way))if(!team.Add(c)||goods.Contains(c))busy.Add(c);  // ↳ Erst zwei andere Wege ergeben eine Mehrfachbelegung.
         }  // ↳ Die drei Mengen bleiben für alle Alternativen gleich.
         (OptionNote,MorningRound) Option(string key,string text,MorningRound p){  // ↳ Bei jeder Alternative auch die tatsächlichen Brunnenwege einbeziehen.
             string label=$"{text} · {p.Water:0.##} l · {p.Metres:0.#} m · ca. {p.Minutes:0.#} Min.";  // ↳ Die Wegzeit bleibt die reale Bewegungszeit.
             string? reason=null;  // ↳ Ohne Verkehr bleibt der gewohnte Hinweis stehen.
-            if(goods.Count+team.Count>0){  // ↳ Nur bei laufenden Wegen ist ein Abgleich nötig.
+            if(goods.Count+team.Count+pending.Count+assigned.Count>0){  // ↳ Auch die bestätigte Zustellung während des Beladens zeigen.
                 var fields=p.Stops.SelectMany(s=>s.Steps).ToHashSet();  // ↳ Pro Weg jedes gemeinsame Feld einmal zählen.
                 label+=$" · Fracht {fields.Count(goods.Contains)} · "+(workforce?$"Team {fields.Count(team.Contains)} · mehrfach {fields.Count(busy.Contains)}":"Team aus");  // ↳ Mehrfach ist eine Teilmenge der gemeinsamen Felder.
                 reason=workforce?"Gemeinsame Felder mit laufenden Wegen. Mehrfach bedeutet mindestens zwei fremde Wege. Kein Zeitaufschlag.":"Gemeinsame Felder mit der laufenden Fracht. Teamwege ausgeblendet. Kein Zeitaufschlag.";  // ↳ Überschneidungen sind keine garantierten Begegnungen.
+                if(pending.Count+assigned.Count>0){  // ↳ Die beiden Zeitabschnitte unabhängig vergleichen.
+                    reason=$"Spätere Felder · Fracht {fields.Count(pending.Contains)}"+(workforce?$" · Team {fields.Count(assigned.Contains)}":"")+(busy.Count>0?". Mehrfach = mehrere fremde Wege.":".")+" Kein Zeitaufschlag.";  // ↳ Überlappung ist keine belegte Wartezeit.
+                }  // ↳ Mehrere Personen können denselben Weg ohne Verzögerung teilen.
             }  // ↳ Keine erfundene Verzögerung.
             return (new(key,label,Minutes:p.Minutes,Metres:p.Metres){Reason=reason},p);  // ↳ Anzeige und Freigabe prüfen dieselben Daten.
         }  // ↳ Ende des Wegvergleichs.

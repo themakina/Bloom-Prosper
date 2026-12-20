@@ -10,6 +10,14 @@ public partial class Main  // ↳ Definiert die Klasse Main
         int moisture=3;foreach(var t in V.F.Tiles){t.Soil.Moisture=moisture;moisture+=10;}  // ↳ Das erste Beet braucht am dringendsten Wasser.
         Must(V.Order("walk",V.Market.Door).Ok,"Gemeinsamer Start am Markt");Drain();  // ↳ Die Spielerfigur erreicht die Ausgabe zu Fuß.
         int stock=V.InStore("compost");Must(V.Checkout(V.QuoteBasket([new("compost",1)])).Ok&&V.BookCourier(V.PendingPurchase!,0).Ok,"Lieferweg anstoßen");  // ↳ Die Fracht ist von der geplanten Pflege unabhängig.
+        var booked=V.F.Money;var order=V.Helper.Jobs.ToArray();  // ↳ Vor der Vorschau hat Mira erst mit dem Beladen begonnen.
+        Open("options");yield return 0;Hit("Bloom Intelligence");yield return 0;Hit("Tagesplanung");yield return 0;  // ↳ Die bereits gebuchte Zustellung im Vergleich öffnen.
+        Hit("Pflegewege vergleichen");yield return 0;  // ↳ Die vollständige Morgenrunde zunächst nur ansehen.
+        for(int i=0;i<600&&Ui.SuggestionPending;i++)yield return 0;  // ↳ Auf den lokalen Vergleich warten.
+        yield return 0;Ui.AuditPremium();  // ↳ Auch die frühere Schätzung darf keine Schaltfläche überdecken.
+        int later=V.PlanMorning(V.MorningSettings).Stops.SelectMany(s=>s.Steps).Intersect(V.Map.Find(order[0].Goal,order[1].Goal)!).Count();  // ↳ Die Wege am selben Stand unmittelbar nachrechnen.
+        Must(later>0&&Ui.Proposal?.Pick is {} pick&&pick.Reason?.Contains($"Spätere Felder · Fracht {later} ·")==true&&pick.Label.Contains("Fracht 0 ·"),"Bei Verladung nur künftige Felder zeigen");  // ↳ Noch läuft niemand.
+        Open("");yield return 0;Must(booked==V.F.Money&&V.Helper.Jobs.SequenceEqual(order)&&V.Player.Jobs.Count==0,"Vergleich schließen, Lieferung erhalten");  // ↳ Keine Pflege freigeben und keine zweite Fahrt bestellen.
         for(int i=0;i<500&&V.Helper.Next==null;i++)V.Advance(.02);  // ↳ Mira soll bereits unterwegs sein.
         Open("options");yield return 0;Hit("Bloom Intelligence");yield return 0;Hit("Tagesplanung");yield return 0;  // ↳ Zugang wie im laufenden Spiel.
         Hit("Pflegewege vergleichen");yield return 0;  // ↳ Den eigenen Auftrag noch nicht erteilen.
@@ -22,6 +30,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;Drain();yield return 0;  // ↳ Keine zweite Auswahl beim Laden.
         Must(V.F.Tiles.Count(V.Game.Wet)==1&&V.Game.Wet(V.F.Tiles.First())&&V.S.Water.Total>water&&V.F.Money==cash&&V.InStore("compost")==stock+1,"Nur das dringende Beet und eine Lieferung");  // ↳ Beide Ziele und die unveränderte Kasse prüfen.
         GD.Print("OK PFLEGEVERKEHR 3D · gemeinsame Felder mit Mira, Auswahl ohne Start, ein dringendes Beet und eine Zustellung nach Laden");  // ↳ Den bestätigten Bedienweg kennzeichnen.
+        GD.Print($"OK FOLGEWEGE 3D · {later} gemeinsame Felder vor Abfahrt, Vergleich geschlossen und mit laufendem Weg erneut geöffnet");  // ↳ Der spätere Weg mündet genau einmal in die vorhandene Zustellung.
     }  // ↳ Ende der Tagesplanprobe.
     IEnumerable<int> MorningChecks(){  // ↳ Definiert MorningChecks mit Rückgabetyp IEnumerable<int>
         if(!Testing)throw new InvalidOperationException("Nur im isolierten Testhof.");  // ↳ Lehnt die Eingabe mit InvalidOperationException ab, falls !Testing
