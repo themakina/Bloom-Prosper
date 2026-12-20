@@ -237,13 +237,29 @@ public sealed record StationProgram(int Radius=6,int Quota=60,decimal ServicedAt
 {  // ↳ Beginn von StationProgram
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public bool Fine {get;init;}  // ↳ Definiert die Eigenschaft Fine vom Typ bool
     public const int Interval=240;  // ↳ Initialisiert Interval mit 240
-    public bool Valid(decimal total)=>Radius is >=1 and <=6&&Quota is >=1 and <=60&&ServicedAt>=0&&ServicedAt<=total&&ServicedAt%.01m==0;  // ↳ Valid liefert Radius is >=1 and <=6&&Quota is >=1 and <…
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int BatterySite {get;init;}  // ↳ Ohne Anschluss bleibt das Speicherformat der Regenstation erhalten.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int KeepWh {get;init;}  // ↳ Dieser Teil der Ladung bleibt vor der Pumpe geschützt.
+    public bool Valid(decimal total)=>Radius>=1&&Radius<=(BatterySite==0?Valley.BaseReach:Valley.SolarReach)&&  // ↳ Ohne Anschluss bleiben höchstens sechs Meter zulässig.
+        BatterySite>=0&&KeepWh>=0&&KeepWh%10==0&&KeepWh<=(BatterySite==0?0:Valley.Cooler.Capacity*1000)&&  // ↳ Die Reserve zählt ganze Zehnwattstunden bis zum tatsächlichen Speicherinhalt bei voller Ladung.
+        Quota is >=1 and <=60&&ServicedAt>=0&&ServicedAt<=total&&ServicedAt%.01m==0;  // ↳ Filterstand und Tagesmenge gelten für beide Betriebsarten.
     public bool Due(decimal total)=>total-ServicedAt>=Interval;  // ↳ Due liefert total-ServicedAt>=Interval
     public int Flow(decimal total)=>Math.Min(Quota,Due(total)?30:60);  // ↳ Flow liefert den kleineren Wert aus (Quota,Due(total)?30:60)
 }  // ↳ Ende von StationProgram
 
-public sealed record StationDraft(int Site,bool Auto,int Limit,int Radius,int Quota){public bool Fine{get;init;}}  // ↳ Definiert den Datensatz StationDraft
-public sealed record StationEstimate(bool Ok,string Message,int Covered=0,decimal Litres=0);  // ↳ Definiert den Datensatz StationEstimate
+public sealed record StationDraft(int Site,bool Auto,int Limit,int Radius,int Quota){  // ↳ Noch unverbindliche Einstellungen für genau diese Station.
+    public bool Fine{get;init;}  // ↳ Behält die gewählte Dosierung bei.
+    public int BatterySite{get;init;}  // ↳ Null bedeutet Grundbetrieb ohne Stromanschluss.
+    public int KeepWh{get;init;}  // ↳ Nur die Pumpe muss diese Reserve unangetastet lassen.
+    internal StationProgram ApplyTo(StationProgram current)=>current with{Radius=Radius,Quota=Quota,Fine=Fine,BatterySite=BatterySite,KeepWh=KeepWh};  // ↳ Vorschau und Bestätigung übernehmen dieselben Werte und erhalten die Filterwartung.
+}  // ↳ Ende des Stationsentwurfs.
+public sealed record StationEstimate(bool Ok,string Message,int Covered=0,decimal Litres=0){  // ↳ Die Anzahl in Reichweite kann größer als die Zahl vollständiger Gaben sein.
+    public int EffectiveRadius{get;init;}  // ↳ Heute nutzbare Entfernung in Metern.
+    public int Served{get;init;}  // ↳ Anzahl tatsächlich versorgbarer Beete.
+    public int Distant{get;init;}  // ↳ Davon nur mit Pumpenstrom erreichbare Beete.
+    public decimal Available{get;init;}  // ↳ Vorhandene Ladung nach der Kühlung vor Pumpe und neuem Solarertrag.
+    public decimal PumpEnergy{get;init;}  // ↳ Ein Pumpenlauf je Abend mit mindestens einer vollständigen Ferngabe.
+    public string PowerReason{get;init;}="";  // ↳ Begründet die verfügbare Reichweite.
+}  // ↳ Ende der Abendvorschau.
 public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 {  // ↳ Beginn von Valley
     // One sustained rainy day saturates the topsoil (10 l available per 4 m²).
@@ -270,35 +286,61 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         else S.Water.OpenGround=Math.Max(0,S.Water.OpenGround-25-(DryRule>0?5*DryStage:0));  // ↳ Führt den Alternativzweig aus
     }  // ↳ Ende von NewMorning
     public const decimal ServiceFee=8;  // ↳ Initialisiert ServiceFee mit 8
-    public StationDraft? CurrentStation()  // ↳ Definiert CurrentStation mit Rückgabetyp StationDraft?
-    {  // ↳ Beginn von CurrentStation
-        if(Pump==null)return null;  // ↳ Liefert null, falls Pump==null
-        var w=S.Water;var p=w.Settings();  // ↳ Initialisiert w mit S.Water
-        return new(Pump.Id,w.Auto,w.Limit,p.Radius,p.Quota){Fine=p.Fine};  // ↳ Liefert eine neue Instanz mit (Pump.Id,w.Auto,w.Limit,p.Radius,p.Quota)
-    }  // ↳ Ende von CurrentStation
-    IEnumerable<Tile> Irrigated(Site pump,int radius)=>S.Sites.Where(x=>x.Grows&&x.Owner==0&&Range(x,pump)<=radius).Select(x=>F.Find(x.Id)!);  // ↳ Irrigated liefert S.Sites.Where(x=>x.Grows&&x.Owner=…
-    internal decimal WaterAtDusk(Site pump){  // ↳ Definiert WaterAtDusk mit Rückgabetyp decimal
-        var w=S.Water;var program=w.Settings();  // ↳ Initialisiert w mit S.Water
-        return w.Supply(Irrigated(pump,program.Radius),w.Auto,w.Limit,program,true,Diary.Trials,  // ↳ Liefert w.Supply(Irrigated(pump,program.Radius),w…
-            (bed,litres)=>PlantState(bed).Record(new(F.Day,"tank",litres)));  // ↳ Übergibt (bed,litres)=>PlantState(bed).Record(new(F…
-    }  // ↳ Ende von WaterAtDusk
-    public StationEstimate Estimate(StationDraft plan)  // ↳ Definiert Estimate mit Rückgabetyp StationEstimate
-    {  // ↳ Beginn von Estimate
-        if(Pump is not { Owner:0 } plant||plan.Site!=plant.Id)return new(false,"Die Station ist nicht mehr verfügbar.");  // ↳ Liefert eine neue Instanz mit (false,"Die Station ist nicht mehr…, falls Pump is not { Owner:0 } plant||plan…
-        var w=S.Water;var p=w.Settings() with{Radius=plan.Radius,Quota=plan.Quota,Fine=plan.Fine};  // ↳ Initialisiert w mit S.Water
-        if(!p.Valid(w.Pumped)||plan.Limit is <1 or >100)return new(false,"Einstellung außerhalb des zulässigen Bereichs.");  // ↳ Liefert eine neue Instanz mit (false,"Einstellung außerhalb des…, falls !p.Valid(w.Pumped)||plan.Limit is <1 or…
-        var tiles=Irrigated(plant,p.Radius).ToList();  // ↳ Initialisiert tiles mit eine Liste aus Irrigated(plant,p.Radius)
-        bool rain=F.Weather=="rain";  // ↳ Initialisiert rain mit F.Weather=="rain"
-        decimal litres=w.Dispense(tiles,plan.Auto,plan.Limit,p,false);  // ↳ Initialisiert litres mit w.Dispense(tiles,plan.Auto,plan.Limit,p…
-        return new(true,!plan.Auto?"Automatik aus":rain&&litres>0?"Nur unter Glas bewässern":rain?"Freiland durch Regen versorgt":w.Reserve==0?"Tonne leer":  // ↳ Liefert eine neue Instanz mit (true,!plan.Auto?"Automatik…
-            tiles.Count==0?"Keine Beete in Reichweite":litres==0?"Keine passende Dosis":"Verteilung um Mitternacht",tiles.Count,litres);  // ↳ Verknüpft die Teilausdrücke mit ==
-    }  // ↳ Ende von Estimate
+    public const int BaseReach=6,SolarReach=9;  // ↳ Nur mit Strom aus dem gewählten Schuppen lässt sich der Radius erweitern.
+    public const decimal PumpKwh=.01m;  // ↳ Im Spiel benötigt der Druckaufbau einmal 10 Wh pro genutztem Abend.
+    public StationDraft? CurrentStation(){  // ↳ Entwurf mit dem wirksamen Programm der vorhandenen Station füllen.
+        if(Pump is not {Owner:0} pump)return null;  // ↳ Nur eigene Anlagen dürfen Energie entnehmen.
+        var w=S.Water;var p=w.Settings();  // ↳ Altstände ohne Programm verwenden die bisherigen Standardwerte.
+        return new(pump.Id,w.Auto,w.Limit,p.Radius,p.Quota){Fine=p.Fine,BatterySite=p.BatterySite,KeepWh=p.KeepWh};  // ↳ Die Verbindung verweist auf den gewählten Schuppen.
+    }  // ↳ Ende des geladenen Stationsprogramms.
+    void DisconnectStation(int id){  // ↳ Beim Rückbau der Kühltechnik fällt nur die zugehörige Erweiterung weg.
+        if(S.Water.Program is {} p&&p.BatterySite==id)  // ↳ Unabhängige Speicher und Stationen bleiben unberührt.
+            S.Water.Program=p with{Radius=Math.Min(BaseReach,p.Radius),BatterySite=0,KeepWh=0};  // ↳ Behalte kleinere Kreise, Automatik, Filterstand und Dosierung bei.
+    }  // ↳ Ende der Trennung.
+    IEnumerable<Tile> Irrigated(Site pump,int radius)=>S.Sites.Where(x=>x.Grows&&x.Owner==0&&Range(x,pump)<=radius).Select(x=>F.Find(x.Id)!);  // ↳ Der Abstand wird im Hof an den tatsächlichen Positionen gemessen.
+    internal decimal WaterAtDusk(Site pump,bool boosted){  // ↳ Die Entscheidung über die bisherige Ladung stammt aus der gemeinsamen Abendabrechnung.
+        var w=S.Water;var program=w.Settings();  // ↳ Für Wasser und Filter gilt weiter dasselbe Stationsprogramm.
+        int radius=boosted?program.Radius:Math.Min(BaseReach,program.Radius);  // ↳ Heute neu geladene Energie erst am nächsten Abend verwenden.
+        return w.Supply(Irrigated(pump,radius),w.Auto,w.Limit,program,true,Diary.Trials,  // ↳ Genau eine Abbuchung je erreichter Pflanzfläche.
+            (bed,litres)=>PlantState(bed).Record(new(F.Day,"tank",litres)));  // ↳ Herkunft und Pflegedaten den versorgten Beeten zuordnen.
+    }  // ↳ Ende der Bewässerung.
+    public StationEstimate Estimate(StationDraft plan)=>StationPreview(plan,null);  // ↳ Keine Einstellungen verändern oder Reserven abbuchen.
+    StationEstimate StationPreview(StationDraft plan,Action<Tile>? reached){  // ↳ Tageshilfe und Bedienfenster verwenden denselben verfügbaren Strom.
+        decimal left=0;  // ↳ Ohne angeschlossenen Akku bleibt der Grundbetrieb frei.
+        if(plan.BatterySite>0&&Cold(plan.BatterySite)?.Battery is {} storage){  // ↳ Nur einen bestehenden Speicher in die Kühlrechnung einbeziehen.
+            var night=CoolingPlan().FirstOrDefault(n=>n.Site==plan.BatterySite);  // ↳ Kühlung hat Vorrang, auch vor einem geänderten Pumpenentwurf.
+            left=storage.Charge-(night is {Enabled:true}?night.Discharge:0);  // ↳ Bei einem Kühlstopp ist die angezeigte Entladung nur ein Bedarf.
+        }  // ↳ Ende der verfügbaren Anfangsladung.
+        return EvaluateStation(plan,left,reached);  // ↳ Verteile für den Entwurf mit dessen eigener Reichweite und Rücklage.
+    }  // ↳ Ende der Vorschau mit Kühlung.
+    StationEstimate EvaluateStation(StationDraft plan,decimal left,Action<Tile>? reached=null){  // ↳ Die Stromrechnung ruft nur diese rückwirkungsfreie Wasserverteilung auf.
+        if(Pump is not {Owner:0} plant||plan.Site!=plant.Id)return new(false,"Die Station ist nicht mehr verfügbar.");  // ↳ Veraltete Entwürfe nicht auf eine neue Anlage übertragen.
+        var w=S.Water;var p=plan.ApplyTo(w.Settings());  // ↳ Die Wartungsgrenze hängt vom bisherigen Durchsatz ab.
+        if(!p.Valid(w.Pumped)||plan.Limit is <1 or >100)return new(false,"Einstellung außerhalb des zulässigen Bereichs.");  // ↳ Ungültige Eingaben verändern weder Vorrat noch Programm.
+        var battery=p.BatterySite==0?null:Cold(p.BatterySite)?.Battery;  // ↳ Die Kennung darf nie stillschweigend einen Ersatzspeicher auswählen.
+        if(p.BatterySite!=0&&(battery==null||Depot(p.BatterySite)==null))return new(false,"Speicher fehlt. Wähle den Anschluss neu.");  // ↳ Ein abgebautes Dach erfordert eine neue Auswahl.
+        bool extend=p.Radius>BaseReach;  // ↳ Kleine Kreise benötigen keinen Druckaufbau.
+        bool powered=extend&&battery is {Hold:false}&&left>=p.KeepWh/1000m+PumpKwh;  // ↳ Gesperrte Ladung und die letzte geschützte Zehnwattstunde bleiben im Akku.
+        int radius=powered?p.Radius:Math.Min(p.Radius,BaseReach);  // ↳ Ohne genügend Energie bleibt der normale Kreis erhalten.
+        var tiles=Irrigated(plant,radius).ToList();int served=0,distant=0;  // ↳ Erreichbare und tatsächlich versorgte Beete getrennt zählen.
+        decimal litres=w.Supply(tiles,plan.Auto,plan.Limit,p,false,null,null,bed=>{  // ↳ Trockene Beete zuerst und nur vollständige Gaben wie am Abend.
+            served++;reached?.Invoke(bed);  // ↳ Nur diese Beete darf die Tageshilfe beim manuellen Gießen überspringen.
+            if(powered&&By(bed.Id) is {} site&&Range(site,plant)>BaseReach)distant++;  // ↳ Die Randlinie bei genau sechs Metern bleibt stromfrei.
+        });  // ↳ Ohne Ausführung bleiben Wasser und Filter unverändert.
+        bool rain=F.Weather=="rain";  // ↳ Unter Glas kann auch bei Regen eine Dosis nötig sein.
+        string why=!plan.Auto?"Automatik aus":rain&&litres>0?"Nur unter Glas bewässern":rain?"Freiland durch Regen versorgt":w.Reserve==0?"Tonne leer":  // ↳ Erkläre ausbleibende oder eingeschränkte Bewässerung.
+            tiles.Count==0?"Keine Beete in Reichweite":litres==0?"Keine passende Dosis":"Verteilung um Mitternacht";  // ↳ Fehlender Bedarf und ungeeignete Standorte bleiben unterscheidbar.
+        string power=!extend?"Bis 6 m ohne Strom":battery!.Hold?"Reserve am Speicher gehalten":left<PumpKwh?"Nach Kühlung fehlen 10 Wh":  // ↳ Ein Haltebefehl wirkt auch bei vollem Speicher.
+            !powered?"Rücklage schützt die Ladung":distant==0?"Kein Fernbeet bewässert":"10 Wh für den Druckaufbau";  // ↳ Nur eine echte zusätzliche Wassergabe löst eine Entnahme aus.
+        return new(true,why,tiles.Count,litres){EffectiveRadius=radius,Served=served,Distant=distant,Available=left,  // ↳ Reichweite, Menge und erfasste Beete gehören zum selben Entwurf.
+            PumpEnergy=distant>0?PumpKwh:0,PowerReason=power};  // ↳ Mehrere entfernte Beete teilen einen Pumpenlauf.
+    }  // ↳ Ende des gemeinsamen Abendplans.
     public Result ProgramStation(StationDraft plan)  // ↳ Definiert ProgramStation mit Rückgabetyp Result
     {  // ↳ Beginn von ProgramStation
         var proposal=Estimate(plan);  // ↳ Initialisiert proposal mit Estimate(plan)
         if(!proposal.Ok)return Result.No(proposal.Message);  // ↳ Liefert Result.No(proposal.Message), falls !proposal.Ok
         var w=S.Water;  // ↳ Initialisiert w mit S.Water
-        w.Program=w.Settings() with{Radius=plan.Radius,Quota=plan.Quota,Fine=plan.Fine};  // ↳ Setzt w.Program auf eine Kopie von w.Settings() mit angepassten Werten
+        w.Program=plan.ApplyTo(w.Settings());  // ↳ Setzt w.Program auf eine Kopie von w.Settings() mit angepassten Werten
         w.Auto=plan.Auto;w.Limit=plan.Limit;Revision++;  // ↳ Setzt w.Auto auf plan.Auto
         return Result.Yes("Stationsprogramm gespeichert.");  // ↳ Liefert Result.Yes("Stationsprogramm gespeichert."…
     }  // ↳ Ende von ProgramStation

@@ -89,7 +89,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         plans[0]=CoolingPlan().ToDictionary(q=>q.Site);  // ↳ Am ersten Abend gilt die echte Ausgangsladung.
         for(int i=1;i<days;i++){  // ↳ Die Vortagsladung ist frühestens am nächsten Tag verfügbar.
             var last=plans[i-1];  // ↳ Kein Zugriff auf einen veränderten Spielstand.
-            bool changed=last.Values.Any(q=>q.Recharge>0||q.Enabled&&q.Discharge>0);  // ↳ Bei Stillstand zählt ein bloß errechneter Entnahmebedarf nicht.
+            bool changed=last.Values.Any(q=>q.Recharge>0||q.Enabled&&q.Discharge>0||q.Pump>0);  // ↳ Nach einem Pumpenlauf nur die Restladung fortschreiben, keine weiteren Gaben unterstellen.
             if(!changed){Array.Fill(plans,last,i,days-i);break;}  // ↳ Bei gleichem Zustand bleiben die folgenden Nächte identisch, etwa auf Höfen ohne Speicher.
             plans[i]=ProjectCooling(0,0,0,previous:last).ToDictionary(q=>q.Site);  // ↳ Entladene Reserven und wirksame Tageslimits auch für spätere Schuppen berücksichtigen.
         }  // ↳ Ende der unverbindlichen Folge.
@@ -196,7 +196,9 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(f.Stock+f.Harvest>0)text.Add($"Verkaufst du Lager und Ernte zum heutigen Marktpreis, stehen am Abend von {until} {Euro.Show(f.High)} in der Kasse. Das Ergebnis {span} läge dann bei {Euro.Show(f.Result,true)}"+  // ↳ Ergänzt $"Verkaufst du Lager und Ernte… in text, falls f.Stock+f.Harvest>0
             (f.Depreciation>0?$", {Euro.Show(f.Depreciation)} Abschreibung eingerechnet.":"."));  // ↳ Ergänzt die Argumente von text.Add
         if(f.Expiring>0)text.Add($"Bis {until} läuft bei {Pieces(f.Expiring)} im Lager die Haltbarkeit ab, die laufende Kühlung schon eingerechnet.");  // ↳ Ergänzt $"Bis {until} läuft bei {Pieces… in text, falls f.Expiring>0
-        text.Add("Die Prognose bucht und reserviert nichts. Sie nutzt Dienstplan, Miras feste Tage, heutige Marktpreise und genügend Wasser. Bei gleichem Wetter und Kühlbedarf wird die Speicherladung täglich fortgeschrieben.");  // ↳ Gleichbleibende Bedingungen und fortlaufende Energie klar trennen.
+        text.Add(S.Water.Program is {BatterySite:>0,Radius:>BaseReach}?  // ↳ Kommende Wassergaben hängen von neuen Bodenwerten ab.
+            "Die Prognose bucht und reserviert nichts. Dienstplan, Preise, genügend Wasser, Wetter und Kühlbedarf gelten weiter. Pumpenstrom zählt nur heute.":  // ↳ Der nächste Abend übernimmt den Rest nach der heutigen Bewässerung.
+            "Die Prognose bucht und reserviert nichts. Sie nutzt Dienstplan, Miras feste Tage, heutige Marktpreise und genügend Wasser. Bei gleichem Wetter und Kühlbedarf wird die Speicherladung täglich fortgeschrieben.");  // ↳ Gleichbleibende Bedingungen und fortlaufende Energie klar trennen.
         return text;  // ↳ Liefert text
     }  // ↳ Ende von ExplainForecast
 

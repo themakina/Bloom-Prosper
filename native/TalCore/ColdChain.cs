@@ -37,10 +37,12 @@ public sealed class ColdRoom  // ↳ Definiert die Klasse ColdRoom
     public decimal Paid;  // ↳ Legt Paid vom Typ decimal an
     public int ExtraDays;  // ↳ Legt ExtraDays vom Typ int an
 }  // ↳ Ende von ColdRoom
-public sealed record EnergyDay(int Day,decimal Usage,decimal Solar,decimal Cost,int Extra,int Stopped)  // ↳ Solar zählt den gesamten verbrauchten Eigenstrom, einschließlich früher gespeicherter Energie.
+public sealed record EnergyDay(int Day,decimal Usage,decimal Solar,decimal Cost,int Extra,int Stopped)  // ↳ Verbrauch und Eigenstrom zählen die Kühlung einschließlich ihres Speicheranteils.
 {  // ↳ Die Zählung erfolgt ausschließlich bei Verbrauch.
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]  // ↳ In bisherigen Tageswerten gab es keine Entladung.
     public decimal FromBattery {get;init;}  // ↳ Dieser Anteil ist in Solar schon enthalten.
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]  // ↳ Ohne Pumpenlauf bleibt das bisherige Speicherformat erhalten.
+    public decimal Pump {get;init;}  // ↳ Der Zusatzverbrauch der Regenstation gehört weder zum Kühlstrom noch zur Stromrechnung.
 }  // ↳ Ende des Tageszählers.
 public readonly record struct SolarIntake(decimal Stored,decimal Loss,decimal Unused)  // ↳ Die drei Anteile ergeben gemeinsam den verfügbaren Überschuss.
 {  // ↳ Die Vorschau dient dem Vergleich mit dem Kaufpreis und bucht nichts.
@@ -50,6 +52,7 @@ public sealed record NightQuote(int Site,int Eligible,decimal Load,decimal Sun,d
 {  // ↳ Beginn von NightQuote
     public decimal Production {get;init;}  // ↳ Nutzbarer Ertrag des Solardachs über den ganzen Tag.
     public decimal Discharge {get;init;}  // ↳ Nötige Entnahme bei laufender Zelle, wie beim Netz unter Vorbehalt der Kostendeckung.
+    public decimal Pump {get;init;}  // ↳ Energie für die größere Reichweite nach der Kühlung und vor der nächsten Ladung.
     public decimal Grid=>Load-Sun-Discharge;  // ↳ Nur die verbleibende Lücke nach Direktverbrauch und Speicher ist Netzbedarf.
     public SolarIntake Intake {get;init;}  // ↳ Nur der wirklich eingebaute Speicher kann Energie für später aufnehmen.
     public decimal Recharge=>Intake.Stored;  // ↳ Nutzbare Ladung nach Verlust und Kapazitätsgrenze.
@@ -115,6 +118,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     public Result StripCold(int id){  // ↳ Definiert StripCold mit Rückgabetyp Result
         if(Busy||Cold(id)==null||Stored(id)!=0)return No("Erst alle Aufträge beenden und die Zelle leeren.");  // ↳ Meldet die Ablehnung „Erst alle Aufträge beenden und die Zelle leeren.“, falls Busy||Cold(id)==null||Stored(id)!=0
         DisposeCooling(id);  // ↳ Vor dem Abbau die bisherigen Anlagen dieses Schuppens mit ihrem Restwert ausbuchen.
+        DisconnectStation(id);  // ↳ Nur die Verbindung zum abgebauten Speicher lösen.
         Ledger.Rooms.Remove(id);S.Upkeep?.Wear.Remove(id);Revision++;  // ↳ Entfernt id aus Ledger.Rooms
         return Yes("Kühleinrichtung und Solartechnik abgebaut. Kein Verkaufserlös.");  // ↳ Ruft Yes mit "Kühleinrichtung und… auf
     }  // ↳ Ende von StripCold
@@ -183,24 +187,31 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 cost>cash?"Kasse reicht nicht":!Euro.Valid(spent+cost)?"Buchungsgrenze":"Aktiv";  // ↳ Verknüpft die Teilausdrücke mit >
             bool run=reason=="Aktiv";  // ↳ Initialisiert run mit reason=="Aktiv"
             if(run){cash-=cost;spent+=cost;}  // ↳ Führt den Zweig aus, wenn run
-            decimal left=charge-(run?draw:0);  // ↳ Bei Limit, Ausfall oder fehlendem Geld bleibt die Reserve unangetastet.
+            decimal left=charge-(run?draw:0);  // ↳ Nur die tatsächlich laufende Kühlung erhält den Vorrang am Speicher.
+            decimal pumpEnergy=0;  // ↳ Für spätere Tage ist der Bewässerungsbedarf noch unbekannt.
+            if(previous==null&&c.Battery!=null&&S.Water.Program is {Radius:>BaseReach} program&&program.BatterySite==id&&CurrentStation() is {} plan){  // ↳ Nur den heute angeschlossenen Speicher für die Zusatzreichweite prüfen.
+                pumpEnergy=EvaluateStation(plan,left).PumpEnergy;  // ↳ Die Wasserverteilung prüft Bedarf, Sperre und gewünschte Restladung ohne Buchung.
+                left-=pumpEnergy;  // ↳ Erst danach darf der Tagesüberschuss den frei gewordenen Platz nutzen.
+            }  // ↳ Die übrigen Schuppen behalten ihre gesamte Restladung.
             decimal surplus=production-(run?own:0);  // ↳ Ohne Kühlung steht der ganze Tagesertrag zum Laden bereit.
             var intake=c.Battery==null?new SolarIntake(0,0,surplus):SolarCharge(surplus,left);  // ↳ Ohne Speicher bleibt der gesamte Überschuss ungenutzt.
             result.Add(new(id,n,demand,own,cost,run?extra:0,run,reason){Saved=run?saved:0,Available=available,  // ↳ Alle Ansichten greifen auf dieselbe Betriebsentscheidung zu.
-                Production=production,Discharge=draw,Intake=intake,After=left+intake.Stored});  // ↳ Selbst bei Stillstand die wirkliche Ladung nach der Abrechnung zeigen.
+                Production=production,Discharge=draw,Pump=pumpEnergy,Intake=intake,After=left+intake.Stored});  // ↳ Den endgültigen Ladestand samt getrennter Pumpenentnahme für die nächste Nacht übernehmen.
         }  // ↳ Ende von ProjectCooling
         return result;  // ↳ Liefert result
     }  // ↳ Ende von ProjectCooling
-    void CoolAtDusk(){  // ↳ Definiert die Aktion CoolAtDusk
-        if(S.Flow==null)return;  // ↳ Beendet den Aufruf, falls S.Flow==null
+    bool CoolAtDusk(){  // ↳ Einmal abrechnen und die aus dem Speicher gedeckte Zusatzreichweite an die Bewässerung weitergeben.
+        if(S.Flow==null)return false;  // ↳ Ohne Kühltechnik bleibt die normale Reichweite erhalten.
         Meals();  // ↳ Ruft Meals auf
         Array.Clear(Ledger.Bought);  // ↳ Leert Array
-        if(Ledger.Rooms.Count==0)return;  // ↳ Beendet den Aufruf, falls Ledger.Rooms.Count==0
+        if(Ledger.Rooms.Count==0)return false;  // ↳ Ohne angeschlossenen Speicher gibt es keine Zusatzenergie.
+        decimal pumpEnergy=0;  // ↳ Der Pumpenlauf steht getrennt neben dem Verbrauch der Kühlzellen.
         decimal energy=0,sun=0,drawn=0,paid=0;int extra=0,stopped=0;  // ↳ Verbrauch, Eigenanteil, Entladung und Kosten des Hofs getrennt sammeln.
         var ran=new HashSet<int>();  // ↳ Initialisiert ran mit ein neues Objekt vom Typ HashSet<int>
         foreach(var line in CoolingPlan()){  // ↳ Verarbeitet jedes line aus CoolingPlan()
             var room=Cold(line.Site)!;  // ↳ Initialisiert room mit Cold(line.Site)!
             if(room.Battery is {} battery)battery.Charge=line.After;  // ↳ Einmal bei Tagesabschluss laden oder entladen, auch bei abgeschalteter Kühlung.
+            pumpEnergy+=line.Pump;  // ↳ Auch bei stillstehender Kühlzelle kann ihr Speicher die Regenstation versorgen.
             if(!line.Enabled){  // ↳ Führt den Zweig aus, wenn !line.Enabled
                 if(line.Eligible>0&&room.Mode!=0){  // ↳ Führt den Zweig aus, wenn line.Eligible>0&&room.Mode!=0
                     stopped++;F.Log.Events.Add($"{DepotName(line.Site)} · {line.Reason}, keine Kühlung.");  // ↳ Erhöht stopped um eins
@@ -227,10 +238,11 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             }  // ↳ Ende von Zählschleife
         }  // ↳ Ende von Schleife über CoolingPlan()
         Ledger.Paid+=paid;Ledger.SelfUsed+=sun;Ledger.Energy+=energy;  // ↳ Ergänzt Ledger.Paid um paid
-        Ledger.Meter.Insert(0,new(F.Day,energy,sun,paid,extra,stopped){FromBattery=drawn});  // ↳ Der Speicheranteil ist im Eigenstrom enthalten.
+        Ledger.Meter.Insert(0,new(F.Day,energy,sun,paid,extra,stopped){FromBattery=drawn,Pump=pumpEnergy});  // ↳ Nur die Entladung für die Kühlung ist bereits im Eigenstrom der Kühlung enthalten.
         if(Ledger.Meter.Count>28)Ledger.Meter.RemoveAt(28);  // ↳ Ruft Ledger.Meter.RemoveAt mit 28 auf, falls Ledger.Meter.Count>28
         if(energy>0)F.Log.Events.Add($"Kühlung · {energy:0.00} kWh · {sun:0.00} Eigenstrom · {extra} Portionstage gewonnen.");  // ↳ Direktverbrauch und Entladung zusammen ausweisen.
         WearAtDusk(ran);  // ↳ Ruft WearAtDusk mit ran auf
+        return pumpEnergy>0;  // ↳ Die Station darf die heutige Nachladung nicht erneut zur Freigabe prüfen.
     }  // ↳ Ende von CoolAtDusk
     static Ingredient OriginOf(Lot l,int count)=>new(l.Origin,l.Source,l.K,l.Q,count,l.Day,l.Cultivar);  // ↳ OriginOf liefert eine neue Instanz mit (l.Origin,l.Source,l.K,l.Q,count,l.Day,l…
     List<Ingredient> Ingredients(string key,int q,int n)=>Allocate(key,q,n).GroupBy(x=>x)  // ↳ Ingredients liefert eine Liste aus Allocate(key,q,n).GroupBy(x=>x) .Select(g…
@@ -304,6 +316,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             if(!f.Kitchen.Any(b=>b.Id==id&&ValidInputs(f,b.K,f.Day,parts)&&parts.All(x=>x.Lot<id)))return false;  // ↳ Liefert false, falls !f.Kitchen.Any(b=>b.Id==id&&ValidInputs…
         int previous=f.Day;  // ↳ Initialisiert previous mit f.Day
         foreach(var m in p.Meter){  // ↳ Verarbeitet jedes m aus p.Meter
+            if(m.Pump!=0&&m.Pump!=PumpKwh)return false;  // ↳ Je Abend ist höchstens ein vollständiger Pumpenlauf für die Zusatzreichweite möglich.
             if(m.FromBattery<0||m.FromBattery>m.Solar||m.FromBattery!=decimal.Round(m.FromBattery,2))return false;  // ↳ Die Entladung kann nie größer als der gesamte Eigenstrom sein.
             if(m.Day>=previous||m.Day<1||m.Usage<0||m.Solar<0||m.Solar>m.Usage||!Euro.Valid(m.Cost)||m.Extra<0||m.Stopped<0)return false;  // ↳ Liefert false, falls m.Day>=previous||m.Day<1||m.Usage<0||m…
             previous=m.Day;  // ↳ Setzt previous auf m.Day

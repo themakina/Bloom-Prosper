@@ -58,7 +58,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             }  // ↳ Ende von Bedingung V.UpkeepRule
             if(removeCell){  // ↳ Führt den Zweig aus, wenn removeCell
                 T("Kühltechnik ohne Erstattung entfernen?",170,696,426,17,Rust);  // ↳ Warnt vor dem endgültigen Abbau am gewählten Standort.
-                if(cold.Solar)T(cold.Battery==null?"Das Solardach geht verloren.":"Dach, Speicher und Ladung gehen verloren.",170,722,426,16,Rust);  // ↳ Nennt nur die tatsächlich vorhandenen Zusatzanlagen.
+                if(cold.Solar)T(cold.Battery==null?"Das Solardach geht verloren.":S.Water.Program?.BatterySite==b.Id?"Akku und Dach weg. Pumpe bis 6 m.":"Dach, Speicher und Ladung gehen verloren.",170,722,426,16,Rust);  // ↳ Nennt nur die tatsächlich vorhandenen Zusatzanlagen.
                 CancelButton(170,741,203,39,"Abbrechen",()=>removeCell=false);  // ↳ Ruft CancelButton auf
                 RiskButton(384,741,212,39,"Jetzt entfernen",()=>{App.Act(V.StripCold(b.Id));removeCell=false;},true);  // ↳ Ruft RiskButton auf
             }else RiskButton(170,732,426,45,V.Stored(b.Id)==0?"Kühltechnik entfernen":"Vor Rückbau erst leeren",()=>removeCell=true,  // ↳ Ende von Bedingung removeCell
@@ -79,7 +79,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             T(amounts[i],655+i*189,362,173,24,i==3?Ochre:Milk,false,true);  // ↳ Stellt die Kosten neben die Energiemengen.
         }  // ↳ Ende der Stromübersicht.
         string source=q.Enabled?$"Eigenstrom   ·   {Kwh(q.Sun)} direkt vom Dach und {Kwh(q.Discharge)} aus dem Speicher":  // ↳ Trennt beide Quellen ohne eine zweite Netzberechnung.
-            "Kein Kühlbetrieb. Kein Netzbezug und keine Entnahme aus dem Speicher.";  // ↳ Bei einer Sperre zeigen die Spalten nur den Bedarf für den Betrieb.
+            q.Pump>0?"Kühlung aus. Nur die Regenstation nutzt den Speicher.":"Kein Kühlbetrieb. Kein Netzbezug und keine Entnahme aus dem Speicher.";  // ↳ Bei einer Sperre zeigen die Spalten nur den Bedarf für den Betrieb.
         T(source,655,404,744,17,Sub);  // ↳ Erklärt die Prognose auch bei unzureichender Kasse oder zu niedrigem Limit.
         T($"{q.Eligible} Stück mit Kühlbedarf   ·   {q.Extra} davon gewinnen heute einen Tag",655,438,744,18,Milk);  // ↳ Zeigt den tatsächlichen Zeitgewinn der gewählten Stufe.
         if(V.HeatCoolingShare is >0 and var heat)T($"Hitze {V.HeatToday} °C am Hof   ·   heute {heat} % mehr Strom für die Kühlung",655,472,744,16,Ochre);  // ↳ Behält den witterungsbedingten Mehrbedarf sichtbar.
@@ -129,12 +129,12 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         }  // ↳ Ende des Kaufangebots.
         Meter(1011,554,403,(double)(battery.Charge/spec.Capacity),Green);  // ↳ Zeigt den bereits verfügbaren Vorrat vor der Abrechnung.
         T($"Laden +{Kwh(q.Recharge)}   ·   Verlust {Kwh(q.Intake.Loss)}",1011,586,403,16,Ink);  // ↳ Ladeverlust und gespeicherten Anteil aus derselben Rechnung ausweisen.
-        T($"Nach der Nacht   ·   {Kwh(q.After)}",1011,613,403,17,Green,false,true);  // ↳ Die tatsächliche Prognose zieht bei einem Ausfall keinen Strom ab.
+        T(q.Pump>0?$"Pumpe −{Kwh(q.Pump)}   ·   Rest {Kwh(q.After)}":$"Nach der Nacht   ·   {Kwh(q.After)}",1011,613,403,17,Green,false,true);  // ↳ Die tatsächliche Prognose zieht bei einem Ausfall keinen Strom ab.
         T($"Dach {Kwh(q.Production)}   ·   Ungenutzt {Kwh(q.Intake.Unused)}",1011,639,403,16,Ink);  // ↳ Bei vollem Speicher verfällt der restliche Überschuss ohne Vergütung.
         ChoiceButton(1011,659,197,42,"Reserve halten",()=>App.Act(V.SetBatteryHold(q.Site,true)),selected:battery.Hold,size:16,  // ↳ Verzichtet bei weiterlaufendem Laden auf eine Entnahme.
-            advice:"Bewahre die Ladung für später auf. Fehlenden Strom liefert das Netz, soweit das Limit reicht.");  // ↳ Erklärt den möglichen Mehrbezug.
+            advice:"Sperrt den Speicher auch für die Regenstation. Fehlenden Kühlstrom liefert das Netz bis zum Limit.");  // ↳ Erklärt den möglichen Mehrbezug.
         ChoiceButton(1217,659,197,42,"Reserve nutzen",()=>App.Act(V.SetBatteryHold(q.Site,false)),selected:!battery.Hold,size:16,  // ↳ Erlaubt der Kühlung den Zugriff auf die vorhandene Ladung vor dem Netzbezug.
-            advice:"Nutze die gespeicherte Energie vor dem Netzstrom. Abgerechnet wird erst um Mitternacht.");  // ↳ Die Moduswahl verbraucht selbst keinen Strom.
+            advice:"Zuerst kühlen, dann nach dem Plan der Regenstation bewässern. Abrechnung um Mitternacht.");  // ↳ Die Moduswahl verbraucht selbst keinen Strom.
     }  // ↳ Ende der Speicherkarte.
     void PowerGraph(){  // ↳ Zeigt die letzten 28 Tageswerte aller Kühlzellen neben der Speicherkarte.
         var flow=S.Flow!;  // ↳ Nutzt den abgerechneten Verbrauch des Hofs.
@@ -155,7 +155,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         }  // ↳ Ende der Verbrauchsreihe.
         var last=flow.Meter[0];  // ↳ Der letzte abgeschlossene Tag bezieht sich auf alle Schuppen.
         T($"Tag {last.Day}   ·   {Kwh(last.Usage)}   ·   {Euro.Show(last.Cost)}",636,652,342,16,Ink);  // ↳ Zeigt Energie und tatsächlich bezahlte Netzkosten.
-        T($"Davon aus Speichern   ·   {Kwh(last.FromBattery)}",636,678,342,16,Fade);  // ↳ Nennt die letzte Entnahme getrennt vom Direktverbrauch.
+        T(last.Pump>0?$"Akku {Kwh(last.FromBattery)} + Pumpe {Kwh(last.Pump)}":$"Davon aus Speichern   ·   {Kwh(last.FromBattery)}",636,678,342,16,Fade);  // ↳ Nennt die letzte Entnahme getrennt vom Direktverbrauch.
         T($"Bisher {Kwh(flow.SelfUsed)} selbst   ·   Netz {Euro.Show(flow.Paid)}",636,704,342,16,Ink);  // ↳ Bewahrt die kumulierten Werte der gesamten Hofkühlung.
     }  // ↳ Ende des Stromverlaufs.
 }  // ↳ Ende der Kühltechnik im Hofmenü.

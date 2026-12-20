@@ -147,6 +147,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende von FarmMarkers
 
     void IrrigationMarkers(){  // ↳ Definiert die Aktion IrrigationMarkers
+        PumpView=null;  // ↳ Eine alte Prognose darf weder nach einem Hofwechsel noch im nächsten Bild weitergelten.
         if(App.Overlay is "trial" or "salt"&&App.Tool=="look")FieldMarks();  // ↳ Ruft FieldMarks auf, falls App.Overlay is "trial" or "salt"&&App…
         else if(App.Overlay is "water" or "ready"||App.Tool is "water" or "harvest"){  // ↳ Sonst gilt die Bedingung App.Overlay is "water" or "ready"||App…
             bool wet=App.Overlay=="water"||App.Tool=="water";  // ↳ Initialisiert wet mit App.Overlay=="water"||App.Tool=="water"
@@ -175,7 +176,13 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(App.Tool=="build"&&App.Plan=="pump"||App.Target?.Kind=="pump"){  // ↳ Führt den Zweig aus, wenn App.Tool=="build"&&App.Plan=="pump"||App…
             var centre=App.Target?.Kind=="pump"?App.Target:(App.Anchor??App.Hover) is Cell h?App.Proposed(h):null;  // ↳ Initialisiert centre mit je nach App.Target?.Kind=="pump" entweder App.Target oder (App.Anchor??App…
             if(centre!=null){  // ↳ Führt den Zweig aus, wenn centre!=null
-                var pts=Enumerable.Range(0,49).Select(i=>WorldView.Locate(centre)+Vector3.Up*.25f+Vector3.Right.Rotated(Vector3.Up,i*Mathf.Tau/48)*(App.Station?.Radius??(centre.Id==V.Pump?.Id?S.Water.Settings().Radius:6))).Select(View.OnGround).ToArray();  // ↳ Initialisiert pts mit ein Array aus Enumerable.Range(0,49).Select(i=>WorldView…
+                var plan=V.Pump is {} pump&&(centre.Id==pump.Id||App.Moving==pump.Id)?App.Station??V.CurrentStation():null;  // ↳ Eine noch nicht gebaute Station hat keinen Speicheranschluss.
+                int radius=Valley.BaseReach;  // ↳ Die Bauvorschau zeigt die Grundreichweite.
+                if(plan!=null){  // ↳ Im Programm zählt der Entwurf, beim Betrachten die gespeicherte Einstellung.
+                    if(App.Panel=="station"||plan.BatterySite!=0||App.Moving==plan.Site)PumpView=V.Estimate(plan);  // ↳ Vermeidet eine zweite Verteilungsrechnung im Seitenfenster.
+                    radius=PumpView is {Ok:true} forecast?forecast.EffectiveRadius:Math.Min(plan.Radius,Valley.BaseReach);  // ↳ Zeigt bei fehlender Reserve nur die wirksame Reichweite.
+                }  // ↳ Ende der Reichweitenwahl.
+                var pts=Enumerable.Range(0,49).Select(i=>WorldView.Locate(centre)+Vector3.Up*.25f+Vector3.Right.Rotated(Vector3.Up,i*Mathf.Tau/48)*radius).Select(View.OnGround).ToArray();  // ↳ Zeichnet den Abendradius um den tatsächlichen Standort.
                 if(pts.All(p=>!View.Eye.IsPositionBehind(p)))DrawPolyline(pts.Select(p=>View.Eye.UnprojectPosition(p)).ToArray(),Ice,2,true);  // ↳ Ruft DrawPolyline auf, falls pts.All(p=>!View.Eye.IsPositionBehind(p)…
             }  // ↳ Ende von Bedingung centre!=null
         }  // ↳ Ende von Bedingung App.Tool=="build"&&App.Plan=…
@@ -272,7 +279,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         return heads[top]=fit;  // ↳ Liefert heads[top]=fit
     }  // ↳ Ende von SideHead
     void Side(string top,string title,int height=541){  // ↳ Definiert die Aktion Side
-        if(height>590&&App.Panel is "garden" or "info")PositionPanel(height);  // ↳ Hohe Gartenfenster enden auch bei großer Schrift über der Werkzeugleiste.
+        if(height>590&&App.Panel is "garden" or "info" or "station")PositionPanel(height);  // ↳ Hohe Gartenfenster enden auch bei großer Schrift über der Werkzeugleiste.
         Card(Right,116,388,height,Milk);  // ↳ Ruft Card auf
         T(SideHead(top),Left,149,179,15,Green);  // ↳ Ruft T auf
         T(title,Left,181,300,29,Ink,false,true);  // ↳ Ruft T auf
@@ -656,7 +663,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 advice:"Prüfe den Morgenvorrat, die Trockenperiode und die heute lieferbare Wassermenge.");  // ↳ Übergibt "Prüfe den Morgenvorrat, die…
         }else if(b.Kind=="pump"){  // ↳ Ende von Bedingung b.Kind=="well"
             var w=S.Water;  // ↳ Initialisiert w mit S.Water
-            T($"Tonne   {Measures.Number(w.Reserve,Unit.Litre)} / {w.TankCapacity} l   ·   Radius {w.Settings().Radius} m",Left,314,Span,20,Ink);  // ↳ Ruft T auf
+            T($"Tonne   {Measures.Number(w.Reserve,Unit.Litre)} / {w.TankCapacity} l   ·   Heute {(PumpView is {Ok:true} pumpPlan?pumpPlan.EffectiveRadius:w.Settings().Radius)} m",Left,314,Span,20,Ink);  // ↳ Ruft T auf
             Button(Left,345,Span,45,"Programm und Wartung",()=>App.Open("station"),true);  // ↳ Bietet „Programm und Wartung“ als Aktion an
             T(w.Auto?$"Automatik unter {w.Limit} %   ·   {w.Settings().Quota} l pro Tag":"Automatik ist aus",Left,411,Span,16,Fade);  // ↳ Ruft T auf
             T($"{Measures.Show(w.Pumped,Unit.Litre)} verteilt   ·   Regenfang "+(V.Connected(b.Id)?"aktiv":"gesperrt"),Left,436,Span,15,Fade);  // ↳ Ruft T auf

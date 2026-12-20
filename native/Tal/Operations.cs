@@ -4,6 +4,7 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
 public partial class Main  // ↳ Definiert die Klasse Main
 {  // ↳ Beginn von Main
+    internal bool StationPower;  // ↳ Der Reiter gehört zum geöffneten Fenster, nicht zum gespeicherten Bewässerungsprogramm.
     internal StationDraft? Station;  // ↳ Legt Station vom Typ StationDraft? an
     internal void StartBuilding(string kind){  // ↳ Direkte Bauaufträge benutzen dieselbe Platzierungsart wie die Bauliste.
         Plan=kind;  // ↳ Der neue Gegenstand bestimmt, ob eine freie Lage möglich ist.
@@ -68,8 +69,44 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         PageButton(Left+252,y,95,38,"Weiter",()=>change(page+1),  // ↳ Ruft PageButton auf
             blocked:(page+1<pages)?null:"Es gibt keine weiteren Einträge.",size:16);  // ↳ Übergibt (page+1<pages)?null:"Es gibt keine…
     }  // ↳ Ende von Pager
+    internal StationEstimate? PumpView {get;private set;}  // ↳ Karte und Seitenfenster teilen die Prognose des aktuellen Bildes.
+    void PumpCooling(StationDraft plan){  // ↳ Öffnet die Kühltechnik, ohne den noch nicht bestätigten Wasserplan zu übernehmen.
+        var farm=V;var previous=App.ResumeDraft;  // ↳ Merkt den Hof und die vor dem Wechsel verfügbare Rückkehr.
+        OpenFreight(1,V.Cold(plan.BatterySite)?.Battery!=null?plan.BatterySite:0);  // ↳ Zeigt den gewählten Speicher nur dann direkt, wenn er noch existiert.
+        detailReturn=(farm,"Zur Regenstation",()=>{  // ↳ Die Kopfleiste der Kühltechnik führt zur Auswahl zurück.
+            if(V!=farm||V.Pump?.Id!=plan.Site){App.Tell("Diese Regenstation ist nicht mehr vorhanden.");return;}  // ↳ Überträgt einen Entwurf niemals auf eine neue Station.
+            App.Open("station");App.Station=plan;App.StationPower=true;  // ↳ Der alte Entwurf trifft bei der nächsten Anzeige auf die aktuelle Ladung.
+            App.ResumeDraft=previous;  // ↳ Verhindert nach der Rückkehr einen zweiten veralteten Entwurf über Strg und Y.
+        });  // ↳ Nur der direkte Rückweg übernimmt den Entwurf.
+    }  // ↳ Ende des Abstechers zur Kühltechnik.
+    void PumpSolar(StationDraft plan,StationEstimate estimate){  // ↳ Wählt genau einen vorhandenen Solarspeicher und schützt dessen Mindestreserve.
+        var ids=S.Sites.Where(s=>s.Owner==0&&s.Kind=="shed"&&V.Cold(s.Id)?.Battery!=null).Select(s=>s.Id).Order().Prepend(0).ToList();  // ↳ Die erste Wahl lässt die Anlage ohne Stromanschluss.
+        bool missing=!ids.Contains(plan.BatterySite);  // ↳ Ein abgebautes Gerät darf nicht zum nächsten Schuppen springen.
+        if(missing)ids.Add(plan.BatterySite);  // ↳ Hält die fehlende Zuordnung bis zur bewussten Korrektur sichtbar.
+        string Label(int id)=>id==0?"Ohne Speicher":V.Cold(id)?.Battery is {} battery?  // ↳ Zeigt die aktuelle Ladung vor dem Abend getrennt vom verfügbaren Rest.
+            $"{V.DepotName(id)} · {Kwh(battery.Charge)}":$"Speicher #{id} fehlt";  // ↳ Der Spieler erkennt den betroffenen Schuppen am Namen.
+        T("Solarspeicher   ·   Kühlung zuerst",Left,281,Span,17,Ink,false,true);  // ↳ Die Pumpe greift erst nach dem Verbrauch der Kühlzelle zu.
+        Choice("pump.battery",Left,301,Span,ids.Select(Label).ToArray(),ids.IndexOf(plan.BatterySite),n=>{  // ↳ Eine Auswahl verändert nur den Entwurf für diese Station.
+            int id=ids[n];var current=App.Station!;  // ↳ Behält bereits eingegebene Mengen und Einstellungen bei.
+            App.Station=id==0?current with{BatterySite=0,KeepWh=0,Radius=Math.Min(current.Radius,Valley.BaseReach)}:current with{BatterySite=id};  // ↳ Nur die ausdrückliche Trennung begrenzt den Radius auf die Grundreichweite.
+        },"Ohne Speicher sind höchstens 6 m möglich. Ein Anschluss ändert weder Radius noch Automatik.");  // ↳ Der Anschluss allein startet keinen zusätzlichen Verbrauch.
+        if(plan.BatterySite==0||missing){  // ↳ Vermeidet eine wirkungslose Eingabe für nicht vorhandene Speicher.
+            T(missing?"Speicher fehlt. Wähle neu.":ids.Count==1?"Noch kein Speicher eingebaut.":"Wähle oben einen Speicher.",Left,371,Span,18,missing?Rust:Green,false,true);  // ↳ Nennt die passende Abhilfe für den gewählten Zustand.
+            T("Am Schuppen brauchst du ein Solardach",Left,405,Span,16,Ink);  // ↳ Die Kühltechnik bietet den Einbau am jeweiligen Schuppen an.
+            T("mit Speicher. Danach kannst du unter",Left,429,Span,16,Ink);  // ↳ Der Weg über den zweiten Reiter lässt die Wassermenge offen.
+            T($"„Programm“ bis zu {Valley.SolarReach} m wählen.",Left,453,Span,16,Ink);  // ↳ Verweist auf den Regler für die tatsächliche Auswahl.
+            T($"Bis {Valley.BaseReach} m brauchst du keinen Strom.",Left,495,Span,16,Green);  // ↳ Auch ohne Zusatztechnik bleibt die Grundfunktion erhalten.
+            return;  // ↳ Nach der Erklärung folgt die gemeinsame Vorschau.
+        }  // ↳ Ende des Hinweises ohne Speicher.
+        RangeField("pump.reserve","Rest halten",Left,350,Span,plan.KeepWh,0,(int)(Valley.Cooler.Capacity*1000),  // ↳ Stellt die Untergrenze für die Pumpe in Wattstunden ein.
+            n=>App.Station=App.Station! with{KeepWh=n},"Wh",step:10,hint:"So viel soll die Pumpe im Speicher lassen. Die Kühlung hat Vorrang. 1 000 Wh sind 1 kWh.");  // ↳ Verändert die Einstellung der Kühlzelle nicht.
+        T($"Nach Kühlung   ·   {Kwh(estimate.Available)}",Left,410,Span,17,Ink);  // ↳ Rechnet das spätere Laden am Solardach nicht vorzeitig an.
+        T($"Pumpe   ·   {Kwh(estimate.PumpEnergy)}",Left,437,Span,17,Ink);  // ↳ Nennt nur den voraussichtlichen Verbrauch der tatsächlichen Gaben.
+        T($"Vor dem Laden bleiben {Kwh(estimate.Available-estimate.PumpEnergy)}",Left,464,Span,17,Green,false,true);  // ↳ Der Rest ist kein Versprechen für den nächsten Morgen.
+        T($"{Kwh(Valley.PumpKwh)} je Abend mit Wasser über {Valley.BaseReach} m",Left,495,Span,16,Fade);  // ↳ Ein Abend mit mehreren entfernten Beeten zählt nur einmal.
+    }  // ↳ Ende der Speicherwahl.
     void StationPanel(){  // ↳ Definiert die Aktion StationPanel
-        Side("Technik   /   Wasser","Regenstation",582);  // ↳ Ruft Side auf
+        Side("Technik   /   Wasser","Regenstation",App.Station==null?582:630);  // ↳ Der eingebaute Regler erhält zwei Seiten mit gemeinsamer Vorschau.
         if(V.Pump is not {} pump||App.Station is not {} plan||pump.Id!=plan.Site){  // ↳ Führt den Zweig aus, wenn V.Pump is not {} pump||App.Station is…
             Icon("sprinkler",Left+44,277,80);  // ↳ Ruft Icon auf
             T("Noch keine Station",Left+96,261,249,21,Ink);  // ↳ Zeichnet den Text „Noch keine Station“
@@ -79,34 +116,49 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             T($"Kanne {Litres(S.Water.Can)}   ·   Brunnen {Litres(S.Water.Well)}",Left,559,Span,17,Green);  // ↳ Ruft T auf
             return;  // ↳ Beendet den Aufruf
         }  // ↳ Ende von Bedingung V.Pump is not {} pump||App…
-        var w=S.Water;var service=w.Settings();var estimate=V.Estimate(plan);  // ↳ Initialisiert w mit S.Water
-        bool due=service.Due(w.Pumped);  // ↳ Initialisiert due mit service.Due(w.Pumped)
-        T($"Tonne   {Measures.Number(w.Reserve,Unit.Litre)} / {w.TankCapacity} l",Left,236,163,18,Ink);  // ↳ Ruft T auf
-        T($"Filter   {Measures.Number(w.Pumped-service.ServicedAt,Unit.Litre)} / {StationProgram.Interval} l",Left+170,236,177,17,due?Rust:Ink);  // ↳ Ruft T auf
-        Meter(Left,256,158,(double)w.Reserve/w.TankCapacity,Green);  // ↳ Ruft Meter auf
-        Meter(Left+171,256,175,(double)(w.Pumped-service.ServicedAt)/StationProgram.Interval,due?Rust:Green);  // ↳ Ruft Meter auf
-        Toggle("auto",Left,279,Span,"Am Abend bewässern",plan.Auto,x=>App.Station=plan with{Auto=x},"Bei Regen wird nur ein trockenes Gewächshaus versorgt.");  // ↳ Ruft Toggle auf
-        RangeField("reach","Reichweite",Left,326,Span,plan.Radius,1,6,n=>App.Station=App.Station! with{Radius=n},"m");  // ↳ Ruft RangeField auf
-        RangeField("threshold","Feuchte unter",Left,370,Span,plan.Limit,1,100,n=>App.Station=App.Station! with{Limit=n},"%");  // ↳ Ruft RangeField auf
-        RangeField("quota","Tageslimit",Left,414,Span,plan.Quota,1,60,n=>App.Station=App.Station! with{Quota=n},"l");  // ↳ Ruft RangeField auf
-        Toggle("fine-dose",Left,453,Span,"Feindosierung in 0,01 l",plan.Fine,x=>App.Station=App.Station! with{Fine=x},"Deckt den Pflanzenbedarf genauer. Ohne Feindosierung wird auf ganze Liter aufgerundet.");  // ↳ Ruft Toggle auf
-        Box(Left,497,Span,63,Pine);  // ↳ Ruft Box auf
-        T($"Heute   ·   {estimate.Covered} Beete im Kreis   ·   {Measures.Show(estimate.Litres,Unit.Litre)}",Left+14,516,Span-28,18,Milk);  // ↳ Ruft T auf
-        T(estimate.Message,Left+14,542,Span-28,16,Sub);  // ↳ Ruft T auf
+        var w=S.Water;var service=w.Settings();var estimate=PumpView??=V.Estimate(plan);  // ↳ Verwendet dieselbe Berechnung wie der Kreis auf dem Hof.
+        bool due=service.Due(w.Pumped);  // ↳ Die Filterwartung bleibt unabhängig von der Speicherwahl.
+        void Page(bool power){App.StationPower=power;App.EmptyPrompt=false;}  // ↳ Ein Reiterwechsel verwirft nur die Bestätigung zum Wasserablassen.
+        TabButton(Left,220,169,40,"Programm",()=>Page(false),!App.StationPower);  // ↳ Behält die bisherigen Regler als erste Seite.
+        TabButton(Left+177,220,170,40,"Solarstrom",()=>Page(true),App.StationPower);  // ↳ Speichert beim Wechsel weder Wasserwerte noch die Verbindung.
+        if(App.StationPower)PumpSolar(plan,estimate);  // ↳ Anschluss und Reserve stehen auf einer eigenen Seite.
+        else{  // ↳ Automatik, Feuchte und Wassermenge arbeiten auch ohne Speicher.
+            T($"Tonne   {Measures.Number(w.Reserve,Unit.Litre)} / {w.TankCapacity} l",Left,281,163,18,Ink);  // ↳ Zeigt den Füllstand der Tonne.
+            T($"Filter   {Measures.Number(w.Pumped-service.ServicedAt,Unit.Litre)} / {StationProgram.Interval} l",Left+170,281,177,17,due?Rust:Ink);  // ↳ Zeigt den Durchsatz seit dem letzten Filterwechsel.
+            Meter(Left,300,158,(double)w.Reserve/w.TankCapacity,Green);  // ↳ Stellt den aktuellen Vorrat dar.
+            Meter(Left+171,300,175,(double)(w.Pumped-service.ServicedAt)/StationProgram.Interval,due?Rust:Green);  // ↳ Markiert einen fälligen Filterwechsel.
+            Toggle("auto",Left,316,Span,"Am Abend bewässern",plan.Auto,x=>App.Station=App.Station! with{Auto=x},"Bei Regen wird nur ein trockenes Gewächshaus versorgt.");  // ↳ Übernimmt beim Umschalten alle anderen Eingaben.
+            int max=plan.BatterySite==0?Valley.BaseReach:Valley.SolarReach;  // ↳ Ohne Anschluss behält der Regler seine bisherige Grenze.
+            RangeField("reach","Reichweite",Left,358,Span,plan.Radius,1,max,n=>App.Station=App.Station! with{Radius=n},"m",hint:"Für mehr als 6 m unter Solarstrom einen Speicher wählen.");  // ↳ Eine größere Reichweite erfordert eine eigene Eingabe.
+            RangeField("threshold","Feuchte unter",Left,400,Span,plan.Limit,1,100,n=>App.Station=App.Station! with{Limit=n},"%");  // ↳ Behält die Feuchtewahl unter derselben Kennung.
+            RangeField("quota","Tageslimit",Left,442,Span,plan.Quota,1,60,n=>App.Station=App.Station! with{Quota=n},"l");  // ↳ Die Erweiterung erhöht das Wasserlimit nicht.
+            Toggle("fine-dose",Left,484,Span,"Feindosierung in 0,01 l",plan.Fine,x=>App.Station=App.Station! with{Fine=x},"Deckt den Pflanzenbedarf genauer. Ohne Feindosierung wird auf ganze Liter aufgerundet.");  // ↳ Lässt die Dosis unabhängig von der Reichweite wählbar.
+        }  // ↳ Ende des Wasserprogramms.
+        Box(Left,529,Span,85,Pine);  // ↳ Beide Reiter zeigen denselben Abendplan vor der Übernahme.
+        if(estimate.Ok){  // ↳ Nur eine gültige Vorschau darf Reichweite und Gaben versprechen.
+            T($"Heute {estimate.EffectiveRadius} m von {plan.Radius} m   ·   {estimate.Covered} Beete im Kreis",Left+12,547,Span-24,17,Milk);  // ↳ Unterscheidet Wunsch und nutzbare Reichweite.
+            T($"Versorgt {estimate.Served}   ·   davon außen {estimate.Distant}   ·   {Litres(estimate.Litres)}",Left+12,572,Span-24,16,Milk);  // ↳ Zählt nur tatsächlich erreichbare Gaben und deren Wasserbedarf.
+            string why=plan.BatterySite>0&&estimate.PowerReason!=""&&App.StationPower?estimate.PowerReason:estimate.Message;  // ↳ Zeigt bei einer Verkürzung auch im Programm den Grund.
+            T(why,Left+12,596,Span-24,16,Sub);  // ↳ Verwendet die Entscheidung des Kerns ohne zweite Stromregel.
+        }else Paragraph(estimate.Message,Left+12,549,Span-24,Ochre,3,16,23);  // ↳ Erläutert einen ungültigen Entwurf anstelle erfundener Werte.
         bool changed=V.CurrentStation()!=plan;  // ↳ Initialisiert changed mit V.CurrentStation()!=plan
-        ConfirmButton(Left,570,224,46,changed?"Plan übernehmen":"Programm aktiv",()=>App.Act(V.ProgramStation(plan),true),  // ↳ Ruft ConfirmButton auf
+        ConfirmButton(Left,624,224,46,changed?"Plan übernehmen":"Programm aktiv",()=>App.Act(V.ProgramStation(plan),true),  // ↳ Ruft ConfirmButton auf
             blocked:(estimate.Ok&&changed)?null:changed?estimate.Message:"Das Programm ist bereits aktiv.",primary:true,control:"Programm übernehmen");  // ↳ Übergibt (estimate.Ok&&changed…
-        Button(Left+232,570,115,46,"Zurücksetzen",()=>App.Station=V.CurrentStation(),  // ↳ Bietet „Zurücksetzen“ als Aktion an
+        Button(Left+232,624,115,46,"Zurücksetzen",()=>App.Station=V.CurrentStation(),  // ↳ Bietet „Zurücksetzen“ als Aktion an
             blocked:(changed)?null:"Das Programm wurde noch nicht geändert.",size:15);  // ↳ Übergibt (changed)?null:"Das Programm wurde noch…
+        if(App.StationPower){  // ↳ Die Wartungsleiste wird auf der Stromseite für den sicheren Abstecher frei.
+            LinkButton(Left,680,Span,42,"Zur Kühltechnik",()=>PumpCooling(plan),size:17);  // ↳ Führt zum Einbau oder zur Freigabe der Reserve mit Rückweg.
+            return;  // ↳ Zeigt keine übereinanderliegenden Wartungsaktionen.
+        }  // ↳ Ende der Stromseite.
         bool drain=w.Reserve>0&&!V.Busy;  // ↳ Initialisiert drain mit w.Reserve>0&&!V.Busy
-        RiskButton(Left+185,625,162,42,App.EmptyPrompt?"Ja, ablassen":"Tonne leeren",()=>{  // ↳ Ruft RiskButton auf
+        RiskButton(Left+185,680,162,42,App.EmptyPrompt?"Ja, ablassen":"Tonne leeren",()=>{  // ↳ Ruft RiskButton auf
             if(!App.EmptyPrompt){App.EmptyPrompt=true;App.Tell(Measures.Show(w.Reserve,Unit.Litre)+" gehen verloren. Zum Bestätigen erneut klicken.");return;}  // ↳ Führt den Zweig aus, wenn !App.EmptyPrompt
             App.EmptyPrompt=false;App.Act(V.EmptyStation(pump.Id),true);  // ↳ Setzt App.EmptyPrompt auf false
         },  // ↳ Ende von anonyme Funktion
             blocked:(drain)?null:V.Busy?"Schließe zuerst die Arbeit ab.":"Die Tonne ist bereits leer.",armed:App.EmptyPrompt,size:15,control:"Tonne leeren");  // ↳ Übergibt (drain)?null:V.Busy?"Schließe zuerst die…
-        if(due)Button(Left,625,177,42,$"Filter wechseln   ·   {Euro.Show(Valley.ServiceFee)}",()=>App.Act(V.ServiceStation(pump.Id),true),  // ↳ Ruft Button auf, falls due
+        if(due)Button(Left,680,177,42,$"Filter wechseln   ·   {Euro.Show(Valley.ServiceFee)}",()=>App.Act(V.ServiceStation(pump.Id),true),  // ↳ Ruft Button auf, falls due
             blocked:(F.Money>=Valley.ServiceFee)?null:$"Es fehlen {Bloom.Euro.Show(Valley.ServiceFee-F.Money)}. Prüfe die Hofkasse.");  // ↳ Übergibt (F.Money>=Valley.ServiceFee)?null:$"Es…
-        else Button(Left,625,177,42,"Zum Gerät",()=>App.Inspect(pump.Id,true));  // ↳ Führt den Alternativzweig aus
+        else Button(Left,680,177,42,"Zum Gerät",()=>App.Inspect(pump.Id,true));  // ↳ Führt den Alternativzweig aus
     }  // ↳ Ende von StationPanel
     void WorkPlan(){  // ↳ Definiert die Aktion WorkPlan
         Side("Organisation","Arbeitsplan",HasContinuation?633:580);  // ↳ Ruft Side auf

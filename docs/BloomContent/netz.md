@@ -257,6 +257,6 @@ netz.path · Planbar · Katalogisiert · Datenstruktur vollständig · Simulatio
 
 netz.pump · Planbar · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
 
-Regentonne, Bodenfühler und Bewässerung im 6-m-Radius. Grundpreis 110,00 €
+Bis 6 m bewässern, mit Solarspeicher bis 9 m. Grundpreis 110,00 €
 
 **Belege** [spiel](Quellen.md#spiel) · WorldView · pump

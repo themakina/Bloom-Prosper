@@ -14,10 +14,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     // Was die Regenstation heute um Mitternacht versorgt, braucht die Kanne nicht. Die Vorschau verteilt wie der Tagesabschluss.
     HashSet<int> Sprinkled(){  // ↳ Definiert Sprinkled mit Rückgabetyp HashSet<int>
         var served=new HashSet<int>();  // ↳ Initialisiert served mit ein neues Objekt vom Typ HashSet<int>
-        if(Pump is {Owner:0} pump){  // ↳ Führt den Zweig aus, wenn Pump is {Owner:0} pump
-            var w=S.Water;var program=w.Settings();  // ↳ Initialisiert w mit S.Water
-            w.Supply(Irrigated(pump,program.Radius),w.Auto,w.Limit,program,false,null,null,bed=>served.Add(bed.Id));  // ↳ Ruft w.Supply auf
-        }  // ↳ Ende von Bedingung Pump is {Owner:0} pump
+        if(CurrentStation() is {Auto:true} plan)  // ↳ Eine ausgeschaltete Station ersetzt keinen manuellen Gießgang.
+            StationPreview(plan,bed=>served.Add(bed.Id));  // ↳ Nur die heute erreichbaren und vollständig bewässerten Beete auslassen.
         return served;  // ↳ Liefert served
     }  // ↳ Ende von Sprinkled
     bool Tending(Flock f)=>Player.Jobs.Concat(Helper.Jobs).Any(j=>j.Id==f.Id&&j.Tool.StartsWith("hen_"));  // ↳ Tending liefert ob es einen Treffer in Player.Jobs.Concat(Helper… gibt
