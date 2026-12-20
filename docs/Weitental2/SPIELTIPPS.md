@@ -407,7 +407,9 @@ Stehen die Pflanzen eng und fehlen Nährstoffe, wachsen sie langsamer. Versetze 
 
 ### Woher kommt die Saat auf der Wiese?
 
-> **In Entwicklung** · Wähle in **Vegetation → Spielregeln** für **Ausbreitung** die Stufe **Mittel** oder **Stark**. Lass blühende Flächen stehen und öffne am nächsten Tag **Samenwege**. Mit **Von** und **Nach** springst du zum Ausgangspunkt oder zum Ziel auf der Standortkarte.
+> **In Entwicklung · Boden lockern.** Kaufe im Fachmarkt die Grabegabel und hole sie ab. Wähle in **Vegetation → Standort** den verdichteten Meter auf deiner Wiese oder im Freilandbeet aus. Unter **Spielregeln → Samenwege & Boden** zeigt die Karte Spuren und Verdichtung. Wähle **Mit Grabegabel lockern**. Du arbeitest genau dort, auch auf einem frei gezeichneten Beet. Warte bei laufenden Versuchen oder Personaleinsätzen am Beet bis zu deren Abschluss.
+
+> **In Entwicklung** · Wähle in **Vegetation → Spielregeln** für **Ausbreitung** die Stufe **Mittel** oder **Stark**. Lass blühende Flächen stehen und öffne am nächsten Tag **Samenwege & Boden**. Mit **Von** und **Nach** springst du zum Ausgangspunkt oder zum Ziel auf der Standortkarte.
 >
 > Löwenzahn fliegt mit dem Wind. Bei trockenem Wetter tragen Ameisen Veilchensamen auf benachbarte lockere Böden. Dort steigt das Blühangebot. Regen kann Breitwegerich hangabwärts versetzen. Sein Laub verstärkt die grüne Bodenbedeckung. Fallen Samen in ein Freilandbeet, prüfe den Bewuchs. Erst wenn dort tatsächlich Unkraut wächst, musst du jäten.
 
