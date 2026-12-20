@@ -44,7 +44,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         var keys=Valley.Content.Buyers.Keys.Order(StringComparer.Ordinal).ToList();  // ↳ Keine Abhängigkeit von der ursprünglichen Reihenfolge der Betriebe.
         int target=4+keys.IndexOf(quote.Buyer);Choose("memory.actor",target);yield return 0;  // ↳ Die Mühle anhand des Vertrags auswählen.
         Must(Ui.VisibleContracts.Count==2&&Ui.VisibleContracts[0].Paid==quote.Price,"Letzte Abholung und früherer Engpass");  // ↳ Die neueste vollständige Zahlung steht zuerst.
-        var edit=Ui.Widget<LineEdit>("memory.search");edit.Text="Fehlmenge";edit.EmitSignal(LineEdit.SignalName.TextChanged,edit.Text);yield return 0;  // ↳ Ein verwandter Begriff findet die Teilmenge.
+        var edit=Ui.Widget<LineEdit>("memory.search");edit.Text="Wann gab es zu wenig Radieschen?";edit.EmitSignal(LineEdit.SignalName.TextChanged,edit.Text);yield return 0;  // ↳ Die Frage nach Fehlmengen findet auch eine Teilabholung.
         Must(Ui.VisibleContracts.Single() is {Units:3,Fee:>0}&&ValleyStore.Encode(V).SequenceEqual(data),"Suche ohne Änderung des Hofs");  // ↳ Die Treffer enthalten keine fremde Zahlung.
         int controls=Ui.AuditPremium();Hit("Betrieb vergessen");yield return 0;  // ↳ Das erste Drücken darf nichts löschen.
         Choose("memory.actor",target==4?5:4);yield return 0;  // ↳ Den Betrieb bei laufender Bestätigung wechseln.
@@ -141,6 +141,17 @@ public partial class Main  // ↳ Definiert die Klasse Main
         int who=V.Bids(stall,"apple",1,1,0).First(b=>b.Accepts).Person;  // ↳ Initialisiert who mit V.Bids(stall,"apple",1,1,0).First(b=>b…
         var cash=V.F.Money;var wallet=V.S.People[who].Wallet;  // ↳ Initialisiert cash mit V.F.Money
         Hit("Verhandeln "+who);yield return 0;  // ↳ Ruft Hit mit "Verhandeln "+who auf
+        var unchanged=ValleyStore.Encode(V);var field=Ui.Widget<LineEdit>("talk.price");  // ↳ Eine offene Eingabe von einem abgesendeten Wunsch unterscheiden.
+        field.Text="0,01";field.EmitSignal(LineEdit.SignalName.TextChanged,field.Text);yield return 0;  // ↳ Ein extrem niedriger ungesendeter Entwurf.
+        Hit("Andere Gebote");yield return 0;controls+=Ui.AuditPremium();  // ↳ Alle sichtbaren Alternativen über die Bedienung prüfen.
+        var competitor=Ui.OtherOffers!.First();  // ↳ Echte erreichbare Alternative aus der gezeichneten Reihenfolge.
+        Must(competitor.Actor!=who&&competitor.Bid.Total>.01m&&!Ui.HasAction("Lieferung zusagen"),"Eigene Erstgebote ohne Entwurf");  // ↳ Das Feld hat noch keinen Einfluss.
+        Hit("Zum Gespräch");yield return 0;Must(Ui.Widget<LineEdit>("talk.price").Text=="0,01","Entwurf beim Vergleich erhalten");  // ↳ Auch ein Abbruch der Auswahl ist möglich.
+        Hit("Andere Gebote");yield return 0;Hit("Haushalt wechseln "+competitor.Actor);yield return 0;yield return 0;  // ↳ Die gewünschte Gegenpartei ausdrücklich öffnen.
+        Must(Ui.OtherOffers==null&&Ui.Widget<LineEdit>("talk.price").Text!="0,01","Sichtbarer Wechsel ohne fremden Preisentwurf");  // ↳ Die übermittelte Vorgabe bleibt maßgeblich.
+        Hit("Preis erklären");yield return 0;  // ↳ Der neue Stückpreis muss nachvollziehbar bleiben.
+        Must(Ui.TalkPriceView.Sum(p=>p.Amount)==competitor.Bid.Total&&unchanged.SequenceEqual(ValleyStore.Encode(V)),"Wechsel ohne Zusage und Buchung");  // ↳ Rechenweg am neuen Haushalt prüfen.
+        GD.Print("OK GEBOTSVERGLEICH · Erstgebot, ungesendeter Preis, Rückkehr, gewählter Haushalt und Betrag ohne Buchung");  // ↳ Keine Bewohnerdaten ins Protokoll aufnehmen.
         Hit("Zurück zu den Geboten");yield return 0;Must(V.Experience(who)==null,"Unverbindliche Auskunft");  // ↳ Löst „Zurück zu den Geboten“ im Test aus
         Hit("Verhandeln "+who);yield return 0;  // ↳ Ruft Hit mit "Verhandeln "+who auf
         var edit=Ui.Widget<LineEdit>("talk.price");  // ↳ Initialisiert edit mit Ui.Widget<LineEdit>("talk.price")
@@ -165,6 +176,14 @@ public partial class Main  // ↳ Definiert die Klasse Main
             declined.Result.EndsWith("Erlös 0,00 €")&&declined.Result.Contains("Von dir abgelehnt")&&receiptSave.SequenceEqual(ValleyStore.Encode(V)),  // ↳ Lesen verändert weder Gedächtnis noch Kasse.
             "Preisvergleich mit eigener Absage ohne fiktiven Erlös");  // ↳ Belegt die tatsächliche Abfolge beider Verhandlungen.
         GD.Print("OK GEBOTSRÜCKBLICK · Wunsch und Gebot je Stück, Gesamtgebot, 3,50 € bezahlt, eigene Absage ohne Erlös, nach Laden ohne Änderung");  // ↳ Kennzeichnet die Preisprobe.
+        var search=Ui.Widget<LineEdit>("memory.talks");  // ↳ Die neue Haushaltssuche über das sichtbare Eingabefeld bedienen.
+        search.Text="Welche Äpfel wurden bezahlt?";search.EmitSignal(LineEdit.SignalName.TextChanged,search.Text);yield return 0;  // ↳ Eine Zahlung darf keine Absage zeigen.
+        Must(Ui.VisibleTalks.Single()==recent[1],"Nur die tatsächlich bezahlte Übergabe");  // ↳ Den genauen Beleg prüfen.
+        search.Text="Zeige mir meine abgelehnten Angebote für Äpfel";search.EmitSignal(LineEdit.SignalName.TextChanged,search.Text);yield return 0;  // ↳ Die andere Ergebnisgruppe ansprechen.
+        Must(Ui.VisibleTalks.Single()==recent[0]&&receiptSave.SequenceEqual(ValleyStore.Encode(V)),"Absage ohne veränderten Hof");  // ↳ Die Suchfrage ist kein Spielinhalt.
+        Choose("memory.actor",who==2?1:0);yield return 0;Must(Ui.VisibleTalks.Count==0&&search.Text=="","Kein Übertrag zum Nachbarn");  // ↳ Beim Wechsel sowohl Treffer als auch Suchtext prüfen.
+        Choose("memory.actor",who-2);yield return 0;Must(Ui.VisibleTalks.SequenceEqual(recent),"Ungefilterte Rückkehr");  // ↳ Beide Belege sind noch vollständig.
+        GD.Print("OK GESPRÄCHSSUCHE · bezahlte Äpfel oder eigene Absage, leeres Suchfeld beim Haushaltswechsel, keine Speicherung der Frage");  // ↳ Keine tatsächlichen Eingaben protokollieren.
         Hit("Gespräche vergessen");yield return 0;Hit("Endgültig vergessen");yield return 0;  // ↳ Entfernt beide gespeicherten Gesprächsbelege.
         Must(V.Experience(who)==null&&V.F.Money==cash+3.50m,"Vergessen ohne Rückbuchung");  // ↳ Prüft „Vergessen ohne Rückbuchung“
         Hit("Tagesplanung");yield return 0;Hit("Dorfleben planen");yield return 0;  // ↳ Löst „Tagesplanung“ im Test aus

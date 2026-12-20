@@ -12,7 +12,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     int requestFresh;  // ↳ Frühester Verfall der angebotenen Ladung, ohne fremde Lagerorte oder bereits gebundene Stücke.
     Trade? cachedQuote;  // ↳ Legt cachedQuote vom Typ Trade? an
     static readonly string[] dealCounts=Enumerable.Range(1,Valley.DealWeeks).Select(n=>n==1?"1 Termin":$"{n} Termine").ToArray();  // ↳ Die Zahl der Abholungen bestimmt das Vertragsende.
-    static readonly string[] dealIntervals=Enumerable.Range(1,Valley.DealEvery).Select(n=>n==1?"täglich":$"alle {n} Tage").ToArray();  // ↳ Zeigt den Rhythmus direkt im Angebot.
+    static readonly string[] dealIntervals=Enumerable.Range(1,Valley.DealMaxGap).Select(n=>n==1?"täglich":n<10?$"alle {n} Tage":$"{n} Tage").ToArray();  // ↳ Zeigt den Rhythmus direkt im Angebot.
     DealCycle draftCycle=DealCycle.Standard;  // ↳ Der Entwurf bleibt lokal, bis der Spieler den Vertrag schließt.
     string[] dealOptions=[];  // ↳ Nur kleinere Teilmengen als die aktuelle Vollmenge sind wählbar.
     void ResetPartial(){  // ↳ Nach einer unpassenden Mengenwahl keine ungewollte Teilabholung zulassen.
@@ -148,11 +148,11 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     void DealChoices(DealTerms terms){  // ↳ Ändert nur das noch unverbindliche Angebot.
         if(firstDealDay!=F.Day){  // ↳ Erst nach einem Tageswechsel oder beim ersten Öffnen neu beschriften.
             firstDealDay=F.Day;  // ↳ Alle Optionen beziehen sich auf den Tag der möglichen Zusage.
-            dealStarts=Enumerable.Range(Valley.DealLead,Valley.DealMaxLead-Valley.DealLead+1)  // ↳ Verwendet dieselben Grenzen wie die Vertragsprüfung.
+            dealStarts=Enumerable.Range(1,Valley.DealMaxLead)  // ↳ Verwendet dieselben Grenzen wie die Vertragsprüfung.
                 .Select(lead=>$"Erste Abholung · Tag {(long)firstDealDay+lead}").ToArray();  // ↳ Zeigt den tatsächlichen Kalendertag statt eines Listenplatzes.
         }  // ↳ Ende der Tagesauswahl.
-        Choice("deal.first",252,325,350,dealStarts,draftCycle.Lead-Valley.DealLead,  // ↳ Nur vor der Zusage kann der erste Abend festgelegt werden.
-            i=>draftCycle=draftCycle with{Start=i==0?null:Valley.DealLead+i},  // ↳ Die kürzeste Frist bleibt mit dem bisherigen Vertragsformat identisch.
+        Choice("deal.first",252,325,350,dealStarts,draftCycle.Lead-1,  // ↳ Nur vor der Zusage kann der erste Abend festgelegt werden.
+            i=>draftCycle=draftCycle with{Start=i+1==Valley.DealLead?null:i+1},  // ↳ Der dreitägige Vorlauf bleibt mit dem bisherigen Vertragsformat identisch.
             "Verschiebt auch alle weiteren Abholungen. Prüfe vor der Zusage die Deckung je Abend.");  // ↳ Die Vorschau berücksichtigt die neue Terminfolge.
         int maximum=Valley.DealMaximum(Valley.Content.Buyers[terms.Buyer]);  // ↳ Derselbe Bedarf begrenzt Angebot und Unterschrift.
         if(dealQuantities.Length!=maximum)dealQuantities=Enumerable.Range(1,maximum).Select(n=>$"{n} Stück").ToArray();  // ↳ Ein Eintrag je tatsächlich möglicher Stückzahl.

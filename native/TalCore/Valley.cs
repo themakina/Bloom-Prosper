@@ -96,6 +96,7 @@ public sealed class State  // ↳ Definiert die Klasse State
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public Logistics? Flow;  // ↳ Legt Flow vom Typ Logistics? an
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public Financing? Finance;  // ↳ Legt Finance vom Typ Financing? an
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public Upkeep? Upkeep;  // ↳ Legt Upkeep vom Typ Upkeep? an
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<SupplyDeal>? FurtherDeals;  // ↳ Erst bei einer weiteren Zusage werden zusätzliche Verträge mit eigenem Preisbeleg gespeichert.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public SupplyDeal? Deal;  // ↳ Legt Deal vom Typ SupplyDeal? an
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public CropCover? Cover;  // ↳ Legt Cover vom Typ CropCover? an
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public HouseholdBook? Budgets;  // ↳ Legt Budgets vom Typ HouseholdBook? an

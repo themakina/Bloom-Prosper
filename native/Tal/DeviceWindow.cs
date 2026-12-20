@@ -249,8 +249,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         }  // ↳ Keine Buchung aus der Rückschau.
         if(pages>1)Button(623,731,775,44,"Weitere Abholungen",()=>historyPage=(historyPage+1)%pages,dark:true);  // ↳ Nach der letzten Seite wieder zur ersten springen.
     }  // ↳ Ende der Abholansicht.
+    internal IReadOnlyList<Exchange> VisibleTalks {get;private set;}=[];  // ↳ Nur die aktuell sichtbaren Gesprächstreffer zur Bedienprüfung offenlegen.
     void MemoryWindow(){  // ↳ Definiert die Aktion MemoryWindow
-        VisibleContracts=[];  // ↳ Veraltete Treffer beim Wechsel oder nach Entzug nicht mehr anzeigen.
+        VisibleContracts=[];VisibleTalks=[];  // ↳ Bei Wechsel oder Entzug keine früheren Treffer ausweisen.
         T("Haushalt oder Betrieb",158,294,420,24,Ink,false,true);  // ↳ Auch der Zugang zu Verträgen ist direkt sichtbar.
         var options=S.People.Skip(2).Take(4).Select(x=>x.Name).Concat(memoryBuyers.Select(k=>"Betrieb · "+Valley.Occupation(V.Courier(new(){Buyer=k}).Id))).ToArray();  // ↳ Auftraggebende Betriebe von einzelnen Haushalten trennen.
         Choice("memory.actor",158,349,385,options,memoryBuyer==""?relative-2:4+Array.IndexOf(memoryBuyers,memoryBuyer),SelectMemory,"Haushalte erinnern Gespräche, Betriebe die Abholungen ihrer Lieferverträge.");  // ↳ Die ersten vier Optionen bleiben unverändert erreichbar.
@@ -266,7 +267,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Hint(asking?"Der Haushalt überlegt …":amendsText!=""&&amendsActor==relative?amendsText:  // ↳ Ruft Hint auf
             bond is {Promise:true}?"Der Haushalt wartet auf eine verlässliche Lieferung. Die nächste Übergabe zählt doppelt.":  // ↳ Ergänzt die Argumente von Hint
             bond is {Strained:true}?"Nach Abbrüchen oder Absagen kannst du um eine Aussprache bitten. Der Haushalt entscheidet selbst.":  // ↳ Ergänzt die Argumente von Hint
-            "Die letzten zwölf Gespräche bleiben im Detail erhalten. Ältere Erfahrungen zählen als Bilanz.",158,624,382,Fade,16,22);  // ↳ Ergänzt die Argumente von Hint
+            "Die Suche findet auch den letzten älteren Beleg je Ware und Ergebnis.",158,624,382,Fade,16,22);  // ↳ Den Unterschied zur kurzen Liste erklären.
         if(asking)Button(158,690,381,44,"Nicht länger warten",SettleAmends,advice:"Der Haushalt antwortet sofort nach den festen Regeln.");  // ↳ Bietet „Nicht länger warten“ als Aktion an, falls asking
         else if(bond is {Strained:true} or {Promise:true}){  // ↳ Sonst gilt die Bedingung bond is {Strained:true} or {Promise:true}
             var social=V.Policy("relations");  // ↳ Initialisiert social mit V.Policy("relations")
@@ -278,20 +279,26 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         }  // ↳ Ende von Bedingung bond is {Strained:true} or…
         if(m!=null)RiskButton(158,742,381,51,forgetPrompt?"Endgültig vergessen":"Gespräche vergessen",()=>{  // ↳ Ruft RiskButton auf, falls m!=null
             if(!forgetPrompt){forgetPrompt=true;return;}  // ↳ Führt den Zweig aus, wenn !forgetPrompt
-            if(App.Act(V.ForgetTalks(relative)))forgetPrompt=false;  // ↳ Setzt forgetPrompt auf false, falls App.Act(V.ForgetTalks(relative))
+            if(App.Act(V.ForgetTalks(relative))){forgetPrompt=false;historyPage=0;contractQuery="";}  // ↳ Auch die Suchzeile beim Vergessen leeren.
         },forgetPrompt,advice:"Löscht auch die Erfahrungsbilanz und das Wohlwollen dieses Haushalts. Buchungen und laufende Wege bleiben bestehen.");  // ↳ Ende von anonyme Funktion
         Box(590,270,846,529,Pine,17);  // ↳ Ruft Box auf
-        T("Vereinbarungen",620,317,478,24,Milk,false,true);  // ↳ Zeichnet den Text „Vereinbarungen“
-        if(S.Intelligence?.Pending is {} pending&&pending.Actor==relative)T($"Unterwegs   ·   {Euro.Show(pending.Total)}",1032,318,374,17,Ochre,false,false,true);  // ↳ Ruft T auf, falls S.Intelligence?.Pending is {}…
+        T("Vereinbarungen",620,317,303,24,Milk,false,true);  // ↳ Raum für die private Belegsuche lassen.
+        SearchField("memory.talks",936,285,468,contractQuery,q=>{contractQuery=q;historyPage=0;forgetPrompt=false;},"Was wurde bezahlt?");  // ↳ Bei neuer Suche zur ersten Seite zurückkehren.
+        bool reserved=S.Intelligence?.Pending?.Actor==relative;  // ↳ Zusagen sind keine abgeschlossenen Belege.
+        if(reserved)T($"Unterwegs   ·   {Euro.Show(S.Intelligence!.Pending!.Total)}",620,362,776,17,Ochre);  // ↳ Für laufende Wege eine eigene Zeile lassen.
         if(m==null){T("Noch kein abgeschlossenes Gespräch.",620,405,758,19,Sub);return;}  // ↳ Führt den Zweig aus, wenn m==null
-        if(m.Recent.Count<=6)historyPage=0;  // ↳ Setzt historyPage auf 0, falls m.Recent.Count<=6
-        int y=358;  // ↳ Je zwei Zeilen für sechs Gespräche zwischen Titel und Seitenwechsel.
-        foreach(var e in m.Recent.Skip(historyPage*6).Take(6)){  // ↳ Die bisherige Reihenfolge bleibt auch nach dem Laden erhalten.
+        var receipts=V.RecallTalks(relative,contractQuery);  // ↳ Die Suche bleibt auf diesen Haushalt beschränkt.
+        int size=reserved?5:6,pages=Math.Max(1,(receipts.Count+size-1)/size);  // ↳ Den Platz für unterwegs befindliche Ware respektieren.
+        historyPage=Math.Clamp(historyPage,0,pages-1);  // ↳ Nach einer neuen Auswahl nur erreichbare Seiten anzeigen.
+        VisibleTalks=receipts.Skip(historyPage*size).Take(size).ToArray();  // ↳ Liste und dargestellte Treffer verwenden dieselben Daten.
+        if(receipts.Count==0)T("Kein passendes Gespräch.",620,405,758,19,Sub);  // ↳ Keine alten Ergebnisse unter einer leeren Suche anzeigen.
+        int y=reserved?409:358;  // ↳ Den ersten Treffer bei einem laufenden Transport nach unten rücken.
+        foreach(var e in VisibleTalks){  // ↳ Angezeigte Beträge nur aus den passenden Belegen berechnen.
             var receipt=MemoryReceipt(e);  // ↳ Nutzt den Gesprächsbeleg dieses Haushalts.
             T($"Tag {e.Day}   ·   {e.Count} × {Product(e.Item)}   ·   {Valley.Content.Quality[e.Grade]}",620,y,411,17,Milk);  // ↳ Macht Warengüte und Menge vergleichbar.
             T(receipt.Result,1036,y,370,16,e.Outcome==ConversationEnd.Delivered?Ochre:Milk,false,false,true);  // ↳ Hält Ablehnung und Abbruch vom Umsatz getrennt.
             T(receipt.Price,620,y+25,786,16,Sub);y+=62;  // ↳ Zeigt Wunsch und gewähltes Gebot in derselben Einheit.
         }  // ↳ Ende der Gesprächsliste.
-        if(m.Recent.Count>6)Button(623,731,775,44,historyPage==0?"Ältere Gespräche":"Neuere Gespräche",()=>historyPage=1-historyPage,dark:true);  // ↳ Ruft Button auf, falls m.Recent.Count>6
+        if(pages>1)Button(623,731,775,44,historyPage+1<pages?"Ältere Gespräche":"Neuere Gespräche",()=>historyPage=(historyPage+1)%pages,dark:true);  // ↳ Auch umfangreichere Trefferlisten vollständig durchblättern.
     }  // ↳ Ende von MemoryWindow
 }  // ↳ Ende von Hud

@@ -1172,19 +1172,29 @@ Morgen Abend sind sechs Tomaten ab Güte A fällig. Zwei Tomaten der Güte A lau
 
 Beim Feilschen gilt das Gebot je Stück. Für zwei Äpfel zu je 1,20 € erhältst du bei der Übergabe 2,40 €. Erst mit der Zusage reservierst du die Ware.
 
+**In Entwicklung · Haushalte vergleichen** · Öffne beim Verhandeln **Andere Gebote**. Für dieselbe Menge und Güte siehst du erreichbare Erstgebote mit Betrag und Weg. Es gilt dein zuletzt übermittelter Preiswunsch. Ein noch ungesendeter Betrag bleibt bei **Zum Gespräch** im Eingabefeld. **Gespräch wechseln** verwirft diesen Entwurf und beginnt mit dem gewählten Haushalt in Runde eins. Der Wechsel zählt weder als Absage noch als Zusage.
+
+**In Entwicklung · Einen Preis ausprobieren** · Wähle unter **Esc → Bloom Intelligence → Bereiche → Bloom Market** den Modus **Empfehlung** und erlaube Vorschläge. Über **Zum Handel → Kundengebote → Verhandeln** siehst du einen geprüften Stückpreis. Ohne Modell erhältst du die höchste zulässige Variante. Mit **Preis einsetzen** füllst du das Feld. Erst **Gegenangebot** fragt den Haushalt erneut. Hier reservierst du weder Geld noch Ware. Zum Zusagen wechsle den Modus und frage erneut an.
+
+Unter **Hofgrenzen** kannst du Kasse vor der Zusage, freien Rest derselben Güte, Mindestpreis und Abweichung vom klassischen Stückgebot dieser Runde festlegen. Bei 0 % gilt genau dieses Gebot, bei 100 % entfällt die Prüfung der Abweichung. Ein Betrag von 0 € lässt die jeweilige Grenze offen. Wähle **Grenzen speichern**.
+
+Der Tages- und Wochenrahmen zählt nur bezahlte Verkäufe aus diesen Verhandlungen. Die erste Woche reicht von Tag 1 bis Tag 7. Gespräche zu vergessen setzt die Beträge nicht zurück. Bereits zugesagte Lieferungen bleiben bestehen.
+
 **Wie viel bekomme ich für mehrere Stücke?** Für Anfragen und Lieferverträge gilt der auf Cent gerundete Stückpreis einschließlich Güte und Aufschlägen. Drei Stück zu je 21,99 € bringen 65,97 €.
 
 **Was hat der Haushalt bezahlt?** Öffne **Esc → Bloom Intelligence → Gespräche** und wähle den Haushalt. Bei aktivem Gedächtnis siehst du bis zu zwölf Gespräche. Vergleiche deinen letzten übermittelten Wunsch mit dem Gebot je Stück. Das Gesamtgebot ist der angebotene Betrag für die ganze Menge. Erst die Übergabe bringt Erlös. Bei **Von dir abgelehnt** oder **Abgebrochen** bleibt er null. Der Rückblick zeigt den letzten übermittelten Wunsch. Ein ungesendeter Entwurf zählt nicht. Löschst du die Erinnerung über **Gespräche vergessen → Endgültig vergessen**, bleibt deine Kasse unverändert.
 
-**In Entwicklung · Bei welchem Betrieb fehlte Ware?** Wähle unter **Esc → Bloom Intelligence → Gespräche** einen Eintrag mit **Betrieb**. Suche zum Beispiel bei der Mühle nach „Radieschen Fehlmenge“. So findest du auch eine bezahlte Teilabholung. Die Zahl neben dem Ergebnis zeigt, wie oft dieser Fall bei dieser Ware vorkam. Menge, Mindestgüte, Erlös, Strafe und Bonus gehören jeweils zum letzten solchen Termin.
+**In Entwicklung · Ältere Belege suchen** · Wähle den Haushalt und frage im Suchfeld etwa „Welche Äpfel wurden bezahlt?“ oder „Zeige mir meine abgelehnten Angebote für Äpfel“. Neben den zwölf jüngsten Gesprächen findet die Suche je Ware und Ausgang den letzten älteren Beleg, wenn dieses Ergebnis im kurzen Verlauf fehlt. Die Auswahl eines anderen Haushalts leert die Frage. Gelöschte oder in älteren Spielständen nicht mehr enthaltene Einzelbelege lassen sich nicht wiederherstellen.
+
+**In Entwicklung · Bei welchem Betrieb fehlte Ware?** Wähle unter **Esc → Bloom Intelligence → Gespräche** einen Eintrag mit **Betrieb**. Suche zum Beispiel bei der Mühle nach „Radieschen Fehlmenge“ oder „Wann gab es zu wenig Radieschen?“. So findest du auch eine bezahlte Teilabholung. Die Zahl neben dem Ergebnis zeigt, wie oft dieser Fall bei dieser Ware vorkam. Menge, Mindestgüte, Erlös, Strafe und Bonus gehören jeweils zum letzten solchen Termin. Hast du nur zwei Kürbisse vereinbart, zählt die Abholung beider Stücke als vollständig. Bestellen Gasthaus und Mühle dieselbe Ware, wähle den jeweiligen Betrieb für dessen Beträge und Termine.
 
 Mit **Betrieb vergessen → Betrieb endgültig vergessen** löschst du alle Erinnerungen dieses Betriebs, auch Treffer außerhalb der Suche. Gespräche mit einzelnen Haushalten, Verträge und Buchungen bleiben erhalten. Bei ausgeschaltetem **Bloom Memory** bleiben vorhandene Erinnerungen verborgen. Neue Termine aus dieser Zeit werden später nicht ergänzt. Die Suche funktioniert ohne lokales Sprachmodell.
 
 ### Abholtermine im Liefervertrag
 
-**Wann soll das Dorf meine Ware abholen?** Öffne **J → Dorfhandel → Liefervertrag** und wähle rechts die Ware. Sucht ein Betrieb diese Ware, kannst du neben dem Reiter **Liefervertrag** zwischen einem und vier Terminen wählen. Bei mehreren Abholungen stellst du den Abstand auf einen bis sieben Tage ein. Die erste Abholung ist drei Tage nach deiner Zusage. Voreingestellt sind vier Abholungen im Wochenabstand. Bei **1 Termin** entfällt die Abstandswahl.
+**Wann soll das Dorf meine Ware abholen?** Öffne **J → Dorfhandel → Liefervertrag** und wähle rechts die Ware. Sucht ein Betrieb diese Ware, kannst du neben dem Reiter **Liefervertrag** zwischen einem und vier Terminen wählen. Voreingestellt sind vier Abholungen im Wochenabstand, die erste drei Tage nach deiner Zusage. Bei **1 Termin** entfällt die Abstandswahl.
 
-> **In Entwicklung** · Unter **Erste Abholung** kannst du den Vorlauf von drei auf bis zu sieben Tage verlängern. Vereinbarst du an Tag 10 drei Termine im Abstand von zwei Tagen mit dem ersten Abend an Tag 15, kommt das Dorf an Tag 15, 17 und 19. Prüfe die Vorschau vor der Zusage. Deine Ernte kann bis dahin reif sein, die Ware im Haus aber schon verdorben.
+> **In Entwicklung** · Unter **Erste Abholung** bestimmst du den ersten Abend schon ab morgen. Für Vorlauf und Abstand stehen jeweils 1 bis 28 Tage zur Wahl. Vereinbarst du an Tag 10 drei Termine im Abstand von zwei Tagen mit dem ersten Abend an Tag 15, kommt das Dorf an Tag 15, 17 und 19. Prüfe die Vorschau vor der Zusage. Deine Ernte kann bis dahin reif sein, die Ware im Haus aber schon verdorben.
 
 **Welche Güte soll ich zusagen?** Wähle rechts die **Mindestgüte**. Bei **B** zählen auch A und Premium, bei **A** auch Premium. **Premium** verlangt ausschließlich Premiumware. Voreingestellt ist A. Bessere Ware bringt dir im Vertrag denselben Stückpreis. Ware unter der Grenze bleibt auch bei erlaubter Teilabholung am Hof.
 
@@ -1204,7 +1214,7 @@ Du brauchst heute und morgen je sechs Tomaten. Vier liegen im Haus und halten bi
 
 **Reicht die Haltbarkeit?** Aktiviere unter **Hofbuch → Übersicht → Regeln** die Regel **Vertrag**. Sie warnt zur vollen Stunde, wenn zu wenig freie Ware in passender Güte bis zum nächsten Abholabend hält. Sechs Tomaten im Haus helfen dir wenig, wenn alle vorher verderben. Öffne im Hofbuch die **Übersicht**. Wähle bei **Lieferungen** zuerst **Zeigen**, dann **Je Abend**. Prüfe die erwartete Ernte getrennt.
 
-**Was verdiene ich?** Je Abholung vereinbarst du das Doppelte der Höchstmenge einer Kaufanfrage dieses Betriebs. Der Stückpreis ergibt sich aus dem Marktpreis der Mindestgüte am Tag der Zusage und dem Aufschlag für Betrieb und Beziehung. **Marktverlauf für Güte A** zeigt dir den freien Vergleichskurs. Mit **Vertragspreis** kehrst du zur Rechnung zurück. Der Betrieb holt die Ware abends am Hof ab und zahlt sofort.
+**Was verdiene ich?** Je Abholung kannst du bis zum Doppelten der Höchstmenge einer Kaufanfrage dieses Betriebs vereinbaren. Der Stückpreis ergibt sich aus dem Marktpreis der Mindestgüte am Tag der Zusage und dem Aufschlag für Betrieb und Beziehung. **Marktverlauf für Güte A** zeigt dir den freien Vergleichskurs. Mit **Vertragspreis** kehrst du zur Rechnung zurück. Der Betrieb holt die Ware abends am Hof ab und zahlt sofort.
 
 Bei vollständiger Erfüllung bekommst du am letzten Abend zusätzlich 10 % des Vertragswerts. Bei einem Einzeltermin kannst du den Bonus schon an diesem Abend verdienen. Bei beiden Einstellungen kostet dich jeder unvollständige Termin ein Viertel des vollen Lieferpreises, höchstens so viel, wie vor der Übergabe in der Kasse liegt.
 

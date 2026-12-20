@@ -31,19 +31,25 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     public IReadOnlyList<HarvestDay> HarvestCalendar(){  // ↳ Plant für jedes bepflanzte Beet nur seine nächste Ernte.
         int free=Capacity-Stock;  // ↳ Wie beim Pflücken zählen auch getragene Stücke bereits zum Bestand.
         var excluded=BedsWithoutProduce();  // ↳ Saatgewinnung und Rodung erzeugen keine Erntecharge.
-        var dates=RemainingDealWeeks();  // ↳ Verwendet dieselben offenen Abende wie der Dorfhandel.
+        var dates=Contracts.SelectMany(d=>PickupDays(d).Select(day=>(day,d.Units))).ToDictionary(p=>p.day,p=>p.Units);  // ↳ Verwendet dieselben offenen Abende wie der Dorfhandel.
         var harvests=new List<HarvestDay>();  // ↳ Hält die Tagesgruppen in aufsteigender Reihenfolge bereit.
         foreach(var group in F.Tiles.Where(t=>t.Crop!="").GroupBy(NightsToRipe).OrderBy(g=>g.Key)){  // ↳ Verwendet dieselbe früheste Reife wie die Betriebsübersicht.
             var beds=group.OrderBy(t=>t.Id).Select(t=>new HarvestSlot(CausesOf(t.Id)!,  // ↳ Ordnet gleichzeitige Ernten nach Beetnummer und nutzt den Ertrag aus der Ursachenansicht.
                 !t.Ready&&S.Water.Need(t)>0,t.RemainingCrop>0,!excluded.Contains(t.Id))).ToList();  // ↳ Zeigt aktuellen Gießbedarf nur während des Wachstums und kennzeichnet Restmengen.
             int day=F.Day+group.Key,needed=beds.Where(b=>b.ForStorage).Sum(b=>b.Crop.Units);  // ↳ Nach einer Teilernte zählt nur der noch stehende Rest.
-            int due=dates.Any(w=>w.Day==day)?Deal!.Units:0;  // ↳ Nur die einzelne Lieferung ist fällig, keine kumulierte Sollmenge.
+            int due=dates.GetValueOrDefault(day);  // ↳ Nur die einzelne Lieferung ist fällig, keine kumulierte Sollmenge.
             harvests.Add(new(day,beds.Sum(b=>b.Crop.Units),beds.AsReadOnly(),free,needed,due));  // ↳ Die Zusage erzeugt keine weitere Ware und schafft vor der Abholung keinen Platz.
             free=Math.Max(0,free-needed);  // ↳ Trägt nur freie Plätze weiter und zählt keine frühere Lücke doppelt.
         }  // ↳ Ende der Tagesgruppen.
         return harvests.AsReadOnly();  // ↳ Überträgt die Prognose ohne Reservierungen oder neue Termine im Spielstand.
     }  // ↳ Ende der Ernteplanung.
 
+    public (SupplyDeal? Contract,DealWeek? Risk,IReadOnlyList<DealWeek> Rows) DealPriority(){  // ↳ Tatsächliche Lücken gehen möglichen Ernteausfällen vor.
+        var plans=Contracts.Select(d=>(Contract:d,Rows:RemainingDealWeeks(d))).ToArray();  // ↳ Pro Vertrag nur einmal rechnen.
+        var urgent=plans.SelectMany(p=>p.Rows.Select(w=>(p.Contract,Risk:w,p.Rows))).Where(x=>x.Risk.Stock<x.Risk.Required)  // ↳ Freie Lagerware ist die sichere Deckung.
+            .OrderBy(x=>x.Risk.Balance>=0).ThenBy(x=>x.Risk.Day).FirstOrDefault();  // ↳ Bei gleichem Risiko zählt der frühere Abend.
+        return (urgent.Contract??Deal,urgent.Risk,urgent.Rows??[]);  // ↳ Ohne Lücke zum nächsten Abnehmer.
+    }  // ↳ Ende der gemeinsamen Priorisierung.
     public IReadOnlyList<OverviewLine> Overview(){  // ↳ Definiert Overview mit Rückgabetyp IReadOnlyList<OverviewLine>
         var lines=new List<OverviewLine>();  // ↳ Initialisiert lines mit ein neues Objekt vom Typ List<OverviewLine>
 
@@ -92,9 +98,9 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         var road=OnTheRoad;  // ↳ Behält eingehende Bestellungen auch bei einem laufenden Liefervertrag im Blick.
         var gap=ShortageOn(F.Day);  // ↳ Meldet den Engpass des Lieferanten zusätzlich zum Vertragsrisiko.
         string transit=road.Count==0?"keine unterwegs":$"{road.Count} unterwegs, nächste an Tag {road.Min(x=>x.Due)}";  // ↳ Trennt den Eintrefftag einer Bestellung vom Abholabend des Vertrags.
-        var weeks=RemainingDealWeeks();  // ↳ Verwendet dieselbe zeitliche Zuordnung wie im Dorfhandel.
-        var risk=weeks.FirstOrDefault(w=>w.Balance<0)??weeks.FirstOrDefault(w=>w.Stock<w.Required);  // ↳ Eine echte Lücke geht einer nur mit Ernte erfüllbaren Frist vor.
-        if(S.Deal is {} contract&&risk!=null){  // ↳ Zeigt den ersten betroffenen Termin auch bei vollständiger Deckung der nächsten Lieferung.
+        var priority=DealPriority();  // ↳ Liefert die früheste gefährdete Zusage auch bei mehreren Abnehmern.
+        if(priority.Contract is {} contract&&priority.Risk is {} risk){  // ↳ Vertragsanzeige und direkter Sprung verwenden dasselbe Ziel.
+            var weeks=priority.Rows;  // ↳ Enthält bereits die Entnahmen aller anderen Abnehmer.
             string good=Content.Goods[contract.K].Name;  // ↳ Nennt die im Vertrag vereinbarte Ware.
             const int warningDays=3;  // ↳ Eine ungedeckte Abholung wird drei Tage vorher wichtig, unabhängig vom gewählten Vorlauf.
             int level=risk.Balance<0&&risk.Day-F.Day<=warningDays?2:1;  // ↳ Ferne Lücken und noch ausstehende Ernten bleiben Hinweise.
