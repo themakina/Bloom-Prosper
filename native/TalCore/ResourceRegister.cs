@@ -64,7 +64,7 @@ public static class ResourceRegister  // ↳ Definiert die Klasse ResourceRegist
         entries.GroupBy(e=>e.Group).OrderBy(g=>g.Key,StringComparer.Ordinal)  // ↳ Ruft ToArray auf
             .Select(g=>new ResourceQuota(g.Key,lib.Groups[g.Key].Name,g.Count(),g.Count(e=>e.Level>=6),g.Count(e=>e.Level==8))).ToArray();  // ↳ Ergänzt die Argumente von entries.GroupBy(e=>e.Group)…
 
-    // Gattungen, die mehrere Namen ohne eigene Art tragen (etwa Chili und Paprika als Capsicum). Kulturformen einer Art
+    // Gattungen, die mehrere Namen ohne eigene Art tragen (etwa Quendel und Thymian als Thymus). Kulturformen einer Art
     // sind gewollt und zählen nicht.
     public static string[][] SharedGenera(PlantAtlas plants)=>  // ↳ SharedGenera liefert ein Array aus plants.Names.Values.Where(n=>n.Rank=…
         plants.Names.Values.Where(n=>n.Rank=="Gattung / Gruppe").GroupBy(n=>n.Taxon.Latin)  // ↳ Ruft ToArray auf

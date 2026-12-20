@@ -2,7 +2,7 @@
 
 [Startseite](README.md) · [Spieltipps nach Thema](docs/Weitental2/SPIELTIPPS.md) · [Spielumfang A–Z](SPIELUMFANG.md)
 
-Diese Anleitung gilt für [Windows 1.4.0.0](https://github.com/themakina/Bloom-Prosper/releases/latest). Den schnellen Weg zu einzelnen Aufgaben findest du im [Spielumfang von A bis Z](SPIELUMFANG.md).
+Diese Anleitung gilt für [Windows 1.5.0.0](https://github.com/themakina/Bloom-Prosper/releases/latest). Den schnellen Weg zu einzelnen Aufgaben findest du im [Spielumfang von A bis Z](SPIELUMFANG.md).
 
 Du startest mit 32 €, einem Haus, einem Brunnen und sechs Portionen Saatgut. Insgesamt kannst du 30 Kulturen auf Beeten anbauen. Für die erste Ernte kannst du direkt auf dem Hof bleiben. Alternativ führt dich der [Rundgang im Schaugarten](docs/Weitental2/SPIELTIPPS.md#den-sommergarten-erkunden) auf einen bereits ausgebauten Hof.
 
@@ -14,7 +14,7 @@ Klicke ein Objekt mit der rechten Maustaste an. Vor der Arbeit siehst du Weg, Ze
 
 Entpacke den gesamten Windows-Ordner und starte `BloomAndProsper.exe`. Die PCK-Datei und der Datenordner müssen neben dem Programm bleiben. Beim ersten Start erhältst du einen Hof. Bei späteren Starts öffnet sich der zuletzt gewählte Spielstand, sofern er noch vorhanden ist.
 
-> **In Entwicklung nach Windows 1.4.0.0** · Vor dem Hof erscheint ein Titelbild mit Hauptmenü. **Weiterspielen** oder **Enter** öffnet den Hof, beim ersten Start heißt die Schaltfläche **Spiel beginnen**. Von dort erreichst du auch **Spielstände und neuer Hof** (**F2**), die **Einstellungen**, die **Spielhilfe** (**F1**) und **Spiel beenden**. Bis du weiterspielst, steht die Zeit still.
+> **In Entwicklung nach Windows 1.5.0.0** · Vor dem Hof erscheint ein Titelbild mit Hauptmenü. **Weiterspielen** oder **Enter** öffnet den Hof, beim ersten Start heißt die Schaltfläche **Spiel beginnen**. Von dort erreichst du auch **Spielstände und neuer Hof** (**F2**), die **Einstellungen**, die **Spielhilfe** (**F1**) und **Spiel beenden**. Bis du weiterspielst, steht die Zeit still.
 
 Unter **F2 → Neues Spiel** wählst du einen freien der drei Speicherplätze, den Namen deiner Figur und eine Welt. Gib einen Zahlencode als Startwert ein oder wähle **Neue Zufallswelt**. Auf einem bestehenden Hof kannst du unter **F2 → Figur anpassen** den Namen und die Auswahl zwischen Bäuerin und Bauer ändern. Mit **Übernehmen** spielst du auf demselben Hof weiter.
 
