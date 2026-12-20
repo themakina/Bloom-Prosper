@@ -55,7 +55,7 @@ BP-023.10 und BP-071.07 · Seit den Werkzeugstufen gibt es je Handgriff mehrere 
    ```csharp
    public IEnumerable<ContentCard> FarmTools()=>Library.Cards.Values.Where(card=>card.Implement!=null&&InStore(card.Id)>0).OrderBy(card=>card.Id,StringComparer.Ordinal);
    ```
-3. **Speicherprüfung** · In `ValidUpkeep` die Grenze `tools.Count>ToolsByWork.Value.Count` durch `tools.Count>Library.Cards.Values.Count(c=>c.Implement!=null)` ersetzen. Sonst lässt sich ein Hof mit Verschleiß an mehr als fünfzehn Werkzeugen nicht mehr speichern.
+3. **Speicherprüfung** · In `ValidUpkeep` die Grenze `tools.Count>ToolsByWork.Value.Count` durch `tools.Count>Library.Cards.Values.Count(c=>c.Implement!=null)` ersetzen. Sonst lässt sich ein Hof mit Verschleiß an mehr Werkzeugen, als es Handgriffe mit Werkzeug gibt (heute sechzehn), nicht mehr speichern.
 
 Die Probe [ToolTierTests](native/TalTests/ToolTierTests.cs) (`--werkzeugstufen`, auch in `--centre` und im vollen Kernlauf) sucht `FarmTools` und `Upkeep.Tools` selbst und schlägt nach dem Zusammenführen an, bis alle drei Stellen stimmen. Auf `main` meldet sie „Verschleißnaht wartet auf Werkzeugverschleiß“. Am 20. Dezember 2026 an einer Probezusammenführung mit `codex/hofausbau` (63c95a68) erprobt: Nach Schritt 1 meldet sie die Wartungsliste, nach Schritt 2 die Speicherprüfung, nach Schritt 3 „Verschleißnaht geprüft“. WERKZEUGPFLEGE, WARTUNGSPLAN und VERSCHLEISS aus dem Zweig blieben dabei grün.
 

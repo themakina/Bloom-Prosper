@@ -363,7 +363,7 @@ PROBE_TYPES.update(Nutzenkern="Kern",Nutzenspiel="Spiel")  # ↳ Trennt die Arbe
 EVIDENCE.update(Nutzenkern="Fünf Feldwerkzeuge, feste Regalorte und Saatzugänge",Nutzenspiel="Hofatlas mit Standortwerten und Saatkauf im Fachmarkt")  # ↳ Benennt die Reichweite der beiden Proben.
 LOG.update(Werkzeugstufenkern="Werkzeugstufen-Linux")  # ↳ Bindet die Werkzeugstufen je Handgriff an ihren eigenen Linux-Lauf (BP-023.10).
 PROBE_TYPES.update(Werkzeugstufenkern="Kern")  # ↳ Kauf, Abholung, Arbeitsrate und Aushilfe prüft der Spielkern.
-EVIDENCE.update(Werkzeugstufenkern="Dreißig Werkzeuge in zwei Stufen, schnellstes Werkzeug ohne Doppelbonus, Laden, Doppelkauf und Aushilfe")  # ↳ Beschreibt den Umfang der Stufenprobe.
+EVIDENCE.update(Werkzeugstufenkern="Vierunddreißig Werkzeuge in bis zu vier Stufen, schnellstes Werkzeug ohne Doppelbonus, Laden, Doppelkauf und Aushilfe")  # ↳ Beschreibt den Umfang der Stufenprobe.
 LOG.update(Geraetekern="Geraeteprofil-Linux",Geraetespiel="Geraeteprofil-Linux")  # ↳ Ordnet beide Geräteproben demselben Linux-Lauf zu.
 PROBE_TYPES.update(Geraetekern="Kern",Geraetespiel="Spiel")  # ↳ Trennt die Grenzwerte von der Bedienung.
 EVIDENCE.update(Geraetekern="Zeitgrenze, Dienstfehler und Speicherreserve mit Prüfuhr",Geraetespiel="Benchmark im Gerätefenster mit kontrollierten Antworten")  # ↳ Beschreibt die Messungen ohne echten Server.

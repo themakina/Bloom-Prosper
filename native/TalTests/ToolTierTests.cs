@@ -25,13 +25,15 @@ static class ToolTierTests  // ↳ Bündelt die Proben der Werkzeugstufen.
         var hall=new MarketHall(0);  // ↳ Baut die Halle mit dem eingebetteten Regalplan.
         foreach(string a in actions){  // ↳ Prüft jeden Handgriff einzeln.
             var tiers=Valley.ToolsFor(a);  // ↳ Die Stufen stehen schnellstes Werkzeug zuerst.
-            Check(tiers.Count==Cards.Count(c=>c.Implement!.Action==a)&&(tiers.Count>=2||!Upgraded.Contains(a)),a+" · Stufenliste");  // ↳ Die Liste enthält jede Karte des Handgriffs, die fünfzehn bisherigen Arbeiten haben zwei Stufen.
+            Check(tiers.Count==Cards.Count(c=>c.Implement!.Action==a)&&(tiers.Count>=2||!Upgraded.Contains(a)),a+" · Stufenliste");  // ↳ Die Liste enthält jede Karte des Handgriffs, die fünfzehn Arbeiten aus BP-023.10 haben mindestens zwei Stufen.
             Check(tiers.Zip(tiers.Skip(1)).All(p=>p.First.Implement!.Percent>p.Second.Implement!.Percent&&  // ↳ Jede bessere Stufe arbeitet schneller als die nächstlangsamere …
                 p.First.Implement!.Price>p.Second.Implement!.Price),a+" · schneller kostet mehr");  // ↳ … und kostet mehr, sonst wäre die langsamere Stufe wertlos.
-            Check(Valley.ToolsByWork.Value[a]==tiers[^1],a+" · Grundwerkzeug");  // ↳ Das bisherige Werkzeug je Handgriff bleibt die langsamste Stufe.
+            Check(Valley.ToolsByWork.Value[a]==tiers[^1],a+" · Grundwerkzeug");  // ↳ Das Grundwerkzeug je Handgriff ist die langsamste Stufe.
             Check(tiers.All(c=>Valley.RangeGoods.TryGetValue(c.Id,out var item)&&item.Kind==SupplyKind.Werkzeuge&&item.Shelf==1&&  // ↳ Jede Stufe steht genau einmal im Werkzeugregal …
                 hall.Bays.Count(b=>b.Product==c.Id)==1),a+" · Regal im Fachmarkt");  // ↳ … und hat einen eigenen Regalplatz in der Halle.
         }  // ↳ Ende der Handgriffe.
+        Check(Valley.ToolsFor("hoe").Select(c=>c.Id).SequenceEqual(["werk.edelspaten","werk.spaten","werk.sauzahn","werk.rolle"])&&  // ↳ Boden lockern hat vier Stufen, Sauzahn und Rollkultivator liegen unter dem Grabespaten …
+            Valley.ToolsFor("nurse").Select(c=>c.Id).SequenceEqual(["werk.kopflupe","werk.schere","werk.pinzette"]),"Stufen aus dem Katalog");  // ↳ … und die Bypass-Schere zwischen Pinzette und Kopflupe.
         Check(Upgraded.All(actions.Contains)&&Valley.ToolsByWork.Value.Count==actions.Length&&Valley.ToolsFor("walk").Count==0,"Handgriffe ohne Werkzeug");  // ↳ Wege und andere Arbeiten bekommen keine Stufenliste.
         return actions;  // ↳ Gibt die geprüften Handgriffe an die Kaufproben weiter.
     }  // ↳ Ende von Catalog
@@ -117,6 +119,6 @@ static class ToolTierTests  // ↳ Bündelt die Proben der Werkzeugstufen.
         Check(spent==again,"Gleicher Preis in beiden Reihenfolgen");  // ↳ Die Kaufreihenfolge ändert die Gesamtkosten nicht.
         Staff();  // ↳ Werkzeugwahl der Aushilfe.
         string seam=WearSeam(full,actions);  // ↳ Nahtstelle zum Werkzeugverschleiß.
-        Console.WriteLine($"OK WERKZEUGSTUFEN · {Cards.Length} Werkzeuge für {actions.Length} Handgriffe für {Euro.Show(spent)} · schnellstes Werkzeug zählt ohne Doppelbonus in beiden Kaufreihenfolgen, Laden, Doppelkauf, Aushilfe mit Radhacke · {seam}");  // ↳ Belegt die geprüften Wirkungen im Kernprotokoll.
+        Console.WriteLine($"OK WERKZEUGSTUFEN · {Cards.Length} Werkzeuge für {actions.Length} Handgriffe in bis zu {actions.Max(a=>Valley.ToolsFor(a).Count)} Stufen für {Euro.Show(spent)} · schnellstes Werkzeug zählt ohne Doppelbonus in beiden Kaufreihenfolgen, Laden, Doppelkauf, Aushilfe mit Radhacke · {seam}");  // ↳ Belegt die geprüften Wirkungen im Kernprotokoll.
     }  // ↳ Ende von Run
 }  // ↳ Ende von ToolTierTests

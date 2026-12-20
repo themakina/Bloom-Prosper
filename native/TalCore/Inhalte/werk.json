@@ -48,7 +48,14 @@
         "saat.reis"
       ],
       "source": "spiel",
-      "description": "Gezielte Pflege junger Triebe. Aufwand nach der Zahl der Schnitte vergleichen."
+      "description": "Gezielte Pflege junger Triebe. Du pflegst schneller als mit der Pinzette, die Kopflupe bleibt schneller. Alte Blattschäden bleiben bestehen.",
+      "implement": {
+        "action": "nurse",
+        "percent": 18,
+        "price": 12.9,
+        "grams": 230,
+        "millilitres": 420
+      }
     },
     {
       "id": "werk.leiter",
@@ -254,7 +261,14 @@
         "werk.gabel"
       ],
       "source": "handelwerksauzahn",
-      "description": "Ein einzelner gebogener Zinken lockert schmale Streifen zwischen den Reihen."
+      "description": "Ein einzelner gebogener Zinken lockert schmale Streifen zwischen den Reihen. Du lockerst schneller als mit dem Rollkultivator, der Grabespaten bleibt schneller.",
+      "implement": {
+        "action": "hoe",
+        "percent": 20,
+        "price": 14.9,
+        "grams": 690,
+        "millilitres": 2900
+      }
     },
     {
       "id": "werk.zwiebel",
@@ -383,7 +397,14 @@
         "werk.sauzahn"
       ],
       "source": "handelwerkrolle",
-      "description": "Sternräder brechen oberflächliche Krusten auf. Enge Reihen lassen wenig Platz für die Arbeitsbreite."
+      "description": "Sternräder brechen oberflächliche Krusten auf. Enge Reihen lassen wenig Platz für die Arbeitsbreite. Beim Bodenlockern bist du etwas schneller als ohne Werkzeug, Sauzahn und Grabespaten lockern schneller.",
+      "implement": {
+        "action": "hoe",
+        "percent": 16,
+        "price": 12.9,
+        "grams": 820,
+        "millilitres": 6400
+      }
     },
     {
       "id": "werk.bodentest",

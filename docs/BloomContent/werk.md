@@ -35,13 +35,15 @@ action = pick · percent = 26 · price = 16.75 · grams = 1180 · millilitres = 
 <a id="werk.schere"></a>
 ## Bypass-Schere
 
-werk.schere · Schnitt · Katalogisiert
+werk.schere · Schnitt · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
-Gezielte Pflege junger Triebe. Aufwand nach der Zahl der Schnitte vergleichen.
+Gezielte Pflege junger Triebe. Du pflegst schneller als mit der Pinzette, die Kopflupe bleibt schneller. Alte Blattschäden bleiben bestehen.
+
+action = nurse · percent = 18 · price = 12.9 · grams = 230 · millilitres = 420
 
 **Siehe auch** [Edelreis](saat.md#saat.reis) · [Obstgärtner](beruf.md#beruf.obst) · [Schärfstein](werk.md#werk.schleifstein) · [Rundsichel](werk.md#werk.sichel) · [Pflegepinzette](werk.md#werk.pinzette)
 
-**Belege** [spiel](Quellen.md#spiel)
+**Belege** [spiel](Quellen.md#spiel) · Werkzeugregal · Pflanzen pflegen · native/TalTests/ToolTierTests.cs · Kauf, Abholung und Tempo Bypass-Schere
 
 <a id="werk.leiter"></a>
 ## Obstbaumleiter
@@ -207,13 +209,15 @@ action = uproot · percent = 22 · price = 18.5 · grams = 1600 · millilitres =
 <a id="werk.sauzahn"></a>
 ## Sauzahn
 
-werk.sauzahn · Bodenarbeit · Katalogisiert
+werk.sauzahn · Bodenarbeit · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
-Ein einzelner gebogener Zinken lockert schmale Streifen zwischen den Reihen.
+Ein einzelner gebogener Zinken lockert schmale Streifen zwischen den Reihen. Du lockerst schneller als mit dem Rollkultivator, der Grabespaten bleibt schneller.
+
+action = hoe · percent = 20 · price = 14.9 · grams = 690 · millilitres = 2900
 
 **Siehe auch** [Grabegabel](werk.md#werk.gabel) · [Rollkultivator](werk.md#werk.rolle) · [Radhacke](werk.md#werk.radhacke)
 
-**Belege** [handelwerksauzahn](Quellen.md#handelwerksauzahn)
+**Belege** [handelwerksauzahn](Quellen.md#handelwerksauzahn) · Werkzeugregal · Boden lockern · native/TalTests/ToolTierTests.cs · Kauf, Abholung und Tempo Sauzahn
 
 <a id="werk.zwiebel"></a>
 ## Blumenzwiebelpflanzer
@@ -262,7 +266,7 @@ Federnde Zinken sammeln Blätter von der Grasnarbe. Trockenes Laub kann als Stru
 <a id="werk.roller"></a>
 ## Rollsammler
 
-werk.roller · Obsternte · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+werk.roller · Obsternte · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Die Drahttrommel liest Fallobst vom Boden auf. Vor der Verarbeitung müssen beschädigte Früchte aussortiert werden.
 
@@ -270,7 +274,7 @@ action = gather_fallen · percent = 40 · price = 47.99 · grams = 750 · millil
 
 **Siehe auch** [Obstpflücker](werk.md#werk.pflueck) · [Apfel](flora.md#fl-004)
 
-**Belege** [handelwerkroller](Quellen.md#handelwerkroller) · Werkzeugregal · Fallobst auflesen
+**Belege** [handelwerkroller](Quellen.md#handelwerkroller) · Werkzeugregal · Fallobst auflesen · native/TalTests/ToolTierTests.cs · Kauf, Abholung und Tempo Rollsammler
 
 <a id="werk.anzuchtschale"></a>
 ## Anzuchtschale
@@ -341,13 +345,15 @@ Radsterne erleichtern den Transport über Stufen. Standfläche, Tragfähigkeit u
 <a id="werk.rolle"></a>
 ## Rollkultivator
 
-werk.rolle · Bodenarbeit · Katalogisiert
+werk.rolle · Bodenarbeit · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
-Sternräder brechen oberflächliche Krusten auf. Enge Reihen lassen wenig Platz für die Arbeitsbreite.
+Sternräder brechen oberflächliche Krusten auf. Enge Reihen lassen wenig Platz für die Arbeitsbreite. Beim Bodenlockern bist du etwas schneller als ohne Werkzeug, Sauzahn und Grabespaten lockern schneller.
+
+action = hoe · percent = 16 · price = 12.9 · grams = 820 · millilitres = 6400
 
 **Siehe auch** [Sauzahn](werk.md#werk.sauzahn)
 
-**Belege** [handelwerkrolle](Quellen.md#handelwerkrolle)
+**Belege** [handelwerkrolle](Quellen.md#handelwerkrolle) · Werkzeugregal · Boden lockern · native/TalTests/ToolTierTests.cs · Kauf, Abholung und Tempo Rollkultivator
 
 <a id="werk.bodentest"></a>
 ## Boden-pH-Test
