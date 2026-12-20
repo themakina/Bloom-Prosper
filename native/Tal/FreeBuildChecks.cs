@@ -26,6 +26,8 @@ public partial class Main  // ↳ Verwendet die echte Kamera, Bauleiste und Welt
             Must(bed.Has(shared)&&bed.At!=shared&&V.At(shared)?.Id==lamp.Id,"Leuchte und Beet teilen einen Meter");  // ↳ Eine reine Zellabfrage würde hier die Leuchte liefern.
             World.Focus(new(.5f,0,3.5f),9);World.Pitch=1.28f;World.Yaw=0;World.Camera(V,0,true);World.Display(V,0,true);yield return 0;  // ↳ Richtet die echte Kamera auf beide Seiten des schmalen Zwischenraums.
             Vector2 Point(float x)=>World.Eye.UnprojectPosition(World.OnGround(new(x,0,3.5f)));  // ↳ Misst den Bildschirmort von der tatsächlichen Bodenhöhe aus.
+            var land=World.GetChildren().OfType<Landscape>().Single();  // ↳ Liest die aktive Wiese nach dem Laden für beide Baufolgen.
+            Must(land.SharedGrassCheck(),"Runder Lampenfuß, freie Graslücke und Beet im selben Meter");  // ↳ Prüft die sichtbare Bodenbelegung zusätzlich zu den Treffern.
             var earth=Point(.92f);var bulb=Point(.1f);var gap=Point(.7f);  // ↳ Alle drei Ziele liegen in derselben Zelle.
             Must(ToCell(gap,out var miss)==shared&&miss==null,"Freier Boden neben der Leuchte");  // ↳ Keine Auswahl nur aufgrund eines gemeinsam berührten Meters.
             Must(ToCell(earth,out var plant)==shared&&plant?.Id==bed.Id&&ToCell(bulb,out var light)==shared&&light?.Id==lamp.Id,"Getrennte Sichttreffer");  // ↳ Prüft Objekt und unveränderte Bodenkoordinate gemeinsam.
@@ -62,6 +64,7 @@ public partial class Main  // ↳ Verwendet die echte Kamera, Bauleiste und Welt
             ClickObject(earth,MouseButton.Left);yield return 0;  // ↳ Erst der zweite Weltklick trägt das Doppelklickmerkmal, der vorangehende Abbruch gehört zum Fenster.
             ClickObject(earth,MouseButton.Left,true);Must(Panel=="info"&&Selected==bed.Id&&World.Pitch<.8f,"Doppelklick auf den Beetrand");  // ↳ Der Doppelklick zentriert ebenfalls das richtige Objekt.
         }
+        GD.Print("OK SOCKELGRAS · Lampenfuß, freie Graslücke und Beet in beiden Baufolgen nach Laden");  // ↳ Belegt die Maskenwerte unabhängig von der Eingabe.
         GD.Print("OK FEINTREFFER · Leuchte, freier Boden und Beetrand in einem Meter, beide Baufolgen, Randkontakt, Laden, drei Klickarten, Dichtevergleich, Punktsaat und Pflegepunkte");  // ↳ Meldet erst nach beiden gespeicherten Höfen Erfolg.
     }
     IEnumerable<int> FreeBuildChecks(){  // ↳ Prüft Weltklick, Kollision, Rasterwahl und Kurvenenden.
@@ -252,3 +255,17 @@ public partial class Main  // ↳ Verwendet die echte Kamera, Bauleiste und Welt
         GD.Print("OK FREIE WEGSPUR · "+style+" · Zentimeterenden, Zwischenpunkte, Bau, Laden und Rasterwahl");  // ↳ Meldet beide Eingabewege getrennt.
     }  // ↳ Ende von FreeInkChecks
 }  // ↳ Ende des Testteils.
+
+public partial class Landscape  // ↳ Prüft den konkreten gemeinsamen Meter der geladenen Feinwahl.
+{  // ↳ Verwendet die Masken der laufenden Szene.
+    internal bool SharedGrassCheck(){  // ↳ Vergleicht beide vom Pfosten berührten Meter mit der Schnitttextur.
+        if(grassCut==null||!GrassSpace(mask,Index(-1,3))||!GrassSpace(mask,Index(0,3))||!ContinuousSod())return false;  // ↳ Kein ganzer Meter darf braun oder ohne Grasnarbe bleiben.
+        var pixels=CutPixels(cuts,out int w,out int h,out var rect);  // ↳ Nutzt wie die Kantenprobe den Datenweg vor der Übergabe an die Grafikkarte.
+        if(rect!=cutRect||w!=grassCut.GetWidth()||h!=grassCut.GetHeight())return false;  // ↳ Erwartet genau die geladene Ausdehnung.
+        bool Cut(float x,float z){  // ↳ Wählt den Bildpunkt des tatsächlichen Weltorts.
+            int i=Mathf.FloorToInt((x-rect.X)*rect.Z*w),j=Mathf.FloorToInt((z-rect.Y)*rect.W*h);  // ↳ Entspricht der Abtastung ohne Filterung im Grasmaterial.
+            return i>=0&&i<w&&j>=0&&j<h&&pixels[j*w+i]==255;  // ↳ Außerhalb der Maske bleibt die Wiese unangetastet.
+        }  // ↳ Ende der örtlichen Probe.
+        return Cut(-.17f,3.5f)&&Cut(.1f,3.5f)&&!Cut(.1f,3.65f)&&!Cut(.7f,3.5f)&&Cut(.92f,3.5f);  // ↳ Belegt beide Seiten des Standrings, die freie Rundung, die Lücke und die Erde.
+    }  // ↳ Ende der gemeinsamen Bodenprobe.
+}  // ↳ Ende der Landschaftsprüfung.
