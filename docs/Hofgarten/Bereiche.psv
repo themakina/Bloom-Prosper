@@ -18,7 +18,7 @@
 050 051|Client|native/Tal|BirdView Roost FlockWindow
 100|Client|native/Tal|CameraRig
 065 062 018|Client|native/Tal|CentreArchitecture CentrePanel CentreView MarketMotion Merchandise Pavilion Storefront
-090 094|Client|native/Tal|ChronicleWindow
+090 094 038 064|Client|native/Tal|ChronicleWindow
 068|Client|native/Tal|ColdWindow Refrigeration
 017 021|Client|native/Tal|ConstructionPanel
 139 114|Client|native/Tal|ContentWindow
@@ -40,7 +40,7 @@
 103 106 134|Client|native/Tal|NatureInspector
 072 007|Client|native/Tal|FinanceWindow
 047|Client|native/Tal|FishingWindow Waterfront WaterLight
-064 133 134 136 065 070|Client|native/Tal|FreightWindow
+064 133 134 136 065 070 094 066|Client|native/Tal|FreightWindow
 066 064|Client|native/Tal|BudgetBook
 024 042|Client|native/Tal|GardenPanelRoute MorningPanel RouteBookWindow
 136 094|Client|native/Tal|GuideSheet
@@ -63,7 +63,7 @@
 034|Client|native/Tal|OrchardTree TreeFinish FruitFinish
 102|Client|native/Tal|Person Wardrobe FieldMotion HandContact WaterMotion
 102 035 030|Client|native/Tal|WorkView
-031 024 030|Client|native/Tal|Planner
+031 024 030 094|Client|native/Tal|Planner
 031|Client|native/Tal|PointSeeds SeedDensity
 046 101|Client|native/Tal|Dandelions
 037|Client|native/Tal|PlantBook
@@ -85,7 +85,8 @@
 014|Clienttest|native/Tal|BuildingChecks
 014 015 016 017 030 031 134 135 021 101|Clienttest|native/Tal|FreeBuildChecks
 100|Clienttest|native/Tal|CameraChecks
-090 094|Clienttest|native/Tal|ChronicleChecks ShowChecks
+090 094|Clienttest|native/Tal|ChronicleChecks
+090 094 038 064|Clienttest|native/Tal|ShowChecks
 038 032 136|Clienttest|native/Tal|BreedingChecks
 139|Clienttest|native/Tal|ContentChecks
 013|Clienttest|native/Tal|EarthChecks
@@ -109,7 +110,9 @@
 017 030|Kern|native/TalCore|Blueprints
 072 007|Kern|native/TalCore|Buyback Financing CropCover
 065 066|Kern|native/TalCore|BuyerChoice SalesRoutes
-090 094|Kern|native/TalCore|Chronicle Ehrungen.psv VillageShow FarmFocus
+090 094 038 064|Kern|native/TalCore|Chronicle
+090 094|Kern|native/TalCore|Ehrungen.psv FarmFocus
+090 094 038 064 066 110|Kern|native/TalCore|VillageShow
 068 044 065 066 115|Kern|native/TalCore|ColdChain
 138|Kern|native/TalCore|DiscoverySearch
 014|Kern|native/TalCore|Doorway Footprint Placement
@@ -118,7 +121,7 @@
 047|Kern|native/TalCore|Fishing
 044 134|Kern|native/TalCore|Fixtures
 050 051|Kern|native/TalCore|Flock
-064 065 066|Kern|native/TalCore|Freight
+064 065 066 094 115|Kern|native/TalCore|Freight
 032|Kern|native/TalCore|GardenDiary Habitat Succession PlantResponse Individuals PlantGuidance
 046|Kern|native/TalCore|WildBees
 032 034 046|Kern|native/TalCore|GroundCare
@@ -148,7 +151,8 @@
 067 088|Kern|native/TalCore|Requests
 004 056|Kern|native/TalCore|Rest
 031 065 066 106|Kern|native/TalCore|SeedDemand
-111 110|Kern|native/TalCore|SnapshotRules ValleyStore
+111 110|Kern|native/TalCore|SnapshotRules
+111 110 064 115|Kern|native/TalCore|ValleyStore
 013|Kern|native/TalCore|Terrain
 039 038|Kern|native/TalCore|Trials
 003 010 014|Kern|native/TalCore|Valley
@@ -161,7 +165,8 @@
 035 065 063 115|Kerntest|native/TalTests|FloristryTests
 035 065 063|Client|native/Tal|FloristryWindow
 035 036|Kerntest|native/TalTests|BotanyTests
-090 094 111|Kerntest|native/TalTests|ChronicleTests ShowTests
+090 094 111|Kerntest|native/TalTests|ChronicleTests
+090 094 111 038 064 066 115|Kerntest|native/TalTests|ShowTests
 004|Kerntest|native/TalTests|ClockTests
 114|Kerntest|native/TalTests|ContentTests
 111|Kerntest|native/TalTests|ContinuityTests MigrationTests
@@ -181,7 +186,7 @@
 065 062|Kerntest|native/TalTests|ProvisionTests
 060 061|Kerntest|native/TalTests|RouteTrials
 110|Kerntest|native/TalTests|IntegrityTests SaveTrial
-121 110 025 065|Kerntest|native/TalTests|LogicAudit
+121 110 025 065 115|Kerntest|native/TalTests|LogicAudit
 122 115 065 069 072|Kerntest|native/TalTests|PriceGuard
 015 016|Kerntest|native/TalTests|LinearBuildTests
 068 064 066 115|Kerntest|native/TalTests|LogisticsTests
@@ -190,7 +195,7 @@
 034 103 106 046|Kerntest|native/TalTests|HabitatTests
 130|Kerntest|native/TalTests|PaletteTests PrecisionTests
 032|Kerntest|native/TalTests|PlayTests
-069|Kerntest|native/TalTests|PriceTests
+069 064 066 115|Kerntest|native/TalTests|PriceTests
 069 122 118|Kerntest|native/TalTests|DecimalTests
 121|Kerntest|native/TalTests|Program
 043|Kerntest|native/TalTests|RainTests WaterBookTests
@@ -260,7 +265,8 @@
 085 065|Kern|native/TalCore|NeighbourBid
 080 032 022|Kern|native/TalCore|FieldAdvisor CarePlanner LivingWorld
 081 132 084|Client|native/Tal|DeviceWindow IntelligenceWindow
-085 065 080|Client|native/Tal|TalkWindow DayPlanner
+085 065 080 066|Client|native/Tal|TalkWindow
+085 065 080|Client|native/Tal|DayPlanner
 080 083 086|Client|native/Tal|ValleyPulse
 085 132|Clienttest|native/Tal|MindChecks
 080 083 091|Clienttest|native/Tal|MindDeskChecks
@@ -299,7 +305,7 @@
 021 102|Client|native/Tal|SeatMotion
 134 021|Clienttest|native/Tal|WorldChecks
 025 024 057 064|Kern|native/TalCore|CrewWork Workforce Roster Personal.psv
-025 024 064|Kerntest|native/TalTests|WorkforceTests
+025 024 064 115|Kerntest|native/TalTests|WorkforceTests
 025 024 057 137|Client|native/Tal|StaffWindow CrewView
 025 024 136|Clienttest|native/Tal|StaffChecks
 038 032 060|Kern|native/TalCore|Breeding
@@ -307,7 +313,7 @@
 042 089|Client|native/Tal|WellSupply
 089 042 066|Kerntest|native/TalTests|WellSupplyTests
 065 066 064 094|Kerntest|native/TalTests|TradeLinkTests
-038 032|Client|native/Tal|SeedBankWindow
+038 032 094|Client|native/Tal|SeedBankWindow
 071 069 122 072|Kern|native/TalCore|Enterprise Statements CashForecast
 071 069 122 025 066|Kerntest|native/TalTests|EnterpriseTests
 071 069|Client|native/Tal|EnterpriseWindow ForecastPage

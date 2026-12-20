@@ -1502,12 +1502,20 @@
       "supplement": [
         "Erntewege-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "bef25f7c2a8eecea905c442e17da9476d4daeb360d37e584a48235660775a3b6",
+      "results": "7963769e3f26d9231893529f14ee4fda3610c0ece1c14cb6b5a58f72a8e68915",
+      "supplement": [
+        "Erntevorrat-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "bef25f7c2a8eecea905c442e17da9476d4daeb360d37e584a48235660775a3b6",
-  "results": "7963769e3f26d9231893529f14ee4fda3610c0ece1c14cb6b5a58f72a8e68915",
+  "code": "f8bc5b797d357ad7866eecaff10acbb31c9779f3b57a6ed49850cab83fdadcfd",
+  "results": "9917ebadc6b6082736bae40e6041c30303a82a635c7cbf5292a12b4489c03103",
   "supplement": [
-    "Erntevorrat-Linux.txt"
+    "Dorfkarte-Linux.txt"
   ]
 }

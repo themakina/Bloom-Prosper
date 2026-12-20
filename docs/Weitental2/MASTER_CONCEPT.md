@@ -245,6 +245,14 @@ Die Ernte eines Beets behält ihre Herkunft. Wenn die nächste Ernte nicht mehr 
 
 Eine Ernte entsteht im Garten, bleibt in der Hand gebunden und erreicht zuerst einen Lagerort. Vor dem Verkauf kann der Spieler tatsächliche Absatzwege nach Frist, Stückzahl, Weg und Erlös vergleichen. Ein Schuppen, eine Zelle, eine bezahlte Person und eine Photovoltaikanlage kommen erst nach der jeweiligen Investition hinzu. Jede davon muss einen Engpass verändern. Für eine Dorfrunde genügt der kleine Korb. [Ablauf und Entscheidungen](FRISCHE.md) · [Mechanikprüfung](../../MECHANIKEN.tsv).
 
+### Eine Hofsorte wird im Dorf bekannt
+
+Die persönliche Geschichte soll aus nachprüfbaren Handlungen entstehen. Wer eine Erbsenlinie züchtet und benennt, kann bei der Dorfschau die eigene Charge anstelle der Punkteempfehlung wählen. Die Teilnahme genügt für eine Einladung. Die Spielerin kann sie ablehnen oder später beantworten und behält ihre Freiheit bei der Anbauplanung.
+
+Für die Speisekarte zählt das Gasthaus die tatsächlich bezahlten Liefertage dieser Linie. Eine Route, ein Vorschlag oder eine zweite Fahrt am selben Tag ersetzt keinen weiteren Liefertag. Die Dorfküche zahlt denselben Preis wie bei einer gewöhnlichen Übergabe. Der Hof erhält dafür einen bleibenden Eintrag mit Schau, Lieferdaten und Sortennamen. Der Eintrag überdauert die kurze Liste der einzelnen Warenbelege. Eine spätere Umbenennung ändert den damals veröffentlichten Namen nicht.
+
+Die Chronik führt im Folgejahr von dieser Erinnerung zurück zur Sorte. Weitere Projekte setzen voraus, dass unabhängige Spieler die Verbindung zwischen Anbau, Dorf und eigener Entscheidung erkennen. [Abnahme und Grenzen](TESTING.md#die-eigene-erbsensorte-im-gasthaus)
+
 ### Entscheidungen vor der Nacht
 
 Wer den Hof von Hand bewirtschaftet, kann direkt verkaufen oder die Ware im gekühlten Schuppen länger halten. Die Prognose zum Nachtabschluss macht sichtbar, welche heute fälligen Portionen von einer anderen Kühlstufe profitieren und ob die gemeinsame Kasse für weitere Schuppen reicht. Für eine blockierte Umlagerung kommen ein anderes Ziel, eine Rückfahrt oder ein direkter Verkauf infrage. Jeder Vorschlag bleibt änderbar. Es gibt keine automatische Ersatzfahrt und keinen stillen Kredit. [Spielablauf](FRISCHE.md) · [Technische Regeln](ARCHITECTURE.md)

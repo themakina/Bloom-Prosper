@@ -832,3 +832,16 @@ abholabende3d|Tal/SeedShopping.cs|Tal/ShopChecks.cs|Erntewegspiel|OK ABHOLABENDE
 erntekueche|TalCore/KitchenPlan.cs|TalTests/WorkshopTests.cs|Erntewegkern|OK ERNTEKÜCHE ·|SeedToSoup
 tagesvergleich|TalTests/BalanceTrials.cs|TalTests/BalanceTrials.cs|Erntewegkern|OK TAGESVERGLEICH ·|CompareImpact
 ausbauwirkung|TalTests/BalanceTrials.cs|TalTests/BalanceTrials.cs|Erntewegkern|OK AUSBAUWIRKUNG ·|CompareImpact
+zweibriefe|TalCore/VillageShow.cs|TalTests/ShowTests.cs|Dorfkartekern|OK ZWEI BRIEFE ·|ParallelInvitations
+tragkraft|TalCore/CrewWork.cs|TalTests/WorkforceTests.cs|Dorfkartekern|OK TRAGKRAFT ·|HarvestRun
+tourgrenzen|TalCore/Freight.cs|TalTests/PriceTests.cs|Dorfkartekern|OK TOURGRENZEN ·|FreightBorders
+tourpreisbindung|TalCore/Freight.cs|TalTests/PriceTests.cs|Dorfkartekern|OK TOURPREISBINDUNG ·|FreightCommitment
+dauerkarte|TalCore/VillageShow.cs|TalTests/ShowTests.cs|Dorfkartekern|OK DAUERKARTE ·|MenuHistory
+schaupartie|TalCore/VillageShow.cs|TalTests/ShowTests.cs|Dorfkartekern|OK SCHAUPARTIE ·|ShowLotChoice
+schaupartie3d|Tal/ChronicleWindow.cs|Tal/ShowChecks.cs|Dorfkartespiel|OK SCHAUPARTIE 3D ·|ShowChecks
+gasthausbrief|TalCore/VillageShow.cs|TalTests/ShowTests.cs|Dorfkartekern|OK GASTHAUSBRIEF ·|InnLetters
+gasthausbrief3d|Tal/ChronicleWindow.cs|Tal/ShowChecks.cs|Dorfkartespiel|OK GASTHAUSBRIEF 3D ·|ShowChecks
+gasthausfahrt|TalCore/Freight.cs|TalTests/ShowTests.cs|Dorfkartekern|OK GASTHAUSFAHRT ·|InnDays
+gasthausfahrt3d|Tal/FreightWindow.cs|Tal/ShowChecks.cs|Dorfkartespiel|OK GASTHAUSFAHRT 3D ·|ShowChecks
+speisekarte|TalCore/Chronicle.cs|TalTests/ShowTests.cs|Dorfkartekern|OK SPEISEKARTE ·|MenuHistory
+speisekarte3d|Tal/ChronicleWindow.cs|Tal/ShowChecks.cs|Dorfkartespiel|OK SPEISEKARTE 3D ·|ShowChecks
