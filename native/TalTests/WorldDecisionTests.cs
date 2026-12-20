@@ -281,7 +281,7 @@ internal static class WorldDecisionTests  // ↳ Definiert die Klasse WorldDecis
         var closed=garden.Brain.Prepare(nurse)!;  // ↳ Nach Widerruf auch neu geöffnete Aufträge abweisen.
         Require(!closed.Available&&closed.State.Block.Contains("Logistics")&&!garden.Brain.Commit(open,open.Selected).Ok&&  // ↳ Beide Schnellzugriffe gesperrt.
             garden.Order("nurse",Valley.CentreOf(garden.By(bed.Id)!)).Ok,"Manuelle Behandlung bleibt möglich");  // ↳ Keine Sperre der direkten Pflege.
-        Console.WriteLine("OK TOURGRENZEN · Stück, Zeitreserve, Cent, Haushalt, keine Modellanfrage, Widerruf, Laden, Tageswechsel und manuelle Pflege");  // ↳ Ohne persönliche Daten.
+        Console.WriteLine("OK KI-TOURFREIGABE · Stück, Zeitreserve, Cent, Haushalt, keine Modellanfrage, Widerruf, Laden, Tageswechsel und manuelle Pflege");  // ↳ Ohne persönliche Daten.
     }  // ↳ Grenzen im selben Hof wie die Ausführung prüfen.
     static void Logistics(){  // ↳ Definiert die Aktion Logistics
         var v=Yard();  // ↳ Initialisiert v mit Yard()
