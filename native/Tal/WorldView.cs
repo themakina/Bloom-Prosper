@@ -687,6 +687,7 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
         }  // ↳ Ende von Schleife über v.S.People
         ShowCrew(v,dt,paused,pouring);  // ↳ Ruft ShowCrew auf
         GardenHardware(v,dt,paused);  // ↳ Ruft GardenHardware auf
+        land.FlexTwigs(v,windMap,clock);  // ↳ Erst nach den Spuren von Menschen, Tieren und Rädern die Zweige bewegen
         windMap.End();  // ↳ Ruft windMap.End auf
     }  // ↳ Ende von Display
 }  // ↳ Ende von WorldView
