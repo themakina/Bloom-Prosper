@@ -979,10 +979,11 @@ static Vector3 Radial(float angle)=>new(Cos(angle),0,Sin(angle));  // ↳ Radial
         RefreshGrassCut(valley);  // ↳ Auch ein geänderter Umriss in denselben Metern muss die Grasmaske ersetzen.
         Array.Clear(nextMask);  // ↳ Leert Array
         foreach(var site in valley.S.Sites){  // ↳ Verarbeitet jedes site aus valley.S.Sites
-            int channel=site.Kind=="path"?0:site.Grows?2:1;  // ↳ Initialisiert channel mit je nach site.Kind=="path" entweder 0 oder site.Grows?2:1
+            bool foot=RoundFoot(site);  // ↳ Freie Sockel nutzen die Blütensperre der Kontur und keinen vollen Gebäudeabdruck.
+            int channel=site.Kind=="path"?0:(site.Grows||foot)?2:1;  // ↳ Der Konturkanal hält Blüten fern, lässt im selben Meter aber Halme stehen.
             // The fourth channel lets the damp margin of a plot meet the turf
             // without treating the glasshouse as exposed ground.
-            bool drawn=site.Form?.Style is PlotStyle.InkBed or PlotStyle.FinePaint||site.Fence!=null||site.Arc is {Ends:not null};  // ↳ Die tatsächliche Form besitzt eine eigene Oberfläche.
+            bool drawn=foot||site.Form?.Style is PlotStyle.InkBed or PlotStyle.FinePaint||site.Fence!=null||site.Arc is {Ends:not null};  // ↳ Die tatsächliche Form besitzt eine eigene Oberfläche.
             int moisture=site.Grows&&!drawn?(valley.F.Find(site.Id)?.Soil.Moisture??0):0;  // ↳ Die freie Wiese neben schmalen Beeten bekommt keinen Feuchtesaum über die ganze Zelle.
             foreach(var p in site.Cells()){  // ↳ Verarbeitet jedes p aus site.Cells()
                 int i=Index(p.X,p.Z);  // ↳ Initialisiert i mit Index(p.X,p.Z)

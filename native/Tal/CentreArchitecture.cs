@@ -4,6 +4,7 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
 public static partial class Architecture  // ↳ Definiert die Klasse Architecture
 {  // ↳ Beginn von Architecture
+    internal static float PotRadius(float height)=>height<.45f?.128f:height<.85f?.146f:.176f;  // ↳ Modell und Grasnarbe verwenden dieselbe Größenklasse des Kübels.
     internal static Node3D Tub(Site b,int season){  // ↳ Definiert Tub mit Rückgabetyp Node3D
         var m=new Builder();m.GardenStock(b.Display!,season);  // ↳ Initialisiert m mit ein neues Objekt vom Typ Builder
         var model=new MeshInstance3D{Mesh=m.Finish(),Name="Kübel"};  // ↳ Initialisiert model mit ein neues Objekt vom Typ MeshInstance3D
@@ -16,7 +17,7 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
             bool apple=Valley.Library.Varieties.ContainsKey(key);  // ↳ Initialisiert apple mit Valley.Library.Varieties.ContainsKey(key)
             var p=apple?null:Valley.Pots[key];  // ↳ Initialisiert p mit je nach apple entweder null oder Valley.Pots[key]
             float height=(p?.Height??98)*.01f;  // ↳ Initialisiert height mit (p?.Height??98)*.01f
-            float radius=height<.45f?.128f:height<.85f?.146f:.176f;  // ↳ Initialisiert radius mit je nach height<.45f entweder .128f oder height<.85f?…
+            float radius=PotRadius(height);  // ↳ Wählt die Öffnung passend zur Wuchshöhe.
             float rim=Math.Min(radius*1.41f,height*.41f);  // ↳ Initialisiert rim mit den kleineren Wert aus (radius*1.41f,height*.41f)
             string form=p?.Form??"Baum";  // ↳ Initialisiert form mit p?.Form oder ersatzweise "Baum"
             Color paint=form switch{"Baum" or "Nadel"=>graphite,"Fächer"=>silver,"Strauch"=>fir,_=>new("b56746")};  // ↳ Initialisiert paint mit den passenden Fall für form
