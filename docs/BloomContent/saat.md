@@ -555,3 +555,36 @@ saat.chili · Saatportion · Katalogisiert · Datenstruktur vollständig · Simu
 **Siehe auch** [Cayenne-Chili](flora.md#fl-341) · [Cayenne-Chili](ware.md#ware.chili)
 
 **Belege** [spiel](Quellen.md#spiel) · PlantBook · chili
+
+<a id="saat.romanesco"></a>
+## Romanesco · Saatgut
+
+saat.romanesco · Saatportion · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+13,90 € je Portion. Die spiraligen Röschen bilden einen einzigen Kopf, danach ist das Beet frei. Als Kohl braucht Romanesco ein Jahr Abstand zum letzten Kreuzblütler auf demselben Beet.
+
+**Siehe auch** [Romanesco](flora.md#fl-284) · [Romanesco](ware.md#ware.romanesco)
+
+**Belege** [spiel](Quellen.md#spiel) · PlantBook · romanesco
+
+<a id="saat.oilradish"></a>
+## Ölrettich · Saatgut
+
+saat.oilradish · Saatportion · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+4,45 € je Portion. Zwischenfrucht zur Gründüngung. Die Pfahlwurzel lockert den Boden. Als Kreuzblütler beginnt die Kohlpause nach seiner Räumung neu, vor Kohl besser Phacelia säen. Junge Blätter schmecken scharf.
+
+**Siehe auch** [Ölrettich](flora.md#fl-342) · [Ölrettich](ware.md#ware.oilradish)
+
+**Belege** [spiel](Quellen.md#spiel) · PlantBook · oilradish
+
+<a id="saat.phacelia"></a>
+## Rainfarn-Phacelia · Saatgut
+
+saat.phacelia · Saatportion · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+4,25 € je Portion. Zwischenfrucht zur Gründüngung und Bienenweide. Mit keiner Gemüsefamilie verwandt, eine laufende Kohlpause läuft weiter. Die blauen Blütenwickel gehen in Sträuße.
+
+**Siehe auch** [Rainfarn-Phacelia](flora.md#fl-311) · [Rainfarn-Phacelia](ware.md#ware.phacelia)
+
+**Belege** [spiel](Quellen.md#spiel) · PlantBook · phacelia

@@ -1593,7 +1593,9 @@
             "ware.fennel",
             "ware.celery",
             "ware.paprikaspice",
-            "ware.chili"
+            "ware.chili",
+            "ware.romanesco",
+            "ware.oilradish"
           ],
           "source": "spiel",
           "description": "Die Küche im Gasthaus plant ein Abendessen.",
@@ -1623,7 +1625,8 @@
             "ware.peasoup",
             "ware.zucjar",
             "ware.cucjar",
-            "ware.chiliflakes"
+            "ware.chiliflakes",
+            "ware.phacelia"
           ],
           "source": "spiel",
           "description": "Am Markt fehlen noch Blumen für einen Strauß.",
@@ -6837,18 +6840,24 @@
           "id": "FL-284",
           "name": "Romanesco",
           "section": "Kulturform",
-          "links": [],
+          "links": [
+            "ware.romanesco"
+          ],
           "source": "flora:gbif3042845,flora:obi2191116309656",
-          "description": "Brassica oleracea · Brassicaceae",
+          "description": "Brassica oleracea · Brassicaceae · Die spiraligen Röschen bilden einen einzigen Kopf, danach ist das Beet frei. Als Kohl braucht Romanesco ein Jahr Abstand zum letzten Kreuzblütler auf demselben Beet.",
           "category": "flora",
-          "visual": "",
+          "visual": "PlantBook · romanesco",
           "dependencies": [],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
           "evidence": "",
-          "playable": false,
+          "playable": true,
           "key": "FL-284"
         },
         {
@@ -7323,18 +7332,24 @@
           "id": "FL-311",
           "name": "Rainfarn-Phacelia",
           "section": "Art",
-          "links": [],
+          "links": [
+            "ware.phacelia"
+          ],
           "source": "flora:gbif2928226,flora:obi9290917,flora:ncphaceliatanacetifolia",
-          "description": "Phacelia tanacetifolia · Boraginaceae · Bienenfreund · Die Familie folgt hier der weiten Fassung der Boraginaceae. GBIF trennt die Hydrophyllaceae ab.",
+          "description": "Phacelia tanacetifolia · Boraginaceae · Bienenfreund · Die Familie folgt hier der weiten Fassung der Boraginaceae. GBIF trennt die Hydrophyllaceae ab. · Zwischenfrucht zur Gründüngung und Bienenweide. Mit keiner Gemüsefamilie verwandt, eine laufende Kohlpause läuft weiter. Die blauen Blütenwickel gehen in Sträuße.",
           "category": "flora",
-          "visual": "",
+          "visual": "PlantBook · phacelia",
           "dependencies": [],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
           "evidence": "",
-          "playable": false,
+          "playable": true,
           "key": "FL-311"
         },
         {
@@ -7882,6 +7897,30 @@
           "evidence": "",
           "playable": true,
           "key": "FL-341"
+        },
+        {
+          "id": "FL-342",
+          "name": "Ölrettich",
+          "section": "Kulturform",
+          "links": [
+            "ware.oilradish"
+          ],
+          "source": "flora:gbif7678610,flora:bauhausoelrettich",
+          "description": "Raphanus sativus · Brassicaceae · Gründüngungsrettich · Die Varietät oleiformis der Rettichart wird als Zwischenfrucht gesät. Als Kreuzblütler zählt sie zur Kohlpause. · Zwischenfrucht zur Gründüngung. Die Pfahlwurzel lockert den Boden. Als Kreuzblütler beginnt die Kohlpause nach seiner Räumung neu, vor Kohl besser Phacelia säen. Junge Blätter schmecken scharf.",
+          "category": "flora",
+          "visual": "PlantBook · oilradish",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "FL-342"
         }
       ]
     },
@@ -12686,6 +12725,81 @@
           "evidence": "",
           "playable": true,
           "key": "chili"
+        },
+        {
+          "id": "saat.romanesco",
+          "name": "Romanesco · Saatgut",
+          "section": "Saatportion",
+          "links": [
+            "FL-284",
+            "ware.romanesco"
+          ],
+          "source": "spiel",
+          "description": "13,90 € je Portion. Die spiraligen Röschen bilden einen einzigen Kopf, danach ist das Beet frei. Als Kohl braucht Romanesco ein Jahr Abstand zum letzten Kreuzblütler auf demselben Beet.",
+          "category": "saat",
+          "visual": "PlantBook · romanesco",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "romanesco"
+        },
+        {
+          "id": "saat.oilradish",
+          "name": "Ölrettich · Saatgut",
+          "section": "Saatportion",
+          "links": [
+            "FL-342",
+            "ware.oilradish"
+          ],
+          "source": "spiel",
+          "description": "4,45 € je Portion. Zwischenfrucht zur Gründüngung. Die Pfahlwurzel lockert den Boden. Als Kreuzblütler beginnt die Kohlpause nach seiner Räumung neu, vor Kohl besser Phacelia säen. Junge Blätter schmecken scharf.",
+          "category": "saat",
+          "visual": "PlantBook · oilradish",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "oilradish"
+        },
+        {
+          "id": "saat.phacelia",
+          "name": "Rainfarn-Phacelia · Saatgut",
+          "section": "Saatportion",
+          "links": [
+            "FL-311",
+            "ware.phacelia"
+          ],
+          "source": "spiel",
+          "description": "4,25 € je Portion. Zwischenfrucht zur Gründüngung und Bienenweide. Mit keiner Gemüsefamilie verwandt, eine laufende Kohlpause läuft weiter. Die blauen Blütenwickel gehen in Sträuße.",
+          "category": "saat",
+          "visual": "PlantBook · phacelia",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "phacelia"
         }
       ]
     },
@@ -18527,6 +18641,78 @@
           "key": "chiliflakes"
         },
         {
+          "id": "ware.romanesco",
+          "name": "Romanesco",
+          "section": "Frischware",
+          "links": [
+            "FL-284"
+          ],
+          "source": "spiel",
+          "description": "17,60 € Grundpreis. Die spiraligen Röschen bilden einen einzigen Kopf, danach ist das Beet frei. Als Kohl braucht Romanesco ein Jahr Abstand zum letzten Kreuzblütler auf demselben Beet.",
+          "category": "ware",
+          "visual": "Waren · romanesco",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "romanesco"
+        },
+        {
+          "id": "ware.oilradish",
+          "name": "Ölrettich",
+          "section": "Frischware",
+          "links": [
+            "FL-342"
+          ],
+          "source": "spiel",
+          "description": "6,80 € Grundpreis. Zwischenfrucht zur Gründüngung. Die Pfahlwurzel lockert den Boden. Als Kreuzblütler beginnt die Kohlpause nach seiner Räumung neu, vor Kohl besser Phacelia säen. Junge Blätter schmecken scharf.",
+          "category": "ware",
+          "visual": "Waren · oilradish",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "oilradish"
+        },
+        {
+          "id": "ware.phacelia",
+          "name": "Rainfarn-Phacelia",
+          "section": "Frischware",
+          "links": [
+            "FL-311"
+          ],
+          "source": "spiel",
+          "description": "6,40 € Grundpreis. Zwischenfrucht zur Gründüngung und Bienenweide. Mit keiner Gemüsefamilie verwandt, eine laufende Kohlpause läuft weiter. Die blauen Blütenwickel gehen in Sträuße.",
+          "category": "ware",
+          "visual": "Waren · phacelia",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "phacelia"
+        },
+        {
           "id": "ware.apfelmus",
           "name": "Apfelmus",
           "section": "Küchenware",
@@ -19962,6 +20148,7 @@
     "flora:apple": "https://plants.ces.ncsu.edu/plants/malus-domestica-golden-delicious/",
     "flora:auftrag": "Pflanzenauftrag vom 14.12.2026 §1",
     "flora:bas2": "https://plants.ces.ncsu.edu/plants/ocimum-basilicum/",
+    "flora:bauhausoelrettich": "https://www.bauhaus.info/gruenduengungssaatgut/kiepenkerl-gruenduengung-oelrettich/p/33875772",
     "flora:beans": "https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/growing-beans",
     "flora:car": "https://plants.ces.ncsu.edu/plants/daucus-carota-subsp-sativus/common-name/carrots/",
     "flora:chive": "https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/growing-chives",
