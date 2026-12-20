@@ -599,7 +599,8 @@ public partial class Person : Node3D  // ↳ Definiert die Klasse Person mit Nod
     public void Pose(float seconds,float walkMetres,string action,float workProgress,string product="")  // ↳ Definiert die Aktion Pose
     {  // ↳ Beginn von Pose
         if(hips==null)return;  // ↳ Beendet den Aufruf, falls hips==null
-        if(action=="uproot")action="weed";  // ↳ Setzt action auf "weed", falls action=="uproot"
+        if(action is "uproot" or "loosen_soil")action="weed";  // ↳ Beide Handgriffe setzen in Bodennähe an.
+        if(action=="clear_wood")action="prune";  // ↳ Die Baumsäge folgt dem Arbeitsgriff für den Gehölzschnitt.  // ↳ Setzt action auf "weed", falls action=="uproot"
         float dt=seconds-priorTime;  // ↳ Initialisiert dt mit seconds-priorTime
         bool reset=priorTime<0||dt<0;  // ↳ Initialisiert reset mit priorTime<0||dt<0
         BalanceLoad(action,dt,reset);  // ↳ Schritt und Oberkörper erhalten die Last aus demselben Bild.
