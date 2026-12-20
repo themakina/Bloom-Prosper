@@ -20,28 +20,28 @@ Transparente Sichtkontrolle. Erst eine organisierte Rücknahme ermöglicht einen
 <a id="stoff.holz"></a>
 ## Lärchenholz
 
-stoff.holz · Fassade · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+stoff.holz · Fassade · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Sichtbare Maserung. Verschalung abschnittsweise erneuern und nach Fläche kalkulieren.
 
 label = Lärchenleisten · grams = 3200 · millilitres = 8000 · price = 8.5 · shelf = 36 · refill = 9 · use = Vorgebohrter Satz für Holzrahmen und Aussteifung.
 
-**Siehe auch** [Hinterlüftete Holzfassade](modul.md#modul.fassade) · [Nisthilfe für Wildbienen](dekor.md#dekor.nist) · [Starenkasten](dekor.md#dekor.kasten) · [Pergola](dekor.md#dekor.pergola) · [Werkbank](innen.md#innen.bank) · [Sitzbank](innen.md#innen.sitz) · [Holzschutzlasur](mittel.md#mittel.lasur) · [Fledermauskasten](modul.md#modul.fledermaus) · [Alpental](region.md#region.alp) · [Nordische Seenplatte](region.md#region.nord) · [Lehmputz](stoff.md#stoff.lehm)
+**Siehe auch** [Hinterlüftete Holzfassade](modul.md#modul.fassade) · [Nisthilfe für Wildbienen](dekor.md#dekor.nist) · [Starenkasten](dekor.md#dekor.kasten) · [Pergola](dekor.md#dekor.pergola) · [Werkbank](innen.md#innen.bank) · [Sitzbank](innen.md#innen.sitz) · [Kistenregal](innen.md#innen.regal) · [Holzschutzlasur](mittel.md#mittel.lasur) · [Fledermauskasten](modul.md#modul.fledermaus) · [Alpental](region.md#region.alp) · [Nordische Seenplatte](region.md#region.nord) · [Lehmputz](stoff.md#stoff.lehm)
 
-**Belege** [fas](Quellen.md#fas) · Baustelle · Lärchenleisten
+**Belege** [fas](Quellen.md#fas) · Baustelle · Lärchenleisten · native/TalTests/FittingTests.cs · Lärchenholz im Kistenregal
 
 <a id="stoff.stahl"></a>
 ## Verzinktes Stahlblech
 
-stoff.stahl · Metall · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+stoff.stahl · Metall · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Helle Reflexe und profilierte Oberflächen. Austausch nach Bahnen statt Gesamtwand.
 
 label = Stahlprofile · grams = 3000 · millilitres = 5000 · price = 9.5 · shelf = 36 · refill = 9 · use = Kantprofile mit Verbindern für Rahmen und Anlagen.
 
-**Siehe auch** [Sektionaltor](modul.md#modul.tor) · [Sortiertisch](innen.md#innen.tisch) · [Pultdach](modul.md#modul.dach) · [Verzinkte Beetkante](modul.md#modul.beetkante) · [Montageratsche](werk.md#werk.ratsche)
+**Siehe auch** [Sektionaltor](modul.md#modul.tor) · [Sortiertisch](innen.md#innen.tisch) · [Kistenregal](innen.md#innen.regal) · [Pultdach](modul.md#modul.dach) · [Verzinkte Beetkante](modul.md#modul.beetkante) · [Montageratsche](werk.md#werk.ratsche)
 
-**Belege** [spiel](Quellen.md#spiel) · Baustelle · Stahlprofile
+**Belege** [spiel](Quellen.md#spiel) · Baustelle · Stahlprofile · native/TalTests/FittingTests.cs · Verzinktes Stahlblech im Kistenregal
 
 <a id="stoff.stein"></a>
 ## Granit

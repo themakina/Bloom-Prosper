@@ -9,13 +9,15 @@
 <a id="modul.trauf"></a>
 ## Traufrinne
 
-modul.trauf · Wasser · Katalogisiert
+modul.trauf · Wasser · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Nutzbare Dachfläche und Gefälle bestimmen den Zufluss zum Speicher.
 
-**Siehe auch** [Regenzisterne](netz.md#netz.speicher) · [Offenstall](bau.md#bau.weidestall) · [Regensammler](netz.md#netz.sammler)
+label = Rinnenset · grams = 2400 · millilitres = 9600 · price = 12.9 · shelf = 16 · refill = 4 · use = Zinkrinne mit Haltern und Fallrohr für ein Schuppenfeld.
 
-**Belege** [spiel](Quellen.md#spiel)
+**Siehe auch** [Regenzisterne](netz.md#netz.speicher) · [Geräteschuppen](bau.md#bau.shed) · [Regenstation](netz.md#netz.pump) · [Offenstall](bau.md#bau.weidestall) · [Regensammler](netz.md#netz.sammler)
+
+**Belege** [spiel](Quellen.md#spiel) · Einbau am Geräteschuppen · Rinnenset · native/TalTests/FittingTests.cs · Traufrinne ein- und ausbauen
 
 <a id="modul.tor"></a>
 ## Sektionaltor

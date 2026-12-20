@@ -259,4 +259,6 @@ netz.pump · Planbar · Katalogisiert · Datenstruktur vollständig · Simulatio
 
 Bis 6 m bewässern, mit Solarspeicher bis 9 m. Grundpreis 110,00 €
 
+**Siehe auch** [Traufrinne](modul.md#modul.trauf)
+
 **Belege** [spiel](Quellen.md#spiel) · WorldView · pump

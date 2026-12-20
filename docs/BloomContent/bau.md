@@ -179,7 +179,7 @@ bau.shed · Planbar · Katalogisiert · Datenstruktur vollständig · Simulation
 
 Erweitert dein Lager um 40 Plätze. Grundpreis 85,00 €
 
-**Siehe auch** [Dorfrunde](dienst.md#dienst.runde) · [Kühlzelle](modul.md#modul.kalt)
+**Siehe auch** [Dorfrunde](dienst.md#dienst.runde) · [Kistenregal](innen.md#innen.regal) · [Traufrinne](modul.md#modul.trauf) · [Kühlzelle](modul.md#modul.kalt)
 
 **Belege** [spiel](Quellen.md#spiel) · WorldView · shed
 
