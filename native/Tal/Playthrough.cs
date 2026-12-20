@@ -177,6 +177,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         if(OS.GetCmdlineUserArgs().Contains("--tal-frost")){foreach(var frame in FrostChecks())yield return frame;yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
         if(OS.GetCmdlineUserArgs().Contains("--tal-wetterstation")){foreach(var frame in SkyChecks())yield return frame;yield break;}  // ↳ Prüft nur das Fenster der Wetterstation.
         if(OS.GetCmdlineUserArgs().Contains("--tal-boerse")){foreach(var frame in MarketChecks())yield return frame;yield break;}  // ↳ Prüft nur die Börse im Tal (BP-066.11).
+        if(OS.GetCmdlineUserArgs().Contains("--tal-weltmarkt")){foreach(var frame in WorldMarketChecks())yield return frame;yield break;}  // ↳ Prüft nur das Weltmarkt-Modul im Fenster der Börse (BP-066.12).
         if(OS.GetCmdlineUserArgs().Contains("--tal-welt")){foreach(var frame in WorldChecks())yield return frame;yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
         if(OS.GetCmdlineUserArgs().Contains("--tal-halle")){foreach(var frame in HallChecks())yield return frame;yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
         if(OS.GetCmdlineUserArgs().Contains("--tal-klang")){foreach(var frame in SoundChecks())yield return frame;yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
@@ -368,6 +369,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         foreach(var frame in FrostChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus FrostChecks()
         foreach(var frame in SkyChecks())yield return frame;  // ↳ Prüft Wetterstation und Talprognose nach den Wetterketten.
         foreach(var frame in MarketChecks())yield return frame;  // ↳ Prüft die Börse im Tal nach dem Talboten der Wetterstation.
+        foreach(var frame in WorldMarketChecks())yield return frame;  // ↳ Prüft das Weltmarkt-Modul direkt nach der Börse, in deren Fenster es liegt.
         foreach(var frame in GuidanceChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus GuidanceChecks()
         foreach(var frame in StartChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus StartChecks()
         foreach(var frame in WorkChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus WorkChecks()

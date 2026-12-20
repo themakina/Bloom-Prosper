@@ -3,7 +3,8 @@ using Bloom;  // ↳ Nutzt Ergebnisse des Kerns.
 namespace Tal;  // ↳ Ordnet das Fenster dem Tal zu.
 
 // BP-066.11 · Seitenfenster „Börse im Tal“: Talindex mit dem Verlauf der letzten Tage, Wochenmarkt und laufende
-// Marktmeldungen, die Meldung für morgen mit ihrer Herkunft, die größten Bewegungen der letzten Nacht und der Schalter der Börse. Das Fenster
+// Marktmeldungen, die Meldung für morgen mit ihrer Herkunft, die größten Bewegungen der letzten Nacht und der Schalter der Börse. Unten führt
+// ein Verweis zur Ansicht Weltmarkt (WorldBoard.cs, BP-066.12). Das Fenster
 // rechnet nichts selbst. Kurse, Meldungen und Auswahl stammen aus MarketCourse.cs. Einstiege: der Verweis in der ersten
 // Marktzeile des Talboten und die Hofsuche unter „Börse“, „Kurs“, „Aktie“ und „Talindex“.
 public partial class Hud  // ↳ Ergänzt die Bedienung um die Börse im Tal.
@@ -37,6 +38,7 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um die Börse im Tal.
     }  // ↳ Ende von MarketLines
 
     void MarketBoard(){  // ↳ Zeichnet das Seitenfenster.
+        if(marketWorld){WorldBoard();return;}  // ↳ Unteransicht Weltmarkt (BP-066.12) im selben Fenster.
         Side($"Markt   /   Tag {F.Day}","Börse im Tal",610);  // ↳ Rahmen mit Titel und Schließen, endet über der Werkzeugleiste.
         if(!V.MarketOn){MarketOff();return;}  // ↳ Ohne laufende Börse nur Erklärung und Schalter.
         var tape=V.Tape!;  // ↳ Die laufende Börse.
@@ -71,7 +73,8 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um die Börse im Tal.
         if(up.Count+down.Count==0)T("Letzte Nacht hat sich kein Kurs bewegt.",Left,584,Span,15,Fade);  // ↳ Ohne Bewegung.
         Button(Left,628,Span,40,"Börse anhalten",()=>App.Act(V.SetMarketCourses(false),true),size:16,control:"Börse anhalten",  // ↳ Schalter, die Preise von heute bleiben.
             advice:"Ab morgen gilt wieder die Nachfrage ohne Börse. Kurse und Schwung bleiben für später erhalten.");  // ↳ Erklärt die Folgen.
-        LinkButton(Left,678,Span,36,"Zum Talboten",()=>App.Open("paper"),size:15,control:"Zum Talboten");  // ↳ Rückweg zum Marktbericht.
+        LinkButton(Left,678,170,36,"Zum Talboten",()=>App.Open("paper"),size:15,control:"Zum Talboten");  // ↳ Rückweg zum Marktbericht.
+        LinkButton(Left+177,678,170,36,"Weltmarkt",()=>marketWorld=true,size:15,control:"Weltmarkt",advice:"Echte Verbraucherpreise als Grundstimmung der Kurse");  // ↳ Unteransicht Weltmarkt (BP-066.12).
     }  // ↳ Ende von MarketBoard
     // Texte der Meldung für morgen und der Bewegungen, auch für die Breitenprobe.
     internal static string MarketTitle(MarketNews n)=>$"{Valley.Content.Goods[n.Item].Name}   ·   {Valley.NewsKind(n.Kind)}";  // ↳ Ware und Art.
@@ -85,7 +88,8 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um die Börse im Tal.
         if(V.Tape!=null)Hint("Kurse und Schwung bleiben erhalten. Laufende Meldungen zählen ihre Tage auch in der Pause und wirken nach dem Einschalten weiter, solange sie laufen.",Left,470,Span,Fade,15,19);  // ↳ Was beim Fortsetzen gilt.
         Button(Left,628,Span,40,"Börse einschalten",()=>App.Act(V.SetMarketCourses(true),true),primary:true,size:16,control:"Börse einschalten",  // ↳ Hauptschaltfläche.
             advice:"Die Kurse bewegen sich ab morgen früh.");  // ↳ Zeitpunkt der Wirkung.
-        LinkButton(Left,678,Span,36,"Zum Talboten",()=>App.Open("paper"),size:15,control:"Zum Talboten");  // ↳ Rückweg zum Marktbericht.
+        LinkButton(Left,678,170,36,"Zum Talboten",()=>App.Open("paper"),size:15,control:"Zum Talboten");  // ↳ Rückweg zum Marktbericht.
+        LinkButton(Left+177,678,170,36,"Weltmarkt",()=>marketWorld=true,size:15,control:"Weltmarkt",advice:"Echte Verbraucherpreise als Grundstimmung der Kurse");  // ↳ Unteransicht Weltmarkt (BP-066.12).
     }  // ↳ Ende von MarketOff
     // Verlauf des Talindex als Linie über der Mittellinie 100.
     void MarketChart(IReadOnlyList<int> index,Rect2 box){  // ↳ Zeichnet höchstens 28 Punkte.

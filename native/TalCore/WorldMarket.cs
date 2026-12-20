@@ -23,8 +23,9 @@ public sealed record WorldReading(string Source,string Period,int Total,Dictiona
     public const string TotalCode="TOTAL";  // ↳ Alle Waren und Dienstleistungen.
     // Gruppen des Tals mit ihrer Kennung in ECOICOP 2 und ihrem Namen im Spiel, in fester Reihenfolge.
     public static readonly (string Key,string Code,string Name)[] Groups=[("gemuese","CP0117","Gemüse"),("obst","CP0116","Obst"),("milch","CP0114","Milch und Eier"),("fisch","CP0113","Fisch")];  // ↳ Gemüse umfasst nach Eurostat auch Kartoffeln und Hülsenfrüchte.
-    // Prüft Quelle, Monat und Grenzen. Fremde Gruppen und Steuerzeichen werden abgelehnt.
-    internal bool Valid()=>Source is {Length:>0 and <=LongestSource}&&!Source.Any(char.IsControl)&&Month(Period)!=null&&  // ↳ Quelle und Monat.
+    // Prüft Quelle, Monat und Grenzen. Fremde Gruppen und Steuerzeichen werden abgelehnt. Öffentlich, weil auch der
+    // Client seinen Zwischenspeicher vor der Anzeige so prüft.
+    public bool Valid()=>Source is {Length:>0 and <=LongestSource}&&!Source.Any(char.IsControl)&&Month(Period)!=null&&  // ↳ Quelle und Monat.
         Math.Abs(Total)<=Largest&&Rates is {Count:>0}&&Rates.Count<=Groups.Length&&  // ↳ Teuerung und mindestens eine Gruppe.
         Rates.All(r=>Array.Exists(Groups,g=>g.Key==r.Key)&&Math.Abs(r.Value)<=Largest);  // ↳ Nur bekannte Gruppen in den Grenzen.
     // Grundstimmung einer Gruppe in Promille: der halbe Abstand zur allgemeinen Teuerung, begrenzt auf ±50.
@@ -35,8 +36,8 @@ public sealed record WorldReading(string Source,string Period,int Total,Dictiona
             !int.TryParse(period[5..],NumberStyles.None,CultureInfo.InvariantCulture,out int month)||year is <1997 or >2199||month is <1 or >12)return null;  // ↳ Monat 1 bis 12 seit Beginn der Reihe.
         return CultureInfo.GetCultureInfo("de-DE").DateTimeFormat.GetMonthName(month)+" "+year;  // ↳ Deutscher Monatsname.
     }  // ↳ Ende von Month
-    // Gleicher Inhalt, unabhängig von der Reihenfolge der Gruppen.
-    internal bool Same(WorldReading o)=>Source==o.Source&&Period==o.Period&&Total==o.Total&&Rates.Count==o.Rates.Count&&Rates.All(r=>o.Rates.TryGetValue(r.Key,out int v)&&v==r.Value);  // ↳ Für den Abgleich mit dem Zwischenspeicher.
+    // Gleicher Inhalt, unabhängig von der Reihenfolge der Gruppen. Der Client vergleicht damit Zwischenspeicher und Spielstand.
+    public bool Same(WorldReading o)=>Source==o.Source&&Period==o.Period&&Total==o.Total&&Rates.Count==o.Rates.Count&&Rates.All(r=>o.Rates.TryGetValue(r.Key,out int v)&&v==r.Value);  // ↳ Für den Abgleich mit dem Zwischenspeicher.
     // Eigene Kopie in fester Gruppenfolge, damit gleiche Lesungen gleiche Spielstände schreiben.
     internal WorldReading Copy()=>new(Source,Period,Total,Groups.Where(g=>Rates.ContainsKey(g.Key)).ToDictionary(g=>g.Key,g=>Rates[g.Key]));  // ↳ Trennt die Lesung vom Zwischenspeicher des Clients.
 
@@ -117,7 +118,7 @@ public sealed partial class Valley  // ↳ Ergänzt die Börse um den Weltmarkt.
         WorldGroup(Content.Recipe(key)?good.Input:key) is {} group?w.Mood(group):0;  // ↳ Eingekochtes nach seiner Zutat.
     // Schalter je Hof. Ausschalten verwirft die Lesung, ab der nächsten Nacht kehren die Kurse wieder zur Mitte zurück.
     public Result SetWorldMarket(bool on){  // ↳ Für Fenster und Proben.
-        if(S.Tape is not {} t)return No("Das Weltmarkt-Modul braucht die Börse im Tal. Sie gehört zu neuen Höfen.");  // ↳ Ältere Höfe ohne Börse.
+        if(S.Tape is not {} t)return No("Das Weltmarkt-Modul braucht die Börse im Tal. Zuerst die Börse einschalten.");  // ↳ Ältere Höfe schalten die Börse erst im Fenster ein.
         if(t.WorldOn==on)return No(on?"Das Weltmarkt-Modul ist schon an.":"Das Weltmarkt-Modul ist schon aus.");  // ↳ Keine doppelte Umstellung.
         t.WorldOn=on;if(!on){t.World=null;t.WorldSince=0;}  // ↳ Aus heißt: keine Daten mehr im Spielstand.
         Revision++;  // ↳ Kennzeichnet die Änderung für Spielstand und Fenster.
