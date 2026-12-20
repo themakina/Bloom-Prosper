@@ -89,11 +89,29 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         T("Bei gleichem Wetter und Kühlbedarf. Fahrt und freie Menge später neu prüfen.",260,689,1060,16,Fade);  // ↳ Keine zusätzliche Reservierung oder zugesagte Wetterfolge.
         LinkButton(1080,625,261,46,"Kühlplan prüfen",()=>ShiftDetail(()=>OpenFreight(1,store)));  // ↳ Der Rückweg berechnet die Wartezeit nach einer Änderung neu.
     }  // ↳ Ende des Haltbarkeitshinweises.
+    internal string InboundLine {get;private set;}="";  // ↳ Die tatsächlich sichtbare Fahrphase einschließlich der Restzeit.
+    void ColdTransitCard(DealWeek row,Lot lot,Valley.ColdPickup plan,Valley.ColdTransit run){  // ↳ Keine zweite Auftragstaste neben einer bereits gebundenen Ladung anbieten.
+        string stage=run.Returning?"Zurück zum Schuppen":run.Loaded?"Unterwegs zum Haus":"Vor dem Beladen";  // ↳ Das Beladen ist ein eigener Schritt vor der Heimkehr.
+        string time=run.Minutes is {} m?(m<1?"unter 1 Min.":$"ca. {m:0.#} Min."):"Zeit offen";  // ↳ Auch ein kurzer Restweg ist noch keine Ankunft.
+        InboundLine=$"{(run.Staff?"Mira":"Du")} · {stage} · {time}";  // ↳ Die beim Start vereinbarte Person bleibt maßgeblich.
+        T(InboundLine,878,360,464,17,Ink,false,true);  // ↳ Fahrerwechsel ist während der Fahrt ausgeschlossen.
+        T($"Kühlung #{lot.Store} · {run.Chosen} von {lot.N} Stück dieser Charge für die Fahrt gebunden",260,422,1060,20,Ink,false,true);  // ↳ Nur der reservierte Teil der ausgewählten Charge.
+        if(run.Arrival is not {} arrival){Hint(plan.Reason,260,488,1052,Rust,19,26);return;}  // ↳ Rückladung, gesperrte Ware und zu knappe Zeit sind keine künftige Deckung.
+        T($"Ladeschein · {run.Product} Stück dieser Ware · alle Chargen mit ihrer jeweiligen Güte",260,468,1060,18,Ink);  // ↳ Bei mehreren Chargen wird die gemeinsame Wirkung gezeigt.
+        T($"Nach Ankunft · Lager {arrival.Stock} · Ernte geschätzt {arrival.Growing} · Abholung {row.Evening.ExpectedPickup} → {arrival.ExpectedPickup} Stück",260,521,1060,19,Ink,false,true);  // ↳ Nur der Vergleich enthält den möglichen Zugang.
+        string note=run.WorseDay>0?$"Achtung, durch eine frühere Abholung wird die Lücke an Tag {run.WorseDay} größer.":  // ↳ Volle Abnahmen können bisher ungenutzte Vorräte aufbrauchen.
+            lot.Until<row.Day?"Die gewählte Charge verfällt vor diesem Abend. Sie kann für eine frühere Abholung reichen.":  // ↳ Keine Haltbarkeitsverlängerung aus der laufenden Fahrt ableiten.
+            lot.Q<(DisplayDeal?.Grade??dealQuote!.Grade)?"Die gewählte Charge ist für diesen Vertrag nicht gut genug. Andere Chargen zählen nach Güte.":  // ↳ Erste Abnehmer mit niedrigerem Bedarf können die Ware dennoch erhalten.
+            "Die Zeit umfasst den restlichen Weg und den Umschlag. Frühere Abholungen sind berücksichtigt.";  // ↳ Grenzen der Rechnung auch vor der Ankunft sichtbar machen.
+        Hint(note,260,577,1060,run.WorseDay>0?Rust:Ink,18,26);  // ↳ Die erste betroffene Frist bleibt beim Wechsel des Abends erkennbar.
+        T("Erst nach dem Entladen zählt die Ware zum Hausbestand.",260,668,1060,17,Fade);  // ↳ Der eigentliche Vertragsplan bleibt bis dahin unverändert.
+    }  // ↳ Ende des Vergleichs mit der laufenden Heimfahrt.
     void PickupColdCard(DealWeek row){  // ↳ Nur ein Vergleich, keine Buchung und keine veränderte Vertragsprognose.
-        WaitHint="";  // ↳ Keine vorherige Kühlfrist bei einer anderen Auswahl anzeigen.
+        WaitHint=InboundLine="";  // ↳ Keine vorherige Kühlfrist bei einer anderen Auswahl anzeigen.
         if(coldLots.Length==0){T("Für diese Ware liegt keine Charge in der Kühlung.",260,398,1050,20,Ink);return;}  // ↳ Die leere Ansicht bleibt über die Dienste erreichbar.
         int index=Array.FindIndex(coldLots,l=>l.Id==coldChoice);if(index<0)return;var lot=coldLots[index];  // ↳ Auswahl nach Kennung statt Listenplatz.
         Choice("deal.chill",259,332,606,coldLabels,index,i=>CheckPickupLot(coldLots[i].Id,coldHelper),"Kühlcharge wählen. Die angezeigte Haltbarkeit gilt bei heutiger Heimfahrt.");  // ↳ Freie und gebundene Mengen sind unten getrennt.
+        if(PickupReview is {Inbound:{} run} active){ColdTransitCard(row,lot,active,run);return;}  // ↳ Die laufende Fahrt bleibt an den bestätigten Ladeschein gebunden.
         ChoiceButton(877,332,218,42,"Selbst fahren",()=>CheckPickupLot(lot.Id,false),!coldHelper);  // ↳ Persönliche Traglast.
         ChoiceButton(1107,332,232,42,"Mira einsetzen",()=>CheckPickupLot(lot.Id,true),coldHelper,control:"Abholhilfe");  // ↳ Zeigt auch eine fehlende Schicht.
         if(PickupReview is not {} plan){T("Prüfe zuerst die Vertragsbedingungen und Termine.",260,439,1060,19,Ink);return;}  // ↳ Keine stillschweigende Zusage bei gesperrtem Vertrag.
@@ -115,7 +133,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             string k=DisplayDeal?.K??dealQuote!.K;  // ↳ Die Vertragsware kann vom separat angezeigten Kurs abweichen.
             coldLots=S.Lots.Where(l=>l.Store>0&&l.K==k).OrderBy(l=>l.Until).ThenBy(l=>l.Id).ToArray();  // ↳ Kürzeste Resthaltbarkeit zuerst.
             coldLabels=coldLots.Select(l=>$"Charge #{l.Id} · {Valley.Content.Quality[l.Q]} · bis Tag {l.Until}").ToArray();  // ↳ Auch gleichartige Chargen bleiben unterscheidbar.
-            CheckPickupLot(coldLots.Any(l=>l.Id==coldChoice)?coldChoice:coldLots.FirstOrDefault()?.Id??0,coldHelper);  // ↳ Nach einem Rückweg die alte Wahl neu prüfen.
+            var route=V.Trip is {Target:0} trip?coldLots.FirstOrDefault(l=>trip.Lines.Any(x=>x.Lot==l.Id)):null;  // ↳ Beim Einstieg möglichst sofort die bereits gebundene Ware zeigen.
+            CheckPickupLot(coldLots.Any(l=>l.Id==coldChoice)?coldChoice:route?.Id??coldLots.FirstOrDefault()?.Id??0,coldHelper);  // ↳ Eine bewusst gewählte andere Charge bleibt beim Abendwechsel erhalten.
         }  // ↳ Ende der Bestandswahl.
         staffDates=DealRows.Select(r=>$"Tag {r.Day} · {Valley.WeekdayNames[Valley.Weekday(r.Day)]}").ToArray();  // ↳ Die Folge enthält nur echte und noch offene Abholungen.
     }  // ↳ Ende der Terminwahl.
