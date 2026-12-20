@@ -337,8 +337,19 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(Ui.Widget<OptionButton>("mind.mode").ItemCount==4,"Bloom Social mit Entscheidung");  // ↳ Prüft „Bloom Social mit Entscheidung“
         Choose("mind.mode",3);yield return 0;  // ↳ Ruft Choose auf
         Must(V.Policy("relations").Mode==Assistance.Decision&&Ui.HasAction("Zu den Gesprächen"),"Haushalt darf über das Modell antworten");  // ↳ Prüft „Haushalt darf über das Modell antworten“
+        foreach(int frame in Module("Arbeitsplanung","priority"))yield return frame;  // ↳ Rechte der Morgenrunde direkt im Spiel wählen.
+        Must(Ui.Widget<OptionButton>("mind.right").ItemCount==2,"Morgenrunde höchstens Vorschläge");  // ↳ Kein eigener Arbeitsstart über das Modell.
+        Choose("mind.right",0);yield return 0;  // ↳ Die bisherige Freigabe zurücknehmen.
+        Must(V.Policy("priority").Permission==Authority.Read,"Morgenrunde nur lesen");  // ↳ Die Anzeige ändert die wirkliche Hofregel.
+        Choose("mind.right",1);yield return 0;  // ↳ Ohne Moduswechsel wieder Vorschläge erlauben.
         foreach(int frame in Module("Bloom Advisor","advisor"))yield return frame;  // ↳ Verarbeitet jedes frame aus Module("Bloom Advisor","advisor")
         Must(Ui.HasAction("Zur Tagesplanung"),"Hofrat erreichbar");  // ↳ Prüft „Hofrat erreichbar“
+        Choose("mind.right",1);yield return 0;Hit("Zur Tagesplanung");yield return 0;yield return 0;  // ↳ Das bloße Vorschlagsrecht prüfen.
+        Must(Ui.Proposal is {Available:true}&&!Ui.HasAction("Hinweis öffnen")&&Ui.HasAction("Freigabe prüfen"),"Hofrat ohne Übernahme");  // ↳ Kein Eintrag durch die Vorschau.
+        Hit("Freigabe prüfen");yield return 0;Choose("mind.right",2);yield return 0;  // ↳ Direkt zur zuständigen Freigabe zurückkehren.
+        var loadedRights=ValleyStore.Decode(ValleyStore.Encode(V));  // ↳ Beide Rechte unabhängig am gespeicherten Hof prüfen.
+        Must(loadedRights.Policy("priority").Permission==Authority.Propose&&loadedRights.Policy("advisor").CanOrder&&mind.Calls==0&&!V.Busy,"Wahlrechte nach Laden");  // ↳ Keine implizite Modellanfrage oder Arbeit.
+        GD.Print("OK WAHLRECHTE · Morgenrunde nur lesen oder vorschlagen, Hofrat ohne Öffnen, Rückweg zur Freigabe und Laden ohne Auftrag");  // ↳ Sichtbare Bedienprobe der Rechte.
         Hit("Zum Spielmenü");yield return 0;Open("");yield return 0;  // ↳ Löst „Zum Spielmenü“ im Test aus
 
         // Daybreak: the kernel decides, then the local model revises once while the game goes on.
