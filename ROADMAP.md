@@ -42,7 +42,7 @@ Die Fertig-Liste sammelt, was beim Durchspielen aus Sicht einer Person ohne Vorw
 | P1 | Die Jahreszeit wechselte still, obwohl sich Saisonpreise und das Sortiment des Fachmarkts ändern | BP-103.18 | In Entwicklung auf main: Hofpost und Talbote melden den Wechsel |
 | P1 | Es gab keinen Titelbildschirm mit Hauptmenü. Das Spiel öffnete direkt den Hof | BP-006.03 | In Entwicklung auf main: Titelbild mit Weiterspielen, Spielständen, Einstellungen, Spielhilfe und Beenden. Eigene Zeilen für neues Spiel und Laden sowie Mitwirkende offen |
 | P1 | Viele Einträge im Katalog sind nicht spielbar. Ziegen, Schafe und Bienen fehlen | BP-115.05 | Offen |
-| P1 | Die Sprechblase der Einführung überdeckt Schaltflächen im Fensterkopf und die Beschriftung „Hofstand“ | BP-136.07 | Offen |
+| P1 | Die Sprechblase der Einführung überdeckte Schaltflächen im Fensterkopf und die Beschriftung „Hofstand“ | BP-136.07 | In Entwicklung auf main: die Sprechblase sucht eine Lage neben dem Ziel, die keine Schaltfläche und keine Beschriftung verdeckt |
 | P1 | Die Fenster für Garten und Gießen sind sehr dicht beschrieben | BP-105.05 | Offen |
 | P2 | Auf Rechnern ohne deutsche Spracheinstellung stehen manche Dezimalzahlen mit Punkt, etwa „9.8 h“ neben „1,07 m/s“. Große Zahlen haben keinen Tausenderpunkt, etwa „10777 m zu Fuß“ | BP-105 | Offen |
 | P2 | Einzahl und Mehrzahl passten nicht überall, etwa „1 Beete erntereif“ oder „1 Plätze frei“ | BP-105.06 | In Entwicklung auf main für Nachtruhe, Morgenrunde, Lager, Wege, Gruppen, Hofübersicht und Brunnen. Arbeitsplan, Handel, Betriebsfenster und Texte für das lokale Modell offen |

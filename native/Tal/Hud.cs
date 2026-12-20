@@ -307,7 +307,7 @@ public partial class Hud:Control  // ↳ Definiert die Klasse Hud mit Control
             case "garden":GardenPanel();break;  // ↳ Behandelt den Wert "garden"
             case "land":PlotPanel();break;  // ↳ Behandelt den Wert "land"
             case "nature":case "staff":case "flock":case "fishery":case "preserves":case "catalog":case "freight":case "flora":case "seedbank":case "farm":case "shop":case "day":case "profiles":case "village":case "ledger":case "help":case "options":  // ↳ Behandelt den Wert "nature"
-                hits.Clear();dead.Clear();live.Clear();hints.Clear();faces.Clear();clipped.Clear();clippedAtPointer=valueAtPointer="";ShadeWorld();BeginBlock(CentreOffset);  // ↳ Leert hits
+                hits.Clear();dead.Clear();live.Clear();hints.Clear();faces.Clear();clipped.Clear();inked.Clear();clippedAtPointer=valueAtPointer="";ShadeWorld();BeginBlock(CentreOffset);  // ↳ Leert hits, Flächen und Beschriftungen unter dem großen Fenster
                 if(App.Panel=="nature")NatureWindow();  // ↳ Ruft NatureWindow auf, falls App.Panel=="nature"
                 else if(App.Panel=="graphics")VisualWindow();  // ↳ Sonst gilt die Bedingung App.Panel=="graphics"
                 else if(App.Panel=="fishery"&&App.Target is {Kind:"pond" or "lake"} pool)FishingWindow(pool);  // ↳ Sonst gilt die Bedingung App.Panel=="fishery"&&App.Target is…

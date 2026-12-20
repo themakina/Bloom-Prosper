@@ -303,17 +303,66 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         const int size=16;  // ↳ Initialisiert size mit 16
         int shown=Math.Min(size+3,(int)Math.Round(size*StylePrefs.Text*.01f));  // ↳ Initialisiert shown mit den kleineren Wert aus (size+3,(int)Math.Round(size*StylePrefs…
         float w=Math.Min(470,Body.GetStringSize(text,fontSize:shown).X+36),h=shown+20;  // ↳ Legt w, h vom Typ float an
-        float x=Math.Clamp(target.GetCenter().X-w/2,10,ScreenSize.X-w-10);  // ↳ Initialisiert x mit den begrenzten Wert aus (target.GetCenter().X-w/2,10,ScreenSize…
-        bool up=!below&&target.Position.Y-h-16>108*HudZoom;  // ↳ Initialisiert up mit !below&&target.Position.Y-h-16>108*HudZoom
-        float y=up?target.Position.Y-h-15:target.End.Y+15;  // ↳ Initialisiert y mit je nach up entweder target.Position… oder target.End.Y+15
+        bool up=!below&&target.Position.Y-h-16>108*HudZoom;  // ↳ Über dem Ziel nur mit Platz unter der Kopfzeile und ohne Wunsch nach unten.
+        var first=new Rect2(Math.Clamp(target.GetCenter().X-w/2,10,ScreenSize.X-w-10),up?target.Position.Y-h-15:target.End.Y+15,w,h);  // ↳ Die bisherige Lage mittig über oder unter dem Ziel.
+        var (place,side,gap)=BubblePlace(target,first,up,!below);  // ↳ Erste freie Lage, sonst die mit der kleinsten verdeckten Fläche.
         // Eine frische Rückmeldung behält ihren Platz. Die Markierung bleibt sichtbar.
-        if(App.NoteTime>0&&App.Note!=""&&(App.Panel==""||InPanel)&&new Rect2(x,y,w,h).Intersects(ToastArea))return;  // ↳ Beendet den Aufruf, falls App.NoteTime>0&&App.Note!=""&&(App.Panel…
-        if(aim.Kind==AimKind.Control)ControlBubble=new(x,y,w,h);  // ↳ Erfasst das tatsächlich gezeichnete Feld nach der Prüfung auf frische Rückmeldungen.
-        float cx=Math.Clamp(target.GetCenter().X,x+18,x+w-18);  // ↳ Initialisiert cx mit den begrenzten Wert aus (target.GetCenter().X,x+18,x+w-18)
-        DrawColoredPolygon([new(cx-10,up?y+h-2:y+2),new(cx+10,up?y+h-2:y+2),new(cx,up?y+h+10:y-10)],Ochre);  // ↳ Ruft DrawColoredPolygon auf
+        bool fresh=App.NoteTime>0&&App.Note!=""&&(App.Panel==""||InPanel);  // ↳ Die Rückmeldung steht gerade über der Werkzeugleiste.
+        if(fresh&&(first.Intersects(ToastArea)||place.Intersects(ToastArea)))return;  // ↳ Wie bisher ohne Sprechblase, solange die Rückmeldung den Platz braucht.
+        float x=place.Position.X,y=place.Position.Y;  // ↳ Linke obere Ecke der gewählten Lage.
+        if(aim.Kind==AimKind.Control)ControlBubble=place;  // ↳ Erfasst das tatsächlich gezeichnete Feld nach der Prüfung auf frische Rückmeldungen.
+        // Die Spitze zeigt von der gewählten Seite auf die Mitte des Ziels und bleibt innerhalb der Blase.
+        // Beim knappsten Abstand ist sie kürzer, damit sie das Ziel nicht berührt.
+        float cx=Math.Clamp(target.GetCenter().X,x+18,x+w-18),cy=Math.Clamp(target.GetCenter().Y,y+12,y+h-12),tip=Math.Min(10,gap-1);  // ↳ Ansatz und Länge der Spitze.
+        (spike[0],spike[1],spike[2])=side switch{  // ↳ Drei Punkte der Spitze je nach Seite.
+            BubbleSide.Above=>(new Vector2(cx-10,y+h-2),new Vector2(cx+10,y+h-2),new Vector2(cx,y+h+tip)),  // ↳ Über dem Ziel zeigt die Spitze nach unten.
+            BubbleSide.Below=>(new Vector2(cx-10,y+2),new Vector2(cx+10,y+2),new Vector2(cx,y-tip)),  // ↳ Unter dem Ziel zeigt sie nach oben.
+            BubbleSide.Left=>(new Vector2(x+w-2,cy-10),new Vector2(x+w-2,cy+10),new Vector2(x+w+tip,cy)),  // ↳ Links vom Ziel zeigt sie nach rechts.
+            _=>(new Vector2(x+2,cy-10),new Vector2(x+2,cy+10),new Vector2(x-tip,cy))};  // ↳ Rechts vom Ziel zeigt sie nach links.
+        DrawColoredPolygon(spike,Ochre);  // ↳ Zeichnet die Spitze ohne neues Feld je Bild.
         Box(x,y,w,h,Ochre,12,true);  // ↳ Ruft Box auf
         T(text,x+12,y+h/2,w-24,size,Ink,true);  // ↳ Ruft T auf
     }  // ↳ Ende von Bubble
+    internal enum BubbleSide { Above, Below, Left, Right }  // ↳ Seite der Sprechblase am Ziel.
+    readonly Vector2[] spike=new Vector2[3];  // ↳ Punkte der Spitze, in jedem Bild wiederverwendet.
+    // Verdeckte Fläche der zuletzt gewählten Lage. Schaltflächen zählen dreifach, Beschriftungen einfach (BP-136.07).
+    internal float BubbleCover{get;private set;}  // ↳ 0, wenn die Sprechblase nichts verdeckt.
+    // Sucht eine Lage für die Sprechblase, die keine andere Schaltfläche und keine Beschriftung verdeckt (BP-136.07).
+    // Reihenfolge: die bisherige Seite mittig, dann seitlich so weit verschoben, dass die Spitze noch auf die Mitte des Ziels
+    // zeigt, dann die Gegenseite, links und rechts neben dem Ziel und zuletzt dieselben Lagen mit knapperen Abständen.
+    // Die erste Lage ohne Überdeckung gilt. Gibt es keine, gilt die mit der kleinsten verdeckten Fläche.
+    // Ziele in der Welt zeichnen ihre Blase vor der Oberfläche. Dann sind die Listen noch leer und die bisherige Lage gilt.
+    static readonly int[] BubbleGaps=[15,11,8];  // ↳ Gewohnter Abstand, knapper und am knappsten mit kurzer Spitze.
+    (Rect2 Place,BubbleSide Side,int Gap) BubblePlace(Rect2 target,Rect2 first,bool up,bool flip){  // ↳ Liefert Lage, Seite und Abstand der Sprechblase.
+        float w=first.Size.X,h=first.Size.Y,cx=target.GetCenter().X,cy=target.GetCenter().Y;  // ↳ Größe der Blase und Mitte des Ziels.
+        float lo=Math.Max(10,cx-w+18),hi=Math.Min(ScreenSize.X-w-10,cx-18);  // ↳ Seitlicher Spielraum, in dem die Spitze das Ziel trifft.
+        var best=(first,up?BubbleSide.Above:BubbleSide.Below,15);float least=float.MaxValue;  // ↳ Ohne bessere Lage bleibt es bei der bisherigen.
+        foreach(int gap in BubbleGaps)  // ↳ Zuerst der gewohnte Abstand, dann knappere.
+            for(int turn=0;turn<4;turn++){  // ↳ Bisherige Seite, Gegenseite, links, rechts.
+                var side=turn switch{0=>up?BubbleSide.Above:BubbleSide.Below,1=>up?BubbleSide.Below:BubbleSide.Above,2=>BubbleSide.Left,_=>BubbleSide.Right};  // ↳ Seite dieses Durchgangs.
+                if(side==BubbleSide.Above&&!(flip&&target.Position.Y-h-gap-1>108*HudZoom))continue;  // ↳ Über dem Ziel nur unter der Kopfzeile und ohne Wunsch nach unten.
+                for(int shift=0;shift<(side is BubbleSide.Above or BubbleSide.Below?3:1);shift++){  // ↳ Mittig, ganz links und ganz rechts.
+                    float x=side switch{BubbleSide.Left=>target.Position.X-gap-w,BubbleSide.Right=>target.End.X+gap,_=>shift==0?first.Position.X:shift==1?lo:hi};  // ↳ Waagerechte Lage.
+                    float y=side switch{BubbleSide.Above=>target.Position.Y-h-gap,BubbleSide.Below=>target.End.Y+gap,_=>Math.Clamp(cy-h/2,10,ScreenSize.Y-h-10)};  // ↳ Senkrechte Lage.
+                    if(shift>0&&lo>hi)break;  // ↳ Ohne Spielraum gibt es keine verschobene Lage.
+                    var place=new Rect2(x,y,w,h);  // ↳ Die geprüfte Lage.
+                    float cover=Cover(place,target);  // ↳ Verdeckte Fläche dieser Lage.
+                    if(cover==0){BubbleCover=0;return (place,side,gap);}  // ↳ Erste freie Lage gilt sofort.
+                    if(cover<least){least=cover;best=(place,side,gap);}  // ↳ Sonst merkt sie sich die kleinste Überdeckung.
+                }  // ↳ Ende der Verschiebungen
+            }  // ↳ Ende der Seiten
+        BubbleCover=least==float.MaxValue?0:least;  // ↳ Verdeckte Fläche der gewählten Lage.
+        return best;  // ↳ Lage mit der kleinsten Überdeckung.
+    }  // ↳ Ende von BubblePlace
+    // Fläche, die eine Lage von anderen Schaltflächen und Beschriftungen verdeckt. Das Ziel selbst und seine Beschriftung zählen nicht.
+    // Eine Lage außerhalb des Bildes zählt wie eine vollständig verdeckte.
+    float Cover(Rect2 place,Rect2 target){  // ↳ Liefert die gewichtete verdeckte Fläche.
+        if(!new Rect2(10,10,ScreenSize.X-20,ScreenSize.Y-20).Encloses(place))return 1e9f;  // ↳ Nur ganz sichtbare Lagen kommen in Frage.
+        float sum=0;  // ↳ Summe der verdeckten Flächen.
+        foreach(var f in faces)if(f.Hit>=0&&!f.Bounds.Intersects(target))sum+=3*f.Bounds.Intersection(place).Area;  // ↳ Andere Schaltflächen zählen dreifach.
+        foreach(var r in inked)if(!r.Intersects(target))sum+=r.Intersection(place).Area;  // ↳ Beschriftungen außerhalb des Ziels zählen einfach.
+        return sum;  // ↳ 0 heißt: nichts verdeckt.
+    }  // ↳ Ende von Cover
     // Schaltflächen sind erst am Ende des Bildes bekannt. Darum liegt ihr Zeiger ganz oben.
     void StartPointer(){  // ↳ Definiert die Aktion StartPointer
         ControlBubble=default;  // ↳ Ein ausgeblendeter Hinweis darf keine alte Fläche zurücklassen.

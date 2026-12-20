@@ -292,6 +292,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         yield return 0;yield return 0;  // ↳ Gibt 0 als nächsten Wert aus
         Must(Panel==""&&Ui.Pointer.Label=="Beete","Fremdes Fenster über den Zeiger geschlossen");  // ↳ Prüft „Fremdes Fenster über den Zeiger geschlossen“
         int clicks=0,waits=0;  // ↳ Legt clicks, waits vom Typ int an
+        int freeBubbles=0,tightBubbles=0,besideWindow=0;float tightCover=0;  // ↳ Sprechblasen ohne und mit Überdeckung, davon neben einem Seitenfenster (BP-136.07).
         bool house=false;  // ↳ Initialisiert house mit false
         var path=new List<string>();  // ↳ Initialisiert path mit ein neues Objekt vom Typ List<string>
         var kinds=new HashSet<Hud.AimKind>();  // ↳ Initialisiert kinds mit ein neues Objekt vom Typ HashSet<Hud.AimKind>
@@ -316,6 +317,14 @@ public partial class Main  // ↳ Definiert die Klasse Main
             var box=Ui.PointerBounds;  // ↳ Initialisiert box mit Ui.PointerBounds
             string name=aim.Kind switch{Hud.AimKind.Control=>aim.Label,Hud.AimKind.Bed=>"Beet",_=>"Wiese"};  // ↳ Initialisiert name mit den passenden Fall für aim.Kind
             Must(box.HasArea()&&aim.Caption!="","Ziel ohne Lage · "+name);  // ↳ Prüft box.HasArea()&&aim.Caption!=""
+            // Die Sprechblase sucht eine Lage, die keine andere Schaltfläche und keine Beschriftung verdeckt (BP-136.07).
+            if(aim.Kind==Hud.AimKind.Control&&Ui.ControlBubble.HasArea()){  // ↳ Nur gezeichnete Blasen an Schaltflächen.
+                var bubble=Ui.ControlBubble;  // ↳ Tatsächlich gezeichnete Lage.
+                Must(aim.Label=="×"||!Ui.Faces.Any(f=>f.Hit>=0&&f.Id=="×"&&f.Bounds.Intersects(bubble)),"Sprechblase verdeckt ein Schließen-Kreuz · "+name);  // ↳ Fenster bleiben schließbar.
+                if(aim.Label=="Zum Markt bringen")Must(Ui.BubbleCover==0,"Sprechblase verdeckt Schaltfläche oder Beschriftung im Handel · "+bubble);  // ↳ Der Fund aus dem Durchspielen: „Hofstand“ unter der Blase.
+                if(aim.Label=="Ausruhen"&&Panel!=""){Must(Ui.BubbleCover==0,"Sprechblase verdeckt den Kopf des Seitenfensters · "+bubble);besideWindow++;}  // ↳ Der zweite Fund: Halten, Einklappen und Schließen unter der Blase.
+                if(Ui.BubbleCover==0)freeBubbles++;else{tightBubbles++;tightCover=Math.Max(tightCover,Ui.BubbleCover);}  // ↳ Zählt freie und knappe Lagen für das Protokoll.
+            }  // ↳ Ende der Sprechblase
             // Die Schaltfläche trägt dieselbe Aufmerksamkeitsmarke wie in jedem anderen Fenster.
             if(aim.Kind==Hud.AimKind.Control&&Ui.HasAction(aim.Label))Must((Ui.ModeOf(aim.Label)&FaceMode.Attention)!=0,"Markierte Schaltfläche ohne Aufmerksamkeitsmarke · "+name);  // ↳ Prüft (Ui.ModeOf(aim.Label)&FaceMode…, falls aim.Kind==Hud.AimKind.Control&&Ui…
             if(aim.Kind==Hud.AimKind.Control)Must(Ui.Click(box.GetCenter()),"Markierte Schaltfläche reagiert nicht · "+name);  // ↳ Prüft Ui.Click(box.GetCenter()), falls aim.Kind==Hud.AimKind.Control
@@ -339,6 +348,9 @@ public partial class Main  // ↳ Definiert die Klasse Main
         decimal earned=V.F.Money-32;  // ↳ Initialisiert earned mit V.F.Money-32
         GD.Print($"OK ERSTVERKAUF 3D · {clicks} Klicks nur auf markierte Ziele · {string.Join(" › ",path)} · Erlös {Euro.Show(earned)} · {regions} Bedienziele ohne Überlagerung · {unread} ungelesene Meldungen · ",  // ↳ Gibt $"OK ERSTVERKAUF 3D · {clicks}… aus
             "Begrüßung, freier Einstieg, Sperrgründe, Kurzinfos, erledigte Karten und Erfolgskarte");  // ↳ Übergibt "Begrüßung, freier Einstieg, Sperrgründe,…
+        Must(freeBubbles>0&&besideWindow>0&&freeBubbles+tightBubbles>=clicks/2,"Sprechblasen im Lernweg gezählt · "+freeBubbles+"/"+tightBubbles+"/"+besideWindow);  // ↳ Die Zählung hat die Blasen und den Fall mit Seitenfenster tatsächlich gesehen.
+        GD.Print($"OK SPRECHBLASE · {freeBubbles} von {freeBubbles+tightBubbles} Sprechblasen im ersten Verkauf verdecken keine Schaltfläche und keine Beschriftung · "+  // ↳ Zusammenfassung für das Protokoll (BP-136.07).
+            "bei „Ausruhen“ bleiben die Knöpfe des offenen Seitenfensters frei, bei „Zum Markt bringen“ bleibt „Hofstand“ lesbar · kein Schließen-Kreuz verdeckt"+(tightBubbles>0?$" · höchstens {tightCover:0} px² verdeckt":""));  // ↳ Knappe Lagen bleiben sichtbar benannt.
         foreach(var frame in GrowthChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus GrowthChecks()
     }  // ↳ Ende von StartChecks
 

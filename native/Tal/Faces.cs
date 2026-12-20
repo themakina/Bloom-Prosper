@@ -95,7 +95,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     // Einmal je Bild. Marken des letzten Bildes gelten weiter, damit die
     // Reihenfolge von Markieren und Zeichnen keine Rolle spielt.
     void BeginFaces(){  // ↳ Definiert die Aktion BeginFaces
-        faces.Clear();clipped.Clear();briefs.Clear();ToastShown=false;  // ↳ Leert faces
+        faces.Clear();clipped.Clear();briefs.Clear();inked.Clear();ToastShown=false;  // ↳ Leert faces, gekürzte Texte, Kurzangaben und beschriftete Flächen
         Carry(attendNow,attendLast);Carry(busyNow,busyLast);Carry(freshNow,freshLast);Carry(lockedNow,lockedLast);Carry(openNow,openLast);  // ↳ Ruft Carry auf
     }  // ↳ Ende von BeginFaces
     static void Carry(HashSet<string> now,HashSet<string> last){  // ↳ Definiert die Aktion Carry
@@ -453,8 +453,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     bool WriteSized(Font font,string text,float x,float y,float w,int size,Color c,HorizontalAlignment align,bool toned=false){  // ↳ Definiert WriteSized mit Rückgabetyp bool
         if(!toned)c=TextOn(ScreenRect(new Rect2(x,y,w,0)).GetCenter(),c);  // ↳ Setzt c auf TextOn(ScreenRect(new Rect2(x,y,w,0))…, falls !toned
         if(text.AsSpan().IndexOfAny(PenMarks)>=0){WriteMarked(font,text,x,y,w,size,c,align);return false;}  // ↳ Führt den Zweig aus, wenn text.AsSpan().IndexOfAny(PenMarks)>=0
-        while(size>13&&font.GetStringSize(text,fontSize:size).X>w)size--;  // ↳ Wiederholt den Block, solange size>13&&font.GetStringSize(text…
-        bool cut=size<=13&&text.Length>1&&font.GetStringSize(text,fontSize:size).X>w;  // ↳ Initialisiert cut mit size<=13&&text.Length>1&&font…
+        float width=font.GetStringSize(text,fontSize:size).X;  // ↳ Breite des Texts in der gewünschten Größe.
+        while(size>13&&width>w){size--;width=font.GetStringSize(text,fontSize:size).X;}  // ↳ Verkleinert die Schrift bis 13, solange der Text nicht passt.
+        bool cut=size<=13&&text.Length>1&&width>w;  // ↳ Passt der Text auch in 13 nicht, wird er gekürzt.
         if(cut){  // ↳ Führt den Zweig aus, wenn cut
             if(ScreenRect(new Rect2(x,y-size*.72f,w,size*1.44f)).HasPoint(hoverPoint))clippedAtPointer=text;  // ↳ Setzt clippedAtPointer auf text, falls ScreenRect(new Rect2(x,y-size*.72f,w…
             int lo=0,hi=text.Length;  // ↳ Legt lo, hi vom Typ int an
@@ -466,9 +467,17 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             if(lo>0&&char.IsHighSurrogate(text[lo-1]))lo--;  // ↳ Verringert lo um eins, falls lo>0&&char.IsHighSurrogate(text[lo-1])
             text=text[..lo].TrimEnd()+"…";  // ↳ Setzt text auf text[..lo].TrimEnd()+"…"
         }  // ↳ Ende von Bedingung cut
+        Inked(x,y,w,size,Math.Min(width,w),align);  // ↳ Merkt die beschriftete Fläche für die Sprechblase des Lernwegs (BP-136.07).
         DrawString(font,new(x,y+size*.35f),text,align,w,size,c);  // ↳ Ruft DrawString auf
         return cut;  // ↳ Liefert cut
     }  // ↳ Ende von WriteSized
+    // Beschriftete Flächen dieses Bildes in Bildschirmkoordinaten. Die Sprechblase des Lernwegs meidet sie (BP-136.07).
+    // Die Liste behält ihre Größe von Bild zu Bild, so entsteht im Leerlauf keine neue Zuweisung.
+    readonly List<Rect2> inked=[];  // ↳ Wird in BeginFaces und vor großen Fenstern geleert.
+    void Inked(float x,float y,float w,int size,float width,HorizontalAlignment align){  // ↳ Merkt eine gezeichnete Zeile.
+        float left=Math.Max(x,align==HorizontalAlignment.Center?x+(w-width)*.5f:align==HorizontalAlignment.Right?x+w-width:x);  // ↳ Linker Rand der Schrift je nach Ausrichtung.
+        inked.Add(ScreenRect(new Rect2(left,y-size*.5f,width,size*1.1f)));  // ↳ Höhe von Ober- bis Unterlänge um die Mittellinie y.
+    }  // ↳ Ende von Inked
     void WriteMarked(Font font,string text,float x,float y,float w,int size,Color c,HorizontalAlignment align){  // ↳ Definiert die Aktion WriteMarked
         float Measure(int s){  // ↳ Definiert die lokale Funktion Measure
             float total=0;int from=0;  // ↳ Initialisiert total mit 0
@@ -483,6 +492,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         float width=Measure(size);  // ↳ Initialisiert width mit Measure(size)
         while(size>13&&width>w){size--;width=Measure(size);}  // ↳ Wiederholt den Block, solange size>13&&width>w
         float px=Math.Max(x,align==HorizontalAlignment.Center?x+(w-width)*.5f:align==HorizontalAlignment.Right?x+w-width:x);  // ↳ Initialisiert px mit den größeren Wert aus (x,align==HorizontalAlignment.Center?x+…
+        Inked(x,y,w,size,Math.Min(width,w),align);  // ↳ Merkt die beschriftete Fläche wie bei Texten ohne Federzeichen.
         int start=0;  // ↳ Initialisiert start mit 0
         for(int i=0;i<=text.Length;i++){  // ↳ Wiederholt den Schritt, solange i<=text.Length
             if(i<text.Length&&!PenMarks.Contains(text[i]))continue;  // ↳ Wechselt zum nächsten Durchlauf, falls i<text.Length&&!PenMarks.Contains(text[i…
