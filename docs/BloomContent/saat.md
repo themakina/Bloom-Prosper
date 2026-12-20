@@ -566,3 +566,25 @@ saat.aubergine · Saatportion · Katalogisiert · Datenstruktur vollständig · 
 **Siehe auch** [Aubergine](flora.md#fl-008) · [Aubergine](ware.md#ware.aubergine)
 
 **Belege** [spiel](Quellen.md#spiel) · PlantBook · aubergine
+
+<a id="saat.leek"></a>
+## Lauch · Saatgut
+
+saat.leek · Saatportion · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+7,80 € je Portion. Wintergemüse. Lauch steht bis in den Winter im Beet und verträgt Frost. Nicht nach Zwiebel, Knoblauch oder Schnittlauch, alle sind Amaryllisgewächse.
+
+**Siehe auch** [Lauch](flora.md#fl-113) · [Lauch](ware.md#ware.leek)
+
+**Belege** [spiel](Quellen.md#spiel) · PlantBook · leek
+
+<a id="saat.parsnip"></a>
+## Pastinake · Saatgut
+
+saat.parsnip · Saatportion · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+6,60 € je Portion. Wintergemüse mit langer Pfahlwurzel. Verträgt Frost und lagert gut. Nicht nach Möhre, Sellerie, Petersilie oder Fenchel, alle sind Doldenblütler.
+
+**Siehe auch** [Pastinake](flora.md#fl-144) · [Pastinake](ware.md#ware.parsnip)
+
+**Belege** [spiel](Quellen.md#spiel) · PlantBook · parsnip

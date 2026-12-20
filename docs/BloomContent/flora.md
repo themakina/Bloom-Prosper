@@ -1067,13 +1067,13 @@ Galium verum · Rubiaceae
 <a id="fl-113"></a>
 ## Lauch
 
-FL-113 · Art · Katalogisiert
+FL-113 · Art · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
 
-Allium ampeloprasum · Amaryllidaceae · Porree
+Allium ampeloprasum · Amaryllidaceae · Porree · Wintergemüse. Lauch steht bis in den Winter im Beet und verträgt Frost. Nicht nach Zwiebel, Knoblauch oder Schnittlauch, alle sind Amaryllisgewächse.
 
-**Siehe auch** [Blaugrüner Winter](sort.md#sort.blaugruenerwinter)
+**Siehe auch** [Lauch](ware.md#ware.leek) · [Lauch · Saatgut](saat.md#saat.leek) · [Blaugrüner Winter](sort.md#sort.blaugruenerwinter)
 
-**Belege** [flora:auftrag](Quellen.md#flora-auftrag)
+**Belege** [flora:auftrag](Quellen.md#flora-auftrag) · [flora:obi2191116308901](Quellen.md#flora-obi2191116308901) · PlantBook · leek
 
 <a id="fl-114"></a>
 ## Lavendel
@@ -1356,13 +1356,13 @@ Capsicum annuum · Solanaceae · Gemüsepaprika,Spanischer Pfeffer · Im Garten 
 <a id="fl-144"></a>
 ## Pastinake
 
-FL-144 · Art · Katalogisiert
+FL-144 · Art · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
 
-Pastinaca sativa · Apiaceae
+Pastinaca sativa · Apiaceae · Wintergemüse mit langer Pfahlwurzel. Verträgt Frost und lagert gut. Nicht nach Möhre, Sellerie, Petersilie oder Fenchel, alle sind Doldenblütler.
 
-**Siehe auch** [Halblange Weiße](sort.md#sort.halblangeweisse)
+**Siehe auch** [Pastinake](ware.md#ware.parsnip) · [Pastinake · Saatgut](saat.md#saat.parsnip) · [Halblange Weiße](sort.md#sort.halblangeweisse)
 
-**Belege** [flora:auftrag](Quellen.md#flora-auftrag)
+**Belege** [flora:auftrag](Quellen.md#flora-auftrag) · [flora:obi2191116311109](Quellen.md#flora-obi2191116311109) · PlantBook · parsnip
 
 <a id="fl-145"></a>
 ## Petersilie

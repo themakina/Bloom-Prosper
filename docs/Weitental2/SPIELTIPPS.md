@@ -626,6 +626,8 @@ Im Beet kannst du 30 Kulturen anbauen. **Saatgut → Pflanzenbuch → Im Spiel**
 
 > **In Entwicklung auf main** · Paprika, Cayenne-Chili und die Aubergine kommen als Beetkulturen hinzu, dann sind es 33. Alle drei wachsen nur im Sommer gut und sind frostempfindlich wie die Tomate. Nach Tomate, Kartoffel oder einander bringt der Fruchtwechsel keinen Vorteil. In der Einkochküche wird aus zwei Paprika ein Glas Paprikagewürz, aus zwei Schoten ein Glas Chiliflocken und aus zwei Auberginen ein Glas eingelegte Auberginen. Frische Auberginen nimmt das Gasthaus, roh isst sie niemand. [Paprika, Chili und Peperoni im Pflanzenbuch](BOTANIK.md#arten-kulturformen-und-sorten)
 
+> **In Entwicklung auf main** · Lauch und Pastinake kommen als Wintergemüse hinzu, dann sind es 35 Beetkulturen. Beide vertragen Frost wie Grünkohl, ihre Saison sind Herbst und Winter. Lauch bringt nach Zwiebel, Knoblauch oder Schnittlauch keinen Vorteil im Fruchtwechsel, die Pastinake nicht nach Möhre, Sellerie, Petersilie oder Fenchel. Nacheinander angebaut wechseln sie sich gut ab. Das Gasthaus nimmt beide frisch ab, Lauch hält 14 Tage und Pastinake 21 Tage.
+
 ### Reichen die Äpfel für Mus und Saft?
 
 Du hast vier freie Äpfel derselben Güte. Für Mus brauchst du zwei, für Saft vier. Welches Rezept möchtest du zuerst kochen?

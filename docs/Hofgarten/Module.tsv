@@ -620,6 +620,7 @@ native/TalTests/WaterTests.cs	Kerntest	BP-042	3	–
 native/TalTests/WayTests.cs	Kerntest	BP-022	4	–
 native/TalTests/WellSupplyTests.cs	Kerntest	BP-089 BP-042 BP-066	3	–
 native/TalTests/WetTests.cs	Kerntest	BP-103 BP-042 BP-032 BP-066 BP-091	19	–
+native/TalTests/WinterVegTests.cs	Kerntest	BP-035 BP-036 BP-032 BP-070 BP-103	16	–
 native/TalTests/WorkforceTests.cs	Kerntest	BP-025 BP-024 BP-064 BP-115 BP-071 BP-039 BP-030 BP-021	74	–
 native/TalTests/WorkshopTests.cs	Kerntest	BP-070 BP-065 BP-068 BP-071	14	–
 native/TalTests/WorldActionTests.cs	Kerntest	BP-134 BP-024 BP-021	16	–

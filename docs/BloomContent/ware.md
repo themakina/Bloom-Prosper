@@ -743,6 +743,28 @@ ware.auberjar · Küchenware · Katalogisiert · Datenstruktur vollständig · S
 
 **Belege** [spiel](Quellen.md#spiel) · Waren · auberjar
 
+<a id="ware.leek"></a>
+## Lauch
+
+ware.leek · Frischware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+12,90 € Grundpreis. Wintergemüse. Lauch steht bis in den Winter im Beet und verträgt Frost. Nicht nach Zwiebel, Knoblauch oder Schnittlauch, alle sind Amaryllisgewächse.
+
+**Siehe auch** [Lauch](flora.md#fl-113) · [Emil](firma.md#firma.inn) · [Lauch · Saatgut](saat.md#saat.leek)
+
+**Belege** [spiel](Quellen.md#spiel) · Waren · leek
+
+<a id="ware.parsnip"></a>
+## Pastinake
+
+ware.parsnip · Frischware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+11,20 € Grundpreis. Wintergemüse mit langer Pfahlwurzel. Verträgt Frost und lagert gut. Nicht nach Möhre, Sellerie, Petersilie oder Fenchel, alle sind Doldenblütler.
+
+**Siehe auch** [Pastinake](flora.md#fl-144) · [Emil](firma.md#firma.inn) · [Pastinake · Saatgut](saat.md#saat.parsnip)
+
+**Belege** [spiel](Quellen.md#spiel) · Waren · parsnip
+
 <a id="ware.apfelmus"></a>
 ## Apfelmus
 

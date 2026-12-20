@@ -806,6 +806,11 @@ LOG.update(Auberginekern="Aubergine-Linux", Auberginespiel="Aubergine-Linux")  #
 PROBE_TYPES.update(Auberginekern="Kern", Auberginespiel="Spiel")  # ↳ Trennt Namen, Klima, Fruchtwechsel und Hofküche vom Beetbild.
 EVIDENCE.update(Auberginekern="Art, Suche, Grundsaat, Frostgrenze, Fruchtwechsel, Hofküche, Beetrat, ältere Spielstände und Regalplätze im Linux-Kern", Auberginespiel="Beetdeckung der Aubergine im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang beider Prüfarten.
 
+# BP-035.56: Lauch und Pastinake als Wintergemüse. Kern und Beetdeckung stammen aus demselben vollständigen Linux-Lauf.
+LOG.update(Wintergemuesekern="Wintergemuese-Linux", Wintergemuesespiel="Wintergemuese-Linux")  # ↳ Beide Belege gehören zum Lauf mit Lauch und Pastinake.
+PROBE_TYPES.update(Wintergemuesekern="Kern", Wintergemuesespiel="Spiel")  # ↳ Trennt Namen, Klima, Fruchtwechsel und Handel vom Beetbild.
+EVIDENCE.update(Wintergemuesekern="Arten mit Saatgutbeleg, Suche, Grundsaat, Frostgrenze, Fruchtwechsel, Abnehmer, Beetrat, ältere Spielstände und Regalplätze im Linux-Kern", Wintergemuesespiel="Beetdeckung von Lauch und Pastinake im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang beider Prüfarten.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)
