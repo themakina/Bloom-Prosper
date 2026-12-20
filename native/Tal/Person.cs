@@ -457,9 +457,9 @@ public partial class Person : Node3D  // ↳ Definiert die Klasse Person mit Nod
             }else if(item is "beet" or "kohlrabi"){  // ↳ Ende von Bedingung item is "lavender" or…
                 lot.Dot(item=="beet"?"842943":"a5be64",x,y,z,47,43,47);  // ↳ Ruft lot.Dot auf
                 lot.Dot("598433",x+8,y+53,z+6,25,30,17);  // ↳ Ruft lot.Dot auf
-            }else if(item is "pea" or "bean" or "zucchini" or "cucumber" or "broadbean"){  // ↳ Ende von Bedingung item is "beet" or "kohlrabi"
-                float w=item switch{"zucchini"=>28,"cucumber"=>22,"broadbean"=>15,_=>11};  // ↳ Initialisiert w mit den passenden Fall für item
-                for(int t=-1;t<2;t++)lot.Rod(item switch{"zucchini"=>"367044","cucumber"=>"4d7d3b",_=>"7fa14a"},new(x+t*13,y-8,z-48),new(x+18+t*13,y+54,z+38),w,w*.7f);  // ↳ Wiederholt den Schritt, solange t<2
+            }else if(item is "pea" or "bean" or "zucchini" or "cucumber" or "broadbean" or "chili"){  // ↳ Ende von Bedingung item is "beet" or "kohlrabi"
+                float w=item switch{"zucchini"=>28,"cucumber"=>22,"broadbean"=>15,"chili"=>9,_=>11};  // ↳ Chilischoten sind die schmalsten Stangen im Korb.
+                for(int t=-1;t<2;t++)lot.Rod(item switch{"zucchini"=>"367044","cucumber"=>"4d7d3b","chili"=>"b3201b",_=>"7fa14a"},new(x+t*13,y-8,z-48),new(x+18+t*13,y+54,z+38),w,w*(item=="chili"?.35f:.7f));  // ↳ Rote Chilis laufen spitz zu, die übrigen Hülsen und Früchte nur leicht.
             }else if(item is "chard" or "basil" or "chive" or "spinach" or "kale" or "lambslettuce" or "parsley" or "mint"){  // ↳ Ende von Bedingung item is "pea" or "bean" or…
                 for(int t=-2;t<=2;t++){  // ↳ Wiederholt den Schritt, solange t<=2
                     lot.Rod(item=="chard"?"dc7854":"93ae4e",new(x,y,z),new(x+t*16,y+78,z+t*8),6,4);  // ↳ Ruft lot.Rod auf
@@ -471,9 +471,9 @@ public partial class Person : Node3D  // ↳ Definiert die Klasse Person mit Nod
             }else{  // ↳ Ende von Bedingung item=="carrot"
                 string colour=item switch{"tomato"=>"c4432d","lettuce"=>"8eb252",  // ↳ Initialisiert colour mit den passenden Fall für item
                     "berry"=>"b3242b","pumpkin"=>"d47824","watermelon"=>"3d6b35","potato"=>"b8955e",  // ↳ Für "berry" gilt "b3242b"
-                    "onion"=>"c79a52","garlic"=>"ece4d2","celery"=>"c9c29a","fennel"=>"dde5c0","broccoli"=>"3f6e3a",_=>"bf3d5a"};  // ↳ Für "onion" gilt "c79a52"
+                    "onion"=>"c79a52","garlic"=>"ece4d2","celery"=>"c9c29a","fennel"=>"dde5c0","broccoli"=>"3f6e3a","paprika"=>"c8321e",_=>"bf3d5a"};  // ↳ Gemüsepaprika liegt reif und rot im Korb.
                 float r=item switch{"pumpkin"=>56,"watermelon"=>58,"lettuce"=>49,"broccoli"=>40,"celery"=>40,"fennel"=>38,  // ↳ Initialisiert r mit den passenden Fall für item
-                    "tomato"=>37,"onion"=>27,"potato"=>26,"berry"=>23,"garlic"=>22,_=>28};  // ↳ Für "tomato" gilt 37
+                    "tomato"=>37,"paprika"=>34,"onion"=>27,"potato"=>26,"berry"=>23,"garlic"=>22,_=>28};  // ↳ Die Paprika ist etwas kleiner als eine Fleischtomate.
                 lot.Dot(colour,x,y,z,r,r*.91f,r);  // ↳ Ruft lot.Dot auf
                 lot.Dot("5e863c",x+6,y+r*.87f,z,21,item=="radish"?33:7,13);  // ↳ Ruft lot.Dot auf
             }  // ↳ Ende von Alternativzweig
