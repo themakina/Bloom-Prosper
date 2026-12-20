@@ -974,3 +974,9 @@ faltschatten|TalCore/Microclimate.cs|TalTests/HabitatTests.cs|Faltschatten|OK FA
 mastboee|TalCore/Airflow.cs|TalTests/HabitatTests.cs|Mastboee|OK MASTWIND ·|MastByCorner
 boeenmoment|TalCore/ChairFinish.cs|TalTests/ChairFinishTests.cs|Boeenmoment|OK SCHIRMLAST ·|WindPressure
 schirmgriff|Tal/Planner.cs|Tal/ChairChecks.cs|Schirmgriff|OK KLAPPSCHIRM 3D ·|GardenParasolChecks
+futterautomat|TalCore/CoopGear.cs|TalTests/CoopGearTests.cs|Stallkern|OK Futterautomat ·|Feeder
+tanktraenke|TalCore/CoopGear.cs|TalTests/CoopGearTests.cs|Stallkern|OK Tanktränke ·|Drinker
+einstreu|TalCore/CoopGear.cs|TalTests/CoopGearTests.cs|Stallkern|OK Einstreu ·|Litter
+brutnest|TalCore/CoopGear.cs|TalTests/CoopGearTests.cs|Stallkern|OK Brutnest ·|Nest
+stallausstattung|TalCore/CoopGear.cs|TalTests/CoopGearTests.cs|Stallkern|OK Stallausstattung ·|Tampered
+stallpflege|Tal/CoopGearWindow.cs|Tal/CoopGearChecks.cs|Stallspiel|OK STALLPFLEGE ·|CoopGearChecks

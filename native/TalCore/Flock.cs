@@ -83,14 +83,11 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     // BP-050.04, 051.02, 053.01, 053.03 · Der Schlüssel wählt die Ausstattung, etwa Poultry(stall, "feed", "+1000").
     public Result Poultry(int siteId, string action, string key)  // ↳ Definiert Poultry mit Rückgabetyp Result
     {  // ↳ Beginn von Poultry
-        if (Player.Jobs.Count != 0) return No("Erst die laufende Arbeit abschließen.");  // ↳ Meldet die Ablehnung „Erst die laufende Arbeit abschließen.“, falls Player.Jobs.Count != 0
-        if (By(siteId) is not { Kind: "coop", Owner: 0 } site) return No("Wähle einen eigenen Hühnerstall.");  // ↳ Meldet die Ablehnung „Wähle einen eigenen Hühnerstall.“, falls By(siteId) is not { Kind: "coop", Owner:…
-        var job = new TaskOrder("hen_" + action, site.Door, site.Id, key);  // ↳ Initialisiert job mit ein neues Objekt vom Typ TaskOrder
-        var flock = S.Flocks.Find(f => f.Id == site.Id);  // ↳ Initialisiert flock mit S.Flocks.Find(f => f.Id == site.Id)
-        if (flock == null || !MatchesCoop(job, flock)) return No("Ungültiger Stallauftrag.");  // ↳ Meldet die Ablehnung „Ungültiger Stallauftrag.“, falls flock == null || !MatchesCoop(job, flock…
-        var preview = CheckPoultry(job, flock, true);  // ↳ Initialisiert preview mit CheckPoultry(job, flock, true)
+        var preview = PoultryCheck(siteId, action, key);  // ↳ Dieselbe Prüfung, die das Stallfenster an seinen Schaltflächen zeigt
         if (!preview.Ok) return preview;  // ↳ Liefert preview, falls !preview.Ok
-        if (StaffClaim(job.Tool, site, Player.Jobs) is { } claim) return No(claim);  // ↳ Ruft No mit claim auf, falls StaffClaim(job.Tool, site, Player.Jobs)…
+        var site = By(siteId)!;  // ↳ PoultryCheck hat den eigenen Stall bereits gefunden
+        var job = new TaskOrder("hen_" + action, site.Door, site.Id, key);  // ↳ Initialisiert job mit ein neues Objekt vom Typ TaskOrder
+        var flock = S.Flocks.Find(f => f.Id == site.Id)!;  // ↳ PoultryCheck hat auch die Herde bereits gefunden
         bool fill = job.Tool == "hen_water" && S.Water.Well > 0 && S.Water.Can < CanWanted(job, flock);  // ↳ Zuerst zum Brunnen, wenn die Kanne für Rinne oder Tank nicht reicht
         var start = Player.Next ?? Player.At;  // ↳ Initialisiert start mit Player.Next oder ersatzweise Player.At
         if (Map.Find(fill ? Well.Door : start, site.Door) == null || fill && Map.Find(start, Well.Door) == null)  // ↳ Meldet die Ablehnung „Kein Zugang zu Stall oder Brunnen.“, falls Map.Find(fill ? Well.Door : start, site…
@@ -99,6 +96,19 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         Player.Jobs.Add(job);  // ↳ Ergänzt job in Player.Jobs
         return Yes((key == "" || job.Tool == "hen_give" ? Label(job.Tool) : GearLabel(job)) + " vorgemerkt");  // ↳ Nennt bei Ausstattung den genauen Gang
     }  // ↳ Ende von Poultry
+
+    // Prüft einen Stallgang, ohne ihn vorzumerken. Das Stallfenster nennt damit an jeder Schaltfläche den Grund einer Sperre.
+    public Result PoultryCheck(int siteId, string action, string key)  // ↳ Definiert PoultryCheck mit Rückgabetyp Result
+    {  // ↳ Beginn von PoultryCheck
+        if (Player.Jobs.Count != 0) return No("Erst die laufende Arbeit abschließen.");  // ↳ Meldet die Ablehnung „Erst die laufende Arbeit abschließen.“, falls Player.Jobs.Count != 0
+        if (By(siteId) is not { Kind: "coop", Owner: 0 } site) return No("Wähle einen eigenen Hühnerstall.");  // ↳ Meldet die Ablehnung „Wähle einen eigenen Hühnerstall.“, falls By(siteId) is not { Kind: "coop", Owner:…
+        var job = new TaskOrder("hen_" + action, site.Door, site.Id, key);  // ↳ Initialisiert job mit ein neues Objekt vom Typ TaskOrder
+        var flock = S.Flocks.Find(f => f.Id == site.Id);  // ↳ Initialisiert flock mit S.Flocks.Find(f => f.Id == site.Id)
+        if (flock == null || !MatchesCoop(job, flock)) return No("Ungültiger Stallauftrag.");  // ↳ Meldet die Ablehnung „Ungültiger Stallauftrag.“, falls flock == null || !MatchesCoop(job, flock…
+        var preview = CheckPoultry(job, flock, true);  // ↳ Rechnet wie beim Vormerken mit einem Gang zum Brunnen
+        if (!preview.Ok) return preview;  // ↳ Liefert preview, falls !preview.Ok
+        return StaffClaim(job.Tool, site, Player.Jobs) is { } claim ? No(claim) : preview;  // ↳ Was das Personal hier schon erledigt, bleibt beim Personal
+    }  // ↳ Ende von PoultryCheck
 
     static bool MatchesCoop(TaskOrder job, Flock flock)  // ↳ Definiert MatchesCoop mit Rückgabetyp bool
     {  // ↳ Beginn von MatchesCoop

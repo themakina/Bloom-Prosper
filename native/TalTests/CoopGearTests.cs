@@ -72,7 +72,7 @@ public static class CoopGearTests  // ↳ Definiert die Klasse CoopGearTests
         Ok(v.Game.Buy("wheat", 4));  // ↳ Vier Packungen zu je 750 g
         string message = Work(v, id, "feed", "+1000");  // ↳ Füllt ein Kilogramm ein
         Check(f.Feeder is { Bin: 250, Sack: 500 } && f.Feed == 1 && v.F.Items["wheat"] == 2 &&  // ↳ 750 g rutschen in den Trog, 500 g bleiben im Anbruch
-            message == "1 kg im Futterautomaten   ·   2 Packungen aus dem Lager   ·   eine Portion im Trog", "Füllung · " + message);  // ↳ Prüft die Meldung
+            message == "1 kg im Futterautomaten   ·   2 Portionen aus dem Lager   ·   eine Portion im Trog", "Füllung · " + message);  // ↳ Prüft die Meldung
         message = Work(v, id, "feed", "-200");  // ↳ Entnimmt 200 g
         Check(f.Feeder is { Bin: 50, Sack: 700 } && f.Feed == 1 && f.Feeder.Bin + f.Feed * Flock.PortionGrams == 800 &&  // ↳ Behälter und Fressrinne ergeben 800 g
             message == "200 g aus dem Futterautomaten entnommen   ·   Anbruch 700 g", "Entnahme · " + message);  // ↳ Prüft die Meldung

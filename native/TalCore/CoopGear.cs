@@ -165,7 +165,7 @@ public sealed partial class Valley  // ↳ Ergänzt Valley um die Stallausstattu
                 feeder.Bin += grams;  // ↳ Der Behälter nimmt die ganze Füllung auf
                 int before = f.Feed;  // ↳ Merkt den Trog vor dem Nachrutschen
                 RefillTrough(f);  // ↳ Was im Trog fehlt, rutscht sofort nach
-                string source = packs switch { 0 => "aus dem Anbruch", 1 => "eine Packung aus dem Lager", _ => $"{packs} Packungen aus dem Lager" };  // ↳ Nennt die Herkunft der Füllung
+                string source = packs switch { 0 => "aus dem Anbruch", 1 => "eine Portion aus dem Lager", _ => $"{packs} Portionen aus dem Lager" };  // ↳ Nennt die Herkunft der Füllung
                 string trough = (f.Feed - before) switch { 0 => "", 1 => "   ·   eine Portion im Trog", int n => $"   ·   {n} Portionen im Trog" };  // ↳ Nennt, was schon in den Trog gerutscht ist
                 return Yes($"{ShowGrams(grams)} im Futterautomaten   ·   {source}{trough}");  // ↳ Meldet Füllung, Herkunft und Trog
             case ("hen_water", _):  // ↳ Tank mit der Gießkanne füllen
