@@ -670,7 +670,7 @@ Was im Automaten, im Tank und in der Einstreu liegt, geht beim Abbau des Stalls 
 
 ## Schafe und Ziegen halten
 
-> **In Entwicklung auf main** · Offenstall, Schafe und Ziegen fehlen im Windows-Paket noch.
+> **In Entwicklung nach Windows 1.4.0.0** · Offenstall, Schafe und Ziegen fehlen im Windows-Paket noch.
 >
 > 1. Wähle **K → Offenstall · 148,00 €**, setze den Stall auf ein freies Stück Wiese und bestätige mit **Platzieren**. Das Fenster des Offenstalls öffnet sich. Später erreichst du es mit einem Klick auf den Stall oder im Rechtsklickmenü mit **Tiere versorgen**.
 > 2. Wähle **Schaf kaufen · 95,00 €** oder **Ziege kaufen · 120,00 €**. Deine Figur geht zum Stall und bezahlt erst dort. Ein Stall hat Platz für vier Tiere.
