@@ -274,6 +274,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende von CoverPage
 
     void PartsOffers(){  // ↳ Definiert die Aktion PartsOffers
+        PotWarning="";  // ↳ Ein Wechsel des Angebots löscht den bisherigen Verlusthinweis.
+        bool current=false;  // ↳ Die Auswahl muss noch unter den gerade angezeigten, gültigen Angeboten sein.
         var available=S.Sites.Where(Valley.Recoverable).OrderBy(b=>b.Id).ToArray();  // ↳ Initialisiert available mit ein Array aus S.Sites.Where(Valley.Recoverable).OrderBy…
         T("Bauteile im Dorf verkaufen",546,208,875,26,Ink,false,true);  // ↳ Zeichnet den Text „Bauteile im Dorf verkaufen“
         Hint("Ein Verkauf baut das Objekt sofort ab. Der Haushalt bezahlt aus seinem Einkaufsbudget. Bepflanzte Beete und belegte Räume sind geschützt.",546,251,843,Fade,17,23);  // ↳ Ruft Hint auf
@@ -283,6 +285,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         int y=359;  // ↳ Initialisiert y mit 359
         foreach(var b in available.Skip(5*partsPage).Take(5)){  // ↳ Verarbeitet jedes b aus available.Skip(5*partsPage).Take(5)
             var offer=V.Buyback(b.Id);  // ↳ Initialisiert offer mit V.Buyback(b.Id)
+            if(offer.Ok&&chosenOffer==offer)current=true;  // ↳ Vergleicht Preis, Kasse, Käufer und jede betroffene Restmenge.
             T(b.Spec.Name+"  № "+b.Id,546,y+22,243,18,Ink);  // ↳ Ruft T auf
             Button(797,y,138,41,"Ansehen",()=>App.Inspect(b.Id,true),size:16,control:"Aufbau "+b.Id);  // ↳ Bietet „Ansehen“ als Aktion an
             if(!offer.Ok)Hint(offer.Reason,950,y+10,455,Rust,16,19);  // ↳ Ruft Hint auf, falls !offer.Ok
@@ -291,6 +294,13 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             y+=54;  // ↳ Ergänzt y um 54
         }  // ↳ Ende von Schleife über available.Skip(5*partsPage)…
         if(chosenOffer is not {} choice)return;  // ↳ Beendet den Aufruf, falls chosenOffer is not {} choice
+        if(!current){  // ↳ Keine veraltete Zahlung oder Verlustmenge zur Bestätigung anbieten.
+            chosenOffer=null;T("Das Angebot hat sich geändert. Bitte erneut auswählen.",546,663,862,18,Rust);return;  // ↳ Das neue Angebot erfordert eine eigene Entscheidung.
+        }  // ↳ Eine aktuelle Auswahl ist weiterhin unverbindlich.
+        if(choice.Loss is {} loss){  // ↳ Dieselbe Folge wie beim Abbau auf der Küchenkarte.
+            PotWarning=loss.Warning;  // ↳ Den Verlust niemals in den Verkaufserlös einrechnen.
+            T($"{PotWarning} · {loss.Yield}",546,636,862,17,Rust);  // ↳ Auch bei fünf Angeboten noch oberhalb der Kassenwerte sichtbar.
+        }  // ↳ Andere Aufbauten behalten ihre unveränderte Ansicht.
         T($"{choice.Asset!.Spec.Name}  № {choice.Site} entfernen    ·    Kasse danach {Euro.Show(choice.Cash+choice.Price)}",546,663,862,20,Rust);  // ↳ Ruft T auf
         if(V.Restructuring(choice) is {} after){  // ↳ Auch bei der Rücknahme die Abendwirkung des wirklichen Gebots prüfen.
             string effect=after.Shortfall>0?$"Weiter fehlen {Euro.Show(after.Shortfall)}":after.NewDeadline is int due?$"Nächste Frist · Tag {due}":"Kredit getilgt";  // ↳ Eine zu geringe Zahlung darf keine Rettung versprechen.
@@ -299,7 +309,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Button(546,709,328,52,"Abbauen und verkaufen",()=>{  // ↳ Bietet „Abbauen und verkaufen“ als Aktion an
             if(App.Act(V.SellParts(choice),true))FinanceSection(FinanceView.Sell);  // ↳ Ruft FinanceSection mit FinanceView.Sell auf, falls App.Act(V.SellParts(choice),true)
             else chosenOffer=null;  // ↳ Führt den Alternativzweig aus
-        },true);  // ↳ Ende von anonyme Funktion
+        },true,advice:choice.Loss?.Details);  // ↳ Rezept, Güte und Milliliter vor dem Verkaufen nachlesen.
         Button(895,709,182,52,"Behalten",()=>chosenOffer=null);  // ↳ Bietet „Behalten“ als Aktion an
     }  // ↳ Ende von PartsOffers
 }  // ↳ Ende von Hud

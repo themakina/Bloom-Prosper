@@ -446,12 +446,16 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(b.Grows&&F.Find(id)!.Crop!="")return No("Ernte zuerst die Pflanzen.");  // ↳ Meldet die Ablehnung „Ernte zuerst die Pflanzen.“, falls b.Grows&&F.Find(id)!.Crop!=""
         if(b.Kind=="pump"&&S.Water.Reserve>0)return No("Verbrauche das Wasser oder leere die Tonne an der Station.");  // ↳ Meldet die Ablehnung „Verbrauche das Wasser oder leere die Tonne an der Station.“, falls b.Kind=="pump"&&S.Water.Reserve>0
         if(b.Kind=="apple"&&Fruit(b.Id)!.Fruit!=0)return No($"Erst die {FruitOf(b.Cultivar).Plural} abpflücken.");  // ↳ Ruft No auf, falls b.Kind=="apple"&&Fruit(b.Id)!.Fruit!=0
+        if(b.Kind=="apple"&&Fruit(b.Id)!.Ground>0)return No("Wähle zuerst „Fallobst auflesen“. Die Kiste bleibt nach dem Abbau erhalten.");  // ↳ Beim Entfernen des Baums würde auch das darunter liegende Obst verschwinden.
         if(StaffSiteBlock(id) is {} reason)return No(reason);  // ↳ Schützt die zugeteilte Arbeit auch beim Abbau.
         return Yes(b.Spec.Name);  // ↳ Ruft Yes mit b.Spec.Name auf
     }  // ↳ Ende von CanRemoveSite
-    public Result Dismantle(int id){  // ↳ Definiert Dismantle mit Rückgabetyp Result
+    public Result Dismantle(int id)=>Dismantle(id,null);  // ↳ Der gewöhnliche Abbau gibt keine Topfreste zum Wegwerfen frei.
+    public Result Dismantle(int id,PotLoss? accepted){  // ↳ Nur eine noch passende Bestätigung darf den Rest dieser Küche verwerfen.
         var check=CanRemoveSite(id);  // ↳ Initialisiert check mit CanRemoveSite(id)
-        if(!check.Ok)return check;  // ↳ Liefert check, falls !check.Ok
+        if(!check.Ok)return check;  // ↳ Laufende Arbeiten und wartende Gläser bleiben in beiden Fällen geschützt.
+        if((accepted!=null||By(id)?.Kind=="kitchen")&&KitchenLoss(id)!=accepted)  // ↳ Noch vor der ersten Änderung am Hof alle angezeigten Mengen erneut vergleichen.
+            return No("Topfreste vor dem Abbau erneut prüfen und bestätigen.");  // ↳ Auch nach einer vollständigen Entnahme gilt eine frühere Warnung nicht mehr.
         var b=By(id)!;  // ↳ Initialisiert b mit By(id)!
         foreach(var group in S.Zones)group.Beds.Remove(id);  // ↳ Verarbeitet jedes group aus S.Zones
         S.Zones.RemoveAll(group=>group.Beds.Count==0);  // ↳ Ruft S.Zones.RemoveAll auf

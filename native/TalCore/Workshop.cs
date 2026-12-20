@@ -21,10 +21,22 @@ public sealed class Workshop  // ↳ Definiert die Klasse Workshop
 // Rest einer Sorte im Topf: Rezept, Güte der Rohware und gesparte Milliliter.
 public sealed class PotRest{public string K="";public int Q,Ml;}  // ↳ Wird beim Restglas wieder abgezogen.
 
+public sealed record PotLoss(Site Kitchen,int Ml,int Full,string Contents,string Details)  // ↳ Hält die betroffene Küche und alle Restmengen ohne Verweis auf veränderliche Töpfe fest.
+{  // ↳ Beide Abbauwege zeigen denselben Warenverlust.
+    public string Warning=>$"{Ml} ml Topfrest gehen verloren";  // ↳ Auch eine Teilfüllung hat einen Wert für die nächste Charge.
+    public string Yield=>Full switch{0=>"Noch kein volles Restglas",1=>"Reicht für 1 Restglas",_=>$"Reicht für {Full} Restgläser"};  // ↳ Nur einzeln ausreichende Mengen zählen.
+}  // ↳ Die Vorschau ist kein Teil des Spielstands.
 public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 {  // ↳ Beginn von Valley
     public const int PotWater = 2;  // ↳ Initialisiert PotWater mit 2
     public Workshop? Stove(int id) => S.Workshops.Find(k => k.Id==id);  // ↳ Stove liefert S.Workshops.Find(k => k.Id==id)
+    public PotLoss? KitchenLoss(int id){  // ↳ Vergleicht vor der Freigabe auch bei gleicher Summe die einzelnen Rezepte und Güten.
+        if(By(id) is not {Kind:"kitchen",Owner:0} kitchen||Stove(id)?.Rest is not {Count:>0} rest)return null;  // ↳ Leere Küchen bleiben ohne weitere Bedingung abbaubar.
+        var items=rest.OrderBy(r=>r.K,StringComparer.Ordinal).ThenBy(r=>r.Q).ToArray();  // ↳ Die Reihenfolge der Töpfe selbst spielt keine Rolle.
+        string contents=string.Join("|",items.Select(r=>$"{r.K}:{r.Q}:{r.Ml}"));  // ↳ Interne Schlüssel trennen auch gleich benannte Rezeptvarianten.
+        string details=string.Join(" · ",items.Select(r=>$"{Content.Goods[r.K].Name} {Content.Quality[r.Q]} {r.Ml} ml"));  // ↳ Für die Anzeige gelten die Namen aus der Küche.
+        return new(kitchen,items.Sum(r=>r.Ml),items.Count(r=>r.Ml>=RestNeed(r.K)),contents,details);  // ↳ Keine Mischung zwischen verschiedenen Güten oder Rezepten.
+    }  // ↳ Die Abfrage entnimmt weder Wasser noch Ware.
     public Batch? Pot(int id) => F.Kitchen.Find(k => k.Id==id);  // ↳ Pot liefert F.Kitchen.Find(k => k.Id==id)
 
     public int FreeIngredient(string key,int grade) =>  // ↳ FreeIngredient liefert AvailableStock(key,grade)

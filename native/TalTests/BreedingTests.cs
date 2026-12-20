@@ -1071,6 +1071,61 @@ static class BreedingTests  // ↳ Definiert die Klasse BreedingTests
         Console.WriteLine($"OK ZÜCHTUNG Generationen · 6 Runden auf 4 Beeten, {book.Lines} Linien, {book.Crosses} Kreuzungen, Generation {book.TopGeneration}, Stabilität {start} → {top.Stability} %, {steps} Zwischenstände gespeichert und geladen");  // ↳ Gibt $"OK ZÜCHTUNG Generationen · 6… aus
     }  // ↳ Ende von Generations
 
+    static void EarnedStanding(){  // ↳ BP-038.10 prüft den ersten größeren Auslesepool ohne vorgegebene Auszeichnungen, Anlagen oder Lebenszähler.
+        var v=Valley.Create(61);  // ↳ Das gewöhnliche Startgeld reicht für je eine Portion Buschbohnen und Erbsen.
+        Ok(v.Buy("pea"));Ok(v.Buy("bean"));  // ↳ Die erste Erbsenfamilie bleibt für den Vergleich vor und nach dem Aufstieg reserviert.
+        Check(v.Standing().Points==0&&v.SelectionPool==3,"Neuer Zuchthof ohne Ansehen");  // ↳ Beide Vergleichshöfe beginnen mit derselben Ausgangslage.
+        var start=Reload(v);  // ↳ Der zweite Hof setzt die erste Erbsenfamilie bereits ohne Rangvorteil an.
+        void Mature(Valley farm,Cell[] beds){  // ↳ Wachstum, Pflege, Blüte und Samenreife laufen ausschließlich über reguläre Aufträge und Nächte.
+            for(int night=0;night<14&&!beds.All(at=>farm.SeedReady(Bed(farm,at)));night++){  // ↳ Auch spätreife Linien und die beiden Nächte für die Samen berücksichtigen.
+                foreach(var at in beds){  // ↳ Pflege nach dem tatsächlichen Bedarf jedes Beets.
+                    var tile=Bed(farm,at);  // ↳ Der Standort bleibt auch bei wechselnden Eltern gleich.
+                    if(tile.Ready)continue;  // ↳ Reife Hülsen bleiben bis zur Samenreife an der Pflanze.
+                    if(tile.Weed)Work(farm,farm.Order("weed",at));  // ↳ Konkurrenz durch Wildwuchs mit dem normalen Jätauftrag entfernen.
+                    if(!farm.Game.Wet(tile))Work(farm,farm.Order("water",at));  // ↳ Nur fehlendes Wasser aus der Kanne und dem Brunnen holen.
+                }  // ↳ Ende der täglichen Pflege.
+                foreach(var at in beds.Take(2)){  // ↳ Höchstens die ersten beiden Beete kreuzen, weitere durch Selbstung vermehren.
+                    var mother=Bed(farm,at);  // ↳ Die Blühzeit hängt vom Wuchstempo der jeweiligen Linie ab.
+                    if(farm.InBloom(mother)&&farm.PollenDonors(mother).FirstOrDefault(x=>x.Check.Ok) is {Bed:not null} donor)Work(farm,farm.Cross(at,donor.Bed.Id));  // ↳ Nur verschiedene, gleichzeitig blühende Linien sind zulässig.
+                }  // ↳ Ende der Bestäubung.
+                Ok(farm.Finish());  // ↳ Die Hofchronik wertet den unveränderten Spieltag aus.
+            }  // ↳ Ende der Wachstumsnächte.
+            Check(beds.All(at=>farm.SeedReady(Bed(farm,at))),"Samenreife im Zuchtjahr an Tag "+farm.F.Day);  // ↳ Keine Ernte durch künstliches Vorsetzen der Reife.
+        }  // ↳ Ende der regulären Anzucht.
+        Cell[] places=[new(0,0),new(3,0),new(6,0),new(9,0)];  // ↳ Von einem Startbeet auf bis zu vier gleichzeitig blühende Bestände erweitern.
+        int rounds=0,prior=0;  // ↳ Den tatsächlich beobachteten Sprung über die Schwelle protokollieren.
+        while(v.SelectionPool==3&&rounds<9){  // ↳ Sobald der größere Pool erreicht ist, endet die Zuchtfolge.
+            prior=v.Standing().Points;  // ↳ Die vorherige Wertung liegt noch unter 25 Punkten.
+            var beds=places.Take(rounds==0?1:v.OwnSeed("bean")).ToArray();  // ↳ Nach dem Start ausschließlich aus der eigenen Saat weiterzüchten.
+            var used=new HashSet<int>();  // ↳ Verschiedene Eltern vor einer zweiten Portion derselben Linie bevorzugen.
+            foreach(var at in beds){  // ↳ Nur tatsächlich verfügbare Saatposten verwenden.
+                int line=rounds==0?0:v.SeedLines("bean").Where(l=>l.Seeds>0).OrderBy(l=>used.Contains(l.Id)).ThenByDescending(l=>l.Generation).ThenByDescending(l=>l.Id).First().Id;  // ↳ Jüngere Generationen bilden die nächste Runde.
+                Sow(v,at,"bean",line);used.Add(line);  // ↳ Die Saatgutbank bucht jede ausgesäte Portion selbst ab.
+            }  // ↳ Ende der Aussaat.
+            Mature(v,beds);  // ↳ Der Blühtag der Pflanzen entscheidet über die möglichen Kreuzungen.
+            foreach(var at in beds)Work(v,v.Order("save_seed",at));  // ↳ Eigene Saat anstelle der Frischernte einbringen.
+            foreach(var line in v.SeedLines("bean").Where(l=>l.Name==null&&v.CanName(l).Ok))Ok(v.NameLine(line.Id,"Gartenbohne "+line.Id));  // ↳ Nur stabile, noch unbenannte Hofsorten bekommen einen eigenen Namen.
+            v=Reload(v);rounds++;  // ↳ Ungemeldete Erfolge dürfen beim Laden weder verschwinden noch doppelt zählen.
+            Ok(v.Finish());  // ↳ Die neuen Wertungen werden wie im Spiel am Abend gutgeschrieben.
+        }  // ↳ Ende der mehrjährigen oder früher erfolgreichen Zuchtfolge.
+        var earned=v.Standing();var book=v.BreedingRecord();  // ↳ Den erreichten Rang und die echten Lebenszähler vor dem Laden festhalten.
+        Check(prior<25&&earned.Points>=25&&earned.Rank==2&&v.SelectionPool==4&&book.Crosses>0&&book.Named>0&&book.TopGeneration>=3,"Erarbeitete Auslese · "+earned+" · "+book);  // ↳ Mehrere Generationen, Kreuzungen und eigene Sorten müssen tatsächlich vorliegen.
+        v=Reload(v);  // ↳ Der neu erreichte Rang muss auch im nächsten Spiel erhalten sein.
+        Check(v.Standing()==earned&&v.BreedingRecord()==book&&v.SelectionPool==4,"Verdienter Rang nach Laden");  // ↳ Der Spielstand darf den Rang weder verdoppeln noch zurücksetzen.
+        int Resistance(Valley farm,int count){  // ↳ Die erste Erbsenfamilie der Welt 61 hat einen stärkeren vierten Kandidaten.
+            Cell at=new(0,3);  // ↳ Dasselbe bisher unbestellte Beet und keine Kreuzung mit den Buschbohnen.
+            Ok(farm.SetSelection("pea",Trait.Hardiness));Sow(farm,at,"pea");Mature(farm,[at]);  // ↳ Die Spielerwahl und die Handelssaat sind auf beiden Höfen identisch.
+            Check(farm.SelectionPool==count&&farm.Selecting(Bed(farm,at))==Trait.Hardiness,"Wirksame Auslese unter "+count+" Nachkommen");  // ↳ Ein Einzelertrag ohne Auslese wäre kein Vergleich.
+            Work(farm,farm.Order("save_seed",at));farm=Reload(farm);  // ↳ Das tatsächliche, gespeicherte Ergebnis der Saatgewinnung vergleichen.
+            var line=farm.SeedLines("pea").Single();  // ↳ Die erste Selbstung liefert genau eine gewählte Linie.
+            Check(line.Selected==(int)Trait.Hardiness+1&&line.Seeds==1&&line.Generation==1,"Eine ausgewählte Saatportion der ersten Generation");  // ↳ Der bessere Rang schenkt keine weitere Portion.
+            return line.Score(Trait.Hardiness);  // ↳ Die Erbanlage ist unabhängig von der Pflegegüte.
+        }  // ↳ Ende des Vergleichsanbaus.
+        int first=Resistance(start,3),later=Resistance(v,4);  // ↳ Beide Ergebnisse stammen aus derselben ersten Erbsenfamilie.
+        Check(first==3&&later==4,"Widerstandskraft der Erbsen vor und nach Rangwechsel · "+first+" / "+later);  // ↳ Der vierte Nachkomme verbessert dieses Merkmal nachweisbar.
+        Console.WriteLine($"OK ZUCHTFOLGE · {rounds} Runden Buschbohnen · Generation {book.TopGeneration}, {book.Crosses} Kreuzungen, {book.Named} Hofsorten · Ansehen {prior} auf {earned.Points} · Erbsen aus 3 und 4 Nachkommen, Widerstandskraft {first+1} auf {later+1} von 5 · Laden");  // ↳ Nur nach erfolgreich verglichenen Saatposten melden.
+    }  // ↳ Ende von EarnedStanding.
+
     public static void Run(){  // ↳ Definiert die Aktion Run
         Heredity();  // ↳ Ruft Heredity auf
         StorageLife();  // ↳ Lagerung bis in die zweite Folgekultur mit echter Aussaat verfolgen.
@@ -1093,6 +1148,7 @@ static class BreedingTests  // ↳ Definiert die Klasse BreedingTests
         Discard();  // ↳ Ruft Discard auf
         Varieties();  // ↳ Ruft Varieties auf
         Book();  // ↳ Ruft Book auf
+        EarnedStanding();  // ↳ Erspielt die erste Ausleseschwelle aus der Gründung heraus.
         Generations();  // ↳ Ruft Generations auf
     }  // ↳ Ende von Run
 }  // ↳ Ende von BreedingTests

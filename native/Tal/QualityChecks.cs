@@ -40,6 +40,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(V.S.Water.Total==4.5m&&V.F.Tiles.Single().Soil.Moisture==45,"Automatische Restgabe");  // ↳ Prüft „Automatische Restgabe“
         GD.Print("OK DOSIERUNG · 1.6 + 0,1 · Grenzwert · Entwurf · 2,3 + 2,2 l · Weltauftrag");  // ↳ Gibt "OK DOSIERUNG · 1.6 + 0,1 ·… aus
         Open("");yield return 0;  // ↳ Ruft Open mit "" auf
+        foreach(var frame in KitchenRemovalChecks())yield return frame;  // ↳ Prüft neben dem gewöhnlichen Verkauf die ausdrückliche Verlustfreigabe.
         foreach(var frame in CreditChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus CreditChecks()
         foreach(var frame in InspectionChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus InspectionChecks()
         foreach(var frame in JourneyChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus JourneyChecks()
@@ -337,6 +338,39 @@ public partial class Main  // ↳ Definiert die Klasse Main
         GD.Print("OK PRÜFPLAN · Radieschen · Sammelsperre · Laden · Prüfverlauf · Freigabe · Auslieferung mit Beleg");  // ↳ Gibt "OK PRÜFPLAN · Radieschen ·… aus
         Open("");yield return 0;  // ↳ Ruft Open mit "" auf
     }  // ↳ Ende von InspectionChecks
+    IEnumerable<int> KitchenRemovalChecks(){  // ↳ Verfolgt beide Bedienwege bei großer Schrift bis zur tatsächlichen Entnahme.
+        phase="Abbau der Einkochküche";int previous=Desk.Text;Desk.Text=120;  // ↳ Mengen müssen vor dem letzten Klick lesbar bleiben.
+        var farm=Valley.Create(263);farm.F.Money=500;  // ↳ Der Testhof kann Küche und Trichter bezahlen.
+        Must(farm.Build("kitchen",new(4,3)).Ok&&farm.BuyKitchenTool(Valley.JarFunnel).Ok,"Küche mit Einmachtrichter");  // ↳ Die Ausrüstung ist auch nach dem Abbau Eigentum des Hofs.
+        var stove=farm.S.Workshops.Single();int id=stove.Id;  // ↳ Verwendet die echte Nummer des Aufbaus.
+        stove.Rest=[new(){K="apfelmus",Q=1,Ml=35},new(){K="apfelgelee",Q=2,Ml=216}];  // ↳ Ein Teilrest und genug Gelee für ein weiteres Glas.
+        var save=ValleyStore.Encode(farm);decimal cash=farm.F.Money;  // ↳ Prüft beide Zugänge unabhängig mit demselben gespeicherten Bestand.
+        LoadWorld(ValleyStore.Decode(save));yield return 0;Inspect(id,true);yield return 0;  // ↳ Öffnet die normale Objektkarte.
+        Hit("Abbauen");yield return 0;  // ↳ Die erste Wahl darf nur die Folge anzeigen.
+        Must(Ui.PotWarning=="251 ml Topfrest gehen verloren"&&Ui.ControlTip("Bestätigen").Contains("35 ml")&&  // ↳ Gesamtmenge und die erste Teilfüllung sind sichtbar.
+            Ui.ControlTip("Bestätigen").Contains("216 ml")&&V.KitchenLoss(id)?.Full==1,"Teilrest und volles Restglas getrennt");  // ↳ Auch die zweite Sorte kommt in der Warnung vor.
+        Ui.AuditPremium();Hit("Behalten");yield return 0;  // ↳ Bricht die konkrete Abbauentscheidung ab.
+        Must(!RemovePrompt&&Ui.HasAction("Abbauen")&&V.KitchenLoss(id)?.Ml==251&&V.F.Money==cash,"Behalten ohne Entnahme");  // ↳ Die Küche bleibt über die Karte bedienbar.
+        Hit("Abbauen");yield return 0;Valley.RestOf(V.Stove(id)!,"apfelmus",1)!.Ml=70;  // ↳ Die bereits gezeichnete Bestätigung passt nicht mehr.
+        Hit("Bestätigen");yield return 0;  // ↳ Der alte Klick darf die zusätzliche Menge nicht verwerfen.
+        Must(!RemovePrompt&&Ui.HasAction("Abbauen")&&V.KitchenLoss(id)?.Ml==286&&V.F.Money==cash,"Abweichung vor Klick erfordert neue Wahl");  // ↳ Der Hof hat noch beide Sorten.
+        Hit("Abbauen");yield return 0;Must(Ui.PotWarning=="286 ml Topfrest gehen verloren","Neue Menge vor dem Abbau");  // ↳ Erst die aktuelle Summe freigeben.
+        Hit("Bestätigen");yield return 0;  // ↳ Abbau ohne Bauteilverkauf.
+        Must(V.By(id)==null&&V.Stove(id)==null&&V.F.Money==cash&&V.Packs.Has(Valley.JarFunnel),"Abbau ohne Erlös");  // ↳ Der Trichter bleibt unabhängig vom Standort erhalten.
+        LoadWorld(ValleyStore.Decode(save));yield return 0;  // ↳ Zweiter Weg mit der ursprünglichen Füllung.
+        Open("ledger");yield return 0;Hit("Hofkasse");yield return 0;Hit("Bauteilverkauf");yield return 0;  // ↳ Im Buch zur regulären Angebotsliste gehen.
+        Hit("Restwert "+id);yield return 0;  // ↳ Der angebotene Preis bleibt unverbindlich.
+        Must(Ui.PotWarning=="251 ml Topfrest gehen verloren"&&Ui.ControlTip("Abbauen und verkaufen").Contains("35 ml"),"Verlust vor dem Verkauf");  // ↳ Dasselbe Risiko gilt auch bei Auszahlung.
+        Ui.AuditPremium();Hit("Behalten");yield return 0;  // ↳ Die Ablehnung lässt das Angebot erneut aufrufen.
+        Must(V.KitchenLoss(id)?.Ml==251&&V.F.Money==cash&&!Ui.HasAction("Abbauen und verkaufen"),"Verkauf zurückgenommen");  // ↳ Keine stille Zustimmung.
+        Hit("Restwert "+id);yield return 0;Valley.RestOf(V.Stove(id)!,"apfelmus",1)!.Ml=70;yield return 0;yield return 0;  // ↳ Die neue Menge macht das Angebot vor der Bestätigung ungültig.
+        Must(!Ui.HasAction("Abbauen und verkaufen")&&V.F.Money==cash,"Veraltete Auswahl verworfen");  // ↳ Die unveränderte Summe im Geldbeutel allein genügt nicht.
+        Hit("Restwert "+id);yield return 0;Must(Ui.PotWarning=="286 ml Topfrest gehen verloren","Warnung zum erneuerten Angebot");  // ↳ Erkennt die neue Entscheidung anhand der Gesamtmenge.
+        Hit("Abbauen und verkaufen");yield return 0;  // ↳ Eine ausdrückliche Verkaufsbestätigung genügt.
+        Must(V.F.Money==cash+49.60m&&V.Stove(id)==null&&!Ui.HasAction("Abbauen und verkaufen"),"Einmaliger Verkauf nach Freigabe");  // ↳ Kein zweiter Verkauf über denselben Knopf.
+        Open("");Desk.Text=previous;yield return 0;  // ↳ Folgeproben verwenden wieder ihre bisherige Schriftgröße.
+        GD.Print("OK TOPFVERLUST 3D · Abbau und Bauteilverkauf, 251 und 286 ml, Behalten, neue Freigabe und 49,60 € nur beim Verkauf");  // ↳ Belegt die tatsächlich bedienten Wege.
+    }  // ↳ Ende der gemeinsamen Verlustprüfung.
     IEnumerable<int> CreditChecks(){  // ↳ Definiert CreditChecks mit Rückgabetyp IEnumerable<int>
         phase="Hofkasse";  // ↳ Setzt phase auf "Hofkasse"
         LoadWorld(Valley.Create(263));yield return 0;  // ↳ Ruft LoadWorld mit Valley.Create(263) auf

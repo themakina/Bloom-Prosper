@@ -1183,6 +1183,13 @@ starten“ erlaubt den Abruf fehlender Dateien. Sind sie schon vorhanden,
 wähle „Offline starten“. Mit „Dienst beenden“ stoppst du den vom Spiel
 gestarteten Dienst. Für GPU oder Hybrid brauchst du einen eigenen Server.
 
+Die Einrichtung im Spiel sucht das CPU-Archiv und die Modelldateien in
+%LOCALAPPDATA%\Bloom-Prosper\Lokale-Modelle. Gib diesen Pfad im Explorer
+ein. Hast du den manuellen Starter ohne -Ordner verwendet, liegen die
+Dateien im Ordner Lokale-Modelle neben dem Skript. Kopiere die passende ZIP
+und alle zugehörigen GGUF-Dateien in den Spielordner für Modelle. Lass
+die ZIP gepackt. Wähle dasselbe CPU-Profil und „Offline starten“.
+
 Startet das Spiel den CPU-Dienst selbst, speichert es nach erfolgreicher
 Prüfung die Verbindung. Bei einem bereits laufenden Dienst bleibt dein
 Profil erhalten. Prüfe unter „Verbindung“ Kennung, Port und Freigabe.
@@ -1199,6 +1206,11 @@ entpackten Ordner. Mit dem folgenden Befehl lädt das Skript fehlende Dateien
 von GitHub und Hugging Face und prüft vorhandene Dateien vor dem Start.
 
   .\Start-Modell.ps1 -Herunterladen
+
+Mit -Ordner verwendest du direkt den Modellordner des Spiels. So prüfst
+du dort das kleine CPU-Paket ohne Download und ohne Dienststart.
+
+  .\Start-Modell.ps1 -Profil Klein -Ordner "$env:LOCALAPPDATA\Bloom-Prosper\Lokale-Modelle" -Pruefen
 
 Eine passende Modelldatei bleibt beim Wechsel des CPU-Servers nutzbar. Ohne
 Netz kannst du den vollständigen Ordner Lokale-Modelle vom anderen Rechner

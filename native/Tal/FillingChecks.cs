@@ -86,6 +86,30 @@ public partial class Main  // ↳ Ergänzt die Küchenproben.
         w=V.Stove(stove)!;  // ↳ Nur die geladene Küche auswerten.
         Must(V.F.Kitchen.Count(b=>b.K==jelly&&b.Q==1)==1&&V.Packs.Stored==stock-1&&V.F.Money==money&&w.Rest?.Count==3&&wide.All(k=>Valley.RestOf(w,k,1)?.Ml==7*Valley.FunnelGain(k)),"Nur ein Geleeglas und drei unveränderte Teilreste");  // ↳ Kein Rohwareneinsatz, keine zweite Füllung, kein Verlust benachbarter Reste.
         Godot.GD.Print($"OK TOPFRESTE · {need} ml Gelee vor drei größeren Teilresten, beide Seiten, ein Glas, drei Teilreste nach Laden");  // ↳ Belegt das Zusammenspiel der Obstküche mit dem Trichter.
+
+        LoadWorld(Valley.Create(263));yield return 0;  // ↳ Die folgende Gegenprobe beginnt unabhängig von der Abholung des Restglases.
+        V.F.Money=500;  // ↳ Der Testhof kann beide regulären Ansätze bezahlen.
+        Must(V.Build("kitchen",new(4,3)).Ok&&V.BuyKitchenTool(Valley.JarFunnel).Ok&&V.BuyPacks("pack.klein",2).Ok,"Zwei kleine Gläser und Trichter");  // ↳ Die Küche arbeitet mit dem echten Gebinde.
+        stove=V.S.Workshops.Single().Id;Fresh("pomegranate",4);  // ↳ Zwei gleich große Ansätze derselben Güte.
+        V.Stove(stove)!.Rest=[new(){K=jelly,Q=1,Ml=204}];  // ↳ Der Stand nach zwölf Granatapfelgelees mit je 17 ml Gewinn.
+        foreach(int before in new[]{204,216}){  // ↳ Bei der zweiten Füllung ist der Topf durch die erste bereits voll.
+            LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Die geladene Küche liefert den aktuellen Topfstand.
+            Open("preserves");Selected=stove;yield return 0;  // ↳ Rezeptprüfung über den sichtbaren Herd.
+            for(int page=0;page<(Valley.Library.Recipes.Count+1)/2&&!Ui.HasAction("Rezept prüfen "+jelly);page++){Hit("Apfelrezepte");yield return 0;}  // ↳ Das richtige Obstglas ohne feste Seitennummer finden.
+            var snapshot=ValleyStore.Encode(V);  // ↳ Lesen und Gütewechsel dürfen nichts verbrauchen.
+            Hit("Rezept prüfen "+jelly);yield return 0;Hit("Rezeptgüte 0");yield return 0;  // ↳ Für diese Rohwarengüte fehlt die Zutat.
+            Must(Ui.FunnelPreview==null&&!Ui.HasAction("Rezept ansetzen"),"Sperrgrund statt altem Topfgewinn");  // ↳ Keine alte Zusage für eine andere Güte.
+            Hit("Rezeptgüte 1");yield return 0;  // ↳ Zurück zu den vier beziehungsweise zwei vorhandenen Früchten.
+            string pot=before==204?"Topfrest 204 / 216 ml   ·   +12 ml mit Trichter":"Topfrest 216 / 216 ml   ·   +0 ml (voll)";  // ↳ Die tatsächliche Restkapazität begrenzt den angezeigten Zuwachs.
+            string loss=before==204?"4 ml verschüttet   ·   5 ml zu viel für den Topf":"4 ml verschüttet   ·   17 ml zu viel für den Topf";  // ↳ Unabhängig von den vier verlorenen Millilitern an der Glasöffnung.
+            Must(Ui.FunnelPreview is {} shown&&shown.Pot==pot&&shown.Loss==loss&&Ui.HasAction("Rezept ansetzen"),"Abfüllvorschau bei "+before+" ml");  // ↳ Ein voller Rest sperrt keinen regulären Ansatz.
+            controls+=Ui.AuditPremium();  // ↳ Die Rezeptprüfung bei 120 Prozent Schrift einschließen.
+            Must(snapshot.SequenceEqual(ValleyStore.Encode(V)),"Keine Buchung durch die Vorschau");  // ↳ Auch die Menge im Topf muss unverändert bleiben.
+            stock=V.Packs.Stored;money=V.F.Money;int fruit=V.F.Amount("pomegranate");  // ↳ Einsatz vor der Bestätigung festhalten.
+            Hit("Rezept ansetzen");Drain();yield return 0;  // ↳ Erst jetzt verbraucht die Figur am Herd das Glas und die Früchte.
+            Must(Valley.RestOf(V.Stove(stove)!,jelly,1)?.Ml==216&&V.Packs.Stored==stock-1&&V.F.Money==money-3.10m&&V.F.Amount("pomegranate")==fruit-2,"Genau ein Ansatz mit vollem Rest");  // ↳ Unveränderte Kosten und keine zweite Füllung durch den Überhang.
+        }  // ↳ Ende der beiden Rezeptprüfungen.
+        Godot.GD.Print("OK TOPFVORSCHAU · Granatapfelgelee bei 204 und 216 ml · Zuwachs 12 und 0 ml · Überhang 5 und 17 ml · Gütewechsel, Laden und zwei Ansätze bei 120 % Schrift");  // ↳ Belegt die sichtbare Vorschau mit den tatsächlichen Füllungen.
         Open("");Desk.Text=previous;  // ↳ Schließt die Küche und stellt die Schrift zurück.
         Godot.GD.Print($"OK ABFÜLLEN · Zubehör über die Küche gekauft · Glasheber hebt am vollen Herd ab · Abholung von der Abkühlfläche · Restglas ohne frische Ware · drei Flaschen gebürstet, zwei sauber · Laden · {controls} Bedienflächen bei 120 % Schrift");  // ↳ Nachweiszeile der Spielprobe.
     }  // ↳ Ende von FillingChecks

@@ -574,8 +574,47 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Hit("Verbindung");yield return 0;  // ↳ Manuelle Verbindung weiterhin nutzbar.
         Must(Ui.Endpoint==prior&&Ui.HasAction("Geräteprofil speichern")&&ValleyStore.Encode(V).SequenceEqual(bytes),"Paketvorschau ohne Profil- oder Hofänderung");  // ↳ Rückkehr verändert keine Freigabe.
         GD.Print("OK MODELLSETUP · drei CPU-Profile, Paketwechsel und Abbruch ohne Abruf, lokale Modellkennung und Antwortgrenzen");  // ↳ Trennt den Bediennachweis von einer Windows-Installation.
+        GD.Print("OK MODELLORDNER · Offline-Hinweis, gemeinsamer Zielordner und Startargumente aller drei Profile ohne Netzabruf");  // ↳ Die Argumentprüfung startet weder Windows-Prozesse noch ein Modell.
         GD.Print("OK MODELLHINWEISE · Windows x64, drei CPU-Hinweise, Teildatei und fertige Datei, Fortsetzung und Ablehnung fremder Namen ohne Download");  // ↳ Nur Prüfdaten und Bedienelemente, kein Dienststart.
     }  // ↳ Ende der Einrichtungsprobe.
+    IEnumerable<int> CounselServiceChecks(){  // ↳ Trennt einen gemeldeten Dienstausfall von einer unzulässigen Auswahl.
+        phase="Dienstfehler während der Beetfrage";  // ↳ Erst beim Fragen fällt der bereits bestätigte Dienst aus.
+        LoadWorld(Example());var glass=V.S.Sites.Single(b=>b.Kind=="glass");  // ↳ Dasselbe trockene Beet wie in der Folgeprüfung.
+        Must(V.ConfigureMind("botany",new(Assistance.Analysis,Permission:Authority.Propose)).Ok,"Vorschläge am Beet erlauben");  // ↳ Keine automatische Ausführung.
+        decimal total=V.S.Water.Total;int finished=Ui.GardenFinished;  // ↳ Nur ausdrücklich gestellte Fragen dürfen gezählt werden.
+        AnswerProbe Service(){  // ↳ Jeder Versuch nutzt dasselbe Profil und eine eigene Antwortquelle ohne Zwischenspeicher.
+            var service=new AnswerProbe(System.Environment.CurrentManagedThreadId);  // ↳ Ausführung über die übliche Warteschlange.
+            Ui.UseProbe(service,new MachineLoad(.1,4096,512,.1));return service;  // ↳ Ausreichende Rechenreserve vorgeben.
+        }  // ↳ Es gibt keinen externen Modellaufruf.
+        IEnumerable<int> Ask(){  // ↳ Auf die echte Abholung im Spielbild warten.
+            Hit("Lokalen Rat fragen");yield return 0;  // ↳ Öffnet keinen zweiten Beratungsauftrag.
+            for(int i=0;i<400&&Ui.WaitingForOpinion;i++){OS.DelayMsec(1);yield return 0;}  // ↳ Kein Vorziehen des zehnsekündigen Prüfzeitpunkts.
+            yield return 0;  // ↳ Aktualisierte Bedienelemente prüfen.
+        }  // ↳ Ende der Bedienfolge.
+        Service().Choose("unbekannt");Inspect(glass.Id,false);yield return 0;yield return 0;  // ↳ Erster Dienst antwortet, aber außerhalb der erlaubten Vorschläge.
+        Hit("Pflanzenrat");yield return 0;yield return 0;  // ↳ Zutritt nach bestätigter Modellkennung.
+        foreach(var frame in Ask())yield return frame;  // ↳ Die Auswahlprüfung verwirft die Antwort.
+        Must(Ui.GardenResult is {Kind:ReplyKind.Invalid,Pick:""}&&Ui.Response.Contains("unzulässig"),"Fremde Empfehlung gesperrt · "+Ui.GardenResult?.Kind);  // ↳ Tatsächlichen Ausgang vor einem erneuten Themenwechsel prüfen.
+        Must(Ui.Widget<LineEdit>("bed.question").Visible&&Ui.HasAction("Gießen bestätigen"),"Fehlwahl lässt Frage und Dosierung offen");  // ↳ Der manuelle Weg ist auch im letzten Wartebild verfügbar.
+        Hit("Blätter");yield return 0;  // ↳ Wie in der Eingabeprobe eine neue Frage im selben Fenster stellen.
+        if(!Ui.HasAction("Lokalen Rat fragen"))yield return 0;  // ↳ Die Belegtanzeige des vorigen Bildes auslaufen lassen.
+        Must(Ui.HasAction("Lokalen Rat fragen"),"Nach Fehlwahl erneut fragen");  // ↳ Derselbe Dienstzugang bleibt offen.
+        Service().Answer.SetException(new System.Net.Http.HttpRequestException());  // ↳ Nach erfolgreichem Zugang schlägt der Versand fehl.
+        foreach(var frame in Ask())yield return frame;  // ↳ Kein Auslösen der turnusmäßigen Folgeprüfung.
+        Must(Ui.GardenFinished==finished+2&&Ui.GardenResult is {Action:"botany.bed",Kind:ReplyKind.Error,Times:{Sent:true},Pick:""},"Dienstfehler genau einmal erfasst");  // ↳ Kein zweiter Abschluss beim Schließen.
+        Must(Panel=="nature"&&Ui.MeasuredSite==glass.Id&&!Ui.Widget<LineEdit>("bed.question").Visible&&!Ui.HasAction("Lokalen Rat fragen")&&  // ↳ Dieselbe Stelle ohne bedienbaren Modellrat.
+            Ui.HasAction("Verlauf & Pflege")&&Ui.HasAction("Beet gießen")&&Ui.HasAction("Rat erneut prüfen"),"Manueller Ausweg unmittelbar nach Dienstfehler");  // ↳ Beide Hilfen bleiben erreichbar.
+        Ui.ProbePlant(true);Ui.ProbeBedReady=_=>Task.FromResult(false);  // ↳ Lokale Freigabe allein genügt nicht zum Wiederöffnen.
+        Hit("Rat erneut prüfen");yield return 0;yield return 0;  // ↳ Die erneute Prüfung findet weiterhin kein Modell.
+        Must(!Ui.HasAction("Lokalen Rat fragen")&&Ui.HasAction("Beet gießen"),"Dienst weiter ausgefallen");  // ↳ Keine alte Freigabe verwenden.
+        Ui.ProbeBedReady=null;Service().Choose("site");  // ↳ Der Prüfdienst bestätigt die zurückgekehrte Kennung.
+        Hit("Rat erneut prüfen");yield return 0;yield return 0;  // ↳ Erst die erneute Bestätigung öffnet das Fenster.
+        foreach(var frame in Ask())yield return frame;  // ↳ Frische Empfehlung statt Wiederverwendung eines Fehlers.
+        Must(Ui.GardenFinished==finished+3&&Ui.GardenResult is {Kind:ReplyKind.Local,Pick:"site"}&&Ui.ProposedCare=="site"&&  // ↳ Eine gültige Auswahl lenkt nur die Aufmerksamkeit.
+            Ui.HasAction("Gießen bestätigen")&&!V.Busy&&V.S.Water.Total==total,"Neuer Rat ohne Wasserbuchung");  // ↳ Auch nach dem Fehler bleibt die Bestätigung beim Spieler.
+        Hit("Beetrat schließen");yield return 0;Ui.EndProbe();  // ↳ Die nächste Probe beginnt ohne offene Frage.
+        GD.Print("OK RATDIENST · simulierte Fehlwahl, Dienstfehler, manuelle Pflege und neu bestätigter Zugang ohne Buchung");  // ↳ Kein Nachweis echter Inferenz.
+    }  // ↳ Ende der Prüfung des Dienstfehlers.
     IEnumerable<int> CounselFailureChecks(){  // ↳ Prüft die von der Unkrautaktion verdrängte Gießmöglichkeit nach einem Dienstausfall.
         phase="Pflanzenrat nach Dienstausfall";  // ↳ Alle Prüfungen laufen auf einer eigenen Kopie der trockenen Tomaten.
         LoadWorld(Example());var glass=V.S.Sites.Single(b=>b.Kind=="glass");  // ↳ Das Gießziel ist ein bestehendes eigenes Gewächshaus.
@@ -665,6 +704,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
     IEnumerable<int> RainMorningChecks()  // ↳ Definiert RainMorningChecks mit Rückgabetyp IEnumerable<int>
     {  // ↳ Beginn von RainMorningChecks
         foreach(var frame in AdviceAccessChecks())yield return frame;  // ↳ Offline-Bedienung vor den positiven Beratungsschritten prüfen.
+        foreach(var frame in CounselServiceChecks())yield return frame;  // ↳ Einen Fehler der eigentlichen Modellanfrage vor dem nächsten Prüfintervall erkennen.
         foreach(var frame in CounselFailureChecks())yield return frame;  // ↳ Dienstverlust nach dem Öffnen getrennt von der Erstprüfung untersuchen.
         foreach(var frame in DandelionChecks())yield return frame;  // ↳ Prüft die Wiesenpflanze auf einem eigenen Startstand.
         foreach(var frame in FormChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus FormChecks()

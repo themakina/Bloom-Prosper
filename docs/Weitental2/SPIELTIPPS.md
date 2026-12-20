@@ -726,7 +726,9 @@ Wähle in der Einkochküche unten **Abfüllen**. Dort kaufst du einmal für den 
 
 > **In Entwicklung · Wasser einteilen** · Das Rezept zeigt dir vorab, ob das Wasser für den Trichter reicht. Bei 4,5 Litern können zwei Ansätze kochen. Nur der erste spart einen Rest. Über **Höher** bestimmst du die Reihenfolge im Kochplan. Starte die Ansätze am Herd in dieser Reihenfolge.
 >
-> **Topfreste** · Unter **Abfüllen** stehen volle Gläser zuerst. **Weiter** und **Zurück** blättern durch jeweils drei Reste. Ein kleines Glas Gelee mit 216 ml kannst du schon abfüllen, wenn ein großes Glas Mus mit 245 ml noch zu wenig enthält. Rezept und Güte bleiben getrennt. Die Vorschau nennt die übliche Ersparnis. In einen fast vollen Topf passt nur die noch freie Menge. Verwerte volle Gläser vor dem Abriss der Küche. Alle verbleibenden Reste gehen dabei verloren.
+> **Topfreste** · Unter **Abfüllen** stehen volle Gläser zuerst. **Weiter** und **Zurück** blättern durch jeweils drei Reste. Ein kleines Glas Gelee mit 216 ml kannst du schon abfüllen, wenn ein großes Glas Mus mit 245 ml noch zu wenig enthält. Rezept und Güte bleiben getrennt. Die Vorschau zeigt bei passendem Trichter, wie viel in den Topf passt, wie viel verschüttet wird und was überläuft. Sind schon 204 von 216 ml im Topf, bleiben von 17 ml nur 12 ml übrig.
+>
+> **Küche behalten oder abbauen?** Beim Versetzen bleiben die Topfreste erhalten. Vor dem Abbau und dem Bauteilverkauf siehst du die verlorene Menge und wie viele Gläser sich noch füllen lassen. Wähle **Behalten**, wenn du vor dem Abbau weiter abfüllen möchtest. Ändern sich Rezept, Güte oder Menge, prüfe die neue Anzeige und bestätige erneut. Ein Neubau hat leere Töpfe.
 
 **Flaschenbürste** · Mit der Bürste nimmt dein Hof Leergut zurück. Von je zwei verkauften Flaschen Apfelsaft kommt über Nacht eine leer zurück. Die Leergutkiste fasst zwölf Flaschen. Unter **Abfüllen** bürstest du bis zu sechs auf einmal, jede braucht 0,5 l Wasser. Jede dritte Flasche ist beschädigt und wird ausgesondert. Die sauberen Flaschen stehen im Gebinderegal. Der nächste Saft nimmt zuerst eine davon, ohne neuen Flaschenpreis.
 
@@ -746,7 +748,11 @@ Wähle in der Einkochküche unten **Abfüllen**. Dort kaufst du einmal für den 
 
 > **In Entwicklung auf main** · Pflückst du reife Früchte eine Woche lang nicht, fallen sie unter den Baum. Spätestens in der ersten Winternacht fällt alles, was noch hängt. Der Tagesbericht meldet es. Unter der Krone liegen die Früchte im Gras, gesunde in der Farbe der Sorte, faule braun. Jede Nacht beginnt ein Teil zu faulen, nach Regen mehr. Nach einigen Nächten ist nichts mehr übrig.
 >
-> Klicke den Baum mit der rechten Maustaste an und wähle **Fallobst auflesen**. Deine Figur sammelt alles in die Fallobstkiste, die Früchte am Baum bleiben hängen. Klicke danach das Landhaus mit der rechten Maustaste an und wähle **Fallobst sichten**. Gesunde Früchte kommen in Güte B ins Lager und halten so lange wie gepflückte. Faule sortierst du aus. Von fünf Äpfeln mit zwei faulen bleiben drei für Mus oder Saft, für eine Flasche Apfelsaft fehlt dir dann noch einer. Sichte bald, denn in der Kiste fault das Obst weiter.
+> Klicke den Baum mit der rechten Maustaste an und wähle **Fallobst auflesen**. Deine Figur sammelt alles in die Fallobstkiste. Die Früchte am Baum bleiben hängen.
+>
+> **In Entwicklung · Baum abbauen** · Sammle zuerst das gesamte Fallobst unter dem Baum ein. Die Kiste bleibt beim Abbau erhalten. Bei der Sichtung zählt jede gesunde Obstart einmal als Erntegang, auch wenn sie von mehreren Bäumen stammt.
+>
+> Klicke danach das Landhaus mit der rechten Maustaste an und wähle **Fallobst sichten**. Gesunde Früchte kommen in Güte B ins Lager und halten so lange wie gepflückte. Faule sortierst du aus. Von fünf Äpfeln mit zwei faulen bleiben drei für Mus oder Saft, für eine Flasche Apfelsaft fehlt dir dann noch einer. Sichte bald, denn in der Kiste fault das Obst weiter.
 >
 > Der **Rollsammler** kostet 47,99 € im Fachmarkt. Nach der Abholung erhöht er dein Arbeitstempo beim Auflesen um 40 %. Das Sichten am Haus dauert gleich lang.
 
@@ -946,7 +952,7 @@ Mit **Hier sitzen** ruhst du dich einmal für 30 Minuten auf dem angeklickten St
 
 > **In Entwicklung · Vase stellen** · Klicke die Vase am Bauch an oder öffne am Gartentisch **Vase stellen**. Klicke auf die Tischplatte oder gib **Quer** und **Tiefe** in Millimetern ab der Tischmitte ein. Unter **Winkel** drehst du die Blüten. Lass Platz für Mast, Tassen und Tischrand. Mit **Übernehmen** bestätigst du die Vorschau kostenlos. **Zum Tisch** verwirft sie. Um den Schirm am Tisch zuzuklappen, hole zuerst den Strauß ab oder stelle den Schirm getrennt auf. Auch am Originalplatz der Vase brauchen die Blüten Platz. Öffne den Schirm vor der Lieferung an den Tisch. Wenn ein Stiel verwelkt, bleiben die übrigen an der gewählten Stelle.
 
-> **In Entwicklung · Tassen umstellen** · Klicke den Becher an oder öffne am Gartentisch **Tasse Creme** oder **Tasse Petrol**. Wähle einen freien Punkt auf der Platte. Unter **Henkel** drehst du die Tasse. **Übernehmen** stellt sie mit ihrer Untertasse kostenlos um. **Zum Tisch** verwirft den Entwurf. Besetzt eine Tasse den Platz für einen neuen Strauß, rücke sie zuerst weg. Mit **Originalplatz zeigen → Übernehmen** stellst du nur das gewählte Gedeck zurück.
+> **In Entwicklung · Tassen umstellen** · Klicke die gewünschte Tasse am Becher, am Henkel oder an der Untertasse an. Alternativ öffne am Gartentisch **Tasse Creme** oder **Tasse Petrol**. Wähle einen freien Punkt auf der Platte. Unter **Henkel** drehst du die Tasse. **Übernehmen** stellt sie mit ihrer Untertasse kostenlos um. **Zum Tisch** verwirft den Entwurf. Besetzt eine Tasse den Platz für einen neuen Strauß, rücke sie zuerst weg. Mit **Originalplatz zeigen → Übernehmen** stellst du nur das gewählte Gedeck zurück.
 >
 > **Stoffmuster** · Wähle am Schirm **Gestalten → Muster**. Mit **Maßstab** wechselst du zwischen einfacher und doppelter Breite. **Drehen** verschiebt das Muster um eine Stoffbahn (36°). Speichere die Vorlage und lade sie am zweiten Schirm. Die Vorschau zeigt beide Farben. Nur Bahnen, die sich beim Bestätigen wirklich ändern, kosten Geld.
 
@@ -1704,7 +1710,13 @@ Liefert ein Nachbarhof dieselbe Ware, zeigt dir der Talbote, wie sich der Stück
 1. **CPU-Profil wählen.** Plane für die Modelldateien etwa 3 GiB für Gemma 4 E2B, rund 7 GiB für Gemma 4 12B oder 32,8 GiB für Qwen4-35B-A3B ein. Lass zusätzlich Platz für den Dienst und das Entpacken. [Wie genau sind diese Werte?](../Entwicklung/KI-Pruefungen.md#platzbedarf-der-modelldateien)
 2. **Dateien bereitstellen.** **Einrichten und starten** zeigt den Internethinweis. Erst **Herunterladen und starten** erlaubt den Abruf fehlender Dateien von GitHub und Hugging Face. Hast du die passenden Dateien schon, wähle **Offline starten**. Zum Beenden des vom Spiel gestarteten Dienstes wähle **Dienst beenden**. Für GPU oder Hybrid richtest du weiterhin einen eigenen Server ein.
 3. **Verbindung prüfen.** Bei erfolgreicher Einrichtung speichert das Spiel die CPU-Verbindung automatisch. Prüfe unter **Verbindung** die Modellkennung, den Port und die Freigabe für lokale Anfragen. Einen eigenen Dienst trägst du dort selbst ein und wählst **Geräteprofil speichern**.
-4. **Pflanzenrat freigeben.** Wähle unter **Bloom Intelligence → Bereiche → Bloom Botany** mindestens den Modus **Analyse** und die Freigabe **Vorschläge**. Öffne den **Pflanzenrat** an einem eigenen bepflanzten Beet. Der lokale Dienst muss die gespeicherte Kennung exakt melden. Bleibt das Fenster geschlossen, prüfe Dienst, Kennung, Port und beide Freigaben. [Deine Beetpflege](#den-sommergarten-erkunden) bleibt auch ohne Modell verfügbar.
+4. **Pflanzenrat freigeben.** Wähle unter **Bloom Intelligence → Bereiche → Bloom Botany** mindestens den Modus **Analyse** und die Freigabe **Vorschläge**. Öffne den **Pflanzenrat** an einem eigenen bepflanzten Beet. Der lokale Dienst muss die gespeicherte Kennung exakt melden. Meldet der Dienst während deiner Frage einen Fehler, kehrst du zur Pflege desselben Beets zurück. Bleibt das Fenster geschlossen, prüfe Dienst, Kennung, Port und beide Freigaben. [Deine Beetpflege](#den-sommergarten-erkunden) bleibt auch ohne Modell verfügbar.
+
+**Schon mit dem Startskript heruntergeladen?** Ohne `-Ordner` legt das Skript die Dateien in `Lokale-Modelle` neben dem Skript ab. Gib im Explorer `%LOCALAPPDATA%\Bloom-Prosper\Lokale-Modelle` ein. Lege den Ordner bei Bedarf an. Kopiere das ungeöffnete ZIP-Archiv des CPU-Dienstes und alle GGUF-Dateien deines Profils dorthin. Wähle im Spiel dasselbe Profil und **Offline starten**. Mit diesem Befehl prüfst du das kleine CPU-Paket im Modellordner des Spiels ohne Download oder Dienststart.
+
+```powershell
+.\Start-Modell.ps1 -Profil Klein -Ordner "$env:LOCALAPPDATA\Bloom-Prosper\Lokale-Modelle" -Pruefen
+```
 
 > **In Entwicklung · Noch ungespeicherte Änderungen?** Wähle **Verbindung prüfen** oder **Leistung prüfen** und speichere das Geräteprofil, bevor du zur Einrichtung zurückkehrst. Mit **Geräteentwurf verwerfen** gehst du stattdessen zu den gespeicherten Werten zurück. Kontrolliere besonders den Port. Beide Wege lassen den Dienst unangetastet.
 >

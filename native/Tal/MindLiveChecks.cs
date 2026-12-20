@@ -89,6 +89,10 @@ public partial class Main  // ↳ Definiert die Klasse Main
             }  // ↳ Die Auswertung ist jetzt im Fenster angekommen
             yield return 0;  // ↳ Aktualisiert die klickbaren Bedienelemente nach der Auswahl
             var result=Ui.GardenResult??throw new InvalidOperationException("Keine Gartenanfrage · "+action);  // ↳ Verhindert einen Erfolg ohne tatsächlichen Beratungsversuch
+            if(action=="botany.bed"&&result is {Kind:ReplyKind.Error,Times:{Sent:true}}){  // ↳ Die manuelle Gabe bleibt beim Ausfall am selben Beet erreichbar.
+                Must(Ui.HasAction("Rat erneut prüfen")&&!Ui.HasAction("Lokalen Rat fragen"),"Nach Dienstfehler neue Prüfung erforderlich");  // ↳ Kein offener Rat trotz des bestätigten Fehlers.
+                manual="Beet gießen";  // ↳ Die Standortkarte verwendet den Gießauftrag des Inspektors.
+            }  // ↳ Alle anderen Ergebnisse weiterhin im ursprünglichen Fenster prüfen.
             Must(Ui.GardenFinished==finished+1&&result.Action==action&&result.Count>1&&Ui.HasAction(manual)&&!V.Busy&&before.SequenceEqual(ValleyStore.Encode(V)),  // ↳ Verlangt genau einen Abschluss, manuelle Wahl und unveränderte Hofdaten
                 "Manuelle Hilfe ohne Buchung · "+action);  // ↳ Benennt den betroffenen Weg
             Must((result.Elapsed<DeviceBenchmark.GardenLimit(Ui.Endpoint)||result.Kind==ReplyKind.TimedOut)&&  // ↳ Nach der gespeicherten Frist darf keine Auswahl mehr übernommen werden
