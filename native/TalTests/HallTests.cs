@@ -286,10 +286,40 @@ static class HallTests  // ↳ Definiert die Klasse HallTests
             paid.Rate(paid.Player,work)>rate&&paid.Rate(paid.Helper,work)==1,"Werkzeugfreigabe");  // ↳ Verknüpft die Teilausdrücke mit >
         Accept(paid.Finish());Check(!paid.Checkout(paid.QuoteBasket([new("werk.spaten",1)])).Ok,"Keine unnötige Zweitausstattung");  // ↳ Prüft den Erfolg von paid.Finish()
         Console.WriteLine("OK EINZELFAHRT · Spaten 21,50 € + 3,50 € Zustellung, 7 € Rest, Werkzeug erst nach Entladung");  // ↳ Gibt "OK EINZELFAHRT · Spaten 21,50 €… aus
+        CourierWindows();  // ↳ Ergänzt die unveränderte Expressfahrt um eine zeitlich festgelegte Teilmenge.
         GardenCentre();  // ↳ Ruft GardenCentre auf
         foreach(var kind in new[]{"stand","shed","glass","coop","kitchen","pump"})Make(kind);  // ↳ Verarbeitet jedes kind aus new[]{"stand","shed","glass","coop"…
         Console.WriteLine("OK EIGENBAU · 6 Gebäudetypen · Material, Storno, Umlagern, Teilmontage, Demontage und Inbetriebnahme");  // ↳ Gibt "OK EIGENBAU · 6 Gebäudetypen ·… aus
     }  // ↳ Ende von Run
+    static void CourierWindows(){  // ↳ Der bezahlte Weg darf nur seine eigene Menge und sein eigenes Zeitfenster bedienen.
+        var v=Valley.Create(37);v.F.Money=100;int seeds=v.InStore("pea");  // ↳ Keine gebuchte Schicht und ein freier Zugang.
+        Accept(v.Checkout(v.QuoteBasket([new("pea",4)])));var order=v.PendingPurchase!;  // ↳ Vier bereits bezahlte Portionen ohne Eingang ins Haus.
+        decimal cash=v.F.Money;var initial=ValleyStore.Encode(v);  // ↳ Die Fracht ist noch nicht bezahlt.
+        var slot=new CourierSlot(v.F.Day,540,2);  // ↳ Zwei Portionen ab neun Uhr, der Rest bleibt an der Ausgabe.
+        foreach(int start in new[]{0,540,780,1020})Check(v.QuoteCourier(order,0,slot with{Start=start},out int time).Ok&&time>0&&time<CourierSlot.Window,"Weg und Ladezeit im Lieferfenster");  // ↳ Jede angebotene Tageszeit ist beim Morgenstart erreichbar.
+        foreach(var bad in new[]{slot with{Day=2},slot with{Start=541},slot with{Units=0},slot with{Units=5}})  // ↳ Auch eine tragbare Menge kann größer als der bereits bezahlte Rest sein.
+            Check(!v.BookCourier(order,0,bad).Ok,"Ungültige Teilfahrt");  // ↳ Keine Kosten durch unzulässige Angaben.
+        Check(v.CourierUnits==4&&initial.SequenceEqual(ValleyStore.Encode(v)),"Reine Lieferauskunft");  // ↳ Gleiche Uhr, Kasse, Belege und Ware.
+        Accept(v.BookCourier(order,0,slot));v.Cancel(true);  // ↳ Ein Abbruch darf keinen weiteren kostenpflichtigen Start ermöglichen.
+        Check(!v.BookCourier(order,0,slot).Ok&&!v.Hire().Ok&&!v.CollectGoods().Ok&&v.F.Money==cash-Valley.CourierFee,"Mira und Ware einmal gebunden");  // ↳ Keine Doppelvergabe und keine zweite Zahlung.
+        v=Reload(v);Invalid(v,w=>w.PendingPurchase!.Slot=slot with{Units=1});  // ↳ Beide Arbeitsaufträge belegen die gewählte Stückzahl.
+        Invalid(v,w=>w.PendingPurchase!.Slot=slot with{Start=559});  // ↳ Außerhalb der angebotenen Fenster kann kein Termin gespeichert sein.
+        Invalid(v,w=>w.PendingPurchase!.Slot=null);  // ↳ Ein gelöschter Teilbeleg darf keine volle Handladung ergeben.
+        v.Advance((slot.Start-v.F.Minutes-.125)/Valley.ClockRate);v=Reload(v);  // ↳ Einen Bruchteil einer Minute vor Beginn laden.
+        Check(v.PendingPurchase is {Courier:true,Carrier:1,OnBoard:0,Delivered:0}&&v.Helper.Work==0&&v.InStore("pea")==seeds,"Wartezeit ohne Verladung");  // ↳ Kein vorzeitiger Start durch Laden oder Abbruch.
+        v.Advance(.25/Valley.ClockRate);Check(Math.Abs(v.Helper.Work-.125/Valley.ClockRate)<.00001,"Nur die Zeit seit neun Uhr zählt");  // ↳ Auch über die Zeitgrenze hinweg den wirklichen Ladeanteil messen.
+        Wait(v,()=>v.PendingPurchase?.OnBoard>0);v=Reload(v);  // ↳ Den aufgeteilten Weg während der Fahrt speichern.
+        Check(v.PendingPurchase is {OnBoard:2,Delivered:0}&&v.InStore("pea")==seeds,"Nur zwei unterwegs und noch keine Freigabe");  // ↳ Die Ausgabe ist keine frühzeitige Einlagerung.
+        Drain(v);v=Reload(v);var rest=v.PendingPurchase!;  // ↳ Erst die Übergabe gibt die ersten Portionen frei.
+        Check(v.F.Minutes<slot.Start+CourierSlot.Window&&rest is {Delivered:2,Courier:false,Slot:null,Carrier:-1}&&  // ↳ Fenster und Reservierung enden mit der Teilabgabe.
+            v.InStore("pea")==seeds+2&&v.CourierUnits==2&&!v.BookCourier(rest,2,slot).Ok,"Teilmenge erhalten, altes Zeitfenster vorbei");  // ↳ Kein stiller Anschlussauftrag.
+        Accept(v.AssignPickup(rest,2,false,true));Drain(v);v=Reload(v);  // ↳ Den Rest persönlich abholen und die Abrechnung erneut laden.
+        Check(v.PendingPurchase==null&&v.InStore("pea")==seeds+4&&v.F.Money==cash-Valley.CourierFee&&  // ↳ Vier Portionen ohne doppelte Zugänge.
+            v.F.Log.Expense.GetValueOrDefault("Zustellung")==Valley.CourierFee,"Genau eine Zustellung bezahlt");  // ↳ Keine gesonderte Gebühr für den eigenen Weg.
+        var full=ValleyStore.Decode(initial);Accept(full.BookCourier(full.PendingPurchase!,0,new(full.F.Day,0,4)));  // ↳ Sofort und voll nutzt die alte Form.
+        Check(Reload(full).PendingPurchase is {Slot:null,Courier:true},"Bisherige Sofortfahrt ohne neue Pflichtwerte");  // ↳ Kein weiterer Wartezustand bei früheren Buchungen.
+        Console.WriteLine("OK LIEFERFENSTER · zwei von vier ab neun, erst nach Entladung verfügbar, Rest selbst abgeholt, einmal 3,50 €, Wartezeit und Fahrt nach Laden");  // ↳ Belegt beide Teile des Einkaufs.
+    }  // ↳ Ende der Prüfung bezahlter Teilfahrten.
     static void GardenCentre(){  // ↳ Definiert die Aktion GardenCentre
         var v=Valley.Create(263);v.F.Money=5000;  // ↳ Initialisiert v mit Valley.Create(263)
         var pots=Valley.Pots.Keys.Order().ToArray();  // ↳ Initialisiert pots mit ein Array aus Valley.Pots.Keys.Order()

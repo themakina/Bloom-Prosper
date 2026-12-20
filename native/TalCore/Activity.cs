@@ -749,6 +749,10 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             return;  // ↳ Beendet den Aufruf
         }  // ↳ Ende von Bedingung j.Tool=="visit"
         if(j.Tool is "sell" or "handout"&&S.People[j.Buyer] is var b&&(b.Next!=null||b.Jobs.Count==0||b.At!=b.Jobs[0].Goal))return;  // ↳ Beendet den Aufruf, falls j.Tool is "sell" or "handout"&&S.People…
+        if(j.Tool=="collect_goods"&&PendingPurchase?.Slot is {Start:>0} slot&&slot.Day==F.Day){  // ↳ Die bezahlte Fahrt ist reserviert, die Ware bleibt bis zum Zeitfenster an der Ausgabe.
+            if(endMinute<=slot.Start)return;  // ↳ Keine Ladezeit und keine Ware aus der Wartezeit gewinnen.
+            dt=Math.Min(dt,(endMinute-slot.Start)/ClockRate);  // ↳ Bei einem Schritt über den Termin zählt nur der Anteil danach.
+        }  // ↳ Andere Abholungen beginnen unverändert sofort.
         a.Work+=dt*Rate(a,j);  // ↳ Ergänzt a.Work um dt*Rate(a,j)
         if(a.Work+1e-8<Length(j))return;  // ↳ Beendet den Aufruf, falls a.Work+1e-8<Length(j)
         if(j.Tool=="load"&&!SameCargo(a)){  // ↳ Vor der Verladung muss eine veränderte Auswahl am Haus bleiben.
