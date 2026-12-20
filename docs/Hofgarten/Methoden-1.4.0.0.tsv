@@ -5379,11 +5379,12 @@ neu	–	–	native/TalTests/DealTests.cs	DealTests.PickupProof().Changed(Valley,
 neu	–	–	native/TalTests/DealTests.cs	DealTests.PickupProof().Deny(Valley,Action < SupplyDeal >,string)	499	–	BP-066 BP-106 BP-115	Fachvergleich offen
 neu	–	–	native/TalTests/DealTests.cs	DealTests.PickupProof().Reprice(SupplyDeal,decimal)	505	–	BP-066 BP-106 BP-115	Fachvergleich offen
 neu	–	–	native/TalTests/DealTests.cs	DealTests.PickupProof().Alter(DealPickup,string)	525	–	BP-066 BP-106 BP-115	Fachvergleich offen
-neu	–	–	native/TalTests/DealTests.cs	DealTests.MarketAndPickup()	590	–	BP-066 BP-106 BP-115	Fachvergleich offen
-neu	–	–	native/TalTests/DealTests.cs	DealTests.PartialPickups()	613	–	BP-066 BP-106 BP-115	Fachvergleich offen
-neu	–	–	native/TalTests/DealTests.cs	DealTests.LimitedPickup(DealCycle)	650	–	BP-066 BP-106 BP-115	Fachvergleich offen
-neu	–	–	native/TalTests/DealTests.cs	DealTests.MissedBeforeRepayment()	707	–	BP-066 BP-106 BP-115	Fachvergleich offen
-neu	–	–	native/TalTests/DealTests.cs	DealTests.Run()	733	–	BP-066 BP-106 BP-115	Fachvergleich offen
+neu	–	–	native/TalTests/DealTests.cs	DealTests.PickupProof().EntryText(DeliveryEntry)	544	–	BP-066 BP-106 BP-115	Fachvergleich offen
+neu	–	–	native/TalTests/DealTests.cs	DealTests.MarketAndPickup()	611	–	BP-066 BP-106 BP-115	Fachvergleich offen
+neu	–	–	native/TalTests/DealTests.cs	DealTests.PartialPickups()	634	–	BP-066 BP-106 BP-115	Fachvergleich offen
+neu	–	–	native/TalTests/DealTests.cs	DealTests.LimitedPickup(DealCycle)	671	–	BP-066 BP-106 BP-115	Fachvergleich offen
+neu	–	–	native/TalTests/DealTests.cs	DealTests.MissedBeforeRepayment()	728	–	BP-066 BP-106 BP-115	Fachvergleich offen
+neu	–	–	native/TalTests/DealTests.cs	DealTests.Run()	754	–	BP-066 BP-106 BP-115	Fachvergleich offen
 neu	–	–	native/TalTests/DecimalTests.cs	DecimalTests.Check(bool,string)	12	–	BP-069 BP-122 BP-118	Fachvergleich offen
 neu	–	–	native/TalTests/DecimalTests.cs	DecimalTests.Text(decimal)	13	–	BP-069 BP-122 BP-118	Fachvergleich offen
 neu	–	–	native/TalTests/DecimalTests.cs	DecimalTests.Overflow(Func < decimal >,string)	14	–	BP-069 BP-122 BP-118	Fachvergleich offen
