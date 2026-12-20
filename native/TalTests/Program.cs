@@ -71,6 +71,7 @@ if(args.Contains("--content")){ContentTests.Run();return;}  // ↳ Führt den Zw
 if(args.Length==2&&args[0]=="--flora-years"){GardenYears.Run(int.Parse(args[1]));return;}  // ↳ Führt den Zweig aus, wenn args.Length==2&&args[0]=="--flora-years"
 if(args.Contains("--flora")){BotanyTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--flora")
 if(args.Contains("--paprika")){CapsicumTests.Run();return;}  // ↳ Prüft nur Paprika und Chili als Kulturformen einer Art (BP-035.03).
+if(args.Contains("--aubergine")){AubergineTests.Run();return;}  // ↳ Prüft nur die Aubergine als Beetkultur (BP-035.55).
 if(args.Contains("--breeding")){BreedingTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--breeding")
 if(args.Contains("--bestaeubung")){PollinationTests.Run();return;}  // ↳ Prüft nur Kürbissaat je gekennzeichneter Frucht und den Blühplan für eine Kreuzung.
 if(args.Contains("--stallpflege")){FlockTests.Run();return;}  // ↳ Hühnerstall samt Futterautomat, Tanktränke, Einstreu und Brutnest allein prüfen
@@ -117,6 +118,7 @@ LogisticsTests.Run();  // ↳ Ruft LogisticsTests.Run auf
 ContentTests.Run();  // ↳ Ruft ContentTests.Run auf
 BotanyTests.Run();  // ↳ Ruft BotanyTests.Run auf
 CapsicumTests.Run();  // ↳ Prüft Paprika und Chili nach der Kulturfolge aller Beetkulturen.
+AubergineTests.Run();  // ↳ Prüft die Aubergine nach Paprika und Chili.
 BreedingTests.Run();  // ↳ Ruft BreedingTests.Run auf
 PollinationTests.Run();  // ↳ Prüft Kürbissaat je Frucht und Blühplan direkt nach der Züchtung, auf deren Saatgutbank beide bauen.
 ClockTests.Run();  // ↳ Ruft ClockTests.Run auf

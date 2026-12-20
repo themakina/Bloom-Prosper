@@ -1005,6 +1005,49 @@
       }
     },
     {
+      "ref": "FL-008",
+      "key": "aubergine",
+      "use": "Frucht",
+      "climate": "warm",
+      "shade": false,
+      "height": 75,
+      "root": 2,
+      "guidance": "Aubergine braucht viel Wärme, einen langen Sommer und reift langsam. Nicht nach Tomate, Kartoffel oder Paprika, alle sind Nachtschattengewächse.",
+      "model": "basil",
+      "keep": 7,
+      "buyer": "inn",
+      "emergence": 40,
+      "peak": 76,
+      "good": {
+        "family": "Nachtschattengewächse",
+        "across": 3,
+        "rows": 3,
+        "seed": 15.2,
+        "base": 13.6,
+        "days": 6,
+        "water": 60,
+        "n": 11,
+        "p": 6,
+        "k": 13,
+        "regrow": 2,
+        "cycles": 3,
+        "season": [
+          1
+        ],
+        "yield": 2
+      },
+      "process": {
+        "key": "auberjar",
+        "name": "Eingelegte Auberginen",
+        "count": 2,
+        "cost": 3.0,
+        "nights": 2,
+        "base": 38.4,
+        "keep": 60,
+        "buyer": "market"
+      }
+    },
+    {
       "ref": "FL-156",
       "key": "quince",
       "use": "Obst",

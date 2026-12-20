@@ -30,7 +30,8 @@ public sealed record BedAdvice(int Id,string Crop,string Stamp,string Observatio
         ("lambslettuce","rapunzel"),("parsley","petersil"),("fennel","fenchel"),("broccoli","brokkoli"),  // ↳ Ergänzt das Feld Varieties
         ("watermelon","melone"),("broadbean","ackerbohne"),("broadbean","puffbohne"),("broadbean","dicke bohne"),  // ↳ Ergänzt das Feld Varieties
         ("potato","kartoffel"),("celery","sellerie"),("mint","minze"),  // ↳ Ergänzt das Feld Varieties
-        ("paprika","paprika"),("chili","chili"),("chili","peperon"),("chili","cayenne")  // ↳ Erkennt Gemüsepaprika und Cayenne-Chili, auch als Peperoni, als eigene Kulturen.
+        ("paprika","paprika"),("chili","chili"),("chili","peperon"),("chili","cayenne"),  // ↳ Erkennt Gemüsepaprika und Cayenne-Chili, auch als Peperoni, als eigene Kulturen.
+        ("aubergine","aubergin"),("aubergine","melanzan"),("aubergine","eierfrucht")  // ↳ Aubergine heißt auch Melanzani oder Eierfrucht.
     ];  // ↳ Ergänzt das Feld Varieties
 
     // Only a single, explicit forward-looking quantity can update the preview.

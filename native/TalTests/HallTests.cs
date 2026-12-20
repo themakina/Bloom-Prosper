@@ -491,9 +491,17 @@ static class HallTests  // ↳ Definiert die Klasse HallTests
     }  // ↳ Ende von SeasonalRange
     // BP-065.10 · Households walk to the rack themselves. Whoever gets there first takes the last pack.
     static bool Near(Agent a,Cell c,int cells)=>Math.Abs(a.At.X-c.X)+Math.Abs(a.At.Z-c.Z)<=cells;  // ↳ Near liefert Math.Abs(a.At.X-c.X)+Math.Abs(a.At.Z-c.Z)<…
+    static uint PackSeed=263;  // ↳ Das Tal, das LastPack zuletzt gewählt hat, für Proben mit demselben Haushalt.
     static (Valley v,int who,string key) LastPack(){  // ↳ Definiert LastPack mit Rückgabetyp (Valley v,int who,string key)
-        var v=Valley.Create(263);v.F.Money=1000;  // ↳ Initialisiert v mit Valley.Create(263)
-        var (who,wanted)=v.VillageVisit(0);  // ↳ Setzt var (who,wanted) auf v.VillageVisit(0)
+        // Neue Dorfartikel verschieben die Wünsche der Haushalte. Die Proben brauchen eine Kräuterpackung aus der
+        // Staudengärtnerei mit zwei Tagen Nachschub, daher gilt ab Tal 263 das erste Tal mit genau so einem Wunsch.
+        Valley v;int who;string[] wanted;  // ↳ Tal, Haushalt und Wunschliste des ersten Dorfeinkaufs.
+        for(uint seed=263;;seed++){  // ↳ Sucht ab dem bisherigen Tal 263.
+            Check(seed<463,"Dorfeinkauf mit Kräutern");  // ↳ Bricht ab, wenn kein Tal in Reichweite passt.
+            v=Valley.Create(seed);v.F.Money=1000;  // ↳ Ein Hof mit genug Geld für die Hofkäufe.
+            (who,wanted)=v.VillageVisit(0);  // ↳ Der erste geplante Dorfeinkauf.
+            if(who>=2&&wanted.Length==1&&Valley.RangeGoods[wanted[0]].Kind==SupplyKind.Kräuter){PackSeed=seed;break;}  // ↳ Genau eine Kräuterpackung, das Tal gilt auch für Folgeproben.
+        }  // ↳ Ende der Suche nach dem Tal
         Check(who>=2&&wanted.Length==1,"Dorfeinkauf geplant");  // ↳ Prüft „Dorfeinkauf geplant“
         string key=wanted[0];  // ↳ Initialisiert key mit wanted[0]
         Accept(v.Checkout(v.QuoteBasket([new(key,v.OnShelf(key)-1)])));  // ↳ Prüft den Erfolg von v.Checkout(v.QuoteBasket([new…
@@ -645,7 +653,7 @@ static class HallTests  // ↳ Definiert die Klasse HallTests
         Check(w.InCart(same)==1&&w.VillageBought(same)==0&&w.VillageHeld(same)==0&&w.OnShelf(same)==0&&w.TillLine.Count==0&&  // ↳ Prüft „Wageninhalt geschützt“
               w.Whereabouts(w.S.People[who])=="Auf dem Heimweg","Wageninhalt geschützt");  // ↳ Verknüpft die Teilausdrücke mit ==
         // Two racks on the round. The household takes one of the two wanted packs, the rest stays planned.
-        var t=Valley.Create(263);t.F.Money=1000;  // ↳ Initialisiert t mit Valley.Create(263)
+        var t=Valley.Create(PackSeed);t.F.Money=1000;  // ↳ Dasselbe Tal wie LastPack, damit derselbe Haushalt einkauft.
         Accept(t.SaveBasket([new(key,2),new("pea",1)]));  // ↳ Prüft den Erfolg von t.SaveBasket([new(key,2),new…
         Walk(t,t.Hall.Service);Accept(t.TakeCart(CartSize.Einkaufswagen));  // ↳ Ruft Walk auf
         Check(t.OnShelf(key)==2&&t.F.Minutes<620,"zwei Packungen vor dem Dorfeinkauf");  // ↳ Prüft „zwei Packungen vor dem Dorfeinkauf“

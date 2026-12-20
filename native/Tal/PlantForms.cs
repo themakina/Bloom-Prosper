@@ -505,6 +505,17 @@ public static partial class Crops  // ↳ Definiert die Klasse Crops
                         Stalk(bend,end,.0072f*g,.0012f*g,colour,false,2);  // ↳ Spitz zulaufender unterer Teil.
                     }  // ↳ Ende von Zählschleife
                     break;  // ↳ Verlässt den aktuellen Fall
+                case "aubergine":  // ↳ Aubergine: zwei schwere, längliche Früchte hängen an den unteren Trieben.
+                    for(int j=0;j<2;j++){  // ↳ Je eine Frucht am ersten und dritten Trieb der Kräuterform.
+                        var shoot=Dir(angle+Step*(j*2));  // ↳ Richtung des Triebs wie in Herb.
+                        var tip=p+(Up*(.42f-.092f*j)+shoot*(.05f+.058f*j))*(s*size);  // ↳ Spitze desselben Triebs.
+                        var knot=p.Lerp(tip,.55f)+shoot*(.02f*g);  // ↳ Ansatz der Frucht am Trieb.
+                        var axis=(shoot*.3f-Up).Normalized();  // ↳ Die schwere Frucht hängt fast senkrecht.
+                        bool ripe=stage==4;  // ↳ Erst die reife Pflanze trägt glänzend violette Früchte.
+                        Bulb(knot+axis*(.008f*g),axis,.016f*g,.012f*g,new("4f7a32"),6,3,0,.06f);  // ↳ Grüner Kelch über der Frucht.
+                        Stalk(knot+axis*(.012f*g),knot+axis*(.1f*g),.022f*g,.03f*g,Tint(new(ripe?"4a2448":"6a4a78"),Rand(.92f,1.06f)),false,2);  // ↳ Länglicher Fruchtkörper, unten dicker.
+                    }  // ↳ Ende von Zählschleife
+                    break;  // ↳ Verlässt den aktuellen Fall
             }  // ↳ Ende von Fallunterscheidung für key
         }  // ↳ Ende von CatalogueForm
     }  // ↳ Ende von Geometry
@@ -547,5 +558,6 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         }  // ↳ Ende von Alternativzweig
         if(key=="paprika"){Stroke(-1,-4,2,-11,5,"4f7a32");Dot(0,12,18,"c8321e");Dot(-7,5,6,"e8664f");}  // ↳ Eine rote Paprikafrucht vor den Blättern unterscheidet sie vom Basilikum.
         if(key=="chili")for(int k=-1;k<=1;k+=2)Stroke(11*k,-6,17*k,30,7,"b3201b");  // ↳ Zwei rote Schoten unterscheiden das Chili von Paprika und Basilikum.
+        if(key=="aubergine"){Stroke(0,-2,0,40,19,"4a2448");Dot(0,-4,8,"4f7a32");}  // ↳ Eine längliche, violette Frucht mit grünem Kelch unterscheidet die Aubergine.
     }  // ↳ Ende von GardenIcon
 }  // ↳ Ende von Hud

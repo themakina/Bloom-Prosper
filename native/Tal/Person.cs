@@ -471,9 +471,9 @@ public partial class Person : Node3D  // ↳ Definiert die Klasse Person mit Nod
             }else{  // ↳ Ende von Bedingung item=="carrot"
                 string colour=item switch{"tomato"=>"c4432d","lettuce"=>"8eb252",  // ↳ Initialisiert colour mit den passenden Fall für item
                     "berry"=>"b3242b","pumpkin"=>"d47824","watermelon"=>"3d6b35","potato"=>"b8955e",  // ↳ Für "berry" gilt "b3242b"
-                    "onion"=>"c79a52","garlic"=>"ece4d2","celery"=>"c9c29a","fennel"=>"dde5c0","broccoli"=>"3f6e3a","paprika"=>"c8321e",_=>"bf3d5a"};  // ↳ Gemüsepaprika liegt reif und rot im Korb.
+                    "onion"=>"c79a52","garlic"=>"ece4d2","celery"=>"c9c29a","fennel"=>"dde5c0","broccoli"=>"3f6e3a","paprika"=>"c8321e","aubergine"=>"4a2448",_=>"bf3d5a"};  // ↳ Gemüsepaprika liegt reif und rot, die Aubergine dunkelviolett im Korb.
                 float r=item switch{"pumpkin"=>56,"watermelon"=>58,"lettuce"=>49,"broccoli"=>40,"celery"=>40,"fennel"=>38,  // ↳ Initialisiert r mit den passenden Fall für item
-                    "tomato"=>37,"paprika"=>34,"onion"=>27,"potato"=>26,"berry"=>23,"garlic"=>22,_=>28};  // ↳ Die Paprika ist etwas kleiner als eine Fleischtomate.
+                    "tomato"=>37,"aubergine"=>36,"paprika"=>34,"onion"=>27,"potato"=>26,"berry"=>23,"garlic"=>22,_=>28};  // ↳ Die Paprika ist etwas kleiner als eine Fleischtomate, die Aubergine liegt dazwischen.
                 lot.Dot(colour,x,y,z,r,r*.91f,r);  // ↳ Ruft lot.Dot auf
                 lot.Dot("5e863c",x+6,y+r*.87f,z,21,item=="radish"?33:7,13);  // ↳ Ruft lot.Dot auf
             }  // ↳ Ende von Alternativzweig

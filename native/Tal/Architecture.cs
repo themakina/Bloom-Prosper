@@ -1351,6 +1351,13 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
                         Turn(p+Y*.068f,p+Y*.096f+X*.01f,.008f,.006f,green,Coat.Lime,5);  // ↳ Kurzer grüner Stiel.
                     }  // ↳ Ende der Unterscheidung
                 }  // ↳ Ende von Zählschleife
+            }else if(crop=="aubergine"){  // ↳ Auberginen liegen als längliche, dunkelviolette Früchte in der Kiste.
+                for(int i=0;i<3;i++){  // ↳ Drei Früchte nebeneinander.
+                    var m=new Vector3((i-1)*.052f,i%2*.012f-.02f,Rand(-.012f,.012f));  // ↳ Mitte der Frucht, die mittlere liegt etwas höher.
+                    var end=m+new Vector3(.01f*(i-1),.004f,-.09f);  // ↳ Unteres, dickeres Ende der Frucht.
+                    Turn(m,end,.026f,.034f,Vary(new Color("4a2448")),Coat.Lime,8);  // ↳ Zum Ende hin dicker wie eine reife Aubergine.
+                    Turn(m,m+new Vector3(0,.012f,.02f),.012f,.004f,green,Coat.Lime,5);  // ↳ Grüner Kelch mit kurzem Stiel.
+                }  // ↳ Ende von Zählschleife
             }else{  // ↳ Ende von Bedingung crop=="pumpkin"
                 bool berry=crop=="berry",radish=crop=="radish";  // ↳ Legt berry, radish vom Typ bool an
                 int n=berry?11:3;  // ↳ Initialisiert n mit je nach berry entweder 11 oder 3

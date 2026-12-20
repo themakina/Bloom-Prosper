@@ -453,8 +453,16 @@ public partial class Main  // ↳ Definiert die Klasse Main
         }  // ↳ Ende von HallChecks
         {  // ↳ Beginn von HallChecks
             // A household buys one of the two packs this round was planned for. The round drops that rack and goes on.
-            var spring=Valley.Create(263);spring.F.Money=1000;  // ↳ Initialisiert spring mit Valley.Create(263)
-            string key=spring.VillageVisit(0).Wanted[0];  // ↳ Initialisiert key mit spring.VillageVisit(0).Wanted[0]
+            // Neue Dorfartikel verschieben die Wünsche der Haushalte. Wie in HallTests gilt ab Tal 263 das erste Tal,
+            // dessen erster Dorfeinkauf genau eine Kräuterpackung verlangt.
+            uint seed=263;  // ↳ Sucht ab dem bisherigen Tal 263.
+            for(;;seed++){  // ↳ Prüft ein Tal nach dem anderen.
+                Must(seed<463,"Tal mit Kräuterwunsch");  // ↳ Bricht ab, wenn kein Tal in Reichweite passt.
+                var visit=Valley.Create(seed).VillageVisit(0);  // ↳ Der erste geplante Dorfeinkauf.
+                if(visit.Household>=2&&visit.Wanted.Length==1&&Valley.RangeGoods[visit.Wanted[0]].Kind==SupplyKind.Kräuter)break;  // ↳ Genau eine Kräuterpackung.
+            }  // ↳ Ende der Suche nach dem Tal
+            var spring=Valley.Create(seed);spring.F.Money=1000;  // ↳ Das gefundene Tal mit genug Geld für die Liste.
+            string key=spring.VillageVisit(0).Wanted[0];  // ↳ Die gewünschte Kräuterpackung.
             Must(spring.SaveBasket([new(key,2),new("pea",1)]).Ok,"Liste für zwei Regale");  // ↳ Prüft „Liste für zwei Regale“
             LoadWorld(spring);Open("");yield return 0;  // ↳ Ruft LoadWorld mit spring auf
             Act(V.Order("walk",V.Hall.Service));Drain();Act(V.TakeCart(CartSize.Einkaufswagen));  // ↳ Ruft Act auf
