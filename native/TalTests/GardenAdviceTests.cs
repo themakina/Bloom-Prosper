@@ -573,6 +573,7 @@ static class GardenAdviceTests  // ↳ Definiert die Klasse GardenAdviceTests
 
     static void SharedStock(){  // ↳ Definiert die Aktion SharedStock
         var v=Valley.Create(884);  // ↳ Initialisiert v mit Valley.Create(884)
+        v.F.Money+=Valley.Fee("shed",1)+Valley.Fee("shed",2);  // ↳ Deckt die Baugebühr der zweiten und dritten Baustelle (BP-014.06), danach steht die Kasse wie vor der Gebühr.
         foreach(int x in new[]{0,-6,6})Check(v.Stake(new(0,"shed",new(x,3),0,0)).Ok,"Bauplatz "+x);  // ↳ Verarbeitet jedes x aus new[]{0,-6,6}
         var ids=v.S.Sites.Where(b=>b.Kind=="yard").Select(b=>b.Id).ToArray();  // ↳ Initialisiert ids mit ein Array aus v.S.Sites.Where(b=>b.Kind=="yard").Select…
         const string stone="stoff.stein";  // ↳ Initialisiert stone mit "stoff.stein"
