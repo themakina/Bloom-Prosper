@@ -83,7 +83,8 @@ internal static class MemoryWords  // ↳ Gemeinsame lokale Suche über bekannte
     }  // ↳ Die Trefferprüfung nutzt dieselben Schreibvarianten wie die Ortsuche.
 }  // ↳ Keine freie Textdeutung durch einen externen Dienst.
 public sealed record ContractMemory(string Buyer,string K,int Signed,int Day,int Grade,int Units,decimal Paid,decimal Fee,decimal Bonus,bool Blocked,int Times=1){  // ↳ Merkt pro Betrieb, Ware und Ausgang nur den letzten Termin und die bisherige Häufigkeit.
-    [JsonIgnore] public int Required=>Valley.Content.Buyers[Buyer].Limit*2;  // ↳ Dieselbe Menge wie im Liefervertrag.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public int? Quantity {get;init;}  // ↳ Kleinere Vertragsmengen bei der Speicherung unterscheiden.
+    [JsonIgnore] public int Required=>Quantity??Valley.DealMaximum(Valley.Content.Buyers[Buyer]);  // ↳ Der unterschriebene Bedarf entscheidet über die vollständige Abholung.
     [JsonIgnore] public string Result=>Blocked?"Buchungsgrenze":Units==0?"Ausfall":Units<Required?"Teilabholung":Bonus>0?"Mit Bonus":"Vollständig";  // ↳ Eine gesperrte Buchung ist keine Fehlmenge.
     internal int Match(DiscoverySearch.Query search){  // ↳ Verknüpft Fragen mit der tatsächlichen Bedeutung der Belege.
         string topic=Blocked?"gesperrt Buchungslimit":Units==0?"fehlende Ware Fehlmenge Ausfall ausgefallen ausgeblieben ohnezahlung":  // ↳ Eine nicht ausgelieferte Bestellung liefert keine Einnahme.
@@ -97,7 +98,8 @@ public sealed record ContractMemory(string Buyer,string K,int Signed,int Day,int
         HashSet<(string,string,string)> found=[];long count=0;int last=today;  // ↳ An einem Tag ist nur eine Abholung möglich.
         foreach(var n in notes){  // ↳ Neuere Einträge stehen zuerst.
             if(n==null||n.K==null||n.Buyer==null||!Valley.Content.Buyers.TryGetValue(n.Buyer,out var buyer)||!buyer.Wants.Contains(n.K)||  // ↳ Keine abweichende Zuordnung zu einem fremden Betrieb.
-                !Valley.Content.Goods.ContainsKey(n.K)||n.Signed<1||n.Day<=0||n.Day>=last||n.Day-n.Signed is <Valley.DealLead or >Valley.DealMaxLead+(Valley.DealWeeks-1)*Valley.DealEvery||  // ↳ Nur fällige Termine aus zulässigen Kalendern.
+                !Valley.Content.Goods.ContainsKey(n.K)||n.Signed<1||n.Day<=0||n.Day>=last||n.Day-n.Signed is <1 or >Valley.DealMaxLead+(Valley.DealWeeks-1)*Valley.DealMaxGap||  // ↳ Auch kurze Anläufe und lange Abstände derselben Terminregel beachten.
+                n.Quantity is int quantity&&(quantity<1||quantity>=Valley.DealMaximum(buyer))||  // ↳ Die Standardmenge bleibt ohne Zusatzwert gespeichert.
                 n.Grade is <0 or >2||n.Units<0||n.Units>n.Required||n.Times<=0||(count+=n.Times)>=today||  // ↳ Güte und Mengen sowie die Gesamtzahl der Termine begrenzen.
                 !Euro.Valid(n.Paid)||!Euro.Valid(n.Fee)||!Euro.Valid(n.Bonus)||(n.Paid>0)!=(n.Units>0)||  // ↳ Weder Erlös ohne Ware noch kostenlose Abholung.
                 n.Blocked&&(n.Units!=0||n.Fee!=0)||n.Fee>0&&n.Units==n.Required||n.Bonus>0&&n.Units!=n.Required||  // ↳ Gebühren und Bonus dürfen sich nicht widersprechen.
@@ -159,7 +161,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         return Yes($"{BloomDirectory.Modules[module].Name} · Einstellung für diesen Hof gespeichert.");  // ↳ Ruft Yes auf
     }  // ↳ Ende von ConfigureMind
     static void AddPickup(List<ContractMemory> notes,SupplyDeal d,DealPickup slip,decimal bonus){  // ↳ Die bereits gebuchten Werte unverändert übernehmen.
-        var entry=new ContractMemory(d.Buyer,d.K,d.Signed,slip.Day,d.Grade,slip.Units,slip.Paid,slip.Fee,bonus,d.LimitedDays?.Contains(slip.Day)==true);  // ↳ Den echten Termin einschließlich Sperre vermerken.
+        var entry=new ContractMemory(d.Buyer,d.K,d.Signed,slip.Day,d.Grade,slip.Units,slip.Paid,slip.Fee,bonus,d.LimitedDays?.Contains(slip.Day)==true){Quantity=d.Rate?.Quantity};  // ↳ Tatsächliche Menge aus der ursprünglichen Vereinbarung.
         int index=notes.FindIndex(n=>n.Buyer==entry.Buyer&&n.K==entry.K&&n.Result==entry.Result);  // ↳ Nur identische Ereignisarten desselben Abnehmers zusammenfassen.
         if(index>=0){entry=entry with{Times=notes[index].Times+1};notes.RemoveAt(index);}  // ↳ Der neue Einzelbeleg ersetzt den vergangenen.
         notes.Insert(0,entry);  // ↳ Bei gleicher Relevanz gewinnt der jüngste Termin.
