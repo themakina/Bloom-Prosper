@@ -49,6 +49,29 @@ public partial class Main  // ↳ Definiert die Klasse Main
             Must(Ui.HasAction("Wagenposten "+key)&&Hud.DockAmounts(order,order.Lines.Single(l=>l.Key==key))==(ready,moving,done),"Warenausgabe "+key);  // ↳ Keine falschen Mengen auf der anderen Belegzeile.
         }  // ↳ Ende des Positionsvergleichs.
         CheckLine("compost",3,0,0);CheckLine("pea",1,0,0);  // ↳ Beide Artikel warten bezahlt am Schalter.
+        var paidDock=ValleyStore.Encode(V);  // ↳ Den soeben an der Kasse bezahlten Einkauf auch ohne Schubkarre prüfen.
+        Must(V.BuyBarrow().Ok,"Schubkarre vor der ersten Fahrt");  // ↳ Nur die eigene Tragkraft erhöhen, keinen größeren Korb kaufen.
+        decimal wheelCash=cash-Valley.BarrowPrice;  // ↳ Die bereits bezahlte Schicht und den Einkauf kein zweites Mal abziehen.
+        Ui.MarketObject(V.Hall.Dock,true);yield return 0;  // ↳ Aus der Ausgabe heraus beide Träger vergleichen.
+        var ownPath=V.EstimateHaul(null,false);var helperPath=V.EstimateHaul(null,true);  // ↳ Die Verteilung unabhängig von der Anzeige im Kern abfragen.
+        Must(ownPath.Block==""&&helperPath.Block==""&&ownPath.Loads.Single().Units==4&&helperPath.Loads.Select(l=>l.Units).SequenceEqual(new[]{2,2}),"Eine Karrenfahrt oder zwei Handladungen");  // ↳ Drei Säcke und die Saat passen nur zusammen auf den Karren.
+        Must(!Ui.Locked("Alle Fahrten")&&Ui.HasAction("Alle Fahrten"),"Nur eine Fahrt für Mira trotz eigener Schubkarre wählbar · "+Ui.TipFor("Alle Fahrten"));  // ↳ Der eigene Einzelweg darf die Auswahl für Mira nicht sperren.
+        Must(Ui.TipFor("Mira ab Rampe").Contains("2 Fahrten")&&Ui.TipFor("Mira ab Rampe").Contains("4 Wege"),"Miras Bedarf und Schichtrest unterscheiden");  // ↳ Die benötigten Fahrten vom freien Kontingent trennen.
+        Hit("Alle Fahrten");yield return 0;Must(Ui.HasAction("Nur eine Fahrt"),"Nur einen Schichtweg vorsehen");  // ↳ Die Einstellung vor dem Bestätigen ändern.
+        Hit("Mira ab Rampe");yield return 0;  // ↳ Nur eine Handladung ausdrücklich beauftragen.
+        Must(V.PendingPurchase is {Carrier:1,Delivered:0,Repeat:false}&&V.S.Trips==1,"Mira nur einmal beauftragt");  // ↳ Keine automatische zweite Fahrt zulassen.
+        for(int i=0;i<5000&&V.PendingPurchase is {OnBoard:0};i++)V.Advance(.05/Valley.ClockRate);  // ↳ Den tatsächlichen Ladevorgang abwarten.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));Ui.MarketObject(V.Hall.Dock,true);yield return 0;  // ↳ Die Handladung auf dem Weg zum Hof erneut laden.
+        CheckLine("compost",1,2,0);CheckLine("pea",1,0,0);  // ↳ Die Saat und ein Sack bleiben an der Rampe.
+        Must(V.InStore("compost")==0&&V.InStore("pea")==0&&V.F.Money==wheelCash&&V.S.Trips==1,"Kein Eingang vor Miras Entladung");  // ↳ Während der Fahrt weder Vorrat noch Geld doppelt buchen.
+        Drain();yield return 0;  // ↳ Nach genau einem Weg muss der Auftrag ruhen.
+        Must(V.PendingPurchase is {Carrier:-1,Delivered:2,OnBoard:0}&&V.S.Trips==1&&V.F.Money==wheelCash&&V.InStore("compost")==2&&V.InStore("pea")==0,"Rest nach Miras Einzelweg");  // ↳ Zwei Säcke stehen am Hof zur Verfügung.
+        CheckLine("compost",1,0,2);CheckLine("pea",1,0,0);  // ↳ Jede Position auf ihre verbleibende Menge prüfen.
+        Must(Ui.Locked("Alle Fahrten")&&Ui.TipFor("Mira ab Rampe").Contains("1 Fahrt"),"Rest passt bei beiden in eine Fahrt");  // ↳ Die Vorschau mit der neuen Restmenge aktualisieren.
+        Hit("Ab Rampe");Drain();yield return 0;  // ↳ Den gemischten Rest mit der eigenen Schubkarre einlagern.
+        Must(V.PendingPurchase==null&&V.InStore("compost")==3&&V.InStore("pea")==1&&V.F.Money==wheelCash&&V.S.Trips==1&&V.S.Retail!.LastSlip!.Lines.SequenceEqual(bill.Lines),"Restfahrt ohne zweite Zahlung oder Schichtfahrt");  // ↳ Kasse und Beleg mit dem ursprünglichen Warenkorb abgleichen.
+        GD.Print("OK RAMPENFAHRT · eine Karrenfahrt oder zwei Handladungen · Mira einmal, Laden, Rest selbst abgeholt");  // ↳ Den zusätzlichen Bedienweg gesondert ausweisen.
+        LoadWorld(ValleyStore.Decode(paidDock));Ui.MarketObject(V.Hall.Dock,true);yield return 0;  // ↳ Den bisherigen Gegenlauf ohne Schubkarre unverändert fortsetzen.
         Hit("Alle Fahrten");yield return 0;Must(Ui.HasAction("Nur eine Fahrt"),"Einzelweg wählen");  // ↳ Den Folgetransport ausdrücklich offenlassen.
         Hit("Ab Rampe");yield return 0;  // ↳ Die erste Ladung von Hand übernehmen.
         Must(Ui.PickupNote(V.PendingPurchase!).StartsWith("Du holst 2 Stück"),"Eigene Ladung benennen");  // ↳ Keine vier Stück versprechen.

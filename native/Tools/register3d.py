@@ -408,6 +408,10 @@ LOG.update(Bewuchsvergleichkern="Spielgefuehl-Linux")  # ↳ Der Saisonvergleich
 PROBE_TYPES.update(Bewuchsvergleichkern="Kern")  # ↳ Die Höfe laufen ohne Spieloberfläche.
 EVIDENCE.update(Bewuchsvergleichkern="Bewuchs und bytegleiche Spielstände an den Saisonwechseln")  # ↳ Die Prüfung vergleicht den durchlaufenden Hof mit der neu geladenen Kopie.
 
+LOG.update(Weltvergleichkern="Weltvergleich-Linux", Weltvergleichspiel="Weltvergleich-Linux")  # ↳ Der Weltvergleich läuft getrennt vom Bewuchsvergleich.
+PROBE_TYPES.update(Weltvergleichkern="Kern", Weltvergleichspiel="Spiel")  # ↳ Geprüft ist ein Teilversuch im Labor.
+EVIDENCE.update(Weltvergleichkern="100 Jahre mit Testware, vier Haushalten, Fachmarkt und Nachbarlieferungen sowie getrennte Kassenprobe zur Lebensmittelreserve", Weltvergleichspiel="Einzelfahrt an der Rampe und Restabholung nach Laden")  # ↳ Eine vollständige Betriebsbilanz der Nachbarn bleibt offen.
+
 LOG.update(Rueckhaltkern="Rueckhalt-Linux", Rueckhaltspiel="Rueckhalt-Linux")  # ↳ Beide Prüfarten gehören zum selben Durchlauf.
 PROBE_TYPES.update(Rueckhaltkern="Kern", Rueckhaltspiel="Spiel")  # ↳ Die Ortsauskunft wird im Kern geprüft.
 EVIDENCE.update(Rueckhaltkern="Starthäuser, Zuzug und simulierte Antwortzeiten", Rueckhaltspiel="Gerätewahl, Pflanzenrat bei Ausfall, Ortsentwicklung und Speisekarte")  # ↳ Keine Einrichtung oder Antwort eines echten Modells voraussetzen.

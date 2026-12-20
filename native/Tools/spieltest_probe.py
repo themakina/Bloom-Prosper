@@ -1,6 +1,8 @@
 """Prüft die gemeinsamen Spielproben unter Linux. Der Windows-Paketlauf bleibt separat."""
 from collections import Counter  # ↳ Unterscheidet einzelne Wiederholungen von Dubletten im selben Lauf.
 import argparse  # ↳ Vorhandenes Protokoll oder echten Linux-Client wählen.
+import json  # ↳ Die beiden getrennten Ausgaben des Weltvergleichs lesen.
+from decimal import Decimal  # ↳ Kontrollsummen centgenau aus den ursprünglichen JSON-Zahlen bilden.
 import os  # ↳ Nur dem Testprozess ein eigenes Hofverzeichnis geben.
 from pathlib import Path  # ↳ Pfade unabhängig vom Aufrufort bestimmen.
 import shutil  # ↳ Den Paketprüfer für echte Abbruchproben isoliert kopieren.
@@ -46,6 +48,44 @@ def verify(log, folder):  # ↳ Ein vorhandenes Protokoll nur lesen und Änderun
     reject(lines + [end], 'Genau eine passende Abschlussmeldung')  # ↳ Doppelte Schlusszeile erkennen.
     reject(lines + ['   SCRIPT ERROR: Gegenprobe'], 'Fehler im Protokoll')  # ↳ Auch nach dem Abschluss aufgetretene Fehler erkennen.
     return result.stdout.strip(), len(required) * 2, end  # ↳ Erfolg erst nach sämtlichen Prüfungen des gewählten Modus melden.
+
+
+def world_summary(ledger, measurements):  # ↳ Ein fehlendes oder abweichendes Jahr verwirft den gesamten Beleg.
+    def rows(path):  # ↳ Jede Zeile muss ein eigener Datensatz sein.
+        return [json.loads(line,parse_float=Decimal) for line in path.read_text(encoding="utf-8").splitlines()]  # ↳ Fremde Zeilen nie stillschweigend überspringen.
+    def money(value):  # ↳ Alle Eurobeträge mit zwei Nachkommastellen protokollieren.
+        return f"{value:.2f}".replace(".",",")+" €"  # ↳ Die Schreibweise ist unabhängig von der Linux-Sprache.
+    result,marker=rows(ledger)  # ↳ Genau eine Transportbilanz und genau einen Abschluss erwarten.
+    data=rows(measurements)  # ↳ Messwerte beider Durchgänge sowie die Planstatistik.
+    check(len(data)==201 and data[-1]["index"]==88 and data[-1]["reviewed"]==800,"Wochen und Jahre")  # ↳ Acht Wochen je Jahr und hundert Jahre je Zweig.
+    check((result["index"],result["seed"],result["years"])==(88,1662113247,100),"Ausgangswelt")  # ↳ Den festgelegten Startwert unabhängig vom C#-Aufruf prüfen.
+    check(marker==dict(marker="OK WELTVERGLEICH · Hof, Fachmarkt, Haushalte und Nachbarlieferungen",index=88,years=100,days=5600,loads=result["loads"]),"Abschluss")  # ↳ Kein Probelauf über weniger Jahre darf als Langlauf gelten.
+    previous=0  # ↳ Die gemessenen Ladungen müssen in jedem Jahr zunehmen.
+    for year,(a,b) in enumerate(zip(data[:100],data[100:200]),1):  # ↳ Jeden fortgesetzten Jahresstand direkt mit der ununterbrochenen Referenz vergleichen.
+        check(a["replay"] is False and b["replay"] is True and a["saves"]==0 and b["saves"]>=previous+8,f"Ladungen Jahr {year}")  # ↳ Wochenkontrollen und zusätzliche Ladungen auf Fahrten.
+        previous=b["saves"]  # ↳ Die Gesamtzahl nicht aus gerundeten Zeitangaben ableiten.
+        check((b["mode"],b["seed"],b["year"],b["day"])==("welt",1662113247,year,56*year),f"Kalender Jahr {year}")  # ↳ Lücken und doppelte Jahre ausschließen.
+        check(a.keys()==b.keys() and all(a[k]==b[k] for k in a if k not in ("replay","saves","managed","ms")),f"Gleichlauf Jahr {year}")  # ↳ Nur die vier laufabhängigen Angaben dürfen sich unterscheiden.
+        check(len(b["digest"])==64 and 0<b["bytes"]<=b["peak"] and len(b["metres"])==6,f"Spielstand Jahr {year}")  # ↳ Die sechs Wege und der gesamte gespeicherte Zustand gehören zum Vergleich.
+        check(len(b["opening"])==len(b["wallets"])==4 and sum(b["opening"])+b["residentLocal"]+b["residentExternal"]-b["residentFarm"]-b["residentShop"]==sum(b["wallets"]),f"Börsen Jahr {year}")  # ↳ Vier Haushaltsbücher einschließlich der schon erfolgten Morgenbuchungen.
+        check(b["residentFarm"]==b["Turnover"] and b["residentShop"]==b["VillageTakings"] and 240+b["VillageTakings"]-b["supplierCosts"]==b["Capital"],f"Gegenkonten Jahr {year}")  # ↳ Keine Doppelzählung zwischen Fachmarkt und Hof.
+        check(0<=b["incoming"]<=b["packs"]-b["restocked"] and [f["Id"] for f in b["neighbours"]]==[0,1,2],f"Anbieter Jahr {year}")  # ↳ Die Ware auf dem Weg ist noch nicht geliefert.
+        check(b["shoppingDays"]==sum(day%7==2 and day%17!=0 for day in range(year*56)),f"Einkaufsfenster Jahr {year}")  # ↳ Die 17-tägige Spätfahrt hat Vorrang vor der Wochenprobe.
+        check(0<=b["playerPaths"]<=previous and 0<=b["helperPaths"]<=previous,f"Wegpunkte Jahr {year}")  # ↳ Nur geprüfte Sicherungspunkte dürfen als Wegproben zählen.
+        if year in (1,10,25,50,75,100):  # ↳ Nur sechs Stützstellen der vollständigen Kontrolle abdrucken.
+            print(f'WELTSTAND · Jahr {year} · Ladungen {previous} · Stand {b["bytes"]} B · Gehölzzellen über 18 {b["shrubs"]} · Humussumme {b["humus"]} · Wege gesamt {sum(b["metres"]):.1f} m · Durchlauf und Ladereihe {a["ms"]} und {b["ms"]} ms')  # ↳ Wege umfassen Hof, Hilfe und alle Haushalte.
+    check((previous,b["cash"],b["Stock"],b["Turnover"],b["peak"])==(result["loads"],result["end"],result["stock"],result["Turnover"],result["peak"]),"Endstand")  # ↳ Jahresmessung und Ergebnis der Matrix müssen dieselben Werte enthalten.
+    check(result["balance"]+result["Turnover"]-result["Paid"]-result["labour"]==result["end"],"Hofkasse")  # ↳ Investitionen sind bereits vom Startkapital abgezogen.
+    check(result["arrivals"]==result["Sales"]+result["Lost"]+result["stock"] and result["Sales"]==sum(result[k] for k in ("Used","Discarded","Forwarded","pantry")),"Waren")  # ↳ Keine Testanlieferung als zusätzliche Ernte buchen.
+    check(result["Sales"]>0 and b["restocked"]>0 and b["VillageTakings"]>0 and all(f["Deliveries"]>0 and 3*f["Deliveries"]<=f["Units"]<=5*f["Deliveries"] for f in b["neighbours"]),"Geschäfte")  # ↳ Bloßes Fortschreiben der Kalender reicht nicht.
+    check(b["playerPaths"]>0 and b["helperPaths"]>0 and result["late"]==330,"Laden auf Wegen und Spätfahrten")  # ↳ Beide Rollen müssen tatsächlich auf dem Weg geladen worden sein.
+    print(f'WELTWEGE · Ladungen auf begonnener Wegkante mit Folgeweg · Spielfigur {b["playerPaths"]} · Tagesaushilfe {b["helperPaths"]} · Einkaufsfenster bis Mittag {b["shoppingDays"]} · direkte Sprünge auf 23:59 Uhr {result["late"]}')  # ↳ Die Zeitstichprobe umfasst keine durchgehende Minutensimulation.
+    print(f'WELTHOF · Testkapital 20000,00 € · nach Einrichtung {money(result["balance"])} · Umsatz {money(result["Turnover"])} · Aushilfe {money(result["labour"])} · Kühlung {money(result["Paid"])} · Ende {money(result["end"])}')  # ↳ Die Kosten der Einrichtung nur einmal abziehen.
+    print(f'WELTWARE · externe Testzugänge {result["arrivals"]} · verkauft {result["Sales"]} · Hofverlust {result["Lost"]} · Hofrest {result["stock"]} · verbraucht {result["Used"]} · weitergegeben {result["Forwarded"]} · Dorfverlust {result["Discarded"]} · Dorfrest {result["pantry"]}')  # ↳ Beide Mengenbilanzen ausweisen.
+    print(f'WELTHAUSHALTE · vier Börsen · Anfang {money(sum(b["opening"]))} · lokal {money(b["residentLocal"])} · auswärts {money(b["residentExternal"])} · Hof {money(b["residentFarm"])} · Fachmarkt {money(b["residentShop"])} · Ende {money(sum(b["wallets"]))}')  # ↳ Keine persönlichen Einzeldaten veröffentlichen.
+    print(f'WELTMARKT · Anfang 240,00 € · Dorfumsatz {money(b["VillageTakings"])} · Einkauf {money(b["supplierCosts"])} · Ende {money(b["Capital"])} · Packungen verkauft {b["packs"]} · aufgefüllt {b["restocked"]} · unterwegs {b["incoming"]}')  # ↳ Gelieferte und offene Nachbestellungen getrennt zählen.
+    print("WELTNACHBARN · Lieferungen, Stück, nomineller Erlös je Betrieb · "+" · ".join(f'{f["Deliveries"]}, {f["Units"]}, {money(f["Earned"])}' for f in b["neighbours"])+" · keine Kapital- oder Kostenrechnung der Nachbarn")  # ↳ Die Grenze der simulierten Betriebe ausdrücklich benennen.
+    print(f'OK WELTVERGLEICH · Index 88 · Startwert {b["seed"]} · 100 Jahre · 5600 Tage je Zweig · 100 gleiche Jahresstände · {previous} Ladeproben · größte Sicherung {b["peak"]} B')  # ↳ Genau ein lesbarer Abschluss nach allen Kontrollen.
 
 
 def supplemental(regular, additional):
@@ -168,8 +208,12 @@ if __name__ == '__main__':  # ↳ Bestehende Logdatei oder echten Godot-Lauf wä
     source.add_argument('godot', type=Path, nargs='?')  # ↳ Bisherigen Aufruf mit dem Linux-Programm erhalten.
     source.add_argument('--protokoll', type=Path)  # ↳ Bereits aufgezeichnete Spielproben ohne Neubau prüfen.
     source.add_argument('--zusatzlauf', nargs=2, type=Path, metavar=('BISHER', 'ZUSATZ'))  # ↳ Ergänzt das unveränderte Vollprotokoll nach der Pflichtprüfung.
+    source.add_argument('--weltvergleich', nargs=2, type=Path, metavar=('BILANZ', 'MESSUNGEN'))  # ↳ Nur bereits ermittelte Summen und Zwischenstände auswerten.
     args = parser.parse_args()
     supplemental_checks()
+    if args.weltvergleich:  # ↳ Drucke den Abschluss erst nach allen Gegenrechnungen.
+        world_summary(*args.weltvergleich)  # ↳ Beide Dateien bleiben unverändert.
+        sys.exit(0)  # ↳ Keinen neuen Spielstart anstoßen.
     if args.zusatzlauf:
         data = [path.read_text(encoding='utf-8-sig').splitlines() for path in args.zusatzlauf]
         print(*supplemental(*data), sep='\n')

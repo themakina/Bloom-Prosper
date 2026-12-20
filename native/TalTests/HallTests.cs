@@ -184,6 +184,7 @@ static class HallTests  // ↳ Definiert die Klasse HallTests
         SeasonalRange();  // ↳ Ruft SeasonalRange auf
         ShopperClock();  // ↳ Prüft den Einkauf vor den Konkurrenzfällen.
         VillageShoppers();  // ↳ Ruft VillageShoppers auf
+        VillageFoodReserve();  // ↳ Prüft auch die Lebensmittelreserve nach einem Bauteilkauf während der Bedienung.
         TillQueue();  // ↳ Ruft TillQueue auf
         VillageDays();  // ↳ Ruft VillageDays auf
         Deliveries();  // ↳ Ruft Deliveries auf
@@ -522,6 +523,41 @@ static class HallTests  // ↳ Definiert die Klasse HallTests
         }  // ↳ Ende der beiden Bildraten.
         Console.WriteLine("OK REGALZEIT · Regalweg, Bedienzeit, Laden an der Kasse und Rückweg bei 1/15 s und 1/60 s · genau eine Zahlung");  // ↳ Belegt die durchgehende Zeitrechnung am Fachmarkt.
     }  // ↳ Ende der Zeitprobe im Fachmarkt.
+    static void VillageFoodReserve(){  // ↳ Zwischen Regal und Kasse kann derselbe Haushalt noch Bauteile vom Hof kaufen.
+        foreach(decimal? margin in new decimal?[]{0m,null,-.01m}){  // ↳ Prüft die exakte Grenze, den unveränderten Dorfetat und einen fehlenden Cent.
+            var v=Valley.Create(49);v.F.Money=200;  // ↳ Finanziert nur die reguläre Anschaffung auf dem Prüfhof.
+            Accept(v.Build("pump",new(0,0)));int id=v.Pump!.Id;  // ↳ Die leere Regenstation kann der Hof über den Bauteilverkauf wieder abgeben.
+            var (who,wanted)=v.VillageVisit(0);string key=wanted.Single();  // ↳ Verwendet den echten Tageswunsch des ersten vorgesehenen Käufers.
+            var customer=v.S.People[who];var parts=v.Buyback(id);decimal price=v.ShelfPrice(key,1);  // ↳ Beide Angebote beruhen auf den normalen Preisregeln.
+            Check(parts.Ok&&parts.Buyer==who&&parts.Price==66m&&customer.Wallet==146m&&v.InSeason(key)&&price>0,"Bauteilkäufer und erster Fachmarktbesuch");  // ↳ Der normale Start lässt nach dem Verkauf genau achtzig Euro übrig.
+            if(margin is decimal cents)customer.Wallet=Valley.VillageReserve+parts.Price+price+cents;  // ↳ Nur die beiden Centproben passen die Ausgangslage vor der ersten Buchung an.
+            decimal initial=customer.Wallet;bool affordable=initial-parts.Price-price>=Valley.VillageReserve;  // ↳ Berechnet die erwartete Entscheidung unabhängig von der Kassenfunktion.
+            Accept(v.SaveBasket([new(key,1)]));var shelf=v.PlanShelf(key,1);decimal capital=v.S.Retail!.Capital;  // ↳ Eine Liste ermöglicht Dorfkäufe, reserviert aber keine Packung.
+            v.F.Minutes=Valley.VillageShoppingTimes[0]-.5;  // ↳ Beginnt unmittelbar vor dem regulären Aufbruch.
+            Wait(v,()=>v.TillPlace(who)==0&&v.GuestOf(who) is {Served:>0});  // ↳ Die Ware liegt bereits an der Kasse, die Zahlung ist noch offen.
+            Check(v.VillageHeld(key)==1&&v.OnShelf(key)==shelf.Free-1&&v.VillageTakings==0&&customer.Wallet==initial,"Ein Stück im Korb ohne Zahlung");  // ↳ Ein vorgemerkter Artikel darf keinen Nachschub auslösen.
+            var sale=v.Buyback(id);Check(sale.Buyer==who&&sale.Price==parts.Price,"Derselbe Haushalt kauft die Regenstation");  // ↳ Prüft die aktuelle Käuferauswahl statt einen alten Preis einzusetzen.
+            Accept(v.SellParts(sale));decimal left=initial-sale.Price;  // ↳ Lässt eine echte zweite Ausgabe in die laufende Bedienung fallen.
+            v=Reload(v);Check(v.S.People[who].Wallet==left&&v.VillageHeld(key)==1&&v.TillPlace(who)==0,"Bauteilkauf und offener Korb nach Laden");  // ↳ Erhält beide Vorgänge bis zur Schlussprüfung.
+            Wait(v,()=>v.GuestOf(who) is {Leaving:true});  // ↳ Bezahlung und Rücklegen müssen beide die Schlange freigeben.
+            decimal charged=affordable?price:0;int sold=affordable?1:0;var account=v.BudgetOf(who).Single(d=>d.Day==1);  // ↳ Erwartet höchstens eine Fachmarktzahlung zusätzlich zum Bauteilkauf.
+            Check(v.S.People[who].Wallet==left-charged&&v.S.People[who].Wallet>=Valley.VillageReserve&&account.Shop==charged&&account.Farm==sale.Price,  // ↳ Die Lebensmittelreserve bleibt auch nach dem letzten Kassenschritt geschützt.
+                $"Lebensmittelreserve nach Bauteilverkauf · erwartet {left-charged:0.00} €, tatsächlich {v.S.People[who].Wallet:0.00} € · Regalpreis {price:0.00} €");  // ↳ Trennt die tatsächlich beobachtete Abweichung vom Preis der Einzelpackung.
+            Check(v.VillageHeld(key)==0&&v.TillPlace(who)<0&&v.VillageBought(key)==sold&&v.VillageTakings==charged&&  // ↳ Nur eine erfolgreiche Zahlung erhöht die Tageseinnahmen des Händlers.
+                v.S.Retail!.Capital==capital+charged&&v.OnShelf(key)==shelf.Free-sold&&v.Outlook(key).Missing==shelf.Delivery.Missing+sold,"Korb, Ladenkasse und Nachschub");  // ↳ Rückgabe vor Bezahlung macht den Regalplatz vollständig verfügbar.
+            v=Reload(v);Wait(v,()=>v.GuestOf(who)==null);  // ↳ Auch ein erfolgloser Einkauf endet regulär am Wohnhaus.
+            if(margin!=null)continue;  // ↳ Verfolgt die natürliche Ausgangslage noch bis zum nächsten Vormittagsbesuch.
+            do{Accept(v.Finish());}while(v.F.Day<16&&v.VillageVisit(0).Household!=who);  // ↳ Die normalen Tagesabschlüsse zahlen den Lohn aus und planen die folgenden Besuche.
+            var next=v.VillageVisit(0);decimal purse=v.S.People[who].Wallet;  // ↳ Der nächste Wunsch kann aus anderen Artikeln und mehreren Packungen bestehen.
+            var basket=next.Wanted.Where(v.InSeason).ToArray();decimal due=basket.Sum(k=>v.ShelfPrice(k,1));  // ↳ Rechnet etwaige Tagesangebote für jede tatsächlich verfügbare Packung ein.
+            Check(next.Household==who&&purse>left&&due>0&&purse-due>=Valley.VillageReserve&&basket.All(k=>v.OnShelf(k)>0),"Erneuter Besuch nach Geldeingang");  // ↳ Vor der zweiten Fahrt müssen Ware und Geld tatsächlich ausreichen.
+            v.F.Minutes=Valley.VillageShoppingTimes[0]-.5;Wait(v,()=>v.GuestOf(who) is {Paying:true});  // ↳ Wartet auf den normalen nächsten Einkaufsweg statt einen Gast einzusetzen.
+            Check(v.GuestOf(who)!.Basket.SequenceEqual(basket),"Zweiter Warenkorb entspricht dem neuen Tageswunsch");  // ↳ Keine mitgenommene Packung des abgewiesenen Kaufs.
+            Wait(v,()=>v.GuestOf(who) is {Leaving:true});v=Reload(v);  // ↳ Erst die erneute Kassenbedienung darf den Haushalt belasten.
+            Check(v.S.People[who].Wallet==purse-due&&v.VillageTakings==due&&v.BudgetOf(who).Single(d=>d.Day==v.F.Day).Shop==due,"Späterer Fachmarkteinkauf genau einmal bezahlt");  // ↳ Keine Sperre nach Rückgabe und kein nachgeholter Betrag der ersten Fahrt.
+        }  // ↳ Ende der drei voneinander unabhängigen Kassenfälle.
+        Console.WriteLine("OK LEBENSMITTELRESERVE · Bauteilkauf an der Kasse, Laden, genau 80 Euro oder ein Cent zu wenig, Rücklegen ohne Nachschub und weiterer Einkauf nach Geldeingang");  // ↳ Nennt die geprüften Folgen am Regal und in den getrennten Kassen.
+    }  // ↳ Ende der Gegenprobe für die Rücklage.
     static void VillageShoppers(){  // ↳ Definiert die Aktion VillageShoppers
         var (v,who,key)=LastPack();  // ↳ Setzt var (v,who,key) auf LastPack()
         var rack=v.Hall.Bay(key).Access;  // ↳ Initialisiert rack mit v.Hall.Bay(key).Access

@@ -40,6 +40,10 @@ if(args.Length>0&&args[0]=="--balance-bilanz"){  // ↳ Führt ausschließlich d
 if(args is ["--balance-teilmengen",var pairWorlds,var pairDays]){BalanceTrials.CompareParts(int.Parse(pairWorlds),int.Parse(pairDays));return;}  // ↳ Vergleicht den Ausbau mit und ohne Teilverkäufe am Dorfmarkt.
 if(args.Length==3&&args[0]=="--balance"){BalanceTrials.Run(int.Parse(args[1]),int.Parse(args[2]));return;}  // ↳ Führt den Zweig aus, wenn args.Length==3&&args[0]=="--balance"
 if(args.Length==4&&args[0]=="--farm-years"){FarmSeasons.Run(int.Parse(args[1]),int.Parse(args[2]),int.Parse(args[3]));return;}  // ↳ Führt den Zweig aus, wenn args.Length==4&&args[0]=="--farm-years"
+if(args.Contains("--welt")){  // ↳ Den Teilversuch ausdrücklich neben der bisherigen Planprobe wählen.
+    if(args is not ["--plan-years",var firstWorld,var worldCount,var worldYears,"--welt"])throw new ArgumentException("--plan-years Start Anzahl Jahre --welt");  // ↳ Bei Tippfehlern keinen unabhängigen Standardlauf auslösen.
+    LogisticsTests.WorldYears(int.Parse(firstWorld),int.Parse(worldCount),int.Parse(worldYears));return;  // ↳ Erst den Durchlauf und dann denselben Betrieb mit Ladungen prüfen.
+}  // ↳ Ohne Zusatz gilt weiterhin die ursprüngliche Befehlsfolge.
 if(args.Length==4&&args[0]=="--plan-years"){LogisticsTests.Matrix(int.Parse(args[1]),int.Parse(args[2]),int.Parse(args[3]),true);return;}  // ↳ Führt den Zweig aus, wenn args.Length==4&&args[0]=="--plan-years"
 if(args.Length==4&&args[0]=="--network-years"){LogisticsTests.Matrix(int.Parse(args[1]),int.Parse(args[2]),int.Parse(args[3]));return;}  // ↳ Führt den Zweig aus, wenn args.Length==4&&args[0]=…
 if(args.Contains("--morning")){MorningTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--morning")

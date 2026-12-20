@@ -82,7 +82,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     }  // ↳ Ende von ReturnBasket
     void PayGuest(RetailLedger shop,Agent a,HallGuest g){  // ↳ Definiert die Aktion PayGuest
         decimal due=g.Basket.Sum(key=>ShelfPrice(key,1));  // ↳ Initialisiert due mit die Summe für g.Basket
-        if(a.Wallet<due||!Euro.Valid(shop.Capital+due)){ReturnBasket(g);return;}  // ↳ Führt den Zweig aus, wenn a.Wallet<due||!Euro.Valid(shop.Capital…
+        if(!Affords(a,due)||!Euro.Valid(shop.Capital+due)){ReturnBasket(g);return;}  // ↳ Prüft nach möglichen weiteren Ausgaben dieselbe Lebensmittelreserve wie beim Griff ins Regal.
         foreach(var key in g.Basket){  // ↳ Verarbeitet jedes key aus g.Basket
             if(!shop.Shelves.TryGetValue(key,out var stock))shop.Shelves[key]=stock=new();  // ↳ Setzt shop.Shelves[key] auf stock=new(), falls !shop.Shelves.TryGetValue(key,out var…
             stock.Village++;stock.VillageIncome+=ShelfPrice(key,1);  // ↳ Erhöht stock.Village um eins
