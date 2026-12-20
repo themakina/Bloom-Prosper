@@ -1102,6 +1102,11 @@ LOG.update(Abholanteilspiel="Gestaltung-Linux")  # ↳ Bindet die Prüfung an de
 PROBE_TYPES.update(Abholanteilspiel="Spiel")  # ↳ Ordnet die geprüfte Ebene zu.
 EVIDENCE.update(Abholanteilspiel="Drei Stufen vor der Zusage prüfen und bei einem Fehltermin den vereinbarten Betrag zahlen")  # ↳ Beschreibt die belegte Wirkung.
 
+# BP-050.04, 051.02, 053.01 und 053.03: Ausstattung des Hühnerstalls. Kern und Stallfenster stammen aus demselben Linux-Lauf.
+LOG.update(Stallkern="Stallpflege-Linux", Stallspiel="Stallpflege-Linux")  # ↳ Futterautomat, Tanktränke, Einstreu und Brutnest stammen aus demselben Lauf.
+PROBE_TYPES.update(Stallkern="Kern", Stallspiel="Spiel")  # ↳ Trennt die Stallrechnung im Kern von der Bedienung im Stallfenster.
+EVIDENCE.update(Stallkern="Futterautomat, Tanktränke, Einstreu je Feld, Brutnest und abgewiesene Manipulationen mit Laden", Stallspiel="Seite Ausstattung im Hühnerstall mit Klicks, Speichern und Laden")  # ↳ Nennt die belegten Teile der Stallpflege.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

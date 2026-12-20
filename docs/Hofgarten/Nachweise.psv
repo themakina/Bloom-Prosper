@@ -1096,3 +1096,9 @@ abholjahr|TalCore/Deals.cs|TalTests/DealTests.cs|Abholjahrkern|OK ABHOLJAHR ·|F
 abholjahr3d|Tal/VillageMarket.cs|Tal/EnterpriseChecks.cs|Abholjahrspiel|OK ABHOLJAHR 3D ·|LongSeriesChecks
 abholanteil|TalCore/Deals.cs|TalTests/DealTests.cs|Abholanteilkern|OK ABHOLANTEIL ·|RiskShares
 abholanteil3d|Tal/VillageMarket.cs|Tal/EnterpriseChecks.cs|Abholanteilspiel|OK ABHOLANTEIL 3D ·|StakeChecks
+futterautomat|TalCore/CoopGear.cs|TalTests/CoopGearTests.cs|Stallkern|OK Futterautomat ·|Feeder
+tanktraenke|TalCore/CoopGear.cs|TalTests/CoopGearTests.cs|Stallkern|OK Tanktränke ·|Drinker
+einstreu|TalCore/CoopGear.cs|TalTests/CoopGearTests.cs|Stallkern|OK Einstreu ·|Litter
+brutnest|TalCore/CoopGear.cs|TalTests/CoopGearTests.cs|Stallkern|OK Brutnest ·|Nest
+stallausstattung|TalCore/CoopGear.cs|TalTests/CoopGearTests.cs|Stallkern|OK Stallausstattung ·|Tampered
+stallpflege|Tal/CoopGearWindow.cs|Tal/CoopGearChecks.cs|Stallspiel|OK STALLPFLEGE ·|CoopGearChecks
