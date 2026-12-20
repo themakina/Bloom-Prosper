@@ -405,6 +405,12 @@ Stehen die Pflanzen eng und fehlen Nährstoffe, wachsen sie langsamer. Versetze 
 >
 > Auch das Mähen entfernt Löwenzahn. Spare die Stelle mit dem Radierer aus, wenn du später pflücken willst. Nach einem Schnitt müssen Gras und Blüten erst nachwachsen. Im Winter und bei Schneefall findest du keinen Löwenzahn.
 
+### Woher kommt die Saat auf der Wiese?
+
+> **In Entwicklung** · Wähle in **Vegetation → Spielregeln** für **Ausbreitung** die Stufe **Mittel** oder **Stark**. Lass blühende Flächen stehen und öffne am nächsten Tag **Samenwege**. Mit **Von** und **Nach** springst du zum Ausgangspunkt oder zum Ziel auf der Standortkarte.
+>
+> Löwenzahn fliegt mit dem Wind. Bei trockenem Wetter tragen Ameisen Veilchensamen auf benachbarte lockere Böden. Dort steigt das Blühangebot. Regen kann Breitwegerich hangabwärts versetzen. Sein Laub verstärkt die grüne Bodenbedeckung. Fallen Samen in ein Freilandbeet, prüfe den Bewuchs. Erst wenn dort tatsächlich Unkraut wächst, musst du jäten.
+
 ### Wie helfe ich den Wildbienen?
 
 Du möchtest am Beet mähen und später mehr Früchte ernten? Male mit **Rasen mähen** eine Spur über die Wiese. Bei **Nistplätze im Schnitt** ändere die Spur oder schalte **Blühsaum** ein. Der goldene Rand lässt einen Meter Wiese um deine Beete stehen. Liegt ein Nest weiter weg, spare die Stelle mit dem Radierer aus.
