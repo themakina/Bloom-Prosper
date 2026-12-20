@@ -1598,12 +1598,20 @@
       "supplement": [
         "Hofblick-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "fba5dd993e06d7545724b601c3f58832f37632c93d21f64c87ceb4c7b3222b7c",
+      "results": "a885eec9c8468c33054931bbf79f01e906a846f3e0b60f2d6c63223ea276b5a9",
+      "supplement": [
+        "Solarhof-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "fba5dd993e06d7545724b601c3f58832f37632c93d21f64c87ceb4c7b3222b7c",
-  "results": "a885eec9c8468c33054931bbf79f01e906a846f3e0b60f2d6c63223ea276b5a9",
+  "code": "28abaf4cdd3e921844b42e415b883f39949cf4d6feede026f9c5944927a6edcc",
+  "results": "836c7238aa62c2479f052f93067c7bed560f07aa71d88a4d4d93ec6456c08bc3",
   "supplement": [
-    "Solarhof-Linux.txt"
+    "ReihenUndAbholung-Linux.txt"
   ]
 }

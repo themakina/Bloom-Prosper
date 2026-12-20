@@ -179,6 +179,12 @@ Die folgende fachliche Reihenfolge ergänzt die nächste Runde für [teilweise s
 
 <a id="entwicklungsauftrag-vom-17-dezember-2026-stand-je-abschnitt"></a>
 
+### Wie wirken sich Einzelpunkte und Kaufanfragen auf meine Pläne aus?
+
+Für BP-031.03 und BP-031.04 gilt der Mindestabstand im geteilten Freihandbeet in beiden Reihenfolgen zwischen Reihe und Einzelpunkt. Als Nächstes versetzte Einzelpflanzen an drei Teilflächen mit unterschiedlichen Kulturen prüfen. Ein zu enger Plan muss nach der Korrektur wieder nutzbar sein.
+
+Bei BP-066.06 und BP-066.10 siehst du vor einer Kaufanfrage, an welchem Abend danach mehr Ware für den Hausvertrag fehlt. [Die Probe](docs/Weitental2/TESTING.md#reihen-kaufanfragen-und-abholbelege) verfolgt den Verkauf bis zur Bezahlung und zur Vertragsstrafe. Vor parallelen Lieferverträgen jedem Abholbeleg die richtige Zusage zuordnen und gemeinsam beanspruchte Ware je Termin nur einmal zählen.
+
 ## Offene Arbeit je Fachgebiet
 
 Die Abschnittsnummern beziehen sich auf den Entwicklungsauftrag. Die [Fachquellen](docs/Hofgarten/Anforderungen.psv) und die [Abnahmekriterien je Teilfunktion](docs/Hofgarten/Funktionen.psv) bleiben vollständig maßgeblich.
