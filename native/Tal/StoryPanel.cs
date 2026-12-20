@@ -1,0 +1,121 @@
+using Godot;  // ↳ Nutzt Farben, Zeichenflächen und den Bildzähler von Godot.
+namespace Tal;  // ↳ Ordnet das Fenster dem Tal zu.
+
+// BP-094.14 · Seitenfenster „Talgeschichte“: zwölf Kapitel für die ersten drei Hofjahre, je Kapitel ein Brief aus dem
+// Dorf und drei Anliegen. Das Fenster rechnet nichts selbst. Kapitel, Fortschritt, Fristen und Texte stammen aus
+// TalCore/Storybook.cs. Einstiege: Hofpost (Brief, Dank, Kapitelende), Hofchronik, das angeheftete Vorhaben, die
+// Vorhabenauswahl und die Hofsuche. Überspringen und Wiederaufnehmen sind die einzigen Handlungen am Hof. Anheften
+// ändert nur die Hilfeeinstellung.
+public partial class Hud  // ↳ Ergänzt die Bedienung um die Talgeschichte.
+{  // ↳ Beginn von Hud
+    const int StoryLetterRows=7,StoryTaskRows=2,StoryIntroRows=4,StoryRowStep=84,StoryListStep=26;  // ↳ Zeilen für Brief, Aufgabe und Einleitung, Abstand der Anliegen und der Kapitelliste.
+    // Einleitung der Übersicht: Ablauf, Belohnung und Freiheit in drei Sätzen.
+    internal const string StoryIntro="Jede Jahreszeit bittet dich jemand aus dem Dorf in einem Brief um drei Dinge. Erfüllte Anliegen bringen Ansehen in der Wertung Nachbarschaft. Überspringen kostet nichts.";  // ↳ Höchstens vier Zeilen.
+    // Gezeigtes Kapitel je Hof. 0 ist die Übersicht aller Kapitel.
+    (Valley? World,int Chapter) storyPage;  // ↳ Ein anderer Hof beginnt neu.
+    // Gemerkte Ansicht: Kapitel und Texte entstehen nur bei neuem Hof, neuer Seite, neuem Hofstand oder neuem Tag und
+    // sonst alle zwanzig Bilder. So folgt der Fortschritt der Arbeit auf dem Hof, ohne in jedem Bild neu zu rechnen.
+    (Valley? World,int Page,int Revision,int Day,ulong Tick) storyKey;  // ↳ Stand, zu dem die gemerkten Texte gehören.
+    StoryChapterView? storyView;  // ↳ Gemerktes Kapitel oder null für die Übersicht.
+    string storyTop="",storyStatus="",storyNext="";  // ↳ Kopfzeile, Stand des Kapitels und Sperrgrund für das Weiterblättern.
+    string[] storyTasks=[],storyRows=[];  // ↳ Aufgaben mit Person und Stand je Kapitel der Übersicht.
+    internal int StoryPage=>storyPage.World==V?storyPage.Chapter:-1;  // ↳ Für die Proben: das gezeigte Kapitel dieses Hofs.
+    // Für die Proben: Zeilen und Breite eines Textes in der Leseschrift bei normaler Größe, wie das Fenster sie setzt.
+    internal int StoryRows(string text,float width,int size)=>Wrapped(text,width,size,99);  // ↳ Dieselbe Umbruchregel wie Paragraph.
+    internal float StoryWidth(string text,int size,bool serif=false)=>(serif?display:Body).GetStringSize(text,fontSize:size).X;  // ↳ Misst wie T bei normaler Schrift.
+    // Für die Proben: Kopf, Titel, Text und Zeile einer Meldung, wie die Karte der Hofpost sie zeigt.
+    internal (string Head,string Title,string Body,string Line) StoryCard(Bulletin note){  // ↳ Dieselben Wege wie BulletinCard.
+        var entry=HonourNote(note);var (body,line)=HonourCard(entry);  // ↳ Kopf und Titel, dann Text und Zeile.
+        return (entry.Head,entry.Title,body,line);  // ↳ Alles, was die Karte setzt.
+    }  // ↳ Ende von StoryCard
+
+    // Öffnet die Talgeschichte. Ohne Angabe erscheint das offene oder zuletzt erzählte Kapitel, vor dem ersten die Übersicht.
+    internal void OpenStory(int chapter=-1){  // ↳ Einstieg aus Hofpost, Chronik, Vorhaben und Suche.
+        storyPage=(V,chapter<0?V.StoryOpened:Math.Clamp(chapter,0,V.StoryOpened));  // ↳ Nur begonnene Kapitel lassen sich zeigen.
+        App.Open("story");  // ↳ Öffnet das Seitenfenster.
+    }  // ↳ Ende von OpenStory
+    // Kapitel zu einer Meldung der Talgeschichte: Brief über den Kapiteltitel, Kapitelende über die Nummer, Dank über das
+    // Anliegen. Titel von Kapiteln und Anliegen sind im Katalog eindeutig. Der Abschluss der Geschichte führt zur Übersicht.
+    internal static int StoryNoteChapter(Bulletin note){  // ↳ Liefert die Kapitelnummer oder 0 für die Übersicht.
+        var part=note.Text.Split(" · ",3);  // ↳ Kopf, Titel und Text wie bei allen Meldungen der Chronik.
+        if(part.Length<3)return 0;  // ↳ Eine fremde Form führt zur Übersicht.
+        if(part[0]=="Anliegen erfüllt")return StoryCatalogue.ById.Values.FirstOrDefault(p=>p.Title==part[1])?.Chapter??0;  // ↳ Dank für ein Anliegen.
+        if(StoryCatalogue.Chapters.FirstOrDefault(c=>c.Title==part[1]) is {} chapter)return chapter.Number;  // ↳ Brief eines Kapitels.
+        return part[1].Split(' ') is ["Kapitel",var number,"abgeschlossen"]&&int.TryParse(number,out int k)?k:0;  // ↳ Ende eines Kapitels.
+    }  // ↳ Ende von StoryNoteChapter
+
+    // Liest Kapitel und Texte neu, sobald sich Hof, Seite, Hofstand oder Tag ändern, sonst alle zwanzig Bilder.
+    void StoryRefresh(int page){  // ↳ Hält Texte und Listen aus dem Zeichenweg heraus.
+        var key=((Valley?)V,page,V.Revision,F.Day,Engine.GetProcessFrames()/20);  // ↳ Stand dieses Bildes.
+        if(storyKey==key)return;  // ↳ Alles ist schon gemerkt.
+        storyKey=key;storyView=V.StoryChapter(page);  // ↳ Kapitel aus dem Kern oder null für die Übersicht.
+        int count=StoryCatalogue.Chapters.Count;  // ↳ Zwölf Kapitel im Katalog.
+        if(storyView is {} c){  // ↳ Ein begonnenes Kapitel.
+            storyTop=$"Kapitel {page} von {count}";  // ↳ Kopfzeile über dem Titel.
+            int left=c.Until-F.Day+1;  // ↳ Verbleibende Tage einschließlich heute.
+            string when=c.Open?left>1?$"noch {left} Tage":"heute letzter Tag":c.Closed-1>c.Opened?$"Tag {c.Opened} bis {c.Closed-1}":$"Tag {c.Opened}";  // ↳ Frist des offenen oder Zeitraum des abgeschlossenen Kapitels.
+            storyStatus=$"{c.Fulfilled} von {c.Pleas.Length} erfüllt   ·   {when}";  // ↳ Stand und Frist.
+            storyTasks=[..c.Pleas.Select(p=>$"{p.Name}: {p.Task}")];  // ↳ Wer was braucht.
+            storyNext=page<V.StoryOpened?"":page==count?"Das ist das letzte Kapitel.":  // ↳ Weiterblättern nur zu begonnenen Kapiteln.
+                V.StoryWaiting() is {Length:>0} wait?wait:$"Kapitel {page+1} beginnt, wenn dieses endet.";  // ↳ Nennt, wann es weitergeht.
+        }else{  // ↳ Die Übersicht.
+            storyTop="Drei Jahre im Tal";  // ↳ Kopfzeile der Übersicht.
+            storyRows=[..StoryCatalogue.Chapters.Select(d=>V.StoryChapter(d.Number) is not {} s?"folgt":s.Open?"läuft":$"{s.Fulfilled} von {s.Pleas.Length}")];  // ↳ Stand je Kapitel.
+            storyNext=V.StoryWaiting();  // ↳ Wann das nächste Kapitel beginnt.
+        }  // ↳ Ende der Übersicht.
+    }  // ↳ Ende von StoryRefresh
+
+    void StoryPanel(){  // ↳ Zeichnet das Seitenfenster.
+        if(storyPage.World!=V)storyPage=(V,V.StoryOpened);  // ↳ Ein anderer Hof beginnt beim offenen oder letzten Kapitel.
+        int page=Math.Clamp(storyPage.Chapter,0,V.StoryOpened);  // ↳ Nur begonnene Kapitel lassen sich zeigen.
+        StoryRefresh(page);  // ↳ Texte zum heutigen Stand.
+        Side(storyTop,"Talgeschichte",630);  // ↳ Rahmen mit Titel und Schließen, endet über der Werkzeugleiste.
+        if(storyView is {} c)StoryChapterPage(c);else StoryList();  // ↳ Ein Kapitel oder die Übersicht.
+        if(storyView!=null)LinkButton(Left,702,100,36,"Übersicht",()=>storyPage=(V,0),size:15,control:"Alle Kapitel",advice:"Alle zwölf Kapitel mit ihrem Stand.");  // ↳ Weg zur Übersicht.
+        bool pinned=V.HelpState.Goal=="story";  // ↳ Die Geschichte ist das angeheftete Vorhaben.
+        SwitchButton(Left+108,702,122,36,"Anheften",()=>Prefs(V.HelpState with{Goal=pinned?null:"story",GoalHidden=false}),  // ↳ Heftet an oder löst, ohne den Hof zu verändern.
+            blocked:!V.StoryOn?V.StoryWaiting():pinned||!V.StoryFinished?null:"Alle Kapitel sind erzählt.",on:pinned,size:15,control:"Talgeschichte anheften",  // ↳ Ohne Geschichte oder nach dem letzten Kapitel gibt es nichts anzuheften.
+            advice:pinned?"Löst das Vorhaben. Die Geschichte läuft weiter.":"Zeigt den Stand der Geschichte oben als Vorhaben.");  // ↳ Erklärt die Wirkung.
+        LinkButton(Left+238,702,109,36,"Hofchronik",()=>OpenChronicle(),size:15,control:"Hofchronik öffnen",advice:"Abgeschlossene Kapitel und die Wertung Nachbarschaft.");  // ↳ Weg zur Chronik.
+    }  // ↳ Ende von StoryPanel
+
+    void StoryChapterPage(StoryChapterView c){  // ↳ Brief und Anliegen eines Kapitels.
+        int n=c.Def.Number;  // ↳ Nummer des Kapitels.
+        T(c.Def.Title,Left,238,262,20,Ink,false,true);  // ↳ Titel des Kapitels neben den Pfeilen.
+        Button(Left+269,223,36,30,"‹",()=>storyPage=(V,n-1),blocked:n>1?null:"Das ist das erste Kapitel.",control:"Voriges Kapitel");  // ↳ Blättert zurück.
+        Button(Left+311,223,36,30,"›",()=>storyPage=(V,n+1),blocked:storyNext==""?null:storyNext,control:"Nächstes Kapitel");  // ↳ Blättert zu einem begonnenen Kapitel vor.
+        T($"Brief von {c.Sender}   ·   {c.Role}",Left,266,Span,15,Sub);  // ↳ Absender und Rolle im Dorf.
+        Paragraph(c.Letter,Left,290,Span,Ink,StoryLetterRows,14,18);  // ↳ Der Brief in höchstens sieben Zeilen.
+        DrawLine(new(Left,412),new(Left+Span,412),Line,1);  // ↳ Trennt Brief und Anliegen.
+        T("ANLIEGEN",Left,430,90,14,Green);  // ↳ Überschrift der Anliegen.
+        T(storyStatus,Left+90,430,Span-90,14,Sub,false,false,true);  // ↳ Stand und Frist rechtsbündig.
+        for(int i=0;i<c.Pleas.Length;i++){  // ↳ Die drei Anliegen des Kapitels.
+            var p=c.Pleas[i];int r=450+i*StoryRowStep;  // ↳ Anliegen und Oberkante seiner Zeile.
+            T(p.Def.Title,Left,r+13,220,17,p.Open||p.Done>0?Ink:Fade,false,true);  // ↳ Titel, matt bei übersprungenen Anliegen.
+            if(p.Done>0)T($"Erfüllt · Tag {p.Done}",Left+224,r+13,123,14,Green,false,false,true);  // ↳ Erfüllt mit Tag.
+            else if(!c.Open)T("Nicht erfüllt",Left+224,r+13,123,14,Fade,false,false,true);  // ↳ Liegen geblieben, ohne Folgen.
+            else{  // ↳ Im offenen Kapitel lässt sich das Anliegen überspringen oder wieder aufnehmen.
+                string id=p.Def.Id;bool aside=p.Aside;  // ↳ Kennung und heutige Wahl für die Handlung.
+                Button(Left+237,r,110,26,aside?"Aufnehmen":"Überspringen",()=>App.Act(V.SetPleaAside(id,!aside),true),size:14,  // ↳ Bucht nichts, ändert nur die Wahl im Kapitel.
+                    control:(aside?"Wieder aufnehmen ":"Überspringen ")+p.Def.Title,  // ↳ Eindeutiger Name je Anliegen.
+                    advice:aside?"Das Anliegen zählt wieder bis zum Ende des Kapitels.":"Kostet nichts. Bis zum Ende des Kapitels kannst du es wieder aufnehmen.");  // ↳ Erklärt die Wirkung.
+            }  // ↳ Ende der Handlung.
+            Paragraph(storyTasks[i],Left,r+37,Span,p.Open?Sub:Fade,StoryTaskRows,14,17);  // ↳ Wer was braucht, höchstens zwei Zeilen.
+            Meter(Left,r+67,150,p.Share,p.Done>0?Green:p.Aside?Fade:Ochre);  // ↳ Fortschritt seit Kapitelbeginn.
+            T(p.Amount,Left+158,r+70,189,14,p.Open?Ink:Fade,false,false,true);  // ↳ Stand in Stück oder Euro, auch vierstellige Beträge.
+        }  // ↳ Ende der Anliegen.
+    }  // ↳ Ende von StoryChapterPage
+
+    void StoryList(){  // ↳ Alle Kapitel mit ihrem Stand.
+        T("Zwölf Kapitel für die ersten drei Jahre",Left,238,Span,19,Ink,false,true);  // ↳ Überschrift der Übersicht.
+        Paragraph(StoryIntro,Left,266,Span,Sub,StoryIntroRows,14,18);  // ↳ Ablauf und Belohnung.
+        if(storyNext!="")Paragraph(storyNext,Left,346,Span,Ochre,2,14,18);  // ↳ Wann es weitergeht.
+        for(int n=1;n<=storyRows.Length;n++){  // ↳ Eine Zeile je Kapitel.
+            int y=392+(n-1)*StoryListStep,k=n;bool begun=n<=V.StoryOpened;  // ↳ Lage, Nummer für die Handlung und Stand.
+            T(n.ToString(),Left,y,22,14,Sub);  // ↳ Nummer des Kapitels.
+            T(StoryCatalogue.Chapters[n-1].Title,Left+24,y,196,15,begun?Ink:Fade);  // ↳ Titel, matt vor dem Beginn.
+            T(storyRows[n-1],Left+222,y,56,14,storyRows[n-1]=="läuft"?Ochre:Sub,false,false,true);  // ↳ Stand des Kapitels.
+            if(begun)LinkButton(Left+283,y-11,64,22,"Lesen",()=>storyPage=(V,k),size:14,control:$"Kapitel {n} lesen");  // ↳ Öffnet das Kapitel.
+        }  // ↳ Ende der Kapitel.
+    }  // ↳ Ende von StoryList
+}  // ↳ Ende von Hud

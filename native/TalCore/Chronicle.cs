@@ -89,7 +89,9 @@ public static class HonourBook  // ↳ Definiert die Klasse HonourBook
         new("team","Personal","Einstellungen","Einstellung"),  // ↳ Ergänzt das Feld Tracks
         new("schicht","Schichten","Schichten","Schicht"),  // ↳ Ergänzt das Feld Tracks
         new("arbeit","Teamarbeit","Arbeiten","Arbeit"),  // ↳ Ergänzt das Feld Tracks
-        new("kurs","Fortbildungen","Fortbildungen","Fortbildung")  // ↳ Ergänzt das Feld Tracks
+        new("kurs","Fortbildungen","Fortbildungen","Fortbildung"),  // ↳ Ergänzt das Feld Tracks
+        // Erfüllte Anliegen der Talgeschichte (BP-094.14). Ein Anliegen bleibt erfüllt, die Zahl wächst nur.
+        new("anliegen","Nachbarschaft","Anliegen","Anliegen")  // ↳ Zählt erfüllte Anliegen aller Kapitel.
     ];  // ↳ Ergänzt das Feld Tracks
     // Size of the catalogue in the versions whose saves did not record it yet.
     public const int Early=82;  // ↳ Initialisiert Early mit 82
@@ -153,6 +155,8 @@ public sealed class Chronicle  // ↳ Definiert die Klasse Chronicle
     // The classes of the village show the farm puts its weight on, in the order chosen.
     // Absent until the first choice, so older saves keep their exact fields.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<FocusEntry>? Focus;  // ↳ Legt Focus vom Typ List<FocusEntry>? an
+    // Kapitel und Anliegen der Talgeschichte (BP-094.14). Fehlt auf Höfen ohne Geschichte, ältere Stände behalten ihre Felder.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public StoryBook? Story;  // ↳ Offenes Kapitel und abgeschlossene Seiten.
 
     public static readonly IReadOnlyDictionary<string,string> RecordNames=new Dictionary<string,string>{  // ↳ Initialisiert RecordNames mit ein neues Objekt vom Typ Dictionary<string,string>
         ["gewinn"]="Bestes Tagesergebnis",["ernte"]="Größte Tagesernte",["absatz"]="Stärkster Verkaufstag",  // ↳ Setzt ["gewinn"] auf "Bestes Tagesergebnis"
@@ -199,6 +203,7 @@ public sealed class Chronicle  // ↳ Definiert die Klasse Chronicle
             "schicht"=>s.Staff?.Shifts??0,  // ↳ Für "schicht" gilt s.Staff?.Shifts oder ersatzweise 0
             "arbeit"=>s.Staff?.Tasks??0,  // ↳ Für "arbeit" gilt s.Staff?.Tasks oder ersatzweise 0
             "kurs"=>s.Staff?.Courses??0,  // ↳ Für "kurs" gilt s.Staff?.Courses oder ersatzweise 0
+            "anliegen"=>StoryCatalogue.Fulfilled(s.Chronicle),  // ↳ Erfüllte Anliegen der Talgeschichte, ohne Geschichte 0.
             _=>throw new InvalidDataException("Unbekannte Wertung "+track)  // ↳ Für _ gilt throw new InvalidDataException("Unbekannte…
         };  // ↳ Ende von Measure
     }  // ↳ Ende von Measure
@@ -316,6 +321,7 @@ public sealed class Chronicle  // ↳ Definiert die Klasse Chronicle
         }  // ↳ Ende von Schleife über c.Honours
         // After the distinctions, whose days open the places of a focus.
         if(!FocusBook.Valid(c,f))return false;  // ↳ Liefert false, falls !FocusBook.Valid(c,f)
+        if(!StoryCatalogue.Valid(s,c))return false;  // ↳ Kapitel, Jahreszeiten und Anliegen der Talgeschichte passen zu den Zählern des Hofs.
         int span=4*f.Options.Length,last=0;  // ↳ Legt span, last vom Typ int an
         foreach(var y in c.Years){  // ↳ Verarbeitet jedes y aus c.Years
             if(y==null||y.Year<=last||y.Year>=f.Year||y.Harvest<0||y.Sold<0||y.Prime<0||y.Income<0||y.Cost<0||  // ↳ Liefert false, falls y==null||y.Year<=last||y.Year>=f.Year||y…
@@ -444,6 +450,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         foreach(var line in S.Diary?.Bank?.Lines.Where(l=>l.Name!=null)??[])  // ↳ Verarbeitet jedes line aus S.Diary?.Bank?.Lines.Where(l=>l.Name!=null…
             lines.Add(new(line.NamedOn,Year(line.NamedOn),"Hofsorte",$"{StrainTitle(line)} benannt",  // ↳ Ergänzt new(line.NamedOn,Year(line… in lines
                 $"{Standing(line)} · Generation {line.Generation} am Hof · Sortenstabilität {line.Stability} % · Seltenheit {RarityName(line.Rarity)}.",0));  // ↳ Übergibt $"{Standing(line)} · Generation {line…
+        lines.AddRange(StoryLines(Year));  // ↳ Eine Zeile je abgeschlossenem Kapitel der Talgeschichte.
         var tokens=DiscoverySearch.Prepare(query);  // ↳ Initialisiert tokens mit DiscoverySearch.Prepare(query)
         return lines.Select((line,index)=>(line,index))  // ↳ Liefert ein Array aus lines.Select((line,index)=>(line,index))…
             .Where(x=>(year==0||x.line.Year==year)&&(tokens.Length==0||DiscoverySearch.Rank(DiscoverySearch.Normalize(x.line.Title),  // ↳ Ergänzt die Argumente von lines.Select((line,index)=>…
@@ -456,7 +463,9 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     int reviewed=-1;  // ↳ Initialisiert reviewed mit -1
     void ReviewHonours(){  // ↳ Definiert die Aktion ReviewHonours
         _=Annals;  // ↳ Setzt _ auf Annals
-        if(Chronicle.Award(S).Count>0)Revision++;  // ↳ Erhöht Revision um eins, falls Chronicle.Award(S).Count>0
+        bool story=ReviewStory();  // ↳ Erfüllte Anliegen zuerst, ihre Auszeichnung folgt im selben Durchgang.
+        if(Chronicle.Award(S).Count>0){story|=ReviewStory();Revision++;}  // ↳ Neues Ansehen kann ein Anliegen erfüllen.
+        else if(story)Revision++;  // ↳ Auch ein erfülltes Anliegen ohne Auszeichnung ändert die Ansicht.
     }  // ↳ Ende von ReviewHonours
     // A farm saved by an earlier version may already prove tiers that this catalogue adds.
     // They are entered under the day of loading, before the notices start to compare.
@@ -483,6 +492,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 AddNotice($"Speisekarte · Linie {meal.Line} · {Content.Buyers["inn"].Name} fragt, ob du „{meal.FinishedName}“ wieder anbaust. Die Suppe bleibt auf der Karte.",BulletinKind.Honour,path:"chronicle");  // ↳ Berücksichtigt stumme Meldungen und lässt das angeheftete Ziel unangetastet.
             }  // ↳ Ende der einmaligen Erinnerung.
         }  // ↳ Ende des Frühlingsgrußes.
+        StoryNight();  // ↳ Talgeschichte: Anliegen eintragen, Kapitel schließen und das nächste öffnen.
         Chronicle.Award(S);  // ↳ Ruft Chronicle.Award mit S auf
     }  // ↳ Ende von ChronicleNight
 }  // ↳ Ende von Valley

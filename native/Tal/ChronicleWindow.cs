@@ -124,6 +124,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende von OpenChronicle
     // A notice leads to the page that holds its entry.
     internal void OpenChronicle(Bulletin note){  // ↳ Definiert die Aktion OpenChronicle
+        if(note.Path=="story"&&V.StoryOn){OpenStory(StoryNoteChapter(note));return;}  // ↳ Brief, Dank und Kapitelende der Talgeschichte führen zu ihrem Kapitel.
         var (head,title,_)=HonourNote(note);  // ↳ Setzt var (head,title,_) auf HonourNote(note)
         if(head=="Speisekarte"&&title.StartsWith("Linie ")&&int.TryParse(title.AsSpan(6),out int line)&&V.InnLetter(line)?.FinishedName!=null){OpenInnMenu(line);return;}  // ↳ Der Frühlingsgruß öffnet die zugehörige Karte, auch bei umbenannter Sorte.
         if(head=="Dorfschau")OpenChronicle(ShowTab);  // ↳ Ruft OpenChronicle mit ShowTab auf, falls head=="Dorfschau"
@@ -133,7 +134,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     // Headline, title and body of a chronicle notice. The catalogue guarantees titles without separators.
     static (string Head,string Title,string Body) HonourNote(Bulletin note){  // ↳ Definiert HonourNote mit Rückgabetyp (string Head,string Title,string Body)
         var part=note.Text.Split(" · ",3);  // ↳ Initialisiert part mit note.Text.Split(" · ",3)
-        if(part.Length==3&&part[0] is "Auszeichnung" or "Neuer Rang" or "Dorfschau" or "Speisekarte")return (part[0],part[1],part[2]);  // ↳ Auch bei der Speisekarte bleibt die Liniennummer getrennt vom frei gewählten Sortennamen.
+        if(part.Length==3&&part[0] is "Auszeichnung" or "Neuer Rang" or "Dorfschau" or "Speisekarte" or "Talgeschichte" or "Anliegen erfüllt")return (part[0],part[1],part[2]);  // ↳ Speisekarte und Talgeschichte halten Nummer, Kapitel oder Anliegen getrennt vom Text.
         return part.Length>1?("Hofchronik",part[0],note.Text[(part[0].Length+3)..]):("Hofchronik",noticeNames[(int)note.Kind],note.Text);  // ↳ Liefert je nach part.Length>1 entweder ("Hofchronik"… oder ("Hofchronik"…
     }  // ↳ Ende von HonourNote
     // What a chronicle card shows below its title: the entry and where the farm stands with it.
@@ -144,6 +145,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(entry.Head=="Neuer Rang")  // ↳ Liefert (entry.Body,fame.Ceiling==0?"Höchster Rang…, falls entry.Head=="Neuer Rang"
             return (entry.Body,fame.Ceiling==0?"Höchster Rang im Tal":$"Nächster Rang   ·   {fame.Next} ab {fame.Ceiling} Ansehen");  // ↳ Liefert (entry.Body,fame.Ceiling==0?"Höchster Rang…
         if(entry.Head=="Speisekarte")return (entry.Body,"Die Speisekarte führt zum Brief und zur Sorte im Zuchtbuch.");  // ↳ Der Gruß enthält keine neue Auszeichnung oder Zahlung.
+        if(entry.Head is "Talgeschichte" or "Anliegen erfüllt")return (entry.Body,V.StoryLine());  // ↳ Brief, Dank oder Kapitelende mit dem heutigen Stand der Geschichte.
         if(entry.Head=="Dorfschau")  // ↳ Liefert (entry.Body,V.ShowMedals() is {Entries:>0}…, falls entry.Head=="Dorfschau"
             return (entry.Body,V.ShowMedals() is {Entries:>0} won?$"{won.Gold} Gold   ·   {won.Silver} Silber   ·   {won.Bronze} Bronze":"Bronze ab 55, Silber ab 70, Gold ab 85 Punkten");  // ↳ Liefert (entry.Body,V.ShowMedals() is {Entries:>0}…
         if(entry.Title.Split(' ') is ["Jahr",var number,..]&&int.TryParse(number,out int year)&&V.Annals.Years.Find(y=>y.Year==year) is {} p)  // ↳ Liefert ($"{p.Harvest} Stück geerntet · {p.Sold}…, falls entry.Title.Split(' ') is ["Jahr",var…
@@ -177,6 +179,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         LinkButton(1206,96,150,42,"Zum Hofbuch",()=>OpenReview(0),size:17);  // ↳ Ruft LinkButton auf
         Box(155,183,347,537,Pine,18);  // ↳ Ruft Box auf
         T("ANSEHEN",178,217,294,16,Sub);  // ↳ Zeichnet den Text „ANSEHEN“
+        if(V.StoryOn)LinkButton(338,200,142,34,"Talgeschichte",()=>OpenStory(),dark:true,size:15,control:"Talgeschichte",advice:V.StoryLine());  // ↳ Weg zu Kapiteln und Anliegen, deren Erfüllung Ansehen bringt.
         T(fame.Points.ToString(),178,263,150,38,Milk,false,true);  // ↳ Ruft T auf
         T($"von {HonourBook.Total}",330,270,150,16,Sub,false,false,true);  // ↳ Ruft T auf
         T(fame.Title,178,312,302,23,Ochre,false,true);  // ↳ Ruft T auf

@@ -326,7 +326,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             Paragraph(n.Text,Left+10,y+40,Span-20,Milk,2,15,17);  // ↳ Ruft Paragraph auf
             if(n.Site!=0&&V.By(n.Site)!=null)Button(Left+9,y+68,100,27,"Zum Ort",()=>{Read();App.Inspect(n.Site,true);},size:14);  // ↳ Bietet „Zum Ort“ als Aktion an, falls n.Site!=0&&V.By(n.Site)!=null
             // Zeilenaktionen bleiben leise. Ungelesenes zeigen Rahmen und Farbton der Zeile.
-            if(n.Kind==BulletinKind.Honour)Button(Left+114,y+68,151,27,"Zur Hofchronik",()=>{Read();OpenChronicle(n);},size:14);  // ↳ Bietet „Zur Hofchronik“ als Aktion an, falls n.Kind==BulletinKind.Honour
+            if(n.Kind==BulletinKind.Honour)Button(Left+114,y+68,151,27,n.Path=="story"&&V.StoryOn?"Zur Talgeschichte":"Zur Hofchronik",()=>{Read();OpenChronicle(n);},size:14);  // ↳ Meldungen der Talgeschichte führen zu ihrem Kapitel, alle übrigen in die Hofchronik.
             else if(n.Path=="crew")Button(Left+114,y+68,151,27,"Zum Personal",()=>{Read();OpenStaff();},size:14);  // ↳ Sonst gilt die Bedingung n.Path=="crew"
             else if(Valley.NoticeChain(n.Path) is {} chain)Button(Left+114,y+68,151,27,"Zur Kette",()=>{Read();OpenChain(chain:chain);},size:14);  // ↳ Sonst gilt die Bedingung Valley.NoticeChain(n.Path) is {} chain
             else if(n.Path!="")Button(Left+114,y+68,151,27,"Zur Möglichkeit",()=>{Read();OpenJourney(n.Path);},size:14);  // ↳ Sonst gilt die Bedingung n.Path!=""

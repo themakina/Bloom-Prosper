@@ -76,12 +76,12 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     }  // ↳ Ende von AddNotice
 
     // Only first access is celebrated. Losing a building or spending stock never grants an entitlement.
-    sealed record Milestones(HashSet<string> Access,int Ripe,int Dry,int Spoiled,int Due,int Honours,int Pages,int Shows);  // ↳ Definiert den Datensatz Milestones
+    sealed record Milestones(HashSet<string> Access,int Ripe,int Dry,int Spoiled,int Due,int Honours,int Pages,int Shows,StoryMark Story);  // ↳ Vergleichsstand der Hofpost, mit Talgeschichte.
     Milestones? previousAccess;  // ↳ Legt previousAccess vom Typ Milestones? an
     (int day,int revision,int signal,int sites,int shift) observed;  // ↳ Legt observed vom Typ (int day,int revision,int signal,int sites… an
     Milestones MilestoneState()=>new(Possibilities().Where(x=>x.Ready&&x.Discover).Select(x=>x.Key).ToHashSet(),  // ↳ MilestoneState liefert eine neue Instanz mit (Possibilities().Where(x=>x.Ready&&x…
         F.Tiles.Count(t=>t.Ready&&!CrossProtected(t)),F.Tiles.Count(t=>S.Water.Need(t)>0),S.Spoiled,S.Lots.Where(l=>l.Until==F.Day).Sum(l=>l.N),  // ↳ Zählt für die Meldung ausschließlich frei erntbare Beete.
-        S.Chronicle?.Honours.Count??0,S.Chronicle?.Years.Count??0,S.Chronicle?.Shows?.Count??0);  // ↳ Übergibt S.Chronicle?.Honours.Count??0
+        S.Chronicle?.Honours.Count??0,S.Chronicle?.Years.Count??0,S.Chronicle?.Shows?.Count??0,MarkStory());  // ↳ Übergibt die Chronikzähler und den Stand der Talgeschichte.
     public void BeginObserving(){  // ↳ Definiert die Aktion BeginObserving
         // An older farm receives its chronicle before the first comparison and therefore starts quietly.
         // The same holds for tiers that a newer catalogue adds to a farm with a chronicle.
@@ -151,6 +151,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                     Note($"Neuer Rang · {HonourBook.Ranks[reached].Title} · Dein Hof erreicht mit {points} Ansehen Rang {reached+1} von {HonourBook.Ranks.Length}.",BulletinKind.Honour,"chronicle");  // ↳ Ruft Note auf
             }  // ↳ Ende von Bedingung now.Honours>before.Honours
         }  // ↳ Ende von Bedingung S.Chronicle is {} annals
+        foreach(var story in StoryNews(before.Story,now.Story))Note(story,BulletinKind.Honour,"story");  // ↳ Briefe und Dank der Talgeschichte (BP-094.14).
         Settle();  // ↳ Ruft Settle auf
         return latest;  // ↳ Liefert latest
     }  // ↳ Ende von Observe
