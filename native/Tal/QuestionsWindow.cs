@@ -2,10 +2,11 @@ using Bloom;  // ↳ Importiert Bloom
 using Godot;  // ↳ Importiert Godot
 namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
-// Warum-Fragen über den Betrieb (BP-091.08) als Seite Betrieb unter Ursachen im Hofbuch. Links stehen die sieben
+// Warum-Fragen über den Betrieb (BP-091.08) als Seite Betrieb unter Ursachen im Hofbuch. Links stehen die acht
 // Fragen mit ihrem Stand, rechts die gewählte Antwort: Ausgangswert, jede Ursache mit ihrem Betrag und das Ergebnis,
 // genau so, wie Valley.AskFarm sie rechnet. Eine gewählte Zeile zeigt ihren Rat, ihr Detail und den Weg zu ihrem Ort.
-// Der Verweis oben rechts öffnet den Bereich der Frage, bei stillstehendem Personal die Person. Ergebnis, Handel, Vorräte und Kühltechnik zeichnen
+// Der Verweis oben rechts öffnet den Bereich der Frage, bei stillstehendem Personal die Person, bei der Kundschaft das
+// Haushaltsbuch des Haushalts in der gewählten Zeile. Ergebnis, Handel, Haushaltsbuch, Vorräte und Kühltechnik zeichnen
 // dort "Zurück zur Frage" (DetailReturn.cs) und führen zur selben Frage, Auswahl, Zeitspanne und Zeile zurück. Diese
 // Auswahl bleibt je Hof auch nach Wechseln in andere Fenster gemerkt. Die Seite zeigt nur und ändert nichts.
 public partial class Hud  // ↳ Definiert die Klasse Hud
@@ -62,11 +63,12 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     // Farbe eines Betrags: was hilft grün, was belastet rostrot. Kosten, Plätze und Aufträge zählen nur.
     static Color Effect(FarmQuestion q,decimal value,Color plain)=>q.Key is "staff" or "energy" or "store"||value==0?plain:value>0?Green:Rust;  // ↳ Wählt die Farbe einer Zeile.
     // Name des Bereichs, den der Verweis öffnet.
-    static string QuestionTitle(string target)=>target switch{"result"=>"Ergebnis","market"=>"Handel","staff"=>"Team","tasks"=>"Aufgaben",  // ↳ Hofbuch, Handel und Personal.
+    static string QuestionTitle(string target)=>target switch{"result"=>"Ergebnis","market"=>"Handel","households"=>"Haushaltsbuch","staff"=>"Team","tasks"=>"Aufgaben",  // ↳ Hofbuch, Handel, Haushalte und Personal.
         "plants"=>"Gießkanne","deal"=>"Dorfhandel","store"=>"Vorräte",_=>"Kühltechnik"};  // ↳ Werkzeug, Dorfhandel, Vorräte und Kühlung.
     static string QuestionAdvice(string target)=>target switch{  // ↳ Hinweis zum Verweis.
         "result"=>"Öffnet im Hofbuch das Ergebnis mit demselben Zeitraum. „Zurück zur Frage“ führt hierher zurück.",  // ↳ Ergebnisseite.
         "market"=>"Öffnet Handel und Vorräte mit dieser Ware. „Zurück zur Frage“ führt hierher zurück.",  // ↳ Handel mit Auswahl.
+        "households"=>"Öffnet das Haushaltsbuch des gewählten Haushalts im Wochenvergleich. „Zurück zur Frage“ führt hierher zurück.",  // ↳ Haushaltsbuch der Zeile.
         "store"=>"Öffnet Handel und Vorräte. „Zurück zur Frage“ führt hierher zurück.",  // ↳ Vorräte.
         "cool"=>"Öffnet die Kühltechnik dieser Zelle. „Zurück zur Frage“ führt hierher zurück.",  // ↳ Kühltechnik.
         "staff"=>"Öffnet die Zuständigkeit dieser Person im Team. Die Frage bleibt hier gemerkt.",  // ↳ Team, Bereich Zuständigkeit.
@@ -74,7 +76,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         "plants"=>"Wählt die Gießkanne als Werkzeug. Die Frage bleibt hier gemerkt.",  // ↳ Werkzeug in der Hofansicht.
         _=>"Öffnet den Dorfhandel mit dem laufenden Liefervertrag. Die Frage bleibt hier gemerkt."};  // ↳ Vertrag im Dorfhandel.
     // Ort einer Zeile in der Hofansicht.
-    string QuestionPlace(int site)=>V.By(site)?.Kind switch{"shed"=>"Zum Schuppen","pump"=>"Zur Station",_=>PlaceLabel(site)};  // ↳ Schuppen und Station heißen wie im Spiel.
+    string QuestionPlace(int site)=>V.By(site)?.Kind switch{"shed"=>"Zum Schuppen","pump"=>"Zur Station","house" or "inn"=>"Zum Haus",_=>PlaceLabel(site)};  // ↳ Schuppen, Station und Wohnhaus heißen wie im Spiel.
 
     // Öffnet den Bereich der Frage. Wo das Ziel einen Rückweg zeichnet, führt er zu Frage, Auswahl, Zeitraum und Zeile zurück.
     void ShowQuestion(FarmQuestion q){  // ↳ Definiert die Aktion ShowQuestion
@@ -86,6 +88,11 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 if(pick.Length==2&&int.TryParse(pick[1],out int g)){chosen=pick[0];grade=g;lotPage=Math.Max(0,SaleGroups().FindIndex(x=>x.Key==(pick[0],g)))/5;}  // ↳ Wählt Ware, Güte und ihre Seite.
                 break;  // ↳ Ende des Handels
             }  // ↳ Ende des Handels
+            case "households":{  // ↳ Haushaltsbuch des Haushalts in der gewählten Zeile.
+                int site=q.Parts.Count>0?q.Parts[Math.Clamp(part,0,q.Parts.Count-1)].Site:q.Site;  // ↳ Haus des Haushalts.
+                OpenBudget(V.By(site)?.Owner??0);comparingBudget=true;  // ↳ Dieselben zwei Wochen wie in der Antwort.
+                break;  // ↳ Ende des Haushaltsbuchs
+            }  // ↳ Ende des Haushaltsbuchs
             case "store":App.Open("shop");break;  // ↳ Vorräte.
             case "cool":OpenFreight(1,q.Site);break;  // ↳ Kühltechnik der betroffenen Zelle.
             case "staff":OpenStaff(0,q.Person);teamPart=1;back=false;break;  // ↳ Team, Bereich Zuständigkeit, ohne Rückweg im Fenster.
@@ -107,12 +114,12 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         var q=questionShown;  // ↳ Die gewählte Antwort.
         T("FRAGEN ZUM BETRIEB",263,196,540,14,Green);  // ↳ Kopf der Liste.
         for(int i=0;i<questionList.Count;i++){  // ↳ Eine Zeile je Frage.
-            var item=questionList[i];float y=212+i*62;string key=item.Key;  // ↳ Frage und ihre Lage.
-            var ink=RowFace(new(263,y,557,56),"Frage "+item.Title,()=>{questionKey=key;questionSubject="";questionPart=0;},key==questionKey,tip:item.Answer);  // ↳ Wählt die Frage.
-            Box(271,y+9,5,38,ChainTint(item.Level),3);  // ↳ Dringlichkeit wie in der Übersicht.
-            T(item.Title,287,y+18,160,16,ink,false,true);  // ↳ Name der Frage.
-            T(item.Value,455,y+18,355,16,ink);  // ↳ Kurzer Stand.
-            T(item.Ask,287,y+39,523,14,item.Level>=2?Rust:Sub);  // ↳ Die Frage in ihrer tatsächlichen Form.
+            var item=questionList[i];float y=212+i*54;string key=item.Key;  // ↳ Frage und ihre Lage. Acht Zeilen enden mit Abstand über dem Rat.
+            var ink=RowFace(new(263,y,557,48),"Frage "+item.Title,()=>{questionKey=key;questionSubject="";questionPart=0;},key==questionKey,tip:item.Answer);  // ↳ Wählt die Frage.
+            Box(271,y+7,5,34,ChainTint(item.Level),3);  // ↳ Dringlichkeit wie in der Übersicht.
+            T(item.Title,287,y+15,160,16,ink,false,true);  // ↳ Name der Frage.
+            T(item.Value,455,y+15,355,16,ink);  // ↳ Kurzer Stand.
+            T(item.Ask,287,y+34,523,14,item.Level>=2?Rust:Sub);  // ↳ Die Frage in ihrer tatsächlichen Form.
         }  // ↳ Ende von Zählschleife
         T("SO LÄSST ES SICH ÄNDERN",263,668,540,14,Green);  // ↳ Kopf des Rats.
         bool small=Lines(q.Fix,557,16)>4;  // ↳ Ein langer Rat rückt enger zusammen, damit er über der Fußzeile endet.

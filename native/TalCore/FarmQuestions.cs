@@ -2,13 +2,14 @@ using Bloom;  // ↳ Importiert Bloom
 namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
 // Warum-Fragen über den Betrieb (BP-091.08, erste Stufe). Jede Antwort stammt aus der Rechnung ihres Bereichs:
-// Ergebnis aus Earnings, Warenwert aus Game.PriceSteps, stillstehendes Personal aus OpenStaffTasks und QuoteStaff,
-// Bewässerung aus WaterBalance und der Abendvorschau der Regenstation, Liefervertrag aus RemainingDealWeeks, Lager
-// aus Korb und Haus wie Stock, Kühlstrom aus CoolingPlan. Eine Antwort beginnt bei Start, jede Zeile ändert ihn um
-// ihren Betrag, und die Summe endet genau auf Total. Zeilen mit Detail zerlegen ihren Betrag ebenso genau, auch über
-// gerundete Zwischenwerte wie bei RouteParts. Die Fragen buchen, reservieren und speichern nichts.
+// Ergebnis aus Earnings, Warenwert aus Game.PriceSteps, Kundschaft aus dem Haushaltsbuch (CompareBudget) und dem
+// Kundenbuch der Hofchronik, stillstehendes Personal aus OpenStaffTasks und QuoteStaff, Bewässerung aus WaterBalance
+// und der Abendvorschau der Regenstation, Liefervertrag aus RemainingDealWeeks, Lager aus Korb und Haus wie Stock,
+// Kühlstrom aus CoolingPlan. Eine Antwort beginnt bei Start, jede Zeile ändert ihn um ihren Betrag, und die Summe
+// endet genau auf Total. Zeilen mit Detail zerlegen ihren Betrag ebenso genau, auch über gerundete Zwischenwerte wie
+// bei RouteParts. Die Fragen buchen, reservieren und speichern nichts.
 public sealed record QuestionPart(string Label,decimal Amount,string Advice){  // ↳ Eine Ursache mit ihrem Beitrag und einem Weg zur Behebung.
-    public int Site {get;init;}  // ↳ Beet, Baum, Stall oder Schuppen, zu dem ein Klick führt. Null ohne Ort.
+    public int Site {get;init;}  // ↳ Beet, Baum, Stall, Schuppen oder Haus, zu dem ein Klick führt. Null ohne Ort.
     public string Person {get;init;}="";  // ↳ Schlüssel der Person, um die es in dieser Zeile geht.
     public IReadOnlyList<PricePart> Detail {get;init;}=[];  // ↳ Zerlegt den Betrag weiter. Die Summe ist genau Amount.
 }  // ↳ Ende von QuestionPart
@@ -30,11 +31,11 @@ public sealed record FarmQuestion(string Key,string Title,string Ask,string Answ
 public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 {  // ↳ Beginn von Valley
     // Reihenfolge der Fragen auf der Seite Betrieb. Der Schlüssel bleibt fest, auch wenn sich Titel ändern.
-    public static readonly string[] FarmQuestionKeys=["result","price","staff","water","deal","store","energy"];  // ↳ Ergebnis, Warenwert, Personal, Bewässerung, Vertrag, Lager, Kühlstrom.
+    public static readonly string[] FarmQuestionKeys=["result","price","customers","staff","water","deal","store","energy"];  // ↳ Ergebnis, Warenwert, Kundschaft, Personal, Bewässerung, Vertrag, Lager, Kühlstrom.
     public static readonly int[] QuestionSpans=[7,28];  // ↳ Zeiträume der Ergebnisfrage in Tagen, wie im Hofbuch wählbar.
-    // Ziele, die der Client für "Zeigen" kennt. Ergebnis, Handel, Personal (Team oder Aufgaben), Gießplan, Dorfhandel,
-    // Vorräte, Kühltechnik.
-    static readonly string[] questionPlaces=["result","market","staff","tasks","plants","deal","store","cool"];  // ↳ Feste Liste der Sprungziele.
+    // Ziele, die der Client für "Zeigen" kennt. Ergebnis, Handel, Haushaltsbuch, Personal (Team oder Aufgaben), Gießplan,
+    // Dorfhandel, Vorräte, Kühltechnik.
+    static readonly string[] questionPlaces=["result","market","households","staff","tasks","plants","deal","store","cool"];  // ↳ Feste Liste der Sprungziele.
     public static bool QuestionTarget(string target)=>questionPlaces.Contains(target);  // ↳ Prüft, ob der Client ein Ziel öffnen kann.
     const int QuestionRows=6;  // ↳ Höchstens sechs Ursachen je Antwort. Weitere fasst eine eigene Zeile mit Detail zusammen.
 
@@ -42,6 +43,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     public FarmQuestion AskFarm(string key,string subject="",int days=7)=>key switch{  // ↳ Beantwortet eine Frage für die gewählte Ware oder Person.
         "result"=>ResultQuestion(days),  // ↳ Ergebnis im Vergleich zur Vorperiode.
         "price"=>PriceQuestion(subject),  // ↳ Marktpreis einer Ware im Lager.
+        "customers"=>CustomerQuestion(),  // ↳ Ausgaben der Haushalte bei dir gegen die Woche davor.
         "staff"=>StaffQuestion(subject),  // ↳ Angestellte im Dienst ohne Arbeit.
         "water"=>WaterQuestion(),  // ↳ Wasserbedarf der Beete gegen den Vorrat.
         "deal"=>DealQuestion(),  // ↳ Deckung des laufenden Liefervertrags.
@@ -143,6 +145,48 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             Value=$"{name} {quality} · {Euro.Show(unit)} je Stück",Subject=$"{pick.K}/{pick.Q}",Subjects=subjects,  // ↳ Kurzer Stand und Auswahl.
             Fix="Im Handel zeigt die Marktfahrt den Preis jedes einzelnen Stücks."};  // ↳ Weg zur Preisrechnung der ganzen Fahrt.
     }  // ↳ Ende von PriceQuestion
+
+    // Kundschaft (Kundenwechsel): was die vier Haushalte bei dir ausgegeben haben, aus demselben Haushaltsbuch, in das
+    // Spend jede Zahlung am Hof, auf der Dorfrunde und im Fachmarkt bucht (CompareBudget). Die Antwort beginnt bei den
+    // sieben Tagen davor, jede Zeile ist der Unterschied eines Haushalts, und die Summe endet bei den letzten sieben
+    // Tagen. Der Rat nennt, was der Haushalt im Fachmarkt ausgab und wie seine Stufe im Kundenbuch der Hofchronik steht.
+    FarmQuestion CustomerQuestion(){  // ↳ Definiert CustomerQuestion mit Rückgabetyp FarmQuestion
+        var homes=Buyers.Where(a=>a.Id is >=2 and <=5).Select(a=>(Home:a,Book:CompareBudget(a.Id),Patron:PatronOf(a.Id))).ToList();  // ↳ Die vier Haushalte mit Haushaltsbuch und Kundenbuch.
+        decimal now=homes.Sum(h=>h.Book.Current.Farm),before=homes.Sum(h=>h.Book.Previous.Farm);  // ↳ Bei dir in den letzten sieben Tagen und davor.
+        decimal shop=homes.Sum(h=>h.Book.Current.Shop),shopBefore=homes.Sum(h=>h.Book.Previous.Shop);  // ↳ Im Fachmarkt in beiden Zeiträumen.
+        bool Resting(Patron? p)=>p!=null&&p.Tier(F.Day)<p.Earned;  // ↳ Nach einer Pause ruht die verdiente Stufe, wie in der Hofchronik.
+        decimal Change(BudgetComparison b)=>b.Current.Farm-b.Previous.Farm;  // ↳ Unterschied eines Haushalts bei dir.
+        string Standing(Agent a,Patron? p){  // ↳ Stand im Kundenbuch in einem Satz.
+            if(p==null)return "Noch kein Einkauf bei dir.";  // ↳ Ohne Kauf keine Stufe.
+            int tier=p.Tier(F.Day);  // ↳ Die heute gültige Stufe.
+            string text=tier<p.Earned?$"Seit {F.Day-p.Last} Tagen kein Einkauf bei dir, die Stufe {Patron.Names[p.Earned]} ruht auf {Patron.Names[tier]}.":  // ↳ Ruhende Stufe nach einer Pause.
+                tier>0?$"{Patron.Names[tier]} mit +{Loyalty(a.Id)} % Treueaufschlag.":$"{Patron.Names[0]}, noch ohne Treueaufschlag.";  // ↳ Gültige Stufe mit ihrem Aufschlag.
+            return p.Letdowns>0?$"{text} {Count(p.Letdowns,"abgesagte Übergabe kostet","abgesagte Übergaben kosten")} {2*p.Letdowns} Vertrauen.":text;  // ↳ Jede Absage kostet zwei Punkte Vertrauen.
+        }  // ↳ Ende von Standing
+        string Advice(Agent a,BudgetComparison b,Patron? p){  // ↳ Rat zu einem Haushalt aus seinen Büchern.
+            string spent=$"Letzte 7 Tage {Euro.Show(b.Current.Farm)} bei dir und {Euro.Show(b.Current.Shop)} im Fachmarkt, davor {Euro.Show(b.Previous.Farm)} und {Euro.Show(b.Previous.Shop)}.";  // ↳ Beide Einkaufswege in beiden Zeiträumen.
+            string fix=Resting(p)?$"Biete {a.Name} wieder Ware an, der nächste Einkauf hebt die Ruhe auf.":  // ↳ Die Stufe kehrt mit dem nächsten Kauf zurück.
+                Change(b)<0&&b.Current.Shop>b.Previous.Shop?$"Ein Teil ging in den Fachmarkt. Plane im Haushaltsbuch eine Dorfrunde für {a.Name}.":  // ↳ Wechsel in den Fachmarkt.
+                Change(b)<0?$"Plane im Haushaltsbuch eine Dorfrunde für {a.Name}.":"";  // ↳ Weniger bei dir ohne Wechsel.
+            return $"{spent} {Standing(a,p)}"+(fix==""?"":" "+fix);  // ↳ Zahlen, Stufe und Weg.
+        }  // ↳ Ende von Advice
+        var order=homes.OrderBy(h=>Change(h.Book)).ThenBy(h=>h.Home.Id).ToList();  // ↳ Der größte Rückgang zuerst.
+        var parts=order.Select(h=>new QuestionPart(h.Home.Name,Change(h.Book),Advice(h.Home,h.Book,h.Patron)){Site=Residence(h.Home.Id).Id,  // ↳ Eine Zeile je Haushalt mit seinem Haus.
+            Detail=h.Book.Current.Farm==0&&h.Book.Previous.Farm==0?[]:[new("Letzte 7 Tage",h.Book.Current.Farm),new("7 Tage davor",-h.Book.Previous.Farm)]}).ToList();  // ↳ Beide Wochen, zusammen genau der Unterschied.
+        int focus=order.FindIndex(h=>Resting(h.Patron)||Change(h.Book)<0);  // ↳ Der Haushalt, um den sich der Rat dreht.
+        bool lost=homes.Any(h=>h.Patron is {} p&&p.Earned>=2&&p.Tier(F.Day)<2);  // ↳ Ein Stammkunde ruht unter dieser Stufe.
+        bool weaker=now<before||homes.Any(h=>Resting(h.Patron)||h.Patron is {Letdowns:>0});  // ↳ Weniger bei dir, eine Ruhe oder Absagen.
+        string answer=now==0&&before==0&&shop==0&&shopBefore==0?"Im Haushaltsbuch steht noch keine Ausgabe der Haushalte, weder bei dir noch im Fachmarkt.":  // ↳ Noch kein Einkauf im Tal.
+            $"In den letzten 7 Tagen gaben die Haushalte {Euro.Show(now)} bei dir und {Euro.Show(shop)} im Fachmarkt aus, in den 7 Tagen davor {Euro.Show(before)} bei dir und {Euro.Show(shopBefore)} im Fachmarkt.";  // ↳ Beide Einkaufswege in beiden Zeiträumen.
+        string fix=focus<0?(homes.Any(h=>h.Patron is {Letdowns:>0})?"Sage keine Übergabe ab, wenn ein Haushalt schon gerufen ist. Jede Absage kostet 2 Vertrauen.":  // ↳ Absagen ohne Rückgang.
+                "Das Dorf kauft bei dir so viel wie in der Woche davor oder mehr. Was es heute braucht, zeigt das Haushaltsbuch unter Nachfrage im Dorf."):  // ↳ Kein Rückgang.
+            Resting(order[focus].Patron)?$"Biete {order[focus].Home.Name} wieder Ware an. Im Haushaltsbuch planst du eine Dorfrunde, der nächste Einkauf hebt die Ruhe der Stufe auf.":  // ↳ Ein ruhender Kunde.
+            $"{order[focus].Home.Name} kauft weniger bei dir. Im Haushaltsbuch siehst du, was der Haushalt heute braucht, und planst eine Dorfrunde.";  // ↳ Ein Haushalt mit Rückgang.
+        return new("customers","Kundschaft",now<before?"Warum kauft das Dorf weniger bei dir?":shop>now?"Warum kauft das Dorf im Fachmarkt?":"Wo kauft das Dorf ein?",answer,  // ↳ Frage nach Richtung und Einkaufsweg.
+            lost?2:weaker?1:0,"€","Bei dir in den 7 Tagen davor",before,"Bei dir in den letzten 7 Tagen",now,parts,"households"){  // ↳ Beginnt bei der Woche davor und endet bei der letzten.
+            Value=$"{Euro.Show(now)} bei dir · {Euro.Show(shop)} Fachmarkt",Site=parts.Count==0?0:parts[Math.Max(0,focus)].Site,Fix=fix,  // ↳ Kurzer Stand, Haus des wichtigsten Haushalts und Rat.
+            From=Math.Max(1,F.Day-HouseholdBook.Week+1),To=F.Day};  // ↳ Die letzten sieben Tage einschließlich heute.
+    }  // ↳ Ende von CustomerQuestion
 
     // Stillstehendes Personal: eine Person im Dienst ohne Auftrag. Jede offene, freie Aufgabe bekommt genau einen Grund,
     // in derselben Reihenfolge wie Dispatch prüft: Vorbehalt, nur auf Übergabe, Kiste, Zuständigkeit, Stufe, Angebot.

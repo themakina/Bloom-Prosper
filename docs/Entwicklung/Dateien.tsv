@@ -1456,7 +1456,7 @@ native/TalCore/FarmDay.cs	Quelle	Hofsimulation	Kern	BP-136 BP-137 BP-043 BP-044	
 native/TalCore/FarmFocus.cs	Quelle	Hofsimulation	Kern	BP-090 BP-094	Quelltext	–
 native/TalCore/FarmGrowth.cs	Quelle	Hofsimulation	Kern	BP-136 BP-137	Quelltext	–
 native/TalCore/FarmOverview.cs	Quelle	Hofsimulation	Kern	BP-106 BP-071 BP-025 BP-091 BP-103 BP-066	Quelltext	–
-native/TalCore/FarmQuestions.cs	Quelle	Hofsimulation	Kern	BP-091 BP-106 BP-066 BP-025 BP-042 BP-071	Quelltext	–
+native/TalCore/FarmQuestions.cs	Quelle	Hofsimulation	Kern	BP-091 BP-106 BP-066 BP-094 BP-025 BP-042 BP-071	Quelltext	–
 native/TalCore/FarmReview.cs	Quelle	Hofsimulation	Kern	BP-071 BP-005 BP-068	Quelltext	–
 native/TalCore/FarmRules.cs	Quelle	Hofsimulation	Kern	BP-079 BP-024 BP-042 BP-065 BP-066	Quelltext	–
 native/TalCore/FenceTrace.cs	Quelle	Hofsimulation	Kern	BP-015 BP-016	Quelltext	–

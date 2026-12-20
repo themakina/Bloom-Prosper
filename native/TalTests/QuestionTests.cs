@@ -3,10 +3,11 @@ using Bloom;  // ↳ Importiert Bloom
 
 // Warum-Fragen über den Betrieb (BP-091.08): Jede Antwort beginnt bei ihrem Ausgangswert, jede Zeile ändert ihn um
 // ihren Betrag, und die Summe endet auf den Cent bei dem Wert, den der Kern für diesen Bereich rechnet: Ergebnis wie
-// im Hofbuch, Marktpreis wie im Handel, freie Aufträge wie unter Personal, Wasserbilanz wie in der Übersicht,
-// Vertragssaldo wie im Dorfhandel, freie Plätze wie im Lager und Kühlkosten wie in der Abrechnung. Jede Zeile nennt
-// einen Rat, jeder Ort und jede Person gibt es wirklich. Die Fragen ändern den Spielstand nicht, und ein geladener
-// Hof gibt dieselben Antworten. Läuft mit Tal.Tests --ursachen und im vollen Kernlauf nach CauseTests.
+// im Hofbuch, Marktpreis wie im Handel, Ausgaben der Haushalte bei dir wie im Haushaltsbuch, freie Aufträge wie unter
+// Personal, Wasserbilanz wie in der Übersicht, Vertragssaldo wie im Dorfhandel, freie Plätze wie im Lager und
+// Kühlkosten wie in der Abrechnung. Jede Zeile nennt einen Rat, jeder Ort und jede Person gibt es wirklich. Die Fragen
+// ändern den Spielstand nicht, und ein geladener Hof gibt dieselben Antworten. Läuft mit Tal.Tests --ursachen und im
+// vollen Kernlauf nach CauseTests.
 static class QuestionTests  // ↳ Definiert die Klasse QuestionTests
 {  // ↳ Beginn von QuestionTests
     static void Check(bool ok,string detail){if(!ok)throw new Exception("Warum-Fragen · "+detail);}  // ↳ Bricht mit dem Namen der Probe ab.
@@ -20,6 +21,7 @@ static class QuestionTests  // ↳ Definiert die Klasse QuestionTests
     static readonly SortedSet<string> coldStates=new(StringComparer.Ordinal);  // ↳ Zustände der Kühlzellen in den Antworten.
     static readonly SortedSet<string> directions=new(StringComparer.Ordinal);  // ↳ Richtungen der Ergebnisfrage.
     static readonly SortedSet<string> folds=new(StringComparer.Ordinal);  // ↳ Sammelzeilen, die mit Detail aufgegangen sind.
+    static readonly SortedSet<string> customerStates=new(StringComparer.Ordinal);  // ↳ Was die Kundschaft gezeigt hat: Rückgang, Ruhe, Absage, Fachmarkt.
 
     // Alles, was eine Antwort zeigt, als ein Text. Zwei Antworten sind gleich, wenn ihr Text gleich ist.
     static string Text(FarmQuestion q)=>string.Join(" | ",new[]{q.Key,q.Title,q.Ask,q.Answer,$"{q.Level}",q.Unit,q.StartLabel,$"{q.Start}",q.TotalLabel,$"{q.Total}",  // ↳ Frage, Antwort, Ausgangswert und Ergebnis.
@@ -66,6 +68,24 @@ static class QuestionTests  // ↳ Definiert die Klasse QuestionTests
                 Check(worth.Zip(worth.Skip(1)).All(p=>p.First>=p.Second),$"{at}: Waren nicht nach Wert geordnet");  // ↳ Die wertvollste Ware zuerst.
                 break;  // ↳ Ende des Marktpreises
             }  // ↳ Ende des Marktpreises
+            case "customers":{  // ↳ Ausgaben wie im Haushaltsbuch.
+                var homes=v.Buyers.Where(a=>a.Id is >=2 and <=5).ToList();  // ↳ Die vier Haushalte des Haushaltsbuchs.
+                decimal now=homes.Sum(a=>v.CompareBudget(a.Id).Current.Farm),before=homes.Sum(a=>v.CompareBudget(a.Id).Previous.Farm);  // ↳ Bei dir in beiden Wochen.
+                Check(q.Total==now&&q.Start==before&&q.Parts.Count==homes.Count&&q.To==v.F.Day,$"{at}: {q.Start} → {q.Total} statt {before} → {now}");  // ↳ Beginnt bei der Woche davor und endet bei der letzten.
+                foreach(var a in homes){  // ↳ Jeder Haushalt genau einmal.
+                    var b=v.CompareBudget(a.Id);var row=q.Parts.Single(p=>v.By(p.Site)?.Owner==a.Id);  // ↳ Seine Zeile über sein Haus.
+                    Check(row.Label==a.Name&&row.Amount==b.Current.Farm-b.Previous.Farm&&row.Advice.Contains(Euro.Show(b.Current.Shop)+" im Fachmarkt",StringComparison.Ordinal),  // ↳ Unterschied und Fachmarkt wie im Buch.
+                        $"{at}: {a.Name} {row.Amount} statt {b.Current.Farm-b.Previous.Farm} · {row.Advice}");  // ↳ Nennt Haushalt und Beträge.
+                    var patron=v.PatronOf(a.Id);  // ↳ Eintrag im Kundenbuch.
+                    if(patron!=null&&patron.Tier(v.F.Day)<patron.Earned){Check(row.Advice.Contains(" ruht auf ",StringComparison.Ordinal),$"{at}: Ruhe von {a.Name}");customerStates.Add("Ruhe");}  // ↳ Eine ruhende Stufe steht im Rat.
+                    if(patron is {Letdowns:>0}){Check(row.Advice.Contains("abgesagte Übergabe",StringComparison.Ordinal),$"{at}: Absage von {a.Name}");customerStates.Add("Absage");}  // ↳ Absagen stehen im Rat.
+                    if(b.Current.Shop>0)customerStates.Add("Fachmarkt");  // ↳ Ein Einkauf im Fachmarkt kam vor.
+                    if(row.Amount<0)customerStates.Add("Rückgang");  // ↳ Ein Haushalt kaufte weniger bei dir.
+                }  // ↳ Ende von Schleife über die Haushalte
+                bool lost=homes.Any(a=>v.PatronOf(a.Id) is {} p&&p.Earned>=2&&p.Tier(v.F.Day)<2);  // ↳ Ein Stammkunde ruht unter dieser Stufe.
+                Check((q.Level==2)==lost&&(q.Ask=="Warum kauft das Dorf weniger bei dir?")==(now<before),$"{at}: Dringlichkeit {q.Level} · {q.Ask}");  // ↳ Nur ein ruhender Stammkunde ist wichtig.
+                break;  // ↳ Ende der Kundschaft
+            }  // ↳ Ende der Kundschaft
             case "staff":{  // ↳ Freie Aufträge wie unter Personal.
                 var idle=v.Crew.Where(w=>w.OnDuty&&w.Body.Jobs.Count==0&&w.Body.Next==null).Select(w=>w.Key).ToList();  // ↳ Im Dienst ohne Arbeit.
                 int open=v.OpenStaffTasks().Count(t=>t.Holder=="");  // ↳ Aufgaben, die niemand hält.
@@ -245,6 +265,37 @@ static class QuestionTests  // ↳ Definiert die Klasse QuestionTests
         return "Liefervertrag ohne Ware, mit Ware für den ersten Abend und vollständig gedeckt";  // ↳ Beschreibt die Probe.
     }  // ↳ Ende von Deal
 
+    // Kundschaft: Zwei Haushalte kaufen acht Tage lang je ein Radieschen am Hofstand, einer davon Premium und wird so
+    // Stammkunde. Danach bietet der Hof elf Tage nichts an. Die Woche davor zeigt die Einkäufe, die letzte nichts mehr,
+    // und der Stammkunde ruht eine Stufe tiefer. Eine abgesagte Übergabe steht danach im Rat ihres Haushalts.
+    static string Customers(){  // ↳ Definiert Customers mit Rückgabetyp string
+        var v=Valley.Create(263);v.F.Money=350;  // ↳ Hof mit Geld für den Hofstand.
+        Check(v.Build("stand",new(0,5)).Ok,"Hofstand gebaut");  // ↳ Der Verkauf an einzelne Haushalte braucht den Stand.
+        int stand=v.At(new(0,5))!.Id;const int plain=2,choosy=3;  // ↳ Stand und die beiden kaufenden Haushalte.
+        void Sell(int person,int grade){  // ↳ Ein Stück an einen Haushalt zu seinem Gebot.
+            FarmFixtures.Stock(v,"radish",1,grade);  // ↳ Eine Charge mit vollständiger Buchung.
+            var bid=v.Bids(stand,"radish",grade,1,0).Single(b=>b.Person==person);  // ↳ Das Gebot dieses Haushalts.
+            Check(bid.Accepts,"Gebot "+bid.Reason);  // ↳ Der Haushalt kauft.
+            Work(v,v.Ship(v.PersonalOffer(stand,"radish",grade,1,false,bid.Limit,person)!));  // ↳ Übergabe am Stand.
+        }  // ↳ Ende von Sell
+        for(int day=0;day<8;day++){Sell(plain,1);Sell(choosy,2);Check(v.Finish().Ok,"Tagesabschluss");}  // ↳ Acht Kauftage, Premium zählt doppelt.
+        var bought=Ask(v,"nach acht Kauftagen")["customers"];  // ↳ Antwort mit Einkäufen in der letzten Woche.
+        Check(bought.Total>0&&v.PatronOf(choosy) is {Earned:2}&&v.PatronOf(plain) is {Earned:1},$"Acht Kauftage: {Text(bought)}");  // ↳ Stammkunde und Bekannter.
+        for(int day=0;day<=Patron.Pause;day++)Check(v.Finish().Ok,"Tagesabschluss in der Pause");  // ↳ Elf Tage ohne Angebot.
+        var paused=Ask(v,"nach elf Tagen Pause")["customers"];  // ↳ Antwort nach der Pause.
+        var row=paused.Parts.Single(p=>v.By(p.Site)?.Owner==choosy);  // ↳ Zeile des Stammkunden.
+        Check(paused.Level==2&&paused.Total<paused.Start&&row.Amount<0&&row.Advice.Contains("Stammkunde ruht auf Bekannt",StringComparison.Ordinal)&&  // ↳ Rückgang und ruhende Stufe.
+            paused.Fix.Contains(v.S.People[choosy].Name,StringComparison.Ordinal)&&paused.Parts[0].Amount<=paused.Parts[^1].Amount,$"Pause: {Text(paused)}");  // ↳ Der Rat nennt den größten Rückgang zuerst.
+        FarmFixtures.Stock(v,"radish",1);  // ↳ Ware für eine Übergabe, die abgesagt wird.
+        var bid=v.Bids(stand,"radish",1,1,0).Single(b=>b.Person==plain);  // ↳ Gebot des anderen Haushalts.
+        Check(v.Ship(v.PersonalOffer(stand,"radish",1,1,false,bid.Limit,plain)!).Ok,"Übergabe vereinbart");v.Cancel();  // ↳ Der Haushalt ist gerufen, dann sagt der Hof ab.
+        for(int i=0;v.Busy||v.Player.Next!=null;i++){Check(i<4000,"Rückweg nach der Absage endet nicht");v.Advance(.4);}  // ↳ Die Ware wird zurückgetragen.
+        var cancelled=Ask(v,"nach einer Absage")["customers"];  // ↳ Antwort mit Absage.
+        Check(v.PatronOf(plain) is {Letdowns:1}&&cancelled.Parts.Single(p=>v.By(p.Site)?.Owner==plain).Advice.Contains("1 abgesagte Übergabe kostet 2 Vertrauen.",StringComparison.Ordinal),  // ↳ Der Rat nennt die Absage.
+            $"Absage: {Text(cancelled)}");  // ↳ Nennt die Antwort.
+        return "Stammkunde nach acht Kauftagen, elf Tage Pause mit Rückgang und ruhender Stufe, eine Absage";  // ↳ Beschreibt die Probe.
+    }  // ↳ Ende von Customers
+
     // Ein Hof mit sieben Beeten, Regenstation und acht Waren im Lager, 30 Tage lang mit Verkäufen am Markt. Lager,
     // Bewässerung und Warenwert fassen lange Listen in einer Zeile mit Detail zusammen. Ab Tag 8 vergleicht das Ergebnis
     // mit den sieben Tagen davor, ab Tag 29 auch über 28 Tage.
@@ -275,13 +326,14 @@ static class QuestionTests  // ↳ Definiert die Klasse QuestionTests
     }  // ↳ Ende von Month
 
     public static void Run(){  // ↳ Definiert die Aktion Run
-        answers=0;farms.Clear();staffReasons.Clear();coldStates.Clear();directions.Clear();folds.Clear();  // ↳ Beginnt jeden Lauf leer.
+        answers=0;farms.Clear();staffReasons.Clear();coldStates.Clear();directions.Clear();folds.Clear();customerStates.Clear();  // ↳ Beginnt jeden Lauf leer.
         foreach(uint seed in new uint[]{263,264,265})Start(seed);  // ↳ Drei frische Höfe.
-        string team=Team(),cold=Cold(),deal=Deal();  // ↳ Personal, Kühlung und Vertrag.
+        string team=Team(),cold=Cold(),deal=Deal(),customers=Customers();  // ↳ Personal, Kühlung, Vertrag und Kundschaft.
         int days=Month();  // ↳ Ein Monat Betrieb.
         Check(staffReasons.Contains("Nicht zuständig")&&staffReasons.Contains("Zurückgehalten"),$"Gründe beim Personal: {string.Join(", ",staffReasons)}");  // ↳ Beide Hindernisse erprobt.
         Check(coldStates.Contains("Kasse reicht nicht")&&coldStates.Contains("Limit überschritten")&&coldStates.Contains("kühlt"),$"Kühlzellen: {string.Join(", ",coldStates)}");  // ↳ Kühlung und Stillstand erprobt.
         Check(folds.Contains("store")&&folds.Contains("water"),$"Sammelzeilen: {string.Join(", ",folds)}");  // ↳ Lange Listen mit Detail.
-        Console.WriteLine($"OK WARUM · {answers} Antworten auf {farms.Count} Höfen, davon einer über {days} Tage · jede Summe auf den Cent gleich der Rechnung des Kerns: Ergebnis des Hofbuchs, Marktpreis, freie Aufträge, Wasserbilanz, Vertragssaldo, freie Plätze und Kühlstrom · {team} · {cold} · {deal} · Ergebnis: {string.Join(", ",directions)} · Gründe beim Personal: {string.Join(", ",staffReasons)} · Kühlzellen: {string.Join(", ",coldStates)} · Sammelzeilen mit Detail: {string.Join(", ",folds)} · ohne Änderung am Spielstand · nach dem Laden gleich");  // ↳ Gibt das Ergebnis der Probe aus.
+        Check(new[]{"Absage","Rückgang","Ruhe"}.All(customerStates.Contains),$"Kundschaft: {string.Join(", ",customerStates)}");  // ↳ Rückgang, Ruhe und Absage erprobt.
+        Console.WriteLine($"OK WARUM · {answers} Antworten auf {farms.Count} Höfen, davon einer über {days} Tage · jede Summe auf den Cent gleich der Rechnung des Kerns: Ergebnis des Hofbuchs, Marktpreis, Haushaltsbuch, freie Aufträge, Wasserbilanz, Vertragssaldo, freie Plätze und Kühlstrom · {team} · {cold} · {deal} · {customers} · Kundschaft: {string.Join(", ",customerStates)} · Ergebnis: {string.Join(", ",directions)} · Gründe beim Personal: {string.Join(", ",staffReasons)} · Kühlzellen: {string.Join(", ",coldStates)} · Sammelzeilen mit Detail: {string.Join(", ",folds)} · ohne Änderung am Spielstand · nach dem Laden gleich");  // ↳ Gibt das Ergebnis der Probe aus.
     }  // ↳ Ende von Run
 }  // ↳ Ende von QuestionTests

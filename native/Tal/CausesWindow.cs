@@ -22,7 +22,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         bool business=causeMode==1&&!fromHarvestCalendar;  // ↳ Aus dem Ernteplan kommt immer ein Beet.
         TabButton(441,111,120,43,"Beete",()=>causeMode=0,!business,size:16,control:"Ursachen Beete",advice:"Was Güte und erwartete Ernte jedes Beets bestimmt.");  // ↳ Reiter der Beete.
         TabButton(567,111,120,43,"Betrieb",()=>{causeMode=1;fromHarvestCalendar=false;},business,size:16,control:"Ursachen Betrieb",  // ↳ Reiter der Warum-Fragen.
-            advice:"Warum-Fragen zu Ergebnis, Warenwert, Personal, Bewässerung, Liefervertrag, Lager und Kühlstrom.");  // ↳ Nennt die Fragen.
+            advice:"Warum-Fragen zu Ergebnis, Warenwert, Kundschaft, Personal, Bewässerung, Liefervertrag, Lager und Kühlstrom.");  // ↳ Nennt die Fragen.
         if(fromHarvestCalendar)LinkButton(781,111,160,43,"Ernteplan",()=>{reviewTab=HarvestCalendarTab;fromHarvestCalendar=false;},control:"Zurück zum Ernteplan");  // ↳ Kehrt zum gewählten Tag und zur angezeigten Beetgruppe zurück.
         LinkButton(951,111,160,43,"Übersicht",()=>reviewTab=OverviewTab,control:"Ursachen Übersicht");  // ↳ Ruft LinkButton auf
         LinkButton(1121,111,160,43,"Tagesbuch",()=>reviewTab=0,control:"Ursachen Tagesbuch");  // ↳ Ruft LinkButton auf

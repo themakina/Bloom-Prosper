@@ -5,10 +5,11 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 public partial class Main  // ↳ Definiert die Klasse Main
 {  // ↳ Beginn von Main
     // Warum-Fragen zum Betrieb im Hofbuch (BP-091.08). Geprüft werden der Reiter Betrieb unter Ursachen, jede der
-    // sieben Fragen mit derselben Antwort wie Valley.AskFarm, der Zeitraum der Ergebnisfrage, die Auswahl einer Ware,
-    // die Wahl einer Zeile, der Sprung ins Ergebnis, in den Handel, in die Vorräte und in die Kühltechnik mit „Zurück zur
-    // Frage“ zu Frage, Auswahl, Zeitraum und Zeile, der Sprung zur Zuständigkeit einer Person, die gemerkte Frage beim
-    // nächsten Öffnen, ein unveränderter Spielstand, die Wege zum Ort und zur Gießkanne und die Regeln für Bedienelemente.
+    // acht Fragen mit derselben Antwort wie Valley.AskFarm, der Zeitraum der Ergebnisfrage, die Auswahl einer Ware,
+    // die Wahl einer Zeile, der Sprung ins Ergebnis, in den Handel, ins Haushaltsbuch, in die Vorräte und in die
+    // Kühltechnik mit „Zurück zur Frage“ zu Frage, Auswahl, Zeitraum und Zeile, der Sprung zur Zuständigkeit einer
+    // Person, die gemerkte Frage beim nächsten Öffnen, ein unveränderter Spielstand, die Wege zu Beet, Gießkanne und
+    // Wohnhaus und die Regeln für Bedienelemente.
     IEnumerable<int> QuestionChecks(){  // ↳ Definiert QuestionChecks mit Rückgabetyp IEnumerable<int>
         phase="Warum-Fragen";  // ↳ Name des Abschnitts in Fehlermeldungen.
         LoadWorld(Valley.Create(264));V.F.Money=400;Open("");yield return 0;  // ↳ Frischer Hof mit Geld für Saat und Lohn.
@@ -44,7 +45,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(Ui.QuestionView.Mode==1&&Ui.QuestionView.Key=="result"&&Ui.QuestionView.Span==7,"Betrieb beginnt beim Ergebnis der letzten sieben Tage");  // ↳ Erste Frage und Zeitraum.
         int regions=Ui.AuditPremium(),shown=0;  // ↳ Bedienflächen und geprüfte Antworten.
         var titles=V.FarmQuestions(7).Select(q=>(q.Key,q.Title)).ToList();  // ↳ Alle Fragen der Liste.
-        Must(titles.Select(t=>t.Key).SequenceEqual(Valley.FarmQuestionKeys),"Sieben Fragen in fester Reihenfolge");  // ↳ Jede Frage genau einmal.
+        Must(titles.Select(t=>t.Key).SequenceEqual(Valley.FarmQuestionKeys),"Acht Fragen in fester Reihenfolge");  // ↳ Jede Frage genau einmal.
         foreach(var (key,title) in titles){  // ↳ Jede Frage einmal wählen.
             Must(Ui.HasAction("Frage "+title),"Frage in der Liste: "+title);  // ↳ Zeile vorhanden.
             Hit("Frage "+title);yield return 0;  // ↳ Wählt die Frage.
@@ -80,6 +81,20 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(Panel=="ledger"&&Ui.QuestionView==(1,"price",good,28,line),"Zurück zu Ware und Zeile");  // ↳ Frage, Auswahl, Zeitraum und Zeile wie vorher.
 
         // Lager und Kühlstrom öffnen Vorräte und Kühltechnik und führen ebenso zurück.
+        // Kundschaft: vier Haushalte wie im Haushaltsbuch. Die zweite Zeile führt zu ihrem Haus und in ihr Haushaltsbuch mit
+        // dem Wochenvergleich, „Zurück zur Frage“ zur selben Zeile.
+        Hit("Frage Kundschaft");yield return 0;  // ↳ Wählt die Kundschaft.
+        var guests=Ui.ShownQuestion!;  // ↳ Antwort zu den Haushalten.
+        Must(guests.Key=="customers"&&guests.Parts.Count==4&&Said(guests)==Said(V.AskFarm("customers")),"Kundschaft wie im Kern: "+guests.Answer);  // ↳ Vier Haushalte, dieselbe Rechnung.
+        Hit("Ursache 2");yield return 0;  // ↳ Zweiter Haushalt.
+        int home=V.By(guests.Parts[1].Site)!.Owner;  // ↳ Sein Haushalt.
+        Must(Ui.HasAction("Frage Ort")&&home is >=2 and <=5,"Weg zum Haus des Haushalts");  // ↳ Die Zeile führt zum Haus.
+        Hit("Frage zeigen");yield return 0;yield return 0;  // ↳ Öffnet das Haushaltsbuch.
+        Must(Ui.BudgetView.Open&&Ui.BudgetView.Household==home&&Ui.ShownBudget==V.CompareBudget(home)&&Ui.HasAction("Zurück zur Frage"),"Haushaltsbuch im Wochenvergleich mit Rückweg");  // ↳ Derselbe Haushalt, dieselben zwei Wochen.
+        regions+=Ui.AuditPremium();  // ↳ Der Rückweg überlagert nichts.
+        Hit("Zurück zur Frage");yield return 0;  // ↳ Rückweg.
+        Must(Panel=="ledger"&&Ui.ReviewTab==Hud.CausesTab&&Ui.QuestionView.Key=="customers"&&Ui.QuestionView.Part==1,"Zurück zur Kundschaft und ihrer Zeile");  // ↳ Frage und Zeile wie vorher.
+
         foreach(var (title,key,panel) in new[]{("Lager","store","shop"),("Kühlstrom","energy","freight")}){  // ↳ Zwei weitere Ziele mit Rückweg.
             Hit("Frage "+title);yield return 0;  // ↳ Wählt die Frage.
             Hit("Frage zeigen");yield return 0;  // ↳ Öffnet den Bereich.
@@ -114,7 +129,13 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Hit("Frage zeigen");yield return 0;  // ↳ Gießkanne.
         Must(Panel=="waterplan"&&Tool=="water","Gießkanne gewählt");  // ↳ Werkzeug in der Hofansicht.
         Open("");yield return 0;  // ↳ Schließt die Ansicht.
-        GD.Print($"OK WARUM IM HOFBUCH · Reiter Betrieb unter Ursachen · {shown} Fragen wie im Kern · Ergebnis über 28 Tage mit Sprung ins Ergebnis und Rückweg · zweite Ware und Zeile mit Sprung in den Handel und Rückweg · Vorräte und Kühltechnik mit Rückweg · Tomke ohne Zuständigkeit mit Sprung zur Person · gemerkte Frage · Spielstand unverändert · Ort und Gießkanne · {regions} Bedienflächen geprüft");  // ↳ Ergebnis der Probe.
+        Ui.OpenQuestions("customers");yield return 0;  // ↳ Kundschaft direkt öffnen.
+        Hit("Ursache 2");yield return 0;  // ↳ Zweiter Haushalt.
+        int house=Ui.ShownQuestion!.Parts[1].Site;  // ↳ Sein Wohnhaus aus der Antwort.
+        Hit("Frage Ort");yield return 0;  // ↳ Zeigt das Haus.
+        Must(Panel=="info"&&Selected==house&&V.By(house)?.Kind is "house" or "inn","Haus des Haushalts in der Hofansicht");  // ↳ Angaben zum Wohnhaus.
+        Open("");yield return 0;  // ↳ Schließt die Angaben.
+        GD.Print($"OK WARUM IM HOFBUCH · Reiter Betrieb unter Ursachen · {shown} Fragen wie im Kern · Ergebnis über 28 Tage mit Sprung ins Ergebnis und Rückweg · zweite Ware und Zeile mit Sprung in den Handel und Rückweg · Haushalt der Kundschaft mit Sprung ins Haushaltsbuch und Rückweg · Vorräte und Kühltechnik mit Rückweg · Tomke ohne Zuständigkeit mit Sprung zur Person · gemerkte Frage · Spielstand unverändert · Beet, Gießkanne und Haus · {regions} Bedienflächen geprüft");  // ↳ Ergebnis der Probe.
     }  // ↳ Ende von QuestionChecks
     // Vergleichbarer Text einer Antwort mit allen Zahlen.
     static string Said(FarmQuestion? q)=>q==null?"":$"{q.Key}|{q.Title}|{q.Ask}|{q.Answer}|{q.Value}|{q.Fix}|{q.StartLabel}|{q.Start}|{q.TotalLabel}|{q.Total}|{q.Subject}|{q.Target}|"+  // ↳ Kopf der Antwort.
