@@ -12,7 +12,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     internal bool Explaining=>guideTopic!="";  // ↳ Explaining liefert guideTopic!=""
     internal string GuideTopic=>guideTopic;  // ↳ GuideTopic liefert guideTopic
     Site? GuideTerrace=>App.Panel=="info"&&App.Target is {Kind:"terrace",Owner:0} site&&  // ↳ Der Rückweg gilt nur am eigenen, noch ausgewählten Tisch.
-        App.TerracePart is 0 or 1 or 2?site:null;  // ↳ Gilt schon auf der Objektkarte vor dem ersten Entwurf.
+        ChairFinish.Piece(App.TerracePart)?site:null;  // ↳ Gilt schon auf der Objektkarte vor dem ersten Entwurf.
     readonly List<(Rect2 bounds,string label,bool allowed,string? tip)> hints=[];  // ↳ Initialisiert hints mit []
     static readonly string[] guideTabs=["Anleitung","Lernwege","Begriffe","Unterstützung","Wissen","Hofrat"];  // ↳ Initialisiert guideTabs mit ["Anleitung","Lernwege","Begriffe"…
     string ContextTopic(){  // ↳ Definiert ContextTopic mit Rückgabetyp string
@@ -56,7 +56,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             if(App.GardenMove is {} move&&articles.TryGetValue("stuhl",out var chair))  // ↳ Der Hilfelink darf die unbestätigte Lage nicht verlieren.
                 articles["stuhl"]=chair with{Site=move.Table.Id,Link="Zurück zum Entwurf"};  // ↳ Benennt die Rückkehr zum Werkzeug eindeutig.
             if(GuideTerrace is {} terrace&&articles.TryGetValue("stuhl",out var seat))  // ↳ Anleitung und Kostenkarte erhalten denselben ortsbezogenen Rückweg.
-                articles["stuhl"]=App.TerracePart==ChairFinish.Parasol&&chairPaint==null?  // ↳ Die Schirmkarte erklärt Windlast, die Farbansicht weiterhin die Gestaltung.
+                articles["stuhl"]=App.TerracePart>=ChairFinish.Table?seat with{Site=terrace.Id,Link="Zurück zum Stück",Title=PieceKind(App.TerracePart),Detail="Farbe, Name und Stellplatz gehören nur diesem Stück."}:  // ↳ Keine Sitzanleitung am Kübel.
+                    App.TerracePart==ChairFinish.Parasol&&chairPaint==null?  // ↳ Die Schirmkarte erklärt Windlast, die Farbansicht weiterhin die Gestaltung.
                     seat with{Site=terrace.Id,Link="Zurück zum Schirm",Title="Schirm und Wind",Detail="Die Karte schätzt die Böe am Mast. Die Windkraft in Newton (N) und ihre Angriffshöhe bestimmen das Kippmoment in Newtonmetern (Nm)."}:  // ↳ Die Einheiten beziehen sich auf denselben Standort.
                     seat with{Site=terrace.Id,Link=App.TerracePart==0?"Zurück zum Schirm":"Zurück zum Stuhl"};  // ↳ Die Hilfe führt zum selben Einzelstück zurück.
             guideTrail.Clear();guideNote=note;  // ↳ Leert guideTrail
@@ -277,10 +278,11 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(guideTab==7)BuildReviewWindow();  // ↳ Zeichnet die pausierte Bauvorschau im Wegweiser.
     }  // ↳ Ende von GuideSheet
     internal (string Steps,string Risk) ToolHelp(string key){  // ↳ Erklärt zuerst das aktive Werkzeug und die Folgen der nächsten Handlung.
+        if(key=="stuhl"&&(App.GardenMove?.Number>=ChairFinish.Table||App.TerracePart>=ChairFinish.Table))return ("„Frei stellen“ und auf die Wiese klicken. Mit Strg und Pfeiltasten zentimeterweise verschieben, am Griff drehen und mit Enter bestätigen.","„Zurückstellen“ bringt das Stück auf die Terrasse. Name, Anstrich und der Strauß am Tisch bleiben erhalten.");  // ↳ Eigene Hilfe für Tisch und Kübel.
         if(key=="stuhl"&&App.GardenMove?.Number==ChairFinish.Parasol)return ("Klicke auf die Wiese. Ziehe den Sockel und drehe den Schirm am goldenen Griff. Der Kreis zeigt, wie weit das Dach reicht.","Auch gefaltet bleibt der Platz zum Öffnen reserviert. „Platzieren“ oder Enter bestätigt. „Abbrechen“ verwirft die Vorschau.");  // ↳ Der Dachkreis in der Stellvorschau gilt unabhängig von der sichtbaren Faltung.
         if(key=="stuhl"&&App.GardenMove!=null)return ("Wiese anklicken, Stuhl ziehen und am goldenen Griff drehen. Mit Strg und Pfeiltasten stellst du ihn auf den Zentimeter genau.","Lass den Zugang frei. „Platzieren“ oder Enter bestätigt. Esc beendet zuerst einen laufenden Zug. „Abbrechen“ verwirft den Entwurf.");  // ↳ Die Hilfeseite beschreibt die konkrete Aktion in der freien Vorschau.
         if(key=="stuhl"&&GuideTerrace!=null&&App.TerracePart==ChairFinish.Parasol&&chairPaint==null)  // ↳ Die freie Aufstellung und der Farbentwurf haben eigene Hilfetexte.
-            return ("„Zuklappen“ verringert die Windlast. „Aufspannen“ gibt mehr Schatten. Vergleiche vorher den Wert „Offen“ bei derselben Böe mit dem Modellwert.",  // ↳ Gegenüberstellung beider Stellungen ohne automatische Aktion.
+            return ("„Zuklappen“ verringert die Windlast. Der Schatten am Beet hängt vom Sonnenstand ab. Vergleiche vorher den Wert „Offen“ bei derselben Böe mit dem Modellwert.",  // ↳ Gegenüberstellung beider Stellungen ohne automatische Aktion.
                 "Der Platz zum Öffnen bleibt reserviert. Der Modellwert ist keine reale Sicherheitsgrenze. Der Schirm schließt sich nicht von selbst und nimmt keinen Schaden.");  // ↳ Die Empfehlung bleibt eine reine Entscheidungshilfe.
         if(key=="stuhl"&&GuideTerrace!=null)  // ↳ Zeigt die Hilfe für das getroffene Möbel statt einer gemeinsamen Auswahl.
             return App.TerracePart==0?("„Frei stellen“ bringt den Schirm in den Garten, „Zum Tisch“ zurück. „Gestalten“ ändert Stoff, Kontrast, Muster oder Mast.","Die Vorlage ist kostenlos. Erst der Farbauftrag kostet Geld. Unter „Kennzeichen“ gibst du dem Schirm einen Namen."):  // ↳ Sowohl am Tisch als auch im Garten bleibt der Schirm selbst das Ziel der Gestaltung.

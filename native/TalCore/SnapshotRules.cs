@@ -74,7 +74,7 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
             Require(site.BuiltDay>=0&&site.BuiltDay<=f.Day&&(site.BuiltDay==0||site.Owner==0)&&  // ↳ Prüft „Bauobjekt“
                 site.At.Inside && site.ValidBays && site.Id > 0 && site.Id < f.Next && site.Dir is >= 0 and <= 3 &&  // ↳ Ergänzt die Argumente von Require
                     (site.Id < original.F.Next || site==extra || site.Owner == 0 &&  // ↳ Ergänzt die Argumente von Require
-                    (site.Kind is "bed" or "yard" or "pot" or "chair" or "parasol" || Spec.Buildable.Contains(site.Kind))), "Bauobjekt");  // ↳ Die zusätzlichen Stellplätze benötigen eine gültige Zuordnung zur Terrasse.
+                    (site.Kind is "bed" or "yard" or "pot" || ChairFinish.Linked(site.Kind) || Spec.Buildable.Contains(site.Kind))), "Bauobjekt");  // ↳ Die zusätzlichen Stellplätze benötigen eine gültige Zuordnung zur Terrasse.
             if(site.Chairs is {} chairs)Require(ChairDeck.Block(site,chairs)==null,"Sitzlage und Zugang an der Terrasse");  // ↳ Nach Prüfung von Drehung und Eigentum die beiden gespeicherten Plätze räumlich prüfen.
             if(site.Entrance&&(site.Angled||site.Rows>1||site.Kind=="yard"))  // ↳ Lampen haben keine Tür.
                 Require(site.Door.Inside&&joined.Contains(Valley.Plot(site.Door)), "Eingang außerhalb des Hofs");  // ↳ Prüft „Eingang außerhalb des Hofs“
@@ -172,7 +172,7 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
         Require(Chronicle.Valid(s),"Hofchronik, Auszeichnungen oder Stammkunden");  // ↳ Prüft „Hofchronik, Auszeichnungen oder Stammkunden“
         Require(RuleBook.Valid(s),"Betriebsregeln oder ihr Verlauf");  // ↳ Prüft „Betriebsregeln oder ihr Verlauf“
         Require(Valley.ValidCostBook(s),"Betriebsrechnung");  // ↳ Prüft „Betriebsrechnung“
-        Require(s.Books==null||s.Books.Assets.All(a=>a.Site==0||sites.GetValueOrDefault(a.Site)?.Kind is not ("chair" or "parasol")),  // ↳ Schirm und Stühle sind bereits im Kaufpreis der Terrasse enthalten.
+        Require(s.Books==null||s.Books.Assets.All(a=>a.Site==0||sites.GetValueOrDefault(a.Site)?.Kind is not ("chair" or "parasol" or "bistro" or "planter")),  // ↳ Schirm und Stühle sind bereits im Kaufpreis der Terrasse enthalten.
             "Terrassenteil mit eigener Anlagenkarte");  // ↳ Auch die Kennung eines noch nicht ausgebuchten Bauwerks bleibt gesperrt.
         var beds = f.Tiles.ToDictionary(b => b.Id);  // ↳ Initialisiert beds mit f.Tiles.ToDictionary(b => b.Id)
         Require(beds.Count == s.Sites.Count(x => x.Grows), "Beetanzahl");  // ↳ Prüft „Beetanzahl“

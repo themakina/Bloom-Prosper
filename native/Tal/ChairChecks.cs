@@ -748,6 +748,41 @@ public partial class Main{  // ↳ Prüft das Gestaltungswerkzeug direkt am gedr
         yield return 0;yield return 0;  // ↳ Wartet auf die ursprünglichen Modelle und Bedienelemente.
         GD.Print($"OK ZWEISITZE 3D · {GetWindow().Size} · 100 und 120 %, Linksklick, Rechtsklick, Doppelklick, Schirm, zwei Sitze mit gemeinsamer Tür, Abbruch und Laden");  // ↳ Meldet nur die vollständig ausgeführten Durchläufe.
     }  // ↳ Ende der zusätzlichen Einzelwahl.
+    IEnumerable<int> PatioPieceChecks(){  // ↳ Mit Weltklick durch die Preisanzeige und wieder zurück zur Terrasse.
+        var farm=Valley.Create(263);farm.F.Money=500;int id=farm.F.Next;  // ↳ Spielbarer Hof mit benachbarter Vergleichsgruppe.
+        Must(farm.Build("terrace",new(3,-4),1).Ok&&farm.Build("terrace",new(-7,6)).Ok,"Zwei gleiche Gruppen für Tisch und Kübel");  // ↳ Ausgangspreis 96 Euro.
+        LoadWorld(farm);Open("");Paused=true;yield return 0;yield return 0;  // ↳ Abbruch und Freigabe müssen die Pause erhalten.
+        Site Table()=>V.By(id)!;  // ↳ Nach jeder Änderung das aktuelle Modell prüfen.
+        var neighbour=V.By(id+1);int count=V.S.Sites.Count;  // ↳ Der zweite Tisch wird nie ausgewählt.
+        for(int piece=ChairFinish.Table;piece<=ChairFinish.Last;piece++){  // ↳ Auch die beiden ähnlichen Hortensien einzeln treffen.
+            bool table=piece==ChairFinish.Table;string kind=table?"Tisch":"Kübel";  // ↳ Keine Auswahl über nummerierte Reiter.
+            var slot=table?ChairPart.Platte:ChairPart.Keramik;var price=V.QuoteChair(Table(),piece,slot,0xc48639);  // ↳ Geld erst nach dem tatsächlichen Auftrag.
+            var before=ValleyStore.Encode(V);decimal cash=V.F.Money;  // ↳ Mit der ganzen Sicherung statt der Anzeige vergleichen.
+            Open("");World.Focus(WorldView.Locate(Table()),9);World.Yaw=-Mathf.DegToRad(Table().Degrees);World.Pitch=.85f;  // ↳ Gedrehte Gruppe mit aufgespanntem Schirm.
+            World.Camera(V,0,true);yield return 0;yield return 0;var pixel=World.PiecePoint(Table(),piece);  // ↳ Am Möbel und am oberen Gefäßrand greifen.
+            Must(!Ui.Covered(pixel)&&World.PieceAt(Table(),pixel)==piece,"Stück am eigenen Ort erreichbar · "+piece);  // ↳ Tisch und Mast sind verschiedene Ziele.
+            BrushEvent(pixel,true);yield return 0;BrushEvent(pixel,false);yield return 0;yield return 0;  // ↳ Echte Eingabefolge.
+            Must(TerracePart==piece&&Panel=="info"&&Ui.HasAction(kind+" gestalten")&&!Ui.HasAction("Hier sitzen"),"Passende Einzelkarte · "+piece);  // ↳ Keine Sitzwahl an der Pflanze.
+            Ui.AuditFaces();Hit(kind+" gestalten");yield return 0;Hit("Lasur Farbfelder");yield return 0;Hit("Lasur Honig");yield return 0;yield return 0;  // ↳ Preis und Probe im selben Fenster.
+            Ui.AuditFaces();Hit("Lasur abbrechen");yield return 0;Must(before.SequenceEqual(ValleyStore.Encode(V)),"Abgebrochene Vorschau kostet nichts");  // ↳ Die Ersteinrichtung bleibt erhalten.
+            Hit(kind+" gestalten");yield return 0;Hit("Lasur Honig");yield return 0;Hit(kind+" beauftragen");yield return 0;yield return 0;  // ↳ Ein einziger Anstrich.
+            Must(V.F.Money==cash-price.Price&&Table().ChairColours.Sample(piece,slot,id)==0xc48639&&V.By(id+1)==neighbour,"Genau ein neuer Ton und Preis · "+piece);  // ↳ Nachbar und Sitzmöbel bleiben gleich.
+            Hit("Frei stellen");yield return 0;World.Focus(new(.75f,0,2.2f),12);World.Pitch=.85f;World.Yaw=0;World.Camera(V,0,true);yield return 0;yield return 0;  // ↳ Umzug auf eine freie Rasenstelle.
+            var point=World.Eye.UnprojectPosition(World.OnGround(new(.27f,0,3.53f)));  // ↳ Absichtlich kein Feldmittelpunkt.
+            BrushEvent(point,true);BrushEvent(point,false);yield return 0;yield return 0;Ui.Widget<HSlider>("bearing").Value=23;yield return 0;yield return 0;  // ↳ Präzise drehen.
+            Must(Ui.HasAction("Platzieren")&&Plan==ChairFinish.Kind(piece),"Freie Vorschau für "+kind+" · "+Note);  // ↳ Material bleibt vorhanden.
+            Hit("Platzieren");yield return 0;yield return 0;  // ↳ Einzelkarte bleibt aktiv.
+            var place=V.FurnitureLocation(Table(),piece);  // ↳ Der alte Platz verliert genau dieses Modell.
+            Must(Math.Abs(place.X-.27)<.001&&Math.Abs(place.Z-3.53)<.001&&place.Degrees==23&&TerracePart==piece&&V.S.Sites.Count==count+1,"Freie Lage bei 23 Grad");  // ↳ Falsches Einrasten würde hier scheitern.
+            LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));Open("");Paused=true;yield return 0;yield return 0;  // ↳ Der freie Stellplatz ist gespeichert.
+            World.Focus(WorldView.Locate(place),6);World.Camera(V,0,true);yield return 0;yield return 0;  // ↳ Durch die Welt am neuen Ort auswählen.
+            pixel=World.PiecePoint(Table(),piece);BrushEvent(pixel,true);yield return 0;BrushEvent(pixel,false);yield return 0;yield return 0;  // ↳ Zuordnung vom Standort zum ursprünglichen Stück.
+            Must(TerracePart==piece&&Ui.HasAction("Zurückstellen")&&V.FurnitureLocation(Table(),piece)==place,"Greifen nach Laden · "+piece);Ui.AuditFaces();  // ↳ Erneut auf Lesbarkeit prüfen.
+            Hit("Zurückstellen");yield return 0;yield return 0;  // ↳ Keinen zweiten Kauf auslösen.
+            Must(V.By(place.Id)==null&&V.S.Sites.Count==count&&Table().ChairColours.Sample(piece,slot,id)==0xc48639&&V.F.Money==cash-price.Price&&Paused,"Farbe und Pause bei Rückkehr");  // ↳ Keine Restbelegung auf dem Rasen.
+        }  // ↳ Alle vier unabhängigen Wege sind vollständig durchlaufen.
+        GD.Print("OK TISCHTEILE 3D · Tisch und drei Kübel, Weltklick, Vorschau, Preis, Abbruch, freie 23°, erneute Auswahl nach Laden und Rückkehr");  // ↳ Protokollmeldung nach der letzten Bestätigung.
+    }  // ↳ Eigene Testwelt für freie Tischteile.
     IEnumerable<int> ChairChecks(){  // ↳ Verbindet Farbauswahl, Übertragung, Abbruch und Laden.
         phase="Stühle";var saved=Desk;Desk=new(){HudSize=100,Size=113,Text=120,Still=true,Contrast=true,CompactNav=true,ColourAssist=true};  // ↳ Nutzt die Vergrößerung der Hausprobe.
         try{  // ↳ Stellt die persönlichen Anzeigeeinstellungen auch nach einem Fehler wieder her.
@@ -854,7 +889,8 @@ public partial class Main{  // ↳ Prüft das Gestaltungswerkzeug direkt am gedr
             foreach(int frame in ChairMoveChecks(id))yield return frame;  // ↳ Die Hofkennzeichen bleiben als Ausgangslage für die Stühle erhalten.
             foreach(int frame in GardenChairChecks(id))yield return frame;  // ↳ Prüft den bereits gekennzeichneten Stuhl am eigenen Standort außerhalb der Terrasse.
             foreach(int frame in GardenParasolChecks(id))yield return frame;  // ↳ Der Schirm desselben Tisches folgt nach der Rückkehr beider Sitze.
-            foreach(int frame in TwinSeatChecks())yield return frame;  // ↳ Ergänzt die Einzelproben um zwei Sitze am selben Zugang mit freiem Schirm.
+            foreach(int frame in TwinSeatChecks())yield return frame;
+            foreach(int frame in PatioPieceChecks())yield return frame;  // ↳ Bestehende Stuhlprobe um Tisch und drei Kübel ergänzen.  // ↳ Ergänzt die Einzelproben um zwei Sitze am selben Zugang mit freiem Schirm.
             var found=Ui.FaceIssues.Except(issues).ToArray();Must(found.Length==0,string.Join(" / ",found));  // ↳ Untersucht Beschriftungen und Bedienflächen.
             GD.Print($"OK STUHLFARBEN 3D · {GetWindow().Size} · {targets} Ziele · zwei Tische, getrennte Teile, Pipette, Abbruch, 2,17 €, Modellwechsel und 22° nach Laden");  // ↳ Kennzeichnet den erfolgreich geprüften Ablauf.
         }finally{Desk=saved;Paused=false;}  // ↳ Gibt die Anzeige und die Simulation an den nächsten Lauf zurück.

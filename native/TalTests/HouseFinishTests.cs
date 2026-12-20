@@ -42,7 +42,7 @@ static class HouseFinishTests  // ↳ BP-018.07 betrifft zunächst nur die feste
         Check(SiteMark.MaxLength==24&&SiteMark.Canonical(limit)==limit,"24 Zeichen einschließlich Keimling");  // ↳ Ein gültiges Zeichenpaar am Ende nicht abschneiden.
         foreach(string input in new[]{"","   ","A|B","A\nB","A\tB","A\u2028B","A\u2029B","A\u202eB","A\u200bB","A\ud800","B\udfff",limit+"z"})  // ↳ Leere Texte, Trenner, unsichtbare Steuerung, defekte Zeichenpaare und Überlänge.
             Check(SiteMark.Canonical(input)==null&&!v.SetMark(v.Home,-1,input,0,circle,null).Ok,"Ungültiger Objektname");  // ↳ Vor dem Speichern ablehnen statt still umzudeuten.
-        foreach(var (site,part) in new[]{(v.Market,-1),(v.Market with{Owner=0},-1),(v.Home,0),(v.Well,1),(First(),-2),(First(),3)})  // ↳ Nur die eigene Terrasse hat Schirm und zwei Stühle.
+        foreach(var (site,part) in new[]{(v.Market,-1),(v.Market with{Owner=0},-1),(v.Home,0),(v.Well,1),(First(),-2),(First(),ChairFinish.Last+1)})  // ↳ Nur die eigene Terrasse hat Schirm und zwei Stühle.
             Check(!v.SetMark(site,part,"Abendrot",0,circle,null).Ok,"Fremdes oder nicht vorhandenes Ziel");  // ↳ Auch das Fälschen der übergebenen Eigentümernummer darf nicht helfen.
         Check(!v.SetMark(v.Home,-1,"Haus",-1,circle,null).Ok&&!v.SetMark(v.Home,-1,"Haus",0x1000000,circle,null).Ok&&  // ↳ Beide Grenzen des RGB-Bereichs überschreiten.
             !v.SetMark(v.Home,-1,"Haus",0,(MarkShape)99,null).Ok&&revision==v.Revision&&blank.SequenceEqual(ValleyStore.Encode(v)),"Ablehnungen ohne Wirkung");  // ↳ Eine unbekannte Form erhält kein Ersatzsymbol.

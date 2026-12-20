@@ -234,7 +234,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
         if(Panel=="hall"&&which!=Panel)World.Centre.Mark(V.Hall,null,"");  // ↳ Ruft World.Centre.Mark auf, falls Panel=="hall"&&which!=Panel
         if(GardenMove is {} seat){  // ↳ Ein einzelner vorhandener Stuhl ist weder Bauvorlage noch fortsetzbarer Neubau.
             GardenMove=null;Anchor=null;Pivot=null;lastPreview=null;Approach=null;turnStart=null;SitePreviewPending=false;  // ↳ Keine Stellung an den nächsten Bauauftrag weitergeben.
-            if(Plan is "chair" or "parasol")Plan=seat.Previous;  // ↳ Den Möbelentwurf nicht als nächste Bauart übernehmen.
+            if(ChairFinish.Linked(Plan))Plan=seat.Previous;  // ↳ Den Möbelentwurf nicht als nächste Bauart übernehmen.
             World.Preview(null,false);  // ↳ Die Vorschau verschwindet bereits beim Verlassen der Karte.
         }  // ↳ Ein früher gemerkter regulärer Entwurf bleibt unberührt.
         if(which!=Panel){Stash();Ui.OnMenuChanged();}  // ↳ Führt den Zweig aus, wenn which!=Panel
@@ -483,7 +483,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
         foreach(var a in V.S.People)traffic=HashCode.Combine(traffic,a.At,a.Next,a.Jobs.Count);  // ↳ Verarbeitet jedes a aus V.S.People
         var key=(V.Revision,b,Moving,V.F.Money,V.Busy,traffic);  // ↳ Initialisiert key mit (V.Revision,b,Moving,V.F.Money,V.Busy…
         if(lastPreview!=key){  // ↳ Die Mausvorschau und das Seitenfenster teilen sich die Standortprüfung.
-            if(b.Kind is "chair" or "parasol"){  // ↳ Stühle und Schirme werden als eigene Stücke der vorhandenen Terrasse geprüft.
+            if(ChairFinish.Linked(b.Kind)){  // ↳ Stühle und Schirme werden als eigene Stücke der vorhandenen Terrasse geprüft.
                 Approach=null;  // ↳ Keine Weglinie eines vorherigen Gebäudes übernehmen.
                 lastValidation=GardenMove is {} seat?V.SurveyGardenFurniture(seat.Table,seat.Number,b):Result.No("Wähle das Möbel erneut.");  // ↳ Zuordnung zum Tisch und Standort gemeinsam prüfen.
             }else lastValidation=V.Survey(b,Moving,true,Site.Rotatable(b.Kind),out Approach);  // ↳ Andere Bauwerke behalten Preis und Zugangsprüfung.
@@ -537,7 +537,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
         Cell cell=new(Mathf.FloorToInt(hit.X),Mathf.FloorToInt(hit.Z));  // ↳ Initialisiert cell mit eine neue Instanz mit (Mathf.FloorToInt(hit.X),Mathf.FloorToInt…
         if(mode=="look"&&cell.Inside){  // ↳ Bei verfehltem Baukörper zählt die tatsächliche Grundfläche.
             bool Covers(Site b){  // ↳ Sucht am Boden nur Ziele, die der direkte Strahltest noch nicht behandelt hat.
-                if(b.Kind is "chair" or "parasol")return false;  // ↳ Nur das tatsächlich getroffene Modell öffnet eine Einzelkarte, kein freier Boden unter der Kuppel.
+                if(ChairFinish.Linked(b.Kind))return false;  // ↳ Nur das tatsächlich getroffene Modell öffnet eine Einzelkarte, kein freier Boden unter der Kuppel.
                 if(b.Form is {} rim)return rim.Contains(hit.X,hit.Z);  // ↳ Lässt freie Zwischenräume von Beeten offen.
                 if(b.Arc is {} arc){  // ↳ Auch zwischen einem schmalen Weg und dem Einzelobjekt kann Boden frei bleiben.
                     foreach(var strip in arc.Layout().Tiles[cell]){  // ↳ Verwendet dieselben Wegstreifen wie die Platzierungsprüfung.
@@ -576,7 +576,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
         if(Anchor is not Cell c)return;  // ↳ Beendet den Aufruf, falls Anchor is not Cell c
         var b=Proposed(c);  // ↳ Initialisiert b mit Proposed(c)
         if(GardenMove is {} seat){  // ↳ Enter und der Knopf führen dieselbe Bestätigung aus.
-            if(Panel=="build"&&Tool=="build"&&b.Kind==(seat.Number==ChairFinish.Parasol?"parasol":"chair")&&Act(V.PlaceGardenFurniture(seat.Table,seat.Number,b),true))BackToPiece();  // ↳ Teil und Art müssen vor der erneuten Standortprüfung übereinstimmen.
+            if(Panel=="build"&&Tool=="build"&&b.Kind==ChairFinish.Kind(seat.Number)&&Act(V.PlaceGardenFurniture(seat.Table,seat.Number,b),true))BackToPiece();  // ↳ Teil und Art müssen vor der erneuten Standortprüfung übereinstimmen.
             return;  // ↳ Nie einen Stuhl mit der allgemeinen Baufunktion bestellen.
         }  // ↳ Ende des einzelnen Stellauftrags.
         if(!Act(V.BuildSite(b,Moving),true))return;  // ↳ Beendet den Aufruf, falls !Act(V.BuildSite(b,Moving),true)
@@ -585,7 +585,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
         else if(Moving!=0){Moving=0;Open("");}  // ↳ Sonst gilt die Bedingung Moving!=0
     }  // ↳ Ende von Place
     bool ObservePiece(Site? site,Vector2 cursor,bool focus){  // ↳ Erst den regulären Sichttreffer auf der eigenen Terrasse genauer zuordnen.
-        if(site is {Kind:"chair" or "parasol",Owner:0}){Inspect(site.Id,focus);return true;}  // ↳ Für abgetrennte Möbel die zugehörige Einzelkarte am richtigen Tisch finden.
+        if(site is {Owner:0}&&ChairFinish.Linked(site.Kind)){Inspect(site.Id,focus);return true;}  // ↳ Für abgetrennte Möbel die zugehörige Einzelkarte am richtigen Tisch finden.
         if(site is not {Kind:"terrace",Owner:0}||World.PieceAt(site,cursor) is not int part)return false;  // ↳ Das Pflaster und der Tisch behalten ihren bisherigen Inspektor.
         InspectPiece(site.Id,part,focus);  // ↳ Auch zwischen den beiden Stühlen derselben geöffneten Terrasse wechseln.
         return true;  // ↳ Keine zweite Auswahl und keinen Gehauftrag auslösen.
@@ -769,7 +769,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
                 var atMouse=ToCell(m.Position,out var targetSite);  // ↳ Verwendet denselben Treffer für Gespräch, Fachmarkt und Objektmenü.
                 if(Tool=="look"&&atMouse is {} picked&&V.Hall.Contains(picked))Ui.MarketObject(picked,true);  // ↳ Öffnet das Menü der Markthalle.
                 else if(atMouse is Cell under&&Greet(m.Position,under)){}  // ↳ Eine sichtbare Person behält Vorrang.
-                else if(Tool=="look"&&Panel is "" or "info" or "context"&&targetSite!=null){if(targetSite.Kind is "chair" or "parasol")Inspect(targetSite.Id,false);else Context(targetSite,m.Position);}  // ↳ Auch der Rechtsklick öffnet nur die Karte des getroffenen Einzelstücks.
+                else if(Tool=="look"&&Panel is "" or "info" or "context"&&targetSite!=null){if(ChairFinish.Linked(targetSite.Kind))Inspect(targetSite.Id,false);else Context(targetSite,m.Position);}  // ↳ Auch der Rechtsklick öffnet nur die Karte des getroffenen Einzelstücks.
                 else if(Tool!="look"||Panel!="")Open("");else{pan=true;last=m.Position;}  // ↳ Sonst gilt die Bedingung Tool!="look"||Panel!=""
                 Drag=null;pressWorld=false;  // ↳ Setzt Drag auf null
             }  // ↳ Ende von Bedingung !MustChoose

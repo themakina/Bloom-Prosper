@@ -7,9 +7,13 @@ public static partial class Architecture{  // ↳ Erstellt nur für eine individ
     internal static ArrayMesh PaintedChair(ChairFinish finish,int number){  // ↳ Baut nur das einzeln aufgestellte Möbel mit seinen bezahlten oder probeweisen Farben.
         var builder=new Builder();builder.GardenSeat(finish,number);return builder.Finish();  // ↳ Speichert keine frei gemischten Töne dauerhaft im Modellkatalog.
     }  // ↳ Die vier Aufstandspunkte bleiben unabhängig von der Lasur gleich.
-    internal static ArrayMesh PaintedPiece(ChairFinish finish,int number,int table){  // ↳ Erst die Herkunft bestimmt die ursprüngliche Stofffarbe.
-        if(number!=ChairFinish.Parasol)return PaintedChair(finish,number);  // ↳ Die freistehenden Stühle behalten ihre jeweiligen Holz- und Metallfarben.
-        var builder=new Builder();builder.GardenParasol(finish,table);return builder.Finish();  // ↳ Mast, Stoff und Ständer bilden zusammen genau ein drehbares Objekt.
+    internal static ArrayMesh PaintedPiece(ChairFinish finish,int number,int table,int season=0){  // ↳ Erst die Herkunft bestimmt die ursprüngliche Stofffarbe.
+        if(number is 1 or 2)return PaintedChair(finish,number);  // ↳ Die freistehenden Stühle behalten ihre jeweiligen Holz- und Metallfarben.
+        var builder=new Builder();  // ↳ Jedes bewegte Teil erhält nur sein eigenes Modell.
+        if(number==ChairFinish.Table)builder.GardenTable(finish);  // ↳ Der Tisch nimmt seine Farbe mit.
+        else if(number==ChairFinish.Parasol)builder.GardenParasol(finish,table);  // ↳ Unabhängiger Schirm mit Fuß.
+        else builder.GardenPot(finish,number,table,season);  // ↳ Bepflanzung nach Jahreszeit.
+        return builder.Finish();  // ↳ Mast, Stoff und Ständer bilden zusammen genau ein drehbares Objekt.
     }  // ↳ Die angepassten Modelle bleiben am jeweiligen Standort.
     internal static ArrayMesh PaintedTerrace(int variant,ChairFinish colours){  // ↳ Die zwölf saisonalen Ausgangsmodelle bleiben unberührt.
         if(colours==ChairFinish.Original)return cache[("terrace",variant)];  // ↳ Nach Abbruch kann die gemeinsame Geometrie wiederverwendet werden.
@@ -35,8 +39,8 @@ public partial class WorldView{  // ↳ Richtet die Ansicht auf den ausgewählte
         return Math.Abs(deck.X)<=half.X&&Math.Abs(deck.Y)<=half.Y?offset:null;  // ↳ Außerhalb der Fläche nie an einen vermeintlich passenden Rand springen.
     }  // ↳ Ende der Punktbestimmung.
     internal static Vector3 PieceCentre(Site site,int number){  // ↳ Berechnet den Mittelpunkt aus den echten Modellmaßen.
-        if(site.Kind is "chair" or "parasol")return Locate(site);  // ↳ Freistehende Möbel stehen unmittelbar über ihrem eigenen Bodenpunkt.
-        if(number==ChairFinish.Parasol)return Locate(site)+Architecture.TerraceTable.Rotated(Vector3.Up,-Mathf.DegToRad(site.Degrees));  // ↳ Am Tisch liegt der Mast in der versetzten Öffnung des Pflasters.
+        if(ChairFinish.Linked(site.Kind))return Locate(site);  // ↳ Freistehende Möbel stehen unmittelbar über ihrem eigenen Bodenpunkt.
+        if(number is not (1 or 2))return Locate(site)+Architecture.PieceOrigin(number).Rotated(Vector3.Up,-Mathf.DegToRad(site.Degrees));  // ↳ Am Tisch liegt der Mast in der versetzten Öffnung des Pflasters.
         var chair=Architecture.ChairOffset(site.ChairColours,number);  // ↳ Der Mittelpunkt folgt auch nach einer Drehung dem tatsächlich gestellten Stuhl.
         var offset=Architecture.TerraceTable+new Vector3(chair.X,0,chair.Y);  // ↳ Die Drehung betrifft auch die versetzte Tischmitte.
         return Locate(site)+offset.Rotated(Vector3.Up,-Mathf.DegToRad(site.Degrees));  // ↳ Auch freie Drehwinkel behalten die Platznummer.
@@ -58,6 +62,12 @@ public partial class WorldView{  // ↳ Richtet die Ansicht auf den ausgewählte
             Focus(centre+shift,cloth?4.6f:1.26f);facadeHeight=cloth?2.16f:1.38f;Pitch=cloth?.85f:.22f;  // ↳ Zeigt oben das Stoffmuster und unten den Schaft ohne das Dach dazwischen.
             return;  // ↳ Vermeidet die Ausrichtung auf einen Stuhl.
         }  // ↳ Ende der Schirmansicht.
+        if(number>=ChairFinish.Table){  // ↳ Nahansicht mit freier Sicht auf Platte, Fuß oder Keramik.
+            var piece=valley.FurnitureLocation(site,number);Yaw=-Mathf.DegToRad(piece.Degrees);  // ↳ Kamera nach der Ausrichtung des gewählten Stücks.
+            var shift=Vector3.Right.Rotated(Vector3.Up,Yaw)*(panelRight?.25f:-.25f);  // ↳ Die Seitenkarte verdeckt das Werkstück nicht.
+            Focus(PieceCentre(piece,number)+shift,number==ChairFinish.Table?2.12f:1.55f);  // ↳ Für die Platte ist mehr Abstand nötig.
+            facadeHeight=part==ChairPart.Platte?.72f:.29f;Pitch=part==ChairPart.Platte?.62f:.18f;return;  // ↳ Blick unter die Platte beim Lackieren.
+        }  // ↳ Der Sitzplatz wird nur für die Stühle verwendet.
         if(!placing&&valley.FurnitureLocation(site,number) is {Kind:"chair"} seat){  // ↳ Öffnet die Gestaltungsansicht am tatsächlich aufgestellten Möbel.
             Yaw=-Mathf.DegToRad(seat.Degrees)+(panelRight?.26f:-.26f);  // ↳ Der Blick kommt von der offenen Seite des gedrehten Stuhls.
             var shift=Vector3.Right.Rotated(Vector3.Up,Yaw)*(panelRight?.25f:-.25f);  // ↳ Lässt am Rand Platz für die Farbauswahl.
@@ -108,10 +118,10 @@ public partial class WorldView{  // ↳ Richtet die Ansicht auf den ausgewählte
             var prior=previous??current.ChairColours;  // ↳ Berücksichtigt beim Abbruch die zuletzt gezeigte Probe.
             if(ChairSurface.For(current,next)!=ChairSurface.For(current,prior))  // ↳ Die Lasur eines freistehenden Sitzes lässt das Terrassenmodell unberührt.
                 ((MeshInstance3D)entry.model).Mesh=Architecture.PaintedTerrace(valley.F.Season*3+target.Id%3,next);  // ↳ Behält die Vase am Tisch.
-            for(int n=ChairFinish.Parasol;n<=2;n++){  // ↳ Prüft den separaten Schirm und beide Stühle unabhängig voneinander.
+            for(int n=ChairFinish.Parasol;n<=ChairFinish.Last;n++){  // ↳ Prüft den separaten Schirm und beide Stühle unabhängig voneinander.
                 if(current.ChairColours.Garden(n) is not int id||ChairSurface.Outside(next,n,current.Id)==ChairSurface.Outside(prior,n,current.Id))continue;  // ↳ Ein am Tisch gebliebenes oder unverändertes Möbel braucht kein neues Netz.
                 if(view.TryGetValue(id,out var sitting)&&sitting.model is MeshInstance3D outside)  // ↳ Ein abgeräumter Sitz erhält kein neues Modell.
-                    outside.Mesh=Architecture.PaintedPiece(next,n,current.Id);  // ↳ Überträgt den Entwurf oder die bisherige Lasur nur auf das betroffene Einzelstück.
+                    outside.Mesh=Architecture.PaintedPiece(next,n,current.Id,valley.F.Season);  // ↳ Überträgt den Entwurf oder die bisherige Lasur nur auf das betroffene Einzelstück.
             }  // ↳ Ein Abbruch setzt die Farben am gleichen Ort wieder zurück.
         }  // ↳ Beendet die Vorschau für die noch vorhandene Einrichtung.
         if(draft==null)ReturnFromStain();  // ↳ Kehrt nach Abbruch und Zahlung zum Ausgangsblick zurück.
@@ -252,15 +262,15 @@ public partial class Hud{  // ↳ Teilt den Farbmischer mit der bestehenden Haus
         var plan=chairPaint!;  // ↳ Der Inspektor ruft das Fenster nur mit gewähltem Platz auf.
         if(stainDirty){View.ShowChair(plan);stainDirty=false;}  // ↳ Fasst mehrere Reglerbewegungen eines Bildes zusammen.
         bool shade=plan.Number==ChairFinish.Parasol;  // ↳ Im selben Fenster gibt es zwei Plätze und einen Schirm.
-        Side("Vorschau",shade?"Schirm gestalten":"Stuhl gestalten",630);  // ↳ Material und Farbe beziehen sich auf das direkt angeklickte Möbel.
-        bool hasSample=!shade&&sampledWood!=null;  // ↳ Bietet die Zielansicht nur bei einer vorliegenden Stuhlprobe an.
+        Side("Vorschau",plan.Target+" gestalten",630);  // ↳ Material und Farbe beziehen sich auf das direkt angeklickte Möbel.
+        bool hasSample=plan.Number is 1 or 2&&sampledWood!=null;  // ↳ Bietet die Zielansicht nur bei einer vorliegenden Stuhlprobe an.
         T(PartLabel(site,plan.Number),Left,233,hasSample?195:Span,18,Ink,false,true);  // ↳ Lässt den Namen des Ausgangsstuhls neben der Ansichtstaste stehen.
         if(hasSample)Button(Left+202,216,145,36,"Ziel wählen",()=>{  // ↳ Nur die ausdrückliche Wahl ändert den Bildausschnitt.
             if(chairPaint!=plan||App.TerracePart!=plan.Number||!ReferenceEquals(App.Target,plan.Before)||sampledWood==null)return;  // ↳ Ein veralteter Entwurf bewegt die Kamera nicht.
             View.FrameChairPair(site,panelOrigin.X+194*panelScale>=ScreenSize.X*.5f);  // ↳ Lässt beide Stühle ohne Materialwechsel auswählen.
         },size:15,control:"Pipettenziel",advice:"Klicke auf den anderen Stuhl und wähle Gestalten. Für die Nahansicht klicke wieder auf Sitzfläche oder Gestell.");  // ↳ Beschreibt die Rückkehr zum Detail.
         void Surface(float x,ChairPart part,string advice){  // ↳ Die zweite Reihe zeigt genau die beiden möglichen Oberflächen.
-            ChoiceButton(x,259,169,35,part.ToString(),()=>SelectChair(site,plan.Number,part),plan.Part==part,size:16,control:(shade?"Schirm ":"Stuhl ")+part,advice:advice);  // ↳ Ein Teilwechsel wählt den tatsächlich bezahlten Farbton.
+            ChoiceButton(x,259,169,35,part.ToString(),()=>SelectChair(site,plan.Number,part),plan.Part==part,size:16,control:plan.Target+" "+part,advice:advice);  // ↳ Ein Teilwechsel wählt den tatsächlich bezahlten Farbton.
         }  // ↳ Ende der Teilauswahl.
         if(shade){  // ↳ Stoff und Mast brauchen unterschiedliche Materialien.
             void Cloth(float x,float width,FabricTab tab,string hint){  // ↳ Hält Hauptfarbe, Kontrast und Muster direkt erreichbar.
@@ -272,7 +282,12 @@ public partial class Hud{  // ↳ Teilt den Farbmischer mit der bestehenden Haus
             Cloth(Left+183,88,FabricTab.Muster,"Verteilt die beiden Farben und verwaltet eine Vorlage für diesen Hof.");  // ↳ Zeigt die gespeicherte und die geplante Anordnung.
             TabButton(Left+277,259,69,35,"Mast",()=>SelectChair(site,plan.Number,ChairPart.Mast),plan.Part==ChairPart.Mast,  // ↳ Der Holzmast ist weiterhin ein eigener Auftrag.
                 size:15,control:"Schirm Mast",advice:"Wechselt zur Holzlasur und verwirft den Stoffentwurf. Streben und Tisch bleiben unverändert.");  // ↳ Kein Stoffentwurf wird beim Wechsel bezahlt.
-        }else{  // ↳ Der Stuhl behält seine beiden bisherigen Oberflächen.
+        }else if(plan.Number==ChairFinish.Table){  // ↳ Holz und Metall einzeln beauftragen.
+            Surface(Left,ChairPart.Platte,"Lasur für die Tischplatte. Tassen und Beschläge bleiben gleich.");  // ↳ Die Maserung bleibt erhalten.
+            Surface(Left+177,ChairPart.Fuß,"Nur den Metallfuß und die tragenden Streben lackieren.");  // ↳ Eigene Lackmenge.
+        }else if(plan.Number>=ChairFinish.Grass){  // ↳ Die Pflanze im Kübel bleibt unverändert.
+            T("Keramik · nur dieser Kübel",Left,275,Span,16,Green);  // ↳ Der Wirkungsbereich ist vor dem Bezahlen sichtbar.
+        }else{
             Surface(Left,ChairPart.Sitzfläche,"Lasiert nur die sieben Sitzlatten. Die Lehne bleibt im Original.");  // ↳ Bezieht sich auf den gewählten Sitz.
             Surface(Left+177,ChairPart.Gestell,"Lackiert nur das Metallgestell. Beschläge und Füße behalten ihre Farben.");  // ↳ Bezieht sich auf das gewählte Gestell.
         }  // ↳ Ende der zweiten Reihe.
@@ -289,6 +304,6 @@ public partial class Hud{  // ↳ Teilt den Farbmischer mit der bestehenden Haus
         Button(Left,688,138,41,"Abbrechen",()=>CloseStain(),size:16,control:"Lasur abbrechen",advice:"Verwirft den Entwurf und leert die Pipette.");  // ↳ Stellt die bezahlten Farben wieder her.
         Button(Left+146,688,201,41,q.Part==ChairPart.Stoff?"Jetzt färben":"Jetzt streichen",()=>{  // ↳ Nur hier kann der Auftrag Geld kosten.
             if(App.TerracePart==plan.Number&&chairPaint==plan&&App.Act(V.ApplyChair(q),true))FinishPaint(q.Rgb);  // ↳ Merkt die bezahlte Farbe nur für diese Art von Stuhlteil und schließt die Vorschau.
-        },blocked,primary:true,size:16,control:shade?"Schirm beauftragen":"Stuhl beauftragen",advice:"Bezahlt nur das gewählte Teil. Der Lagerbestand bleibt unverändert.");  // ↳ Bindet die Freigabe an genau den angezeigten Stuhl oder Schirm.
+        },blocked,primary:true,size:16,control:plan.Target+" beauftragen",advice:"Bezahlt nur das gewählte Teil. Der Lagerbestand bleibt unverändert.");  // ↳ Bindet die Freigabe an genau den angezeigten Stuhl oder Schirm.
     }  // ↳ Schließt die Terrassenansicht ab.
 }  // ↳ Die Bedienung verändert weder Pausenzeit noch Sitzposition.

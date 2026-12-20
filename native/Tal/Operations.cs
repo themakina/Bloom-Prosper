@@ -52,10 +52,10 @@ public partial class Main  // ↳ Definiert die Klasse Main
         tableReturn=(table,stamp,result);return result;  // ↳ Beim Klick prüft der Kern unabhängig davon noch einmal.
     }  // ↳ Ende der Vorschau für die Rückkehr.
     internal void BeginGardenMove(Site table,int number){  // ↳ Startet die bekannte freie Bauvorschau für einen vorhandenen Stuhl.
-        if(Panel!="info"||TerracePart!=number||number is not (ChairFinish.Parasol or 1 or 2)||!ReferenceEquals(Target,table)||table is not {Kind:"terrace",Owner:0})return;  // ↳ Auch der Schirm kann nur von der aktiven Einzelkarte seiner eigenen Terrasse aus versetzt werden.
+        if(Panel!="info"||TerracePart!=number||!ChairFinish.Piece(number)||!ReferenceEquals(Target,table)||table is not {Kind:"terrace",Owner:0})return;  // ↳ Auch der Schirm kann nur von der aktiven Einzelkarte seiner eigenen Terrasse aus versetzt werden.
         var actual=V.FurnitureLocation(table,number);  // ↳ Beim erneuten Versetzen beginnt der Griff auf dem aktuellen Standort.
         string previous=Plan;SwitchTool("build");  // ↳ Schließt die Karte und verwirft einen vorherigen Bearbeitungszustand.
-        GardenMove=(table,number,previous);Plan=number==ChairFinish.Parasol?"parasol":"chair";Pivot=new FinePoint(50,50);  // ↳ Für den Schirm gilt der Mastmittelpunkt, für den Stuhl die Sitzmitte.
+        GardenMove=(table,number,previous);Plan=ChairFinish.Kind(number);Pivot=new FinePoint(50,50);  // ↳ Für den Schirm gilt der Mastmittelpunkt, für den Stuhl die Sitzmitte.
         if(actual.Kind==Plan){Anchor=actual.At;Pivot=actual.Pivot;PlanTurn=actual.Dir;Fine=actual.Skew;}  // ↳ Am freien Standort beginnen Stuhl und Schirm mit ihrem bisherigen Winkel und Mittelpunkt.
         SitePreviewPending=false;NoteTime=0;RefreshSite();  // ↳ Bis zum Klick auf die Wiese bleibt der Platz am Tisch unverändert.
     }  // ↳ Ende der kostenlosen Vorschau.
@@ -66,8 +66,8 @@ public partial class Main  // ↳ Definiert die Klasse Main
     }  // ↳ Ende des Rückwegs.
     internal int TerracePart=-1;  // ↳ Die Hofansicht merkt nur die gerade geöffnete Einzelkarte.
     internal void InspectPiece(int id,int part,bool focus){  // ↳ Eine echte Sitzgelegenheit oder den Schirm derselben Terrasse öffnen.
-        if(part is <0 or >2||V.By(id) is not {Owner:0,Kind:"terrace"} site){  // ↳ Bei einem alten Treffer niemals auf ein anderes Objekt ausweichen.
-            Tell("Wähle einen Stuhl oder Schirm auf deiner Terrasse.");return;  // ↳ Die vorhandene Auswahl bleibt unangetastet.
+        if(!ChairFinish.Piece(part)||V.By(id) is not {Owner:0,Kind:"terrace"} site){  // ↳ Bei einem alten Treffer niemals auf ein anderes Objekt ausweichen.
+            Tell("Wähle ein Möbelstück deiner Terrasse.");return;  // ↳ Die vorhandene Auswahl bleibt unangetastet.
         }  // ↳ Ende der Zielprüfung.
         if(Ui.CarryChairSample(site,part)&&(site.ChairColours.Garden(1)!=null||site.ChairColours.Garden(2)!=null))focus=true;  // ↳ Nach dem Schließen der Ursprungsvorschau bleibt der angeklickte entfernte Sitz im Bild.
         Inspect(id,false);TerracePart=part;  // ↳ Erst nach dem Öffnen das einzelne Möbelstück auswählen.
@@ -77,7 +77,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
     }  // ↳ Ende der gezielten Möbelauswahl.
     internal void Inspect(int id,bool focus){  // ↳ Definiert die Aktion Inspect
         if(V.By(id) is not {} b){Tell("Dieses Objekt ist nicht mehr vorhanden.");return;}  // ↳ Führt den Zweig aus, wenn V.By(id) is not {} b
-        if(b.Kind is "chair" or "parasol"){  // ↳ Die freie Objektkennung führt zu ihrem Teil am ursprünglichen Tisch.
+        if(ChairFinish.Linked(b.Kind)){  // ↳ Die freie Objektkennung führt zu ihrem Teil am ursprünglichen Tisch.
             if(V.FurnitureOwner(id) is {} seat)InspectPiece(seat.Table.Id,seat.Number,focus);  // ↳ Farbe, Kennzeichen und Pausenplatz gehören weiter zum selben Teil.
             else Tell("Wähle das Möbel erneut.");  // ↳ Bei fehlender Zuordnung keine fremde Einzelkarte öffnen.
             return;  // ↳ Die allgemeine Gebäudekarte bleibt geschlossen.

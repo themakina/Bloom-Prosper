@@ -40,6 +40,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende von Investment
     string CurrentCosts(string key){  // ↳ Definiert CurrentCosts mit Rückgabetyp string
         if(key=="stuhl"&&GuideTerrace!=null&&App.TerracePart==ChairFinish.Parasol&&chairPaint==null)return "Aufspannen und Zuklappen sind kostenlos. „Gestalten“ zeigt vor dem Farbauftrag einen eigenen Preis.";  // ↳ Falten verbraucht weder Farbe noch Geld.
+        if(key=="stuhl"&&App.GardenMove?.Number>=ChairFinish.Table)return "Kostenlos versetzen. Die Bepflanzung oder die Vase bleibt beim Stück.";  // ↳ Die Zuordnung bleibt auch beim Laden erhalten.
         if(key=="stuhl"&&App.GardenMove?.Number==ChairFinish.Parasol)return "Du versetzt deinen Schirm kostenlos. Erst Platzieren bestätigt den Standort.";  // ↳ Die Standortwahl enthält keinen Kauf und keinen Farbauftrag.
         if(key=="stuhl"&&App.GardenMove!=null)return "Du stellst deinen eigenen Stuhl kostenlos um. Erst Platzieren ändert seinen Standort.";  // ↳ Für die Vorschau wird kein zweites Möbel bestellt.
         if(key=="stuhl"&&ChairDraft!=null)return "Stellen und Zurücksetzen sind kostenlos. Erst Übernehmen verändert diesen Stuhl.";  // ↳ Der Anstrich ist ein eigener Auftrag.
@@ -75,6 +76,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             (V.DrainOffer(1).Room>0?$" Eine Drainage kostet einmalig {Euro.Show(WetLedger.Fee)} je Beet.":"");  // ↳ Vervollständigt den Rückgabewert von ChainCosts
     }  // ↳ Ende von ChainCosts
     string Projection(string key){  // ↳ Definiert Projection mit Rückgabetyp string
+        if(key=="stuhl"&&(App.TerracePart>=ChairFinish.Table||App.GardenMove?.Number>=ChairFinish.Table))return "Zum Versetzen Frei stellen wählen. Mit Zurückstellen kommt das Stück zur Terrasse zurück.";  // ↳ Auswahl und tatsächlicher Stellplatz bleiben verbunden.
         if(key=="stuhl"&&App.GardenMove?.Number==ChairFinish.Parasol)return "Das Quadrat zeigt den Sockel, der Kreis das Dach. Lass Platz zu hohen Bauten und anderen Schirmen. „Zum Tisch“ bringt den Schirm zurück.";  // ↳ Keine Sitz- oder Zugangsangaben auf dem Schirmentwurf.
         if(key=="stuhl"&&App.GardenMove!=null)return "Zugang und Stellfläche müssen frei sein. Der Stuhl behält seine Farbe und sein Kennzeichen. „Zum Tisch“ bringt ihn zurück.";  // ↳ Die Rückkehr erfolgt auf der Einzelkarte.
         if(key=="stuhl"&&ChairDraft!=null)return "Dieser Stuhl bleibt am Tisch. Lass Platz für den Einstieg. Während einer Pause bleibt nur der freie Stuhl beweglich.";  // ↳ Der zweite Stuhl kann bereits im Garten stehen.

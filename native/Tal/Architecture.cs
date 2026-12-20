@@ -48,6 +48,8 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
                 case "lamp" or "lantern": b.Lamp();break;  // ↳ Ergänzt die Deklaration von Fallunterscheidung für kind
                 case "border": b.Border(variation);break;  // ↳ Behandelt den Wert "border"
                 case "parasol": b.GardenParasol(ChairFinish.Original,0);break;  // ↳ Der gemeinsame Modellkatalog liefert Geometrie und Bodenkontakt des Sockels.
+                case "bistro": b.GardenTable(ChairFinish.Original);break;  // ↳ Die Platzvorschau ersetzt den Grundton durch die tatsächliche Ausführung.
+                case "planter": b.GardenPot(ChairFinish.Original,ChairFinish.Grass,0,variation);break;  // ↳ Vorschau eines einzeln greifbaren Pflanzkübels.
                 case "chair": b.GardenSeat(ChairFinish.Original,1);break;  // ↳ Liefert den freien Stuhl mit seinen vier echten Bodenkontakten für den Schatten.
                 case "terrace": b.Terrace(variation);break;  // ↳ Behandelt den Wert "terrace"
                 case "glass": b.Glasshouse();break;  // ↳ Behandelt den Wert "glass"
@@ -129,7 +131,7 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
     static Color Tone(Color c,float s)=>new(c.R*s,c.G*s,c.B*s);  // ↳ Tone liefert eine neue Instanz mit (c.R*s,c.G*s,c.B*s)
     sealed partial class Builder  // ↳ Definiert die Klasse Builder
     {  // ↳ Beginn von Builder
-        readonly Random rnd;  // ↳ Legt rnd vom Typ Random an
+        Random rnd;  // ↳ Legt rnd vom Typ Random an
         public Builder(int seed=7313){rnd=new(seed);}  // ↳ Initialisiert eine Instanz von Builder
         readonly Dictionary<Coat,Batch> surfaces=[];  // ↳ Initialisiert surfaces mit []
         Basis basis=Basis.Identity;  // ↳ Initialisiert basis mit Basis.Identity

@@ -2,8 +2,8 @@ using Godot;  // ↳ Zeichnet die Kennzeichen in denselben Koordinaten wie die B
 namespace Tal;  // ↳ Verwendet die gemeinsamen Objekt- und Teilkennungen des Hofs.
 
 public partial class Hud{  // ↳ Der Entwurf bleibt innerhalb des bereits geöffneten Inspektors.
-    static string PieceKind(int part)=>part switch{1 or 2=>"Gartenstuhl",0=>"Sonnenschirm",_=>"Gartenterrasse"};  // ↳ Spricht das einzelne Möbel ohne interne Nummer an.
-    static string TableSide(int part)=>part switch{1=>"links",2=>"rechts",0=>"Mitte",_=>"Terrasse"};  // ↳ Unterscheidet gleiche Namen anhand der Tischseite.
+    static string PieceKind(int part)=>part switch{1 or 2=>"Gartenstuhl",0=>"Sonnenschirm",ChairFinish.Table=>"Gartentisch",ChairFinish.Grass=>"Gräserkübel",ChairFinish.Lilac or ChairFinish.White=>"Hortensienkübel",_=>"Gartenterrasse"};  // ↳ Spricht das einzelne Möbel ohne interne Nummer an.
+    static string TableSide(int part)=>part switch{1=>"links",2=>"rechts",0=>"Mitte",ChairFinish.Table=>"Tisch",ChairFinish.Grass=>"Gräser",ChairFinish.Lilac=>"Violett",ChairFinish.White=>"Hell",_=>"Terrasse"};  // ↳ Unterscheidet gleiche Namen anhand der Tischseite.
     internal string PartLabel(Site site,int part)=>V.MarkOf(site.Id,part)?.Name??(site.Kind=="terrace"?PieceKind(part):site.Spec.Name);  // ↳ Bevorzugt den selbst vergebenen Namen am jeweiligen Stück.
     int CurrentPiece(Site site)=>site.Kind=="terrace"&&App.Panel=="info"&&App.Selected==site.Id?App.TerracePart:-1;  // ↳ Bindet die Auswahl an den gerade geöffneten Platz.
     static readonly (string Name,int Colour)[] markPalette=[("Blau",0x256599),("Grün",0x26724a),("Rot",0xb34738),("Gold",0xc98617)];  // ↳ Eigene Farbnamen machen die Auswahl auch ohne Farbsehen verständlich.
@@ -34,7 +34,7 @@ public partial class Hud{  // ↳ Der Entwurf bleibt innerhalb des bereits geöf
     }  // ↳ Beendet die Überschrift des Grundobjekts.
     internal void OpenMark(int site,int part=-1){  // ↳ Auch die Hofsuche kann ein konkretes Teil nach der Inspektion öffnen.
         if(App.Panel!="info"||App.Target is not {Owner:0} target||target.Id!=site||App.FreshChoice!=null||Designing)return;  // ↳ Eine fremde Auswahl oder offene Entscheidung wird nicht übergangen.
-        if(part!=CurrentPiece(target)||part is <-1 or >2)return;  // ↳ Verwirft einen Aufruf von einer inzwischen verlassenen Einzelkarte.
+        if(part!=CurrentPiece(target)||part is <-1 or >ChairFinish.Last)return;  // ↳ Verwirft einen Aufruf von einer inzwischen verlassenen Einzelkarte.
         if(markTarget==target&&MarkPart==part)return;  // ↳ Erneute Auswahl desselben Teils erhält den Entwurf.
         DismissEdit();ClearCursor();markTarget=target;markBefore=V.MarkOf(site,part);  // ↳ Ein Wechsel beginnt beim gespeicherten Namen des neuen Teils.
         markDraft=markBefore??new(site,part,"",markPalette[0].Colour,MarkShape.Kreis);  // ↳ Das leere Namensfeld erzeugt noch keinen Eintrag.

@@ -61,14 +61,14 @@ public partial class Hud  // ↳ Nutzt Tastatur, Skalierung und Sperrgründe des
     enum ColourTab { Farbfelder, Mischen, Zuletzt }  // ↳ Beide Gestaltungsfenster verwenden dieselben drei Ansichten.
     ColourTab colourTab;  // ↳ Die Auswahl verändert weder Farbton noch Zahlung.
     bool stainDirty;  // ↳ Zeichnet die Vorschau bei einer tatsächlichen Farbänderung neu.
-    readonly List<int> wallColours=[],seatColours=[],frameColours=[],clothColours=[],poleColours=[];  // ↳ Trennt die bezahlten Farbtöne nach Flächenart im geladenen Hof.
+    readonly List<int> wallColours=[],seatColours=[],frameColours=[],clothColours=[],poleColours=[],topColours=[],footColours=[],potColours=[];  // ↳ Trennt die bezahlten Farbtöne nach Flächenart im geladenen Hof.
     List<int> RecentPaint=>chairPaint?.Part switch{  // ↳ Die Auswahl der Fläche bestimmt die angebotenen Töne.
         ChairPart.Sitzfläche=>seatColours,ChairPart.Gestell=>frameColours,  // ↳ Stühle behalten getrennte Listen für Holz und Metall.
-        ChairPart.Stoff=>clothColours,ChairPart.Mast=>poleColours,_=>wallColours  // ↳ Zeigt die letzten Stofftöne, Mastlasuren oder Wandfarben am passenden Teil.
+        ChairPart.Stoff=>clothColours,ChairPart.Mast=>poleColours,ChairPart.Platte=>topColours,ChairPart.Fuß=>footColours,ChairPart.Keramik=>potColours,_=>wallColours  // ↳ Zeigt die letzten Stofftöne, Mastlasuren oder Wandfarben am passenden Teil.
     };  // ↳ Ende der Flächenauswahl.
     internal void ForgetPaint(){  // ↳ Beim Laden bleiben die bezahlten Anstriche im Hof, die Auswahlhilfe beginnt leer.
         chairSample=null;  // ↳ Die Farbprobe verlässt den Hof nicht.
-        wallColours.Clear();seatColours.Clear();frameColours.Clear();clothColours.Clear();poleColours.Clear();  // ↳ Verhindert auch die Übernahme aus einem anderen Spielstand.
+        wallColours.Clear();seatColours.Clear();frameColours.Clear();clothColours.Clear();poleColours.Clear();topColours.Clear();footColours.Clear();potColours.Clear();  // ↳ Verhindert auch die Übernahme aus einem anderen Spielstand.
     }  // ↳ Ende der Sitzung.
     void RememberPaint(int rgb){  // ↳ Ordnet einen tatsächlich aufgetragenen Farbton dem richtigen Material zu.
         var list=RecentPaint;  // ↳ Bestimmt die Art vor dem Schließen des Entwurfs.

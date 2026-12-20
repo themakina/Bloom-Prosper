@@ -133,7 +133,7 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
             Turn(at+Y*(height*.89f),at+Y*(height*.916f),r*.85f,r*.865f,new("39291e"),Coat.Lime,steps);  // ↳ Ruft Turn auf
         }  // ↳ Ende von Crock
 
-        void TerraceFlowers(int season,Color accent)  // ↳ Definiert die Aktion TerraceFlowers
+        void TerraceFlowers(int season)  // ↳ Definiert die Aktion TerraceFlowers
         {  // ↳ Beginn von TerraceFlowers
             var oakColour=new Color("976139");  // ↳ Initialisiert oakColour mit ein neues Objekt vom Typ Color
             // Edge framing also contains the mix of ornamental grasses and coneflowers.
@@ -170,7 +170,8 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
                     Coneflower(top,(Y+d*.62f).Normalized(),Rand(.046f,.072f),Vary(tint),10,phase+i);  // ↳ Ruft Coneflower auf
                 }  // ↳ Ende von Zählschleife
             }  // ↳ Ende von Zählschleife
-            var centre=new Vector3(1.624f,.076f,-.953f);  // ↳ Initialisiert centre mit ein neues Objekt vom Typ Vector3
+        }  // ↳ Der fest eingebaute Pflanzkasten ist unabhängig vom beweglichen Gräserkübel.
+        void GrassPot(Vector3 centre,Color accent){  // ↳ Die gleiche Pflanze auf der Terrasse und im Garten.  // ↳ Initialisiert centre mit ein neues Objekt vom Typ Vector3
             Crock(centre,.256f,.407f,accent,32);  // ↳ Ruft Crock auf
             for(int i=0;i<49;i++){  // ↳ Wiederholt den Schritt, solange i<49
                 float a=i*2.39996f;  // ↳ Initialisiert a mit i*2.39996f

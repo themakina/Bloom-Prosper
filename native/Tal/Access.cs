@@ -105,11 +105,11 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         return markedSites.GetValueOrDefault(site.Id);  // ↳ Ohne Kennzeichen bleibt die ursprüngliche Karte bestehen.
     }  // ↳ Ende der Zuordnung nach Objektkennung.
     void IndexSite(Site site,string title,string detail,string terms){  // ↳ Ergänzt die vorhandene Kategorie Weltobjekte um Namen und Teilziele.
-        if(site.Kind is "chair" or "parasol")return;  // ↳ Der einzelne Treffer stammt vom zugehörigen Stück des Tischs.
+        if(ChairFinish.Linked(site.Kind))return;  // ↳ Der einzelne Treffer stammt vom zugehörigen Stück des Tischs.
         var labels=LabelsFor(site);  // ↳ Holt auch für die Einzelsuche die vorhandenen Zeichen aus dem Hofindex.
         if(site is {Owner:0,Kind:"terrace"}){  // ↳ Eigene Möbel sind auch vor der ersten Benennung einzeln auffindbar.
             var farm=V;  // ↳ Bindet Treffer an den Hof der Suche.
-            for(int n=-1;n<=2;n++){  // ↳ Erfasst Grundfläche, Sonnenschirm und beide Stühle.
+            for(int n=-1;n<=ChairFinish.Last;n++){  // ↳ Erfasst Grundfläche, Sonnenschirm und beide Stühle.
                 int part=n;var tag=labels?.Find(x=>x.Badge.Part==part);  // ↳ Hält das richtige Stück für die spätere Auswahl fest.
                 string kind=PieceKind(part),name=tag?.Badge.Name??kind;  // ↳ Der eigene Name steht vor der Gattungsbezeichnung.
                 var position=V.FurnitureLocation(site,part);  // ↳ Zeigt den aktuellen Gartenplatz auch beim gleichnamigen Gegenstück.
