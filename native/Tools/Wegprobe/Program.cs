@@ -70,7 +70,12 @@ foreach (var (name, create) in samples)  // ↳ Prüft jeden neu erzeugten und j
     }  // ↳ Ende von Verify
     // Nur die alte Morgenrunde verwendete für Morning die Nummer 43.
     // Die Anpassungen für den Vergleich berühren keine Spielstände.
+    const string range = "Bis 6 m bewässern, mit Solarspeicher bis 9 m.";  // ↳ Kontrolliert die beiden heute möglichen Reichweiten vor dem Vergleich.
+    const string oldRange = "Regentonne, Bodenfühler und Bewässerung im 6-m-Radius.";  // ↳ Hält den exakten Ausgangstext der beiden Referenzen fest.
+    if (!actions.Single(x => x.Key == "pump").Detail.StartsWith(range + " Grundpreis · ", StringComparison.Ordinal))  // ↳ Eine fehlende oder falsche Reichweite muss die Prüfung weiterhin stoppen.
+        throw new InvalidDataException($"Falsche Reichweite der Regenstation bei {name}.");  // ↳ Benennt den betroffenen Hof.
     var known = actions  // ↳ Projiziert nur die historische Ansicht. Die aktuellen Einträge bleiben unverändert.
+        .Select(x => x.Key == "pump" ? x with { Detail = oldRange + x.Detail[range.Length..] } : x)  // ↳ Vergleicht Preis, Ziel und Reihenfolge unverändert mit beiden Ständen.
         .Where(x => x.Key is not ("nature" or "breeding" or "crew" or "chain" or "chronicle" or "enterprise" or "lasur" or "stuhl"))  // ↳ Diese sechs Bereiche kamen nach den beiden Referenzen hinzu.
         .Select(x => x.Key == "trial"  // ↳ Der Beetvergleich hat inzwischen die zusätzliche Frage nach der Sorte.
             ? x with { Detail = x.Detail.Replace("Standort, Abstand oder Sorte", "Standort oder Abstand", StringComparison.Ordinal) }  // ↳ Stellt nur die frühere Aufzählung für den Textabgleich her.
