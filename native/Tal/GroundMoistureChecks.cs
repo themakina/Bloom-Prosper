@@ -105,5 +105,20 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(Ui.SeedLocation==entry.Target&&account.SequenceEqual(ValleyStore.Encode(V)),"Samenweg zum Ziel ohne Buchung");  // ↳ Die Karte bewegt keine Figur.
         Open("");yield return 0;  // ↳ Standortansicht schließen.
         GD.Print("OK SAMENKARTE · Ausbreitung Mittel, leerer Beginn, zweite Seite nach Laden, Ziel ohne erneute Buchung");  // ↳ Nachweis für das Beobachtungsfenster.
+        LoadWorld(Valley.Create(263));yield return 0;  // ↳ Unberührte Wiese für eine tatsächliche Trittspur.
+        V.SetNature(HabitatSettings.Natural with{Traffic=3});  // ↳ Starke Verdichtung bei häufiger Nutzung.
+        V.F.Money=500;Must(V.Checkout(V.QuoteBasket([new("werk.gabel",1)])).Ok&&V.CollectGoods().Ok,"Grabegabel aus dem Fachmarkt");Drain();  // ↳ Werkzeuge erst nach dem Abholen verwenden.
+        Cell worn=new(0,0),beside=new(1,0);  // ↳ Die Figur wechselt zwischen zwei benachbarten Metern.
+        for(int i=0;i<10;i++){  // ↳ Mehrfach dieselbe Strecke gehen.
+            Must(V.Order("walk",beside).Ok&&V.Order("walk",worn).Ok,"Trittspur anlegen");Drain();  // ↳ Keine künstliche Bodenänderung in der Bedienprobe.
+        }  // ↳ Ende des Gehens.
+        Must(V.FloraAt(worn).Compaction>0&&V.FloraAt(beside).Compaction>0,"Beide Meter verdichtet");  // ↳ Ehe die Grabegabel angeboten wird.
+        Ui.OpenNature(worn);yield return 0;Hit("Natur Spielregeln");yield return 0;Hit("Samenwege");yield return 0;Ui.AuditPremium();  // ↳ Der Platz auf der Karte bleibt gewählt.
+        Hit("Mit Grabegabel lockern");Must(V.Player.Jobs.Single().Tool=="loosen_soil"&&V.FloraAt(worn).Compaction>0,"Grabegabel erst bei Abschluss");  // ↳ Gegen die Sofortwirkung beim Klick.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));Drain();yield return 0;  // ↳ Auftrag und Ort überleben das Laden.
+        Ui.OpenNature(worn);yield return 0;Hit("Natur Spielregeln");yield return 0;Hit("Samenwege");yield return 0;  // ↳ Der bearbeitete Meter ist danach gesperrt.
+        Must(!Ui.HasAction("Mit Grabegabel lockern")&&V.FloraAt(worn).Compaction==0&&V.FloraAt(beside).Compaction>0,"Andere Zielzelle oder zweite Freigabe");  // ↳ Nachbar weiterhin verdichtet.
+        Open("");yield return 0;  // ↳ Zum Hof zurück.
+        GD.Print("OK BODENARBEIT · zehn Fußwege hin und zurück, Standortkarte, Grabegabel, Laden und unveränderter Nachbarmeter");  // ↳ Eigener Bediennachweis.
     }  // ↳ Ende von GroundMoistureChecks
 }  // ↳ Ende von Main

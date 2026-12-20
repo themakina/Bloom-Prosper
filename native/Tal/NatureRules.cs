@@ -130,12 +130,20 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             T($"{meadowRoutePage+1} / {last+1}",367,622,119,17,Ink,true);  // ↳ Sichtbarer Stand.
             Button(498,601,213,42,"Nächste Seite",()=>meadowRoutePage++,blocked:meadowRoutePage==last?"Letzte Seite.":null,size:16);  // ↳ Die letzte Seite nicht überschreiten.
         }  // ↳ Ende der Seitenwahl.
+        var ground=V.FloraAt(sampleCell);var check=V.CheckLoosening(sampleCell);  // ↳ Der gewählte Bodenmeter bleibt unabhängig von der sichtbaren Seite.
+        Box(140,659,1316,152,new Color("e4eee7"),12);  // ↳ Die Handarbeit optisch von den Samenwegen trennen.
+        T($"Boden {sampleCell.X} / {sampleCell.Z}   ·   Verdichtung {ground.Compaction} / 255   ·   Spuren {ground.Tracks} / 255",157,691,940,19,Ink,false,true);  // ↳ Ungerundete Werte auch für leichte Spuren zeigen.
+        Hint(check.Message,157,726,872,check.Ok?Green:Rust,17,24);  // ↳ Präziser Sperrgrund oder Wirkung vor der Bestätigung.
+        Button(1060,681,374,47,"Mit Grabegabel lockern",()=>{  // ↳ Erst der ausdrückliche Klick übergibt den Einzelauftrag.
+            if(App.Act(V.LoosenSoil(sampleCell))){meadowRoutePage=-1;App.Open("");}  // ↳ Der Spieler geht zur tatsächlichen Stelle.
+        },blocked:check.Ok?null:check.Message,size:17,primary:true);  // ↳ Keine neue Arbeit während einer belegten Schichtaufgabe.
+        Button(1060,743,374,47,"Andere Stelle wählen",()=>{meadowRoutePage=-1;climateTab=0;},size:16);  // ↳ Zurück zur ursprünglichen Standortkarte.
     }  // ↳ Ende des Samenfensters.
     void RulesPage()  // ↳ Definiert die Aktion RulesPage
     {  // ↳ Beginn von RulesPage
         if(meadowRoutePage>=0){MeadowRoutePage();return;}  // ↳ Die Beobachtungen brauchen keine neue Registerkarte.
         T("Die Einstellungen gelten je Hof. Grafik, Wasser und Nährstoffe bleiben getrennt.",142,186,977,18,Fade);  // ↳ Den Platz rechts für die Beobachtungen freihalten.
-        Button(1160,161,291,43,"Samenwege",()=>meadowRoutePage=0,size:17);  // ↳ Die letzte Nacht aus den Spielregeln öffnen.
+        Button(1160,161,291,43,"Samenwege & Boden",()=>meadowRoutePage=0,size:17,control:"Samenwege");  // ↳ Die letzte Nacht aus den Spielregeln öffnen.
         var options=V.Nature;  // ↳ Initialisiert options mit V.Nature
         int dry=V.DryRule,rain=V.WetRule,frost=V.FrostRule;  // ↳ Legt dry, rain, frost vom Typ int an
         // Eine Regel der Wetterketten wird zuerst gesetzt. Lehnt der Kern sie ab, bleibt auch die Vorgabe stehen.

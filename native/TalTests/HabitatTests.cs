@@ -67,6 +67,37 @@ internal static class HabitatTests  // ↳ Definiert die Klasse HabitatTests
         Console.WriteLine("OK SCHNITTKRÄUTER · Schnittlauch, Lavendel, Minze, letzter Durchgang, Austrieb, Ernte, Entfernen, Abbruch, Aussaat und Laden");  // ↳ Gibt "OK SCHNITTKRÄUTER ·… aus
         Console.WriteLine("OK MÄHPINSEL · vier markierte Meter, freie Lücke, Schutz von Beet und fremdem Grundstück, Doppelmarkierung und Laden");  // ↳ Gibt "OK MÄHPINSEL · vier markierte… aus
     }  // ↳ Ende von CutTests
+    static void Loosening(){  // ↳ Ein Bodenmeter, sichtbare Spuren und eine echte Arbeitsdauer.
+        var v=Valley.Create(263);v.SetNature(HabitatSettings.Natural with{Traffic=3});  // ↳ Häufige Tritte verdichten den Standort.
+        Cell at=new(0,0),next=new(1,0);  // ↳ Zwei benachbarte Meter einer späteren freien Form.
+        Check(!v.LoosenSoil(at).Ok&&!v.LoosenSoil(new(24,22)).Ok&&!v.LoosenSoil(v.Home.At).Ok,"Lockern auf losem, fremdem oder bebautem Boden");  // ↳ Echte Grenzen vor Arbeitsbeginn.
+        for(int i=0;i<34;i++){v.Traffic(v.Player,at);v.Traffic(v.Player,next);}  // ↳ Zwei stark beanspruchte Meter.
+        Check(!v.LoosenSoil(at).Ok,"Grabegabel fehlt");v.F.Money=500;  // ↳ Auch verdichteter Boden braucht ein echtes Werkzeug.
+        Accept(v.Checkout(v.QuoteBasket([new("werk.gabel",1)])));  // ↳ Das bestehende Gerät über den Fachmarkt kaufen.
+        Check(!v.LoosenSoil(at).Ok,"Grabegabel vor Abholung");Work(v,v.CollectGoods());  // ↳ Erst zu Hause kann die Arbeit beginnen.
+        var lawn=Reload(v);var soil=lawn.Diary.Nature!.Land!;  // ↳ Auf der Wiese die Folge für nachwachsendes Gras prüfen.
+        soil.Grass[at.Index]=soil.Grass[next.Index]=100;  // ↳ Identische Ausgangshöhen.
+        Work(lawn,lawn.LoosenSoil(at));lawn.LandscapeNight();  // ↳ Die unberührte Spur bremst dort weiter das Wachstum.
+        Check(lawn.FloraAt(at).Height>lawn.FloraAt(next).Height&&lawn.FloraAt(at).Compaction==0&&lawn.FloraAt(next).Compaction>0,"Lockerung ohne Wachstumsfolge");  // ↳ Echte Bodenwirkung.
+        Work(v,v.PrepareBeds([new(2,2),new(195,2),new(195,178),new(70,130),new(2,178)],PlotStyle.InkBed));  // ↳ Das Beet ist weder ein Rasterrechteck noch ein ganzzahliges Vielfaches von vier Quadratmetern.
+        var plot=v.S.Sites.Single(s=>s.Form?.Style==PlotStyle.InkBed);Work(v,v.Order("sow",plot.At,"radish"));  // ↳ Bestand anlegen, um konkurrierende Pflege zu prüfen.
+        v.F.Money=400;v.F.Find(plot.Id)!.Weed=true;  // ↳ Eine konkrete übertragbare Aufgabe.
+        Accept(v.Engage("tomke",Contract.Aushilfe));Accept(v.SetDuties("tomke",0,false));  // ↳ Die einzige Aushilfe wartet auf einen Auftrag.
+        Accept(v.BookShift("tomke",v.F.Day,300,240));  // ↳ Schicht jetzt beginnen.
+        for(int i=0;i<2000&&!v.Employee("tomke")!.OnDuty;i++)v.Advance(.05);  // ↳ Keine Pflege automatisch starten.
+        var staff=Reload(v);Accept(staff.AssignStaff("tomke","weed",plot.Id));staff=Reload(staff);  // ↳ Zuerst ist die Pflege beim Personal.
+        Check(!staff.LoosenSoil(at).Ok&&!staff.Player.Jobs.Any(),"Auftrag trotz belegtem Freiformbeet");  // ↳ Dieselbe Fläche bleibt gesperrt.
+        var before=ValleyStore.Encode(v);  // ↳ Erst die Betätigung darf buchen.
+        Check(v.CheckLoosening(at).Ok&&before.SequenceEqual(ValleyStore.Encode(v)),"Bodenvorschau ändert den Hof");  // ↳ Nebenwirkungsfrei.
+        Accept(v.LoosenSoil(at));v.Cancel();Check(v.FloraAt(at).Compaction>0,"Abbruch lockert den Boden");  // ↳ Kein Auftrag ohne Ausführung.
+        Accept(v.LoosenSoil(at));v=Reload(v);  // ↳ Jetzt ist die Handarbeit zuerst reserviert.
+        Check(!v.AssignStaff("tomke","weed",plot.Id).Ok&&!v.LoosenSoil(at).Ok&&v.Player.Jobs.Single().Id==plot.Id,"Doppelte Belegung bei eigener Handarbeit");  // ↳ Kein zweites Ziel in derselben Kontur.
+        var cash=v.F.Money;var water=v.S.Water.Total;var crop=v.F.Find(plot.Id)!.Crop;  // ↳ Alle übrigen Werte müssen erhalten bleiben.
+        Work(v,Result.Yes(""));v=Reload(v);  // ↳ Nach Laden bis zum Ende arbeiten.
+        Check(v.FloraAt(at) is {Compaction:0,Tracks:0}&&v.FloraAt(next).Compaction>0&&!v.LoosenSoil(at).Ok&&  // ↳ Die Grabegabel erreicht genau den gewählten Bodenmeter.
+            v.F.Money==cash&&v.S.Water.Total==water&&v.F.Find(plot.Id) is {Weed:true} t&&t.Crop==crop,"Boden, Nachbar, Wasser, Kasse oder Kultur");  // ↳ Keine verdeckte zweite Pflege.
+        Console.WriteLine("OK GRABEGABEL · Graswachstum, Freiform, Personal in beiden Reihenfolgen, Abbruch, Laden, Nachbarboden, Wasser und Kasse");  // ↳ Eigener Beleg der Handarbeit.
+    }  // ↳ Ende der Lockerungsprobe.
     static void MeadowRoutes(){  // ↳ Reale Nachbarzellen und regulärer Erdbau für den Vergleich mit gleicher Wiese.
         var v=Valley.Create(263);v.SetNature(HabitatSettings.Natural with{Spread=2});  // ↳ Ausbreitung Mittel auf dem eigenen Grundstück.
         var dry=Reload(v);dry.LandscapeNight();  // ↳ Ein warmer Tag ohne Regen.
@@ -196,6 +227,7 @@ internal static class HabitatTests  // ↳ Definiert die Klasse HabitatTests
     {  // ↳ Beginn von Run
         CutTests();  // ↳ Ruft CutTests auf
         KitchenGreens();  // ↳ Eigene Tagesportion, Küchenweg und Verderb.
+        Loosening();  // ↳ Handarbeit und Personal an einer freien Kontur.
         MeadowRoutes();  // ↳ Regen, Ameisen und Wind folgen verschiedenen örtlichen Bedingungen.
         DandelionDrift();  // ↳ Samenflug, Frühtracht und Konkurrenz nach dem Laden.
         WildSalad();  // ↳ Prüft die eigenständige Nutzung der Wiesenpflanze.
