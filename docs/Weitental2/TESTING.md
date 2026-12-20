@@ -73,7 +73,7 @@ Die Probe läuft nur im Kern. Weltmenü und Saatgutbank führen Kürbis und Blü
 ## Körpersprache der Figuren
 
 ```bash
-bash native/Tools/einzelnachweis.sh . Koerpersprache-Linux.txt 'Körpersprache der Figuren unter Linux: Standbein und Gesten nach Wetter und Arbeit, Blick und Nicken bei Begegnungen, Hinwenden im Gespräch, Bögen an Wegecken, Haltungen für Tätigkeiten ohne eigene Pose, Ausweichen auf dem Weg sowie Scharren, Putzen, Kopfnicken und Wetterhaltung der Hühner (BP-102.04 bis 102.10). Offen: echtes Plaudern aus dem Kern, Windows, persönliche Abnahme.'
+bash native/Tools/einzelnachweis.sh . Koerpersprache-Linux.txt 'Körpersprache der Figuren unter Linux: Standbein und Gesten nach Wetter und Arbeit, Blick und Nicken bei Begegnungen, Hinwenden im Gespräch, Bögen an Wegecken, Haltungen für Tätigkeiten ohne eigene Pose, Ausweichen auf dem Weg mit Platz machen und Abstand zu Wand und Zaun sowie Scharren, Putzen, Kopfnicken, Wetterhaltung und Blick der Hühner zu Menschen (BP-102.04 bis 102.10). Offen: echtes Plaudern aus dem Kern, Windows, persönliche Abnahme.'
 BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-lebendig
 ```
 
