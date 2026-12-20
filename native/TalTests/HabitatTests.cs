@@ -67,6 +67,37 @@ internal static class HabitatTests  // ↳ Definiert die Klasse HabitatTests
         Console.WriteLine("OK SCHNITTKRÄUTER · Schnittlauch, Lavendel, Minze, letzter Durchgang, Austrieb, Ernte, Entfernen, Abbruch, Aussaat und Laden");  // ↳ Gibt "OK SCHNITTKRÄUTER ·… aus
         Console.WriteLine("OK MÄHPINSEL · vier markierte Meter, freie Lücke, Schutz von Beet und fremdem Grundstück, Doppelmarkierung und Laden");  // ↳ Gibt "OK MÄHPINSEL · vier markierte… aus
     }  // ↳ Ende von CutTests
+    static void WildStands(){  // ↳ Vegetationsgrenzen auf einem bereits länger ungenutzten Grundstück.
+        var v=Valley.Create(263);v.SetNature(HabitatSettings.Natural with{Fallow=3,Spread=2});  // ↳ Verwilderung und Aussamung einschalten.
+        Cell tree=new(0,0),north=new(0,-1),left=new(4,2),right=new(5,2);  // ↳ Ein Einzelstamm und zwei miteinander verbundene Gehölze.
+        v.LandscapeNight();var m=v.Diary.Nature!.Land!;  // ↳ Den normalen Wiesenbestand initialisieren.
+        foreach(var c in new[]{tree,left,right}){  // ↳ Unmittelbar vor beiden Reifegrenzen starten.
+            m.Wood[c.Index]=(byte)(c==tree?Vegetation.Crown-1:Vegetation.Stem-1);  // ↳ Die eigentlichen Übergänge müssen in der Nacht geschehen.
+            m.Grass[c.Index]=220;  // ↳ Ruhende Wiese mit ausreichender Bodendeckung.
+        }  // ↳ Ende der Ausgangsbelegung.
+        var growth=Reload(v);  // ↳ Die Teilprobe variiert ausschließlich Tag und Jahreszeit als Eingaben der Landschaft.
+        for(int day=1;day<=30;day++){growth.F.Day=day;growth.LandscapeNight();}  // ↳ Unabhängig vom einzelnen Tageswurf wachsen lassen.
+        Check(growth.FloraAt(tree).Mature&&growth.WildHedge(left)&&growth.WildHedge(right)&&!growth.WildHedge(tree),"Krone oder Heckenschluss fehlt");  // ↳ Nur die benachbarten niedrigen Stämme verbinden sich.
+        var hedge=growth.FloraAt(left).Shrubs;growth.F.Calendar=2*growth.F.Options.Length;  // ↳ Der Einzelbaum steht im Herbst über dem eigenen Boden.
+        int litter=growth.FloraAt(tree).Litter,humus=growth.FloraAt(tree).Humus;growth.LandscapeNight();  // ↳ Einen Herbsttag mit Laubfall auswerten.
+        Check(growth.FloraAt(left).Shrubs==hedge&&growth.FloraAt(tree).Litter>litter&&growth.FloraAt(tree).Humus>humus,"Seitliche Konkurrenz oder Laubzersetzung fehlt");  // ↳ Das Laub wird im bestehenden Kreislauf verarbeitet.
+        foreach(var c in new[]{tree,left,right})m.Wood[c.Index]=(byte)growth.FloraAt(c).Shrubs;  // ↳ Die erreichte Größe in einem zeitlich unveränderten Hof prüfen.
+        v=Reload(v);var sun=new SunPosition(0,.7f,0,12);  // ↳ Schräges Licht von Süden.
+        Check(v.Climate.Shaded(north,sun)&&!v.ClearWildWood(tree).Ok&&!v.MowBrush([tree,left]).Ok,"Schatten, Sägepflicht oder Mähschutz");  // ↳ Kein Baum fällt durch Mahd oder bloße Auswahl.
+        Work(v,v.MowBrush([tree,left,right,north]));  // ↳ Einen gemischten Pinselauftrag tatsächlich abarbeiten.
+        Check(v.FloraAt(tree).Mature&&v.WildHedge(left)&&v.FloraAt(north).Height==23,"Mähpinsel verletzt Stämme");  // ↳ Nur das Gras außerhalb der Holzfläche darf verschwinden.
+        v.F.Money=500;Accept(v.Checkout(v.QuoteBasket([new("werk.baumsaege",1)])));  // ↳ Die Säge über das vorhandene Geschäft kaufen.
+        Check(!v.ClearWildWood(tree).Ok,"Baumsäge vor der Abholung");Work(v,v.CollectGoods());  // ↳ Erst die Übergabe gibt das Werkzeug frei.
+        Accept(v.ClearWildWood(tree));v.Cancel();Check(v.FloraAt(tree).Mature,"Rodung nach Abbruch");  // ↳ Noch kein Reisig am Boden.
+        var before=v.FloraAt(tree);var cash=v.F.Money;var water=v.S.Water.Total;  // ↳ Gegenwerte erst nach dem Werkzeugkauf festhalten.
+        Accept(v.ClearWildWood(tree));v=Reload(v);  // ↳ Den laufenden Auftrag erhalten.
+        Check(!v.ClearWildWood(left).Ok&&v.Climate.Shaded(north,sun),"Doppelte Freigabe oder verfrühte Rodung");  // ↳ Vor Arbeitsende bleibt der Schatten erhalten.
+        Work(v,Result.Yes(""));  // ↳ Dieselbe Klimakarte muss unmittelbar neu berechnet werden.
+        Check(!v.Climate.Shaded(north,sun)&&v.FloraAt(tree).Litter==before.Litter+before.Shrubs/3&&!v.ClearWildWood(tree).Ok,"Schatten oder doppelte Reisiggabe");  // ↳ Keine zweite Buchung am gefällten Baum.
+        Work(v,v.ClearWildWood(left));v=Reload(v);  // ↳ Die Hecke an genau einer Stelle öffnen.
+        Check(!v.WildHedge(right)&&v.FloraAt(right).Woody&&v.FloraAt(left).Shrubs==0&&v.S.Water.Total==water&&v.F.Money==cash,"Nachbarstamm, Wasser oder Kasse");  // ↳ Kein zweiter Standort und keine zweite Zahlung.
+        Console.WriteLine("OK WILDHOLZ · Heckenschluss, Einzelkrone, Laubfall, Humus, Schatten, Mahd, Baumsäge, Abbruch und Laden");  // ↳ Grenzprüfung des Wildbestands.
+    }  // ↳ Ende der Wuchsprobe.
     static void Loosening(){  // ↳ Ein Bodenmeter, sichtbare Spuren und eine echte Arbeitsdauer.
         var v=Valley.Create(263);v.SetNature(HabitatSettings.Natural with{Traffic=3});  // ↳ Häufige Tritte verdichten den Standort.
         Cell at=new(0,0),next=new(1,0);  // ↳ Zwei benachbarte Meter einer späteren freien Form.
@@ -227,6 +258,7 @@ internal static class HabitatTests  // ↳ Definiert die Klasse HabitatTests
     {  // ↳ Beginn von Run
         CutTests();  // ↳ Ruft CutTests auf
         KitchenGreens();  // ↳ Eigene Tagesportion, Küchenweg und Verderb.
+        WildStands();  // ↳ Rodung, Wuchsformen und Bodenfolgen.
         Loosening();  // ↳ Handarbeit und Personal an einer freien Kontur.
         MeadowRoutes();  // ↳ Regen, Ameisen und Wind folgen verschiedenen örtlichen Bedingungen.
         DandelionDrift();  // ↳ Samenflug, Frühtracht und Konkurrenz nach dem Laden.

@@ -19,7 +19,8 @@ public partial class Landscape  // ↳ Definiert die Klasse Landscape
         }  // ↳ Ende von Upload
     }  // ↳ Ende von Cohort
     readonly Dictionary<(int Type,int X,int Z),Cohort> thickets=[];  // ↳ Initialisiert thickets mit []
-    readonly (ArrayMesh Model,Material Finish)[] layers=new (ArrayMesh,Material)[3];  // ↳ Initialisiert layers mit new (ArrayMesh,Material)[3]
+    readonly (ArrayMesh Model,Material Finish)[] layers=new (ArrayMesh,Material)[5];  // ↳ Zwei weitere geteilte Modelle für Krone und Heckenkörper.
+    internal int WildCount(int type)=>thickets.Where(x=>x.Key.Type==type).Sum(x=>x.Value.Count);  // ↳ Sichtbare Einträge der tatsächlich hochgeladenen Modellgruppen prüfen.
     uint landscapeSeed;  // ↳ Legt landscapeSeed vom Typ uint an
     int coverDay=-1;  // ↳ Initialisiert coverDay mit -1
     internal int Thickets=>thickets.Where(x=>x.Key.Type!=2).Sum(x=>x.Value.Count);  // ↳ Thickets liefert die Summe für thickets.Where(x=>x.Key.Type!=2)
@@ -54,10 +55,27 @@ public partial class Landscape  // ↳ Definiert die Klasse Landscape
         return g;  // ↳ Liefert g
     }  // ↳ Ende von Sucker
 
-    void GrowWild(uint seed,Material foliage,Material mulch)  // ↳ Definiert die Aktion GrowWild
+    static Geometry WildCrown(bool hedge){  // ↳ Ein Baum trägt seine Krone oben, eine Hecke verzweigt sich schon am Fuß.
+        var g=new Geometry();var rng=new System.Random(hedge?191:313);  // ↳ Die Form bleibt unabhängig vom Spielzufall.
+        var leaves=hedge?new Color("668039"):new Color("617d35");  // ↳ Geschlossene Hecken tragen etwas helleres Laub.
+        if(!hedge)Limb(g,-Up*.021f,Up*.88f,.102f,.025f,7);  // ↳ Stamm bis in die oberste Blattgruppe.
+        for(int k=0;k<5;k++){  // ↳ Seitliche Äste rings um die Krone.
+            var dir=Radial(k*Tau/5);  // ↳ Jede Seite bekommt eine eigene Verzweigung.
+            var start=hedge?-Up*.025f:Up*(.31f+.063f*k);  // ↳ Untere Äste bei Bäumen oberhalb des Stammfußes.
+            var end=dir*(hedge?.32f:.39f-.025f*k)+Up*(hedge?.52f+.07f*(k%2):.60f+.046f*k);  // ↳ Bäume verjüngen sich nach oben.
+            Limb(g,start,end,hedge?.043f:.053f,.014f,5);  // ↳ Der Ast endet im dichten Blattkörper.
+            Crown(g,rng,end,hedge?new(.40f,.41f,.40f):new(.39f,.17f,.39f),leaves,true);  // ↳ Die untere Belaubung benachbarter Hecken trifft sich am gemeinsamen Rand.
+        }  // ↳ Ende der Seitenäste.
+        Crown(g,rng,Up*(hedge?.74f:.82f),hedge?new(.47f,.26f,.47f):new(.49f,.18f,.49f),leaves,true);  // ↳ Der Scheitel liegt auf der normierten Höhe eins.
+        return g;  // ↳ Alle Standorte verwenden dasselbe Modell je Form.
+    }  // ↳ Ende der Gehölzformen.
+
+    void GrowWild(uint seed,Material foliage,Material mulch)  // ↳ Einmalige Modelle für das gesamte Tal.
     {  // ↳ Beginn von GrowWild
         landscapeSeed=seed;  // ↳ Setzt landscapeSeed auf seed
         layers[0]=(Sucker(false).Bake(),foliage);  // ↳ Setzt layers[0] auf (Sucker(false).Bake(),foliage)
+        layers[3]=(WildCrown(false).Bake(),foliage);  // ↳ Ausgewachsener Wildbaum.
+        layers[4]=(WildCrown(true).Bake(),foliage);  // ↳ Seitlich geschlossener Heckenkörper.
         layers[1]=(Sucker(true).Bake(),foliage);  // ↳ Setzt layers[1] auf (Sucker(true).Bake(),foliage)
         var g=new Geometry();  // ↳ Initialisiert g mit ein neues Objekt vom Typ Geometry
         for(int k=1;k<=13;k++){  // ↳ Wiederholt den Schritt, solange k<=13
@@ -135,7 +153,7 @@ public partial class Landscape  // ↳ Definiert die Klasse Landscape
                 int j=Index(x,z);  // ↳ Initialisiert j mit Index(x,z)
                 if((nextMask[j]|nextMask[j+1]|nextMask[j+2])!=0)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls (nextMask[j]|nextMask[j+1]|nextMask[j+2]…
                 float noise=Hash(x,z,landscapeSeed);  // ↳ Initialisiert noise mit Hash(x,z,landscapeSeed)
-                var origin=new Vector3(x+.28f+.44f*noise,0,z+.31f+.38f*Hash(x,z,landscapeSeed+1));  // ↳ Initialisiert origin mit ein neues Objekt vom Typ Vector3
+                var origin=brush>=Vegetation.Stem?new Vector3(x+.5f,0,z+.5f):new Vector3(x+.28f+.44f*noise,0,z+.31f+.38f*Hash(x,z,landscapeSeed+1));  // ↳ Verholzte Kronen stehen mittig auf ihrem Schattenmeter.
                 origin.Y=(float)v.Elevation(origin.X,origin.Z);  // ↳ Setzt origin.Y auf (float)v.Elevation(origin.X,origin.Z)
                 void Place(int type,float w,float h)  // ↳ Definiert die lokale Funktion Place
                 {  // ↳ Beginn von Place
@@ -153,8 +171,10 @@ public partial class Landscape  // ↳ Definiert die Klasse Landscape
                 }  // ↳ Ende von Place
                 if(brush>=10){  // ↳ Führt den Zweig aus, wenn brush>=10
                     float h=Vegetation.BrushHeight(brush);  // ↳ Initialisiert h mit Vegetation.BrushHeight(brush)
-                    bool tree=brush>=44&&noise>.32f;  // ↳ Initialisiert tree mit brush>=44&&noise>.32f
-                    Place(tree?1:0,Min(tree?2.11f:1.18f,h*(.81f+.34f*noise)),tree?h:Min(1.38f,h));  // ↳ Ruft Place auf
+                    bool tree=brush>=Vegetation.Stem||brush>=44&&noise>.32f;  // ↳ Einzelne kräftige Stämme wachsen sichtbar nach oben.
+                    if(brush>=Vegetation.Crown)Place(3,Min(1.57f,h*.335f),h);  // ↳ Ausgereifte Krone mit begehbarem Unterwuchs.
+                    else if(brush>=Vegetation.Stem&&v.WildHedge(new(x,z)))Place(4,1.02f,h);  // ↳ Die seitlichen Äste schließen den Heckenstreifen.
+                    else Place(tree?1:0,Min(tree?2.11f:1.18f,h*(.81f+.34f*noise)),tree?h:Min(1.38f,h));  // ↳ Der bisherige Austrieb bleibt im jungen Bestand erhalten.
                 }  // ↳ Ende von Bedingung brush>=10
                 if(debris>=8)Place(2,Min(.94f,.411f+debris*.008f),1);  // ↳ Ruft Place auf, falls debris>=8
             }  // ↳ Ende von Zählschleife
@@ -162,3 +182,9 @@ public partial class Landscape  // ↳ Definiert die Klasse Landscape
         foreach(var group in thickets.Values)group.Upload();  // ↳ Verarbeitet jedes group aus thickets.Values
     }  // ↳ Ende von RefreshBrush
 }  // ↳ Ende von Landscape
+
+public partial class WorldView  // ↳ Testzugriff auf die tatsächlich gezeichneten Gruppen.
+{  // ↳ Keine zusätzliche Arbeit im Zeichenlauf.
+    internal int WildTrees=>land.WildCount(3);  // ↳ Hochgeladene Baumkronen.
+    internal int WildHedges=>land.WildCount(4);  // ↳ Hochgeladene Heckenmeter.
+}  // ↳ Ende der Sichtprüfung.

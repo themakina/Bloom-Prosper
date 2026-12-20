@@ -48,8 +48,11 @@ public sealed class GroundCover  // ↳ Definiert die Klasse GroundCover
 
 public readonly record struct Vegetation(int Height,int Flowers,int Shrubs,int Litter,int Humus,int Compaction,int Tracks,int Moss=0)  // ↳ Definiert den Datensatz Vegetation
 {  // ↳ Beginn von Vegetation
-    public static float BrushHeight(int age)=>age<10?0:MathF.Min(3.24f,.148f+.015f*age);  // ↳ BrushHeight liefert je nach age<10 entweder 0 oder MathF.Min(3.24f,…
-    public bool Cuttable=>Height>=40||Flowers>46||Shrubs>3;  // ↳ Cuttable liefert Height>=40||Flowers>46||Shrubs>3
+    public const int Stem=88,Crown=145;  // ↳ Ab verholztem Stamm reicht kein Mähwerkzeug mehr.
+    public static float BrushHeight(int age)=>age<10?0:age<Stem?.148f+.015f*age:MathF.Min(4.7f,1.468f+.024f*(age-Stem));  // ↳ Durchgängige Wuchshöhe für Klimaraster und Kronenmodell.
+    public bool Woody=>Shrubs>=Stem;  // ↳ Auch nach Ausdünnung bleibt der einzelne Stamm kräftig.
+    public bool Mature=>Shrubs>=Crown;  // ↳ Ausgewachsene Wildbäume tragen eine hohe Krone.
+    public bool Cuttable=>!Woody&&(Height>=40||Flowers>46||Shrubs>3);  // ↳ Der Mähpinsel überspringt Hecken und Bäume einschließlich ihres Unterwuchses.
     public float Cover=>Math.Clamp(Height/168f*(1-Tracks*.0026f),.085f,1.4f);  // ↳ Cover liefert den begrenzten Wert aus (Height/168f*(1-Tracks*.0026f),.085f,1.4f)
     public float Bloom=>Math.Clamp(Flowers/128f*(1-Tracks*.003f),0,1.4f);  // ↳ Bloom liefert den begrenzten Wert aus (Flowers/128f*(1-Tracks*.003f),0,1.4f)
     public static Vegetation Initial=>new(168,128,0,0,0,0,0);  // ↳ Initial liefert eine neue Instanz mit (168,128,0,0,0,0,0)
@@ -61,7 +64,13 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     public int CoverRevision {get;private set;}  // ↳ Definiert die Eigenschaft CoverRevision vom Typ int
     GroundCover LandMemory()=>EnvironmentBook().Land??=new();  // ↳ LandMemory liefert EnvironmentBook().Land??=new()
 
-    public Vegetation FloraAt(Cell p)  // ↳ Definiert FloraAt mit Rückgabetyp Vegetation
+    public bool WildHedge(Cell c)=>c.Inside&&Diary.Nature?.Land is {} land&&Hedge(land.Wood,c);  // ↳ Dieselbe Auskunft für Standortkarte und Darstellung.
+    static bool Hedge(byte[] ages,Cell c){  // ↳ Zwei verbundene niedrige Stämme bilden eine gemeinsame Krone.
+        if(ages[c.Index] is <Vegetation.Stem or >=Vegetation.Crown)return false;  // ↳ Ein hoher Baum bleibt ein Baum.
+        bool Joined(Cell p)=>p.Inside&&Plot(p)==Plot(c)&&ages[p.Index] is >=Vegetation.Stem and <Vegetation.Crown;  // ↳ Nur gemeinsame Kanten derselben Parzelle zählen.
+        return Joined(c.Offset(1,0))||Joined(c.Offset(-1,0))||Joined(c.Offset(0,1))||Joined(c.Offset(0,-1));  // ↳ Kein Zusammenschluss über Eck.
+    }  // ↳ Die Form folgt ohne neues Speicherfeld aus der letzten Bodenkarte.
+    public Vegetation FloraAt(Cell p)  // ↳ Pflanzen und Bodenzustand am ausgewählten Meter.
     {  // ↳ Beginn von FloraAt
         if(!p.Inside||Diary.Nature?.Land is not {} m)return Vegetation.Initial;  // ↳ Liefert Vegetation.Initial, falls !p.Inside||Diary.Nature?.Land is not {}…
         int i=p.Index;  // ↳ Initialisiert i mit p.Index
@@ -256,7 +265,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                     int loss=load/16+(F.Weather=="sun"&&!pond&&!trees?3:0);  // ↳ Initialisiert loss mit load/16+(F.Weather=="sun"&&!pond&&!trees?3…
                     m.Moss[i]=ByteRange(m.Moss[i]+(wet||pond||trees?colonise:0)-loss);  // ↳ Setzt m.Moss[i] auf ByteRange(m.Moss[i]+(wet||pond||trees?colo…
                 }  // ↳ Ende von Bedingung !cold
-                if(F.Season==2&&trees)litter+=7;  // ↳ Ergänzt litter um 7, falls F.Season==2&&trees
+                if(F.Season==2&&(trees||prevWood[i]>=Vegetation.Stem))litter+=7;  // ↳ Unter der eigenen Krone oder im Laubfall des Nachbarn nur eine Tagesgabe.
                 if(cold&&trees&&roll<.03f){  // ↳ Der gewohnte Wintereintrag wird nach Quelle aufgeteilt.
                     if(source!=0)m.DropBranch(i,source==orchard);  // ↳ Beim Astfall eines Baums entsteht zunächst nur Totholz.
                     else litter+=18;  // ↳ Kleine Gehölze ohne Baumquelle liefern wie bisher direkte Streu.
@@ -284,10 +293,10 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                     if(roll<.48f||natural>0)m.Flowers[i]=ByteRange(prevFlowers[i]+spread+natural);  // ↳ Setzt m.Flowers[i] auf ByteRange(prevFlowers[i]+spread+natural), falls roll<.48f||natural>0
                 }  // ↳ Ende von Bedingung !cold&&cover>72&&load<61
                 if(load>=61||path)m.Flowers[i]=ByteRange(m.Flowers[i]-7);  // ↳ Setzt m.Flowers[i] auf ByteRange(m.Flowers[i]-7), falls load>=61||path
-                bool start=trees||Wind.Noise(S.Seed,x,z,127)<.078f;  // ↳ Initialisiert start mit trees||Wind.Noise(S.Seed,x,z,127)<.078f
+                bool start=prevWood[i]>=10||trees||Wind.Noise(S.Seed,x,z,127)<.078f;  // ↳ Angewachsener Jungwuchs überlebt den Verlust der Saatquelle.
                 if(!path&&rules.Fallow>0&&rules.Spread>0&&cover>184&&start&&load<12&&!cold&&roll<.36f)  // ↳ Setzt m.Wood[i] auf ByteRange(m.Wood[i]+rules.Fallow), falls !path&&rules.Fallow>0&&rules…
-                    m.Wood[i]=ByteRange(m.Wood[i]+rules.Fallow);  // ↳ Setzt m.Wood[i] auf ByteRange(m.Wood[i]+rules.Fallow)
-                if(load>=60||path)m.Wood[i]=ByteRange(m.Wood[i]-12);  // ↳ Setzt m.Wood[i] auf ByteRange(m.Wood[i]-12), falls load>=60||path
+                    m.Wood[i]=Hedge(prevWood,c)?prevWood[i]:ByteRange(prevWood[i]+rules.Fallow);  // ↳ Seitlicher Kronenschluss hält das Höhenwachstum an, vereinzelte Stämme wachsen weiter.
+                if(path||load>=60&&prevWood[i]<Vegetation.Stem)m.Wood[i]=ByteRange(m.Wood[i]-12);  // ↳ Tritt allein fällt keinen verholzten Stamm. Wege verdrängen wie bisher den Bewuchs.
             }  // ↳ Ende von Zählschleife
         }  // ↳ Ende von Schleife über S.Land
         if(m.Routes!=null)foreach(var seed in m.Routes){  // ↳ Alle Einträge erst nach der Auswertung der alten Wiese anwenden.
