@@ -174,6 +174,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
     }  // ↳ Ende von InputBox
     internal void LoadWorld(Valley v){  // ↳ Definiert die Aktion LoadWorld
         ClearPointSeeds();  // ↳ Übernimmt keine unbestätigten Saatpunkte in die nächste Ansicht.
+        Ui.ResetNameTries();  // ↳ Auch zwei Höfe mit derselben Ausgangswelt haben getrennte Namensfolgen.
         Ui.ForgetPaint();  // ↳ Beim Laden eines Hofs beginnt die Liste bezahlter Farben leer.
         if(World!=null)Ui.CloseStain();  // ↳ Ein unbestätigter Anstrich wechselt nie in den nächsten Spielstand.
         Meter.Clear();  // ↳ Leert Meter
@@ -419,7 +420,11 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
         World.RapidEase=Desk.FastEase;World.Camera(V,dt,QuickCamera||Desk.Still);  // ↳ Setzt World.RapidEase auf Desk.FastEase
         World.Display(V,dt,Frozen);  // ↳ Ruft World.Display auf
         Audio.UpdateSound(V,dt,Frozen,Sound,World.Look);  // ↳ Ruft Audio.UpdateSound auf
-        if(!orbit&&!padDrag&&!pan)Hover=BuildingHover(GetViewport().GetMousePosition());  // ↳ Prüft die Bedingung (!orbit&&!padDrag&&!pan)Hover=BuildingHover(GetV…
+        if(!orbit&&!padDrag&&!pan){  // ↳ Wertet den Zeiger für die Umrandung nur einmal aus.
+            var pointer=GetViewport().GetMousePosition();  // ↳ Die Vorschau folgt der aktuellen Kamera.
+            if(PointSeedsActive)Hover=TargetCell(pointer,"look",out SeedHoverSite);  // ↳ Behält neben der Zelle den tatsächlichen Beetrand unter dem Zeiger.
+            else Hover=BuildingHover(pointer);  // ↳ Die übrigen Werkzeuge behalten ihre bisherige Vorschau.
+        }  // ↳ Prüft die Bedingung (!orbit&&!padDrag&&!pan)Hover=BuildingHover(GetV…
         ShowPlan();NoteTime-=dt;if(!Frozen)WakeTime=Math.Max(0,WakeTime-dt);  // ↳ Ruft ShowPlan auf
         if(V.Signals!=previousSignal){previousSignal=V.Signals;Tell(V.Message);Report(V.Message,false,0);ObserveHof();}  // ↳ Führt den Zweig aus, wenn V.Signals!=previousSignal
         sinceSave+=dt;  // ↳ Ergänzt sinceSave um dt
@@ -455,14 +460,41 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
         possible=!V.Busy&&(V.F.Money>=V.BuildCost(b,Moving)||Moving==0&&Valley.HasAssembly(b.Kind))&&SiteCheck(b).Ok;  // ↳ Setzt possible auf !V.Busy&&(V.F.Money>=V.BuildCost(b,Moving…
         World.Preview(b,possible);  // ↳ Ruft World.Preview auf
     }  // ↳ Ende von ShowPlan
-    internal Cell? ToCell(Vector2 p){  // ↳ Definiert ToCell mit Rückgabetyp Cell?
-        if(Tool is "look" or "zones"&&World.Pick(V,p) is {} cellAtHeight)return cellAtHeight;  // ↳ Liefert cellAtHeight, falls Tool is "look" or "zones"&&World.Pick(V…
-        if(Tool is "sow" or "weed" or "water" or "feed" or "harvest"&&  // ↳ Liefert field, falls Tool is "sow" or "weed" or "water" or…
+    internal Cell? ToCell(Vector2 p)=>ToCell(p,out _);  // ↳ Werkzeuge und Flächenauswahl behalten die bisherige Zielzelle.
+    Cell? ToCell(Vector2 p,out Site? picked)=>TargetCell(p,Tool,out picked);  // ↳ Flächenwerkzeuge bleiben an ihre eigene Zielart gebunden.
+    internal Site? PointTarget(Vector2 p){  // ↳ Einzelne Pflege- und Saatpunkte verwenden die Sichtprüfung des Inspektors.
+        TargetCell(p,"look",out var site);return site;  // ↳ Kein Rückschluss von einer angeschnittenen Meterzelle auf das getroffene Objekt.
+    }
+    Cell? TargetCell(Vector2 p,string mode,out Site? picked){  // ↳ Die Auswahl übernimmt den nächsten Treffer direkt aus der Szene.
+        picked=null;  // ↳ Freier Boden und Fachmarkt haben keinen auswählbaren Hofgegenstand.
+        if(mode is "look" or "zones"&&World.Pick(V,p,out _,out picked) is {} cellAtHeight)return cellAtHeight;  // ↳ Eine angeschnittene Zelle kann mehreren Gegenständen gehören.
+        if(mode is "sow" or "weed" or "water" or "feed" or "harvest"&&  // ↳ Liefert field, falls mode is "sow" or "weed" or "water" or…
            World.Pick(V,p,out _,bedsOnly:true) is {} field)return field;  // ↳ Ruft World.Pick auf
-        if(Tool=="look"&&World.MarketPick(p) is {} kiosk)return kiosk;  // ↳ Liefert kiosk, falls Tool=="look"&&World.MarketPick(p) is {}…
+        if(mode=="look"&&World.MarketPick(p) is {} kiosk)return kiosk;  // ↳ Liefert kiosk, falls mode=="look"&&World.MarketPick(p) is {}…
         if(World.Ground(p) is not {} hit)return null;  // ↳ Liefert null, falls World.Ground(p) is not {} hit
         Cell cell=new(Mathf.FloorToInt(hit.X),Mathf.FloorToInt(hit.Z));  // ↳ Initialisiert cell mit eine neue Instanz mit (Mathf.FloorToInt(hit.X),Mathf.FloorToInt…
-        if(Tool is "look" or "sow" or "water" or "weed" or "feed" or "harvest" or "zones"&&  // ↳ Liefert null, falls Tool is "look" or "sow" or "water" or…
+        if(mode=="look"&&cell.Inside){  // ↳ Bei verfehltem Baukörper zählt die tatsächliche Grundfläche.
+            bool Covers(Site b){  // ↳ Prüft die Position innerhalb einer möglicherweise nur gestreiften Zelle.
+                if(b.Form is {} rim)return rim.Contains(hit.X,hit.Z);  // ↳ Lässt freie Zwischenräume von Beeten offen.
+                if(b.Arc is {} arc){  // ↳ Auch zwischen einem schmalen Weg und dem Einzelobjekt kann Boden frei bleiben.
+                    foreach(var strip in arc.Layout().Tiles[cell]){  // ↳ Verwendet dieselben Wegstreifen wie die Platzierungsprüfung.
+                        if(Geometry2D.IsPointInPolygon(new(hit.X,hit.Z),strip.Select(c=>new Vector2(c.At.X,c.At.Y)).ToArray()))return true;  // ↳ Ein Weg zählt nur an seiner gezeichneten Stelle.
+                    }
+                    return false;  // ↳ Außerhalb aller Teilflächen trifft der Strahl diesen Weg nicht.
+                }
+                if(!b.Angled)return true;  // ↳ Rasterobjekte belegen die ganze zugewiesene Zelle.
+                var local=b.Shape.Local(hit.X,hit.Z);  // ↳ Rechnet um die genaue Mitte und mit dem tatsächlichen Winkel zurück.
+                return Math.Abs(local.Across)<=b.Width*.5&&Math.Abs(local.Forward)<=b.Depth*.5;  // ↳ Ein Klick neben dem Objekt gehört dem Boden.
+            }
+            picked=V.At(cell);  // ↳ Nutzt im üblichen Fall die vorhandene Zuordnung.
+            if(picked!=null&&!Covers(picked)){  // ↳ Sucht nur bei einer Abweichung nach einem zweiten Gegenstand.
+                foreach(var other in V.S.Sites)if(other.Id!=picked.Id&&other.Has(cell)&&Covers(other)){picked=other;return cell;}  // ↳ Erfasst auch einen benachbarten Weg in derselben Zelle.
+                bool outsideBed=picked.Form!=null;picked=null;  // ↳ Die freie Fläche neben einem Einzelobjekt bleibt begehbar.
+                if(outsideBed)return null;  // ↳ Bewahrt den bisherigen Konturschutz bei freien Beeten.
+            }
+            return cell;  // ↳ Die Bodenposition bleibt unabhängig von der Objektmitte erhalten.
+        }
+        if(mode is "sow" or "water" or "weed" or "feed" or "harvest" or "zones"&&  // ↳ Liefert null, falls mode is "look" or "sow" or "water" or…
             V.At(cell)?.Form is {} form&&!form.Contains(hit.X,hit.Z))return null;  // ↳ Ruft V.At mit cell auf
         return cell.Inside?cell:null;  // ↳ Liefert je nach cell.Inside entweder cell oder null
     }  // ↳ Ende von ToCell
@@ -484,6 +516,11 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
         if(Plan is "pond" or "coop" or "kitchen" or "pump" or "shed"){Open("info");Selected=V.At(b.At)!.Id;}  // ↳ Führt den Zweig aus, wenn Plan is "pond" or "coop" or "kitchen" or…
         else if(Moving!=0){Moving=0;Open("");}  // ↳ Sonst gilt die Bedingung Moving!=0
     }  // ↳ Ende von Place
+    void ObserveAt(Cell end,Site? picked){  // ↳ Nutzt den Sichttreffer für den Inspektor und nur den Bodenpunkt zum Gehen.
+        if(V.Hall.Contains(end)){Ui.MarketObject(end);return;}  // ↳ Der Fachmarkt behält seine eigenen Regal- und Kassenziele.
+        if(picked!=null){Inspect(picked.Id,false);return;}  // ↳ Die Ansicht bleibt beim einfachen Klick an ihrem Ort.
+        Open("");Act(V.Order("walk",end));  // ↳ Eine freie Fläche löst keine Objektwahl aus.
+    }
     internal void Use(Cell start,Cell end){  // ↳ Definiert die Aktion Use
         if(Tool=="terrain"){  // ↳ Führt den Zweig aus, wenn Tool=="terrain"
             Selection=MakePlan(start,end);  // ↳ Setzt Selection auf MakePlan(start,end)
@@ -501,11 +538,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
         if(Tool=="build"){  // ↳ Führt den Zweig aus, wenn Tool=="build"
             Anchor=end;NoteTime=0;lastPreview=null;ShowPlan();return;  // ↳ Setzt Anchor auf end
         }  // ↳ Ende von Bedingung Tool=="build"
-        if(Tool=="look"){  // ↳ Führt den Zweig aus, wenn Tool=="look"
-            if(V.Hall.Contains(end)){Ui.MarketObject(end);return;}  // ↳ Führt den Zweig aus, wenn V.Hall.Contains(end)
-            if(V.At(end) is {} site){Open("info");Selected=site.Id;return;}  // ↳ Führt den Zweig aus, wenn V.At(end) is {} site
-            Open("");Act(V.Order("walk",end));return;  // ↳ Ruft Open mit "" auf
-        }  // ↳ Ende von Bedingung Tool=="look"
+        if(Tool=="look"){ObserveAt(end,V.At(end));return;}  // ↳ Reine Zellbefehle ohne Zeiger besitzen keinen genaueren Modelltreffer.
         if(Tool=="feed"&&start==end&&V.At(end) is {Grows:true,Owner:0} feedBed&&V.F.Find(feedBed.Id) is {Crop.Length:>0}){  // ↳ Ein Klick auf eine Kultur verwendet denselben Auftrag wie der Rechtsklick.
             DoAt(feedBed,"feed");return;  // ↳ Die Flächenplanung bleibt für das Ziehen über mehrere Felder erhalten.
         }  // ↳ Der Einzelauftrag ist vollständig geprüft.
@@ -624,9 +657,11 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
                 if(!Ui.Covered(m.Position))PointSeedClick(m.Position,m.ShiftPressed);  // ↳ Über einem Fenster entsteht kein versteckter Pflanzpunkt.
                 return;  // ↳ Nur der Knopf in der Saatkarte kann den Auftrag bestätigen.
             }  // ↳ Ende des einzelnen Saatklicks.
-            if(pressWorld&&Drag is Cell from&&!Ui.Covered(m.Position)&&(FineBed||InkBed||PrecisePath?BuildingHover(m.Position):ToCell(m.Position)) is Cell to){  // ↳ Auch eine Bewegung zwischen der letzten Meldung und dem Loslassen berücksichtigen.
+            Site? released=null;  // ↳ Merkt sich den Körper unter der Maustaste genau beim Loslassen.
+            if(pressWorld&&Drag is Cell from&&!Ui.Covered(m.Position)&&(FineBed||InkBed||PrecisePath?BuildingHover(m.Position):ToCell(m.Position,out released)) is Cell to){  // ↳ Auch eine Bewegung zwischen der letzten Meldung und dem Loslassen berücksichtigen.
                 if(RoundBrush||PrecisePath||Tool=="terrain")Sample(to,false);  // ↳ Ausschließlich echte Eingaben erzeugen neue Punkte.
                 if(Tool=="terrain"&&interrupted)Tell("Strich unterbrochen. Ziehe auf freiem Gelände außerhalb der Fenster.");  // ↳ Verdeckte Meter dürfen die Höhe nicht verändern.
+                else if(Tool=="look"){if(!Greet(m.Position,to))ObserveAt(to,released);}  // ↳ Ein Gespräch hat weiterhin Vorrang vor der Objektwahl.
                 else if(Drawing||!Greet(m.Position,to))ChooseLocation(m.Position,from,to,m.CtrlPressed);  // ↳ Markiert nur die Fläche. Aufträge bleiben separat.
             }  // ↳ Ende der gültigen Freigabe auf der Karte.
             else if(pressWorld&&Brush)AbortBrush();  // ↳ Prüft die Bedingung (pressWorld&&Brush)AbortBrush();
@@ -639,9 +674,10 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
             if(!m.Pressed)pan=false;  // ↳ Setzt pan auf false, falls !m.Pressed
             else if(!MustChoose){  // ↳ Sonst gilt die Bedingung !MustChoose
                 if(CancelDrawing())return;  // ↳ Beendet den Aufruf, falls CancelDrawing()
-                if(Tool=="look"&&ToCell(m.Position) is {} picked&&V.Hall.Contains(picked))Ui.MarketObject(picked,true);  // ↳ Ruft Ui.MarketObject auf, falls Tool=="look"&&ToCell(m.Position) is {}…
-                else if(ToCell(m.Position) is Cell under&&Greet(m.Position,under)){}  // ↳ Sonst gilt die Bedingung ToCell(m.Position) is Cell under&&Greet(m…
-                else if(Tool=="look"&&Panel is "" or "info" or "context"&&ToCell(m.Position) is Cell cell&&V.At(cell) is {} site)Context(site,m.Position);  // ↳ Sonst gilt die Bedingung Tool=="look"&&Panel is "" or "info" or…
+                var atMouse=ToCell(m.Position,out var targetSite);  // ↳ Verwendet denselben Treffer für Gespräch, Fachmarkt und Objektmenü.
+                if(Tool=="look"&&atMouse is {} picked&&V.Hall.Contains(picked))Ui.MarketObject(picked,true);  // ↳ Öffnet das Menü der Markthalle.
+                else if(atMouse is Cell under&&Greet(m.Position,under)){}  // ↳ Eine sichtbare Person behält Vorrang.
+                else if(Tool=="look"&&Panel is "" or "info" or "context"&&targetSite!=null)Context(targetSite,m.Position);  // ↳ Öffnet das Menü des direkt getroffenen Körpers.
                 else if(Tool!="look"||Panel!="")Open("");else{pan=true;last=m.Position;}  // ↳ Sonst gilt die Bedingung Tool!="look"||Panel!=""
                 Drag=null;pressWorld=false;  // ↳ Setzt Drag auf null
             }  // ↳ Ende von Bedingung !MustChoose
@@ -655,7 +691,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
         if(Ui.Covered(m.Position)||Panel is "nature" or "retreat" or "morning" or "route" or "day" or "profiles" or "options" or "help" or "village" or "ledger" or "shop" or "flock" or "fishery" or "preserves" or "flora" or "seedbank" or "catalog" or "freight" or "farm" or "staff" or "desk")return;  // ↳ Beendet den Aufruf, falls Ui.Covered(m.Position)||Panel is…
         if(m.ButtonIndex==MouseButton.Left&&Ui.CompareBed(m.Position))return;  // ↳ Im Dichtevergleich wählt ein Klick ausschließlich die Bezugsfläche.
         if(Panel=="context"){Open("");return;}  // ↳ Führt den Zweig aus, wenn Panel=="context"
-        if(m.ButtonIndex==MouseButton.Left&&m.DoubleClick&&Tool=="look"&&ToCell(m.Position) is Cell p&&V.At(p) is {} focus){Inspect(focus.Id,true);return;}  // ↳ Führt den Zweig aus, wenn m.ButtonIndex==MouseButton.Left&&m…
+        if(m.ButtonIndex==MouseButton.Left&&m.DoubleClick&&Tool=="look"&&ToCell(m.Position,out var focus)!=null&&focus!=null){Inspect(focus.Id,true);return;}  // ↳ Führt den Zweig aus, wenn m.ButtonIndex==MouseButton.Left&&m…
         if(m.ButtonIndex==MouseButton.Left){  // ↳ Führt den Zweig aus, wenn m.ButtonIndex==MouseButton.Left
             if(PointSeedsActive){pressWorld=true;Drag=null;return;}  // ↳ Erfasst nur einen freien Weltklick, niemals ein Rechteck für die Aussaat.
             if(ShiftPhase&&CanPlan){  // ↳ Führt den Zweig aus, wenn ShiftPhase&&CanPlan

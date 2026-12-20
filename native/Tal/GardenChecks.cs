@@ -380,6 +380,13 @@ public partial class Main  // ↳ Definiert die Klasse Main
             for(int i=0;i<pivots.Length;i+=2)roots.Add(new((float)pivots[i]+form.Centre.X,(float)pivots[i+1]+form.Centre.Y));  // ↳ Wiederholt den Schritt, solange i<pivots.Length
             Must(roots.Count==Bloom.Planting.For(plant).Plants&&roots.All(p=>form.Contains(p.X,p.Y)&&World.Contact(p.X,p.Y)>.24f),  // ↳ Prüft „Wurzeln und Höhe im freien Hochbeet“
                 "Wurzeln und Höhe im freien Hochbeet");  // ↳ Übergibt "Wurzeln und Höhe im freien Hochbeet"
+            if(style==PlotStyle.Polygon){  // ↳ Das ungeteilte L lässt die Mitte seines umschließenden Rechtecks frei.
+                Must(V.At(Valley.CentreOf(site))?.Id!=id,"Freie Mitte des L-Beets");  // ↳ Die Gegenprobe muss ohne Korrektur die falsche Messzelle treffen.
+                Ui.ProbePlant(false);Inspect(id,false);yield return 0;Hit("Standort");yield return 0;  // ↳ Öffnet die Messung über die Beetkarte ohne Gerät oder Modell.
+                Must(Ui.MeasuredSite==id&&Ui.HasAction("Verlauf & Pflege")&&!Ui.HasAction("Pflanzenrat"),"Standort des ganzen L-Beets ohne KI");  // ↳ Der Pflegeweg bleibt am richtigen Beet, die Beratung bleibt gesperrt.
+                Ui.EndProbe();Open("");yield return 0;  // ↳ Kehrt vor dem Rückschnitt zur gewohnten Geräteauswahl zurück.
+                GD.Print("OK BEETMESSPUNKT · L-Beet nach Laden, Standort und Pflege ohne Pflanzenrat");  // ↳ Belegt den Weg nach echter Aussaat und erneutem Laden.
+            }  // ↳ Die Gegenprobe verändert weder die Pflanze noch ihren Wasserbedarf.
             Inspect(id,true);yield return 0;  // ↳ Ruft Inspect auf
             Hit("Zurückschneiden");Drain();yield return 0;  // ↳ Löst „Zurückschneiden“ im Test aus
             Must(V.F.Find(id) is {Crop:"chive",Ready:false},"Austrieb nach Klick");  // ↳ Prüft „Austrieb nach Klick“

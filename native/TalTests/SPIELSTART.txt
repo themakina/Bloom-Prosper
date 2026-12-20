@@ -337,10 +337,14 @@ Erntereife Pflanzen und Pflanzen unter Glas bleiben an ihrem Platz.
 Pflanzenrat, Hofrat und gemeinsame Beetpflege
 ---------------------------------------------
 
-Prüfe bei hängenden Blättern im Pflanzenrat die Feuchte und den
+Prüfe bei hängenden Blättern unter „Wasser“ die Feuchte und den
 Wasserbedarf. Ist das Beet vergeben oder die Kanne für ein anderes Ziel
 reserviert, zeigt die Pflanzensprechstunde den Grund. Bei Blattbefall siehst
 du vor der Pflege, wie viel Befall voraussichtlich bleibt.
+
+Standort, Pflanzenverlauf und alle Pflegearbeiten bleiben ohne Modell
+zugänglich. Für eine Teilgabe wähle „Gießen“ und „Liter je Beet“. Der Zugang
+zum Pflanzenrat in der Entwicklungsversion steht in Abschnitt 11.
 
 Vergleiche im Hofrat die Beetnummern. Die Wasserhilfe kann dich zu einem
 anderen trockenen Beet führen. Düngt die Aushilfe bereits das erste Beet,
@@ -1093,6 +1097,27 @@ rückgängig.
 Den lokalen Dienst einrichten
 -----------------------------
 
+In Entwicklung · CPU-Einrichtung im Spiel
+
+Im Windows-Download 1.4.0.0 verwendest du das Startskript weiter unten. In
+der Entwicklungsversion wählst du unter Esc → Bloom Intelligence → Lokales
+Modell → Einrichtung das CPU-Profil. Für die Dateien von Gemma 4 E2B
+brauchst du rund 3 GiB, für Gemma 4 12B geschätzt 7 GiB und für
+Qwen4-35B-A3B rund 32,8 GiB. Lass Platz für den Dienst und das Entpacken.
+
+„Einrichten und starten“ zeigt den Internethinweis. Erst „Herunterladen und
+starten“ erlaubt den Abruf fehlender Dateien. Sind sie schon vorhanden,
+wähle „Offline starten“. Mit „Dienst beenden“ stoppst du den vom Spiel
+gestarteten Dienst. Für GPU oder Hybrid brauchst du einen eigenen Server.
+
+Nach erfolgreicher Einrichtung speichert das Spiel die CPU-Verbindung
+automatisch. Prüfe die Gerätefreigabe unter „Verbindung“. Für den
+Pflanzenrat wähle unter „Bereiche“ bei Bloom Botany mindestens „Analyse“ und
+„Vorschläge“. Das Fenster öffnet sich nur, wenn der lokale Dienst die exakte
+Modellkennung meldet. Prüfe bei Problemen auch den Port.
+
+Manueller Start mit Windows PowerShell
+
 Das lokale Modell ist optional und anfangs aus. Öffne Windows PowerShell im
 entpackten Ordner. Mit dem folgenden Befehl lädt das Skript fehlende Dateien
 von GitHub und Hugging Face und prüft vorhandene Dateien vor dem Start.
@@ -1135,7 +1160,7 @@ Geräteprofil und freiwilliger Modelltest
 ----------------------------------------
 
 Gleiche unter Esc → Bloom Intelligence → Lokales Modell → Verbindung die
-Modellkennung und den Port mit dem Startfenster ab. Die Vorgabe ist Port
+Modellkennung und den Port mit dem Dienst ab. Die Vorgabe ist Port
 8080. Erlaube lokale Anfragen und bestätige mit „Geräteprofil speichern“.
 „Jetzt möglich“ oder „Jetzt gesperrt“ zeigt, ob eine Anfrage möglich ist und
 welche Grenze sie gegebenenfalls verhindert.

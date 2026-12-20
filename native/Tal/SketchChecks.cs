@@ -238,6 +238,24 @@ public partial class Main  // ↳ Definiert die Klasse Main
         GD.Print("OK PINSELFÜLLUNG · sieben Breiten und Zentimeterwert, offener Rand, Schleife, zwei Bögen, Rücknahme, Radieschen und Wurzeln nach Laden");  // ↳ Bestätigt die freie Bedienfolge.
     }  // ↳ Ende von InkFillInput
 
+    void NarrowBankChecks(){  // ↳ Die große Fläche erzwingt eine gröbere Krume, der zwei Zentimeter tiefe Steg muss erhalten bleiben.
+        var form=new BedOutline(PlotStyle.InkBed,[new(-16,2600),new(-3200,2600),new(-3200,-3400),new(3200,-3400),  // ↳ Spannt eine 64 mal 60 Meter große Basis auf.
+            new(3200,2600),new(80,2600),new(80,2640),new(32,2640),new(32,2602),new(16,2602),new(16,2640),new(-16,2640)]);  // ↳ Die Drittelpunkte der inneren 48-cm-Kante lagen früher in einer endlosen Teilung.
+        Must(form.Problem=="","Gültige Großkontur mit schmalem Steg");  // ↳ Nutzt die reguläre Prüfung einer freien Zeichnung.
+        var model=Crops.FreeBed(form,"",0,false,0,0,false);  // ↳ Baut die echte Krume ohne Pflanzen oder Brettumrandung.
+        try{  // ↳ Prüft das fertige Netz unabhängig von der Anzahl der Vergröberungen.
+            var data=model.GetNode<MeshInstance3D>("Krume").Mesh.SurfaceGetArrays(0);  // ↳ Liest nur die tatsächlich verwendete Bodenfläche.
+            var points=data[(int)Mesh.ArrayType.Vertex].AsVector3Array();  // ↳ Sichert die berechneten Stützpunkte.
+            var faces=data[(int)Mesh.ArrayType.Index].AsInt32Array();  // ↳ Verwendet die sichtbaren Dreiecke.
+            Must(points.Length<=128000&&faces.Length<=3*128000,"Großbeet hält das Netzlimit ein");  // ↳ Begrenzt Punkte und Dreiecke getrennt.
+            double area=0;  // ↳ Misst die Grundfläche ohne die zusätzliche Neigung des Erdsaums.
+            for(int i=0;i<faces.Length;i+=3){  // ↳ Erfasst auch das letzte schmale Dreieck am Steg.
+                var p=points[faces[i]];var a=points[faces[i+1]]-p;var b=points[faces[i+2]]-p;  // ↳ Bildet zwei Richtungen in der Beetebene.
+                area+=Math.Abs((double)a.X*b.Z-(double)b.X*a.Z)*.5;  // ↳ Addiert die projizierte Dreiecksfläche.
+            }  // ↳ Ende der Flächenprobe.
+            Must(Math.Abs(area-form.Area)<.001,"Vollständige Krume trotz begrenzter Unterteilung");  // ↳ Ein fehlender Steg von 16 mal 2 Zentimetern überschreitet die Toleranz.
+        }finally{model.Free();}  // ↳ Gibt auch bei einer fehlgeschlagenen Probe die große Krume frei.
+    }  // ↳ Ende der Prüfung der schmalen Bucht.
     void GrassEdgeChecks(Site bed){  // ↳ Das freihändig gezeichnete und wieder geladene S enthält zwei konkave Buchten.
         var land=World.GetChildren().OfType<Landscape>().Single();  // ↳ Den wirklichen Wiesenknoten der Szene verwenden.
         var outer=bed.Form!;land.Sync(V);  // ↳ Prüft die neue Fläche nach dem Laden einschließlich ihrer Grasnarbe.
@@ -254,6 +272,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         trial.S.Sites.RemoveAt(trial.S.Sites.Count-1);land.Sync(trial);  // ↳ Den letzten Umriss entfernen.
         Must(land.GrassEdgeMatches(null),"Wiese nach Abriss vollständig");  // ↳ Auch das letzte leere Stück darf nicht in der Maske bleiben.
         land.Sync(V);  // ↳ Die tatsächliche Ansicht wiederherstellen.
+        NarrowBankChecks();  // ↳ Prüft die Verfeinerung einer sehr großen Kontur mit schmaler Bucht.
         GD.Print("OK GRASKANTE · beide Buchten, Erdsaum, vier Dichten, geladenes S, Konturwechsel im selben Meter und Abriss");  // ↳ Geometrienachweis, unabhängig von der zusätzlichen Sichtprüfung.
     }  // ↳ Ende der Konturprobe.
     IEnumerable<int> InkBedInput(bool moon){  // ↳ Verfolgt einen gezeichneten Beetrand vom Weltklick bis zum fertigen Boden.
