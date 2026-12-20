@@ -31,7 +31,7 @@ public sealed class Apiary  // ↳ Alle Bienenstände des Hofs mit gemeinsamer T
     public const int StoreTarget=14000,SuperLimit=30000;  // ↳ Wintervorrat im Brutraum und Fassung des Honigraums in Gramm.
     public const int JarGrams=250,MinHarvest=1000,FeedGrams=3000;  // ↳ Inhalt eines Sturzglases, kleinste Ernte und eine Futtergabe.
     public const int PlateGrams=100,WaxPerKilo=20,Weak=3000;  // ↳ Wachsplatte, Entdeckelungswachs je Kilo Honig und Untergrenze eines Volks.
-    public const int RipeDays=3,Pollinators=8000,MeadowLimit=4000;  // ↳ Durchsicht gilt drei Tage, Bestäubung ab 8 000 Bienen, Wiesentracht höchstens 4 kg.
+    public const int RipeDays=3,Pollinators=8000,MeadowLimit=4000;  // ↳ Durchsicht gilt am selben und an drei weiteren Tagen, Bestäubung ab 8 000 Bienen, Wiesentracht höchstens 4 kg.
     public const int MaxHarvest=24,MaxPlates=6,WaxLimit=50_000;  // ↳ Höchstmengen einer Ernte und des gesammelten Wachsrests.
     public int Since;  // ↳ Tag des ersten Bienenstands.
     public int Wax;  // ↳ Entdeckelungswachs, das noch keine volle Platte ergibt, in Gramm.

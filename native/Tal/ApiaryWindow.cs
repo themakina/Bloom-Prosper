@@ -141,10 +141,10 @@ public partial class Hud  // ↳ Ergänzt die Oberfläche um die Imkerei.
             h.Empty?(F.Season==3?"Im Winter gibt es keine Ableger. Setze im Frühling ein Volk ein.":$"Das Volk kostet {Euro.Show(Apiary.ColonyPrice)}. Du zahlst erst am Bienenstand."):  // ↳ Leere Beute.
             h.Hungry>0?"Das Volk hungert. Gib heute Winterfutter, nach der dritten Hungernacht in Folge stirbt es.":  // ↳ Hunger: ohne Futter stirbt das Volk in der dritten Hungernacht (HiveNight).
             F.Season==3?"Winterruhe. Die Bienen zehren vom Vorrat im Brutraum, die Beute bleibt geschlossen.":  // ↳ Winter.
-            harvest.Ok&&harvest.Grade<2?"Sieh das Volk vor der Ernte durch. Dann bekommt der Honig drei Tage lang die beste Güte.":  // ↳ Durchsicht vor der Ernte.
+            harvest.Ok&&harvest.Grade<2?"Sieh das Volk vor der Ernte durch. Bis drei Tage danach bekommt der Honig die beste Güte.":  // ↳ Durchsicht vor der Ernte, sie gilt am selben und an den drei folgenden Tagen (Apiary.Ripe).
             harvest.Ok?"Der Honig ist reif geprüft. Ernte ihn in Gläser, Wachs sammelt sich für Platten.":  // ↳ Ernte.
             F.Season==2&&h.Food<Apiary.StoreTarget-Apiary.FeedGrams?"Im Herbst braucht das Volk etwa 14 kg Vorrat. Gib nach der letzten Ernte Winterfutter.":  // ↳ Herbstfütterung.
-            "Blühende Wiesen, Beete und Obstbäume bringen mehr Tracht. Starke Völker bestäuben auch deine Beete.";  // ↳ Allgemeiner Hinweis.
+            "Blühende Wiesen, Beete und Obstbäume bringen mehr Tracht. Völker ab 8.000 Bienen bestäuben auch deine Beete.";  // ↳ Allgemeiner Hinweis, die Schwelle ist Apiary.Pollinators.
         Box(168,628,657,70,new("e4eee6"),11);  // ↳ Hinweisfeld.
         Hint(tip,185,651,620,Ink,17,23);  // ↳ Hinweistext.
         // Eine Haupthandlung je Fenster: zuerst einsetzen, dann durchsehen und ernten, im Herbst füttern.

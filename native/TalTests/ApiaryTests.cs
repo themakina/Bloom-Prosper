@@ -151,7 +151,7 @@ static class ApiaryTests  // ↳ Alle Kernproben der Imkerei.
         Check(v.PreviewBees(id,"bee_harvest").Problem=="Im Winter bleibt der Honig beim Volk."&&v.PreviewBees(id,"bee_check").Problem=="Im Winter bleibt die Beute geschlossen.","Winterruhe");  // ↳ Keine Ernte und keine Durchsicht.
         var events=new List<string>();int nights=0;  // ↳ Meldungen des hungernden Hofs.
         while(v.Colony(id) is {Empty:false}&&nights<6){Do(v.Finish());nights++;events.AddRange(v.F.Reports[^1].Log.Events);}  // ↳ Nächte ohne Futter.
-        Check(v.Colony(id)!.Empty&&v.S.Apiary.Lost==lost+1&&nights==4&&events.Contains("Bienen ohne Futter   ·   Gib Winterfutter am Bienenstand.")&&  // ↳ Zwei Warnungen, dann der Verlust.
+        Check(v.Colony(id)!.Empty&&v.S.Apiary.Lost==lost+1&&nights==4&&events.Count(e=>e=="Bienen ohne Futter   ·   Gib Winterfutter am Bienenstand.")==2&&  // ↳ Die erste Nacht reicht der Vorrat, nach zwei Warnungen stirbt das Volk in der dritten Hungernacht.
             events.Contains("Ein Bienenvolk ist verhungert. Die Beute ist leer."),"Hungertod nach drei Nächten");  // ↳ Die Meldung nennt die leere Beute.
         Check(v.PreviewBees(id,"bee_buy").Problem=="Ableger gibt es erst wieder im Frühling.","Kein Volk im Winter");  // ↳ Leere Beute, aber kein Kauf.
         v=Reload(v);  // ↳ Der Verlust ist ein gültiger Spielstand.
@@ -161,7 +161,7 @@ static class ApiaryTests  // ↳ Alle Kernproben der Imkerei.
         while(v.F.Season!=0)Do(v.Finish());  // ↳ Bis zum Frühling.
         Work(v,id,"bee_buy");  // ↳ Neuer Ableger im Frühling.
         Check(v.S.Apiary!.Bought==2&&v.S.Apiary.Bought-v.S.Apiary.Lost-v.S.Apiary.Given==1&&!v.Colony(id)!.Empty,"Neues Volk im Frühling");  // ↳ Die Bestandsbilanz geht auf.
-        Console.WriteLine($"OK BIENENWINTER · Hungertod nach {nights} Nächten mit Warnung, Winterfutter rettet dasselbe Volk, Kauf erst im Frühling");  // ↳ Nachweis im Kernlauf.
+        Console.WriteLine($"OK BIENENWINTER · 1 kg Vorrat reicht eine Winternacht, nach zwei Warnungen Tod in der dritten Hungernacht ({nights} Nächte), Winterfutter rettet dasselbe Volk, Kauf erst im Frühling");  // ↳ Nachweis im Kernlauf mit der Zählweise des Spiels.
     }  // ↳ Ende von Winter
 
     // Abgabe und Rückbau: Das Volk geht ohne Erlös an den Imkerverein, die leere Beute lässt sich abbauen, und ein

@@ -665,11 +665,11 @@ Was im Automaten, im Tank und in der Einstreu liegt, geht beim Abbau des Stalls 
 > 1. Wähle **K → Bienenstand · 58,00 €**, setze den Stand auf ein freies Feld und bestätige mit **Platzieren**. Das Fenster des Bienenstands öffnet sich.
 > 2. Wähle **Volk einsetzen · 120,00 €**. Deine Figur geht zum Stand und bezahlt erst dort. Ein Ableger bringt 8.000 Bienen und 4 kg Futter mit und wächst bis zum Sommer zu einem starken Volk. Im Winter gibt es keine Ableger.
 > 3. Klicke den Stand an oder wähle im Rechtsklickmenü **Bienen versorgen**. Die Balken zeigen Bienen, Futtervorrat und Honigraum. Ab 1 kg im Honigraum kannst du ernten.
-> 4. Wähle vor der Ernte **Durchsehen**. Danach bekommt der Honig drei Tage lang die Güte Premium. **Honig ernten** füllt ihn in Gläser zu 250 g, jedes Sturzglas kostet 0,65 €. Du nimmst so viele Gläser mit, wie du tragen kannst. Aus dem Wachs der Ernten entstehen nach und nach Wachsplatten.
+> 4. Wähle vor der Ernte **Durchsehen**. Am selben Tag und an den drei folgenden Tagen bekommt der Honig die Güte Premium. **Honig ernten** füllt ihn in Gläser zu 250 g, jedes Sturzglas kostet 0,65 €. Du nimmst so viele Gläser mit, wie du tragen kannst. Aus dem Wachs der Ernten entstehen nach und nach Wachsplatten.
 >
-> **Woher kommt der Honig?** · Alle Völker teilen sich die Tracht des Tals. Blühende Wiesen, Beete ab halber Kulturzeit und die Obstblüte im Frühling bringen mehr. Bei Regen fliegen keine Bienen. Starke Völker bestäuben auch deine blühenden Beete, zusammen mit den [Wildbienen](#wie-helfe-ich-den-wildbienen) höchstens neun Punkte.
+> **Woher kommt der Honig?** · Alle Völker teilen sich die Tracht des Tals. Blühende Wiesen, Beete ab halber Kulturzeit und die Obstblüte im Frühling bringen mehr. Bei Regen fliegen keine Bienen. Völker ab 8.000 Bienen bestäuben auch deine blühenden Beete, zusammen mit den [Wildbienen](#wie-helfe-ich-den-wildbienen) höchstens neun Punkte.
 >
-> **Wie kommt das Volk durch den Winter?** · Im Herbst braucht das Volk etwa 14 kg Vorrat im Brutraum. Wähle nach der letzten Ernte **Füttern**: 3 kg Zuckerlösung für 4,50 €. Reicht der Vorrat nicht, färbt sich seine Zeile in der Hofübersicht. In der dritten Hungernacht in Folge stirbt das Volk.
+> **Wie kommt das Volk durch den Winter?** · Im Herbst braucht das Volk etwa 14 kg Vorrat im Brutraum. Wähle nach der letzten Ernte **Füttern**: 3 kg Zuckerlösung für 4,50 €. Reicht der Vorrat nicht, warnt das Tagesbuch und die Zeile des Stands in der Hofübersicht färbt sich. In der dritten Hungernacht in Folge stirbt das Volk.
 >
 > **Was mache ich mit Honig und Wachs?** · Beides hält 112 Tage. Verkaufe es über **M** oder an Abnehmer wie das Café. Bei der [Dorfschau](#dorfschau-und-schausiegel) zählen Honig und Wachs zur Klasse **Stall, Teich und Bienen**. Kerzen aus eigenem Wachs folgen später.
 >
