@@ -161,8 +161,9 @@ public sealed partial class Game  // ↳ Definiert die Klasse Game
         return BookSale(k,q,n,Value(k,q,n));  // ↳ Liefert BookSale(k,q,n,Value(k,q,n))
     }  // ↳ Ende von Sell
     // Check the entire handover before splitting it across stock rows or bonus accounts.
-    internal bool CanCreditSale(decimal value, int units) =>  // ↳ CanCreditSale liefert units > 0 && value > 0 && Euro.Valid(value…
-        units > 0 && value > 0 && Euro.Valid(value) && Euro.Valid(S.Money + value) &&  // ↳ Verknüpft die Teilausdrücke mit &&
+    internal bool CanCreditSale(decimal value,int units)=>CanCreditSale(value,units,S.Money);  // ↳ Im echten Verkauf zählt die aktuelle Kasse.
+    internal bool CanCreditSale(decimal value,int units,decimal cash)=>  // ↳ Die Abendvorschau berücksichtigt den vorher bezahlten Kühlstrom ohne Buchung.
+        units>0&&value>0&&Euro.Valid(value)&&Euro.Valid(cash+value)&&  // ↳ Vorschau und Buchung haben dieselbe Centgrenze.
         Euro.Valid(S.Stats["revenue"] + value) && Euro.Valid(S.Stats["sold"] + units) &&  // ↳ Ruft Euro.Valid auf
         Euro.Valid(S.Log.Gain + value);  // ↳ Ruft Euro.Valid mit S.Log.Gain + value auf
 

@@ -38,6 +38,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende der Wahl zwischen erweiterter und kompakter Objektkarte.
     bool PlaceReading(Site place,float height,int cardHeight){  // ↳ Prüft Bildschirmrand und belegte Fläche für die gesamte Karte.
         int part=CurrentPiece(place);  // ↳ Folgt dem aktuell ausgewählten Möbel.
+        if(part>=0&&place.ChairColours.InStore(part))return false;  // ↳ Ein Lagerstück hat keine Position in der Spielwelt.
         var location=part>=0?V.FurnitureLocation(place,part):place;  // ↳ Die Karte folgt dem Gegenstand, während das Kennzeichen am Tisch gespeichert bleibt.
         var anchor=part>=0?WorldView.PieceCentre(location,part):WorldView.Locate(place);  // ↳ Beachtet den versetzten Stuhl auf gedrehten Terrassen.
         var point=View.OnGround(anchor)+Vector3.Up*(height+(place.Raised?Architecture.FieldLift:0));  // ↳ Hebt die Beschriftung über den Standort.
@@ -78,7 +79,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende von BeginReading
     void ObjectReading(){  // ↳ Definiert die Aktion ObjectReading
         ReadingMark=null;ReadingSite=null;  // ↳ Ein ausgeblendetes oder anderes Objekt meldet keine frühere Markierung.
-        if(MarkPart!=null)return;  // ↳ Vermeidet einen zweiten Bearbeitungszugang während eines offenen Namensentwurfs.
+        if(MarkPart!=null||CupDraft!=null||VaseDraft!=null)return;  // ↳ Beim Stellen auf der Tischplatte keine Zielpunkte durch die schwebende Karte verdecken.
         if(Designing)return;  // ↳ Hält die Gestaltungsansicht frei von überlagerten Hinweisen.
         if(App.Drawing||App.Tool is not ("look" or "water")||App.Panel is not ("" or "info" or "waterplan")  // ↳ Beendet den Aufruf, falls App.Drawing||App.Tool is not ("look" or…
             ||App.Overlay!=""||flyout!=""||View.Distance>=34)return;  // ↳ Ergänzt die Bedingung App.Drawing||App.Tool is not ("look" or…

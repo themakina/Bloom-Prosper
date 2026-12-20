@@ -5,11 +5,13 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 // No projections are saved, no new accounting entries are created.
 public sealed record ClosingItem(int Lot,int Site,string Kind,int Units,int Saved)  // ↳ Definiert den Datensatz ClosingItem
 {  // ↳ Beginn von ClosingItem
-    public int Loss=>Units-Saved;  // ↳ Loss liefert Units-Saved
+    public int Pickup{get;init;}  // ↳ Am letzten haltbaren Abend aus dieser Charge abgeholte Vertragsware.
+    public int Loss=>Units-Saved-Pickup;  // ↳ Kühlung und Hausabholung schützen getrennte Stücke.
 }  // ↳ Ende von ClosingItem
 public sealed record NightReview(ClosingItem[] Items,int Recovered,decimal Cost,decimal Demand,decimal Sun,int Denied)  // ↳ Definiert den Datensatz NightReview
 {  // ↳ Beginn von NightReview
-    public int Saved=>Items.Sum(x=>x.Saved);  // ↳ Saved liefert die Summe für Items
+    public int Saved=>Items.Sum(x=>x.Saved);  // ↳ Nur die tatsächliche Verlängerung im Kühlraum zählt als Kühlung.
+    public int Pickup=>Items.Sum(x=>x.Pickup);  // ↳ Nur der fällige Bestand erscheint in dieser Aufstellung.
     public int Loss=>Items.Sum(x=>x.Loss);  // ↳ Loss liefert die Summe für Items
 }  // ↳ Ende von NightReview
 public sealed record CashDay(int Day,decimal Gain,decimal Cost,decimal Closing)  // ↳ Definiert den Datensatz CashDay
@@ -39,10 +41,16 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     public NightReview ForecastNight(){  // ↳ Definiert ForecastNight mit Rückgabetyp NightReview
         var plan=CoolingPlan();  // ↳ Initialisiert plan mit CoolingPlan()
         var enabled=plan.Where(x=>x.Enabled).ToDictionary(x=>x.Site);  // ↳ Initialisiert enabled mit plan.Where(x=>x.Enabled).ToDictionary(x=>x…
-        List<ClosingItem> items=[];  // ↳ Initialisiert items mit []
+        decimal cooling=enabled.Values.Sum(p=>p.Cost);  // ↳ Die Hausabholung folgt am Abend auf den Kühlstrom.
+        Dictionary<int,int>? pickups=null;  // ↳ Kein zusätzlicher Chargenspeicher an Tagen ohne fällige Lieferung.
+        if(Deal is {} d&&d.Next==F.Day&&DealIntact){  // ↳ Die Terminprüfung lässt höchstens eine Abholung je Abend zu.
+            var sale=PickupAtDusk(d,F.Money-cooling);  // ↳ Preisgrenze, Teilmenge und Verkaufsreservierungen wie im Abschluss.
+            if(sale.Fits)pickups=sale.Ids.GroupBy(id=>id).ToDictionary(g=>g.Key,g=>g.Count());  // ↳ Nur buchbare Stücke entfallen beim Verderb.
+        }  // ↳ Die Bestände und der Vertrag bleiben unverändert.
+        List<ClosingItem> items=[];  // ↳ Fristen aller Lagerorte gemeinsam ausweisen.
         foreach(var l in S.Lots.Where(x=>x.Until<=F.Day)){  // ↳ Verarbeitet jedes l aus S.Lots.Where(x=>x.Until<=F.Day)
             int saved=enabled.ContainsKey(l.Store)&&Chillable(l)&&AdvanceCredit(l,Cold(l.Store)!.Mode)/3>DayGain(l)?InRoom(l):0;  // ↳ Initialisiert saved mit je nach enabled.ContainsKey(l… entweder InRoom(l) oder 0
-            items.Add(new(l.Id,l.Store,l.K,l.N,saved));  // ↳ Ergänzt new(l.Id,l.Store,l.K,l.N,saved) in items
+            items.Add(new(l.Id,l.Store,l.K,l.N,saved){Pickup=pickups?.GetValueOrDefault(l.Id)??0});  // ↳ Auch der Rest einer teilweise gelieferten Charge bleibt sichtbar.
         }  // ↳ Ende von Schleife über S.Lots.Where(x=>x.Until<=F…
         foreach(var flock in S.Flocks){  // ↳ Verarbeitet jedes flock aus S.Flocks
             int n=flock.Eggs.Count(e=>e.Day+ShelfLife("egg")<=F.Day+1);  // ↳ Initialisiert n mit flock.Eggs.Count(e=>e.Day+ShelfLife("egg"…
@@ -54,7 +62,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 items.Add(new(0,w.Id,group.Key,group.Count(),0));  // ↳ Ergänzt new(0,w.Id,group.Key,group.Count… in items
         }  // ↳ Ende von Schleife über S.Workshops
         return new(items.OrderByDescending(i=>i.Loss).ThenBy(i=>i.Site).ThenBy(i=>i.Lot).ToArray(),  // ↳ Liefert eine neue Instanz mit (items.OrderByDescending(i=>i.Loss).ThenBy…
-            GatherWaste()?.Sum(x=>x.N)??0,enabled.Values.Sum(p=>p.Cost),enabled.Values.Sum(p=>p.Load),  // ↳ Übergibt GatherWaste()?.Sum(x=>x.N)??0
+            GatherWaste(pickups)?.Sum(x=>x.N)??0,cooling,enabled.Values.Sum(p=>p.Load),  // ↳ Nach der Vertragslieferung nur verbleibende Reststoffe einplanen.
             enabled.Values.Sum(p=>p.Sun+p.Discharge),plan.Count(p=>!p.Enabled&&p.Eligible>0&&Cold(p.Site)!.Mode>0));  // ↳ Der Abendbericht umfasst den Direktverbrauch und die tatsächlich nutzbare Reserve.
     }  // ↳ Ende von ForecastNight
 

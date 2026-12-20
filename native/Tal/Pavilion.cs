@@ -48,7 +48,7 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
                 if(Math.Abs(z)>.9f*d)break;  // ↳ Verlässt den aktuellen Fall oder die Schleife, falls Math.Abs(z)>.9f*d
                 for(int slat=-2;slat<=2;slat++)Box(x,.19f,z+slat*.141f,.541f,.048f,.112f,Vary(timber));  // ↳ Wiederholt den Schritt, solange slat<=2
                 for(int j=-1;j<=1;j+=2)Box(x+.19f*j,.149f,z,.074f,.049f,.684f,oak);  // ↳ Wiederholt den Schritt, solange j<=1
-                int count=Math.Min(8,part.Staged);  // ↳ Initialisiert count mit den kleineren Wert aus (8,part.Staged)
+                int count=part.Staged;  // ↳ Auch beim großen Lager jede tatsächlich gelieferte Einheit auf die Palette legen.
                 for(int k=0;k<count;k++){  // ↳ Wiederholt den Schritt, solange k<count
                     float y=.255f+k/2*.091f;  // ↳ Initialisiert y mit .255f+k/2*.091f
                     float at=x+(k%2-.5f)*.249f;  // ↳ Initialisiert at mit x+(k%2-.5f)*.249f

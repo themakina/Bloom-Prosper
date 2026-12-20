@@ -162,6 +162,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             for(int i=0;i<rows.Count;i++)if(rows[i].InnLine==origin){chroniclePage=i/ChronicleRows;break;}  // ↳ Ohne Treffer bleibt die erste gültige Seite sichtbar.
         }  // ↳ Ende der Rückkehr.
     }  // ↳ Ende von ChronicleSection
+    internal string ChronicleSelection {get;private set;}="";  // ↳ Die Bedienprobe vergleicht die sichtbare Auslese mit der tatsächlichen Saatgewinnung.
     void ChronicleWindow(){  // ↳ Definiert die Aktion ChronicleWindow
         var fame=V.Standing();  // ↳ Initialisiert fame mit V.Standing()
         var book=V.Annals;  // ↳ Initialisiert book mit V.Annals
@@ -185,10 +186,12 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         void Row(int y,string label,string value){  // ↳ Definiert die lokale Funktion Row
             T(label,178,y,190,17,Sub);T(value,341,y,139,17,Milk,false,false,true);  // ↳ Ruft T auf
         }  // ↳ Ende von Row
-        Row(402,"Auszeichnungen",$"{fame.Honours} von {fame.Total}");  // ↳ Ruft Row auf
-        Row(432,"Abgeschlossene Jahre",book.Years.Count.ToString());  // ↳ Ruft Row auf
-        Row(462,"Stammkunden",$"{V.Buyers.Count(a=>V.PatronOf(a.Id)?.Tier(F.Day)>=2)} von {V.Buyers.Count()}");  // ↳ Ruft Row auf
-        Row(492,"Medaillen der Dorfschau",V.ShowMedals().Medals.ToString());  // ↳ Ruft Row auf
+        ChronicleSelection=$"1 von {Genome.PoolAt(fame.Rank)}";  // ↳ Dieselbe Rangstaffel wie in der Saatgutbank, direkt aus dem angezeigten Ansehen.
+        Row(392,"Zuchtauslese",ChronicleSelection);  // ↳ Nur bei aktiver Auslese bleibt der beste Nachkomme im Saatgut.
+        Row(418,"Auszeichnungen",$"{fame.Honours} von {fame.Total}");  // ↳ Ruft Row auf
+        Row(444,"Volle Jahre",book.Years.Count.ToString());  // ↳ Ruft Row auf
+        Row(470,"Stammkunden",$"{V.Buyers.Count(a=>V.PatronOf(a.Id)?.Tier(F.Day)>=2)} von {V.Buyers.Count()}");  // ↳ Ruft Row auf
+        Row(496,"Medaillen",V.ShowMedals().Medals.ToString());  // ↳ Ruft Row auf
         Row(522,"Chronik seit",$"Tag {book.Since}");  // ↳ Ruft Row auf
         T("NÄCHSTES ZIEL",178,562,302,15,Ochre);  // ↳ Zeichnet den Text „NÄCHSTES ZIEL“
         if(tracks.Where(t=>t.Next!=null).MaxBy(t=>t.Progress) is {Next:{} next} goal){  // ↳ Führt den Zweig aus, wenn tracks.Where(t=>t.Next!=null).MaxBy(t=>t…

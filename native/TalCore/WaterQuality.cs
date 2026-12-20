@@ -77,6 +77,27 @@ public sealed record WaterRecipe(decimal Well,decimal Barrel,bool Filter){  // �
         Well+Barrel is >0 and <=12&&Well%.1m==0&&Barrel%.1m==0&&(!Filter||Well>0);  // ↳ Verknüpft die Teilausdrücke mit +
 }  // ↳ Ende von WaterRecipe
 
+public sealed record FilterPower([property:JsonRequired] int Site,[property:JsonRequired] int KeepWh,[property:JsonRequired] decimal Well,  // ↳ Für genau eine Aufbereitung gelten Schuppen, Nachtreserve und Menge in der Kanne.
+    [property:JsonRequired] decimal Charge,[property:JsonRequired] bool Held){  // ↳ Die Zusage enthält den angezeigten Speicherstand und seine Freigabe.
+    [JsonIgnore] public WaterRecipe Recipe=>new(Well,0,true);  // ↳ Der unveränderte Diensttarif gilt als Vergleich.
+    [JsonIgnore] public bool Valid=>Site>0&&KeepWh>=0&&KeepWh%10==0&&KeepWh<=Valley.Cooler.Capacity*1000&&  // ↳ Die Reserve in ganzen Speicherschritten vorgeben.
+        Charge>=0&&Charge<=Valley.Cooler.Capacity&&Charge%.01m==0&&Recipe.Valid;  // ↳ Nur mögliche Angebote mit regulärer Filtermenge laden.
+    [JsonIgnore] public decimal Battery=>Held?0:Math.Min(Math.Max(0,Charge-KeepWh/1000m),decimal.Floor(Recipe.Energy*100)/100);  // ↳ Nur volle 10 Wh aus der bereits gespeicherten Ladung nehmen.
+    [JsonIgnore] public decimal Grid=>Recipe.Energy-Battery;  // ↳ Auch Bruchteile unterhalb eines Speicherschritts benötigen Netzstrom.
+    [JsonIgnore] public decimal GridCost=>Bloom.Euro.Round(Grid*Valley.Cooler.Tariff);  // ↳ Auf den tatsächlichen Restbezug einmal den Netzpreis anwenden.
+    [JsonIgnore] public decimal Saving=>decimal.Floor(Battery*Valley.Cooler.Tariff*100)/100;  // ↳ Nur vollständig durch Eigenstrom gedeckte Cent erstatten.
+    [JsonIgnore] public decimal Discount=>GridCost+Saving;  // ↳ Der Dienst zieht den übernommenen Netzanteil und das Eigenstromguthaben vom Pauschalpreis ab.
+    [JsonIgnore] public decimal Service=>Recipe.Price-Discount;  // ↳ Die Arbeit am Brunnen bleibt eine bezahlte Leistung.
+    [JsonIgnore] public decimal Total=>Service+GridCost;  // ↳ Einmalige Gesamtbuchung mit dem tatsächlich benötigten Reststrom.
+}  // ↳ Ohne ausdrückliche Anschlusswahl gilt weiterhin der volle Pauschalpreis.
+public sealed record FilterMeter([property:JsonRequired] decimal Litres,[property:JsonRequired] decimal Battery,  // ↳ Nur auf dem Hof versorgte Aufbereitungen seit Beginn der Bilanz zählen.
+    [property:JsonRequired] decimal GridCost,[property:JsonRequired] decimal Saved){  // ↳ Beträge gehören bereits zu den Wasserbuchungen.
+    [JsonIgnore] public decimal Energy=>new WaterRecipe(Litres,0,true).Energy;  // ↳ Die Energie je Eingangsliter ist auch für die Summe linear.
+    [JsonIgnore] public decimal Grid=>Energy-Battery;  // ↳ Der Netzanteil ergibt sich aus der Energiebilanz.
+    internal bool Valid(decimal rejected,decimal paid)=>Litres>0&&Litres<=rejected&&Litres%.1m==0&&  // ↳ Die produzierte Reinwassermenge entspricht dem Konzentrat.
+        Battery>=0&&Battery<=Energy&&Battery%.01m==0&&Bloom.Euro.Valid(GridCost)&&GridCost<=paid&&  // ↳ Keine Entnahme ohne passenden Verbrauch oder mehrfach gezahlte Gebühr zulassen.
+        GridCost<=2*Grid*Valley.Cooler.Tariff&&Bloom.Euro.Valid(Saved)&&Saved<=Battery*Valley.Cooler.Tariff;  // ↳ Gerundete Cent kosten höchstens das Doppelte des exakten Restpreises.
+}  // ↳ Stromkosten der Kühlräume bleiben getrennt.
 public sealed class WaterLedger  // ↳ Definiert die Klasse WaterLedger
 {  // ↳ Beginn von WaterLedger
     // One mineral balance for the whole farm, with a sparse root-zone reservoir per used bed.
@@ -90,6 +111,7 @@ public sealed class WaterLedger  // ↳ Definiert die Klasse WaterLedger
     public decimal Out;  // ↳ Legt Out vom Typ decimal an
     // Cash is paid once, on collection. Unrounded cost shares follow mixed water
     // through the two vessels. A final withdrawal takes the entire residual.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public FilterMeter? Power;  // ↳ Alte Wasserbücher enthalten keine selbst versorgten Aufträge.
     public decimal TreatmentPaid,CanCost,TankCost;  // ↳ Legt TreatmentPaid, CanCost, TankCost vom Typ decimal an
     [JsonIgnore] public decimal AppliedCost=>TreatmentPaid-CanCost-TankCost;  // ↳ AppliedCost liefert TreatmentPaid-CanCost-TankCost
     static decimal Share(ref decimal amount,decimal litres,decimal available){  // ↳ Definiert Share mit Rückgabetyp decimal
@@ -109,6 +131,7 @@ public sealed class WaterLedger  // ↳ Definiert die Klasse WaterLedger
     public bool Valid(Irrigation w,int day,uint seed){  // ↳ Definiert Valid mit Rückgabetyp bool
         if(Seed!=seed||Since<1||Since>day||InitialTotal<0||InitialTotal>w.Total||InitialLegacy is <0 or >72||  // ↳ Liefert false, falls Seed!=seed||Since<1||Since>day||InitialT…
            Withdrawn<0||Caught<0||Rejected<0||Withdrawn>72m*(day-Since+1)||Caught>24m*(day-Since)||  // ↳ Verknüpft die Teilausdrücke mit <
+           Power!=null&&!Power.Valid(Rejected,TreatmentPaid)||  // ↳ Keine Strombelege ohne entsprechende Wassermenge laden.
            !Bloom.Euro.Valid(TreatmentPaid)||TreatmentPaid>Rejected*2.7m||TreatmentPaid<Rejected*.1m||  // ↳ Ergänzt die Bedingung Seed!=seed||Since<1||Since>day||InitialTot…
            CanCost<0||TankCost<0||CanCost>Can.Litres*2.7m||TankCost>Tank.Litres*2.7m||AppliedCost<0||  // ↳ Verknüpft die Teilausdrücke mit <
            Rejected*2>Withdrawn||Out<0||!Can.Valid||!Tank.Valid||!Used.Valid||  // ↳ Verknüpft die Teilausdrücke mit >
@@ -126,10 +149,12 @@ public sealed class WaterLedger  // ↳ Definiert die Klasse WaterLedger
     }  // ↳ Ende von Valid
 
     internal void Collect(decimal rain){Caught+=rain;Tank+=new Blend(Rain:rain);}  // ↳ Definiert die Aktion Collect
-    internal void Fill(decimal litres,bool filter=false){  // ↳ Definiert die Aktion Fill
+    internal void Fill(decimal litres,bool filter=false,FilterPower? supply=null){  // ↳ Erst vor Ort gehen Kosten und Strom mit der neuen Mischung ins Wasserbuch ein.
         Withdrawn+=filter?2*litres:litres;  // ↳ Ergänzt Withdrawn um filter?2*litres:litres
         if(filter){  // ↳ Führt den Zweig aus, wenn filter
-            decimal price=new WaterRecipe(litres,0,true).Price;  // ↳ Initialisiert price mit new WaterRecipe(litres,0,true).Price
+            decimal price=supply?.Total??new WaterRecipe(litres,0,true).Price;  // ↳ Die Kanne erhält den tatsächlich bezahlten Anteil.
+            if(supply!=null)Power=new((Power?.Litres??0)+litres,(Power?.Battery??0)+supply.Battery,  // ↳ Die dienstliche Pauschale löst keine Buchung am Hofzähler aus.
+                (Power?.GridCost??0)+supply.GridCost,(Power?.Saved??0)+supply.Saving);  // ↳ Erfassung zur Kontrolle ohne erneute Zahlung.
             TreatmentPaid+=price;CanCost+=price;  // ↳ Ergänzt TreatmentPaid um price
             Rejected+=litres;Can+=new Blend(Pure:litres);  // ↳ Ergänzt Rejected um litres
         }  // ↳ Ende von Bedingung filter

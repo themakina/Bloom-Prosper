@@ -226,6 +226,7 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um Lüftung und Scha
     Result GlassOrder(int site,string part,int units)  // ↳ Stellt den Auftrag wie beim Schalten einer Leuchte ein.
     {  // ↳ Beginn von GlassOrder
         if(By(site) is not {} b||!OwnGlass(b))return No("Kein eigenes Gewächshaus.");  // ↳ Nur das eigene Gewächshaus.
+        if(StaffClaim("switch_site",b,Player.Jobs) is {} held)return No(held);  // ↳ Pflege und Handgriffe am selben Gewächshaus teilen sich das Arbeitsziel.
         if((GlassConflict(b,part,units)??GlassMoney(part)) is {} why)return No(why);  // ↳ Nennt den Sperrgrund.
         if(Player.Jobs.Count!=0||Player.Dispatch!=null||Trip?.Actor==0)return No("Erst die aktuelle Tätigkeit beenden.");  // ↳ Wie beim Schaltauftrag.
         var approaches=b.Entrance?new HashSet<Cell>{b.Door}:  // ↳ Zugang über die Tür.

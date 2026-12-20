@@ -11,6 +11,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     internal const int RulesTab=9;  // ↳ Initialisiert RulesTab mit 9
     string ruleTrigger="dry";  // ↳ Initialisiert ruleTrigger mit "dry"
     string? ruleMode;  // ↳ Legt ruleMode vom Typ string? an
+    string ruleRankId="";  // ↳ Die Auswahl der Betriebsregel bleibt beim Einstellen ihrer Stufe erhalten.
     int ruleLimit=35,ruleDaily=1,ruleBudget=10,rulePane;  // ↳ Legt ruleLimit, ruleDaily, ruleBudget, rulePane vom Typ int an
     // Offene Vorschläge stehen beim Öffnen vorn.
     internal void OpenRules(){rulePane=OpenOffers()>0?1:0;OpenReview(RulesTab);}  // ↳ Definiert die Aktion OpenRules
@@ -53,6 +54,30 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         _=>"Meldet, sobald mindestens so viele Beete erntereif sind."  // ↳ Für _ gilt "Meldet, sobald mindestens so viele Beete…
     };  // ↳ Ende von RuleNote
 
+    void RuleRanks(FarmRule? rule){  // ↳ Den Vorrang für die nächste volle Stunde festlegen.
+        if(rule==null){Hint("Lege zuerst eine Regel an. Wähle danach links unter Vorrang ihren Auslöser.",870,280,466,Fade,17,24);return;}  // ↳ Ohne Regel bleibt der Weg zum Anlegen offen.
+        T("STUFE DER REGEL",870,269,466,14,Green);  // ↳ Die Auswahl gilt nur für eine einzelne Regel.
+        Hint(Valley.RuleTitle(rule),870,298,466,Ink,19,25);  // ↳ Den Auslöser neben der Stufenwahl zeigen.
+        for(int rank=1;rank<=6;rank++){  // ↳ Die vom Personal bekannten Stufen in derselben Reihenfolge zeigen.
+            int value=rank;string label=Valley.RankNames[rank];  // ↳ Für jedes Feld die richtige Stufe festhalten.
+            ChoiceButton(870+236*((rank-1)%2),357+54*((rank-1)/2),228,46,label,()=>App.Act(V.SetRuleRank(rule.Id,value),true),  // ↳ Die Änderung löst weder Prüfung noch Zahlung aus.
+                rule.Priority==rank,size:16,control:"Regelstufe "+label,advice:"Gilt ab der nächsten Prüfung zur vollen Stunde.");  // ↳ Der ausgewählte Wert ist direkt am Knopf zu sehen.
+        }  // ↳ Ende des Stufenrasters.
+        if(rule.Trigger=="dry"){  // ↳ Die Tagesgrenze am Ort der bestehenden Regel einstellen.
+            var used=Measures.Show(V.S.Water.Daily,Unit.Litre);  // ↳ Alle tatsächlich entnommenen Liter des Tages zählen.
+            string balance=rule.WaterCap is int cap?$" · noch {Measures.Show(Math.Max(0,cap-V.S.Water.Daily),Unit.Litre)}":" · ohne Grenze";  // ↳ Ein überschrittenes Limit lässt keine negative Menge zu.
+            T($"Hofverbrauch heute · {used}{balance}",870,541,466,17,Ink);  // ↳ Die Anzeige bezeichnet den gesamten Hof und kein eigenes Konto.
+            int index=0;foreach(int litres in new[]{0,5,10,20,40,80}){  // ↳ Die übliche Spanne bis zu mehreren Kannen mit einer Freigabe ohne Grenze.
+                int? limit=litres==0?null:litres;string label=limit==null?"Frei":$"{litres} l";  // ↳ Frei bedeutet dasselbe wie bei früheren Höfen.
+                ChoiceButton(870+index++*78,558,73,42,label,()=>App.Act(V.SetRuleWaterCap(rule.Id,limit),true),rule.WaterCap==limit,size:15,control:"Hoflimit "+label,  // ↳ Die Wahl gilt nur für diese Feuchteregel.
+                    advice:"Ändert die tägliche Grenze dieser Regel und verwirft ihre offenen Vorschläge. Bereits erteilte Aufträge behalten ihre Grenze.");  // ↳ Kein sofortiger Auftrag beim Umstellen.
+            }  // ↳ Ende der freien Mengenwahl.
+            Hint("Für Vorschlag und Selbst zählt der ganze Hofverbrauch. Mit Grenze passt nur eine volle Gabe über der Wasserrücklage. Größere Gaben werden übersprungen. Du kannst von Hand weitergießen.",870,623,466,Fade,16,22);  // ↳ Auch ein kleiner Rest löst keine gekürzte Gabe aus.
+            return;  // ↳ Den Platz unterhalb der Stufen nur einmal nutzen.
+        }  // ↳ Andere Auslöser behalten die bisherige Hilfe.
+        Hint("Die Zahl links zeigt die Prüfreihenfolge. Bei gleicher Stufe gilt die Reihenfolge, in der du die Regeln angelegt hast. Ruhende Regeln setzen aus.",870,542,466,Fade,16,22);  // ↳ Die Nummer bezeichnet keinen garantierten Auftrag.
+        Hint("Auch Sofort wartet bis zur vollen Stunde. Offene Vorschläge und laufende Arbeiten bleiben bestehen. Kosten- und Tageslimits gelten weiter.",870,654,466,Fade,16,22);  // ↳ Die Stufe ändert keine Freigaben.
+    }  // ↳ Ende der Stufenwahl für Betriebsregeln.
     void RulesWindow()  // ↳ Definiert die Aktion RulesWindow
     {  // ↳ Beginn von RulesWindow
         Modal(233,65,1134,746,$"{S.Village}    /    Tag {F.Day}    /    {Euro.Show(F.Money)}","Betriebsregeln");  // ↳ Ruft Modal auf
@@ -61,12 +86,23 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
 
         // Eigene Regeln
         var rules=V.FarmRules;  // ↳ Initialisiert rules mit V.FarmRules
-        T("DEINE REGELN",263,196,520,14,Green);  // ↳ Zeichnet den Text „DEINE REGELN“
+        T(rulePane==3?"REGEL WÄHLEN":"DEINE REGELN",263,196,330,14,Green);  // ↳ Die linke Seite dient im Vorrangfenster der Auswahl.
+        ChoiceButton(644,175,171,39,"Vorrang",()=>{rulePane=rulePane==3?0:3;ruleRankId="";},rulePane==3,size:16,control:"Regeln Vorrang",  // ↳ Die Arbeitsweisen und deren bestehende Bedienung getrennt halten.
+            advice:"Lege fest, welche Betriebsregel zur vollen Stunde zuerst zum Zug kommt.");  // ↳ Der Wechsel allein führt keine Regel aus.
+        var order=rulePane==3?V.OrderedRules().ToList():null;  // ↳ Mit derselben Reihenfolge wie bei der stündlichen Prüfung rechnen.
+        if(order!=null&&!rules.Any(r=>r.Id==ruleRankId))ruleRankId=rules.FirstOrDefault()?.Id??"";  // ↳ Beim ersten Öffnen die erste vorhandene Regel zeigen.
         if(rules.Count==0)Hint("Noch keine Regel. Rechts legst du eine an. Eine Regel meldet sich in der Hofpost, sobald ihr Auslöser eintritt.",263,232,520,Fade,17,24);  // ↳ Ruft Hint auf, falls rules.Count==0
         for(int i=0;i<rules.Count;i++){  // ↳ Wiederholt den Schritt, solange i<rules.Count
             var rule=rules[i];  // ↳ Initialisiert rule mit rules[i]
             float y=220+i*44;  // ↳ Initialisiert y mit 220+i*44
             string id=rule.Id;bool on=rule.On;  // ↳ Initialisiert id mit rule.Id
+            if(order!=null){  // ↳ Die Schalter bleiben an ihrem Platz, auch wenn sich die Reihenfolge ändert.
+                ChoiceButton(263,y+2,350,40,Valley.RuleTitle(rule),()=>ruleRankId=id,ruleRankId==id,size:16,control:$"Vorrang Regel {id}",  // ↳ Anhand der festen Kennung und nicht anhand der Position auswählen.
+                    advice:$"{Valley.ModeName(rule.Mode)} · bis zu {rule.Daily} Mal täglich.");  // ↳ Die Arbeitsweise bleibt beim Stufenwechsel unverändert.
+                string place=on?$"{order.IndexOf(rule)+1}.":"Ruht";  // ↳ Ruhende Regeln belegen keinen Platz in der Reihenfolge.
+                T($"{place}   ·   {Valley.RankNames[rule.Priority]}",625,y+21,190,15,on?Ink:Fade);  // ↳ Prüfplatz und Stufe nebeneinander sichtbar machen.
+                continue;  // ↳ Keine überlagernden Änderungen an der Arbeitsweise anbieten.
+            }  // ↳ Ende einer Zeile der Regelreihenfolge.
             string title=$"{Valley.RuleTitle(rule)} · {rule.Daily}×"+(rule.Mode=="auto"&&RuleBook.Paid(rule.Trigger)?$" · bis {rule.Budget} €":"");  // ↳ Initialisiert title mit $"{Valley.RuleTitle(rule)} · {rule…
             T(title,263,y+21,290,17,on?Ink:Fade);  // ↳ Ruft T auf
             if(RuleBook.ActionOf(rule.Trigger)==null)T("Melden",561,y+21,106,15,Fade,true);  // ↳ Zeichnet den Text „Melden“, falls RuleBook.ActionOf(rule.Trigger)==null
@@ -89,6 +125,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         ChoiceButton(1186,186,150,40,"Verlauf",()=>rulePane=2,rulePane==2,size:16,control:"Regeln Verlauf");  // ↳ Ruft ChoiceButton auf
         if(rulePane==1)RuleOffersPane(open);  // ↳ Ruft RuleOffersPane mit open auf, falls rulePane==1
         else if(rulePane==2)RuleLogPane();  // ↳ Sonst gilt die Bedingung rulePane==2
+        else if(rulePane==3)RuleRanks(rules.FirstOrDefault(r=>r.Id==ruleRankId));  // ↳ Für den gewählten Auslöser die sechs Stufen einblenden.
         else NewRulePane(rules);  // ↳ Führt den Alternativzweig aus
         T("Regeln melden sich, schlagen ihre Handlung vor oder handeln selbst bis zum Kostenlimit, immer mit denselben Befehlen wie von Hand.",263,786,1074,15,Fade);  // ↳ Ruft T auf
     }  // ↳ Ende von RulesWindow

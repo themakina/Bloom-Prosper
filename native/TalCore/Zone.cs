@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;  // ↳ Ohne eigene Stufe bleibt der gespeicherte Aufbau älterer Zonen unverändert.
 using Bloom;  // ↳ Importiert Bloom
 using static Bloom.Result;  // ↳ Importiert Bloom.Result
 namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
@@ -6,10 +7,27 @@ public sealed class Zone  // ↳ Definiert die Klasse Zone
 {  // ↳ Beginn von Zone
     public int Id;  // ↳ Legt Id vom Typ int an
     public string Crop="radish";  // ↳ Initialisiert Crop mit "radish"
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)]public int Rank;  // ↳ Null folgt dem Arbeitsbereich des Hofes, eins bis sechs setzen eine eigene Stufe.
     public List<int> Beds=[];  // ↳ Initialisiert Beds mit []
 }  // ↳ Ende von Zone
 public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 {  // ↳ Beginn von Valley
+    public Result SetZoneRank(int id,int rank){  // ↳ Eine gespeicherte Zone priorisiert ausschließlich noch frei zu vergebende Arbeiten.
+        if(rank is <0 or >6)return No("Wähle die Hofstufe oder eine Stufe von 1 bis 6.");  // ↳ Ungültige Werte weder buchen noch speichern.
+        if(S.Zones.Find(z=>z.Id==id) is not {} zone)return No("Diese Zone besteht nicht mehr.");  // ↳ Die feste Kennung schützt vor veralteten Seiten.
+        if(zone.Rank==rank)return No("Diese Stufe ist schon eingestellt.");  // ↳ Ein zweiter Klick bleibt folgenlos.
+        zone.Rank=rank;Revision++;  // ↳ Die Aufgabenliste muss ihren Vorrang sofort neu ermitteln.
+        return Yes(rank==0?"Diese Zone folgt wieder dem Hof.":$"Zone {S.Zones.IndexOf(zone)+1} · {RankNames[rank]}. Begonnene Arbeiten laufen weiter.");  // ↳ Die Änderung löst noch keinen Auftrag aus.
+    }  // ↳ Ende der Stufenwahl je Zone.
+    Dictionary<int,(int Rank,int Index)>? ZoneRanks(){  // ↳ Bei mehreren Aufgaben je Beet werden die Zonen nur einmal durchlaufen.
+        Dictionary<int,(int Rank,int Index)>? result=null;  // ↳ Für unveränderte Höfe keine Tabelle anlegen.
+        for(int i=0;i<S.Zones.Count;i++){  // ↳ Die sichtbare Reihenfolge entspricht dem Zonenwerkzeug.
+            var zone=S.Zones[i];if(zone.Rank==0)continue;  // ↳ Die Hofvorgabe sticht keine ausdrücklich gewählte Stufe aus.
+            result??=[];  // ↳ Erst die erste eigene Stufe erfordert eine Zuordnung.
+            foreach(int bed in zone.Beds)if(!result.TryGetValue(bed,out var old)||old.Rank>zone.Rank)result[bed]=(zone.Rank,i+1);  // ↳ Bei Überlappung gewinnt die höchste Stufe und bei Gleichstand die erste Zone.
+        }  // ↳ Ende der Beetzuordnung.
+        return result;  // ↳ Ohne eigene Wahl gilt die alte Arbeitsfolge unverändert.
+    }  // ↳ Ende der Zonenauswahl.
     public Result Group(IEnumerable<int> chosen,int change=0,string crop="radish"){  // ↳ Definiert Group mit Rückgabetyp Result
         var ids=chosen.Distinct().Order().ToList();  // ↳ Initialisiert ids mit eine Liste aus chosen.Distinct().Order()
         if(ids.Count==0)return No("Ziehe über mindestens ein Beet.");  // ↳ Meldet die Ablehnung „Ziehe über mindestens ein Beet.“, falls ids.Count==0

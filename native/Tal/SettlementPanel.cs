@@ -129,25 +129,40 @@ public partial class Hud
             blocked:plannedHomes==s.Zoned?"Diese Grenze gilt bereits.":null,primary:true,size:16);  // ↳ Kein doppelter Auftrag.
     }  // ↳ Ende der Ortsentwicklung.
 
+    internal string QuarterHours {get;private set;}="";  // ↳ Die Bedienprobe prüft die tatsächlich angezeigte Aufbruchs- oder Rückkehrzeit.
+    void ShowWalker(int home,bool next){  // ↳ Springt zu einer jetzt unterwegs befindlichen Person ohne Auftrag an die Spielfigur.
+        var visitors=V.QuarterWalks();  // ↳ Prüft die Position beim Klick nach, auch wenn die Uhr inzwischen weiterlief.
+        var walker=next?visitors.FirstOrDefault(w=>w.Home>home):visitors.FirstOrDefault(w=>w.Home==home);  // ↳ Vorwärts gilt die Reihenfolge der Wohnplätze.
+        if(next&&walker.Name==null&&visitors.Count>0)walker=visitors[0];  // ↳ Hinter dem letzten Eintrag beginnt die Auswahl wieder vorn.
+        if(walker.Name==null){App.Tell("Dieser Spaziergang ist bereits beendet.");return;}  // ↳ Die Kamera bleibt stehen, falls das Ziel mittlerweile zu Hause ist.
+        shownNeighbour=walker.Home;  // ↳ Anschrift und Schaltfläche zum Haus gehören nun zur gezeigten Person.
+        View.Focus(new(walker.At.X,0,walker.At.Y),10);View.Pitch=.98f;  // ↳ Nutzt die tatsächliche Position auf der Straße oder im Markt.
+    }  // ↳ Eine bereits bezahlte oder reservierte Ware bleibt unberührt.
     void NeighbourPanel(){  // ↳ Menschen und Adressen bleiben auch nach einem Zuzug stabil.
         var homes=V.QuarterHomes();  // ↳ Keine unbewohnten Plätze in der Auswahlliste.
         shownNeighbour=Math.Clamp(shownNeighbour,0,homes.Count-1);var home=homes[shownNeighbour];  // ↳ Begrenzt die Auswahl auf den aktuellen Ort.
-        var person=V.QuarterWalks().FirstOrDefault(w=>w.Home==home.Index);  // ↳ Derselbe Tagesweg wie in der Welt.
+        var walkers=V.QuarterWalks();  // ↳ Zählt nur die gegenwärtig aktiven Ausflüge im Marktviertel.
+        var person=walkers.FirstOrDefault(w=>w.Home==home.Index);  // ↳ Die vier kaufenden Haushalte laufen getrennt vom Viertel.
         string personLine=$"{home.Name} · {shownNeighbour+1} von {homes.Count}";  // ↳ Teilt die verfügbare Breite mit der Position in der Bewohnerliste.
         T(personLine,Left,292,Span,20,Green);  // ↳ Nennt die gerade ausgewählte Person auch nach einem Namenswechsel.
         if(App.Testing)TownBoard=(S.Village,"","",personLine);  // ↳ Trennt die Besuchsansicht in der Probe von der Wachstumsanzeige.
-        T(home.Address.Street,Left,329,Span,18,Ink);  // ↳ Jede Bauparzelle besitzt eine eigene Adresse.
-        T(home.Address.Name,Left,362,Span,17,Ink);  // ↳ Hausform aus dem Ortsplan.
-        Hint(person.Name==null?"Zu Hause":person.Purpose,Left,401,Span,Green,17,21);  // ↳ Keine erfundenen Tätigkeiten oder Käufe.
+        T(home.Address.Street,Left,321,Span,17,Ink);  // ↳ Die Adresse bleibt auch während des Besuchs sichtbar.
+        T(home.Address.Name,Left,346,Span,16,Ink);  // ↳ Der Haustyp gehört zur gewählten Anschrift.
+        Hint(person.Name==null?"Zu Hause":person.Purpose,Left,375,Span,Green,16,19);  // ↳ Längere Regalnamen haben Platz für eine zweite Zeile.
+        QuarterHours=V.QuarterOuting(home.Index) is not {} trip?"Heute kein weiterer Bummel":  // ↳ Der Hinweis gilt nur für den laufenden Spieltag.
+            person.Name==null?$"Nächster Aufbruch gegen {Clock(trip.Start)} Uhr":$"Wieder zu Hause gegen {Clock(trip.End)} Uhr";  // ↳ Die angezeigte Minute ist keine zugesagte Ankunftssekunde.
+        T(QuarterHours,Left,422,Span,15,Fade);  // ↳ Im Schnee ist der längere Weg bis an die Haustür einbezogen.
         Button(Left,448,169,38,"Vorige Person",()=>shownNeighbour=(shownNeighbour+homes.Count-1)%homes.Count,size:16);  // ↳ Zirkuläre Navigation rückwärts.
         Button(Left+177,448,170,38,"Nächste Person",()=>shownNeighbour=(shownNeighbour+1)%homes.Count,size:16);  // ↳ Zirkuläre Navigation vorwärts.
         Button(Left,498,169,38,"Haus zeigen",()=>{  // ↳ Blick von der Straßenseite aus.
             View.Focus(WorldView.Locate(home.Site),14);View.Pitch=.62f;View.Yaw=-home.Site.Dir*Mathf.Pi*.5f+.24f;  // ↳ Gilt für alle vier Ortsdrehungen.
         },size:16);  // ↳ Kein Auftrag an die eigene Figur.
-        Button(Left+177,498,170,38,"Standort zeigen",()=>{  // ↳ Schnappschuss statt Eingriff in den Tagesablauf.
-            View.Focus(new(person.At.X,0,person.At.Y),10);View.Pitch=.98f;  // ↳ Blick auf die Person am gewählten Ort.
-        },blocked:person.Name==null?"Die Person ist zu Hause.":null,size:16);  // ↳ Nach Ende des Ausflugs zur Hausansicht führen.
-        Hint("Diese Nachbarn bummeln im Fachmarkt. Waren kaufen dort die vier Haushalte aus dem Ortskern.",Left,566,Span,Ink,16,21);  // ↳ Besuch und tatsächlichen Verkauf unterscheiden.
+        Button(Left+177,498,170,38,"Standort zeigen",()=>ShowWalker(home.Index,false),  // ↳ Springt weiterhin ausschließlich zur aktuell gewählten Person.
+            blocked:person.Name==null?"Die Person ist zu Hause.":null,size:16);  // ↳ Bei einem beendeten Ausflug bleibt die Hausansicht erreichbar.
+        Button(Left,547,Span,38,$"Bummel zeigen · {walkers.Count} unterwegs",()=>ShowWalker(home.Index,true),  // ↳ Überspringt freie Häuser und momentan daheim gebliebene Personen.
+            blocked:walkers.Count==0?"Im Viertel ist gerade niemand unterwegs.":null,size:16,control:"Bummel zeigen",  // ↳ Ohne Rundgang springt die Kamera nicht ins Leere.
+            advice:"Zeigt nacheinander alle Personen, die gerade zum Fachmarkt, durch die Regale oder nach Hause gehen.");  // ↳ Ein weiterer Klick springt zur nächsten aktiven Person.
+        Hint("Im Viertel wird gebummelt. Nur die vier Dorfhaushalte kaufen im Markt ein.",Left,605,Span,Ink,15,18);  // ↳ Besuch und bezahlte Ware sind getrennt.
         Button(Left,645,169,39,"Überblick",SeeQuarter,size:16);  // ↳ Zur gesamten Siedlung zurückkehren.
         Button(Left+177,645,170,39,"Fachmarkt zeigen",()=>View.ShelfView(V.Hall.Entrance),size:16,control:"Zum Fachmarkt",  // ↳ Dieselbe Kamerafunktion wie auf der Karte behält ihre bisherige Bedienkennung.
             advice:"Nur die Kamera springt zum Eingang. Deine Figur bleibt stehen.");  // ↳ Der Blickwechsel startet weder Weg noch Einkauf.

@@ -19,6 +19,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         else if(Valley.TreeFruitKey(key))OpenCatalog(key=="apple"?"sort.discovery":Valley.Library.Varieties.Values.First(c=>c.Orchard!.Fruit==key).Id);  // ↳ Sonst gilt die Bedingung Valley.TreeFruitKey(key)
         else OpenFreight(2);  // ↳ Führt den Alternativzweig aus
     }  // ↳ Ende von ShowIngredient
+    internal (string Pot,string Loss)? FunnelPreview {get;private set;}  // ↳ Beide sichtbaren Zeilen des aktuellen Ansatzes für die Bedienprobe.
     void RecipeWindow(Site kitchen){  // ↳ Definiert die Aktion RecipeWindow
         string key=checkedRecipe;  // ↳ Initialisiert key mit checkedRecipe
         int grade=checkedGrade;  // ↳ Initialisiert grade mit checkedGrade
@@ -71,7 +72,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 if(switchStove)App.Selected=other!.Id;  // ↳ Setzt App.Selected auf other!.Id, falls switchStove
                 else checkedRecipe="";  // ↳ Führt den Alternativzweig aus
             });  // ↳ Ende von anonyme Funktion
-        Row(380,state.Water>=Valley.PotWater,"Wasser",V.FunnelReady(key)?$"{Litres(state.Water)} verfügbar   /   {Litres(Valley.PotWater+Valley.RinseWater)} mit Spülen":$"{Litres(state.Water)} verfügbar   /   {Valley.PotWater} l nötig","Wasserbuch",()=>FromRecipe(()=>OpenWater()));  // ↳ BP-070.05: Mit Trichter kommt Spülwasser dazu, ohne genug Wasser füllt die Figur ohne Trichter ab.
+        bool fits=V.FunnelReady(key);  // ↳ Eigener Trichter und passendes Glas.
+        decimal water=Valley.BatchWater(fits,state.Water);  // ↳ Gleiche Wassergrenze wie im Kochplan und am Herd.
+        Row(380,state.Water>=Valley.PotWater,"Wasser",$"{Litres(state.Water)} verfügbar   /   {Litres(water)} "+(water>Valley.PotWater?"mit Spülen":"nötig"),"Wasserbuch",()=>FromRecipe(()=>OpenWater()));  // ↳ Nur tatsächlich erreichbares Spülwasser ansetzen.
         Row(455,state.Shortfall==0,"Kochkosten",state.Shortfall>0?$"Es fehlen {Euro.Show(state.Shortfall)}":$"{Euro.Show(g.Cost)} von {Euro.Show(F.Money)}",  // ↳ Ruft Row auf
             "Hofkasse",()=>FromRecipe(OpenFinance));  // ↳ Übergibt "Hofkasse"
         if(pack!=null){  // ↳ Führt den Zweig aus, wenn pack!=null
@@ -80,7 +83,17 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             T("Gebinde im Rezept enthalten",883,533,498,18,Ice,false,true);  // ↳ Zeichnet den Text „Gebinde im Rezept enthalten“
             T("Kein separates Glas aus dem Regal nötig.",883,563,505,16,Milk);  // ↳ Zeichnet den Text „Kein separates Glas aus dem Regal nötig.“
         }  // ↳ Ende von Alternativzweig
-        Hint(state.Block!=""?state.Block:V.FunnelReady(key)?$"Alles bereit. Der Einmachtrichter spart {Valley.FunnelGain(key)} ml für den Topfrest. Erst am Herd wird verbucht.":"Alles bereit. Erst am Herd werden Rohware, Wasser und Kochkosten verbucht.",883,616,514,Milk,18,24);  // ↳ Nennt den Gewinn des Trichters vor dem Ansatz.
+        FunnelPreview=null;  // ↳ Bei einer Sperre oder einem Wechsel auf Flaschen keinen alten Topfgewinn anzeigen.
+        if(state.Block==""&&water>Valley.PotWater){  // ↳ Das Rezept wird nur bei passendem Trichter und genügend Spülwasser damit abgefüllt.
+            var fill=Valley.RestYield(w,key,grade);  // ↳ Derselbe freie Platz wie bei der Abfüllung am Herd.
+            string pot=$"Topfrest {fill.Before} / {fill.Capacity} ml   ·   +{fill.Added} ml"+(fill.Added==0?" (voll)":" mit Trichter");  // ↳ Der Zusatz ist auf den verbleibenden Platz begrenzt.
+            string loss=$"{fill.Spilled} ml verschüttet"+(fill.Overflow>0?$"   ·   {fill.Overflow} ml zu viel für den Topf":"");  // ↳ Verluste am Glas und am Topf getrennt zeigen.
+            FunnelPreview=(pot,loss);  // ↳ Die Prüfung liest genau die Angaben, die auch am Bildschirm stehen.
+            T(pot,883,619,514,18,Ice,false,true);  // ↳ Eine feste Zeile für die Bilanz vor der Freigabe.
+            T(loss,883,650,514,17,Milk);  // ↳ Der Überhang bleibt auch bei großer Schrift oberhalb der Bestätigung.
+        }else{  // ↳ Ein Sperrgrund hat weiterhin Vorrang vor der Gewinnvorschau.
+            Hint(state.Block!=""?state.Block:fits?"Das Wasser reicht nur fürs Wasserbad. Ohne Spülwasser bleibt kein neuer Topfrest.":"Alles bereit. Erst am Herd werden Rohware, Wasser und Kochkosten verbucht.",883,616,514,Milk,18,24);  // ↳ Unveränderte Hinweise ohne Einsatz des Trichters.
+        }  // ↳ Ende der Abfüllvorschau.
         ConfirmButton(883,692,523,51,state.Block==""?"Ansetzen   ·   "+Euro.Show(g.Cost):"Ansatz noch nicht möglich",()=>{  // ↳ Ruft ConfirmButton auf
             if(App.Act(V.Prepare(kitchen.Id,key,grade)))App.Open("");  // ↳ Ruft App.Open mit "" auf, falls App.Act(V.Prepare(kitchen.Id,key,grade))
         },true,state.Block=="",true,19,"Rezept ansetzen",state.Block);  // ↳ Ende von anonyme Funktion

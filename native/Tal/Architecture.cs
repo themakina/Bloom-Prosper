@@ -11,7 +11,7 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
     // These are also the endpoints of the worker's stream in local coordinates.
     internal static readonly Vector3 WellLip=new(.183f,1.116f,.701f),  // ↳ Legt WellLip, TapLip, ReturnBowl vom Typ Vector3 an
         TapLip=new(.237f,1.116f,.701f),ReturnBowl=new(.237f,.402f,.676f);  // ↳ Ergänzt das Feld WellLip
-    internal const float GlassWidth=4.783f,GlassDepth=3.76f,GlassEave=2.112f,GlassRise=.939f;  // ↳ Legt GlassWidth, GlassDepth, GlassEave, GlassRise vom Typ float an
+    internal const float GlassWidth=4.783f,GlassDepth=(float)(2*Valley.GlassFront),GlassEave=2.112f,GlassRise=.939f;  // ↳ Legt GlassWidth, GlassDepth, GlassEave, GlassRise vom Typ float an
     // One instance per building, one draw surface per material. The stock belongs to
     // the simulation. A stall only displays the number of items that fit on its table.
     static readonly Dictionary<(string,int),ArrayMesh> cache = new();  // ↳ Initialisiert cache mit eine neue Instanz mit ()
@@ -48,6 +48,8 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
                 case "lamp" or "lantern": b.Lamp();break;  // ↳ Ergänzt die Deklaration von Fallunterscheidung für kind
                 case "border": b.Border(variation);break;  // ↳ Behandelt den Wert "border"
                 case "parasol": b.GardenParasol(ChairFinish.Original,0);break;  // ↳ Der gemeinsame Modellkatalog liefert Geometrie und Bodenkontakt des Sockels.
+                case "bistro": b.GardenTable(ChairFinish.Original);break;  // ↳ Die Platzvorschau ersetzt den Grundton durch die tatsächliche Ausführung.
+                case "planter": b.GardenPot(ChairFinish.Original,ChairFinish.Grass,0,variation);break;  // ↳ Vorschau eines einzeln greifbaren Pflanzkübels.
                 case "chair": b.GardenSeat(ChairFinish.Original,1);break;  // ↳ Liefert den freien Stuhl mit seinen vier echten Bodenkontakten für den Schatten.
                 case "terrace": b.Terrace(variation);break;  // ↳ Behandelt den Wert "terrace"
                 case "glass": b.Glasshouse();break;  // ↳ Behandelt den Wert "glass"
@@ -129,7 +131,7 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
     static Color Tone(Color c,float s)=>new(c.R*s,c.G*s,c.B*s);  // ↳ Tone liefert eine neue Instanz mit (c.R*s,c.G*s,c.B*s)
     sealed partial class Builder  // ↳ Definiert die Klasse Builder
     {  // ↳ Beginn von Builder
-        readonly Random rnd;  // ↳ Legt rnd vom Typ Random an
+        Random rnd;  // ↳ Legt rnd vom Typ Random an
         public Builder(int seed=7313){rnd=new(seed);}  // ↳ Initialisiert eine Instanz von Builder
         readonly Dictionary<Coat,Batch> surfaces=[];  // ↳ Initialisiert surfaces mit []
         Basis basis=Basis.Identity;  // ↳ Initialisiert basis mit Basis.Identity
@@ -600,10 +602,10 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
         }  // ↳ Ende von CottageDoor
         // Volumes stay inside the plot. The entrance faces +Z, aligned with the door cell.
         static readonly Color graphite=new("34444f"), aluminium=new("b6cad2"), concrete=new("c8c9c4");  // ↳ Legt graphite, aluminium, concrete vom Typ Color an
-        void Glazing(float x,float low,float width,float height,int lights,float offset=.06f)  // ↳ Definiert die Aktion Glazing
+        void Glazing(float x,float low,float width,float height,int lights,float offset=.06f,Color? trim=null)  // ↳ Definiert die Aktion Glazing
         {  // ↳ Beginn von Glazing
             float y=low+height*.5f;  // ↳ Initialisiert y mit low+height*.5f
-            Box(x,y,offset,width+.1f,height+.1f,.099f,graphite,Coat.Iron);  // ↳ Ruft Box auf
+            Box(x,y,offset,width+.1f,height+.1f,.099f,trim??graphite,Coat.Iron);  // ↳ Ruft Box auf
             var glass=new Color("3b5f6e");  // ↳ Initialisiert glass mit ein neues Objekt vom Typ Color
             float bay=width/lights;  // ↳ Initialisiert bay mit width/lights
             for(int i=0;i<lights;i++){  // ↳ Wiederholt den Schritt, solange i<lights

@@ -87,6 +87,7 @@ public static class HeatTests  // ↳ Definiert die Klasse HeatTests
         Check(w.Build("shed",new(4,3)).Ok,"Schuppen für die Kühlprobe");  // ↳ Prüft „Schuppen für die Kühlprobe“
         int id=w.At(new(4,3))!.Id;  // ↳ Initialisiert id mit w.At(new(4,3))!.Id
         Check(w.Install(id).Ok&&w.ConfigureCold(id,1,2000).Ok,"Kühlzelle für die Kühlprobe");  // ↳ Prüft „Kühlzelle für die Kühlprobe“
+        var due=Reload(w);  // ↳ Für die Lieferprobe das leere Kühlhaus vor dem getrennten Stromversuch laden.
         w.F.Bag["egg"][1]+=4;  // ↳ Ergänzt w.F.Bag["egg"][1] um 4
         w.S.Lots.Add(new(w.F.Next++,"egg",1,4,w.F.Day,w.F.Day+Valley.ShelfLife("egg")-1){Store=id});  // ↳ Ergänzt new(w.F.Next++,"egg",1,4,w.F.Day… in w.S.Lots
         int share=w.HeatCoolingShare;  // ↳ Initialisiert share mit w.HeatCoolingShare
@@ -97,6 +98,14 @@ public static class HeatTests  // ↳ Definiert die Klasse HeatTests
         Check(share==5*(today-25)&&hot.Enabled&&hot.Eligible==4&&wet.Load>0&&Math.Abs(hot.Load-wet.Load*(1+share/100m))<=.01m&&  // ↳ Prüft share==5*(today-25)&&hot…
             link.Figure==$"+{share} %"&&link.Level is >=1 and <=2&&link.Value.StartsWith($"Kühlung heute +{share} % Strom",StringComparison.Ordinal),  // ↳ Verknüpft die Teilausdrücke mit ==
             $"Kühlzuschlag {share} %: {hot.Load} statt {wet.Load} kWh · {link.Value} · Stufe {link.Level}");  // ↳ Übergibt $"Kühlzuschlag {share} %: {hot.Load} statt…
+        int charge=due.F.Next++;int expiry=due.F.Day+Valley.ShelfLife("radish")-1;  // ↳ Eine zusätzliche gekühlte Charge auf einer getrennten Kopie desselben heißen Tages.
+        due.F.Bag["radish"][1]++;due.S.Lots.Add(new(charge,"radish",1,1,due.F.Day,expiry){Store=id});  // ↳ Nur das neue Stück ist für den Liefervertrag geeignet.
+        int lead=expiry+1-due.F.Day;var draft=due.DealQuote("radish",new(1,7){Start=lead==Valley.DealLead?null:lead},quantity:1);  // ↳ Für den Termin fehlt ein Kühltag.
+        var quote=due.CoolingPlan().Single();var saved=ValleyStore.Encode(due);var preview=due.ColdForPickup(charge,expiry+1,null,draft);  // ↳ Den normalen Raumpreis mit Hitze verwenden.
+        Check(preview?.Wait is {Nights:3} wait&&wait.Heat==share&&share>0&&wait.RoomCost==3*quote.Cost&&saved.SequenceEqual(ValleyStore.Encode(due)),  // ↳ Die Hitze steckt schon im Strompreis und darf nur einmal wirken.
+            "Drei Nächte zum heutigen Kühlbedarf ohne zweiten Hitzezuschlag");  // ↳ Künftige Temperaturen sind nicht bekannt.
+        Check(due.Finish().Ok&&due.F.Reports[^1].Log.Expense.GetValueOrDefault("Kühlstrom")==quote.Cost,"Erste Nacht des heißen Liefervergleichs tatsächlich bezahlt");  // ↳ Den realen Strombeleg des Schuppens abgleichen.
+        Console.WriteLine($"OK KÜHLHITZE · {today} °C · {share} % Mehrbedarf · erste Nacht {Euro.Show(quote.Cost)} bezahlt · Drei-Nächte-Vergleich ohne zweiten Zuschlag");  // ↳ Separater Beleg der hitzebedingten Lieferalternative.
         decimal paid=w.Ledger.Paid;  // ↳ Initialisiert paid mit w.Ledger.Paid
         Check(w.Finish().Ok&&w.Ledger.Paid-paid==hot.Cost&&w.Ledger.Meter[^1].Usage==hot.Load,  // ↳ Prüft w.Finish().Ok&&w.Ledger…
             $"Abrechnung {w.Ledger.Paid-paid} statt {hot.Cost}, {w.Ledger.Meter[^1].Usage} statt {hot.Load} kWh");  // ↳ Übergibt $"Abrechnung {w.Ledger.Paid-paid} statt…

@@ -36,7 +36,7 @@ public partial class Hud  // ↳ Erweitert das Hofbuch um die tägliche Erntepla
     internal string CalendarSpace {get;private set;}="";  // ↳ Zeigt den unverbindlichen Platzvergleich am ausgewählten Tag.
     void HarvestCalendarWindow(){  // ↳ Zeigt Tagesmengen links und die einzelnen Beete der Auswahl rechts.
         Modal(233,65,1134,746,$"{S.Village}    /    Tag {F.Day}    /    {Euro.Show(F.Money)}","Ernteplan");  // ↳ Nennt Dorf, aktuellen Tag und verfügbare Hofkasse.
-        LinkButton(951,111,160,43,"Übersicht",()=>reviewTab=OverviewTab,control:"Ernteplan Übersicht");  // ↳ Führt zu den neun Bereichen der Betriebsübersicht zurück.
+        LinkButton(951,111,160,43,saleList==null?"Übersicht":"Absatz",()=>reviewTab=OverviewTab,control:"Ernteplan Übersicht");  // ↳ Führt zu den neun Bereichen der Betriebsübersicht zurück.
         LinkButton(1121,111,160,43,"Tagesbuch",()=>reviewTab=0,control:"Ernteplan Tagesbuch");  // ↳ Wechselt direkt ins Tagesbuch.
         if(harvestDays.Count==0){  // ↳ Bietet einem unbepflanzten Hof einen Zugang zum Beetwerkzeug.
             T("Noch wächst nichts auf deinen Beeten.",263,236,990,24,Ink,false,true);  // ↳ Erklärt die leere Ansicht auch vor der ersten Aussaat.
@@ -79,7 +79,7 @@ public partial class Hud  // ↳ Erweitert das Hofbuch um die tägliche Erntepla
         CalendarSpace=$"Tag {active.Day} ohne Abgänge   ·   nach früheren Ernten {Many(active.FreeBefore,"Platz","Plätze")} frei   ·   {active.StorageUnits} nötig"+  // ↳ Zeigt den Rest nach den früheren Ernten bei unverändertem Bestand.
             (active.MissingSpace>0?$"   ·   {active.MissingSpace} zusätzlich nötig":"   ·   Platz reicht");  // ↳ Bezieht den Mehrbedarf nur auf die gewählte Tagesernte.
         T(CalendarSpace,263,742,1074,17,active.MissingSpace>0?Rust:Green);  // ↳ Eine mögliche Lieferung wird nicht als sicherer Abgang verrechnet.
-        string note=active.ContractDue>0&&V.Deal is {} deal  // ↳ Der Vertrag kann auch eine andere Ware als die Tagesernte betreffen.
+        string note=active.ContractDue>0&&V.Contracts.FirstOrDefault(d=>Valley.PickupDays(d).Contains(active.Day)) is {} deal  // ↳ Der Vertrag kann auch eine andere Ware als die Tagesernte betreffen.
             ?$"Erst abends fällig   ·   {active.ContractDue} × {Valley.Content.Goods[deal.K].Name} im Liefervertrag. Vorher bleibt der Platz belegt."  // ↳ Die Abholung setzt genügend Ware der richtigen Güte voraus.
             :"Pro Beet zählt die nächste Ernte. Fehlendes Wasser oder eine Wachstumspause können die Reife verzögern.";  // ↳ Erklärt den frühestmöglichen Termin.
         T(note,263,774,1074,16,Fade);  // ↳ Weist auf die Beschränkung auf eine Ernte und mögliche Wachstumsverzögerungen hin.

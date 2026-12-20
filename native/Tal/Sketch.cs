@@ -300,7 +300,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
 {  // ↳ Beginn von Main
     internal int PhaseIndex;  // ↳ Legt PhaseIndex vom Typ int an
     internal bool ErasePhase,ShiftPhase;  // ↳ Legt ErasePhase, ShiftPhase vom Typ bool an
-    internal bool CanPlan=>Moving==0&&Plan is not ("pot" or "chair" or "parasol")&&(Panel=="garden"||Panel=="build");  // ↳ Ein vorhandener Schirm ist ebenso wie der Stuhl keine vervielfältigbare Bauvorlage.
+    internal bool CanPlan=>Moving==0&&Plan!="pot"&&!ChairFinish.Linked(Plan)&&(Panel=="garden"||Panel=="build");  // ↳ Ein vorhandener Schirm ist ebenso wie der Stuhl keine vervielfältigbare Bauvorlage.
     internal Blueprint? ActivePhase(){  // ↳ Definiert ActivePhase mit Rückgabetyp Blueprint?
         if(!CanPlan||ShapeError!="")return null;  // ↳ Liefert null, falls !CanPlan||ShapeError!=""
         if(Tool=="hoe"&&Draft!=null)return new("bed",Draft.ToArray(),(int)Layout,Direction:PlanTurn,Align:Aligned,RowGap:RowGap,BedGap:BedGap,Across:Across){Raised=RaisedBeds};  // ↳ Liefert eine neue Instanz mit ("bed",Draft.ToArray(),(int)Layout…, falls Tool=="hoe"&&Draft!=null

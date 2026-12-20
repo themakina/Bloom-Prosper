@@ -72,16 +72,26 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um Abkühlfläche, T
     public bool FunnelReady(string recipe)=>Packs.Has(JarFunnel)&&FunnelFits(recipe);  // ↳ Der Hof besitzt den Trichter und das Glas passt.
     static int JarMl(string recipe)=>Library.Packaging[Library.Recipes[recipe].Pack].Container!.Ml;  // ↳ Füllmenge des Glases.
     public static int Spill(string recipe,bool funnel)=>funnel?(JarMl(recipe)+25)/50:(JarMl(recipe)+5)/10;  // ↳ Gerundete verschüttete Milliliter je Füllung.
+    public static decimal BatchWater(bool funnel,decimal supply)=>  // ↳ Beim regulären Ansatz zählt das Spülwasser nur, wenn es für die ganze Füllung reicht.
+        funnel&&supply>=PotWater+RinseWater?PotWater+RinseWater:PotWater;  // ↳ Bei Wassermangel bleibt das Wasserbad ohne Trichter möglich.
     public static int FunnelGain(string recipe)=>Spill(recipe,false)-Spill(recipe,true);  // ↳ Mit Trichter gesparte Milliliter je Füllung.
     public static int RestNeed(string recipe)=>JarMl(recipe)+Spill(recipe,true);  // ↳ Topfrest für ein volles Glas, mit Trichter abgefüllt.
     public static PotRest? RestOf(Workshop w,string recipe,int grade)=>w.Rest?.Find(r=>r.K==recipe&&r.Q==grade);  // ↳ Der Rest gehört zu Rezept und Güte der Rohware.
+    public static (int Before,int Capacity,int Added,int Overflow,int Spilled) RestYield(Workshop w,string recipe,int grade){  // ↳ Bilanz einer Füllung mit Trichter vor dem Verbrauch am Herd.
+        if(!FunnelFits(recipe)||grade is <0 or >2)return default;  // ↳ Für Flaschen und Rezepte ohne passendes Glas gibt es keinen Topfrest.
+        int before=RestOf(w,recipe,grade)?.Ml??0,capacity=RestNeed(recipe);  // ↳ Nur dieselbe Küche, dasselbe Rezept und dieselbe Rohwarengüte teilen einen Rest.
+        int gain=FunnelGain(recipe),added=Math.Min(gain,capacity-before);  // ↳ Höchstens die noch freie Menge kann ins nächste Restglas gelangen.
+        return (before,capacity,added,gain-added,Spill(recipe,true));  // ↳ Der Überhang bleibt am Topf kleben, unabhängig vom Verschütten am Glas.
+    }  // ↳ Ende der Vorschau ohne Buchung.
     string KeepRest(Workshop w,string recipe,int grade){  // ↳ Sammelt den gesparten Rest im Topf dieser Küche.
-        var rest=RestOf(w,recipe,grade);  // ↳ Vorhandener Rest gleicher Art.
-        int need=RestNeed(recipe),before=rest?.Ml??0;  // ↳ Der Topf fasst den Rest für höchstens ein Glas.
-        int after=Math.Min(need,before+FunnelGain(recipe));  // ↳ Was darüber hinausgeht, bleibt im Topf kleben.
-        if(rest==null&&after>0){rest=new(){K=recipe,Q=grade};(w.Rest??=[]).Add(rest);}  // ↳ Legt den Rest erst mit der ersten Menge an.
-        if(rest!=null)rest.Ml=after;  // ↳ Neuer Stand des Rests.
-        return after>=need?"   ·   der Topfrest reicht für ein Glas":$"   ·   {after-before} ml in den Topfrest";  // ↳ Ergänzt die Meldung des Ansatzes.
+        var fill=RestYield(w,recipe,grade);  // ↳ Die beim Abfüllen freie Menge zählt auch nach einem zwischenzeitlichen Wechsel des Topfstands.
+        if(fill.Added>0){  // ↳ Ein voller Topf bleibt unverändert.
+            var rest=RestOf(w,recipe,grade);  // ↳ Erst beim tatsächlichen Ansatz den passenden Rest fortschreiben.
+            if(rest==null){rest=new(){K=recipe,Q=grade};(w.Rest??=[]).Add(rest);}  // ↳ Ohne vorherigen Rest beginnt ein eigener Eintrag.
+            rest.Ml=fill.Before+fill.Added;  // ↳ Nur den nutzbaren Anteil übernehmen.
+        }  // ↳ Ende der Restbuchung.
+        string gain=$"   ·   {fill.Added} ml in den Topfrest";  // ↳ Zeigt auch den Nullzuwachs bei vollem Topf.
+        return fill.Before+fill.Added==fill.Capacity?gain+"   ·   Topfrest voll":gain;  // ↳ Die verbleibende Glasmenge reicht für ein Restglas.
     }  // ↳ Ende von KeepRest
     static void UseRest(Workshop w,string recipe,int grade){  // ↳ Ein Restglas leert den Rest dieser Art.
         var rest=RestOf(w,recipe,grade)!;  // ↳ Der Auftrag wurde vorher geprüft.

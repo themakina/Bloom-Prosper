@@ -1593,9 +1593,7 @@
             "ware.fennel",
             "ware.celery",
             "ware.paprikaspice",
-            "ware.chili",
-            "ware.romanesco",
-            "ware.oilradish"
+            "ware.chili"
           ],
           "source": "spiel",
           "description": "Die Küche im Gasthaus plant ein Abendessen.",
@@ -1625,8 +1623,7 @@
             "ware.peasoup",
             "ware.zucjar",
             "ware.cucjar",
-            "ware.chiliflakes",
-            "ware.phacelia"
+            "ware.chiliflakes"
           ],
           "source": "spiel",
           "description": "Am Markt fehlen noch Blumen für einen Strauß.",
@@ -1865,10 +1862,10 @@
         {
           "id": "FL-010",
           "name": "Azalee",
-          "section": "Gattung / Gruppe",
+          "section": "Art",
           "links": [],
-          "source": "flora:gifts",
-          "description": "Rhododendron · Ericaceae · Sammelbezeichnung innerhalb der Rhododendren. · Giftig",
+          "source": "flora:gifts,flora:ncsu010",
+          "description": "Rhododendron periclymenoides · Ericaceae · Wildazalee als Beispiel für die Azaleen. · Giftig",
           "category": "flora",
           "visual": "",
           "dependencies": [],
@@ -4359,7 +4356,7 @@
           "links": [
             "ware.paprika"
           ],
-          "source": "flora:gbif2932944,flora:vegDE",
+          "source": "flora:gbif2932944,flora:vegDE,flora:ncsu143",
           "description": "Capsicum annuum · Solanaceae · Gemüsepaprika,Spanischer Pfeffer · Im Garten wird Gemüsepaprika angebaut. Blockpaprika, Spitzpaprika und Cayenne-Chili sind Kulturformen derselben Art. · Gemüsepaprika braucht Wärme und reift langsam von Grün zu Rot. Nicht nach Tomate oder Kartoffel, alle sind Nachtschattengewächse.",
           "category": "flora",
           "visual": "PlantBook · paprika",
@@ -4565,10 +4562,10 @@
         {
           "id": "FL-153",
           "name": "Quendel",
-          "section": "Gattung / Gruppe",
+          "section": "Art",
           "links": [],
-          "source": "flora:auftrag",
-          "description": "Thymus · Lamiaceae · Wilder Thymian",
+          "source": "flora:ncsu153",
+          "description": "Thymus serpyllum · Lamiaceae · Wilder Thymian · Hier der Sand-Thymian.",
           "category": "flora",
           "visual": "",
           "dependencies": [],
@@ -4703,10 +4700,10 @@
         {
           "id": "FL-160",
           "name": "Rhododendron",
-          "section": "Gattung / Gruppe",
+          "section": "Art",
           "links": [],
-          "source": "flora:gifts",
-          "description": "Rhododendron · Ericaceae · Alpenrose · Giftig",
+          "source": "flora:gifts,flora:ncsu160",
+          "description": "Rhododendron catawbiense · Ericaceae · Alpenrose · Als Beispiel der Catawba-Rhododendron. · Giftig",
           "category": "flora",
           "visual": "",
           "dependencies": [],
@@ -5351,10 +5348,10 @@
         {
           "id": "FL-194",
           "name": "Thymian",
-          "section": "Gattung / Gruppe",
+          "section": "Art",
           "links": [],
-          "source": "flora:auftrag",
-          "description": "Thymus · Lamiaceae",
+          "source": "flora:ncsu194",
+          "description": "Thymus vulgaris · Lamiaceae · Hier der Echte Thymian.",
           "category": "flora",
           "visual": "",
           "dependencies": [],
@@ -6840,24 +6837,18 @@
           "id": "FL-284",
           "name": "Romanesco",
           "section": "Kulturform",
-          "links": [
-            "ware.romanesco"
-          ],
+          "links": [],
           "source": "flora:gbif3042845,flora:obi2191116309656",
-          "description": "Brassica oleracea · Brassicaceae · Die spiraligen Röschen bilden einen einzigen Kopf, danach ist das Beet frei. Als Kohl braucht Romanesco ein Jahr Abstand zum letzten Kreuzblütler auf demselben Beet.",
+          "description": "Brassica oleracea · Brassicaceae",
           "category": "flora",
-          "visual": "PlantBook · romanesco",
+          "visual": "",
           "dependencies": [],
           "status": [
-            "Katalogisiert",
-            "Datenstruktur vollständig",
-            "Simulationslogik integriert",
-            "Grafisch umgesetzt",
-            "Spielerisch nutzbar"
+            "Katalogisiert"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
           "evidence": "",
-          "playable": true,
+          "playable": false,
           "key": "FL-284"
         },
         {
@@ -7332,24 +7323,18 @@
           "id": "FL-311",
           "name": "Rainfarn-Phacelia",
           "section": "Art",
-          "links": [
-            "ware.phacelia"
-          ],
+          "links": [],
           "source": "flora:gbif2928226,flora:obi9290917,flora:ncphaceliatanacetifolia",
-          "description": "Phacelia tanacetifolia · Boraginaceae · Bienenfreund · Die Familie folgt hier der weiten Fassung der Boraginaceae. GBIF trennt die Hydrophyllaceae ab. · Zwischenfrucht zur Gründüngung und Bienenweide. Mit keiner Gemüsefamilie verwandt, eine laufende Kohlpause läuft weiter. Die blauen Blütenwickel gehen in Sträuße.",
+          "description": "Phacelia tanacetifolia · Boraginaceae · Bienenfreund · Die Familie folgt hier der weiten Fassung der Boraginaceae. GBIF trennt die Hydrophyllaceae ab.",
           "category": "flora",
-          "visual": "PlantBook · phacelia",
+          "visual": "",
           "dependencies": [],
           "status": [
-            "Katalogisiert",
-            "Datenstruktur vollständig",
-            "Simulationslogik integriert",
-            "Grafisch umgesetzt",
-            "Spielerisch nutzbar"
+            "Katalogisiert"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
           "evidence": "",
-          "playable": true,
+          "playable": false,
           "key": "FL-311"
         },
         {
@@ -7902,25 +7887,37 @@
           "id": "FL-342",
           "name": "Ölrettich",
           "section": "Kulturform",
-          "links": [
-            "ware.oilradish"
-          ],
+          "links": [],
           "source": "flora:gbif7678610,flora:bauhausoelrettich",
-          "description": "Raphanus sativus · Brassicaceae · Gründüngungsrettich · Die Varietät oleiformis der Rettichart wird als Zwischenfrucht gesät. Als Kreuzblütler zählt sie zur Kohlpause. · Zwischenfrucht zur Gründüngung. Die Pfahlwurzel lockert den Boden. Als Kreuzblütler beginnt die Kohlpause nach seiner Räumung neu, vor Kohl besser Phacelia säen. Junge Blätter schmecken scharf.",
+          "description": "Raphanus sativus · Brassicaceae · Gründüngungsrettich · Die Varietät oleiformis der Rettichart wird als Zwischenfrucht gesät. Als Kreuzblütler zählt sie zur Kohlpause.",
           "category": "flora",
-          "visual": "PlantBook · oilradish",
+          "visual": "",
           "dependencies": [],
           "status": [
-            "Katalogisiert",
-            "Datenstruktur vollständig",
-            "Simulationslogik integriert",
-            "Grafisch umgesetzt",
-            "Spielerisch nutzbar"
+            "Katalogisiert"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
           "evidence": "",
-          "playable": true,
+          "playable": false,
           "key": "FL-342"
+        },
+        {
+          "id": "FL-343",
+          "name": "Habanero",
+          "section": "Art",
+          "links": [],
+          "source": "flora:ncsu029",
+          "description": "Capsicum chinense · Solanaceae · Die Habanero steht hier beispielhaft für Capsicum chinense. Im Garten ist Cayenne-Chili wählbar.",
+          "category": "flora",
+          "visual": "",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": false,
+          "key": "FL-343"
         }
       ]
     },
@@ -8665,9 +8662,7 @@
             "portions": 4,
             "capacity": 16,
             "water": 2,
-            "maturity": 6,
-            "fines": 4000,
-            "wood": 1000
+            "maturity": 6
           },
           "category": "mittel",
           "visual": "Recycling · Komposter",
@@ -9413,30 +9408,15 @@
           ],
           "source": "handelmodulwurm",
           "description": "Kompostwürmer zersetzen geeignete organische Reste. Zu viel Futter und Staunässe stören die Rotte.",
-          "worms": {
-            "price": 64.9,
-            "worms": 1000,
-            "appetite": 300,
-            "residue": 400,
-            "humus": 40,
-            "portion": 1000
-          },
           "category": "modul",
-          "visual": "Recycling · Wurmkiste am Komposter",
-          "dependencies": [
-            "mittel.kompost"
-          ],
+          "visual": "",
+          "dependencies": [],
           "status": [
-            "Katalogisiert",
-            "Datenstruktur vollständig",
-            "Simulationslogik integriert",
-            "Grafisch umgesetzt",
-            "Spielerisch nutzbar",
-            "Getestet"
+            "Katalogisiert"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "native/TalTests/CompostKitTests.cs · Wurmkiste",
-          "playable": true,
+          "evidence": "",
+          "playable": false,
           "key": "wurm"
         }
       ]
@@ -11117,6 +11097,226 @@
           "key": "quittengelee"
         },
         {
+          "id": "rezept.pflaumenkonfituere",
+          "name": "Pflaumenkonfitüre",
+          "section": "Obstverarbeitung",
+          "links": [
+            "ware.plum",
+            "bau.kitchen",
+            "pack.klein",
+            "firma.cafe",
+            "sort.hauszwetschge"
+          ],
+          "source": "spiel",
+          "description": "Eine kleine Ernte Hauszwetschgen mit Fruchtstücken einkochen. Nach einer Nacht im kleinen Glas für das Café bereit.",
+          "cooking": {
+            "count": 2,
+            "nights": 1,
+            "cost": 2.25,
+            "price": 16.75,
+            "keep": 26,
+            "color": "912f52",
+            "preferred": "sort.hauszwetschge"
+          },
+          "category": "rezept",
+          "visual": "JarIcon · 912f52",
+          "dependencies": [
+            "ware.plum",
+            "bau.kitchen",
+            "pack.klein",
+            "firma.cafe",
+            "sort.hauszwetschge"
+          ],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/ContentTests.cs · Ansatz bis Markt Pflaumenkonfitüre",
+          "playable": true,
+          "key": "pflaumenkonfituere"
+        },
+        {
+          "id": "rezept.trockenpflaumen",
+          "name": "Trockenpflaumen",
+          "section": "Obstverarbeitung",
+          "links": [
+            "ware.plum",
+            "bau.kitchen",
+            "pack.weit",
+            "firma.mill",
+            "sort.hauszwetschge"
+          ],
+          "source": "spiel",
+          "description": "Zwetschgen waschen, entsteinen und drei Nächte trocknen. Im Weithalsglas bleiben sie lange für die Mühle vorrätig.",
+          "cooking": {
+            "count": 3,
+            "nights": 3,
+            "cost": 3.55,
+            "price": 26.5,
+            "keep": 54,
+            "color": "4a2632",
+            "preferred": "sort.hauszwetschge"
+          },
+          "category": "rezept",
+          "visual": "JarIcon · 4a2632",
+          "dependencies": [
+            "ware.plum",
+            "bau.kitchen",
+            "pack.weit",
+            "firma.mill",
+            "sort.hauszwetschge"
+          ],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/ContentTests.cs · Ansatz bis Markt Trockenpflaumen",
+          "playable": true,
+          "key": "trockenpflaumen"
+        },
+        {
+          "id": "rezept.aprikosenmus",
+          "name": "Aprikosenmus",
+          "section": "Obstverarbeitung",
+          "links": [
+            "ware.apricot",
+            "bau.kitchen",
+            "pack.weit",
+            "firma.inn",
+            "sort.ungarischebeste"
+          ],
+          "source": "spiel",
+          "description": "Die kurzen Sommertage der Aprikosenernte nutzen. Reife Früchte der Ungarischen Besten zu einem Mus für das Gasthaus kochen.",
+          "cooking": {
+            "count": 3,
+            "nights": 1,
+            "cost": 2.4,
+            "price": 32.5,
+            "keep": 24,
+            "color": "e08b2c",
+            "preferred": "sort.ungarischebeste"
+          },
+          "category": "rezept",
+          "visual": "JarIcon · e08b2c",
+          "dependencies": [
+            "ware.apricot",
+            "bau.kitchen",
+            "pack.weit",
+            "firma.inn",
+            "sort.ungarischebeste"
+          ],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/ContentTests.cs · Ansatz bis Markt Aprikosenmus",
+          "playable": true,
+          "key": "aprikosenmus"
+        },
+        {
+          "id": "rezept.pfirsichkompott",
+          "name": "Pfirsichkompott",
+          "section": "Obstverarbeitung",
+          "links": [
+            "ware.peach",
+            "bau.kitchen",
+            "pack.weit",
+            "firma.market",
+            "sort.weinbergpfirsich"
+          ],
+          "source": "spiel",
+          "description": "Die roten Weinbergpfirsiche halbieren und im eigenen Saft einkochen. Schon zwei Früchte füllen ein Weithalsglas für den Markt.",
+          "cooking": {
+            "count": 2,
+            "nights": 1,
+            "cost": 2.25,
+            "price": 22.75,
+            "keep": 28,
+            "color": "dc785f",
+            "preferred": "sort.weinbergpfirsich"
+          },
+          "category": "rezept",
+          "visual": "JarIcon · dc785f",
+          "dependencies": [
+            "ware.peach",
+            "bau.kitchen",
+            "pack.weit",
+            "firma.market",
+            "sort.weinbergpfirsich"
+          ],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/ContentTests.cs · Ansatz bis Markt Pfirsichkompott",
+          "playable": true,
+          "key": "pfirsichkompott"
+        },
+        {
+          "id": "rezept.granatapfelgelee",
+          "name": "Granatapfelgelee",
+          "section": "Obstverarbeitung",
+          "links": [
+            "ware.pomegranate",
+            "bau.kitchen",
+            "pack.klein",
+            "firma.cafe",
+            "sort.granatapfel"
+          ],
+          "source": "spiel",
+          "description": "Den Saft der Granatäpfel aus den Kernen gewinnen und zwei Nächte zu rubinrotem Gelee für das Café einkochen.",
+          "cooking": {
+            "count": 2,
+            "nights": 2,
+            "cost": 3.1,
+            "price": 32.5,
+            "keep": 45,
+            "color": "9c2137",
+            "preferred": "sort.granatapfel"
+          },
+          "category": "rezept",
+          "visual": "JarIcon · 9c2137",
+          "dependencies": [
+            "ware.pomegranate",
+            "bau.kitchen",
+            "pack.klein",
+            "firma.cafe",
+            "sort.granatapfel"
+          ],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/ContentTests.cs · Ansatz bis Markt Granatapfelgelee",
+          "playable": true,
+          "key": "granatapfelgelee"
+        },
+        {
           "id": "rezept.garn",
           "name": "Wolle verspinnen",
           "section": "Textil",
@@ -12725,81 +12925,6 @@
           "evidence": "",
           "playable": true,
           "key": "chili"
-        },
-        {
-          "id": "saat.romanesco",
-          "name": "Romanesco · Saatgut",
-          "section": "Saatportion",
-          "links": [
-            "FL-284",
-            "ware.romanesco"
-          ],
-          "source": "spiel",
-          "description": "13,90 € je Portion. Die spiraligen Röschen bilden einen einzigen Kopf, danach ist das Beet frei. Als Kohl braucht Romanesco ein Jahr Abstand zum letzten Kreuzblütler auf demselben Beet.",
-          "category": "saat",
-          "visual": "PlantBook · romanesco",
-          "dependencies": [],
-          "status": [
-            "Katalogisiert",
-            "Datenstruktur vollständig",
-            "Simulationslogik integriert",
-            "Grafisch umgesetzt",
-            "Spielerisch nutzbar"
-          ],
-          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": true,
-          "key": "romanesco"
-        },
-        {
-          "id": "saat.oilradish",
-          "name": "Ölrettich · Saatgut",
-          "section": "Saatportion",
-          "links": [
-            "FL-342",
-            "ware.oilradish"
-          ],
-          "source": "spiel",
-          "description": "4,45 € je Portion. Zwischenfrucht zur Gründüngung. Die Pfahlwurzel lockert den Boden. Als Kreuzblütler beginnt die Kohlpause nach seiner Räumung neu, vor Kohl besser Phacelia säen. Junge Blätter schmecken scharf.",
-          "category": "saat",
-          "visual": "PlantBook · oilradish",
-          "dependencies": [],
-          "status": [
-            "Katalogisiert",
-            "Datenstruktur vollständig",
-            "Simulationslogik integriert",
-            "Grafisch umgesetzt",
-            "Spielerisch nutzbar"
-          ],
-          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": true,
-          "key": "oilradish"
-        },
-        {
-          "id": "saat.phacelia",
-          "name": "Rainfarn-Phacelia · Saatgut",
-          "section": "Saatportion",
-          "links": [
-            "FL-311",
-            "ware.phacelia"
-          ],
-          "source": "spiel",
-          "description": "4,25 € je Portion. Zwischenfrucht zur Gründüngung und Bienenweide. Mit keiner Gemüsefamilie verwandt, eine laufende Kohlpause läuft weiter. Die blauen Blütenwickel gehen in Sträuße.",
-          "category": "saat",
-          "visual": "PlantBook · phacelia",
-          "dependencies": [],
-          "status": [
-            "Katalogisiert",
-            "Datenstruktur vollständig",
-            "Simulationslogik integriert",
-            "Grafisch umgesetzt",
-            "Spielerisch nutzbar"
-          ],
-          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": true,
-          "key": "phacelia"
         }
       ]
     },
@@ -12906,14 +13031,19 @@
           "source": "spiel",
           "description": "Gefahr nur im empfindlichen Stadium. Regionales Wetter und Blühfenster auswerten.",
           "category": "schaden",
-          "visual": "",
+          "visual": "Spätfrost · Blüten",
           "dependencies": [],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/FrostTests.cs · Blossoms",
+          "playable": true,
           "key": "frost"
         }
       ]
@@ -18641,78 +18771,6 @@
           "key": "chiliflakes"
         },
         {
-          "id": "ware.romanesco",
-          "name": "Romanesco",
-          "section": "Frischware",
-          "links": [
-            "FL-284"
-          ],
-          "source": "spiel",
-          "description": "17,60 € Grundpreis. Die spiraligen Röschen bilden einen einzigen Kopf, danach ist das Beet frei. Als Kohl braucht Romanesco ein Jahr Abstand zum letzten Kreuzblütler auf demselben Beet.",
-          "category": "ware",
-          "visual": "Waren · romanesco",
-          "dependencies": [],
-          "status": [
-            "Katalogisiert",
-            "Datenstruktur vollständig",
-            "Simulationslogik integriert",
-            "Grafisch umgesetzt",
-            "Spielerisch nutzbar"
-          ],
-          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": true,
-          "key": "romanesco"
-        },
-        {
-          "id": "ware.oilradish",
-          "name": "Ölrettich",
-          "section": "Frischware",
-          "links": [
-            "FL-342"
-          ],
-          "source": "spiel",
-          "description": "6,80 € Grundpreis. Zwischenfrucht zur Gründüngung. Die Pfahlwurzel lockert den Boden. Als Kreuzblütler beginnt die Kohlpause nach seiner Räumung neu, vor Kohl besser Phacelia säen. Junge Blätter schmecken scharf.",
-          "category": "ware",
-          "visual": "Waren · oilradish",
-          "dependencies": [],
-          "status": [
-            "Katalogisiert",
-            "Datenstruktur vollständig",
-            "Simulationslogik integriert",
-            "Grafisch umgesetzt",
-            "Spielerisch nutzbar"
-          ],
-          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": true,
-          "key": "oilradish"
-        },
-        {
-          "id": "ware.phacelia",
-          "name": "Rainfarn-Phacelia",
-          "section": "Frischware",
-          "links": [
-            "FL-311"
-          ],
-          "source": "spiel",
-          "description": "6,40 € Grundpreis. Zwischenfrucht zur Gründüngung und Bienenweide. Mit keiner Gemüsefamilie verwandt, eine laufende Kohlpause läuft weiter. Die blauen Blütenwickel gehen in Sträuße.",
-          "category": "ware",
-          "visual": "Waren · phacelia",
-          "dependencies": [],
-          "status": [
-            "Katalogisiert",
-            "Datenstruktur vollständig",
-            "Simulationslogik integriert",
-            "Grafisch umgesetzt",
-            "Spielerisch nutzbar"
-          ],
-          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": true,
-          "key": "phacelia"
-        },
-        {
           "id": "ware.apfelmus",
           "name": "Apfelmus",
           "section": "Küchenware",
@@ -18855,6 +18913,126 @@
           "evidence": "",
           "playable": true,
           "key": "quittengelee"
+        },
+        {
+          "id": "ware.pflaumenkonfituere",
+          "name": "Pflaumenkonfitüre",
+          "section": "Küchenware",
+          "links": [
+            "rezept.pflaumenkonfituere"
+          ],
+          "source": "spiel",
+          "description": "16,75 € Grundpreis. 26 Tage ab Fertigstellung.",
+          "category": "ware",
+          "visual": "JarIcon · 912f52",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "pflaumenkonfituere"
+        },
+        {
+          "id": "ware.trockenpflaumen",
+          "name": "Trockenpflaumen",
+          "section": "Küchenware",
+          "links": [
+            "rezept.trockenpflaumen"
+          ],
+          "source": "spiel",
+          "description": "26,50 € Grundpreis. 54 Tage ab Fertigstellung.",
+          "category": "ware",
+          "visual": "JarIcon · 4a2632",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "trockenpflaumen"
+        },
+        {
+          "id": "ware.aprikosenmus",
+          "name": "Aprikosenmus",
+          "section": "Küchenware",
+          "links": [
+            "rezept.aprikosenmus"
+          ],
+          "source": "spiel",
+          "description": "32,50 € Grundpreis. 24 Tage ab Fertigstellung.",
+          "category": "ware",
+          "visual": "JarIcon · e08b2c",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "aprikosenmus"
+        },
+        {
+          "id": "ware.pfirsichkompott",
+          "name": "Pfirsichkompott",
+          "section": "Küchenware",
+          "links": [
+            "rezept.pfirsichkompott"
+          ],
+          "source": "spiel",
+          "description": "22,75 € Grundpreis. 28 Tage ab Fertigstellung.",
+          "category": "ware",
+          "visual": "JarIcon · dc785f",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "pfirsichkompott"
+        },
+        {
+          "id": "ware.granatapfelgelee",
+          "name": "Granatapfelgelee",
+          "section": "Küchenware",
+          "links": [
+            "rezept.granatapfelgelee"
+          ],
+          "source": "spiel",
+          "description": "32,50 € Grundpreis. 45 Tage ab Fertigstellung.",
+          "category": "ware",
+          "visual": "JarIcon · 9c2137",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "granatapfelgelee"
         }
       ]
     },
@@ -18914,7 +19092,7 @@
             "millilitres": 3800
           },
           "category": "werk",
-          "visual": "Werkzeugregal · Äpfel pflücken",
+          "visual": "Werkzeugregal · Obst pflücken",
           "dependencies": [],
           "status": [
             "Katalogisiert",
@@ -19476,26 +19654,15 @@
           ],
           "source": "handelwerksieb",
           "description": "Die Maschen trennen gröbere Holzreste vom reifen Kompost. Grobe Anteile können zurück in die nächste Rotte.",
-          "sieve": {
-            "price": 29.99,
-            "mesh": 15
-          },
           "category": "werk",
-          "visual": "Recycling · Durchwurfsieb über der Schubkarre",
-          "dependencies": [
-            "mittel.kompost"
-          ],
+          "visual": "",
+          "dependencies": [],
           "status": [
-            "Katalogisiert",
-            "Datenstruktur vollständig",
-            "Simulationslogik integriert",
-            "Grafisch umgesetzt",
-            "Spielerisch nutzbar",
-            "Getestet"
+            "Katalogisiert"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "native/TalTests/CompostKitTests.cs · Durchwurfsieb",
-          "playable": true,
+          "evidence": "",
+          "playable": false,
           "key": "sieb"
         },
         {
@@ -20148,7 +20315,6 @@
     "flora:apple": "https://plants.ces.ncsu.edu/plants/malus-domestica-golden-delicious/",
     "flora:auftrag": "Pflanzenauftrag vom 14.12.2026 §1",
     "flora:bas2": "https://plants.ces.ncsu.edu/plants/ocimum-basilicum/",
-    "flora:bauhausoelrettich": "https://www.bauhaus.info/gruenduengungssaatgut/kiepenkerl-gruenduengung-oelrettich/p/33875772",
     "flora:beans": "https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/growing-beans",
     "flora:car": "https://plants.ces.ncsu.edu/plants/daucus-carota-subsp-sativus/common-name/carrots/",
     "flora:chive": "https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/growing-chives",
@@ -20387,7 +20553,14 @@
     "flora:vegDE": "https://www.gesetze-im-internet.de/saatartverzv_1985/BJNR017620985.html",
     "flora:w1": "https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/growing-spinach-and-swiss-chard",
     "flora:zuc": "https://extension.umn.edu/agriculture/specialty-crops/commercial-fruit-production/vining-vegetable-growing-guide",
-    "flora:zuc2": "https://plants.ces.ncsu.edu/plants/cucurbita-pepo/"
+    "flora:zuc2": "https://plants.ces.ncsu.edu/plants/cucurbita-pepo/",
+    "flora:ncsu010": "https://plants.ces.ncsu.edu/plants/rhododendron-periclymenoides/",
+    "flora:ncsu160": "https://plants.ces.ncsu.edu/plants/rhododendron-catawbiense/",
+    "flora:ncsu029": "https://plants.ces.ncsu.edu/plants/capsicum-chinense/",
+    "flora:ncsu143": "https://plants.ces.ncsu.edu/plants/capsicum-annuum/",
+    "flora:ncsu153": "https://plants.ces.ncsu.edu/plants/thymus-serpyllum/",
+    "flora:ncsu194": "https://plants.ces.ncsu.edu/plants/thymus-vulgaris/",
+    "flora:bauhausoelrettich": "https://www.bauhaus.info/gruenduengungssaatgut/kiepenkerl-gruenduengung-oelrettich/p/33875772"
   },
   "stages": [
     "Vorgesehen",

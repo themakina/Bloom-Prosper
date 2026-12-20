@@ -12,6 +12,7 @@ public sealed record StandEstimate(int Units,decimal Cost,IReadOnlyList<SaleNote
 public sealed record ProductResult(string K,string Name,int Sold,decimal Revenue,AmountLine[] Costs,decimal Wage,  // ↳ Definiert den Datensatz ProductResult
     int Lost,decimal Loss,int Own,decimal OwnCost,int Stored,decimal StoredCost)  // ↳ Übernimmt Lost vom Typ int
 {  // ↳ Beginn von ProductResult
+    public decimal StoredLabour {get;init;}  // ↳ Bereits in den Herstellkosten der vorhandenen Ware enthaltener Arbeitslohn.
     public decimal Cost=>Costs.Sum(c=>c.Amount);  // ↳ Cost liefert die Summe für Costs
     public decimal Margin=>Revenue-Cost-Wage;  // ↳ Margin liefert Revenue-Cost-Wage
     public decimal UnitRevenue=>Sold==0?0:Euro.Round(Revenue/Sold);  // ↳ UnitRevenue liefert je nach Sold==0 entweder 0 oder Euro.Round…
@@ -22,6 +23,16 @@ public sealed record ProductResult(string K,string Name,int Sold,decimal Revenue
     public decimal? SpoilagePercent=>SoldOrSpoiled==0?null:decimal.Round(100m*Lost/SoldOrSpoiled,1,MidpointRounding.AwayFromZero);  // ↳ Ohne passende Buchung ist die Quote nicht berechenbar.
     public bool Active=>Sold>0||Lost>0||Own>0||Revenue>0||Loss>0;  // ↳ Active liefert Sold>0||Lost>0||Own>0||Revenue>0||Loss>0
 }  // ↳ Ende von ProductResult
+public sealed record ProductPeriod(int From,int To,long Produced,long Sold,decimal Revenue,decimal Cost,decimal Wage,long Lost,decimal Loss)  // ↳ Zwei gleich lange Abschnitte aus dem Hofbuch brauchen keinen gespeicherten Zusatzbestand.
+{  // ↳ Auswertung einer einzigen Ware, ohne Zurechnung anderer Kulturen oder verarbeiteter Folgeprodukte.
+    public decimal Margin=>Revenue-Cost-Wage;  // ↳ Der Verkaufslohn umfasst am offenen Tag auch den schon zugeordneten Schichtanteil.
+    public decimal? UnitMargin=>Sold>0?Euro.Round(Margin/Sold):null;  // ↳ Ohne Verkauf existiert kein Stückwert, auch wenn die Ernte bereits Geld gekostet hat.
+    public decimal AfterLoss=>Margin-Loss;  // ↳ Vom Deckungsbeitrag nur die ausgebuchten Herstellkosten verdorbener Stücke abziehen.
+}  // ↳ Eigenverbrauch, Lagerbestand und allgemeine Betriebskosten bleiben gesonderte Größen.
+public sealed record ProductComparison(string Key,int Days,ProductPeriod? Current,ProductPeriod? Previous)  // ↳ Fehlende Buchungstage sind von vollständig belegten Tagen ohne Umsätze zu unterscheiden.
+{  // ↳ Die Differenz bezieht sich auf den ganzen Zeitraum und verwendet ungerundete Gesamtbeträge.
+    public decimal? Change=>Current?.AfterLoss-Previous?.AfterLoss;  // ↳ Bereits eine fehlende Seite sperrt die Differenz.
+}  // ↳ Keine Schätzung späterer Käufe, Preise oder Restbestände.
 public sealed record EarningsReport(int From,int To,decimal Revenue,decimal Other,AmountLine[] CostOfSales,decimal Wage,  // ↳ Definiert den Datensatz EarningsReport
     decimal Losses,decimal IdleLabour,AmountLine[] Running,decimal Depreciation,decimal Disposal,decimal Interest,  // ↳ Übernimmt Losses vom Typ decimal
     decimal Invested,decimal StockChange,decimal Funding,decimal CashChange,decimal Cash)  // ↳ Übernimmt Invested vom Typ decimal
@@ -78,22 +89,23 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 foreach(var (k,line) in row.Products)  // ↳ Setzt ProductResults fort
                     Merge(k,line,line.Wage+(row==open?pending.GetValueOrDefault(k):0));  // ↳ Ruft Merge auf
         }  // ↳ Ende von Alternativzweig
-        Dictionary<string,(int Units,decimal Cost)> stock=new(sums.Count,StringComparer.Ordinal);  // ↳ Hält die Lagerwerte nur für diese Abfrage und diesen Hof.
+        Dictionary<string,(int Units,decimal Cost,decimal Labour)> stock=new(sums.Count,StringComparer.Ordinal);  // ↳ Den Lohnanteil mit der vorhandenen Ware zusammenfassen.
         foreach(var pool in book.Lots.Values){  // ↳ Erfasst jeden Kostenträger einmal, auch wenn seine Charge auf mehrere Lager verteilt ist.
             if(!Produce(pool.K))continue;  // ↳ Behält die bisherige Auswahl an Erzeugnissen bei.
             LineOf(sums,pool.K);  // ↳ Zeigt eingelagerte Produkte auch ohne Umsatz im Zeitraum.
-            stock[pool.K]=(0,stock.GetValueOrDefault(pool.K).Cost+pool.Value);  // ↳ Summiert die ungerundeten Buchwerte in der Reihenfolge des Kostenbuchs.
+            var held=stock.GetValueOrDefault(pool.K);  // ↳ Jede vorhandene Charge einmal zur passenden Kultur zählen.
+            stock[pool.K]=(0,held.Cost+pool.Value,held.Labour+pool.Parts.GetValueOrDefault(LabourPart));  // ↳ Materialkosten und Verkaufslohn bleiben vom Herstelllohn getrennt.
         }  // ↳ Ende der Lagerwerte.
         foreach(var lot in S.Lots){  // ↳ Zählt jede physische Teilmenge einmal statt das Lager für jedes Produkt erneut zu durchsuchen.
             if(!sums.ContainsKey(lot.K))continue;  // ↳ Alte Bestände ohne Kosten- oder Produktzeile erzeugen weiterhin keine neue Zeile.
             var held=stock.GetValueOrDefault(lot.K);  // ↳ Behält vorhandene Kosten auch bei weiteren Teilchargen bei.
-            stock[lot.K]=(checked(held.Units+lot.N),held.Cost);  // ↳ Addiert Stückzahlen wie die bisherige geprüfte Mengensumme.
+            stock[lot.K]=(checked(held.Units+lot.N),held.Cost,held.Labour);  // ↳ Beim Zählen der Stücke keine Kosten erneut buchen.
         }  // ↳ Ende der Bestandszählung.
         return sums.Select(p=>{  // ↳ Verbindet die unveränderten Erlöse und Kostenanteile mit den gesammelten Lagerwerten.
             var held=stock.GetValueOrDefault(p.Key);  // ↳ Verwendet für vollständig verkaufte Ware null Stück und null Lagerkosten.
             return new ProductResult(p.Key,ProductName(p.Key),p.Value.Sold,p.Value.Revenue,  // ↳ Behält Produktkennung und Umsatz des Zeitraums bei.
                 p.Value.Parts.Select(x=>new AmountLine(x.Key,x.Value)).OrderByDescending(x=>x.Amount).ThenBy(x=>x.Name,StringComparer.Ordinal).ToArray(),  // ↳ Sortiert die Kostenposten weiterhin nach Betrag und Name.
-                p.Value.Wage,p.Value.Lost,p.Value.Loss,p.Value.Own,p.Value.OwnCost,held.Units,held.Cost);  // ↳ Ergänzt die Zahlen des Zeitraums um die aktuellen Stück- und Geldbestände.
+                p.Value.Wage,p.Value.Lost,p.Value.Loss,p.Value.Own,p.Value.OwnCost,held.Units,held.Cost){StoredLabour=held.Labour};  // ↳ Der aktive Berichtszeitraum ändert den aktuellen Bestand nicht.
         })  // ↳ Die Reihenfolge der ausgewiesenen Produkte bleibt unverändert.
             .OrderByDescending(r=>r.Revenue).ThenByDescending(r=>r.StoredCost).ThenBy(r=>r.Name,StringComparer.Ordinal).ToList();  // ↳ Ergänzt die Argumente von sums.Select(p=>new…
     }  // ↳ Ende von ProductResults
@@ -200,6 +212,28 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 
     // Plain sentences from the booked figures. The same text serves the Hofbuch and the tests.
     public IReadOnlyList<string> ExplainProduct(string k,int days=0)=>ExplainResult(ProductResultOf(k,days));  // ↳ Ermittelt ohne vorliegende Produktzeile weiterhin den aktuellen Zeitraum.
+    public ProductComparison CompareProduct(string key,int days){  // ↳ Bezugsgröße ist die einzelne Ware aus der Produktansicht.
+        if(days<1||days>BookWindow/2)throw new ArgumentOutOfRangeException(nameof(days));  // ↳ Vorperiode und Auswahl müssen gemeinsam ins Tagesarchiv passen.
+        if(!Produce(key))throw new ArgumentException("Unbekanntes Erzeugnis.",nameof(key));  // ↳ Für fachfremde Schlüssel keine scheinbar leere Buchführung ausgeben.
+        ProductPeriod? Read(int last){  // ↳ Liest zwei disjunkte Zeitfenster einschließlich des jeweils letzten Tages.
+            int first=last-days+1;  // ↳ Der heutige, noch offene Tag zählt zur laufenden Periode.
+            if(first<Books.Since)return null;  // ↳ Keine Nullen für Tage vor Beginn der Betriebsrechnung ergänzen.
+            long produced=0,sold=0,lost=0;decimal sales=0,cost=0,wage=0,loss=0;  // ↳ Mengen nach Erzeugnis sammeln, nicht nach Käufer oder heutigem Lagerort.
+            for(int index=0;index<days;index++){  // ↳ Auch bei leerer Produktzeile muss das Tagesbuch erhalten sein.
+                int day=first+index;var log=LogOf(day);  // ↳ Heute direkt aus dem offenen Buch, davor aus dem jeweiligen Tagesabschluss lesen.
+                if(log==null)return null;  // ↳ Keine Durchschnittswerte oder Veränderungen über eine Archivlücke hinweg ausweisen.
+                produced+=Content.Recipe(key)?log.Made.GetValueOrDefault(key):log.Harvest.GetValueOrDefault(key);  // ↳ Fertige Gläser und geerntete Rohware nie vermischen.
+                var row=CostRow(day,false);var line=row?.Products.GetValueOrDefault(key);  // ↳ Ein Tag ohne Kosten darf keine neue Buchzeile erzeugen.
+                if(log.Sales.GetValueOrDefault(key)!=(line?.Sold??0))return null;  // ↳ Bei unterschiedlichen Verkaufsstückzahlen ist der Kostenbezug nicht belegt.
+                if(line==null)continue;  // ↳ Rein geerntete Ware steht schon im Tagesbuch und hat noch keinen Verkaufspreis.
+                sold+=line.Sold;sales+=line.Revenue;cost+=line.Cost;wage+=line.Wage;  // ↳ Zuschläge im Direktverkauf stecken bereits im Erlös.
+                if(day==F.Day)wage+=WageShares(row,log).GetValueOrDefault(key);  // ↳ Nur heute ist der Verkaufslohn noch nicht auf die einzelnen Produkte verteilt.
+                lost+=line.Lost;loss+=line.Loss;  // ↳ Verdorbene Ware kann vor dem Zeitraum geerntet worden sein.
+            }  // ↳ Der Betrag bleibt bis zum Ende des Vergleichs centgenau.
+            return new(first,last,produced,sold,sales,cost,wage,lost,loss);  // ↳ Die Herkunft jeder Summe bleibt über den angezeigten Tagesbereich nachprüfbar.
+        }  // ↳ Es werden weder Tagesberichte noch Verkaufsbelege verändert.
+        return new(key,days,Read(F.Day),Read(F.Day-days));  // ↳ Vorperiode unmittelbar vor der Auswahl, ohne doppelten Grenztag.
+    }  // ↳ Ende des Zeitvergleichs für ein Produkt.
     public static IReadOnlyList<string> ExplainResult(ProductResult? r){  // ↳ Erklärt eine bereits ermittelte Zeile ohne die gesamte Betriebsrechnung zu wiederholen.
         List<string> text=[];  // ↳ Sammelt die Erklärungen für genau dieses Ergebnis.
         if(r==null||!r.Active&&r.Stored==0){  // ↳ Meldet fehlende oder leere Produktzeilen wie bisher.

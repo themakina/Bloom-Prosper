@@ -380,8 +380,13 @@ public partial class WorldView  // ↳ Definiert die Klasse WorldView
         }  // ↳ Ende von Schleife über crew.Values
         Level(gauge,reserve/water.TankCapacity);  // ↳ Ruft Level auf
         Level(wellGauge,well/water.WellCapacity);  // ↳ Ruft Level auf
-        if(paused)return;  // ↳ Beendet den Aufruf, falls paused
-        foreach(var (id,(door,vent)) in panes){  // ↳ Setzt GardenHardware fort
+        foreach(var (id,(door,vent)) in panes){  // ↳ Tür und Dach unabhängig auswerten.
+            if(v.Player.Work>0&&v.AisleTarget(id)!=null){  // ↳ Auch beim Laden in Pause niemanden im Türblatt stehen lassen.
+                if(!paused)vent.Update(v);  // ↳ Beim Betreten bleibt die Dachlüftung unabhängig.
+                if(door.Position.X!=-1.039f)door.Position=new(-1.039f,0,door.Position.Z);  // ↳ Die Schiene bis hinter den Durchgang öffnen.
+                continue;  // ↳ Solange der Gang belegt ist, hat die Person Vorrang.
+            }  // ↳ Nach dem Austritt die gewohnte Schließbewegung verwenden.
+            if(paused)continue;  // ↳ Sonstige Öffnungen bleiben unverändert.
             vent.Update(v);  // ↳ Ruft vent.Update mit v auf
             bool attend=false,inside=false;  // ↳ Legt attend, inside vom Typ bool an
             foreach(var person in v.S.People.Concat(CrewBodies(v))){  // ↳ Verarbeitet jedes person aus v.S.People.Concat(CrewBodies(v))

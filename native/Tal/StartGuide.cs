@@ -448,7 +448,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 advice:"Zeigt, was dein Hof als Nächstes kann und was dafür noch fehlt.");  // ↳ Übergibt "Zeigt, was dein Hof als Nächstes kann und…
             Button(821,273,144,42,"Lernwege",()=>{settled=false;Explain("basics",1);},size:16,control:"Aufbau Lernwege",  // ↳ Bietet „Lernwege“ als Aktion an
                 advice:"Weitere freiwillige Lernwege, zum Beispiel Einkauf mit Wagen, Wasser, Bauen oder Hühner.");  // ↳ Übergibt "Weitere freiwillige Lernwege, zum…
-            Button(973,273,167,42,"Frei spielen",()=>settled=false,size:16,control:"Aufbau schließen",advice:"Karte schließen. Über der Werkzeugleiste steht weiter, was heute am Hof ansteht.");  // ↳ Bietet „×“ als Aktion an
+            Button(973,273,167,42,"Frei spielen",PauseGoal,size:16,control:"Aufbau schließen",advice:"Vorhaben pausieren und Karte schließen. Die Aufgaben für heute bleiben sichtbar.");  // ↳ Pausiert auch ein schon vor dem Aufbau angeheftetes Vorhaben.
             EndBlock();return;  // ↳ Ruft EndBlock auf
         }  // ↳ Ende von Bedingung settled
         Sign("cash",462,172,56,Ochre);  // ↳ Ruft Sign auf

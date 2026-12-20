@@ -484,9 +484,26 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(V.S.Lots.Single().Until==V.F.Day,"Letzter Verkaufstag der Äpfel");  // ↳ Die Gegenprobe braucht eine weiterhin vorhandene fällige Charge.
         Open("");NoteTime=0;yield return 0;yield return 0;  // ↳ Den Hof mit heute fälliger Ware anzeigen.
         Must(!Ui.HasAction("Zum Vorhaben")&&V.HelpState.Goal=="dispatch","Fälligkeit verdrängt nur den Zielhinweis");  // ↳ Kein Löschen der Wahl bei einer Warnung.
+        foreach(var frame in FreeGoalChecks())yield return frame;  // ↳ Wechselt am letzten nutzbaren Tag der Äpfel in den freien Hof.
         GD.Print("OK HOFZIELE · Aufbaukarte, Bedarf, Absatz und Wasser, ausblenden, laden und lösen ohne Buchung · ",areas," Bedienflächen");  // ↳ Belegt die Bedienwege getrennt vom gespeicherten Zustand.
         LoadWorld(ValleyStore.Decode(prior));Open("");yield return 0;  // ↳ Der nächste Ablauf beginnt mit dem normalen aufgebauten Hof.
     }  // ↳ Ende der Zielprobe.
+    IEnumerable<int> FreeGoalChecks(){  // ↳ Verwendet dieselbe fällige Ware wie der Absatzversuch und den öffentlichen Zugang über Mehr.
+        V.ConfigureGuide(V.HelpState with{Prompt=true});  // ↳ Die Tageszeile bleibt für die Warnprobe eingeschaltet, der freiwillige Hofrat bleibt aus.
+        var goods=V.S.Lots.Single();var funds=V.F.Money;var clock=V.F.Minutes;  // ↳ Die Rückkehr darf weder Zeit noch Ware kosten.
+        Hit("Mehr");yield return 0;Hit("Möglichkeiten");yield return 0;Hit("Vorhaben wechseln");yield return 0;  // ↳ Öffnet die Auswahl auch bei verdrängtem Zielband.
+        Must(Ui.HasAction("Vorhaben Frist")&&Ui.HasAction("Vorhaben pausieren"),"Fälligkeit bleibt bei der Zielwahl sichtbar");  // ↳ Prüft die Handlung an der Warnung.
+        Ui.AuditPremium();Hit("Vorhaben pausieren");yield return 0;yield return 0;  // ↳ Spielt ohne aufgedrängte Aufgabe weiter.
+        Must(Panel==""&&V.HelpState is {Goal:"dispatch",GoalHidden:true}&&!Ui.HasAction("Zum Vorhaben")&&Ui.StartLine.Contains("heute Nacht"),"Freies Spiel behält Warnung und Vorhaben · "+Ui.StartLine);  // ↳ Die Tageszeile bleibt trotz abgeschaltetem Hofrat aktiv.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));Open("");NoteTime=0;yield return 0;yield return 0;  // ↳ Stellt die echte Pause nach einem Hofwechsel wieder her.
+        Hit("Mehr");yield return 0;Hit("Möglichkeiten");yield return 0;Hit("Vorhaben wechseln");yield return 0;  // ↳ Verwendet den sichtbaren Rückweg nach dem Laden.
+        Must(!Ui.HasAction("Vorhaben pausieren")&&V.HelpState.GoalHidden,"Pausiertes Ziel bleibt ausgeblendet");  // ↳ Es gibt keinen zweiten Pauseknopf.
+        Hit("Vorhaben Frist");yield return 0;Must(Panel=="farm"&&V.HelpState.GoalHidden,"Warnung führt zum Betrieb");  // ↳ Die Prüfung lässt das Vorhaben ruhen.
+        Open("");yield return 0;Hit("Mehr");yield return 0;Hit("Möglichkeiten");yield return 0;Hit("Vorhaben wechseln");yield return 0;  // ↳ Kehrt über dieselbe Auswahl zur gespeicherten Karte zurück.
+        Hit("Ziel wählen dispatch");yield return 0;yield return 0;  // ↳ Die gewählte Karte berechnet den Absatzweg neu.
+        Must(Panel=="freight"&&V.HelpState is {Goal:"dispatch",GoalHidden:false}&&V.Trip==null&&!V.Busy&&V.S.Lots.Single()==goods&&V.F.Money==funds&&V.F.Minutes==clock,"Rückkehr ohne Lieferung oder Zeitverbrauch");  // ↳ Eine Vorschau ist keine Lieferfreigabe.
+        GD.Print("OK VORHABENPAUSE · freie Rückkehr, Frist im Betrieb, Laden und Wiederanheften ohne Buchung");  // ↳ Belegt ausschließlich den automatisierten Bedienweg.
+    }  // ↳ Ende der Rückkehrprobe.
     IEnumerable<int> PeaGoalChecks(){  // ↳ Prüft das Vorhaben nach Wachstum, Rückbau und neuer Beetwahl unabhängig vom ersten Hof.
         var prior=ValleyStore.Encode(V);  // ↳ Bewahrt den Hof des vorherigen Bedienwegs.
         void Work(Bloom.Result result){Must(result.Ok,result.Message);Drain();}  // ↳ Verwendet die regulären Aufträge und wartet jeweils auf ihren Abschluss.

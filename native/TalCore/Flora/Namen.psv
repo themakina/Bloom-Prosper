@@ -8,7 +8,7 @@ FL-006|Aronia|aronia|Gattung / Gruppe|Apfelbeere|||auftrag
 FL-007|Artischocke|cynara-cardunculus|Art||||vegDE
 FL-008|Aubergine|solanum-melongena|Art|Melanzani|||vegDE
 FL-009|Avocado|persea-americana|Art||||auftrag
-FL-010|Azalee|rhododendron|Gattung / Gruppe||Sammelbezeichnung innerhalb der Rhododendren.|Giftig|gifts
+FL-010|Azalee|rhododendron-periclymenoides|Art||Wildazalee als Beispiel für die Azaleen.|Giftig|gifts,ncsu010
 FL-011|Baldrian|valeriana|Gattung / Gruppe||||auftrag
 FL-012|Bärlauch|allium-ursinum|Art|Waldknoblauch|||auftrag,obi2191116304460
 FL-013|Basilikum|ocimum-basilicum|Art|Königskraut|||bas2
@@ -141,7 +141,7 @@ FL-139|Olive|olea-europaea|Art|Ölbaum|||vegDE
 FL-140|Orange|citrus|Gattung / Gruppe|Apfelsine|||auftrag
 FL-141|Oregano|origanum-vulgare|Art|Dost|||auftrag
 FL-142|Pak Choi|brassica-rapa|Kulturform|Pakchoi,Bok Choy|||auftrag
-FL-143|Paprika|capsicum-annuum|Art|Gemüsepaprika,Spanischer Pfeffer|Im Garten wird Gemüsepaprika angebaut. Blockpaprika, Spitzpaprika und Cayenne-Chili sind Kulturformen derselben Art.||gbif2932944,vegDE
+FL-143|Paprika|capsicum-annuum|Art|Gemüsepaprika,Spanischer Pfeffer|Im Garten wird Gemüsepaprika angebaut. Blockpaprika, Spitzpaprika und Cayenne-Chili sind Kulturformen derselben Art.||gbif2932944,vegDE,ncsu143
 FL-144|Pastinake|pastinaca-sativa|Art||||auftrag
 FL-145|Petersilie|petroselinum-crispum|Kulturform|Blattpetersilie|||vegDE
 FL-146|Pfefferminze|mentha-x-piperita|Hybride|Pfefferminz|Hybride aus Wasserminze und Grüner Minze. Die Gattung umfasst weitere Arten.||mint
@@ -151,14 +151,14 @@ FL-149|Phacelia|phacelia|Gattung / Gruppe|Bienenfreund|||auftrag
 FL-150|Physalis|physalis|Gattung / Gruppe||||auftrag
 FL-151|Portulak|portulaca-oleracea|Art||||auftrag
 FL-152|Preiselbeere|vaccinium-vitis-idaea|Art||||auftrag
-FL-153|Quendel|thymus|Gattung / Gruppe|Wilder Thymian|||auftrag
+FL-153|Quendel|thymus-serpyllum|Art|Wilder Thymian|Hier der Sand-Thymian.||ncsu153
 FL-154|Queller|salicornia|Gattung / Gruppe||||auftrag
 FL-155|Quinoa|chenopodium-quinoa|Art||||auftrag
 FL-156|Quitte|cydonia-oblonga|Art||||vegDE
 FL-157|Radieschen|raphanus-sativus|Kulturform|Radies,Rettich|||rad,vegDE
 FL-158|Rettich|raphanus-sativus|Kulturform|Radi|||vegDE
 FL-159|Rhabarber|rheum|Gattung / Gruppe||||auftrag
-FL-160|Rhododendron|rhododendron|Gattung / Gruppe|Alpenrose||Giftig|gifts
+FL-160|Rhododendron|rhododendron-catawbiense|Art|Alpenrose|Als Beispiel der Catawba-Rhododendron.|Giftig|gifts,ncsu160
 FL-161|Ringelblume|calendula-officinalis|Art||||auftrag
 FL-162|Rose|rosa|Gattung / Gruppe||||auftrag
 FL-163|Rosenkohl|brassica-oleracea|Kulturform|Kohlsprossen|||kol2,vegDE
@@ -192,7 +192,7 @@ FL-190|Süßkartoffel|ipomoea-batatas|Art|Batate|||auftrag
 FL-191|Tabak|nicotiana|Gattung / Gruppe||Gattung. Die Referenz betrifft den Virginischen Tabak.|Giftig|toba
 FL-192|Tagetes|tagetes|Gattung / Gruppe|Studentenblume|||auftrag
 FL-193|Tanne|abies|Gattung / Gruppe||||auftrag
-FL-194|Thymian|thymus|Gattung / Gruppe||||auftrag
+FL-194|Thymian|thymus-vulgaris|Art||Hier der Echte Thymian.||ncsu194
 FL-195|Tomate|solanum-lycopersicum|Art|Paradeiser|||shade,vegDE
 FL-196|Topinambur|helianthus-tuberosus|Art||||auftrag
 FL-197|Veilchen|viola|Gattung / Gruppe||||auftrag
@@ -341,3 +341,4 @@ FL-339|Löffelkraut|cochlearia-officinalis|Art|Echtes Löffelkraut|||gbif5373276
 FL-340|Pimpinelle|sanguisorba-minor|Art|Kleiner Wiesenknopf,Poterium sanguisorba|Der Kleine Wiesenknopf gehört zu den Rosengewächsen. Er wird auch als Poterium sanguisorba geführt.||gbif3029430,obi7742448
 FL-341|Cayenne-Chili|capsicum-annuum|Kulturform|Chili,Cayenne,Peperoni|Lange, scharfe Schoten, die sich gut trocknen lassen. Dieselbe Art wie die Paprika.||gbif2932944
 FL-342|Ölrettich|raphanus-sativus|Kulturform|Gründüngungsrettich|Die Varietät oleiformis der Rettichart wird als Zwischenfrucht gesät. Als Kreuzblütler zählt sie zur Kohlpause.||gbif7678610,bauhausoelrettich
+FL-343|Habanero|capsicum-chinense|Art||Die Habanero steht hier beispielhaft für Capsicum chinense. Im Garten ist Cayenne-Chili wählbar.||ncsu029

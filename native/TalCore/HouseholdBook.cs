@@ -190,18 +190,23 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         }  // ↳ Ende von Schleife über Buyers.OrderByDescending(x…
         return shares;  // ↳ Liefert shares
     }  // ↳ Ende von DoorShares
-    Lot DoorLot(string k,int q)=>S.Lots.Where(l=>l.K==k&&Uncommitted(l)>0&&!IngredientHeld(l.K,l.Q)).OrderBy(l=>l.Until)  // ↳ DoorLot liefert S.Lots.Where(l=>l.K=… oder ersatzweise new Lot(0,k,q,1,F…
-        .ThenByDescending(l=>Game.Price(l.K,l.Q)).ThenBy(l=>l.Id).FirstOrDefault()??new Lot(0,k,q,1,F.Day,F.Day);  // ↳ Ergänzt die Argumente von S.Lots.Where(l=>l.K=…
+    public IEnumerable<Lot> DoorLots(string k)=>S.Lots.Where(l=>l.K==k&&Uncommitted(l)>0&&!IngredientHeld(l.K,l.Q))  // ↳ Nur die schon für die Haustür zugelassenen Chargen zeigen.
+        .OrderBy(l=>l.Until).ThenByDescending(l=>Game.Price(l.K,l.Q)).ThenBy(l=>l.Id);  // ↳ Dieselbe Entnahmereihenfolge für die Nachfrage und die Einzelwahl.
+    Lot DoorLot(string k,int q)=>DoorLots(k).FirstOrDefault()??new Lot(0,k,q,1,F.Day,F.Day);  // ↳ Ohne Vorrat bleibt ein Preisbeispiel ohne versendbare Quelle möglich.
 
     // Preisaufschlüsselung an der Haustür (BP-066.05): woraus sich der Preis des ersten Stücks einer Ware
     // für einen Haushalt zusammensetzt, mit derselben Charge wie DoorShares. Erst die Faktoren des
     // Marktpreises (Game.PriceSteps), dann die Prozentpunkte des Haushalts und der Geschmack der Sorte
     // auf diesen Preis. Jede Zeile ist der Unterschied zweier auf den Cent gerundeter Zwischenpreise,
     // daher ergeben die Zeilen genau den Preis der Dorfrunde, und kein Einfluss zählt zweimal.
-    public IReadOnlyList<PricePart> DoorPriceParts(int id,string k){  // ↳ Definiert DoorPriceParts mit Rückgabetyp IReadOnlyList<PricePart>
-        if(id is <2 or >5||!Produce(k))return [];  // ↳ Liefert [], falls id is <2 or >5||!Produce(k)
-        return DoorLotParts(id,DoorLot(k,1));  // ↳ Das Haushaltsbuch behält seine bisherige Beispielcharge für die Nachfrage.
-    }  // ↳ Ende der Beispielrechnung.
+    public IReadOnlyList<PricePart> DoorPriceParts(int id,string k)=>DoorSample(id,k).Parts;  // ↳ Die bisherige Preisauskunft nutzt unverändert dieselbe Rechnung.
+    public (Lot? Source,IReadOnlyList<PricePart> Parts) DoorSample(int id,string k)=>DoorSample(id,k,0);  // ↳ Der erste Stückpreis nutzt weiterhin die übliche Reihenfolge.
+    public (Lot? Source,IReadOnlyList<PricePart> Parts) DoorSample(int id,string k,int selected){  // ↳ Eine bewusste Auswahl gilt nur für diesen Posten und dieselbe Ware.
+        if(id is <2 or >5||!Produce(k))return (null,[]);  // ↳ Unbekannte Haushalte und Waren haben keinen solchen Preisweg.
+        var lot=selected==0?DoorLot(k,1):DoorLots(k).FirstOrDefault(l=>l.Id==selected);  // ↳ Gebundene oder verkaufte Ware niemals durch eine andere Sorte ersetzen.
+        if(lot==null)return (null,[]);  // ↳ Der Spieler muss den Ersatz selbst auswählen.
+        return (lot.Id==0?null:lot,DoorLotParts(id,lot));  // ↳ Liefert die gleiche Geschmacks- und Rundungsrechnung wie zuvor.
+    }  // ↳ Noch kein Transport und keine Änderung der Haushaltskasse.
     IReadOnlyList<PricePart> DoorLotParts(int id,Lot lot){  // ↳ Erklärt das erste Stück wahlweise für die konkrete Charge des Ladescheins.
         string k=lot.K;  // ↳ Ware, Güte und Geschmack stammen aus derselben Charge.
         var steps=Game.PriceSteps(k,lot.Q).ToList();  // ↳ Initialisiert steps mit eine Liste aus Game.PriceSteps(k,lot.Q)

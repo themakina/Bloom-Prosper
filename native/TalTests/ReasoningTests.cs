@@ -30,6 +30,24 @@ internal static class ReasoningTests  // ↳ Definiert die Klasse ReasoningTests
         }  // ↳ Ende von Complete
     }  // ↳ Ende von Echo
     static readonly MachineLoad Free=new(.11,4096,512,.1);  // ↳ Initialisiert Free mit eine neue Instanz mit (.11,4096,512,.1)
+    public static async Task BidRoute(ModelEndpoint device,MindService? service=null){  // ↳ Genau ein Hofstand mit und ohne freigegebenes Modell.
+        var(v,ask)=Context();  // ↳ Neuer Hof ohne fremde Gespräche und ohne persönliche Eingaben.
+        Require(v.ConfigureMind("market",new(Assistance.Decision,Tier:ModelTier.Detailed)).Ok,"Markt freigegeben");  // ↳ Beide Wege unterscheiden sich nur im Gerät.
+        var start=v.Brain.Prepare(ask)!;var before=ValleyStore.Encode(v);  // ↳ Der Verkäufer hat noch keine Lieferung zugesagt.
+        var answer=await v.Brain.AskLocal(start,device,Free,service:service);  // ↳ Die erste Preiswahl allein darf beim freigegebenen Dienst anfragen.
+        Require(answer.Kind==(device.Enabled?ReplyKind.Local:ReplyKind.Inactive)&&v.Brain.ApplyAnswer(start,answer).Ok,"Geprüftes Erstgebot "+answer.Kind);  // ↳ Weder Cache noch stiller Rückfall bei echter Probe.
+        var (other,opening)=v.Brain.OtherBids(start)!.First();  // ↳ Eigenständiges erreichbares Erstgebot des Mitbewerbers.
+        var bids=v.Brain.CompareCounters(start,other,opening,199m)!;  // ↳ Gleiches Angebot klassisch an beide Haushalte.
+        Require(bids.Current.Request.Previous==start.Pick!.Unit&&bids.Rival.Request.Previous==opening.Unit,"Getrennte Verhandlungspreise");  // ↳ Die Antworten erhalten nur das jeweils eigene Vorwissen.
+        var chosen=v.Brain.ChooseCompared(start,bids,ask.Actor)!;  // ↳ Den ersten Haushalt diesmal weiterführen.
+        Require(before.SequenceEqual(ValleyStore.Encode(v))&&chosen.Pick==bids.Current.Price,"Keine Bindung durch die Preiswahl");  // ↳ Bis zur Zusage unverbindlich.
+        decimal cash=v.F.Money,paid=chosen.Pick!.Total;  // ↳ Tatsächlich bestätigter Gesamtbetrag.
+        Require(v.Brain.Commit(chosen,chosen.Selected).Ok&&v.F.Money==cash,"Zusage ohne vorzeitigen Erlös");  // ↳ Nur diese eine Lieferung.
+        v=ValleyStore.Decode(ValleyStore.Encode(v));  // ↳ Die echte Fahrt auf einem geladenen Hof beenden.
+        for(int i=0;i<6000&&v.Busy;i++)v.Advance(.1);  // ↳ Reguläre Übergabe.
+        Require(!v.Busy&&v.F.Money==cash+paid&&v.Experience(other)==null&&v.Experience(ask.Actor)?.Paid==paid&&  // ↳ Keine Zahlung oder Erinnerung beim zweiten Käufer.
+            v.S.Journal.Any(x=>x.Contains(v.S.People[ask.Actor].Name)&&x.Contains(Bloom.Euro.Show(paid,true))),"Betrag, Gedächtnis und Übergabemeldung");  // ↳ Keine Ausgabe des Namens.
+    }  // ↳ Dieselbe Szene für die getrennte echte Modellprobe.
     public static async Task External(string model,int port){  // ↳ Definiert External mit Rückgabetyp Task
         var (v,a)=Context();v.ConfigureMind("market",new(Assistance.Decision,Tier:ModelTier.Detailed));  // ↳ Setzt var (v,a) auf Context()
         var ep=new ModelEndpoint(true,port,model,Seconds:60);  // ↳ Initialisiert ep mit ein neues Objekt vom Typ ModelEndpoint
@@ -125,9 +143,46 @@ internal static class ReasoningTests  // ↳ Definiert die Klasse ReasoningTests
         Require((await Ask(20,stop.Token)).Kind==ReplyKind.Cancelled&&(await Ask(21)).Kind==ReplyKind.Cached,"Kein Cachetreffer nach Abbruch");  // ↳ Ein Widerruf hat Vorrang vor der gespeicherten Wahl
         Console.WriteLine("OK BERATUNGSABBRUCH · 16 wartende Fragen entfernt, neue Auswahl erreichbar, kein nachträglicher Versand, ein aktiver Dienst");  // ↳ Markiert die belegte Freigabe in der KI-Probe
     }  // ↳ Ende der Abbruchprobe
+    static async Task BuyerLimits(){  // ↳ Marktfreigaben auch vor dem Versand an den Prüfdienst durchsetzen.
+        var(v,ask)=Context();var echo=new Echo();var service=new MindService(echo);  // ↳ Eigene Warteschlange ohne Modell und ohne Netz.
+        Task<MindAnswer> Ask(BloomTicket ticket)=>v.Brain.AskLocal(ticket,new(true),Free,service:service);  // ↳ Derselbe Aufruf wie in der Verkaufsansicht.
+        void Set(MarketLimits limits)=>Require(v.ConfigureMind("market",new(Assistance.Decision,Tier:ModelTier.Detailed){Limits=limits}).Ok,"Haushaltswahl");  // ↳ Gültige Freigabe mit tatsächlichem Einstellungswechsel.
+        var excluded=new MarketLimits().WithBuyer(ask.Actor,false);Set(excluded);  // ↳ Nur einen Haushalt sperren.
+        var locked=v.Brain.Prepare(ask)!;  // ↳ Die Sperre muss schon vor jeder Preiswahl wirken.
+        Require(!locked.Available&&locked.State.Options.Count==0&&!(await Ask(locked)).FromModel&&echo.Runs==0,"Gesperrter Haushalt ohne Modellfrage");  // ↳ Keine Übermittlung des persönlichen Verlaufs.
+        int other=v.Bids(ask.Site,ask.Item,ask.Grade,ask.Count,0).First(x=>x.Accepts&&x.Person!=ask.Actor).Person;  // ↳ Eine erreichbare Gegenpartei im selben Hof.
+        var opening=v.Brain.Prepare(ask with{Actor=other})!;  // ↳ Die Sperre gilt nicht für die übrigen Haushalte.
+        Require(opening.Available&&v.Brain.OtherBids(opening)!.All(x=>x.Actor!=ask.Actor)&&v.PersonalOffer(ask.Site,ask.Item,ask.Grade,ask.Count,false,1m,ask.Actor)!=null,"Direktangebot bleibt zugänglich");  // ↳ Weder Umgehung über den Vergleich noch Entzug manueller Möglichkeiten.
+        Require(!v.ConfigureMind("market",new(){Limits=new(){Excluded=16}}).Ok,"Keine unbekannte Haushaltskennung");  // ↳ Die Maske lässt nur vier Haushalte zu.
+        Set(new(Floor:200));var costly=v.Brain.Prepare(ask)!;  // ↳ Die Kasse dieses Haushalts reicht für keine Preisvariante.
+        Require(!(await Ask(costly)).FromModel&&echo.Runs==0,"Keine Anfrage ohne zulässigen Preis");  // ↳ Ein aktiver Dienst verbraucht dafür keine Rechenzeit.
+        Set(new(Deviation:0));var limited=v.Brain.Prepare(ask)!;var answer=await Ask(limited);  // ↳ Mehrere Gebote liegen vor, nur der klassische Preis ist zulässig.
+        using(var json=JsonDocument.Parse(echo.Last)){  // ↳ Die tatsächlich übermittelte Auswahl auslesen.
+            var options=json.RootElement.GetProperty("options");  // ↳ Keine Preisoption außerhalb der erlaubten Abweichung.
+            Require(limited.State.Options.Count>1&&options.GetArrayLength()==1&&options[0].GetProperty("choice").GetString()==limited.State.Native&&  // ↳ Die Wahl vor jeder Anfrage begrenzen.
+                answer.FromModel&&answer.Choice==limited.State.Native&&v.Brain.ApplyAnswer(limited,answer).Ok,"Nur der erlaubte Stückpreis gelangt zum Modell");  // ↳ Der Prüfdienst antwortet mit der letzten übermittelten Variante.
+        }  // ↳ Keine Modelltexte im Prüfprotokoll.
+        Set(excluded);Set(new(Deviation:0));  // ↳ Die Erlaubnis nachträglich entziehen und wiederherstellen.
+        Require(!v.Brain.ApplyAnswer(limited,answer).Ok&&!v.Brain.Commit(limited,limited.Selected).Ok,"Alte Preiswahl bleibt entwertet");  // ↳ Eine frische Anfrage ist erforderlich.
+        var highest=limited.State.Options.Max(o=>o.Unit);Set(new(Floor:highest));  // ↳ Der klassische Preis unterschreitet die gewählte Grenze.
+        var fresh=v.Brain.Prepare(ask)!;answer=await Ask(fresh);  // ↳ Die einzige zulässige Variante kann über dem klassischen Betrag liegen.
+        Require(answer.FromModel&&v.Brain.ApplyAnswer(fresh,answer).Ok&&fresh.Pick!.Unit==highest&&fresh.Selected!=fresh.State.Native&&!v.Busy,"Höheres Gebot zulässig, kein Auftrag");  // ↳ Das Modell hat keinen direkten Buchungsweg.
+        Require(!v.Brain.ApplyAnswer(fresh,answer).Ok&&!v.Brain.ApplyAnswer(fresh,answer with{Kind=ReplyKind.Error,Choice=fresh.State.Native}).Ok&&  // ↳ Weder doppelte Antwort noch späterer Ersatz darf die Wahl überschreiben.
+            fresh.Pick!.Unit==highest&&!v.Busy,"Einmalige Preiswahl vor Zusage");  // ↳ Noch keine Reservierung vor der ausdrücklichen Auswahl.
+        Require(v.Brain.Commit(fresh,fresh.Selected).Ok,"Händisch bestätigtes Gebot");Set(excluded);  // ↳ Eine nachträgliche Sperre widerruft keine getroffene Zusage.
+        v=Tal.FarmFixtures.Reload(v);Require(v.Policy("market").Limits==excluded&&v.S.Intelligence!.Pending?.Unit==highest,"Bestätigte Preisbindung und Sperre nach Laden");  // ↳ Trotz neuer Freigabe bleibt der bestätigte Preis bestehen.
+        for(int i=0;i<7000&&v.Busy;i++)v.Advance(.05);  // ↳ Die zugesagte Lieferung wirklich ausführen.
+        Require(!v.Busy&&v.Experience(ask.Actor)?.Paid==highest&&!v.Brain.Prepare(ask)!.Available,"Erste Zusage bezahlt und neue Verhandlung gesperrt");  // ↳ Die Sperre greift ab der nächsten Runde.
+        Console.WriteLine("OK HAUSHALTSFREIGABE · kein Versand ohne Freigabe, zulässige Preisoptionen, erneute Sperre, direkte Gebote und bestätigte Zahlung nach Laden");  // ↳ Der Nachweis betrifft den lokalen Prüfdienst.
+    }  // ↳ Keine Änderung am Preis der ursprünglichen Zusage.
     public static async Task Run(){  // ↳ Definiert Run mit Rückgabetyp Task
         await ServiceTiming();  // ↳ Prüft die belegte Übergangszeit auch nach dem Abbruch einer laufenden Anfrage
         await WithdrawSale();  // ↳ Prüft Widerruf bei einer gleichzeitig bestätigten Marktlieferung.
+        await BuyerLimits();  // ↳ Verhandlungsrechte über einzelne Käufer und erlaubte Preise prüfen.
+        var bidders=new Echo();var bidsService=new MindService(bidders);  // ↳ Nur ein lokaler Prüfdienst für diese beiden Abläufe.
+        await BidRoute(new(false),bidsService);Require(bidders.Runs==0,"Ohne Modell kein Aufruf");  // ↳ Aktiver Markt bei deaktiviertem Gerät.
+        await BidRoute(new(true),bidsService);Require(bidders.Runs==1,"Nur ein Modellaufruf im Erstgespräch");  // ↳ Keine zusätzliche Anfrage beim Mitbieten.
+        Console.WriteLine("OK BIETWEGE · klassisch und mit Prüfdienst, Guthaben, Gedächtnis und Übergabemeldung nach Laden");  // ↳ Keine echte Modellleistung behaupten.
         await PendingCancellation();  // ↳ Prüft die Freigabe bei Abbruch vor dem übrigen Modelllauf
         var (v,a)=Context();  // ↳ Setzt var (v,a) auf Context()
         var client=new Echo();  // ↳ Initialisiert client mit ein neues Objekt vom Typ Echo

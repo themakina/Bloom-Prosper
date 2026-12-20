@@ -106,13 +106,92 @@ public sealed partial class ClimateGrid  // ↳ Definiert die Klasse ClimateGrid
     }  // ↳ Ende von Pace
 }  // ↳ Ende von ClimateGrid
 
+public readonly record struct RoadFilm(int Liquid,int Ice)  // ↳ Wasser und Eis als Wasseräquivalent in Zehntelmillimetern, getrennt von der Bodenreserve.
+{  // ↳ Die Schicht betrifft nur die sichtbare Wegoberfläche.
+    internal const int Limit=80;  // ↳ Am Referenzort laufen Zuflüsse oberhalb von acht Millimetern ab.
+}  // ↳ Ein trockener Weg hat weder freie noch gefrorene Anteile.
+
 public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 {  // ↳ Beginn von Valley
     // Points the open meadow has lost since the last rain: the valley value,
     // and once that is spent a quarter of a soak for every dry day, so that
     // in a long drought the slow fields dry out as well. Rain soaks them all.
+    int NewBedMoisture(Site site){  // ↳ Erst nach erfolgreicher Bauprüfung und vor dem Eintragen des Beets messen.
+        if(Nature.Climate==0||!F.Options.Reserve)return S.Water.OpenGround;  // ↳ Die einfache Spielregel behält den talweiten Ausgangswert.
+        if(Deficit==0)return 100;  // ↳ Im Regen sind alle freien Felder gleich nass.
+        int Read(Cell p){  // ↳ Nur das angrenzende Erdreich zählt, keine in derselben Randzelle stehende Nachbarkultur.
+            float rate=Climate.Drying(p);  // ↳ Sonne, Ufer, Wind und Geländelage wie auf der Feuchtekarte.
+            return float.IsNaN(rate)?S.Water.OpenGround:OpenMoisture(rate);  // ↳ Eine nur teilweise freie Dachzelle hat keinen eigenen Wiesenwert.
+        }  // ↳ Ende des örtlichen Messwerts.
+        double average=site.Form is {} outline?outline.MeanMoisture(Read):site.Cells().Average(Read);  // ↳ Bei einem Standardbeet sind alle vier Felder gleich groß.
+        return (int)Math.Round(average);  // ↳ Einmal auf die im Spiel angezeigte Feuchtestufe runden.
+    }  // ↳ Ende der Startfeuchte.
+    public static SoilLayers LayersOf(Tile bed){  // ↳ Den heutigen Wasserstand einschließlich Regen und bereits gebuchter Gaben anzeigen.
+        decimal wet=bed.Soil.ExactMoisture;int stored=(int)(wet*10);  // ↳ Die Reserve bleibt die alleinige Quelle für das Gesamtwasser.
+        if(bed.Soil.Layers is not {} last||last.Rest>stored)return SoilLayers.Start(wet);  // ↳ Altstände haben keine gesicherte Schichtgeschichte.
+        var (top,low,_)=last.Supply(stored,0);  // ↳ Vor dem Abend nur den sofortigen Überlauf berücksichtigen.
+        return new(0,top,low,0,0,0,0,0,0,0);  // ↳ Eine Vorschau verändert weder Bilanz noch Spielstand.
+    }  // ↳ Ende des momentanen Schichtstands.
+    void CloseLayers(Tile bed,decimal wet,decimal remaining,bool grows){  // ↳ Genau einmal im echten Wachstumsabschluss tätig werden.
+        var soil=bed.Soil;  // ↳ Ein Boden bleibt auch über Ernte und Folgesaat bestehen.
+        if(Nature.Climate==0||!F.Options.Reserve){soil.Layers=null;return;}  // ↳ Ohne Klima oder Wasserreserve keine scheinbare Bilanz fortführen.
+        int stored=(int)(wet*10);var site=By(bed.Id)!;  // ↳ Die Probe an derselben Stelle wie das Pflanzenklima nehmen.
+        int seep=ClimateGrid.GroundAt(S.Seed,CentreOf(site)) switch{SoilKind.Sand=>150,SoilKind.Ton=>30,SoilKind.Humus=>60,_=>90};  // ↳ Modellgrenzen pro Nacht von drei Punkten auf Ton bis fünfzehn auf Sand.
+        var prior=soil.Layers is {} old&&old.Rest<=stored?old:SoilLayers.Start(wet);  // ↳ Einen unbekannten Anfangsbestand nicht als neue Gießgabe verbuchen.
+        int demand=grows?Planting.For(bed).Water*10:0;  // ↳ In der Wachstumspause gibt es keine Entnahme durch die Pflanze.
+        bool deep=grows&&Atlas.Profiles[bed.Crop].Root>1;  // ↳ Dieselbe Wurzeltiefe wie bei der Berechnung der Verdunstung verwenden.
+        soil.Layers=prior.Close(F.Day,stored,(int)(remaining*10),seep,demand,deep,grows&&site.Raised?Game.RaisedDrain*10:0);  // ↳ Das Hochbeet entwässert nur bei tatsächlichem Wachstum.
+    }  // ↳ Ende des Tagesabschlusses.
     int Deficit=>F.Weather=="rain"?0:Math.Max(100-S.Water.OpenGround,25*DryDays);  // ↳ Deficit liefert je nach F.Weather=="rain" entweder 0 oder Math.Max(100-S…
     int OpenMoisture(float rate)=>(int)Round(Math.Clamp(100-Deficit*rate,0,100));  // ↳ OpenMoisture liefert (int)Round(Math.Clamp(100-Deficit*rate,0…
+
+    RoadFilm FilmUntil(int minute){  // ↳ Wie die Schneedecke aus dem Morgenwert ableiten, niemals beim Anzeigen fortschreiben.
+        var start=S.Water.RoadAtDawn.GetValueOrDefault();  // ↳ Frühere Spielstände beginnen ohne Altfilm.
+        if(start==default&&S.Water.SnowAtDawn==0&&F.Weather!="rain")return default;  // ↳ Für trockene Tage keine Klimaberechnung auslösen.
+        var day=ClimateAt(Home);  // ↳ Wie bei Schnee und Frost dient der Hof als Referenz für die gemeinsame Wetterzelle.
+        float low=NightLow(day.Temperature,F.Weather),liquid=start.Liquid,ice=start.Ice;  // ↳ Dieselbe nächtliche Abkühlung wie beim Pflanzenschutz.
+        for(int from=0;from<minute;from+=360){  // ↳ Morgen, Vormittag, Nachmittag und Abend bleiben auch beim Überspringen des Tages erhalten.
+            int to=Math.Min(minute,from+360);float share=(to-from)/1440f;  // ↳ Nur den bereits vergangenen Anteil der sechs Stunden berücksichtigen.
+            float heat=from is 360 or 720?day.Temperature:low;  // ↳ Die hellen Stunden können das Eis der Nacht wieder antauen.
+            float melt=Max(0,SnowAt(from)-SnowAt(to))*30;  // ↳ Ein vollständiger Rückgang der Schneedecke hinterlässt höchstens drei Millimeter Film.
+            liquid+=day.Rain*10*share+melt;  // ↳ Tagesregen zeitanteilig zuführen, ohne Brunnen, Vorrat oder Beet zu verändern.
+            float phase=Math.Clamp(-heat*10*share,-ice,liquid);  // ↳ Je Grad und Tag wechselt höchstens ein Millimeter zwischen den beiden Anteilen.
+            ice=Min(RoadFilm.Limit,ice+phase);  // ↳ Überschüssiger Niederschlag kann auf der Eisdecke ablaufen.
+            liquid=Math.Clamp(liquid-phase-(7+day.Evaporation*3)*share,0,RoadFilm.Limit-ice);  // ↳ Abfluss und Verdunstung mindern nur den flüssigen Anteil.
+        }  // ↳ Ein Aufruf mit 1440 Minuten liefert den verbindlichen nächsten Morgen.
+        int frozen=(int)Round(ice);  // ↳ Gemeinsame Rundung verhindert zusätzliche Zehntel beim Gefrieren.
+        return new((int)Round(ice+liquid)-frozen,frozen);  // ↳ Schichtdicke und Eis in der Genauigkeit der Standortanzeige.
+    }  // ↳ Vorschau und Tagesabschluss benutzen denselben Weg.
+
+    void SettleFilm(){  // ↳ Einziger Schreibzugriff am Tagesende, vor der Abrechnung der Schneedecke.
+        var film=FilmUntil(1440);  // ↳ Auch eine kurze Spielrunde reicht bis zum Ende des Wettertags.
+        S.Water.RoadAtDawn=film==default?null:film;  // ↳ Nach Abtrocknung keine leeren Daten mitführen.
+    }  // ↳ Die Nutzwasserbilanz bleibt unverändert.
+
+    (ClimateGrid? Grid,string Weather,int Slot,int Snow,RoadFilm? Start) filmSource;  // ↳ Alle Wege nutzen denselben Zehnminutenwert der Wetterzelle.
+    RoadFilm referenceFilm;  // ↳ Nur ein flüchtiger Rechenwert, kein weiterer Spielstand.
+    public RoadFilm RoadWeather{  // ↳ Die Darstellung erneuert ihre gemeinsame Karte erst bei einer wirklichen Änderung.
+        get{  // ↳ Auch nach einem Wetterwechsel oder einer Geländeänderung neu berechnen.
+            var key=(Climate,F.Weather,Slot:(int)(F.Minutes/10),S.Water.SnowAtDawn,S.Water.RoadAtDawn);  // ↳ Keine Abhängigkeit von Bildrate und Kamerafahrt.
+            if(filmSource!=key){filmSource=key;referenceFilm=FilmUntil(key.Slot*10);}  // ↳ Standortkarte und Wegmaterial bleiben synchron.
+            return referenceFilm;  // ↳ Die lokale Tiefenänderung erfolgt erst am gewählten Meter.
+        }  // ↳ Ende der gemeinsamen Berechnung.
+    }  // ↳ Kein Zugriff auf Regenstation oder Tank.
+
+    public RoadFilm? FilmAt(Cell p){  // ↳ Auf Kies und auf versiegelten Wegen steht dieselbe Abfrage zur Verfügung.
+        if(!p.Inside||At(p) is not {Kind:"path"} road)return null;  // ↳ Wiese, Dächer, Teiche und Beete haben ihre eigenen Modelle.
+        return FilmOn(road);  // ↳ Standortauskunft und Darstellung benutzen dieselbe Schicht.
+    }  // ↳ Nur wirkliche Wege haben Messwerte.
+
+    public RoadFilm FilmOn(Site road){  // ↳ Bereits bekannte Wegstücke direkt lesen, ohne für jeden Meter alle Objekte zu durchsuchen.
+        if(road.Kind!="path"||!road.At.Inside)throw new ArgumentException("Ein Weg im Tal wird benötigt.",nameof(road));  // ↳ Nur gültige Weghöhen abfragen.
+        var film=RoadWeather;  // ↳ Den gemeinsamen Wetterverlauf am Standort auswerten.
+        if(film==default)return default(RoadFilm);  // ↳ Trockene Wegmeter von Flächen ohne Weg unterscheiden.
+        float hollow=Climate.Lie(road.At).Hollow;  // ↳ Dieselben Nachbarhöhen wie bei der Abtrocknung des Bodens.
+        float factor=(road.Pavers||road.Owner==1?1f:.68f)*(.62f+.38f*hollow);  // ↳ In Kies und auf Kuppen bleibt weniger Wasser als in Pflastermulden.
+        int frozen=(int)Round(film.Ice*factor);  // ↳ Für Eis und flüssiges Wasser gilt dieselbe verfügbare Vertiefung.
+        return new((int)Round((film.Liquid+film.Ice)*factor)-frozen,frozen);  // ↳ Auch lokal überschreitet die Schicht nie den Referenzwert.
+    }  // ↳ Versiegelte Stellen liefern weiterhin keine Feuchte für offene Böden.
 
     // Moisture of the ground at its place in percent: a bed has its own soil
     // water, open ground follows the valley at the pace of the field. None

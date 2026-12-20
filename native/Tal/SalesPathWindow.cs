@@ -144,8 +144,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(row.Delivery is {} plan)Button(969,722,187,53,"Tour ansehen",()=>{draft=plan.Options;FreightTab(0);});  // ↳ Bietet „Tour ansehen“ als Aktion an, falls row.Delivery is {} plan
         Button(row.Delivery==null?969:1168,722,row.Delivery==null?459:260,53,"Auftrag erteilen",()=>{  // ↳ Bietet „Auftrag erteilen“ als Aktion an
             if(V.StockDealNote(row.Stock)!=risk){App.Tell("Der Vertragsbedarf hat sich geändert. Prüfe die Ladung erneut.");CompareToday();return;}  // ↳ Keine Freigabe mit inzwischen überholter Warnung.
-            if(App.Act(V.TakeSale(row))){App.Open("");View.Track(row.Staff?V.Helper:V.Player);}  // ↳ Führt den Zweig aus, wenn App.Act(V.TakeSale(row))
-            else CompareToday();  // ↳ Führt den Alternativzweig aus
+            CheckDispatch($"{Outlet(row)} · {row.Count} Stück für {Euro.Show(row.Value)}",row.Stock,()=>{  // ↳ Der Vergleich darf die Freigabe vor dem ersten betroffenen Abend nicht umgehen.
+                if(App.Act(V.TakeSale(row))){App.Open("");View.Track(row.Staff?V.Helper:V.Player);}  // ↳ Erst nach bestätigtem Auftrag zur ausführenden Person wechseln.
+                else CompareToday();  // ↳ Nach einer Änderung wieder die verfügbaren Wege ermitteln.
+            });  // ↳ Ende der Freigabe für die angezeigte Ladung.
         },true,control:"Absatz bestätigen",advice:risk==""?null:risk);  // ↳ Auch der Tastaturfokus nennt die betroffene Abholung.
     }  // ↳ Ende von PathContents
 }  // ↳ Ende von Hud

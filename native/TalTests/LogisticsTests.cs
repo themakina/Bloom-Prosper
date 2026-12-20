@@ -339,12 +339,49 @@ public static partial class LogisticsTests  // ↳ Definiert die Klasse Logistic
             v=Reload(v);  // ↳ Reservierungen und Abholung müssen auch nach dem Laden zusammenpassen.
             Check(v.S.Lots.Count==units+extra&&v.S.Lots.All(l=>l.Until==due),"Letzter haltbarer Abend");  // ↳ Kein vorzeitiger Verderb in der Kontrollgruppe.
             int delivered=extra<0?0:units,lost=units+extra-delivered;  // ↳ Bei Fehlmenge erfolgt keine Teilabholung.
+            var snapshot=ValleyStore.Encode(v);var night=v.ForecastNight();  // ↳ Die Prognose folgt auf das Laden und geht der Abholung voraus.
+            Check(night.Loss==lost&&night.Recovered==lost&&night.Pickup==delivered&&night.Saved==0&&  // ↳ Volle Lieferung, ein Stück Überschuss oder ausbleibende Abholung.
+                snapshot.SequenceEqual(ValleyStore.Encode(v)),"Abholung vor Verderb und Sammelbox, ohne Vorabbuchung");  // ↳ Auch Kasse und Lager bleiben unberührt.
+            if(extra==1){  // ↳ Ein laufender Marktverkauf beansprucht das erste der sieben Stücke.
+                var reserved=Reload(v);var trade=reserved.Offer(reserved.Market.Id,key,1,1)!;  // ↳ Der Markt und der Vertrag dürfen keine Charge teilen, die nur ein Stück enthält.
+                Yes(reserved.Ship(trade));reserved=Reload(reserved);  // ↳ Vor dem Losgehen ist die Verkaufsladung bereits gebunden.
+                var held=reserved.ForecastNight();  // ↳ Die Ware im Auftrag bleibt aus der Sammelbox ausgeschlossen.
+                Check(held.Pickup==units&&held.Recovered==0&&held.Items.Single(i=>i.Lot==v.S.Lots[0].Id).Pickup==0,"Verkauf hat seine eigene Charge");  // ↳ Der Vertrag nimmt die sechs anderen Tomaten.
+                reserved.Cancel();Check(reserved.ForecastNight().Recovered==1,"Abbruch gibt den Rest wieder frei");  // ↳ Nach der Freigabe bleibt eine Tomate für die Sammelbox.
+            }  // ↳ Die reguläre Abnahme läuft im unveränderten Ausgangshof weiter.
             var left=v.S.Lots.Skip(delivered).Select(l=>l.Origin).ToArray();  // ↳ Nur die nach der Auslagerung verbliebenen Chargen dürfen im Komposter ankommen.
             if(extra==1){v.F.Minutes=1439.95;v.Advance(.05/Valley.ClockRate);}else Yes(v.Finish());  // ↳ Auch die automatisch fortlaufende Nacht mit Überschuss prüfen.
             Check(v.Stock==0&&v.Deal!.Pickups!.Single().Units==delivered&&v.Ledger.Sales==delivered,"Vertragsmenge am Verfallstag");  // ↳ Die bezahlte Ware verlässt den Hof genau einmal.
             Check(v.S.Spoiled==lost&&v.Ledger.Lost==lost&&v.Bin!.Waiting==lost&&v.Bin.Queue.Select(x=>x.Origin).SequenceEqual(left),"Verkaufte Tomaten im Komposter");  // ↳ Auch bei Platz im Behälter zählt nur tatsächlich verdorbene Ware.
             Reload(v);  // ↳ Ein zweiter Zugriff auf verkaufte Ware würde die Reststoffbilanz ungültig machen.
         }  // ↳ Ende der drei Vertragsmengen.
+        foreach(int n in new[]{2,3,units}){  // ↳ Lieferungen unter, an und über der Mindestmenge.
+            var v=Reload(start);var cycle=new DealCycle(1,7){PartialFrom=3};  // ↳ Ein Termin mit Teilabholung ab drei Stück und Bonus nur bei voller Lieferung.
+            var single=v.DealQuote(key,cycle,true);  // ↳ Die erste Fälligkeit bleibt dieselbe wie beim Wochenplan.
+            while(v.F.Day<due){  // ↳ Legt die Charge im echten Haltbarkeitsfenster an.
+                if(v.F.Day==due-days+1)FarmFixtures.Stock(v,key,n);  // ↳ Einzeln eingelagerte Tomaten ohne künstlich große Erntemenge.
+                if(v.F.Day==signed){single=v.DealQuote(key,cycle,true);Yes(v.SignDeal(single));}  // ↳ Verwendet den Preis des Abschlusstages.
+                Yes(v.Finish());  // ↳ Bis zum letzten haltbaren Abend verstreicht die echte Lagerzeit.
+            }  // ↳ Ende der Vorlaufzeit.
+            decimal amount=n==units?single.Price+single.Bonus:single.Price*n/units;  // ↳ Bei der letzten vollen Lieferung muss auch der Bonus buchbar sein.
+            foreach(decimal room in new[]{amount,amount-.01m}){  // ↳ Ein Cent weniger Spielraum lässt die ganze Abholung entfallen.
+                var c=Reload(v);c.F.Money=1_000_000_000m-room;c=Reload(c);  // ↳ Auf der öffentlichen Kassengrenze und knapp darüber.
+                int take=n>=3&&room==amount?n:0;var forecast=c.ForecastNight();  // ↳ Zwei Stück bleiben stets unter der Schwelle.
+                Check(forecast.Pickup==take&&forecast.Loss==n-take&&forecast.Recovered==n-take,"Mindestmenge und Kassengrenze in der Nachtvorschau");  // ↳ Eine gesperrte Buchung darf keinen Verderb verdecken.
+                Yes(c.Finish());c=Reload(c);  // ↳ Der Tagesabschluss muss mit der Vorschau übereinstimmen.
+                Check(c.S.Spoiled==forecast.Loss&&c.Bin!.Waiting==forecast.Recovered&&c.Ledger.Sales==take,"Tatsächliche Abnahme an der Grenze");  // ↳ Alle Stücke sind entweder abgeholt oder verdorben.
+            }  // ↳ Ende der beiden Buchungsgrenzen.
+            if(n==units){  // ↳ Die Kühlung wird vor der Abholung bezahlt und kann genau den fehlenden Cent freigeben.
+                int depot=Build(v,new(4,3)),fish=v.F.Next;FarmFixtures.Stock(v,"carp",1);  // ↳ Ein frischer Fisch sorgt für einen Strombedarf ohne weiteren Verderb heute.
+                Send(v,new(0,depot,1,Lot:fish));  // ↳ Die fälligen Tomaten bleiben vollständig im Haus.
+                v.F.Money=1_000_000_000m-amount+.01m;v=Reload(v);  // ↳ Ohne vorherige Stromrechnung wäre der Gesamtbetrag unzulässig.
+                var budget=v.ForecastNight();decimal cash=v.F.Money;  // ↳ Dieselbe Nacht berücksichtigt die Stromkosten und die Lieferung.
+                Check(budget.Cost>0&&budget.Pickup==units&&budget.Loss==0,"Kühlstrom vor der Buchungsgrenze");  // ↳ Der Erlös findet mit dem Bonus Platz in der Kasse.
+                Yes(v.Finish());v=Reload(v);  // ↳ Tatsächliche Reihenfolge im gespeicherten Abschluss belegen.
+                Check(v.F.Money==cash-budget.Cost+amount&&v.Ledger.Sales==units&&v.Bin!.Waiting==0,"Strom und Auszahlung einmal gebucht");  // ↳ Der Fisch und seine Kühlung gehören nicht zum Vertrag.
+            }  // ↳ Ende des Vergleichs mit Stromverbrauch.
+        }  // ↳ Ende der Mindestmengenprobe.
+        Console.WriteLine("OK ABHOLNACHT · Verfall und Sammelbox nach Voll- und Teilabholung, Verkauf, Abbruch, Laden und Centgrenze mit Bonus und Kühlstrom");  // ↳ Eigener Beleg für die unverbindliche Vorschau.
         Console.WriteLine($"OK VERTRAGSKOMPOST · {units} Tomaten am letzten haltbaren Abend, kein Doppelverbrauch, ein Rest bei Überschuss, keine Teilabholung bei Fehlmenge, geladen");  // ↳ Die geprüfte Menge aus dem Vertrag ausgeben.
     }  // ↳ Ende der gemeinsamen Abendabrechnung.
 

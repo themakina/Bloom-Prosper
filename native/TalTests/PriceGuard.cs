@@ -802,10 +802,16 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
         var q=v.DealQuote(k,cycle,true);var standard=v.DealQuote(k);  // ↳ Beide Angebote nutzen den Kurs des Unterschriftstags.
         Require(q.Ok&&q.First==6&&q.Price==121.20m&&q.Price==standard.Price&&q.Rate?.Cycle==cycle&&  // ↳ Trotz späterer Abholung bleiben acht Stück zu je 15,15 Euro zugesagt.
             v.DealQuoteParts(k,cycle).Sum(x=>x.Amount)==q.Price,"Abholpreis am ersten Abend");  // ↳ Die sichtbare Aufschlüsselung muss auf den Cent aufgehen.
-        foreach(int start in new[]{int.MinValue,0,2,3,8,int.MaxValue}){  // ↳ Drei gilt ausschließlich als fehlendes Zusatzfeld.
+        foreach(int start in new[]{1,2,8,14,28}){  // ↳ Kürzere und längere Zusagen halten den Preis, ersetzen aber kein schon gelesenes Angebot.
+            var dated=cycle with{Start=start};var proposal=v.DealQuote(k,dated,true);  // ↳ Bezieht den gewünschten Termin aus demselben Markt.
+            Require(proposal.Ok&&proposal.First==v.F.Day+start&&proposal.Price==q.Price&&!v.SignDeal(q with{Schedule=dated}).Ok,"Abweichender Vorlauf "+start);  // ↳ Eine geänderte Terminfolge braucht eine neue Zustimmung.
+        }  // ↳ Ende der zusätzlichen Preisvergleiche.
+        foreach(int start in new[]{int.MinValue,-1,0,3,29,int.MaxValue}){  // ↳ Drei gilt ausschließlich als fehlendes Zusatzfeld.
             var invalid=cycle with{Start=start};  // ↳ Ungültige Werte nicht still auf die Standardfrist kürzen.
             Require(!v.DealQuote(k,invalid).Ok&&!v.SignDeal(q with{Schedule=invalid}).Ok,"Ungültiger Vorlauf "+start);  // ↳ Angebot und Bestätigung getrennt absichern.
         }  // ↳ Ende der ungültigen Terminwerte.
+        var daily=v.DealQuote(k,cycle with{Spot=true},true);  // ↳ Eine gleiche heutige Summe macht die Zahlungsformen nicht austauschbar.
+        Require(daily.Ok&&daily.Price==q.Price&&!v.SignDeal(q with{Schedule=daily.Schedule}).Ok&&!v.SignDeal(daily with{Rate=q.Rate}).Ok&&raw.SequenceEqual(Save(v)),"Unterschrift nach Preiswechsel");  // ↳ Kein rückwirkender Wechsel und keine Nebenbuchung.
         var other=v.DealQuote(k,cycle with{Start=4},true);  // ↳ Ein zulässiger Nachbartermin gilt nicht für die gewählte Zusage.
         foreach(var forged in new[]{q with{First=other.First},q with{Schedule=other.Schedule},q with{Weeks=other.Weeks},  // ↳ Tag, Folge und Einzelabende getrennt austauschen.
             q with{Rate=other.Rate},q with{Price=q.Price+.01m},q with{Rate=q.Rate! with{Unit=15.16m}}})  // ↳ Fremde Preisbelege und einzelne Centabweichungen abweisen.
@@ -816,6 +822,8 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
         Reject(legacy,d=>d.Next=6,"Altfrist verschoben");  // ↳ Die neue Wahl darf den Altvertrag nicht nachträglich verlängern.
         Reject(legacy,d=>{d.Cycle=cycle;d.Next=6;},"Vorlauf ohne Beleg");  // ↳ Ein passend verschobener Termin braucht eine neue Zusage.
         Require(v.SignDeal(q).Ok,"Spätere Abholung bestätigen");var signed=Save(v);  // ↳ Erst jetzt besteht die Bindung.
+        Reject(signed,d=>{var weaker=cycle with{Stake=20};d.Cycle=weaker;d.Rate=d.Rate! with{Cycle=weaker};d.Penalty=6.06m;},"Geringere Strafe trotz unverändertem Bonus");  // ↳ Zwei geänderte Abreden dürfen keinen höheren Vorteil erzeugen.
+        Reject(signed,d=>{var stronger=cycle with{Stake=120};d.Cycle=stronger;d.Rate=d.Rate! with{Cycle=stronger};d.Penalty=36.36m;d.Bonus=58.18m;},"Anteil jenseits der höchsten erlaubten Stufe");  // ↳ Auch rechnerisch zusammenpassende Werte brauchen eine gültige Wahl.
         Reject(signed,d=>{var bad=cycle with{Start=3};d.Cycle=bad;d.Next=4;d.Rate=d.Rate! with{Cycle=bad};},"Doppelte Darstellung des Standardvorlaufs");  // ↳ Auch bei gleichem Preis und stimmigem Datum eine unzulässige Doppelbelegung abweisen.
         Reject(signed,d=>d.Next=4,"Rückfall auf Standardfrist");  // ↳ Die Frist bleibt an den gewählten Vorlauf gebunden.
         Reject(signed,d=>d.Rate=other.Rate,"Falscher Preisbeleg");  // ↳ Ein anderer Start bei identischem Kurs ist unzulässig.
@@ -898,7 +906,7 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
     // Kurzlauf für die Entwicklung: Befunde einzeln statt Abbruch.
     public static void Report()  // ↳ Startet den Kurzlauf mit ausführlichen Befunden.
     {  // ↳ Beginn von Report.
-        try { Check(true); }  // ↳ Führt die Prüfung mit Zeitmessung aus.
+        try { Check(true); LinearBuildTests.PathCorner(); }  // ↳ Nur im Einzelaufruf ergänzen, der Gesamtlauf prüft die Wegkosten bereits beim Streckenbau.
         catch (InvalidOperationException e) { foreach (var f in e.Message.Split(" | ")) Console.WriteLine("BEFUND " + f); Environment.ExitCode = 1; }  // ↳ Gibt die Befunde einzeln aus und kennzeichnet den Prozess als fehlgeschlagen.
     }  // ↳ Ende von Report.
 }  // ↳ Ende von PriceGuard.
