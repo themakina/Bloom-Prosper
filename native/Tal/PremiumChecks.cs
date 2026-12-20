@@ -28,6 +28,30 @@ public partial class WorldView  // ↳ Definiert die Klasse WorldView
 
 public partial class Main  // ↳ Definiert die Klasse Main
 {  // ↳ Beginn von Main
+    IEnumerable<int> PestChecks(){  // ↳ Über den echten Pflanzenverlauf einen nachgewiesenen Eintrag behandeln.
+        var garden=Valley.Create(263);garden.F.Options.Weeds=false;garden.SetNature(HabitatSettings.Relaxed with{Infestation=3});  // ↳ Nur die Befallsregel aktivieren.
+        Cell source=new(0,0),target=new(3,0);  // ↳ Beide Freilandbeete liegen in Reichweite.
+        while(garden.F.Day<=garden.F.Options.Length||garden.Climate.At(target).Temperature<=17){  // ↳ Warmes Regenwetter identisch zur Kernprobe abwarten.
+            garden.F.Forecast="rain";Must(garden.F.Day<24&&garden.Finish().Ok,"Warmer Regentag");  // ↳ Keine veränderte Temperaturformel.
+        }  // ↳ Ende der Wettervorbereitung.
+        LoadWorld(garden);yield return 0;  // ↳ Den Hof vor dem ersten Auftrag aufbauen.
+        foreach(var p in new[]{source,target}){  // ↳ Dieselbe Kultur in normalem Abstand.
+            Must(V.Order("hoe",p).Ok,"Nachbarbeet");Drain();  // ↳ Wirklich graben.
+            if(V.F.Seeds["radish"]==0)Must(V.Buy("radish").Ok,"Saat für Nachbarbeet");  // ↳ Bei Bedarf gültige Saat kaufen.
+            Must(V.Order("sow",p,"radish").Ok,"Nachbaraussaat");Drain();  // ↳ Die normale Pflanzenakte erzeugen.
+        }  // ↳ Ende der Beetvorbereitung.
+        int id=V.At(source)!.Id;var origin=V.History(V.F.Find(id)!)!;  // ↳ Die ursprüngliche Beetnummer bleibt beim Laden gleich.
+        origin.Infection=origin.Insects=Valley.Outbreak;Must(V.Finish().Ok,"Befallsnacht");  // ↳ Nur die Ausgangsbelastung vorgeben, danach den echten Übergang nutzen.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Vor der Pflege die Quelle aus dem Spielstand lesen.
+        var here=V.History(V.F.Find(V.At(target)!.Id)!)!;Ui.OpenNature(target);yield return 0;  // ↳ Den neuen Befall lokalisieren.
+        Hit("Natur Pflanzenverlauf");yield return 0;var before=ValleyStore.Encode(V);  // ↳ Bis zur ausdrücklichen Pflege ohne Änderung bleiben.
+        Hit("Befallswege");yield return 0;  // ↳ Den eigenen Reiter auf der bisherigen Verlaufskarte öffnen.
+        Must(Ui.ShownPests is {} evidence&&evidence.FungusFrom==id&&evidence.AphidsFrom==id&&before.SequenceEqual(ValleyStore.Encode(V)),"Zwei Wege ohne Buchung");  // ↳ Die gleiche Quelle je Art einmal.
+        Hit("Naturarbeit nurse");yield return 0;Drain();  // ↳ Die Pflege ausdrücklich aus der Karte starten.
+        Must(here.Infection==0&&here.Insects==0&&here.Care?.Tool=="nurse"&&V.History(V.F.Find(id)!)!.Insects==origin.Insects,"Pflege nur am Ziel");  // ↳ Keine automatische Behandlung fremder Flächen.
+        GD.Print("OK BEFALLSKARTE · Ursprung nach Laden, Pilz und Blattläuse, Pflege nur am gewählten Beet");  // ↳ Den vollständigen Bedienweg melden.
+    }  // ↳ Ende der Befallskontrolle.
+
     IEnumerable<int> PremiumChecks(){  // ↳ Definiert PremiumChecks mit Rückgabetyp IEnumerable<int>
         phase="Hofansicht";  // ↳ Setzt phase auf "Hofansicht"
         if(RequestedFormat() is {} requested)foreach(int frame in UseFormat(requested))yield return frame;  // ↳ Führt den Zweig aus, wenn RequestedFormat() is {} requested
@@ -210,6 +234,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         GD.Print($"OK PFLANZENWIND · Krone der höchsten Beetkultur in {felt.Crown:0.00} m, Tageswert 14 Uhr, fünf Pflanzennetze mit Auslenkung, Schwingdauer und Blattspiel aus der Kerntabelle, Stamm, Ast und Blatt, Sturmneigung {MathF.Sqrt(lodged.X*lodged.X+lodged.Z*lodged.Z):0.00} in Windrichtung");  // ↳ Gibt $"OK PFLANZENWIND · Krone der… aus
         foreach(int frame in AirCargoChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus AirCargoChecks()
         foreach(int frame in GroundMoistureChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus GroundMoistureChecks()
+        foreach(int frame in PestChecks())yield return frame;  // ↳ Die Befallsanzeige getrennt vom Bodenklima bedienen.
         LoadWorld(Valley.Create(263));yield return 0;  // ↳ Ruft LoadWorld mit Valley.Create(263) auf
         Hit("Beete");yield return 0;Hit("Meterpinsel");yield return 0;  // ↳ Wählt für den einzelnen Bodenmeter ausdrücklich das Raster.
         Use(new(0,0),new(0,0));yield return 0;  // ↳ Markiert den freien Meter für die anschließende Meldungsprobe.
