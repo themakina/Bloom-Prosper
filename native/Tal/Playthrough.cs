@@ -204,6 +204,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
             yield break;  // ↳ Beendet danach den ausgewählten Prüfzweig.
         }  // ↳ Schließt den getrennten Küchenlauf ab.
         if(OS.GetCmdlineUserArgs().Contains("--tal-fruchtformen")){foreach(var frame in FruitFormChecks())yield return frame;yield break;}  // ↳ Prüft Birne, Kirsche und die Fruchtformen einzeln (BP-034.03).
+        if(OS.GetCmdlineUserArgs().Contains("--tal-rasen")){foreach(var frame in SwardChecks())yield return frame;yield break;}  // ↳ Grasnarbe abtragen und Rasen ansäen über den Wiesenpinsel (BP-035.05).
         if(OS.GetCmdlineUserArgs().Contains("--tal-schnittblumen")){foreach(var frame in CutFlowerChecks())yield return frame;yield break;}  // ↳ Prüft Rosen, Lilien und Wiesenblumen in Beet, Wiese, Vase, Auslage und Floristik einzeln (BP-035.04).
         if(OS.GetCmdlineUserArgs().Contains("--tal-content")){foreach(var frame in ContentChecks())yield return frame;yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
         if(OS.GetCmdlineUserArgs().Contains("--tal-chronik")){foreach(var frame in ChronicleChecks())yield return frame;yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
@@ -341,6 +342,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         }  // ↳ Ende von Bedingung pictures
         foreach(int frame in NewFarmChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus NewFarmChecks()
         foreach(int frame in PaintChecks())yield return frame;  // ↳ Steuert die Schleife mit int frame in PaintChecks())yield return frame;
+        foreach(int frame in SwardChecks())yield return frame;  // ↳ Abtragen und Ansaat mit demselben Pinsel wie das Mähen.
         foreach(int frame in WildBeeChecks())yield return frame;  // ↳ Steuert die Schleife mit int frame in WildBeeChecks())yield return frame;
         foreach(int frame in RepaymentChecks())yield return frame;  // ↳ Prüft die neuen Werkzeuge auch im vollständigen Ablauf.
         foreach(int frame in TakeoverChecks())yield return frame;  // ↳ Prüft die Hofübergabe im vollständigen Ablauf.

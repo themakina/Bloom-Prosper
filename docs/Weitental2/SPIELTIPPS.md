@@ -317,6 +317,8 @@ Das Zuchtbuch fasst 240 Linien. Verbrauchte Linien ohne Namen trägt es von selb
 
 **Wie behalte ich Blüten?** Schalte beim Mähpinsel **Blühsaum** ein. Gold markiert die Stellen deiner Spur, die direkt neben einem eigenen Beet liegen, auch diagonal an den Ecken. Dieser eine Meter Wiese bleibt stehen. Der Saum erhält vorhandene Blüten und schafft keine neuen. Liegt die ganze Spur im Saum, male weiter außen oder schalte den Schutz aus. Beim **Rechteck** gibt es diesen Schutz nicht.
 
+> **In Entwicklung auf main · Gras abtragen und Rasen ansäen** · Öffne **Mehr → Rasen mähen** und wähle über dem Pinsel **Abtragen**. Male über die Wiese und bestätige mit **Jetzt abtragen**. Die Grasnarbe ist dann ganz weg, die Erde bleibt kahl und wächst nicht von selbst zu. Wähle danach **Spielrasen** (0,30 € je m², keimt in der Sonne schnell und verträgt viel Tritt) oder **Schattenrasen** (0,45 € je m², wächst langsamer und schließt im Halbschatten mehr Lücken) und bestätige mit **Jetzt säen**. Bezahlt wird nur für kahle Erde und Lücken. Geschlossene Narbe, frische Saat und ein zweiter Strich über dieselbe Stelle kosten nichts, an dauerhaft dunklen Stellen säst du nicht. Nach Regen keimt die Saat schneller, im Winter und bei Schnee gar nicht. Lauf nicht über die junge Saat. Nach etwa zehn Nächten ist der Rasen geschlossen und lässt sich wieder mähen.
+
 > **In Entwicklung · Einzelformen und Beetgruppen**
 >
 > Öffne **Beete → Einzelformen → Pinsel**. **Frei** ist vorausgewählt. Über **Bauen → Gelände → Erde malen** erreichst du denselben Pinsel. Du zeichnest bepflanzbare Erde, die Geländehöhe bleibt gleich.

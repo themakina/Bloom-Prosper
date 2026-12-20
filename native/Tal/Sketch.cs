@@ -21,7 +21,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
     internal void ConfirmStroke(){  // ↳ Definiert die Aktion ConfirmStroke
         if(Draft==null)return;  // ↳ Beendet den Aufruf, falls Draft==null
         if(ShapeError!=""){Tell(ShapeError);return;}  // ↳ Führt den Zweig aus, wenn ShapeError!=""
-        bool ok=Tool=="mowbrush"?Act(V.MowBrush(Draft,LeaveMargin)):Tool=="hoe"?Act(V.PrepareBeds(Draft,Layout,Aligned,RowGap,BedGap,Across,RaisedBeds,PlanTurn)):  // ↳ Setzt ok auf Tool=="mowbrush"?Act(V.MowBrush(Dr…
+        bool ok=Tool=="mowbrush"?Act(TurfMode==""?V.MowBrush(Draft,LeaveMargin):V.TendSward(Draft,TurfMode)):Tool=="hoe"?Act(V.PrepareBeds(Draft,Layout,Aligned,RowGap,BedGap,Across,RaisedBeds,PlanTurn)):  // ↳ Setzt ok auf Tool=="mowbrush"?Act(V.MowBrush(Dr…
             Act(V.BuildLine(Plan,PrecisePath?[]:Shapes.Trail(Draft,Plan=="path"?PathWidth:1),PlanTurn,Plan=="path"&&Pavers,ArcFor(Draft)),true);  // ↳ Ruft Act auf.
         if(ok){ResetDrawing();Eraser=false;}  // ↳ Leert nur den erfolgreich bestätigten Entwurf und beendet das Radieren.
     }  // ↳ Ende von ConfirmStroke
@@ -76,6 +76,10 @@ public partial class Main  // ↳ Definiert die Klasse Main
     internal bool SingleBed=>Tool=="hoe"&&!PaintBed&&BedOutline.Individual(Layout);  // ↳ Ermittelt SingleBed für die aktuelle Auswahl.
     internal int BrushRadius;  // ↳ Speichert die Ausdehnung neben dem mittleren Wiesenmeter.
     internal bool Eraser,LeaveMargin;  // ↳ Merkt Werkzeug und Pflanzenschutz für die nächsten Striche.
+    internal string TurfMode="";  // ↳ Leer mäht, "strip" trägt die Grasnarbe ab, ein Mischungsschlüssel sät Rasen (BP-035.05).
+    internal void SetTurf(string mode){  // ↳ Wechselt die Arbeit des Wiesenpinsels, der Entwurf bleibt stehen.
+        TurfMode=mode;if(mode!="")LeaveMargin=false;NoteTime=0;lastStroke=null;UpdateDraft();  // ↳ Der Blühsaum gilt nur beim Mähen, die Vorschau rechnet neu.
+    }  // ↳ Ende von SetTurf
     internal List<Cell> Spared=[];  // ↳ Markiert ausgelassene Wiese am Beetrand.
     internal void ToggleMargin(){  // ↳ Definiert die Aktion ToggleMargin.
         LeaveMargin=!LeaveMargin;NoteTime=0;UpdateDraft();  // ↳ Setzt LeaveMargin auf !LeaveMargin;NoteTime=0;UpdateDraf…
@@ -200,7 +204,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
             IEnumerable<Cell> paint=Drag==null?Stamp(here):freshPaint;  // ↳ Nach dem Ansetzen zählt nur die tatsächlich gezogene Spur.
             var marked=Draft??[];  // ↳ Ermittelt marked für Painted.
             if(Removing)return marked.Except(paint).ToList();  // ↳ Prüft die Bedingung (Removing)return marked.Except(paint).ToList();
-            if(Tool=="mowbrush")paint=paint.Where(c=>V.MeadowAllowed(c)&&V.FloraAt(c).Cuttable);  // ↳ Prüft die Bedingung (Tool=="mowbrush")paint=paint.Where(c=>V.MeadowA…
+            if(Tool=="mowbrush")paint=paint.Where(c=>V.MeadowAllowed(c)&&(TurfMode!=""||V.FloraAt(c).Cuttable));  // ↳ Mähen nimmt nur hohes Gras, Abtragen und Ansaat jede freie Wiese, auch kahle Erde.
             return marked.Union(paint).ToList();  // ↳ Liefert marked.Union(paint).ToList()
         }  // ↳ Ende von Painted
         var stroke=Shapes.Trail(Points(here));  // ↳ Initialisiert stroke mit Shapes.Trail(Points(here))
@@ -229,7 +233,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Draft=next.Count==0?null:next;  // ↳ Setzt Draft auf je nach next.Count==0 entweder null oder next
         freshPaint.Clear();RecordPoints(old);NoteTime=0;UpdateDraft();  // ↳ Ruft freshPaint.Clear auf.
         if(unchanged&&RoundBrush&&clearing)Tell("Der Radierer entfernt nur eigene Markierungen.");  // ↳ Erklärt einen Zug ohne Treffer.
-        else if(unchanged&&Tool=="mowbrush"&&Draft==null)Tell("Wähle hohes Gras auf einer freien Fläche deines Hofs.");  // ↳ Prüft die Bedingung (unchanged&&Tool=="mowbrush"&&Draft==null)Tell("…
+        else if(unchanged&&Tool=="mowbrush"&&Draft==null)Tell(TurfMode==""?"Wähle hohes Gras auf einer freien Fläche deines Hofs.":"Wähle eine freie Wiesenfläche deines Hofs.");  // ↳ Prüft die Bedingung (unchanged&&Tool=="mowbrush"&&Draft==null)Tell("…
     }  // ↳ Ende von FinishBrush
 
     List<Cell> ProposedLine(Cell here)=>Shapes.Trail(Points(here),Plan=="path"?PathWidth:1);  // ↳ ProposedLine liefert Shapes.Trail(Points(here),Plan=…
@@ -274,7 +278,8 @@ public partial class Main  // ↳ Definiert die Klasse Main
         lastStroke=key;  // ↳ Setzt lastStroke auf key
         if(interrupted&&!RoundBrush){ArcPreview=null;BedPreview=null;RoadPreview=[];Spared=[];RoadHint="Zeichenfläche verlassen. Ziehe die Strecke neu.";RoadOK=false;return;}  // ↳ Nur zusammenhängende Linien erfordern einen Neustart.
         if(Tool=="mowbrush"){  // ↳ Führt den Zweig aus, wenn Tool=="mowbrush"
-            var check=V.InspectMowing(Painted(here),LeaveMargin,out RoadPreview,out Spared);  // ↳ Ermittelt check für PreviewStroke.
+            var check=TurfMode==""?V.InspectMowing(Painted(here),LeaveMargin,out RoadPreview,out Spared):V.InspectSward(Painted(here),TurfMode,out RoadPreview);  // ↳ Dieselbe Spur prüft Mähen, Abtragen oder Ansaat.
+            if(TurfMode!="")Spared=[];  // ↳ Abtragen und Ansaat kennen keinen Blühsaum.
             RoadOK=check.Ok;RoadHint=check.Message;  // ↳ Setzt RoadOK auf check.Ok;RoadHint=check.Message;
             return;  // ↳ Beendet den Aufruf
         }  // ↳ Ende von Bedingung Tool=="mowbrush"

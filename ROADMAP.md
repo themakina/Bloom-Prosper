@@ -279,7 +279,7 @@ Der [Katalogbestand](docs/BloomContent/README.md) trennt erfasste Karten von ihr
 3. Paprika und Chili als Kulturformen von *Capsicum annuum* mit Chiliflocken und Gewürzmischung (BP-035.03).
 4. BP-035.04 · Rosen und Lilien wachsen in Entwicklung auf main als Schnittblumen mit eigenen Blütenformen, Kühlung, Strauß und Verkauf. Wiesenblumen aus der eigenen Wiese ergeben einen Wiesenstrauß, Zinnien und Schmuckkörbchen kommen als Sommerblumen aus Saat dazu. Offen sind weitere Farben und Sorten, Rosen als mehrjährige Pflanzung, eigene Arten der Wiesenblumen und eine Blühsaum-Aussaat für mehr Blüten.
 5. Imkerei mit Bienenvolk, Tracht, Bestäubung, Honig, Wachs und Kerzen (BP-052.01).
-6. Gräser, Rasen und Heu (BP-035.05), Löwenzahn als Wildpflanze (BP-046.07).
+6. Gräser, Rasen und Heu (BP-035.05): Grasnarbe abtragen und Spiel- oder Schattenrasen ansäen in Entwicklung auf main, offen sind Heu aus der Mahd, Weide und Gräser als eigene Arten. Löwenzahn als Wildpflanze (BP-046.07).
 7. Weidetiere auf einem allgemeinen Tierprofil (BP-052.02), dann Milch, Käse, Joghurt, Butter, Wolle und Garn (BP-054.01) sowie Tiermist und organischer Dünger (BP-048.02). Größtes Paket, berührt Personal, Bauen und Spielstände.
 8. Hofhund und Hofkatze (BP-052.03), Cranberry im Moorbeet (BP-034.05).
 9. Übrige katalogisierte Pflanzen, Tiere, Pilze und Geräte nach dem Register aus Schritt 1.

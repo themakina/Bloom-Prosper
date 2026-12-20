@@ -12,7 +12,8 @@ public sealed class GroundCover  // ↳ Definiert die Klasse GroundCover
     public byte[] Flowers=Enumerable.Repeat((byte)128,Cell.Count).ToArray();  // ↳ Initialisiert Flowers mit ein Array aus Enumerable.Repeat((byte)128,Cell.Count)
     public byte[] Wood=new byte[Cell.Count],Litter=new byte[Cell.Count],  // ↳ Legt Wood, Litter, Humus, Compaction, Tracks, Moss vom Typ byte[] an
         Humus=new byte[Cell.Count],Compaction=new byte[Cell.Count],Tracks=new byte[Cell.Count],Moss=new byte[Cell.Count];  // ↳ Ergänzt das Feld Wood
-    [JsonIgnore] internal bool Valid=>new[]{Grass,Flowers,Wood,Litter,Humus,Compaction,Tracks,Moss}.All(a=>a is {Length:Cell.Count});  // ↳ Valid liefert new[]{Grass,Flowers,Wood,Litter,Humus…
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public byte[]? Sward;  // ↳ 0 Wiese, 1 abgetragen, ab 2 gesäte Mischung (Sward.cs). Erst beim ersten Abtragen oder Säen angelegt, ältere Spielstände bleiben gleich.
+    [JsonIgnore] internal bool Valid=>new[]{Grass,Flowers,Wood,Litter,Humus,Compaction,Tracks,Moss}.All(a=>a is {Length:Cell.Count})&&(Sward==null||Sward.Length==Cell.Count&&Valley.ValidSward(Sward));  // ↳ Valid liefert new[]{Grass,Flowers,Wood,Litter,Humus…
 }  // ↳ Ende von GroundCover
 
 public readonly record struct Vegetation(int Height,int Flowers,int Shrubs,int Litter,int Humus,int Compaction,int Tracks,int Moss=0)  // ↳ Definiert den Datensatz Vegetation
@@ -139,6 +140,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                     continue;  // ↳ Wechselt zum nächsten Durchlauf
                 }  // ↳ Ende von Bedingung (mask[i]&(occupied|gate))!=0
                 bool path=(mask[i]&verge)!=0;  // ↳ Initialisiert path mit (mask[i]&verge)!=0
+                if(!path&&SwardNight(m,c,load,cold,wet))continue;  // ↳ Kahle Erde und junge Ansaat folgen ihrer eigenen Nacht.
                 int cover=m.Grass[i],litter=m.Litter[i];  // ↳ Legt cover, litter vom Typ int an
                 float roll=Wind.Noise(S.Seed,x,z,F.Day);  // ↳ Initialisiert roll mit Wind.Noise(S.Seed,x,z,F.Day)
                 bool trees=false,pond=false,animals=false;  // ↳ Legt trees, pond, animals vom Typ bool an
@@ -167,7 +169,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                     litter-=n;m.Humus[i]=ByteRange(m.Humus[i]+(n+1)/2);  // ↳ Zieht n von litter ab
                 }  // ↳ Ende von Bedingung litter>0&&!cold
                 m.Litter[i]=ByteRange(litter);  // ↳ Setzt m.Litter[i] auf ByteRange(litter)
-                if(load>103)cover=Max(21,cover-load/22);  // ↳ Setzt cover auf Max(21,cover-load/22), falls load>103
+                if(load>SwardWear(m,i))cover=Max(21,cover-load/22);  // ↳ Tritt über der Grenze der Narbe dünnt sie aus, Spielrasen hält mehr aus.
                 int max=path?114:Min(255,168+rules.Fallow*29);  // ↳ Initialisiert max mit je nach path entweder 114 oder Min(255,168+rules…
                 if(load<70&&cover<max&&!cold){  // ↳ Führt den Zweig aus, wenn load<70&&cover<max&&!cold
                     int growth=rate+(pond?2:0)+m.Humus[i]/70;  // ↳ Initialisiert growth mit rate+(pond?2:0)+m.Humus[i]/70
