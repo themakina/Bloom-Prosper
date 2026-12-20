@@ -53,7 +53,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         sampleCell=site!=null?Valley.CentreOf(site):V.Player.At.Inside?V.Player.At:default;  // ↳ Setzt sampleCell auf je nach site!=null entweder Valley.CentreOf… oder V.Player.At…
         if(site?.Form!=null&&V.At(sampleCell)?.Id!=site.Id)sampleCell=site.At;  // ↳ Bei konkaven und geteilten Beeten liegt der Anker auch dann im Beet, wenn die geometrische Mitte außerhalb liegt.
         lossQuery=null;  // ↳ Ein neu geöffnetes Fenster beginnt ohne unbestätigte Verlustfrage.
-        pestPanel=false;  // ↳ Den Pflanzenverlauf mit der üblichen Tagesansicht öffnen.
+        pestPanel=false;leafGroup=-1;  // ↳ Jede neue Standortwahl öffnet den Verlauf zunächst mit den Tageswerten.
         showSoil=false;  // ↳ Neue Standorte beginnen mit der vertrauten Übersicht.
         meadowRoutePage=-1;  // ↳ Beim Ortswechsel oder erneuten Öffnen keine alte Samenseite über den Spielregeln zeigen.
         climateTab=0;  // ↳ Setzt climateTab auf 0

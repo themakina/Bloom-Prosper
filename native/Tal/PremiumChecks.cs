@@ -28,6 +28,52 @@ public partial class WorldView  // ↳ Definiert die Klasse WorldView
 
 public partial class Main  // ↳ Definiert die Klasse Main
 {  // ↳ Beginn von Main
+    IEnumerable<int> LeafGuideChecks(){  // ↳ Die Blattansicht bleibt bei geringer Grafik ohne Pflanzenrat nutzbar.
+        phase="Blattbild";var desk=Desk;bool paused=Paused;var low=new VisualSettings();low.Preset(0);  // ↳ Hebt nach der Probe alle Anzeigeänderungen wieder auf.
+        Desk=new(){HudSize=100,Size=113,Text=120,Still=true,Contrast=true,ColourAssist=true};  // ↳ Prüft die Form- und Textwahl auch bei vergrößerter Schrift.
+        try{  // ↳ Verwendet für alle Vergleiche dieselbe Feldkontur.
+            var farm=Valley.Create(263);farm.F.Money=600;  // ↳ Startet ohne Modellfreigabe.
+            for(int day=0;day<4;day++){farm.F.Forecast="rain";Must(farm.Finish().Ok,"Regenfolge");}  // ↳ Erzeugt mit den Spielregeln eine echte Gefahr von Staunässe.
+            LoadWorld(farm);Open("");yield return 0;  // ↳ Übergibt die Wetterlage an die Spielwelt.
+            Must(V.PrepareBeds([new(0,0),new(3,3)],PlotStyle.Oval).Ok,"Kontur für das Blattbild");Drain();  // ↳ Bereitet ein rundes Beet vor.
+            Must(V.SplitBed(V.S.Sites.Single(b=>b.Kind=="bed").Id,false,2).Ok,"Teilung für die Blattprobe");  // ↳ Beide Bereiche müssen unabhängig lesbar bleiben.
+            var left=V.At(new(0,1))!;var right=V.At(new(3,1))!;  // ↳ Hält die Zielzuordnung vor und nach dem Laden fest.
+            Inspect(right.Id,false);yield return 0;Must(!Ui.HasAction("Blattbild"),"Kein Blattbild auf leerem Beet");Open("");  // ↳ Leere Bereiche haben keine fingierten Befunde.
+            Must(V.Order("sow",left.At,"radish").Ok&&V.Buy("chive",2).Ok&&V.Order("sow",right.At,"chive").Ok,"Zwei Kulturen für das Blattbild");Drain();  // ↳ Verwendet echte Aussaat und Arbeitswege.
+            V.SetNature(HabitatSettings.Active);V.F.Weather="sun";  // ↳ Aktiviert die Befallswerte bei trockenem Wetter nach der Regenfolge.
+            var tile=V.F.Find(left.Id)!;tile.Soil.Layers=null;tile.Soil.SetMoisture(15);var record=V.History(tile)!;  // ↳ Prüft einen alten Bodenstand mit 15 % Feuchte ohne jüngere Schichtbilanz.
+            record.Insects=68;record.Infection=60;record.Scar=29;record.Scars=Injury.Drought|Injury.Storm|Injury.Salt|Injury.Old;  // ↳ Überlagert einen heutigen Befall mit älteren, unabhängigen Schäden.
+            LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));Paused=true;World.ApplyVisuals(low);yield return 0;  // ↳ Prüft den gespeicherten Schaden mit niedriger Grafikstufe.
+            tile=V.F.Find(left.Id)!;record=V.History(tile)!;var before=ValleyStore.Encode(V);  // ↳ Referenz für alle lesenden Ansichten.
+            Inspect(left.Id,false);yield return 0;Ui.AuditPremium();  // ↳ Das Blattbild muss neben den anderen Handgriffen Platz finden.
+            foreach(int step in BrushClick("Blattbild"))yield return step;yield return 0;  // ↳ Betätigt die Schaltfläche über die wirklichen Bildschirmkoordinaten.
+            Must(Panel=="nature"&&Ui.MeasuredSite==left.Id&&Ui.LeafReading is {Shape:"Welke",Now:Injury.Drought,Old:Injury.Drought},"Trockenheit und alte Spur am richtigen Teilbeet");  // ↳ Der linke Befund darf nicht vom gesunden Nachbarn stammen.
+            Ui.AuditPremium();Shot("blattbild");var flags=V.BedFindings(tile).Causes;Injury all=0;  // ↳ Die sichtbaren Gruppen müssen alle Ursachen gemeinsam abdecken.
+            foreach(var (name,mask) in new[]{("Welke",Injury.Drought),("Wurzelstau",Injury.WetRoots),("Blässe",Injury.Nutrition|Injury.Shade|Injury.Crowding),  // ↳ Wasser und Blattfarbe.
+                ("Flecken",Injury.Mildew),("Löcher",Injury.Insects),("Blattrand",Injury.Heat|Injury.Salt|Injury.Mineral),  // ↳ Befall und Ränder.
+                ("Knick",Injury.Storm|Injury.Wind|Injury.Wheel),("Blattverlust",Injury.Old|Injury.Frost)}){  // ↳ Mechanische und dauerhafte Folgen.
+                Hit("Blatt "+name);yield return 0;var read=Ui.LeafReading;  // ↳ Wechselt die Form ohne Neuvermessung einer anderen Fläche.
+                Must((all&mask)==0&&read.Bed==left.Id&&read.Shape==name&&read.Now==(flags&mask)&&read.Old==(record.Scars&mask)&&read.Advice.Length>12,"Befund und Spur · "+name);  // ↳ Aktuell und dauerhaft müssen getrennt bleiben.
+                all|=mask;  // ↳ Verhindert doppelt gezählte und fehlende Ursachen.
+            }  // ↳ Ende des Abgleichs aller acht Formen.
+            Must(Enum.GetValues<Injury>().All(cause=>(all&cause)==cause)&&flags.HasFlag(Injury.Insects|Injury.Mildew),"Befall und vollständige Formen");  // ↳ Eine neue Schadensart braucht eine verständliche Zuordnung.
+            Hit("Befallswege");yield return 0;Must(!Ui.HasAction("Blatt Löcher"),"Befallswege überdecken keine Blattform");  // ↳ Beide Seiten teilen denselben Platz.
+            Hit("Blattbild");yield return 0;Hit("Zum Bestand");yield return 0;Must(Ui.HasAction("Pflanzplatz 1"),"Einzelpflanze des beobachteten Bereichs");  // ↳ Zeigt das Gewebe einzelner Pflanzen.
+            Hit("Natur Pflanzenverlauf");yield return 0;Hit("Blattbild");yield return 0;Hit("Pflanze ansehen");yield return 0;  // ↳ Wechselt vom Verlauf zurück in die Nahaufnahme.
+            Must(Panel=="info"&&Selected==left.Id&&Ui.HasAction("Blattbild")&&before.SequenceEqual(ValleyStore.Encode(V)),"Nahansicht am selben Beet ohne Buchung");  // ↳ Weder Pflege noch Ernte werden automatisch bestellt.
+            tile.Soil.SetMoisture(96);Must(V.Waterlogged(tile),"Staunässe nach der Regenfolge");before=ValleyStore.Encode(V);  // ↳ Jetzt muss der gegenteilige Rat erscheinen.
+            Hit("Blattbild");yield return 0;Must(Ui.LeafReading is {Shape:"Wurzelstau",Now:Injury.WetRoots},"Staunässe hat Vorrang vor der früheren Welke");  // ↳ Schützt vor erneutem Gießen aufgrund alter Spuren.
+            Hit("Blatt Welke");yield return 0;var wet=Ui.LeafReading;  // ↳ Kontrolliert, wie die alte Dürre im nassen Beet erklärt wird.
+            Must(wet.Now==0&&wet.Old==Injury.Drought&&wet.Advice.Contains("nicht nach"),"Alte Welke löst keinen Gießrat aus");  // ↳ Die Spur bleibt sichtbar und wird nicht als Tagesbefund ausgegeben.
+            Hit("Zum Verlauf");yield return 0;Must(Ui.HasAction("Naturarbeit nurse")&&before.SequenceEqual(ValleyStore.Encode(V)),"Zur Pflege ohne Zustandsänderung");  // ↳ Der Nutzer bestimmt selbst den nächsten Schritt.
+            Inspect(right.Id,false);yield return 0;Hit("Standort");yield return 0;Hit("Natur Pflanzenverlauf");yield return 0;  // ↳ Prüft den zweiten, modellunabhängigen Zugang.
+            Must(!Ui.HasAction("Blatt Welke")&&Ui.MeasuredSite==right.Id,"Neue Auswahl startet mit dem Verlauf");  // ↳ Die frühere Auswahl darf nicht wieder erscheinen.
+            Hit("Blattbild");yield return 0;Hit("Blatt Löcher");yield return 0;  // ↳ Prüft die Nachbarpflanzen zum Vergleich.
+            Must(Ui.LeafReading.Bed==right.Id&&Ui.LeafReading.Now==0&&Ui.LeafReading.Old==0&&before.SequenceEqual(ValleyStore.Encode(V)),"Gesunder Nachbar ohne fremden Befall");  // ↳ Die Anzeige darf weder die falsche Kultur lesen noch den Spielstand ändern.
+            GD.Print("OK BLATTBILD · acht Formen, zwei Kulturen, alte und aktuelle Schäden, 15 und 96 %, Bestand und Nahansicht ohne Buchung bei 120 %");  // ↳ Technischer Nachweis ohne persönliche Sichtabnahme.
+        }finally{Open("");Desk=desk;World.ApplyVisuals(Graphics);Paused=paused;}  // ↳ Stellt die Anzeigeeinstellungen für die übrigen Proben wieder her.
+        yield return 0;  // ↳ Verwirft die letzten Trefferflächen der Blattansicht.
+    }  // ↳ Ende der Bedienprobe.
     IEnumerable<int> LeafViewChecks(){  // ↳ Eine geschädigte Pflanze unter wechselnden Sichtbedingungen prüfen.
         var file=ValleyStore.Encode(V);var low=new VisualSettings();low.Preset(0);  // ↳ Niedrige Grafik verwenden, ohne die Einstellung des Spielers zu speichern.
         foreach(var (hour,weather) in new[]{(12,"sun"),(12,"rain"),(19,"sun")}){  // ↳ Tageslicht, Regen und Abendlicht am jeweils identischen Ausgangshof.
@@ -151,6 +197,11 @@ public partial class Main  // ↳ Definiert die Klasse Main
     }  // ↳ Ende des Standortvergleichs.
 
     IEnumerable<int> PremiumChecks(){  // ↳ Definiert PremiumChecks mit Rückgabetyp IEnumerable<int>
+        if(OS.GetCmdlineUserArgs().Contains("--tal-blattbild")){  // ↳ Ermöglicht eine gezielte Sichtprobe ohne vorgeschaltete Weltwechsel.
+            if(RequestedFormat() is {} size)foreach(int frame in UseFormat(size))yield return frame;  // ↳ Berücksichtigt die gewünschte Fenstergröße.
+            foreach(int frame in LeafGuideChecks())yield return frame;  // ↳ Nutzt denselben Bedienweg wie die Gesamtprobe.
+            yield break;  // ↳ Nur dieser isolierte Lauf endet hier.
+        }  // ↳ Die übrigen Prüfungen bleiben im normalen Lauf bestehen.
         foreach(int frame in AisleChecks())yield return frame;  // ↳ Die eigenständige Gangwahl am Gewächshaus kontrollieren.
         phase="Hofansicht";  // ↳ Setzt phase auf "Hofansicht"
         if(RequestedFormat() is {} requested)foreach(int frame in UseFormat(requested))yield return frame;  // ↳ Führt den Zweig aus, wenn RequestedFormat() is {} requested
@@ -333,6 +384,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         GD.Print($"OK PFLANZENWIND · Krone der höchsten Beetkultur in {felt.Crown:0.00} m, Tageswert 14 Uhr, fünf Pflanzennetze mit Auslenkung, Schwingdauer und Blattspiel aus der Kerntabelle, Stamm, Ast und Blatt, Sturmneigung {MathF.Sqrt(lodged.X*lodged.X+lodged.Z*lodged.Z):0.00} in Windrichtung");  // ↳ Gibt $"OK PFLANZENWIND · Krone der… aus
         foreach(int frame in AirCargoChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus AirCargoChecks()
         foreach(int frame in GroundMoistureChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus GroundMoistureChecks()
+        foreach(int frame in LeafGuideChecks())yield return frame;  // ↳ Sichert beide Zugänge zum Blattbild auch im regulären Lauf.
         foreach(int frame in LossChecks())yield return frame;  // ↳ Schutzwahl neben dem unveränderten Regelfall prüfen.
         foreach(int frame in PestChecks())yield return frame;  // ↳ Die Befallsanzeige getrennt vom Bodenklima bedienen.
         foreach(int frame in CrownPairChecks())yield return frame;  // ↳ Schutz auf beiden Seiten derselben Hecke abgleichen.
