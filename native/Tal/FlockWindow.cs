@@ -7,7 +7,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
 {  // ↳ Beginn von Hud
     // Confirmation belongs to this visit, never to the saved flock.
     int rehomeId;  // ↳ Legt rehomeId vom Typ int an
-    internal void ResetPoultry()=>rehomeId=0;  // ↳ ResetPoultry liefert rehomeId=0
+    internal void ResetPoultry(){rehomeId=0;coopGear=false;coopHen=0;}  // ↳ Jeder Besuch beginnt auf der Seite „Hühner“ ohne gewählte Glucke
 
     void PoultryWindow(Site coop)  // ↳ Definiert die Aktion PoultryWindow
     {  // ↳ Beginn von PoultryWindow
@@ -23,6 +23,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         int feedDue=Math.Max(0,f.Need-f.Feed),waterDue=Math.Max(0,f.Need-f.Water);  // ↳ Legt feedDue, waterDue vom Typ int an
         bool thirsty=waterDue>water.Can+water.Well;  // ↳ Initialisiert thirsty mit waterDue>water.Can+water.Well
         bool supplied=feedDue==0&&waterDue==0;  // ↳ Initialisiert supplied mit feedDue==0&&waterDue==0
+        bool shut=f.Drinker is {Shut:true};  // ↳ Während der Reinigung bleibt die Rinne leer, bis der Zulauf offen ist
         int eggs=f.Eggs.Count;  // ↳ Initialisiert eggs mit f.Eggs.Count
         int expires=eggs==0?0:f.Eggs.Min(e=>e.Day)+Valley.ShelfLife("egg")-1-F.Day;  // ↳ Initialisiert expires mit je nach eggs==0 entweder 0 oder f.Eggs.Min(e=>e…
         bool space=V.Stock+eggs<=V.Capacity;  // ↳ Initialisiert space mit V.Stock+eggs<=V.Capacity
@@ -50,10 +51,17 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Metric(942,"WEIZEN",wheat==1?"1 Portion":$"{wheat} Portionen");  // ↳ Ruft Metric auf
         Metric(1089,"KANNE",$"{water.Can} / {water.LitresPerCan} l");  // ↳ Ruft Metric auf
         Metric(1236,"BRUNNEN",$"{water.Well} l");  // ↳ Ruft Metric auf
+        // Zwei Seiten: Tiere und tägliche Versorgung, daneben die Ausstattung mit Futterautomat, Tränke, Einstreu und Brutnest.
+        TabButton(413,111,120,43,"Hühner",()=>coopGear=false,!coopGear,size:16,control:"Seite Hühner",  // ↳ Wechselt zur Seite „Hühner“
+            advice:"Tiere, Versorgung für die Nacht, Nest und Brut.");  // ↳ Übergibt die Erklärung
+        TabButton(539,111,150,43,"Ausstattung",()=>coopGear=true,coopGear,size:16,control:"Seite Ausstattung",  // ↳ Wechselt zur Seite „Ausstattung“
+            advice:"Futterautomat, Tanktränke, Einstreu und Brutnest.");  // ↳ Übergibt die Erklärung
+        if(coopGear){CoopGearPage(coop,f);return;}  // ↳ Zeichnet statt der Tiere die Ausstattung
 
         // A hatching egg occupies a place even while the chick is still in the nest.
         T("Bestand",168,215,132,26,Ink,false,true);  // ↳ Zeichnet den Text „Bestand“
-        T($"{n} von {Flock.Capacity} Plätzen"+(f.Brood>0?"   ·   1 reserviert":""),296,216,218,17,Fade);  // ↳ Ruft T auf
+        int reserved=(f.Brood>0?1:0)+f.Clutch;  // ↳ Einzelbrut und jedes Brutei im Brutnest halten einen Platz frei
+        T($"{n} von {Flock.Capacity} Plätzen"+(reserved>0?$"   ·   {reserved} reserviert":""),296,216,218,17,Fade);  // ↳ Nennt belegte und reservierte Plätze
         if(n>0){  // ↳ Führt den Zweig aus, wenn n>0
             T("Wohlbefinden",540,206,190,17,Ink);  // ↳ Zeichnet den Text „Wohlbefinden“
             T(f.Joy+" %",737,206,88,18,f.Joy<30?Rust:Green,right:true);  // ↳ Ruft T auf
@@ -77,7 +85,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             T(sex,236,y+36,160,15,Fade);  // ↳ Ruft T auf
             T(bird.Age==1?"1 Tag":$"{bird.Age} Tage",410,y+25,94,17,Ink);  // ↳ Ruft T auf
             int left=Bird.Mature-bird.Growth;  // ↳ Initialisiert left mit Bird.Mature-bird.Growth
-            bool brooding=bird.Id==f.BroodMother&&f.Brood>0;  // ↳ Initialisiert brooding mit bird.Id==f.BroodMother&&f.Brood>0
+            bool brooding=f.Broody(bird.Id);  // ↳ Brütet einzeln oder sitzt als Glucke auf dem Brutnest
             string state=!bird.Adult?(left==1?"Noch 1 Nacht":$"Noch {left} Nächte"):  // ↳ Initialisiert state mit je nach !bird.Adult entweder (left==1?"Noch 1… oder brooding?"Brütet"…
                 brooding?"Brütet":bird.Male?"Ausgewachsen":bird.Resting?"Legepause":"Legehenne";  // ↳ Ergänzt den Wert für state
             T(state,514,y+25,158,17,brooding||!bird.Adult?Green:Fade);  // ↳ Ruft T auf
@@ -111,13 +119,13 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             n==0?"Pro Nacht brauchen je zwei Tiere eine Portion Weizen und einen Liter Wasser.":  // ↳ Verknüpft die Teilausdrücke mit ==
             eggs==Flock.NestCapacity?"Das Nest ist voll. Sammle Eier ein, damit die Hennen weiterlegen können.":  // ↳ Verknüpft die Teilausdrücke mit ==
             f.Joy<30?"Die Hennen legen erst ab 30 % Wohlbefinden. Versorgung und Pflege helfen.":  // ↳ Verknüpft die Teilausdrücke mit <
-            f.Brood>0?"Die brütende Henne macht bis zum Schlüpfen eine Legepause.":  // ↳ Verknüpft die Teilausdrücke mit >
+            f.Brood>0||f.Nest!=null?"Die brütende Henne macht bis zum Schlüpfen eine Legepause.":  // ↳ Gilt für Einzelbrut und Glucke im Brutnest
             !hasRoom?"Alle Plätze sind belegt. Für Nachwuchs braucht es einen freien Platz.":  // ↳ Ergänzt den Wert für tip
             "Nach drei Eiern macht eine Henne eine Nacht Pause. Gute Pflege erhöht die Qualität.";  // ↳ Ergänzt den Wert für tip
         Box(168,632,657,66,new("e4eee6"),11);  // ↳ Ruft Box auf
         Hint(tip,185,653,620,Ink,17,23);  // ↳ Ruft Hint auf
         // Eine Haupthandlung nach Dringlichkeit. Was sonst noch offen ist, zeigen die Mengen in Ocker.
-        string lead=n==0?"Henne kaufen":feedDue>wheat?"Futter kaufen":feedDue>0&&feedHeld==null?"Füttern":waterDue>0&&waterHeld==null?"Tränke füllen":  // ↳ Initialisiert lead mit je nach n==0 entweder "Henne kaufen" oder feedDue>wheat?"Fu…
+        string lead=n==0?"Henne kaufen":feedDue>wheat?"Futter kaufen":feedDue>0&&feedHeld==null?"Füttern":waterDue>0&&waterHeld==null&&!shut?"Tränke füllen":  // ↳ Initialisiert lead mit je nach n==0 entweder "Henne kaufen" oder feedDue>wheat?"Fu…
             eggs>0&&space&&eggsHeld==null?"Eier sammeln":"";  // ↳ Verknüpft die Teilausdrücke mit &&
         Button(168,712,322,54,$"Henne kaufen   ·   {Euro.Show(Flock.HenPrice)}",()=>Work("hen"),  // ↳ Bietet „Henne kaufen“ als Aktion an
             blocked:(free&&hasRoom&&F.Money>=Flock.HenPrice)?null:!free?"Die Figur ist beschäftigt.":!hasRoom?"Im Stall ist kein Platz frei.":$"Es fehlen {Bloom.Euro.Show(Flock.HenPrice-F.Money)}. Prüfe die Hofkasse.",primary:lead=="Henne kaufen",control:"Henne kaufen");  // ↳ Übergibt (free&&hasRoom&&F.Money>=Flock.HenPrice…
@@ -140,7 +148,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Button(876,322,257,45,n>0&&feedDue==0?"Gefüttert":Doing("hen_feed","Füttern","füttert"),()=>Work("feed"),  // ↳ Bietet „Füttern“ als Aktion an
             blocked:(free&&feedDue>0&&wheat>=feedDue&&feedHeld==null)?null:!free?"Warte bis zum Arbeitsende.":feedDue>0&&feedHeld!=null?feedHeld:feedDue==0?"Der Futtervorrat reicht aus.":$"Es fehlen {feedDue-wheat} Portionen Futter. Kaufe sie im Fachmarkt.",primary:lead=="Füttern",dark:true,control:"Füttern");  // ↳ Übergibt (free&&feedDue>0&&wheat>=feedDue&&feedHeld…
         Button(1150,322,257,45,n>0&&waterDue==0?"Versorgt":Doing("hen_water","Tränke füllen","füllt die Tränke"),()=>Work("water"),  // ↳ Bietet „Tränke füllen“ als Aktion an
-            blocked:(free&&waterDue>0&&!thirsty&&waterHeld==null)?null:!free?"Warte bis zum Arbeitsende.":waterDue>0&&waterHeld!=null?waterHeld:waterDue==0?"Die Tränke ist ausreichend gefüllt.":"Es fehlt Wasser. Prüfe Kanne und Brunnen.",primary:lead=="Tränke füllen",dark:true,control:"Tränke füllen");  // ↳ Übergibt (free&&waterDue>0&&!thirsty&&waterHeld=…
+            blocked:(free&&waterDue>0&&!thirsty&&waterHeld==null&&!shut)?null:!free?"Warte bis zum Arbeitsende.":waterDue>0&&waterHeld!=null?waterHeld:waterDue==0?"Die Tränke ist ausreichend gefüllt.":  // ↳ Übergibt den Sperrgrund der Tränke
+                shut?"Der Zulauf ist zur Reinigung gesperrt. Öffne ihn unter Ausstattung.":"Es fehlt Wasser. Prüfe Kanne und Brunnen.",primary:lead=="Tränke füllen",dark:true,control:"Tränke füllen");  // ↳ Nach der Reinigung zuerst den Zulauf öffnen
         Button(876,377,124,39,$"+1   ·   {Euro.Show(price)}",()=>BuyFeed(1),  // ↳ Bietet „Futter kaufen“ als Aktion an
             blocked:(F.Money>=price&&wheat<100_000_000)?null:wheat>=100_000_000?"Der Vorrat ist voll.":$"Es fehlen {Bloom.Euro.Show(price-F.Money)}. Prüfe die Hofkasse.",primary:lead=="Futter kaufen",dark:true,size:17,control:"Futter kaufen");  // ↳ Übergibt (F.Money>=price&&wheat<100_000_000…
         Button(1009,377,124,39,$"+5   ·   {Euro.Show(price*5)}",()=>BuyFeed(5),  // ↳ Bietet „Vorrat kaufen“ als Aktion an
@@ -167,7 +176,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(eggs>0)  // ↳ Ruft T auf, falls eggs>0
             T(expires==0?"Heute fällig":expires==1?"Bis morgen":$"Noch {expires} Tage",1212,571,195,17,  // ↳ Ruft T auf
                 expires==0?Coral:Mint,right:true);  // ↳ Übergibt expires==0?Coral:Mint
-        string nest=f.Brood>0?(f.Brood==1?"Das Küken schlüpft nach einer versorgten Nacht.":  // ↳ Initialisiert nest mit je nach f.Brood>0 entweder (f.Brood==1?"Das… oder f.CanBreed?$"Ein…
+        string nest=f.Nest!=null?(f.Clutch==1?"Im Brutnest liegt ein Brutei.":$"Im Brutnest liegen {f.Clutch} Bruteier.")+" Weitere markierst du unter Ausstattung.":  // ↳ Das Brutnest ersetzt solange die Einzelbrut
+            f.Brood>0?(f.Brood==1?"Das Küken schlüpft nach einer versorgten Nacht.":  // ↳ Initialisiert nest mit je nach f.Brood>0 entweder (f.Brood==1?"Das… oder f.CanBreed?$"Ein…
             $"Das Küken schlüpft nach {f.Brood} versorgten Nächten."):  // ↳ Ergänzt den Wert für nest
             f.CanBreed?$"Ein befruchtetes Ei wird zum Brutei. Das Küken schlüpft nach {Flock.BroodDays} versorgten Nächten."+  // ↳ Ergänzt den Wert für nest
                 (V.Crew.Any(w=>(w.Duties>>Array.IndexOf(Valley.StaffTools,"hen_collect")&1)==1)?" Das Personal lässt es dafür im Nest.":""):  // ↳ Ergänzt den Wert für nest
@@ -177,7 +187,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Hint(nest,877,629,528,Milk,18,24);  // ↳ Ruft Hint auf
         Button(876,692,257,49,Doing("hen_collect","Eier sammeln","sammelt Eier"),()=>Work("collect"),  // ↳ Bietet „Eier sammeln“ als Aktion an
             blocked:(free&&eggs>0&&space&&eggsHeld==null)?null:!free?"Warte bis zum Arbeitsende.":eggs>0&&eggsHeld!=null?eggsHeld:eggs==0?"Im Nest liegt noch kein Ei.":"Schaffe Platz im Lager.",primary:lead=="Eier sammeln",dark:true,control:"Eier sammeln");  // ↳ Übergibt (free&&eggs>0&&space&&eggsHeld==null…
-        Button(1150,692,257,49,f.Brood>0?"Brut läuft":"Ei ausbrüten",()=>Work("breed"),  // ↳ Bietet „Ei ausbrüten“ als Aktion an
+        Button(1150,692,257,49,f.Brood>0?"Brut läuft":f.Nest!=null?"Brutnest belegt":"Ei ausbrüten",()=>Work("breed"),  // ↳ Bietet „Ei ausbrüten“ als Aktion an
             blocked:(free&&f.CanBreed)?null:!free?"Warte bis zum Arbeitsende.":nest,dark:true,control:"Ei ausbrüten");  // ↳ Übergibt (free&&f.CanBreed)?null:!free?"Warte bis…
 
         if(rehomeId==0)return;  // ↳ Beendet den Aufruf, falls rehomeId==0

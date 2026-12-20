@@ -48,7 +48,7 @@ BP-048	Futterwirtschaft und Reststoffe	recycling	Reststoffe	Teilauskunft	recycli
 BP-050	Hühnerhaltung	population	Bloom Population	Teilauskunft	population.inspect
 BP-051	Fortpflanzung	population	Bloom Population	Kein Modellauftrag	–
 BP-052	Weitere Tierarten	population	Bloom Population	Geplant	–
-BP-053	Tiergesundheit	quality	Bloom Quality	Geplant	–
+BP-053	Tiergesundheit	quality	Bloom Quality	Kein Modellauftrag	–
 BP-054	Tierprodukte und Handwerk	production	Bloom Production	Geplant	–
 BP-055	Figur gestalten	relations	Bloom Social	Kein Modellauftrag	–
 BP-056	Persönlichkeit und Bedürfnisse	relations	Bloom Social	Kein Modellauftrag	–
@@ -433,7 +433,7 @@ BP-066.10	Lieferverträge vollständig im Betrieb	market	Bloom Market	Kein Model
 BP-065.24	Fachmarkt plant Einkauf, Preise und Sortiment selbst	market	Bloom Market	Kein Modellauftrag	–
 BP-079.02	Betriebsregeln mit verknüpften Bedingungen und Prioritäten	automation	Bloom Automation	Geplant	–
 BP-024.08	Nachvollziehbare Aufgabenwahl nach Dringlichkeit, Weg und Risiko	priority	Arbeitsplanung	Geplant	–
-BP-091.08	Warum-Fragen über den ganzen Betrieb	analytics	Bloom Analytics	Geplant	–
+BP-091.08	Warum-Fragen über den ganzen Betrieb	analytics	Bloom Analytics	Kein Modellauftrag	–
 BP-080.04	KI-Entscheidungen mit Gründen und Nachprüfung	analytics	Bloom Analytics	Geplant	–
 BP-082.03	Berechtigungsstufen je KI-Modul mit Grenzen	validation	Bloom Validation	Technische Anbindung	–
 BP-086.03	Konkurrenzbetriebe mit eigenem Zustand und gleichen Regeln	enterprise	Bloom Enterprise	Geplant	–
@@ -684,13 +684,13 @@ BP-047.11	Futter nach Wassertemperatur dosieren	population	Bloom Population	Gepl
 BP-048.03	Futterreste in der Wurmkiste prüfen	recycling	Reststoffe	Geplant	–
 BP-048.04	Herbstlaub zwischen Winterquartier und Rotte aufteilen	recycling	Reststoffe	Geplant	–
 BP-048.05	Reifen Kompost direkt in die Schubkarre sieben	recycling	Reststoffe	Geplant	–
-BP-050.04	Futter nach dem Verbrauch nachrutschen lassen	population	Bloom Population	Geplant	–
+BP-050.04	Futter nach dem Verbrauch nachrutschen lassen	population	Bloom Population	Kein Modellauftrag	–
 BP-050.05	Geflügelauslauf zwischen Weideabschnitten wechseln	population	Bloom Population	Geplant	–
-BP-051.02	Belegte Brutnester vom Eiersammeln ausnehmen	population	Bloom Population	Geplant	–
+BP-051.02	Belegte Brutnester vom Eiersammeln ausnehmen	population	Bloom Population	Kein Modellauftrag	–
 BP-052.04	Heuvorrat auf überwinternde Tiergruppen verteilen	population	Bloom Population	Geplant	–
-BP-053.01	Nasse Einstreu im Stall gezielt ersetzen	quality	Bloom Quality	Geplant	–
+BP-053.01	Nasse Einstreu im Stall gezielt ersetzen	quality	Bloom Quality	Kein Modellauftrag	–
 BP-053.02	Nutzbare Auslauffläche im Gehege nachmessen	quality	Bloom Quality	Geplant	–
-BP-053.03	Tränkrinne bei gefülltem Tank reinigen	quality	Bloom Quality	Geplant	–
+BP-053.03	Tränkrinne bei gefülltem Tank reinigen	quality	Bloom Quality	Kein Modellauftrag	–
 BP-062.06	Treppenweg mit Sackkarre	logistics	Bloom Logistics	Geplant	–
 BP-062.07	Rückfracht mit Faltkisten	logistics	Bloom Logistics	Geplant	–
 BP-062.08	Gurtreihenfolge bei Teillieferung	logistics	Bloom Logistics	Geplant	–

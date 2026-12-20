@@ -29,11 +29,15 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende von Visit
     static string FlockHint(Flock f){  // ↳ Definiert FlockHint mit Rückgabetyp string
         if(f.Birds.Count==0)return f.Eggs.Count>0?"Noch Eier im Nest":"Platz für deine ersten Hühner";  // ↳ Liefert je nach f.Eggs.Count>0 entweder "Noch Eier im… oder "Platz für deine…, falls f.Birds.Count==0
+        if(f.Drinker is {Shut:true})return "Tränke gesperrt   ·   Zulauf öffnen";  // ↳ Nach der Reinigung trinken die Hühner erst wieder bei offenem Zulauf
         if(f.Feed<f.Need&&f.Water<f.Need)return "Futter und Wasser fehlen";  // ↳ Liefert "Futter und Wasser fehlen", falls f.Feed<f.Need&&f.Water<f.Need
         if(f.Feed<f.Need)return $"Noch {f.Need-f.Feed} Portionen Futter nötig";  // ↳ Liefert $"Noch {f.Need-f.Feed} Portionen Futter…, falls f.Feed<f.Need
         if(f.Water<f.Need)return $"Noch {f.Need-f.Water} l Wasser nötig";  // ↳ Liefert $"Noch {f.Need-f.Water} l Wasser nötig", falls f.Water<f.Need
         if(f.Brood>0)return $"Brut läuft   ·   noch {f.Brood} Nächte";  // ↳ Liefert $"Brut läuft · noch {f.Brood} Nächte", falls f.Brood>0
+        if(f.Nest!=null)return f.Clutch==1?"Brutnest   ·   1 Brutei":$"Brutnest   ·   {f.Clutch} Bruteier";  // ↳ Die Glucke brütet im Brutnest
         if(f.Eggs.Count==Flock.NestCapacity)return "Nest voll. Bitte Eier sammeln.";  // ↳ Liefert "Nest voll. Bitte Eier sammeln.", falls f.Eggs.Count==Flock.NestCapacity
+        if(f.Litter is {Soaked:true})return "Einstreu unter der Tränke nass";  // ↳ Nasse Einstreu senkt das Wohlbefinden
+        if(f.Drinker is {Dirty:true})return "Tränkrinne verschmutzt";  // ↳ Eine verschmutzte Rinne senkt das Wohlbefinden
         return $"Heute versorgt    ·    Wohlbefinden {f.Joy} %";  // ↳ Liefert $"Heute versorgt · Wohlbefinden {f.Joy} %"
     }  // ↳ Ende von FlockHint
     string StoveHint(Workshop w){  // ↳ Definiert StoveHint mit Rückgabetyp string
@@ -102,7 +106,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             if(b.Kind=="hive"){HiveRow(b,y);continue;}  // ↳ Bienenstände haben ihre eigene Zeile in ApiaryWindow.cs.
             var f=S.Flocks.Find(f=>f.Id==b.Id);  // ↳ Initialisiert f mit S.Flocks.Find(f=>f.Id==b.Id)
             var w=V.Stove(b.Id);var pond=V.PoolAt(b.Id);  // ↳ Initialisiert w mit V.Stove(b.Id)
-            bool warning=pond?.Quality<50||f!=null&&(f.Feed<f.Need||f.Water<f.Need||f.Eggs.Count==Flock.NestCapacity);  // ↳ Initialisiert warning mit pond?.Quality<50||f!=null&&(f.Feed<f…
+            bool warning=pond?.Quality<50||f!=null&&(f.Feed<f.Need||f.Water<f.Need||f.Eggs.Count==Flock.NestCapacity||  // ↳ Initialisiert warning mit pond?.Quality<50||f!=null&&(f.Feed<f…
+                f.Drinker is {Shut:true} or {Dirty:true}||f.Litter is {Soaked:true});  // ↳ Gesperrte oder verschmutzte Tränke und nasse Einstreu färben den Hinweis wie fehlende Versorgung
             Box(208,y,751,76,warning?new("fce8d3"):new("edf0e7"),13);  // ↳ Ruft Box auf
             Icon(b.Kind,248,y+38,53);  // ↳ Ruft Icon auf
             string summary=pond!=null?$"{pond.Total} / {pond.Capacity(b)} Fische":f!=null?$"{f.Birds.Count} Tiere  ·  {f.Eggs.Count} Eier":$"{w!.Batches.Count} Gläser  ·  {w.Ready.Count} fertig";  // ↳ Initialisiert summary mit je nach pond!=null entweder $"{pond.Total} /… oder f!=null?$"{f…
