@@ -44,7 +44,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         atlasDraft=false;  // ↳ Verhindert die Übernahme eines früheren Einkaufsentwurfs nach Fenster- oder Hofwechseln.
         editingPlant=0;  // ↳ Verlässt die Pflanzkarte ohne eine unbestätigte Änderung zu buchen.
         flowers=null;
-        cookingList.Clear();showCookingList=false;showFilling=false;  // ↳ Ein neuer Küchenbesuch beginnt ohne alte Rezeptwünsche und bei den Rezepten.
+        cookingList.Clear();showCookingList=false;showFilling=false;restPage=0;  // ↳ Ein neuer Küchenbesuch beginnt ohne alte Rezeptwünsche und bei den Rezepten.
         if(Examining)CloseSheet();CloseList();watching=0;watchLife=0;ClearSeats();CloseMind();soundOpen=false;detailReturn=null;materialSite=0;checkedRecipe="";planningSeed=false;shopping=false;waterBook=false;ResetJourney();ResetReview();ResetStaff();lakePrompt=false;garden=null;morning=null;settingsCamera=false;askFor=null;compareAt=0;stallSignature=null;purchaseCount=1;stamp=default;ClearCursor();  // ↳ Schließt die vorigen Hilfen, verwirft Auswahlen und stellt den Zeiger zurück.
     }  // ↳ Ende von OnMenuChanged
     bool themeContrast;  // ↳ Legt themeContrast vom Typ bool an

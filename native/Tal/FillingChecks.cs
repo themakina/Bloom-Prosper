@@ -63,6 +63,29 @@ public partial class Main  // ↳ Ergänzt die Küchenproben.
         controls+=Ui.AuditPremium();  // ↳ Karten nach dem Laden.
         Hit("Zurück zum Herd");yield return 0;  // ↳ Rückweg zur Rezeptwahl.
         Must(Ui.HasAction("Abfüllen")&&Ui.HasAction("Zum Handel"),"Rückweg zum Herd");  // ↳ Die Küche zeigt wieder ihre Rezepte.
+        // BP-070.05 · Kleine Gläser dürfen hinter drei mengenmäßig größeren Teilresten nicht verschwinden.
+        const string jelly="granatapfelgelee";  // ↳ Das kleine Glas ist schon bei weniger Millilitern voll.
+        string[] wide=["aprikosenmus","pfirsichkompott","pflaumenmus"];  // ↳ Je sieben Ansätze im Weithalsglas ergeben noch kein volles Glas.
+        Must(V.BuyPacks("pack.klein",1).Ok,"Kleines Glas fürs Gelee");  // ↳ Die Füllung braucht ein leeres Glas.
+        var rests=V.Stove(stove)!.Rest=wide.Select(k=>new PotRest{K=k,Q=1,Ml=7*Valley.FunnelGain(k)}).ToList();  // ↳ Drei unterschiedliche Rezepte bleiben getrennt.
+        int need=Valley.RestNeed(jelly);  // ↳ Die notwendige Menge kommt aus dem Rezept und seinem Gebinde.
+        Must(rests.All(r=>r.Ml>need&&r.Ml<Valley.RestNeed(r.K)),"Drei größere Teilreste");  // ↳ Stellt den kritischen Vergleich der Gebinde sicher.
+        rests.Add(new(){K=jelly,Q=1,Ml=need});  // ↳ Nur der vierte Rest reicht bereits für ein Glas.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Alle vier Reste müssen den Ladeweg überstehen.
+        money=V.F.Money;int stock=V.Packs.Stored;  // ↳ Das Blättern bindet weder Geld noch Glas.
+        Open("preserves");Selected=stove;yield return 0;Hit("Abfüllen");yield return 0;  // ↳ Startet bei den abfüllbaren Resten.
+        Must(Ui.HasAction("Restglas "+jelly+" 1")&&Ui.HasAction("Topfreste weiter"),"Kleines volles Glas und weitere Topfreste erreichbar");  // ↳ Ein größeres halbleeres Glas darf das Gelee nicht verdrängen.
+        controls+=Ui.AuditPremium();  // ↳ Lesbarkeit und Zielabstände mit großen Buchstaben.
+        Hit("Topfreste weiter");yield return 0;  // ↳ Letzte Seite mit einem Rest.
+        Must(!Ui.Shows("Restglas "+jelly+" 1")&&Ui.HasAction("Topfreste zurück")&&Ui.Locked("Topfreste weiter"),"Letzte Seite der Topfreste");  // ↳ Kein unsichtbarer Auftrag, kein Blättern über das Ende hinaus.
+        controls+=Ui.AuditPremium();  // ↳ Prüft die teilweise gefüllte Seite.
+        Hit("Topfreste zurück");yield return 0;  // ↳ Zurück zum abfüllbaren Gelee.
+        Must(V.Packs.Stored==stock&&V.F.Money==money&&V.Player.Jobs.Count==0,"Blättern verbraucht nichts");  // ↳ Reine Ansicht.
+        Hit("Restglas "+jelly+" 1");Drain();yield return 0;  // ↳ Aus dem kleinen Rest genau ein Glas herstellen.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Kontrolliert den gebuchten Zustand nach erneutem Laden.
+        w=V.Stove(stove)!;  // ↳ Nur die geladene Küche auswerten.
+        Must(V.F.Kitchen.Count(b=>b.K==jelly&&b.Q==1)==1&&V.Packs.Stored==stock-1&&V.F.Money==money&&w.Rest?.Count==3&&wide.All(k=>Valley.RestOf(w,k,1)?.Ml==7*Valley.FunnelGain(k)),"Nur ein Geleeglas und drei unveränderte Teilreste");  // ↳ Kein Rohwareneinsatz, keine zweite Füllung, kein Verlust benachbarter Reste.
+        Godot.GD.Print($"OK TOPFRESTE · {need} ml Gelee vor drei größeren Teilresten, beide Seiten, ein Glas, drei Teilreste nach Laden");  // ↳ Belegt das Zusammenspiel der Obstküche mit dem Trichter.
         Open("");Desk.Text=previous;  // ↳ Schließt die Küche und stellt die Schrift zurück.
         Godot.GD.Print($"OK ABFÜLLEN · Zubehör über die Küche gekauft · Glasheber hebt am vollen Herd ab · Abholung von der Abkühlfläche · Restglas ohne frische Ware · drei Flaschen gebürstet, zwei sauber · Laden · {controls} Bedienflächen bei 120 % Schrift");  // ↳ Nachweiszeile der Spielprobe.
     }  // ↳ Ende von FillingChecks

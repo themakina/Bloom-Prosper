@@ -164,6 +164,20 @@ public static class FillingTests  // ↳ Kernproben für das Abfüllen.
             with.Packs.Used["pack.weit"]==used+1&&with.S.Water.Total==water+Valley.PotWater+Valley.RinseWater&&!with.Packs.Origins.ContainsKey(pot.Id),"Restglas ohne frische Ware");  // ↳ Ein Glas, Wasser, keine Sorte.
         Nights(with,g.Nights);Fetch(with,a,pot.Id);with=Reload(with);  // ↳ Fertig und abgeholt.
         Check(with.F.Amount(mus)==n+1&&with.S.Lots.Single(l=>l.K==mus&&l.Source==a&&l.Cultivar==null&&l.Day==with.F.Day) is {Q:1},"ein volles Glas mehr");  // ↳ 14 Gläser aus 13 Ansätzen.
+        var preview=Batches(true,1);  // ↳ Zwei weitere Ansätze auf demselben Hof vergleichen.
+        Stock(preview,g.Input,g.Count*2,1);  // ↳ Ausreichend Obst, aber ein gemeinsamer Wasservorrat.
+        preview.S.Water.Well=0;preview.S.Water.Can=4.5m;  // ↳ Nur der erste Ansatz kann mit dem Trichter gespült werden.
+        var two=preview.CompareBatches(a,[new(mus,1),new(mus,1)]);  // ↳ Rechnet in der gewählten Reihenfolge.
+        Check(two.Water==4.5m&&two.Dry==0&&preview.S.Water.Can==4.5m,"Zwei Wasserbäder und einmal Spülen, keine Buchung");  // ↳ Kein doppeltes Spülwasser.
+        foreach(decimal available in new[]{2.2m,2.5m}){  // ↳ Unter der Spülgrenze und genau auf der Grenze.
+            var test=Reload(preview);test.S.Water.Can=available;  // ↳ Derselbe Hof für beide Fälle.
+            decimal expected=available==2.5m?2.5m:2m;  // ↳ Unabhängige Sollmenge aus dem Wasserbad und dem halben Liter fürs Spülen.
+            var plan=test.CompareBatches(a,[new(mus,1)]);  // ↳ Vorschau ohne Abbuchung.
+            Check(plan.Water==expected&&plan.Enough&&test.S.Water.Can==available,"Vorschau mit und ohne Trichter");  // ↳ Kein unnötiges Nachfüllen.
+            Do(test.Prepare(a,mus,1));Wait(test);test=Reload(test);  // ↳ Die tatsächliche Arbeit nach dem Plan abrechnen und laden.
+            Check(test.S.Water.Can==available-expected&&Valley.RestOf(test.Stove(a)!,mus,1)!.Ml==(available==2.5m?70:35),"Wasser und Topfrest nach Laden");  // ↳ Nur die Füllung mit Trichter spart weitere 35 ml.
+        }  // ↳ Ende der Wasserproben
+        Console.WriteLine("OK SPÜLWASSER · 2,2 l ohne Trichter, 2,5 l mit Trichter, 4,5 l für zwei Ansätze, Verbrauch nach Laden geprüft");  // ↳ Messwerte der beiden Aufträge.
         var dry=Batches(true,1);a=dry.S.Workshops.Single().Id;  // ↳ Ein Ansatz zur Wasserprobe.
         Stock(dry,g.Input,g.Count,1);Do(dry.Prepare(a,mus,1));dry.S.Water.Can=2.2m;  // ↳ Die Kanne reicht nur fürs Wasserbad.
         Wait(dry);dry=Reload(dry);  // ↳ Ansatz ohne Spülwasser.

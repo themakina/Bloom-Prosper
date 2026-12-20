@@ -39,7 +39,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(check.Block!="")return No(check.Block);  // ↳ Ruft No mit check.Block auf, falls check.Block!=""
         var site=By(id)!;  // ↳ Initialisiert site mit By(id)!
         var g=Content.Goods[recipe];  // ↳ Initialisiert g mit Content.Goods[recipe]
-        bool funnel=FunnelReady(recipe);  // ↳ Mit eigenem Einmachtrichter füllt die Figur Gläser damit ab.
+        bool funnel=BatchWater(FunnelReady(recipe),check.Water)>PotWater;  // ↳ Bei zu wenig Spülwasser entfällt der zusätzliche Gang zum Brunnen.
         if(S.Water.Can<PotWater+(funnel?RinseWater:0))Player.Jobs.Add(new("fill",Well.Door,Well.Id));  // ↳ Holt Wasser für Wasserbad und Spülen des Trichters.
         Player.Jobs.Add(new("cook",site.Door,id,recipe,grade,funnel?FunnelUnits:0));  // ↳ Die Kennung im Auftrag merkt sich den Trichter.
         return Yes($"{g.Name} vorgemerkt. Zutaten und Kosten fallen am Herd an.");  // ↳ Ruft Yes auf
@@ -77,7 +77,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             var g=Valley.Content.Goods[j.K];  // ↳ Initialisiert g mit Valley.Content.Goods[j.K]
             bool rest=j.Units==RestUnits;  // ↳ Ein Restglas kommt aus dem Topfrest.
             if(S.Water.Can<PotWater+(rest?RinseWater:0))return No("Es fehlt Wasser in der Kanne.");  // ↳ Ein Restglas braucht auch Spülwasser.
-            bool funnel=j.Units>0&&S.Water.Can>=PotWater+RinseWater;  // ↳ Ohne Spülwasser füllt die Figur ohne Trichter ab.
+            bool funnel=BatchWater(j.Units>0,S.Water.Can)>PotWater;  // ↳ Ohne Spülwasser füllt die Figur ohne Trichter ab.
             bool lift=w.Batches.Count>=Workshop.Slots;  // ↳ Am vollen Herd setzt der Glasheber ein fertiges Glas ab.
             var plan=g.RequiresContainer&&!rest?ForecastBatch(j.K,j.Q):null;  // ↳ Herkunft und Sortenvorteil nur bei frischer Ware.
             var inputs=rest?null:Ingredients(g.Input,j.Q,g.Count);  // ↳ Ein Restglas hat keine eigenen Chargen.

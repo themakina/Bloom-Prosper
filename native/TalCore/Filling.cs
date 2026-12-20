@@ -72,6 +72,8 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um Abkühlfläche, T
     public bool FunnelReady(string recipe)=>Packs.Has(JarFunnel)&&FunnelFits(recipe);  // ↳ Der Hof besitzt den Trichter und das Glas passt.
     static int JarMl(string recipe)=>Library.Packaging[Library.Recipes[recipe].Pack].Container!.Ml;  // ↳ Füllmenge des Glases.
     public static int Spill(string recipe,bool funnel)=>funnel?(JarMl(recipe)+25)/50:(JarMl(recipe)+5)/10;  // ↳ Gerundete verschüttete Milliliter je Füllung.
+    public static decimal BatchWater(bool funnel,decimal supply)=>  // ↳ Beim regulären Ansatz zählt das Spülwasser nur, wenn es für die ganze Füllung reicht.
+        funnel&&supply>=PotWater+RinseWater?PotWater+RinseWater:PotWater;  // ↳ Bei Wassermangel bleibt das Wasserbad ohne Trichter möglich.
     public static int FunnelGain(string recipe)=>Spill(recipe,false)-Spill(recipe,true);  // ↳ Mit Trichter gesparte Milliliter je Füllung.
     public static int RestNeed(string recipe)=>JarMl(recipe)+Spill(recipe,true);  // ↳ Topfrest für ein volles Glas, mit Trichter abgefüllt.
     public static PotRest? RestOf(Workshop w,string recipe,int grade)=>w.Rest?.Find(r=>r.K==recipe&&r.Q==grade);  // ↳ Der Rest gehört zu Rezept und Güte der Rohware.
