@@ -1145,3 +1145,71 @@ vertragsgebot|Tal/TalkWindow.cs|Tal/MindChecks.cs|Vertragsgebotspiel|OK VERTRAGS
 chargenvorrang3d|Tal/LotWindow.cs|Tal/KitchenPlanChecks.cs|Chargenvorrangspiel|OK CHARGENVORRANG 3D ·|LotUseChecks
 abholvorrangpersonal|TalCore/CrewWork.cs|TalTests/WorkforceTests.cs|Abholvorrangpersonalkern|OK ABHOLVORRANG PERSONAL ·|EveningOrder
 abholarbeit3d|Tal/StaffWindow.cs|Tal/StaffChecks.cs|Abholarbeitspiel|OK ABHOLARBEIT 3D ·|PickupWorkChecks
+astlast94|TalCore/Orchard.cs|TalTests/OrchardTests.cs|Astlastkern|OK ASTLAST ·|BranchHistory
+astlastbild94|Tal/OrchardTree.cs|Tal/ArtChecks.cs|Astlastbild|OK ASTLAST 3D ·|BranchSockets
+persoenlichefolge|TalCore/CrewWork.cs|TalTests/WorkforceTests.cs|Persoenlichefolgekern|OK PERSÖNLICHE FOLGE ·|PersonalOrder
+persoenlichefolge3d|Tal/StaffWindow.cs|Tal/StaffChecks.cs|Persoenlichefolgespiel|OK PERSÖNLICHE FOLGE 3D ·|StaffChecks
+folgewege|TalCore/CarePlanner.cs|TalTests/WorldMindTests.cs|Folgewegekern|OK FOLGEWEGE ·|SharedRoute
+folgewege3d|Tal/DayPlanner.cs|Tal/MorningChecks.cs|Folgewegespiel|OK FOLGEWEGE 3D ·|CareTrafficChecks
+wegecke94|TalCore/LinearBuild.cs|TalTests/LinearBuildTests.cs|Wegeckekern|OK WEGECKE ·|PathCorner
+wegecke3d94|TalCore/LinearBuild.cs|Tal/FreeBuildChecks.cs|Wegeckespiel|OK WEGECKE 3D ·|FreeBuildChecks
+baurueckkehr94|Tal/Interaction.cs|Tal/FreeBuildChecks.cs|Baurueckkehrspiel|OK BAURÜCKKEHR 3D ·|DirectSiteChecks
+montageplan94|Tal/BuildReviewWindow.cs|Tal/BuildReviewChecks.cs|Montageplanspiel|OK MONTAGEPLAN 3D ·|MontageChecks
+kuebelfrei94|TalCore/ChairPlacement.cs|TalTests/ChairFinishTests.cs|Kuebelfreikern|OK KÜBELABSTAND ·|PatioClearance
+kuebelfrei3d94|Tal/Access.cs|Tal/ChairChecks.cs|Kuebelfreispiel|OK KÜBELABSTAND 3D ·|PatioClearanceChecks
+vasenplatz94|TalCore/Floristry.cs|TalTests/VaseTests.cs|Vasenplatzkern|OK VASENPLATZ ·|VasePlace
+vasenplatz3d94|Tal/Planner.cs|Tal/ChairChecks.cs|Vasenplatzspiel|OK VASENPLATZ 3D ·|VasePlaceChecks
+tassenplatz94|TalCore/ChairFinish.cs|TalTests/VaseTests.cs|Tassenplatzkern|OK TASSENPLATZ ·|CupPlace
+tassenplatz3d94|Tal/Planner.cs|Tal/ChairChecks.cs|Tassenplatzspiel|OK TASSENPLATZ 3D ·|CupPlaceChecks
+dienstherkunft|Tal/DeviceWindow.cs|Tal/MindChecks.cs|Dienstherkunft|OK DIENSTHERKUNFT ·|SetupConsentChecks
+diagnoserecht|TalCore/PlantConsult.cs|TalTests/WorldDecisionTests.cs|Diagnoserecht|OK DIAGNOSERECHT ·|HealthRights
+diagnosezugang|Tal/PlantCounsel.cs|Tal/MindChecks.cs|Diagnosezugang|OK DIAGNOSEZUGANG ·|HealthAccessChecks
+wetterbelege|TalCore/BedCauses.cs|TalTests/CauseTests.cs|Wetterbelege|OK WETTERBELEGE ·|WeatherLoss
+wetterbilanz|Tal/CausesWindow.cs|Tal/CausesChecks.cs|Wetterbilanz|OK WETTERBILANZ ·|CausesChecks
+startentwurf|Tal/DeviceWindow.cs|Tal/MindChecks.cs|Startentwurf|OK STARTENTWURF ·|SetupConsentChecks
+starterkopie|Tal/ModelSetup.cs|Tal/MindChecks.cs|Starterkopie|OK STARTERKOPIE ·|StarterBytes
+dorffreigabe|TalCore/LivingWorld.cs|TalTests/WorldDecisionTests.cs|Dorffreigabe|OK DORFFREIGABE ·|VillageReview
+dorfziel|Tal/DayPlanner.cs|Tal/MindDeskChecks.cs|Dorfziel|OK DORFZIEL ·|VillageApproval
+regionalbelege|TalCore/NeighbourFarms.cs|TalTests/WorldDecisionTests.cs|Regionalbelege|OK REGIONALBELEGE ·|RegionalEvidence
+regionalwahl|Tal/ValleyPulse.cs|Tal/MindChecks.cs|Regionalwahl|OK REGIONALWAHL ·|RegionalChecks
+pflegewegki|TalCore/CarePlanner.cs|TalTests/WorldDecisionTests.cs|PflegewegKI|OK KI-PFLEGEGRENZE ·|CareGuard
+bedarfsgrenze|TalCore/Activity.cs|TalTests/WorldDecisionTests.cs|Bedarfsgrenze|OK BEDARFSGRENZE ·|CareHandover
+pflegewegrecht|Tal/IntelligenceWindow.cs|Tal/MindChecks.cs|Pflegewegrecht|OK PFLEGEWEGRECHT ·|CarePermissionChecks
+obstjahr|TalCore/Packaging.cs|TalTests/ContentTests.cs|Obstjahr|OK OBSTJAHR ·|FruitYear
+obstglaeser|Tal/KitchenWindow.cs|Tal/ContentChecks.cs|Obstglaeser|OK OBSTGLÄSER 3D ·|FruitGlassChecks
+produktzeit|TalCore/Statements.cs|TalTests/EnterpriseTests.cs|Produktzeit|OK PRODUKTZEIT ·|CompareSales
+produktzeitspiel|Tal/EnterpriseWindow.cs|Tal/EnterpriseChecks.cs|Produktzeitspiel|OK PRODUKTZEIT 3D ·|EnterpriseChecks
+fruchtformen|Tal/FruitFinish.cs|Tal/ContentChecks.cs|Fruchtformen|OK FRUCHTFORMEN 3D ·|FruitFormChecks
+staudenstufen|Tal/Herbaceous.cs|Tal/ChairChecks.cs|Staudenstufen|OK STAUDENSTUFEN ·|BorderChecks
+hausanschlag|Tal/Facade.cs|Tal/HouseFinishChecks.cs|Hausanschlag|OK HAUSANSCHLAG ·|EntranceChecks
+radspur|Tal/Barrow.cs|Tal/HarvestChecks.cs|Radspur|OK RADSPUR ·|WheelChecks
+karrenlast|Tal/Barrow.cs|Tal/HarvestChecks.cs|Karrenlast|OK KARRENLAST ·|ParcelWeightChecks
+zweigkontakt|Tal/WildGrowth.cs|Tal/HarvestChecks.cs|Zweigkontakt|OK ZWEIGKONTAKT ·|TwigChecks
+moebelmaserung|Tal/Joinery.cs|Tal/ChairChecks.cs|Moebelmaserung|OK MÖBELMASERUNG ·|GrainChecks
+blattbild94|Tal/NatureRules.cs|Tal/PremiumChecks.cs|Blattbildspiel|OK BLATTBILD ·|LeafGuideChecks
+fugenmoos94|TalCore/Succession.cs|TalTests/HabitatTests.cs|Fugenmooskern|OK FUGENMOOS ·|PavingMoss
+fugenkarte94|Tal/Lanes.cs|Tal/GroundMoistureChecks.cs|Fugenkartespiel|OK FUGENKARTE ·|JointChecks
+bodenlagen94|Tal/Infiltration.cs|Tal/GroundMoistureChecks.cs|Bodenlagenspiel|OK BODENLAGEN ·|SoilSurfaceChecks
+kronenboe94|Tal/NatureInspector.cs|Tal/PremiumChecks.cs|Kronenboespiel|OK KRONENBÖE ·|CrownPairChecks
+wegfilm94|TalCore/GroundMoisture.cs|TalTests/HabitatTests.cs|Wegfilmkern|OK WEGFILM ·|RoadFilmReadings
+wegeis94|Tal/Lanes.cs|Tal/GroundMoistureChecks.cs|Wegeisspiel|OK WEGEIS ·|RoadPictureChecks
+ernteschicht|TalCore/Roster.cs|TalTests/WorkforceTests.cs|Ernteschichtkern|OK ERNTESCHICHT ·|StandIn
+ernteersatz|TalCore/Roster.cs|TalTests/WorkforceTests.cs|Ernteersatzkern|OK ERNTEERSATZ ·|ContractCover
+abholdienste3d|Tal/VillageMarket.cs|Tal/StaffChecks.cs|Abholdienstespiel|OK ABHOLDIENSTE 3D ·|StaffChecks
+abholkuehlung|TalCore/Deals.cs|TalTests/DealTests.cs|Abholkuehlungkern|OK ABHOLKÜHLUNG ·|ColdPickupChecks
+abholkuehlung3d|Tal/VillageMarket.cs|Tal/EnterpriseChecks.cs|Abholkuehlungspiel|OK ABHOLKÜHLUNG 3D ·|ColdContractChecks
+lieferfokus|TalCore/FarmOverview.cs|TalTests/OverviewTests.cs|Lieferfokuskern|OK LIEFERFOKUS ·|InboundFocus
+lieferfokus3d|Tal/StoreWindow.cs|Tal/OverviewChecks.cs|Lieferfokusspiel|OK LIEFERFOKUS 3D ·|SupplyFocusChecks
+wartungsplan|TalCore/Upkeep.cs|TalTests/UpkeepTests.cs|Wartungsplankern|OK WARTUNGSPLAN ·|MaintenanceComparison
+wartungsplan3d|Tal/ForecastPage.cs|Tal/EnterpriseChecks.cs|Wartungsplanspiel|OK WARTUNGSPLAN 3D ·|ServiceBudgetChecks
+kuehlfrist|TalCore/Deals.cs|TalTests/DealTests.cs|Kuehlfristkern|OK KÜHLFRIST ·|ColdWaitChecks
+kuehlhitze|TalCore/CashForecast.cs|TalTests/HeatTests.cs|Kuehlhitzekern|OK KÜHLHITZE ·|Chill
+kuehlfrist3d|Tal/VillageMarket.cs|Tal/EnterpriseChecks.cs|Kuehlfristspiel|OK KÜHLFRIST 3D ·|ColdWaitPath
+heimladung|TalCore/Deals.cs|TalTests/DealTests.cs|Heimladungskern|OK HEIMLADUNG ·|ColdTransitChecks
+heimladung3d|Tal/VillageMarket.cs|Tal/EnterpriseChecks.cs|Heimladungsspiel|OK HEIMLADUNG 3D ·|ColdTransitPath
+absatzblick94|Tal/OverviewWindow.cs|Tal/OverviewChecks.cs|Absatzblick|OK ABSATZBLICK ·|OverviewChecks
+absatzsprung94|TalCore/FarmOverview.cs|Tal/ShopChecks.cs|Absatzsprung|OK ABSATZSPRUNG ·|SeedMarketChecks
+frostpolice3d94|Tal/FinanceWindow.cs|Tal/EnterpriseChecks.cs|Frostversicherungswahl|OK FROSTPOLICE 3D ·|EnterpriseChecks
+frostpolice94|TalCore/CropCover.cs|TalTests/EnterpriseTests.cs|Frostversicherung|OK FROSTPOLICE ·|FrostCover
+spuelwasser94|TalCore/KitchenPlan.cs|TalTests/FillingTests.cs|Spuelwasser|OK SPÜLWASSER ·|Funnel
+topfreste94|Tal/FillingWindow.cs|Tal/FillingChecks.cs|Topfrestseiten|OK TOPFRESTE ·|FillingChecks
