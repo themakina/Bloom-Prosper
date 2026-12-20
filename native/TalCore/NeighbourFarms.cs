@@ -9,9 +9,10 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 public sealed record FarmPlan(string Crop,int Sown,int Due,int Units,bool Final=false)  // ↳ Definiert den Datensatz FarmPlan
 {  // ↳ Beginn von FarmPlan
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public decimal Opening {get;init;}  // ↳ Am Anbautag bekannter öffentlicher Kurs für diese Ware.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public bool SalesSignals {get;init;}  // ↳ Nur bei der Aussaat den gewählten Vergleich binden.
     [JsonIgnore] public bool OwnPrice=>Opening>0;  // ↳ Ohne Startkurs gilt die frühere feste Lieferung.
     internal bool Valid(int day)=>Crop!=null&&Valley.Content.Crop(Crop)&&Sown>=1&&Sown<=day&&Due>Sown&&Due-Sown<=40&&  // ↳ Frühere Anbaugrenzen gelten weiter.
-        Units is >=1 and <=NeighbourFarm.MaxUnits&&Euro.Valid(Opening)&&Opening<=500;  // ↳ Keine fremden Beträge oder unzulässigen Einheiten.
+        Units is >=1 and <=NeighbourFarm.MaxUnits&&Euro.Valid(Opening)&&Opening<=500&&(!SalesSignals||OwnPrice);  // ↳ Die Zusatzstrategie setzt eine eigene Preisgrenze voraus.
 }  // ↳ Ende von FarmPlan
 public sealed record FarmOffer(string Crop,int Harvest,int Day,int Units,decimal Before,decimal Ask,decimal Offered,int Attempts){  // ↳ Pro Betrieb nur die letzte Partie und genau eine morgendliche Entscheidung.
     [JsonIgnore] public long Deadline=>(long)Harvest+Math.Min(2,Valley.ShelfLife(Crop)-1);  // ↳ Vor Verderb höchstens zwei weitere Morgen warten.
@@ -29,6 +30,39 @@ public sealed record FarmOffer(string Crop,int Harvest,int Day,int Units,decimal
         (Left==0||farm.Plan==null&&farm.LastDay<Harvest)&&  // ↳ Ein gelagerter Posten belegt die Anbauentscheidung bis zur Abgabe.
         (!Sold||farm.LastDay==Day&&farm.Last==Crop&&farm.Earned>=Offered&&farm.Units>=Units);  // ↳ Der jüngste bezahlte Verkauf muss im Betriebsstand vorhanden sein.
 }  // ↳ Keine zusätzlichen Konten oder Preisänderungen im Spielerhof.
+public sealed record RegionalSale(int Farm,string Crop,int Day,int Units,decimal Paid,bool Market,int Season,decimal Demand,int Supply,int Gap){  // ↳ Der Regionalmarkt rechnet die gesamte Partie vor ihrem eigenen Preisabschlag ab.
+    internal bool Valid(int id){  // ↳ Dieselbe Preisrechnung ohne Zugriff auf die später veränderte Marktlage.
+        if(Farm!=id||string.IsNullOrEmpty(Crop)||!Valley.Content.Crop(Crop)||Units is <1 or >NeighbourFarm.MaxUnits||Season is <0 or >3||  // ↳ Keine fremden Belege oder nicht handelbaren Kulturen übernehmen.
+           Demand is <0 or >2||Supply is <0 or >int.MaxValue-NeighbourFarm.MaxUnits||Gap is <0 or >100||!Euro.Valid(Paid)||Paid<=0)return false;  // ↳ Beträge, Angebotsmenge und Einflussfaktoren begrenzen.
+        if(!Market&&(Demand!=1||Supply!=0||Gap!=0))return false;  // ↳ Festpreise enthalten keine Markteinflüsse.
+        var good=Valley.Content.Goods[Crop];decimal basis=good.Base*(Demand*(Market&&good.Season.Contains(Season)?1.12m:1m));  // ↳ Die damalige Saison bleibt auch nach einer Kalenderänderung erhalten.
+        decimal total=0;for(int i=0;i<Units;i++)total+=Game.GradedPrice(Market?basis*Game.SupplyFactor(Supply+i,Gap):basis,1);  // ↳ Festpreise sind wie im echten Absatz unabhängig von der Menge.
+        return Paid==Math.Min(Units*500m,total);  // ↳ Den gleichen Höchstbetrag wie bei der Lieferung anwenden.
+    }  // ↳ Ende der Belegprüfung.
+}  // ↳ Ende der unveränderlichen Abnahme.
+public sealed class RegionalBook{  // ↳ Der Anfangsbestand verhindert erfundene Einzelangaben bei älteren Spielständen.
+    public const int Limit=6;  // ↳ Je Betrieb nur die jüngsten sechs bezahlten Partien aufbewahren.
+    public int Earlier;public long Units;public decimal Paid;  // ↳ Frühere Verkäufe gehen nur in den Saldo ein.
+    public List<RegionalSale> Sales=[];  // ↳ Neueste Zahlung zuerst.
+    internal void Add(RegionalSale sale){  // ↳ Nur nach durchgeführter Lieferung aufrufen.
+        Sales.Insert(0,sale);if(Sales.Count<=Limit)return;  // ↳ Ein Versuch ohne Zahlung verdrängt keinen Beleg.
+        var last=Sales[^1];Sales.RemoveAt(Limit);Earlier++;Units+=last.Units;Paid+=last.Paid;  // ↳ Älteste Abnahme wertgleich vortragen.
+    }  // ↳ Ende der Fortschreibung.
+    internal bool Valid(NeighbourFarm farm){  // ↳ Keine Lücken, Doppelungen oder abweichenden Betriebssalden zulassen.
+        if(Sales is not {Count:>=1 and <=Limit}||Earlier!=farm.Deliveries-Sales.Count||Earlier<0||Units<Earlier||Units>(long)Earlier*NeighbourFarm.MaxUnits||  // ↳ Den früheren Bestand auch für importierte Höfe prüfen.
+           !Euro.Valid(Paid)||Paid>Units*500||Earlier>0&&Paid<=0)return false;  // ↳ Ein Vortrag ohne Umsatz darf keine Lieferung vortäuschen.
+        int last=int.MaxValue;long units=Units;decimal paid=Paid;  // ↳ Aus unveränderten Belegen den Endstand rekonstruieren.
+        foreach(var sale in Sales){  // ↳ Pro Betrieb gibt es höchstens eine Abnahme am Tag.
+            if(sale==null||sale.Day<2||sale.Day>=last||!sale.Valid(farm.Id))return false;  // ↳ Auch doppelte und vertauschte Einträge abweisen.
+            last=sale.Day;units+=sale.Units;paid+=sale.Paid;  // ↳ Nur geprüfte Werte addieren.
+        }  // ↳ Ende des Einzelabgleichs.
+        var newest=Sales[0];return last>Earlier+1&&newest.Day==farm.LastDay&&newest.Crop==farm.Last&&units==farm.Units&&paid==farm.Earned&&  // ↳ Die letzte Lieferung muss zum Gesamtstand passen.
+            (farm.Answer is not {Sold:true} answer||answer.Proceeds==newest.Paid&&answer.Units==newest.Units);  // ↳ Einen bezahlten Preisversuch mit dem Abrechnungsbeleg verbinden.
+    }  // ↳ Ende des Saldenvergleichs.
+}  // ↳ Ende des regionalen Verkaufsbuchs.
+public sealed record RegionalChoice(string Key,int Days,decimal Price,decimal Today=0,decimal Paid=0,int Sold=0,decimal Demand=1){  // ↳ Preis ist die Vergleichsgröße nach Berücksichtigung der Wiederholung.
+    [JsonIgnore] public decimal Score=>Price/Days;  // ↳ Der gleiche Tageswert bestimmt die Rangfolge in Vorschau und Anbau.
+}  // ↳ Ende der Kulturübersicht.
 public sealed class NeighbourFarm  // ↳ Definiert die Klasse NeighbourFarm
 {  // ↳ Beginn von NeighbourFarm
     public const int Count=3,MaxUnits=5;  // ↳ Legt Count, MaxUnits vom Typ int an
@@ -40,12 +74,13 @@ public sealed class NeighbourFarm  // ↳ Definiert die Klasse NeighbourFarm
     public string Last="";  // ↳ Initialisiert Last mit ""
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public FarmPlan? Plan;  // ↳ Legt Plan vom Typ FarmPlan? an
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public FarmOffer? Answer;  // ↳ Keine neuen Pflichtfelder für bisherige Höfe.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public RegionalBook? Book;  // ↳ Vor der ersten neu erfassten Abnahme gibt es keine nachgebildeten Altbelege.
     [JsonIgnore] public string Strategy=>Id switch{0=>"Menge",1=>"Premium",_=>"Wettbewerb"};  // ↳ Feste Ausrichtung je realem Nachbarbetrieb.
     internal static bool Valid(List<NeighbourFarm> farms,int day)=>farms is {Count:Count}&&  // ↳ Valid liefert farms is {Count:Count}&& farms.Select((f,i…
         farms.Select((f,i)=>f!=null&&f.Id==i&&f.Check(day)).All(ok=>ok);  // ↳ Ruft All mit ok=>ok auf
     // A delivery is booked at dawn before any decision, so a rest on that day came after it.
     [JsonIgnore] public bool Rested=>Rest>0&&Rest>=LastDay;  // ↳ Rested liefert Rest>0&&Rest>=LastDay
-    bool Check(int day)=>(Answer==null||Answer.Valid(day,this))&&(Plan==null||Plan.Valid(day)&&Plan.Sown>Rest)&&Rest>=0&&Rest<=day&&Deliveries is >=0 and <=1_000_000&&Units>=Deliveries&&Units<=(long)Deliveries*MaxUnits&&  // ↳ Dieselbe Ladeprüfung für Plan und letzte Preisantwort.
+    bool Check(int day)=>(Book==null||Book.Valid(this))&&(Answer==null||Answer.Valid(day,this))&&(Plan==null||Plan.Valid(day)&&Plan.Sown>Rest)&&Rest>=0&&Rest<=day&&Deliveries is >=0 and <=1_000_000&&Units>=Deliveries&&Units<=(long)Deliveries*MaxUnits&&  // ↳ Die Einzelbelege nur bei vorhandenem Verkaufsbuch verlangen.
         Euro.Valid(Earned)&&Earned>=0&&Earned<=Units*500&&Last!=null&&(Deliveries==0?Last==""&&LastDay==0:Valley.Content.Crop(Last)&&LastDay>=2&&LastDay<=day);  // ↳ Ruft Euro.Valid mit Earned auf
 }  // ↳ Ende von NeighbourFarm
 
@@ -61,16 +96,26 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     // The farm that decides today: an idle one, or the one whose decision of this morning may still be revised.
     internal NeighbourFarm? Planner=>S.Intelligence?.Farms is {} farms?  // ↳ Planner liefert je nach S.Intelligence?.Farms is… entweder farms.FirstOrDefa… oder null
         farms.FirstOrDefault(f=>f.Plan is {Final:false} p&&p.Sown==F.Day)??farms.FirstOrDefault(f=>f.Plan==null&&f.Answer is not {Left:>0}&&f.Rest!=F.Day):null;  // ↳ Keine neue Aussaat, bevor der Lagerrest geklärt ist.
-    internal IReadOnlyList<(string Key,decimal Price,int Days)> SeasonChoices(NeighbourFarm farm){  // ↳ Definiert SeasonChoices mit Rückgabetyp IReadOnlyList<(string Key,decimal Price…
-        var taken=Neighbours.Where(f=>f!=farm&&f.Plan!=null).Select(f=>f.Plan!.Crop).ToHashSet();  // ↳ Initialisiert taken mit Neighbours.Where(f=>f!=farm&&f.Plan!=null)…
-        decimal outlook=!Policy("world").PricePlans||farm.Answer is not {} prior ? .85m : prior.Lost||prior.Proceeds<prior.Seeds ? .60m :  // ↳ Verlust verringert im Preismodus den Anreiz zum erneuten Anbau.
-            Math.Max(.60m,.85m-prior.Rejected*.08m);  // ↳ Eigene erfolglose Versuche schwächen dieselbe Kultur zusätzlich.
-        return Estates[farm.Id].Crops.Where(k=>Content.Crop(k)&&F.Market.ContainsKey(k)&&!taken.Contains(k)&&  // ↳ Liefert ein Array aus Estates[farm.Id].Crops.Where(k=>Content…
-                Content.Goods[k].Season.Contains(F.Season))  // ↳ Sucht F.Season in Content.Goods[k].Season
-            .Select(k=>(Key:k,Price:(F.Market[k].History.Count>0?F.Market[k].History[^1]:Content.Goods[k].Base)*(k==(farm.Answer?.Crop??farm.Last)?outlook:1),  // ↳ Nur das eigene Ergebnis auf den öffentlichen Kurs anwenden.
-                Days:Content.Goods[k].Days+2))  // ↳ Übergibt Content.Goods[k].Days+2
-            .OrderByDescending(x=>x.Price/x.Days).ThenBy(x=>x.Key,StringComparer.Ordinal).Take(3).ToArray();  // ↳ Ergänzt die Argumente von Estates[farm.Id].Crops.Where…
-    }  // ↳ Ende von SeasonChoices
+    bool UsesSales(NeighbourFarm farm)=>farm.Plan?.SalesSignals??(Policy("world") is {PricePlans:true,SalesSignals:true}&&F.Options.Market);  // ↳ Keine bestehende Aussaat auf eine neue Strategie umstellen.
+    public IReadOnlyList<RegionalChoice> RegionalChoices(int id)=>id>=0&&id<Neighbours.Count?SeasonChoices(Neighbours[id],true):[];  // ↳ Heutiger Vergleich auf Wunsch, ohne Anbau oder Verkauf.
+    internal IReadOnlyList<RegionalChoice> SeasonChoices(NeighbourFarm farm,bool compare=false){  // ↳ Nur die bekannten Saisonkulturen des eigenen Betriebs zulassen.
+        var taken=Neighbours.Where(f=>f!=farm&&f.Plan!=null).Select(f=>f.Plan!.Crop).ToHashSet();  // ↳ Laufende Planungen der Nachbarbetriebe nicht verdoppeln.
+        bool signals=F.Options.Market&&(compare||UsesSales(farm));  // ↳ Bei festen Preisen keine Marktnachfrage unterstellen.
+        decimal outlook=!(compare||farm.Plan?.OwnPrice==true||farm.Plan==null&&Policy("world").PricePlans)||farm.Answer is not {} prior ? .85m : prior.Lost||prior.Proceeds<prior.Seeds ? .60m :  // ↳ Bisherigen Abschlag für die Wiederholung beibehalten.
+            Math.Max(.60m,.85m-prior.Rejected*.08m);  // ↳ Abgelehnte Versuche bleiben ein eigenes Risiko.
+        int units=HarvestUnits(farm);  // ↳ Für alle Alternativen gilt dieselbe heutige Partiemenge.
+        RegionalChoice Rate(string k){  // ↳ Bezahlte Abnahmen getrennt von der heutigen Prognose betrachten.
+            var good=Content.Goods[k];var quote=F.Market[k];decimal rotation=k==(farm.Answer?.Crop??farm.Last)?outlook:1;  // ↳ Nur dieselbe Kultur erhält den bisherigen Wiederholungsabschlag.
+            if(!signals)return new(k,good.Days+2,(quote.History.Count>0?quote.History[^1]:good.Base)*rotation);  // ↳ Ohne Freigabe wie bisher nach dem Vortag sortieren.
+            decimal current=Math.Min(units*500m,Game.Value(k,1,units))/units,paid=0;int sold=0;  // ↳ Die tatsächliche Nachfrage und die Menge stecken im regionalen Gebot je Stück.
+            if(farm.Book!=null)foreach(var sale in farm.Book.Sales)if(sale.Crop==k&&sale.Market){paid+=sale.Paid;sold+=sale.Units;}  // ↳ Nur eigene Verkäufe derselben Kultur zu beweglichen Preisen verwenden.
+            decimal estimate=sold==0?current:(current*2+paid/sold)/3;  // ↳ Der aktuelle Markt wiegt doppelt so stark wie der eigene gewichtete Stückerlös.
+            decimal seeds=Euro.Round(good.Seed*units/Math.Max(1,good.Yield))/units;  // ↳ Gleicher anteiliger Saatansatz wie bei der Preisprobe.
+            return new(k,good.Days+2,estimate-seeds-Math.Abs(estimate-seeds)*(1-rotation),current,paid,sold,Decimals.From(quote.Interest));  // ↳ Ein Abschlag darf eine negative Marge nicht aufwerten.
+        }  // ↳ Ende des Vergleichs einer Kultur.
+        return Estates[farm.Id].Crops.Where(k=>Content.Crop(k)&&F.Market.ContainsKey(k)&&!taken.Contains(k)&&Content.Goods[k].Season.Contains(F.Season))  // ↳ Keine Änderung am regionalen Sortiment.
+            .Select(Rate).OrderByDescending(x=>x.Score).ThenBy(x=>x.Key,StringComparer.Ordinal).Take(3).ToArray();  // ↳ Höchstens drei gleichartig bewertete Kandidaten.
+    }  // ↳ Ende der Kulturwahl.
     int HarvestUnits(NeighbourFarm farm)=>3+(int)(Mix(S.Seed,F.Day*17+farm.Id*5+911)%3);  // ↳ HarvestUnits liefert 3+(int)(Mix(S.Seed,F.Day*17+farm.Id*5+911…
     internal Result PlanNeighbour(NeighbourFarm farm,string crop){  // ↳ Definiert PlanNeighbour mit Rückgabetyp Result
         if(farm.Answer is {Left:>0})return No("Erst die gelagerte Partie anbieten.");  // ↳ Auch ein direkter Aufruf darf den Restbestand nicht verdrängen.
@@ -85,9 +130,9 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         }  // ↳ Ende von Bedingung crop==NeighbourSeason.Fallow
         Revision++;  // ↳ Erhöht Revision um eins
         var pick=SeasonChoices(farm).FirstOrDefault(x=>x.Key==crop);  // ↳ Initialisiert pick mit den ersten Treffer oder den Standardwert aus SeasonChoices(farm)
-        if(pick.Key==null)return No("Diese Kultur passt nicht mehr zur Saison.");  // ↳ Meldet die Ablehnung „Diese Kultur passt nicht mehr zur Saison.“, falls pick.Key==null
+        if(pick==null)return No("Diese Kultur passt nicht mehr zur Saison.");  // ↳ Nur Kandidaten des aktuellen Betriebs übernehmen.
         bool prices=farm.Plan?.OwnPrice??Policy("world").PricePlans;  // ↳ Die vereinbarte Betriebsweise bei einer Tageskorrektur erhalten.
-        farm.Plan=new(crop,F.Day,F.Day+pick.Days,HarvestUnits(farm),again){Opening=prices?Math.Min(500m,Game.Price(crop)):0};  // ↳ Keine nachträgliche Änderung bereits zugesagter Lieferungen.
+        farm.Plan=new(crop,F.Day,F.Day+pick.Days,HarvestUnits(farm),again){Opening=prices?Math.Min(500m,Game.Price(crop)):0,SalesSignals=UsesSales(farm)};  // ↳ Das gewählte Verfahren über den Modellabgleich und das Laden erhalten.
         return Yes($"{EstateName(farm.Id)} baut {Content.Goods[crop].Name} an. {(farm.Plan.OwnPrice?"Angebot":"Lieferung")} an Tag {farm.Plan.Due}.");  // ↳ Preisgebundene Ernte und sichere Lieferung unterscheiden.
     }  // ↳ Ende von PlanNeighbour
     // Arrivals only add regional supply after the day's opening prices and requests are fixed.
@@ -119,17 +164,23 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 $"Morgen liefert {EstateName(farm.Id)} {plan.Units} × {good} an den Regionalmarkt.",BulletinKind.Market);  // ↳ Bereits vereinbarte Lieferungen bleiben unverändert.
             if(plan.Due>F.Day)continue;  // ↳ Noch kein Marktangebot.
             decimal before=Game.Price(plan.Crop);  // ↳ Unveränderter öffentlicher Kurs vor der Lieferung.
-            farm.Answer=plan.OwnPrice?NeighbourPrice(farm,plan.Crop,plan.Units,rest):null;  // ↳ Nur die letzte Partie speichern.
-            if(farm.Answer is {Sold:false} rejected){  // ↳ Kein zusätzliches Angebot und kein Erlös vor Abnahme.
+            var offer=plan.OwnPrice?NeighbourPrice(farm,plan.Crop,plan.Units,rest):null;  // ↳ Den bisherigen Zuschlag erst nach geprüfter Zahlung ersetzen.
+            if(offer is {Sold:false} rejected){  // ↳ Ein zurückgewiesenes Angebot ist noch keine Abnahme.
+                farm.Answer=offer;  // ↳ Nur die offene oder verdorbene Partie für den nächsten Morgen behalten.
                 farm.Plan=null;  // ↳ Bis zur Klärung sperrt der Restbestand den nächsten Anbau.
                 AddNotice(rejected.Lost?$"{EstateName(farm.Id)} · {plan.Units} × {good} nach der Pause verdorben.":  // ↳ Überlagerte Ernte ohne Lieferung abschließen.
                     $"{EstateName(farm.Id)} lagert {plan.Units} × {good}. Marktgebot unter {Euro.Show(rejected.Ask)} je Stück.",BulletinKind.Market);  // ↳ Sichtbare Begründung für fehlenden Zufluss.
                 continue;  // ↳ Keine Preiswirkung auf den Regionalmarkt.
             }  // ↳ Ein angenommenes Gebot nutzt den normalen Buchungsweg.
-            decimal value=farm.Answer?.Offered??Math.Min(plan.Units*500m,Game.Value(plan.Crop,1,plan.Units));  // ↳ Genau der überprüfte Gesamtbetrag.
+            decimal value=offer?.Offered??Math.Min(plan.Units*500m,Game.Value(plan.Crop,1,plan.Units));  // ↳ Einmaliger tatsächlich abgenommener Gesamtbetrag.
+            if(farm.Deliveries>=1_000_000||!Euro.Valid(farm.Earned+value))continue;  // ↳ Ohne buchbaren Betrag keine regionale Lieferung und kein Beleg.
+            farm.Answer=offer;  // ↳ Ein erfolgreiches Angebot gehört genau zu dieser Zahlung.
+            bool market=F.Options.Market;var regional=F.Market[plan.Crop];  // ↳ Den Kurs vor dem Angebot der eigenen Partie erfassen.
+            var sale=new RegionalSale(farm.Id,plan.Crop,F.Day,plan.Units,value,market,F.Season,market?Decimals.From(regional.Interest):1m,market?regional.Supply:0,market?Scarcity(plan.Crop):0);  // ↳ Nur die gebuchte Abnahme erhält einen Beleg.
+            (farm.Book??=new(){Earlier=farm.Deliveries,Units=farm.Units,Paid=farm.Earned}).Add(sale);  // ↳ Ältere Gesamtwerte unangetastet als Vortrag übernehmen.
             if(F.Options.Market&&F.Market.TryGetValue(plan.Crop,out var quote))quote.Supply=Math.Min(1_000_000,quote.Supply+plan.Units);  // ↳ Setzt quote.Supply auf den kleineren Wert aus (1_000_000,quote.Supply+plan.Units), falls F.Options.Market&&F.Market.TryGetValue…
             farm.Plan=null;farm.Deliveries++;farm.Units+=plan.Units;farm.Last=plan.Crop;farm.LastDay=F.Day;  // ↳ Setzt farm.Plan auf null
-            if(Euro.Valid(farm.Earned+value))farm.Earned+=value;  // ↳ Ergänzt farm.Earned um value, falls Euro.Valid(farm.Earned+value)
+            farm.Earned+=value;  // ↳ Der geprüfte Eingang erhöht ausschließlich das Nachbarkonto.
             decimal after=Game.Price(plan.Crop);  // ↳ Die tatsächliche Änderung auf den Cent prüfen, auch an der Preisuntergrenze.
             string effect=before==after?$"unverändert {Euro.Show(after)}":$"von {Euro.Show(before)} auf {Euro.Show(after)}";  // ↳ Nur die Wirkung dieser Lieferung nennen, nicht die Änderung zum Vortag.
             AddNotice($"{EstateName(farm.Id)} liefert {plan.Units} × {good} an den Regionalmarkt. Stückpreis für Güte {Content.Quality[1]} {effect}.",BulletinKind.Market);  // ↳ Bei festen Preisen keinen Preisrückgang melden.
@@ -154,7 +205,7 @@ public sealed class NeighbourSeason:IBloomAdapter  // ↳ Definiert die Klasse N
         string name=Valley.EstateName(farm.Id);  // ↳ Initialisiert name mit Valley.EstateName(farm.Id)
         var list=v.SeasonChoices(farm);  // ↳ Initialisiert list mit v.SeasonChoices(farm)
         if(list.Count==0)return Snapshot.Refuse($"{name} hat in dieser Jahreszeit keine Kultur.","Mit der nächsten Jahreszeit wählt der Betrieb wieder.");  // ↳ Liefert Snapshot.Refuse($"{name} hat in dieser…, falls list.Count==0
-        var options=list.Select(c=>new OptionNote(c.Key,  // ↳ Initialisiert options mit eine Liste aus list.Select(c=>new OptionNote(c.Key,…
+        var options=list.Select(c=>new OptionNote(c.Key,c.Today>0?$"{Valley.Content.Goods[c.Key].Name} · {c.Days} Tage · nach Saat und Risiko {Euro.Show(c.Score)} je Stück und Tag":  // ↳ Nur den Vergleichswert, keine einzelnen Abnahmen weitergeben.
             $"{Valley.Content.Goods[c.Key].Name} · {(farm.Plan?.OwnPrice??v.Policy("world").PricePlans?"Angebot":"Lieferung")} in {c.Days} Tagen · Vortag {Euro.Show(Close(v,c.Key))}")).ToList();  // ↳ Den Entscheidungszeitpunkt nicht mit einer garantierten Lieferung verwechseln.
         // One day of rest at most: after it the farm has to grow until its next delivery.
         if(!farm.Rested)options.Add(new(Fallow,"Keine Kultur · Fläche ruht einen Tag, kein Erlös"));  // ↳ Ergänzt new(Fallow,"Keine Kultur ·… in options, falls !farm.Rested
