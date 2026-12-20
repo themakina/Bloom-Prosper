@@ -1229,6 +1229,8 @@ Morgen Abend sind sechs Tomaten ab Güte A fällig. Zwei Tomaten der Güte A lau
 
 **Zwei Betriebe wollen dieselbe Ware?** Verkaufst du einen von zwei Kürbissen, kann der erste noch für den Gasthof reichen und der zweite für die Mühle fehlen. **Vertrag prüfen** öffnet dann den Abend der Mühle. Vor der Abgabe siehst du, wie viele Stücke der Betrieb aus dem Lager noch abholen könnte. **Ware behalten** oder **Esc** führt ohne Reservierung zurück. Mit **Trotz Lücke verkaufen** gibst du die Ware frei. Das gilt auch bei Kaufanfragen und im Verkaufsgespräch. Du kannst bis zum Abholabend noch Ersatz beschaffen.
 
+**Auch eine Kühlfahrt kann eine Lücke schaffen.** Die Abholung erfolgt am Haus. Unter **Lieferungen → Chargen → Verwertung vergleichen** prüfst du, welche Stücke für Lieferung, Kühlung oder Küche fehlen würden. Mit **Ware behalten** kommst du zur Auswahl zurück. Erst **Trotz Lücke beauftragen** gibt den gewählten Weg frei.
+
 **Vertrag prüfen** zeigt unter **Je Abend** den aktuellen Vorrat vor dem Verkauf und die [weiteren Termine](#abholtermine-im-liefervertrag). **Zum Handel** bringt dich zur gekürzten Auswahl zurück. Erst der Verkaufsauftrag reserviert Ware.
 
 ### Verhandeln und Preise nachrechnen
