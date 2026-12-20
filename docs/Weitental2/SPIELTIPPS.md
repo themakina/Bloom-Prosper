@@ -761,6 +761,8 @@ Im Schaugarten liegt Pflaster zwischen der Terrasse und den Gemüsebeeten. Am Ge
 
 Entwürfe bleiben nach dem Loslassen bearbeitbar. Bei einem Menüwechsel lässt sich eine unterbrochene Planung mit **Strg + Y** fortsetzen. Vor dem Kauf prüft der Hof den aktuellen Bestand noch einmal. **Esc** löst im Werkzeug zuerst den Entwurf. Neue Straßen und Zäune lassen sich unter den im Spiel genannten Bedingungen unmittelbar zurücknehmen.
 
+> **In Entwicklung · Bauentwurf fortsetzen** · Über **Handel → Lieferungen → Kühltechnik → Schuppen planen** startest du ohne vorhandenen Schuppen mit einem Modul von 4 × 3 m für 85 €. Hattest du zuvor einen größeren Entwurf auf der Wiese, holt **Strg + Y** seine Größe, Drehung und Lage zurück. Auch bei Bäumen und Kübeln bleibt die gewählte Pflanze erhalten, wenn du zwischendurch ein anderes Angebot ansiehst. Das gilt für den letzten unterbrochenen Entwurf im laufenden Spiel. Prüfe vor **Platzieren** den aktuellen Lagerbestand und den Preis.
+
 ### Eine Terrasse anlegen
 
 Über **B → Gartenterrasse → Sitzplatz gestalten** probierst du in 3D aus, was auf deinen Hof passt. Gib zum Beispiel „pflegeleichter Sitzplatz“, „schattiger Sitzplatz mit Pflaster und Licht“ oder „Sitzplatz für 2 Personen ohne Pflaster und Licht“ ein. **Wunsch prüfen** zeigt dir passende Entwürfe. **Weitere Lage** wechselt den Standort. Der Hausweg berücksichtigt Umwege um Zäune. Der Schattenanteil gilt vor dem Bau. Schau dir den Preis, den restlichen Kassenstand und das Material an. Für den Abendplatz zählt eine gelagerte Hofleuchte mit. Erst **Jetzt bauen** verbraucht Geld und Material.
