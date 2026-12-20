@@ -892,6 +892,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             F.Log.Events.Add("Die Portion Löwenzahnblätter ist am Tagesende verwelkt.");  // ↳ Den Verlust einmal im Tagesbericht vermerken.
         }  // ↳ Ende des Frischefensters.
         var seeds=LandscapeNight();  // ↳ Eingetragene Wildsamen nur für diese Wachstumsnacht weiterreichen.
+        SettleFilm();  // ↳ Den Film vor dem Wechsel der morgendlichen Schneedecke einmal bis Mitternacht fortschreiben.
         SettleSnow();  // ↳ Ruft SettleSnow auf
         string bank=CloseCredit();  // ↳ Initialisiert bank mit CloseCredit()
         var previousRequest=F.World.Open;  // ↳ Merkt sich, welche Anfrage vor dem Tageswechsel bereits offen war.

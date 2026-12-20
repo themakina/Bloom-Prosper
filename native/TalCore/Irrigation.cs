@@ -23,6 +23,8 @@ public sealed class Irrigation  // ↳ Definiert die Klasse Irrigation
     // stored irrigation water and may never increase the usable supply.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)]  // ↳ Legt SnowAtDawn vom Typ int an
     public int SnowAtDawn;  // ↳ Ergänzt das Feld SnowAtDawn
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)]  // ↳ Alte und vollständig trockene Höfe behalten ihre bisherige Darstellung im Spielstand.
+    public RoadFilm? RoadAtDawn;  // ↳ Regionaler Oberflächenfilm in Zehntelmillimetern, nie entnehmbares Gießwasser.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public WaterLedger? Quality;  // ↳ Legt Quality vom Typ WaterLedger? an
     public decimal Can, Well = Quota;  // ↳ Legt Can, Well vom Typ decimal an
     public decimal Reserve;  // ↳ Legt Reserve vom Typ decimal an
@@ -223,6 +225,8 @@ public sealed class Irrigation  // ↳ Definiert die Klasse Irrigation
     {  // ↳ Beginn von Validate
         if (Program!=null&&!Program.Valid(Pumped))throw new InvalidDataException("Ungültiges Stationsprogramm.");  // ↳ Lehnt die Eingabe mit InvalidDataException ab, falls Program!=null&&!Program.Valid(Pumped)
         if (SnowAtDawn is < 0 or > 100)throw new InvalidDataException("Schneedecke außerhalb von 0 bis 100 %.");  // ↳ Lehnt die Eingabe mit InvalidDataException ab, falls SnowAtDawn is < 0 or > 100
+        if(RoadAtDawn is {} film&&(film.Liquid is <0 or >RoadFilm.Limit||film.Ice is <0 or >RoadFilm.Limit||  // ↳ Beide Anteile vor dem Addieren begrenzen.
+            film.Liquid+film.Ice is 0 or >RoadFilm.Limit))throw new InvalidDataException("Wasserfilm und Wegeseis außerhalb der gemeinsamen Kapazität.");  // ↳ Trockene Flächen haben keinen eigenen Eintrag.
         if (OpenGround is < 0 or > 100)throw new InvalidDataException("Feuchte der Freifläche außerhalb von 0 bis 100 %.");  // ↳ Lehnt die Eingabe mit InvalidDataException ab, falls OpenGround is < 0 or > 100
         if(Can%.01m!=0||Well%.01m!=0||Reserve%.01m!=0||Pumped%.01m!=0||Daily%.01m!=0||Total%.01m!=0)  // ↳ Lehnt die Eingabe mit InvalidDataException ab, falls Can%.01m!=0||Well%.01m!=0||Reserve%.01m!…
             throw new InvalidDataException("Wasser in Schritten von 0,01 l messen.");  // ↳ Lehnt die Eingabe mit InvalidDataException ab

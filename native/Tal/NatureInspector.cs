@@ -162,6 +162,14 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             DrawRect(new(x,y,19,19),tint);  // ↳ Ruft DrawRect auf
             if(site?.Grows==true)DrawCircle(new(x+9,y+9),3,Milk);  // ↳ Ruft DrawCircle auf, falls site?.Grows==true
             else if(site?.Kind is "wood" or "apple")DrawCircle(new(x+9,y+9),5,Mint,false,1.6f);  // ↳ Sonst gilt die Bedingung site?.Kind is "wood" or "apple"
+            if(climateLayer==5&&site?.Kind=="path"){  // ↳ Flüssigkeit und Eis auf dem Weg von der Farbe der Bodenfeuchte unterscheiden.
+                var layer=SurfaceHistory.VisibleFilm(p);  // ↳ Die Wegekarte verwendet dieselben zwei Kanäle wie das sichtbare Material.
+                if(layer.Liquid>0)DrawCircle(new(x+9,y+9),3+MathF.Sqrt(layer.Liquid)*.44f,new Color(.086f,.592f,.863f));  // ↳ Tiefe Pfützen bekommen größere blaue Punkte.
+                if(layer.Ice>0){  // ↳ Auch bei einer Mischung aus Wasser und Eis müssen beide Zeichen erkennbar sein.
+                    DrawLine(new(x+5,y+5),new(x+13,y+13),Milk,2);  // ↳ Die erste Diagonale bleibt über dem Wasser sichtbar.
+                    DrawLine(new(x+5,y+13),new(x+13,y+5),Milk,2);  // ↳ Das Kreuz hebt Eis unabhängig von der Farbwahrnehmung hervor.
+                }  // ↳ Trockene Wege haben kein Zeichen.
+            }  // ↳ Wiese und Beet behalten ihre bisherige Karte.
             if(climateLayer==3&&meadowFlowers[i]){  // ↳ Markiert nur auf der Bewuchskarte die tatsächlich vorhandenen Pflanzen.
                 DrawCircle(new(x+9,y+9),5,Pine);  // ↳ Sichert den Kontrast auch auf hellem Untergrund.
                 DrawCircle(new(x+9,y+9),3.5f,Botanical.Gold);  // ↳ Der goldene Kern bezeichnet genau eine Pflanze auf diesem Meter.
@@ -236,6 +244,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             string name=occupants[i]?.Spec.Name??(meadowFlowers[i]?"Löwenzahn":"Wiese");  // ↳ Benennt den Löwenzahn nur an seinem tatsächlichen Standort.
             valueAtPointer=climateLayer==1  // ↳ Setzt valueAtPointer auf je nach climateLayer==1 entweder $"{name} · aus… oder climateLayer=…
                 ? $"{name}   ·   aus {air[i].FromCompass} ({air[i].FromDegrees}°)   ·   {Speed(air[i].Speed)}   ·   Böen bis {Speed(air[i].Gust)}   ·   {AirNote(air[i])}"  // ↳ Vervollständigt die Zuweisung an valueAtPointer
+                : climateLayer==5&&occupants[i]?.Kind=="path"?MoistureNote(hovered)  // ↳ In der Feuchtekarte die Schicht schon beim Überfahren des Weges erklären.
                 : climateLayer==5?$"{name}   ·   "+(V.GroundMoisture(hovered) is int m?$"Boden {m} % feucht":"kein offener Boden")  // ↳ Vervollständigt die Zuweisung an valueAtPointer
                 : $"{name}   ·   {metric.SunHours:0.0} h   ·   {Speed(air[i].Speed)}   ·   {metric.Temperature:0.0} °C   ·   Höhe {ground.Height*100/168} %";  // ↳ Vervollständigt die Zuweisung an valueAtPointer
         }  // ↳ Ende von Bedingung Hot(map)
@@ -248,7 +257,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         }else{  // ↳ Ende von Bedingung climateLayer==1
             T(climateLayer==3?"● Beet   ○ Baum   ╲ Trittspur   □ Auswahl   Gold = Löwenzahn":  // ↳ Ergänzt die Legende nur auf der Ebene Bewuchs.
                 "● Beet     ○ Baum     ╲ Trittspur     □ Auswahl",140,733,492,16,Ink);  // ↳ Die übrigen Ebenen behalten die bisherige Legende.
-            T(climateLayer==5?"Hell trocken → blau nass    ·    Bodenfeuchte heute    ·    1 m je Feld":  // ↳ Ruft T auf
+            T(climateLayer==5?"Blau nass · Wege mit Punkt für Wasser, Kreuz für Eis":  // ↳ Wegfilm und Feuchte des offenen Bodens gesondert erklären.
                 "Dunkel → hell    ·    "+captions[climateLayer]+"    ·    1 m je Feld",140,761,492,16,Fade);  // ↳ Verknüpft die Teilausdrücke mit +
         }  // ↳ Ende von Alternativzweig
         int index=(district.Z+1)*3+district.X+1;  // ↳ Initialisiert index mit (district.Z+1)*3+district.X+1
@@ -270,6 +279,12 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     // open meadow of the valley.
     internal string MoistureNote(Cell p)  // ↳ Definiert MoistureNote mit Rückgabetyp string
     {  // ↳ Beginn von MoistureNote
+        if(V.At(p) is {Kind:"path"} road){  // ↳ Die Schicht über dem Weg ist kein Wasser im Wurzelraum.
+            var film=V.FilmOn(road);var soil=V.GroundMoisture(p);  // ↳ Auch auf einem Kiesweg die getrennte Feuchte des Bodens beibehalten.
+            string ground=soil is int m?$"Boden {m} % feucht · Kies":"Pflaster · versiegelt";  // ↳ Platten bekommen keine erfundene Bodenfeuchte.
+            if(film!=default)return $"{ground} · Wasser {film.Liquid/10m:0.0} mm · Eis {film.Ice/10m:0.0} mm Wasserwert";  // ↳ Auch teilweise gefrorene Pfützen mit beiden Anteilen beziffern.
+            if(soil==null)return $"{ground} · kein stehendes Wasser oder Eis";  // ↳ Auf trockenem Kies bleibt die bisherige Erklärung des Abtrocknens erhalten.
+        }  // ↳ Alle anderen Flächen nutzen die vorhandenen Messungen.
         if(V.GroundMoisture(p) is not int wet)return "Kein offener Boden   ·   Dach, Glas, Pflaster oder Wasser";  // ↳ Liefert "Kein offener Boden · Dach, Glas, Pflaster…, falls V.GroundMoisture(p) is not int wet
         if(V.At(p) is {Kind:"bed"})return $"Beet {wet} % feucht   ·   eigener Wasserhaushalt aus Gießen und Regen   ·   offene Wiese {S.Water.OpenGround} %";  // ↳ Liefert $"Beet {wet} % feucht · eigener…, falls V.At(p) is {Kind:"bed"}
         int change=(int)MathF.Round((V.Climate.Drying(p)-1)*100);  // ↳ Initialisiert change mit (int)MathF.Round((V.Climate.Drying(p)-1…

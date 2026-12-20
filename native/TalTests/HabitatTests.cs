@@ -307,6 +307,7 @@ internal static class HabitatTests  // ↳ Definiert die Klasse HabitatTests
         LeafTransfer();  // ↳ Lokalen Befall von einer Übertragung aus der Nachbarschaft unterscheiden.
         BranchLitter();  // ↳ Echte Bäume, Winterruhe und vollständige Zersetzung vergleichen.
         LayerReadings();  // ↳ Getrennte Nachtbilanzen auf demselben Hof mit und ohne Wasser prüfen.
+        RoadFilmReadings();  // ↳ Eine feste Messstrecke durch Regen, Frost und Tauwetter führen.
         GroundMoistureReadings();  // ↳ Ruft GroundMoistureReadings auf
         Individuals();  // ↳ Ruft Individuals auf
         var original=Valley.Create(263);  // ↳ Initialisiert original mit Valley.Create(263)
@@ -897,6 +898,46 @@ internal static class HabitatTests  // ↳ Definiert die Klasse HabitatTests
 
     // The ground dries at its own pace: shade, shelter, a hollow and open
     // water keep it moist longer, sun, wind, a crest and gravel dry it.
+    static void RoadFilmReadings(){  // ↳ Auf realen Wegen gleichzeitig Oberflächenfilm und getrennte Nutzwasserbilanz prüfen.
+        var v=Valley.Create(263);v.F.Money=500;  // ↳ Freier Baugrund für beide Geländeeingriffe.
+        Cell hollow=new(0,0),crest=new(6,6),gravel=new(5,0),flat=new(5,1);  // ↳ Gleicher Talregen, unterschiedliche Standorte.
+        foreach(var (p,mode) in new[]{(hollow,"lower"),(crest,"raise")}){  // ↳ Ein terrassierter Meter in jeder Lage.
+            Work(v,v.OrderEarth(new(mode,p,p.Offset(1,1),Relief.Grade)));  // ↳ Tatsächliche Höhenänderung am Hof.
+            Accept(v.BuildLine("path",[p],pavers:true));  // ↳ Beide Lagen mit demselben Belag versehen.
+        }  // ↳ Der Unterschied darf nur aus der Geländeform stammen.
+        Accept(v.BuildLine("path",[flat],pavers:true));  // ↳ Eine benachbarte ebene Platte isoliert den Einfluss des Belags.
+        Accept(v.BuildLine("path",[gravel]));  // ↳ Offener Kies trocknet unabhängig von der Oberfläche.
+        var legacy=ValleyStore.Encode(v);  // ↳ Ohne gespeicherten Restfilm bleibt die alte Schreibweise bestehen.
+        Check(v.S.Water.RoadAtDawn==null&&legacy.SequenceEqual(ValleyStore.Encode(ValleyStore.Decode(legacy)))&&  // ↳ Einen alten Stand ohne neuen Eintrag unverändert laden.
+            v.FilmAt(v.Home.At)==null&&v.FilmAt(new(36,0))==null&&v.FilmAt(hollow)==default(RoadFilm),"Altstand oder Film auf fremder Fläche");  // ↳ Keine erfundenen Restmengen unter dem Haus.
+        RoadFilm Read(Cell p){  // ↳ Keine Abfrage darf den Stand verändern.
+            var prior=ValleyStore.Encode(v);var wet=v.FilmAt(p)!.Value;  // ↳ Die Messpunkte bleiben Wege.
+            var copy=ValleyStore.Decode(prior);  // ↳ Aus der gespeicherten Referenz am selben Meter erneut berechnen.
+            Check(copy.FilmAt(p)==wet&&prior.SequenceEqual(ValleyStore.Encode(v))&&prior.SequenceEqual(ValleyStore.Encode(copy)),"Abfrage oder Laden verändert Wegfilm");  // ↳ Bytevergleich gegen doppelten Regen.
+            return wet;  // ↳ Wasser und Eis separat auswerten.
+        }  // ↳ Messwerte nur aus Spielbefehlen und Wetter.
+        v.F.Forecast="rain";Accept(v.Finish());v.F.Minutes=1020;  // ↳ Bei anhaltendem Regen bis 17 Uhr warten.
+        var pool=Read(hollow);var top=Read(crest);var rock=Read(gravel);var level=Read(flat);  // ↳ Die Messungen wechseln nur den Ort.
+        Check(pool.Liquid>level.Liquid&&level.Liquid>top.Liquid&&top.Liquid>0&&level.Liquid>rock.Liquid&&rock.Liquid>0&&v.GroundMoisture(hollow)==null&&v.GroundMoisture(gravel)==100,  // ↳ Kein zusätzliches Wasser unter versiegelten Flächen.
+            $"Regenfilm Mulde {pool}, Ebene {level}, Kies {rock}, Kuppe {top}");  // ↳ Standortabhängigkeit mit tatsächlichen Zahlen belegen.
+        v.F.Forecast="snow";var twin=Reload(v);Accept(v.Finish());Accept(twin.Finish());  // ↳ Eine Kopie über denselben Tageswechsel fortsetzen.
+        Check(v.S.Water.RoadAtDawn is {Liquid:>0}&&ValleyStore.Encode(v).SequenceEqual(ValleyStore.Encode(twin)),"Film beim Wetterwechsel");  // ↳ Das Laden vor dem Gefrieren bleibt folgenlos.
+        var frozen=Read(hollow);v.F.Minutes=1320;var evening=Read(hollow);  // ↳ Ein durchgehend kalter Tag bindet weitere Flüssigkeit.
+        Check(frozen.Ice>0&&evening.Ice>frozen.Ice&&evening.Ice>Read(crest).Ice&&evening.Liquid+evening.Ice<=frozen.Liquid+frozen.Ice,  // ↳ Ohne Regen darf durch Gefrieren keine Menge entstehen.
+            $"Gefrieren morgens {frozen} und abends {evening}");  // ↳ Schnee darf im Frost nicht als Regen zählen.
+        v.F.Forecast="sun";Accept(v.Finish());v.F.Minutes=0;  // ↳ Direkt vor dem Auftauen die nächtliche Übergabe prüfen.
+        var dawn=Read(hollow);Check(dawn.Ice>=evening.Ice,"Eis beim Tageswechsel verloren");  // ↳ Auch ohne erneuten Schnee bleibt der gefrorene Anteil erhalten.
+        v.F.Minutes=960;var warm=Read(hollow);  // ↳ Das Eis muss nach einer warmen Tageshälfte zurückgehen.
+        Check(warm.Ice<dawn.Ice&&warm.Liquid>0&&v.S.Water.Total==0&&v.S.Water.Reserve==0,$"Tauwetter {dawn} zu {warm}");  // ↳ Schmelzen erzeugt keine Tankgutschrift.
+        foreach(var bad in new RoadFilm[]{new(0,0),new(-1,5),new(1,-1),new(50,31),new(int.MaxValue,1)}){  // ↳ Auch Überlauf und doppelt beanspruchte Kapazität abweisen.
+            var test=Reload(v);test.S.Water.RoadAtDawn=bad;  // ↳ Nur die absichtlich ungültige Kopie ändern.
+            try{ValleyStore.Encode(test);throw new InvalidOperationException("Ungültiger Wegfilm gespeichert");}catch(InvalidDataException){}  // ↳ Der reguläre Speicherweg muss sperren.
+        }  // ↳ Gültigen Stand anschließend weiterspielen.
+        for(int i=0;i<7&&v.S.Water.RoadAtDawn!=null;i++){v.F.Forecast="sun";Accept(v.Finish());}  // ↳ Die Schicht muss ohne Nachschub vollständig austrocknen.
+        Check(v.S.Water.RoadAtDawn==null&&Read(hollow)==default&&v.S.Water.Total==0&&v.S.Water.Reserve==0,"Bleibender Rest ohne Regen");  // ↳ Keine Rundungsreste in älteren Höfen.
+        Console.WriteLine($"OK WEGFILM · Mulde {pool.Liquid/10m:0.0} mm, Kuppe {top.Liquid/10m:0.0} mm, Kies {rock.Liquid/10m:0.0} mm, Eis über Nacht {dawn.Ice/10m:0.0} mm, Tauwetter, Trockenheit, Laden ohne Wassergutschrift");  // ↳ Tatsächliche Modellwerte aus dem Lauf nennen.
+    }  // ↳ Ende der Wetterfolge am Weg.
+
     static void GroundMoistureReadings()  // ↳ Definiert die Aktion GroundMoistureReadings
     {  // ↳ Beginn von GroundMoistureReadings
         var farm=DriftYard();  // ↳ Initialisiert farm mit DriftYard()
