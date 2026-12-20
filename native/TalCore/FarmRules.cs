@@ -32,6 +32,8 @@ public sealed class FarmRule  // ↳ Definiert die Klasse FarmRule
     // Höchstens so viele Meldungen dieser Regel an einem Spieltag.
     public int Daily{get;set;}=1;  // ↳ Definiert die Eigenschaft Daily vom Typ int
     public bool On{get;set;}=true;  // ↳ Definiert die Eigenschaft On vom Typ bool
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)]public int? Rank{get;set;}  // ↳ Ohne neue Vorgabe behalten alte Regeln ihre Reihenfolge und ihr Speicherformat.
+    [JsonIgnore]public int Priority=>Rank??Valley.NormalRank;  // ↳ Die sichtbare Grundstufe entspricht der des Personals.
     // Handlung: null meldet nur, "ask" schlägt sie zur Bestätigung vor, "auto" führt sie selbst aus, solange ihre
     // Kosten mit den heutigen eigenen Ausführungen dieser Regel höchstens Budget Euro betragen.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public string? Mode{get;set;}  // ↳ Definiert die Eigenschaft Mode vom Typ string?
@@ -103,7 +105,7 @@ public sealed class RuleBook  // ↳ Definiert die Klasse RuleBook
         var ids=book.Rules.Select(r=>r.Id).ToList();  // ↳ Initialisiert ids mit eine Liste aus book.Rules.Select(r=>r.Id)
         return book.Rules.Count<=MaxRules&&book.Log.Count<=MaxLog&&book.Next is >=1 and <=1_000_000&&  // ↳ Liefert book.Rules.Count<=MaxRules&&book.Log…
             ids.Distinct().Count()==ids.Count&&  // ↳ Verknüpft die Teilausdrücke mit ==
-            book.Rules.All(r=>Triggers.Contains(r.Trigger)&&Number(r.Id) is var n&&n>=1&&n<book.Next&&  // ↳ Ruft book.Rules.All auf
+            book.Rules.All(r=>r.Priority is >=1 and <=6&&Triggers.Contains(r.Trigger)&&Number(r.Id) is var n&&n>=1&&n<book.Next&&  // ↳ Unbekannte Vorrangstufen beim Laden und Speichern abweisen.
                 r.Limit>=Range(r.Trigger).Min&&r.Limit<=Range(r.Trigger).Max&&r.Daily is >=1 and <=3&&  // ↳ Verknüpft die Teilausdrücke mit >=
                 (r.Mode==null||Modes.Contains(r.Mode)&&ActionOf(r.Trigger)!=null&&!(r.Mode=="auto"&&AskOnly(r.Trigger)))&&r.Budget is >=0 and <=MaxBudget&&(r.Mode=="auto"||r.Budget==0))&&  // ↳ Ergänzt die Argumente von book.Rules.All
             book.Log.All(e=>e.Day>=1&&e.Day<=s.Farm.Day&&e.Minute is >=0 and <1440&&e.Text.Length is >0 and <=512&&e.Site>=0&&  // ↳ Ruft book.Log.All auf
@@ -432,6 +434,14 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     string? ListSeed()=>F.Tiles.Where(t=>t.Bed&&t.Crop!=""&&RangeGoods.TryGetValue(t.Crop,out var a)&&a.Kind==SupplyKind.Saatgut)  // ↳ ListSeed liefert den ersten Treffer oder den Standardwert aus F.Tiles.Where(t=>t…
         .GroupBy(t=>t.Crop).OrderByDescending(g=>g.Count()).ThenBy(g=>g.Key,StringComparer.Ordinal).Select(g=>g.Key).FirstOrDefault();  // ↳ Ergänzt die Argumente von F.Tiles.Where(t=>t.Bed&&t…
 
+    public Result SetRuleRank(string id,int rank){  // ↳ Die Ausführungsfolge ändern, ohne offene Vorschläge oder Einträge anzutasten.
+        if(rank is <1 or >6)return No("Wähle eine Stufe von Sofort bis Freie Kapazität.");  // ↳ Keine nicht auswählbaren Stufen speichern.
+        if(S.Rules?.Rules.Find(r=>r.Id==id) is not {} rule)return No("Diese Regel gibt es nicht mehr.");  // ↳ Die unveränderliche Kennung schützt vor veralteter Auswahl.
+        if(rank==rule.Priority)return No("Diese Stufe ist bereits gewählt.");  // ↳ Ein zweiter Klick löst keinen neuen Prüfungslauf aus.
+        rule.Rank=rank==NormalRank?null:rank;Revision++;  // ↳ Normal entspricht der ursprünglichen Reihenfolge.
+        return Yes($"{RuleTitle(rule)} · {RankNames[rank]} ab der nächsten Prüfung.");  // ↳ Erst die nächste volle Stunde wendet die Wahl an.
+    }  // ↳ Ende der Vorrangwahl.
+    public IEnumerable<FarmRule> OrderedRules()=>FarmRules.Where(r=>r.On).OrderBy(r=>r.Priority);  // ↳ Die stabile Sortierung wahrt bei gleicher Stufe die Anlagefolge, auch nach dem Laden.
     public Result SwitchRule(string id,bool on){  // ↳ Definiert SwitchRule mit Rückgabetyp Result
         if(S.Rules?.Rules.FirstOrDefault(r=>r.Id==id) is not {} rule)return No("Diese Regel gibt es nicht.");  // ↳ Meldet die Ablehnung „Diese Regel gibt es nicht.“, falls S.Rules?.Rules.FirstOrDefault(r=>r.Id=…
         if(rule.On==on)return No(on?"Die Regel ist schon an.":"Die Regel ist schon aus.");  // ↳ Ruft No auf, falls rule.On==on
@@ -465,7 +475,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 if(OfferStale(o) is {} why){stale.Remove(o);LogRule(o,"no",$"Vorschlag entfällt: {why}",0);}  // ↳ Führt den Zweig aus, wenn OfferStale(o) is {} why
             if(stale.Count==0)book.Offers=null;  // ↳ Setzt book.Offers auf null, falls stale.Count==0
         }  // ↳ Ende von Bedingung book.Offers is {} stale
-        foreach(var rule in book.Rules){  // ↳ Verarbeitet jedes rule aus book.Rules
+        foreach(var rule in OrderedRules()){  // ↳ Den nächsten Auslöser erst nach dem tatsächlichen Ergebnis der vorherigen Regel prüfen.
             if(!rule.On||book.Log.Count(e=>e.Day==F.Day&&e.Rule==rule.Id&&e.Counts)>=rule.Daily)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls !rule.On||book.Log.Count(e=>e.Day==F…
             if(RuleHit(rule) is not {} hit)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls RuleHit(rule) is not {} hit
             // Derselbe Befund meldet sich am selben Tag nur einmal, auch wenn das Tageslimit höher ist.
