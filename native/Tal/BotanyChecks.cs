@@ -54,6 +54,11 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Hit("Eintrag FL-230");yield return 0;yield return 0;Shot("buch-hinweis");  // ↳ Löst „Eintrag FL-230“ im Test aus
         Must(!Ui.Named("Zur Aussaat")&&before.SequenceEqual(ValleyStore.Encode(V)),"Hinweis ohne Vermehrung oder Kauf");  // ↳ Prüft „Hinweis ohne Vermehrung oder Kauf“
         Hit("Alle anzeigen");yield return 0;  // ↳ Löst „Alle anzeigen“ im Test aus
+        Text("plant-name","peperoni");yield return 0;Hit("Eintrag FL-341");yield return 0;yield return 0;  // ↳ Findet das Cayenne-Chili unter seinem Handelsnamen (BP-035.03).
+        Must(Ui.Shows("Buchsaat chili")&&Ui.Shows("Zur Aussaat")&&!Ui.Shows("Buchsaat paprika"),"Cayenne-Chili mit eigener Saat");  // ↳ Die Kulturform zeigt Kauf und Aussaat ihrer eigenen Beetkultur, ohne zu klicken.
+        Text("plant-name","chili");yield return 0;Hit("Eintrag FL-029");yield return 0;yield return 0;  // ↳ Öffnet den Sammelnamen der Gattung.
+        Must(!Ui.Shows("Buchsaat chili")&&!Ui.Shows("Zur Aussaat")&&before.SequenceEqual(ValleyStore.Encode(V)),"Chili als Gattung ohne Saat");  // ↳ Die Gattung bietet weder Kauf noch Aussaat an.
+        Hit("Alle anzeigen");yield return 0;  // ↳ Hebt die Suche wieder auf.
         Text("plant-name","gartenerbse");yield return 0;Hit("Eintrag FL-047");yield return 0;  // ↳ Ruft Text auf
         Text("plant-note","Saat für das nächste Frühjahr");  // ↳ Ruft Text auf
         Hit("Pflanze merken");yield return 0;  // ↳ Löst „Pflanze merken“ im Test aus
@@ -83,7 +88,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Inspect(tile.Id,false);yield return 0;yield return 0;Shot("buch-saat");  // ↳ Ruft Inspect auf
         Hit("Saat gewinnen");Drain();yield return 0;  // ↳ Löst „Saat gewinnen“ im Test aus
         Must(V.FreeSeed("pea")==1&&V.Stock==0&&V.F.Tiles.Single().Crop=="","Ernteverzicht");  // ↳ Prüft „Ernteverzicht“
-        GD.Print("OK PFLANZENBUCH · Suche, Vergleich, Pilzwarnung, Favorit, Notiz, Kauf, Einzelexemplar, Durchreifen, Laden, eigene Saat");  // ↳ Gibt "OK PFLANZENBUCH · Suche,… aus
+        GD.Print("OK PFLANZENBUCH · Suche, Peperoni mit Saat und Chili als Gattung ohne Saat, Vergleich, Pilzwarnung, Favorit, Notiz, Kauf, Einzelexemplar, Durchreifen, Laden, eigene Saat");  // ↳ Meldet die geprüften Wege im Pflanzenbuch.
         phase="Gemüsegarten";  // ↳ Setzt phase auf "Gemüsegarten"
         LoadWorld(Valley.Create(263));V.F.Money=500;  // ↳ Ruft LoadWorld mit Valley.Create(263) auf
         int n=0;  // ↳ Initialisiert n mit 0

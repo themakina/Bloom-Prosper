@@ -1613,6 +1613,7 @@ native/TalTests/Bildvergleich.ps1	Quelle	Kernproben und Windows-Paket	Messwerkze
 native/TalTests/BotanyTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-035 BP-036	Quelltext	–
 native/TalTests/BreedingTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-038 BP-032 BP-089 BP-066 BP-136 BP-024 BP-134 BP-031	Quelltext	–
 native/TalTests/Build-Weitental.ps1	Quelle	Kernproben und Windows-Paket	Paketprüfung	BP-118	Quelltext	–
+native/TalTests/CapsicumTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-035 BP-036 BP-032 BP-070 BP-103	Quelltext	–
 native/TalTests/CauseTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-091	Quelltext	–
 native/TalTests/ChainTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-103 BP-042 BP-032 BP-066 BP-091 BP-006 BP-115	Quelltext	–
 native/TalTests/ChairFinishTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-018 BP-021 BP-101 BP-115 BP-134 BP-014 BP-046	Quelltext	–
