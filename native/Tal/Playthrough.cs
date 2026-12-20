@@ -233,6 +233,10 @@ public partial class Main  // ↳ Definiert die Klasse Main
             foreach(var frame in FishingChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus FishingChecks()
             yield break;  // ↳ Beendet die Folge
         }  // ↳ Ende von Bedingung OS.GetCmdlineUserArgs().Contains…
+        if(OS.GetCmdlineUserArgs().Contains("--tal-zweige")){  // ↳ Die Biegung für schnelle Bildvergleiche ohne langen Ernteweg prüfen
+            foreach(var frame in TwigChecks())yield return frame;  // ↳ Denselben Versuch wie im regulären Erntelauf benutzen
+            yield break;  // ↳ Die Probe hat einen eigenen Hof geladen
+        }  // ↳ Der vollständige Lauf bleibt unverändert
         if(OS.GetCmdlineUserArgs().Contains("--tal-ernte")){  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
             foreach(var frame in HarvestChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus HarvestChecks()
             yield break;  // ↳ Beendet die Folge

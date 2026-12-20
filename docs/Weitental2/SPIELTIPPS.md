@@ -1091,7 +1091,9 @@ Unter **Morgenrunde → Heute** siehst du bis zu drei mögliche Schritte. Die Au
 
 **Erntewege** · Markiere mit „Ernten“ mehrere reife Beete. Öffne **U → Gartenroute**. Mit den Pfeilen unter den Transportmitteln wechselst du zwischen Ladungen. Die blauen Striche führen zum Haus. Vergleiche Handkorb, großen Korb und Schubkarre. Du siehst vor dem Kauf, ob du dir einen Weg sparst. Mit **Meine Ausrüstung zeigen** kehrst du zu deiner Planung zurück.
 
-> **In Entwicklung** · Folge der Figur mit der Schubkarre über die Wiese. Unter einem voll beladenen Rad geben die Halme stärker nach als auf der Leerfahrt. Auch beim Ausweichen vor einer Tür folgt die Spur dem Reifen. Das Gras richtet sich anschließend wieder auf.
+> **In Entwicklung** · Folge der Figur mit der Schubkarre über die Wiese. Unter einem voll beladenen Rad geben die Halme stärker nach als auf der Leerfahrt. Auch beim Ausweichen vor einer Tür folgt die Spur dem Reifen. Das Gras richtet sich anschließend wieder auf. Holst du am Fachmarkt zwölf Kompostbeutel ab, stützt sich deine Figur beim Schieben stärker ab als mit zwölf Saatportionen. Bei mehreren Fahrten zählt nur das gerade aufgeladene Gewicht.
+>
+> Geh an einer Wildhecke entlang. Nahe Zweige weichen aus und richten sich nach deinem Durchgang wieder auf. Steht dort eine Schuppenwand, bleiben die Zweige an der Wand bis zum Abbau ausgelenkt.
 
 - **Ernte einlagern.** Der kleine Korb fasst 6 Stück. Im Handel gibt es den großen Korb für 45 € mit 14 Plätzen und die Schubkarre für 135 € mit 24 Plätzen. Die Schubkarre lässt sich direkt kaufen. Für Mira gilt die Korbgröße.
 
