@@ -32,19 +32,49 @@ public partial class WorldView{  // ↳ Richtet die Ansicht auf den ausgewählte
         var place=valley.FurnitureLocation(table,ChairFinish.Table);  // ↳ Erst die aktuelle Verbindung auflösen.
         return view.TryGetValue(place.Id,out var drawn)?drawn.model.GetNodeOrNull<MeshInstance3D>("Vase"):null;  // ↳ Während des Modellwechsels keine fremde Vase verwenden.
     }  // ↳ Ende der Knotensuche.
-    internal bool? CupAt(Site table,Vector2 cursor){  // ↳ Den getroffenen Becher auf der wirklichen Tischplatte bestimmen.
-        var place=valley.FurnitureLocation(table,ChairFinish.Table);  // ↳ Die Terrassenkarte bleibt Eigentümerin beider Stücke.
-        if(!cursor.IsFinite()||!view.TryGetValue(place.Id,out var model)||table.ChairColours.InStore(ChairFinish.Table))return null;  // ↳ Ohne aufgestellten Tisch ist nichts greifbar.
-        var frame=place==table?ChairFloor(table):model.model.GlobalTransform;  // ↳ Den Winkel der tatsächlichen Tischplatte verwenden.
-        var local=frame.AffineInverse();var origin=local*Eye.ProjectRayOrigin(cursor);var ray=local.Basis*Eye.ProjectRayNormal(cursor);  // ↳ Blickrichtung und Perspektive in örtliche Koordinaten übersetzen.
-        float distance=float.PositiveInfinity;bool? hit=null;  // ↳ Der vordere Becher hat Vorrang.
-        for(int i=0;i<2;i++){  // ↳ Die beiden Farben bezeichnen dauerhaft verschiedene Stücke.
-            var cup=table.ChairColours.Cup(i==1);  // ↳ Verschobene Tassen am neuen Ort suchen.
-            var centre=new Vector3(cup.Xmm*.001f,Architecture.TableTop,cup.Zmm*.001f);  // ↳ Die Untertasse liegt bündig auf den Holzleisten.
-            if(HitVolume(new Aabb(centre+new Vector3(-.044f,0,-.044f),new(.088f,.084f,.088f)),origin,ray,ref distance))hit=i==1;  // ↳ Nur die Keramik wählen, nicht die ganze Tischhälfte.
-        }  // ↳ Ende der Becherwahl.
-        return hit;  // ↳ Außerhalb bleibt der bisherige Tischzugang erhalten.
-    }  // ↳ Ende der Weltwahl für Tassen.
+    TriangleMesh? cupPick;  // ↳ Nur das zuletzt angeklickte Tischmodell behält einen Suchbaum.
+    ulong cupSource;  // ↳ Das Modellnetz wechselt beim Umstellen einer Tasse, beim Falten und nach jeder neuen Vorschau.
+    void ReleaseCupPick(){  // ↳ Das Treffernetz gehört wie die übrigen Auswahlflächen zur Hofansicht.
+        cupPick?.Dispose();cupPick=null;cupSource=0;  // ↳ Beim Modellwechsel keine alten Dreiecke weiterverwenden.
+        TreeExiting-=ReleaseCupPick;  // ↳ Auch nach mehreren Wechseln nur einmal beim Verlassen aufräumen.
+    }  // ↳ Ende der Freigabe.
+    bool CupSurface(Mesh mesh,Vector3 pivot,bool open){  // ↳ Becher, Henkel und Untertassen genau aus dem angezeigten Modell übernehmen.
+        if(cupPick!=null&&cupSource==mesh.GetInstanceId())return true;  // ↳ Neue Kamerawinkel und Ortswechsel ändern die örtlichen Dreiecke nicht.
+        if(cupPick!=null)ReleaseCupPick();  // ↳ Der vorherige Tisch wird nicht mehr für die Auswahl benötigt.
+        var faces=mesh.GetFaces();int count=0;  // ↳ Nur beim ersten passenden Klick, niemals beim Zeichnen, auf die Geometrie zugreifen.
+        float top=pivot.Y+Architecture.TableTop,roof=pivot.Y+Site.CanopyHem(.5f)-.10f;  // ↳ Die Tischfläche liegt auf der Terrasse um die Pflasterhöhe höher.
+        for(int i=0;i<faces.Length;i+=3){  // ↳ Immer ganze Dreiecke behalten, damit der Henkel seine Öffnung behält.
+            var a=faces[i];var b=faces[i+1];var c=faces[i+2];  // ↳ Die Flächen der Untertassen sind auch am schmalen Außenrand wählbar.
+            if(a.Y<top&&b.Y<top&&c.Y<top)continue;  // ↳ Füße und Pflaster liegen unterhalb der Tischplatte.
+            if(open&&a.Y>roof&&b.Y>roof&&c.Y>roof)continue;  // ↳ Wie bei der Sitzwahl darf das aufgespannte Dach den Zugriff von oben nicht abfangen.
+            faces[count++]=a-pivot;faces[count++]=b-pivot;faces[count++]=c-pivot;  // ↳ Mast, Platte und gefalteter Schirm bleiben als tatsächliche Hindernisse im Netz.
+        }  // ↳ Die freien und die gebundenen Tische verwenden ab hier denselben Bezugspunkt.
+        if(count==0)return false;  // ↳ Ohne sichtbare Oberfläche gibt es kein auswählbares Gedeck.
+        Array.Resize(ref faces,count);var tree=new TriangleMesh();  // ↳ Nur die relevanten Flächen in den Suchbaum übernehmen.
+        if(!tree.CreateFromFaces(faces)){tree.Dispose();return false;}  // ↳ Ein fehlgeschlagener Aufbau erzeugt keinen Ersatztreffer.
+        cupSource=mesh.GetInstanceId();cupPick=tree;TreeExiting+=ReleaseCupPick;return true;  // ↳ Die Hofansicht gibt den Suchbaum spätestens beim Verlassen frei.
+    }  // ↳ Ende des einmaligen Aufbaus.
+    internal bool? CupAt(Site table,Vector2 cursor)=>CupAt(table,cursor,out _);  // ↳ Die Karte braucht nur die getroffene Tasse.
+    internal bool? CupAt(Site table,Vector2 cursor,out Vector3 contact){  // ↳ Der örtliche Berührpunkt unterscheidet einen Henkel von der Untertasse dahinter.
+        contact=default;  // ↳ Bei einem Fehlklick kein altes Ziel ausgeben.
+        if(!cursor.IsFinite()||table is not {Kind:"terrace",Owner:0}||!ReferenceEquals(valley.By(table.Id),table))return null;  // ↳ Keine fremde oder veraltete Gruppe öffnen.
+        var place=valley.FurnitureLocation(table,ChairFinish.Table);  // ↳ Dem Gartentisch auch nach dem Versetzen folgen.
+        if(table.ChairColours.InStore(ChairFinish.Table)||!view.TryGetValue(place.Id,out var item)||item.model is not MeshInstance3D model||!model.IsVisibleInTree())return null;  // ↳ Nur tatsächlich aufgestellte Tische zulassen.
+        var pivot=place==table?Architecture.TerraceTable:Vector3.Zero;  // ↳ Die freie Tischplatte ist bereits um den Modellursprung zentriert.
+        var local=model.GlobalTransform.AffineInverse();var origin=local*Eye.ProjectRayOrigin(cursor)-pivot;var ray=local.Basis*Eye.ProjectRayNormal(cursor);  // ↳ Neigung der Kamera und freie Tischdrehung aus der Szene verwenden.
+        float distance=float.PositiveInfinity;  // ↳ Ein schneller Vorentscheid spart die Netzabfrage bei Klicks auf entfernte Teile.
+        if(origin.Y<=Architecture.TableTop||!HitVolume(new Aabb(new(-.46f,Architecture.TableTop,-.46f),new(.92f,.09f,.92f)),origin,ray,ref distance))return null;  // ↳ 375 mm bis zur Tassenmitte und höchstens 83 mm bis zum Tellerrand.
+        var layout=chairPreview is {} preview&&ReferenceEquals(preview.Before,table)?preview.Preview:table.ChairColours;  // ↳ Das gezeichnete Gedeck bestimmt die Auswahl.
+        if(!CupSurface(model.Mesh,pivot,place==table&&layout.OnDeck(ChairFinish.Parasol)&&!layout.Folded))return null;  // ↳ Auch das zusammengeklappte Dach verdeckt dahinter liegendes Geschirr.
+        using var hit=cupPick!.IntersectRay(origin,ray);  // ↳ Bei überlappenden Projektionen zählt nur die erste sichtbare Oberfläche.
+        if(hit.Count==0)return null;  // ↳ Der Raum um den Teller gehört weiterhin dem Tisch.
+        var p=hit["position"].AsVector3();float height=p.Y-Architecture.TableTop;  // ↳ Beide Tassen stehen genau auf der Tischplatte.
+        if(height<=.00001f||height>.0841f)return null;  // ↳ Weder die Platte noch ein Möbelstück vor der Tasse öffnen die Karte.
+        float Range(CupSpot cup)=>new Vector2(p.X-cup.Xmm*.001f,p.Z-cup.Zmm*.001f).LengthSquared();  // ↳ Die Untertassen überlappen sich auch nach einem Seitenwechsel nicht.
+        float cream=Range(layout.Cup(false)),teal=Range(layout.Cup(true));  // ↳ Der Abstand am echten Treffer unterscheidet die Tassen unabhängig vom Blickwinkel.
+        if(Math.Min(cream,teal)>.08301f*.08301f)return null;  // ↳ Der Mastring und das übrige Tischholz liegen außerhalb der Untertassen.
+        contact=p;return teal<cream;  // ↳ Der vorhandene Bedienweg öffnet die richtige Einzelkarte.
+    }  // ↳ Ende der direkten Gedeckwahl.
     internal bool HitVase(Site table,Vector2 cursor){  // ↳ Nur die sichtbare Keramik öffnet die Einzelkarte vom Tisch aus.
         if(!cursor.IsFinite()||VaseNode(table) is not {} node||!node.IsVisibleInTree())return false;  // ↳ Ein leerer Tisch bleibt wie bisher bedienbar.
         var local=node.GlobalTransform.AffineInverse();var origin=local*Eye.ProjectRayOrigin(cursor);var ray=local.Basis*Eye.ProjectRayNormal(cursor);  // ↳ Das reale Modell bestimmt die Lage.

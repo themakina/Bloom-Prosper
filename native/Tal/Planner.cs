@@ -845,7 +845,31 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         },primary:true,blocked:fenceCheck.Ok?null:fenceCheck.Message,size:17);  // ↳ Identischer Sperrgrund am Knopf und im Text.
     }  // ↳ Ende des Versetzens.
 
+    PotLoss? pendingPots;  // ↳ Merkt nur den Inhalt der ersten Abbauanfrage, niemals eine dauerhafte Freigabe.
+    int potsPage;  // ↳ Weitere Sorten und Güten bleiben bei voller Küche erreichbar.
+    internal string PotWarning{get;private set;}="";  // ↳ Die Bedienprobe liest den gezeichneten Verlusthinweis beider Abbauwege.
+    void ConfirmPotLoss(PotLoss loss){  // ↳ Zeigt statt der normalen Herdaktionen die konkrete Folge des Abbaus.
+        PotWarning=loss.Warning;  // ↳ Der Verlust umfasst auch Reste unterhalb einer Glasfüllung.
+        T(PotWarning,Left,246,Span,17,Rust);  // ↳ Die Gesamtmenge bleibt auf jeder Seite sichtbar.
+        T(loss.Yield,Left,279,Span,16,Ink);  // ↳ Kein Zusammenrechnen verschiedener Rezepte zu einem Glas.
+        var items=loss.Details.Split(" · ");  // ↳ Der Inhalt stammt aus der unveränderlichen ersten Anfrage.
+        PageBar("Topfreste",Left,303,Span,items.Length,potsPage,5,n=>potsPage=n);  // ↳ Bis zu fünf Einzelposten pro Seite.
+        int y=358;  // ↳ Freiraum zwischen dem Mengenhinweis und der Bestätigung lassen.
+        foreach(string item in items.Skip(potsPage*5).Take(5)){  // ↳ Jede Güte behält ihre eigene Zeile.
+            T(item,Left,y,Span,16,Ink);y+=34;  // ↳ Zeigt Rezept, Güte und die betroffenen Milliliter.
+        }  // ↳ Ende der Einzelmengen.
+        Hint("Beim Versetzen bleiben die Reste erhalten. Ein Neubau startet leer.",Left,526,Span,Fade,16,21);  // ↳ Bietet eine Alternative ohne Warenverlust.
+        Button(Left,602,169,40,"Behalten",()=>{App.RemovePrompt=false;pendingPots=null;});  // ↳ Verwirft die Freigabe und bleibt auf der Küchenkarte.
+        var check=V.CanRemoveSite(loss.Kitchen.Id);  // ↳ Auch nach der ersten Wahl bleiben neue Aufträge geschützt.
+        RiskButton(Left+177,602,170,40,"Bestätigen",()=>{  // ↳ Die gleiche Taste wie beim gewöhnlichen Abbau.
+            if(!App.RemovePrompt||pendingPots!=loss||App.Target?.Id!=loss.Kitchen.Id)return;  // ↳ Ein alter Klick kann keine andere Küche entfernen.
+            App.RemovePrompt=false;pendingPots=null;  // ↳ Auch eine abgewiesene Freigabe muss neu geprüft werden.
+            if(App.Act(V.Dismantle(loss.Kitchen.Id,loss),true))App.Open("");  // ↳ Der Kern vergleicht alle Mengen unmittelbar vor der Entnahme.
+        },blocked:check.Ok?null:check.Message,armed:true,advice:loss.Details);  // ↳ Die einzelnen Topfreste sind auch am Knopf nachlesbar.
+    }  // ↳ Keine eigene Buchung für das Verwerfen.
     void Info(){  // ↳ Definiert die Aktion Info
+        PotWarning="";  // ↳ Nur eine sichtbare Verlustfrage zählt als Warnung.
+        if(!App.RemovePrompt)pendingPots=null;  // ↳ Ein erneutes Öffnen übernimmt keine alte Freigabe.
         shownWind=null;windHint="";  // ↳ Nie die Empfehlung der vorigen Schirmkarte in eine andere Ansicht mitnehmen.
         var b=App.Target;if(b==null)return;  // ↳ Initialisiert b mit App.Target
         if(App.FreshChoice is {} choice&&choice.Site==b.Id){FreshHarvest(choice);return;}  // ↳ Zeigt am gewählten Beet nur die Folgen der offenen Entscheidung.
@@ -869,6 +893,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         bool divide=outdoor&&tile is {Crop:""};  // ↳ Initialisiert divide mit outdoor&&tile is {Crop:""}
         string heading=outdoor&&b.Form?.Slice!=null?$"Teil · Beet {b.BedNumber}":outdoor?(b.Raised?"Hochbeet":"Ebenerdig"):V.Owner(b.Owner);  // ↳ Auch nach der Aussaat bleibt die gemeinsame Beetnummer sichtbar.
         MarkSide(b,$"{heading}   /   {b.Area:0.##} m²   ·   {b.Id}",tile is {Crop.Length:>0}?Valley.Content.Goods[tile.Crop].Name:b.Pavers?"Pflasterweg":b.Kind=="apple"?Valley.FruitName(b.Cultivar):b.Spec.Name,(bredBed?593:543)+(b.Kind=="glass"?96:0)+(invitation!=null||outdoor||tile!=null&&Bloom.Game.PerennialHerb(tile.Crop)?50:0));  // ↳ Behält bei eigenen Stücken die fachliche Überschrift neben der Kennzeichnung.
+        if(App.RemovePrompt&&pendingPots is {} loss&&loss.Kitchen.Id==b.Id){ConfirmPotLoss(loss);return;}  // ↳ Der Verlust wird vor der Bestätigung auf der Küchenkarte aufgeschlüsselt.
         if(tile is {Crop.Length:>0}){  // ↳ Führt den Zweig aus, wenn tile is {Crop.Length:>0}
             var p=Planting.For(tile);  // ↳ Initialisiert p mit Planting.For(tile)
             T(p.Plants==1?"Einzelpflanze":b.Form!=null?$"{p.Plants} Plätze in der Kontur":$"{p.Plants} Plätze   ·   {p.PitchCm} × {p.RowCm} cm",Left,235,tile.Crop==""?Span:186,17,Green);  // ↳ Ruft T auf
@@ -1102,10 +1127,16 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             }else if(b.Form?.Slice!=null)Button(Left+177,602,170,40,"Bereiche zeigen",()=>OpenMixedBed(b),size:16);  // ↳ Ende von Bedingung tile is {Crop.Length:>0}&&b…
             else{  // ↳ Zeigt die tatsächliche Abbausperre bereits vor der Bestätigung.
                 var removal=V.CanRemoveSite(b.Id);  // ↳ Berücksichtigt auch Aufträge des Personals am ausgewählten Objekt.
-                RiskButton(Left+177,602,170,40,App.RemovePrompt?"Bestätigen":b.Kind=="pot"?"Einlagern":"Abbauen",()=>{  // ↳ Behält die Bestätigung für den freigegebenen Abbau bei.
-                    if(!App.RemovePrompt){App.RemovePrompt=true;return;}  // ↳ Die erste Wahl fragt nur nach.
-                    if(App.Act(V.Dismantle(b.Id),true))App.Open("");  // ↳ Prüft den Abbau beim Bestätigen erneut.
-                },blocked:removal.Ok?null:removal.Message,armed:App.RemovePrompt);  // ↳ Nennt bei einem gebundenen Ziel die zuständige Person.
+                bool confirming=App.RemovePrompt;  // ↳ Ein zweiter Klick auf die unveränderte erste Ansicht bestätigt keinen Verlust.
+                RiskButton(Left+177,602,170,40,confirming?"Bestätigen":b.Kind=="pot"?"Einlagern":"Abbauen",()=>{  // ↳ Erst der neu gezeichnete Knopf führt den Abbau aus.
+                    if(App.Target?.Id!=b.Id||App.RemovePrompt!=confirming)return;  // ↳ Die Anfrage gehört genau zum ausgewählten Objekt.
+                    if(!confirming){  // ↳ Bei Resten ersetzt die genaue Aufstellung die einfache Nachfrage.
+                        pendingPots=b.Kind=="kitchen"?V.KitchenLoss(b.Id):null;potsPage=0;  // ↳ Ab jetzt gelten nur die ermittelten Mengen.
+                        App.RemovePrompt=true;return;  // ↳ Die erste Wahl bucht nichts.
+                    }  // ↳ Ohne Rest bleibt es beim gewohnten Ablauf.
+                    App.RemovePrompt=false;  // ↳ Bei zwischenzeitlich hinzugekommenem Rest erneut nachfragen.
+                    if(App.Act(V.Dismantle(b.Id),true))App.Open("");  // ↳ Ohne ausdrückliche Restfreigabe entfernt der Kern nur eine leere Küche.
+                },blocked:removal.Ok?null:removal.Message,armed:confirming);  // ↳ Nennt bei einem gebundenen Ziel die zuständige Person.
             }  // ↳ Ende der Abbauauswahl.
         }  // ↳ Ende von Bedingung b.Owner==0&&b.Kind is not ("hut"…
         if(invitation!=null){  // ↳ Der Eingang bleibt auch mit vorhandener Speisekarte und Dorfführung nutzbar.

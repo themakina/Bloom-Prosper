@@ -33,6 +33,7 @@ public static class FillingTests  // ↳ Kernproben für das Abfüllen.
         Tools();  // ↳ Kauf und Buchung des Zubehörs.
         Lifter();  // ↳ BP-070.06
         Funnel();  // ↳ BP-070.05
+        RestLimit();  // ↳ Vergleicht den Gewinn im fast vollen und im bereits vollen Topf mit dem tatsächlichen Ansatz.
         Bottles();  // ↳ BP-070.04
         Guard();  // ↳ Kein Geld und keine Ware aus dem Nichts.
     }  // ↳ Ende von Run
@@ -135,6 +136,30 @@ public static class FillingTests  // ↳ Kernproben für das Abfüllen.
         }  // ↳ Ende der Ansätze
         return Reload(v);  // ↳ Laden nach allen Ansätzen.
     }  // ↳ Ende von Batches
+
+    static void RestLimit(){  // ↳ Prüft die Bilanz des kleinen Sturzglases unabhängig von der am Herd verwendeten Formel.
+        const string key="granatapfelgelee";  // ↳ Für 212 ml Gelee gehen mit Trichter 4 statt 21 ml verloren.
+        var v=Kitchen();int id=v.S.Workshops.Single().Id;  // ↳ Eine neue Küche ohne andere Ansätze.
+        Do(v.BuyKitchenTool(Valley.JarFunnel));Do(v.BuyPacks("pack.klein",2));  // ↳ Beide Füllungen brauchen ein eigenes Glas.
+        Stock(v,"pomegranate",4);  // ↳ Zwei Granatäpfel gleicher Güte je Ansatz.
+        var w=v.Stove(id)!;  // ↳ Die Vorschau liest die Reste der ausgewählten Küche.
+        Check(Valley.RestYield(w,key,1)==(0,216,17,0,4)&&w.Rest==null,"Erste Füllung ohne vorzeitigen Topfrest");  // ↳ Der erste Aufruf erzeugt noch keinen Eintrag.
+        w.Rest=[new(){K=key,Q=1,Ml=204},new(){K=key,Q=2,Ml=17}];  // ↳ Zwölf Füllungen normaler und eine Füllung höherer Güte.
+        Check(Valley.RestYield(w,key,2)==(17,216,17,0,4)&&Valley.RestYield(w,"apfelgelee",1)==(0,216,17,0,4),"Güte und Rezept getrennt");  // ↳ Gleiche Gebinde dürfen die Restmengen nicht vermischen.
+        Check(Valley.RestYield(w,"apfelsaft",1)==(0,0,0,0,0)&&Valley.RestYield(w,"jam",1)==(0,0,0,0,0),"Kein Trichtergewinn bei Flasche oder Rezept ohne Gebinde");  // ↳ Ungeeignete Füllungen haben keinen Topf.
+        foreach(int before in new[]{204,216}){  // ↳ Der zweite Ansatz trifft auf den ersten, bereits bis zur Grenze gefüllten Rest.
+            v=Reload(v);w=v.Stove(id)!;  // ↳ Vor jedem Vergleich die gespeicherten Mengen laden.
+            var fill=Valley.RestYield(w,key,1);  // ↳ Das Rezept bezieht sich auf die Güte der Rohware.
+            Check(fill==(before,216,before==204?12:0,before==204?5:17,4)&&fill.Added+fill.Overflow+fill.Spilled==21,"Bilanz mit "+before+" ml");  // ↳ Die 21 ml verteilen sich auf Zuwachs, Überhang und Verschütten.
+            decimal cash=v.F.Money,water=v.S.Water.Total;int stock=v.F.Amount("pomegranate"),packs=v.Packs.Stored;  // ↳ Vergleichswerte ohne Buchungen aus der Vorschau.
+            Do(v.Prepare(id,key,1));v=Reload(v);  // ↳ Auch ein gespeicherter Weg zum Herd darf keine vorzeitige Abfüllung auslösen.
+            Check(Valley.RestOf(v.Stove(id)!,key,1)?.Ml==before&&v.F.Money==cash&&v.Packs.Stored==packs,"Vormerkung ohne Abfüllung");  // ↳ Erst die Ankunft am Herd ändert den Bestand.
+            Wait(v);v=Reload(v);w=v.Stove(id)!;  // ↳ Nach dem Kochbeginn wird die echte Restmenge gespeichert.
+            Check(Valley.RestOf(w,key,1)?.Ml==before+fill.Added&&Valley.RestOf(w,key,2)?.Ml==17&&w.Rest?.Count==2,"Restzuwachs nach Laden");  // ↳ Kein zweiter Topf für den Überschuss und kein Verlust anderer Güten.
+            Check(v.F.Amount("pomegranate")==stock-2&&v.F.Money==cash-3.10m&&v.Packs.Stored==packs-1&&v.S.Water.Total==water+2.5m,"Je Ansatz zwei Früchte, ein Glas und einmal Spülen");  // ↳ Ein voller Topf ändert weder den Preis noch den Verbrauch des regulären Rezepts.
+        }  // ↳ Ende der beiden tatsächlichen Abfüllungen.
+        Console.WriteLine("OK TOPFGEWINN · Granatapfelgelee bei 204 und 216 ml · Zuwachs 12 und 0 ml · Überhang 5 und 17 ml · je 4 ml verschüttet · Güte, Verbrauch und Laden");  // ↳ Meldet erst nach dem zweiten Auftrag beide Mengenbilanzen.
+    }  // ↳ Ende von RestLimit.
 
     static void Funnel(){  // ↳ Abfüllverluste mit Trichter begrenzen.
         const string mus="apfelmus";  // ↳ Mus im Weithalsglas mit 435 ml.

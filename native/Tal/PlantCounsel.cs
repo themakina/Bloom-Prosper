@@ -84,6 +84,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             if(pick==""&&kind is ReplyKind.Local or ReplyKind.Cached)kind=ReplyKind.Stale;  // ↳ Die Lage hat sich vor der Übernahme geändert
             FinishGarden(ticket,job,kind,now,pick);  // ↳ Zählt die Abholung einmal unabhängig vom anschließenden Schließen
         }  // ↳ Ende der Messung ohne Einfluss auf den Hof
+        if(!late&&sent&&job.IsCompletedSuccessfully&&job.Result.Kind==ReplyKind.Error&&  // ↳ Eine unzulässige Antwort, fehlende Rechenreserve oder Zeitnot belegt keinen Dienstfehler.
+           ticket.Spec.Id=="botany.bed"&&ticket.Ask.Site==bedTarget&&PlantActive)  // ↳ Nur die laufende Frage am selben Beet kann dessen bestätigten Zugang aufheben.
+            EndCounsel("Modellanfrage fehlgeschlagen.");  // ↳ Nach einmaliger Abholung sofort zum Standort mit Pflege und erneuter Prüfung zurückkehren.
         QueueRedraw();  // ↳ Ruft QueueRedraw auf
     }  // ↳ Ende von PollOpinion
 

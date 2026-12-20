@@ -875,6 +875,22 @@ public partial class Main{  // ↳ Prüft das Gestaltungswerkzeug direkt am gedr
             var pixel=World.Eye.UnprojectPosition(frame*new Vector3(x,Architecture.TableTop,z));  // ↳ Die Oberkante der Leisten ist die tragende Fläche.
             Must(!Ui.Covered(pixel)&&Ui.ReadingSite==null,"Freie Tischposition · "+pixel);BrushEvent(pixel,true);BrushEvent(pixel,false);  // ↳ Beim Stellen darf die Objektkarte keinen Zielpunkt verdecken.
         }  // ↳ Ende der Projektion.
+        Vector2 Probe(Transform3D tray,float x,float y,float z,bool? teal,string label){  // ↳ Ein Messpunkt im Tischsystem wird über die aktuelle Kamera in einen echten Klickpunkt umgerechnet.
+            var pixel=World.Eye.UnprojectPosition(tray*new Vector3(x,Architecture.TableTop+y,z));  // ↳ Der Höhenwert bezieht sich auf die Oberseite der Platte.
+            var found=World.CupAt(Table(),pixel,out var contact);  // ↳ Dieselbe Abfrage wie beim Weltklick, zusätzlich mit dem getroffenen Punkt.
+            Must(found==teal,label+" · falsches Gedeck · "+found+" bei "+pixel);  // ↳ Auch freie Flächen dürfen keine der beiden Karten öffnen.
+            float height=contact.Y-Architecture.TableTop;  // ↳ Hinter einem verfehlten Henkel könnte noch die richtige Untertasse liegen.
+            if(teal!=null)Must(y>.02f?height is >.025f and <.075f:height is >0 and <.015f,label+" · falsche Höhe "+height);  // ↳ Nur ein echter Treffer an der jeweils sichtbaren Keramik zählt.
+            return pixel;  // ↳ Für die Maustaste exakt denselben Bildpunkt verwenden.
+        }  // ↳ Ende des Projektionsvergleichs.
+        Probe(frame,-.287f,.050f,-.138f,false,"Henkel Creme");  // ↳ Der ungeänderte helle Henkel steht nach links über.
+        Probe(frame,.287f,.050f,.138f,true,"Henkel Petrol");  // ↳ Das dunkle Gegenstück zeigt in die andere Richtung.
+        Probe(frame,0,.45f,0,null,"Schirmmast");  // ↳ Das mittige Gestänge ist kein Geschirr.
+        Probe(frame,-.286f,0,-.203f,null,"Holz neben Creme");  // ↳ Beide Achsen liegen im umschreibenden Rechteck, aber der Punkt liegt außerhalb des runden Tellers.
+        var rim=Probe(frame,.296f,.012f,.138f,true,"Untertasse Petrol");  // ↳ Zwischen Henkel und äußerem Rand liegen sichtbare sieben Millimeter.
+        Must(!Ui.Covered(rim),"Erreichbare Untertasse");BrushEvent(rim,true);BrushEvent(rim,false);yield return 0;yield return 0;  // ↳ Die offene Tischkarte lässt den Klick aufs einzelne Gedeck durch.
+        Must(Ui.CupDraft==CupSpot.Teal&&Selected==id&&TerracePart==ChairFinish.Table,"Untertasse öffnet Petrol");  // ↳ Keine Auswahl der benachbarten Tasse oder des Schirms.
+        KeyPress(Key.Escape);yield return 0;Must(Ui.CupDraft==null&&Ui.HasAction("Tasse Creme")&&before.SequenceEqual(ValleyStore.Encode(V)),"Abbruch am Tellerrand ohne Wirkung");  // ↳ Die Tischkarte und der komplette Spielstand bleiben erhalten.
         Hit("Tasse Petrol");yield return 0;Ui.AuditFaces();Must(Ui.CupDraft==CupSpot.Teal,"Dunkle Tasse öffnen");  // ↳ Auch die zweite Tasse ist ohne Weltklick erreichbar.
         ClickAt(-.221f,-.138f);yield return 0;Must(Ui.Locked("Tasse übernehmen"),"Andere Untertasse sperrt diesen Ort");  // ↳ Kein stiller Tausch.
         ClickAt(0,.310f);yield return 0;Must(Ui.HasAction("Tasse übernehmen"),"Freie Tischfläche");KeyPress(Key.Escape);yield return 0;  // ↳ Die erste Lage bleibt nur ein Entwurf.
@@ -884,14 +900,27 @@ public partial class Main{  // ↳ Prüft das Gestaltungswerkzeug direkt am gedr
         var points=World.ChairMesh(id).GetFaces();  // ↳ Die tatsächlich erzeugte Keramik und den Henkel prüfen.
         Must(Ui.CupDraft==spot&&points.Any(p=>p.DistanceTo(centre+new Vector3(.044f,.084f,0))<.001f)&&points.Any(p=>p.DistanceTo(centre+new Vector3(0,.05f,-.066f))<.006f),"Becherrand und Henkel in der Tischvorschau · "+Ui.CupDraft);  // ↳ Die Vorschau muss zur gewählten Lage passen.
         Hit("Tasse übernehmen");yield return 0;yield return 0;Must(Table().ChairColours.CreamCup==spot&&Table().ChairColours.TealCup==null,"Genau eine geänderte Tasse");  // ↳ Die dunkle Tasse bleibt am Originalplatz.
+        Probe(frame,-.287f,.050f,-.138f,null,"Ehemaliger Henkelplatz");  // ↳ Das alte Treffernetz darf die gerade versetzte Tasse nicht mehr melden.
+        Probe(frame,-.075f,.012f,.310f,false,"Versetzte Untertasse Creme");  // ↳ Der neue Tellerrand gehört nur zur hellen Tasse.
+        Probe(frame,.296f,.012f,.138f,true,"Unveränderte Untertasse Petrol");  // ↳ Die zweite Tasse bleibt am alten Ort einzeln erreichbar.
         var outside=new Site(0,"bistro",new(2,2),1,0){Pivot=new(43,51),Skew=13};  // ↳ Beim Tischwechsel die zweite Drehung berücksichtigen.
         Must(V.PlaceGardenFurniture(Table(),ChairFinish.Table,outside).Ok,"Gedeckter Gartentisch");LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));Open("");Paused=true;yield return 0;yield return 0;  // ↳ Beide Stücke nach Laden auf dem Gartentisch prüfen.
         var place=V.FurnitureLocation(Table(),ChairFinish.Table);World.Focus(WorldView.Locate(place),5);World.Pitch=1.22f;World.Yaw=-Mathf.DegToRad(place.Degrees);World.Camera(V,0,true);yield return 0;yield return 0;  // ↳ Von oben gezielt auf den bewegten Becher blicken.
+        var tray=new Transform3D(new Basis(Vector3.Up,-Mathf.DegToRad(place.Degrees)),World.OnGround(WorldView.Locate(place)));  // ↳ Die freie Drehung des geladenen Tisches aus der gespeicherten Lage rekonstruieren.
+        var loaded=ValleyStore.Encode(V);  // ↳ Die Einzelwahl nach dem Laden darf weder Kosten noch Änderungen auslösen.
+        var handle=Probe(tray,0,.050f,.244f,false,"Henkel Creme nach Vierteldrehung");  // ↳ Der frühere Seitenhenkel sitzt jetzt in Richtung Tischmitte.
+        Probe(tray,-.066f,.012f,.310f,false,"Untertasse statt altem Henkel");  // ↳ Wo der Henkel zuvor hinzeigte, ist jetzt nur noch die flache Untertasse zu sehen.
+        Probe(tray,.296f,.012f,.138f,true,"Zweite Untertasse nach Laden");  // ↳ Die Tischdrehung nimmt auch das andere Gedeck mit.
+        Probe(tray,0,0,.405f,null,"Freie Tischkante");  // ↳ Zwölf Millimeter neben dem Tellerrand bleibt der Tisch anwählbar.
+        Must(!Ui.Covered(handle),"Erreichbarer Henkel");BrushEvent(handle,true);BrushEvent(handle,false);yield return 0;yield return 0;  // ↳ Auf der Wiese muss auch die schmale Henkelfläche die Karte öffnen.
+        Must(Ui.CupDraft==spot&&Selected==id&&TerracePart==ChairFinish.Table&&loaded.SequenceEqual(ValleyStore.Encode(V)),"Gedrehter Henkel öffnet nur Creme");  // ↳ Eindeutige Auswahl und unveränderte Buchungen.
+        Hit("Tasse abbrechen");yield return 0;Must(Ui.CupDraft==null&&loaded.SequenceEqual(ValleyStore.Encode(V)),"Vom Henkel zurück zum Tisch");  // ↳ Auch über die Schaltfläche ohne Änderung zurückkehren.
         var cup=World.OnGround(WorldView.Locate(place))+new Basis(Vector3.Up,-Mathf.DegToRad(place.Degrees))*new Vector3(0,Architecture.TableTop+.042f,.310f);  // ↳ Die echte Position einschließlich der Höhe des Bechers.
         var target=World.Eye.UnprojectPosition(cup);BrushEvent(target,true);yield return 0;BrushEvent(target,false);yield return 0;yield return 0;  // ↳ Die helle Tasse am neuen Platz mit der Maus öffnen.
         Must(Ui.CupDraft==spot&&Selected==id&&TerracePart==ChairFinish.Table,"Tassenkarte nach Laden am freien Tisch · "+Panel+" · "+Note);Ui.AuditFaces();  // ↳ Die Farbe bleibt die Kennung des Stücks.
         Hit("Tasse zurücksetzen");yield return 0;Hit("Tasse übernehmen");yield return 0;Hit("Zurückstellen");yield return 0;yield return 0;  // ↳ Tasse und Tisch nur durch getrennte Bestätigungen zurückbringen.
         Must(Table()==first&&V.F.Money==cash&&Ui.HasAction("Tasse Petrol"),"Tisch mit beiden ursprünglichen Tassen ohne Zahlung");  // ↳ Die Rückkehr zur Karte ist vollständig.
+        GD.Print("OK TASSENGRIFF 3D · beide Henkel und Untertassen, Holz und Mast getrennt, 90° am gedrehten Gartentisch, Weltklick, Abbruch und Laden ohne Zahlung");  // ↳ Die genaue Trefferwahl getrennt von der bisherigen Platzierungsprobe belegen.
         GD.Print("OK TASSENPLATZ 3D · beide Einzelkarten, Sperre, Abbruch, Becher und Henkel, Gartentisch und Weltklick nach Laden");  // ↳ Erst nach dem vollständigen Rückweg melden.
     }  // ↳ Ende der Gedeckprobe.
     IEnumerable<int> VasePlaceChecks(){  // ↳ Auf der Terrasse und auf dem gedrehten Gartentisch denselben Strauß bewegen.

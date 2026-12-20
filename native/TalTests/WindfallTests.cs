@@ -73,6 +73,8 @@ public static class WindfallTests  // ↳ Kernprobe zu Valley.Drop, WindfallNigh
         Check(sort.Ready&&sort.Effect=="3 gesunde Früchte in Güte B ins Lager für Saft und Küche, 2 faule aussortiert.","Weltmenü am Haus · "+sort.Effect);  // ↳ Vorschau der Sichtung.
         v=FarmFixtures.CheckedReload(v,Check);t=v.Fruit(early)!;  // ↳ Kiste bytegleich gespeichert.
         Work(v,v.Perform(v.Home.Id,Valley.SortWork));  // ↳ Sichten am Haus.
+        v=FarmFixtures.CheckedReload(v,Check);  // ↳ Schon die erste Sichtung ohne früheres Pflücken muss einen gültigen Hof ergeben.
+        Check(v.Diary.Picks["apple"] is {Rounds:1,Units:3,Best:0},"Erste Sichtung als Ernte im Gartenbuch");  // ↳ Faule Äpfel bringen weder Ertrag noch weitere Ernterunden.
         var lot=v.S.Lots.Single(l=>l.K=="apple");int keep=Valley.Library.Varieties["sort.discovery"].Orchard!.Keep;  // ↳ Neue Charge und Lagerfrist der Discovery.
         Check(lot.Q==0&&lot.N==3&&lot.Cultivar=="sort.discovery"&&lot.Source==early&&lot.Day==v.F.Day&&lot.Until==v.F.Day+keep-1&&  // ↳ Güte B, Sorte, Herkunftsbaum und Frist wie gepflückt.
             v.F.Stock("apple",0)==3&&v.WindfallBoxes.Count==0&&v.S.Windfall==null,"Drei gesunde im Lager · "+lot);  // ↳ Die Kiste ist leer.
@@ -168,6 +170,11 @@ public static class WindfallTests  // ↳ Kernprobe zu Valley.Drop, WindfallNigh
         Reject(x=>x.S.Windfall![0]=x.S.Windfall[0] with{Tree=x.F.Next},"Baum aus der Zukunft");  // ↳ Kennung vergeben.
         Reject(x=>x.S.Windfall!.Add(x.S.Windfall[0]),"Baum doppelt in der Kiste");  // ↳ Ein Eintrag je Baum.
         Reject(x=>x.S.Windfall!.Clear(),"Leere Kiste als Liste");  // ↳ Leer heißt ohne Eintrag.
+        var pair=FarmFixtures.Reload(v);Work(pair,pair.Perform(donor,Valley.GatherWork));  // ↳ Auch den Bestäuber vor dem Sichten auflesen.
+        int healthy=pair.WindfallBoxes.Sum(w=>w.Sound);  // ↳ Nur gesunde Früchte beider Bäume zählen zur Ernte.
+        Check(pair.WindfallBoxes.Count==2&&pair.WindfallBoxes.All(w=>w.Sound>0),"Beide Bäume mit gesunden Früchten");  // ↳ Eine leere Herkunft würde die Gegenprobe entwerten.
+        Work(pair,pair.Perform(pair.Home.Id,Valley.SortWork));pair=FarmFixtures.CheckedReload(pair,Check);  // ↳ Beide Herkünfte in einem Arbeitsgang sichten.
+        Check(pair.Diary.Picks["apple"]==new Picking(pair.F.Day,healthy,1,0),"Ein Sichtgang für beide Apfelbäume");  // ↳ Die Menge addiert sich, die Zahl der Arbeitsgänge nicht.
         var old=FarmFixtures.Reload(v);old.S.Windfall=null;foreach(var t in old.S.Trees)t.Ground=t.Rotten=0;  // ↳ Stand wie vor dem Fallobst.
         old=FarmFixtures.Reload(old);  // ↳ Laden ohne Felder.
         Check(old.WindfallBoxes.Count==0&&old.S.Trees.All(t=>t.Ground==0)&&!old.ActionsAt(old.Home.Id).Any(a=>a.Key==Valley.SortWork),"Alter Stand ohne Fallobst");  // ↳ Weder Kiste noch Menüeintrag.
@@ -181,8 +188,40 @@ public static class WindfallTests  // ↳ Kernprobe zu Valley.Drop, WindfallNigh
         Console.WriteLine("OK FALLOBST STAND · Kiste und Boden bytegleich nach dem Laden · neun unzulässige Stände abgelehnt · alter Stand ohne Fallobst · überholter Auftrag entfällt um Mitternacht");  // ↳ Ergebnis.
     }  // ↳ Ende von Store
 
+    static void Protection()  // ↳ Die Herkunft bleibt über Auflesen, Abbau und Sichten erhalten.
+    {  // ↳ Der Baum trägt nichts mehr, unter ihm liegen fünf gesunde Äpfel.
+        var (v,early,donor,_)=Plant();var before=ValleyStore.Encode(v);  // ↳ Den echten Stand am Morgen nach dem Fallen verwenden.
+        var block=v.CanRemoveSite(early);  // ↳ Die Objektkarte muss die richtige Anschlussaktion nennen.
+        Check(!block.Ok&&block.Message.Contains("Fallobst auflesen")&&!v.Dismantle(early).Ok&&before.SequenceEqual(ValleyStore.Encode(v)),"Kein Abbau über fünf gesunden Äpfeln");  // ↳ Ein abgewiesener Abbau darf nichts verändern.
+        var money=v.F.Money;int stock=v.F.Stock("apple",0);  // ↳ Das Auflesen allein erhöht den Lagerbestand noch nicht.
+        Work(v,v.Perform(early,Valley.GatherWork));v=FarmFixtures.CheckedReload(v,Check);  // ↳ Über den Handgriff des Baums in die Kiste, dann den Hof neu laden.
+        var box=v.WindfallBoxes.Single();  // ↳ Der Sortenbeleg gehört noch immer zum ersten Baum.
+        Check(box==new WindfallBox(early,"apple","sort.discovery",5,0)&&v.F.Stock("apple",0)==stock,"Nur in der Kiste");  // ↳ Keine Doppelzählung in Tasche und Kiste.
+        void Reject(WindfallBox changed,string detail,int ground=0)  // ↳ Schreibprüfung und fachlichen Ladeweg unabhängig voneinander durchlaufen.
+        {  // ↳ Jeder fehlerhafte Stand entsteht auf einer eigenen Kopie.
+            foreach(bool loading in new[]{false,true}){  // ↳ Die Ablehnung beim Schreiben darf den Leseversuch nicht ersetzen.
+                var bad=FarmFixtures.Reload(v);bad.S.Windfall![0]=changed;  // ↳ Nur den genannten Eintrag austauschen.
+                bad.Fruit(early)!.Ground=ground;  // ↳ Bei aufgelesener Kiste ist der Boden unter dem ersten Baum leer.
+                try{if(loading)SnapshotRules.Validate(bad.S,loading:true);else ValleyStore.Encode(bad);}  // ↳ Beide Wege müssen den Widerspruch erkennen.
+                catch(InvalidDataException){continue;}  // ↳ Nur die vorgesehene fachliche Ablehnung gilt.
+                Check(false,detail+(loading?" beim Laden":" beim Speichern"));  // ↳ Den unerwartet erlaubten Weg nennen.
+            }  // ↳ Ende der beiden Prüfwege.
+        }  // ↳ Ende der Gegenprobe.
+        Reject(box with{Tree=donor},"Zweiter Baum ohne Sorte als Quelle");  // ↳ Die andere Baumkennung existiert tatsächlich.
+        Reject(box with{Tree=v.Home.Id},"Haus als Baum");  // ↳ Auch eine gültige Nummer muss ein Obstbaum sein.
+        Reject(box with{Cultivar=null},"Sortenangabe am lebenden Baum verloren");  // ↳ Die Fruchtart Apfel allein reicht nicht.
+        Reject(box with{N=box.N+1},"Mehr Obst in der Kiste als gefallen");  // ↳ Eine einzige erdachte Frucht überschreitet den Gesamtzähler.
+        Reject(box,"Gleiche Früchte am Boden und in der Kiste",box.N);  // ↳ Einzeln wären beide Mengen möglich, gemeinsam überschreiten sie den Bestand.
+        Check(v.Dismantle(early).Ok,"Abbau nach dem Auflesen");v=FarmFixtures.CheckedReload(v,Check);  // ↳ Der volle Kisteninhalt darf den Abbau nicht verhindern.
+        Check(v.By(early)==null&&v.WindfallBoxes.Single()==box,"Kiste nach Abbau und Laden");  // ↳ Ein abgebauter Baum hat keine Karte mehr.
+        Work(v,v.Perform(v.Home.Id,Valley.SortWork));v=FarmFixtures.CheckedReload(v,Check);  // ↳ Erst das Sichten erzeugt verkäufliche Ware.
+        Check(v.F.Stock("apple",0)==stock+5&&v.S.Lots.Where(l=>l.Source==early&&l.Cultivar==box.Cultivar&&l.K=="apple"&&l.Q==0).Sum(l=>l.N)==5,"Alle fünf Früchte mit Herkunft");  // ↳ Auch bei mehreren Chargen muss die Summe stimmen.
+        Check(v.WindfallBoxes.Count==0&&!v.Order(Valley.SortWork,v.Home.At).Ok&&v.F.Stock("apple",0)==stock+5&&v.F.Money==money,"Keine zweite Sichtung oder Zahlung");  // ↳ Eine leere Kiste gibt keine zweite Ernte.
+        Console.WriteLine("OK FALLOBST SCHUTZ · Abbau erst nach Auflesen · fünf Discovery nach Abbau und Laden einmal gesichtet · falsche Herkunft und Mehrmenge abgelehnt · ein Sichtgang für zwei Bäume");  // ↳ Erst nach beiden Prüfwegen melden.
+    }  // ↳ Ende der Abbauprobe.
     public static void Run()  // ↳ Alle Fallobstproben.
     {  // ↳ Beginn von Run
         Example();Rot();Roller();Store();  // ↳ Beispiel, Verderb, Werkzeug, Spielstand.
+        Protection();  // ↳ Die Verlustsperre auch im kurzen Fallobstlauf prüfen.
     }  // ↳ Ende von Run
 }  // ↳ Ende von WindfallTests
