@@ -64,6 +64,7 @@ public sealed partial class BloomHub  // ↳ Definiert die Klasse BloomHub
         // Conservative bound on payload bytes in addition to the server's context limit.
         if(Encoding.UTF8.GetByteCount(context)>budget*2)  // ↳ Liefert Task.FromResult(native with{Kind=ReplyKind…, falls Encoding.UTF8.GetByteCount(context…
             return Task.FromResult(native with{Kind=ReplyKind.Budget,Reason="Auftrag größer als das Rechenbudget"});  // ↳ Liefert Task.FromResult(native with{Kind=ReplyKind…
+        if(ticket.DailyReview&&ticket.Spec.Id==VillageDay.Key&&!world.TakeVillageReview())return Fallback(ReplyKind.Stale);  // ↳ Nach den Geräteprüfungen genau einen automatischen Versuch zulassen.
         return Send((adviceRights??=new()).Token);  // ↳ Bindet nur tatsächliche Anfragen an die gerade gültige Freigabe.
         async Task<MindAnswer> Send(CancellationToken rights){  // ↳ Reicht die gemeinsam geprüfte Anfrage ohne Zugriff auf den Hof im Hintergrund weiter.
             using var stop=CancellationTokenSource.CreateLinkedTokenSource(token,rights);  // ↳ Sowohl das Fenster als auch der Hof können die Anfrage einzeln zurücknehmen.

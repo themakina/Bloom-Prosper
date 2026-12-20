@@ -35,6 +35,7 @@ internal static class WorldDecisionTests  // ↳ Definiert die Klasse WorldDecis
     static readonly ModelEndpoint Device=new(true);  // ↳ Initialisiert Device mit eine neue Instanz mit (true)
 
     public static async Task Run(){  // ↳ Definiert Run mit Rückgabetyp Task
+        await VillageReview();  // ↳ Automatische Dorfentscheidungen getrennt von den manuellen Vorschlägen absichern.
         await DailyFallback();  // ↳ Prüft den Tagesabschluss nach einem Ausfall des lokalen Modells
         await Economy();  // ↳ Setzt Run fort
         await World();  // ↳ Setzt Run fort
@@ -59,6 +60,37 @@ internal static class WorldDecisionTests  // ↳ Definiert die Klasse WorldDecis
             _=>Task.FromResult("{}")};  // ↳ Liefert keine zulässige Auswahl
     }  // ↳ Ende des lokalen Prüfdienstes
 
+    static async Task VillageReview(){  // ↳ Der automatische Morgenentscheid darf den eigenen Tagesplan nicht erneut verdrängen.
+        var v=Valley.Create(263);var policy=new ModulePolicy(Assistance.Autonomous);  // ↳ Ein fester Start hält Wetter und Entscheidung nachvollziehbar.
+        Require(v.ConfigureMind("dynamics",policy).Ok&&v.Finish().Ok&&v.DayPlan!=null,"Automatischer Dorfmorgen");  // ↳ Ohne weitere Tagesmodule nur den Dorfplan prüfen.
+        for(int i=0;i<8&&v.F.Weather=="rain";i++)Require(v.Finish().Ok,"Tag mit mehreren Ausflügen");  // ↳ Bei Regen gibt es nur kurze Wege.
+        Require(v.F.Weather!="rain","Auswahl ohne Regen");var open=ValleyStore.Encode(v);  // ↳ Ungeprüften Morgen für unabhängige Fälle erhalten.
+        var ticket=v.Brain.NextDaily()!;var echo=new ReasoningTests.Echo();var service=new MindService(echo);  // ↳ Der Prüfstand wählt die letzte zulässige Option.
+        var answer=await v.Brain.AskLocal(ticket,Device,Free,service:service);  // ↳ Den automatischen Vorschlag vor der Speicherung abschließen.
+        Require(answer.FromModel&&v.Brain.Revise(ticket,answer).Ok&&v.DayPlan?.Focus==answer.Choice,"Einmalige Dorfentscheidung");  // ↳ Die getroffene Wahl muss wirklich wirken.
+        var again=Reload(v);Require(again.Brain.NextDaily()==null,"Zweite automatische Dorfanfrage nach Laden");  // ↳ Eine zweite Antwort könnte die erste Wahl verdrängen.
+        Require(!v.Brain.Revise(ticket,answer).Ok&&echo.Runs==1&&again.Brain.Trail.Count==2,"Ein Vorschlag, eine Übernahme");  // ↳ Dieselbe Antwort darf keine zweite Planung buchen.
+        var old=ValleyStore.Decode(open);old.S.Intelligence!.Village=new VillagePlan(old.F.Day,"garden");  // ↳ Datensatz eines früheren Spielstands ohne neues Feld nachbilden.
+        var prior=ValleyStore.Encode(old);Require(!System.Text.Encoding.UTF8.GetString(prior).Contains("ReviewRevision"),"Alte Dorfplanung ohne Vormerkung");  // ↳ Die optionale Angabe bleibt bei alten Plänen fort.
+        old=ValleyStore.Decode(prior);Require(old.DayPlan?.Focus=="garden"&&old.Brain.NextDaily()==null&&prior.SequenceEqual(ValleyStore.Encode(old)),"Alter Tagesplan bleibt bestehen");  // ↳ Kein späterer Neuauftrag durch die Migration.
+        var fresh=ValleyStore.Decode(open);var reserved=fresh.Brain.NextDaily()!;  // ↳ Noch ungenutzte Berechtigung aus dem gespeicherten Morgen.
+        var paused=await fresh.Brain.AskLocal(reserved,Device,new(0,0),service:service);  // ↳ Speichergrenze vor der ersten möglichen Übergabe.
+        Require(paused.Kind==ReplyKind.Budget&&open.SequenceEqual(ValleyStore.Encode(fresh)),"Keine Belastung ohne Gerätebudget");  // ↳ Weder Versand noch Verbrauch der einmaligen Berechtigung.
+        var pending=Reload(fresh);var daily=pending.Brain.NextDaily()!;  // ↳ Die ungenutzte Frage bleibt nach dem Laden möglich.
+        var sent=await pending.Brain.AskLocal(daily,Device,Free,service:new MindService(echo));  // ↳ Antwort noch nicht anwenden.
+        Require(sent.FromModel&&Reload(pending).Brain.NextDaily()==null&&(await pending.Brain.AskLocal(daily,Device,Free,service:service)).Kind==ReplyKind.Stale&&echo.Runs==2,"Kein Doppelversand während einer offenen Antwort");  // ↳ Laden und erneutes Senden desselben Auftrags prüfen.
+        var manual=pending.Brain.Prepare(new("dynamics.outing",0))!;Require(pending.Brain.Commit(manual,manual.Selected).Ok,"Spieler bestätigt Tagesziel");  // ↳ Die eigene Auswahl hat Vorrang vor der ausstehenden Antwort.
+        var chosen=ValleyStore.Encode(pending);Require(!pending.Brain.Revise(daily,sent).Ok&&chosen.SequenceEqual(ValleyStore.Encode(pending))&&Reload(pending).Brain.NextDaily()==null,"Keine Überschreibung nach manueller Bestätigung");  // ↳ Auch die gleiche Wahl ist eine verbindliche Entscheidung.
+        fresh=ValleyStore.Decode(open);Require(fresh.ConfigureMind("dynamics",policy with{Permission=Authority.Read}).Ok&&fresh.ConfigureMind("dynamics",policy).Ok&&Reload(fresh).Brain.NextDaily()==null,"Widerrufenes Recht lebt nicht wieder auf");  // ↳ Erneute Erlaubnis gilt erst für einen neuen automatischen Plan.
+        foreach(var failure in new[]{ReplyKind.Invalid,ReplyKind.Error,ReplyKind.TimedOut}){  // ↳ Die Kernregel bleibt bei einem fehlgeschlagenen Versuch erhalten.
+            var failed=ValleyStore.Decode(open);var pick=failed.Brain.NextDaily()!;var target=failed.DayPlan!.Focus;  // ↳ Jeder Fall beginnt am gleichen unberührten Morgen.
+            var bad=await failed.Brain.AskLocal(pick,Device,Free,service:new MindService(new DailyFailure(failure)));  // ↳ Eine kontrolliert fehlerhafte Antwort ohne echten Dienst.
+            Require(bad.Kind==failure&&failed.Brain.Revise(pick,bad).Ok&&failed.DayPlan!.Focus==target&&Reload(failed).Brain.NextDaily()==null,"Dorf nach "+failure);  // ↳ Kein neuer Versuch am selben Spieltag.
+        }  // ↳ Ende der Dienstfehler.
+        for(int i=0;i<8;i++){Require(again.Finish().Ok,"Weiterer Morgen");if(again.F.Weather!="rain")break;}  // ↳ Ein neuer Tag mit Alternativen eröffnet eine neue Entscheidung.
+        Require(again.Brain.NextDaily()?.Spec.Id=="dynamics.outing","Neuer Tag mit eigener Rückfrage");  // ↳ Der Schutz darf das Dorf nicht auf Dauer sperren.
+        Console.WriteLine("OK DORFFREIGABE · ein automatischer Versuch bei verfügbarem Budget · alte und neue Spielstände, Widerruf, Spielerwahl, Dienstfehler, neuer Tag");  // ↳ Den Umfang unabhängig von echten Modellwerten nennen.
+    }  // ↳ Ende der Dorfprobe.
     static async Task DailyFallback(){  // ↳ Prüft die Kernentscheidungen beider Bereiche nach fehlgeschlagenen Rückfragen
         foreach(var kind in new[]{ReplyKind.TimedOut,ReplyKind.Error,ReplyKind.Invalid}){  // ↳ Trennt Zeitlimit, Ausfall und fehlerhafte Antwort
             var service=new MindService(new DailyFailure(kind));  // ↳ Jeder Durchlauf beginnt ohne gespeicherte Antworten

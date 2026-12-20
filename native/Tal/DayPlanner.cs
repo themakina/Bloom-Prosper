@@ -57,7 +57,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(!App.Act(result))return;  // ↳ Beendet den Aufruf, falls !App.Act(result)
         ClearPlanner();  // ↳ Ruft ClearPlanner auf
         if(work){App.Open("");View.Track(helper?V.Helper:V.Player);return;}  // ↳ Führt den Zweig aus, wenn work
-        if(action=="dynamics.outing"){SelectModule(moduleId);return;}  // ↳ Führt den Zweig aus, wenn action=="dynamics.outing"
+        if(action=="dynamics.outing"){  // ↳ Diese bestätigte Wahl ersetzt die bisherige Planung für heute.
+            SelectModule(moduleId);planInfo="Tagesziel bestätigt. Auch nach dem Laden ändert es sich heute nur auf deinen Wunsch.";return;  // ↳ Eine eigene neue Planung bleibt erreichbar.
+        }  // ↳ Keine spätere automatische Übernahme am selben Tag.
         if(action==SituationAdvice.Key&&V.Counsel().FirstOrDefault(r=>r.Topic==choice) is {} hint){  // ↳ Führt den Zweig aus, wenn action==SituationAdvice.Key&&V.Counsel()…
             CloseMind();  // ↳ Ruft CloseMind auf
             if(hint is {Topic:"nature",Site:>0}&&V.By(hint.Site) is {} plant){OpenNature(plant);climateTab=1;}  // ↳ Führt den Zweig aus, wenn hint is {Topic:"nature",Site:>0}&&V.By…
