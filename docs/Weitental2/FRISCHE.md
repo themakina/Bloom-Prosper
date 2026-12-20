@@ -26,6 +26,10 @@ Bei einer **Dorfrunde** kombinierst du verschiedene Produkte. Pro Haushalt sind 
 
 Mira kann nach bezahltem Schichtbeginn für 18 € bis zu vier Wege übernehmen. Ihre Traglast hängt vom Korb ab. Die Schubkarre steht der eigenen Figur zur Verfügung. In **Pläne** kannst du eine wiederkehrende Zusammenstellung mit optionaler Erinnerung nach 1 bis 56 Tagen speichern. Ohne Intervall bleibt die Vorlage manuell. Individuelle Chargen sind dafür ungeeignet. Der Plan richtet weder eine kostenlose Schicht ein noch reserviert er den künftigen Einkaufsetat eines Haushalts.
 
+## Welche Sorte kommt beim Gasthaus an?
+
+Am [Sortenwunsch](SPIELTIPPS.md#dorfschau-und-schausiegel) kannst du eine einzelne Erbse anbieten. Der Ladeschein bindet jede ausgewählte Charge an ihre Sorte. Zwei Linien können gleich viel wert sein und trotzdem zu verschiedenen Gerichten gehören. Wenn sich die Zuteilung nach der Vorschau ändert, prüfe die Ladung erneut. Bei einer Rückfahrt zählt die zurückgebrachte Ware weiterhin zum Vorrat des Hofs.
+
 ## Warum kauft ein Haushalt nichts?
 
 **Seit 1.1.0.0.** Öffne **Frische & Wege → Haushalte** und wähle unten **Haushaltsbuch**. Die Hofsuche findet die Seite auch unter „Etat“. Oben wählst du einen der vier Haushalte.

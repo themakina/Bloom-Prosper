@@ -16,6 +16,11 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende der Auswahl aus der Chronik.
     bool menuOpen;  // ↳ Die gewählte Seite lebt nur im Fenster.
     internal string InnDish {get;private set;}="";  // ↳ Der angezeigte Name steht auch der echten Bedienprobe zur Verfügung.
+    bool wishOpen;  // ↳ Die Auswahl für eine weitere Erbse gehört nur zum angezeigten Gericht.
+    internal string InnWish {get;private set;}="";  // ↳ Zeigt die offene Frist oder den tatsächlichen Tag der erneuten Übergabe.
+    void MenuPage(int line,bool wish=false){  // ↳ Wechselt zwischen Speisekarte und Sortenwunsch ohne den Chronikursprung zu verlieren.
+        SelectInn(line);menuOpen=true;wishOpen=wish;  // ↳ Verwirft die vorige Chargenwahl auch bei zwei gleichnamigen Suppen.
+    }  // ↳ Ende des Seitenwechsels.
     void OpenInnMenu(int line){  // ↳ Gasthaus, Erinnerung und abgeschlossener Brief führen zum selben Gericht.
         if(menuOrigin!=0)SelectInn(line);else ReturnToInn(line);  // ↳ Ein Umweg über den Brief erhält den Rückweg zur ursprünglichen Chronikzeile.
         menuOpen=true;  // ↳ Ohne vorherige Zeilenwahl gelten die bisherigen Einstiege der Karte.
@@ -23,24 +28,51 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     void MenuBoard(){  // ↳ Zeigt jede dauerhaft aufgenommene Sorte auf ihrer eigenen Seite.
         var meals=V.InnMenu().ToArray();int page=Array.FindIndex(meals,m=>m.Line==innLine);  // ↳ Neue Gerichte verdrängen ältere nicht.
         if(page<0){SelectInn(0);ShowBoard();return;}  // ↳ Ein Hofwechsel darf kein fremdes Gericht auswählen.
-        var meal=meals[page];InnDish=meal.Dish;  // ↳ Der Name stammt allein vom zweiten Liefertag.
-        PageBar("Speisekarte",546,199,546,meals.Length,page,1,n=>innLine=meals[n].Line);  // ↳ Blättert durch die erledigten Briefe statt durch die letzten Lieferbelege.
+        var meal=meals[page];  // ↳ Ordnet die gefundene Seite der laufenden Auswahl zu.
+        bool open=meal.RepeatOpen(F);  // ↳ Nur der Kern entscheidet über das Folgefenster und die Erfüllung.
+        if(wishOpen&&!open)MenuPage(meal.Line);  // ↳ Nach Fristende oder Übergabe keine alte Fahrt mehr anbieten.
+        InnDish=meal.Dish;  // ↳ Auch nach einer automatischen Rückkehr gilt der damalige Sortenname.
+        InnWish=open?$"Sortenwunsch bis Tag {meal.RepeatUntil(F)}":meal.RepeatDay>0?$"Sortenwunsch erfüllt an Tag {meal.RepeatDay}":"";  // ↳ Die ursprünglichen zwei Liefertage bleiben unverändert.
+        if(wishOpen){WishBoard(meal);return;}  // ↳ Stellt für Preis, Lagerort und Vertragswarnung die ganze Seite bereit.
+        PageBar("Speisekarte",546,199,546,meals.Length,page,1,n=>MenuPage(meals[n].Line));  // ↳ Wählt anhand der Linie statt des möglicherweise gleichen Namens.
         Button(1188,197,252,42,"Zum Gasthaus",()=>App.Inspect(S.Sites.First(b=>b.Kind=="inn").Id,true),size:17,control:"Karte Gasthaus");  // ↳ Die Hausansicht bleibt direkt erreichbar.
         Box(546,260,894,383,Pine,19);  // ↳ Reserviert eine eigene Lesefläche für das Gericht.
         T("GASTHAUS  ·  "+Valley.Content.Buyers["inn"].Name,586,306,814,18,Ochre);  // ↳ Der Betrieb kann anders heißen als die Figur am Eingang.
-        Icon("peasoup",655,424,118);  // ↳ Verwendet die vorhandene Erbsensuppe ohne neue Küchenbuchung.
-        Hint(InnDish,749,390,637,Milk,25,35);  // ↳ Lange Sortennamen dürfen über mehrere Zeilen laufen.
-        T($"{V.ShowName(meal.ShowDay)} · Tag {meal.ShowDay} · Linie {meal.Line}",586,542,814,19,Sub);  // ↳ Verbindet das Gericht mit der eigenen Einreichung.
-        T($"Geliefert an Tag {meal.FirstDay} und Tag {meal.SecondDay} · seither auf der Karte",586,587,814,18,Milk);  // ↳ Die Karte bleibt nach Ablauf der Einladung erhalten.
+        Icon("peasoup",655,395,118);  // ↳ Lässt unter dem Gericht Platz für die belegten Liefertage.
+        Hint(InnDish,749,370,637,Milk,25,35);  // ↳ Gibt längeren Sortennamen zwei Zeilen.
+        T($"{V.ShowName(meal.ShowDay)} · Tag {meal.ShowDay} · Linie {meal.Line}",586,484,814,19,Sub);  // ↳ Unterscheidet gleichnamige Gerichte auch bei einem offenen Wunsch.
+        T($"Geliefert an Tag {meal.FirstDay} und Tag {meal.SecondDay} · seither auf der Karte",586,522,814,18,Milk);  // ↳ Kennzeichnet ausschließlich die beiden ursprünglichen Übergaben.
+        if(open){  // ↳ Öffnet zunächst nur eine unverbindliche Ansicht für die passende Erbsenlinie.
+            T(InnWish,586,577,526,18,Ochre,false,true);  // ↳ Nennt den letzten möglichen Tag vor der Auswahl.
+            T("1 Erbse · freiwillig, ohne Strafe",586,609,526,17,Milk);  // ↳ Eine nicht erfüllte Bitte erzeugt keine Kosten.
+            Button(1130,570,270,46,"Sortenwunsch",()=>{  // ↳ Bindet den Klick an die gezeigte Karte und die konkrete Linie.
+                if(innLine!=meal.Line||V.InnLetter(meal.Line)!=meal||!meal.RepeatOpen(F)){App.Tell("Prüfe die Speisekarte erneut.");return;}  // ↳ Verhindert den Wechsel mit einer inzwischen erledigten Bitte.
+                MenuPage(meal.Line,true);  // ↳ Fordert weder eine Reservierung noch einen Versand an.
+            },size:17,control:"Sortenwunsch",advice:"Prüfe freie Erbsen dieser Linie und den möglichen Erlös.");  // ↳ Kündigt den Vergleich vor jeder Lieferentscheidung an.
+        }else if(InnWish!="")T(InnWish,586,587,814,18,Ochre,false,true);  // ↳ Nach der Lieferung bleibt ein Nachweis statt der Schaltfläche.
         Button(546,671,266,47,"Zum Brief",()=>SelectInn(meal.Line),size:17,control:"Karte Brief");  // ↳ Erzählt dieselbe Geschichte wie der ursprüngliche Brief.
         Button(829,671,278,47,"Zum Zuchtbuch",()=>OpenSeedBank("pea",meal.Line,tab:2),size:17,control:"Karte Zuchtbuch");  // ↳ Zeigt die Linie auch unter ihrem späteren Namen.
         Button(1124,671,316,47,"Zur Dorfschau",()=>SelectInn(0),size:17,control:"Karte Dorfschau");  // ↳ Kehrt ohne Buchung zurück.
     }  // ↳ Ende der Speisekarte.
+    void WishBoard(InnInvitation meal){  // ↳ Trennt die freiwillige Folgelieferung vom abgeschlossenen Gasthausbrief.
+        CurrentLetter(meal,true);  // ↳ Holt die zum aktuellen Hof und zur Linie passenden Lieferwege.
+        T("Sortenwunsch · "+Valley.Content.Buyers["inn"].Name,546,218,620,23,Ink,false,true);  // ↳ Nennt den Empfänger der Dorfrunde.
+        Button(1188,197,252,42,"Zur Speisekarte",()=>MenuPage(meal.Line),size:17,control:"Wunsch Speisekarte");  // ↳ Führt zum selben Gericht mit erhaltenem Chronikzugang zurück.
+        Box(546,255,894,465,Leaf,16);  // ↳ Verwendet die Fläche des Gasthausbriefs für den Chargenvergleich.
+        T(InnDish,573,295,838,22,Ink,false,true);  // ↳ Bewahrt den beim zweiten Liefertag gespeicherten Namen.
+        T($"{InnWish} · Linie {meal.Line}",573,332,838,18,Green,false,true);  // ↳ Zeigt das Ende des Sommers und die verbindliche Herkunft.
+        T("Wir hätten bis zum Ende des Sommers gern 1 Erbse dieser Linie.",573,373,838,17,Ink);  // ↳ Schon ein einzelnes Stück genügt.
+        T("Freiwillig, ohne Vertrag und ohne Strafe. Nur die Übergabe zählt.",573,406,838,17,Ink);  // ↳ Das Öffnen und Prüfen hat keine wirtschaftliche Folge.
+        T("Den Versand bestätigst du erst auf dem Ladeschein.",573,449,838,17,Fade);  // ↳ Die Wahl der Charge ist noch keine Freigabe.
+        DrawLine(new(573,484),new(1411,484),Slate,1.5f);  // ↳ Trennt das Gericht vom wechselnden Lagerbestand.
+        InnHarvest(meal,true);  // ↳ Vergleicht Preis, Ware und Vertragsfolgen auf dem gewohnten Weg.
+        Button(573,643,198,46,"Zum Zuchtbuch",()=>OpenSeedBank("pea",meal.Line,tab:2),size:16,control:"Wunsch Zuchtbuch");  // ↳ Ermöglicht bei fehlender Ernte den Blick auf die richtige Linie.
+    }  // ↳ Ende der Sortenanfrage.
     int innLine;  // ↳ Merkt sich nur die im Fenster gewählte Linie.
     bool declineInn;  // ↳ Eine Ablehnung benötigt einen zweiten bewussten Klick.
     internal string InnHint {get;private set;}="";  // ↳ Der sichtbare Fristtext dient zugleich der Bedienprobe.
     void SelectInn(int line){  // ↳ Die Auswahl verändert weder die Saatwahl noch das angeheftete Hofziel.
-        menuOpen=false;InnDish="";if(line==0)menuOrigin=0;  // ↳ Beim Schließen oder Wechseln der Ansicht wird der alte Verweis verworfen.
+        menuOpen=wishOpen=false;InnDish=InnWish="";if(line==0)menuOrigin=0;  // ↳ Entfernt Namen und Frist der vorigen Karte beim Wechsel der Linie.
         innLine=line;declineInn=false;InnHint="";  // ↳ Beim Blättern verweist die Seite nur noch auf den gewählten Brief.
         innChoice=null;innQuote=null;InnBatch=0;InnContract="";  // ↳ Auch zwei gleichnamige Sorten haben unabhängige Chargen.
         innState=null;innPreview=null;InnBatches=[];innIndex=0;  // ↳ Beim Wechsel des Briefs die frühere Liste freigeben.
@@ -365,16 +397,17 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     // The village show: classes on the left, the chosen class with its best lots on the
     // right. Only the button books anything, and only on the day of the show.
     Shipment? innChoice;  // ↳ Behält die gezeigte Charge samt Lager statt einer veränderlichen Listenposition.
-    (Valley Farm,int Revision,int Day,InnInvitation Entry,bool Busy)? innState;  // ↳ Die Anzeige gilt nur für den geöffneten Brief und denselben pausierten Hof.
+    (Valley Farm,int Revision,int Day,InnInvitation Entry,bool Busy,bool Repeat)? innState;  // ↳ Ein Folgewunsch darf nie die frühere Angebotsliste des Briefs erben.
     InnPreview? innPreview;  // ↳ Die Beratung prüft freie Beete und Saat einmal je geänderter Lage.
     (Manifest Plan,Lot Stock)? innQuote;  // ↳ Weg und Chargenwerte gehören zusammen.
     internal IReadOnlyList<Shipment> InnBatches {get;private set;}=[];  // ↳ Auch eine leere Auswahl braucht keine erneute Suche je Bild.
     int innIndex;  // ↳ Beim Blättern ist die Position der neuen Auswahl schon bekannt.
-    InnPreview? CurrentLetter(InnInvitation entry){  // ↳ Ermittelt nach einer Änderung dieselbe Ernte im aktuellen Lager.
-        var key=(V,V.Revision,F.Day,entry,V.Busy);  // ↳ Person, Hofzustand und Liefertag bestimmen die mögliche Fahrt.
+    InnPreview? CurrentLetter(InnInvitation entry,bool repeat=false){  // ↳ Berechnet das Angebot für den Brief oder den freiwilligen Folgewunsch.
+        var key=(V,V.Revision,F.Day,entry,V.Busy,repeat);  // ↳ Bei unverändertem Zustand die Chargen nicht je Bild neu suchen.
         if(innState==key)return innPreview;  // ↳ Keine weitere Sortierung im unveränderten Brief.
         innState=key;innQuote=null;InnBatch=0;InnContract="";  // ↳ Eine alte Rechnung darf nicht unter neuen Bedingungen erscheinen.
-        innPreview=V.PreviewInn(entry.Line);InnBatches=V.InnRoutes(entry.Line);  // ↳ Plan und Auswahl aus demselben Spielzustand lesen.
+        innPreview=repeat?null:V.PreviewInn(entry.Line);  // ↳ Eine abgeschlossene Einladung braucht keine erneute Annahme.
+        InnBatches=repeat?V.RepeatRoutes(entry.Line):V.InnRoutes(entry.Line);  // ↳ Bezieht nur die aktuell verfügbaren Wege der gewählten Linie.
         innIndex=0;  // ↳ Die erste passende Charge bleibt der Vorschlag beim Öffnen.
         if(innChoice!=null)while(innIndex<InnBatches.Count&&InnBatches[innIndex]!=innChoice)innIndex++;  // ↳ Ein anderes Lager gilt als neue Wahl, selbst wenn die Nummer gleich bleibt.
         return innPreview;  // ↳ Eine fehlende Linie wird vom aufrufenden Fenster behandelt.
@@ -385,7 +418,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende der Auswahl im Brief.
     internal int InnBatch {get;private set;}  // ↳ Prüft die tatsächlich sichtbare Charge unabhängig von der Reihenfolge im Lager.
     internal string InnContract {get;private set;}="";  // ↳ Für die Probe gilt der im Brief abgelesene Vertragshinweis.
-    void InnHarvest(InnInvitation entry){  // ↳ Liefertag, verfügbare Erbsen und bestehende Verpflichtung gemeinsam prüfen.
+    void InnHarvest(InnInvitation entry,bool repeat=false){  // ↳ Gleiche Preis- und Vertragsanzeige für Erstlieferung und Folgewunsch.
         var routes=InnBatches;  // ↳ Nur die für diesen Brief geprüften Startlager berücksichtigen.
         InnBatch=0;  // ↳ Solange die Wahl fehlt, ist keine Charge für die Fahrt vorgemerkt.
         if(routes.Count==0){  // ↳ Für einen abgeschlossenen Liefertag ist der Lagerbestand unerheblich.
@@ -409,12 +442,19 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         T($"Güte {Valley.Content.Quality[lot.Q]}   ·   haltbar bis Tag {lot.Until}",573,560,475,16,Fade);  // ↳ Die verbleibende Haltbarkeit macht die Reihenfolge verständlich.
         if(offer.CanStart){  // ↳ Ein blockierter Weg verspricht keinen Erlös.
             T($"1 Erbse   ·   Erlös {Euro.Show(offer.Value)}",1050,560,360,16,Green,false,true,true);  // ↳ Die Vorschau bucht weder Geld noch Ware.
-            T(InnContract!=""?InnContract:"Erst die Übergabe zählt als Liefertag.",573,600,838,16,InnContract!=""?Rust:Fade);  // ↳ Ein Vertragsrisiko steht bereits vor der Wahl des Ladescheins im Brief.
+            T(InnContract!=""?InnContract:repeat?"Die Dorfrunde bringt die Erbse zum Gasthaus.":"Erst die Übergabe zählt als Liefertag.",573,600,838,16,InnContract!=""?Rust:Fade);  // ↳ Bei einer drohenden Vertragslücke hat die Warnung vor dem Weghinweis Vorrang.
         }else Hint(offer.Reason,573,587,838,Rust,15,20);  // ↳ Die Sperre kann sich mit der Charge oder dem Lagerort ändern.
-        Button(810,643,316,46,"Dorfrunde prüfen",()=>{  // ↳ Der Spieler prüft die ausgewählte Erbse vor der endgültigen Freigabe.
-            if(!V.InnRoutes(entry.Line).Contains(trip)){App.Tell("Diese Charge ist nicht mehr frei. Prüfe den Brief erneut.");return;}  // ↳ Ein veralteter Klick öffnet keine andere Fahrt.
-            OpenFreight();draft=trip;  // ↳ Der Ladeschein rechnet erneut, ohne den Verkauf zu starten.
-        },size:17,control:"Gasthausfahrt");  // ↳ Der bestehende Zugang bleibt auch zur Klärung einer Sperre verfügbar.
+        var shown=innState;  // ↳ Hält für den Klick den tatsächlichen Hof, Tag und Angebotsstand fest.
+        Button(810,643,316,46,"Dorfrunde prüfen",()=>{  // ↳ Bereitet genau einen Ladeschein vor, ohne ihn abzuschicken.
+            if(repeat&&(shown is not {} state||state.Farm!=V||state.Day!=F.Day||state.Revision!=V.Revision||state.Busy!=V.Busy||  // ↳ Verwirft eine überholte Vorschau auch bei unveränderter Stückzahl.
+                !wishOpen||innLine!=entry.Line||V.InnLetter(entry.Line)!=entry||!entry.RepeatOpen(F)||innChoice!=trip)){  // ↳ Verwechselt weder gleichnamige Suppen noch eine neu gewählte Charge.
+                innState=null;App.Tell("Der Sortenwunsch hat sich geändert. Prüfe die Lieferung erneut.");return;  // ↳ Lässt die aktualisierte Vorschau vor dem nächsten Klick erscheinen.
+            }  // ↳ Ende der Prüfung von Gericht und Frist.
+            if(!(repeat?V.RepeatRoutes(entry.Line):V.InnRoutes(entry.Line)).Contains(trip)){  // ↳ Prüft Charge, Lager und Ziel unmittelbar beim Wechsel.
+                innState=null;App.Tell(repeat?"Diese Charge ist nicht mehr frei. Prüfe den Sortenwunsch erneut.":"Diese Charge ist nicht mehr frei. Prüfe den Brief erneut.");return;  // ↳ Kein stiller Austausch gegen eine andere Ernte.
+            }  // ↳ Nur eine weiterhin freie Charge gelangt in die Tour.
+            OpenFreight();draft=trip;  // ↳ Der Ladeschein zeigt die aktuellen Bedingungen und verlangt eine eigene Bestätigung.
+        },size:17,control:"Gasthausfahrt",blocked:repeat&&!offer.CanStart?offer.Reason:null);  // ↳ Zeigt den Sperrgrund der tatsächlichen Route auch an der Schaltfläche.
         if(routes.Count<2)return;  // ↳ Für eine einzige Charge sind keine Blättertasten erforderlich.
         Button(1140,643,130,46,"‹ Vorige",()=>SelectInnBatch((index+routes.Count-1)%routes.Count),size:16,control:"Gasthaus vorige Charge");  // ↳ Vom Anfang aus zur letzten freien Charge wechseln.
         Button(1281,643,130,46,"Nächste ›",()=>SelectInnBatch((index+1)%routes.Count),size:16,control:"Gasthaus nächste Charge");  // ↳ Der Wechsel betrifft nur den Entwurf.

@@ -251,7 +251,7 @@ Die persönliche Geschichte soll aus nachprüfbaren Handlungen entstehen. Wer ei
 
 Für die Speisekarte zählt das Gasthaus die tatsächlich bezahlten Liefertage dieser Linie. Eine Route, ein Vorschlag oder eine zweite Fahrt am selben Tag ersetzt keinen weiteren Liefertag. Die Dorfküche zahlt denselben Preis wie bei einer gewöhnlichen Übergabe. Der Hof erhält dafür einen bleibenden Eintrag mit Schau, Lieferdaten und Sortennamen. Der Eintrag überdauert die kurze Liste der einzelnen Warenbelege. Eine spätere Umbenennung ändert den damals veröffentlichten Namen nicht.
 
-Die Chronik führt im Folgejahr von dieser Erinnerung zurück zur Sorte. Weitere Projekte setzen voraus, dass unabhängige Spieler die Verbindung zwischen Anbau, Dorf und eigener Entscheidung erkennen. [Abnahme und Grenzen](TESTING.md#die-eigene-erbsensorte-im-gasthaus)
+Die Chronik führt im Folgejahr von dieser Erinnerung zurück zur Sorte. Im Frühjahr und Sommer kann der Hof eine weitere Erbse derselben Linie an das Gasthaus verkaufen. Eine Umbenennung ändert die Herkunft der Erbse ebenso wenig wie den Namen auf der Speisekarte. Eine bezahlte Übergabe erfüllt den Wunsch einmal. Der Hof kann ihn auch folgenlos verstreichen lassen. Weitere Projekte setzen voraus, dass unabhängige Spieler die Verbindung zwischen Anbau, Dorf und eigener Entscheidung erkennen. [Abnahme und Grenzen](TESTING.md#die-eigene-erbsensorte-im-gasthaus)
 
 ### Entscheidungen vor der Nacht
 

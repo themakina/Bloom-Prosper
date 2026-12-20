@@ -517,6 +517,18 @@ LOG.update(Weltwetterspiel="Weltwetter-Linux")  # ↳ Ordnet die Probe dem volls
 PROBE_TYPES.update(Weltwetterspiel="Spiel")  # ↳ Prüft die aktive Wahl beim Neustart und nach dem Laden.
 EVIDENCE.update(Weltwetterspiel="Abbruch und Neuöffnung, neue Zahl, Wahl auf zwei Speicherplätzen und beide Regeln beim Laden mit großer Schrift")  # ↳ Beschreibt die belegte Teilfunktion.
 
+LOG.update(Sortenwunschkern="Sortenwunsch-Linux")  # ↳ Ordnet die Probe dem vollständigen Lauf Sortenwunsch zu.
+PROBE_TYPES.update(Sortenwunschkern="Kern")  # ↳ Prüft die Ernte im Folgejahr am Gasthaus.
+EVIDENCE.update(Sortenwunschkern="Wiederanbau einer umbenannten Erbsensorte, Angebot bis Tag 42, belegte Zahlungen und Rückfahrt")  # ↳ Beschreibt die belegte Teilfunktion.
+
+LOG.update(Sortenwunschspiel="Sortenwunsch-Linux")  # ↳ Ordnet die Probe dem vollständigen Lauf Sortenwunsch zu.
+PROBE_TYPES.update(Sortenwunschspiel="Spiel")  # ↳ Prüft die Speisekarte im Folgejahr.
+EVIDENCE.update(Sortenwunschspiel="Frist, fehlende Ware, Chargenwechsel, Vertragswarnung und bestätigte Fahrt mit 120 Prozent Schrift")  # ↳ Beschreibt die belegte Teilfunktion.
+
+LOG.update(Linienbeleg="Sortenwunsch-Linux")  # ↳ Ordnet die Probe dem vollständigen Lauf Sortenwunsch zu.
+PROBE_TYPES.update(Linienbeleg="Kern")  # ↳ Prüft die Zuordnung zur tatsächlich verladenen Erbse.
+EVIDENCE.update(Linienbeleg="Zwei Linien mit gleichem Preis, Austausch vor Versand und Übergabe, Rückkehr und alte Ladescheine ohne Sortenangabe")  # ↳ Beschreibt die belegte Teilfunktion.
+
 LOG.update(Hauswertkern="Hauswert-Linux")  # ↳ Die beiden Änderungen an derselben Teilabholung werden im Lauf Hauswert geprüft.
 PROBE_TYPES.update(Hauswertkern="Kern")  # ↳ Die Probe lädt gezielt geänderte Belege im Spielkern.
 EVIDENCE.update(Hauswertkern="Teilabholung am Haus mit unabhängig veränderter Zahlung oder Stückzahl")  # ↳ Preis und Menge werden getrennt mit dem Vertrag verglichen.

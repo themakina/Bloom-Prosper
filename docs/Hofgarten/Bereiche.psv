@@ -19,7 +19,7 @@
 100|Client|native/Tal|CameraRig
 065 062 018|Client|native/Tal|CentreArchitecture CentreView MarketMotion Merchandise Pavilion Storefront
 065 062 018 111 066|Client|native/Tal|CentrePanel
-090 094 038 064|Client|native/Tal|ChronicleWindow
+090 094 038 064 066|Client|native/Tal|ChronicleWindow
 068 044 043|Client|native/Tal|ColdWindow
 068|Client|native/Tal|Refrigeration
 017 021|Client|native/Tal|ConstructionPanel
@@ -90,7 +90,7 @@
 014 015 016 017 030 031 134 135 021 101|Clienttest|native/Tal|FreeBuildChecks
 100|Clienttest|native/Tal|CameraChecks
 090 094|Clienttest|native/Tal|ChronicleChecks
-090 094 038 064|Clienttest|native/Tal|ShowChecks
+090 094 038 064 066|Clienttest|native/Tal|ShowChecks
 038 032 136 134|Clienttest|native/Tal|BreedingChecks
 139|Clienttest|native/Tal|ContentChecks
 013|Clienttest|native/Tal|EarthChecks
@@ -117,8 +117,8 @@
 065 066|Kern|native/TalCore|BuyerChoice SalesRoutes
 090 094 038 064|Kern|native/TalCore|Chronicle
 090 094|Kern|native/TalCore|Ehrungen.psv FarmFocus
-090 094 038 064 066 110|Kern|native/TalCore|VillageShow
-068 044 065 066 115 071 043|Kern|native/TalCore|ColdChain
+090 094 038 064 066 110 115|Kern|native/TalCore|VillageShow
+068 044 065 066 115 071 043 038 064 094|Kern|native/TalCore|ColdChain
 138|Kern|native/TalCore|DiscoverySearch
 014|Kern|native/TalCore|Doorway Footprint Placement
 087 091|Kern|native/TalCore|Edition
@@ -126,7 +126,7 @@
 047|Kern|native/TalCore|Fishing
 044 134|Kern|native/TalCore|Fixtures
 050 051|Kern|native/TalCore|Flock
-064 065 066 094 115|Kern|native/TalCore|Freight
+064 065 066 094 115 038|Kern|native/TalCore|Freight
 032 038 136|Kern|native/TalCore|GardenDiary
 032|Kern|native/TalCore|Habitat Succession PlantResponse Individuals PlantGuidance
 046|Kern|native/TalCore|WildBees

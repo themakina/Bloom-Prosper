@@ -1,9 +1,12 @@
-using Bloom;  // ↳ Importiert Bloom
+using Bloom;
+using System.Text.Json.Serialization;  // ↳ Lässt die fehlende Sortenzuordnung älterer Fahrten im Spielstand offen.  // ↳ Importiert Bloom
 using static Bloom.Result;  // ↳ Importiert Bloom.Result
 namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
 public sealed record Shipment(int Source,int Target,int Limit,bool Staff=false,int Lot=0,int Mask=15,bool Revenue=false,bool Fastest=true);  // ↳ Definiert den Datensatz Shipment
-public sealed record ParcelLine(int Lot,int N,int Person,decimal Value);  // ↳ Definiert den Datensatz ParcelLine
+public sealed record ParcelLine(int Lot,int N,int Person,decimal Value){  // ↳ Hält die bestätigte Menge und Sorte unabhängig von der späteren Charge fest.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public int? SeedLine {get;init;}  // ↳ Null ohne Beleg, 0 für Handelssaat, sonst die feste Liniennummer.
+}  // ↳ Definiert den Datensatz ParcelLine
 public sealed record FreightLeg(int Site,int Person,List<Cell> Path,double Metres,double Minutes);  // ↳ Definiert den Datensatz FreightLeg
 public sealed record SaleRemainder(int Units,FreightBlock Cause);  // ↳ Beschreibt die freie Restmenge einer möglichen Dorfrunde ohne einzelne Geldbörsen.
 public sealed record Manifest(Shipment Options,List<ParcelLine> Lines,List<FreightLeg> Legs,string Reason)  // ↳ Definiert den Datensatz Manifest
@@ -39,10 +42,18 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             Lines=[..f.Lines]}:null;  // ↳ Die einzelnen Posten sind unveränderlich, die Liste bleibt getrennt.
         freightOrder=confirmedFreight is {Actor:0 or 1} cargo&&cargo.Actor<S.People.Count?S.People[cargo.Actor].Jobs.FirstOrDefault():null;  // ↳ Alte Höfe übernehmen den vom Ladeprüfer kontrollierten Auftrag.
     }  // ↳ Ende der Zusage für den laufenden Schritt.
+    bool MatchesSeedLines(List<ParcelLine> lines){  // ↳ Gleiche Preise unterscheiden zwei Züchtungen mit gleichem Geschmack nicht.
+        if(lines.Count==0)return false;  // ↳ Eine leere Ladung ist keine offene Fahrt.
+        if(lines[0].SeedLine==null)return lines.All(p=>p.SeedLine==null);  // ↳ Ältere Fahrten haben durchgängig keinen Sortenbeleg.
+        foreach(var part in lines){  // ↳ Prüft die Restladung auch nach einer Teilübergabe.
+            if(part.SeedLine is not int line||FindLot(part.Lot) is not {} lot||lot.Line!=line)return false;  // ↳ Fehlende und vertauschte Linien sperren den gesamten nächsten Schritt.
+        }
+        return true;
+    }
     internal bool FreightIntact=>confirmedFreight is {} saved?Trip is {} f&&  // ↳ Ohne Fahrt gibt es keinen zu vergleichenden Ladeschein.
         f.Source==saved.Source&&f.Target==saved.Target&&f.Actor==saved.Actor&&f.Sheet==saved.Sheet&&  // ↳ Niemand darf unterwegs die Strecke oder den zugehörigen Plan austauschen.
         saved.Actor is 0 or 1&&saved.Actor<S.People.Count&&S.People[saved.Actor].Jobs is [var job]&&job==freightOrder&&  // ↳ Auch Zustellort und Art der Übergabe müssen zum Versand passen.
-        f.Loaded==saved.Loaded&&f.Returning==saved.Returning&&f.Lines!=null&&saved.Lines.SequenceEqual(f.Lines):Trip==null;  // ↳ Prüft auch Empfänger, Chargen, Mengen und Einzelpreise.
+        f.Loaded==saved.Loaded&&f.Returning==saved.Returning&&f.Lines!=null&&saved.Lines.SequenceEqual(f.Lines)&&MatchesSeedLines(saved.Lines):Trip==null;  // ↳ Prüft auch Empfänger, Chargen, Mengen und Einzelpreise.
     bool CheckFreightStep(){  // ↳ Bei einer Abweichung ausschließlich mit dem vorher bestätigten Auftrag aufräumen.
         if(FreightIntact)return true;  // ↳ Auf regulären Wegen bleiben Fortschritt und Ansprüche unverändert.
         var old=confirmedFreight;Ledger.Trip=old;  // ↳ Vor jedem Zugriff auf Empfänger oder Lager die ursprüngliche Restladung wieder einsetzen.
@@ -191,7 +202,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             if(sale&&need==0)continue;  // ↳ Nach gedecktem Bedarf nur noch die übrige freie Ware mitzählen.
             int remaining=Math.Min(limit,ready);  // ↳ Die Ladung bleibt durch die gewählte Menge begrenzt.
             if(!sale){  // ↳ Führt den Zweig aus, wenn !sale
-                selected.Add(new(lot.Id,remaining,0,0));limit-=remaining;  // ↳ Ergänzt new(lot.Id,remaining,0,0) in selected
+                selected.Add(new(lot.Id,remaining,0,0){SeedLine=lot.Line});limit-=remaining;  // ↳ Bewahrt die Sorte auch auf dem Weg in die Kühlzelle.  // ↳ Ergänzt new(lot.Id,remaining,0,0) in selected
             }else{  // ↳ Ende von Bedingung !sale
                 int offset=counts.GetValueOrDefault(lot.K);  // ↳ Initialisiert offset mit counts.GetValueOrDefault(lot.K)
                 foreach(int id in left.Keys.OrderByDescending(i=>DoorPremium(i,lot.K)).ThenByDescending(i=>left[i]).ThenBy(i=>i).ToArray()){  // ↳ Verarbeitet jedes id aus left.Keys.OrderByDescending(i=>DoorPremium…
@@ -199,7 +210,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                     while(amount>0&&PriceAtDoor(lot,id,offset,amount)>wallets[id])amount--;  // ↳ Wiederholt den Block, solange amount>0&&PriceAtDoor(lot,id,offset,amount…
                     if(amount<=0)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls amount<=0
                     decimal value=PriceAtDoor(lot,id,offset,amount);  // ↳ Initialisiert value mit PriceAtDoor(lot,id,offset,amount)
-                    selected.Add(new(lot.Id,amount,id,value));  // ↳ Ergänzt new(lot.Id,amount,id,value) in selected
+                    selected.Add(new(lot.Id,amount,id,value){SeedLine=lot.Line});  // ↳ Bindet jedes Angebot an die tatsächlich ausgewählte Ernte.  // ↳ Ergänzt new(lot.Id,amount,id,value) in selected
                     wallets[id]-=value;left[id]-=amount;need-=amount;offset+=amount;limit-=amount;remaining-=amount;  // ↳ Mindert Bedarf, Etat und freie Plätze mit derselben geplanten Menge.
                     if(remaining==0)break;  // ↳ Verlässt den aktuellen Fall oder die Schleife, falls remaining==0
                 }  // ↳ Ende von Schleife über left.Keys.OrderByDescending…

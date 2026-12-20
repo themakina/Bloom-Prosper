@@ -288,7 +288,7 @@ static class ChronicleTests  // ↳ Definiert die Klasse ChronicleTests
             var plan=v.PlanFreight(new(0,Valley.Village,1,Mask:1<<(person-2)));  // ↳ Initialisiert plan mit v.PlanFreight(new(0,Valley.Village,1…
             // Vertrauen aus einer knappen Zeit ist ein eigener Summand neben der Treue aus dem Kundenbuch.
             int premium=(v.Favorite(person,"radish")?18:4)+6+v.TrustBonus(person);  // ↳ Initialisiert premium mit (v.Favorite(person,"radish")?18:4)+6+v…
-            Check(plan.CanStart&&v.DoorPremium(person,"radish")==premium&&plan.Lines.Single()==new ParcelLine(lot,1,person,Euro.Round(v.Game.Price("radish",1,0)*(100+premium)/100m)),"Aufschlag an der Haustür");  // ↳ Prüft „Aufschlag an der Haustür“
+            Check(plan.CanStart&&v.DoorPremium(person,"radish")==premium&&plan.Lines.Single()==new ParcelLine(lot,1,person,Euro.Round(v.Game.Price("radish",1,0)*(100+premium)/100m)){SeedLine=0},"Aufschlag an der Haustür");  // ↳ Prüft „Aufschlag an der Haustür“
             v.F.Bag["radish"][1]--;v.S.Lots.RemoveAt(v.S.Lots.Count-1);v.F.Next--;  // ↳ Verringert v.F.Bag["radish"][1] um eins
         }  // ↳ Ende von Schleife über new[]{plain,choosy}
         // The agreed door price is paid in full, also when the game is loaded on the way.
