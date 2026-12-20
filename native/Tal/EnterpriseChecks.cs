@@ -982,10 +982,14 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(Panel=="ledger"&&Ui.CoverView is {Open:true,Claims:0}&&Ui.HasAction("Police abschließen")&&!V.Insured&&V.CoverBlock()==null,"Hofsuche führt zur Ernteversicherung");  // ↳ Prüft „Hofsuche führt zur Ernteversicherung“
         int policyText=Desk.Text;Desk.Text=120;yield return 0;  // ↳ Zwei Tarife müssen auch bei großer Schrift erreichbar bleiben.
         Ui.AuditPremium();Shot("kasse-versicherung-leer");  // ↳ Vor dem Kauf ist der Hof unverändert.
-        decimal policyCash=V.F.Money;Hit("Mit Spätfrost abschließen");yield return 0;  // ↳ Wählt die neue Police über den Hofkassenreiter.
+        decimal policyCash=V.F.Money;Hit("Mit Spätfrost");yield return 0;  // ↳ Auswahl vor der eigentlichen Zusage.
+        Must(!V.Insured&&V.F.Money==policyCash&&Ui.HasAction("Mit Spätfrost abschließen")&&!Ui.HasAction("Police abschließen"),"Tarifwahl ohne Abschluss");  // ↳ Keine Buchung oder doppelte Schaltfläche.
+        Ui.AuditPremium();Hit("Grunddeckung");yield return 0;  // ↳ Die Entscheidung muss ohne Beitrag umkehrbar sein.
+        Must(!V.Insured&&Ui.HasAction("Police abschließen")&&!Ui.HasAction("Mit Spätfrost abschließen"),"Rückkehr zur Grunddeckung");  // ↳ Der bestätigte Tarif ist eindeutig.
+        Hit("Mit Spätfrost");yield return 0;Hit("Mit Spätfrost abschließen");yield return 0;  // ↳ Wählt die neue Police über den Hofkassenreiter.
         Must(V.Cover is {Running:true,Frost:true,Adjustment:0}&&V.F.Money==policyCash&&!Ui.HasAction("Police abschließen")&&!Ui.HasAction("Mit Spätfrost abschließen"),"Zusatzschutz nur einmal und ohne Anzahlung");  // ↳ Vor der ersten Nacht wird kein Beitrag fällig.
         Ui.AuditPremium();Hit("Police beenden");yield return 0;  // ↳ Kehrt zur freien Wahl zurück.
-        Must(!V.Insured&&Ui.HasAction("Mit Spätfrost abschließen")&&V.F.Money==policyCash,"Keine Belastung bei Kündigung vor der ersten Nacht");  // ↳ Prüft die Rückkehr zur Grunddeckung.
+        Must(!V.Insured&&Ui.HasAction("Mit Spätfrost")&&Ui.HasAction("Police abschließen")&&!Ui.HasAction("Mit Spätfrost abschließen")&&V.F.Money==policyCash,"Keine Belastung bei Kündigung vor der ersten Nacht");  // ↳ Prüft die Rückkehr zur Grunddeckung.
         Desk.Text=policyText;yield return 0;  // ↳ Bewahrt die ursprüngliche Schriftgröße für die übrige Partie.  // ↳ Ruft Ui.AuditPremium auf
         Hit("Schadensbelege");yield return 0;  // ↳ Wechselt vor dem ersten Vertrag zum leeren Belegblick.
         Must(Ui.CoverView is {Open:true,Claims:0}&&!Ui.HasAction("Police abschließen")&&!V.Insured,"Belege schließen keine Police ab");  // ↳ Bestätigt die Trennung von Vertrag und Belegen.
