@@ -440,9 +440,11 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Hint(check.Message,923,677,533,reason==null?Green:Rust,16,20);  // ↳ Macht den sofortigen Verzehr bereits vor dem Klick deutlich.
     }  // ↳ Ende von DandelionButton.
 
-    // Text unter „Bewuchs und Boden“ für einen Obstbaum: Winterruhe und Austrieb aus dem Kern (BP-103.04), dann der
-    // Schnitt. Die Spielprobe liest denselben Text und prüft, dass er über der Schaltfläche Platz findet.
-    internal string TreeNote(Site site)=>(V.Fruit(site.Id) is {} orchard?V.RestNote(orchard)+". ":"")+  // ↳ Ohne Obstbaum nur der Schnitt.
+    // Text unter „Bewuchs und Boden“ für einen Obstbaum: Winterruhe und Austrieb aus dem Kern (BP-103.04), liegendes
+    // Fallobst (BP-034.13), dann der Schnitt. Die Spielprobe liest denselben Text und prüft, dass er über der
+    // Schaltfläche Platz findet.
+    internal string TreeNote(Site site)=>(V.Fruit(site.Id) is {} orchard?V.RestNote(orchard)+". "+  // ↳ Ohne Obstbaum nur der Schnitt.
+        (V.WindfallNote(orchard) is {Length:>0} fallen?fallen+". ":""):"")+  // ↳ Fallobst nur, wenn welches liegt.
         "Der Schnitt verkleinert die Krone und lässt mehr Licht durch. Er ist erst nach der Ernte möglich. Der Baum wächst sechs Tage nach.";  // ↳ Bisheriger Hinweis zum Schnitt.
     void CareButton(string tool,Cell where)  // ↳ Definiert die Aktion CareButton
     {  // ↳ Beginn von CareButton

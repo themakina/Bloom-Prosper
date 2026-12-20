@@ -53,10 +53,11 @@ public partial class Main  // ↳ Ergänzt die Spielprobe um den Austrieb der Ob
         Must(Panel=="nature"&&Ui.HasAction("Naturarbeit prune")&&note.StartsWith(Tree(apple).Rest!.Ended>0?"Ruhe beendet am":"Winterruhe ·",StringComparison.Ordinal)&&note.Contains("Kältestunden"),"Apfel im Standortfenster · "+note);  // ↳ Stand der Ruhe am Baum.
         Must(bloom.StartsWith("Ausgetrieben am "+V.F.Date+". Frühlingstag",StringComparison.Ordinal),"Aprikose im Standortfenster · "+bloom);  // ↳ Austrieb heute.
         // Längster denkbarer Text: fünfstellige Kältesummen, beide Tage aus dem Vorjahr. Nur für die Messung gesetzt.
-        var kept=Tree(apple).Rest;  // ↳ Echter Stand des Apfels.
+        var kept=Tree(apple).Rest;var (ground,rotten)=(Tree(apple).Ground,Tree(apple).Rotten);  // ↳ Echter Stand des Apfels.
         Tree(apple).Rest=new(){Since=V.F.Day-30,Ended=V.F.Day-20,Chill=99_999,Heat=9_999,LastChill=99_999,LastBud=V.F.Day-50};  // ↳ Tage im Winter und im Frühling des Vorjahrs.
-        string longest=Ui.TreeNote(apple);Tree(apple).Rest=kept;  // ↳ Text messen, Stand sofort zurücksetzen.
-        Must(longest.Contains(" in Jahr 1 ·")&&longest.Contains(" in Jahr 1. Der Schnitt"),"Längster Text nennt das Vorjahr · "+longest);  // ↳ Beide Tage mit Jahreszahl.
+        Tree(apple).Ground=Tree(apple).Rotten=99;  // ↳ Zweistelliges Fallobst (BP-034.13).
+        string longest=Ui.TreeNote(apple);Tree(apple).Rest=kept;(Tree(apple).Ground,Tree(apple).Rotten)=(ground,rotten);  // ↳ Text messen, Stand sofort zurücksetzen.
+        Must(longest.Contains(" in Jahr 1 ·")&&longest.Contains(" in Jahr 1. Fallobst: 99 Äpfel, 99 davon faul. Der Schnitt"),"Längster Text nennt das Vorjahr und Fallobst · "+longest);  // ↳ Beide Tage mit Jahreszahl.
         int lines=new[]{Lines(note),Lines(bloom),Lines(longest)}.Max();  // ↳ Längster der drei Texte.
         Must(lines<=5,$"Text passt über die Schaltfläche · {lines} Zeilen");  // ↳ Fünf Zeilen ab y 599 enden vor y 742.
         Ui.OpenNature(apricot);yield return 0;  // ↳ Dasselbe Fenster an der Aprikose.
@@ -79,6 +80,6 @@ public partial class Main  // ↳ Ergänzt die Spielprobe um den Austrieb der Ob
         yield return 0;  // ↳ Bild im Sommer.
         Same("Sommer");  // ↳ Ohne Eintrag.
         Must(LeafoutMap.At(apple)==null&&V.Sprouted(Tree(apple))&&Ui.TreeNote(apple).StartsWith("Ausgetrieben am "+budded+". Frühlingstag",StringComparison.Ordinal),"Sommer nach dem Austrieb");  // ↳ Der Austrieb bleibt bis zum Herbst sichtbar im Text.
-        GD.Print($"OK AUSTRIEB · Schneewinter: Aprikose am {first}. Frühlingstag ausgetrieben, Apfel am {budded}. Frühlingstag · Kronenkarte gleich dem Kern vor und nach dem Laden · Standortfenster mit Kältesumme und Austrieb in höchstens {lines} Zeilen · Sommer ohne Eintrag");  // ↳ Zusammenfassung.
+        GD.Print($"OK AUSTRIEBSKARTE · Schneewinter: Aprikose am {first}. Frühlingstag ausgetrieben, Apfel am {budded}. Frühlingstag · Kronenkarte gleich dem Kern vor und nach dem Laden · Standortfenster mit Kältesumme und Austrieb in höchstens {lines} Zeilen · Sommer ohne Eintrag");  // ↳ Zusammenfassung.
     }  // ↳ Ende von LeafoutChecks
 }  // ↳ Ende von Main

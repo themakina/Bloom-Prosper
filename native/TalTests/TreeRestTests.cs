@@ -125,7 +125,7 @@ public static class TreeRestTests  // ↳ Kernprobe zu Valley.RestNight, Leafout
     static void Winters()  // ↳ Vergleich zweier Winter am gleichen Kalendertag.
     {  // ↳ Beginn von Winters
         Farm one=Plant(),two=Plant();  // ↳ Hof eins mit bewölktem, Hof zwei mit klarem erstem Winter.
-        int length=one.V.F.Options.Length;const int date=5;  // ↳ Verglichen wird am 5. Frühlingstag.
+        int length=one.V.F.Options.Length;  // ↳ Tage je Jahreszeit. Verglichen wird am Morgen, an dem der Apfel nach dem milden Winter austreibt.
         var young=one.V.Fruit(one.Apple)!;  // ↳ Apfelbaum im ersten Frühling.
         Check(one.V.Leafout(young)==null&&one.V.Sprouted(young)&&one.V.RestNote(young).Contains("gezählt ab dem ersten Herbsttag"),"Erster Frühling nach dem Kalender");  // ↳ Ohne Winter gilt der Kalender.
         var lines=new List<string>();var summary=new List<string>();  // ↳ Messwerte und Kurzfassung beider Jahre.

@@ -121,6 +121,8 @@ public sealed class State  // ↳ Definiert die Klasse State
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<Blueprint>? Plans;  // ↳ Legt Plans vom Typ List<Blueprint>? an
     public List<FruitTree> Trees=[];  // ↳ Initialisiert Trees mit []
     public int Fallen;  // ↳ Legt Fallen vom Typ int an
+    // Aufgelesenes, noch nicht gesichtetes Fallobst je Baum (BP-034.13). Ohne Eintrag ist die Kiste leer.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<WindfallBox>? Windfall;  // ↳ Alte Spielstände bleiben gültig.
     public List<Site> Sites=[];  // ↳ Initialisiert Sites mit []
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<SiteMark>? Marks;  // ↳ Optionale persönliche Kennzeichen liegen getrennt von Bauplänen und Sitzwahl.
     public List<Parcel> Land=[];  // ↳ Initialisiert Land mit []
