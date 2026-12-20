@@ -95,11 +95,14 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
             if(brick)wall=new(new[]{"fff0e4","eaebb8","e1d5cc","ffdbb3","e2e0db"}[k]);  // ↳ Setzt wall auf eine neue Instanz mit (new[]{"fff0e4","eaebb8","e1d5cc","ffdbb3"…, falls brick
             for(int i=0;i<4;i++){  // ↳ Wiederholt den Schritt, solange i<4
                 bool wide=i%2==0,gable=wide==brick,front=i==0;  // ↳ Legt wide, gable, front vom Typ bool an
+                bool plaster=small&&finish?.Wall((HouseSide)i)==FacadePart.Putz;  // ↳ Den Putz nur auf der gewählten Wand bis in den Giebel führen.
+                Color? frame=small&&finish!=null?BoardTone(finish.Frame((HouseSide)i)):null;  // ↳ Tür, Läden und Blumenkästen behalten ihren Anstrich.
                 var boards=small&&finish!=null?BoardTone(finish.Sample((HouseSide)i,k)):wall;  // ↳ Färbt nur die Schalung der gewählten Wand einschließlich des Giebels.
                 float a=wide?ex:ez;  // ↳ Initialisiert a mit je nach wide entweder ex oder ez
                 Face(wide?0:i==1?ex:-ex,wide?front?ez:-ez:0,i);  // ↳ Ruft Face auf
                 float y=eave+(gable?rise*(1-a/(small?2.2275f:2.734f))-.023f:.35f);  // ↳ Initialisiert y mit eave+(gable?rise*(1-a/(small?2.2275f:2…
-                if(small){  // ↳ Führt den Zweig aus, wenn small
+                if(plaster)Panel(Coat.Lime,boards,Z,new(-a,.31f,0),new(a,.31f,0),new(a,y,0),new(-a,y,0),.82f);  // ↳ Verputzte Flächen ersetzen die Schalung und ihre Brettkanten vollständig.
+                else if(small){  // ↳ An den übrigen Seiten bleibt die bestehende Maserung sichtbar.
                     int rows=(int)Math.Ceiling((y-.31f)/.167f);  // ↳ Initialisiert rows mit (int)Math.Ceiling((y-.31f)/.167f)
                     float h=(y-.31f)/rows;  // ↳ Initialisiert h mit (y-.31f)/rows
                     for(int row=0;row<rows;row++){  // ↳ Wiederholt den Schritt, solange row<rows
@@ -112,13 +115,13 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
                     }  // ↳ Ende von Zählschleife
                 }else Panel(coat,wall,Z,new(-a,.31f,0),new(a,.31f,0),new(a,y,0),new(-a,y,0),.82f);  // ↳ Ende von Bedingung small
                 if(gable){  // ↳ Führt den Zweig aus, wenn gable
-                    Panel(coat,boards,Z,new(-a,y,0),new(a,y,0),new(0,eave+rise-.02f,0));  // ↳ Der Giebel trägt denselben Ton wie die darunterliegende Schalung.
+                    Panel(plaster?Coat.Lime:coat,boards,Z,new(-a,y,0),new(a,y,0),new(0,eave+rise-.02f,0));  // ↳ Der Giebel trägt denselben Ton wie die darunterliegende Schalung.
                     if(brick){  // ↳ Führt den Zweig aus, wenn brick
                         foreach(int j in new[]{-1,1})Glazing(j*.635f,eave-.27f,.765f,1.226f,2);  // ↳ Verarbeitet jedes j aus new[]{-1,1}
                         Box(0,2.88f,.032f,2*a+.047f,.128f,.131f,new("ded6c9"),Coat.Mineral);  // ↳ Ruft Box auf
                         for(int j=0;j<7;j++)Box((j-3)*.209f,5.08f,.021f,.139f,.175f,.09f,Tone(clay,1.34f),Coat.Lime);  // ↳ Wiederholt den Schritt, solange j<7
                     }else{  // ↳ Ende von Bedingung brick
-                        Glazing(0,eave+.09f,inn?1.06f:.817f,inn?1.18f:.881f,2);  // ↳ Ruft Glazing auf
+                        Glazing(0,eave+.09f,inn?1.06f:.817f,inn?1.18f:.881f,2,trim:frame);  // ↳ Ruft Glazing auf
                     }  // ↳ Ende von Alternativzweig
                 }  // ↳ Ende von Bedingung gable
                 if(inn){  // ↳ Führt den Zweig aus, wenn inn
@@ -146,7 +149,7 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
                         foreach(float m in new[]{-1f,1f}){  // ↳ Verarbeitet jedes m aus new[]{-1f,1f}
                             float x=at*m;  // ↳ Initialisiert x mit at*m
                             if(small){  // ↳ Führt den Zweig aus, wenn small
-                                Glazing(x,.924f,1.085f,1.262f,2);  // ↳ Ruft Glazing auf
+                                Glazing(x,.924f,1.085f,1.262f,2,trim:frame);  // ↳ Ruft Glazing auf
                                 Box(x,1.845f,.14f,1.089f,.036f,.056f,chalk,Coat.Joinery);  // ↳ Ruft Box auf
                                 Box(x,1.559f,.14f,.041f,1.292f,.051f,chalk,Coat.Joinery);  // ↳ Ruft Box auf
                                 foreach(int side in new[]{-1,1})  // ↳ Verarbeitet jedes side aus new[]{-1,1}
@@ -167,14 +170,14 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
                             }  // ↳ Ende von Bedingung small||brick
                         }  // ↳ Ende von Schleife über new[]{-1f,1f}
                     }else if(!wide&&small){  // ↳ Ende von Bedingung front
-                        Glazing(0,.911f,1.062f,1.285f,2);  // ↳ Ruft Glazing auf
+                        Glazing(0,.911f,1.062f,1.285f,2,trim:frame);  // ↳ Ruft Glazing auf
                         foreach(int side in new[]{-1,1}){  // ↳ Verarbeitet jedes side aus new[]{-1,1}
                             Box(side*.847f,1.55f,.054f,.49f,1.363f,.08f,accent);  // ↳ Ruft Box auf
                             for(int l=0;l<14;l++)Box(side*.847f,.971f+l*.088f,.101f,.408f,.062f,.034f,Vary(accent));  // ↳ Wiederholt den Schritt, solange l<14
                         }  // ↳ Ende von Schleife über new[]{-1,1}
                     }else if(i==2){  // ↳ Ende von Bedingung !wide&&small
-                        Glazing(-.302f*a,.812f,1.741f,1.406f,2);  // ↳ Ruft Glazing auf
-                        Glazing(.59f*a,1.371f,.679f,.821f,1);  // ↳ Ruft Glazing auf
+                        Glazing(-.302f*a,.812f,1.741f,1.406f,2,trim:frame);  // ↳ Ruft Glazing auf
+                        Glazing(.59f*a,1.371f,.679f,.821f,1,trim:frame);  // ↳ Ruft Glazing auf
                         if(!small)CottageBench(0,1);  // ↳ Ruft CottageBench auf, falls !small
                     }else{  // ↳ Ende von Bedingung i==2
                         Glazing(-a*.404f,brick?1.107f:.866f,1.221f,brick?1.192f:1.427f,2);  // ↳ Ruft Glazing auf

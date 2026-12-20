@@ -7,6 +7,28 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 // the one watering can to exactly one wage, and through saving and loading in mid-shift.
 public partial class Main  // ↳ Definiert die Klasse Main
 {  // ↳ Beginn von Main
+    IEnumerable<int> CareDayChecks(){  // ↳ Der Dienstplan bleibt auch ohne aktuellen eigenen Pflegeweg erreichbar.
+        LoadWorld(Valley.Create(263));Open("options");yield return 0;  // ↳ Hof ohne laufende Arbeit.
+        Hit("Bloom Intelligence");yield return 0;Hit("Tagesplanung");yield return 0;  // ↳ Regulärer Einstieg.
+        Hit("Pflegewege vergleichen");yield return 0;Hit("Pflegedienste");yield return 0;  // ↳ Kein Modell oder Beet vorausgesetzt.
+        Hit("Zu den Bewerbungen");yield return 0;  // ↳ Ohne Personal den richtigen Einstieg anbieten.
+        Must(Panel=="staff"&&Ui.StaffView.Tab==2,"Bewerbungen aus der Pflegeplanung");  // ↳ Keine Einstellung beim Wechsel.
+        Open("");V.F.Money=500;  // ↳ Genügend Geld für das volle Team.
+        Must(V.Engage("enno",Contract.Aushilfe).Ok&&V.Engage("tomke",Contract.Teilzeit,14,480).Ok&&V.Engage("selma",Contract.Vollzeit).Ok,"Team für Pflegevorschau");  // ↳ Alle drei Zeilen nutzen.
+        var worker=V.Employee("tomke")!;  // ↳ Die mittlere Person bearbeiten.
+        Must(V.SetDuties(worker.Key,0,false).Ok,"Manuelle Ausgangslage");  // ↳ Keine Aufgaben für den Test vorwegnehmen.
+        Open("options");yield return 0;Hit("Bloom Intelligence");yield return 0;Hit("Tagesplanung");yield return 0;  // ↳ Zweiter Aufruf mit Beschäftigten.
+        Hit("Pflegewege vergleichen");yield return 0;  // ↳ Tagesvorschlag vor dem Ansichtswechsel.
+        byte[] before=ValleyStore.Encode(V);  // ↳ Die Anzeige selbst darf nichts buchen.
+        Hit("Pflegedienste");yield return 0;Ui.AuditPremium();  // ↳ Alle drei Personen müssen erreichbar sein.
+        Must(V.Crew.All(w=>Ui.HasAction("Pflegedienst "+w.Key))&&!Ui.HasAction("Pflegeweg starten")&&before.SequenceEqual(ValleyStore.Encode(V)),"Pflegevorschau ohne Buchung");  // ↳ Keine verdeckte Bestätigung.
+        Hit("Pflegedienst tomke");yield return 0;  // ↳ Direkt zur richtigen Zuständigkeit.
+        Must(Panel=="staff"&&Ui.StaffView is {Tab:0,Person:"tomke"}&&Ui.HasAction("Selbstständig"),"Tomkes Aufgaben");  // ↳ Nicht die erste Person wählen.
+        Hit("Selbstständig");yield return 0;Hit("Aufgabe water");yield return 0;Hit("Aufgabe weed");yield return 0;  // ↳ Reguläre Aufgabenwahl.
+        Must(Enumerable.Range(2,3).All(day=>V.PlannedCare(worker,day) is {Water:true,Weed:true})&&V.F.Money==500&&V.Payroll.Count==0,"Drei aktive Dienste ohne Vorabzahlung");  // ↳ Keine Bestellung oder vorzeitige Lohnbuchung.
+        Open("");yield return 0;  // ↳ Zum Hof zurück.
+        GD.Print("OK PFLEGEKALENDER · Bewerbungen, drei Personen, direkte Zuständigkeit, Gießen und Jäten für drei Dienste ohne Vorauszahlung");  // ↳ Eigener Bediennachweis.
+    }  // ↳ Ende der Kalenderprobe.
     IEnumerable<int> StaffChecks(){  // ↳ Definiert StaffChecks mit Rückgabetyp IEnumerable<int>
         phase="Personal";  // ↳ Setzt phase auf "Personal"
         var primary=Store;int slot=Slot;Store=new(System.IO.Path.Combine(QaDir,"personal"));  // ↳ Initialisiert primary mit Store
@@ -437,6 +459,49 @@ public partial class Main  // ↳ Definiert die Klasse Main
         }  // ↳ Ende von Schleife über beds
         foreach(int i in (int[])[0,2])V.F.Tiles[i].Weed=true;  // ↳ Verarbeitet jedes i aus (int[])[0,2]
         Must(Act(V.Engage("tomke",Contract.Aushilfe)),"Team für den Vorrang");  // ↳ Prüft „Team für den Vorrang“
+        byte[] plainRanks=ValleyStore.Encode(V);  // ↳ Die bisherige Vorrangprobe später ohne Zonen fortsetzen.
+        Must(V.Group(V.F.Tiles.Select(t=>t.Id)).Ok,"Alle vier Beete als Zone");  // ↳ Eine große Zone überlappt die folgenden vier Einzelgruppen.
+        foreach(var bed in V.F.Tiles)Must(V.Group([bed.Id]).Ok,"Einzelzone anlegen");  // ↳ Die letzte Einzelgruppe liegt auf Seite zwei.
+        int lastBed=V.F.Tiles[^1].Id;decimal unspent=V.F.Money;  // ↳ Erst der Schichtbeginn darf Geld kosten.
+        Ui.OpenStaff(4);yield return 0;Hit("Vorrang Zonen");yield return 0;  // ↳ Den regulären Weg über das Personalfenster wählen.
+        Hit("Vorrang Zone 1 Freie Kapazität");yield return 0;Ui.AuditPremium();  // ↳ Erst alle Arbeiten nach hinten stellen.
+        Hit("Personal weiter");yield return 0;Hit("Vorrang Zone 5 Sehr hoch");yield return 0;Ui.AuditPremium();  // ↳ Eine einzelne Gruppe soll trotz Überlappung vorgehen.
+        Hit("Vorrang Zone 5 Wie Hof");yield return 0;  // ↳ Beim Zurücksetzen bleibt die große Zone bestehen.
+        Must(V.TaskRank("water",lastBed)==(6,"Zone 1"),"Zweite Zone gibt den Vorrang zurück");  // ↳ Die aufgehobene Stufe darf keine weitere Wirkung haben.
+        Hit("Vorrang Zone 5 Sehr hoch");yield return 0;Hit("Personal zurück");yield return 0;  // ↳ Nach erneutem Vorziehen die erste Seite wieder aufsuchen.
+        Tab("Aufgaben",1);yield return 0;Ui.AuditPremium();  // ↳ Die Aufgabenliste muss denselben Vorrang anzeigen.
+        Must(V.OpenStaffTasks()[0] is {Tool:"water",Rank:2,Why:"Zone 5"} z&&z.Site==lastBed&&Ui.HasAction($"Selbst water {lastBed}")&&V.F.Money==unspent,"Höchste Zonenstufe ohne Buchung");  // ↳ Die Wahl allein beschäftigt niemanden.
+        Open("");LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Beide Stufen werden aus dem Spielstand gelesen.
+        Must(V.BookShift("tomke",V.F.Day,480,360).Ok,"Dienst für die Zonenauswahl");  // ↳ Eine echte, bisher freie Person übernimmt die Arbeit.
+        Until(()=>V.Employee("tomke")!.Body.Jobs.Any(j=>j.Tool!="fill"),"Dienstbeginn mit Zonenauswahl");  // ↳ Einen eventuellen Brunnenweg zulassen.
+        Must(V.Employee("tomke")!.Body.Jobs.First(j=>j.Tool!="fill") is {Tool:"water"} target&&target.Id==lastBed,"Zone 5 zuerst nach Laden");  // ↳ Die Auftragswahl mit der Anzeige abgleichen.
+        GD.Print("OK ZONENRANG 3D · fünf Zonen, zwei Seiten, Rücknahme, Laden und erste Gießarbeit der Schicht");  // ↳ Die vollständige Bedienprobe ausweisen.
+        LoadWorld(ValleyStore.Decode(plainRanks));yield return 0;  // ↳ Den unveränderten Ausgangspunkt für die folgenden Proben wiederherstellen.
+        Ui.OpenStaff(4);yield return 0;Hit("Vorrang Fristen");yield return 0;  // ↳ Die Frist für dasselbe Beet diesmal ohne Zone einstellen.
+        Hit($"Frist water {lastBed} 60");yield return 0;Ui.AuditPremium();  // ↳ Die letzte Stunde gibt der Gießarbeit Vorrang vor gleichzeitiger Pflege.
+        Must(V.TaskRank("water",lastBed).Rank==2&&V.F.Money==unspent,"Fristwahl zahlt keinen Lohn");  // ↳ Die Anhebung muss auch ohne Schicht sichtbar sein.
+        Hit($"Frist water {lastBed} 0");yield return 0;Must(V.S.Staff!.Deadlines==null,"Frist zurückgenommen");  // ↳ Eine Änderung ohne Ausführung hinterlässt keine Reservierung.
+        Hit($"Frist water {lastBed} 30");yield return 0;Open("");  // ↳ Die neue Frist ausdrücklich bestätigen.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Der gleiche Zeitpunkt gilt auch nach dem Laden.
+        Must(V.BookShift("tomke",V.F.Day,480,360).Ok,"Dienst mit Frist");  // ↳ Die früheste offene Arbeit vom Personal übernehmen lassen.
+        Until(()=>V.Employee("tomke")!.Body.Jobs.Any(j=>j.Tool!="fill"),"Beginn der Gießarbeit mit Frist");  // ↳ Einen etwaigen Brunnenweg zulassen.
+        Must(V.Employee("tomke")!.Body.Jobs.First(j=>j.Tool!="fill").Id==lastBed,"Wunschzeit beeinflusst Vergabe");  // ↳ Das fernere Beet wird tatsächlich bevorzugt.
+        Until(()=>V.S.Staff!.Deadlines==null,"Frist mit erster Arbeit erfüllt");  // ↳ Nur die erledigte Arbeit verliert ihre Frist.
+        Must(V.Game.Wet(V.F.Find(lastBed)!)&&V.Payroll.Count==1,"Frist einmal ohne Zusatzlohn erfüllt");  // ↳ Die Pflicht zum Wasserholen bleibt bestehen.
+        GD.Print("OK ARBEITSFRIST 3D · zurückgenommen, nach Laden zuerst gegossen und einmal bezahlt");  // ↳ Die sichtbare Reihenfolge und die echte Erledigung belegen.
+        LoadWorld(ValleyStore.Decode(plainRanks));yield return 0;  // ↳ Die Vergleichsschicht beginnt ohne Frist und ohne Zonen.
+        foreach(var t in V.F.Tiles)if(t.Id!=lastBed)t.Age=t.Definition.Days;else t.Soil.Moisture=3;  // ↳ Die freie Ernte konkurriert mit einem einzigen trockenen Beet.
+        Ui.OpenStaff(4);yield return 0;Hit("Vorrang Fristen");yield return 0;  // ↳ Die zusätzliche Gewichtung beginnt immer ausgeschaltet.
+        Must(!V.EveningPriority&&V.OpenStaffTasks().First().Tool=="harvest","Vor der Wahl reguläre Ernte");  // ↳ Kein pauschaler Vorrang für die Gießarbeit.
+        Hit("Abendvorrang");yield return 0;Ui.AuditPremium();  // ↳ Die Auswahl steht neben dem Blättern unter den Fristen.
+        Must(V.OpenStaffTasks().First() is {Tool:"water",Why:"zu trocken"}&&V.F.Money==unspent,"Gießen auf Hoch ohne Auftrag");  // ↳ Die Rangliste reagiert ohne Lohn oder vorzeitige Buchung.
+        Hit("Abendvorrang");yield return 0;Must(!V.EveningPriority&&V.OpenStaffTasks().First().Tool=="harvest","Abendvorrang aus");  // ↳ Die frühere Vergabe bleibt wählbar.
+        Hit("Abendvorrang");yield return 0;Open("");LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Die Wahl gilt auch nach dem Laden.
+        Must(V.EveningPriority&&V.BookShift("tomke",V.F.Day,480,360).Ok,"Schicht nach dem Laden");  // ↳ Erst die tatsächliche Schicht löst die Zahlung aus.
+        Until(()=>V.Employee("tomke")!.Body.Jobs.Any(j=>j.Tool!="fill"),"Arbeitsbeginn mit Abendvorrang");  // ↳ Eine nötige Füllung der Gießkanne nicht mit der ersten Tätigkeit verwechseln.
+        Must(V.Employee("tomke")!.Body.Jobs.Any(j=>j.Tool=="water"&&j.Id==lastBed)&&V.Payroll.Count==1,"Gießen vor der Ernte");  // ↳ Die echte Vergabe muss den angezeigten Vorschlag einlösen.
+        GD.Print("OK ABENDVORRANG 3D · ein, aus und nach Laden die trockene Kultur vor der Ernte, ein Schichtlohn");  // ↳ Den Weg über das Personalfenster belegen.
+        LoadWorld(ValleyStore.Decode(plainRanks));yield return 0;  // ↳ Die alte Probe zu Hof- und Personenwahl unverändert ausführen.
         Ui.OpenStaff(4);yield return 0;  // ↳ Ruft Ui.OpenStaff mit 4 auf
         Must(Ui.StaffView.Tab==4&&Ui.HasAction("Vorrang Jäten und Kompost Sehr hoch"),"Abschnitt Vorrang");  // ↳ Prüft „Abschnitt Vorrang“
         Hit("Vorrang Jäten und Kompost Sehr hoch");yield return 0;  // ↳ Löst „Vorrang Jäten und Kompost Sehr hoch“ im Test aus
@@ -468,6 +533,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
             controls,", ",ownControls," und ",listControls," Bedienflächen ohne Überlagerung");  // ↳ Übergibt controls
         // The camera probe follows without a frame of its own. Leave no window behind.
         Open("");yield return 0;  // ↳ Ruft Open mit "" auf
+        foreach(int frame in CareDayChecks())yield return frame;  // ↳ Personal aus der mehrtägigen Pflegeansicht einrichten.
         Store=primary;Slot=slot;  // ↳ Setzt Store auf primary
     }  // ↳ Ende von StaffChecks
 }  // ↳ Ende von Main

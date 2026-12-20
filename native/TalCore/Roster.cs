@@ -2,6 +2,7 @@ using Bloom;  // ↳ Importiert Bloom
 using static Bloom.Result;  // ↳ Importiert Bloom.Result
 namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
+public readonly record struct CareShift(ShiftPlan? Plan,bool Water,bool Weed);  // ↳ Zeigt Zuständigkeiten ohne Vormerkung für Beet, Werkzeug oder Wasser.
 public sealed record ShiftPlan(int Start,int Minutes,string Kind);  // ↳ Definiert den Datensatz ShiftPlan
 // Someone on call who stands in for a missed shift, booked like any shift on call. Why is Krank, Urlaub or Fortbildung.
 public sealed record CoverPlan(string Key,string Name,int Day,int Start,int Minutes,decimal Cost,string Why);  // ↳ Definiert den Datensatz CoverPlan
@@ -18,6 +19,12 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(day<=w.Since||(w.Days>>Weekday(day)&1)==0||w.Study is {} c&&day<=c.Until)return null;  // ↳ Liefert null, falls day<=w.Since||(w.Days>>Weekday(day)&1)=…
         return new(w.Start,ShiftMinutes(w.Kind),day<=w.Sick?"Krank":w.Off?.Contains(day)==true?"Urlaub":"Schicht");  // ↳ Liefert eine neue Instanz mit (w.Start,ShiftMinutes(w.Kind),day<=w…
     }  // ↳ Ende von PlannedShift
+    public CareShift PlannedCare(Worker w,int day){  // ↳ Ermittelt den voraussichtlichen Pflegedienst aus dem echten Dienstplan.
+        if(day<=F.Day||day>F.Day+3||Employee(w.Key)!=w)return default;  // ↳ Vorschau nur für das aktuelle Team und die drei folgenden Tage.
+        var plan=PlannedShift(w,day)??MissedShift(w,day);  // ↳ Auch Fortbildung und bezahlte Ausfälle werden sichtbar.
+        bool active=w.Auto&&plan is {Kind:"Schicht"};  // ↳ Keine selbstständige Pflege an freien Tagen oder bei manueller Zuteilung.
+        return new(plan,active&&Duty(w,"water")&&MorningSettings.Water!=CareWater.Aus,active&&Duty(w,"weed"));  // ↳ Wie im Dienst zählt beim Jäten die persönliche Aufgabe, beim Gießen auch die Morgenregel.
+    }  // ↳ Ende der Pflegevorschau.
     // A contract shift the person misses: sick, on leave or at a course.
     public ShiftPlan? MissedShift(Worker w,int day){  // ↳ Definiert MissedShift mit Rückgabetyp ShiftPlan?
         if(w.Left||w.Kind==Contract.Aushilfe||day<=w.Since||(w.Days>>Weekday(day)&1)==0)return null;  // ↳ Liefert null, falls w.Left||w.Kind==Contract.Aushilfe||day<…
@@ -174,6 +181,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     // Runs before the day closes. Nobody works across the night.
     void StaffNight(){  // ↳ Definiert die Aktion StaffNight
         if(S.Staff is not {} book)return;  // ↳ Beendet den Aufruf, falls S.Staff is not {} book
+        book.Deadlines=null;  // ↳ Die Tagesfristen dürfen nicht auf neu anfallende Aufgaben des Folgetags übergehen.
         int day=F.Day,next=day+1;  // ↳ Legt day, next vom Typ int an
         bool wet=F.Weather is "rain" or "snow";  // ↳ Initialisiert wet mit F.Weather is "rain" or "snow"
         foreach(var w in book.Crew){  // ↳ Verarbeitet jedes w aus book.Crew

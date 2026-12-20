@@ -52,10 +52,10 @@ public partial class Main  // ↳ Definiert die Klasse Main
         tableReturn=(table,stamp,result);return result;  // ↳ Beim Klick prüft der Kern unabhängig davon noch einmal.
     }  // ↳ Ende der Vorschau für die Rückkehr.
     internal void BeginGardenMove(Site table,int number){  // ↳ Startet die bekannte freie Bauvorschau für einen vorhandenen Stuhl.
-        if(Panel!="info"||TerracePart!=number||number is not (ChairFinish.Parasol or 1 or 2)||!ReferenceEquals(Target,table)||table is not {Kind:"terrace",Owner:0})return;  // ↳ Auch der Schirm kann nur von der aktiven Einzelkarte seiner eigenen Terrasse aus versetzt werden.
+        if(Panel!="info"||TerracePart!=number||!ChairFinish.Piece(number)||!ReferenceEquals(Target,table)||table is not {Kind:"terrace",Owner:0})return;  // ↳ Auch der Schirm kann nur von der aktiven Einzelkarte seiner eigenen Terrasse aus versetzt werden.
         var actual=V.FurnitureLocation(table,number);  // ↳ Beim erneuten Versetzen beginnt der Griff auf dem aktuellen Standort.
         string previous=Plan;SwitchTool("build");  // ↳ Schließt die Karte und verwirft einen vorherigen Bearbeitungszustand.
-        GardenMove=(table,number,previous);Plan=number==ChairFinish.Parasol?"parasol":"chair";Pivot=new FinePoint(50,50);  // ↳ Für den Schirm gilt der Mastmittelpunkt, für den Stuhl die Sitzmitte.
+        GardenMove=(table,number,previous);Plan=ChairFinish.Kind(number);Pivot=new FinePoint(50,50);  // ↳ Für den Schirm gilt der Mastmittelpunkt, für den Stuhl die Sitzmitte.
         if(actual.Kind==Plan){Anchor=actual.At;Pivot=actual.Pivot;PlanTurn=actual.Dir;Fine=actual.Skew;}  // ↳ Am freien Standort beginnen Stuhl und Schirm mit ihrem bisherigen Winkel und Mittelpunkt.
         SitePreviewPending=false;NoteTime=0;RefreshSite();  // ↳ Bis zum Klick auf die Wiese bleibt der Platz am Tisch unverändert.
     }  // ↳ Ende der kostenlosen Vorschau.
@@ -66,10 +66,10 @@ public partial class Main  // ↳ Definiert die Klasse Main
     }  // ↳ Ende des Rückwegs.
     internal int TerracePart=-1;  // ↳ Die Hofansicht merkt nur die gerade geöffnete Einzelkarte.
     internal void InspectPiece(int id,int part,bool focus){  // ↳ Eine echte Sitzgelegenheit oder den Schirm derselben Terrasse öffnen.
-        if(part is <0 or >2||V.By(id) is not {Owner:0,Kind:"terrace"} site){  // ↳ Bei einem alten Treffer niemals auf ein anderes Objekt ausweichen.
-            Tell("Wähle einen Stuhl oder Schirm auf deiner Terrasse.");return;  // ↳ Die vorhandene Auswahl bleibt unangetastet.
+        if(!ChairFinish.Piece(part)||V.By(id) is not {Owner:0,Kind:"terrace"} site){  // ↳ Bei einem alten Treffer niemals auf ein anderes Objekt ausweichen.
+            Tell("Wähle ein Möbelstück deiner Terrasse.");return;  // ↳ Die vorhandene Auswahl bleibt unangetastet.
         }  // ↳ Ende der Zielprüfung.
-        if(Ui.CarryChairSample(site,part)&&(site.ChairColours.Garden(1)!=null||site.ChairColours.Garden(2)!=null))focus=true;  // ↳ Nach dem Schließen der Ursprungsvorschau bleibt der angeklickte entfernte Sitz im Bild.
+        if(Ui.CarryChairSample(site,part)&&(Target!=site||part>=ChairFinish.Table||site.ChairColours.Garden(1)!=null||site.ChairColours.Garden(2)!=null))focus=true;  // ↳ Nach dem Schließen der Ursprungsvorschau bleibt der angeklickte entfernte Sitz im Bild.
         Inspect(id,false);TerracePart=part;  // ↳ Erst nach dem Öffnen das einzelne Möbelstück auswählen.
         if(!focus)return;  // ↳ Ein einfacher Klick lässt die Kamera stehen.
         var centre=WorldView.PieceCentre(V.FurnitureLocation(site,part),part);  // ↳ Die Kamera folgt dem tatsächlichen Möbel, auch wenn die anderen Teile längst im Garten stehen.
@@ -77,7 +77,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
     }  // ↳ Ende der gezielten Möbelauswahl.
     internal void Inspect(int id,bool focus){  // ↳ Definiert die Aktion Inspect
         if(V.By(id) is not {} b){Tell("Dieses Objekt ist nicht mehr vorhanden.");return;}  // ↳ Führt den Zweig aus, wenn V.By(id) is not {} b
-        if(b.Kind is "chair" or "parasol"){  // ↳ Die freie Objektkennung führt zu ihrem Teil am ursprünglichen Tisch.
+        if(ChairFinish.Linked(b.Kind)){  // ↳ Die freie Objektkennung führt zu ihrem Teil am ursprünglichen Tisch.
             if(V.FurnitureOwner(id) is {} seat)InspectPiece(seat.Table.Id,seat.Number,focus);  // ↳ Farbe, Kennzeichen und Pausenplatz gehören weiter zum selben Teil.
             else Tell("Wähle das Möbel erneut.");  // ↳ Bei fehlender Zuordnung keine fremde Einzelkarte öffnen.
             return;  // ↳ Die allgemeine Gebäudekarte bleibt geschlossen.
@@ -199,7 +199,34 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             blocked:(F.Money>=Valley.ServiceFee)?null:$"Es fehlen {Bloom.Euro.Show(Valley.ServiceFee-F.Money)}. Prüfe die Hofkasse.");  // ↳ Übergibt (F.Money>=Valley.ServiceFee)?null:$"Es…
         else Button(Left,680,177,42,"Zum Gerät",()=>App.Inspect(pump.Id,true));  // ↳ Führt den Alternativzweig aus
     }  // ↳ Ende von StationPanel
+    int jobPage;  // ↳ Die Seite gilt nur bis zum nächsten Fensterwechsel.
+    bool jobOverview;  // ↳ In der Liste jederzeit zur bisherigen Auftragssteuerung.
+    void DetailedWork(){  // ↳ Nur aktive Aufträge auflisten, ohne ihre Reihenfolge zu verändern.
+        var people=new List<(Agent Body,string Key)>{(V.Player,""),(V.Helper,"")};  // ↳ Die persönliche und die einfache Hilfsschlange zuerst berücksichtigen.
+        foreach(var w in V.Crew.Where(w=>w.OnDuty))people.Add((w.Body,w.Key));  // ↳ Für das Personal die richtige Personenkarte verknüpfen.
+        int count=people.Sum(p=>p.Body.Jobs.Count);  // ↳ Auch nach einem Abbruch die Zahl frisch ermitteln.
+        jobPage=Math.Min(jobPage,Math.Max(0,(count-1)/3));  // ↳ Leere letzte Seiten vermeiden.
+        Side($"Organisation   ·   {count} Aufträge","Arbeitsliste",581);  // ↳ Aufträge pro Person in Ausführungsfolge zeigen.
+        if(count==0)Hint("Keine Arbeit eingeplant. Öffne den Arbeitsplan für die nächste Runde oder prüfe deine Meldungen.",Left,300,Span,Fade);  // ↳ Auch im Leerlauf einen nächsten Schritt anbieten.
+        int row=-3*jobPage;  // ↳ Nur drei Aufträge pro Seite zeichnen.
+        foreach(var (a,key) in people)for(int i=0;i<a.Jobs.Count;i++){  // ↳ Schritte je Person ab eins nummerieren.
+            int slot=row++;if(slot is <0 or >=3)continue;  // ↳ Nur sichtbare Ziele erhalten Eingaben.
+            var j=a.Jobs[i];int y=226+slot*123;  // ↳ Das Ziel gehört genau zu diesem Listeneintrag.
+            string state=i>0?"wartet":a.Next!=null?"auf dem Weg":a.Work>0?"in Arbeit":"vorbereitet";  // ↳ Wartende Schritte sind noch nicht begonnen.
+            string title=key!=""||j.Tool=="sow"?V.StaffJobTitle(j):Valley.Label(j.Tool);  // ↳ Saat und Personalaufträge tragen ihre fachliche Bezeichnung.
+            Box(Left,y,Span,115,Pine,13);  // ↳ Die zwei Aktionen gehören zu derselben Person.
+            T($"{a.Name}   ·   {i+1}/{a.Jobs.Count}   ·   {state}",Left+12,y+19,Span-24,16,Milk);  // ↳ Den Fortschritt unabhängig von anderen Schlangen zeigen.
+            T(title,Left+12,y+45,Span-24,16,Ochre);  // ↳ Den gesamten Auftrag im Hinweis wiederholen.
+            Button(Left+10,y+65,157,39,$"{j.Goal.X} / {j.Goal.Z} m",()=>{App.Open("");View.Focus(new(j.Goal.X+.5f,0,j.Goal.Z+.5f),20);},dark:true,size:16,control:"Arbeitsziel "+slot,advice:title+" · Ziel auf dem Hof zeigen");  // ↳ Der Blick zum Wegziel gibt keinen neuen Auftrag.
+            if(key!="")Button(Left+178,y+65,158,39,"Personal",()=>OpenStaff(1,key),dark:true,size:16);  // ↳ Zuständigkeit und Freigabe beim Personal klären.
+            else Button(Left+178,y+65,158,39,"Zur Person",()=>{App.Open("");View.CloseUp(a);},dark:true,size:16);  // ↳ Den tatsächlichen Standort prüfen.
+        }  // ↳ Ende der sichtbaren Liste.
+        Pager(count,jobPage,3,n=>jobPage=n,600);  // ↳ Alle weiteren Aufträge bleiben erreichbar.
+        Button(Left,649,166,41,"Arbeitsplan",()=>jobOverview=true,true,size:16);  // ↳ Abbruch und Folgeplanung bleiben im bewährten Ablauf.
+        Button(Left+175,649,172,41,"Meldungen",()=>App.Open("inbox"),size:16);  // ↳ Bei einer Sperre zur gespeicherten Begründung wechseln.
+    }  // ↳ Ende der ausführlichen Arbeitsliste.
     void WorkPlan(){  // ↳ Definiert die Aktion WorkPlan
+        if(StylePrefs.DetailedJobs&&!jobOverview){DetailedWork();return;}  // ↳ Die kompakte Bedienung bleibt über Arbeitsplan zugänglich.
         Side("Organisation","Arbeitsplan",HasContinuation?633:580);  // ↳ Ruft Side auf
         if(HasContinuation)  // ↳ Bietet „Heute fortsetzen“ als Aktion an, falls HasContinuation
             Button(Left,689,Span,40,"Heute fortsetzen",ContinueToday,enabled:V.CanPlanMorning,size:17,control:"Heute fortsetzen",  // ↳ Bietet „Heute fortsetzen“ als Aktion an
@@ -247,7 +274,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 advice:"Prüfe Gießen, Jäten, Kompost und Ernte für alle Beete. Es wird noch nichts verbraucht.");  // ↳ Übergibt "Prüfe Gießen, Jäten, Kompost und Ernte…
             Button(Left+175,590,172,42,"Beete gruppieren",()=>App.Open("zones"),size:16,control:"Beete gemeinsam planen");  // ↳ Bietet „Beete gruppieren“ als Aktion an
         }  // ↳ Ende von Alternativzweig
-        Button(Left,642,Span,36,$"Hofbuch   ·   heute {Cash(F.Log.Gain-F.Log.Cost)}",()=>App.Open("ledger"));  // ↳ Ruft Button auf
+        if(StylePrefs.DetailedJobs){  // ↳ Auch die gekürzte Ansicht bietet einen direkten Rückweg.
+            Button(Left,642,166,36,"Arbeitsliste",()=>jobOverview=false,size:16);  // ↳ Die zuletzt betrachtete Seite wieder anzeigen.
+            Button(Left+175,642,172,36,"Hofbuch",()=>App.Open("ledger"),size:16);  // ↳ Die Abrechnung bleibt erreichbar.
+        }else Button(Left,642,Span,36,$"Hofbuch   ·   heute {Cash(F.Log.Gain-F.Log.Cost)}",()=>App.Open("ledger"));  // ↳ Ruft Button auf
     }  // ↳ Ende von WorkPlan
     static bool Match(string hay,string query)=>query.Split(' ',StringSplitOptions.RemoveEmptyEntries).All(t=>hay.Contains(t,StringComparison.OrdinalIgnoreCase));  // ↳ Match liefert query.Split(' ',StringSplitOptions…
     void Supply(){  // ↳ Definiert die Aktion Supply

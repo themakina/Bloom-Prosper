@@ -107,6 +107,7 @@ public sealed class GardenRun  // ↳ Definiert die Klasse GardenRun
             minutes+=t*Valley.ClockRate;load=0;tour++;  // ↳ Ergänzt minutes um t*Valley.ClockRate
             return true;  // ↳ Liefert true
         }  // ↳ Ende von Drop
+        Dictionary<string,int>? uses=farm.UpkeepRule?[]:null;  // ↳ Nur für die freiwillige Wartung die Einsätze der geplanten Arbeitsfolge mitzählen.
         for(int i=0;i<draft.Count;i++){  // ↳ Wiederholt den Schritt, solange i<draft.Count
             List<Cell> path=[];  // ↳ Initialisiert path mit []
             double elapsed=0,metres=0;  // ↳ Legt elapsed, metres vom Typ double an
@@ -177,8 +178,9 @@ public sealed class GardenRun  // ↳ Definiert die Klasse GardenRun
             // curves as Advance evaluated halfway through the remaining work.
             double work=Valley.Length(job)-(i==0?stamp.work:0);  // ↳ Initialisiert work mit Valley.Length(job)-(i==0?stamp.work:0)
             var body=farm.S.Body.After(minutes+elapsed*Valley.ClockRate,false);  // ↳ Initialisiert body mit farm.S.Body.After(minutes+elapsed*Valley…
-            double half=work*.5*Valley.ClockRate/farm.PersonalRate(job,body);  // ↳ Initialisiert half mit work*.5*Valley.ClockRate/farm.PersonalRate…
-            elapsed+=work/farm.PersonalRate(job,body.After(half,false));  // ↳ Ergänzt elapsed um work/farm.PersonalRate(job…
+            int prior=uses?.GetValueOrDefault(job.Tool)??0;  // ↳ Geplante frühere Aufträge berücksichtigen, ohne ein Gerät zu verändern.
+            double half=work*.5*Valley.ClockRate/farm.PersonalRate(job,body,prior);  // ↳ Bei der letzten Nutzung gilt der Bonus noch.
+            elapsed+=work/farm.PersonalRate(job,body.After(half,false),prior);  // ↳ Ergänzt elapsed um work/farm.PersonalRate(job…
             // Extra journeys stay attached to the same editable order.
             while(job.Tool=="water"&&need>give&&well>0){  // ↳ Wiederholt den Block, solange job.Tool=="water"&&need>give&&well>0
                 if(!Visit(farm.Well.Door)||!Visit(job.Goal))return null;  // ↳ Liefert null, falls !Visit(farm.Well.Door)||!Visit(job.Goal)
@@ -186,8 +188,9 @@ public sealed class GardenRun  // ↳ Definiert die Klasse GardenRun
                 refills++;draw+=refill;well-=refill;  // ↳ Erhöht refills um eins
                 decimal more=Math.Min(refill,need-give);  // ↳ Initialisiert more mit den kleineren Wert aus (refill,need-give)
                 can=refill-more;give+=more;  // ↳ Setzt can auf refill-more
-                elapsed+=Valley.Duration("fill")+Valley.Length(job)/farm.PersonalRate(job,body);  // ↳ Ergänzt elapsed um Valley.Duration("fill")+Valley…
+                elapsed+=Valley.Duration("fill")+Valley.Length(job)/farm.PersonalRate(job,body,++prior);  // ↳ Ergänzt elapsed um Valley.Duration("fill")+Valley…
             }  // ↳ Ende von while-Schleife
+            if(uses!=null)uses[job.Tool]=prior+1;  // ↳ Für jede tatsächlich geplante Gabe einen weiteren Einsatz zählen.
             int unloaded=delivery?load:0,drops=delivery?1:0,carrying=load+units;  // ↳ Legt unloaded, drops, carrying vom Typ int an
             free-=units;  // ↳ Zieht units von free ab
             int remaining=job.Tool=="harvest"&&farm.F.Find(job.Id) is {SquareMetres:>4,Ready:true} t?  // ↳ Initialisiert remaining mit je nach job.Tool=="harvest"&&farm… entweder farm.Game… oder 0
@@ -201,7 +204,8 @@ public sealed class GardenRun  // ↳ Definiert die Klasse GardenRun
                     unloaded+=carrying;carrying=0;tour++;drops++;elapsed+=Valley.Duration("deliver");  // ↳ Ergänzt unloaded um carrying
                 }  // ↳ Ende von Bedingung carrying+more>limit
                 carrying+=more;units+=more;free-=more;remaining-=more;  // ↳ Ergänzt carrying um more
-                elapsed+=Valley.Length(job)/farm.PersonalRate(job,body);  // ↳ Ergänzt elapsed um Valley.Length(job)/farm…
+                elapsed+=Valley.Length(job)/farm.PersonalRate(job,body,++prior);  // ↳ Ergänzt elapsed um Valley.Length(job)/farm…
+                if(uses!=null)uses[job.Tool]=prior+1;  // ↳ Eine zweite Ernte nach dem Abladen beansprucht das Werkzeug erneut.
             }  // ↳ Ende von while-Schleife
             minutes+=elapsed*Valley.ClockRate;  // ↳ Ergänzt minutes um elapsed*Valley.ClockRate
             legs.Add(new(job,path.AsReadOnly(),detour,metres,elapsed*Valley.ClockRate,draw,give,need-give){  // ↳ Ergänzt new(job,path.AsReadOnly(),detour… in legs

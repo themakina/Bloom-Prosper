@@ -43,6 +43,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         foreach(var frame in CreditChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus CreditChecks()
         foreach(var frame in InspectionChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus InspectionChecks()
         foreach(var frame in JourneyChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus JourneyChecks()
+        foreach(var frame in WorkListChecks())yield return frame;  // ↳ Arbeitsabläufe und gemeinsame Warnungen über echte Schaltflächen prüfen.
         foreach(var frame in MixtureChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus MixtureChecks()
         foreach(var frame in WellDeliveryChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus WellDeliveryChecks()
         foreach(var frame in FieldChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus FieldChecks()
@@ -180,6 +181,39 @@ public partial class Main  // ↳ Definiert die Klasse Main
         GD.Print("OK WASSERKARTE · Kanne und Probengefäß während der Arbeit · Salzkarte, Filter und Rückkehr zum Beet");  // ↳ Gibt "OK WASSERKARTE · Kanne und… aus
         GD.Print("OK WASSERBUCH · Profil, Sperre ohne Tonne, 4,5 l Filtrat, Neustart auf dem Weg, Labor, 0,484 g im Beet und Rücksprung");  // ↳ Gibt "OK WASSERBUCH · Profil, Sperre… aus
     }  // ↳ Ende von MixtureChecks
+    IEnumerable<int> WorkListChecks(){  // ↳ Den Profilwechsel zwischen zwei Ansichten und den Kartenverlauf erproben.
+        LoadWorld(Valley.Create(263));yield return 0;  // ↳ Im frischen Hof gibt es keine alten Aufträge.
+        bool previous=Desk.DetailedJobs;  // ↳ Das Testprofil nach der Probe zurücksetzen.
+        KeyPress(Key.F4);yield return 0;  // ↳ Die verknüpfte Bedienung über die Tastatur öffnen.
+        Ui.Widget<CheckButton>("work-list").ButtonPressed=true;yield return 0;  // ↳ Die neue Liste ausdrücklich aktivieren.
+        Ui.AuditPremium();Hit("Speichern und schließen");yield return 0;  // ↳ Profil und erreichbare Bedienelemente prüfen.
+        GetDesk(DeskSlot);Must(Desk.DetailedJobs,"Gespeicherte Arbeitsliste");  // ↳ Der Schalter überlebt ein erneutes Lesen des Profils.
+        foreach(var at in new Cell[]{new(0,0),new(2,0),new(4,0),new(0,2)})Must(V.Order("hoe",at).Ok,"Auftrag "+at);  // ↳ Vier Aufträge benötigen eine zweite Seite.
+        var before=ValleyStore.Encode(V);  // ↳ Die gesamte Auftragsfolge für die Gegenprobe sichern.
+        KeyPress(Key.U);yield return 0;  // ↳ Den gespeicherten Einstieg verwenden.
+        Must(Panel=="jobs"&&Ui.HasAction("Arbeitsziel 2"),"Drei Ziele der ersten Seite");  // ↳ Auch spätere Ziele stehen zur Wahl.
+        Ui.AuditPremium();Hit("Weiter");yield return 0;  // ↳ Zum letzten Auftrag blättern.
+        Must(!Ui.HasAction("Arbeitsziel 1"),"Nur ein letzter Auftrag");  // ↳ Keine unsichtbaren Klickflächen der Vorseite.
+        Hit("Arbeitsplan");yield return 0;Hit("Arbeitsliste");yield return 0;  // ↳ Abbruch und Folgeplanung bleiben erreichbar.
+        Hit("Arbeitsziel 0");yield return 0;  // ↳ Das Ziel ohne neuen Auftrag ansehen.
+        Must(Panel==""&&before.SequenceEqual(ValleyStore.Encode(V)),"Blick ohne Umbuchung");  // ↳ Reihenfolge und Vorräte bleiben gleich.
+        Desk.DetailedJobs=previous;PersistDesk();  // ↳ Die folgenden Proben verwenden ihr gewohntes Profil.
+        GD.Print("OK ARBEITSLISTE 3D · F4 und U, vier Aufträge, Rückweg und Zielblick ohne Umbuchung, Möglichkeiten ohne Vorschau");  // ↳ Nur die tatsächlich geprüften Schritte ausgeben.
+        LoadWorld(Valley.Create(263));Open("");yield return 0;  // ↳ Warnungen in einem unabhängigen Hof prüfen.
+        var ids=V.S.Sites.Take(2).Select(b=>b.Id).ToArray();  // ↳ Gleichlautende Meldungen an getrennten Zielen unterscheiden.
+        void Issue(int site){  // ↳ Das reale Meldungsregister mit einem gleichlautenden Anlass befüllen.
+            V.AddNotice("Auftrag prüfen",BulletinKind.Warning,site,"garden");  // ↳ Wiederholungen gehen in denselben Tageszähler ein.
+            Ui.Present(V.Notices[0]);  // ↳ Die Oberfläche erfährt von der Warnung.
+        }  // ↳ Ende des Meldeschritts.
+        Issue(ids[0]);Issue(ids[0]);yield return 0;  // ↳ Bereits vor dem ersten Anzeigen kommt ein zweiter Hinweis.
+        Must(News[0].Count==2&&Ui.HasAction("Meldung später"),"Wartende Gruppe erhalten");  // ↳ Die Karte bleibt trotz neuem Datensatz erreichbar.
+        Issue(ids[0]);yield return 0;Hit("Meldung später");yield return 0;  // ↳ Den sichtbaren Zähler fortschreiben und vertagen.
+        Issue(ids[0]);yield return 0;Must(!Ui.HasAction("Meldung später"),"Keine Wiederholung nach Später");  // ↳ Die Karte darf sich nicht erneut aufdrängen.
+        Issue(ids[1]);yield return 0;Hit("Meldung später");yield return 0;  // ↳ Ein zweites Ziel erhält seine eigene Karte.
+        V.FlushNotes();LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Nur den dauerhaften Verlauf laden.
+        Must(!Ui.HasAction("Meldung später")&&News.Count(n=>n.Text=="Auftrag prüfen"&&!n.Read)==2&&News.Single(n=>n.Site==ids[0]&&n.Text=="Auftrag prüfen").Count==4,"Zwei getrennte Ziele im Verlauf");  // ↳ Zähler und Lesestatus überleben gemeinsam.
+        GD.Print("OK HOFPOSTGRUPPE · Vier Hinweise auf ein Ziel, zweite Karte am anderen Ort, Später und Laden ohne Wiederholung");  // ↳ Keine Aussage über persönliche Wahrnehmung.
+    }  // ↳ Ende der Arbeitslistenprobe.
     IEnumerable<int> JourneyChecks(){  // ↳ Definiert JourneyChecks mit Rückgabetyp IEnumerable<int>
         phase="Hofübersicht";  // ↳ Setzt phase auf "Hofübersicht"
         LoadWorld(Valley.Create(263));yield return 0;  // ↳ Ruft LoadWorld mit Valley.Create(263) auf
@@ -210,6 +244,9 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Hit("Mehr");yield return 0;Hit("Möglichkeiten");yield return 0;  // ↳ Löst „Mehr“ im Test aus
         Choose("journey.filter",4);yield return 0;  // ↳ Ruft Choose auf
         Must(Ui.HasAction("Möglichkeit tractor")&&!Ui.HasAction("Möglichkeit garden"),"Studien von Freischaltungen getrennt");  // ↳ Prüft „Studien von Freischaltungen getrennt“
+        Choose("journey.filter",12);yield return 0;  // ↳ Bekannte und verfügbare Kapitel ohne Ausblick filtern.
+        Must(!Ui.HasAction("Möglichkeit tractor")&&Ui.HasAction("Möglichkeit garden"),"Ohne Vorschau bleiben bekannte Wege");  // ↳ Ein echter Eintrag bleibt erreichbar.
+        Choose("journey.filter",4);yield return 0;  // ↳ Den zuvor geprüften Filter wiederherstellen.
         Hit("Möglichkeit tractor");yield return 0;  // ↳ Löst „Möglichkeit tractor“ im Test aus
         Must(Ui.HasAction("Ziel tractor"),"Studie im gefilterten Verzeichnis öffnen");  // ↳ Prüft „Studie im gefilterten Verzeichnis öffnen“
         Hit("Hinweise anpassen");yield return 0;Ui.Widget<CheckButton>("post.Supply").ButtonPressed=false;  // ↳ Löst „Hinweise anpassen“ im Test aus
@@ -286,7 +323,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(V.F.Money==32&&Ui.HasAction("Kredit verbindlich aufnehmen"),"keine Buchung bei Vorschau");  // ↳ Prüft „keine Buchung bei Vorschau“
         Hit("Kassenstand");yield return 0;  // ↳ Sieht die Nachtkosten zwischen Angebot und verbindlicher Bestätigung nach.
         Ui.AuditPremium();  // ↳ Kontrolliert die getrennten Ziele in der schmalen Kasse.
-        Must(V.Bank.Loan==null&&V.F.Money==32&&Ui.HasAction("Vorräte")&&Ui.HasAction("Kühlkosten")&&!Ui.HasAction("Kredit verbindlich aufnehmen"),"Kassenstand ohne Auszahlung oder verdeckte Bestätigung");  // ↳ Der lesende Reiter zeigt nur die beiden Auswege.
+        Must(V.Bank.Loan==null&&V.F.Money==32&&Ui.HasAction("Vorräte")&&Ui.HasAction("Kühlkosten")&&!Ui.HasAction("Kredit verbindlich aufnehmen"),"Kassenstand ohne Auszahlung oder verdeckte Bestätigung");  // ↳ Der lesende Reiter zeigt nur Wege ohne Buchung: Vorräte, Kühlkosten und Hofübergabe.
         Hit("Ratenplan");yield return 0;  // ↳ Kehrt zur unterbrochenen Prüfung zurück.
         Must(V.Bank.Loan==null&&V.F.Money==32&&Ui.HasAction("Kredit verbindlich aufnehmen"),"Kreditentwurf nach Rückkehr");  // ↳ Erst der folgende bewusste Klick darf die Auszahlung starten.
         Hit("Kredit verbindlich aufnehmen");yield return 0;  // ↳ Löst „Kredit verbindlich aufnehmen“ im Test aus

@@ -134,7 +134,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             string seed=V.TrialSeed(trial,r);  // ↳ Initialisiert seed mit V.TrialSeed(trial,r)
             T($"{heading}   /   Beet {r.Id}   ·   "+(r.Roof?"unter Glas":"Freiland")+(seed==""?"":"   ·   "+seed),x+22,280,562,21,Milk,false,true);  // ↳ Ruft T auf
             T($"{r.SquareMetres:0.##} m²  ·  Start {r.Age} Tage  ·  {r.StartMoisture} % feucht  ·  {TrialSpacing(pattern,r.SpotCount)}",x+22,320,565,16,Sub);  // ↳ Nennt bei abweichenden Beetgrößen beide beobachteten Flächen.
-            T($"{pattern.Portions} × Saat    ·    N {r.N}   P {r.P}   K {r.K}    ·    "+(r.Fed?"gedüngt":"ohne Dünger"),x+22,351,561,17,Sub);  // ↳ Ruft T auf
+            string age=r.SeedWear switch{1=>" · Keimkraft reduziert",2=>" · Keimkraft schwach",_=>""};  // ↳ Für beide Vergleichsbeete nur den Lagerverlust zum Zeitpunkt der Aussaat melden.
+            T($"{pattern.Portions} × Saat · N {r.N} P {r.P} K {r.K} · "+(r.Fed?"gedüngt":"ohne Dünger")+age,x+22,351,561,17,Sub);  // ↳ Frühere Versuche ohne Altersangabe behalten die bekannten Startdaten.
             T($"{Litres(r.Water)} gegossen   ·   davon {Litres(r.Automatic)} automatisch",x+22,388,564,18,Milk);  // ↳ Ruft T auf
             T(r.Untraced>0?$"{Litres(r.Untraced)} ohne Herkunft · Salzfracht unvollständig":$"{Fixed(r.Salt,3)} g Salze aus Gießwasser",x+22,417,564,16,Ice);  // ↳ Ruft T auf
             T($"{r.Nights} Nächte   ·   {r.RainDays} Regen   ·   {r.DryDays} trocken   ·   {r.StressDays} belastet"+(r.Ripe>0?$"   ·   reif nach {r.Ripe}":""),x+22,447,565,16,Sub);  // ↳ Ruft T auf

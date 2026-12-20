@@ -320,6 +320,7 @@ public partial class Main  // ↳ Verwendet die echte Kamera, Bauleiste und Welt
         foreach(var frame in FreeCurveChecks())yield return frame;  // ↳ Prüft die selbst geformte Kurve unabhängig vom festen Radius.
         foreach(var f in FreeInkChecks("Freihand"))yield return f;  // ↳ Folgt der gezogenen Linie über mehrere Mausbewegungen.
         foreach(var f in FreeInkChecks("Punkte"))yield return f;  // ↳ Vergleicht dieselbe Lage mit einzeln gesetzten Punkten.
+        foreach(var frame in FencePanelChecks())yield return frame;  // ↳ Kurve, Punkte und Lücke vor der unveränderten Einzelprüfung bewegen.
         foreach(var frame in ClickFenceCheck())yield return frame;  // ↳ Prüft die genaue Platzierung eines einzelnen Zaunstücks.
         foreach(var frame in ShiftLaneCheck())yield return frame;  // ↳ Belegt das Verschieben negativer Weltkoordinaten ohne Rasterversatz.
         Hit("Hofstand");yield return 0;  // ↳ Prüft die gleiche Geste an einem Einzelobjekt.
@@ -353,6 +354,40 @@ public partial class Main  // ↳ Verwendet die echte Kamera, Bauleiste und Welt
             ArcPreview.Ink?.Points.SequenceEqual(original.Select(p=>p.Offset(42,178)))==true&&  // ↳ Alle Zwischenpunkte erhalten denselben Versatz.
             V.Phase(0)?.Ink?.Points.SequenceEqual(original)==true&&V.F.Money==balance,"Versetzte Kopie und erhaltene Originalspur");  // ↳ Verhindert stillen Kauf und Änderungen an der gespeicherten Vorlage.
     }  // ↳ Ende der Versetzprobe.
+
+    IEnumerable<int> FencePanelChecks(){  // ↳ Beide Formen im geladenen Spiel von beiden Seiten anlaufen und über die Karte verschieben.
+        var bend=new CircularWalk(new(0,1),new(2,1),0,1,false){Ends=new(new(25,25),new(75,25)),Bend=new(new(1,3),new(50,25))};  // ↳ Gezeichneter Bogen um das mittlere Feld.
+        var ink=bend with{Bend=null,Ink=new FreeTrace([new(25,125),new(150,270),new(275,125)])};  // ↳ Gleiche Enden mit eigenem Knick.
+        foreach(var line in new[]{bend,ink}){  // ↳ Auch frei gewählte Punkte bleiben eine einzelne Linie.
+            var farm=Valley.Create(17);Must(farm.BuildLine("fence",[],arc:line).Ok,"Freier Zaun vor dem Laden");  // ↳ Nur die ursprüngliche Linie kostet Geld.
+            LoadWorld(ValleyStore.Decode(ValleyStore.Encode(farm)));yield return 0;  // ↳ Der Neubau ist jetzt ohne lokalen Beleg vorhanden.
+            Cell west=new(1,1),mid=new(1,2),east=new(1,3);  // ↳ Drei benachbarte Zellen quer durch den Bogen.
+            bool Passage()=>V.Map.Edge(west,mid)&&V.Map.Edge(mid,east)&&V.Map.Edge(east,mid)&&V.Map.Edge(mid,west);  // ↳ Alle vier Richtungen desselben kurzen Durchgangs prüfen.
+            void Walk(Cell at){  // ↳ Wirklich gehen, statt nur die Entfernung abzufragen.
+                Must(V.Order("walk",at).Ok,"Zugang "+at);Drain();Must(V.Player.At==at,"Ankunft "+at);  // ↳ Beide Seiten über den Umweg erreichen.
+            }  // ↳ Ende von Walk.
+            Must(!Passage(),"Mitte vor Teilabbau geschlossen");Walk(west);Walk(east);Walk(west);  // ↳ Der Zaun trennt die beiden begehbaren Seiten.
+            var middle=V.S.Sites.Single(s=>s.Fence==line&&s.At==mid);  // ↳ Nur die mittlere Strebe entfernen.
+            Inspect(middle.Id,false);yield return 0;Hit("Abbauen");yield return 0;Hit("Bestätigen");yield return 0;  // ↳ Tatsächlicher zweistufiger Abbauweg.
+            Must(Passage(),"Durchgang nach Abbau");Walk(east);Walk(west);  // ↳ Der kurze Durchgang ist jetzt frei.
+            var side=V.S.Sites.First(s=>s.Fence==line);int count=V.S.Sites.Count(s=>s.Fence==line);  // ↳ Die erhaltenen Teile bilden weiterhin eine Gruppe.
+            World.Focus(new(0,0,2),20);World.Pitch=1.15f;World.Yaw=0;World.Camera(V,0,true);  // ↳ Der Griff und sein neues Ziel sind auf der Wiese sichtbar.
+            Inspect(side.Id,false);yield return 0;Hit("Zaunlinie versetzen");yield return 0;  // ↳ Eigenen Inspektor öffnen.
+            var before=ValleyStore.Encode(V);var balance=V.F.Money;  // ↳ Die Vorschau verändert weder Arbeit noch Kasse.
+            var spans=FenceTrace.For(line)[side.At].Spans;var r=spans[spans.Count/2];var grip=(r.A+r.B)*.5f;  // ↳ Gleiche Griffmitte auch auf einer kurzen Teilstrebe.
+            Vector2 Point(float x,float z)=>World.Eye.UnprojectPosition(World.OnGround(new(grip.X+x,0,grip.Y+z)));  // ↳ Projektion für eine echte Mausbewegung.
+            var start=Point(0,0);var end=Point(.08f,1);Must(!Ui.Covered(start)&&!Ui.Covered(end),"Freier Zaungriff");  // ↳ Acht Zentimeter quer und ein Meter nach hinten.
+            BrushEvent(start,true);BrushEvent(end);yield return 0;BrushEvent(end,false);yield return 0;  // ↳ Vorschau erst am Ziel prüfen.
+            Must(Ui.HasAction("Zaun hierher")&&before.SequenceEqual(ValleyStore.Encode(V)),"Vorschau ohne Gehen oder Buchen · "+Ui.BlockReason("Zaun hierher"));  // ↳ Ein Zug allein verschiebt noch nichts.
+            KeyPress(Key.Escape);yield return 0;Must(Selected==side.Id&&Ui.FenceDraft==null&&Ui.HasAction("Zaunlinie versetzen"),"Esc zum gewählten Zaun");  // ↳ Abbruch bleibt am ausgewählten Teil.
+            Hit("Zaunlinie versetzen");yield return 0;BrushEvent(end,true);BrushEvent(end,false);yield return 0;  // ↳ Auch ein einzelner Klick reicht zur Freigabe.
+            Shot("zaunumzug");Hit("Zaun hierher");yield return 0;  // ↳ Alle restlichen Teile genau einmal bewegen.
+            LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Erneutes Laden ohne Zugriff auf die Vorschau.
+            Must(V.By(side.Id)?.Fence?.FenceDelta==new Cell(8,100)&&V.S.Sites.Count(s=>s.Fence!=null)==count&&V.By(middle.Id)==null,"Restlinie und Lücke nach Laden · "+V.By(side.Id)?.Fence?.FenceDelta);  // ↳ Keine Strebe ersetzen oder wieder erzeugen.
+            Must(V.F.Money==balance&&V.Map.Edge(mid,east)&&V.Map.Edge(east,mid),"Freie Lücke ohne neue Kosten");  // ↳ Der versetzte Durchgang bleibt in beiden Richtungen offen.
+        }  // ↳ Ende der beiden Linien.
+        GD.Print("OK ZAUNGRIFF · Kurve und Punkte nach Laden beidseitig angelaufen, Teilabbau, Zug, Esc und Klick mit Lücke");  // ↳ Die Probe umfasst tatsächliche Bedienung und Laufwege.
+    }  // ↳ Ende der Spielprobe.
 
     IEnumerable<int> ClickFenceCheck(){  // ↳ Setzt einen Zaun ohne Ziehen und dreht ihn vor dem Bau.
         LoadWorld(Valley.Create(263));  // ↳ Verwendet dieselbe ebene und freie Wiese.

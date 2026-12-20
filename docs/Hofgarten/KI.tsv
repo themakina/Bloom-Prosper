@@ -257,7 +257,7 @@ BP-070.01	Zutaten und Engpässe der Küche	production	Bloom Production	Kein Mode
 BP-072.01	Kreditangebot und Raten	finance	Bloom Finance	Kein Modellauftrag	–
 BP-072.02	Rückstand und Stundung	finance	Bloom Finance	Kein Modellauftrag	–
 BP-072.03	Bauteilverkauf und Sanierung	finance	Bloom Finance	Kein Modellauftrag	–
-BP-072.04	Übernahme und Beteiligung	finance	Bloom Finance	Geplant	–
+BP-072.04	Übernahme und Beteiligung	finance	Bloom Finance	Kein Modellauftrag	–
 BP-080.01	Treffpunkte und Ausflüge planen	dynamics	Bloom Dynamics	Aktion mit Modellwahl	dynamics.outing
 BP-080.02	Bereiche mit Hofdaten verknüpfen	dynamics	Bloom Dynamics	Teilauskunft	dynamics.inspect
 BP-080.03	Tagesnachfrage des Dorfes	economy	Bloom Economy	Aktion mit Modellwahl	economy.demand
@@ -758,7 +758,7 @@ BP-089.04	Feuerlöscher im Fahrzeug mitführen	risk	Bloom Risk	Geplant	–
 BP-103.14	Regenschatten am Gebäude messen	climate	Bloom Atmosphere	Geplant	–
 BP-103.15	Bodentemperatur in Saattiefe prüfen	climate	Bloom Atmosphere	Geplant	–
 BP-103.16	Tauwetter durch Schneeräumen vorbereiten	climate	Bloom Atmosphere	Geplant	–
-BP-103.17	Lokale Vorhersagen gegen Messwerte prüfen	climate	Bloom Atmosphere	Geplant	–
+BP-103.17	Lokale Vorhersagen gegen Messwerte prüfen	climate	Bloom Atmosphere	Kein Modellauftrag	–
 BP-014.03	Eingang, Bewegungsfläche und Ausweg im Haus prüfen	objects	Bloom Objects	Geplant	–
 BP-014.04	Beckentreppe und Rückweg vor dem Bau prüfen	objects	Bloom Objects	Geplant	–
 BP-017.07	Umbau und Rückbau an zwei Räumen nachvollziehen	objects	Bloom Objects	Geplant	–

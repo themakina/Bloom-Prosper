@@ -724,6 +724,37 @@ public partial class Main  // ↳ Definiert die Klasse Main
             Balanced("in der Nacht zu Tag "+V.F.Day);  // ↳ Ruft Balanced auf
         }  // ↳ Ende von Zählschleife
         Must(V.F.Tiles.Count==3&&V.F.Tiles.All(t=>t.Ready),"Beete werden reif");  // ↳ Prüft „Beete werden reif“
+        var beforeCrew=ValleyStore.Encode(V);  // ↳ Den ursprünglichen Verkaufsvergleich nach der Lohnprobe mit denselben reifen Beeten fortsetzen.
+        Must(V.Engage("enno",Contract.Aushilfe).Ok&&V.SetDuties("enno",0,false).Ok&&V.BookShift("enno",V.F.Day,300,120).Ok,"Nur Ernte durch Enno");  // ↳ Zwei Ernten werden gemeinsam zum Haus getragen.
+        V.Advance(1);var paidShift=V.Payroll.Single().Amount;  // ↳ Die einmalige Zahlung für die angetretene Schicht feststellen.
+        foreach(var pos in beds.Take(2))Must(V.AssignStaff("enno","harvest",V.At(pos)!.Id).Ok,"Gemeinsame Ernte");  // ↳ Das dritte Beet bleibt unverändert.
+        V.Advance(60);ObserveHof();  // ↳ Den vollständigen Weg bis zur Ablieferung abwarten.
+        decimal storedPay=paidShift-V.Earnings(1).IdleLabour;  // ↳ Den Lohnanteil unabhängig vom Lager über den noch ungenutzten Schichtbetrag ermitteln.
+        decimal storedCost=2*seed+basket.Cost+storedPay;  // ↳ Nur das erste der beiden Beete trägt Kompostkosten.
+        Must(storedPay>0&&V.Employee("enno")!.Load==null&&V.ProductResultOf("radish",1) is {Wage:0,Sold:0} crop&&crop.StoredLabour==storedPay&&crop.StoredCost==storedCost,"Arbeitslohn in zwei Ernten ohne Verkauf");  // ↳ Gebundene Arbeit ist kein Verkaufslohn.
+        Balanced("nach Sammelernte");  // ↳ Keine zweite Belastung beim Verteilen des Lohns.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));Open("");yield return 0;  // ↳ Die beiden Chargen aus dem Spielstand übernehmen.
+        var afterCrew=ValleyStore.Encode(V);  // ↳ Ein Wechsel des Zeitraums darf keinen Buchungssatz auslösen.
+        Open("ledger");yield return 0;Hit("Betrieb");yield return 0;Hit("Warum Radieschen");yield return 0;  // ↳ Den regulären Produktbericht lesen.
+        string labour=$"Bestand heute · {Euro.Show(storedCost)} Kosten, davon {Euro.Show(storedPay)} Arbeitslohn";  // ↳ Die tatsächlich sichtbaren Beträge mit der Zahlung vergleichen.
+        Must(Ui.EnterpriseStoredPay==labour,"Herstelllohn im Wochenbericht");Ui.AuditPremium();  // ↳ Die Lohnzeile auch nach dem Laden prüfen.
+        Hit("Betrieb Heute");yield return 0;  // ↳ Der Filter gilt nur für Bewegungen, der Bestand bleibt gleich.
+        Must(Ui.EnterpriseStoredPay==labour&&afterCrew.SequenceEqual(ValleyStore.Encode(V)),"Arbeitslohn bleibt beim Zeitraumwechsel unverändert");  // ↳ Die Anzeige bleibt rein lesend.
+        GD.Print("OK SAMMELLOHN 3D · zwei Ernten, ein Schichtlohn, Laden und Zeitraumwechsel · ",labour);  // ↳ Den ermittelten Betrag für den Nachweis nennen.
+        Open("");LoadWorld(ValleyStore.Decode(beforeCrew));yield return 0;  // ↳ Dieselben drei reifen Beete vor dem Verkauf verwenden.
+        Must(V.Order("harvest",beds[0]).Ok,"Ware für Miras Nachtverkauf");Drain();  // ↳ Hier erntet die Spielfigur allein.
+        var lateLot=V.S.Lots.Single(l=>l.K=="radish");Must(V.Hire().Ok,"Verkaufsschicht vor Mitternacht");  // ↳ Nur ein bezahlter Dienst.
+        V.F.Minutes=1439;var lateOffer=V.Offer(V.Market.Id,lateLot.K,lateLot.Q,1,true)!;  // ↳ Der Weg ist länger als eine Spielminute.
+        Must(V.Ship(lateOffer).Ok,"Marktauftrag vor Mitternacht");V.Advance(1/Valley.ClockRate);  // ↳ Die Vergabe selbst bringt noch kein Geld.
+        Must(V.Selling&&!V.Shift,"Verkauf nach Dienstende noch unterwegs");  // ↳ Der folgende Tag hat noch keine bezahlte Schicht.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;Drain();  // ↳ Erst nach dem Laden beim Käufer ankommen.
+        Open("ledger");yield return 0;Hit("Betrieb");yield return 0;Hit("Betrieb Heute");yield return 0;  // ↳ Die Anzeige des tatsächlichen Verkaufstags aufrufen.
+        Must(Ui.EnterpriseView is {Tab:0,Span:1,Product:"radish"}&&V.ProductResultOf("radish",1) is {Wage:0} soldToday&&soldToday.Revenue==lateOffer.Price,"Heute nur Verkauf");  // ↳ Der Kaufpreis trifft am Morgen ein.
+        Hit("Betrieb 7 Tage");yield return 0;Ui.AuditPremium();  // ↳ Der größere Zeitraum enthält auch die bezahlte Schicht.
+        Must(Ui.EnterpriseView is {Span:7,Product:"radish"}&&V.ProductResultOf("radish",7) is {Wage:18m} lateWeek&&lateWeek.Revenue==lateOffer.Price&&Ui.EnterpriseView.Reasons==V.ExplainProduct("radish",7).Count,"Schichtlohn im Wochenvergleich");  // ↳ Die Produktseite verwendet die ursprünglichen 18 Euro genau einmal.
+        Balanced("nach dem Verkauf über Mitternacht");  // ↳ Die Umbuchung darf keine zusätzliche Ausgabe auslösen.
+        GD.Print("OK NACHTVERKAUF 3D · unterwegs geladen, Tagesumsatz ohne neuen Lohn, Woche mit genau 18 Euro Verkaufslohn");  // ↳ Die Bedienung im Hofbuch festhalten.
+        Open("");LoadWorld(ValleyStore.Decode(beforeCrew));yield return 0;  // ↳ Mit der bisherigen Handernte und allen Verkaufskontrollen fortfahren.
         foreach(var p in beds){Must(Act(V.Order("harvest",p)),"Ernte");Drain();}  // ↳ Verarbeitet jedes p aus beds
         var lots=V.S.Lots.Where(l=>l.K=="radish").OrderBy(l=>l.Id).ToArray();  // ↳ Initialisiert lots mit ein Array aus V.S.Lots.Where(l=>l.K=="radish").OrderBy(l…
         var reaped=V.Balance();  // ↳ Initialisiert reaped mit V.Balance()
@@ -1083,6 +1114,25 @@ public partial class Main  // ↳ Definiert die Klasse Main
         LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Ruft LoadWorld auf
         Must(V.UpkeepRule&&V.S.Upkeep!.Services==1&&V.S.Upkeep.Repairs==1,"Wartung nach Speichern und Laden");  // ↳ Prüft „Wartung nach Speichern und Laden“
         GD.Print("OK WARTUNG IM SPIEL · Schalter im Kühlraum, frische Zelle ohne Wartung, Wartung 2,63 € und Reparatur 10,50 € je einmal gebucht, Regelprüfung der Bedienflächen, Speichern und Laden");  // ↳ Gibt "OK WARTUNG IM SPIEL · Schalter… aus
+        Open("");phase="Werkzeugwartung";yield return 0;  // ↳ Auf demselben Hof die Verbindung zur gewählten Regel im Kühlraum prüfen.
+        const string nozzle="werk.brause";  // ↳ Die Werkzeugwartung an einem Gerät mit eindeutigem Preis ablesen.
+        Must(V.Checkout(V.QuoteBasket([new(nozzle,1),new("werk.pinsel",1),new("werk.sichel",1),new("werk.hippe",1),new("werk.gabel",1),new("werk.pinzette",1)])).Ok,"Sechs Werkzeuge kaufen");  // ↳ Die zweite Werkzeugseite muss erreichbar sein.
+        for(int i=0;i<6&&V.FarmTools().Count()<6;i++){Must(V.CollectGoods().Ok,"Abholung der Werkzeuge");Drain();}  // ↳ Auch kleinere Ladungen bis zum Haus bringen.
+        Must(V.FarmTools().Count()==6&&V.ToolWear(nozzle)==0,"Anlieferung ohne Verschleiß");  // ↳ Erst eine erfolgreiche Arbeit zählt.
+        Cell workBed=new(0,0);Must(V.Order("hoe",workBed).Ok,"Beet für die Brause");Drain();  // ↳ Ein eigenes Beet bearbeiten.
+        Must(V.Order("sow",workBed,"radish").Ok,"Saat für die Brause");Drain();  // ↳ Die unveränderte Kultur wird von Hand gepflegt.
+        Must(V.Irrigate(workBed,workBed,1m).Ok,"Ein Liter mit Brause");Drain();  // ↳ Einen tatsächlichen Einsatz ausführen.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));Open("");yield return 0;  // ↳ Die Wartung nach Laden prüfen.
+        Open("ledger");yield return 0;Hit("Betrieb");yield return 0;Page("Anlagen",3);yield return 0;  // ↳ Zum gewohnten Anlagenverzeichnis wechseln.
+        Hit("Werkzeuge am Hof");yield return 0;Ui.AuditPremium();  // ↳ Den Zustand auf der ersten Werkzeugseite lesen.
+        Must(Ui.EnterpriseView.Rows==6&&Ui.HasAction("Werkzeug warten "+nozzle)&&V.ToolWear(nozzle)==1,"Die Brause hat einen Einsatz");  // ↳ Die Übernahme aus dem Spielstand in der Geräteliste prüfen.
+        Hit("Werkzeuge am Hof weiter");yield return 0;Ui.AuditPremium();Hit("Werkzeuge am Hof zurück");yield return 0;  // ↳ Die sechste Position muss über die zweite Seite erreichbar sein.
+        decimal toolCash=V.F.Money;Hit("Werkzeugverschleiß");yield return 0;  // ↳ Die gemeinsame Hofregel von der Geräteseite aus abschalten.
+        Must(!V.UpkeepRule&&V.ToolWear(nozzle)==1&&!Ui.HasAction("Werkzeug warten "+nozzle),"Ohne Regel bleibt der alte Stand erhalten");  // ↳ Keine kostenlose Wartung durch Umschalten.
+        Hit("Werkzeugverschleiß");yield return 0;Hit("Werkzeug warten "+nozzle);yield return 0;  // ↳ Beim Einschalten bleibt die bereits genutzte Brause wartbar.
+        Must(V.F.Money==toolCash-.29m&&V.ToolWear(nozzle)==0&&V.S.Upkeep!.Spent==13.42m&&!Ui.HasAction("Werkzeug warten "+nozzle),"Werkzeug und Kühlung gemeinsam abgerechnet");  // ↳ Keine zweite Wartung derselben unbenutzten Brause.
+        Hit("Zur Anlagenliste");yield return 0;Ui.AuditPremium();  // ↳ Zum bisherigen Anlagenverzeichnis zurückkehren.
+        GD.Print("OK WERKZEUGPFLEGE 3D · sechs Geräte, zwei Seiten, Schalter wie im Kühlraum, Laden und einmal 0,29 € für die Brause");  // ↳ Die Wartung über das tatsächliche Hofbuch nachweisen.
         LoadWorld(Valley.Create(263));Open("");yield return 0;  // ↳ Ruft LoadWorld mit Valley.Create(263) auf
 
         // Liefervertrag: the village trade shows terms and outlook before signing, afterwards the state of the deliveries.

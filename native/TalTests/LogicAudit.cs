@@ -1175,11 +1175,18 @@ static class LogicAudit  // ↳ Definiert die Klasse LogicAudit
     static string Hard(Valley v)  // ↳ Definiert Hard mit Rückgabetyp string
     {  // ↳ Beginn von Hard
         static string Stock(Dictionary<string, int[]> d) => string.Join(" ", d.Where(e => e.Value.Sum() > 0).OrderBy(e => e.Key, StringComparer.Ordinal).Select(e => e.Key + ":" + string.Join(",", e.Value)));  // ↳ Definiert die lokale Funktion Stock
-        return $"Kasse {v.F.Money} · Tag {v.F.Day} · Haus {Stock(v.F.House)} · Korb {Stock(v.F.Bag)} · Saat {string.Join(" ", v.F.Seeds.Where(e => e.Value > 0).OrderBy(e => e.Key, StringComparer.Ordinal).Select(e => e.Key + ":" + e.Value))} · Posten {string.Join(" ", v.S.Lots.GroupBy(l => l.K).OrderBy(g => g.Key, StringComparer.Ordinal).Select(g => g.Key + ":" + g.Sum(l => l.N)))}";  // ↳ Liefert $"Kasse {v.F.Money} · Tag {v.F.Day} · Haus…
+        static string Pay(Dictionary<int,CostPool> entries)=>string.Join(" ",entries.Where(p=>p.Value.Parts.ContainsKey(Valley.LabourPart))  // ↳ Nur echte Zuordnungen in die Prüfung aufnehmen.
+            .OrderBy(p=>p.Key).Select(p=>$"{p.Key}={p.Value.Parts[Valley.LabourPart]:0.00}"));  // ↳ Auftragsorte und Chargen unabhängig von der Reihenfolge vergleichen.
+        string honours=string.Join(" ",v.Annals.Honours.OrderBy(h=>h.Id,StringComparer.Ordinal).Select(h=>$"{h.Id}={h.Day}/{h.Proof:G29}"));  // ↳ Tag und Nachweis jeder Ehrung müssen übereinstimmen.
+        string wages=string.Join(" ",v.Books.Days.Where(d=>d.Labour>0).Select(d=>$"{d.Day}={d.Labour:0.00}"));  // ↳ Auch nach Auslagerung den Tag der Zuordnung prüfen.
+        string sold=string.Join(" ",v.Books.Totals.Where(p=>p.Value.Parts.ContainsKey(Valley.LabourPart)).OrderBy(p=>p.Key,StringComparer.Ordinal)  // ↳ Herstelllohn in verkauften Produkten weiterverfolgen.
+            .Select(p=>$"{p.Key}={p.Value.Parts[Valley.LabourPart]:0.00}"));  // ↳ Jedes Produkt einzeln mit dem Ausgangslauf vergleichen.
+        string costs=$" · Tageslöhne {wages} · Lohn am Ort {Pay(v.Books.Centres)} · Lohn in Ware {Pay(v.Books.Lots)} · verkauft {sold} · Ehrungen {honours}";  // ↳ Auch bei gleicher Kasse die Verteilung und den Zeitpunkt vergleichen.
+        return $"Kasse {v.F.Money} · Tag {v.F.Day} · Haus {Stock(v.F.House)} · Korb {Stock(v.F.Bag)} · Saat {string.Join(" ", v.F.Seeds.Where(e => e.Value > 0).OrderBy(e => e.Key, StringComparer.Ordinal).Select(e => e.Key + ":" + e.Value))} · Posten {string.Join(" ", v.S.Lots.GroupBy(l => l.K).OrderBy(g => g.Key, StringComparer.Ordinal).Select(g => g.Key + ":" + g.Sum(l => l.N)))}"+costs;  // ↳ Liefert $"Kasse {v.F.Money} · Tag {v.F.Day} · Haus…
     }  // ↳ Ende von Hard
 
     // Same farm, same commands, different frame sizes: cash and goods must agree exactly.
-    // Remaining differences (rest timers of villagers, cents of the cost accounting) are reported as P3.
+    // ↳ Restzeiten und weitere Nebenwerte ohne eigene harte Kontrolle bleiben als P3 sichtbar.
     static List<string> Pace(uint seed, double horizon = 600, int warmup = 400)  // ↳ Definiert Pace mit Rückgabetyp List<string>
     {  // ↳ Beginn von Pace
         var notes = new List<string>();  // ↳ Initialisiert notes mit ein neues Objekt vom Typ List<string>
@@ -1199,7 +1206,7 @@ static class LogicAudit  // ↳ Definiert die Klasse LogicAudit
             v.FlushNotes();  // ↳ Ruft v.FlushNotes auf
             string raw = Raw(v), hard = Hard(v);  // ↳ Legt raw, hard vom Typ string an
             if (reference == null) { reference = raw; firm = hard; continue; }  // ↳ Führt den Zweig aus, wenn reference == null
-            if (hard != firm) notes.Add($"P1 Bildrate verändert Kasse oder Bestand · Seed {seed} · {horizon:0} s · Schritt {frame:0.###} s · {firm} → {hard}");  // ↳ Ergänzt $"P1 Bildrate verändert Kasse… in notes, falls hard != firm
+            if (hard != firm) notes.Add($"P1 Bildrate verändert Kasse, Bestand, Arbeitslohn oder Ehrung · Seed {seed} · {horizon:0} s · Schritt {frame:0.###} s · {firm} → {hard}");  // ↳ Ergänzt $"P1 Bildrate verändert Kasse… in notes, falls hard != firm
             else if (Diff(reference, raw, 3, 1e-6) is var d && d != "gleich") notes.Add($"P3 Bildrate verändert Nebenwerte · Seed {seed} · {horizon:0} s · Schritt {frame:0.###} s · {d}");  // ↳ Sonst gilt die Bedingung Diff(reference, raw, 3, 1e-6) is var d &&…
         }  // ↳ Ende von Schleife über new[] { 600.0, 1.0, 1 / 15.0…
         return notes;  // ↳ Liefert notes

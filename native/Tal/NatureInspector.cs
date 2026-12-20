@@ -8,6 +8,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
 {  // ↳ Beginn von Hud
     int climateTab,climateLayer;  // ↳ Legt climateTab, climateLayer vom Typ int an
     Cell sampleCell;  // ↳ Legt sampleCell vom Typ Cell an
+    internal string WoodNote {get;private set;}="";  // ↳ Sichtbare Mengen am ausgewählten Bodenpunkt für die Spielprobe.
     internal int MeasuredSite=>V.At(sampleCell)?.Id??0;  // ↳ MeasuredSite liefert V.At(sampleCell)?.Id oder ersatzweise 0
     readonly LocalClimate[] micro=new LocalClimate[24*24];  // ↳ Initialisiert micro mit new LocalClimate[24*24]
     readonly LocalWind[] air=new LocalWind[24*24];  // ↳ Initialisiert air mit new LocalWind[24*24]
@@ -50,6 +51,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         EndCounsel();  // ↳ Auch ein erneuter Aufruf im selben Fenster verwirft die vorherige Dienstprüfung.
         sampleCell=site!=null?Valley.CentreOf(site):V.Player.At.Inside?V.Player.At:default;  // ↳ Setzt sampleCell auf je nach site!=null entweder Valley.CentreOf… oder V.Player.At…
         if(site?.Form!=null&&V.At(sampleCell)?.Id!=site.Id)sampleCell=site.At;  // ↳ Bei konkaven und geteilten Beeten liegt der Anker auch dann im Beet, wenn die geometrische Mitte außerhalb liegt.
+        lossQuery=null;  // ↳ Ein neu geöffnetes Fenster beginnt ohne unbestätigte Verlustfrage.
+        pestPanel=false;  // ↳ Den Pflanzenverlauf mit der üblichen Tagesansicht öffnen.
+        showSoil=false;  // ↳ Neue Standorte beginnen mit der vertrauten Übersicht.
         climateTab=0;  // ↳ Setzt climateTab auf 0
         windReference=null;  // ↳ Setzt windReference auf null
         ComparedWind=null;  // ↳ Setzt ComparedWind auf null
@@ -316,6 +320,30 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         _=>$"Windschutz {w.Shelter:P0}"  // ↳ Für _ gilt $"Windschutz {w.Shelter:P0}"
     };  // ↳ Ende von AirNote
 
+    bool showSoil;  // ↳ Nur die Fensteransicht wechselt, kein Hofwert.
+    internal SoilLayers? DisplayedLayers {get;private set;}  // ↳ Die angezeigte Nacht für den Abgleich mit dem Beet festhalten.
+    void SoilPage(Tile bed){  // ↳ Tagesabschluss und heutige Restfeuchte getrennt zeigen.
+        var soil=bed.Soil;bool active=V.Nature.Climate>0&&F.Options.Reserve;  // ↳ Keine Schichtwerte vortäuschen, wenn der Wasserhaushalt abgeschaltet ist.
+        string ph=soil.BufferPh is decimal value?$"Modell-pH {value:0.00}":"pH offen · Wasserbuch starten und bekanntes Wasser geben";  // ↳ Unbekannte Altgaben erhalten keinen erfundenen Messwert.
+        T(ph,671,400,775,18,Green,false,true);  // ↳ Die Bodenreaktion ist keine zweite Analyse der letzten Kanne.
+        T("Der Boden puffert Gießwasser. Sand reagiert schneller als Ton.",671,432,775,17,Ink);  // ↳ Die Wirkung mehrerer Gaben erklären.
+        if(active){  // ↳ Die Schichten teilen sich dieselbe Gesamtreserve.
+            var now=Valley.LayersOf(bed);  // ↳ Neue Gaben sind bereits enthalten.
+            T($"Jetzt · oben {now.Upper/10m:0.#} von 40 · unten {now.Lower/10m:0.#} von 60 · zusammen {soil.ExactMoisture:0.#} %",671,478,775,19,Green,false,true);  // ↳ Beide Schichten in derselben Einheit darstellen.
+            if(soil.Layers is {Day:>0} a){  // ↳ Eine Anfangslage allein ist noch keine Nacht.
+                DisplayedLayers=a;  // ↳ Dieselben geprüften Werte wie beim Speichern verwenden.
+                T($"Tag {a.Day} · Bilanz in Prozentpunkten der Beetreserve",671,526,775,18,Ink,false,true);  // ↳ Die Werte sind auf die gesamte Fläche bezogen.
+                T($"Oben · Start {a.Top/10m:0.#} + Zugang {a.Inlet/10m:0.#} − Sickerung {a.Down/10m:0.#} + Aufstieg {a.Rise/10m:0.#}",671,559,775,17,Ink);  // ↳ Nur der wirksam gespeicherte Anteil erreicht den Boden.
+                T($"− Verdunstung {a.Evaporation/10m:0.#} − Wurzeln {a.Shallow/10m:0.#} = {a.Upper/10m:0.#}",671,590,775,17,Ink);  // ↳ Den oberen Rest ausweisen.
+                T($"Unten · Start {a.Deep/10m:0.#} + Sickerung {a.Down/10m:0.#} − Aufstieg {a.Rise/10m:0.#}",671,632,775,17,Ink);  // ↳ Beide Übergänge mit genau umgekehrtem Vorzeichen zeigen.
+                T($"− Wurzeln {a.Roots/10m:0.#} − Abfluss {a.Drain/10m:0.#} = {a.Lower/10m:0.#}",671,663,775,17,Ink);  // ↳ Hochbeetabfluss und Tiefenentnahme unterscheiden.
+                T($"Rest nach der Nacht {a.Rest/10m:0.#} % · danach aufgenommen {soil.ExactMoisture-a.Rest/10m:0.#} Punkte",671,713,775,18,Green);  // ↳ Regen nach dem Abschluss zählt bereits zum neuen Tag.
+            }else T("Nach der ersten Nacht siehst du hier die Wasserflüsse.",671,531,775,18,Ink);  // ↳ Keine falsche Nullbilanz.
+        }else Hint("Aktiviere Klima in den Spielregeln und die Wasserreserve für die Schichtbilanz.",671,499,775,Ink,18,26);  // ↳ Den nächsten Schritt verständlich machen.
+        Button(669,781,370,43,"Zur Standortübersicht",()=>showSoil=false);  // ↳ Ohne Ortswechsel zur Pflanzenpflege zurückkehren.
+        Button(1051,781,408,43,"Beet und Werkzeuge",()=>App.Inspect(bed.Id,true));  // ↳ Der Spieler kann am richtigen Beet weiterarbeiten.
+    }  // ↳ Ende der Bodenbilanz.
+
     void ClimatePage(Site? site,Tile? bed)  // ↳ Definiert die Aktion ClimatePage
     {  // ↳ Beginn von ClimatePage
         bool planted=bed is {Crop.Length:>0};  // ↳ Initialisiert planted mit bed is {Crop.Length:>0}
@@ -323,9 +351,12 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         var soil=V.FloraAt(sampleCell);  // ↳ Initialisiert soil mit V.FloraAt(sampleCell)
         var sky=SunPosition.At(F.Season,F.Date,F.Options.Length,(float)F.Minutes/60);  // ↳ Initialisiert sky mit SunPosition.At(F.Season,F.Date,F.Options…
         bool shade=V.Climate.Shaded(sampleCell,sky,site?.Id??0);  // ↳ Initialisiert shade mit V.Climate.Shaded(sampleCell,sky,site?…
-        string name=planted?Valley.Content.Goods[bed!.Crop].Name:site?.Spec.Name??(V.DandelionAt(sampleCell)?"Löwenzahn":"Wiese");  // ↳ Benennt den Löwenzahn nur an seinem tatsächlichen Standort.
+        string name=planted?Valley.Content.Goods[bed!.Crop].Name:site?.Spec.Name??(V.SeedHeadAt(sampleCell)?"Pusteblume":V.DandelionAt(sampleCell)?"Löwenzahn":"Wiese");  // ↳ Benennt den Löwenzahn nur an seinem tatsächlichen Standort.
+        bool canRead=climateLayer==5&&bed!=null&&bedNotice==""&&bedWorld==null;  // ↳ Laufende Modellentscheidungen behalten ihre Bedienelemente.
+        DisplayedLayers=null;  // ↳ Beim Feldwechsel keine alten Werte anzeigen.
+        if(canRead)SwitchButton(1035,168,190,41,"Bodenbilanz",()=>showSoil=!showSoil,showSoil,size:17,control:"Bodenbilanz",advice:"Wasserwege, Nachtbilanz und gepufferter pH dieses Beets.");  // ↳ In der Feuchtekarte denselben Platz wie der Windvergleich nutzen.
         bool showWind=climateLayer==1;  // ↳ Initialisiert showWind mit climateLayer==1
-        T($"{name}   ·   {sampleCell.X} / {sampleCell.Z}",669,191,showWind?355:553,25,Ink,false,true);  // ↳ Ruft T auf
+        T($"{name}   ·   {sampleCell.X} / {sampleCell.Z}",669,191,showWind||canRead?355:553,25,Ink,false,true);  // ↳ Ruft T auf
         if(showWind){  // ↳ Führt den Zweig aus, wenn showWind
             SwitchButton(1035,168,190,41,windReference.HasValue?"Vergleich lösen":"Ort merken",  // ↳ Ruft SwitchButton auf
                 ()=>windReference=windReference.HasValue?null:sampleCell,windReference.HasValue,  // ↳ Übergibt ()=>windReference=windReference…
@@ -349,6 +380,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         string light=sky.Height<0?"Nacht":shade?"Schatten":"direkte Sonne möglich";  // ↳ Initialisiert light mit je nach sky.Height<0 entweder "Nacht" oder shade?"Schatten":…
         ComparedWind=null;  // ↳ Setzt ComparedWind auf null
         CropWind=CropDay=null;  // ↳ Setzt CropWind auf CropDay=null
+        if(canRead&&showSoil){SoilPage(bed!);return;}  // ↳ Nur unter der gewohnten Messkarte umblättern.
         if(showWind){  // ↳ Führt den Zweig aus, wenn showWind
             var minutes=(int)F.Minutes;  // ↳ Initialisiert minutes mit (int)F.Minutes
             string kmh=(SelectedWind.Speed*3.6f).ToString("0.0",System.Globalization.CultureInfo.GetCultureInfo("de-DE"));  // ↳ Initialisiert kmh mit (SelectedWind.Speed*3.6f).ToString("0.0"…
@@ -417,6 +449,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             T("Bewuchs und Boden",671,479,766,21,Green,false,true);  // ↳ Zeichnet den Text „Bewuchs und Boden“
             T($"Höhe {soil.Height*100/168} %   ·   Blüten {soil.Flowers*100/255} %   ·   Gehölze {soil.Shrubs*100/255} %",671,516,768,18,Ink);  // ↳ Ruft T auf
             T($"Spuren {soil.Tracks*100/255} %   ·   Humus {soil.Humus*100/255} %   ·   Verdichtung {soil.Compaction*100/255} %",671,550,768,18,Ink);  // ↳ Ruft T auf
+            var wood=V.Deadwood(sampleCell);  // ↳ Nur am angeklickten Bodenstück messen.
+            WoodNote=$"Totholz · Obst {wood.Orchard} · Laubbaum {wood.Leaf}   →   Streu {soil.Litter}   →   Humus {soil.Humus}   (0–255)";  // ↳ Alle Lager in derselben Skala statt mit vorgetäuschten Gewichten zeigen.
+            T(WoodNote,671,576,768,16,Ink);  // ↳ Die Übergänge ergänzen den vorhandenen Bodenbefund.
             bool tree=site?.Kind=="apple";  // ↳ Initialisiert tree mit site?.Kind=="apple"
             string why=tree?"Der Schnitt verkleinert die Krone und lässt mehr Licht durch. Er ist erst nach der Ernte möglich. Der Baum wächst sechs Tage nach.":  // ↳ Initialisiert why mit je nach tree entweder "Der Schnitt… oder "Klicke auf eine…
                 "Klicke auf eine freie Stelle der eigenen Wiese. Mähen kürzt bis zu neun Felder. Blüten und Gehölze gehen zurück. Das Schnittgut zersetzt sich zu Humus. Wärme und Regen beschleunigen das Nachwachsen.";  // ↳ Ergänzt den Wert für why
@@ -424,6 +459,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 int near=V.BeeFlights().Count(v=>Math.Abs(v.Flower.X-sampleCell.X)<=3&&Math.Abs(v.Flower.Z-sampleCell.Z)<=3);  // ↳ Setzt near auf V.BeeFlights().Count(v=>Math.Abs(v…
                 why=$"Wildbienen am Hof {V.BeeCount} · {near} Besuche im Umkreis. Blühsaum im Mähpinsel erhält Futter und Nistplätze. Beim Mähen sinken Gras und Blüten, das Schnittgut wird zu Humus.";  // ↳ Setzt why auf $"Wildbienen am Hof {V.BeeCount}…
             }  // ↳ Ende von Measure
+            if(site is {Kind:"kitchen",Owner:0} kitchen){LeafMeal(kitchen);return;}  // ↳ Der Küchenzugang liegt in der Standortansicht des tatsächlich gewählten Gebäudes.
+            if(V.DandelionAt(sampleCell)&&V.Nature.Spread>=2)why=V.SeedHeadAt(sampleCell)?  // ↳ Reife und Tracht auch bei satter Figur erklären.
+                "Pusteblume · Bei Trockenheit fliegen Samen. Mähen oder Pflücken verhindert den Flug.":  // ↳ Der nächste Vergleich in der Karte zeigt die Folgen.
+                (V.F.Season==0?"Frühe Bienennahrung. ":"")+"Die Rosette bremst den Rasen. Reife Samen können Unkraut ins Beet tragen.";  // ↳ Die frühe Tracht ist auf den Frühling begrenzt.
             Hint(why,671,599,764,Ink,18,25);  // ↳ Ruft Hint auf
             if(site==null&&V.MeadowAllowed(sampleCell))DandelionButton(sampleCell);  // ↳ Hält den zweiten Handgriff auf der eigenen freien Wiese bereit.
             CareButton(tree?"prune":"mow",tree?site!.At:sampleCell);  // ↳ Ruft CareButton auf
@@ -437,8 +476,25 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Button(669,670,239,43,label,()=>{  // ↳ Bindet den Auftrag an das bei der Anzeige geprüfte Feld.
             if(App.Act(V.Order("dandelion",where)))App.Open("");  // ↳ Erst ein angenommener Auftrag schließt die Standortansicht.
         },blocked:reason,size:17,control:label,advice:check.Message);  // ↳ Erläutert die Wirkung oder den konkreten Sperrgrund.
-        Hint(check.Message,923,677,533,reason==null?Green:Rust,16,20);  // ↳ Macht den sofortigen Verzehr bereits vor dem Klick deutlich.
-    }  // ↳ Ende von DandelionButton.
+        if(V.FreshLeaves){  // ↳ Eine vorhandene Portion lässt sich vom Pflückort aus wiederfinden.
+            var target=V.LeafKitchen;  // ↳ Die Karte erlaubt auch die Wahl einer anderen Küche.
+            Button(920,670,213,43,"Zur Küche",()=>OpenNature(target!.At),blocked:target==null?"Keine eigene Küche.":null,size:16);  // ↳ Nur hinzeigen, noch keine Arbeit.
+            Hint("1 Portion Blätter · verdirbt am Tagesende.",1145,677,306,Green,16,20);  // ↳ Keine zweite Sammlung auf Vorrat.
+        }else if(V.DandelionAt(where)){  // ↳ Der bisherige unmittelbare Verzehr bleibt eine unabhängige Wahl.
+            var pick=V.CanTend("wildleaves",where);  // ↳ Auch ohne Hunger ist Sammeln für die Küche erlaubt.
+            Button(920,670,213,43,"Für Küche pflücken",()=>{if(App.Act(V.Order("wildleaves",where)))App.Open("");},  // ↳ Bestätigt nur die Ernte, keinen Küchenweg.
+                blocked:pick.Ok?null:pick.Message,size:16,advice:pick.Message);  // ↳ Sperre vor Auftragserteilung zeigen.
+            Hint(pick.Ok?"Blätter nur heute haltbar. Sofort essen oder mitnehmen.":pick.Message,1145,677,306,pick.Ok?Green:Rust,15,19);  // ↳ Beide Entscheidungen sind endgültig für diese Rosette.
+        }else Hint(check.Message,923,677,533,Rust,16,20);  // ↳ Auf einer leeren Fläche den Grund nennen.
+    }  // ↳ Ende der Wiesenaktionen.
+    void LeafMeal(Site kitchen){  // ↳ Frische Tagesportion an der ausgewählten eigenen Küche.
+        var ready=V.CanTend("wildmeal",kitchen.At);  // ↳ Eigene Tür, Zugang, Hunger und Portion gültig?
+        T(V.FreshLeaves?"1 Portion Löwenzahnblätter · verdirbt am Tagesende":"Keine frischen Löwenzahnblätter",671,623,766,19,Green,false,true);  // ↳ Die Menge entspricht der einzigen verfügbaren Portion.
+        Hint(ready.Ok?"Die Figur geht zur Küchentür, richtet die Blätter als Wildsalat an und isst sie. Das senkt den Hunger um bis zu 5 Punkte.":ready.Message,671,668,749,ready.Ok?Ink:Rust,18,25);  // ↳ Den Verbrauch erst bei Abschluss ankündigen.
+        Button(669,781,371,43,"Wildsalat zubereiten",()=>{if(App.Act(V.Order("wildmeal",kitchen.At)))App.Open("");},  // ↳ Nur der tatsächlich bestätigte Küchenweg führt zum Essen.
+            blocked:ready.Ok?null:ready.Message,primary:true,size:17);  // ↳ Keine zweite Mahlzeit aus derselben Portion.
+        Button(1051,781,408,43,"Regeln und Auswirkungen",()=>climateTab=2);  // ↳ Die Spielregeln bleiben am gleichen Ort erreichbar.
+    }  // ↳ Ende der Küchenansicht.
 
     void CareButton(string tool,Cell where)  // ↳ Definiert die Aktion CareButton
     {  // ↳ Beginn von CareButton

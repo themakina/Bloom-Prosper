@@ -6,6 +6,7 @@ public sealed class Desk  // ↳ Definiert die Klasse Desk
 {  // ↳ Beginn von Desk
     public int Size{get;set;}=100;  // ↳ Definiert die Eigenschaft Size vom Typ int
     public bool ColourAssist{get;set;}  // ↳ Definiert die Eigenschaft ColourAssist vom Typ bool
+    public bool DetailedJobs{get;set;}  // ↳ Für jedes Bedienprofil die ausführliche Arbeitsliste getrennt merken.
     public bool CompactNav{get;set;}  // ↳ Definiert die Eigenschaft CompactNav vom Typ bool
     public int HudSize{get;set;}=100;  // ↳ Definiert die Eigenschaft HudSize vom Typ int
     public int Text{get;set;}=100;  // ↳ Definiert die Eigenschaft Text vom Typ int
@@ -70,7 +71,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
 
 public partial class Hud  // ↳ Definiert die Klasse Hud
 {  // ↳ Beginn von Hud
-    static bool IsSide(string panel)=>panel is "retreat" or "morning" or "hall" or "camera" or "info" or "terrain" or "build" or "garden" or "seeds" or "land" or "zones" or "station" or "find" or "paper" or "inbox" or "jobs" or "route" or "supply" or "waterplan" or "settlement";  // ↳ IsSide liefert panel is "retreat" or "morning" or "hall"…
+    static bool IsSide(string panel)=>panel is "retreat" or "morning" or "hall" or "camera" or "info" or "terrain" or "build" or "garden" or "seeds" or "land" or "zones" or "station" or "find" or "paper" or "sky" or "inbox" or "jobs" or "route" or "supply" or "waterplan" or "settlement";  // ↳ IsSide liefert panel is "retreat" or "morning" or "hall"…
     bool side,folded,grab,resize;  // ↳ Legt side, folded, grab, resize vom Typ bool an
     internal bool CameraCaptured=>grab||resize||GetViewport().GuiGetFocusOwner() is Godot.Range range&&range.IsVisibleInTree();  // ↳ CameraCaptured liefert grab||resize||GetViewport()…
     Rect2 panelRect;  // ↳ Legt panelRect vom Typ Rect2 an
@@ -81,7 +82,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     string lastPanel="";  // ↳ Initialisiert lastPanel mit ""
     Desk StylePrefs=>App.Desk;  // ↳ StylePrefs liefert App.Desk
     internal bool InPanel=>IsSide(App.Panel);  // ↳ InPanel liefert IsSide(App.Panel)
-    internal void Unfold(){folded=false;grab=resize=false;lastPanel="";}  // ↳ Definiert die Aktion Unfold
+    internal void Unfold(){jobOverview=false;jobPage=0;folded=false;grab=resize=false;lastPanel="";}  // ↳ Bei jedem Öffnen die erste Arbeitsseite und das gespeicherte Profil verwenden.
     internal Vector2 ToScreen(Vector2 p)=>panelOrigin+(p-new Vector2(Right,116))*panelScale;  // ↳ ToScreen liefert panelOrigin+(p-new Vector2(Right,116)…
     Rect2 Project(Rect2 r)=>new(ToScreen(r.Position),r.Size*panelScale);  // ↳ Project liefert eine neue Instanz mit (ToScreen(r.Position),r.Size*panelScale)
     internal void TickUi(float dt){  // ↳ Definiert die Aktion TickUi
@@ -113,7 +114,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     string PanelTitle()=>App.Panel switch{  // ↳ PanelTitle liefert den passenden Fall für App.Panel
         "hall"=>"Fachmarkt","camera"=>"Kamera","station"=>"Regenstation","info"=>App.Target?.Spec.Name??"Auswahl","terrain"=>"Gelände","seeds"=>"Saatgut",  // ↳ Für "hall" gilt "Fachmarkt"
         "nature"=>"Vegetation","retreat"=>"Sitzplatz","morning"=>"Morgenrunde","waterplan"=>"Gießkanne","garden"=>"Garten","build"=>"Bauplanung","find"=>"Suche","inbox"=>"Nachrichten","paper"=>"Der Talbote","jobs"=>"Arbeitsplan","route"=>"Gartenroute",  // ↳ Für "nature" gilt "Vegetation"
-        "supply"=>"Lager","zones"=>"Zonen","settlement"=>"Ortsentwicklung",_=>"Grundstück"  // ↳ Für "supply" gilt "Lager"
+        "supply"=>"Lager","zones"=>"Zonen","settlement"=>"Ortsentwicklung","sky"=>"Wetterstation",_=>"Grundstück"  // ↳ Für "supply" gilt "Lager"
     };  // ↳ Ende von PanelTitle
     void FinishPanel(){  // ↳ Definiert die Aktion FinishPanel
         if(!side)return;  // ↳ Beendet den Aufruf, falls !side

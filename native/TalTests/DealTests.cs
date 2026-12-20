@@ -648,7 +648,10 @@ static class DealTests  // ↳ Definiert die Klasse DealTests
             catch(InvalidDataException e)when(e.Message.Contains("(Liefervertrag)")){}  // ↳ Nur die fachlich richtige Ablehnung gilt.
             Good(v.Finish());v=Reload(v);Check(v.Stock==2&&v.Deal!.Buyer=="inn"&&v.F.Money==cash+other.Price+other.Bonus,"Andere Vereinbarung voll erfüllt");  // ↳ Der Einzelbonus der Mühle bleibt unberührt.
             Good(v.Finish());v=Reload(v);Check(v.Deal==null&&v.Stock==0&&v.F.Money==cash+other.Price+other.Bonus+q.Price&&Booked(v,"Vertragsbonus",true)==0,"Verbindliche letzte Lieferung ohne Restbonus");  // ↳ Selbst nach zwei vollen Zahlungen gibt es keinen Bonus für die aufgegebene Folge.
-            decimal final=v.F.Money;Until(ref v,9);Check(v.F.Money==final,"Keine Reststrafe für entfallene Termine");  // ↳ Beide entfallenen Abende bleiben ohne Buchung.
+            var last=v.RecallContracts("inn").Single(m=>m.Day==4);  // ↳ Auch mit mehreren Vertragspartnern nur die letzte tatsächlich fällige Lieferung merken.
+            Check(last.Units==2&&last.Paid==q.Price&&last.Bonus==0&&v.RecallContracts("mill").Single().Bonus==other.Bonus,"Kündigung erhält den Beleg des anderen Käufers");  // ↳ Keine Verwechslung der beiden Bonusregeln.
+            decimal final=v.F.Money;Until(ref v,9);Check(v.F.Money==final,"Keine Reststrafe für entfallene Termine");
+            Check(!v.RecallContracts("inn").Any(m=>m.Day>4),"Kein Eintrag für entfallene Abholungen");  // ↳ Spätere Abende ändern weder Beleg noch Bilanz.  // ↳ Beide entfallenen Abende bleiben ohne Buchung.
         }  // ↳ Ende der Vergleiche mit und ohne bisherige Strafe.
         Good(farm.CancelDeal(farm.QuoteDealExit(farm.Deal!)!));Good(farm.Finish());  // ↳ Zusätzlich ohne Vorrat am letzten verbindlichen Abend prüfen.
         Check(farm.Deal!.Buyer=="mill"&&Booked(farm,"Vertragsstrafe",false)==q.Penalty,"Letzter Fehlabend trotz Kündigung");  // ↳ Eine Kündigung ersetzt keine fällige Zahlung.
@@ -1147,7 +1150,103 @@ static class DealTests  // ↳ Definiert die Klasse DealTests
         Console.WriteLine("OK VERTRAGSKASSE · 25,70 € Ausfallrisiko vor 12,24 € Rate · Tag 8 nach Laden · Entwarnung durch Ersatzware");  // ↳ Kennzeichnet die Gegenprobe beider Tagesabschlüsse.
     }  // ↳ Ende von MissedBeforeRepayment
 
+    static void RecallParallel(){  // ↳ Zwei laufende Aufträge derselben Ware mit verschiedenen Partnern.
+        var v=Valley.Create(263);v.F.Money=500;  // ↳ Dieselben Voraussetzungen wie im Abholvergleich.
+        var inn=v.DealQuote("pumpkin",new(2,2){Start=1},quantity:2,buyer:"inn");Good(v.SignDeal(inn));  // ↳ Die erste Lieferung ist schon am Folgetag fällig.
+        var mill=v.DealQuote("pumpkin",new(2,2){Start=2},quantity:2,buyer:"mill");Good(v.SignDeal(mill));  // ↳ Die Mühle wechselt sich mit dem Gasthaus ab.
+        Good(v.Finish());  // ↳ Noch keine Abholung am Tag der Unterschrift.
+        foreach(var order in new[]{inn,mill}){  // ↳ Je ein bezahlter Termin beider Käufer.
+            Supply(v,order.K,2,1);Good(v.Finish());v=Reload(v);  // ↳ Die verkleinerte Vollmenge zählt als erfüllt.
+            var entry=v.RecallContracts(order.Buyer,"erfüllt").Single();  // ↳ Die Suche darf keinen Teilmengenhinweis liefern.
+            Check(entry.Required==2&&entry.Units==2&&entry.Day==order.First&&entry.Paid==order.Price,"Voller kleiner Vertrag beim richtigen Abnehmer");  // ↳ Ursprüngliche Menge und Frist am echten Beleg prüfen.
+        }  // ↳ Beide Verträge laufen noch.
+        var bad=Reload(v);bad.S.Intelligence!.Contracts![0]=bad.S.Intelligence.Contracts[0] with{Quantity=1};Reject(bad);  // ↳ Eine kleinere Sollmenge als die Übergabe ist ungültig.
+        v.S.Intelligence!.Contracts=null;v=Reload(v);  // ↳ Ein Hof enthält nur die ursprünglichen Einzelbelege der beiden laufenden Verträge.
+        Check(v.RecallContracts(inn.Buyer).Single().Day==inn.First&&v.RecallContracts(mill.Buyer).Single().Day==mill.First,"Übernahme beider laufenden Verträge");  // ↳ Keine Übernahme nur des nächsten Auftrags.
+        Good(v.ForgetContracts(inn.Buyer));v=Reload(v);  // ↳ Einzelnen Käufer trotz noch offener Termine vergessen.
+        Check(v.RecallContracts(inn.Buyer).Count==0&&v.RecallContracts(mill.Buyer).Single().Paid==mill.Price,"Andere Abholung bleibt erhalten");  // ↳ Der noch laufende Vertrag ersetzt keinen gelöschten Nachweis.
+        Console.WriteLine("OK PARALLELRÜCKBLICK · zwei verkleinerte Vollmengen, verschiedene Käufer und Preise, zwei Altbelege, getrenntes Vergessen");  // ↳ Die Suchergebnisse und Mengen neben der Zahlungsprobe abnehmen.
+    }  // ↳ Diese Gegenprobe ergänzt den bestehenden Zehnjahresvergleich.
+    static void RecallDecade(){  // ↳ Zehn vollständige Jahre mit laufenden Verträgen und einem frühen Hofverkauf.
+        var(v,ask)=IntelligenceTests.Context();v.Game.SetLength(7);v.F.Money=500;  // ↳ Kurze Jahreszeiten mit echtem Tagesabschluss.
+        var ticket=v.Brain.Prepare(ask)!;OutletWork(v,v.Brain.Commit(ticket,ticket.Selected));  // ↳ Ein Apfel wechselt nach Zahlung den Besitzer.
+        var sale=v.Experience(ask.Actor)!.Recent.Single();  // ↳ Das ursprüngliche Gebot als unabhängiger Vergleich.
+        for(int i=0;i<15;i++)Good(v.Brain.Decline(v.Brain.Prepare(ask)!));  // ↳ Die frühe Übergabe aus den jüngsten zwölf Gesprächen drängen.
+        var q=v.DealQuote("radish",new(2,1),true);Good(v.SignDeal(q));  // ↳ Die Mühle erhält zuerst eine Teilmenge.
+        Until(ref v,q.First);Supply(v,q.K,3,1);Good(v.Finish());v=Reload(v);  // ↳ Den laufenden Vertrag mit echtem Abholbeleg laden.
+        var first=v.RecallContracts(q.Buyer,"Wann gab es zu wenig Radieschen?").Single();  // ↳ Eine Frage nach Fehlmengen schließt Teilmengen ein.
+        Check(first.Paid==Booked(v,"Lieferungen",true)&&first.Fee==Booked(v,"Vertragsstrafe",false)&&v.Deal!.Pickups!.Count==1,"Früher Vertragsbeleg");  // ↳ Vor der Verdichtung mit Tagesbuch und aktivem Vertrag vergleichen.
+        Good(v.Finish());  // ↳ Eine zweite fällige Abholung fällt aus.
+        for(int year=1;year<=10;year++){  // ↳ Jedes Jahr einen weiteren Vertrag mit einem anderen Betrieb durchspielen.
+            var next=v.DealQuote("tomato",new(2,1));Good(v.SignDeal(next));  // ↳ Verbindliche Folge von zwei Abholungen.
+            while(v.F.Day<next.First)Good(v.Finish());  // ↳ Bis zum ersten Termin ohne Kalendersprung spielen.
+            Supply(v,next.K,next.Units,1);Good(v.Finish());v=Reload(v);  // ↳ Wirklich bezahlt und noch eine Abholung offen.
+            var current=v.RecallContracts(next.Buyer,"Wann wurden Tomaten bezahlt?").First();  // ↳ Nur abgewickelte Termine werden gefunden.
+            Check(v.Deal!.Pickups!.Count==1&&current.Signed==next.First-Valley.DealLead&&current.Times==year&&current.Paid==Booked(v,"Lieferungen",true),"Aktiver Jahresvertrag "+year);  // ↳ Keine Bonuszahlung oder offene Zusage mitzählen.
+            Supply(v,next.K,next.Units,1);Good(v.Finish());  // ↳ Erst die vollständige Serie verdient den Abschlussbonus.
+            while(v.F.Year==year)Good(v.Finish());v=Reload(v);  // ↳ Den echten Jahreswechsel und die Speicherung durchlaufen.
+            Check(v.RecallContracts(next.Buyer,"Bonus").Single().Times==year&&v.RecallContracts(next.Buyer,"Radieschen").Count==0,"Getrennte Betriebe "+year);  // ↳ Der alte Hofbeleg darf nicht zum zweiten Käufer wandern.
+        }  // ↳ Ein Jahrzehnt ohne zusätzlichen Gesprächsverkauf.
+        var before=ValleyStore.Encode(v);  // ↳ Die Suche darf weder Zahlungen noch die Welt ändern.
+        Check(v.F.Year==11&&v.Experience(ask.Actor)!.Recent.All(e=>e.Outcome==ConversationEnd.Declined)&&v.RecallTalks(ask.Actor,"Wann habe ich Äpfel verkauft?").Single()==sale&&  // ↳ Ein verdrängter Verkauf bleibt privat auffindbar.
+            v.RecallTalks(ask.Actor,"Welche Äpfel wurden bezahlt?").Single()==sale&&v.RecallTalks(ask.Actor,"Was wurde nicht bezahlt?").Count==12&&  // ↳ Eine abgesagte Lieferung bleibt ohne Einnahme.
+            v.RecallTalks(ask.Actor==2?3:2,"Äpfel").Count==0&&v.RecallContracts(q.Buyer,"Radieschen teilweise bezahlt").Single()==first&&  // ↳ Kein Übergang zwischen Personen und Vertragsbetrieben.
+            v.RecallContracts(q.Buyer,"Wofür habe ich eine Strafe bezahlt?").Count==2&&v.RecallContracts(q.Buyer,"Was wurde nicht abgeholt?").Single().Units==0&&  // ↳ Ausfall und Teilzahlung unterscheiden.
+            before.SequenceEqual(ValleyStore.Encode(v)),"Rückblick über zehn Jahre ohne Buchung");  // ↳ Keine Frage im Speicherstand.
+        var inn=Valley.DealBuyer("tomato")!;  // ↳ Zweiter Abnehmer mit vollständig bedienten Verträgen.
+        Check(v.RecallContracts(inn,"Vollständig gelieferte Tomaten").Count==2&&v.RecallContracts(inn,"Ohne Bonus").Single().Bonus==0&&  // ↳ Die letzte Vollmenge bleibt auch mit Bonus ein erfüllter Termin.
+            v.RecallContracts(inn,"Gasthaus mit Prämie ohne Strafe").Single().Times==10&&v.RecallContracts(inn,"Tomatensoße").Count==0,"Bonus, Vollmenge und ähnlich bezeichnete Ware");  // ↳ Keine Verwechslung zwischen frischer und verarbeiteter Tomate.
+        Check(v.RecallContracts(q.Buyer,"Wann hat die Mühle nicht vollständig geliefert?").Count==2&&v.RecallContracts(q.Buyer,"Bezahlt mit Strafe").Single()==first&&  // ↳ Mangel mit und ohne Einnahme.
+            v.RecallContracts(q.Buyer,"Welche Radieschen waren ohne Zahlung?").Single().Units==0&&v.RecallContracts(q.Buyer,$"Tag {first.Day} ohne Bonus").Single()==first,"Teilzahlung, Ausfall und konkreter Tag");  // ↳ Ausschlüsse auf den vorliegenden Termin beziehen.
+        foreach(string question in new[]{"ohne Strafe","nicht abgeholt und bezahlt","Gasthaus Radieschen","Bonus ohne Bonus","Strafe oder Bonus","ohne","gekündigt"})  // ↳ Keine Verwechslungen oder ungesicherten Deutungen.
+            Check(v.RecallContracts(q.Buyer,question).Count==0,"Kein unzutreffender Vertragsbeleg");  // ↳ Bei unklarer Frage keine scheinbar passende Antwort.
+        Check(v.RecallTalks(ask.Actor,"Äpfel nicht abgelehnt").Single()==sale&&v.RecallTalks(ask.Actor,"Äpfel ohne Erlös").Count==12&&  // ↳ Die frühe Zahlung als einzigen positiven Treffer behalten.
+            v.RecallTalks(ask.Actor,"nicht mehr als vorher").Count==0&&v.RecallTalks(ask.Actor,"ohne Bonus").Count==0&&v.RecallTalks(ask.Actor,"gestern").Count==0&&  // ↳ Ohne Ausgangsgebot keine behauptete Preisentwicklung.
+            v.RecallTalks(ask.Actor,"Äpfel mit Zahlung am Tag 1").Single()==sale&&v.RecallTalks(ask.Actor,"abgebrochen").Count==0,"Gesprächsausgang und Zeitpunkt statt bloßer Wortähnlichkeit");  // ↳ Eine Absage ist kein abgebrochener Lieferweg.
+        Check(v.S.Intelligence!.Contracts!.Count==4&&v.Experience(ask.Actor)!.Earlier!.Count==1&&before.SequenceEqual(ValleyStore.Encode(v)),"Konstante Belegzahl und unveränderte Hofdaten");  // ↳ Zehn Jahre mit wiederholt gleichem Ausgang erzeugen keine zusätzlichen Belege.
+        var bad=Reload(v);bad.Experience(ask.Actor)!.Earlier!.Add(sale);Reject(bad);  // ↳ Doppelte alte Belege ablehnen.
+        Good(v.ConfigureMind("memory",new(Assistance.Off)));v=Reload(v);  // ↳ Auch die Langzeitsuche erfordert eine Freigabe.
+        Check(v.RecallTalks(ask.Actor,"bezahlt").Count==0&&v.RecallContracts(q.Buyer).Count==0,"Lesesperre nach zehn Jahren");  // ↳ Keine Suche durch die Sperre.
+        Good(v.ConfigureMind("memory",new()));Good(v.ForgetTalks(ask.Actor));v=Reload(v);  // ↳ Nur einen Haushalt einschließlich Archiv vergessen.
+        Check(v.RecallTalks(ask.Actor,"bezahlt").Count==0&&v.RecallContracts(q.Buyer,"Teilabholung").Single()==first,"Vergessen nur im gewählten Haushalt");  // ↳ Das andere Gedächtnis bleibt erhalten.
+        Good(v.ForgetContracts(q.Buyer));v=Reload(v);  // ↳ Nach dem Haushalt nur den Betrieb mit Fehlmengen löschen.
+        Check(v.RecallTalks(ask.Actor,"nicht abgelehnt").Count==0&&v.RecallContracts(q.Buyer,"ohne Bonus").Count==0&&  // ↳ Kein Archivtreffer aus absichtlich entfernten Daten.
+            v.RecallContracts(inn,"vollständig und ohne Strafe").Count==2,"Getrenntes Vergessen nach einem Jahrzehnt");  // ↳ Der zweite Betrieb behält beide vollständigen Zustände.
+        Console.WriteLine("OK BELEGFRAGEN · zehn Jahre, Teilzahlung und Ausfall, Vollmenge mit und ohne Bonus, verneinte Fragen, Tag, Verwechslung und getrenntes Vergessen");  // ↳ Keine eingegebenen Fragen protokollieren.
+        Console.WriteLine("OK ZEHNJAHRESRÜCKBLICK · zwölf jüngste Gespräche, älterer Apfelverkauf, zwei Käufer, zehn geladene laufende Folgeaufträge, Ausfall und Bonus getrennt");  // ↳ Ausschließlich sachliche Prüfaussage.
+    }  // ↳ Gemeinsame Abnahme von Haushalten und Betrieben.
+    static void ContractRecall(){  // ↳ Liefert echte Belege aus dem Tagesabschluss statt vorbereiteter Erinnerungen.
+        var v=Valley.Create(263);v.F.Money=500;  // ↳ Genügend Geld für eine tatsächliche Vertragsstrafe.
+        var q=v.DealQuote("radish",new(3,1),true);Good(v.SignDeal(q));  // ↳ Zwei Teilmengen und ein Ausfall im selben Vertrag.
+        Until(ref v,q.First);Supply(v,q.K,3,1);Good(v.Finish());v=Reload(v);  // ↳ Die erste Zahlung erfolgt für drei Stück.
+        var note=v.RecallContracts(q.Buyer,"Radieschen Fehlmenge").Single();  // ↳ Fehlmenge findet auch teilweise erfüllte Lieferungen.
+        Check(note.Paid==Booked(v,"Lieferungen",true)&&note.Fee==Booked(v,"Vertragsstrafe",false)&&note.Units==3&&note.Times==1,"Erinnerung an die Teilzahlung");  // ↳ Nur den verbuchten Betrag ausweisen.
+        var old=Reload(v);old.S.Intelligence!.Contracts=null;old=Reload(old);  // ↳ Einen früheren Hof mit laufendem Vertrag und Einzelbeleg nachstellen.
+        var untouched=ValleyStore.Encode(old);  // ↳ Ein bloßer Rückblick schreibt nichts.
+        Check(old.RecallContracts(q.Buyer).Single()==note&&untouched.SequenceEqual(ValleyStore.Encode(old)),"Beleg aus altem Hof");  // ↳ Keine fiktive Vertragsgeschichte aus Kalendersummen bilden.
+        var disabled=Reload(old);disabled.S.Intelligence!.Policies["memory"]=new(Assistance.Off);disabled=Reload(disabled);  // ↳ Ein früherer Hof hatte die Erinnerung bereits ausgeschaltet.
+        Good(disabled.ConfigureMind("memory",new()));Check(disabled.RecallContracts(q.Buyer).Count==0,"Kein Nachlesen bei früherer Sperre");  // ↳ Beim Einschalten keine alten Einzelbelege in das Gedächtnis kopieren.
+        Good(old.ForgetContracts(q.Buyer));old=Reload(old);  // ↳ Ein vorhandener Originalbeleg darf das Vergessen nicht aufheben.
+        Check(old.Deal!.Pickups!.Count==1&&old.RecallContracts(q.Buyer).Count==0,"Vertrag bleibt nach Vergessen erhalten");  // ↳ Nur das Gedächtnis wurde bereinigt.
+        Good(old.ConfigureMind("memory",new(Assistance.Off)));Good(old.Finish());old=Reload(old);  // ↳ Auch bei deaktivierter Erinnerung läuft der Vertrag weiter.
+        Good(old.ConfigureMind("memory",new()));Check(old.RecallContracts(q.Buyer).Count==0&&old.Deal!.Pickups!.Count==2,"Keine nachträgliche Aufzeichnung");  // ↳ Kein Wiederaufleben der alten Belege.
+        Supply(v,q.K,2,1);Good(v.Finish());Good(v.Finish());v=Reload(v);  // ↳ Eine weitere Teilzahlung und anschließend ein fehlender Bestand.
+        Check(v.Deal==null&&v.RecallContracts(q.Buyer,"teilweise").Single() is {Times:2,Units:2}&&v.RecallContracts(q.Buyer,"Strafe").Count==2,"Verdichtung nach Ausgang");  // ↳ Der letzte Teilbetrag ersetzt die frühere Anzeige.
+        Check(v.RecallContracts(q.Buyer,"geliefert").Count==0,"Ausfall ist keine vollständige Lieferung");  // ↳ Eine ausgefallene Lieferung darf keine Treffer für vollständige Erfüllung liefern.
+        var next=v.DealQuote("tomato",new(1,7));Good(v.SignDeal(next));Until(ref v,next.First);  // ↳ Ein anderer Betrieb bestellt eine andere Ware.
+        Supply(v,next.K,next.Units,1);Good(v.Finish());v=Reload(v);  // ↳ Hier ist der einmalige Abschlussbonus möglich.
+        var full=v.RecallContracts(next.Buyer,"erfüllt").Single();  // ↳ Die Suche erkennt auch erfüllte Abholungen mit Bonus.
+        Check(full.Bonus==next.Bonus&&full.Paid==next.Price&&next.Buyer!=q.Buyer&&v.RecallContracts(q.Buyer,"Tomate").Count==0,"Keine fremde Ware");  // ↳ Kein Vermischen der Käufer oder Zahlungen.
+        var tampered=Reload(v);var notes=tampered.S.Intelligence!.Contracts!;notes.Add(notes[0]);Reject(tampered);  // ↳ Ein verdoppelter Beleg ist kein weiterer Verkauf.
+        tampered=Reload(v);tampered.S.Intelligence!.Contracts![0]=full with{Buyer=q.Buyer};Reject(tampered);  // ↳ Kein fremder Vertragspartner für diese Ware.
+        Good(v.ForgetContracts(q.Buyer));v=Reload(v);  // ↳ Den ersten Betrieb einzeln löschen.
+        Check(v.RecallContracts(next.Buyer).Single()==full&&v.RecallContracts(q.Buyer).Count==0&&!v.ForgetContracts(q.Buyer).Ok,"Betriebe getrennt löschen");  // ↳ Alle anderen Belege bleiben erhalten.
+        Console.WriteLine("OK VERTRAGSGEDÄCHTNIS · Zwei Betriebe, Teilmenge, Ausfall, Bonus, Altbeleg, Suchbegriffe, Lesesperre, Vergessen und Laden");  // ↳ Ausschließlich anonymisierte Prüfergebnisse ausgeben.
+    }  // ↳ Abschluss der Gegenprobe für Abholungen.
     public static void Run(){  // ↳ Definiert die Aktion Run
+        ContractRecall();  // ↳ Nur abgeschlossene Termine als Betriebserinnerung auswerten.
+        RecallParallel();  // ↳ Kleinere Mengen und abwechselnde Verträge derselben Ware getrennt erinnern.
+        RecallDecade();  // ↳ Die getrennte Suche nach zehn vollständigen Jahren prüfen.
         ShiftedCash();  // ↳ Prüft die Zahlungsfolge bei selbst gewähltem Vorlauf.
         MissedBeforeRepayment();  // ↳ Prüft gleichzeitig fällige Lieferung und Rate.
         MinimumGrade();  // ↳ Prüft die Gütewahl vor dem Standardablauf.

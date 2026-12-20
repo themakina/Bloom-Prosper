@@ -5,6 +5,7 @@ public enum BulletinKind { Farm, Warning, Discovery, Harvest, Supply, Market, Ho
 public sealed record Bulletin(int Day,int Minutes,string Text,int Site,BulletinKind Kind,  // ↳ Definiert den Datensatz Bulletin
     string Path="",int Count=1,bool Read=false)  // ↳ Übernimmt Path vom Typ string
 {  // ↳ Beginn von Bulletin
+    public bool SameNotice(Bulletin n)=>Day==n.Day&&Kind==n.Kind&&Site==n.Site&&Text==n.Text&&Path==n.Path;  // ↳ Verlauf und wartende Karte gruppieren nur denselben Anlass am selben Ziel und Tag.
     [System.Text.Json.Serialization.JsonIgnore] public bool Warning=>Kind is BulletinKind.Warning or BulletinKind.Supply;  // ↳ Warning liefert Kind is BulletinKind.Warning or…
 }  // ↳ Ende von Bulletin
 
@@ -65,7 +66,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         else FlushNotes();  // ↳ Führt den Alternativzweig aus
         var notes=pendingNotes??(S.Guide??=new()).Notes;  // ↳ Initialisiert notes mit pendingNotes oder ersatzweise (S.Guide??=new())…
         var entry=new Bulletin(F.Day,Math.Clamp((int)(F.Minutes+1e-8),0,1439),text,site,kind,path,Read:read);  // ↳ Ein Rechenrest an der Schichtgrenze darf die Meldung nicht um eine Minute vorverlegen.
-        int idx=notes.FindIndex(n=>n.Day==F.Day&&n.Kind==kind&&n.Site==site&&n.Text==text&&n.Path==path);  // ↳ Initialisiert idx mit notes.FindIndex(n=>n.Day==F.Day&&n.Kind=…
+        int idx=notes.FindIndex(entry.SameNotice);  // ↳ Die Gruppe anhand desselben Schlüssels wie in der Hofpost suchen.
         if(idx>=0){  // ↳ Führt den Zweig aus, wenn idx>=0
             entry=entry with{Count=Math.Min(9999,notes[idx].Count+1),Read=read||notes[idx].Read};  // ↳ Setzt entry auf eine Kopie von entry mit angepassten Werten
             notes.RemoveAt(idx);  // ↳ Ruft notes.RemoveAt mit idx auf

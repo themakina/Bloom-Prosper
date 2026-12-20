@@ -359,6 +359,13 @@ public partial class Person : Node3D  // ↳ Definiert die Klasse Person mit Nod
     internal bool HandlingSample=>previousAction=="water_sample"&&implement.Visible;  // ↳ HandlingSample liefert previousAction=="water_sample"&&implement…
     internal bool FillingCan=>previousAction=="fill"&&can.Visible;  // ↳ FillingCan liefert previousAction=="fill"&&can.Visible
     internal bool HandlingCrop=>previousAction=="harvest"&&implement.Visible;  // ↳ HandlingCrop liefert previousAction=="harvest"&&implement…
+    internal void PrepareParcel(){  // ↳ Nur die Einräumkraft trägt im Korb ein neutrales Paket aus der heutigen Lieferung.
+        var parcel=new Skin();  // ↳ Die eigene Person erhält das Modell einmalig vor dem ersten Gang.
+        parcel.Form("bc8553",new(54,110,78),new(220,110,78),new(234,95,66));  // ↳ Das Packstück bleibt innerhalb der Korböffnung und ragt über den Rand.
+        parcel.Form("ead9ab",new(181,112,80),new(207,112,80));  // ↳ Die helle Banderole hebt sich vom Paket ab.
+        parcel.Form("f8f2dc",new(234,58,32),new(236,58,32));  // ↳ Das Paketetikett enthält weder einen erfundenen Preis noch eine Mengenangabe.
+        cargo.Mesh=parcel.Bake(fabric);  // ↳ Die Tragepose blendet das Paket beim leeren Rückweg aus.
+    }  // ↳ Waren und Ladungszähler der Spielfigur bleiben unverändert.
     internal void HarvestCargo(Valley v)=>MixedCargo(v,v.S.Payload,v.LoadLimit>Valley.HandLimit);  // ↳ HarvestCargo liefert MixedCargo(v,v.S.Payload,v…
     internal void MixedCargo(Valley v,List<int>? ids,bool big){  // ↳ Definiert die Aktion MixedCargo
         int n=ids?.Count??0,id=n>0?ids![^1]:0;  // ↳ Legt n, id vom Typ int an

@@ -301,22 +301,7 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
         public void StockModel(DisplayBay bay){  // ↳ Definiert die Aktion StockModel
             var p=Valley.RangeGoods[bay.Product];  // ↳ Initialisiert p mit Valley.RangeGoods[bay.Product]
             if(p.Kind==SupplyKind.Obstbäume||Valley.Potted(p.Key)){GardenStock(p.Key,1);return;}  // ↳ Führt den Zweig aus, wenn p.Kind==SupplyKind.Obstbäume||Valley…
-            if(p.Kind==SupplyKind.Werkzeuge){  // ↳ Führt den Zweig aus, wenn p.Kind==SupplyKind.Werkzeuge
-                Box(0,.162f,0,.209f,.32f,.048f,graphite,Coat.Iron);  // ↳ Ruft Box auf
-                if(p.Key=="werk.schnur"){  // ↳ Führt den Zweig aus, wenn p.Key=="werk.schnur"
-                    Turn(new(0,.135f,.04f),new(0,.135f,.179f),.084f,.087f,oak,Coat.Linen);  // ↳ Ruft Turn auf
-                }else if(p.Key=="werk.ernte"){  // ↳ Ende von Bedingung p.Key=="werk.schnur"
-                    for(int j=-1;j<=1;j+=2){  // ↳ Wiederholt den Schritt, solange j<=1
-                        Beam(new(.067f*j,.03f,.061f),new(-.052f*j,.299f,.061f),.027f,.026f,aluminium,Coat.Iron);  // ↳ Ruft Beam auf
-                        Box(.053f*j,.052f,.082f,.048f,.072f,.033f,saffron,Coat.Iron);  // ↳ Ruft Box auf
-                    }  // ↳ Ende von Zählschleife
-                }else{  // ↳ Ende von Bedingung p.Key=="werk.ernte"
-                    Box(0,.134f,.053f,.031f,.251f,.035f,oak);  // ↳ Ruft Box auf
-                    Box(0,.245f,.059f,p.Key=="werk.ratsche"?.057f:.155f,.091f,.035f,aluminium,Coat.Iron);  // ↳ Ruft Box auf
-                    Box(0,.051f,.053f,.061f,.081f,.041f,saffron,Coat.Iron);  // ↳ Ruft Box auf
-                }  // ↳ Ende von Alternativzweig
-                return;  // ↳ Beendet den Aufruf
-            }  // ↳ Ende von Bedingung p.Kind==SupplyKind.Werkzeuge
+            if(p.Kind==SupplyKind.Werkzeuge){ToolCard(p.Key);return;}  // ↳ Dieselbe Form erscheint im Regal, beim Drehen und im beladenen Wagen.
             if(p.Kind==SupplyKind.Küche){Jar(p.Key);return;}  // ↳ Führt den Zweig aus, wenn p.Kind==SupplyKind.Küche
             if(p.Kind is SupplyKind.Saatgut or SupplyKind.Großpackungen){Packet(p);return;}  // ↳ Führt den Zweig aus, wenn p.Kind is SupplyKind.Saatgut or…
             if(Technical(p.Key))return;  // ↳ Beendet den Aufruf, falls Technical(p.Key)

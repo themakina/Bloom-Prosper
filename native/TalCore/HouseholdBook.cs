@@ -189,10 +189,12 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     // Marktpreises (Game.PriceSteps), dann die Prozentpunkte des Haushalts und der Geschmack der Sorte
     // auf diesen Preis. Jede Zeile ist der Unterschied zweier auf den Cent gerundeter Zwischenpreise,
     // daher ergeben die Zeilen genau den Preis der Dorfrunde, und kein Einfluss zählt zweimal.
-    public IReadOnlyList<PricePart> DoorPriceParts(int id,string k){  // ↳ Definiert DoorPriceParts mit Rückgabetyp IReadOnlyList<PricePart>
-        if(id is <2 or >5||!Produce(k))return [];  // ↳ Liefert [], falls id is <2 or >5||!Produce(k)
-        return DoorLotParts(id,DoorLot(k,1));  // ↳ Das Haushaltsbuch behält seine bisherige Beispielcharge für die Nachfrage.
-    }  // ↳ Ende der Beispielrechnung.
+    public IReadOnlyList<PricePart> DoorPriceParts(int id,string k)=>DoorSample(id,k).Parts;  // ↳ Die bisherige Preisauskunft nutzt unverändert dieselbe Rechnung.
+    public (Lot? Source,IReadOnlyList<PricePart> Parts) DoorSample(int id,string k){  // ↳ Verknüpft den ersten Stückpreis im Haushaltsbuch mit der tatsächlich betrachteten Charge.
+        if(id is <2 or >5||!Produce(k))return (null,[]);  // ↳ Nur bekannte Haushalte und Erzeugnisse haben einen Haustürpreis.
+        var lot=DoorLot(k,1);  // ↳ Übernimmt Güte, Lager und Geschmack genau aus der Wahl für die Nachfrage.
+        return (lot.Id==0?null:lot,DoorLotParts(id,lot));  // ↳ Bei einer Beispielrechnung ohne Bestand fehlt bewusst jede lieferbare Quelle.
+    }  // ↳ Diese Auskunft bindet keine Ware und verändert keine Geldbörse.
     IReadOnlyList<PricePart> DoorLotParts(int id,Lot lot){  // ↳ Erklärt das erste Stück wahlweise für die konkrete Charge des Ladescheins.
         string k=lot.K;  // ↳ Ware, Güte und Geschmack stammen aus derselben Charge.
         var steps=Game.PriceSteps(k,lot.Q).ToList();  // ↳ Initialisiert steps mit eine Liste aus Game.PriceSteps(k,lot.Q)

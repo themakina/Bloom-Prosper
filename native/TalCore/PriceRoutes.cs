@@ -21,7 +21,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             decimal unit=ListPrice(SeedOf(line.Key),1),list=ListPrice(line.Key,line.Units);  // ↳ Nutzt sowohl den regulären Einzelpreis als auch die bestehende Staffel je Position.
             List<(string Label,decimal Price)> steps=[($"{units} × {Euro.Show(unit)}"+(bulk?" einzeln":""),unit*units),  // ↳ Beginnt vor jedem Abzug.
                 (bulk?"Mengenrabatt je Sechserpack":"Mengenrabatt",list)];  // ↳ Der Rabatt für zwei Packungen wird aus zweimal sechs Portionen berechnet.
-            if(BargainFor(line.Key) is {} b)steps.Add(($"{(b.Clearance?"Saisonschluss":"Angebot")} −{b.Percent} %",line.Price));  // ↳ Nur die wirksame Aktion mindert den bereits gestaffelten Preis.
+            if(BargainFor(line.Key) is {} b)steps.Add(($"{(b.ShelfKey!=null?"Restposten":b.Clearance?"Saisonschluss":"Angebot")} −{b.Percent} %",line.Price));  // ↳ Trennt die Regalaktion vom Nachlass des Lieferanten.
             result.Add(RouteParts(steps));  // ↳ Zeigt Differenzen in Cent und lässt wirkungslose Schritte weg.
         }  // ↳ Ende der Warenkorbpositionen.
         return result;  // ↳ Ändert weder Regal, Einkaufsliste noch Kasse.

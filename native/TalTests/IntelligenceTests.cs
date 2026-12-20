@@ -52,7 +52,121 @@ internal static class IntelligenceTests  // ↳ Definiert die Klasse Intelligenc
         }  // ↳ Beide Abbruchwege geben die ursprüngliche Zusage frei.
         Console.WriteLine("OK GEBOTSABBRUCH · geänderter Stückpreis nach Laden, Rückgabe und Abbruch ohne Zahlung, ursprüngliches Gebot und neues Gespräch");  // ↳ Kennzeichnet die Preisbindungsprobe.
     }  // ↳ Ende der Probe zur Gesprächszusage.
+    static void MarketGuardChecks(){  // ↳ Die Freigaben mit tatsächlichen Standgeboten und Ankunft am Ziel prüfen.
+        var (v,ask)=Context();  // ↳ Derselbe Hof mit drei freien Äpfeln wie bei der Preisprobe.
+        foreach(var mode in new[]{Assistance.Off,Assistance.Classic,Assistance.Analysis,Assistance.Decision,Assistance.Autonomous}){  // ↳ Alle alten Speicherwerte behalten ihre Wirkung.
+            Require(v.ConfigureMind("market",new(mode)).Ok&&Reload(v).Policy("market").Mode==mode,"Bisheriger Modus "+mode);  // ↳ Auch ein fehlender Grenzsatz ist zulässig.
+        }  // ↳ Danach nur noch explizite neue Freigaben prüfen.
+        void Set(MarketLimits limits,Assistance mode=Assistance.Decision)=>Require(v.ConfigureMind("market",new(mode){Limits=limits}).Ok,"Verkaufsgrenzen speichern");  // ↳ Derselbe Weg wie im Profil.
+        Set(new(),Assistance.Recommendation);v=Reload(v);  // ↳ Eigene sechste Auswahl ohne Änderung der gespeicherten Nummern.
+        var advice=v.Brain.Prepare(ask)!;var before=ValleyStore.Encode(v);  // ↳ Nicht einmal das Gespräch gilt bereits als Zusage.
+        Require(v.Brain.RecommendBid(advice)?.Unit==advice.State.Options.Max(o=>o.Unit)&&!v.Brain.Commit(advice,advice.Selected).Ok&&  // ↳ Ohne Modell gilt die höchste zulässige Variante.
+            !v.Brain.Decline(advice).Ok&&before.SequenceEqual(ValleyStore.Encode(v)),"Empfehlung ohne Reservierung, Buchung oder Absage");  // ↳ Auch keine Änderung des Vertrauens.
+        Set(new(Deviation:0),Assistance.Recommendation);  // ↳ Nur der klassische Preis ist zulässig.
+        var exact=v.Brain.Prepare(ask)!;var other=exact.State.Options.First(o=>o.Unit!=exact.Pick!.Unit);  // ↳ Ein abweichender Modellwunsch darf die Preisgrenze nicht übergehen.
+        Require(v.Brain.MarketBlock(exact,other)!=null&&v.Brain.RecommendBid(exact,other.Id)==exact.Pick,"Abweichung gegen klassisches Gebot");  // ↳ Gültige Alternative bleibt erklärbar.
+        ask=ask with{Ask=1m};  // ↳ Ein fester Wunschpreis je Apfel macht die Summen eindeutig.
+        foreach(var guard in new[]{new MarketLimits(Cash:v.F.Money+.01m),new(Floor:1.01m),new(Keep:3),new(Daily:.99m),new(Weekly:.99m)}){  // ↳ Jede Grenze muss schon für sich greifen.
+            Set(guard);var blocked=v.Brain.Prepare(ask)!;before=ValleyStore.Encode(v);  // ↳ Die Preisansicht bleibt ohne Kauf zugänglich.
+            Require(blocked.Pick?.Unit==1&&v.Brain.MarketBlock(blocked,blocked.Pick)!=null&&!v.Brain.Commit(blocked,blocked.Selected).Ok&&  // ↳ Auch die direkte Zusage scheitert am Fachbefehl.
+                before.SequenceEqual(ValleyStore.Encode(v)),"Einzelgrenze und unveränderter Hof");  // ↳ Weder Ware noch Geld oder Gespräche reservieren.
+        }  // ↳ Alle fünf Sperrgründe sind unabhängig von der Preisabweichung.
+        var caps=new MarketLimits(1.50m,1.50m,v.F.Money,1m,1);Set(caps);var stale=v.Brain.Prepare(ask)!;  // ↳ Eine vorab gültige Zusage merken.
+        Set(caps with{Daily=1});Set(caps);Require(!v.Brain.Commit(stale,stale.Selected).Ok,"Alte Zusage nach wiederhergestellten Grenzen");  // ↳ Auch das Zurücksetzen ist eine Änderung.
+        var second=ask with{Actor=v.Bids(ask.Site,ask.Item,1,1,0).First(b=>b.Accepts&&b.Person!=ask.Actor).Person};  // ↳ Ein zweiter echter Haushalt darf ebenfalls ein Gebot abgeben.
+        var first=v.Brain.Prepare(ask)!;var rival=v.Brain.Prepare(second)!;  // ↳ Beide Aufträge passen einzeln, nicht gemeinsam.
+        Require(rival.Pick?.Total==1&&v.Brain.Validate(rival,rival.Selected,true).Ok&&v.Brain.Commit(first,first.Selected).Ok,"Zwei Angebote vor der ersten Zusage");  // ↳ Nur die erste Wahl reserviert Ware.
+        Require(!v.Brain.Commit(rival,rival.Selected).Ok&&v.NegotiatedVolume().Today==0,"Kein paralleler Verkauf vor Ankunft");  // ↳ Zusage allein ist noch kein Erlös.
+        var stopped=Reload(v);stopped.Cancel();Require(stopped.NegotiatedVolume().Today==0,"Abbruch verbraucht kein Limit");  // ↳ Beim Abbruch bleibt der Tagesrahmen frei.
+        v=Reload(v);Drain(v);Require(v.NegotiatedVolume() is {Today:1,Week:1},"Volumen nach tatsächlicher Übergabe");  // ↳ Genau ein bezahlter Verkauf übersteht Laden unterwegs.
+        for(int i=0;i<14;i++)Require(v.Brain.Decline(v.Brain.Prepare(second)!).Ok,"Weitere Absage");  // ↳ Den Gesprächsverlauf über die Obergrenze hinaus fortsetzen.
+        Require(v.ForgetTalks(second.Actor).Ok&&v.ForgetTalks(ask.Actor).Ok,"Erinnerungen getrennt löschen");  // ↳ Die Löschung ist keine Aufhebung des Wochenrahmens.
+        v=Reload(v);var fresh=v.Brain.Prepare(second)!;  // ↳ Nach der ersten Buchung ein gültiges zweites Angebot erneut berechnen.
+        Require(fresh.Pick?.Total==1&&v.Brain.MarketBlock(fresh,fresh.Pick)!.StartsWith("Tagesrahmen")&&!v.Brain.Commit(fresh,fresh.Selected).Ok,"Aktuelles Restbudget nach Laden");  // ↳ Keine alleinige Sperre wegen einer veralteten Auswahl.
+        Set(caps with{Daily=0});fresh=v.Brain.Prepare(second)!;  // ↳ Nur das Wochenlimit bleibt wirksam.
+        Require(v.Brain.MarketBlock(fresh,fresh.Pick!)!.StartsWith("Wochenrahmen")&&!v.Brain.Commit(fresh,fresh.Selected).Ok,"Wochenrest unabhängig vom Tagesrahmen");  // ↳ Das Umschalten ersetzt keinen Buchungsbeleg.
+        Require(v.Finish().Ok&&Reload(v).NegotiatedVolume() is {Today:0,Week:1},"Wochenrahmen über Mitternacht");  // ↳ Morgen ist der Tag, aber nicht die Woche neu.
+        var invalid=Reload(v);invalid.S.Intelligence!.Volume=new(1,1,-1);Reject(invalid);  // ↳ Keine negative Summe in einem gespeicherten Hof.
+        invalid=Reload(v);invalid.S.Intelligence!.Policies["market"]=new(){Limits=new(Daily:-1)};Reject(invalid);  // ↳ Auch manipulierte Einstellungen bleiben gesperrt.
+        while(v.F.Day<8)Require(v.Finish().Ok,"Bis zur neuen Woche");  // ↳ Den Kalender regulär fortschreiben.
+        Require(Reload(v).NegotiatedVolume() is {Today:0,Week:0},"Neuer Wochenrahmen");  // ↳ Keine alte Buchung nach der Wochengrenze.
+        Console.WriteLine("OK GEBOTSGRENZEN · Empfehlung ohne Zusage, zwei Haushalte, Preis, Abweichung, Kasse, freie Ware, Tag, Woche, Widerruf, Abbruch und Laden");  // ↳ Den Umfang der Freigabeprobe kenntlich machen.
+    }  // ↳ Keine allgemeine Freigabe für andere Geschäftsvorfälle.
+    static void PairChecks(){  // ↳ Zwei Haushalte, keine geteilten Erinnerungen oder Doppelzuteilung.
+        foreach(bool cancel in new[]{false,true}){  // ↳ Sowohl Rückgabe als auch erfolgreiche Lieferung laden.
+            var(v,ask)=Context();var hub=v.Brain;  // ↳ Echte Lagercharge und erreichbarer Stand.
+            Require(hub.Decline(hub.Prepare(ask)!).Ok,"Nur der erste Haushalt kennt eine Absage");  // ↳ Unterschiedliche Vorgeschichte.
+            var ticket=hub.Prepare(ask)!;var (who,seen)=hub.OtherBids(ticket)!.First();  // ↳ Aktueller Marktvergleich.
+            var before=ValleyStore.Encode(v);  // ↳ Ein Preiswunsch darf nichts im Spielstand verändern.
+            var prior=hub.CompareCounters(ticket,who,seen,199m)!;  // ↳ Erste gemeinsame Frage.
+            Require(prior!=null&&!hub.Commit(ticket,ticket.Selected).Ok&&!hub.Decline(ticket).Ok&&hub.Counter(ticket,199m)==null,"Keine Bindung im offenen Vergleich");  // ↳ Veraltete Schaltflächen bleiben wirkungslos.
+            hub.CancelComparison(ticket,prior!);  // ↳ Rückkehr ohne Absage.
+            var pair=hub.CompareCounters(ticket,who,seen,199m)!;  // ↳ Auch bei gleichem Inhalt eine neue Entscheidung.
+            Require(hub.ChooseCompared(ticket,prior!,who)==null&&Reload(v).Brain.ChooseCompared(ticket,pair,who)==null,"Abbruch und fremde Sitzung");  // ↳ Kein alter Zugriff nach Laden.
+            foreach(var step in new[]{pair.Current,pair.Rival}){  // ↳ Unabhängige Einzelgespräche als Gegenprobe.
+                var other=Reload(v);var opening=other.Brain.Prepare(ask with{Actor=step.Request.Actor})!;  // ↳ Nur diesen Käufer befragen.
+                var round=other.Brain.Counter(opening,199m)!;  // ↳ Identischer bewusst genannter Stückpreis.
+                Require(step.Request==round.Ask&&step.Price==round.Pick,"Haushaltseigener Verlauf und Preis");  // ↳ Kein fremdes Erstgebot als Preisuntergrenze.
+            }  // ↳ Beide Rechnungen entsprechen ihren jeweiligen Einzelgesprächen.
+            var chosen=hub.ChooseCompared(ticket,pair,who)!;  // ↳ Den zweiten Käufer auswählen.
+            Require(chosen.Pick==pair.Rival.Price&&chosen.PriorUnit==seen.Unit&&before.SequenceEqual(ValleyStore.Encode(v)),"Auswahl ohne Reservierung");  // ↳ Noch keine Gedächtnisänderung.
+            Require(hub.ChooseCompared(ticket,pair,ask.Actor)==null&&!hub.Commit(ticket,ticket.Selected).Ok&&hub.Commit(chosen,chosen.Selected).Ok&&  // ↳ Nur die bestätigte Lieferung zulassen.
+                !hub.Commit(chosen,chosen.Selected).Ok&&v.Experience(ask.Actor) is {Refusals:1,Sales:0},"Genau eine Zusage");  // ↳ Keine neue Absage für den anderen Käufer.
+            CheckSaleEnd(v,chosen.Ask,false,cancel);  // ↳ Ladung, Vorrat, beide Geldbestände und Verlauf nach Laden.
+        }  // ↳ Kein erneuter Zahlungseingang nach Rückgabe.
+        var (held,request)=Context();var market=held.Brain;var start=market.Prepare(request)!;  // ↳ Zweite Entscheidung über dieselbe Ware.
+        var (buyer,bid)=market.OtherBids(start)!.First();var compare=market.CompareCounters(start,buyer,bid,199m)!;  // ↳ Offener Preisvergleich.
+        var earlier=market.Prepare(request)!;Require(market.Commit(earlier,earlier.Selected).Ok,"Andere Zusage");  // ↳ Die Ladung ist jetzt unterwegs.
+        Require(market.ChooseCompared(start,compare,buyer)==null&&held.AvailableStock(request.Item,request.Grade)==2,"Bindung schlägt Vergleich");  // ↳ Kein weiterer Auftrag.
+        var(rest,initial)=Context();var original=rest.Brain.Prepare(initial)!;var old=rest.Brain.CompareCounters(original,buyer,bid,199m)!;  // ↳ Geänderte Freigabe während der Auswahl.
+        Require(old!=null&&rest.ConfigureMind("market",rest.Policy("market") with{Limits=new MarketLimits().WithBuyer(buyer,false)}).Ok&&  // ↳ Den Mitbewerber sperren.
+            rest.Brain.ChooseCompared(original,old,initial.Actor)==null&&!rest.Busy,"Vergleich nach Widerruf");  // ↳ Auch der andere Betrag wird erneut geprüft.
+        Console.WriteLine("OK MITGEBOT · eigener Verlauf, zwei Einzelrechnungen, Widerruf, Abbruch, Ladung, konkurrierende Zusage und einmalige Zahlung");  // ↳ Ohne Namen oder Gesprächsinhalte.
+    }  // ↳ Keine echte Modellanfrage.
+    static void CompareHouseholds(){  // ↳ Echte konkurrierende Gebote bei identischer Güte und Menge prüfen.
+        var(v,ask)=Context();var first=v.Brain.Prepare(ask)!;  // ↳ Ein erreichbarer Haushalt mit freier Ware.
+        var round=v.Brain.Counter(first,199m)!;var before=ValleyStore.Encode(v);  // ↳ Ein eigenes Gegenangebot darf fremde Gebote nicht erhöhen.
+        var others=v.Brain.OtherBids(round)!;  // ↳ Noch keine Übernahme oder Absage.
+        Require(others.Count>0&&others.Select(x=>x.Actor).Distinct().Count()==others.Count&&others.All(x=>x.Actor!=ask.Actor),"Weitere Haushalte genau einmal");  // ↳ Keine Konkurrenz mit sich selbst.
+        foreach(var (actor,bid) in others){  // ↳ Direkter Einzelaufruf als Vergleich.
+            var opening=v.Brain.Prepare(ask with{Actor=actor})!;  // ↳ Erste Runde ohne den Abschlag aus einem fremden Gespräch.
+            Require(opening.Pick==bid&&v.Brain.Validate(opening,opening.Selected,true).Ok,"Angebot mit echtem Lieferweg");  // ↳ Nur erreichbare und bezahlbare Ware.
+        }  // ↳ Die Haushalte müssen nicht dasselbe zahlen.
+        var(who,price)=others[0];  // ↳ Die erste Zeile als bewusst gewählte Gegenpartei.
+        Require(v.Brain.SwitchBuyer(round,who,price with{Unit=price.Unit+.01m})==null&&Reload(v).Brain.OtherBids(round)==null,"Veränderter Betrag und fremder Hof");  // ↳ Kein ungeprüfter Wechsel nach dem Laden.
+        var chosen=v.Brain.SwitchBuyer(round,who,price)!;  // ↳ Eine neue Runde ohne automatische Annahme.
+        Require(chosen.Ask==ask with{Actor=who}&&chosen.Pick==price&&!v.Brain.Commit(round,round.Selected).Ok&&before.SequenceEqual(ValleyStore.Encode(v)),"Wechsel ohne Zusage oder Absage");  // ↳ Keine Zahlung und keine Vertrauensänderung.
+        decimal cash=v.F.Money;Require(v.Brain.Commit(chosen,chosen.Selected).Ok,"Nur gewählten Haushalt beliefern");  // ↳ Gesonderte Bestätigung.
+        v=Reload(v);Drain(v);v=Reload(v);  // ↳ Erst die tatsächliche Übergabe liefert Erlös.
+        Require(v.F.Money==cash+price.Total&&v.Experience(ask.Actor)==null&&v.Experience(who)?.Paid==price.Total,"Ein Empfänger nach Laden");  // ↳ Kein erfundener Umsatz beim ersten Haushalt.
+        var (held,initial)=Context();var offer=held.Brain.Prepare(initial)!;  // ↳ Zweiter Hof mit derselben Ausgangslage.
+        Require(held.ConfigureMind("market",held.Policy("market") with{Limits=new(Floor:200)}).Ok&&held.Brain.SwitchBuyer(offer,who,price)==null&&  // ↳ Die geänderte Preisgrenze entwertet die alte Auswahl.
+            held.Brain.OtherBids(held.Brain.Prepare(initial)!) is {Count:0},"Keine unzulässige Alternative");  // ↳ Eine zu hohe Grenze liefert keine Scheinangebote.
+        Console.WriteLine("OK KUNDENWECHSEL · echte Erstgebote, geänderte Preisgrenze, neuer Haushalt und erst bei Übergabe bezahlt");  // ↳ Nur den sachlichen Nachweis protokollieren.
+    }  // ↳ Die eigentliche Lieferung bleibt im normalen Handelsweg.
+    static void RoundBenefit(){  // ↳ Zwei Gegenangebote mit tatsächlicher Menge, höherem und niedrigerem Stückpreis.
+        foreach(bool cancel in new[]{false,true}){  // ↳ Nur eine bezahlte Übergabe erzeugt einen Vergleich im Rückblick.
+            var(v,ask)=Context();int actor=v.Bids(ask.Site,ask.Item,1,2,0).First(b=>b.Accepts).Person;  // ↳ Haushalt mit Platz und Geld für zwei Äpfel.
+            var start=v.Brain.Prepare(ask with{Actor=actor,Count=2,Ask=1m})!;  // ↳ Zwei Euro als erstes Gesamtgebot.
+            var second=v.Brain.Counter(start,2m)!;var third=v.Brain.Counter(second,1.50m)!;  // ↳ Erst erhöhen, danach die Preisvorstellung zurücknehmen.
+            Require(start.PriorUnit==null&&second.PriorUnit==1&&second.Pick!.Total==4&&third.PriorUnit==2&&third.Pick!.Total==3&&  // ↳ Nur der unmittelbar vorherige Preis zählt.
+                v.Brain.Counter(third,3m)==null&&v.Experience(actor)==null,"Drei Runden ohne vierte Wahl oder Zahlung");  // ↳ Die Obergrenze der Verhandlung gilt unverändert.
+            decimal cash=v.F.Money;Require(v.Brain.Commit(third,third.Selected).Ok,"Letzten Preis zusagen");v=Reload(v);  // ↳ Die Spielentscheidung steht vor der Übergabe.
+            Require(v.S.Intelligence!.Pending is {PriorUnit:2,PaidDifference:null}&&v.F.Money==cash,"Noch kein bezahlter Vergleich");  // ↳ Vorschau und tatsächlich bezahlter Betrag sind verschieden.
+            var bad=Reload(v);bad.S.Intelligence!.Pending=bad.S.Intelligence.Pending! with{PriorUnit=1.234m};Reject(bad);  // ↳ Zusätzliche Preise erfordern ebenso volle Cent.
+            if(cancel)v.Cancel();  // ↳ Eine zurückgenommene Lieferung ist kein Minusgeschäft.
+            Drain(v);v=Reload(v);var entry=v.Experience(actor)!.Recent.Single();  // ↳ Kein weiterer Preisaufruf nach dem Laden.
+            Require(entry.PaidDifference==(cancel?null:-1m)&&v.F.Money==cash+(cancel?0:3m),"Gezahlte drei Euro einmal buchen und mit vier vergleichen");  // ↳ Kein weiterer Abzug des Vergleichsbetrags.
+            var legacy=Reload(v);legacy.Experience(actor)!.Recent[0]=entry with{PriorUnit=null};  // ↳ Ein früherer Hof kannte nur den Endbetrag.
+            Require(Reload(legacy).Experience(actor)!.Recent.Single().PaidDifference==null,"Ohne Beleg kein Vergleich");  // ↳ Keine Rückrechnung aus einer Preisvorstellung.
+        }  // ↳ Beide Ausgänge sind gespeichert und erneut geprüft.
+        Console.WriteLine("OK RUNDENERLÖS · zwei Äpfel, drei Runden, vier Euro vorher, drei bezahlt, Abbruch und fehlender Altbeleg ohne Vergleich");  // ↳ Nur gezahlte Erlöse ausweisen.
+    }  // ↳ Fachprobe zur abweichenden Preisvorstellung.
     public static void Run(){  // ↳ Definiert die Aktion Run
+        MarketGuardChecks();  // ↳ Neben den bisherigen Geboten auch die Grenzen konkurrierender Aufträge prüfen.
+        CompareHouseholds();  // ↳ Weitere erreichbare Haushalte im selben Gespräch prüfen.
+        PairChecks();  // ↳ Die unverbindliche Konkurrenz bis zur Übergabe prüfen.
+        RoundBenefit();  // ↳ Die Zahlungsdifferenz zweier Runden an der vereinbarten Menge prüfen.
         ChangedBid();  // ↳ Prüft den Fehlerweg vor der regulären Zahlung.
         var (v,a)=Context();  // ↳ Setzt var (v,a) auf Context()
         var before=ValleyStore.Encode(v);  // ↳ Initialisiert before mit ValleyStore.Encode(v)

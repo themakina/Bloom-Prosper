@@ -9,8 +9,23 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     // The figures line of the plant page as drawn last, and whether it fits at the smallest size without being cut.
     internal string PlantFigures=>plantFigures;  // ↳ PlantFigures liefert plantFigures
     internal bool PlantFiguresFit=>Body.GetStringSize(plantFigures,fontSize:13).X<=790;  // ↳ PlantFiguresFit liefert Body.GetStringSize(plantFigures…
+    bool pestPanel;  // ↳ Den Befall anstelle der Tagesbalken aufklappen.
+    internal PestNight? ShownPests {get;private set;}  // ↳ Die angezeigte Quelle für den Spielabgleich festhalten.
+    void PestPage(Tile tile,PlantHistory? history){  // ↳ Die letzte abgeschlossene Nacht vom heutigen Pflegezustand trennen.
+        ShownPests=history?.Pests;  // ↳ Ohne Nachweis gibt es keine unterstellte Übertragung.
+        string Via(int id,int before,int after)=>id>0?$"von Beet #{id}":after>before?"vor Ort":after<before?"abgeklungen":"unverändert";  // ↳ Die Richtung stammt aus der damaligen Belastung.
+        string line=ShownPests is {}?$"Tag {history!.Last} · vor und nach der Nacht · heute":"Aktueller Befall · keine aufgezeichnete Übertragung";  // ↳ Auch alte Akten ohne Wege bleiben lesbar.
+        T(line,684,292,748,18,Milk,false,true);  // ↳ Die Zahlen sind Druckwerte und keine Tierzählung.
+        string mildew=ShownPests is {} a?$"{a.FungusBefore} → {a.FungusAfter} · {Via(a.FungusFrom,a.FungusBefore,a.FungusAfter)} · ":"";  // ↳ Die Sporen kommen bei warmem, feuchtem Wetter.
+        string aphids=ShownPests is {} b?$"{b.AphidsBefore} → {b.AphidsAfter} · {Via(b.AphidsFrom,b.AphidsBefore,b.AphidsAfter)} · ":"";  // ↳ Für Läuse gilt eine eigene Ausbreitungsgrenze.
+        T($"Falscher Mehltau · {mildew}jetzt {history?.Infection??0} / 100",684,330,748,17,Milk);  // ↳ Der Verlauf umfasst auch die bereits erfolgte Pflege.
+        T($"{Valley.AphidName(tile.Crop)} · {aphids}jetzt {history?.Insects??0} / 100",684,362,748,17,Milk);  // ↳ Pro Kultur eine typische Modellart nennen.
+        T(V.Nature.Infestation==0?"Befall ist aus. Vorhandene Werte klingen ab.":"Freiland · gleiche Kultur ab 26 Punkten · Sporen bis 4 m, Läuse bis 3 m",684,404,749,16,Mint);  // ↳ Die Spielgrenzen am Ort zeigen.
+        T("Pflege nur hier. Behandle auch die Quelle, um neuen Eintrag zu verhindern.",684,439,749,16,Mint);  // ↳ Der Pflegeauftrag bleibt auf die ausgewählte Kultur beschränkt.
+    }  // ↳ Ende der Befallsansicht.
     void HealthPage(Site? place,Tile? t)  // ↳ Definiert die Aktion HealthPage
     {  // ↳ Beginn von HealthPage
+        ShownPests=null;  // ↳ Beim Beetwechsel nie die Quelle des vorherigen Standorts übernehmen.
         if(t==null||t.Crop==""||place==null){  // ↳ Führt den Zweig aus, wenn t==null||t.Crop==""||place==null
             T("Ein bepflanztes Beet wählen",676,207,747,25,Green,false,true);  // ↳ Zeichnet den Text „Ein bepflanztes Beet wählen“
             Hint("Die hellen Punkte markieren Beete. Klicke auf einen Punkt oder springe direkt zu einer Kultur. Die ersten Messwerte entstehen nach einem Tageswechsel.",676,265,698,Ink,19,27);  // ↳ Ruft Hint auf
@@ -23,9 +38,11 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         var r=V.History(t);  // ↳ Initialisiert r mit V.History(t)
         var a=V.BedFindings(t);  // ↳ Zeigt am Ziel des Hofrats denselben aktuellen Staunässebefund
         int n=V.Game.HarvestUnits(t),q=V.Game.Grade(t);  // ↳ Legt n, q vom Typ int an
-        T(Valley.Content.Goods[t.Crop].Name+"   /   "+Valley.Atlas.Profiles[t.Crop].Stage(t),672,194,782,25,Ink,false,true);  // ↳ Ruft T auf
+        T(Valley.Content.Goods[t.Crop].Name+"   /   "+Valley.Atlas.Profiles[t.Crop].Stage(t),672,194,540,25,Ink,false,true);  // ↳ Ruft T auf
         T($"Prognose   ·   {n} Stück   /   {Valley.Content.Quality[q]}   /   {Euro.Show(V.Game.Value(t.Crop,q,n))} zum Tagespreis",672,234,776,18,Green);  // ↳ Ruft T auf
         Card(666,265,792,201,Pine,14);  // ↳ Ruft Card auf
+        SwitchButton(1221,168,237,41,"Befallswege",()=>pestPanel=!pestPanel,pestPanel,size:17,control:"Befallswege",advice:"Sieh dir Sporen, Blattläuse und die Wirkung deiner Pflege an.");  // ↳ Tagesbalken und Befallswege teilen sich die vorhandene Kartenfläche.
+        if(pestPanel)PestPage(t,r);else{  // ↳ Diagnose und Pflege bleiben unter beiden Ansichten bedienbar.
         T("Verlauf   ·   Tagesende",684,289,291,17,Milk,false,true);  // ↳ Zeichnet den Text „Verlauf  ·  Tagesende“
         T("Vitalität",964,289,118,16,Mint);  // ↳ Zeichnet den Text „Vitalität“
         T("Feuchte",1096,289,127,16,Ice);  // ↳ Zeichnet den Text „Feuchte“
@@ -42,6 +59,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 T(row.Stress>24?"! "+row.Day:row.Day.ToString(),x-7,428,56,15,Milk,true);  // ↳ Ruft T auf
             }  // ↳ Ende von Zählschleife
         }  // ↳ Ende von Alternativzweig
+        }  // ↳ Ende der unveränderten Tagesbalken.
         int thirst=r?.Thirst??0,rot=r?.Rot??0;  // ↳ Legt thirst, rot vom Typ int an
         string Figures(bool counted)=>r==null?"Pflanzenakte fehlt   ·   Vitalität, Stress, Dauerschaden und Saatgüte unbekannt":  // ↳ Ersetzt fehlende Messungen nicht durch eine gesunde Pflanze
             $"Vitalität {r.Vigor}   ·   Stress {r.Stress}   ·   Dauerschaden {r.Scar}   ·   Saatgüte {Valley.Content.Quality[r.SeedGrade]}"+  // ↳ Zeigt nur aufgezeichnete Werte einschließlich belegter Nullwerte
@@ -56,6 +74,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Hint(Diagnosis(a.Causes,r),670,603,761,Ink,18,23);  // ↳ Ruft Hint auf
         string risk=V.Nature.Damage==0?"Zusätzliche Ernteschäden sind aus. Die bisherigen Anbauregeln gelten weiter.":  // ↳ Kennzeichnet die abgeschaltete Schadensregel
             r==null?"Ernteverlust durch Umweltfolgen ohne Pflanzenakte unbekannt.":  // ↳ Fehlende Aufzeichnungen belegen keinen Verlust von null Stück
+            r.LossDay==F.Day&&V.LossBlock(t)==null?"Nur diese Nacht ist ein Totalausfall möglich. Unter Bestand kannst du widerrufen.":  // ↳ Keine garantierte Mindesternte bei ausdrücklich zugelassener Ausnahme.
             $"Ertrag unter Risiko   ·   {r.Missing} Stück weniger durch Umweltfolgen. Mindestens ein Stück bleibt.";  // ↳ Verwendet die gespeicherte Minderungsmenge
         T(risk,671,696,772,17,Green);  // ↳ Ruft T auf
         // Im Freiland entscheidet der Boden, ab welcher Nässe sich Wasser an den Wurzeln staut, und die Kultur,
@@ -75,12 +94,12 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
 
     static readonly (string Title,string Detail)[] rules=[  // ↳ Initialisiert rules mit [ ("Verwilderung","Gras, Jungbäume und…
         ("Verwilderung","Gras, Jungbäume und Gehölze auf eigenem, ungenutztem Land. Eingänge bleiben frei."),  // ↳ Ergänzt das Feld rules
-        ("Ausbreitung","Samen und Laub wandern mit der Luft am Ort, Samen leichter an Wasser- und Auslaufrändern."),  // ↳ Ergänzt das Feld rules
+        ("Ausbreitung","Wind trägt Laub und Samen. Ab Mittel wandert Löwenzahn in Rasen und Beete."),  // ↳ Ergänzt das Feld rules
         ("Tritt & Radspuren","Leicht erzeugt nur Spuren. Ab Mittel verdichtet sich Boden. Mit Schäden leiden Pflanzen unter Rädern."),  // ↳ Ergänzt das Feld rules
         ("Mikroklima","Verdunstung verbraucht Bodenfeuchte. Anhaltender Stress kann Wachstumstage kosten."),  // ↳ Ergänzt das Feld rules
-        ("Pflanzenschäden","Wirkt auf Güte und Ertrag. Stark kann bei Dürre, Pilz oder Sturm Einzelpflanzen töten."),  // ↳ Ergänzt das Feld rules
+        ("Pflanzenschäden","Stark kann Pflanzen töten. Totalausfall nur nach Bestätigung unter Bestand."),  // ↳ Ergänzt das Feld rules
         ("Sturm","Böen in Kronenhöhe legen Triebe um oder brechen sie. Dauerhafte Folgen erfordern Pflanzenschäden."),  // ↳ Ergänzt das Feld rules
-        ("Schädlinge & Pilze","Nässe und Hitze fördern Befall. Pflege entfernt beschädigte Triebe und senkt den Stress.")  // ↳ Ergänzt das Feld rules
+        ("Schädlinge & Pilze","Nässe und Wärme fördern Befall. Prüfe im Pflanzenverlauf die Befallswege und pflege auch Nachbarbeete.")  // ↳ Ergänzt das Feld rules
     ];  // ↳ Ergänzt das Feld rules
     static readonly (string Title,string Detail)[] chainRules=[  // ↳ Initialisiert chainRules mit [ ("Trockenperioden","Tage ohne…
         ("Trockenperioden","Tage ohne Niederschlag senken den Brunnen, belasten Kulturen und verknappen die Ware im Tal."),  // ↳ Ergänzt das Feld chainRules

@@ -12,6 +12,7 @@ public sealed record StandEstimate(int Units,decimal Cost,IReadOnlyList<SaleNote
 public sealed record ProductResult(string K,string Name,int Sold,decimal Revenue,AmountLine[] Costs,decimal Wage,  // ↳ Definiert den Datensatz ProductResult
     int Lost,decimal Loss,int Own,decimal OwnCost,int Stored,decimal StoredCost)  // ↳ Übernimmt Lost vom Typ int
 {  // ↳ Beginn von ProductResult
+    public decimal StoredLabour {get;init;}  // ↳ Bereits in den Herstellkosten der vorhandenen Ware enthaltener Arbeitslohn.
     public decimal Cost=>Costs.Sum(c=>c.Amount);  // ↳ Cost liefert die Summe für Costs
     public decimal Margin=>Revenue-Cost-Wage;  // ↳ Margin liefert Revenue-Cost-Wage
     public decimal UnitRevenue=>Sold==0?0:Euro.Round(Revenue/Sold);  // ↳ UnitRevenue liefert je nach Sold==0 entweder 0 oder Euro.Round…
@@ -78,22 +79,23 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 foreach(var (k,line) in row.Products)  // ↳ Setzt ProductResults fort
                     Merge(k,line,line.Wage+(row==open?pending.GetValueOrDefault(k):0));  // ↳ Ruft Merge auf
         }  // ↳ Ende von Alternativzweig
-        Dictionary<string,(int Units,decimal Cost)> stock=new(sums.Count,StringComparer.Ordinal);  // ↳ Hält die Lagerwerte nur für diese Abfrage und diesen Hof.
+        Dictionary<string,(int Units,decimal Cost,decimal Labour)> stock=new(sums.Count,StringComparer.Ordinal);  // ↳ Den Lohnanteil mit der vorhandenen Ware zusammenfassen.
         foreach(var pool in book.Lots.Values){  // ↳ Erfasst jeden Kostenträger einmal, auch wenn seine Charge auf mehrere Lager verteilt ist.
             if(!Produce(pool.K))continue;  // ↳ Behält die bisherige Auswahl an Erzeugnissen bei.
             LineOf(sums,pool.K);  // ↳ Zeigt eingelagerte Produkte auch ohne Umsatz im Zeitraum.
-            stock[pool.K]=(0,stock.GetValueOrDefault(pool.K).Cost+pool.Value);  // ↳ Summiert die ungerundeten Buchwerte in der Reihenfolge des Kostenbuchs.
+            var held=stock.GetValueOrDefault(pool.K);  // ↳ Jede vorhandene Charge einmal zur passenden Kultur zählen.
+            stock[pool.K]=(0,held.Cost+pool.Value,held.Labour+pool.Parts.GetValueOrDefault(LabourPart));  // ↳ Materialkosten und Verkaufslohn bleiben vom Herstelllohn getrennt.
         }  // ↳ Ende der Lagerwerte.
         foreach(var lot in S.Lots){  // ↳ Zählt jede physische Teilmenge einmal statt das Lager für jedes Produkt erneut zu durchsuchen.
             if(!sums.ContainsKey(lot.K))continue;  // ↳ Alte Bestände ohne Kosten- oder Produktzeile erzeugen weiterhin keine neue Zeile.
             var held=stock.GetValueOrDefault(lot.K);  // ↳ Behält vorhandene Kosten auch bei weiteren Teilchargen bei.
-            stock[lot.K]=(checked(held.Units+lot.N),held.Cost);  // ↳ Addiert Stückzahlen wie die bisherige geprüfte Mengensumme.
+            stock[lot.K]=(checked(held.Units+lot.N),held.Cost,held.Labour);  // ↳ Beim Zählen der Stücke keine Kosten erneut buchen.
         }  // ↳ Ende der Bestandszählung.
         return sums.Select(p=>{  // ↳ Verbindet die unveränderten Erlöse und Kostenanteile mit den gesammelten Lagerwerten.
             var held=stock.GetValueOrDefault(p.Key);  // ↳ Verwendet für vollständig verkaufte Ware null Stück und null Lagerkosten.
             return new ProductResult(p.Key,ProductName(p.Key),p.Value.Sold,p.Value.Revenue,  // ↳ Behält Produktkennung und Umsatz des Zeitraums bei.
                 p.Value.Parts.Select(x=>new AmountLine(x.Key,x.Value)).OrderByDescending(x=>x.Amount).ThenBy(x=>x.Name,StringComparer.Ordinal).ToArray(),  // ↳ Sortiert die Kostenposten weiterhin nach Betrag und Name.
-                p.Value.Wage,p.Value.Lost,p.Value.Loss,p.Value.Own,p.Value.OwnCost,held.Units,held.Cost);  // ↳ Ergänzt die Zahlen des Zeitraums um die aktuellen Stück- und Geldbestände.
+                p.Value.Wage,p.Value.Lost,p.Value.Loss,p.Value.Own,p.Value.OwnCost,held.Units,held.Cost){StoredLabour=held.Labour};  // ↳ Der aktive Berichtszeitraum ändert den aktuellen Bestand nicht.
         })  // ↳ Die Reihenfolge der ausgewiesenen Produkte bleibt unverändert.
             .OrderByDescending(r=>r.Revenue).ThenByDescending(r=>r.StoredCost).ThenBy(r=>r.Name,StringComparer.Ordinal).ToList();  // ↳ Ergänzt die Argumente von sums.Select(p=>new…
     }  // ↳ Ende von ProductResults

@@ -32,6 +32,9 @@ public sealed class FarmRule  // ↳ Definiert die Klasse FarmRule
     // Höchstens so viele Meldungen dieser Regel an einem Spieltag.
     public int Daily{get;set;}=1;  // ↳ Definiert die Eigenschaft Daily vom Typ int
     public bool On{get;set;}=true;  // ↳ Definiert die Eigenschaft On vom Typ bool
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public int? WaterCap{get;set;}  // ↳ Nur die freiwillige Grenze für den gesamten Hofverbrauch speichern.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)]public int? Rank{get;set;}  // ↳ Ohne neue Vorgabe behalten alte Regeln ihre Reihenfolge und ihr Speicherformat.
+    [JsonIgnore]public int Priority=>Rank??Valley.NormalRank;  // ↳ Die sichtbare Grundstufe entspricht der des Personals.
     // Handlung: null meldet nur, "ask" schlägt sie zur Bestätigung vor, "auto" führt sie selbst aus, solange ihre
     // Kosten mit den heutigen eigenen Ausführungen dieser Regel höchstens Budget Euro betragen.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public string? Mode{get;set;}  // ↳ Definiert die Eigenschaft Mode vom Typ string?
@@ -57,6 +60,7 @@ public sealed record RuleOffer(string Rule,int Day,int Minute,string Action,int 
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public string? Person{get;init;}  // ↳ Definiert die Eigenschaft Person vom Typ string?
     // Einkaufsliste: Artikel des Fachmarkts (Saatgut) und Stückzahl. Einkochen: Rezept und verbrauchte Zutaten.
     // Verkauf: Ware und Stückzahl. Vlies: Zahl der Beete.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public decimal? WaterDose{get;init;}  // ↳ Die angekündigte vollständige Gabe getrennt von gekauften Litern halten.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public string? Item{get;init;}  // ↳ Definiert die Eigenschaft Item vom Typ string?
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Units{get;init;}  // ↳ Definiert die Eigenschaft Units vom Typ int
     // Einkochen und Verkauf: Güte der Ware. Verkauf: Erlös, den der Markt beim Vorschlag zahlt.
@@ -88,6 +92,7 @@ public sealed class RuleBook  // ↳ Definiert die Klasse RuleBook
     // Höchstens so viele Beete Vlies in einem Vorschlag, wie das größte Kostenlimit bezahlt.
     public static readonly int MaxFleece=(int)(MaxBudget/FrostLedger.Fee);  // ↳ Initialisiert MaxFleece mit (int)(MaxBudget/FrostLedger.Fee)
     // Handlungen, die Geld kosten. Nur für sie lohnt ein Kostenlimit über 0 €.
+    internal static bool ValidCap(int litres)=>litres is 5 or 10 or 20 or 40 or 80;  // ↳ Nur die im Hofbuch wählbaren Höchstwerte zulassen.
     public static bool Paid(string trigger)=>trigger is "well" or "absent" or "frost";  // ↳ Paid liefert trigger is "well" or "absent" or "frost"
 
     public static readonly string[] Triggers=["dry","seeds","ripe","well","store","cash","absent","deal","frost"];  // ↳ Initialisiert Triggers mit ["dry","seeds","ripe","well","store"…
@@ -103,7 +108,8 @@ public sealed class RuleBook  // ↳ Definiert die Klasse RuleBook
         var ids=book.Rules.Select(r=>r.Id).ToList();  // ↳ Initialisiert ids mit eine Liste aus book.Rules.Select(r=>r.Id)
         return book.Rules.Count<=MaxRules&&book.Log.Count<=MaxLog&&book.Next is >=1 and <=1_000_000&&  // ↳ Liefert book.Rules.Count<=MaxRules&&book.Log…
             ids.Distinct().Count()==ids.Count&&  // ↳ Verknüpft die Teilausdrücke mit ==
-            book.Rules.All(r=>Triggers.Contains(r.Trigger)&&Number(r.Id) is var n&&n>=1&&n<book.Next&&  // ↳ Ruft book.Rules.All auf
+            book.Rules.All(r=>r.Priority is >=1 and <=6&&Triggers.Contains(r.Trigger)&&Number(r.Id) is var n&&n>=1&&n<book.Next&&  // ↳ Unbekannte Vorrangstufen beim Laden und Speichern abweisen.
+                (r.WaterCap==null||r.Trigger=="dry"&&ValidCap(r.WaterCap.Value))&&  // ↳ Ein Verbrauchslimit gilt ausschließlich bei Feuchte.
                 r.Limit>=Range(r.Trigger).Min&&r.Limit<=Range(r.Trigger).Max&&r.Daily is >=1 and <=3&&  // ↳ Verknüpft die Teilausdrücke mit >=
                 (r.Mode==null||Modes.Contains(r.Mode)&&ActionOf(r.Trigger)!=null&&!(r.Mode=="auto"&&AskOnly(r.Trigger)))&&r.Budget is >=0 and <=MaxBudget&&(r.Mode=="auto"||r.Budget==0))&&  // ↳ Ergänzt die Argumente von book.Rules.All
             book.Log.All(e=>e.Day>=1&&e.Day<=s.Farm.Day&&e.Minute is >=0 and <1440&&e.Text.Length is >0 and <=512&&e.Site>=0&&  // ↳ Ruft book.Log.All auf
@@ -111,7 +117,8 @@ public sealed class RuleBook  // ↳ Definiert die Klasse RuleBook
                 (e.Deed==null||e.Deed.Length is >0 and <=200)&&e.Spent>=0&&e.Spent<=MaxBudget&&Euro.Valid(e.Spent))&&  // ↳ Ergänzt die Argumente von book.Log.All
             (book.Offers==null||book.Offers.Count is >0 and <=MaxOffers&&  // ↳ Vervollständigt den Rückgabewert von Valid
                 book.Offers.Select(o=>(o.Action,o.Site,o.Person)).Distinct().Count()==book.Offers.Count&&  // ↳ Verknüpft die Teilausdrücke mit ==
-                book.Offers.All(o=>book.Rules.Any(r=>r.Id==o.Rule&&r.Mode!=null&&Acts(r.Trigger,o.Action))&&  // ↳ Ruft book.Offers.All auf
+                book.Offers.All(o=>book.Rules.Any(r=>r.Id==o.Rule&&r.Mode!=null&&Acts(r.Trigger,o.Action)&&  // ↳ Der Vorschlag gehört zu genau einer Regel.
+                    (r.WaterCap is int cap?o.Action=="water"&&o.WaterDose is decimal dose&&dose>0&&dose<=cap&&dose%.01m==0:o.WaterDose==null))&&  // ↳ Alte Vorschläge behalten ihre frühere Darstellung ohne Mengenfeld.
                     o.Day>=1&&o.Day<=s.Farm.Day&&o.Minute is >=0 and <1440&&o.Site>=0&&  // ↳ Verknüpft die Teilausdrücke mit >=
                     o.Litres is >=0 and <=Irrigation.Quota&&(o.Action=="delivery")==(o.Litres>0)&&  // ↳ Ergänzt die Argumente von book.Offers.All
                     (o.Action=="cover")==(o.Person is {Length:>0 and <=40})&&  // ↳ Verknüpft die Teilausdrücke mit ==
@@ -244,6 +251,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         switch(o.Action){  // ↳ Wählt den Fall für o.Action
             case "water":  // ↳ Behandelt den Wert "water"
                 if(bed==null)return null;  // ↳ Liefert null, falls bed==null
+                if(rule.WaterCap is int cap&&(o.WaterDose!=S.Water.Required(bed,null,null)||!FitsWaterCap(cap,o.WaterDose??0)))return "Menge, Hofverbrauch oder Wasserrücklage haben sich geändert.";  // ↳ Eine offene Zustimmung darf keine neue oder gekürzte Gabe auslösen.
                 if(bed.Crop=="")return $"Auf Beet {o.Site} wächst nichts mehr.";  // ↳ Liefert $"Auf Beet {o.Site} wächst nichts mehr.", falls bed.Crop==""
                 if(bed.Ready)return $"Beet {o.Site} ist inzwischen erntereif.";  // ↳ Liefert $"Beet {o.Site} ist inzwischen erntereif.", falls bed.Ready
                 int moist=Game.Moisture(bed);  // ↳ Initialisiert moist mit Game.Moisture(bed)
@@ -288,6 +296,11 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     RuleOffer? RulePlan(FarmRule rule,int site,string? person,int minute){  // ↳ Definiert RulePlan mit Rückgabetyp RuleOffer?
         switch(RuleBook.ActionOf(rule.Trigger)){  // ↳ Wählt den Fall für RuleBook.ActionOf(rule.Trigger)
             case "water":case "harvest":{  // ↳ Behandelt den Wert "water"
+                if(rule.WaterCap is int cap&&F.Find(site) is {} target){  // ↳ Nur begrenzte Trockenregeln nennen eine konkrete Menge.
+                    decimal dose=S.Water.Required(target,null,null);  // ↳ Die vollständige Gabe des normalen Gießauftrags berechnen.
+                    if(!FitsWaterCap(cap,dose)||By(site) is not {Owner:0})return null;  // ↳ Keine Kürzung auf die verbleibenden Liter.
+                    return new(rule.Id,F.Day,minute,"water",site,0,0,$"Beet {site} · {Measures.Show(dose,Unit.Litre)} gießen · Hoflimit {cap} l"){WaterDose=dose};  // ↳ Dieselbe Menge für Vorschlag und Verlauf ausweisen.
+                }  // ↳ Unbegrenzte Regeln und Ernte bleiben unverändert.
                 string tool=RuleBook.ActionOf(rule.Trigger)!;  // ↳ Initialisiert tool mit RuleBook.ActionOf(rule.Trigger)!
                 if(By(site) is not {Owner:0})return null;  // ↳ Liefert null, falls By(site) is not {Owner:0}
                 return new(rule.Id,F.Day,minute,tool,site,0,0,$"Beet {site} {(tool=="water"?"gießen":"ernten")}");  // ↳ Liefert eine neue Instanz mit (rule.Id,F.Day,minute,tool,site,0,0,$"Beet…
@@ -386,6 +399,14 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     Result RunOffer(RuleOffer o){  // ↳ Definiert RunOffer mit Rückgabetyp Result
         switch(o.Action){  // ↳ Wählt den Fall für o.Action
             case "water":case "harvest":  // ↳ Behandelt den Wert "water"
+                if(o.WaterDose is decimal dose){  // ↳ Den Verbrauch bei der Freigabe erneut gegen das heutige Wasserbuch prüfen.
+                    if(o.Action!="water"||S.Rules?.Rules.Find(r=>r.Id==o.Rule)?.WaterCap is not int cap||F.Find(o.Site) is not {} tile||  // ↳ Eine gelöschte oder unpassende Vorgabe schützt keinen Auftrag.
+                       By(o.Site) is not {Owner:0} plot||At(CentreOf(plot))?.Id!=o.Site||S.Water.Required(tile,null,null)!=dose||!FitsWaterCap(cap,dose))  // ↳ Auch eine inzwischen geteilte Fläche erneut zuordnen.
+                        return No("Beet, Wasserrücklage und Hoflimit erneut prüfen.");  // ↳ Unzulässige Entscheidung ohne Wasserentnahme abweisen.
+                    var result=Order("water",CentreOf(plot));  // ↳ Die normale Kanne, Belegung und Wegeprüfung verwenden.
+                    if(result.Ok)Player.Jobs[^1]=Player.Jobs[^1] with{WaterCap=cap};  // ↳ Die bestätigte Grenze gilt weiter beim Laden oder bei einer Übergabe.
+                    return result;  // ↳ Den wirklichen Auftragsstatus weitergeben.
+                }  // ↳ Ende der mengenbegrenzten Vergabe.
                 return By(o.Site) is {Owner:0} bed?Order(o.Action,CentreOf(bed)):No("Das Beet gehört nicht mehr zum Hof.");  // ↳ Liefert je nach By(o.Site) is {Owner:0}… entweder Order(o.Action… oder No("Das Beet…
             case "delivery":{  // ↳ Behandelt den Wert "delivery"
                 var quote=WaterOffer(o.Litres);  // ↳ Initialisiert quote mit WaterOffer(o.Litres)
@@ -432,6 +453,23 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     string? ListSeed()=>F.Tiles.Where(t=>t.Bed&&t.Crop!=""&&RangeGoods.TryGetValue(t.Crop,out var a)&&a.Kind==SupplyKind.Saatgut)  // ↳ ListSeed liefert den ersten Treffer oder den Standardwert aus F.Tiles.Where(t=>t…
         .GroupBy(t=>t.Crop).OrderByDescending(g=>g.Count()).ThenBy(g=>g.Key,StringComparer.Ordinal).Select(g=>g.Key).FirstOrDefault();  // ↳ Ergänzt die Argumente von F.Tiles.Where(t=>t.Bed&&t…
 
+    bool FitsWaterCap(int cap,decimal litres)=>RuleBook.ValidCap(cap)&&litres>0&&litres<=cap-S.Water.Daily&&  // ↳ Verbrauchte Hofmenge zählen, nie bloßes Füllen oder Planen.
+        litres<=S.Water.Can+S.Water.Well-MorningSettings.Keep;  // ↳ Die Rücklage der Morgenrunde auch bei einer kleinen Restmenge schützen.
+    public Result SetRuleWaterCap(string id,int? cap){  // ↳ Für eine ausgewählte Feuchteregel den gesamten heutigen Verbrauch einbeziehen.
+        if(S.Rules?.Rules.Find(r=>r.Id==id) is not {Trigger:"dry"} rule)return No("Wähle eine Feuchteregel.");  // ↳ Andere Regeln erwerben keine fremde Begrenzung.
+        if(cap is int value&&!RuleBook.ValidCap(value))return No("Wähle eine angezeigte Litergrenze.");  // ↳ Keine heimliche Rundung.
+        if(rule.WaterCap==cap)return No("Diese Grenze gilt bereits.");  // ↳ Doppelte Eingabe verwirft keinen Vorschlag.
+        DropOffers(id);rule.WaterCap=cap;Revision++;  // ↳ Vorschläge verwerfen, bereits erteilte Aufträge behalten ihre eigene Grenze.
+        return Yes(cap==null?"Feuchteregel ohne Hoflimit.":$"Feuchteregel bis {cap} l Hofverbrauch am Tag. Bereits erteilte Aufträge bleiben bestehen.");  // ↳ Nur eine Vorgabe ändern, nichts gießen.
+    }  // ↳ Ende der Wahl des Tageslimits.
+    public Result SetRuleRank(string id,int rank){  // ↳ Die Ausführungsfolge ändern, ohne offene Vorschläge oder Einträge anzutasten.
+        if(rank is <1 or >6)return No("Wähle eine Stufe von Sofort bis Freie Kapazität.");  // ↳ Keine nicht auswählbaren Stufen speichern.
+        if(S.Rules?.Rules.Find(r=>r.Id==id) is not {} rule)return No("Diese Regel gibt es nicht mehr.");  // ↳ Die unveränderliche Kennung schützt vor veralteter Auswahl.
+        if(rank==rule.Priority)return No("Diese Stufe ist bereits gewählt.");  // ↳ Ein zweiter Klick löst keinen neuen Prüfungslauf aus.
+        rule.Rank=rank==NormalRank?null:rank;Revision++;  // ↳ Normal entspricht der ursprünglichen Reihenfolge.
+        return Yes($"{RuleTitle(rule)} · {RankNames[rank]} ab der nächsten Prüfung.");  // ↳ Erst die nächste volle Stunde wendet die Wahl an.
+    }  // ↳ Ende der Vorrangwahl.
+    public IEnumerable<FarmRule> OrderedRules()=>FarmRules.Where(r=>r.On).OrderBy(r=>r.Priority);  // ↳ Die stabile Sortierung wahrt bei gleicher Stufe die Anlagefolge, auch nach dem Laden.
     public Result SwitchRule(string id,bool on){  // ↳ Definiert SwitchRule mit Rückgabetyp Result
         if(S.Rules?.Rules.FirstOrDefault(r=>r.Id==id) is not {} rule)return No("Diese Regel gibt es nicht.");  // ↳ Meldet die Ablehnung „Diese Regel gibt es nicht.“, falls S.Rules?.Rules.FirstOrDefault(r=>r.Id=…
         if(rule.On==on)return No(on?"Die Regel ist schon an.":"Die Regel ist schon aus.");  // ↳ Ruft No auf, falls rule.On==on
@@ -465,7 +503,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 if(OfferStale(o) is {} why){stale.Remove(o);LogRule(o,"no",$"Vorschlag entfällt: {why}",0);}  // ↳ Führt den Zweig aus, wenn OfferStale(o) is {} why
             if(stale.Count==0)book.Offers=null;  // ↳ Setzt book.Offers auf null, falls stale.Count==0
         }  // ↳ Ende von Bedingung book.Offers is {} stale
-        foreach(var rule in book.Rules){  // ↳ Verarbeitet jedes rule aus book.Rules
+        foreach(var rule in OrderedRules()){  // ↳ Den nächsten Auslöser erst nach dem tatsächlichen Ergebnis der vorherigen Regel prüfen.
             if(!rule.On||book.Log.Count(e=>e.Day==F.Day&&e.Rule==rule.Id&&e.Counts)>=rule.Daily)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls !rule.On||book.Log.Count(e=>e.Day==F…
             if(RuleHit(rule) is not {} hit)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls RuleHit(rule) is not {} hit
             // Derselbe Befund meldet sich am selben Tag nur einmal, auch wenn das Tageslimit höher ist.
@@ -517,6 +555,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         switch(rule.Trigger){  // ↳ Wählt den Fall für rule.Trigger
             case "dry":{  // ↳ Behandelt den Wert "dry"
                 var bed=F.Tiles.Where(t=>t.Crop!=""&&!t.Ready&&Game.Moisture(t)<rule.Limit)  // ↳ Initialisiert bed mit den ersten Treffer oder den Standardwert aus F.Tiles.Where(t=>t.Crop!…
+                    .Where(t=>rule.Mode==null||rule.WaterCap is not int cap||!Game.Wet(t)&&FitsWaterCap(cap,S.Water.Required(t,null,null)))  // ↳ Eine zu große Gabe überspringen und nach einem vollständig versorgbaren Beet suchen.
                     .OrderBy(t=>Game.Moisture(t)).ThenBy(t=>t.Id).FirstOrDefault();  // ↳ Ergänzt die Argumente von F.Tiles.Where(t=>t.Crop!…
                 if(bed==null)return null;  // ↳ Liefert null, falls bed==null
                 int dry=F.Tiles.Count(t=>t.Crop!=""&&!t.Ready&&Game.Moisture(t)<rule.Limit);  // ↳ Initialisiert dry mit F.Tiles.Count(t=>t.Crop!=""&&!t…

@@ -90,6 +90,7 @@ public sealed partial class Valley
 
     // Für Vorschau, Ausführung und Laden gilt derselbe vollständige Weg.
     TaskOrder[] VaseRoute(Bouquet b,Site seat){
+        seat=FurnitureLocation(seat,ChairFinish.Table);  // ↳ Die Nummer des Ensembles bleibt am Strauß, die Person läuft zum tatsächlichen Tisch.
         TaskOrder Step(string action,Site goal)=>new(action,goal.Door,goal.Id,b.K,b.Q,b.Length);
         return b.Phase switch{
             BouquetPhase.Fetching=>[Step("vase_fetch",Home),Step("vase_set",seat)],
@@ -112,7 +113,7 @@ public sealed partial class Valley
         var route=VaseRoute(planned,seat);
         var from=Player.Next??Player.At;
         foreach(var job in route){
-            if(Map.Find(from,job.Goal)==null)return No(job.Id==id?"Mache den Zugang zur Terrasse frei.":"Mache den Hauszugang frei.");
+            if(Map.Find(from,job.Goal)==null)return No(job.Id!=Home.Id?"Mache den Zugang zum Gartentisch frei.":"Mache den Hauszugang frei.");
             from=job.Goal;
         }
         S.Bouquet=planned;

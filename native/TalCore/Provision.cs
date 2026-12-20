@@ -62,6 +62,7 @@ public sealed class RetailLedger  // ↳ Definiert die Klasse RetailLedger
     [JsonConverter(typeof(SortedNames))]public HashSet<string> Stars=[];  // ↳ Initialisiert Stars mit []
     public List<BasketLine> List=[];  // ↳ Initialisiert List mit []
     public CollectOrder? Order;  // ↳ Legt Order vom Typ CollectOrder? an
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public ShelfSale? Surplus;  // ↳ Merkt den einen am Morgen ausgewählten Restposten auch nach dem ersten Verkauf.
     public int Since;  // ↳ Legt Since vom Typ int an
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public Dictionary<string,int>? Planted;  // ↳ Legt Planted vom Typ Dictionary<string,int>? an
     public const decimal InitialCash=240;  // ↳ Initialisiert InitialCash mit 240
@@ -427,6 +428,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(S.People.Any(a=>a.Jobs.Any(j=>SupplyJob(j.Tool))&&shop?.Order?.Carrier!=a.Id))return false;  // ↳ Liefert false, falls S.People.Any(a=>a.Jobs.Any(j=>SupplyJob…
         if(!ValidWorks()||!ValidCart()||!ValidNursery())return false;  // ↳ Liefert false, falls !ValidWorks()||!ValidCart(…
         if(shop==null)return true;  // ↳ Liefert true, falls shop==null
+        if(!ValidShelfSale(shop))return false;  // ↳ Verwirft fremde Aktionstage und unpassende Regalumsätze vor der Kassenprüfung.
         if(!ValidHall(shop)||!ValidSupply(shop)||!ValidPreorders(shop)||!ValidReturns(shop))return false;  // ↳ Liefert false, falls !ValidHall(shop)||!ValidSupply(shop…
         if(shop.Since<1||shop.Since>F.Day||!BasketValid(shop.List,receipt:true)||!shop.Stars.All(RangeGoods.ContainsKey)||!Euro.Valid(shop.Capital)||shop.Installed<0)return false;  // ↳ Liefert false, falls shop.Since<1||shop.Since>F…
         Dictionary<string,int> waiting=[];  // ↳ Initialisiert waiting mit []

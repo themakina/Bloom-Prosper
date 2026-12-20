@@ -174,6 +174,10 @@ public partial class Hud:Control  // ↳ Definiert die Klasse Hud mit Control
                         status=$"{(int)(100*done)} %   ·   "+quantity;  // ↳ Setzt status auf $"{(int)(100*done)} % · "+quantity
                     }  // ↳ Ende von Bedingung units==0
                 }  // ↳ Ende von Bedingung a.Work>0&&Valley.Length(j)>0
+                if(j.Tool=="aisle"&&V.By(j.Id) is {} house){  // ↳ Dieser freiwillige Aufenthalt hat kein festes Zeitende.
+                    double left=Math.Abs(Valley.AisleDistance(house,j.Units)-a.Work);  // ↳ Nur die noch fehlende Gangstrecke anzeigen.
+                    status=j.Units==0?"Gang · zum Ausgang":left<1e-6?$"Im Gang · {j.Units} cm":$"Ziel im Gang · {j.Units} cm";  // ↳ Unterwegs, am Ziel und auf dem Rückweg unterscheiden.
+                }  // ↳ Wasser- und Erntemengen bleiben unverändert.
                 if(j.Tool=="mow"&&j.Cut>0){  // ↳ Führt den Zweig aus, wenn j.Tool=="mow"&&j.Cut>0
                     int left=a.Jobs.Sum(task=>System.Numerics.BitOperations.PopCount((uint)task.Cut));  // ↳ Initialisiert left mit die Summe für a.Jobs
                     status=$"Noch {left} m²   ·   "+(a.Work>0?$"{100*a.Work/Valley.Length(j):0} %":"unterwegs");  // ↳ Setzt status auf $"Noch {left} m² · "+(a.Work>0?$"{100*a…
@@ -298,6 +302,7 @@ public partial class Hud:Control  // ↳ Definiert die Klasse Hud mit Control
             case "route":GardenRoute();break;  // ↳ Behandelt den Wert "route"
             case "inbox":Inbox();break;  // ↳ Behandelt den Wert "inbox"
             case "paper":Paper();break;  // ↳ Behandelt den Wert "paper"
+            case "sky":SkyPanel();break;  // ↳ Wetterstation mit Talprognose (BP-103.17).
             case "station":StationPanel();break;  // ↳ Behandelt den Wert "station"
             case "supply":Supply();break;  // ↳ Behandelt den Wert "supply"
             case "waterplan":WaterTool();break;  // ↳ Behandelt den Wert "waterplan"

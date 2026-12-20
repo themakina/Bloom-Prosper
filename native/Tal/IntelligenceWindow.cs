@@ -15,7 +15,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     static readonly Assistance[] Linked=[Assistance.Off,Assistance.Classic],Informed=[..Linked,Assistance.Analysis],  // ↳ Legt Linked, Informed, Choosing, Complete, EveryDay vom Typ Assistance[] an
         Choosing=[..Informed,Assistance.Decision],Complete=[..Choosing,Assistance.Autonomous],EveryDay=[..Linked,Assistance.Autonomous];  // ↳ Ergänzt das Feld Linked
     static ModuleFace Face(string id)=>id switch{  // ↳ Face liefert den passenden Fall für id
-        "market"=>new(Complete,true,true,"Zum Handel"),  // ↳ Für "market" gilt eine neue Instanz mit (Complete,true,true,"Zum Handel")
+        "market"=>new(marketModes,true,true,"Zum Handel"),  // ↳ Empfehlung ist nur für das konkrete Verhandlungsfenster eingerichtet.
         "dynamics"=>new(Complete,true,true,"Zur Tagesplanung","dynamics.outing",3),  // ↳ Für "dynamics" gilt eine neue Instanz mit (Complete,true,true,"Zur Tagesplanung"…
         "botany"=>new(Choosing,true,true,"Zur Tagesplanung","botany.route",3),  // ↳ Für "botany" gilt eine neue Instanz mit (Choosing,true,true,"Zur Tagesplanung"…
         "logistics"=>new(Choosing,true,true,"Zur Tagesplanung",DispatchPlanner.Key,3),  // ↳ Für "logistics" gilt eine neue Instanz mit (Choosing,true,true,"Zur Tagesplanung"…
@@ -81,8 +81,49 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         string spare=gateLoad.SpareMb>=10240?$"{gateLoad.SpareMb/1024} GiB":$"{gateLoad.SpareMb} MiB";  // ↳ Initialisiert spare mit je nach gateLoad.SpareMb>=10240 entweder $"{gateLoad… oder $"{gateLoad…
         return $"Jetzt möglich   ·   {spare} Arbeitsspeicher frei   ·   Spiel nutzt {gateLoad.Cpu*100:0} % des Prozessors";  // ↳ Liefert $"Jetzt möglich · {spare} Arbeitsspeicher…
     }  // ↳ Ende von GateNote
+    MarketLimits? marketDraft;  // ↳ Die laufende Eingabe ändert die gültige Freigabe noch nicht.
+    static readonly Assistance[] marketModes=[..Complete,Assistance.Recommendation];  // ↳ Die bestehenden fünf Auswahlplätze bleiben unverändert.
+    void MarketWindow(MarketLimits draft){  // ↳ Nur der verhandelte Hofstandverkauf hat diese freiwilligen Grenzen.
+        var farm=V;var policy=V.Policy("market");var used=V.NegotiatedVolume();  // ↳ Alle Angaben beziehen sich auf den aktuellen Hof.
+        Box(151,250,447,556,Pine,18);  // ↳ Geltungsbereich und Herkunft der Beträge neben den Eingaben zeigen.
+        T("Verhandelte Verkäufe",178,296,393,23,Milk,false,true);  // ↳ Den Rahmen vom Einkauf und von Verträgen unterscheiden.
+        T("Heute bezahlt",178,341,185,16,Sub);T(Euro.Show(used.Today),368,341,206,18,Ochre,false,true,true);  // ↳ Nur tatsächlich übergebene Lieferungen.
+        int start=F.Day-(F.Day-1)%7;  // ↳ Kalenderwoche ab dem ersten Spieltag.
+        T($"Tag {start} bis {(long)start+6}",178,384,205,16,Sub);T(Euro.Show(used.Week),385,384,189,18,Ochre,false,true,true);  // ↳ Kein Verbrauch durch offene Angebote.
+        T("Verhandeln erlauben",178,433,390,21,Milk,false,true);  // ↳ Der Schalter betrifft nur das Gespräch am Stand.
+        for(int i=2;i<=5;i++){  // ↳ Die vier Kontakte mit unveränderlicher Zuordnung im Hof.
+            int actor=i;  // ↳ Die Eingabe an genau die sichtbare Person binden.
+            Toggle("market.buyer."+actor,177,454+(i-2)*48,394,S.People[actor].Name+" · "+Valley.Occupation(actor),draft.Allows(actor),  // ↳ Die Tätigkeit hilft bei gleichen Namen.
+                allow=>{if(V==farm&&marketDraft!=null)marketDraft=marketDraft.WithBuyer(actor,allow);},  // ↳ Alle anderen Entwurfswerte erhalten.
+                "Nur für Kundengebote → Verhandeln. Aus sperrt Gespräch und Modellfrage. Direkte Gebote bleiben erreichbar.");  // ↳ Kein Verbot für normale Spielhandlungen.
+        }  // ↳ Keine Namensdaten an einen Modelldienst übertragen.
+        Hint("Nur verhandelte Verkäufe zählen bei Übergabe. Vergessen setzt Beträge nicht zurück. Zusagen bleiben bestehen.",178,675,389,Sub,16,23);  // ↳ Auch beim Sperren keinen laufenden Weg aufheben.
+        T("Hofgrenzen",651,286,722,25,Ink,false,true);  // ↳ Die Werte werden erst beim Speichern wirksam.
+        bool valid=true;  // ↳ Jede fehlerhafte Eingabe sperrt die gemeinsame Übernahme.
+        void Field(string key,int y,string label,decimal amount,decimal max,Action<decimal> change,string tip){  // ↳ Geldbeträge auf Cent genau eingeben.
+            T(label,651,y+18,260,17,Ink);  // ↳ Betrag und Beschriftung nebeneinander anordnen.
+            valid&=MeasureField("market."+key,924,y,499,amount,0,max,Unit.Euro,change,tip);  // ↳ Die gemeinsame deutsche Maßeingabe verwenden.
+        }  // ↳ Alle Eingaben bleiben im Entwurf.
+        Field("day",322,"Tagesrahmen",draft.Daily,99999,x=>marketDraft=marketDraft! with{Daily=x},"Maximaler Verkaufswert an einem Tag. Null lässt den Tag frei.");  // ↳ Keine Abbuchung vom Konto.
+        Field("week",378,"Wochenrahmen",draft.Weekly,99999,x=>marketDraft=marketDraft! with{Weekly=x},"Verkaufswert pro Kalenderwoche ab Tag eins. Null setzt keine Grenze.");  // ↳ Kein gleitendes Zeitfenster.
+        Field("cash",434,"Kasse vor Zusage",draft.Cash,99999,x=>marketDraft=marketDraft! with{Cash=x},"Mindestguthaben vor Zusage ohne den künftigen Erlös.");  // ↳ Tatsächliche verfügbare Kasse prüfen.
+        Field("floor",490,"Mindestpreis",draft.Floor,200,x=>marketDraft=marketDraft! with{Floor=x},"Preis je Stück, unabhängig von der Menge.");  // ↳ Kein neuer Preis für bestehende Verträge.
+        T("Freier Rest in Stück",651,564,260,17,Ink);  // ↳ Auf die angebotene Ware und Güte beziehen.
+        RangeField("market.keep","",924,546,499,draft.Keep,0,999,x=>marketDraft=marketDraft! with{Keep=x},hint:"So viel von der Ware in dieser Güte muss nach der Zusage frei bleiben.");  // ↳ Nur ganze Stücke zulassen.
+        T("Preisabweichung",651,620,260,17,Ink);  // ↳ Die Vergleichsbasis unten erläutern.
+        RangeField("market.diff","",924,602,499,draft.Deviation,0,100,x=>marketDraft=marketDraft! with{Deviation=x},unit:"%",hint:"Größte Abweichung vom klassischen Stückgebot dieser Runde. 100 schaltet die Grenze ab.");  // ↳ Prozent auf den Preis der aktuellen Runde beziehen.
+        Hint("0 € lässt den Betrag frei. Die Abweichung gilt zum klassischen Stückgebot dieser Runde. 0 % erlaubt nur diesen Preis, 100 % lässt ihn frei.",651,678,770,Fade,16,23);  // ↳ Unterschied zwischen Geldgrenze und Preisabstand.
+        Button(650,750,241,46,"Abbrechen",()=>marketDraft=null);  // ↳ Bestehende Freigabe unverändert lassen.
+        Button(900,750,241,46,"Ohne Grenzen",()=>marketDraft=new(),advice:"Alle Felder zurücksetzen. Erst Speichern hebt die Grenzen auf.");  // ↳ Noch keine Änderung am Hof.
+        ConfirmButton(1150,750,278,46,"Grenzen speichern",()=>{  // ↳ Nur ausdrücklich bestätigte Werte übernehmen.
+            if(farm!=V||marketDraft!=draft||policy!=V.Policy("market")||!mindOpen||mindTab!=0)return;  // ↳ Eine inzwischen geänderte Auswahl nicht überschreiben.
+            if(App.Act(V.ConfigureMind("market",policy with{Limits=draft==new MarketLimits()?null:draft}))){marketDraft=null;SelectModule("market");}  // ↳ Der vorhandene Freigabeweg entwertet alte Angebote.
+        },blocked:valid?null:"Bitte die markierte Eingabe berichtigen.",primary:true,advice:"Für künftige Verhandlungszusagen in diesem Hof übernehmen.");  // ↳ Laufende Lieferungen bleiben unverändert.
+    }  // ↳ Keine Änderungen an Gerät oder anderen Bereichen.
     void OpenMind(){  // ↳ Definiert die Aktion OpenMind
         mindOpen=true;mindTab=0;forgetPrompt=false;mindQuery="";deviceStatus="";  // ↳ Setzt mindOpen auf true
+        marketDraft=null;  // ↳ Ein früherer Hof kann keine Eingaben mitbringen.
+        memoryBuyer=contractQuery="";historyPage=0;  // ↳ Keine Abholsuche in einen neuen Hof oder einen anderen Reiter übernehmen.
         CloseSetupPage();draftDevice=Device;SelectModule("market");  // ↳ Setzt draftDevice auf Device
     }  // ↳ Ende von OpenMind
     void SelectModule(string id){  // ↳ Definiert die Aktion SelectModule
@@ -119,12 +160,15 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         else ModuleWindow();  // ↳ Führt den Alternativzweig aus
     }  // ↳ Ende von IntelligenceWindow
     void OpenMindTab(int tab){  // ↳ Definiert die Aktion OpenMindTab
+        marketDraft=null;  // ↳ Beim Verlassen des Profils unbestätigte Eingaben verwerfen.
         if(mindTab==tab)return;  // ↳ Ein weiterer Klick auf den offenen Reiter erhält laufende Prüfungen und eigene Planentscheidungen.
         CloseSetupPage();devicePerformance=false;  // ↳ Nach einem echten Hauptwechsel beginnt das Gerätefenster wieder bei der Verbindung.
         StopBenchmark();  // ↳ Verwirft die Messung beim Tabwechsel.
         ClearPlanner();ForgetAmends();mindTab=tab;forgetPrompt=false;forgetHabit="";  // ↳ Ruft ClearPlanner auf
+        memoryBuyer=contractQuery="";historyPage=0;  // ↳ Keine Abholsuche in einen neuen Hof oder einen anderen Reiter übernehmen.
     }  // ↳ Ende von OpenMindTab
     void ModuleWindow(){  // ↳ Definiert die Aktion ModuleWindow
+        if(marketDraft is {} draft){MarketWindow(draft);return;}  // ↳ Das Profil ersetzt nur während der Bearbeitung die Bereichsliste.
         var modules=BloomDirectory.List.Where(m=>string.Join(" ",m.Id,m.Name,m.Purpose,m.Inputs,m.Decision).Contains(mindQuery,StringComparison.OrdinalIgnoreCase)).ToArray();  // ↳ Initialisiert modules mit ein Array aus BloomDirectory.List.Where(m=>string.Join("…
         Box(150,249,466,562,Pine,17);  // ↳ Ruft Box auf
         T("Zuständigkeiten",175,285,401,23,Milk,false,true);  // ↳ Zeichnet den Text „Zuständigkeiten“
@@ -144,7 +188,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         bool active=linked||ActionDirectory.Standard.In(m.Id).Count>0;  // ↳ Initialisiert active mit linked||ActionDirectory.Standard.In(m.Id)…
         string badge=!active?"Vorbereitet":linked?"Mit dem Hofstand verknüpft":daily?"Entscheidet täglich selbst":face.Budget?"Aktion verfügbar":"Auskunft";  // ↳ Initialisiert badge mit je nach !active entweder "Vorbereitet" oder linked?"Mit dem…
         T(m.Name,662,278,487,29,Ink,false,true);  // ↳ Ruft T auf
-        T(badge,1154,278,282,17,Green,false,true,true);  // ↳ Ruft T auf
+        if(!market)T(badge,1154,278,282,17,Green,false,true,true);  // ↳ Im Markt belegt die Rückkehr zu den Standardrechten diesen Platz.
         if(!active){  // ↳ Führt den Zweig aus, wenn !active
             Hint($"Vorgesehen · {m.Decision}. Hier gibt es bislang keinen eigenen KI-Zugriff. Die normale Spielfunktion bleibt davon unberührt.",662,355,739,Ink,20,29);  // ↳ Ruft Hint auf
             return;  // ↳ Beendet den Aufruf
@@ -157,7 +201,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             }  // ↳ Ende der Freigabeänderung.
         }  // ↳ Ende von Set
         string[] modes=face.Modes.Select(x=>x switch{Assistance.Off=>"Aus",Assistance.Classic=>"Klassisch",Assistance.Analysis=>"Analyse",  // ↳ Initialisiert modes mit ein Array aus face.Modes.Select(x=>x switch{Assistance…
-            Assistance.Decision=>"Entscheidung",_=>market?"Autonom mit Preisgrenze":"Täglich automatisch"}).ToArray();  // ↳ Für Assistance.Decision gilt "Entscheidung"
+            Assistance.Decision=>"Entscheidung",Assistance.Recommendation=>"Empfehlung",_=>market?"Autonom mit Preisgrenze":"Täglich automatisch"}).ToArray();  // ↳ Auskunft mit konkretem Preisvorschlag getrennt anzeigen.
         T("Modus",662,337,205,17,Fade);  // ↳ Zeichnet den Text „Modus“
         // A stored mode that this module does not offer shows as the nearest lower one.
         Choice("mind.mode",882,318,548,modes,Math.Max(0,Array.FindLastIndex(face.Modes,x=>x<=p.Mode)),  // ↳ Ruft Choice auf
@@ -171,6 +215,11 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             Choice("mind.right",882,378,548,["Nur lesen","Vorschläge","Auftrag nach Zustimmung"],(int)p.Permission,  // ↳ Ruft Choice auf
                 i=>Set(p with{Permission=(Authority)i}),daily?"Ohne Auftragsfreigabe ruht die tägliche Entscheidung.":"Eine Lieferung setzt Freigaben im Markt und in der Logistik voraus.");  // ↳ Übergibt i=>Set(p with{Permission=(Authority)i})
         }  // ↳ Ende von Bedingung face.Rights
+        else if(m.Id=="creative"){  // ↳ Für Namen und Sitzplätze gibt es nur Vorschläge ohne Auftragsrecht.
+            T("Freigabe",662,397,188,17,Fade);  // ↳ Dieselbe Zeile wie bei den anderen Bereichen nutzen.
+            Choice("mind.right",882,378,548,["Nur lesen","Vorschläge"],p.Permission==Authority.Read?0:1,  // ↳ Frühere Auftragsrechte gelten hier höchstens als Vorschlagsrecht.
+                i=>Set(p with{Permission=(Authority)i}),"Ab Analyse mit lokalem Modell unter Karte → Ortsentwicklung → Namen. Erst deine Bestätigung übernimmt den Vorschlag.");  // ↳ Eine Auswahl verändert weder Ort noch Bewohner.
+        }  // ↳ Keine autonome Gestaltung anbieten.
         int[] times=[5,15,60,180];  // ↳ Initialisiert times mit [5,15,60,180]
         if(!face.Budget){  // ↳ Führt den Zweig aus, wenn !face.Budget
             T("Mindestabstand",662,457,212,17,Fade);  // ↳ Zeichnet den Text „Mindestabstand“
@@ -187,7 +236,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         string tip=market?p.Mode switch{  // ↳ Initialisiert tip mit je nach market entweder p.Mode switch{… oder daily?(p.Mode=…
             Assistance.Classic=>"Preis und Gespräch folgen den klassischen Regeln.",  // ↳ Für Assistance.Classic gilt "Preis und Gespräch folgen den klassischen…
             Assistance.Analysis=>"Das Modell darf beraten. Über diesen Dialog ist keine Zusage möglich.",  // ↳ Für Assistance.Analysis gilt "Das Modell darf beraten. Über diesen…
-            Assistance.Autonomous=>"Der Mindestpreis gilt nur für eine einzelne Freigabe.",  // ↳ Für Assistance.Autonomous gilt "Der Mindestpreis gilt nur für eine…
+            Assistance.Recommendation=>"Du kannst einen geprüften Gegenpreis ausprobieren. Hier gibt es keine Zusage oder Absage.",  // ↳ Eine Empfehlung löst keinen Auftrag aus.
+            Assistance.Autonomous=>"Eine einmalige Preisfreigabe muss auch deine gespeicherten Hofgrenzen einhalten.",  // ↳ Kein Umgehen der Regeln über den zweiten Knopf.
             _=>"Das Modell darf ein geprüftes Gebot wählen. Du bestätigst die Lieferung."}:  // ↳ Für _ gilt "Das Modell darf ein geprüftes Gebot…
             daily?(p.Mode==Assistance.Autonomous?"Der Kern entscheidet am Morgen. Ein freigegebenes lokales Modell darf einmal am Tag ändern.":  // ↳ Ergänzt den Wert für tip
                 "Klassisch zeigt nur, was zur Wahl stünde. Nichts davon wirkt auf das Spiel."):  // ↳ Ergänzt den Wert für tip
@@ -204,6 +254,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             if(App.Act(V.Brain.Commit(ticket,ticket.Selected))){App.Open("");View.Track(V.Player);}  // ↳ Führt den Zweig aus, wenn App.Act(V.Brain.Commit(ticket,ticket…
         },blocked:!p.CanOrder?"Nur Auskunft. Modus und Rechte prüfen.":ticket.Available?null:ticket.State.Block,  // ↳ Ende von anonyme Funktion
           advice:ticket.State.Condition+" "+ticket.Spec.Cost,primary:true);  // ↳ Übergibt ticket.State.Condition+" "+ticket.Spec…
-        Button(1050,749,382,46,"Bereich zurücksetzen",()=>Set(new()));  // ↳ Bietet „Bereich zurücksetzen“ als Aktion an
+        if(market)Button(1050,749,382,46,"Hofgrenzen",()=>marketDraft=p.Limits??new(),advice:"Tages- und Wochenrahmen, Stückpreis, Kasse und freien Bestand prüfen.");  // ↳ Alle bestätigten Grenzwerte sind über das Profil erreichbar.
+        else Button(1050,749,382,46,"Bereich zurücksetzen",()=>Set(new()));  // ↳ Bestehende Bedienung anderer Bereiche nicht ändern.
+        if(market)LinkButton(1150,254,280,45,"Bereich zurücksetzen",()=>Set(new(){Limits=p.Limits}),advice:"Modus und Rechte zurücksetzen. Gespeicherte Hofgrenzen bleiben bestehen.");  // ↳ Ein einfacher Reset darf die Sicherung nicht aufheben.
     }  // ↳ Ende von ModuleWindow
 }  // ↳ Ende von Hud

@@ -218,9 +218,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         storeQty=Math.Min(storeQty,most);  // ↳ Setzt storeQty auf den kleineren Wert aus (storeQty,most)
         bool beyond=storeQty>item.Shelf;  // ↳ Initialisiert beyond mit storeQty>item.Shelf
         RangeField("retail.count","Stück",dx+654,451,347,storeQty,1,most,n=>storeQty=n,dark:true);  // ↳ Behält die offene Menge beim Wechsel der Kartenseite.
-        decimal price=V.ShelfPrice(product,storeQty);  // ↳ Initialisiert price mit V.ShelfPrice(product,storeQty)
+        bool extra=V.ShelfSaleFor(product)&&storeQty>V.OnDisplay(product);  // ↳ Zusätzliche Lieferantenware wird nicht zum Räumungspreis beschafft.
+        decimal price=extra?V.OrderPrice(product,storeQty):V.ShelfPrice(product,storeQty);  // ↳ Zeigt den unveränderten Listenpreis vor einer größeren Anfrage.
         decimal saved=V.ShelfPrice(product,1)*storeQty-price;  // ↳ Initialisiert saved mit V.ShelfPrice(product,1)*storeQty-price
-        T($"{Euro.Show(price)}   ·   "+(onOffer?$"statt {Euro.Show(V.ListPrice(product,storeQty))}":saved>0?$"{Euro.Show(saved)} gespart":item.Kind==SupplyKind.Saatgut?"Rabatt ab 5 und 10":item.Kind==SupplyKind.Küche?"Rabatt ab 6":"Stückpreis"),dx+654,520,352,17,onOffer?Ochre:Milk);  // ↳ Vergleicht den aktuellen Mengenpreis mit Staffel oder Angebot.
+        T($"{Euro.Show(price)}   ·   "+(extra?"ohne Regalrabatt":onOffer?$"statt {Euro.Show(V.ListPrice(product,storeQty))}":saved>0?$"{Euro.Show(saved)} gespart":item.Kind==SupplyKind.Saatgut?"Rabatt ab 5 und 10":item.Kind==SupplyKind.Küche?"Rabatt ab 6":"Stückpreis"),dx+654,520,352,17,onOffer&&!extra?Ochre:Milk);  // ↳ Bezeichnet ausdrücklich die Grenze zwischen Regal und Vorbestellung.
         int listed=shoppingList.Find(l=>l.Key==product)?.Units??0;  // ↳ Initialisiert listed mit shoppingList.Find(l… oder ersatzweise 0
         bool replace=listed>0;  // ↳ Initialisiert replace mit listed>0
         // Eine Haupthandlung je Zustand: Solange Artikel oder Menge noch nicht auf der Liste
@@ -377,14 +378,15 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Value(1077,302,"Noch aufzufüllen",d.Missing);  // ↳ Fasst die drei folgenden, getrennten Mengen zusammen.
         Value(1077,338,"Davon unterwegs",d.OnOrder);  // ↳ Nennt nur die bereits bestellten Stücke.
         Value(1077,374,"Heute Nacht geplant",d.Tonight);  // ↳ Berücksichtigt den bereits unterwegs befindlichen Teil.
-        Value(1077,410,"Später noch zu bestellen",d.Later);  // ↳ Zeigt den offenen Rest nach der nächsten Nacht.
+        Value(1077,410,d.Resume>0?"Bis zur Saison vertagt":"Später noch zu bestellen",d.Later);  // ↳ Vertagte Stücke sind weder im Wagen noch heute Nacht bestellt.
         Value(1077,451,"Höchstens je Nacht",item.Refill);  // ↳ Erklärt den Grund für mehrere Teillieferungen.
         T(d.Next==0?"Kein Nachschub ausstehend":$"Erster Nachschub voraussichtlich {V.DayName(d.Next)} · Tag {d.Next} · {d.Units} Stück",607,518,894,20,Ink,false,true);  // ↳ Beschreibt die erste Teilmenge, ohne sie erneut auf die offenen Bestellungen zu schlagen.
         string status=d.Next==0?"":!plan.NextInSeason?" Am Liefertag außerhalb der Saison.":  // ↳ Eine Anlieferung allein löst keine Saisonfreigabe aus.
             plan.Shortfall==1?" Nach der ersten Lieferung fehlt ein Stück.":plan.Shortfall>1?$" Nach der ersten Lieferung fehlen {plan.Shortfall} Stück.":  // ↳ Benennt die Restlücke nach dem ersten Termin.
             plan.Wanted>plan.Available?" Mit dem ersten Nachschub würde die Menge reichen.":"";  // ↳ Bereits vorhandene Mengen brauchen keine Lieferzusage.
         T($"Wunsch {plan.Wanted} · heute kaufbar {plan.Available}.{status}",607,557,894,16,Ink);  // ↳ Vergleicht die ausgewählte Menge statt einer möglicherweise abweichenden Liste.
-        string reason=d.Gap is {} gap&&d.Next>gap.Until?$"Engpass bis Tag {gap.Until}. ":d.Snow?"Schnee kann die Lieferung verzögern. ":"";  // ↳ Nennt angekündigte Verzögerungen aus der Lieferplanung.
+        string reason=d.Resume>0?$"Saisonpause · neue Bestellung an Tag {d.Resume}. ":  // ↳ Der Bestellabend liegt vor der Wiederöffnung, eine laufende Lieferung behält ihren Termin.
+            d.Gap is {} gap&&d.Next>gap.Until?$"Engpass bis Tag {gap.Until}. ":d.Snow?"Schnee kann die Lieferung verzögern. ":"";  // ↳ Beibehaltung der sonstigen Lieferwarnungen.
         string offer=plan.OfferEnds?$"Das heutige Angebot endet an Tag {plan.OfferUntil} vor der Lieferung.":  // ↳ Warnt vor dem Ablauf eines für diesen Artikel geltenden Nachlasses.
             !plan.InSeason?V.SeasonBlock(product):V.OfferNote(product);  // ↳ Erklärt gegebenenfalls den heutigen Sortimentswechsel oder das Angebotsende.
         Hint(reason+offer,607,594,894,plan.OfferEnds||!plan.InSeason||reason!=""?Rust:Green,16,20);  // ↳ Hält Angebotsdatum und Lieferdatum getrennt.
@@ -403,7 +405,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         ShownShelf=null;  // ↳ Verwirft beim Zurückschalten den zuvor sichtbaren Regalstand.
         string target=shelfDetails?"Alle Lieferanten":"Regal & Nachschub";  // ↳ Benennt die jeweils erreichbare Gegenseite.
         LinkButton(605,170,287,40,target,()=>shelfDetails=!shelfDetails,control:target);  // ↳ Wechselt im Lieferplan zwischen Lieferanten und ausgewähltem Regal.
-        T(Valley.RangeGoods[product].Name,910,190,595,18,Ink,false,true);  // ↳ Zeigt, welcher Artikel aus dem Katalog geprüft wird.
+        bool showDock=!shelfDetails&&deliverySite==0&&seedOrigin==null&&S.Retail?.Docked is {Count:>0};  // ↳ Der reine Lagerblick unterbricht keine Bau- oder Saatplanung.
+        T(Valley.RangeGoods[product].Name,910,190,showDock?345:595,18,Ink,false,true);  // ↳ Hält den rechten Rand für den Kameraweg frei.
+        if(showDock)LinkButton(1265,170,241,40,"Wareneingang",OpenReceiving,size:16,control:"Wareneingang");  // ↳ Öffnet nur bei tatsächlichen Lieferungen die Einräumansicht.
         if(shelfDetails){ShelfDetails();return;}  // ↳ Die Detailansicht ersetzt die Tabelle der Lieferanten.
         T("LIEFERANT",625,245,200,14,Fade);  // ↳ Zeichnet den Text „LIEFERANT“
         T("ABTEILUNGEN",832,245,280,14,Fade);  // ↳ Zeichnet den Text „ABTEILUNGEN“

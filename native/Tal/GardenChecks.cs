@@ -525,6 +525,33 @@ public partial class Main  // ↳ Definiert die Klasse Main
         CheckPlants(false,false);  // ↳ Beim Neuaufbau darf keine der beiden Pflanzen wieder erscheinen.
         Must(!V.Order("dandelion",pick).Ok&&!V.Order("dandelion",cut).Ok&&!V.Busy,"Keine Nutzung nach Pflücken oder Mahd und Laden");  // ↳ Schließt eine erneute Wirkung nach dem Laden aus.
         GD.Print("OK LÖWENZAHN · Vegetationskarte, Hungerwirkung, Doppelsperre, Mahd, vier Dichten und Laden");  // ↳ Meldet die vollständig geprüfte Bedienfolge.
+        LoadWorld(Valley.Create(263));yield return 0;  // ↳ Unberührte Blüte bei gleicher Weltzahl.
+        Cell source=new(3,1);  // ↳ Freier natürlicher Standort.
+        Ui.OpenNature(source);yield return 0;Hit("Natur Spielregeln");yield return 0;  // ↳ Ausbreitung nur über das reguläre Fenster einschalten.
+        Hit("Ausbreitung Mittel");yield return 0;Open("");  // ↳ Den Samenstand bis zum nächsten Tag stehen lassen.
+        Must(V.Nature.Spread==2&&V.Finish().Ok,"Erster Abend mit Samenflug");  // ↳ Die sichtbare Reife folgt dem Tagesabschluss.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Vor dem Flug zwischenspeichern.
+        var terrain=World.GetChildren().OfType<Landscape>().Single();terrain.Sync(V);  // ↳ Wirklich angezeigte Samenstände prüfen.
+        Must(V.SeedHeadAt(source)&&terrain.ShowsHead(source),"Pusteblume fehlt nach Laden");  // ↳ Die Blütengeometrie muss gewechselt haben.
+        Ui.OpenNature(source);yield return 0;Ui.AuditPremium();Open("");  // ↳ Reife Pflanze im Standortfenster.
+        Must(V.MowBrush([source],margin:false).Ok,"Pusteblume mähen");Drain();yield return 0;  // ↳ Reife Köpfe vor dem Flug entfernen.
+        terrain.Sync(V);Must(!terrain.ShowsDandelion(source)&&!V.DandelionAt(source),"Samenstand nach Mahd");  // ↳ Keine zurückgebliebene Instanz.
+        GD.Print("OK PUSTEBLUME · Ausbreitung Mittel, sichtbarer Samenstand nach Laden, Standort und Mahd");  // ↳ Eigenständiger Bediennachweis.
+        var fresh=Valley.Create(263);fresh.F.Money=500;  // ↳ Ein eigener Hof mit erreichbarer Küche.
+        Must(fresh.Build("kitchen",new(4,3)).Ok,"Salatküche");LoadWorld(fresh);yield return 0;  // ↳ Den regulären Küchenstandort in die Karte übernehmen.
+        Ui.OpenNature(source);yield return 0;Ui.AuditPremium();  // ↳ Auch satt gezielt für später pflücken.
+        Must(!Ui.HasAction("Löwenzahn pflücken"),"Sofort essen trotz Sättigung");  // ↳ Der Sofortweg behält seine Hungergrenze.
+        Hit("Für Küche pflücken");Drain();yield return 0;  // ↳ Einmal sammeln.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Die Portion muss die Unterbrechung überstehen.
+        V.S.Body=V.S.Body with{Hunger=12};Ui.OpenNature(source);yield return 0;Ui.AuditPremium();  // ↳ Zur gepflückten Wiese zurückkehren.
+        Hit("Zur Küche");yield return 0;Ui.AuditPremium();  // ↳ Nur das Gebäude auswählen.
+        Must(V.FreshLeaves&&!V.Busy,"Blätter vor Bestätigung");  // ↳ Ohne Auftrag bleibt die Tagesportion erhalten.
+        Hit("Wildsalat zubereiten");Drain();yield return 0;  // ↳ Echter Weg bis zur Küchentür.
+        Must(!V.FreshLeaves&&V.Player.At==V.LeafKitchen!.Door&&V.S.Body.Hunger<12,"Portion in der Küche");  // ↳ Das Essen hat am richtigen Ort stattgefunden.
+        Ui.OpenNature(V.LeafKitchen!.At);yield return 0;  // ↳ Direkte Küchenwahl auf der Karte nach dem Verzehr.
+        Must(!Ui.HasAction("Wildsalat zubereiten")&&Ui.BlockReason("Wildsalat zubereiten")!="","Zweite Küchenportion angeboten");  // ↳ Nur die Sperre bleibt sichtbar.
+        Open("");yield return 0;  // ↳ Das nächste Szenario ohne geöffnetes Fenster beginnen.
+        GD.Print("OK WILDKÜCHE · satt pflücken, laden, zur Küche wechseln, gesondert bestätigen und einmal essen");  // ↳ Bedienweg der Küchenblätter.
     }  // ↳ Ende von DandelionChecks
 
     IEnumerable<int> ModelSetupChecks(){  // ↳ Prüft die Bestätigungsseite unabhängig von Windows und ohne Netzabruf.
@@ -610,6 +637,32 @@ public partial class Main  // ↳ Definiert die Klasse Main
         GD.Print("OK RATZUGANG · manuelle Pflege ohne Modell, verspätete Antwort, Abbruch, fehlender Dienst, Zugang und Entzug ohne Auftrag");  // ↳ Kein echter Modellaufruf in dieser Probe.
     }  // ↳ Ende der Zugangsprüfung.
 
+    IEnumerable<int> AisleChecks(){  // ↳ Ohne Pflegeauftrag von der Objektkarte durch die Schiebetür gehen.
+        LoadWorld(Example());Paused=true;yield return 0;yield return 0;  // ↳ Mit einer bepflanzten Fläche beginnen.
+        int id=V.S.Sites.Single(b=>b.Kind=="glass").Id;  // ↳ Die Kultur bleibt während des Besuchs am selben Ort.
+        Inspect(id,true);yield return 0;yield return 0;  // ↳ Die echte Objektkarte statt einer Testabkürzung verwenden.
+        var cash=V.F.Money;var water=V.S.Water.Total;  // ↳ Schon die Vorschau darf keinen Auftrag erteilen.
+        Ui.Widget<SpinBox>("glass.aisle.number").Value=273;yield return 0;  // ↳ Freie Zwischenstelle über das Zahlenfeld wählen.
+        Must(!V.Busy&&Ui.HasAction("Gang betreten"),"Freie Gangwahl ist nur Vorschau");  // ↳ Die Figur wartet weiterhin draußen.
+        Hit("Gang betreten");yield return 0;yield return 0;  // ↳ Die Auswahl wird erst jetzt ein Auftrag.
+        Must(Paused&&V.AisleTarget(id)==273&&V.Player.Work==0,"Besuch in Pause begonnen");  // ↳ Auch das Fokussieren darf die Pause nicht beenden.
+        for(int i=0;i<600&&V.Player.Work<Valley.AisleDistance(V.By(id)!,273);i++)V.Advance(.05);  // ↳ Die Spieluhr kontrolliert bis zur gewählten Tiefe führen.
+        yield return 0;yield return 0;  // ↳ Darstellung am erreichten Ziel aktualisieren.
+        void At(int cm){  // ↳ Die Position der tatsächlichen Figur mit der vom Bauplan unabhängigen Entfernung abgleichen.
+            var house=V.By(id)!;var point=house.Shape.World(0,1.88-cm*.01);  // ↳ Von der vorderen Glasfläche nach innen messen.
+            var position=World.AisleVisitor;  // ↳ Weltposition nach Bodenanpassung und Animationswechsel.
+            Must(Math.Abs(point.X-position.X)<.002&&Math.Abs(point.Z-position.Z)<.002&&World.Slide(id)>1,$"Freier Gang {cm} cm · {position}");  // ↳ Die Tür darf beim Laden nicht durch die Figur schneiden.
+        }  // ↳ Der nächste Halt wird unabhängig berechnet.
+        At(273);LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));Paused=true;yield return 0;yield return 0;  // ↳ Beim Laden in Pause den Wegwert erhalten.
+        At(273);Inspect(id,true);yield return 0;yield return 0;  // ↳ Die Auswahl über die Gebäudekarte zurückholen.
+        Must(Ui.Widget<SpinBox>("glass.aisle.number").Value==273&&Ui.HasAction("Gang verlassen"),"Ziel und Ausgang nach Laden");  // ↳ Das echte Ziel aus dem Auftrag zeigen.
+        Ui.Widget<HSlider>("glass.aisle").Value=75;yield return 0;Hit("Gang betreten");yield return 0;  // ↳ Im Gang per Regler umkehren.
+        for(int i=0;i<40;i++)V.Advance(.1);yield return 0;yield return 0;At(75);  // ↳ Der vordere Arbeitstisch ist ohne neuen Außenweg erreichbar.
+        Hit("Gang verlassen");yield return 0;  // ↳ Auch in Pause einen Rückweg beauftragen.
+        for(int i=0;i<60&&V.Busy;i++)V.Advance(.1);yield return 0;yield return 0;  // ↳ Bis vor das Haus gehen.
+        Must(!V.Busy&&V.Player.At==V.By(id)!.Door&&V.F.Money==cash&&V.S.Water.Total==water,"Zur Tür ohne Pflege oder Buchung");  // ↳ Der nächste Auftrag ist wieder frei.
+        GD.Print("OK MITTELGANG 3D · bepflanztes Gewächshaus, 273 cm in Pause geladen, Regler auf 75 cm, Ausgang, unveränderte Kasse und Wasser");  // ↳ Bediennachweis für den freien Gang.
+    }
     IEnumerable<int> RainMorningChecks()  // ↳ Definiert RainMorningChecks mit Rückgabetyp IEnumerable<int>
     {  // ↳ Beginn von RainMorningChecks
         foreach(var frame in AdviceAccessChecks())yield return frame;  // ↳ Offline-Bedienung vor den positiven Beratungsschritten prüfen.
@@ -1258,6 +1311,7 @@ public partial class WorldView  // ↳ Definiert die Klasse WorldView
 {  // ↳ Beginn von WorldView
     internal int Droop(Site bed)=>signals.Wilt(bed);  // ↳ Droop liefert signals.Wilt(bed)
     internal int SoilBand(int id)=>topsoils[id].level;  // ↳ SoilBand liefert topsoils[id].level
+    internal Vector3 AisleVisitor=>people[0].Position;  // ↳ Die tatsächliche Figur beim Durchqueren des Mittelgangs messen.
     internal MeshInstance3D GlassDoor(int id)=>panes[id].Door;  // ↳ GlassDoor liefert panes[id].Door
     internal Mesh CropLayer(int id)=>specimens[id].Mesh.Mesh;  // ↳ CropLayer liefert specimens[id].Mesh.Mesh
     internal bool BedLayersAt(int id,float y)=>Mathf.IsEqualApprox(topsoils[id].node.GlobalPosition.Y,y)&&  // ↳ BedLayersAt liefert Mathf.IsEqualApprox(topsoils[id].node…

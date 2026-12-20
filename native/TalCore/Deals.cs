@@ -447,6 +447,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(spot!=null)F.Log.Events.Add($"Abholkurs · {good} · Markt {Euro.Show(spot.MarketUnit(d.Grade))} · {pickup.Units} × {Euro.Show(spot.Unit)} = {Euro.Show(pickup.Paid)}");  // ↳ Der letzte Tagesbericht bleibt auch nach Ende des Vertrags verständlich.
         if(spot!=null)pickup=pickup with{Spot=spot};  // ↳ Auch eine ausgefallene Abholung hat einen Tageskurs und getrennt davon null Erlös.
         pickup=pickup with{Before=before};  // ↳ Eine freiwillige Teilklausel bindet auch die leeren und technisch blockierten Abende an ihren Ausgangszustand.
+        RememberPickup(d,pickup);  // ↳ Noch vor dem Fortschreiben des Vertrags den abgerechneten Termin am eigenen Hof merken.
         if(d.Notice==null&&d.Done+d.Missed<d.Schedule.Count)d.Next+=d.Schedule.Every;  // ↳ Berechnet nur für noch laufende Verträge einen Folgetermin.
         if(d.Notice!=null||d.Done+d.Missed>=d.Schedule.Count){  // ↳ Schließt den Vertrag am letzten vereinbarten Abend ab.
             bool kept=d.Done==d.Schedule.Count;  // ↳ Der volle Bonus wurde bereits zusammen mit der letzten Gutschrift geprüft.
