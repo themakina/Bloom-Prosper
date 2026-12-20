@@ -772,6 +772,10 @@ EVIDENCE.update(Wetterstationkern="Talprognose, Kauf, Messung, Umstellen, Laden 
 
 LOG.update(Klangkern="Arbeitstoene-Linux", Klangspiel="Arbeitstoene-Linux")  # ↳ Bindet Hörmodell, Klangerzeugung und die Klangproben im Client an den Lauf mit Arbeitstönen, Brunnen und Windpfeifen.
 
+LOG.update(Hofuebergabekern="Hofuebergabe-Linux", Hofuebergabespiel="Hofuebergabe-Linux")  # ↳ Kern und Hofkasse der Hofübergabe stammen aus demselben Lauf.
+PROBE_TYPES.update(Hofuebergabekern="Kern", Hofuebergabespiel="Spiel")  # ↳ Trennt die Übergabebilanz im Kern von der Bedienung in der Hofkasse.
+EVIDENCE.update(Hofuebergabekern="Sperren ohne Wirkung, bytegleiche Vorschau, Bestätigung mit Übergabebilanz und Chronik, elf manipulierte Spielstände und ausgebauter Hof mit Zwilling", Hofuebergabespiel="Hofkasse → Kassenstand → Hofübergabe und Hofsuche mit Sperren, Abbruch, Laden vor der Bestätigung, Bestätigung, Chronik und langem Namen ohne Kürzung")  # ↳ Keine Windows-Bedienung und keine persönliche Abnahme ableiten.
+
 # BP-048.03 und BP-048.05: Wurmkiste und Sieb über der Schubkarre. Kern und Kompostecke stammen aus demselben vollständigen Linux-Lauf.
 LOG.update(Kompostkern="Kompostecke-Linux", Kompostspiel="Kompostecke-Linux")  # ↳ Beide Belege gehören zum Lauf der Kompostecke.
 PROBE_TYPES.update(Kompostkern="Kern", Kompostspiel="Spiel")  # ↳ Trennt Siebrechnung, Wurmnächte und Buchung von der Bedienprobe.

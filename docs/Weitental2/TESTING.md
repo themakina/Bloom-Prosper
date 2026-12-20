@@ -16,6 +16,31 @@ bash native/Tools/einzelnachweis.sh . Kompostecke-Linux.txt 'Sieb über der Schu
 
 Die Proben prüfen Mengen, Buchungen, Spielstand und Bedienwege unter Linux. Eine Woche mit Sieb, Karre und Wurmkiste unter Windows und die persönliche Spielabnahme bleiben offen.
 
+## Hofübergabe mit Bilanz und Chronik
+
+[Spielcode 7c0f1bf41dc2](https://github.com/themakina/Bloom-Prosper/commit/7c0f1bf41dc2ea1c85dd297c9a58b5fb28d7ef842046dd13231396265e25afc7) · [Prüfstand ef3900a82f0f](https://github.com/themakina/Bloom-Prosper/commit/ef3900a82f0f0e96bd89aad44fde59b248518f84e0e2e4a993ea2b721610647c) · [Vollständiger Prüflauf unter Linux](Tests31/Hofuebergabe-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Hofuebergabe-Linux.txt 'Hofübergabe mit Vorschau, Übergabebilanz und Chronik unter Linux. Windows und persönliche Abnahme offen.' --enterprise --tal-betrieb
+```
+
+**Sperren ohne Wirkung.** Der [Kern](../../native/TalTests/TakeoverTests.cs) ruft auf Hof 263 die Vorschau unter **Hofkasse → Kassenstand → Hofübergabe** mit acht gesperrten Eingaben auf: leer, nur Leerzeichen, der eigene Name in Kleinschreibung, Mira, der Vorname einer Bewerbung in Großschreibung, der Ortsname, 23 Zeichen und ein Steuerzeichen. Jede nennt ihren Grund, die Bestätigung nennt denselben. Die Vorschau ändert keinen Byte des Spielstands. Nach einem Hackauftrag und nach einer Nacht lehnt die Bestätigung die alte Vorschau ab. Eine Vorschau aus der Zeit vor dem Laden gehört zu einer anderen Hofinstanz und wird ebenfalls abgelehnt.
+
+**Bestätigung und Chronik.** Auf Hof 263 bestätigt der Kern an Tag 3 „ Jale “ als Bäuerin. Name und Figur wechseln, die Kasse bleibt bei 32,00 €. Außer Name, Figur und der Liste der Übergaben bleibt der Spielstand gleich. Der Eintrag nennt Tag 3, beide Personen, Vermögen 62,00 €, Schulden 0,00 € und Kasse 32,00 €. Eine zweite Bestätigung derselben Vorschau und eine zweite Übergabe am selben Tag werden abgelehnt. Die Chronik zeigt „Hofübergabe an Jale“, die Suche findet beide Personen, die Gründungszeile nennt weiter die erste Leitung. An Tag 4 macht eine Buchung von Mira an festen Tagen die Vorschau ungültig. Danach übernimmt die erste Leitung den Hof als Bauer zurück, nach dem Laden stehen zwei Übergaben in der Chronik.
+
+**Spielstand.** Elf manipulierte Übergaben verhindern das Speichern: Tag nach heute, Tag 0, leerer Name, dieselbe Person auf beiden Seiten, Leerzeichen am Namensanfang, 23 Zeichen, negatives Vermögen, Schulden von 200,01 €, ein Bruchteil eines Cents, zwei Übergaben am selben Tag und eine leere Liste. Die echte Übergabe lädt danach unverändert.
+
+**Ausgebauter Hof.** Auf Hof 783 mit 800 € stehen ein Hühnerstall mit Huhn, ein Erbsenbeet mit Liefervertrag, eine Teilzeitkraft mit Tagesplanung, Mira an festen Tagen, eine Betriebsregel, ein Kredit über 25 €, die Ernteversicherung und drei Radieschen im Lager. Die Gegenüberstellung nennt alles davon. Nach der Übergabe an Jale ist der Spielstand bis auf Name und Figur gleich, und ein Zwilling ohne Übergabe bleibt über drei Nächte gleich. Die [Clientprobe](../../native/Tal/TakeoverChecks.cs) bedient denselben Weg mit Sperren, **Nicht übergeben**, Laden vor der Bestätigung und Bestätigung als Bauer. Nach dem Laden führt die Hofsuche mit „Nachfolge“ zur leeren Seite. Der 22 Zeichen lange Name „Johanna-Friederike Ost“ passt auf diesem Hof ohne Kürzung in die Tabelle und in die Chronikzeile.
+
+Zur gezielten Wiederholung nach den regulären Builds:
+
+```bash
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --hofuebergabe
+BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-uebergabe
+```
+
+Die Gegenüberstellung wurde lokal in der OpenGL-Softwaredarstellung angesehen. Windows, große Schrift, Tastaturbedienung und die persönliche Abnahme bleiben offen.
+
 ## Arbeitstöne, Brunnen und Windpfeifen
 
 [Spielcode b06dc29d4055](https://github.com/themakina/Bloom-Prosper/commit/b06dc29d405517f1322aabfbb50aac55d3368db44a5a4763d6d3ba9f2bfffb6b) · [Prüfstand c2c0f04dba3c](https://github.com/themakina/Bloom-Prosper/commit/c2c0f04dba3c989bac35890ade1c59fa8199e2792baeb59f5d21790ad012bd1b) · [Vollständiger Prüflauf unter Linux](Tests31/Arbeitstoene-Linux.txt)

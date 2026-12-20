@@ -413,9 +413,10 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         int span=4*F.Options.Length;  // ↳ Initialisiert span mit 4*F.Options.Length
         int Year(int day)=>Chronicle.YearOf(F,day);  // ↳ Definiert die lokale Funktion Year
         List<ChronicleLine> lines=[new(book.Since,Year(book.Since),"Hof",book.Since==1?"Hof gegründet":"Hofchronik begonnen",  // ↳ Initialisiert lines mit [new(book.Since,Year(book.Since),"Hof"…
-            book.Since==1?$"{S.Name} beginnt in {FoundingVillage} mit einem Landhaus, einem Brunnen und sechs Saatportionen.":  // ↳ Der historische Gründungsort folgt keiner späteren Umbenennung.
+            book.Since==1?$"{FirstLeader} beginnt in {FoundingVillage} mit einem Landhaus, einem Brunnen und sechs Saatportionen.":  // ↳ Gründungsort und gründende Person folgen keiner späteren Umbenennung oder Übergabe.
             "Frühere Tage sind so weit eingetragen, wie Hofbuch und Belege sie noch nachweisen.",0)];  // ↳ Ergänzt den Wert für lines
         foreach(var p in book.Years)lines.Add(new(p.Year*span,p.Year,"Jahresseite",$"Jahr {p.Year} abgeschlossen",PageText(p),0));  // ↳ Verarbeitet jedes p aus book.Years
+        foreach(var t in Takeovers)lines.Add(new(t.Day,Year(t.Day),"Hofübergabe",$"Hofübergabe an {t.To}",TakeoverText(t),0));  // ↳ Jede bestätigte Übergabe bleibt mit ihrer Bilanz in der Chronik.
         foreach(var (key,m) in book.Records.OrderBy(e=>e.Value.Day).ThenBy(e=>e.Key,StringComparer.Ordinal))  // ↳ Setzt ChronicleLines fort
             lines.Add(new(m.Day,Year(m.Day),"Rekord",Chronicle.RecordNames[key],RecordText(key,m),0));  // ↳ Ergänzt new(m.Day,Year(m.Day),"Rekord"… in lines
         foreach(var h in book.Honours){  // ↳ Verarbeitet jedes h aus book.Honours
