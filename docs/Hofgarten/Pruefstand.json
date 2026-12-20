@@ -1486,12 +1486,20 @@
       "supplement": [
         "Hofziele-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "ec64e21d7a7641d4cd91461c9f6306fb564fb8ad44b3f561c64a379c76655720",
+      "results": "f5e2d4d3da0d625e131d9d69917f807111b6d08ddcf69b9495f6658cf953198a",
+      "supplement": [
+        "HofzieleSpiel-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "ec64e21d7a7641d4cd91461c9f6306fb564fb8ad44b3f561c64a379c76655720",
-  "results": "f5e2d4d3da0d625e131d9d69917f807111b6d08ddcf69b9495f6658cf953198a",
+  "code": "7f3edfeee16a2cb7e844d69db24db2ed105981b976ab0e3f2015510f7be1e635",
+  "results": "001db98ae29e30da4aaf8e9c0af171393230b26a15dd7810d3bb0bc98644c406",
   "supplement": [
-    "HofzieleSpiel-Linux.txt"
+    "Erntewege-Linux.txt"
   ]
 }

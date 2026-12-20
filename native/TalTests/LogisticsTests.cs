@@ -43,7 +43,27 @@ public static partial class LogisticsTests  // ↳ Definiert die Klasse Logistic
     static void Send(Valley v,Shipment q){  // ↳ Definiert die Aktion Send
         var m=v.PlanFreight(q);Check(m.CanStart,m.Reason);Work(v,v.Send(m));  // ↳ Initialisiert m mit v.PlanFreight(q)
     }  // ↳ Ende von Send
+    static void ScarcePantry(){  // ↳ Bei regionaler Knappheit darf ein Haushalt sechs Stück auf einmal einkaufen.
+        var v=Valley.Create(263);Yes(v.SetDryRule(3));Yes(v.SetWetRule(3));  // ↳ Eine saisonale Versorgungslücke über das normale Wetter aufbauen.
+        for(int day=1;day<=22;day++){  // ↳ Beim Sommertermin hat Haushalt zwei fünf Stück Grundbedarf.
+            v.F.Forecast=day<=5||day>=19?"rain":"sun";Yes(v.Finish());  // ↳ Die beiden Schlechtwetterphasen begründen die Zusatznachfrage.
+        }  // ↳ Ab hier nur die bestätigte Lieferung betrachten.
+        Check(v.Demand(2)==6&&v.Pantry(2)==0,"Fünf Stück Bedarf plus ein Stück wegen knapper Versorgung");  // ↳ Der Vorrat ist vor der Fahrt leer.
+        Supply(v,"apple",6);decimal cash=v.F.Money,wallet=v.S.People[2].Wallet;  // ↳ Eine reale Charge und die Konten beider Seiten festhalten.
+        var plan=v.PlanFreight(new(0,Valley.Village,6,Mask:1));  // ↳ Ausschließlich den Haushalt mit Zusatzbedarf anfahren.
+        Check(plan.Count==6&&plan.CanStart&&plan.Value>0,"Sechs Stück auf demselben Ladeschein");  // ↳ Es darf kein anderer Haushalt die letzte Einheit übernehmen.
+        Work(v,v.Send(plan));v=Reload(v);  // ↳ Direkt nach der bezahlten Lieferung muss der Hof speicherbar sein.
+        Check(v.Demand(2)==0&&v.Pantry(2)==6&&v.Ledger.Bought[0]==6&&v.Stock==0&&  // ↳ Gesamtvorrat und heutige Abnahme stimmen überein.
+            v.F.Money==cash+plan.Value&&v.S.People[2].Wallet==wallet-plan.Value,"Ladung und beide Konten nach Laden");  // ↳ Keinen Umsatz ein zweites Mal buchen.
+        Corrupt(v,w=>w.Ledger.Bought[0]=7);Corrupt(v,w=>w.Ledger.Bought[1]=1);  // ↳ Weder Überfüllung noch fremde Vorräte gelten als gültiger Kauf.
+        Yes(v.SetDryRule(0));Yes(v.SetWetRule(0));v=Reload(v);  // ↳ Eine spätere Änderung der Regeln widerruft die ausgeführte Abnahme nicht.
+        Yes(v.Finish());v=Reload(v);  // ↳ Der Tageswechsel verbraucht einen Teil und setzt die Tagesmenge zurück.
+        Check(v.Pantry(2)==3&&v.Ledger.Bought[0]==0,"Drei Stück Vorrat, heute noch kein Einkauf");  // ↳ Derselbe Haushalt hat die drei übrigen Stücke vom Vortag.
+        Corrupt(v,w=>w.Ledger.Bought[0]=1);  // ↳ Kein neuer Tageskauf ohne heutige Ware.
+        Console.WriteLine("OK HAUSHALTSVORRAT · sechs Äpfel bei Knappheit bezahlt, Regelwechsel und Laden, drei am nächsten Tag, fremde und ältere Ware abgewiesen");  // ↳ Verknüpft Nachfrage, Zahlung, Vorrat und Spielstand.
+    }  // ↳ Ende der Probe an der tatsächlichen Kapazitätsgrenze.
     public static void Run(){  // ↳ Definiert die Aktion Run
+        ScarcePantry();  // ↳ Prüft die vom Spiel selbst erreichbare Höchstmenge auch im vollständigen Kernlauf.
         LotChecks();HandStart();CoolingChoices();DispatchChoices();Refrigeration();Deliveries();Kitchen();TimeLimits();PremiumAndPantry();WasteCycle();Templates();ReviewTests();SalesPaths();  // ↳ Ruft LotChecks auf
     }  // ↳ Ende von Run
     static void ReviewTests(){  // ↳ Definiert die Aktion ReviewTests

@@ -227,7 +227,10 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(!ValidMeals(s,p)||p.Bought.Length!=4||p.Receipts.Count>64||p.Meter.Count>28||  // ↳ Liefert false, falls !ValidMeals(s,p)||p.Bought.Length!=4||p…
            !Euro.Valid(p.Paid)||!Euro.Valid(p.Turnover)||p.Sales<0||p.Transfers<0||p.Lost<0||p.Lost>s.Spoiled||  // ↳ Ergänzt die Bedingung !ValidMeals(s,p)||p.Bought.Length!=4||p…
            p.Energy<0||p.SelfUsed<0||p.SelfUsed>p.Energy||p.Rooms.Count>s.Sites.Count)return false;  // ↳ Verknüpft die Teilausdrücke mit <
-        for(int i=0;i<4;i++)if(p.Bought[i] is <0 or >5||p.Bought[i]>p.Food.Where(g=>g.Household==i+2).Sum(g=>g.N))return false;  // ↳ Wiederholt den Schritt, solange i<4
+        for(int i=0;i<p.Bought.Length;i++){  // ↳ Der Tageszähler gehört jeweils zu genau einem Haushalt.
+            if(p.Bought[i] is <0 or >CupboardSize)return false;  // ↳ Bei regionalem Engpass kann die Nachfrage die volle Vorratsgröße erreichen.
+            if(p.Bought[i]>p.Food.Where(g=>g.Household==i+2&&g.Bought==f.Day).Sum(g=>g.N))return false;  // ↳ Nur heute zugegangene Ware belegt heutige Dorfrunden, auch nach Regelwechsel.
+        }  // ↳ Ältere Vorräte bleiben für die Kapazität in ValidMeals berücksichtigt.
         foreach(var (id,r) in p.Rooms){  // ↳ Setzt ValidLedger fort
             if(s.Sites.Find(x=>x.Id==id) is not {Kind:"shed",Owner:0} shed||r.Mode is <0 or >2||r.Ceiling is <0 or >2000||  // ↳ Liefert false, falls s.Sites.Find(x=>x.Id==id) is not…
                r.Racks<1||r.Racks>shed.Modules||!Euro.Valid(r.Paid)||r.Paid>p.Paid||r.ExtraDays<0||  // ↳ Verknüpft die Teilausdrücke mit <
