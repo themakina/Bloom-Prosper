@@ -853,11 +853,11 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         string cover=CoverNight();  // ↳ Initialisiert cover mit CoverNight()
         VegetationNight();  // ↳ Ruft VegetationNight auf.
         SettleBees();  // ↳ Schließt nach der Bestäubung die Nistplatzsuche vor dem neuen Bewuchs ab.
-        LandscapeNight();  // ↳ Ruft LandscapeNight auf
+        var seeds=LandscapeNight();  // ↳ Eingetragene Wildsamen nur für diese Wachstumsnacht weiterreichen.
         SettleSnow();  // ↳ Ruft SettleSnow auf
         string bank=CloseCredit();  // ↳ Initialisiert bank mit CloseCredit()
         var previousRequest=F.World.Open;  // ↳ Merkt sich, welche Anfrage vor dem Tageswechsel bereits offen war.
-        var report=Game.Finish(false,ActiveBatches());  // ↳ Schließt den Tag ab und lässt den Dorfhandel neue Anfragen auswählen.
+        var report=Game.Finish(false,ActiveBatches(),seeds);  // ↳ Schließt den Tag ab und lässt den Dorfhandel neue Anfragen auswählen.
         if(Diary.Bank is {} stock)foreach(var line in stock.Lines)line.Storage+=(28/F.Options.Length)*(long)line.Seeds;  // ↳ Nur gelagerte Portionen altern, exakt ein Jahr nach vier Spieljahreszeiten.
         SettleNight(report.Day);  // ↳ Wertet den abgerechneten Tag für das Wohnviertel aus, bevor ältere Haushaltsbelege verfallen.
         if(F.World.Open!=previousRequest)issuedRequest=CurrentTerms();  // ↳ Bindet nur eine neu ausgestellte Anfrage und behält laufende Zusagen unverändert.

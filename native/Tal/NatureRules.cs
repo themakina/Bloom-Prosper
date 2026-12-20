@@ -94,7 +94,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
 
     static readonly (string Title,string Detail)[] rules=[  // ↳ Initialisiert rules mit [ ("Verwilderung","Gras, Jungbäume und…
         ("Verwilderung","Gras, Jungbäume und Gehölze auf eigenem, ungenutztem Land. Eingänge bleiben frei."),  // ↳ Ergänzt das Feld rules
-        ("Ausbreitung","Samen und Laub wandern mit der Luft am Ort, Samen leichter an Wasser- und Auslaufrändern."),  // ↳ Ergänzt das Feld rules
+        ("Ausbreitung","Wind trägt Laub und Samen. Ab Mittel wandert Löwenzahn in Rasen und Beete."),  // ↳ Ergänzt das Feld rules
         ("Tritt & Radspuren","Leicht erzeugt nur Spuren. Ab Mittel verdichtet sich Boden. Mit Schäden leiden Pflanzen unter Rädern."),  // ↳ Ergänzt das Feld rules
         ("Mikroklima","Verdunstung verbraucht Bodenfeuchte. Anhaltender Stress kann Wachstumstage kosten."),  // ↳ Ergänzt das Feld rules
         ("Pflanzenschäden","Stark kann Pflanzen töten. Totalausfall nur nach Bestätigung unter Bestand."),  // ↳ Ergänzt das Feld rules

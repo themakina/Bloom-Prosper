@@ -27,6 +27,7 @@ public sealed partial class Valley  // ↳ Ergänzt WildBees um public sealed pa
     // benachbarten Beeten auf. Auf der Wiese zählt der erhaltene Blütenstand.
     public IReadOnlyList<BeeVisit> BeeFlights(){  // ↳ Wählt die Tagesziele ohne Änderungen am Hofzustand.
         if(!FlyingDay||BeeCount==0)return [];  // ↳ Prüft die Bedingung (!FlyingDay||BeeCount==0)return [];
+        bool spring=F.Season==0&&Nature.Spread>=2;  // ↳ Dieselbe Trachtregel gilt für alle Sammlerinnen dieses Tages.
         List<(Cell Cell,int Id)> crops=[];  // ↳ Sammelt offene Blüten mit der zugehörigen Beetnummer.
         foreach(var tile in F.Tiles){  // ↳ Steuert die Schleife mit var tile in F.Tiles)
             if(tile.Crop==""||tile.Ready||tile.Age*2<tile.Definition.Days||By(tile.Id) is not {Kind:"bed"} bed||  // ↳ Prüft die Bedingung (tile.Crop==""||tile.Ready||tile.Age*2<tile.Defi…
@@ -49,8 +50,9 @@ public sealed partial class Valley  // ↳ Ergänzt WildBees um public sealed pa
             }  // ↳ Ende von Nearby
             if(choice==null){  // ↳ Prüft die Bedingung (choice==null)
                 foreach(var c in Nearby(nest,4)){  // ↳ Steuert die Schleife mit var c in Nearby(nest,4))
-                    if(!Blooming(c))continue;  // ↳ Prüft die Bedingung (!Blooming(c))continue;
-                    int score=Distance2(nest,c)*3-FloraAt(c).Flowers/3;  // ↳ Gewichtet den kürzeren Anflug und das örtliche Blütenangebot.
+                    bool early=spring&&DandelionAt(c)&&Diary.Nature?.Land?.Dandelions?[c.Index]!=2;  // ↳ Frühtracht vor dem allgemeinen Blühbeginn, aber kein Nektar aus Samenständen.
+                    if(!early&&!Blooming(c))continue;  // ↳ Ohne frühe Tracht ist die normale Blütengrenze erforderlich.
+                    int score=Distance2(nest,c)*3-FloraAt(c).Flowers/3-(early?9:0);  // ↳ Gewichtet den kürzeren Anflug und das örtliche Blütenangebot.
                     if(score>=best)continue;  // ↳ Prüft die Bedingung (score>=best)continue;
                     best=score;choice=c;  // ↳ Setzt best auf score;choice=c;
                 }  // ↳ Ende von Nearby
