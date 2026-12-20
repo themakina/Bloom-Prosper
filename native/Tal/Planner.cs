@@ -947,6 +947,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             Button(Left+175,517,172,39,"Krone & Standort",()=>OpenNature(b),size:16);  // ↳ Bietet „Krone & Standort“ als Aktion an
             Deed(b,"roots",Left,404,166,45);  // ↳ Ruft Deed auf
             Deed(b,"pick",Left+175,404,172,45,true,control:"Pflücken");  // ↳ Ruft Deed auf
+            if(t.Fruit>0||t.BoughMemory!=0){  // ↳ Dieselben sechs Zweige wie am Baum, in der Reihenfolge der Fruchtansätze.
+                string bend=string.Join("  ",Enumerable.Range(0,FruitTree.Spurs).Select(t.BoughBendMm));  // ↳ In Millimetern am Stiel, ohne momentane Böen.
+                T($"Astsenkung (mm)   {bend}",Left,461,Span,16,Fade,false,true);  // ↳ Auch nach dem Pflücken bleibt die schrittweise Erholung sichtbar.
+            }  // ↳ Unbelasteten Jungbäumen keine leere Messreihe hinzufügen.
             if(t.Fruit>0)T($"Bis Tag {t.RipeDay+6} pflücken. Frost beendet die Ernte.",Left,493,Span,16,Rust);  // ↳ Ruft T auf, falls t.Fruit>0
         }else if(b.Kind=="coop"){  // ↳ Ende von Bedingung b.Kind=="apple"&&V.Fruit(b.Id)…
             var flock=S.Flocks.Single(x=>x.Id==b.Id);  // ↳ Initialisiert flock mit den eindeutigen Treffer aus S.Flocks

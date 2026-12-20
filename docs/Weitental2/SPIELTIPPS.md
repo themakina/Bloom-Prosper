@@ -669,6 +669,12 @@ So kommst du gut durch Guss und Hagel:
 
 > **In Entwicklung · Wildsalat** · Du kannst [Löwenzahn über die Standortkarte sammeln und in der Küche essen](#löwenzahn-finden-und-pflücken). Deine Portion hält nur bis zum Tageswechsel.
 
+### Wie lese ich die Fruchtlast am Baum?
+
+Klicke auf einen Obstbaum und vergleiche die sechs Werte unter **Astsenkung (mm)**. Sie zeigen die tragenden Zweige von unten nach oben. Bei vier Früchten bleiben die beiden oberen Ansätze unbelastet. Wind und nasses Laub bewegen die Krone zusätzlich. Die Zahlen zeigen nur die Wirkung der Früchte.
+
+Eine frische Frucht drückt ihren Zweig am Stiel um 65 mm nach unten. Nach zwei Nächten sind es 79 mm. Pflückst du jetzt, bleiben zunächst 14 mm. In den folgenden beiden Nächten richtet sich der Zweig wieder auf. Die Bewegung kostet nichts und ändert weder Ertrag noch Güte.
+
 ### Wie plane ich die Obstwiese?
 
 **Deine erste Obstwiese** · Öffne **Handel → Hofatlas → Sorten**. Wähle Discovery und plane auf freiem Boden. Die 19,95 € werden erst beim Pflanzen fällig. Halte den Baum feucht. Verkaufe im Sommer die ersten Früchte frisch oder verdiene zuerst mit Gemüse genug für einen zweiten Baum. Pflanze für die Bestäubung einen James Grieve in vier bis acht Metern Abstand. Der Pollenspender braucht mindestens sechs Wachstumstage. Nach der Ernte kannst du einen Rückschnitt beauftragen. Bis zum neuen Austrieb braucht der Baum sechs Tage. [Obstsorten und Erntemengen](BOTANIK.md#die-obstwiese)

@@ -886,6 +886,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(Pump is {} pump)  // ↳ Wasser erst nach der Abrechnung der verfügbaren Energie verteilen.
             irrigation=WaterAtDusk(pump,boosted);  // ↳ Die einmalige Freigabe gilt für alle erreichten Beete dieses Abends.
         PoolNight();  // ↳ Ruft PoolNight auf
+        foreach(var tree in S.Trees)tree.RememberLoad();  // ↳ Nur die ausklingende Nacht zählt für die bisher tragenden Obstzweige.
         FruitNight();  // ↳ Ruft FruitNight auf
         UpdateGarden();  // ↳ Ruft UpdateGarden auf
         string cover=CoverNight();  // ↳ Initialisiert cover mit CoverNight()
