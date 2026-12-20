@@ -87,6 +87,7 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
         }  // ↳ Erst danach stehen alle Türen für die Prüfung bereit.
         foreach(var mast in s.Sites.Where(x=>x.Kind=="parasol"))  // ↳ Erst nach der Prüfung aller Maße und Winkel die überstehenden Dächer abgleichen.
             Require(!s.Sites.Any(x=>x.Id!=mast.Id&&mast.ParasolHits(x)),"Freier Platz für das Schirmdach");  // ↳ Dachkollisionen können auch über voneinander getrennten Bodenzellen auftreten.
+        Require(FenceTrace.ConsistentMoves(s.Sites),"Einheitliche Lage der freien Zaunlinie");  // ↳ Ein Umzug betrifft alle verbliebenen Stücke desselben Auftrags.
         foreach(var site in s.Sites.Where(s=>s.Pivot!=null||s.Fence!=null))  // ↳ Bezieht frei gebaute Objekte in beide Prüfungsrichtungen ein.
             Require(!s.Sites.Any(b=>b.Id!=site.Id&&(b.BlocksEntrance(site)||site.BlocksEntrance(b))),"Freier Zugang");  // ↳ Keine Wand darf den Abschnitt zur Tür schneiden.
         Require(s.Sites.Count(x => x.Outline == "pump") <= 1 &&  // ↳ Prüft „Regenstation“
