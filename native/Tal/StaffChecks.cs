@@ -467,6 +467,18 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Until(()=>V.S.Staff!.Deadlines==null,"Frist mit erster Arbeit erfüllt");  // ↳ Nur die erledigte Arbeit verliert ihre Frist.
         Must(V.Game.Wet(V.F.Find(lastBed)!)&&V.Payroll.Count==1,"Frist einmal ohne Zusatzlohn erfüllt");  // ↳ Die Pflicht zum Wasserholen bleibt bestehen.
         GD.Print("OK ARBEITSFRIST 3D · zurückgenommen, nach Laden zuerst gegossen und einmal bezahlt");  // ↳ Die sichtbare Reihenfolge und die echte Erledigung belegen.
+        LoadWorld(ValleyStore.Decode(plainRanks));yield return 0;  // ↳ Die Vergleichsschicht beginnt ohne Frist und ohne Zonen.
+        foreach(var t in V.F.Tiles)if(t.Id!=lastBed)t.Age=t.Definition.Days;else t.Soil.Moisture=3;  // ↳ Die freie Ernte konkurriert mit einem einzigen trockenen Beet.
+        Ui.OpenStaff(4);yield return 0;Hit("Vorrang Fristen");yield return 0;  // ↳ Die zusätzliche Gewichtung beginnt immer ausgeschaltet.
+        Must(!V.EveningPriority&&V.OpenStaffTasks().First().Tool=="harvest","Vor der Wahl reguläre Ernte");  // ↳ Kein pauschaler Vorrang für die Gießarbeit.
+        Hit("Abendvorrang");yield return 0;Ui.AuditPremium();  // ↳ Die Auswahl steht neben dem Blättern unter den Fristen.
+        Must(V.OpenStaffTasks().First() is {Tool:"water",Why:"zu trocken"}&&V.F.Money==unspent,"Gießen auf Hoch ohne Auftrag");  // ↳ Die Rangliste reagiert ohne Lohn oder vorzeitige Buchung.
+        Hit("Abendvorrang");yield return 0;Must(!V.EveningPriority&&V.OpenStaffTasks().First().Tool=="harvest","Abendvorrang aus");  // ↳ Die frühere Vergabe bleibt wählbar.
+        Hit("Abendvorrang");yield return 0;Open("");LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Die Wahl gilt auch nach dem Laden.
+        Must(V.EveningPriority&&V.BookShift("tomke",V.F.Day,480,360).Ok,"Schicht nach dem Laden");  // ↳ Erst die tatsächliche Schicht löst die Zahlung aus.
+        Until(()=>V.Employee("tomke")!.Body.Jobs.Any(j=>j.Tool!="fill"),"Arbeitsbeginn mit Abendvorrang");  // ↳ Eine nötige Füllung der Gießkanne nicht mit der ersten Tätigkeit verwechseln.
+        Must(V.Employee("tomke")!.Body.Jobs.Any(j=>j.Tool=="water"&&j.Id==lastBed)&&V.Payroll.Count==1,"Gießen vor der Ernte");  // ↳ Die echte Vergabe muss den angezeigten Vorschlag einlösen.
+        GD.Print("OK ABENDVORRANG 3D · ein, aus und nach Laden die trockene Kultur vor der Ernte, ein Schichtlohn");  // ↳ Den Weg über das Personalfenster belegen.
         LoadWorld(ValleyStore.Decode(plainRanks));yield return 0;  // ↳ Die alte Probe zu Hof- und Personenwahl unverändert ausführen.
         Ui.OpenStaff(4);yield return 0;  // ↳ Ruft Ui.OpenStaff mit 4 auf
         Must(Ui.StaffView.Tab==4&&Ui.HasAction("Vorrang Jäten und Kompost Sehr hoch"),"Abschnitt Vorrang");  // ↳ Prüft „Abschnitt Vorrang“

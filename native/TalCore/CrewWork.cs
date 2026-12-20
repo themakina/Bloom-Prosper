@@ -179,14 +179,43 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     void TaskFinished(TaskOrder job){  // ↳ Sobald eine Tätigkeit gelungen ist, gilt eine spätere Wiederholung als neue Arbeit.
         if(S.Staff?.Deadlines is {} dates&&dates.Remove(TaskKey(job.Tool,job.Id))&&dates.Count==0)S.Staff.Deadlines=null;  // ↳ Erledigte Arbeit darf keine zweite Frist hinterlassen.
     }  // ↳ Ende der Fristfreigabe.
-    public (int Rank,string Why) TaskRank(string tool,int site)=>TaskRank(tool,site,ZoneRanks()?.GetValueOrDefault(site)??default);  // ↳ Für Einzelabfrage und Aufgabenliste dieselbe Regel verwenden.
-    (int Rank,string Why) TaskRank(string tool,int site,(int Rank,int Index) zone){  // ↳ Eine Vorziehung gilt vor einer Zonenvorgabe.
+    public bool EveningPriority=>S.Staff?.EveningPriority==true;  // ↳ Für bestehende Höfe bleibt die normale Reihenfolge erhalten.
+    public Result SetEveningPriority(bool active){  // ↳ Die Vergabe ändert sich erst für den nächsten freien Auftrag.
+        if(active==EveningPriority)return No("Diese Einstellung gilt bereits.");  // ↳ Wiederholtes Auslösen hat keine Nebenwirkung.
+        var book=S.Staff??=new(){Rules=StaffRules};book.EveningPriority=active;Revision++;  // ↳ Eine Vorgabe darf wie die Hofstufe vor der ersten Anstellung erfolgen.
+        return Yes(active?"Abendvorrang aktiv. Vergebene Arbeiten laufen weiter.":"Wieder nach den gewählten Stufen und Fristen.");  // ↳ Keine Aufgabe unterbrechen oder kostenpflichtig anstoßen.
+    }  // ↳ Ende der Wahl des Abendvorrangs.
+    (HashSet<int> Served,HashSet<int> Harvest)? EveningWork(){  // ↳ Einmal je Aufgabenübersicht die aktuelle Versorgung des Hofes ermitteln.
+        if(!EveningPriority)return null;  // ↳ Ohne Wahl keine neue Berechnung bei der automatischen Vergabe.
+        HashSet<int> harvest=[];  // ↳ Die Abholung kann aus mehreren alternativen Beeten versorgt werden.
+        if(Deal is {} d&&d.Next==F.Day&&DealIntact){  // ↳ Nur der Vertrag des heutigen Abends ist fällig.
+            int need=d.Units-DealStock(d.K,d.Grade);  // ↳ Ungebundene Hausware mit ausreichender Güte zuerst berücksichtigen.
+            if(need>0)need-=S.Lots.Where(l=>l.K==d.K&&l.Q>=d.Grade&&(Carried(l.Id)||CrewCarries(l.Id))).Sum(l=>l.N);  // ↳ Bereits gepflückte Ware auf dem Rückweg nicht noch einmal ernten.
+            if(need>0){  // ↳ Bei ausreichendem Vorrat besteht kein Grund zum Vorziehen.
+                int open=0;  // ↳ Eine nicht vereinbarte Teilabholung rechtfertigt keine zusätzliche Ernte.
+                foreach(var t in DealBeds(d.K).Where(t=>t.Ready&&Game.Grade(t)>=d.Grade)){  // ↳ Gleiche Kultur, Güte und Zuchtschutz wie bei der Vertragsvorschau.
+                    int units=Game.HarvestUnits(t);  // ↳ Die tatsächliche Reife und die bisherige Pflege bestimmen den Ertrag.
+                    if(Planned(t,"harvest")||AssignedWorker(t.Id)?.Body.Jobs.Any(j=>j.Tool=="harvest"&&j.Id==t.Id)==true)need-=units;  // ↳ Bereits eingeteilte Ernten decken den Bedarf zuerst.
+                    else if(By(t.Id) is {} site&&TaskOpen("harvest",site)&&Wanted("harvest",site)&&Claimant("harvest",t.Id)==""){harvest.Add(t.Id);open+=units;}  // ↳ Keine Sperre aufheben und keine Ware reservieren.
+                }  // ↳ Ende der Prüfung der einzelnen Erntechancen.
+                if(need<=0||open<need&&!d.AllowPartial)harvest.Clear();  // ↳ Bei Deckung oder unerfüllbarer voller Zusage die gewöhnliche Reihenfolge beibehalten.
+            }  // ↳ Ende der Prüfung der fehlenden Ernte.
+        }  // ↳ Ende des Abgleichs mit der Abholung.
+        return (Sprinkled(),harvest);  // ↳ Die heute tatsächlich erreichbaren Stationsgaben aus derselben Vorschau wie der Tageshinweis übernehmen.
+    }  // ↳ Ende der Abendaussichten.
+    public (int Rank,string Why) TaskRank(string tool,int site)=>TaskRank(tool,site,ZoneRanks()?.GetValueOrDefault(site)??default,EveningWork());  // ↳ Die Einzelvorschau verwendet dieselben Abendaussichten wie die Liste.
+    (int Rank,string Why) TaskRank(string tool,int site,(int Rank,int Index) zone,(HashSet<int> Served,HashSet<int> Harvest)? evening){  // ↳ Vorgezogene Aufträge und feste Fristen behalten Vorrang.
         if(PinOf(tool,site) is >0 and var pin)return (pin,"vorgezogen");  // ↳ Liefert (pin,"vorgezogen"), falls PinOf(tool,site) is >0 and var pin
         string area=AreaOf(tool);  // ↳ Initialisiert area mit AreaOf(tool)
         int rank=zone.Rank>0?zone.Rank:AreaRank(area),waited=Waited(tool,site),lifted=Lifted(rank,waited);  // ↳ Die Wartezeit hebt auch eine niedrige Zonenstufe an.
         if(TaskDue(tool,site) is int due&&DueRank(due)<=lifted&&DueRank(due)<=2)return (DueRank(due),$"bis {Clock(due)}");  // ↳ Eine Frist kann die bestehende Stufe nur erhöhen.
         if(lifted<rank)return (lifted,$"wartet seit {waited/60} h");  // ↳ Liefert (lifted,$"wartet seit {waited/60} h"), falls lifted<rank
         if(zone.Rank>0)return (rank,$"Zone {zone.Index}");  // ↳ Den ausschlaggebenden Bereich in der Aufgabenliste benennen.
+        if(rank==NormalRank&&evening is {} risk){  // ↳ Nur die unveränderte Hofstufe automatisch anheben.
+            if(tool=="harvest"&&risk.Harvest.Contains(site))return (2,"Abholung");  // ↳ Passende Ernte für die offene Zusage heute Abend.
+            if(tool=="water"&&!risk.Served.Contains(site)&&By(site) is {} plot&&TaskOpen(tool,plot)&&Wanted(tool,plot)&&Claimant(tool,site)==""&&F.Find(site) is {} bed)  // ↳ Keine Rücklage, laufende Pflege oder erwartete Stationsgabe übergehen.
+                return DryStress(bed)?(2,"Trockenzeit"):(3,"zu trocken");  // ↳ Das zusätzliche Trockenrisiko folgt derselben Regel wie die Nachtbilanz.
+        }  // ↳ Eigene persönliche Vorgaben greifen danach in RankFor.
         return (rank,rank==NormalRank?"":AreaName(area));  // ↳ Liefert (rank,rank==NormalRank?"":AreaName(area))
     }  // ↳ Ende von TaskRank
     // The level of a task for one person: pinned work first for everyone, else the person's own level, lifted by waiting too.
@@ -273,7 +302,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         return StaffHolder(tool,site)?.Name??"";  // ↳ Liefert StaffHolder(tool… oder ersatzweise ""
     }  // ↳ Ende von Claimant
     public IReadOnlyList<StaffTask> OpenStaffTasks(){  // ↳ Definiert OpenStaffTasks mit Rückgabetyp IReadOnlyList<StaffTask>
-        var zones=ZoneRanks();  // ↳ Die höchste gewählte Stufe je Beet ermitteln.
+        var zones=ZoneRanks();var evening=EveningWork();  // ↳ Die Vorausschau nicht je Beet neu durchlaufen.
         List<StaffTask> list=[];  // ↳ Initialisiert list mit []
         foreach(string tool in StaffOrder)  // ↳ Verarbeitet jedes tool aus StaffOrder
             foreach(var site in S.Sites.Where(s=>s.Owner==0&&(s.Grows||s.Kind is "apple" or "coop")).OrderBy(s=>s.Id)){  // ↳ Verarbeitet jedes site aus S.Sites.Where(s=>s.Owner==0&&(s.Grows||s…
@@ -281,14 +310,14 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 var job=StaffJob(tool,site);  // ↳ Initialisiert job mit StaffJob(tool,site)
                 int units=tool=="hen_collect"?StaffEggs(Coop(site.Id)!):CropJob(tool)?ReadyLoad(job).units:0;  // ↳ Initialisiert units mit je nach tool=="hen_collect" entweder StaffEggs(Coop… oder CropJob(tool…
                 var zone=zones?.GetValueOrDefault(site.Id)??default;  // ↳ Ohne überschreibende Zone bleibt der Hof zuständig.
-                var (rank,why)=TaskRank(tool,site.Id,zone);  // ↳ Aufgabenanzeige und Vergabe arbeiten mit derselben Stufe.
+                var (rank,why)=TaskRank(tool,site.Id,zone,evening);  // ↳ Jede offene Tätigkeit gegen denselben Stand prüfen.
                 list.Add(new(tool,site.Id,StaffJobTitle(job),units,Claimant(tool,site.Id)){Kept=Kept(tool,site),Rank=rank,Why=why,ZoneLevel=zone.Rank,Due=TaskDue(tool,site.Id)});  // ↳ Die Ausgangsstufe für die Wartezeit mitführen.
             }  // ↳ Ende von Schleife über S.Sites.Where(s=>s.Owner=…
         // Planned sowings, the owner's own and those already handed over. Only the owner places them.
         foreach(var j in Player.Jobs.Concat(StaffSowing).Where(j=>j.Tool=="sow"&&j.SeedPoints==null&&By(j.Id) is {Owner:0}).OrderBy(j=>j.Id))  // ↳ In der Personalliste stehen nur übertragbare Aussaaten.
             list.Add(new("sow",j.Id,StaffJobTitle(j),0,Claimant("sow",j.Id)));  // ↳ Ergänzt new("sow",j.Id,StaffJobTitle(j)… in list
         // The most urgent first. The sort is stable, so the order of before holds within a level.
-        return zones==null&&S.Staff is (null or {Ranks:null,Pins:null,Deadlines:null,Waits:null})?list:list.OrderBy(t=>t.Rank).ThenByDescending(t=>t.Why=="vorgezogen").ThenBy(t=>t.Due??int.MaxValue).ToList();  // ↳ Vorgezogene Einzelziele stehen selbst bei einer gleich dringenden Zone zuerst.
+        return evening==null&&zones==null&&S.Staff is (null or {Ranks:null,Pins:null,Deadlines:null,Waits:null})?list:list.OrderBy(t=>t.Rank).ThenByDescending(t=>t.Why=="vorgezogen").ThenBy(t=>t.Due??int.MaxValue).ToList();  // ↳ Vorgezogene Einzelziele stehen selbst bei einer gleich dringenden Zone zuerst.
     }  // ↳ Ende von OpenStaffTasks
 
     // Why the owner cannot take this work at this place right now because of the staff. Null while nothing stands in the way.
