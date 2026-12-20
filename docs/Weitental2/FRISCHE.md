@@ -40,6 +40,8 @@ Rechts zeigt **Nachfrage im Dorf heute** für jede Ware der Jahreszeit und jede 
 
 **Woraus setzt sich der Preis zusammen?** Ein Klick auf eine Ware zeigt den Preis des ersten Stücks für den gewählten Haushalt Zeile für Zeile, jede mit ihrem Betrag in Euro: zuerst der **Grundpreis** der Ware, dann die **Nachfrage am Markt**, die **Jahreszeit**, Regenwetter bei Salat und Beeren, **Knappheit im Tal**, das **Angebot am Markt** und die **Güte**. Darauf kommen die Prozente des Haushalts: **Lieblingsware** mit 18 % oder die **Lieferung an die Haustür** mit 4 %, **Vertrauen**, die Stufe im **Kundenbuch**, **Schausiegel**, **Schwerpunkt** und der **Geschmack** deiner eigenen Sorte. Jeder Einfluss steht nur einmal da, und die Zeilen ergeben zusammen genau den Preis, den die Dorfrunde für dieses Stück verlangt. Wählst du oben einen anderen Haushalt, siehst du denselben Preis für ihn. **Zurück zur Nachfrage** führt wieder zur Liste.
 
+> **In Entwicklung nach Windows 1.4.0.0 · Börse im Tal** · Auf einem neuen Hof bestimmt der Kurs der Ware in der [Börse im Tal](SPIELTIPPS.md#wie-bewegen-sich-die-preise-im-tal) die Zeile **Nachfrage am Markt**. Der Kurs ändert sich nur über Nacht, je Nacht höchstens um 6 % und insgesamt höchstens 18 % über oder unter dem Mittel. Freitags, samstags und montags kommt bei den meisten Waren der Wochenmarkt hinzu.
+
 **Für … planen** übernimmt den gewählten Haushalt in **Tour planen**. Das Buch selbst bucht nichts. Ältere Spielstände beginnen ihr Buch am nächsten Morgen.
 
 ## Wenn die Ernte bis morgen bleiben soll

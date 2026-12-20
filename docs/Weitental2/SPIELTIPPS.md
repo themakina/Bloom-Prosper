@@ -12,7 +12,7 @@ Die Spieltipps gelten für [Windows 1.4.0.0](https://github.com/themakina/Bloom-
 | Den Hof ausbauen | [Beete und Wege](#beete-und-wege-gestalten) · [Gebäude](#bauen-und-material-einkaufen) · [Gelände](#gelände-verändern) |
 | Ware bewegen | [Fachmarkt](#einkauf-und-lieferung) · [Routen](#gartenarbeit-planen) · [Lager und Kühlung](#ernte-lagern-und-kühlen) |
 | Den Betrieb führen | [Dorfhandel](#im-dorf-handeln) · [Personal](#personal-einstellen-und-einplanen) · [Aushilfe und Hofkasse](#einen-ausbau-bezahlen) · [Gewinn und Verlust](#was-verdient-der-hof) · [Hofchronik und Stammkunden](#hofchronik-ansehen-und-stammkunden) · [Dorfschau](#dorfschau-und-schausiegel) · [Schwerpunkte](#schwerpunkte-des-hofs) |
-| Den Tag planen | [Tagesplanung](#den-tag-planen) · [Sprachmodell](#lokales-sprachmodell-einrichten) |
+| Den Tag planen | [Tagesplanung](#den-tag-planen) · [Börse im Tal](#wie-bewegen-sich-die-preise-im-tal) · [Sprachmodell](#lokales-sprachmodell-einrichten) |
 
 ## Fenster wechseln und den Hof im Blick behalten
 
@@ -1362,6 +1362,18 @@ Passt ein Vorschlag nicht mehr, etwa weil du das Beet inzwischen gegossen hast, 
 **Ausruhen** öffnet die Weckzeit. Wähle **Heute** oder **Morgen** und stelle den Regler auf die gewünschte Uhrzeit. Mit − und + stellst du fünf Minuten genauer ein. Lass die Figur erst ihre Arbeit beenden. Im Haus läuft die Zeit schneller. Die Leertaste pausiert, **Esc** beendet die Ruhe vorzeitig. Ein Nickerchen am selben Tag bringt Erholung. Wachstum, Wetter und Verderb hängen vom Kalender ab. Essen kostet einen eigenen Vorrat oder 3 €, Trinken einen Liter Brunnenwasser.
 
 **Weitere Möglichkeiten finden** · Öffne **Hilfe → Möglichkeiten am Hof**. Die Übersicht zeigt dir, wo du anfangen kannst und welche Voraussetzungen fehlen. Traktoren sind eine Modellstudie im Katalog. Du kannst sie noch nicht kaufen oder für die Feldarbeit einsetzen.
+
+### Wie bewegen sich die Preise im Tal?
+
+> **In Entwicklung nach Windows 1.4.0.0 · Börse im Tal** · Auf einem neuen Hof hat jede Ware einen eigenen **Kurs**, ähnlich wie eine Aktie. Er bestimmt die **Nachfrage am Markt** und damit Marktpreis, Gebote am Hofstand und Anfragen. Jede Nacht bewegt er sich: Er behält etwas Schwung vom Vortag, kehrt langsam zur Mitte zurück und schwankt ein wenig. Dazu kommen **Marktmeldungen**, die einige Tage wirken: **Knappheit** nach Ernteausfällen im Tal, **Überangebot** nach großen Verkäufen, einer guten Ernte im Umland oder einer Lieferung eines Nachbarbetriebs, **Saisonwechsel**, **Nachfrage** von Haushalten und Betrieben im Dorf, **Erholung** nach einem tiefen Kurs und **Gewinnmitnahme** nach einem hohen. Der Kurs liegt höchstens 18 % über oder unter dem Mittel und ändert sich je Nacht um höchstens 6 %. Tagsüber bleibt er fest, damit Gebote und Anfragen des Tages gelten.
+>
+> Öffne **J → Der Talbote**. Die erste Zeile **Börse · Talindex** führt zum Fenster **Börse im Tal**. Die Hofsuche findet es unter „Börse“, „Kurs“ oder „Talindex“. Oben steht der **Talindex**, der mittlere Kurs aller Waren, mit dem Verlauf der letzten bis zu 28 Tage. Unter **Heute** stehen der Wochenmarkt und die laufenden Meldungen mit dem heutigen Kurs der Ware. Unter **Morgen** steht die Meldung, die morgen früh beginnt, darunter die größten Bewegungen der letzten Nacht.
+>
+> Der **Wochenmarkt** bleibt wie bisher: Freitags und samstags fragt das Tal die meisten Waren um 12 % stärker nach, montags um 8 % weniger. Einige Waren wie Radieschen, Tomate, Erdbeere, Hühnerei und Apfel folgen nur ihrem Kurs. Eingekochtes folgt dem Kurs seiner Zutat.
+>
+> Jeden Morgen stellt die Börse bis zu fünf Meldungen für morgen zusammen, darunter immer einen **ruhigen Markttag**, und wählt die stärkste. Steht **Bloom Economy** unter **Esc → Bloom Intelligence → Bereiche** auf **Täglich automatisch** und ist ein [lokales Sprachmodell](#lokales-sprachmodell-einrichten) eingerichtet, darf es einmal am Tag eine andere Meldung aus derselben Auswahl wählen. Das Fenster zeigt dann **Morgen · Lokales Modell** statt **Morgen · Kernregel**. Antwortet das Modell nicht rechtzeitig, bleibt die Wahl der Börse.
+>
+> **Börse anhalten** stellt ab morgen die Nachfrage ohne Börse wieder her. Kurse und Schwung bleiben für später erhalten. Auf einem älteren Hof schaltest du die Börse im selben Fenster mit **Börse einschalten** ein. Die Preise von heute ändern sich in beiden Fällen nicht.
 
 ## Lokales Sprachmodell einrichten
 
