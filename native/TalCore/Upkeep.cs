@@ -65,14 +65,39 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         int value=Math.Min(WearFail,ToolWear(card.Id)+1);(u.Tools??=[])[card.Id]=value;  // ↳ Jeder vollständige Einsatz zählt einen Prozentpunkt.
         if(value==WearDue||value==WearFail)AddNotice($"{card.Name} · "+(value==WearDue?"Wartung fällig.":"Ausgefallen. Du arbeitest im normalen Tempo weiter.")+" Hofbuch → Betrieb → Anlagen → Werkzeuge.",BulletinKind.Warning);  // ↳ Beide Schwellen einmal bei Erreichen melden.
     }  // ↳ Ende der einmaligen Abnutzung.
+    public sealed record ServiceLine(int Site,string Tool,string Name,int Wear,int Next,decimal Price,decimal Repair,string Reason){  // ↳ Zustand jetzt und nach einer weiteren Nacht ohne Wartung oder weitere Werkzeugeinsätze.
+        public decimal Due=>Wear>=WearDue?Price:0;  // ↳ Vor dem Hinweis bleibt eine Wartung freiwillig vorgezogen.
+        public decimal Later=>Next>=WearFail?Repair:Next>=WearDue?Price:0;  // ↳ Bei Ausfall ersetzt die Reparatur die Wartung.
+    }  // ↳ Ende einer Position.
+    public sealed record ServicePlan(IReadOnlyList<ServiceLine> Lines){  // ↳ Zwei Alternativen, keine automatisch fällige Abbuchung.
+        public decimal Today=>Lines.Sum(x=>x.Due);  // ↳ Nur heute fällige Wartungen und Reparaturen.
+        public decimal Tomorrow=>Lines.Sum(x=>x.Later);  // ↳ Stattdessen alle morgen fälligen Positionen, wenn heute nichts geschieht.
+    }  // ↳ Ende des Kostenvergleichs.
+    static int NightWear(int wear,ColdRoom room,bool used,bool summer)=>Math.Min(WearFail,wear+1+(used?1:0)+(used&&room.Mode==2?1:0)+(used&&summer?1:0));  // ↳ Rechnung für Vorhersage und echte Nacht gemeinsam.
+    static decimal ColdServicePrice(ColdRoom room,bool broken)=>Euro.Round(Cooler.Price*room.Racks*(broken?RepairShare:ServiceShare));  // ↳ Erst nach der Multiplikation mit den eingebauten Zellen auf Cent runden.
+    public ServicePlan ServiceOutlook(){  // ↳ Der Vergleich lässt die laufende Kassenprognose unberührt.
+        if(!UpkeepRule)return new([]);  // ↳ Abgeschalteter Verschleiß löst keine Wartung aus.
+        List<ServiceLine> lines=[];  // ↳ Nur Anlagen und Werkzeuge am Hof.
+        foreach(var night in CoolingPlan()){  // ↳ Tatsächliche Entscheidung zu Strom, Reserve und Kühlbedarf dieser Nacht.
+            var room=Cold(night.Site)!;var q=ServiceQuote(night.Site);  // ↳ Der heutige Preis und Sperrgrund stammen direkt aus dem Auftrag.
+            int next=NightWear(q.Wear,room,night.Enabled,F.Season==1);  // ↳ Ein Ausfall bleibt bestehen, bis die Reparatur bestätigt ist.
+            lines.Add(new(q.Site,"",DepotName(q.Site),q.Wear,next,q.Cost,ColdServicePrice(room,true),q.Reason));  // ↳ Je Schuppen ist bereits die ganze Anlage einbezogen.
+        }  // ↳ Ende der Kühlzellen.
+        foreach(var card in FarmTools()){  // ↳ Kein angenommener weiterer Einsatz eines Werkzeugs.
+            var q=ToolService(card.Id);  // ↳ Auch eine gerade blockierte Arbeit kann einen Wartungsbedarf haben.
+            lines.Add(new(0,q.Id,q.Name,q.Wear,q.Wear,q.Price,Euro.Round(card.Implement!.Price*RepairShare),q.Reason));  // ↳ Der Vergleichspreis für eine spätere Reparatur ist kein zusätzlicher Aufwand.
+        }  // ↳ Ende der Werkzeuge.
+        return new(lines.OrderByDescending(x=>x.Next).ThenByDescending(x=>x.Wear).ThenBy(x=>x.Site).ThenBy(x=>x.Tool,StringComparer.Ordinal).ToArray());  // ↳ Die frühesten Ausfälle zuerst, bei Gleichstand feste Reihenfolge.
+    }  // ↳ Ende der Wartungsvorschau.
     public UpkeepQuote ServiceQuote(int site){  // ↳ Definiert ServiceQuote mit Rückgabetyp UpkeepQuote
         int wear=WearOf(site);  // ↳ Initialisiert wear mit WearOf(site)
         bool broken=wear>=WearFail;  // ↳ Initialisiert broken mit wear>=WearFail
         var room=Cold(site);  // ↳ Initialisiert room mit Cold(site)
-        decimal cost=room==null?0:Euro.Round(Cooler.Price*room.Racks*(broken?RepairShare:ServiceShare));  // ↳ Initialisiert cost mit je nach room==null entweder 0 oder Euro.Round(Cooler…
+        decimal cost=room==null?0:ColdServicePrice(room,broken);  // ↳ Initialisiert cost mit je nach room==null entweder 0 oder Euro.Round(Cooler…
         string reason=!UpkeepRule?"Verschleiß und Wartung sind aus.":room==null?"Hier steht keine Kühlzelle.":  // ↳ Initialisiert reason mit je nach !UpkeepRule entweder "Verschleiß und… oder room==null?"Hier…
             wear==0?"Die Zelle ist frisch gewartet.":Busy?"Schließe zuerst laufende Arbeiten ab.":  // ↳ Verknüpft die Teilausdrücke mit ==
-            F.Money<cost?$"Es fehlen {Euro.Show(cost-F.Money)}.":!Euro.Valid(F.Log.Cost+cost)?"Buchungsgrenze erreicht.":"";  // ↳ Verknüpft die Teilausdrücke mit <
+            F.Money<cost?$"Es fehlen {Euro.Show(cost-F.Money)}.":!Euro.Valid(F.Log.Cost+cost)||!Euro.Valid(S.Upkeep!.Spent+cost)||  // ↳ Tagesbuch und Wartungssumme müssen beide genug Spielraum haben.
+            (broken?S.Upkeep.Repairs:S.Upkeep.Services)==int.MaxValue?"Buchungsgrenze erreicht.":"";  // ↳ Verknüpft die Teilausdrücke mit <
         return new(site,wear,broken,cost,reason);  // ↳ Liefert eine neue Instanz mit (site,wear,broken,cost,reason)
     }  // ↳ Ende von ServiceQuote
 
@@ -94,7 +119,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             int before=u.Wear.GetValueOrDefault(id);  // ↳ Initialisiert before mit u.Wear.GetValueOrDefault(id)
             if(before>=WearFail)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls before>=WearFail
             bool used=ran.Contains(id);  // ↳ Initialisiert used mit ran.Contains(id)
-            int after=Math.Min(WearFail,before+1+(used?1:0)+(used&&room.Mode==2?1:0)+(used&&F.Season==1?1:0));  // ↳ Initialisiert after mit den kleineren Wert aus (WearFail,before+1+(used?1:0)+(used&&room…
+            int after=NightWear(before,room,used,F.Season==1);  // ↳ Initialisiert after mit den kleineren Wert aus (WearFail,before+1+(used?1:0)+(used&&room…
             u.Wear[id]=after;  // ↳ Setzt u.Wear[id] auf after
             if(after>=WearFail)F.Log.Events.Add($"{DepotName(id)} · Kühlzelle ausgefallen. Reparatur nötig.");  // ↳ Ergänzt $"{DepotName(id)} · Kühlzelle… in F.Log.Events, falls after>=WearFail
             else if(before<WearDue&&after>=WearDue)F.Log.Events.Add($"{DepotName(id)} · Wartung fällig, Verschleiß {after} %.");  // ↳ Sonst gilt die Bedingung before<WearDue&&after>=WearDue
