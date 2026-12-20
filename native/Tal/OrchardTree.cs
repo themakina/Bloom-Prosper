@@ -20,7 +20,7 @@ public static partial class OrchardTree  // ↳ Definiert die Klasse OrchardTree
     sealed record Tree(ArrayMesh Wood, ArrayMesh Leaves, ArrayMesh Bloom, ArrayMesh Cut, V[] Stems);  // ↳ Definiert den Datensatz Tree
 
     public static Node3D Model(int variant,int age,int apples,int season,bool wild)=>Model(variant,age,apples,season,wild,null);  // ↳ Model liefert Model(variant,age,apples,season,wild,null)
-    public static Node3D Model(int variant,int age,int apples,int season,bool wild,OrchardSpec? orchard,int rings=0,int cut=-1)  // ↳ Definiert Model mit Rückgabetyp Node3D
+    public static Node3D Model(int variant,int age,int apples,int season,bool wild,OrchardSpec? orchard,int rings=0,int cut=-1,int ground=0,int rotten=0)  // ↳ Mit Fallobst am Boden (BP-034.13).
     {  // ↳ Beginn von Model
         int kind=(variant%5+5)%5;  // ↳ Initialisiert kind mit (variant%5+5)%5
         int stage=Math.Clamp(age,0,3);  // ↳ Initialisiert stage mit den begrenzten Wert aus (age,0,3)
@@ -65,8 +65,32 @@ public static partial class OrchardTree  // ↳ Definiert die Klasse OrchardTree
                 Name="Äpfel", Multimesh=bunch, MaterialOverride=Material(-3,0,count), ExtraCullMargin=.13f  // ↳ Setzt Name auf "Äpfel"
             });  // ↳ Ende von Anfangswerte
         }  // ↳ Ende von Bedingung count>0
+        if(ground>0&&!wild)Windfall(result,kind,spread,ground,rotten,orchard?.Color??"c01c19");  // ↳ Liegendes Obst unter der Krone.
         return result;  // ↳ Liefert result
     }  // ↳ Ende von Model
+
+    // Fallobst unter der Krone (BP-034.13): höchstens zwölf liegende Früchte, gesunde in der Farbe der Sorte, faule
+    // braun. Die Lage folgt fest aus Baumform und Nummer. Liegendes Obst schwingt nicht im Wind und bekommt deshalb
+    // ein einfaches Material mit den Farben des Fruchtnetzes statt des Kronenshaders.
+    static StandardMaterial3D? groundSkin;  // ↳ Gemeinsam für alle Bäume.
+    internal const int GroundShown=12;  // ↳ Mehr Früchte zeigt das Bild nicht, die Zahl steht im Standortfenster.
+    static void Windfall(Node3D result,int kind,float spread,int ground,int rotten,string hue)  // ↳ Hängt bis zu zwei Gruppen an den Baum.
+    {  // ↳ Beginn von Windfall
+        groundSkin??=new StandardMaterial3D{VertexColorUseAsAlbedo=true,Roughness=.52f};  // ↳ Farbe aus dem Fruchtnetz, matt glänzend.
+        int lying=Math.Min(ground,GroundShown),bad=Math.Min(rotten,lying);  // ↳ Faule Früchte zählen zu den liegenden.
+        foreach(var (name,count,first,skin,glow) in new[]{("Fallobst",lying-bad,0,hue,(string?)null),("Faules Fallobst",bad,lying-bad,"4a2f1c","6e4a26")}){  // ↳ Gesunde zuerst, dann faule.
+            if(count==0)continue;  // ↳ Keine leere Gruppe.
+            if(!skins.TryGetValue(skin,out var mesh))skins.Add(skin,mesh=Fruit(skin,glow));  // ↳ Fruchtnetz je Farbe einmal.
+            var pile=new MultiMesh{TransformFormat=MultiMesh.TransformFormatEnum.Transform3D,Mesh=mesh,UseColors=true,InstanceCount=count};  // ↳ Eine Zeichnung je Gruppe.
+            for(int i=0;i<count;i++){  // ↳ Jede liegende Frucht.
+                int n=first+i;float angle=n*Golden+1.3f*Wind.Noise(613,kind,n),reach=(.45f+1.35f*Wind.Noise(617,kind,n))*Math.Max(spread,.3f);  // ↳ Unter der Krone verteilt.
+                var turn=new Basis(Up,angle*2.3f)*new Basis(V.Right,.35f+.5f*Wind.Noise(619,kind,n));  // ↳ Gedreht und leicht gekippt.
+                pile.SetInstanceTransform(i,new(turn,new V(Cos(angle)*reach,.19f,Sin(angle)*reach)));  // ↳ Der Fruchtboden liegt auf der Erde.
+                pile.SetInstanceColor(i,Colors.White);  // ↳ Die Farbe kommt aus dem Netz.
+            }  // ↳ Ende von Zählschleife
+            result.AddChild(new MultiMeshInstance3D{Name=name,Multimesh=pile,MaterialOverride=groundSkin});  // ↳ Hängt die Gruppe an den Baum.
+        }  // ↳ Ende von Schleife über beide Gruppen
+    }  // ↳ Ende von Windfall
 
     internal static Transform3D Socket(int kind,int i,V shape,bool wild=false)  // ↳ Definiert Socket mit Rückgabetyp Transform3D
     {  // ↳ Beginn von Socket
@@ -360,7 +384,7 @@ public static partial class OrchardTree  // ↳ Definiert die Klasse OrchardTree
         }  // ↳ Ende von Bake
     }  // ↳ Ende von Geometry
 
-    static ArrayMesh Fruit(string hue)  // ↳ Definiert Fruit mit Rückgabetyp ArrayMesh
+    static ArrayMesh Fruit(string hue,string? glow=null)  // ↳ Fruchtnetz mit Grundfarbe und Glanzfarbe, faules Obst mit eigener.
     {  // ↳ Beginn von Fruit
         var m=new Geometry();  // ↳ Initialisiert m mit ein neues Objekt vom Typ Geometry
         const int sides=17;  // ↳ Initialisiert sides mit 17
@@ -371,7 +395,7 @@ public static partial class OrchardTree  // ↳ Definiert die Klasse OrchardTree
                 var dir=Radial(b);  // ↳ Initialisiert dir mit Radial(b)
                 float r=.109f*Sin(a)*(1+.09f*Cos(a)+.045f*Sin(5*b));  // ↳ Initialisiert r mit .109f*Sin(a)*(1+.09f*Cos(a)+.045f*Sin(5*b)…
                 float h=.104f*Cos(a)-.143f-.021f*Pow(Cos(a),9);  // ↳ Initialisiert h mit .104f*Cos(a)-.143f-.021f*Pow(Cos(a),9)
-                var color=new Color(hue).Lerp(new Color(hue=="c01c19"?"fe6b25":"ffcb5e"),.28f*(1+Cos(b+a)));  // ↳ Initialisiert color mit new Color(hue).Lerp(new Color(hue=…
+                var color=new Color(hue).Lerp(new Color(glow??(hue=="c01c19"?"fe6b25":"ffcb5e")),.28f*(1+Cos(b+a)));  // ↳ Wange zur Sonne in der Glanzfarbe.
                 var n=(dir*Sin(a)+Up*Cos(a)).Normalized();  // ↳ Initialisiert n mit (dir*Sin(a)+Up*Cos(a)).Normalized()
                 int v=m.Add(dir*r+Up*h,n,Light(color,1,.084f),0,2);  // ↳ Initialisiert v mit m.Add(dir*r+Up*h,n,Light(color,1,.084f),0…
                 if(j>0){  // ↳ Führt den Zweig aus, wenn j>0

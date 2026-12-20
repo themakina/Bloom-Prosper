@@ -262,13 +262,15 @@ Federnde Zinken sammeln Blätter von der Grasnarbe. Trockenes Laub kann als Stru
 <a id="werk.roller"></a>
 ## Rollsammler
 
-werk.roller · Obsternte · Katalogisiert
+werk.roller · Obsternte · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
 
 Die Drahttrommel liest Fallobst vom Boden auf. Vor der Verarbeitung müssen beschädigte Früchte aussortiert werden.
 
+action = gather_fallen · percent = 40 · price = 47.99 · grams = 750 · millilitres = 5100
+
 **Siehe auch** [Obstpflücker](werk.md#werk.pflueck) · [Apfel](flora.md#fl-004)
 
-**Belege** [handelwerkroller](Quellen.md#handelwerkroller)
+**Belege** [handelwerkroller](Quellen.md#handelwerkroller) · Werkzeugregal · Fallobst auflesen
 
 <a id="werk.anzuchtschale"></a>
 ## Anzuchtschale

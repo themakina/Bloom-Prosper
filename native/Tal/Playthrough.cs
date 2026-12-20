@@ -175,7 +175,10 @@ public partial class Main  // ↳ Definiert die Klasse Main
         if(OS.GetCmdlineUserArgs().Contains("--tal-kette")){foreach(var frame in ChainChecks())yield return frame;yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
         if(OS.GetCmdlineUserArgs().Contains("--tal-regen")){foreach(var frame in WetChecks())yield return frame;yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
         if(OS.GetCmdlineUserArgs().Contains("--tal-frost")){foreach(var frame in FrostChecks())yield return frame;yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
+        if(OS.GetCmdlineUserArgs().Contains("--tal-austrieb")){foreach(var frame in LeafoutChecks())yield return frame;yield break;}  // ↳ Winterruhe und Austrieb der Obstbäume einzeln (BP-103.04).
+        if(OS.GetCmdlineUserArgs().Contains("--tal-fallobst")){foreach(var frame in WindfallChecks())yield return frame;yield break;}  // ↳ Fallobst auflesen und sichten einzeln (BP-034.13).
         if(OS.GetCmdlineUserArgs().Contains("--tal-wetterstation")){foreach(var frame in SkyChecks())yield return frame;yield break;}  // ↳ Prüft nur das Fenster der Wetterstation.
+        if(OS.GetCmdlineUserArgs().Contains("--tal-saattiefe")){foreach(var frame in SoilChecks())yield return frame;yield break;}  // ↳ Prüft nur Messung und Warnung zur Bodentemperatur in Saattiefe.
         if(OS.GetCmdlineUserArgs().Contains("--tal-welt")){foreach(var frame in WorldChecks())yield return frame;yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
         if(OS.GetCmdlineUserArgs().Contains("--tal-regalblick")){  // ↳ Wählt die drei auch im Hallenlauf enthaltenen Ansichten für die gezielte Sichtprüfung aus.
             foreach(var frame in ReceivingChecks())yield return frame;  // ↳ Prüft zuerst das Einräumen der morgendlichen Lieferung.
@@ -376,7 +379,10 @@ public partial class Main  // ↳ Definiert die Klasse Main
         foreach(var frame in ChainChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus ChainChecks()
         foreach(var frame in WetChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus WetChecks()
         foreach(var frame in FrostChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus FrostChecks()
+        foreach(var frame in LeafoutChecks())yield return frame;  // ↳ Austrieb der Obstbäume nach der Winterruhe im vollständigen Ablauf.
+        foreach(var frame in WindfallChecks())yield return frame;  // ↳ Fallobst unter dem Baum, Auflesen und Sichten im vollständigen Ablauf.
         foreach(var frame in SkyChecks())yield return frame;  // ↳ Prüft Wetterstation und Talprognose nach den Wetterketten.
+        foreach(var frame in SoilChecks())yield return frame;  // ↳ Prüft die Bodentemperatur in Saattiefe nach der Wetterstation.
         foreach(var frame in GuidanceChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus GuidanceChecks()
         foreach(var frame in StartChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus StartChecks()
         foreach(var frame in WorkChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus WorkChecks()

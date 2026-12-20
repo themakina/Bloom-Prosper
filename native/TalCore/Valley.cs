@@ -125,6 +125,8 @@ public sealed class State  // ↳ Definiert die Klasse State
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<Blueprint>? Plans;  // ↳ Legt Plans vom Typ List<Blueprint>? an
     public List<FruitTree> Trees=[];  // ↳ Initialisiert Trees mit []
     public int Fallen;  // ↳ Legt Fallen vom Typ int an
+    // Aufgelesenes, noch nicht gesichtetes Fallobst je Baum (BP-034.13). Ohne Eintrag ist die Kiste leer.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<WindfallBox>? Windfall;  // ↳ Alte Spielstände bleiben gültig.
     public List<Site> Sites=[];  // ↳ Initialisiert Sites mit []
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<SiteMark>? Marks;  // ↳ Optionale persönliche Kennzeichen liegen getrennt von Bauplänen und Sitzwahl.
     public List<Parcel> Land=[];  // ↳ Initialisiert Land mit []
@@ -148,6 +150,7 @@ public sealed class State  // ↳ Definiert die Klasse State
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public HeatLedger? Heat;  // ↳ Legt Heat vom Typ HeatLedger? an
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public DownpourLedger? Downpour;  // ↳ Legt Downpour vom Typ DownpourLedger? an
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public WeatherStation? Station;  // ↳ Eigene Wetterstation mit Rückschau, fehlt bei Höfen ohne Station (BP-103.17).
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public SoilBook? Soil;  // ↳ Messungen in Saattiefe, fehlt bei Höfen ohne Messung (BP-103.15).
 }  // ↳ Ende von State
 public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 {  // ↳ Beginn von Valley

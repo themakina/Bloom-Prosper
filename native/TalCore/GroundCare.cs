@@ -5,7 +5,7 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
 public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 {  // ↳ Beginn von Valley
-    internal static bool GardenWork(string tool)=>tool is "mow" or "prune" or "nurse" or "uproot" or "dandelion" or "wildleaves" or "wildmeal" or "loosen_soil" or "clear_wood";  // ↳ Pflege und Wildsalat belegen jeweils einen eigenen Arbeitsgang.
+    internal static bool GardenWork(string tool)=>tool is "mow" or "prune" or "nurse" or "uproot" or "dandelion" or "wildleaves" or "wildmeal" or "loosen_soil" or "clear_wood" or "soil_probe"||WindfallWork(tool);  // ↳ Gemeinsame Prüfung für Pflege, Wildsalat, Bodenarbeiten und beide Fallobstgänge.
 
     public bool DandelionAt(Cell c)=>c.Inside&&F.Season!=3&&F.Weather!="snow"&&  // ↳ Im Winter und bei Schneefall ist kein Wildsalat verfügbar.
         (Diary.Nature?.Land?.Dandelions?[c.Index]>0||Wind.Noise(S.Seed,c.X,c.Z,120)<1f/32)&&FloraAt(c) is {Height:>72,Flowers:>46,Shrubs:<10}&&  // ↳ Alte Standorte und neu angeflogene Rosetten brauchen dieselbe offene Wiese.
@@ -58,6 +58,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     public Result CanTend(string tool,Cell p)  // ↳ Definiert CanTend mit Rückgabetyp Result
     {  // ↳ Beginn von CanTend
         if(!p.Inside||Land(p)?.Owner!=0)return No("Auf dem eigenen Grundstück arbeiten.");  // ↳ Meldet die Ablehnung „Auf dem eigenen Grundstück arbeiten.“, falls !p.Inside||Land(p)?.Owner!=0
+        if(tool=="soil_probe")return SoilProbeBlock(p);  // ↳ Bodenmessung nur an einem freien eigenen Beet (BP-103.15).
+        if(WindfallWork(tool))return WindfallReady(tool,p);  // ↳ Fallobst am eigenen Obstbaum auflesen oder am Haus sichten.
         if(tool=="wildmeal"){  // ↳ Zubereitung als eigener Weg zu einer gewählten Küche.
             if(Player.Jobs.Count!=0||Trip?.Actor==0)return No("Zuerst den laufenden Auftrag abschließen.");  // ↳ Kein zweiter Verbrauch in derselben Liste.
             var kitchen=At(p);var ready=PrepareLeaves(kitchen);  // ↳ Echte Küche am gewählten Kartenpunkt prüfen.
@@ -200,11 +202,13 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         }  // ↳ Ende der Prüfung des Bodenauftrags.
         if(j.Tool=="wildmeal")return By(j.Id) is {} kitchen&&j==new TaskOrder("wildmeal",kitchen.Door,kitchen.Id)&&PrepareLeaves(kitchen).Ok;  // ↳ Keine fremde Tür oder Mahlzeit ohne Bündel.
         if(j.Tool is "dandelion" or "wildleaves")return j==new TaskOrder(j.Tool,j.Goal)&&WildSalad(j.Goal,j.Tool=="wildleaves").Ok&&Map.Free(j.Goal);  // ↳ Nur ein reiner Pflückauftrag an einer vorhandenen Pflanze ist gültig.
+        if(j.Tool=="soil_probe")return By(j.Id) is {} probe&&ValidSoilProbe(j,probe);  // ↳ Messung nur an einem weiterhin freien eigenen Beet.
         if(j.Tool=="mow")return j==new TaskOrder("mow",j.Goal)&&j.Goal.Inside&&Land(j.Goal)?.Owner==0&&Map.Free(j.Goal);  // ↳ Liefert j==new TaskOrder("mow",j.Goal)&&j.Goal…, falls j.Tool=="mow"
         if(By(j.Id) is not {Owner:0} b)return false;  // ↳ Liefert false, falls By(j.Id) is not {Owner:0} b
         if(j.Tool=="uproot")return b.Grows&&F.Find(j.Id) is {Crop.Length:>0} plant&&  // ↳ Liefert b.Grows&&F.Find(j.Id) is {Crop.Length:>0}…, falls j.Tool=="uproot"
             j==new TaskOrder("uproot",b.Door,b.Id,plant.Crop);  // ↳ Verknüpft die Teilausdrücke mit ==
         if(j!=new TaskOrder(j.Tool,b.Door,b.Id))return false;  // ↳ Liefert false, falls j!=new TaskOrder(j.Tool,b.Door,b.Id)
+        if(WindfallWork(j.Tool))return WindfallTarget(j,b);  // ↳ Auflesen am Obstbaum, Sichten am Haus.
         return j.Tool=="nurse"?b.Grows:j.Tool=="prune"&&b.Kind=="apple";  // ↳ Liefert je nach j.Tool=="nurse" entweder b.Grows oder j.Tool=="prune"&&…
     }  // ↳ Ende von ValidGardenWork
 
@@ -222,6 +226,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 
     Result FinishGardenWork(TaskOrder j)  // ↳ Definiert FinishGardenWork mit Rückgabetyp Result
     {  // ↳ Beginn von FinishGardenWork
+        if(j.Tool=="soil_probe")return FinishSoilProbe(j);  // ↳ Misst bei Ankunft, das Beet wird dort erneut geprüft.
+        if(WindfallWork(j.Tool))return FinishWindfall(j);  // ↳ Fallobst prüft und bucht selbst.
         if(j.Tool=="clear_wood")return FinishWildWood(j);  // ↳ Reisig erst nach vollendeter Arbeit gutschreiben.
         if(j.Tool=="loosen_soil"){  // ↳ Erst bei Abschluss die ausgewählte Zelle verändern.
             if(!ValidGardenWork(j)||FloraAt(j.Goal).Compaction==0)return No("Diese Stelle kann nicht mehr gelockert werden.");  // ↳ Keine zweite Wirkung.

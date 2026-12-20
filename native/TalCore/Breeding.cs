@@ -43,6 +43,8 @@ public static class Genome  // ↳ Definiert die Klasse Genome
     public static (string Part,string Common,string Rare) Marker(string crop,int marker)=>(crop,marker) switch{  // ↳ Marker liefert den passenden Fall für (crop,marker)
         ("pea",0)=>("Blüte","violett","weiß"),  // ↳ Für ("pea",0) gilt ("Blüte","violett","weiß")
         ("pea",_)=>("Hülse","grün","gelb"),  // ↳ Für ("pea",_) gilt ("Hülse","grün","gelb")
+        ("pumpkin",0)=>("Kern","beschalt","schalenlos"),  // ↳ Schalenlose Kerne wie beim Ölkürbis vererben sich rezessiv (BP-038.20).
+        ("pumpkin",_)=>("Blatt","silbrig gefleckt","einfarbig"),  // ↳ Die silbrige Blattzeichnung setzt sich durch, einfarbige Blätter bleiben verdeckt.
         (_,0)=>("Hülse","grün","wachsgelb"),  // ↳ Für (_,0) gilt ("Hülse","grün","wachsgelb")
         _=>("Korn","dunkel","weiß")  // ↳ Für _ gilt ("Korn","dunkel","weiß")
     };  // ↳ Ende von Marker
@@ -148,6 +150,8 @@ public sealed class Strain  // ↳ Definiert die Klasse Strain
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public bool Founder,Mutant;  // ↳ Legt Founder, Mutant vom Typ bool an
     // The trait this line was selected on when its seed was saved, as trait number + 1. 0 without selection.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Selected;  // ↳ Legt Selected vom Typ int an
+    // Kürbis: Nummer der geöffneten Frucht auf dem Mutterbeet Bed, 0 bei Saat ganzer Beete (BP-038.20).
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Fruit;  // ↳ Hält die Zuordnung des Saatpostens zu seiner Frucht über Speichern und Laden fest.
     public int Score(Trait trait)=>Genome.Score(Genes,trait);  // ↳ Score liefert Genome.Score(Genes,trait)
     [JsonIgnore] public int Stability=>Genome.Stability(Genes);  // ↳ Stability liefert Genome.Stability(Genes)
     [JsonIgnore] public int Rarity=>Genome.Rarity(Genes,Mutant);  // ↳ Rarity liefert Genome.Rarity(Genes,Mutant)
@@ -166,7 +170,7 @@ public sealed class Strain  // ↳ Definiert die Klasse Strain
     [JsonIgnore] public int SeedGrade=>Seeds==0?1:Math.Clamp((Grade+Seeds/2)/Seeds,0,2);  // ↳ SeedGrade liefert je nach Seeds==0 entweder 1 oder Math.Clamp((Grade…
 }  // ↳ Ende von Strain
 
-public enum BreedingEvent { Line=1, Seed, Cross, Name, Mutation, Trial, Discard }  // ↳ Definiert die Aufzählung BreedingEvent
+public enum BreedingEvent { Line=1, Seed, Cross, Name, Mutation, Trial, Discard, Fruit }  // ↳ Fruit hält eine von Hand bestäubte und gekennzeichnete Kürbisblüte fest (BP-038.20).
 public sealed record BreedingEntry(int Day,BreedingEvent Kind,int Line,int Other=0,int Count=0);  // ↳ Definiert den Datensatz BreedingEntry
 // What a variety trial measured, packed into the count of its log entry: pieces, grade
 // and nights to ripeness, the line's own values first, then those of the other bed.
@@ -182,6 +186,8 @@ public readonly record struct TrialMark(int Units,int Rival,int Grade,int RivalG
 public sealed class SeedBank  // ↳ Definiert die Klasse SeedBank
 {  // ↳ Beginn von SeedBank
     public const int Room=240,Tidy=120,History=80,NameLength=28,NameStability=80,Ancestors=3;  // ↳ Legt Room, Tidy, History, NameLength, NameStability, Ancestors vom Typ int an
+    // Höchstens acht gekennzeichnete Früchte je Beet und acht offene Blühpläne (BP-038.20, BP-038.22).
+    public const int FruitTags=8,PlanRoom=8;  // ↳ Begrenzt Etiketten und Pläne, damit Spielstand und Zuchtbuch überschaubar bleiben.
     public int Next=1;  // ↳ Initialisiert Next mit 1
     public List<Strain> Lines=[];  // ↳ Initialisiert Lines mit []
     // Chosen seed lot per crop. No entry means: trade seed first, then own lots.
@@ -195,6 +201,8 @@ public sealed class SeedBank  // ↳ Definiert die Klasse SeedBank
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Trials;  // ↳ Legt Trials vom Typ int an
     // Trait each crop is selected on when its seed is saved, as trait number + 1. Absent without selection.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public Dictionary<string,int>? Select;  // ↳ Legt Select vom Typ Dictionary<string,int>? an
+    // Abgestimmte Aussaaten für eine gemeinsame Blüte (BP-038.22). Fehlt ohne Plan.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<BloomPlan>? Blooms;  // ↳ Ältere Zuchtbücher ohne Blühplan behalten ihre Feldfolge.
 
     internal static string Pair(int dam,int sire)=>$"{dam}:{sire}";  // ↳ Pair liefert $"{dam}:{sire}"
     static bool Pair(string key,out int dam,out int sire){  // ↳ Definiert Pair mit Rückgabetyp bool
@@ -211,7 +219,8 @@ public sealed class SeedBank  // ↳ Definiert die Klasse SeedBank
         var stock=new Dictionary<string,int>();  // ↳ Initialisiert stock mit ein neues Objekt vom Typ Dictionary<string,int>
         int last=0;  // ↳ Initialisiert last mit 0
         foreach(var l in Lines){  // ↳ Verarbeitet jedes l aus Lines
-            if(l==null||l.Id<=last||l.Id>=Next||l.Crop==null||!Valley.SeedCrop(l.Crop)||!Genome.Valid(l.Genes)||  // ↳ Liefert false, falls l==null||l.Id<=last||l.Id>=Next||l.Crop=…
+            if(l==null||l.Id<=last||l.Id>=Next||l.Crop==null||!Valley.BreedCrop(l.Crop)||!Genome.Valid(l.Genes)||  // ↳ Linien gibt es für Hülsen ganzer Beete und für Kürbis je Frucht.
+                (Valley.FruitSeedCrop(l.Crop)?l.Founder?l.Fruit!=0:l.Fruit is <1 or >FruitTags||l.Bed<1:l.Fruit!=0)||  // ↳ Jede eigene Kürbislinie stammt aus genau einer nummerierten Frucht eines Beets.
                 l.Born<1||l.Born>f.Day||l.Last<0||l.Last>f.Day||l.Last!=0&&l.Last<l.Born||l.Bed<0||l.Bed>=f.Next||  // ↳ Verknüpft die Teilausdrücke mit <
                 l.Seeds<0||l.Seeds>100_000_000||l.Storage<0||l.Storage>4L*(f.Day-l.Born)*l.Seeds||  // ↳ Höchstens vier Zeiteinheiten je Portion und Nacht seit Entstehung der Linie.
                 l.Grade<0||l.Grade>2*l.Seeds||l.Saved<l.Seeds||l.Sown<0||l.Picked<0||  // ↳ Verknüpft die Teilausdrücke mit <
@@ -239,6 +248,7 @@ public sealed class SeedBank  // ↳ Definiert die Klasse SeedBank
         foreach(var e in Log){  // ↳ Verarbeitet jedes e aus Log
             if(e==null||e.Day<day||e.Day>f.Day||!Enum.IsDefined(e.Kind)||e.Line<1||e.Line>=Next||e.Other<0||e.Count<0)return false;  // ↳ Liefert false, falls e==null||e.Day<day||e.Day>f.Day||!Enum…
             if(e.Kind==BreedingEvent.Trial&&(e.Other>=Next||e.Other==e.Line||!TrialMark.Valid(e.Count)))return false;  // ↳ Liefert false, falls e.Kind==BreedingEvent.Trial&&(e.Other>…
+            if(e.Kind==BreedingEvent.Fruit&&(e.Other>=Next||e.Other==e.Line||e.Count<1||e.Count>=f.Next))return false;  // ↳ Ein Etikett nennt einen fremden Vater oder 0 und das Mutterbeet.
             day=e.Day;  // ↳ Setzt day auf e.Day
         }  // ↳ Ende von Schleife über Log
         // Each finished trial leaves at most one note per bed.
@@ -250,12 +260,27 @@ public sealed class SeedBank  // ↳ Definiert die Klasse SeedBank
             if(r.Line!=0&&(!known.TryGetValue(r.Line,out var line)||line.Crop!=r.Crop||line.Founder))return false;  // ↳ Liefert false, falls r.Line!=0&&(!known.TryGetValue(r.Line…
             if(r.Sire!=0&&(!known.TryGetValue(r.Sire,out var sire)||sire.Crop!=r.Crop||  // ↳ Liefert false, falls r.Sire!=0&&(!known.TryGetValue(r.Sire…
                 sire.Id==(r.Line!=0?r.Line:Lines.Find(l=>l.Founder&&l.Crop==r.Crop)?.Id??0)))return false;  // ↳ Verknüpft die Teilausdrücke mit ==
+            if(r.Fruits is {} tags){  // ↳ Gekennzeichnete Kürbisfrüchte verweisen nur auf bekannte Väter derselben Art (BP-038.20).
+                int mother=r.Line!=0?r.Line:Lines.Find(l=>l.Founder&&l.Crop==r.Crop)?.Id??0;  // ↳ Die Handelssaat als Mutter ist mit dem ersten Etikett im Zuchtbuch eingetragen.
+                if(!Valley.FruitSeedCrop(r.Crop)||mother==0||  // ↳ Etiketten gibt es nur auf Kürbisbeeten mit eingetragener Mutterlinie.
+                    tags.Any(t=>t.Sire!=0&&(t.Sire==mother||!known.TryGetValue(t.Sire,out var father)||father.Crop!=r.Crop)))return false;  // ↳ Eigener Pollen steht als 0, nie als Nummer der Mutterlinie.
+            }  // ↳ Ende der Etikettprüfung.
         }  // ↳ Ende von Schleife über s.Diary?.Nature?.Beds.Values…
+        if(Blooms!=null){  // ↳ Prüft gespeicherte Blühpläne gegen Hof, Tag und Zuchtbuch (BP-038.22).
+            if(Blooms.Count is 0 or >PlanRoom)return false;  // ↳ Ein leerer Plan wird nicht gespeichert, mehr als acht sind nicht vorgesehen.
+            var beds=new HashSet<int>();  // ↳ Ein Beet trägt höchstens einen geplanten Elternbestand.
+            foreach(var p in Blooms)  // ↳ Verarbeitet jeden gespeicherten Plan.
+                if(p==null||p.Crop==null||!Valley.BreedCrop(p.Crop)||!Valley.Content.Goods.TryGetValue(p.Crop,out var g)||  // ↳ Nur züchtbare Arten haben einen Blühplan.
+                    p.Mother<1||p.Mother>=f.Next||p.Bed<1||p.Bed>=f.Next||p.Mother==p.Bed||!beds.Add(p.Bed)||  // ↳ Mutter und Elternbestand stehen auf zwei verschiedenen Beeten.
+                    p.Made<1||p.Made>f.Day||p.Started<1||p.Started>p.Made||p.Sow<p.Made||p.Bloom<p.Sow||  // ↳ Geplant wird am oder nach dem Aussaattag der Mutter, gesät frühestens am Planungstag.
+                    p.Bloom>Math.Max(p.Made,p.Checked)+g.Days+1||p.Checked!=0&&(p.Checked<p.Made||p.Checked>f.Day)||  // ↳ Der angekündigte Blühtag liegt höchstens eine Wachstumsrunde nach Planung oder Korrektur.
+                    p.Line<0||p.Line>0&&(!known.TryGetValue(p.Line,out var parent)||parent.Founder||parent.Crop!=p.Crop))return false;  // ↳ Geplant wird Handelssaat oder eine eigene Linie derselben Art.
+        }  // ↳ Ende der Planprüfung.
         return true;  // ↳ Liefert true
     }  // ↳ Ende von Valid
     // Saves without a breeding book may not carry any reference to one.
     internal static bool Unused(State s)=>s.Lots.All(l=>l.Line==0)&&  // ↳ Unused liefert s.Lots.All(l=>l.Line==0)&& (s.Diary?…
-        (s.Diary?.Nature?.Beds.Values.All(r=>r is {Line:0,Sire:0})??true);  // ↳ Ergänzt die Deklaration von Unused
+        (s.Diary?.Nature?.Beds.Values.All(r=>r is {Line:0,Sire:0,Fruits:null})??true);  // ↳ Ohne Zuchtbuch gibt es auch keine gekennzeichneten Kürbisfrüchte.
 }  // ↳ Ende von SeedBank
 
 public sealed record VarietyTraits(int Line,string Crop,string Name,int Generation,int Yield,int Taste,int Pace,int Hardiness,  // ↳ Definiert den Datensatz VarietyTraits
@@ -310,7 +335,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         $"{(t==Trait.Hardiness?"Widerstand":Genome.Traits[(int)t])} {line.Score(t)+1}"))+" von 5";  // ↳ Ergänzt die Argumente von Enum.GetValues<Trait>()…
     public string Origin(Strain line)=>line.Trade?"Aus dem Handel. Hybridsaat: Der Nachbau spaltet in den Merkmalen auf.":  // ↳ Origin liefert je nach line.Trade entweder "Aus dem Handel.… oder (line.Crossbred?$…
         (line.Crossbred?$"Kreuzung · Mutter {StrainName(line.Dam)} × Vater {StrainName(line.Sire)}":$"Selbstung · Mutter {StrainName(line.Dam)}")+  // ↳ Verknüpft die Teilausdrücke mit +
-        $" · entstanden an Tag {line.Born} auf Beet {line.Bed}"+(line.Last>line.Born?$" · zuletzt gewonnen an Tag {line.Last}":"");  // ↳ Ergänzt die Deklaration von Origin
+        $" · entstanden an Tag {line.Born} "+(line.Fruit>0?$"aus Frucht {line.Fruit} von Beet {line.Bed}":$"auf Beet {line.Bed}")+  // ↳ Ein Kürbisposten bleibt seiner geöffneten Frucht zugeordnet (BP-038.20).
+        (line.Last>line.Born?$" · zuletzt gewonnen an Tag {line.Last}":"");  // ↳ Ergänzt die Deklaration von Origin
 
     public VarietyTraits? TraitsOf(int line)=>Line(line) is {} strain?Describe(strain):null;  // ↳ TraitsOf liefert je nach Line(line) is {} strain entweder Describe(strain) oder null
     // Trade standard for line 0 and for crops without breeding. Never null for a bed crop.
@@ -328,16 +354,18 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     public IReadOnlyList<BreedingNote> BreedingLog(int line=0){  // ↳ Definiert BreedingLog mit Rückgabetyp IReadOnlyList<BreedingNote>
         var notes=new List<BreedingNote>();  // ↳ Initialisiert notes mit ein neues Objekt vom Typ List<BreedingNote>
         foreach(var e in Diary.Bank?.Log??[]){  // ↳ Verarbeitet jedes e aus Diary.Bank?.Log??[]
-            if(line!=0&&e.Line!=line&&!(e.Kind==BreedingEvent.Cross&&e.Other==line))continue;  // ↳ Wechselt zum nächsten Durchlauf, falls line!=0&&e.Line!=line&&!(e.Kind=…
+            if(line!=0&&e.Line!=line&&!(e.Kind is BreedingEvent.Cross or BreedingEvent.Fruit&&e.Other==line))continue;  // ↳ Auch der Vater einer gekennzeichneten Kürbisfrucht sieht den Eintrag.
             var strain=Line(e.Line);  // ↳ Initialisiert strain mit Line(e.Line)
             string text=e.Kind switch{  // ↳ Initialisiert text mit den passenden Fall für e.Kind
                 BreedingEvent.Line=>(strain is {Selected:>0} chosen?$"Neue Linie (Auslese {TraitShort((Trait)(chosen.Selected-1))})":  // ↳ Für BreedingEvent.Line gilt (strain is {Selected:>0} chosen?$"Neue…
-                    $"Neue Linie aus {(strain is {Crossbred:true}?"Kreuzung":"Selbstung")}")+$" · {Portions(e.Count)} von Beet {e.Other}",  // ↳ Ergänzt den Wert für text
+                    $"Neue Linie aus {(strain is {Crossbred:true}?"Kreuzung":"Selbstung")}")+$" · {Portions(e.Count)} von Beet {e.Other}"+  // ↳ Ergänzt den Wert für text
+                    (strain is {Fruit:>0} fruit?$" · Frucht {fruit.Fruit} einzeln geöffnet":""),  // ↳ Ein Kürbisposten nennt die Frucht, aus der er stammt (BP-038.20).
                 BreedingEvent.Seed=>$"{Portions(e.Count)} sortenecht nachgezogen · Beet {e.Other}",  // ↳ Für BreedingEvent.Seed gilt $"{Portions(e.Count)} sortenecht…
                 BreedingEvent.Cross=>$"Blüten mit Pollen von {StrainName(e.Other)} bestäubt · Beet {e.Count}",  // ↳ Für BreedingEvent.Cross gilt $"Blüten mit Pollen von {StrainName(e…
                 BreedingEvent.Name=>"Als Hofsorte benannt",  // ↳ Für BreedingEvent.Name gilt "Als Hofsorte benannt"
                 BreedingEvent.Trial=>TrialText(StrainName(e.Other),TrialMark.Of(e.Count)),  // ↳ Für BreedingEvent.Trial gilt TrialText(StrainName(e.Other),TrialMark.Of…
                 BreedingEvent.Discard=>$"{Portions(e.Count)} verworfen",  // ↳ Für BreedingEvent.Discard gilt $"{Portions(e.Count)} verworfen"
+                BreedingEvent.Fruit=>(e.Other>0?$"Blüte mit Pollen von {StrainName(e.Other)}":"Blüte mit Pollen der eigenen Linie")+$" von Hand bestäubt und gekennzeichnet · Beet {e.Count}",  // ↳ Hält Vater und Mutterbeet der gekennzeichneten Kürbisfrucht fest.
                 _=>"Spontane Mutation entdeckt"  // ↳ Für _ gilt "Spontane Mutation entdeckt"
             };  // ↳ Ende von Schleife über Diary.Bank?.Log??[]
             notes.Add(new(e.Day,e.Kind,e.Line,strain?.Crop??"",StrainName(e.Line),text));  // ↳ Ergänzt new(e.Day,e.Kind,e.Line,strain?… in notes
@@ -470,7 +498,9 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         foreach(var r in Diary.Nature?.Beds.Values.AsEnumerable()??[]){  // ↳ Verarbeitet jedes r aus Diary.Nature?.Beds.Values.AsEnumerable()??…
             if(r.Line>0)keep.Add(r.Line);  // ↳ Ergänzt r.Line in keep, falls r.Line>0
             if(r.Sire>0)keep.Add(r.Sire);  // ↳ Ergänzt r.Sire in keep, falls r.Sire>0
+            foreach(var tag in r.Fruits??[])if(tag.Sire>0)keep.Add(tag.Sire);  // ↳ Väter gekennzeichneter Kürbisfrüchte bleiben bis zum Öffnen im Zuchtbuch.
         }  // ↳ Ende von Schleife über Diary.Nature?.Beds.Values…
+        foreach(var plan in bank.Blooms??[])if(plan.Line>0)keep.Add(plan.Line);  // ↳ Eine für einen Blühplan vorgesehene Linie bleibt im Zuchtbuch.
         foreach(var lot in S.Lots)if(lot.Line>0)keep.Add(lot.Line);  // ↳ Verarbeitet jedes lot aus S.Lots
         foreach(var j in Player.Jobs)if(j.Line>0)keep.Add(j.Line);  // ↳ Verarbeitet jedes j aus Player.Jobs
         foreach(int id in bank.Sow.Values)keep.Add(id);  // ↳ Verarbeitet jedes id aus bank.Sow.Values
@@ -503,9 +533,10 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     }  // ↳ Ende von TidyBook
     // A family needs at most the registered hybrid and one new line. Asking
     // changes nothing: only seed saving and crossing tidy the book.
-    bool BookRoom(bool tidy=false){  // ↳ Definiert BookRoom mit Rückgabetyp bool
-        if(Diary.Bank is not {} bank||bank.Lines.Count+2<=SeedBank.Room)return true;  // ↳ Liefert true, falls Diary.Bank is not {} bank||bank.Lines…
-        if(tidy){TidyBook(SeedBank.Tidy);return bank.Lines.Count+2<=SeedBank.Room;}  // ↳ Führt den Zweig aus, wenn tidy
+    // Geöffnete Kürbisfrüchte brauchen eine neue Linie je Frucht (lines).
+    bool BookRoom(bool tidy=false,int lines=1){  // ↳ Definiert BookRoom mit Rückgabetyp bool
+        if(Diary.Bank is not {} bank||bank.Lines.Count+1+lines<=SeedBank.Room)return true;  // ↳ Platz für die eingetragene Handelssaat und alle neuen Linien.
+        if(tidy){TidyBook(SeedBank.Tidy);return bank.Lines.Count+1+lines<=SeedBank.Room;}  // ↳ Erst das Aufräumen entscheidet bei vollem Buch.
         var keep=LinesInUse();  // ↳ Initialisiert keep mit LinesInUse()
         return bank.Lines.Any(l=>!keep.Contains(l.Id));  // ↳ Liefert ob es einen Treffer in bank.Lines gibt
     }  // ↳ Ende von BookRoom
@@ -540,9 +571,11 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     public Trait? Selecting(Tile t)=>Selection(t.Crop) is {} trait&&Game.HarvestUnits(t)>=2&&  // ↳ Selecting liefert je nach Selection(t.Crop) is {}… entweder trait oder null
         (History(t) is {Sire:>0}||StrainOf(t).Stability<100)?trait:null;  // ↳ Ergänzt die Deklaration von Selecting
     // Seed portions a stand gives. Selection discards the weaker plants: one portion less.
-    public int SeedPortions(Tile t)=>Game.HarvestUnits(t)-(Selecting(t)!=null?1:0);  // ↳ SeedPortions liefert Game.HarvestUnits(t)-(Selecting(t)!…
+    // Kürbis gibt je gekennzeichneter Frucht eine Portion (BP-038.20).
+    public int SeedPortions(Tile t)=>FruitSeedBed(t)?History(t)!.Fruits!.Count:Game.HarvestUnits(t)-(Selecting(t)!=null?1:0);  // ↳ SeedPortions liefert Game.HarvestUnits(t)-(Selecting(t)!…
     public Result CanSaveSeed(Tile t){  // ↳ Definiert CanSaveSeed mit Rückgabetyp Result
         if(t.Crop=="")return No("Auf diesem Beet wächst nichts.");  // ↳ Meldet die Ablehnung „Auf diesem Beet wächst nichts.“, falls t.Crop==""
+        if(FruitSeedCrop(t.Crop))return CanOpenFruits(t);  // ↳ Kürbissaat entsteht nur aus gekennzeichneten Früchten (BP-038.20).
         if(!SeedCrop(t.Crop))return No($"{Content.Goods[t.Crop].Name} bildet hier kein Saatgut. Eigene Saat gewinnst du bisher von Erbse und Buschbohne.");  // ↳ Ruft No auf, falls !SeedCrop(t.Crop)
         if(!t.Ready)return No("Erst reifen lassen. Danach bleiben die Hülsen zwei Nächte für die Saat stehen.");  // ↳ Ruft No auf, falls !t.Ready
         if(t.RemainingCrop>0)return No("Nach der Teilernte ist keine Saatgewinnung mehr möglich. Ernte die übrigen Hülsen frisch.");  // ↳ Warten oder mehr Platz im Saatlager können die Entscheidung nicht rückgängig machen.
@@ -556,27 +589,38 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         var dam=Bred(t)??Founder(t.Crop);  // ↳ Initialisiert dam mit Bred(t) oder ersatzweise Founder(t.Crop)
         var sire=record is {Sire:>0}?Line(record.Sire):null;  // ↳ Initialisiert sire mit je nach record is {Sire:>0} entweder Line(record.Sire) oder null
         var bank=Seedbook();  // ↳ Initialisiert bank mit Seedbook()
-        string pair=SeedBank.Pair(dam.Id,sire?.Id??0);  // ↳ Initialisiert pair mit SeedBank.Pair(dam.Id,sire?.Id??0)
-        int brood=bank.Broods.GetValueOrDefault(pair);  // ↳ Initialisiert brood mit bank.Broods.GetValueOrDefault(pair)
-        bank.Broods[pair]=brood+1;  // ↳ Setzt bank.Broods[pair] auf brood+1
         var choice=Selecting(t);  // ↳ Initialisiert choice mit Selecting(t)
-        var (genes,mutant)=choice is {} trait?Genome.Selected(S.Seed,t.Crop,dam.Genes,(sire??dam).Genes,brood,trait,pool):  // ↳ Setzt var (genes,mutant) auf je nach choice is {} trait entweder Genome.Selected(S… oder Genome.Offspring…
-            Genome.Offspring(S.Seed,t.Crop,dam.Genes,(sire??dam).Genes,brood);  // ↳ Ruft Genome.Offspring auf
+        var child=Draw(t.Crop,dam,sire,choice,pool);  // ↳ Zieht die nächste Familie dieses Elternpaars.
         fresh=false;  // ↳ Setzt fresh auf false
         if(bank.Lines.Count>SeedBank.Tidy)TidyBook(SeedBank.Tidy);  // ↳ Ruft TidyBook mit SeedBank.Tidy auf, falls bank.Lines.Count>SeedBank.Tidy
         // A selfed child with the mother's genes is the mother's line: it breeds true.
-        if(sire==null&&!dam.Founder&&genes==dam.Genes)return dam;  // ↳ Liefert dam, falls sire==null&&!dam.Founder&&genes==dam…
-        if(bank.Lines.Find(l=>l.Dam==dam.Id&&l.Sire==(sire?.Id??0)&&l.Genes==genes) is {} sibling)return sibling;  // ↳ Liefert sibling, falls bank.Lines.Find(l=>l.Dam==dam.Id&&l.Sire…
-        var line=new Strain{Id=bank.Next++,Crop=t.Crop,Genes=genes,Dam=dam.Id,Sire=sire?.Id??0,  // ↳ Initialisiert line mit ein neues Objekt vom Typ Strain
+        if(sire==null&&!dam.Founder&&child.Genes==dam.Genes)return dam;  // ↳ Liefert dam, falls sire==null&&!dam.Founder&&genes==dam…
+        if(bank.Lines.Find(l=>l.Dam==dam.Id&&l.Sire==(sire?.Id??0)&&l.Genes==child.Genes) is {} sibling)return sibling;  // ↳ Liefert sibling, falls bank.Lines.Find(l=>l.Dam==dam.Id&&l.Sire…
+        fresh=true;  // ↳ Erst jetzt entsteht eine neue Linie.
+        return NewLine(t,dam,sire,child,choice);  // ↳ Trägt die neue Linie mit Stammbaum ein.
+    }  // ↳ Ende von Progeny
+    // Gleiche Eltern, Welt und Folgenummer geben dasselbe Kind, auch nach dem Laden.
+    (int Genes,bool Mutant) Draw(string crop,Strain dam,Strain? sire,Trait? choice,int pool){  // ↳ Gemeinsamer Zug für Saat ganzer Beete und einzelner Kürbisfrüchte.
+        var bank=Seedbook();  // ↳ Die Folgenummern stehen im Zuchtbuch.
+        string pair=SeedBank.Pair(dam.Id,sire?.Id??0);  // ↳ Initialisiert pair mit SeedBank.Pair(dam.Id,sire?.Id??0)
+        int brood=bank.Broods.GetValueOrDefault(pair);  // ↳ Initialisiert brood mit bank.Broods.GetValueOrDefault(pair)
+        bank.Broods[pair]=brood+1;  // ↳ Setzt bank.Broods[pair] auf brood+1
+        return choice is {} trait?Genome.Selected(S.Seed,crop,dam.Genes,(sire??dam).Genes,brood,trait,pool):  // ↳ Mit Auslese bleibt der beste Nachkomme.
+            Genome.Offspring(S.Seed,crop,dam.Genes,(sire??dam).Genes,brood);  // ↳ Ruft Genome.Offspring auf
+    }  // ↳ Ende von Draw
+    // Neue Linie mit Mutter, Vater, Generation und Herkunftsbeet. Die Lebenszähler steigen nur hier.
+    Strain NewLine(Tile t,Strain dam,Strain? sire,(int Genes,bool Mutant) child,Trait? choice,int fruit=0){  // ↳ Gemeinsamer Eintrag für Saatgewinnung und geöffnete Früchte.
+        var bank=Seedbook();  // ↳ Initialisiert bank mit Seedbook()
+        var line=new Strain{Id=bank.Next++,Crop=t.Crop,Genes=child.Genes,Dam=dam.Id,Sire=sire?.Id??0,  // ↳ Initialisiert line mit ein neues Objekt vom Typ Strain
             Generation=Math.Max(dam.Generation,sire?.Generation??0)+1,Filial=sire!=null?1:dam.Filial+1,  // ↳ Setzt Generation auf Math.Max(dam.Generation,sire?…
-            Born=F.Day,Bed=t.Id,Mutant=mutant,Selected=choice is {} chosen?(int)chosen+1:0};  // ↳ Setzt Born auf F.Day
-        bank.Lines.Add(line);strains=null;fresh=true;  // ↳ Ergänzt line in bank.Lines
+            Born=F.Day,Bed=t.Id,Mutant=child.Mutant,Selected=choice is {} chosen?(int)chosen+1:0,Fruit=fruit};  // ↳ Kürbisposten tragen die Nummer ihrer Frucht.
+        bank.Lines.Add(line);strains=null;  // ↳ Ergänzt line in bank.Lines
         bank.Bred++;bank.Top=Math.Max(bank.Top,line.Generation);  // ↳ Erhöht bank.Bred um eins
         if(line.Stability==100)bank.Stable++;  // ↳ Erhöht bank.Stable um eins, falls line.Stability==100
         if(line.Rarity>=2)bank.Rare++;  // ↳ Erhöht bank.Rare um eins, falls line.Rarity>=2
-        if(mutant)bank.Mutations++;  // ↳ Erhöht bank.Mutations um eins, falls mutant
+        if(child.Mutant)bank.Mutations++;  // ↳ Erhöht bank.Mutations um eins, falls mutant
         return line;  // ↳ Liefert line
-    }  // ↳ Ende von Progeny
+    }  // ↳ Ende von NewLine
 
     // ---- Names ----------------------------------------------------------
     public static string CleanName(string text)=>string.Join(' ',string.Concat(text.Where(c=>  // ↳ CleanName liefert je nach string.Join(' ',string… entweder joined[..SeedBank… oder joined
@@ -606,6 +650,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         string lead=best switch{Trait.Yield=>"Reiche",Trait.Taste=>"Süße",Trait.Pace=>"Frühe",_=>"Robuste"};  // ↳ Initialisiert lead mit den passenden Fall für best
         bool first=Genome.Recessive(line.Genes,0),second=Genome.Recessive(line.Genes,1);  // ↳ Legt first, second vom Typ bool an
         string noun=line.Crop=="pea"?second?"Goldschote":first?"Schneeblüte":line.Id%2==0?"Hofperle":"Talerbse":  // ↳ Initialisiert noun mit je nach line.Crop=="pea" entweder second?"Goldschot… oder first?"Butterbohn…
+            line.Crop=="pumpkin"?first?"Ölkürbis":second?"Glattblatt":line.Id%2==0?"Hofkürbis":"Talkürbis":  // ↳ Kürbislinien heißen nach Kern, Blatt oder Hof.
             first?"Butterbohne":second?"Perlbohne":line.Id%2==0?"Hofbohne":"Talbohne";  // ↳ Ergänzt den Wert für noun
         string name=lead+" "+noun;  // ↳ Initialisiert name mit lead+" "+noun
         string[] ranks=[""," II"," III"," IV"," V"," VI"," VII"," VIII"];  // ↳ Initialisiert ranks mit [""," II"," III"," IV"," V"," VI"," VII","…
@@ -632,6 +677,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         return Yes($"{name} · blüht heute");  // ↳ Ruft Yes auf
     }  // ↳ Ende von CanMother
     public Result CanCross(Tile mother,int fatherBed){  // ↳ Definiert CanCross mit Rückgabetyp Result
+        if(FruitSeedCrop(mother.Crop))return CanTagFruit(mother,fatherBed);  // ↳ Beim Kürbis bestäubt der Kreuzungsauftrag eine einzelne Blüte (BP-038.20).
         var seed=CanMother(mother);  // ↳ Initialisiert seed mit CanMother(mother)
         if(!seed.Ok)return seed;  // ↳ Liefert seed, falls !seed.Ok
         string name=Content.Goods[mother.Crop].Name;  // ↳ Initialisiert name mit Content.Goods[mother.Crop].Name
@@ -651,6 +697,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         .Where(t=>t.Id!=mother.Id&&t.Crop!=""&&SeedCrop(t.Crop)&&By(t.Id) is {Grows:true,Owner:0})  // ↳ Ergänzt die Argumente von F.Tiles .Where
         .Select(t=>(t,CanCross(mother,t.Id)));  // ↳ Ergänzt die Argumente von F.Tiles .Where(t=>t.Id!…
     Result Pollinate(Tile mother,int fatherBed){  // ↳ Definiert Pollinate mit Rückgabetyp Result
+        if(FruitSeedCrop(mother.Crop))return TagFruit(mother,fatherBed);  // ↳ Der fertige Kreuzungsauftrag kennzeichnet beim Kürbis eine Frucht.
         var check=CanCross(mother,fatherBed);  // ↳ Initialisiert check mit CanCross(mother,fatherBed)
         if(!check.Ok)return check;  // ↳ Liefert check, falls !check.Ok
         if(!BookRoom(true))return No(BookFull);  // ↳ Ruft No mit BookFull auf, falls !BookRoom(true)
@@ -697,8 +744,9 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 
     // ---- Trait effects ----------------------------------------------------
     internal static int YieldRoom(string crop)=>SeedCrop(crop)?1:0;  // ↳ YieldRoom liefert je nach SeedCrop(crop) entweder 1 oder 0
+    // Ein Mehrertrag braucht Platz in den Chargengrenzen (YieldRoom). Kürbislinien können daher nur weniger tragen.
     int BredYield(Tile t,PlantHistory r)=>r.Line>0&&t.Density!=-2&&Line(r.Line) is {} line&&Planting.For(t).Yield>=2?  // ↳ BredYield liefert je nach r.Line>0&&t.Density!… entweder Genome.YieldShift… oder 0
-        Genome.YieldShift(line.Score(Trait.Yield),t.Round):0;  // ↳ Ruft Genome.YieldShift auf
+        Math.Min(YieldRoom(t.Crop),Genome.YieldShift(line.Score(Trait.Yield),t.Round)):0;  // ↳ Erbse und Buschbohne behalten ihr Plus, ein Kürbisbeet trägt nie über die Chargengrenze.
     // Sowing and each cut start a growth phase. Quick lines begin one day ahead.
     void Quicken(Tile t,bool regrowth){  // ↳ Definiert die Aktion Quicken
         if(t.Crop==""||Bred(t) is not {} line||Genome.Head(line.Score(Trait.Pace),regrowth)<=0)return;  // ↳ Beendet den Aufruf, falls t.Crop==""||Bred(t) is not {}…
@@ -706,11 +754,13 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     }  // ↳ Ende von Quicken
     // Slow lines stand still for one watered night per phase. The pause is
     // booked once and only when the bed would otherwise have grown.
-    bool SlowNight(Tile t,PlantHistory r){  // ↳ Definiert SlowNight mit Rückgabetyp bool
+    bool SlowNight(Tile t,PlantHistory r)=>HoldAhead(t,r)&&Game.Wet(t);  // ↳ Die Pause fällt nur in eine Nacht, in der das Beet sonst gewachsen wäre.
+    // Die Pause einer langsamen Linie steht in dieser Wachstumsphase noch aus. Auch die Blühvorhersage rechnet damit.
+    bool HoldAhead(Tile t,PlantHistory r){  // ↳ Gemeinsame Regel für Wachstum und Blühplan (BP-038.22).
         if(t.Ready||r.Line<=0||Line(r.Line) is not {} line||Genome.Head(line.Score(Trait.Pace),t.Round>0)>=0)return false;  // ↳ Liefert false, falls t.Ready||r.Line<=0||Line(r.Line) is not…
         bool served=t.Round==0?r.Held!=0:r.Held>=r.LastCut;  // ↳ Initialisiert served mit je nach t.Round==0 entweder r.Held!=0 oder r.Held>=r.LastCut
-        return !served&&Game.Wet(t);  // ↳ Liefert !served&&Game.Wet(t)
-    }  // ↳ Ende von SlowNight
+        return !served;  // ↳ Noch nicht angehalten.
+    }  // ↳ Ende von HoldAhead
     // ---- Variety trials -----------------------------------------------------
     // The bed comparison of the farm book asks the fourth question here: two seed lots under the same care.
     // One day of age that a quick line brought into its growth phase. Trials deduct it when they compare the start.
@@ -792,4 +842,202 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(r.Spared<Genome.Spare(hardiness)){r.Spared++;return 0;}  // ↳ Führt den Zweig aus, wenn r.Spared<Genome.Spare(hardiness)
         return hardiness==0?2:1;  // ↳ Liefert je nach hardiness==0 entweder 2 oder 1
     }  // ↳ Ende von SiteStress
+
+    // ---- Kürbissaat je Frucht (BP-038.20) ---------------------------------
+    // Kürbis gibt Saat nur aus einzeln gekennzeichneten Früchten. Erbse und Buschbohne geben Saat ganzer Beete.
+    public static bool FruitSeedCrop(string key)=>key is "pumpkin";  // ↳ Weitere Fruchtkulturen lassen sich hier ergänzen.
+    // Arten mit eigenen Linien im Zuchtbuch.
+    public static bool BreedCrop(string key)=>SeedCrop(key)||FruitSeedCrop(key);  // ↳ Zuchtbuch, Gartenbuch und Blühplan nehmen beide Wege an.
+    // Jede Pflanze trägt höchstens eine gekennzeichnete Frucht, ein Beet höchstens acht.
+    public static int FruitRoom(Tile t)=>Math.Min(SeedBank.FruitTags,Planting.For(t).Plants);  // ↳ Eine Einzelpflanze trägt genau eine, ein Normalbeet mit vier Pflanzen vier.
+    // Etiketten des Bestands in der Reihenfolge der Kennzeichnung. Die Fruchtnummer ist die Stelle plus eins.
+    public IReadOnlyList<FruitTag> FruitsOf(Tile t)=>History(t)?.Fruits??[];  // ↳ Leer ohne Kennzeichnung und nach einem Kulturwechsel.
+    // Ein Kürbisbeet mit gekennzeichneter Frucht reift für die Saat zwei Nächte nach.
+    internal bool FruitSeedBed(Tile t)=>FruitSeedCrop(t.Crop)&&History(t) is {Fruits.Count:>0};  // ↳ Unmarkierte Kürbisbeete bleiben reine Frischware.
+    internal static bool FruitSeedBed(State s,Tile t)=>FruitSeedCrop(t.Crop)&&  // ↳ Dieselbe Regel für die Ladeprüfung ohne laufendes Tal.
+        s.Diary?.Nature?.Beds.GetValueOrDefault(t.Id) is {Fruits.Count:>0} r&&r.Crop==t.Crop;  // ↳ Nur der Verlauf der aktuellen Kultur zählt.
+    // Hülsen reifen auf jedem Beet nach, Kürbis nur mit gekennzeichneter Frucht.
+    internal bool SeedRipening(Tile t)=>SeedCrop(t.Crop)||FruitSeedBed(t);  // ↳ Gemeinsame Bedingung für Nachreife, Saatreife und Ernteauskunft.
+    static string FruitCount(int n)=>n==1?"1 gekennzeichnete Frucht":$"{n} gekennzeichnete Früchte";  // ↳ Einzahl und Mehrzahl für Meldungen.
+    // Eine Kürbisblüte von Hand bestäuben und kennzeichnen. Pollen der eigenen Linie ist erlaubt, auch vom selben Beet.
+    // Beide Blüten müssen am selben Tag offen sein, sonst gibt es keine Bestäubung.
+    Result CanTagFruit(Tile mother,int donorBed){  // ↳ Prüft den Kreuzungsauftrag an einem Kürbisbeet.
+        if(By(mother.Id) is not {Grows:true,Owner:0})return No("Wähle ein eigenes Beet als Mutter.");  // ↳ Fremde Flächen und Wege tragen keine Etiketten.
+        string name=Content.Goods[mother.Crop].Name;  // ↳ Name der Art für die Meldungen.
+        if(!InBloom(mother))return No(BloomHint(mother,"Die Mutterpflanze"));  // ↳ Gekennzeichnet wird nur am Blühtag.
+        int tagged=FruitsOf(mother).Count,room=FruitRoom(mother);  // ↳ Bereits gekennzeichnete und mögliche Früchte.
+        if(tagged>=room)return No($"Auf diesem Beet {(room==1?"ist schon eine Frucht":$"sind schon {room} Früchte")} gekennzeichnet. Jede Pflanze trägt höchstens eine, ein Beet höchstens {SeedBank.FruitTags}.");  // ↳ Mehr Etiketten als Pflanzen gibt es nicht.
+        if(F.Find(donorBed) is not {} donor||By(donorBed) is not {Grows:true,Owner:0})return No("Wähle ein eigenes Beet als Pollenspender.");  // ↳ Das Mutterbeet selbst ist als Spender erlaubt.
+        if(donor.Crop=="")return No("Auf dem Beet des Pollenspenders wächst nichts.");  // ↳ Ohne Pflanze kein Pollen.
+        if(donor.Crop!=mother.Crop)return No($"{name} und {Content.Goods[donor.Crop].Name} kreuzen sich nicht. Beide Eltern brauchen dieselbe Art.");  // ↳ Artgrenze wie bei Erbse und Buschbohne.
+        if(!InBloom(donor))return No(BloomHint(donor,"Der Pollenspender"));  // ↳ Ohne gleichzeitig geöffnete Blüten keine Bestäubung.
+        if(!BookRoom())return No(BookFull);  // ↳ Handelssaat als Elternteil braucht einen Eintrag im Zuchtbuch.
+        int dam=LineOf(mother),sire=LineOf(donor);  // ↳ Linien beider Eltern, 0 für Handelssaat.
+        return Yes($"{name} · Frucht {tagged+1}: "+(dam==sire?$"{StrainName(dam)} mit eigenem Pollen":$"{StrainName(dam)} × {StrainName(sire)}"));  // ↳ Nennt die künftige Fruchtnummer und den dokumentierten Vater.
+    }  // ↳ Ende von CanTagFruit
+    Result TagFruit(Tile mother,int donorBed){  // ↳ Führt den Kreuzungsauftrag am Kürbisbeet aus.
+        var check=CanTagFruit(mother,donorBed);  // ↳ Dieselbe Prüfung wie bei der Vormerkung, nun am Beet.
+        if(!check.Ok)return check;  // ↳ Ein inzwischen verblühter Spender bricht ab.
+        if(!BookRoom(true))return No(BookFull);  // ↳ Räumt bei Bedarf alte Linien aus dem Zuchtbuch.
+        var dam=Bred(mother)??Founder(mother.Crop);  // ↳ Handelssaat als Mutter wird als Hybride eingetragen.
+        var sire=Bred(F.Find(donorBed)!)??Founder(mother.Crop);  // ↳ Ebenso der Vater.
+        int father=sire.Id==dam.Id?0:sire.Id;  // ↳ Pollen der eigenen Linie zählt als Selbstung.
+        var record=PlantState(mother);  // ↳ Die Etiketten gehören zum Verlauf dieser Kultur.
+        (record.Fruits??=[]).Add(new(father,F.Day));  // ↳ Die neue Frucht erhält die nächste Nummer.
+        if(father>0)Seedbook().Crossed++;  // ↳ Nur eine echte Kreuzung zählt in der Chronik.
+        Note(BreedingEvent.Fruit,dam.Id,father,mother.Id);  // ↳ Das Zuchtbuch nennt Vater und Mutterbeet.
+        return Yes($"{Content.Goods[mother.Crop].Name} · Frucht {record.Fruits.Count} auf Beet {mother.Id} "+(father>0?$"mit Pollen von {StrainName(sire)}":"mit Pollen der eigenen Linie")+  // ↳ Bestätigt Frucht und Vater.
+            " bestäubt und gekennzeichnet. Nach der Reife zwei Nächte nachreifen lassen, dann jede Frucht einzeln öffnen.");  // ↳ Nennt den weiteren Weg zur Saat.
+    }  // ↳ Ende von TagFruit
+    // Saat aus gekennzeichneten Früchten: reif, zwei Nächte nachgereift, Platz im Saatlager und im Zuchtbuch.
+    Result CanOpenFruits(Tile t){  // ↳ Prüft die Saatgewinnung an einem Kürbisbeet.
+        int tagged=FruitsOf(t).Count;  // ↳ Je Etikett entsteht ein Saatposten.
+        if(tagged==0)return No("Kürbissaat gewinnst du je gekennzeichneter Frucht. Bestäube dazu am Blühtag einzelne Blüten von Hand.");  // ↳ Ohne Etikett ist der Vater unbekannt.
+        if(!t.Ready)return No("Erst reifen lassen. Danach bleiben die gekennzeichneten Früchte zwei Nächte zum Nachreifen stehen.");  // ↳ Unreife Kerne keimen nicht.
+        if(t.RemainingCrop>0)return No("Nach der Teilernte ist keine Saatgewinnung mehr möglich. Ernte die übrigen Früchte frisch.");  // ↳ Wie bei Hülsen bleibt eine angefangene Ernte Frischware.
+        if(t.Ripening<2)return No(t.Ripening==1?"Gekennzeichnete Früchte noch eine Nacht nachreifen lassen.":"Gekennzeichnete Früchte zwei Nächte nachreifen lassen.");  // ↳ Zwei Nächte Nachreife wie bei Hülsen.
+        if(!SeedReady(t)||F.Seeds[t.Crop]>100_000_000-tagged)return No("Das Saatlager ist voll.");  // ↳ Jede Frucht braucht Platz für eine Portion.
+        if(!BookRoom(false,tagged))return No(BookFull);  // ↳ Jede Frucht wird eine eigene Linie.
+        return Yes($"{FruitCount(tagged)} einzeln öffnen · je Frucht ein Saatposten statt Frischernte");  // ↳ Die übrigen Früchte gehen wie bei Hülsen mit dem Beet.
+    }  // ↳ Ende von CanOpenFruits
+    // Jede Frucht wird für sich geöffnet und ergibt einen eigenen Saatposten mit ihrer Nummer, auch bei gleichem Vater.
+    // Die übrigen Früchte gehen wie bei Erbse und Buschbohne mit dem Beet: Saat statt Frischernte.
+    Result OpenFruits(Tile t){  // ↳ Führt die Saatgewinnung an einem gekennzeichneten Kürbisbeet aus.
+        var tags=FruitsOf(t).ToArray();  // ↳ Liest die Etiketten, bevor der Verlauf des Beets endet.
+        string key=t.Crop;  // ↳ Art der Saat.
+        if(F.Seeds[key]>100_000_000-tags.Length)return No("Das Saatlager ist voll.");  // ↳ Dieselbe Grenze wie bei der Vormerkung.
+        if(!BookRoom(true,tags.Length))return No(BookFull);  // ↳ Räumt vor den neuen Linien auf, danach nicht mehr.
+        SeedTrialEnds(t);  // ↳ Ein laufender Beetvergleich endet ohne Frischergebnis.
+        var dam=Bred(t)??Founder(key);  // ↳ Mutterlinie des Beets.
+        var lines=tags.Select((tag,i)=>{  // ↳ Zieht für jede Frucht eine eigene Familie.
+            var sire=tag.Sire>0?Line(tag.Sire):null;  // ↳ 0 steht für Pollen der eigenen Linie.
+            return NewLine(t,dam,sire,Draw(key,dam,sire,null,0),null,i+1);  // ↳ Kein Zusammenlegen mit Geschwistern: Jede Frucht bleibt ein Posten.
+        }).ToArray();  // ↳ Alle Linien stehen vor dem Ende des Verlaufs fest.
+        int grade=RememberSeed(t);  // ↳ Die Saatgüte folgt dem Zustand des Bestands.
+        foreach(var line in lines){  // ↳ Bucht jede Frucht einzeln.
+            SeedIn(line,1,grade,t);  // ↳ Eine Portion je Frucht.
+            Note(BreedingEvent.Line,line.Id,t.Id,1);  // ↳ Das Zuchtbuch nennt Beet und Frucht.
+            if(line.Mutant){  // ↳ Eine Mutation zeigt sich wie bei Hülsen sofort.
+                Note(BreedingEvent.Mutation,line.Id);  // ↳ Hält die Mutation im Zuchtbuch fest.
+                AddNotice($"{StrainTitle(line)} · spontane Mutation im Saatgut. Merkmale in der Saatgutbank prüfen.",BulletinKind.Harvest,t.Id,"breeding");  // ↳ Meldet sie in der Hofpost.
+            }  // ↳ Ende der Mutationsmeldung.
+        }  // ↳ Ende der Buchung je Frucht.
+        F.Seeds[key]+=lines.Length;  // ↳ Die Portionen liegen im Saatlager.
+        Diary.OwnSeeds[key]=Diary.OwnSeeds.GetValueOrDefault(key)+lines.Length;  // ↳ Zählt die eigene Saat im Gartenbuch.
+        ClearPlant(t);  // ↳ Das Beet ist geräumt.
+        Revision++;  // ↳ Aktualisiert Anzeigen und Speicherstand.
+        return Yes($"{Content.Goods[key].Name} · {FruitCount(lines.Length)} einzeln geöffnet, {lines.Length} Saatposten, Beet geräumt. "+  // ↳ Fasst die Gewinnung zusammen.
+            string.Join(" · ",lines.Select(l=>$"Frucht {l.Fruit}: {StrainName(l)} aus "+(l.Crossbred?$"Kreuzung mit {StrainName(l.Sire)}":"Selbstung")))+".");  // ↳ Nennt jede Frucht mit ihrem Posten und Vater.
+    }  // ↳ Ende von OpenFruits
+
+    // ---- Blühplan (BP-038.22) -------------------------------------------
+    // Blühtag bei Wasser in jeder Nacht: heute, wenn der Bestand blüht. null ohne Kultur oder nach der Blüte.
+    // Eine langsame Linie hält einmal an. Trockene Nächte und Wachstumspausen sind nicht vorhersehbar.
+    public int? BloomDay(Tile t){  // ↳ Vorhersage für einen wachsenden Bestand.
+        if(t.Crop==""||t.Ready||!Content.Goods.TryGetValue(t.Crop,out var g))return null;  // ↳ Reife Bestände blühen nicht mehr.
+        int nights=Math.Max(0,g.Days-1-t.Age);  // ↳ Jede nasse Nacht bringt einen Tag Wachstum.
+        if(nights>0&&History(t) is {} r&&HoldAhead(t,r))nights++;  // ↳ Die ausstehende Pause einer langsamen Linie verschiebt die Blüte um eine Nacht.
+        return F.Day+nights;  // ↳ Tag der ersten offenen Blüten.
+    }  // ↳ Ende von BloomDay
+    // Blühtag einer Aussaat dieser Linie am Tag sow. Schnelle Linien starten einen Tag voraus, langsame halten einmal an.
+    public int SownBloomDay(string crop,int line,int sow){  // ↳ Vorhersage für eine geplante Aussaat.
+        var g=Content.Goods[crop];  // ↳ Wachstumstage der Art.
+        int head=Line(line) is {Founder:false} strain&&strain.Crop==crop?Genome.Head(strain.Score(Trait.Pace),false):0;  // ↳ Handelssaat wächst ohne Vorsprung und Pause.
+        return sow+g.Days-1-(head>0?Math.Min(1,g.Days-1):0)+(head<0&&g.Days>1?1:0);  // ↳ Dieselben Regeln wie Quicken und die langsame Nacht.
+    }  // ↳ Ende von SownBloomDay
+    // Aufgegangen: Der Bestand ist seit der Aussaat mindestens eine Nacht gewachsen. Der Vorsprung schneller Linien zählt nicht.
+    public bool Emerged(Tile t)=>t.Crop!=""&&t.Age-Lead(t)>=1;  // ↳ Erst danach ist die Entwicklung des Elternbestands sichtbar.
+    // Ein Elternbestand soll mit der Mutter blühen: Mutterbeet wächst, das zweite Beet ist frei, die Linie ist eine andere.
+    public Result CanPlanBloom(Tile mother,int bed,int line){  // ↳ Prüft einen Blühplan und nennt den Aussaattag.
+        if(By(mother.Id) is not {Grows:true,Owner:0})return No("Wähle ein eigenes Beet als Mutter.");  // ↳ Nur eigene Beete.
+        if(mother.Crop=="")return No("Auf dem Mutterbeet wächst nichts.");  // ↳ Geplant wird gegen eine wachsende Mutter.
+        string name=Content.Goods[mother.Crop].Name;  // ↳ Name der Art für die Meldungen.
+        if(!BreedCrop(mother.Crop))return No($"{name} lässt sich nicht kreuzen. Blühpläne gibt es für Erbse, Buschbohne und Kürbis.");  // ↳ Nur züchtbare Arten.
+        if(BloomDay(mother) is not int bloom)return No("Die Mutterpflanze ist schon verblüht.");  // ↳ Nach der Reife gibt es keine Blüte mehr.
+        if(History(mother) is {Sire:>0}||FruitSeedCrop(mother.Crop)&&FruitsOf(mother).Count>=FruitRoom(mother))return No("Die Mutterpflanze ist bereits bestäubt.");  // ↳ Ein bestäubtes Beet braucht keinen Vater mehr.
+        if(bed==mother.Id||F.Find(bed) is not {} plot||By(bed) is not {Grows:true,Owner:0})return No("Wähle ein zweites eigenes Beet für den Elternbestand.");  // ↳ Der Elternbestand steht auf einem eigenen Beet.
+        if(plot.Crop!="")return No($"Auf Beet {bed} wächst schon {plot.Definition.Name}. Der Elternbestand braucht ein freies Beet.");  // ↳ Geplant wird eine neue Aussaat.
+        if(line!=0&&(Line(line) is not {Founder:false} strain||strain.Crop!=mother.Crop))return No($"Diese Linie gehört nicht zu {name} im Zuchtbuch.");  // ↳ Handelssaat oder eine eigene Linie derselben Art.
+        if(line==LineOf(mother))return No(line==0?"Beide Bestände trügen Handelssaat. Für eine Kreuzung braucht ein Elternteil eine eigene Linie.":"Der Elternbestand trüge dieselbe Linie wie die Mutter.");  // ↳ Wie beim Kreuzen braucht es zwei Linien.
+        int sow=bloom-SownBloomDay(mother.Crop,line,0);  // ↳ Rechnet vom Blühtag der Mutter auf den Aussaattag zurück.
+        if(sow<F.Day)return No($"Zu spät für eine gemeinsame Blüte: Die Mutter blüht an Tag {bloom}. Bei Aussaat heute blüht {StrainName(line)} erst an Tag {SownBloomDay(mother.Crop,line,F.Day)}.");  // ↳ Eine verpasste Aussaat lässt sich nicht nachholen.
+        if((Diary.Bank?.Blooms??[]).Count(p=>p.Bed!=bed&&!StaleBloom(p))>=SeedBank.PlanRoom)return No($"Es laufen schon {SeedBank.PlanRoom} Blühpläne. Erst einen streichen.");  // ↳ Höchstens acht offene Pläne.
+        return Yes((sow==F.Day?$"{StrainName(line)} heute":$"{StrainName(line)} an Tag {sow}")+$" auf Beet {bed} säen · gemeinsame Blüte mit Beet {mother.Id} an Tag {bloom}");  // ↳ Nennt Aussaattag und angekündigte Blüte.
+    }  // ↳ Ende von CanPlanBloom
+    // Merkt den Aussaattag eines Elternbestands. Ein Plan für dasselbe Beet wird ersetzt, vorbei geblühte Pläne fallen weg.
+    public Result PlanBloom(int mother,int bed,int line){  // ↳ Legt einen Blühplan an.
+        if(F.Find(mother) is not {} dam)return No("Wähle ein eigenes Beet als Mutter.");  // ↳ Unbekanntes Beet.
+        var check=CanPlanBloom(dam,bed,line);  // ↳ Dieselbe Prüfung wie bei der Vorschau.
+        if(!check.Ok)return check;  // ↳ Eine Ablehnung ändert nichts.
+        int bloom=BloomDay(dam)!.Value;  // ↳ Angekündigter gemeinsamer Blühtag.
+        var plans=Seedbook().Blooms??=[];  // ↳ Die Pläne stehen im Zuchtbuch.
+        plans.RemoveAll(p=>p.Bed==bed||StaleBloom(p));  // ↳ Ersetzt den alten Plan für dieses Beet und räumt erledigte Pläne ab.
+        plans.Add(new(){Crop=dam.Crop,Mother=mother,Started=PlantState(dam).Started,Bed=bed,Line=line,  // ↳ Bindet den Plan an die aktuelle Aussaat der Mutter.
+            Sow=bloom-SownBloomDay(dam.Crop,line,0),Bloom=bloom,Made=F.Day});  // ↳ Aussaattag, Blühtag und Planungstag.
+        Revision++;  // ↳ Aktualisiert Anzeigen und Speicherstand.
+        return Yes("Blühplan · "+check.Message);  // ↳ Bestätigt den Plan.
+    }  // ↳ Ende von PlanBloom
+    // Erledigt: Beide Bestände sind verblüht oder die Mutter steht nicht mehr.
+    bool StaleBloom(BloomPlan p)=>BloomCheck(p) is {Stage:BloomStage.Over} or {Stage:BloomStage.Broken,Mother:0};  // ↳ Solche Pläne räumt die nächste Planung ab.
+    // Stand eines Plans, jedes Mal neu aus beiden Beeten berechnet. Eine unerwartete Verzögerung hebt die angekündigte Überschneidung auf.
+    public BloomOutlook BloomCheck(BloomPlan p){  // ↳ Liest den Plan gegen den aktuellen Hof.
+        var mother=F.Find(p.Mother);  // ↳ Mutterbeet des Plans.
+        if(mother==null||mother.Crop!=p.Crop||History(mother)?.Started!=p.Started)  // ↳ Ein neu bestelltes Mutterbeet gehört nicht mehr zum Plan.
+            return new(BloomStage.Broken,0,0,$"Beet {p.Mother} trägt nicht mehr die geplante Mutter.");  // ↳ Der Plan ist hinfällig.
+        int dam=BloomDay(mother)??0;  // ↳ Blühtag der Mutter, 0 nach der Blüte.
+        string name=StrainName(p.Line);  // ↳ Geplante Saat.
+        if(F.Find(p.Bed) is not {} plot)return new(BloomStage.Broken,dam,0,$"Beet {p.Bed} gibt es nicht mehr.");  // ↳ Ein umgebautes Beet trägt keinen Plan.
+        if(plot.Crop==""){  // ↳ Der Elternbestand ist noch nicht gesät.
+            if(dam==0)return new(BloomStage.Over,0,0,"Die Mutter ist verblüht.");  // ↳ Zu spät für jede Aussaat.
+            if(F.Day>p.Sow)return new(BloomStage.Broken,dam,0,$"Aussaattag {p.Sow} verpasst. Bei Aussaat heute blüht {name} erst an Tag {SownBloomDay(p.Crop,p.Line,F.Day)}, die Mutter an Tag {dam}.");  // ↳ Der Elternbestand käme zu spät.
+            if(dam!=p.Bloom)return new(BloomStage.Broken,dam,0,$"Die Mutter blüht jetzt an Tag {dam} statt an Tag {p.Bloom}. Neu planen.");  // ↳ Die Mutter hat sich vor der Aussaat verzögert.
+            return new(BloomStage.Planned,dam,p.Bloom,(p.Sow==F.Day?$"Heute {name} auf Beet {p.Bed} säen":$"{name} an Tag {p.Sow} auf Beet {p.Bed} säen")+$" · gemeinsame Blüte an Tag {p.Bloom}");  // ↳ Wartet auf die Aussaat.
+        }  // ↳ Ende des ungesäten Plans.
+        if(plot.Crop!=p.Crop)return new(BloomStage.Broken,dam,0,$"Auf Beet {p.Bed} wächst {plot.Definition.Name} statt {Content.Goods[p.Crop].Name}.");  // ↳ Eine andere Art kreuzt sich nicht.
+        int parent=BloomDay(plot)??0;  // ↳ Blühtag des Elternbestands, 0 nach der Blüte.
+        if(dam==0||parent==0)return new(BloomStage.Over,dam,parent,dam==0&&parent==0?"Beide Bestände sind verblüht.":dam==0?"Die Mutter ist verblüht.":"Der Elternbestand ist verblüht.");  // ↳ Die Blüte ist vorbei.
+        if(!Emerged(plot))return new(BloomStage.Sown,dam,parent,$"Gesät, Aufgang abwarten · Mutter blüht an Tag {dam}, Elternbestand voraussichtlich an Tag {parent}");  // ↳ Vor dem Aufgang bleibt die Vorhersage vorläufig.
+        if(p.Checked==0)return new(BloomStage.Emerged,dam,parent,$"Aufgegangen · Planung jetzt korrigieren. Mutter blüht an Tag {dam}, Elternbestand an Tag {parent}");  // ↳ Der Aufgang zeigt die tatsächliche Entwicklung.
+        if(dam==parent)return dam==p.Bloom?new(BloomStage.Announced,dam,parent,dam==F.Day?"Beide blühen heute · jetzt kreuzen":$"Gemeinsame Blüte an Tag {p.Bloom}"):  // ↳ Die angekündigte Überschneidung hält.
+            new(BloomStage.Moved,dam,parent,$"Gemeinsame Blüte verschoben auf Tag {dam} statt Tag {p.Bloom}");  // ↳ Beide haben sich gleich verzögert.
+        string late=dam==p.Bloom&&parent>p.Bloom?$" Der Elternbestand hängt {NightCount(parent-p.Bloom)} zurück.":  // ↳ Nennt den verzögerten Bestand.
+            parent==p.Bloom&&dam>p.Bloom?$" Die Mutter hängt {NightCount(dam-p.Bloom)} zurück.":"";  // ↳ Oder die verzögerte Mutter.
+        return new(BloomStage.Broken,dam,parent,$"Überschneidung aufgehoben · Mutter blüht an Tag {dam}, Elternbestand an Tag {parent}."+late);  // ↳ Ohne gleichzeitig offene Blüten keine Kreuzung.
+    }  // ↳ Ende von BloomCheck
+    static string NightCount(int n)=>n==1?"eine Nacht":$"{n} Nächte";  // ↳ Einzahl und Mehrzahl für Meldungen.
+    // Alle Pläne mit ihrem Stand, in der Reihenfolge der Planung.
+    public IReadOnlyList<(BloomPlan Plan,BloomOutlook State)> BloomPlans()=>(Diary.Bank?.Blooms??[]).Select(p=>(p,BloomCheck(p))).ToList();  // ↳ Lesen ändert nichts.
+    // Nach dem Aufgang rechnet der Plan mit dem tatsächlichen Stand beider Bestände und kündigt den gemeinsamen Blühtag neu an.
+    public Result CorrectBloom(int bed){  // ↳ Korrigiert einen Plan nach dem Aufgang.
+        if(Diary.Bank?.Blooms?.Find(p=>p.Bed==bed) is not {} plan)return No("Für dieses Beet gibt es keinen Blühplan.");  // ↳ Unbekannter Plan.
+        var now=BloomCheck(plan);  // ↳ Aktueller Stand beider Bestände.
+        if(now.Stage==BloomStage.Planned)return No($"Erst an Tag {plan.Sow} säen. Nach dem Aufgang lässt sich der Plan korrigieren.");  // ↳ Noch nichts zu korrigieren.
+        if(now.Stage==BloomStage.Sown)return No("Der Elternbestand ist noch nicht aufgegangen. Nach der ersten Wachstumsnacht korrigieren.");  // ↳ Vor dem Aufgang fehlt die Grundlage.
+        if(now.Mother==0||now.Parent==0)return No(now.Text);  // ↳ Hinfällige oder vorbei geblühte Pläne bleiben, wie sie sind.
+        plan.Checked=F.Day;plan.Sow=History(F.Find(bed)!)?.Started??plan.Sow;  // ↳ Hält den Tag der Korrektur und die tatsächliche Aussaat fest.
+        if(now.Mother==now.Parent)plan.Bloom=now.Mother;  // ↳ Kündigt den gemeinsamen Blühtag neu an.
+        Revision++;  // ↳ Aktualisiert Anzeigen und Speicherstand.
+        return Yes(now.Mother==now.Parent?$"Blühplan korrigiert · gemeinsame Blüte an Tag {plan.Bloom}":  // ↳ Die Überschneidung hält.
+            $"Blühplan korrigiert · keine gemeinsame Blüte: Mutter an Tag {now.Mother}, Elternbestand an Tag {now.Parent}. Für eine Kreuzung einen weiteren Elternbestand planen.");  // ↳ Nennt die Lücke ehrlich.
+    }  // ↳ Ende von CorrectBloom
+    public Result DropBloom(int bed){  // ↳ Streicht einen Blühplan.
+        if(Diary.Bank is not {Blooms:{} plans}||plans.RemoveAll(p=>p.Bed==bed)==0)return No("Für dieses Beet gibt es keinen Blühplan.");  // ↳ Unbekannter Plan.
+        if(plans.Count==0)Diary.Bank.Blooms=null;  // ↳ Ein leeres Feld wird nicht gespeichert.
+        Revision++;  // ↳ Aktualisiert Anzeigen und Speicherstand.
+        return Yes("Blühplan gestrichen.");  // ↳ Bestätigt das Streichen.
+    }  // ↳ Ende von DropBloom
 }  // ↳ Ende von Valley
+
+// Ein Elternbestand wird so gesät, dass er mit dem Mutterbeet blüht (BP-038.22). Gespeichert im Zuchtbuch.
+public sealed class BloomPlan  // ↳ Hält einen abgestimmten Aussaattag fest.
+{  // ↳ Beginn von BloomPlan
+    public string Crop="";  // ↳ Art beider Bestände.
+    public int Mother,Started,Bed;  // ↳ Mutterbeet, dessen Aussaattag und Beet des Elternbestands.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Line;  // ↳ Geplante Linie, 0 steht für Handelssaat.
+    public int Sow,Bloom,Made;  // ↳ Aussaattag, angekündigte gemeinsame Blüte und Planungstag.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Checked;  // ↳ Tag der Korrektur nach dem Aufgang, 0 davor.
+}  // ↳ Ende von BloomPlan
+// Planned: noch nicht gesät. Sown: gesät, nicht aufgegangen. Emerged: aufgegangen, Korrektur ausstehend.
+// Announced: gemeinsame Blüte wie angekündigt. Moved: gemeinsam, aber verschoben. Broken: Überschneidung aufgehoben. Over: verblüht.
+public enum BloomStage { Planned, Sown, Emerged, Announced, Moved, Broken, Over }  // ↳ Stand eines Blühplans.
+public sealed record BloomOutlook(BloomStage Stage,int Mother,int Parent,string Text);  // ↳ Stand mit beiden Blühtagen, 0 für keinen.

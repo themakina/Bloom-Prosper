@@ -898,6 +898,12 @@ Externe Seiten belegen ausgewählte Merkmale oder liefern eine fachliche Orienti
 <a id="flora-kale"></a>
 **flora:kale** · <https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/growing-collards-and-kale>
 
+<a id="flora-keimaces"></a>
+**flora:keimaces** · <https://www.aces.edu/blog/topics/lawn-garden/soil-temperature-conditions-for-vegetable-seed-germination/>
+
+<a id="flora-keimucanr"></a>
+**flora:keimucanr** · <https://ucanr.edu/program/uc-master-gardener-program/seed-germination-temperature-and-timing>
+
 <a id="flora-kol2"></a>
 **flora:kol2** · <https://plants.ces.ncsu.edu/plants/brassica-oleracea-kohlrabi-group/>
 
@@ -1350,3 +1356,6 @@ Externe Seiten belegen ausgewählte Merkmale oder liefern eine fachliche Orienti
 
 <a id="flora-ncsu194"></a>
 **flora:ncsu194** · <https://plants.ces.ncsu.edu/plants/thymus-vulgaris/>
+
+<a id="flora-bauhausoelrettich"></a>
+**flora:bauhausoelrettich** · <https://www.bauhaus.info/gruenduengungssaatgut/kiepenkerl-gruenduengung-oelrettich/p/33875772>

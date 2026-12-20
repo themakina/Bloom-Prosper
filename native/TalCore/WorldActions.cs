@@ -128,6 +128,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             }else if(b.Kind=="apple"&&Fruit(b.Id) is {} tree){  // ↳ Ende von Bedingung b.Grows&&F.Find(b.Id) is {} bed
                 yield return new("pick",Label("pick"),()=>Order("pick",b.At),()=>$"+{tree.Fruit} {FruitOn(tree).Plural}"){  // ↳ Gibt new("pick",Label("pick"),()=>Order("pick"… als nächsten Wert aus
                     Guard=()=>tree.Fruit>0?Room(tree.Fruit):null,Lead=true};  // ↳ Setzt Guard auf ()=>tree.Fruit>0?Room(tree.Fruit):null
+                if(tree.Ground>0)yield return new(GatherWork,Label(GatherWork),()=>Order(GatherWork,b.At),()=>CanTend(GatherWork,b.At).Message){Lead=true};  // ↳ Nur mit Fallobst unter dem Baum (BP-034.13).
                 yield return new("roots",Label("roots"),()=>Order("roots",b.At),  // ↳ Gibt new("roots",Label("roots"),()=>Order… als nächsten Wert aus
                     ()=>$"Wurzelwasser {tree.Moisture} → {Math.Min(4,tree.Moisture+(int)Math.Min(S.Water.Can+S.Water.Well,4-tree.Moisture))} von 4 l"){Lead=true};  // ↳ Übergibt ()=>$"Wurzelwasser {tree.Moisture} → {Math…
                 yield return new("prune",Label("prune"),()=>Order("prune",b.At),()=>CanTend("prune",b.At).Message);  // ↳ Gibt new("prune",Label("prune"),()=>Order… als nächsten Wert aus
@@ -159,6 +160,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 yield return new("jar",Label("jar"),()=>FetchJar(b.Id,batch),  // ↳ Gibt new("jar",Label("jar"),()=>FetchJar(b.Id… als nächsten Wert aus
                     ()=>$"1 × {Content.Goods[Pot(batch)!.K].Name} · haltbar ab Tag {stove.Ready[batch]}"){Lead=true};  // ↳ Übergibt ()=>$"1 × {Content.Goods[Pot(batch)!.K]…
             }else if(b.Kind=="hut"){  // ↳ Ende von Bedingung b.Kind=="kitchen"&&Stove(b.Id)…
+                if(S.Windfall is {Count:>0})yield return new(SortWork,Label(SortWork),()=>Order(SortWork,b.At),()=>CanTend(SortWork,b.At).Message){Lead=true};  // ↳ Nur mit gefüllter Fallobstkiste.
                 yield return new("snack",Label("snack"),()=>Refresh("snack"),  // ↳ Gibt new("snack",Label("snack"),()=>Refresh… als nächsten Wert aus
                     ()=>$"1 × {Content.Goods[Snack()!.K].Name} · Hunger {Percent(S.Body.Hunger)} → {Percent(Math.Max(0,S.Body.Hunger-40))} %");  // ↳ Übergibt ()=>$"1 × {Content.Goods[Snack()!.K].Name}…
                 yield return new("meal",Label("meal"),()=>Refresh("meal"),  // ↳ Gibt new("meal",Label("meal"),()=>Refresh… als nächsten Wert aus
@@ -189,6 +191,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                     ()=>(pattern.Plants==1?"1 Platz":$"{pattern.Plants} Plätze")+$" · reif nach {good.Days} Tagen"){  // ↳ Übergibt ()=>(pattern.Plants==1?"1…
                     Needs=source.Line>0?$"{pattern.Portions} × {source.Name}":$"{pattern.Portions} × Saat",Lead=true};  // ↳ Setzt Needs auf je nach source.Line>0 entweder $"{pattern… oder $"{pattern…
             }  // ↳ Ende von Bedingung Content.Crop(seed)&&Planting…
+            if(b.Kind=="bed"&&SoilProbeCrop(b.Id,seed) is {} probe)  // ↳ Freilandbeet mit gewählter oder geplanter Kultur (BP-103.15).
+                yield return new("soil_probe",Label("soil_probe"),()=>Order("soil_probe",b.At,probe.Crop),()=>SoilProbeEffect(b.Id,probe));  // ↳ Misst in der Saattiefe dieser Kultur.
             yield break;  // ↳ Beendet die Folge
         }  // ↳ Ende von Bedingung bed.Crop==""
         string name=Content.Goods[bed.Crop].Name;  // ↳ Initialisiert name mit Content.Goods[bed.Crop].Name

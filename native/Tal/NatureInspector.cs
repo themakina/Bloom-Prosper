@@ -482,16 +482,16 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             WoodNote=$"Totholz · Obst {wood.Orchard} · Laubbaum {wood.Leaf}   →   Streu {soil.Litter}   →   Humus {soil.Humus}   (0–255)";  // ↳ Alle Lager in derselben Skala statt mit vorgetäuschten Gewichten zeigen.
             T(WoodNote,671,576,768,16,Ink);  // ↳ Die Übergänge ergänzen den vorhandenen Bodenbefund.
             bool tree=site?.Kind=="apple";  // ↳ Initialisiert tree mit site?.Kind=="apple"
-            string why=tree?"Der Schnitt verkleinert die Krone und lässt mehr Licht durch. Er ist erst nach der Ernte möglich. Der Baum wächst sechs Tage nach.":  // ↳ Initialisiert why mit je nach tree entweder "Der Schnitt… oder "Klicke auf eine…
-                "Klicke auf eine freie Stelle der eigenen Wiese. Mähen kürzt bis zu neun Felder. Blüten und Jungwuchs gehen zurück. Für verholzte Stämme brauchst du die Baumsäge. Das Schnittgut wird zu Humus.";  // ↳ Ergänzt den Wert für why
-            if(!tree){  // ↳ Prüft die Bedingung (!tree)
-                int near=V.BeeFlights().Count(v=>Math.Abs(v.Flower.X-sampleCell.X)<=3&&Math.Abs(v.Flower.Z-sampleCell.Z)<=3);  // ↳ Setzt near auf V.BeeFlights().Count(v=>Math.Abs(v…
-                why=$"Wildbienen am Hof {V.BeeCount} · {near} Besuche im Umkreis. Blühsaum im Mähpinsel erhält Futter und Nistplätze. Beim Mähen sinken Gras und Blüten, das Schnittgut wird zu Humus.";  // ↳ Setzt why auf $"Wildbienen am Hof {V.BeeCount}…
-            }  // ↳ Ende von Measure
             if(site is {Kind:"kitchen",Owner:0} kitchen){LeafMeal(kitchen);return;}  // ↳ Der Küchenzugang liegt in der Standortansicht des tatsächlich gewählten Gebäudes.
-            if(V.DandelionAt(sampleCell)&&V.Nature.Spread>=2)why=V.SeedHeadAt(sampleCell)?  // ↳ Reife und Tracht auch bei satter Figur erklären.
-                "Pusteblume · Bei Trockenheit fliegen Samen. Mähen oder Pflücken verhindert den Flug.":  // ↳ Der nächste Vergleich in der Karte zeigt die Folgen.
-                (V.F.Season==0?"Frühe Bienennahrung. ":"")+"Die Rosette bremst den Rasen. Reife Samen können Unkraut ins Beet tragen.";  // ↳ Die frühe Tracht ist auf den Frühling begrenzt.
+            string why;  // ↳ Der Standort bestimmt die Erläuterung über den Pflegeaktionen.
+            if(tree)why=TreeNote(site!);  // ↳ Winterruhe, Austrieb, Fallobst und Schnitt gehören zum gewählten Obstbaum.
+            else if(V.DandelionAt(sampleCell)&&V.Nature.Spread>=2)why=V.SeedHeadAt(sampleCell)?  // ↳ Reife und Tracht auch bei satter Figur erklären.
+                "Pusteblume · Bei Trockenheit fliegen Samen. Mähen oder Pflücken verhindert den Flug.":  // ↳ Vor dem Samenflug kann die Rosette noch gepflückt werden.
+                (V.F.Season==0?"Frühe Bienennahrung. ":"")+"Die Rosette bremst den Rasen. Reife Samen können Unkraut ins Beet tragen.";  // ↳ Die Konkurrenz im Rasen und am Beet ist vom Samenflug abhängig.
+            else{  // ↳ Auf der Wiese bleiben Bestäubung und die Grenzen der Mahd zusammen sichtbar.
+                int near=V.BeeFlights().Count(v=>Math.Abs(v.Flower.X-sampleCell.X)<=3&&Math.Abs(v.Flower.Z-sampleCell.Z)<=3);  // ↳ Zählt Blütenbesuche im Umkreis des Messpunkts.
+                why=$"Wildbienen am Hof {V.BeeCount} · {near} Besuche im Umkreis. Der Blühsaum schützt Futter und Nistplätze. Mähe Gras und Jungwuchs für Humus. Stämme brauchen die Baumsäge.";  // ↳ Ausgewachsene Stämme bleiben nach dem Mähen stehen.
+            }  // ↳ Ende der standortbezogenen Hinweise.
             Hint(why,671,599,764,Ink,18,25);  // ↳ Ruft Hint auf
             if(site==null&&V.MeadowAllowed(sampleCell))DandelionButton(sampleCell);  // ↳ Hält den zweiten Handgriff auf der eigenen freien Wiese bereit.
             CareButton(tree?"prune":"mow",tree?site!.At:sampleCell);  // ↳ Ruft CareButton auf
@@ -525,6 +525,12 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Button(1051,781,408,43,"Regeln und Auswirkungen",()=>climateTab=2);  // ↳ Die Spielregeln bleiben am gleichen Ort erreichbar.
     }  // ↳ Ende der Küchenansicht.
 
+    // Text unter „Bewuchs und Boden“ für einen Obstbaum: Winterruhe und Austrieb aus dem Kern (BP-103.04), liegendes
+    // Fallobst (BP-034.13), dann der Schnitt. Die Spielprobe liest denselben Text und prüft, dass er über der
+    // Schaltfläche Platz findet.
+    internal string TreeNote(Site site)=>(V.Fruit(site.Id) is {} orchard?V.RestNote(orchard)+". "+  // ↳ Ohne Obstbaum nur der Schnitt.
+        (V.WindfallNote(orchard) is {Length:>0} fallen?fallen+". ":""):"")+  // ↳ Fallobst nur, wenn welches liegt.
+        "Der Schnitt verkleinert die Krone und lässt mehr Licht durch. Er ist erst nach der Ernte möglich. Der Baum wächst sechs Tage nach.";  // ↳ Bisheriger Hinweis zum Schnitt.
     void CareButton(string tool,Cell where)  // ↳ Definiert die Aktion CareButton
     {  // ↳ Beginn von CareButton
         if(tool=="nurse"&&V.At(where) is {Owner:0,Grows:true} bed&&Handgriffe(bed).FirstOrDefault(a=>a.Key==tool) is {} care){  // ↳ Auch die Pinzette öffnet diesen Verlauf und verwendet dieselbe Auftragsprüfung.

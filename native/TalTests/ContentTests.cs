@@ -79,7 +79,16 @@ static class ContentTests  // ↳ Definiert die Klasse ContentTests
         Check(only.Contains("Ziegenmilch")&&only.Contains("Blütenhonig")&&register.Single(e=>e.Id=="tier.ziege").Gaps.Contains("ohne Spielfunktion"),"nur katalogisiert");  // ↳ Prüft „nur katalogisiert“
         Check(register.Single(e=>e.Id=="tier.huhn").Level>=6&&register.All(e=>e.Level<8||e.Gaps.Length==0),"Zustände");  // ↳ Prüft „Zustände“
         var genera=ResourceRegister.SharedGenera(Valley.Atlas);  // ↳ Initialisiert genera mit ResourceRegister.SharedGenera(Valley.Atlas…
-        Check(genera.Length==0&&new[]{"FL-010","FL-160","FL-029","FL-143","FL-153","FL-194"}.Select(id=>Valley.Atlas.Names[id].Taxon.Species).Where(n=>n!="").Distinct().Count()==6,"sechs Bezugsarten");  // ↳ Verhindert eine Rückkehr zur mehrdeutigen Sammelkarte.
+        string[] references=["FL-010","FL-160","FL-343","FL-143","FL-153","FL-194"];  // ↳ Habanero steht für Capsicum chinense, der Sammelname Chili bleibt bei seiner bisherigen Kennung.
+        Check(genera.Length==0&&references.Select(id=>Valley.Atlas.Names[id].Taxon.Species).SequenceEqual(  // ↳ Jede Bezugsart muss beim richtigen Pflanzennamen stehen.
+            ["Rhododendron periclymenoides","Rhododendron catawbiense","Capsicum chinense","Capsicum annuum","Thymus serpyllum","Thymus vulgaris"]),"sechs Bezugsarten");  // ↳ Auch Quendel und Thymian sind getrennt belegt.
+        Check(!Valley.Atlas.ByName.ContainsKey("FL-343")&&!Valley.Atlas.ByName.ContainsKey("FL-342"),"Reine Bezugsnamen ohne Beetkultur");  // ↳ Weder Habanero noch Ölrettich erhalten allein durch den Eintrag Saatgut.
+        var trialBook=Data.Copy(Data.Book);  // ↳ Die frühere Gattungsüberschneidung ohne Eingriff in den Spielkatalog nachstellen.
+        foreach(var tree in Valley.TreeFruits)trialBook.Goods.Add(tree.Key,book.Goods[tree.Key]);  // ↳ Der Pflanzenatlas erwartet auch die Baumfrüchte des Tals.
+        var trialAtlas=PlantAtlas.Install(trialBook);  // ↳ Nur die unabhängige Kopie erhält die frühere Zuordnung.
+        var thyme=new Taxon("thymus","Pflanze","Lamiaceae","Thymus");  // ↳ Beide Kräuternamen bezogen sich ursprünglich nur auf die Gattung.
+        foreach(string id in new[]{"FL-153","FL-194"})trialAtlas.Names[id]=trialAtlas.Names[id] with{Taxon=thyme,Rank="Gattung / Gruppe"};  // ↳ Die beiden ehemaligen Sammelkarten gezielt wiederherstellen.
+        Check(ResourceRegister.SharedGenera(trialAtlas).Single().SequenceEqual(["Quendel","Thymian"]),"Gattung mit mehreren Namen ohne Paprika");  // ↳ Die Dublettenprüfung muss eine vorhandene Überschneidung weiterhin finden.
         var lines=ResourceRegister.Table(register,db).Split('\n',StringSplitOptions.RemoveEmptyEntries);  // ↳ Prüft die echte Tabellenansicht und ihre Zuordnung zu den Karten.
         Check(lines.Length==register.Length+1&&lines.Skip(1).Select(l=>l.Split('\t')).Zip(register).All(p=>p.First.Length==15&&p.First[14].Length>0&&p.First[6]==p.Second.Id&&p.First[9]==p.Second.State&&p.First[10]==string.Join(", ",p.Second.Gaps)),"Ressourcentabelle");  // ↳ Jede Zeile zeigt Zustand und offene Punkte der richtigen Karte.
         Check(register.All(e=>e.Level==8?e.Access!=""&&db.Cards[e.Id].Evidence!="":e.Gaps.Length>0)&&register.Single(e=>e.Id=="schaden.frost").Level==8,"Einzelbelege");  // ↳ Die grüne Stufe braucht einen eigenen Zugang und eine echte Prüfung.

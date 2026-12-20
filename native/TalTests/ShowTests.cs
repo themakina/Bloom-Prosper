@@ -63,11 +63,14 @@ static class ShowTests  // ↳ Definiert die Klasse ShowTests
         var goods=Valley.Content.Goods.Keys.Where(Valley.Produce).ToArray();  // ↳ Initialisiert goods mit ein Array aus Valley.Content.Goods.Keys.Where(Valley…
         var classes=ShowBook.Classes;  // ↳ Initialisiert classes mit ShowBook.Classes
         Check(classes.Count==7&&classes.Select(c=>c.Key).Distinct().Count()==7&&classes.All(c=>c.Items.Length>0&&ShowBook.Class(c.Key)==c),"Sieben Klassen");  // ↳ Prüft „Sieben Klassen“
-        Check(goods.Length==62&&classes.Sum(c=>c.Items.Length)==goods.Length&&goods.All(k=>classes.Count(c=>c.Items.Contains(k))==1&&ShowBook.ClassOf(k)!.Items.Contains(k)),  // ↳ Prüft goods.Length==57&&classes.Sum(c…
+        Check(goods.Length==66&&classes.Sum(c=>c.Items.Length)==goods.Length&&goods.All(k=>classes.Count(c=>c.Items.Contains(k))==1&&ShowBook.ClassOf(k)!.Items.Contains(k)),  // ↳ Prüft alle 41 Rohwaren und 25 Küchenprodukte auf jeweils genau eine Zuordnung.
             "Jedes Erzeugnis gehört in genau eine Schauklasse. Neue Erzeugnisse in TalCore/VillageShow.cs zuordnen.");  // ↳ Übergibt "Jedes Erzeugnis gehört in genau eine…
         string[] fruit=["pflaumenkonfituere","trockenpflaumen","aprikosenmus","pfirsichkompott","granatapfelgelee"];  // ↳ Alle neuen Obstprodukte müssen auch im Einreichungsweg auffindbar sein.
         Check(fruit.All(k=>goods.Contains(k)&&ShowBook.ClassOf(k)?.Key=="glas"),"Fünf Obstprodukte im Eingemachten");  // ↳ Ein gleicher Gesamtumfang mit der falschen Ware genügt nicht.
-        Check(ShowBook.Class("glas")!.Items.Length==23&&goods.Where(Valley.Content.Recipe).All(k=>ShowBook.ClassOf(k)!.Key=="glas")&&  // ↳ Prüft „Eingemachtes und unbekannte Schlüssel“
+        Check(new[]{"paprika","chili"}.All(k=>ShowBook.ClassOf(k)?.Key=="frucht")&&  // ↳ Beide frisch geernteten Schoten sind Fruchtgemüse.
+            new[]{"paprikaspice","chiliflakes"}.All(k=>ShowBook.ClassOf(k)?.Key=="glas"),"Schoten und Gewürze in getrennten Schauklassen");  // ↳ Die Gewürze treten mit den Gläsern an.
+        Check(ShowBook.Class("glas")!.Items.Length==25&&goods.Count(Valley.Content.Recipe)==25&&  // ↳ Die fünf Obstprodukte und beide Gewürze erweitern die bisherigen 18 Rezepte.
+            goods.Where(Valley.Content.Recipe).All(k=>ShowBook.ClassOf(k)!.Key=="glas")&&  // ↳ Für alle Küchenprodukte gilt dieselbe Schauklasse.
             ShowBook.Class("")==null&&ShowBook.Class(null)==null&&ShowBook.ClassOf("gold")==null,"Eingemachtes und unbekannte Schlüssel");  // ↳ Verknüpft die Teilausdrücke mit ==
         // Points: grade 25, 40 or 55, a third of the freshness up to 30, season 10, named variety 5.
         int combos=0;  // ↳ Initialisiert combos mit 0

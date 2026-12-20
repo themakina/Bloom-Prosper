@@ -183,7 +183,7 @@ BP-034.04	Verarbeitung aller Baumfrüchte in der Hofküche	lifecycle	Bloom Lifec
 BP-034.05	Cranberry im Moorbeet	lifecycle	Bloom Lifecycle	Geplant	–
 BP-035.01	Botanische Wuchsformen	lifecycle	Bloom Lifecycle	Kein Modellauftrag	–
 BP-035.02	Zwölf weitere Beetkulturen aus dem Pflanzenkatalog	lifecycle	Bloom Lifecycle	Kein Modellauftrag	–
-BP-035.03	Paprika und Chili als Kulturformen einer Art	lifecycle	Bloom Lifecycle	Geplant	–
+BP-035.03	Paprika und Chili als Kulturformen einer Art	lifecycle	Bloom Lifecycle	Kein Modellauftrag	–
 BP-035.04	Schnittblumen und Floristik	lifecycle	Bloom Lifecycle	Kein Modellauftrag	–
 BP-035.05	Gräser, Rasen und Heu	lifecycle	Bloom Lifecycle	Geplant	–
 BP-039.01	Beetvergleich	research	Bloom Research	Kein Modellauftrag	–
@@ -526,7 +526,7 @@ BP-034.09	Spargeldämme nach dem Stechen schließen	lifecycle	Bloom Lifecycle	Ge
 BP-034.10	Schnittknoblauch durch Teilung vermehren	lifecycle	Bloom Lifecycle	Geplant	–
 BP-034.11	Schnittlauch abschnittsweise ernten	lifecycle	Bloom Lifecycle	Geplant	–
 BP-034.12	Spargelsaison für den Reservenaufbau beenden	lifecycle	Bloom Lifecycle	Geplant	–
-BP-034.13	Fallobst sammeln und aussortieren	lifecycle	Bloom Lifecycle	Geplant	–
+BP-034.13	Fallobst sammeln und aussortieren	lifecycle	Bloom Lifecycle	Kein Modellauftrag	–
 BP-035.06	Rankenden Malabarspinat aufleiten	lifecycle	Bloom Lifecycle	Geplant	–
 BP-035.07	Kichererbsen frisch oder trocken ernten	lifecycle	Bloom Lifecycle	Geplant	–
 BP-035.08	Blattsenf nach Blattgröße schneiden	lifecycle	Bloom Lifecycle	Geplant	–
@@ -578,9 +578,9 @@ BP-035.53	Spielrasen für den Durchgang freigeben	lifecycle	Bloom Lifecycle	Gepl
 BP-036.02	Vom Sortennamen zur Saat der Grundkultur	botany	Bloom Botany	Kein Modellauftrag	–
 BP-038.18	Unterlage und Tomatensorte getrennt weiterführen	genetics	Bloom Genetics	Geplant	–
 BP-038.19	Feuerbohnenblüten vor Fremdpollen schützen	genetics	Bloom Genetics	Geplant	–
-BP-038.20	Kürbissaat je Mutterfrucht getrennt gewinnen	genetics	Bloom Genetics	Geplant	–
+BP-038.20	Kürbissaat je Mutterfrucht getrennt gewinnen	genetics	Bloom Genetics	Kein Modellauftrag	–
 BP-038.21	Paprikalinien anhand von Geschwistergruppen auswählen	genetics	Bloom Genetics	Geplant	–
-BP-038.22	Blütezeiten von Stangenbohnen für eine Kreuzung abstimmen	genetics	Bloom Genetics	Geplant	–
+BP-038.22	Blütezeiten von Stangenbohnen für eine Kreuzung abstimmen	genetics	Bloom Genetics	Kein Modellauftrag	–
 BP-038.23	Zuckererbsen in eine Elternlinie zurückkreuzen	genetics	Bloom Genetics	Geplant	–
 BP-038.24	Buschbohnensaat mit einer Stichprobe testen	genetics	Bloom Genetics	Geplant	–
 BP-038.25	Buschbohnen als getrennte Sicherheitsreserve lagern	genetics	Bloom Genetics	Geplant	–
@@ -675,12 +675,12 @@ BP-047.02	Teichgrund gegen Steine polstern	population	Bloom Population	Geplant	�
 BP-047.03	Ein Leck in der Teichfolie flicken	population	Bloom Population	Geplant	–
 BP-047.04	Ufer bis zum Anwachsen befestigen	population	Bloom Population	Geplant	–
 BP-047.05	Pflanzkörbe nach Wassertiefe versetzen	population	Bloom Population	Geplant	–
-BP-047.06	Laub vor dem Absinken abschöpfen	population	Bloom Population	Geplant	–
+BP-047.06	Laub vor dem Absinken abschöpfen	population	Bloom Population	Kein Modellauftrag	–
 BP-047.07	Oberflächenreiniger in Windrichtung setzen	population	Bloom Population	Geplant	–
 BP-047.08	Schlamm nur abschnittsweise absaugen	population	Bloom Population	Geplant	–
-BP-047.09	Warme Nächte mit Belüftung überbrücken	population	Bloom Population	Geplant	–
-BP-047.10	Gasaustausch unter der Eisdecke erhalten	population	Bloom Population	Geplant	–
-BP-047.11	Futter nach Wassertemperatur dosieren	population	Bloom Population	Geplant	–
+BP-047.09	Warme Nächte mit Belüftung überbrücken	population	Bloom Population	Kein Modellauftrag	–
+BP-047.10	Gasaustausch unter der Eisdecke erhalten	population	Bloom Population	Kein Modellauftrag	–
+BP-047.11	Futter nach Wassertemperatur dosieren	population	Bloom Population	Kein Modellauftrag	–
 BP-048.03	Futterreste in der Wurmkiste prüfen	recycling	Reststoffe	Geplant	–
 BP-048.04	Herbstlaub zwischen Winterquartier und Rotte aufteilen	recycling	Reststoffe	Geplant	–
 BP-048.05	Reifen Kompost direkt in die Schubkarre sieben	recycling	Reststoffe	Geplant	–
@@ -756,7 +756,7 @@ BP-089.02	Gehörschutz für das Häckselteam	risk	Bloom Risk	Geplant	–
 BP-089.03	Warnwesten für die Dämmerung	risk	Bloom Risk	Geplant	–
 BP-089.04	Feuerlöscher im Fahrzeug mitführen	risk	Bloom Risk	Geplant	–
 BP-103.14	Regenschatten am Gebäude messen	climate	Bloom Atmosphere	Geplant	–
-BP-103.15	Bodentemperatur in Saattiefe prüfen	climate	Bloom Atmosphere	Geplant	–
+BP-103.15	Bodentemperatur in Saattiefe prüfen	climate	Bloom Atmosphere	Kein Modellauftrag	–
 BP-103.16	Tauwetter durch Schneeräumen vorbereiten	climate	Bloom Atmosphere	Geplant	–
 BP-103.17	Lokale Vorhersagen gegen Messwerte prüfen	climate	Bloom Atmosphere	Kein Modellauftrag	–
 BP-014.03	Eingang, Bewegungsfläche und Ausweg im Haus prüfen	objects	Bloom Objects	Geplant	–

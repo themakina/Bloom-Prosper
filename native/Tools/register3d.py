@@ -771,11 +771,20 @@ LOG.update(Hofzielkern="HofzieleSpiel-Linux", Hofzielspiel="HofzieleSpiel-Linux"
 PROBE_TYPES.update(Hofzielkern="Kern", Hofzielspiel="Spiel")  # ↳ Hält die Hofbilanz von einer Spielprüfung getrennt.
 EVIDENCE.update(Hofzielkern="Übergaben, Vorhaben, Erbsen und Hofbilanz", Hofzielspiel="Beetwahl, Chargen, Vorhaben und Erbsengarten")  # ↳ Nennt die getrennten Nachweise dieses Pakets.
 
+# BP-038.20 und 038.22: Kürbissaat je Frucht und Blühplan. Nur Kernproben, ein Bedienweg fehlt noch.
+LOG.update(Bestaeubungskern="Kuerbissaat-Linux")  # ↳ Beide Belege stammen aus dem Prüflauf zu Kürbissaat und Blühplan.
+PROBE_TYPES.update(Bestaeubungskern="Kern")  # ↳ Ohne Clientprobe bleibt der Stand technisch.
+EVIDENCE.update(Bestaeubungskern="Etiketten, Nachreife, Saatposten je Frucht, Blühplan mit Korrektur nach dem Aufgang, Laden und Gegenproben im Linux-Kern ohne Bedienweg")  # ↳ Nennt den Umfang der Kernprobe.
+
 # BP-103.17: Talprognose und Wetterstation. Kern und Fenster stammen aus demselben vollständigen Linux-Lauf.
 LOG.update(Wetterstationkern="Wetterstation-Linux", Wetterstationspiel="Wetterstation-Linux")  # ↳ Beide Belege gehören zum Lauf der Wetterstation.
 PROBE_TYPES.update(Wetterstationkern="Kern", Wetterstationspiel="Spiel")  # ↳ Trennt Ansage, Messung und Buchung von der Bedienprobe.
 EVIDENCE.update(Wetterstationkern="Talprognose, Kauf, Messung, Umstellen, Laden und Gegenproben im Linux-Kern", Wetterstationspiel="Hofübersicht, Fenster, Kauf, Standortwahl, Talbote und Hofsuche im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang beider Prüfarten.
 
+# BP-047.06, 047.09, 047.10 und 047.11: Teichpflege. Kern und Teichfenster stammen aus demselben vollständigen Linux-Lauf.
+LOG.update(Teichdosis="Teichpflege-Linux", Teichluft="Teichpflege-Linux", Teicheis="Teichpflege-Linux", Teichlaub="Teichpflege-Linux", Teichpflegespiel="Teichpflege-Linux")  # ↳ Alle fünf Belege gehören zum Lauf der Teichpflege.
+PROBE_TYPES.update(Teichdosis="Kern", Teichluft="Kern", Teicheis="Kern", Teichlaub="Kern", Teichpflegespiel="Spiel")  # ↳ Trennt die Teichrechnung im Kern von der Bedienprobe im Teichfenster.
+EVIDENCE.update(Teichdosis="Messung, empfohlene Gabe, Reste und Wasserqualität bei 10 und 22 Grad, Sperren, Angebot und Laden im Linux-Kern", Teichluft="Zwei warme Nächte mit und ohne Belüfter, Teichstrom in der Kostenstelle, Verlust ohne Belüftung, leere Kasse und Laden im Linux-Kern", Teicheis="Erste Eisnacht, Winterstrom, offene Stelle, Zufrieren ohne Strom und Laden im Linux-Kern", Teichlaub="Laub aus dem Wind, Reichweite des Keschers, Ablage am Ufer, Schlamm nach dem Absinken, Gegenproben und Laden im Linux-Kern", Teichpflegespiel="Pflege und Technik im Teichfenster mit Messung, Regler, Laub am Steg, Gerätekauf, Sperre ohne Geld, Nacht mit Belüfter und Laden bei 120 Prozent Schrift im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang der fünf Prüfarten.
 LOG.update(Klangkern="Arbeitstoene-Linux", Klangspiel="Arbeitstoene-Linux")  # ↳ Bindet Hörmodell, Klangerzeugung und die Klangproben im Client an den Lauf mit Arbeitstönen, Brunnen und Windpfeifen.
 
 LOG.update(Hofuebergabekern="Hofuebergabe-Linux", Hofuebergabespiel="Hofuebergabe-Linux")  # ↳ Kern und Hofkasse der Hofübergabe stammen aus demselben Lauf.
@@ -1426,6 +1435,22 @@ EVIDENCE.update(Spuelwasser="Gemeinsamer Wasservorrat für mehrere Ansätze, mit
 LOG.update(Topfrestseiten="Topfreste-Linux")  # ↳ Bindet die Prüfung an den gemeinsamen Lauf.
 PROBE_TYPES.update(Topfrestseiten="Spiel")  # ↳ Ordnet die geprüfte Ebene zu.
 EVIDENCE.update(Topfrestseiten="Vollständiges Geleeglas und drei größere Teilreste auf zwei Seiten, Verbrauch eines Glases und Rückkehr nach dem Laden")  # ↳ Beschreibt die belegte Wirkung.
+
+# BP-035.03: Paprika und Cayenne-Chili als Kulturformen einer Art. Kern, Pflanzenbuch und Beetdeckung stammen aus demselben vollständigen Linux-Lauf.
+LOG.update(Paprikakern="Capsicum-Linux", Paprikaspiel="Capsicum-Linux")  # ↳ Beide Belege gehören zum Lauf mit Paprika und Cayenne-Chili.
+PROBE_TYPES.update(Paprikakern="Kern", Paprikaspiel="Spiel")  # ↳ Trennt Namen, Klima, Fruchtwechsel und Hofküche von Pflanzenbuch und Beetbild.
+EVIDENCE.update(Paprikakern="Art und Kulturformen, Suche, Frostgrenze, Fruchtwechsel, Hofküche, Beetrat, ältere Spielstände und Regalplätze im Linux-Kern", Paprikaspiel="Pflanzenbuch mit Peperoni und Chili sowie Beetdeckung von Paprika und Chili im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang beider Prüfarten.
+
+# BP-103.04 und BP-034.13: Winterruhe der Obstbäume und Fallobst. Kern und Client stammen aus demselben vollständigen Linux-Lauf.
+LOG.update(Obstruhekern="Obstwinter-Linux", Obstruhespiel="Obstwinter-Linux", Fallobstkern="Obstwinter-Linux", Fallobstspiel="Obstwinter-Linux")  # ↳ Alle vier Belege gehören zum Lauf Obstwinter.
+PROBE_TYPES.update(Obstruhekern="Kern", Obstruhespiel="Spiel", Fallobstkern="Kern", Fallobstspiel="Spiel")  # ↳ Trennt Rechnung und Speicherstand von der Bedienprobe.
+EVIDENCE.update(Obstruhekern="Kältestunden, Ende der Ruhe und Austrieb zweier Winter, spätester Austrieb, Laden und unzulässige Stände im Linux-Kern", Obstruhespiel="Kronenkarte gleich dem Kern, Standortfenster und Laden im Linux-Client ohne Bildausgabe",  # ↳ Nennt den Umfang der Prüfarten zur Winterruhe.
+                Fallobstkern="Fallen, Faulen, Auflesen, Sichten, Küche, Rollsammler, Laden und unzulässige Stände im Linux-Kern", Fallobstspiel="Liegendes Obst im Baummodell, Standortfenster, Weltmenü an Baum und Haus und Laden im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang der Prüfarten zum Fallobst.
+
+# BP-103.15: Bodentemperatur in Saattiefe. Kern und Saatplan stammen aus demselben vollständigen Linux-Lauf.
+LOG.update(Saattiefekern="Saattiefe-Linux", Saattiefespiel="Saattiefe-Linux")  # ↳ Beide Belege gehören zum Lauf der Bodentemperatur.
+PROBE_TYPES.update(Saattiefekern="Kern", Saattiefespiel="Spiel")  # ↳ Trennt Bodenwelle, Messung und Kälte von der Bedienprobe.
+EVIDENCE.update(Saattiefekern="Keimwerte, Bodenwelle, Messung, Saatplan, Kälte nach der Aussaat, Laden und Gegenproben im Linux-Kern", Saattiefespiel="Weltmenü, Saatplan mit Messen, Warnung an der Freigabe und Aussaat trotz Warnung im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang beider Prüfarten.
 
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}

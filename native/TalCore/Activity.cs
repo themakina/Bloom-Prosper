@@ -164,9 +164,11 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         "loosen_soil"=>3.5,  // ↳ Die Handgabel lockert genau einen Bodenmeter als eigene Arbeit.
         "wildmeal"=>2,  // ↳ Frische Blätter werden in einem eigenen Arbeitsgang verarbeitet.
         "dandelion" or "wildleaves"=>1.25,  // ↳ Das Pflücken dauert so lange wie ein einfacher Erntegang.
+        "soil_probe"=>3/ClockRate,  // ↳ Thermometer stecken und ablesen dauert drei Spielminuten (BP-103.15).
         "uproot"=>2.3,"mow"=>3.3,"prune"=>3.8,"nurse"=>2.6,"save_seed"=>2.35,"cross"=>3.4,"sit"=>PauseMinutes/ClockRate,  // ↳ Für "uproot" gilt 2.3
+        GatherWork=>2.4,SortWork=>1.6,  // ↳ Fallobst auflesen dauert fast so lange wie Pflücken, das Sichten am Haus kürzer (BP-034.13).
         "return" or "deliver"=>1.05,"load"=>1.15,"cook"=>3.25,"jar"=>1.3,"hen_feed"=>1.45,"hen_water"=>1.65,"hen_care"=>2,"hen_breed"=>1.6,"hen_collect"=>1.5,  // ↳ Für "return" or "deliver" gilt 1.05
-        "fish_filter"=>4.5,"fish_catch"=>5,"fish_stock"=>2.2,"fish_clean"=>3.6,"fish_feed"=>1.65,"fish_give"=>2.5,  // ↳ Für "fish_filter" gilt 4.5
+        "fish_filter"=>4.5,"fish_catch"=>5,"fish_stock"=>2.2,"fish_clean"=>3.6,"fish_feed"=>1.65,"fish_give"=>2.5,"fish_probe"=>1.8,"fish_skim"=>3.4,  // ↳ Für "fish_filter" gilt 4.5. Messen und Abschöpfen kosten Arbeitszeit (BP-047.06, 047.11).
         "take_pack" or "give_back"=>.6,"pick"=>2.5,"plant"=>2.9,"roots"=>1.55,"hoe"=>1.65,"sow"=>1.05,"water"=>1.55,"harvest"=>1.25,"sell"=>1.8,"walk"=>0,_=>1  // ↳ Für "take_pack" or "give_back" gilt .6
     };  // ↳ Ende von Duration
     public static string Label(string tool)=>tool switch{
@@ -181,11 +183,13 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         "loosen_soil"=>"Boden mit der Grabegabel lockern",  // ↳ Der Handgriff auf der Standortkarte erstellt kein neues Beet.
         "wildleaves"=>"Für die Küche pflücken","wildmeal"=>"Wildsalat zubereiten",  // ↳ Die zwei Wege zur Küchenportion getrennt darstellen.
         "dandelion"=>"Löwenzahn pflücken und essen",  // ↳ Benennt die unmittelbare Verwendung als Wildsalat.
+        "soil_probe"=>"Bodentemperatur messen",  // ↳ Messung in Saattiefe am Beet.
         "uproot"=>"Pflanzen entfernen","mow"=>"Mähen","prune"=>"Krone schneiden","nurse"=>"Pflanzen pflegen","save_seed"=>"Saatgut gewinnen","cross"=>"Blüten kreuzen",  // ↳ Für "uproot" gilt "Pflanzen entfernen"
+        GatherWork=>"Fallobst auflesen",SortWork=>"Fallobst sichten",  // ↳ Zwei getrennte Arbeitsgänge am Baum und am Haus.
         "rest"=>"Ausruhen","drink"=>"Wasser trinken","meal"=>"Mahlzeit","snack"=>"Eigene Ernte essen","sit"=>"Pause machen",  // ↳ Für "rest" gilt "Ausruhen"
         "earth"=>"Erdarbeiten","return"=>"Rücktransport","deliver"=>"Einlagern","load"=>"Ware abholen","cook"=>"Einkochen","jar"=>"Glas abholen","hen_hen"=>"Henne einziehen lassen","hen_rooster"=>"Hahn einziehen lassen",  // ↳ Für "earth" gilt "Erdarbeiten"
         "hen_water"=>"Tränke füllen","hen_feed"=>"Hühner füttern","hen_care"=>"Hühner pflegen","hen_collect"=>"Eier sammeln",  // ↳ Für "hen_water" gilt "Tränke füllen"
-        "hen_breed"=>"Brut beginnen","hen_give"=>"Huhn abgeben","fish_filter"=>"Schilf setzen","fish_catch"=>"Angeln","fish_stock"=>"Fische einsetzen","fish_clean"=>"Teich pflegen","fish_feed"=>"Zufüttern","fish_give"=>"Fische abgeben",  // ↳ Für "hen_breed" gilt "Brut beginnen"
+        "hen_breed"=>"Brut beginnen","hen_give"=>"Huhn abgeben","fish_filter"=>"Schilf setzen","fish_catch"=>"Angeln","fish_stock"=>"Fische einsetzen","fish_clean"=>"Teich pflegen","fish_feed"=>"Zufüttern","fish_give"=>"Fische abgeben","fish_probe"=>"Wasser messen","fish_skim"=>"Laub abschöpfen",  // ↳ Für "hen_breed" gilt "Brut beginnen"
         "pick"=>"Obst pflücken","plant"=>"Baum pflanzen","roots"=>"Baum gießen","hoe"=>"Boden lockern","sow"=>"Aussäen","fill"=>"Wasser holen","water"=>"Gießen","harvest"=>"Ernten",  // ↳ Für "pick" gilt "Äpfel pflücken"
         "take_pack"=>"Einpacken","give_back"=>"Zurückstellen","weed"=>"Jäten","feed"=>"Düngen","sell"=>"Verkaufen","store"=>"Tonne füllen","walk"=>"Gehen",_=>"Bummeln"  // ↳ Für "take_pack" gilt "Einpacken"
     };  // ↳ Ende von Label
@@ -259,12 +263,22 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 if(jobs.Count!=0)return No("Zuerst den laufenden Auftrag abschließen.");  // ↳ Auch eine vorläufige Auftragsliste muss leer sein.
                 jobs.Add(tool=="wildmeal"?new(tool,obj!.Door,obj.Id):new(tool,at));  // ↳ Zum Herd über die Tür, auf der Wiese direkt zur Blüte.
                 return Yes(Label(tool)+" vorgemerkt");  // ↳ Die Blätter bleiben bis zur tatsächlichen Ankunft stehen.
+            case "soil_probe":  // ↳ Messung in der Saattiefe der gewählten Kultur an einem freien Beet (BP-103.15).
+                if(jobs.Count!=0)return No("Für die Messung zuerst den laufenden Auftrag abschließen.");  // ↳ Ein eigener Arbeitsgang wie die Pflege.
+                if(SeedDepth.Of(key) is not {} depth)return No("Wähle zuerst eine Saat. Die Saattiefe hängt von der Kultur ab.");  // ↳ Ohne Kultur keine Tiefe.
+                if(!depth.Chilling)return No($"{Content.Goods[key].Name} verträgt kühlen Boden. Keine Messung nötig.");  // ↳ Gemessen wird nur für Wärmekeimer.
+                var probe=CanTend(tool,at);if(!probe.Ok)return probe;  // ↳ Freies eigenes Beet mit Zugang.
+                job=new(tool,obj!.Door,obj.Id,key,depth.Depth);break;  // ↳ Hält Kultur und Tiefe im Auftrag fest.
             case "mow":case "prune":case "nurse":case "uproot":  // ↳ Behandelt den Wert "mow"
                 if(jobs.Count!=0)return No("Für die Pflanzenpflege zuerst den laufenden Auftrag abschließen.");  // ↳ Ruft No auf, falls jobs.Count!=0
                 var care=CanTend(tool,at);  // ↳ Initialisiert care mit CanTend(tool,at)
                 if(!care.Ok)return care;  // ↳ Liefert care, falls !care.Ok
                 job=tool=="mow"?new(tool,at):new(tool,obj!.Door,obj.Id,tool=="uproot"?F.Find(obj.Id)!.Crop:"");  // ↳ Setzt job auf je nach tool=="mow" entweder new(tool,at) oder new(tool,obj!…
                 break;  // ↳ Verlässt den aktuellen Fall oder die Schleife
+            case GatherWork:case SortWork:  // ↳ Fallobst unter einem eigenen Obstbaum auflesen oder am Haus sichten (BP-034.13).
+                if(jobs.Count!=0)return No("Zuerst den laufenden Auftrag abschließen.");  // ↳ Beide Gänge laufen als eigener Besuch.
+                var windfall=CanTend(tool,at);if(!windfall.Ok)return windfall;  // ↳ Dieselbe Prüfung wie bei der Ankunft.
+                job=new(tool,obj!.Door,obj.Id);break;  // ↳ Ziel ist der Zugang zum Baum oder zur Haustür.
             case "walk":  // ↳ Behandelt den Wert "walk"
                 var goal=obj is {Solid:true,Entrance:true}?obj.Door:at;  // ↳ Initialisiert goal mit je nach obj is {Solid:true… entweder obj.Door oder at
                 if(!Map.Free(goal))return No("Dieser Platz ist blockiert.");  // ↳ Meldet die Ablehnung „Dieser Platz ist blockiert.“, falls !Map.Free(goal)

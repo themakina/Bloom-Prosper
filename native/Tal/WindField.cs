@@ -142,6 +142,7 @@ internal sealed class WindField  // ↳ Definiert die Klasse WindField
     public void Begin(Valley v,float time)  // ↳ Definiert die Aktion Begin
     {  // ↳ Beginn von Begin
         PlotCare(v);  // ↳ Ruft PlotCare mit v auf
+        LeafoutMap.Update(v);  // ↳ Austrieb der Obstbäume nach ihrer Winterruhe für die Kronen.
         var wind=v.Airflow;  // ↳ Initialisiert wind mit v.Airflow
         float dt=lastTime<0?0:Math.Clamp(time-lastTime,0,1);  // ↳ Initialisiert dt mit je nach lastTime<0 entweder 0 oder Math.Clamp…
         lastTime=time;  // ↳ Setzt lastTime auf time

@@ -677,6 +677,50 @@ ware.mintsyrup · Küchenware · Katalogisiert · Datenstruktur vollständig · 
 
 **Belege** [spiel](Quellen.md#spiel) · Waren · mintsyrup
 
+<a id="ware.paprika"></a>
+## Paprika
+
+ware.paprika · Frischware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+12,40 € Grundpreis. Gemüsepaprika braucht Wärme und reift langsam von Grün zu Rot. Nicht nach Tomate oder Kartoffel, alle sind Nachtschattengewächse.
+
+**Siehe auch** [Paprika](flora.md#fl-143) · [Johann](firma.md#firma.mill) · [Paprikagewürz](rezept.md#rezept.paprikaspice) · [Paprika · Saatgut](saat.md#saat.paprika)
+
+**Belege** [spiel](Quellen.md#spiel) · Waren · paprika
+
+<a id="ware.paprikaspice"></a>
+## Paprikagewürz
+
+ware.paprikaspice · Küchenware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+34,60 € Grundpreis.
+
+**Siehe auch** [Paprikagewürz](rezept.md#rezept.paprikaspice) · [Emil](firma.md#firma.inn)
+
+**Belege** [spiel](Quellen.md#spiel) · Waren · paprikaspice
+
+<a id="ware.chili"></a>
+## Cayenne-Chili
+
+ware.chili · Frischware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+10,80 € Grundpreis. Scharfe Schoten derselben Art wie die Paprika. Braucht Wärme und reift spät. Zwei Chilis gleicher Güte ergeben ein Glas Chiliflocken.
+
+**Siehe auch** [Cayenne-Chili](flora.md#fl-341) · [Emil](firma.md#firma.inn) · [Chiliflocken](rezept.md#rezept.chiliflakes) · [Cayenne-Chili · Saatgut](saat.md#saat.chili)
+
+**Belege** [spiel](Quellen.md#spiel) · Waren · chili
+
+<a id="ware.chiliflakes"></a>
+## Chiliflocken
+
+ware.chiliflakes · Küchenware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+30,90 € Grundpreis.
+
+**Siehe auch** [Chiliflocken](rezept.md#rezept.chiliflakes) · [Lotte](firma.md#firma.market)
+
+**Belege** [spiel](Quellen.md#spiel) · Waren · chiliflakes
+
 <a id="ware.apfelmus"></a>
 ## Apfelmus
 

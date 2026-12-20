@@ -76,7 +76,9 @@ if(args.Length==2&&args[0]=="--orchard-years"){ContentTests.Years(int.Parse(args
 if(args.Contains("--content")){ContentTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--content")
 if(args.Length==2&&args[0]=="--flora-years"){GardenYears.Run(int.Parse(args[1]));return;}  // ↳ Führt den Zweig aus, wenn args.Length==2&&args[0]=="--flora-years"
 if(args.Contains("--flora")){BotanyTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--flora")
+if(args.Contains("--paprika")){CapsicumTests.Run();return;}  // ↳ Prüft nur Paprika und Chili als Kulturformen einer Art (BP-035.03).
 if(args.Contains("--breeding")){BreedingTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--breeding")
+if(args.Contains("--bestaeubung")){PollinationTests.Run();return;}  // ↳ Prüft nur Kürbissaat je gekennzeichneter Frucht und den Blühplan für eine Kreuzung.
 if(args.Contains("--stallpflege")){FlockTests.Run();return;}  // ↳ Hühnerstall samt Futterautomat, Tanktränke, Einstreu und Brutnest allein prüfen
 if(args.Contains("--pond")){FishingTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--pond")
 if(args.Contains("--brunnen")){WellSupplyTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--brunnen")
@@ -86,9 +88,12 @@ if(args.Contains("--chain")){ChainTests.Run();return;}  // ↳ Führt den Zweig 
 if(args.Length==2&&args[0]=="--chain-years"){ChainTests.Years(int.Parse(args[1]),[1,263,9331,182971],true);return;}  // ↳ Führt den Zweig aus, wenn args.Length==2&&args[0]=="--chain-years"
 if(args.Contains("--wet")){WetTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--wet")
 if(args.Contains("--frost")){FrostTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--frost")
+if(args.Contains("--winterruhe")){TreeRestTests.Run();return;}  // ↳ Winterruhe und Austrieb der Obstbäume einzeln prüfen.
+if(args.Contains("--fallobst")){WindfallTests.Run();return;}  // ↳ Fallobst auflesen und sichten einzeln prüfen.
 if(args.Contains("--heat")){HeatTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--heat")
 if(args.Contains("--downpour")){DownpourTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--downpour")
 if(args.Contains("--wetterstation")){StationTests.Run();return;}  // ↳ Prüft nur Talprognose, Kauf, Umstellen und Rückschau der Wetterstation.
+if(args.Contains("--saattiefe")){SeedSoilTests.Run();return;}  // ↳ Prüft nur Keimwerte, Bodenwelle, Messung, Saatplan und Kälte nach der Aussaat (BP-103.15).
 if(args.Contains("--start")){StartTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--start")
 if(args.Contains("--handgriffe")){WorldActionTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--handgriffe")
 if(args.Contains("--sound")){SoundTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--sound")
@@ -120,7 +125,9 @@ WorldDecisionTests.Run().GetAwaiter().GetResult();  // ↳ Ruft GetResult auf
 LogisticsTests.Run();  // ↳ Ruft LogisticsTests.Run auf
 ContentTests.Run();  // ↳ Ruft ContentTests.Run auf
 BotanyTests.Run();  // ↳ Ruft BotanyTests.Run auf
+CapsicumTests.Run();  // ↳ Prüft Paprika und Chili nach der Kulturfolge aller Beetkulturen.
 BreedingTests.Run();  // ↳ Ruft BreedingTests.Run auf
+PollinationTests.Run();  // ↳ Prüft Kürbissaat je Frucht und Blühplan direkt nach der Züchtung, auf deren Saatgutbank beide bauen.
 ClockTests.Run();  // ↳ Ruft ClockTests.Run auf
 VillageTests.Run();  // ↳ Ruft VillageTests.Run auf
 PriceTests.Run();  // ↳ Ruft PriceTests.Run auf
@@ -129,9 +136,12 @@ RequestTests.Run();  // ↳ Ruft RequestTests.Run auf
 ChainTests.Run();  // ↳ Ruft ChainTests.Run auf
 WetTests.Run();  // ↳ Ruft WetTests.Run auf
 FrostTests.Run();  // ↳ Ruft FrostTests.Run auf
+TreeRestTests.Run();  // ↳ Winterruhe und Austrieb der Obstbäume (BP-103.04).
+WindfallTests.Run();  // ↳ Fallobst auflesen und sichten (BP-034.13).
 HeatTests.Run();  // ↳ Ruft HeatTests.Run auf
 DownpourTests.Run();  // ↳ Ruft DownpourTests.Run auf
 StationTests.Run();  // ↳ Prüft Talprognose und Wetterstation nach den Wetterketten, weil die Station deren Abendtemperatur misst.
+SeedSoilTests.Run();  // ↳ Prüft die Bodentemperatur in Saattiefe nach der Wetterstation, beide lesen dasselbe Hofklima.
 GardenTrials.Run();  // ↳ Ruft GardenTrials.Run auf
 ContinuityTests.Run();  // ↳ Ruft ContinuityTests.Run auf
 WayTests.Run();  // ↳ Ruft WayTests.Run auf

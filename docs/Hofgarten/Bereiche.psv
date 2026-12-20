@@ -138,6 +138,7 @@
 087 091|Kern|native/TalCore|Edition
 071 005 068|Kern|native/TalCore|FarmReview
 047|Kern|native/TalCore|Fishing
+047 044 048 068 103|Kern|native/TalCore|PondCare
 044 134|Kern|native/TalCore|Fixtures
 050 051 053|Kern|native/TalCore|Flock CoopGear
 064 065 066 094 115 038|Kern|native/TalCore|Freight
@@ -189,6 +190,7 @@
 035 065 063 115|Kerntest|native/TalTests|FloristryTests
 035 065 063|Client|native/Tal|FloristryWindow
 035 036|Kerntest|native/TalTests|BotanyTests
+035 036 032 070 103|Kerntest|native/TalTests|CapsicumTests
 090 094 111|Kerntest|native/TalTests|ChronicleTests
 090 094 111 038 064 066 115|Kerntest|native/TalTests|ShowTests
 004|Kerntest|native/TalTests|ClockTests
@@ -267,6 +269,9 @@
 103 005 087|Kerntest|native/TalTests|StationTests
 103 087 105|Client|native/Tal|SkyPanel
 103 087 105|Clienttest|native/Tal|SkyChecks
+103 032 036 040|Kern|native/TalCore|SeedSoil
+103 032|Kerntest|native/TalTests|SeedSoilTests
+103 032 105|Clienttest|native/Tal|SoilChecks
 091 103 042 066|Clienttest|native/Tal|FrostChecks
 064|Client|native/Tal|LoadComparison
 065 021|Client|native/Tal|MaterialWindow
@@ -356,6 +361,7 @@
 025 024 136|Clienttest|native/Tal|StaffChecks
 038 032 060 024 136|Kern|native/TalCore|Breeding
 038 032 089 066 136 024 134 031|Kerntest|native/TalTests|BreedingTests
+038 032 035 005 063|Kerntest|native/TalTests|PollinationTests
 042 089|Client|native/Tal|WellSupply
 089 042 066|Kerntest|native/TalTests|WellSupplyTests
 065 066 064 094|Kerntest|native/TalTests|TradeLinkTests
@@ -421,3 +427,10 @@
 134 138 115 021 018|Kern|native/TalCore|SiteMarks
 134 138 021|Client|native/Tal|MarkPanel
 021 134 115 014|Kern|native/TalCore|ChairPlacement
+103 034 032|Kern|native/TalCore|TreeRest
+103 034 032|Kerntest|native/TalTests|TreeRestTests
+103 034|Client|native/Tal|LeafoutMap
+103 034|Clienttest|native/Tal|LeafoutChecks
+034 023 063 070|Kern|native/TalCore|Windfall
+034 023 063 070|Kerntest|native/TalTests|WindfallTests
+034 023|Clienttest|native/Tal|WindfallChecks
