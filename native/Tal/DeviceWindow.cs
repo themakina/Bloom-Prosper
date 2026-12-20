@@ -97,13 +97,14 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         }  // ↳ Ende der aufgehobenen Übernahme.
     }  // ↳ Ende der Freigaberücknahme.
     void PollSetup(){  // ↳ Die Einrichtung darf im Hintergrund weiterarbeiten.
-        if(setupRequest!=null&&!setup.Busy)FinishSetup(setup.Ready?setup.Endpoint:null);  // ↳ Nur endgültige Rückmeldungen auswerten.
+        if(setupRequest!=null&&setup.Completion is {Busy:false} result)FinishSetup(result.Ready,result.Owned);  // ↳ Ein vorhandener Dienst beweist keine bestimmte Hardware.
         if(setupPage&&lastSetup!=setup.Status){lastSetup=setup.Status;QueueRedraw();}  // ↳ Eine Statusänderung auch nach Widerruf anzeigen.
     }  // ↳ Ende der laufenden Prüfung.
-    void FinishSetup(ModelEndpoint? ready){  // ↳ Eine überholte oder fehlgeschlagene Rückmeldung darf nie das Profil ändern.
+    void FinishSetup(ModelEndpoint? ready,bool owned){  // ↳ Nur der eigene Starter kennt den angeforderten CPU-Betrieb.
         if(setupRequest is not {} requested)return;  // ↳ Eine manuelle Wahl oder ein Hofwechsel hat Vorrang.
         setupRequest=null;  // ↳ Jede Rückmeldung höchstens einmal übernehmen.
-        if(ready==requested){  // ↳ Nur die vom Dienst bestätigte und zuvor ausgewählte Verbindung speichern.
+        if(ready==requested&&!owned)setupNote="Dienst schon aktiv. Prüfe „Verbindung“ und die Hardware unter „Leistung und Test“. Das Profil bleibt erhalten.";  // ↳ Eine Kennung allein darf die Grafiksperre nicht aufheben.
+        else if(ready==requested){  // ↳ Nur ein geprüfter Start durch das Spiel darf die Freigabe übernehmen.
             var old=Device;var draft=draftDevice;  // ↳ Eine parallele noch ungesicherte Bearbeitung beibehalten.
             draftDevice=requested;WriteDevice();  // ↳ Der Dienst selbst erteilt keine fachlichen Freigaben.
             if(draft!=old)draftDevice=draft;  // ↳ Den offenen Entwurf weiterhin bearbeitbar lassen.
@@ -132,7 +133,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             _=>"Kleinstes Paket. Keine feste RAM-Grenze im Starter."};  // ↳ Auch hier sind ausreichende Reserven erforderlich.
         Hint(memory+" Plane auch Platz für den Dienst und das Entpacken ein.",158,516,527,Ink,18,25);  // ↳ Bis zu vier Zeilen vor der gesonderten Erklärung zur Freigabe.
         string activeProfile=Device.Enabled?$"Lokale Anfragen erlaubt für {Device.Name} auf Port {Device.Port}.":"Lokale Anfragen sind ausgeschaltet.";  // ↳ Die gültige Geräteeinstellung stammt stets aus dem gespeicherten Profil.
-        Hint(active&&setupRequest==null?activeProfile:$"Nach erfolgreichem Start speichert das Spiel das CPU-Profil mit Port {next.Port} und erlaubt lokale Anfragen. Rechte je Bereich wählst du selbst.",158,625,531,Ink,18,25);  // ↳ Nach Rücknahme keine spätere automatische Freigabe versprechen.
+        Hint(active&&setupRequest==null?activeProfile:$"Startet das Spiel den Dienst, speichert es das CPU-Profil mit Port {next.Port} und erlaubt lokale Anfragen. Läuft schon ein Dienst, bleibt dein Profil erhalten.",158,625,531,Ink,18,25);  // ↳ Vor der Zustimmung beide Fälle verständlich unterscheiden.
         Box(741,251,699,553,Pine,19);  // ↳ Status und Bestätigung neben den Paketdaten.
         T(active?"Lokaler Dienst":pending?"Download bestätigen":"Automatische Einrichtung",773,307,617,25,Milk,false,true);  // ↳ Der erste Klick dient nur der Übersicht.
         T("Für den Download ist eine Internetverbindung nötig.",773,366,631,18,Ochre,false,true);  // ↳ Auch vor dem ersten Klick sichtbar.
