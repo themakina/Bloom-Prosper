@@ -26,6 +26,27 @@ public sealed record BedCare(int Id,string Crop,int Age,decimal Moisture,int Gra
 
 // A quote belongs to one frozen view of one farm. Neither an unconfirmed plan
 // nor a preview path is ever placed in the save. Only ordinary jobs are issued.
+public sealed class WaterArea{  // ↳ Ein noch nicht erteilter Gießauftrag auf der direkt gezogenen Fläche.
+    internal readonly Valley Owner;  // ↳ Ein Entwurf ist niemals auf einen anderen Spielstand übertragbar.
+    internal readonly Cell Start,End;  // ↳ Die ursprüngliche Markierung vor dem Start erneut auflösen.
+    internal readonly WayMap Roads;  // ↳ Nach einer Änderung des Geländes die Wege erneut prüfen lassen.
+    internal readonly int Day;  // ↳ Eine neue Tagesfüllung benötigt eine neue Entscheidung.
+    internal readonly double Time;  // ↳ Die Planung hält die Spielzeit an.
+    public int Target {get;}  // ↳ Im Werkzeug gewählte Zielfeuchte.
+    public decimal? Dose {get;}  // ↳ Liter je Beet, bei null gilt das gewählte Prozentziel.
+    public decimal Supply {get;}  // ↳ Brunnen und Kanne vor der ersten Entnahme.
+    public decimal Keep {get;}  // ↳ Gemerkte Rücklage des Hofes.
+    public decimal Available=>Math.Max(0,Supply-Keep);  // ↳ Nur frei einsetzbare Liter anbieten.
+    public IReadOnlyList<(TaskOrder Job,decimal Litres)> Goals {get;}  // ↳ Alle tatsächlich möglichen Ziele mit ihrer vollen gewählten Gabe.
+    public IReadOnlyList<GardenStop> Stops {get;}  // ↳ Nur die vollständigen Gaben mit realem Weg zum Brunnen.
+    public string Block {get;}  // ↳ Erklärt einen nicht ausführbaren Vorschlag.
+    internal WaterArea(Valley v,Cell start,Cell end,int target,decimal? dose,List<(TaskOrder Job,decimal Litres)> goals,IReadOnlyList<GardenStop>? stops){  // ↳ Keine Reservierung vor dem Bestätigen.
+        Owner=v;Start=start;End=end;Roads=v.Map;Day=v.F.Day;Time=v.F.Minutes;Target=target;Dose=dose;  // ↳ An Standort, Hof und Werkzeugwahl binden.
+        Supply=v.S.Water.Can+v.S.Water.Well;Keep=v.MorningSettings.Keep;Goals=goals.AsReadOnly();Stops=stops??[];  // ↳ Die Auswahl wird nicht im Hof gespeichert.
+        Block=stops==null?"Weg zum Beet oder Brunnen versperrt.":Stops.Count==0?"Keine ganze Gabe möglich.":  // ↳ Die bisherige Rücklage nicht still reduzieren.
+            Stops.Any(s=>s.Missing>0)?"Wasser reicht nicht aus.":Time+Stops.Sum(s=>s.Minutes)>=1440?"Die Runde reicht bis morgen.":"";  // ↳ Keine Folge über den Wechsel der Tagesfüllung versprechen.
+    }  // ↳ Ende des angezeigten Entwurfs.
+}  // ↳ Die gesicherte Auftragsliste bleibt bis zur Freigabe leer.
 public sealed class MorningRound  // ↳ Definiert die Klasse MorningRound
 {  // ↳ Beginn von MorningRound
     internal Valley Owner {get;}  // ↳ Definiert die Eigenschaft Owner vom Typ Valley
@@ -102,6 +123,34 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         return doses;  // ↳ Liefert doses
     }  // ↳ Ende von Distribute
 
+    public WaterArea? PlanWaterArea(Cell start,Cell end,int target,decimal? dose){  // ↳ Bei einer knappen Flächengabe zuerst die vollständigen Ziele zeigen.
+        if(start==end||!start.Inside||!end.Inside||!CanPlanMorning||target is <0 or >100||!Irrigation.ValidDose(dose))return null;  // ↳ Einzelklick und laufende Aufträge bleiben im gewohnten Bedienweg.
+        var sites=AreaSites("water",Math.Min(start.X,end.X),Math.Max(start.X,end.X),Math.Min(start.Z,end.Z),Math.Max(start.Z,end.Z)).ToArray();  // ↳ Die Zugrichtung ist unerheblich.
+        if(sites.Length<2)return null;  // ↳ Ein großes Beet allein ist kein Sammelauftrag.
+        List<TaskOrder> draft=[];List<(TaskOrder Job,decimal Litres)> goals=[];  // ↳ Die regulären Auftragssperren prüfen, ohne Wasser oder Wege zu buchen.
+        foreach(var site in sites){  // ↳ Nasse, leere oder belegte Ziele belasten den Vorrat nicht.
+            if(!StageTask(draft,"water",site.At,"",0,dose==null?target:100,dose).Ok)continue;  // ↳ Bäume behalten ihre eigene Wurzelgabe.
+            var job=draft[^1];goals.Add((job,WaterRequired(job)));  // ↳ Bei gewählten Litern auch die Sättigung des Bodens beachten.
+        }  // ↳ Jedes Ziel genau einmal behandeln.
+        decimal free=Math.Max(0,S.Water.Can+S.Water.Well-MorningSettings.Keep);  // ↳ Die Rücklage gilt für Brunnen und Kanne zusammen.
+        if(goals.Sum(g=>g.Litres)<=free)return null;  // ↳ Bei genügend Wasser direkt weiterarbeiten.
+        draft.Clear();  // ↳ Die vormerkbare Teilmenge neu aufbauen.
+        foreach(var goal in goals.OrderBy(g=>g.Litres)){  // ↳ Kleinere vollständige Gaben zuerst, bei Gleichstand in Flächenreihenfolge.
+            if(goal.Litres>free)break;  // ↳ Kein halb versorgtes letztes Ziel vormerken.
+            draft.Add(goal.Job);free-=goal.Litres;  // ↳ Die Dosis des Gießwerkzeugs unverändert lassen.
+        }  // ↳ Nur vollständig finanzierte Gaben zur Wegeprüfung geben.
+        return new(this,start,end,target,dose,goals,GardenRun.Preview(this,draft));  // ↳ Schritte und Nachfüllungen mit der Gartenroute berechnen.
+    }  // ↳ Ende der Flächenvorschau.
+    public Result StartWaterArea(WaterArea offer){  // ↳ Erst diese Freigabe gibt die Aufträge an die Spielfigur.
+        if(offer.Block!="")return No(offer.Block);  // ↳ Einen gesperrten Vorschlag auch bei direktem Aufruf ablehnen.
+        if(offer.Owner!=this||offer.Roads!=Map||offer.Day!=F.Day||offer.Time!=F.Minutes||  // ↳ Hofwechsel, Zeitfortschritt und veränderte Wege abfangen.
+           PlanWaterArea(offer.Start,offer.End,offer.Target,offer.Dose) is not {} live||live.Block!=""||  // ↳ Vor der Ausführung den realen Bedarf neu ermitteln.
+           live.Supply!=offer.Supply||live.Keep!=offer.Keep||!live.Goals.SequenceEqual(offer.Goals)||  // ↳ Auch nachträglich entfallene oder belegte Ziele erfordern eine neue Auswahl.
+           !live.Stops.Select(s=>(s.Job,s.Draw,s.Applied,s.Minutes)).SequenceEqual(offer.Stops.Select(s=>(s.Job,s.Draw,s.Applied,s.Minutes))))  // ↳ Brunnenstopps und Einzelgaben müssen weiterhin passen.
+            return No("Auswahl geändert. Ziehe die Fläche erneut.");  // ↳ Bei einer Abweichung keine anderen Aufträge ersetzen.
+        SetGardenRoute(live.Stops.Select(s=>s.Job).ToList());  // ↳ Bestehende Ausführung mit Abbruch, Wiederaufnahme und Mengenbuchung verwenden.
+        return Yes($"Gießen · {live.Stops.Count} von {live.Goals.Count} Zielen vorgemerkt.");  // ↳ Die restlichen Ziele bleiben bewusst offen.
+    }  // ↳ Ende der Bestätigung.
     public MorningRound PlanMorning(CareSettings settings,IEnumerable<int>? selection=null,  // ↳ Definiert PlanMorning mit Rückgabetyp MorningRound
         IEnumerable<int>? skip=null){  // ↳ Übernimmt skip vom Typ IEnumerable<int>?
         MorningRound Blocked(string why)=>new(this,settings,[],[],why);  // ↳ Definiert die lokale Funktion Blocked
