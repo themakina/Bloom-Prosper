@@ -1510,12 +1510,20 @@
       "supplement": [
         "Erntevorrat-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "f8bc5b797d357ad7866eecaff10acbb31c9779f3b57a6ed49850cab83fdadcfd",
+      "results": "9917ebadc6b6082736bae40e6041c30303a82a635c7cbf5292a12b4489c03103",
+      "supplement": [
+        "Dorfkarte-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "f8bc5b797d357ad7866eecaff10acbb31c9779f3b57a6ed49850cab83fdadcfd",
-  "results": "9917ebadc6b6082736bae40e6041c30303a82a635c7cbf5292a12b4489c03103",
+  "code": "857858559452d8595f01213bc28d9a9b3f39b8fd23453fd0b100c9ff8c40b688",
+  "results": "dd8e7ca87a25e02dbb113b72069acdffcb4e1b882f5cd8d66d9e77e053225d20",
   "supplement": [
-    "Dorfkarte-Linux.txt"
+    "Spielgefuehl-Linux.txt"
   ]
 }

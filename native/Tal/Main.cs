@@ -388,12 +388,27 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
         int day=V.F.Day;  // ↳ Initialisiert day mit V.F.Day
         bool resting=V.Resting;  // ↳ Initialisiert resting mit V.Resting
         // Ausruhen läuft in festen Spielminuten je Sekunde, unabhängig von der Tageslänge.
+        var beforeWork=V.WorkReceipts;  // ↳ Nur die Abschlüsse dieses Bildes melden.
         V.Advance(dt*(V.Sleeping?SleepPace/Valley.ClockRate:resting?RestPace/Valley.ClockRate:Speed));dirty=true;  // ↳ Rückt die Simulation um dt*(V.Sleeping?SleepPace/Valley… vor
         if(resting&&!V.Resting){  // ↳ Führt den Zweig aus, wenn resting&&!V.Resting
             WakeTime=12;  // ↳ Setzt WakeTime auf 12
             if(Sound)Audio.Morning();  // ↳ Ruft Audio.Morning auf, falls Sound
         }  // ↳ Ende von Bedingung resting&&!V.Resting
-        if(V.Signals!=previousSignal){previousSignal=V.Signals;Tell(V.Message);Report(V.Message,false,0);}  // ↳ Führt den Zweig aus, wenn V.Signals!=previousSignal
+        var completed=V.WorkReceipts;  // ↳ Ein schneller Zeitlauf kann mehrere Handgriffe zusammenfassen.
+        bool signal=V.Signals!=previousSignal;  // ↳ Bestehende Meldungen samt Protokoll unverändert weiterreichen.
+        if(signal||completed!=beforeWork){  // ↳ Auch eine stille Buchung erhält eine sichtbare Bestätigung.
+            string notice=signal?V.Message:"";  // ↳ Keine alte Meldung mit einem neuen Abschluss verknüpfen.
+            if(completed!=beforeWork){  // ↳ Nur bei tatsächlichen Abschlüssen eine Liste anlegen.
+                List<string> labels=[];  // ↳ Jede Art erscheint höchstens einmal pro Bild.
+                if(completed.Fresh!=beforeWork.Fresh)labels.Add("Frisch geerntet");  // ↳ Direkte Abgrenzung zur Saatgewinnung.
+                if(completed.Seed!=beforeWork.Seed)labels.Add("Saat gewonnen");  // ↳ Erst nach Eintrag in die Saatgutbank.
+                if(completed.Sale!=beforeWork.Sale)labels.Add("Verkauft");  // ↳ Erst beim bezahlten Wechsel der Ware.
+                if(notice!="")labels.Add(notice);  // ↳ Originalmeldung und Zahlen bleiben erhalten.
+                notice=string.Join(" · ",labels);  // ↳ Auch bei stummem Spiel und ohne Animation lesbar.
+            }  // ↳ Ende der sichtbaren Bestätigung.
+            previousSignal=V.Signals;Tell(notice);  // ↳ Die übliche Meldungsfläche und Anzeigedauer beibehalten.
+            if(signal)Report(V.Message,false,0);  // ↳ Nur die ursprüngliche Meldung ins Hofbuch übernehmen.
+        }  // ↳ Ende der Meldung dieses Zeitschritts.
         ObserveHof();  // ↳ Ruft ObserveHof auf
         if(!Testing&&(V.F.Day!=day||resting&&!V.Resting))Save(false);  // ↳ Speichert über Save, falls !Testing&&(V.F.Day!=day||resting&&!V…
     }  // ↳ Ende von Simulate

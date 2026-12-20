@@ -148,6 +148,13 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(F.Find(first) is not {} a||F.Find(second) is not {} b||a.Crop==""||a.Ready||b.Ready||a.Crop!=b.Crop||  // ↳ Liefert "Die beiden Beete brauchen dieselbe…, falls F.Find(first) is not {} a||F.Find(second…
             By(first)?.Owner!=0||By(second)?.Owner!=0)return "Die beiden Beete brauchen dieselbe wachsende Kultur.";  // ↳ Verknüpft die Teilausdrücke mit !=
         if(Diary.Trials?.OpenAt(first)!=null||Diary.Trials?.OpenAt(second)!=null)return "Eines der Beete wird schon beobachtet.";  // ↳ Liefert "Eines der Beete wird schon beobachtet.", falls Diary.Trials?.OpenAt(first)!=null||Diary…
+        if(Player.Jobs.Any(j=>j.Tool=="uproot"&&(j.Id==first||j.Id==second)))  // ↳ Ein gestarteter Vergleich würde die bereits geplante Entfernung bei Ankunft verhindern.
+            return "Du möchtest hier Pflanzen entfernen. Schließe den Auftrag zuerst ab oder brich ihn ab.";  // ↳ Andere eigene Pflege ist mit der Beobachtung vereinbar.
+        foreach(int id in new[]{first,second}){  // ↳ Sowohl die Referenz als auch die Variante erhalten Versuchsschutz.
+            if(AssignedWorker(id) is not {} w)continue;  // ↳ Die Belegung anderer Beete spielt keine Rolle.
+            if(w.Body.Work>0&&w.Body.Jobs[0].Id==id)continue;  // ↳ Begonnene Handarbeit wird auch unter Beobachtung regulär beendet.
+            return $"{w.Name} hat noch einen Auftrag an Beet {id}. Warte bis zum Abschluss oder stoppe den Auftrag im Personalfenster.";  // ↳ Sonst würde der Versuch den Auftrag auf dem Weg verwerfen.
+        }  // ↳ Ende der Prüfung beider Beete.
         if(Diary.Trials?.Serial==int.MaxValue)return "Nummernkreis der Versuche erschöpft.";  // ↳ Liefert "Nummernkreis der Versuche erschöpft.", falls Diary.Trials?.Serial==int.MaxValue
         return "";  // ↳ Liefert ""
     }  // ↳ Ende von StudyBlock

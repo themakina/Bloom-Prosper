@@ -141,7 +141,14 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             BeginBlock(new Vector2(-6,111)*HudZoom,HudZoom);FieldLegend();EndBlock();  // ↳ Ruft BeginBlock auf
         }else if(App.Overlay is "water" or "ready"){  // ↳ Ende von Bedingung App.Overlay is "trial" or…
             BeginBlock(Vector2.Zero,HudZoom);  // ↳ Ruft BeginBlock auf
-            Card(18,464,261,64,Pine,12);  // ↳ Ruft Card auf
+            bool signs=App.Tool=="look",water=App.Overlay=="water";  // ↳ Die Zeichenerklärung gilt nur für die schaltbaren Ebenen der Auswahlansicht.
+            Card(18,464,261,signs?94:64,Pine,12);  // ↳ Lässt die bisherigen beiden Messzeilen an ihrem Ort.
+            if(signs){  // ↳ Erklärt jede Form unmittelbar in der Legende.
+                BedIcons(new(!water,false,water,false),water,31,536,Milk);  // ↳ Korb oder Tropfen.
+                T(water?"Trocken":"Erntereif",55,536,86,15,Milk);  // ↳ Die Bedeutung hängt nicht von der Farbe ab.
+                BedIcons(new(false,!water,false,water),water,145,536,Milk);  // ↳ Verzweigung oder Wellen.
+                T(water?"Staunässe":"Kreuzung",169,536,101,15,Milk);  // ↳ Die Kreuzung kann neben dem Erntezeichen stehen.
+            }  // ↳ Ende der Erklärungen zur aktiven Ebene.
             T(App.Overlay=="water"?"Bodenfeuchte   ·   0 bis 100 %":"Wachstum   ·   100 % = reif",31,482,235,17,Milk);  // ↳ Ruft T auf
             T(App.Overlay=="water"?$"Wiese   ·   {S.Water.OpenGround} %"+(F.Weather=="rain"?"   ·   Regen":""):"Für Einzelwerte näher zoomen",31,507,235,15,Sub);  // ↳ Ruft T auf
             EndBlock();  // ↳ Ruft EndBlock auf

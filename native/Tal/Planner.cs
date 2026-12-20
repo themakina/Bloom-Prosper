@@ -23,14 +23,34 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         }  // ↳ Ende von Bedingung opacity>0
         for(int i=0;i<4;i++)if((edges&(1<<i))!=0)DrawLine(p[i],p[(i+1)%4],c,stroke,true);  // ↳ Wiederholt den Schritt, solange i<4
     }  // ↳ Ende von Boundary
-    void Mark(Vector3 point,string title,Color background,Color fore,int width){  // ↳ Definiert die Aktion Mark
+    internal Dictionary<int,BedSigns>? DrawnBedSigns;  // ↳ Nur während der Spielprobe werden sichtbare Beetbeschriftungen nachgewiesen.
+    void Mark(Vector3 point,string title,Color background,Color fore,int width,Tile? bed=null){  // ↳ Bei Bedarf teilen sich Messwert und Beetzeichen denselben Weltpunkt.
         point=View.OnGround(point);  // ↳ Setzt point auf View.OnGround(point)
         if(View.Eye.IsPositionBehind(point))return;  // ↳ Beendet den Aufruf, falls View.Eye.IsPositionBehind(point)
         var p=View.Eye.UnprojectPosition(point);  // ↳ Initialisiert p mit View.Eye.UnprojectPosition(point)
-        if(p.Y<100*HudZoom+30||p.Y>ScreenSize.Y-124*HudZoom-18||p.X<width/2||p.X>ScreenSize.X-width/2)return;  // ↳ Beendet den Aufruf, falls p.Y<100*HudZoom+30||p.Y>ScreenSize…
-        Box(p.X-width/2,p.Y-39,width,30,background,9);  // ↳ Ruft Box auf
+        if(p.Y<100*HudZoom+(bed==null?30:0)||p.Y>ScreenSize.Y-124*HudZoom-18||p.X<width/2||p.X>ScreenSize.X-width/2)return;  // ↳ Schließt Anker hinter der Bedienleiste aus.
+        var anchor=p;  // ↳ Die Verbindungslinie soll stets zum echten Beet zeigen.
+        if(bed!=null){  // ↳ Erst nach dem Sichttest die tatsächlichen Zustände der freiwilligen Ebene ermitteln.
+            bool water=App.Overlay=="water";  // ↳ Die Feuchtekarte trennt Wassermangel und Staunässe, die Reifekarte Ernte und Zucht.
+            var signs=V.Signs(bed);  // ↳ Dieselbe Pflanze und Bodenmessung wie im Inspektor, unabhängig von Wetter und Blattbewegung.
+            int icons=IconWidth(signs,water);  // ↳ Bei reifer Kreuzung bleiben beide Zeichen nebeneinander sichtbar.
+            float scale=Math.Clamp(Math.Max(HudZoom,StylePrefs.Text*.01f),.95f,1.25f);  // ↳ Nimmt Rücksicht auf große Schrift bei gleichbleibendem Platz für den Messwert.
+            float height=39+(icons>0?23*scale:0);  // ↳ Ermittelt den vollständigen Platzbedarf von Zahl und Zeichen.
+            if(p.Y-height<100*HudZoom)p.Y+=height+9;  // ↳ An der Kopfzeile sitzt die Beschriftung unter dem Anker statt darüber.
+            if(icons>0){  // ↳ Ein schlichtes Prozentfeld ohne Befund braucht keine zweite Zeile.
+                float top=p.Y-height;  // ↳ Verwendet dieselbe Höhe für beide Ausrichtungen.
+                if(top<100*HudZoom)return;  // ↳ Am oberen Rand kein halbes Zeichen über die Statusleiste legen.
+                Box(p.X-width/2,top,width,p.Y-24-top,background,9);  // ↳ Ein ruhiger Hintergrund erhält die Konturen auch vor hellem Regen.
+                BeginBlock(new(p.X-icons*scale*.5f,top+12*scale),scale);  // ↳ Verankert die Zeichengruppe mittig in Bildpunkten.
+                BedIcons(signs,water,0,0,Milk);EndBlock();  // ↳ Nutzt die Formen des Inspektors ohne Trefferfläche oder Animation.
+                if(SeedSight!=null)SeedSightTrace(-1,p.X-icons*scale*.5f,top,icons*scale,23*scale);  // ↳ Prüft die Höhe des tatsächlichen Symbolbereichs.
+            }  // ↳ Ende der zusätzlichen Zeichenzeile.
+            if(DrawnBedSigns!=null)DrawnBedSigns[bed.Id]=water?new(false,false,signs.Dry,signs.Soggy):new(signs.Ready,signs.Cross,false,false);  // ↳ Hält nur die auf dieser Ebene dargestellten Zustände der Probe fest.
+        }  // ↳ Ende der freiwilligen Beetbeschriftung.
+        Box(p.X-width/2,p.Y-39,width,30,background,9);  // ↳ Der Messwert bleibt auch bei unauffälligem Beet stehen.
+        if(SeedSight!=null&&(title.Contains('%')||title=="Reif"))SeedSightTrace(0,p.X-width/2,p.Y-39,width,30);  // ↳ Erfasst genau die gezeichnete Beschriftungsfläche.
         T(title,p.X-width/2+5,p.Y-24,width-10,15,fore,true);  // ↳ Ruft T auf
-        DrawLine(p+new Vector2(0,-10),p,background,2);  // ↳ Ruft DrawLine auf
+        DrawLine(anchor+new Vector2(0,p.Y>anchor.Y?10:-10),anchor,background,2);  // ↳ Verbindet das Beet mit der jeweils nahen Kante des Schilds.
     }  // ↳ Ende von Mark
     // Adjacent purchases belong to a single holding. Only draw its outer boundary.
     int FieldEdges(Cell key){  // ↳ Definiert FieldEdges mit Rückgabetyp int
@@ -45,6 +65,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         return edges;  // ↳ Liefert edges
     }  // ↳ Ende von FieldEdges
     void Marks(){  // ↳ Definiert die Aktion Marks
+        DrawnBedSigns?.Clear();  // ↳ Ein Ebenenwechsel darf für die Spielprobe keine alten Einträge vortäuschen.
+        SeedSight?.Clear();  // ↳ Zählt ausschließlich die Zeichen des aktuellen Bildes.
         bool land=App.Panel=="land";  // ↳ Initialisiert land mit App.Panel=="land"
         SeedMarkers();  // ↳ Ruft SeedMarkers auf
         ParcelMarkers(land);  // ↳ Ruft ParcelMarkers mit land auf
@@ -55,10 +77,11 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         PlacementMarkers();  // ↳ Ruft PlacementMarkers auf
         PlanMarks();  // ↳ Ruft PlanMarks auf
         PersonMarkers();  // ↳ Ruft PersonMarkers auf
+        if(App.PointSeedsActive)PointSeedMarks();  // ↳ Zeichnet die auswählbaren Nummern über den Feldbeschriftungen.
     }  // ↳ Ende von Marks
 
     void SeedMarkers(){  // ↳ Definiert die Aktion SeedMarkers
-        if(App.PointSeedsActive){PointSeedMarks();return;}  // ↳ Zeigt ausschließlich die selbst gesetzten Punkte.
+        if(App.PointSeedsActive)return;  // ↳ Die Punktsaat wird erst nach den Messwerten auf das Feld gezeichnet.
         if(PlanningSeed)return;  // ↳ Der Saatplan markiert seine eigene Fläche und bietet keinen Direktauftrag im Hof an.
         if(App.Tool=="sow" && App.Hover is Cell plantCell && V.At(plantCell) is {Grows:true,Owner:0} target && F.Find(target.Id) is {Crop:""} bed){  // ↳ Die Vorschau folgt der berührten Nutzfläche.
             var pattern=Planting.For(Valley.Content.Goods[App.Crop],App.Density).On(bed.SquareMetres);  // ↳ Verwendet dieselbe Fläche wie der Auftrag.
@@ -136,12 +159,16 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                     float ratio=bed.Crop==""?0:(float)bed.Age/Valley.Content.Goods[bed.Crop].Days;  // ↳ Initialisiert ratio mit je nach bed.Crop=="" entweder 0 oder (float)bed…
                 var color=wet?bed.Crop==""?(bed.Soil.Moisture>0?Ice:Milk):V.Game.Wet(bed)?Ice:Coral:bed.Ready?Ochre:Mint;  // ↳ Initialisiert color mit je nach wet entweder bed.Crop==""?(bed… oder bed.Ready?Ochre:M…
                 Outline(b,color,local?.035f:.19f,1.8f);  // ↳ Ruft Outline auf
-                if(View.Distance<33){  // ↳ Führt den Zweig aus, wenn View.Distance<33
+                if(App.PointSeedsActive&&App.PointSeedBed==b.Id)continue;  // ↳ Lässt die Kartenebene bestehen, hält aber das gewählte Beet für die Saatnummern frei.
+                if(View.Distance<33){  // ↳ Zeigt die anderen Werte weiterhin in der Nahansicht.
                     decimal dose=App.Tool=="water"&&b.Owner==0&&!InvalidAmount("water.litres")  // ↳ Initialisiert dose mit je nach App.Tool=="water"&&b… entweder S.Water.Preview… oder 0
                         ?S.Water.Preview(bed,App.IrrigationLitres==null?App.IrrigationGoal:null,App.IrrigationLitres).Given:0;  // ↳ Ergänzt den Wert für dose
                     string caption=wet?V.Game.Moisture(bed)+" %":bed.Ready?"Reif":$"{ratio*100:0} %";  // ↳ Initialisiert caption mit je nach wet entweder V.Game.Moisture… oder bed.Ready?"Reif":…
                     if(dose>0)caption+="  +"+Litres(dose);  // ↳ Ergänzt caption um " +"+Litres(dose), falls dose>0
-                    Mark(WorldView.Locate(b)+Vector3.Up*(b.Raised?Architecture.FieldLift+.75f:.75f),caption,Pine,color,dose>0?101:59);  // ↳ Ruft Mark auf
+                    bool compare=App.Tool=="look"&&App.Overlay is "water" or "ready";  // ↳ Die Werkzeuge behalten ihre bisherigen Angaben zu Menge und Ziel.
+                    var anchor=compare?LivingAir.BloomCentre(b):WorldView.Locate(b);  // ↳ Nutzt bei einer ausgesparten Beetmitte den bewährten Anker der Blüten.
+                    float lift=compare&&b.Kind=="glass"?2.45f:(b.Raised?Architecture.FieldLift:0)+.75f;  // ↳ Hebt die Kartenanzeige über Hochbeet oder Glas.
+                    Mark(anchor+Vector3.Up*lift,caption,Pine,color,dose>0?101:compare?68:59,compare?bed:null);  // ↳ Prozentwerte und Werkzeugvorschau bleiben getrennt von der optionalen Einordnung.
                 }  // ↳ Ende von Bedingung View.Distance<33
             }  // ↳ Ende von Schleife über S.Sites.Where(q=>q.Grows)
         }  // ↳ Ende von Bedingung App.Overlay is "water" or…
@@ -489,6 +516,31 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Button(Left,462,Span,44,"Kreuzung behalten",()=>App.DecideFresh(choice,false),true,size:17);  // ↳ Bricht ohne Entnahme von Saat oder Ware ab.
         RiskButton(Left,516,Span,44,"Kreuzung aufgeben und ernten",()=>App.DecideFresh(choice,true),armed:true,size:16);  // ↳ Abgesetzte Taste verhindert unmittelbares Durchklicken beim Ernten.
     }  // ↳ Ende der Entscheidung am Beet.
+    internal (int Id,BedSigns Signs) InspectorSigns;  // ↳ Der zuletzt gezeichnete Befund gehört genau zur ausgewählten Fläche.
+    static int IconWidth(BedSigns state,bool water)=>20*(water?(state.Dry||state.Soggy?1:0):(state.Ready?1:0)+(state.Cross?1:0));  // ↳ Für jedes sichtbare Zeichen einen eigenen Platz vorsehen.
+    void BedIcons(BedSigns state,bool water,float x,float y,Color color){  // ↳ Feste Linien in derselben Skalierung wie die Schrift, auch bei reduzierter Bewegung.
+        void Stroke(float a,float b,float c,float d)=>DrawLine(new(x+a,y+b),new(x+c,y+d),color,2,true);  // ↳ Die Zeichen werden in Bildschirmkoordinaten gezeichnet.
+        if(water){  // ↳ Bei ungeklärtem Blattbild kein Trockenheitssymbol aus dem Aussehen ableiten.
+            if(state.Soggy){  // ↳ Zwei Wellen zeigen den bestätigten Wasserstau.
+                for(int row=-3;row<=3;row+=6){  // ↳ Die Wellen bleiben auch ohne Farberkennung voneinander getrennt.
+                    Stroke(1,row,5,row-2);Stroke(5,row-2,12,row+2);Stroke(12,row+2,16,row);  // ↳ Zwei seitliche Kämme mit einem Tal.
+                }  // ↳ Ende der Wellen.
+            }else if(state.Dry){  // ↳ Ein Tropfen zeigt aktuellen Wasserbedarf.
+                Stroke(8,-8,3,1);Stroke(8,-8,13,1);  // ↳ Die Spitze weist nach oben.
+                DrawArc(new(x+8,y+1),5,0,Mathf.Pi,12,color,2,true);  // ↳ Den unteren Tropfenrand abrunden.
+            }  // ↳ Ende der Wasserzeichen.
+            return;  // ↳ Auf der Feuchteebene keine Erntesymbole.
+        }  // ↳ Ende der Messanzeige.
+        if(state.Ready){  // ↳ Ein Erntekorb kennzeichnet den möglichen Schnitt.
+            Stroke(1,-2,15,-2);Stroke(1,-2,4,6);Stroke(4,6,12,6);Stroke(12,6,15,-2);  // ↳ Korb mit flachem Boden.
+            DrawArc(new(x+8,y-2),5,Mathf.Pi,Mathf.Tau,12,color,2,true);  // ↳ Bogenhenkel über dem Korbrand.
+            x+=20;  // ↳ Für eine gleichzeitig bestehende Kreuzung weiter nach rechts rücken.
+        }  // ↳ Ende der Erntereife.
+        if(state.Cross){  // ↳ Ein gegabelter Zweig erinnert an beide Eltern der Saat.
+            Stroke(8,7,8,0);Stroke(8,0,3,-5);Stroke(8,0,13,-5);  // ↳ Die beiden Linien laufen in einem Stiel zusammen.
+            DrawCircle(new(x+3,y-5),2.5f,color);DrawCircle(new(x+13,y-5),2.5f,color);  // ↳ Beide Eltern als deutliche Endpunkte zeigen.
+        }  // ↳ Ende des Kreuzungszeichens.
+    }  // ↳ Ende der gemeinsamen Symbolzeichnung.
     void Info(){  // ↳ Definiert die Aktion Info
         var b=App.Target;if(b==null)return;  // ↳ Initialisiert b mit App.Target
         if(App.FreshChoice is {} choice&&choice.Site==b.Id){FreshHarvest(choice);return;}  // ↳ Zeigt am gewählten Beet nur die Folgen der offenen Entscheidung.
@@ -520,14 +572,20 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         else Hint(b.Pavers?"Pflaster verkürzt den Arbeitsweg. Tempo 2,85 m/s.":b.Spec.Benefit,Left,236,Span,Fade);  // ↳ Führt den Alternativzweig aus
         if(b.Grows&&tile!=null){  // ↳ Führt den Zweig aus, wenn b.Grows&&tile!=null
             string status=tile.Crop==""?"Frei für die Aussaat":Bloom.Game.PerennialHerb(tile.Crop)&&tile.Ready? $"Schnittreif · {tile.Definition.Regrow} Nächte bis zur Ernte":tile.Round>0&&!tile.Ready?$"Austrieb · noch {tile.Definition.Days-tile.Age} Wachstumsnächte":tile.Ready?"Erntereif":$"{Flora.Profiles[tile.Crop].Stage(tile)}   ·   {tile.Age} / {tile.Definition.Days} Tage";  // ↳ Initialisiert status mit je nach tile.Crop=="" entweder "Frei für die… oder Bloom.Game…
-            T(status,Left,302,Span,22,Green,false,true);  // ↳ Ruft T auf
+            var signs=V.Signs(tile);InspectorSigns=(tile.Id,signs);  // ↳ Genau den gerade gezeichneten Befund an die Fläche binden.
+            int labels=IconWidth(signs,false),waterLabel=IconWidth(signs,true);  // ↳ Ohne aktive Signale die volle Breite nutzen.
+            if(signs.Cross)status=signs.Ready?"Erntereif · Kreuzung":$"Kreuzung · {tile.Age} / {tile.Definition.Days} Tage";  // ↳ Die Kreuzung bleibt beim Erreichen der Erntereife sichtbar.
+            BedIcons(signs,false,Left,302,TextOn(new(Left,302),Green));  // ↳ Die Zeichen übernehmen den Kontrast der Überschrift.
+            T(status,Left+labels,302,Span-labels,22,Green,false,true);  // ↳ Den Status auch ohne Farbunterscheidung lesbar machen.
             Meter(Left,318,Span,tile.Crop==""?0:(double)tile.Age/Valley.Content.Goods[tile.Crop].Days,Green);  // ↳ Ruft Meter auf
-            T($"Feuchte   {V.Game.Moisture(tile)} %    ·    N {tile.Soil.N}    P {tile.Soil.P}    K {tile.Soil.K}",Left,342,Span,17,Ink);  // ↳ Ruft T auf
+            BedIcons(signs,true,Left,342,TextOn(new(Left,342),Ink));  // ↳ Trockenes Beet und Wurzelstau getrennt darstellen.
+            string moisture=signs.Dry?"Wasserbedarf":signs.Soggy?"Staunässe":"Feuchte";  // ↳ Ohne Befund nur den Messwert nennen.
+            T($"{moisture} {V.Game.Moisture(tile)} % · N {tile.Soil.N}  P {tile.Soil.P}  K {tile.Soil.K}",Left+waterLabel,342,Span-waterLabel,17,Ink);  // ↳ Beim Befund alle drei Nährstoffe erhalten.
             T(tile.Weed?"Unkraut senkt die Qualität":tile.Crop==""?V.Game.Advice(tile,App.Crop,App.Density):"Erwartete Güte   ·   "+Valley.Content.Quality[V.Game.Grade(tile)],Left,377,Span,17,Fade);  // ↳ Ruft T auf
             string source=b.Kind=="glass"?"Unter Glas   ·   kein direkter Regen":F.Weather=="rain"?"Durch Regen bewässert":$"Freiland   ·   Bodenreserve {tile.Soil.Moisture} %";  // ↳ Initialisiert source mit je nach b.Kind=="glass" entweder "Unter Glas ·… oder F.Weather=…
             if(tile.Crop!=""){  // ↳ Führt den Zweig aus, wenn tile.Crop!=""
                 Button(Left+193,217,154,33,"Pflanzenbuch",()=>OpenPlant(Flora.Profiles[tile.Crop].Ref),size:15);  // ↳ Bietet „Pflanzenbuch“ als Aktion an
-                bool pollinated=bredBed&&V.History(tile) is {Sire:>0};  // ↳ Initialisiert pollinated mit bredBed&&V.History(tile) is {Sire:>0}
+                bool pollinated=bredBed&&signs.Cross;  // ↳ Kreuzungsschutz und Hinweis folgen derselben Mutterpflanze.
                 if(tile.Ready&&Valley.SeedCrop(tile.Crop)){  // ↳ Führt den Zweig aus, wenn tile.Ready&&Valley.SeedCrop(tile.Crop)
                     if(tile.Ripening==2){  // ↳ Führt den Zweig aus, wenn tile.Ripening==2
                         // Das Beet verwendet für Sperrgrund, Vorschau und Arbeitsplan denselben Handgriff wie das Menü.

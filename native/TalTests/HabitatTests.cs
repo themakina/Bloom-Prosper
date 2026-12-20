@@ -721,6 +721,72 @@ internal static class HabitatTests  // ↳ Definiert die Klasse HabitatTests
         Console.WriteLine($"OK EINZELPFLANZEN · {lost.Length}/{n} nach Extremdürre abgestorben · Zersetzung, Mindesternte, Inspektion, Pilzpflege und drei defekte Raster geprüft");  // ↳ Gibt $"OK EINZELPFLANZEN · {lost… aus
     }  // ↳ Ende von Individuals
 
+    internal static void ReplayYears(int years){  // ↳ Je Kalender einen durchgehenden Hof mit seiner wiederholt geladenen Kopie vergleichen.
+        if(years is <1 or >120)throw new ArgumentOutOfRangeException(nameof(years));  // ↳ Dieselbe Obergrenze wie beim bisherigen Bewuchslauf.
+        int farms=0,days=0,loads=0;  // ↳ Hoftage je Zweig und tatsächlich geprüfte Saisonwechsel getrennt zählen.
+        foreach(uint seed in new uint[]{263,1,9331})  // ↳ Alle drei Welten in jedem Kalender wiederholen.
+            foreach(int length in new[]{7,14,28}){  // ↳ Die drei regulären Längen der Jahreszeiten abdecken.
+                ReplayMeadow(seed,length,years);  // ↳ Erst nach abgeschlossenem Vergleich das nächste Hofpaar anlegen.
+                farms++;days+=4*length*years;loads+=4*years;  // ↳ Nur vollständig durchlaufene Paare zählen.
+            }  // ↳ Ende der neun Einzelversuche.
+        Console.WriteLine($"OK BEWUCHSVERGLEICH · {farms} Hofpaare · {years} Jahre · {days} Hoftage je Zweig · {loads} saisonale Ladeproben plus {farms} Startkopien · bytegleich");  // ↳ Jeder Abschluss verlangt auch den Vergleich mit dem ununterbrochenen Hof.
+    }  // ↳ Ende der vertieften Bewuchsprobe.
+
+    static void ReplayMeadow(uint seed,int length,int years){  // ↳ Beginn mit einer echten Aussaat und sonst unbewirtschaftetem Boden.
+        var timer=Stopwatch.StartNew();  // ↳ Beide Zweige samt Vergleich, Laden und Speichererfassung messen.
+        var original=Valley.NewFarm(seed);  // ↳ Den ersten Hof im gesamten Versuch nie durch einen Ladestand ersetzen.
+        original.Game.SetLength(length);  // ↳ Nur am ersten Morgen wechseln, damit kein Kalendertag verschoben wird.
+        original.SetNature(HabitatSettings.Active);  // ↳ Alle sieben Naturregeln auf Stufe zwei stellen.
+        Cell bed=new(0,0),cut=new(3,3),wild=new(6,6);  // ↳ Den Beetstandort, einen Mähpunkt und eine ungemähte Vergleichszelle festhalten.
+        Work(original,original.Order("hoe",bed));  // ↳ Ein normales Beet auf der eigenen Wiese anlegen.
+        Work(original,original.Order("sow",bed,"radish"));  // ↳ Eine Portion aus dem Startbestand verwenden und die Kultur stehen lassen.
+        original.FlushNotes();  // ↳ Wie beim Speichern im Spiel vorgemerkte Hinweise übernehmen.
+        var start=ValleyStore.Encode(original);  // ↳ Beide Zweige aus exakt demselben Zustand gewinnen.
+        var copy=ValleyStore.Decode(start);  // ↳ Die erste Ladung getrennt von den saisonalen Ladeproben erfassen.
+        string label=$"Welt {seed} · Saison {length} Tage";  // ↳ Jeder Fehler lässt sich einer Welt und Kalenderlänge zuordnen.
+        Check(original.F.Day==1&&original.MeadowAllowed(cut)&&original.MeadowAllowed(wild)&&start.SequenceEqual(ValleyStore.Encode(copy)),label+" · Start");  // ↳ Freie Messflächen und bytegleichen Start verlangen.
+        int peak=start.Length,cuts=0;  // ↳ Größten beobachteten kodierten Stand und tatsächliche Mahden erfassen.
+        long heap=GC.GetTotalMemory(true);  // ↳ Verwalteten Speicher des gesamten Prüfprozesses mit beiden Höfen festhalten.
+        void Day(Valley v,bool mow){  // ↳ Beide Zweige erhalten unabhängig voneinander dieselben Aufträge.
+            if(mow){  // ↳ Einmal jährlich am ersten Herbstmorgen einen Quadratmeter mähen.
+                var spared=v.FloraAt(wild);  // ↳ Die Vergleichszelle gehört nicht zur Auswahl.
+                Work(v,v.MowBrush([cut]));  // ↳ Regulären Weg, Arbeit und Schnittgut im Spielkern ausführen.
+                Check(v.FloraAt(cut) is {Height:23,Flowers:9,Shrubs:0}&&v.FloraAt(wild)==spared,$"{label} · Mahd Tag {v.F.Day}");  // ↳ Das Ergebnis direkt vor dem nächtlichen Nachwachsen prüfen.
+            }  // ↳ Die übrige Wiese bleibt ohne Mahd.
+            Accept(v.Finish());  // ↳ Wetter, Boden, Bewuchs und übrige Tagesfolgen regulär fortschreiben.
+        }  // ↳ Tagesabschluss auf beiden Höfen.
+        for(int season=1;season<=4*years;season++){  // ↳ Nach jedem Frühling, Sommer, Herbst und Winter den vollständigen Zustand prüfen.
+            for(int i=0;i<length;i++){  // ↳ Keine Nacht überspringen.
+                bool mow=i==0&&season%4==3;  // ↳ Aus dem Versuchsplan entscheiden, unabhängig vom jeweiligen Ladestand.
+                Day(original,mow);Day(copy,mow);  // ↳ Durchlauf und wiederhergestellte Kopie nacheinander fortsetzen.
+                if(mow)cuts++;  // ↳ Eine erfolgreiche Mahd je Hofpaar und Jahr zählen.
+            }  // ↳ Die Messung erfolgt am ersten Morgen der nächsten Jahreszeit.
+            int elapsed=season*length;  // ↳ Abgeschlossene Tage zählen, nicht den gerade angebrochenen Tag.
+            string at=$"{label} · nach {elapsed} Tagen";  // ↳ Den ersten abweichenden Kontrollpunkt eingrenzen.
+            original.FlushNotes();copy.FlushNotes();  // ↳ Dieselben Hinweise in beiden Zweigen vor der Aufnahme festschreiben.
+            var expected=ValleyStore.Encode(original);  // ↳ Die Referenz nur lesen, nie wiederherstellen.
+            var before=ValleyStore.Encode(copy);  // ↳ Die Folge der vorigen Ladung bis zum heutigen Kontrollpunkt prüfen.
+            Check(expected.SequenceEqual(before),at+" · Verlauf seit letzter Ladung");  // ↳ Auch Wege, Geld, Bestände und Wetter müssen gleich geblieben sein.
+            copy=ValleyStore.Decode(before);  // ↳ Ausschließlich mit dieser neuen Kopie weiterspielen.
+            var after=ValleyStore.Encode(copy);  // ↳ Kodierte Größe und Inhalt nach dem Laden erneut bestimmen.
+            Check(before.SequenceEqual(after),at+" · Rückspeicherung");  // ↳ Keine Normalisierung oder ausgelassenen Felder erlauben.
+            peak=Math.Max(peak,before.Length);  // ↳ Auch Zwischenstände außerhalb der ausführlichen Messzeilen einbeziehen.
+            var book=copy.Diary.Nature!;  // ↳ Die aktive Landschaft muss zur geladenen Spielwelt gehören.
+            Check(copy.F.Day==elapsed+1&&copy.F.Date==1&&copy.F.Year==1+season/4&&book.Seasons==season,at+" · Kalender");  // ↳ Saisonwechsel unabhängig von den beiden Spielständen nachrechnen.
+            Check(book.Beds.Count==1&&book.Beds.Values.Single().Days.Count==Math.Min(12,elapsed),at+" · Pflanzenchronik");  // ↳ Die tatsächliche Beobachtungsreihe darf weder fehlen noch unbegrenzt wachsen.
+            var land=book.Land!;  // ↳ Acht gespeicherte Rasterebenen statt gerenderter Pflanzen auswerten.
+            int shrubs=land.Wood.Count(x=>x>18);  // ↳ Dieselbe Vergleichsschwelle wie bei der bisherigen Langzeitprobe verwenden.
+            Check(!land.Wood.Where((value,index)=>value>0&&Valley.Plot(Cell.At(index))!=default).Any()&&copy.FloraAt(bed).Shrubs==0&&copy.FloraAt(wild).Height>=168,at+" · Bewuchs");  // ↳ Die Startparzelle begrenzt die Sukzession, das belegte Beet bleibt frei von Gehölzen.
+            if(season<=4||season%40==0||season==4*years){  // ↳ Erstes Jahr, volle Jahrzehnte und Schlussstand ausführlich dokumentieren.
+                int Sum(byte[] layer)=>layer.Sum(x=>(int)x);  // ↳ Die Rasterwerte als Summen ohne erfundene Flächen- oder Gewichtseinheit melden.
+                Console.WriteLine($"BEWUCHS · {at} · Mahden {cuts} · Gehölzzellen über 18 {shrubs} · Höhe gemäht/ungemäht {copy.FloraAt(cut).Height}/{copy.FloraAt(wild).Height}"+  // ↳ Beide Messzellen und den Bestand der ganzen Karte unterscheiden.
+                    $" · Rastersummen Gras {Sum(land.Grass)} Blüten {Sum(land.Flowers)} Gehölz {Sum(land.Wood)} Streu {Sum(land.Litter)} Humus {Sum(land.Humus)} Verdichtung {Sum(land.Compaction)} Spuren {Sum(land.Tracks)} Moos {Sum(land.Moss)}"+  // ↳ Streu umfasst auch Schnittgut und ist kein eigener Totholzwert.
+                    $" · Stand Start/vor/nach/max {start.Length}/{before.Length}/{after.Length}/{peak} B · verwalteter Prozessspeicher Start/jetzt {heap}/{GC.GetTotalMemory(true)} B · {timer.ElapsedMilliseconds} ms");  // ↳ Speicher nach Bereinigung als Momentaufnahme ausgeben.
+            }  // ↳ Die vollständigen Vergleiche laufen auch ohne Ausgabetext.
+            if(season==4*years)Check(cuts==years&&(years<20||shrubs>0),at+" · Mahd und Ansiedlung");  // ↳ Ab der bisherigen Referenzdauer auch tatsächliche Gehölzansiedlung verlangen.
+        }  // ↳ Ende der saisonalen Kontrollen.
+    }  // ↳ Das nächste Kalenderpaar erhält zwei eigene Zustände.
+
     internal static void Years(int years)  // ↳ Definiert die Aktion Years
     {  // ↳ Beginn von Years
         Check(years is >=1 and <=120,"Jahre");  // ↳ Prüft „Jahre“

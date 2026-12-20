@@ -68,19 +68,36 @@ for(var folder=new DirectoryInfo(target);folder!=null;folder=folder.Parent)  // 
         Console.WriteLine($"Der Zielordner liegt im Repository {folder.FullName}. Bitte einen Ordner außerhalb wählen.");  // ↳ Gibt $"Der Zielordner liegt im… aus
         return 2;  // ↳ Liefert 2
     }  // ↳ Ende von Bedingung Directory.Exists(Path.Combine…
-Directory.CreateDirectory(target);  // ↳ Ruft Directory.CreateDirectory mit target auf
+Directory.CreateDirectory(target);  // ↳ Nur der externe WAV-Export legt Dateien an.
+const string sheet="Hörliste.tsv";  // ↳ Relative Dateinamen halten die Liste mit ihren Hörbeispielen verschiebbar.
+int versions=Has("--alle")?2:1;  // ↳ Standardmäßig eine Fassung je Stück, auf Wunsch beide Besetzungen.
+var pending=Songbook.All.SelectMany(piece=>Enumerable.Range(1,versions).Select(n=>$"musik-{piece.Key}-{n}.wav"))  // ↳ Ermittelt die Musikdateien aus dem aktuellen Bestand.
+    .Concat(Foley.Keys.Select(key=>"klang-"+key+".wav")).ToHashSet(StringComparer.OrdinalIgnoreCase);  // ↳ Ein Ziel darf auch unter Windows nur einmal vorkommen.
+if(pending.Count!=Songbook.All.Count*versions+Foley.Keys.Count())throw new InvalidDataException("Doppelte Klangdatei im Katalog.");  // ↳ Verhindert unbemerkte Namenskollisionen.
+foreach(string filename in pending.Prepend(sheet)){  // ↳ Vor der ersten Berechnung die Liste und sämtliche zugehörigen Aufnahmen schützen.
+    var output=Path.Combine(target,filename);  // ↳ Fremde WAV-Dateien werden weder gezählt noch verändert.
+    if(!File.Exists(output)&&!Directory.Exists(output))continue;  // ↳ Ein unbenutzter Name ist für diesen Lauf verfügbar.
+    Console.Error.WriteLine($"{filename} ist bereits vorhanden. Bitte einen neuen Zielordner wählen. Die bisherigen Dateien bleiben erhalten.");  // ↳ Keine alten Vermerke mit neuen Hörbeispielen vermischen.
+    return 2;  // ↳ Bei einem belegten Ziel vor dem Export abbrechen.
+}  // ↳ Ende der Prüfung des Zielordners.
+List<string> rows=[];  // ↳ Nur für erfolgreich geschriebene Dateien entsteht eine ausfüllbare Zeile.
+FileStream CreateSample(string filename)=>new(Path.Combine(target,filename),FileMode.CreateNew,FileAccess.Write,FileShare.None);  // ↳ Auch bei gleichzeitigem Export kann keine vorhandene Datei überschrieben werden.
 
-void Save(string name,ReadOnlySpan<byte> pcm,int rate,int channels)  // ↳ Definiert die lokale Funktion Save
+void Save(string name,ReadOnlySpan<byte> pcm,int rate,int channels,string kind,string title,string version="")  // ↳ Der Export kennt Art, Bezeichnung und gegebenenfalls Besetzung jeder Probe.
 {  // ↳ Beginn von Save
-    using var file=new BinaryWriter(File.Create(Path.Combine(target,name+".wav")));  // ↳ Initialisiert file mit ein neues Objekt vom Typ BinaryWriter
+    string filename=name+".wav";  // ↳ Derselbe Dateiname steht auf dem Datenträger und in der Hörliste.
+    if(!pending.Remove(filename))throw new InvalidDataException("Unerwartetes oder doppeltes Hörbeispiel · "+filename);  // ↳ Jede Katalogposition einmal belegen.
+    using var file=new BinaryWriter(CreateSample(filename));  // ↳ Schreibt die bestehende WAV-Kodierung unter einem neuen Namen.
     file.Write("RIFF"u8);file.Write(36+pcm.Length);file.Write("WAVEfmt "u8);file.Write(16);file.Write((short)1);file.Write((short)channels);  // ↳ Gibt "RIFF"u8 aus
     file.Write(rate);file.Write(rate*channels*2);file.Write((short)(channels*2));file.Write((short)16);file.Write("data"u8);file.Write(pcm.Length);  // ↳ Gibt rate aus
-    file.Write(pcm);  // ↳ Gibt pcm aus
+    file.Write(pcm);  // ↳ Die Probe behält die Abtastrate und Kanalzahl der Klangerzeugung.
+    long duration=(pcm.Length*1000L+rate*channels)/(2L*rate*channels);  // ↳ Dauer der geschriebenen 16-Bit-Abtastwerte auf Millisekunden runden.
+    rows.Add(string.Join('\t',filename,kind,title,version,duration.ToString(System.Globalization.CultureInfo.InvariantCulture),"","","","",""));  // ↳ Beide Hörurteile, Zeitstelle, Beobachtung und Datum bleiben leer.
 }  // ↳ Ende von Save
 
 Console.WriteLine($"Musik · {Songbook.Rate} Hz, Stereo, 16 Bit · Zielpegel {Songbook.Loudness:0} dB");  // ↳ Gibt $"Musik · {Songbook.Rate} Hz,… aus
 foreach(var piece in Songbook.All)  // ↳ Verarbeitet jedes piece aus Songbook.All
-    for(uint variation=0;variation<(Has("--alle")?2u:1u);variation++){  // ↳ Wiederholt den Schritt, solange variation<(Has("--alle")?2u:1u)
+    for(uint variation=0;variation<(uint)versions;variation++){  // ↳ Vorprüfung und Erzeugung verwenden dieselbe Anzahl der Besetzungen.
         var watch=Stopwatch.StartNew();  // ↳ Initialisiert watch mit Stopwatch.StartNew()
         byte[] pcm=Songbook.Pcm(piece,variation);  // ↳ Initialisiert pcm mit Songbook.Pcm(piece,variation)
         watch.Stop();  // ↳ Ruft watch.Stop auf
@@ -92,7 +109,7 @@ foreach(var piece in Songbook.All)  // ↳ Verarbeitet jedes piece aus Songbook.
         }  // ↳ Ende von Zählschleife
         var level=Synth.Measure(left,right);  // ↳ Initialisiert level mit Synth.Measure(left,right)
         string name=$"musik-{piece.Key}-{variation+1}";  // ↳ Initialisiert name mit $"musik-{piece.Key}-{variation+1}"
-        Save(name,pcm,Songbook.Rate,2);  // ↳ Speichert über Save
+        Save(name,pcm,Songbook.Rate,2,"Musik",piece.Title,$"{variation+1}");  // ↳ Je Besetzung ist ein eigener Hörvermerk möglich.
         Console.WriteLine($"  {name,-24} {"„"+piece.Title+"“",-18} {seasons[piece.Season],-8} {(piece.Calm?"Abend, Regen, Nebel, Schnee":"Tag"),-27} "+  // ↳ Gibt $" {name,-24} {"„"+piece.Title… aus
             $"{frames/(double)Songbook.Rate,6:0.0} s  Mittel {Decibel(level.Rms),6:0.0} dB  Spitze {Decibel(level.Peak),5:0.0} dB  Balance {level.Balance,6:+0.000;-0.000}  berechnet in {watch.Elapsed.TotalSeconds:0.0} s");  // ↳ Ergänzt die Argumente von Console.WriteLine
     }  // ↳ Ende von Zählschleife
@@ -112,10 +129,16 @@ foreach(string key in Foley.Keys){  // ↳ Verarbeitet jedes key aus Foley.Keys
         if(clip.Right!=null)BinaryPrimitives.WriteInt16LittleEndian(pcm.AsSpan(i*channels*2+2),(short)(clip.Right[i]*32767));  // ↳ Ruft BinaryPrimitives.WriteInt16LittleEndian auf, falls clip.Right!=null
         sum+=clip.Left[i]*clip.Left[i];peak=Math.Max(peak,Math.Abs(clip.Left[i]));  // ↳ Ergänzt sum um clip.Left[i]*clip.Left[i]
     }  // ↳ Ende von Zählschleife
-    Save("klang-"+key,pcm,Foley.Rate,channels);  // ↳ Speichert über Save
-    string kind=clip.Loop?"Schleife":Array.IndexOf(Foley.Calls,key)>=0?"Ruf":"Einzelklang";  // ↳ Initialisiert kind mit je nach clip.Loop entweder "Schleife" oder Array.IndexOf…
+
+    string kind=clip.Loop?"Schleife":Array.IndexOf(Foley.Calls,key)>=0?"Ruf":"Einzelklang";  // ↳ Die Liste unterscheidet Dauerschleifen, Tierrufe und einzelne Geräusche.
+    Save("klang-"+key,pcm,Foley.Rate,channels,kind,key);  // ↳ Die Kennung entspricht dem tatsächlich erzeugten Klang.
     Console.WriteLine($"  {"klang-"+key,-18} {kind,-11} {(channels==2?"Stereo":"Mono"),-6} {clip.Seconds,5:0.00} s  Mittel {Decibel(Math.Sqrt(sum/clip.Left.Length)),6:0.0} dB  Spitze {Decibel(peak),5:0.0} dB");  // ↳ Gibt $" {"klang-"+key,-18} {kind,-11}… aus
 }  // ↳ Ende von Schleife über Foley.Keys
 Console.WriteLine($"  Alle Klänge berechnet in {making:0.00} s. Das Spiel erzeugt sie einmal beim Start.");  // ↳ Gibt $" Alle Klänge berechnet in… aus
-Console.WriteLine($"{Directory.GetFiles(target,"*.wav").Length} Dateien in {target}");  // ↳ Gibt $"{Directory.GetFiles(target,"*… aus
+if(pending.Count!=0)throw new InvalidDataException("Hörbeispiele fehlen · "+string.Join(", ",pending));  // ↳ Erst einen vollständigen Export mit einer Liste abschließen.
+using(var list=new StreamWriter(CreateSample(sheet),new System.Text.UTF8Encoding(true))){  // ↳ Die UTF-8-Kennung hilft Tabellenprogrammen unter Windows bei Umlauten.
+    list.WriteLine("Datei\tArt\tStück oder Klangkennung\tFassung\tDauer (ms)\tLautsprecher\tKopfhörer\tZeitstelle\tBeobachtung\tPrüfdatum");  // ↳ Beide Ausgabegeräte sind getrennt zu beurteilen.
+    foreach(string row in rows)list.WriteLine(row);  // ↳ Die Reihenfolge entspricht den Messwerten auf der Konsole.
+}  // ↳ Vor der Abschlussmeldung die Hörliste vollständig schließen.
+Console.WriteLine($"{rows.Count} WAV-Dateien und {sheet} in {target}. Bitte Lautsprecher und Kopfhörer einzeln prüfen. Die persönliche Hörprobe steht aus.");  // ↳ Die Tonerzeugung ist keine persönliche Abnahme.
 return 0;  // ↳ Liefert 0

@@ -99,6 +99,7 @@ public static class HaulTests  // ↳ Definiert die Klasse HaulTests
         foreach (string phase in new[] { "load", "sell" })  // ↳ Verarbeitet jedes phase aus new[] { "load", "sell" }
         {  // ↳ Beginn von Schleife über new[] { "load", "sell" }
             Until(v, () => Moving(Seller(), phase), phase);  // ↳ Ruft Until auf
+            Check(v.WorkReceipts.Sale==0,phase+" · unterwegs noch keine Verkaufsbestätigung");  // ↳ Abholung und Verkauf sind getrennte Schritte.
             v = Reload(v);  // ↳ Setzt v auf Reload(v)
             Check(Moving(Seller(), phase) && v.Reserved == 1 && v.F.Money == cash &&  // ↳ Prüft Moving(Seller(), phase) && v…
                   v.S.People[offer.Buyer].Wallet == wallet && v.Stock == 1 && !v.Finish().Ok,  // ↳ Verknüpft die Teilausdrücke mit ==
@@ -110,6 +111,7 @@ public static class HaulTests  // ↳ Definiert die Klasse HaulTests
             stop.Cancel(staff);  // ↳ Ruft stop.Cancel mit staff auf
             stop = Reload(stop);  // ↳ Setzt stop auf Reload(stop)
             Drain(stop);  // ↳ Ruft Drain mit stop auf
+            Check(stop.WorkReceipts.Sale==0,"Kein Verkauf beim Abbruch");  // ↳ Der Rückweg darf keine Übergabebestätigung auslösen.
             Check(stop.F.Money == cash && stop.F.Stats["sold"] == 0 &&  // ↳ Prüft stop.F.Money == cash && stop.F…
                   stop.S.People[offer.Buyer].Wallet == wallet && stop.S.People[offer.Buyer].Visits == 0 &&  // ↳ Verknüpft die Teilausdrücke mit ==
                   stop.Reserved == 0 && !stop.Selling && stop.S.Trips == 0 &&  // ↳ Verknüpft die Teilausdrücke mit ==
@@ -118,10 +120,12 @@ public static class HaulTests  // ↳ Definiert die Klasse HaulTests
                   phase + " · Abbruch hat bezahlt, Ware verloren oder Schicht verbraucht");  // ↳ Übergibt phase + " · Abbruch hat bezahlt, Ware…
         }  // ↳ Ende von Schleife über new[] { "load", "sell" }
         Drain(v);  // ↳ Ruft Drain mit v auf
+        Check(v.WorkReceipts==(0,0,1),"Genau eine Verkaufsbestätigung bei Zahlung");  // ↳ Gilt für eigene Übergabe und Aushilfe.
         double lag = (v.F.Played - begin) * Valley.ClockRate - offer.Minutes;  // ↳ Initialisiert lag mit (v.F.Played - begin) * Valley.ClockRate -…
         Check(Math.Abs(Seller().Metres - travelled - viaHome) < 1e-6 &&  // ↳ Prüft Math.Abs(Seller().Metres -…
               lag >= -.11 && lag <= .31, $"Laufstrecke oder Übergabezeit · Differenz {lag:F3} min");  // ↳ Verknüpft die Teilausdrücke mit >=
         v = Reload(v); v.Advance(10);  // ↳ Setzt v auf Reload(v)
+        Check(v.WorkReceipts==(0,0,0),"Kein Verkaufshinweis nach dem Laden");  // ↳ Ein alter Erlös erscheint nicht noch einmal.
         Check(v.F.Money == cash + offer.Price && v.S.People[offer.Buyer].Wallet == wallet - offer.Price &&  // ↳ Prüft „Übergabe nicht genau einmal gebucht“
               v.S.People[offer.Buyer].Visits == 1 && v.F.Stats["sold"] == 1 &&  // ↳ Verknüpft die Teilausdrücke mit ==
               v.Stock == 0 && v.S.Lots.Count == 0 && v.Reserved == 0 && v.S.Trips == (staff ? 1 : 0),  // ↳ Verknüpft die Teilausdrücke mit ==

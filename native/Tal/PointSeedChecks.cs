@@ -1,6 +1,12 @@
 using Godot;  // ↳ Verwendet die echte Kamera, Eingabe und Pflanzengrafik.
 namespace Tal;  // ↳ Prüft den Spielweg im nativen Client.
 
+public partial class Hud  // ↳ Beobachtet nur in der Probe die tatsächlich gezeichneten Zahlen und Zeichen.
+{  // ↳ Die Probe nimmt keine Bildschirmbilder auf.
+    internal List<(int Number,Rect2 Area)>? SeedSight;  // ↳ Positive Werte bezeichnen Saatnummern, null den Messwert und minus eins ein Beetzeichen.
+    internal float HeaderEdge=>100*HudZoom;  // ↳ Misst gegen die Kopfzeile in der gewählten Oberflächengröße.
+    void SeedSightTrace(int number,float x,float y,float w,float h)=>SeedSight?.Add((number,new(x,y,w,h)));  // ↳ Zeichnet die Reihenfolge nur für die Dauer einer Spielprobe auf.
+}  // ↳ Ende der Messhilfe.
 public partial class Main  // ↳ Nutzt die vorhandene Prüffolge für gezeichnete Beete.
 {  // ↳ Beginn des Prüfbereichs
     IEnumerable<int> PointSeedChecks(byte[] empty){  // ↳ Wählt drei freie Wurzelorte auf dem soeben gezeichneten S.
@@ -72,10 +78,62 @@ public partial class Main  // ↳ Nutzt die vorhandene Prüffolge für gezeichne
         Hit("Punkte säen");Drain();yield return 0;  // ↳ Führt erst nach Bestätigung die gezeigte Auswahl aus.
         Must(V.PlantPlaces(V.F.Find(bed.Id)!).SequenceEqual(layout.Select(p=>p.Metres))&&V.F.Seeds["radish"]==seeds-1,"Gezeigte Verteilung entspricht der Aussaat");  // ↳ Verhindert einen Rückfall auf die Standardreihe.
         GD.Print("OK SAATVERTEILUNG · Anzahl im freien S, neue Vorschau nach Änderung, Einzelwahl und bestätigte Pflanzenorte");  // ↳ Meldet den zweiten Weg zur freien Aussaat.
+        foreach(var f in SeedSightChecks())yield return f;  // ↳ Prüft die Korrektur trotz gewählter Kartenebene und Kamerafahrt.
         foreach(var f in MixedSeedChecks())yield return f;  // ↳ Prüft die automatische Zuordnung zweier Arten auf einem eigenen Hof.
         LoadWorld(ValleyStore.Decode(empty));yield return 0;  // ↳ Überlässt der bisherigen Reihenprobe dasselbe leere Beet.
     }  // ↳ Ende von PointSeedChecks
 
+    IEnumerable<int> SeedSightChecks(){  // ↳ Schaltet die Reifekarte ein und setzt einen Saatpunkt genau im Bereich der bisherigen Prozentanzeige.
+        LoadWorld(Valley.Create(263));yield return 0;  // ↳ Trennt die Prüfung von der laufenden Aussaat des anderen Beispiels.
+        Must(V.PrepareBeds([new(0,0),new(400,0),new(400,400),new(0,400)],PlotStyle.InkBed).Ok,"Beet für Saatnummern");Drain();  // ↳ Verwendet eine einzige zusammenhängende Fläche ohne Nachbarbeete.
+        var bed=V.S.Sites.Single(b=>b.Kind=="bed");var centre=WorldView.Locate(bed);  // ↳ Führt auch die Kamera auf den echten Beetmittelpunkt.
+        int font=Desk.Text;bool still=Desk.Still,contrast=Desk.Contrast;  // ↳ Bewahrt die Einstellungen für die übrigen Prüfungen.
+        Desk.Text=120;Desk.Still=true;Desk.Contrast=true;  // ↳ Prüft die ruhige kontrastreiche Darstellung mit größerer Schrift.
+        var marks=Ui.SeedSight=new();  // ↳ Erfasst die tatsächliche Zeichenfolge für genau ein Beet.
+        try{  // ↳ Gibt die Messhilfe auch nach einem fehlerhaften Klick wieder frei.
+            World.Focus(centre,12);World.Pitch=1.23f;World.Yaw=0;World.Camera(V,0,true);yield return 0;  // ↳ Stellt eine steile, auf das Beet gerichtete Ausgangsansicht her.
+            Hit("Karte");yield return 0;Hit("Reife");yield return 0;yield return 0;  // ↳ Die Ebene soll den gesamten Entwurf über erhalten bleiben.
+            Must(Overlay=="ready"&&marks.Any(m=>m.Number==0),"Prozentanzeige auf leerem Beet");  // ↳ Belegt die ursprüngliche Beschriftung vor dem Werkzeugwechsel.
+            var aim=marks.Single(m=>m.Number==0).Area.GetCenter();  // ↳ Verwendet das gezeichnete Feld statt eines angenommenen Bildschirmpunkts.
+            Hit("Saatgut");yield return 0;Hit("Radieschen");yield return 0;Hit("Punktsaat");yield return 0;  // ↳ Öffnet den regulären Punktentwurf.
+            var before=ValleyStore.Encode(V);  // ↳ Ein bloßer Kameraschwenk darf weder Saat noch Zeit kosten.
+            IEnumerable<int> Click(Vector2 p,bool remove=false){  // ↳ Löst einen richtigen Druck und das Loslassen über Godot aus.
+                Must(GetViewport().GetVisibleRect().HasPoint(p)&&!Ui.Covered(p),"Freie Position für Saatnummer "+p);  // ↳ Schließt Klicks auf Bedienelemente aus.
+                BrushEvent(p,true,remove);yield return 0;BrushEvent(p,false,remove);yield return 0;yield return 0;  // ↳ Nur der korrigierende Klick hält die Umschalttaste.
+            }  // ↳ Ende der einzelnen Zeigereingabe.
+            foreach(var f in Click(aim))yield return f;  // ↳ Legt die erste Nummer in die Mitte der früheren Beschriftung.
+            Must(SeedPoints.Count==1&&marks.Any(m=>m.Number==1&&m.Area.HasPoint(aim)),"Erste Saatnummer am Klick");  // ↳ Der angezeigte Standort muss tatsächlich getroffen sein.
+            var first=SeedPoints[0];var old=SeedScreen(bed,first)!.Value;  // ↳ Sichert Weltlage und alte Projektion getrennt.
+            bool covered=marks.SkipWhile(m=>m.Number!=1).Any(m=>m.Number==0&&m.Area.HasPoint(old));  // ↳ Prüft, ob die später gezeichnete Prozentfläche die sichtbare Nummer verdeckt.
+            void Wheel(bool turn){  // ↳ Leitet die reale Zoom- und Drehgeste an die Kamerasteuerung weiter.
+                using var wheel=new InputEventMouseButton{Position=GetViewport().GetVisibleRect().GetCenter(),ButtonIndex=MouseButton.WheelUp,Factor=1,Pressed=true,ShiftPressed=turn};  // ↳ Dreht nur mit Umschalttaste.
+                QaInput=true;try{_Input(wheel);}finally{QaInput=false;}  // ↳ Öffnet den Eingabeweg ausschließlich für dieses Ereignis.
+            }  // ↳ Ende der Kamerageste.
+            Wheel(false);yield return 0;Wheel(true);yield return 0;yield return 0;  // ↳ Ändert Zoom und Blickrichtung erst nach der ersten Wahl.
+            Must(World.Distance<12&&World.Yaw!=0&&SeedScreen(bed,first)!.Value.DistanceTo(old)>1,"Saatpunkt nach Kameradrehung und Zoom");  // ↳ Verhindert eine rein rechnerische Prüfung ohne sichtbaren Ortswechsel.
+            foreach(var p in new[]{new Vector3(1,0,2.8f),new Vector3(3,0,2.8f)}){  // ↳ Setzt zwei weitere Punkte im neuen Blickwinkel.
+                foreach(var f in Click(World.Eye.UnprojectPosition(World.OnGround(p))))yield return f;  // ↳ Die Eingabe trifft die tatsächliche Erdoberfläche.
+            }  // ↳ Ende der weiteren Punkte.
+            Must(SeedPoints.Count==3&&SeedPoints[0]==first&&marks.Count(m=>m.Number>0)==3,"Drei Nummern nach Kamerafahrt");  // ↳ Auch die ursprüngliche Position ist noch vorhanden.
+            var keep=SeedPoints.Skip(1).ToArray();var now=SeedScreen(bed,first)!.Value;  // ↳ Nimmt die neue Projektion als tatsächliches Korrekturziel.
+            Must(marks.Single(m=>m.Number==1).Area.HasPoint(now),"Erste Nummer am neuen Bildschirmort");  // ↳ Weder Klick noch Zeichnung dürfen die alte Kamera verwenden.
+            foreach(var f in Click(now,true))yield return f;  // ↳ Entfernt den ersten statt des zuletzt gesetzten Punkts.
+            Must(SeedPoints.SequenceEqual(keep)&&Overlay=="ready"&&!V.Busy&&before.SequenceEqual(ValleyStore.Encode(V)),"Umschalt-Klick ohne Buchung");  // ↳ Beide übrigen Pflanzen behalten ihre Weltorte.
+            Must(!covered&&!marks.Any(m=>m.Number==0),"Prozentanzeige überdeckt den aktiven Saatentwurf");  // ↳ Die Gegenprobe scheitert erst nach dem vollständigen Bedienweg.
+            Hit("Punkte säen");Drain();yield return 0;Open("");yield return 0;  // ↳ Erst die bewusste Freigabe legt die Kultur für die Randprobe an.
+            var tile=V.F.Find(bed.Id)!;tile.Age=tile.Definition.Days;  // ↳ Bereitet in der isolierten Probe einen eindeutig erntereifen Zustand vor.
+            var anchor=World.OnGround(LivingAir.BloomCentre(bed)+Vector3.Up*.75f);  // ↳ Nimmt denselben Bezugspunkt wie die Reifekarte.
+            float low=0,high=12,target=Ui.HeaderEdge+45;  // ↳ Hier passt eine Zahl nach oben, der Korb würde jedoch die Kopfzeile schneiden.
+            for(int i=0;i<16;i++){  // ↳ Sucht die Kameralage unabhängig vom Seitenverhältnis.
+                float step=(low+high)*.5f;World.Focus(centre+Vector3.Back*step,12);World.Yaw=0;World.Pitch=1.23f;World.Camera(V,0,true);  // ↳ Schiebt den Beetanker unter den oberen Rand.
+                if(World.Eye.UnprojectPosition(anchor).Y>target)low=step;else high=step;  // ↳ Nähert sich dem gewünschten freien Abstand an.
+            }  // ↳ Ende der Kamerasuche.
+            yield return 0;yield return 0;  // ↳ Erlaubt das reguläre Neuzeichnen am Rand.
+            Must(Math.Abs(World.Eye.UnprojectPosition(anchor).Y-target)<2&&marks.Any(m=>m.Number<0)&&marks.Any(m=>m.Number==0)&&  // ↳ Korb und Reifetext müssen wirklich gezeichnet worden sein.
+                marks.All(m=>m.Area.Position.Y>=Ui.HeaderEdge),"Reifezeichen und Messwert unter der Kopfzeile");  // ↳ Kein Element darf die obere Bedienleiste verdecken.
+            GD.Print("OK PUNKTSICHT · Reifekarte, drei Saatnummern, Kameradrehung und Zoom, Umschalt-Klick und Reifezeichen am oberen Rand · 120 % Schrift, Kontrast und ruhige Ansicht");  // ↳ Belegt die Einzelschritte und das Anzeigen des Korbs.
+        }finally{Ui.SeedSight=null;Desk.Still=still;Desk.Text=font;Desk.Contrast=contrast;}  // ↳ Stellt die ursprünglichen Bedienwerte vollständig wieder her.
+    }  // ↳ Ende der Kameraprobe.
     IEnumerable<int> MixedSeedChecks(){  // ↳ Prüft die automatische Teilung nach freier Wahl zweier Pflanzenarten.
         LoadWorld(Valley.Create(263));yield return 0;  // ↳ Startet ohne frühere Pflanzen oder Aufträge.
         Must(V.PrepareBeds([new(0,0),new(400,0),new(400,400),new(0,400)],PlotStyle.InkBed).Ok,"Freies Beet zur Mischsaat");Drain();  // ↳ Die Außenfläche hat noch keine Teilung.

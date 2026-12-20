@@ -29,6 +29,15 @@ public partial class Main  // ↳ Definiert die Klasse Main
         int Nights(Strain s)=>days-1-Genome.Head(s.Score(Trait.Pace),false);  // ↳ Definiert die lokale Funktion Nights
         // Steps of the course "Eine eigene Sorte züchten" that real progress has met so far.
         int Lessons(){while(V.CheckLesson()){}return V.HelpState.Steps.GetValueOrDefault("breed");}  // ↳ Definiert die lokale Funktion Lessons
+        void ConfirmWork(string text){  // ↳ Den echten Meldungsweg der Spieluhr statt eines direkten Kerns durchlaufen.
+            Must(V.Busy&&!Note.StartsWith(text),"Keine vorzeitige Bestätigung · "+text);  // ↳ Vormerken allein genügt nicht.
+            bool seen=false;  // ↳ Eine anschließende Einlagerung darf eine bereits gezeigte Ernte ablösen.
+            for(int i=0;i<5000&&V.Busy;i++){  // ↳ Den vorhandenen Zeitrahmen der Handgriffsprobe einhalten.
+                Simulate(.1f);  // ↳ Die aktive Oberfläche liest die ausgeführten Aufträge dieses Bildes.
+                seen|=NoteTime>0&&Note.StartsWith(text)&&Note.Contains(V.Message);  // ↳ Die ursprüngliche Detailmeldung bleibt lesbar.
+            }  // ↳ Ende des vollständigen Auftrags.
+            Must(!V.Busy&&seen,"Ausführung sichtbar · "+text+" · "+Note);  // ↳ Ohne Ton und ohne Mausbewegung prüfen.
+        }  // ↳ Ende der Bestätigungsprobe.
         IEnumerable<int> SeedMenu(){  // ↳ Definiert die lokale Funktion SeedMenu
             Open("");yield return 0;  // ↳ Ruft Open mit "" auf
             Hit("Saatgut");yield return 0;  // ↳ Löst „Saatgut“ im Test aus
@@ -79,7 +88,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         for(int i=0;i<3&&Bed(0).Ripening<2;i++)GrowDay();  // ↳ Wiederholt den Schritt, solange i<3&&Bed(0).Ripening<2
         for(int n=0;n<2;n++){  // ↳ Wiederholt den Schritt, solange n<2
             Inspect(Bed(n).Id,false);yield return 0;  // ↳ Ruft Inspect auf
-            Hit("Saat gewinnen");Drain();yield return 0;  // ↳ Löst „Saat gewinnen“ im Test aus
+            Hit("Saat gewinnen");ConfirmWork("Saat gewonnen");yield return 0;  // ↳ Jede Saatgewinnung nach der tatsächlichen Buchung melden.
         }  // ↳ Ende von Zählschleife
         var lines=V.SeedLines("pea").OrderBy(l=>l.Id).ToArray();  // ↳ Initialisiert lines mit ein Array aus V.SeedLines("pea").OrderBy(l=>l.Id)
         Must(lines.Length==2&&lines.All(l=>l is {Generation:1,Filial:2,Seeds:>0,Crossbred:false})&&Bed(0).Crop==""&&V.Stock==0,"Zwei Linien aus Selbstung");  // ↳ Prüft „Zwei Linien aus Selbstung“
@@ -124,6 +133,24 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Hit("Kreuzen");Drain();yield return 0;  // ↳ Löst „Kreuzen“ im Test aus
         Must(Panel==""&&V.PollenOf(Bed(0))==father,"Blüten bestäubt");  // ↳ Prüft „Blüten bestäubt“
         Must(Lessons()==4,"Lernweg erkennt die Kreuzung");  // ↳ Prüft „Lernweg erkennt die Kreuzung“
+        IEnumerable<int> CheckReife(bool ready,bool crossed){  // ↳ Wiederholt die echte Kartenbedienung vor der Reife, nach dem Laden und nach der Ernte.
+            bool running=!Paused,still=Desk.Still;int font=Desk.Text;Paused=true;Desk.Still=true;Desk.Text=120;  // ↳ Trennt Karteneingaben vom Uhrlauf und prüft die große, ruhige Ansicht.
+            try{  // ↳ Die Optionen der Folgeproben auch bei einem Fehler wiederherstellen.
+                Open("");World.Follow=false;World.Focus(new(0,0,1),12);World.Pitch=.9f;World.Yaw=0;World.Camera(V,0,true);yield return 0;  // ↳ Nimmt Mutter und Spender nebeneinander in den Blick.
+                var unchanged=ValleyStore.Encode(V);Ui.DrawnBedSigns=new();  // ↳ Beobachtet nur die tatsächlich gezeichneten Kartenfelder.
+                Hit("Karte");yield return 0;Hit("Reife");yield return 0;  // ↳ Aktiviert die freiwillige Ebene.
+                Must(Overlay=="ready"&&Ui.DrawnBedSigns.TryGetValue(Bed(0).Id,out var mat)&&mat==new BedSigns(ready,crossed,false,false),"Korb und Zweig der Mutter");  // ↳ Beide Zeichen sind unabhängig voneinander prüfbar.
+                Must(Ui.DrawnBedSigns.TryGetValue(Bed(1).Id,out var donor)&&!donor.Cross&&donor.Ready==Bed(1).Ready,"Spender ohne Kreuzungszeichen");  // ↳ Eine eigene Reife ist beim Pollenspender weiter möglich.
+                Hit("Karte");yield return 0;Hit("Reife");yield return 0;  // ↳ Blendet die Karte vor den weiteren Kontrollschritten aus.
+                Must(Overlay==""&&Ui.DrawnBedSigns.Count==0&&unchanged.SequenceEqual(ValleyStore.Encode(V)),"Reifekarte ohne Ernteauftrag");  // ↳ Reine Anzeige ohne Buchung oder Restzeichen.
+                if(crossed){  // ↳ Vergleicht das gezeichnete Zeichen mit der Prüfung am Beet.
+                    Ui.InspectorSigns=default;Inspect(Bed(0).Id,false);yield return 0;  // ↳ Verwirft frühere Inspektorangaben vor der Auswahl.
+                    Must(Ui.InspectorSigns.Id==Bed(0).Id&&Ui.InspectorSigns.Signs is {Cross:true} state&&state.Ready==ready,"Mutter im Inspektor");  // ↳ Zucht und Erntereife stimmen auch bei großer Schrift überein.
+                    Open("");yield return 0;  // ↳ Gibt die Fläche wieder frei.
+                }  // ↳ Ende des Vergleichs mit der Beetansicht.
+            }finally{Ui.DrawnBedSigns=null;Desk.Text=font;Desk.Still=still;Paused=!running;}  // ↳ Keine dauerhafte Protokollierung und keine Änderung der Bedienvorgaben.
+        }  // ↳ Ende der wiederverwendeten Reifekartenprobe.
+        foreach(int step in CheckReife(false,true))yield return step;  // ↳ Bestäubung allein ist noch keine Erntereife.
         Inspect(Bed(0).Id,false);yield return 0;  // ↳ Ruft Inspect auf
         Must(!Ui.HasAction("Kreuzung planen"),"Bestäubtes Beet nicht erneut kreuzen");  // ↳ Prüft „Bestäubtes Beet nicht erneut kreuzen“
         for(int i=0;i<5&&!(Bed(0).Ready&&Bed(0).Ripening==2);i++)GrowDay();  // ↳ Wiederholt den Schritt, solange i<5&&!(Bed(0).Ready&&Bed(0).Ripening==2)
@@ -137,9 +164,12 @@ public partial class Main  // ↳ Definiert die Klasse Main
         var stale=FreshChoice!;  // ↳ Eine alte Freigabe darf nie auf den geladenen Hof übergehen.
         LoadWorld(ValleyStore.Decode(readyCross));yield return 0;  // ↳ Mutter und Spender bleiben im geladenen Spiel verfügbar.
         DecideFresh(stale,true);Must(!V.Busy&&FreshChoice==null,"Laden verwirft Zustimmung");  // ↳ Bestätigen nach Laden startet keinen Auftrag.
+        foreach(int step in CheckReife(true,true))yield return step;  // ↳ Laden bewahrt sowohl die Erntereife als auch den Kreuzungsschutz.
         DoAt(V.By(crossedBed)!,"harvest");yield return 0;  // ↳ Erneutes Öffnen erfordert eine neue Freigabe.
         var current=FreshChoice!;Hit("Kreuzung aufgeben und ernten");DecideFresh(current,true);Drain();yield return 0;  // ↳ Auch zwei Bestätigungen führen zu einer einzigen Ernte.
         Must(!Bed(0).Ready&&V.PollenOf(Bed(0))==null&&V.S.Lots.Where(l=>l.Line==mother.Id).Sum(l=>l.N)==current.Units,"Bestätigte Ernte ohne Doppelbuchung");  // ↳ Nur die richtige Sorte landet im Lager.
+        foreach(int step in CheckReife(false,false))yield return step;  // ↳ Die bestätigte Ernte lässt weder Korb noch Verzweigung zurück.
+        GD.Print("OK REIFEZEICHEN · Karte und Inspektor · Mutter und Spender · reife Kreuzung nach Laden · Zeichen nach Ernte entfernt · 120 % Schrift und ruhige Ansicht");  // ↳ Meldet die drei voneinander getrennten Kartenproben.
         LoadWorld(ValleyStore.Decode(readyCross));yield return 0;  // ↳ Für die Saatgewinnung erneut dieselbe Ausgangslage herstellen.
         mother=V.Line(mother.Id)!;father=V.Line(father.Id)!;  // ↳ Folgende Vergleiche nutzen die Linien der geladenen Welt.
         GD.Print("OK KREUZUNGSSCHUTZ · Werkzeug, Beet, Abbruch, Laden, erneute Freigabe und einmalige Ernte");  // ↳ Getrennter Nachweis für die bewusste Frischernte.
@@ -197,7 +227,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         int plain=Planting.For(Bed(2)).Yield,units=V.Game.HarvestUnits(Bed(2)),held=V.Stock;  // ↳ Legt plain, units, held vom Typ int an
         Must(Bed(2).Ready&&named.Score(Trait.Yield)==4&&V.LineYield(Bed(2))==1&&units==plain+1,"Ertragreiche Hofsorte trägt mehr als die Abstandsprognose");  // ↳ Prüft „Ertragreiche Hofsorte trägt mehr als die Abstandsprognose“
         Hit("Ernten");yield return 0;  // ↳ Löst „Ernten“ im Test aus
-        Plot(cells[2].X,cells[2].Z);Drain();yield return 0;  // ↳ Ruft Plot auf
+        Plot(cells[2].X,cells[2].Z);ConfirmWork("Frisch geerntet");yield return 0;  // ↳ Frischware nach dem Schnitt und vor der Einlagerung bestätigen.
         Must(V.Stock==held+units&&V.S.Lots.Any(l=>l.K=="pea"&&l.Line==named.Id)&&named.Picked==units,"Ernte der Hofsorte mit Mehrertrag im Lager");  // ↳ Prüft „Ernte der Hofsorte mit Mehrertrag im Lager“
         GD.Print("OK HOFSORTE 3D · Namensvorschlag, Umbenennen ohne Doppelzählung, Postenwahl, Speichern und Laden, Hofsorte erneut im Beet, vom Beet ins Zuchtbuch, ",  // ↳ Gibt "OK HOFSORTE 3D ·… aus
             "Stammbaum bis zu den Eltern der Kreuzung, Ernte ",units," statt ",plain," Stück durch die Erbanlage Ertrag, Lernweg in fünf Schritten erfüllt · ",regions," Bedienflächen ohne Überlagerung");  // ↳ Übergibt "Stammbaum bis zu den Eltern der Kreuzung,…

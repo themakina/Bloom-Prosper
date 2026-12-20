@@ -134,9 +134,75 @@ public partial class Main  // ↳ Definiert die Klasse Main
         return ValleyStore.Encode(V);  // ↳ Liefert ValleyStore.Encode(V)
     }  // ↳ Ende von ReferenceGarden
 
+    IEnumerable<int> CameraRides((string place,float hour,string sky,Vector3 centre,float zoom,float tilt,float angle)[] scenes,byte[] small,byte[] grown,bool brief){  // ↳ Bewegt die echte Kamera auf beiden Prüfhöfen über sechs festgelegte Wege.
+        const int version=1;int frames=brief?4:600;  // ↳ Vier Schritte prüfen nur den Ablauf, sechshundert liefern sechs langsame Bilder.
+        string label=brief?"Kurzlauf ohne Leistungsnachweis":"Fahrmessung";  // ↳ Trennt einen Funktionstest von einer vollständigen Zeitreihe.
+        string folder=System.IO.Path.Combine(QaDir,brief?"Kurzfahrten":"Fahrten");  // ↳ Bewahrt die normalen Messdateien und andere Läufe.
+        Must(!System.IO.Directory.Exists(folder),"Für die Fahrten einen neuen Messordner wählen");  // ↳ Verhindert eine Mischung mit älteren Messungen.
+        System.IO.Directory.CreateDirectory(folder);  // ↳ Speichert nur Prüfhöfe und Zahlen in der isolierten Umgebung.
+        string? source=System.Environment.GetEnvironmentVariable("BLOOM_TAL_REFERENCE");  // ↳ Übernimmt auf Wunsch exakt das Referenzpaar des ersten Durchgangs.
+        string? machine=System.Environment.GetEnvironmentVariable("BLOOM_TAL_HARDWARE");  // ↳ Freiwillige Gerätebezeichnung ohne Benutzer- oder Rechnernamen.
+        string? driver=System.Environment.GetEnvironmentVariable("BLOOM_TAL_DRIVER");  // ↳ Die Treiberversion ist eine getrennte Angabe der prüfenden Person.
+        string? revision=System.Environment.GetEnvironmentVariable("BLOOM_TAL_REVISION");  // ↳ Der dokumentierte Stand gehört zur Messreihe.
+        string Hash(byte[] bytes)=>Convert.ToHexString(SHA256.HashData(bytes));  // ↳ Vergleicht Prüfhöfe und den gesamten Kameraverlauf.
+        float[] Pose(Transform3D eye)=>[eye.Origin.X,eye.Origin.Y,eye.Origin.Z,eye.Basis.Z.X,eye.Basis.Z.Y,eye.Basis.Z.Z];  // ↳ Beschreibt tatsächliche Position und Blickachse ohne Bilddaten.
+        var options=VisualSettings.Choices.Select((c,i)=>(c.Caption,value:c.Labels[Graphics[(VisualSettings.Key)i]])).ToDictionary(x=>x.Caption,x=>x.value);  // ↳ Hält auch Einzeloptionen neben dem Profil fest.
+        using var process=Process.GetCurrentProcess();  // ↳ Erfasst den belegten Prozessspeicher außerhalb des Zeitfensters.
+        string? first=null;  // ↳ Schließt zwei identische Referenzhöfe aus.
+        foreach(var (farm,generated) in new[]{("Klein",small),("Last",grown)}){  // ↳ Nutzt standardmäßig den Starthof und den im Spiel aufgebauten Vergleichsgarten.
+            string file=farm+".bloomtal";  // ↳ Ein Ausgangsstand pro Hof gilt für alle sechs Orte.
+            var original=string.IsNullOrEmpty(source)?generated:System.IO.File.ReadAllBytes(System.IO.Path.Combine(source,file));  // ↳ Fehlende Vergleichshöfe dürfen nicht still ersetzt werden.
+            var reference=Hash(original);Must(first!=reference,"Zwei verschiedene Prüfhöfe erforderlich");first=reference;  // ↳ Prüft die Ausgangsdaten vor dem Umstellen von Uhrzeit und Wetter.
+            System.IO.File.WriteAllBytes(System.IO.Path.Combine(folder,file),original);  // ↳ Hält das unveränderte Paar für spätere Vergleiche bereit.
+            foreach(var (name,time,weather,centre,distance,pitch,angle) in scenes){  // ↳ Benutzt die unveränderten Startwerte der festen Ansichten.
+                string? baseline=null;  // ↳ Vergleicht jede Wiederholung mit der vollständig gefahrenen Aufwärmrunde.
+                for(int round=0;round<=3;round++){  // ↳ Fahrt null wärmt auf und bleibt aus der Auswertung heraus.
+                    var state=ValleyStore.Decode(original);state.F.Minutes=time*60;state.F.Weather=weather;  // ↳ Setzt je Ort die gleiche Tageszeit und Wetterlage.
+                    LoadWorld(ValleyStore.Decode(ValleyStore.Encode(state)));SwitchPhoto();  // ↳ Startet jede Runde mit neu geladenem Hof ohne Bedienelemente.
+                    var start=Hash(ValleyStore.Encode(V));  // ↳ Hält den echten Beginn nach den Szenenvorgaben fest.
+                    float yaw=name=="Dorf"?-Mathf.Pi*.5f*V.Market.Dir:angle;  // ↳ Richtet die Dorffahrt an der Marktfront aus.
+                    var origin=name=="Dorf"?WorldView.Locate(V.Market):centre;  // ↳ Verankert alle Fahrten im jeweiligen Hof.
+                    var side=new Vector3(MathF.Cos(yaw),0,-MathF.Sin(yaw))*Math.Min(distance*.24f,9f);  // ↳ Bewegt den Blickpunkt quer zum Startblick.
+                    void Move(float t){  // ↳ Eine gleich lange Hin- und Rückfahrt verändert Ort, Zoom, Neigung und Richtung.
+                        World.Focus(origin+side*t,distance*(1-.22f*t));World.Pitch=pitch+.08f*t;World.Yaw=yaw+.62f*t;  // ↳ Auch der Nahblick bleibt innerhalb des regulären Kamerabereichs.
+                        World.Camera(V,0,true);marketView=World.Eye.GlobalTransform;  // ↳ Übergibt die tatsächlich freie Augenposition an die reguläre Bildschleife.
+                    }  // ↳ Ende eines Kameraschritts.
+                    Move(0);yield return 0;Move(0);yield return 0;  // ↳ Trennt den Aufbau des geladenen Hofs von der Fahrt.
+                    var poses=new Transform3D[frames+1];poses[0]=World.Eye.GlobalTransform;  // ↳ Schreibt Kamerawerte ohne Bildrücklesung in einen festen Puffer.
+                    var durations=new double[frames];long calls=0,prims=0,visible=0;  // ↳ Bereitet alle Zähler vor der Zeitmessung vor.
+                    var size=DisplayServer.WindowGetSize();long last=Stopwatch.GetTimestamp();  // ↳ Misst reale Zeit unabhängig von der Simulationsuhr.
+                    for(int i=1;i<=frames;i++){  // ↳ Führt unabhängig von der Geräteleistung dieselben Schritte aus.
+                        V.Advance(.05);Move(1-Math.Abs(2f*i/frames-1));yield return 0;  // ↳ Die halbe Reihe endet am Wendepunkt und das letzte Bild am Anfang.
+                        long now=Stopwatch.GetTimestamp();durations[i-1]=Stopwatch.GetElapsedTime(last,now).TotalMilliseconds;last=now;  // ↳ Schließt jedes tatsächlich gezeichnete Bild mit dem gleichen Zeitgeber ab.
+                        poses[i]=World.Eye.GlobalTransform;  // ↳ Liest die Kamerapose nach dem normalen Zeichendurchlauf zurück.
+                        calls+=(long)RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalDrawCallsInFrame);  // ↳ Addiert die Aufrufe aller Bilder.
+                        prims+=(long)RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalPrimitivesInFrame);  // ↳ Erfasst die tatsächlich gerenderte Geometrie.
+                        visible+=(long)RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalObjectsInFrame);  // ↳ Zählt die dargestellten Objekte.
+                    }  // ↳ Ende der gemessenen Strecke.
+                    process.Refresh();long rss=process.WorkingSet64;  // ↳ Misst den aktuellen Arbeitsspeicher vor der Auswertung.
+                    var end=Hash(ValleyStore.Encode(V));var trace=Hash(JsonSerializer.SerializeToUtf8Bytes(poses.Select(Pose)));  // ↳ Prüft den Endstand und jede einzelne Kamerapose.
+                    var pos=Pose(poses[0]);var turn=Pose(poses[frames/2]);var finish=Pose(poses[frames]);  // ↳ Zeigt Start, Wende und Rückkehr im Zahlenprotokoll.
+                    Must(!pos.SequenceEqual(turn)&&poses[0].IsEqualApprox(poses[frames])&&size==DisplayServer.WindowGetSize(),"Fahrt oder Auflösung verändert");  // ↳ Schließt eine starre Kamera und fehlende Rückkehr aus.
+                    string signature=start+end+trace;baseline??=signature;Must(signature==baseline,"Abweichende Wiederholung in "+farm+" · "+name);  // ↳ Erkennt Unterschiede zu Fahrt null sofort.
+                    double frameMs=durations.Average();double? low=brief?null:1000/durations.OrderDescending().Take((frames+99)/100).Average();  // ↳ Berechnet das langsamste Prozent nur für die vollständige Fahrt.
+                    var row=new {version,brief,farm,name,round,reference,start,end,trace,pos,turn,finish,time,weather,distance,pitch,yaw,  // ↳ Verknüpft Prüfhof, Runde und unverwechselbare Fahrstrecke.
+                        profile=Graphics.Title,options,width=size.X,height=size.Y,method=RenderingServer.GetCurrentRenderingMethod(),renderer=RenderingServer.GetVideoAdapterName(),  // ↳ Erfasst aktive Einstellungen und gemeldeten Adapter automatisch.
+                        platform=OS.GetName(),sync=DisplayServer.WindowGetVsyncMode().ToString(),limit=Engine.MaxFps,declared=new{machine,driver,revision},  // ↳ Trennt selbst gemeldete Geräte- und Standangaben von den Laufzeitwerten.
+                        frames,durations,frameMs,fps=1000/frameMs,low,worstMs=durations.Max(),rss,gpu=(double?)null,vram=(long?)null,  // ↳ Unbekannte GPU-Auslastung und Speicherbelegung bleiben offen.
+                        draws=(double)calls/frames,primitives=(double)prims/frames,objects=(double)visible/frames};  // ↳ Ordnet den Zeitwerten die durchschnittliche sichtbare Last zu.
+                    System.IO.File.WriteAllText(System.IO.Path.Combine(folder,$"{farm}-{name}-{round}.json"),JsonSerializer.Serialize(row));  // ↳ Speichert jede Runde separat und erst nach der Zeitmessung.
+                    marketView=null;SwitchPhoto();  // ↳ Gibt die Kamera vor dem nächsten Hofwechsel frei.
+                }  // ↳ Ende aller vier Fahrten eines Ortes.
+                GD.Print($"{label} · {farm} · {name} · einmal aufgewärmt und dreimal gefahren");  // ↳ Nur die erfolgreiche vollständige Folge wird gemeldet.
+            }  // ↳ Ende der sechs Orte.
+        }  // ↳ Ende beider Prüfhöfe.
+        GD.Print($"OK KAMERAFAHRTEN · {label} · 2 Höfe · 6 Orte · je 3 Wiederholungen mit {frames} Bildern nach Aufwärmfahrt");  // ↳ Der technische Ablauf ersetzt keine Freigabe auf Zielhardware.
+    }  // ↳ Ende des freiwilligen Fahrvergleichs.
     IEnumerable<int> VisualBenchmark()  // ↳ Definiert VisualBenchmark mit Rückgabetyp IEnumerable<int>
     {  // ↳ Beginn von VisualBenchmark
         Must(Testing && profiling, "Isolierter Vergleich");  // ↳ Prüft „Isolierter Vergleich“
+        bool rides=OS.GetCmdlineUserArgs().Contains("--tal-fahrten");  // ↳ Startet die Fahrten nur im ausdrücklich gewählten Lichtvergleich.
+        if(rides)Must(!Filming&&DisplayServer.GetName()!="headless","Kamerafahrten brauchen Bildausgabe ohne Aufnahme");  // ↳ Schließt Bilddateien und den Blindtreiber vor dem ersten Bild aus.
         // Windows can reduce the requested client area to leave room for the title bar.
         if(OS.GetCmdlineUserArgs().Contains("--tal-1080p")){  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
             var size=new Vector2I(1920,1080);  // ↳ Initialisiert size mit ein neues Objekt vom Typ Vector2I
@@ -163,6 +229,11 @@ public partial class Main  // ↳ Definiert die Klasse Main
             ("Dorf",22f,"sun",Vector3.Zero,24f,.45f,0f),  // ↳ Ergänzt den Wert für scenes
             ("Region",11f,"sun",Vector3.Zero,79f,1.22f,0f)  // ↳ Ergänzt den Wert für scenes
         };  // ↳ Ende von Anfangswerte
+        if(rides){  // ↳ Verwendet die sechs bekannten Orte ohne die üblichen Einzelmessungen zu ersetzen.
+            Must(!cycles&&!args.Contains("--tal-geometrie"),"Fahrten getrennt von Ladewechsel und Geometrie messen");  // ↳ Trennt die Messzwecke.
+            foreach(var step in CameraRides(scenes,initial,grown,args.Contains("--short")))yield return step;  // ↳ Fährt beide Höfe nach demselben Plan ab.
+            yield break;  // ↳ Erzeugt keine verwechselbaren Standbildergebnisse.
+        }  // ↳ Der übrige Lichtvergleich bleibt unverändert.
         for(int round=1;round<=rounds;round++)  // ↳ Wiederholt den Schritt, solange round<=rounds
         foreach(var (name,time,weather,centre,distance,pitch,yaw) in round%2==0?scenes.Reverse():scenes)  // ↳ Setzt VisualBenchmark fort
         {  // ↳ Beginn von Zählschleife

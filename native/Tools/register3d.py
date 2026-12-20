@@ -404,6 +404,14 @@ LOG.update(Hofhilfekern="Hofhilfe-Linux", Hofhilfespiel="Hofhilfe-Linux")  # ↳
 PROBE_TYPES.update(Hofhilfekern="Kern", Hofhilfespiel="Spiel")  # ↳ Trennt die fachliche Gegenprobe vom tatsächlichen Bedienweg.
 EVIDENCE.update(Hofhilfekern="Testhöfe, Hofhilfe und Übergaben", Hofhilfespiel="Kreuzung schützen, Saat prüfen und Kühlcharge finden")  # ↳ Nennt die getrennt geprüften Änderungen.
 
+LOG.update(Bewuchsvergleichkern="Spielgefuehl-Linux")  # ↳ Der Saisonvergleich gehört zum selben Prüfpaket.
+PROBE_TYPES.update(Bewuchsvergleichkern="Kern")  # ↳ Die Höfe laufen ohne Spieloberfläche.
+EVIDENCE.update(Bewuchsvergleichkern="Bewuchs und bytegleiche Spielstände an den Saisonwechseln")  # ↳ Die Prüfung vergleicht den durchlaufenden Hof mit der neu geladenen Kopie.
+
+LOG.update(Spielgefuehlkern="Spielgefuehl-Linux", Spielgefuehlspiel="Spielgefuehl-Linux")  # ↳ Die fünf Prüfungen beziehen sich auf denselben Spielstand.
+PROBE_TYPES.update(Spielgefuehlkern="Kern", Spielgefuehlspiel="Spiel")  # ↳ Die Bedienprobe läuft getrennt vom fachlichen Vergleich.
+EVIDENCE.update(Spielgefuehlkern="Kreuzung und Pflege mit zwei Schichten", Spielgefuehlspiel="Beetzeichen und simulierte Pflegewege")  # ↳ Keine persönliche Hörprobe oder Bildmessung ableiten.
+
 LOG.update(Dorfkartekern="Dorfkarte-Linux", Dorfkartespiel="Dorfkarte-Linux")  # ↳ Verbindet die Dorfschau und die Speisekarte mit dem gemeinsamen Lauf.
 PROBE_TYPES.update(Dorfkartekern="Kern", Dorfkartespiel="Spiel")  # ↳ Trennt die fachlichen Prüfungen von den tatsächlichen Bedienwegen.
 EVIDENCE.update(Dorfkartekern="Dorfschau, Speisekarte, Tragkraft und Preisbindung", Dorfkartespiel="Dorfschau, Gasthausbrief, Dorfrunde und Speisekarte")  # ↳ Benennt die belegten Schritte des Dorfpakets.

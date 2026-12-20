@@ -164,6 +164,7 @@ public partial class Hud  // ↳ Zeichnet den Entwurf auf der Welt und seine Aus
             string number=split==null?(i+1).ToString():(second?"B":"A")+(i+1);  // ↳ Unterscheidet beide Bereiche unabhängig von der Farbe.
             DrawCircle(at,r+1,split!=null&&!second?Mint:Ochre);DrawCircle(at,r,second?Ochre:Pine);  // ↳ Die helle Kontur trennt die Zahl von dunkler Erde.
             T(number,at.X-r,at.Y,2*r,14,second?Pine:Milk,true);  // ↳ Nummeriert über beide Kulturen hinweg.
+            if(SeedSight!=null)SeedSightTrace(i+1,at.X-r,at.Y-r,2*r,2*r);  // ↳ Vergleicht die Nummer nach jeder Kamerabewegung mit ihrem aktuellen Trefferort.
         }  // ↳ Ende der Pflanzpunkte.
     }  // ↳ Ende von PointSeedMarks.
 

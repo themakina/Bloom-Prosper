@@ -63,7 +63,7 @@
 034|Client|native/Tal|OrchardTree TreeFinish FruitFinish
 102|Client|native/Tal|Person Wardrobe FieldMotion HandContact WaterMotion
 102 035 030|Client|native/Tal|WorkView
-031 024 030 094|Client|native/Tal|Planner
+031 024 030 094 032 038 134|Client|native/Tal|Planner
 031|Client|native/Tal|PointSeeds SeedDensity
 046 101|Client|native/Tal|Dandelions
 037|Client|native/Tal|PlantBook
@@ -87,7 +87,7 @@
 100|Clienttest|native/Tal|CameraChecks
 090 094|Clienttest|native/Tal|ChronicleChecks
 090 094 038 064|Clienttest|native/Tal|ShowChecks
-038 032 136|Clienttest|native/Tal|BreedingChecks
+038 032 136 134|Clienttest|native/Tal|BreedingChecks
 139|Clienttest|native/Tal|ContentChecks
 013|Clienttest|native/Tal|EarthChecks
 047|Clienttest|native/Tal|FishingChecks
@@ -95,7 +95,7 @@
 065 062 136 058 081|Clienttest|native/Tal|HallChecks
 060|Clienttest|native/Tal|HarvestChecks
 105 134|Clienttest|native/Tal|InteractionChecks
-024|Clienttest|native/Tal|MorningChecks
+024 025 071|Clienttest|native/Tal|MorningChecks
 043 072 039 007|Clienttest|native/Tal|QualityChecks
 017 030 101|Clienttest|native/Tal|SketchChecks
 058|Clienttest|native/Tal|VillageChecks
@@ -154,7 +154,7 @@
 111 110|Kern|native/TalCore|SnapshotRules
 111 110 064 115|Kern|native/TalCore|ValleyStore
 013|Kern|native/TalCore|Terrain
-039 038|Kern|native/TalCore|Trials
+039 038 024 115|Kern|native/TalCore|Trials
 003 010 014|Kern|native/TalCore|Valley
 043 042|Kern|native/TalCore|WaterQuality WaterWorks
 022|Kern|native/TalCore|WayMap
@@ -192,7 +192,7 @@
 068 064 066 115|Kerntest|native/TalTests|LogisticsTests
 063|Kerntest|native/TalTests|LotChecks
 034|Kerntest|native/TalTests|OrchardTests
-034 103 106 046|Kerntest|native/TalTests|HabitatTests
+034 103 106 046 117|Kerntest|native/TalTests|HabitatTests
 130|Kerntest|native/TalTests|PaletteTests PrecisionTests
 032|Kerntest|native/TalTests|PlayTests
 069 064 066 115|Kerntest|native/TalTests|PriceTests
@@ -218,7 +218,8 @@
 136 137|Clienttest|native/Tal|GuidanceChecks
 136 137 094|Client|native/Tal|StartGuide
 136 137 094|Clienttest|native/Tal|StartChecks
-136 137|Kern|native/TalCore|FirstSale FarmGrowth FarmDay
+136 137 032 038 134|Kern|native/TalCore|FirstSale
+136 137|Kern|native/TalCore|FarmGrowth FarmDay
 136 137|Kerntest|native/TalTests|StartTests
 103 042 032 066 091|Kern|native/TalCore|DrySpell
 103 042 032 066 091|Kerntest|native/TalTests|ChainTests
@@ -291,7 +292,8 @@
 103 101|Client|native/Tal|Panorama
 103 101|Client|native/Tal|BloomAtmosphere RidgeBirds
 101 046 103|Client|native/Tal|Sod Courtyard Botany
-105 106 130 134|Client|native/Tal|Botanical FarmHud LineArt Navigation Atlas ObjectCard
+105 106 130 134|Client|native/Tal|Botanical FarmHud LineArt Atlas ObjectCard
+105 106 130 134 032|Client|native/Tal|Navigation
 139 138|Client|native/Tal|ModelPreview ProductSheet
 137 105|Client|native/Tal|BulletinCard
 103 105 106 142|Clienttest|native/Tal|PremiumChecks
@@ -303,13 +305,13 @@
 134 024 021|Kerntest|native/TalTests|WorldActionTests
 134 133|Client|native/Tal|WorldMenu
 021 102|Client|native/Tal|SeatMotion
-134 021|Clienttest|native/Tal|WorldChecks
+134 021 032|Clienttest|native/Tal|WorldChecks
 025 024 057 064|Kern|native/TalCore|CrewWork Workforce Roster Personal.psv
-025 024 064 115|Kerntest|native/TalTests|WorkforceTests
+025 024 064 115 071 039|Kerntest|native/TalTests|WorkforceTests
 025 024 057 137|Client|native/Tal|StaffWindow CrewView
 025 024 136|Clienttest|native/Tal|StaffChecks
 038 032 060|Kern|native/TalCore|Breeding
-038 032 089 066 136 024|Kerntest|native/TalTests|BreedingTests
+038 032 089 066 136 024 134|Kerntest|native/TalTests|BreedingTests
 042 089|Client|native/Tal|WellSupply
 089 042 066|Kerntest|native/TalTests|WellSupplyTests
 065 066 064 094|Kerntest|native/TalTests|TradeLinkTests

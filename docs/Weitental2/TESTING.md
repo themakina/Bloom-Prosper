@@ -1,5 +1,55 @@
 # 1.4.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Beete ablesen und den nächsten Dienst planen
+
+[Spielcode 857858559452](https://github.com/themakina/Bloom-Prosper/commit/857858559452d8595f01213bc28d9a9b3f39b8fd23453fd0b100c9ff8c40b688) · [Prüfstand dd8e7ca87a25](https://github.com/themakina/Bloom-Prosper/commit/dd8e7ca87a25e02dbb113b72069acdffcb4e1b882f5cd8d66d9e77e053225d20) · [Linux-Protokoll](Tests31/Spielgefuehl-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Spielgefuehl-Linux.txt 'Beetzeichen, Punktsaat, Pflege und Folgeschichten sowie 120 Jahre Bewuchs unter Linux. Persönliche Abnahme und Windows-Zielgerät offen.' --regen --tal-regen --tal-kauf --tal-betrieb --preiswege --preisschutz --regeln --tal-regeln --habitat-replay
+```
+
+**F1 · Beet und Kamera.** [Karte und Inspektor](../../native/Tal/Planner.cs) verwenden dieselben Zeichen für Reife, die Mutter einer Kreuzung, Trockenheit und Staunässe. Die Gegenproben vergleichen den Pollenspender mit der Mutter, 15 und 96 % Feuchte, Ernte, Saatgewinn und erneutes Laden. Bei der [Punktsaat](../../native/Tal/PointSeedChecks.cs) die Reifekarte offen lassen, drei Stellen markieren, Kamera drehen und zoomen. Umschalt-Klick muss den richtigen Saatpunkt entfernen. Die Ziffern bleiben vor der Prozentanzeige lesbar. Geprüft mit 120 % Schrift, Kontrast und ruhiger Ansicht.
+
+**BP-115.03 · Belegte Beete.** Im [Beetvergleich](../../native/TalCore/Trials.cs) stehen eine vorgemerkte Entfernung und der noch offene Weg der Gartenhilfe zum Beet der Beobachtung entgegen. Vor dem Vergleich dieselben Beete in umgekehrter Reihenfolge prüfen. Eine Ablehnung erhält nach dem Laden beide Aufträge und den gesamten Hof. Eigene Pflege und begonnenes Jäten bleiben möglich. In der Gegenprobe jätet Tomke einmal, während die Figur zwei weitere Arbeiten ausführt und eine Portion Kompost verbraucht.
+
+**F4 · Vergleich der Bedienwege.** Am ersten Tag ab 8 Uhr auf Hof 263 fünfmal mit insgesamt 19 von 20 Litern gießen und ein weiteres Beet einmal jäten. [Bedienprobe](../../native/Tal/MorningChecks.cs) und [Kernprobe](../../native/TalTests/WorkforceTests.cs) zählen getrennt.
+
+| Weg | Pflegegesten | Organisation | Spielminuten | Lohn |
+|---|---:|---:|---:|---:|
+| Einzeln | 9 | 0 | 34,55 | 0,00 € |
+| Morgenrunde | 3 | 0 | 34,55 | 0,00 € |
+| Zwei neue Aushilfen | 0 | 13 | 30,70 | 22,32 € |
+
+Wer dieselben Schichten erneut plant, bekommt pro Person den zuletzt gebuchten Beginn und die Dauer vorgeschlagen. In der Einzelprobe ohne Vorbelegung brauchte der Folgetag zehn Organisationsgesten. Mit Vorbelegung genügen sechs einschließlich beider Bestätigungen. Die Vormerkung kostet nichts. Nach dem Laden und Dienstbeginn entstehen genau die beiden Löhne für vier und zwei Stunden. Die Schichten bleiben gespeichert, der unverbindliche Vorschlag gilt nur in derselben Sitzung. Diese simulierten Eingaben belegen weder die persönliche Bedienzeit noch das Ziel von 25 % weniger manuellen Eingriffen.
+
+### Bewuchs mit und ohne Neuladen
+
+**BP-117.05.** Die [Bewuchsprobe](../../native/TalTests/HabitatTests.cs) wiederholt die Welten 263, 1 und 9331 jeweils mit 7, 14 und 28 Tagen pro Saison. Am ersten Morgen werden Radieschen gesät, am ersten Herbsttag wird ein Quadratmeter gemäht. Das Vergleichsfeld daneben bleibt bei der Mahd unverändert. Eine Fassung läuft ununterbrochen, die zweite lädt nach jeder Saison.
+
+Bei 120 Jahren je Kalender blieben die beiden Verläufe an allen 4.320 Saisonwechseln bytegleich. Das sind 70.560 simulierte Hoftage pro Verlauf über alle neun Paare hinweg. Der Größenvergleich erfasst auch die direkte Rückspeicherung. Die Ausgabe nennt je Hof die acht Rastersummen, gemähte und ungemähte Höhe, Gehölzzellen und Speicherstände. Der Wert des verwalteten Speichers nach der Speicherbereinigung ist eine Momentaufnahme. Für die Wirtschaft mit aktiven Betrieben gilt die getrennte Prüfung BP-117.04.
+
+```bash
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --habitat-replay 120
+```
+
+### Hörliste und Fahrten vorbereiten
+
+**F2 · Hörliste.** In der technischen Probe erzeugt [Klangprobe](../../native/Tools/Klangprobe/Program.cs) acht Musikstücke und 33 Geräusche. Mit beiden Besetzungen entstehen 49 WAV-Dateien. Bei einer zweiten Ausgabe in denselben Ordner bleiben alle Dateien bytegleich. Dauer und leere Beurteilungsfelder wurden maschinell geprüft. Für die persönliche Abnahme einen neuen Ordner außerhalb der Arbeitskopie wählen, die Hörliste mit Lautsprechern und Kopfhörern getrennt ausfüllen und danach 30 Minuten im Spiel prüfen. Keine Hördateien oder persönlichen Listen hochladen.
+
+```sh
+dotnet run --project native/Tools/Klangprobe -c Release -- "$AUSGABE" --alle
+```
+
+**F3 · Kamerafahrten.** [Fahrfolge](../../native/Tal/VisualBenchmark.cs) im Spiel mit Bildausgabe und [Auswertung](../../native/Tools/bildvergleich.py) immer am selben Gerät ausführen. Der kurze Linux-Funktionstest mit Mesa llvmpipe bei 1280 × 720 prüfte zwei Höfe, sechs Orte, zwölf Aufwärmfahrten und 36 Wiederholungen mit jeweils vier Bildern. Er erlaubt keine Aussage zur Bildrate auf dem Zielgerät.
+
+```bash
+export BLOOM_TAL_QA=$(mktemp -d)
+"$GODOT" --resolution 1280x720 --rendering-method gl_compatibility --audio-driver Dummy --path native/Tal -- --tal-bench --tal-licht --tal-fahrten --short --darstellung=1
+python3 -B native/Tools/bildvergleich.py "$BLOOM_TAL_QA/kurz.jsonl" --fahrten --raw "$BLOOM_TAL_QA/Kurzfahrten"
+```
+
+Für die vollständige Windows-Messung den Stand in `BLOOM_TAL_REVISION`, das Gerät in `BLOOM_TAL_HARDWARE` und die Treiberversion in `BLOOM_TAL_DRIVER` angeben. Ohne `--short` werden 600 Bilder je Fahrt unter `Fahrten` erfasst. Die Vergleichsmessung in einem eigenen Verzeichnis mit `BLOOM_TAL_REFERENCE` auf den ersten Ordner `Fahrten` ausführen und der Auswertung mit `--gegen` die erste JSONL-Datei übergeben. Spielstände und Rohdaten bleiben lokal.
+
 ## Die eigene Erbsensorte im Gasthaus
 
 [Spielcode f8bc5b797d35](https://github.com/themakina/Bloom-Prosper/commit/f8bc5b797d357ad7866eecaff10acbb31c9779f3b57a6ed49850cab83fdadcfd) · [Prüfstand 9917ebadc6b6](https://github.com/themakina/Bloom-Prosper/commit/9917ebadc6b6082736bae40e6041c30303a82a635c7cbf5292a12b4489c03103) · [Linux-Protokoll](Tests31/Dorfkarte-Linux.txt)
