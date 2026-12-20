@@ -7,10 +7,12 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     int fishAmount=1;  // ↳ Initialisiert fishAmount mit 1
     string species="carp",fishingTask="fish_catch";  // ↳ Legt species, fishingTask vom Typ string an
     bool releaseFish;  // ↳ Legt releaseFish vom Typ bool an
+    int feedTenths;  // ↳ Gewählte Futtergabe in Zehnteln der Ration. 0 übernimmt die Empfehlung der heutigen Messung, ohne Messung die volle Ration.
+    string pondDevice="aerator";  // ↳ Gewähltes Gerät im Reiter Technik, Belüfter oder Eisfreihalter
     int walkedTo;  // ↳ Legt walkedTo vom Typ int an
     double shoreMinutes;  // ↳ Legt shoreMinutes vom Typ double an
     internal void ResetFishing(){  // ↳ Definiert die Aktion ResetFishing
-        fishingTask="fish_catch";fishAmount=1;species="carp";releaseFish=false;  // ↳ Setzt fishingTask auf "fish_catch"
+        fishingTask="fish_catch";fishAmount=1;species="carp";releaseFish=false;feedTenths=0;pondDevice="aerator";  // ↳ Setzt fishingTask auf "fish_catch" und vergisst Futtergabe und Gerätewahl
         recipePage=0;walkedTo=0;  // ↳ Setzt recipePage auf 0
     }  // ↳ Ende von ResetFishing
 
@@ -86,7 +88,11 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 App.StartBuilding("pond");App.Bays=App.DepthRows=1;  // ↳ Startet die Planung mit der für das Objekt passenden Platzierung.
             },control:"Eigener Teich");  // ↳ Ende von anonyme Funktion
         }else{  // ↳ Ende von Bedingung lake
-            T(pool.Reeds?"Ufer bepflanzt   ·   geringerer Pflegebedarf":"Naturteich   ·   dichter Besatz belastet das Wasser",199,684,633,17,Green);  // ↳ Ruft T auf
+            // Eis und schwimmendes Laub gehen vor, sonst die Art des Teichs (BP-047.06, 047.10).
+            string state=pool.Ice>0?$"Eisdecke {pool.Ice} mm   ·   "+(pool.Opening>0?"offene Stelle am Eisfreihalter":"kein Gasaustausch"):  // ↳ Unter geschlossenem Eis fehlt der Sauerstoff aus der Luft.
+                pool.Floating>0?$"{PondCare.Kilos(pool.Floating)} Laub auf dem Wasser   ·   sinkt nach zwei Tagen ab":  // ↳ Laub lässt sich bis zum Absinken abschöpfen.
+                pool.Reeds?"Ufer bepflanzt   ·   geringerer Pflegebedarf":"Naturteich   ·   dichter Besatz belastet das Wasser";  // ↳ Sonst wie bisher.
+            T(state,199,684,633,17,pool.Ice>0&&pool.Opening==0&&pool.Total>0?Coral:Green);  // ↳ Zeigt den Zustand des Teichs, geschlossenes Eis mit Fischen als Warnung
             T($"Nachwuchs {pool.Carp.Born+pool.Tench.Born}    /    Fang {pool.Carp.Caught+pool.Tench.Caught}",199,730,331,17,Fade);  // ↳ Ruft T auf
             Button(545,710,293,43,releaseFish?"Abgabe abbrechen":"Besatz abgeben",()=>{  // ↳ Bietet „Abgabe“ als Aktion an
                 Reset(releaseFish?"fish_catch":"fish_give");  // ↳ Ruft Reset auf
@@ -95,26 +101,41 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         }  // ↳ Ende von Alternativzweig
 
         Box(866,202,538,561,Pine,19);  // ↳ Ruft Box auf
+        bool care=fishingTask is "fish_clean" or "fish_skim" or "fish_probe" or "fish_feed" or "fish_filter";  // ↳ Arbeiten unter dem Reiter Pflege
         if(!lake){  // ↳ Führt den Zweig aus, wenn !lake
-            TabButton(right,223,148,42,"Angeln",()=>Reset("fish_catch"),fishingTask=="fish_catch",true,true);  // ↳ Ruft TabButton auf
-            TabButton(1046,223,158,42,"Einsetzen",()=>Reset("fish_stock"),fishingTask=="fish_stock",true,true);  // ↳ Ruft TabButton auf
-            TabButton(1216,223,164,42,"Pflege",()=>Reset("fish_clean"),fishingTask is "fish_clean" or "fish_filter" or "fish_feed",true,true);  // ↳ Ruft TabButton auf
+            // Vier Reiter in einer Reihe. Die Breiten folgen der Länge der Beschriftung und lassen je 10 Pixel Abstand.
+            TabButton(right,223,104,42,"Angeln",()=>Reset("fish_catch"),fishingTask=="fish_catch",true,true);  // ↳ Fang mit der Angel
+            TabButton(1001,223,130,42,"Einsetzen",()=>Reset("fish_stock"),fishingTask=="fish_stock",true,true);  // ↳ Jungfische kaufen
+            TabButton(1141,223,108,42,"Pflege",()=>Reset("fish_clean"),care,true,true);  // ↳ Uferarbeiten mit Arbeitszeit
+            TabButton(1259,223,121,42,"Technik",()=>Reset("pond_tech"),fishingTask=="pond_tech",true,true);  // ↳ Belüfter und Eisfreihalter ohne Uferauftrag (BP-047.09, 047.10)
+            if(fishingTask=="pond_tech"){PondTechnik(site,pool,right);return;}  // ↳ Geräte werden sofort gekauft und geschaltet, es gibt keinen Weg zum Ufer.
         }  // ↳ Ende von Bedingung !lake
         bool angling=fishingTask=="fish_catch",stock=fishingTask=="fish_stock";  // ↳ Legt angling, stock vom Typ bool an
-        if(fishingTask is "fish_clean" or "fish_filter" or "fish_feed"){  // ↳ Führt den Zweig aus, wenn fishingTask is "fish_clean" or…
+        // Futtergabe in Zehnteln: eigene Wahl, sonst die Empfehlung der heutigen Messung, sonst die volle Ration wie bisher (BP-047.11).
+        int dose=feedTenths>0?feedTenths:pool.Probed>0&&pool.Probed==F.Day?PondCare.Advice(pool.Probe/10.0):10;  // ↳ Zehntel der Ration von 1 bis 10
+        int feedQ=dose==10?0:dose;  // ↳ Die volle Ration trägt im Auftrag wie bisher keine Angabe.
+        if(care){  // ↳ Führt den Zweig aus, wenn eine Pflegearbeit gewählt ist
             void Task(string key,string label,int row){  // ↳ Definiert die lokale Funktion Task
-                var preview=V.PreviewFishing(site.Id,key,species);  // ↳ Initialisiert preview mit V.PreviewFishing(site.Id,key,species)
-                ChoiceButton(right,297+row*53,493,45,label+"    ·    "+(preview.Cost>0?Euro.Show(preview.Cost):"Handarbeit"),  // ↳ Ruft ChoiceButton auf
+                var preview=V.PreviewFishing(site.Id,key,species,1,key=="fish_feed"?feedQ:0);  // ↳ Zufutter nennt den Preis der gewählten Gabe.
+                ChoiceButton(right,279+row*44,493,38,label+"    ·    "+(preview.Cost>0?Euro.Show(preview.Cost):"Handarbeit"),  // ↳ Fünf Zeilen mit je 6 Pixel Abstand
                     ()=>Reset(key),fishingTask==key,true,true,17,key);  // ↳ Übergibt ()=>Reset(key)
             }  // ↳ Ende von Task
-            Task("fish_clean","Ufer säubern",0);  // ↳ Ruft Task auf
-            Task("fish_feed","Zufutter kaufen und geben",1);  // ↳ Ruft Task auf
-            Task("fish_filter","Pflanzfilter anlegen",2);  // ↳ Ruft Task auf
-            Hint(fishingTask switch{  // ↳ Ruft Hint auf
+            Task("fish_clean","Ufer säubern",0);  // ↳ Wasserqualität zurückgewinnen
+            Task("fish_skim","Laub abschöpfen",1);  // ↳ Schwimmendes Laub vor dem Absinken entnehmen (BP-047.06)
+            Task("fish_probe","Wasser messen",2);  // ↳ Temperatur und Fresslust bestimmen (BP-047.11)
+            Task("fish_feed","Zufutter geben",3);  // ↳ Gabe nach Fresslust
+            Task("fish_filter","Pflanzfilter anlegen",4);  // ↳ Dauerhafte Uferzone
+            if(fishingTask=="fish_feed"){  // ↳ Zufutter mit wählbarer Gabe
+                RangeField("fishing.feed","Gabe",right+4,503,476,dose*10,10,100,n=>feedTenths=Math.Clamp(n/10,1,10),"%",10,true,  // ↳ 10 bis 100 % der Ration in Zehnteln
+                    $"100 % sind {pool.Ration} Portion(en) zu je {Euro.Show(PondCare.Portion)}. Was die Fische nicht fressen, belastet das Wasser stärker als gefressenes Futter.");  // ↳ Erklärt die Gabe im Hinweis des Reglers
+                Hint(FeedOutlook(site,pool,feedQ),right+4,563,476,V.FeedForecast(site.Id,feedQ)==null?Sub:Milk,16,20);  // ↳ Folge der Gabe nach der heutigen Messung
+            }else Hint(fishingTask switch{  // ↳ Ruft Hint auf
                 "fish_clean"=>"Einmal am Tag bis zu 28 Punkte Wasserqualität zurückgewinnen. Das kostet Arbeitszeit.",  // ↳ Für "fish_clean" gilt "Einmal am Tag bis zu 28 Punkte…
-                "fish_filter"=>$"Schilf verbessert die Wasserqualität um 6 Punkte pro Tag. Dafür bleiben dauerhaft {6*site.Modules} statt {8*site.Modules} Plätze.",  // ↳ Für "fish_filter" gilt $"Schilf verbessert die Wasserqualität um…
-                _=>$"{pool.Ration} Portion(en) erhöhen das Wachstum heute um einen Punkt. Futter belastet das Wasser mit drei Punkten."},  // ↳ Für _ gilt $"{pool.Ration} Portion(en) erhöhen das…
-                right+4,486,473,Milk,18,26);  // ↳ Übergibt right+4
+                "fish_skim"=>pool.Floating==0?"Laub aus dem Wind treibt zum Ufer unter dem Wind und sinkt nach zwei Tagen als Schlamm ab. Vom Steg reicht der Kescher drei Meter weit.":  // ↳ Ohne Laub erklärt der Hinweis den Ablauf.
+                    $"{PondCare.Kilos(pool.Floating)} Laub schwimmen, {PondCare.Kilos(V.ReachableLeaves(site.Id))} davon in Reichweite des Stegs. Am Ufer verrottet es zu Humus, im Teich zehrt es als Schlamm Sauerstoff.",  // ↳ Nennt Menge und Reichweite.
+                "fish_probe"=>ProbeNote(pool),  // ↳ Messwert von heute oder letzte Messung
+                _=>$"Schilf verbessert die Wasserqualität um 6 Punkte pro Tag. Dafür bleiben dauerhaft {6*site.Modules} statt {8*site.Modules} Plätze."},  // ↳ Für den Pflanzfilter gilt die bisherige Erklärung.
+                right+4,525,473,Milk,17,23);  // ↳ Höchstens drei Zeilen über der Wegangabe
         }else if(releaseFish){  // ↳ Ende von Bedingung fishingTask is "fish_clean" or…
             T("Alle Fische abgeben?",right+4,330,481,27,Milk,false,true);  // ↳ Zeichnet den Text „Alle Fische abgeben?“
             Hint($"Die Teichwirtschaft übernimmt alle {pool.Total} Tiere ohne Bezahlung. Die Abgabe beider Arten wird am Ufer ausgeführt. Danach kannst du den Teich versetzen oder abbauen.",  // ↳ Ruft Hint auf
@@ -144,7 +165,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 Hint("Trage den Fang heim. Bis morgen verkaufen oder in der Einkochküche verarbeiten. Der Marktwert ist kein garantierter Erlös.",right+4,504,476,Sub,16,22);  // ↳ Ruft Hint auf
             }  // ↳ Ende von Alternativzweig
         }  // ↳ Ende von Alternativzweig
-        var quote=V.PreviewFishing(site.Id,fishingTask,species,releaseFish?pool.Total:angling||stock?fishAmount:1);  // ↳ Initialisiert quote mit V.PreviewFishing(site.Id,fishingTask…
+        var quote=V.PreviewFishing(site.Id,fishingTask,species,releaseFish?pool.Total:angling||stock?fishAmount:1,fishingTask=="fish_feed"?feedQ:0);  // ↳ Zufutter mit der gewählten Gabe, sonst wie bisher
         if(walkedTo!=site.Id){walkedTo=site.Id;shoreMinutes=V.FishingWalk(quote.Order);}  // ↳ Führt den Zweig aus, wenn walkedTo!=site.Id
         double duration=Valley.Length(quote.Order)*Valley.ClockRate;  // ↳ Initialisiert duration mit Valley.Length(quote.Order)*Valley…
         bool onTime=shoreMinutes>=0&&F.Minutes+shoreMinutes+duration/.8+.2<1440;  // ↳ Initialisiert onTime mit shoreMinutes>=0&&F.Minutes+shoreMinutes…
@@ -160,4 +181,59 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             },  // ↳ Ende von anonyme Funktion
             blocked:(quote.Ok&&onTime)?null:why,primary:true,dark:true,size:18,control:"Uferauftrag");  // ↳ Übergibt (quote.Ok&&onTime)?null:why
     }  // ↳ Ende von FishingWindow
+    // Messwert am Steg. Die Temperatur steht erst nach der Messung fest, weil das Wasser dem Wetter verzögert folgt.
+    string ProbeNote(Pool pool){  // ↳ Liefert den Hinweis zum Reiter Wasser messen
+        if(pool.Probed>0&&pool.Probed==F.Day){  // ↳ Heute gemessen: Wert und Empfehlung
+            double t=pool.Probe/10.0;  // ↳ Gemessene Temperatur
+            return $"Heute gemessen: {PondCare.Tenths(pool.Probe)} °C. Fresslust {(int)Math.Round(PondCare.Appetite(t)*100)} %, empfohlen {PondCare.Advice(t)*10} % der Ration. Unter Zufutter ist die Gabe vorgewählt.";  // ↳ Die Empfehlung gilt bis zur Nacht.
+        }  // ↳ Ende von Bedingung heute gemessen
+        return (pool.Probed>0?$"Letzte Messung an Tag {pool.Probed}: {PondCare.Tenths(pool.Probe)} °C. ":"")+  // ↳ Ältere Messungen gelten nicht mehr für heute.
+            "Das Thermometer am Steg zeigt die Wassertemperatur. Kaltes Wasser senkt die Fresslust, warmes zehrt nachts mehr Sauerstoff.";  // ↳ Erklärt den Nutzen der Messung.
+    }  // ↳ Ende von ProbeNote
+    // Folge der gewählten Gabe. Ohne Messung von heute bleibt die Fresslust offen.
+    string FeedOutlook(Site site,Pool pool,int q){  // ↳ Liefert den Hinweis unter dem Regler
+        if(V.FeedForecast(site.Id,q) is not {} f)return pool.Total==pool.Adults?"Zufutter hilft nur beim Wachstum der Jungfische.":  // ↳ Ohne Jungfische lohnt keine Gabe.
+            "Fresslust unbekannt. Miss zuerst das Wasser, dann ist die passende Gabe vorgewählt.";  // ↳ Führt zum Messen.
+        int appetite=(int)Math.Round(PondCare.Appetite(pool.Probe/10.0)*100);  // ↳ Fresslust aus der heutigen Messung
+        return $"Fresslust {appetite} %. "+(f.Waste>0?$"{PondCare.Tenths(f.Waste)} Portionen bleiben übrig. ":"Alles wird gefressen. ")+  // ↳ Reste der Gabe
+            (f.Fed?"":"Die Jungfische werden nicht satt. ")+$"Wasserqualität −{f.Load} Punkte.";  // ↳ Sättigung und Belastung der Nacht
+    }  // ↳ Ende von FeedOutlook
+    // Reiter Technik: Belüfter und Eisfreihalter kaufen, schalten und die heutige Nacht vorausrechnen (BP-047.09, 047.10).
+    // Erst das Gerät wählen, dann kaufen oder schalten. So bleibt je Karte höchstens ein Kauf als Haupthandlung.
+    void PondTechnik(Site site,Pool pool,int right){  // ↳ Zeichnet den Reiter Technik
+        var plan=V.PondPlan(pool,site);  // ↳ Dieselbe Rechnung, die die Nacht anwendet
+        float x=right+4;  // ↳ Linke Textkante im Reiter
+        bool air=pondDevice=="aerator";  // ↳ Gewähltes Gerät
+        ChoiceButton(right,281,241,40,"Belüfter",()=>pondDevice="aerator",air,true,true,17,"Belüfter");  // ↳ Belüfter wählen
+        ChoiceButton(right+252,281,241,40,"Eisfreihalter",()=>pondDevice="deicer",!air,true,true,17,"Eisfreihalter");  // ↳ Eisfreihalter wählen
+        string name=air?"Belüfter":"Eisfreihalter";int mode=air?pool.Aerator:pool.Deicer;  // ↳ Name und Betriebsart des gewählten Geräts
+        decimal price=air?PondCare.AeratorPrice:PondCare.DeicerPrice;int watt=air?PondCare.AirWatt*Math.Max(1,site.Modules):PondCare.IceWatt;  // ↳ Preis und Leistung, der Belüfter mit 30 W je Teichteil
+        string[] modes=air?["Aus","Bei Bedarf","Jede Nacht"]:["Aus","Bei Eis"];  // ↳ Betriebsarten des Geräts
+        T(name,x,352,250,22,Milk,false,true);  // ↳ Gerätename
+        T(mode==0?$"{Euro.Show(price)}   ·   {watt} W":$"{watt} W   ·   {modes[mode-1]}",x+226,352,250,16,Ochre,false,false,true);  // ↳ Preis vor dem Kauf, danach Leistung und Betriebsart
+        Hint(air?$"Hebt den Sauerstoff der Nacht um {PondCare.AirLift:0} mg/l. Bei Bedarf läuft er nur mit Fischen, wenn sonst weniger als {PondCare.AirAuto:0} mg/l bleiben.":  // ↳ Wirkung des Belüfters
+            "Hält bei Eis eine kleine Stelle für den Gasaustausch offen. Der übrige Teich bleibt vereist.",x,380,474,Sub,16,21);  // ↳ Wirkung des Eisfreihalters in zwei Zeilen
+        if(mode==0){  // ↳ Noch kein Gerät dieser Art am Teich
+            string block=V.PondDeviceBlock(site.Id,pondDevice);  // ↳ Dieselbe Prüfung wie beim Kauf
+            string key=pondDevice;  // ↳ Gerät zum Zeitpunkt des Zeichnens
+            ConfirmButton(right,418,493,40,$"{name} kaufen   ·   {Euro.Show(price)}",()=>App.Act(V.BuyPondDevice(site.Id,key),true),  // ↳ Kauft das Gerät für diesen Teich
+                blocked:block==""?null:block,dark:true,size:17,control:name+" kaufen");  // ↳ Gesperrt mit Grund und nächstem Schritt
+        }else{  // ↳ Gerät vorhanden
+            float w=(493-10*(modes.Length-1))/(float)modes.Length;string key=pondDevice;  // ↳ Gleich breite Wahlknöpfe mit 10 Pixel Abstand
+            for(int i=0;i<modes.Length;i++){  // ↳ Ein Knopf je Betriebsart
+                int m=i+1;  // ↳ Betriebsart 1 ist aus
+                ChoiceButton(right+i*(w+10),418,w,40,modes[i],()=>App.Act(V.SetPondDevice(site.Id,key,m)),mode==m,true,true,17,name+" "+modes[i]);  // ↳ Schaltet sofort, Strom fällt erst nachts an
+            }  // ↳ Ende von Zählschleife
+        }  // ↳ Ende von Alternativzweig
+        T("Heute Nacht",x,500,474,20,Milk,false,true);  // ↳ Vorschau der Nacht
+        T($"{plan.Hours:0} Stunden dunkel   ·   Nacht {plan.Low} °C   ·   "+(plan.Ice>0?$"Eis am Morgen {plan.Ice} mm":"kein Eis"),x,528,474,16,Milk);  // ↳ Dauer, Frost und Eis
+        bool shortage=pool.Total>0&&plan.Without<PondCare.Stress;  // ↳ Ohne Belüftung drohen Wachstumsstopp und Verluste.
+        T(pool.Total==0?"Ohne Fische zehrt nur das Wasser selbst.":  // ↳ Leerer Teich
+            $"Sauerstoff am Morgen ohne Belüfter {PondCare.Tenths((int)Math.Round(plan.Without*10))} mg/l"+  // ↳ Tiefstwert ohne Gerät
+            (pool.Aerator>0?$"   ·   mit {PondCare.Tenths((int)Math.Round(plan.With*10))} mg/l":""),x,552,474,16,shortage&&!plan.Air?Coral:Milk);  // ↳ Mit Belüfter zum Vergleich
+        decimal cost=(plan.Air?plan.AirCost:0)+(plan.Heat?plan.IceCost:0);int wh=(plan.Air?plan.AirWh:0)+(plan.Heat?plan.IceWh:0);  // ↳ Strom der Geräte, die heute Nacht laufen
+        T(cost>0||wh>0?$"Strom heute Nacht {Euro.Show(cost)}   ·   {wh} Wh zum Tarif der Kühlung":"Heute Nacht läuft kein Gerät.",x,576,474,16,Ochre);  // ↳ Kosten nur für tatsächlichen Betrieb
+        string last=pool.Oxygen is int o?$"Letzte Nacht   ·   Tiefstwert {PondCare.Tenths(o)} mg/l   ·   Teichstrom {Euro.Show(pool.Power)}":"Noch keine Nacht an diesem Teich.";  // ↳ Messwerte der letzten Nacht
+        Hint(pool.Unpowered?"Letzte Nacht ohne Strom. Kasse oder Tagesrahmen reichten nicht, prüfe die Hofkasse.":last,x,616,474,pool.Unpowered?Coral:Sub,16,21);  // ↳ Ein Ausfall nennt den Grund und den nächsten Schritt
+    }  // ↳ Ende von PondTechnik
 }  // ↳ Ende von Hud
