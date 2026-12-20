@@ -11,7 +11,7 @@ Die Spieltipps gelten für [Windows 1.4.0.0](https://github.com/themakina/Bloom-
 | Tiere halten | [Hühner](#hühner-versorgen) · [Stall ausstatten](#stall-ausstatten) · [Stallarbeit abgeben](#stallarbeit-abgeben) · [Angeln und Fischzucht](#angeln-und-fische-züchten) · [Teichpflege](#wie-pflege-ich-den-teich) |
 | Den Hof ausbauen | [Beete und Wege](#beete-und-wege-gestalten) · [Gebäude](#bauen-und-material-einkaufen) · [Gelände](#gelände-verändern) |
 | Ware bewegen | [Fachmarkt](#einkauf-und-lieferung) · [Routen](#gartenarbeit-planen) · [Lager und Kühlung](#ernte-lagern-und-kühlen) |
-| Den Betrieb führen | [Dorfhandel](#im-dorf-handeln) · [Personal](#personal-einstellen-und-einplanen) · [Aushilfe und Hofkasse](#einen-ausbau-bezahlen) · [Gewinn und Verlust](#was-verdient-der-hof) · [Hofchronik und Stammkunden](#hofchronik-ansehen-und-stammkunden) · [Dorfschau](#dorfschau-und-schausiegel) · [Schwerpunkte](#schwerpunkte-des-hofs) |
+| Den Betrieb führen | [Dorfhandel](#im-dorf-handeln) · [Personal](#personal-einstellen-und-einplanen) · [Aushilfe und Hofkasse](#einen-ausbau-bezahlen) · [Gewinn und Verlust](#was-verdient-der-hof) · [Hofchronik und Stammkunden](#hofchronik-ansehen-und-stammkunden) · [Dorfschau](#dorfschau-und-schausiegel) · [Feste und Markttage](#was-ist-im-dorf-los) · [Schwerpunkte](#schwerpunkte-des-hofs) |
 | Den Tag planen | [Tagesplanung](#den-tag-planen) · [Sprachmodell](#lokales-sprachmodell-einrichten) |
 
 ## Fenster wechseln und den Hof im Blick behalten
@@ -1324,6 +1324,20 @@ Kauft ein Haushalt länger als 10 Tage nichts, ruht eine Stufe. Nach mehr als 28
 **Wie wertet die Jury?** · Nach festen Punkten, ohne Zufall und ohne Mitbewerber. Güte B bringt 25 Punkte, A 40 und Premium 55. Frische bringt bis zu 30 Punkte, am meisten kurz nach Ernte oder Einkochen. Ware, die zur Jahreszeit der Schau Saison hat, bekommt 10 Punkte dazu. Trägt die Charge einen Sortennamen, zum Beispiel bei Äpfeln einer Sorte, kommen 5 Punkte dazu. Das gilt auch für die Ernte einer eigenen [Hofsorte](#wie-züchte-ich-eine-eigene-sorte), wenn du die Linie spätestens am Schautag benannt hast. Am Schautag geerntete Saisonware einer Hofsorte erreicht so schon in Güte A die 85 Punkte für Gold. Ab 55 Punkten gibt es Bronze, ab 70 Silber und ab 85 Gold.
 
 **Was bringt eine Medaille?** · Jede Einreichung steht mit Schau, Punkten und Charge in der Chronik. Medaillen zählen für vier Wertungen der Hofchronik. Ab dem Tag nach der Schau trägt das Erzeugnis ein **Schausiegel**, bis dieselbe Schau im nächsten Hofjahr wiederkehrt. Für Ware mit Siegel bieten Haushalte am Hofstand mehr und zahlen an der Haustür mehr: 1 Prozentpunkt bei Bronze, 2 bei Silber, 3 bei Gold. Hat ein Erzeugnis mehrere gültige Medaillen, zählt die höchste. Deine gültigen Siegel stehen rechts unten auf der Seite **Dorfschau**. In den Kundengeboten steht das Siegel beim Erzeugnis. Eine Medaille öffnet ihre Schauklasse für einen [Schwerpunkt des Hofs](#schwerpunkte-des-hofs).
+
+[Zurück zur Themenübersicht](#spieltipps-für-hof-und-garten)
+
+## Was ist im Dorf los?
+
+> **In Entwicklung nach Windows 1.4.0.0 · Dorfleben** · Auf einem neuen Hof feiert das Dorf an jedem Tag der [Dorfschau](#dorfschau-und-schausiegel) ein Fest auf dem Dorfplatz, jeweils bis 20 Uhr: das **Frühlingsfest** mit Maibaum ab 14 Uhr, das **Sommerfest** mit Lampions ab 15 Uhr, das **Erntedankfest** mit Erntekrone ab 14 Uhr und den **Lichtermarkt** mit Lichtertanne ab 16 Uhr. Dazwischen plant der Dorfrat **Markttage** auf dem Dorfplatz von 8 bis 13 Uhr, außer im Winter, und Besuche des **Wanderhändlers**, der zwei Tage lang von 9 bis 17 Uhr mit seinem Planwagen am Gasthof steht.
+>
+> **Woher weiß ich, was ansteht?** Am Vortag und am Tag selbst meldet die Hofpost Markttag und Wanderhändler unter **Dorfleben**, ein Fest nennt sie in der Meldung zur Dorfschau. **Meldung ansehen** auf der Karte oder **Zum Kalender** im Posteingang öffnet den **Dorfkalender**. Der **Talbote** nennt den nächsten Termin bis drei Tage voraus, ein Klick auf diese Zeile führt ebenfalls in den Kalender. Die Hofsuche findet ihn unter **Dorfkalender**. Oben steht der heutige Termin mit Ort, Zeiten und Schmuck, darunter bis zu vier kommende Termine. **Zeigen** führt die Kamera zum Dorfplatz oder zum Gasthof, das Fenster bleibt offen.
+>
+> **Was habe ich davon?** An einem Termin kommen Gäste von auswärts ins Tal. Die Haushalte verdienen an diesem Abend mehr, beim Markttag 15 %, beim Wanderhändler 10 % und an den Festen 20 bis 40 %. Zwei bis drei Waren der Jahreszeit sind dann stärker gefragt. Der Kalender nennt sie unter **Gefragt**. Halte sie bereit, wenn du an diesem Tag verkaufen möchtest. Eingemachtes aus diesen Waren ist ebenso gefragt.
+>
+> **Wo sind die Haushalte?** Sie kommen nacheinander zum Termin und stehen auf dem Platz oder am Gasthof, bei Regen treffen sie sich im Gasthof. Wimpel zwischen den Laternen, Marktstände und der Planwagen sind Schmuck und sperren keinen Weg. Stände und Wagen stehen ab einer Dreiviertelstunde vor Beginn bis eine Stunde nach Schluss, abends leuchten die Festlichter.
+>
+> Höfe aus einem älteren Spielstand ohne den neuen Dorfplatz haben keinen Dorfkalender. Der Kalender sagt das und empfiehlt einen neuen Hof.
 
 [Zurück zur Themenübersicht](#spieltipps-für-hof-und-garten)
 

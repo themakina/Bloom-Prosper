@@ -423,3 +423,7 @@
 134 138 115 021 018|Kern|native/TalCore|SiteMarks
 134 138 021|Client|native/Tal|MarkPanel
 021 134 115 014|Kern|native/TalCore|ChairPlacement
+088 058 066 087 094|Kern|native/TalCore|VillageEvents VillageStage
+088 058 087 091|Client|native/Tal|VillageCalendar FestivalDress
+088 058 087|Clienttest|native/Tal|VillageEventChecks
+088 058 066 094|Kerntest|native/TalTests|VillageEventTests
