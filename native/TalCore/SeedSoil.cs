@@ -177,7 +177,7 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um die Bodenwärme.
         string head=$"{d.Depth} cm tief · keimt ab {d.Germ} °C";  // ↳ Grundzeile ohne heutige Messung.
         const string morning="Morgens vor 9 Uhr am Beet messen.";  // ↳ Der nächste Schritt ohne gültigen Wert.
         SowingSoil Make(SoilReading? r,SoilVerdict v,string line,string facts,string advice)=>new(plan.Crop,d.Depth,d.Germ,r,v,line,facts,advice);  // ↳ Baut die Anzeige.
-        if(!d.Chilling)return Make(null,SoilVerdict.Hardy,head,$"{name} verträgt kühlen Boden ohne Kälte.","Keine Messung nötig.");  // ↳ Nur Wärmekeimer nehmen Schaden.
+        if(!d.Chilling)return Make(null,SoilVerdict.Hardy,head,$"{name} verträgt kühlen Boden.","Keine Messung nötig.");  // ↳ Nur Wärmekeimer nehmen Schaden. Kurz wie die Meldung beim Messen, damit auch lange Namen wie Rainfarn-Phacelia in die Zeile passen.
         if(By(plan.Site) is {Kind:"glass"})return Make(null,SoilVerdict.Sheltered,head,"Im Gewächshaus keimt die Saat geschützt.","Keine Messung nötig.");  // ↳ Glas schützt die Keimung.
         var r=LastSoil(plan.Site);  // ↳ Letzte Messung an diesem Beet.
         if(r==null)return Make(null,SoilVerdict.Unmeasured,head,"Noch nicht gemessen.",morning);  // ↳ Lädt zur Messung ein.
