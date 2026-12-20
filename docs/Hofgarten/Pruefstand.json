@@ -1470,12 +1470,20 @@
       "supplement": [
         "Sockelgras-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "bdfa82026887ddad9a4fe1bee9d0b41d9102116bca401564d398b9245aa89922",
+      "results": "fef503167706d6a942f9daf9135ffb044f709a2b4565de0d54b78565c2df6382",
+      "supplement": [
+        "Hofhilfe-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "bdfa82026887ddad9a4fe1bee9d0b41d9102116bca401564d398b9245aa89922",
-  "results": "fef503167706d6a942f9daf9135ffb044f709a2b4565de0d54b78565c2df6382",
+  "code": "7dc14acd77694b4f56c1e2834eefd2e2773dde51e0e058445eebff29f00d3564",
+  "results": "85d7e8d2e30a78bddb6d6cba8db3bee834e3cfa2b308c5a93a1380fdbeaab8d1",
   "supplement": [
-    "Hofhilfe-Linux.txt"
+    "Hofziele-Linux.txt"
   ]
 }
