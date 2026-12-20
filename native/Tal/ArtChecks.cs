@@ -229,7 +229,10 @@ public partial class Main  // ↳ Definiert die Klasse Main
             }  // ↳ Ende von Schleife über set.Parts
         }  // ↳ Ende von Schleife über Enum.GetValues<Haven.Prop>()
         Must(World.Ferns>0&&Haven.Model(Haven.Prop.Fern).Parts.Length==4,"Farnsaum im Tal");  // ↳ Prüft „Farnsaum im Tal“
-        GD.Print($"OK PH-MODELLE · sieben Modelle, {pieces} Teile, Maßstab, drei Karten pro Modell, {World.Ferns} Farne");  // ↳ Gibt $"OK PH-MODELLE · sieben Modelle… aus
+        int models=Enum.GetValues<Haven.Prop>().Length;  // ↳ Zählt die Gegenstände, die das Spiel als Modell aufstellt
+        Must(Haven.Library.Count(entry=>entry.Type=="Modell")==models,"Ein Katalogeintrag je Modell");  // ↳ Jeder Gegenstand hat genau einen Eintrag mit Quelle und Lizenz
+        GD.Print($"OK PH-MODELLE · {models} Modelle, {pieces} Teile, Maßstab, drei Karten pro Modell, {World.Ferns} Farne");  // ↳ Nennt die gezählten Modelle statt einer festen Zahl
+        DoorstepChecks();  // ↳ Prüft Gießkanne und Holzeimer vor der eigenen Hütte
         HashSet<string> files=[];  // ↳ Initialisiert files mit []
         foreach(string name in Skins){  // ↳ Verarbeitet jedes name aus Skins
             var set=SurfaceSet.Load(name);  // ↳ Initialisiert set mit SurfaceSet.Load(name)
@@ -266,7 +269,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(Haven.Get("Holz","Fenster","bewittert")!=Haven.Get("Holz","Fenster")  // ↳ Prüft „Witterung, Standort und Rückfall“
             &&Haven.Get("Stein","Boden","Halle")!=Haven.Get("Stein","Boden","Dorf")  // ↳ Ergänzt die Argumente von Must
             &&Haven.Get("Metall","Regal")==Haven.Get("Metall"),"Witterung, Standort und Rückfall");  // ↳ Ergänzt die Argumente von Must
-        GD.Print("OK MATERIALKATALOG · 30 Textursätze, sieben Modelle, drei Himmelskarten und kontextabhängige Auswahl");  // ↳ Gibt "OK MATERIALKATALOG · 30… aus
+        GD.Print("OK MATERIALKATALOG · 30 Textursätze, acht Modelle, drei Himmelskarten und kontextabhängige Auswahl");  // ↳ Gibt "OK MATERIALKATALOG · 30… aus, seit dem Holzeimer mit acht Modellen
         Must(files.Count==128&&files.Count(x=>x.EndsWith("_2k.jpg"))==32&&  // ↳ Prüft „Nahmaterialien und Fugen“
             files.Count(x=>x.EndsWith("_4k.jpg"))==5,"Nahmaterialien und Fugen");  // ↳ Verknüpft die Teilausdrücke mit ==
         var plot=new Site(1,"bed",new(0,0),0,0);  // ↳ Initialisiert plot mit ein neues Objekt vom Typ Site
@@ -360,6 +363,28 @@ public partial class Main  // ↳ Definiert die Klasse Main
         GD.Print("OK ACKERKRUME · 101 Feuchtestufen, Furchen, Steine und Spreu");  // ↳ Gibt "OK ACKERKRUME · 101… aus
         GD.Print($"OK OBERFLÄCHEN · {Skins.Length} Sätze · {files.Count} eindeutige 1K/2K/4K-Texturen mit Farbe, Normalen und Rauheit");  // ↳ Gibt $"OK OBERFLÄCHEN · {Skins… aus
     }  // ↳ Ende von SurfaceChecks
+
+    // Gießkanne und Holzeimer stehen am aktiven Modell der eigenen Hütte. Die Maße beziehen sich auf das
+    // kleine Landhaus: Vorderwand bei 1,755 m, Stufe bis 0,715 m neben der Türmitte, rechter Blumenkasten
+    // ab 0,74 m Höhe, Kletterpflanze ab 2,08 m, Grundfläche 6 × 5 m um die Hausmitte.
+    void DoorstepChecks()  // ↳ Prüft Lage und Umfang der Gegenstände vor der Tür
+    {  // ↳ Beginn von DoorstepChecks
+        const float front=1.755f;  // ↳ Vorderwand des kleinen Landhauses im Hausmodell
+        var hut=V.S.Sites.First(site=>site.Kind=="hut");  // ↳ Die eigene Hütte gibt es in jedem Tal genau einmal
+        var can=World.PropBounds(hut.Id,Haven.Prop.Can);  // ↳ Hüllquader der Gießkanne im Hausmodell oder null
+        var bucket=World.PropBounds(hut.Id,Haven.Prop.Bucket);  // ↳ Hüllquader von Eimer und Henkel oder null
+        Must(can is {} && bucket is {},"Gießkanne und Holzeimer vollständig an der Hütte");  // ↳ Jedes Teil steht genau einmal am aktiven Modell
+        foreach(var box in new[]{can!.Value,bucket!.Value}){  // ↳ Beide Gegenstände erfüllen dieselben Lageregeln
+            Must(box.Position.Y>-.02f&&box.Position.Y<.005f,"Gegenstand steht auf dem Boden "+box);  // ↳ Höchstens 2 cm in der Erde, nie schwebend
+            Must(box.End.Y<.74f,"Gegenstand bleibt unter dem Blumenkasten "+box);  // ↳ Henkel und Tülle berühren den Kasten nicht
+            Must(box.Position.X>.8f&&box.End.X<2.08f,"Stufe, Zugang und Kletterpflanze frei "+box);  // ↳ Rechts neben dem Zugang, links von der Kletterpflanze
+            Must(box.Position.Z>front+.05f&&box.End.Z<2.5f,"Vor dem Sockel und in der Grundfläche "+box);  // ↳ Weder im Sockel noch über die 5 m tiefe Fläche hinaus
+        }  // ↳ Ende von Schleife über beide Gegenstände
+        Must(!can.Value.Intersects(bucket.Value),"Kanne und Eimer stehen getrennt");  // ↳ Die Hüllquader berühren sich nicht
+        foreach(var site in V.S.Sites.Where(site=>site.Kind is "house" or "inn"))  // ↳ Nachbarhäuser und Gasthof
+            Must(World.PropBounds(site.Id,Haven.Prop.Bucket)==null,"Holzeimer nur an der eigenen Hütte "+site.Id);  // ↳ Fremde Häuser bleiben unverändert
+        GD.Print($"OK HÜTTENTÜR · Gießkanne {can.Value.Size.Y*100:0} cm und Holzeimer {bucket.Value.Size.Y*100:0} cm hoch rechts der Tür, am Boden, in der Grundfläche, frei von Stufe, Blumenkasten und Kletterpflanze, nur an der eigenen Hütte");  // ↳ Meldet die geprüften Maße
+    }  // ↳ Ende von DoorstepChecks
 
     void CropVariantChecks()  // ↳ Definiert die Aktion CropVariantChecks
     {  // ↳ Beginn von CropVariantChecks
@@ -754,3 +779,16 @@ public static partial class Crops  // ↳ Definiert die Klasse Crops
         }  // ↳ Ende von CheckSockets
     }  // ↳ Ende von Geometry
 }  // ↳ Ende von Crops
+
+public partial class WorldView  // ↳ Ergänzt die Weltansicht um einen Lesezugriff für die Probe an der Hüttentür
+{  // ↳ Beginn von WorldView
+    internal Aabb? PropBounds(int id,Haven.Prop prop){  // ↳ Hüllquader aller Teile eines Gegenstands im aktiven Modell oder null
+        if(!view.TryGetValue(id,out var entry))return null;  // ↳ Orte ohne Modell haben keine Gegenstände
+        var parts=Haven.Model(prop).Parts.Select(part=>part.Mesh).ToHashSet();  // ↳ Erkennt die Teile an den geteilten Netzen statt an Knotennamen
+        var placed=entry.model.GetChildren().OfType<MeshInstance3D>().Where(child=>parts.Contains(child.Mesh)).ToArray();  // ↳ Nur direkte Kinder des aktiven Modells zählen
+        if(placed.Length!=parts.Count)return null;  // ↳ Fehlende oder doppelt aufgestellte Teile gelten als Fehler
+        var box=placed[0].Transform*placed[0].Mesh.GetAabb();  // ↳ Beginnt mit dem ersten Teil in Hauskoordinaten
+        foreach(var child in placed.Skip(1))box=box.Merge(child.Transform*child.Mesh.GetAabb());  // ↳ Nimmt Henkel und weitere Teile hinzu
+        return box;  // ↳ Liefert den gemeinsamen Hüllquader
+    }  // ↳ Ende von PropBounds
+}  // ↳ Ende von WorldView

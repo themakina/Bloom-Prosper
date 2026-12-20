@@ -785,9 +785,14 @@ PROBE_TYPES.update(Rahmenspiel="Spiel")  # ↳ Eine Probe im Client.
 EVIDENCE.update(Rahmenspiel="Lage an beiden oberen Bildecken, freie Bildmitte bei 4:3, 16:9 und 21:9, Jahreszeiten, Zurückziehen und unveränderter Spielstand im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang der Probe.
 
 # BP-101.02: Schollen, Krümel und Stechkante an frei gemalten Flachbeeten. Die Modellprobe läuft im Linux-Client ohne Bildausgabe.
-LOG.update(Schollenspiel="Schollen-Linux")  # ↳ Bindet die Probe der umgegrabenen Erde an ihren Lauf.
+LOG.update(Schollenspiel="Hofbild-Linux")  # ↳ Bindet die Probe der umgegrabenen Erde an den gemeinsamen Lauf mit Laubrahmen und Hüttentür.
 PROBE_TYPES.update(Schollenspiel="Spiel")  # ↳ Eine Probe im Client.
 EVIDENCE.update(Schollenspiel="Schollen nach dem Umgraben, feine Krümel nach der Saat, Füße in der Krume, dunkle Stechkante, gleiche Variante, Obergrenze im Großbeet und Feuchteanzeige am geladenen Beet")  # ↳ Nennt den Umfang ohne Bildvergleich.
+
+# BP-101.05: Gießkanne und Holzeimer von Poly Haven vor der Tür der eigenen Hütte. Die Lageprobe läuft im Linux-Client ohne Bildausgabe.
+LOG.update(Tuerspiel="Hofbild-Linux")  # ↳ Stammt aus demselben Lauf wie die Schollen.
+PROBE_TYPES.update(Tuerspiel="Spiel")  # ↳ Eine Probe im Client.
+EVIDENCE.update(Tuerspiel="Gießkanne und Holzeimer am Boden rechts der Tür, frei von Stufe, Blumenkasten und Kletterpflanze, getrennt, in der Grundfläche und nur an der eigenen Hütte")  # ↳ Nennt die geprüften Lageregeln.
 
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}

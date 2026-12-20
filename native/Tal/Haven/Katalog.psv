@@ -31,11 +31,12 @@ Textur|Textil|*|*|cotton_jersey|diff_1k nor_gl_1k rough_1k|Markisen, Schirme und
 Textur|Textil|Kleidung|*|denim_fabric|diff_1k nor_gl_1k rough_1k|Hofkleidung, Arbeitshandschuhe und Dorfbevölkerung|CC0-1.0|https://polyhaven.com/a/denim_fabric
 Modell|Blatt|Farn|*|fern_02|gltf alpha_1k arm_1k diff_1k nor_gl_1k|Vier Varianten unter Bäumen und am Wasser|CC0-1.0|https://polyhaven.com/a/fern_02
 Modell|Gerät|Schlauch|*|garden_hose_wall_mounted_01|gltf arm_1k diff_1k nor_gl_1k|Außenwand der Lagerhalle|CC0-1.0|https://polyhaven.com/a/garden_hose_wall_mounted_01
-Modell|Gerät|Kanne|*|watering_can_metal_01|gltf arm_1k diff_1k nor_gl_1k|Auslage am Ausgabeschalter|CC0-1.0|https://polyhaven.com/a/watering_can_metal_01
+Modell|Gerät|Kanne|*|watering_can_metal_01|gltf arm_1k diff_1k nor_gl_1k|Auslage am Ausgabeschalter und vor der Tür der eigenen Hütte|CC0-1.0|https://polyhaven.com/a/watering_can_metal_01
 Modell|Gerät|Spaten|*|rusted_spade_01|gltf arm_1k diff_1k nor_gl_1k|Werkzeugregal und im Einkauf|CC0-1.0|https://polyhaven.com/a/rusted_spade_01
 Modell|Behälter|Topf|*|planter_pot_clay|gltf arm_1k diff_1k nor_gl_1k|Tonpflanzgefäße in Verkaufsfläche und Garten|CC0-1.0|https://polyhaven.com/a/planter_pot_clay
 Modell|Behälter|Kiste|*|wooden_crate_01|gltf arm_1k diff_1k nor_gl_1k|Lagerregale|CC0-1.0|https://polyhaven.com/a/wooden_crate_01
 Modell|Behälter|Fass|*|barrel_03|gltf arm_1k diff_1k nor_gl_1k|Lagerregale|CC0-1.0|https://polyhaven.com/a/barrel_03
+Modell|Behälter|Eimer|*|wooden_bucket_01|gltf arm_1k diff_1k nor_gl_1k|Holzeimer neben der Tür der eigenen Hütte|CC0-1.0|https://polyhaven.com/a/wooden_bucket_01
 Licht|Himmel|*|*|kloofendal_48d_partly_cloudy_puresky|2k|Himmelslicht und Reflexionen bei hoher Sonne|CC0-1.0|https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky
 Licht|Himmel|*|Wolken|kloofendal_overcast_puresky|2k|Regen, Dunst und bedeckter Himmel|CC0-1.0|https://polyhaven.com/a/kloofendal_overcast_puresky
 Licht|Himmel|*|Dämmerung|syferfontein_6d_clear_puresky|1k|Flache Sonne an den Tagesrändern|CC0-1.0|https://polyhaven.com/a/syferfontein_6d_clear_puresky

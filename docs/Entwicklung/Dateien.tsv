@@ -837,6 +837,15 @@ native/Tal/Haven/watering_can_metal_01/textures/watering_can_metal_01_nor_gl_1k.
 native/Tal/Haven/watering_can_metal_01/watering_can_metal_01.bin	Ressource	Modelle und Materialien	–	–	Binärbestand	–
 native/Tal/Haven/watering_can_metal_01/watering_can_metal_01.gltf	Ressource	Modelle und Materialien	–	–	glTF und Puffer	–
 native/Tal/Haven/watering_can_metal_01/watering_can_metal_01.gltf.import	Erzeugt	Modelle und Materialien	–	–	Godot-Original	–
+native/Tal/Haven/wooden_bucket_01/textures/wooden_bucket_01_arm_1k.jpg	Ressource	Modelle und Materialien	–	–	Dateikennung	–
+native/Tal/Haven/wooden_bucket_01/textures/wooden_bucket_01_arm_1k.jpg.import	Erzeugt	Modelle und Materialien	–	–	Godot-Original	–
+native/Tal/Haven/wooden_bucket_01/textures/wooden_bucket_01_diff_1k.jpg	Ressource	Modelle und Materialien	–	–	Dateikennung	–
+native/Tal/Haven/wooden_bucket_01/textures/wooden_bucket_01_diff_1k.jpg.import	Erzeugt	Modelle und Materialien	–	–	Godot-Original	–
+native/Tal/Haven/wooden_bucket_01/textures/wooden_bucket_01_nor_gl_1k.jpg	Ressource	Modelle und Materialien	–	–	Dateikennung	–
+native/Tal/Haven/wooden_bucket_01/textures/wooden_bucket_01_nor_gl_1k.jpg.import	Erzeugt	Modelle und Materialien	–	–	Godot-Original	–
+native/Tal/Haven/wooden_bucket_01/wooden_bucket_01.bin	Ressource	Modelle und Materialien	–	–	Binärbestand	–
+native/Tal/Haven/wooden_bucket_01/wooden_bucket_01.gltf	Ressource	Modelle und Materialien	–	–	glTF und Puffer	–
+native/Tal/Haven/wooden_bucket_01/wooden_bucket_01.gltf.import	Erzeugt	Modelle und Materialien	–	–	Godot-Original	–
 native/Tal/Haven/wooden_crate_01/textures/wooden_crate_01_arm_1k.jpg	Ressource	Modelle und Materialien	–	–	Dateikennung	–
 native/Tal/Haven/wooden_crate_01/textures/wooden_crate_01_arm_1k.jpg.import	Erzeugt	Modelle und Materialien	–	–	Godot-Original	–
 native/Tal/Haven/wooden_crate_01/textures/wooden_crate_01_diff_1k.jpg	Ressource	Modelle und Materialien	–	–	Dateikennung	–

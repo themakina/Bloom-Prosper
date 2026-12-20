@@ -48,6 +48,7 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
             return;  // ↳ Beendet den Aufruf
         }  // ↳ Ende von Bedingung address.Form==HouseForm.New
         Architecture.Sign(house,Math.Max(1,address.Number).ToString(),new(-.779f,1.78f,z+.074f),.185f,Colors.White);  // ↳ Ruft Architecture.Sign auf
+        if(site.Kind=="hut")Haven.Doorstep(house,z);  // ↳ Nur die eigene Hütte bekommt Gießkanne und Holzeimer vor die Tür
         if(address.Form==HouseForm.Inn)  // ↳ Ruft Architecture.Sign auf, falls address.Form==HouseForm.Inn
             Architecture.Sign(house,"G A S T H O F    "+string.Join(" ",address.InnName.ToUpperInvariant().ToCharArray()),new(0,2.733f,z+.136f),.288f,new("fff2d5"));  // ↳ Ruft Architecture.Sign auf
     }  // ↳ Ende von Frontage
