@@ -211,7 +211,9 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     public IReadOnlyList<DealWeek> RemainingDealWeeks(SupplyDeal d)=>DealSchedule(d.Next,d.Units,d.Grade,DealSources(d.K),  // ↳ Berücksichtigt auch frühere Abholungen aus konkurrierenden Zusagen derselben Ware.
         d.OpenSchedule,d.Done+d.Missed,d.AllowPartial,Contracts.Where(other=>other!=d&&other.K==d.K));  // ↳ Der eigene Vertrag erscheint nur einmal.
 
-    public sealed record ColdPickup(int Lot,int Free,int Capacity,Manifest? Trip,DealEvening? After,int WorseDay,string Reason);  // ↳ Genau eine heutige Heimfahrt, ohne Reservierung, mit Auswirkung auf den gewählten Abend.
+    public sealed record ColdPickup(int Lot,int Free,int Capacity,Manifest? Trip,DealEvening? After,int WorseDay,string Reason){  // ↳ Nur eine heutige Heimfahrt ohne Reservierung.
+        public ColdWait? Wait {get;init;}  // ↳ Alternative bei zu kurzer Haltbarkeit, nie zum erreichbaren Hausbestand addieren.
+    }  // ↳ Ende des Vergleichs.
     public ColdPickup? ColdForPickup(int id,int day,SupplyDeal? signed,DealTerms? draft,bool staff=false){  // ↳ Prüft eine reale Kühlcharge vor der Unterschrift und bei laufender Zusage gleich.
         if((signed==null)==(draft==null)||FindLot(id) is not {Store:>0} lot)return null;  // ↳ Kein Mischfall und keine bereits im Haus liegende Ware.
         if(signed==null){  // ↳ Nur die tatsächlich noch angebotenen Termine vergleichen.
@@ -224,9 +226,14 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         ColdPickup Block(string reason,Manifest? trip=null)=>new(id,free,capacity,trip,null,0,reason);  // ↳ Ohne ausführbare Fahrt keine fiktive Hausmenge.
         if(lot.Q<signed.Grade)return Block("Diese Charge erreicht die vereinbarte Güte nicht.");  // ↳ Niedrigere Güte nicht als Ersatz anbieten.
         if(free==0)return Block("Keine freie Ware. Prüfe Reservierung und Haltbarkeit.");  // ↳ Auch während einer laufenden Fahrt nur freie Reste anzeigen.
+        ColdWait? wait=null;  // ↳ Nur bei einer zu kurzen Haltbarkeit ist weiteres Kühlen entscheidend.
+        if(lot.Until<day&&Chillable(lot)){  // ↳ Die Rechnung beschränkt sich auf erreichbare Kühlgewinne der nächsten Woche.
+            CashPlan(Math.Min(ForecastDays,day-F.Day),0,out var cooling);  // ↳ Vorhandene Prognose mit eingerechneten Zahlungen und tatsächlicher Akkuladung.
+            wait=ColdLife(lot,cooling,day);  // ↳ Eine mögliche spätere Fahrt reserviert keine Kapazität.
+        }  // ↳ Ende der Wartealternative.
         var trip=PlanFreight(new(lot.Store,0,Math.Min(capacity,free),staff,id));  // ↳ Fahrt bis zum Haus mit genau dieser Charge.
-        if(!trip.CanStart)return Block(trip.Reason);  // ↳ Verwende die Sperre der tatsächlichen Tour.
-        if(F.Minutes+trip.Budget>=1440-1e-8)return Block("Heute reicht die Zeit bis Mitternacht nicht sicher. Morgen erneut prüfen.",trip);  // ↳ Einschließlich Ladezeit muss die Heimfahrt heute noch abschließbar sein.
+        if(!trip.CanStart)return Block(trip.Reason) with{Wait=wait};  // ↳ Verwende die Sperre der tatsächlichen Tour.
+        if(F.Minutes+trip.Budget>=1440-1e-8)return Block("Heute reicht die Zeit bis Mitternacht nicht sicher. Morgen erneut prüfen.",trip) with{Wait=wait};  // ↳ Einschließlich Ladezeit muss die Heimfahrt heute noch abschließbar sein.
         var others=Contracts.Where(x=>x.K==signed.K&&x!=signed).ToArray();  // ↳ Alle anderen Kunden greifen auf dieselben verbleibenden Stücke zu.
         Dictionary<int,DealEvening> Plan(IEnumerable<DealSupply> supply){  // ↳ Die gemeinsame Zeitfolge einmal je Vergleich auswerten.
             var result=new Dictionary<int,DealEvening>();  // ↳ Eine einzige Hausabholung je Abend hat einen eindeutigen Schlüssel.
@@ -236,7 +243,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         var sources=DealSources(lot.K).ToArray();var before=Plan(sources);  // ↳ Im Haus und im Beet vorhandene Mengen nur einmal ermitteln.
         var after=Plan(sources.Append(new(F.Day,lot.Until,lot.Q,trip.Count)));  // ↳ Ohne zusätzlichen Kühlgewinn und ohne weitere Fahrten rechnen.
         int worse=after.Where(x=>x.Value.Missing>before[x.Key].Missing).Select(x=>x.Key).DefaultIfEmpty().Min();  // ↳ Neu erreichbare Teilschwellen können einem späteren Abend Ware entziehen.
-        return new(id,free,capacity,trip,after[day],worse,"");  // ↳ Nur zur Ansicht, der Ladeschein prüft beim Start erneut.
+        return new(id,free,capacity,trip,after[day],worse,""){Wait=wait};  // ↳ Nur zur Ansicht, der Ladeschein prüft beim Start erneut.
     }  // ↳ Ende des Gegenvergleichs.
 
     public DealTrip? TodayDealTrip(){  // ↳ Rechnet nur beim Blick auf den fälligen Vertrag, ohne einen Auftrag zu erteilen.

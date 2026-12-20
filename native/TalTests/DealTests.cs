@@ -657,6 +657,33 @@ static class DealTests  // ↳ Definiert die Klasse DealTests
         Check(farm.Deal!.Buyer=="mill"&&Booked(farm,"Vertragsstrafe",false)==q.Penalty,"Letzter Fehlabend trotz Kündigung");  // ↳ Eine Kündigung ersetzt keine fällige Zahlung.
         Console.WriteLine("OK VERTRAGSENDE · nächster Abend bleibt, keine Vorschüsse oder Erstattung, frühere Teilzahlung und Strafe, zweite Zusage, Laden und zwei entfallene Abende");  // ↳ Protokolliert die tatsächlichen Zahlungen.
     }  // ↳ Ende der Kündigungsprobe.
+    static void ColdWaitChecks(){  // ↳ Dieselbe Kühlcharge erreicht erst nach drei Nächten die nötige Haltbarkeit.
+        const string k="radish";var v=Valley.Create(263);v.F.Money=600;  // ↳ Regulärer kurzer Verfall innerhalb einer Woche.
+        Good(v.Build("shed",new(4,3)));int site=v.At(new(4,3))!.Id;Good(v.Install(site));Supply(v,k,1,1);  // ↳ Eigenes Lager und eine echte Charge.
+        Good(v.Send(v.PlanFreight(new(0,site,1))));for(int i=0;i<5000&&v.Busy;i++)v.Advance(.1);  // ↳ Nur eingelagerte Ware gewinnt Kühltage.
+        var lot=v.S.Lots.Single(l=>l.Store==site);int day=lot.Until+1;  // ↳ Bei sofortiger Fahrt fehlt ein Tag.
+        int lead=day-v.F.Day;var terms=v.DealQuote(k,new(1,7){Start=lead==Valley.DealLead?null:lead},quantity:1);  // ↳ Die einzige Abholung liegt hinter der heutigen Haltbarkeit.
+        var raw=ValleyStore.Encode(v);var first=v.ColdForPickup(lot.Id,day,null,terms);decimal cost=v.CoolingPlan().Single().Cost;  // ↳ Ohne künftige Käufe und bei gleichem Wetter vergleichen.
+        Check(first is {After.ExpectedPickup:0,Wait.Nights:3}&&first.Wait.Value.Ready==v.F.Day+3&&first.Wait.Value.Until==day&&  // ↳ Eine erst geplante Kühlung zählt nicht in die Heimfahrt von heute.
+            first.Wait.Value.RoomCost==cost*3&&first.Wait.Value.Heat==v.HeatCoolingShare&&raw.SequenceEqual(ValleyStore.Encode(v)),"Drei Kühlnächte vor Zusage");  // ↳ Der Vergleich benötigt weder Geld noch Material.
+        var limited=Reload(v);Good(limited.ConfigureCold(site,1,0));  // ↳ Strombedarf ohne verfügbares Tageslimit.
+        Check(limited.ColdForPickup(lot.Id,day,null,terms)?.Wait is {Ready:0,Reason:"Limit überschritten",RoomCost:0},"Kein Gewinn beim Tageslimit");  // ↳ Ein nicht bezahlbarer Lauf rettet die Ware nicht.
+        var worn=Reload(v);Good(worn.SetUpkeepRule(true));worn.S.Upkeep!.Wear[site]=99;  // ↳ Eine Nacht vor dem sicheren Ausfall.
+        var wait=worn.ColdForPickup(lot.Id,day,null,terms)?.Wait;var week=worn.Forecast();  // ↳ Betrieb und Liefervergleich müssen dieselbe Nacht zählen.
+        Check(wait is {Ready:0,Reason:"Ausgefallen"}&&wait.Value.RoomCost==cost&&wait.Value.Stopped==v.F.Day+1&&week.Cooling==cost&&  // ↳ Nur die erste Nacht läuft noch.
+            week.Days.Single(x=>x.Expiring==1).Day==lot.Until,"Keine Kühlung jenseits des Ausfalls");  // ↳ Auch die Betriebsübersicht nimmt keinen zusätzlichen Kühltag an.
+        Until(ref worn,day);Check(worn.FindLot(lot.Id)==null&&worn.S.Spoiled==1&&worn.Cold(site)!.Paid==cost,"Echter Verderb und nur eine bezahlte Nacht");  // ↳ Die negative Gegenprobe verwendet dieselbe Ware.
+        Good(v.SignDeal(terms,true));for(int n=1;n<=3;n++){  // ↳ Der vorgesehene Heimweg bleibt bis zur tatsächlichen Abfahrt frei.
+            var quote=v.CoolingPlan().Single();Good(v.Finish());v=Reload(v);  // ↳ Echte Nächte samt Wetterwechsel, nach jeder Nacht erneut laden.
+            var check=v.ColdForPickup(lot.Id,day,v.Deal,null);  // ↳ Dieselbe Charge nach bereits gutgeschriebenen Dritteltagen.
+            Check(v.F.Reports[^1].Log.Expense.GetValueOrDefault("Kühlstrom")==quote.Cost&&v.RemainingDealWeeks().Single().Evening.Stock==0&&  // ↳ Auch vollständig gekühlte Ware bleibt außerhalb des Hauslagers.
+                (n<3?check?.Wait?.Nights==3-n:check is {Wait:null,After.ExpectedPickup:1}),"Kühlgutschrift nach Laden "+n);  // ↳ Die noch erforderlichen Nächte zählen herunter.
+        }  // ↳ Ende der echten Kühlnächte.
+        Good(v.Send(v.PlanFreight(new(site,0,1,Lot:lot.Id))));for(int i=0;i<5000&&v.Busy;i++)v.Advance(.1);  // ↳ Erst jetzt die Heimfahrt buchen.
+        Until(ref v,day);Check(v.DealStock(k,1)==1,"Am letzten haltbaren Abend im Haus");  // ↳ Die Abholung erfolgt noch vor dem Verderb.
+        decimal cash=v.F.Money;Good(v.Finish());v=Reload(v);Check(v.F.Money==cash+terms.Price+terms.Bonus&&v.Deal==null&&v.S.Spoiled==0,"Abholung tatsächlich bezahlt");  // ↳ Die Prognose darf keinen Ertrag vorwegnehmen.
+        Console.WriteLine("OK KÜHLFRIST · drei Nächte, Limit, Ausfall nach erster Nacht, Verderb oder bezahlte Abholung nach Heimfahrt und Laden");  // ↳ Nachweis der beiden unabhängigen Wege.
+    }  // ↳ Ende der Kühlprobe.
     static void ColdPickupChecks(){  // ↳ Die Kühlzelle liefert erst nach dem Entladen am Haus.
         const string k="pumpkin";var v=Valley.Create(263);v.F.Money=600;  // ↳ Kürbis hat zwei geeignete Vertragspartner.
         Good(v.Build("shed",new(4,3)));int cold=v.At(new(4,3))!.Id;Good(v.Install(cold));Supply(v,k,1,1);  // ↳ Ein Stück Güte A als eigene Charge.
@@ -1282,6 +1309,7 @@ static class DealTests  // ↳ Definiert die Klasse DealTests
         FullCalendar();  // ↳ Die vollständige belegbare Laufzeit ohne überlappende Abende prüfen.
         MarketNights();  // ↳ Variable Erlöse getrennt vom unveränderten Festpreis prüfen.
         EndAfterNext();  // ↳ Die Kündigung beendet nur die gewählte Zusage nach dem nächsten Abend.
+        ColdWaitChecks();  // ↳ Kühldauer und Abholtermin im selben Verlauf vergleichen.
         ColdPickupChecks();  // ↳ Verfolgt eine echte Heimfahrt vor der Bindung und nach der Zusage.
         ParallelPickups();  // ↳ Prüft konkurrierende Ware einschließlich der tatsächlichen Geldbewegung.
         WideDates();  // ↳ Längste und kürzeste Folgen vor den historischen Standardproben prüfen.
