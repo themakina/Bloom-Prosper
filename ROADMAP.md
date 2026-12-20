@@ -2,9 +2,9 @@
 
 [Startseite](README.md) · [Projektstand](PROJECT_STATUS.md) · [Master-Konzept](docs/Weitental2/MASTER_CONCEPT.md) · [Anforderungsregister](FEATURE_REGISTRY.md)
 
-**Abschluss des Grundspiels.** Ziel für die nächste Veröffentlichung ist ein vollständig spielbares Grundspiel. Vor der Freigabe prüfen wir die zugesagten Spielabläufe, bestehende Spielstände und die offenen Risiken anhand des [Anforderungsregisters](FEATURE_REGISTRY.md). Jede offene Teilfunktion behält ihre BP-Nummer, ihre Priorität und ihren tatsächlichen Prüfstand.
+**Grundspiel mit 1.6.0.0.** Mit der Freigabe 1.6.0.0 gilt das Grundspiel vorerst als fertig. Geprüft sind die zugesagten Spielabläufe automatisch unter Linux und mit dem Windows-Paket, die persönliche Spielabnahme steht aus. Bestehende Spielstände und offene Risiken bleiben im [Anforderungsregister](FEATURE_REGISTRY.md) erfasst. Jede offene Teilfunktion behält ihre BP-Nummer, ihre Priorität und ihren tatsächlichen Prüfstand.
 
-**Nach der Veröffentlichung** führen wir neue Inhalte und zusätzliche Spielmechaniken als Erweiterungen. Fehlerbehebungen, Schutz der Spielstände, Kompatibilität und Wartung gehören weiterhin zum Grundspiel.
+**Seit 1.6.0.0** kommen neue Inhalte und zusätzliche Spielmechaniken als Erweiterungen hinzu. Fehlerbehebungen, Schutz der Spielstände, Kompatibilität und Wartung gehören weiterhin zum Grundspiel.
 
 **Zuerst Preise und Belegung absichern.** Ein Hof darf Ware, Arbeitszeit und Geld jeweils nur einmal verwenden. Darauf bauen verlässliche Verträge, Aufgabenplanung und die optionale lokale KI auf. Die Fachbereiche entwickeln ihre spielbaren Abläufe parallel weiter.
 
@@ -41,20 +41,20 @@ Die Fertig-Liste sammelt, was beim Durchspielen aus Sicht einer Person ohne Vorw
 | Priorität | Was wirkt unfertig? | Registerpunkt | Stand |
 |---|---|---|---|
 | P0 | Ab dem zweiten Jahr fehlen Ziele. Das Geld wächst, neue Aufgaben und lohnende Ausgaben fehlen. Der Umsatz stößt an die Kaufkraft der Haushalte im Dorf | BP-094.08 | Offen, siehe [Balance](GAME_BALANCE.md) |
-| P0 | Die Grafik erreicht das Zielbild nicht. Ein frisch angelegtes Beet ist in der Hofansicht nur ein kleiner runder Fleck | BP-101, BP-030.02, BP-136.07 | Grafik offen, siehe [Grafik und Spielgefühl](#nächste-ziele-für-grafik-und-spielgefühl). In Entwicklung auf main: Im Lernweg fährt die Kamera nach „Beete anlegen“ an das erste Beet heran |
+| P0 | Die Grafik erreicht das Zielbild nicht. Ein frisch angelegtes Beet ist in der Hofansicht nur ein kleiner runder Fleck | BP-101, BP-030.02, BP-136.07 | Grafik offen, siehe [Grafik und Spielgefühl](#nächste-ziele-für-grafik-und-spielgefühl). Erledigt in 1.6.0.0: Im Lernweg fährt die Kamera nach „Beete anlegen“ an das erste Beet heran |
 | P0 | Niemand hat das Spiel unter Windows ohne Vorwissen vom Start bis ins zweite Jahr gespielt | BP-118.01, BP-136 | Offen, siehe [Abnahme](#weitere-offene-prüfungen) |
-| P1 | Beim Programmstart erschien das Logo der Spiel-Engine | BP-118.02 | In Entwicklung auf main: eigenes Startbild |
-| P1 | Die Jahreszeit wechselte still, obwohl sich Saisonpreise und das Sortiment des Fachmarkts ändern | BP-103.18 | In Entwicklung auf main: Hofpost und Talbote melden den Wechsel |
-| P1 | Es gab keinen Titelbildschirm mit Hauptmenü. Das Spiel öffnete direkt den Hof | BP-006.03 | In Entwicklung auf main: Titelbild mit Weiterspielen, Spielständen, Einstellungen, Spielhilfe und Beenden. Eigene Zeilen für neues Spiel und Laden sowie Mitwirkende offen |
+| P1 | Beim Programmstart erschien das Logo der Spiel-Engine | BP-118.02 | Erledigt in 1.6.0.0: eigenes Startbild |
+| P1 | Die Jahreszeit wechselte still, obwohl sich Saisonpreise und das Sortiment des Fachmarkts ändern | BP-103.18 | Erledigt in 1.6.0.0: Hofpost und Talbote melden den Wechsel |
+| P1 | Es gab keinen Titelbildschirm mit Hauptmenü. Das Spiel öffnete direkt den Hof | BP-006.03 | Erledigt in 1.6.0.0: Titelbild mit Weiterspielen, Spielständen, Einstellungen, Spielhilfe und Beenden. Eigene Zeilen für neues Spiel und Laden sowie Mitwirkende offen |
 | P1 | Viele Einträge im Katalog sind nicht spielbar. Ziegen, Schafe und Bienen fehlen | BP-115.05 | Offen |
-| P1 | Die Sprechblase der Einführung überdeckte Schaltflächen im Fensterkopf und die Beschriftung „Hofstand“ | BP-136.07 | In Entwicklung auf main: die Sprechblase sucht eine Lage neben dem Ziel, die keine Schaltfläche und keine Beschriftung verdeckt |
+| P1 | Die Sprechblase der Einführung überdeckte Schaltflächen im Fensterkopf und die Beschriftung „Hofstand“ | BP-136.07 | Erledigt in 1.6.0.0: die Sprechblase sucht eine Lage neben dem Ziel, die keine Schaltfläche und keine Beschriftung verdeckt |
 | P1 | Die Fenster für Garten und Gießen sind sehr dicht beschrieben | BP-105.05 | Offen |
 | P2 | Auf Rechnern ohne deutsche Spracheinstellung stehen manche Dezimalzahlen mit Punkt, etwa „9.8 h“ neben „1,07 m/s“. Große Zahlen haben keinen Tausenderpunkt, etwa „10777 m zu Fuß“ | BP-105 | Offen |
-| P2 | Einzahl und Mehrzahl passten nicht überall, etwa „1 Beete erntereif“ oder „1 Plätze frei“ | BP-105.06 | In Entwicklung auf main für Nachtruhe, Morgenrunde, Lager, Wege, Gruppen, Hofübersicht und Brunnen. Arbeitsplan, Handel, Betriebsfenster und Texte für das lokale Modell offen |
-| P2 | Nach dem ersten Verkauf stand der Erlös als Kassenstand da | BP-136.07 | In Entwicklung auf main |
-| P2 | Gelände, Hofverwaltung, Hofbuch und Bedienung unter „Mehr“ sowie Figur verfolgen und Kameramenü in der Kartenansicht zeigten beim Zeigen nur den allgemeinen Satz zur Auswahl eines Beets | BP-105.06 | In Entwicklung auf main: jeder Eintrag erklärt seinen Zweck |
-| P2 | Neben dem Kompass der Karte stehen Blickrichtung und Neigung ohne Erklärung als „032° / 33°“ | BP-105.06 | In Entwicklung auf main: der Hinweis beim Zeigen nennt „Blickrichtung 032° nach Nordosten, Neigung 33° nach unten“ |
-| P2 | Beim Zeilenumbruch rutschte eine Einheit allein in die nächste Zeile, etwa „21“ am Ende und „°C“ am Anfang der nächsten Zeile im Talboten | BP-105.06 | In Entwicklung auf main: Zahl und Einheit bleiben in allen Fließtexten zusammen |
+| P2 | Einzahl und Mehrzahl passten nicht überall, etwa „1 Beete erntereif“ oder „1 Plätze frei“ | BP-105.06 | Erledigt in 1.6.0.0 für Nachtruhe, Morgenrunde, Lager, Wege, Gruppen, Hofübersicht und Brunnen. Arbeitsplan, Handel, Betriebsfenster und Texte für das lokale Modell offen |
+| P2 | Nach dem ersten Verkauf stand der Erlös als Kassenstand da | BP-136.07 | Erledigt in 1.6.0.0 |
+| P2 | Gelände, Hofverwaltung, Hofbuch und Bedienung unter „Mehr“ sowie Figur verfolgen und Kameramenü in der Kartenansicht zeigten beim Zeigen nur den allgemeinen Satz zur Auswahl eines Beets | BP-105.06 | Erledigt in 1.6.0.0: jeder Eintrag erklärt seinen Zweck |
+| P2 | Neben dem Kompass der Karte stehen Blickrichtung und Neigung ohne Erklärung als „032° / 33°“ | BP-105.06 | Erledigt in 1.6.0.0: der Hinweis beim Zeigen nennt „Blickrichtung 032° nach Nordosten, Neigung 33° nach unten“ |
+| P2 | Beim Zeilenumbruch rutschte eine Einheit allein in die nächste Zeile, etwa „21“ am Ende und „°C“ am Anfang der nächsten Zeile im Talboten | BP-105.06 | Erledigt in 1.6.0.0: Zahl und Einheit bleiben in allen Fließtexten zusammen |
 | P2 | Mitwirkende und Lizenzen lassen sich im Spiel nicht aufrufen. Die Texte liegen nur dem Paket bei | BP-001 | Offen |
 
 ## Welche Arbeiten hängen voneinander ab?
@@ -101,7 +101,7 @@ Die Tabelle ordnet den Auftrag zur intelligenten Spielwelt nach Fachgebiet und A
 | P1 | 080.04 KI-Entscheidungen mit Gründen und Nachprüfung | 21 | Lokale KI |
 | P1 | 082.03 Berechtigungsstufen je KI-Modul | 22 | Lokale KI |
 | P1 | [Wirtschaftliche Balance](GAME_BALANCE.md) mit `--balance` | 11 | Balance |
-| P1 | 094.08 Ausbauziele für das zweite Jahr und danach, erster Schritt 094.13 [Gäste im Tal](GAME_BALANCE.md#wie-viel-mehr-kann-das-dorf-mit-gästen-kaufen), zweiter Schritt 014.06 [Baugebühr für weitere Gewächshäuser und Schuppen](GAME_BALANCE.md#was-kostet-das-zehnte-gewächshaus), beide in Entwicklung auf main | 23, Lückenliste | Balance, danach Langzeitmotivation |
+| P1 | 094.08 Ausbauziele für das zweite Jahr und danach, erster Schritt 094.13 [Gäste im Tal](GAME_BALANCE.md#wie-viel-mehr-kann-das-dorf-mit-gästen-kaufen), zweiter Schritt 014.06 [Baugebühr für weitere Gewächshäuser und Schuppen](GAME_BALANCE.md#was-kostet-das-zehnte-gewächshaus), beide seit 1.6.0.0 | 23, Lückenliste | Balance, danach Langzeitmotivation |
 | P1 | 007.03 Spielprofile von Sandbox bis Experte | 24 | noch ohne Bereich |
 | P2 | 086.03 Konkurrenzbetriebe mit eigenem Zustand | 7 | noch ohne Bereich, nach P1 |
 | P2 | 083.05 Gedächtnis mit Gewicht und Verfall | 8 | Lokale KI |
@@ -135,7 +135,7 @@ Wer eine eigene Erbse züchtet, soll sie nach der Dorfschau und zwei bezahlten L
 
 **P0 · 11–18 Personentage.** Als Orientierung für die ersten zehn Arbeitstage an Tag 1–2 A1 und die Gegenproben anlegen, an Tag 3–5 A2, an Tag 6–8 A3 und an Tag 9–10 A4 mit dem ersten Abgleich aus A5 angehen. Bei Zeitmangel zuerst die Kreuzung sichern.
 
-- **A1 · Sechs Höfe sichern** · BP-115.02, BP-115.03, BP-118.01, BP-121. Windows 1.5.0.0 und Entwicklung getrennt erfassen. Erstverkauf, Saatmangel, Kreuzung, Kühllager, Übergabe um Mitternacht und Großbetrieb mit Inventar, Aufträgen und Kasse laden und wiederholen. A2–A4 vor Eingriffen prüfen. Fehlende Hardware offen ausweisen.
+- **A1 · Sechs Höfe sichern** · BP-115.02, BP-115.03, BP-118.01, BP-121. Windows 1.6.0.0 und Entwicklung getrennt erfassen. Erstverkauf, Saatmangel, Kreuzung, Kühllager, Übergabe um Mitternacht und Großbetrieb mit Inventar, Aufträgen und Kasse laden und wiederholen. A2–A4 vor Eingriffen prüfen. Fehlende Hardware offen ausweisen.
 - **A2 · Kreuzung schützen** · Nach A1 · BP-038.06, BP-038.07, BP-066.06, BP-136.10. Tageshilfe, Morgenrunde, Personal, Sammelernte und Lieferplan verwenden denselben Befund mit Sperrgrund und Nächten bis Saatreife. Drei rechtzeitig reife Beete zu je zwei Stück, eines gekreuzt, ergeben vier frei lieferbare und zwei nur bei Aufgabe der Kreuzung. Abbruch und Laden erhalten sie. Wird der bestätigte Auftrag vor dem ersten Pflücken abgebrochen, bleibt die Kreuzung erhalten. Nach dem ersten Korb zählt der Rest als Frischware. Auch nach Laden und zwei weiteren Nächten steht dann keine Saat zur Wahl. Normale Ernte bleibt direkt. Der Hofhinweis ist für den Übergang zur Saatreife und für volle Saatlager mit der Tastatur geprüft.
 - **A3 · Saatbedarf prüfen** · Nach A1 · BP-031.01, BP-031.02, BP-065.14, BP-136.08. Hilfe und Saatplan rechnen je Beet mit Fläche, Abstand und Vormerkungen. Für 4, 8 und 12 m² normal 1, 2 und 3 Portionen, eng 2, 4 und 6. Je eine zu wenig, genau genug und eine mehr ergeben 18 Vergleiche mit der Ausführung. Bestellte Saat getrennt zeigen. Die [Bedarfsprobe](docs/Weitental2/TESTING.md#saatbedarf-und-liefertermine-auf-dem-hof) verbindet Punktsaat, Einkauf und Rückkehr in derselben Sitzung. Teilabholung, Dichtewechsel und spätere Reihen neben bereits gesetzten Punkten weiter prüfen.
 - **A4 · Lagerort beachten** · Nach A1 · BP-064.03, BP-065.15, BP-068.01. Drei gekühlte Stücke ergeben ohne Hausbestand null Marktware, mit zwei im Haus höchstens zwei. Direkt aus der Kühlung die Dorfrunde vergleichen oder für den Markt umlagern. Gebundene, gesperrte und verladene Ware ausschließen. Budget, Frist und Transportperson erneut prüfen. Bei Sperre einen Ausweg zeigen, keine Fahrt starten.
@@ -245,7 +245,7 @@ Die Abschnittsnummern beziehen sich auf den Entwicklungsauftrag. Die [Fachquelle
 
 ## Was verdient der Hof wirklich?
 
-Die Betriebsrechnung (BP-071.01 bis BP-071.08) verwendet dieselben Buchungen wie Kasse, Bilanz und Anlagen. BP-071.09 zeigt das Ergebnis je m² bei gleichbleibender Hoffläche. Zeitanteile bei Zukauf, Kulturflächen und tatsächliche Arbeitsstunden getrennt ermitteln. Löhne über `LabourDone` je Arbeit zuordnen und genau einmal abrechnen. Siebentageprognose und tatsächlichen Verlauf täglich vergleichen. In BP-072.05 sollen neben Trockenheit und Fäulnis belegbare Sturm- und Lagerschäden versicherbar werden. Boden, Drainage und tatsächliche Verluste bei der Prüfung berücksichtigen. Die Hofübergabe BP-072.04 wechselt im Entwicklungsstand nur die Leitung und bucht nichts. Für Beteiligung und Übernahme durch Dritte zuerst Kaufpreis, Ausgleich privater Mittel und Gläubiger in derselben Bilanz gegenüberstellen.
+Die Betriebsrechnung (BP-071.01 bis BP-071.08) verwendet dieselben Buchungen wie Kasse, Bilanz und Anlagen. BP-071.09 zeigt das Ergebnis je m² bei gleichbleibender Hoffläche. Zeitanteile bei Zukauf, Kulturflächen und tatsächliche Arbeitsstunden getrennt ermitteln. Löhne über `LabourDone` je Arbeit zuordnen und genau einmal abrechnen. Siebentageprognose und tatsächlichen Verlauf täglich vergleichen. In BP-072.05 sollen neben Trockenheit und Fäulnis belegbare Sturm- und Lagerschäden versicherbar werden. Boden, Drainage und tatsächliche Verluste bei der Prüfung berücksichtigen. Die Hofübergabe BP-072.04 wechselt nur die Leitung und bucht nichts. Für Beteiligung und Übernahme durch Dritte zuerst Kaufpreis, Ausgleich privater Mittel und Gläubiger in derselben Bilanz gegenüberstellen.
 
 ## Welche Wirkungsketten kommen als Nächstes?
 
@@ -265,7 +265,7 @@ Werkzeug, Kontextmenü und Inspektor (BP-134.03 und BP-134.04) verwenden dieselb
 **BP-014.05 und BP-134.05.** Ein Ziel ist die Stelle unter dem Mauszeiger. Beim Drehen der Kamera, Zoomen und späteren Laden bleibt die Stelle in der Welt erhalten. Fangpunkte und Kästchen nur nach ausdrücklicher Wahl verwenden. Bei einem Konflikt auf dem Wunschpunkt bleiben und die Ursache am Objekt erklären. Bezugspunkt und Ausrichtung in der Vorschau sichtbar machen.
 
 - Beim Ziehen eines Hauses, einer Lampe oder eines Kübels den gegriffenen Punkt festhalten. Grundstück, Tür, Hindernis und laufenden Auftrag vor der Freigabe prüfen. Eine Drehung darf den Zugang nicht versperren.
-- Im Entwicklungsstand öffnet ein Klick auf einen Stuhl, Schirm, Tisch oder Terrassenkübel im Hof die eigene Karte des Stücks. Am Tisch lassen sich beide Stühle auf ihrer jeweiligen Seite per Klick, Millimeter und Winkel stellen. Alle sieben Stücke lassen sich unabhängig versetzen und über die eigene Karte einlagern. Ein Strauß bleibt beim Tisch. Als Nächstes Dekoration unabhängig aufstellen und die Tragfläche prüfen. Eine Vase braucht eine geeignete freie Auflage, ein Gerät einen passenden Anschluss.
+- Ein Klick auf einen Stuhl, Schirm, Tisch oder Terrassenkübel im Hof öffnet die eigene Karte des Stücks. Am Tisch lassen sich beide Stühle auf ihrer jeweiligen Seite per Klick, Millimeter und Winkel stellen. Alle sieben Stücke lassen sich unabhängig versetzen und über die eigene Karte einlagern. Ein Strauß bleibt beim Tisch. Als Nächstes Dekoration unabhängig aufstellen und die Tragfläche prüfen. Eine Vase braucht eine geeignete freie Auflage, ein Gerät einen passenden Anschluss.
 - Bei einem Baum Neupflanzung und fachgerechtes Umpflanzen unterscheiden. Bei gezeichneten Wegen und Zäunen die Form, Anschlüsse und Kosten beim Versetzen erhalten. Bei fremdem Eigentum oder einer festen Anlage zulässige Wege und Grenzen nennen.
 - Abnahme pro Typ mit zwei gleichartigen Objekten, einer besetzten Stelle, einer versperrten Tür, einer ungültigen Auflage und einem Abbruch. Nach Laden müssen Lage, Kennzeichen, Material, Nutzbarkeit, Wege und Buchungen beider Stücke stimmen.
 
@@ -337,7 +337,7 @@ Vor und nach jeder Änderung dieselben Ausgangshöfe mit `Tal.Tests.dll --balanc
 - **Pflanzen** · Freie Beete, Umbau und Mischkultur gemeinsam prüfen (BP-030.01, BP-030.02 und BP-031.04). Wurzelraum und Mindestabstand bei Reife in schmalen Pinselbeeten und an Mischkulturgrenzen vergleichen. Schatten, Boden und Auswahl nach dem Versetzen aus Arbeitsabstand prüfen. Ernteplan bei Trockenheit gegen tatsächliche Ernte, Lager und Nachfrage abgleichen.
 - **Natur** · Die Standortkarte BP-106.01 mit Windschutz BP-046.06, Böen BP-103.02, Niederschlag BP-103.03, Staub und Laub BP-103.10 und Feuchte BP-103.11 abgleichen. Am Blühsaum Nistplätze, Mahd und Wildbienen über mehrere Jahre beobachten. Tiefe Kamerapositionen neben Dachüberständen und Zierteilen prüfen. Pflege, Wind und Jahreszeit sollen am Wuchs erkennbar sein. Nach dem Laden bleiben Pflanzen wiedererkennbar.
 - **Schaugarten** · Insektenflug und Kontaktverschattung aus BP-103.05 und BP-103.06 kontrollieren. Kopfsalat, Kürbis und Tomate vor und nach Laden vergleichen. Möhren und Radieschen am Laub unterscheiden. Fruchtstiele, Blattlicht unter Glas, Morgendunst, feuchte Furchen, Pfützen, Türschatten, Spiegelungen und Fernübergänge prüfen. Eigene Blattaufnahmen, Stammfüße, Griffpunkte, Hände und Stofffalten verbessern.
-- **Ton** · BP-104.01 bis BP-104.05 mit eigener Hörprobe abnehmen. Die acht Musikstücke über mehrere Spieltage mit Lautsprechern und Kopfhörern beurteilen. Umgebung, Arbeit und Hinweise getrennt abgleichen. Windpfeifen in Düsen, den Brunnen beim Wasserholen und die eigenen Töne für Düngen, Jäten, Montieren und Demontieren (in Entwicklung auf main) dabei mit anhören.
+- **Ton** · BP-104.01 bis BP-104.05 mit eigener Hörprobe abnehmen. Die acht Musikstücke über mehrere Spieltage mit Lautsprechern und Kopfhörern beurteilen. Umgebung, Arbeit und Hinweise getrennt abgleichen. Windpfeifen in Düsen, den Brunnen beim Wasserholen und die eigenen Töne für Düngen, Jäten, Montieren und Demontieren dabei mit anhören.
 
 <a id="wann-läuft-das-spiel-auf-godot-48"></a>
 
