@@ -509,6 +509,14 @@ LOG.update(Abholwahl="Abholbeginn-Linux")  # ↳ Ordnet die Probe dem vollständ
 PROBE_TYPES.update(Abholwahl="Spiel")  # ↳ Prüft das Einstellen der ersten Abholung im Dorfhandel.
 EVIDENCE.update(Abholwahl="Radieschen an Tag sechs oder sieben, erneute Freigabe und nächster Termin nach Laden bei 120 Prozent Schrift")  # ↳ Beschreibt die belegte Teilfunktion.
 
+LOG.update(Weltwetterkern="Weltwetter-Linux")  # ↳ Ordnet die Probe dem vollständigen Lauf Weltwetter zu.
+PROBE_TYPES.update(Weltwetterkern="Kern")  # ↳ Vergleicht die tatsächlichen Wetterfolgen der Höfe.
+EVIDENCE.update(Weltwetterkern="Welt 263 mit und ohne Gießen, Vergleichswelt 9331, Vorhersage, Jahreszeiten, Laden und bisherige Regel")  # ↳ Beschreibt die belegte Teilfunktion.
+
+LOG.update(Weltwetterspiel="Weltwetter-Linux")  # ↳ Ordnet die Probe dem vollständigen Lauf Weltwetter zu.
+PROBE_TYPES.update(Weltwetterspiel="Spiel")  # ↳ Prüft die aktive Wahl beim Neustart und nach dem Laden.
+EVIDENCE.update(Weltwetterspiel="Abbruch und Neuöffnung, neue Zahl, Wahl auf zwei Speicherplätzen und beide Regeln beim Laden mit großer Schrift")  # ↳ Beschreibt die belegte Teilfunktion.
+
 LOG.update(Hauswertkern="Hauswert-Linux")  # ↳ Die beiden Änderungen an derselben Teilabholung werden im Lauf Hauswert geprüft.
 PROBE_TYPES.update(Hauswertkern="Kern")  # ↳ Die Probe lädt gezielt geänderte Belege im Spielkern.
 EVIDENCE.update(Hauswertkern="Teilabholung am Haus mit unabhängig veränderter Zahlung oder Stückzahl")  # ↳ Preis und Menge werden getrennt mit dem Vertrag verglichen.

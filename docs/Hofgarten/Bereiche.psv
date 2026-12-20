@@ -1,7 +1,7 @@
 # Federführung, weitere Berührungspunkte | Rolle | Verzeichnis ab Wurzel | Dateinamen (ohne .cs, sonst mit Endung)
 112|Altprüfung|native/Checks|*.cs
 113|Kern|native/Core|Models catalog.json
-032 040 030 031 034|Kern|native/Core|Cultivation
+032 040 030 031 034 006 103|Kern|native/Core|Cultivation
 080 083|Kern|native/Core|Director
 069 122|Kern|native/Core|Euro Measures Decimals
 013|Kern|native/Core|Geometry
@@ -57,7 +57,7 @@
 101 011|Client|native/Tal|Landscape Thicket ValleyScenery WildGrowth MeadowForms TerrainSkin SurfaceSet VillageArchitecture
 101 011 030 058 134|Client|native/Tal|WorldView
 015 101 103|Client|native/Tal|Lanes
-003 105 134 030 031 081 082 043|Client|native/Tal|Main
+003 105 134 030 031 081 082 043 006 103|Client|native/Tal|Main
 003 105 134|Client|native/Tal|Main.tscn
 117|Messwerkzeug|native/Tal|MarketProfile RenderMonitor
 117 015 101|Messwerkzeug|native/Tal|VisualBenchmark
@@ -82,7 +82,7 @@
 039 038|Client|native/Tal|StudyWindow
 039|Client|native/Tal|TrialView
 042 043|Client|native/Tal|WaterBook WaterRoute
-139 105 065 066|Client|native/Tal|Windows
+139 105 065 066 006 103|Client|native/Tal|Windows
 003 010 050 065|Clienttest|native/Tal|FarmPlaythrough
 003 117|Clienttest|native/Tal|Playthrough
 037|Clienttest|native/Tal|BotanyChecks
@@ -164,7 +164,7 @@
 111 110 064 115|Kern|native/TalCore|ValleyStore
 013|Kern|native/TalCore|Terrain
 039 038 024 115|Kern|native/TalCore|Trials
-003 010 014 025 030 115 021 043|Kern|native/TalCore|Valley
+003 010 014 025 030 115 021 043 006 103|Kern|native/TalCore|Valley
 043 042|Kern|native/TalCore|WaterQuality WaterWorks
 022|Kern|native/TalCore|WayMap
 070|Kern|native/TalCore|Workshop
@@ -229,13 +229,13 @@
 136 138|Client|native/Tal|Knowledge DetailReturn
 136 137|Clienttest|native/Tal|GuidanceChecks
 136 137 094 038|Client|native/Tal|StartGuide
-136 137 094|Clienttest|native/Tal|StartChecks
+136 137 094 006 103|Clienttest|native/Tal|StartChecks
 136 137 032 038 134|Kern|native/TalCore|FirstSale
 136 137 043 044|Kern|native/TalCore|FarmDay
 136 137|Kern|native/TalCore|FarmGrowth
 136 137|Kerntest|native/TalTests|StartTests
 103 042 032 066 091|Kern|native/TalCore|DrySpell
-103 042 032 066 091|Kerntest|native/TalTests|ChainTests
+103 042 032 066 091 006 115|Kerntest|native/TalTests|ChainTests
 091 103 042 066|Client|native/Tal|ChainWindow
 091 103 042 066|Clienttest|native/Tal|ChainChecks
 103 042 032 066 091|Kern|native/TalCore|WetSpell

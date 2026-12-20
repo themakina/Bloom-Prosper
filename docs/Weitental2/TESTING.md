@@ -1,5 +1,17 @@
 # 1.4.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Wetter nach Welt-Seed
+
+[Spielcode 889065fd090f](https://github.com/themakina/Bloom-Prosper/commit/889065fd090f073e2c69c82012d949d37b0aa045696cac53867eac8833219285) · [Prüfstand a8db00aceace](https://github.com/themakina/Bloom-Prosper/commit/a8db00aceace1c37ba4e261d1ab8149c25d4ab17b503a8032065e238145f13d3) · [Vollständiger Lauf unter Linux](Tests31/Weltwetter-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Weltwetter-Linux.txt 'Welt-Seed, Wetterwahl, Kalender, Nachladen und Langzeitvergleich unter Linux. Persönliche Abnahme offen.' --regen --tal-regen --tal-rueckwege --regeln --tal-regeln --habitat-replay --weltvergleich
+```
+
+**Hofvergleich.** Für BP-006.02 und BP-103.03 in der [Wetterprobe](../../native/TalTests/ChainTests.cs) zwei Kopien von Welt 263 unterschiedlich gießen. Die Zustände des Zufallsgenerators laufen auseinander. Alle 56 Paare aus Tageswetter und Ausblick stimmen trotz Laden über alle vier Jahreszeiten überein. Welt 9331 zeigt an 41 dieser Tage anderes Tageswetter. Der Prüflauf kontrolliert die frühere Folge bei ausgeschalteter Wahl und einen älteren Hof ohne Auswahlfeld. Der Folgeabend muss die gespeicherte Vorhersage einlösen.
+
+**Spielstart.** Bei 120 % Schrift den ersten Versuch abbrechen, die Gründung neu öffnen, die Zahl neu würfeln und zwei Höfe mit Weltzahl 734 anlegen. Nur im zweiten Hof den Schalter ausschalten. Beide Plätze einzeln laden. Die Anzeige bei den Speicherplätzen und die gespeicherte Regel müssen in beiden Richtungen übereinstimmen. Das Bearbeiten der Figur lässt die Wetterregel bestehen. Persönliche Prüfung auf dem Zielgerät offen.
+
 ## Erster Abholabend
 
 [Spielcode 3e1d39641064](https://github.com/themakina/Bloom-Prosper/commit/3e1d396410640463ff94994487e35e283d762bbd94e38aac43522ac1c9653b2b) · [Prüfstand 18d432541fc5](https://github.com/themakina/Bloom-Prosper/commit/18d432541fc58ed0640243400c60814dbdb74c480c9a5575b29005bc11739128) · [Vollständiger Lauf unter Linux](Tests31/Abholbeginn-Linux.txt)

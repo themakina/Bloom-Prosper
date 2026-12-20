@@ -211,6 +211,15 @@ Am natürlich eingetretenen Regentag 37 zeigt die Anzeige „Wasser“ sowohl au
 
 ## Verbindliche Erweiterungsregeln
 
+### Bedienfolge je Spielentscheidung
+
+- Beim Entwurf festlegen, was der Spieler entscheiden will. Im ersten Blick Ziel, aktuellen Zustand, wichtigste Folge und nächste Handlung zeigen. Vergleichbare Seiten im selben Fenster mit benannten Reitern gruppieren. Details über den passenden Gegenstand oder eine Unterseite öffnen. Die nutzbare Spielfläche und die betroffene Stelle sichtbar halten.
+- In der Vorschau dieselben Fachregeln wie bei der Ausführung verwenden. Preis, Menge, Einheit, Zeitpunkt und Reichweite nur dort ausweisen, wo sie für die Entscheidung zählen. Gebuchte Werte, feste Zusagen, Schätzung und fehlende Messung sichtbar unterscheiden. Bei einer Sperre die Ursache und eine ausführbare Abhilfe zeigen.
+- Die Freigabe mit dem aktuellen Spielstand vergleichen. Veraltete Angebote erklären. Abbruch, Doppelklick und Rückkehr dürfen keine zweite Buchung oder verdeckte Aktion auslösen. Nach der Ausführung die tatsächliche Wirkung am Ziel kontrollieren. Gültige Auswahl, Filter, Scrollposition, Fokus, Kamera und Spieltempo beim Rückweg erhalten. Bei einem inzwischen entfernten Ziel den Weg erklären.
+- Maus und Tastatur, vergrößerte Schrift, enge und breite Ansichten am selben Fall vergleichen. Die vollständige Folge einschließlich einer gesperrten Aktion und der Rückkehr spielen. Verdeckungen, nötige Wechsel und Neuberechnungen mit vielen Einträgen untersuchen und im selben Paket verbessern. Offene Geräteproben, Spielerbeobachtungen und Messgrenzen klar kennzeichnen.
+
+### Zuordnung der Bedienaufträge
+
 Der erste Bedienauftrag wird mit D01–D13, die Ergänzung mit A01–A17 bezeichnet. Diese Kürzel sind Quellabschnitte. Der Status steht ausschließlich bei den BP-Kennungen im [Register](../../FEATURE_REGISTRY.md).
 
 | Quellabschnitte | Entscheidung und Abnahmepflicht | Zuständige Gruppen |
