@@ -227,6 +227,6 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         }  // ↳ Ende von Bedingung bitten>0
         if(delayed>0)F.Log.Events.Add($"Mikroklima · {delayed} Wachstumspausen. Im Pflanzeninspektor Belastung und Pflege prüfen.");  // ↳ Ergänzt $"Mikroklima · {delayed}… in F.Log.Events, falls delayed>0
         if(injured>0)F.Log.Events.Add($"Dauerschäden an {injured} Kulturen. Ursachen und Ernteprognose im Pflanzeninspektor.");  // ↳ Ergänzt $"Dauerschäden an {injured}… in F.Log.Events, falls injured>0
-        if(health>0)F.Log.Events.Add($"Blattbefall auf {health} Beeten. Unter Vegetation die Pflege prüfen.");  // ↳ Ergänzt $"Blattbefall auf {health}… in F.Log.Events, falls health>0
+        if(health>0)F.Log.Events.Add($"Blattbefall auf {(health==1?"1 Beet":$"{health} Beeten")}. Unter Vegetation die Pflege prüfen.");  // ↳ Meldet Blattbefall mit passender Einzahl (BP-105.06).
     }  // ↳ Ende von VegetationNight
 }  // ↳ Ende von Valley

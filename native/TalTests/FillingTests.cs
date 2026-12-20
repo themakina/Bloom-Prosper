@@ -119,7 +119,7 @@ public static class FillingTests  // ↳ Kernproben für das Abfüllen.
         for(int i=0;i<Valley.ShelfLife("sauce")+4&&v.Stove(a)!.Board!=null;i++)Do(v.Finish());  // ↳ Wartet über die Haltbarkeit.
         v=Reload(v);  // ↳ Laden nach dem Verderb.
         Check(v.Stove(a)!.Board==null&&v.Pot(jar)==null&&!v.Stove(a)!.Ready.ContainsKey(jar)&&v.S.Spoiled>spoiled&&  // ↳ Das Glas ist verdorben und weg.
-            v.F.Reports.Any(r=>r.Log.Events.Any(e=>e.Contains("Gläser verdorben"))),"Verderb auf der Abkühlfläche");  // ↳ Mit Meldung.
+            v.F.Reports.Any(r=>r.Log.Events.Any(e=>e.Contains("Gläser verdorben")||e=="In den Küchen ist 1 Glas verdorben.")),"Verderb auf der Abkühlfläche");  // ↳ Mit Meldung, bei einem Glas in der Einzahl (BP-105.06).
     }  // ↳ Ende von Spoil
 
     // BP-070.05: Bei gleicher Ausgangsmenge verschüttet der passende Trichter weniger. Die Zahl voller Gläser folgt dem Restvolumen.

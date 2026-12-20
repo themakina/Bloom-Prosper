@@ -1022,3 +1022,10 @@ gaeste31|TalCore/Households.cs|TalTests/GuestTests.cs|Gaestekern|OK GÄSTE IM TA
 gaestespiel31|Tal/ChronicleWindow.cs|Tal/ShowChecks.cs|Gaestespiel|OK GÄSTE IM TAL SEITE ·|ShowChecks
 baugebuehr31|TalCore/BuildFees.cs|TalTests/BuildFeeTests.cs|Baugebuehrkern|OK BAUGEBÜHR ·|Run
 baugebuehrspiel31|Tal/Planner.cs|Tal/BuildFeeChecks.cs|Baugebuehrspiel|OK BAUGEBÜHR IM SPIEL ·|BuildFeeChecks
+jahreszeit31|TalCore/SeasonNews.cs|TalTests/SeasonTests.cs|Jahreszeitkern|OK JAHRESZEIT ·|Run
+jahreszeitspiel31|Tal/BulletinCard.cs|Tal/SeasonChecks.cs|Jahreszeitspiel|OK JAHRESZEIT KARTE ·|SeasonChecks
+startbild31|Tal/project.godot|Tal/SeasonChecks.cs|Startbildspiel|OK STARTBILD ·|SeasonChecks
+titel31|Tal/TitleScreen.cs|Tal/TitleChecks.cs|Titelspiel|OK TITELBILD ·|TitleChecks
+lesbar31|Tal/TextFlow.cs|Tal/LegibilityChecks.cs|Lesbarspiel|OK LESBARKEIT ·|LegibilityChecks
+sprechblase31|Tal/StartGuide.cs|Tal/StartChecks.cs|Sprechblasespiel|OK SPRECHBLASE ·|StartChecks
+erstesbeet31|Tal/StartGuide.cs|Tal/StartChecks.cs|Erstesbeetspiel|OK ERSTES BEET NAH ·|StartChecks

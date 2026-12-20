@@ -40,11 +40,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     // etwa mit Lieblingswaren, Vertrauen, Kundenbuch, Schausiegel und Schwerpunkt zugleich, rückt sie
     // nach oben, statt unten aus dem Fenster zu laufen. Text und Höhe gelten bis zur nächsten Spielminute.
     internal float DoorTop(string text){  // ↳ Definiert DoorTop mit Rückgabetyp float
-        int lines=1;string line="";  // ↳ Initialisiert lines mit 1
-        foreach(var word in text.Split(' ')){  // ↳ Verarbeitet jedes word aus text.Split(' ')
-            string next=line==""?word:line+" "+word;  // ↳ Initialisiert next mit je nach line=="" entweder word oder line+" "+word
-            if(Body.GetStringSize(next,fontSize:14).X>578&&line!=""){lines++;line=word;}else line=next;  // ↳ Führt den Zweig aus, wenn Body.GetStringSize(next,fontSize:14)…
-        }  // ↳ Ende von Schleife über text.Split(' ')
+        int lines=Rows(text,578,14,true).Count;  // ↳ Dieselben Zeilen wie Hint beim Zeichnen (BP-105.06).
         return DoorBottom-DoorLine*Math.Max(0,lines-DoorLines);  // ↳ Liefert DoorBottom-DoorLine*Math.Max(0…
     }  // ↳ Ende von DoorTop
     // Gäste im Tal (BP-094.13): Die Erklärung unter einer vollen Woche bleibt mit Gästetag in drei Zeilen über dem

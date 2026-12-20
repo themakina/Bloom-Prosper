@@ -111,7 +111,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 dead++;added++;  // ↳ Erhöht dead um eins
             }else new Shoot(growth,stress,injured,0).Store(data,i);  // ↳ Ende von Bedingung severe
         }  // ↳ Ende von Zählschleife
-        if(added>0)F.Log.Events.Add($"Beet {t.Id} · {added} Pflanzen abgestorben. Ursache und verbleibende Ernte unter Vegetation → Bestand.");  // ↳ Ergänzt $"Beet {t.Id} · {added} Pflanzen… in F.Log.Events, falls added>0
+        if(added>0)F.Log.Events.Add($"Beet {t.Id} · {(added==1?"1 Pflanze":$"{added} Pflanzen")} abgestorben. Ursache und verbleibende Ernte unter Vegetation → Bestand.");  // ↳ Meldet abgestorbene Pflanzen je Beet mit passender Einzahl (BP-105.06).
         return dead;  // ↳ Liefert dead
     }  // ↳ Ende von DevelopShoots
 

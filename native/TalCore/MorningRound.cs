@@ -200,6 +200,6 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
            !live.Stops.Select(s=>s.Job).SequenceEqual(plan.Stops.Select(s=>s.Job)))return No(changed);  // ↳ Ergänzt die Bedingung live.Block!=""||live.Supply!=plan…
         SetGardenRoute(live.Stops.Select(s=>s.Job).ToList());  // ↳ Ruft SetGardenRoute auf
         RecordStep("morning");  // ↳ Ruft RecordStep mit "morning" auf
-        return Yes($"Morgenrunde · {live.Stops.Count} Arbeiten auf {live.Beds.Count(b=>b.Active)} Beeten.");  // ↳ Ruft Yes auf
+        return Yes($"Morgenrunde · {(live.Stops.Count==1?"1 Arbeit":$"{live.Stops.Count} Arbeiten")} auf {(live.Beds.Count(b=>b.Active) is 1?"1 Beet":$"{live.Beds.Count(b=>b.Active)} Beeten")}.");  // ↳ Ruft Yes auf
     }  // ↳ Ende von StartMorning
 }  // ↳ Ende von Valley

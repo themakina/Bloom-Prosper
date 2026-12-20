@@ -641,7 +641,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             T(c.Name,x+64,y+26,w-200,17,Ink,false,true);  // ↳ Ruft T auf
             int medal=V.ClassMedal(c.Key);  // ↳ Initialisiert medal mit V.ClassMedal(c.Key)
             T(medal>0?"bisher "+ShowBook.Medals[medal]:"ohne Medaille",x+w-146,y+26,126,14,medal>0?MedalTone(medal):Fade,false,false,true);  // ↳ Ruft T auf
-            T(c.Key=="glas"?$"{c.Items.Length} Gläser aus der Hofküche":string.Join(", ",c.Items.Select(Product)),x+64,y+48,w-84,13,Fade);  // ↳ Ruft T auf
+            T(c.Key=="glas"?Many(c.Items.Length,"Glas","Gläser")+" aus der Hofküche":string.Join(", ",c.Items.Select(Product)),x+64,y+48,w-84,13,Fade);  // ↳ Ruft T auf
             var entry=V.FocusOf(c.Key);  // ↳ Initialisiert entry mit V.FocusOf(c.Key)
             string block=V.FocusBlock(c.Key),bonus=$"+{FocusBook.Bonus} %";  // ↳ Legt block, bonus vom Typ string an
             (string state,Color tone)=entry switch{  // ↳ Setzt (string state,Color tone) auf den passenden Fall für entry

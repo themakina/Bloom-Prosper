@@ -1,0 +1,94 @@
+using Godot;  // ↳ Nutzt Tasten, Vektoren und Ausgabe von Godot.
+using Bloom;  // ↳ Nutzt den Hofstand des Kerns.
+namespace Tal;  // ↳ Ordnet die Probe dem Tal zu.
+
+public partial class Main  // ↳ Ergänzt die Clientproben um lesbare Texte.
+{  // ↳ Beginn von Main
+    // Lesbare Texte aus Spielersicht (BP-105.06). Einheiten bleiben beim Umbruch bei ihrer Zahl, in Wörtern, in Zeilen
+    // mit der Spielschrift und in den zweizeiligen Kurzangaben. Navigation, „Mehr“ und die Kartenansicht erklären jeden
+    // Eintrag mit einem eigenen Satz statt des allgemeinen Hinweises zur Auswahl. Der Kompass nennt Blickrichtung und
+    // Neigung in Worten und folgt der gedrehten Kamera. Zähltexte stehen bei einem Beet in der Einzahl.
+    IEnumerable<int> LegibilityChecks(){  // ↳ Liefert die Bildschritte der Probe.
+        phase="Lesbarkeit";  // ↳ Benennt Fehlermeldungen dieser Probe.
+        int issues=Ui.FaceIssues.Count;  // ↳ Befunde der Bedienregeln vor dieser Probe.
+
+        // 1 · Wörter: Einheiten hängen an ihrer Zahl, auch mit Satzzeichen, Vorzeichen und Klammer. Ohne Zahl bleibt das Zeichen allein.
+        var words=Hud.Words("Heute 21 °C, morgen 12,50 € und +12 % mehr · 3 Beete, (1.200 m²) ca. € 5");  // ↳ Typische Angaben aus Talbote, Kasse und Fachmarkt.
+        string[] glued=["21 °C,","12,50 €","+12 %","(1.200 m²)"];  // ↳ Zahl und Einheit als ein Wort.
+        Must(glued.All(words.Contains)&&words.Contains("3")&&words.Contains("Beete,")&&words.Contains("€")&&words.Contains("5"),"Einheiten bei ihrer Zahl · "+string.Join(" | ",words));  // ↳ Zählwörter wie „Beete“ und ein Eurozeichen ohne Zahl bleiben eigene Wörter.
+        const string spaced="Tag 3   ·   12 €";  // ↳ Hint bewahrt doppelte Leerzeichen um den Trennpunkt.
+        var kept=Hud.Words(spaced,true);  // ↳ Teilung mit leeren Einträgen wie in Hint.
+        Must(string.Join(" ",kept)==spaced&&kept.Length==8&&kept[^1]=="12 €","Abstände bleiben erhalten · "+string.Join(" | ",kept));  // ↳ Neun Teile werden acht, der Text bleibt gleich.
+        const string plain="Wähle ein Beet und gieße es am Abend";  // ↳ Text ohne Einheit.
+        Must(Hud.Words(plain).SequenceEqual(plain.Split(' ')),"Text ohne Einheit unverändert");  // ↳ Ohne Einheit ändert sich nichts am Umbruch.
+
+        // 2 · Zeilen mit der Spielschrift: Passt die Zahl gerade noch, die Einheit aber nicht, rückt die Zahl mit in die nächste Zeile.
+        (string Lead,string Tail)[] breaks=[("Am Abend messen wir im Tal 21","°C und morgen etwas mehr"),("Die Fahrt kostet heute 12,50","€ für Hin- und Rückweg"),  // ↳ Temperatur und Geld.
+            ("Die Wiese hat gerade 75","% Feuchte im Boden"),("Im Brunnen stehen noch 3,5","l für morgen früh")];  // ↳ Anteil und Menge.
+        foreach(var (lead,tail) in breaks){  // ↳ Jeder Satz bricht genau hinter der Zahl, wenn sie allein zählt.
+            string number=lead[(lead.LastIndexOf(' ')+1)..];  // ↳ Die Zahl am Ende der ersten Zeile.
+            var rows=Ui.Rows(lead+" "+tail,Ui.TextWidth(lead,16)+1,16).ToArray();  // ↳ Breite genau für die erste Zeile mit Zahl, ohne Einheit.
+            Must(rows.Length>=2&&rows[1].StartsWith(number+" "+tail.Split(' ')[0],StringComparison.Ordinal)&&!rows[0].EndsWith(number,StringComparison.Ordinal),  // ↳ Zahl und Einheit beginnen zusammen die zweite Zeile.
+                "Zahl und Einheit in einer Zeile · "+string.Join(" / ",rows));  // ↳ Nennt die Zeilen im Fehlerfall.
+        }  // ↳ Ende der Sätze
+        // Kurzangaben im Hinweis brechen einmal um. Auch dort wandert die Trennung vor die Zahl.
+        const string cost="Kosten heute 12,50 € je Beet und Tag";  // ↳ Typische Kostenzeile einer Kurzangabe.
+        var (first,rest)=Ui.BriefWrap(cost,Ui.TextWidth("Kosten heute 12,50",15)+1,15);  // ↳ Die Zahl passt gerade noch, das Eurozeichen nicht.
+        Must(first=="Kosten heute"&&rest!=null&&rest.StartsWith("12,50 €",StringComparison.Ordinal),"Kurzangabe trennt vor der Zahl · "+first+" / "+rest);  // ↳ Betrag und Eurozeichen bleiben zusammen.
+
+        // 3 · Erklärungen beim Zeigen: Mehr und Kartenansicht nennen eigene Sätze, kein Eintrag zeigt den allgemeinen Hinweis zur Auswahl.
+        LoadWorld(Example());World.MorningView(V);Open("");yield return 0;yield return 0;  // ↳ Schaugarten am Landhaus, keine Fenster offen.
+        var hover=Ui.HoverState;  // ↳ Zeigerstand vor der Probe, danach wieder hergestellt.
+        int shown=0;  // ↳ Zahl der geprüften Einträge.
+        (string Id,string Tip)[] more=[("Gelände","Boden anheben, abtragen, einebnen oder glätten. Die Vorschau bleibt unverbindlich."),  // ↳ Erdarbeiten.
+            ("Hofverwaltung","Hof verwalten, Fläche erweitern und Personal einteilen."),("Hofbuch","Einnahmen und Ausgaben nachlesen. Guthaben ist kein Gewinn."),  // ↳ Betrieb und Hofbuch.
+            ("Bedienung","Darstellung, Fenster und Tasten an dich anpassen.")];  // ↳ Bedienung, solange kein Favorit den Platz belegt.
+        (string Id,string Tip)[] view=[("Figur verfolgen","Die Kamera folgt deiner Figur."),("Kameramenü","Drehen, Neigung und Verfolgerkamera einstellen.")];  // ↳ Kartenansicht.
+        foreach(var (page,mapView,expected) in new[]{("other",false,more),("map",false,Array.Empty<(string,string)>()),("map",true,view)}){  // ↳ Mehr, Kartenebenen und Kartenansicht.
+            Ui.OpenFlyout(page,mapView);yield return 0;yield return 0;  // ↳ Öffnet das Menü wie ein Klick in der Navigation.
+            string fallback=Ui.ContextFallback();  // ↳ Der allgemeine Satz, den ein Eintrag ohne eigene Erklärung zeigt.
+            foreach(var (id,tip) in expected){  // ↳ Die sechs ergänzten Erklärungen.
+                if(id=="Bedienung"&&!Ui.HasAction(id))continue;  // ↳ Ein gesetzter Favorit ersetzt die Zeile „Bedienung“.
+                Ui.HoverOn(id);yield return 0;yield return 0;  // ↳ Zeiger ruht auf dem Eintrag.
+                Must(Ui.ShownTip==tip,"Erklärung "+id+" · "+Ui.ShownTip);  // ↳ Der Hinweis nennt den eigenen Satz.
+            }  // ↳ Ende der Erklärungen
+            foreach(var id in Ui.MenuLabels()){  // ↳ Alle Einträge des offenen Menüs und der Navigation.
+                Ui.HoverOn(id);yield return 0;yield return 0;shown++;  // ↳ Zeiger ruht auf dem Eintrag.
+                Must(Ui.ShownTip is {Length:>0} text&&text!=fallback,"Eigener Hinweis für "+id+" in "+page+" · "+Ui.ShownTip);  // ↳ Kein Eintrag erklärt sich mit dem Satz zur Auswahl.
+            }  // ↳ Ende der Einträge
+            Ui.CloseFlyout();Ui.HoverState=hover;yield return 0;  // ↳ Menü schließen, Zeiger zurück.
+        }  // ↳ Ende der Menüs
+
+        // 4 · Kompass: Der Hinweis an der Kamera nennt Blickrichtung und Neigung in Worten und folgt einer Drehung.
+        Must(Hud.CameraTip(Key.C,32,33)=="Blickrichtung 032° nach Nordosten, Neigung 33° nach unten. Drehen, Neigung und Verfolgerkamera.   C","Kompass in Worten · "+Hud.CameraTip(Key.C,32,33));  // ↳ Der Fund aus dem Durchspielen: „032° / 33°“.
+        Must(new[]{(0,"Norden"),(90,"Osten"),(180,"Süden"),(270,"Westen"),(359,"Norden")}.All(c=>Hud.CameraTip(Key.C,c.Item1,40).Contains("nach "+c.Item2+",",StringComparison.Ordinal)),"Himmelsrichtungen");  // ↳ Acht Abschnitte wie beim Wind.
+        World.Camera(V,0,true);Ui.HoverOn("Kamera");yield return 0;yield return 0;  // ↳ Kamera ohne Nachlauf, Zeiger ruht auf Kompass und Kamerataste.
+        string before=Ui.ShownTip??"";  // ↳ Hinweis vor der Drehung.
+        Must(before==Hud.CameraTip(Shortcut("camera"),World.Heading,World.Tilt),"Hinweis am Kompass · "+before);  // ↳ Dieselben Werte wie die Zahlen neben dem Kompass.
+        World.Turn(90,0);World.Camera(V,0,true);yield return 0;yield return 0;  // ↳ Dreht die Kamera ohne Nachlauf um einen Viertelkreis.
+        Must(Ui.ShownTip==Hud.CameraTip(Shortcut("camera"),World.Heading,World.Tilt)&&Ui.ShownTip!=before,"Hinweis folgt der Drehung · "+Ui.ShownTip);  // ↳ Neuer Wert nach der Drehung.
+        World.Turn(-90,0);World.Camera(V,0,true);Ui.HoverState=hover;yield return 0;  // ↳ Blick und Zeiger zurück.
+
+        // 5 · Zähltexte: Eine Gruppe aus einem Beet steht in der Einzahl.
+        var saved=V.Group([V.F.Tiles[0].Id]);  // ↳ Speichert ein einzelnes Beet als Gruppe.
+        Must(saved.Ok&&saved.Message=="1 Beet als Gruppe gespeichert.","Einzahl im Zähltext · "+saved.Message);  // ↳ Nicht mehr „1 Beete“.
+        Must(Ui.FaceIssues.Count==issues,"Keine neuen Befunde der Bedienregeln · "+string.Join(" · ",Ui.FaceIssues.Skip(issues)));  // ↳ Die Regelprüfung bleibt still.
+        GD.Print($"OK LESBARKEIT · Einheiten bleiben bei ihrer Zahl in Wörtern, {breaks.Length} Zeilen und Kurzangaben · {more.Length+view.Length} Einträge mit eigener Erklärung, "+  // ↳ Zusammenfassung für das Protokoll.
+            $"{shown} Hinweise in Navigation, Mehr und Karte ohne fremden Satz · Kompass nennt Blickrichtung und Neigung und folgt der Drehung · Zähltext „1 Beet“");  // ↳ Zweiter Teil der Zusammenfassung.
+    }  // ↳ Ende von LegibilityChecks
+}  // ↳ Ende von Main
+
+public partial class Hud  // ↳ Zugriffe der Probe auf Umbruch, Menüs und Zeiger.
+{  // ↳ Beginn von Hud
+    internal float TextWidth(string text,int size)=>Body.GetStringSize(text,fontSize:size).X;  // ↳ Breite mit der Schrift der Fließtexte.
+    internal (string first,string? rest) BriefWrap(string text,float w,int size)=>Wrapped(text,w,size);  // ↳ Umbruch der Kurzangaben im Hinweis.
+    internal string ContextFallback()=>Explanation.All[ContextTopic()].Steps.Split(". ")[0]+".";  // ↳ Derselbe Satz wie der letzte Fall von FallbackTip.
+    internal void OpenFlyout(string page,bool view){CloseList();OpenList(page);mapView=view;}  // ↳ Öffnet Mehr oder Karte, bei der Karte wahlweise die Ansicht.
+    internal void CloseFlyout()=>CloseList();  // ↳ Schließt das offene Menü.
+    // Beschriftungen der Navigation und des offenen Menüs, ohne Kopfzeile, Welt und Fenster.
+    internal string[] MenuLabels()=>[..hits.Where(h=>navArea.Encloses(h.rect)||menuArea.Encloses(h.rect)).Select(h=>h.label).Distinct()];  // ↳ Liste für die Prüfung der Hinweise.
+    internal (Vector2 Point,float Age) HoverState{get=>(hoverPoint,hoverAge);set=>(hoverPoint,hoverAge)=value;}  // ↳ Zeigerstand sichern und zurücksetzen.
+    // Legt den ruhenden Zeiger auf die Mitte eines Eintrags. Ohne Tastaturfokus zeigt der nächste Bildaufbau den Hinweis.
+    internal void HoverOn(string label){ClearCursor();hoverPoint=hits.FindLast(h=>h.label==label).rect.GetCenter();hoverAge=1;}  // ↳ Wie ein Zeiger, der länger als die Hinweiszeit ruht.
+    internal string? ShownTip=>visibleTip;  // ↳ Der zuletzt gezeigte Hinweis.
+}  // ↳ Ende von Hud

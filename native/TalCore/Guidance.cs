@@ -99,6 +99,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(observed==stamp)return null;  // ↳ Liefert null, falls observed==stamp
         var before=previousAccess;  // ↳ Initialisiert before mit previousAccess
         bool tomorrow=observed.day!=F.Day;  // ↳ Initialisiert tomorrow mit observed.day!=F.Day
+        bool newSeason=SeasonRun(observed.day)!=SeasonRun(F.Day);  // ↳ Eine neue Jahreszeit begann seit der letzten Beobachtung (BP-103.18).
         observed=stamp;  // ↳ Setzt observed auf stamp
         var now=previousAccess=MilestoneState();  // ↳ Initialisiert now mit previousAccess=MilestoneState()
         Bulletin? latest=null;  // ↳ Initialisiert latest mit null
@@ -139,6 +140,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(tomorrow)foreach(var last in ReturnNews())Note(last,BulletinKind.Market,"receipt",Market.Id);  // ↳ Führt den Zweig aus, wenn tomorrow
         if(tomorrow&&CreditWarning() is {} credit)Note(credit,BulletinKind.Warning,"bank");  // ↳ Ruft Note auf, falls tomorrow&&CreditWarning() is {} credit
         if(tomorrow&&ShowNotice() is {} show)Note(show,BulletinKind.Honour,"chronicle");  // ↳ Ruft Note auf, falls tomorrow&&ShowNotice() is {} show
+        // Vor der Jahresseite eingetragen, damit am Neujahrsmorgen zuerst die Jahresseite und danach der Frühling erscheint.
+        if(newSeason)Note(SeasonNotice(),BulletinKind.Market,"season");  // ↳ Saisonware und Fachmarkt zur neuen Jahreszeit in der Hofpost.
         if(S.Chronicle is {} annals){  // ↳ Führt den Zweig aus, wenn S.Chronicle is {} annals
             foreach(var entry in annals.Judged.Skip(before.Shows))Note(ShowResult(entry),BulletinKind.Honour,"chronicle");  // ↳ Verarbeitet jedes entry aus annals.Judged.Skip(before.Shows)
             if(now.Pages>before.Pages&&annals.Years.Count>0)  // ↳ Ruft Note auf, falls now.Pages>before.Pages&&annals.Years…

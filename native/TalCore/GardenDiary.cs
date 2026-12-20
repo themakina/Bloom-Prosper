@@ -148,7 +148,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 t.Exposure=Math.Min(2,t.Exposure+days);warnings++;  // ↳ Setzt t.Exposure auf den kleineren Wert aus (2,t.Exposure+days)
             }  // ↳ Ende von Bedingung stressed.Contains(t.Id)&&t…
         StudyNight(stressed);  // ↳ Ruft StudyNight mit stressed auf
-        if(warnings>0)F.Log.Events.Add($"Standortstress auf {warnings} Beeten. Ab zwei belasteten Wachstumstagen sinkt die Güte.");  // ↳ Ergänzt $"Standortstress auf {warnings}… in F.Log.Events, falls warnings>0
+        if(warnings>0)F.Log.Events.Add($"Standortstress auf {(warnings==1?"1 Beet":$"{warnings} Beeten")}. Ab zwei belasteten Wachstumstagen sinkt die Güte.");  // ↳ Meldet Standortstress mit passender Einzahl (BP-105.06).
     }  // ↳ Ende von UpdateGarden
 
     // One spatial index per walk, shared by advice and the daily stress calculation.

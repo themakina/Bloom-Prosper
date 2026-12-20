@@ -108,6 +108,7 @@
 117|lab|Kein Modellauftrag|–
 118|development|Kein Modellauftrag|–
 118.01|development|Kein Modellauftrag|–
+118.02|development|Kein Modellauftrag|–
 119|scale|Kein Modellauftrag|–
 120|scale|Kein Modellauftrag|–
 121|register|Kein Modellauftrag|–
@@ -343,6 +344,7 @@
 139.01|interaction|Kein Modellauftrag|–
 006.01|engine|Kein Modellauftrag|–
 006.02|engine|Kein Modellauftrag|–
+006.03|engine|Kein Modellauftrag|–
 021.06|engine|Kein Modellauftrag|–
 021.07|engine|Kein Modellauftrag|–
 101.05|experience|Kein Modellauftrag|–
@@ -358,6 +360,7 @@
 105.03|interaction|Kein Modellauftrag|–
 105.04|interaction|Kein Modellauftrag|–
 105.05|interaction|Kein Modellauftrag|–
+105.06|interaction|Kein Modellauftrag|–
 131.02|interaction|Kein Modellauftrag|–
 042.04|resources|Kein Modellauftrag|–
 066.01|market|Kein Modellauftrag|–
@@ -759,6 +762,7 @@
 103.15|climate|Kein Modellauftrag|–
 103.16|climate|Geplant|–
 103.17|climate|Kein Modellauftrag|–
+103.18|climate|Kein Modellauftrag|–
 014.03|objects|Geplant|–
 014.04|objects|Geplant|–
 017.07|objects|Geplant|–

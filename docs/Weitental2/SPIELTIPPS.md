@@ -1409,6 +1409,8 @@ Passt ein Vorschlag nicht mehr, etwa weil du das Beet inzwischen gegossen hast, 
 
 Liefert ein Nachbarhof dieselbe Ware, zeigt dir der Talbote, wie sich der Stückpreis für Güte A verändert hat. Steht dort „unverändert“, öffne mit **M** den Handel und prüfe das Angebot für deine Güte und Menge, bevor du den Verkauf verschiebst.
 
+> **In Entwicklung nach Windows 1.5.0.0** · **Was bringt die neue Jahreszeit?** · Am ersten Morgen einer neuen Jahreszeit meldet die Hofpost etwa **Sommer im Tal**. Sie nennt die Saisonware, die im Dorf jetzt mehr bringt, bei aktivem Markt mit dem Aufschlag, zum Beispiel 12 %. Was auf deinen Beeten wächst, steht zuerst. Dazu nennt sie die Abteilungen, die der Fachmarkt wieder führt oder bis zu ihrer nächsten Saison zurücknimmt. **Ansehen** öffnet den Talboten, der an diesem Tag unter dem Wetter eine eigene Zeile wie **Sommeranfang im Tal** trägt. Die Meldung bucht nichts und bleibt unter **Mehr › Nachrichten**.
+
 **Wie lang dauert ein Spieltag?** · Oben neben der Uhrzeit wählst du das Tempo, auch mit den Tasten **1**, **2** und **3**. Bei **1×** vergeht eine Spielminute je Sekunde. Ein Tag von 07:00 Uhr bis Mitternacht dauert so 17 Minuten, mit **2×** die Hälfte und mit **4×** ein Viertel. Jeder Weg und jeder Handgriff kostet bei jedem Tempo dieselbe Spielzeit, ein höheres Tempo verkürzt nur das Zusehen. Beim Ausruhen läuft die Uhr von selbst schneller.
 
 **Ausruhen** öffnet die Weckzeit. Wähle **Heute** oder **Morgen** und stelle den Regler auf die gewünschte Uhrzeit. Mit − und + stellst du fünf Minuten genauer ein. Lass die Figur erst ihre Arbeit beenden. Im Haus läuft die Zeit schneller. Die Leertaste pausiert, **Esc** beendet die Ruhe vorzeitig. Ein Nickerchen am selben Tag bringt Erholung. Wachstum, Wetter und Verderb hängen vom Kalender ab. Essen kostet einen eigenen Vorrat oder 3 €, Trinken einen Liter Brunnenwasser.
@@ -1523,6 +1525,7 @@ Alle Schaltflächen sind nach derselben Regel gestaltet. So erkennst du, was ein
 - Text mit Pfeil ohne Fläche führt in ein anderes Fenster (↗) oder zurück (←). Solche Verweise stehen vor allem oben im Fensterkopf. Das **Spielmenü** unter **Esc** ist eine kurze Liste mit **Weiterspielen** als einziger hervorgehobener Schaltfläche, das **Hofbuch** führt links über seine Seiten.
 - Tastenkürzel stehen als kleine Taste an der Schaltfläche oder leichter gesetzt hinter der Beschriftung.
 - Unter **F4** macht **Hoher Kontrast und deckende Fenster** Rahmen und Schrift kräftiger. **Weniger Bewegung** schaltet die Übergänge ab.
+- **In Entwicklung nach Windows 1.5.0.0** · Zeigst du auf einen Eintrag unter **Mehr** oder in der Kartenansicht, nennt der Hinweis seinen Zweck, etwa bei **Gelände**, **Hofbuch** oder **Figur verfolgen**. Neben der Karte stehen Blickrichtung und Neigung der Kamera als „032° / 33°“. Zeigst du auf den Kompass, nennt der Hinweis beides in Worten, etwa „Blickrichtung 032° nach Nordosten, Neigung 33° nach unten“. Bricht ein Text um, bleiben Zahl und Einheit wie „21 °C“ oder „12,50 €“ in derselben Zeile.
 
 ### Handgriffe am Objekt
 

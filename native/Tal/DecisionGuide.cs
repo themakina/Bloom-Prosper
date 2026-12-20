@@ -11,15 +11,11 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     string decision="",outcome="",remedy="",pinText="",pinKey="";  // ↳ Legt decision, outcome, remedy, pinText, pinKey vom Typ string an
     float? lessonDistance,lessonYaw;  // ↳ Legt lessonDistance, lessonYaw vom Typ float? an
     void Paragraph(string text,float x,float y,float width,Color color,int max,int size=17,int step=23){  // ↳ Definiert die Aktion Paragraph
-        string line="";  // ↳ Initialisiert line mit ""
-        foreach(var word in text.Split(' ',StringSplitOptions.RemoveEmptyEntries)){  // ↳ Verarbeitet jedes word aus text.Split(' ',StringSplitOptions…
-            string next=line==""?word:line+" "+word;  // ↳ Initialisiert next mit je nach line=="" entweder word oder line+" "+word
-            if(line!=""&&Body.GetStringSize(next,fontSize:size).X>width){  // ↳ Führt den Zweig aus, wenn line!=""&&Body.GetStringSize(next…
-                if(--max==0){T(line+" …",x,y,width,size,color);return;}  // ↳ Führt den Zweig aus, wenn --max==0
-                T(line,x,y,width,size,color);y+=step;line=word;  // ↳ Ruft T auf
-            }else line=next;  // ↳ Ende von Bedingung line!=""&&Body.GetStringSize…
-        }  // ↳ Ende von Schleife über text.Split(' '…
-        T(line,x,y,width,size,color);  // ↳ Ruft T auf
+        var lines=Rows(text,width,size);  // ↳ Gemeinsamer Umbruch, Einheiten bleiben bei ihrer Zahl (BP-105.06).
+        for(int i=0;i<lines.Count;i++){  // ↳ Zeichnet Zeile für Zeile.
+            if(i==max-1&&lines.Count>max){T(lines[i]+" …",x,y,width,size,color);return;}  // ↳ Mehr Zeilen als Platz: die letzte erlaubte Zeile endet mit Auslassung.
+            T(lines[i],x,y,width,size,color);y+=step;  // ↳ Zeile zeichnen und zur nächsten rücken.
+        }  // ↳ Ende der Zeilen
     }  // ↳ Ende von Paragraph
     string ObjectState(Site b){  // ↳ Definiert ObjectState mit Rückgabetyp string
         if(F.Find(b.Id) is {Crop.Length:>0} t){  // ↳ Führt den Zweig aus, wenn F.Find(b.Id) is {Crop.Length:>0} t
@@ -28,7 +24,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 (t.Weed?"Unkraut senkt die Güte. ":"")+$"Prognose {V.Game.HarvestUnits(t)} Stück, Güte {Valley.Content.Quality[V.Game.Grade(t)]}.";  // ↳ Vervollständigt den Rückgabewert von ObjectState
         }  // ↳ Ende von Bedingung F.Find(b.Id) is {Crop.Length:>0}…
         if(b.Kind=="pump"&&V.CurrentStation() is {} a)return $"{(a.Auto?"Automatik":"Handbetrieb")} · Eingestellt {a.Radius} m · Vorrat {S.Water.Reserve} l · Filterwechsel {Euro.Show(Valley.ServiceFee)}.";  // ↳ Liefert $"{(a.Auto?"Automatik":"Handbetrieb")} ·…, falls b.Kind=="pump"&&V.CurrentStation() is {}…
-        if(b.Kind=="shed")return $"{b.Modules*40} Lagerplätze. Am Hof sind insgesamt {V.Capacity-V.Stock} Plätze frei. Prüfe Restzeit und Strombedarf.";  // ↳ Liefert $"{b.Modules*40} Lagerplätze. Am Hof sind…, falls b.Kind=="shed"
+        if(b.Kind=="shed")return $"{b.Modules*40} Lagerplätze. Am Hof {(V.Capacity-V.Stock==1?"ist insgesamt 1 Platz":$"sind insgesamt {V.Capacity-V.Stock} Plätze")} frei. Prüfe Restzeit und Strombedarf.";  // ↳ Nennt die Lagerplätze des Schuppens und die freien Plätze am Hof, „1 Platz“ in Einzahl (BP-105.06).
         return b.Spec.Benefit;  // ↳ Liefert b.Spec.Benefit
     }  // ↳ Ende von ObjectState
     decimal? Investment(){  // ↳ Definiert Investment mit Rückgabetyp decimal?
@@ -56,7 +52,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 (key=="sow"?SeedContext():key=="feed"?$"Kompost am Hof · {F.Items.GetValueOrDefault("compost")}.":$"Tragkraft {V.LoadLimit} Stück · {V.Capacity-V.Stock} Lagerplätze frei."),  // ↳ Vervollständigt den Rückgabewert von CurrentCosts
             "probe" or "soil" or "balance" or "mixture"=>TermContext("mixture"),  // ↳ Für "probe" or "soil" or… gilt TermContext("mixture")
             "plans" or "routes" or "slips" or "buyers" or "dispatch"=>TermContext("basket"),  // ↳ Für "plans" or "routes" or… gilt TermContext("basket")
-            "zones" or "work"=>$"{F.Tiles.Count} Beete, {S.Zones.Count} Zonen und {V.Player.Jobs.Count} eigene Aufträge. Die Planung ist kostenlos.",  // ↳ Für "zones" or "work" gilt $"{F.Tiles.Count} Beete, {S.Zones.Count}…
+            "zones" or "work"=>$"{Many(F.Tiles.Count,"Beet","Beete")}, {Many(S.Zones.Count,"Zone","Zonen")} und {Many(V.Player.Jobs.Count,"eigener Auftrag","eigene Aufträge")}. Die Planung ist kostenlos.",  // ↳ Zählt Beete, Zonen und eigene Aufträge mit passender Einzahl (BP-105.06).
             "paths" when App.LaneTool&&App.RoadHint!=""=>App.RoadHint,  // ↳ Ergänzt Paragraph um "paths" when…
             "paths"=>"Kies kostet 1 € je m², Pflaster 3 €. Ein Zaun kostet 2 € je Segment. Vorhandene Stücke bleiben erhalten.",  // ↳ Ergänzt Paragraph um "paths"=>"Kies kostet 1 € je m²…
             "construction" or "lighting"=>$"Kiesweg je m² {Euro.Show(Spec.All["path"].Price)}, Leuchte {Euro.Show(Spec.All["lamp"].Price)}. Vor dem Bau Zugang und Endpreis prüfen.",  // ↳ Ergänzt Paragraph um "construction" or…

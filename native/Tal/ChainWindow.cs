@@ -92,15 +92,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
 
     Color ChainTint(int level)=>level switch{0=>Mint,1=>Ochre,2=>Warning,_=>Fault};  // ↳ ChainTint liefert den passenden Fall für level
     // Zeilenzahl nach derselben Regel wie Paragraph.
-    int WrappedLines(string text,float width,int size){  // ↳ Definiert WrappedLines mit Rückgabetyp int
-        int lines=1;string row="";  // ↳ Initialisiert lines mit 1
-        foreach(var word in text.Split(' ',StringSplitOptions.RemoveEmptyEntries)){  // ↳ Verarbeitet jedes word aus text.Split(' ',StringSplitOptions…
-            string next=row==""?word:row+" "+word;  // ↳ Initialisiert next mit je nach row=="" entweder word oder row+" "+word
-            if(row!=""&&Body.GetStringSize(next,fontSize:size).X>width){lines++;row=word;}  // ↳ Führt den Zweig aus, wenn row!=""&&Body.GetStringSize(next…
-            else row=next;  // ↳ Führt den Alternativzweig aus
-        }  // ↳ Ende von Schleife über text.Split(' '…
-        return lines;  // ↳ Liefert lines
-    }  // ↳ Ende von WrappedLines
+    int WrappedLines(string text,float width,int size)=>Rows(text,width,size).Count;  // ↳ Derselbe Umbruch wie Paragraph, Einheiten bei ihrer Zahl (BP-105.06).
 
     // Sechzehn Zeilen teilen sich Wert, Ursache und Rat. Der Wert steht bis zu sechs Zeilen lang
     // ungekürzt, der Rat bis zu fünf, die Ursache erhält den Rest.
