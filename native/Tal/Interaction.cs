@@ -9,6 +9,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
     void Stash(){  // ↳ Definiert die Aktion Stash
         if(Draft==null&&Anchor==null&&Selection==null&&  // ↳ Beendet den Aufruf, falls Draft==null&&Anchor==null&&Selection=…
             !(Station!=null&&Station!=V.CurrentStation()))return;  // ↳ Ergänzt die Bedingung Draft==null&&Anchor==null&&Selection=…
+        var plants=(Sapling,PotKey);  // ↳ Baumsorte und Kübelart gehören zur gewählten Stellfläche, auch wenn zwischendurch ein anderes Angebot geöffnet wird.
         var held=(Panel,Tool,Moving,Plan,PlanTurn,Fine,Bays,DepthRows,PathWidth,Trace,Layout,Aligned,RowGap,BedGap,Across,Pavers,RaisedBeds);  // ↳ Initialisiert held mit (Panel,Tool,Moving,Plan,PlanTurn,Fine,Bays…
         var settings=(EarthMode,EarthStep,EarthRadius,TargetLevel,Selection,Station,Anchor,Pivot,BendRadius,ReverseBend,bendEnds,FreeStraight);  // ↳ Initialisiert settings mit (EarthMode,EarthStep,EarthRadius…
         var ink=(InkMode,InkWidth,Eraser);  // ↳ Die Zeichenart gehört zum angefangenen Beet.
@@ -21,6 +22,8 @@ public partial class Main  // ↳ Definiert die Klasse Main
             Open(held.Panel);  // ↳ Ruft Open mit held.Panel auf
             (Panel,Tool,Moving,Plan,PlanTurn,Fine,Bays,DepthRows,PathWidth,Trace,Layout,Aligned,RowGap,BedGap,Across,Pavers,RaisedBeds)=held;  // ↳ Setzt (Panel,Tool,Moving,Plan… auf held
             (EarthMode,EarthStep,EarthRadius,TargetLevel,Selection,Station,Anchor,Pivot,BendRadius,ReverseBend,bendEnds,FreeStraight)=settings;  // ↳ Setzt (EarthMode,EarthStep… auf settings
+            if(Panel=="build"&&Plan=="apple")Sapling=plants.Sapling;  // ↳ Den gebuchten oder direkt vorgesehenen Jungbaum wieder einsetzen.
+            if(Panel=="build"&&Plan=="pot")PotKey=plants.PotKey;  // ↳ Nur beim Fortsetzen des Kübelplans die gemerkte Pflanzenart zurückholen.
             if(Selection!=null)UpdateEarth(Selection);  // ↳ Ruft UpdateEarth mit Selection auf, falls Selection!=null
             if(InkBed)(InkMode,InkWidth,Eraser)=ink;  // ↳ Ohne ungewollten Wechsel zwischen Malen und Radieren zurückkehren.
             if(Drawing){Draft=path;UpdateDraft();}  // ↳ Führt den Zweig aus, wenn Drawing
