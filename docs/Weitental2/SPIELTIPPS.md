@@ -7,7 +7,7 @@ Die Spieltipps gelten für [Windows 1.5.0.0](https://github.com/themakina/Bloom-
 | Dein Ziel | Direkt zum Thema |
 | --- | --- |
 | Erst einmal umsehen | [Marktviertel in Entwicklung](#das-marktviertel-erkunden) · [Rundgang im Schaugarten](#den-sommergarten-erkunden) · [Kamera](#bedienung-und-kamera) · [Ton und Musik](#ton-und-musik) |
-| Den Garten pflegen | [Beetarten](#welches-beet-passt-zu-meinem-hof) · [Pflanzen und Wasser](#pflanzen-und-wasser) · [Eigene Sorten](#wie-züchte-ich-eine-eigene-sorte) · [Sorten im Hofatlas](#welche-sorten-kann-ich-anbauen) · [Trockenperioden](#was-tun-wenn-es-lange-nicht-regnet) · [Dauerregen](#was-tun-wenn-es-tagelang-regnet) · [Spätfrost](#was-tun-bei-frost-im-frühling) · [Hitze](#was-tun-bei-hitze-im-sommer) · [Starkregen und Hagel](#was-tun-bei-starkregen-und-hagel) · [Temperatur für morgen](#wie-warm-wird-es-morgen) · [Obst und Küche](#obstwiese-und-einkochküche) |
+| Den Garten pflegen | [Beetarten](#welches-beet-passt-zu-meinem-hof) · [Pflanzen und Wasser](#pflanzen-und-wasser) · [Eigene Sorten](#wie-züchte-ich-eine-eigene-sorte) · [Sorten im Hofatlas](#welche-sorten-kann-ich-anbauen) · [Trockenperioden](#was-tun-wenn-es-lange-nicht-regnet) · [Dauerregen](#was-tun-wenn-es-tagelang-regnet) · [Spätfrost](#was-tun-bei-frost-im-frühling) · [Hitze](#was-tun-bei-hitze-im-sommer) · [Starkregen und Hagel](#was-tun-bei-starkregen-und-hagel) · [Temperatur für morgen](#wie-warm-wird-es-morgen) · [Obst und Küche](#obstwiese-und-einkochküche) · [Austrieb nach dem Winter](#wann-treiben-meine-obstbäume-aus) · [Fallobst](#was-mache-ich-mit-fallobst) |
 | Tiere halten | [Hühner](#hühner-versorgen) · [Stall ausstatten](#stall-ausstatten) · [Stallarbeit abgeben](#stallarbeit-abgeben) · [Angeln und Fischzucht](#angeln-und-fische-züchten) · [Teichpflege](#wie-pflege-ich-den-teich) · [Schafe und Ziegen in Entwicklung](#schafe-und-ziegen-halten) |
 | Den Hof ausbauen | [Beete und Wege](#beete-und-wege-gestalten) · [Gebäude](#bauen-und-material-einkaufen) · [Gelände](#gelände-verändern) |
 | Ware bewegen | [Fachmarkt](#einkauf-und-lieferung) · [Routen](#gartenarbeit-planen) · [Lager und Kühlung](#ernte-lagern-und-kühlen) |
@@ -616,6 +616,22 @@ Wähle in der Einkochküche unten **Abfüllen**. Dort kaufst du einmal für den 
 
 **Kompost** · Öffne am Haus „Komposter am Haus“. Fehlen Geld, Reste oder Wasser, führt die Schaltfläche daneben zur passenden Übersicht.
 
+### Wann treiben meine Obstbäume aus?
+
+> **In Entwicklung auf main** · Ab der ersten Herbstnacht ruhen deine Obstbäume. Jeder Baum zählt an seinem Standort die Kältestunden zwischen 0 und 7,2 °C. Stunden mit Frost und milde Stunden über 7,2 °C zählen nicht. Hat ein Baum genug Kälte gesammelt, endet seine Ruhe. Dann braucht er noch Wärme über 4,5 °C, bis er austreibt. Bis dahin bleibt seine Krone kahl, danach wird sie im Lauf des Frühlings grün.
+>
+> Jede Art braucht unterschiedlich viel Kälte: Apfel 1.200 Kältestunden, Zwetschge 800, Aprikose 700, Pfirsich 650, Quitte 300 und Granatapfel 200. Aprikose und Pfirsich treiben meist zuerst aus, Quitte und Granatapfel zuletzt, weil sie danach viel Wärme brauchen. Ein milder, bewölkter Winter bringt mehr Kältestunden als ein Winter mit Dauerfrost. Nach einem Schneewinter treibt dein Apfel darum später aus. Spätestens am ersten Sommermorgen treibt jeder Baum aus.
+>
+> Öffne **Vegetation** und klicke links auf deinen Obstbaum. Unter **Bewuchs und Boden** stehen die Kältestunden, das Ende der Ruhe, der Austrieb und der Vergleich mit dem vorigen Winter. Blüten erfrieren nur an Bäumen, die schon ausgetrieben haben, ruhende Knospen sind frosthart. [Was tun bei Frost im Frühling?](#was-tun-bei-frost-im-frühling)
+
+### Was mache ich mit Fallobst?
+
+> **In Entwicklung auf main** · Pflückst du reife Früchte eine Woche lang nicht, fallen sie unter den Baum. Spätestens in der ersten Winternacht fällt alles, was noch hängt. Der Tagesbericht meldet es. Unter der Krone liegen die Früchte im Gras, gesunde in der Farbe der Sorte, faule braun. Jede Nacht beginnt ein Teil zu faulen, nach Regen mehr. Nach einigen Nächten ist nichts mehr übrig.
+>
+> Klicke den Baum mit der rechten Maustaste an und wähle **Fallobst auflesen**. Deine Figur sammelt alles in die Fallobstkiste, die Früchte am Baum bleiben hängen. Klicke danach das Landhaus mit der rechten Maustaste an und wähle **Fallobst sichten**. Gesunde Früchte kommen in Güte B ins Lager und halten so lange wie gepflückte. Faule sortierst du aus. Von fünf Äpfeln mit zwei faulen bleiben drei für Mus oder Saft, für eine Flasche Apfelsaft fehlt dir dann noch einer. Sichte bald, denn in der Kiste fault das Obst weiter.
+>
+> Der **Rollsammler** kostet 47,99 € im Fachmarkt. Nach der Abholung erhöht er dein Arbeitstempo beim Auflesen um 40 %. Das Sichten am Haus dauert gleich lang.
+
 ### Welche Sorten kann ich anbauen?
 
 Öffne **Handel → Hofatlas → Sorten**. Mit **Nur im Spiel** siehst du die neun Obstsorten mit eigener Spielmechanik. Schalte den Filter aus, damit auch die 148 Saatgutnamen erscheinen. Suche nach „Vertus 2“ und wähle **Pflanze im Buch ansehen**. Das Pflanzenbuch öffnet den Wirsing.
@@ -977,7 +993,7 @@ Stehst du selbst mit Ware an der Kasse, warten die anderen hinter dir. Nach 30 S
 
 Im Fachmarkt nach „Gießbrause“ oder „Baumsäge“ suchen, bezahlen, abholen und am Hof entladen. Die feine Gießbrause kostet 5,75 € und erhöht das Arbeitstempo beim Beetgießen um 16 %. Die Wassermenge bleibt gleich. Die Baumsäge kostet 18,50 € und erhöht das Tempo beim Kronenschnitt um 24 %. Der nächste Schnitt muss weiterhin warten. Für beide zusammen bleiben bei 32 € Startgeld vor Lieferkosten 7,75 €.
 
-Auch Grabegabel beim Räumen (+22 %), Rundsichel beim Mähen (+19 %), Bestäubungspinsel beim Kreuzen (+17 %), Gärtnermesser bei der Saatgewinnung (+18 %) und Pflegepinzette bei der Pflege (+15 %) erhöhen dein Arbeitstempo. Die Prozentwerte beziehen sich auf die Arbeitsrate. Die Erntemenge steigt dadurch nicht automatisch.
+Auch Grabegabel beim Räumen (+22 %), Rundsichel beim Mähen (+19 %), Bestäubungspinsel beim Kreuzen (+17 %), Gärtnermesser bei der Saatgewinnung (+18 %) und Pflegepinzette bei der Pflege (+15 %) erhöhen dein Arbeitstempo. In Entwicklung auf main kommt der Rollsammler beim [Auflesen von Fallobst](#was-mache-ich-mit-fallobst) (+40 %) hinzu. Die Prozentwerte beziehen sich auf die Arbeitsrate. Die Erntemenge steigt dadurch nicht automatisch.
 
 **Standort prüfen** · Suche im Hofatlas nach dem Bodenthermometer, dem Bodenfeuchtemesser oder dem Regenmesser. Wechsle zwischen deinen Freilandbeeten und öffne die Standortkarte. Du brauchst dafür kein Gerät zu kaufen. Die Wasserprobe misst den pH-Wert des Gießwassers. Der Boden-pH bleibt offen.
 

@@ -59,6 +59,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             "cook" or "jar"=>!ValidKitchen(j),  // ↳ Für "cook" or "jar" gilt !ValidKitchen(j)
             string t when Pasture.Job(t)=>true,  // ↳ Arbeiten bei den Weidetieren gelten nur am geplanten Tag.
             "dandelion"=>!ValidGardenWork(j),  // ↳ Schnee oder veränderter Bewuchs können die Ernte vor der Ankunft verhindern.
+            GatherWork=>Fruit(j.Id) is not {Ground:>0},SortWork=>S.Windfall is not {Count:>0},  // ↳ Ganz zerfallenes Fallobst oder eine leere Kiste.
             "snack"=>!ValidBreak(j),  // ↳ Für "snack" gilt !ValidBreak(j)
             _=>j.Tool.StartsWith("fish_",StringComparison.Ordinal)||j.Tool.StartsWith("hen_",StringComparison.Ordinal)&&!ValidPoultry(j)  // ↳ Für _ gilt j.Tool.StartsWith("fish_",StringComparison…
         };  // ↳ Ende von Obsolete

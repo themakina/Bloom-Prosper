@@ -7,7 +7,7 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
     readonly record struct ModelShape(Cell At,int Dir,int Skew,FinePoint? Pivot,int Extension,int ExtraRows,bool Pavers,  // ↳ Hält Position, Drehung und Ausbau als Werte fest.
         CircularWalk? Arc,bool Raised,int Mask,BedSlice? Slice,double? Area);  // ↳ Auch Wegbogen, Anschlusskanten und Teilflächen prägen das Modell.
     readonly record struct ModelGrowth(string? Crop,int? Density,int Stage,bool? Weed,int Season,string? Cultivar,  // ↳ Liest den Bewuchs, ohne das veränderliche Beet zu speichern.
-        int? TreeStage,int? Fruit,int Rings,int Cut);  // ↳ Fruchtansatz, Zuwachs und Rückschnitt ändern den Baum unabhängig voneinander.
+        int? TreeStage,int? Fruit,int Rings,int Cut,int Ground=0,int Rotten=0);  // ↳ Fruchtansatz, Zuwachs, Rückschnitt und Fallobst ändern den Baum unabhängig voneinander.
     readonly record struct SeatSurface(int Seat,int Frame,ChairPose? Position);  // ↳ Erfasst die am jeweiligen Standort sichtbaren Farben und die Lage am Tisch.
     readonly record struct ShadeSurface(int Cloth,int Pole,int Contrast,ParasolPattern Pattern,bool Folded){  // ↳ Ein Stellungswechsel verlangt auch bei unveränderter Farbe das passende Modell.
         public static ShadeSurface For(ChairFinish c,int table)=>new(c.Cloth??ChairFinish.OriginalCloth(table),c.Pole??ChairFinish.OriginalPole,  // ↳ Die Herkunft des Schirms bestimmt seinen ursprünglichen Farbton.
@@ -427,7 +427,7 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
             var shape=new ModelShape(b.At,b.Dir,b.Skew,b.Pivot,b.Extension,b.ExtraRows,b.Pavers,  // ↳ Verwendet Zellwerte und Zentimeter direkt.
                 b.Arc??b.Fence,b.Raised,mask,b.Form?.Slice,b.Form?.Area);  // ↳ Friert auch die gemeinsame Beetkante für den nächsten Vergleich ein.
             var growth=new ModelGrowth(bed?.Crop,bed?.Density,stage,bed?.Weed,b.Kind is "wood" or "apple" or "pot"?v.F.Season:0,  // ↳ Nur saisonabhängige Pflanzen wechseln das Modell zur Jahreszeit.
-                b.Cultivar,orchard?.Stage,orchard?.Fruit,rings,cut);  // ↳ Nimmt die aktuellen Baumwerte vor dem nächsten Wachstum auf.
+                b.Cultivar,orchard?.Stage,orchard?.Fruit,rings,cut,Math.Min(orchard?.Ground??0,OrchardTree.GroundShown),Math.Min(orchard?.Rotten??0,OrchardTree.GroundShown));  // ↳ Auch liegendes Obst bis zur gezeigten Zahl.
             int compost=b.Kind=="hut"&&v.Bin is {} binState?binState.Ready?3:binState.Running?2:1:0;  // ↳ Unterscheidet fehlenden, leeren, laufenden und fertigen Kompost.
             string? details=null;  // ↳ Nur Listen mit wechselnder Länge benötigen eine eigene Darstellung.
             var offsets=bed==null?null:v.History(bed)?.Positions;  // ↳ Ermittelt offsets für Refresh.
@@ -460,7 +460,7 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
             }  // ↳ Ende von Bedingung view.TryGetValue(b.Id,out var…
             Node3D model=b.Kind switch {  // ↳ Initialisiert model mit den passenden Fall für b.Kind
                 "path" or "fence"=>Lanes.Model(b,mask,v.S.Terrain),  // ↳ Für "path" or "fence" gilt Lanes.Model(b,mask,v.S.Terrain)
-                "wood" or "apple"=>OrchardTree.Model(b.Id%5,orchard?.Stage??3,orchard?.Fruit??0,v.F.Season,b.Kind=="wood",Valley.Variety(b),rings,cut),  // ↳ Für "wood" or "apple" gilt OrchardTree.Model(b.Id%5,orchard?.Stage??3…
+                "wood" or "apple"=>OrchardTree.Model(b.Id%5,orchard?.Stage??3,orchard?.Fruit??0,v.F.Season,b.Kind=="wood",Valley.Variety(b),rings,cut,orchard?.Ground??0,orchard?.Rotten??0),  // ↳ Baum mit Behang und Fallobst.
                 "bed"=>new Node3D(),  // ↳ Für "bed" gilt ein neues Objekt vom Typ Node3D
                 "pot"=>Architecture.Tub(b,v.F.Season),  // ↳ Für "pot" gilt Architecture.Tub(b,v.F.Season)
                 "yard"=>Architecture.SiteWork(b,v.ConstructionPlan(b)),  // ↳ Für "yard" gilt Architecture.SiteWork(b,v.ConstructionPlan…

@@ -19329,15 +19329,26 @@
           ],
           "source": "handelwerkroller",
           "description": "Die Drahttrommel liest Fallobst vom Boden auf. Vor der Verarbeitung müssen beschädigte Früchte aussortiert werden.",
+          "implement": {
+            "action": "gather_fallen",
+            "percent": 40,
+            "price": 47.99,
+            "grams": 750,
+            "millilitres": 5100
+          },
           "category": "werk",
-          "visual": "",
+          "visual": "Werkzeugregal · Fallobst auflesen",
           "dependencies": [],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
           "evidence": "",
-          "playable": false,
+          "playable": true,
           "key": "roller"
         },
         {

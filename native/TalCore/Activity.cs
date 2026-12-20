@@ -98,6 +98,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         "blend"=>3.8,"sift"=>2.5,"packrun"=>1.4,"handout"=>1.8,"unload" or "recall"=>1.15,  // ↳ Für "blend" gilt 3.8
         "dandelion"=>1.25,  // ↳ Das Pflücken dauert so lange wie ein einfacher Erntegang.
         "uproot"=>2.3,"mow"=>3.3,"prune"=>3.8,"nurse"=>2.6,"save_seed"=>2.35,"cross"=>3.4,"sit"=>PauseMinutes/ClockRate,  // ↳ Für "uproot" gilt 2.3
+        GatherWork=>2.4,SortWork=>1.6,  // ↳ Fallobst auflesen dauert fast so lange wie Pflücken, das Sichten am Haus kürzer (BP-034.13).
         "return" or "deliver"=>1.05,"load"=>1.15,"cook"=>3.25,"jar"=>1.3,"hen_feed"=>1.45,"hen_water"=>1.65,"hen_care"=>2,"hen_breed"=>1.6,"hen_collect"=>1.5,  // ↳ Für "return" or "deliver" gilt 1.05
         "fish_filter"=>4.5,"fish_catch"=>5,"fish_stock"=>2.2,"fish_clean"=>3.6,"fish_feed"=>1.65,"fish_give"=>2.5,"fish_probe"=>1.8,"fish_skim"=>3.4,  // ↳ Für "fish_filter" gilt 4.5. Messen und Abschöpfen kosten Arbeitszeit (BP-047.06, 047.11).
         "pas_buy"=>2.4,"pas_give"=>2,"pas_hay"=>2.6,"pas_water"=>1.8,"pas_care"=>2.2,"pas_muck"=>3.6,"pas_shear"=>4.4,"pas_milk"=>3.2,"pas_sort"=>1.6,"pas_compost"=>2.4,"pas_spin"=>5,"pas_cheese"=>4,"pas_yogurt"=>3,  // ↳ Arbeiten bei den Weidetieren (BP-052.02, 054.01, 048.02), Scheren und Spinnen dauern am längsten.
@@ -112,6 +113,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         "blend"=>"Kompost ansetzen","sift"=>"Kompost sieben","packrun"=>"Ladung abholen","unload"=>"Ware einlagern","handout"=>"Dorfrunde","recall"=>"Rücktransport",  // ↳ Für "blend" gilt "Kompost ansetzen"
         "dandelion"=>"Löwenzahn pflücken und essen",  // ↳ Benennt die unmittelbare Verwendung als Wildsalat.
         "uproot"=>"Pflanzen entfernen","mow"=>"Mähen","prune"=>"Krone schneiden","nurse"=>"Pflanzen pflegen","save_seed"=>"Saatgut gewinnen","cross"=>"Blüten kreuzen",  // ↳ Für "uproot" gilt "Pflanzen entfernen"
+        GatherWork=>"Fallobst auflesen",SortWork=>"Fallobst sichten",  // ↳ Zwei getrennte Arbeitsgänge am Baum und am Haus.
         "rest"=>"Ausruhen","drink"=>"Wasser trinken","meal"=>"Mahlzeit","snack"=>"Eigene Ernte essen","sit"=>"Pause machen",  // ↳ Für "rest" gilt "Ausruhen"
         "earth"=>"Erdarbeiten","return"=>"Rücktransport","deliver"=>"Einlagern","load"=>"Ware abholen","cook"=>"Einkochen","jar"=>"Glas abholen","hen_hen"=>"Henne einziehen lassen","hen_rooster"=>"Hahn einziehen lassen",  // ↳ Für "earth" gilt "Erdarbeiten"
         "hen_water"=>"Tränke füllen","hen_feed"=>"Hühner füttern","hen_care"=>"Hühner pflegen","hen_collect"=>"Eier sammeln",  // ↳ Für "hen_water" gilt "Tränke füllen"
@@ -188,6 +190,10 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 if(!care.Ok)return care;  // ↳ Liefert care, falls !care.Ok
                 job=tool=="mow"?new(tool,at):new(tool,obj!.Door,obj.Id,tool=="uproot"?F.Find(obj.Id)!.Crop:"");  // ↳ Setzt job auf je nach tool=="mow" entweder new(tool,at) oder new(tool,obj!…
                 break;  // ↳ Verlässt den aktuellen Fall oder die Schleife
+            case GatherWork:case SortWork:  // ↳ Fallobst unter einem eigenen Obstbaum auflesen oder am Haus sichten (BP-034.13).
+                if(jobs.Count!=0)return No("Zuerst den laufenden Auftrag abschließen.");  // ↳ Beide Gänge laufen als eigener Besuch.
+                var windfall=CanTend(tool,at);if(!windfall.Ok)return windfall;  // ↳ Dieselbe Prüfung wie bei der Ankunft.
+                job=new(tool,obj!.Door,obj.Id);break;  // ↳ Ziel ist der Zugang zum Baum oder zur Haustür.
             case "walk":  // ↳ Behandelt den Wert "walk"
                 var goal=obj is {Solid:true,Entrance:true}?obj.Door:at;  // ↳ Initialisiert goal mit je nach obj is {Solid:true… entweder obj.Door oder at
                 if(!Map.Free(goal))return No("Dieser Platz ist blockiert.");  // ↳ Meldet die Ablehnung „Dieser Platz ist blockiert.“, falls !Map.Free(goal)
