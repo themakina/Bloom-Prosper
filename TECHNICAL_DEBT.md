@@ -4,6 +4,8 @@
 
 ## Welche Übergaben sind noch offen?
 
+- BP-050.04, BP-051.02, BP-053.01 und BP-053.03 · Futterautomat, Tanktränke, Einstreu und Brutnest bedient nur die Hofperson. Angestellte füllen Automat und Tank nicht, reinigen nicht und rechnen den Automaten nicht in ihre Futterplanung ein. Beim Abriss des Stalls gehen Futter im Automaten, Wasser im Tank, Einstreu und Mist verloren. Der Mist wird noch nicht verwertet. Stroh steht als gewöhnliche Ausgabe und nicht in der Eierkostenstelle. Bei gesperrtem Zulauf meldet die Hofpost fehlendes Wasser, ohne auf den Zulauf zu verweisen. Die Seite „Ausstattung“ und die Bruteier im Stall unter Windows mit großer Schrift ansehen.
+
 - BP-106.02 · Der Ernteplan nennt die früheste Reife aus den ausstehenden Wachstumsnächten. Künftiger Wassermangel, Wachstumspausen und ein noch nicht begonnener Wiederaustrieb sind keine festen Termine. Nachfrage, Marktpreis und Lagerbelegung am jeweiligen Tag bleiben getrennt.
 
 - BP-103.17 und BP-103.13 · Die [Wetterstation](docs/Weitental2/SPIELTIPPS.md#wie-warm-wird-es-morgen) misst nur die Tagestemperatur am Abend, mit derselben Rechnung wie die Hitzekette. Die Talprognose kennt die Lage des Standorts nicht, ihr Vorhersagefehler ist je Tag fest und höchstens anderthalb Grad groß. Frostnacht, Regenmenge und Wind am Standort, ein Objekt in der Welt, mehrere Stationen und Hinweise in Wegweiser und Möglichkeiten fehlen. Die Rückschau hält höchstens 56 Abende. Eine Woche mit Station unter Windows ist persönlich nicht gespielt.
