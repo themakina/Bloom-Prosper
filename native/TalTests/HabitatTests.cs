@@ -111,6 +111,7 @@ internal static class HabitatTests  // ↳ Definiert die Klasse HabitatTests
         AirflowReadings();  // ↳ Ruft AirflowReadings auf
         WindLoadReadings();  // ↳ Ruft WindLoadReadings auf
         AirCargoReadings();  // ↳ Ruft AirCargoReadings auf
+        NewBedReadings();  // ↳ Das Bodenbild vor dem Graben mit der wirklichen Reserve vergleichen.
         LayerReadings();  // ↳ Getrennte Nachtbilanzen auf demselben Hof mit und ohne Wasser prüfen.
         GroundMoistureReadings();  // ↳ Ruft GroundMoistureReadings auf
         Individuals();  // ↳ Ruft Individuals auf
@@ -234,6 +235,28 @@ internal static class HabitatTests  // ↳ Definiert die Klasse HabitatTests
         Measure();Accept(v.FoldParasol(v.By(table)!,true));v=ValleyStore.Decode(ValleyStore.Encode(v));Measure();  // ↳ Nach Falten und Laden denselben freien Messpunkt prüfen.
         Console.WriteLine("OK MASTWIND · schräge Wand, Außenböe, Windschatten, Innenraum und Laden");  // ↳ Den Sonderfall im Prüflauf sichtbar machen.
     }  // ↳ Ende der gemeinsamen Randzelle.
+    static void NewBedReadings(){  // ↳ Die gleiche Wiese einmal anheben und einmal abtragen.
+        int At(string mode,int climate){  // ↳ Dieselbe Welt und derselbe Arbeitsablauf für alle Vergleiche.
+            var v=Valley.Create(263);var a=new Cell(0,0);v.SetNature(v.Nature with{Climate=climate});  // ↳ Der Anfangshof hat hier eine freie Fläche.
+            Work(v,v.OrderEarth(new(mode,a,a.Offset(1,1),Relief.Grade)));  // ↳ Einen tatsächlich bebaubaren ebenen Boden herstellen.
+            foreach(string sky in new[]{"rain","sun","sun"}){v.F.Forecast=sky;Accept(v.Finish());}  // ↳ Regen und anschließende Austrocknung über echte Tageswechsel.
+            var cells=new Site(0,"bed",a,0,0).Cells().ToArray();  // ↳ Vier gleich große Meterfelder.
+            int expected=climate==0?v.S.Water.OpenGround:(int)Math.Round(cells.Average(p=>v.GroundMoisture(p)!.Value));  // ↳ Vor dem Umgraben die Werte aus der Karte ablesen.
+            var volume=v.S.Water.Total;Work(v,v.Order("hoe",a));  // ↳ Weder Handgabe noch Wetterwechsel.
+            foreach(var game in new[]{v,Reload(v)}){  // ↳ Die Umgebung darf beim Laden nicht neu in das angelegte Beet einfließen.
+                var bed=game.F.Tiles.Single();  // ↳ Genau ein tatsächlich angelegtes Beet.
+                Check(game.Game.Moisture(bed)==expected&&cells.All(p=>game.GroundMoisture(p)==expected)&&game.S.Water.Total==volume,"Neue Beetfeuchte "+mode);  // ↳ Karte und Pflanzenversorgung ohne Wasserbuchung abgleichen.
+                if(climate>0)Check(bed.Soil.Layers is {Day:0,Inlet:0} start&&start.Rest==expected*10,"Startwasser als Gießgabe gezählt");  // ↳ Das Anfangswasser ist keine nachträgliche Gabe.
+            }  // ↳ Ende der Ladekontrolle.
+            return expected;  // ↳ Den messbaren Unterschied gegenüber der anderen Lage zurückgeben.
+        }  // ↳ Ende der Variante.
+        int hollow=At("lower",1),crest=At("raise",1),simple=At("lower",0);  // ↳ Die einfache Regel ist eine eigene Gegenprobe.
+        Check(hollow>crest&&simple==50,$"Senke {hollow}, Kuppe {crest}, einfacher Boden {simple}");  // ↳ Nach zwei trockenen Abschlüssen ist noch die halbe offene Reserve vorhanden.
+        var shape=new BedOutline(PlotStyle.InkBed,[new(0,0),new(125,0),new(125,100),new(0,100)]);  // ↳ Ein ganzer trockener Meter neben einem Viertel gesättigter Fläche.
+        Check(shape.Problem==""&&shape.MeanMoisture(p=>p.X==0?0:100)==20,"Feiner Beetrand übergewichtet");  // ↳ Eine Zellzählung ergäbe fälschlich fünfzig Prozent.
+        Console.WriteLine($"OK BEETSTART · Senke {hollow} %, Kuppe {crest} %, einfach {simple} %, Viertelmeterstreifen, Karte und Laden");  // ↳ Nur die tatsächlich erreichten Feuchten melden.
+    }  // ↳ Ende der Startfeuchten.
+
     static void LayerReadings(){  // ↳ Tatsächliche Handgabe, Bodenreaktion und zwei abgeschlossene Tage auf gleicher Fläche.
         var wet=Seed("radish");var at=new Cell(0,0);  // ↳ Mit einem trockenen Startbeet aus echten Aufträgen beginnen.
         Tile Bed(Valley v)=>v.F.Tiles.Single();  // ↳ Auch nach Laden den aktuellen Datensatz nehmen.

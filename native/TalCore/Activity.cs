@@ -551,7 +551,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(j.Tool=="hoe"){  // ↳ Führt den Zweig aus, wenn j.Tool=="hoe"
             var site=j.BedSite(F.Next);  // ↳ Initialisiert site mit j.BedSite(F.Next)
             var ok=CheckSite(site);if(!ok.Ok)return ok;  // ↳ Initialisiert ok mit CheckSite(site)
-            var ground=new Dirt{Moisture=S.Water.OpenGround};  // ↳ Den Boden vor der ersten Wassergabe erfassen.
+            var ground=new Dirt{Moisture=NewBedMoisture(site)};  // ↳ Den Boden vor der ersten Wassergabe erfassen.
             if(Nature.Climate>0&&F.Options.Reserve)ground.Layers=SoilLayers.Start(ground.ExactMoisture);  // ↳ Die Anfangsfeuchte zählt nicht als Gießmenge.
             S.Sites.Add(site);F.Next++;F.Tiles.Add(new(){Id=site.Id,SquareMetres=site.Area,Pos=new(j.Goal.X,j.Goal.Z),Soil=ground});  // ↳ Ergänzt site in S.Sites
             // The bed is no longer open meadow: the grid of the ground reads it anew.

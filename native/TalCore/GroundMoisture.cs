@@ -111,6 +111,16 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     // Points the open meadow has lost since the last rain: the valley value,
     // and once that is spent a quarter of a soak for every dry day, so that
     // in a long drought the slow fields dry out as well. Rain soaks them all.
+    int NewBedMoisture(Site site){  // ↳ Erst nach erfolgreicher Bauprüfung und vor dem Eintragen des Beets messen.
+        if(Nature.Climate==0||!F.Options.Reserve)return S.Water.OpenGround;  // ↳ Die einfache Spielregel behält den talweiten Ausgangswert.
+        if(Deficit==0)return 100;  // ↳ Im Regen sind alle freien Felder gleich nass.
+        int Read(Cell p){  // ↳ Nur das angrenzende Erdreich zählt, keine in derselben Randzelle stehende Nachbarkultur.
+            float rate=Climate.Drying(p);  // ↳ Sonne, Ufer, Wind und Geländelage wie auf der Feuchtekarte.
+            return float.IsNaN(rate)?S.Water.OpenGround:OpenMoisture(rate);  // ↳ Eine nur teilweise freie Dachzelle hat keinen eigenen Wiesenwert.
+        }  // ↳ Ende des örtlichen Messwerts.
+        double average=site.Form is {} outline?outline.MeanMoisture(Read):site.Cells().Average(Read);  // ↳ Bei einem Standardbeet sind alle vier Felder gleich groß.
+        return (int)Math.Round(average);  // ↳ Einmal auf die im Spiel angezeigte Feuchtestufe runden.
+    }  // ↳ Ende der Startfeuchte.
     public static SoilLayers LayersOf(Tile bed){  // ↳ Den heutigen Wasserstand einschließlich Regen und bereits gebuchter Gaben anzeigen.
         decimal wet=bed.Soil.ExactMoisture;int stored=(int)(wet*10);  // ↳ Die Reserve bleibt die alleinige Quelle für das Gesamtwasser.
         if(bed.Soil.Layers is not {} last||last.Rest>stored)return SoilLayers.Start(wet);  // ↳ Altstände haben keine gesicherte Schichtgeschichte.
