@@ -1,6 +1,6 @@
 # Das Pflanzenbuch im Hofalltag
 
-**Windows x64 · 1.4.0.0**
+**Windows x64 · 1.5.0.0**
 
 Du möchtest wissen, was du anbauen kannst? Öffne **Saatgut → Pflanzenbuch** und wähle **Im Spiel**. Suchst du eine bestimmte Sorte auf einer Saatguttüte, beginne unter **Handel → Hofatlas → Sorten**. Dort siehst du, ob du die zugehörige Kultur im Fachmarkt findest.
 
@@ -66,7 +66,7 @@ Wähle die [Pflanzdichte](SPIELTIPPS.md#welche-pflanzdichte-passt-zum-beet) und 
 
 ## Welchen Zahlen kann man welche Bedeutung geben?
 
-| Bereich | Windows 1.4.0.0 | Bedeutung |
+| Bereich | Windows 1.5.0.0 | Bedeutung |
 | --- | ---: | --- |
 | Namen im Pflanzenbuch | 340 | 331 Pflanzenbegriffe, 8 Pilze und 1 Flechte |
 | Zugeordnete Taxa | 276 | Mehrere Namen können zur selben Art gehören. Auch Gattungen und Sammelbegriffe zählen mit. |
