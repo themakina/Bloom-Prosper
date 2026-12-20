@@ -106,6 +106,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Open("");yield return 0;  // ↳ Standortansicht schließen.
         GD.Print("OK SAMENKARTE · Ausbreitung Mittel, leerer Beginn, zweite Seite nach Laden, Ziel ohne erneute Buchung");  // ↳ Nachweis für das Beobachtungsfenster.
         foreach(var frame in SoilSurfaceChecks())yield return frame;  // ↳ Bodenmaterial nach Form, Streu und Weltschlüssel prüfen.
+        foreach(var frame in RoadPictureChecks())yield return frame;  // ↳ Vor den bewachsenen Fugen den Wasserfilm auf denselben Wegbelägen prüfen.
         foreach(var frame in JointChecks())yield return frame;  // ↳ Den Wegzustand unabhängig von Wiesenpflege und Werkzeugen prüfen.
         LoadWorld(Valley.Create(263));yield return 0;  // ↳ Unberührte Wiese für eine tatsächliche Trittspur.
         V.SetNature(HabitatSettings.Natural with{Traffic=3});  // ↳ Starke Verdichtung bei häufiger Nutzung.
@@ -171,6 +172,49 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(V.By(tile.Id)?.Form?.Style==PlotStyle.InkBed&&V.FloraAt(spot).Litter==debris&&World.SoilMaterial(tile.Id)==Crops.FieldSkin(wet),"Kontur, Streu oder Feuchte nach Laden");  // ↳ Keine Änderung des Umrisses beim Wechsel der Lagen.
         GD.Print($"OK BODENLAGEN · 3 Weltaufrufe, 144 Regionen, vier Böden, 101 Feuchtestufen, freie Kontur, {debris} Streu, Gießen von {dry} auf {wet} Prozent und Laden");  // ↳ Normaler Spielweg mit tatsächlicher Feuchte.
     }  // ↳ Ende der Prüfung zu den Bodenlagen.
+    IEnumerable<int> RoadPictureChecks(){  // ↳ Regen, Frost und Tau auf unveränderten Wegmetern mit Material und Karte vergleichen.
+        phase="Wegfilm im Bild";  // ↳ Die Spielprobe von der davon unabhängigen Bodenfeuchte unterscheiden.
+        var yard=Valley.Create(263);yard.F.Money=500;LoadWorld(yard);yield return 0;  // ↳ Zwei bebaubare Stellen auf demselben Hof auswählen.
+        Cell hollow=new(0,0),crest=new(6,6),gravel=new(5,0);  // ↳ Dieselben Messorte wie im Fachversuch.
+        foreach(var (point,mode) in new[]{(hollow,"lower"),(crest,"raise")}){  // ↳ Die Form vor dem Pflastern bestimmen.
+            Must(V.OrderEarth(new(mode,point,point.Offset(1,1),Relief.Grade)).Ok,"Gelände für den Weg");Drain();  // ↳ Tatsächliche Geländearbeit beenden.
+            Must(V.BuildLine("path",[point],pavers:true).Ok,"Wegplatten auf Terrassen");  // ↳ Gleicher Belag, unterschiedliche Höhen.
+        }  // ↳ Die Rechnung des Hofs erst nach dem Bau vergleichen.
+        Must(V.BuildLine("path",[gravel]).Ok,"Kies für den Vergleich");  // ↳ Auch unversiegelte Wege verwenden den Oberflächenfilm.
+        var map=SurfaceHistory.Puddles();  // ↳ Alle Wegstücke teilen sich die geladene Schicht.
+        foreach(var p in new[]{hollow,crest,gravel}){  // ↳ Beide Materialarten über die normalen Wege erzeugen.
+            var model=(MeshInstance3D)Lanes.Model(V.At(p)!,0,V.S.Terrain);  // ↳ Die Geländeform auch bei der Darstellung berücksichtigen.
+            try{  // ↳ Keine zusätzlichen Modelle im Hof stehen lassen.
+                Must(model.GetActiveMaterial(0) is ShaderMaterial mat&&mat.GetShaderParameter("road_film").As<ImageTexture>()==map,"Wegmaterial ohne örtlichen Film");  // ↳ Sowohl Platten als auch Kies müssen die richtige Textur lesen.
+            }finally{model.Free();}  // ↳ Die gemeinsame Textur behalten.
+        }  // ↳ Keine Kamerabewegung oder Messung ändert den Belag.
+        int rain=0,ice=0;  // ↳ Die zeitliche Abfolge an einem unveränderten Messort belegen.
+        foreach(var (sky,minute) in new[]{("rain",1020),("snow",1320),("sun",0),("sun",960)}){  // ↳ Am Tag des Tauwetters zuerst den Morgen und dann 16 Uhr prüfen.
+            if(sky!=V.F.Weather){V.F.Forecast=sky;Must(V.Finish().Ok,"Wetterwechsel am Weg");}  // ↳ Zwischen den beiden Sonnenmessungen keinen zusätzlichen Tag abrechnen.
+            V.F.Minutes=minute;  // ↳ Die Abfrage bis zum festgelegten Zeitpunkt fortsetzen.
+            var before=ValleyStore.Encode(V);  // ↳ Sowohl Laden als auch Standortauskunft müssen folgenlos bleiben.
+            for(int pass=0;pass<2;pass++){  // ↳ Den laufenden Hof und die geladene Fassung vergleichen.
+                if(pass==1){LoadWorld(ValleyStore.Decode(before));yield return 0;}  // ↳ Alle lokalen Werte aus derselben gespeicherten Wetterlage wiederherstellen.
+                World.Display(V,.12f,false);yield return 0;  // ↳ Auch nach einem großen Zeitsprung den nächsten Materialabgleich ausführen.
+                Ui.OpenNature(crest);yield return 0;Hit("Klima Feuchte");yield return 0;Ui.AuditPremium();  // ↳ Am höher liegenden Weg die Feuchtekarte öffnen.
+                Must(Ui.MeasuredSite==V.At(crest)!.Id&&Ui.MoistureNote(crest).Contains("versiegelt"),"Feuchtekarte der Kuppe");  // ↳ Unter der Platte gibt es keinen offenen Boden.
+                Hit("Fläche 5 / 9   ·   zum eigenen Hof");yield return 0;  // ↳ Über den Kartenknopf zur Mulde in der Hofmitte.
+                var low=V.FilmAt(hollow)!.Value;var high=V.FilmAt(crest)!.Value;  // ↳ Zwei unabhängige Messorte unter dem gleichen Regen.
+                string note=Ui.MoistureNote(hollow);  // ↳ Flüssigkeit und gefrorener Anteil stehen nebeneinander.
+                Must(Ui.MeasuredSite==V.At(hollow)!.Id&&note.Contains($"Wasser {low.Liquid/10m:0.0} mm")&&note.Contains($"Eis {low.Ice/10m:0.0} mm"),"Messwert der Mulde · "+note);  // ↳ Kein Vertauschen der Bildkanäle.
+                foreach(var meter in new[]{hollow,crest,gravel})Must(SurfaceHistory.VisibleFilm(meter)==V.FilmAt(meter),"Abweichender Wegfilm "+meter);  // ↳ Beide Bildkanäle am Zellmittelpunkt in voller Genauigkeit prüfen.
+                if(sky=="rain"){rain=low.Liquid;Must(rain>high.Liquid&&low.Ice==0,"Regen auf den Wegplatten");}  // ↳ In der Mulde bleibt mehr Wasser stehen.
+                else if(minute==960)Must(low.Ice<ice&&low.Liquid>0,"Kein Tauwetter im Bild");  // ↳ Die Eisschicht taut sichtbar wieder an.
+                else{Must(low.Ice>high.Ice&&low.Ice>=ice,"Eis fehlt beim Wetterwechsel");ice=low.Ice;}  // ↳ Die Eisdecke hält bis in den nächsten Morgen.
+                Must(ValleyStore.Encode(V).SequenceEqual(before),"Wetteranzeige verändert den Hof");  // ↳ Weder Wasserbuch noch Baukosten ändern sich.
+                Open("");yield return 0;  // ↳ Den nächsten Zeitpunkt außerhalb der Standortkarte einstellen.
+            }  // ↳ Die Wiederholung umfasst denselben Kartenweg.
+        }  // ↳ Der frühere Zustand darf nicht zwischen Höfen stehen bleiben.
+        LoadWorld(Valley.Create(263));yield return 0;World.Display(V,.12f,false);  // ↳ Nach dem Hofwechsel sind die bisherigen Platten verschwunden.
+        Must(SurfaceHistory.VisibleFilm(hollow)==default&&map==SurfaceHistory.Puddles(),"Wegfilm aus dem vorigen Hof");  // ↳ Der Texturinhalt wechselt, die Ressource bleibt.
+        GD.Print($"OK WEGEIS · Feuchtekarte, Pflaster und Kies, Regen {rain/10m:0.0} mm, Eis über Nacht {ice/10m:0.0} mm Wasserwert, Tauwetter, Laden und Hofwechsel");  // ↳ Den Spielweg vom Fachnachweis trennen.
+    }  // ↳ Ende der Prüfung des Wegmaterials.
+
     IEnumerable<int> JointChecks(){  // ↳ Der Bestand zwischen den Platten erreicht Oberfläche und Standortkarte.
         var yard=Valley.Create(263);yard.SetNature(HabitatSettings.Active);  // ↳ Eigene Spielregeln mit aktivem Abrieb.
         Cell slab=new(0,0);  // ↳ Ein freier Hofmeter gegenüber dem Ausgangspunkt.

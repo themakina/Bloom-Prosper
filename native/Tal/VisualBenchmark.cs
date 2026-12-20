@@ -67,6 +67,46 @@ public partial class Main  // ↳ Definiert die Klasse Main
             GD.Print($"OK BODENFAHRT · {Graphics.Title} · {ms.Length} Bilder · Median {ms[ms.Length/2]:F1} ms · {draws} Zeichenaufrufe · {triangles} Primitive");  // ↳ Summen beziehen sich auf die gemessenen Bilder.
         }  // ↳ Ende der Grafikstufen.
     }  // ↳ Ende der kurzen Bodenfahrt.
+    Color[] SampleRoad(Vector3 centre){  // ↳ Dieselben 451 Messpunkte für die Bodenfeuchte und die sichtbare Wegschicht verwenden.
+        using var image=GetViewport().GetTexture().GetImage();  // ↳ Initialisiert image mit GetViewport().GetTexture().GetImage()
+        var scale=new Vector2(image.GetWidth(),image.GetHeight())/GetViewport().GetVisibleRect().Size;  // ↳ Initialisiert scale mit new Vector2(image.GetWidth(),image…
+        var points=new List<Color>();  // ↳ Initialisiert points mit ein neues Objekt vom Typ List<Color>
+        for(int z=-20;z<=20;z++)for(int x=-5;x<=5;x++){  // ↳ Wiederholt den Schritt, solange z<=20
+            var at=World.OnGround(centre+new Vector3(x*.05f,0,z*.05f))+Vector3.Up*.08f;  // ↳ Initialisiert at mit World.OnGround(centre+new Vector3(x*.05f,0…
+            var p=World.Eye.UnprojectPosition(at)*scale;  // ↳ Initialisiert p mit World.Eye.UnprojectPosition(at)*scale
+            Must(p.X>=0&&p.X<image.GetWidth()&&p.Y>=0&&p.Y<image.GetHeight(),"Pflaster im Bild");  // ↳ Prüft „Pflaster im Bild“
+            points.Add(image.GetPixel((int)p.X,(int)p.Y));  // ↳ Ergänzt image.GetPixel((int)p.X,(int)p.Y… in points
+        }  // ↳ Ende von Zählschleife
+        return points.ToArray();  // ↳ Liefert ein Array aus points
+    }  // ↳ Ende der Bildmessung.
+    static int RoadChanges(Color[] a,Color[] b)=>a.Zip(b,(x,y)=>Math.Max(Math.Abs(x.R-y.R),Math.Max(Math.Abs(x.G-y.G),Math.Abs(x.B-y.B))))  // ↳ Stärkste Farbänderung pro Messpunkt.
+        .Count(d=>d>8f/255);  // ↳ Dieselbe Schwelle wie beim bisherigen Vergleich der Freilandfeuchte.
+
+    IEnumerable<int> RoadImageChecks(){  // ↳ Kontrollierter Bildvergleich am festen Pflaster unter demselben Himmel.
+        Must(DisplayServer.GetName()!="headless","Wegfilm braucht echte Bildausgabe");  // ↳ Ohne Bild keine Aussage über sichtbare Reflexe.
+        var farm=Valley.Create(263);var spot=new Cell(0,0);  // ↳ Isolierter Hof ohne vorherige Niederschläge.
+        Must(farm.BuildLine("path",[spot.Offset(0,-1),spot,spot.Offset(0,1)],pavers:true).Ok,"Pflaster für die Bildprobe");  // ↳ Drei verbundene Meter für die Messstrecke.
+        farm.F.Minutes=450;farm.F.Weather="sun";  // ↳ Frühe Sonne bei unveränderter Beleuchtung.
+        LoadWorld(farm);SwitchPhoto();  // ↳ Keine Menüs oder Werkzeuge über dem Weg.
+        Graphics.Select((int)VisualSettings.Key.Reflections,1);Graphics.Apply(GetViewport(),true);World.ApplyVisuals(Graphics);  // ↳ Auch im kleinen Profil die Himmelsspiegelung zuschalten.
+        var centre=WorldView.Locate(V.At(spot)!);  // ↳ Die Mitte der Platte im Spiel bestimmen.
+        World.Focus(centre,4.6f);World.Yaw=.34f;World.Pitch=1.03f;World.Camera(V,0,true);  // ↳ Die Blickrichtung entspricht der Freilandprobe.
+        var pose=World.Eye.GlobalTransform;marketView=pose;  // ↳ Zwischen den Zuständen die Kamera festhalten.
+        for(int i=0;i<4;i++)yield return 0;  // ↳ Material und Beleuchtung vor der ersten Messung laden.
+        var shots=new List<Color[]>();  // ↳ Als Kontrolle zum trockenen Ausgangszustand zurückkehren.
+        foreach(var layer in new RoadFilm?[]{null,new(80,0),new(0,80),null}){  // ↳ Nur den flüssigen bzw. gefrorenen Morgenfilm der Probe ändern.
+            V.S.Water.RoadAtDawn=layer;World.Display(V,.12f,false);  // ↳ Reguläre Aktualisierung der gemeinsamen Wegkarte auslösen.
+            yield return 0;yield return 0;  // ↳ Das neue Bild vollständig ausgeben.
+            var film=SurfaceHistory.VisibleFilm(spot);  // ↳ Einen falschen Film nicht mit einer Lichtänderung verwechseln.
+            Must(film==V.FilmAt(spot)&&pose.IsEqualApprox(World.Eye.GlobalTransform)&&  // ↳ Die Referenzposition darf sich nicht verschieben.
+                (layer==null?film==default:layer.Value.Ice>0?film.Ice>film.Liquid:film.Liquid>film.Ice),"Kamera oder Wegfilm weicht ab");  // ↳ Dominierende Phase auch während der ersten Tagesstunden verlangen.
+            shots.Add(SampleRoad(centre));  // ↳ Nur tatsächlich gerenderte Farben auswerten.
+        }  // ↳ Kein Versuchsstand wird gespeichert.
+        int wet=RoadChanges(shots[0],shots[1]),ice=RoadChanges(shots[1],shots[2]),drift=RoadChanges(shots[0],shots[3]);  // ↳ Bewegungen außerhalb des Films durch eine trockene Gegenmessung abschätzen.
+        Must(wet>drift&&ice>drift,$"Kein eindeutiger Wegfilm · Wasser {wet}, Eis {ice}, Kontrolle {drift}");  // ↳ Bei unklarer Bildänderung die Prüfung stoppen.
+        GD.Print($"OK WEGBILD · {shots[0].Length} Punkte, trocken zu Wasser {wet}, Wasser zu Eis {ice}, trocken zu trocken {drift} über 8/255, feste Kamera und Himmelsspiegelung");  // ↳ Echte Messwerte für den eingesetzten Renderpfad melden.
+    }  // ↳ Ende der kontrollierten Bildprobe.
+
     IEnumerable<int> GardenLightChecks()  // ↳ Definiert GardenLightChecks mit Rückgabetyp IEnumerable<int>
     {  // ↳ Beginn von GardenLightChecks
         Must(DisplayServer.GetName()!="headless"&&Graphics.Profile==5,"Bildausgabe mit Ultra+ erforderlich");  // ↳ Prüft „Bildausgabe mit Ultra+ erforderlich“
@@ -102,25 +142,12 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(lane is {Kind:"path",Owner:0,Pavers:true},"Pflaster zwischen Terrasse und Gemüse");  // ↳ Prüft „Pflaster zwischen Terrasse und Gemüse“
         var centre=WorldView.Locate(lane);  // ↳ Initialisiert centre mit WorldView.Locate(lane)
         World.Focus(centre,4.6f);World.Yaw=.34f;World.Pitch=1.03f;World.Camera(V,0,true);  // ↳ Ruft World.Focus auf
-        Color[] Sample(){  // ↳ Definiert die lokale Funktion Sample
-            using var image=GetViewport().GetTexture().GetImage();  // ↳ Initialisiert image mit GetViewport().GetTexture().GetImage()
-            var scale=new Vector2(image.GetWidth(),image.GetHeight())/GetViewport().GetVisibleRect().Size;  // ↳ Initialisiert scale mit new Vector2(image.GetWidth(),image…
-            var points=new List<Color>();  // ↳ Initialisiert points mit ein neues Objekt vom Typ List<Color>
-            for(int z=-20;z<=20;z++)for(int x=-5;x<=5;x++){  // ↳ Wiederholt den Schritt, solange z<=20
-                var at=World.OnGround(centre+new Vector3(x*.05f,0,z*.05f))+Vector3.Up*.08f;  // ↳ Initialisiert at mit World.OnGround(centre+new Vector3(x*.05f,0…
-                var p=World.Eye.UnprojectPosition(at)*scale;  // ↳ Initialisiert p mit World.Eye.UnprojectPosition(at)*scale
-                Must(p.X>=0&&p.X<image.GetWidth()&&p.Y>=0&&p.Y<image.GetHeight(),"Pflaster im Bild");  // ↳ Prüft „Pflaster im Bild“
-                points.Add(image.GetPixel((int)p.X,(int)p.Y));  // ↳ Ergänzt image.GetPixel((int)p.X,(int)p.Y… in points
-            }  // ↳ Ende von Zählschleife
-            return points.ToArray();  // ↳ Liefert ein Array aus points
-        }  // ↳ Ende von Sample
         for(int i=0;i<5;i++)yield return 0;  // ↳ Wiederholt den Schritt, solange i<5
-        var wet=Sample();  // ↳ Initialisiert wet mit Sample()
+        var wet=SampleRoad(centre);  // ↳ Die feste Messstrecke bei feuchtem Boden erfassen.
         V.S.Water.OpenGround=0;  // ↳ Setzt V.S.Water.OpenGround auf 0
         for(int i=0;i<5;i++)yield return 0;  // ↳ Wiederholt den Schritt, solange i<5
-        var dry=Sample();  // ↳ Initialisiert dry mit Sample()
-        int changed=wet.Zip(dry,(a,b)=>Math.Max(Math.Abs(a.R-b.R),Math.Max(Math.Abs(a.G-b.G),Math.Abs(a.B-b.B))))  // ↳ Initialisiert changed mit wet.Zip(dry,(a,b)=>Math.Max(Math.Abs(a.R-b…
-            .Count(d=>d>8f/255);  // ↳ Ergänzt die Argumente von wet.Zip(dry,(a,b)=>Math.Max…
+        var dry=SampleRoad(centre);  // ↳ Bei trockenem Boden dieselbe Messstrecke verwenden.
+        int changed=RoadChanges(wet,dry);  // ↳ Unveränderte Schwelle auf den gemeinsamen Messpunkten anwenden.
         Must(changed>0,"Kein Unterschied zwischen feuchtem und trockenem Weg");  // ↳ Prüft „Kein Unterschied zwischen feuchtem und trockenem Weg“
         GD.Print($"OK WEGLICHT · {changed}/{wet.Length} Messpunkte über 8/255 · 75 und 0 % Freilandfeuchte");  // ↳ Gibt $"OK WEGLICHT · {changed}/{wet… aus
         V.S.Water.OpenGround=75;  // ↳ Setzt V.S.Water.OpenGround auf 75
@@ -228,6 +255,11 @@ public partial class Main  // ↳ Definiert die Klasse Main
     IEnumerable<int> VisualBenchmark()  // ↳ Definiert VisualBenchmark mit Rückgabetyp IEnumerable<int>
     {  // ↳ Beginn von VisualBenchmark
         Must(Testing && profiling, "Isolierter Vergleich");  // ↳ Prüft „Isolierter Vergleich“
+        if(OS.GetCmdlineUserArgs().Contains("--wegfilm")){  // ↳ Eigener kurzer Einzelaufruf ohne den normalen Leistungsbericht.
+            Must(!OS.GetCmdlineUserArgs().Any(a=>a is "--bodenfahrt" or "--tal-fahrten" or "--tal-wechsel" or "--tal-geometrie"),"Wegfilm einzeln anfordern");  // ↳ Keine andere angeforderte Untersuchung verdrängen.
+            foreach(var frame in RoadImageChecks())yield return frame;  // ↳ Das echte Bild am ruhenden Weg untersuchen.
+            yield break;  // ↳ Diesen Vergleich getrennt von Bildzeiten ausgeben.
+        }  // ↳ Alle bisherigen Aufrufe bleiben unverändert.
         if(OS.GetCmdlineUserArgs().Contains("--bodenfahrt")){  // ↳ Die Nahfahrt ist vom vollständigen Bildzeitvergleich getrennt.
             Must(!OS.GetCmdlineUserArgs().Any(a=>a is "--tal-fahrten" or "--tal-wechsel" or "--tal-geometrie"),"Bodenfahrt einzeln anfordern");  // ↳ Keinen angeforderten Vergleich still auslassen.
             foreach(var frame in SoilRide())yield return frame;  // ↳ Über dieselben Beete mit allen verfügbaren Grafikprofilen fahren.

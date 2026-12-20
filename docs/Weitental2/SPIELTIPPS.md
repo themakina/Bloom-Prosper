@@ -78,7 +78,7 @@ Bei der vollen Gabe von 3,5 l bleiben 0,5 l in der Kanne. Beobachte, wie der Str
 
 Im Freiland sind Tomaten, Kopfsalat und Kürbisse schon erntereif. Zoome zu den Beeten. Die Triebe hängen an kleinen Schlaufen am Stab. Die Früchte einer Rispe färben sich nach und nach. Beim Salat rollen sich die inneren Blätter zum Kopf. Folge den Kürbisranken bis zur Frucht. Ob du ernten kannst, zeigt die Aktion am Beet. Die sichtbaren Früchte lassen sich nicht einzeln pflücken.
 
-Schau dir den [Plattenweg](#welcher-weg-passt-zu-meinem-hof) zwischen Terrasse und Gemüse an. Im Morgenlicht sammelt sich noch Wasser in flachen Mulden.
+Schau dir den [Plattenweg](#welcher-weg-passt-zu-meinem-hof) zwischen Terrasse und Gemüse an. Im Morgenlicht kannst du noch die Feuchtigkeit des Belags erkennen.
 
 ## Wo steht ein Beet windgeschützt?
 
@@ -773,6 +773,10 @@ Wenn du einen Durchgang brauchst, wähle das mittlere Stück und **Abbauen → B
 | Pflaster | 3 € | 2,85 m/s | Für häufige Wege, etwa vom Brunnen zu den Beeten. |
 
 Im Schaugarten liegt Pflaster zwischen der Terrasse und den Gemüsebeeten. Am Gewächshaus führt ein Kiesweg nach Osten und geht in Pflaster über. Zoome nach einem Schauer heran. Moos sitzt in den Fugen, das Wasser bleibt in tieferen Stellen länger stehen. Im Menü **Grafik → Spiegelungen** kannst du die Reflexe einstellen. Nasse Platten ändern das Gehtempo nicht.
+
+> **In Entwicklung · Wasser und Eis auf Wegen.** Öffne **Karte → Ebenen → Vegetation → Standort → Feuchte** und wähle nach einem Schauer einen Weg. Ein blauer Punkt zeigt Wasser, ein helles Kreuz Eis. Bei Tauwetter können beide zusammen auftreten. Die Anzeige nennt die Wasserschicht in Millimetern und wie viel Wasser im Eis steckt. Auf Kies siehst du außerdem die Feuchte des Bodens darunter.
+>
+> Vergleiche zwei gleich gepflasterte Stellen in einer Mulde und auf einer Kuppe. In der Mulde bleibt mehr Wasser stehen. Bei Frost friert die Schicht allmählich zu und kann über Nacht erhalten bleiben. Auf Eis kommen die Regenringe zur Ruhe. Die Anzeige folgt der Spielzeit in Zehnminutenschritten. Die Schicht füllt weder Kanne noch Tonne und verändert das Gehtempo nicht. In älteren Höfen beginnt die Berechnung ohne übernommene Restschicht.
 
 > **In Entwicklung · Fugenmoos.** Wähle eine eigene Pflasterplatte unter **Vegetation → Standort → Spielregeln → Samenwege & Boden**. Ab 16 von 255 Punkten kann sich Moos bei eingeschalteter Ausbreitung in der nächsten feuchten Nacht auf eine benachbarte Platte mit gemeinsamer Kante ausbreiten. Auch eine bemooste Wiese kann die Quelle sein. Regen und Nebel helfen, Schatten schützt vor Austrocknung. Bei aktiver Regel **Tritt & Radspuren** reibst du Moos auf häufig begangenen Wegen ab. Die Erde darunter bleibt versiegelt.
 

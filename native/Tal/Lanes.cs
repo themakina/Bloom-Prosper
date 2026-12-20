@@ -362,6 +362,7 @@ public static class Lanes  // ↳ Definiert die Klasse Lanes
         uniform sampler2D pebbles : repeat_enable, filter_linear_mipmap_anisotropic;
         uniform bool paving = false;
         uniform bool square = false;
+        uniform sampler2D road_film : filter_linear,repeat_disable;  // ↳ Rot trägt flüssiges Wasser und Grün den gefrorenen Anteil derselben Pfütze.
         uniform sampler2D living_soil : filter_linear,repeat_disable;  // ↳ Derselbe gespeicherte Mooswert wie beim Kies.
         float joint_cover(vec2 world_at){  // ↳ Keine Beimischung von Grün aus einem anderen Meter.
             vec2 uv=(floor(world_at)+vec2(36.5))/72.;  // ↳ Immer den Mittelpunkt des zugehörigen Speicherfelds abtasten.
@@ -498,7 +499,11 @@ public static class Lanes  // ↳ Definiert die Klasse Lanes
             float pool=0.;
             float depth=0.;
             float edge_wet=0.;
-            if(moisture>.34){
+            vec2 layer=texture(road_film,ground/72.+.5).rg*255.;  // ↳ Zehntelmillimeter beider Schichten mit weichem Auslauf am Wegrand.
+            float total=layer.x+layer.y;  // ↳ Eis und Flüssigkeit teilen sich eine Vertiefung.
+            float frozen=layer.y/max(total,.001);  // ↳ Vollständig gefrorene Flächen zeigen keine Regenringe.
+            float fill_level=sqrt(clamp(total/80.,0.,1.));  // ↳ Zuerst füllen sich die tieferen Rillen und Fugen.
+            if(total>.01){  // ↳ Ein feuchter Boden allein ist keine Pfütze.
                 // Wide depressions cross joints. Fine gravel splits the receding edge.
                 vec2 patch=ground+(dust.gb-.5)*.24;
                 float basin=.48*depression(patch*1.16)+.28*depression(ground*3.23)
@@ -511,11 +516,11 @@ public static class Lanes  // ↳ Definiert die Klasse Lanes
                 basin-=.15*(1.-smoothstep(.06,.38,UV.x));
                 // Compacted earth holds a connected film after a shower.
                     // Inlaid stone drains along the seams before the raised faces.
-                    float compact=smoothstep(.35,.76,moisture)*smoothstep(.11,.61,UV.x);
+                    float compact=fill_level*smoothstep(.11,.61,UV.x);  // ↳ Die flächige Benetzung wächst mit der zurückgehaltenen Schicht.
                     float seams=paving?1.-smoothstep(.11,.91,UV.y):groove;
-                    depth=basin-(1.042-.681*moisture)+.088*seams+hollows+.052*(gravel.g-gravel.r)
+                    depth=basin-(.815-.454*fill_level)+.088*seams+hollows+.052*(gravel.g-gravel.r)  // ↳ Der Kartenwert verschiebt die Wasserlinie über dem bestehenden Feinrelief.
                         +compact*(square?.014:paving?.042:.047);
-                float fill=smoothstep(.34,.69,moisture);
+                float fill=smoothstep(.0,.35,fill_level);  // ↳ Beim Austrocknen ziehen sich die nassen Ränder zurück.
                 pool=fill*smoothstep(-.008,.029,depth);
                 edge_wet=fill*(1.-smoothstep(.005,.074,abs(depth)));
             }
@@ -523,16 +528,16 @@ public static class Lanes  // ↳ Definiert die Klasse Lanes
             pool*=smoothstep(.96,.998,incline)*(1.-bp_weather.z)*(1.-chip);
             if(paving)pool*=smoothstep(.32,.89,UV.x);
             if(square)pool*=.53+.47*groove;
-            if(pool>.01&&bp_weather.y>.01){
+            if(pool>.01&&bp_weather.y>.01&&frozen<1.){  // ↳ Niederschlag regt nur die noch flüssige Oberfläche an.
                 vec2 d=fract(ground*2.76)-.5;
                 float age=fract(bp_wind.w*1.53+dust.g*4.17);
                 float ring=length(d)-.39*age;
-                slope+=d*(cos(97.*ring)*(1.-smoothstep(.01,.076,abs(ring))))*(1.-age)*pool*bp_weather.y;
+                slope+=d*(cos(97.*ring)*(1.-smoothstep(.01,.076,abs(ring))))*(1.-age)*pool*bp_weather.y*(1.-frozen);  // ↳ Die wachsende Eisschicht dämpft Tropfenringe.
             }
             c*=1.-moisture*((paving||square)?.17:.29);
             c=mix(c,vec3(.786,.813,.84),bp_weather.z*smoothstep(.32,.61,dust.r+.15*gravel.r)*.86);
             c*=1.-.27*pool-.165*edge_wet;
-            c=mix(c,vec3(.632,.709,.743),bp_air.z*(.25+.51*pool));
+            c=mix(c,vec3(.632,.709,.743),.25*bp_air.z+.65*pool*frozen);  // ↳ Reif bleibt getrennt vom anhaltenden Eis in der Pfütze.
             if(length(VERTEX)<22.&&(moisture>.35||bp_weather.z>.01)){
                 float mark=print_mask(ground,bp_wind.w)*(1.-smoothstep(13.,22.,length(VERTEX)));
                 c*=1.-mark*max(smoothstep(.35,.78,moisture)*.39,bp_weather.z*.49);
@@ -542,7 +547,7 @@ public static class Lanes  // ↳ Definiert die Klasse Lanes
             if(pool>.004&&bp_reflections>.5){
                 vec3 surface=(INV_VIEW_MATRIX*vec4(VERTEX,1.)).xyz;
                 vec3 look=mat3(INV_VIEW_MATRIX)*VIEW;
-                vec2 ripple=capillary(ground)*(.083+.41*bp_weather.y)*(1.-bp_air.z);
+                vec2 ripple=capillary(ground)*(.083+.41*bp_weather.y)*(1.-frozen);  // ↳ Eis ruht auch nach einem Wetterwechsel ohne erneuten Reif.
                 vec2 bend=mix(.079*slope,.018*slope,pool)+ripple;
                 vec3 n=normalize(vec3(bend.x,1.,-bend.y));
                 vec3 ray=reflect(-look,n);
@@ -550,7 +555,7 @@ public static class Lanes  // ↳ Definiert die Klasse Lanes
                 vec3 sky=atmosphere(ray);
                 sky*=mix(vec3(.773,.913,1.023),vec3(1.),bp_weather.w);
                 if(length(VERTEX)<39.)sky=garden_mirror(surface,ray,sky);
-                float reflection=pool*min(.917,.208+.407*fresnel+.574*smoothstep(.012,.221,depth))*(1.-.65*bp_air.z);
+                float reflection=pool*min(.917,.208+.407*fresnel+.574*smoothstep(.012,.221,depth))*(1.-.65*frozen);  // ↳ Gefrorene Ränder spiegeln den Himmel schwächer.
                 #if CURRENT_RENDERER == RENDERER_FORWARD_PLUS
                 // High reflection settings also enable SSR on this opaque
                 // surface. Keep some sky for objects outside the viewport.
@@ -563,7 +568,7 @@ public static class Lanes  // ↳ Definiert die Klasse Lanes
             ALBEDO=OUTPUT_IS_SRGB?c:pow(c,vec3(2.2));
             AO=mix(pore,1.,pool);
             SPECULAR=.125+.12*moisture+(paving?.27:.22)*pool;
-            ROUGHNESS=mix(.48+.43*grit-.14*moisture-.13*edge_wet,.084+.33*bp_air.z,pool);
+            ROUGHNESS=mix(.48+.43*grit-.14*moisture-.13*edge_wet,.084+.33*frozen,pool);  // ↳ Eis streut das Licht stärker als flüssiges Wasser.
             NORMAL=normalize(NORMAL+(VIEW_MATRIX*vec4(slope.x,0.,-slope.y,0.)).xyz*.62*(1.-pool*.84));
         }
         """;  // ↳ Ergänzt das Feld RoadShader
@@ -580,6 +585,7 @@ public static class Lanes  // ↳ Definiert die Klasse Lanes
     {  // ↳ Beginn von PavedSurface
         var mat=new ShaderMaterial{Shader=pavement??=new Shader{Code="#define SEALED\n"+RoadShader}};  // ↳ Initialisiert mat mit ein neues Objekt vom Typ ShaderMaterial
         WindField.BindGround(mat);  // ↳ Ruft WindField.BindGround mit mat auf
+        mat.SetShaderParameter("road_film",SurfaceHistory.Puddles());  // ↳ Die örtliche Wegschicht auf diesem Belag einbinden.
         mat.SetShaderParameter("living_soil",WindField.Soil());  // ↳ Laufende Wiesenkarte gemeinsam nutzen und keine neue Textur pro Platte erzeugen.
         GardenReflection.Bind(mat);  // ↳ Ruft GardenReflection.Bind mit mat auf
         WorldView.MirrorSky(mat);  // ↳ Ruft WorldView.MirrorSky mit mat auf
@@ -623,6 +629,7 @@ public static class Lanes  // ↳ Definiert die Klasse Lanes
         WorldView.MirrorSky(mat);  // ↳ Ruft WorldView.MirrorSky mit mat auf
         Haven.Road(mat);  // ↳ Ruft Haven.Road mit mat auf
         BloomAtmosphere.Bind(mat);  // ↳ Ruft BloomAtmosphere.Bind mit mat auf
+        mat.SetShaderParameter("road_film",SurfaceHistory.Puddles());  // ↳ Die örtliche Wegschicht auf diesem Belag einbinden.
         mat.SetShaderParameter("living_soil",WindField.Soil());  // ↳ Ruft mat.SetShaderParameter auf
         mat.SetShaderParameter("pebbles",Repeat(data,n));  // ↳ Ruft mat.SetShaderParameter auf
         return mat;  // ↳ Liefert mat
