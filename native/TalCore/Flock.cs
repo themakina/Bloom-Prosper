@@ -175,7 +175,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 f.Water += litres;  // ↳ Ergänzt f.Water um litres
                 return Yes($"Tränke aufgefüllt   ·   {litres} l");  // ↳ Ruft Yes auf
             case "hen_care":  // ↳ Behandelt den Wert "hen_care"
-                f.Joy = Math.Min(100, f.Joy + 8);  // ↳ Setzt f.Joy auf den kleineren Wert aus (100, f.Joy + 8)
+                f.Joy = Math.Min(100, f.Joy + CareJoy(hand == null));  // ↳ Eigene Pflege mit der Ruhigen Hand hebt um 12, sonst wie bisher um 8 (BP-094.07).
                 f.Cared = true;  // ↳ Setzt f.Cared auf true
                 return Yes($"Hühner gepflegt   ·   Wohlbefinden {f.Joy} %");  // ↳ Ruft Yes auf
             case "hen_breed":  // ↳ Behandelt den Wert "hen_breed"

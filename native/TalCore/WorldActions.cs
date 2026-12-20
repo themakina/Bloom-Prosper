@@ -153,7 +153,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 yield return new("hen_water",Label("hen_water"),()=>Poultry(b.Id,"water"),  // ↳ Gibt new("hen_water",Label("hen_water"),()… als nächsten Wert aus
                     ()=>"Die Tränke reicht danach für heute."){Lead=true};  // ↳ Übergibt ()=>"Die Tränke reicht danach für heute."
                 yield return new("hen_care",Label("hen_care"),()=>Poultry(b.Id,"care"),  // ↳ Gibt new("hen_care",Label("hen_care"),()… als nächsten Wert aus
-                    ()=>$"Wohlbefinden {flock.Joy} → {Math.Min(100,flock.Joy+8)} %");  // ↳ Übergibt ()=>$"Wohlbefinden {flock.Joy} → {Math.Min…
+                    ()=>$"Wohlbefinden {flock.Joy} → {Math.Min(100,flock.Joy+CareJoy(true))} %");  // ↳ Die Vorschau nennt denselben Wert wie die eigene Pflege, mit oder ohne Ruhige Hand.
             }else if(b.Kind=="kitchen"&&Stove(b.Id) is {} stove){  // ↳ Ende von Bedingung b.Kind=="coop"&&S.Flocks.Find(f…
                 int batch=stove.Ready.Count>0?stove.Ready.Keys.Min():0;  // ↳ Initialisiert batch mit je nach stove.Ready.Count>0 entweder stove.Ready.Keys… oder 0
                 yield return new("jar",Label("jar"),()=>FetchJar(b.Id,batch),  // ↳ Gibt new("jar",Label("jar"),()=>FetchJar(b.Id… als nächsten Wert aus
