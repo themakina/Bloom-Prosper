@@ -69,33 +69,72 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     string[] staffDates=[];  // ↳ Der Terminwähler bleibt bis zur nächsten Auswahl unverändert.
     internal int ShiftEvening=>staffDay;  // ↳ Tatsächlich geöffnetes Abholdatum der Schichtansicht.
     internal IReadOnlyList<Valley.HarvestShift> ShownShifts {get;private set;}=[];  // ↳ Die sichtbaren Schichten stammen unmittelbar aus dem Dienstplan.
+    (Valley? World,int Revision,string? Product) coldStamp;bool hasColdLots;  // ↳ Der direkte Zugang prüft den Bestand nur bei einer Änderung.
+    bool coldCheck,coldHelper;int coldChoice;  // ↳ Hält nur die unverbindliche Auswahl im Vertragsfenster.
+    Lot[] coldLots=[];string[] coldLabels=[];  // ↳ Keine neue Lagerabfrage beim Zeichnen.
+    internal Valley.ColdPickup? PickupReview {get;private set;}  // ↳ Sichtbarer Vergleich für die Bedienprüfung.
+    void CheckPickupLot(int id,bool helper){  // ↳ Nur bei Wahl, Terminwechsel oder Rückkehr den Fahrweg bestimmen.
+        coldChoice=id;coldHelper=helper;  // ↳ Der Fahrer des Handels bleibt davon unberührt.
+        PickupReview=V.ColdForPickup(id,staffDay,DisplayDeal,DisplayDeal==null?dealQuote:null,helper);  // ↳ Keine alte Offerte neben dem aktiven Vertrag.
+    }  // ↳ Ende der Fahrtauswahl.
+    void ShowPickupCold(int day){coldCheck=true;ShowShifts(day);}  // ↳ Öffnet dieselbe Terminwahl wie die Dienste.
+    void PickupColdCard(DealWeek row){  // ↳ Nur ein Vergleich, keine Buchung und keine veränderte Vertragsprognose.
+        if(coldLots.Length==0){T("Für diese Ware liegt keine Charge in der Kühlung.",260,398,1050,20,Ink);return;}  // ↳ Die leere Ansicht bleibt über die Dienste erreichbar.
+        int index=Array.FindIndex(coldLots,l=>l.Id==coldChoice);if(index<0)return;var lot=coldLots[index];  // ↳ Auswahl nach Kennung statt Listenplatz.
+        Choice("deal.chill",259,332,606,coldLabels,index,i=>CheckPickupLot(coldLots[i].Id,coldHelper),"Kühlcharge wählen. Es zählt die heutige Haltbarkeit ohne weiteren Kühlgewinn.");  // ↳ Freie und gebundene Mengen sind unten getrennt.
+        ChoiceButton(877,332,218,42,"Selbst fahren",()=>CheckPickupLot(lot.Id,false),!coldHelper);  // ↳ Persönliche Traglast.
+        ChoiceButton(1107,332,232,42,"Mira einsetzen",()=>CheckPickupLot(lot.Id,true),coldHelper,control:"Abholhilfe");  // ↳ Zeigt auch eine fehlende Schicht.
+        if(PickupReview is not {} plan){T("Prüfe zuerst die Vertragsbedingungen und Termine.",260,439,1060,19,Ink);return;}  // ↳ Keine stillschweigende Zusage bei gesperrtem Vertrag.
+        T($"Kühlung #{lot.Store} · {plan.Free} von {lot.N} Stück frei · Traglast {plan.Capacity} Stück",260,417,1060,20,Ink,false,true);  // ↳ Nicht die gesamte Kammer als eine Ladung ausgeben.
+        if(plan.Trip is {} trip)T($"Zum Haus · {trip.Count} Stück · {trip.Metres:N1} m · rund {Math.Ceiling(trip.Budget)} Min. mit Umschlag",260,465,1060,19,Ink);  // ↳ Strecke und Zeit laut dem echten Ladeschein.
+        if(plan.After is not {} after){Hint(plan.Reason,260,510,1052,Ink,19,26);return;}  // ↳ Bei einer Sperre keine fiktive Deckung ausweisen.
+        T($"Bei Heimfahrt heute · Lager {after.Stock} · Ernte geschätzt {after.Growing} · Abholung {row.Evening.ExpectedPickup} → {after.ExpectedPickup} Stück",260,522,1060,19,Ink,false,true);  // ↳ Nur ein Termin nach den früheren Entnahmen.
+        string note=plan.WorseDay>0?$"Achtung, an Tag {plan.WorseDay} wird die Lücke größer. Frühere Abholungen können dadurch mehr verbrauchen.":  // ↳ Auch andere Kunden sichtbar schützen.
+            lot.Until<row.Day?"Die Charge verfällt vor diesem Abend. Frühere Abholungen können dadurch andere Ware übrig lassen.":  // ↳ Heutiges Haltbarkeitsdatum gilt ohne weitere gewonnene Kühltage.
+            "Frühere Abholungen sind berücksichtigt. Kühlware zählt erst nach Ankunft im Haus. Die Ernte bleibt unsicher.";  // ↳ Kein Hinweis auf eine garantierte künftige Lieferung.
+        Hint(note,260,572,1060,Ink,18,26);  // ↳ Genügend Raum für zwei Zeilen bei großer Schrift.
+        LinkButton(961,721,380,45,"Heimfahrt prüfen",()=>ShiftDetail(()=>{OpenFreight();draft=plan.Trip!.Options;}));  // ↳ Erst „Umlagern“ bestätigt die tatsächliche Ladung.
+    }  // ↳ Ende der Kühlprüfung.
     void ShowShifts(int day){  // ↳ Dieselbe Zeile des verbindlichen Vertrags oder unverbindlichen Angebots verwenden.
         if(App.Panel!="village"||!dealView||!DealRows.Any(x=>x.Day==day))return;  // ↳ Keine veraltete Auswahl nach einem Wechsel übernehmen.
         staffIndex=DealRows.ToList().FindIndex(r=>r.Day==day);staffDay=day;ShownShifts=V.HarvestRoster(day);  // ↳ Nur beim Wechsel oder Öffnen rechnen, nicht bei jedem Bild.
+        if(coldCheck){  // ↳ Für die Dienste ist keine Wegsuche nötig.
+            string k=DisplayDeal?.K??dealQuote!.K;  // ↳ Die Vertragsware kann vom separat angezeigten Kurs abweichen.
+            coldLots=S.Lots.Where(l=>l.Store>0&&l.K==k).OrderBy(l=>l.Until).ThenBy(l=>l.Id).ToArray();  // ↳ Kürzeste Resthaltbarkeit zuerst.
+            coldLabels=coldLots.Select(l=>$"Charge #{l.Id} · {Valley.Content.Quality[l.Q]} · bis Tag {l.Until}").ToArray();  // ↳ Auch gleichartige Chargen bleiben unterscheidbar.
+            CheckPickupLot(coldLots.Any(l=>l.Id==coldChoice)?coldChoice:coldLots.FirstOrDefault()?.Id??0,coldHelper);  // ↳ Nach einem Rückweg die alte Wahl neu prüfen.
+        }  // ↳ Ende der Bestandswahl.
         staffDates=DealRows.Select(r=>$"Tag {r.Day} · {Valley.WeekdayNames[Valley.Weekday(r.Day)]}").ToArray();  // ↳ Die Folge enthält nur echte und noch offene Abholungen.
     }  // ↳ Ende der Terminwahl.
-    void ShiftTeam(string key){  // ↳ Die vorhandene Personalplanung bleibt die einzige Stelle für eine Buchung.
+    void ShiftTeam(string key)=>ShiftDetail(()=>OpenStaff(key==""?2:0,key));  // ↳ Derselbe Rückweg wie bei der Heimfahrt.
+    void ShiftDetail(Action open){  // ↳ Personal und Ladeschein behalten ihre eigene ausdrückliche Bestätigung.
         var farm=V;var parent=detailReturn;var contract=DisplayDeal;int day=staffDay;string product=ChartProduct;  // ↳ Auch vor einer Unterschrift zum selben Angebot zurückfinden.
         var draft=(draftBuyer,draftCycle,draftGrade,draftQuantity,draftPartial,DealByEvening,dealChart);  // ↳ Nur die Auswahl merken, keine veraltete Berechnung.
-        OpenStaff(key==""?2:0,key);  // ↳ Ohne Beschäftigte die Bewerbungen öffnen, sonst die konkrete Person.
+        var cold=(coldCheck,coldChoice,coldHelper);open();  // ↳ Die Auswahl bis zur Rückkehr aus Personal oder Ladeschein behalten.
         detailReturn=(farm,"Zur Abholung",()=>{  // ↳ Der Rückweg ist an diesen einen Hof gebunden.
             if(V!=farm)return;  // ↳ Ein anderer Spielstand hat eine eigene Kalenderfolge.
             App.Open("village");dealView=true;detailReturn=parent;  // ↳ Auch den Rückweg zu einem vorherigen Arbeitsplan erhalten.
             if(contract!=null&&!V.Contracts.Contains(contract))return;  // ↳ Keine zwischenzeitlich entfallene Vereinbarung wiederbeleben.
             SelectAgreement(contract);ChartGood(product);  // ↳ Marktverlauf und ausgewählte Vertragsware können sich unterscheiden.
             (draftBuyer,draftCycle,draftGrade,draftQuantity,draftPartial,DealByEvening,dealChart)=draft;  // ↳ Der neue Dienstplan verändert keine Vertragsbedingung.
-            returnDay=focusDeadline=day;  // ↳ Erst nach erneuter Berechnung des Vertragsplans dieselbe Frist wieder öffnen.
+            (coldCheck,coldChoice,coldHelper)=cold;returnDay=focusDeadline=day;  // ↳ Erst nach erneuter Berechnung des Vertragsplans dieselbe Frist wieder öffnen.
         });  // ↳ Ende des Rückwegs.
     }  // ↳ Ende des Sprungs zur Personalplanung.
     void ShiftCard(DealWeek row){  // ↳ Zeigt echte Anwesenheit getrennt von der unterstellten rechtzeitigen Ernte.
         var evening=row.Evening;var k=DisplayDeal?.K??dealQuote!.K;  // ↳ Die Ware folgt der Zusage, nicht dem ausgewählten Kursdiagramm.
-        Modal(200,88,1200,708,"Liefervertrag    /    "+Product(k),"Schichten zur Abholung");  // ↳ Die Zusage selbst bleibt während der Prüfung unzugänglich.
+        Modal(200,88,1200,708,"Liefervertrag    /    "+Product(k),coldCheck?"Kühlware zur Abholung":"Schichten zur Abholung");  // ↳ Die Zusage selbst bleibt während der Prüfung unzugänglich.
         int index=staffIndex;  // ↳ Gewählter Abend in der echten Terminfolge.
-        Choice("deal.shifts",877,123,400,staffDates,index,i=>{if(i>=0&&i<DealRows.Count)ShowShifts(DealRows[i].Day);},"Vergleiche die Erntedienste für jeden vereinbarten oder vorgeschlagenen Abend.");  // ↳ Auch späte Termine sind direkt erreichbar.
+        Choice("deal.shifts",877,123,400,staffDates,index,i=>{if(i>=0&&i<DealRows.Count)ShowShifts(DealRows[i].Day);},"Wähle den Abholabend für den Vergleich von Schichten oder Kühlware.");  // ↳ Auch späte Termine sind direkt erreichbar.
         Box(237,211,1126,94,Pine,15);  // ↳ Den Arbeitsbedarf nicht aus der kumulierten Fehlmenge ableiten.
         T($"Tag {row.Day} · Soll {evening.Required} Stück · Lager {evening.Stock} · Ernte geschätzt {evening.Growing}",260,239,1074,20,Milk,false,true);  // ↳ Geschätzte Ernte und freie Ware bleiben getrennt.
         int need=Math.Max(0,evening.Required-evening.Stock);  // ↳ Tatsächlicher Bedarf bis zur vollständigen Lieferung.
         T(need>0?$"Bis zur vollen Menge fehlen im Haus {need} Stück. Bei rechtzeitiger Ernte voraussichtlich {evening.ExpectedPickup} Stück abholbar.":"Der geplante Lagerbestand deckt diesen Abend.",260,277,1074,17,need>0?Ochre:Sub);  // ↳ Die Teilmengenschwelle gilt auch bei Ausfällen.
+        LinkButton(579,721,327,45,coldCheck?"Dienste prüfen":"Kühlware prüfen",()=>{coldCheck=!coldCheck;ShowShifts(row.Day);});  // ↳ Derselbe Abend im jeweils anderen Vergleich.
+        if(coldCheck)PickupColdCard(row);  // ↳ Statt Schichten die Heimfahrt prüfen.
+        else ShiftPeople();  // ↳ Kein verdeckter Zugriff auf die Personalauswahl.
+        LinkButton(237,721,330,45,"Zurück zum Vertrag",()=>{FirstVisibleDealRow=index/4*4;staffDay=0;coldCheck=false;});  // ↳ Beim Verlassen auch die Seite des gewählten Termins aufschlagen.
+    }  // ↳ Ende der Schichtübersicht.
+    void ShiftPeople(){  // ↳ Die Dienste teilen sich Kopfzeile und Rückweg mit der Kühlprüfung.
         if(ShownShifts.Count==0){  // ↳ Die Spielfigur bleibt der einzige sichere Ausgangspunkt.
             T("Kein Personal eingestellt. Plane Ernte und Rückweg selbst.",261,403,1060,20,Ink);  // ↳ Keine fiktive Aushilfe einrechnen.
             LinkButton(261,442,316,43,"Bewerbungen",()=>ShiftTeam(""));  // ↳ Zur vorhandenen Personalauswahl führen.
@@ -113,9 +152,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         }  // ↳ Ende des Schichtvergleichs.
         T($"Erntefähiges Team · {ShownShifts.Sum(x=>x.Minutes)} Min. Schichtzeit",260,619,1078,20,Ink,false,true);  // ↳ Die Aushilfe nie zusätzlich beim ausgefallenen Dienst mitzählen.
         Hint("Schichtzeit ist keine freie Arbeitszeit. Andere Aufträge, Wege, Werkzeug und Lohnzahlung bleiben zu prüfen. Die Ernte kann schon vor dem Abholtag nötig sein. Ersatz ist nur für heute oder morgen buchbar.",260,654,1070,Fade,17,23);  // ↳ Die Planung verändert weder den Ertrag noch die Vertragszahlung.
-        LinkButton(237,721,330,45,"Zurück zum Vertrag",()=>{FirstVisibleDealRow=index/4*4;staffDay=0;});  // ↳ Beim Verlassen auch die Seite des gewählten Termins aufschlagen.
-    }  // ↳ Ende der Schichtübersicht.
+    }  // ↳ Ende der Dienste.
     internal void BrowseMarket(){
+        coldCheck=coldHelper=false;coldChoice=0;coldLots=[];coldLabels=[];PickupReview=null;  // ↳ Keine Übernahme einer Ladung auf den nächsten Hof.
         staffDay=returnDay=0;ShownShifts=[];  // ↳ Jeder unabhängige Einstieg beginnt im regulären Dorfhandel.  // ↳ Definiert die Aktion BrowseMarket
         exitOffer=null;focusDeadline=0;  // ↳ Ein neuer Besuch verlangt eine neue Entscheidung.
         selectedDeal=null;addingDeal=false;draftBuyer=null;  // ↳ Jeder Besuch beginnt bei der nächsten im Hof gespeicherten Zusage.
@@ -545,7 +584,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     void PriceHistory(string k){  // ↳ Definiert die Aktion PriceHistory
         bool contract=dealView&&DealRows.Count>0;  // ↳ Bei nicht nachgefragten Waren bleibt die Marktansicht erhalten.
         bool showChart=contract&&(dealChart||DisplayDeal is {} active&&active.K!=k);  // ↳ Andere Produkte sind nur ein Vergleich zum laufenden Vertrag.
+        if(contract&&!showChart&&coldStamp!=(V,V.Revision,k)){coldStamp=(V,V.Revision,k);hasColdLots=S.Lots.Any(l=>l.K==k&&l.Store>0);}  // ↳ Keine Durchsicht aller Chargen je Bild.
         if(showChart)LinkButton(841,211,198,41,"Vertragspreis",()=>{dealChart=false;ChartGood(DisplayDeal?.K??k);});  // ↳ Zurück zur gebundenen Ware ohne Änderung des Vertrags.
+        else if(contract&&hasColdLots)LinkButton(841,211,198,41,"Kühlware",()=>ShowPickupCold(DealRows[FirstVisibleDealRow].Day),control:"Abholkühlung");  // ↳ Direkter Zugang zur Heimfahrt für die Vertragsware.
         else T(contract?"Vertragsware":"Marktpreis",841,229,198,22,Ink,false,true);  // ↳ Die Auswahl rechts betrifft nur im Entwurf die Vertragsware.
         Choice("price-history",1050,211,309,productNames,chartIndex,i=>ChartGood(products[i]),"Schlusskurse der letzten 28 Tage und der aktuelle Einzelpreis.");  // ↳ Ruft Choice auf
         decimal now=V.Game.Price(k);  // ↳ Initialisiert now mit V.Game.Price(k)
