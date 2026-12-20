@@ -1330,6 +1330,8 @@ Mit **Betrieb vergessen → Betrieb endgültig vergessen** löschst du alle Erin
 
 **Wer kann am Abholtag ernten?** Öffne im Liefervertrag **Dienste** und wähle den Abend. Bei Krankheit, Urlaub oder Fortbildung fehlt die Schicht für die Ernte. Für heute oder morgen kannst du über **Personal** eine vorgeschlagene Vertretung prüfen und buchen. Erst dann zählt deren Dienst. **Zur Abholung** zeigt wieder denselben Abend. Prüfe auch andere Aufträge und den Heimweg. Die Schichtzeit steht selten vollständig zum Ernten bereit.
 
+**Reicht die Kühlware für die Abholung?** Öffne im Liefervertrag **Kühlware** oder wähle **Dienste → Kühlware prüfen**. Vergleiche je Abend eine Charge und die Heimfahrt mit dir oder Mira. Die Vorschau rechnet mit der heutigen Haltbarkeit und einer einzigen Fahrt. Achte auf spätere Lücken, wenn ein früherer Käufer dadurch seine volle Menge abholen kann. **Heimfahrt prüfen** öffnet den Ladeschein. **Zur Abholung** führt ohne Buchung zurück. Erst **Umlagern** startet die Fahrt. Fürs Dorf zählt die Ware nach Ankunft im Haus.
+
 **Welche Güte soll ich zusagen?** Wähle rechts die **Mindestgüte**. Bei **B** zählen auch A und Premium, bei **A** auch Premium. **Premium** verlangt ausschließlich Premiumware. Voreingestellt ist A. Bessere Ware bringt dir im Vertrag denselben Stückpreis. Ware unter der Grenze bleibt auch bei erlaubter Teilabholung am Hof.
 
 Für drei tägliche Termine hast du je eine volle Ladung in B, A und Premium. Alle drei halten bis zum letzten Abend. Mit B schaffst du alle Lieferungen. Mit A fehlt dir am dritten Abend Ware, mit Premium schon am zweiten. Vergleiche **Gesamtplan** und **Je Abend**. Die Vorschau reserviert keine Ware. Erst **Vertrag schließen** bindet deine Wahl.
