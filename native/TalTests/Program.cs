@@ -59,6 +59,7 @@ if(args.Contains("--market-run")){ProvisionTests.Run();return;}  // ↳ Führt d
 if(args.Contains("--quality")){PrecisionTests.Run();DecimalTests.Run();FinanceTests.Run();LogisticsTests.LotChecks();GuideTests.Run();WaterBookTests.Run();TrialTests.Run();ProvisionTests.Run();HallTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--quality")
 if(args.Contains("--logistics")){LogisticsTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--logistics")
 if(args.Length==2&&args[0]=="--freight-years"){LogisticsTests.Years(int.Parse(args[1]));return;}  // ↳ Führt den Zweig aus, wenn args.Length==2&&args[0]=…
+if(args is ["--ressourcen"] or ["--ressourcen","--check"]){ContentTests.ExportResources(args.Length==2);return;}  // ↳ Schreibt oder vergleicht die aus dem Spiel abgeleitete Ressourcentabelle.
 if(args.Length>=2&&args[0]=="--catalog"){  // ↳ Führt den Zweig aus, wenn args.Length>=2&&args[0]=="--catalog"
     if(args.Length==3)BloomContent.Candidate=Path.GetFullPath(args[2]);  // ↳ Setzt BloomContent.Candidate auf Path.GetFullPath(args[2]), falls args.Length==3
     var db=Valley.Library;  // ↳ Initialisiert db mit Valley.Library

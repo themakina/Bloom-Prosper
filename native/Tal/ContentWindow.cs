@@ -13,12 +13,16 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     string productId="",atlasQuery="",lastLookup="";  // ↳ Legt productId, atlasQuery, lastLookup vom Typ string an
     int groupIndex,pageIndex,linkPage,fromStove,packs=1,energyCents=175;  // ↳ Legt groupIndex, pageIndex, linkPage, fromStove, packs, energyCents vom Typ int an
     int atlasBed;  // ↳ Merkt sich beim Kartenwechsel die Kennung des gewählten eigenen Freilandbeets.
+    static readonly Lazy<Dictionary<string,ResourceEntry>> atlasEntries=new(()=>ResourceRegister.Entries(Db,Valley.Content).ToDictionary(e=>e.Id));  // ↳ Baut die Bestandsübersicht erst beim ersten Aufruf aus dem eingebetteten Katalog auf.
+    static readonly Lazy<Dictionary<string,ResourceQuota>> atlasQuotas=new(()=>ResourceRegister.Quota(atlasEntries.Value.Values,Db).ToDictionary(q=>q.Group));  // ↳ Suche und Seitenwechsel verändern die Grundgesamtheit nicht.
+    bool showIntegration;  // ↳ Die Auswahl bleibt beim Wechsel zwischen Nachweis und Benutzung bestehen.
     bool availableOnly;  // ↳ Legt availableOnly vom Typ bool an
     string[] links=[];  // ↳ Initialisiert links mit []
     ContentCard[] results=[];  // ↳ Initialisiert results mit []
     readonly Stack<string> atlasTrail=[];  // ↳ Initialisiert atlasTrail mit []
     const int PageSize=7;  // ↳ Initialisiert PageSize mit 7
     internal void ResetCatalog(){  // ↳ Definiert die Aktion ResetCatalog
+        showIntegration=false;  // ↳ Ein anderer Hof beginnt mit der üblichen Kartenansicht.
         pinnedItem="";atlasOrder=plantOrder=storeOrder=0;  // ↳ Setzt pinnedItem auf ""
         atlasBed=0;  // ↳ Beginnt nach einem Hofwechsel wieder am eigenen Standort.
         materialSite=0;checkedRecipe="";justPhase=false;showPart="";  // ↳ Setzt materialSite auf 0
@@ -47,6 +51,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         MarkProduct(id);  // ↳ Ruft MarkProduct mit id auf
     }  // ↳ Ende von FocusProduct
     void MarkProduct(string id){  // ↳ Definiert die Aktion MarkProduct
+        showIntegration=false;  // ↳ Bei einer neuen Auswahl sind die eigentlichen Handgriffe wieder erreichbar.
         productId=id;linkPage=0;packs=1;  // ↳ Setzt productId auf id
         links=id==""?[]:Db.Related(id).ToArray();  // ↳ Setzt links auf je nach id=="" entweder [] oder Db.Related(id)…
         if(id!=""&&Db.Cards[id].Machine is {} m)energyCents=m.Drive=="Diesel"?175:32;  // ↳ Setzt energyCents auf je nach m.Drive=="Diesel" entweder 175 oder 32, falls id!=""&&Db.Cards[id].Machine is {} m
@@ -110,7 +115,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         }  // ↳ Ende von Bedingung productId==""
         var card=Db.Cards[productId];  // ↳ Initialisiert card mit Db.Cards[productId]
         Box(636,184,793,594,new("edf1e8"),17);  // ↳ Ruft Box auf
-        T(Db.Groups[card.Category].Name+"   /   "+card.Id,663,213,382,16,Green);  // ↳ Ruft T auf
+        T(Db.Groups[card.Category].Name+"   /   "+card.Id,663,213,229,16,Green);  // ↳ Ruft T auf
+        Button(901,199,145,35,showIntegration?"Zur Karte":"Integration",()=>showIntegration=!showIntegration,size:16);  // ↳ Öffnet die Quote ohne Suchbegriff, Warenkorb oder Hof zu ändern.
         Button(1057,199,183,35,"Produktansicht",()=>Present("atlas/"+card.Id),size:16,control:"Atlasvorschau");  // ↳ Bietet „Produktansicht“ als Aktion an
         Button(1251,199,151,35,"‹   Verlauf",()=>FocusProduct(atlasTrail.Pop()),  // ↳ Bietet „‹  Verlauf“ als Aktion an
             blocked:(atlasTrail.Count>0)?null:"Noch kein vorheriger Eintrag im Hofatlas.",size:16);  // ↳ Übergibt (atlasTrail.Count>0)?null:"Noch kein…
@@ -123,7 +129,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         T(HasSiteReading(card.Id)?"Katalog   ·   Standortwerte im Spiel einsehen":card.Playable?"Im Spiel   ·   "+card.Section:"Katalog   ·   zur Planung, noch ohne Spielaktion",745,287,625,17,card.Playable?Green:Rust);  // ↳ Ruft T auf
         Paragraph(card.Description,663,324,731,Ink,4,17,22);  // ↳ Hält längere Sortenbeschreibungen oberhalb der Detailzeilen.
         DrawLine(new(662,407),new(1402,407),Line,1);  // ↳ Ruft DrawLine auf
-        Detail(card);  // ↳ Ruft Detail mit card auf
+        if(showIntegration)IntegrationDetail(atlasEntries.Value[card.Id]);  // ↳ Die Kennzahlen ersetzen nur die mittlere Detailfläche.
+        else Detail(card);  // ↳ Ruft Detail mit card auf
         int n=(links.Length+3)/4;  // ↳ Initialisiert n mit (links.Length+3)/4
         T("Verknüpfungen   ·   "+links.Length,663,637,377,18,Green,false,true);  // ↳ Ruft T auf
         if(n>1){  // ↳ Führt den Zweig aus, wenn n>1
@@ -168,8 +175,22 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         },true,control:"Atlas Standortkarte");  // ↳ Kennzeichnet die Aktion für die Bedienprobe.
         T("Modellwerte   ·   kein Gerätekauf",1021,574,376,17,Fade);  // ↳ Trennt die Beobachtung ausdrücklich vom Erwerb des Geräts.
     }  // ↳ Ende der Auswahl eines Messorts.
+    void IntegrationDetail(ResourceEntry entry){  // ↳ Vergleicht die gewählte Karte mit allen Einträgen ihres Katalogs.
+        var group=atlasQuotas.Value[entry.Group];  // ↳ Auch ausgeblendete oder nur vorgemerkte Karten zählen mit.
+        T($"{group.Name}   ·   {group.Cards} Karten",663,433,732,18,Green,false,true);  // ↳ Nennt den Nenner beider Quoten.
+        T($"Spielbar   {group.Playable} ({group.Share(group.Playable)})      Vollständig integriert   {group.Complete} ({group.Share(group.Complete)})",663,466,730,17,Ink);  // ↳ Trennt Spielbezug und vollständigen Nachweis.
+        T($"Diese Karte   ·   {entry.Level} von 8   ·   {entry.State}",663,504,732,19,Green,false,true);  // ↳ Die Stufe bezieht sich auf den Eintrag, nicht auf den persönlichen Spielfortschritt.
+        string detail=entry.Gaps.Length==0?"Geprüfter Zugang   ·   "+entry.Access:"Offen   ·   "+string.Join(", ",entry.Gaps);  // ↳ Ohne Beleg wird keine vollständige Integration zugesagt.
+        Paragraph(detail,663,529,730,Ink,2,17,22);  // ↳ Gibt auch mehrere offene Punkte lesbar aus.
+        if(entry.Origins.Length>0)T(string.Join(", ",entry.Origins)+"    →    "+string.Join(", ",entry.Sinks),663,589,730,17,Green);  // ↳ Nennt für Waren die tatsächlichen Erzeuger und Absatzwege.
+        else T("Die Quote gilt für den gesamten Katalog, auch bei aktiver Suche.",663,589,730,16,Fade);  // ↳ Erklärt die Bezugsgröße auch bei einem einzigen Treffer.
+    }  // ↳ Ende der Kartenübersicht.
     void Detail(ContentCard card){  // ↳ Definiert die Aktion Detail
-        if(HasSiteReading(card.Id)){  // ↳ Verweist für drei Kataloggeräte auf bestehende Beobachtungen.
+        if(card.Id=="schaden.frost"){  // ↳ Verknüpft das Schadensbild mit der vorhandenen Spätfrostkette.
+            var blossom=V.FrostChain().Links.Single(l=>l.Key=="blossom");  // ↳ Nutzt dieselben Auswirkungen wie die Hofauswertung.
+            Paragraph(blossom.Value,663,438,730,Ink,3,18,22);  // ↳ Zeigt auch einen Hof ohne betroffene Apfelblüten.
+            Button(663,536,365,49,"Blüten prüfen",()=>OpenChain("blossom","frost"),true);  // ↳ Öffnet unmittelbar das passende Kettenglied.
+        }else if(HasSiteReading(card.Id)){  // ↳ Verweist für drei Kataloggeräte auf bestehende Beobachtungen.
             SiteReadingDetail(card.Id);  // ↳ Zeigt die Freilandwerte ohne zusätzliche Freischaltung.
         }else if(card.Id=="werk.bodentest"){  // ↳ Hält den Boden-pH-Test von der vorhandenen Wasseranalyse getrennt.
             Hint("Für den Boden liegt kein pH-Wert vor. Die Wasseranalyse zeigt den pH-Wert des Gießwassers.",663,484,704,Fade);  // ↳ Vermeidet einen Rückschluss vom Gießwasser auf den Boden.
