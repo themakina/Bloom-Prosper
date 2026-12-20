@@ -71,7 +71,7 @@ Die [Modelle](../../native/Tal/HavenModels.cs) werden über ihre Begrenzungen am
 
 Farbe, Normalen und Rauheit bilden den Grundsatz. Verdeckung und Höhe ergänzen geeignete Flächen. Das Feinrelief der Erde nutzt tiefenabhängigen UV-Versatz und Eigenverschattung. Beetkanten, Furchen, Steine, Dachpfannen und Blätter erhalten räumliche Konturen. Versetzte Muster, lokale Masken, gedrehte Flächen und Bewuchs brechen die Wiederholung. Eine flächendeckende geometrische Verschiebung der Oberflächen ist nicht aktiv.
 
-Mipmaps und GPU-Kompression gehören zum Import. Hochauflösende Paare für Rinde, Wiese und Boden werden im Hintergrund geladen. Auf integrierter Grafik und CPU-Geräten schalten Rinde und Wiese erst mit Texturstufe 3 um. Der Beetboden übernimmt alle fünf 4K-Karten gemeinsam, sobald Texturen und Details mindestens Stufe 3 erreichen und der vollständige Satz vorliegt. Bei Rücknahme wechseln die gemeinsam verwendeten Materialien auf die Grundkarten. Offene Ladeaufträge dürfen danach keine veralteten Karten einblenden. Ohne BPTC bleibt der berechnete Himmel erhalten. Für 8K-Karten fehlt bislang ein belegter Vorteil in der Spielkamera.
+Mipmaps und GPU-Kompression gehören zum Import. Hochauflösende Paare für Rinde, Wiese und Boden werden im Hintergrund geladen. Auf integrierter Grafik und CPU-Geräten schalten Rinde und Wiese erst mit Texturstufe 3 um. Der Beetboden übernimmt alle fünf 4K-Karten gemeinsam, sobald Texturen und Details mindestens Stufe 3 erreichen und der vollständige Satz vorliegt. Bei Rücknahme wechseln die gemeinsam verwendeten Materialien auf die Grundkarten. Offene Ladeaufträge dürfen danach keine veralteten Karten einblenden. Ohne BPTC bleibt der berechnete Himmel erhalten. Für 8K-Karten fehlt bislang ein belegter Vorteil in der Spielkamera. Auch Himmel in 4K statt 2K änderten bei 1080p in Ultra+ an Glas und Pfützen nur 0,06 % der Bildpunkte um höchstens 3 von 255 Stufen, bei 32 MiB mehr Grafikspeicher. Sie bleiben deshalb aus.
 
 ### Beetboden aus Fotografien
 
@@ -84,6 +84,8 @@ Für [farm_soil von Amal Kumar](https://polyhaven.com/a/farm_soil) liegen Farbe 
 | Texturen und Details ab Stufe 3 | Alle fünf Kanäle in 4K, das 2K-Paar bleibt für schnelle Wechsel verfügbar |
 
 Der Linux-Import erzeugt für die fünf S3TC-Karten einschließlich Mipmaps insgesamt rund 64 MiB. Davon entfallen rund 53,3 MiB auf die vier ergänzten Karten. Das sind Größen der importierten Texturdaten. Der tatsächliche Spitzenverbrauch an Grafikspeicher hängt von Gerät, Treiber und weiteren geladenen Materialien ab. Eine Verdoppelung beider Achsen auf 8K würde bei gleicher Kompression rund 256 MiB für diesen Satz beanspruchen. Der Bildgewinn bei gleichem Kamerastand auf der Zielhardware bleibt zu messen.
+
+**Umgegrabene Erde auf main.** Ein unbestelltes, frei gemaltes Flachbeet liegt grob umgegraben. [Schollen](../../native/Tal/FreeBeds.cs) von etwa 2 bis 8 cm Breite stehen mit dunklem Fuß und hellerer Kuppe auf der Krume, rund 400 je Quadratmeter. Nach der Aussaat liegen dort feine Krümel und einzelne Steinchen. Die Flanke zum Gras ist zum Fuß hin dunkler, wie eine frisch abgestochene Kante. Schollen und Krümel stehen auf den tatsächlichen Dreiecken der Krume und nutzen deren Material, die Feuchteanzeige färbt beide. Bei gleicher Startkamera in 17 m Abstand wurde die Beetmitte im Bild rund 23 % dunkler und so körnig wie die Wiese daneben. Hochbeete mit Rahmen und Beete von 2 × 2 m behalten ihre bisherige Oberfläche. Die Sichtprüfung auf einer Grafikkarte unter Windows steht aus.
 
 ## Eigene Messung
 

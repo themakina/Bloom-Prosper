@@ -16,7 +16,7 @@ public static partial class Crops  // ↳ Definiert die Klasse Crops
         int[] triangles=Geometry2D.TriangulatePolygon(rim);  // ↳ Initialisiert triangles mit Geometry2D.TriangulatePolygon(rim)
         if(triangles.Length<3)throw new InvalidOperationException("Ungültige Beetkontur");  // ↳ Lehnt die Eingabe mit InvalidOperationException ab, falls triangles.Length<3
         var bank=EarthRim(form,raised);  // ↳ Nur gezeichnete Flachbeete gehen ohne Holzbretter ins Gras über.
-        var earth=new Geometry(variant){Bank=bank};  // ↳ Verwendet dieselbe Randkurve für Wurzeln und Krume.
+        var earth=new Geometry(variant){Bank=bank,Dug=key.Length==0};  // ↳ Verwendet dieselbe Randkurve für Wurzeln und Krume. Ohne Kultur liegt die Erde frisch umgegraben.
         bed.AddChild(new MeshInstance3D{Name="Krume",Mesh=earth.FreeGround(rim,triangles)});  // ↳ Ein durchgehendes Netz wirft den Schatten der Böschung.
         if(bank==null)Architecture.FormBoards(bed,rim,variant,raised,form);  // ↳ Erhält insbesondere den tragenden Rahmen am Hochbeet.
         if(weeds){  // ↳ Führt den Zweig aus, wenn weeds
@@ -121,7 +121,8 @@ public static partial class Crops  // ↳ Definiert die Klasse Crops
                 if(cache.TryGetValue(p,out int id))return id;  // ↳ Verwendet dieselbe Normale an beiden Seiten der Kante.
                 float h=bank.Height(p,variant,out float distance,out float level);  // ↳ Bestimmt Randhöhe und Erdton aus dem gemeinsamen Verlauf.
                 var tone=new Color("e6c6ab").Lerp(new Color("fffaf1"),level);  // ↳ Gibt dem äußeren Saum einen wärmeren Erdton.
-                id=Add(new(p.X,h,p.Y),V.Up,Tint(tone,.76f+h*2.05f+.035f*MathF.Sin(15*level)));  // ↳ Beginnt aufwärts, damit die Dreiecke eindeutig gewickelt sind.
+                float cut=Mathf.Lerp(.42f,1,Mathf.SmoothStep(0,.8f,level));  // ↳ Dunkelt die frisch abgestochene Flanke zum Gras hin ab, die Höhe bleibt gleich.
+                id=Add(new(p.X,h,p.Y),V.Up,Tint(tone,(.76f+h*2.05f+.035f*MathF.Sin(15*level))*cut));  // ↳ Beginnt aufwärts, damit die Dreiecke eindeutig gewickelt sind.
                 step.Add(scale*.018f+.56f*Math.Max(0,distance-.066f));  // ↳ Auch bei gröberem Netz wächst die Schrittweite langsamer als der Randabstand.
                 cache.Add(p,id);return id;  // ↳ Verknüpft Höhe und Netzdichte.
             }  // ↳ Ende der Stützpunktprobe.
@@ -159,8 +160,89 @@ public static partial class Crops  // ↳ Definiert die Klasse Crops
                 normals[a]+=n;normals[b]+=n;normals[c]+=n;  // ↳ Verbindet das Licht an benachbarten Dreiecken.
             }  // ↳ Ende der Flächenauswertung.
             for(int i=0;i<normals.Count;i++)normals[i]=normals[i].Y>0?normals[i].Normalized():V.Up;  // ↳ Sichert auch entartete Spitzen ab.
-            return Bake(Soil(false));  // ↳ Erhält die vorhandene Feuchtefärbung der Krume.
+            var mesh=Bake(Soil(false));  // ↳ Erhält die vorhandene Feuchtefärbung der Krume.
+            Clods(mesh,bank,rim,triangles);  // ↳ Legt Schollen oder Krümel als zweite Oberfläche auf dieselbe Krume.
+            return mesh;  // ↳ Die Feuchte des Beets färbt über das gemeinsame Material beide Oberflächen.
         }  // ↳ Ende der Erdböschung.
+        public bool Dug;  // ↳ Ein unbestelltes Flachbeet zeigt grobe Schollen, ein bestelltes feine Krümel.
+        // Lumps of turned soil rest on the triangles of the finished bank mesh.
+        // They form a second surface, so area and rim checks of the soil stay exact.
+        void Clods(ArrayMesh mesh,EarthBank bank,Vector2[] rim,int[] triangles){  // ↳ Legt Schollen oder Krümel als zweite Oberfläche auf die Krume.
+            var ground=positions.ToArray();var faces=near.ToArray();  // ↳ Merkt sich die fertige Krume als Auflagefläche.
+            var shares=new float[triangles.Length/3];float area=0;  // ↳ Sammelt die Flächenanteile der Umrissdreiecke.
+            for(int i=0;i<triangles.Length;i+=3){  // ↳ Misst jedes Dreieck des gezeichneten Umrisses.
+                var a=rim[triangles[i]];  // ↳ Nimmt die erste Ecke als Bezug.
+                area+=Math.Abs((rim[triangles[i+1]]-a).Cross(rim[triangles[i+2]]-a))*.5f;  // ↳ Addiert die Fläche in Quadratmetern.
+                shares[i/3]=area;  // ↳ Speichert die laufende Summe für die flächengerechte Auswahl.
+            }  // ↳ Ende der Flächenmessung.
+            float cell=Math.Max(.1f,MathF.Sqrt(area/20000));  // ↳ Hält das Suchraster auch bei sehr großen Beeten bei höchstens 20.000 Feldern.
+            var bins=new Dictionary<Vector2I,List<int>>();  // ↳ Ordnet jedem Rasterfeld die berührten Bodendreiecke zu.
+            Vector2I Bin(float x,float z)=>new(Mathf.FloorToInt(x/cell),Mathf.FloorToInt(z/cell));  // ↳ Rechnet eine Lage in ihr Rasterfeld um.
+            for(int f=0;f<faces.Length;f+=3){  // ↳ Trägt jedes sichtbare Bodendreieck ein.
+                var a=ground[faces[f]];var b=ground[faces[f+1]];var c=ground[faces[f+2]];  // ↳ Liest die drei Ecken.
+                var low=Bin(Math.Min(a.X,Math.Min(b.X,c.X)),Math.Min(a.Z,Math.Min(b.Z,c.Z)));  // ↳ Bestimmt die untere Ecke des Hüllrechtecks.
+                var high=Bin(Math.Max(a.X,Math.Max(b.X,c.X)),Math.Max(a.Z,Math.Max(b.Z,c.Z)));  // ↳ Bestimmt die obere Ecke des Hüllrechtecks.
+                for(int x=low.X;x<=high.X;x++)for(int z=low.Y;z<=high.Y;z++){  // ↳ Erfasst alle berührten Felder.
+                    if(!bins.TryGetValue(new(x,z),out var list))bins[new(x,z)]=list=[];  // ↳ Legt nur benutzte Felder an.
+                    list.Add(f);  // ↳ Merkt das Dreieck über seinen ersten Index.
+                }  // ↳ Ende der Feldzuordnung.
+            }  // ↳ Ende des Suchrasters.
+            float? Floor(float x,float z){  // ↳ Liefert die Höhe der tatsächlich gezeichneten Krume an einer Stelle.
+                if(!bins.TryGetValue(Bin(x,z),out var list))return null;  // ↳ Außerhalb der Krume gibt es keine Auflage.
+                foreach(int f in list){  // ↳ Sucht das Dreieck, das die Stelle enthält.
+                    var a=ground[faces[f]];var u=ground[faces[f+1]]-a;var v=ground[faces[f+2]]-a;  // ↳ Spannt das Dreieck von seiner ersten Ecke auf.
+                    float den=u.X*v.Z-v.X*u.Z;  // ↳ Misst die Grundfläche für die baryzentrische Lage.
+                    if(MathF.Abs(den)<1e-12f)continue;  // ↳ Überspringt entartete Dreiecke.
+                    float s=((x-a.X)*v.Z-(z-a.Z)*v.X)/den,t=((z-a.Z)*u.X-(x-a.X)*u.Z)/den;  // ↳ Berechnet die Anteile beider Kanten.
+                    if(s>=-1e-5f&&t>=-1e-5f&&s+t<=1.00001f)return a.Y+u.Y*s+v.Y*t;  // ↳ Liefert die Höhe der Dreiecksfläche an dieser Stelle.
+                }  // ↳ Ende der Dreieckssuche.
+                return null;  // ↳ Die Stelle liegt in keiner Teilfläche.
+            }  // ↳ Ende der Höhenprobe.
+            positions.Clear();normals.Clear();colors.Clear();near.Clear();distant.Clear();  // ↳ Beginnt die zweite Oberfläche mit leeren Listen.
+            var dice=new Random(8311+variant*577);  // ↳ Eigene Zufallsfolge lässt Krume, Beikraut und Pflanzen unverändert.
+            float R(float a,float b)=>a+dice.NextSingle()*(b-a);  // ↳ Liefert einen gleichverteilten Wert im Bereich.
+            int wanted=Math.Min(Dug?3200:1600,(int)MathF.Ceiling(area*(Dug?400:150)));  // ↳ Begrenzt die Zahl auch bei sehr großen Beeten.
+            var earth=new Color("f2e8da");  // ↳ Hält die Schollen im Ton der umgebenden Krume.
+            for(int n=0;n<wanted;n++){  // ↳ Setzt jede Scholle einzeln.
+                int k=Array.BinarySearch(shares,R(0,area));  // ↳ Wählt ein Umrissdreieck nach seinem Flächenanteil.
+                if(k<0)k=~k;  // ↳ Nimmt ohne genauen Treffer das nächste Dreieck.
+                k=Math.Min(k,shares.Length-1)*3;  // ↳ Bleibt auch bei Rundungsfehlern im Umriss.
+                float u=R(0,1),w=R(0,1);  // ↳ Zieht eine Lage im Dreieck.
+                if(u+w>1){u=1-u;w=1-w;}  // ↳ Spiegelt Punkte außerhalb zurück ins Dreieck.
+                var p=rim[triangles[k]]+(rim[triangles[k+1]]-rim[triangles[k]])*u+(rim[triangles[k+2]]-rim[triangles[k]])*w;  // ↳ Bestimmt die Lage in der Beetebene.
+                float size=R(0,1);  // ↳ Bevorzugt kleine Stücke, große bleiben seltener.
+                float r=Dug?.012f+.026f*size*size:.0055f+.0095f*size*size;  // ↳ Grobe Schollen bis 7,6 cm, feine Krümel bis 3 cm Durchmesser.
+                bank.Height(p,variant,out float distance,out _);  // ↳ Misst den Abstand zur Stechkante.
+                if(distance<.028f)continue;  // ↳ Hält den Fuß der Stechkante frei.
+                r=Math.Min(r,(distance-.012f)/1.15f);  // ↳ Auf der Flanke liegen nur kleine Brocken, keiner ragt über den Rand.
+                if(Floor(p.X,p.Y) is not {} floor)continue;  // ↳ Verwirft Stellen ohne Krume darunter.
+                bool stone=!Dug&&n%6==0;  // ↳ Mischt unter die feinen Krümel einzelne Steinchen.
+                var tone=stone?new Color("6b5f52").Lerp(new("b3a58e"),R(.1f,1)):Tint(earth,R(.8f,1.02f));  // ↳ Steine erhalten eigene Farbe, Erde den Krumenton.
+                float layer=stone?.48f:1;  // ↳ Der Bodenshader erkennt Steine am Alphawert.
+                int sides=r>.02f?6:5;  // ↳ Große Schollen bekommen eine Kante mehr.
+                float across=r*R(.62f,1),tall=r*(Dug?R(.55f,.95f):R(.4f,.75f));  // ↳ Formt längliche, unterschiedlich hohe Stücke.
+                var axis=Dir(R(0,MathF.Tau));var side=axis.Cross(V.Up);  // ↳ Dreht jede Scholle beliebig.
+                bool far=r>(Dug?.02f:.009f);  // ↳ Nur größere Stücke bleiben in der Ferne sichtbar.
+                int first=positions.Count;  // ↳ Merkt den ersten Punkt dieser Scholle.
+                var centre=new V(p.X,floor,p.Y);  // ↳ Mittelpunkt auf der tatsächlichen Krume.
+                for(int j=0;j<sides;j++){  // ↳ Umläuft den Fuß der Scholle.
+                    float a=MathF.Tau*j/sides+R(-.25f,.25f);  // ↳ Verschiebt die Ecken leicht gegeneinander.
+                    var d=(axis*(r*MathF.Cos(a))+side*(across*MathF.Sin(a)))*R(.85f,1.1f);  // ↳ Bestimmt Richtung und Weite dieser Ecke.
+                    float foot=Floor(p.X+d.X,p.Y+d.Z)??floor;  // ↳ Setzt den Fuß auf die Krume an dieser Ecke.
+                    var outward=d.Normalized();  // ↳ Zeigt die Seitenfläche nach außen.
+                    Add(new V(p.X+d.X,foot-.005f,p.Y+d.Z),(outward+V.Up*.3f).Normalized(),new Color(Tint(tone,.42f),layer));  // ↳ Taucht den dunklen Fuß fünf Millimeter in die Krume.
+                    var shoulder=centre+d*R(.6f,.88f)+V.Up*(tall*R(.45f,.8f));  // ↳ Hebt die Schulter über den Fuß.
+                    Add(shoulder,(outward+V.Up*.75f).Normalized(),new Color(Tint(tone,R(.72f,.98f)),layer));  // ↳ Schattiert die Flanke etwas dunkler als die Kuppe.
+                }  // ↳ Ende des Umlaufs.
+                int peak=Add(centre+new V(R(-.25f,.25f)*r,tall,R(-.25f,.25f)*r),V.Up,new Color(tone,layer));  // ↳ Setzt die hellste Kuppe leicht außermittig.
+                for(int j=0;j<sides;j++){  // ↳ Schließt Flanken und Kuppe.
+                    int a=first+2*j,b=first+2*((j+1)%sides);  // ↳ Verbindet benachbarte Ecken.
+                    Quad(a,b,b+1,a+1,true,far);  // ↳ Bildet die Seitenfläche zwischen Fuß und Schulter.
+                    Face(a+1,b+1,peak,true,far);  // ↳ Bildet die Kuppe.
+                }  // ↳ Ende der Flächen.
+            }  // ↳ Ende der Schollen.
+            if(near.Count>0)Bake(Soil(false),mesh);  // ↳ Hängt die Schollen mit demselben Material als zweite Oberfläche an.
+        }  // ↳ Ende der Schollen und Krümel.
         public Vector2[]? Stations;  // ↳ Legt Stations vom Typ Vector2[]? an
         public BedOutline? Field;  // ↳ Legt Field vom Typ BedOutline? an
         // Two pairs of byte coordinates identify the area's condition and
@@ -261,4 +343,5 @@ public partial class WorldView  // ↳ Prüft den eingebauten Boden direkt am ge
         return points.Any(p=>p.Y<=0)&&points.Any(p=>p.Y is >.005f and <.025f)&&points.Any(p=>p.Y is >.026f and <.045f)&&  // ↳ Fordert den Übergang vom Gras durch zwei flache Zwischenstufen.
             points.Any(p=>p.Y>.048f)&&slopes.Any(n=>n.Y is >0 and <.85f);  // ↳ Erwartet eine höher liegende Krume und sichtbare Neigung.
     }  // ↳ Ende der eingebauten Erdprobe.
+    internal ArrayMesh? LooseSoil(int id)=>topsoils.TryGetValue(id,out var soil)?soil.node.Mesh as ArrayMesh:null;  // ↳ Liefert der Probe das eingebaute Erdnetz samt Schollen.
 }  // ↳ Ende der Weltprüfung.
