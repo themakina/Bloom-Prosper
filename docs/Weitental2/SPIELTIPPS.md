@@ -84,6 +84,8 @@ Schau dir den [Plattenweg](#welcher-weg-passt-zu-meinem-hof) zwischen Terrasse u
 
 Öffne **Karte → Ebenen → Vegetation → Standort → Wind**. Wähle ein freies Feld, zum Beispiel neben einer Hecke. Klicke **Ort merken** und wähle ein zweites Feld auf der offenen Wiese. Mit den Pfeilen unter der Karte kannst du die Fläche wechseln. Du siehst direkt, um wie viel stärker oder schwächer der Wind am zweiten Ort ist. **Vergleich lösen** entfernt die Markierung.
 
+**In Entwicklung · Windschutz vergleichen.** Merke einen freien Meter vor einer Hecke und wähle anschließend ein bepflanztes Beet auf der anderen Seite. Unter der Karte siehst du, wie stark die Böe die Pflanze in ihrer aktuellen Höhe hier und am gemerkten Ort erreichen würde. Der Vergleich gilt für dieselbe Kultur im selben Wachstumsstadium. Auch am Beetrand zählt der angeklickte Meter. Rechts bleiben der Bodenwind und die tägliche Windlast des Beets um 14 Uhr sichtbar. Du kannst die Standorte vergleichen, ohne etwas umzupflanzen.
+
 Norden ist oben. Der **Talwind** weht über dem ganzen Tal aus einer Richtung. Am Boden lenken ihn Häuser, Hecken und Bäume ab. Jeder Pfeil zeigt, wohin die Luft an dieser Stelle strömt. Bei Talwind **aus NO** zeigen die Pfeile auf der freien Wiese nach Südwesten. Helle Felder haben stärkeren Wind, dunkle liegen ruhiger. Die Anzeige zeigt den Wind und mögliche Böen zum Zeitpunkt des Öffnens. Die Pflanzenberechnung verwendet weiterhin den Wind um 14 Uhr als Tageswert.
 
 - **Goldener Pfeil** bedeutet Düse. Zwischen zwei Gebäuden und an Hausecken ist der Wind stärker als auf der freien Wiese.
