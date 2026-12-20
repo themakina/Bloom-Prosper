@@ -1175,8 +1175,11 @@ starten“ erlaubt den Abruf fehlender Dateien. Sind sie schon vorhanden,
 wähle „Offline starten“. Mit „Dienst beenden“ stoppst du den vom Spiel
 gestarteten Dienst. Für GPU oder Hybrid brauchst du einen eigenen Server.
 
-Nach erfolgreicher Einrichtung speichert das Spiel die CPU-Verbindung
-automatisch. Prüfe die Gerätefreigabe unter „Verbindung“. Für den
+Startet das Spiel den CPU-Dienst selbst, speichert es nach erfolgreicher
+Prüfung die Verbindung. Bei einem bereits laufenden Dienst bleibt dein
+Profil erhalten. Prüfe unter „Verbindung“ Kennung, Port und Freigabe.
+Wähle unter „Leistung und Test“ die passende Hardware für deinen Dienst
+und bestätige mit „Geräteprofil speichern“. Für den
 Pflanzenrat wähle unter „Bereiche“ bei Bloom Botany mindestens „Analyse“ und
 „Vorschläge“. Das Fenster öffnet sich nur, wenn der lokale Dienst die exakte
 Modellkennung meldet. Prüfe bei Problemen auch den Port.
@@ -1199,7 +1202,8 @@ unbekanntem Arbeitsspeicher wählt sie Gemma 4 12B. Mit -Profil Klein,
 -Profil Gemma4 oder -Profil Qwen4 wählst du selbst.
 
 Bei zu wenig erkanntem Arbeitsspeicher hält der CPU-Start vor dem Download
-an. Mit -Trotzdem kannst du den Start erzwingen. Im GPU- und Hybridbetrieb
+an. Die Meldung nennt ein kleineres Profil, das diese Prüfung besteht.
+Mit -Trotzdem kannst du den Start erzwingen. Im GPU- und Hybridbetrieb
 erscheint eine Warnung. Diese beiden Betriebsarten brauchen einen eigenen
 Server. Die Automatik rechnet den Grafikspeicher nicht hinzu.
 
