@@ -73,11 +73,14 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             string good=Content.Goods[plan.Crop].Name;  // ↳ Initialisiert good mit Content.Goods[plan.Crop].Name
             if(plan.Due==F.Day+1)AddNotice($"Morgen liefert {EstateName(farm.Id)} {plan.Units} × {good} an den Regionalmarkt.",BulletinKind.Market);  // ↳ Ruft AddNotice auf, falls plan.Due==F.Day+1
             if(plan.Due>F.Day)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls plan.Due>F.Day
+            decimal before=Game.Price(plan.Crop);  // ↳ Den ersten Stückpreis unmittelbar vor dieser Lieferung festhalten.
             decimal value=Math.Min(plan.Units*500m,Game.Value(plan.Crop,1,plan.Units));  // ↳ Initialisiert value mit den kleineren Wert aus (plan.Units*500m,Game.Value(plan.Crop,1…
             if(F.Options.Market&&F.Market.TryGetValue(plan.Crop,out var quote))quote.Supply=Math.Min(1_000_000,quote.Supply+plan.Units);  // ↳ Setzt quote.Supply auf den kleineren Wert aus (1_000_000,quote.Supply+plan.Units), falls F.Options.Market&&F.Market.TryGetValue…
             farm.Plan=null;farm.Deliveries++;farm.Units+=plan.Units;farm.Last=plan.Crop;farm.LastDay=F.Day;  // ↳ Setzt farm.Plan auf null
             if(Euro.Valid(farm.Earned+value))farm.Earned+=value;  // ↳ Ergänzt farm.Earned um value, falls Euro.Valid(farm.Earned+value)
-            AddNotice($"{EstateName(farm.Id)} liefert {plan.Units} × {good} an den Regionalmarkt. Der Preis gibt heute nach.",BulletinKind.Market);  // ↳ Ruft AddNotice auf
+            decimal after=Game.Price(plan.Crop);  // ↳ Die tatsächliche Änderung auf den Cent prüfen, auch an der Preisuntergrenze.
+            string effect=before==after?$"unverändert {Euro.Show(after)}":$"von {Euro.Show(before)} auf {Euro.Show(after)}";  // ↳ Nur die Wirkung dieser Lieferung nennen, nicht die Änderung zum Vortag.
+            AddNotice($"{EstateName(farm.Id)} liefert {plan.Units} × {good} an den Regionalmarkt. Stückpreis für Güte {Content.Quality[1]} {effect}.",BulletinKind.Market);  // ↳ Bei festen Preisen keinen Preisrückgang melden.
         }  // ↳ Ende von Schleife über farms
     }  // ↳ Ende von NeighbourDawn
 }  // ↳ Ende von Valley

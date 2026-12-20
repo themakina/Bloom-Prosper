@@ -8,6 +8,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     static readonly string[] productNames=products.Select(k=>Valley.Content.Goods[k].Name).ToArray();  // ↳ Initialisiert productNames mit ein Array aus products.Select(k=>Valley.Content.Goods[k]…
     int chartIndex;  // ↳ Legt chartIndex vom Typ int an
     (Valley world,int rev,int day,int request,bool staff)? quoteStamp;  // ↳ Legt quoteStamp vom Typ (Valley world,int rev,int day,int request… an
+    internal string RequestWarning {get;private set;}="";  // ↳ Sichtbarer Verlust an Vertragsdeckung durch die konkret vorgesehene Fahrt.
+    int requestFresh;  // ↳ Frühester Verfall der angebotenen Ladung, ohne fremde Lagerorte oder bereits gebundene Stücke.
     Trade? cachedQuote;  // ↳ Legt cachedQuote vom Typ Trade? an
     static readonly string[] dealCounts=Enumerable.Range(1,Valley.DealWeeks).Select(n=>n==1?"1 Termin":$"{n} Termine").ToArray();  // ↳ Die Zahl der Abholungen bestimmt das Vertragsende.
     static readonly string[] dealIntervals=Enumerable.Range(1,Valley.DealEvery).Select(n=>n==1?"täglich":$"alle {n} Tage").ToArray();  // ↳ Zeigt den Rhythmus direkt im Angebot.
@@ -244,11 +246,16 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
 
     void RequestCard(Offer o){  // ↳ Definiert die Aktion RequestCard
         var b=Valley.Content.Buyers[o.Buyer];  // ↳ Initialisiert b mit Valley.Content.Buyers[o.Buyer]
-        int free=V.AvailableStock(o.K,o.Grade);  // ↳ Initialisiert free mit V.AvailableStock(o.K,o.Grade)
+        int free=V.FreeForSale(o.K,o.Grade);  // ↳ Für Küche und Imbiss gebundene Ware steht auch bei einer Anfrage nicht frei.
         decimal spot=V.Game.Value(o.K,o.Grade,o.N);  // ↳ Initialisiert spot mit V.Game.Value(o.K,o.Grade,o.N)
         var key=(V,V.Revision,F.Day,o.Id,App.Staff);  // ↳ Initialisiert key mit (V,V.Revision,F.Day,o.Id,App.Staff)
         // Time is paused here. Do not solve three paths on every repaint.
-        if(quoteStamp!=key){cachedQuote=V.RequestQuote(App.Staff);quoteStamp=key;}  // ↳ Führt den Zweig aus, wenn quoteStamp!=key
+        if(quoteStamp!=key){  // ↳ Die Warenprüfung nur bei einer geänderten Vorschau wiederholen.
+            cachedQuote=V.RequestQuote(App.Staff);quoteStamp=key;  // ↳ Der gewählte Transport bestimmt die angebotene Ladung.
+            RequestWarning=cachedQuote==null?"":V.TradeDealRisk(cachedQuote,false).Warning;  // ↳ Die feste Anfragemenge lässt sich nicht kürzen.
+            requestFresh=cachedQuote==null?0:V.LastFreshDay(cachedQuote);  // ↳ Nur die tatsächlich ausgewählten Stücke bestimmen die Frist.
+        }  // ↳ Fehlende Angebote löschen auch den bisherigen Warnhinweis.
+        string warning=RequestWarning;int fresh=requestFresh;  // ↳ Beim Start gelten nur die Informationen der angezeigten Wahl.
         var deal=cachedQuote;  // ↳ Initialisiert deal mit cachedQuote
         var seller=App.Staff?V.Helper:V.Player;  // ↳ Initialisiert seller mit je nach App.Staff entweder V.Helper oder V.Player
         Box(235,268,533,222,Pine,16);  // ↳ Ruft Box auf
@@ -258,7 +265,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         T($"{o.N} × {Valley.Content.Goods[o.K].Name}",340,346,271,24,Milk,false,true);  // ↳ Ruft T auf
         T($"Güte {Valley.Content.Quality[o.Grade]}   ·   {free} frei",340,382,259,17,Sub);  // ↳ Ruft T auf
         T($"+{Euro.Show(o.Reward)}",600,358,139,32,Ochre,false,true,true);  // ↳ Ruft T auf
-        T(b.Story,258,423,484,17,Milk);  // ↳ Ruft T auf
+        T(warning==""?b.Story:warning+" · vor Abholung prüfen",258,423,484,17,warning==""?Milk:Ochre);  // ↳ Bei gefährdeter Abholung erhält die erste betroffene Frist Vorrang im Angebot.
         T($"Freier Markt heute   {Euro.Show(spot)}      /      Unterschied   {Cash(o.Reward-spot)}",258,460,487,17,Sub);  // ↳ Ruft T auf
         if(V.Shift){  // ↳ Führt den Zweig aus, wenn V.Shift
             ChoiceButton(235,505,246,41,"Selbst liefern",()=>App.Staff=false,!App.Staff);  // ↳ Ruft ChoiceButton auf
@@ -271,13 +278,18 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             seller.Jobs.Count>0||seller.Next!=null||S.Earth!=null?"Erst laufende Arbeiten abschließen.":"Prüfe Schicht und Wege zum Markt.";  // ↳ Verknüpft die Teilausdrücke mit ||
         T(info,237,575,530,18,deal!=null?Ink:Rust);  // ↳ Ruft T auf
         Button(235,603,533,51,deal!=null?$"Lieferung starten   ·   {Euro.Show(o.Reward)}":"Lieferung nicht verfügbar",()=>{  // ↳ Bietet „Lieferung starten“ als Aktion an
-            if(deal!=null&&App.Act(V.Ship(deal))){App.Open("");View.Track(seller);}  // ↳ Führt den Zweig aus, wenn deal!=null&&App.Act(V.Ship(deal))
+            if(deal==null)return;  // ↳ Ohne Angebot kann keine Lieferung beginnen.
+            if(V.TradeDealRisk(deal,false).Warning!=warning||V.LastFreshDay(deal)!=fresh){  // ↳ Ein anderer Fehlbestand oder eine neue Frist erfordert einen erneuten Blick.
+                quoteStamp=null;App.Tell("Vorrat geändert. Prüfe die Kaufanfrage erneut.");return;  // ↳ Weder Ware noch Geld vor der erneuten Wahl festlegen.
+            }  // ↳ Eine bekannte Lücke bleibt eine freie Entscheidung.
+            quoteStamp=null;  // ↳ Auch nach abgewiesener Ladung das derzeitige Angebot einlesen.
+            if(App.Act(V.Ship(deal))){App.Open("");View.Track(seller);}  // ↳ Der Versand vergleicht zusätzlich die konkreten Chargen und den Preis.
         },  // ↳ Ende von anonyme Funktion
             blocked:(deal!=null)?null:"Prüfe verfügbare Menge, Güte, Frist und freie Fahrt für diesen Auftrag.",primary:true,control:"Lieferung starten");  // ↳ Übergibt (deal!=null)?null:"Prüfe verfügbare Menge,…
-        var first=S.Lots.Where(l=>l.K==o.K&&l.Q==o.Grade&&!V.Carried(l.Id)).Min(l=>(int?)l.Until);  // ↳ Initialisiert first mit S.Lots.Where(l=>l.K==o.K&&l.Q==o.Grade&&!V…
-        bool rush=deal!=null&&first<=o.Until;  // ↳ Initialisiert rush mit deal!=null&&first<=o.Until
-        T(rush?$"Älteste Charge nur bis Tag {first} haltbar. Zahlung bei Übergabe.":  // ↳ Ruft T auf
-            "Zahlung bei Übergabe. Du kannst die Anfrage auch auslassen.",237,677,530,16,rush?Rust:Fade);  // ↳ Ergänzt die Argumente von T
+        bool rush=deal!=null&&fresh<=o.Until;  // ↳ Nur eine rechtzeitig verfügbare Ladung besitzt eine eigene Frischefrist.
+        string due=rush?$"Ladung bis Tag {fresh} haltbar.":"Du kannst die Anfrage auslassen.";  // ↳ Der Termin bezieht sich auf den Ladeschein des Angebots.
+        T(rush?due+" Zahlung bei Übergabe.":  // ↳ Auch bei knapper Haltbarkeit wird erst am Markt bezahlt.
+            "Zahlung bei Übergabe. "+due,237,677,530,16,rush?Rust:Fade);  // ↳ Ergänzt die Argumente von T
     }  // ↳ Ende von RequestCard
 
     void DealPriceCard(){  // ↳ Beim Angebot und nach der Unterschrift dieselbe Grundlage zeigen.

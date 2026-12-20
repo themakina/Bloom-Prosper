@@ -62,6 +62,29 @@ static class GuideTests  // ↳ Definiert die Klasse GuideTests
         Check(cases==18,"Unvollständige Saatmatrix");  // ↳ Die Zahlen im Protokoll gelten erst nach allen Gegenproben.
         Console.WriteLine("OK SAATHINWEIS · 18 Fälle · 4/8/12 m² · normal und eng · Erstverkauf, Tageshinweis, Saatplan und Auftrag · Alternative und Punktsaat");  // ↳ Eindeutiger Nachweis für die Bereichsprüfung.
     }  // ↳ Ende der Saatproben.
+    static void RowHints(){  // ↳ Der Saatplan liegt vor dem ersten Punkt im angrenzenden Abschnitt vor.
+        var v=Valley.Create(263);v.F.Money=300;  // ↳ Die freie Fläche entspricht dem schmalen Streifen der Teilungsprobe.
+        Check(v.PrepareBeds([new(84,0),new(200,0),new(200,400),new(84,400)],PlotStyle.InkBed).Ok,"Beet für Reihenhinweis");Work(v);  // ↳ Die linke Reihe liegt acht Zentimeter neben der Teilungsgrenze.
+        int strip=v.F.Tiles.Single().Id;Check(v.SplitBed(strip,false,1).Ok,"Streifen für Saatplan");  // ↳ Die Reihengeometrie folgt dem echten Beet.
+        int next=v.F.Tiles.Single(t=>t.Id!=strip).Id;  // ↳ Die Nachbarfläche wird erst nach dem Merken belegt.
+        foreach(var key in v.F.Seeds.Keys.ToArray())v.F.Seeds[key]=0;  // ↳ Keine andere freie Kultur soll den Abstandsgrund verdecken.
+        v.F.Seeds["radish"]=v.F.Seeds["carrot"]=1;  // ↳ Die Saatmenge bleibt für jedes Vorhaben ausreichend.
+        Check(v.RememberSowing(strip,"radish",0).Ok,"Freie Reihe vormerken");var plan=v.Diary.Sowing!;  // ↳ Der Plan selbst erteilt keinen Auftrag.
+        Check(v.SowingOutlet(plan)!=null&&v.SowPoints(next,"carrot",[new(-45,0)]).Ok,"Nachbarpunkt nach dem Plan");  // ↳ Die Möhre verkürzt den Abstand auf dreizehn Zentimeter.
+        Check(v.ReviewSowing().Demand==null&&v.SowingOutlet(plan)==null,"Vorgemerkter Punkt sperrt die Vorausschau");Work(v);  // ↳ Auch die noch nicht ausgeführte Saat zählt.
+        v.F.Find(next)!.Soil.SetMoisture(75);v=ValleyStore.Decode(ValleyStore.Encode(v));  // ↳ Ohne vorrangige Wasseraufgabe beide Hilfestufen nach Laden prüfen.
+        var before=ValleyStore.Encode(v);var review=v.ReviewSowing();  // ↳ Kein Auftrag darf einen unbrauchbaren Entwurf verbrauchen.
+        var daily=ValleyStore.Decode(before);daily.F.Stats["sold"]=Valley.SeasonedSales;  // ↳ Nur die zweite Kopie ist ein laufender Hof.
+        foreach(var hint in new[]{v.NextStep("radish",0,strip),daily.NextStep()})  // ↳ Festes Ziel und allgemeine Empfehlung teilen die Abstandsregel.
+            Check(hint.Waiting&&hint.Site==0&&hint.Detail.Contains("14 cm"),"Kein Zielpfeil zur gesperrten Reihe · "+hint.Title+" · "+hint.Detail);  // ↳ Ein Einkauf würde den Platzmangel nicht beheben.
+        Check(review.Demand==null&&review.Block.Contains("14 cm")&&v.SowingOutlet(plan)==null&&v.PlanOpenSeed("radish",0).OpenBeds==0,"Kein Einkauf oder Erlös für die gesperrte Reihe");  // ↳ Die Ursache bleibt sichtbar.
+        Check(!v.RememberSowing(strip,"radish",0).Ok&&!v.FinishSeedDraft(plan,true).Ok&&v.CheckSowPoints(strip,"radish",[new(0,100)]).Ok&&  // ↳ Ein gezielter Punkt abseits der Möhre bleibt möglich.
+            before.SequenceEqual(ValleyStore.Encode(v)),"Abstandssperre ohne Buchung oder Planverlust");  // ↳ Alle Vorschauen und Ablehnungen bleiben folgenlos.
+        Check(v.SetPlace(next,0,new(-44,0)).Ok&&v.ReviewSowing().Block==""&&v.SowingOutlet(plan)!=null&&  // ↳ Ein Zentimeter mehr genügt für die ursprüngliche Reihe.
+            v.NextStep("radish",0,strip).Site==strip&&v.FinishSeedDraft(plan,true).Ok,"Freigabe am Mindestabstand");  // ↳ Nur die ausdrückliche Bestätigung vergibt den Auftrag.
+        Work(v);Check(v.F.Find(strip)!.Crop=="radish"&&v.F.Seeds["radish"]==0&&v.Diary.Sowing==null,"Gemerkte Reihe einmal ausgeführt");  // ↳ Erst die Arbeit verbraucht die Saat.
+        Console.WriteLine("OK REIHENHINWEIS · Nachbarpunkt, Laden, gesperrte Reihe ohne Absatz, freier Einzelpunkt und Freigabe bei 14 cm");  // ↳ Belegt die gemeinsame Prüfung von Tageshilfe und Plan.
+    }  // ↳ Ende der Gegenprobe für gemerkte Reihen.
     static void FarmGoal(){  // ↳ Prüft die freiwillige Zielwahl unabhängig vom heutigen Angebot am Hof.
         var v=Valley.Create(263);  // ↳ Ohne angebautes Beet fehlen die Voraussetzungen für einen Sortenvergleich.
         v.StudyCourse("first");  // ↳ Ein laufender Lernweg darf beim Zielwechsel keinen Fortschritt verlieren.
@@ -93,6 +116,7 @@ static class GuideTests  // ↳ Definiert die Klasse GuideTests
     }  // ↳ Ende der Prüfung der Hofvorhaben.
     public static void Run(){  // ↳ Ruft alle Prüfungen der Spielhilfe auf.
         FarmGoal();  // ↳ Prüft die Vorhaben in der Qualitätsprobe und im vollständigen Kernlauf.
+        RowHints();  // ↳ Prüft Änderungen neben einer gemerkten Reihe getrennt von der Mengenmatrix.
         SeedHints();  // ↳ Prüft die Saatempfehlungen vor der bestehenden Entdeckungsprobe.
         var v=Valley.Create(263);  // ↳ Initialisiert v mit Valley.Create(263)
         var saved=ValleyStore.Encode(v);  // ↳ Initialisiert saved mit ValleyStore.Encode(v)

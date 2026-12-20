@@ -109,8 +109,9 @@ public sealed partial class Game  // ↳ Definiert die Klasse Game
         void Step(string label,decimal factor){  // ↳ Definiert die lokale Funktion Step
             if(factor==1)return;  // ↳ Beendet den Aufruf, falls factor==1
             p*=factor;  // ↳ Multipliziert p mit factor
-            int percent=(int)Math.Round((factor-1)*100,MidpointRounding.AwayFromZero);  // ↳ Initialisiert percent mit (int)Math.Round((factor-1)*100…
-            steps.Add(($"{label} {(percent>=0?"+":"−")}{Math.Abs(percent)} %",p));  // ↳ Ergänzt ($"{label} {(percent>=0?"+":"−"… in steps
+            decimal percent=Math.Abs((factor-1)*100);  // ↳ Ganze Prozente würden aus 3,2 % Mengenabschlag nur 3 % machen.
+            string change=percent<.01m?(factor>1?"Anstieg unter 0,01":"Rückgang unter 0,01"):(factor>1?"+":"−")+Euro.Round(percent).ToString("0.##",System.Globalization.CultureInfo.GetCultureInfo("de-DE"));  // ↳ Auch kleine Preisänderungen nicht als null Prozent ausweisen.
+            steps.Add(($"{label} {change} %",p));  // ↳ Die Rechnung selbst verwendet unverändert den vollständigen Faktor.
         }  // ↳ Ende von Step
         if(S.Options.Market){  // ↳ Führt den Zweig aus, wenn S.Options.Market
             Step("Nachfrage am Markt",Decimals.From(m.Interest));  // ↳ Ruft Step auf

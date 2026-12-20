@@ -359,14 +359,14 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         int home=Home.Id;  // ↳ Die gewöhnliche Kaufanfrage wird dagegen am Markt erfüllt.
         DeliveryEntry? receipt=null;  // ↳ Der Abholabend muss eindeutig belegt sein.
         foreach(var entry in flow.Receipts){  // ↳ Das Warenbuch behält höchstens 64 Einträge.
-            if(entry.Day!=slip.Day||entry.Place!=home||entry.Purpose!="Anfrage"||entry.Staff!=0)continue;  // ↳ Grenzt die Abholung wie bei der Buchung am Haus ein.
-            if(receipt!=null)return true;  // ↳ Unter mehreren Hausbelegen wird keine Zuordnung geraten.
-            receipt=entry;  // ↳ Merkt den einzigen passenden Beleg dieses Abends.
+            if(entry.Day!=slip.Day||entry.Place!=home||entry.Purpose!="Anfrage")continue;  // ↳ Nur der Hausvertrag wird an diesem Ort als Anfrage gebucht.
+            if(receipt!=null)return false;  // ↳ Der einzige laufende Vertrag erlaubt am selben Abend keine zweite Abholung.
+            receipt=entry;  // ↳ Erst nach der Zuordnung die belegten Eigenschaften prüfen.
         }  // ↳ Ende der Belegsuche.
-        if(receipt==null||receipt.Buyer!=Courier(new(){Buyer=d.Buyer}).Id||  // ↳ Verdrängte Belege und andere Abnehmer liefern keinen Gegenbeweis.
-            receipt.Goods.Any(g=>g.K!=d.K||g.Q<d.Grade))return true;  // ↳ Jede enthaltene Charge muss zum Vertrag passen.
+        if(receipt==null)return true;  // ↳ Ältere oder bereits aus dem Warenbuch verdrängte Einzelbelege bleiben entbehrlich.
+        if(receipt.Staff!=0||receipt.Buyer!=Courier(new(){Buyer=d.Buyer}).Id||  // ↳ Die Abholung ist keine Fahrt der Aushilfe und gehört zum vereinbarten Betrieb.
+            receipt.Goods.Any(g=>g.K!=d.K||g.Q<d.Grade))return false;  // ↳ Jede abgeholte Charge muss die vereinbarte Ware und Mindestgüte erfüllen.
         int units=receipt.Goods.Sum(g=>g.N);  // ↳ Zählt die tatsächlich übernommenen Stücke über alle zulässigen Güten.
-        if(units>d.Units||units<d.Units&&!d.AllowPartial)return true;  // ↳ Fremde Mengen sind keinem zulässigen Abruf dieses Vertrags zuzuordnen.
         return slip.Units==units&&slip.Paid==receipt.Value&&receipt.Value==d.Rate!.Unit*units;  // ↳ Zum eindeutigen Warenbeleg müssen Menge, Zahlung und gebundener Stückpreis stimmen.
     }  // ↳ Ende des ergänzenden Abgleichs mit dem Warenbuch.
 
