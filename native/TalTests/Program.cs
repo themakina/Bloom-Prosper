@@ -84,6 +84,7 @@ if(args.Contains("--wetterstation")){StationTests.Run();return;}  // ↳ Prüft 
 if(args.Contains("--saattiefe")){SeedSoilTests.Run();return;}  // ↳ Prüft nur Keimwerte, Bodenwelle, Messung, Saatplan und Kälte nach der Aussaat (BP-103.15).
 if(args.Contains("--regenschatten")){RainShadowTests.Run();return;}  // ↳ Prüft nur Dachformen, Regenschatten an Beeten und die zwei Regenmesser (BP-103.14).
 if(args.Contains("--schlauchwagen")){HoseTests.Run();return;}  // ↳ Prüft nur Schlauchweg, Kauf, Füllen am Beet, Planung, Frost und Speicherstand des Schlauchwagens (BP-042.09).
+if(args.Contains("--bentonit")){BentoniteTests.Run();return;}  // ↳ Prüft nur Bentonit auf sandigen Teilflächen: Sperren, Gabe, Verdunstung, Feuchte und Speicherstand (BP-040.07).
 if(args.Contains("--start")){StartTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--start")
 if(args.Contains("--handgriffe")){WorldActionTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--handgriffe")
 if(args.Contains("--sound")){SoundTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--sound")
@@ -130,6 +131,7 @@ StationTests.Run();  // ↳ Prüft Talprognose und Wetterstation nach den Wetter
 SeedSoilTests.Run();  // ↳ Prüft die Bodentemperatur in Saattiefe nach der Wetterstation, beide lesen dasselbe Hofklima.
 RainShadowTests.Run();  // ↳ Prüft den Regenschatten nach der Bodentemperatur, beide verteilen Wetter des Hofklimas auf Beete.
 HoseTests.Run();  // ↳ Prüft den Schlauchwagen nach dem Regenschatten, beide betreffen das Wasser an den Beeten.
+BentoniteTests.Run();  // ↳ Prüft Bentonit im Sand nach dem Schlauchwagen, beide betreffen das Wasser im Beet.
 GardenTrials.Run();  // ↳ Ruft GardenTrials.Run auf
 ContinuityTests.Run();  // ↳ Ruft ContinuityTests.Run auf
 WayTests.Run();  // ↳ Ruft WayTests.Run auf
