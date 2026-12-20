@@ -16,6 +16,22 @@ bash native/Tools/einzelnachweis.sh . Wurmkiste-Linux.txt 'Sieb über der Schubk
 
 Die Proben prüfen Mengen, Buchungen, Spielstand und Bedienwege unter Linux. Eine Woche mit Sieb, Karre und Wurmkiste unter Windows und die persönliche Spielabnahme bleiben offen.
 
+## Warum-Fragen zum Betrieb
+
+[Spielcode 3287bd96b23f](https://github.com/themakina/Bloom-Prosper/commit/3287bd96b23fc44c24856f85537fd751076e54bc38bbd02d08f08d147f73a7da) · [Prüfstand d163601a019f](https://github.com/themakina/Bloom-Prosper/commit/d163601a019f1a3c75d43bb6858df7d2bfbd13b5778599a65f01317c21a9f42e) · [Vollständiger Prüflauf unter Linux](Tests31/Warumfragen-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Warumfragen-Linux.txt 'Warum-Fragen zum Betrieb unter Hofbuch → Übersicht → Ursachen → Betrieb: acht Fragen zu Ergebnis, Warenwert, Kundschaft, Personal, Bewässerung, Liefervertrag, Lager und Kühlstrom, jede Summe auf den Cent wie die Rechnung des Kerns, Sprünge mit Rückweg, Spielstand unverändert (BP-091.08). Offen: KI-Entscheidungen, Windows, persönliche Abnahme.'
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --ursachen
+BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-ursachen
+```
+
+**Im Kern.** Die [Kernprobe](../../native/TalTests/QuestionTests.cs) stellt auf zehn Höfen alle acht Fragen für 7 und 28 Tage und für jede Auswahl. Jede Antwort muss auf den Cent aufgehen und dem Wert der Rechnung ihres Bereichs gleichen: Ergebnis des Hofbuchs, Marktpreis, Ausgaben der Haushalte im Haushaltsbuch, freie Aufträge, Wasserbilanz, Vertragssaldo, freie Plätze und Kühlstrom. Ein Hof verkauft 30 Tage lang täglich, sodass das Ergebnis gegen den Zeitraum davor steigt und sinkt. Ein Haushalt wird nach acht Kauftagen mit Premiumware Stammkunde, nach elf Tagen ohne Einkauf ruht seine Stufe, die Kundschaft meldet den Rückgang gegen die Woche davor, und eine abgesagte Übergabe erscheint mit 2 Vertrauen Abzug. Tomke steht ohne Zuständigkeit, bei zurückgehaltenem Gießen und ohne Selbstständigkeit still und arbeitet danach. Kühlzellen zeigen Grundlast, Last je Stück, Kühlstufe und Solardach, dazu den Stillstand bei leerer Kasse und zu kleinem Limit. Der Liefervertrag steht ohne Ware, mit Ware für den ersten Abend und vollständig gedeckt da. Vor und nach den Fragen ist der gespeicherte Spielstand byteweise gleich, nach dem Laden sind die Antworten gleich.
+
+**Im Spiel.** Die [Clientprobe](../../native/Tal/QuestionChecks.cs) öffnet Hofbuch → Übersicht → Ursachen → Betrieb, wählt jede Frage und vergleicht sie mit dem Kern. Sie wechselt auf 28 Tage, springt ins Ergebnis, zur zweiten Ware im Handel, ins Haushaltsbuch des Haushalts in der zweiten Zeile der Kundschaft, in die Vorräte und in die Kühltechnik und kehrt jeweils mit „Zurück zur Frage“ zu Frage, Ware, Zeitraum und Zeile zurück. Tomke ohne Zuständigkeit führt zu ihrer Zuständigkeit im Team, die Zeile zum trockenen Beet, die Bewässerung zur Gießkanne und die Kundschaft zum Wohnhaus. Beim nächsten Öffnen bleibt die Frage gemerkt. Fragen und Sprünge ändern den Spielstand nicht. Alle Bedienflächen liegen ohne Überlagerung im Bild.
+
+Persönliche Abnahme und die Prüfung unter Windows fehlen.
+
 ## Hofübergabe mit Bilanz und Chronik
 
 [Spielcode 7c0f1bf41dc2](https://github.com/themakina/Bloom-Prosper/commit/7c0f1bf41dc2ea1c85dd297c9a58b5fb28d7ef842046dd13231396265e25afc7) · [Prüfstand ef3900a82f0f](https://github.com/themakina/Bloom-Prosper/commit/ef3900a82f0f0e96bd89aad44fde59b248518f84e0e2e4a993ea2b721610647c) · [Vollständiger Prüflauf unter Linux](Tests31/Hofuebergabe-Linux.txt)
