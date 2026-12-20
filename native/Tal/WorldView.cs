@@ -622,8 +622,6 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
             bool loaded=pose is "carry" or "load" or "sell" or "deliver" or "holding";  // ↳ Initialisiert loaded mit pose is "carry" or "load" or "sell" or…
             bool pushing=mine&&v.HasBarrow&&v.WheelHolder==null&&(loaded||gathering);  // ↳ Initialisiert pushing mit mine&&v.HasBarrow&&v.WheelHolder==null&&…
             person.gatherAtBed=gathering&&pose=="harvest";  // ↳ Setzt person.gatherAtBed auf gathering&&pose=="harvest"
-            windMap.Touch(person.Position,.83f);  // ↳ Ruft windMap.Touch auf
-            if(pushing)windMap.Touch(person.Position+person.Basis.Z*.86f,1);  // ↳ Ruft windMap.Touch auf, falls pushing
             person.Barrow(pushing,v.Map);  // ↳ Ruft person.Barrow auf
             if(a.Shopping is {} purchase)  // ↳ Ruft person.Cargo auf, falls a.Shopping is {} purchase
                 person.Cargo(purchase.K,purchase.Units,purchase.Units>6);  // ↳ Ruft person.Cargo auf
@@ -651,6 +649,7 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
             if(carryCan)pose=pose=="walk"?"carry_can":"hold_can";  // ↳ Setzt pose auf je nach pose=="walk" entweder "carry_can" oder "hold_can", falls carryCan
             person.WaterMotion(v,job,carryCan);  // ↳ Ruft person.WaterMotion auf
             person.Pose(clock,(float)a.Metres,pose,d>0?(float)(digging?a.Work/d%1:a.Work/d):0,gathering?v.F.Find(job!.Id)?.Crop??"":job?.K??"");  // ↳ Ruft person.Pose auf
+            person.PressGrass(windMap);  // ↳ Erst nach Ausweichdrehung, Beladung und Absenken den Reifenkontakt setzen
             if(mine&&!paused&&dt>0)  // ↳ Ruft person.LeaveTracks auf, falls mine&&!paused&&dt>0
                 person.LeaveTracks(windMap,clock,v.S.Water.OpenGround>35||v.SnowCover>.13f);  // ↳ Ruft person.LeaveTracks auf
             if(mine&&pouring==null)ShowPour(person,a.Action=="water"&&job is {Tool:"water"}?job.Id:0);  // ↳ Ruft ShowPour auf, falls mine&&pouring==null

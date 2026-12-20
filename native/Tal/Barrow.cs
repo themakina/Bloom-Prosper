@@ -150,6 +150,13 @@ public partial class Person  // ↳ Definiert die Klasse Person
         }  // ↳ Ende von Bedingung map!=null
     }  // ↳ Ende von Barrow
 
+    internal void PressGrass(WindField field){  // ↳ Die gemeinsame Karte für Arbeitskräfte und Hofperson beschreiben
+        field.Touch(Position,.83f);  // ↳ Die Spur unter der laufenden Person beibehalten
+        if(!barrow||cart is not {Visible:true})return;  // ↳ Ein getragener Korb hinterlässt keine Radspur
+        var centre=Transform*(cart.Transform*tyre.Position);  // ↳ Die gezeichnete Achse nach Lenkung und Höhenanpassung verwenden
+        float load=Math.Clamp(loadedUnits/(float)Valley.BarrowLimit,0,1);  // ↳ Die Wirkung der Ladung an den belegten Plätzen bemessen
+        field.Touch(centre-Up*Radius,.64f+.36f*load);  // ↳ Schon der leere Reifen drückt Halme, volle Ladung bis zum Kartenmaximum
+    }  // ↳ Das Kontaktfeld übernimmt Rückstellung und Pause
     void Push(float walkMetres,float setDown)  // ↳ Definiert die Aktion Push
     {  // ↳ Beginn von Push
         // Pivot the load around the axle. Rotation follows actual travel, including pauses.

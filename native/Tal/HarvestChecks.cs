@@ -3,6 +3,39 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
 public partial class Main  // ↳ Definiert die Klasse Main
 {  // ↳ Beginn von Main
+    void WheelChecks(){  // ↳ Die Reifenspur direkt unter dem sichtbaren Rad ablesen
+        var actor=new Person();World.AddChild(actor);actor.Build(false,0);actor.QueueFree();  // ↳ Eigenes Lastmodell ohne Auftrag oder Buchung verwenden
+        var field=new WindField();float clock=0;  // ↳ Ein isoliertes Kontaktfeld mit demselben Erholungsverlauf verwenden
+        void Step(){field.Begin(V,clock+=.12f);actor.PressGrass(field);field.End();}  // ↳ Den gezeichneten Kontakt im selben Schritt hochladen
+        int trials=0;  // ↳ Jede Richtung mit leerer und beladener Karre vergleichen
+        for(int turn=0;turn<8;turn++){  // ↳ Rechtwinklige und diagonale Wege abdecken
+            var at=new Cell(-16+4*turn,8);var target=new Vector3(at.X+.5f,0,at.Z+.5f);  // ↳ Die Radmitte gezielt über einem Abtastpunkt platzieren
+            actor.Rotation=new(0,turn*Mathf.Pi/4,0);actor.Position=target-actor.Basis.Z*1.25f;  // ↳ Den Sollabstand unabhängig vom Spurcode vorgeben
+            int prior=0;  // ↳ Ein stärker beladenes Rad soll die Halme weiter niederdrücken
+            foreach(int units in new[]{0,Valley.BarrowLimit/2,Valley.BarrowLimit}){  // ↳ Leerfahrt, halbe und volle Belegung
+                actor.Barrow(true);actor.Cargo("radish",units,true);actor.Pose(1,1,"carry",0);  // ↳ Rad und Korb in die tatsächliche Fahrhaltung bringen
+                var axle=actor.GetNode<Node3D>("Schubkarre/Rad").GlobalPosition;  // ↳ Die wirkliche Lage aus dem Szenenbaum ablesen
+                Must((axle-Vector3.Up*.182f).DistanceTo(target)<.001f,"Rad am Boden");  // ↳ Kein pauschaler Vorlauf am Griff
+                Step();  // ↳ Dieselbe Spur wie für Eigentümer und Personal erzeugen
+                int value=field.ContactAt(at);Must(value>prior&&value==(int)(255*(.64f+.36f*units/Valley.BarrowLimit)),"Reifendruck "+units+" · "+value);  // ↳ Auch eine kleine örtliche Abweichung erkennen
+                prior=value;trials++;  // ↳ Nur erfolgreiche Messungen zählen
+            }  // ↳ Nach der Vollfahrt bleibt eine kurzlebige Druckspur
+            field.Begin(V,clock);field.End();Must(field.ContactAt(at)==prior,"Druck bleibt in Pause");  // ↳ Keine Erholung ohne Zeitfortschritt
+            actor.Barrow(false);actor.Pose(2,1,"walk",0);  // ↳ Dieselbe Stelle jetzt ohne Rad beobachten
+            for(int i=0;i<26;i++)Step();  // ↳ Die Spur der Person darf die frühere Radmitte nicht niederhalten
+            Must(field.ContactAt(at)==0,"Halme richten sich nach der Karre auf");  // ↳ Kein bleibender Schaden in der Simulation
+        }  // ↳ Abschließend an einer Tür die Lenkung erzwingen
+        var door=V.Home.Door;actor.Position=new(door.X+.5f,0,door.Z+.5f);  // ↳ Vom Zugang aus zunächst auf die Hauswand zeigen
+        var ahead=WorldView.Locate(V.Home)-actor.Position;actor.Rotation=new(0,Mathf.Atan2(ahead.X,ahead.Z),0);  // ↳ Der gerade Weg ist blockiert
+        var straight=actor.Basis.Z;actor.Barrow(true,V.Map);actor.Cargo("radish",Valley.BarrowLimit,true);actor.Pose(3,2,"carry",0);  // ↳ Der Rahmen muss der Wand ausweichen
+        Must(straight.Dot(actor.Basis.Z)<.95f,"Karre weicht am Haus aus");  // ↳ Einen tatsächlich gedrehten Fall verlangen
+        var wheel=actor.GetNode<Node3D>("Schubkarre/Rad").GlobalPosition;  // ↳ Den Treffeindruck auf Basis des gezeichneten Rads berechnen
+        var cell=new Cell(Mathf.FloorToInt(wheel.X),Mathf.FloorToInt(wheel.Z));  // ↳ Den nächsten Abtastpunkt an der Tür betrachten
+        Step();  // ↳ Den höchsten örtlichen Wert übernehmen
+        float dx=wheel.X-cell.X-.5f,dz=wheel.Z-cell.Z-.5f;  // ↳ Versatz zwischen Rad und Wiesenmitte
+        Must(Math.Abs(field.ContactAt(cell)-255*(1-Mathf.SmoothStep(.03f,1.27f,dx*dx+dz*dz)))<1.1f,"Spur folgt dem gelenkten Rad");  // ↳ Nur die Rundung im Druckfeld zulassen
+        GD.Print($"OK RADSPUR · {trials} Radlagen, acht Richtungen, leer bis voll, Pause, Aufrichten und Ausweichdrehung am Haus");  // ↳ Den Kontakt getrennt von den Erntemengen belegen
+    }  // ↳ Kein Einfluss auf Vorrat oder Kulturzustand
     IEnumerable<int> HarvestChecks(){  // ↳ Definiert HarvestChecks mit Rückgabetyp IEnumerable<int>
         if(!Testing)throw new InvalidOperationException("Nur im isolierten Testhof.");  // ↳ Lehnt die Eingabe mit InvalidOperationException ab, falls !Testing
         phase="Ernteplanung";  // ↳ Setzt phase auf "Ernteplanung"
@@ -102,6 +135,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(V.Player.Jobs.Count==4,"nur vier Beete");  // ↳ Prüft „nur vier Beete“
         Drain();yield return 0;  // ↳ Ruft Drain auf
         Must(V.Stock==V.Capacity&&V.F.Tiles.Count(t=>t.Ready)==4,"Ernte erhalten");  // ↳ Prüft „Ernte erhalten“
+        WheelChecks();  // ↳ Den sichtbaren Reifen auch in der Vollprobe prüfen
         GD.Print("OK LAGERAUSWAHL · Platzwarnung, vier Beete bestätigt, vier reif geblieben");  // ↳ Gibt "OK LAGERAUSWAHL · Platzwarnung,… aus
     }  // ↳ Ende von HarvestChecks
 }  // ↳ Ende von Main
