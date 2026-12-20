@@ -1234,3 +1234,5 @@ frostpolice3d94|Tal/FinanceWindow.cs|Tal/EnterpriseChecks.cs|Frostversicherungsw
 frostpolice94|TalCore/CropCover.cs|TalTests/EnterpriseTests.cs|Frostversicherung|OK FROSTPOLICE ·|FrostCover
 spuelwasser94|TalCore/KitchenPlan.cs|TalTests/FillingTests.cs|Spuelwasser|OK SPÜLWASSER ·|Funnel
 topfreste94|Tal/FillingWindow.cs|Tal/FillingChecks.cs|Topfrestseiten|OK TOPFRESTE ·|FillingChecks
+glaslueftung31|TalCore/GlassVents.cs|TalTests/GlassTests.cs|Glaslueftungkern|OK GEWÄCHSHAUS ·|Run
+glaslueftungspiel31|Tal/Conservatory.cs|Tal/GlassChecks.cs|Glaslueftungspiel|OK GEWÄCHSHAUS IM SPIEL ·|GlassChecks

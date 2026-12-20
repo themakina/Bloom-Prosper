@@ -232,7 +232,7 @@ public partial class WorldView  // ↳ Definiert die Klasse WorldView
             foreach(var child in model.GetChildren()){  // ↳ Verarbeitet jedes child aus model.GetChildren()
                 if(child is Label3D sign)signs.Add(sign);  // ↳ Ergänzt sign in signs, falls child is Label3D sign
                 // Only structural parts. Plants and their soil keep their own shaders.
-                if(child is MeshInstance3D part&&part.Name.ToString() is "Schiebetür" or "Dachflügel" or "Unterarm" or "Oberarm")  // ↳ Ruft Register mit part auf, falls child is MeshInstance3D part&&part.Name…
+                if(child is MeshInstance3D part&&part.Name.ToString() is "Schiebetür" or "Dachflügel" or "Unterarm" or "Oberarm" or "Schattiergewebe" or "Gewebekassette")  // ↳ Auch Gewebe und Kassette weichen aus der Blicklinie.
                     Register(part);  // ↳ Ruft Register mit part auf
             }  // ↳ Ende von Schleife über model.GetChildren()
         }  // ↳ Ende von Cover

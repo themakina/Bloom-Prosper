@@ -623,7 +623,19 @@ So kommst du gut durch die Hitze:
 - **Schatten nutzen.** Hohe Nachbarn und Bäume kühlen ein Beet um bis zu 2 Grad. Kulturen mit kühlem Anspruch wie Kopfsalat und Spinat stehen im Sommer am besten dort.
 - **Feuchte Lagen wählen.** Senken und die Nähe zum Teich trocknen langsamer aus. Bei Regen staut ein Beet in einer Senke dafür eine Stufe früher Wasser. Mehr dazu unter [Wo trocknet der Boden zuerst?](#wo-trocknet-der-boden-zuerst)
 - **Kühlung einplanen.** An heißen Tagen braucht jede Kühlzelle je Grad über 25 °C 5 % mehr Strom, bei 30 °C ein Viertel mehr. Der Kühlraum nennt den Zuschlag. Ein Solardach deckt an sonnigen Tagen einen Teil, ein zu knappes Tageslimit stoppt die Kühlung in der Nacht.
-- **Gewächshaus im Blick behalten.** Unter Glas ist es mehrere Grad wärmer als draußen. Das Feld **Hitzelast der Kulturen** nennt die Beete unter Glas eigens.
+- **Gewächshaus im Blick behalten.** Unter Glas ist es mehrere Grad wärmer als draußen. Das Feld **Hitzelast der Kulturen** nennt die Beete unter Glas eigens. Ein offenes Dachfenster und ein Schattiergewebe halten das Haus kühler, siehe [Das Gewächshaus lüften und beschatten](#das-gewächshaus-lüften-und-beschatten).
+
+### Das Gewächshaus lüften und beschatten
+
+> **In Entwicklung auf main** · Klicke mit der rechten Maustaste auf dein Gewächshaus. Nach den Beetarbeiten stehen dort die Handgriffe für Dachfenster und Schattierung. Jede Zeile nennt vorher ihre Wirkung, meist die Wärme heute am Nachmittag unter Glas. Die Figur geht zur Tür und stellt um. Öffnen, Schließen und Ausziehen kosten nichts.
+>
+> **Dachfenster öffnen** stellt den Flügel im Dach ganz auf. Am Nachmittag bleibt es dann einige Grad kühler, und die Luft unter Glas wird trockener. **Dachfenster schließen** hält die Wärme wieder im Haus. Bleibt das Fenster über den Abend offen, kommt die Nachtkälte herein. In einer Frostnacht leiden empfindliche Kulturen wie Basilikum dann auch unter Glas. Schließe das Fenster deshalb vor kalten Nächten.
+>
+> **Fensteröffner einbauen · 46,00 €** rüstet einen Öffner mit Wachszylinder nach, der ohne Strom arbeitet. Ab etwa 17 °C im Haus öffnet er den Flügel, bei 26 °C steht der Flügel ganz offen. Kühlt es ab, schließt er langsamer, als er geöffnet hat. Vor dem Kauf nennt die Zeile die Wärme heute am Nachmittag ohne und mit Öffner und an wie vielen erfassten Tagen die Kultur im Haus unter Hitze litt. Mit eingebautem Öffner hält **Dachfenster verriegeln** den Flügel zu, etwa vor einer kalten Nacht. **Fensteröffner entriegeln** lässt ihn wieder arbeiten.
+>
+> **Schattiergewebe anbringen · 24,00 €** hängt eine eingezogene Bahn in einer Kassette unter das Dach. **Schattierung halb ausziehen** überspannt die hintere Hälfte der Reihen, **Schattierung ganz ausziehen** alle Reihen. Überspannte Reihen erhalten nur halb so viel Licht, und das ganze Haus bleibt etwas kühler. Die übrigen Reihen behalten das volle Licht. **Schattierung einziehen** gibt allen Reihen das Licht zurück.
+>
+> Öffner und Gewebe kaufst du einzeln. Beide stehen danach unter **Anlagen** in der [Betriebsrechnung](#was-verdient-der-hof). Stellung und Bahn bleiben beim Speichern und Laden erhalten.
 
 ## Was tun bei Starkregen und Hagel?
 
