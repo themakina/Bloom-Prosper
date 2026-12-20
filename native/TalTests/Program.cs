@@ -5,6 +5,10 @@ if(args is ["--freibau"]){PlacementTests.Run();return;}  // ↳ Startet den gezi
 if(args is ["--gartenform"]){ShapeTests.FreeBeds();HabitatTests.CutTests();return;}  // ↳ Führt den Zweig aus, wenn args is ["--gartenform"]
 if(args.Contains("--regen")){GardenAdviceTests.Run().GetAwaiter().GetResult();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--regen")
 if(args is ["--summer-garden",var sourceGarden,var targetGarden]){ShowGarden.Extend(sourceGarden,targetGarden);return;}  // ↳ Führt den Zweig aus, wenn args is ["--summer-garden",var…
+if(args is ["--local-model",var bidModel,var bidPort,"--mitgebot"]){  // ↳ Unabhängig von der langen Messreihe genau ein Erstgebot prüfen.
+    ReasoningTests.BidRoute(new(true,int.Parse(bidPort),bidModel,Seconds:60)).GetAwaiter().GetResult();  // ↳ Nur der ausdrücklich angegebene lokale Dienst darf antworten.
+    Console.WriteLine("OK LOKALES MITGEBOT · ein Modellgebot, klassischer Vergleich, Übergabe und Zahlung nach Laden");return;  // ↳ Keine Namen, Beträge oder Modelltexte protokollieren.
+}  // ↳ Übrige Messwege unverändert lassen.
 if(args is ["--local-model",var modelName,var port]){ReasoningTests.External(modelName,int.Parse(port)).GetAwaiter().GetResult();return;}  // ↳ Führt den Zweig aus, wenn args is ["--local-model",var modelName…
 if(args is ["--real-model",var realName,var realPort,..var realRest]){RealModelTests.Run(realName,int.Parse(realPort),realRest.Length>0?int.Parse(realRest[0]):3,realRest is [_,"kurz"]).GetAwaiter().GetResult();return;}  // ↳ Führt den Zweig aus, wenn args is ["--real-model",var realName,var…
 if(args is ["--geraeteprobe"]){DeviceBenchmarkTests.Run().GetAwaiter().GetResult();return;}  // ↳ Prüft die Geräteempfehlung getrennt vom Volltest.

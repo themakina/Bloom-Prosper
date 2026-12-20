@@ -164,6 +164,27 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Hit("Andere Gebote");yield return 0;controls+=Ui.AuditPremium();  // ↳ Alle sichtbaren Alternativen über die Bedienung prüfen.
         var competitor=Ui.OtherOffers!.First();  // ↳ Echte erreichbare Alternative aus der gezeichneten Reihenfolge.
         Must(competitor.Actor!=who&&competitor.Bid.Total>.01m&&!Ui.HasAction("Lieferung zusagen"),"Eigene Erstgebote ohne Entwurf");  // ↳ Das Feld hat noch keinen Einfluss.
+        for(int visit=0;visit<2;visit++){  // ↳ Erst abbrechen und dann den zweiten Haushalt wählen.
+            Hit("Mitbieten "+competitor.Actor);yield return 0;controls+=Ui.AuditPremium();  // ↳ Bedienung bei größerer Schrift prüfen.
+            var amount=Ui.Widget<LineEdit>("pair.price");  // ↳ Eigenes Feld ohne Übernahme der ungesendeten Eingabe.
+            Must(amount.Text==""&&!Ui.HasAction("Beide fragen"),"Leerer Wunschpreis beim Mitbieten");  // ↳ Kein heimlicher Preisversand.
+            foreach(string value in new[]{"3,555","199"}){  // ↳ Ungültiger Bruchteil vor dem gültigen Preis.
+                amount.Text=value;amount.EmitSignal(LineEdit.SignalName.TextChanged,value);yield return 0;  // ↳ Echte Änderung im Eingabefeld.
+                Must(Ui.HasAction("Beide fragen")==(value=="199"),"Preis beim Mitbieten");  // ↳ Keine eigenmächtige Rundung.
+            }  // ↳ Nur eine bestätigte Eingabe senden.
+            Hit("Beide fragen");yield return 0;controls+=Ui.AuditPremium();  // ↳ Zwei unabhängig berechnete Antworten.
+            var pair=Ui.BidPair!;  // ↳ Genau die sichtbaren Beträge weiterprüfen.
+            Must(pair.Current.Request.Actor==who&&pair.Rival.Request.Actor==competitor.Actor&&pair.Rival.Request.Previous==competitor.Bid.Unit&&  // ↳ Bisheriger Preis des zweiten Käufers.
+                !Ui.HasAction("Lieferung zusagen")&&unchanged.SequenceEqual(ValleyStore.Encode(V)),"Zwei unverbindliche Gebote");  // ↳ Keine Ware gebunden.
+            if(visit==0){Hit("Vergleich schließen");yield return 0;Must(Ui.BidPair==null&&Ui.OtherOffers!=null,"Vergleich abgebrochen");continue;}  // ↳ Erneut aus den Erstgeboten wählen.
+            Hit("Gespräch wählen "+competitor.Actor);yield return 0;Hit("Preis erklären");yield return 0;  // ↳ Gewählten Betrag im normalen Gespräch nachrechnen.
+            Must(Ui.TalkPriceView.Sum(p=>p.Amount)==pair.Rival.Price.Total&&Ui.ProposedDifference==pair.Rival.Price.Total-competitor.Bid.Total&&  // ↳ Nur der eigene Vorpreis.
+                unchanged.SequenceEqual(ValleyStore.Encode(V)),"Gewähltes Mitgebot ohne Buchung");  // ↳ Auch die Auswahl bleibt unverbindlich.
+            Hit("Zurück zu den Geboten");yield return 0;Hit("Verhandeln "+who);yield return 0;  // ↳ Ursprünglichen Einzelvergleich neu beginnen.
+            field=Ui.Widget<LineEdit>("talk.price");field.Text="0,01";field.EmitSignal(LineEdit.SignalName.TextChanged,field.Text);yield return 0;  // ↳ Individueller Entwurf.
+            Hit("Andere Gebote");yield return 0;  // ↳ Den vorhandenen Wechselweg weiterhin prüfen.
+        }  // ↳ Die Eingabe bleibt von der direkten Zusage getrennt.
+        GD.Print("OK MITGEBOT 3D · Centprüfung, Abbruch, zwei Haushalte, Auswahl und Preisnachweis ohne Lieferung");  // ↳ Keine persönlichen Daten ausgeben.
         Hit("Zum Gespräch");yield return 0;Must(Ui.Widget<LineEdit>("talk.price").Text=="0,01","Entwurf beim Vergleich erhalten");  // ↳ Auch ein Abbruch der Auswahl ist möglich.
         Hit("Andere Gebote");yield return 0;Hit("Haushalt wechseln "+competitor.Actor);yield return 0;yield return 0;  // ↳ Die gewünschte Gegenpartei ausdrücklich öffnen.
         Must(Ui.OtherOffers==null&&Ui.Widget<LineEdit>("talk.price").Text!="0,01","Sichtbarer Wechsel ohne fremden Preisentwurf");  // ↳ Die übermittelte Vorgabe bleibt maßgeblich.

@@ -85,7 +85,7 @@ public sealed partial class BloomHub  // ↳ Definiert die Klasse BloomHub
             return Result.No("Keine Modellfreigabe für dieses Angebot.");  // ↳ Liefert Result.No("Keine Modellfreigabe für dieses…
         // Only a proposal that the model may replace counts as the model's decision.
         if(ticket.Spec.Id==NeighbourBid.Key){  // ↳ Den Ausgang dieser Gesprächsrunde nur einmal übernehmen.
-            if(ticket.MarketAnswered)return Result.No("Für diese Runde steht das Gebot bereits fest.");  // ↳ Auch eine spätere Ersatzantwort darf keinen anderen Betrag einsetzen.
+            if(ticket.MarketAnswered||ticket.Comparison!=null)return Result.No("Für diese Runde steht das Gebot bereits fest.");  // ↳ Keine spätere Antwort während eines Vergleichs.
             ticket.MarketAnswered=true;  // ↳ Das nächste Gegenangebot erhält einen eigenen Vorgang.
         }  // ↳ Eine reine Stornorückmeldung ändert die schon geprüfte Wahl nicht.
         if(policy.Mode is Assistance.Decision or Assistance.Autonomous&&policy.Permission==Authority.Dispatch){  // ↳ Der nachträglich hinzugefügte Empfehlungsmodus übernimmt niemals selbst eine Wahl.
