@@ -250,6 +250,7 @@ imkereistand|TalCore/Apiary.cs|TalTests/ApiaryTests.cs|Imkereikern|OK IMKEREI IM
 bienenkarten|TalCore/Apiary.cs|TalTests/ApiaryTests.cs|Imkereikern|OK BIENENKARTEN ·|Catalog
 bienenjahre|TalCore/Apiary.cs|TalTests/ApiaryTests.cs|Imkereikern|OK BIENENJAHRE ·|Year
 bienenweltmenue|TalCore/Apiary.cs|TalTests/ApiaryTests.cs|Imkereikern|OK BIENEN IM WELTMENÜ ·|Handles
+kerzen|TalCore/Apiary.cs|TalTests/ApiaryTests.cs|Imkereikern|OK KERZEN ·|Candles
 imkereischutz|TalCore/Apiary.cs|TalTests/PriceGuard.cs|Imkereikern|OK IMKEREI IM PREISSCHUTZ ·|Bees
 imkereispiel|Tal/ApiaryWindow.cs|Tal/ApiaryChecks.cs|Imkereispiel|OK IMKEREI SPIEL ·|ApiaryChecks
 

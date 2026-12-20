@@ -213,7 +213,7 @@ Die Abschnittsnummern beziehen sich auf den Entwicklungsauftrag. Die [Fachquelle
 - **Vertragserweiterung** · Mehrere Abnehmer, Laufzeiten, Intervalle, Mindestgüte, Teilmengen, Preisbindung, Zahlungsziele, Verlängerung, Kündigung, Strafe und Bonus gemeinsam prüfen. Später Haushalte, Hotels und Handel als Vertragspartner ergänzen.
 - **Personal** · Für Pflege, Stall, geplante Aussaat und Tagesplanung die Übergabe bei Dienstende prüfen. Wasserholen, belegte Kanne, Karre und Ernteschere dürfen andere Aufträge nicht doppelt binden. Verkauf und Lieferfahrten an Angestellte abgeben (BP-025.07) und Mira in die gemeinsamen Vertragsregeln aufnehmen. Mehr als drei Beschäftigte erst zulassen, wenn Aufgaben, Wege und Speicherung auch mit Gruppen und Leitung funktionieren.
 - **Hühnerstall** · Futterautomat, Tanktränke, Einstreu und Brutnest (BP-050.04, BP-051.02, BP-053.01, BP-053.03) bedient bisher nur die Hofperson. Als Nächstes den Automaten in die Futterplanung des Personals aufnehmen, den Mist über den Kompost in die Beete bringen und eine ausgekühlte Brut bei fehlender Versorgung auch nach dem Laden genau einmal verwerfen. Beim Abriss Futter und Stroh nicht verlieren.
-- **Imkerei** · Bienenstand, Volk, Durchsicht, Honigernte und Winterfutter (BP-052.01) bedient bisher nur die Hofperson. Als Nächstes Kerzen aus dem eigenen Wachs ziehen, Futter und Gläser einer eigenen Kostenstelle zuordnen und den Hunger eines Volks in der Hofpost melden. Danach Schwärmen, Krankheiten und eigene Ableger, die Bienenarbeit für das Personal und den Ort des Stands für die Tracht prüfen.
+- **Imkerei** · Bienenstand, Volk, Durchsicht, Honigernte, Winterfutter und Kerzen aus dem eigenen Wachs (BP-052.01) bedient bisher nur die Hofperson. Als Nächstes Futter, Gläser und Dochte einer eigenen Kostenstelle zuordnen und den Hunger eines Volks in der Hofpost melden. Danach Schwärmen, Krankheiten und eigene Ableger, die Bienenarbeit für das Personal und den Ort des Stands für die Tracht prüfen.
 - **Küche** · Drei Rezepte vor Verbrauch vergleichen. Zutaten aus mehreren kleinen Ernten, Abholtermine und Verkaufspreise über ein Hofjahr beobachten. Reservierte Mahlzeiten schützen.
 
 ## Was verdient der Hof wirklich?
@@ -279,7 +279,7 @@ Der [Katalogbestand](docs/BloomContent/README.md) trennt erfasste Karten von ihr
 2. BP-034.04 · Pflaumenmus und Quittengelee mit den verfügbaren Chargen abgleichen. Weitere Rezepte für Pflaume, Aprikose, Pfirsich und Granatapfel sowie Dörren als eigenen Arbeitsschritt ergänzen.
 3. Paprika und Chili als Kulturformen von *Capsicum annuum* mit Chiliflocken und Gewürzmischung (BP-035.03).
 4. Die Floristik mit Lavendel und Sonnenblumen um Rosen und Lilien mit eigenen Blütenformen erweitern (BP-035.04). Haltbarkeit pro Stiel, Kühlung und Verkauf verbinden.
-5. Imkerei mit Bienenvolk, Tracht, Bestäubung, Honig und Wachs (BP-052.01) ist in Entwicklung auf main spielbar. Als Nächstes Kerzen aus dem eigenen Wachs.
+5. Imkerei mit Bienenvolk, Tracht, Bestäubung, Honig, Wachs und Kerzen (BP-052.01) ist in Entwicklung auf main spielbar. Als Nächstes eine eigene Kostenstelle und die Warnung in der Hofpost.
 6. Gräser, Rasen und Heu (BP-035.05), Löwenzahn als Wildpflanze (BP-046.07).
 7. Weidetiere auf einem allgemeinen Tierprofil (BP-052.02), dann Milch, Käse, Joghurt, Butter, Wolle und Garn (BP-054.01) sowie Tiermist und organischer Dünger (BP-048.02). Größtes Paket, berührt Personal, Bauen und Spielstände.
 8. Hofhund und Hofkatze (BP-052.03), Cranberry im Moorbeet (BP-034.05).

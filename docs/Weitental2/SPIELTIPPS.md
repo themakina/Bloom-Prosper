@@ -671,9 +671,9 @@ Was im Automaten, im Tank und in der Einstreu liegt, geht beim Abbau des Stalls 
 >
 > **Wie kommt das Volk durch den Winter?** · Im Herbst braucht das Volk etwa 14 kg Vorrat im Brutraum. Wähle nach der letzten Ernte **Füttern**: 3 kg Zuckerlösung für 4,50 €. Reicht der Vorrat nicht, warnt das Tagesbuch und die Zeile des Stands in der Hofübersicht färbt sich. In der dritten Hungernacht in Folge stirbt das Volk.
 >
-> **Was mache ich mit Honig und Wachs?** · Beides hält 112 Tage. Verkaufe es über **M** oder an Abnehmer wie das Café. Bei der [Dorfschau](#dorfschau-und-schausiegel) zählen Honig und Wachs zur Klasse **Stall, Teich und Bienen**. Kerzen aus eigenem Wachs folgen später.
+> **Was mache ich mit Honig und Wachs?** · Beides hält 112 Tage. Verkaufe es über **M** oder an Abnehmer wie das Café. Aus den Wachsplatten ziehst du im Fenster des Stands unter **Kerzen ziehen** oder im Rechtsklickmenü Stabkerzen, auch ohne Volk und im Winter, wenn die Beute ruht. Ein Gang ergibt bis zu acht Kerzen, jede braucht 40 g Wachs und einen Docht für 0,25 €. Was übrig bleibt, wartet im Ziehtopf auf den nächsten Gang. Kerzen halten 224 Tage. Bei der [Dorfschau](#dorfschau-und-schausiegel) zählen Honig, Wachs und Kerzen zur Klasse **Stall, Teich und Bienen**.
 >
-> **Brauchst du das Volk nicht mehr?** · Wähle **Volk abgeben** und danach **Ja, Volk abgeben**. Das Volk geht ohne Erlös an den Imkerverein. Erst dann lässt sich der Stand über **Versetzen oder abbauen** abbauen. Die Hofsuche findet den Stand unter „Imkerei“ oder „Honig“.
+> **Brauchst du das Volk nicht mehr?** · Wähle **Volk abgeben** und danach **Ja, Volk abgeben**. Das Volk geht ohne Erlös an den Imkerverein. Erst dann lässt sich der Stand über **Versetzen oder abbauen** abbauen. Die Hofsuche findet den Stand unter „Imkerei“, „Honig“ oder „Kerzen“.
 
 ## Beete und Wege gestalten
 
