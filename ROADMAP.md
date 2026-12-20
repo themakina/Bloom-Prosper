@@ -73,7 +73,7 @@ Die Tabelle ordnet den Auftrag zur intelligenten Spielwelt nach Fachgebiet und A
 | P1 | 080.04 KI-Entscheidungen mit Gründen und Nachprüfung | 21 | Lokale KI |
 | P1 | 082.03 Berechtigungsstufen je KI-Modul | 22 | Lokale KI |
 | P1 | [Wirtschaftliche Balance](GAME_BALANCE.md) mit `--balance` | 11 | Balance |
-| P1 | 094.08 Ausbauziele für das zweite Jahr und danach | 23, Lückenliste | Balance, danach Langzeitmotivation |
+| P1 | 094.08 Ausbauziele für das zweite Jahr und danach, erster Schritt 094.13 [Gäste im Tal](GAME_BALANCE.md#wie-viel-mehr-kann-das-dorf-mit-gästen-kaufen) in Entwicklung auf main | 23, Lückenliste | Balance, danach Langzeitmotivation |
 | P1 | 007.03 Spielprofile von Sandbox bis Experte | 24 | noch ohne Bereich |
 | P2 | 086.03 Konkurrenzbetriebe mit eigenem Zustand | 7 | noch ohne Bereich, nach P1 |
 | P2 | 083.05 Gedächtnis mit Gewicht und Verfall | 8 | Lokale KI |
