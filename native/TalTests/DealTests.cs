@@ -1099,11 +1099,26 @@ static class DealTests  // ↳ Definiert die Klasse DealTests
             v.RecallTalks(ask.Actor==2?3:2,"Äpfel").Count==0&&v.RecallContracts(q.Buyer,"Radieschen teilweise bezahlt").Single()==first&&  // ↳ Kein Übergang zwischen Personen und Vertragsbetrieben.
             v.RecallContracts(q.Buyer,"Wofür habe ich eine Strafe bezahlt?").Count==2&&v.RecallContracts(q.Buyer,"Was wurde nicht abgeholt?").Single().Units==0&&  // ↳ Ausfall und Teilzahlung unterscheiden.
             before.SequenceEqual(ValleyStore.Encode(v)),"Rückblick über zehn Jahre ohne Buchung");  // ↳ Keine Frage im Speicherstand.
+        var inn=Valley.DealBuyer("tomato")!;  // ↳ Zweiter Abnehmer mit vollständig bedienten Verträgen.
+        Check(v.RecallContracts(inn,"Vollständig gelieferte Tomaten").Count==2&&v.RecallContracts(inn,"Ohne Bonus").Single().Bonus==0&&  // ↳ Die letzte Vollmenge bleibt auch mit Bonus ein erfüllter Termin.
+            v.RecallContracts(inn,"Gasthaus mit Prämie ohne Strafe").Single().Times==10&&v.RecallContracts(inn,"Tomatensoße").Count==0,"Bonus, Vollmenge und ähnlich bezeichnete Ware");  // ↳ Keine Verwechslung zwischen frischer und verarbeiteter Tomate.
+        Check(v.RecallContracts(q.Buyer,"Wann hat die Mühle nicht vollständig geliefert?").Count==2&&v.RecallContracts(q.Buyer,"Bezahlt mit Strafe").Single()==first&&  // ↳ Mangel mit und ohne Einnahme.
+            v.RecallContracts(q.Buyer,"Welche Radieschen waren ohne Zahlung?").Single().Units==0&&v.RecallContracts(q.Buyer,$"Tag {first.Day} ohne Bonus").Single()==first,"Teilzahlung, Ausfall und konkreter Tag");  // ↳ Ausschlüsse auf den vorliegenden Termin beziehen.
+        foreach(string question in new[]{"ohne Strafe","nicht abgeholt und bezahlt","Gasthaus Radieschen","Bonus ohne Bonus","Strafe oder Bonus","ohne","gekündigt"})  // ↳ Keine Verwechslungen oder ungesicherten Deutungen.
+            Check(v.RecallContracts(q.Buyer,question).Count==0,"Kein unzutreffender Vertragsbeleg");  // ↳ Bei unklarer Frage keine scheinbar passende Antwort.
+        Check(v.RecallTalks(ask.Actor,"Äpfel nicht abgelehnt").Single()==sale&&v.RecallTalks(ask.Actor,"Äpfel ohne Erlös").Count==12&&  // ↳ Die frühe Zahlung als einzigen positiven Treffer behalten.
+            v.RecallTalks(ask.Actor,"nicht mehr als vorher").Count==0&&v.RecallTalks(ask.Actor,"ohne Bonus").Count==0&&v.RecallTalks(ask.Actor,"gestern").Count==0&&  // ↳ Ohne Ausgangsgebot keine behauptete Preisentwicklung.
+            v.RecallTalks(ask.Actor,"Äpfel mit Zahlung am Tag 1").Single()==sale&&v.RecallTalks(ask.Actor,"abgebrochen").Count==0,"Gesprächsausgang und Zeitpunkt statt bloßer Wortähnlichkeit");  // ↳ Eine Absage ist kein abgebrochener Lieferweg.
+        Check(v.S.Intelligence!.Contracts!.Count==4&&v.Experience(ask.Actor)!.Earlier!.Count==1&&before.SequenceEqual(ValleyStore.Encode(v)),"Konstante Belegzahl und unveränderte Hofdaten");  // ↳ Zehn Jahre mit wiederholt gleichem Ausgang erzeugen keine zusätzlichen Belege.
         var bad=Reload(v);bad.Experience(ask.Actor)!.Earlier!.Add(sale);Reject(bad);  // ↳ Doppelte alte Belege ablehnen.
         Good(v.ConfigureMind("memory",new(Assistance.Off)));v=Reload(v);  // ↳ Auch die Langzeitsuche erfordert eine Freigabe.
         Check(v.RecallTalks(ask.Actor,"bezahlt").Count==0&&v.RecallContracts(q.Buyer).Count==0,"Lesesperre nach zehn Jahren");  // ↳ Keine Suche durch die Sperre.
         Good(v.ConfigureMind("memory",new()));Good(v.ForgetTalks(ask.Actor));v=Reload(v);  // ↳ Nur einen Haushalt einschließlich Archiv vergessen.
         Check(v.RecallTalks(ask.Actor,"bezahlt").Count==0&&v.RecallContracts(q.Buyer,"Teilabholung").Single()==first,"Vergessen nur im gewählten Haushalt");  // ↳ Das andere Gedächtnis bleibt erhalten.
+        Good(v.ForgetContracts(q.Buyer));v=Reload(v);  // ↳ Nach dem Haushalt nur den Betrieb mit Fehlmengen löschen.
+        Check(v.RecallTalks(ask.Actor,"nicht abgelehnt").Count==0&&v.RecallContracts(q.Buyer,"ohne Bonus").Count==0&&  // ↳ Kein Archivtreffer aus absichtlich entfernten Daten.
+            v.RecallContracts(inn,"vollständig und ohne Strafe").Count==2,"Getrenntes Vergessen nach einem Jahrzehnt");  // ↳ Der zweite Betrieb behält beide vollständigen Zustände.
+        Console.WriteLine("OK BELEGFRAGEN · zehn Jahre, Teilzahlung und Ausfall, Vollmenge mit und ohne Bonus, verneinte Fragen, Tag, Verwechslung und getrenntes Vergessen");  // ↳ Keine eingegebenen Fragen protokollieren.
         Console.WriteLine("OK ZEHNJAHRESRÜCKBLICK · zwölf jüngste Gespräche, älterer Apfelverkauf, zwei Käufer, zehn geladene laufende Folgeaufträge, Ausfall und Bonus getrennt");  // ↳ Ausschließlich sachliche Prüfaussage.
     }  // ↳ Gemeinsame Abnahme von Haushalten und Betrieben.
     static void ContractRecall(){  // ↳ Liefert echte Belege aus dem Tagesabschluss statt vorbereiteter Erinnerungen.

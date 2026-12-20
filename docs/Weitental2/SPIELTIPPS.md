@@ -1226,6 +1226,8 @@ Beim Feilschen gilt das Gebot je Stück. Für zwei Äpfel zu je 1,20 € erhält
 
 Unter **Hofgrenzen** kannst du Kasse vor der Zusage, freien Rest derselben Güte, Mindestpreis und Abweichung vom klassischen Stückgebot dieser Runde festlegen. Bei 0 % gilt genau dieses Gebot, bei 100 % entfällt die Prüfung der Abweichung. Ein Betrag von 0 € lässt die jeweilige Grenze offen. Wähle **Grenzen speichern**.
 
+Unter **Verhandeln erlauben** kannst du einzelne Haushalte ausschließen. Wähle **Grenzen speichern**. Für diese Käufer gibt es am Hofstand kein Verhandlungsgespräch und keine Modellfrage. Du kannst ihr direktes Gebot weiterhin selbst annehmen. **Ohne Grenzen** setzt zunächst nur den Entwurf zurück. **Abbrechen** lässt die bisherige Wahl bestehen.
+
 Der Tages- und Wochenrahmen zählt nur bezahlte Verkäufe aus diesen Verhandlungen. Die erste Woche reicht von Tag 1 bis Tag 7. Gespräche zu vergessen setzt die Beträge nicht zurück. Bereits zugesagte Lieferungen bleiben bestehen.
 
 **Wie viel bekomme ich für mehrere Stücke?** Für Anfragen und Lieferverträge gilt der auf Cent gerundete Stückpreis einschließlich Güte und Aufschlägen. Drei Stück zu je 21,99 € bringen 65,97 €.
@@ -1235,6 +1237,8 @@ Der Tages- und Wochenrahmen zählt nur bezahlte Verkäufe aus diesen Verhandlung
 **In Entwicklung · Ältere Belege suchen** · Wähle den Haushalt und frage im Suchfeld etwa „Welche Äpfel wurden bezahlt?“ oder „Zeige mir meine abgelehnten Angebote für Äpfel“. Neben den zwölf jüngsten Gesprächen findet die Suche je Ware und Ausgang den letzten älteren Beleg, wenn dieses Ergebnis im kurzen Verlauf fehlt. Die Auswahl eines anderen Haushalts leert die Frage. Gelöschte oder in älteren Spielständen nicht mehr enthaltene Einzelbelege lassen sich nicht wiederherstellen.
 
 **In Entwicklung · Bei welchem Betrieb fehlte Ware?** Wähle unter **Esc → Bloom Intelligence → Gespräche** einen Eintrag mit **Betrieb**. Suche zum Beispiel bei der Mühle nach „Radieschen Fehlmenge“ oder „Wann gab es zu wenig Radieschen?“. So findest du auch eine bezahlte Teilabholung. Die Zahl neben dem Ergebnis zeigt, wie oft dieser Fall bei dieser Ware vorkam. Menge, Mindestgüte, Erlös, Strafe und Bonus gehören jeweils zum letzten solchen Termin. Hast du nur zwei Kürbisse vereinbart, zählt die Abholung beider Stücke als vollständig. Bestellen Gasthaus und Mühle dieselbe Ware, wähle den jeweiligen Betrieb für dessen Beträge und Termine.
+
+**In Entwicklung · Welche Zahlung passt?** Suche im gewählten Betrieb nach „bezahlt mit Strafe“, um trotz einer Teilzahlung die fällige Vertragsstrafe zu sehen. „Vollständig ohne Bonus“ grenzt die Suche auf volle Lieferungen ohne Abschlussbonus ein. Für einen bestimmten Termin ergänze etwa „Tag 4“. Bei einem Haushalt kannst du nach „Äpfel nicht abgelehnt“ oder „Äpfel ohne Erlös“ suchen. Die Suche prüft jeweils die gespeicherten Belege. Unbekannte Suchwörter oder widersprüchliche Angaben können zu einer leeren Liste führen. Kürze in diesem Fall die Frage.
 
 Mit **Betrieb vergessen → Betrieb endgültig vergessen** löschst du alle Erinnerungen dieses Betriebs, auch Treffer außerhalb der Suche. Gespräche mit einzelnen Haushalten, Verträge und Buchungen bleiben erhalten. Bei ausgeschaltetem **Bloom Memory** bleiben vorhandene Erinnerungen verborgen. Neue Termine aus dieser Zeit werden später nicht ergänzt. Die Suche funktioniert ohne lokales Sprachmodell.
 

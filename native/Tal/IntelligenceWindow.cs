@@ -87,11 +87,17 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         var farm=V;var policy=V.Policy("market");var used=V.NegotiatedVolume();  // ↳ Alle Angaben beziehen sich auf den aktuellen Hof.
         Box(151,250,447,556,Pine,18);  // ↳ Geltungsbereich und Herkunft der Beträge neben den Eingaben zeigen.
         T("Verhandelte Verkäufe",178,296,393,23,Milk,false,true);  // ↳ Den Rahmen vom Einkauf und von Verträgen unterscheiden.
-        Hint("Nur für Zusagen unter Kundengebote → Verhandeln. Bei Übergabe zählt der bezahlte Warenwert. Absagen und Abbrüche zählen nicht.",178,351,385,Milk,17,25);  // ↳ Kein Preisvorschlag ist bereits Umsatz.
-        T("Heute bezahlt",178,505,384,16,Sub);T(Euro.Show(used.Today),178,540,384,23,Ochre,false,true);  // ↳ Ohne fiktive Reservierungen.
-        int start=F.Day-(F.Day-1)%7;  // ↳ Dieselbe Kalenderwoche wie im Kern ausweisen.
-        T($"Tag {start} bis {(long)start+6}",178,593,384,16,Sub);T(Euro.Show(used.Week),178,629,384,23,Ochre,false,true);  // ↳ Den nächsten Wochenwechsel erkennbar machen.
-        Hint("Gespräche vergessen setzt die Beträge nicht zurück. Eine bereits zugesagte Lieferung bleibt bestehen.",178,699,380,Sub,16,23);  // ↳ Keine Rückabwicklung durch eine Profiländerung.
+        T("Heute bezahlt",178,341,185,16,Sub);T(Euro.Show(used.Today),368,341,206,18,Ochre,false,true,true);  // ↳ Nur tatsächlich übergebene Lieferungen.
+        int start=F.Day-(F.Day-1)%7;  // ↳ Kalenderwoche ab dem ersten Spieltag.
+        T($"Tag {start} bis {(long)start+6}",178,384,205,16,Sub);T(Euro.Show(used.Week),385,384,189,18,Ochre,false,true,true);  // ↳ Kein Verbrauch durch offene Angebote.
+        T("Verhandeln erlauben",178,433,390,21,Milk,false,true);  // ↳ Der Schalter betrifft nur das Gespräch am Stand.
+        for(int i=2;i<=5;i++){  // ↳ Die vier Kontakte mit unveränderlicher Zuordnung im Hof.
+            int actor=i;  // ↳ Die Eingabe an genau die sichtbare Person binden.
+            Toggle("market.buyer."+actor,177,454+(i-2)*48,394,S.People[actor].Name+" · "+Valley.Occupation(actor),draft.Allows(actor),  // ↳ Die Tätigkeit hilft bei gleichen Namen.
+                allow=>{if(V==farm&&marketDraft!=null)marketDraft=marketDraft.WithBuyer(actor,allow);},  // ↳ Alle anderen Entwurfswerte erhalten.
+                "Nur für Kundengebote → Verhandeln. Aus sperrt Gespräch und Modellfrage. Direkte Gebote bleiben erreichbar.");  // ↳ Kein Verbot für normale Spielhandlungen.
+        }  // ↳ Keine Namensdaten an einen Modelldienst übertragen.
+        Hint("Nur verhandelte Verkäufe zählen bei Übergabe. Vergessen setzt Beträge nicht zurück. Zusagen bleiben bestehen.",178,675,389,Sub,16,23);  // ↳ Auch beim Sperren keinen laufenden Weg aufheben.
         T("Hofgrenzen",651,286,722,25,Ink,false,true);  // ↳ Die Werte werden erst beim Speichern wirksam.
         bool valid=true;  // ↳ Jede fehlerhafte Eingabe sperrt die gemeinsame Übernahme.
         void Field(string key,int y,string label,decimal amount,decimal max,Action<decimal> change,string tip){  // ↳ Geldbeträge auf Cent genau eingeben.

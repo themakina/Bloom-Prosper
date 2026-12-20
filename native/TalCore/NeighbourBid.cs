@@ -6,7 +6,13 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 // A counter-offer is a price per unit, not a sale. Every option has passed the same
 // walk, demand, quantity and wallet checks as a manual personal bid.
 public sealed record MarketLimits(decimal Daily=0,decimal Weekly=0,decimal Cash=0,decimal Floor=0,int Keep=0,int Deviation=100){  // ↳ Freiwillige Hofgrenzen ausschließlich für das Verhandlungsfenster.
-    public bool Valid()=>Daily<=99999&&Weekly<=99999&&Cash<=99999&&Floor<=200&&Keep is >=0 and <=999&&Deviation is >=0 and <=100&&  // ↳ Dieselben Grenzen wie in den Eingabefeldern.
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)] public int Excluded {get;init;}  // ↳ Ohne gespeicherte Ausnahmen bleiben wie bisher alle vier Haushalte erreichbar.
+    public bool Allows(int actor)=>actor is >=2 and <=5&&(Excluded&(1<<(actor-2)))==0;  // ↳ Nur die vier bekannten Hofstandkontakte abfragen.
+    public MarketLimits WithBuyer(int actor,bool allow){  // ↳ Die Auswahl ist ein Entwurf bis zum Speichern der Hofgrenzen.
+        if(actor is <2 or >5)throw new ArgumentOutOfRangeException(nameof(actor));  // ↳ Keinen ungültigen Haushalt auf einen bekannten Platz abbilden.
+        int bit=1<<(actor-2);return this with{Excluded=allow?Excluded&~bit:Excluded|bit};  // ↳ Nur die gewählte Person umschalten.
+    }  // ↳ Keine Preisvorgaben oder alten Lieferungen ändern.
+    public bool Valid()=>Excluded is >=0 and <=15&&Daily<=99999&&Weekly<=99999&&Cash<=99999&&Floor<=200&&Keep is >=0 and <=999&&Deviation is >=0 and <=100&&  // ↳ Unbekannte Schalter und Beträge abweisen.
         Euro.Valid(Daily)&&Euro.Valid(Weekly)&&Euro.Valid(Cash)&&Euro.Valid(Floor);  // ↳ Keine Bruchteile von Cent oder negative Beträge.
 }  // ↳ Null bei Tages- oder Wochenwert hebt das jeweilige Limit auf.
 public sealed record MarketVolume(int Day,decimal Today,decimal Week){  // ↳ Vom kürzbaren Gesprächsverlauf unabhängige Beträge je Hof.
@@ -44,6 +50,8 @@ public sealed class NeighbourBid : IBloomAdapter  // ↳ Definiert die Klasse Ne
         if(i.Actor is <2 or >5||i.Item==null||!Valley.Produce(i.Item)||i.Grade is <0 or >2||i.Count is <1 or >24||  // ↳ Liefert Snapshot.Refuse("Anfrage ungültig.","Ware,…, falls i.Actor is <2 or >5||i.Item=…
             !Euro.Valid(i.Ask)||i.Round is <0 or >2||!Euro.Valid(i.Previous)||i.Round==0&&i.Previous!=0||  // ↳ Ergänzt die Bedingung i.Actor is <2 or >5||i.Item==null||!Valley…
             v.By(i.Site) is not {Owner:0,Kind:"stand"})return Snapshot.Refuse("Anfrage ungültig.","Ware, Stand und Wunschpreis prüfen.");  // ↳ Ruft v.By mit i.Site auf
+        if(v.Policy("market").Limits?.Allows(i.Actor)==false)return Snapshot.Refuse("Verhandlungen für diesen Haushalt sind gesperrt.",  // ↳ Den Sperrgrund vor Preis, persönlicher Vorgeschichte und Modellzugriff ermitteln.
+            "Unter Bloom Intelligence → Bereiche → Bloom Market → Hofgrenzen freigeben. Einzelgebote bleiben möglich.");  // ↳ Der gewöhnliche Handverkauf bleibt erreichbar.
         if(v.S.Intelligence is {Pending:not null} or {Serial:>=1_000_000_000})  // ↳ Liefert Snapshot.Refuse("Eine Zusage ist noch…, falls v.S.Intelligence is {Pending:not null}…
             return Snapshot.Refuse("Eine Zusage ist noch unterwegs oder das Journal ist voll.","Erst die Übergabe abwarten.");  // ↳ Liefert Snapshot.Refuse("Eine Zusage ist noch…
         int free=v.AvailableStock(i.Item,i.Grade);  // ↳ Initialisiert free mit v.AvailableStock(i.Item,i.Grade)
@@ -114,6 +122,7 @@ public sealed partial class BloomHub  // ↳ Definiert die Klasse BloomHub
     }  // ↳ Der Vergleich erzeugt keine weiteren Buchungsfreigaben.
     string? MarketBlock(Intention ask,Snapshot state,OptionNote offer){  // ↳ Nur fachlich geprüfte Varianten bewerten.
         if(world.Policy("market").Limits is not {} limits)return null;  // ↳ Bestehende Höfe ohne eigene Grenzwerte unverändert behandeln.
+        if(!limits.Allows(ask.Actor))return "Dieser Haushalt ist in den Hofgrenzen gesperrt.";  // ↳ Auch kurz vor der verbindlichen Übergabezusage prüfen.
         var used=world.NegotiatedVolume();  // ↳ Bereits bezahlte Beträge des aktuellen Hofs verwenden.
         if(offer.Unit<limits.Floor)return $"Mindestpreis {Euro.Show(limits.Floor)} je Stück unterschritten.";  // ↳ Der Preis stammt aus dem geprüften Gebot.
         if(limits.Deviation<100){  // ↳ Hundert steht für eine ausgeschaltete Abweichungsgrenze.

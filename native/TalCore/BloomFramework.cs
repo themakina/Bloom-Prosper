@@ -134,6 +134,7 @@ public sealed class BloomTicket  // ↳ Definiert die Klasse BloomTicket
 {  // ↳ Beginn von BloomTicket
     internal readonly BloomHub Owner;  // ↳ Legt Owner vom Typ BloomHub an
     internal readonly string Seal;  // ↳ Legt Seal vom Typ string an
+    internal bool MarketAnswered;  // ↳ Eine bereits angezeigte Verhandlungswahl darf keine zweite Antwort ersetzen.
     internal bool DailyReview;  // ↳ Nur die tatsächlich ausgegebene Tagesrückfrage darf einen Kernentscheid abschließen
     public decimal? PriorUnit {get;internal set;}  // ↳ Nur ein geprüfter Rundenwechsel kennt das unmittelbar vorige Stückgebot.
     internal bool Consumed;  // ↳ Legt Consumed vom Typ bool an
