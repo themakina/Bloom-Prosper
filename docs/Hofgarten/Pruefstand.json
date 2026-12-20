@@ -1558,12 +1558,20 @@
       "supplement": [
         "Pflanzpunkte-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "c35dcef462006cecb2a9ff61eed2430ef31982e3823529f12d35daf6b09ef7af",
+      "results": "c2da388fef90b2acdade8b86c90c78c84674ec64e077f5c606e6ac298b10b6c7",
+      "supplement": [
+        "Gasthauswahl-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "c35dcef462006cecb2a9ff61eed2430ef31982e3823529f12d35daf6b09ef7af",
-  "results": "c2da388fef90b2acdade8b86c90c78c84674ec64e077f5c606e6ac298b10b6c7",
+  "code": "db824b641bb667e16ce2c1631810ff99ed91beb8d7692326023da8a8fc3a36ab",
+  "results": "fedd0db50c7008ed48268a84ac0567add9ab173b6f757867b4145cee2e93761e",
   "supplement": [
-    "Gasthauswahl-Linux.txt"
+    "Gartenfrist-Linux.txt"
   ]
 }

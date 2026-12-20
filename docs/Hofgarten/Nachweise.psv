@@ -886,3 +886,5 @@ standherkunft3d|Tal/StandBids.cs|Tal/FreightChecks.cs|Sortenanzeigespiel|OK STAN
 frachtsorte3d|Tal/FreightWindow.cs|Tal/ShowChecks.cs|Sortenanzeigespiel|OK FRACHTSORTE 3D ·|ShowChecks
 gasthaustuer3d|Tal/Planner.cs|Tal/ShowChecks.cs|Gasthauswahlspiel|OK GASTHAUSTÜR 3D ·|ShowChecks
 gewaechshauswechsel|TalCore/Valley.cs|TalTests/WorkforceTests.cs|Versetzenkern|OK GEWÄCHSHAUSWECHSEL ·|MoveDuringSowing
+gartenfrist|Tal/PlantCounsel.cs|Tal/MindDeskChecks.cs|Gartenfristspiel|OK GARTENFRIST · Zeitlimit im Pflanzenrat|GardenDeadlineChecks
+teamvorschau3d|Tal/StaffWindow.cs|Tal/MorningChecks.cs|Teamplanungspiel|OK TEAMVORSCHAU 3D ·|NextShiftChecks
