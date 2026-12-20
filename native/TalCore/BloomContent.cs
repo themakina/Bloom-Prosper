@@ -223,6 +223,10 @@ public sealed class BloomContent  // ↳ Definiert die Klasse BloomContent
         }  // ↳ Ende von Schleife über plants.Names.Values
         foreach(var (k,v) in book.Goods){  // ↳ Setzt Project fort
             string[] links=plants.Profiles.TryGetValue(k,out var p)?[p.Ref]:book.Recipe(k)?["rezept."+k]:k=="egg"?["tier.huhn"]:["tier."+k];  // ↳ Initialisiert links mit je nach plants.Profiles… entweder [p.Ref] oder book.Recipe(k)?…
+            if(Pasture.IsGood(k)){  // ↳ Wolle, Garn, Milch und Käse haben schon eigene Katalogkarten (ware.json) mit Beschreibung und Verweisen.
+                Live(Groups["ware"].Entries.Single(e=>e.Id=="ware."+k),"Pasture · "+k,"native/TalTests/PastureTests.cs · "+v.Name);  // ↳ Die vorhandene Karte wird spielbar und belegt, keine zweite Karte.
+                continue;  // ↳ Weiter mit der nächsten Ware.
+            }  // ↳ Ende der Waren der Weidetiere.
             Add("ware","ware."+k,v.Name,book.Recipe(k)?"Küchenware":"Frischware",Euro.Show(v.Base)+" Grundpreis. "+v.Note,links,"Waren · "+k);  // ↳ Ruft Add auf
             if(book.Crop(k))Add("saat","saat."+k,v.Name+" · Saatgut","Saatportion",Euro.Show(v.Seed)+" je Portion. "+p!.Guidance,[p.Ref,"ware."+k],"PlantBook · "+k);  // ↳ Ruft Add auf, falls book.Crop(k)
             if(book.Recipe(k))Add("rezept","rezept."+k,v.Name,"Grundrezept",$"{v.Count} × {v.Ingredient} + 2 l Wasser. {v.Nights} Nächte. {Euro.Show(v.Cost)}.",["bau.kitchen","ware."+v.Input],"JarIcon · "+k);  // ↳ Ruft Add auf, falls book.Recipe(k)
@@ -231,6 +235,7 @@ public sealed class BloomContent  // ↳ Definiert die Klasse BloomContent
             Add("ware","ware."+r.Key,r.Name,"Küchenware",Euro.Show(r.Cooking!.Price)+" Grundpreis. "+r.Cooking.Keep+" Tage ab Fertigstellung.",[r.Id],r.Visual);  // ↳ Ruft Add auf
         foreach(var (k,v) in Spec.All){  // ↳ Setzt Project fort
             if(k is "chair" or "parasol")continue;  // ↳ Bewegliche Terrassenteile erhalten keinen weiteren Kauf oder Bauplan im Katalog.
+            if(k==Pasture.Kind){Live(Groups["bau"].Entries.Single(e=>e.Id=="bau."+k),"WorldView · "+k,"native/TalTests/PastureTests.cs · Offenstall");continue;}  // ↳ Die vorhandene Karte Offenstall wird spielbar, keine zweite Bauplankarte.
             string g=k switch{"pump" or "well" or "path" or "lantern"=>"netz","terrace" or "border" or "wood" or "lamp" or "fence"=>"dekor",_=>"bau"};  // ↳ Initialisiert g mit den passenden Fall für k
             Add(g,g+"."+k,v.Name,Spec.Buildable.Contains(k)?"Planbar":"Weltobjekt",v.Benefit+(v.Price>0?" Grundpreis "+Euro.Show(v.Price):""),  // ↳ Ruft Add auf
                 k=="apple"?["FL-004"]:[], "WorldView · "+k,play:k is not ("border" or "lantern"));  // ↳ Übergibt k=="apple"?["FL-004"]:[]
@@ -249,6 +254,9 @@ public sealed class BloomContent  // ↳ Definiert die Klasse BloomContent
         Live(Groups["tier"].Entries.Single(e=>e.Id=="tier.huhn"),"Flock · coop");  // ↳ Ruft Live auf
         Live(Groups["werk"].Entries.Single(e=>e.Id=="werk.angel"),"Fishery · rod");  // ↳ Ruft Live auf
         Live(Groups["saat"].Entries.Single(e=>e.Id=="saat.jungapfel"),"OrchardTree");  // ↳ Ruft Live auf
+        foreach(var (group,id,what) in new[]{("tier","tier.schaf","Hausschaf"),("tier","tier.ziege","Hausziege"),("mittel","mittel.heu","Heuboden"),  // ↳ Weidetiere, Heu und die Verarbeitung im Landhaus (BP-052.02, 052.04, 054.01).
+            ("rezept","rezept.garn","Wolle spinnen"),("rezept","rezept.kaese","Frischkäse herstellen")})  // ↳ Spinnen und Käsen sind Arbeiten im Landhaus, keine Rezepte der Einkochküche.
+            Live(Groups[group].Entries.Single(e=>e.Id==id),"Pasture · "+id,"native/TalTests/PastureTests.cs · "+what);  // ↳ Die Karten zeigen jetzt die Spielfunktion samt Probe.
     }  // ↳ Ende von Project
     public IEnumerable<string> Related(string id)=>related[id].Distinct();  // ↳ Related liefert related[id].Distinct()
     public IEnumerable<ContentCard> Search(string query,string group="",bool playable=false){  // ↳ Definiert Search mit Rückgabetyp IEnumerable<ContentCard>

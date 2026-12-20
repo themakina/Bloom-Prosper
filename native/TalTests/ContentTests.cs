@@ -67,7 +67,7 @@ static class ContentTests  // ↳ Definiert die Klasse ContentTests
             Ware("apple").Sinks.Contains("Verarbeitung")&&Ware("apple").Sinks.Contains("Markt")&&Ware("pflaumenmus").Origins.SequenceEqual(["Hofküche"])&&  // ↳ Sucht "Verarbeitung" in Ware("apple").Sinks
             Ware("plum").Sinks.Contains("Verarbeitung")&&Ware("quince").Sinks.Contains("Verarbeitung"),"Herkunft und Absatz");  // ↳ Sucht "Verarbeitung" in Ware("plum").Sinks
         var only=register.Where(e=>e.Group=="ware"&&e.Level<6).Select(e=>e.Name).ToArray();  // ↳ Initialisiert only mit ein Array aus register.Where(e=>e.Group=="ware"&&e…
-        Check(only.Contains("Ziegenmilch")&&only.Contains("Blütenhonig")&&register.Single(e=>e.Id=="tier.ziege").Gaps.SequenceEqual(["ohne Spielfunktion"]),"nur katalogisiert");  // ↳ Prüft „nur katalogisiert“
+        Check(only.Contains("Weidenkorb")&&only.Contains("Stabkerze")&&!only.Contains("Ziegenmilch")&&register.Single(e=>e.Id=="tier.rind").Gaps.SequenceEqual(["ohne Spielfunktion"]),"nur katalogisiert");  // ↳ Korb und Kerze sind nur katalogisiert, Ziegenmilch ist seit den Weidetieren spielbar, das Rind noch nicht.
         Check(register.Single(e=>e.Id=="tier.huhn").Level>=6&&register.All(e=>e.Level<8||e.Gaps.Length==0),"Zustände");  // ↳ Prüft „Zustände“
         var genera=ResourceRegister.SharedGenera(Valley.Atlas);  // ↳ Initialisiert genera mit ResourceRegister.SharedGenera(Valley.Atlas…
         Check(genera.Any(g=>g.SequenceEqual(["Chili","Paprika"])),"Gattung mit mehreren Namen");  // ↳ Prüft „Gattung mit mehreren Namen“

@@ -72,6 +72,7 @@ if(args.Length==2&&args[0]=="--flora-years"){GardenYears.Run(int.Parse(args[1]))
 if(args.Contains("--flora")){BotanyTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--flora")
 if(args.Contains("--breeding")){BreedingTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--breeding")
 if(args.Contains("--stallpflege")){FlockTests.Run();return;}  // ↳ Hühnerstall samt Futterautomat, Tanktränke, Einstreu und Brutnest allein prüfen
+if(args.Contains("--weidetiere")){PastureTests.Run();return;}  // ↳ Offenstall mit Schafen und Ziegen, Weide, Heuboden, Mist, Wolle, Garn, Milch und Frischkäse allein prüfen
 if(args.Contains("--pond")){FishingTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--pond")
 if(args.Contains("--brunnen")){WellSupplyTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--brunnen")
 if(args.Contains("--verbund")){TradeLinkTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--verbund")
@@ -157,6 +158,7 @@ RouteTrials.Run();  // ↳ Ruft RouteTrials.Run auf
 FishingTests.Run();  // ↳ Ruft FishingTests.Run auf
 ChronicleTests.Run();  // ↳ Ruft ChronicleTests.Run auf
 ShowTests.Run();  // ↳ Ruft ShowTests.Run auf
+PastureTests.Run();  // ↳ Weidetiere im vollen Kernlauf nach der Dorfschau.
 WorldActionTests.Run();  // ↳ Ruft WorldActionTests.Run auf
 SoundTests.Run();  // ↳ Ruft SoundTests.Run auf
 OverviewTests.Run();  // ↳ Ruft OverviewTests.Run auf

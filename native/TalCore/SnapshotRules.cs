@@ -74,7 +74,7 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
             Require(site.BuiltDay>=0&&site.BuiltDay<=f.Day&&(site.BuiltDay==0||site.Owner==0)&&  // ↳ Prüft „Bauobjekt“
                 site.At.Inside && site.ValidBays && site.Id > 0 && site.Id < f.Next && site.Dir is >= 0 and <= 3 &&  // ↳ Ergänzt die Argumente von Require
                     (site.Id < original.F.Next || site==extra || site.Owner == 0 &&  // ↳ Ergänzt die Argumente von Require
-                    (site.Kind is "bed" or "yard" or "pot" or "chair" or "parasol" || Spec.Buildable.Contains(site.Kind))), "Bauobjekt");  // ↳ Die zusätzlichen Stellplätze benötigen eine gültige Zuordnung zur Terrasse.
+                    (site.Kind is "bed" or "yard" or "pot" or "chair" or "parasol" || Valley.Plannable(site.Kind))), "Bauobjekt");  // ↳ Die zusätzlichen Stellplätze benötigen eine gültige Zuordnung zur Terrasse.
             if(site.Chairs is {} chairs)Require(ChairDeck.Block(site,chairs)==null,"Sitzlage und Zugang an der Terrasse");  // ↳ Nach Prüfung von Drehung und Eigentum die beiden gespeicherten Plätze räumlich prüfen.
             if(site.Entrance&&(site.Angled||site.Rows>1||site.Kind=="yard"))  // ↳ Lampen haben keine Tür.
                 Require(site.Door.Inside&&joined.Contains(Valley.Plot(site.Door)), "Eingang außerhalb des Hofs");  // ↳ Prüft „Eingang außerhalb des Hofs“
@@ -214,6 +214,7 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
             var key = (lot.K, lot.Q);  // ↳ Initialisiert key mit (lot.K, lot.Q)
             counts[key] = checked(counts.GetValueOrDefault(key) + lot.N);  // ↳ Setzt counts[key] auf checked(counts.GetValueOrDefault(key) +…
         }  // ↳ Ende von Schleife über s.Lots
+        Valley.ValidatePasture(s,ids);  // ↳ Offenställe, Tiere, Heu- und Mistbilanz der Weidetiere (BP-052.02, 048.02).
         Require(InspectionBook.Valid(s),"Prüfplan oder Chargenprotokoll");  // ↳ Prüft „Prüfplan oder Chargenprotokoll“
         Valley.ValidateWorkshops(s,ids);  // ↳ Ruft Valley.ValidateWorkshops auf
         Valley.ValidateFlocks(s,ids);  // ↳ Ruft Valley.ValidateFlocks auf
@@ -246,6 +247,7 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
             foreach (var key in book.Goods.Keys)  // ↳ Verarbeitet jedes key aus book.Goods.Keys
             {  // ↳ Beginn von Schleife über book.Goods.Keys
                 if (r.Delta.ContainsKey(key)) { priced.Add(key); continue; }  // ↳ Führt den Zweig aus, wenn r.Delta.ContainsKey(key)
+                if (!priced.Contains(key) && Pasture.IsGood(key)) continue;  // ↳ Wolle, Garn, Milch und Käse haben erst ab ihrem ersten Tagespreis einen Verlauf.
                 // Products added after the recorded day had no price on that day.
                 Require((r.Day < s.Packs!.Since || !priced.Contains(key)) && Valley.Library.Recipes.ContainsKey(key) ||  // ↳ Prüft „Fehlender Tagespreis“
                         r.Day < s.Fishery!.Since && Fishery.IsProduct(key) ||  // ↳ Verknüpft die Teilausdrücke mit &&
@@ -364,6 +366,11 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
                     continue;  // ↳ Wechselt zum nächsten Durchlauf
                 }  // ↳ Ende von Bedingung job.Tool is "rest" or "meal" or…
                 if(job.Tool=="sit")continue;  // ↳ Die gesamte Pausenfolge wurde bereits vor den Sonderfällen geprüft.
+                if(Pasture.Job(job.Tool)){  // ↳ Arbeiten bei den Weidetieren (BP-052.02): nur die Spielfigur, allein oder nach dem Gang zum Brunnen.
+                    Require(i==0&&a.Jobs[^1]==job&&(a.Jobs.Count==1||a.Jobs.Count==2&&job.Tool=="pas_water"&&a.Jobs[0]==new TaskOrder("fill",v.Well.Door,v.Well.Id))&&  // ↳ Genau die vorgemerkte Reihenfolge.
+                        v.ValidPastureWork(job),"Weidetiere");  // ↳ Form, Ziel und feste Bedingungen wie bei der Ankunft.
+                    continue;  // ↳ Wechselt zum nächsten Durchlauf
+                }  // ↳ Ende der Weidetiere.
                 if(job.Tool.StartsWith("fish_",StringComparison.Ordinal)){  // ↳ Führt den Zweig aus, wenn job.Tool.StartsWith("fish_"…
                     Require(i==0&&a.Jobs.Count==1&&v.ValidFishing(job),"Fischerei");  // ↳ Prüft „Fischerei“
                     continue;  // ↳ Wechselt zum nächsten Durchlauf

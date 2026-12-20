@@ -581,6 +581,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
         }  // ↳ Ende des einzelnen Stellauftrags.
         if(!Act(V.BuildSite(b,Moving),true))return;  // ↳ Beendet den Aufruf, falls !Act(V.BuildSite(b,Moving),true)
         Anchor=null;  // ↳ Setzt Anchor auf null
+        if(Plan==Pasture.Kind&&Moving==0){Open("flock");Selected=V.At(b.At)!.Id;return;}  // ↳ Ein neuer Offenstall öffnet gleich sein Fenster mit dem Tierkauf.
         if(Plan is "pond" or "coop" or "kitchen" or "pump" or "shed"){Open("info");Selected=V.At(b.At)!.Id;}  // ↳ Führt den Zweig aus, wenn Plan is "pond" or "coop" or "kitchen" or…
         else if(Moving!=0){Moving=0;Open("");}  // ↳ Sonst gilt die Bedingung Moving!=0
     }  // ↳ Ende von Place

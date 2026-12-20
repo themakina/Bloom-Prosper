@@ -24,6 +24,7 @@ public sealed record Spec(string Name,int Width,int Depth,decimal Price,string B
         ["shed"]=new("Geräteschuppen",4,3,85,"Erweitert dein Lager um 40 Plätze."),  // ↳ Setzt ["shed"] auf eine neue Instanz mit ("Geräteschuppen",4,3,85,"Erweitert dein…
         ["pump"]=new("Regenstation",2,2,110,"Bis 6 m bewässern, mit Solarspeicher bis 9 m."),  // ↳ Setzt ["pump"] auf eine neue Instanz mit ("Regenstation",2,2,110,"Regentonne,…
         ["lake"]=new("Dorfsee",5,6,0,"Am Steg darfst du mit einer Angel bis zu zwei Fische pro Tag entnehmen."),  // ↳ Setzt ["lake"] auf eine neue Instanz mit ("Dorfsee",5,6,0,"Am Steg darfst du mit…
+        [Pasture.Kind]=new("Offenstall",5,4,148,"Raufe, Tränke und Misthaufen für bis zu vier Schafe oder Ziegen. Tiere und Heu kaufst du am Stall."),  // ↳ Weidetiere (BP-052.02): geplant über Hofrat, Katalog und Hofübersicht, nicht im Baumenü.
         ["pond"]=new("Fischteich",5,4,82.50m,"Freie Ausrichtung. Leerer Folienteich mit Erstfüllung vom Teichbauer. Besatz separat."),  // ↳ Setzt ["pond"] auf eine neue Instanz mit ("Fischteich",5,4,82.50m,"Freie…
         ["coop"]=new("Hühnerstall",6,5,96,"Ein Stall mit Auslauf für sechs Tiere. Hühner kaufst du separat."),  // ↳ Setzt ["coop"] auf eine neue Instanz mit ("Hühnerstall",6,5,96,"Ein Stall mit…
         ["kitchen"]=new("Einkochküche",5,4,124,"Früchte, Gemüse und Fisch haltbar machen. Ein Herd mit drei Plätzen."),  // ↳ Setzt ["kitchen"] auf eine neue Instanz mit ("Einkochküche",5,4,124,"Früchte, Gemüse…
@@ -135,6 +136,7 @@ public sealed class State  // ↳ Definiert die Klasse State
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public Fishery? Fishery;  // ↳ Legt Fishery vom Typ Fishery? an
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public GardenDiary? Diary;  // ↳ Legt Diary vom Typ GardenDiary? an
     public List<Workshop> Workshops=[];  // ↳ Initialisiert Workshops mit []
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public Pasture? Pasture;  // ↳ Weidetiere mit Heuboden und Misthaufen, erst ab dem ersten Offenstall gespeichert.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public bool Barrow;  // ↳ Legt Barrow vom Typ bool an
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<int>? Payload;  // ↳ Legt Payload vom Typ List<int>? an
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public Relief? Terrain;  // ↳ Legt Terrain vom Typ Relief? an
@@ -307,7 +309,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(proposed.Fence!=null)return No("Zeichne den Zaun unter Bauen → Holzzaun als ganze Linie.");  // ↳ Nur der Linienbau prüft und berechnet alle Teilstücke gemeinsam.
         if(!proposed.At.Inside||!proposed.ValidBays)return No("Ungültige Lage, Drehung oder Modulzahl.");  // ↳ Meldet die Ablehnung „Ungültige Lage, Drehung oder Modulzahl.“, falls !proposed.At.Inside||!proposed.ValidBays
         if(proposed.Kind=="pot"&&moving==0&&InStore(proposed.Display!)<1)return No("Diesen Kübel zuerst im Fachmarkt abholen.");  // ↳ Meldet die Ablehnung „Diesen Kübel zuerst im Fachmarkt abholen.“, falls proposed.Kind=="pot"&&moving==0&&InStore…
-        if(!Spec.Buildable.Contains(proposed.Kind)&&proposed.Kind is not ("bed" or "pot")||proposed.Dir is <0 or >3)return No("Unbekannter Bauplan.");  // ↳ Meldet die Ablehnung „Unbekannter Bauplan.“, falls !Spec.Buildable.Contains(proposed.Kind…
+        if(!Plannable(proposed.Kind)&&proposed.Kind is not ("bed" or "pot")||proposed.Dir is <0 or >3)return No("Unbekannter Bauplan.");  // ↳ Meldet die Ablehnung „Unbekannter Bauplan.“, falls !Spec.Buildable.Contains(proposed.Kind…
         if(moving!=0){  // ↳ Führt den Zweig aus, wenn moving!=0
             if(HoldsVase(moving))return No(VaseInUse);
             var old=By(moving);  // ↳ Initialisiert old mit By(moving)
@@ -355,7 +357,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     }  // ↳ Ende von Survey
     public Result Build(string kind,Cell at,int dir=0,int moving=0,int extension=0){  // ↳ Definiert Build mit Rückgabetyp Result
         if(Busy)return No("Schließe zuerst die laufenden Arbeiten ab.");  // ↳ Meldet die Ablehnung „Schließe zuerst die laufenden Arbeiten ab.“, falls Busy
-        if(!Spec.Buildable.Contains(kind))return No("Bitte einen Bauplan wählen.");  // ↳ Meldet die Ablehnung „Bitte einen Bauplan wählen.“, falls !Spec.Buildable.Contains(kind)
+        if(!Plannable(kind))return No("Bitte einen Bauplan wählen.");  // ↳ Meldet die Ablehnung „Bitte einen Bauplan wählen.“, falls !Spec.Buildable.Contains(kind)
         if(kind=="apple"){if(moving!=0)return No("Obstbäume bleiben am Pflanzort.");dir=0;}  // ↳ Führt den Zweig aus, wenn kind=="apple"
         var old=By(moving);  // ↳ Initialisiert old mit By(moving)
         if(moving!=0&&(old==null||old.Owner!=0||old.Kind!=kind))return No("Dieses Objekt kannst du nicht versetzen.");  // ↳ Meldet die Ablehnung „Dieses Objekt kannst du nicht versetzen.“, falls moving!=0&&(old==null||old.Owner!=0||old…
@@ -368,7 +370,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     public Result BuildSite(Site design,int moving=0){  // ↳ Definiert BuildSite mit Rückgabetyp Result
         if(Busy)return No("Schließe zuerst die laufenden Arbeiten ab.");  // ↳ Meldet die Ablehnung „Schließe zuerst die laufenden Arbeiten ab.“, falls Busy
         string kind=design.Kind;  // ↳ Initialisiert kind mit design.Kind
-        if(!Spec.Buildable.Contains(kind)&&kind!="pot"||design.Owner!=0||design.Arc!=null||moving==0&&design.Pavers)  // ↳ Prüft die Bedingung (!Spec.Buildable.Contains(kind)&&kind!="pot"||de…
+        if(!Plannable(kind)&&kind!="pot"||design.Owner!=0||design.Arc!=null||moving==0&&design.Pavers)  // ↳ Prüft die Bedingung (!Spec.Buildable.Contains(kind)&&kind!="pot"||de…
             return No("Bitte einen eigenen Bauplan wählen.");  // ↳ Meldet die Ablehnung „Bitte einen eigenen Bauplan wählen.“
         var old=By(moving);  // ↳ Initialisiert old mit By(moving)
         if(design.Chairs!=null&&design.Chairs!=old?.Chairs)return No("Ändere die Einrichtung erst an der aufgestellten Terrasse.");  // ↳ Ein Bauplan kann keinen kostenlosen Anstrich mitbringen.
@@ -398,6 +400,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     void Install(Site obj,Site? old){  // ↳ Definiert die Aktion Install
         string kind=obj.Kind;  // ↳ Initialisiert kind mit obj.Kind
         S.Sites.Add(obj with{BuiltDay=old?.BuiltDay??ConstructionDay});  // ↳ Ergänzt obj with{BuiltDay=old?… in S.Sites
+        if(kind==Pasture.Kind&&old==null)InstallFold(obj);  // ↳ Ein neuer Offenstall bekommt seine Tiergruppe mit gefüllter Tränke, Versetzen behält sie.
         if(kind=="pump"&&old==null)S.Water.Program=new(ServicedAt:S.Water.Pumped);  // ↳ Setzt S.Water.Program auf eine neue Instanz mit (ServicedAt:S.Water.Pumped), falls kind=="pump"&&old==null
         if(kind=="pond"&&old==null)Waters.Pools.Add(new(){Id=obj.Id});  // ↳ Ergänzt new(){Id=obj.Id} in Waters.Pools, falls kind=="pond"&&old==null
         if(kind=="coop"&&old==null)S.Flocks.Add(new(){Id=obj.Id});  // ↳ Ergänzt new(){Id=obj.Id} in S.Flocks, falls kind=="coop"&&old==null
@@ -430,6 +433,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             return No("Erst die Gläser fertigstellen und abholen.");  // ↳ Meldet die Ablehnung „Erst die Gläser fertigstellen und abholen.“
         if(b.Kind=="shed"&&Cold(id)!=null)return No("Erst die Kühlzellen leeren und abbauen.");  // ↳ Meldet die Ablehnung „Erst die Kühlzellen leeren und abbauen.“, falls b.Kind=="shed"&&Cold(id)!=null
         if(b.Kind=="shed"&&F.Free(false)<40*b.Modules)return No($"Im Haus müssen {40*b.Modules} Plätze frei sein.");  // ↳ Ruft No auf, falls b.Kind=="shed"&&F.Free(false)<40*b…
+        if(b.Kind==Pasture.Kind&&FoldBlock(id) is {} fold)return No(fold);  // ↳ Tiere und Mist bleiben nie ohne Offenstall zurück.
         if(b.Form?.Slice!=null)return No("Zuerst die leeren Bereiche unter Mischkultur vereinen.");  // ↳ Meldet die Ablehnung „Zuerst die leeren Bereiche unter Mischkultur vereinen.“, falls b.Form?.Slice!=null
         if(b.Grows&&F.Find(id)!.Crop!="")return No("Ernte zuerst die Pflanzen.");  // ↳ Meldet die Ablehnung „Ernte zuerst die Pflanzen.“, falls b.Grows&&F.Find(id)!.Crop!=""
         if(b.Kind=="pump"&&S.Water.Reserve>0)return No("Verbrauche das Wasser oder leere die Tonne an der Station.");  // ↳ Meldet die Ablehnung „Verbrauche das Wasser oder leere die Tonne an der Station.“, falls b.Kind=="pump"&&S.Water.Reserve>0
@@ -450,6 +454,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(b.Kind=="shed")F.Up["house"]-=b.Modules;  // ↳ Zieht b.Modules von F.Up["house"] ab, falls b.Kind=="shed"
         if(b.Kind=="pump")S.Water.RemoveStation();  // ↳ Ruft S.Water.RemoveStation auf, falls b.Kind=="pump"
         if(b.Kind=="yard")S.Retail!.Works!.Remove(id);  // ↳ Entfernt id aus S.Retail!.Works!, falls b.Kind=="yard"
+        if(b.Kind==Pasture.Kind)S.Pasture?.Herds.RemoveAll(h=>h.Id==id);  // ↳ Die leere Tiergruppe geht mit dem Stall, Heuboden und Misthaufen bleiben.
         S.Disconnected?.Remove(id);  // ↳ Setzt Dismantle fort
         S.Water.Quality?.Leach(id,1);  // ↳ Setzt Dismantle fort
         RemoveNature(id);  // ↳ Ruft RemoveNature mit id auf

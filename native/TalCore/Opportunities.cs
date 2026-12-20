@@ -67,6 +67,7 @@ internal static class GuideCatalog  // ↳ Definiert die Klasse GuideCatalog
         yield return Facility(v,"apple","Streuobst anbauen",Destination.Inspect,"Baum untersuchen");  // ↳ Gibt Facility(v,"apple","Streuobst anbauen"… als nächsten Wert aus
         yield return Facility(v,"kitchen","Vorräte einkochen",Destination.Kitchen,"Küche öffnen");  // ↳ Gibt Facility(v,"kitchen","Vorräte einkochen"… als nächsten Wert aus
         yield return Facility(v,"coop","Hühner versorgen",Destination.Flock,"Stall öffnen");  // ↳ Gibt Facility(v,"coop","Hühner versorgen"… als nächsten Wert aus
+        yield return Facility(v,Pasture.Kind,"Schafe und Ziegen halten",Destination.Flock,"Offenstall öffnen");  // ↳ Weidetiere (BP-052.02): ohne Offenstall führt der Weg zum Bau, sonst in die Tierhaltung.
         yield return Facility(v,"pond","Teich bewirtschaften",Destination.Fish,"Teich öffnen");  // ↳ Gibt Facility(v,"pond","Teich bewirtschaften"… als nächsten Wert aus
         yield return Cooling(v);  // ↳ Gibt Cooling(v) als nächsten Wert aus
         yield return Fishing(v);  // ↳ Gibt Fishing(v) als nächsten Wert aus

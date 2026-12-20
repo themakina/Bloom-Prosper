@@ -229,6 +229,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         string? link=b.Kind switch{  // ↳ Initialisiert link mit den passenden Fall für b.Kind
             "market"=>"Markt besuchen","stand"=>"Verkauf vorbereiten","pond" or "lake"=>"Fischerei öffnen",  // ↳ Für "market" gilt "Markt besuchen"
             _ when b.Owner!=0=>null,  // ↳ Für _ gilt null
+            Pasture.Kind=>FoldLink,  // ↳ Weg ins Fenster der Weidetiere (BP-052.02).
             "pump"=>"Bewässerung planen","coop"=>"Hühner versorgen","kitchen"=>"Einkochen","hut" or "shed"=>"Vorräte ansehen",  // ↳ Für "pump" gilt "Bewässerung planen"
             "well"=>WellLink,  // ↳ Für "well" gilt WellLink
             _ when b.Grows=>F.Find(b.Id) is {Crop:""}?"Saatgut auswählen":cross?CrossLink:null,  // ↳ Für _ gilt je nach F.Find(b.Id) is {Crop:""} entweder "Saatgut… oder cross?CrossLink:n…
@@ -282,6 +283,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             }else Button(12,y,w-24,38,link+"   ›",b.Kind switch{  // ↳ Ende von Bedingung b.Kind=="market"
                 "stand"=>()=>{App.Open("shop");App.OfferId=b.Id;},  // ↳ Für "stand" gilt ()=>{App.Open("shop");App.OfferId=b.Id;}
                 "pond" or "lake"=>()=>App.Open("fishery"),  // ↳ Für "pond" or "lake" gilt ()=>App.Open("fishery")
+                Pasture.Kind=>()=>App.Open("flock"),  // ↳ Die Tierhaltung zeigt am Offenstall Schafe und Ziegen.
                 "pump"=>()=>App.Open("station"),"coop"=>()=>App.Open("flock"),"kitchen"=>()=>App.Open("preserves"),  // ↳ Für "pump" gilt ()=>App.Open("station")
                 "hut" or "shed"=>()=>App.Open("supply"),  // ↳ Für "hut" or "shed" gilt ()=>App.Open("supply")
                 "well"=>OpenWellSupply,  // ↳ Für "well" gilt OpenWellSupply

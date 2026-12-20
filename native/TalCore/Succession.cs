@@ -101,7 +101,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 mask[p.Index]|=s.Kind=="path"&&!s.Pavers?verge:occupied;  // ↳ Aktualisiert mask[p.Index] über |= mit s.Kind=="path"&&!s…
                 if(s.Kind is "wood" or "apple" or "border" or "pot")mask[p.Index]|=seedTree;  // ↳ Aktualisiert mask[p.Index] über |= mit seedTree, falls s.Kind is "wood" or "apple" or "border"…
                 if(s.Kind is "pond" or "lake")mask[p.Index]|=water;  // ↳ Aktualisiert mask[p.Index] über |= mit water, falls s.Kind is "pond" or "lake"
-                if(s.Kind=="coop")mask[p.Index]|=animal;  // ↳ Aktualisiert mask[p.Index] über |= mit animal, falls s.Kind=="coop"
+                if(s.Kind is "coop" or Pasture.Kind)mask[p.Index]|=animal;  // ↳ Aktualisiert mask[p.Index] über |= mit animal, falls s.Kind=="coop"
             }  // ↳ Ende von Bedingung p.Inside
             if(s.Entrance&&s.Door.Inside)mask[s.Door.Index]|=gate;  // ↳ Aktualisiert mask[s.Door.Index] über |= mit gate, falls s.Entrance&&s.Door.Inside
         }  // ↳ Ende von Schleife über S.Sites

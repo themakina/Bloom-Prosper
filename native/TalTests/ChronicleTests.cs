@@ -73,7 +73,7 @@ static class ChronicleTests  // ↳ Definiert die Klasse ChronicleTests
         // The highest tiers stay within what the valley really offers.
         var v=Valley.Create(263);  // ↳ Initialisiert v mit Valley.Create(263)
         int produce=Valley.Content.Goods.Keys.Count(k=>!Valley.Content.Recipe(k));  // ↳ Initialisiert produce mit Valley.Content.Goods.Keys.Count(k=>!Valley…
-        Check(HonourBook.ByTrack["vielfalt"][^1].Need<=produce&&produce==39,"Vielfalt und Erzeugnisse");  // ↳ Prüft „Vielfalt und Erzeugnisse“
+        Check(HonourBook.ByTrack["vielfalt"][^1].Need<=produce&&produce==43,"Vielfalt und Erzeugnisse");  // ↳ Prüft „Vielfalt und Erzeugnisse“
         Check(HonourBook.ByTrack["land"][^1].Need==v.S.Land.Count(p=>p.Owner==0||p.Price>0),"Hofgröße und Flurkarte");  // ↳ Prüft „Hofgröße und Flurkarte“
         Check(HonourBook.ByTrack["stamm"][^1].Need==v.Buyers.Count()&&HonourBook.ByTrack["treue"][^1].Need==v.Buyers.Count(),"Haushalte");  // ↳ Prüft „Haushalte“
         var plants=Spec.Buildable.Where(Chronicle.Facility).ToArray();  // ↳ Initialisiert plants mit ein Array aus Spec.Buildable.Where(Chronicle.Facility)
