@@ -17,6 +17,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     // Preisaufschlüsselung einer Ware für den gewählten Haushalt (BP-066.05), gerechnet je Spielminute.
     string priceGood="";  // ↳ Initialisiert priceGood mit ""
     (int Household,string Good,IReadOnlyList<PricePart> Parts) priceShown=(0,"",[]);  // ↳ Initialisiert priceShown mit (0,"",[])
+    Lot? priceSource;  // ↳ Nur eine reale Charge darf vom Haustürpreis auf den Ladeschein wechseln.
+    Manifest? doorTrip;  // ↳ Die Einzelroute wird zusammen mit der aufgeschlüsselten Preisansicht aktualisiert.
     const int DemandLines=9,DoorBottom=712,DoorLine=19,DoorLines=3;  // ↳ Legt DemandLines, DoorBottom, DoorLine, DoorLines vom Typ int an
     // Read by the client probe: open page, chosen household, listed days and listed goods.
     internal (bool Open,int Household,int Days,int Goods) BudgetView=>(App.Panel=="freight"&&routePage==11,budgetHousehold,budgetRows,demandRows);  // ↳ BudgetView liefert (App.Panel=="freight"&&routePage==11…
@@ -25,6 +27,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         (priceShown.Good,priceShown.Household,priceShown.Parts.Count,priceShown.Parts.Sum(x=>x.Amount));  // ↳ Ergänzt die Deklaration von PriceView
 
     void OpenBudget(int household=0){  // ↳ Definiert die Aktion OpenBudget
+        priceGood="";  // ↳ Ein neu geöffnetes Buch beginnt ohne Warenauswahl des letzten Besuchs.
         if(household is >=2 and <=5)budgetHousehold=household;  // ↳ Setzt budgetHousehold auf household, falls household is >=2 and <=5
         comparingBudget=false;  // ↳ Jeder neue Einstieg beginnt mit den einzelnen Buchungstagen.
         demandPage=0;  // ↳ Setzt demandPage auf 0
@@ -54,16 +57,31 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende von ShownDoor
     IReadOnlyList<PricePart> ShownPrice(int id,string k){  // ↳ Definiert ShownPrice mit Rückgabetyp IReadOnlyList<PricePart>
         ShownDemand();  // ↳ Ruft ShownDemand auf
-        if(priceShown.Household!=id||priceShown.Good!=k)priceShown=(id,k,V.DoorPriceParts(id,k));  // ↳ Setzt priceShown auf (id,k,V.DoorPriceParts(id,k)), falls priceShown.Household!=id||priceShown…
+        if(priceShown.Household!=id||priceShown.Good!=k){  // ↳ Eine neue Berechnung ist nur bei anderer Auswahl oder geändertem Hofzustand nötig.
+            var sample=V.DoorSample(id,k);  // ↳ Die gezeigten Preisbestandteile und die Charge müssen zusammengehören.
+            priceShown=(id,k,sample.Parts);priceSource=sample.Source;  // ↳ Auch die leere Quelle ersetzt die vorherige Auswahl vollständig.
+            doorTrip=priceSource is {} lot?V.PlanFreight(new(lot.Store,Valley.Village,1,Lot:lot.Id,Mask:1<<(id-2))):null;  // ↳ Prüft den angezeigten ersten Stückpreis bei genau einem Haushalt am echten Startlager.
+        }  // ↳ Keine Wegsuche in unveränderten Bildern.
         return priceShown.Parts;  // ↳ Liefert priceShown.Parts
     }  // ↳ Ende von ShownPrice
     // Woraus sich der Preis des ersten Stücks an der Haustür zusammensetzt: Grundpreis, Markt, Güte,
     // Aufschläge des Haushalts und Geschmack der Sorte, jede Zeile mit ihrem Betrag in Euro.
+    void PlanDoorSample(int id,string key,Lot? source,Manifest? trip){  // ↳ Der Klick plant nur das betrachtete Stück, ohne den Verkauf zu starten.
+        var sample=V.DoorSample(id,key);  // ↳ Prüft vor der Übernahme auch Lagerwechsel und neu gebundene Ware.
+        if(!ReferenceEquals(demandOf,V)||budgetHousehold!=id||priceGood!=key||source==null||sample.Source!=source||  // ↳ Auch ein noch nicht neu gezeichnetes Fenster darf keine frühere Auswahl übernehmen.
+            trip==null||!trip.CanStart||V.PlanFreight(trip.Options) is not {CanStart:true} fresh||  // ↳ Keine automatische Ersatzcharge und kein Ausweichen auf weitere Käufer.
+            fresh.Value!=trip.Value||fresh.Value!=sample.Parts.Sum(p=>p.Amount)){  // ↳ Der inzwischen gültige Preis muss noch zum Stück im Buch passen.
+            demandOf=null;App.Tell("Die Auswahl hat sich geändert. Prüfe Charge und Preis erneut.");return;  // ↳ Bleibt bei der Preisansicht und fordert eine neue Wahl an.
+        }  // ↳ Erst ein unveränderter Vorschlag darf die Tour vorbereiten.
+        draft=fresh.Options;priceGood="";FreightTab(0);  // ↳ Die gewohnte Tourenplanung erfordert weiterhin eine ausdrückliche Freigabe.
+    }  // ↳ Es wird kein Auftrag gespeichert oder gesendet.
     void PriceBreakdown(int id,string k,string name){  // ↳ Definiert die Aktion PriceBreakdown
         T($"Preis an der Haustür · {Product(k)}",826,262,350,19,Ink,false,true);  // ↳ Ruft T auf
         Button(1186,248,222,40,"Zurück zur Nachfrage",()=>priceGood="",size:15,control:"Zurück zur Nachfrage");  // ↳ Bietet „Zurück zur Nachfrage“ als Aktion an
-        T($"Erstes Stück für {name}",826,304,400,14,Fade);  // ↳ Ruft T auf
         var parts=ShownPrice(id,k);  // ↳ Initialisiert parts mit ShownPrice(id,k)
+        string origin=priceSource is {} lot?$"Charge #{lot.Id} · {V.DepotName(lot.Store)}":"Beispiel ohne freien Bestand";  // ↳ Kennzeichnet eine bloße Beispielrechnung, bevor der Spieler plant.
+        T($"Erstes Stück für {name}",826,304,245,14,Fade);  // ↳ Die Rechnung gilt nur für das erste Stück dieser Tour.
+        T(origin,1076,304,332,14,Fade,false,false,true);  // ↳ Nennt das Startlager auch bei gekühlter Ware.
         int y=340;  // ↳ Initialisiert y mit 340
         foreach(var part in parts){  // ↳ Verarbeitet jedes part aus parts
             DrawLine(new(820,y-13),new(1414,y-13),Line,1);  // ↳ Ruft DrawLine auf
@@ -74,7 +92,13 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         DrawLine(new(820,y-13),new(1414,y-13),Line,1);  // ↳ Ruft DrawLine auf
         T("Preis an der Haustür",826,y,380,15,Ink,false,true);  // ↳ Zeichnet den Text „Preis an der Haustür“
         T(Euro.Show(parts.Sum(x=>x.Amount)),1220,y,188,15,Green,false,true,true);  // ↳ Ruft T auf
-        if(y<640)Hint("Wenn das Angebot steigt, kann der Marktpreis für weitere Stücke der Dorfrunde sinken. Der Mengenabschlag beträgt höchstens 45 %.",826,y+34,582,Fade,14,19);  // ↳ Ab der Untergrenze und bei ausgeschaltetem Markt bleibt der Stückpreis gleich.
+        if(y<575)Hint("Eigene Sorten können den Preis je nach Geschmack verändern. Bei größeren Mengen sinkt der Stückpreis um bis zu 45 %.",826,y+30,582,Fade,14,19);  // ↳ Trennt Sorteneinfluss und späteren Mengenabschlag.
+        if(doorTrip is {CanStart:false} blocked)Hint(blocked.Reason,826,670,582,Rust,14,18);  // ↳ Die tatsächliche Sperre der Tour steht vor der Schaltfläche.
+        else if(priceSource==null)T("Güte "+Valley.Content.Quality[1]+" als Beispiel · zuerst freie Ware einlagern.",826,686,582,14,Fade);  // ↳ Ohne Bestand lässt sich nur der Preis vergleichen.
+        else{  // ↳ Die freie Charge bleibt bis zur Tourfreigabe nur ein Vorschlag.
+            string variety=LotVariety(priceSource);  // ↳ Verwendet dieselbe Herkunftsbezeichnung wie der Ladeschein.
+            T($"Güte {Valley.Content.Quality[priceSource.Q]} · bis Tag {priceSource.Until}"+(variety==""?"":" · "+variety),826,686,582,15,Green);  // ↳ Ergänzt nur belegte Sorten oder Zuchtlinien.
+        }  // ↳ Die untere Leiste bleibt der Freigabe des Entwurfs vorbehalten.
     }  // ↳ Ende von PriceBreakdown
     void BudgetDays(int id){  // ↳ Zeichnet die Tagesliste und erklärt den Aufschlag für den gewählten Haushalt.
         string[] heads=["Tag","Lohn","bei dir","Fachmarkt","Etat"];  // ↳ Initialisiert heads mit ["Tag","Lohn","bei dir","Fachmarkt","Etat"…
@@ -184,8 +208,13 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             826,642,582,Fade,14,19);  // ↳ Übergibt 826
         }  // ↳ Ende von Alternativzweig
         int mask=1<<(id-2);  // ↳ Initialisiert mask mit 1<<(id-2)
-        Button(826,718,300,44,$"Für {a.Name} planen",()=>{draft=draft with{Mask=mask,Target=Valley.Village};FreightTab(0);},  // ↳ Ruft Button auf
-            blocked:V.Demand(id)>0?null:"Dieser Haushalt hat heute keinen weiteren Bedarf.",control:"Buch liefern "+id);  // ↳ Übergibt V.Demand(id)>0?null:"Dieser Haushalt hat…
+        if(priceGood!=""){  // ↳ Die Einzelrechnung führt zur konkret geprüften Ware.
+            string key=priceGood;var source=priceSource;var route=doorTrip;  // ↳ Hält die sichtbare Auswahl für den Klick fest.
+            Button(826,718,300,44,"1 Stück planen",()=>PlanDoorSample(id,key,source,route),  // ↳ Ein Wechsel des Haushalts oder der Charge erfordert eine neue Prüfung.
+                blocked:route==null?"Für dieses Beispiel fehlt freie Ware.":route.CanStart?null:route.Reason,control:"Buch liefern "+id,  // ↳ Übernimmt den tatsächlichen Sperrgrund statt eine Ersatzware zu liefern.
+                advice:"Prüfe die einzelne Charge auf dem Ladeschein. Erst die Dorfrunde startet die Lieferung.");  // ↳ Der Spieler behält die letzte Entscheidung.
+        }else Button(826,718,300,44,$"Für {a.Name} planen",()=>{draft=draft with{Mask=mask,Target=Valley.Village};FreightTab(0);},  // ↳ In der Übersicht bleibt die bisherige freie Warenwahl erhalten.
+            blocked:V.Demand(id)>0?null:"Dieser Haushalt hat heute keinen weiteren Bedarf.",control:"Buch liefern "+id);  // ↳ Die Übersicht setzt weiterhin Bedarf voraus.
         Button(1138,718,270,44,"Stammkunden",()=>OpenChronicle(3),size:16,advice:"Kauftage, Vertrauen und Treueaufschlag je Haushalt in der Hofchronik.");  // ↳ Bietet „Stammkunden“ als Aktion an
     }  // ↳ Ende von BudgetBook
 }  // ↳ Ende von Hud

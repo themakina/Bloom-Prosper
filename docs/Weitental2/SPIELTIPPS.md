@@ -1142,6 +1142,8 @@ Der Dorfplatz ist gepflastert und bepflanzt. Die Bewohner haben feste Adressen u
 
 **Warum kauft ein Haushalt nichts?** · **Frische & Wege → Haushalte → Haushaltsbuch** zeigt Lohn, Ausgaben und Etat jedes Haushalts der letzten sieben Tage und was das Dorf heute von jeder Ware kaufen würde. [Etat und Nachfrage der Haushalte lesen](FRISCHE.md#warum-kauft-ein-haushalt-nichts)
 
+**Ein Stück an die Haustür liefern** · Wähle im Haushaltsbuch einen Haushalt und klicke rechts auf eine Ware. **1 Stück planen** übernimmt die angezeigte Charge aus dem Haus oder der Kühlzelle. Fehlt freie Ware, siehst du nur einen Beispielpreis. Erst **Dorfrunde starten** erteilt den Auftrag. Für eine gemischte Ladung gehst du über **Zurück zur Nachfrage** zur Haushaltsübersicht.
+
 **Nach Ärger wieder ins Gespräch kommen** · Brichst du eine zugesagte Lieferung ab, sinkt das Vertrauen dieses Haushalts. Unter **Esc → Bloom Intelligence → Gespräche** siehst du den Stand und kannst einmal am Tag **Um Aussprache bitten**. Der Haushalt nimmt an, verlangt zuerst eine verlässliche Lieferung oder vertagt auf morgen. Verlangt er einen Beweis, zählt deine nächste pünktliche Übergabe doppelt. Eine Aussprache kostet weder Geld noch Ware.
 
 ### Wenn das Dorf weniger kaufen kann
