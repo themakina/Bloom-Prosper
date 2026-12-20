@@ -896,7 +896,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                        j!=new TaskOrder("harvest",site.Door,site.Id,j.K){CutBack=true}:  // ↳ Kein anderer Zusatz ist beim Rückschnitt erlaubt.
                     j.Tool=="sow"?!Content.Crop(j.K)||!Planting.Valid(j.Density)||j.Line<0||  // ↳ Ergänzt die Bedingung !StaffTools.Contains(j.Tool)||By(j.Id) is…
                        j!=new TaskOrder("sow",site.Door,site.Id,j.K){Density=j.Density,Line=j.Line,SeedUnits=j.SeedUnits}:  // ↳ Verknüpft die Teilausdrücke mit !=
-                       j with{WaterTarget=null,DoseLitres=null}!=new TaskOrder(j.Tool,site.Door,site.Id))||  // ↳ Verknüpft die Teilausdrücke mit !=
+                       j with{WaterTarget=null,DoseLitres=null,WaterCap=null}!=new TaskOrder(j.Tool,site.Door,site.Id))||  // ↳ Übernommene Gießarbeit kann die bestätigte Grenze mitbringen.
+                   j.WaterCap is int cap&&(j.Tool!="water"||!RuleBook.ValidCap(cap))||  // ↳ Kein anderes Werkzeug erhält ein Feld für Wasserverbrauch.
                    j.Tool!="water"&&(j.WaterTarget!=null||j.DoseLitres!=null)||j.WaterTarget is <0 or >=100||  // ↳ Verknüpft die Teilausdrücke mit &&
                    j.DoseLitres!=null&&(j.WaterTarget!=null||j.DoseLitres>S.Water.LitresPerCan||  // ↳ Pro Personalauftrag höchstens eine Kanne zulassen.
                        !Irrigation.ValidPour(j.DoseLitres,F.Find(j.Id))))return false;  // ↳ Die größere Einzeldosis setzt wie im Pflanzenrat ein großes Beet voraus.

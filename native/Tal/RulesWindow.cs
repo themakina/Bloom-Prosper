@@ -63,6 +63,18 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             ChoiceButton(870+236*((rank-1)%2),357+54*((rank-1)/2),228,46,label,()=>App.Act(V.SetRuleRank(rule.Id,value),true),  // ↳ Die Änderung löst weder Prüfung noch Zahlung aus.
                 rule.Priority==rank,size:16,control:"Regelstufe "+label,advice:"Gilt ab der nächsten Prüfung zur vollen Stunde.");  // ↳ Der ausgewählte Wert ist direkt am Knopf zu sehen.
         }  // ↳ Ende des Stufenrasters.
+        if(rule.Trigger=="dry"){  // ↳ Die Tagesgrenze am Ort der bestehenden Regel einstellen.
+            var used=Measures.Show(V.S.Water.Daily,Unit.Litre);  // ↳ Alle tatsächlich entnommenen Liter des Tages zählen.
+            string balance=rule.WaterCap is int cap?$" · noch {Measures.Show(Math.Max(0,cap-V.S.Water.Daily),Unit.Litre)}":" · ohne Grenze";  // ↳ Ein überschrittenes Limit lässt keine negative Menge zu.
+            T($"Hofverbrauch heute · {used}{balance}",870,541,466,17,Ink);  // ↳ Die Anzeige bezeichnet den gesamten Hof und kein eigenes Konto.
+            int index=0;foreach(int litres in new[]{0,5,10,20,40,80}){  // ↳ Die übliche Spanne bis zu mehreren Kannen mit einer Freigabe ohne Grenze.
+                int? limit=litres==0?null:litres;string label=limit==null?"Frei":$"{litres} l";  // ↳ Frei bedeutet dasselbe wie bei früheren Höfen.
+                ChoiceButton(870+index++*78,558,73,42,label,()=>App.Act(V.SetRuleWaterCap(rule.Id,limit),true),rule.WaterCap==limit,size:15,control:"Hoflimit "+label,  // ↳ Die Wahl gilt nur für diese Feuchteregel.
+                    advice:"Ändert die tägliche Grenze dieser Regel und verwirft ihre offenen Vorschläge. Bereits erteilte Aufträge behalten ihre Grenze.");  // ↳ Kein sofortiger Auftrag beim Umstellen.
+            }  // ↳ Ende der freien Mengenwahl.
+            Hint("Für Vorschlag und Selbst zählt der ganze Hofverbrauch. Mit Grenze passt nur eine volle Gabe über der Wasserrücklage. Größere Gaben werden übersprungen. Du kannst von Hand weitergießen.",870,623,466,Fade,16,22);  // ↳ Auch ein kleiner Rest löst keine gekürzte Gabe aus.
+            return;  // ↳ Den Platz unterhalb der Stufen nur einmal nutzen.
+        }  // ↳ Andere Auslöser behalten die bisherige Hilfe.
         Hint("Die Zahl links zeigt die Prüfreihenfolge. Bei gleicher Stufe gilt die Reihenfolge, in der du die Regeln angelegt hast. Ruhende Regeln setzen aus.",870,542,466,Fade,16,22);  // ↳ Die Nummer bezeichnet keinen garantierten Auftrag.
         Hint("Auch Sofort wartet bis zur vollen Stunde. Offene Vorschläge und laufende Arbeiten bleiben bestehen. Kosten- und Tageslimits gelten weiter.",870,654,466,Fade,16,22);  // ↳ Die Stufe ändert keine Freigaben.
     }  // ↳ Ende der Stufenwahl für Betriebsregeln.
