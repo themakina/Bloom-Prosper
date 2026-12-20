@@ -418,7 +418,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             T($"Höhe {soil.Height*100/168} %   ·   Blüten {soil.Flowers*100/255} %   ·   Gehölze {soil.Shrubs*100/255} %",671,516,768,18,Ink);  // ↳ Ruft T auf
             T($"Spuren {soil.Tracks*100/255} %   ·   Humus {soil.Humus*100/255} %   ·   Verdichtung {soil.Compaction*100/255} %",671,550,768,18,Ink);  // ↳ Ruft T auf
             bool tree=site?.Kind=="apple";  // ↳ Initialisiert tree mit site?.Kind=="apple"
-            string why=tree?"Der Schnitt verkleinert die Krone und lässt mehr Licht durch. Er ist erst nach der Ernte möglich. Der Baum wächst sechs Tage nach.":  // ↳ Initialisiert why mit je nach tree entweder "Der Schnitt… oder "Klicke auf eine…
+            string why=tree?TreeNote(site!):  // ↳ Nennt zuerst Winterruhe und Austrieb, dann den Schnitt.
                 "Klicke auf eine freie Stelle der eigenen Wiese. Mähen kürzt bis zu neun Felder. Blüten und Gehölze gehen zurück. Das Schnittgut zersetzt sich zu Humus. Wärme und Regen beschleunigen das Nachwachsen.";  // ↳ Ergänzt den Wert für why
             if(!tree){  // ↳ Prüft die Bedingung (!tree)
                 int near=V.BeeFlights().Count(v=>Math.Abs(v.Flower.X-sampleCell.X)<=3&&Math.Abs(v.Flower.Z-sampleCell.Z)<=3);  // ↳ Setzt near auf V.BeeFlights().Count(v=>Math.Abs(v…
@@ -440,6 +440,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Hint(check.Message,923,677,533,reason==null?Green:Rust,16,20);  // ↳ Macht den sofortigen Verzehr bereits vor dem Klick deutlich.
     }  // ↳ Ende von DandelionButton.
 
+    // Text unter „Bewuchs und Boden“ für einen Obstbaum: Winterruhe und Austrieb aus dem Kern (BP-103.04), dann der
+    // Schnitt. Die Spielprobe liest denselben Text und prüft, dass er über der Schaltfläche Platz findet.
+    internal string TreeNote(Site site)=>(V.Fruit(site.Id) is {} orchard?V.RestNote(orchard)+". ":"")+  // ↳ Ohne Obstbaum nur der Schnitt.
+        "Der Schnitt verkleinert die Krone und lässt mehr Licht durch. Er ist erst nach der Ernte möglich. Der Baum wächst sechs Tage nach.";  // ↳ Bisheriger Hinweis zum Schnitt.
     void CareButton(string tool,Cell where)  // ↳ Definiert die Aktion CareButton
     {  // ↳ Beginn von CareButton
         if(tool=="nurse"&&V.At(where) is {Owner:0,Grows:true} bed&&Handgriffe(bed).FirstOrDefault(a=>a.Key==tool) is {} care){  // ↳ Auch die Pinzette öffnet diesen Verlauf und verwendet dieselbe Auftragsprüfung.

@@ -8,6 +8,8 @@ public sealed class FruitTree  // ↳ Definiert die Klasse FruitTree
     public int Id,Days,Moisture=3,Fruit,RipeDay,LastPick;  // ↳ Legt Id, Days, Moisture, Fruit, RipeDay, LastPick vom Typ int an
     // Nächte mit Blütenfrost im laufenden Jahr. Der nächste Frühling beginnt wieder ohne.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Frost;  // ↳ Legt Frost vom Typ int an
+    // Winterruhe seit dem letzten Herbst (BP-103.04). Ohne Eintrag treibt der Baum im Frühling nach dem Kalender aus.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public TreeRest? Rest;  // ↳ Alte Spielstände ohne Feld bleiben gültig.
     public int Stage=>Days<3?0:Days<6?1:Days<9?2:3;  // ↳ Stage liefert je nach Days<3 entweder 0 oder Days<6?1:Days<9?2…
 }  // ↳ Ende von FruitTree
 // Frucht eines Obstbaums. Die Sorte in Inhalte/sort.json nennt sie im Feld fruit, ohne Angabe ist es der Apfel.
@@ -143,6 +145,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         return Yes($"+{count} {fruit.Plural}   ·   aus eigenem Anbau");  // ↳ Ruft Yes auf
     }  // ↳ Ende von Pick
     void FruitNight(){  // ↳ Definiert die Aktion FruitNight
+        RestNight();  // ↳ Kältestunden, Ende der Ruhe und Austrieb vor dem Wachstum der Nacht fortschreiben.
         foreach(var t in S.Trees){  // ↳ Verarbeitet jedes t aus S.Trees
             if(F.Season!=3&&t.Moisture>0){t.Moisture--;t.Days++;}  // ↳ Führt den Zweig aus, wenn F.Season!=3&&t.Moisture>0
         }  // ↳ Ende von Schleife über S.Trees
