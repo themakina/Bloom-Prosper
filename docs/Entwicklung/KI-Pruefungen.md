@@ -134,6 +134,13 @@ dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --real-model gemma-4-e2
 
 **Offen bleiben** der Nutzen im mehrjährigen Vergleich, Prüfungen mit natürlichem Spieltempo und sichtbarer Grafik, die Bildzeit und die Geräteprüfung mit Windows und GPU. Die Prüfung der CPU-Fristen liefert keine Aussage über eine bestimmte Laptop-Grafikkarte.
 
+## Hofgrenzen für verhandelte Verkäufe
+
+BP-082.03 und BP-085.01 · [Preiswahl](../Weitental2/SPIELTIPPS.md#verhandeln-und-preise-nachrechnen). Die Empfehlung beschränkt sich auf vorhandene, zulässige Optionen der jeweiligen Runde. Das Modell kann eine Kennung vorschlagen. Den Stückpreis erzeugt die Spielregel. Die Vergleichsgröße für die Abweichung ist das klassische Gebot derselben Runde.
+
+- [Marktprobe](../../native/TalTests/IntelligenceTests.cs) mit `--mind` und `OK GEBOTSGRENZEN` prüft zwei zunächst mögliche Zusagen, die Sperre bis zur Übergabe, eine neue Anfrage gegen den Restbetrag sowie Abbruch, erneute Freigabe und Laden. Die Umsätze bleiben unabhängig vom Gesprächsverlauf erhalten. Frühere Höfe ohne Umsatzstand starten die Zählung bei null.
+- [Bedienprobe](../../native/Tal/MindChecks.cs) mit `--tal-check --tal-mind` und `OK PREISEMPFEHLUNG` prüft die Eingabe der Grenzen, einen ungültigen Centbetrag und die unverbindliche Übernahme des Preisvorschlags. Sie vergleicht den gespeicherten Hof vor und nach dem Gegenangebot. Beide Proben benötigen kein Modell und belegen keine Preisqualität einer echten Inferenz.
+
 ## Abholungen im Betriebsgedächtnis
 
 BP-083.02 · [Bedienung und Vergessen](../Weitental2/SPIELTIPPS.md#abholtermine-im-liefervertrag). Die Suche nach Waren und Ereignissen verknüpft Begriffe im Spiel mit gebuchten Ergebnissen. „Fehlmenge“ umfasst beispielsweise Ausfälle und Teilabholungen. Die Suche nutzt lokal die Schreibvarianten der Hofchronik. Sie sendet weder Daten noch Suchtexte an ein Modell. Eine freie Sprachsuche über beliebige Hofdaten ist damit nicht belegt.
