@@ -36,7 +36,7 @@ public partial class Hud  // ↳ Erweitert das Hofbuch um die tägliche Erntepla
     internal string CalendarSpace {get;private set;}="";  // ↳ Zeigt den unverbindlichen Platzvergleich am ausgewählten Tag.
     void HarvestCalendarWindow(){  // ↳ Zeigt Tagesmengen links und die einzelnen Beete der Auswahl rechts.
         Modal(233,65,1134,746,$"{S.Village}    /    Tag {F.Day}    /    {Euro.Show(F.Money)}","Ernteplan");  // ↳ Nennt Dorf, aktuellen Tag und verfügbare Hofkasse.
-        LinkButton(951,111,160,43,"Übersicht",()=>reviewTab=OverviewTab,control:"Ernteplan Übersicht");  // ↳ Führt zu den neun Bereichen der Betriebsübersicht zurück.
+        LinkButton(951,111,160,43,saleList==null?"Übersicht":"Absatz",()=>reviewTab=OverviewTab,control:"Ernteplan Übersicht");  // ↳ Führt zu den neun Bereichen der Betriebsübersicht zurück.
         LinkButton(1121,111,160,43,"Tagesbuch",()=>reviewTab=0,control:"Ernteplan Tagesbuch");  // ↳ Wechselt direkt ins Tagesbuch.
         if(harvestDays.Count==0){  // ↳ Bietet einem unbepflanzten Hof einen Zugang zum Beetwerkzeug.
             T("Noch wächst nichts auf deinen Beeten.",263,236,990,24,Ink,false,true);  // ↳ Erklärt die leere Ansicht auch vor der ersten Aussaat.

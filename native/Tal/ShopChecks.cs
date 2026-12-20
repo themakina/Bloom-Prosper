@@ -161,7 +161,11 @@ public partial class Main  // ↳ Definiert die Klasse Main
             Must(Ui.HasAction("Zur Absatzübersicht")&&!Ui.HasAction("Aussaat freigeben")&&expected.SequenceEqual(ValleyStore.Encode(V)),"Verkaufswege buchen weder Ware noch Geld");  // ↳ Schließt auch einen versehentlichen Saatauftrag und Zeitfortschritt aus.
             controls+=Ui.AuditPremium();  // ↳ Auch bei großer Schrift bleibt der Rückweg im sichtbaren Fenster erreichbar.
         }  // ↳ Ende der Kontrolle einer gezeichneten Seite.
-        Hit("Absatz prüfen");yield return 0;Hit("Verkaufswege");yield return 0;yield return 0;Shown(2,before);Shot("absatzwege");  // ↳ Zwei der sechs Erbsen sind zunächst keiner Abholung zugeordnet.
+        Hit("Absatz prüfen");yield return 0;Hit("Verkaufswege");yield return 0;yield return 0;Shown(2,before);Shot("absatzwege");  // ↳ Der ursprüngliche Bedienweg bleibt erhalten.
+        var direct=Ui.DisplayedSeedMarket!;Ui.OpenOverview();yield return 0;Hit("Übersicht Absatz");yield return 0;  // ↳ Derselbe Entwurf aus dem Hofbuch.
+        Must(Ui.DisplayedOutletReview is {Crop:"pea",Plan:{} copy}&&copy.Market==direct.Market&&copy.Unsecured==2&&copy.Allocated==4,"Zwei offene Erbsen auch im Hofbuch");  // ↳ Keine Doppelzählung der vier verplanten Stücke.
+        controls+=Ui.AuditPremium();Hit("Absatz zum Plan");yield return 0;yield return 0;Shown(2,before);  // ↳ Preis, Chargen und Restmenge müssen beim Sprung in den Saatplan gleich bleiben.
+        GD.Print("OK ABSATZSPRUNG · sechs Erbsen im Entwurf, vier verplant, zwei offen, identischer Preis und Vorrat im Saatplan");  // ↳ Verbindet die beiden echten Bedienwege.  // ↳ Zwei der sechs Erbsen sind zunächst keiner Abholung zugeordnet.
         Must(V.Order("uproot",right).Ok,"Rodung neben dem Saatplan");var pending=ValleyStore.Encode(V);  // ↳ Der Auftrag sperrt die beiden Stücke aus dem wachsenden Nachbarbeet.
         yield return 0;yield return 0;Shown(0,pending);  // ↳ Das geöffnete Fenster muss die volle Zuordnung ohne erneuten Klick anzeigen.
         V.Cancel();var restored=ValleyStore.Encode(V);yield return 0;yield return 0;Shown(2,restored);  // ↳ Nach dem Abbruch bleiben wieder zwei geplante Stücke frei.
@@ -180,7 +184,9 @@ public partial class Main  // ↳ Definiert die Klasse Main
                 Must(V.Finish().Ok&&V.F.World.Open is {K:key} order&&order.Grade==grade&&order.N==wanted,"Mühle fragt die verfügbare Menge an");  // ↳ Frist, Preis und Güte stammen aus der echten Anfrage.
                 if(late)Must(V.Finish().Ok,"Erst am Folgetag planen");  // ↳ Ein Tag später reift die gleiche Sorte nach Ablauf der unveränderten Frist.
                 Must(V.Order("hoe",new(0,0)).Ok,"Beet für die Anfrage");Drain();  // ↳ Eine normale Beetfläche anlegen.
-                Must(V.RememberSowing(V.F.Tiles.Single().Id,key,0).Ok,"Ein Radieschen planen");  // ↳ Die Vorschau soll noch keine Aussaat beauftragen.
+                Must(V.RememberSowing(V.F.Tiles.Single().Id,key,0).Ok,"Ein Radieschen planen");  // ↳ Derselbe Entwurf wird in beiden Fenstern gelesen.
+                var forecast=V.MarketOverview().Single();  // ↳ Nur der Entwurf enthält die geplante Kultur.
+                Must(forecast.TooLate==late&&forecast.WrongGrade==(grade!=1)&&forecast.Market.Requested==wanted,"Frist und Güte unabhängig in der Betriebsübersicht");  // ↳ Fünf Gegenproben mit sichtbaren Anfragen.  // ↳ Die Vorschau soll noch keine Aussaat beauftragen.
                 IEnumerable<int> Read(int home,int allocated,string expected){  // ↳ Nach jedem Zustandswechsel vom gespeicherten Hof aus neu öffnen.
                     var before=ValleyStore.Encode(V);LoadWorld(ValleyStore.Decode(before));yield return 0;  // ↳ Beim Laden müssen Marktanfrage und Saatplan erhalten bleiben.
                     SwitchTool("sow");yield return 0;Hit("Saatplan öffnen");yield return 0;Hit("Absatz prüfen");yield return 0;Hit("Verkaufswege");yield return 0;yield return 0;  // ↳ Den normalen Weg zur Mengenprüfung verwenden.
