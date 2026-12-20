@@ -97,22 +97,23 @@ public static class VillageEventTests  // ↳ Bündelt die Proben zum Dorfkalend
             v.F.Market.All(x=>quotes[x.Key]==x.Value.Interest),"Nachfrage · "+string.Join(", ",five.Concat(seven).Concat(fest).Select(x=>x.Ware+" "+x.Permille)));  // ↳ Kein Preis geändert.
         // Vortag: Hofpost und Talbote kündigen den Markttag an.
         Until(v,4);  // ↳ Morgen von Tag 4.
-        var eve=Notes(v,"Dorfleben · Morgen ist Markttag · ");  // ↳ Ankündigung am Vortag.
-        Check(eve.Length==1&&eve[0] is {Day:4,Kind:BulletinKind.Market,Path:"events",Read:false}&&eve[0].Text.Contains("von 8 bis 13 Uhr auf den Dorfplatz")&&  // ↳ Prüft „Vortag“
+        var eve=Notes(v,"Dorfleben · Morgen ist Markttag auf dem Dorfplatz von 8 bis 13 Uhr. Gefragt sind ");  // ↳ Was, wo und wann zuerst, dann die Waren.
+        Check(eve.Length==1&&eve[0] is {Day:4,Kind:BulletinKind.Market,Path:"events",Read:false}&&  // ↳ Prüft „Vortag“
+            eve[0].Text.EndsWith(". Nachbarhöfe bauen ihre Marktstände auf. Gäste von auswärts bringen den Haushalten mehr Lohn.")&&  // ↳ Anlass und Gäste am Ende.
             v.Edition().Contains("Dorfleben · Morgen Markttag auf dem Dorfplatz, 8 bis 13 Uhr")&&v.Edition().Count()<=4&&v.S.GuestDay==null,"Vortag · "+eve.FirstOrDefault()?.Text);  // ↳ Talbote mit höchstens vier Zeilen.
         // Markttag: Gästetag, Meldung, Talbote und Haushalte auf dem Platz.
         Night(v);  // ↳ Morgen von Tag 5.
-        var today=Notes(v,"Dorfleben · Heute ist Markttag · ");  // ↳ Meldung am Tag.
+        var today=Notes(v,"Dorfleben · Heute ist Markttag auf dem Dorfplatz von 8 bis 13 Uhr.");  // ↳ Meldung am Tag.
         Check(v.GuestDayTonight==115&&v.S.GuestDay is {Day:5,Percent:115,Cause:"Markttag"}&&today.Length==1&&today[0].Day==5&&v.StillCurrent(today[0])&&!v.StillCurrent(eve[0])&&  // ↳ Prüft „Markttag“
             v.EventToday?.Key=="markttag"&&v.Edition().Contains("Dorfleben · Heute Markttag auf dem Dorfplatz, 8 bis 13 Uhr"),"Markttag · "+v.GuestDayTonight);  // ↳ Gästetag und Zeile des Talboten.
         int square=Gathered(v,630,"Markttag auf dem Dorfplatz");  // ↳ Haushalte um halb elf auf dem Platz.
-        Check(square>=3,$"Haushalte auf dem Markttag · {square} · "+string.Join(" | ",v.Buyers.Select(v.Whereabouts)));  // ↳ Die meisten Haushalte sind da.
-        Check(Gathered(v,830,"Markttag auf dem Dorfplatz")==0,"nach dem Markttag wieder im Alltag");  // ↳ Um 13:50 Uhr ist der Markt vorbei, auch mit persönlicher Verschiebung.
+        Check(square>=3&&v.Buyers.Count(v.AtEvent)==square,$"Haushalte auf dem Markttag · {square} · "+string.Join(" | ",v.Buyers.Select(v.Whereabouts)));  // ↳ Die meisten Haushalte sind da, AtEvent zählt dieselben.
+        Check(Gathered(v,830,"Markttag auf dem Dorfplatz")==0&&!v.Buyers.Any(v.AtEvent),"nach dem Markttag wieder im Alltag");  // ↳ Um 13:50 Uhr ist der Markt vorbei, auch mit persönlicher Verschiebung.
         Night(v);  // ↳ Morgen von Tag 6.
         Check(v.Buyers.All(a=>a.LastPay is {Day:5,Boost:115})&&v.S.GuestDay==null&&v.GuestDayTonight==Valley.GuestDayBase,"Lohnzettel mit Gästetag 115 %");  // ↳ Die Nacht wendet den Gästetag einmal an.
-        Check(Notes(v,"Dorfleben · Morgen kommt der Wanderhändler für 2 Tage · ").Single().Day==6,"Vortag des Händlers");  // ↳ Ankündigung am Vortag.
+        Check(Notes(v,"Dorfleben · Morgen kommt der Wanderhändler für 2 Tage zum Gasthof, jeweils von 9 bis 17 Uhr. Gefragt ist ").Single().Day==6,"Vortag des Händlers");  // ↳ Ankündigung am Vortag.
         Night(v);  // ↳ Morgen von Tag 7.
-        Check(v.GuestDayTonight==110&&Notes(v,"Dorfleben · Heute kommt der Wanderhändler für 2 Tage · ").Single().Day==7&&  // ↳ Prüft „Händler“
+        Check(v.GuestDayTonight==110&&Notes(v,"Dorfleben · Heute kommt der Wanderhändler für 2 Tage zum Gasthof").Single().Day==7&&  // ↳ Prüft „Händler“
             v.Edition().Contains("Dorfleben · Heute Wanderhändler am Gasthof, 9 bis 17 Uhr"),"erster Tag des Händlers");  // ↳ Gästetag und Talbote.
         int cart=Gathered(v,720,"Wanderhändler am Gasthof");  // ↳ Mittags am Planwagen.
         Check(cart>=3,$"Haushalte am Planwagen · {cart} · "+string.Join(" | ",v.Buyers.Select(v.Whereabouts)));  // ↳ Die meisten Haushalte sind da.
@@ -120,7 +121,7 @@ public static class VillageEventTests  // ↳ Bündelt die Proben zum Dorfkalend
         Check(v.GuestDayTonight==110&&Notes(v,"Dorfleben · Heute kommt der Wanderhändler").Length==1&&v.EventToday is {Start:7,Key:"haendler"},"zweiter Tag des Händlers");  // ↳ Keine zweite Meldung.
         v.F.Weather="rain";  // ↳ Probe: Regen am zweiten Tag.
         int dry=Gathered(v,780,"Wanderhändler im Gasthof");  // ↳ Bei Regen trifft sich das Dorf drinnen.
-        Check(dry>=3,$"Regen · {dry} · "+string.Join(" | ",v.Buyers.Select(v.Whereabouts)));  // ↳ Die Haushalte gehen in den Gasthof.
+        Check(dry>=3&&v.Buyers.Count(v.AtEvent)==dry,$"Regen · {dry} · "+string.Join(" | ",v.Buyers.Select(v.Whereabouts)));  // ↳ Die Haushalte gehen in den Gasthof, auch dort zählen sie als dabei.
         // Am Vortag des Schautags nennt die Dorfschau das Fest, eine eigene Meldung gibt es nicht.
         Until(v,13);  // ↳ Morgen von Tag 13.
         var show=Notes(v,"Dorfschau · Morgen ist Frühjahrsschau · ").Single();  // ↳ Ankündigung der Dorfschau.

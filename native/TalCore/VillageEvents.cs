@@ -24,6 +24,7 @@ public sealed record VillageEventSpec(string Key,string Kind,string Name,int Day
     public bool Fixed=>Kind==Valley.FestivalKind;  // ↳ Jahreszeitenfeste stehen fest im Kalender und sind nicht wählbar.
     public string Where=>Place=="inn"?"am Gasthof":"auf dem Dorfplatz";  // ↳ Ort in Sätzen der Hofpost und des Talboten.
     public string Whither=>Place=="inn"?"zum Gasthof":"auf den Dorfplatz";  // ↳ Ziel in Sätzen wie „kommen auf den Dorfplatz“.
+    public string Spot=>Place=="inn"?"Gasthof":"Dorfplatz";  // ↳ Ort als Wort für Kalender und Listen.
 }  // ↳ Ende von VillageEventSpec
 
 // Ein wählbares Ereignis für die Spielleitung: Kennung, Art, Name, erster Tag, Dauer, Anlass und Wirkung in Worten.
@@ -90,9 +91,9 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um Dorfkalender und 
         new("lichtermarkt",FestivalKind,"Lichtermarkt",1,960,1200,120,0,0,[3],["kale","lavender","garlic","beet","egg","lambslettuce"],2,40,"square",  // ↳ Winter: Lichter zur Winterschau.
             "Das Dorf schmückt den Platz zur Winterschau mit Lichtern","Lichterketten und Tannengrün"),  // ↳ Anlass und Schmuck.
         new("markttag","market","Markttag",1,480,780,115,6,35,[0,1,2],[],2,30,"square",  // ↳ Wählbar von Frühling bis Herbst.
-            "Nachbarhöfe bauen Marktstände auf dem Dorfplatz auf","Marktstände mit Markisen"),  // ↳ Anlass und Schmuck.
+            "Nachbarhöfe bauen ihre Marktstände auf","Marktstände mit Markisen"),  // ↳ Anlass und Schmuck.
         new("haendler","visit","Wanderhändler",2,540,1020,110,12,25,[0,1,2,3],[],1,45,"inn",  // ↳ Wählbar das ganze Jahr, zwei Tage lang.
-            "Ein Händler aus der Stadt hält mit seinem Planwagen am Gasthof","Planwagen vor dem Gasthof"),  // ↳ Anlass und Schmuck.
+            "Ein Händler aus der Stadt kauft am Planwagen für die Stadt ein","Planwagen vor dem Gasthof"),  // ↳ Anlass und Schmuck.
     ];  // ↳ Ende von EventCatalog
     public static VillageEventSpec? EventSpec(string? key)=>Array.Find(EventCatalog,s=>s.Key==key);  // ↳ Art zur Kennung oder null.
 
@@ -258,26 +259,35 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um Dorfkalender und 
         return chosen;  // ↳ Ziel während des Termins.
     }  // ↳ Ende von FestiveOuting
 
-    // Zeile des Talboten zu einem Termin heute oder in den nächsten drei Tagen, sonst "".
-    public string EventLine(){  // ↳ Höchstens eine Zeile.
+    // Zeile des Talboten zu einem Termin heute oder in den nächsten drei Tagen, getrennt in Kopf und Ort mit Zeiten,
+    // etwa „Dorfleben · Morgen Markttag“ und „auf dem Dorfplatz, 8 bis 13 Uhr“. Der Talbote zeigt den Kopf als
+    // Verweis zum Dorfkalender. Ohne Termin in Sicht sind beide Teile leer.
+    public (string Head,string Detail) EventHeadline(){  // ↳ Höchstens ein Termin, der nächste zuerst.
         foreach(var e in EventsAhead(F.Day,F.Day+3)){  // ↳ Der nächste Termin zuerst.
             string when=e.Covers(F.Day)?"Heute":e.Start==F.Day+1?"Morgen":$"In {e.Start-F.Day} Tagen";  // ↳ Zeitangabe.
-            string what=e.Spec.Fixed?$"{e.Name} mit {ShowName(e.Start)}":e.Name;  // ↳ Feste nennen die Dorfschau mit.
-            return $"Dorfleben · {when} {what} {e.Spec.Where}, {HoursText(e.Spec.Open,e.Spec.Close)[4..]}";  // ↳ Ort und Zeiten, etwa „8 bis 13 Uhr“.
+            string show=e.Spec.Fixed?$"mit {ShowName(e.Start)} ":"";  // ↳ Feste nennen die Dorfschau mit.
+            return ($"Dorfleben · {when} {e.Name}",$"{show}{e.Spec.Where}, {HoursText(e.Spec.Open,e.Spec.Close)[4..]}");  // ↳ Ort und Zeiten, etwa „8 bis 13 Uhr“.
         }  // ↳ Ende von Schleife über EventsAhead
-        return "";  // ↳ Kein Termin in Sicht.
-    }  // ↳ Ende von EventLine
+        return ("","");  // ↳ Kein Termin in Sicht.
+    }  // ↳ Ende von EventHeadline
+    // Dieselbe Zeile in einem Stück für den Talboten im Kern, "" ohne Termin.
+    public string EventLine()=>EventHeadline() is {Head.Length:>0} line?$"{line.Head} {line.Detail}":"";  // ↳ Kopf und Ort mit Leerzeichen.
 
     // Hofpost am Morgen: am Vortag und am ersten Tag eines wählbaren Termins. Feste nennt die Ankündigung der Dorfschau.
+    // Was, wann und wo steht vorn, damit die Karte es in zwei Zeilen zeigt. Anlass und Gäste folgen im vollen Text.
     string? EventNotice(){  // ↳ Text oder null.
         var e=EventToday is {} now&&now.Start==F.Day?now:EventOn(F.Day+1) is {} next&&next.Start==F.Day+1?next:null;  // ↳ Beginnt heute oder morgen ein Termin?
         if(e==null||e.Spec.Fixed)return null;  // ↳ Feste kündigt die Dorfschau an.
         string when=e.Start==F.Day?"Heute":"Morgen";  // ↳ Heute oder morgen.
         string wares=e.Wares.Count switch{0=>"",1=>$" Gefragt ist {WareList(e.Wares)}.",_=>$" Gefragt sind {WareList(e.Wares)}."};  // ↳ Gefragte Waren in Einzahl oder Mehrzahl.
-        string days=e.Spec.Days>1?$" für {e.Spec.Days} Tage":"";  // ↳ Dauer bei mehrtägigen Terminen.
-        return $"Dorfleben · {when} {(e.Spec.Kind=="visit"?"kommt der":"ist")} {e.Name}{days} · {e.Spec.Cause}. "+  // ↳ Art und Anlass.
-            $"Die Haushalte kommen {HoursText(e.Spec.Open,e.Spec.Close)} {e.Spec.Whither}. Gäste von auswärts bringen ihnen mehr Lohn.{wares}";  // ↳ Zeiten, Gäste und Waren.
+        string what=e.Spec.Kind=="visit"  // ↳ Besuch oder Termin am Ort.
+            ?$"kommt der {e.Name}"+(e.Spec.Days>1?$" für {e.Spec.Days} Tage":"")+$" {e.Spec.Whither}, {(e.Spec.Days>1?"jeweils ":"")}{HoursText(e.Spec.Open,e.Spec.Close)}"  // ↳ „kommt der Wanderhändler für 2 Tage zum Gasthof, jeweils von 9 bis 17 Uhr“.
+            :$"ist {e.Name} {e.Spec.Where} {HoursText(e.Spec.Open,e.Spec.Close)}";  // ↳ „ist Markttag auf dem Dorfplatz von 8 bis 13 Uhr“.
+        return $"Dorfleben · {when} {what}.{wares} {e.Spec.Cause}. Gäste von auswärts bringen den Haushalten mehr Lohn.";  // ↳ Art, Ort, Zeit, Waren, Anlass und Gäste.
     }  // ↳ Ende von EventNotice
+    // Steht ein Haushalt gerade beim heutigen Termin? Dieselbe Auskunft wie Whereabouts, bei Regen auch im Gasthof.
+    // Für den Dorfkalender und für Freundschaften, die beim Plaudern auf einem Fest mehr zählen sollen.
+    public bool AtEvent(Agent a)=>a.Id>=2&&EventToday is {} e&&Whereabouts(a).StartsWith(e.Name+" ",StringComparison.Ordinal);  // ↳ Name des Termins vorn in der Auskunft.
     // Satz zum Jahreszeitenfest für die Ankündigung der Dorfschau, "" ohne Dorfleben.
     string FestivalSentence(int day)=>EventOn(day) is {Spec.Fixed:true} fest  // ↳ Nur am Schautag mit Dorfleben.
         ?$" Dazu ist {fest.Name} {fest.Spec.Where} ab {ClockText(fest.Spec.Open)}: {fest.Spec.Look}.":"";  // ↳ Name, Ort, Beginn und Schmuck.
