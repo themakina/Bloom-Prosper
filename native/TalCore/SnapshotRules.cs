@@ -296,6 +296,7 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
             Require(a.Jobs.All(j=>j.Cut==0||i==0&&j.Tool=="mow"),"Mähbereich");  // ↳ Prüft „Mähbereich“
             Require(a.Jobs.All(j=>j.Supply==null||i==0&&j.Tool=="purify"),"Stromangebot der Aufbereitung");  // ↳ Keine Speicherentnahme durch andere Aufträge oder Personen.
             Require(a.Jobs.All(j=>j.WaterCap==null||i==0&&j.Tool=="water"&&RuleBook.ValidCap(j.WaterCap.Value)&&j.PourLeft<=j.WaterCap.Value),"Hoflimit der Gießarbeit");  // ↳ Nur für den Gießauftrag der Hofleitung sind bestätigte Grenzen zulässig.
+            Require(a.Jobs.All(j=>j.NeedCap==null||i==0&&j.ValidNeedCap(v.F.Find(j.Id))),"Bedarfsgrenze des Pflegewegs");  // ↳ Nur echte eigene Bedarfsaufträge dürfen die gespeicherte Menge tragen.
             Require(a.Jobs.All(j=>j.DoseLitres==null||i==0&&j.Tool=="water"&&j.WaterTarget==null&&Irrigation.ValidPour(j.DoseLitres,v.F.Find(j.Id))),"Wassermenge");  // ↳ Prüft „Wassermenge“
             Require(a.Jobs.All(j=>j.WaterTarget==null||i==0&&j.Tool=="water"&&j.WaterTarget is >=0 and <100),"Gießziel");  // ↳ Prüft „Gießziel“
             Require(a.Jobs.All(j=>(j.Line==0||i==0&&j.Tool=="sow"&&j.Line>0)&&(j.Mate==0||i==0&&j.Tool=="cross"&&j.Mate>0)),"Zuchtauftrag");  // ↳ Prüft „Zuchtauftrag“

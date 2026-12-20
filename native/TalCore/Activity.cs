@@ -29,6 +29,9 @@ public sealed record TaskOrder(string Tool,Cell Goal,int Id=0,string K="",int Q=
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public FilterPower? Supply {get;init;}  // ↳ Die bestätigte Stromaufteilung an den Auftrag am Brunnen binden.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public int? WaterCap {get;init;}  // ↳ Nur Gießaufträge mit einer bei der Regel bestätigten Grenze behalten sie bis zur vollständigen Gabe.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public decimal? DoseLitres {get;init;}  // ↳ Definiert die Eigenschaft DoseLitres vom Typ decimal?
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public decimal? NeedCap {get;init;}  // ↳ Beim begrenzten Pflegeweg höchstens die bestätigte Bedarfsmenge je Beet.
+    internal bool ValidNeedCap(Tile? bed)=>NeedCap==null||Tool=="water"&&bed!=null&&WaterTarget==null&&WaterCap==null&&  // ↳ Weder freie Zielwerte noch das Tageslimit der Betriebsregel mit dem Pflegeweg vermischen.
+        NeedCap>0&&Irrigation.ValidPour(NeedCap,bed)&&(PourLeft==0?DoseLitres==0:DoseLitres==null&&NeedCap==PourLeft);  // ↳ Beim Nachfüllen ausschließlich die offene Restmenge zulassen.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Cut {get;init;}  // ↳ Definiert die Eigenschaft Cut vom Typ int
     // Seed lot of a sowing, fixed when the order is placed (0 = trade seed),
     // and the bed of the pollen donor of a cross.
@@ -655,10 +658,10 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             decimal demand=WaterRequired(j);  // ↳ Initialisiert demand mit WaterRequired(j)
             if(j.WaterCap is int cap&&!FitsWaterCap(cap,demand))return No("Gießauftrag gestoppt. Hoflimit oder Wasserrücklage reicht nicht mehr für die vollständige Gabe.");  // ↳ Den noch offenen Bedarf vor jeder Kanne prüfen, keine verkürzte Gabe erfinden.
             // Round moisture once for the complete dose, not once per can.
-            decimal goal=j.PourLeft>0?j.PourGoal:Irrigation.After(b,demand);  // ↳ Initialisiert goal mit je nach j.PourLeft>0 entweder j.PourGoal oder Irrigation.After…
-            decimal litres=j.PourLeft>0?S.Water.ContinuePour(b,j.PourLeft,Diary.Trials):S.Water.Give(b,j.WaterTarget,j.DoseLitres,Diary.Trials);  // ↳ Initialisiert litres mit je nach j.PourLeft>0 entweder S.Water.ContinueP… oder S.Water.Give(b,j…
-            if(actor==Player&&litres>0&&litres<demand&&S.Water.Well>0&&b.Soil.Moisture<100)  // ↳ Ruft actor.Jobs.Insert auf, falls actor==Player&&litres>0&&litres<demand&&…
-                actor.Jobs.Insert(1,j with{PourLeft=demand-litres,PourGoal=goal,DoseLitres=null});  // ↳ Ruft actor.Jobs.Insert auf
+            decimal goal=j.PourLeft>0&&j.NeedCap==null?j.PourGoal:Irrigation.After(b,demand);  // ↳ Bei gesunkenem Bedarf das alte Ziel nicht nachträglich herstellen.
+            decimal litres=j.PourLeft>0?S.Water.ContinuePour(b,demand,Diary.Trials):S.Water.Give(b,j.WaterTarget,j.NeedCap!=null?demand:j.DoseLitres,Diary.Trials);  // ↳ Die heute nötige Gabe und ihre bestätigte Obergrenze zugleich einhalten.
+            if(actor==Player&&litres>0&&litres<demand&&S.Water.Well>0&&b.Soil.Moisture<100)  // ↳ Nur noch wirklich benötigte Restmengen nachfüllen.
+                actor.Jobs.Insert(1,j with{PourLeft=demand-litres,PourGoal=goal,DoseLitres=null,NeedCap=j.NeedCap!=null?demand-litres:null});  // ↳ Die erste Kanne nicht noch einmal in die Freigabe rechnen.
             else if(j.PourLeft>0&&litres==demand&&goal>b.Soil.ExactMoisture)b.Soil.SetMoisture(goal);  // ↳ Sonst gilt die Bedingung j.PourLeft>0&&litres==demand&&goal>b.Soil…
             if(litres>0)PlantState(b).Record(new(F.Day,"water",litres){Minute=Math.Min(1439,(int)F.Minutes)});  // ↳ Ruft PlantState(b).Record auf, falls litres>0
             return litres>0?Yes($"{Measures.Show(litres,Unit.Litre)} gegossen"+(Game.Wet(b)?"":$" · noch {Measures.Show(Irrigation.Missing(b),Unit.Litre)} bis zum Bedarf")):No("Kein Wasser verfügbar oder Boden feucht.");  // ↳ Liefert je nach litres>0 entweder Yes($"{Measures… oder No("Kein Wasser…
@@ -767,6 +770,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     internal static double WorkSpeed(TaskOrder job,Condition body)=>job.Tool is  // ↳ WorkSpeed liefert je nach job.Tool is "hoe" or… entweder body.WorkRate oder 1
         "hoe" or "sow" or "weed" or "feed" or "water" or "save_seed" or "cross" or "harvest" or "pick" or "fish_catch" or "fish_clean"?body.WorkRate:1;  // ↳ Ergänzt die Deklaration von WorkSpeed
     public decimal WaterRequired(TaskOrder job)=>job.Tool switch{  // ↳ WaterRequired liefert den passenden Fall für job.Tool
+        "water" when job.NeedCap is decimal cap&&F.Find(job.Id) is {} limited=>Math.Min(cap,Irrigation.Missing(limited)),  // ↳ Vorschau und Ausführung nutzen dieselbe aktuelle Bedarfsgrenze.
         "water" when F.Find(job.Id) is {} bed=>job.PourLeft>0?job.PourLeft:S.Water.Required(bed,job.WaterTarget,job.DoseLitres),  // ↳ Für "water" gilt je nach job.PourLeft>0 entweder job.PourLeft oder S.Water.Required…
         "roots" when Fruit(job.Id) is {} tree=>Math.Max(0,4-tree.Moisture),  // ↳ Für "roots" gilt den größeren Wert aus (0,4-tree.Moisture)
         _=>0  // ↳ Für _ gilt 0
