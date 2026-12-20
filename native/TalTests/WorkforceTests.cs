@@ -1555,6 +1555,16 @@ static class WorkforceTests  // ↳ Definiert die Klasse WorkforceTests
             Check(farmDeal.TaskRank("harvest",bed.Id).Rank==(partial?2:4),"Kleine Ernte nur für Teilabholung vorziehen");  // ↳ Ein einziges Beet genügt nicht für die volle Zusage.
             Stock(farmDeal,"radish",terms.Units);Check(farmDeal.TaskRank("harvest",bed.Id).Rank==4,"Vorrat deckt die heutige Abholung");  // ↳ Bei ausreichendem Hausbestand nichts unnötig vorziehen.
         }  // ↳ Ende des Vertragsvergleichs.
+        var threshold=Farm(1);var offer=threshold.DealQuote("radish",new(1,7){Start=1,PartialFrom=7},true,0);  // ↳ Erst sieben von acht Radieschen erfüllen die vereinbarte Teilmenge.
+        Accept(threshold.SignDeal(offer));Accept(threshold.SetEveningPriority(true));Accept(threshold.Finish());  // ↳ Den echten Abholtag mit aktiver Personalregel erreichen.
+        var crop=threshold.F.Tiles.Single();crop.Age=crop.Definition.Days;int count=threshold.Game.HarvestUnits(crop);  // ↳ Die nötige Ergänzung aus dem wirklichen Ertrag des Beets ermitteln.
+        Check(count is >0 and <7&&offer.Units==8,"Kleine Ernte vor der Teilschwelle");Stock(threshold,"radish",6-count);threshold=Reload(threshold);  // ↳ Einschließlich Ernte zusammen sechs Stück, mit vollständigen Chargen.
+        Check(threshold.TaskRank("harvest",crop.Id).Rank==Valley.NormalRank&&threshold.RemainingDealWeeks()[0].Evening.ExpectedPickup==0,"Sechs Stück reichen nicht für eine Siebenerabholung");  // ↳ Die Ernte bleibt frei wählbar, erhält jedoch keinen automatischen Vorrang.
+        Stock(threshold,"radish",1);threshold=Reload(threshold);  // ↳ Das siebte Stück erreicht die Grenze genau.
+        Check(threshold.TaskRank("harvest",crop.Id).Why=="Abholung"&&threshold.RemainingDealWeeks()[0].Evening.ExpectedPickup==7,"Sieben Stück machen die Teilabholung möglich");  // ↳ Nur der jetzt wirksame zusätzliche Ertrag steigt in der Arbeitsliste auf.
+        Accept(threshold.Order("harvest",At(threshold,0)));Drain(threshold);Accept(threshold.Finish());  // ↳ Tatsächliche Ernte und Abgabe statt einer reinen Planzahl.
+        var bill=threshold.F.Reports[^1].Log;Check(bill.Sales.GetValueOrDefault("radish")==7&&bill.Expense.GetValueOrDefault("Vertragsstrafe")==offer.Penalty,"Sieben abgeholt, eine Strafe");  // ↳ Die vollständige Zusage ist dadurch noch nicht erfüllt.
+        Console.WriteLine("OK ABHOLVORRANG PERSONAL · sechs Stück unter der Schwelle, sieben nach Laden vorgezogen und mit einer Strafe abgeholt");  // ↳ Abgleich von Personalentscheidung und realer Zahlung.
         Console.WriteLine("OK ABENDVORRANG · freiwillig, Station, trockene Nacht, Teilabholung, Laden und ein Schichtlohn");  // ↳ Den Kernweg im Prüfprotokoll belegen.
     }  // ↳ Ende des Vorrangs vor dem Tageswechsel.
     static void DeadlinePriority(){  // ↳ Einen späteren Wunsch gegen persönliche Stufe, Zonenwahl und Tagesgrenze abgleichen.

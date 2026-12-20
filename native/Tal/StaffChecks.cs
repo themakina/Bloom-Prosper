@@ -29,6 +29,28 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Open("");yield return 0;  // ↳ Zum Hof zurück.
         GD.Print("OK PFLEGEKALENDER · Bewerbungen, drei Personen, direkte Zuständigkeit, Gießen und Jäten für drei Dienste ohne Vorauszahlung");  // ↳ Eigener Bediennachweis.
     }  // ↳ Ende der Kalenderprobe.
+    IEnumerable<int> PickupWorkChecks(){  // ↳ Die verfügbare Ernte ist erst nach der Rückkehr zum Haus sichere Ware.
+        LoadWorld(Valley.Create(263));Open("");yield return 0;int text=Desk.Text;bool list=Desk.DetailedJobs;Desk.Text=120;Desk.DetailedJobs=true;  // ↳ Beide Formen des Arbeitsplans mit großer Schrift prüfen.
+        var at=new Cell(0,0);Must(V.Order("hoe",at).Ok,"Abholbeet");Drain();Must(V.Order("sow",at,"radish").Ok,"Radieschen für die Abholung");Drain();  // ↳ Ein echtes Beet für die spätere Zuteilung anlegen.
+        var q=V.DealQuote("radish",new(1,7){Start=1,PartialFrom=7},true,0);Must(V.SignDeal(q).Ok&&V.Finish().Ok,"Teilabholung ab sieben Stück");  // ↳ Kein künstliches Verschieben des Abholtermins.
+        var bed=V.F.Tiles.Single();bed.Age=bed.Definition.Days;int n=V.Game.HarvestUnits(bed);Stock("radish",7-n);  // ↳ Hausvorrat und eine Ernte erreichen gemeinsam genau die vereinbarte Schwelle.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;var before=ValleyStore.Encode(V);  // ↳ Die Vorschau nach dem Laden aus den vorhandenen Aufträgen ableiten.
+        KeyPress(Key.U);yield return 0;yield return 0;Ui.AuditPremium();  // ↳ Die ausführliche Liste über die Tastatur aufrufen.
+        Must(Ui.WorkPickup is {Expected:7,Minimum:7,Ordered:0} first&&first.Open==n&&first.Stock==7-n&&Ui.HasAction("Arbeitsplan"),"Freie Ernte für sieben Stück");  // ↳ Noch keine Arbeit gebucht.
+        Hit("Abholungen zur Arbeit");yield return 0;yield return 0;Must(Ui.DealByEvening&&Ui.DealRows.Single().Evening.ExpectedPickup==7,"Abholplan zu den Aufträgen");  // ↳ Personal und tatsächliche Vertragsansicht rechnen die gleiche Teilmenge.
+        Hit("Zur Arbeit");yield return 0;Hit("Arbeitsplan");yield return 0;Ui.AuditPremium();  // ↳ Auch in der kurzen Liste bleibt die Vertragsansicht erreichbar.
+        Hit("Abholungen zur Arbeit");yield return 0;Hit("Zur Arbeit");yield return 0;  // ↳ Beim zweiten Sprung zur Übersicht statt zur ausführlichen Liste zurückkehren.
+        Must(Panel=="jobs"&&Ui.HasAction("Arbeitsliste")&&before.SequenceEqual(ValleyStore.Encode(V)),"Aufträge ohne Änderung verglichen");  // ↳ Keine Zeit, Ware oder Lohn für eine Auskunft abziehen.
+        Open("");Must(V.Order("harvest",at).Ok,"Abholernte selbst vormerken");var ordered=ValleyStore.Encode(V);  // ↳ Die eigene Reservierung ist für das Personal keine freie zweite Aufgabe.
+        Ui.OpenStaff(1);yield return 0;yield return 0;Ui.AuditPremium();  // ↳ Auch ohne gebuchte Schicht die Aufgaben prüfen.
+        Must(Ui.WorkPickup is {Expected:7,Open:0} plan&&plan.Ordered==n&&Ui.ControlTip("Abholungen zur Arbeit").Contains("eingeteilt "+n),"Einmal eingeteilte Ernte");  // ↳ Sichtbare Einkaufsmengen bleiben vom Auftrag getrennt.
+        Hit("Abholungen zur Arbeit");yield return 0;Hit("Zum Personal");yield return 0;Must(Ui.StaffView.Tab==1,"Zurück zu Aufgaben");  // ↳ Kein Wechsel zum Bewerberbereich.
+        Hit("Personal Vorrang");yield return 0;Hit("Vorrang Fristen");yield return 0;Ui.AuditPremium();  // ↳ Neben der Fristsetzung die Abholung prüfen.
+        Hit("Abholungen zur Arbeit");yield return 0;Hit("Zum Personal");yield return 0;  // ↳ Auch das Untermenü muss die Fristen erhalten.
+        Must(Ui.HasAction("Abendvorrang")&&ordered.SequenceEqual(ValleyStore.Encode(V)),"Rückkehr ohne Doppelauftrag");  // ↳ Die Regel wird nicht von selbst aktiviert.
+        Open("");Drain();Must(V.DealStock("radish",0)==7,"Sieben Stück am Haus");Desk.Text=text;Desk.DetailedJobs=list;  // ↳ Erst die echte Heimkehr der eigenen Ernte schließt die Lücke bis zur Teilmenge.
+        GD.Print("OK ABHOLARBEIT 3D · Arbeitsliste, Arbeitsplan, Personal und Fristen · sieben Stück nach Heimkehr, keine doppelte Zuteilung, Rückweg bei 120 %");  // ↳ Eigener Nachweis der vier Aufrufe.
+    }  // ↳ Ende der Bedienprobe.
     IEnumerable<int> StaffChecks(){  // ↳ Definiert StaffChecks mit Rückgabetyp IEnumerable<int>
         phase="Personal";  // ↳ Setzt phase auf "Personal"
         var primary=Store;int slot=Slot;Store=new(System.IO.Path.Combine(QaDir,"personal"));  // ↳ Initialisiert primary mit Store
@@ -533,6 +555,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
             controls,", ",ownControls," und ",listControls," Bedienflächen ohne Überlagerung");  // ↳ Übergibt controls
         // The camera probe follows without a frame of its own. Leave no window behind.
         Open("");yield return 0;  // ↳ Ruft Open mit "" auf
+        foreach(int frame in PickupWorkChecks())yield return frame;  // ↳ Der Abholplan bleibt auch ohne KI im Arbeitsplan erreichbar.
         foreach(int frame in CareDayChecks())yield return frame;  // ↳ Personal aus der mehrtägigen Pflegeansicht einrichten.
         Store=primary;Slot=slot;  // ↳ Setzt Store auf primary
     }  // ↳ Ende von StaffChecks
