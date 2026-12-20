@@ -2,7 +2,7 @@
 
 [Startseite](README.md) · [Spieltipps nach Thema](docs/Weitental2/SPIELTIPPS.md) · [Spielumfang A–Z](SPIELUMFANG.md)
 
-Diese Anleitung gilt für [Windows 1.4.0.0](https://github.com/themakina/Bloom-Prosper/releases/latest). Den schnellen Weg zu einzelnen Aufgaben findest du im [Spielumfang von A bis Z](SPIELUMFANG.md).
+Diese Anleitung gilt für [Windows 1.5.0.0](https://github.com/themakina/Bloom-Prosper/releases/latest). Den schnellen Weg zu einzelnen Aufgaben findest du im [Spielumfang von A bis Z](SPIELUMFANG.md).
 
 Du startest mit 32 €, einem Haus, einem Brunnen und sechs Portionen Saatgut. Insgesamt kannst du 30 Kulturen auf Beeten anbauen. Für die erste Ernte kannst du direkt auf dem Hof bleiben. Alternativ führt dich der [Rundgang im Schaugarten](docs/Weitental2/SPIELTIPPS.md#den-sommergarten-erkunden) auf einen bereits ausgebauten Hof.
 

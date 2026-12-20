@@ -183,7 +183,7 @@ BP-034.04	Verarbeitung aller Baumfrüchte in der Hofküche	lifecycle	Bloom Lifec
 BP-034.05	Cranberry im Moorbeet	lifecycle	Bloom Lifecycle	Geplant	–
 BP-035.01	Botanische Wuchsformen	lifecycle	Bloom Lifecycle	Kein Modellauftrag	–
 BP-035.02	Zwölf weitere Beetkulturen aus dem Pflanzenkatalog	lifecycle	Bloom Lifecycle	Kein Modellauftrag	–
-BP-035.03	Paprika und Chili als Kulturformen einer Art	lifecycle	Bloom Lifecycle	Geplant	–
+BP-035.03	Paprika und Chili als Kulturformen einer Art	lifecycle	Bloom Lifecycle	Kein Modellauftrag	–
 BP-035.04	Schnittblumen und Floristik	lifecycle	Bloom Lifecycle	Kein Modellauftrag	–
 BP-035.05	Gräser, Rasen und Heu	lifecycle	Bloom Lifecycle	Geplant	–
 BP-039.01	Beetvergleich	research	Bloom Research	Kein Modellauftrag	–
@@ -579,9 +579,9 @@ BP-035.53	Spielrasen für den Durchgang freigeben	lifecycle	Bloom Lifecycle	Gepl
 BP-036.02	Vom Sortennamen zur Saat der Grundkultur	botany	Bloom Botany	Kein Modellauftrag	–
 BP-038.18	Unterlage und Tomatensorte getrennt weiterführen	genetics	Bloom Genetics	Geplant	–
 BP-038.19	Feuerbohnenblüten vor Fremdpollen schützen	genetics	Bloom Genetics	Geplant	–
-BP-038.20	Kürbissaat je Mutterfrucht getrennt gewinnen	genetics	Bloom Genetics	Geplant	–
+BP-038.20	Kürbissaat je Mutterfrucht getrennt gewinnen	genetics	Bloom Genetics	Kein Modellauftrag	–
 BP-038.21	Paprikalinien anhand von Geschwistergruppen auswählen	genetics	Bloom Genetics	Geplant	–
-BP-038.22	Blütezeiten von Stangenbohnen für eine Kreuzung abstimmen	genetics	Bloom Genetics	Geplant	–
+BP-038.22	Blütezeiten von Stangenbohnen für eine Kreuzung abstimmen	genetics	Bloom Genetics	Kein Modellauftrag	–
 BP-038.23	Zuckererbsen in eine Elternlinie zurückkreuzen	genetics	Bloom Genetics	Geplant	–
 BP-038.24	Buschbohnensaat mit einer Stichprobe testen	genetics	Bloom Genetics	Geplant	–
 BP-038.25	Buschbohnen als getrennte Sicherheitsreserve lagern	genetics	Bloom Genetics	Geplant	–

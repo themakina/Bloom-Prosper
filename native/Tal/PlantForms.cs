@@ -481,6 +481,30 @@ public static partial class Crops  // ↳ Definiert die Klasse Crops
                         Stalk(at,at-Up*(.06f*g)+Dir(angle+i*2.1f)*(.012f*g),.008f*g,.006f*g,new("5f8a3a"),false,2);  // ↳ Ruft Stalk auf
                     }  // ↳ Ende von Zählschleife
                     break;  // ↳ Verlässt den aktuellen Fall oder die Schleife
+                case "paprika":  // ↳ Gemüsepaprika: drei kantige Früchte hängen unter den Trieben.
+                    for(int j=0;j<3;j++){  // ↳ Je eine Frucht an den drei unteren Trieben der Kräuterform.
+                        var shoot=Dir(angle+Step*j);  // ↳ Richtung des Triebs wie in Herb.
+                        var tip=p+(Up*(.42f-.046f*j)+shoot*(.05f+.029f*j))*(s*size);  // ↳ Spitze desselben Triebs.
+                        var knot=p.Lerp(tip,.58f+.06f*j)+shoot*(.018f*g);  // ↳ Ansatz der Frucht am Trieb.
+                        var axis=(shoot*.22f-Up).Normalized();  // ↳ Die Frucht hängt leicht nach außen.
+                        var body=knot+axis*(.05f*g);  // ↳ Mitte der Frucht unter dem Ansatz.
+                        bool ripe=stage==4&&j!=1;  // ↳ Reife Pflanzen tragen rote und noch eine grüne Frucht.
+                        Stalk(knot,body-axis*(.03f*g),.0045f*g,.0035f*g,new("4f7a32"));  // ↳ Kurzer grüner Fruchtstiel.
+                        Bulb(body,axis,.03f*g,Rand(.034f,.04f)*g,Tint(new(ripe?"c8321e":"3f7a32"),Rand(.92f,1.06f)),10,5,-.16f,.05f);  // ↳ Breite Schultern, gerippte Seiten, grün oder rot.
+                    }  // ↳ Ende von Zählschleife
+                    break;  // ↳ Verlässt den aktuellen Fall
+                case "chili":  // ↳ Cayenne-Chili: schmale, spitze Schoten hängen an allen vier Trieben.
+                    for(int i=0;i<7;i++){  // ↳ Sieben Schoten am Strauch.
+                        int j=i%4;var shoot=Dir(angle+Step*j);  // ↳ Trieb der Schote wie in Herb.
+                        var tip=p+(Up*(.42f-.046f*j)+shoot*(.05f+.029f*j))*(s*size);  // ↳ Spitze desselben Triebs.
+                        var knot=p.Lerp(tip,.5f+.1f*(i/4)+.04f*j)+shoot*(.012f*g);  // ↳ Ansatz der Schote am Trieb.
+                        var bend=knot+shoot*(.016f*g)-Up*(.045f*g);  // ↳ Die Schote biegt sich erst nach außen.
+                        var end=bend-Up*(Rand(.04f,.055f)*g)+shoot*(.006f*g);  // ↳ Dann hängt die Spitze nach unten.
+                        var colour=Tint(new(stage==4&&i!=5?"b3201b":"4a7d2e"),Rand(.9f,1.08f));  // ↳ Reif rot, eine Schote noch grün.
+                        Stalk(knot,bend,.0085f*g,.0072f*g,colour,false,2);  // ↳ Oberer Teil der Schote.
+                        Stalk(bend,end,.0072f*g,.0012f*g,colour,false,2);  // ↳ Spitz zulaufender unterer Teil.
+                    }  // ↳ Ende von Zählschleife
+                    break;  // ↳ Verlässt den aktuellen Fall
             }  // ↳ Ende von Fallunterscheidung für key
         }  // ↳ Ende von CatalogueForm
     }  // ↳ Ende von Geometry
@@ -488,7 +512,7 @@ public static partial class Crops  // ↳ Definiert die Klasse Crops
 
 public partial class Hud  // ↳ Definiert die Klasse Hud
 {  // ↳ Beginn von Hud
-    void GardenIcon(string model,float x,float y,float size){  // ↳ Definiert die Aktion GardenIcon
+    void GardenIcon(string model,float x,float y,float size,string key=""){  // ↳ Zeichnet das Zeichen einer Beetkultur, key unterscheidet Kulturen mit gleichem Vorbild.
         float s=size*.01f;  // ↳ Initialisiert s mit size*.01f
         Vector2 P(float a,float b)=>new(x+s*a,y+s*b);  // ↳ Definiert die lokale Funktion P
         void Stroke(float a,float b,float c,float d,float w,string col)=>DrawLine(P(a,b),P(c,d),new(col),Math.Max(1f,s*w),true);  // ↳ Definiert die lokale Funktion Stroke
@@ -521,5 +545,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             if(model=="kale")for(int i=0;i<6;i++)Dot(14*i-35,3*i%7-19,10,"498271");  // ↳ Führt den Zweig aus, wenn model=="kale"
             if(model=="chive"){Dot(9,-35,12,"bd7ac3");Dot(-13,-23,10,"c889cd");}  // ↳ Führt den Zweig aus, wenn model=="chive"
         }  // ↳ Ende von Alternativzweig
+        if(key=="paprika"){Stroke(-1,-4,2,-11,5,"4f7a32");Dot(0,12,18,"c8321e");Dot(-7,5,6,"e8664f");}  // ↳ Eine rote Paprikafrucht vor den Blättern unterscheidet sie vom Basilikum.
+        if(key=="chili")for(int k=-1;k<=1;k+=2)Stroke(11*k,-6,17*k,30,7,"b3201b");  // ↳ Zwei rote Schoten unterscheiden das Chili von Paprika und Basilikum.
     }  // ↳ Ende von GardenIcon
 }  // ↳ Ende von Hud

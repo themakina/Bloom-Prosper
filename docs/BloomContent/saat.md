@@ -533,3 +533,25 @@ saat.mint · Saatportion · Katalogisiert · Datenstruktur vollständig · Simul
 **Siehe auch** [Pfefferminze](flora.md#fl-146) · [Pfefferminze](ware.md#ware.mint)
 
 **Belege** [spiel](Quellen.md#spiel) · PlantBook · mint
+
+<a id="saat.paprika"></a>
+## Paprika · Saatgut
+
+saat.paprika · Saatportion · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+14,60 € je Portion. Gemüsepaprika braucht Wärme und reift langsam von Grün zu Rot. Nicht nach Tomate oder Kartoffel, alle sind Nachtschattengewächse.
+
+**Siehe auch** [Paprika](flora.md#fl-143) · [Paprika](ware.md#ware.paprika)
+
+**Belege** [spiel](Quellen.md#spiel) · PlantBook · paprika
+
+<a id="saat.chili"></a>
+## Cayenne-Chili · Saatgut
+
+saat.chili · Saatportion · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+12,30 € je Portion. Scharfe Schoten derselben Art wie die Paprika. Braucht Wärme und reift spät. Zwei Chilis gleicher Güte ergeben ein Glas Chiliflocken.
+
+**Siehe auch** [Cayenne-Chili](flora.md#fl-341) · [Cayenne-Chili](ware.md#ware.chili)
+
+**Belege** [spiel](Quellen.md#spiel) · PlantBook · chili

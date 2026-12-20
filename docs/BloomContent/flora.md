@@ -279,7 +279,7 @@ Cichorium intybus · Asteraceae · Brüsseler Salat
 
 FL-029 · Gattung / Gruppe · Katalogisiert
 
-Capsicum · Solanaceae
+Capsicum · Solanaceae · Chilis · Scharfe Früchte mehrerer Capsicum-Arten. Im Garten ist das Cayenne-Chili wählbar, eine Kulturform der Paprika.
 
 **Siehe auch** [Bhut Jolokia Red](sort.md#sort.bhutjolokiared) · [Lemon Drop](sort.md#sort.lemondrop) · [Trinidad Moruga Scorpion](sort.md#sort.trinidadmorugascorpion)
 
@@ -1345,13 +1345,13 @@ Brassica rapa · Brassicaceae · Pakchoi,Bok Choy
 <a id="fl-143"></a>
 ## Paprika
 
-FL-143 · Gattung / Gruppe · Katalogisiert
+FL-143 · Art · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
 
-Capsicum · Solanaceae
+Capsicum annuum · Solanaceae · Gemüsepaprika,Spanischer Pfeffer · Im Garten wird Gemüsepaprika angebaut. Blockpaprika, Spitzpaprika und Cayenne-Chili sind Kulturformen derselben Art. · Gemüsepaprika braucht Wärme und reift langsam von Grün zu Rot. Nicht nach Tomate oder Kartoffel, alle sind Nachtschattengewächse.
 
-**Siehe auch** [California Wonder](sort.md#sort.californiawonder) · [Pusztagold](sort.md#sort.pusztagold) · [Yolo Wonder B](sort.md#sort.yolowonderb)
+**Siehe auch** [Paprika](ware.md#ware.paprika) · [Paprika · Saatgut](saat.md#saat.paprika) · [California Wonder](sort.md#sort.californiawonder) · [Pusztagold](sort.md#sort.pusztagold) · [Yolo Wonder B](sort.md#sort.yolowonderb)
 
-**Belege** [flora:auftrag](Quellen.md#flora-auftrag)
+**Belege** [flora:gbif2932944](Quellen.md#flora-gbif2932944) · [flora:vegDE](Quellen.md#flora-vegde) · PlantBook · paprika
 
 <a id="fl-144"></a>
 ## Pastinake
@@ -3206,3 +3206,14 @@ FL-340 · Art · Katalogisiert
 Sanguisorba minor · Rosaceae · Kleiner Wiesenknopf,Poterium sanguisorba · Der Kleine Wiesenknopf gehört zu den Rosengewächsen. Er wird auch als Poterium sanguisorba geführt.
 
 **Belege** [flora:gbif3029430](Quellen.md#flora-gbif3029430) · [flora:obi7742448](Quellen.md#flora-obi7742448)
+
+<a id="fl-341"></a>
+## Cayenne-Chili
+
+FL-341 · Kulturform · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+Capsicum annuum · Solanaceae · Chili,Cayenne,Peperoni · Lange, scharfe Schoten, die sich gut trocknen lassen. Dieselbe Art wie die Paprika. · Scharfe Schoten derselben Art wie die Paprika. Braucht Wärme und reift spät. Zwei Chilis gleicher Güte ergeben ein Glas Chiliflocken.
+
+**Siehe auch** [Cayenne-Chili](ware.md#ware.chili) · [Cayenne-Chili · Saatgut](saat.md#saat.chili)
+
+**Belege** [flora:gbif2932944](Quellen.md#flora-gbif2932944) · PlantBook · chili

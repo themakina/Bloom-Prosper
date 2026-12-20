@@ -1,17 +1,17 @@
-# Registerprüfung · 1.4.0.0 · 2026-12-19
+# Registerprüfung · 1.5.0.0 · 2026-12-20
 
-[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...b8b4c94dc62448a7845d4f719adb55e033f5e02c9b318ffbfbbb4629d681983c) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/2870f54ead4d8d14e80398dfc4358d7cd006602f35ea1ec9dfabcbc6017c1c51) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.4.0.0.tsv)
+[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...610a7354496464e62fa4bfe80cc18e6a50c60d73f64b2e8cce83bf38634ac712) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/bb5056cf40e1ac8a22e4475aba9b8411e7b9a1fe2cda587181e148cfc7e2f2cd) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.5.0.0.tsv)
 
 Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 538 C#-Dateien einschließlich Altbestand, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
 
-| Merkmal | 0.2.0.30 | 1.4.0.0 |
+| Merkmal | 0.2.0.30 | 1.5.0.0 |
 |---|---:|---:|
-| Roslyn-Einträge | 4231 | 10359 |
-| Eigene Unterfunktions-IDs | 168 | 723 |
+| Roslyn-Einträge | 4231 | 10412 |
+| Eigene Unterfunktions-IDs | 168 | 722 |
 | Themen mit eigener Untergliederung | 59 | 92 |
 | Mehrdimensionale Prüfwerte je Unterfunktion | 13 | 13 |
 
-**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 22, Vorschau-Archiv 21, Zusammengeführt 16, geändert 851, neu 6261, nicht zugeordnet 5, verschoben und geändert 11, Überarbeitet 100. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
+**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 22, Vorschau-Archiv 21, Zusammengeführt 16, geändert 850, neu 6319, nicht zugeordnet 10, verschoben und geändert 11, Überarbeitet 100. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
 
 **Wortlautvergleich** · 187 normalisierte Gruppen. 89 mit gemeinsamer Zuständigkeit, 94 mit mehreren fachlichen Bezügen, 4 mit Nachfolgeregel. Davon 47 mit unterschiedlichen Altstatus. [Abgrenzung](docs/Hofgarten/Textgruppen.psv) und [Konfliktentscheidungen](docs/Hofgarten/Konflikte.psv) bewahren die Originale. Semantische Ähnlichkeit über verschiedene Formulierungen hinweg bleibt eine Fachprüfung.
 
@@ -20,7 +20,7 @@ Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spie
 | Typ | Methoden vorher / jetzt | Dateien | Höchster Verzweigungswert vorher / jetzt | Aktuelle Prüfstelle |
 |---|---:|---:|---:|---|
 | Hud | 396 / 1033 | 107 | 123 / 226 | [Tal.Hud.Info()](native/Tal/Planner.cs) |
-| Valley | 551 / 1715 | 131 | 95 / 229 | [Tal.Valley.ValidStaff()](native/TalCore/CrewWork.cs) |
+| Valley | 551 / 1740 | 130 | 95 / 229 | [Tal.Valley.ValidStaff()](native/TalCore/CrewWork.cs) |
 | Main | 113 / 201 | 21 | 45 / 109 | [Tal.Main.HandlePointer(InputEventMouseButton)](native/Tal/Main.cs) |
 
 Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Messwerkzeug. Roslyn zählt Verzweigungen und logische Operatoren nach [Structure.cs](native/Tools/Methoden/Structure.cs). Die Zuordnung der aktuellen Dateien gilt für beide Stände. Das Verfahren misst keine Entwicklungszeit.
@@ -40,7 +40,11 @@ Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Mess
 
 ## Befunde und Grenzen
 
-- [Werkzeugstufen je Handgriff](https://github.com/themakina/Bloom-Prosper/blob/2870f54ead4d8d14e80398dfc4358d7cd006602f35ea1ec9dfabcbc6017c1c51/docs/Weitental2/Tests31/Werkzeugstufen-Linux.txt) · [Spielcode b8b4c94dc624](https://github.com/themakina/Bloom-Prosper/commit/b8b4c94dc62448a7845d4f719adb55e033f5e02c9b318ffbfbbb4629d681983c). Dreißig Werkzeuge in zwei Stufen in beiden Kaufreihenfolgen, schnellstes Werkzeug ohne Doppelbonus, Laden vor und nach der Abholung, Doppelkauf gesperrt, Aushilfe mit Radhacke und Nahtstelle zum Werkzeugverschleiß. Windows und persönliche Probe bleiben offen.
+- [Paprika und Chili als Kulturformen einer Art](https://github.com/themakina/Bloom-Prosper/blob/bb5056cf40e1ac8a22e4475aba9b8411e7b9a1fe2cda587181e148cfc7e2f2cd/docs/Weitental2/Tests31/Capsicum-Linux.txt) · [Spielcode 610a73544964](https://github.com/themakina/Bloom-Prosper/commit/610a7354496464e62fa4bfe80cc18e6a50c60d73f64b2e8cce83bf38634ac712). Eine Art mit drei Kulturformen und Chili als Gattung ohne Saat, Suche nach Peperoni und Cayenne, Frostgrenze der Tomate und Winterkälte außer unter Glas, kein Vorteil im Fruchtwechsel unter Nachtschattengewächsen, Paprikagewürz und Chiliflocken mit Abnehmer und Haltbarkeit, Beetrat, zwei ältere Spielstände und vier Regalplätze in vier Drehungen. Im Spiel Pflanzenbuch und Beetdeckung. Eigene Blattform, Sichtprüfung unter Windows und persönliche Abnahme bleiben offen.
+
+- **Freigabe 1.5.0.0** · [Spielcode 090a51fe94ba](https://github.com/themakina/Bloom-Prosper/commit/090a51fe94ba5d72a069ecfd98c3b16b6b1f42c81595a4bd71016f0354f3b545) · [Linux-Protokoll](https://github.com/themakina/Bloom-Prosper/blob/e31baeaa3e89cf48f5b95a2c46f04e6007e508f1f5836410c00744d47a01721e/docs/Weitental2/Tests31/Freigabe-1.5-Linux.txt) · [Windows-Prüfung](https://github.com/themakina/Bloom-Prosper/actions/runs/50662021982). Der Freigabelauf belegt den Stand nach der Kürbissaat mit der Versionsnummer 1.5.0.0 mit 936 Erfolgsmeldungen wie im Vorgängerlauf. Das entpackte Windows-Paket bestand die Referenzprüfung. Die Prüfsumme stimmte nach erneutem Download überein. Ein Start mit Grafikkarte, eine Hörprobe und die persönliche Abnahme mit Bild und Ton stehen aus.
+
+- [Kürbissaat je Frucht und Blühplan](https://github.com/themakina/Bloom-Prosper/blob/91f58fc89305eb13abe69b98dd11aff01aa4c9c7228df8a998eb686c2ee8d5c1/docs/Weitental2/Tests31/Kuerbissaat-Linux.txt) · [Spielcode 59daa893c99d](https://github.com/themakina/Bloom-Prosper/commit/59daa893c99dec68de189a50058be7f1b358d17e4b7f2c1bc8d494f8d4093cf5). Vier Etiketten mit drei verschiedenen Pollenquellen auf einem Kürbisbeet, zwei Nachreifenächte, vier getrennte Posten mit Fruchtnummer und Vater nach Laden, Beetkosten im Saatbestand bei geschlossener Betriebsrechnung. Blühplan mit verschobener Aussaat für drei Elternbestände, Korrektur nach dem Aufgang, aufgehobene Überschneidung nach einer trockenen Nacht und Kreuzung am angekündigten Tag. 23 beschädigte Stände abgewiesen. Nur Kernproben: kein Bedienweg, keine Clientprobe, Windows und persönliche Abnahme offen.
 - [Teichpflege mit Messung, Futtergabe, Belüfter, Eisfreihalter und Laub](https://github.com/themakina/Bloom-Prosper/blob/993f3d3eaa9156e3ee187e36d091ccacda261121a8e8bb72e413a2c723fbd79c/docs/Weitental2/Tests31/Teichpflege-Linux.txt) · [Spielcode 411fc917ecde](https://github.com/themakina/Bloom-Prosper/commit/411fc917ecde8cc1c7005296cdee37dfeaedc1fff051db92a6514f2d37792592). Messung und empfohlene Gabe bei 10 und 22 °C, zwei warme Nächte mit und ohne Belüfter, erste Eisnacht mit offener Stelle, Laub am Steg und im Schlamm, Teichfenster bei 120 % Schrift, Preisschutz am eigenen Teich und Laden geprüft. Keine Aussage zu echter Teichbiologie, zum Windows-Start oder zur persönlichen Abnahme.
 - [Abfüllen in der Einkochküche](https://github.com/themakina/Bloom-Prosper/blob/9a2a2e71ef543c44f3df81d5b4307554fdb64e723f761b47af134f1a4146cccd/docs/Weitental2/Tests31/Abfuellen-Linux.txt) · [Spielcode 5adb4125e62b](https://github.com/themakina/Bloom-Prosper/commit/5adb4125e62bb38ad6efd9d691eb79c0882ed208e2aef07cbfbcef7f4b3b0466). Zubehörkauf mit einer Buchung je Teil, Glasheber am vollen Herd mit zwei Abkühlplätzen, 13 Ansätze Apfelmus ergeben mit Trichter 14 Gläser, von drei gebürsteten Flaschen zwei sauber, Preisschutz und ungültige Spielstände. Im Spiel Kauf, Abholung, Restglas und Bürstgang über **Abfüllen**. Windows und persönliche Küchenwoche bleiben offen.
 - [Ausstattung im Hühnerstall](https://github.com/themakina/Bloom-Prosper/blob/627a08f8877943371aa5e48804946fb8fc7e246ae5853813451208e2d15c728e/docs/Weitental2/Tests31/Stallpflege-Linux.txt) · [Spielcode 7eeced2ee90b](https://github.com/themakina/Bloom-Prosper/commit/7eeced2ee90b6246c1a3f7ee54aa18b97727360eae22d40d9bafeb33d5bba68b). Futterautomat mit 800 g nach Füllen, Entnahme und Laden, Tank mit gesperrter Rinne und genauem Nachlauf, Austausch eines nassen Felds für ein Viertel der Neubelegung, Brutnest mit genau zwei Eiern ins Lager und erhaltener Brutzeit, abgewiesene Manipulationen. Im Spiel die Seite Ausstattung mit Klicks, Speichern und Laden. Personal an der Ausstattung, Windows und persönliche Spielwoche bleiben offen.
