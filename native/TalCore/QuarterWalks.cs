@@ -36,6 +36,17 @@ public sealed partial class Valley  // ↳ Die Spaziergänge haben keinen Zugrif
         return visibleNeighbours;  // ↳ Die nächste Spielminute verwendet denselben Speicher.
     }  // ↳ Ende der Ortsabfrage.
 
+    public (double Start,double End)? QuarterOuting(int home){  // ↳ Liefert den laufenden oder nächsten Bummel des Tages für ein bewohntes Haus.
+        if((uint)home>=QuarterSize)return null;  // ↳ Ein freier Bauplatz hat keinen Besuchsplan.
+        QuarterWalks();  // ↳ Nutzt genau dieselbe Wegeplanung und Wetterlage wie die sichtbaren Personen.
+        foreach(var tour in quarterTours){  // ↳ Die Rundgänge eines Hauses folgen im Plan zeitlich aufeinander.
+            if(tour.Home!=home)continue;  // ↳ Zwei Personen mit demselben Ziel behalten unabhängige Zeiten.
+            double end=tour.Start+tour.Steps[^1].Until;  // ↳ Die Rückkehr erfolgt am letzten Schritt an die eigene Haustür.
+            if(F.Minutes<end)return (tour.Start,end);  // ↳ Nach der Ankunft darf nur noch ein späterer Ausflug erscheinen.
+        }  // ↳ Es werden keine weiteren Wege oder Einkäufe erzeugt.
+        return null;  // ↳ Für heute verbleibt kein Rundgang.
+    }  // ↳ Die gespeicherten Hofdaten bleiben unverändert.
+
     void PlanQuarterWalks(int homes){  // ↳ Nur eine neue Tagesfolge oder zusätzliche Haustüren erfordern Wegsuchen.
         if(quarterDay!=F.Day||quarterWeather!=F.Weather||homes<quarterHomesPlanned){quarterTours.Clear();quarterHomesPlanned=0;}  // ↳ Tageswechsel und Wettervorgaben übernehmen, vorhandene Nachbarn bei Zuzug in Ruhe lassen.
         quarterWeather=F.Weather;  // ↳ Im Spiel wechselt dieses Wetter erst beim Tagesabschluss.

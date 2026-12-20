@@ -119,7 +119,9 @@ public sealed class BloomContent  // ↳ Definiert die Klasse BloomContent
                 if(e.Visual==""&&e.Status.Length==0)e.Status=[Stages[1]];  // ↳ Setzt e.Status auf [Stages[1]], falls e.Visual==""&&e.Status.Length==0
                 if(e.Playable&&Candidate==null&&e.Id is "sort.discovery" or "sort.grieve" or "sort.cox" or "sort.bramley"  // ↳ Führt den Zweig aus, wenn e.Playable&&Candidate==null&&e.Id is…
                     or "pack.klein" or "pack.weit" or "pack.saft" or "rezept.apfelmus" or "rezept.apfelsaft" or "rezept.apfelgelee" or "rezept.apfelkraut"  // ↳ Ergänzt die Bedingung e.Playable&&Candidate==null&&e.Id is "sort…
-                    or "rezept.pflaumenmus" or "rezept.quittengelee"){  // ↳ Ergänzt die Bedingung e.Playable&&Candidate==null&&e.Id is "sort…
+                    or "rezept.pflaumenmus" or "rezept.quittengelee"  // ↳ Auch die neuen Obstgläser durchlaufen den vollständigen Warenweg im Inhaltstest.
+                    or "rezept.pflaumenkonfituere" or "rezept.trockenpflaumen" or "rezept.aprikosenmus"  // ↳ Zwei Nutzungen der Zwetschgen und die kurze Aprikosenernte.
+                    or "rezept.pfirsichkompott" or "rezept.granatapfelgelee"){  // ↳ Ergänzt die Bedingung e.Playable&&Candidate==null&&e.Id is "sort…
                     e.Evidence="native/TalTests/ContentTests.cs · "+(e.Orchard!=null?"Wachstum und Bestäubung "+e.Key:  // ↳ Setzt e.Evidence auf "native/TalTests/ContentTests.cs · "+(e…
                         e.Container!=null?"Kauf, Verbrauch und Rückbau "+e.Key:"Ansatz bis Markt "+e.Name);  // ↳ Verknüpft die Teilausdrücke mit !=
                     e.Status=[..e.Status,Stages[7]];  // ↳ Setzt e.Status auf [..e.Status,Stages[7]]
@@ -230,7 +232,7 @@ public sealed class BloomContent  // ↳ Definiert die Klasse BloomContent
         foreach(var r in Recipes.Values)  // ↳ Verarbeitet jedes r aus Recipes.Values
             Add("ware","ware."+r.Key,r.Name,"Küchenware",Euro.Show(r.Cooking!.Price)+" Grundpreis. "+r.Cooking.Keep+" Tage ab Fertigstellung.",[r.Id],r.Visual);  // ↳ Ruft Add auf
         foreach(var (k,v) in Spec.All){  // ↳ Setzt Project fort
-            if(k is "chair" or "parasol")continue;  // ↳ Bewegliche Terrassenteile erhalten keinen weiteren Kauf oder Bauplan im Katalog.
+            if(ChairFinish.Linked(k))continue;  // ↳ Bewegliche Terrassenteile erhalten keinen weiteren Kauf oder Bauplan im Katalog.
             string g=k switch{"pump" or "well" or "path" or "lantern"=>"netz","terrace" or "border" or "wood" or "lamp" or "fence"=>"dekor",_=>"bau"};  // ↳ Initialisiert g mit den passenden Fall für k
             Add(g,g+"."+k,v.Name,Spec.Buildable.Contains(k)?"Planbar":"Weltobjekt",v.Benefit+(v.Price>0?" Grundpreis "+Euro.Show(v.Price):""),  // ↳ Ruft Add auf
                 k=="apple"?["FL-004"]:[], "WorldView · "+k,play:k is not ("border" or "lantern"));  // ↳ Übergibt k=="apple"?["FL-004"]:[]
@@ -246,6 +248,8 @@ public sealed class BloomContent  // ↳ Definiert die Klasse BloomContent
         Check(!battery.Playable,battery.Id);  // ↳ Eine zusätzliche Spielfunktion auf derselben Karte würde den Geräteeintrag überschreiben.
         battery.Dependencies=["modul.kalt","netz.pv"];  // ↳ Erst die Kühlzelle mit eigenem Solardach kann einen Speicher aufnehmen.
         Live(battery,"Refrigeration · Batteriespeicher");  // ↳ Der Einbau erfolgt in der Kühltechnik am Schuppen.
+        var frost=Groups["schaden"].Entries.Single(e=>e.Id=="schaden.frost");  // ↳ Die vorhandene Schadenskarte führt zum tatsächlichen Blütenverlust.
+        Live(frost,"Spätfrost · Blüten",Candidate==null?"native/TalTests/FrostTests.cs · Blossoms":"");  // ↳ Ein externer Prüfkatalog erbt keinen Nachweis des eingebetteten Bestands.
         Live(Groups["tier"].Entries.Single(e=>e.Id=="tier.huhn"),"Flock · coop");  // ↳ Ruft Live auf
         Live(Groups["werk"].Entries.Single(e=>e.Id=="werk.angel"),"Fishery · rod");  // ↳ Ruft Live auf
         Live(Groups["saat"].Entries.Single(e=>e.Id=="saat.jungapfel"),"OrchardTree");  // ↳ Ruft Live auf

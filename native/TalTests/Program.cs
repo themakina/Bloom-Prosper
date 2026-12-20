@@ -1,9 +1,14 @@
 using Tal;  // ↳ Importiert Tal
 if(args is ["--lasur"]){HouseFinishTests.Run();return;}  // ↳ Prüft die Holzlasur getrennt von den übrigen Bauaufträgen.
+if(args is ["--zaunlinie"]){LinearBuildTests.Run();return;}  // ↳ Prüft freie und gerasterte Linien auch einzeln mit denselben Tests wie im Gesamtlauf.
 if(args is ["--freibau"]){PlacementTests.Run();return;}  // ↳ Startet den gezielten Grenztest für Baukanten und präzise Wegenden.
 if(args is ["--gartenform"]){ShapeTests.FreeBeds();HabitatTests.CutTests();return;}  // ↳ Führt den Zweig aus, wenn args is ["--gartenform"]
 if(args.Contains("--regen")){GardenAdviceTests.Run().GetAwaiter().GetResult();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--regen")
 if(args is ["--summer-garden",var sourceGarden,var targetGarden]){ShowGarden.Extend(sourceGarden,targetGarden);return;}  // ↳ Führt den Zweig aus, wenn args is ["--summer-garden",var…
+if(args is ["--local-model",var bidModel,var bidPort,"--mitgebot"]){  // ↳ Unabhängig von der langen Messreihe genau ein Erstgebot prüfen.
+    ReasoningTests.BidRoute(new(true,int.Parse(bidPort),bidModel,Seconds:60)).GetAwaiter().GetResult();  // ↳ Nur der ausdrücklich angegebene lokale Dienst darf antworten.
+    Console.WriteLine("OK LOKALES MITGEBOT · ein Modellgebot, klassischer Vergleich, Übergabe und Zahlung nach Laden");return;  // ↳ Keine Namen, Beträge oder Modelltexte protokollieren.
+}  // ↳ Übrige Messwege unverändert lassen.
 if(args is ["--local-model",var modelName,var port]){ReasoningTests.External(modelName,int.Parse(port)).GetAwaiter().GetResult();return;}  // ↳ Führt den Zweig aus, wenn args is ["--local-model",var modelName…
 if(args is ["--real-model",var realName,var realPort,..var realRest]){RealModelTests.Run(realName,int.Parse(realPort),realRest.Length>0?int.Parse(realRest[0]):3,realRest is [_,"kurz"]).GetAwaiter().GetResult();return;}  // ↳ Führt den Zweig aus, wenn args is ["--real-model",var realName,var…
 if(args is ["--geraeteprobe"]){DeviceBenchmarkTests.Run().GetAwaiter().GetResult();return;}  // ↳ Prüft die Geräteempfehlung getrennt vom Volltest.
@@ -59,6 +64,7 @@ if(args.Contains("--market-run")){ProvisionTests.Run();return;}  // ↳ Führt d
 if(args.Contains("--quality")){PrecisionTests.Run();DecimalTests.Run();FinanceTests.Run();LogisticsTests.LotChecks();GuideTests.Run();WaterBookTests.Run();TrialTests.Run();ProvisionTests.Run();HallTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--quality")
 if(args.Contains("--logistics")){LogisticsTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--logistics")
 if(args.Length==2&&args[0]=="--freight-years"){LogisticsTests.Years(int.Parse(args[1]));return;}  // ↳ Führt den Zweig aus, wenn args.Length==2&&args[0]=…
+if(args is ["--ressourcen"] or ["--ressourcen","--check"]){ContentTests.ExportResources(args.Length==2);return;}  // ↳ Schreibt oder vergleicht die aus dem Spiel abgeleitete Ressourcentabelle.
 if(args.Length>=2&&args[0]=="--catalog"){  // ↳ Führt den Zweig aus, wenn args.Length>=2&&args[0]=="--catalog"
     if(args.Length==3)BloomContent.Candidate=Path.GetFullPath(args[2]);  // ↳ Setzt BloomContent.Candidate auf Path.GetFullPath(args[2]), falls args.Length==3
     var db=Valley.Library;  // ↳ Initialisiert db mit Valley.Library

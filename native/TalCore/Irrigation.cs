@@ -6,6 +6,7 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 /// <summary>One finite well, a hand can and the optional shared rain barrel. Legacy moisture goals use whole litres. Metered doses use centilitres.</summary>
 public sealed class Irrigation  // ↳ Definiert die Klasse Irrigation
 {  // ↳ Beginn von Irrigation
+    internal Func<int,SoilKind?>? BedGround;  // ↳ Die örtliche Bodenart wird von der Spielwelt bereitgestellt, nie aus einer Probe geraten.
     internal const int Quota = 72;  // ↳ Initialisiert Quota mit 72
     const int PointsPerLitre = 10;  // ↳ Initialisiert PointsPerLitre mit 10
 
@@ -22,6 +23,8 @@ public sealed class Irrigation  // ↳ Definiert die Klasse Irrigation
     // stored irrigation water and may never increase the usable supply.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)]  // ↳ Legt SnowAtDawn vom Typ int an
     public int SnowAtDawn;  // ↳ Ergänzt das Feld SnowAtDawn
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)]  // ↳ Alte und vollständig trockene Höfe behalten ihre bisherige Darstellung im Spielstand.
+    public RoadFilm? RoadAtDawn;  // ↳ Regionaler Oberflächenfilm in Zehntelmillimetern, nie entnehmbares Gießwasser.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public WaterLedger? Quality;  // ↳ Legt Quality vom Typ WaterLedger? an
     public decimal Can, Well = Quota;  // ↳ Legt Can, Well vom Typ decimal an
     public decimal Reserve;  // ↳ Legt Reserve vom Typ decimal an
@@ -198,6 +201,11 @@ public sealed class Irrigation  // ↳ Definiert die Klasse Irrigation
         Daily+=litres;  // ↳ Ergänzt Daily um litres
         return part;  // ↳ Liefert part
     }  // ↳ Ende von Consume
+    internal static decimal Buffered(SoilKind ground,decimal prior,WaterValues source,decimal litresPerMetre){  // ↳ Modellindex für die langfristige Bodenreaktion, keine chemische Laboranalyse.
+        double capacity=ground switch{SoilKind.Sand=>2,SoilKind.Lehm=>5,SoilKind.Humus=>8,_=>10};  // ↳ Liter pro Quadratmeter bis zur halben Annäherung an den Wasserwert.
+        double retained=Math.Pow(.5,(double)litresPerMetre/capacity);  // ↳ Mehrere Teilgaben haben bis auf die letzte Nachkommastelle denselben Einfluss.
+        return Math.Round(Decimals.From(source.Ph+((double)prior-source.Ph)*retained),6);  // ↳ Die Modellgrenze liegt zwischen bisherigem Puffer und gemessener Gabe.
+    }  // ↳ Ende der pH-Fortschreibung.
     void Apply(Tile bed,decimal litres,WaterOrigin source,TrialBook? studies)  // ↳ Definiert die Aktion Apply
     {  // ↳ Beginn von Apply
         decimal runoff=Math.Max(0,litres-(100-bed.Soil.ExactMoisture)*Decimals.From(bed.SquareMetres)/40);  // ↳ Initialisiert runoff mit den größeren Wert aus (0,litres-(100-bed.Soil.ExactMoisture…
@@ -206,6 +214,10 @@ public sealed class Irrigation  // ↳ Definiert die Klasse Irrigation
         studies?.Watered(bed.Id,litres,source==WaterOrigin.Tank,Quality==null?null:mix,Quality?.Seed??0,  // ↳ Setzt Apply fort
             (Quality?.AppliedCost??0)-before);  // ↳ Übergibt (Quality?.AppliedCost??0)-before
         // The normal growth step consumes this reservoir. The binary Water flag would refill it.
+        if(Quality is {} book&&BedGround?.Invoke(bed.Id) is {} ground&&WaterValues.Mix(mix,book.Seed) is {} known&&litres>runoff){  // ↳ Nur bekannte, tatsächlich aufgenommene Gaben puffern. Altwasser bleibt unbekannt.
+            decimal volume=(litres-runoff)/Decimals.From(bed.SquareMetres);  // ↳ Doppelte Beetfläche benötigt die doppelte Menge für dieselbe Änderung.
+            bed.Soil.BufferPh=Buffered(ground,bed.Soil.BufferPh??7m,known,volume);  // ↳ Ohne Vorgeschichte beginnt der Modellboden neutral.
+        }  // ↳ Ende der Pufferung ohne zusätzliche Entnahme.
         bed.Soil.SetMoisture(After(bed,litres));  // ↳ Ruft bed.Soil.SetMoisture mit After(bed,litres) auf
     }  // ↳ Ende von Apply
 
@@ -213,6 +225,8 @@ public sealed class Irrigation  // ↳ Definiert die Klasse Irrigation
     {  // ↳ Beginn von Validate
         if (Program!=null&&!Program.Valid(Pumped))throw new InvalidDataException("Ungültiges Stationsprogramm.");  // ↳ Lehnt die Eingabe mit InvalidDataException ab, falls Program!=null&&!Program.Valid(Pumped)
         if (SnowAtDawn is < 0 or > 100)throw new InvalidDataException("Schneedecke außerhalb von 0 bis 100 %.");  // ↳ Lehnt die Eingabe mit InvalidDataException ab, falls SnowAtDawn is < 0 or > 100
+        if(RoadAtDawn is {} film&&(film.Liquid is <0 or >RoadFilm.Limit||film.Ice is <0 or >RoadFilm.Limit||  // ↳ Beide Anteile vor dem Addieren begrenzen.
+            film.Liquid+film.Ice is 0 or >RoadFilm.Limit))throw new InvalidDataException("Wasserfilm und Wegeseis außerhalb der gemeinsamen Kapazität.");  // ↳ Trockene Flächen haben keinen eigenen Eintrag.
         if (OpenGround is < 0 or > 100)throw new InvalidDataException("Feuchte der Freifläche außerhalb von 0 bis 100 %.");  // ↳ Lehnt die Eingabe mit InvalidDataException ab, falls OpenGround is < 0 or > 100
         if(Can%.01m!=0||Well%.01m!=0||Reserve%.01m!=0||Pumped%.01m!=0||Daily%.01m!=0||Total%.01m!=0)  // ↳ Lehnt die Eingabe mit InvalidDataException ab, falls Can%.01m!=0||Well%.01m!=0||Reserve%.01m!…
             throw new InvalidDataException("Wasser in Schritten von 0,01 l messen.");  // ↳ Lehnt die Eingabe mit InvalidDataException ab
@@ -276,7 +290,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         bool rain=F.Weather=="rain";  // ↳ Initialisiert rain mit F.Weather=="rain"
         S.Water.Dawn(rain&&Pump is {} station&&Connected(station.Id));  // ↳ Ruft S.Water.Dawn mit rain&&Pump is {}… auf
         DryWell();  // ↳ Ruft DryWell auf
-        foreach(var worker in S.People)worker.SoilMarks=0;  // ↳ Verarbeitet jedes worker aus S.People
+        foreach(var worker in S.People)worker.SoilMarks=worker.StoredMarks=0;  // ↳ Verarbeitet jedes worker aus S.People
         if(rain){  // ↳ Führt den Zweig aus, wenn rain
             RainOnSoil();  // ↳ Ruft RainOnSoil auf
             if(S.Water.Quality is {} q){  // ↳ Führt den Zweig aus, wenn S.Water.Quality is {} q

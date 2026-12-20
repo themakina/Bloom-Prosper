@@ -60,7 +60,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Box(Left,222,Span,92,Pine,13);  // ↳ Ruft Box auf
         T($"{ready} von {count} Beeten versorgt",Left+14,244,Span-28,21,Milk);  // ↳ Ruft T auf
         T($"{Litres(rows.Sum(s=>s.Applied))} gießen   ·   {rows.Sum(s=>s.Refills)} × zum Brunnen",Left+14,272,Span-28,16,Sub);  // ↳ Ruft T auf
-        T(run.CrossesNight?"Nach Mitternacht kann der Bedarf steigen":  // ↳ Ruft T auf
+        T(run.WaterBlock!=null?run.WaterBlock:run.CrossesNight?"Nach Mitternacht kann der Bedarf steigen":  // ↳ Den Grund auch bei genügend Brunnenwasser anzeigen.
             run.Missing>0?$"{Litres(run.Missing)} fehlen bis zum Ziel":  // ↳ Verknüpft die Teilausdrücke mit >
             $"Noch {Litres(S.Water.Can+S.Water.Well-rows.Sum(s=>s.Applied))} übrig   ·   ca. {Math.Ceiling(run.Minutes)} min",  // ↳ Ergänzt die Argumente von T
             Left+14,296,Span-28,15,run.Missing>0?Coral:Ochre);  // ↳ Übergibt Left+14
@@ -69,7 +69,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             int now=tile.Soil.Moisture,after=(int)Irrigation.After(tile,leg.Applied);  // ↳ Legt now, after vom Typ int an
             T($"{stop+1}   ·   {tile.Definition.Name}   ·   {now} → {after} %",Left,339,Span,18,Ink);  // ↳ Ruft T auf
             Meter(Left,356,Span,after*.01,Green);  // ↳ Ruft Meter auf
-            T($"Bedarf {Planting.For(tile).Water} %   ·   {Litres(leg.Applied)} geplant   ·   mind. {Litres(run.MinimumLitres(stop))}",Left,380,Span,16,Green);  // ↳ Ruft T auf
+            T(leg.Job.NeedCap is decimal cap?$"Bedarf {Litres(run.MinimumLitres(stop))} · bis {Litres(cap)} frei":  // ↳ Die gespeicherte Obergrenze vom aktuellen Bedarf unterscheiden.
+                $"Bedarf {Planting.For(tile).Water} %   ·   {Litres(leg.Applied)} geplant   ·   mind. {Litres(run.MinimumLitres(stop))}",Left,380,Span,16,Green);  // ↳ Manuelle Mengen und Ziele unverändert beschriften.
         }else T("Wähle ein Beet auf der Route.",Left,352,Span,17,Ink);  // ↳ Ende von Bedingung leg.Job.Tool=="water"&&F.Find…
         ChoiceButton(Left,400,166,35,"Offene Beete",()=>individual=false,  // ↳ Ruft ChoiceButton auf
             blocked:(count>1)?null:"Keine weiteren offenen Beete in diesem Auftrag.",selected:!one,size:16);  // ↳ Übergibt (count>1)?null:"Keine weiteren offenen…
@@ -108,6 +109,6 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         ConfirmButton(Left+143,641,204,44,"Übernehmen",()=>{  // ↳ Ruft ConfirmButton auf
             if(App.Act(run.Apply(V)))App.Open("jobs");  // ↳ Ruft App.Open mit "jobs" auf, falls App.Act(run.Apply(V))
         },  // ↳ Ende von anonyme Funktion
-            blocked:(run.Changed&&valid)?null:!valid?"Prüfe die Wassermenge.":"Die Menge entspricht schon dem Auftrag.",primary:true);  // ↳ Übergibt (run.Changed&&valid)?null:!valid?"Prüfe…
+            blocked:!valid?"Prüfe die Wassermenge.":run.WaterBlock??(run.Changed?null:"Die Menge entspricht schon dem Auftrag."),primary:true);  // ↳ Die offene Regel erst bei einer ausführbaren Menge ersetzen.
     }  // ↳ Ende von DosePanel
 }  // ↳ Ende von Hud

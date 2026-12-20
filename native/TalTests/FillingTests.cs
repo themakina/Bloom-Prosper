@@ -33,6 +33,7 @@ public static class FillingTests  // ↳ Kernproben für das Abfüllen.
         Tools();  // ↳ Kauf und Buchung des Zubehörs.
         Lifter();  // ↳ BP-070.06
         Funnel();  // ↳ BP-070.05
+        RestLimit();  // ↳ Vergleicht den Gewinn im fast vollen und im bereits vollen Topf mit dem tatsächlichen Ansatz.
         Bottles();  // ↳ BP-070.04
         Guard();  // ↳ Kein Geld und keine Ware aus dem Nichts.
     }  // ↳ Ende von Run
@@ -136,6 +137,30 @@ public static class FillingTests  // ↳ Kernproben für das Abfüllen.
         return Reload(v);  // ↳ Laden nach allen Ansätzen.
     }  // ↳ Ende von Batches
 
+    static void RestLimit(){  // ↳ Prüft die Bilanz des kleinen Sturzglases unabhängig von der am Herd verwendeten Formel.
+        const string key="granatapfelgelee";  // ↳ Für 212 ml Gelee gehen mit Trichter 4 statt 21 ml verloren.
+        var v=Kitchen();int id=v.S.Workshops.Single().Id;  // ↳ Eine neue Küche ohne andere Ansätze.
+        Do(v.BuyKitchenTool(Valley.JarFunnel));Do(v.BuyPacks("pack.klein",2));  // ↳ Beide Füllungen brauchen ein eigenes Glas.
+        Stock(v,"pomegranate",4);  // ↳ Zwei Granatäpfel gleicher Güte je Ansatz.
+        var w=v.Stove(id)!;  // ↳ Die Vorschau liest die Reste der ausgewählten Küche.
+        Check(Valley.RestYield(w,key,1)==(0,216,17,0,4)&&w.Rest==null,"Erste Füllung ohne vorzeitigen Topfrest");  // ↳ Der erste Aufruf erzeugt noch keinen Eintrag.
+        w.Rest=[new(){K=key,Q=1,Ml=204},new(){K=key,Q=2,Ml=17}];  // ↳ Zwölf Füllungen normaler und eine Füllung höherer Güte.
+        Check(Valley.RestYield(w,key,2)==(17,216,17,0,4)&&Valley.RestYield(w,"apfelgelee",1)==(0,216,17,0,4),"Güte und Rezept getrennt");  // ↳ Gleiche Gebinde dürfen die Restmengen nicht vermischen.
+        Check(Valley.RestYield(w,"apfelsaft",1)==(0,0,0,0,0)&&Valley.RestYield(w,"jam",1)==(0,0,0,0,0),"Kein Trichtergewinn bei Flasche oder Rezept ohne Gebinde");  // ↳ Ungeeignete Füllungen haben keinen Topf.
+        foreach(int before in new[]{204,216}){  // ↳ Der zweite Ansatz trifft auf den ersten, bereits bis zur Grenze gefüllten Rest.
+            v=Reload(v);w=v.Stove(id)!;  // ↳ Vor jedem Vergleich die gespeicherten Mengen laden.
+            var fill=Valley.RestYield(w,key,1);  // ↳ Das Rezept bezieht sich auf die Güte der Rohware.
+            Check(fill==(before,216,before==204?12:0,before==204?5:17,4)&&fill.Added+fill.Overflow+fill.Spilled==21,"Bilanz mit "+before+" ml");  // ↳ Die 21 ml verteilen sich auf Zuwachs, Überhang und Verschütten.
+            decimal cash=v.F.Money,water=v.S.Water.Total;int stock=v.F.Amount("pomegranate"),packs=v.Packs.Stored;  // ↳ Vergleichswerte ohne Buchungen aus der Vorschau.
+            Do(v.Prepare(id,key,1));v=Reload(v);  // ↳ Auch ein gespeicherter Weg zum Herd darf keine vorzeitige Abfüllung auslösen.
+            Check(Valley.RestOf(v.Stove(id)!,key,1)?.Ml==before&&v.F.Money==cash&&v.Packs.Stored==packs,"Vormerkung ohne Abfüllung");  // ↳ Erst die Ankunft am Herd ändert den Bestand.
+            Wait(v);v=Reload(v);w=v.Stove(id)!;  // ↳ Nach dem Kochbeginn wird die echte Restmenge gespeichert.
+            Check(Valley.RestOf(w,key,1)?.Ml==before+fill.Added&&Valley.RestOf(w,key,2)?.Ml==17&&w.Rest?.Count==2,"Restzuwachs nach Laden");  // ↳ Kein zweiter Topf für den Überschuss und kein Verlust anderer Güten.
+            Check(v.F.Amount("pomegranate")==stock-2&&v.F.Money==cash-3.10m&&v.Packs.Stored==packs-1&&v.S.Water.Total==water+2.5m,"Je Ansatz zwei Früchte, ein Glas und einmal Spülen");  // ↳ Ein voller Topf ändert weder den Preis noch den Verbrauch des regulären Rezepts.
+        }  // ↳ Ende der beiden tatsächlichen Abfüllungen.
+        Console.WriteLine("OK TOPFGEWINN · Granatapfelgelee bei 204 und 216 ml · Zuwachs 12 und 0 ml · Überhang 5 und 17 ml · je 4 ml verschüttet · Güte, Verbrauch und Laden");  // ↳ Meldet erst nach dem zweiten Auftrag beide Mengenbilanzen.
+    }  // ↳ Ende von RestLimit.
+
     static void Funnel(){  // ↳ Abfüllverluste mit Trichter begrenzen.
         const string mus="apfelmus";  // ↳ Mus im Weithalsglas mit 435 ml.
         Check(Valley.Spill(mus,false)==44&&Valley.Spill(mus,true)==9&&Valley.FunnelGain(mus)==35&&Valley.RestNeed(mus)==444,"Weithalsglas");  // ↳ Ein Zehntel gegen ein Fünfzigstel.
@@ -164,6 +189,20 @@ public static class FillingTests  // ↳ Kernproben für das Abfüllen.
             with.Packs.Used["pack.weit"]==used+1&&with.S.Water.Total==water+Valley.PotWater+Valley.RinseWater&&!with.Packs.Origins.ContainsKey(pot.Id),"Restglas ohne frische Ware");  // ↳ Ein Glas, Wasser, keine Sorte.
         Nights(with,g.Nights);Fetch(with,a,pot.Id);with=Reload(with);  // ↳ Fertig und abgeholt.
         Check(with.F.Amount(mus)==n+1&&with.S.Lots.Single(l=>l.K==mus&&l.Source==a&&l.Cultivar==null&&l.Day==with.F.Day) is {Q:1},"ein volles Glas mehr");  // ↳ 14 Gläser aus 13 Ansätzen.
+        var preview=Batches(true,1);  // ↳ Zwei weitere Ansätze auf demselben Hof vergleichen.
+        Stock(preview,g.Input,g.Count*2,1);  // ↳ Ausreichend Obst, aber ein gemeinsamer Wasservorrat.
+        preview.S.Water.Well=0;preview.S.Water.Can=4.5m;  // ↳ Nur der erste Ansatz kann mit dem Trichter gespült werden.
+        var two=preview.CompareBatches(a,[new(mus,1),new(mus,1)]);  // ↳ Rechnet in der gewählten Reihenfolge.
+        Check(two.Water==4.5m&&two.Dry==0&&preview.S.Water.Can==4.5m,"Zwei Wasserbäder und einmal Spülen, keine Buchung");  // ↳ Kein doppeltes Spülwasser.
+        foreach(decimal available in new[]{2.2m,2.5m}){  // ↳ Unter der Spülgrenze und genau auf der Grenze.
+            var test=Reload(preview);test.S.Water.Can=available;  // ↳ Derselbe Hof für beide Fälle.
+            decimal expected=available==2.5m?2.5m:2m;  // ↳ Unabhängige Sollmenge aus dem Wasserbad und dem halben Liter fürs Spülen.
+            var plan=test.CompareBatches(a,[new(mus,1)]);  // ↳ Vorschau ohne Abbuchung.
+            Check(plan.Water==expected&&plan.Enough&&test.S.Water.Can==available,"Vorschau mit und ohne Trichter");  // ↳ Kein unnötiges Nachfüllen.
+            Do(test.Prepare(a,mus,1));Wait(test);test=Reload(test);  // ↳ Die tatsächliche Arbeit nach dem Plan abrechnen und laden.
+            Check(test.S.Water.Can==available-expected&&Valley.RestOf(test.Stove(a)!,mus,1)!.Ml==(available==2.5m?70:35),"Wasser und Topfrest nach Laden");  // ↳ Nur die Füllung mit Trichter spart weitere 35 ml.
+        }  // ↳ Ende der Wasserproben
+        Console.WriteLine("OK SPÜLWASSER · 2,2 l ohne Trichter, 2,5 l mit Trichter, 4,5 l für zwei Ansätze, Verbrauch nach Laden geprüft");  // ↳ Messwerte der beiden Aufträge.
         var dry=Batches(true,1);a=dry.S.Workshops.Single().Id;  // ↳ Ein Ansatz zur Wasserprobe.
         Stock(dry,g.Input,g.Count,1);Do(dry.Prepare(a,mus,1));dry.S.Water.Can=2.2m;  // ↳ Die Kanne reicht nur fürs Wasserbad.
         Wait(dry);dry=Reload(dry);  // ↳ Ansatz ohne Spülwasser.

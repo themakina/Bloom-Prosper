@@ -13,7 +13,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     void ResetReview(){  // ↳ Definiert die Aktion ResetReview
         reviewTab=reviewOffset=cashPage=lossPage=0;  // ↳ Setzt reviewTab auf reviewOffset=cashPage=lossPage=0
         reviewBack=false;cashReview=null;nightReview=null;  // ↳ Setzt reviewBack auf false
-        harvestDays=[];fromHarvestCalendar=false;causeStamp=(-1,0,0);causeBed=0;  // ↳ Verwirft beim Hofwechsel auch ältere Beetprognosen und Rücksprungziele.
+        saleList=null;salePosition=0;harvestDays=[];fromHarvestCalendar=false;causeStamp=(-1,0,0);causeBed=0;  // ↳ Verwirft beim Hofwechsel auch ältere Beetprognosen und Rücksprungziele.
         ResetChronicle();ResetEnterprise();  // ↳ Ruft ResetChronicle auf
     }  // ↳ Ende von ResetReview
     const int ChronicleTab=5;  // ↳ Initialisiert ChronicleTab mit 5
@@ -101,10 +101,11 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         void Row(string key,string value,int y,Color colour){  // ↳ Definiert die lokale Funktion Row
             T(key,191,y,232,18,Sub);T(value,418,y,149,18,colour,false,true,true);  // ↳ Ruft T auf
         }  // ↳ Ende von Row
-        Row("Haltbarkeit endet",(r.Loss+r.Saved)+" Stück",294,Milk);  // ↳ Ruft Row auf
-        Row("Durch Kühlung länger",r.Saved+" Stück",331,Mint);  // ↳ Ruft Row auf
-        Row("Voraussichtlicher Verlust",r.Loss+" Stück",368,r.Loss>0?Coral:Milk);  // ↳ Ruft Row auf
-        Row("Davon in die Sammelbox",r.Recovered+" Stück",405,Milk);  // ↳ Ruft Row auf
+        Row("Haltbarkeit endet",(r.Loss+r.Saved+r.Pickup)+" Stück",278,Milk);  // ↳ Zeigt den Bestand vor Kühlung und Vertrag.
+        Row("Durch Kühlung länger",r.Saved+" Stück",312,Mint);  // ↳ Verlängerte Ware bleibt im Kühlraum.
+        Row("Hausabholung",r.Pickup+" Stück",346,Mint);  // ↳ Aus der fälligen Menge geht ein Teil zuvor an den Vertragspartner.
+        Row("Erwarteter Verlust",r.Loss+" Stück",380,r.Loss>0?Coral:Milk);  // ↳ Abgeholte Ware verdirbt nicht mehr auf dem Hof.
+        Row("In die Sammelbox",r.Recovered+" Stück",414,Milk);  // ↳ Für die Box zählt nur verbleibender pflanzlicher Verderb.
         DrawLine(new(190,438),new(565,438),Slate,1.5f);  // ↳ Ruft DrawLine auf
         Row("Strombedarf",Kwh(r.Demand),474,Milk);  // ↳ Ruft Row auf
         Row("Davon Eigenstrom",Kwh(r.Sun),512,Milk);  // ↳ Eigenstrom umfasst das Dach und den gespeicherten Überschuss früherer Tage.
@@ -123,7 +124,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             Icon(item.Kind,659,y+33,37);  // ↳ Ruft Icon auf
             T($"{item.Units} × {Product(item.Kind)}",695,y+20,267,18,Ink,false,true);  // ↳ Ruft T auf
             T(item.Lot==0?OriginTitle(item.Site):V.DepotName(item.Site)+"   ·   #"+item.Lot,695,y+46,267,15,Fade);  // ↳ Ruft T auf
-            T(item.Loss==0?"Kühlung verlängert":item.Loss+" Stück gefährdet",958,y+33,246,18,item.Loss==0?Green:Rust);  // ↳ Ruft T auf
+            if(item.Pickup>0){  // ↳ Eine Charge kann gleichzeitig den Vertrag bedienen und einen Verderbsrest haben.
+                T($"Abholung · {item.Pickup} Stück",958,y+20,236,17,Green);  // ↳ Nur aus dem konkreten Posten verplante Ware nennen.
+                T(item.Loss==0?"Kein Rest":$"{item.Loss} Stück gefährdet",958,y+46,236,16,item.Loss==0?Green:Rust);  // ↳ Abholung nie als Kühlung ausgeben.
+            }else T(item.Loss==0?"Kühlung verlängert":item.Loss+" Stück gefährdet",958,y+33,246,18,item.Loss==0?Green:Rust);  // ↳ Unbeteiligte Chargen behalten ihre eigene Einschätzung.
             Button(1203,y+12,209,42,item.Lot==0?"Zum Gebäude":"Charge prüfen",()=>{  // ↳ Ruft Button auf
                 if(item.Lot==0){App.Inspect(item.Site,true);return;}  // ↳ Führt den Zweig aus, wenn item.Lot==0
                 var list=S.Lots.OrderBy(a=>a.Until).ThenBy(a=>a.Id);  // ↳ Initialisiert list mit S.Lots.OrderBy(a=>a.Until).ThenBy(a=>a.Id)

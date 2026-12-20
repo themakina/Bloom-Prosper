@@ -206,7 +206,6 @@ raphanus-sativus|Pflanze|Brassicaceae|Raphanus sativus
 reseda-luteola|Pflanze|Resedaceae|Reseda luteola
 rheum|Pflanze|Polygonaceae|Rheum
 rhinanthus-alectorolophus|Pflanze|Orobanchaceae|Rhinanthus alectorolophus
-rhododendron|Pflanze|Ericaceae|Rhododendron
 ribes|Pflanze|Grossulariaceae|Ribes
 ribes-nigrum|Pflanze|Grossulariaceae|Ribes nigrum
 ribes-rubrum|Pflanze|Grossulariaceae|Ribes rubrum
@@ -246,7 +245,6 @@ syringa|Pflanze|Oleaceae|Syringa
 tagetes|Pflanze|Asteraceae|Tagetes
 taraxacum|Pflanze|Asteraceae|Taraxacum
 tetragonia-tetragonioides|Pflanze|Aizoaceae|Tetragonia tetragonioides
-thymus|Pflanze|Lamiaceae|Thymus
 tilia|Pflanze|Malvaceae|Tilia
 tragopogon-porrifolius|Pflanze|Asteraceae|Tragopogon porrifolius
 trifolium|Pflanze|Fabaceae|Trifolium
@@ -275,3 +273,8 @@ vitis-vinifera|Pflanze|Vitaceae|Vitis vinifera
 zea-mays|Pflanze|Poaceae|Zea mays
 zingiber-officinale|Pflanze|Zingiberaceae|Zingiber officinale
 zinnia-elegans|Pflanze|Asteraceae|Zinnia elegans
+rhododendron-periclymenoides|Pflanze|Ericaceae|Rhododendron periclymenoides
+rhododendron-catawbiense|Pflanze|Ericaceae|Rhododendron catawbiense
+capsicum-chinense|Pflanze|Solanaceae|Capsicum chinense
+thymus-serpyllum|Pflanze|Lamiaceae|Thymus serpyllum
+thymus-vulgaris|Pflanze|Lamiaceae|Thymus vulgaris

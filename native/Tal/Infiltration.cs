@@ -57,6 +57,10 @@ public static partial class Crops  // ↳ Definiert die Klasse Crops
             uniform sampler2D organic_colour : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
             uniform sampler2D organic_normal : hint_normal, repeat_enable, filter_linear_mipmap;
             uniform sampler2D organic_rough : repeat_enable, filter_linear_mipmap;
+            uniform sampler2D strata : repeat_disable, filter_linear;  // ↳ Der Weltboden mischt benachbarte Standorte stetig.
+            uniform sampler2D sand_colour : source_color, repeat_enable, filter_linear_mipmap_anisotropic;  // ↳ Heller Sand aus dem vorhandenen Ufersatz.
+            uniform sampler2D sand_normal : hint_normal, repeat_enable, filter_linear_mipmap;  // ↳ Die Kornstruktur erhält eine eigene Lichtwirkung.
+            uniform sampler2D sand_rough : repeat_enable, filter_linear_mipmap;  // ↳ Trockene Körner streuen Licht anders als Lehm.
             uniform sampler2D living_soil : repeat_disable, filter_linear;
             uniform sampler2D treatment : repeat_disable, filter_nearest;
             varying flat vec4 work_mark;
@@ -104,11 +108,18 @@ public static partial class Crops  // ↳ Definiert die Klasse Crops
                 height=texture(soil_relief,coord).r;
                 float cavities=texture(soil_occlusion,coord).r;
                 float rough=texture(soil_rough,coord).r;
-                float humus=texture(living_soil,grain/(1.07*72.)+.5).b;
+                vec4 deposits=texture(living_soil,grain/(1.07*72.)+.5);  // ↳ Dieselbe Streu und derselbe Humus wie auf der gemähten Wiese.
+                float humus=deposits.b;  // ↳ Dunkler Boden folgt dem bereits umgesetzten Anteil.
                 vec2 organic=grain*.83+vec2(.159,.41);
                 float mulch=texture(organic_rough,organic).r;
                 float coarse=texture(soil_rough,grain).r;
                 float pores=texture(soil_rough,UV*3.1+grain*.36).r;
+                vec2 drift=vec2(coarse-pores,height-cavities)*.11;  // ↳ Feine Körner verschieben den weichen Saum statt gerader Rasterlinien.
+                vec2 zone=grain/(1.07*6.)+vec2(6.)+drift;  // ↳ Die Furchen liegen weiterhin im Beet, die Bodenarten im Tal.
+                vec2 f=fract(zone);  // ↳ Nur im Grenzbereich die Gewichte des Nachbarn einblenden.
+                vec2 weights=.5*(smoothstep(vec2(0.),vec2(.26),f)+smoothstep(vec2(.74),vec2(1.),f));  // ↳ Kontinuierlicher Übergang mit flachem Auslauf.
+                vec4 ground=texture(strata,(floor(zone)+weights)/12.);  // ↳ Die vier Bodenarten einzeln mischen statt Materialnummern zu interpolieren.
+                vec2 dunes=grain*.77+vec2(.094,.348);  // ↳ Sandkörner schließen auch an schrägen Beetkanten ortsfest an.
                 float crest=smoothstep(.058,.136,local.y+.036*(coarse-.53));
                 float shoulder=smoothstep(.78,.97,max(abs(local.x),abs(local.z)));
                 float straw=1.-step(.32,COLOR.a);
@@ -120,6 +131,8 @@ public static partial class Crops  // ↳ Definiert die Klasse Crops
                 // retains a powdery scattering layer longer than the trough.
                 float reservoir=clamp(.41*slope+.24*coarse+.19*pores+.38*(1.-height)+.09*(1.-cavities),0.,1.);
                 float litter=clay*smoothstep(.45,.86,humus+.19*shoulder+.29*mulch+.18*pores)*.72;
+                float chips=smoothstep(.01,.53,deposits.g)*smoothstep(.21,.68,mulch+.24*pores)*clay;  // ↳ Schnittgut und Laub decken die Krume nach der vorhandenen Streumenge ab.
+                litter=max(litter,chips*.95);  // ↳ Dieselbe Streu nicht zweimal als Humus und Mulch auftragen.
                 float roof=step(.5,work_mark.b);
                 float compost=clamp(2.*(work_mark.b-roof*(128./255.)),0.,1.);
                 float area=work_mark.g*1.275;
@@ -137,6 +150,9 @@ public static partial class Crops  // ↳ Definiert die Klasse Crops
                 // dried mineral fragments and the warmer husk inclusions.
                 float fleck=smoothstep(.43,.64,pores*.49+coarse*.34+cavities*.17);
                 pigment*=mix(vec3(.94,.91,.89),vec3(1.11,1.12,1.1),fleck);
+                pigment=mix(pigment,texture(sand_colour,dunes).rgb*vec3(.94,.87,.76),ground.g*.78);  // ↳ Sand hebt sich vom dunkleren Grund ab, die Erdfurchen bleiben sichtbar.
+                pigment*=vec3(1.)-ground.b*vec3(.31,.29,.25)+ground.a*vec3(.15,.02,-.06);  // ↳ Humus verdunkelt und Ton wärmt den vorhandenen Lehmton.
+                rough=mix(rough,texture(sand_rough,dunes).r,ground.g);  // ↳ Auch auf feuchtem Sand gilt die vorhandene Wasserbilanz.
                 pigment=mix(pigment,texture(organic_colour,organic).rgb,litter);
                 pigment*=mix(tone.rgb,vec3(1.),.38+.24*height+.14*crest);
                 pigment*=mix(vec3(1.),vec3(.75,.74,.71),dew);
@@ -171,6 +187,7 @@ public static partial class Crops  // ↳ Definiert die Klasse Crops
                 // BC5 normal maps have two channels. Reconstruct the third
                 // explicitly so rough clods never turn into black grazing facets.
                 vec2 broad=texture(soil_normal,coord).rg*2.-1.;
+                broad=mix(broad,texture(sand_normal,dunes).rg*2.-1.,ground.g*.76);  // ↳ Die Korngröße folgt dem Sandanteil unter der Streu.
                 broad=mix(broad,texture(organic_normal,organic).rg*2.-1.,litter);
                 vec2 detail=(texture(soil_normal,coord*3.1).rg*2.-1.)*close;
                 vec2 slopes=broad+.316*detail;
@@ -192,6 +209,8 @@ public static partial class Crops  // ↳ Definiert die Klasse Crops
         var skin=new ShaderMaterial{Shader=shader};  // ↳ Initialisiert skin mit ein neues Objekt vom Typ ShaderMaterial
         Loam.Bind(skin,"soil");  // ↳ Ruft Loam.Bind auf
         Haven.Get("Erde","Laub","feucht").Bind(skin,"organic");  // ↳ Ruft Bind auf
+        Haven.Get("Erde","Ufer").Bind(skin,"sand");  // ↳ Vorhandene Farb-, Normalen- und Rauheitskarten des Sands gemeinsam verwenden.
+        skin.SetShaderParameter("strata",SurfaceHistory.Strata());  // ↳ Alle Feuchtestufen sind an dieselbe Bodenkarte gebunden.
         skin.SetShaderParameter("living_soil",WindField.Soil());  // ↳ Ruft skin.SetShaderParameter auf
         skin.SetShaderParameter("treatment",WindField.SurfaceWork());  // ↳ Ruft skin.SetShaderParameter auf
         var c=coat.AlbedoColor;  // ↳ Initialisiert c mit coat.AlbedoColor

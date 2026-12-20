@@ -6,6 +6,9 @@ from functools import lru_cache  # ↳ Bindet functools import lru_cache ein.
 from pathlib import Path  # ↳ Bindet pathlib import Path ein.
 import re  # ↳ Bindet re ein.
 import subprocess  # ↳ Bindet subprocess ein.
+from http.client import IncompleteRead  # ↳ Erkennt eine unterwegs abgerissene Übertragung unabhängig vom Paketinhalt.
+from urllib.error import HTTPError  # ↳ Unterscheidet dauerhafte Fehler von vorübergehend nicht erreichbaren Dateien.
+from time import sleep  # ↳ Wartet vor einem erneuten Versuch kurz.
 from urllib.parse import unquote, urlsplit  # ↳ Bindet urllib.parse import unquote, urlsplit ein.
 from urllib.request import Request, urlopen  # ↳ Bindet urllib.request import Request, urlopen ein.
 
@@ -154,7 +157,7 @@ def check_page(path, *, public=True):  # ↳ Definiert die Funktion check_page
         yield 0, "Genau ein Seitentitel erwartet"  # ↳ Gibt den nächsten Wert zurück und hält den Durchlauf offen.
 
 
-def open_public(address):  # ↳ Definiert die Funktion open_public
+def open_public(address, timeout=60):  # ↳ Die automatische Summenprüfung erhält einen kürzeren Zeitrahmen als große Downloads.
     url = urlsplit(address)  # ↳ Setzt url auf urlsplit(address)
     if url.scheme != "https" or url.hostname not in {  # ↳ Prüft die Bedingung url.scheme != "https" or url.hostname not in
         "github.com", "api.github.com", "raw.githubusercontent.com",  # ↳ Ergänzt open_public um "github.com", "api.github.com"…
@@ -164,7 +167,7 @@ def open_public(address):  # ↳ Definiert die Funktion open_public
         "www.dorsten.de", "www.rockstargames.com"  # ↳ Ergänzt open_public um "www.dorsten.de"…
     }:  # ↳ Ende von open_public
         raise ValueError("Externes Ziel vor Abruf prüfen")  # ↳ Bricht mit ValueError("Externes Ziel vor Abruf prüfen") ab.
-    return urlopen(Request(address, headers={"User-Agent": "Bloom-Prosper-Doku"}), timeout=60)  # ↳ Liefert urlopen(Request(address, headers={"User-Agent":…
+    return urlopen(Request(address, headers={"User-Agent": "Bloom-Prosper-Doku"}), timeout=timeout)  # ↳ Liefert urlopen(Request(address, headers={"User-Agent":…
 
 
 def external_links():  # ↳ Definiert die Funktion external_links
@@ -212,6 +215,8 @@ def archive_path(proof):  # ↳ Wählt für jede Ausgabe denselben Paketnachweis
     version = proof["version"]  # ↳ Bezieht die Versionsnummer aus dem veröffentlichten Prüfstand.
     if not re.fullmatch(r"\d+(?:\.\d+){3}", version):  # ↳ Lässt nur vier numerische Bestandteile im Dateinamen zu.
         raise ValueError("Versionsnummer im Paketnachweis ungültig")  # ↳ Bricht vor jedem Dateizugriff ab.
+    if version in {"1.0.0.0", "1.1.0.0", "1.2.0.0"}:  # ↳ Für diese drei Windows-Uploads gibt es im jeweiligen Quell-Tag keine passende ZIP-Summe.
+        return None  # ↳ Tests31/Windows-Archiv.txt belegt ausschließlich den separaten Linux-Export von 1.0.
     if tuple(map(int, version.split("."))) < (1, 3, 0, 0):  # ↳ Ältere Tags verwenden noch die gemeinsame Archivdatei.
         return proof["report"] + "Windows-Archiv.txt"  # ↳ Bewahrt den ursprünglichen Pfad der älteren Prüfstände.
     return f"docs/Weitental2/Freigaben/Windows-{version}.txt"  # ↳ Jede neue Ausgabe besitzt einen eigenen unveränderlichen Nachweis.
@@ -258,6 +263,8 @@ def release_proof(current, release, published):
             raise ValueError("Weiterentwicklung baut nicht auf der Veröffentlichung auf")
         check_history(current, proof)  # ↳ Der bisherige Vergleich bleibt nur bei lückenloser Fortführung gültig.
     archive = archive_path(proof)  # ↳ Vergleicht den zur veröffentlichten Version gehörenden Nachweis mit dem Quell-Tag.
+    if archive is None:  # ↳ Hält den früheren Linux-Beleg unverändert, ohne ihn als Windows-Upload auszugeben.
+        archive = proof["report"] + proof["supplement"][-1]  # ↳ Das im Tag genannte Protokoll gehört zur damals geprüften Version.
     if git("show", release + ":" + archive).decode("utf-8") != (ROOT / archive).read_text(encoding="utf-8"):  # ↳ Prüft die Bedingung git("show", release + ":" +…
         raise ValueError("Paketnachweis seit der Veröffentlichung geändert")  # ↳ Bricht mit ValueError("Paketnachweis seit der… ab.
     return proof  # ↳ Liefert proof
@@ -294,6 +301,65 @@ def continued_proof(current):  # ↳ Definiert die Funktion continued_proof
     return release_proof(current, release, version)  # ↳ Herkunft und Paket bleiben unabhängig von der Versionsnummer geschützt.
 
 
+def verify_package(version, local, release, sums):  # ↳ Vergleicht ausschließlich das zur Ausgabe gehörende Windows-Paket mit seinen beiden Anhängen.
+    tag = "release-" + version  # ↳ Ein gleichnamiges Prüfarchiv unter einem anderen Tag ist eine andere Ausgabe.
+    name = f"Bloom-Prosper-{version}-Windows-x64.zip"  # ↳ Der Dateiname enthält die vollständige Versionsnummer.
+    if release["tag_name"] != tag or release["draft"] or release["prerelease"]:  # ↳ Bindet beide Anhänge an die öffentliche Freigabe.
+        raise ValueError("Falsche Windows-Freigabe für " + tag)  # ↳ Schließt Entwürfe und gleich benannte Vorabpakete aus.
+    rows = [line for line in local.splitlines() if line.startswith("SHA256 ")]  # ↳ Nimmt nur den eindeutigen Eintrag im versionsbezogenen Freigabenachweis.
+    match = re.fullmatch(r"SHA256 ([0-9a-f]{64}) " + re.escape(name), rows[0]) if len(rows) == 1 else None  # ↳ Erkennt leere, fremde und mehrdeutige Belege.
+    sizes = re.findall(r"^OK ZIP mit check_package[.]py --compare · ([1-9][0-9]*) Bytes$", local, re.M)  # ↳ Prüft auch die Länge des unter Windows geprüften Archivs.
+    if not match or len(sizes) != 1:  # ↳ Die ältere Linux-Archivprüfung enthält keinen Beleg für dieses Windows-Paket.
+        raise ValueError("Eindeutiger Windows-Nachweis fehlt für " + name)  # ↳ Verhindert den Vergleich mit einer anderen Version.
+    digest = match[1]  # ↳ Die lokale Summe wird weder übernommen noch geändert.
+    if sums != f"{digest}  {name}\n".encode("ascii"):  # ↳ Entspricht dem vom Windows-Auftrag erzeugten Einzelbeleg einschließlich Zeilenende.
+        raise ValueError("SHA256SUMS.txt passt nicht zum Windows-Nachweis für " + name)  # ↳ Verwirft auch zusätzliche widersprüchliche Zeilen.
+    links = {md for md, _ in LINK.findall(release.get("body") or "")}  # ↳ Beide öffentlichen Verweise müssen auf die geprüften Anhänge führen.
+    for filename, size, value in [(name, int(sizes[0]), digest), ("SHA256SUMS.txt", len(sums), hashlib.sha256(sums).hexdigest())]:  # ↳ Prüft Paket und Summendatei unabhängig voneinander.
+        url = f"{PUBLIC}/releases/download/{tag}/{filename}"  # ↳ Übernimmt keine beliebige URL aus der Antwort.
+        files = [a for a in release["assets"] if a["name"] == filename]  # ↳ Mehrdeutige Einträge dürfen keinen gültigen Anhang verdecken.
+        if len(files) != 1 or url not in links or files[0]["browser_download_url"] != url or files[0]["state"] != "uploaded":  # ↳ Sichert auch den für Spielende sichtbaren Downloadweg.
+            raise ValueError("Anhang oder direkter Verweis fehlt für " + filename)  # ↳ Nennt die konkret fehlende Datei.
+        if files[0].get("digest") != "sha256:" + value or files[0]["size"] != size:  # ↳ Der von GitHub über die hochgeladenen Bytes gebildete Wert muss übereinstimmen.
+            raise ValueError("GitHub meldet abweichende Prüfsumme oder Größe für " + filename)  # ↳ Auch ein neues Paket gleichen Namens bleibt erkennbar.
+    return digest  # ↳ Der vollständige Download prüft den Datenstrom zusätzlich gegen diesen Wert.
+
+
+def release_read(address):  # ↳ Begrenzt den Netzanteil der automatischen Prüfung auf die Metadaten und die kleine Summendatei.
+    for attempt in range(3):  # ↳ Vorübergehende Ausfälle erhalten zwei Wiederholungen.
+        try:  # ↳ Alle Vergleiche mit dem lokalen Freigabestand erfolgen außerhalb des Netzfehlerschutzes.
+            with open_public(address, timeout=8) as response:  # ↳ Hält den einzelnen Versuch kurz.
+                return response.read()  # ↳ Eine unvollständige Übertragung kann erneut versucht werden.
+        except (OSError, IncompleteRead) as error:  # ↳ Beschränkt die Wiederholung auf Netzwerkzugriffe.
+            if isinstance(error, HTTPError) and error.code < 500 and error.code not in (408, 429) and not (error.code == 403 and error.headers.get("X-RateLimit-Remaining") == "0"):  # ↳ Ein fehlender Download ist ein echter Befund.
+                raise ValueError(f"HTTP {error.code} bei {address}") from error  # ↳ Verwechselt ein fehlendes Paket nicht mit einem kurzzeitigen Ausfall.
+            if attempt == 2:  # ↳ Die Pipeline muss eine ausgefallene Netzprüfung ausdrücklich anzeigen.
+                raise  # ↳ Eine manuelle Prüfung bleibt bei Netzfehlern verbindlich.
+            sleep(attempt + 1)  # ↳ Vermeidet unmittelbar aufeinanderfolgende Abrufe.
+
+
+def check_release():  # ↳ Prüft auf main die öffentliche Ausgabe ohne erneuten Download des großen Archivs.
+    from bestand import git  # ↳ Vergleicht die bereitgestellte Versionsnummer mit den vorhandenen Tags.
+    proof = published_proof(json.loads((ROOT / "docs/Hofgarten/Pruefstand.json").read_text(encoding="utf-8")))  # ↳ Berücksichtigt die Weiterentwicklung nach der Freigabe.
+    version = proof["version"]  # ↳ Die neueste lokale Prüfung kann bereits zu einer vorbereiteten Ausgabe gehören.
+    if not git("tag", "--list", "release-" + version):  # ↳ Vor der Freigabe bleibt der vorherige Tag die gültige Referenz.
+        version = proof["previous"]  # ↳ Verwendet genau den im Prüfstand genannten Vorgänger.
+    path = archive_path({"version": version})  # ↳ Aktuelle Freigaben verfügen über einen eigenen Windows-Nachweis.
+    if path is None:  # ↳ Ein historischer Ersatzexport ist kein Beweis für den veröffentlichten Download.
+        raise ValueError("Kein versionsgebundener Windows-Nachweis für " + version)  # ↳ Verlangt eine eigenständige Freigabeprüfung.
+    local = (ROOT / path).read_text(encoding="utf-8")  # ↳ Lokale Datei- oder Versionsfehler müssen den Lauf abbrechen.
+    if git("show", "refs/tags/release-" + version + ":" + path).decode() != local:  # ↳ Prüft auch bei einem gerade vorbereiteten Nachfolger die unveränderte Quelle.
+        raise ValueError("Windows-Nachweis weicht vom Freigabe-Tag ab")  # ↳ Kein Ersatz einer Prüfsumme im aktuellen Arbeitsbaum.
+    try:  # ↳ Nur der Netzabruf darf bei technischer Nichterreichbarkeit ausgesetzt werden.
+        release = json.loads(release_read(f"https://api.github.com/repos/{REPO}/releases/latest"))  # ↳ Die Downloadseite muss zur erwarteten Freigabe führen.
+        sums = release_read(f"{PUBLIC}/releases/download/release-{version}/SHA256SUMS.txt")  # ↳ Der Pfad stammt aus dem geprüften Stand.
+    except (OSError, IncompleteRead):  # ↳ Die übrigen Prüfaufträge bleiben bei einem kurzzeitigen Ausfall nutzbar.
+        print("::warning::Netzprüfung der Windows-Prüfsummen ausstehend. Erneut mit --release prüfen.")  # ↳ Meldet keinen Erfolg ohne Abruf.
+        return  # ↳ Ein abweichender Inhalt wird von dieser Ausnahmebehandlung nicht berührt.
+    digest = verify_package(version, local, release, sums)  # ↳ Verbindet den lokalen Einzelbeleg mit der Summendatei und beiden GitHub-Werten.
+    print(f"OK Windows-Prüfsummen · {version} · GitHub und Paketnachweis · {digest}")  # ↳ Unterscheidet die kleine Prüfung vom vollständigen Download.
+
+
 def check_download():  # ↳ Definiert die Funktion check_download
     """Veröffentlichte ZIP streamen, ohne Dateien zu speichern oder auszuführen."""  # ↳ Ergänzt check_download um """Veröffentlichte ZIP streamen…
     proof = published_proof(json.loads((ROOT / "docs/Hofgarten/Pruefstand.json").read_text(encoding="utf-8")))  # ↳ Setzt proof auf published_proof(json.loads((ROOT…
@@ -326,8 +392,14 @@ def check_download():  # ↳ Definiert die Funktion check_download
     if not download or not source:  # ↳ Prüft die Bedingung not download or not source
         raise ValueError("Windows-Link oder Prüfsummenlink fehlt in den Versionshinweisen")  # ↳ Bricht mit ValueError("Windows-Link oder Prüfsummenlink… ab.
     with open_public(source) as response:  # ↳ Begrenzt die Lebensdauer von open_public(source) as response
-        checksums = response.read().decode().splitlines()  # ↳ Setzt checksums auf response.read().decode().splitline…
-    local = (ROOT / archive_path(proof)).read_text(encoding="utf-8")  # ↳ Liest die Prüfsumme für genau dieses Paket.
+        checksum_bytes = response.read()  # ↳ Bewahrt die Bytes für den Vergleich mit dem GitHub-Anhang.
+        checksums = checksum_bytes.decode().splitlines()  # ↳ Setzt checksums auf response.read().decode().splitline…
+    path = archive_path(proof)  # ↳ Bindet den Download an einen passenden Windows-Einzelbeleg.
+    if path is None:  # ↳ Bei älteren Veröffentlichungen darf der Linux-Export nicht als Ersatz dienen.
+        raise ValueError("Kein versionsgebundener Windows-Nachweis für " + version)  # ↳ Vermeidet eine irreführende Meldung über abweichende Summen.
+    local = (ROOT / path).read_text(encoding="utf-8")  # ↳ Liest die Prüfsumme für genau dieses Paket.
+    if tuple(map(int, version.split("."))) >= (1, 3, 0, 0):  # ↳ Seit 1.3 gehört zu jeder Ausgabe der eigene Windows-Lauf.
+        verify_package(version, local, release, checksum_bytes)  # ↳ Der Vollabruf verlangt dieselbe Bindung wie die kleine Hauptzweigprüfung.
     digest = hashlib.sha256()  # ↳ Setzt digest auf hashlib.sha256()
     with open_public(download) as response:  # ↳ Begrenzt die Lebensdauer von open_public(download) as response
         for block in iter(lambda: response.read(1024 * 1024), b""):  # ↳ Steuert die Schleife mit block in iter(lambda: response.read(1024 *…
@@ -341,6 +413,7 @@ def check_download():  # ↳ Definiert die Funktion check_download
 def main():  # ↳ Definiert die Funktion main
     parser = argparse.ArgumentParser(description=__doc__)  # ↳ Setzt parser auf argparse.ArgumentParser(descriptio…
     parser.add_argument("--extern", action="store_true", help="Erreichbarkeit externer Seiten prüfen")  # ↳ Ruft parser.add_argument auf.
+    parser.add_argument("--release", action="store_true", help="Aktuelle Windows-Prüfsummen und GitHub-Anhänge ohne ZIP-Download vergleichen")  # ↳ Die Ausgabe unterscheidet Netzfehler von Prüffehlern.
     parser.add_argument("--download", action="store_true", help="Aktuelle Windows-ZIP abrufen und SHA-256 prüfen")  # ↳ Ruft parser.add_argument auf.
     args = parser.parse_args()  # ↳ Setzt args auf parser.parse_args()
     from bestand import explain_failures, show_history_hint  # ↳ Erklärt Abbrüche durch einen flachen Klon oder abweichende Freigabe-Tags.
@@ -377,6 +450,12 @@ def main():  # ↳ Definiert die Funktion main
             except (OSError, ValueError) as error:  # ↳ Behandelt einen Fehler im vorhergehenden Abschnitt.
                 failed = True  # ↳ Setzt failed auf True
                 print("Prüfen ·", address, error)  # ↳ Gibt "Prüfen ·", address, error aus.
+    if args.release and not args.download:  # ↳ Die vollständige Prüfung deckt die Metadaten bereits ab.
+        try:  # ↳ Gibt einen lesbaren Fehler für abweichende oder unvollständige Nachweise aus.
+            check_release()  # ↳ Fordert ausschließlich die kleine Summendatei und die Metadaten an.
+        except (OSError, ValueError, KeyError, TypeError, subprocess.CalledProcessError) as error:  # ↳ Lokale Fehler und abweichende Inhalte sind verbindlich.
+            print("Windows-Prüfsummen prüfen ·", error)  # ↳ Zeigt den konkreten Grund.
+            return 1  # ↳ Bricht bei widersprüchlichen Belegen ab.
     if args.download:  # ↳ Prüft die Bedingung args.download
         try:  # ↳ Beginnt einen Abschnitt mit Fehlerbehandlung.
             check_download()  # ↳ Ruft check_download auf.

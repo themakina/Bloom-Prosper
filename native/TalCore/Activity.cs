@@ -26,7 +26,12 @@ public sealed record TaskOrder(string Tool,Cell Goal,int Id=0,string K="",int Q=
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public decimal UnitPrice {get;init;}  // ↳ Definiert die Eigenschaft UnitPrice vom Typ decimal
     // Null retains the full reservoir for existing saves. Zero means just the crop's current demand.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public int? WaterTarget {get;init;}  // ↳ Definiert die Eigenschaft WaterTarget vom Typ int?
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public FilterPower? Supply {get;init;}  // ↳ Die bestätigte Stromaufteilung an den Auftrag am Brunnen binden.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public int? WaterCap {get;init;}  // ↳ Nur Gießaufträge mit einer bei der Regel bestätigten Grenze behalten sie bis zur vollständigen Gabe.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public decimal? DoseLitres {get;init;}  // ↳ Definiert die Eigenschaft DoseLitres vom Typ decimal?
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public decimal? NeedCap {get;init;}  // ↳ Beim begrenzten Pflegeweg höchstens die bestätigte Bedarfsmenge je Beet.
+    internal bool ValidNeedCap(Tile? bed)=>NeedCap==null||Tool=="water"&&bed!=null&&WaterTarget==null&&WaterCap==null&&  // ↳ Weder freie Zielwerte noch das Tageslimit der Betriebsregel mit dem Pflegeweg vermischen.
+        NeedCap>0&&Irrigation.ValidPour(NeedCap,bed)&&(PourLeft==0?DoseLitres==0:DoseLitres==null&&NeedCap==PourLeft);  // ↳ Beim Nachfüllen ausschließlich die offene Restmenge zulassen.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Cut {get;init;}  // ↳ Definiert die Eigenschaft Cut vom Typ int
     // Seed lot of a sowing, fixed when the order is placed (0 = trade seed),
     // and the bed of the pollen donor of a cross.
@@ -41,6 +46,18 @@ public sealed record TaskOrder(string Tool,Cell Goal,int Id=0,string K="",int Q=
 }  // ↳ Ende von TaskOrder
 // Visual receipt of the latest handover. Never a second, saleable stock of goods.
 public sealed record Purchase(string K,int Units);  // ↳ Definiert den Datensatz Purchase
+public sealed record Garb(int Shirt,int Pants,int Oilskin,int Hat)  // ↳ Eine Garnitur merkt sich auch das Ölzeug für Niederschlag
+{  // ↳ Prüft alle Farb- und Schnittindizes vor dem Modellaufbau
+    internal bool Valid=>Shirt is >=0 and <6&&Pants is >=0 and <3&&Oilskin is >=0 and <4&&Hat is >=0 and <3;  // ↳ Nur vorhandene Stoffe und Kopfbedeckungen zulassen
+}  // ↳ Die Spuren verwaltet die Person getrennt von der Stoffwahl
+
+public sealed record Attire(int Frame,int Skin,int Style,int Hair,Garb Work,Garb Leisure,bool Visiting)  // ↳ Körper und Frisur gelten für beide Garnituren
+{  // ↳ Die Ausgangswerte entsprechen der bisherigen Figur
+    public static Attire First(bool male)=>new(male?1:0,0,male?0:1,0,new(male?1:0,0,0,0),new(2,1,1,1),false);  // ↳ Freizeit beginnt mit grünem Hemd und ohne Kappe
+    [JsonIgnore] public Garb Active=>Visiting?Leisure:Work;  // ↳ Einen Wechsel nur über das gewählte Fach vornehmen
+    internal bool Valid=>Frame is 0 or 1&&Skin is >=0 and <4&&Style is >=0 and <3&&Hair is >=0 and <4&&Work is {Valid:true}&&Leisure is {Valid:true};  // ↳ Unvollständige und unbekannte Kombinationen ablehnen
+}  // ↳ Die Werte sind nach der Freigabe unveränderlich
+
 public sealed class Agent  // ↳ Definiert die Klasse Agent
 {  // ↳ Beginn von Agent
     public int Id;  // ↳ Legt Id vom Typ int an
@@ -53,6 +70,10 @@ public sealed class Agent  // ↳ Definiert die Klasse Agent
     public Cell? Next;  // ↳ Legt Next vom Typ Cell? an
     public double Alpha,Metres,Rest,Work;  // ↳ Legt Alpha, Metres, Rest, Work vom Typ double an
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int SoilMarks;  // ↳ Legt SoilMarks vom Typ int an
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public Attire? Clothes;  // ↳ Alte Höfe tragen unverändert die gewohnte Arbeitskleidung
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int StoredMarks;  // ↳ Die abgelegte Garnitur behält ihre eigenen Arbeitsspuren
+    internal bool ValidClothes=>Clothes==null?StoredMarks==0:Id==0&&Clothes.Valid&&StoredMarks is >=0 and <=100;  // ↳ Nur die Hoffigur besitzt einen Schrank
+    public int MarksFor(bool visiting)=>visiting==(Clothes?.Visiting??false)?SoilMarks:StoredMarks;  // ↳ Vor der Freigabe beide Fächer ohne Umbuchung zeigen
     // Accumulate on successful work only, never per frame or queued action.
     internal void Stain(TaskOrder job,int moisture){  // ↳ Definiert die Aktion Stain
         int exposure=job.Tool switch{  // ↳ Initialisiert exposure mit den passenden Fall für job.Tool
@@ -93,10 +114,56 @@ public sealed record Trade(int Stall,int Buyer,string K,int Q,int Units,decimal 
 }  // ↳ Ende von Trade
 public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 {  // ↳ Beginn von Valley
-    public static double Duration(string tool)=>tool switch{  // ↳ Duration liefert den passenden Fall für tool
+    // Der freie Mittelgang besitzt dieselbe Lage wie das gedrehte Haus. Der übrige Grundriss bleibt gesperrt.
+    public const int AisleMin=55,AisleMax=320;  // ↳ Abstand in Zentimetern hinter der Schiebetür, mit Abstand zur Rückwand.
+    public const double GlassFront=1.88,GlassLanding=2.38;  // ↳ Vorderkante der Verglasung und freier Antritt vor der Schwelle.
+    public static double AisleApproach(Site house){  // ↳ Den letzten Teil des Weges auch bei einer freien Drehung berücksichtigen.
+        var (x,z)=house.Shape.World(0,GlassLanding);  // ↳ Die Figur richtet sich vor dem Rahmen mittig aus.
+        return double.Hypot(house.Door.X+.5-x,house.Door.Z+.5-z);  // ↳ Weg von der Mitte der Zugangszelle zum Antritt.
+    }  // ↳ Außerhalb des Antritts bleibt die normale Wegsuche zuständig.
+    public static double AisleDistance(Site house,int cm)=>cm==0?0:AisleApproach(house)+GlassLanding-GlassFront+cm/100d;  // ↳ Null führt nach draußen.
+    public int? AisleTarget(int id)=>Player.Jobs is [{Tool:"aisle"} job]&&job.Id==id?job.Units:null;  // ↳ Ausschließlich das tatsächlich besuchte Haus zeigt den Rückweg.
+    (WayMap Map,Cell Start,Cell Door,bool Reachable)? glassPath;  // ↳ Nur die letzte Wegprüfung der Objektkarte bis zur nächsten Änderung am Wegenetz behalten.
+    public string? AisleBlock(Site house){  // ↳ Keine zweite Belegung während der Pflege oder einer Übergabe.
+        if(house is not {Kind:"glass",Owner:0}||!ReferenceEquals(By(house.Id),house))return "Wähle dein Gewächshaus erneut.";  // ↳ Veraltete Karten dürfen keinen Weg auslösen.
+        if(AisleTarget(house.Id)!=null)return null;  // ↳ Der Ausgang bleibt auch nach einer Änderung der Umgebung erreichbar.
+        if(Player.Jobs.Count!=0||Player.Dispatch!=null||Trip?.Actor==0)return "Beende zuerst die laufende Arbeit.";  // ↳ Freies Gehen ersetzt keinen Auftrag.
+        if(Helper.Jobs.Any(j=>j.Id==house.Id)||StaffReservation("aisle",house.Id)!=null)return "Warte, bis der Mittelgang für dich frei ist.";  // ↳ Zugang zur Kultur freihalten.
+        var from=Player.Next??Player.At;  // ↳ Einen begonnenen Schritt zu Ende gehen.
+        if(glassPath is not {} path||path.Map!=Map||path.Start!=from||path.Door!=house.Door){  // ↳ Ohne Ortsänderung keine zweite Wegsuche je Bild auslösen.
+            path=(Map,from,house.Door,Map.Find(from,house.Door)!=null);glassPath=path;  // ↳ Bei einem Umbau oder einer neuen Tür den Weg neu prüfen.
+        }  // ↳ Die tatsächliche Bewegung sichert jeden begonnenen Schritt erneut ab.
+        return !path.Reachable?"Halte den Weg zur Schiebetür frei.":null;  // ↳ Derselbe Zugang wie bei der Bewässerung.
+    }  // ↳ Eine Vorschau verändert weder die Figur noch den Hof.
+    public Result VisitGlass(Site house,int cm){  // ↳ Den Zielpunkt auch während des Gehens ändern, ohne einen Folgeauftrag anzulegen.
+        if(AisleBlock(house) is {} block)return No(block);  // ↳ Unmittelbar vor dem Start nochmals prüfen.
+        int? old=AisleTarget(house.Id);  // ↳ Ein Ausgang ohne laufenden Besuch wäre keine sinnvolle Aktion.
+        if(cm==0&&old==null||cm!=0&&cm is <AisleMin or >AisleMax)return No("Wähle einen Punkt im freien Mittelgang.");  // ↳ Kein Sprung durch Tische oder Rückwand.
+        if(cm==old)return No("Dieses Ziel ist schon gewählt.");  // ↳ Zweiten Klick ohne zweite Laufstrecke abweisen.
+        if(cm==0&&Player.Work==0){Cancel();return Yes("Der Hinweg ist abgebrochen.");}  // ↳ Unterwegs noch vor der Schwelle abbrechen.
+        var job=new TaskOrder("aisle",house.Door,house.Id,Units:cm);  // ↳ Der allgemeine Weg endet an der bestehenden Tür.
+        if(old==null)Player.Jobs.Add(job);else Player.Jobs[0]=job;  // ↳ Bei einem Zielwechsel bleibt der erreichte Ort erhalten.
+        Revision++;  // ↳ Karten und Auftragsanzeige neu auswerten.
+        return Yes(cm==0?"Zurück durch die Schiebetür.":$"Mittelgang · {cm} cm hinter der Schiebetür.");  // ↳ Das Ziel ist sichtbar, auch wenn der Hof pausiert.
+    }  // ↳ Die Position wird ausschließlich von der Simulation fortgeschrieben.
+    internal bool ValidAisle(TaskOrder job)=>Player.Jobs.Count==1&&By(job.Id) is {Kind:"glass",Owner:0} house&&  // ↳ Leere Altstände benötigen kein neues Feld.
+        job==new TaskOrder("aisle",house.Door,house.Id,Units:job.Units)&&Player.Work<=AisleDistance(house,AisleMax)+1e-8&&  // ↳ Keine fremden Belege oder unzulässigen Koordinaten.
+        (job.Units is >=AisleMin and <=AisleMax||job.Units==0&&Player.Work>0);  // ↳ Den Rückweg nur von einer echten Innenposition laden.
+    void WalkAisle(Agent actor,TaskOrder job,double dt){  // ↳ Abstand auf dem geknickten Weg in Metern statt einer ablaufenden Arbeitszeit.
+        double target=AisleDistance(By(job.Id)!,job.Units),delta=target-actor.Work;  // ↳ Auch rückwärts zum Ausgang den kürzesten freien Weg nehmen.
+        double distance=Math.Min(1.25*dt,Math.Abs(delta));  // ↳ Im schmalen Gang zu Fuß und ohne Werkzeug.
+        actor.Work=distance>=Math.Abs(delta)?target:actor.Work+Math.CopySign(distance,delta);  // ↳ Der genaue Zielpunkt bleibt bis zur nächsten Eingabe bestehen.
+        actor.Metres+=distance;S.Distance+=distance;  // ↳ Nur tatsächlich gelaufene Meter erfassen, auch bei einer Richtungsänderung.
+        if(target==0&&actor.Work==0){actor.Jobs.Clear();actor.Road.Clear();Revision++;}  // ↳ Erst draußen den Auftrag freigeben.
+    }  // ↳ Der Besuch ändert weder Pflanzengüte noch Geld.
+    public static double Duration(string tool)=>tool switch{
+        "aisle"=>0,  // ↳ Ohne vorgegebene Dauer. Der Besuch endet erst am Ausgang.
         "tie"=>4/ClockRate,"vase_fetch" or "vase_set" or "vase_collect" or "vase_return"=>1/ClockRate,"collect_goods"=>1.35,"receive_goods"=>1.05,"draw_well"=>2.8,"draw_tank"=>2.3,"purify"=>6.0,"water_sample"=>3.1,"empty_can"=>1.2,  // ↳ Für "collect_goods" gilt 1.35
         "blend"=>3.8,"sift"=>2.5,"packrun"=>1.4,"handout"=>1.8,"unload" or "recall"=>1.15,  // ↳ Für "blend" gilt 3.8
-        "dandelion"=>1.25,  // ↳ Das Pflücken dauert so lange wie ein einfacher Erntegang.
+        "clear_wood"=>10,  // ↳ Ein kräftiges Gehölz von Hand zu roden dauert länger als ein Mähgang.
+        "loosen_soil"=>3.5,  // ↳ Die Handgabel lockert genau einen Bodenmeter als eigene Arbeit.
+        "wildmeal"=>2,  // ↳ Frische Blätter werden in einem eigenen Arbeitsgang verarbeitet.
+        "dandelion" or "wildleaves"=>1.25,  // ↳ Das Pflücken dauert so lange wie ein einfacher Erntegang.
         "soil_probe"=>3/ClockRate,  // ↳ Thermometer stecken und ablesen dauert drei Spielminuten (BP-103.15).
         "uproot"=>2.3,"mow"=>3.3,"prune"=>3.8,"nurse"=>2.6,"save_seed"=>2.35,"cross"=>3.4,"sit"=>PauseMinutes/ClockRate,  // ↳ Für "uproot" gilt 2.3
         GatherWork=>2.4,SortWork=>1.6,  // ↳ Fallobst auflesen dauert fast so lange wie Pflücken, das Sichten am Haus kürzer (BP-034.13).
@@ -104,13 +171,17 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         "fish_filter"=>4.5,"fish_catch"=>5,"fish_stock"=>2.2,"fish_clean"=>3.6,"fish_feed"=>1.65,"fish_give"=>2.5,"fish_probe"=>1.8,"fish_skim"=>3.4,  // ↳ Für "fish_filter" gilt 4.5. Messen und Abschöpfen kosten Arbeitszeit (BP-047.06, 047.11).
         "take_pack" or "give_back"=>.6,"pick"=>2.5,"plant"=>2.9,"roots"=>1.55,"hoe"=>1.65,"sow"=>1.05,"water"=>1.55,"harvest"=>1.25,"sell"=>1.8,"walk"=>0,_=>1  // ↳ Für "take_pack" or "give_back" gilt .6
     };  // ↳ Ende von Duration
-    public static string Label(string tool)=>tool switch{  // ↳ Label liefert den passenden Fall für tool
+    public static string Label(string tool)=>tool switch{
+        "aisle"=>"Im Gewächshaus",  // ↳ Persönlicher Rundgang ohne Pflegeauftrag.
         "vase_fetch"=>"Strauß abholen","vase_set"=>"Strauß aufstellen","vase_collect"=>"Strauß zurückholen","vase_return"=>"Blumen einlagern",
         "tie"=>"Strauß binden","mount"=>"Montieren","unbolt"=>"Demontieren",  // ↳ Für "mount" gilt "Montieren"
         "switch_site"=>"Anschluss bedienen","collect_goods"=>"Ware verladen","receive_goods"=>"Ware entladen",  // ↳ Für "switch_site" gilt "Anschluss bedienen"
         "draw_well"=>"Brunnen dosieren","draw_tank"=>"Regenwasser holen","purify"=>"Wasser aufbereiten",  // ↳ Für "draw_well" gilt "Brunnen dosieren"
         "water_sample"=>"Wasser prüfen","empty_can"=>"Kanne leeren",  // ↳ Für "water_sample" gilt "Wasser prüfen"
         "blend"=>"Kompost ansetzen","sift"=>"Kompost sieben","packrun"=>"Ladung abholen","unload"=>"Ware einlagern","handout"=>"Dorfrunde","recall"=>"Rücktransport",  // ↳ Für "blend" gilt "Kompost ansetzen"
+        "clear_wood"=>"Wildgehölz roden",  // ↳ Der Arbeitsweg benennt die einzelne Rodung.
+        "loosen_soil"=>"Boden mit der Grabegabel lockern",  // ↳ Der Handgriff auf der Standortkarte erstellt kein neues Beet.
+        "wildleaves"=>"Für die Küche pflücken","wildmeal"=>"Wildsalat zubereiten",  // ↳ Die zwei Wege zur Küchenportion getrennt darstellen.
         "dandelion"=>"Löwenzahn pflücken und essen",  // ↳ Benennt die unmittelbare Verwendung als Wildsalat.
         "soil_probe"=>"Bodentemperatur messen",  // ↳ Messung in Saattiefe am Beet.
         "uproot"=>"Pflanzen entfernen","mow"=>"Mähen","prune"=>"Krone schneiden","nurse"=>"Pflanzen pflegen","save_seed"=>"Saatgut gewinnen","cross"=>"Blüten kreuzen",  // ↳ Für "uproot" gilt "Pflanzen entfernen"
@@ -119,7 +190,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         "earth"=>"Erdarbeiten","return"=>"Rücktransport","deliver"=>"Einlagern","load"=>"Ware abholen","cook"=>"Einkochen","jar"=>"Glas abholen","hen_hen"=>"Henne einziehen lassen","hen_rooster"=>"Hahn einziehen lassen",  // ↳ Für "earth" gilt "Erdarbeiten"
         "hen_water"=>"Tränke füllen","hen_feed"=>"Hühner füttern","hen_care"=>"Hühner pflegen","hen_collect"=>"Eier sammeln",  // ↳ Für "hen_water" gilt "Tränke füllen"
         "hen_breed"=>"Brut beginnen","hen_give"=>"Huhn abgeben","fish_filter"=>"Schilf setzen","fish_catch"=>"Angeln","fish_stock"=>"Fische einsetzen","fish_clean"=>"Teich pflegen","fish_feed"=>"Zufüttern","fish_give"=>"Fische abgeben","fish_probe"=>"Wasser messen","fish_skim"=>"Laub abschöpfen",  // ↳ Für "hen_breed" gilt "Brut beginnen"
-        "pick"=>"Äpfel pflücken","plant"=>"Baum pflanzen","roots"=>"Baum gießen","hoe"=>"Boden lockern","sow"=>"Aussäen","fill"=>"Wasser holen","water"=>"Gießen","harvest"=>"Ernten",  // ↳ Für "pick" gilt "Äpfel pflücken"
+        "pick"=>"Obst pflücken","plant"=>"Baum pflanzen","roots"=>"Baum gießen","hoe"=>"Boden lockern","sow"=>"Aussäen","fill"=>"Wasser holen","water"=>"Gießen","harvest"=>"Ernten",  // ↳ Für "pick" gilt "Äpfel pflücken"
         "take_pack"=>"Einpacken","give_back"=>"Zurückstellen","weed"=>"Jäten","feed"=>"Düngen","sell"=>"Verkaufen","store"=>"Tonne füllen","walk"=>"Gehen",_=>"Bummeln"  // ↳ Für "take_pack" gilt "Einpacken"
     };  // ↳ Ende von Label
     public static int ShelfLife(string crop)=>Library.Recipes.TryGetValue(crop,out var r)?r.Cooking!.Keep:Atlas.Freshness.TryGetValue(crop,out int days)?days:crop switch{"carp" or "tench"=>2,"broth" or "aspic"=>10,"egg"=>8,"sauce"=>28,"jam"=>42,"berry" or "lettuce"=>3,"apple"=>12,"tomato"=>5,"radish"=>6,"sunflower" or "lavender"=>14,_=>9};  // ↳ ShelfLife liefert je nach Library.Recipes… entweder r.Cooking!.Keep oder Atlas.Freshness…
@@ -127,6 +198,13 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     public bool Selling=>Trip is {Target:Village,Returning:false}||Player.Jobs.Concat(Helper.Jobs).Any(j=>j.Tool=="sell");  // ↳ Selling liefert Trip is {Target:Village…
     public int Reserved=>(Trip?.Units??0)+Player.Jobs.Concat(Helper.Jobs).Where(j=>j.Tool=="sell").Sum(j=>j.Units);  // ↳ Reserved liefert (Trip?.Units??0)+Player.Jobs.Concat(Helper…
     public const decimal ShiftCost=18m,BasketCost=45m;  // ↳ Legt ShiftCost, BasketCost vom Typ decimal an
+    public Result Wear(Agent owner,Attire? original,Attire choice){  // ↳ Anprobe an die geöffnete Figur und ihre bisherige Auswahl binden
+        if(FarmClosed||owner!=Player||original!=Player.Clothes||choice is not {Valid:true})return No("Öffne die Garderobe erneut und prüfe die Auswahl.");  // ↳ Veraltete Entwürfe und ungültige Indizes abweisen
+        if(choice.Visiting!=(original?.Visiting??false))  // ↳ Nur beim Fachwechsel die Spuren tauschen
+            (owner.SoilMarks,owner.StoredMarks)=(owner.StoredMarks,owner.SoilMarks);  // ↳ Umfärben entfernt keinen Schmutz
+        owner.Clothes=choice;  // ↳ Aufträge, Werkzeuge und Waren verbleiben unverändert bei der Figur
+        return Yes(choice.Visiting?"Freizeitkleidung angezogen.":"Arbeitskleidung angezogen.");  // ↳ Die Wahl kostet weder Zeit noch Geld
+    }  // ↳ Beide Kombinationen gemeinsam bestätigen
     public Result Hire(){  // ↳ Definiert Hire mit Rückgabetyp Result
         if(Shift)return No("Mira ist für heute bereits gebucht.");  // ↳ Meldet die Ablehnung „Mira ist für heute bereits gebucht.“, falls Shift
         if(Helper.Jobs.Count!=0||Helper.Next!=null||Helper.Work>0||Helper.Road.Count!=0)  // ↳ Meldet die Ablehnung „Mira ist noch unterwegs.“, falls Helper.Jobs.Count!=0||Helper.Next!…
@@ -159,7 +237,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     // A separate list is a draft. GardenRun checks its complete path, including
     // all refills and returns. Standalone commands still check their own path.
     // Einzelaufträge erlauben weder weitere Werkzeugaktionen noch nachträglich angehängte Beetflächen.
-    bool ExclusiveVisit(List<TaskOrder> jobs)=>Trip?.Actor==0||jobs.Any(j=>GardenWork(j.Tool)||j.Tool=="switch_site"||ShelfJob(j.Tool)||AssemblyJob(j.Tool)||SupplyJob(j.Tool)||WaterWork(j.Tool)||VaseJob(j.Tool)||j.Tool is "tie" or "rest" or "drink" or "meal" or "snack" or "sit" or "cook" or "jar" or "plant" or "earth" or "blend" or "sift"||j.Tool.StartsWith("fish_",StringComparison.Ordinal)||j.Tool.StartsWith("hen_",StringComparison.Ordinal));
+    bool ExclusiveVisit(List<TaskOrder> jobs)=>Trip?.Actor==0||jobs.Any(j=>GardenWork(j.Tool)||j.Tool=="switch_site"||ShelfJob(j.Tool)||AssemblyJob(j.Tool)||SupplyJob(j.Tool)||WaterWork(j.Tool)||VaseJob(j.Tool)||j.Tool is "aisle" or "tie" or "rest" or "drink" or "meal" or "snack" or "sit" or "cook" or "jar" or "plant" or "earth" or "blend" or "sift"||j.Tool.StartsWith("fish_",StringComparison.Ordinal)||j.Tool.StartsWith("hen_",StringComparison.Ordinal));
     Result StageTask(List<TaskOrder> jobs,string tool,Cell at,string key,int density,int target,decimal? dose,int mate=0,  // ↳ Prüft einen einzelnen Arbeitsauftrag vor der Aufnahme in die Arbeitsliste.
         IReadOnlyList<PlantOffset>? points=null,(Site Site,Tile Tile)? section=null,bool sketch=false){  // ↳ Für eine geplante Mischsaat können Ziel und Fläche schon vor der Teilung geprüft werden.
         if(sketch&&(tool!="sow"||points==null||ReferenceEquals(jobs,Player.Jobs)))return No("Punkte zuerst als Entwurf prüfen.");  // ↳ Ein Entwurf ohne Saatprüfung darf niemals in die Arbeitsliste gelangen.
@@ -179,9 +257,11 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(StaffClaim(tool,obj,jobs) is {} claim)return No(claim);  // ↳ Ruft No mit claim auf, falls StaffClaim(tool,obj,jobs) is {} claim
         TaskOrder job;  // ↳ Legt job vom Typ TaskOrder an
         switch(tool){  // ↳ Wählt den Fall für tool
+            case "wildmeal":case "wildleaves":  // ↳ Vor dem Einreihen beide Ziele wie beim direkten Pflücken prüfen.
             case "dandelion":  // ↳ Das Ziel ist die Pflanze selbst und kein Gebäudezugang.
                 var salad=CanTend(tool,at);if(!salad.Ok)return salad;  // ↳ Prüft Weg, Hunger, Besitz, Bewuchs und laufende Arbeit.
-                jobs.Add(new(tool,at));  // ↳ Ein Einzelauftrag ohne Artikel, Menge oder Kosten genügt.
+                if(jobs.Count!=0)return No("Zuerst den laufenden Auftrag abschließen.");  // ↳ Auch eine vorläufige Auftragsliste muss leer sein.
+                jobs.Add(tool=="wildmeal"?new(tool,obj!.Door,obj.Id):new(tool,at));  // ↳ Zum Herd über die Tür, auf der Wiese direkt zur Blüte.
                 return Yes(Label(tool)+" vorgemerkt");  // ↳ Die Blätter bleiben bis zur tatsächlichen Ankunft stehen.
             case "soil_probe":  // ↳ Messung in der Saattiefe der gewählten Kultur an einem freien Beet (BP-103.15).
                 if(jobs.Count!=0)return No("Für die Messung zuerst den laufenden Auftrag abschließen.");  // ↳ Ein eigener Arbeitsgang wie die Pflege.
@@ -282,6 +362,9 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         PlanArea(tool,start,end,key,density,target,null);  // ↳ Ruft PlanArea auf
     public Result Irrigate(Cell start,Cell end,decimal dose)=>  // ↳ Irrigate liefert PlanArea("water",start,end,"",0,100,dose)
         PlanArea("water",start,end,"",0,100,dose);  // ↳ Ruft PlanArea auf
+    IEnumerable<Site> AreaSites(string tool,int left,int right,int top,int bottom)=>  // ↳ Die freie Markierung und die Bestätigung nutzen dieselben berührten Objekte.
+        S.Sites.Where(b=>(b.Grows||b.Kind=="apple"&&tool is "water" or "harvest")&&b.Cells().Any(p=>p.X>=left&&p.X<=right&&p.Z>=top&&p.Z<=bottom))  // ↳ Auch angerissene Teilflächen genau einmal erfassen.
+            .OrderBy(x=>x.At.Z).ThenBy(x=>x.At.X);  // ↳ Bei gleichem Bedarf die bisherige Reihenfolge der Fläche bewahren.
     Result PlanArea(string tool,Cell start,Cell end,string key,int density,int target,decimal? dose){  // ↳ Definiert PlanArea mit Rückgabetyp Result
         if(!Irrigation.ValidDose(dose))return No("Bitte 0 bis 10 Liter mit bis zu zwei Dezimalstellen auswählen.");  // ↳ Ruft No auf, falls !Irrigation.ValidDose(dose)
         if(target is <0 or >100||tool!="water"&&target!=100)return No("Ungültiges Gießziel.");  // ↳ Meldet die Ablehnung „Ungültiges Gießziel.“, falls target is <0 or >100||tool!…
@@ -295,8 +378,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 for(int x=left;x<=right;x+=2)cells.Add(new(((z-top)/2%2==0?x:last-x+left),z));  // ↳ Wiederholt den Schritt, solange x<=right
             }  // ↳ Ende von Zählschleife
         }else{  // ↳ Ende von Bedingung tool=="hoe"
-            cells=S.Sites.Where(b=>(b.Grows||b.Kind=="apple"&&tool is "water" or "harvest")&&b.Cells().Any(p=>p.X>=left&&p.X<=right&&p.Z>=top&&p.Z<=bottom))  // ↳ Setzt cells auf eine Liste aus S.Sites.Where(b=>(b.Grows||b.Kind=…
-                .OrderBy(x=>x.At.Z).ThenBy(x=>x.At.X).Select(x=>x.At).ToList();  // ↳ Ergänzt die Argumente von S.Sites.Where(b=>(b.Grows||b…
+            cells=AreaSites(tool,left,right,top,bottom).Select(x=>x.At).ToList();  // ↳ Die Auftragsvergabe arbeitet mit derselben Auswahl wie die Wasservorschau.
         }  // ↳ Ende von Alternativzweig
         if(cells.Count==0)return No(F.Tiles.Count>0?"In der Auswahl liegen keine Beete.":"Hier gibt es noch kein Beet. Lege zuerst über „Beete“ eines an.");  // ↳ Ruft No auf, falls cells.Count==0
         int n=0;string detail="";  // ↳ Initialisiert n mit 0
@@ -311,7 +393,10 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(n==0)return No(detail);  // ↳ Ruft No mit detail auf, falls n==0
         return Yes($"{Label(tool)}   ·   {n} von {cells.Count}"+(detail!=""?"   ·   "+detail:""));  // ↳ Ruft Yes auf
     }  // ↳ Ende von PlanArea
-    public void Cancel(bool staff=false)=>Halt(staff,true);  // ↳ Cancel liefert Halt(staff,true)
+    public void Cancel(bool staff=false){  // ↳ Beim Verlassen die Tür statt eines Sprungs an die Außenkante benutzen.
+        if(!staff&&Player.Work>0&&Player.Jobs is [{Tool:"aisle"} visit]){VisitGlass(By(visit.Id)!,0);return;}  // ↳ Die zweite Abbruchgeste verkürzt den Rückweg nicht.
+        Halt(staff,true);  // ↳ Sonstige Arbeit unverändert abbrechen.
+    }  // ↳ Cancel liefert Halt(staff,true)
     // The simulation also stops work on its own, at midnight or when a path is lost.
     // Only a cancellation the player chose costs a household's trust.
     void Halt(bool staff,bool chosen){  // ↳ Definiert die Aktion Halt
@@ -565,7 +650,9 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(j.Tool=="hoe"){  // ↳ Führt den Zweig aus, wenn j.Tool=="hoe"
             var site=j.BedSite(F.Next);  // ↳ Initialisiert site mit j.BedSite(F.Next)
             var ok=CheckSite(site);if(!ok.Ok)return ok;  // ↳ Initialisiert ok mit CheckSite(site)
-            S.Sites.Add(site);F.Next++;F.Tiles.Add(new(){Id=site.Id,SquareMetres=site.Area,Pos=new(j.Goal.X,j.Goal.Z),Soil=new(){Moisture=S.Water.OpenGround}});  // ↳ Ergänzt site in S.Sites
+            var ground=new Dirt{Moisture=NewBedMoisture(site)};  // ↳ Den Boden vor der ersten Wassergabe erfassen.
+            if(Nature.Climate>0&&F.Options.Reserve)ground.Layers=SoilLayers.Start(ground.ExactMoisture);  // ↳ Die Anfangsfeuchte zählt nicht als Gießmenge.
+            S.Sites.Add(site);F.Next++;F.Tiles.Add(new(){Id=site.Id,SquareMetres=site.Area,Pos=new(j.Goal.X,j.Goal.Z),Soil=ground});  // ↳ Ergänzt site in S.Sites
             // The bed is no longer open meadow: the grid of the ground reads it anew.
             climate=null;  // ↳ Setzt climate auf null
             F.Stats["dug"]++;  // ↳ Erhöht F.Stats["dug"] um eins
@@ -583,11 +670,12 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(j.Tool=="cross")return Pollinate(b,j.Mate);  // ↳ Liefert Pollinate(b,j.Mate), falls j.Tool=="cross"
         if(j.Tool=="water"){  // ↳ Führt den Zweig aus, wenn j.Tool=="water"
             decimal demand=WaterRequired(j);  // ↳ Initialisiert demand mit WaterRequired(j)
+            if(j.WaterCap is int cap&&!FitsWaterCap(cap,demand))return No("Gießauftrag gestoppt. Hoflimit oder Wasserrücklage reicht nicht mehr für die vollständige Gabe.");  // ↳ Den noch offenen Bedarf vor jeder Kanne prüfen, keine verkürzte Gabe erfinden.
             // Round moisture once for the complete dose, not once per can.
-            decimal goal=j.PourLeft>0?j.PourGoal:Irrigation.After(b,demand);  // ↳ Initialisiert goal mit je nach j.PourLeft>0 entweder j.PourGoal oder Irrigation.After…
-            decimal litres=j.PourLeft>0?S.Water.ContinuePour(b,j.PourLeft,Diary.Trials):S.Water.Give(b,j.WaterTarget,j.DoseLitres,Diary.Trials);  // ↳ Initialisiert litres mit je nach j.PourLeft>0 entweder S.Water.ContinueP… oder S.Water.Give(b,j…
-            if(actor==Player&&litres>0&&litres<demand&&S.Water.Well>0&&b.Soil.Moisture<100)  // ↳ Ruft actor.Jobs.Insert auf, falls actor==Player&&litres>0&&litres<demand&&…
-                actor.Jobs.Insert(1,j with{PourLeft=demand-litres,PourGoal=goal,DoseLitres=null});  // ↳ Ruft actor.Jobs.Insert auf
+            decimal goal=j.PourLeft>0&&j.NeedCap==null?j.PourGoal:Irrigation.After(b,demand);  // ↳ Bei gesunkenem Bedarf das alte Ziel nicht nachträglich herstellen.
+            decimal litres=j.PourLeft>0?S.Water.ContinuePour(b,demand,Diary.Trials):S.Water.Give(b,j.WaterTarget,j.NeedCap!=null?demand:j.DoseLitres,Diary.Trials);  // ↳ Die heute nötige Gabe und ihre bestätigte Obergrenze zugleich einhalten.
+            if(actor==Player&&litres>0&&litres<demand&&S.Water.Well>0&&b.Soil.Moisture<100)  // ↳ Nur noch wirklich benötigte Restmengen nachfüllen.
+                actor.Jobs.Insert(1,j with{PourLeft=demand-litres,PourGoal=goal,DoseLitres=null,NeedCap=j.NeedCap!=null?demand-litres:null});  // ↳ Die erste Kanne nicht noch einmal in die Freigabe rechnen.
             else if(j.PourLeft>0&&litres==demand&&goal>b.Soil.ExactMoisture)b.Soil.SetMoisture(goal);  // ↳ Sonst gilt die Bedingung j.PourLeft>0&&litres==demand&&goal>b.Soil…
             if(litres>0)PlantState(b).Record(new(F.Day,"water",litres){Minute=Math.Min(1439,(int)F.Minutes)});  // ↳ Ruft PlantState(b).Record auf, falls litres>0
             return litres>0?Yes($"{Measures.Show(litres,Unit.Litre)} gegossen"+(Game.Wet(b)?"":$" · noch {Measures.Show(Irrigation.Missing(b),Unit.Litre)} bis zum Bedarf")):No("Kein Wasser verfügbar oder Boden feucht.");  // ↳ Liefert je nach litres>0 entweder Yes($"{Measures… oder No("Kein Wasser…
@@ -688,13 +776,15 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     static readonly Lazy<Dictionary<string,ContentCard>> ToolsByWork=new(IndexTools);  // ↳ Initialisiert ToolsByWork mit eine neue Instanz mit (IndexTools)
     static Dictionary<string,ContentCard> IndexTools()=>Library.Cards.Values  // ↳ IndexTools liefert Library.Cards.Values .Where(c=>c…
         .Where(c=>c.Implement!=null).ToDictionary(c=>c.Implement!.Action);  // ↳ Ergänzt die Argumente von Library.Cards.Values .Where
-    public ContentCard? WorkTool(TaskOrder job)=>S.Retail!=null&&ToolsByWork.Value.TryGetValue(job.Tool,out var tool)&&  // ↳ WorkTool liefert je nach S.Retail!=null&&ToolsByWo… entweder tool oder null
-        InStore(tool.Id)>0?tool:null;  // ↳ Verknüpft die Teilausdrücke mit >
-    internal double PersonalRate(TaskOrder job,Condition body)=>WorkSpeed(job,body)*(1+(WorkTool(job)?.Implement?.Percent??0)*.01);  // ↳ PersonalRate liefert WorkSpeed(job,body)*(1+(WorkTool(job)?…
+    public ContentCard? WorkTool(TaskOrder job)=>WorkTool(job,0);  // ↳ Für die laufende Arbeit zählt der tatsächliche Zustand.
+    ContentCard? WorkTool(TaskOrder job,int prior)=>S.Retail!=null&&ToolsByWork.Value.TryGetValue(job.Tool,out var tool)&&  // ↳ In einer Vorschau können mehrere Einsätze derselben Art aufeinanderfolgen.
+        InStore(tool.Id)>0&&(!UpkeepRule||ToolWear(tool.Id)+prior<WearFail)?tool:null;  // ↳ Bei Ausfall bleibt nur die Handarbeit ohne Tempobonus.
+    internal double PersonalRate(TaskOrder job,Condition body,int prior=0)=>WorkSpeed(job,body)*(1+(WorkTool(job,prior)?.Implement?.Percent??0)*.01);  // ↳ Vorgemerkte Einsätze für die Gartenroute berücksichtigen.
     public double Rate(Agent actor,TaskOrder job)=>actor==Player?PersonalRate(job,S.Body):1;  // ↳ Rate liefert je nach actor==Player entweder PersonalRate(job… oder 1
     internal static double WorkSpeed(TaskOrder job,Condition body)=>job.Tool is  // ↳ WorkSpeed liefert je nach job.Tool is "hoe" or… entweder body.WorkRate oder 1
         "hoe" or "sow" or "weed" or "feed" or "water" or "save_seed" or "cross" or "harvest" or "pick" or "fish_catch" or "fish_clean"?body.WorkRate:1;  // ↳ Ergänzt die Deklaration von WorkSpeed
     public decimal WaterRequired(TaskOrder job)=>job.Tool switch{  // ↳ WaterRequired liefert den passenden Fall für job.Tool
+        "water" when job.NeedCap is decimal cap&&F.Find(job.Id) is {} limited=>Math.Min(cap,Irrigation.Missing(limited)),  // ↳ Vorschau und Ausführung nutzen dieselbe aktuelle Bedarfsgrenze.
         "water" when F.Find(job.Id) is {} bed=>job.PourLeft>0?job.PourLeft:S.Water.Required(bed,job.WaterTarget,job.DoseLitres),  // ↳ Für "water" gilt je nach job.PourLeft>0 entweder job.PourLeft oder S.Water.Required…
         "roots" when Fruit(job.Id) is {} tree=>Math.Max(0,4-tree.Moisture),  // ↳ Für "roots" gilt den größeren Wert aus (0,4-tree.Moisture)
         _=>0  // ↳ Für _ gilt 0
@@ -752,7 +842,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             if(dt>1e-8)Step(a,dt,endMinute,atStop);  // ↳ Überträgt nur den noch verfügbaren Teil auf das nächste Wegstück.
             return;  // ↳ Beendet den Aufruf
         }  // ↳ Ende von Bedingung a.At!=goal
-        if(goal!=j.Goal)return;  // ↳ Beendet den Aufruf, falls goal!=j.Goal
+        if(goal!=j.Goal)return;
+        if(j.Tool=="aisle"){WalkAisle(a,j,dt);return;}  // ↳ Hinter der Tür nur den begehbaren Mittelgang freigeben.
         if(j.Tool is "meet" or "rest")return;  // ↳ Beendet den Aufruf, falls j.Tool is "meet" or "rest"
         if(j.Tool=="visit"){  // ↳ Führt den Zweig aus, wenn j.Tool=="visit"
             atStop[a.Id]=dt;  // ↳ Der Gehweg bis zur Ankunft ist schon verbraucht.
@@ -761,6 +852,10 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             return;  // ↳ Beendet den Aufruf
         }  // ↳ Ende von Bedingung j.Tool=="visit"
         if(j.Tool is "sell" or "handout"&&S.People[j.Buyer] is var b&&(b.Next!=null||b.Jobs.Count==0||b.At!=b.Jobs[0].Goal))return;  // ↳ Beendet den Aufruf, falls j.Tool is "sell" or "handout"&&S.People…
+        if(j.Tool=="collect_goods"&&PendingPurchase?.Slot is {Start:>0} slot&&slot.Day==F.Day){  // ↳ Die bezahlte Fahrt ist reserviert, die Ware bleibt bis zum Zeitfenster an der Ausgabe.
+            if(endMinute<=slot.Start)return;  // ↳ Keine Ladezeit und keine Ware aus der Wartezeit gewinnen.
+            dt=Math.Min(dt,(endMinute-slot.Start)/ClockRate);  // ↳ Bei einem Schritt über den Termin zählt nur der Anteil danach.
+        }  // ↳ Andere Abholungen beginnen unverändert sofort.
         a.Work+=dt*Rate(a,j);  // ↳ Ergänzt a.Work um dt*Rate(a,j)
         if(a.Work+1e-8<Length(j))return;  // ↳ Beendet den Aufruf, falls a.Work+1e-8<Length(j)
         if(j.Tool=="load"&&!SameCargo(a)){  // ↳ Vor der Verladung muss eine veränderte Auswahl am Haus bleiben.
@@ -771,7 +866,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         int previous=S.Lots.Count;  // ↳ Initialisiert previous mit S.Lots.Count
         var result=CostedStep(a,j);a.Jobs.RemoveAt(0);a.Work=0;a.Road.Clear();Revision++;  // ↳ Initialisiert result mit CostedStep(a,j)
         if(freight)RememberFreight();  // ↳ Nach dem Handgriff gilt nur noch der wirkliche Rest, auch bei verweigerter Übergabe.
-        if(result.Ok)ReviewHonours();  // ↳ Ruft ReviewHonours auf, falls result.Ok
+        if(result.Ok){if(a==Player&&UpkeepRule)WearTool(WorkTool(j));TaskFinished(j);ReviewHonours();}  // ↳ Nur ein erfolgreicher Einsatz der eigenen Figur verbraucht das Werkzeug.
         if(result.Ok)a.Stain(j,F.Find(j.Id)?.Soil.Moisture??S.Water.OpenGround);  // ↳ Ruft a.Stain auf, falls result.Ok
         if(j.Tool=="sell")EndSale(a,j,result.Ok);  // ↳ Eine gescheiterte Übergabe beendet das Gespräch ohne Erlös.
         if(result.Ok&&a==Player)RecordStep(j.Tool=="handout"?"sell":j.Tool);  // ↳ Ruft RecordStep auf, falls result.Ok&&a==Player
@@ -789,6 +884,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     Result CloseDate(bool midnight){  // ↳ Definiert CloseDate mit Rückgabetyp Result
         if(!DealIntact)return No("Liefervertrag hat sich geändert. Bitte den letzten gültigen Hof laden.");  // ↳ Vor Lohn, Kühlung, Ware und Zahlung sämtliche Folgebuchungen anhalten.
         if(midnight)CheckFreightStep();  // ↳ Vor Kühlung, Vertragsabholung und Verfall die gültige Ladung sicherstellen und den Tag in jedem Fall abschließen.
+        GuardLastShoots();  // ↳ Vertrag und Arbeit auf der letzten Pflanze vor Abschluss der Schichten prüfen.
         StaffNight();  // ↳ Ruft StaffNight auf
         int season=F.Season;  // ↳ Initialisiert season mit F.Season
         // Whatever the day has earned is entered under its own date before the books turn.
@@ -804,16 +900,23 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(Pump is {} pump)  // ↳ Wasser erst nach der Abrechnung der verfügbaren Energie verteilen.
             irrigation=WaterAtDusk(pump,boosted);  // ↳ Die einmalige Freigabe gilt für alle erreichten Beete dieses Abends.
         PoolNight();  // ↳ Ruft PoolNight auf
+        foreach(var tree in S.Trees)tree.RememberLoad();  // ↳ Nur die ausklingende Nacht zählt für die bisher tragenden Obstzweige.
         FruitNight();  // ↳ Ruft FruitNight auf
         UpdateGarden();  // ↳ Ruft UpdateGarden auf
         string cover=CoverNight();  // ↳ Initialisiert cover mit CoverNight()
         VegetationNight();  // ↳ Ruft VegetationNight auf.
         SettleBees();  // ↳ Schließt nach der Bestäubung die Nistplatzsuche vor dem neuen Bewuchs ab.
-        LandscapeNight();  // ↳ Ruft LandscapeNight auf
+        if(Diary.Nature is {Greens:not null} nature){  // ↳ Ein angebrochener Küchenweg verlängert die Haltbarkeit nicht.
+            nature.Greens=null;  // ↳ Keine Übernahme ins nächste Datum.
+            F.Log.Events.Add("Die Portion Löwenzahnblätter ist am Tagesende verwelkt.");  // ↳ Den Verlust einmal im Tagesbericht vermerken.
+        }  // ↳ Ende des Frischefensters.
+        var seeds=LandscapeNight();  // ↳ Eingetragene Wildsamen nur für diese Wachstumsnacht weiterreichen.
+        SettleFilm();  // ↳ Den Film vor dem Wechsel der morgendlichen Schneedecke einmal bis Mitternacht fortschreiben.
         SettleSnow();  // ↳ Ruft SettleSnow auf
         string bank=CloseCredit();  // ↳ Initialisiert bank mit CloseCredit()
         var previousRequest=F.World.Open;  // ↳ Merkt sich, welche Anfrage vor dem Tageswechsel bereits offen war.
-        var report=Game.Finish(false,ActiveBatches());  // ↳ Schließt den Tag ab und lässt den Dorfhandel neue Anfragen auswählen.
+        var report=Game.Finish(false,ActiveBatches(),seeds);  // ↳ Schließt den Tag ab und lässt den Dorfhandel neue Anfragen auswählen.
+        if(Diary.Bank is {} stock)foreach(var line in stock.Lines)line.Storage+=(28/F.Options.Length)*(long)line.Seeds;  // ↳ Nur gelagerte Portionen altern, exakt ein Jahr nach vier Spieljahreszeiten.
         SettleNight(report.Day);  // ↳ Wertet den abgerechneten Tag für das Wohnviertel aus, bevor ältere Haushaltsbelege verfallen.
         if(F.World.Open!=previousRequest)issuedRequest=CurrentTerms();  // ↳ Bindet nur eine neu ausgestellte Anfrage und behält laufende Zusagen unverändert.
         if(midnight)F.Minutes=0;  // ↳ Setzt F.Minutes auf 0, falls midnight

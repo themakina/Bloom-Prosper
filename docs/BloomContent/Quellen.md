@@ -1338,3 +1338,24 @@ Externe Seiten belegen ausgewählte Merkmale oder liefern eine fachliche Orienti
 
 <a id="flora-zuc2"></a>
 **flora:zuc2** · <https://plants.ces.ncsu.edu/plants/cucurbita-pepo/>
+
+<a id="flora-ncsu010"></a>
+**flora:ncsu010** · <https://plants.ces.ncsu.edu/plants/rhododendron-periclymenoides/>
+
+<a id="flora-ncsu160"></a>
+**flora:ncsu160** · <https://plants.ces.ncsu.edu/plants/rhododendron-catawbiense/>
+
+<a id="flora-ncsu029"></a>
+**flora:ncsu029** · <https://plants.ces.ncsu.edu/plants/capsicum-chinense/>
+
+<a id="flora-ncsu143"></a>
+**flora:ncsu143** · <https://plants.ces.ncsu.edu/plants/capsicum-annuum/>
+
+<a id="flora-ncsu153"></a>
+**flora:ncsu153** · <https://plants.ces.ncsu.edu/plants/thymus-serpyllum/>
+
+<a id="flora-ncsu194"></a>
+**flora:ncsu194** · <https://plants.ces.ncsu.edu/plants/thymus-vulgaris/>
+
+<a id="flora-bauhausoelrettich"></a>
+**flora:bauhausoelrettich** · <https://www.bauhaus.info/gruenduengungssaatgut/kiepenkerl-gruenduengung-oelrettich/p/33875772>

@@ -63,9 +63,14 @@ static class ShowTests  // ↳ Definiert die Klasse ShowTests
         var goods=Valley.Content.Goods.Keys.Where(Valley.Produce).ToArray();  // ↳ Initialisiert goods mit ein Array aus Valley.Content.Goods.Keys.Where(Valley…
         var classes=ShowBook.Classes;  // ↳ Initialisiert classes mit ShowBook.Classes
         Check(classes.Count==7&&classes.Select(c=>c.Key).Distinct().Count()==7&&classes.All(c=>c.Items.Length>0&&ShowBook.Class(c.Key)==c),"Sieben Klassen");  // ↳ Prüft „Sieben Klassen“
-        Check(goods.Length==61&&classes.Sum(c=>c.Items.Length)==61&&goods.All(k=>classes.Count(c=>c.Items.Contains(k))==1&&ShowBook.ClassOf(k)!.Items.Contains(k)),  // ↳ Prüft goods.Length==57&&classes.Sum(c…
+        Check(goods.Length==66&&classes.Sum(c=>c.Items.Length)==goods.Length&&goods.All(k=>classes.Count(c=>c.Items.Contains(k))==1&&ShowBook.ClassOf(k)!.Items.Contains(k)),  // ↳ Prüft alle 41 Rohwaren und 25 Küchenprodukte auf jeweils genau eine Zuordnung.
             "Jedes Erzeugnis gehört in genau eine Schauklasse. Neue Erzeugnisse in TalCore/VillageShow.cs zuordnen.");  // ↳ Übergibt "Jedes Erzeugnis gehört in genau eine…
-        Check(ShowBook.Class("glas")!.Items.Length==20&&goods.Where(Valley.Content.Recipe).All(k=>ShowBook.ClassOf(k)!.Key=="glas")&&  // ↳ Prüft „Eingemachtes und unbekannte Schlüssel“
+        string[] fruit=["pflaumenkonfituere","trockenpflaumen","aprikosenmus","pfirsichkompott","granatapfelgelee"];  // ↳ Alle neuen Obstprodukte müssen auch im Einreichungsweg auffindbar sein.
+        Check(fruit.All(k=>goods.Contains(k)&&ShowBook.ClassOf(k)?.Key=="glas"),"Fünf Obstprodukte im Eingemachten");  // ↳ Ein gleicher Gesamtumfang mit der falschen Ware genügt nicht.
+        Check(new[]{"paprika","chili"}.All(k=>ShowBook.ClassOf(k)?.Key=="frucht")&&  // ↳ Beide frisch geernteten Schoten sind Fruchtgemüse.
+            new[]{"paprikaspice","chiliflakes"}.All(k=>ShowBook.ClassOf(k)?.Key=="glas"),"Schoten und Gewürze in getrennten Schauklassen");  // ↳ Die Gewürze treten mit den Gläsern an.
+        Check(ShowBook.Class("glas")!.Items.Length==25&&goods.Count(Valley.Content.Recipe)==25&&  // ↳ Die fünf Obstprodukte und beide Gewürze erweitern die bisherigen 18 Rezepte.
+            goods.Where(Valley.Content.Recipe).All(k=>ShowBook.ClassOf(k)!.Key=="glas")&&  // ↳ Für alle Küchenprodukte gilt dieselbe Schauklasse.
             ShowBook.Class("")==null&&ShowBook.Class(null)==null&&ShowBook.ClassOf("gold")==null,"Eingemachtes und unbekannte Schlüssel");  // ↳ Verknüpft die Teilausdrücke mit ==
         // Points: grade 25, 40 or 55, a third of the freshness up to 30, season 10, named variety 5.
         int combos=0;  // ↳ Initialisiert combos mit 0
@@ -465,6 +470,12 @@ static class ShowTests  // ↳ Definiert die Klasse ShowTests
         Check(main.CanStart&&main.Lines.Single().Lot==house&&v.FreightDealNote(main)=="Vertrag Tag 10 · Lager −1","Hauscharge fehlt beim nächsten Vertragsabend");  // ↳ Die früheste Nummer der eingeladenen Linie ist für die Abholung nötig.
         Check(alternative.CanStart&&alternative.Lines.Single() is {N:1,Value:>0} delivery&&delivery.Person==buyer&&delivery.Lot==cold&&  // ↳ Der Ausweichposten darf keinen zweiten Empfänger oder eine andere Herkunft enthalten.
             v.FreightDealNote(alternative)==""&&v.InnLetter(line)!.Days==0&&before.SequenceEqual(ValleyStore.Encode(v)),"Kühlware ohne Vertragslücke oder Vorabbuchung");  // ↳ Die Umlagerung selbst war kein Liefertag.
+        var compare=v.DoorSample(buyer,"pea",cold);  // ↳ Der Käufer und der bewusst gewählte Kühlposten stimmen mit der zweiten Route überein.
+        Check(compare.Source==v.FindLot(cold)&&compare.Source?.Line==line&&compare.Parts.Sum(x=>x.Amount)==alternative.Value&&  // ↳ Die Einzelprobe muss den Centbetrag der realen Fahrt treffen.
+            v.DoorSample(buyer,"pea",house).Parts.Sum(x=>x.Amount)==main.Value&&v.DoorSample(buyer,"pea").Source?.Id==different,  // ↳ Die freie, aber nicht gewünschte Sorte bleibt unabhängig davon als erster Posten erhalten.
+            "Sortenpreis für den richtigen Posten");  // ↳ Keine stille Umstellung des Lagerabgangs.
+        Check(v.DoorSample(buyer,"apple",cold) is {Source:null,Parts.Count:0},"Falsche Ware hat keinen Preis");  // ↳ Eine passende Nummer allein genügt nicht.
+        Check(v.DoorSample(buyer,"pea",-1).Source==null&&v.DoorSample(buyer,"pea",int.MaxValue).Parts.Count==0&&before.SequenceEqual(ValleyStore.Encode(v)),"Falsche Nummern ohne Buchung");  // ↳ Eine ungültige Wahl darf keinen Ersatzposten liefern.
         var changed=Reload(v);var stale=changed.PlanFreight(second);  // ↳ Prüft eine veraltete Wahl auf einer unabhängigen Kopie derselben Ausgangslage.
         Work(changed,changed.Send(changed.PlanFreight(new(depot,0,1,Lot:cold))));  // ↳ Die gemerkte Charge liegt inzwischen im Haus, ihre Nummer ist erhalten.
         var moved=ValleyStore.Encode(changed);  // ↳ Ab diesem Zustand darf die alte Kühlfahrt keine Ware mehr belegen.
@@ -472,11 +483,13 @@ static class ShowTests  // ↳ Definiert die Klasse ShowTests
             changed.Trip==null&&changed.InnLetter(line)!.Days==0&&moved.SequenceEqual(ValleyStore.Encode(changed)),"Nach Umlagerung neu wählen statt Ersatzcharge buchen");  // ↳ Die gescheiterte Bestätigung lässt den Hof unverändert.
         decimal cash=v.F.Money,purse=v.S.People[buyer].Wallet;var terms=v.Deal!.Rate;  // ↳ Beide Kassen und die Preiszusage vor der echten Auslieferung festhalten.
         Yes(v.Send(alternative));Check(!v.Send(alternative).Ok&&v.InnLetter(line)!.Days==0,"Eine einzige Fahrt, noch kein Liefertag");  // ↳ Eine zweite Bestätigung darf keinen zweiten Transport auslösen.
+        Check(v.DoorSample(buyer,"pea",cold) is {Source:null,Parts.Count:0}&&v.DoorSample(buyer,"pea",house).Source?.Id==house,"Gebundene Charge sperren, andere Wahl erhalten");  // ↳ Derselbe Stückpreis ist keine Erlaubnis zum Austausch.
         v=Reload(v);Until(v,()=>!v.Busy&&v.Trip==null);v=Reload(v);  // ↳ Prüft den gespeicherten Auftrag vor und nach der tatsächlichen Übergabe.
         Check(v.InnLetter(line) is {FirstDay:8,SecondDay:0}&&v.InnRoutes(line).Count==0&&v.InnRoute(line)==null&&  // ↳ An diesem Tag sind beide Wege für einen weiteren Beitrag geschlossen.
             v.F.Money==cash+alternative.Value&&v.S.People[buyer].Wallet==purse-alternative.Value,"Ein Liefertag und genau ein regulärer Erlös");  // ↳ Das Gasthaus bezahlt den Betrag der gewählten Einzellieferung.
         Check(v.FindLot(cold)==null&&v.FindLot(house) is {Store:0}&&v.FindLot(different) is {Store:0}&&  // ↳ Die bisherige Empfehlung und die zweite Sorte dürfen nicht zusätzlich verbraucht werden.
             v.Deal is {Next:10} deal&&deal.Rate==terms&&v.RemainingDealWeeks().First().Evening is {Missing:0} evening&&evening.Stock==need,"Vertragsmenge, Termin und Preisgrundlage erhalten");  // ↳ Bestätigt die Deckung am wirklichen Vertragsplan nach der Ankunft.
+        Console.WriteLine("OK SORTENPREIS · Haustür je Charge, falsche Ware und Nummern, gebundener Posten, Lagerort und beide Kassen");  // ↳ Nach dem echten Zahlungseingang ausgeben.
         Console.WriteLine("OK GASTHAUSWAHL · zwei Lager, eigene Linie, Vertragsbedarf, neue Quelle, eine Kühlfahrt, beide Kassen und Laden");  // ↳ Meldet nur die tatsächlich geprüfte Lieferung.
     }  // ↳ Ende der Chargenwahl für einen Gasthausbrief.
     static void LineSwitch(Valley origin,int invited,int other,int inn){  // ↳ Schützt die Herkunft einer Erbse unabhängig von Preis und Chargennummer.

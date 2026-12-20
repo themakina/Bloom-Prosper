@@ -43,7 +43,44 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(stop==morning.Stops.Count)stop=0;  // ↳ Setzt stop auf 0, falls stop==morning.Stops.Count
     }  // ↳ Ende von ShowMorningBed
 
+    WaterArea? waterArea;  // ↳ Der direkte Flächenentwurf gehört ausschließlich zur geöffneten Ansicht.
+    internal void ShowWaterArea(WaterArea offer){  // ↳ Die Kanne hat noch keine Arbeit vergeben.
+        App.Open("morning");waterArea=offer;careTab=stop=0;App.NoteTime=0;  // ↳ Die Uhr bleibt bis zur Entscheidung stehen.
+        PickEstimate(0);if(offer.Stops.Count>0)FrameStops(offer.Stops);  // ↳ Den realen Weg einschließlich Brunnen zeigen.
+    }  // ↳ Ende des Einstiegs ohne Zone.
+    void WaterAreaPanel(WaterArea p){  // ↳ Vor dem ersten Gang mit der Kanne die vollständigen Gaben prüfen.
+        Side("Gießkanne   /   Fläche","Wasser aufteilen",581);  // ↳ Mehrere Ziele in einer direkten Markierung.
+        var ids=p.Stops.Select(s=>s.Job.Id).ToHashSet();  // ↳ Nur vollständig geplante Ziele zählen.
+        decimal water=p.Stops.Sum(s=>s.Applied);  // ↳ Die Gartenvorschau enthält den tatsächlichen Einsatz.
+        string mode=p.Dose switch{0=>"Exakt bis Bedarf",decimal n=>Litres(n)+" je Beet",_=>p.Target==0?"Nach Bedarf":$"Ziel {p.Target} %"};  // ↳ Die gewählte Menge bleibt sichtbar.
+        Box(Left,222,Span,92,Pine,12);  // ↳ Bekannte Zusammenfassung der Morgenrunde.
+        T($"{ids.Count} von {p.Goals.Count} Zielen   ·   {mode}",Left+12,242,Span-24,16,Milk);  // ↳ Bereits versorgte oder reservierte Ziele zählen nicht mit.
+        T($"Gewählt {Litres(p.Goals.Sum(g=>g.Litres))}   ·   frei {Litres(p.Available)}",Left+12,269,Span-24,16,Ice);  // ↳ Alle Gaben der verfügbaren Menge gegenüberstellen.
+        T($"Vorrat {Litres(p.Supply)}   ·   Rücklage {Litres(p.Keep)}",Left+12,294,Span-24,16,Sub);  // ↳ Wasser in der Kanne zählt zum Hofvorrat.
+        T("Kleine Gaben zuerst",Left,347,Span,20,Ink);  // ↳ Die Auswahlregel vor der Bestätigung zeigen.
+        T($"Einsatz {Litres(water)}   ·   Rest {Litres(p.Supply-water)}",Left,382,Span,17,Green);  // ↳ Der Rest enthält die Rücklage.
+        var next=p.Goals.First(g=>!ids.Contains(g.Job.Id));  // ↳ Mindestens eine gewählte Gabe passt nicht in den Vorrat.
+        T($"Offen {p.Goals.Count-ids.Count}   ·   Ziel #{next.Job.Id} braucht {Litres(next.Litres)}",Left,415,Span,16,Rust);  // ↳ Keine Teilbewässerung am letzten Ziel versprechen.
+        if(p.Stops.ElementAtOrDefault(stop) is {} leg){  // ↳ Ein Klick auf die Wegnummer zeigt die vorgesehene Einzelgabe.
+            string kind=leg.Job.Tool=="roots"?"Baum":"Beet";  // ↳ Bäume behalten die vorgegebene Wurzelgabe.
+            T($"Halt {stop+1}   ·   {kind} #{leg.Job.Id}   ·   {Litres(leg.Applied)}",Left,452,Span,17,Ink);  // ↳ Die Auswahl auf der Karte dem tatsächlichen Auftrag zuordnen.
+            T($"{p.Stops.Sum(s=>s.Refills)} × Brunnen   ·   ca. {Math.Ceiling(p.Stops.Sum(s=>s.Minutes))} Min.",Left,484,Span,16,Ink);  // ↳ Nachfüllwege und Dauer der kleineren Runde zeigen.
+        }  // ↳ Ohne vollständige Gabe gibt es noch keinen Weg.
+        T(p.Block==""?"Nur ganze Gaben werden vorgemerkt.":p.Block,Left,520,Span,16,p.Block==""?Green:Rust);  // ↳ Eine leere oder nicht machbare Route klar erklären.
+        if(V.Player.Jobs.Count!=0){  // ↳ Eine erneute Geste darf die laufende Liste nicht überschreiben.
+            T($"Schon vorgemerkt {Litres(p.Planned)}",Left,459,Span,16,Ink);  // ↳ Den für die neue Auswahl fehlenden Anteil beziffern.
+            Button(Left,550,Span,42,"Zum Arbeitsplan",()=>App.Open("jobs"),size:16,advice:"Prüfe die laufenden Aufträge vor einer neuen Auswahl.");  // ↳ Ein Abbruch bleibt eine eigene Entscheidung.
+        }else if(V.CanPlanMorning&&p.Goals.All(g=>g.Job.Tool=="water"))Button(Left,550,Span,42,"Bedarf neu planen",()=>{  // ↳ Während eines angefangenen Schritts ist die direkte Flächenauswahl möglich, die Morgenrunde erst danach.
+            waterArea=null;OpenMorning(p.Goals.Select(g=>g.Job.Id),new(CareWater.Bedarf,Weed:false,Keep:p.Keep,IncludeTrials:V.MorningSettings.IncludeTrials));  // ↳ An die vorhandene Morgenrunde ohne weitere Tätigkeiten anschließen.
+        },size:16,advice:"Exakten Pflanzenbedarf prüfen und Rücklage im Profil ändern.");  // ↳ Bäume haben keine passende Beetrunde.
+        CancelButton(Left,628,110,43,"Zurück",()=>App.SwitchTool("water"),size:16,control:"Fläche verwerfen");  // ↳ Zum unveränderten Werkzeug zurückkehren.
+        Button(Left+118,628,229,43,"Teilmenge starten",()=>{  // ↳ Die Zusammenstellung noch einmal mit dem Hof vergleichen.
+            if(!App.Act(V.StartWaterArea(p)))return;  // ↳ Bei einer Abweichung nichts vormerken.
+            App.Open("jobs");View.Track(V.Player);  // ↳ Den Auftrag im Arbeitsplan weiterverfolgen.
+        },blocked:p.Block==""?null:p.Block,primary:true,size:17,control:"Fläche gießen");  // ↳ Ohne vollständige Gabe bleibt der Start gesperrt.
+    }  // ↳ Ende der direkten Flächenvorschau.
     void MorningPanel(){  // ↳ Definiert die Aktion MorningPanel
+        if(waterArea is {} area){WaterAreaPanel(area);return;}  // ↳ Die Markierung aus dem Gießwerkzeug benötigt keine gespeicherte Zone.
         if(morning==null||!morning.BelongsTo(V)){App.Open("jobs");return;}  // ↳ Führt den Zweig aus, wenn morning==null||!morning.BelongsTo(V)
         var p=morning;  // ↳ Initialisiert p mit morning
         if(PickingCare){CarePointPanel(p);return;}  // ↳ Der Auswahlmodus startet niemals selbst einen Auftrag.

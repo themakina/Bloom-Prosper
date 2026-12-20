@@ -30,7 +30,7 @@ action = pick · percent = 26 · price = 16.75 · grams = 1180 · millilitres = 
 
 **Siehe auch** [Belüftete Erntekiste](pack.md#pack.kiste) · [Rollsammler](werk.md#werk.roller)
 
-**Belege** [spiel](Quellen.md#spiel) · Werkzeugregal · Äpfel pflücken
+**Belege** [spiel](Quellen.md#spiel) · Werkzeugregal · Obst pflücken
 
 <a id="werk.schere"></a>
 ## Bypass-Schere

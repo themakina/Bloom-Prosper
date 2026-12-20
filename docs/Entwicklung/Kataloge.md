@@ -132,6 +132,10 @@ Hinzu kommen je Ansatz 2 l Wasser und das Gebinde. Die angegebenen Stücke sind 
 
 Das [Ressourcenregister](../../native/TalCore/ResourceRegister.cs) bewertet die Integration in acht Stufen. Die letzte Stufe bedeutet vollständige Integration ins Spiel. Die Spalte **Vollprüfung** im Katalog verlangt darüber hinaus die redaktionelle Freigabe. Unterschiede zwischen diesen beiden Zahlen sind daher möglich.
 
+Die [Tabelle je Karte](../Hofgarten/Ressourcen.tsv) enthält die Stufe, offene Punkte und den Bedienweg, bei Waren auch Herkunft und Absatz. Beide Quoten zählen alle Karten der jeweiligen Gruppe. Spielbar ist eine Karte ab Stufe sechs. Für Stufe acht braucht sie einen Funktionsbeleg und einen geprüften Weg im Spiel. Die Probe `--tal-check --tal-content` öffnet diese Wege nach dem Laden einzeln und kontrolliert die Vorschau auf unbeabsichtigte Buchungen. Im Kern prüft `--content` zusätzlich Karten ohne Spielfunktion, fehlende Waren und fehlenden Absatz.
+
+Nach dem Release-Build von Tal.Tests erzeugt `python3 -B native/Tools/inhalte.py build` die Tabelle zusammen mit den Katalogen. `python3 -B native/Tools/inhalte.py check` vergleicht sie bytegenau. Für einen gezielten Durchlauf dienen `Tal.Tests --ressourcen` und `Tal.Tests --ressourcen --check` im Projektstamm.
+
 Die [Grafikaufträge](../Hofgarten/Qualitaet.psv) unterscheiden je nach Einsatz Modell, Material, Wachstum, Saison, Detailstufen, Kollision, Ton und Vorschau. Lizenz und Maßstab gehören zu jeder Prüfung.
 
 Die zehn Statusmerkmale sind getrennte Nachweise, keine Punkteskala. Vorgesehen bezeichnet den Bedarf im Fachrahmen. Katalogisiert setzt einen identifizierbaren Eintrag voraus. Fachlich überprüft benötigt Einzelnachweise, Datenstruktur vollständig einen überprüften Verwendungszweck. Simulationslogik integriert, grafisch umgesetzt und spielerisch nutzbar werden einzeln beurteilt. Getestet verweist nur auf die bezeichnete Einzelprobe. Ausbalanciert und freigegeben bleiben eigenständige Entscheidungen. Vollprüfung verlangt alle fachlichen und technischen Merkmale einschließlich Freigabe.

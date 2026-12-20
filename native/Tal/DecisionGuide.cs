@@ -32,20 +32,25 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         return b.Spec.Benefit;  // ↳ Liefert b.Spec.Benefit
     }  // ↳ Ende von ObjectState
     decimal? Investment(){  // ↳ Definiert Investment mit Rückgabetyp decimal?
+        if(App.Panel=="land"&&S.Land.Find(p=>p.Key==App.PlotKey) is {Owner:-1} parcel&&V.Adjacent(parcel))return V.LandPrice(parcel);  // ↳ Nur das ausgewählte angrenzende Grundstück bewerten.
+        if(App.Panel=="terrain"&&App.EarthQuote is {} earth)return earth.Price;  // ↳ Bei Erdarbeiten zählt der ausgewiesene Zukauf.
+        if(stain is {} wall)return V.QuoteStain(V.Home.Id,wall.Side,wall.Tone,wall.Rgb,wall.Part).Price;  // ↳ Den Preis der konkreten Hausseite übernehmen.
+        if(chairPaint is {} finish)return finish.Price;  // ↳ Nur die tatsächlich gewählten Bauteile vergleichen.
         if(App.Panel=="build"&&!App.LaneTool&&App.GardenMove==null)return V.BuildCost(App.Proposed(App.Anchor??App.Hover??new(0,0)),App.Moving);  // ↳ Für das vorhandene Möbel ist keine Investition zu planen.
         if(App.Panel=="shop"&&shopping&&checkout is {Cost:>0})return checkout.Cost;  // ↳ Liefert checkout.Cost, falls App.Panel=="shop"&&shopping&&checkout is…
         if(App.Panel=="hall"&&V.Cart!=null)return V.TillQuote().Cost;  // ↳ Liefert V.TillQuote().Cost, falls App.Panel=="hall"&&V.Cart!=null
-        if(App.Panel=="help"&&waterBook&&waterPage==0)return formula.Price;  // ↳ Liefert formula.Price, falls App.Panel=="help"&&waterBook&&waterPage=…
+        if(App.Panel=="help"&&waterBook&&waterPage is 0 or 5)return FilterQuote().Price;  // ↳ Auch die Hilfe zeigt den bestätigungsfähigen Endbetrag mit Netzstrom.
         return null;  // ↳ Liefert null
     }  // ↳ Ende von Investment
     string CurrentCosts(string key){  // ↳ Definiert CurrentCosts mit Rückgabetyp string
         if(key=="stuhl"&&GuideTerrace!=null&&App.TerracePart==ChairFinish.Parasol&&chairPaint==null)return "Aufspannen und Zuklappen sind kostenlos. „Gestalten“ zeigt vor dem Farbauftrag einen eigenen Preis.";  // ↳ Falten verbraucht weder Farbe noch Geld.
+        if(key=="stuhl"&&App.GardenMove?.Number>=ChairFinish.Table)return "Kostenlos versetzen. Die Bepflanzung oder die Vase bleibt beim Stück.";  // ↳ Die Zuordnung bleibt auch beim Laden erhalten.
         if(key=="stuhl"&&App.GardenMove?.Number==ChairFinish.Parasol)return "Du versetzt deinen Schirm kostenlos. Erst Platzieren bestätigt den Standort.";  // ↳ Die Standortwahl enthält keinen Kauf und keinen Farbauftrag.
         if(key=="stuhl"&&App.GardenMove!=null)return "Du stellst deinen eigenen Stuhl kostenlos um. Erst Platzieren ändert seinen Standort.";  // ↳ Für die Vorschau wird kein zweites Möbel bestellt.
         if(key=="stuhl"&&ChairDraft!=null)return "Stellen und Zurücksetzen sind kostenlos. Erst Übernehmen verändert diesen Stuhl.";  // ↳ Der Anstrich ist ein eigener Auftrag.
         if(key=="stuhl")return chairPaint is {} c?$"{c.Target} · {c.Part} · {c.Ml} ml · {Euro.Show(c.Price)} für Arbeit und Material. Die Vorschau ist kostenlos.":  // ↳ Nennt den Einzelpreis am gewählten Teil der Terrasse.
             "Pro m² kostet die Arbeit 0,85 €. Ein Liter Lasur kostet 4 €, Lack 8 €. Der Dienst rechnet 125 ml je m² in Schritten von 10 ml ab.";  // ↳ Erklärt die kleine Materialmenge.
-        if(key=="lasur")return stain is {} wall?$"Hausseite {wall.Side} · {Euro.Show(V.QuoteStain(V.Home.Id,wall.Side,wall.Tone,wall.Rgb).Price)} für Lasur und Arbeit. Die Vorschau ist kostenlos.":  // ↳ Zeigt den tatsächlichen Betrag der gegenwärtigen Auswahl.
+        if(key=="lasur")return stain is {} wall?$"Hausseite {wall.Side} · {wall.Part} · {Euro.Show(V.QuoteStain(V.Home.Id,wall.Side,wall.Tone,wall.Rgb,wall.Part).Price)} für Material und Arbeit. Die Vorschau ist kostenlos.":  // ↳ Zeigt den tatsächlichen Betrag der gegenwärtigen Auswahl.
             "Je Quadratmeter 0,85 € für die Arbeit. Ein Liter Lasur kostet 4,00 € und reicht für 8 m². Die Menge wird auf Zehntelliter aufgerundet.";  // ↳ Erklärt den Ansatz auch außerhalb der Vorschau.
         if(key==ContextTopic()&&Investment() is {} cost)return V.Spending(cost);  // ↳ Liefert V.Spending(cost), falls key==ContextTopic()&&Investment() is {}…
         if(Spec.Buildable.Contains(key))return $"Direktbau ab {Euro.Show(Spec.All[key].Price)}. "+Spec.All[key].Benefit;  // ↳ Liefert $"Direktbau ab {Euro.Show(Spec.All[key]…, falls Spec.Buildable.Contains(key)
@@ -75,6 +80,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             (V.DrainOffer(1).Room>0?$" Eine Drainage kostet einmalig {Euro.Show(WetLedger.Fee)} je Beet.":"");  // ↳ Vervollständigt den Rückgabewert von ChainCosts
     }  // ↳ Ende von ChainCosts
     string Projection(string key){  // ↳ Definiert Projection mit Rückgabetyp string
+        if(key=="stuhl"&&(App.TerracePart>=ChairFinish.Table||App.GardenMove?.Number>=ChairFinish.Table))return "Zum Versetzen Frei stellen wählen. Mit Zurückstellen kommt das Stück zur Terrasse zurück.";  // ↳ Auswahl und tatsächlicher Stellplatz bleiben verbunden.
         if(key=="stuhl"&&App.GardenMove?.Number==ChairFinish.Parasol)return "Das Quadrat zeigt den Sockel, der Kreis das Dach. Lass Platz zu hohen Bauten und anderen Schirmen. „Zum Tisch“ bringt den Schirm zurück.";  // ↳ Keine Sitz- oder Zugangsangaben auf dem Schirmentwurf.
         if(key=="stuhl"&&App.GardenMove!=null)return "Zugang und Stellfläche müssen frei sein. Der Stuhl behält seine Farbe und sein Kennzeichen. „Zum Tisch“ bringt ihn zurück.";  // ↳ Die Rückkehr erfolgt auf der Einzelkarte.
         if(key=="stuhl"&&ChairDraft!=null)return "Dieser Stuhl bleibt am Tisch. Lass Platz für den Einstieg. Während einer Pause bleibt nur der freie Stuhl beweglich.";  // ↳ Der zweite Stuhl kann bereits im Garten stehen.
@@ -93,8 +99,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             return TermContext("pickup");  // ↳ Liefert TermContext("pickup")
         }  // ↳ Ende von Bedingung key is "shopping_walk" or…
         if(key is "water" or "soil" or "probe" or "balance" or "mixture"){  // ↳ Führt den Zweig aus, wenn key is "water" or "soil" or "probe" or…
-            var r=App.Panel=="help"&&waterBook&&waterPage==0?formula:new WaterRecipe(1,0,true);  // ↳ Initialisiert r mit je nach App.Panel=="help"&&waterB… entweder formula oder new WaterRecipe(1…
-            return $"Mischbeispiel · {r.Input} l aus dem Brunnen, {r.Barrel} l Regenwasser, {r.Brine} l Abwasser, {Euro.Show(r.Price)}. In der Kanne {S.Water.Can} von {S.Water.LitresPerCan} l.";  // ↳ Liefert $"Mischbeispiel · {r.Input} l aus dem…
+            bool mixing=App.Panel=="help"&&waterBook&&waterPage is 0 or 5;  // ↳ Mischung und Stromwahl beruhen auf derselben Vorschau.
+            var r=mixing?formula:new WaterRecipe(1,0,true);  // ↳ Außerhalb des Entwurfs ein Beispiel ohne Anschluss zeigen.
+            return $"Mischbeispiel · {r.Input} l aus dem Brunnen, {r.Barrel} l Regenwasser, {r.Brine} l Abwasser, {Euro.Show(mixing?FilterQuote().Price:r.Price)}. In der Kanne {S.Water.Can} von {S.Water.LitresPerCan} l.";  // ↳ Liefert $"Mischbeispiel · {r.Input} l aus dem…
         }  // ↳ Ende von Bedingung key is "water" or "soil" or…
         if(key is "sow" or "seed_plan" or "book"&&Valley.Content.Crop(App.Crop))return HarvestOutlook(App.Crop);  // ↳ Liefert HarvestOutlook(App.Crop), falls key is "sow" or "seed_plan" or…
         if(key is "garden" or "trial" or "harvest" or "feed" or "weed"){  // ↳ Führt den Zweig aus, wenn key is "garden" or "trial" or "harvest"…
@@ -118,6 +125,107 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(s.Contains("arbeit")||s.Contains("auftrag"))return "work";  // ↳ Liefert "work", falls s.Contains("arbeit")||s.Contains…
         return Explanation.All[key].First;  // ↳ Liefert Explanation.All[key].First
     }  // ↳ Ende von NextFor
+    decimal? offerPrice;  // ↳ Bei Aufruf der Karte den dort gezeigten Preis festhalten.
+    decimal ownExpense;  // ↳ Ein eigener Betrag gehört nur zur geöffneten Hilfe.
+    void ExpenseEntry(){  // ↳ Auch einen fremden Preiszettel oder mehrere geplante Anschaffungen als Summe prüfen.
+        T("Eigene Ausgabe prüfen",184,245,1000,27,Ink,false,true);  // ↳ Die freie Vergleichsrechnung von der Auswahl trennen.
+        Paragraph("Trage den heutigen Gesamtpreis ein. Die Rechnung prüft sieben Abende mit den bestehenden Verpflichtungen am Hof. Bereits bezahlte Ware und eingeplante Löhne sind berücksichtigt.",184,309,846,Ink,4,19,26);  // ↳ Doppelzählungen beim Eintragen vermeiden.
+        T("Einmaliger Betrag",184,444,550,19,Green);  // ↳ Nur mit einer heute fälligen Ausgabe rechnen.
+        bool ok=MeasureField("help.expense",184,469,639,ownExpense,0,20_000_000m,Unit.Euro,n=>ownExpense=n,"Heute zu zahlender Betrag in Euro.");  // ↳ Auf den Cent genau mit den üblichen Spielreglern arbeiten.
+        string? reason=!ok?"Betrag mit höchstens zwei Nachkommastellen eingeben.":ownExpense<=0?"Trage einen Preis über null ein.":null;  // ↳ Ungültige Eingaben übergehen nie den letzten gültigen Wert.
+        T(reason??"Der Vergleich bucht nichts und ändert deinen Entwurf nicht.",184,561,1160,18,ok?Ink:Rust);  // ↳ Keine Kaufbestätigung versprechen.
+        Button(184,682,394,48,"Zurück zu Kosten und Folgen",()=>{DismissEdit();guideTab=6;},size:17,control:"Eigene Ausgabe schließen");  // ↳ Zum bisherigen Artikel zurückgehen.
+        Button(600,682,430,48,"Sieben Tage prüfen",()=>{if(InvalidAmount("help.expense")||ownExpense<=0)return;DismissEdit();ShowExpense(ownExpense,"Eigene Ausgabe");},blocked:reason,primary:true,size:17,control:"Eigene Woche prüfen");  // ↳ Rechnen erst nach der bewussten Wahl.
+    }  // ↳ Ende der Eigenrechnung.
+    int costReturn;  // ↳ Der Rückweg behält die Auswahl im Bauvergleich oder auf der Entscheidungskarte.
+    string costName="";  // ↳ Der Vergleich gehört zum angezeigten Auftrag.
+    decimal costAmount;  // ↳ Den besprochenen Preis nur im offenen Wegweiser halten.
+    MoneyForecast? beforePurchase;  // ↳ Aktueller Plan ohne diese Ausgabe.
+    internal MoneyForecast? AfterPurchase{get;private set;}  // ↳ Vorschau abzüglich des Einmalpreises, ohne Auftrag oder Reservierung.
+    void ShowExpense(decimal price,string subject){  // ↳ Nur beim bewussten Aufruf rechnen.
+        costReturn=guideTab;costName=subject;costAmount=price;  // ↳ Die Herkunft für die Rückkehr merken.
+        beforePurchase=V.Forecast();AfterPurchase=V.AfterExpense(price);  // ↳ Beide Wochen kommen aus derselben Hofbuchrechnung.
+        guideTab=8;  // ↳ Der Hof bleibt während des Lesens angehalten.
+    }  // ↳ Ende der beiden Vergleichsrechnungen.
+    void ExpenseWindow(){  // ↳ Die Wirkung einer Ausgabe ohne zusätzliche Umsätze zeigen.
+        if(beforePurchase is not {} before)return;  // ↳ Nie einen alten Vergleich nach einem Hofwechsel zeigen.
+        var after=AfterPurchase;  // ↳ Bei fehlender Deckung sind die späteren Beträge unbekannt.
+        T(costName,184,224,720,26,Ink,false,true);  // ↳ Die Auswahl auch auf der Folgeseite benennen.
+        T($"Einmalig heute   ·   {Euro.Show(costAmount)}",184,268,720,20,Green);  // ↳ Den Betrag von den laufenden Kosten trennen.
+        T("Abend",184,328,156,17,Fade);T("Ohne Kauf",361,328,236,17,Fade);T("Nach Kauf",621,328,236,17,Green);  // ↳ Die zwei Kassenstände stehen direkt nebeneinander.
+        for(int i=0;i<before.Days.Count;i++){  // ↳ Alle sieben Abende ausgehend vom aktuellen Hoftag darstellen.
+            int y=370+i*48;var day=before.Days[i];  // ↳ Je Zeile denselben Tag vergleichen.
+            if(i%2==0)Box(176,y-21,704,42,Milk,7);  // ↳ Das Querlesen zwischen den Beträgen erleichtern.
+            T($"Tag {day.Day}",184,y,156,18,Ink);  // ↳ Den Zeitpunkt möglicher Engpässe sichtbar machen.
+            T(Euro.Show(day.Low),361,y,236,18,day.Low<0?Rust:Ink);  // ↳ Schon vor dem Kauf fehlende Mittel zeigen.
+            T(after==null?"–":Euro.Show(after.Days[i].Low),621,y,236,18,after?.Days[i].Low<0?Rust:Green);  // ↳ Ohne Deckung keinen fiktiven Verlauf zeichnen.
+        }  // ↳ Ende der Abendübersicht.
+        Box(901,205,515,494,Pine,18);  // ↳ Grund und nächste Handlung separat lesbar halten.
+        string why=after==null?(costAmount>F.Money?$"Heute fehlen {Euro.Show(costAmount-F.Money)}.":"Der Tagesrahmen reicht heute nicht.")  // ↳ Eine sofortige Sperre hat Vorrang.
+            :after.Short is {} at?$"Am Abend von Tag {at.Day} fehlen {Euro.Show(-at.Low)} ohne weitere Einnahmen.":$"Am Abend von Tag {after.Last} bleiben {Euro.Show(after.Low)} ohne weitere Einnahmen.";  // ↳ Den ersten Engpass benennen.
+        T("KASSE UND VERPFLICHTUNGEN",927,245,460,16,Mint);  // ↳ Verpflichtungen bei unverändertem Betrieb erklären.
+        Paragraph(why,927,289,457,Milk,3,18,24);  // ↳ Ursache und Betrag nennen.
+        if(after!=null){  // ↳ Nur für durchführbare Zahlungen konkrete Kosten nennen.
+            Paragraph($"Sieben Tage · Löhne {Euro.Show(after.Wages)}, Kredit {Euro.Show(after.Instalments+after.Interest)}, Kühlstrom {Euro.Show(after.Cooling)}, Versicherung {Euro.Show(after.Cover)}. Heutiges Strafrisiko {Euro.Show(after.MissedPickup)}.",927,387,457,Milk,5,16,21);  // ↳ Die Einzelposten sind in den Kassenständen bereits enthalten.
+            if(after.CoolingShortDay>0)Paragraph($"Kühlung gefährdet an Tag {after.CoolingShortDay}. Prüfe die Kühltechnik.",927,510,457,Ochre,2,17,22);  // ↳ Geringere Stromkosten durch Ausfall ausdrücklich einordnen.
+        }  // ↳ Ende der Kostenteile.
+        string next=costReturn==7&&!nextBuildStep?"Prüfe im Bauvergleich zunächst nur den nächsten Schritt.":"Prüfe im Hofbuch die Prognose oder verschiebe den Kauf.";  // ↳ Beim Eigenbau ist eine kleinere Bestellung direkt erreichbar.
+        Paragraph(next,927,598,457,Mint,3,17,23);  // ↳ Einen praktischen Rückweg anbieten.
+        T("Schätzung mit heutigen Einstellungen. Neue Betriebskosten und Umsätze bleiben offen.",184,709,1210,16,Fade);  // ↳ Kein Versprechen für die Zukunft.
+        Button(184,752,452,46,costReturn==7?"Zurück zum Bauvergleich":costReturn==9?"Betrag ändern":costReturn==10?"Zurück zur Technik":"Zurück zu Kosten und Folgen",()=>guideTab=costReturn,true,size:17,control:"Zurück zur Ausgabe");  // ↳ Die Vorschau verlässt den Auftrag unverändert.
+        if(costReturn==6)Button(901,752,515,46,"Eigener Betrag",()=>{ownExpense=Math.Min(costAmount,20_000_000m);guideTab=9;},size:17,control:"Eigener Betrag");  // ↳ Alternativen prüfen, ohne den Angebotspreis zu verändern.
+        if(costReturn==7&&!nextBuildStep&&reviewSite is {} site)Button(901,752,515,46,"Nur nächsten Schritt prüfen",()=>ShowBuildReview(site,true),size:17,control:"Kleineren Zukauf prüfen");  // ↳ Abhilfe ohne Kauf, mit neuer Stückliste.
+    }  // ↳ Ende der Siebentageansicht.
+    bool firstDrain;  // ↳ Die Drainagereihenfolge nur beim Öffnen ermitteln.
+    int objectSite;  // ↳ Ein Ortswechsel darf den Vorschlag nicht auf ein anderes Objekt übertragen.
+    WorldAction? objectWater;  // ↳ Weg und Arbeit einmal beim Öffnen aus dem Handgriff des Beets übernehmen.
+    void ShowObjectAdvice(Site b){  // ↳ Die Auskunft ist nur lesend.
+        objectSite=b.Id;guideTab=10;  // ↳ Die Objektansicht gilt nur im angehaltenen Wegweiser.
+        firstDrain=F.Find(b.Id) is {} t&&V.Waterlogged(t)&&!V.Drained(b.Id)&&V.DrainOffer(1).Sites.FirstOrDefault()==b.Id;  // ↳ Das tatsächliche erste Beet im Angebot vormerken.
+        objectWater=b.Kind=="shed"?null:V.ActionsAt(b.Id).FirstOrDefault(a=>a.Key=="water");  // ↳ Dieselbe Personal- und Vorratsprüfung wie am Beet verwenden.
+    }  // ↳ Ende der Auftragsvorschau.
+    void ObjectAdvice(){  // ↳ Den nächsten Schritt auf das ausgewählte Objekt begrenzen.
+        Button(184,750,380,45,"Zurück zu Kosten und Folgen",()=>guideTab=6,size:17,control:"Objekthinweis schließen");  // ↳ Kein Klick in der Hilfe bucht einen Auftrag.
+        if(App.Target is not {Owner:0} b||b.Id!=objectSite){T("Wähle das Objekt erneut.",184,237,840,20,Rust);return;}  // ↳ Ein fehlendes Ziel nie stillschweigend ersetzen.
+        if(b.Kind=="shed"){ShedAdvice(b);return;}  // ↳ Am eigenen Schuppen den Ausbaustand vergleichen.
+        if(F.Find(b.Id) is not {Crop.Length:>0} t)return;  // ↳ Ein abgeerntetes Beet erhält keinen Pflegeaufruf.
+        int moisture=V.Game.Moisture(t),need=Planting.For(t).Water;var signs=V.Signs(t);  // ↳ Die tatsächliche Feuchte und die kulturspezifische Schwelle trennen.
+        string finding=signs.Soggy?"Staunässe":signs.Dry?"Wasserbedarf":moisture>=WetLedger.Soggy?"Sehr feucht":"Bedarf gedeckt";  // ↳ Nur die Kernregel erkennt echte Staunässe.
+        T($"{Valley.Content.Goods[t.Crop].Name}   ·   Beet {b.Id}",184,234,1130,27,Ink,false,true);  // ↳ Bei Mischkultur den betroffenen Teil nennen.
+        T($"{finding}   ·   Boden {moisture} %   ·   Ziel ab {need} %",184,295,1140,21,Green);  // ↳ Hängende Blätter allein erklären die Ursache nicht.
+        string why=signs.Soggy?$"{V.BedSoil(t)} staut bei dieser Nässe Wasser. Gieße heute nicht nach."  // ↳ Bei überlastetem Boden das Angebot prüfen.
+            :signs.Dry?$"Zur Zielmenge fehlen {Measures.Show(S.Water.Required(t,null,0),Unit.Litre)}. Prüfe vor dem Gießen die freie Kanne und den Weg zum Beet."  // ↳ Den wirklichen Bedarf ohne Zusage beziffern.
+            :moisture>=WetLedger.Soggy?"Aktuell liegt keine Staunässe vor. Warte mit dem Gießen und beobachte den Standort.":"Prüfe den Standort und die Feuchte vor dem nächsten Gießen.";  // ↳ Hohe Feuchte allein ist keine Staunässe.
+        Paragraph(why,184,359,1080,Ink,3,20,27);  // ↳ Grund und passende Gegenmaßnahme verbinden.
+        void Go(Action action){if(App.Target?.Id!=b.Id||objectSite!=b.Id)return;CloseGuide();action();}  // ↳ Die richtige Zielansicht ohne Auftrag öffnen.
+        if(signs.Soggy){  // ↳ Das Angebot reiht alle betroffenen Beete nach Risiko.
+            Paragraph(V.Drained(b.Id)?"Hier liegt schon eine Drainage. Verfolge die Nässe am Standort.":(firstDrain?"Dieses Beet steht in der Drainageliste an erster Stelle.":"Prüfe zuerst die Reihenfolge der Beete im Angebot.")+$" Je Beet {Euro.Show(WetLedger.Fee)}. Die Verlegung erfolgt bei Bestätigung sofort.",184,484,1080,Green,3,19,26);  // ↳ Bereits verlegte Entwässerung nie nochmals empfehlen.
+            if(!V.Drained(b.Id))Button(594,638,381,48,"Drainageliste prüfen",()=>Go(()=>OpenChain(chain:"wet")),true,size:17,control:"Zum Drainageangebot");  // ↳ Vor einer Zahlung noch Umfang und Orte prüfen.
+        }else if(signs.Dry&&objectWater is {} a){  // ↳ Nur bei echtem Wasserbedarf die Auftragsfolge erläutern.
+            Paragraph(HandTip(a),184,484,1080,a.Ready?Green:Rust,4,19,26);  // ↳ Einschließlich Weg und möglichem Füllen aus dem Handgriff.
+            if(!a.Ready&&V.StaffBlock("water",b.Id)!=null)Button(594,638,381,48,"Zuteilung prüfen",()=>Go(()=>OpenStaff(1,V.StaffHolder("water",b.Id)?.Key??"")),true,size:17,control:"Zur Wasserzuteilung");  // ↳ Bei belegter Kanne zum Personal gehen.
+            else if(!a.Ready&&S.Water.Can==0&&S.Water.Well==0)Button(594,638,381,48,"Wasserlieferung prüfen",()=>Go(()=>OpenChain(chain:"drought")),true,size:17,control:"Zur Wasserlieferung");  // ↳ Bei leerem Brunnen zu den Voraussetzungen der Lieferung gehen.
+            else Button(594,638,381,48,a.Ready?"Zum Gießen am Beet":"Arbeitsplan prüfen",()=>Go(()=>{if(a.Ready)App.Inspect(b.Id,true);else App.Open("jobs");}),true,size:17,control:"Zur Beetarbeit");  // ↳ Erst am Beet selbst beginnt der bestätigte Auftrag.
+        }  // ↳ Ende der Maßnahmen bei abweichender Feuchte.
+        Button(184,638,380,48,"Standort prüfen",()=>Go(()=>OpenNature(b)),size:17,control:"Zum Beetstandort");  // ↳ Den Messpunkt am selben Beet öffnen.
+    }  // ↳ Ende der Feuchteauskunft.
+    void ShedAdvice(Site b){  // ↳ Vor dem Umbau alle Preise des gewählten Schuppens gegenüberstellen.
+        var cold=V.Cold(b.Id);var spec=Valley.Cooler;var service=V.ServiceQuote(b.Id);  // ↳ Die Angebotswerte der Kühltechnik verwenden.
+        T($"Schuppen {b.Id}   ·   {cold?.Racks??0} von {b.Modules} Feldern belegt",184,234,1180,26,Ink,false,true);  // ↳ Nur der gewählte Schuppen zählt.
+        T("Soforteinbau und Service enthalten Arbeit und Material. Kein eigener Transport oder Zeitauftrag.",184,280,1190,18,Fade);  // ↳ Den Unterschied zu selbst montierten Gebäuden erklären.
+        void Item(int y,string title,decimal price,string text,string? block,string control){  // ↳ Teil, Preis, Nutzen und Sperre beieinander zeigen.
+            T(title,184,y,297,19,Ink,false,true);  // ↳ Sichtbare Bezeichnung des Bauteils.
+            Paragraph(block??text,490,y,569,block==null?Green:Fade,3,16,21);  // ↳ Die Voraussetzung hat Vorrang vor dem Nutzen.
+            Button(1096,y-16,320,43,block!=null?"Derzeit gesperrt":Euro.Show(price)+"   ·   prüfen",()=>ShowExpense(price,title),blocked:block,size:16,control:control,advice:text);  // ↳ Vor der Entscheidung sieben Abende ohne Kauf vergleichen.
+        }  // ↳ Ende der Preiszeile.
+        Item(350,"Kühlzelle",spec.Price,$"Ein Feld für {spec.Slots} weitere Kühlplätze.",cold?.Racks>=b.Modules?"Alle Felder belegt. Prüfe eine Erweiterung des Schuppens.":null,"Kühlzellenpreis prüfen");  // ↳ Ein Modul benötigt ein freies Feld.
+        Item(438,"Solardach",spec.Solar,"Eigenstrom zuerst für die Kühlung.",cold==null?"Baue zuerst eine Kühlzelle ein.":cold.Solar?"Bereits installiert.":null,"Dachpreis prüfen");  // ↳ Den bisherigen Ausbau beachten.
+        Item(526,"Speicher",spec.Battery,$"{spec.Capacity:0.##} kWh für Überschüsse am Solardach.",cold?.Solar!=true?"Montiere zuerst das Solardach.":cold.Battery!=null?"Bereits eingebaut.":null,"Speicherpreis prüfen");  // ↳ Pro Solardach nur ein Speicher.
+        Item(614,service.Action,service.Cost,$"Verschleiß {service.Wear} %. Danach beginnt die Zelle wieder bei 0 %.",service.Ok?null:service.Reason,"Servicepreis prüfen");  // ↳ Den Preis für Wartung und Reparatur aktuell unterscheiden.
+        void OpenRoom(int page){if(App.Target?.Id!=b.Id||objectSite!=b.Id)return;CloseGuide();OpenFreight(1,b.Id);SelectCold(page);}  // ↳ Den Schuppen durch den Wechsel der Ansicht behalten.
+        Button(600,750,380,45,"Ausbau und Wartung",()=>OpenRoom(2),true,size:17,control:"Zum Schuppenausbau");  // ↳ Im Technikfenster den Einbau oder Service erneut prüfen.
+        Button(1000,750,416,45,"Solarstrom und Speicher",()=>OpenRoom(1),blocked:cold==null?"Baue zuerst eine Kühlzelle ein.":null,size:17,control:"Zum Solardach");  // ↳ Den Stromvergleich im richtigen Reiter zeigen.
+    }  // ↳ Ende der Schuppenauskunft.
     void DecisionCard(Opportunity e){  // ↳ Definiert die Aktion DecisionCard
         string note=guideTrail.Count==0?guideNote:"";  // ↳ Initialisiert note mit je nach guideTrail.Count==0 entweder guideNote oder ""
         var info=Explanation.All[e.Key];  // ↳ Initialisiert info mit Explanation.All[e.Key]
@@ -142,7 +250,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Button(927,647,461,43,"Auch möglich  ·  "+articles[remedy].Title,()=>Explain(remedy),false,true,true,16,"Voraussetzung erklären");  // ↳ Bietet „Voraussetzung erklären“ als Aktion an
         Button(184,745,220,48,"‹  Anleitung",()=>guideTab=0);  // ↳ Bietet „‹ Anleitung“ als Aktion an
         Button(416,745,222,48,"Begriffe dazu",()=>{glossQuery=termKey="";termPage=0;guideTab=2;});  // ↳ Bietet „Begriffe dazu“ als Aktion an
-        Button(650,745,220,48,"Zum Hofrat",()=>guideTab=5);  // ↳ Bietet „Zum Hofrat“ als Aktion an
+        if(offerPrice is decimal price&&price>0)Button(650,745,220,48,"Sieben Tage prüfen",()=>ShowExpense(price,e.Title),size:16,control:"Ausgabe prüfen");  // ↳ Die Rechnung gilt nur für die konkrete Auswahl unter der Hilfe.
+        else Button(650,745,220,48,"Eigener Betrag",()=>guideTab=9,size:17,control:"Eigener Betrag");  // ↳ Bietet „Zum Hofrat“ als Aktion an
+        if(b is {Owner:0}&&(b.Kind=="shed"||F.Find(b.Id) is {Crop.Length:>0}))  // ↳ Fachhinweise nur für ein konkretes eigenes Ziel anbieten.
+            Button(184,687,680,40,b.Kind=="shed"?"Ausbau und Wartung vergleichen":"Wasserbedarf prüfen",()=>ShowObjectAdvice(b),size:17,control:"Am Objekt prüfen");  // ↳ Den Objektbezug für den nächsten Schritt behalten.
         Button(901,745,515,48,articles[remedy].Link+"  ›",()=>GoToTopic(remedy),size:17,control:"Alternative öffnen");  // ↳ Bietet „Alternative öffnen“ als Aktion an
     }  // ↳ Ende von DecisionCard
     void AdviceBoard(GuidanceOptions h){  // ↳ Definiert die Aktion AdviceBoard

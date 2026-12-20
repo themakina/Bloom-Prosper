@@ -718,6 +718,7 @@ public static class EnterpriseTests  // ↳ Definiert die Klasse EnterpriseTests
             own+=Sell(v,lot);  // ↳ Ergänzt own um Sell(v,lot)
         }  // ↳ Ende von Schleife über v.S.Lots.OrderBy(l=>l.Id)…
         var second=v.ProductResultOf("radish",1)!;  // ↳ Initialisiert second mit v.ProductResultOf("radish",1)!
+        CompareSales(v,waste,first,second,mixed);  // ↳ Beide Wege stammen von derselben Radieschenernte vor dem Verkauf des Restes.
         Check(second.Margin==own-cost&&second.Margin>0&&second.Wage==0&&second.Stored==0,"Verkauf von Hand nach einer Nacht im Lager");  // ↳ Prüft „Verkauf von Hand nach einer Nacht im Lager“
         Check(string.Join(" ",v.ExplainProduct("radish",1)).Contains("bringt Gewinn"),"Erklärung des Gewinns");  // ↳ Prüft „Erklärung des Gewinns“
         var total=v.ProductResultOf("radish")!;  // ↳ Initialisiert total mit v.ProductResultOf("radish")!
@@ -1032,6 +1033,47 @@ public static class EnterpriseTests  // ↳ Definiert die Klasse EnterpriseTests
         Console.WriteLine("OK ERNTEKÖRBE · 32 m² · 7 Stück und ein Verlust · 18,48 € einmalig · Durchlauf, Laden und Abbruch · 8 € verkauft, 24 € im Lager");  // ↳ Meldet die vollständig geprüften Varianten.
     }  // ↳ Ende von SplitHarvest
 
+    static void FrostCover(){  // ↳ Wächst bis zur Ernte über einen echten Jahreswechsel mit Spätfrost.
+        var v=Valley.Create(263);  // ↳ Gleiche Periode und Lage wie in der Klima-Gegenprobe.
+        Do(v.SetChainRules(0,0,0));  // ↳ Übrige Deckungen sind für die Rechnung zunächst aus.
+        Check(!v.TakeCover(true).Ok&&v.Cover==null,"Ohne Spätfrost keine Zusatzdeckung");  // ↳ Ablehnung hinterlässt keinen Vertrag.
+        Do(v.SetFrostRule(1));Do(v.TakeCover(true));  // ↳ Nur die erste Spätfroststufe wählen.
+        Check(v.FrostPremiumRate(1)==0&&v.FrostPremiumRate(56)==0&&v.FrostPremiumRate(57)==.005m&&v.FrostPremiumRate(71)==0,"Schonzeit und Kalenderwechsel");  // ↳ Nacht 56 führt zum Frühling, das Risiko wirkt ab Nacht 57.
+        for(int d=1;d<=56;d++){v.F.Forecast=d%3==0?"rain":"cloud";Do(v.Finish());}  // ↳ Keine verkürzte Saison durch einen Testeingriff.
+        v=Reload(v);Check(v.Insured&&v.Cover!.Frost&&v.Cover.Premiums==0,"Frostvertrag ohne Beitrag im ersten Jahr");  // ↳ Der Schutz läuft ohne belegtes Freiland weiter.
+        Cell p=new(0,0);Work(v,v.Buy("tomato"));Sow(v,p,"tomato");  // ↳ Die wärmeliebende Kultur reagiert auf die erste Frostnacht.
+        int id=v.At(p)!.Id;Tile Bed(Valley x)=>x.F.Find(id)!;  // ↳ Nach dem Laden die gültige Instanz suchen.
+        decimal nightly=Math.Max(.01m,Euro.Round(Planting.For(Bed(v)).Yield*Valley.Content.Goods["tomato"].Base*.005m));  // ↳ Erwartete Kosten unabhängig vom Tarifweg.
+        int nights=0;bool blocked=false;  // ↳ Zählt tatsächlich beitragspflichtige Nächte und die Warnprobe.
+        while(!Bed(v).Ready&&nights<18){  // ↳ Die Nacht der Reife wird wie die übrigen Wachstumsnächte gebucht.
+            var quote=v.Forecast(1).Days[0].Cover;  // ↳ Vergleicht Kassenplan und echte Abbuchung.
+            decimal expected=v.F.Season==0?nightly:0m;  // ↳ Der Sommer bleibt selbst bei fortbestehendem Frostschaden beitragsfrei.
+            Check(quote==expected&&v.CoverTonight==expected,$"Heute Nacht {v.F.Day} {quote} statt {expected}");  // ↳ Abweichungen zeigen den falschen Abend.
+            if(!blocked&&v.FrostTonight.Stage>0){  // ↳ Prüft die verbotene Nachversicherung im zweiten Frühling.
+                var late=Reload(v);Do(late.EndCover());  // ↳ Die Vergleichspolice wird vor der Frostnacht beendet.
+                Check(!late.TakeCover(true).Ok&&!late.Insured&&late.CoverBlock(true)!.Contains("Frost"),"Nicht während der Warnung abschließen");blocked=true;  // ↳ Kein nachträglicher Wiedereinstieg.
+            }  // ↳ Ende Warnprobe.
+            v.F.Forecast="sun";Do(v.Finish());nights++;  // ↳ Klare Nächte senken die Temperatur.
+            Check(v.F.Reports[^1].Log.Expense.GetValueOrDefault(CropCover.Premium)==expected,"Frostbeitrag einmal abgebucht");  // ↳ Der Tagesbericht ist die unabhängige Kassenquelle.
+            if(!Bed(v).Ready&&!v.Game.Wet(Bed(v)))Work(v,v.Order("water",p));  // ↳ Hält den Trockenstress aus der Frostprobe heraus.
+        }  // ↳ Ende der Kultur.
+        v=Reload(v);var bed=Bed(v);var toll=v.FrostToll(bed);  // ↳ Prüft die alte Historie unmittelbar vor der Ernte.
+        Check(bed.Ready&&blocked&&toll.Missing>0&&v.CoverTonight==0,$"Spätfrost am reifen Beet {toll} nach {nights} Nächten");  // ↳ Nur echte Frostfolgen erlauben eine Erstattung.
+        var compare=Reload(v);var other=Bed(compare);compare.History(other)!.Frost=0;  // ↳ Lässt alle anderen Pflanzen- und Standortwerte unverändert.
+        decimal Value(Valley x,Tile t)=>x.Game.HarvestUnits(t)*Valley.CoverPrice(t.Crop,x.Game.Grade(t));  // ↳ Stellt die beiden vollständigen Ernten gegenüber.
+        decimal damage=Value(compare,other)-Value(v,bed),paid=Euro.Round(damage*.70m);  // ↳ 70 Prozent des belegten Gesamtausfalls.
+        var claim=v.ClaimFor(bed);  // ↳ Vor der Ernte nur lesen.
+        Check(claim is {Cause:CoverCause.Frost}&&claim.Damage==damage&&claim.Paid==paid&&paid>0&&v.Cover!.Cases==0,"Genauer Frostschaden ohne Buchung");  // ↳ Kein Vorgriff auf den letzten Korb.
+        var old=Reload(v);old.Cover!.Frost=false;  // ↳ Ebenfalls reif, aber ohne den optionalen Tarif.
+        Check(Reload(old).ClaimFor(Bed(old))==null,"Die Grunddeckung zahlt keinen Frostschaden");  // ↳ Frühere Verträge bleiben unverändert.
+        var storm=Reload(v);Do(storm.SetWetRule(3));storm.History(Bed(storm))!.Hail=2;  // ↳ Stärkerer gleichzeitig wirkender Hagel ist ausgeschlossen.
+        Check(storm.ClaimFor(Bed(storm))==null,"Kein doppelter Anspruch für denselben Verlust durch Hagel");  // ↳ Keine Addition konkurrierender Schäden.
+        decimal money=v.F.Money;Reap(v,p);v=Reload(v);  // ↳ Die Auszahlung muss über die normale Ernte laufen.
+        Check(v.F.Money==money+paid&&v.Cover is {Cases:1} c&&c.Claims==paid&&c.Recent.Single()==claim&&v.F.Log.Income[CropCover.Payout]==paid,"Frost einmal bezahlt und gespeichert");  // ↳ Kassenbuch, geschützter Verlauf und Guthaben abgleichen.
+        Check(CropCover.Tariff(9.99m,0)==0&&CropCover.Tariff(10,0)==-10&&CropCover.Tariff(10,10)==0&&CropCover.Tariff(10,10.01m)==10&&v.CoverAdjustment==0,"Erfahrung nur für den nächsten Abschluss");  // ↳ Kein Tarifwechsel im laufenden Vertrag.
+        Reject(v,x=>x.Cover!.Adjustment=20,"Unbekannte Beitragsstufe");  // ↳ Ein fehlerhafter Speicherwert verändert keine Buchung.
+        Console.WriteLine($"OK FROSTPOLICE · {nights} Wachstumsnächte, {Euro.Show(damage)} Schaden, {Euro.Show(paid)} einmal erstattet, Hagel und alte Police ohne Zusatzanspruch");  // ↳ Dokumentiert ausschließlich die geprüfte Partie.
+    }  // ↳ Ende FrostCover.
     static void Cover(){  // ↳ Definiert die Aktion Cover
         var v=Valley.Create(263);  // ↳ Initialisiert v mit Valley.Create(263)
         var goods=Valley.Content.Goods;  // ↳ Initialisiert goods mit Valley.Content.Goods
@@ -1415,6 +1457,23 @@ public static class EnterpriseTests  // ↳ Definiert die Klasse EnterpriseTests
         }  // ↳ Ende des Hofwechsels.
         Console.WriteLine("OK BETRIEBSABFRAGEN · fünf Zeiträume, drei Radieschen zu 0,80 € und eine Erbse zu 0,53 €, gleiche Erklärungen und Lieferhinweise nach Hofwechsel");  // ↳ Meldet die Prüfung der gemeinsamen Werte.
     }  // ↳ Ende der Abfrageprobe.
+    static void CompareSales(Valley v,Valley waste,ProductResult first,ProductResult second,ProductResult mixed){  // ↳ Vergleich der echten Verkaufstage mit einem Hof, auf dem der Rest verdirbt.
+        var before=ValleyStore.Encode(v);var pair=v.CompareProduct("radish",1);  // ↳ Die Prüfung beginnt bei noch offener Tagesabrechnung.
+        Check(pair.Previous is {Produced:3,Sold:1,Lost:0} prior&&prior.From==v.F.Day-1&&prior.To==prior.From&&  // ↳ Der Erntetag liegt genau vor dem zweiten Verkauf.
+            prior.Wage==Valley.ShiftCost&&prior.Revenue==first.Revenue&&prior.Cost==first.Cost&&prior.AfterLoss==first.Margin&&  // ↳ Einmaliger Verkaufslohn für das erste Stück.
+            pair.Current is {Produced:0,Sold:2,Wage:0} current&&current.From==v.F.Day&&current.To==v.F.Day&&  // ↳ Die übrigen Stücke verkauft die Spielfigur selbst.
+            current.UnitMargin==second.UnitMargin&&current.AfterLoss==second.Margin&&pair.Change==second.Margin-first.Margin,"Vergleich der tatsächlichen Verkaufswege");  // ↳ Veränderte Anzahl und Lohn bleiben getrennt nachrechenbar.
+        var both=v.CompareProduct("radish",2);  // ↳ Die zweite Länge schließt beide Buchungen im selben Fenster ein.
+        Check(both.Current is {Produced:3,Sold:3} all&&all.Margin==first.Margin+second.Margin&&  // ↳ Beide Rechnungen dürfen zusammen keinen Grenztag doppelt enthalten.
+            both.Previous is {Sold:0,UnitMargin:null,AfterLoss:0},"Keine Stückrendite ohne Verkäufe");  // ↳ Ein belegter Nullbetrag ist keine fehlende Vorperiode.
+        var expired=waste.CompareProduct("radish",1);  // ↳ Der alternative Hof hat die beiden verbliebenen Stücke im Lager verloren.
+        Check(expired.Current is {Produced:0,Sold:0,Lost:2,UnitMargin:null} day&&day.AfterLoss==-mixed.Loss&&day.AfterLoss<0,"Verderb älterer Ware ohne Ernte oder Verkauf");  // ↳ Es gibt hier keinen Verlustanteil an der aktuellen Ernte.
+        Check(v.CompareProduct("radish",56) is {Current:null,Previous:null,Change:null}&&before.SequenceEqual(ValleyStore.Encode(v)),"Keine fiktiven Vormonate oder Buchung");  // ↳ Ein junger Hof hat keine volle Jahresreihe.
+        var restored=Reload(v);Check(restored.CompareProduct("radish",1)==pair,"Unveränderter Zeitvergleich nach Laden");  // ↳ Innere Werte und Zeitraum werden nach dem Laden neu gelesen.
+        restored.F.Reports.RemoveAll(r=>r.Day==v.F.Day-1);  // ↳ Nur an der Kopie einen einzelnen Tagesabschluss entziehen.
+        Check(restored.CompareProduct("radish",1) is {Current:not null,Previous:null,Change:null},"Keine Veränderung über fehlenden Bericht");  // ↳ Die belegte aktuelle Auswahl bleibt erhalten.
+        Console.WriteLine("OK PRODUKTZEIT · drei Radieschen, Verkaufslohn und Eigenverkauf, Verderb im Lager, Zeitfenster, fehlender Bericht und Laden");  // ↳ Eigener Prüfmarker für die zwei Zeitabschnitte.
+    }  // ↳ Ende der Gegenprobe für den Produktvergleich.
     static void AreaResults(){  // ↳ BP-071.09 · Unterscheidet eine belegte Null von einem fehlenden Flächenbezug.
         var v=Valley.Create(263);  // ↳ Beginnt mit der eigenen Startparzelle und fremden Nachbarflächen.
         Check(v.Earnings(7) is {FarmSquareMetres:576,ResultPerSquareMetre:0},"Leerer Hof mit Ergebnis null");  // ↳ Gemeinde und freie Nachbarflächen zählen nicht.
@@ -1474,6 +1533,7 @@ public static class EnterpriseTests  // ↳ Definiert die Klasse EnterpriseTests
         BatteryAssets();  // ↳ Kauf, Übernahme und Ausbuchung von Batteriespeichern prüfen.
         Adoption(Assets());  // ↳ Ruft Adoption mit Assets() auf
         Labour();  // ↳ Ruft Labour auf
+        ClockTests.LateShiftSale();  // ↳ Auch ein über den Tageswechsel laufender Verkauf bleibt bei der bezahlten Schicht.
         Staff();  // ↳ Ruft Staff auf
         StaffDays();  // ↳ Ruft StaffDays auf
         Storage();  // ↳ Ruft Storage auf
@@ -1483,6 +1543,7 @@ public static class EnterpriseTests  // ↳ Definiert die Klasse EnterpriseTests
         Forecasts();  // ↳ Ruft Forecasts auf
         ForecastLimits();  // ↳ Ruft ForecastLimits auf
         SplitHarvest();  // ↳ Prüft die Kosten und Versicherung bei mehreren Ladungen.
+        FrostCover();  // ↳ Prüft die freiwillige Frostdeckung über den Jahreswechsel.
         Cover();  // ↳ Ruft Cover auf
         Households();  // ↳ Ruft Households auf
         StatementViews();  // ↳ Prüft Lagerwerte und Erklärungen unabhängig von der Reihenfolge der geöffneten Höfe.

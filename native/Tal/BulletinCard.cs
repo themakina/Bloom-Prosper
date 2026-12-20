@@ -6,7 +6,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     // Visual queue for the current visit only. The authoritative, filterable history
     // remains in the save. Reading and deferring have deliberately different effects.
     readonly Queue<Bulletin> pendingCards=[];  // ↳ Initialisiert pendingCards mit []
-    readonly HashSet<(int day,int minute,string path,string text)> presented=[];  // ↳ Initialisiert presented mit []
+    readonly HashSet<(int day,int minute,int site,BulletinKind kind,string path,string text)> presented=[];  // ↳ Initialisiert presented mit []
     Bulletin? announcement;  // ↳ Legt announcement vom Typ Bulletin? an
     Opportunity? unlocked;  // ↳ Legt unlocked vom Typ Opportunity? an
     float cardAge;  // ↳ Legt cardAge vom Typ float an
@@ -22,7 +22,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     // Also for a notice the core wrote in the moment it happened, such as a staff warning.
     internal void Present(Bulletin n){  // ↳ Definiert die Aktion Present
         if(n.Read||n.Path==""||n.Count!=1||n.Kind==BulletinKind.Farm||  // ↳ Beendet den Aufruf, falls n.Read||n.Path==""||n.Count!=1||n.Kind=…
-            !presented.Add((n.Day,n.Minutes,n.Path,n.Text)))return;  // ↳ Ergänzt die Bedingung n.Read||n.Path==""||n.Count!=1||n.Kind=…
+            !presented.Add((n.Day,n.Minutes,n.Site,n.Kind,n.Path,n.Text)))return;  // ↳ Ergänzt die Bedingung n.Read||n.Path==""||n.Count!=1||n.Kind=…
         if(pendingCards.Count<6)pendingCards.Enqueue(n);  // ↳ Ruft pendingCards.Enqueue mit n auf, falls pendingCards.Count<6
     }  // ↳ Ende von Present
     static string NoticeSymbol(Bulletin notice)=>notice.Kind switch{  // ↳ NoticeSymbol liefert den passenden Fall für notice.Kind
@@ -36,6 +36,11 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             "inventory" or "stock"=>"supply",_=>"unlock"  // ↳ Für "inventory" or "stock" gilt "supply"
         },_=>"post"  // ↳ Ende von NoticeSymbol
     };  // ↳ Ende von NoticeSymbol
+    Bulletin? LatestNotice(Bulletin card){  // ↳ Eine Wiederholung aktualisiert die offene Karte ohne Neustart der Anzeigedauer.
+        if(!V.BulletinEnabled(card.Kind))return null;  // ↳ Stumm geschaltete Gruppen bleiben im Verlauf.
+        if(App.News.Contains(card))return card;  // ↳ Unveränderte Einträge direkt verwenden.
+        return App.News.FirstOrDefault(n=>!n.Read&&n.Count>card.Count&&card.SameNotice(n));  // ↳ Gelesene, erledigte und verdrängte Einträge verwerfen.
+    }  // ↳ Ende der Zusammenführung.
     void BulletinCard(){  // ↳ Definiert die Aktion BulletinCard
         // Karten warten hinter Werkzeug, Fenster und Arbeit. Was sich in der Wartezeit erledigt, entfällt
         // und kehrt nicht zurück. Der Verlauf unter Mehr › Nachrichten behält jede Meldung.
@@ -50,9 +55,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             }  // ↳ Ende von Bedingung pendingCards.Any(card=>!V…
         }  // ↳ Ende von Bedingung stamp!=cardStamp
         if(App.Panel!=""||App.Tool!="look"||App.Drawing||V.Busy||App.WakeTime>0||flyout!=""||App.ResumeDraft!=null)return;  // ↳ Beendet den Aufruf, falls App.Panel!=""||App.Tool!="look"||App…
-        if(announcement is {} prior&&(!App.News.Contains(prior)||!V.BulletinEnabled(prior.Kind)))announcement=null;  // ↳ Setzt announcement auf null, falls announcement is {} prior&&(!App.News…
-        while(announcement==null&&pendingCards.TryDequeue(out var next)){  // ↳ Wiederholt den Block, solange announcement==null&&pendingCards…
-            if(!App.News.Contains(next)||!V.BulletinEnabled(next.Kind)||!V.StillCurrent(next))continue;  // ↳ Wechselt zum nächsten Durchlauf, falls !App.News.Contains(next)||!V…
+        if(announcement is {} prior)announcement=LatestNotice(prior);  // ↳ Die sichtbare Karte aktualisieren oder entfernen.
+        while(announcement==null&&pendingCards.TryDequeue(out var queued)){  // ↳ Wiederholt den Block, solange announcement==null&&pendingCards…
+            if(LatestNotice(queued) is not {} next||!V.StillCurrent(next))continue;  // ↳ Nur aktuelle, ungelesene Hinweise anzeigen.
             announcement=next;  // ↳ Setzt announcement auf next
             unlocked=V.Possibilities().FirstOrDefault(e=>e.Key==next.Path);  // ↳ Setzt unlocked auf den ersten Treffer oder den Standardwert aus V.Possibilities()
             cardAge=0;  // ↳ Setzt cardAge auf 0
@@ -72,7 +77,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             Frame(new(0,0,411,192),new Color(Ochre,Mathf.Sin(Mathf.Pi*cardAge/Botanical.UnlockTime)),18,3);  // ↳ Ruft Frame auf
         Sign(NoticeSymbol(n),34,39,37,tone);  // ↳ Ruft Sign auf
         var entry=honour?HonourNote(n):default;  // ↳ Initialisiert entry mit je nach honour entweder HonourNote(n) oder default
-        T(fresh?"NEU FREIGESCHALTET":n.Warning?"AM HOF PRÜFEN":honour?entry.Head.ToUpperInvariant():"NACHRICHT",64,21,317,14,tone);  // ↳ Ruft T auf
+        T((fresh?"NEU FREIGESCHALTET":n.Warning?"AM HOF PRÜFEN":honour?entry.Head.ToUpperInvariant():"NACHRICHT")+(n.Count>1?" × "+n.Count:""),64,21,317,14,tone);  // ↳ Gleichlautende Hinweise als einmalige Karte mit Anzahl darstellen.
         T(honour?entry.Title:staff?"Personal":unlocked?.Title??noticeNames[(int)n.Kind],64,46,325,21,Milk,false,true);  // ↳ Ruft T auf
         var page=honour?HonourCard(entry):default;  // ↳ Initialisiert page mit je nach honour entweder HonourCard(entry) oder default
         string reason=fresh&&unlocked!=null?unlocked.Reason:honour?page.Body:n.Text;  // ↳ Initialisiert reason mit je nach fresh&&unlocked!=null entweder unlocked.Reason oder honour?page…

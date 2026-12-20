@@ -13,8 +13,31 @@ static class CauseTests  // ↳ Definiert die Klasse CauseTests
         for(int i=0;v.Busy;i++){Check(i<4000,"Auftrag endet nicht");v.Advance(.4);}  // ↳ Wiederholt den Schritt, solange v.Busy
     }  // ↳ Ende von Work
 
+    static void WeatherLoss()  // ↳ Prüft einzelne und überlagerte Witterungsfolgen auf demselben Beet.
+    {  // ↳ Ein fester Hof hält Boden und Saat bei allen Gegenproben gleich.
+        var v=Valley.Create(263);var at=new Cell(0,0);  // ↳ Start mit verfügbarem Radieschensaatgut.
+        Work(v,v.Order("hoe",at));Work(v,v.Order("sow",at,"radish",1));  // ↳ Erst die reguläre Aussaat legt den Pflanzenverlauf an.
+        var t=v.F.Find(v.At(at)!.Id)!;var h=v.History(t)!;  // ↳ Das Protokoll bleibt an die gesäte Pflanze gebunden.
+        Check(v.SetChainRules(3,3,3).Ok,"Wetterregeln");h.Hail=1;  // ↳ Ein Hageltreffer auf hoher Stufe kostet auch Ertrag.
+        var c=v.CausesOf(t.Id)!;  // ↳ Dieselbe Rechnung wird im Hofbuch angezeigt.
+        Check(c.Units==v.Game.HarvestUnits(t)&&c.Causes.Any(x=>x.Label=="Hagel"&&x.Units<0),$"Hagel im Hofbuch {c.Units} statt {v.Game.HarvestUnits(t)} Stück");  // ↳ Fehlt der Treffer, ist die Erwartung zu hoch.
+        Check(c.Weather.Single() is {Label:"Hagel",Count:1,Grade:-1}&&c.WeatherLoss==v.HailToll(t).Missing,"Hagel als eigener Wetterbeleg");  // ↳ Besonders die zuvor fehlenden Stücke prüfen.
+        h.Rot=6;h.Thirst=6;h.Frost=3;  // ↳ Die maximalen Einzelverluste treffen dieselbe Ernte.
+        var saved=ValleyStore.Encode(v);  // ↳ Die Vorschau darf weder Verlauf noch Hofzustand ändern.
+        c=v.CausesOf(t.Id)!;  // ↳ Das Hofbuch muss alle Belege nebeneinander zeigen.
+        Check(c.Weather.Count==4&&c.Weather.All(w=>w.Advice.Length>0)&&c.WeatherGrade==-1&&c.WeatherLoss==3,"Vier Wetterfolgen ohne Addition");  // ↳ Die stärksten drei Fälle kosten zusammen drei Stück vor der Mindesternte.
+        Check(c.Causes.Count(x=>x.Label=="Mehrere Wetterfolgen")==2&&c.UnitSum==v.Game.HarvestUnits(t)&&c.GradeSum==v.Game.Grade(t),"Gleichstand bei Güte und Ernte");  // ↳ Grenzen bleiben als eigene Einflüsse sichtbar.
+        Check(saved.SequenceEqual(ValleyStore.Encode(v)),"Einzelvergleich ohne Buchung");  // ↳ Das Öffnen ist rein lesend.
+        var copy=FarmFixtures.CheckedReload(v,Check);var next=copy.CausesOf(t.Id)!;  // ↳ Nur der bestehende Verlauf wird gespeichert.
+        Check(next.Weather.SequenceEqual(c.Weather)&&c.Causes.SequenceEqual(next.Causes),"Wetterbelege nach dem Laden");  // ↳ Die Neuberechnung soll identisch ausfallen.
+        v.SetNature(HabitatSettings.Active);h.Missing=4;c=v.CausesOf(t.Id)!;  // ↳ Eine höhere Einbuße aus dem Schadensmodell hat für die Stücke Vorrang.
+        Check(c.WeatherLoss==0&&c.WeatherGrade==-1&&c.Causes.Any(x=>x.Label=="Schäden an der Pflanze"&&x.Units==-4)&&c.UnitSum==v.Game.HarvestUnits(t),"Keine Zusatzstücke bei stärkerem Pflanzenschaden");  // ↳ Die Güte bleibt weiterhin durch Wetter bestimmt.
+        Check(v.SetChainRules(0,0,0).Ok&&v.CausesOf(t.Id)!.Weather.Count==0,"Keine wirksame Wetterregel");  // ↳ Gespeicherte Zähler allein rechtfertigen keine Schadensanzeige.
+        Console.WriteLine("OK WETTERBELEGE · Hagel, Nässe, Trockenstress und Frost vor und nach Laden · stärkster Abzug je Wert · Pflanzenschaden und ausgeschaltete Regeln");  // ↳ Den geprüften Umfang von den Langzeitproben trennen.
+    }  // ↳ Ende der Gegenprobe.
     public static void Run()  // ↳ Definiert die Aktion Run
     {  // ↳ Beginn von Run
+        WeatherLoss();  // ↳ Hagel und konkurrierende Belastungen vor dem Hofvergleich prüfen.
         int beds=0,samples=0,losing=0;  // ↳ Legt beds, samples, losing vom Typ int an
         var lines=new SortedSet<string>(StringComparer.Ordinal);  // ↳ Initialisiert lines mit ein neues Objekt vom Typ SortedSet<string>
         var labels=new SortedSet<string>(StringComparer.Ordinal);  // ↳ Initialisiert labels mit ein neues Objekt vom Typ SortedSet<string>

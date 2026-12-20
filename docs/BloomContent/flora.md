@@ -100,11 +100,11 @@ Persea americana · Lauraceae
 <a id="fl-010"></a>
 ## Azalee
 
-FL-010 · Gattung / Gruppe · Katalogisiert
+FL-010 · Art · Katalogisiert
 
-Rhododendron · Ericaceae · Sammelbezeichnung innerhalb der Rhododendren. · Giftig
+Rhododendron periclymenoides · Ericaceae · Wildazalee als Beispiel für die Azaleen. · Giftig
 
-**Belege** [flora:gifts](Quellen.md#flora-gifts)
+**Belege** [flora:gifts](Quellen.md#flora-gifts) · [flora:ncsu010](Quellen.md#flora-ncsu010)
 
 <a id="fl-011"></a>
 ## Baldrian
@@ -1351,7 +1351,7 @@ Capsicum annuum · Solanaceae · Gemüsepaprika,Spanischer Pfeffer · Im Garten 
 
 **Siehe auch** [Paprika](ware.md#ware.paprika) · [Paprika · Saatgut](saat.md#saat.paprika) · [California Wonder](sort.md#sort.californiawonder) · [Pusztagold](sort.md#sort.pusztagold) · [Yolo Wonder B](sort.md#sort.yolowonderb)
 
-**Belege** [flora:gbif2932944](Quellen.md#flora-gbif2932944) · [flora:vegDE](Quellen.md#flora-vegde) · PlantBook · paprika
+**Belege** [flora:gbif2932944](Quellen.md#flora-gbif2932944) · [flora:vegDE](Quellen.md#flora-vegde) · [flora:ncsu143](Quellen.md#flora-ncsu143) · PlantBook · paprika
 
 <a id="fl-144"></a>
 ## Pastinake
@@ -1447,11 +1447,11 @@ Vaccinium vitis-idaea · Ericaceae
 <a id="fl-153"></a>
 ## Quendel
 
-FL-153 · Gattung / Gruppe · Katalogisiert
+FL-153 · Art · Katalogisiert
 
-Thymus · Lamiaceae · Wilder Thymian
+Thymus serpyllum · Lamiaceae · Wilder Thymian · Hier der Sand-Thymian.
 
-**Belege** [flora:auftrag](Quellen.md#flora-auftrag)
+**Belege** [flora:ncsu153](Quellen.md#flora-ncsu153)
 
 <a id="fl-154"></a>
 ## Queller
@@ -1516,11 +1516,11 @@ Rheum · Polygonaceae
 <a id="fl-160"></a>
 ## Rhododendron
 
-FL-160 · Gattung / Gruppe · Katalogisiert
+FL-160 · Art · Katalogisiert
 
-Rhododendron · Ericaceae · Alpenrose · Giftig
+Rhododendron catawbiense · Ericaceae · Alpenrose · Als Beispiel der Catawba-Rhododendron. · Giftig
 
-**Belege** [flora:gifts](Quellen.md#flora-gifts)
+**Belege** [flora:gifts](Quellen.md#flora-gifts) · [flora:ncsu160](Quellen.md#flora-ncsu160)
 
 <a id="fl-161"></a>
 ## Ringelblume
@@ -1842,13 +1842,13 @@ Abies · Pinaceae
 <a id="fl-194"></a>
 ## Thymian
 
-FL-194 · Gattung / Gruppe · Katalogisiert
+FL-194 · Art · Katalogisiert
 
-Thymus · Lamiaceae
+Thymus vulgaris · Lamiaceae · Hier der Echte Thymian.
 
 **Siehe auch** [Winterkönig](sort.md#sort.winterkoenig)
 
-**Belege** [flora:auftrag](Quellen.md#flora-auftrag)
+**Belege** [flora:ncsu194](Quellen.md#flora-ncsu194)
 
 <a id="fl-195"></a>
 ## Tomate
@@ -3217,3 +3217,21 @@ Capsicum annuum · Solanaceae · Chili,Cayenne,Peperoni · Lange, scharfe Schote
 **Siehe auch** [Cayenne-Chili](ware.md#ware.chili) · [Cayenne-Chili · Saatgut](saat.md#saat.chili)
 
 **Belege** [flora:gbif2932944](Quellen.md#flora-gbif2932944) · PlantBook · chili
+
+<a id="fl-342"></a>
+## Ölrettich
+
+FL-342 · Kulturform · Katalogisiert
+
+Raphanus sativus · Brassicaceae · Gründüngungsrettich · Die Varietät oleiformis der Rettichart wird als Zwischenfrucht gesät. Als Kreuzblütler zählt sie zur Kohlpause.
+
+**Belege** [flora:gbif7678610](Quellen.md#flora-gbif7678610) · [flora:bauhausoelrettich](Quellen.md#flora-bauhausoelrettich)
+
+<a id="fl-343"></a>
+## Habanero
+
+FL-343 · Art · Katalogisiert
+
+Capsicum chinense · Solanaceae · Die Habanero steht hier beispielhaft für Capsicum chinense. Im Garten ist Cayenne-Chili wählbar.
+
+**Belege** [flora:ncsu029](Quellen.md#flora-ncsu029)

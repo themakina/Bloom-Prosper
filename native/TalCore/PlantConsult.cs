@@ -239,10 +239,16 @@ internal sealed class PlantConsult:IBloomAdapter  // ↳ Definiert die Klasse Pl
             return Snapshot.Refuse("Kein bepflanztes Beet gewählt.","Pflanze untersuchen.");  // ↳ Liefert Snapshot.Refuse("Kein bepflanztes Beet…
         List<OptionNote> steps=[];  // ↳ Initialisiert steps mit []
         if(a.CanPour)steps.Add(new("water","Wurzeln gießen · "+Measures.Show(a.Dose,Unit.Litre)));  // ↳ Ergänzt new("water","Wurzeln gießen · "… in steps, falls a.CanPour
-        if(a.FollowUp is {Block:""} work)steps.Add(new(work.Tool,Valley.Label(work.Tool)));  // ↳ Ergänzt new(work.Tool,Valley.Label(work… in steps, falls a.FollowUp is {Block:""} work
+        bool health=v.Policy("health").CanRead;  // ↳ Bei gesperrter Diagnose bleibt die Standortberatung erhalten.
+        if(health&&a.FollowUp is {Block:""} work)steps.Add(new(work.Tool,Valley.Label(work.Tool)));  // ↳ Eine abgeleitete Pflege würde sonst den Befund verraten.
         steps.Add(new("history","Verlauf und letzte Pflege prüfen"));  // ↳ Ergänzt new("history","Verlauf und… in steps
         steps.Add(new("site","Licht, Temperatur und Boden prüfen"));  // ↳ Ergänzt new("site","Licht, Temperatur… in steps
         var topic=(BedTopic)i.Grade;  // ↳ Initialisiert topic mit (BedTopic)i.Grade
+        if(!health){  // ↳ Nur ausdrücklich freigegebene Standortdaten für den lokalen Einzelrat zusammenstellen.
+            string basic=$"{a.Observation} · Bedarf {Measures.Show(a.Missing,Unit.Litre)} · Vorrat {Measures.Show(v.S.Water.Can+v.S.Water.Well,Unit.Litre)}";  // ↳ Keine letzten Arbeiten, Symptome oder Ursachen übertragen.
+            string safe=topic==BedTopic.Site?"site":topic==BedTopic.Care?"history":steps[0].Id;  // ↳ Nur bereits geprüfte Handlungsziele zulassen.
+            return new(basic,"",a.Stamp+basic,steps,safe,"Standort und Wasser ohne Diagnose.","Bei Bedarf den Verlauf selbst prüfen."){GardenFacts=basic};  // ↳ Die vollständige Zustandskennung bleibt allein im Spiel.
+        }  // ↳ Bei erteilter Diagnosefreigabe gilt der ausführliche Befund.
         var response=a.Explain(topic);  // ↳ Initialisiert response mit a.Explain(topic)
         string facts=$"{response.Heading} · {Valley.Content.Goods[a.Crop].Name} · {a.Observation} · {a.LastCare} · {response.Finding} · {a.Next}";  // ↳ Initialisiert facts mit $"{response.Heading} · {Valley.Content…
         if(a.FollowUp is {} alt)facts+=" "+alt.Description+" "+alt.Block;  // ↳ Ergänzt facts um " "+alt.Description+" "+alt…, falls a.FollowUp is {} alt
