@@ -73,10 +73,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             T($"{t.Age} Wachstumstage  ·  {TrialSpacing(pattern,t.SpotCount)}  ·  {pattern.Portions} × Saat",x+23,489,563,18,Ink);  // ↳ Zeigt vor dem Start nur die wirklich belegten Plätze und verbrauchten Portionen.
             T($"Feuchte {t.Soil.Moisture} %   ·   N {t.Soil.N}   ·   P {t.Soil.P}   ·   K {t.Soil.K}",x+23,533,562,17,Ink);  // ↳ Ruft T auf
             // Since lines differ in yield and pace, every comparison names the seed of its beds.
-            if(Valley.SeedCrop(t.Crop)){  // ↳ Führt den Zweig aus, wenn Valley.SeedCrop(t.Crop)
+            if(Valley.LineCrop(t.Crop)){  // ↳ Nennt die Saat auch bei Kulturen, deren Beete eine Handelssorte tragen können (BP-036.03).
                 var seed=V.StrainOf(t);  // ↳ Initialisiert seed mit V.StrainOf(t)
                 T($"Saat   ·   {V.StrainName(seed)}   ·   {Valley.Standing(seed)}",x+23,570,562,16,question==3?Ink:Fade);  // ↳ Ruft T auf
-            }  // ↳ Ende von Bedingung Valley.SeedCrop(t.Crop)
+            }  // ↳ Ende von Bedingung Valley.LineCrop(t.Crop)
         }  // ↳ Ende von Panel
         Panel(166,"A    /    Referenz",a,referenceNames,studyA,SelectReference);  // ↳ Ruft Panel auf
         Panel(807,"B    /    Variante",b,variantNames,studyB,v=>studyB=v);  // ↳ Ruft Panel auf

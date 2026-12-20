@@ -35,7 +35,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         OpenStore(pane:StorePane.Basket);  // ↳ Baut den Korb weiterhin aus den aktuellen Posten auf.
         seedOrigin=origin;  // ↳ Erst nach dem Menüwechsel gilt der neu gewählte Rückweg.
         if(resume)(storeSearch,storePage,storeGroup,storeOrder,listedOnly,starsOnly,storedOnly)=filters;  // ↳ Der Katalog begrenzt die Seite wieder anhand der aktuellen Treffer.
-        shoppingList.RemoveAll(l=>Valley.SeedOf(l.Key)==key);  // ↳ Ruft shoppingList.RemoveAll auf
+        shoppingList.RemoveAll(l=>Valley.SeedOf(l.Key)==key&&!Valley.IsTradeVariety(l.Key));  // ↳ Ersetzt Einzelportionen und Großpackungen der Kultur, Sortensaat im Wagen bleibt und zählt im Bedarf mit.
         shoppingList.AddRange(d.Target);  // ↳ Ruft shoppingList.AddRange mit d.Target auf
         product=d.Target[0].Key;storeQty=d.Target[0].Units;basketPage=(shoppingList.Count-d.Target.Length)/4;  // ↳ Setzt product auf d.Target[0].Key
         RefreshCart();  // ↳ Ruft RefreshCart auf

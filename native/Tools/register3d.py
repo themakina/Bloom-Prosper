@@ -791,6 +791,12 @@ LOG.update(Stallkern="Stallpflege-Linux", Stallspiel="Stallpflege-Linux")  # ↳
 PROBE_TYPES.update(Stallkern="Kern", Stallspiel="Spiel")  # ↳ Trennt die Stallrechnung im Kern von der Bedienung im Stallfenster.
 EVIDENCE.update(Stallkern="Futterautomat, Tanktränke, Einstreu je Feld, Brutnest und abgewiesene Manipulationen mit Laden", Stallspiel="Seite Ausstattung im Hühnerstall mit Klicks, Speichern und Laden")  # ↳ Nennt die belegten Teile der Stallpflege.
 
+# BP-036.02, 036.03, 038.01 und 038.13: Handelssorten aus sort.json im Fachmarkt, in der Saatgutbank und im Hofatlas. Kern und Client stammen aus demselben vollständigen Linux-Lauf Handelssorten-Linux.txt, der erst im Merge-Slot entsteht.
+LOG.update(Handelssortenkern="Handelssorten-Linux", Handelssortenspiel="Handelssorten-Linux")  # ↳ Beide neuen Belegarten gehören zum Lauf der Handelssorten.
+PROBE_TYPES.update(Handelssortenkern="Kern", Handelssortenspiel="Spiel")  # ↳ Trennt Kauf, Lieferung und Aussaat im Kern von der Bedienprobe in der Saatgutbank.
+EVIDENCE.update(Handelssortenkern="Katalog, Kauf, Lieferung, Aussaat, Rückgabe, Vorbestellung, Sortenversuch und beschädigte Spielstände im Linux-Kern", Handelssortenspiel="Saatgutbank mit gekauften Sorten, Kulturwahl, Sperren für Benennen, Auslese und Kreuzen im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang beider Prüfarten.
+LOG.update(Nutzenkern="Handelssorten-Linux", Nutzenspiel="Handelssorten-Linux", Zuchtkern="Handelssorten-Linux")  # ↳ Grundkulturen, Sortenkarte und Sortenversuch tragen seit den Handelssorten neue Meldungen. Sortimentkern bleibt beim Lauf Sortiment-Linux, weil „OK ANBAU“ sonst zweimal aus demselben Protokoll käme.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

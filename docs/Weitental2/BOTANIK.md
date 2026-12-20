@@ -20,6 +20,8 @@ Im Hofatlas zeigt **Nur im Spiel** unter **Sorten** die neun spielbaren Obstsort
 
 Bei **58 Saatgutnamen** gelangst du auf diesem Weg zu **20 Grundkulturen**. Entscheidend ist die genaue Zuordnung im Pflanzenbuch. Die übrigen 90 Karten dienen zum Nachschlagen. Die Saatgutnamen haben keine eigenen Anbauwerte. Mehr dazu unter [Welche Sorten kann ich anbauen?](SPIELTIPPS.md#welche-sorten-kann-ich-anbauen).
 
+> **In Entwicklung auf main · Handelssorten** · Diese 58 Sorten kaufst du über **Sorte im Fachmarkt** als eigene Saat. Jede hat feste Stufen für Ertrag, Geschmack, Wuchstempo und Widerstandskraft. Samenfeste Sorten sind in allen Anlagen reinerbig, die acht F1-Hybriden mischerbig. Eine Stufe weicht nur dort von der Mitte ab, wo das Angebot es belegt: Saxa, Meikoningin und Sugar Baby gelten als früh, Superschmelz als spät. Alle übrigen Stufen entsprechen der Handelssaat. Die 90 übrigen Karten bleiben Nachschlagekarten ohne Ersatzsaat.
+
 ## Die Obstwiese
 
 Vergleiche unter **Handel → Hofatlas → Sorten** Preis, Zeit bis zur ersten Ernte, Ernteabstand und Haltbarkeit. Mit **Pflanzort wählen** wechselst du zur Planung auf dem Hof. Du hast die Wahl zwischen vier Apfelsorten und je einer Sorte für Quitte, Zwetschge, Aprikose, Pfirsich und Granatapfel.
@@ -74,7 +76,7 @@ Wähle die [Pflanzdichte](SPIELTIPPS.md#welche-pflanzdichte-passt-zum-beet) und 
 | Namen zum Nachschlagen | 304 | Ohne eigenes Anbauprofil |
 | Sortenkarten im Hofatlas | 157 | 9 Obstsorten mit eigener Spielmechanik und 148 Saatgutnamen |
 
-Die 148 Saatgutkarten verweisen auf 95 verschiedene Einträge im Pflanzenbuch. Selbst gezüchtete Linien deines Hofs kommen gesondert hinzu. Du findest sie in der Saatgutbank.
+Die 148 Saatgutkarten verweisen auf 95 verschiedene Einträge im Pflanzenbuch. Selbst gezüchtete Linien deines Hofs kommen gesondert hinzu. Du findest sie in der Saatgutbank. **In Entwicklung auf main** liegen dort auch gekaufte Handelssorten.
 
 **Sicherheit.** Das Pflanzenbuch ist eine Spielhilfe. Verwende es weder zur Bestimmung noch als Empfehlung zum Verzehr. Eine fehlende Warnung sagt nichts über die Sicherheit einer Art aus. Unter **Giftwarnungen** findest du beispielsweise die rohe Buschbohne, den Fliegenpilz und die Frühjahrslorchel. Isländisch Moos steht unter **Flechten**.
 

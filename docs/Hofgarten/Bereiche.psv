@@ -103,6 +103,7 @@
 090 094 038 064 066|Clienttest|native/Tal|ShowChecks
 038 032 136 134 024|Clienttest|native/Tal|BreedingChecks
 139|Clienttest|native/Tal|ContentChecks
+036 038 065|Clienttest|native/Tal|TradeSeedChecks
 013|Clienttest|native/Tal|EarthChecks
 047|Clienttest|native/Tal|FishingChecks
 064 068 065 136 133 134 066 038 115 044 043 071 014|Clienttest|native/Tal|FreightChecks
@@ -356,6 +357,8 @@
 025 024 136|Clienttest|native/Tal|StaffChecks
 038 032 060 024 136|Kern|native/TalCore|Breeding
 038 032 089 066 136 024 134 031|Kerntest|native/TalTests|BreedingTests
+036 065 038 032 034|Kern|native/TalCore|TradeVarieties
+036 065 038 032|Kerntest|native/TalTests|TradeSeedTests
 042 089|Client|native/Tal|WellSupply
 089 042 066|Kerntest|native/TalTests|WellSupplyTests
 065 066 064 094|Kerntest|native/TalTests|TradeLinkTests

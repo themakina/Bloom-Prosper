@@ -597,7 +597,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         !char.IsControl(c)&&!char.IsSurrogate(c)&&c is not ('„' or '“' or '”' or '"' or '|'))).Split(' ',StringSplitOptions.RemoveEmptyEntries))  // ↳ Verknüpft die Teilausdrücke mit &&
         is var joined&&joined.Length>SeedBank.NameLength?joined[..SeedBank.NameLength].TrimEnd():joined;  // ↳ Ergänzt die Deklaration von CleanName
     public Result CanName(Strain line)=>line.Variety!=null?No("Eine Handelssorte trägt ihren Namen aus dem Handel. Benennen lässt sich nur eigene Saat."):  // ↳ Der Sortenname aus dem Fachmarkt bleibt.
-        line.Trade?No("Handelssaat lässt sich nicht benennen. Gewinne zuerst eigenes Saatgut."):  // ↳ CanName liefert je nach line.Trade entweder No("Handelssaat… oder line.Stability<Se…
+        line.Trade?No("Handelssaat lässt sich nicht benennen."+(SeedCrop(line.Crop)?" Gewinne zuerst eigenes Saatgut.":"")):  // ↳ Eigenes Saatgut gibt es nur bei Erbse und Buschbohne.
         line.Stability<SeedBank.NameStability?No($"Ein Sortenname braucht {SeedBank.NameStability} % Stabilität, diese Linie hat {line.Stability} %. Weiter auslesen und Saat gewinnen."):  // ↳ Verknüpft die Teilausdrücke mit <
         Yes("");  // ↳ Ruft Yes mit "" auf
     public Result NameLine(int id,string name){  // ↳ Definiert NameLine mit Rückgabetyp Result

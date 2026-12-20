@@ -144,24 +144,32 @@ price = 39.9 · first = 14 · interval = 10 · season = 2 · alone = 3 · bonus 
 <a id="sort.dreifachweisse"></a>
 ## Dreifach Weiße
 
-sort.dreifachweisse · Ackerbohne · Katalogisiert
+sort.dreifachweisse · Ackerbohne · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Saatgut für Puffbohne „Dreifach Weiße“ (Vicia faba).
 
+yield = 3 · taste = 3 · pace = 3 · hardiness = 3 · hybrid = False · basis = 
+
+**Datenbezüge** [Ackerbohne](flora.md#fl-001)
+
 **Siehe auch** [Ackerbohne](flora.md#fl-001)
 
-**Belege** [obisort7742141](Quellen.md#obisort7742141)
+**Belege** [obisort7742141](Quellen.md#obisort7742141) · PlantBook · broadbean · native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Dreifach Weiße
 
 <a id="sort.gruenehangdown"></a>
 ## Grüne Hangdown
 
-sort.gruenehangdown · Ackerbohne · Katalogisiert
+sort.gruenehangdown · Ackerbohne · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Saatgut für Puffbohne „Grüne Hangdown“ (Vicia faba).
 
+yield = 3 · taste = 3 · pace = 3 · hardiness = 3 · hybrid = False · basis = 
+
+**Datenbezüge** [Ackerbohne](flora.md#fl-001)
+
 **Siehe auch** [Ackerbohne](flora.md#fl-001)
 
-**Belege** [obisort2191116306822](Quellen.md#obisort2191116306822)
+**Belege** [obisort2191116306822](Quellen.md#obisort2191116306822) · PlantBook · broadbean · native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Grüne Hangdown
 
 <a id="sort.greenglobe"></a>
 ## Green Globe
@@ -199,79 +207,107 @@ Saatgut für Aubergine „Pinstripe F1“ (Solanum melongena). F1 bezeichnet die
 <a id="sort.grossergruenergenoveser"></a>
 ## Großer Grüner Genoveser
 
-sort.grossergruenergenoveser · Basilikum · Katalogisiert
+sort.grossergruenergenoveser · Basilikum · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Bio-Saatgut für Basilikum „Großer Grüner Genoveser“ (Ocimum basilicum).
 
+yield = 3 · taste = 3 · pace = 3 · hardiness = 3 · hybrid = False · basis = 
+
+**Datenbezüge** [Basilikum](flora.md#fl-013)
+
 **Siehe auch** [Basilikum](flora.md#fl-013)
 
-**Belege** [obisort9303678](Quellen.md#obisort9303678)
+**Belege** [obisort9303678](Quellen.md#obisort9303678) · PlantBook · basil · native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Großer Grüner Genoveser
 
 <a id="sort.opal"></a>
 ## Opal
 
-sort.opal · Basilikum · Katalogisiert
+sort.opal · Basilikum · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Saatgut für Basilikum „Opal“ (Ocimum basilicum).
 
+yield = 3 · taste = 3 · pace = 3 · hardiness = 3 · hybrid = False · basis = 
+
+**Datenbezüge** [Basilikum](flora.md#fl-013)
+
 **Siehe auch** [Basilikum](flora.md#fl-013)
 
-**Belege** [obisort2191098418179](Quellen.md#obisort2191098418179)
+**Belege** [obisort2191098418179](Quellen.md#obisort2191098418179) · PlantBook · basil · native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Opal
 
 <a id="sort.piccolino"></a>
 ## Piccolino
 
-sort.piccolino · Basilikum · Katalogisiert
+sort.piccolino · Basilikum · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Saatgut für Basilikum „Piccolino“ (Ocimum basilicum).
 
+yield = 3 · taste = 3 · pace = 3 · hardiness = 3 · hybrid = False · basis = 
+
+**Datenbezüge** [Basilikum](flora.md#fl-013)
+
 **Siehe auch** [Basilikum](flora.md#fl-013)
 
-**Belege** [obisort2191116305023](Quellen.md#obisort2191116305023)
+**Belege** [obisort2191116305023](Quellen.md#obisort2191116305023) · PlantBook · basil · native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Piccolino
 
 <a id="sort.goldenteepee"></a>
 ## Golden Teepee
 
-sort.goldenteepee · Buschbohne · Katalogisiert
+sort.goldenteepee · Buschbohne · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Saatgut für Buschbohne „Golden Teepee“ (Phaseolus vulgaris).
 
+yield = 3 · taste = 3 · pace = 3 · hardiness = 3 · hybrid = False · basis = 
+
+**Datenbezüge** [Buschbohne](flora.md#fl-025)
+
 **Siehe auch** [Buschbohne](flora.md#fl-025)
 
-**Belege** [obisort2191116303906](Quellen.md#obisort2191116303906)
+**Belege** [obisort2191116303906](Quellen.md#obisort2191116303906) · PlantBook · bean · native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Golden Teepee
 
 <a id="sort.maxi"></a>
 ## Maxi
 
-sort.maxi · Buschbohne · Katalogisiert
+sort.maxi · Buschbohne · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Saatgut für Buschbohne „Maxi“ (Phaseolus vulgaris).
 
+yield = 3 · taste = 3 · pace = 3 · hardiness = 3 · hybrid = False · basis = 
+
+**Datenbezüge** [Buschbohne](flora.md#fl-025)
+
 **Siehe auch** [Buschbohne](flora.md#fl-025)
 
-**Belege** [obisort2191116309021](Quellen.md#obisort2191116309021)
+**Belege** [obisort2191116309021](Quellen.md#obisort2191116309021) · PlantBook · bean · native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Maxi
 
 <a id="sort.saxa"></a>
 ## Saxa
 
-sort.saxa · Buschbohne · Katalogisiert
+sort.saxa · Buschbohne · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Saatgut für Buschbohne „Saxa“ (Phaseolus vulgaris). Im Handel als sehr frühe Sorte geführt.
 
+yield = 3 · taste = 3 · pace = 5 · hardiness = 3 · hybrid = False · basis = Sehr frühe Sorte laut Angebot
+
+**Datenbezüge** [Buschbohne](flora.md#fl-025)
+
 **Siehe auch** [Buschbohne](flora.md#fl-025)
 
-**Belege** [obisort2191098419473](Quellen.md#obisort2191098419473)
+**Belege** [obisort2191098419473](Quellen.md#obisort2191098419473) · PlantBook · bean · native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Saxa
 
 <a id="sort.scuba"></a>
 ## Scuba
 
-sort.scuba · Buschbohne · Katalogisiert
+sort.scuba · Buschbohne · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Saatgut für Buschbohne „Scuba“ (Phaseolus vulgaris).
 
+yield = 3 · taste = 3 · pace = 3 · hardiness = 3 · hybrid = False · basis = 
+
+**Datenbezüge** [Buschbohne](flora.md#fl-025)
+
 **Siehe auch** [Buschbohne](flora.md#fl-025)
 
-**Belege** [obisort2191098418582](Quellen.md#obisort2191098418582)
+**Belege** [obisort2191098418582](Quellen.md#obisort2191098418582) · PlantBook · bean · native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Scuba
 
 <a id="sort.bhutjolokiared"></a>
 ## Bhut Jolokia Red
@@ -331,156 +367,212 @@ Saatgut für Dill „Elephant“ (Anethum graveolens).
 <a id="sort.elan"></a>
 ## Elan
 
-sort.elan · Feldsalat · Katalogisiert
+sort.elan · Feldsalat · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Saatgut für Feldsalat „Elan“ (Valerianella locusta).
 
+yield = 3 · taste = 3 · pace = 3 · hardiness = 3 · hybrid = False · basis = 
+
+**Datenbezüge** [Feldsalat](flora.md#fl-053)
+
 **Siehe auch** [Feldsalat](flora.md#fl-053)
 
-**Belege** [obisort2191116305436](Quellen.md#obisort2191116305436)
+**Belege** [obisort2191116305436](Quellen.md#obisort2191116305436) · PlantBook · lambslettuce · native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Elan
 
 <a id="sort.vit"></a>
 ## Vit
 
-sort.vit · Feldsalat · Katalogisiert
+sort.vit · Feldsalat · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Saatgut für Feldsalat „Vit“ (Valerianella locusta).
 
+yield = 3 · taste = 3 · pace = 3 · hardiness = 3 · hybrid = False · basis = 
+
+**Datenbezüge** [Feldsalat](flora.md#fl-053)
+
 **Siehe auch** [Feldsalat](flora.md#fl-053)
 
-**Belege** [obisort2191185144615](Quellen.md#obisort2191185144615)
+**Belege** [obisort2191185144615](Quellen.md#obisort2191185144615) · PlantBook · lambslettuce · native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Vit
 
 <a id="sort.halbhohergruenerkrauser"></a>
 ## Halbhoher Grüner Krauser
 
-sort.halbhohergruenerkrauser · Grünkohl · Katalogisiert
+sort.halbhohergruenerkrauser · Grünkohl · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Saatgut für Grünkohl „Halbhoher Grüner Krauser“ (Brassica oleracea).
 
+yield = 3 · taste = 3 · pace = 3 · hardiness = 3 · hybrid = False · basis = 
+
+**Datenbezüge** [Grünkohl](flora.md#fl-069)
+
 **Siehe auch** [Grünkohl](flora.md#fl-069)
 
-**Belege** [obisort2191098419954](Quellen.md#obisort2191098419954)
+**Belege** [obisort2191098419954](Quellen.md#obisort2191098419954) · PlantBook · kale · native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Halbhoher Grüner Krauser
 
 <a id="sort.marketmore"></a>
 ## Marketmore
 
-sort.marketmore · Gurke · Katalogisiert
+sort.marketmore · Gurke · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Saatgut für Gurke „Marketmore“ (Cucumis sativus).
 
+yield = 3 · taste = 3 · pace = 3 · hardiness = 3 · hybrid = False · basis = 
+
+**Datenbezüge** [Gurke](flora.md#fl-071)
+
 **Siehe auch** [Gurke](flora.md#fl-071)
 
-**Belege** [obisort4238788](Quellen.md#obisort4238788)
+**Belege** [obisort4238788](Quellen.md#obisort4238788) · PlantBook · cucumber · native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Marketmore
 
 <a id="sort.picolino"></a>
 ## Picolino
 
-sort.picolino · Gurke · Katalogisiert
+sort.picolino · Gurke · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Saatgut für Gurke „Picolino“ (Cucumis sativus).
 
+yield = 3 · taste = 3 · pace = 3 · hardiness = 3 · hybrid = False · basis = 
+
+**Datenbezüge** [Gurke](flora.md#fl-071)
+
 **Siehe auch** [Gurke](flora.md#fl-071)
 
-**Belege** [obisort4576138](Quellen.md#obisort4576138)
+**Belege** [obisort4576138](Quellen.md#obisort4576138) · PlantBook · cucumber · native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Picolino
 
 <a id="sort.bolerof1"></a>
 ## Bolero F1
 
-sort.bolerof1 · Karotte · Katalogisiert
+sort.bolerof1 · Karotte · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Saatgut für Möhre „Bolero F1“ (Daucus carota). F1 bezeichnet die erste Generation einer Kreuzung.
 
+yield = 3 · taste = 3 · pace = 3 · hardiness = 3 · hybrid = True · basis = 
+
+**Datenbezüge** [Karotte](flora.md#fl-095)
+
 **Siehe auch** [Karotte](flora.md#fl-095)
 
-**Belege** [obisort2191098391250](Quellen.md#obisort2191098391250)
+**Belege** [obisort2191098391250](Quellen.md#obisort2191098391250) · PlantBook · carrot · native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Bolero F1
 
 <a id="sort.hilmar"></a>
 ## Hilmar
 
-sort.hilmar · Karotte · Katalogisiert
+sort.hilmar · Karotte · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Saatband für Möhre „Hilmar“ (Daucus carota).
 
+yield = 3 · taste = 3 · pace = 3 · hardiness = 3 · hybrid = False · basis = 
+
+**Datenbezüge** [Karotte](flora.md#fl-095)
+
 **Siehe auch** [Karotte](flora.md#fl-095)
 
-**Belege** [obisort2191116306716](Quellen.md#obisort2191116306716)
+**Belege** [obisort2191116306716](Quellen.md#obisort2191116306716) · PlantBook · carrot · native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Hilmar
 
 <a id="sort.nantaise2"></a>
 ## Nantaise 2
 
-sort.nantaise2 · Karotte · Katalogisiert
+sort.nantaise2 · Karotte · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Saatgut für Möhre „Nantaise 2“ (Daucus carota).
 
+yield = 3 · taste = 3 · pace = 3 · hardiness = 3 · hybrid = False · basis = 
+
+**Datenbezüge** [Karotte](flora.md#fl-095)
+
 **Siehe auch** [Karotte](flora.md#fl-095)
 
-**Belege** [obisort2191150688403](Quellen.md#obisort2191150688403)
+**Belege** [obisort2191150688403](Quellen.md#obisort2191150688403) · PlantBook · carrot · native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Nantaise 2
 
 <a id="sort.purplehazef1"></a>
 ## Purple Haze F1
 
-sort.purplehazef1 · Karotte · Katalogisiert
+sort.purplehazef1 · Karotte · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Saatgut für Möhre „Purple Haze F1“ (Daucus carota). F1 bezeichnet die erste Generation einer Kreuzung.
 
+yield = 3 · taste = 3 · pace = 3 · hardiness = 3 · hybrid = True · basis = 
+
+**Datenbezüge** [Karotte](flora.md#fl-095)
+
 **Siehe auch** [Karotte](flora.md#fl-095)
 
-**Belege** [obisort2191116310713](Quellen.md#obisort2191116310713)
+**Belege** [obisort2191116310713](Quellen.md#obisort2191116310713) · PlantBook · carrot · native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Purple Haze F1
 
 <a id="sort.roteriesen2"></a>
 ## Rote Riesen 2
 
-sort.roteriesen2 · Karotte · Katalogisiert
+sort.roteriesen2 · Karotte · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Saatgut für Möhre „Rote Riesen 2“ (Daucus carota).
 
+yield = 3 · taste = 3 · pace = 3 · hardiness = 3 · hybrid = False · basis = 
+
+**Datenbezüge** [Karotte](flora.md#fl-095)
+
 **Siehe auch** [Karotte](flora.md#fl-095)
 
-**Belege** [obisort2295186](Quellen.md#obisort2295186)
+**Belege** [obisort2295186](Quellen.md#obisort2295186) · PlantBook · carrot · native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Rote Riesen 2
 
 <a id="sort.vollenda"></a>
 ## Vollenda
 
-sort.vollenda · Karotte · Katalogisiert
+sort.vollenda · Karotte · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Saatgut für Möhre „Vollenda“ (Daucus carota).
 
+yield = 3 · taste = 3 · pace = 3 · hardiness = 3 · hybrid = False · basis = 
+
+**Datenbezüge** [Karotte](flora.md#fl-095)
+
 **Siehe auch** [Karotte](flora.md#fl-095)
 
-**Belege** [obisort7744659](Quellen.md#obisort7744659)
+**Belege** [obisort7744659](Quellen.md#obisort7744659) · PlantBook · carrot · native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Vollenda
 
 <a id="sort.delikatessblauer"></a>
 ## Delikateß blauer
 
-sort.delikatessblauer · Kohlrabi · Katalogisiert
+sort.delikatessblauer · Kohlrabi · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Saatgut für Kohlrabi „Delikateß blauer“ (Brassica oleracea).
 
+yield = 3 · taste = 3 · pace = 3 · hardiness = 3 · hybrid = False · basis = 
+
+**Datenbezüge** [Kohlrabi](flora.md#fl-103)
+
 **Siehe auch** [Kohlrabi](flora.md#fl-103)
 
-**Belege** [obisort2191150688373](Quellen.md#obisort2191150688373)
+**Belege** [obisort2191150688373](Quellen.md#obisort2191150688373) · PlantBook · kohlrabi · native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Delikateß blauer
 
 <a id="sort.lanro"></a>
 ## Lanro
 
-sort.lanro · Kohlrabi · Katalogisiert
+sort.lanro · Kohlrabi · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Saatgut für Kohlrabi „Lanro“ (Brassica oleracea).
 
+yield = 3 · taste = 3 · pace = 3 · hardiness = 3 · hybrid = False · basis = 
+
+**Datenbezüge** [Kohlrabi](flora.md#fl-103)
+
 **Siehe auch** [Kohlrabi](flora.md#fl-103)
 
-**Belege** [obisort2191116305993](Quellen.md#obisort2191116305993)
+**Belege** [obisort2191116305993](Quellen.md#obisort2191116305993) · PlantBook · kohlrabi · native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Lanro
 
 <a id="sort.superschmelz"></a>
 ## Superschmelz
 
-sort.superschmelz · Kohlrabi · Katalogisiert
+sort.superschmelz · Kohlrabi · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Saatgut für Kohlrabi „Superschmelz“ (Brassica oleracea). Im Handel als späte Sorte mit großen Knollen geführt.
 
+yield = 3 · taste = 3 · pace = 1 · hardiness = 3 · hybrid = False · basis = Späte Sorte laut Angebot
+
+**Datenbezüge** [Kohlrabi](flora.md#fl-103)
+
 **Siehe auch** [Kohlrabi](flora.md#fl-103)
 
-**Belege** [obisort2191098391014](Quellen.md#obisort2191098391014)
+**Belege** [obisort2191098391014](Quellen.md#obisort2191098391014) · PlantBook · kohlrabi · native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Superschmelz
 
 <a id="sort.marino"></a>
 ## Marino
@@ -529,24 +621,32 @@ Saatgut für Lauch „Blaugrüner Winter“ (Allium ampeloprasum).
 <a id="sort.brightlights"></a>
 ## Bright Lights
 
-sort.brightlights · Mangold · Katalogisiert
+sort.brightlights · Mangold · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Saatgut für Mangold „Bright Lights“ (Beta vulgaris).
 
+yield = 3 · taste = 3 · pace = 3 · hardiness = 3 · hybrid = False · basis = 
+
+**Datenbezüge** [Mangold](flora.md#fl-126)
+
 **Siehe auch** [Mangold](flora.md#fl-126)
 
-**Belege** [obisort2191116306754](Quellen.md#obisort2191116306754)
+**Belege** [obisort2191116306754](Quellen.md#obisort2191116306754) · PlantBook · chard · native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Bright Lights
 
 <a id="sort.feurio"></a>
 ## Feurio
 
-sort.feurio · Mangold · Katalogisiert
+sort.feurio · Mangold · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Saatgut für Mangold „Feurio“ (Beta vulgaris).
 
+yield = 3 · taste = 3 · pace = 3 · hardiness = 3 · hybrid = False · basis = 
+
+**Datenbezüge** [Mangold](flora.md#fl-126)
+
 **Siehe auch** [Mangold](flora.md#fl-126)
 
-**Belege** [obisort2191116307386](Quellen.md#obisort2191116307386)
+**Belege** [obisort2191116307386](Quellen.md#obisort2191116307386) · PlantBook · chard · native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Feurio
 
 <a id="sort.joichoif1"></a>
 ## Joi Choi F1
@@ -606,90 +706,122 @@ Saatgut für Pastinake „Halblange Weiße“ (Pastinaca sativa).
 <a id="sort.afrodite"></a>
 ## Afrodite
 
-sort.afrodite · Petersilie · Katalogisiert
+sort.afrodite · Petersilie · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Saatgut für Petersilie „Afrodite“ (Petroselinum crispum).
 
+yield = 3 · taste = 3 · pace = 3 · hardiness = 3 · hybrid = False · basis = 
+
+**Datenbezüge** [Petersilie](flora.md#fl-145)
+
 **Siehe auch** [Petersilie](flora.md#fl-145)
 
-**Belege** [obisort7744816](Quellen.md#obisort7744816)
+**Belege** [obisort7744816](Quellen.md#obisort7744816) · PlantBook · parsley · native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Afrodite
 
 <a id="sort.einfacheschnitt2"></a>
 ## Einfache Schnitt 2
 
-sort.einfacheschnitt2 · Petersilie · Katalogisiert
+sort.einfacheschnitt2 · Petersilie · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Saatgut für Petersilie „Einfache Schnitt 2“ (Petroselinum crispum).
 
+yield = 3 · taste = 3 · pace = 3 · hardiness = 3 · hybrid = False · basis = 
+
+**Datenbezüge** [Petersilie](flora.md#fl-145)
+
 **Siehe auch** [Petersilie](flora.md#fl-145)
 
-**Belege** [obisort2191116306747](Quellen.md#obisort2191116306747)
+**Belege** [obisort2191116306747](Quellen.md#obisort2191116306747) · PlantBook · parsley · native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Einfache Schnitt 2
 
 <a id="sort.grueneperle"></a>
 ## Grüne Perle
 
-sort.grueneperle · Petersilie · Katalogisiert
+sort.grueneperle · Petersilie · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Saatgut für Petersilie „Grüne Perle“ (Petroselinum crispum). Im Handel als gekrauste Petersilie geführt.
 
+yield = 3 · taste = 3 · pace = 3 · hardiness = 3 · hybrid = False · basis = 
+
+**Datenbezüge** [Petersilie](flora.md#fl-145)
+
 **Siehe auch** [Petersilie](flora.md#fl-145)
 
-**Belege** [obisort2191098423494](Quellen.md#obisort2191098423494)
+**Belege** [obisort2191098423494](Quellen.md#obisort2191098423494) · PlantBook · parsley · native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Grüne Perle
 
 <a id="sort.laura"></a>
 ## Laura
 
-sort.laura · Petersilie · Katalogisiert
+sort.laura · Petersilie · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Saatgut für Petersilie „Laura“ (Petroselinum crispum).
 
+yield = 3 · taste = 3 · pace = 3 · hardiness = 3 · hybrid = False · basis = 
+
+**Datenbezüge** [Petersilie](flora.md#fl-145)
+
 **Siehe auch** [Petersilie](flora.md#fl-145)
 
-**Belege** [obisort8651911](Quellen.md#obisort8651911)
+**Belege** [obisort8651911](Quellen.md#obisort8651911) · PlantBook · parsley · native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Laura
 
 <a id="sort.parat"></a>
 ## Parat
 
-sort.parat · Radieschen · Katalogisiert
+sort.parat · Radieschen · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Saatgut für Radieschen „Parat“ (Raphanus sativus).
 
+yield = 3 · taste = 3 · pace = 3 · hardiness = 3 · hybrid = False · basis = 
+
+**Datenbezüge** [Radieschen](flora.md#fl-157)
+
 **Siehe auch** [Radieschen](flora.md#fl-157)
 
-**Belege** [obisort2305688](Quellen.md#obisort2305688)
+**Belege** [obisort2305688](Quellen.md#obisort2305688) · PlantBook · radish · native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Parat
 
 <a id="sort.riesenbutter"></a>
 ## Riesenbutter
 
-sort.riesenbutter · Radieschen · Katalogisiert
+sort.riesenbutter · Radieschen · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Saatgut für Radieschen „Riesenbutter“ (Raphanus sativus).
 
+yield = 3 · taste = 3 · pace = 3 · hardiness = 3 · hybrid = False · basis = 
+
+**Datenbezüge** [Radieschen](flora.md#fl-157)
+
 **Siehe auch** [Radieschen](flora.md#fl-157)
 
-**Belege** [obisort1195213](Quellen.md#obisort1195213)
+**Belege** [obisort1195213](Quellen.md#obisort1195213) · PlantBook · radish · native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Riesenbutter
 
 <a id="sort.sora"></a>
 ## Sora
 
-sort.sora · Radieschen · Katalogisiert
+sort.sora · Radieschen · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Saatgut für Radieschen „Sora“ (Raphanus sativus).
 
+yield = 3 · taste = 3 · pace = 3 · hardiness = 3 · hybrid = False · basis = 
+
+**Datenbezüge** [Radieschen](flora.md#fl-157)
+
 **Siehe auch** [Radieschen](flora.md#fl-157)
 
-**Belege** [obisort2191116309472](Quellen.md#obisort2191116309472)
+**Belege** [obisort2191116309472](Quellen.md#obisort2191116309472) · PlantBook · radish · native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Sora
 
 <a id="sort.vitessa"></a>
 ## Vitessa
 
-sort.vitessa · Radieschen · Katalogisiert
+sort.vitessa · Radieschen · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Saatband für Radieschen „Vitessa“ (Raphanus sativus).
 
+yield = 3 · taste = 3 · pace = 3 · hardiness = 3 · hybrid = False · basis = 
+
+**Datenbezüge** [Radieschen](flora.md#fl-157)
+
 **Siehe auch** [Radieschen](flora.md#fl-157)
 
-**Belege** [obisort1928068](Quellen.md#obisort1928068)
+**Belege** [obisort1928068](Quellen.md#obisort1928068) · PlantBook · radish · native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Vitessa
 
 <a id="sort.fiestagitana"></a>
 ## Fiesta Gitana
@@ -705,24 +837,32 @@ Saatgut für Ringelblume „Fiesta Gitana“ (Calendula officinalis).
 <a id="sort.cylindra"></a>
 ## Cylindra
 
-sort.cylindra · Rote Bete · Katalogisiert
+sort.cylindra · Rote Bete · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Saatgut für Rote Rübe „Cylindra“ (Beta vulgaris).
 
+yield = 3 · taste = 3 · pace = 3 · hardiness = 3 · hybrid = False · basis = 
+
+**Datenbezüge** [Rote Bete](flora.md#fl-165)
+
 **Siehe auch** [Rote Bete](flora.md#fl-165)
 
-**Belege** [obisort2191098423616](Quellen.md#obisort2191098423616)
+**Belege** [obisort2191098423616](Quellen.md#obisort2191098423616) · PlantBook · beet · native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Cylindra
 
 <a id="sort.rotekugel2"></a>
 ## Rote Kugel 2
 
-sort.rotekugel2 · Rote Bete · Katalogisiert
+sort.rotekugel2 · Rote Bete · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Saatgut für Rote Rübe „Rote Kugel 2“ (Beta vulgaris).
 
+yield = 3 · taste = 3 · pace = 3 · hardiness = 3 · hybrid = False · basis = 
+
+**Datenbezüge** [Rote Bete](flora.md#fl-165)
+
 **Siehe auch** [Rote Bete](flora.md#fl-165)
 
-**Belege** [obisort2191098419770](Quellen.md#obisort2191098419770)
+**Belege** [obisort2191098419770](Quellen.md#obisort2191098419770) · PlantBook · beet · native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Rote Kugel 2
 
 <a id="sort.roodkop"></a>
 ## Roodkop
@@ -738,24 +878,32 @@ Saatgut für Rotkohl „Roodkop“ (Brassica oleracea).
 <a id="sort.analena"></a>
 ## Analena
 
-sort.analena · Salat · Katalogisiert
+sort.analena · Salat · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Saatband für Kopfsalat „Analena“ (Lactuca sativa).
 
+yield = 3 · taste = 3 · pace = 3 · hardiness = 3 · hybrid = False · basis = 
+
+**Datenbezüge** [Salat](flora.md#fl-168)
+
 **Siehe auch** [Salat](flora.md#fl-168)
 
-**Belege** [obisort5859947](Quellen.md#obisort5859947)
+**Belege** [obisort5859947](Quellen.md#obisort5859947) · PlantBook · lettuce · native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Analena
 
 <a id="sort.meikoningin"></a>
 ## Meikoningin
 
-sort.meikoningin · Salat · Katalogisiert
+sort.meikoningin · Salat · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
-Saatgut für Kopfsalat „Meikoningin“ (Lactuca sativa).
+Saatgut für Kopfsalat „Meikoningin“ (Lactuca sativa). Im Handel als frühe, treibfähige Sorte geführt.
+
+yield = 3 · taste = 3 · pace = 5 · hardiness = 3 · hybrid = False · basis = Frühe Sorte laut Angebot
+
+**Datenbezüge** [Salat](flora.md#fl-168)
 
 **Siehe auch** [Salat](flora.md#fl-168)
 
-**Belege** [obisort2191098419251](Quellen.md#obisort2191098419251)
+**Belege** [obisort2191098419251](Quellen.md#obisort2191098419251) · PlantBook · lettuce · native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Meikoningin
 
 <a id="sort.debelleville"></a>
 ## De Belleville
@@ -771,35 +919,47 @@ Saatgut für Sauerampfer „De Belleville“ (Rumex acetosa).
 <a id="sort.miro"></a>
 ## Miro
 
-sort.miro · Schnittlauch · Katalogisiert
+sort.miro · Schnittlauch · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Saatscheiben für Schnittlauch „Miro“ (Allium schoenoprasum).
 
+yield = 3 · taste = 3 · pace = 3 · hardiness = 3 · hybrid = False · basis = 
+
+**Datenbezüge** [Schnittlauch](flora.md#fl-176)
+
 **Siehe auch** [Schnittlauch](flora.md#fl-176)
 
-**Belege** [obisort2191116306501](Quellen.md#obisort2191116306501)
+**Belege** [obisort2191116306501](Quellen.md#obisort2191116306501) · PlantBook · chive · native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Miro
 
 <a id="sort.nelly"></a>
 ## Nelly
 
-sort.nelly · Schnittlauch · Katalogisiert
+sort.nelly · Schnittlauch · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Saatgut für Schnittlauch „Nelly“ (Allium schoenoprasum).
 
+yield = 3 · taste = 3 · pace = 3 · hardiness = 3 · hybrid = False · basis = 
+
+**Datenbezüge** [Schnittlauch](flora.md#fl-176)
+
 **Siehe auch** [Schnittlauch](flora.md#fl-176)
 
-**Belege** [obisort2295780](Quellen.md#obisort2295780)
+**Belege** [obisort2295780](Quellen.md#obisort2295780) · PlantBook · chive · native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Nelly
 
 <a id="sort.staro"></a>
 ## Staro
 
-sort.staro · Schnittlauch · Katalogisiert
+sort.staro · Schnittlauch · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Saatgut für Schnittlauch „Staro“ (Allium schoenoprasum).
 
+yield = 3 · taste = 3 · pace = 3 · hardiness = 3 · hybrid = False · basis = 
+
+**Datenbezüge** [Schnittlauch](flora.md#fl-176)
+
 **Siehe auch** [Schnittlauch](flora.md#fl-176)
 
-**Belege** [obisort5857487](Quellen.md#obisort5857487)
+**Belege** [obisort5857487](Quellen.md#obisort5857487) · PlantBook · chive · native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Staro
 
 <a id="sort.einjaehrigeriesen"></a>
 ## Einjährige Riesen
@@ -815,68 +975,92 @@ Saatgut für Schwarzwurzel „Einjährige Riesen“ (Scorzonera hispanica).
 <a id="sort.gummybear"></a>
 ## Gummy Bear
 
-sort.gummybear · Sonnenblume · Katalogisiert
+sort.gummybear · Sonnenblume · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Saatgut für Sonnenblume „Gummy Bear“ (Helianthus annuus).
 
+yield = 3 · taste = 3 · pace = 3 · hardiness = 3 · hybrid = False · basis = 
+
+**Datenbezüge** [Sonnenblume](flora.md#fl-183)
+
 **Siehe auch** [Sonnenblume](flora.md#fl-183)
 
-**Belege** [obisort9290628](Quellen.md#obisort9290628)
+**Belege** [obisort9290628](Quellen.md#obisort9290628) · PlantBook · sunflower · native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Gummy Bear
 
 <a id="sort.herbstschoenheit"></a>
 ## Herbstschönheit
 
-sort.herbstschoenheit · Sonnenblume · Katalogisiert
+sort.herbstschoenheit · Sonnenblume · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Saatgut für Sonnenblume „Herbstschönheit“ (Helianthus annuus). Die Blüten werden als orange-rot beschrieben.
 
+yield = 3 · taste = 3 · pace = 3 · hardiness = 3 · hybrid = False · basis = 
+
+**Datenbezüge** [Sonnenblume](flora.md#fl-183)
+
 **Siehe auch** [Sonnenblume](flora.md#fl-183)
 
-**Belege** [obisort2191178755873](Quellen.md#obisort2191178755873)
+**Belege** [obisort2191178755873](Quellen.md#obisort2191178755873) · PlantBook · sunflower · native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Herbstschönheit
 
 <a id="sort.hoheriesen"></a>
 ## Hohe Riesen
 
-sort.hoheriesen · Sonnenblume · Katalogisiert
+sort.hoheriesen · Sonnenblume · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Saatgut für Sonnenblume „Hohe Riesen“ (Helianthus annuus).
 
+yield = 3 · taste = 3 · pace = 3 · hardiness = 3 · hybrid = False · basis = 
+
+**Datenbezüge** [Sonnenblume](flora.md#fl-183)
+
 **Siehe auch** [Sonnenblume](flora.md#fl-183)
 
-**Belege** [obisort7742547](Quellen.md#obisort7742547)
+**Belege** [obisort7742547](Quellen.md#obisort7742547) · PlantBook · sunflower · native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Hohe Riesen
 
 <a id="sort.sunstar"></a>
 ## Sunstar
 
-sort.sunstar · Sonnenblume · Katalogisiert
+sort.sunstar · Sonnenblume · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Saatgut für Sonnenblume „Sunstar“ (Helianthus annuus). Das Angebot nennt gelbe Blüten.
 
+yield = 3 · taste = 3 · pace = 3 · hardiness = 3 · hybrid = False · basis = 
+
+**Datenbezüge** [Sonnenblume](flora.md#fl-183)
+
 **Siehe auch** [Sonnenblume](flora.md#fl-183)
 
-**Belege** [obisort2191178758287](Quellen.md#obisort2191178758287)
+**Belege** [obisort2191178758287](Quellen.md#obisort2191178758287) · PlantBook · sunflower · native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Sunstar
 
 <a id="sort.heliosf1"></a>
 ## Helios F1
 
-sort.heliosf1 · Spinat · Katalogisiert
+sort.heliosf1 · Spinat · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Saatband für Spinat „Helios F1“ (Spinacia oleracea). F1 bezeichnet die erste Generation einer Kreuzung.
 
+yield = 3 · taste = 3 · pace = 3 · hardiness = 3 · hybrid = True · basis = 
+
+**Datenbezüge** [Spinat](flora.md#fl-184)
+
 **Siehe auch** [Spinat](flora.md#fl-184)
 
-**Belege** [obisort9285669](Quellen.md#obisort9285669)
+**Belege** [obisort9285669](Quellen.md#obisort9285669) · PlantBook · spinach · native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Helios F1
 
 <a id="sort.matador"></a>
 ## Matador
 
-sort.matador · Spinat · Katalogisiert
+sort.matador · Spinat · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Saatgut für Spinat „Matador“ (Spinacia oleracea).
 
+yield = 3 · taste = 3 · pace = 3 · hardiness = 3 · hybrid = False · basis = 
+
+**Datenbezüge** [Spinat](flora.md#fl-184)
+
 **Siehe auch** [Spinat](flora.md#fl-184)
 
-**Belege** [obisort2191116306488](Quellen.md#obisort2191116306488)
+**Belege** [obisort2191116306488](Quellen.md#obisort2191116306488) · PlantBook · spinach · native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Matador
 
 <a id="sort.winterkoenig"></a>
 ## Winterkönig
@@ -892,101 +1076,137 @@ Saatgut für Thymian „Winterkönig“ (Thymus).
 <a id="sort.gartenperle"></a>
 ## Gartenperle
 
-sort.gartenperle · Tomate · Katalogisiert
+sort.gartenperle · Tomate · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Saatgut für Tomate „Gartenperle“ (Solanum lycopersicum).
 
+yield = 3 · taste = 3 · pace = 3 · hardiness = 3 · hybrid = False · basis = 
+
+**Datenbezüge** [Tomate](flora.md#fl-195)
+
 **Siehe auch** [Tomate](flora.md#fl-195)
 
-**Belege** [obisort2191098417837](Quellen.md#obisort2191098417837)
+**Belege** [obisort2191098417837](Quellen.md#obisort2191098417837) · PlantBook · tomato · native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Gartenperle
 
 <a id="sort.harzfeuerf1"></a>
 ## Harzfeuer F1
 
-sort.harzfeuerf1 · Tomate · Katalogisiert
+sort.harzfeuerf1 · Tomate · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Saatgut für Tomate „Harzfeuer F1“ (Solanum lycopersicum). F1 bezeichnet die erste Generation einer Kreuzung.
 
+yield = 3 · taste = 3 · pace = 3 · hardiness = 3 · hybrid = True · basis = 
+
+**Datenbezüge** [Tomate](flora.md#fl-195)
+
 **Siehe auch** [Tomate](flora.md#fl-195)
 
-**Belege** [obisort2300168](Quellen.md#obisort2300168)
+**Belege** [obisort2300168](Quellen.md#obisort2300168) · PlantBook · tomato · native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Harzfeuer F1
 
 <a id="sort.hellfrucht"></a>
 ## Hellfrucht
 
-sort.hellfrucht · Tomate · Katalogisiert
+sort.hellfrucht · Tomate · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Saatgut für Tomate „Hellfrucht“ (Solanum lycopersicum).
 
+yield = 3 · taste = 3 · pace = 3 · hardiness = 3 · hybrid = False · basis = 
+
+**Datenbezüge** [Tomate](flora.md#fl-195)
+
 **Siehe auch** [Tomate](flora.md#fl-195)
 
-**Belege** [obisort2191116306921](Quellen.md#obisort2191116306921)
+**Belege** [obisort2191116306921](Quellen.md#obisort2191116306921) · PlantBook · tomato · native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Hellfrucht
 
 <a id="sort.hildsmatina"></a>
 ## Hilds Matina
 
-sort.hildsmatina · Tomate · Katalogisiert
+sort.hildsmatina · Tomate · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Saatgut für Tomate „Hilds Matina“ (Solanum lycopersicum).
 
+yield = 3 · taste = 3 · pace = 3 · hardiness = 3 · hybrid = False · basis = 
+
+**Datenbezüge** [Tomate](flora.md#fl-195)
+
 **Siehe auch** [Tomate](flora.md#fl-195)
 
-**Belege** [obisort2191116310027](Quellen.md#obisort2191116310027)
+**Belege** [obisort2191116310027](Quellen.md#obisort2191116310027) · PlantBook · tomato · native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Hilds Matina
 
 <a id="sort.phantasiaf1"></a>
 ## Phantasia F1
 
-sort.phantasiaf1 · Tomate · Katalogisiert
+sort.phantasiaf1 · Tomate · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Saatgut für Tomate „Phantasia F1“ (Solanum lycopersicum). F1 bezeichnet die erste Generation einer Kreuzung.
 
+yield = 3 · taste = 3 · pace = 3 · hardiness = 3 · hybrid = True · basis = 
+
+**Datenbezüge** [Tomate](flora.md#fl-195)
+
 **Siehe auch** [Tomate](flora.md#fl-195)
 
-**Belege** [obisort2191116305795](Quellen.md#obisort2191116305795)
+**Belege** [obisort2191116305795](Quellen.md#obisort2191116305795) · PlantBook · tomato · native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Phantasia F1
 
 <a id="sort.sacherf1"></a>
 ## Sacher F1
 
-sort.sacherf1 · Tomate · Katalogisiert
+sort.sacherf1 · Tomate · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Saatgut für Tomate „Sacher F1“ (Solanum lycopersicum). F1 bezeichnet die erste Generation einer Kreuzung.
 
+yield = 3 · taste = 3 · pace = 3 · hardiness = 3 · hybrid = True · basis = 
+
+**Datenbezüge** [Tomate](flora.md#fl-195)
+
 **Siehe auch** [Tomate](flora.md#fl-195)
 
-**Belege** [obisort2191116304163](Quellen.md#obisort2191116304163)
+**Belege** [obisort2191116304163](Quellen.md#obisort2191116304163) · PlantBook · tomato · native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Sacher F1
 
 <a id="sort.spartaf1"></a>
 ## Sparta F1
 
-sort.spartaf1 · Tomate · Katalogisiert
+sort.spartaf1 · Tomate · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Saatgut für Tomate „Sparta F1“ (Solanum lycopersicum). F1 bezeichnet die erste Generation einer Kreuzung.
 
+yield = 3 · taste = 3 · pace = 3 · hardiness = 3 · hybrid = True · basis = 
+
+**Datenbezüge** [Tomate](flora.md#fl-195)
+
 **Siehe auch** [Tomate](flora.md#fl-195)
 
-**Belege** [obisort2191116305870](Quellen.md#obisort2191116305870)
+**Belege** [obisort2191116305870](Quellen.md#obisort2191116305870) · PlantBook · tomato · native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Sparta F1
 
 <a id="sort.crimsonsweet"></a>
 ## Crimson Sweet
 
-sort.crimsonsweet · Wassermelone · Katalogisiert
+sort.crimsonsweet · Wassermelone · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Saatgut für Wassermelone „Crimson Sweet“ (Citrullus lanatus).
 
+yield = 3 · taste = 3 · pace = 3 · hardiness = 3 · hybrid = False · basis = 
+
+**Datenbezüge** [Wassermelone](flora.md#fl-201)
+
 **Siehe auch** [Wassermelone](flora.md#fl-201)
 
-**Belege** [obisort2191116309618](Quellen.md#obisort2191116309618)
+**Belege** [obisort2191116309618](Quellen.md#obisort2191116309618) · PlantBook · watermelon · native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Crimson Sweet
 
 <a id="sort.sugarbaby"></a>
 ## Sugar Baby
 
-sort.sugarbaby · Wassermelone · Katalogisiert
+sort.sugarbaby · Wassermelone · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
-Saatgut für Wassermelone „Sugar Baby“ (Citrullus lanatus). Das Angebot nennt kleine Früchte.
+Saatgut für Wassermelone „Sugar Baby“ (Citrullus lanatus). Das Angebot nennt eine frühe Sorte mit kleinen Früchten.
+
+yield = 3 · taste = 3 · pace = 5 · hardiness = 3 · hybrid = False · basis = Frühe Sorte laut Angebot
+
+**Datenbezüge** [Wassermelone](flora.md#fl-201)
 
 **Siehe auch** [Wassermelone](flora.md#fl-201)
 
-**Belege** [obisort2191098391380](Quellen.md#obisort2191098391380)
+**Belege** [obisort2191098391380](Quellen.md#obisort2191098391380) · PlantBook · watermelon · native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Sugar Baby
 
 <a id="sort.freddy"></a>
 ## Freddy
@@ -1013,24 +1233,32 @@ Saatgut für Petersilienwurzel „Arat“ (Petroselinum crispum).
 <a id="sort.coucourzelle"></a>
 ## Coucourzelle
 
-sort.coucourzelle · Zucchini · Katalogisiert
+sort.coucourzelle · Zucchini · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Saatgut für Zucchini „Coucourzelle“ (Cucurbita pepo).
 
+yield = 3 · taste = 3 · pace = 3 · hardiness = 3 · hybrid = False · basis = 
+
+**Datenbezüge** [Zucchini](flora.md#fl-219)
+
 **Siehe auch** [Zucchini](flora.md#fl-219)
 
-**Belege** [obisort7742281](Quellen.md#obisort7742281)
+**Belege** [obisort7742281](Quellen.md#obisort7742281) · PlantBook · zucchini · native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Coucourzelle
 
 <a id="sort.goldrushf1"></a>
 ## Gold Rush F1
 
-sort.goldrushf1 · Zucchini · Katalogisiert
+sort.goldrushf1 · Zucchini · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Saatgut für Zucchini „Gold Rush F1“ (Cucurbita pepo). F1 bezeichnet die erste Generation einer Kreuzung.
 
+yield = 3 · taste = 3 · pace = 3 · hardiness = 3 · hybrid = True · basis = 
+
+**Datenbezüge** [Zucchini](flora.md#fl-219)
+
 **Siehe auch** [Zucchini](flora.md#fl-219)
 
-**Belege** [obisort2191116314018](Quellen.md#obisort2191116314018)
+**Belege** [obisort2191116314018](Quellen.md#obisort2191116314018) · PlantBook · zucchini · native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Gold Rush F1
 
 <a id="sort.goldenbantam"></a>
 ## Golden Bantam
@@ -1046,13 +1274,17 @@ Saatgut für Zuckermais „Golden Bantam“ (Zea mays).
 <a id="sort.stuttgarterriesen"></a>
 ## Stuttgarter Riesen
 
-sort.stuttgarterriesen · Zwiebel · Katalogisiert
+sort.stuttgarterriesen · Zwiebel · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Saatgut für Sommerzwiebel „Stuttgarter Riesen“ (Allium cepa).
 
+yield = 3 · taste = 3 · pace = 3 · hardiness = 3 · hybrid = False · basis = 
+
+**Datenbezüge** [Zwiebel](flora.md#fl-222)
+
 **Siehe auch** [Zwiebel](flora.md#fl-222)
 
-**Belege** [obisort2191116311390](Quellen.md#obisort2191116311390)
+**Belege** [obisort2191116311390](Quellen.md#obisort2191116311390) · PlantBook · onion · native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Stuttgarter Riesen
 
 <a id="sort.totemf1"></a>
 ## Totem F1

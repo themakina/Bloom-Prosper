@@ -50,6 +50,13 @@ public sealed partial class Valley  // ↳ Ergänzt die Klasse Valley
         var parts=Enum.GetValues<Trait>().Where(t=>sort.Levels[(int)t]!=3).Select(t=>$"{TraitShort(t)} {sort.Levels[(int)t]} von 5").ToList();  // ↳ Nur belegte Abweichungen.
         return (sort.Spec.Hybrid?"F1-Hybride":"Samenfest")+" · "+(parts.Count==0?"Merkmale wie Handelssaat":string.Join(" · ",parts));  // ↳ Ohne Abweichung gilt der Handelsstandard.
     }  // ↳ Ende von VarietyUse
+    // Alle vier Stufen einer Sorte für die Karte im Hofatlas.
+    public static string VarietyLevels(TradeVariety sort)=>  // ↳ Reihenfolge wie in der Saatgutbank.
+        string.Join("   ·   ",Enum.GetValues<Trait>().Select(t=>$"{Genome.Traits[(int)t]} {sort.Levels[(int)t]}"))+"   (von 5)";  // ↳ Stufen 1 bis 5.
+    // Hinweis auf der Karte: Beleg einer abweichenden Stufe, Preis und was nach dem Kauf mit der Saat geschieht.
+    public static string VarietyNote(TradeVariety sort)=>(sort.Spec.Basis==""?"":sort.Spec.Basis+". ")+  // ↳ Der Beleg steht nur bei abweichenden Stufen.
+        "Preis wie Handelssaat. Die Lieferung kommt als eigene Linie in die Saatgutbank"+  // ↳ Gilt für alle Sorten.
+        (!SeedCrop(sort.Crop)?".":sort.Spec.Hybrid?", eigene Saat spaltet auf.":", eigene Saat bleibt sortenecht.");  // ↳ Nachbau gibt es nur bei Erbse und Buschbohne.
     // Saatartikel der Sorten. Sie stehen hinter allen bisherigen Artikeln, damit bestehende Regale und Würfe bleiben.
     static IEnumerable<SupplyItem> VarietyGoods()=>Library.TradeVarieties.Values.Select(sort=>  // ↳ Ein Artikel je Sorte.
         new SupplyItem(sort.Id,$"{Content.Goods[sort.Crop].Name} „{sort.Name}“",SupplyKind.Saatgut,35,105,24,6,VarietyUse(sort)));  // ↳ Gewicht, Volumen und Regalmenge wie bei der Saat der Grundkultur.
