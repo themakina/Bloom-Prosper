@@ -1,5 +1,6 @@
 using Bloom;  // ↳ Importiert Bloom
 using System.Globalization;  // ↳ Importiert System.Globalization
+using System.Text.Json.Serialization;  // ↳ Lässt ungenutzte Stallausstattung aus dem Spielstand weg
 using static Bloom.Result;  // ↳ Importiert Bloom.Result
 
 namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
@@ -27,22 +28,48 @@ public sealed class Flock  // ↳ Definiert die Klasse Flock
 {  // ↳ Beginn von Flock
     public const int Capacity = 6, NestCapacity = 12, BroodDays = 3;  // ↳ Legt Capacity, NestCapacity, BroodDays vom Typ int an
     public const decimal HenPrice = 26m, RoosterPrice = 20m;  // ↳ Legt HenPrice, RoosterPrice vom Typ decimal an
+    // BP-050.04 · Eine Portion Hühnerfutter wiegt 750 g wie die Packung im Lager. Der Automat fasst 6 kg in Schritten von 50 g.
+    public const int PortionGrams = 750, BinGrams = 6000, FeedStep = 50;  // ↳ Legt Portion, Behälter und Mengenraster in Gramm fest
+    // BP-053.03 · Der Tank fasst zwei Kannen. Nach fünf Nächten mit Trinkbetrieb ist die Rinne verschmutzt.
+    public const int TankLitres = 24, DirtLimit = 5, WearLimit = 99;  // ↳ Legt Tank, Verschmutzungsgrenze und Zählgrenze fest
+    // BP-053.01 · Vier Felder mit je 1 kg Stroh. Jedes Tier hinterlässt 100 g je Nacht, verteilt auf alle Felder.
+    public const int Fields = 4, FieldStraw = 1000, DungShare = 25, WetLimit = 6, SoilLimit = 1500;  // ↳ Legt Felder, Stroh, Kot, Nässe und Verschmutzung fest
+    public const int DungLimit = 100_000, ManureLimit = 100_000_000;  // ↳ Begrenzt die Zähler im Spielstand
+    public const decimal FieldPrice = 1.50m, BedPrice = FieldPrice * Fields;  // ↳ Ein Feld kostet ein Viertel der Neubelegung von 6,00 €
+    // BP-051.02 · Eine Glucke wärmt höchstens drei markierte Bruteier.
+    public const int ClutchSize = 3;  // ↳ Legt die Größe eines Brutgeleges fest
     public int Id, Feed, Water, Joy = 60;  // ↳ Legt Id, Feed, Water, Joy vom Typ int an
     public int Brood, BroodMother, BroodFather, BroodDay;  // ↳ Legt Brood, BroodMother, BroodFather, BroodDay vom Typ int an
     public bool Cared;  // ↳ Legt Cared vom Typ bool an
     public List<Bird> Birds = [];  // ↳ Initialisiert Birds mit []
     public List<NestEgg> Eggs = [];  // ↳ Initialisiert Eggs mit []
+    // Ausstattung entsteht erst bei der ersten Nutzung. Ältere Spielstände bleiben dadurch Byte für Byte gleich.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public CoopFeeder? Feeder;  // ↳ Futterautomat über dem Trog
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public CoopDrinker? Drinker;  // ↳ Tränke mit Tank, die die Rinne speist
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public CoopLitter? Litter;  // ↳ Einstreu der vier Stallfelder und Mist
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public BroodNest? Nest;  // ↳ Brutnest einer Glucke mit markierten Eiern
     public int Need => (Birds.Count + 1) / 2;  // ↳ Need liefert (Birds.Count + 1) / 2
-    public bool HasSpace => Birds.Count + (Brood > 0 ? 1 : 0) < Capacity;  // ↳ HasSpace liefert Birds.Count + (Brood > 0 ? 1 : 0) <…
+    public int Clutch => Nest?.Eggs.Count ?? 0;  // ↳ Zahl der Bruteier im Brutnest
+    public bool HasSpace => Birds.Count + (Brood > 0 ? 1 : 0) + Clutch < Capacity;  // ↳ Einzelbrut und jedes Brutei halten einen Platz für ihr Küken frei
     public bool CanRemove => Birds.Count == 0 && Eggs.Count == 0 && Brood == 0 && Feed == 0 && Water == 0;  // ↳ CanRemove liefert Birds.Count == 0 && Eggs.Count == 0 &&…
-    internal NestEgg? BreedingEgg => Eggs.LastOrDefault(egg => egg.Fertile  // ↳ BreedingEgg liefert Eggs.LastOrDefault(egg => egg.Fertile &&…
-        && Birds.Any(b => b.Id == egg.Mother && b.Adult && !b.Male)  // ↳ Ergänzt die Argumente von Eggs.LastOrDefault
-        && Birds.Any(b => b.Id == egg.Father && b.Adult && b.Male));  // ↳ Ergänzt die Argumente von Eggs.LastOrDefault
-    public bool CanBreed => Brood == 0 && HasSpace && BreedingEgg != null;  // ↳ CanBreed liefert Brood == 0 && HasSpace && BreedingEgg !=…
+    // Ein Ei taugt zum Brüten, wenn es befruchtet ist und Henne und Hahn erwachsen im Stall leben.
+    internal bool Breedable(NestEgg egg) => egg.Fertile  // ↳ Breedable liefert egg.Fertile && beide Eltern im Stall
+        && Birds.Any(b => b.Id == egg.Mother && b.Adult && !b.Male)  // ↳ Die Mutter lebt erwachsen in diesem Stall
+        && Birds.Any(b => b.Id == egg.Father && b.Adult && b.Male);  // ↳ Der Vater lebt erwachsen in diesem Stall
+    internal NestEgg? BreedingEgg => Eggs.LastOrDefault(Breedable);  // ↳ Das jüngste brutfähige Ei im Nest
+    public bool CanBreed => Brood == 0 && Nest == null && HasSpace && BreedingEgg != null;  // ↳ Die Einzelbrut braucht ein freies Brutnest
+    // Wie viele Eier sich jetzt für das Brutnest markieren lassen: Nestgröße, freie Plätze und brutfähige Eier begrenzen.
+    public int Markable => Brood != 0 ? 0 : Math.Min(Math.Min(ClutchSize - Clutch, Capacity - Birds.Count - Clutch), Eggs.Count(Breedable));  // ↳ Markable liefert die kleinste der drei Grenzen
+    public bool CanMark => Markable > 0;  // ↳ CanMark liefert Markable > 0
+    public bool Broody(int id) => Brood > 0 && BroodMother == id || Nest?.Hen == id;  // ↳ Brütet diese Henne gerade, einzeln oder im Brutnest?
+    // Volle Nächte, die Trog und Futterautomat ohne weiteres Füttern decken.
+    public int FeedNights => Need == 0 ? 0 : (Feed + (Feeder?.Bin ?? 0) / PortionGrams) / Need;  // ↳ FeedNights zählt ganze Rationen aus Trog und Behälter
+    // Volle Nächte, die Rinne und offener Tank ohne weiteres Füllen decken.
+    public int WaterNights => Need == 0 ? 0 : (Water + (Drinker is { Shut: false } d ? d.Tank : 0)) / Need;  // ↳ WaterNights zählt ganze Rationen aus Rinne und Tank
 
     public bool CanGive(int id)  // ↳ Definiert CanGive mit Rückgabetyp bool
     {  // ↳ Beginn von CanGive
-        if (Birds.Find(b => b.Id == id) is not { Adult: true } bird || BroodMother == id) return false;  // ↳ Liefert false, falls Birds.Find(b => b.Id == id) is not {…
+        if (Birds.Find(b => b.Id == id) is not { Adult: true } bird || Broody(id)) return false;  // ↳ Brütende Hennen bleiben im Stall
         // A chick still needs a hen even after the incubation slot has cleared.
         return bird.Male || Birds.All(b => b.Adult) || Birds.Any(b => b.Id != id && !b.Male && b.Adult);  // ↳ Liefert bird.Male || Birds.All(b => b.Adult) ||…
     }  // ↳ Ende von CanGive
@@ -50,24 +77,27 @@ public sealed class Flock  // ↳ Definiert die Klasse Flock
 
 public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 {  // ↳ Beginn von Valley
-    public Result Poultry(int siteId, string action, int birdId = 0)  // ↳ Definiert Poultry mit Rückgabetyp Result
+    public Result Poultry(int siteId, string action, int birdId = 0) =>  // ↳ Bisheriger Stallgang, bei hen_give mit der Nummer des Tiers
+        Poultry(siteId, action, birdId == 0 ? "" : birdId.ToString(CultureInfo.InvariantCulture));  // ↳ Gibt die Nummer als Auftragsschlüssel weiter
+
+    // BP-050.04, 051.02, 053.01, 053.03 · Der Schlüssel wählt die Ausstattung, etwa Poultry(stall, "feed", "+1000").
+    public Result Poultry(int siteId, string action, string key)  // ↳ Definiert Poultry mit Rückgabetyp Result
     {  // ↳ Beginn von Poultry
         if (Player.Jobs.Count != 0) return No("Erst die laufende Arbeit abschließen.");  // ↳ Meldet die Ablehnung „Erst die laufende Arbeit abschließen.“, falls Player.Jobs.Count != 0
         if (By(siteId) is not { Kind: "coop", Owner: 0 } site) return No("Wähle einen eigenen Hühnerstall.");  // ↳ Meldet die Ablehnung „Wähle einen eigenen Hühnerstall.“, falls By(siteId) is not { Kind: "coop", Owner:…
-        string key = birdId == 0 ? "" : birdId.ToString(CultureInfo.InvariantCulture);  // ↳ Initialisiert key mit je nach birdId == 0 entweder "" oder birdId.ToString…
         var job = new TaskOrder("hen_" + action, site.Door, site.Id, key);  // ↳ Initialisiert job mit ein neues Objekt vom Typ TaskOrder
         var flock = S.Flocks.Find(f => f.Id == site.Id);  // ↳ Initialisiert flock mit S.Flocks.Find(f => f.Id == site.Id)
         if (flock == null || !MatchesCoop(job, flock)) return No("Ungültiger Stallauftrag.");  // ↳ Meldet die Ablehnung „Ungültiger Stallauftrag.“, falls flock == null || !MatchesCoop(job, flock…
         var preview = CheckPoultry(job, flock, true);  // ↳ Initialisiert preview mit CheckPoultry(job, flock, true)
         if (!preview.Ok) return preview;  // ↳ Liefert preview, falls !preview.Ok
         if (StaffClaim(job.Tool, site, Player.Jobs) is { } claim) return No(claim);  // ↳ Ruft No mit claim auf, falls StaffClaim(job.Tool, site, Player.Jobs)…
-        bool fill = job.Tool == "hen_water" && S.Water.Can < flock.Need - flock.Water;  // ↳ Initialisiert fill mit job.Tool == "hen_water" && S.Water.Can <…
+        bool fill = job.Tool == "hen_water" && S.Water.Well > 0 && S.Water.Can < CanWanted(job, flock);  // ↳ Zuerst zum Brunnen, wenn die Kanne für Rinne oder Tank nicht reicht
         var start = Player.Next ?? Player.At;  // ↳ Initialisiert start mit Player.Next oder ersatzweise Player.At
         if (Map.Find(fill ? Well.Door : start, site.Door) == null || fill && Map.Find(start, Well.Door) == null)  // ↳ Meldet die Ablehnung „Kein Zugang zu Stall oder Brunnen.“, falls Map.Find(fill ? Well.Door : start, site…
             return No("Kein Zugang zu Stall oder Brunnen.");  // ↳ Meldet die Ablehnung „Kein Zugang zu Stall oder Brunnen.“
         if (fill) Player.Jobs.Add(new("fill", Well.Door, Well.Id));  // ↳ Ergänzt new("fill", Well.Door, Well.Id) in Player.Jobs, falls fill
         Player.Jobs.Add(job);  // ↳ Ergänzt job in Player.Jobs
-        return Yes(Label(job.Tool) + " vorgemerkt");  // ↳ Ruft Yes auf
+        return Yes((key == "" || job.Tool == "hen_give" ? Label(job.Tool) : GearLabel(job)) + " vorgemerkt");  // ↳ Nennt bei Ausstattung den genauen Gang
     }  // ↳ Ende von Poultry
 
     static bool MatchesCoop(TaskOrder job, Flock flock)  // ↳ Definiert MatchesCoop mit Rückgabetyp bool
@@ -75,6 +105,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if (job.Q != 0 || job.Units != 0 || job.Buyer != 0) return false;  // ↳ Liefert false, falls job.Q != 0 || job.Units != 0 || job…
         if (job.Tool == "hen_give")  // ↳ Liefert ob es einen Treffer in flock.Birds gibt, falls job.Tool == "hen_give"
             return flock.Birds.Any(b => b.Id.ToString(CultureInfo.InvariantCulture) == job.K);  // ↳ Liefert ob es einen Treffer in flock.Birds gibt
+        if (job.K != "") return GearOrder(job, flock);  // ↳ Ein Schlüssel wählt Futterautomat, Tank, Einstreu oder Brutnest
         return job.K == "" && job.Tool is "hen_hen" or "hen_rooster" or "hen_feed" or "hen_water"  // ↳ Liefert job.K == "" && job.Tool is "hen_hen" or…
             or "hen_care" or "hen_collect" or "hen_breed";  // ↳ Vervollständigt den Rückgabewert von MatchesCoop
     }  // ↳ Ende von MatchesCoop
@@ -95,6 +126,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 
     Result CheckPoultry(TaskOrder job, Flock f, bool mayRefill, bool requireMoney = true)  // ↳ Definiert CheckPoultry mit Rückgabetyp Result
     {  // ↳ Beginn von CheckPoultry
+        if (job.K != "" && job.Tool != "hen_give") return CheckGear(job, f, mayRefill, requireMoney);  // ↳ Ausstattung hat eigene Regeln in CoopGear.cs
         switch (job.Tool)  // ↳ Wählt den Fall für job.Tool
         {  // ↳ Beginn von Fallunterscheidung für job.Tool
             case "hen_hen":  // ↳ Behandelt den Wert "hen_hen"
@@ -113,6 +145,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             case "hen_water":  // ↳ Behandelt den Wert "hen_water"
                 int water = f.Need - f.Water;  // ↳ Initialisiert water mit f.Need - f.Water
                 if (water <= 0) return No(f.Need == 0 ? "Der Stall steht leer." : "Die Tränke reicht für heute.");  // ↳ Ruft No auf, falls water <= 0
+                if (f.Drinker is { Shut: true })  // ↳ Während der Reinigung bleibt die Rinne leer (BP-053.03)
+                    return No("Der Zulauf ist zur Reinigung gesperrt. Öffne ihn, damit die Hühner wieder trinken können.");  // ↳ Nennt den Weg zurück zur Versorgung
                 if (S.Water.Can + (mayRefill ? S.Water.Well : 0) < water)  // ↳ Ruft No auf, falls S.Water.Can + (mayRefill ? S.Water.Well…
                     return No($"Die Tränke braucht noch {water} l. Der Brunnen füllt sich über Nacht.");  // ↳ Ruft No auf
                 break;  // ↳ Verlässt den aktuellen Fall oder die Schleife
@@ -125,6 +159,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 break;  // ↳ Verlässt den aktuellen Fall oder die Schleife
             case "hen_breed":  // ↳ Behandelt den Wert "hen_breed"
                 if (f.Brood != 0) return No("Eine Henne brütet bereits.");  // ↳ Meldet die Ablehnung „Eine Henne brütet bereits.“, falls f.Brood != 0
+                if (f.Nest != null) return No("Im Brutnest wird schon gebrütet. Weitere Bruteier markierst du unter Ausstattung.");  // ↳ Einzelbrut und Brutnest schließen sich aus
                 if (!f.HasSpace) return No("Für ein Küken fehlt der Platz.");  // ↳ Meldet die Ablehnung „Für ein Küken fehlt der Platz.“, falls !f.HasSpace
                 if (!f.CanBreed) return No("Du brauchst ein befruchtetes Ei von Henne und Hahn dieses Stalls.");  // ↳ Ruft No auf, falls !f.CanBreed
                 break;  // ↳ Verlässt den aktuellen Fall oder die Schleife
@@ -141,8 +176,9 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     // Employees keep the stable supplied. Buying, giving away and breeding stay decisions of the owner.
     internal static bool CoopJob(string tool) => tool is "hen_water" or "hen_feed" or "hen_care" or "hen_collect";  // ↳ CoopJob liefert tool is "hen_water" or "hen_feed" or…
     // While a brood is possible, employees leave the newest fertile egg in the nest for the owner.
-    internal static int StaffEggs(Flock f) => f.Eggs.Count - (f.CanBreed ? 1 : 0);  // ↳ StaffEggs liefert f.Eggs.Count - (f.CanBreed ? 1 : 0)
-    bool ValidStaffPoultry(Agent actor, TaskOrder job) => CoopJob(job.Tool) && actor.At == job.Goal &&  // ↳ ValidStaffPoultry liefert CoopJob(job.Tool) && actor.At == job.Goal…
+    // Bruteier im Brutnest zählen nie mit (BP-051.02). Solange die Glucke noch Eier aufnehmen kann, bleibt eines liegen.
+    internal static int StaffEggs(Flock f) => f.Eggs.Count - (f.CanMark ? 1 : 0);  // ↳ StaffEggs liefert f.Eggs.Count - (f.CanMark ? 1 : 0)
+    bool ValidStaffPoultry(Agent actor, TaskOrder job) => CoopJob(job.Tool) && job.K == "" && actor.At == job.Goal &&  // ↳ Angestellte versorgen Trog und Rinne, die Ausstattung bleibt beim Hof
         By(job.Id) is { Kind: "coop", Owner: 0 } site && site.Door == job.Goal &&  // ↳ Ruft By mit job.Id auf
         S.Flocks.Find(f => f.Id == site.Id) is { } flock && MatchesCoop(job, flock);  // ↳ Ruft S.Flocks.Find mit f => f.Id == site.Id auf
 
@@ -154,6 +190,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         var f = S.Flocks.Single(x => x.Id == job.Id);  // ↳ Initialisiert f mit den eindeutigen Treffer aus S.Flocks
         var check = CheckPoultry(job, f, false);  // ↳ Initialisiert check mit CheckPoultry(job, f, false)
         if (!check.Ok) return check;  // ↳ Liefert check, falls !check.Ok
+        if (job.K != "" && job.Tool != "hen_give") return DoGear(job, f);  // ↳ Ausstattung führt CoopGear.cs aus
         switch (job.Tool)  // ↳ Wählt den Fall für job.Tool
         {  // ↳ Beginn von Fallunterscheidung für job.Tool
             case "hen_hen":  // ↳ Behandelt den Wert "hen_hen"
@@ -163,6 +200,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 Pay("Tierkauf", price);  // ↳ Ruft Pay auf
                 var bird = new Bird { Id = F.Next++, Age = Bird.Mature, Growth = Bird.Mature, Male = male };  // ↳ Initialisiert bird mit ein neues Objekt vom Typ Bird
                 f.Birds.Add(bird);  // ↳ Ergänzt bird in f.Birds
+                RefillTrough(f);  // ↳ Automat und offener Tank decken sofort den höheren Bedarf
                 return Yes($"{bird.Name} ist eingezogen   ·   −{Euro.Show(price)}");  // ↳ Ruft Yes auf
             case "hen_feed":  // ↳ Behandelt den Wert "hen_feed"
                 int portions = f.Need - f.Feed;  // ↳ Initialisiert portions mit f.Need - f.Feed
@@ -187,7 +225,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 f.BroodDay = egg.Day;  // ↳ Setzt f.BroodDay auf egg.Day
                 return Yes("Brut begonnen. Das Küken schlüpft nach drei versorgten Nächten.");  // ↳ Ruft Yes auf
             case "hen_collect":  // ↳ Behandelt den Wert "hen_collect"
-                var keep = hand != null && f.CanBreed ? f.BreedingEgg : null;  // ↳ Initialisiert keep mit je nach hand != null && f… entweder f.BreedingEgg oder null
+                var keep = hand != null && f.CanMark ? f.BreedingEgg : null;  // ↳ Angestellte lassen das jüngste Brutei liegen, solange es noch ins Brutnest passt
                 int count = hand == null ? Math.Min(LoadLimit, f.Eggs.Count)  // ↳ Initialisiert count mit je nach hand == null entweder Math.Min… oder Math.Min…
                     : Math.Min(StaffLimit(hand) - LoadUnits(hand), StaffEggs(f));  // ↳ Ergänzt den Wert für count
                 if (count <= 0) return No(StaffEggs(f) <= 0 ? "Das Brutei bleibt im Nest." : "Die Erntekiste ist voll.");  // ↳ Ruft No auf, falls count <= 0
@@ -219,10 +257,13 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     }  // ↳ Ende von DoPoultry
 
     // Deterministic at incubation time. Further purchases and loading do not reroll a chick.
-    static bool MaleChick(uint seed, Flock flock)  // ↳ Definiert MaleChick mit Rückgabetyp bool
+    static bool MaleChick(uint seed, Flock flock) => MaleChick(seed, flock.BroodDay, flock.BroodMother, flock.BroodFather);  // ↳ Einzelbrut nutzt Legetag und Eltern ihres Eis
+
+    // Jedes Brutei im Brutnest bekommt so dasselbe Geschlecht wie bei der Einzelbrut desselben Eis.
+    static bool MaleChick(uint seed, int day, int mother, int father)  // ↳ Definiert MaleChick mit Rückgabetyp bool
     {  // ↳ Beginn von MaleChick
-        uint bits = unchecked(seed ^ (uint)flock.BroodDay * 0x9e3779b9u ^  // ↳ Initialisiert bits mit unchecked(seed ^ (uint)flock.BroodDay *…
-            (uint)flock.BroodMother * 0x85ebca6bu ^ (uint)flock.BroodFather * 0xc2b2ae35u);  // ↳ Verknüpft die Teilausdrücke mit *
+        uint bits = unchecked(seed ^ (uint)day * 0x9e3779b9u ^  // ↳ Mischt Saat und Legetag
+            (uint)mother * 0x85ebca6bu ^ (uint)father * 0xc2b2ae35u);  // ↳ Und die Nummern beider Eltern
         bits ^= bits >> 16;  // ↳ Aktualisiert bits über ^= mit bits >> 16
         bits = unchecked(bits * 0x7feb352du);  // ↳ Setzt bits auf unchecked(bits * 0x7feb352du)
         return (bits & 0x80000000u) != 0;  // ↳ Liefert (bits & 0x80000000u) != 0
@@ -230,7 +271,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 
     internal void FlockNight(Report report)  // ↳ Definiert die Aktion FlockNight
     {  // ↳ Beginn von FlockNight
-        int lost = 0, missing = 0, chicks = 0, crowded = 0;  // ↳ Legt lost, missing, chicks, crowded vom Typ int an
+        int lost = 0, missing = 0, chicks = 0, crowded = 0, dirty = 0, soaked = 0;  // ↳ Legt die Zähler für die Hofpost der Nacht an
         var log = report.Log;  // ↳ Initialisiert log mit report.Log
         log.Eggs = 0;  // ↳ Setzt log.Eggs auf 0
         foreach (var f in S.Flocks)  // ↳ Verarbeitet jedes f aus S.Flocks
@@ -238,12 +279,16 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             lost += f.Eggs.RemoveAll(egg => egg.Day + ShelfLife("egg") <= F.Day);  // ↳ Ergänzt lost um f.Eggs.RemoveAll(egg => egg…
             if (f.Birds.Count == 0) continue;  // ↳ Wechselt zum nächsten Durchlauf, falls f.Birds.Count == 0
             bool supplied = f.Feed == f.Need && f.Water == f.Need;  // ↳ Initialisiert supplied mit f.Feed == f.Need && f.Water == f.Need
+            bool drank = f.Water > 0;  // ↳ Aus der Rinne getrunken wird nur, wenn Wasser darin stand
             if (!supplied) missing++;  // ↳ Erhöht missing um eins, falls !supplied
             // Rations delivered during the day are consumed even if the other resource ran out.
             f.Feed = f.Water = 0;  // ↳ Setzt f.Feed auf f.Water = 0
             if (!supplied) f.Joy = Math.Max(0, f.Joy - 12);  // ↳ Setzt f.Joy auf den größeren Wert aus (0, f.Joy - 12), falls !supplied
             else if (!f.Cared && f.Joy > 80) f.Joy = Math.Max(80, f.Joy - 2);  // ↳ Sonst gilt die Bedingung !f.Cared && f.Joy > 80
             else f.Joy = Math.Min(f.Cared ? 100 : 80, f.Joy + 4);  // ↳ Führt den Alternativzweig aus
+            var gear = GearNight(f, supplied, drank);  // ↳ Rinne und Einstreu wirken vor dem Legen auf das Wohlbefinden
+            if (gear.Dirty) dirty++;  // ↳ Zählt Ställe mit verschmutzter Rinne
+            if (gear.Soaked) soaked++;  // ↳ Zählt Ställe mit nasser Einstreu
             f.Cared = false;  // ↳ Setzt f.Cared auf false
             int father = f.Birds.FirstOrDefault(b => b.Adult && b.Male)?.Id ?? 0;  // ↳ Initialisiert father mit f.Birds.FirstOrDefau… oder ersatzweise 0
             foreach (var bird in f.Birds)  // ↳ Verarbeitet jedes bird aus f.Birds
@@ -254,7 +299,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                     if (supplied) bird.Growth++;  // ↳ Erhöht bird.Growth um eins, falls supplied
                     continue;  // ↳ Wechselt zum nächsten Durchlauf
                 }  // ↳ Ende von Bedingung !bird.Adult
-                if (bird.Male || bird.Id == f.BroodMother) continue;  // ↳ Wechselt zum nächsten Durchlauf, falls bird.Male || bird.Id == f.BroodMother
+                if (bird.Male || bird.Id == f.BroodMother || bird.Id == f.Nest?.Hen) continue;  // ↳ Hähne und brütende Hennen legen nicht
                 if (bird.Resting) { bird.Streak = 0; continue; }  // ↳ Führt den Zweig aus, wenn bird.Resting
                 if (!supplied || f.Joy < 30 || f.Eggs.Count >= Flock.NestCapacity) continue;  // ↳ Wechselt zum nächsten Durchlauf, falls !supplied || f.Joy < 30 || f.Eggs.Count…
                 f.Eggs.Add(new(F.Day, f.Joy >= 85 ? 2 : f.Joy >= 50 ? 1 : 0, bird.Id, father));  // ↳ Ergänzt new(F.Day, f.Joy >= 85 ? 2 : f… in f.Eggs
@@ -269,11 +314,15 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 f.BroodMother = f.BroodFather = f.BroodDay = 0;  // ↳ Setzt f.BroodMother auf f.BroodFather = f.BroodDay = 0
                 chicks++;  // ↳ Erhöht chicks um eins
             }  // ↳ Ende von Bedingung f.Brood > 0 && supplied && --f…
+            chicks += HatchNest(f, supplied);  // ↳ Bruteier im Brutnest zählen ihre eigenen Nächte (BP-051.02)
+            RefillTrough(f);  // ↳ Automat und offener Tank füllen Trog und Rinne für den neuen Tag
         }  // ↳ Ende von Schleife über S.Flocks
         if (log.Eggs > 0) log.Events.Add(log.Eggs == 1 ? "Ein frisches Ei liegt im Nest." : $"{log.Eggs} Eier neu im Nest.");  // ↳ Ergänzt log.Eggs == 1 ? "Ein frisches Ei… in log.Events, falls log.Eggs > 0
         if (lost > 0) { S.Spoiled += lost; log.Events.Add($"Im Nest verdorben   ·   {lost}"); }  // ↳ Führt den Zweig aus, wenn lost > 0
         if (missing > 0) log.Events.Add($"Ställe mit Futter- oder Wassermangel   ·   {missing}");  // ↳ Ergänzt $"Ställe mit Futter- oder… in log.Events, falls missing > 0
         if (crowded > 0) log.Events.Add($"Volle Nester   ·   {crowded}");  // ↳ Ergänzt $"Volle Nester · {crowded}" in log.Events, falls crowded > 0
+        if (dirty > 0) log.Events.Add($"Verschmutzte Tränkrinnen   ·   {dirty}");  // ↳ Meldet Ställe, deren Rinne gereinigt werden muss
+        if (soaked > 0) log.Events.Add($"Nasse Einstreu unter der Tränke   ·   {soaked}");  // ↳ Meldet Ställe, deren Stelle unter der Tränke durchnässt ist
         if (chicks > 0) log.Events.Add(chicks == 1 ? "Ein Küken ist geschlüpft." : $"{chicks} Küken sind geschlüpft.");  // ↳ Ergänzt chicks == 1 ? "Ein Küken ist… in log.Events, falls chicks > 0
     }  // ↳ Ende von FlockNight
 
@@ -306,7 +355,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         }  // ↳ Ende von Parent
         foreach (var f in s.Flocks)  // ↳ Verarbeitet jedes f aus s.Flocks
         {  // ↳ Beginn von Schleife über s.Flocks
-            Check(coops.Remove(f.Id) && f.Birds.Count + (f.Brood > 0 ? 1 : 0) <= Flock.Capacity);  // ↳ Prüft coops.Remove(f.Id) && f.Birds…
+            Check(coops.Remove(f.Id) && f.Birds.Count + (f.Brood > 0 ? 1 : 0) + f.Clutch <= Flock.Capacity && ValidGear(f));  // ↳ Jedes Brutei hält einen Platz frei, die Ausstattung bleibt in ihren Grenzen
             Check(f.Eggs.Count <= Flock.NestCapacity && f.Joy is >= 0 and <= 100 && f.Brood is >= 0 and <= Flock.BroodDays);  // ↳ Prüft f.Eggs.Count <= Flock…
             Check(f.Feed >= 0 && f.Feed <= f.Need && f.Water >= 0 && f.Water <= f.Need &&  // ↳ Prüft f.Feed >= 0 && f.Feed <= f.Need…
                 (f.Birds.Count > 0 || !f.Cared && f.Joy == 60));  // ↳ Ergänzt die Argumente von Check
@@ -336,6 +385,18 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             }  // ↳ Ende von Alternativzweig
             var dates = new HashSet<(int, int)>();  // ↳ Initialisiert dates mit ein neues Objekt vom Typ HashSet<(int, int)>
             if (f.Brood > 0) dates.Add((f.BroodMother, f.BroodDay));  // ↳ Ergänzt (f.BroodMother, f.BroodDay) in dates, falls f.Brood > 0
+            if (f.Nest is { } nest)  // ↳ Führt den Zweig aus, wenn eine Glucke auf dem Brutnest sitzt (BP-051.02)
+            {  // ↳ Beginn von Bedingung nest
+                Check(f.Brood == 0 && nest.Eggs.Count is > 0 and <= Flock.ClutchSize &&  // ↳ Ein Nest neben der Einzelbrut oder ohne Eier ist ungültig
+                    f.Birds.Any(b => b.Id == nest.Hen && b.Adult && !b.Male));  // ↳ Die Glucke lebt erwachsen in diesem Stall
+                foreach (var egg in nest.Eggs)  // ↳ Verarbeitet jedes Brutei
+                {  // ↳ Beginn von Schleife über nest.Eggs
+                    Check(egg.Father != 0 && egg.Day > 1 && egg.Q is >= 0 and <= 2 && egg.Nights is >= 0 and < Flock.BroodDays &&  // ↳ Befruchtet, mit Güte und unvollständiger Brutzeit
+                        egg.Day + (long)egg.Nights <= day && dates.Add((egg.Mother, egg.Day)));  // ↳ Keine Brutnacht vor dem Legen, jedes Ei genau einmal
+                    Parent(f, egg.Mother, false, egg.Day);  // ↳ Die Mutter war beim Legen erwachsen
+                    Parent(f, egg.Father, true, egg.Day);  // ↳ Der Vater ebenso
+                }  // ↳ Ende von Schleife über nest.Eggs
+            }  // ↳ Ende von Bedingung nest
             int lastDay = 0;  // ↳ Initialisiert lastDay mit 0
             foreach (var egg in f.Eggs)  // ↳ Verarbeitet jedes egg aus f.Eggs
             {  // ↳ Beginn von Schleife über f.Eggs
