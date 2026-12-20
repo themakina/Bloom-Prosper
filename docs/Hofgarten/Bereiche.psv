@@ -261,6 +261,8 @@
 103 005 087|Kerntest|native/TalTests|StationTests
 103 087 105|Client|native/Tal|SkyPanel
 103 087 105|Clienttest|native/Tal|SkyChecks
+045 103 021 046 071|Kern|native/TalCore|GlassVents
+045 103 046|Kerntest|native/TalTests|GlassTests
 091 103 042 066|Clienttest|native/Tal|FrostChecks
 064|Client|native/Tal|LoadComparison
 065 021|Client|native/Tal|MaterialWindow

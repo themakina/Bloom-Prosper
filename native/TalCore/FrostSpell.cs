@@ -102,7 +102,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     bool FrostCounts=>FrostRule>0&&!FrostGrace;  // ↳ FrostCounts liefert FrostRule>0&&!FrostGrace
 
     // Die Nacht nach einem Tag: Klarer Himmel strahlt die meiste Wärme ab, Wolken, Regen und Dunst halten sie.
-    public static int NightLow(float day,string weather)=>(int)Math.Floor(day-weather switch{"sun"=>9f,"cloud"=>5f,_=>3f});  // ↳ NightLow liefert (int)Math.Floor(day-weather switch{"sun"…
+    public static int NightLow(float day,string weather)=>(int)Math.Floor(day-NightDrop(weather));  // ↳ Tageswert minus nächtliche Abkühlung, abgerundet.
+    public static float NightDrop(string weather)=>weather switch{"sun"=>9f,"cloud"=>5f,_=>3f};  // ↳ Abkühlung bis zum Morgen, auch für den Tageslauf im Gewächshaus (BP-045.06).
     // Grenze der Kultur für die Nacht: Abgehärtete Kulturen erfrieren erst ab Severe, übliche ab Common,
     // wärmeliebende schon in der ersten Frostnacht. Eine Nacht unter der Grenze erfriert die Kultur.
     public static int FrostLimit(PlantRange range)=>range.Low<0?FrostLedger.Severe+1:range.Low>0?FrostLedger.Tender:FrostLedger.Common+1;  // ↳ FrostLimit liefert je nach range.Low<0 entweder FrostLedger… oder range.Low>0?Frost…

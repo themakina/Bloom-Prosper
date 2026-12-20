@@ -144,6 +144,7 @@ public sealed class State  // ↳ Definiert die Klasse State
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public HeatLedger? Heat;  // ↳ Legt Heat vom Typ HeatLedger? an
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public DownpourLedger? Downpour;  // ↳ Legt Downpour vom Typ DownpourLedger? an
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public WeatherStation? Station;  // ↳ Eigene Wetterstation mit Rückschau, fehlt bei Höfen ohne Station (BP-103.17).
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<GlassRoom>? Glass;  // ↳ Lüftung, Fensteröffner und Schattierung je Gewächshaus (BP-045.06/07), fehlt bei unberührten Häusern.
 }  // ↳ Ende von State
 public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 {  // ↳ Beginn von Valley
@@ -450,6 +451,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(b.Kind=="pump")S.Water.RemoveStation();  // ↳ Ruft S.Water.RemoveStation auf, falls b.Kind=="pump"
         if(b.Kind=="yard")S.Retail!.Works!.Remove(id);  // ↳ Entfernt id aus S.Retail!.Works!, falls b.Kind=="yard"
         S.Disconnected?.Remove(id);  // ↳ Setzt Dismantle fort
+        if(S.Glass?.RemoveAll(g=>g.Site==id)>0&&S.Glass.Count==0)S.Glass=null;  // ↳ Öffner und Gewebe gehen mit dem Gewächshaus, ohne Rest im Spielstand.
         S.Water.Quality?.Leach(id,1);  // ↳ Setzt Dismantle fort
         RemoveNature(id);  // ↳ Ruft RemoveNature mit id auf
         ClearMarks(m=>m.Site==id);  // ↳ Entfernt erst nach zulässigem Abbau auch alle Teilkennzeichen des Objekts.
