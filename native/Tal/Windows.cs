@@ -41,12 +41,46 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         }  // ↳ Ende der Preisprüfung.
         return smallerQuote;  // ↳ Die Freigabe erfolgt weiterhin über den normalen Marktverkauf.
     }  // ↳ Ende der Teilmengenprüfung.
+    sealed record ReleaseQuestion(Valley Farm,int Revision,int Day,string Panel,string ActionLabel,TradeLoss Loss,Func<TradeLoss?> Check,Action Accepted);  // ↳ Ausschließlich ein flüchtiger Entwurf in der geöffneten Ansicht.
+    ReleaseQuestion? release;  // ↳ Ein früherer Klick ist kein allgemeiner Verzicht auf Vertragsware.
+    internal TradeLoss? PendingLoss=>release?.Loss;  // ↳ Bezieht sich auf die tatsächlich angezeigte Rückfrage.
+    internal bool KeepCargo(){  // ↳ Eine offene Rückfrage verwerfen, ohne das Gespräch oder die Mengenauswahl zu schließen.
+        if(release==null)return false;release=null;return true;  // ↳ Weder ein Auftrag noch eine Absage an den Kunden.
+    }  // ↳ Ende des Abbruchs.
+    void OfferAfterCheck(Trade offer,Action confirmed)=>ReleaseAfterCheck(  // ↳ Hausanfrage, Markt und persönliche Gebote verwenden dieselbe Kontrolle.
+        $"{offer.Units} × {Product(offer.K)} für {Euro.Show(offer.Price)}",()=>V.SaleLoss(offer),confirmed);  // ↳ Der schon angebotene Preis und die Ladung bleiben unverändert.
+    void ReleaseAfterCheck(string action,Func<TradeLoss?> check,Action confirmed){  // ↳ Nur ein zusätzlicher Fehlbestand braucht eine zweite ausdrückliche Entscheidung.
+        if(release!=null)return;  // ↳ Ein Doppelklick auf den ursprünglichen Auftrag ist keine Freigabe.
+        if(check() is not {} risk){confirmed();return;}  // ↳ Bei freier Ware bleibt der gewohnte direkte Weg erhalten.
+        release=new(V,V.Revision,F.Day,App.Panel,action,risk,check,confirmed);  // ↳ Eine einzelne Entscheidung genau an den gezeigten Hof und Auftrag binden.
+    }  // ↳ Ende der Freigabevorbereitung.
+    void ReleaseCard(ReleaseQuestion ask){  // ↳ Die früheste durch den Verkauf verschlechterte Verpflichtung mit ihren wirklichen Bedingungen zeigen.
+        var risk=ask.Loss;var d=risk.Contract;  // ↳ Ein zweiter Betrieb derselben Ware darf nicht mit dem früheren verwechselt werden.
+        Modal(397,201,806,492,"Vor der Freigabe","Vertragsware abgeben?",false);  // ↳ Keine Bedienung der verdeckten Auswahl.
+        T(ask.ActionLabel,432,338,736,21,Ink,false,true);  // ↳ Verkauf und früher vereinbarte Abholung getrennt benennen.
+        T($"Tag {risk.Day} · {Valley.Content.Buyers[d.Buyer].Name} erwartet {d.Units} × {Product(d.K)}",432,382,736,19,Ink);  // ↳ Nennen des betroffenen Abends statt des ersten Vertrags.
+        T($"Lager bis dahin · {risk.Before} → {risk.After} Stück · {risk.Additional} zusätzlich fehlen",432,426,736,18,Rust,false,true);  // ↳ Der Vergleich enthält nur freie, dann noch haltbare Hausware.
+        T($"Abholung aus Lager · {risk.PreviousPickup} → {risk.ExpectedPickup} Stück · insgesamt fehlen {risk.Missing}",432,469,736,17,Ink);  // ↳ Auch eine volle oder anteilige Mindestabnahme wird berücksichtigt.
+        Hint($"Ohne Ersatz drohen bis zu {Euro.Show(d.Penalty)} Strafe an diesem Abend. Spätere Abende können ebenfalls betroffen sein. Künftige Ernten sind hier nicht eingerechnet.",432,508,736,Ink,17,24);  // ↳ Kein vorweggenommener Ausfall und keine zweite Strafe aus einem Plansaldo.
+        CancelButton(432,606,320,51,"Ware behalten",()=>KeepCargo());  // ↳ Menge und Kundenauswahl bleiben bestehen.
+        ConfirmButton(766,606,402,51,"Trotz Lücke verkaufen",()=>{  // ↳ Erst diese Handlung erlaubt das Übergehen der früheren Zusage.
+            if(!ReferenceEquals(release,ask))return;release=null;  // ↳ Eine Wiederholung des alten Tastendrucks bleibt ohne Wirkung.
+            if(ask.Farm!=V||ask.Day!=F.Day||ask.Panel!=App.Panel||ask.Revision!=V.Revision||ask.Check()!=ask.Loss){  // ↳ Veränderte Gefahr vor dem ersten Auftrag verwerfen.
+                RetrySaleNotice();return;  // ↳ Im Ursprungsfenster das aktualisierte Angebot prüfen.
+            }  // ↳ Ende der erneuten Prüfung.
+            ask.Accepted();  // ↳ Die ursprüngliche Fachprüfung von Preis, Charge, Weg und Rechten bleibt zusätzlich verbindlich.
+        },primary:true);  // ↳ Freigabe nur für diesen Auftrag.
+    }  // ↳ Ende der Einzelentscheidung.
     internal string ShopDealStock {get;private set;}="";  // ↳ Sichtbare Deckung der nächsten Abholung, ohne Buchung oder Reservierung.
     void ReviewShopDeal(bool contract){  // ↳ Preise, Kaufanfragen und Abholabende teilen sich den Rückweg in denselben Verkauf.
         var farm=V;int amount=App.Amount,stand=App.OfferId;var offerKey=askFor;string price=asking;  // ↳ Nur die Eingabe merken, kein Angebot übernehmen.
         var previous=detailReturn;int packs=purchaseCount;  // ↳ Auch der Rückweg zum Ernteplan und die Einkaufsmenge gehören zum geöffneten Handel.
         var selection=(chosen,grade,lotPage);  // ↳ Auch ein Beet ohne passende Charge ist eine bewusste Auswahl mit Güte −1.
-        if(contract){ShowOverview("deal");SelectAgreement(V.ContractFor(chosen)??V.Deal);DealByEvening=true;}  // ↳ Der Vertrag führt weiterhin zu den einzelnen Abholabenden.
+        if(contract){  // ↳ Beim Sprung zuerst die tatsächlich durch den Verkauf gefährdete Abholung wählen.
+            var loss=checkedTrade is {} current&&current.K==chosen?V.SaleLoss(current):null;  // ↳ Ohne Verkaufsangebot weiterhin den ersten Termin dieser Ware zeigen.
+            ShowOverview("deal");SelectAgreement(loss?.Contract??V.ContractFor(chosen)??V.Deal);DealByEvening=true;  // ↳ Den betroffenen Betrieb statt des zuerst fälligen Vertrags wählen.
+            focusDeadline=loss?.Day??0;  // ↳ Auch die fünfte oder eine spätere Zeile gezielt aufschlagen.
+        }  // ↳ Der Vertrag führt weiterhin zu den einzelnen Abholabenden.
         else{dealView=false;App.Open("village");}  // ↳ Die Anfrage oder der Preisvergleich darf nicht den zuletzt gelesenen Vertrag öffnen.
         detailReturn=(farm,"Zum Handel",()=>{  // ↳ Die allgemeine Menüsteuerung verwirft den Rückweg bei einem anderen Ziel.
             if(V!=farm)return;  // ↳ Eine alte Schaltfläche darf keinen Entwurf auf einen anderen Hof übertragen.

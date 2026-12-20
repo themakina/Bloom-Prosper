@@ -135,7 +135,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende der Gebotsaufschlüsselung.
     // A frozen store only recomputes paths when the offer or the farm changes.
     // Ship always validates again, including the buyer, amount and route.
-    void AcceptSale(Trade offer){  // ↳ Beide Ansichten verwenden dieselbe Freigabe und denselben Rückweg bei geänderter Ware.
+    void AcceptSale(Trade offer)=>OfferAfterCheck(offer,()=>ReleaseSale(offer));  // ↳ Freie Ware sofort, betroffene Vertragsware erst nach bewusster Entscheidung.
+    void ReleaseSale(Trade offer){  // ↳ Beide Ansichten verwenden dieselbe Freigabe und denselben Rückweg bei geänderter Ware.
         var result=V.Ship(offer,out bool changedLots);  // ↳ Der Kern prüft die ursprünglich gezeigte Entnahme und das aktuelle Gebot.
         if(App.Act(result)){  // ↳ Nur nach wirksamer Bestätigung zur Fahrt wechseln.
             App.Open("");View.Track(offer.Staff?V.Helper:V.Player);return;  // ↳ Der Verkäufer bleibt während der Fahrt im Blick.

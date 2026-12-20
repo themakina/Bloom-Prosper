@@ -31,6 +31,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     internal void DismissEdit(){GetViewport().GuiReleaseFocus();}  // ↳ Definiert die Aktion DismissEdit
 
     internal void OnMenuChanged(){  // ↳ Definiert die Aktion OnMenuChanged.
+        KeepCargo();  // ↳ Beim Verlassen und beim Laden nie eine alte Entnahmefreigabe mitnehmen.
         DropColdInput();  // ↳ Beim Verlassen der Kühltechnik laufen alte Eingaben auch über Menükürzel ins Leere.
         clippedLoad=null;  // ↳ Beim Schließen des Ladescheins endet die vorübergehende Mengenbegrenzung.
         CloseStandReview();  // ↳ Schließen und Hofwechsel verwerfen den Preisversuch samt Reiter.

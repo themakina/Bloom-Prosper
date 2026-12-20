@@ -669,6 +669,8 @@ static class DealTests  // ↳ Definiert die Klasse DealTests
             rows.Select(r=>r.Evening.ExpectedPickup).SequenceEqual([2,2,0,1])&&v.DealPriority().Risk?.Day==4,"Keine Mehrfachnutzung nach Laden");  // ↳ Fünf Stück werden höchstens einmal verbraucht.
         var surplus=Reload(v);Supply(surplus,k,4,1);  // ↳ Neun Stück stehen vier Lieferungen zu je zwei gegenüber.
         var offer=surplus.Offer(surplus.Market.Id,k,1,2)!;var risk=surplus.TradeDealRisk(offer);  // ↳ Zwei Stück aus dem Haus lassen die Mühle am letzten Termin zu kurz kommen.
+        Check(surplus.SaleLoss(offer) is {Contract.Buyer:"mill",Day:5,Additional:1,Missing:1,PreviousPickup:2,ExpectedPickup:1}&&  // ↳ Die volle Ladung verkleinert nur die letzte Teilabholung.
+            surplus.SaleLoss(surplus.Offer(surplus.Market.Id,k,1,1)!)==null,"Freigabe nur bei wirklichem Abholverlust");  // ↳ Eine geringere Ladung braucht keine Zusatzbestätigung.
         Check(offer.Units==2&&risk.Warning.Contains("Tag 5")&&risk.Reduced==1&&surplus.TradeDealRisk(surplus.Offer(surplus.Market.Id,k,1,1)!).Warning=="","Nur ein freies Stück neben den vier Zusagen");  // ↳ Der Markt darf die gleiche Ware nicht zweimal als frei bewerten.
         string Text(SupplyDeal d)=>System.Text.Json.JsonSerializer.Serialize(d,Data.Json);  // ↳ Bearbeitet nur den zweiten Preisbeleg im gespeicherten Hof.
         var image=ValleyStore.Encode(v);var later=Reload(v).Contracts.Last();string original=Text(later);  // ↳ Die Zusatzliste enthält die Mühle.

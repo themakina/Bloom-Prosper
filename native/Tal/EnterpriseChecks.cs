@@ -81,6 +81,8 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(V.F.Money==cash+reward&&V.DealStock(terms.K,terms.Grade)==terms.Units,"Markt lässt volle Hausmenge übrig");  // ↳ Die Verkaufsfahrt nimmt nur das tatsächlich bestellte Stück.
         LoadWorld(ValleyStore.Decode(saved));Open("village");yield return 0;Hit("Kaufanfragen");yield return 0;  // ↳ Wieder nur ein Stück, diesmal mit bewusster Entscheidung für den Markt.
         Must(Ui.RequestWarning==warning,"Vertragslücke nach Laden");Hit("Lieferung starten");yield return 0;  // ↳ Der sichtbare Hinweis sperrt den Verkauf nicht.
+        Must(!V.Selling&&Ui.PendingLoss?.Day==V.F.Day&&saved.SequenceEqual(ValleyStore.Encode(V)),"Anfrage erst nach sichtbarer Freigabe");  // ↳ Das erneute Lesen der Warnung allein gibt noch keine Ware ab.
+        Hit("Trotz Lücke verkaufen");yield return 0;  // ↳ Erst nach bewusster Entscheidung für die Kaufanfrage reservieren.
         Must(V.Selling&&V.F.Money==cash&&V.DealStock(terms.K,terms.Grade)==0,"Reserviert und noch nicht bezahlt");  // ↳ Eine Ware kann nicht zugleich am Haus abgeholt werden.
         LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;Drain();  // ↳ Auch über das Laden bleibt die konkrete Zusage erhalten.
         Must(V.F.Money==cash+reward&&V.Stock==0&&V.Finish().Ok&&V.Deal is {Done:0,Missed:1},"Nur am Markt geliefert");  // ↳ Der Hausbesuch scheitert an der vorher verkauften Ware.
@@ -111,6 +113,10 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(Ui.ShopDealStock==warning&&before.SequenceEqual(ValleyStore.Encode(V)),"Mengenvergleich ohne Auftrag, Zahlung oder Reservierung");  // ↳ Der Warnhinweis berührt die Hofdaten nicht.
         decimal cash=V.F.Money,price=V.Offer(V.Market.Id,terms.K,terms.Grade,2)!.Price;  // ↳ Hält den tatsächlichen Preis des Marktangebots fest.
         Hit("Zum Markt bringen");yield return 0;  // ↳ Gibt die größere Ladung trotz Hinweis bewusst frei.
+        Must(!V.Selling&&Ui.PendingLoss is {Day:5,Additional:1}&&before.SequenceEqual(ValleyStore.Encode(V)),"Ungebuchte Marktentscheidung");  // ↳ Der betroffene Folgeabend ist bereits vor dem Auftrag bekannt.
+        Ui.AuditPremium();Hit("Ware behalten");yield return 0;yield return 0;  // ↳ Ohne Abgabe zur selben Menge zurückkehren.
+        Must(Amount==2&&before.SequenceEqual(ValleyStore.Encode(V)),"Abbruch ohne Mengenverlust");  // ↳ Auch die Marktladung bleibt bis zur erneuten Bestätigung frei.
+        Hit("Zum Markt bringen");yield return 0;Hit("Trotz Lücke verkaufen");yield return 0;  // ↳ Die bewusste Abgabe erzeugt den eigentlichen Marktauftrag.
         Must(V.Selling&&V.F.Money==cash&&V.DealStock(terms.K,terms.Grade)==15,"Reservierung vor der Zahlung");  // ↳ Nur die zwei ausgewählten Stücke sind unterwegs.
         LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;Drain();  // ↳ Setzt den Marktweg nach Laden bis zur Übergabe fort.
         Must(V.F.Money==cash+price&&V.Stock==15&&V.RemainingDealWeeks()[1].Evening.Missing==1,"Ein Verkauf und ein fehlendes Stück am zweiten Abend");  // ↳ Vergleicht den Hinweis mit dem verbleibenden Vertrag.
@@ -132,7 +138,9 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Hit("Charge radish 1");yield return 0;Ui.Widget<HSlider>("quantity").Value=2;yield return 0;yield return 0;  // ↳ Wählt zwei tatsächlich benötigte Stücke.
         Must(Ui.ShopDealStock=="Vertrag Tag 5 · Lager −2"&&!Ui.HasAction("Verkaufsmenge kürzen")&&saved.SequenceEqual(ValleyStore.Encode(V)),"Nur die zwei zusätzlichen Fehlstücke anzeigen");  // ↳ Selbst ein Stück würde die Lücke vergrößern.
         var stand=V.S.Sites.Single(b=>b.Kind=="stand"&&b.Owner==0);decimal price=V.Offer(stand.Id,q.K,1,2)!.Price,cash=V.F.Money;  // ↳ Prüft den Hofstandspreis einschließlich Zuschlag.
-        Hit("Vor Ort verkaufen");yield return 0;Must(V.Selling&&V.F.Money==cash,"Hofverkauf erst bei Übergabe buchen");  // ↳ Der Hinweis sperrt die bestätigte Fahrt nicht.
+        Hit("Vor Ort verkaufen");yield return 0;  // ↳ Die anteilige Abholung gegen die schon bestehende Lücke zeigen.
+        Must(!V.Selling&&Ui.PendingLoss is {Day:5,Additional:2,Missing:3,ExpectedPickup:5},"Zwei zusätzliche Fehlstücke, fünf verbleibende Abholstücke");  // ↳ Die alte Fehlmenge wird nicht nochmals dem Verkauf angelastet.
+        Hit("Trotz Lücke verkaufen");yield return 0;Must(V.Selling&&V.F.Money==cash,"Hofverkauf erst bei Übergabe buchen");  // ↳ Der Hinweis sperrt die bestätigte Fahrt nicht.
         LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;Drain();  // ↳ Schließt genau diese Übergabe nach dem Laden ab.
         Must(V.F.Money==cash+price&&V.RemainingDealWeeks()[1].Evening is {Missing:3,ExpectedPickup:5},"Eine bestehende und zwei weitere fehlende Einheiten");  // ↳ Der zweite Abend darf fünf Stück erwarten.
         Must(V.Finish().Ok&&V.Deal is {Done:1,Missed:0}&&V.Finish().Ok&&V.Deal==null,"Beide Abende abgerechnet");  // ↳ Lässt zuerst die acht und dann die fünf Stück abholen.
@@ -163,7 +171,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(offer==V.Offer(V.Market.Id,q.K,1,7),"Gleicher Käufer, Preis und gleiche Ladung");  // ↳ Schließt die gewöhnliche Sperre bei einer geänderten Ladung aus.
         Hit("Zum Markt bringen");yield return 0;yield return 0;  // ↳ Versucht den inzwischen riskanten Verkauf über den bisherigen Knopf.
         Must(!V.Selling&&Ui.ShopDealStock=="Vertrag Tag 5 · Lager −1"&&again.SequenceEqual(ValleyStore.Encode(V)),"Neue Lücke vor Freigabe zeigen");  // ↳ Der erste Klick auf den alten Stand bucht nichts.
-        decimal cash=V.F.Money;Hit("Zum Markt bringen");yield return 0;Drain();  // ↳ Nach erneuter Prüfung bleibt die Entscheidung beim Spieler.
+        decimal cash=V.F.Money;Hit("Zum Markt bringen");yield return 0;Hit("Trotz Lücke verkaufen");yield return 0;Drain();  // ↳ Nach erneuter Prüfung bleibt die Entscheidung beim Spieler.
         Must(V.F.Money==cash+offer.Price&&V.DealStock(q.K,1)==15,"Bestätigte Ladung genau einmal bezahlt");  // ↳ Die beiden gesperrten Stücke bleiben außerhalb der Deckung.
         GD.Print("OK ANGEBOTSWECHSEL 3D · volle Karre ohne Käufer · alte Kürzung verworfen · neue Vertragslücke vor erneuter Marktfreigabe");  // ↳ Meldet nur den vollständig geprüften Bedienweg.
     }  // ↳ Ende der Prüfung am Verkaufsfenster.
@@ -188,6 +196,28 @@ public partial class Main  // ↳ Definiert die Klasse Main
         LoadWorld(original);yield return 0;  // ↳ Die vorhandene Probe setzt vor der tatsächlichen Aussaat fort.
         GD.Print("OK SAATFROST 3D · vier Abende vor der Aussaat, Frost und Güte B, Vergleich mit A, Laden, keine Buchung");  // ↳ Nur nach beiden vollständigen Folgen ausgeben.
     }  // ↳ Ende des Vergleichs im Saatplan.
+    IEnumerable<int> ReservedSaleChecks(){  // ↳ Zwei Abnehmer derselben Ware müssen vor Zusage des eigenen Gebots auseinandergehalten werden.
+        phase="Vorrang der Abholung";LoadWorld(Valley.Create(263));yield return 0;  // ↳ Derselbe erste Tag wie bei der gemeinsamen Kernprüfung.
+        V.F.Money=500;Must(V.Build("stand",new(0,5)).Ok,"Hofstand für Gebotsfreigabe");  // ↳ Der Stand macht den Verkauf an einzelne Haushalte zugänglich.
+        const string k="pumpkin";V.F.Bag[k][1]+=2;V.S.Lots.Add(new(V.F.Next++,k,1,2,1,Valley.ShelfLife(k)));  // ↳ Je ein haltbarer Kürbis für beide Abende.
+        Must(V.SignDeal(V.DealQuote(k,new(1,7){Start=1},quantity:1,buyer:"inn")).Ok,"Zusage an den Gasthof");  // ↳ Erste Abholung an Tag zwei.
+        Must(V.SignDeal(V.DealQuote(k,new(1,7){Start=2},quantity:1,buyer:"mill")).Ok,"Zusage an die Mühle");  // ↳ Jede Entnahme betrifft erst die zweite Abholung.
+        var before=ValleyStore.Encode(V);Open("shop");yield return 0;Hit("Charge pumpkin 1");yield return 0;  // ↳ Die echte Charge im Verkaufsfenster auswählen.
+        Ui.Widget<HSlider>("quantity").Value=1;yield return 0;yield return 0;  // ↳ Mit einem Stück bleibt der erste Abend vollständig gedeckt.
+        Must(Ui.ShopDealStock=="Vertrag Tag 3 · Lager −1","Verkaufswarnung für die Mühle");  // ↳ Die Fälligkeit des Gasthofs darf nicht als Risiko erscheinen.
+        Hit("Vorrat zum Vertrag");yield return 0;yield return 0;Must(Ui.DealRows.Single().Day==3,"Abholplan der Mühle");  // ↳ Tatsächliche Verpflichtung zur Kontrolle öffnen.
+        Hit("Zum Handel");yield return 0;yield return 0;Hit("Kundengebote");yield return 0;yield return 0;  // ↳ Über den vorgesehenen Rückweg zum Gebot für dieselbe Ladung.
+        var field=Ui.Widget<LineEdit>("bids.price");field.Text="0,01";field.EmitSignal(LineEdit.SignalName.TextChanged,field.Text);  // ↳ Eine günstige, centgenaue Zusage schaffen.
+        yield return 0;yield return 0;int buyer=V.CompareStand(OfferId,k,1,1,false,.01m).Deals.Keys.First();  // ↳ Wirklich interessierten Käufer bestimmen.
+        string bid="Zusage "+buyer;Hit(bid);yield return 0;yield return 0;  // ↳ Die erste Zusage öffnet nur die Gegenüberstellung.
+        Must(Ui.PendingLoss is {Day:3,Contract.Buyer:"mill",Additional:1}&&!V.Selling&&before.SequenceEqual(ValleyStore.Encode(V)),"Nur die Mühle verliert ihren Kürbis");  // ↳ Kein Reservieren während der Entscheidungsphase.
+        KeyPress(Key.Escape);yield return 0;yield return 0;Must(Amount==1&&Ui.HasAction(bid)&&Ui.PendingLoss==null,"Zurück zum selben Gebot");  // ↳ Die Tastatur verwirft nur die zusätzliche Freigabe.
+        Hit(bid);yield return 0;Hit("Trotz Lücke verkaufen");yield return 0;Must(V.Selling,"Ausdrückliche Zusage am Stand");  // ↳ Der einzelne Käufer darf jetzt die Einheit beanspruchen.
+        decimal cash=V.F.Money;LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;Drain();  // ↳ Auch nach dem Laden bleibt die Ladung gegenüber beiden Verträgen gebunden.
+        Must(V.F.Money==cash+.01m&&V.Stock==1&&V.Finish().Ok&&V.Finish().Ok&&V.Stock==0&&V.Deal?.Buyer=="mill","Ein Verkauf und die erste Abholung");  // ↳ Der Gasthof erhält das verbliebene Stück.
+        Must(V.Finish().Ok&&V.Deal==null&&V.F.Reports[^1].Log.Expense.GetValueOrDefault("Vertragsstrafe")>0,"Tatsächlicher Fehlabend der Mühle");  // ↳ Der vorher angezeigte Abend fällt ohne Ersatz wirklich aus.
+        GD.Print("OK ABHOLVORRANG 3D · Zwei Kürbisse, Gasthof und Mühle · Gebot abgebrochen und bestätigt · nach Laden nur Tag 3 verfehlt");  // ↳ Belegt den gemeinsamen Weg aus Handel und Vertragsprüfung.
+    }  // ↳ Ende der konkurrierenden Zusagen.
     IEnumerable<int> PickupBudgetChecks(){  // ↳ Der Finanzvergleich muss auch bei einem zweiten Vertrag auf die richtige Seite führen.
         phase="Abholbudget";int previous=Desk.Text;Desk.Text=120;LoadWorld(Valley.Create(263));yield return 0;  // ↳ Fünf tägliche Termine und ein weiterer Betrieb am letzten Abend der Woche.
         var first=V.DealQuote("pumpkin",new(5,1){Start=1},quantity:1,buyer:"inn");Must(V.SignDeal(first).Ok,"Abholungen an Tag zwei bis sechs");  // ↳ Die fünfte Pflicht steht auf der zweiten Seite.
@@ -1168,6 +1198,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         AddTomato();Open("village");yield return 0;  // ↳ Die letzte freie Lagereinheit ersetzt die Ernte.
         Must(Ui.DealRows.All(w=>w.NightRisk==0)&&Ui.DealHarvestNote.Contains("Einlagerung"),"Passende Ersatzware hebt die Warnung auf");  // ↳ Der tatsächliche Frost auf dem Beet löst keine pauschale Warnung aus.
         foreach(int frame in DealCycleChecks())yield return frame;  // ↳ Prüft zusätzlich die Wahl und die laufenden Termine nach dem Laden.
+        foreach(int frame in ReservedSaleChecks())yield return frame;  // ↳ Auch ein frei gewähltes Gebot muss den zweiten Abnehmer beachten.
         foreach(int frame in PickupBudgetChecks())yield return frame;  // ↳ Die alternative Vorschau für die kommenden sieben Tage mit der Vertragskarte abgleichen.
         foreach(int frame in StakeChecks())yield return frame;  // ↳ Freiwillige Bonus- und Strafwahl vor der Laufzeitprobe prüfen.
         foreach(int frame in LongSeriesChecks())yield return frame;  // ↳ Die größte Zahl an Abenden und den Rückweg zum Wochenplan prüfen.

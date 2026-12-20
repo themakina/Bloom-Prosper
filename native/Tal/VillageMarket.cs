@@ -411,7 +411,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 quoteStamp=null;App.Tell("Vorrat geändert. Prüfe die Kaufanfrage erneut.");return;  // ↳ Weder Ware noch Geld vor der erneuten Wahl festlegen.
             }  // ↳ Eine bekannte Lücke bleibt eine freie Entscheidung.
             quoteStamp=null;  // ↳ Auch nach abgewiesener Ladung das derzeitige Angebot einlesen.
-            if(App.Act(V.Ship(deal))){App.Open("");View.Track(seller);}  // ↳ Der Versand vergleicht zusätzlich die konkreten Chargen und den Preis.
+            OfferAfterCheck(deal,()=>{if(App.Act(V.Ship(deal))){App.Open("");View.Track(seller);}});  // ↳ Der Versand vergleicht zusätzlich die konkreten Chargen und den Preis.
         },  // ↳ Ende von anonyme Funktion
             blocked:(deal!=null)?null:"Prüfe verfügbare Menge, Güte, Frist und freie Fahrt für diesen Auftrag.",primary:true,control:"Lieferung starten");  // ↳ Übergibt (deal!=null)?null:"Prüfe verfügbare Menge,…
         bool rush=deal!=null&&fresh<=o.Until;  // ↳ Nur eine rechtzeitig verfügbare Ladung besitzt eine eigene Frischefrist.
