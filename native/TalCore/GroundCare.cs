@@ -5,7 +5,7 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
 public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 {  // ↳ Beginn von Valley
-    internal static bool GardenWork(string tool)=>tool is "mow" or "prune" or "nurse" or "uproot" or "dandelion";  // ↳ Pflege und Wildsalat belegen jeweils einen eigenen Arbeitsgang.
+    internal static bool GardenWork(string tool)=>tool is "mow" or "prune" or "nurse" or "uproot" or "dandelion"||WindfallWork(tool);  // ↳ Pflege, Wildsalat und Fallobst belegen jeweils einen eigenen Arbeitsgang.
 
     public bool DandelionAt(Cell c)=>c.Inside&&F.Season!=3&&F.Weather!="snow"&&  // ↳ Im Winter und bei Schneefall ist kein Wildsalat verfügbar.
         Wind.Noise(S.Seed,c.X,c.Z,120)<1f/32&&FloraAt(c) is {Height:>72,Flowers:>46,Shrubs:<10}&&  // ↳ Die feste Streuung für FL-120 verwendet dieselbe Blüten- und Nachwuchsgrenze wie die Wiese.
@@ -22,6 +22,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     public Result CanTend(string tool,Cell p)  // ↳ Definiert CanTend mit Rückgabetyp Result
     {  // ↳ Beginn von CanTend
         if(!p.Inside||Land(p)?.Owner!=0)return No("Auf dem eigenen Grundstück arbeiten.");  // ↳ Meldet die Ablehnung „Auf dem eigenen Grundstück arbeiten.“, falls !p.Inside||Land(p)?.Owner!=0
+        if(WindfallWork(tool))return WindfallReady(tool,p);  // ↳ Fallobst am eigenen Obstbaum auflesen oder am Haus sichten.
         if(tool=="dandelion"){  // ↳ Vor der Auswahl auch die Erreichbarkeit und laufende Arbeiten prüfen.
             if(Player.Jobs.Count!=0||Trip?.Actor==0)return No("Zuerst den laufenden Auftrag abschließen.");  // ↳ Keine zweite Pflückrunde auf Vorrat.
             var ready=WildSalad(p);  // ↳ Prüft den aktuellen Bestand und den Hunger ohne eine Änderung.
@@ -156,6 +157,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(j.Tool=="uproot")return b.Grows&&F.Find(j.Id) is {Crop.Length:>0} plant&&  // ↳ Liefert b.Grows&&F.Find(j.Id) is {Crop.Length:>0}…, falls j.Tool=="uproot"
             j==new TaskOrder("uproot",b.Door,b.Id,plant.Crop);  // ↳ Verknüpft die Teilausdrücke mit ==
         if(j!=new TaskOrder(j.Tool,b.Door,b.Id))return false;  // ↳ Liefert false, falls j!=new TaskOrder(j.Tool,b.Door,b.Id)
+        if(WindfallWork(j.Tool))return WindfallTarget(j,b);  // ↳ Auflesen am Obstbaum, Sichten am Haus.
         return j.Tool=="nurse"?b.Grows:j.Tool=="prune"&&b.Kind=="apple";  // ↳ Liefert je nach j.Tool=="nurse" entweder b.Grows oder j.Tool=="prune"&&…
     }  // ↳ Ende von ValidGardenWork
 
@@ -173,6 +175,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 
     Result FinishGardenWork(TaskOrder j)  // ↳ Definiert FinishGardenWork mit Rückgabetyp Result
     {  // ↳ Beginn von FinishGardenWork
+        if(WindfallWork(j.Tool))return FinishWindfall(j);  // ↳ Fallobst prüft und bucht selbst.
         if(j.Tool=="dandelion"){  // ↳ Bei Ankunft kann sich der Bestand seit der Vorschau geändert haben.
             var ready=WildSalad(j.Goal);if(!ready.Ok)return ready;  // ↳ Erst nach erneuter Prüfung wird die Pflanze genutzt.
             LandMemory().Flowers[j.Goal.Index]=9;  // ↳ Die Rosette treibt wie nach der Mahd neu aus. Gras und Nachbarpflanzen bleiben stehen.
