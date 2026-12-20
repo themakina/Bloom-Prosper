@@ -87,6 +87,7 @@ public static class VillageEventTests  // ↳ Bündelt die Proben zum Dorfkalend
         No(v.ScheduleEvent("markttag",10),"höchstens alle 6 Tage","Abstand zweier Markttage");Yes(v.ScheduleEvent("markttag",11));  // ↳ Sechs Tage Abstand genügen.
         Check(v.S.Events!.Planned.Select(p=>(p.Key,p.Start,p.Booked,p.By)).SequenceEqual([("markttag",5,1,"leitung"),("haendler",7,1,"leitung"),("markttag",11,1,"leitung")]),"drei Termine im Spielstand");  // ↳ Geordnet mit Herkunft.
         v=Reload(v);v.BeginObserving();  // ↳ Termine überstehen Speichern und Laden bytegenau.
+        var plain=Valley.NewFarm(7,"Probe",false);Yes(plain.LeadEvents(true));plain.BeginObserving();  // ↳ Dieselbe Welt ohne Termin als Vergleich für die Nachfrage.
         // Nachfrage für die Börse: je Termin und Tag, mit Restdauer. Der Kalender ändert keinen Preis.
         var quotes=v.F.Market.ToDictionary(x=>x.Key,x=>x.Value.Interest);  // ↳ Marktlage vor der Abfrage.
         var five=v.EventMarket(5);var seven=v.EventMarket(7);var eight=v.EventMarket(8);var fest=v.EventMarket(14);  // ↳ Markttag, Händler an zwei Tagen, Fest.
@@ -106,6 +107,14 @@ public static class VillageEventTests  // ↳ Bündelt die Proben zum Dorfkalend
         var today=Notes(v,"Dorfleben · Heute ist Markttag auf dem Dorfplatz von 8 bis 13 Uhr.");  // ↳ Meldung am Tag.
         Check(v.GuestDayTonight==115&&v.S.GuestDay is {Day:5,Percent:115,Cause:"Markttag"}&&today.Length==1&&today[0].Day==5&&v.StillCurrent(today[0])&&!v.StillCurrent(eve[0])&&  // ↳ Prüft „Markttag“
             v.EventToday?.Key=="markttag"&&v.Edition().Contains("Dorfleben · Heute Markttag auf dem Dorfplatz, 8 bis 13 Uhr"),"Markttag · "+v.GuestDayTonight);  // ↳ Gästetag und Zeile des Talboten.
+        // Nachfrage am Markttag: Nur die gefragten Waren und ihr Eingekochtes steigen um den Schub, im Band der Anfragen.
+        Until(plain,5);  // ↳ Vergleichshof am selben Morgen.
+        var lifted=five.Select(x=>x.Ware).ToHashSet();  // ↳ Gefragte Waren des Markttags.
+        static string Ware(string k)=>Valley.Content.Recipe(k)?Valley.Content.Goods[k].Input:k;  // ↳ Eingekochtes zählt über seine Zutat.
+        var moved=v.F.Market.Where(x=>x.Value.Interest!=plain.F.Market[x.Key].Interest).Select(x=>x.Key).ToArray();  // ↳ Waren mit anderer Nachfrage als ohne Termin.
+        Check(moved.All(k=>lifted.Contains(Ware(k)))&&lifted.All(w=>Math.Abs(v.F.Market[w].Interest-Math.Clamp(plain.F.Market[w].Interest*1.03,.82,1.18))<1e-12)&&  // ↳ Prüft „Nachfrage“
+            v.F.Market.Where(x=>lifted.Contains(Ware(x.Key))).All(x=>x.Value.Interest==v.F.Market[Ware(x.Key)].Interest&&x.Value.Interest is >=.82 and <=1.18),  // ↳ Eingekochtes folgt, alles im Band.
+            "Nachfrage am Markttag · "+string.Join(", ",lifted.Select(w=>$"{w} {plain.F.Market[w].Interest:0.000}→{v.F.Market[w].Interest:0.000}")));  // ↳ Nennt vorher und nachher.
         int square=Gathered(v,630,"Markttag auf dem Dorfplatz");  // ↳ Haushalte um halb elf auf dem Platz.
         Check(square>=3&&v.Buyers.Count(v.AtEvent)==square,$"Haushalte auf dem Markttag · {square} · "+string.Join(" | ",v.Buyers.Select(v.Whereabouts)));  // ↳ Die meisten Haushalte sind da, AtEvent zählt dieselben.
         Check(Gathered(v,830,"Markttag auf dem Dorfplatz")==0&&!v.Buyers.Any(v.AtEvent),"nach dem Markttag wieder im Alltag");  // ↳ Um 13:50 Uhr ist der Markt vorbei, auch mit persönlicher Verschiebung.

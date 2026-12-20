@@ -9,9 +9,10 @@ namespace Tal;  // ↳ Ordnet den Dorfkalender dem Tal zu.
 // Wann ein wählbares Ereignis stattfindet, entscheidet eine Spielleitung über EventCandidates und ScheduleEvent. Ohne
 // Spielleitung plant der Dorfrat jeden Morgen mit einer festen Regel vier Tage voraus. Ein Ereignis wirkt nur über
 // vorhandene Wege: Am Ereignistag hebt der Gästetag (BP-094.13) den Lohn der Haushalte von auswärts, die Haushalte
-// kommen zu festen Zeiten auf den Platz, Hofpost und Talbote kündigen es an, und EventMarket nennt der Börse die
-// gefragten Waren. Preise, Kurse und Bestände ändert der Dorfkalender nie selbst. Zufall stammt nur aus Mix mit der
-// Weltzahl und einem eigenen Kanal, deshalb sehen zwei gleiche Höfe denselben Kalender, und keine andere Ziehung
+// kommen zu festen Zeiten auf den Platz, Hofpost und Talbote kündigen es an, die gefragten Waren erhalten beim
+// Tageswechsel mehr Nachfrage (EventDawn), und EventMarket nennt der Börse denselben Schub. Preise, Börsenkurse und
+// Bestände setzt der Dorfkalender nie selbst. Zufall stammt nur aus Mix mit der Weltzahl und einem eigenen Kanal,
+// deshalb sehen zwei gleiche Höfe denselben Kalender, und keine andere Ziehung
 // verschiebt sich. Höfe aus Valley.Create (Proben, Balance-Messung) bleiben ohne Dorfleben.
 
 // Eine Ereignisart im Katalog. Open und Close sind Spielminuten, in denen die Haushalte kommen. Guests ist der Gästetag
@@ -224,6 +225,21 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um Dorfkalender und 
     // Nachfrage der Termine an einem Tag für die Börse (BP-066.11). Leer ohne Termin.
     public IReadOnlyList<EventPush> EventMarket(int day)=>EventOn(day) is {} e  // ↳ Liest nur, ändert nichts.
         ?e.Wares.Select(w=>new EventPush(w,e.Spec.Push,e.Start,e.End-day+1,e.Name)).ToList():[];  // ↳ Ein Schub je gefragter Ware, Restdauer einschließlich des Tages.
+
+    // Nachfrage am Termintag: Beim Tageswechsel vor jedem Termintag hebt der Kalender die Nachfrage jeder gefragten Ware
+    // um ihren Schub, im Band 0,82 bis 1,18, in dem Anfragen und Lieferverträge ihren Eröffnungskurs nachrechnen.
+    // Eingekochtes folgt seiner Zutat wie in der Nacht des Kerns. Läuft in DryDawn nach der Nachfrageregel des Kerns und
+    // vor Preisänderung und Anfragen des neuen Tages, also nie tagsüber. In den Folgetagen klingt der Schub mit der
+    // Nachfrageregel des Kerns ab. Eine Börse, die danach die Nachfrage aus eigenen Kursen neu setzt, nimmt EventMarket
+    // selbst auf, so wirkt der Schub genau einmal.
+    void EventDawn(){  // ↳ Aufruf aus DryDawn.
+        foreach(var push in EventMarket(F.Day)){  // ↳ Gefragte Waren des neuen Tages, ohne Termin keine.
+            if(!F.Market.TryGetValue(push.Ware,out var quote))continue;  // ↳ Nur Waren, die der Markt führt.
+            quote.Interest=Math.Clamp(quote.Interest*(1+push.Permille/1000d),.82,1.18);  // ↳ Schub in Promille, im Band der Anfragen.
+            foreach(var (key,good) in Content.Goods)  // ↳ Eingekochtes aus dieser Ware.
+                if(good.Input==push.Ware&&Content.Recipe(key)&&F.Market.TryGetValue(key,out var jar))jar.Interest=quote.Interest;  // ↳ Folgt der Zutat.
+        }  // ↳ Ende von Schleife über EventMarket
+    }  // ↳ Ende von EventDawn
 
     // Morgen eines neuen Tages: räumt alte Termine ab, lässt ohne Spielleitung den Dorfrat planen und setzt am
     // Ereignistag den Gästetag. Läuft nach der Lohnnacht der Haushalte, die den Gästetag des Vortags verbraucht.
