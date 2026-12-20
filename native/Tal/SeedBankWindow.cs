@@ -37,6 +37,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende von OpenSeedBank
     internal (string Crop,int Line,int Tab,int Mother,int Father) SeedBankView=>(bankCrop,bankLine,bankTab,bankMother,bankFather);  // ↳ SeedBankView liefert (bankCrop,bankLine,bankTab,bankMother…
     // The weather stress line of the care block as drawn, and whether it fits its place without being cut.
+    internal string SeedCondition {get;private set;}="";  // ↳ Sichtbaren Keimkrafthinweis der ausgewählten Linie für die Bedienprobe festhalten.
     internal string SeedBankNote=>bankNote;  // ↳ SeedBankNote liefert bankNote
     internal bool SeedBankNoteFits=>Body.GetStringSize(bankNote,fontSize:13).X<=378;  // ↳ SeedBankNoteFits liefert Body.GetStringSize(bankNote,fontSize:13)…
     // Effects of trait levels that would not fit the column of the traits page at full size, with their width.
@@ -187,12 +188,13 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(line.Trade){  // ↳ Führt den Zweig aus, wenn line.Trade
             T($"Vorrat   {Portions(V.TradeStock(bankCrop))}   ·   {free} frei   ·   Saatgüte {Valley.Content.Quality[V.SeedGrade(bankCrop)]}",645,680,378,15,Ink);  // ↳ Ruft T auf
             T("Zugekauft im Fachmarkt oder als Geschenk im Handel.",645,702,378,14,Fade);  // ↳ Zeichnet den Text „Zugekauft im Fachmarkt oder als Geschenk im Handel.“
-            T("Jede eigene Saatgewinnung beginnt eine neue Linie.",645,722,378,14,Fade);  // ↳ Zeichnet den Text „Jede eigene Saatgewinnung beginnt eine neue Linie.“
+            SeedCondition="Jede eigene Saatgewinnung beginnt eine neue Linie.";  // ↳ Handelssaat trägt keine Lagerzeit einer eigenen Linie.
         }else{  // ↳ Ende von Bedingung line.Trade
             T($"Vorrat   {Portions(line.Seeds)}   ·   {free} frei   ·   Saatgüte {Valley.Content.Quality[line.SeedGrade]}",645,680,378,15,Ink);  // ↳ Ruft T auf
             T(Tally(line,true),645,702,378,14,Fade);  // ↳ Ruft T auf
-            T("Die Saatgüte folgt der Pflege der Mutterpflanze.",645,722,378,14,Fade);  // ↳ Zeichnet den Text „Die Saatgüte folgt der Pflege der Mutterpflanze.“
+            SeedCondition=line.Seeds==0?"Keine Portion auf Lager":$"Ø {line.StoredSeasons} Saisons · Keimkraft {line.Wear switch{0=>"voll",1=>"reduziert",_=>"schwach"}} · Saat {Valley.Content.Quality[line.SowingGrade]}";  // ↳ Vorratsalter und wirksame Güte vor dem Wählen nennen.
         }  // ↳ Ende von Alternativzweig
+        T(SeedCondition,645,722,378,14,Fade);  // ↳ Die ursprüngliche Güte bleibt zwei Zeilen darüber sichtbar.
         T("PFLEGE, ANBAU, ERNTEGÜTE   ·   NICHT VERERBT",1049,656,378,14,Green);  // ↳ Zeichnet den Text „PFLEGE, ANBAU, ERNTEGÜTE  ·  NICHT VERERBT“
         var beds=V.BedsOf(bankCrop,bankLine).OrderBy(t=>t.Id).ToList();  // ↳ Initialisiert beds mit eine Liste aus V.BedsOf(bankCrop,bankLine).OrderBy(t=>t…
         if(beds.Count==0){  // ↳ Führt den Zweig aus, wenn beds.Count==0

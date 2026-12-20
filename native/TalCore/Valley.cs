@@ -28,6 +28,8 @@ public sealed record Spec(string Name,int Width,int Depth,decimal Price,string B
         ["coop"]=new("Hühnerstall",6,5,96,"Ein Stall mit Auslauf für sechs Tiere. Hühner kaufst du separat."),  // ↳ Setzt ["coop"] auf eine neue Instanz mit ("Hühnerstall",6,5,96,"Ein Stall mit…
         ["kitchen"]=new("Einkochküche",5,4,124,"Früchte, Gemüse und Fisch haltbar machen. Ein Herd mit drei Plätzen."),  // ↳ Setzt ["kitchen"] auf eine neue Instanz mit ("Einkochküche",5,4,124,"Früchte, Gemüse…
         ["terrace"]=new("Gartenterrasse",4,3,48,"Pflaster, Sitzgruppe, Schirm und Staudenbeet als Einheit. Der Platz bleibt für Möbel reserviert. Frei drehbar und versetzbar."),  // ↳ Setzt ["terrace"] auf eine neue Instanz mit ("Gartenterrasse",4,3,48,"Pflaster,…
+        ["bistro"]=new("Gartentisch",1,1,0,"Dein Terrassentisch mit Platz für einen Strauß."),  // ↳ Der Tisch besitzt einen eigenen Zugang.
+        ["planter"]=new("Pflanzkübel",1,1,0,"Ein bepflanzter Kübel deiner Terrasse."),  // ↳ Die Bepflanzung gehört zum Stück.
         ["chair"]=new("Gartenstuhl",1,1,0,"Gehört zur Terrasse. Stelle ihn einzeln in den Garten oder wieder an den Tisch."),  // ↳ Kein eigener Kauf und kein zusätzlicher Verkaufswert.
         ["parasol"]=new("Sonnenschirm",1,1,0,"Gehört zur Terrasse. Stelle den Fuß frei auf oder bringe den Schirm an den Tisch zurück."),  // ↳ Kein eigener Kauf und keine zusätzliche Anlage.
         ["glass"]=new("Gewächshaus",5,4,138,"Ein Tag Vorsprung. Unter Glas ist auch bei Regen Bewässerung nötig.")  // ↳ Setzt ["glass"] auf eine neue Instanz mit ("Gewächshaus",5,4,138,"Ein Tag Vorsprung.…
@@ -60,7 +62,7 @@ public sealed partial record Site(int Id,string Kind,Cell At,int Dir,int Owner) 
     public double Z=>Form?.Centre.Y??At.Z+(Pivot?.Z/100d??(Angled?.5:D*.5));  // ↳ Ermittelt Z für die aktuelle Auswahl.
     public bool Solid=>Kind is not ("path" or "bed");  // ↳ Solid liefert Kind is not ("path" or "bed")
     public bool Grows=>Kind is "bed" or "glass";  // ↳ Grows liefert Kind is "bed" or "glass"
-    public bool Entrance=>Kind is not ("path" or "fence" or "lamp" or "wood" or "border" or "lantern" or "parasol");  // ↳ Der Schirmfuß braucht keinen Eingang und ist kein Sitzplatz.
+    public bool Entrance=>Kind is not ("path" or "fence" or "lamp" or "wood" or "border" or "lantern" or "parasol" or "planter");  // ↳ Der Schirmfuß braucht keinen Eingang und ist kein Sitzplatz.
     public Cell Door=>!Solid?At:Angled?Shape.Approach(Kind=="pond"?0:-Extension*Spec.Width*.5):Extension==0||Kind=="pond"?Dir switch {  // ↳ Door liefert je nach !Solid entweder At oder Angled?Shape…
         0=>At.Offset(W/2,D),1=>At.Offset(-1,D/2),2=>At.Offset(W/2,-1),_=>At.Offset(W,D/2)}:Dir switch {  // ↳ Für 0 gilt At.Offset(W/2,D)
         0=>At.Offset(Spec.Width/2,D),1=>At.Offset(-1,Spec.Width/2),2=>At.Offset(W-Spec.Width/2-1,-1),_=>At.Offset(W,D-Spec.Width/2-1)};  // ↳ Für 0 gilt At.Offset(Spec.Width/2,D)
@@ -94,6 +96,7 @@ public sealed class State  // ↳ Definiert die Klasse State
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public Logistics? Flow;  // ↳ Legt Flow vom Typ Logistics? an
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public Financing? Finance;  // ↳ Legt Finance vom Typ Financing? an
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public Upkeep? Upkeep;  // ↳ Legt Upkeep vom Typ Upkeep? an
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<SupplyDeal>? FurtherDeals;  // ↳ Erst bei einer weiteren Zusage werden zusätzliche Verträge mit eigenem Preisbeleg gespeichert.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public SupplyDeal? Deal;  // ↳ Legt Deal vom Typ SupplyDeal? an
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public CropCover? Cover;  // ↳ Legt Cover vom Typ CropCover? an
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public HouseholdBook? Budgets;  // ↳ Legt Budgets vom Typ HouseholdBook? an
@@ -107,6 +110,7 @@ public sealed class State  // ↳ Definiert die Klasse State
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public HouseFinish? Finish;  // ↳ Eigene Lasuren bleiben getrennt von den unveränderlichen Baukörpern des Starthofs.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public ParasolStyle? ParasolTemplate;  // ↳ Ein gemeinsamer Schirmentwurf für diesen Hof, unabhängig von vorhandenen Terrassen.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public RuleBook? Rules;  // ↳ Legt Rules vom Typ RuleBook? an
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<Takeover>? Takeovers;  // ↳ Bestätigte Hofübergaben (BP-072.04). Höfe ohne Übergabe speichern das Feld nicht.
     public int Version=2;  // ↳ Initialisiert Version mit 2
     public uint Seed;  // ↳ Legt Seed vom Typ uint an
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public bool SeedWeather;  // ↳ Ohne Kennzeichen behalten ältere Höfe ihre bisherige Wetterfolge.
@@ -143,6 +147,7 @@ public sealed class State  // ↳ Definiert die Klasse State
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public FrostLedger? Frost;  // ↳ Legt Frost vom Typ FrostLedger? an
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public HeatLedger? Heat;  // ↳ Legt Heat vom Typ HeatLedger? an
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public DownpourLedger? Downpour;  // ↳ Legt Downpour vom Typ DownpourLedger? an
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public WeatherStation? Station;  // ↳ Eigene Wetterstation mit Rückschau, fehlt bei Höfen ohne Station (BP-103.17).
 }  // ↳ Ende von State
 public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 {  // ↳ Beginn von Valley
@@ -247,7 +252,9 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     {  // ↳ Beginn von Valley
         S = s;  // ↳ Setzt S auf s
         foreach(var site in s.Sites)if(site.Form!=null&&s.Farm.Find(site.Id) is {} bed)bed.SquareMetres=site.Area;  // ↳ Verarbeitet jedes site aus s.Sites
+        s.Water.BedGround=id=>s.Sites.Find(b=>b.Id==id) is {} site?ClimateGrid.GroundAt(s.Seed,CentreOf(site)):null;  // ↳ Die Pufferung nutzt nach Laden und Teilung den aktuellen Beetmittelpunkt.
         Game = new(s.Farm, s.Seed, Content) { RainStoredInSoil = true, RaisedBed = t=>By(t.Id)?.Raised==true,  // ↳ Setzt Game auf eine neue Instanz mit (s.Farm, s.Seed, Content)
+            SoilNight = CloseLayers,  // ↳ Die Bodenbilanz folgt der echten Nacht statt einer Vorschau.
             Deliveries = this, Conditions = Response, Scarcity = Scarcity, Daybreak = DryDawn,  // ↳ Regionale Wirkungsketten bleiben an denselben Tageswechsel gebunden.
             WeatherDraw = s.SeedWeather ? ForecastRoll : null };  // ↳ Beim Laden nur die gespeicherte Regel verbinden und die angekündigte Witterung übernehmen.
         Hall=new(Market.Dir,s.MarketShift??0);  // ↳ Rekonstruiert den Fachmarkt vor dem Wegenetz, bei alten Höfen in der ursprünglichen Mittellage.
@@ -416,6 +423,9 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(HoldsVase(id))return No(VaseInUse);
         if(Busy)return No("Schließe die laufenden Arbeiten ab.");  // ↳ Meldet die Ablehnung „Schließe die laufenden Arbeiten ab.“, falls Busy
         var b=By(id);if(b==null||b.Owner!=0||b.Kind is "hut" or "well")return No("Das Objekt kann nicht abgebaut werden.");  // ↳ Initialisiert b mit By(id)
+        if(b.Kind is "bistro" or "planter")return No("Stelle das Stück über seine Karte zurück auf die Terrasse.");  // ↳ Ein freier Standort ist keine eigene Anschaffung.
+        if(b.Chairs is {Stored:>0})return No("Stelle die eingelagerten Stücke über die Hofsuche wieder auf.");  // ↳ Beim Rückbau darf kein Möbelstück im Lager verloren gehen.
+        if(b.Chairs is {} set&&(set.GardenTable!=null||set.GardenGrass!=null||set.GardenLilac!=null||set.GardenWhite!=null))return No("Stelle erst den Tisch und die Kübel zurück auf die Terrasse.");  // ↳ Keine verwaisten Stücke beim Abbau.
         if(b.Kind=="chair")return No("Stelle den Stuhl über seine Karte zurück an den Tisch.");  // ↳ Der Stellplatz ist kein selbständig gekauftes Möbel.
         if(b.Kind=="parasol")return No("Stelle den Schirm über seine Karte zurück an den Tisch.");  // ↳ Den Fuß niemals losgelöst vom ursprünglichen Kauf abbauen.
         if(b.Chairs?.GardenParasol!=null)return No("Stelle zuerst den Schirm an den Tisch zurück.");  // ↳ Den Tisch als Bezug für die auswärtige Einrichtung erhalten.

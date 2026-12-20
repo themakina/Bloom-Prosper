@@ -3,7 +3,7 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
 public partial class Hud  // ↳ Definiert die Klasse Hud
 {  // ↳ Beginn von Hud
-    enum FinanceView { Plan, Rules, Sell, Cover, Cash }  // ↳ Der Kassenstand ist eine eigene lesende Ansicht.
+    enum FinanceView { Plan, Rules, Sell, Cover, Cash, Takeover }  // ↳ Der Kassenstand ist eine eigene lesende Ansicht, die Hofübergabe seine Unterseite.
     FinanceView financeView,cashOrigin;  // ↳ Merkt den Reiter, dessen Vorschau beim Blick auf den Kassenstand erhalten bleibt.
     bool showClaims;  // ↳ Trennt die Belege von Abschluss und Kündigung der Police.
     decimal creditAmount=15;  // ↳ Initialisiert creditAmount mit 15
@@ -42,7 +42,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Modal(516,10,980,800,$"{S.Village}     /     Tag {F.Day}     /     Pause","Hofkasse");  // ↳ Hält unter der Kasse Platz für Meldungen und die Hilfe frei.
         ReturnButton(1134,18);  // ↳ Behält den Rückweg zur aufrufenden Detailseite oberhalb der Beträge.
         void Tab(int x,int width,string name,FinanceView section)=>  // ↳ Gibt längeren Beschriftungen mehr Raum.
-            TabButton(x,125,width,43,name,()=>FinanceTab(section),section==financeView,size:16);  // ↳ Verwendet die gemeinsame Reitersteuerung.
+            TabButton(x,125,width,43,name,()=>FinanceTab(section),section==financeView||section==FinanceView.Cash&&financeView==FinanceView.Takeover,size:16);  // ↳ Die Hofübergabe liegt unter dem Kassenstand.
         Tab(546,146,"Kassenstand",FinanceView.Cash);  // ↳ Stellt Kreditstand und Nachtkosten nebeneinander.
         Tab(698,126,"Ratenplan",FinanceView.Plan);  // ↳ Zeigt das Angebot oder den laufenden Vertrag.
         Tab(830,163,"Bauteilverkauf",FinanceView.Sell);  // ↳ Öffnet die Restwertangebote.
@@ -68,6 +68,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             case FinanceView.Plan:RatePreview(bank);break;  // ↳ Öffnet den Ratenplan.
             case FinanceView.Sell:PartsOffers();break;  // ↳ Öffnet den Bauteilverkauf.
             case FinanceView.Cover:CoverPage();break;  // ↳ Öffnet die Versicherungsseiten.
+            case FinanceView.Takeover:TakeoverPage();break;  // ↳ Gegenüberstellung und Bestätigung der Hofübergabe (BP-072.04).
         }  // ↳ Ende der Seitenwahl
         EndBlock();  // ↳ Überträgt die Trefferflächen einschließlich Betrag und Schaltern an den rechten Rand.
         BeginBlock(CentreOffset);  // ↳ Meldungen und Hilfe bleiben zentriert.
@@ -96,6 +97,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             "Ohne weitere Käufe und Einnahmen. Kühlung und Versicherung werden zuerst abgerechnet.",546,635,910,shortfall?Rust:Fade,18,24);  // ↳ Erläutert die Grenzen der Schätzung.
         Button(546,714,212,48,"Vorräte",()=>App.Open("supply"));  // ↳ Öffnet den verfügbaren Bestand.
         Button(774,714,212,48,"Kühlkosten",()=>OpenReview(2));  // ↳ Führt zur Nachtplanung im Hofbuch.
+        Button(1002,714,212,48,"Hofübergabe",OpenTakeover,advice:"Stellt Leitung, Eigentum, Kasse und Verpflichtungen vor einer Übergabe gegenüber. Noch keine Änderung.");  // ↳ Führt zur Übergabe der Hofleitung.
     }  // ↳ Ende von CashPosition
 
     internal (string Rate,string Result) RepaymentExample(Financing bank){  // ↳ Erklärt die erste Rate und die Folgen der gewählten Regeln ohne einen Vertrag anzulegen.
@@ -174,7 +176,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             if(contract!=null)CancelButton(929,720,171,51,"Abbrechen",()=>contract=null);  // ↳ Ruft CancelButton auf, falls contract!=null
             return;  // ↳ Beendet den Aufruf
         }  // ↳ Ende von Bedingung loan==null
-        T(loan.Crisis==0?"Dein laufender Kredit":"Sanierung läuft",546,207,805,26,Ink,false,true);  // ↳ Ruft T auf
+        var stage=V.Restructuring();  // ↳ In der letzten Woche ist eine gezielte Umstellung möglich.
+        T(stage!=null?"Restrukturierung":loan.Crisis==0?"Dein laufender Kredit":"Sanierung läuft",546,207,805,26,Ink,false,true);  // ↳ Ruft T auf
         var actions=new[]{CreditAction.Instalment,CreditAction.Settle,CreditAction.Defer,CreditAction.Extend};  // ↳ Initialisiert actions mit new[]{CreditAction.Instalment,CreditAction…
         string[] labels=["Rate prüfen","Ablösen","Stunden","Strecken"];  // ↳ Initialisiert labels mit ["Rate prüfen","Ablösen","Stunden"…
         for(int i=0;i<actions.Length;i++){  // ↳ Wiederholt den Schritt, solange i<actions.Length
@@ -185,6 +188,11 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(preview is {Crisis:0})ScheduleRows(preview);  // ↳ Ruft ScheduleRows mit preview auf, falls preview is {Crisis:0}
         else if(preview!=null)Hint($"Noch {Euro.Show(preview.Balance)} offen. Zinsen gestoppt. Über 8,00 € wird jeden Abend die Hälfte abgeschöpft. Eine vollständige Ablösung ist freiwillig.",546,377,846,Ink,20,29);  // ↳ Sonst gilt die Bedingung preview!=null
         else T("Nach Bestätigung endet dieser Vertrag.",546,413,811,23,Green);  // ↳ Führt den Alternativzweig aus
+        if(stage!=null&&contract==null){  // ↳ Während einer Ablösevorschau gelten nur deren eigene Bedingungen.
+            T($"Letzter Abend ohne Rate · Tag {stage.Deadline}",546,486,843,20,Ink,false,true);  // ↳ Der Termin gehört zur gewählten Betriebsregel.
+            T(stage.Payment>0?$"Heute bei gleicher Kasse · {Euro.Show(stage.Payment)} Rate":$"Für die kleinste Rate fehlen {Euro.Show(stage.Shortfall)} in der Kasse.",546,523,842,18,stage.Payment>0?Green:Rust);  // ↳ Nur der aktuell gedeckte Betrag ist erreichbar.
+            Button(546,550,370,47,"Bauteilverkauf prüfen",()=>FinanceSection(FinanceView.Sell),size:17,control:"Restrukturierung prüfen",advice:"Angebote und Abendrate vergleichen. Erst der bestätigte Verkauf baut ein Objekt ab.");  // ↳ Kein automatischer Verkauf.
+        }
         if(contract is not {Ok:true} plan){  // ↳ Führt den Zweig aus, wenn contract is not {Ok:true} plan
             Hint(contract?.Reason??V.CreditWarning(true)??"Die Raten werden am Fälligkeitstag automatisch abgebucht. Wähle eine Option für die Vorschau.",546,685,864,contract==null?Green:Rust,18,25);return;  // ↳ Ruft Hint auf
         }  // ↳ Ende von Bedingung contract is not {Ok:true} plan
@@ -266,6 +274,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         }  // ↳ Ende von Schleife über available.Skip(5*partsPage)…
         if(chosenOffer is not {} choice)return;  // ↳ Beendet den Aufruf, falls chosenOffer is not {} choice
         T($"{choice.Asset!.Spec.Name}  № {choice.Site} entfernen    ·    Kasse danach {Euro.Show(choice.Cash+choice.Price)}",546,663,862,20,Rust);  // ↳ Ruft T auf
+        if(V.Restructuring(choice) is {} after){  // ↳ Auch bei der Rücknahme die Abendwirkung des wirklichen Gebots prüfen.
+            string effect=after.Shortfall>0?$"Weiter fehlen {Euro.Show(after.Shortfall)}":after.NewDeadline is int due?$"Nächste Frist · Tag {due}":"Kredit getilgt";  // ↳ Eine zu geringe Zahlung darf keine Rettung versprechen.
+            T($"Bei gleicher Kasse heute Abend · Rate {Euro.Show(after.Payment)} · {effect}",546,691,865,16,after.Shortfall>0?Rust:Green);  // ↳ Zahlungsziel unter der ausdrücklichen Annahme konstanter Kasse.
+        }
         Button(546,709,328,52,"Abbauen und verkaufen",()=>{  // ↳ Bietet „Abbauen und verkaufen“ als Aktion an
             if(App.Act(V.SellParts(choice),true))FinanceSection(FinanceView.Sell);  // ↳ Ruft FinanceSection mit FinanceView.Sell auf, falls App.Act(V.SellParts(choice),true)
             else chosenOffer=null;  // ↳ Führt den Alternativzweig aus

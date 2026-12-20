@@ -28,7 +28,83 @@ public partial class WorldView  // ↳ Definiert die Klasse WorldView
 
 public partial class Main  // ↳ Definiert die Klasse Main
 {  // ↳ Beginn von Main
+    IEnumerable<int> LeafViewChecks(){  // ↳ Eine geschädigte Pflanze unter wechselnden Sichtbedingungen prüfen.
+        var file=ValleyStore.Encode(V);var low=new VisualSettings();low.Preset(0);  // ↳ Niedrige Grafik verwenden, ohne die Einstellung des Spielers zu speichern.
+        foreach(var (hour,weather) in new[]{(12,"sun"),(12,"rain"),(19,"sun")}){  // ↳ Tageslicht, Regen und Abendlicht am jeweils identischen Ausgangshof.
+            var sample=ValleyStore.Decode(file);sample.F.Minutes=60*hour;sample.F.Weather=weather;  // ↳ Nur den Betrachtungszeitpunkt und das Wetter der jeweiligen Kopie setzen.
+            LoadWorld(sample);yield return 0;  // ↳ Alle Pflanzensignale der geladenen Kultur neu aufbauen.
+            var t=V.F.Tiles.Single();var site=V.By(t.Id)!;  // ↳ Derselbe Tomatenbestand wie in der Ausfallprobe.
+            int n=Bloom.Planting.For(t).Plants;var signs=V.Signs(t);  // ↳ Feuchte aus den tatsächlich gewählten Wetterbedingungen beurteilen.
+            int alive=Enumerable.Range(0,n).Single(k=>!V.Specimen(t,k).Dead);  // ↳ Den geschädigten letzten Trieb von den abgestorbenen unterscheiden.
+            Must(V.Specimen(t,alive).Necrosis>=90&&V.History(t)!.Scar>0,"Keine bleibenden Schäden am Prüffeld");  // ↳ Eine gesunde Neupflanzung würde die Probe verfälschen.
+            var before=ValleyStore.Encode(V);int units=V.Game.HarvestUnits(t),grade=V.Game.Grade(t);  // ↳ Für jede Wetterlage eigene unveränderte Bezugswerte.
+            World.ApplyVisuals(low);  // ↳ Die sparsame Weltansicht mit den echten Pflanzenmodellen aufrufen.
+            foreach(float distance in new[]{5f,16f,31f}){  // ↳ Nahsicht, mittlere Entfernung und Hofübersicht.
+                var point=World.OnGround(WorldView.Locate(site));World.Focus(point,distance);World.Pitch=.8f;World.Camera(V,0,true);  // ↳ Die Kamera auf dasselbe Beet richten.
+                Ui.InspectorSigns=default;Inspect(site.Id,false);World.Display(V,.1f,false);yield return 0;  // ↳ Tatsächlich gezeichnetes Zeichen und Geweberaster neu ermitteln.
+                Must(World.Eye.IsPositionInFrustum(point)&&Ui.InspectorSigns==(site.Id,signs),"Standort oder Zeichen · "+weather+" "+distance);  // ↳ Die Inspektorform folgt der fachlichen Diagnose.
+                Must(Enumerable.Range(0,n).All(k=>World.SignalAt(site,k)==V.Specimen(t,k)),"Gewebeschaden oder Abbau im 3D-Raster");  // ↳ Dieselben Belastungen bis zur letzten Einzelpflanze prüfen.
+                Must(units==V.Game.HarvestUnits(t)&&grade==V.Game.Grade(t)&&before.SequenceEqual(ValleyStore.Encode(V)),"Zoom änderte Hof oder Ernte");  // ↳ Keine Nebenwirkung von Darstellung oder Inspektion zulassen.
+            }  // ↳ Ende der drei Kameraabstände.
+            World.ApplyVisuals(Graphics);  // ↳ Gewählte Grafik vor dem nächsten Weltaufbau wiederherstellen.
+        }  // ↳ Ende des Vergleichs der Sichtbedingungen.
+        LoadWorld(ValleyStore.Decode(file));yield return 0;  // ↳ Die eigentliche Bedienprobe erhält den unveränderten Stand zurück.
+        GD.Print("OK BLATTZEICHEN · dieselbe geschädigte Tomate, niedrige Grafik, drei Zoomstufen bei Sonne, Regen und Abendlicht, Inspektor und Geweberaster ohne Hofänderung");  // ↳ Der technische Vergleich ersetzt keine Sichtprüfung durch Spieler.
+    }  // ↳ Ende der Vergleichsprobe.
+
+    IEnumerable<int> LossChecks(){  // ↳ Den Gefahrenhinweis an einer echten, ausgetrockneten Tomate bedienen.
+        LoadWorld(Valley.Create(263));yield return 0;  // ↳ Derselbe Hof wie im Kernvergleich.
+        var at=new Cell(0,0);Must(V.Order("hoe",at).Ok,"Tomatenbeet");Drain();  // ↳ Ein normales Beet anlegen.
+        if(V.F.Seeds["tomato"]==0)Must(V.Buy("tomato").Ok,"Tomatensaat");  // ↳ Nur bei leerem Anfangsvorrat kaufen.
+        Must(V.Order("sow",at,"tomato").Ok,"Tomate säen");Drain();  // ↳ Der Schutz gilt zunächst automatisch.
+        V.F.Options.Weeds=false;V.SetNature(HabitatSettings.Relaxed with{Damage=3});  // ↳ Ohne weitere Umweltregeln den schweren Schaden isolieren.
+        var bed=V.F.Tiles.Single();  // ↳ Nur dieser Bestand ist betroffen.
+        for(int i=0;i<14;i++){V.F.Weather="sun";bed.Soil.Moisture=0;Must(V.Finish().Ok,"Trockener Tag");}  // ↳ Dieselbe lange Dürre wie im Kernversuch.
+        foreach(int frame in LeafViewChecks())yield return frame;  // ↳ Vor der Freigabe die unveränderte Wirkung der Darstellungswechsel prüfen.
+        bed=V.F.Tiles.Single();  // ↳ Nach der Rückkehr gilt die Referenz des neu geladenen Beets.
+        Ui.OpenNature(at);yield return 0;Hit("Natur Bestand");yield return 0;  // ↳ Direkt die Einzelpflanzen öffnen.
+        var before=ValleyStore.Encode(V);  // ↳ Auch eine abgebrochene Nachfrage darf nichts buchen.
+        Hit("Totalausfall prüfen");yield return 0;Ui.AuditPremium();  // ↳ Getrennte Abbruch- und Freigabeflächen kontrollieren.
+        Hit("Schutz behalten");yield return 0;Must(before.SequenceEqual(ValleyStore.Encode(V)),"Nachfrage änderte den Hof");  // ↳ Abbruch ohne gespeicherte Auswahl.
+        Hit("Totalausfall prüfen");yield return 0;Hit("Ausfall zulassen");yield return 0;  // ↳ Nur der ausdrückliche zweite Klick gilt.
+        Must(Ui.HasAction("Ausfall widerrufen")&&V.History(bed)!.LossDay==V.F.Day&&bed.Crop=="tomato","Freigabe statt Sofortverlust");  // ↳ Vor dem Abend bleibt die Kultur bestehen.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Das Zeitfenster ist nach Laden dasselbe.
+        Ui.OpenNature(at);yield return 0;Hit("Natur Bestand");yield return 0;  // ↳ Den geladenen Bestand wieder ansehen.
+        Hit("Ausfall widerrufen");yield return 0;  // ↳ Freigabe bei noch lebender Pflanze zurücknehmen.
+        Must(V.History(V.F.Tiles.Single())!.LossDay==0&&Ui.HasAction("Totalausfall prüfen"),"Schutz nicht wiederhergestellt");  // ↳ Die Freigabe ist erneut zweistufig erforderlich.
+        Must(V.SignDeal(V.DealQuote("radish",new DealCycle(1,7))).Ok,"Frühere Abholung");yield return 0;  // ↳ Zunächst eine andere Ware vereinbaren.
+        Must(Ui.HasAction("Totalausfall prüfen"),"Fremde Zusage sperrte die Wahl");  // ↳ Das Tomatenbeet ist noch frei.
+        Must(V.SignDeal(V.DealQuote("tomato",new DealCycle(1,7){Start=5},buyer:"inn")).Ok,"Tomatenvertrag");yield return 0;  // ↳ Ein Vertrag derselben Kultur nimmt die Ausnahme zurück.
+        Must(!Ui.HasAction("Totalausfall prüfen")&&Ui.BlockReason("Totalausfall prüfen").Contains("Liefervertrag"),"Sperrgrund fehlt");  // ↳ Der Vertrag ist als Ursache erkennbar.
+        GD.Print("OK AUSFALLWAHL · Bestand, getrennte Freigabe, Abbruch, Widerruf nach Laden und Vertragssperre");  // ↳ Bedienweg getrennt von der Nachtabrechnung belegen.
+    }  // ↳ Ende der Spielprüfung.
+
+    IEnumerable<int> PestChecks(){  // ↳ Über den echten Pflanzenverlauf einen nachgewiesenen Eintrag behandeln.
+        var garden=Valley.Create(263);garden.F.Options.Weeds=false;garden.SetNature(HabitatSettings.Relaxed with{Infestation=3});  // ↳ Nur die Befallsregel aktivieren.
+        Cell source=new(0,0),target=new(3,0);  // ↳ Beide Freilandbeete liegen in Reichweite.
+        while(garden.F.Day<=garden.F.Options.Length||garden.Climate.At(target).Temperature<=17){  // ↳ Warmes Regenwetter identisch zur Kernprobe abwarten.
+            garden.F.Forecast="rain";Must(garden.F.Day<24&&garden.Finish().Ok,"Warmer Regentag");  // ↳ Keine veränderte Temperaturformel.
+        }  // ↳ Ende der Wettervorbereitung.
+        LoadWorld(garden);yield return 0;  // ↳ Den Hof vor dem ersten Auftrag aufbauen.
+        foreach(var p in new[]{source,target}){  // ↳ Dieselbe Kultur in normalem Abstand.
+            Must(V.Order("hoe",p).Ok,"Nachbarbeet");Drain();  // ↳ Wirklich graben.
+            if(V.F.Seeds["radish"]==0)Must(V.Buy("radish").Ok,"Saat für Nachbarbeet");  // ↳ Bei Bedarf gültige Saat kaufen.
+            Must(V.Order("sow",p,"radish").Ok,"Nachbaraussaat");Drain();  // ↳ Die normale Pflanzenakte erzeugen.
+        }  // ↳ Ende der Beetvorbereitung.
+        int id=V.At(source)!.Id;var origin=V.History(V.F.Find(id)!)!;  // ↳ Die ursprüngliche Beetnummer bleibt beim Laden gleich.
+        origin.Infection=origin.Insects=Valley.Outbreak;Must(V.Finish().Ok,"Befallsnacht");  // ↳ Nur die Ausgangsbelastung vorgeben, danach den echten Übergang nutzen.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Vor der Pflege die Quelle aus dem Spielstand lesen.
+        var here=V.History(V.F.Find(V.At(target)!.Id)!)!;Ui.OpenNature(target);yield return 0;  // ↳ Den neuen Befall lokalisieren.
+        Hit("Natur Pflanzenverlauf");yield return 0;var before=ValleyStore.Encode(V);  // ↳ Bis zur ausdrücklichen Pflege ohne Änderung bleiben.
+        Hit("Befallswege");yield return 0;  // ↳ Den eigenen Reiter auf der bisherigen Verlaufskarte öffnen.
+        Must(Ui.ShownPests is {} evidence&&evidence.FungusFrom==id&&evidence.AphidsFrom==id&&before.SequenceEqual(ValleyStore.Encode(V)),"Zwei Wege ohne Buchung");  // ↳ Die gleiche Quelle je Art einmal.
+        Hit("Naturarbeit nurse");yield return 0;Drain();  // ↳ Die Pflege ausdrücklich aus der Karte starten.
+        Must(here.Infection==0&&here.Insects==0&&here.Care?.Tool=="nurse"&&V.History(V.F.Find(id)!)!.Insects==origin.Insects,"Pflege nur am Ziel");  // ↳ Keine automatische Behandlung fremder Flächen.
+        GD.Print("OK BEFALLSKARTE · Ursprung nach Laden, Pilz und Blattläuse, Pflege nur am gewählten Beet");  // ↳ Den vollständigen Bedienweg melden.
+    }  // ↳ Ende der Befallskontrolle.
+
     IEnumerable<int> PremiumChecks(){  // ↳ Definiert PremiumChecks mit Rückgabetyp IEnumerable<int>
+        foreach(int frame in AisleChecks())yield return frame;  // ↳ Die eigenständige Gangwahl am Gewächshaus kontrollieren.
         phase="Hofansicht";  // ↳ Setzt phase auf "Hofansicht"
         if(RequestedFormat() is {} requested)foreach(int frame in UseFormat(requested))yield return frame;  // ↳ Führt den Zweig aus, wenn RequestedFormat() is {} requested
         var desk=Desk;  // ↳ Initialisiert desk mit Desk
@@ -210,6 +286,8 @@ public partial class Main  // ↳ Definiert die Klasse Main
         GD.Print($"OK PFLANZENWIND · Krone der höchsten Beetkultur in {felt.Crown:0.00} m, Tageswert 14 Uhr, fünf Pflanzennetze mit Auslenkung, Schwingdauer und Blattspiel aus der Kerntabelle, Stamm, Ast und Blatt, Sturmneigung {MathF.Sqrt(lodged.X*lodged.X+lodged.Z*lodged.Z):0.00} in Windrichtung");  // ↳ Gibt $"OK PFLANZENWIND · Krone der… aus
         foreach(int frame in AirCargoChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus AirCargoChecks()
         foreach(int frame in GroundMoistureChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus GroundMoistureChecks()
+        foreach(int frame in LossChecks())yield return frame;  // ↳ Schutzwahl neben dem unveränderten Regelfall prüfen.
+        foreach(int frame in PestChecks())yield return frame;  // ↳ Die Befallsanzeige getrennt vom Bodenklima bedienen.
         LoadWorld(Valley.Create(263));yield return 0;  // ↳ Ruft LoadWorld mit Valley.Create(263) auf
         Hit("Beete");yield return 0;Hit("Meterpinsel");yield return 0;  // ↳ Wählt für den einzelnen Bodenmeter ausdrücklich das Raster.
         Use(new(0,0),new(0,0));yield return 0;  // ↳ Markiert den freien Meter für die anschließende Meldungsprobe.

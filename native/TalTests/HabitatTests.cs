@@ -67,6 +67,161 @@ internal static class HabitatTests  // ↳ Definiert die Klasse HabitatTests
         Console.WriteLine("OK SCHNITTKRÄUTER · Schnittlauch, Lavendel, Minze, letzter Durchgang, Austrieb, Ernte, Entfernen, Abbruch, Aussaat und Laden");  // ↳ Gibt "OK SCHNITTKRÄUTER ·… aus
         Console.WriteLine("OK MÄHPINSEL · vier markierte Meter, freie Lücke, Schutz von Beet und fremdem Grundstück, Doppelmarkierung und Laden");  // ↳ Gibt "OK MÄHPINSEL · vier markierte… aus
     }  // ↳ Ende von CutTests
+    static void WildStands(){  // ↳ Vegetationsgrenzen auf einem bereits länger ungenutzten Grundstück.
+        var v=Valley.Create(263);v.SetNature(HabitatSettings.Natural with{Fallow=3,Spread=2});  // ↳ Verwilderung und Aussamung einschalten.
+        Cell tree=new(0,0),north=new(0,-1),left=new(4,2),right=new(5,2);  // ↳ Ein Einzelstamm und zwei miteinander verbundene Gehölze.
+        v.LandscapeNight();var m=v.Diary.Nature!.Land!;  // ↳ Den normalen Wiesenbestand initialisieren.
+        foreach(var c in new[]{tree,left,right}){  // ↳ Unmittelbar vor beiden Reifegrenzen starten.
+            m.Wood[c.Index]=(byte)(c==tree?Vegetation.Crown-1:Vegetation.Stem-1);  // ↳ Die eigentlichen Übergänge müssen in der Nacht geschehen.
+            m.Grass[c.Index]=220;  // ↳ Ruhende Wiese mit ausreichender Bodendeckung.
+        }  // ↳ Ende der Ausgangsbelegung.
+        var growth=Reload(v);  // ↳ Die Teilprobe variiert ausschließlich Tag und Jahreszeit als Eingaben der Landschaft.
+        for(int day=1;day<=30;day++){growth.F.Day=day;growth.LandscapeNight();}  // ↳ Unabhängig vom einzelnen Tageswurf wachsen lassen.
+        Check(growth.FloraAt(tree).Mature&&growth.WildHedge(left)&&growth.WildHedge(right)&&!growth.WildHedge(tree),"Krone oder Heckenschluss fehlt");  // ↳ Nur die benachbarten niedrigen Stämme verbinden sich.
+        var hedge=growth.FloraAt(left).Shrubs;growth.F.Calendar=2*growth.F.Options.Length;  // ↳ Der Einzelbaum steht im Herbst über dem eigenen Boden.
+        int litter=growth.FloraAt(tree).Litter,humus=growth.FloraAt(tree).Humus;growth.LandscapeNight();  // ↳ Einen Herbsttag mit Laubfall auswerten.
+        Check(growth.FloraAt(left).Shrubs==hedge&&growth.FloraAt(tree).Litter>litter&&growth.FloraAt(tree).Humus>humus,"Seitliche Konkurrenz oder Laubzersetzung fehlt");  // ↳ Das Laub wird im bestehenden Kreislauf verarbeitet.
+        foreach(var c in new[]{tree,left,right})m.Wood[c.Index]=(byte)growth.FloraAt(c).Shrubs;  // ↳ Die erreichte Größe in einem zeitlich unveränderten Hof prüfen.
+        v=Reload(v);var sun=new SunPosition(0,.7f,0,12);  // ↳ Schräges Licht von Süden.
+        Check(v.Climate.Shaded(north,sun)&&!v.ClearWildWood(tree).Ok&&!v.MowBrush([tree,left]).Ok,"Schatten, Sägepflicht oder Mähschutz");  // ↳ Kein Baum fällt durch Mahd oder bloße Auswahl.
+        Work(v,v.MowBrush([tree,left,right,north]));  // ↳ Einen gemischten Pinselauftrag tatsächlich abarbeiten.
+        Check(v.FloraAt(tree).Mature&&v.WildHedge(left)&&v.FloraAt(north).Height==23,"Mähpinsel verletzt Stämme");  // ↳ Nur das Gras außerhalb der Holzfläche darf verschwinden.
+        v.F.Money=500;Accept(v.Checkout(v.QuoteBasket([new("werk.baumsaege",1)])));  // ↳ Die Säge über das vorhandene Geschäft kaufen.
+        Check(!v.ClearWildWood(tree).Ok,"Baumsäge vor der Abholung");Work(v,v.CollectGoods());  // ↳ Erst die Übergabe gibt das Werkzeug frei.
+        Accept(v.ClearWildWood(tree));v.Cancel();Check(v.FloraAt(tree).Mature,"Rodung nach Abbruch");  // ↳ Noch kein Reisig am Boden.
+        var before=v.FloraAt(tree);var cash=v.F.Money;var water=v.S.Water.Total;  // ↳ Gegenwerte erst nach dem Werkzeugkauf festhalten.
+        Accept(v.ClearWildWood(tree));v=Reload(v);  // ↳ Den laufenden Auftrag erhalten.
+        Check(!v.ClearWildWood(left).Ok&&v.Climate.Shaded(north,sun),"Doppelte Freigabe oder verfrühte Rodung");  // ↳ Vor Arbeitsende bleibt der Schatten erhalten.
+        Work(v,Result.Yes(""));  // ↳ Dieselbe Klimakarte muss unmittelbar neu berechnet werden.
+        Check(!v.Climate.Shaded(north,sun)&&v.FloraAt(tree).Litter==before.Litter+before.Shrubs/3&&!v.ClearWildWood(tree).Ok,"Schatten oder doppelte Reisiggabe");  // ↳ Keine zweite Buchung am gefällten Baum.
+        Work(v,v.ClearWildWood(left));v=Reload(v);  // ↳ Die Hecke an genau einer Stelle öffnen.
+        Check(!v.WildHedge(right)&&v.FloraAt(right).Woody&&v.FloraAt(left).Shrubs==0&&v.S.Water.Total==water&&v.F.Money==cash,"Nachbarstamm, Wasser oder Kasse");  // ↳ Kein zweiter Standort und keine zweite Zahlung.
+        Console.WriteLine("OK WILDHOLZ · Heckenschluss, Einzelkrone, Laubfall, Humus, Schatten, Mahd, Baumsäge, Abbruch und Laden");  // ↳ Grenzprüfung des Wildbestands.
+    }  // ↳ Ende der Wuchsprobe.
+    static void Loosening(){  // ↳ Ein Bodenmeter, sichtbare Spuren und eine echte Arbeitsdauer.
+        var v=Valley.Create(263);v.SetNature(HabitatSettings.Natural with{Traffic=3});  // ↳ Häufige Tritte verdichten den Standort.
+        Cell at=new(0,0),next=new(1,0);  // ↳ Zwei benachbarte Meter einer späteren freien Form.
+        Check(!v.LoosenSoil(at).Ok&&!v.LoosenSoil(new(24,22)).Ok&&!v.LoosenSoil(v.Home.At).Ok,"Lockern auf losem, fremdem oder bebautem Boden");  // ↳ Echte Grenzen vor Arbeitsbeginn.
+        for(int i=0;i<34;i++){v.Traffic(v.Player,at);v.Traffic(v.Player,next);}  // ↳ Zwei stark beanspruchte Meter.
+        Check(!v.LoosenSoil(at).Ok,"Grabegabel fehlt");v.F.Money=500;  // ↳ Auch verdichteter Boden braucht ein echtes Werkzeug.
+        Accept(v.Checkout(v.QuoteBasket([new("werk.gabel",1)])));  // ↳ Das bestehende Gerät über den Fachmarkt kaufen.
+        Check(!v.LoosenSoil(at).Ok,"Grabegabel vor Abholung");Work(v,v.CollectGoods());  // ↳ Erst zu Hause kann die Arbeit beginnen.
+        var lawn=Reload(v);var soil=lawn.Diary.Nature!.Land!;  // ↳ Auf der Wiese die Folge für nachwachsendes Gras prüfen.
+        soil.Grass[at.Index]=soil.Grass[next.Index]=100;  // ↳ Identische Ausgangshöhen.
+        Work(lawn,lawn.LoosenSoil(at));lawn.LandscapeNight();  // ↳ Die unberührte Spur bremst dort weiter das Wachstum.
+        Check(lawn.FloraAt(at).Height>lawn.FloraAt(next).Height&&lawn.FloraAt(at).Compaction==0&&lawn.FloraAt(next).Compaction>0,"Lockerung ohne Wachstumsfolge");  // ↳ Echte Bodenwirkung.
+        Work(v,v.PrepareBeds([new(2,2),new(195,2),new(195,178),new(70,130),new(2,178)],PlotStyle.InkBed));  // ↳ Das Beet ist weder ein Rasterrechteck noch ein ganzzahliges Vielfaches von vier Quadratmetern.
+        var plot=v.S.Sites.Single(s=>s.Form?.Style==PlotStyle.InkBed);Work(v,v.Order("sow",plot.At,"radish"));  // ↳ Bestand anlegen, um konkurrierende Pflege zu prüfen.
+        v.F.Money=400;v.F.Find(plot.Id)!.Weed=true;  // ↳ Eine konkrete übertragbare Aufgabe.
+        Accept(v.Engage("tomke",Contract.Aushilfe));Accept(v.SetDuties("tomke",0,false));  // ↳ Die einzige Aushilfe wartet auf einen Auftrag.
+        Accept(v.BookShift("tomke",v.F.Day,300,240));  // ↳ Schicht jetzt beginnen.
+        for(int i=0;i<2000&&!v.Employee("tomke")!.OnDuty;i++)v.Advance(.05);  // ↳ Keine Pflege automatisch starten.
+        var staff=Reload(v);Accept(staff.AssignStaff("tomke","weed",plot.Id));staff=Reload(staff);  // ↳ Zuerst ist die Pflege beim Personal.
+        Check(!staff.LoosenSoil(at).Ok&&!staff.Player.Jobs.Any(),"Auftrag trotz belegtem Freiformbeet");  // ↳ Dieselbe Fläche bleibt gesperrt.
+        var before=ValleyStore.Encode(v);  // ↳ Erst die Betätigung darf buchen.
+        Check(v.CheckLoosening(at).Ok&&before.SequenceEqual(ValleyStore.Encode(v)),"Bodenvorschau ändert den Hof");  // ↳ Nebenwirkungsfrei.
+        Accept(v.LoosenSoil(at));v.Cancel();Check(v.FloraAt(at).Compaction>0,"Abbruch lockert den Boden");  // ↳ Kein Auftrag ohne Ausführung.
+        Accept(v.LoosenSoil(at));v=Reload(v);  // ↳ Jetzt ist die Handarbeit zuerst reserviert.
+        Check(!v.AssignStaff("tomke","weed",plot.Id).Ok&&!v.LoosenSoil(at).Ok&&v.Player.Jobs.Single().Id==plot.Id,"Doppelte Belegung bei eigener Handarbeit");  // ↳ Kein zweites Ziel in derselben Kontur.
+        var cash=v.F.Money;var water=v.S.Water.Total;var crop=v.F.Find(plot.Id)!.Crop;  // ↳ Alle übrigen Werte müssen erhalten bleiben.
+        Work(v,Result.Yes(""));v=Reload(v);  // ↳ Nach Laden bis zum Ende arbeiten.
+        Check(v.FloraAt(at) is {Compaction:0,Tracks:0}&&v.FloraAt(next).Compaction>0&&!v.LoosenSoil(at).Ok&&  // ↳ Die Grabegabel erreicht genau den gewählten Bodenmeter.
+            v.F.Money==cash&&v.S.Water.Total==water&&v.F.Find(plot.Id) is {Weed:true} t&&t.Crop==crop,"Boden, Nachbar, Wasser, Kasse oder Kultur");  // ↳ Keine verdeckte zweite Pflege.
+        Console.WriteLine("OK GRABEGABEL · Graswachstum, Freiform, Personal in beiden Reihenfolgen, Abbruch, Laden, Nachbarboden, Wasser und Kasse");  // ↳ Eigener Beleg der Handarbeit.
+    }  // ↳ Ende der Lockerungsprobe.
+    static void MeadowRoutes(){  // ↳ Reale Nachbarzellen und regulärer Erdbau für den Vergleich mit gleicher Wiese.
+        var v=Valley.Create(263);v.SetNature(HabitatSettings.Natural with{Spread=2});  // ↳ Ausbreitung Mittel auf dem eigenen Grundstück.
+        var dry=Reload(v);dry.LandscapeNight();  // ↳ Ein warmer Tag ohne Regen.
+        var ants=dry.LastSeedRoutes.Where(r=>r.Via==SeedWay.Ameise).ToArray();  // ↳ Die Ameisen wählen einen Sammelweg ohne Windrichtung.
+        Check(ants.Length>0&&ants.All(r=>r.Species=="Veilchen"&&r.Bed==0&&dry.FloraAt(r.Target).Flowers>=134),"Veilchen ohne Eintrag ins Blühangebot");  // ↳ Tatsächlich angekommene Samen erhöhen den Blütenwert.
+        var source=ants[0].Source;var blocked=Reload(v);  // ↳ Gleiche Ausgangslage mit verdichteter Quelle.
+        blocked.Diary.Nature!.Land=new();blocked.Diary.Nature.Land.Compaction[source.Index]=90;  // ↳ Der Sammelplatz ist zu fest.
+        blocked.LandscapeNight();  // ↳ Die Vergleichswiese hat dasselbe Wetter.
+        Check(!blocked.LastSeedRoutes.Any(r=>r.Source==source)&&blocked.FloraAt(ants[0].Target).Flowers+6==dry.FloraAt(ants[0].Target).Flowers,"Ameisenweg trotz Verdichtung");  // ↳ Die Wirkung gehört dem einzelnen Transport.
+        var flat=Reload(v);flat.F.Weather="rain";flat.LandscapeNight();  // ↳ Regen allein liefert keinen Durchfluss auf einem ebenen Hof.
+        Check(flat.LastSeedRoutes.Count==0,"Transport ohne Gefälle oder bei nassen Samen");  // ↳ Kein Ersatzwind und keine Tierbewegung im Regen.
+        var slope=Reload(v);slope.F.Money=500;  // ↳ Absenken eines Meterfelds mit realem Gefälle.
+        Cell sink=(from z in Enumerable.Range(-9,18) from x in Enumerable.Range(-9,18) let c=new Cell(x,z) let q=c.Offset(1,0)  // ↳ Wähle eine freie Nachbarzelle von echtem Breitwegerich.
+            where slope.MeadowAllowed(c)&&slope.MeadowAllowed(q)&&!slope.DandelionAt(c)&&!slope.DandelionAt(q)&&Wind.Noise(slope.S.Seed,x,z,20)<2f/48  // ↳ Dieselbe Artengrundlage wie auf der Wiese.
+            where slope.Survey(new EarthPlan("lower",q,q.Offset(1,1),3)).Ok select q).First();  // ↳ Nur zulässiger Geländeeingriff.
+        Work(slope,slope.OrderEarth(new("lower",sink,sink.Offset(1,1),3)));  // ↳ Der Abfluss folgt dem veränderten Gelände.
+        slope.F.Weather="rain";var twin=Reload(slope);  // ↳ Dieselbe Abfolge nach Laden.
+        var water=slope.S.Water.Total;var money=slope.F.Money;int bees=slope.BeeCount;  // ↳ Keine zweite Tier-, Wasser- oder Kaufbuchung im Landschaftsschritt.
+        slope.LandscapeNight();twin.LandscapeNight();  // ↳ Zeitgleiches Ergebnis ohne Markt- oder Wetterzufall.
+        Check(slope.LastSeedRoutes.Any(r=>r.Target==sink&&r.Species=="Breitwegerich")&&slope.LastSeedRoutes.All(r=>r.Via==SeedWay.Regen&&  // ↳ Jeder beobachtete Weg führt wirklich bergab.
+            slope.Elevation(r.Source.X+.5,r.Source.Z+.5)>slope.Elevation(r.Target.X+.5,r.Target.Z+.5)),"Regenweg ohne Gefälle");  // ↳ Eine flache oder höhere Nachbarzelle darf nicht gewinnen.
+        Check(slope.LastSeedRoutes.SequenceEqual(twin.LastSeedRoutes)&&Reload(slope).LastSeedRoutes.SequenceEqual(slope.LastSeedRoutes)&&  // ↳ Beobachtung einmal vor und nach dem Laden identisch.
+            slope.S.Water.Total==water&&slope.F.Money==money&&slope.BeeCount==bees&&slope.F.Rng==v.F.Rng,"Doppelbuchung oder abweichende Wege");  // ↳ Auch der allgemeine Hofzufall bleibt unberührt.
+        var bad=Reload(slope);bad.Diary.Nature!.Land!.Routes!.Add(bad.LastSeedRoutes[0]);  // ↳ Derselbe Samen erscheint zweimal.
+        try{ValleyStore.Encode(bad);throw new InvalidOperationException("Doppelter Samenweg akzeptiert");}catch(InvalidDataException){}  // ↳ Die Sperre greift bereits am Speicherstand.
+        slope.SetNature(HabitatSettings.Natural);slope.LandscapeNight();  // ↳ Wieder zur leichten Verteilung wechseln.
+        Check(slope.LastSeedRoutes.Count==0,"Veraltete Wege nach Abschalten");  // ↳ Vergangene Beobachtungen werden nicht erneut angewandt.
+        Console.WriteLine("OK WIESENSAMEN · Veilchen am Ameisenweg, Bodendruck, Breitwegerich nur hangabwärts, keine Mehrbuchung, Laden und Doppelbeleg");  // ↳ Eigener Nachweis für die zwei bodennahen Wege.
+    }  // ↳ Ende der Wiesenprobe.
+    static void DandelionDrift(){  // ↳ Gleiche Wiesen mit und ohne Löwenzahn vor dem ersten flächigen Blühen.
+        var v=Valley.Create(263);Cell plant=new(3,1);  // ↳ Echter Ausgangsstandort auf freier Wiese.
+        v.SetNature(HabitatSettings.Natural with{Spread=2});  // ↳ Ausbreitung auf Mittel.
+        var ground=v.Diary.Nature!.Land=new();  // ↳ Gleichmäßiges junges Gras und wenige Blüten.
+        var wind=Wind.At(v.S.Seed,v.F.Day,v.F.Weather,14);  // ↳ Die lokale Richtung statt einer festen Weltachse.
+        var (x,z)=v.Climate.Step(plant.Index,wind);var next=plant.Offset(x,z);  // ↳ Genau ein Schritt aus dem Bestand.
+        Array.Fill(ground.Grass,(byte)110);Array.Clear(ground.Flowers);ground.Flowers[plant.Index]=ground.Flowers[next.Index]=49;  // ↳ Unter der regulären Trachtgrenze von 60.
+        v.Diary.Nature.Bees=[new(plant,0,4,0)];  // ↳ Eine Sammlerin unmittelbar bei der Blüte.
+        var plain=Reload(v);plain.Diary.Nature!.Land!.Flowers[plant.Index]=46;  // ↳ Die Vergleichswiese unterschreitet nur hier die Löwenzahngrenze.
+        Check(v.BeeFlights().Single().Flower==plant&&plain.BeeFlights().Count==0,"Frühtracht fehlt oder ohne Blüte");  // ↳ Die reale Flugwahl prüfen.
+        v.LandscapeNight();plain.LandscapeNight();  // ↳ Am selben Abend wächst das Gras unter der Rosette langsamer.
+        Check(v.SeedHeadAt(plant)&&v.BeeFlights().Count==0&&v.FloraAt(plant).Height+2==plain.FloraAt(plant).Height,"Pusteblume und Rasenkonkurrenz");  // ↳ Samenstände liefern keinen eigenen Nektar.
+        v=Reload(v);Check(v.SeedHeadAt(plant),"Pusteblume nach Laden");  // ↳ Tatsächlicher Stand, unabhängig vom angezeigten Modell.
+        var wet=Reload(v);wet.F.Weather="rain";wet.LandscapeNight();  // ↳ Regen verzögert den Flug.
+        Check(wet.SeedHeadAt(plant),"Samenflug im Regen");  // ↳ Reife Köpfe bleiben stehen.
+        var cut=Reload(v);Work(cut,cut.MowBrush([plant],margin:false));  // ↳ Vor dem nächsten trockenen Abend mähen.
+        Check(!v.DandelionAt(next)&&v.MeadowAllowed(next),"Freies Ziel fehlt "+next);  // ↳ Noch keine zweite Pflanze.
+        v.LandscapeNight();cut.LandscapeNight();  // ↳ Kein zweiter Flug aus gerade angewehten Rosetten.
+        Check(v.DandelionAt(next)&&!v.SeedHeadAt(next)&&!cut.DandelionAt(next)&&Reload(v).DandelionAt(next),"Windziel und Mahd "+next);  // ↳ Mähen verhindert Nachkommen.
+        var damaged=Reload(v);damaged.Diary.Nature!.Land!.Dandelions![next.Index]=3;  // ↳ Eine erfundene dritte Reifestufe ist kein gültiger Spielstand.
+        try{ValleyStore.Encode(damaged);throw new InvalidOperationException("Falsche Reifestufe akzeptiert");}catch(InvalidDataException){}  // ↳ Beim Sichern abweisen.
+        var field=Seed();field.F.Options.Weeds=true;field.F.Tiles.Single().Soil.Moisture=90;  // ↳ Gepflegtes Freilandbeet mit ausreichend Wasser.
+        field.SetNature(HabitatSettings.Natural with{Spread=2});  // ↳ Dieselbe Ausbreitungsstufe.
+        var soil=field.Diary.Nature!.Land=new();soil.Dandelions=new byte[Cell.Count];  // ↳ Eine reife Pflanze am windzugewandten Beetrand.
+        var bed=field.By(field.F.Tiles.Single().Id)!;  // ↳ Der richtige Beetrand folgt der tatsächlichen lokalen Luft.
+        Cell source=(from a in Enumerable.Range(-1,4) from b in Enumerable.Range(-1,4) let c=new Cell(a,b)  // ↳ Nur die Nachbarzellen prüfen.
+            where field.MeadowAllowed(c) let step=field.Climate.Step(c.Index,wind) where bed.Has(c.Offset(step.X,step.Z)) select c).First();  // ↳ Keine Quelle auf der Zugangszelle.
+        var clean=Reload(field);soil.Dandelions[source.Index]=2;  // ↳ Einziger Unterschied ist der reife Samenstand.
+        var off=Reload(field);off.F.Options.Weeds=false;  // ↳ Deaktivierte Konkurrenz bleibt deaktiviert.
+        foreach(var f in new[]{field,clean,off})Accept(f.Finish());  // ↳ Mit normalem Wachstumsabschluss und Ereignisbilanz.
+        Check(field.F.Tiles.Single().Weed&&!clean.F.Tiles.Single().Weed&&!off.F.Tiles.Single().Weed&&field.F.Rng==clean.F.Rng,"Samen im Beet oder zusätzlicher Zufallszug");  // ↳ Kein doppelt verbrauchter Hofzufall.
+        field=Reload(field);Work(field,field.Order("weed",bed.At));  // ↳ Nach Laden wie gewohnt jäten.
+        Check(!field.F.Tiles.Single().Weed,"Konkurrenz bleibt trotz Jäten");  // ↳ Eine Handlung genügt.
+        Console.WriteLine("OK SAMENFLUG · frühe Biene, Rasen, Pusteblume, Regen, Wind, Mahd, Unkrautregel, Jäten und Laden");  // ↳ Gezielter Nachweis der Wechselwirkungen.
+    }  // ↳ Ende der Ausbreitungsprobe.
+    static void KitchenGreens(){  // ↳ Pflücken und spätere Zubereitung sind zwei getrennt bestätigte Handlungen.
+        var v=Valley.Create(263);Cell plant=new(3,1),at=new(4,3);  // ↳ Erreichbarer Löwenzahn neben dem späteren Küchenstandort.
+        Check(!v.Order("wildleaves",plant).Ok&&!v.FreshLeaves,"Sammeln ohne Küche");  // ↳ Ohne Küche bleibt die Pflanze stehen.
+        v.F.Money=500;Accept(v.Build("kitchen",at));var kitchen=v.At(at)!;  // ↳ Regulärer Kauf und eigene Küche.
+        decimal cash=v.F.Money;int stock=v.Stock;  // ↳ Weder Handelsbestand noch Lohn oder Preis gehören zur Portion.
+        Check(!v.Order("wildmeal",at).Ok&&v.S.Body.Hunger==0,"Mahlzeit ohne Blätter");  // ↳ Auch vor dem Pflücken keine Gratismahlzeit.
+        Accept(v.Order("wildleaves",plant));v.Cancel();  // ↳ Abbruch vor Ankunft.
+        Check(!v.FreshLeaves&&v.DandelionAt(plant),"Blätter vor dem Pflücken");  // ↳ Keine vorzeitige Buchung.
+        Accept(v.Order("wildleaves",plant));v=Reload(v);Work(v,Result.Yes(""));  // ↳ Noch satt aufbrechen, später essen.
+        v=Reload(v);v.S.Body=v.S.Body with{Hunger=12};  // ↳ Nach der Rückkehr echter Bedarf.
+        var source=v.Diary.Nature!.Greens;  // ↳ Der Beleg nennt genau den Erntetag und die eigene Wiese.
+        Check(source==new WildLeaves(plant,1)&&!v.Order("dandelion",plant).Ok&&!v.Order("wildmeal",v.Home.At).Ok,"Doppelnutzung oder falscher Herd");  // ↳ Das Wohnhaus ersetzt keine Küche.
+        var other=(from z in Enumerable.Range(-12,24) from x in Enumerable.Range(-12,24) let c=new Cell(x,z) where v.DandelionAt(c) select c).First();  // ↳ Andere tatsächlich vorhandene Pflanze.
+        Check(!v.Order("wildleaves",other).Ok&&v.DandelionAt(other),"Zweites Bündel trotz gefüllter Tasche");  // ↳ Kein Überschreiben oder stiller Verlust.
+        var corrupt=Reload(v);corrupt.Diary.Nature!.Greens=source! with{Day=2};  // ↳ Keine verlängerte Haltbarkeit durch eine falsche Datierung.
+        try{ValleyStore.Encode(corrupt);throw new InvalidOperationException("Falscher Pflücktag gespeichert");}catch(InvalidDataException){}  // ↳ Auf der Speichergrenze ablehnen.
+        var stale=Reload(v);Accept(stale.Finish());  // ↳ Vor der Zubereitung ist das Bündel am Abend noch vorhanden.
+        Check(!Reload(stale).FreshLeaves&&!stale.Order("wildmeal",at).Ok,"Verbrauch am Folgetag");  // ↳ Nach Tageswechsel verdirbt es.
+        var late=Reload(v);late.F.Minutes=1439.99;Accept(late.Order("wildmeal",at));late.Advance(.2);  // ↳ Eine nicht beendete Zubereitung darf den Verfall nicht umgehen.
+        Check(late.F.Day==2&&!late.FreshLeaves&&late.Player.Jobs.Count==0&&Reload(late).S.Body.Hunger>=12,"Auftrag nach Mitternacht");  // ↳ Kein Hungerabzug nach dem Verfall.
+        Accept(v.Order("wildmeal",at));v.Cancel();Check(v.FreshLeaves,"Abbruch verbraucht Blätter");  // ↳ Bis zur Zubereitung ist das Bündel verfügbar.
+        Accept(v.Order("wildmeal",at));Check(!v.Order("wildmeal",at).Ok,"Doppelauftrag in der Küche");  // ↳ Ein Küchenweg reicht.
+        for(int i=0;i<2000&&v.Player.Work==0&&v.Busy;i++)v.Advance(.05);  // ↳ Unmittelbar an der Küchentür speichern.
+        v=Reload(v);Check(v.Player.At==kitchen.Door&&v.Player.Work>0&&v.FreshLeaves,"Küche vor Arbeitsbeginn");  // ↳ Der Weg allein verbraucht die Portion nicht.
+        var body=v.S.Body;double start=v.F.Minutes;Work(v,Result.Yes(""));v=Reload(v);  // ↳ Den begonnenen Arbeitsgang abschließen.
+        Check(Math.Abs(v.S.Body.Hunger-(body.After(v.F.Minutes-start,false).Hunger-5))<1e-8&&!v.FreshLeaves&&  // ↳ Genau eine Portion mit dem Nährwert des frischen Wildsalats.
+            !v.Order("wildmeal",at).Ok&&v.F.Money==cash&&v.Stock==stock,"Wildsalat nach Laden, Kasse oder Lager");  // ↳ Kein Doppelessen und kein Warenzugang.
+        Console.WriteLine("OK KÜCHENBLÄTTER · 1 Portion, zwei Wege, Abbruch, Lager, Geld, Hunger, Verderb auch auf dem Küchenweg und Laden");  // ↳ Getrennter Nachweis für die Küche.
+    }  // ↳ Ende der Küchenprobe.
     static void WildSalad(){  // ↳ Zwei Läufe auf derselben Wiese unterscheiden Pflücken und Mähen.
         var v=Valley.Create(263);Cell plant=new(3,1),outside=new(24,22);  // ↳ Der erste Ort trägt im Ausgangshof eine Rosette, der zweite gehört nicht zum Hof.
         Check(v.DandelionAt(plant)&&Reload(v).DandelionAt(plant),"Fester Löwenzahnstandort fehlt");  // ↳ Die Auswahl hängt weder vom Zeiger noch vom Ladezeitpunkt ab.
@@ -102,6 +257,11 @@ internal static class HabitatTests  // ↳ Definiert die Klasse HabitatTests
     internal static void Run()  // ↳ Definiert die Aktion Run
     {  // ↳ Beginn von Run
         CutTests();  // ↳ Ruft CutTests auf
+        KitchenGreens();  // ↳ Eigene Tagesportion, Küchenweg und Verderb.
+        WildStands();  // ↳ Rodung, Wuchsformen und Bodenfolgen.
+        Loosening();  // ↳ Handarbeit und Personal an einer freien Kontur.
+        MeadowRoutes();  // ↳ Regen, Ameisen und Wind folgen verschiedenen örtlichen Bedingungen.
+        DandelionDrift();  // ↳ Samenflug, Frühtracht und Konkurrenz nach dem Laden.
         WildSalad();  // ↳ Prüft die eigenständige Nutzung der Wiesenpflanze.
         WindReadings();  // ↳ Ruft WindReadings auf
         FoldedCanopyReadings();  // ↳ Ein- und Ausklappen verändert den Lichtweg sofort, die Messung der eigenen Böe bleibt vergleichbar.
@@ -111,6 +271,10 @@ internal static class HabitatTests  // ↳ Definiert die Klasse HabitatTests
         AirflowReadings();  // ↳ Ruft AirflowReadings auf
         WindLoadReadings();  // ↳ Ruft WindLoadReadings auf
         AirCargoReadings();  // ↳ Ruft AirCargoReadings auf
+        NewBedReadings();  // ↳ Das Bodenbild vor dem Graben mit der wirklichen Reserve vergleichen.
+        LeafTransfer();  // ↳ Lokalen Befall von einer Übertragung aus der Nachbarschaft unterscheiden.
+        BranchLitter();  // ↳ Echte Bäume, Winterruhe und vollständige Zersetzung vergleichen.
+        LayerReadings();  // ↳ Getrennte Nachtbilanzen auf demselben Hof mit und ohne Wasser prüfen.
         GroundMoistureReadings();  // ↳ Ruft GroundMoistureReadings auf
         Individuals();  // ↳ Ruft Individuals auf
         var original=Valley.Create(263);  // ↳ Initialisiert original mit Valley.Create(263)
@@ -233,6 +397,127 @@ internal static class HabitatTests  // ↳ Definiert die Klasse HabitatTests
         Measure();Accept(v.FoldParasol(v.By(table)!,true));v=ValleyStore.Decode(ValleyStore.Encode(v));Measure();  // ↳ Nach Falten und Laden denselben freien Messpunkt prüfen.
         Console.WriteLine("OK MASTWIND · schräge Wand, Außenböe, Windschatten, Innenraum und Laden");  // ↳ Den Sonderfall im Prüflauf sichtbar machen.
     }  // ↳ Ende der gemeinsamen Randzelle.
+    static void LeafTransfer(){  // ↳ Zwei gleich gepflegte Kulturen mit und ohne ansteckendes Nachbarbeet.
+        var v=Valley.Create(263);v.F.Options.Weeds=false;v.SetNature(HabitatSettings.Relaxed with{Infestation=3});  // ↳ Einzig der Blattbefall ist aktiv.
+        Cell left=new(0,0),mid=new(3,0),right=new(6,0);  // ↳ Das dritte Beet darf keinen Eintrag über zwei Stationen in einer Nacht erhalten.
+        while(v.F.Day<=v.F.Options.Length||v.Climate.At(mid).Temperature<=17){  // ↳ Einen warmen Regentag für beide Übertragungswege abwarten.
+            Check(v.F.Day<24,"Kein warmer Regentag");v.F.Forecast="rain";Accept(v.Finish());  // ↳ Kalender, Klima und Wetter bleiben synchron.
+        }  // ↳ Ende der Saisonvorbereitung.
+        foreach(var p in new[]{left,mid,right}){  // ↳ Dieselbe Sorte auf drei gleich großen Beeten.
+            Work(v,v.Order("hoe",p));if(v.F.Seeds["radish"]==0)Accept(v.Buy("radish"));  // ↳ Den regulären Saatbestand verwenden.
+            Work(v,v.Order("sow",p,"radish"));  // ↳ Bei lockerer Aussaat fehlt der lokale Pilzauslöser.
+        }  // ↳ Ende der Aussaat.
+        PlantHistory Record(Valley farm,Cell p)=>farm.History(farm.F.Find(farm.At(p)!.Id)!)!;  // ↳ Nach Laden stets das wirkliche Beet auslesen.
+        var clear=Reload(v);var source=Record(v,left);source.Infection=source.Insects=Valley.Outbreak;  // ↳ Nur den Ausgangsbefall kontrolliert vorgeben, ab hier ausschließlich normale Spielwege.
+        int from=v.At(left)!.Id;var reverse=Reload(v);reverse.F.Tiles.Reverse();  // ↳ Das Ziel ausdrücklich vor der Quelle auswerten.
+        var paired=Reload(v);Record(paired,right).Infection=Record(paired,right).Insects=Valley.Outbreak;  // ↳ Zwei gleich weit entfernte Quellen.
+        var cared=Reload(v);Work(cared,cared.Order("nurse",left));  // ↳ Pflege des Ursprungs vor Tagesende verhindert den Eintrag.
+        var local=Reload(v);local.F.Find(local.At(mid)!.Id)!.Density=1;  // ↳ Eigenes dichtes Laub und ansteckendes Nachbarbeet dürfen den Pilz nur einmal erhöhen.
+        foreach(var farm in new[]{v,clear,reverse,paired,cared,local})Accept(farm.Finish());  // ↳ Dasselbe Wetter und dieselbe Uhrzeit in allen Varianten.
+        var result=Record(v,mid);var trace=result.Pests;  // ↳ Die Gegenprobe erwartet nur je einen sortenabhängigen Zuwachs.
+        Check(trace is {FungusAfter:27,AphidsAfter:24}&&trace.FungusFrom==from&&trace.AphidsFrom==from,$"Befallswege {trace}");  // ↳ Der Pilz erreicht die Warnschwelle, die Blattläuse noch nicht.
+        Check(Record(clear,mid).Pests==null&&Record(cared,mid).Pests==null&&Record(v,right).Pests==null,"Übertragung ohne Quelle oder über zwei Beete");  // ↳ Kein rückwirkender Befall.
+        Check(Record(reverse,mid).Pests==trace&&Record(paired,mid).Pests==trace&&Record(local,mid).Pests is {FungusFrom:0,FungusAfter:27},"Reihenfolge oder Doppelbefall");  // ↳ Die Zahl der Quellen vervielfacht den Schaden nicht.
+        var again=Reload(v);Work(again,again.Order("nurse",mid));again=Reload(again);  // ↳ Die tatsächliche Pflege nach einer gespeicherten Übertragung prüfen.
+        Check(Record(again,mid) is {Infection:0,Insects:0} after&&after.Pests==trace&&Record(again,left).Infection==source.Infection,"Pflege änderte Nachbar oder gestrigen Nachweis");  // ↳ Nur das behandelte Beet ändert sich.
+        Console.WriteLine("OK BEFALLSWEGE · Sporen und Blattläuse, Nachbar gesund oder behandelt, zwei Quellen, Reihenfolge, kein Durchreichen, Laden");  // ↳ Nachweis der gemeinsamen Spielregel.
+    }  // ↳ Ende der Übertragungsprobe.
+
+    static void NewBedReadings(){  // ↳ Die gleiche Wiese einmal anheben und einmal abtragen.
+        int At(string mode,int climate){  // ↳ Dieselbe Welt und derselbe Arbeitsablauf für alle Vergleiche.
+            var v=Valley.Create(263);var a=new Cell(0,0);v.SetNature(v.Nature with{Climate=climate});  // ↳ Der Anfangshof hat hier eine freie Fläche.
+            Work(v,v.OrderEarth(new(mode,a,a.Offset(1,1),Relief.Grade)));  // ↳ Einen tatsächlich bebaubaren ebenen Boden herstellen.
+            foreach(string sky in new[]{"rain","sun","sun"}){v.F.Forecast=sky;Accept(v.Finish());}  // ↳ Regen und anschließende Austrocknung über echte Tageswechsel.
+            var cells=new Site(0,"bed",a,0,0).Cells().ToArray();  // ↳ Vier gleich große Meterfelder.
+            int expected=climate==0?v.S.Water.OpenGround:(int)Math.Round(cells.Average(p=>v.GroundMoisture(p)!.Value));  // ↳ Vor dem Umgraben die Werte aus der Karte ablesen.
+            var volume=v.S.Water.Total;Work(v,v.Order("hoe",a));  // ↳ Weder Handgabe noch Wetterwechsel.
+            foreach(var game in new[]{v,Reload(v)}){  // ↳ Die Umgebung darf beim Laden nicht neu in das angelegte Beet einfließen.
+                var bed=game.F.Tiles.Single();  // ↳ Genau ein tatsächlich angelegtes Beet.
+                Check(game.Game.Moisture(bed)==expected&&cells.All(p=>game.GroundMoisture(p)==expected)&&game.S.Water.Total==volume,"Neue Beetfeuchte "+mode);  // ↳ Karte und Pflanzenversorgung ohne Wasserbuchung abgleichen.
+                if(climate>0)Check(bed.Soil.Layers is {Day:0,Inlet:0} start&&start.Rest==expected*10,"Startwasser als Gießgabe gezählt");  // ↳ Das Anfangswasser ist keine nachträgliche Gabe.
+            }  // ↳ Ende der Ladekontrolle.
+            return expected;  // ↳ Den messbaren Unterschied gegenüber der anderen Lage zurückgeben.
+        }  // ↳ Ende der Variante.
+        int hollow=At("lower",1),crest=At("raise",1),simple=At("lower",0);  // ↳ Die einfache Regel ist eine eigene Gegenprobe.
+        Check(hollow>crest&&simple==50,$"Senke {hollow}, Kuppe {crest}, einfacher Boden {simple}");  // ↳ Nach zwei trockenen Abschlüssen ist noch die halbe offene Reserve vorhanden.
+        var shape=new BedOutline(PlotStyle.InkBed,[new(0,0),new(125,0),new(125,100),new(0,100)]);  // ↳ Ein ganzer trockener Meter neben einem Viertel gesättigter Fläche.
+        Check(shape.Problem==""&&shape.MeanMoisture(p=>p.X==0?0:100)==20,"Feiner Beetrand übergewichtet");  // ↳ Eine Zellzählung ergäbe fälschlich fünfzig Prozent.
+        Console.WriteLine($"OK BEETSTART · Senke {hollow} %, Kuppe {crest} %, einfach {simple} %, Viertelmeterstreifen, Karte und Laden");  // ↳ Nur die tatsächlich erreichten Feuchten melden.
+    }  // ↳ Ende der Startfeuchten.
+
+    static void BranchLitter(){  // ↳ Zwei echte Holzquellen ohne zusätzliche Streu oder Blattverwehung vergleichen.
+        var v=Valley.Create(151);v.F.Money=1000;v.Game.SetLength(28);  // ↳ Genug Tage für kontrollierte kalte und warme Nächte vor dem Herbst.
+        v.SetNature(v.Nature with{Spread=0});  // ↳ Ohne Verwehung bleibt die Bilanz am selben Bodenpunkt.
+        Work(v,v.Build("apple",new(-4,1)));  // ↳ Ein Obstbaum liefert die erste Holzart.
+        Accept(v.BuyLand(v.S.Land.First(p=>p.Owner==-1&&v.Adjacent(p)).Key));  // ↳ Laubbäume erst nach Erwerb ihrer Fläche einbeziehen.
+        Check(Reload(v).Diary.Nature?.Land?.OrchardWood==null,"Rückwirkender Astfall");  // ↳ Ein älterer Hof ohne Speicher bleibt unverändert.
+        Cell? fruit=null,tree=null;  // ↳ Zwei freie Felder mit gleichem erstem Eintrag finden.
+        for(int n=0;n<24&&(fruit==null||tree==null);n++){  // ↳ Astfall erfolgt nur an einem Teil der kalten Tage.
+            v.F.Weather="snow";Accept(v.Finish());  // ↳ Die gewöhnliche Tagesabrechnung unter Schnee auslösen.
+            fruit=null;tree=null;  // ↳ Der nächste Vergleich benötigt weiterhin gleiche Mengen.
+            for(int i=0;i<Cell.Count;i++){  // ↳ Das richtige Feld aus dem tatsächlichen Wintereintrag bestimmen.
+                Cell at=Cell.At(i);if(v.Deadwood(at)==default)continue;  // ↳ Die häufigen leeren Felder ohne weitere Prüfung überspringen.
+                Check(v.Land(at)?.Owner==0,"Äste auf fremdem Grund");  // ↳ Die Erweiterung darf Nachbargrund nicht bewirtschaften.
+                if(!v.MeadowAllowed(at)||v.FloraAt(at).Litter!=0)continue;  // ↳ Kein Weg und keine andere Streu in der Kontrollfläche.
+                if(v.Deadwood(at)==(18,0))fruit=at;  // ↳ Die einmalige Obstholzmenge festhalten.
+                if(v.Deadwood(at)==(0,18))tree=at;  // ↳ Eine gleich große Menge vom Laubbaum wählen.
+            }  // ↳ Alle eigenen Flächen untersuchen.
+        }  // ↳ Kein künstliches Holz auf die Wiese setzen.
+        Check(fruit!=null&&tree!=null,"Gleich große Wintereinträge fehlen");  // ↳ Sonst wäre kein Vergleich möglich.
+        Cell a=fruit!.Value,b=tree!.Value;v=Reload(v);  // ↳ Beide Lager direkt vor der ersten Zersetzung laden.
+        void Rain(){v.F.Weather="rain";Accept(v.Finish());}  // ↳ Regen sorgt an beiden Stellen für dieselbe Feuchteregel.
+        Rain();  // ↳ Frische Streu geht erst in der folgenden Nacht in Humus über.
+        Check(v.Deadwood(a)==(16,0)&&v.Deadwood(b)==(0,14)&&v.FloraAt(a) is {Litter:2,Humus:0}&&v.FloraAt(b) is {Litter:4,Humus:0},"Erster Holzumsatz");  // ↳ Die erste Umwandlung enthält noch keine Humusbuchung.
+        for(int i=0;i<9;i++){  // ↳ Auch die letzte kleine Restmenge vollständig abbauen.
+            Rain();if(i==0)v=Reload(v);  // ↳ Eine bereits angefangene Zersetzung fortsetzen.
+            foreach(Cell at in new[]{a,b}){  // ↳ Für jedes Feld die Gesamtmenge unabhängig berechnen.
+                var wood=v.Deadwood(at);var ground=v.FloraAt(at);  // ↳ Die vier getrennten Speicher am selben Ort lesen.
+                Check(wood.Orchard+wood.Leaf+ground.Litter+2*ground.Humus==18,"Doppelzählung im Holzabbau");  // ↳ Bei den geraden Testmengen ergeben zwei Einheiten Streu eine Einheit Humus.
+            }  // ↳ Beide Bodenbilanzen nach jeder Nacht kontrollieren.
+        }  // ↳ Zehn nasse Nächte einschließlich des ersten Umsatzes.
+        Check(v.FloraAt(a).Humus==9&&v.FloraAt(b).Humus==9,"Restholz nach zehn Nächten");  // ↳ Nur das Tempo unterscheidet sich.
+        var damaged=Reload(v);damaged.Diary.Nature!.Land!.LeafWood=[1];  // ↳ Ein einzelnes Byte ersetzt keine vollständige Bodenkarte.
+        bool refused=false;try{ValleyStore.Encode(damaged);}catch(InvalidDataException){refused=true;}  // ↳ Gezielter Fehler am zweiten Holzlager.
+        Check(refused,"Verkürztes Totholzlager angenommen");  // ↳ Schutz vor unvollständigen alten und neuen Spielständen.
+        Console.WriteLine("OK TOTHOLZ · Obstbaum und Laubbaum je 18, im Regen 2 und 4 Streu, nach zehn Nächten je 9 Humus, Laden und Bilanz");  // ↳ Nachweis für getrennte Quellen und gemeinsamen Humusweg.
+    }  // ↳ Ende der Bodenbilanz.
+
+    static void LayerReadings(){  // ↳ Tatsächliche Handgabe, Bodenreaktion und zwei abgeschlossene Tage auf gleicher Fläche.
+        var wet=Seed("radish");var at=new Cell(0,0);  // ↳ Mit einem trockenen Startbeet aus echten Aufträgen beginnen.
+        Tile Bed(Valley v)=>v.F.Tiles.Single();  // ↳ Auch nach Laden den aktuellen Datensatz nehmen.
+        Check(Bed(Reload(wet)).Soil is {Layers:null,BufferPh:null},"Althof erhielt ungefragt Bodenwerte");  // ↳ Erst eingeschaltete Regeln erzeugen zusätzliche Felder.
+        wet.SetNature(HabitatSettings.Natural with{Climate=1});Accept(wet.StartWaterBook());  // ↳ Beide Varianten führen dieselben Bücher.
+        var dry=Reload(wet);var money=wet.F.Money;  // ↳ Die Gegenprobe erhält keine Bewässerung.
+        Work(wet,wet.Order("water",at));  // ↳ Wasser wirklich vom Brunnen zum Beet bringen.
+        var soil=Bed(wet).Soil;var buffer=soil.BufferPh;  // ↳ Nur die gebuchte Menge darf pH und Schichten verändern.
+        Check(soil.ExactMoisture==100&&wet.S.Water.Total==10&&buffer is >7 and <7.7m&&wet.F.Money==money,"Gabe oder Bodenpuffer");  // ↳ Zehn Liter für vier Quadratmeter, gedämpfte Reaktion.
+        var saved=ValleyStore.Encode(wet);var twin=ValleyStore.Decode(saved);  // ↳ Der Ladeweg darf die erste Gabe nicht doppelt zählen.
+        var now=Valley.LayersOf(Bed(wet));wet.InspectPlant(Bed(wet));  // ↳ Dieselbe Abfrage wie im Standortfenster.
+        Check(now.Upper==400&&now.Lower==600&&ValleyStore.Encode(wet).SequenceEqual(saved),"Vorschau veränderte den Vorrat");  // ↳ Die volle Kanne versorgt beide Schichten.
+        Accept(dry.Finish());Accept(wet.Finish());Accept(twin.Finish());  // ↳ Gefüllter und unversorgter Standort erleben dasselbe Wetter.
+        var a=soil.Layers!;var b=Bed(dry).Soil.Layers!;  // ↳ Keine ausgetauschten Objekte über die Hofgrenze verwenden.
+        Check(a.Day==1&&a.Top==0&&a.Deep==0&&a.Inlet==1000&&a.Down==600&&a.Drain==0&&a.Evaporation>0&&  // ↳ Oberer Überlauf kommt vollständig unten an.
+            a.Shallow+a.Roots==Planting.For(Bed(wet)).Water*10&&a.Roots>0&&a.Shallow>0&&  // ↳ Beide Anteile decken genau einen Pflanzenbedarf.
+            a.Upper==400+a.Rise-a.Shallow-a.Evaporation&&a.Lower==600-a.Rise-a.Roots&&a.Rest==soil.ExactMoisture*10,  // ↳ Beide Reste gegen unabhängige Anfangswerte rechnen.
+            $"Bilanz am Radieschenbeet {a}");  // ↳ Einen Fehler bis zur einzelnen Schicht eingrenzen.
+        Check(b.Inlet==0&&b.Rest==0&&b.Roots+b.Shallow==0&&Bed(dry).Age==0&&Bed(wet).Age==1,"Trockene Gegenprobe");  // ↳ Kein Wachstum ohne Wasservorrat.
+        Check(soil.BufferPh==buffer&&Bed(twin).Soil.Layers==a&&Bed(twin).Soil.BufferPh==buffer,"Gabe durch Laden verändert");  // ↳ Trockene Stunden sind keine zweite Brunnenfüllung.
+        wet=Reload(wet);Accept(wet.Finish());Accept(twin.Finish());  // ↳ Die nächste Nacht bildet eine durchgehende Kette.
+        var next=Bed(wet).Soil.Layers!;  // ↳ Ein eventueller neuer Morgenregen gehört nicht in die alte Bilanz.
+        Check(next.Top==a.Upper&&next.Deep==a.Lower&&next.Inlet==0&&next==Bed(twin).Soil.Layers&&wet.S.Water.Total==10,"Übergang nach der zweiten Nacht");  // ↳ Keine Doppelbuchung über Tagesgrenze und Laden.
+        var source=WaterValues.Mix(new Blend(10),263)!.Value;  // ↳ Derselbe Brunnen für verschieden speicherfähige Böden.
+        decimal Dose(SoilKind kind,decimal prior)=>Irrigation.Buffered(kind,prior,source,2.5m);  // ↳ Eine volle Referenzgabe je Durchgang.
+        decimal sand=Dose(SoilKind.Sand,7),clay=Dose(SoilKind.Ton,7);  // ↳ Sand nähert sich dem Wasserwert schneller.
+        Check(sand>clay&&clay>7&&Dose(SoilKind.Ton,clay)>clay&&Dose(SoilKind.Sand,sand)<7.7m,"Langfristiger Puffer");  // ↳ Der Boden merkt sich die erste Gabe, ohne über das Ziel hinauszuschießen.
+        var forged=Reload(wet);Bed(forged).Soil.Layers=next with{Down=1001};  // ↳ Einen unmöglichen Schichtwechsel vor dem Schreiben abweisen.
+        bool refused=false;try{ValleyStore.Encode(forged);}catch(InvalidDataException){refused=true;}  // ↳ Nur die fachliche Ablehnung gilt als Erfolg.
+        Check(refused,"Manipulierte Schichtbilanz angenommen");  // ↳ Ein ungültiger Wasserfluss darf keinen neuen Spielstand erzeugen.
+        Bed(forged).Soil.Layers=next;Bed(forged).Soil.BufferPh=8;refused=false;  // ↳ Keine mögliche Mischung aus Brunnen, Reinwasser und Regen hat diesen Wert.
+        try{ValleyStore.Encode(forged);}catch(InvalidDataException){refused=true;}  // ↳ Die gültige Bilanz isoliert die pH-Prüfung.
+        Check(refused,"Unerreichbarer Boden-pH angenommen");  // ↳ Falsche Bodenwerte im Pflanzenrat verhindern.
+        Console.WriteLine("OK BODENSCHICHTEN · 10 l und 0 l, Ober- und Unterboden, zwei Nächte, Wurzeln, Verdunstung, Sand und Ton, Laden und fehlerhafter Übergang");  // ↳ Erst nach allen Gegenproben melden.
+    }  // ↳ Ende der Schichtprobe.
+
     static void FoldedCanopyReadings(){  // ↳ Am Tisch und auf der Wiese denselben Schirm schließen, laden und wieder öffnen.
         var v=Valley.Create(263);v.F.Money=500;int id=v.F.Next;  // ↳ Gleicher Himmel, gleicher Hof und gleiche Tageszeit für alle Stellungen.
         Accept(v.Build("terrace",new(-7,6)));Work(v,v.Order("hoe",new(0,0)));Work(v,v.Order("sow",new(0,0),"radish"));  // ↳ Eine wirkliche Pflanze empfängt das Licht des Klimamodells.
@@ -811,6 +1096,42 @@ internal static class HabitatTests  // ↳ Definiert die Klasse HabitatTests
         Console.WriteLine($"OK LUFTFRACHT · Driftweg frei {(int)MathF.Round(open.Length)} m in 4 s, durch die Düse mit Schritten bis {(int)MathF.Round(100*stride)} cm, an der Wand entlang um die Ecke in die Tasche, {ways} Wege ohne Wand · Staub von Kies, Trampelpfad und trockenem Beet, keiner bei Regen, Nebel und Schnee · Laub einer Böennacht: {taken} von 100 ziehen ab, {held} bleiben vor dem Zaun, {wallFoot} am Wandfuß, {lost} gehen über die Grenze, im Windschatten bleibt alles liegen · Samen mit der Luft am Ort, Regel Ausbreitung und Laden");  // ↳ Gibt $"OK LUFTFRACHT · Driftweg frei… aus
     }  // ↳ Ende von AirCargoReadings
 
+    static void LastCrown(Valley original){  // ↳ Nach 14 echten Trockenstressnächten genau eine gefährdete Pflanze behandeln.
+        var risk=Reload(original);var bed=risk.F.Tiles.Single();  // ↳ Derselbe geschädigte Tomatenbestand wie bei der Mindesternte.
+        static Result Choose(Valley v,bool allow){  // ↳ In jeder geladenen Kopie die tatsächlich vorhandene Pflanze auswählen.
+            var t=v.F.Tiles.Single();return v.PermitLoss(t,v.History(t)!,v.F.Day,allow);  // ↳ Die Freigabe gilt weder hofweit noch für eine spätere Aussaat.
+        }  // ↳ Ende der Bestandswahl.
+        static void Close(Valley v,int moisture){  // ↳ Den nächsten Tag einmal identisch belasten oder die Wasserversorgung wiederherstellen.
+            v.F.Weather="sun";v.F.Tiles.Single().Soil.Moisture=moisture;Accept(v.Finish());  // ↳ Der normale Tagesabschluss entscheidet über den Verlust.
+        }  // ↳ Ende der Nacht.
+        var older=risk.History(bed)!;int day=risk.F.Day;var cash=risk.F.Money;  // ↳ Alte Auswahl, Tag und Kasse vor dem Bestätigen merken.
+        Accept(Choose(risk,true));Check(!Choose(risk,true).Ok&&risk.F.Money==cash,"Doppelte Freigabe");  // ↳ Die Ausnahme kauft weder Ernte noch Saat.
+        risk=Reload(risk);Check(!risk.PermitLoss(bed,older,day,false).Ok,"Alte Beetwahl nach Laden");  // ↳ Eine fremde Instanz kann die Entscheidung nicht überschreiben.
+        var stop=Reload(risk);Accept(Choose(stop,false));Close(stop,0);  // ↳ Rücknahme vor der Nacht behält den Mindestschutz.
+        Check(stop.F.Tiles.Single().Crop=="tomato","Widerruf unwirksam");  // ↳ Der Kontrollbestand bleibt stehen.
+        var rain=Reload(risk);Close(rain,82);  // ↳ Bei rechtzeitiger Erholung ist die Freigabe kein Befehl zum Absterben.
+        Check(rain.History(rain.F.Tiles.Single()) is {LossDay:0},"Freigabe nach Erholung geblieben");  // ↳ Die Erlaubnis darf sich nicht verlängern.
+        var protectedCrop=Reload(risk);Accept(protectedCrop.SignDeal(protectedCrop.DealQuote("radish",new DealCycle(1,7))));  // ↳ Zuerst eine andere Ware mit früherem Abholtermin vereinbaren.
+        Check(protectedCrop.LossBlock(protectedCrop.F.Tiles.Single())==null,"Fremde Ware sperrte die Tomate");  // ↳ Das Haus selbst ist keine Sperre für alle Kulturen.
+        Accept(protectedCrop.SignDeal(protectedCrop.DealQuote("tomato",new DealCycle(1,7){Start=5},buyer:"inn")));  // ↳ Den Vertrag erst nach der Einwilligung abschließen.
+        protectedCrop=Reload(protectedCrop);  // ↳ Die chronologische Reihenfolge der beiden Hausverträge mitladen.
+        Check(protectedCrop.Deal?.K=="radish"&&protectedCrop.ContractFor("tomato")!=null,"Tomatenvertrag stand nicht hinter der früheren Abholung");  // ↳ Die Gegenprobe muss den späteren Vertrag tatsächlich erreichen.
+        Close(protectedCrop,0);  // ↳ Auch neue Verpflichtungen über einen Speicherwechsel prüfen.
+        Check(protectedCrop.F.Tiles.Single().Crop=="tomato"&&!Choose(protectedCrop,true).Ok,"Liefervertrag umgangen");  // ↳ Derselbe Schutz bei früher und später Vertragswahl.
+        var policy=Seed();Accept(policy.SetDryRule(2));Accept(policy.TakeCover());  // ↳ Die Versicherung beginnt am Tag der Aussaat.
+        policy.SetNature(HabitatSettings.Relaxed with{Damage=3});  // ↳ Ohne Versuch oder Liefervertrag verbleibt die Police als eigene Sperre.
+        for(int i=0;i<14;i++)Close(policy,0);  // ↳ Gleiche Trockenbelastung bis zum letzten Trieb.
+        Check(!Choose(policy,true).Ok&&policy.LossBlock(policy.F.Tiles.Single())?.Contains("Ernteversicherung")==true,"Versicherte Pflanze gefährdet");  // ↳ Kein freiwilliger Verlust bei versicherter Ernte.
+        var broken=Reload(risk);broken.History(broken.F.Tiles.Single())!.LossDay++;  // ↳ Keine vorgestellte Erlaubnis akzeptieren.
+        bool refused=false;try{ValleyStore.Encode(broken);}catch(InvalidDataException){refused=true;}  // ↳ Die Sicherungsprüfung muss das falsche Datum erkennen.
+        Check(refused,"Falscher Freigabetag");  // ↳ Ein späterer Totalausfall wäre unbeabsichtigt.
+        var stock=risk.Stock;int seed=risk.F.Seeds["tomato"];Close(risk,0);risk=Reload(risk);  // ↳ Die schwere Belastung bleibt bestehen.
+        Check(risk.F.Tiles.Single().Crop==""&&risk.F.Money==stop.F.Money&&risk.Stock==stock&&risk.F.Seeds["tomato"]==seed&&!risk.Order("harvest",new(0,0)).Ok,"Totalausfall buchte Ware oder Saat");  // ↳ Kein nachträglicher Mindestverkauf.
+        Work(risk,risk.Order("sow",new(0,0),"radish"));  // ↳ Ein leer gewordenes Beet kann erneut angebaut werden.
+        Check(Reload(risk).History(risk.F.Tiles.Single()) is {LossDay:0},"Folgekultur übernahm das Risiko");  // ↳ Die nächste Pflanze startet mit Schutz.
+        Console.WriteLine("OK MINDESTERTRAG · Ausfall nur nach Freigabe und weiterer Dürre, Widerruf, Erholung, zweiter Liefervertrag, Ernteversicherung, Laden und Wiedersaat");  // ↳ Den seltenen Sonderpfad gesondert belegen.
+    }  // ↳ Ende der Prüfung auf den letzten Trieb.
+
     static void Individuals()  // ↳ Definiert die Aktion Individuals
     {  // ↳ Beginn von Individuals
         var a=Seed();  // ↳ Initialisiert a mit Seed()
@@ -829,6 +1150,7 @@ internal static class HabitatTests  // ↳ Definiert die Klasse HabitatTests
         int[] lost=places.Where(k=>a.Specimen(t,k).Dead).ToArray();  // ↳ Initialisiert lost mit ein Array aus places.Where(k=>a.Specimen(t,k).Dead)
         Check(lost.Length>0&&lost.Length<n&&a.Game.HarvestUnits(t)>=1,"Ausfall und Mindesternte");  // ↳ Prüft „Ausfall und Mindesternte“
         Check(lost.Any(k=>a.Specimen(t,k).Decay>1&&a.FloraAt(a.RootLocation(t,k)).Humus>0),"Kein Abbau zu Humus");  // ↳ Prüft „Kein Abbau zu Humus“
+        LastCrown(a);  // ↳ Den unveränderten Kontrollhof neben der einmaligen Ausnahme fortführen.
         var survivor=Reload(a);  // ↳ Initialisiert survivor mit Reload(a)
         var plant=survivor.F.Tiles.Single();  // ↳ Initialisiert plant mit den eindeutigen Treffer aus survivor.F.Tiles
         for(int i=0;i<4;i++){  // ↳ Wiederholt den Schritt, solange i<4
@@ -920,6 +1242,7 @@ internal static class HabitatTests  // ↳ Definiert die Klasse HabitatTests
                 int Sum(byte[] layer)=>layer.Sum(x=>(int)x);  // ↳ Die Rasterwerte als Summen ohne erfundene Flächen- oder Gewichtseinheit melden.
                 Console.WriteLine($"BEWUCHS · {at} · Mahden {cuts} · Gehölzzellen über 18 {shrubs} · Höhe gemäht/ungemäht {copy.FloraAt(cut).Height}/{copy.FloraAt(wild).Height}"+  // ↳ Beide Messzellen und den Bestand der ganzen Karte unterscheiden.
                     $" · Rastersummen Gras {Sum(land.Grass)} Blüten {Sum(land.Flowers)} Gehölz {Sum(land.Wood)} Streu {Sum(land.Litter)} Humus {Sum(land.Humus)} Verdichtung {Sum(land.Compaction)} Spuren {Sum(land.Tracks)} Moos {Sum(land.Moss)}"+  // ↳ Streu umfasst auch Schnittgut und ist kein eigener Totholzwert.
+                    $" · Totholz Obst {land.OrchardWood?.Sum(b=>(int)b)??0} Laubbaum {land.LeafWood?.Sum(b=>(int)b)??0}"+  // ↳ Getrennte Totholzlager ohne Doppelzählung in der Streu.
                     $" · Stand Start/vor/nach/max {start.Length}/{before.Length}/{after.Length}/{peak} B · verwalteter Prozessspeicher Start/jetzt {heap}/{GC.GetTotalMemory(true)} B · {timer.ElapsedMilliseconds} ms");  // ↳ Speicher nach Bereinigung als Momentaufnahme ausgeben.
             }  // ↳ Die vollständigen Vergleiche laufen auch ohne Ausgabetext.
             if(season==4*years)Check(cuts==years&&(years<20||shrubs>0),at+" · Mahd und Ansiedlung");  // ↳ Ab der bisherigen Referenzdauer auch tatsächliche Gehölzansiedlung verlangen.

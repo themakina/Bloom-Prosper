@@ -5,6 +5,10 @@ if(args is ["--freibau"]){PlacementTests.Run();return;}  // ↳ Startet den gezi
 if(args is ["--gartenform"]){ShapeTests.FreeBeds();HabitatTests.CutTests();return;}  // ↳ Führt den Zweig aus, wenn args is ["--gartenform"]
 if(args.Contains("--regen")){GardenAdviceTests.Run().GetAwaiter().GetResult();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--regen")
 if(args is ["--summer-garden",var sourceGarden,var targetGarden]){ShowGarden.Extend(sourceGarden,targetGarden);return;}  // ↳ Führt den Zweig aus, wenn args is ["--summer-garden",var…
+if(args is ["--local-model",var bidModel,var bidPort,"--mitgebot"]){  // ↳ Unabhängig von der langen Messreihe genau ein Erstgebot prüfen.
+    ReasoningTests.BidRoute(new(true,int.Parse(bidPort),bidModel,Seconds:60)).GetAwaiter().GetResult();  // ↳ Nur der ausdrücklich angegebene lokale Dienst darf antworten.
+    Console.WriteLine("OK LOKALES MITGEBOT · ein Modellgebot, klassischer Vergleich, Übergabe und Zahlung nach Laden");return;  // ↳ Keine Namen, Beträge oder Modelltexte protokollieren.
+}  // ↳ Übrige Messwege unverändert lassen.
 if(args is ["--local-model",var modelName,var port]){ReasoningTests.External(modelName,int.Parse(port)).GetAwaiter().GetResult();return;}  // ↳ Führt den Zweig aus, wenn args is ["--local-model",var modelName…
 if(args is ["--real-model",var realName,var realPort,..var realRest]){RealModelTests.Run(realName,int.Parse(realPort),realRest.Length>0?int.Parse(realRest[0]):3,realRest is [_,"kurz"]).GetAwaiter().GetResult();return;}  // ↳ Führt den Zweig aus, wenn args is ["--real-model",var realName,var…
 if(args is ["--geraeteprobe"]){DeviceBenchmarkTests.Run().GetAwaiter().GetResult();return;}  // ↳ Prüft die Geräteempfehlung getrennt vom Volltest.
@@ -82,14 +86,17 @@ if(args.Contains("--wet")){WetTests.Run();return;}  // ↳ Führt den Zweig aus,
 if(args.Contains("--frost")){FrostTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--frost")
 if(args.Contains("--heat")){HeatTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--heat")
 if(args.Contains("--downpour")){DownpourTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--downpour")
+if(args.Contains("--wetterstation")){StationTests.Run();return;}  // ↳ Prüft nur Talprognose, Kauf, Umstellen und Rückschau der Wetterstation.
 if(args.Contains("--start")){StartTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--start")
 if(args.Contains("--handgriffe")){WorldActionTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--handgriffe")
 if(args.Contains("--sound")){SoundTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--sound")
 if(args.Contains("--enterprise")){EnterpriseTests.Run();UpkeepTests.Run();DealTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--enterprise")
+if(args.Contains("--hofuebergabe")){TakeoverTests.Run();return;}  // ↳ Kurzlauf der Hofübergabe (BP-072.04).
 CounselTests.Run();  // ↳ Ruft CounselTests.Run auf
 PrecisionTests.Run();  // ↳ Ruft PrecisionTests.Run auf
 DecimalTests.Run();  // ↳ Ruft DecimalTests.Run auf
 FinanceTests.Run();  // ↳ Ruft FinanceTests.Run auf
+TakeoverTests.Run();  // ↳ Prüft die Hofübergabe mit Kredit, Personal und Vertrag im Gesamtlauf.
 EnterpriseTests.Run();  // ↳ Ruft EnterpriseTests.Run auf
 HouseFinishTests.Run();  // ↳ Sichert die Auswahl und Abrechnung der Holzlasur auch im Gesamtlauf.
 UpkeepTests.Run();  // ↳ Ruft UpkeepTests.Run auf
@@ -122,6 +129,7 @@ WetTests.Run();  // ↳ Ruft WetTests.Run auf
 FrostTests.Run();  // ↳ Ruft FrostTests.Run auf
 HeatTests.Run();  // ↳ Ruft HeatTests.Run auf
 DownpourTests.Run();  // ↳ Ruft DownpourTests.Run auf
+StationTests.Run();  // ↳ Prüft Talprognose und Wetterstation nach den Wetterketten, weil die Station deren Abendtemperatur misst.
 GardenTrials.Run();  // ↳ Ruft GardenTrials.Run auf
 ContinuityTests.Run();  // ↳ Ruft ContinuityTests.Run auf
 WayTests.Run();  // ↳ Ruft WayTests.Run auf

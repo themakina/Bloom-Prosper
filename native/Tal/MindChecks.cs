@@ -33,10 +33,140 @@ public partial class Main  // ↳ Definiert die Klasse Main
         yield return 0;  // ↳ Vor der nächsten Probe alle alten Bedienelemente ausblenden.
         GD.Print("OK PROFILÜBERNAHME · ausgeschaltetes Profil erneut gespeichert, Hofwechsel ohne alte Übernahme, kein Download");  // ↳ Die Kontrolle benötigt keinen laufenden Dienst.
     }  // ↳ Ende der lokalen Gegenprobe.
+    IEnumerable<int> ContractMemoryChecks(){  // ↳ Geprüfte Abholungen nach dem Laden über den Betrieb finden.
+        Open("");LoadWorld(Valley.Create(263));yield return 0;V.F.Money=500;  // ↳ Der Prüfhof startet ohne Modell und ohne gespeicherte Erinnerung.
+        var quote=V.DealQuote("radish",new(2,1),true);Must(V.SignDeal(quote).Ok,"Liefervertrag am Prüfhof");  // ↳ Eine Teilmenge und danach eine vollständige Lieferung.
+        while(V.F.Day<quote.First)Must(V.Finish().Ok,"Tag vor Abholung");  // ↳ Echte Liefertermine abwarten.
+        Stock(quote.K,3);Must(V.Finish().Ok,"Drei Stück abholen");  // ↳ Für die übrige Menge wird eine Strafe fällig.
+        Stock(quote.K,quote.Units);Must(V.Finish().Ok,"Restlichen Termin erfüllen");  // ↳ Kein Bonus nach der Teilmenge.
+        var data=ValleyStore.Encode(V);LoadWorld(ValleyStore.Decode(data));yield return 0;  // ↳ Nach dem Vertragsende sind keine aktiven Abholungen mehr sichtbar.
+        Open("options");yield return 0;Hit("Bloom Intelligence");yield return 0;Hit("Gespräche");yield return 0;  // ↳ Den bestehenden Zugang verwenden.
+        var keys=Valley.Content.Buyers.Keys.Order(StringComparer.Ordinal).ToList();  // ↳ Keine Abhängigkeit von der ursprünglichen Reihenfolge der Betriebe.
+        int target=4+keys.IndexOf(quote.Buyer);Choose("memory.actor",target);yield return 0;  // ↳ Die Mühle anhand des Vertrags auswählen.
+        Must(Ui.VisibleContracts.Count==2&&Ui.VisibleContracts[0].Paid==quote.Price,"Letzte Abholung und früherer Engpass");  // ↳ Die neueste vollständige Zahlung steht zuerst.
+        var edit=Ui.Widget<LineEdit>("memory.search");edit.Text="Wann gab es zu wenig Radieschen?";edit.EmitSignal(LineEdit.SignalName.TextChanged,edit.Text);yield return 0;  // ↳ Die Frage nach Fehlmengen findet auch eine Teilabholung.
+        Must(Ui.VisibleContracts.Single() is {Units:3,Fee:>0}&&ValleyStore.Encode(V).SequenceEqual(data),"Suche ohne Änderung des Hofs");  // ↳ Die Treffer enthalten keine fremde Zahlung.
+        edit.Text="Ohne Vertragsstrafe";edit.EmitSignal(LineEdit.SignalName.TextChanged,edit.Text);yield return 0;  // ↳ Ausschluss und positive Suche wechseln ohne den Betrieb zu verlassen.
+        Must(Ui.VisibleContracts.Single().Units==quote.Units,"Nur die vollständige Lieferung ohne Strafe");  // ↳ Auch nach einer Teilabholung die richtige Menge prüfen.
+        edit.Text="Gasthaus mit Strafe";edit.EmitSignal(LineEdit.SignalName.TextChanged,edit.Text);yield return 0;  // ↳ In der Mühle nach einem anderen Käufer fragen.
+        Must(Ui.VisibleContracts.Count==0,"Die Frage wechselt den Betrieb nicht");  // ↳ Keine automatische Preisgabe fremder Daten.
+        edit.Text="Mit Strafe und bezahlt";edit.EmitSignal(LineEdit.SignalName.TextChanged,edit.Text);yield return 0;  // ↳ Zur anteiligen Zahlung zurückkehren.
+        Must(Ui.VisibleContracts.Single().Units==3&&data.SequenceEqual(ValleyStore.Encode(V)),"Teilzahlung nach Ausschlussfrage");  // ↳ Keine gespeicherten Suchdaten.
+        int controls=Ui.AuditPremium();Hit("Betrieb vergessen");yield return 0;  // ↳ Das erste Drücken darf nichts löschen.
+        Choose("memory.actor",target==4?5:4);yield return 0;  // ↳ Den Betrieb bei laufender Bestätigung wechseln.
+        Must(!Ui.HasAction("Betrieb endgültig vergessen")&&Ui.VisibleContracts.Count==0&&V.RecallContracts(quote.Buyer).Count==2,"Keine fremden Treffer und keine übertragene Bestätigung");  // ↳ Abbruch beim Wechsel.
+        Choose("memory.actor",target);yield return 0;Must(Ui.VisibleContracts.Count==2,"Keine alte Suche beim Wechsel");  // ↳ Kein fremder Suchbegriff.
+        decimal cash=V.F.Money;Hit("Betrieb vergessen");yield return 0;Hit("Betrieb endgültig vergessen");yield return 0;  // ↳ Beide Schritte ausdrücklich auslösen.
+        Must(Ui.VisibleContracts.Count==0&&V.F.Money==cash&&ValleyStore.Decode(ValleyStore.Encode(V)).RecallContracts(quote.Buyer).Count==0,"Nur die Erinnerung vergessen");  // ↳ Die gebuchte Zahlung bleibt bestehen.
+        Hit("Zum Spielmenü");yield return 0;Open("");  // ↳ Keine Spiegelung in den folgenden Prüfhof.
+        GD.Print("OK ABHOLRÜCKBLICK · Vertrag mit Teilmenge, Abholung, Suche, Betriebswechsel, Vergessen und Laden · ",controls," Bedienflächen");  // ↳ Die Wirkung ohne Modell belegen.
+    }  // ↳ Ende der Bedienprobe.
+    IEnumerable<int> ContractBidChecks(){  // ↳ Beim Einzelgebot und beim Mitbieten die letzte Vertragsware absichern.
+        Open("");LoadWorld(Valley.Create(263));yield return 0;V.F.Money=200;  // ↳ Unabhängiger Hof mit einer fälligen Abholung.
+        Must(V.Build("stand",new(0,5)).Ok,"Eigener Hofstand");Stock("radish",1);  // ↳ Genau ein vorhandenes Stück der vereinbarten Güte.
+        Must(V.SignDeal(V.DealQuote("radish",new(1,7){Start=1},quantity:1,buyer:"mill")).Ok,"Radieschen zur Abholung");  // ↳ Die ganze Menge wird morgen gebraucht.
+        int stand=V.S.Sites.Single(s=>s.Kind=="stand").Id;int who=V.Bids(stand,"radish",1,1,0).First(b=>b.Accepts).Person;  // ↳ Erreichbares Einzelgebot.
+        Open("shop");yield return 0;Hit("Kundengebote");yield return 0;Hit("Verhandeln "+who);yield return 0;  // ↳ Ohne Modell zur regulären Zusage.
+        var before=ValleyStore.Encode(V);Hit("Lieferung zusagen");yield return 0;  // ↳ Die vorgesehene Fahrt würde eine Lücke öffnen.
+        Must(Ui.HasAction("Ware behalten")&&Ui.HasAction("Trotz Lücke verkaufen")&&!V.Busy,"Vertragswarnung im Gespräch");  // ↳ Noch kein Auftrag.
+        Hit("Ware behalten");yield return 0;Must(before.SequenceEqual(ValleyStore.Encode(V)),"Zurück ohne Reservierung");  // ↳ Erstangebot bleibt verfügbar.
+        Hit("Andere Gebote");yield return 0;var rival=Ui.OtherOffers!.First();Hit("Mitbieten "+rival.Actor);yield return 0;  // ↳ Derselbe Artikel für einen zweiten Käufer.
+        var price=Ui.Widget<LineEdit>("pair.price");price.Text="199";price.EmitSignal(LineEdit.SignalName.TextChanged,price.Text);yield return 0;  // ↳ Alle tatsächlichen Haushaltsgrenzen gelten weiter.
+        Hit("Beide fragen");yield return 0;var expected=Ui.BidPair!.Rival.Price.Total;Hit("Gespräch wählen "+rival.Actor);yield return 0;  // ↳ Eine Wahl allein reserviert keine Ware.
+        Hit("Lieferung zusagen");yield return 0;Must(Ui.HasAction("Trotz Lücke verkaufen")&&before.SequenceEqual(ValleyStore.Encode(V)),"Auch Mitgebot vor Vertragslücke gesperrt");  // ↳ Kein zweiter Weg ohne Bestätigung.
+        decimal cash=V.F.Money;Hit("Trotz Lücke verkaufen");yield return 0;Must(V.Busy&&V.S.Intelligence!.Pending?.Actor==rival.Actor,"Mitgebot bewusst angenommen");  // ↳ Auftrag gilt nur für den gewählten Haushalt.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;Drain();  // ↳ Unterwegs neu laden.
+        Must(V.F.Money==cash+expected&&V.Stock==0&&V.Experience(who)==null&&V.Experience(rival.Actor)?.Paid==expected,"Mitgebot nur einmal bezahlt");  // ↳ Keine Übergabe an den ursprünglichen Käufer.
+        GD.Print("OK VERTRAGSGEBOT · erst zurück, dann Mitgebot trotz Lücke bestätigt, eine Zahlung nach Laden");  // ↳ Ohne Namen oder Modelltexte.
+    }  // ↳ Der Abholvertrag selbst bleibt bestehen.
+    IEnumerable<int> PriceAdviceChecks(){  // ↳ Einen unverbindlichen, nachgerechneten Preis über die echte Bedienung prüfen.
+        Open("");LoadWorld(Valley.Create(263));yield return 0;V.F.Money=200;  // ↳ Hof mit genügend Startkapital und eigener Lagerware.
+        Must(V.Build("stand",new(0,5)).Ok,"Stand für die Preisberatung");Stock("apple",3);  // ↳ Drei freie Äpfel erlauben ein Gegenangebot mit Restbestand.
+        int stall=V.S.Sites.Single(x=>x.Kind=="stand").Id;  // ↳ Der Vergleich verwendet den tatsächlich gebauten Stand.
+        Open("options");yield return 0;Hit("Bloom Intelligence");yield return 0;Hit("Bereiche");yield return 0;  // ↳ Den Markt im regulären Menü auswählen.
+        Choose("mind.mode",5);yield return 0;Hit("Hofgrenzen");yield return 0;  // ↳ Die bisherigen fünf Auswahlplätze gelten weiterhin.
+        Ui.Widget<HSlider>("market.day").Value=1000;yield return 0;Hit("Abbrechen");yield return 0;  // ↳ Der Entwurf darf den Rahmen noch nicht binden.
+        Must(V.Policy("market") is {Mode:Assistance.Recommendation,Limits:null},"Grenzen nur im Entwurf");  // ↳ Das Marktprofil enthält allein den neuen Modus.
+        Hit("Hofgrenzen");yield return 0;int controls=Ui.AuditPremium();  // ↳ Die Felder sind im selben Fenster erreichbar.
+        var amount=Ui.Widget<LineEdit>("market.day.number");  // ↳ Centgenau über das normale Eingabefeld prüfen.
+        foreach(string text in new[]{"1,234","100,00"}){  // ↳ Mehr als zwei Nachkommastellen dürfen nicht still gerundet werden.
+            amount.Text=text;amount.EmitSignal(LineEdit.SignalName.TextChanged,text);yield return 0;  // ↳ Tatsächliche Eingabeprüfung auslösen.
+            Must(Ui.HasAction("Grenzen speichern")==(text=="100,00"),"Tagesgrenze in Cent");  // ↳ Unzulässige Beträge sind gesperrt.
+        }  // ↳ Die Freigabe bleibt bis zum Speichern unverändert.
+        int permitted=V.Bids(stall,"apple",1,2,0).First(b=>b.Accepts).Person;  // ↳ Eine erlaubte Verhandlung für zwei Stück beibehalten.
+        int denied=V.Bids(stall,"apple",1,1,0).First(b=>b.Accepts&&b.Person!=permitted).Person;  // ↳ Den zweiten Käufer gezielt ausschließen.
+        Ui.Widget<CheckButton>("market.buyer."+denied).ButtonPressed=false;yield return 0;  // ↳ Der ausgeschlossene Kontakt bleibt als normaler Kunde sichtbar.
+        Must(V.Policy("market").Limits==null,"Kein Speichern durch den einzelnen Schalter");  // ↳ Die Entwurfswahl allein genügt nicht.
+        Ui.Widget<SpinBox>("market.keep.number").Value=1;yield return 0;Hit("Grenzen speichern");yield return 0;  // ↳ Ein Apfel muss verfügbar bleiben.
+        Must(V.Policy("market").Limits is {Daily:100,Keep:1} limits&&!limits.Allows(denied)&&limits.Allows(permitted),"Grenzen und Haushaltswahl gemeinsam gespeichert");  // ↳ Beide Ebenen müssen nach dem Bestätigen wirksam sein.
+        Hit("Hofgrenzen");yield return 0;Hit("Ohne Grenzen");yield return 0;  // ↳ Die ursprüngliche Erlaubnis nur im Entwurf anzeigen.
+        Must(Ui.Widget<CheckButton>("market.buyer."+denied).ButtonPressed,"Freier Entwurf");  // ↳ Alle vier Käufer sind zunächst wieder sichtbar.
+        Hit("Abbrechen");yield return 0;  // ↳ Die echte Sperre bleibt erhalten.
+        Hit("Zum Handel");yield return 0;Hit("Kundengebote");yield return 0;  // ↳ Mit demselben Hof in den Verkauf wechseln.
+        Ui.Widget<HSlider>("bids.amount").Value=1;yield return 0;yield return 0;  // ↳ Für den ausgesperrten Verhandlungspartner ist eine Lieferung möglich.
+        Must(!Ui.HasAction("Verhandeln "+denied)&&Ui.HasAction("Zusage "+denied)&&Ui.HasAction("Verhandeln "+permitted),"Gezielte Gesprächssperre ohne Eingriff in direkte Gebote");  // ↳ Keinen normalen Verkauf buchen.
+        GD.Print("OK KUNDENFREIGABE · Gesprächssperre je Haushalt, direkte Zusage zugänglich, zurückgesetzter Entwurf abgebrochen");  // ↳ Die Oberflächenprobe nutzt die echten gesicherten Schalter.
+        Ui.Widget<HSlider>("bids.amount").Value=2;yield return 0;yield return 0;  // ↳ Eine zulässige Menge lässt tatsächlich ein Stück frei.
+        int partner=V.Bids(stall,"apple",1,2,0).First(b=>b.Accepts).Person;var saved=ValleyStore.Encode(V);  // ↳ Vor der ersten Anfrage den unveränderten Stand sichern.
+        Hit("Verhandeln "+partner);yield return 0;yield return 0;  // ↳ Ohne lokalen Dienst liefert der Kern die Empfehlung.
+        Must(Ui.HasAction("Preis einsetzen")&&!Ui.HasAction("Absagen")&&!Ui.HasAction("Lieferung zusagen"),"Reine Preisempfehlung");  // ↳ Keine Zusage oder Absage auf diesem Weg.
+        controls+=Ui.AuditPremium();Hit("Preis einsetzen");yield return 0;  // ↳ Nur das Preisfeld soll sich ändern.
+        Must(Bloom.Euro.TryUnit(Ui.Widget<LineEdit>("talk.price").Text,out var price)&&price>0&&Ui.HasAction("Gegenangebot"),"Vorgeschlagener Preis im Gegenangebot");  // ↳ Den vorgeschlagenen Betrag ausdrücklich absenden.
+        Hit("Gegenangebot");yield return 0;yield return 0;Hit("Zurück zu den Geboten");yield return 0;  // ↳ Ein weiterer Preisvergleich ohne Auftrag.
+        Must(saved.SequenceEqual(ValleyStore.Encode(V))&&!V.Busy,"Preisempfehlung ohne Buchung oder Erinnerung");  // ↳ Der ganze Hof muss unverändert sein.
+        Open("");GD.Print("OK PREISEMPFEHLUNG · Tagesrahmen, freier Bestand, Centprüfung, Abbruch, Preis einsetzen und Gegenangebot ohne Buchung · ",controls," Bedienflächen");  // ↳ Getrennte Abnahme ohne echtes Modell.
+    }  // ↳ Ende der Preisprobe.
+    IEnumerable<int> FarmOfferChecks(){  // ↳ Im normalen Weltbereich eigene Mindestpreise für die nächsten Ernten erlauben.
+        Open("");LoadWorld(Valley.Create(263));yield return 0;  // ↳ Neuer Hof ohne vorherige Freigabe.
+        Open("options");yield return 0;Hit("Bloom Intelligence");yield return 0;  // ↳ Gewöhnlicher Bereichseinstieg.
+        foreach(int frame in Module("Bloom World","world"))yield return frame;  // ↳ Das vorhandene Suchfeld nutzen.
+        Must(!Ui.Widget<CheckButton>("world.price").ButtonPressed,"Bisherige Lieferungen ohne Preisversuch");  // ↳ Kein still geänderter Standard.
+        Choose("mind.mode",2);yield return 0;Ui.Widget<CheckButton>("world.price").ButtonPressed=true;yield return 0;Ui.AuditPremium();  // ↳ Freigabe und Preisversuch getrennt wählen.
+        Hit("Zum Spielmenü");yield return 0;Open("");Must(V.Finish().Ok,"Anbau mit Preisplan");  // ↳ Erste reale Kultur am Folgetag.
+        var farm=V.Neighbours.Single(f=>f.Plan!=null);var plan=farm.Plan!;  // ↳ Wirkliches Ziel im Saisonsortiment.
+        Must(plan.OwnPrice&&V.Policy("world").PricePlans,"Preis beim Anbau gebunden");  // ↳ Kein Ersatz bestehender Lieferungen.
+        while(V.F.Day<plan.Due-1)Must(V.Finish().Ok,"Bis zur ersten Preisrunde");  // ↳ Normale Tageswechsel.
+        V.F.Market[plan.Crop].Supply=60;Must(V.Finish().Ok,"Überangebot");  // ↳ Gezieltes Überschussszenario wie in der Kernprobe.
+        var before=ValleyStore.Encode(V);LoadWorld(ValleyStore.Decode(before));yield return 0;  // ↳ Der Preisversuch muss durch Laden erhalten bleiben.
+        Open("options");yield return 0;Hit("Bloom Intelligence");yield return 0;Hit("Talgeschehen");yield return 0;  // ↳ Im vorhandenen Nachbarbereich weitergehen.
+        Hit("Preisversuche");yield return 0;Ui.AuditPremium();  // ↳ Keine verdeckten Tasten des Protokolls.
+        Must(Ui.ShownOffer is {Left:>0,Rejected:1} shown&&shown==V.Neighbours[farm.Id].Answer&&shown.Ask<shown.Before,"Preis und Lager im Talgeschehen");  // ↳ Wirklich angezeigte Zahlen statt Nachberechnung.
+        Hit("Zurück zum Protokoll");yield return 0;Must(Ui.ShownOffer==null&&before.SequenceEqual(ValleyStore.Encode(V)),"Lesen ohne erneute Abgabe");  // ↳ Keine Preis- oder Mengenänderung.
+        Hit("Zum Spielmenü");yield return 0;Open("");  // ↳ Nächster Prüfhof.
+        GD.Print("OK PREISKARTEN · freiwillige Preisgrenzen ab Anbau, Mindestpreis, Ablehnung und Lager nach Laden, zurück zum Protokoll");  // ↳ Nur die sichtbare Bedienung belegen.
+    }  // ↳ Bestehende Standardlieferung bleibt gesondert geprüft.
+    IEnumerable<int> TourPermissionChecks(){  // ↳ Im eigenen Hof über die Bedienelemente der Bereiche steuern.
+        Open("");LoadWorld(Valley.Create(263));yield return 0;V.F.Money=200;  // ↳ Frische Marktbedingungen.
+        Must(V.Build("stand",new(0,5)).Ok,"Hofstand für Tour");Stock("apple",3);Stock("radish",3);  // ↳ Zwei Waren für echte Dorfwege.
+        Open("options");yield return 0;Hit("Bloom Intelligence");yield return 0;Hit("Bereiche");yield return 0;  // ↳ Kein Modell erforderlich.
+        foreach(int frame in Module("Bloom Social","relations"))yield return frame;  // ↳ Zustimmung für die Aussprache sichtbar ändern.
+        Choose("mind.right",0);yield return 0;Must(!V.Policy("relations").CanOrder,"Aussprache nur lesen");  // ↳ Keine Änderung der Beziehung.
+        Choose("mind.right",2);yield return 0;Must(V.Policy("relations").CanOrder,"Aussprache wieder frei");  // ↳ Nur nach ausdrücklicher Wahl.
+        foreach(int frame in Module("Bloom Logistics","logistics"))yield return frame;  // ↳ Eigenes Profil für Verkaufstouren.
+        Hit("Tourgrenzen");yield return 0;Ui.AuditPremium();  // ↳ Vollständiger Zugriff ohne überlappende Schaltflächen.
+        Ui.Widget<SpinBox>("tour.load.number").Value=1;yield return 0;  // ↳ Echte Mengenobergrenze.
+        Ui.Widget<SpinBox>("tour.time.number").Value=180;yield return 0;  // ↳ Rückkehrbudget in Spielminuten.
+        var minimum=Ui.Widget<LineEdit>("tour.minimum.number");minimum.Text="99999,00";minimum.EmitSignal(LineEdit.SignalName.TextChanged,minimum.Text);yield return 0;  // ↳ Den Eurobetrag eingeben, der Schieberegler zählt einzelne Cent.
+        Ui.Widget<CheckButton>("tour.buyer.2").ButtonPressed=false;yield return 0;Hit("Grenzen speichern");yield return 0;  // ↳ Alles gemeinsam speichern.
+        Must(V.Policy("logistics").Tour is {Units:1,Minutes:180,Minimum:99999,Excluded:1},"Alle Tourgrenzen gespeichert");  // ↳ Keine Übernahme im anderen Modul.
+        Hit("Bereich zurücksetzen");yield return 0;Hit("Tourgrenzen");yield return 0;Hit("Ohne Grenzen");yield return 0;Hit("Abbrechen");yield return 0;  // ↳ Erhalt bei Rücksetzen und abgebrochenem Entwurf.
+        Hit("Zur Tagesplanung");yield return 0;yield return 0;  // ↳ Aus demselben Profil direkt zur gesperrten Auswahl.
+        Must(Ui.Proposal is {Available:false} denied&&denied.State.Block.Contains("Tourgrenzen")&&!Ui.HasAction("Tour starten"),"Tour ohne Freigabe");  // ↳ Sichtbarer Grund.
+        Hit("Bereiche");yield return 0;Hit("Tourgrenzen");yield return 0;Hit("Ohne Grenzen");yield return 0;Hit("Grenzen speichern");yield return 0;  // ↳ Erst jetzt freigeben.
+        Hit("Zur Tagesplanung");yield return 0;yield return 0;  // ↳ Erneut mit derselben Ware vergleichen.
+        Must(Ui.HasAction("Tour starten")&&!V.Busy&&V.Stock==6&&V.Policy("logistics").Tour==null,"Keine automatische Fahrt");  // ↳ Handbestätigung bleibt nötig.
+        Hit("Zum Spielmenü");yield return 0;Open("");  // ↳ Zum folgenden unabhängigen Hof zurückkehren.
+        GD.Print("OK TOURRECHTE · Aussprache, Empfänger, Zeit und Erlös, Rücknahme, sichtbare Sperre und Auswahl ohne Buchung");  // ↳ Nutzerweg ohne private Angaben.
+    }  // ↳ Unabhängige Freigabeprüfung.
     IEnumerable<int> MindChecks(){  // ↳ Definiert MindChecks mit Rückgabetyp IEnumerable<int>
         if(!Testing)throw new InvalidOperationException("Nur im Testhof.");  // ↳ Lehnt die Eingabe mit InvalidOperationException ab, falls !Testing
         if(RequestedFormat() is {} requested)foreach(int frame in UseFormat(requested))yield return frame;  // ↳ Prüft die Gebotsansicht auf Wunsch auch in der kleinsten vorgesehenen Fenstergröße.
+        foreach(var step in ContractBidChecks())yield return step;  // ↳ Vor dem nächsten unabhängigen Marktgespräch den Abholbedarf prüfen.
         foreach(var step in SetupConsentChecks())yield return step;  // ↳ Beginnt vor der ersten Freigabe im eigenen Prüfverzeichnis.
+        foreach(var step in ContractMemoryChecks())yield return step;  // ↳ Getrennter Betrieb ohne Modellzugriff.
+        foreach(var step in FarmOfferChecks())yield return step;  // ↳ Den eigenständigen Preisweg im Talgeschehen vor den Logistikrechten prüfen.
+        foreach(var step in TourPermissionChecks())yield return step;  // ↳ Tourgrenzen und Aussprache vor dem ersten Einzelgebot prüfen.
+        foreach(var step in PriceAdviceChecks())yield return step;  // ↳ Den Empfehlungsweg von der anschließenden verbindlichen Zusage trennen.
         phase="Bloom Intelligence";  // ↳ Setzt phase auf "Bloom Intelligence"
         Open("");LoadWorld(Valley.Create(263));yield return 0;V.F.Money=200;  // ↳ Ruft Open mit "" auf
         Must(V.Build("stand",new(0,5)).Ok,"Hofstand");  // ↳ Prüft „Hofstand“
@@ -78,20 +208,56 @@ public partial class Main  // ↳ Definiert die Klasse Main
         controls+=Ui.AuditPremium();  // ↳ Prüft die Rückwege bei ausgeblendeter Eingabe.
         var first=Ui.TalkPriceView;  // ↳ Liest die tatsächlich dargestellten Zeilen.
         Must(first.Count>1&&first[^1].Amount>3.50m&&first.Sum(p=>p.Amount)==2*first[^1].Amount&&!Ui.HasAction("Lieferung zusagen"),"Ungesendeter Entwurf ersetzt kein Gebot");  // ↳ Der Entwurf darf die Antwort weder ändern noch bestätigen.
+        Must(Ui.ProposedDifference==null,"Kein voriges Angebot in Runde eins");  // ↳ Die noch ungesendete Eingabe liefert keinen Vergleich.
         Hit("Zum Gespräch");yield return 0;yield return 0;  // ↳ Wechselt zurück in dieselbe Runde.
         Must(Ui.Widget<LineEdit>("talk.price").Text=="3,50","Preiswunsch bleibt beim Lesen erhalten");  // ↳ Schützt die noch nicht abgeschickte Eingabe.
         Hit("Gegenangebot");yield return 0;yield return 0;  // ↳ Übermittelt den Wunsch erst mit dem regulären Befehl.
         Hit("Preis erklären");yield return 0;yield return 0;  // ↳ Öffnet die neu ausgewählte Antwort.
         var next=Ui.TalkPriceView;  // ↳ Die Erklärung muss nun den vereinbarten Wunschpreis enthalten.
         Must(next.Count(p=>p.Label=="Wunschpreis")==1&&next[^1].Amount==3.50m&&next.Sum(p=>p.Amount)==7m,"Zwei Äpfel zu je 3,50 €");  // ↳ Verlangt den Wunschpreis genau einmal vor der weiteren Menge.
+        Must(Ui.ProposedDifference==7m-first.Sum(p=>p.Amount)&&Ui.ProposedDifference<0&&V.Experience(partner)==null,"Unverbindliche Differenz für beide Stücke");  // ↳ Weder Zahlungen noch Gesprächsabschlüsse aus der Vorschau ableiten.
         Hit("Zurück zu den Geboten");yield return 0;yield return 0;  // ↳ Schließt das Gespräch ohne Zusage oder Absage.
         Must(Ui.TalkPriceView.Count==0&&pristine.SequenceEqual(ValleyStore.Encode(V)),"Preiszeilen ohne Buchung und ohne Erinnerung");  // ↳ Kontrolliert den unveränderten Hof und die geleerte Ansicht.
         Ui.Widget<HSlider>("bids.amount").Value=1;yield return 0;  // ↳ Setzt Ui.Widget<HSlider>("bids… auf 1
         int who=V.Bids(stall,"apple",1,1,0).First(b=>b.Accepts).Person;  // ↳ Initialisiert who mit V.Bids(stall,"apple",1,1,0).First(b=>b…
         var cash=V.F.Money;var wallet=V.S.People[who].Wallet;  // ↳ Initialisiert cash mit V.F.Money
         Hit("Verhandeln "+who);yield return 0;  // ↳ Ruft Hit mit "Verhandeln "+who auf
+        var unchanged=ValleyStore.Encode(V);var field=Ui.Widget<LineEdit>("talk.price");  // ↳ Eine offene Eingabe von einem abgesendeten Wunsch unterscheiden.
+        field.Text="0,01";field.EmitSignal(LineEdit.SignalName.TextChanged,field.Text);yield return 0;  // ↳ Ein extrem niedriger ungesendeter Entwurf.
+        Hit("Andere Gebote");yield return 0;controls+=Ui.AuditPremium();  // ↳ Alle sichtbaren Alternativen über die Bedienung prüfen.
+        var competitor=Ui.OtherOffers!.First();  // ↳ Echte erreichbare Alternative aus der gezeichneten Reihenfolge.
+        Must(competitor.Actor!=who&&competitor.Bid.Total>.01m&&!Ui.HasAction("Lieferung zusagen"),"Eigene Erstgebote ohne Entwurf");  // ↳ Das Feld hat noch keinen Einfluss.
+        for(int visit=0;visit<2;visit++){  // ↳ Erst abbrechen und dann den zweiten Haushalt wählen.
+            Hit("Mitbieten "+competitor.Actor);yield return 0;controls+=Ui.AuditPremium();  // ↳ Bedienung bei größerer Schrift prüfen.
+            var amount=Ui.Widget<LineEdit>("pair.price");  // ↳ Eigenes Feld ohne Übernahme der ungesendeten Eingabe.
+            Must(amount.Text==""&&!Ui.HasAction("Beide fragen"),"Leerer Wunschpreis beim Mitbieten");  // ↳ Kein heimlicher Preisversand.
+            foreach(string value in new[]{"3,555","199"}){  // ↳ Ungültiger Bruchteil vor dem gültigen Preis.
+                amount.Text=value;amount.EmitSignal(LineEdit.SignalName.TextChanged,value);yield return 0;  // ↳ Echte Änderung im Eingabefeld.
+                Must(Ui.HasAction("Beide fragen")==(value=="199"),"Preis beim Mitbieten");  // ↳ Keine eigenmächtige Rundung.
+            }  // ↳ Nur eine bestätigte Eingabe senden.
+            Hit("Beide fragen");yield return 0;controls+=Ui.AuditPremium();  // ↳ Zwei unabhängig berechnete Antworten.
+            var pair=Ui.BidPair!;  // ↳ Genau die sichtbaren Beträge weiterprüfen.
+            Must(pair.Current.Request.Actor==who&&pair.Rival.Request.Actor==competitor.Actor&&pair.Rival.Request.Previous==competitor.Bid.Unit&&  // ↳ Bisheriger Preis des zweiten Käufers.
+                !Ui.HasAction("Lieferung zusagen")&&unchanged.SequenceEqual(ValleyStore.Encode(V)),"Zwei unverbindliche Gebote");  // ↳ Keine Ware gebunden.
+            if(visit==0){Hit("Vergleich schließen");yield return 0;Must(Ui.BidPair==null&&Ui.OtherOffers!=null,"Vergleich abgebrochen");continue;}  // ↳ Erneut aus den Erstgeboten wählen.
+            Hit("Gespräch wählen "+competitor.Actor);yield return 0;Hit("Preis erklären");yield return 0;  // ↳ Gewählten Betrag im normalen Gespräch nachrechnen.
+            Must(Ui.TalkPriceView.Sum(p=>p.Amount)==pair.Rival.Price.Total&&Ui.ProposedDifference==pair.Rival.Price.Total-competitor.Bid.Total&&  // ↳ Nur der eigene Vorpreis.
+                unchanged.SequenceEqual(ValleyStore.Encode(V)),"Gewähltes Mitgebot ohne Buchung");  // ↳ Auch die Auswahl bleibt unverbindlich.
+            Hit("Zurück zu den Geboten");yield return 0;Hit("Verhandeln "+who);yield return 0;  // ↳ Ursprünglichen Einzelvergleich neu beginnen.
+            field=Ui.Widget<LineEdit>("talk.price");field.Text="0,01";field.EmitSignal(LineEdit.SignalName.TextChanged,field.Text);yield return 0;  // ↳ Individueller Entwurf.
+            Hit("Andere Gebote");yield return 0;  // ↳ Den vorhandenen Wechselweg weiterhin prüfen.
+        }  // ↳ Die Eingabe bleibt von der direkten Zusage getrennt.
+        GD.Print("OK MITGEBOT 3D · Centprüfung, Abbruch, zwei Haushalte, Auswahl und Preisnachweis ohne Lieferung");  // ↳ Keine persönlichen Daten ausgeben.
+        Hit("Zum Gespräch");yield return 0;Must(Ui.Widget<LineEdit>("talk.price").Text=="0,01","Entwurf beim Vergleich erhalten");  // ↳ Auch ein Abbruch der Auswahl ist möglich.
+        Hit("Andere Gebote");yield return 0;Hit("Haushalt wechseln "+competitor.Actor);yield return 0;yield return 0;  // ↳ Die gewünschte Gegenpartei ausdrücklich öffnen.
+        Must(Ui.OtherOffers==null&&Ui.Widget<LineEdit>("talk.price").Text!="0,01","Sichtbarer Wechsel ohne fremden Preisentwurf");  // ↳ Die übermittelte Vorgabe bleibt maßgeblich.
+        Hit("Preis erklären");yield return 0;  // ↳ Der neue Stückpreis muss nachvollziehbar bleiben.
+        Must(Ui.TalkPriceView.Sum(p=>p.Amount)==competitor.Bid.Total&&unchanged.SequenceEqual(ValleyStore.Encode(V)),"Wechsel ohne Zusage und Buchung");  // ↳ Rechenweg am neuen Haushalt prüfen.
+        GD.Print("OK GEBOTSVERGLEICH · Erstgebot, ungesendeter Preis, Rückkehr, gewählter Haushalt und Betrag ohne Buchung");  // ↳ Keine Bewohnerdaten ins Protokoll aufnehmen.
         Hit("Zurück zu den Geboten");yield return 0;Must(V.Experience(who)==null,"Unverbindliche Auskunft");  // ↳ Löst „Zurück zu den Geboten“ im Test aus
         Hit("Verhandeln "+who);yield return 0;  // ↳ Ruft Hit mit "Verhandeln "+who auf
+        Hit("Preis erklären");yield return 0;var priorTotal=Ui.TalkPriceView.Sum(p=>p.Amount);  // ↳ Den tatsächlichen Vergleichsbetrag aus der Preisaufschlüsselung lesen.
+        Hit("Zum Gespräch");yield return 0;  // ↳ Der einzelne Apfel hat eine eigene Vergleichsbasis.
         var edit=Ui.Widget<LineEdit>("talk.price");  // ↳ Initialisiert edit mit Ui.Widget<LineEdit>("talk.price")
         foreach(var text in new[]{"3,555","3,50"}){  // ↳ Verarbeitet jedes text aus new[]{"3,555","3,50"}
             edit.Text=text;edit.EmitSignal(LineEdit.SignalName.TextChanged,text);yield return 0;  // ↳ Setzt edit.Text auf text
@@ -114,6 +280,20 @@ public partial class Main  // ↳ Definiert die Klasse Main
             declined.Result.EndsWith("Erlös 0,00 €")&&declined.Result.Contains("Von dir abgelehnt")&&receiptSave.SequenceEqual(ValleyStore.Encode(V)),  // ↳ Lesen verändert weder Gedächtnis noch Kasse.
             "Preisvergleich mit eigener Absage ohne fiktiven Erlös");  // ↳ Belegt die tatsächliche Abfolge beider Verhandlungen.
         GD.Print("OK GEBOTSRÜCKBLICK · Wunsch und Gebot je Stück, Gesamtgebot, 3,50 € bezahlt, eigene Absage ohne Erlös, nach Laden ohne Änderung");  // ↳ Kennzeichnet die Preisprobe.
+        Must(priorTotal>0&&recent[1].PaidDifference==3.50m-priorTotal&&Hud.PaidComparison(recent[1]).Contains(Bloom.Euro.Show(priorTotal))&&  // ↳ Den bezahlten Einzelverkauf mit dem vorherigen Gesamtgebot vergleichen.
+            Hud.PaidComparison(recent[0])=="","Realer Preisvergleich nur für bezahlte Übergaben");  // ↳ Die separate Absage ist keine Einnahme.
+        GD.Print("OK RUNDENVERGLEICH · Angebot für zwei Stück unbezahlt, Vergleich des Einzelverkaufs nach Übergabe und Laden, Absage ohne Erlös");  // ↳ Der Rückblick ist unabhängig von der Vorschau.
+        var search=Ui.Widget<LineEdit>("memory.talks");  // ↳ Die neue Haushaltssuche über das sichtbare Eingabefeld bedienen.
+        search.Text="Welche Äpfel wurden bezahlt?";search.EmitSignal(LineEdit.SignalName.TextChanged,search.Text);yield return 0;  // ↳ Eine Zahlung darf keine Absage zeigen.
+        Must(Ui.VisibleTalks.Single()==recent[1],"Nur die tatsächlich bezahlte Übergabe");  // ↳ Den genauen Beleg prüfen.
+        search.Text="Nicht abgelehnt";search.EmitSignal(LineEdit.SignalName.TextChanged,search.Text);yield return 0;  // ↳ Eine abgesagte Übergabe darf nicht erscheinen.
+        Must(Ui.VisibleTalks.Single()==recent[1],"Verneinte Absage im Haushalt");  // ↳ Die gespeicherte Zahlung ist hier der einzige andere Ausgang.
+        search.Text="Zeige mir meine abgelehnten Angebote für Äpfel";search.EmitSignal(LineEdit.SignalName.TextChanged,search.Text);yield return 0;  // ↳ Die andere Ergebnisgruppe ansprechen.
+        Must(Ui.VisibleTalks.Single()==recent[0]&&receiptSave.SequenceEqual(ValleyStore.Encode(V)),"Absage ohne veränderten Hof");  // ↳ Die Suchfrage ist kein Spielinhalt.
+        Choose("memory.actor",who==2?1:0);yield return 0;Must(Ui.VisibleTalks.Count==0&&search.Text=="","Kein Übertrag zum Nachbarn");  // ↳ Beim Wechsel sowohl Treffer als auch Suchtext prüfen.
+        Choose("memory.actor",who-2);yield return 0;Must(Ui.VisibleTalks.SequenceEqual(recent),"Ungefilterte Rückkehr");  // ↳ Beide Belege sind noch vollständig.
+        GD.Print("OK GESPRÄCHSSUCHE · bezahlte Äpfel oder eigene Absage, leeres Suchfeld beim Haushaltswechsel, keine Speicherung der Frage");  // ↳ Keine tatsächlichen Eingaben protokollieren.
+        GD.Print("OK SUCHMERKMALE · Zahlung mit Strafe oder ohne, kein Wechsel durch fremde Käuferangabe, Haushalt ohne Absage");  // ↳ Die Fragen in beiden sichtbaren Ansichten nachweisen.
         Hit("Gespräche vergessen");yield return 0;Hit("Endgültig vergessen");yield return 0;  // ↳ Entfernt beide gespeicherten Gesprächsbelege.
         Must(V.Experience(who)==null&&V.F.Money==cash+3.50m,"Vergessen ohne Rückbuchung");  // ↳ Prüft „Vergessen ohne Rückbuchung“
         Hit("Tagesplanung");yield return 0;Hit("Dorfleben planen");yield return 0;  // ↳ Löst „Tagesplanung“ im Test aus

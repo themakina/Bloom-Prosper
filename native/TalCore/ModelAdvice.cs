@@ -41,7 +41,12 @@ public sealed partial class BloomHub  // ↳ Definiert die Klasse BloomHub
             return Task.FromResult(native with{Kind=ReplyKind.Budget,Reason=limit.Message});  // ↳ Erhält die bisherige Begründung im Fenster
         }  // ↳ Ende der Lastsperre
         if(token.IsCancellationRequested)return Fallback(ReplyKind.Cancelled);  // ↳ Ein vor dem Versand zurückgezogener Auftrag scheitert nicht am Rechenbudget
-        var ids=ticket.State.Options.Select(o=>o.Id).ToArray();  // ↳ Initialisiert ids mit ein Array aus ticket.State.Options.Select(o=>o.Id)
+        var allowed=ticket.State.Options;  // ↳ Im Normalfall bleiben alle vom Fachbereich angebotenen Kennungen zugelassen.
+        if(ticket.Spec.Id==NeighbourBid.Key&&policy.Limits!=null){  // ↳ Die Hofgrenzen gelten ebenso für Vorschläge des lokalen Modells.
+            allowed=allowed.Where(option=>MarketBlock(ticket,option)==null).ToArray();  // ↳ Unzulässige Varianten weder benennen noch als Auswahl versenden.
+            if(allowed.Count==0)return Fallback(ReplyKind.Native);  // ↳ Ohne passende Preisvariante ist keine Modellfrage sinnvoll.
+        }  // ↳ Das angezeigte klassische Gebot bleibt für die manuelle Prüfung erhalten.
+        var ids=allowed.Select(o=>o.Id).ToArray();  // ↳ Die Antwortprüfung akzeptiert genau die übermittelte Auswahl.
         var input=ticket.Ask;  // ↳ Initialisiert input mit ticket.Ask
         string context;  // ↳ Legt context vom Typ string an
         if(ticket.Spec.Id is "botany.bed" or "creative.seat" or "priority.morning"||ticket.Spec.Brief!="")context=GardenContext(ticket);  // ↳ Setzt context auf GardenContext(ticket), falls ticket.Spec.Id is "botany.bed" or…
@@ -53,7 +58,7 @@ public sealed partial class BloomHub  // ↳ Definiert die Klasse BloomHub
                 facts=ticket.State.Condition,product=input.Item,grade=input.Grade,count=input.Count,round=input.Round,  // ↳ Ergänzt den Wert für data
                 requested=input.Ask,lastOffer=input.Previous,success=memory?.Sales,aborted=memory?.Interrupted,  // ↳ Ergänzt den Wert für data
                 history=last==null?null:new{last.Item,last.Unit,last.Count,result=last.Outcome.ToString(),daysAgo=world.F.Day-last.Day},  // ↳ Ergänzt den Wert für data
-                options=ticket.State.Options.Select(o=>new{choice=o.Id,price=o.Total,detail=o.Label}),native=ticket.State.Native};  // ↳ Ergänzt den Wert für data
+                options=allowed.Select(o=>new{choice=o.Id,price=o.Total,detail=o.Label}),native=ids.Contains(ticket.State.Native)?ticket.State.Native:null};  // ↳ Keine gesperrte Vergleichskennung als Vorgabe senden.
             context=JsonSerializer.Serialize(data);  // ↳ Setzt context auf JsonSerializer.Serialize(data)
         }  // ↳ Ende von Alternativzweig
         // Conservative bound on payload bytes in addition to the server's context limit.
@@ -72,12 +77,19 @@ public sealed partial class BloomHub  // ↳ Definiert die Klasse BloomHub
            !answer.FromModel&&answer.Choice!=ticket.State.Native)return Result.No("Fremde oder veraltete Antwort.");  // ↳ Verknüpft die Teilausdrücke mit &&
         var status=Validate(ticket,answer.Choice,false);  // ↳ Initialisiert status mit Validate(ticket,answer.Choice,false)
         if(!status.Ok)return status;  // ↳ Verwirft weiterhin alle fremden oder veralteten Antworten
+        if(answer.FromModel&&ticket.Spec.Id==NeighbourBid.Key&&MarketBlock(ticket,ticket.State.Options.First(o=>o.Id==answer.Choice)) is {} denied)  // ↳ Auch verzögert eingetroffene Antworten müssen jetzt noch zulässig sein.
+            return Result.No(denied);  // ↳ Keine Übernahme eines inzwischen ausgeschlossenen Preises.
         if(answer.Kind==ReplyKind.Cancelled)return Result.Yes(answer.Status);  // ↳ Lässt die manuelle Wahl, ihren Ursprung und den Tagesabschluss unverändert
+        if(ticket.HandPicked)return Result.No("Deine eigene Wahl bleibt bestehen.");  // ↳ Ein später Modellvorschlag oder eine Rückfallauswahl ersetzt keinen Handentscheid.
         var policy=world.Policy(ticket.Spec.Module);  // ↳ Initialisiert policy mit world.Policy(ticket.Spec.Module)
         if(answer.FromModel&&(policy.Mode<Assistance.Analysis||policy.Permission<Authority.Propose))  // ↳ Liefert Result.No("Keine Modellfreigabe für dieses…, falls answer.FromModel&&(policy…
             return Result.No("Keine Modellfreigabe für dieses Angebot.");  // ↳ Liefert Result.No("Keine Modellfreigabe für dieses…
         // Only a proposal that the model may replace counts as the model's decision.
-        if(policy.Mode>=Assistance.Decision&&policy.Permission==Authority.Dispatch){  // ↳ Führt den Zweig aus, wenn policy.Mode>=Assistance.Decision&&policy…
+        if(ticket.Spec.Id==NeighbourBid.Key){  // ↳ Den Ausgang dieser Gesprächsrunde nur einmal übernehmen.
+            if(ticket.MarketAnswered||ticket.Comparison!=null)return Result.No("Für diese Runde steht das Gebot bereits fest.");  // ↳ Keine spätere Antwort während eines Vergleichs.
+            ticket.MarketAnswered=true;  // ↳ Das nächste Gegenangebot erhält einen eigenen Vorgang.
+        }  // ↳ Eine reine Stornorückmeldung ändert die schon geprüfte Wahl nicht.
+        if(policy.Mode is Assistance.Decision or Assistance.Autonomous&&policy.Permission==Authority.Dispatch){  // ↳ Der nachträglich hinzugefügte Empfehlungsmodus übernimmt niemals selbst eine Wahl.
             ticket.Selected=ticket.Proposal=answer.Choice;ticket.Source=answer.Kind;  // ↳ Setzt ticket.Selected auf ticket.Proposal=answer.Choice
         }  // ↳ Ende von Bedingung policy.Mode>=Assistance…
         return Result.Yes(answer.Status);  // ↳ Liefert Result.Yes(answer.Status)

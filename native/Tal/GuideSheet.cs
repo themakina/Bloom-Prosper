@@ -12,7 +12,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     internal bool Explaining=>guideTopic!="";  // ↳ Explaining liefert guideTopic!=""
     internal string GuideTopic=>guideTopic;  // ↳ GuideTopic liefert guideTopic
     Site? GuideTerrace=>App.Panel=="info"&&App.Target is {Kind:"terrace",Owner:0} site&&  // ↳ Der Rückweg gilt nur am eigenen, noch ausgewählten Tisch.
-        App.TerracePart is 0 or 1 or 2?site:null;  // ↳ Gilt schon auf der Objektkarte vor dem ersten Entwurf.
+        ChairFinish.Piece(App.TerracePart)?site:null;  // ↳ Gilt schon auf der Objektkarte vor dem ersten Entwurf.
     readonly List<(Rect2 bounds,string label,bool allowed,string? tip)> hints=[];  // ↳ Initialisiert hints mit []
     static readonly string[] guideTabs=["Anleitung","Lernwege","Begriffe","Unterstützung","Wissen","Hofrat"];  // ↳ Initialisiert guideTabs mit ["Anleitung","Lernwege","Begriffe"…
     string ContextTopic(){  // ↳ Definiert ContextTopic mit Rückgabetyp string
@@ -22,6 +22,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(App.Panel is "info" or "context"&&F.Tiles.Find(t=>t.Id==App.Selected) is {} plot)  // ↳ Liefert je nach plot.Crop=="" entweder "sow" oder plot.Ready?"harve…, falls App.Panel is "info" or "context"&&F…
             return plot.Crop==""?"sow":plot.Ready?"harvest":S.Water.Need(plot)>0?"water":plot.Weed?"weed":"book";  // ↳ Liefert je nach plot.Crop=="" entweder "sow" oder plot.Ready?"harve…
         return App.Panel switch{  // ↳ Liefert den passenden Fall für App.Panel
+            "hall" when receivingView=>"supplies",  // ↳ Das Einräumen gehört zum Lieferplan, unabhängig vom zuletzt besuchten Kassenreiter.
             "hall"=>hallTab switch{2=>"checkout",3 when V.PendingPurchase==null&&S.Retail?.LastSlip!=null=>"receipt",3=>"pickup",4=>"shopping_route",_=>"shopping_walk"},  // ↳ Für "hall" gilt den passenden Fall für hallTab
             "seeds" when planningSeed=>"seed_plan",  // ↳ Für "seeds" gilt "seed_plan"
             "shop" when materialSite>0=>"construction",  // ↳ Für "shop" gilt "construction"
@@ -36,7 +37,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             "fishery"=>named=="lake"?"lake":"pond","catalog"=>"atlas","flora"=>"book","seedbank"=>"breeding",  // ↳ Für "fishery" gilt je nach named=="lake" entweder "lake" oder "pond"
             "preserves"=>"kitchen","ledger"=>reviewTab switch{HarvestCalendarTab=>"harvest",1=>"history",2=>"night",3=>"bank",4=>"trial",ChronicleTab=>"chronicle",ChainTab=>"chain",EnterpriseTab=>"enterprise",_=>"history"},  // ↳ Verknüpft den Ernteplan mit der Erntehilfe und bewahrt die Hilfethemen der anderen Hofbuchseiten.
             "freight"=>routePage switch{1 or 9=>"cool",2 or 8=>"stock",3=>"slips",4=>"buyers",5=>"recycle",6=>"plans",7=>"dispatch",_=>"routes"},  // ↳ Für "freight" gilt den passenden Fall für routePage
-            "inbox"=>"post","paper"=>"paper",  // ↳ Für "inbox" gilt "post"
+            "inbox"=>"post","paper" or "sky"=>"paper",  // ↳ Für "inbox" gilt "post"
             "help"=>"basics","context" or "info"=>named switch{  // ↳ Für "help" gilt "basics"
                 "yard"=>"construction","pot"=>"pots","well"=>"water","market"=>"shopping_walk",  // ↳ Für "yard" gilt "construction"
                 "hut"=>"inventory","house" or "inn"=>"buyers","shed"=>"shed","lamp" or "lantern"=>"lighting","path" or "fence"=>"paths","wood" or "border"=>"book","bed"=>"sow",  // ↳ Für "hut" gilt "inventory"
@@ -56,7 +57,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             if(App.GardenMove is {} move&&articles.TryGetValue("stuhl",out var chair))  // ↳ Der Hilfelink darf die unbestätigte Lage nicht verlieren.
                 articles["stuhl"]=chair with{Site=move.Table.Id,Link="Zurück zum Entwurf"};  // ↳ Benennt die Rückkehr zum Werkzeug eindeutig.
             if(GuideTerrace is {} terrace&&articles.TryGetValue("stuhl",out var seat))  // ↳ Anleitung und Kostenkarte erhalten denselben ortsbezogenen Rückweg.
-                articles["stuhl"]=App.TerracePart==ChairFinish.Parasol&&chairPaint==null?  // ↳ Die Schirmkarte erklärt Windlast, die Farbansicht weiterhin die Gestaltung.
+                articles["stuhl"]=terrace.ChairColours.InStore(App.TerracePart)?  // ↳ Gelagerte Stücke haben weder Windlast noch einen aktiven Sitzplatz.
+                    seat with{Site=terrace.Id,Link="Zurück zum Stück",Title="Im Möbellager",Detail="Farbe und Kennzeichen bleiben erhalten. Wähle die Terrasse oder einen neuen Platz."}:  // ↳ Beide Aufstellwege sind kostenlos.
+                    App.TerracePart>=ChairFinish.Table?seat with{Site=terrace.Id,Link="Zurück zum Stück",Title=PieceKind(App.TerracePart),Detail="Farbe, Name und Stellplatz gehören nur diesem Stück."}:  // ↳ Keine Sitzanleitung am Kübel.
+                    App.TerracePart==ChairFinish.Parasol&&chairPaint==null?  // ↳ Die Schirmkarte erklärt Windlast, die Farbansicht weiterhin die Gestaltung.
                     seat with{Site=terrace.Id,Link="Zurück zum Schirm",Title="Schirm und Wind",Detail="Die Karte schätzt die Böe am Mast. Die Windkraft in Newton (N) und ihre Angriffshöhe bestimmen das Kippmoment in Newtonmetern (Nm)."}:  // ↳ Die Einheiten beziehen sich auf denselben Standort.
                     seat with{Site=terrace.Id,Link=App.TerracePart==0?"Zurück zum Schirm":"Zurück zum Stuhl"};  // ↳ Die Hilfe führt zum selben Einzelstück zurück.
             guideTrail.Clear();guideNote=note;  // ↳ Leert guideTrail
@@ -172,6 +176,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     bool Dressing(string key)=>key=="saving"&&App.Panel=="profiles"&&closetDraft!=null;  // ↳ Die gespeicherte Hilfezuordnung außerhalb der Anprobe beibehalten
     string ShortContext(string key){  // ↳ Definiert ShortContext mit Rückgabetyp string
         if(Dressing(key))return "Wähle Arbeit oder Freizeit. Anziehen merkt beide Garnituren. Esc verwirft die Anprobe.";  // ↳ Den nächsten Schritt im aktiven Fenster nennen
+        if(App.Panel=="hall"&&receivingView)return "Lieferplan und Wareneingang";  // ↳ Verweist auf den geöffneten Lagergang statt auf einen erneuten Marktbesuch.
         if(App.Panel is "shop" or "hall" or "build"&&Investment() is >0 and {} amount){  // ↳ Führt den Zweig aus, wenn App.Panel is "shop" or "hall" or…
             string warning=F.Money<amount?"Guthaben reicht nicht":F.Money-amount<V.RequiredCash?"Nächste Rate gefährdet":"Danach "+Euro.Show(F.Money-amount);  // ↳ Initialisiert warning mit je nach F.Money<amount entweder "Guthaben reicht… oder F.Money-amount<V…
             return $"{Euro.Show(amount)}   ·   {warning}   ›";  // ↳ Liefert $"{Euro.Show(amount)} · {warning} ›"
@@ -289,10 +294,12 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     internal (string Steps,string Risk) ToolHelp(string key){  // ↳ Erklärt zuerst das aktive Werkzeug und die Folgen der nächsten Handlung.
         if(Dressing(key))return ("Wähle Arbeit oder Freizeit. Mit den Pfeilen drehst du die Figur. Regen zeigen schaltet die Jacke zur Probe ein oder aus. Ziehe zuletzt die gewünschte Garnitur an.",  // ↳ Entwurf und Bestätigung unterscheiden
             "Anziehen übernimmt beide Garnituren kostenlos. Esc in der Garderobe verwirft die Anprobe. Erde bleibt bis zum Morgen an der jeweiligen Kleidung.");  // ↳ Den Fachwechsel und die Dauer der Spuren erklären
+        if(key=="stuhl"&&GuideTerrace?.ChairColours.InStore(App.TerracePart)==true)return ("Suche im Hof nach „Eingelagert“ oder dem Namen des Stücks. Jeder Treffer öffnet seine eigene Karte.","„Zurückstellen“ bringt es auf die Terrasse. Mit „Frei stellen“ wählst du einen neuen Ort. Ein Abbruch lässt es im Lager.");  // ↳ Der Hinweis führt auch ohne eine Weltmarke zum richtigen Stück.
+        if(key=="stuhl"&&(App.GardenMove?.Number>=ChairFinish.Table||App.TerracePart>=ChairFinish.Table))return ("„Frei stellen“ und auf die Wiese klicken. Mit Strg und Pfeiltasten zentimeterweise verschieben, am Griff drehen und mit Enter bestätigen.","„Zurückstellen“ bringt das Stück auf die Terrasse. Name, Anstrich und der Strauß am Tisch bleiben erhalten.");  // ↳ Eigene Hilfe für Tisch und Kübel.
         if(key=="stuhl"&&App.GardenMove?.Number==ChairFinish.Parasol)return ("Klicke auf die Wiese. Ziehe den Sockel und drehe den Schirm am goldenen Griff. Der Kreis zeigt, wie weit das Dach reicht.","Auch gefaltet bleibt der Platz zum Öffnen reserviert. „Platzieren“ oder Enter bestätigt. „Abbrechen“ verwirft die Vorschau.");  // ↳ Der Dachkreis in der Stellvorschau gilt unabhängig von der sichtbaren Faltung.
         if(key=="stuhl"&&App.GardenMove!=null)return ("Wiese anklicken, Stuhl ziehen und am goldenen Griff drehen. Mit Strg und Pfeiltasten stellst du ihn auf den Zentimeter genau.","Lass den Zugang frei. „Platzieren“ oder Enter bestätigt. Esc beendet zuerst einen laufenden Zug. „Abbrechen“ verwirft den Entwurf.");  // ↳ Die Hilfeseite beschreibt die konkrete Aktion in der freien Vorschau.
         if(key=="stuhl"&&GuideTerrace!=null&&App.TerracePart==ChairFinish.Parasol&&chairPaint==null)  // ↳ Die freie Aufstellung und der Farbentwurf haben eigene Hilfetexte.
-            return ("„Zuklappen“ verringert die Windlast. „Aufspannen“ gibt mehr Schatten. Vergleiche vorher den Wert „Offen“ bei derselben Böe mit dem Modellwert.",  // ↳ Gegenüberstellung beider Stellungen ohne automatische Aktion.
+            return ("„Zuklappen“ verringert die Windlast. Der Schatten am Beet hängt vom Sonnenstand ab. Vergleiche vorher den Wert „Offen“ bei derselben Böe mit dem Modellwert.",  // ↳ Gegenüberstellung beider Stellungen ohne automatische Aktion.
                 "Der Platz zum Öffnen bleibt reserviert. Der Modellwert ist keine reale Sicherheitsgrenze. Der Schirm schließt sich nicht von selbst und nimmt keinen Schaden.");  // ↳ Die Empfehlung bleibt eine reine Entscheidungshilfe.
         if(key=="stuhl"&&GuideTerrace!=null)  // ↳ Zeigt die Hilfe für das getroffene Möbel statt einer gemeinsamen Auswahl.
             return App.TerracePart==0?("„Frei stellen“ bringt den Schirm in den Garten, „Zum Tisch“ zurück. „Gestalten“ ändert Stoff, Kontrast, Muster oder Mast.","Die Vorlage ist kostenlos. Erst der Farbauftrag kostet Geld. Unter „Kennzeichen“ gibst du dem Schirm einen Namen."):  // ↳ Sowohl am Tisch als auch im Garten bleibt der Schirm selbst das Ziel der Gestaltung.

@@ -8,6 +8,8 @@ public sealed record StaffTask(string Tool,int Site,string Title,int Units,strin
     public string Kept {get;init;}="";  // ↳ Definiert die Eigenschaft Kept vom Typ string
     public bool Wanted=>Kept=="";  // ↳ Wanted liefert Kept==""
     // Level 1 (Sofort) to 6 (Freie Kapazität) and why it differs from Normal: pinned, waiting or the level of its area.
+    public int? Due {get;init;}  // ↳ Die Aufgabenansicht und die automatische Vergabe teilen sich dieselbe Uhrzeit.
+    internal int ZoneLevel {get;init;}  // ↳ Auch eine bereits angehobene Zonenaufgabe behält ihre Ausgangsstufe für die Wartezeit.
     public int Rank {get;init;}=Valley.NormalRank;  // ↳ Definiert die Eigenschaft Rank vom Typ int
     public string Why {get;init;}="";  // ↳ Definiert die Eigenschaft Why vom Typ string
 }  // ↳ Ende von StaffTask
@@ -79,20 +81,20 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     }  // ↳ Ende von StaffKit
 
     // The player always keeps an owned implement. The first employee who needs a free one uses it.
-    ContentCard? StaffImplement(Worker w,TaskOrder job){  // ↳ Definiert StaffImplement mit Rückgabetyp ContentCard?
-        if(!StaffTools.Contains(job.Tool)||WorkTool(job) is not {} card||Player.Jobs.Any(j=>j.Tool==job.Tool&&j!=job))return null;  // ↳ Liefert null, falls !StaffTools.Contains(job.Tool)||WorkTool…
+    ContentCard? StaffImplement(Worker w,TaskOrder job,int prior=0){  // ↳ Definiert StaffImplement mit Rückgabetyp ContentCard?
+        if(!StaffTools.Contains(job.Tool)||WorkTool(job,prior) is not {} card||Player.Jobs.Any(j=>j.Tool==job.Tool&&j!=job))return null;  // ↳ Liefert null, falls !StaffTools.Contains(job.Tool)||WorkTool…
         foreach(var other in S.Staff!.Crew){  // ↳ Verarbeitet jedes other aus S.Staff!.Crew
             if(other==w)return card;  // ↳ Liefert card, falls other==w
             if(other.OnDuty&&other.Body.Jobs.FirstOrDefault()?.Tool==job.Tool)return null;  // ↳ Liefert null, falls other.OnDuty&&other.Body.Jobs…
         }  // ↳ Ende von Schleife über S.Staff!.Crew
         return card;  // ↳ Liefert card
     }  // ↳ Ende von StaffImplement
-    internal double StaffRate(Worker w,TaskOrder j){  // ↳ Definiert StaffRate mit Rückgabetyp double
+    internal double StaffRate(Worker w,TaskOrder j,int prior=0){  // ↳ Definiert StaffRate mit Rückgabetyp double
         if(j.Tool=="deliver")return 1+.1*Level(w,"trade")+(w.Focus=="trade"?.2:0);  // ↳ Liefert 1+.1*Level(w,"trade")+(w.Focus=="trade"?…, falls j.Tool=="deliver"
         if(!StaffTools.Contains(j.Tool))return 1;  // ↳ Liefert 1, falls !StaffTools.Contains(j.Tool)
         string field=Demand(j.Tool).Field;  // ↳ Initialisiert field mit Demand(j.Tool).Field
         double skill=Level(w,field) switch{<=1=>.8,2=>.95,3=>1.1,4=>1.25,_=>1.4};  // ↳ Initialisiert skill mit den passenden Fall für Level(w,field)
-        return (skill+(w.Focus==field?.2:0))*(.9+.002*w.Mood)*(1+(StaffImplement(w,j)?.Implement?.Percent??0)*.01);  // ↳ Liefert (skill+(w.Focus==field?.2:0))*(.9+.002*w…
+        return (skill+(w.Focus==field?.2:0))*(.9+.002*w.Mood)*(1+(StaffImplement(w,j,prior)?.Implement?.Percent??0)*.01);  // ↳ Liefert (skill+(w.Focus==field?.2:0))*(.9+.002*w…
     }  // ↳ Ende von StaffRate
 
     bool InTrial(int bed)=>Diary.Trials?.Runs.Any(t=>t.Running&&(t.A.Id==bed&&t.A.Harvest==null||t.B.Id==bed&&t.B.Harvest==null))==true;  // ↳ InTrial liefert Diary.Trials?.Runs.Any(t=>t.Running&&(t.A…
@@ -154,17 +156,80 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     // so that nothing is left lying for good.
     static int Lifted(int rank,int waited)=>rank>NormalRank&&waited>=RankRise?Math.Max(NormalRank,rank-waited/RankRise):rank;  // ↳ Lifted liefert je nach rank>NormalRank&&waited>… entweder Math.Max… oder rank
     // The level of a task now and why.
-    public (int Rank,string Why) TaskRank(string tool,int site){  // ↳ Definiert TaskRank mit Rückgabetyp (int Rank,string Why)
+    int? TaskDue(string tool,int site)=>S.Staff?.Deadlines?.TryGetValue(TaskKey(tool,site),out int due)==true?due:null;  // ↳ Ohne persönliche Tagesfrist entfällt der Vergleich.
+    int DueRank(int? due)=>due switch{int d when d<=F.Minutes+15=>1,int d when d<=F.Minutes+60=>2,_=>6};  // ↳ In der letzten Stunde steigt die Aufgabe mindestens auf Sehr hoch, zuletzt auf Sofort.
+    public Result SetTaskDeadline(string tool,int site,int after){  // ↳ Für eine freie Teamarbeit eine Wunschzeit ab jetzt setzen oder entfernen.
+        if(S.Staff is not {} book||!Crew.Any())return No("Stelle zuerst eine Person ein.");  // ↳ Für die eigene Arbeit bleibt der Arbeitsplan zuständig.
+        var task=OpenStaffTasks().FirstOrDefault(t=>t.Tool==tool&&t.Site==site);  // ↳ Bei der Wahl den tatsächlichen Stand des Hofs prüfen.
+        if(task==null||!StaffOrder.Contains(tool))return No("Diese Aufgabe ist nicht mehr offen.");  // ↳ Keine Frist für manuell reserviertes Saatgut anlegen.
+        string key=TaskKey(tool,site);  // ↳ An die Tätigkeit und das konkrete Ziel binden.
+        if(after==0){  // ↳ Auch bei inzwischen begonnener Arbeit darf der Wunsch entfallen.
+            if(book.Deadlines?.Remove(key)!=true)return No("Für diese Arbeit gilt keine Frist.");  // ↳ Einen zweiten Klick abfangen.
+            if(book.Deadlines.Count==0)book.Deadlines=null;Revision++;  // ↳ Ohne Wunschzeit bleibt das frühere Speicherformat erhalten.
+            return Yes("Frist entfernt. Bereits vergebene Arbeit bleibt erhalten.");  // ↳ Keine fremden Aufträge abbrechen.
+        }  // ↳ Ende der Rücknahme.
+        if(task.Holder!=""||!task.Wanted)return No("Nur freie Aufgaben für die automatische Vergabe erhalten eine Frist.");  // ↳ Die Wahl darf keine geschützte Ernte oder laufende Arbeit übernehmen.
+        if(after is not (30 or 60 or 120 or 240))return No("Wähle 30 Minuten oder eine, zwei oder vier Stunden.");  // ↳ Nur die angebotenen Fristen übernehmen.
+        int due=(int)F.Minutes+after;if(due>=1440)return No("Diese Frist reicht über den heutigen Tag hinaus.");  // ↳ Keinen Übertrag über Mitternacht versprechen.
+        if(task.Due==due)return No("Diese Frist ist schon gesetzt.");  // ↳ Eine erneute Bestätigung bewirkt keine Änderung.
+        if(task.Due==null&&book.Deadlines?.Count>=PinLimit)return No($"Bis zu {PinLimit} Arbeiten können eine Frist haben.");  // ↳ Die Zahl der offenen Wünsche begrenzen.
+        (book.Deadlines??=[])[key]=due;Revision++;  // ↳ Die Vergabe wertet den Wunsch beim nächsten freien Platz aus.
+        return Yes($"{task.Title} · möglichst bis {Clock(due)} Uhr. Begonnene Arbeit läuft weiter.");  // ↳ Eine Wunschzeit ist keine garantierte Fertigstellung.
+    }  // ↳ Ende der Fristwahl.
+    void TaskFinished(TaskOrder job){  // ↳ Sobald eine Tätigkeit gelungen ist, gilt eine spätere Wiederholung als neue Arbeit.
+        if(S.Staff?.Deadlines is {} dates&&dates.Remove(TaskKey(job.Tool,job.Id))&&dates.Count==0)S.Staff.Deadlines=null;  // ↳ Erledigte Arbeit darf keine zweite Frist hinterlassen.
+    }  // ↳ Ende der Fristfreigabe.
+    public bool EveningPriority=>S.Staff?.EveningPriority==true;  // ↳ Für bestehende Höfe bleibt die normale Reihenfolge erhalten.
+    public Result SetEveningPriority(bool active){  // ↳ Die Vergabe ändert sich erst für den nächsten freien Auftrag.
+        if(active==EveningPriority)return No("Diese Einstellung gilt bereits.");  // ↳ Wiederholtes Auslösen hat keine Nebenwirkung.
+        var book=S.Staff??=new(){Rules=StaffRules};book.EveningPriority=active;Revision++;  // ↳ Eine Vorgabe darf wie die Hofstufe vor der ersten Anstellung erfolgen.
+        return Yes(active?"Abendvorrang aktiv. Vergebene Arbeiten laufen weiter.":"Wieder nach den gewählten Stufen und Fristen.");  // ↳ Keine Aufgabe unterbrechen oder kostenpflichtig anstoßen.
+    }  // ↳ Ende der Wahl des Abendvorrangs.
+    public sealed record PickupWork(int Stock,int Carried,int Ordered,int Open,int Minimum,int Expected){  // ↳ Lager, Heimweg, vergebene und freie Ernte getrennt ausweisen.
+        public bool Benefits=>Open>0&&Expected>Stock+Carried+Ordered;  // ↳ Nur zusätzlich abholbare Stücke begründen einen Vorrang.
+    }  // ↳ Die unverbindliche Planung hat keinen eigenen Speicherzustand.
+    public PickupWork? TodayPickupWork()=>PickupWorkFor(null);  // ↳ Arbeitsplan und Personal zeigen dieselben Mengen wie die automatische Vergabe.
+    PickupWork? PickupWorkFor(HashSet<int>? harvest){  // ↳ Die optionale Liste sammelt geeignete Ziele nur bei der Vergabe.
+        if(Deal is not {} d||d.Next!=F.Day||!DealIntact)return null;  // ↳ Je Abend ist genau ein Abnehmer vereinbart.
+        int stock=DealStock(d.K,d.Grade),ordered=0,open=0;  // ↳ Nur bereits verfügbare Hausware ist sicher.
+        int carried=S.Lots.Where(l=>l.K==d.K&&l.Q>=d.Grade&&(Carried(l.Id)||CrewCarries(l.Id))).Sum(l=>l.N);  // ↳ Die Rückwege beider Seiten sind noch keine Einlagerung.
+        if(stock+carried<d.Units)foreach(var t in DealBeds(d.K).Where(t=>t.Ready&&Game.Grade(t)>=d.Grade)){  // ↳ Bei vollständiger Deckung sind keine zusätzlichen Ernteaufträge nötig.
+            int units=Game.HarvestUnits(t);  // ↳ Dieselbe Stückzahl wie bei der wirklichen Ernte ansetzen.
+            if(Planned(t,"harvest")||AssignedWorker(t.Id)?.Body.Jobs.Any(j=>j.Tool=="harvest"&&j.Id==t.Id)==true)ordered+=units;  // ↳ Angefangene Aufträge nicht nochmals für freie Kräfte einplanen.
+            else if(By(t.Id) is {} site&&TaskOpen("harvest",site)&&Wanted("harvest",site)&&Claimant("harvest",t.Id)==""){harvest?.Add(t.Id);open+=units;}  // ↳ Freie Ernten erst gemeinsam gegen die Schwelle prüfen.
+        }  // ↳ Das zweite Beet kann die kleine erste Partie ergänzen.
+        var evening=new DealEvening(stock,carried+ordered+open,d.Units,d.AllowPartial){PartialFrom=d.Schedule.PartialFrom};  // ↳ Den Voll- und Teilabholungsregeln des Vertragsplans folgen.
+        return new(stock,carried,ordered,open,d.Schedule.Threshold(d.Units,d.AllowPartial),evening.ExpectedPickup);  // ↳ Keine Zusage, dass Zeit, Transport und Lager für alle Wege reichen.
+    }  // ↳ Ende der gemeinsamen Ernteprüfung.
+    (HashSet<int> Served,HashSet<int> Harvest)? EveningWork(){  // ↳ Nur die freiwillig aktivierte Regel beeinflusst die Reihenfolge.
+        if(!EveningPriority)return null;  // ↳ Ohne Abendvorrang gelten die normalen Prioritäten.
+        HashSet<int> harvest=[];  // ↳ Auch bei fehlender Abholung bleibt der Gießvorrang unabhängig.
+        if(PickupWorkFor(harvest) is not {Benefits:true})harvest.Clear();  // ↳ Eine unerreichbare Teilschwelle rechtfertigt keinen Erntevorrang.
+        return (Sprinkled(),harvest);  // ↳ Die Stationsgaben bleiben unverändert.
+    }  // ↳ Ende der Abendregel.
+    public (int Rank,string Why) TaskRank(string tool,int site)=>TaskRank(tool,site,ZoneRanks()?.GetValueOrDefault(site)??default,EveningWork());  // ↳ Die Einzelvorschau verwendet dieselben Abendaussichten wie die Liste.
+    (int Rank,string Why) TaskRank(string tool,int site,(int Rank,int Index) zone,(HashSet<int> Served,HashSet<int> Harvest)? evening){  // ↳ Vorgezogene Aufträge und feste Fristen behalten Vorrang.
         if(PinOf(tool,site) is >0 and var pin)return (pin,"vorgezogen");  // ↳ Liefert (pin,"vorgezogen"), falls PinOf(tool,site) is >0 and var pin
         string area=AreaOf(tool);  // ↳ Initialisiert area mit AreaOf(tool)
-        int rank=AreaRank(area),waited=Waited(tool,site),lifted=Lifted(rank,waited);  // ↳ Legt rank, waited, lifted vom Typ int an
+        int rank=zone.Rank>0?zone.Rank:AreaRank(area),waited=Waited(tool,site),lifted=Lifted(rank,waited);  // ↳ Die Wartezeit hebt auch eine niedrige Zonenstufe an.
+        if(TaskDue(tool,site) is int due&&DueRank(due)<=lifted&&DueRank(due)<=2)return (DueRank(due),$"bis {Clock(due)}");  // ↳ Eine Frist kann die bestehende Stufe nur erhöhen.
         if(lifted<rank)return (lifted,$"wartet seit {waited/60} h");  // ↳ Liefert (lifted,$"wartet seit {waited/60} h"), falls lifted<rank
+        if(zone.Rank>0)return (rank,$"Zone {zone.Index}");  // ↳ Den ausschlaggebenden Bereich in der Aufgabenliste benennen.
+        if(rank==NormalRank&&evening is {} risk){  // ↳ Nur die unveränderte Hofstufe automatisch anheben.
+            if(tool=="harvest"&&risk.Harvest.Contains(site))return (2,"Abholung");  // ↳ Passende Ernte für die offene Zusage heute Abend.
+            if(tool=="water"&&!risk.Served.Contains(site)&&By(site) is {} plot&&TaskOpen(tool,plot)&&Wanted(tool,plot)&&Claimant(tool,site)==""&&F.Find(site) is {} bed)  // ↳ Keine Rücklage, laufende Pflege oder erwartete Stationsgabe übergehen.
+                return DryStress(bed)?(2,"Trockenzeit"):(3,"zu trocken");  // ↳ Das zusätzliche Trockenrisiko folgt derselben Regel wie die Nachtbilanz.
+        }  // ↳ Eigene persönliche Vorgaben greifen danach in RankFor.
         return (rank,rank==NormalRank?"":AreaName(area));  // ↳ Liefert (rank,rank==NormalRank?"":AreaName(area))
     }  // ↳ Ende von TaskRank
     // The level of a task for one person: pinned work first for everyone, else the person's own level, lifted by waiting too.
-    public int RankFor(Worker w,StaffTask t)=>w.Ranks==null||t.Why=="vorgezogen"?t.Rank:Lifted(AreaRank(w,AreaOf(t.Tool)),Waited(t.Tool,t.Site));  // ↳ RankFor liefert je nach w.Ranks==null||t.Why=… entweder t.Rank oder Lifted(AreaRank(w…
+    public int RankFor(Worker w,StaffTask t)=>t.Why!="vorgezogen"&&OwnRank(w,AreaOf(t.Tool)) is >0 and var own?  // ↳ Nur eine ausdrückliche persönliche Wahl überstimmt die Zone.
+        Math.Min(DueRank(t.Due),Lifted(own,Waited(t.Tool,t.Site))):t.Rank;  // ↳ Eine dringende Frist gilt auch bei einer abweichenden persönlichen Wahl.
     // Low work waits and rises when the farm or anyone of the staff keeps its area below Normal.
-    bool LowArea(string area)=>AreaRank(area)>NormalRank||Crew.Any(w=>OwnRank(w,area)>NormalRank);  // ↳ LowArea liefert AreaRank(area)>NormalRank||Crew.Any(w…
+    bool LowArea(StaffTask task){  // ↳ Warten nur bei einer tatsächlich hinteren Stufe aufbauen.
+        string area=AreaOf(task.Tool);  // ↳ Eine andere persönliche Wahl darf die Wartezeit nicht abschalten.
+        return (task.ZoneLevel>0?task.ZoneLevel:AreaRank(area))>NormalRank||Crew.Any(w=>OwnRank(w,area)>NormalRank);  // ↳ Die ursprüngliche Zonenstufe zählt auch nach dem ersten Aufstieg.
+    }  // ↳ Ende der Warteprüfung.
     public Result SetAreaRank(string area,int rank){  // ↳ Definiert SetAreaRank mit Rückgabetyp Result
         if(!WorkAreas.Contains(area)||rank is <1 or >6)return No("Bitte einen Arbeitsbereich und eine Stufe von 1 bis 6 wählen.");  // ↳ Ruft No auf, falls !WorkAreas.Contains(area)||rank is <1 or…
         if(AreaRank(area)==rank)return No($"{AreaName(area)} hat bereits die Stufe {RankNames[rank]}.");  // ↳ Ruft No auf, falls AreaRank(area)==rank
@@ -185,8 +250,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             if(w.Ranks.Count==0)w.Ranks=null;  // ↳ Setzt w.Ranks auf null, falls w.Ranks.Count==0
         }else (w.Ranks??=[])[area]=rank;  // ↳ Ende von Bedingung rank==0
         Revision++;  // ↳ Erhöht Revision um eins
-        return Yes(rank==0?$"{w.Name}   ·   {AreaName(area)} wieder wie der Hof, Stufe {RankNames[AreaRank(area)]}.":  // ↳ Ruft Yes auf
-            $"{w.Name}   ·   {AreaName(area)} auf Stufe {RankNames[rank]}. Für alle anderen gilt weiter die Stufe des Hofs.");  // ↳ Ergänzt die Argumente von Yes
+        return Yes(rank==0?$"{w.Name}   ·   {AreaName(area)} wieder nach Zone und Hof.":  // ↳ Ruft Yes auf
+            $"{w.Name}   ·   {AreaName(area)} auf Stufe {RankNames[rank]}. Alle anderen behalten ihre Stufen.");  // ↳ Ergänzt die Argumente von Yes
     }  // ↳ Ende von SetPersonRank
     // One open task taken first, or back to the level of its area.
     public Result PinTask(string tool,int site,bool on){  // ↳ Definiert PinTask mit Rückgabetyp Result
@@ -206,20 +271,24 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         }  // ↳ Ende von Alternativzweig
         Revision++;  // ↳ Erhöht Revision um eins
         return Yes(on?$"{task.Title}   ·   Sofort. Wer im Dienst ist und die Arbeit kann, nimmt sie als Nächstes.":  // ↳ Ruft Yes auf
-            $"{task.Title}   ·   wieder Stufe {RankNames[AreaRank(AreaOf(tool))]} wie ihr Bereich.");  // ↳ Ergänzt die Argumente von Yes
+            $"{task.Title}   ·   wieder Stufe {RankNames[TaskRank(tool,site).Rank]} für das Team.");  // ↳ Beim Zurücknehmen kann wieder eine eigene Zonenstufe gelten.
     }  // ↳ Ende von PinTask
     // Every five minutes: waiting work below Normal ages while staff are on duty. A pin ends when its task is no longer open.
     void AgeTasks(){  // ↳ Definiert die Aktion AgeTasks
-        if(S.Staff is not {} book||book.Ranks==null&&book.Pins==null&&book.Waits==null&&!book.Crew.Any(w=>w.Ranks!=null))return;  // ↳ Beendet den Aufruf, falls S.Staff is not {} book||book.Ranks=…
+        if(S.Staff is not {} book||book.Ranks==null&&book.Pins==null&&book.Deadlines==null&&book.Waits==null&&!book.Crew.Any(w=>w.Ranks!=null)&&!S.Zones.Any(z=>z.Rank>NormalRank))return;  // ↳ Auch eine allein niedrige Zonenstufe kann aufsteigen.
         bool duty=Crew.Any(w=>w.OnDuty&&F.Minutes<w.Until);  // ↳ Initialisiert duty mit ob es einen Treffer in Crew gibt
         var open=OpenStaffTasks();  // ↳ Initialisiert open mit OpenStaffTasks()
+        if(book.Deadlines is {} dates){  // ↳ Nicht mehr anfallende Arbeiten verlieren die heutige Frist.
+            foreach(string key in dates.Keys.Where(k=>!open.Any(t=>t.Due!=null&&TaskKey(t.Tool,t.Site)==k)).ToList())dates.Remove(key);  // ↳ Nur Ziele mit gesetzter Frist vergleichen.
+            if(dates.Count==0)book.Deadlines=null;  // ↳ Keine leere Liste in den Spielstand schreiben.
+        }  // ↳ Ende der Fristbereinigung.
         if(book.Pins is {} pins){  // ↳ Führt den Zweig aus, wenn book.Pins is {} pins
             foreach(var key in pins.Keys.Where(k=>!open.Any(t=>TaskKey(t.Tool,t.Site)==k)).ToList())pins.Remove(key);  // ↳ Verarbeitet jedes key aus pins.Keys.Where(k=>!open.Any(t=>TaskKey(t…
             if(pins.Count==0)book.Pins=null;  // ↳ Setzt book.Pins auf null, falls pins.Count==0
         }  // ↳ Ende von Bedingung book.Pins is {} pins
         Dictionary<string,int> waits=[];  // ↳ Initialisiert waits mit []
         foreach(var t in open){  // ↳ Verarbeitet jedes t aus open
-            if(t.Holder!=""||!t.Wanted||t.Tool=="sow"||PinOf(t.Tool,t.Site)>0||!LowArea(AreaOf(t.Tool)))continue;  // ↳ Wechselt zum nächsten Durchlauf, falls t.Holder!=""||!t.Wanted||t.Tool=…
+            if(t.Holder!=""||!t.Wanted||t.Tool=="sow"||PinOf(t.Tool,t.Site)>0||!LowArea(t))continue;  // ↳ Nur freie, automatisch ausführbare Arbeiten sammeln Wartezeit.
             string key=TaskKey(t.Tool,t.Site);  // ↳ Initialisiert key mit TaskKey(t.Tool,t.Site)
             int value=(book.Waits is {} old&&old.TryGetValue(key,out int w)?w:0)+(duty?5:0);  // ↳ Initialisiert value mit (book.Waits is {} old&&old.TryGetValue(key…
             if(value>0)waits[key]=Math.Min(value,MaxWaitMinutes);  // ↳ Auch bei monatelanger Wartezeit bleiben Aufgabe und erreichter Vorrang erhalten.
@@ -237,20 +306,22 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         return StaffHolder(tool,site)?.Name??"";  // ↳ Liefert StaffHolder(tool… oder ersatzweise ""
     }  // ↳ Ende von Claimant
     public IReadOnlyList<StaffTask> OpenStaffTasks(){  // ↳ Definiert OpenStaffTasks mit Rückgabetyp IReadOnlyList<StaffTask>
+        var zones=ZoneRanks();var evening=EveningWork();  // ↳ Die Vorausschau nicht je Beet neu durchlaufen.
         List<StaffTask> list=[];  // ↳ Initialisiert list mit []
         foreach(string tool in StaffOrder)  // ↳ Verarbeitet jedes tool aus StaffOrder
             foreach(var site in S.Sites.Where(s=>s.Owner==0&&(s.Grows||s.Kind is "apple" or "coop")).OrderBy(s=>s.Id)){  // ↳ Verarbeitet jedes site aus S.Sites.Where(s=>s.Owner==0&&(s.Grows||s…
                 if(!TaskOpen(tool,site))continue;  // ↳ Wechselt zum nächsten Durchlauf, falls !TaskOpen(tool,site)
                 var job=StaffJob(tool,site);  // ↳ Initialisiert job mit StaffJob(tool,site)
                 int units=tool=="hen_collect"?StaffEggs(Coop(site.Id)!):CropJob(tool)?ReadyLoad(job).units:0;  // ↳ Initialisiert units mit je nach tool=="hen_collect" entweder StaffEggs(Coop… oder CropJob(tool…
-                var (rank,why)=TaskRank(tool,site.Id);  // ↳ Setzt var (rank,why) auf TaskRank(tool,site.Id)
-                list.Add(new(tool,site.Id,StaffJobTitle(job),units,Claimant(tool,site.Id)){Kept=Kept(tool,site),Rank=rank,Why=why});  // ↳ Ergänzt new(tool,site.Id,StaffJobTitle… in list
+                var zone=zones?.GetValueOrDefault(site.Id)??default;  // ↳ Ohne überschreibende Zone bleibt der Hof zuständig.
+                var (rank,why)=TaskRank(tool,site.Id,zone,evening);  // ↳ Jede offene Tätigkeit gegen denselben Stand prüfen.
+                list.Add(new(tool,site.Id,StaffJobTitle(job),units,Claimant(tool,site.Id)){Kept=Kept(tool,site),Rank=rank,Why=why,ZoneLevel=zone.Rank,Due=TaskDue(tool,site.Id)});  // ↳ Die Ausgangsstufe für die Wartezeit mitführen.
             }  // ↳ Ende von Schleife über S.Sites.Where(s=>s.Owner=…
         // Planned sowings, the owner's own and those already handed over. Only the owner places them.
         foreach(var j in Player.Jobs.Concat(StaffSowing).Where(j=>j.Tool=="sow"&&j.SeedPoints==null&&By(j.Id) is {Owner:0}).OrderBy(j=>j.Id))  // ↳ In der Personalliste stehen nur übertragbare Aussaaten.
             list.Add(new("sow",j.Id,StaffJobTitle(j),0,Claimant("sow",j.Id)));  // ↳ Ergänzt new("sow",j.Id,StaffJobTitle(j)… in list
         // The most urgent first. The sort is stable, so the order of before holds within a level.
-        return S.Staff is null or {Ranks:null,Pins:null,Waits:null}?list:list.OrderBy(t=>t.Rank).ToList();  // ↳ Liefert je nach S.Staff is null or… entweder list oder list.OrderBy(t=>t…
+        return evening==null&&zones==null&&S.Staff is (null or {Ranks:null,Pins:null,Deadlines:null,Waits:null})?list:list.OrderBy(t=>t.Rank).ThenByDescending(t=>t.Why=="vorgezogen").ThenBy(t=>t.Due??int.MaxValue).ToList();  // ↳ Vorgezogene Einzelziele stehen selbst bei einer gleich dringenden Zone zuerst.
     }  // ↳ Ende von OpenStaffTasks
 
     // Why the owner cannot take this work at this place right now because of the staff. Null while nothing stands in the way.
@@ -303,6 +374,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         var a=w.Body;var at=a.Next??a.At;  // ↳ Initialisiert a mit w.Body
         double t=F.Minutes+(a.Next is Cell step?(1-a.Alpha)*Map.Cost(a.At,step)*ClockRate:0);  // ↳ Initialisiert t mit F.Minutes+(a.Next is Cell step?(1-a.Alpha…
         int carried=LoadUnits(w),limit=StaffLimit(w);  // ↳ Legt carried, limit vom Typ int an
+        Dictionary<string,int>? uses=UpkeepRule&&a.Jobs.Count>1?[]:null;  // ↳ Nur in längeren Auftragsfolgen den bevorstehenden Verschleiß fortschreiben.
         void Walk(Cell goal){  // ↳ Definiert die lokale Funktion Walk
             if(Map.Find(at,goal) is {} path){t+=PathSeconds(at,path)*ClockRate;at=goal;}  // ↳ Führt den Zweig aus, wenn Map.Find(at,goal) is {} path
         }  // ↳ Ende von Walk
@@ -323,7 +395,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 can-=j.Tool=="roots"?decimal.Floor(give):give;  // ↳ Baumwurzeln nehmen nur volle Liter an.
             }  // ↳ Ende der Wasserplanung.
             Walk(j.Goal);  // ↳ Ruft Walk mit j.Goal auf
-            t+=Math.Max(0,Length(j)-(i==0?a.Work:0))/StaffRate(w,j)*ClockRate;  // ↳ Ergänzt t um Math.Max(0,Length(j)-(i==0?a…
+            int prior=uses?.GetValueOrDefault(j.Tool)??0;if(uses!=null)uses[j.Tool]=prior+1;  // ↳ Jede eingereihte Arbeit genau einmal im Zeitvergleich zählen.
+            t+=Math.Max(0,Length(j)-(i==0?a.Work:0))/StaffRate(w,j,prior)*ClockRate;  // ↳ Ohne Bonus weiterrechnen, sobald das Werkzeug ausfallen wird.
             if(LoadJob(j.Tool))carried+=StaffLoad(j,carried,limit);  // ↳ Ergänzt carried um StaffLoad(j,carried,limit), falls LoadJob(j.Tool)
             if(j.Tool=="deliver")carried=0;  // ↳ Setzt carried auf 0, falls j.Tool=="deliver"
         }  // ↳ Ende von Zählschleife
@@ -406,14 +479,15 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             if(Map.Find(at,Well.Door) is not {} there||Map.Find(Well.Door,job.Goal) is not {} back)return Refuse("Kein Zugang zum Brunnen.","path");  // ↳ Liefert Refuse("Kein Zugang zum Brunnen.","path"), falls Map.Find(at,Well.Door) is not {}…
             seconds=PathSeconds(at,there)+Duration("fill")+PathSeconds(Well.Door,back);  // ↳ Verwendet dieselbe Fülldauer wie die laufende Arbeit.
         }  // ↳ Ende von Bedingung CanJob(tool)&&S.Water…
-        double end=start+(seconds+Length(job)/StaffRate(w,job))*ClockRate,home=0;  // ↳ Legt end, home vom Typ double an
+        int prior=UpkeepRule?w.Body.Jobs.Count(j=>j.Tool==job.Tool):0;  // ↳ Für eine zusätzliche Zusage den bisherigen Arbeitsplan einbeziehen.
+        double end=start+(seconds+Length(job)/StaffRate(w,job,prior))*ClockRate,home=0;  // ↳ Eine bevorstehende Reparatur nicht als bereits erfolgt behandeln.
         if(LoadJob(tool)){  // ↳ Führt den Zweig aus, wenn LoadJob(tool)
             if(Map.Find(job.Goal,Home.Door) is not {} way)return Refuse("Kein Zugang vom Ziel zum Haus.","path");  // ↳ Liefert Refuse("Kein Zugang vom Ziel zum Haus."…, falls Map.Find(job.Goal,Home.Door) is not {}…
             home=(PathSeconds(job.Goal,way)+StoreSeconds(w))*ClockRate;  // ↳ Setzt home auf (PathSeconds(job.Goal,way)+StoreSeconds(w)…
         }  // ↳ Ende von Bedingung LoadJob(tool)
         if(end+home>w.Until)  // ↳ Liefert Refuse($"Das dauert bis etwa {Clock((int…, falls end+home>w.Until
             return Refuse($"Das dauert bis etwa {Clock((int)Math.Ceiling(end+home))} Uhr. Die Schicht von {first} endet um {Clock(w.Until)} Uhr.","time");  // ↳ Liefert Refuse($"Das dauert bis etwa {Clock((int…
-        if(StaffImplement(w,job) is {} card)kit+=$" · {card.Name} +{card.Implement!.Percent} %";  // ↳ Ergänzt kit um $" · {card.Name} +{card…, falls StaffImplement(w,job) is {} card
+        if(StaffImplement(w,job,prior) is {} card)kit+=$" · {card.Name} +{card.Implement!.Percent} %";  // ↳ Ergänzt kit um $" · {card.Name} +{card…, falls StaffImplement(w,job) is {} card
         return new(w.Name,true,"",start,end,Euro.Round(w.Rate*Decimals.From((end-start)/60)),kit);  // ↳ Liefert eine neue Instanz mit (w.Name,true,"",start,end,Euro.Round(w…
     }  // ↳ Ende von QuoteStaff
     public Result AssignStaff(string key,string tool,int siteId){  // ↳ Definiert AssignStaff mit Rückgabetyp Result
@@ -509,7 +583,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         // water and care, then the nearest place.
         foreach(var task in OpenStaffTasks().Where(t=>t.Holder==""&&t.Wanted&&Array.IndexOf(StaffOrder,t.Tool)>=0&&  // ↳ Verarbeitet jedes task aus OpenStaffTasks().Where(t=>t.Holder==""&&t…
                 (w.Load==null||LoadJob(t.Tool))&&Duty(w,t.Tool))  // ↳ Ergänzt die Argumente von OpenStaffTasks().Where
-            .OrderBy(t=>RankFor(w,t)).ThenBy(t=>Array.IndexOf(StaffOrder,t.Tool))  // ↳ Ergänzt die Argumente von OpenStaffTasks().Where(t=>t…
+            .OrderBy(t=>RankFor(w,t)).ThenByDescending(t=>t.Why=="vorgezogen").ThenBy(t=>t.Due??int.MaxValue).ThenBy(t=>Array.IndexOf(StaffOrder,t.Tool))  // ↳ Einzeln vorgezogene Aufgaben bleiben auch vor einer ganzen Sofort-Zone.
             .ThenBy(t=>By(t.Site)!.Door is var d?Math.Max(Math.Abs(d.X-at.X),Math.Abs(d.Z-at.Z)):0).ThenBy(t=>t.Site)){  // ↳ Ergänzt die Argumente von OpenStaffTasks().Where(t=>t…
             var job=StaffJob(task.Tool,By(task.Site)!);  // ↳ Initialisiert job mit StaffJob(task.Tool,By(task.Site)!)
             if(!QuoteStaff(w,job,atMinute).Ok)continue;  // ↳ Der verbleibende Zeitrahmen muss auch zum tatsächlichen Beginn reichen.
@@ -575,7 +649,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             if(w.Left)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls w.Left
             if(!w.OnDuty&&w.Seen<F.Day&&PlannedShift(w,F.Day) is {} plan&&F.Minutes+1e-8>=plan.Start){  // ↳ Beginnt die heutige Schicht genau einmal ab ihrer Startminute.
                 BeginShift(w,plan);  // ↳ Ruft BeginShift auf
-                if(w.OnDuty)(started??=[]).Add(w);  // ↳ Ergänzt w in (started??=[]), falls w.OnDuty
+                if(w.OnDuty){(started??=[]).Add(w);ReviewChanges();}  // ↳ Den ersten Schichtbeginn belegen, bevor eine weitere Person antritt.
             }  // ↳ Ende des Schichtantritts.
             if(!w.OnDuty)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls !w.OnDuty
             bool closing=F.Minutes+1e-8>=w.Until;  // ↳ Ein Rundungsrest verlängert die vereinbarte Schicht nicht.
@@ -683,7 +757,10 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 w.Load??=[];  // ↳ Setzt w.Load nur dann auf [], wenn der Wert fehlt
                 for(int i=previous;i<S.Lots.Count;i++)w.Load.Add(S.Lots[i].Id);  // ↳ Wiederholt den Schritt, solange i<S.Lots.Count
             }  // ↳ Ende von Bedingung LoadJob(j.Tool)&&S.Lots…
+            TaskFinished(j);  // ↳ Eine bereits erfüllte Vorgabe sofort aufheben.
+            if(UpkeepRule)WearTool(StaffImplement(w,j));  // ↳ Nur wer am Ende mit dem Werkzeug gearbeitet hat, beansprucht es.
             S.Staff!.Tasks++;  // ↳ Erhöht S.Staff!.Tasks um eins
+            ReviewChanges();  // ↳ Ehrungen am abgeschlossenen Auftrag belegen, auch wenn derselbe Zeitschritt noch eine Ernte enthält.
             Train(w,Demand(j.Tool).Field);  // ↳ Ruft Train auf
         }else if(j.Tool=="deliver"&&MayWheel(w))Train(w,"trade");  // ↳ Ende von Bedingung result.Ok&&StaffTools.Contains(j…
         if(j.Tool!="fill"){  // ↳ Führt den Zweig aus, wenn j.Tool!="fill"
@@ -692,8 +769,13 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             w.Busy+=minutes;w.Began=finished;  // ↳ Die nächste Arbeit beginnt frühestens am tatsächlichen Ende dieser Tätigkeit.
             decimal amount=Euro.Round(w.Rate*Decimals.From(minutes)/60m);  // ↳ Initialisiert amount mit den gerundeten Wert aus (w.Rate*Decimals.From(minutes)/60m)
             if(amount>0&&j.Tool!="deliver")LabourDone(j.Id,amount);  // ↳ Ruft LabourDone auf, falls amount>0&&j.Tool!="deliver"
-            else if(amount>0&&sources.Length>0)  // ↳ Sonst gilt die Bedingung amount>0&&sources.Length>0
-                foreach(var part in sources.GroupBy(x=>x))LabourDone(part.Key,Euro.Round(amount*part.Count()/sources.Length));  // ↳ Verarbeitet jedes part aus sources.GroupBy(x=>x)
+            else if(amount>0&&sources.Length>0){  // ↳ Den einmal gerundeten Heimweg nach Zahl der getragenen Chargen verteilen.
+                int seen=0;decimal given=0;  // ↳ Über die Summe runden, damit auch ein ungerader Restcent genau einmal anfällt.
+                foreach(var part in sources.GroupBy(x=>x).OrderBy(group=>group.Key)){  // ↳ Die Herkunft entscheidet über die Reihenfolge, unabhängig vom Laden.
+                    seen+=part.Count();decimal target=Euro.Round(amount*seen/sources.Length);  // ↳ Beim letzten Anteil muss die Summe den Fahrlohn erreichen.
+                    LabourDone(part.Key,target-given);given=target;  // ↳ Nur den noch offenen Anteil dieser Herkunft zurechnen.
+                }  // ↳ Ende der Aufteilung nach Herkunft.
+            }  // ↳ Ende der Sammelfahrt.
         }  // ↳ Ende von Bedingung j.Tool!="fill"
         if(!result.Ok&&CanJob(j.Tool))a.Jobs.RemoveAll(x=>CanJob(x.Tool));  // ↳ Ruft a.Jobs.RemoveAll mit x=>CanJob(x.Tool) auf, falls !result.Ok&&CanJob(j.Tool)
         if(a.Jobs.Count==0&&finished<w.Until)Dispatch(w,finished);  // ↳ Die nächste Arbeit muss noch vollständig in die Schicht passen.
@@ -768,6 +850,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(book.Ranks is {} ranks&&ranks.Any(r=>!WorkAreas.Contains(r.Key)||r.Value is <1 or >6))return false;  // ↳ Liefert false, falls book.Ranks is {} ranks&&ranks.Any(r…
         if(book.Crew.Any(w=>w?.Ranks is {} own&&own.Any(r=>!WorkAreas.Contains(r.Key)||r.Value is <1 or >6)))return false;  // ↳ Liefert false, falls book.Crew.Any(w=>w?.Ranks is {} own&&own…
         if(book.Crew.Any(w=>w!=null&&(w.Urged<0||w.Urged>F.Day)))return false;  // ↳ Verwirft ungültige Hinweistage beim Laden und Speichern.
+        if(book.Deadlines is {} dates&&(dates.Count is 0 or >PinLimit||dates.Any(p=>p.Value>=1440||!ValidWait(p.Key,p.Value))))return false;  // ↳ Nur bekannte Arbeitsarten, vergebene Kennungen und Zeiten vor Mitternacht zulassen.
         if(book.Pins is {} pinned&&(pinned.Count>PinLimit||pinned.Any(p=>!ValidTaskKey(p.Key)||p.Value is <1 or >6)))return false;  // ↳ Liefert false, falls book.Pins is {} pinned&&(pinned…
         if(book.Waits is {} waiting&&(waiting.Count>Cell.Count*StaffOrder.Length||waiting.Any(p=>!ValidWait(p.Key,p.Value))))return false;  // ↳ Je Bauobjekt und Aufgabenart höchstens ein Eintrag, wie in OpenStaffTasks.
         HashSet<string> keys=[];HashSet<int> sites=[],carried=[];HashSet<(int,string)> stalls=[];  // ↳ Initialisiert keys mit []
@@ -817,7 +900,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                        j!=new TaskOrder("harvest",site.Door,site.Id,j.K){CutBack=true}:  // ↳ Kein anderer Zusatz ist beim Rückschnitt erlaubt.
                     j.Tool=="sow"?!Content.Crop(j.K)||!Planting.Valid(j.Density)||j.Line<0||  // ↳ Ergänzt die Bedingung !StaffTools.Contains(j.Tool)||By(j.Id) is…
                        j!=new TaskOrder("sow",site.Door,site.Id,j.K){Density=j.Density,Line=j.Line,SeedUnits=j.SeedUnits}:  // ↳ Verknüpft die Teilausdrücke mit !=
-                       j with{WaterTarget=null,DoseLitres=null}!=new TaskOrder(j.Tool,site.Door,site.Id))||  // ↳ Verknüpft die Teilausdrücke mit !=
+                       j with{WaterTarget=null,DoseLitres=null,WaterCap=null}!=new TaskOrder(j.Tool,site.Door,site.Id))||  // ↳ Übernommene Gießarbeit kann die bestätigte Grenze mitbringen.
+                   j.WaterCap is int cap&&(j.Tool!="water"||!RuleBook.ValidCap(cap))||  // ↳ Kein anderes Werkzeug erhält ein Feld für Wasserverbrauch.
                    j.Tool!="water"&&(j.WaterTarget!=null||j.DoseLitres!=null)||j.WaterTarget is <0 or >=100||  // ↳ Verknüpft die Teilausdrücke mit &&
                    j.DoseLitres!=null&&(j.WaterTarget!=null||j.DoseLitres>S.Water.LitresPerCan||  // ↳ Pro Personalauftrag höchstens eine Kanne zulassen.
                        !Irrigation.ValidPour(j.DoseLitres,F.Find(j.Id))))return false;  // ↳ Die größere Einzeldosis setzt wie im Pflanzenrat ein großes Beet voraus.

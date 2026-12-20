@@ -34,22 +34,23 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     decimal? Investment(){  // ↳ Definiert Investment mit Rückgabetyp decimal?
         if(App.Panel=="land"&&S.Land.Find(p=>p.Key==App.PlotKey) is {Owner:-1} parcel&&V.Adjacent(parcel))return V.LandPrice(parcel);  // ↳ Nur das ausgewählte angrenzende Grundstück bewerten.
         if(App.Panel=="terrain"&&App.EarthQuote is {} earth)return earth.Price;  // ↳ Bei Erdarbeiten zählt der ausgewiesene Zukauf.
-        if(stain is {} wall)return V.QuoteStain(V.Home.Id,wall.Side,wall.Tone,wall.Rgb).Price;  // ↳ Den Preis der konkreten Hausseite übernehmen.
+        if(stain is {} wall)return V.QuoteStain(V.Home.Id,wall.Side,wall.Tone,wall.Rgb,wall.Part).Price;  // ↳ Den Preis der konkreten Hausseite übernehmen.
         if(chairPaint is {} finish)return finish.Price;  // ↳ Nur die tatsächlich gewählten Bauteile vergleichen.
         if(App.Panel=="build"&&!App.LaneTool&&App.GardenMove==null)return V.BuildCost(App.Proposed(App.Anchor??App.Hover??new(0,0)),App.Moving);  // ↳ Für das vorhandene Möbel ist keine Investition zu planen.
         if(App.Panel=="shop"&&shopping&&checkout is {Cost:>0})return checkout.Cost;  // ↳ Liefert checkout.Cost, falls App.Panel=="shop"&&shopping&&checkout is…
         if(App.Panel=="hall"&&V.Cart!=null)return V.TillQuote().Cost;  // ↳ Liefert V.TillQuote().Cost, falls App.Panel=="hall"&&V.Cart!=null
-        if(App.Panel=="help"&&waterBook&&waterPage==0)return formula.Price;  // ↳ Liefert formula.Price, falls App.Panel=="help"&&waterBook&&waterPage=…
+        if(App.Panel=="help"&&waterBook&&waterPage is 0 or 5)return FilterQuote().Price;  // ↳ Auch die Hilfe zeigt den bestätigungsfähigen Endbetrag mit Netzstrom.
         return null;  // ↳ Liefert null
     }  // ↳ Ende von Investment
     string CurrentCosts(string key){  // ↳ Definiert CurrentCosts mit Rückgabetyp string
         if(key=="stuhl"&&GuideTerrace!=null&&App.TerracePart==ChairFinish.Parasol&&chairPaint==null)return "Aufspannen und Zuklappen sind kostenlos. „Gestalten“ zeigt vor dem Farbauftrag einen eigenen Preis.";  // ↳ Falten verbraucht weder Farbe noch Geld.
+        if(key=="stuhl"&&App.GardenMove?.Number>=ChairFinish.Table)return "Kostenlos versetzen. Die Bepflanzung oder die Vase bleibt beim Stück.";  // ↳ Die Zuordnung bleibt auch beim Laden erhalten.
         if(key=="stuhl"&&App.GardenMove?.Number==ChairFinish.Parasol)return "Du versetzt deinen Schirm kostenlos. Erst Platzieren bestätigt den Standort.";  // ↳ Die Standortwahl enthält keinen Kauf und keinen Farbauftrag.
         if(key=="stuhl"&&App.GardenMove!=null)return "Du stellst deinen eigenen Stuhl kostenlos um. Erst Platzieren ändert seinen Standort.";  // ↳ Für die Vorschau wird kein zweites Möbel bestellt.
         if(key=="stuhl"&&ChairDraft!=null)return "Stellen und Zurücksetzen sind kostenlos. Erst Übernehmen verändert diesen Stuhl.";  // ↳ Der Anstrich ist ein eigener Auftrag.
         if(key=="stuhl")return chairPaint is {} c?$"{c.Target} · {c.Part} · {c.Ml} ml · {Euro.Show(c.Price)} für Arbeit und Material. Die Vorschau ist kostenlos.":  // ↳ Nennt den Einzelpreis am gewählten Teil der Terrasse.
             "Pro m² kostet die Arbeit 0,85 €. Ein Liter Lasur kostet 4 €, Lack 8 €. Der Dienst rechnet 125 ml je m² in Schritten von 10 ml ab.";  // ↳ Erklärt die kleine Materialmenge.
-        if(key=="lasur")return stain is {} wall?$"Hausseite {wall.Side} · {Euro.Show(V.QuoteStain(V.Home.Id,wall.Side,wall.Tone,wall.Rgb).Price)} für Lasur und Arbeit. Die Vorschau ist kostenlos.":  // ↳ Zeigt den tatsächlichen Betrag der gegenwärtigen Auswahl.
+        if(key=="lasur")return stain is {} wall?$"Hausseite {wall.Side} · {wall.Part} · {Euro.Show(V.QuoteStain(V.Home.Id,wall.Side,wall.Tone,wall.Rgb,wall.Part).Price)} für Material und Arbeit. Die Vorschau ist kostenlos.":  // ↳ Zeigt den tatsächlichen Betrag der gegenwärtigen Auswahl.
             "Je Quadratmeter 0,85 € für die Arbeit. Ein Liter Lasur kostet 4,00 € und reicht für 8 m². Die Menge wird auf Zehntelliter aufgerundet.";  // ↳ Erklärt den Ansatz auch außerhalb der Vorschau.
         if(key==ContextTopic()&&Investment() is {} cost)return V.Spending(cost);  // ↳ Liefert V.Spending(cost), falls key==ContextTopic()&&Investment() is {}…
         if(Spec.Buildable.Contains(key))return $"Direktbau ab {Euro.Show(Spec.All[key].Price)}. "+Spec.All[key].Benefit;  // ↳ Liefert $"Direktbau ab {Euro.Show(Spec.All[key]…, falls Spec.Buildable.Contains(key)
@@ -79,6 +80,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             (V.DrainOffer(1).Room>0?$" Eine Drainage kostet einmalig {Euro.Show(WetLedger.Fee)} je Beet.":"");  // ↳ Vervollständigt den Rückgabewert von ChainCosts
     }  // ↳ Ende von ChainCosts
     string Projection(string key){  // ↳ Definiert Projection mit Rückgabetyp string
+        if(key=="stuhl"&&(App.TerracePart>=ChairFinish.Table||App.GardenMove?.Number>=ChairFinish.Table))return "Zum Versetzen Frei stellen wählen. Mit Zurückstellen kommt das Stück zur Terrasse zurück.";  // ↳ Auswahl und tatsächlicher Stellplatz bleiben verbunden.
         if(key=="stuhl"&&App.GardenMove?.Number==ChairFinish.Parasol)return "Das Quadrat zeigt den Sockel, der Kreis das Dach. Lass Platz zu hohen Bauten und anderen Schirmen. „Zum Tisch“ bringt den Schirm zurück.";  // ↳ Keine Sitz- oder Zugangsangaben auf dem Schirmentwurf.
         if(key=="stuhl"&&App.GardenMove!=null)return "Zugang und Stellfläche müssen frei sein. Der Stuhl behält seine Farbe und sein Kennzeichen. „Zum Tisch“ bringt ihn zurück.";  // ↳ Die Rückkehr erfolgt auf der Einzelkarte.
         if(key=="stuhl"&&ChairDraft!=null)return "Dieser Stuhl bleibt am Tisch. Lass Platz für den Einstieg. Während einer Pause bleibt nur der freie Stuhl beweglich.";  // ↳ Der zweite Stuhl kann bereits im Garten stehen.
@@ -97,8 +99,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             return TermContext("pickup");  // ↳ Liefert TermContext("pickup")
         }  // ↳ Ende von Bedingung key is "shopping_walk" or…
         if(key is "water" or "soil" or "probe" or "balance" or "mixture"){  // ↳ Führt den Zweig aus, wenn key is "water" or "soil" or "probe" or…
-            var r=App.Panel=="help"&&waterBook&&waterPage==0?formula:new WaterRecipe(1,0,true);  // ↳ Initialisiert r mit je nach App.Panel=="help"&&waterB… entweder formula oder new WaterRecipe(1…
-            return $"Mischbeispiel · {r.Input} l aus dem Brunnen, {r.Barrel} l Regenwasser, {r.Brine} l Abwasser, {Euro.Show(r.Price)}. In der Kanne {S.Water.Can} von {S.Water.LitresPerCan} l.";  // ↳ Liefert $"Mischbeispiel · {r.Input} l aus dem…
+            bool mixing=App.Panel=="help"&&waterBook&&waterPage is 0 or 5;  // ↳ Mischung und Stromwahl beruhen auf derselben Vorschau.
+            var r=mixing?formula:new WaterRecipe(1,0,true);  // ↳ Außerhalb des Entwurfs ein Beispiel ohne Anschluss zeigen.
+            return $"Mischbeispiel · {r.Input} l aus dem Brunnen, {r.Barrel} l Regenwasser, {r.Brine} l Abwasser, {Euro.Show(mixing?FilterQuote().Price:r.Price)}. In der Kanne {S.Water.Can} von {S.Water.LitresPerCan} l.";  // ↳ Liefert $"Mischbeispiel · {r.Input} l aus dem…
         }  // ↳ Ende von Bedingung key is "water" or "soil" or…
         if(key is "sow" or "seed_plan" or "book"&&Valley.Content.Crop(App.Crop))return HarvestOutlook(App.Crop);  // ↳ Liefert HarvestOutlook(App.Crop), falls key is "sow" or "seed_plan" or…
         if(key is "garden" or "trial" or "harvest" or "feed" or "weed"){  // ↳ Führt den Zweig aus, wenn key is "garden" or "trial" or "harvest"…

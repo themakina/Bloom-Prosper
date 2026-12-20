@@ -9,8 +9,23 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     // The figures line of the plant page as drawn last, and whether it fits at the smallest size without being cut.
     internal string PlantFigures=>plantFigures;  // ↳ PlantFigures liefert plantFigures
     internal bool PlantFiguresFit=>Body.GetStringSize(plantFigures,fontSize:13).X<=790;  // ↳ PlantFiguresFit liefert Body.GetStringSize(plantFigures…
+    bool pestPanel;  // ↳ Den Befall anstelle der Tagesbalken aufklappen.
+    internal PestNight? ShownPests {get;private set;}  // ↳ Die angezeigte Quelle für den Spielabgleich festhalten.
+    void PestPage(Tile tile,PlantHistory? history){  // ↳ Die letzte abgeschlossene Nacht vom heutigen Pflegezustand trennen.
+        ShownPests=history?.Pests;  // ↳ Ohne Nachweis gibt es keine unterstellte Übertragung.
+        string Via(int id,int before,int after)=>id>0?$"von Beet #{id}":after>before?"vor Ort":after<before?"abgeklungen":"unverändert";  // ↳ Die Richtung stammt aus der damaligen Belastung.
+        string line=ShownPests is {}?$"Tag {history!.Last} · vor und nach der Nacht · heute":"Aktueller Befall · keine aufgezeichnete Übertragung";  // ↳ Auch alte Akten ohne Wege bleiben lesbar.
+        T(line,684,292,748,18,Milk,false,true);  // ↳ Die Zahlen sind Druckwerte und keine Tierzählung.
+        string mildew=ShownPests is {} a?$"{a.FungusBefore} → {a.FungusAfter} · {Via(a.FungusFrom,a.FungusBefore,a.FungusAfter)} · ":"";  // ↳ Die Sporen kommen bei warmem, feuchtem Wetter.
+        string aphids=ShownPests is {} b?$"{b.AphidsBefore} → {b.AphidsAfter} · {Via(b.AphidsFrom,b.AphidsBefore,b.AphidsAfter)} · ":"";  // ↳ Für Läuse gilt eine eigene Ausbreitungsgrenze.
+        T($"Falscher Mehltau · {mildew}jetzt {history?.Infection??0} / 100",684,330,748,17,Milk);  // ↳ Der Verlauf umfasst auch die bereits erfolgte Pflege.
+        T($"{Valley.AphidName(tile.Crop)} · {aphids}jetzt {history?.Insects??0} / 100",684,362,748,17,Milk);  // ↳ Pro Kultur eine typische Modellart nennen.
+        T(V.Nature.Infestation==0?"Befall ist aus. Vorhandene Werte klingen ab.":"Freiland · gleiche Kultur ab 26 Punkten · Sporen bis 4 m, Läuse bis 3 m",684,404,749,16,Mint);  // ↳ Die Spielgrenzen am Ort zeigen.
+        T("Pflege nur hier. Behandle auch die Quelle, um neuen Eintrag zu verhindern.",684,439,749,16,Mint);  // ↳ Der Pflegeauftrag bleibt auf die ausgewählte Kultur beschränkt.
+    }  // ↳ Ende der Befallsansicht.
     void HealthPage(Site? place,Tile? t)  // ↳ Definiert die Aktion HealthPage
     {  // ↳ Beginn von HealthPage
+        ShownPests=null;  // ↳ Beim Beetwechsel nie die Quelle des vorherigen Standorts übernehmen.
         if(t==null||t.Crop==""||place==null){  // ↳ Führt den Zweig aus, wenn t==null||t.Crop==""||place==null
             T("Ein bepflanztes Beet wählen",676,207,747,25,Green,false,true);  // ↳ Zeichnet den Text „Ein bepflanztes Beet wählen“
             Hint("Die hellen Punkte markieren Beete. Klicke auf einen Punkt oder springe direkt zu einer Kultur. Die ersten Messwerte entstehen nach einem Tageswechsel.",676,265,698,Ink,19,27);  // ↳ Ruft Hint auf
@@ -23,9 +38,11 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         var r=V.History(t);  // ↳ Initialisiert r mit V.History(t)
         var a=V.BedFindings(t);  // ↳ Zeigt am Ziel des Hofrats denselben aktuellen Staunässebefund
         int n=V.Game.HarvestUnits(t),q=V.Game.Grade(t);  // ↳ Legt n, q vom Typ int an
-        T(Valley.Content.Goods[t.Crop].Name+"   /   "+Valley.Atlas.Profiles[t.Crop].Stage(t),672,194,782,25,Ink,false,true);  // ↳ Ruft T auf
+        T(Valley.Content.Goods[t.Crop].Name+"   /   "+Valley.Atlas.Profiles[t.Crop].Stage(t),672,194,540,25,Ink,false,true);  // ↳ Ruft T auf
         T($"Prognose   ·   {n} Stück   /   {Valley.Content.Quality[q]}   /   {Euro.Show(V.Game.Value(t.Crop,q,n))} zum Tagespreis",672,234,776,18,Green);  // ↳ Ruft T auf
         Card(666,265,792,201,Pine,14);  // ↳ Ruft Card auf
+        SwitchButton(1221,168,237,41,"Befallswege",()=>pestPanel=!pestPanel,pestPanel,size:17,control:"Befallswege",advice:"Sieh dir Sporen, Blattläuse und die Wirkung deiner Pflege an.");  // ↳ Tagesbalken und Befallswege teilen sich die vorhandene Kartenfläche.
+        if(pestPanel)PestPage(t,r);else{  // ↳ Diagnose und Pflege bleiben unter beiden Ansichten bedienbar.
         T("Verlauf   ·   Tagesende",684,289,291,17,Milk,false,true);  // ↳ Zeichnet den Text „Verlauf  ·  Tagesende“
         T("Vitalität",964,289,118,16,Mint);  // ↳ Zeichnet den Text „Vitalität“
         T("Feuchte",1096,289,127,16,Ice);  // ↳ Zeichnet den Text „Feuchte“
@@ -42,6 +59,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 T(row.Stress>24?"! "+row.Day:row.Day.ToString(),x-7,428,56,15,Milk,true);  // ↳ Ruft T auf
             }  // ↳ Ende von Zählschleife
         }  // ↳ Ende von Alternativzweig
+        }  // ↳ Ende der unveränderten Tagesbalken.
         int thirst=r?.Thirst??0,rot=r?.Rot??0;  // ↳ Legt thirst, rot vom Typ int an
         string Figures(bool counted)=>r==null?"Pflanzenakte fehlt   ·   Vitalität, Stress, Dauerschaden und Saatgüte unbekannt":  // ↳ Ersetzt fehlende Messungen nicht durch eine gesunde Pflanze
             $"Vitalität {r.Vigor}   ·   Stress {r.Stress}   ·   Dauerschaden {r.Scar}   ·   Saatgüte {Valley.Content.Quality[r.SeedGrade]}"+  // ↳ Zeigt nur aufgezeichnete Werte einschließlich belegter Nullwerte
@@ -56,6 +74,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Hint(Diagnosis(a.Causes,r),670,603,761,Ink,18,23);  // ↳ Ruft Hint auf
         string risk=V.Nature.Damage==0?"Zusätzliche Ernteschäden sind aus. Die bisherigen Anbauregeln gelten weiter.":  // ↳ Kennzeichnet die abgeschaltete Schadensregel
             r==null?"Ernteverlust durch Umweltfolgen ohne Pflanzenakte unbekannt.":  // ↳ Fehlende Aufzeichnungen belegen keinen Verlust von null Stück
+            r.LossDay==F.Day&&V.LossBlock(t)==null?"Nur diese Nacht ist ein Totalausfall möglich. Unter Bestand kannst du widerrufen.":  // ↳ Keine garantierte Mindesternte bei ausdrücklich zugelassener Ausnahme.
             $"Ertrag unter Risiko   ·   {r.Missing} Stück weniger durch Umweltfolgen. Mindestens ein Stück bleibt.";  // ↳ Verwendet die gespeicherte Minderungsmenge
         T(risk,671,696,772,17,Green);  // ↳ Ruft T auf
         // Im Freiland entscheidet der Boden, ab welcher Nässe sich Wasser an den Wurzeln staut, und die Kultur,
@@ -75,21 +94,59 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
 
     static readonly (string Title,string Detail)[] rules=[  // ↳ Initialisiert rules mit [ ("Verwilderung","Gras, Jungbäume und…
         ("Verwilderung","Gras, Jungbäume und Gehölze auf eigenem, ungenutztem Land. Eingänge bleiben frei."),  // ↳ Ergänzt das Feld rules
-        ("Ausbreitung","Samen und Laub wandern mit der Luft am Ort, Samen leichter an Wasser- und Auslaufrändern."),  // ↳ Ergänzt das Feld rules
+        ("Ausbreitung","Ab Mittel tragen Wind, Ameisen und abfließender Regen einzelne Samen."),  // ↳ Ergänzt das Feld rules
         ("Tritt & Radspuren","Leicht erzeugt nur Spuren. Ab Mittel verdichtet sich Boden. Mit Schäden leiden Pflanzen unter Rädern."),  // ↳ Ergänzt das Feld rules
         ("Mikroklima","Verdunstung verbraucht Bodenfeuchte. Anhaltender Stress kann Wachstumstage kosten."),  // ↳ Ergänzt das Feld rules
-        ("Pflanzenschäden","Wirkt auf Güte und Ertrag. Stark kann bei Dürre, Pilz oder Sturm Einzelpflanzen töten."),  // ↳ Ergänzt das Feld rules
+        ("Pflanzenschäden","Stark kann Pflanzen töten. Totalausfall nur nach Bestätigung unter Bestand."),  // ↳ Ergänzt das Feld rules
         ("Sturm","Böen in Kronenhöhe legen Triebe um oder brechen sie. Dauerhafte Folgen erfordern Pflanzenschäden."),  // ↳ Ergänzt das Feld rules
-        ("Schädlinge & Pilze","Nässe und Hitze fördern Befall. Pflege entfernt beschädigte Triebe und senkt den Stress.")  // ↳ Ergänzt das Feld rules
+        ("Schädlinge & Pilze","Nässe und Wärme fördern Befall. Prüfe im Pflanzenverlauf die Befallswege und pflege auch Nachbarbeete.")  // ↳ Ergänzt das Feld rules
     ];  // ↳ Ergänzt das Feld rules
     static readonly (string Title,string Detail)[] chainRules=[  // ↳ Initialisiert chainRules mit [ ("Trockenperioden","Tage ohne…
         ("Trockenperioden","Tage ohne Niederschlag senken den Brunnen, belasten Kulturen und verknappen die Ware im Tal."),  // ↳ Ergänzt das Feld chainRules
         ("Dauerregen","Anhaltender Regen staut Wasser in schweren Böden, lässt Kulturen faulen und verknappt verderbliche Ware."),  // ↳ Ergänzt das Feld chainRules
         ("Spätfrost","Klare Frühlingsnächte unter null erfrieren junge Kulturen und Apfelblüten und verknappen junge Ware.")  // ↳ Ergänzt das Feld chainRules
     ];  // ↳ Ergänzt das Feld chainRules
+    int meadowRoutePage=-1;  // ↳ Nur die sichtbare Seite der vergangenen Nacht merken.
+    internal Cell SeedLocation=>sampleCell;  // ↳ Prüft die tatsächlich gewählte Karte nach dem Sprung aus einer Zeile.
+    void MeadowRoutePage(){  // ↳ Jeder Weg nennt genau eine Quelle, ein Ziel und die transportierte Art.
+        var routes=V.LastSeedRoutes;  // ↳ Nur ablesen, keine erneute Verteilung.
+        const int rows=5;int last=Math.Max(0,(routes.Count-1)/rows);meadowRoutePage=Math.Min(meadowRoutePage,last);  // ↳ Wechsel auf einen kleineren Bestand bleibt sicher.
+        T($"Samenwege · letzte Nacht · {routes.Count} Einträge",146,187,1040,24,Ink,false,true);  // ↳ Gezählt werden Einträge, nicht geerntete Pflanzen.
+        Button(1160,161,291,43,"Zurück zu Spielregeln",()=>meadowRoutePage=-1,size:16);  // ↳ Einfacher Rückweg ohne Umschalten der Ausbreitung.
+        Hint("Ab Ausbreitung Mittel wandert Löwenzahn mit dem Wind. Ameisen tragen Veilchensamen auf lockerem Boden. Regen spült Breitwegerich bergab. Im Beet ist ein Eintrag noch keine Keimung.",148,233,1289,Fade,17,24);  // ↳ Wetter, Bodenzustand und Art verbinden.
+        if(routes.Count==0)T("Kein Eintrag in der letzten Nacht. Lass einen blühenden Wiesenstreifen stehen.",150,328,1250,19,Ink);  // ↳ Auch vor dem ersten Tageswechsel verständlich.
+        for(int r=0;r<rows;r++){  // ↳ Die übrigen Wege sind über die Seiten erreichbar.
+            int index=meadowRoutePage*rows+r;if(index>=routes.Count)break;  // ↳ Die letzte Seite kann kürzer sein.
+            var way=routes[index];int y=300+57*r;  // ↳ Eine Zeile pro angekommenem Samen.
+            string spot=way.Bed>0?$"Eintrag an Beet #{way.Bed}":way.Via switch{SeedWay.Regen=>"Bodendeckung",SeedWay.Ameise=>"Blühangebot",_=>"Rosette"};  // ↳ Die Wirkung richtet sich nach Ziel und Art.
+            Box(140,y,1316,52,new Color("e4eee7"),9);  // ↳ Quelle und Ziel gehören sichtbar zu derselben Beobachtung.
+            T(way.Species,153,y+27,225,18,Ink,false,true);T(way.Via.ToString(),386,y+27,133,16,Green);  // ↳ Keine Farbcodierung nötig.
+            T(spot,528,y+27,306,17,Ink);  // ↳ Keine zusätzliche Wassergabe oder Tierbuchung.
+            Button(847,y+5,292,42,$"Von {way.Source.X} / {way.Source.Z}",()=>{meadowRoutePage=-1;OpenNature(way.Source);},size:16,control:"Samenquelle "+index);  // ↳ Die tatsächliche Wiese aufsuchen.
+            Button(1151,y+5,289,42,$"Nach {way.Target.X} / {way.Target.Z}",()=>{meadowRoutePage=-1;OpenNature(way.Target);},size:16,control:"Samenziel "+index);  // ↳ Am Ziel nachsehen, ob gejätet werden muss.
+        }  // ↳ Ende der Wege.
+        if(last>0){  // ↳ Keine unnötige Seitenleiste für einen kleinen Hof.
+            Button(143,601,213,42,"Vorherige Seite",()=>meadowRoutePage--,blocked:meadowRoutePage==0?"Erste Seite.":null,size:16);  // ↳ Die erste Seite nicht unterschreiten.
+            T($"{meadowRoutePage+1} / {last+1}",367,622,119,17,Ink,true);  // ↳ Sichtbarer Stand.
+            Button(498,601,213,42,"Nächste Seite",()=>meadowRoutePage++,blocked:meadowRoutePage==last?"Letzte Seite.":null,size:16);  // ↳ Die letzte Seite nicht überschreiten.
+        }  // ↳ Ende der Seitenwahl.
+        var ground=V.FloraAt(sampleCell);bool woody=ground.Woody&&V.MeadowAllowed(sampleCell);  // ↳ Erst kräftiges Wildholz entfernen, dann den freiliegenden Boden lockern.
+        var check=woody?V.CheckWildWood(sampleCell):V.CheckLoosening(sampleCell);  // ↳ Die Karte bezieht sich auf genau einen Standort.
+        Box(140,659,1316,152,new Color("e4eee7"),12);  // ↳ Boden und Wildgehölze teilen sich den Arbeitsbereich.
+        string plant=ground.Mature?"Wildbaum":V.WildHedge(sampleCell)?"Hecke":"Wildgehölz";  // ↳ Dieselben Reifegrenzen wie im Landschaftsbild.
+        string label=woody?$"{plant} · {Vegetation.BrushHeight(ground.Shrubs):F2} m":"Boden";  // ↳ Bei Gehölzen die tatsächliche Schattenhöhe nennen.
+        T($"{label} {sampleCell.X} / {sampleCell.Z}   ·   Verdichtung {ground.Compaction} / 255   ·   Spuren {ground.Tracks} / 255",157,691,940,19,Ink,false,true);  // ↳ Koordinaten und Belastung vor der Bestätigung prüfen.
+        Hint(check.Message,157,726,872,check.Ok?Green:Rust,17,24);  // ↳ Bei fehlendem Werkzeug den Kauf und die Abholung erklären.
+        Button(1060,681,374,47,woody?"Wildgehölz roden":"Mit Grabegabel lockern",()=>{  // ↳ Wahl nach dem angezeigten Zustand festhalten.
+            if(App.Act(woody?V.ClearWildWood(sampleCell):V.LoosenSoil(sampleCell))){meadowRoutePage=-1;App.Open("");}  // ↳ Bei veränderter Lage keinen Ersatzauftrag erteilen.
+        },blocked:check.Ok?null:check.Message,size:17,primary:true);  // ↳ Der Fachbefehl prüft den Einsatz nochmals.
+        Button(1060,743,374,47,"Andere Stelle wählen",()=>{meadowRoutePage=-1;climateTab=0;},size:16);  // ↳ Zurück zur ursprünglichen Standortkarte.
+    }  // ↳ Ende des Samenfensters.
     void RulesPage()  // ↳ Definiert die Aktion RulesPage
     {  // ↳ Beginn von RulesPage
-        T("Je Hof und unabhängig von der Grafik. Die klassischen Wasser-, Nährstoff- und Standortregeln bleiben separat.",142,186,1307,18,Fade);  // ↳ Ruft T auf
+        if(meadowRoutePage>=0){MeadowRoutePage();return;}  // ↳ Die Beobachtungen brauchen keine neue Registerkarte.
+        T("Die Einstellungen gelten je Hof. Grafik, Wasser und Nährstoffe bleiben getrennt.",142,186,977,18,Fade);  // ↳ Den Platz rechts für die Beobachtungen freihalten.
+        Button(1160,161,291,43,"Samenwege & Boden",()=>meadowRoutePage=0,size:17,control:"Samenwege");  // ↳ Die letzte Nacht aus den Spielregeln öffnen.
         var options=V.Nature;  // ↳ Initialisiert options mit V.Nature
         int dry=V.DryRule,rain=V.WetRule,frost=V.FrostRule;  // ↳ Legt dry, rain, frost vom Typ int an
         // Eine Regel der Wetterketten wird zuerst gesetzt. Lehnt der Kern sie ab, bleibt auch die Vorgabe stehen.

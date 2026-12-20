@@ -73,8 +73,39 @@ public partial class Main  // ↳ BP-018.07 verwendet dasselbe Haus im Inspektor
         GD.Print($"OK LASURPIPETTE 3D · {GetWindow().Size} · {targets} Ziele · RGB, zweite Wand, Übernahme, Abbruch, Fehlbetrag und 26,47 € nach Laden");  // ↳ Separater Nachweis der freien Farbwahl.
     }  // ↳ Ende der Übertragungsprobe.
 
+    IEnumerable<int> HouseSurfaceChecks(){  // ↳ Rahmen und Wandseite mit dem tatsächlichen Hausmodell vergleichen.
+        var farm=Valley.Create(263);farm.F.Money=500;LoadWorld(farm);Open("");Paused=true;yield return 0;yield return 0;  // ↳ An der eigenen Hauskarte beginnen.
+        int id=V.Home.Id;const HouseSide front=HouseSide.Eingang;  // ↳ Die beiden vorderen Fenster besitzen denselben Lack.
+        Inspect(id,false);yield return 0;Hit("Haus gestalten");yield return 0;  // ↳ Derselbe Zugang wie bei einer herkömmlichen Lasur.
+        Mesh start=World.HouseMesh;Hit("Fassade Rahmen");yield return 0;Hit("Lasur Fjord");yield return 0;yield return 0;  // ↳ Erst den Fensterrahmen bemustern.
+        Mesh frame=World.HouseMesh;int changed=0;  // ↳ Jede veränderte Ecke getrennt aus dem neuen Modell lesen.
+        Must(start.GetSurfaceCount()==frame.GetSurfaceCount(),"Rahmenanstrich erhält Aufbau");  // ↳ Eine Farbe ersetzt keine Fenstergeometrie.
+        for(int i=0;i<frame.GetSurfaceCount();i++){  // ↳ Seiten, Rückwand und Tür ausschließen.
+            using var a=start.SurfaceGetArrays(i);using var b=frame.SurfaceGetArrays(i);  // ↳ Beide unabhängig erstellten Instanzen prüfen.
+            var points=a[(int)Mesh.ArrayType.Vertex].AsVector3Array();var after=b[(int)Mesh.ArrayType.Color].AsColorArray();  // ↳ Position und Grundanstrich im Hausraum.
+            var before=a[(int)Mesh.ArrayType.Color].AsColorArray();  // ↳ Beleuchtung darf keine scheinbare Farbänderung erzeugen.
+            Must(before.Length==after.Length&&points.SequenceEqual(b[(int)Mesh.ArrayType.Vertex].AsVector3Array()),"Metall bleibt am Fenster");  // ↳ Vor und nach der Farbwahl dieselben Ecken.
+            for(int j=0;j<before.Length;j++)if(before[j]!=after[j]){  // ↳ Die geänderten Eckpunkte gehören nur zu den beiden Fensterrahmen.
+                var p=points[j];Must(p.Z>1.75f&&Math.Abs(p.X)>.8f&&p.Y>.8f&&p.Y<2.3f,"Nur die vorderen Fenster · "+p);changed++;  // ↳ Ausschluss von Dach, Tür und Sockel.
+            }  // ↳ Der nächste Durchlauf kontrolliert auch die unveränderten Schichten.
+        }  // ↳ Reine Materialänderung ohne neuen Freiraum.
+        Must(changed>0&&V.F.Money==500&&V.S.Finish==null,"Sichtbare Rahmenvorschau ohne Abbuchung");  // ↳ Ein verdecktes oder leeres Fenster genügt nicht.
+        Hit("Lasur aufnehmen");yield return 0;Hit("Fassade Putz");yield return 0;yield return 0;  // ↳ Die Pipette enthält eine Rahmenfarbe.
+        Must(!Ui.HasAction("Lasur übertragen")&&World.HouseMesh.GetAabb().Size.IsEqualApprox(start.GetAabb().Size),"Keine stillschweigende Übertragung vom Rahmen oder geänderte Hausgröße");  // ↳ Materialwechsel ohne Änderung der Grundfläche.
+        Hit("Lasur abbrechen");yield return 0;Must(V.S.Finish==null&&V.F.Money==500,"Anstrich kostenlos verworfen");  // ↳ Kein Lack und kein Belag bezahlt.
+        Hit("Haus gestalten");yield return 0;Hit("Fassade Putz");yield return 0;Hit("Lasur Salbei");yield return 0;  // ↳ Auf dieselbe Eingangsseite zurückkehren.
+        var plaster=V.QuoteStain(id,front,WoodTone.Salbei,surface:FacadePart.Putz);  // ↳ Die tatsächliche Rechnung aus dem Spielkern abfragen.
+        Hit("Lasur beauftragen");yield return 0;yield return 0;  // ↳ Erst dieser Schritt bezahlt das Verputzen.
+        Hit("Haus gestalten");yield return 0;Hit("Fassade Rahmen");yield return 0;Hit("Lasur Fjord");yield return 0;  // ↳ Rahmen separat darüber lackieren.
+        int targets=Ui.AuditFaces();Hit("Lasur beauftragen");yield return 0;yield return 0;  // ↳ Mit vergrößerter Schrift bestätigen.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));Paused=true;yield return 0;yield return 0;  // ↳ Aus dem bezahlten Stand beide Flächen wiederherstellen.
+        Must(V.HomeFinish.Wall(front)==FacadePart.Putz&&V.HomeFinish.Front==WoodTone.Salbei&&V.HomeFinish.Frame(front)==HouseFinish.Pigment(0,WoodTone.Fjord)&&  // ↳ Vorderseite trägt beide getrennten Farben.
+            V.HomeFinish.Wall(HouseSide.Links)==FacadePart.Holz&&V.F.Money==499-plaster.Price,"Nur zwei Abbuchungen und eine umgebaute Wand");  // ↳ Der Fensterlack kostet genau einen Euro.
+        GD.Print($"OK HAUSTEILE 3D · {targets} Ziele, {changed} geänderte Eckpunkte der Fensterrahmen, gesperrte Pipette, Abbruch, Salbeiputz und Fjordlack nach Laden");  // ↳ Nachweis der beiden sichtbaren Materialwege.
+    }
     IEnumerable<int> StainChecks(){  // ↳ Prüft den Bedienweg vom eigenen Haus bis zum geladenen Anstrich.
         var saved=Desk;Desk=new(){HudSize=100,Size=113,Text=120,Still=true,Contrast=true,CompactNav=true,ColourAssist=true};  // ↳ Belastet den Inspektor mit großen Beschriftungen.
+        foreach(int moment in HouseSurfaceChecks())yield return moment;  // ↳ Oberflächen und Rahmen vor der Übernahme einer Farbe prüfen.
         foreach(int moment in PipetteChecks())yield return moment;  // ↳ Prüft die Erweiterung mit denselben Darstellungswerten wie die Farbfelder.
         if(OS.GetCmdlineUserArgs().Contains("--tal-pipette")){Desk=saved;Paused=false;yield break;}  // ↳ Erlaubt einen kurzen Einzellauf auf dem Zielformat.
         LoadWorld(Valley.Create(263));Open("");Paused=true;yield return 0;yield return 0;  // ↳ Beginnt an einem unveränderten Starthof.

@@ -239,6 +239,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     public string RestEffect()=>$"Müdigkeit −{Percent(Math.Min(S.Body.Fatigue,PauseRelief))} % nach {PauseMinutes} Minuten";  // ↳ Die gleiche Erholung gilt am Tisch und auf der Wiese.
     static int PauseNumber(Site table,int? chosen)=>chosen??(table.ChairColours.SecondChair==true?2:1);  // ↳ Aufträge ohne Einzelwahl verwenden weiter den gespeicherten Lieblingsplatz.
     Cell? PauseDoor(Site table,int number){  // ↳ Ein Auftrag behält seine Tischkennung, aber der Weg endet am tatsächlichen Standort.
+        if(table.ChairColours.InStore(number))return null;  // ↳ Eine gespeicherte Vorliebe ersetzt keinen Sitzplatz.
         if(table.ChairColours.Garden(number) is not int id)return table.Door;  // ↳ Auch ältere, fest am Tisch stehende Stühle behalten ihren Zugang.
         var place=FurnitureLocation(table,number);  // ↳ Eine fehlende Verknüpfung darf den Weg nicht still an die Terrasse umleiten.
         if(place is not {Kind:"chair",Owner:0,Pivot:not null}||place.Id!=id||FurnitureOwner(id) is not {} owner||  // ↳ Prüft beide Richtungen der Zuordnung.
@@ -254,7 +255,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     string? PauseHereBlock(Site seat,int number,out Cell door){  // ↳ Übergibt nur den in diesem Aufruf geprüften Zugang.
         door=default;  // ↳ Bei Ablehnung entsteht kein Auftrag.
         if(seat is not {Kind:"terrace",Owner:0}||!ReferenceEquals(By(seat.Id),seat))return "Wähle deine Gartenterrasse.";  // ↳ Eine alte Objektkarte darf nicht den nächsten Tisch auswählen.
-        if(number is not (1 or 2))return "Klicke auf einen Stuhl.";  // ↳ Der Schirm hat keinen Sitzplatz.
+        if(number is not (1 or 2))return "Klicke auf einen Stuhl.";  // ↳ Nur ein Stuhl kann eine Pause aufnehmen.
+        if(seat.ChairColours.InStore(number))return "Stelle den Stuhl über die Hofsuche wieder auf.";  // ↳ Der Schirm hat keinen Sitzplatz.
         if(Player.Jobs.Count!=0||Player.Dispatch!=null||Trip?.Actor==0)return "Erst die aktuelle Arbeit beenden.";  // ↳ Ein anderer Weg wird nicht stillschweigend abgebrochen.
         if(F.Weather is "rain" or "snow")return F.Weather=="rain"?"Bei Regen bleibt der Sitzplatz nass.":"Bei Schnee bleibt der Sitzplatz frei.";  // ↳ Nur trockenes Wetter erlaubt die Pause.
         if(S.Body.Fatigue<1)return "Du bist ausgeruht.";  // ↳ Die Erholung setzt Müdigkeit voraus.

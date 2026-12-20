@@ -147,7 +147,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             return;  // ↳ Keine weiteren Änderungen während der Nachfrage.
         }  // ↳ Ende der Bestätigung.
         Toggle("cold.wear",636,517,426,"Verschleiß und Wartung",V.UpkeepRule,n=>App.Act(V.SetUpkeepRule(n)),  // ↳ Die freiwillige Regel gilt weiterhin für den ganzen Hof.
-            "Freiwillig. Kühlzellen nutzen sich ab. Ab 70 % ist Wartung fällig, bei 100 % fällt die Zelle bis zur Reparatur aus.");  // ↳ Erklärt die Folgen des Schalters.
+            "Freiwillig für Kühlzellen und Handwerkzeuge. Ab 70 % ist Wartung fällig, bei 100 % fällt das Gerät aus.");  // ↳ Erklärt die Folgen des Schalters.
         if(V.UpkeepRule){  // ↳ Die Dienstleistung bleibt an den gewählten Schuppen gebunden.
             var service=V.ServiceQuote(b.Id);  // ↳ Kosten und Sperrgrund folgen dem tatsächlichen Zustand.
             T($"Verschleiß {service.Wear} %   ·   "+(service.Broken?"ausgefallen":service.Wear>=Valley.WearDue?"Wartung fällig":"in Ordnung"),  // ↳ Unterscheidet vorbeugende Wartung und Ausfall.
@@ -190,9 +190,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         T(q.Pump>0?$"Pumpe −{Kwh(q.Pump)}   ·   Rest {Kwh(q.After)}":$"Nach der Nacht   ·   {Kwh(q.After)}",1011,613,403,17,Green,false,true);  // ↳ Die tatsächliche Prognose zieht bei einem Ausfall keinen Strom ab.
         T($"Dach {Kwh(q.Production)}   ·   Ungenutzt {Kwh(q.Intake.Unused)}",1011,639,403,16,Ink);  // ↳ Bei vollem Speicher verfällt der restliche Überschuss ohne Vergütung.
         ChoiceButton(1011,659,197,42,"Reserve halten",()=>App.Act(V.SetBatteryHold(q.Site,true)),selected:battery.Hold,size:16,  // ↳ Verzichtet bei weiterlaufendem Laden auf eine Entnahme.
-            advice:"Sperrt den Speicher auch für die Regenstation. Fehlenden Kühlstrom liefert das Netz bis zum Limit.");  // ↳ Erklärt den möglichen Mehrbezug.
+            advice:"Sperrt den Speicher für Kühlung, Regenstation und Wasseraufbereitung. Fehlenden Kühlstrom liefert das Netz bis zum Limit.");  // ↳ Die Sperre gilt auch für die neue Tagesentnahme.
         ChoiceButton(1217,659,197,42,"Reserve nutzen",()=>App.Act(V.SetBatteryHold(q.Site,false)),selected:!battery.Hold,size:16,  // ↳ Erlaubt der Kühlung den Zugriff auf die vorhandene Ladung vor dem Netzbezug.
-            advice:"Zuerst kühlen, dann nach dem Plan der Regenstation bewässern. Abrechnung um Mitternacht.");  // ↳ Die Moduswahl verbraucht selbst keinen Strom.
+            advice:"Gibt den Akku für gewählte Aufbereitungen frei. Um Mitternacht kommt die Kühlung vor der Regenstation.");  // ↳ Die Freigabe allein beauftragt keinen Verbrauch.
     }  // ↳ Ende der Speicherkarte.
     void PowerGraph(){  // ↳ Zeigt die letzten 28 Tageswerte aller Kühlzellen neben der Speicherkarte.
         var flow=S.Flow!;  // ↳ Nutzt den abgerechneten Verbrauch des Hofs.

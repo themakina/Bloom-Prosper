@@ -1,13 +1,12 @@
 using Bloom;  // ↳ Importiert Bloom
 namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
-// BP-065.21 · Suppliers hold offer days, and the nurseries clear seasonal plants before their range
-// leaves the shelves. Offers follow from the world seed and the calendar alone, nothing is stored.
-// A reduced price is the list price less one of a few fixed steps, so a receipt paid on an offer day
-// stays valid after the offer has ended. Offer days begin in the second week of a farm, a clearance
-// always falls on the last two days of a season. Window, steps and clearance are game assumptions.
+// BP-065.21 und BP-065.24  // ↳ Lieferantenangebote folgen dem Kalender, der Fachmarkt bestimmt seinen Restposten nach dem Regalbestand.
+// Preisstufen und Dauer  // ↳ Feste Nachlässe halten die Belege auch nach dem Aktionsende prüfbar. Beide Werte sind Spielannahmen.
+public sealed record ShelfSale(int Day,string Key);  // ↳ Hält den Artikel des Aktionstages fest, ohne einen frei veränderlichen Rabatt zu speichern.
 public sealed record Bargain(Supplier Supplier,int Mask,int From,int Until,int Percent,bool Clearance)  // ↳ Definiert den Datensatz Bargain
 {  // ↳ Beginn von Bargain
+    public string? ShelfKey {get;init;}  // ↳ Eine Regalaktion gilt nur für diesen Artikel, nie für die ganze Abteilung.
     public IEnumerable<SupplyKind> Kinds=>Supplier.Kinds.Where(Covers);  // ↳ Kinds liefert die Auswahl nach (Covers)
     public string Range=>string.Join(", ",Kinds);  // ↳ Range liefert string.Join(", ",Kinds)
     public bool Covers(SupplyKind kind)=>(Mask>>(int)kind&1)!=0;  // ↳ Covers liefert (Mask>>(int)kind&1)!=0
@@ -71,7 +70,32 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     // What starts tomorrow. The delivery board shows it a day ahead, the mailbox on the first day.
     public IEnumerable<Bargain> BargainsAhead=>BargainsOn(F.Day+1).Where(b=>b.From==F.Day+1);  // ↳ BargainsAhead liefert die Auswahl nach (b=>b.From==F.Day+1)
     // The larger reduction counts when offer days and a clearance meet.
-    public Bargain? BargainFor(string key){  // ↳ Definiert BargainFor mit Rückgabetyp Bargain?
+    bool ShelfDay(RetailLedger shop)=>F.Date==F.Options.Length-ClearanceDays&&shop.Since<=F.Day-F.Date+1;  // ↳ Nur nach beobachtetem Saisonbeginn und unmittelbar vor dem allgemeinen Schlussverkauf.
+    bool LeavesRange(SupplyItem item)=>Pots.ContainsKey(item.Key)&&InSeason(item.Key)&&  // ↳ Nur Saisonpflanzen mit begrenzter Verkaufszeit kommen in Frage.
+        !OfferSeasons(item.Kind).Contains((F.Season+1)%4)&&ScheduledOffer(item.Key)==null;  // ↳ Ein bestehendes Lieferantenangebot hat stets Vorrang.
+    void ChooseShelfSale(RetailLedger shop){  // ↳ Der Markt wählt morgens einen vollen, bisher unverkauften Pflanzenposten aus.
+        shop.Surplus=null;  // ↳ Am Folgetag erhält der normale Saisonschluss den Vorrang.
+        if(!ShelfDay(shop))return;  // ↳ Keine laufende Suche während des Einkaufs.
+        var choice=RangeGoods.Values.Where(p=>LeavesRange(p)&&!shop.Shelves.ContainsKey(p.Key)&&  // ↳ Ein früherer Verkauf mit anschließender Auffüllung ist kein Ladenhüter.
+            OnShelf(p.Key)==p.Shelf&&PreorderOf(p.Key)==null)  // ↳ Bereits eingelegte und vorbestellte Ware zählt nicht als ausbleibende Nachfrage.
+            .OrderByDescending(p=>ListPrice(p.Key,p.Shelf)).ThenBy(p=>p.Key,StringComparer.Ordinal).FirstOrDefault();  // ↳ Bei gleichem Gesamtlistenwert entscheidet der Artikelschlüssel über die Auswahl.
+        if(choice!=null)shop.Surplus=new(F.Day,choice.Key);  // ↳ Die Wahl gilt für den ganzen Tag und wechselt nach einem Verkauf nicht den Artikel.
+    }  // ↳ Ende der einmaligen Disposition.
+    bool ValidShelfSale(RetailLedger shop){  // ↳ Frühere Spielstände enthalten keinen Tagesposten und behalten die damaligen Preise.
+        if(shop.Surplus is not {} sale)return true;  // ↳ Ein Markt muss keinen Restposten anbieten.
+        if(sale.Day!=F.Day||sale.Key==null||!ShelfDay(shop)||!RangeGoods.TryGetValue(sale.Key,out var item)||!LeavesRange(item))return false;  // ↳ Termin, Artikel und Vorrang des Lieferanten sind jederzeit überprüfbar.
+        if(!shop.Shelves.TryGetValue(sale.Key,out var row))return true;  // ↳ Vor dem ersten Verkauf gibt es noch keine Umsatzzeile.
+        if(row is not {Restocked:0,Sold:>=0 and <=2,Village:>=0 and <=2}||row.Sold+row.Village>item.Shelf)return false;  // ↳ Die beiden Töpfe können erst nach dem Aktionstag ersetzt werden.
+        decimal single=ShelfPrice(item.Key,1);  // ↳ Dorfhaushalte zahlen je Topf, der Hof kann auch beide zusammen nehmen.
+        return row.VillageIncome==row.Village*single&&(row.Income==row.Sold*single||row.Sold==2&&row.Income==ShelfPrice(item.Key,2));  // ↳ Erlaubt nur die Centbeträge dieser beiden Belegformen.
+    }  // ↳ Ende der zeitlich begrenzten Regalprüfung.
+    public bool ShelfSaleFor(string key)=>S.Retail?.Surplus is {} sale&&sale.Day==F.Day&&sale.Key==key;  // ↳ Die einmalige Auswahl bleibt am Tag auch nach der ersten Entnahme stabil.
+    public Bargain? BargainFor(string key){  // ↳ Kombiniert die getrennten Angebotswege ohne Rabatt auf Rabatt.
+        if(ScheduledOffer(key) is {} offer)return offer;  // ↳ Der Kalenderpreis hat Vorrang vor einer Regalaktion.
+        if(!ShelfSaleFor(key))return null;  // ↳ Benachbarte Artikel derselben Gruppe bleiben beim Listenpreis.
+        return new(SupplierOf(key),1<<(int)RangeGoods[key].Kind,F.Day,F.Day,OfferSteps[0],false){ShelfKey=key};  // ↳ Verwendet nur den kleinsten bereits beleggültigen Nachlass.
+    }  // ↳ Ende der Preiswahl.
+    Bargain? ScheduledOffer(string key){  // ↳ Ermittelt das stärkste reguläre Angebot für den Artikel.
         var item=RangeGoods[key];var from=SupplierOf(key);  // ↳ Initialisiert item mit RangeGoods[key]
         Bargain? best=null;  // ↳ Initialisiert best mit null
         foreach(var b in Bargains)  // ↳ Verarbeitet jedes b aus Bargains
@@ -80,11 +104,12 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     }  // ↳ Ende von BargainFor
     // Short labels for the catalogue, the rack and the product sheet.
     public string OfferTag(string key)=>Off(key) is >0 and var percent?$"−{percent} %":"";  // ↳ OfferTag liefert je nach Off(key) is >0 and var… entweder $"−{percent} %" oder ""
-    public string OfferNote(string key)=>BargainFor(key) is {} b?$"{(b.Clearance?"Saisonschluss":"Angebot")} bis Tag {b.Until}":"";  // ↳ OfferNote liefert je nach BargainFor(key) is {} b entweder $"{(b.Clearance?"… oder ""
+    public string OfferNote(string key)=>ShelfSaleFor(key)?"Restposten heute":BargainFor(key) is {} b?$"{(b.Clearance?"Saisonschluss":"Angebot")} bis Tag {b.Until}":"";  // ↳ Weist auf den auf den heutigen Bestand beschränkten Preis hin.
     // Today's reduction in percent. Offers never add up, the larger one counts.
     public int Off(string key)=>BargainFor(key)?.Percent??0;  // ↳ Off liefert BargainFor(key)?… oder ersatzweise 0
     // Words the catalogue search finds while the reduction runs, with a leading blank.
-    public string OfferTerms(string key)=>BargainFor(key) is {} b?b.Clearance?" Angebot Rabatt reduziert Saisonschluss":" Angebot Rabatt reduziert Angebotstage":"";  // ↳ OfferTerms liefert je nach BargainFor(key) is {} b entweder b.Clearance?"… oder ""
+    public string OfferTerms(string key)=>ShelfSaleFor(key)?" Angebot Rabatt reduziert Restposten Überbestand":  // ↳ Macht die einzelne Regalaktion über die bisherige Angebotssuche erreichbar.
+        BargainFor(key) is {} b?b.Clearance?" Angebot Rabatt reduziert Saisonschluss":" Angebot Rabatt reduziert Angebotstage":"";  // ↳ Erhält die Suchwörter für reguläre Aktionen.
     internal static decimal Reduced(decimal amount,int percent)=>percent==0?amount:Euro.Round(amount*(100-percent)/100);  // ↳ Reduced liefert je nach percent==0 entweder amount oder Euro.Round…
     // What the till charges today. Quantity discounts are part of the list price, an offer comes on top.
     public decimal ShelfPrice(string key,int units)=>Reduced(ListPrice(key,units),Off(key));  // ↳ ShelfPrice liefert Reduced(ListPrice(key,units),Off(key))
@@ -103,6 +128,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         $"{(b.Clearance?"Saisonschluss":"Angebot")} bis Tag {b.Until} · {b.Supplier.The} gibt {b.Percent} % auf {LeadingRange(b)}.";  // ↳ Ergänzt die Deklaration von BargainLine
     // The lines of the delivery board: what runs today, then what starts tomorrow.
     public IEnumerable<string> BargainBoard(){  // ↳ Definiert BargainBoard mit Rückgabetyp IEnumerable<string>
+        if(S.Retail?.Surplus is {} sale&&ShelfSaleFor(sale.Key))yield return $"Restposten · {RangeGoods[sale.Key].Name} · {OnDisplay(sale.Key)} da · −{OfferSteps[0]} %";  // ↳ Das Angebot gilt für den genannten Artikel im Regal.
         foreach(var b in Bargains.Where(b=>LeadingKinds(b).Any()).OrderByDescending(b=>b.Percent))  // ↳ Verarbeitet jedes b aus Bargains.Where(b=>LeadingKinds(b).Any())…
             yield return $"{b.Supplier.Name} · {b.Percent} % auf {LeadingRange(b)} · {(b.Clearance?"Saisonschluss ":"")}bis Tag {b.Until}";  // ↳ Gibt $"{b.Supplier.Name} · {b.Percent} % auf… als nächsten Wert aus
         foreach(var b in BargainsAhead)  // ↳ Verarbeitet jedes b aus BargainsAhead
@@ -110,6 +136,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     }  // ↳ Ende von BargainBoard
     // Lines for the market mailbox on the morning an offer begins. Without a ledger the farm has not used the market yet.
     public IEnumerable<string> OfferNews(){  // ↳ Definiert OfferNews mit Rückgabetyp IEnumerable<string>
+        if(S.Retail?.Surplus is {} sale&&ShelfSaleFor(sale.Key))yield return $"Restposten · {RangeGoods[sale.Key].Name} blieb bisher unverkauft. Heute {OfferSteps[0]} % auf den Regalbestand, ohne Vorbestellungen.";  // ↳ Nennt Anlass, Ware und Preisgrenze im Marktpostfach.
         if(S.Retail==null)yield break;  // ↳ Beendet die Folge, falls S.Retail==null
         foreach(var b in Bargains.Where(b=>b.From==F.Day&&LeadingKinds(b).Any()))  // ↳ Verarbeitet jedes b aus Bargains.Where(b=>b.From==F…
             yield return b.Clearance?  // ↳ Gibt b.Clearance? BargainLine(b)+$" Im {Data… als nächsten Wert aus

@@ -35,6 +35,7 @@ static class VaseTests  // ↳ Der Terrassentisch erhält ausschließlich die be
     }  // ↳ Ende des gemeinsamen Ausgangshofs.
 
     static void Pause(Valley v,int seat){  // ↳ Die Vase belegt den Tisch und lässt den bisherigen Stuhl frei.
+        Check(!v.StoreFurniture(v.By(seat)!,ChairFinish.Table).Ok,"Ein Strauß hält den benutzten Tisch frei vom Lager");  // ↳ Vase und Tisch dürfen sich nicht trennen.
         var flowers=v.S.Bouquet;  // ↳ Die Sitzpause darf weder die Haltbarkeit noch die Stückzahl ändern.
         v.S.Body=v.S.Body with{Fatigue=50};  // ↳ Ein erholsamer Handgriff ist bei dieser Müdigkeit möglich.
         foreach(string weather in new[]{"rain","snow"}){  // ↳ Die Wetterregeln der ungeschützten Terrasse beibehalten.
@@ -176,6 +177,21 @@ static class VaseTests  // ↳ Der Terrassentisch erhält ausschließlich die be
         Console.WriteLine("OK STANDENTNAHME · Strauß gelöst, andere Chargen am Hofstand, beim Haushalt und für Mira, neue Zustimmung, Laden und eine Zahlung");  // ↳ Der Marker erscheint erst nach bestätigter Übergabe.
     }  // ↳ Ende der Gegenprobe zur verbindlichen Chargenauswahl.
 
+    static void FreeTable(Valley v,int seat){  // ↳ Ein gedeckter Tisch darf sich mitsamt Vase frei bewegen.
+        int places=v.S.Sites.Count,serial=v.F.Next;var cash=v.F.Money;var stems=v.S.Bouquet;  // ↳ Buchungen und Stiele unabhängig von der Anzeige verfolgen.
+        var target=new Site(0,"bistro",new(2,2),1,0){Pivot=new FinePoint(43,51),Skew=13};  // ↳ Kein Rastermittelpunkt, keine Standarddrehung.
+        Yes(v.PlaceGardenFurniture(v.By(seat)!,ChairFinish.Table,target));v=Read(v);  // ↳ Die Vase gilt weiter für den ursprünglichen Tisch.
+        var stand=v.FurnitureLocation(v.By(seat)!,ChairFinish.Table);  // ↳ Die Position wechselt ohne neue Ware.
+        Check(stand.Id==serial&&stand.Degrees==103&&v.TableFlowers(seat)==Flower&&v.S.Bouquet==stems,"Bestehende Vase am versetzten Tisch");  // ↳ Auch die Frist bleibt erhalten.
+        Yes(v.CollectBouquet(seat));v=Read(v);  // ↳ Die Person muss zum Tisch statt zum alten Platz gehen.
+        Check(v.Player.Jobs[0].Goal==stand.Door&&v.Player.Jobs[0].Id==serial&&!v.PlaceGardenFurniture(v.By(seat)!,ChairFinish.Table,null).Ok,"Transportweg bindet den freien Standort");  // ↳ Keine Verlagerung während des Transports.
+        v=Wait(v);Check(v.S.Bouquet?.Phase==BouquetPhase.Bound&&v.TableFlowers(seat)==null,"Stiele im Haus");  // ↳ Die Vase ist leer.
+        Yes(v.PlaceBouquet(seat));v=Read(v);  // ↳ Beim erneuten Hintragen gilt derselbe aktuelle Antritt.
+        Check(v.Player.Jobs.Last().Goal==stand.Door&&v.Player.Jobs.Last().Id==serial,"Der zweite Schritt führt zum Tisch");  // ↳ Keine Abkürzung zur Terrasse.
+        v=Wait(v);Yes(v.PlaceGardenFurniture(v.By(seat)!,ChairFinish.Table,null));v=Read(v);  // ↳ Strauß und Tisch kehren gemeinsam zurück.
+        Check(v.By(serial)==null&&v.S.Sites.Count==places&&v.F.Money==cash&&v.S.Bouquet==stems&&v.TableFlowers(seat)==Flower,"Keine zusätzliche Vase oder Buchung");  // ↳ Auch nach dem letzten Laden.
+        Console.WriteLine("OK TISCHVASE · freie Lage, tatsächlicher Antritt, Transportsperre, drei Stiele und Rückkehr nach Laden");  // ↳ Eigener Prüfmarker für die Transportbindung.
+    }  // ↳ Die anschließende Vergleichsprobe behält ihren Ausgangshof.
     public static void Run(){  // ↳ Den gemeinsamen Hof vom Binden bis zu allen erlaubten Ausgängen verfolgen.
         var v=Prepare();var original=v.S.Bouquet!;  // ↳ Die beiden Chargen bleiben beim Aufstellen unverändert.
         var terraces=v.S.Sites.Where(s=>s.Kind=="terrace").ToArray();  // ↳ Eine zweite Terrasse schützt gegen versehentliche globale Sperren.
@@ -203,6 +219,7 @@ static class VaseTests  // ↳ Der Terrassentisch erhält ausschließlich die be
         Check(late.S.Bouquet==original&&late.Player.At==late.Home.Door&&late.S.Lots.SequenceEqual(lots)&&late.F.Money==cash,"Abgebrochener Hinweg");  // ↳ Kein Nebenverdienst und kein Materialverlust.
         v=Wait(v);  // ↳ Den ununterbrochenen Gang wirklich am Terrassentisch beenden.
         Check(v.TableFlowers(seat)==Flower&&v.TableFlowers(other)==null&&v.S.Bouquet==original with{Phase=BouquetPhase.Vase,Terrace=seat},"Standort der Vase nach Laden");  // ↳ Nur der gewählte Tisch zeigt die Blumen.
+        FreeTable(Read(v),seat);  // ↳ Dieselbe Ausgangsware auf einer unabhängigen Hofkopie.
         CheckActions(v,seat,"vase_collect");CheckActions(v,other,null);  // ↳ Die zweite Terrasse bietet keine fremde Abholung an.
         Check(!v.CollectBouquet(other).Ok&&!v.UntieBouquet(v.S.Bouquet!).Ok&&!v.SellBouquet(original,offer).Ok&&v.BouquetOffer(stall)==null,"Einziger Ausgang über den Tisch");  // ↳ Auch das vor dem Aufstellen berechnete Angebot ablehnen.
         Check(!v.BuildSite(move,seat).Ok&&!v.BuildSite(turn,seat).Ok&&!v.CanRemoveSite(seat).Ok&&!v.Dismantle(seat).Ok&&v.CanRemoveSite(other).Ok,"Nur die belegte Terrasse sperren");  // ↳ Drehen, Versetzen und Abbau am ruhenden Hof abweisen.

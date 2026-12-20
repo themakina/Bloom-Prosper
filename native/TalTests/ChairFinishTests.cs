@@ -105,13 +105,13 @@ static class ChairFinishTests{  // ↳ Trennt die Möbelprobe von den Hauswände
         Check(tone.Style==(style with{Cloth=0})&&tone.Price==3.78m&&v.ApplyChair(tone).Ok&&Other().ChairColours.Style(id+1)==tone.Style,"Einzelfarbe erhält Muster und Zweitfarbe");  // ↳ Der alte Bedienweg darf die neue Gestaltung nicht verwerfen.
         Check(!v.SaveParasolTemplate(copy).Ok&&v.S.ParasolTemplate==original,"Veraltete Vorlage nicht übernehmen");  // ↳ Die ursprüngliche Freigabe passt nicht mehr zu diesem Tisch.
         var badPattern=style with{Pattern=(ParasolPattern)99};  // ↳ Einen unbekannten Wert auch außerhalb der Auswahl erzwingen.
-        foreach(var bad in new[]{badPattern,style with{Cloth=-1},style with{Contrast=0x1000000}}){  // ↳ Eine defekte Vorlage darf weder beim Erwerb noch beim Laden gültig werden.
+        foreach(var bad in new[]{badPattern,style with{Rotation=-1},style with{Rotation=10},style with{Cloth=-1},style with{Contrast=0x1000000}}){  // ↳ Eine defekte Vorlage darf weder beim Erwerb noch beim Laden gültig werden.
             var invalid=v.QuoteParasol(First(),bad);  // ↳ Unbekannte Muster und Farben vor dem Anwenden verwerfen.
             Check(!invalid.Ready&&!v.ApplyChair(invalid).Ok&&!v.SaveParasolTemplate(invalid).Ok,"Ungültige Schirmvorlage");  // ↳ Auch der kostenlose Speicherweg muss prüfen.
             var corrupt=Reload(v);corrupt.S.ParasolTemplate=bad;  // ↳ Nur die Hofvorlage auf einer getrennten Kopie verfälschen.
             try{SnapshotRules.Validate(corrupt.S,loading:true);Check(false,"Ungültige Vorlage geladen");}catch(InvalidDataException){}  // ↳ Ungültige Daten müssen den Ladevorgang stoppen.
         }  // ↳ Ende der Vorlagenfehler.
-        foreach(var bad in new[]{new ChairFinish{Pattern=badPattern.Pattern},new ChairFinish{Pattern=ParasolPattern.Wechsel},  // ↳ Werkseinstellungen brauchen keine zusätzlichen Felder.
+        foreach(var bad in new[]{new ChairFinish{Rotation=10},new ChairFinish{Rotation=-1},new ChairFinish{Pattern=badPattern.Pattern},new ChairFinish{Pattern=ParasolPattern.Wechsel},  // ↳ Werkseinstellungen brauchen keine zusätzlichen Felder.
             new ChairFinish{Contrast=-1},new ChairFinish{Contrast=ParasolStyle.DefaultContrast}})Reject(v,First() with{Chairs=bad});  // ↳ Die zweite Farbe am einzelnen Schirm unterliegt denselben Grenzen.
         Console.WriteLine("OK SCHIRMSTOFF · 2304 Vergleiche mit drei Mustern und vier Farbtönen · zehn Bahnen für 7,56 € · eine Vorlage, zwei Terrassen und Laden");  // ↳ Den Marker erst nach allen Fehlerproben ausgeben.
     }  // ↳ Ende des Anwendungs- und Speichernachweises.
@@ -443,7 +443,72 @@ static class ChairFinishTests{  // ↳ Trennt die Möbelprobe von den Hauswände
         Check(v.Dismantle(id).Ok&&Reload(v).By(id+1)==neighbour&&v.F.Money==cash,"Erst jetzt die eigene Terrasse abbauen");  // ↳ Die andere Terrasse bleibt unabhängig erhalten.
         Console.WriteLine("OK WIESENSCHIRM · zwei Schirme, 2,43 und 2,44 m Abstand, hohe Hindernisse beidseitig, Sitzpause, Rückkehr und Laden ohne Zusatzkosten");  // ↳ Erst nach beiden Baureihenfolgen und der Wiederherstellung ausgeben.
     }  // ↳ Ende der Stellprobe für den Gartenschirm.
-    public static void Run(){  // ↳ Prüft zwei Tische mit insgesamt vier Stühlen.
+    static void FurnitureStorage(){  // ↳ Alle sieben Teile einzeln im Lager, am alten Platz und auf der Wiese vergleichen.
+        var v=Valley.Create(263);v.F.Money=500;int id=v.F.Next;  // ↳ Zwei sonst identische Terrassen.
+        Check(v.Build("terrace",new(3,-4),1).Ok&&v.Build("terrace",new(-7,6)).Ok,"Eigene Möbelgruppen");  // ↳ Die zweite Terrasse bleibt unverändert.
+        Site Table()=>v.By(id)!;  // ↳ Nach jedem Laden die aktuelle Instanz verwenden.
+        var neighbour=v.By(id+1);int count=v.S.Sites.Count,stock=v.Stock;  // ↳ Stellflächen und normale Vorräte getrennt überprüfen.
+        var price=v.QuoteChair(Table(),1,ChairPart.Sitzfläche,0x552c41);  // ↳ Nur die erste Sitzfläche lackieren.
+        Check(v.ApplyChair(price).Ok&&v.SetMark(Table(),1,"Gartenruhe",0x552c41,MarkShape.Kreis,null).Ok,"Einzelsitz vorbereiten");  // ↳ Nur dieser Anstrich kostet Geld.
+        var cash=v.F.Money;var cost=v.F.Log.Cost;var original=Table();  // ↳ Die Lagerung verändert keinen bezahlten Teil.
+        var mark=v.MarkOf(id,1);var stale=v.QuoteChair(original,1,ChairPart.Sitzfläche,0x004400);  // ↳ Ein alter Kostenvoranschlag darf nicht weiterwirken.
+        Check(v.FoldParasol(Table(),true).Ok,"Vor dem Einlagern schließen");  // ↳ Der geschlossene Mast darf im Lager keinen Schatten werfen.
+        for(int n=0;n<=ChairFinish.Last;n++){  // ↳ Einlagerung in allen sieben Rollen prüfen.
+            var before=Table();var data=ValleyStore.Encode(v);  // ↳ Auch die Sperrprüfung verändert den Hof nicht.
+            Check(v.StoreFurnitureBlock(before,n)==null&&data.SequenceEqual(ValleyStore.Encode(v)),"Vorschau unverbindlich");  // ↳ Kein Reservieren in der Ansicht.
+            Check(v.StoreFurniture(before,n).Ok&&!v.StoreFurniture(before,n).Ok&&!v.StoreFurniture(Table(),n).Ok,"Keine doppelte Einlagerung");  // ↳ Veraltete und aktuelle Karte getrennt prüfen.
+            v=Reload(v);Check(Table().ChairColours.InStore(n)&&!Table().ChairColours.OnDeck(n)&&v.By(id+1)==neighbour,"Genau dieses Stück bleibt im Lager");  // ↳ Andere Terrasse bleibt an Ort und Stelle.
+        }
+        Check(!v.Dismantle(id).Ok&&!v.ApplyChair(stale).Ok&&!v.FoldParasol(Table(),false).Ok&&!v.SetPauseChair(Table(),2).Ok,"Keine Benutzung aus dem Lager");  // ↳ Lagerung schützt vor implizitem Rückbau.
+        Check(!v.QuoteChair(Table(),1,ChairPart.Sitzfläche,0x123456).Ready&&!v.PauseHere(Table(),1).Ok,"Kein neuer Anstrich und keine Pause");  // ↳ Die Vorschau stellt kein Stück auf.
+        Reject(v,Table() with{Chairs=Table().ChairColours with{Stored=128}});  // ↳ Unbekannte Teile im Speicherstand ablehnen.
+        var target=new Site(0,"chair",new(2,2),0,0){Pivot=new FinePoint(50,50)};  // ↳ Direkt aus dem Lager auf die Wiese.
+        var blocked=target with{At=neighbour!.At};  // ↳ Unter der anderen Terrasse ist kein Platz.
+        Check(!v.PlaceGardenFurniture(Table(),1,blocked).Ok&&Table().ChairColours.InStore(1),"Abgelehnte Entnahme bleibt im Lager");  // ↳ Keine verlorene Identität.
+        Check(v.PlaceGardenFurniture(Table(),1,target).Ok,"Stuhl aus dem Lager auf die Wiese");  // ↳ Ein eigener Gartenplatz entsteht.
+        v=Reload(v);int outside=v.FurnitureLocation(Table(),1).Id;  // ↳ Eine echte neue Weltposition, derselbe Eigentümer.
+        Check(outside!=id&&v.S.Sites.Count==count+1&&v.MarkOf(id,1)==mark,"Kennzeichen am Gartenstuhl");  // ↳ Eigentum folgt dem Sitz statt der temporären Gartenkennung.
+        Reject(v,Table() with{Chairs=Table().ChairColours with{Stored=127}});  // ↳ Ein Stuhl darf nicht zugleich auf der Wiese und im Lager sein.
+        Check(v.StoreFurniture(Table(),1).Ok&&v.By(outside)==null&&v.S.Sites.Count==count,"Wiese wieder frei");  // ↳ Auch der frühere Stellplatz ist freigegeben.
+        for(int n=ChairFinish.Last;n>=0;n--)Check(v.PlaceGardenFurniture(Table(),n,null).Ok,"Einzeln zurückstellen");  // ↳ Der Platz am Tisch bleibt erhalten.
+        v=Reload(v);Check(Table().ChairColours.Folded&&v.FoldParasol(Table(),false).Ok,"Öffnungszustand bleibt erhalten");  // ↳ Schirm am früheren Ort öffnen.
+        Check(Table()==original&&v.MarkOf(id,1)==mark&&v.F.Money==cash&&v.F.Log.Cost==cost&&v.Stock==stock,"Ort, Farbe und Kasse nach Laden");  // ↳ Kein Zweitkauf oder Materialgewinn.
+        v.S.Body=v.S.Body with{Fatigue=40};  // ↳ Ein belegter Sitz ist für einen Umzug gesperrt.
+        Check(v.PauseHere(Table(),1).Ok&&!v.StoreFurniture(Table(),1).Ok,"Stuhl auch auf dem Hinweg belegt");  // ↳ Ein anderer Sitz bleibt frei.
+        Console.WriteLine("OK MÖBELLAGER · sieben Einzelteile, Gartenplatz, Kennzeichen, alte Karte, ungültige Lagerung, Pause und Buchungen nach Laden");  // ↳ Der vollständige Weg ist reproduzierbar.
+    }
+    static void PatioSet(){  // ↳ Alle frei stellbaren Tischteile mit gleichen Namen und eindeutiger Zuordnung prüfen.
+        var v=Valley.Create(263);v.F.Money=500;int id=v.F.Next;  // ↳ Gekaufte Ausstattung gehört zu genau einer Terrasse.
+        Check(v.Build("terrace",new(3,-4),1).Ok&&v.Build("terrace",new(-7,6)).Ok,"Zwei gleiche Gruppen");  // ↳ Der zweite Tisch bleibt unverändert.
+        Site Table()=>v.By(id)!;  // ↳ Nach jedem Schritt den gültigen Stand verwenden.
+        var neighbour=v.By(id+1);var cash=v.F.Money;int stock=v.Stock,places=v.S.Sites.Count;  // ↳ Unabhängige Ausgangsbilanz.
+        var spot=new Site(0,"planter",new(2,2),0,0){Pivot=new FinePoint(50,50)};  // ↳ Vier freigegebene Wiesenstellen.
+        Cell[] locations=[new(2,2),new(6,4),new(0,4),new(-2,3)];  // ↳ Kein Überlappen mit Terrasse oder Eingang.
+        for(int i=0;i<locations.Length;i++){  // ↳ Tisch, Gräser und beide Hortensien.
+            int n=ChairFinish.Table+i;var part=i==0?ChairPart.Platte:ChairPart.Keramik;  // ↳ Die Pflanzen werden nicht mitgefärbt.
+            int colour=0x304100+i;var offer=v.QuoteChair(Table(),n,part,colour);  // ↳ Dieselbe Anzeige bei unterschiedlicher Farbe.
+            Check(offer.Ready&&v.ApplyChair(offer).Ok&&!v.ApplyChair(offer).Ok,"Anstrich genau einmal");cash-=offer.Price;  // ↳ Der alte Auftrag ist verbraucht.
+            Check(v.SetMark(Table(),n,"Sommer",colour,MarkShape.Kreis,null).Ok,"Kennzeichen je Stück");  // ↳ Gleichnamige Stücke haben getrennte Namen.
+            var target=spot with{Kind=i==0?"bistro":"planter",At=locations[i]};var before=Table();  // ↳ Den aktuellen Platz nur als Vorschau verwenden.
+            var bytes=ValleyStore.Encode(v);var survey=v.SurveyGardenFurniture(before,n,target);  // ↳ Die Platzprüfung selbst bleibt ohne Wirkung.
+            Check(survey.Ok&&bytes.SequenceEqual(ValleyStore.Encode(v)),survey.Message);  // ↳ Auch die nächste Kennung bleibt frei.
+            Check(v.PlaceGardenFurniture(before,n,target).Ok&&!v.PlaceGardenFurniture(before,n,target).Ok,"Keine doppelte Platzierung");  // ↳ Überholte Übergabe scheitert.
+            v=Reload(v);var place=v.FurnitureLocation(Table(),n);  // ↳ Die Zuordnung kommt aus dem Spielstand.
+            Check(place.Kind==target.Kind&&place.At==target.At&&v.FurnitureOwner(place.Id)?.Number==n,"Ein einziges freies Gegenstück");  // ↳ Auch der dritte Kübel ist einzeln auffindbar.
+            Check(!v.BuildSite(target).Ok&&!v.Dismantle(place.Id).Ok&&!v.Dismantle(id).Ok&&!v.SetMark(place,-1,"Kopie",0,MarkShape.Kreis,null).Ok,"Kein Zweitkauf oder verwaistes Teil");  // ↳ Ein Standort ist kein eigenständiger Kauf.
+            Check(v.MarkOf(id,n)?.Colour==colour&&Table().ChairColours.Sample(n,part,id)==colour&&v.By(id+1)==neighbour&&v.F.Money==cash&&v.Stock==stock,"Genau ein neuer Ton");  // ↳ Keine Änderung beim Nachbarn.
+        }  // ↳ Alle drei Kübel stehen gleichzeitig frei.
+        int other=Table().ChairColours.GardenWhite!.Value;var planter=v.By(other)!;  // ↳ Gleichartige Ziele dürfen nicht zusammenfallen.
+        Check(!v.PlaceGardenFurniture(Table(),ChairFinish.Grass,spot with{At=planter.At}).Ok,"Bereits besetzter Gartenplatz");  // ↳ Ein gesperrtes Ziel bleibt frei von jeder Zusatzbuchung.
+        Reject(v,Table() with{Chairs=Table().ChairColours with{GardenGrass=other}});  // ↳ Selbst bei derselben Bauart ist der Doppelverweis ungültig.
+        Reject(v,Table() with{Chairs=Table().ChairColours with{LilacTint=0x1000000}});  // ↳ Ungültige Keramikfarben verhindern das Laden.
+        for(int n=ChairFinish.Last;n>=ChairFinish.Table;n--)Check(v.PlaceGardenFurniture(Table(),n,null).Ok,"Einzeln zurückstellen");  // ↳ Freie Plätze werden ohne Erstattung geräumt.
+        v=Reload(v);Check(v.S.Sites.Count==places&&v.By(id+1)==neighbour&&v.F.Money==cash&&v.Stock==stock&&v.S.Marks?.Count==4,"Namen, Bilanz und Rückkehr");  // ↳ Das Ensemble ist wieder vollständig.
+        Console.WriteLine("OK TERRASSENSTÜCKE · Tisch, drei Kübel, vier Farben, gleiche Namen, Belegung, Rückkehr und Ladegrenzen");  // ↳ Einschließlich absichtlich vertauschter Verweise.
+    }  // ↳ Gegenprobe vor den bisherigen Sitz- und Schirmproben.
+    public static void Run(){
+        FurnitureStorage();  // ↳ Einlagern und erneutes Aufstellen getrennt von den freien Umzügen prüfen.
+        PatioSet();  // ↳ Unabhängiger Hof mit Tisch und drei Kübeln.  // ↳ Prüft zwei Tische mit insgesamt vier Stühlen.
         ChairPositions();  // ↳ Prüft die örtliche Lage beider Stühle im selben Kernlauf wie die Platzwahl.
         PauseChair();  // ↳ Prüft die Wahl auch im gezielten Lasurlauf.
         GardenChair();  // ↳ Prüft beide frei gesetzten Stühle über denselben Lasurlauf.

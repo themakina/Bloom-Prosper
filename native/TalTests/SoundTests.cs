@@ -112,12 +112,24 @@ static class SoundTests  // ↳ Definiert die Klasse SoundTests
         Check(Share("owl",640,3000)>50,"Eule ruft tief");  // ↳ Prüft „Eule ruft tief“
         Check(Share("crickets",4600,600)>50,"Grillen zirpen hoch");  // ↳ Prüft „Grillen zirpen hoch“
         Check(Share("rumble",90,3000)>50,"Donner grollt tief");  // ↳ Prüft „Donner grollt tief“
+        // Energy of a band, sampled every 5 Hz. One frequency alone is too noisy for sounds made of filtered noise.
+        double Band(string key,double from,double to,double start=0,double length=99){  // ↳ Mittlere Energie eines Frequenzbands, wahlweise nur in einem Zeitfenster.
+            var wave=Foley.Make(key).Left;  // ↳ Linker Kanal des Klangs.
+            int first=(int)(start*Foley.Rate),count=Math.Min(wave.Length-first,(int)(length*Foley.Rate));  // ↳ Zeitfenster in Abtastwerten, höchstens bis zum Ende.
+            double sum=0;int steps=0;  // ↳ Summe und Zahl der Stützstellen.
+            for(double hz=from;hz<=to;hz+=5){sum+=Tone(wave.AsSpan(first,count),Foley.Rate,hz);steps++;}  // ↳ Misst alle 5 Hz im Band.
+            return sum/Math.Max(1,steps);  // ↳ Mittelwert über das Band.
+        }  // ↳ Ende von Band
+        Check(Band("whistle",690,790)>Band("whistle",2600,2700)*30&&Band("whistle",690,790)>Band("whistle",350,450)*30,"Wind pfeift als Ton um 730 Hz");  // ↳ Das Pfeifen ist ein Ton und kein breites Rauschen.
+        Check(Band("spout",1000,1500)>Band("spout",6000,6500)*3&&Band("spout",1000,1500)>Band("spout",40,90)*10,"Brunnen plätschert hell und ohne Brummen");  // ↳ Strahl und Bläschen liegen im mittleren Band.
+        Check(Band("compost",60,140,.22,.12)>Band("compost",60,140,.02,.12)*10,"Kompost landet dumpf");  // ↳ Erst schabt die Schaufel, dann folgt der tiefe Aufprall.
+        Check(Band("mount",3300,3900,.19,.2)>Band("mount",150,450,.19,.2)*4&&Band("unbolt",3700,4300,.09,.2)>Band("unbolt",150,450,.09,.2)*4,"Ratsche rastet hell");  // ↳ Beim Montieren und Demontieren klicken die Rastungen deutlich über dem Klopfen.
         var cuckoo=Foley.Make("cuckoo").Left;  // ↳ Initialisiert cuckoo mit Foley.Make("cuckoo").Left
         int call=(int)(.05f*Foley.Rate),length=(int)(.15f*Foley.Rate),second=(int)(.37f*Foley.Rate);  // ↳ Legt call, length, second vom Typ int an
         Check(Tone(cuckoo.AsSpan(call,length),Foley.Rate,666)>Tone(cuckoo.AsSpan(call,length),Foley.Rate,538)*4&&  // ↳ Prüft „Kuckuck ruft erst hoch, dann tief“
             Tone(cuckoo.AsSpan(second,length),Foley.Rate,538)>Tone(cuckoo.AsSpan(second,length),Foley.Rate,666)*4,"Kuckuck ruft erst hoch, dann tief");  // ↳ Verknüpft die Teilausdrücke mit >
         try{Foley.Make("unbekannt");Check(false,"Unbekannter Klang");}catch(ArgumentException){}  // ↳ Beginnt den Abschnitt mit Fehlerbehandlung
-        Console.WriteLine($"OK Klangerzeugung · {count} Klänge, {loops} nahtlose Schleifen, gleiche Wiedergabe, Spitzenpegel und Tonlagen");  // ↳ Gibt $"OK Klangerzeugung · {count}… aus
+        Console.WriteLine($"OK Klangerzeugung · {count} Klänge, {loops} nahtlose Schleifen, gleiche Wiedergabe, Spitzenpegel und Tonlagen, Windpfeifen als Ton, Brunnen ohne Brummen, dumpfer Kompost und helle Ratsche");  // ↳ Nennt auch die Tonproben der neuen Klänge.
     }  // ↳ Ende von Clips
 
     static Valley Moment(Valley v,int season,double hour,string weather,int date=4)  // ↳ Definiert Moment mit Rückgabetyp Valley
@@ -157,6 +169,30 @@ static class SoundTests  // ↳ Definiert die Klasse SoundTests
         var lee=outside.MaxBy(place=>place.Air.Shelter);var gap=outside.MaxBy(place=>place.Air.Speed);  // ↳ Initialisiert lee mit outside.MaxBy(place=>place.Air.Shelter)
         float calm=Soundscape.At(v,lee.Cell.X+.5,lee.Cell.Z+.5).Wind,loud=Soundscape.At(v,gap.Cell.X+.5,gap.Cell.Z+.5).Wind;  // ↳ Legt calm, loud vom Typ float an
         Check(lee.Air.Shelter>.3f&&calm<loud*.8f&&calm>0,$"Wind im Windschatten leiser ({calm:0.00} gegen {loud:0.00})");  // ↳ Prüft lee.Air.Shelter>.3f&&calm<loud*…
+        // The wind whistles in a jet of the wind map, louder and higher in a storm, and nowhere on a calm day.
+        int Windy(double gust)=>Enumerable.Range(1,120).First(day=>Wind.At(v.S.Seed,day,"rain",12).Gust>gust);  // ↳ Erster Regentag mit Böen über dem Wert.
+        void Day(int day,string weather){v.F.Day=day;v.F.Calendar=day-1;v.F.Minutes=720;v.F.Weather=weather;}  // ↳ Setzt Tag und Wetter direkt, Mittag.
+        int stormy=Windy(15);Day(stormy,"rain");  // ↳ Ein Sturmtag mit Böen über 15 m/s.
+        var storm=v.Airflow;  // ↳ Talwind an diesem Mittag.
+        var jets=Enumerable.Range(0,72*72).Select(i=>new Cell(i%72-36,i/72-36)).Select(cell=>(Cell:cell,Air:v.Climate.WindAt(cell,storm)))  // ↳ Alle Felder des Hofs mit ihrem Wind.
+            .Where(place=>place.Air.Character==AirCharacter.Jet).ToArray();  // ↳ Nur die Düsen der Windkarte.
+        Check(jets.Length>0,"Düsen im Sturm");  // ↳ Ohne Düse gäbe es nichts zu pfeifen.
+        var jet=jets.MaxBy(place=>place.Air.Gain);  // ↳ Die engste Düse des Hofs.
+        var whistle=Soundscape.At(v,jet.Cell.X+.5,jet.Cell.Z+.5);  // ↳ Hörpunkt mitten in der Düse.
+        Check(whistle.Whistle.Level>.3f&&Math.Abs(whistle.Whistle.X-(jet.Cell.X+.5f))<3&&Math.Abs(whistle.Whistle.Z-(jet.Cell.Z+.5f))<3,"Sturm pfeift in der Düse");  // ↳ Laut und an der Düse selbst.
+        var quiet=Enumerable.Range(0,72*72).Select(i=>new Cell(i%72-36,i/72-36))  // ↳ Feld mit dem größten Abstand zur nächsten Düse.
+            .MaxBy(cell=>jets.Min(place=>Math.Abs(place.Cell.X-cell.X)+Math.Abs(place.Cell.Z-cell.Z)));  // ↳ Abstand in Feldern, waagrecht und senkrecht.
+        float far=jets.Min(place=>MathF.Sqrt(MathF.Pow(place.Cell.X-quiet.X,2)+MathF.Pow(place.Cell.Z-quiet.Z,2)));  // ↳ Luftlinie zur nächsten Düse in Metern.
+        Check(far>=27&&Soundscape.At(v,quiet.X+.5,quiet.Z+.5).Whistle.Level==0,$"Weit weg von jeder Düse pfeift nichts ({far:0} m)");  // ↳ Über 24 m hinaus ist nichts mehr zu hören.
+        int breezy=Enumerable.Range(1,120).First(day=>Wind.At(v.S.Seed,day,"rain",12) is {Gust:>6f and <8f} air&&air.Speed<storm.Speed*.6f);  // ↳ Ein Regentag mit frischem, aber nicht stürmischem Wind.
+        Day(breezy,"rain");  // ↳ Derselbe Hörpunkt bei schwächerem Wind.
+        var fresh=Soundscape.At(v,jet.Cell.X+.5,jet.Cell.Z+.5);  // ↳ Was der schwächere Wind aus der Düse macht.
+        Check(fresh.Whistle.Level<whistle.Whistle.Level*.8f&&(fresh.Whistle.Level==0||fresh.WhistlePitch<whistle.WhistlePitch),  // ↳ Schwächerer Wind pfeift leiser und tiefer.
+            $"Sturm pfeift lauter und höher ({whistle.Whistle.Level:0.00} und {whistle.WhistlePitch:0.00} gegen {fresh.Whistle.Level:0.00} und {fresh.WhistlePitch:0.00})");  // ↳ Nennt Pegel und Tonhöhe beider Tage.
+        int still=Enumerable.Range(1,120).MinBy(day=>Wind.At(v.S.Seed,day,"sun",12).Gust);  // ↳ Der ruhigste Sonnentag.
+        Day(still,"sun");  // ↳ Derselbe Hörpunkt bei fast stehender Luft.
+        Check(v.Airflow.Gust<3&&Soundscape.At(v,jet.Cell.X+.5,jet.Cell.Z+.5).Whistle.Level==0,"Bei ruhigem Wetter pfeift keine Düse");  // ↳ Schwache Böen bringen keine Ritze zum Singen.
+        Moment(v,0,12,"rain");  // ↳ Zurück zum Regen für die nächsten Proben.
         Check(At(station).Barrel.Level>.3f&&At(station,30).Barrel.Level==0,"Regen läuft in die Tonne der Regenstation");  // ↳ Prüft „Regen läuft in die Tonne der Regenstation“
         (v.S.Disconnected??=[]).Add(station.Id);  // ↳ Ergänzt station.Id in (v.S.Disconnected??=[])
         Check(At(station).Barrel.Level==0,"Geschlossener Zulauf bleibt still");  // ↳ Prüft „Geschlossener Zulauf bleibt still“
@@ -202,7 +238,28 @@ static class SoundTests  // ↳ Definiert die Klasse SoundTests
         var voices=Soundscape.At(v,player.X,player.Z).Voices;  // ↳ Initialisiert voices mit Soundscape.At(v,player.X,player.Z).Voices
         Check(voices.Level>=.5f&&Math.Abs(voices.X-player.X)<12,"Stimmen bei drei Menschen");  // ↳ Prüft „Stimmen bei drei Menschen“
         foreach(var (person,at,next) in places){person.At=at;person.Next=next;}  // ↳ Setzt Hearing fort
-        Console.WriteLine("OK Hörmodell · Morgenchor, Jahreszeiten, Regen, Regentonne, Windschatten, Nacht, Schnee, Abstand zum Wasser, Hahn und Stimmen ohne Eingriff in den Hof");  // ↳ Gibt "OK Hörmodell · Morgenchor,… aus
+
+        // The well splashes while water runs from its spout, whoever pumps, and only then.
+        var well=v.Well;var worker=v.S.People.First(person=>person.Id>=2);  // ↳ Der Hofbrunnen und eine Person aus dem Dorf.
+        var (workerAt,workerNext,workerWork)=(worker.At,worker.Next,worker.Work);  // ↳ Merkt den Stand der Person für später.
+        decimal stock=v.S.Water.Well;  // ↳ Merkt den Wasserstand des Brunnens.
+        v.S.Water.Well=Math.Max(stock,20);  // ↳ Genug Wasser für die Probe.
+        Check(Soundscape.At(v,well.X,well.Z).Well.Level==0,"Ohne Pumpen kein Plätschern");  // ↳ Ein ruhender Brunnen bleibt still.
+        worker.At=well.Door;worker.Next=null;worker.Jobs.Insert(0,new("fill",well.Door,well.Id));  // ↳ Die Person steht zum Kannefüllen am Brunnen.
+        float Splash(double share,double dx=0){  // ↳ Pegel des Brunnens bei einem Anteil der Arbeit und einem Abstand nach Osten.
+            worker.Work=share*Valley.Length(worker.Jobs[0]);  // ↳ So weit ist die Arbeit gediehen.
+            var heard=Soundscape.At(v,well.X+dx,well.Z).Well;  // ↳ Was am Hörpunkt ankommt.
+            Check(heard.Level==Soundscape.WellAt(v,well.X+dx,well.Z).Level,"Brunnen im Hörmodell wie in der Einzelabfrage");  // ↳ Beide Wege liefern dasselbe.
+            return heard.Level;  // ↳ Liefert den Pegel.
+        }  // ↳ Ende von Splash
+        Check(Splash(.5)>.8f&&Splash(.5,9)<Splash(.5)*.7f&&Splash(.5,9)>0&&Splash(.5,30)==0,"Brunnen plätschert und wird mit dem Abstand leiser");  // ↳ Laut am Brunnen, leiser in 9 m, still in 30 m.
+        Check(Splash(.15)==0&&Splash(.85)==0,"Vor dem Strahl und danach still");  // ↳ Ansetzen und Abstellen sind nicht zu hören.
+        worker.Jobs[0]=new("purify",well.Door,well.Id,Units:10);  // ↳ Wasser aufbereiten zapft ebenfalls am Brunnen.
+        Check(Splash(.5)>.8f,"Auch beim Aufbereiten");  // ↳ Jeder Strahl am Brunnenrohr zählt.
+        v.S.Water.Well=0;  // ↳ Der Brunnen ist leer.
+        Check(Splash(.5)==0,"Leerer Brunnen bleibt still");  // ↳ Ohne Wasser läuft nichts aus dem Rohr.
+        worker.Jobs.RemoveAt(0);(worker.At,worker.Next,worker.Work)=(workerAt,workerNext,workerWork);v.S.Water.Well=stock;  // ↳ Stellt Person und Brunnen wieder her.
+        Console.WriteLine("OK Hörmodell · Morgenchor, Jahreszeiten, Regen, Regentonne, Windschatten, Windpfeifen in Düsen, Nacht, Schnee, Abstand zum Wasser, Hahn, Stimmen und Brunnen ohne Eingriff in den Hof");  // ↳ Nennt alle Teilproben des Hörmodells.
     }  // ↳ Ende von Hearing
 
     public static void Run()  // ↳ Definiert die Aktion Run

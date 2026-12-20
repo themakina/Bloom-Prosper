@@ -38,6 +38,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende der Wahl zwischen erweiterter und kompakter Objektkarte.
     bool PlaceReading(Site place,float height,int cardHeight){  // ↳ Prüft Bildschirmrand und belegte Fläche für die gesamte Karte.
         int part=CurrentPiece(place);  // ↳ Folgt dem aktuell ausgewählten Möbel.
+        if(part>=0&&place.ChairColours.InStore(part))return false;  // ↳ Ein Lagerstück hat keine Position in der Spielwelt.
         var location=part>=0?V.FurnitureLocation(place,part):place;  // ↳ Die Karte folgt dem Gegenstand, während das Kennzeichen am Tisch gespeichert bleibt.
         var anchor=part>=0?WorldView.PieceCentre(location,part):WorldView.Locate(place);  // ↳ Beachtet den versetzten Stuhl auf gedrehten Terrassen.
         var point=View.OnGround(anchor)+Vector3.Up*(height+(place.Raised?Architecture.FieldLift:0));  // ↳ Hebt die Beschriftung über den Standort.

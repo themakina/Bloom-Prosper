@@ -8,7 +8,12 @@ internal sealed class CarePlanner:IBloomAdapter  // ↳ Definiert die Klasse Car
     public ActionSpec Spec {get;}=new("botany.route","botany",Pulse.Condition,Authority.Dispatch,  // ↳ Definiert die Eigenschaft Spec vom Typ ActionSpec
         "Eigene Kulturen, freie Hände, Vorräte und erreichbare Beete","Wasser, Wege und Arbeitszeit",  // ↳ Übergibt "Eigene Kulturen, freie Hände, Vorräte und…
         "Trockenstress verringern, bei Zeitmangel einen kurzen Weg wählen","Übrige Beete bleiben offen",  // ↳ Übergibt "Trockenstress verringern, bei Zeitmangel…
-        "PlanMorning, Wegeprüfung und StartMorning",["climate","logistics","resources","health"],Priority:6);  // ↳ Übergibt "PlanMorning, Wegeprüfung und…
+        "PlanMorning, Wegeprüfung und StartMorning",["climate","logistics","resources","health","workforce","memory"],Priority:6){Own=true};  // ↳ Nur die Hofleitung entscheidet über den eigenen Fußweg.
+    static HashSet<Cell> Remaining(Agent person,IEnumerable<Cell> path){  // ↳ Den bereits angetretenen Abschnitt bis zum nächsten Ziel zählen.
+        HashSet<Cell> result=[];if(person.Jobs.Count==0)return result;  // ↳ Bei Abbruch zählt ein letzter Schritt nicht mehr als Lieferung.
+        if(person.Next is {} step)result.Add(step);  // ↳ Das laufende Feld wurde bereits aus der Warteschlange genommen.
+        result.UnionWith(path);return result;  // ↳ Keine hypothetischen Folgewege und keine doppelt gezählten Felder.
+    }  // ↳ Ende der Prüfung des angetretenen Wegs.
     static IEnumerable<(OptionNote note,MorningRound plan)> Choices(Valley v){  // ↳ Definiert Choices mit Rückgabetyp IEnumerable<(OptionNote note,MorningRound…
         var settings=v.MorningSettings with{Compost=CareCompost.Aus,Harvest=CareHarvest.Stehenlassen};  // ↳ Initialisiert settings mit eine Kopie von v.MorningSettings mit angepassten Werten
         var all=v.PlanMorning(settings);  // ↳ Initialisiert all mit v.PlanMorning(settings)
@@ -18,8 +23,22 @@ internal sealed class CarePlanner:IBloomAdapter  // ↳ Definiert die Klasse Car
             .ThenByDescending(x=>x.Need).ThenBy(x=>x.Moisture).First();  // ↳ Ergänzt die Argumente von beds.OrderByDescending(x=>v…
         var plots=beds.GroupBy(x=>v.By(x.Id)!.Door).ToDictionary(g=>g.Key,g=>g.First());  // ↳ Initialisiert plots mit beds.GroupBy(x=>v.By(x.Id)!.Door)…
         var nearest=v.Map.Nearest(v.Player.At,plots.Keys.ToHashSet());  // ↳ Initialisiert nearest mit v.Map.Nearest(v.Player.At,plots.Keys…
-        (OptionNote,MorningRound) Option(string key,string text,MorningRound p)=>  // ↳ Definiert die lokale Funktion Option
-            (new(key,$"{text} · {p.Water:0.##} l · {p.Metres:0.#} m · ca. {p.Minutes:0.#} Min.",Minutes:p.Minutes,Metres:p.Metres),p);  // ↳ Ergänzt die Deklaration von Option
+        var goods=Remaining(v.Helper,v.Helper.Road);  // ↳ Miras tatsächlicher Lieferabschnitt umfasst auch die Rückfahrt.
+        HashSet<Cell> team=[],busy=[];  // ↳ Ein Feld kann bereits auf mehreren Wegen liegen.
+        bool workforce=v.Policy("workforce").CanRead;  // ↳ Bei abgeschaltetem Personalbereich bleiben die Wege der Schichten privat.
+        if(workforce)foreach(var worker in v.Crew.Where(w=>w.OnDuty)){  // ↳ Für jede aktive Schicht nur den angetretenen Abschnitt heranziehen.
+            foreach(var c in Remaining(worker.Body,worker.Way))if(!team.Add(c)||goods.Contains(c))busy.Add(c);  // ↳ Erst zwei andere Wege ergeben eine Mehrfachbelegung.
+        }  // ↳ Die drei Mengen bleiben für alle Alternativen gleich.
+        (OptionNote,MorningRound) Option(string key,string text,MorningRound p){  // ↳ Bei jeder Alternative auch die tatsächlichen Brunnenwege einbeziehen.
+            string label=$"{text} · {p.Water:0.##} l · {p.Metres:0.#} m · ca. {p.Minutes:0.#} Min.";  // ↳ Die Wegzeit bleibt die reale Bewegungszeit.
+            string? reason=null;  // ↳ Ohne Verkehr bleibt der gewohnte Hinweis stehen.
+            if(goods.Count+team.Count>0){  // ↳ Nur bei laufenden Wegen ist ein Abgleich nötig.
+                var fields=p.Stops.SelectMany(s=>s.Steps).ToHashSet();  // ↳ Pro Weg jedes gemeinsame Feld einmal zählen.
+                label+=$" · Fracht {fields.Count(goods.Contains)} · "+(workforce?$"Team {fields.Count(team.Contains)} · mehrfach {fields.Count(busy.Contains)}":"Team aus");  // ↳ Mehrfach ist eine Teilmenge der gemeinsamen Felder.
+                reason=workforce?"Gemeinsame Felder mit laufenden Wegen. Mehrfach bedeutet mindestens zwei fremde Wege. Kein Zeitaufschlag.":"Gemeinsame Felder mit der laufenden Fracht. Teamwege ausgeblendet. Kein Zeitaufschlag.";  // ↳ Überschneidungen sind keine garantierten Begegnungen.
+            }  // ↳ Keine erfundene Verzögerung.
+            return (new(key,label,Minutes:p.Minutes,Metres:p.Metres){Reason=reason},p);  // ↳ Anzeige und Freigabe prüfen dieselben Daten.
+        }  // ↳ Ende des Wegvergleichs.
         if(beds.Count>1){  // ↳ Führt den Zweig aus, wenn beds.Count>1
             var dry=v.PlanMorning(settings,[urgent.Id]);  // ↳ Initialisiert dry mit v.PlanMorning(settings,[urgent.Id])
             if(dry.Block=="")yield return Option("urgent",$"Dringend · Beet {urgent.Id}",dry);  // ↳ Gibt Option("urgent",$"Dringend · Beet {urgent… als nächsten Wert aus, falls dry.Block==""

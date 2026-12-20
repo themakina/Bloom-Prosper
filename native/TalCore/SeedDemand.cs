@@ -11,6 +11,7 @@ public sealed record SeedDraft(int Site,BedSlice? Slice,string Crop,int Density)
 }  // ↳ Ende des Aussaatentwurfs.
 public sealed record SeedReview(SeedDemand? Demand,int Preordered,string Block);  // ↳ Trennt fehlende Fläche, offene Vorbestellungen und die tatsächliche Freigabe.
 public readonly record struct OutletPickup(int Day,int Grade,int Required,int Stock,int Growing,int Planned,int Missing,bool Partial){  // ↳ Beschreibt die Verteilung eines Abends im Saatplan ohne Speicherzustand.
+    public int? PartialFrom {get;init;}  // ↳ Zeigt die vereinbarte Schwelle im unverbindlichen Saatplan.
     public int PlanReady {get;init;}  // ↳ Passende Planware vor der Abholung. Planned enthält nur die davon voraussichtlich abgeholten Stücke.
 }  // ↳ Ende der Terminangaben im Saatplan.
 public readonly record struct SeedMarketView(decimal Unit,int Local,int Home,int Cold,  // ↳ Heutiger Marktpreis des ersten Stücks, heutige Zugänge im Dorf und frei verkäufliche Vorräte dieser Kultur.
@@ -147,34 +148,40 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         int bonus=line==null?0:BredYield(preview,new PlantHistory{Line=line.Id});  // ↳ Übernimmt die normale Mengenwirkung einer Zuchtlinie für die erste Ernte.
         int units=Game.ProjectedYield(preview,toll.Missing-bonus),grade=Game.GradeWith(preview,toll.Grade);  // ↳ Rechnet mit der vorhandenen Ertrags- und Güteregel ohne künftige Pflegeboni.
         int storage=Math.Max(0,Capacity-Stock);  // ↳ Heutige freie Plätze, ohne angenommene Verkäufe oder spätere Erweiterungen.
-        var deal=DealIntact&&Deal?.K==plan.Crop?Deal:null;  // ↳ Nur ein unterzeichneter, unveränderter Vertrag für diese Ware ist eine Abnahmegrundlage.
-        int stock=DealStock(plan.Crop,deal?.Grade??0);  // ↳ Aktuell freie Hausware ab Mindestgüte, ohne Kühlware, laufende Aufträge und Reservierungen.
-        int growing=0;OutletPickup[] rows=[];  // ↳ Ohne passende Unterschrift gibt es keine zugeteilten Stücke.
-        if(deal!=null){  // ↳ Angebotsanfragen und Tagesgeldbeutel sagen nichts über eine spätere Zahlung aus.
-            int closed=deal.Done+deal.Missed;rows=new OutletPickup[deal.Schedule.Count-closed];  // ↳ Erledigte Abende nicht nochmals verrechnen.
-            bool InTime(DealSupply s)=>Enumerable.Range(0,rows.Length).Any(i=>{  // ↳ Eine Ernte muss an mindestens einem verbleibenden Abend verfügbar sein.
-                int due=deal.Next+i*deal.Schedule.Every;return s.From<=due&&due<=s.Until;  // ↳ Am letzten haltbaren Tag ist die Abholung noch möglich.
-            });  // ↳ Eine mehrmals passende Charge wird dennoch nur einmal als Quelle angelegt.
-            var sources=DealSources(plan.Crop).Where(InTime).ToList();  // ↳ Geschützte Kreuzungen, Saatgewinnung und vorgemerkte Rodung fehlen zu Recht.
-            frost|=sources.Any(s=>s.Grade>=deal.Grade&&(s.FrostLoss>0||s.FrostGrade<s.Grade));  // ↳ Meldet auch die nächtliche Gefährdung bestehender Beetware.
-            var usable=sources.Select(s=>s.AfterFrost()).Where(s=>s.Grade>=deal.Grade&&s.Units>0).ToList();  // ↳ Überschätzt die Deckung nicht durch heute schon erkennbaren Frostschaden.
-            growing=usable.Where(s=>s.Harvest).Sum(s=>s.Units);  // ↳ Zählt passende bestehende Beetmengen unabhängig von der Zahl ihrer Abholtermine einmal.
-            if(grade>=deal.Grade&&storage>0)usable.Add(new(first,until,grade,Math.Min(units,storage),Harvest:true,Planned:true));  // ↳ Die neue Quelle folgt bei gleicher Güte und Frist der schon vorhandenen Ware.
-            AllocateWeeks(deal.Next,deal.Units,usable,deal.Schedule,closed,null,deal.AllowPartial,rows,deal.Grade);  // ↳ Derselbe Verteilungsweg wie in der Vertragsvorschau, einschließlich der Teilabnahme.
-        }  // ↳ Kein Liefervertrag wird angelegt, fortgeschrieben oder geändert.
+        var deals=DealIntact?Contracts.Where(d=>d.K==plan.Crop).ToArray():[];  // ↳ Dieselbe Ernte kann verschiedenen Abnehmern dienen.
+        int minimum=deals.Length==0?0:deals.Min(d=>d.Grade);  // ↳ In der Summe reicht die niedrigste vertraglich nutzbare Güte.
+        int stock=DealStock(plan.Crop,minimum),growing=0;OutletPickup[] rows=[];  // ↳ Die freie Ware fließt nur einmal in die Übersicht ein.
+        if(deals.Length!=0){  // ↳ Nur unterschriebene Termine binden die unverbindliche Planernte.
+            var days=deals.SelectMany(d=>PickupDays(d).Select(day=>(Day:day,d.Grade))).ToArray();  // ↳ Haltbarkeit und Güte gehören zu jedem einzelnen Termin.
+            bool InTime(DealSupply item)=>days.Any(x=>x.Grade<=item.Grade&&item.From<=x.Day&&x.Day<=item.Until);  // ↳ Die verfügbare Menge muss wenigstens einen Abend erreichen.
+            var sources=DealSources(plan.Crop).Where(InTime).ToList();  // ↳ Jede Charge und jedes Beet genau einmal einbeziehen.
+            frost|=sources.Any(s=>s.Harvest&&(s.FrostLoss>0||s.FrostGrade<s.Grade));  // ↳ Erfasst auch die bedrohte Ersatzernte.
+            var usable=sources.Select(s=>s.AfterFrost()).Where(s=>s.Units>0&&InTime(s)).ToList();  // ↳ Nur noch termingerechte Ware geeigneter Güte zählt.
+            growing=usable.Where(s=>s.Harvest).Sum(s=>s.Units);  // ↳ Ein Beet darf auch bei mehreren Verträgen nur einmal eingehen.
+            if(grade>=minimum&&storage>0)usable.Add(new(first,until,grade,Math.Min(units,storage),Harvest:true,Planned:true));  // ↳ Begrenzt den neuen Ertrag auf den verfügbaren Platz.
+            List<OutletPickup> timeline=[];  // ↳ Alle Abende werden anschließend chronologisch angezeigt.
+            foreach(var deal in deals){  // ↳ Die Aufteilung erfolgt nach derselben Reihenfolge wie bei der tatsächlichen Abholung.
+                int closed=deal.Done+deal.Missed;var selected=new OutletPickup[deal.OpenSchedule.Count-closed];  // ↳ Abgerechnete Abende sind erledigt.
+                AllocateWeeks(deal.Next,deal.Units,usable,deal.OpenSchedule,closed,null,deal.AllowPartial,selected,deal.Grade,deals.Where(x=>x!=deal));  // ↳ Frühere Abnehmer verbrauchen die passenden Stücke zuerst.
+                timeline.AddRange(selected);  // ↳ Jeder Abend hat genau einen Abnehmer und eine eigene Zeile.
+            }  // ↳ Ende der Vertragsfolge.
+            rows=timeline.OrderBy(r=>r.Day).ToArray();  // ↳ Die Blätterfolge beginnt beim nächsten Termin der Kultur.
+        }  // ↳ Ende des Abholplans.
         int allocated=rows.Sum(r=>r.Planned);  // ↳ Nur die in diesem Szenario wirklich benötigte eigene Erntemenge.
         string why=storage<units?"Heute fehlt Lagerplatz. Schaffe vor der Ernte Platz oder wähle weniger Fläche.":  // ↳ Die Rechnung setzt keine freien Plätze in der Zukunft voraus.
-            deal==null?"Keine bestätigte Abnahme. Prüfe den Dorfhandel oder plane eine kleinere Fläche.":  // ↳ Spätere Nachfrage bleibt offen.
-            grade<deal.Grade?"Güte zu niedrig. Prüfe Abstand, Düngung und Frostschutz vor der Aussaat.":  // ↳ Weist auf die vertragliche Gütegrenze hin.
+            deals.Length==0?"Keine bestätigte Abnahme. Prüfe den Dorfhandel oder plane eine kleinere Fläche.":  // ↳ Spätere Nachfrage bleibt offen.
+            grade<minimum?"Güte zu niedrig. Prüfe Abstand, Düngung und Frostschutz vor der Aussaat.":  // ↳ Weist auf die vertragliche Gütegrenze hin.
             rows.All(r=>r.Day<first)?"Die Abholung liegt vor der Reife. Prüfe vorhandene Ware oder eine frühere Kultur.":  // ↳ Ein zu später Ertrag kann keinen früheren Termin bedienen.
             !rows.Any(r=>r.Day>=first&&r.Day<=until)?"Kein Termin in der Frischezeit. Prüfe eine spätere Aussaat.":  // ↳ Rechnet nicht mit unbestätigter Kühlung.
+            !rows.Any(r=>r.Day>=first&&r.Day<=until&&grade>=r.Grade)?"Die Güte reicht an den fristgerechten Abenden nicht. Prüfe andere Termine.":  // ↳ Die niedrigste Güte allein beweist keine passende Abholung.
+            allocated==0&&rows.Any(r=>r.PlanReady>0&&r.PartialFrom is int n&&r.Required-r.Missing<n)?"Die Mindestmenge ist nicht erreicht. Prüfe weitere passende Beete.":  // ↳ Die erwarteten Stücke bleiben ohne ausreichend passende Ware frei.
             allocated==0&&rows.Any(r=>r.Day>=first&&r.Day<=until&&!r.Partial&&r.Missing>0)?"Für die volle Abholung fehlt Ware. Prüfe weitere passende Beete.":  // ↳ Teilmengen werden nur nach vereinbarter Teilabnahme abgeholt.
             allocated==0?"Der Bedarf ist bereits gedeckt. Prüfe eine andere Kultur oder einen späteren Termin.":  // ↳ Bestehende Mengen ersetzen keine zusätzliche Käuferzusage.
             allocated<units?"Für den Rest ist die Nachfrage offen. Prüfe Lagerung oder eine kleinere Fläche.":  // ↳ Die übrige Ernte ist nicht für einen Verkauf festgelegt.
             "Nur bei rechtzeitiger Ernte und passender Güte. Prüfe die Termine vor der Abholung.";  // ↳ Auch rechnerische Deckung ist keine Zahlungsgarantie.
         int unsecured=units-allocated;  // ↳ Nur geplante Abholungen mindern den offenen Ernteanteil, niemals heutige Kaufanfragen.
         return new(units,grade,first,until,storage,stock,growing,rows.Sum(r=>r.Required),allocated,unsecured,frost,why,rows){  // ↳ Verwendet für beide Ansichten dieselbe Terminrechnung.
-            Market=SowingMarket(plan.Crop,grade,unsecured,stock,deal?.Grade??0)  // ↳ Der heutige Marktwert bezieht sich auf die erwartete Güte und genau ein Stück.
+            Market=SowingMarket(plan.Crop,grade,unsecured,stock,minimum)  // ↳ Der heutige Marktwert bezieht sich auf die erwartete Güte und genau ein Stück.
         };  // ↳ Die Vorschau hinterlegt weder einen Auftrag noch einen Preis im Spielstand.
     }  // ↳ Ende der reinen Absatzvorschau.
     SeedMarketView SowingMarket(string crop,int grade,int unsecured,int stock,int minimum){  // ↳ Vergleicht die geplante Kultur mit dem heutigen Absatz ohne Probebuchung.

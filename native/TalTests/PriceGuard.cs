@@ -126,6 +126,7 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
             ("Vlies", x => x.FleeceOffer(2)),  // ↳ Fragt die Vorschau ab für „Vlies“.
             ("Drainage", x => x.DrainOffer(2)),  // ↳ Fragt die Vorschau ab für „Drainage“.
             ("Hagelnetz", x => x.HailNetOffer(2)),  // ↳ Fragt die Vorschau ab für „Hagelnetz“.
+            ("Wetterstation", x => x.StationOffer(x.Home.Id)),  // ↳ Das Angebot für die Wetterstation darf beim Ansehen weder Kasse noch Standort ändern.
             ("Rückkauf", x => x.Buyback(stand)),  // ↳ Fragt die Vorschau ab für „Rückkauf“.
             ("Verhandlung", x => x.Brain.Prepare(talk) is { } t ? new { t.Available, t.State.Block, t.State.Native, t.State.Options } : null),  // ↳ Fragt die Vorschau ab für „Verhandlung“.
         ];  // ↳ Schließt die Liste der Prüffälle ab.
@@ -186,6 +187,7 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
             ("Liefervertrag", x => x.SignDeal(x.DealQuote("carrot"))),  // ↳ Prüft die Entscheidung für „Liefervertrag“.
             ("Rückkauf", x => x.SellParts(x.Buyback(stand))),  // ↳ Prüft die Entscheidung für „Rückkauf“.
             ("Wasserlieferung", x => x.ConfirmWaterDelivery(x.WaterOffer(100))),  // ↳ Prüft die Entscheidung für „Wasserlieferung“.
+            ("Wetterstation", x => x.ConfirmStation(x.StationOffer(x.Home.Id))),  // ↳ Der Kauf der Wetterstation bucht auf beiden Kopien gleich.
         ];  // ↳ Schließt die Liste der Prüffälle ab.
     }  // ↳ Ende von Decisions.
     static void Reloaded(Probe p, Valley v, string where, IEnumerable<(string Name, Func<Valley, Result> Act)> decisions)  // ↳ Vergleicht dieselbe Entscheidung und ihre Folgen auf zwei Kopien.
@@ -601,6 +603,7 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
             ("Liefervertrag", x => x.DealQuote("carrot"), (x, q) => x.SignDeal((DealTerms)q!)),  // ↳ Prüft die Bestätigung nach Tageswechsel für „Liefervertrag“.
             ("Rückkauf", x => x.Buyback(stand), (x, q) => x.SellParts((SalvageOffer)q!)),  // ↳ Prüft die Bestätigung nach Tageswechsel für „Rückkauf“.
             ("Wasserlieferung", x => x.WaterOffer(100), (x, q) => x.ConfirmWaterDelivery((WaterDelivery)q!)),  // ↳ Prüft die Bestätigung nach Tageswechsel für „Wasserlieferung“.
+            ("Wetterstation", x => x.StationOffer(x.Home.Id), (x, q) => x.ConfirmStation((StationOffer)q!)),  // ↳ Ein Kaufangebot vom Vorabend gilt nach Mitternacht nicht mehr.
             ("Kredit", x => x.FinancePlan(CreditAction.Borrow, 20, 4), (x, q) => x.AcceptFinance((CreditPlan)q!)),  // ↳ Prüft die Bestätigung nach Tageswechsel für „Kredit“.
             ("Vorbestellung", x => x.QuotePreorder("carrot", 30), (x, q) => x.PlacePreorder((PreorderTerms)q!)),  // ↳ Prüft die Bestätigung nach Tageswechsel für „Vorbestellung“.
             ("Verhandlung", x => x.Brain.Prepare(talk), (x, q) => q is BloomTicket t ? x.Brain.Commit(t, t.Selected) : Result.No("Kein Gespräch.")),  // ↳ Prüft die Bestätigung nach Tageswechsel für „Verhandlung“.
@@ -744,10 +747,16 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
         var q=v.DealQuote(k,cycle,true);var standard=v.DealQuote(k);  // ↳ Beide Angebote nutzen den Kurs des Unterschriftstags.
         Require(q.Ok&&q.First==6&&q.Price==121.20m&&q.Price==standard.Price&&q.Rate?.Cycle==cycle&&  // ↳ Trotz späterer Abholung bleiben acht Stück zu je 15,15 Euro zugesagt.
             v.DealQuoteParts(k,cycle).Sum(x=>x.Amount)==q.Price,"Abholpreis am ersten Abend");  // ↳ Die sichtbare Aufschlüsselung muss auf den Cent aufgehen.
-        foreach(int start in new[]{int.MinValue,0,2,3,8,int.MaxValue}){  // ↳ Drei gilt ausschließlich als fehlendes Zusatzfeld.
+        foreach(int start in new[]{1,2,8,14,28}){  // ↳ Kürzere und längere Zusagen halten den Preis, ersetzen aber kein schon gelesenes Angebot.
+            var dated=cycle with{Start=start};var proposal=v.DealQuote(k,dated,true);  // ↳ Bezieht den gewünschten Termin aus demselben Markt.
+            Require(proposal.Ok&&proposal.First==v.F.Day+start&&proposal.Price==q.Price&&!v.SignDeal(q with{Schedule=dated}).Ok,"Abweichender Vorlauf "+start);  // ↳ Eine geänderte Terminfolge braucht eine neue Zustimmung.
+        }  // ↳ Ende der zusätzlichen Preisvergleiche.
+        foreach(int start in new[]{int.MinValue,-1,0,3,29,int.MaxValue}){  // ↳ Drei gilt ausschließlich als fehlendes Zusatzfeld.
             var invalid=cycle with{Start=start};  // ↳ Ungültige Werte nicht still auf die Standardfrist kürzen.
             Require(!v.DealQuote(k,invalid).Ok&&!v.SignDeal(q with{Schedule=invalid}).Ok,"Ungültiger Vorlauf "+start);  // ↳ Angebot und Bestätigung getrennt absichern.
         }  // ↳ Ende der ungültigen Terminwerte.
+        var daily=v.DealQuote(k,cycle with{Spot=true},true);  // ↳ Eine gleiche heutige Summe macht die Zahlungsformen nicht austauschbar.
+        Require(daily.Ok&&daily.Price==q.Price&&!v.SignDeal(q with{Schedule=daily.Schedule}).Ok&&!v.SignDeal(daily with{Rate=q.Rate}).Ok&&raw.SequenceEqual(Save(v)),"Unterschrift nach Preiswechsel");  // ↳ Kein rückwirkender Wechsel und keine Nebenbuchung.
         var other=v.DealQuote(k,cycle with{Start=4},true);  // ↳ Ein zulässiger Nachbartermin gilt nicht für die gewählte Zusage.
         foreach(var forged in new[]{q with{First=other.First},q with{Schedule=other.Schedule},q with{Weeks=other.Weeks},  // ↳ Tag, Folge und Einzelabende getrennt austauschen.
             q with{Rate=other.Rate},q with{Price=q.Price+.01m},q with{Rate=q.Rate! with{Unit=15.16m}}})  // ↳ Fremde Preisbelege und einzelne Centabweichungen abweisen.
@@ -758,6 +767,8 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
         Reject(legacy,d=>d.Next=6,"Altfrist verschoben");  // ↳ Die neue Wahl darf den Altvertrag nicht nachträglich verlängern.
         Reject(legacy,d=>{d.Cycle=cycle;d.Next=6;},"Vorlauf ohne Beleg");  // ↳ Ein passend verschobener Termin braucht eine neue Zusage.
         Require(v.SignDeal(q).Ok,"Spätere Abholung bestätigen");var signed=Save(v);  // ↳ Erst jetzt besteht die Bindung.
+        Reject(signed,d=>{var weaker=cycle with{Stake=20};d.Cycle=weaker;d.Rate=d.Rate! with{Cycle=weaker};d.Penalty=6.06m;},"Geringere Strafe trotz unverändertem Bonus");  // ↳ Zwei geänderte Abreden dürfen keinen höheren Vorteil erzeugen.
+        Reject(signed,d=>{var stronger=cycle with{Stake=120};d.Cycle=stronger;d.Rate=d.Rate! with{Cycle=stronger};d.Penalty=36.36m;d.Bonus=58.18m;},"Anteil jenseits der höchsten erlaubten Stufe");  // ↳ Auch rechnerisch zusammenpassende Werte brauchen eine gültige Wahl.
         Reject(signed,d=>{var bad=cycle with{Start=3};d.Cycle=bad;d.Next=4;d.Rate=d.Rate! with{Cycle=bad};},"Doppelte Darstellung des Standardvorlaufs");  // ↳ Auch bei gleichem Preis und stimmigem Datum eine unzulässige Doppelbelegung abweisen.
         Reject(signed,d=>d.Next=4,"Rückfall auf Standardfrist");  // ↳ Die Frist bleibt an den gewählten Vorlauf gebunden.
         Reject(signed,d=>d.Rate=other.Rate,"Falscher Preisbeleg");  // ↳ Ein anderer Start bei identischem Kurs ist unzulässig.

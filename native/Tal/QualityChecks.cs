@@ -45,6 +45,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         foreach(var frame in JourneyChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus JourneyChecks()
         foreach(var frame in WorkListChecks())yield return frame;  // ↳ Arbeitsabläufe und gemeinsame Warnungen über echte Schaltflächen prüfen.
         foreach(var frame in MixtureChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus MixtureChecks()
+        foreach(var frame in FilterSupplyChecks())yield return frame;  // ↳ Die bisherige Pauschale getrennt vom neuen Anschluss prüfen.
         foreach(var frame in WellDeliveryChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus WellDeliveryChecks()
         foreach(var frame in FieldChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus FieldChecks()
         foreach(var frame in ShopChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus ShopChecks()
@@ -125,6 +126,31 @@ public partial class Main  // ↳ Definiert die Klasse Main
         GD.Print("OK BRUNNENLIEFERUNG · Info am Brunnen, Dezimalgrenze, Prüfung, Abbruch, 2 l für 0,90 €, Rückkehr ohne Aktivierung der Wasserbilanz");  // ↳ Gibt "OK BRUNNENLIEFERUNG · Info am… aus
     }  // ↳ Ende von WellDeliveryChecks
 
+    IEnumerable<int> FilterSupplyChecks(){  // ↳ Vom eigenen Brunnen über die Vorschau bis zur gekühlten Charge.
+        phase="Hofstrom im Wasserbuch";var farm=Valley.Create(263);farm.F.Money=600;  // ↳ Nur der neue Prüfhof erhält zusätzliches Startgeld.
+        Must(farm.Build("shed",new(4,3)).Ok,"Schuppen am Hof");int id=farm.At(new(4,3))!.Id;  // ↳ Die Zuordnung bleibt nach dem Laden dieselbe.
+        Must(farm.Install(id).Ok&&farm.Install(id,true).Ok&&farm.ConfigureCold(id,2,200).Ok,"Kühlung und Solardach");  // ↳ Den Einbau regulär bezahlen.
+        farm.F.Forecast="cloud";Must(farm.Finish().Ok&&farm.InstallBattery(id).Ok,"Speicher am bewölkten Tag");  // ↳ Der neue Speicher ist leer.
+        farm.F.Forecast="rain";Must(farm.Finish().Ok&&farm.Cold(id)!.Battery!.Charge==1,"Eine Kilowattstunde");  // ↳ Die Produktion des Vortags zählt.
+        farm.F.Bag["apple"][1]+=12;farm.S.Lots.Add(new(farm.F.Next++,"apple",1,12,farm.F.Day,farm.F.Day+Valley.ShelfLife("apple")-1));  // ↳ Die Ernte steht zu Beginn im Haus.
+        LoadWorld(farm);yield return 0;  // ↳ Beide Transporte über die normalen Wege ausführen.
+        for(int i=0;i<2;i++){Must(V.Send(V.PlanFreight(new(0,id,6))).Ok,"Äpfel zum Schuppen");Drain();}  // ↳ Erst die eingelagerte Ware erzeugt den Kühlbedarf.
+        Hit("Info 2");yield return 0;Hit("Wasserbuch");yield return 0;Hit("Wasserbilanz beginnen");yield return 0;  // ↳ Die Kostenrechnung benötigt eine aktivierte Bilanz.
+        var cash=V.F.Money;Ui.Widget<CheckButton>("blend.filter").ButtonPressed=true;yield return 0;  // ↳ Die mobile Umkehrosmose wählen.
+        TypeAmount("blend.well","8,5");yield return 0;Hit("Hofstrom");yield return 0;yield return 0;  // ↳ Die Stromwahl ist für diese Bestellung freiwillig.
+        Must(Ui.FilterView is {Supply:null,Price:1.27m},"Bisheriger Dienst als Vorgabe");Choose("blend.power",1);yield return 0;yield return 0;  // ↳ Kein automatischer Zugriff auf den eigenen Speicher.
+        Ui.Widget<HSlider>("blend.keep").Value=930;yield return 0;yield return 0;Ui.AuditPremium();  // ↳ Die spätere Kühlung erhält mindestens 930 Wh.
+        Must(Ui.FilterView is {Price:1.25m,Supply:{Battery:.07m,Grid:.032m,Discount:.03m,GridCost:.01m}}&&Ui.FilterNight is {Cost:.19m,Discharge:.93m},"Preis und Nachtvorschau");  // ↳ Auch der Netzrest gehört zur Dienstabrechnung.
+        Choose("blend.power",0);yield return 0;yield return 0;Must(Ui.FilterView is {Price:1.27m,Supply:null}&&Ui.FilterNight==null,"Abgewählt");  // ↳ Eine Rücknahme entfernt die Vorschau.
+        Choose("blend.power",1);yield return 0;yield return 0;Ui.Widget<HSlider>("blend.keep").Value=930;yield return 0;  // ↳ Die Zuordnung ein zweites Mal bewusst vornehmen.
+        Hit("Zur Mischung");yield return 0;yield return 0;Ui.AuditPremium();  // ↳ Die Preisangabe auf dem Weg zur Bestätigung erneut prüfen.
+        Must(Ui.FilterView is {Price:1.25m,Supply.KeepWh:930}&&V.Cold(id)!.Battery!.Charge==1&&V.F.Money==cash,"Unverbindliche Rückkehr");  // ↳ Weder Geld noch Ladung bei der Auswahl verlieren.
+        Hit("Mischung beauftragen");yield return 0;Must(V.Player.Jobs.Single().Supply?.Site==id&&V.F.Money==cash,"Bestätigte Fahrt");  // ↳ Der Brunnenauftrag führt genau diesen Anschluss mit.
+        Open("");LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;Drain();  // ↳ Den Auftrag unterwegs laden und abschließen.
+        Must(V.F.Money==cash-1.25m&&V.Cold(id)!.Battery!.Charge==.93m&&V.S.Water.Quality!.Power is {Battery:.07m,Grid:.032m},"Einmalige Gesamtbelastung");  // ↳ Die Wasserrechnung enthält den Netzrest.
+        Must(V.Finish().Ok&&V.S.Flow!.Meter[0] is {FromBattery:.93m,Cost:.19m}&&V.F.Money==cash-1.44m,"Kühlstrom am Abend");  // ↳ Nicht noch einmal auf die verbrauchten 70 Wh zugreifen.
+        GD.Print("OK FILTERSTROM 3D · Wasserbuch, Rückwahl, Netzrest und Nachtreserve, 1,25 € am Brunnen und 0,19 € Kühlstrom");  // ↳ Die beiden Zahlungen bleiben nachvollziehbar getrennt.
+    }  // ↳ Alle bisherigen Proben verwenden eigene Spielstände.
     IEnumerable<int> MixtureChecks(){  // ↳ Definiert MixtureChecks mit Rückgabetyp IEnumerable<int>
         phase="Wasserbuch";  // ↳ Setzt phase auf "Wasserbuch"
         LoadWorld(Valley.Create(263));yield return 0;  // ↳ Ruft LoadWorld mit Valley.Create(263) auf
@@ -323,7 +349,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(V.F.Money==32&&Ui.HasAction("Kredit verbindlich aufnehmen"),"keine Buchung bei Vorschau");  // ↳ Prüft „keine Buchung bei Vorschau“
         Hit("Kassenstand");yield return 0;  // ↳ Sieht die Nachtkosten zwischen Angebot und verbindlicher Bestätigung nach.
         Ui.AuditPremium();  // ↳ Kontrolliert die getrennten Ziele in der schmalen Kasse.
-        Must(V.Bank.Loan==null&&V.F.Money==32&&Ui.HasAction("Vorräte")&&Ui.HasAction("Kühlkosten")&&!Ui.HasAction("Kredit verbindlich aufnehmen"),"Kassenstand ohne Auszahlung oder verdeckte Bestätigung");  // ↳ Der lesende Reiter zeigt nur die beiden Auswege.
+        Must(V.Bank.Loan==null&&V.F.Money==32&&Ui.HasAction("Vorräte")&&Ui.HasAction("Kühlkosten")&&!Ui.HasAction("Kredit verbindlich aufnehmen"),"Kassenstand ohne Auszahlung oder verdeckte Bestätigung");  // ↳ Der lesende Reiter zeigt nur Wege ohne Buchung: Vorräte, Kühlkosten und Hofübergabe.
         Hit("Ratenplan");yield return 0;  // ↳ Kehrt zur unterbrochenen Prüfung zurück.
         Must(V.Bank.Loan==null&&V.F.Money==32&&Ui.HasAction("Kredit verbindlich aufnehmen"),"Kreditentwurf nach Rückkehr");  // ↳ Erst der folgende bewusste Klick darf die Auszahlung starten.
         Hit("Kredit verbindlich aufnehmen");yield return 0;  // ↳ Löst „Kredit verbindlich aufnehmen“ im Test aus

@@ -137,6 +137,33 @@ static class BreedingTests  // ↳ Definiert die Klasse BreedingTests
         Console.WriteLine($"OK ZÜCHTUNG Erbgang · {draws} Nachkommen aus 40 Welten, Spaltung {split[0]}:{split[1]}:{split[2]}, {mutants} Mutationen, reine Linien sortenecht, einheitliche F1, gleiche Eltern und Welt ergeben gleiche Kinder");  // ↳ Gibt $"OK ZÜCHTUNG Erbgang · {draws}… aus
     }  // ↳ Ende von Heredity
 
+    static void StorageLife(){  // ↳ Frische eigene Saat über zwei Jahreswechsel verfolgen.
+        var v=Valley.Create(61);v.F.Money=400;v.Game.SetLength(7);  // ↳ Vier kurze Jahreszeiten bilden ein Spieljahr.
+        Cell a=new(0,0),b=new(3,0);  // ↳ Zwei gleich große Beete für denselben Aussaatmorgen.
+        int first=Sow(v,a,"pea").Id;Ripen(v,a,2);  // ↳ Die eigene Mutterpflanze bis zur Saatreife bringen.
+        Work(v,v.Perform(first,"save_seed"));  // ↳ Eigene Portionen über den Spielbefehl gewinnen.
+        var line=v.SeedLines("pea").Single();int id=line.Id;  // ↳ Die ursprüngliche Linie bleibt Maßstab für Herkunft und Anlagen.
+        Check(line is {Storage:0,Wear:0,Seeds:2,SeedGrade:1},$"Saat aus eigener Ernte · {line.Seeds} × Güte {line.SeedGrade}, Lagerzeit {line.Storage}");  // ↳ Volle Keimkraft ohne Zeit vor der Ernte.
+        int best=Inject(v,"bean",Genome.Founder(61,"bean"),1,2).Id;  // ↳ Ein alter Hof ohne Lagerdaten beginnt mit der belegten ursprünglichen Güte.
+        for(int i=0;i<27;i++)Night(v);  // ↳ Unmittelbar vor der Jahresgrenze anhalten.
+        Check(line.Wear==0&&line.StoredSeasons==3,"Keine vorzeitige Abwertung");  // ↳ Ein angebrochenes Jahr reicht nicht.
+        v=Reload(v);Night(v);  // ↳ Den ersten Alterswechsel nach dem Laden durchlaufen.
+        Check(v.Line(id) is {StoredSeasons:4,Wear:1,SowingGrade:0}&&v.Line(best)!.SowingGrade==1,"Ein Lagerjahr");  // ↳ Nur die wirksame Saatgüte sinkt.
+        for(int i=0;i<28;i++)Night(v);  // ↳ Am gleichen Tag im übernächsten Jahr wieder aussäen.
+        v=Reload(v);  // ↳ Auch nach einem zweiten Laden den Posten nicht verjüngen.
+        Check(v.Line(id) is {StoredSeasons:8,Wear:2,SowingGrade:0,Seeds:2,SeedGrade:1} old&&old.Genes==line.Genes&&v.Line(best)!.SowingGrade==0,"Zwei Lagerjahre");  // ↳ Keine Mengenverluste und keine Änderung am Erbgut.
+        Rejected(v,x=>x.Line(id)!.Storage=long.MaxValue,"Unmögliches Saatalter");  // ↳ Eine längere Lagerzeit als das Alter der Linie sperren.
+        var own=Sow(v,a,"pea",id);var trade=Sow(v,b,"pea");  // ↳ Eigener Posten und Handelssaat auf demselben Hof.
+        Ok(v.BeginTrial(own.Id,trade.Id,TrialQuestion.Variety));  // ↳ Beide wirksamen Ausgangswerte in einem Versuch festhalten.
+        v=Reload(v);  // ↳ Die Saatgüte darf nicht durch die Restmenge neu berechnet werden.
+        Check(v.Line(id) is {Storage:224,Seeds:1}&&v.History(Bed(v,a)) is {SeedGrade:0,SeedWear:2}&&  // ↳ Die verbleibende Portion bleibt zwei Jahre alt.
+            v.History(Bed(v,b)) is {SeedGrade:1,SeedWear:0},"Wirksame Startgüte");  // ↳ Neue Handelssaat übernimmt keine Lagerzeiten.
+        Check(v.Diary.Trials!.Runs.Single() is {A.SeedWear:2,B.SeedWear:0},"Versuchsbeete mit Lageralter");  // ↳ Die Versuchsansicht liest unveränderliche Ausgangswerte.
+        Night(v);  // ↳ Beide Kulturen gleich pflegen.
+        Check(v.History(Bed(v,a))!.Vigor<v.History(Bed(v,b))!.Vigor,"Keimkraft in der Folgekultur");  // ↳ Wirkung im Beet statt bloßer Anzeige.
+        Console.WriteLine("OK KEIMKRAFT · eigene Erbsen, zwei Lagerjahre, Buschbohne 2 → 1 → 0, Handelssaat, Wiederanbau und Laden");  // ↳ Eigenständiger Nachweis für die Lagerwirkung.
+    }  // ↳ Ende des Versuchs zur Keimkraft.
+
     static void SeedLots(){  // ↳ Definiert die Aktion SeedLots
         var v=Valley.Create(61);v.F.Money=400;  // ↳ Initialisiert v mit Valley.Create(61)
         Cell a=new(0,0),b=new(3,0),c=new(6,0);  // ↳ Legt a, b, c vom Typ Cell an
@@ -715,6 +742,38 @@ static class BreedingTests  // ↳ Definiert die Klasse BreedingTests
             $"Linie, Zähler und Zuchthistorie bleiben, {Euro.Show(take)} Saatwert als Verlust, Betriebsrechnung stimmt, Speichern und Laden");  // ↳ Ergänzt die Argumente von Console.WriteLine
     }  // ↳ Ende von Discard
     static string Portions(int n)=>n==1?"1 Saatportion":$"{n} Saatportionen";  // ↳ Portions liefert je nach n==1 entweder "1 Saatportion" oder $"{n} Saatportion…
+    static void StandTaste(){  // ↳ Prüft Herkunft, Gegenkonto und Manipulationsschutz beim persönlichen Gebot.
+        var sample=Valley.Create(263);sample.F.Money=300;  // ↳ Gleicher Haushalt und gleiche Marktpreise in allen Varianten.
+        Work(sample,sample.Build("stand",new(0,5)));  // ↳ Ein erreichbarer Stand ist Voraussetzung für jedes Gebot.
+        int stall=sample.S.Sites.Single(x=>x.Kind=="stand").Id;  // ↳ Prüft die gebaute Verkaufsstelle.
+        var fine=Inject(sample,"pea",Genes(2,4,2,2),0);var mild=Inject(sample,"pea",Genes(2,0,2,2),0);  // ↳ Die beiden Randstufen liefern gegenläufige Beiträge.
+        Valley Stock(params int[] lines){  // ↳ Eine Charge je Stück trennt Herkunft und Qualität.
+            var v=Reload(sample);  // ↳ Beim Vergleich variieren allein die angebotenen Linien.
+            foreach(int line in lines){  // ↳ Die Reihenfolge entspricht der tatsächlichen Lagerentnahme.
+                v.F.Bag["pea"][1]++;  // ↳ Alle Erbsen haben dieselbe Güte und Haltbarkeit.
+                v.S.Lots.Add(new(v.F.Next++,"pea",1,1,v.F.Day,v.F.Day+Valley.ShelfLife("pea")-1){Line=line});  // ↳ Null bedeutet gewöhnliche Handelsware.
+            }  // ↳ Die Hofkasse bleibt bis zur Zusage unberührt.
+            return Reload(v);  // ↳ Die vollständige Ladung muss die Speicherprüfung bestehen.
+        }  // ↳ Alle Einzelprüfungen starten mit einem frisch geladenen Hof.
+        var plain=Stock(0);var sweet=Stock(fine.Id);var flat=Stock(mild.Id);  // ↳ Dieselbe Erbse mit drei verschiedenen Geschmackspreisen.
+        var full=sweet.CompareStand(stall,"pea",1,1,false,0);  // ↳ Ohne eigenen Wunschpreis zählt das persönliche Höchstgebot.
+        int buyer=full.Deals.Keys.First();  // ↳ Gebote immer beim gleichen Haushalt vergleichen.
+        StandBid Bid(Valley v,int n=1)=>v.Bids(stall,"pea",1,n,0).Single(b=>b.Person==buyer);  // ↳ Bezieht die öffentliche Nachfrage der Spielhandlung ein.
+        int basis=Bid(plain).BidPoints;  // ↳ Der handelsübliche Faktor enthält keinen Geschmack.
+        decimal Expected(int delta)=>Math.Min(plain.S.People[buyer].Wallet,Euro.Round(plain.Game.Value("pea",1,1)*(basis+delta)/100));  // ↳ Unabhängiger Centvergleich vor dem Bestätigen.
+        Check(Bid(plain).Taste==0&&Bid(sweet).Taste==10&&Bid(flat).Taste==-10&&Bid(sweet).Limit==Expected(10)&&Bid(flat).Limit==Expected(-10)&&Bid(plain).Limit==Expected(0),"Geschmack im Gebot");  // ↳ Kein pauschaler Aufschlag für alle Hofsorten.
+        Check(Bid(Stock(fine.Id,0),2).Taste==5&&Bid(Stock(fine.Id,mild.Id),2).Taste==0&&Bid(Stock(mild.Id,0,0),3).Taste==-3,"Mengenanteil gemischter Ladungen");  // ↳ Positive und negative Werte werden stückweise verrechnet.
+        var details=sweet.StandBidParts(stall,"pea",1,1,buyer);  // ↳ Die Aufschlüsselung stammt aus der sichtbaren Preisansicht.
+        Check(details.Count(p=>p.Label=="Geschmack der Ladung +10 %")==1&&details.Sum(p=>p.Amount)==Expected(10),"Preisweg einschließlich Geschmack");  // ↳ Keine doppelte Berechnung der Rundung.
+        var deal=full.Deals[buyer];var saved=ValleyStore.Encode(sweet);  // ↳ Manipulierte Zusagen dürfen keine Ladung auslösen.
+        Check(!sweet.Ship(deal with{BidPoints=deal.BidPoints+1}).Ok&&saved.SequenceEqual(ValleyStore.Encode(sweet)),"Falscher Faktor abgelehnt");  // ↳ Die Zuteilung muss vor der Zusage frisch geprüft werden.
+        var cash=sweet.F.Money;var wallet=sweet.S.People[buyer].Wallet;  // ↳ Der Erlös gehört zum Käufer und zum Hof.
+        Ok(sweet.Ship(deal));  // ↳ Startet die tatsächliche Übergabe mit dem erklärten Gebot.
+        Rejected(sweet,v=>v.Player.Jobs[1]=v.Player.Jobs[1] with{BidPoints=v.StandCeiling(buyer,"pea")+1},"Geschmack erweitert keine Obergrenze");  // ↳ Die unveränderte Preisgrenze schützt auch während des Hinwegs.
+        sweet=Reload(sweet);Done(sweet);  // ↳ Nach dem Laden gilt ausschließlich die bestätigte Summe.
+        Check(sweet.F.Money==cash+Expected(10)&&sweet.S.People[buyer].Wallet==wallet-Expected(10)&&sweet.F.Bag["pea"][1]==0,"Beide Kassen nach der Übergabe");  // ↳ Keine erneute Sortenprämie beim Verkauf.
+        Console.WriteLine("OK STANDGESCHMACK · Mischung, Centbetrag, Preiszeile, Gebotsgrenze, Laden und beide Kassen");  // ↳ Bestätigt die gesamte Prüfung.
+    }  // ↳ Die Dorfrunde bleibt ein eigener Preisweg.
     static void TastePrice(){  // ↳ Definiert die Aktion TastePrice
         // Taste of an own line on the door round (part of BP-038.09, agreed with Economy): the share joins the household
         // premium in one factor and is rounded once per piece. A trade seed lot of the same kind and grade is the control.
@@ -1014,6 +1073,7 @@ static class BreedingTests  // ↳ Definiert die Klasse BreedingTests
 
     public static void Run(){  // ↳ Definiert die Aktion Run
         Heredity();  // ↳ Ruft Heredity auf
+        StorageLife();  // ↳ Lagerung bis in die zweite Folgekultur mit echter Aussaat verfolgen.
         SeedLots();  // ↳ Ruft SeedLots auf
         HarvestHints();  // ↳ Prüft die Ernteentscheidung vor dem vollständigen Stammbaumvergleich.
         PartialCross();  // ↳ Grenzt die Wirkung des bloßen Auftrags vom ersten tatsächlich gepflückten Korb ab.
@@ -1028,6 +1088,7 @@ static class BreedingTests  // ↳ Definiert die Klasse BreedingTests
         Gale();  // ↳ Ruft Gale auf
         Selection();  // ↳ Ruft Selection auf
         Standing();  // ↳ Ruft Standing auf
+        StandTaste();  // ↳ Das persönliche Haushaltsgebot getrennt von der Dorfrunde prüfen.
         TastePrice();  // ↳ Ruft TastePrice auf
         Discard();  // ↳ Ruft Discard auf
         Varieties();  // ↳ Ruft Varieties auf

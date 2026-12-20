@@ -173,7 +173,8 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
         var box=new LineEdit{Position=new(x,y),Size=new(width,48),MaxLength=length,Visible=false,Alignment=HorizontalAlignment.Center};  // ↳ Initialisiert box mit ein neues Objekt vom Typ LineEdit
         Ui.ProfileField(box);return box;  // ↳ Ruft Ui.ProfileField mit box auf
     }  // ↳ Ende von InputBox
-    internal void LoadWorld(Valley v){  // ↳ Definiert die Aktion LoadWorld
+    internal void LoadWorld(Valley v){  // ↳ Lädt den ausgewählten Hof.
+        Ui.CloseStatement();  // ↳ Definiert die Aktion LoadWorld
         GardenMove=null;tableReturn=null;SitePreviewPending=false;  // ↳ Beim Hofwechsel weder Stellvorschau noch alte Rückkehrprüfung weiterverwenden.
         if(World!=null)Ui.DropSetupChoice();  // ↳ Ein anderer oder erneut geladener Hof übernimmt keine ausstehende Profilfreigabe.
         waitingPoints=null;  // ↳ Entwürfe im Fachmarkt dürfen nie in einen geladenen oder neuen Hof gelangen.
@@ -238,7 +239,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
         if(Panel=="hall"&&which!=Panel)World.Centre.Mark(V.Hall,null,"");  // ↳ Ruft World.Centre.Mark auf, falls Panel=="hall"&&which!=Panel
         if(GardenMove is {} seat){  // ↳ Ein einzelner vorhandener Stuhl ist weder Bauvorlage noch fortsetzbarer Neubau.
             GardenMove=null;Anchor=null;Pivot=null;lastPreview=null;Approach=null;turnStart=null;SitePreviewPending=false;  // ↳ Keine Stellung an den nächsten Bauauftrag weitergeben.
-            if(Plan is "chair" or "parasol")Plan=seat.Previous;  // ↳ Den Möbelentwurf nicht als nächste Bauart übernehmen.
+            if(ChairFinish.Linked(Plan))Plan=seat.Previous;  // ↳ Den Möbelentwurf nicht als nächste Bauart übernehmen.
             World.Preview(null,false);  // ↳ Die Vorschau verschwindet bereits beim Verlassen der Karte.
         }  // ↳ Ein früher gemerkter regulärer Entwurf bleibt unberührt.
         if(which!=Panel){Stash();Ui.OnMenuChanged();}  // ↳ Führt den Zweig aus, wenn which!=Panel
@@ -487,7 +488,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
         foreach(var a in V.S.People)traffic=HashCode.Combine(traffic,a.At,a.Next,a.Jobs.Count);  // ↳ Verarbeitet jedes a aus V.S.People
         var key=(V.Revision,b,Moving,V.F.Money,V.Busy,traffic);  // ↳ Initialisiert key mit (V.Revision,b,Moving,V.F.Money,V.Busy…
         if(lastPreview!=key){  // ↳ Die Mausvorschau und das Seitenfenster teilen sich die Standortprüfung.
-            if(b.Kind is "chair" or "parasol"){  // ↳ Stühle und Schirme werden als eigene Stücke der vorhandenen Terrasse geprüft.
+            if(ChairFinish.Linked(b.Kind)){  // ↳ Stühle und Schirme werden als eigene Stücke der vorhandenen Terrasse geprüft.
                 Approach=null;  // ↳ Keine Weglinie eines vorherigen Gebäudes übernehmen.
                 lastValidation=GardenMove is {} seat?V.SurveyGardenFurniture(seat.Table,seat.Number,b):Result.No("Wähle das Möbel erneut.");  // ↳ Zuordnung zum Tisch und Standort gemeinsam prüfen.
             }else lastValidation=V.Survey(b,Moving,true,Site.Rotatable(b.Kind),out Approach);  // ↳ Andere Bauwerke behalten Preis und Zugangsprüfung.
@@ -541,7 +542,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
         Cell cell=new(Mathf.FloorToInt(hit.X),Mathf.FloorToInt(hit.Z));  // ↳ Initialisiert cell mit eine neue Instanz mit (Mathf.FloorToInt(hit.X),Mathf.FloorToInt…
         if(mode=="look"&&cell.Inside){  // ↳ Bei verfehltem Baukörper zählt die tatsächliche Grundfläche.
             bool Covers(Site b){  // ↳ Sucht am Boden nur Ziele, die der direkte Strahltest noch nicht behandelt hat.
-                if(b.Kind is "chair" or "parasol")return false;  // ↳ Nur das tatsächlich getroffene Modell öffnet eine Einzelkarte, kein freier Boden unter der Kuppel.
+                if(ChairFinish.Linked(b.Kind))return false;  // ↳ Nur das tatsächlich getroffene Modell öffnet eine Einzelkarte, kein freier Boden unter der Kuppel.
                 if(b.Form is {} rim)return rim.Contains(hit.X,hit.Z);  // ↳ Lässt freie Zwischenräume von Beeten offen.
                 if(b.Arc is {} arc){  // ↳ Auch zwischen einem schmalen Weg und dem Einzelobjekt kann Boden frei bleiben.
                     foreach(var strip in arc.Layout().Tiles[cell]){  // ↳ Verwendet dieselben Wegstreifen wie die Platzierungsprüfung.
@@ -580,7 +581,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
         if(Anchor is not Cell c)return;  // ↳ Beendet den Aufruf, falls Anchor is not Cell c
         var b=Proposed(c);  // ↳ Initialisiert b mit Proposed(c)
         if(GardenMove is {} seat){  // ↳ Enter und der Knopf führen dieselbe Bestätigung aus.
-            if(Panel=="build"&&Tool=="build"&&b.Kind==(seat.Number==ChairFinish.Parasol?"parasol":"chair")&&Act(V.PlaceGardenFurniture(seat.Table,seat.Number,b),true))BackToPiece();  // ↳ Teil und Art müssen vor der erneuten Standortprüfung übereinstimmen.
+            if(Panel=="build"&&Tool=="build"&&b.Kind==ChairFinish.Kind(seat.Number)&&Act(V.PlaceGardenFurniture(seat.Table,seat.Number,b),true))BackToPiece();  // ↳ Teil und Art müssen vor der erneuten Standortprüfung übereinstimmen.
             return;  // ↳ Nie einen Stuhl mit der allgemeinen Baufunktion bestellen.
         }  // ↳ Ende des einzelnen Stellauftrags.
         if(!Act(V.BuildSite(b,Moving),true))return;  // ↳ Beendet den Aufruf, falls !Act(V.BuildSite(b,Moving),true)
@@ -589,7 +590,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
         else if(Moving!=0){Moving=0;Open("");}  // ↳ Sonst gilt die Bedingung Moving!=0
     }  // ↳ Ende von Place
     bool ObservePiece(Site? site,Vector2 cursor,bool focus){  // ↳ Erst den regulären Sichttreffer auf der eigenen Terrasse genauer zuordnen.
-        if(site is {Kind:"chair" or "parasol",Owner:0}){Inspect(site.Id,focus);return true;}  // ↳ Für abgetrennte Möbel die zugehörige Einzelkarte am richtigen Tisch finden.
+        if(site is {Owner:0}&&ChairFinish.Linked(site.Kind)){Inspect(site.Id,focus);return true;}  // ↳ Für abgetrennte Möbel die zugehörige Einzelkarte am richtigen Tisch finden.
         if(site is not {Kind:"terrace",Owner:0}||World.PieceAt(site,cursor) is not int part)return false;  // ↳ Das Pflaster und der Tisch behalten ihren bisherigen Inspektor.
         InspectPiece(site.Id,part,focus);  // ↳ Auch zwischen den beiden Stühlen derselben geöffneten Terrasse wechseln.
         return true;  // ↳ Keine zweite Auswahl und keinen Gehauftrag auslösen.
@@ -621,6 +622,8 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
         if(Tool=="feed"&&start==end&&V.At(end) is {Grows:true,Owner:0} feedBed&&V.F.Find(feedBed.Id) is {Crop.Length:>0}){  // ↳ Ein Klick auf eine Kultur verwendet denselben Auftrag wie der Rechtsklick.
             DoAt(feedBed,"feed");return;  // ↳ Die Flächenplanung bleibt für das Ziehen über mehrere Felder erhalten.
         }  // ↳ Der Einzelauftrag ist vollständig geprüft.
+        if(Tool=="water"&&(IrrigationLitres==null||!Ui.InvalidAmount("water.litres"))&&  // ↳ Unbestätigte oder fehlerhafte Mengen nie in eine Teilgabe umdeuten.
+            V.PlanWaterArea(start,end,IrrigationGoal,IrrigationLitres) is {} offer){Ui.ShowWaterArea(offer);return;}  // ↳ Bei einer knappen Flächengabe pausieren, bevor der erste Auftrag angelegt wird.
         if(Tool=="water"&&IrrigationLitres is decimal dose){  // ↳ Führt den Zweig aus, wenn Tool=="water"&&IrrigationLitres is…
             if(Ui.InvalidAmount("water.litres")){Act(Result.No("Bitte die Gießmenge korrigieren."));return;}  // ↳ Führt den Zweig aus, wenn Ui.InvalidAmount("water.litres")
             Act(V.Irrigate(start,end,dose));return;  // ↳ Ruft Act auf
@@ -676,6 +679,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
         if(k.Keycode==Key.F6&&!Listening&&Ui.KeyboardAction(k)){GetViewport().SetInputAsHandled();return;}  // ↳ Führt den Zweig aus, wenn k.Keycode==Key.F6&&!Listening&&Ui…
         if(Ui.Editing&&!Field.Visible){if(k.Keycode==Key.Escape){Ui.DismissEdit();GetViewport().SetInputAsHandled();}return;}  // ↳ Führt den Zweig aus, wenn Ui.Editing&&!Field.Visible
         if(Listening&&ShortcutEvent(k))return;  // ↳ Beendet den Aufruf, falls Listening&&ShortcutEvent(k)
+        if(k.Keycode==Key.Escape&&Ui.KeepCargo()){GetViewport().SetInputAsHandled();return;}  // ↳ Die Vertragswarnung verlassen, ohne den Verkauf auszuführen.
         if(k.Keycode==Key.Escape&&Ui.CancelColdRemoval()){GetViewport().SetInputAsHandled();return;}  // ↳ Verwirft die Rückbaufrage vor dem Verlassen der Tastaturführung oder Kühlansicht.
         if((!Field.Visible||Ui.HasCursor)&&Ui.KeyboardAction(k)){GetViewport().SetInputAsHandled();return;}  // ↳ Führt den Zweig aus, wenn (!Field.Visible||Ui.HasCursor)&&Ui…
         if(Panel is "nature" or "retreat" or "morning" or "route"&&k.Keycode is Key.Space or Key.Key1 or Key.Key2 or Key.Key3)return;  // ↳ Beendet den Aufruf, falls Panel is "nature" or "retreat" or…
@@ -688,6 +692,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
             if(Ui.CloseCloset())return;  // ↳ Escape führt von der Anprobe zu den Spielständen
             if(Ui.CloseFence()||Ui.CloseMark())return;  // ↳ Esc verwirft zuerst den Entwurf im Inspektor.
             if(Ui.CloseStain())return;  // ↳ Esc führt von der Lasur zur unveränderten Hausauswahl zurück.
+            if(Panel=="profiles"&&Ui.CloseStatement())return;  // ↳ Zuerst zur Platzwahl zurückkehren.
             if(Field.Visible||RemovePrompt||ReloadPrompt||GardenPreview||BackupPreview!=null){Open("profiles");return;}  // ↳ Führt den Zweig aus, wenn Field.Visible||RemovePrompt||ReloadPromp…
             if(GardenMove!=null){BackToPiece();return;}  // ↳ Esc verlässt den Stuhlentwurf ohne Bestätigung. Ein aktiver Griff fängt Esc zuvor selbst ab.
             if(MustChoose||CancelDrawing())return;  // ↳ Alle weiteren Entwürfe behalten die bisherige Rücknahme.
@@ -776,7 +781,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
                 var atMouse=ToCell(m.Position,out var targetSite);  // ↳ Verwendet denselben Treffer für Gespräch, Fachmarkt und Objektmenü.
                 if(Tool=="look"&&atMouse is {} picked&&V.Hall.Contains(picked))Ui.MarketObject(picked,true);  // ↳ Öffnet das Menü der Markthalle.
                 else if(atMouse is Cell under&&Greet(m.Position,under)){}  // ↳ Eine sichtbare Person behält Vorrang.
-                else if(Tool=="look"&&Panel is "" or "info" or "context"&&targetSite!=null){if(targetSite.Kind is "chair" or "parasol")Inspect(targetSite.Id,false);else Context(targetSite,m.Position);}  // ↳ Auch der Rechtsklick öffnet nur die Karte des getroffenen Einzelstücks.
+                else if(Tool=="look"&&Panel is "" or "info" or "context"&&targetSite!=null){if(ChairFinish.Linked(targetSite.Kind))Inspect(targetSite.Id,false);else Context(targetSite,m.Position);}  // ↳ Auch der Rechtsklick öffnet nur die Karte des getroffenen Einzelstücks.
                 else if(Tool!="look"||Panel!="")Open("");else{pan=true;last=m.Position;}  // ↳ Sonst gilt die Bedingung Tool!="look"||Panel!=""
                 Drag=null;pressWorld=false;  // ↳ Setzt Drag auf null
             }  // ↳ Ende von Bedingung !MustChoose

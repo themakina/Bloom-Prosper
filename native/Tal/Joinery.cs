@@ -8,6 +8,10 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
     const float TerraceDeck=Site.ParasolDeck,BoardMiddle=.726f,BoardDepth=.03f,BoardStep=.086f;  // ↳ Verwendet dieselbe Auflagehöhe für Geometrie, Schatten und Windangriff.
     internal const float TableTop=BoardMiddle+BoardDepth*.5f;  // ↳ Beschränkt die Auswahl eines Tischschirms auf den Bereich oberhalb der Tischplatte.
     internal static readonly Vector3 TerraceTable=new((float)ChairPosition.TableX,TerraceDeck,(float)ChairPosition.TableZ);  // ↳ Tisch und Kollision verwenden dieselbe Achse auf dem Pflaster.
+    internal static Vector3 PieceOrigin(int part)=>part switch{  // ↳ Dieselben Aufsetzpunkte für Geometrie, Kamera und Auswahl.
+        ChairFinish.Grass=>new(1.624f,.076f,-.953f),ChairFinish.Lilac=>new(1.603f,TerraceDeck,.878f),  // ↳ Gräser und die violette Hortensie am rechten Rand.
+        ChairFinish.White=>new(-1.164f,TerraceDeck,-1.053f),_=>TerraceTable  // ↳ Heller Kübel am Kasten, Tisch und Schirm in der Mitte.
+    };  // ↳ Positionen vor der Drehung der Gruppe.
     internal static Vector2 ChairOffset(ChairFinish chairs,int number){  // ↳ Verwendet die tatsächliche Stellung relativ zum Tisch.
         var p=chairs.Position(number);return new((float)p.X,(float)p.Z);  // ↳ Erst am Modell von Metern in die Genauigkeit des Betrachters wechseln.
     }  // ↳ Ende der Umrechnung.
@@ -132,7 +136,21 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
             basis=previous;origin=anchor;  // ↳ Setzt basis auf previous
         }  // ↳ Ende von BistroSeat
 
-        void BistroTable(Color metal)  // ↳ Definiert die Aktion BistroTable
+        public void GardenTable(ChairFinish finish){  // ↳ Die Tischplatte bleibt nach dem Versetzen dieselbe.
+            BistroTable(BoardTone(finish.FootTint??ChairFinish.OriginalFoot),finish.TopTint);  // ↳ Eigene Metall- und Holztöne.
+            Plug();  // ↳ Ein freier Tisch trägt keinen Mast.
+        }  // ↳ Kein zweites Tischmodell auf der Terrasse.
+        void Plug()=>Wheel(Y*(TableTop+.001f),brass,Coat.Iron,20,(.026f,.001f),(.026f,.005f),(0,.005f));  // ↳ Metallkappe der Schirmöffnung.
+        public void GardenPot(ChairFinish finish,int part,int table,int season){  // ↳ Die Blattstellung hängt vom Stück ab, unabhängig davon, welche Kübel am Tisch bleiben.
+            var previous=rnd;var before=origin;  // ↳ Ein eigener Zufallsstrom bewahrt das Aussehen der übrigen Modelle.
+            rnd=new Random(7313+part);  // ↳ Nur die Jahreszeit verändert den Blütenstand.
+            var point=PieceOrigin(part);origin-=point;  // ↳ Dieselbe lokale Form am gewählten Standpunkt zentrieren.
+            var glaze=BoardTone(finish.Sample(part,ChairPart.Keramik,table));  // ↳ Nur die Keramik nimmt Farbe an.
+            if(part==ChairFinish.Grass)GrassPot(point,glaze);  // ↳ Den Gräserbesatz beibehalten.
+            else Hortensia(point,season,part==ChairFinish.Lilac,glaze);  // ↳ Beide Hortensien in ihrer eigenen Farbe.
+            origin=before;rnd=previous;  // ↳ Der umgebende Bau bleibt unverändert.
+        }  // ↳ Fertiger Kübel ohne weitere Terrasse.
+        void BistroTable(Color metal,int? tint=null)  // ↳ Definiert die Aktion BistroTable
         {  // ↳ Beginn von BistroTable
             Wheel(Vector3.Zero,metal,Coat.Iron,24,(0,0),(.306f,0),(.316f,.031f),(.302f,.044f),(.13f,.057f),  // ↳ Ruft Wheel auf
                 (.083f,.113f),(.068f,.12f),(.058f,.156f),(.052f,.613f),(.081f,.65f),(.086f,.696f));  // ↳ Übergibt (.083f,.113f)
@@ -142,7 +160,7 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
             for(int j=-5;j<=5;j++){  // ↳ Wiederholt den Schritt, solange j<=5
                 float r=j*BoardStep;  // ↳ Legt die Leiste im gleichmäßigen Abstand zur Mitte ab.
                 float length=2*MathF.Sqrt(.496f*.496f-r*r);  // ↳ Initialisiert length mit 2*MathF.Sqrt(.496f*.496f-r*r)
-                var colour=Vary(new Color("bb8554"));  // ↳ Initialisiert colour mit Vary(new Color("bb8554"))
+                var colour=Vary(BoardTone(tint??ChairFinish.OriginalTop));  // ↳ Initialisiert colour mit Vary(new Color("bb8554"))
                 if(j==0){  // ↳ Führt den Zweig aus, wenn j==0
                     foreach(float d in new[]{-.264f,.264f})  // ↳ Verarbeitet jedes d aus new[]{-.264f,.264f}
                         Lath(new(d,BoardMiddle,0),X*.464f,Z*.081f,BoardDepth,colour);  // ↳ Lässt die Mitte für den Schirm frei.
@@ -282,25 +300,30 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
         public void Terrace(int variant,ChairFinish? chairs=null)  // ↳ Der gemeinsame Bauplan enthält die unveränderten Stühle.
         {  // ↳ Beginn von Terrace
             int season=variant/3;  // ↳ Initialisiert season mit variant/3
-            var colour=BoardTone(ChairFinish.OriginalCloth(variant));  // ↳ Die Blumen behalten die ursprüngliche Modellfarbe auch bei neuem Schirmstoff.
-            var frame=BoardTone(ChairFinish.Original.FrameOne);chairs??=ChairFinish.Original;  // ↳ Der Tisch bleibt unabhängig von den beiden Gestellen.
+            chairs??=ChairFinish.Original;  // ↳ Die Blumen behalten die ursprüngliche Modellfarbe auch bei neuem Schirmstoff.
+            var frame=BoardTone(chairs.FootTint??ChairFinish.OriginalFoot);  // ↳ Der Tisch bleibt unabhängig von den beiden Gestellen.
             Box(0,-.015f,0,TerraceSpan.X-.03f,.116f,TerraceSpan.Y-.04f,new("766751"),Coat.Mineral);  // ↳ Rückt den Sockel leicht von den Außenkanten ab.
             PatioFlags();  // ↳ Ruft PatioFlags auf
             origin=TerraceTable;  // ↳ Setzt origin auf TerraceTable
-            BistroTable(frame);  // ↳ Ruft BistroTable mit frame auf
+            if(chairs.OnDeck(ChairFinish.Table))BistroTable(frame,chairs.TopTint);  // ↳ Tischplatte und Fuß nur am aktuellen Standort.
+            else for(int i=0;i<11;i++)rnd.NextSingle();  // ↳ Die Maserung der folgenden Sitzlatten bleibt gleich.  // ↳ Ruft BistroTable mit frame auf
             for(int n=1;n<=2;n++){  // ↳ Ein eigener Standort ersetzt den jeweiligen Sitz am Tisch.
-                if(chairs.Garden(n)!=null){  // ↳ Zeichnet keinen zweiten Stuhl auf der alten Fläche.
+                if(!chairs.OnDeck(n)){  // ↳ Zeichnet keinen zweiten Stuhl auf der alten Fläche.
                     for(int i=0;i<Laths;i++)rnd.NextSingle();  // ↳ Lässt die Brettfarben aus und hält Nachbarstuhl und Blüten unverändert.
                     continue;  // ↳ Der Stuhl wird an seinem eigenen Standort gebaut.
                 }  // ↳ Bleibt der Sitz am Tisch, gelten weiterhin seine Tischkoordinaten.
                 BistroSeat(ChairOffset(chairs,n),ChairFrame(chairs,n),BoardTone(n==1?chairs.FrameOne:chairs.FrameTwo),BoardTone(n==1?chairs.SeatOne:chairs.SeatTwo));  // ↳ Verwendet die Lage des einzelnen Stuhls.
             }  // ↳ Schließt die beiden voneinander unabhängigen Plätze ab.
-            if(chairs.Garden(ChairFinish.Parasol)==null)Parasol(chairs.Style(variant),BoardTone(chairs.Pole??ChairFinish.OriginalPole),chairs.Folded);  // ↳ Der an den Tisch zurückgestellte Schirm behält seine letzte Stellung.
-            else Wheel(Y*(TableTop+.001f),brass,Coat.Iron,20,(.026f,.001f),(.026f,.005f),(0,.005f));  // ↳ Verschließt nur das verlassene Mastloch, ohne die vorher aufgebauten Stühle zu ändern.
-            Face();  // ↳ Ruft Face auf
-            TerraceFlowers(season,colour);  // ↳ Ruft TerraceFlowers auf
-            Hortensia(new(1.603f,TerraceDeck,.878f),season,true);  // ↳ Setzt die rechte Hortensie auf die Pflasterhöhe.
-            Hortensia(new(-1.164f,TerraceDeck,-1.053f),season,false);  // ↳ Setzt die linke Hortensie auf die Pflasterhöhe.
+            if(chairs.OnDeck(ChairFinish.Parasol)){  // ↳ Zurückbleibender Schirm benötigt bei fehlendem Tisch einen Sockel.
+                if(!chairs.OnDeck(ChairFinish.Table))GardenParasol(chairs,variant);  // ↳ Selbstständig auf dem Terrassenboden.
+                else Parasol(chairs.Style(variant),BoardTone(chairs.Pole??ChairFinish.OriginalPole),chairs.Folded);  // ↳ Der Tisch nimmt den Mast auf.
+            }else if(chairs.OnDeck(ChairFinish.Table))Plug();  // ↳ Ohne Tisch bleibt keine schwebende Abdeckung.
+            Face();TerraceFlowers(season);  // ↳ Pflanzkasten und Dielen bleiben Teil der Terrasse.
+            for(int part=ChairFinish.Grass;part<=ChairFinish.Last;part++){  // ↳ Kein Doppelmodell nach dem Umstellen.
+                if(!chairs.OnDeck(part))continue;  // ↳ Für gelöste Kübel entsteht ein eigenes Modell.
+                origin=PieceOrigin(part);GardenPot(chairs,part,variant,season);  // ↳ Die Farbe bleibt am gewählten Stück.
+            }  // ↳ Die übrigen Kübel behalten ihre Standorte.
+            Face();  // ↳ Transformation für weitere Bauteile zurücksetzen.
         }  // ↳ Ende von Terrace
     }  // ↳ Ende von Builder
 }  // ↳ Ende von Architecture

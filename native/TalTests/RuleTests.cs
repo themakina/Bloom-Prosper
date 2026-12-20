@@ -14,8 +14,50 @@ static class RuleTests  // ↳ Definiert die Klasse RuleTests
         for(int i=0;v.Busy;i++){Check(i<4000,"Auftrag endet nicht");v.Advance(.4);}  // ↳ Wiederholt den Schritt, solange v.Busy
     }  // ↳ Ende von Work
 
-    public static void Run()  // ↳ Definiert die Aktion Run
+    static void WaterLimit(){  // ↳ Eine Regel teilt sich die verbrauchten Liter mit der gesamten Hofarbeit.
+        var v=Valley.Create(263);var a=new Cell(0,0);var b=new Cell(2,0);var c=new Cell(4,0);  // ↳ Drei verschiedene reale Beete.
+        Work(v,v.Area("hoe",a,c));Work(v,v.Area("sow",a,c,"radish"));  // ↳ Der Ausgangsbestand enthält keine künstlichen Aufträge.
+        foreach(var t in v.F.Tiles)t.Soil.Moisture=t.Id==v.At(a)!.Id?0:10;  // ↳ Die erste Gabe braucht zehn Liter, die zweite neun.
+        Work(v,v.Irrigate(c,c,1));int id=v.At(b)!.Id;  // ↳ Ein Liter zählt vor der ersten Prüfung als Hofverbrauch.
+        Check(v.S.Water.Daily==1&&v.AddRule("dry",40,3,"ask").Ok,"Grundlage der Feuchteregel");  // ↳ Die Angebotszahl wird unabhängig vom Wasser gezählt.
+        var old=ValleyStore.Encode(v);Check(!v.SetRuleWaterCap("r1",6).Ok&&v.SetRuleWaterCap("r1",10).Ok&&v.SetRuleWaterCap("r1",null).Ok&&old.SequenceEqual(ValleyStore.Encode(v)),"Unbegrenzter Altstand");  // ↳ Ohne Auswahl bleibt das Speicherformat unverändert.
+        Check(v.SetRuleWaterCap("r1",10).Ok&&v.CheckRules()==1&&v.RuleOffers.Single() is {WaterDose:9} offer&&offer.Site==id,"Nur ganze passende Gabe");  // ↳ Eine größere Gabe wird übersprungen und nicht auf das Restbudget verkürzt.
+        var stale=Reload(v);Work(stale,stale.Irrigate(c,c,1));Check(!stale.ConfirmRuleOffer("water",id).Ok&&stale.S.Water.Daily==2,"Handarbeit macht Angebot hinfällig");  // ↳ Vor Bestätigung den tatsächlichen Verbrauch prüfen.
+        var bad=Reload(v);bad.S.Rules!.Offers![0]=bad.RuleOffers[0] with{WaterDose=11};  // ↳ Diese Gabe kann das Angebot nie decken.
+        try{ValleyStore.Encode(bad);Check(false,"Angebot über dem Limit gespeichert");}catch(InvalidDataException){}  // ↳ Den ungültigen Betrag im Speicherpfad abweisen.
+        v=Reload(v);Check(v.ConfirmRuleOffer("water",id).Ok&&v.Player.Jobs.Single().WaterCap==10&&v.S.Water.Daily==1,"Auftrag verbraucht nichts");  // ↳ Die Bestätigung bucht noch keine Liter.
+        var turn=Reload(v);Check(turn.Order("water",a).Ok,"Handarbeit nach der Regel");  // ↳ Den freien Auftrag nach der begrenzten Gabe anfügen.
+        var plan=GardenRun.Begin(turn)!;Check(plan.Stops.Sum(s=>s.Applied)==19&&plan.Swap(0,1),"Zehn freie Liter zuerst");  // ↳ Nach der geplanten Regel darf weiterhin von Hand gegossen werden.
+        Check(plan.WaterBlock=="Hoflimit von 10 l reicht nicht"&&plan.Stops[1].WaterBlock==plan.WaterBlock,"Hoflimit am betroffenen Stopp");  // ↳ Grenze und bloßen Wassermangel unterscheiden.
+        Check(plan.Stops[1] is {Applied:0,Missing:9}&&!plan.Apply(turn).Ok&&turn.Player.Jobs[0].Id==id&&turn.S.Water.Daily==1,"Vertauschte Folge überschreitet Hoflimit");  // ↳ Kein unmöglicher Vorschlag und kein stiller Eingriff.
+        Check(plan.SetLitres(1,0)&&plan.Stops[1].Applied==0,"Ein Liter zusätzlich ist noch zu viel");  // ↳ Auch die neue Reihenfolge muss die frühere Handarbeit zählen.
+        Check(plan.SetLitres(8,1)&&plan.Stops[1] is {Applied:8,Missing:0}&&plan.Apply(turn).Ok,"Acht Liter bewusst gewählt");  // ↳ Nur ausdrückliche Wahl erlaubt eine kleinere Gabe.
+        turn=Reload(turn);for(int i=0;i<1000&&turn.Busy;i++)turn.Advance(.1);  // ↳ Den geänderten Plan vollständig abarbeiten lassen.
+        Check(!turn.Busy&&turn.S.Water.Daily==10&&turn.F.Find(id)!.Soil.Moisture==90,"Reihenfolge und Menge nach Laden");  // ↳ Der Plan zählt 1 Liter vorher und 1 plus 8 Liter auf der Route.
+        Console.WriteLine("OK GRENZROUTE · Freie Handarbeit, blockierter Tausch, gewählte Menge und Laden");  // ↳ Den Verbrauch auch nach dem Umplanen prüfen.
+        var cancel=Reload(v);cancel.Cancel();Check(cancel.S.Water.Daily==1&&cancel.Player.Jobs.Count==0,"Abbruch verbraucht nichts");  // ↳ Auch nach Laden gilt die freie Menge.
+        var reserve=Reload(v);Check(reserve.SaveMorningSettings(new(Keep:reserve.S.Water.Can+reserve.S.Water.Well-8)).Ok,"Geänderte Rücklage");  // ↳ Acht verfügbare Liter reichen nicht für neun.
+        Check(GardenRun.Begin(reserve)!.WaterBlock=="Wasserrücklage zu knapp","Rücklage vor Beginn sichtbar");  // ↳ Die wirksame Schutzmenge muss vor dem Gießen erkennbar sein.
+        for(int i=0;i<1000&&reserve.Busy;i++)reserve.Advance(.1);  // ↳ Bis zur tatsächlichen Ausführung warten.
+        Check(!reserve.Busy&&reserve.S.Water.Daily==1&&!reserve.Game.Wet(reserve.F.Find(id)!),"Keine verdeckte Teilgabe");  // ↳ Weder eine unvollständige Gabe noch ein Hängenbleiben.
+        bad=Reload(v);bad.Player.Jobs[0]=bad.Player.Jobs[0] with{WaterCap=11};  // ↳ Auch der übernommene Auftrag muss einen wählbaren Wert tragen.
+        try{ValleyStore.Encode(bad);Check(false,"Ungültige Auftragsgrenze gespeichert");}catch(InvalidDataException){}  // ↳ Nicht nur die Regel selbst validieren.
+        var hand=ValleyStore.Decode(old);Check(hand.Engage("tomke",Contract.Aushilfe).Ok&&hand.SetDuties("tomke",hand.Employee("tomke")!.Duties,false).Ok&&hand.BookShift("tomke",hand.F.Day,300,240).Ok,"Zuständige Person");  // ↳ Keine unaufgeforderte Zuteilung.
+        for(int i=0;i<1000&&!hand.Employee("tomke")!.OnDuty;i++)hand.Advance(.1);  // ↳ Die Schicht beginnt vor dem Auftrag.
+        Check(hand.SetRuleWaterCap("r1",10).Ok&&hand.CheckRules()==1&&hand.ConfirmRuleOffer("water",id).Ok,"Gabe vor der Übergabe");  // ↳ Die gleiche Gabe ohne Arbeitsfortschritt anbieten.
+        var pass=hand.HandOver("tomke");Check(pass.Ok,"Gießauftrag übergeben · "+pass.Message);hand=Reload(hand);  // ↳ Die Grenze bleibt bei der Übergabe erhalten.
+        Check(hand.Employee("tomke")!.Body.Jobs.Any(j=>j.WaterCap==10&&j.Id==id),"Dieselbe Grenze im Team");  // ↳ Auftrag und Ziel gehören zusammen.
+        for(int i=0;i<1000&&hand.Employee("tomke")!.Body.Jobs.Count>0;i++)hand.Advance(.1);  // ↳ Nur der tatsächliche Einsatz zählt.
+        Check(hand.S.Water.Daily==10&&hand.Game.Wet(hand.F.Find(id)!),"Genau neun Liter durch die Aushilfe");  // ↳ Der erste selbst verbrauchte Liter wird nicht vergessen.
+        var auto=ValleyStore.Decode(old);Check(auto.SetRuleWaterCap("r1",10).Ok&&auto.SetRuleMode("r1","auto").Ok&&auto.CheckRules()==1&&auto.RuleLog[^1].Act=="auto","Selbst mit demselben Limit");  // ↳ Die freiwillige Selbstregel vergibt nur die passende Arbeit.
+        auto=Reload(auto);for(int i=0;i<1000&&auto.Busy;i++)auto.Advance(.1);  // ↳ Der Spielerauftrag muss die Grenze beim Laden behalten.
+        Check(auto.S.Water.Daily==10&&auto.Game.Wet(auto.F.Find(id)!)&&auto.CheckRules()==0,"Keine weitere automatische Gabe über dem Limit");  // ↳ Auch der nächste Prüfzeitpunkt liest die gesamte Tagesmenge.
+        Work(auto,auto.Irrigate(a,a,1));Check(auto.S.Water.Daily==11,"Eigene Gabe trotz Automatikgrenze");  // ↳ Die Regel sperrt keine manuelle Entscheidung.
+        Console.WriteLine("OK HOFVERBRAUCH · 1 l von Hand und 9 l per Regel, Rücklage, Abbruch, Übergabe, Laden und freie Handarbeit");  // ↳ Den geprüften Umfang im Protokoll kennzeichnen.
+    }  // ↳ Ende der Gegenprobe zur Mengenbegrenzung.
+    public static void Run()  // ↳ Alle Regeln einschließlich begrenzter Gaben prüfen.
     {  // ↳ Beginn von Run
+        WaterLimit();  // ↳ Die Mengenbegrenzung unabhängig von den übrigen Regeln prüfen.
         var v=Valley.Create(263);v.F.Money=400;  // ↳ Initialisiert v mit Valley.Create(263)
         Check(v.CheckRules()==0&&v.S.Rules==null,"Ohne Regel keine Meldung und kein Eintrag im Spielstand");  // ↳ Prüft „Ohne Regel keine Meldung und kein Eintrag im Spielstand“
         Check(!v.AddRule("rain",5).Ok&&!v.AddRule("dry",3).Ok&&!v.AddRule("dry",96).Ok&&!v.AddRule("dry",40,4).Ok&&!v.AddRule("seeds",0).Ok&&v.S.Rules==null,  // ↳ Prüft „Ungültige Regeln abgelehnt“
@@ -592,6 +634,22 @@ static class RuleTests  // ↳ Definiert die Klasse RuleTests
     }  // ↳ Ende von Cover
 
     // Zweite Stufe: Vorschlag mit Bestätigung, selbst ausgeführt bis zum Kostenlimit, nichts doppelt.
+    static void Priority(Valley v,int bed){  // ↳ Zwei Feuchteregeln am gleichen Beet mit wechselnder Prüfreihenfolge vergleichen.
+        byte[] original=ValleyStore.Encode(v);  // ↳ Bei Normal darf kein neues Feld im alten Hof entstehen.
+        Check(!v.SetRuleRank("r2",0).Ok&&!v.SetRuleRank("r2",7).Ok&&!v.SetRuleRank("r3",1).Ok,"Falsche Reihenfolge abgewiesen");  // ↳ Nur vorhandene Regeln und gültige Stufen ändern.
+        foreach(int rank in new[]{1,2,3,5,6,4})Check(v.SetRuleRank("r2",rank).Ok,"Sechs auswählbare Stufen");  // ↳ Am Ende wieder den Ausgangszustand herstellen.
+        Check(ValleyStore.Encode(v).SequenceEqual(original),"Normal erhält den alten Stand");  // ↳ Keine Zahlung oder Meldung bei der Wahl.
+        Check(v.SetRuleRank("r2",1).Ok&&!v.SetRuleRank("r2",1).Ok&&v.RuleLog.Count==0,"Keine Sofortbuchung bei Sofort");  // ↳ Die Ausführung bleibt bei der Stundenprüfung.
+        v=ValleyStore.Decode(ValleyStore.Encode(v));  // ↳ Auch nach dem Laden geht die später angelegte Regel vor.
+        Check(v.CheckRules()==2&&v.RuleOffers.Single().Rule=="r2"&&v.RuleLog[0].Rule=="r2"&&v.Player.Jobs.Count==0,"Stufe vor Anlagefolge");  // ↳ Nur ein Vorschlag trotz zweier Auslöser.
+        Check(v.SetRuleRank("r2",6).Ok&&v.CheckRules()==0&&v.RuleOffers.Single().Rule=="r2","Offener Vorschlag bleibt gültig");  // ↳ Kein Austausch bereits angebotener Arbeit.
+        Check(v.ConfirmRuleOffer("water",bed).Ok&&!v.ConfirmRuleOffer("water",bed).Ok&&v.Player.Jobs.Count(j=>j.Tool=="water")==1,"Eine Gabe für dasselbe Beet");  // ↳ Nur eine Reservierung nach doppelter Bestätigung.
+        foreach(int rank in new[]{0,7}){  // ↳ Das Laden ungültiger Stufen verhindern.
+            var bad=ValleyStore.Decode(original);bad.FarmRules[1].Rank=rank;  // ↳ Ein vorhandenes Feld muss eine echte Stufe enthalten.
+            try{ValleyStore.Encode(bad);Check(false,"Ungültige Regelstufe angenommen");}catch(InvalidDataException){}  // ↳ Schon beim Speichern muss die Fachprüfung greifen.
+        }  // ↳ Ende der Gegenproben.
+        Console.WriteLine("OK REGELRANG · sechs Stufen, zwei Auslöser, ein Gießauftrag, offene Freigabe und Laden");  // ↳ Das Zusammenspiel der beiden Feuchteregeln getrennt ausweisen.
+    }  // ↳ Ende der Stufenprüfung.
     static string Actions()  // ↳ Definiert Actions mit Rückgabetyp string
     {  // ↳ Beginn von Actions
         var v=Valley.Create(264);v.F.Money=400;  // ↳ Initialisiert v mit Valley.Create(264)
@@ -610,6 +668,7 @@ static class RuleTests  // ↳ Definiert die Klasse RuleTests
         Check(!v.AddRule("cash",90,1,"ask").Ok&&!v.AddRule("store",90,1,"auto").Ok&&!v.AddRule("dry",90,1,"later").Ok&&!v.AddRule("dry",90,1,"ask",5).Ok&&  // ↳ Prüft „Ungültige Arbeitsweisen abgelehnt“
             !v.AddRule("well",20,1,"auto",201).Ok&&v.S.Rules==null,"Ungültige Arbeitsweisen abgelehnt");  // ↳ Ergänzt die Argumente von Check
         Check(v.AddRule("dry",95,1,"ask").Ok&&v.AddRule("dry",90,1,"ask").Ok,"Zwei Vorschlagsregeln für dasselbe Beet");  // ↳ Prüft „Zwei Vorschlagsregeln für dasselbe Beet“
+        Priority(ValleyStore.Decode(ValleyStore.Encode(v)),bed.Id);  // ↳ Die unveränderte Hofreihenfolge danach im ursprünglichen Spielstand weiterprüfen.
         Check(v.CheckRules()==2&&v.RuleOffers.Count==1&&v.RuleOffers[0] is {Rule:"r1",Action:"water"} offer&&offer.Site==bed.Id&&  // ↳ Prüft „Ein Vorschlag, kein doppelter, noch kein Auftrag“
             v.RuleLog[0].Act=="ask"&&v.RuleLog[1].Act==null&&v.Player.Jobs.Count==0,"Ein Vorschlag, kein doppelter, noch kein Auftrag");  // ↳ Verknüpft die Teilausdrücke mit ==
 
