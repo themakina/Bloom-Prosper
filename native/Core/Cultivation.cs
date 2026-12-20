@@ -21,6 +21,9 @@ public sealed partial class Game  // ↳ Definiert die Klasse Game
     // weather has changed and before the price change is recorded. Scarcity is a surcharge in
     // percent. Neither hook may draw from the farm's random sequence.
     public Action<Report>? Daybreak {get;init;}  // ↳ Definiert die Eigenschaft Daybreak vom Typ Action<Report>?
+    // Dusk läuft einmal je abgeschlossenem Tag vor der Nacht des Markts, also bevor Preisverlauf, Angebot und Nachfrage
+    // fortgeschrieben werden. Auch dieser Haken zieht keine Zufallszahl und ändert nichts am Hof.
+    public Action? Dusk {get;init;}  // ↳ Die Börse im Tal merkt sich hier die Kurse des Tages (BP-066.11).
     public Func<string,int>? Scarcity {get;init;}  // ↳ Definiert die Eigenschaft Scarcity vom Typ Func<string,int>?
     public Func<int,double>? WeatherDraw {get;init;}  // ↳ Die Region kann den Wetterwert für einen bestimmten Spieltag unabhängig vom Hofbetrieb liefern.
     GrowthImpact Impact(Tile t)=>Conditions?.Invoke(t)??default;  // ↳ Impact liefert Conditions?.Invoke(t… oder ersatzweise default
@@ -237,6 +240,7 @@ public sealed partial class Game  // ↳ Definiert die Klasse Game
             Plus=l.Gain,Minus=l.Cost,Profit=l.Gain-l.Cost,Money=S.Money};  // ↳ Setzt Plus auf l.Gain
         S.Record["profit"]=Math.Max(S.Record["profit"],r.Profit);  // ↳ Setzt S.Record["profit"] auf den größeren Wert aus (S.Record["profit"],r.Profit)
         Add(S.Record,"gain",r.Plus);Add(S.Record,"cost",r.Minus);  // ↳ Ruft Add auf
+        Dusk?.Invoke();  // ↳ Hält den Stand des Markts fest, bevor die Nacht Nachfrage und Angebot neu setzt.
         foreach(var (k,g) in Book.Goods){  // ↳ Setzt CloseDay fort
             var m=S.Market[k];m.History.Add(Price(k));  // ↳ Initialisiert m mit S.Market[k]
             if(m.History.Count>28)m.History.RemoveAt(0);  // ↳ Ruft m.History.RemoveAt mit 0 auf, falls m.History.Count>28
