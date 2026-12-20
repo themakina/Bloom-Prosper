@@ -11,6 +11,7 @@ public sealed class FenceTrace  // ↳ Teilt die gezeichnete Mittellinie nur fü
         internal readonly List<Vector2> Stakes=[];  // ↳ Jeder Pfosten hat genau einen Eigentümer.
         internal readonly List<Footprint> Bounds=[];  // ↳ Die Kollision folgt der tatsächlichen Holzbreite.
         public decimal Price {get;internal set;}  // ↳ Der anteilige Wert dieses abbaubaren Teils, kein zusätzlicher Kaufpreis.
+        internal int Order;  // ↳ Die Reihenfolge bei Baubeginn bindet die fortlaufenden IDs auch nach Teilabbau an den Auftrag.
         internal Cell[] Touched=[];  // ↳ Dazu zählen auch überstehende Pfosten an Grundstücksgrenzen.
         public IReadOnlyList<(Vector2 A,Vector2 B)> Spans=>Rails;  // ↳ Das 3D-Modell verwendet die ungerundeten Endpunkte.
         public IReadOnlyList<Vector2> Posts=>Stakes;  // ↳ Die Stützen folgen der Bogenlänge statt dem Raster.
@@ -30,8 +31,30 @@ public sealed class FenceTrace  // ↳ Teilt die gezeichnete Mittellinie nur fü
         last=arc;cached=trace;return trace;  // ↳ Veröffentlicht nur vollständig berechnete Abschnitte.
     }
 
+    internal static bool ConsistentMoves(List<Site> sites){  // ↳ Der Spielstand darf keine einzelne freie Strebe aus einer verschobenen Linie lösen.
+        if(!sites.Any(s=>s.Fence?.FenceDelta!=null))return true;  // ↳ Bei alten Höfen ohne Umzug gilt die bisherige Prüfung.
+        Dictionary<(CircularWalk Shape,int First),Cell?> shifts=[];  // ↳ Ein späterer Neubau auf derselben Ursprungslinie hat eine andere Startkennung.
+        Dictionary<CircularWalk,int> origins=[];  // ↳ Getrennte Aufträge können nicht dieselbe vollständige Ziellinie beanspruchen.
+        foreach(var site in sites){  // ↳ Nur nach der Einzelprüfung aller Teilstücke aufrufen.
+            if(site.Fence is not {} line)continue;  // ↳ Rasterzäune besitzen keinen gemeinsamen Verlauf.
+            int first=site.Id-For(line)[site.At].Order;  // ↳ Beim Neubau werden alle Abschnitte fortlaufend nummeriert.
+            var key=(line with{FenceDelta=null},first);  // ↳ Ursprüngliche Koordinaten und Startkennung bilden zusammen den Auftrag.
+            if(first<1||shifts.TryGetValue(key,out var delta)&&delta!=line.FenceDelta)return false;  // ↳ Alle verbliebenen Teile müssen denselben Versatz aufweisen.
+            if(origins.TryGetValue(line,out int prior)&&prior!=first)return false;  // ↳ Auch nach Abbau darf keine andere Linie die Lücken übernehmen.
+            shifts[key]=line.FenceDelta;origins[line]=first;  // ↳ Ein ausgelassenes Stück muss nicht mehr vorhanden sein.
+        }  // ↳ Ende des Vergleichs.
+        return true;  // ↳ Alle vorhandenen Stücke sind eindeutig zugeordnet.
+    }  // ↳ Ende von ConsistentMoves.
+
+    internal static Cell Anchor(Cell at,Cell delta)=>at.Offset((int)Math.Round(delta.X/100d),(int)Math.Round(delta.Z/100d));  // ↳ Anker auf den nächsten Meter runden, das Modell behält seine Zentimeter.
     FenceTrace(CircularWalk arc){
         Cells=Array.Empty<Cell>();  // ↳ Ein ungültiger Entwurf liefert weder Geometrie noch Kaufpositionen.
+        Cell delta=arc.FenceDelta??default;  // ↳ Originale haben keinen Versatz.
+        if(arc.FenceDelta!=null){  // ↳ Verschobene Linien behalten ihren Zuschnitt einschließlich abgebauter Stücke.
+            const int limit=Cell.Side*100;  // ↳ Eine Verschiebung passt höchstens über die ganze Karte.
+            if(delta==default||delta.X is <=-limit or >=limit||delta.Z is <=-limit or >=limit)return;  // ↳ Ungültige Speicherwerte ergeben keine kaufbaren oder ladbaren Streben.
+            arc=arc with{FenceDelta=null};  // ↳ Kurve und Pfosten immer auf der ursprünglichen Linie berechnen.
+        }  // ↳ Ende der Auswertung des Versatzes.
         if(arc.Width!=1||arc.Problem!="")return;  // ↳ Ein Zaun ist eine einzelne Reihe.
         var spine=arc.Layout().Spine;  // ↳ Dieselbe Linie wie in der Vorschau, ohne den breiten Wegbelag.
         if(spine.Count<2)return;  // ↳ Kein unsichtbarer Kauf.
@@ -75,10 +98,27 @@ public sealed class FenceTrace  // ↳ Teilt die gezeichnete Mittellinie nur fü
         decimal remaining=Price;int left=parts.Count;  // ↳ Teilt den Kaufwert centgenau für den abschnittsweisen Rückbau auf.
         foreach(var piece in parts.Values){
             piece.Touched=piece.Bounds.SelectMany(box=>box.Touched()).Distinct().ToArray();  // ↳ Der Holzüberstand kostet kein zusätzliches Segment.
+            piece.Order=parts.Count-left;  // ↳ Früher abgebaute Teile behalten ihren Platz im ursprünglichen Zuschnitt.
             double share=piece.Rails.Sum(pair=>(double)Vector2.Distance(pair.A,pair.B))/length;  // ↳ Ein kurzer Überstand trägt nur seinen eigenen Längenanteil.
             left--;piece.Price=left==0?remaining:Math.Clamp(Euro.Round(Price*Decimals.From(share)),.01m,remaining-left*.01m);  // ↳ Der letzte Teil übernimmt den Rundungsrest.
             remaining-=piece.Price;
         }
+        if(delta!=default){  // ↳ Erst nach der Preisaufteilung verschieben, damit auch beim Wechsel der Meterzelle jeder Anteil erhalten bleibt.
+            var shift=new Vector2(delta.X/100f,delta.Z/100f);  // ↳ Die Geometrie liegt in Metern.
+            var origin=parts.ToArray();parts.Clear();  // ↳ Nur die neue, noch unveröffentlichte Spur wird verändert.
+            foreach(var (cell,piece) in origin){  // ↳ Derselbe Versatz für sämtliche Stücke verhindert doppelte Pfosten und Zwischenräume.
+                piece.Bounds.Clear();  // ↳ Auch die Kollision folgt den neuen Endpunkten.
+                for(int i=0;i<piece.Rails.Count;i++){  // ↳ Bestehende Teilung und Reihenfolge erhalten.
+                    var (a,b)=piece.Rails[i];piece.Rails[i]=(a+shift,b+shift);  // ↳ Beide Enden aus derselben Originalspur ableiten.
+                    piece.Bounds.Add(new Footprint(a+shift,b+shift));  // ↳ Die neue Strebe blockiert Gehwege und Bauplätze.
+                }  // ↳ Ende der Streben.
+                for(int i=0;i<piece.Stakes.Count;i++){  // ↳ Auch ein gemeinsam genutzter Pfosten gehört nur zu einem Abschnitt.
+                    var point=piece.Stakes[i]+=shift;piece.Bounds.Add(new Footprint(point,point));  // ↳ Die Pfostenbreite zählt mit.
+                }  // ↳ Ende der Pfosten.
+                piece.Touched=piece.Bounds.SelectMany(box=>box.Touched()).Distinct().ToArray();  // ↳ Die wirklich berührten Meterzellen dürfen sich ändern.
+                parts.Add(Anchor(cell,delta),piece);  // ↳ Gleicher Ankerabstand auch für zwei Abschnitte in derselben neuen Meterzelle.
+            }  // ↳ Ende der Verschiebung.
+        }  // ↳ Ende der abweichenden Lage.
         Cells=Array.AsReadOnly(parts.Keys.ToArray());  // ↳ Die Bauprüfung verwendet genau diese Reihenfolge.
     }
 }

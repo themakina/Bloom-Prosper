@@ -212,6 +212,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         if(OS.GetCmdlineUserArgs().Contains("--tal-betrieb")){foreach(var frame in EnterpriseChecks())yield return frame;yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
         if(OS.GetCmdlineUserArgs().Contains("--tal-huelsen")){foreach(var frame in PodStageChecks())yield return frame;yield break;}  // ↳ Verfolgt beide Ernten von Erbsen und Buschbohnen einzeln.
         if(OS.GetCmdlineUserArgs().Contains("--tal-bauhilfe")){foreach(var frame in BuildReviewChecks())yield return frame;yield break;}  // ↳ Prüft die Bauberatung bei Bedarf einzeln im laufenden Spiel.
+        if(OS.GetCmdlineUserArgs().Contains("--tal-zaunlinie")){foreach(var frame in FencePanelChecks())yield return frame;yield break;}  // ↳ Wiederholt die gleiche Zaunprobe isoliert.
         if(OS.GetCmdlineUserArgs().Contains("--tal-freibau")){  // ↳ Startet die drei zusammengehörenden Bauprüfungen im Spielfenster.
             foreach(var frame in FreeBuildChecks())yield return frame;  // ↳ Bedient die freien Baukanten und Wegenden.
             foreach(var frame in LocationChecks())yield return frame;  // ↳ Prüft weiterhin die vorhandenen Winkel- und Koordinatenfelder.

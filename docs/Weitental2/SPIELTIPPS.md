@@ -693,6 +693,10 @@ Wähle vor dem Anlegen die [Beetart](#welches-beet-passt-zu-meinem-hof). Mit **V
 
 - **Wege und Zäune.** Bei einer Kurve zunächst von Anfang bis Ende ziehen, loslassen, den Bogen mit der Maus formen und klicken. Wähle bei Wegen Breite und Belag. Prüfe den Gesamtpreis vor **Strecke bauen**. Mit Strg + Z nimmst du im Werkzeug die letzte unveränderte Strecke zurück.
 
+**In Entwicklung · Einen freien Zaun versetzen.** Klicke auf eine Strebe und wähle **Zaunlinie versetzen**. Ziehe den markierten Griff oder klicke auf den neuen Platz. Unter **Ost** und **Süd** kannst du den Versatz zentimetergenau ändern. Negative Werte verschieben die Linie nach Westen oder Norden. Prüfe den Verlauf und die Wege zu deinen Türen. **Zaun hierher** bewegt alle verbliebenen Teile kostenlos. Mit **Esc** verwirfst du die Vorschau.
+
+Wenn du einen Durchgang brauchst, wähle das mittlere Stück und **Abbauen → Bestätigen**. Die Lücke bleibt beim Versetzen und nach dem Laden erhalten. Beim Abbau gibt es kein Geld zurück. Für einen neuen Zaun zahlst du 2 € je angefangenem Meter.
+
 ### Welcher Weg passt zu meinem Hof?
 
 Öffne **Bauen → Kiesweg** und zeichne die Strecke ein. Wähle den Belag vor **Strecke bauen**. Bereits vorhandene Wegstücke bleiben erhalten. Du zahlst nur für die neue Fläche.
