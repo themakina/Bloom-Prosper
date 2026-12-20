@@ -42,14 +42,21 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         return smallerQuote;  // ↳ Die Freigabe erfolgt weiterhin über den normalen Marktverkauf.
     }  // ↳ Ende der Teilmengenprüfung.
     internal string ShopDealStock {get;private set;}="";  // ↳ Sichtbare Deckung der nächsten Abholung, ohne Buchung oder Reservierung.
-    void ReviewShopDeal(){  // ↳ Behält beim Nachschlagen eine bewusst gekürzte Ladung und den eingegebenen Preis bei.
+    void ReviewShopDeal(bool contract){  // ↳ Preise, Kaufanfragen und Abholabende teilen sich den Rückweg in denselben Verkauf.
         var farm=V;int amount=App.Amount,stand=App.OfferId;var offerKey=askFor;string price=asking;  // ↳ Nur die Eingabe merken, kein Angebot übernehmen.
-        ShowOverview("deal");DealByEvening=true;  // ↳ Öffnet den bereits vorhandenen Vertragsplan für den einzelnen Abend.
+        var previous=detailReturn;int packs=purchaseCount;  // ↳ Auch der Rückweg zum Ernteplan und die Einkaufsmenge gehören zum geöffneten Handel.
+        var selection=(chosen,grade,lotPage);  // ↳ Auch ein Beet ohne passende Charge ist eine bewusste Auswahl mit Güte −1.
+        if(contract){ShowOverview("deal");DealByEvening=true;}  // ↳ Der Vertrag führt weiterhin zu den einzelnen Abholabenden.
+        else{dealView=false;App.Open("village");}  // ↳ Die Anfrage oder der Preisvergleich darf nicht den zuletzt gelesenen Vertrag öffnen.
         detailReturn=(farm,"Zum Handel",()=>{  // ↳ Die allgemeine Menüsteuerung verwirft den Rückweg bei einem anderen Ziel.
-            App.Open("shop");App.Amount=amount;App.OfferId=stand;  // ↳ Der Handel prüft Verfügbarkeit und Tragkraft erneut.
+            if(V!=farm)return;  // ↳ Eine alte Schaltfläche darf keinen Entwurf auf einen anderen Hof übertragen.
+            App.Open("shop");detailReturn=previous;purchaseCount=packs;  // ↳ Der Fensterwechsel verwirft die bisherigen Angebote.
+            (chosen,grade,lotPage)=selection;  // ↳ Der direkte Rückweg behält die Beetkultur. Verfügbarkeit und Traglast prüft der Handel erneut.
+            App.Amount=amount;  // ↳ Der Handel begrenzt die Menge vor der neuen Preisprüfung auf freien Vorrat und aktuelle Tragkraft.
+            App.OfferId=stand>0&&V.By(stand) is {Kind:"stand",Owner:0}?stand:0;  // ↳ Ein fehlender eigener Stand bleibt nicht als Ziel gewählt.
             askFor=offerKey;asking=price;  // ↳ Bei gewechselter Ware oder anderem Stand löscht der Handel den alten Wunschpreis.
         });  // ↳ Die Auswahl löst keinen Verkauf aus.
-    }  // ↳ Ende des Sprungs zum Liefervertrag.
+    }  // ↳ Ende des Rückwegs aus dem Dorfhandel.
     Trade? checkedTrade;  // ↳ Die Angebotsberechnung erzeugt nach jeder Änderung von Hof, Auswahl oder Revision ein neues Angebot.
     (int Stock,int After,string Warning,int Reduced) tradeRisk;  // ↳ Der Terminvergleich muss bei unverändertem Angebot nicht in jedem Bild laufen.
     void RetrySaleNotice(){  // ↳ Der nächste Klick soll sich auf den neu berechneten Stand beziehen.
@@ -90,7 +97,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         T(detail,640,182,353,16,gap>0?Rust:later||offer==null?Ink:Green);  // ↳ Eine Entwarnung gehört ausschließlich zur geprüften Ladung.
         if(reduced>0)Button(1001,147,178,43,$"Auf {reduced} kürzen",()=>ShortenOffer(reduced),size:16,control:"Verkaufsmenge kürzen",  // ↳ Der Vorschlag gilt erst nach erneuter Prüfung beim Klick.
             advice:"So fehlt an keinem offenen Abend mehr Lagerware als vor dem Verkauf.");  // ↳ Bereits vorhandene Lücken bleiben möglich.
-        NoticeLink(1189,147,201,43,"Vertrag prüfen",ReviewShopDeal,gap>0||later,size:16,  // ↳ Auch bei einer Folgefrist zur Abendansicht führen.
+        NoticeLink(1189,147,201,43,"Vertrag prüfen",()=>ReviewShopDeal(true),gap>0||later,size:16,  // ↳ Auch bei einer Folgefrist zur Abendansicht führen.
             control:"Vorrat zum Vertrag",advice:"Prüfe alle Termine mit der erwarteten Ernte vor dem Verkauf.");  // ↳ Der Vertrag zeigt den Stand ohne die unverbindliche Auswahl.
     }  // ↳ Ende der Vorratsanzeige.
     void Shop(){  // ↳ Definiert die Aktion Shop
@@ -111,7 +118,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         ReturnButton(1081,102-lift);  // ↳ Führt vom Vorrat zum zuvor gewählten Erntetag zurück.
         bool showFlowers=S.Bouquet!=null||grade>=0&&Valley.CutFlower(chosen);
         string villageTitle=showFlowers?"Dorfhandel":F.World.Open==null?"Dorfhandel   ·   Preise":"Dorfhandel   ·   Anfrage";
-        NoticeLink(1021,141-lift,showFlowers?149:289,41,villageTitle,()=>App.Open("village"),F.World.Open!=null,control:"Dorfhandel");  // ↳ Rückt mit dem Fenstertitel über den Lieferbedarf.
+        NoticeLink(1021,141-lift,showFlowers?149:289,41,villageTitle,()=>ReviewShopDeal(false),F.World.Open!=null,control:"Dorfhandel");  // ↳ Auch nach dem Preisvergleich die zuvor gewählte Ladung wieder anbieten.
         if(showFlowers)NoticeLink(1180,141-lift,130,41,"Floristik",OpenFlowers,control:"Floristik",  // ↳ Hält den Zugang zur Floristik auf gleicher Höhe.
             advice:S.Bouquet==null?"Drei gleichwertige Stiele zum Strauß binden.":"Deinen Strauß prüfen, verkaufen oder lösen.");
         Button(211,214,78,36,"‹",()=>shopSeedPage--,  // ↳ Bietet „‹“ als Aktion an

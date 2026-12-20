@@ -7,6 +7,60 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 // of the ledger must show what the statements of the core say. Looking never changes the farm.
 public partial class Main  // ↳ Definiert die Klasse Main
 {  // ↳ Beginn von Main
+    IEnumerable<int> ShopMarketReturn(byte[] requested){  // ↳ Trennt den Verweis zur offenen Anfrage vom gezielten Blick in den Hausvertrag.
+        phase="Rückweg aus dem Dorfhandel";LoadWorld(ValleyStore.Decode(requested));yield return 0;  // ↳ Der bereits ausgeloste Auftrag bleibt mit seiner ursprünglichen Preiszusage erhalten.
+        V.F.Money=500;Must(V.Build("stand",new(7,7)).Ok&&V.Build("stand",new(0,5)).Ok,"Zwei wählbare Hofstände");  // ↳ Der zuletzt gewählte Stand ist absichtlich nicht der erste Treffer.
+        int stand=V.At(new(0,5))!.Id;Must(V.Hire().Ok&&V.BuyBarrow().Ok,"Mira mit Korb und eigene Schubkarre");  // ↳ Der spätere Wechsel der Lieferperson verringert die Traglast.
+        void Apples(){  // ↳ Die Vorratsauswahl unterscheidet sich von der Anfrage nach Radieschen.
+            V.F.Bag["apple"][1]+=3;V.S.Lots.Add(new(V.F.Next++,"apple",1,3,V.F.Day,V.F.Day+Valley.ShelfLife("apple")-1));  // ↳ Je Charge drei freie Äpfel einer einzigen Güte.
+        }  // ↳ Ende der Vorratsvorbereitung.
+        Apples();Apples();Apples();var before=ValleyStore.Encode(V);  // ↳ Alle bewussten Anschaffungen und neun Äpfel sind vor dem ersten Klick im Vergleichsstand.
+        Open("shop");yield return 0;Hit("Charge apple 1");yield return 0;Hit("Wechsel");yield return 0;  // ↳ Wählt den zweiten Hofstand für eine andere Ware als die Anfrage.
+        Must(Amount==9&&OfferId==stand&&!Staff&&V.F.World.Open is {K:"radish"},"Anfrage und ausgewählte Standware unterscheiden");  // ↳ Der eigene Wagen fasst die gesamte Ladung.
+        Ui.Widget<SpinBox>("quantity.number").Value=1;Ui.Widget<SpinBox>("pack-size.number").Value=5;yield return 0;yield return 0;  // ↳ Verkauf und geplanter Saatguteinkauf haben verschiedene Mengen.
+        var price=Ui.Widget<LineEdit>("stand-price");price.Text="3,50";price.EmitSignal(LineEdit.SignalName.TextChanged,price.Text);yield return 0;yield return 0;  // ↳ Der Preis gehört nur zu diesem Stand und dieser Güte.
+        void Back(int count,byte[] state){  // ↳ Prüft die sichtbaren Eingaben nach dem tatsächlichen Rücksprung.
+            Must(Panel=="shop"&&OfferId==stand&&Amount==count&&Ui.Widget<SpinBox>("quantity.number").Value==count&&  // ↳ Interne Auswahl und sichtbare Stückzahl müssen nach der Begrenzung übereinstimmen.
+                Ui.Widget<SpinBox>("pack-size.number").Value==5&&Ui.Widget<LineEdit>("stand-price").Text=="3,50","Rückweg zum zweiten Stand mit "+count+" Äpfeln, Einzelpreis und Saatmenge");  // ↳ Ein Warenwechsel würde die eigene Preisvorgabe verwerfen.
+            Must(!V.Busy&&!V.Selling&&state.SequenceEqual(ValleyStore.Encode(V)),"Nachschlagen verändert Auftrag, Ware oder Kasse");  // ↳ Schließt die Reservierung und den unbemerkten Versand ebenso aus wie eine Vorauszahlung.
+        }  // ↳ Ende der Rückwegkontrolle.
+        Hit("Vorrat zum Vertrag");yield return 0;Must(Ui.DealView&&Ui.DealByEvening,"Vertragsverweis öffnet die Abholabende");  // ↳ Stellt den konkurrierenden Reiter mit der normalen Händleraktion ein.
+        Hit("Zum Handel");yield return 0;yield return 0;Back(1,before);  // ↳ Auch der bisherige Rückweg bleibt erhalten.
+        Hit("Dorfhandel");yield return 0;yield return 0;  // ↳ Derselbe Vorrat führt jetzt zur Anfrage und nicht erneut zum Vertrag.
+        Must(Panel=="village"&&!Ui.DealView&&Ui.ChartProduct=="radish"&&Ui.HasAction("Lieferung starten"),"Offene Radieschenanfrage statt altem Vertragsreiter");  // ↳ Der sichtbare Auftrag ist an die angefragte Ware gebunden.
+        Hit("Liefervertrag");yield return 0;Hit("Zum Handel");yield return 0;yield return 0;Back(1,before);  // ↳ Ein nachträglicher Reiterwechsel setzt die absichtlich kleine Ladung nicht zurück.
+        Ui.Widget<SpinBox>("quantity.number").Value=8;yield return 0;yield return 0;Back(8,before);  // ↳ Die neue Wahl überschreitet Miras Korb, aber nicht die eigene Traglast.
+        Hit("Dorfhandel");yield return 0;Must(!Ui.DealView&&Ui.ChartProduct=="radish","Erneut zur Anfrage");  // ↳ Der zuletzt gewählte Liefervertrag darf sich nicht wieder vordrängen.
+        Hit("Auftrag an Mira");yield return 0;Hit("Zum Handel");yield return 0;yield return 0;  // ↳ Nur die Lieferperson wechseln, ohne eine Lieferung zu starten.
+        Must(Staff&&V.TransportLimit(true)==6,"Mira mit kleinem Korb");Back(6,before);  // ↳ Der gespeicherte Mengenwunsch darf die neue Traglast nicht überschreiten.
+        Hit("Dorfhandel");yield return 0;  // ↳ Während der Einsicht können weitere Stücke für den Verkauf gesperrt werden.
+        foreach(var lot in V.S.Lots.Where(l=>l.K=="apple").Take(2).ToArray())Must(V.CommitReview(V.PlanReview(lot.Id,lot.N)).Ok,"Zwei Apfelchargen sperren");  // ↳ Echte Qualitätsprüfung reduziert die freie Menge ohne Verkauf.
+        var held=ValleyStore.Encode(V);Hit("Zum Handel");yield return 0;yield return 0;  // ↳ Nur die beiden beabsichtigten Sperren dürfen den Spielstand verändert haben.
+        Must(V.FreeForSale("apple",1)==3,"Drei freie Äpfel");Back(3,held);  // ↳ Die Restmenge begrenzt jetzt stärker als die Traglast.
+        LoadWorld(Valley.Create(263));yield return 0;Apples();var fresh=ValleyStore.Encode(V);  // ↳ Auf dem nächsten Hof gibt es weder Vertrag noch offene Kaufanfrage.
+        Open("village");yield return 0;Hit("Liefervertrag");yield return 0;Hit("Zum Handel");yield return 0;  // ↳ Die allgemeine Navigation darf keinen alten Stand oder Rückweg übernehmen.
+        Hit("Charge apple 1");yield return 0;Ui.Widget<SpinBox>("quantity.number").Value=2;yield return 0;yield return 0;  // ↳ Auch beim reinen Preisvergleich ist eine Teilmenge zulässig.
+        Hit("Dorfhandel");yield return 0;Must(!Ui.DealView&&Ui.ChartProduct=="apple"&&!Ui.HasAction("Lieferung starten"),"Ohne Anfrage zum Preis der ausgewählten Ware");  // ↳ Keine erfundene Anfrage und kein stehen gebliebener Vertragsreiter.
+        Hit("Zum Handel");yield return 0;yield return 0;  // ↳ Die Rückkehr gilt nur für diesen Hof.
+        Must(Panel=="shop"&&Amount==2&&OfferId==0&&!Staff&&fresh.SequenceEqual(ValleyStore.Encode(V)),"Zwei Äpfel ohne Auftrag nach Hofwechsel");  // ↳ Keine Übernahme der früheren Schicht oder des fremden Standes.
+        GD.Print("OK ANFRAGERÜCKWEG 3D · Anfrage und Preise nach Vertragsansicht, ein Apfel zu 3,50 € am zweiten Stand, fünf Saatportionen, acht auf sechs mit Mira und drei nach Sperre, keine Buchung");  // ↳ Meldet alle tatsächlich über die Menüs geprüften Rückwege.
+        Open("");Must(V.SignDeal(V.DealQuote("radish")).Ok,"Hausvertrag für den zweiten Rückweg");  // ↳ Auf dem frischen Hof liegen bisher nur drei Äpfel.
+        Cell seedBed=new(0,0);V.F.Seeds["pea"]++;  // ↳ Die Erbsen wachsen erst noch und haben keine Verkaufscharge.
+        Must(V.Order("hoe",seedBed).Ok,"Erbsenbeet anlegen");Drain();  // ↳ Die spätere Auswahl kommt aus dem echten Inspektor.
+        Must(V.Order("sow",seedBed,"pea").Ok,"Erbsen säen");Drain();  // ↳ Die Äpfel bleiben frei und wären als falsche Ersatzware verkäuflich.
+        Inspect(V.At(seedBed)!.Id,false);yield return 0;KeyPress(Shortcut("shop"));yield return 0;yield return 0;  // ↳ Über die belegte Handelstaste vom Beet zur noch fehlenden Ernte.
+        Must(Panel=="shop"&&Amount==0&&V.FreeForSale("apple",1)==3,"Noch keine Erbsen im Haus, drei freie Äpfel");  // ↳ Eine Menge von null muss trotz anderer verfügbarer Ware möglich sein.
+        var emptyState=ValleyStore.Encode(V);  // ↳ Beide Wege dienen nur dem Nachschlagen.
+        foreach(var link in new[]{"Dorfhandel","Vorrat zum Vertrag","Dorfhandel"}){  // ↳ Der letzte Preisaufruf prüft die Warenart auch nach der Vertragsansicht.
+            Hit(link);yield return 0;yield return 0;  // ↳ Die Angebotsseite liest die betreffende Kultur vom Handel.
+            Must(Panel=="village"&&(link=="Dorfhandel"?!Ui.DealView&&Ui.ChartProduct=="pea":Ui.DealView&&Ui.DealByEvening),"Erbsenpreis oder Vertrag aus leerer Ernteauswahl");  // ↳ Ohne Marktanfrage muss die Preiskurve zu den Erbsen gehören.
+            Hit("Zum Handel");yield return 0;yield return 0;  // ↳ Der ausdrückliche Rückweg muss die leere Ernteauswahl bewahren.
+            Must(Panel=="shop"&&Amount==0&&!Ui.HasAction("Zum Markt bringen")&&emptyState.SequenceEqual(ValleyStore.Encode(V)),"Keine Äpfel statt fehlender Erbsen nach "+link);  // ↳ Auch ein Stück aus einem anderen Vorrat wäre ein unerwünschter Wechsel.
+        }  // ↳ Erst eine eigene Wahl hebt die Bindung an die fehlende Ernte auf.
+        Hit("Charge apple 1");yield return 0;yield return 0;  // ↳ Der Wechsel zur vorhandenen Ware bleibt möglich.
+        Must(Amount==3&&emptyState.SequenceEqual(ValleyStore.Encode(V)),"Drei Äpfel erst nach eigener Wahl");  // ↳ Keine Reservierung oder Zahlung durch die Auswahl.
+        GD.Print("OK LEERE ERNTE 3D · Erbsenbeet ohne Vorrat, Preise und Vertrag, drei Äpfel erst nach eigener Wahl");  // ↳ Prüft die Rückwege unabhängig von der Mengenbegrenzung vorhandener Ware.
+    }  // ↳ Ende der Gegenprobe zum Mengenverlust beim Nachschlagen.
     IEnumerable<int> RequestDeadlineChecks(){  // ↳ Dieselbe Ernte wird am Markt angefragt und am Haus erwartet.
         phase="Anfragefrist";LoadWorld(Valley.Create(263));yield return 0;  // ↳ Der feste Hof erzeugt die Anfrage selbst.
         var terms=V.DealQuote("radish");Must(V.SignDeal(terms).Ok,"Vertrag vor der ersten Anfrage");  // ↳ Die Abholung ist bereits vereinbart.
@@ -33,6 +87,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         var log=V.F.Reports[^1].Log;  // ↳ Die beiden Tagesbuchungen müssen getrennt bleiben.
         Must(log.Income.GetValueOrDefault("Lieferungen")==reward&&log.Expense.GetValueOrDefault("Vertragsstrafe")==terms.Penalty,"Eine Marktzahlung und eine Ausfallstrafe");  // ↳ Weder ein doppelter Erlös noch eine zweite Strafe.
         GD.Print("OK ANFRAGEFRIST 3D · Hausabholung und Marktanfrage am selben Tag · neue Deckung erneut geprüft · Versand, Laden und einmalige Abrechnung");  // ↳ Meldet beide Entscheidungen nach dem letzten Abgleich.
+        foreach(var frame in ShopMarketReturn(saved))yield return frame;  // ↳ Nutzt eine getrennte Kopie der echten Anfrage vor dem Verkauf.
     }  // ↳ Ende der Anfrageprobe.
     IEnumerable<int> SaleDeadlineChecks(){  // ↳ Vergleicht zwei Verkaufsmengen bei aufeinanderfolgenden Vertragsabenden.
         phase="Verkaufsfrist";LoadWorld(Valley.Create(263));yield return 0;  // ↳ Beginnt auf einem eigenen Hof ohne fremde Aufträge.
@@ -762,6 +817,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(V.Install(coldId).Ok,"Kühlzelle");  // ↳ Prüft „Kühlzelle“
         Inspect(coldId,false);yield return 0;  // ↳ Ruft Inspect auf
         Hit("Kühltechnik");yield return 0;  // ↳ Löst „Kühltechnik“ im Test aus
+        Hit("Kühlung Ausbau & Wartung");yield return 0;yield return 0;  // ↳ Die Wartungsregel und die Reparatur liegen auf der Ausbauseite.
         Must(!V.UpkeepRule&&!Ui.HasAction("Wartung"),"Ohne Regel keine Wartung");  // ↳ Prüft „Ohne Regel keine Wartung“
         Ui.Widget<CheckButton>("cold.wear").ButtonPressed=true;yield return 0;yield return 0;  // ↳ Setzt Ui.Widget<CheckButton>("cold… auf true
         Must(V.UpkeepRule&&!Ui.HasAction("Wartung"),"Frische Zelle braucht keine Wartung");  // ↳ Prüft „Frische Zelle braucht keine Wartung“

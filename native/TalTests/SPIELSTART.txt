@@ -527,14 +527,15 @@ Im Handel findest du unter Lieferungen den Prüfplan für deine Chargen. Auch
 gesperrte Mengen können verderben. Öffne vor dem Ausruhen die Nachtvorschau.
 Wähle einen Vorrat, dessen Haltbarkeit heute endet. Du kannst ihn noch
 abholen oder ausliefern. Wenn du größere Mengen sammelst, kannst du einen
-Geräteschuppen bauen. Wähle „Kühltechnik“, rüste eine Zelle nach, wähle
-Leistung und Tageslimit. Bring die Ware mit einer eigenen Tour dorthin. Am
-Haus bleibt sie ungekühlt. Ein Solardach kann die Stromkosten je nach Wetter
-senken. Eine Kühlzelle hilft nicht jeder Ware und kann die Haltbarkeit nur
-begrenzt verlängern.
+Geräteschuppen bauen. Öffne Handel → Lieferungen → Kühltechnik und
+wähle den Schuppen. Unter „Ausbau & Wartung“ baust du die Zelle ein.
+Auf „Betrieb“ wählst du Leistung und Tageslimit. Bring die Ware mit
+einer eigenen Tour dorthin. Am Haus bleibt sie ungekühlt. Auf
+„Solarstrom“ kannst du die Kosten mit einem Solardach senken und
+Überschüsse speichern. Eine Kühlzelle hilft nicht jeder Ware und kann
+die Haltbarkeit nur begrenzt verlängern.
 
-Unter Handel → Lieferungen → Kühltechnik wählst du einen Schuppen mit
-Kühlzelle. „Stufen vergleichen“ zeigt, wie viele Stücke heute einen Tag
+Auf „Betrieb“ zeigt „Stufen vergleichen“, wie viele Stücke heute einen Tag
 gewinnen. Teste das Stromlimit und prüfe die Wirkung auf spätere Schuppen.
 Nur „Einstellungen übernehmen“ speichert diesen Entwurf. Die normalen Regler
 in der Kühltechnik wirken weiterhin sofort. Abgerechnet wird nachts.
@@ -595,6 +596,20 @@ höchsten Erlös, einen kurzen Weg und „Heute fällig zuerst“. Mit „Nur di
 Ladung“ vergleichst du die gleichen Stücke aus den gleichen Chargen. Gib bei
 Bedarf Mindestmenge und verfügbare Spielminuten an. Die angezeigte Dauer
 reicht bis zur letzten Übergabe, ohne Rückweg.
+
+Vor der Aussaat
+Öffne am geplanten Beet „Absatz prüfen“ und dann „Verkaufswege“.
+Bei sechs erwarteten Erbsen und vier für den Vertrag eingeplanten
+bleiben zwei offen. Eine passende Anfrage kann früher enden, mehr Stück
+oder eine andere Güte verlangen. Prüfe deinen Vorrat vor der Zusage.
+Der Preis für das erste Stück gilt heute. Eine spätere Ernte kann
+einen anderen Preis erzielen.
+
+Bei gekreuzten Erbsen und Buschbohnen hast du die Wahl. Für eigene
+Saat lässt du alle Hülsen am Beet. Brichst du den Frischernteauftrag
+vor dem ersten Pflücken ab, bleibt die Kreuzung erhalten. Nach dem
+ersten Korb kannst du den Rest als Frischware ernten. Längeres
+Warten bringt dann kein Saatgut mehr.
 
 Prüfe die Käufer und bestätige den Auftrag. Du bekommst an jeder Haustür die
 vereinbarte Zahlung. Ein Abbruch nach der ersten Übergabe lässt den Erlös

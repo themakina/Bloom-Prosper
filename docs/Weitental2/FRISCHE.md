@@ -60,6 +60,8 @@ Die Sammelbox fasst 16 ausgeschiedene Portionen. Je vier Reste und zwei Liter Wa
 
 ## Kühlstufen vergleichen und Platz schaffen
 
+> **In Entwicklung** · Wähle unter **Kühltechnik** den Schuppen und öffne **Betrieb → Stufen vergleichen**. Eine fehlende Zelle kannst du unter **Ausbau & Wartung** einbauen. **Solarstrom** bündelt das Dach, den Speicher und den voraussichtlichen Netzbezug.
+
 Unter **Lieferungen → Kühltechnik → Stufen vergleichen** kannst du ermitteln, was deine Ware über Nacht kostet. Mit zwei Kühlpunkten reicht eine sparsame Nacht für einen weiteren Tag. Mit einem Punkt ist die intensive Stufe dafür nötig. Nach Erreichen der produktabhängigen Obergrenze gewinnt die Ware keine weiteren Tage.
 
 **Beispiel mit zwei Schuppen** · Beide Anlagen benötigen jeweils 0,40 € Netzstrom. In der Kasse liegen 0,40 €. Haben beide ein ausreichendes Limit, läuft die Anlage mit der kleineren Schuppennummer. Die zweite bleibt aus. Setzt du das Limit der ersten Anlage auf 39 Cent, wird sie übersprungen und das Geld steht der zweiten zur Verfügung. Die Höhe der tatsächlichen Kosten hängt von Beladung, Leistungsstufe, Saison und Solardach ab.
@@ -72,7 +74,7 @@ Unter **Lieferungen → Kühltechnik → Stufen vergleichen** kannst du ermittel
 
 Ist deine Kühlzelle heute fast leer und steht morgen eine große Ernte an? Mit einem Speicher kannst du überschüssigen Strom vom Solardach für die nächste Kühlung am selben Schuppen aufheben.
 
-1. Öffne **Handel → Lieferungen → Kühltechnik** und wähle deinen Schuppen. Baue zuerst eine Kühlzelle und dann das Solardach ein.
+1. Öffne **Handel → Lieferungen → Kühltechnik** und wähle deinen Schuppen. Baue unter **Ausbau & Wartung** eine Kühlzelle ein und montiere unter **Solarstrom** das Solardach.
 2. Wähle unter **Solarspeicher** die Taste **Speicher kaufen**. Ist sie gesperrt, prüfe das Dach und die Hofkasse, beende laufende Arbeiten oder brich einen vorgemerkten Rückbau ab. Du zahlst einmalig **39,50 €**. Der Speicher ist anfangs leer und fasst **2,40 kWh**.
 3. Wähle **Reserve halten**, wenn du die Ladung für später brauchst. Was das Dach heute nicht deckt, musst du aus dem Netz bezahlen. Prüfe vorher dein Tageslimit und die Hofkasse.
 4. Wähle **Reserve nutzen**, sobald du den gespeicherten Strom einsetzen willst. Das ist auch die Einstellung nach dem Kauf. Die Kühlung nutzt zuerst Strom vom Dach, dann die Reserve und zuletzt Netzstrom.

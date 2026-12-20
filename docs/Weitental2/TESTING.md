@@ -1,5 +1,27 @@
 # 1.4.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Standort und Auswahl
+
+[Spielcode 3cd6b3e214a2](https://github.com/themakina/Bloom-Prosper/commit/3cd6b3e214a231cd274229b771824744da38b5a751d90e71432b5f83742e3942) · [Prüfstand ff1f68208cbf](https://github.com/themakina/Bloom-Prosper/commit/ff1f68208cbfdf671bfe6a25514624c85f719466b0f60215c6e53067f451f3cd) · [Gemeinsamer Prüflauf mit Saat und Ernte](Tests31/SaatundErnte-Linux.txt) · [Startbefehl](#absatz-und-teilernte)
+
+**Schuppen wechseln.** Im [Kühlraum](../../native/Tal/ColdWindow.cs) zwei Schuppen wählen. Nur im zweiten ist eine Kühlzelle in Betrieb. Bei Stufe 2 und 87 Cent Tageslimit zum ersten wechseln und unmittelbar den vorigen Regler ändern. Auch ein Reiterwechsel, ein neu geladener Hof und der Wechsel vom Stufenvergleich dürfen keine Eingaben der alten Ansicht übernehmen. Mit ausreichend Geld einen verspäteten Dachkauf prüfen. Die [Bedienprobe](../../native/Tal/FreightChecks.cs) kontrolliert vor und nach dem Wechsel Kasse, Einbau, Grenzen und Zustand der Ware. Rückbau abbrechen, zur Hofkasse und zurück wechseln. Der Zugang zur Schuppenplanung bei fehlendem Standort ruft direkt am Knopf weiterhin `StartBuilding("shed")` und `RefreshSite()` auf. Die lokale Funktion `BuildShed()` ist dort aufgegangen.
+
+**Handelsauswahl.** Im [Spiel](../../native/Tal/EnterpriseChecks.cs) vom zweiten Hofstand aus Preise und Anfrage prüfen. Der Entwurf für einen Apfel zu 3,50 € und die Auswahl von fünf Saatportionen bleiben erhalten. Acht Stück reduzieren sich mit Miras Korb auf sechs, nach Sperrung zweier Chargen auf drei. Über ein Erbsenbeet ohne freie Ware zu Preisen und Vertrag gehen. Nach dem Rückweg bleiben Menge null und der Erbsenhinweis sichtbar, bis der Spieler selbst Äpfel wählt. Die Vorschau bucht nichts. Persönliche Prüfung offen.
+
+## Absatz und Teilernte
+
+[Spielcode 3cd6b3e214a2](https://github.com/themakina/Bloom-Prosper/commit/3cd6b3e214a231cd274229b771824744da38b5a751d90e71432b5f83742e3942) · [Prüfstand ff1f68208cbf](https://github.com/themakina/Bloom-Prosper/commit/ff1f68208cbfdf671bfe6a25514624c85f719466b0f60215c6e53067f451f3cd) · [Vollständiger Lauf unter Linux](Tests31/SaatundErnte-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . SaatundErnte-Linux.txt 'Absatz, Menge, Teilernte, Kreuzungsentscheidung und Rückwege unter Linux. Persönliche Abnahme offen.' --enterprise --preisschutz --preiswege --regeln --tal-kauf --tal-rueckwege --tal-betrieb --logik-personal
+```
+
+**Saatplan.** Im [Kern](../../native/TalTests/DealTests.cs) drei Erbsen aus zwei Güteklassen und eine Möhre bereitstellen. Eine Erbse ins Kühllager bringen, zwei verkaufen. Während des Transports darf das Stück an keinem Lagerort als frei erscheinen. Nach dem Verkauf sind eine Erbse gekühlt und zwei in den Dorfvorräten. Den ersten Stückpreis vor und nach dem Verkauf, die Staffel und den gebuchten Erlös prüfen. Künftige Preise und Zahlung bleiben offen.
+
+**Verkaufswege.** [Im Spiel](../../native/Tal/ShopChecks.cs) mit sechs geplanten Erbsen und vier für den Vertrag benötigten beginnen. Nach einem Rodungsauftrag für ein anderes Beet sind alle sechs nötig. Nach dem Abbruch bleiben wieder zwei offen. Ein Radieschen zur Anfrage über zwei Stück mit passender Güte und passendem Termin prüfen. Vorhandene freie Ware, regulären Marktverkauf und Vertragsbedarf getrennt betrachten. Bei 120 % Schrift Vor- und Rückweg ohne Buchung prüfen.
+
+**Abbruch einer Frischernte.** Bei einer [bestäubten Erbse](../../native/TalTests/BreedingTests.cs) zuerst vor dem Pflücken abbrechen. Beim zweiten Versuch vier von zehn ernten, abbrechen und laden. Sechs bleiben als Frischware, die Saatoption entfällt auch nach zwei Nächten. Die Morgenrunde kann die verbleibende Ernte einplanen. [Am Beet](../../native/Tal/BreedingChecks.cs) eine weitere Teilernte aus Handelssaat mit 120 % Schrift auf den verbleibenden Bedienweg prüfen. Persönliche Abnahme offen.
+
 ## Einzelne Stühle am Tisch
 
 [Spielcode 88cd2b279999](https://github.com/themakina/Bloom-Prosper/commit/88cd2b279999c472aebd68245f87aaf2b830426b149a5814cf081245fa7df932) · [Prüfstand c7b5dadeb4e2](https://github.com/themakina/Bloom-Prosper/commit/c7b5dadeb4e272acd7ca27bf15b536cc141576833ce87c7c344c6bcf4ceeaed3) · [Vollständiger Lauf unter Linux](Tests31/Terrassendetails-Linux.txt) · [Gemeinsamer Aufruf für die Terrasse](#stoffmuster-am-sonnenschirm)

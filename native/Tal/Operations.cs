@@ -72,7 +72,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     internal StationEstimate? PumpView {get;private set;}  // ↳ Karte und Seitenfenster teilen die Prognose des aktuellen Bildes.
     void PumpCooling(StationDraft plan){  // ↳ Öffnet die Kühltechnik, ohne den noch nicht bestätigten Wasserplan zu übernehmen.
         var farm=V;var previous=App.ResumeDraft;  // ↳ Merkt den Hof und die vor dem Wechsel verfügbare Rückkehr.
-        OpenFreight(1,V.Cold(plan.BatterySite)?.Battery!=null?plan.BatterySite:0);  // ↳ Zeigt den gewählten Speicher nur dann direkt, wenn er noch existiert.
+        int site=V.Cold(plan.BatterySite)?.Battery!=null?plan.BatterySite:S.Sites.Where(s=>s.Owner==0&&s.Kind=="shed"&&V.Cold(s.Id)!=null)  // ↳ Öffnet den zugeordneten Speicher oder sucht einen geeigneten Schuppen.
+            .OrderByDescending(s=>V.Cold(s.Id)?.Battery!=null).ThenBy(s=>s.Id).Select(s=>s.Id).FirstOrDefault();  // ↳ Bevorzugt vorhandene Speicher, ohne die Zuordnung im Entwurf zu ändern.
+        OpenFreight(1,site);SelectCold(1);  // ↳ Zeigt direkt den Solarstrom oder bei fehlender Zelle den Einbau.
         detailReturn=(farm,"Zur Regenstation",()=>{  // ↳ Die Kopfleiste der Kühltechnik führt zur Auswahl zurück.
             if(V!=farm||V.Pump?.Id!=plan.Site){App.Tell("Diese Regenstation ist nicht mehr vorhanden.");return;}  // ↳ Überträgt einen Entwurf niemals auf eine neue Station.
             App.Open("station");App.Station=plan;App.StationPower=true;  // ↳ Der alte Entwurf trifft bei der nächsten Anzeige auf die aktuelle Ladung.

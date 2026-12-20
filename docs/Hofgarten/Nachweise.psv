@@ -939,3 +939,12 @@ wegzeichen|TalCore/LinearBuild.cs|TalTests/LinearBuildTests.cs|Kennzeichenweg|OK
 stuhllage|TalCore/ChairPlacement.cs|TalTests/ChairFinishTests.cs|Stuhllagekern|OK STUHLLAGE ·|ChairPositions
 stuhllage3d|Tal/ChairFinishView.cs|Tal/ChairChecks.cs|Stuhllagespiel|OK STUHLLAGE 3D ·|ChairMoveChecks
 stuhlklick|Tal/ChairFinishView.cs|Tal/ChairChecks.cs|Stuhlpunkttest|OK STUHLPUNKT 3D ·|ChairMoveChecks
+saatmarkt|TalCore/SeedDemand.cs|TalTests/DealTests.cs|Saatmarktkern|OK SAATMARKT ·|SeedMarket
+saatmarkt3d|Tal/SeedShopping.cs|Tal/ShopChecks.cs|Saatmarktspiel|OK SAATMARKT 3D ·|SeedMarketChecks
+saatmenge3d|Tal/SeedShopping.cs|Tal/ShopChecks.cs|Saatmengenspiel|OK SAATMENGE 3D ·|SeedRequestChecks
+kreuzungsrest|TalCore/Breeding.cs|TalTests/BreedingTests.cs|Kreuzungsrestkern|OK KREUZUNGSREST ·|PartialCross
+resternte3d|Tal/Planner.cs|Tal/BreedingChecks.cs|Kreuzungsrestspiel|OK RESTERNTE 3D ·|BreedingChecks
+kuehlwechsel|Tal/ColdWindow.cs|Tal/FreightChecks.cs|Kuehlwechselschutz|OK KÜHLWECHSEL 3D ·|ColdTabChecks
+kuehlreiter|Tal/ColdWindow.cs|Tal/FreightChecks.cs|Kuehlreiterfenster|OK KÜHLREITER 3D ·|ColdTabChecks
+anfragerueckweg|Tal/Windows.cs|Tal/EnterpriseChecks.cs|Anfragerueckkehr|OK ANFRAGERÜCKWEG 3D ·|ShopMarketReturn
+leereernte|Tal/Windows.cs|Tal/EnterpriseChecks.cs|Leererntefenster|OK LEERE ERNTE 3D ·|ShopMarketReturn

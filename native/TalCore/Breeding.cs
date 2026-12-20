@@ -288,7 +288,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     public Strain StrainOf(Tile t)=>Bred(t)??TradeSeed(t.Crop);  // ↳ StrainOf liefert Bred(t) oder ersatzweise TradeSeed(t.Crop)
     // Seed line of a stand by number. 0 is trade seed, also for crops without own lines.
     public int LineOf(Tile t)=>History(t)?.Line??0;  // ↳ LineOf liefert History(t)?.Line oder ersatzweise 0
-    public Strain? PollenOf(Tile t)=>History(t) is {Sire:>0} r?Line(r.Sire):null;  // ↳ PollenOf liefert je nach History(t) is {Sire:>0} r entweder Line(r.Sire) oder null
+    public Strain? PollenOf(Tile t)=>t.RemainingCrop==0&&History(t) is {Sire:>0} r?Line(r.Sire):null;  // ↳ Nach dem ersten Pflücken ist der Spender nur noch ein historischer Verweis, auch in älteren Höfen.
     public string StrainName(Strain line)=>line.Name!=null?$"„{line.Name}“":line.Trade?"Handelssaat":$"Linie {line.Id}";  // ↳ StrainName liefert je nach line.Name!=null entweder $"„{line.Name}“" oder line.Trade?"Hande…
     public string StrainName(int id)=>Line(id) is {} line?StrainName(line):id==0?"Handelssaat":$"Linie {id}";  // ↳ StrainName liefert je nach Line(id) is {} line entweder StrainName(line) oder id==0?"Handelssaa…
     public string StrainTitle(Strain line)=>Content.Goods[line.Crop].Name+" "+StrainName(line);  // ↳ StrainTitle liefert Content.Goods[line.Crop].Name+" "…
@@ -538,6 +538,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(t.Crop=="")return No("Auf diesem Beet wächst nichts.");  // ↳ Meldet die Ablehnung „Auf diesem Beet wächst nichts.“, falls t.Crop==""
         if(!SeedCrop(t.Crop))return No($"{Content.Goods[t.Crop].Name} bildet hier kein Saatgut. Eigene Saat gewinnst du bisher von Erbse und Buschbohne.");  // ↳ Ruft No auf, falls !SeedCrop(t.Crop)
         if(!t.Ready)return No("Erst reifen lassen. Danach bleiben die Hülsen zwei Nächte für die Saat stehen.");  // ↳ Ruft No auf, falls !t.Ready
+        if(t.RemainingCrop>0)return No("Nach der Teilernte ist keine Saatgewinnung mehr möglich. Ernte die übrigen Hülsen frisch.");  // ↳ Warten oder mehr Platz im Saatlager können die Entscheidung nicht rückgängig machen.
         if(t.Ripening<2)return No(t.Ripening==1?"Reife Hülsen noch eine Nacht stehen lassen.":"Reife Hülsen zwei Nächte stehen lassen.");  // ↳ Ruft No auf, falls t.Ripening<2
         if(!SeedReady(t))return No("Das Saatlager ist voll.");  // ↳ Meldet die Ablehnung „Das Saatlager ist voll.“, falls !SeedReady(t)
         if(!BookRoom())return No(BookFull);  // ↳ Ruft No mit BookFull auf, falls !BookRoom()
@@ -663,6 +664,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         By(t.Id) is {Grows:true,Owner:0}&&(History(t)?.Line??0)==line);  // ↳ Ruft By mit t.Id auf
     public string BloomState(Tile t){  // ↳ Definiert BloomState mit Rückgabetyp string
         if(t.Crop==""||!SeedCrop(t.Crop))return "";  // ↳ Liefert "", falls t.Crop==""||!SeedCrop(t.Crop)
+        if(t.RemainingCrop>0)return "Teilernte · nur Frischware";  // ↳ Die restlichen Hülsen können keine Nachkommen mehr hervorbringen.
         if(History(t) is {Sire:>0} r)return $"Bestäubt mit Pollen von {StrainName(r.Sire)}";  // ↳ Liefert $"Bestäubt mit Pollen von {StrainName(r…, falls History(t) is {Sire:>0} r
         if(InBloom(t))return "Blüht heute";  // ↳ Liefert "Blüht heute", falls InBloom(t)
         if(t.Ready)return "Verblüht";  // ↳ Liefert "Verblüht", falls t.Ready

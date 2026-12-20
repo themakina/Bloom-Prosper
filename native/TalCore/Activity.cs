@@ -611,6 +611,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             S.Lots.Add(new(F.Next++,crop,quality,harvested,F.Day,F.Day+days-1){Source=j.Id,Line=strain?.Id??0});  // ↳ Ergänzt new(F.Next++,crop,quality… in S.Lots
             if(strain!=null)strain.Picked+=harvested;  // ↳ Ergänzt strain.Picked um harvested, falls strain!=null
             RecordHarvest(crop,quality,harvested,previousPicks==0);  // ↳ Ruft RecordHarvest auf
+            if(pollinated)result=Yes(result.Message+"  ·  Kreuzung mit der Frischernte verworfen");  // ↳ Bereits der erste erfolgreiche Gang schließt die Saatgewinnung aus, auch bei späterem Abbruch.
             if(b.RemainingCrop>0)return result;  // ↳ Liefert result, falls b.RemainingCrop>0
             if(parched>0&&S.Dry is {} dry)dry.Lost=Math.Min(DryLedger.Counter,dry.Lost+parched);  // ↳ Setzt dry.Lost auf den kleineren Wert aus (DryLedger.Counter,dry.Lost+parched), falls parched>0&&S.Dry is {} dry
             if(rotted>0&&S.Wet is {} wet)wet.Lost=Math.Min(DryLedger.Counter,wet.Lost+rotted);  // ↳ Setzt wet.Lost auf den kleineren Wert aus (DryLedger.Counter,wet.Lost+rotted), falls rotted>0&&S.Wet is {} wet
@@ -621,7 +622,6 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             string refund=claim!=null?SettleClaim(claim):"";  // ↳ Initialisiert refund mit je nach claim!=null entweder SettleClaim(claim… oder ""
             if(refund!="")result=Yes(result.Message+"  ·  "+refund);  // ↳ Setzt result auf Yes(result.Message+" · "+refund), falls refund!=""
             if(j.CutBack)return Yes(result.Message+$" · treibt in {b.Definition.Regrow} Wachstumsnächten nach");  // ↳ Ruft Yes auf, falls j.CutBack
-            if(pollinated)return Yes(result.Message+"  ·  Kreuzung mit der Frischernte verworfen");  // ↳ Ruft Yes auf, falls pollinated
         }  // ↳ Ende von Bedingung j.Tool=="harvest"
         return result;  // ↳ Liefert result
     }  // ↳ Ende von Complete

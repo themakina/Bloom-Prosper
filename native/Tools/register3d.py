@@ -565,6 +565,42 @@ LOG.update(Stuhlpunkttest="Terrassendetails-Linux")  # ↳ Ordnet die Probe dem 
 PROBE_TYPES.update(Stuhlpunkttest="Spiel")  # ↳ Prüft die direkte Platzwahl für den einzelnen Stuhl.
 EVIDENCE.update(Stuhlpunkttest="Klick auf gedrehte Terrasse, Millimeterposition, Zahlenfeld, unzulässiger Platz, Rücknahme, Übernahme und Pause")  # ↳ Beschreibt die belegte Teilfunktion.
 
+LOG.update(Saatmarktkern="SaatundErnte-Linux")  # ↳ Ordnet die Probe dem vollständigen Lauf SaatundErnte zu.
+PROBE_TYPES.update(Saatmarktkern="Kern")  # ↳ Prüft die freien Bestände, den Kurs und die Ortsvorräte.
+EVIDENCE.update(Saatmarktkern="Zwei Güten, erste Marktpreise vor und nach Verkauf, Kühlware und unverbindliche Anfrage vor und nach dem Laden")  # ↳ Beschreibt die belegte Teilfunktion.
+
+LOG.update(Saatmarktspiel="SaatundErnte-Linux")  # ↳ Ordnet die Probe dem vollständigen Lauf SaatundErnte zu.
+PROBE_TYPES.update(Saatmarktspiel="Spiel")  # ↳ Prüft die unverbindliche Absatzvorschau und den Rückweg.
+EVIDENCE.update(Saatmarktspiel="Sechs Erbsen, zwei offen, dann keine offen und nach Abbruch wieder zwei bei großer Schrift")  # ↳ Beschreibt die belegte Teilfunktion.
+
+LOG.update(Saatmengenspiel="SaatundErnte-Linux")  # ↳ Ordnet die Probe dem vollständigen Lauf SaatundErnte zu.
+PROBE_TYPES.update(Saatmengenspiel="Spiel")  # ↳ Prüft eine zu geringe Planmenge bei passender Frist und Güte.
+EVIDENCE.update(Saatmengenspiel="Ein Radieschen zur Anfrage über zwei, freie Ware, Marktverkauf und Vertragsbedarf bei 120 Prozent")  # ↳ Beschreibt die belegte Teilfunktion.
+
+LOG.update(Kreuzungsrestkern="SaatundErnte-Linux")  # ↳ Ordnet die Probe dem vollständigen Lauf SaatundErnte zu.
+PROBE_TYPES.update(Kreuzungsrestkern="Kern")  # ↳ Verfolgt den Abbruch vor und nach dem ersten Korb.
+EVIDENCE.update(Kreuzungsrestkern="Vier von zehn Erbsen, bestätigte Ernte, Abbruch, Laden, Tageshinweis und Morgenrunde")  # ↳ Beschreibt die belegte Teilfunktion.
+
+LOG.update(Kreuzungsrestspiel="SaatundErnte-Linux")  # ↳ Ordnet die Probe dem vollständigen Lauf SaatundErnte zu.
+PROBE_TYPES.update(Kreuzungsrestspiel="Spiel")  # ↳ Prüft die Bedienung am teilweise abgeernteten Beet.
+EVIDENCE.update(Kreuzungsrestspiel="Zwei Nächte warten, Laden und Ernten ohne irreführendes Saatangebot bei großer Schrift")  # ↳ Beschreibt die belegte Teilfunktion.
+
+LOG.update(Kuehlwechselschutz="SaatundErnte-Linux")  # ↳ Ordnet die Probe dem vollständigen Lauf SaatundErnte zu.
+PROBE_TYPES.update(Kuehlwechselschutz="Spiel")  # ↳ Prüft die Freigabe vom sichtbaren Standort bis zur Eingabe.
+EVIDENCE.update(Kuehlwechselschutz="Alte Kühlgrenze, Stufe, Vergleich und Dachkauf nach Schuppen-, Reiter- oder Hofwechsel gesperrt")  # ↳ Beschreibt die belegte Teilfunktion.
+
+LOG.update(Kuehlreiterfenster="SaatundErnte-Linux")  # ↳ Ordnet die Probe dem vollständigen Lauf SaatundErnte zu.
+PROBE_TYPES.update(Kuehlreiterfenster="Spiel")  # ↳ Prüft die getrennten Wege im Kühlraum.
+EVIDENCE.update(Kuehlreiterfenster="Zwei Schuppen, drei Reiter, Rückbauabbruch und Rückkehr ohne Buchung")  # ↳ Beschreibt die belegte Teilfunktion.
+
+LOG.update(Anfragerueckkehr="SaatundErnte-Linux")  # ↳ Ordnet die Probe dem vollständigen Lauf SaatundErnte zu.
+PROBE_TYPES.update(Anfragerueckkehr="Spiel")  # ↳ Prüft das Handelsangebot nach der Dorfansicht.
+EVIDENCE.update(Anfragerueckkehr="Preis, Ziel, Anfrage, Saatmenge, Tragkraft und erneute Sperre am Hofstand")  # ↳ Beschreibt die belegte Teilfunktion.
+
+LOG.update(Leererntefenster="SaatundErnte-Linux")  # ↳ Ordnet die Probe dem vollständigen Lauf SaatundErnte zu.
+PROBE_TYPES.update(Leererntefenster="Spiel")  # ↳ Hält die Kultur beim Wechsel zur Preiskurve fest.
+EVIDENCE.update(Leererntefenster="Erbsenbeet ohne freie Ware, Preise, Liefervertrag und ausdrückliche Wahl einer anderen Charge")  # ↳ Beschreibt die belegte Teilfunktion.
+
 LOG.update(Hauswertkern="Hauswert-Linux")  # ↳ Die beiden Änderungen an derselben Teilabholung werden im Lauf Hauswert geprüft.
 PROBE_TYPES.update(Hauswertkern="Kern")  # ↳ Die Probe lädt gezielt geänderte Belege im Spielkern.
 EVIDENCE.update(Hauswertkern="Teilabholung am Haus mit unabhängig veränderter Zahlung oder Stückzahl")  # ↳ Preis und Menge werden getrennt mit dem Vertrag verglichen.

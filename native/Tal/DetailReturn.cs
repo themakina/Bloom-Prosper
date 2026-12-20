@@ -33,6 +33,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende von FromMaterials
     void FromFreight(Action open){  // ↳ Definiert die Aktion FromFreight
         var farm=V;int page=routePage,site=fridge;  // ↳ Initialisiert farm mit V
+        var parent=detailReturn;int tab=ColdTab;  // ↳ Merkt bei der Kühltechnik auch den Rückweg zur Regenstation.
         var load=draft;var previous=originalLoad;  // ↳ Initialisiert load mit draft
         int mode=trialMode,limit=trialLimit;  // ↳ Legt mode, limit vom Typ int an
         string label=page==5?"Zum Komposter":page==9?"Zum Kühlvergleich":"Zur Kühltechnik";  // ↳ Initialisiert label mit je nach page==5 entweder "Zum Komposter" oder page==9?"Zum…
@@ -40,6 +41,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         detailReturn=(farm,label,()=>{  // ↳ Setzt detailReturn auf (farm,label,()=>{ if(V!=farm)return;…
             if(V!=farm)return;  // ↳ Beendet den Aufruf, falls V!=farm
             OpenFreight(page,site);draft=load;originalLoad=previous;  // ↳ Ruft OpenFreight auf
+            if(page is 1 or 9){SelectCold(tab);detailReturn=parent;}  // ↳ Stellt den Reiter und die frühere Rückkehr ohne alte Rückbaufrage wieder her.
             if(page==9){trialMode=mode;trialLimit=limit;trialKey=null;}  // ↳ Führt den Zweig aus, wenn page==9
         });  // ↳ Ende von anonyme Funktion
     }  // ↳ Ende von FromFreight

@@ -225,6 +225,36 @@ static class BreedingTests  // ↳ Definiert die Klasse BreedingTests
         return v;  // ↳ Nur die Testkopie verlässt die Vorbereitung.
     }  // ↳ Ende der reproduzierbaren Ausgangslage.
 
+    static void PartialCross(){  // ↳ Prüft den unwiderruflichen Wechsel von Zuchtsaat zu Frischware beim ersten echten Ertrag.
+        var v=Valley.Create(263);v.F.Money=200;Cell mother=new(0,0),father=new(-3,0);  // ↳ Neben der großen Mutterfläche bleibt Platz für den Spender.
+        Work(v,v.PrepareBeds([new(0,0),new(5,0),new(5,4),new(0,4)],PlotStyle.Polygon));  // ↳ Zwanzig Quadratmeter erfordern mehrere Erntegänge.
+        var line=Inject(v,"pea",Genome.Founder(v.S.Seed,"pea"),1);  // ↳ Der Pollenspender stammt aus einer eigenen Linie.
+        v.F.Seeds["pea"]+=Planting.For(Valley.Content.Goods["pea"]).On(Bed(v,mother).SquareMetres).Portions;  // ↳ Stellt die Handelssaat für die vollständige Fläche bereit.
+        var donor=Sow(v,father,"pea",line.Id);var dam=Sow(v,mother,"pea");  // ↳ Beide Eltern werden regulär ausgesät.
+        foreach(var t in v.F.Tiles){t.Age=t.Definition.Days-1;t.Soil.Moisture=100;}  // ↳ Bereitet wie beim Tageshinweis einen gemeinsamen Blühtag vor.
+        Work(v,v.Cross(mother,donor.Id));dam.Age=dam.Definition.Days;  // ↳ Nur die gekreuzte Mutter ist jetzt erntereif.
+        int total=v.Game.HarvestUnits(dam),first=v.Picking(dam),seeds=v.F.Seeds["pea"];  // ↳ Ermittelt die echte Teilmenge und den unveränderten Saatbestand.
+        Check(first>0&&first<total&&v.HarvestInfo(dam).Crossed,"Kreuzung vor dem ersten Korb");  // ↳ Ohne Restmenge wäre dies keine Teilernte.
+        Ok(v.Order("harvest",mother));v.Cancel();Done(v);v=Reload(v);  // ↳ Allein die Zustimmung und ein Abbruch unterwegs geben die Kreuzung nicht auf.
+        Check(v.Stock==0&&v.PollenOf(Bed(v,mother))?.Id==line.Id&&!v.Area("harvest",mother,mother).Ok,"Vor dem ersten Ertrag bleibt die Kreuzung geschützt");  // ↳ Automatische Ernte braucht weiterhin die bewusste Entscheidung.
+        Ok(v.Order("harvest",mother));  // ↳ Bewusste Einzelernte der Mutter.
+        for(int i=0;i<2000&&v.Busy&&v.InHand==0;i++)v.Advance(.05);  // ↳ Unterbricht nach dem ersten Pflücken vor dem nächsten Gang.
+        Check(v.InHand==first&&Bed(v,mother).RemainingCrop==total-first,"Erster Gang und tatsächliche Restmenge");  // ↳ Der Auftrag hat erstmals Ware erzeugt.
+        v=Reload(v);v.Cancel();Done(v);v=Reload(v);  // ↳ Die angefangene Lieferung kommt noch an, die Folgegänge entfallen.
+        var rest=Bed(v,mother);var block=v.CanSaveSeed(rest);  // ↳ Fragt den tatsächlichen Sperrgrund bei leerem Saatlager ab.
+        Check(v.Stock==first&&rest.PickedCrop==first&&rest.RemainingCrop==total-first&&v.F.Seeds["pea"]==seeds,"Nur der erste Korb im Haus");  // ↳ Der Abbruch darf weder Saat noch weitere Ware erzeugen.
+        No(block,"Teilernte","Nach dem Pflücken hilft kein Warten auf Saatreife");  // ↳ Vor der Korrektur empfiehlt der Hof zwei weitere Nächte.
+        Check(!v.HarvestInfo(rest).Crossed&&v.PollenOf(rest)==null&&v.BloomState(rest).Contains("Teilernte"),"Resthülsen ohne aktive Kreuzung");  // ↳ Auch ein gespeicherter Vaterverweis ist keine neue Saatfreigabe.
+        Check(v.NextStep() is {Tool:"harvest"} step&&step.Site==rest.Id&&v.S.Journal.Count(s=>s.Contains("Kreuzung mit der Frischernte verworfen"))==1,"Resternte im Tageshinweis und einmalige Aufgabe der Kreuzung");  // ↳ Das Mutterbeet wird nicht mehr zum Stehenlassen empfohlen.
+        Check(v.ConsultBed(rest.Id)?.FollowUp is {Tool:"harvest"} advice&&advice.Description.Contains(v.BloomState(rest)),"Pflanzenrat verweist auf die Resternte");  // ↳ Die Beratung darf keine zweite Saatentscheidung anbieten.
+        var later=Reload(v);Night(later);Night(later);later=Reload(later);  // ↳ Lässt die beiden sonst nötigen Nächte in einem zweiten Verlauf verstreichen.
+        Check(Bed(later,mother).Ripening==2&&later.F.Seeds["pea"]==seeds,"Zwei Nächte und unveränderte Saatmenge");  // ↳ Der gesonderte Grund muss auch bei ausgereiften Hülsen zutreffen.
+        No(later.Order("save_seed",mother),"Teilernte","Keine Saat oder falsche Meldung über ein volles Saatlager");  // ↳ Prüft auch den tatsächlichen Auftrag nach erneutem Laden.
+        var round=v.PlanMorning(new(CareWater.Aus,Harvest:CareHarvest.Alles),[rest.Id]);  // ↳ Die Morgenrunde darf ausschließlich den verbliebenen Ertrag einplanen.
+        Check(round.Harvest==total-first,"Restmenge in der Morgenrunde");Work(v,v.StartMorning(round));v=Reload(v);  // ↳ Die automatische Wiederaufnahme braucht keine zweite Aufgabe derselben Kreuzung.
+        Check(v.Stock==total&&v.F.Seeds["pea"]==seeds&&v.S.Journal.Count(s=>s.Contains("Kreuzung mit der Frischernte verworfen"))==1,"Genau eine vollständige Ernte ohne Saatgewinn und Doppelmeldung");  // ↳ Gleicht die beiden Ernteabschnitte gemeinsam ab.
+        Console.WriteLine($"OK KREUZUNGSREST · {first} von {total} Erbsen, Abbruch, Laden, Tageshinweis, Saatblockade und Morgenrunde");  // ↳ Meldet die gemessene erste Ladung und die Gesamtmenge.
+    }  // ↳ Ende der Teilernteprobe.
     static void HarvestHints(){  // ↳ Prüft die fachlich freien Mengen unabhängig von der Darstellung des Fensters.
         Cell mother=new(0,0),third=new(4,0);  // ↳ Die Ziele bleiben auch nach dem Laden dieselben.
         void Verify(Valley farm){  // ↳ Dieselben Abnahmen gelten vor und nach dem Laden sowie nach einem abgebrochenen Auftrag.
@@ -986,6 +1016,7 @@ static class BreedingTests  // ↳ Definiert die Klasse BreedingTests
         Heredity();  // ↳ Ruft Heredity auf
         SeedLots();  // ↳ Ruft SeedLots auf
         HarvestHints();  // ↳ Prüft die Ernteentscheidung vor dem vollständigen Stammbaumvergleich.
+        PartialCross();  // ↳ Grenzt die Wirkung des bloßen Auftrags vom ersten tatsächlich gepflückten Korb ab.
         var family=Crossing(263);  // ↳ Initialisiert family mit Crossing(263)
         Check(family.SequenceEqual(Crossing(263)),"Gleiche Welt, gleiche Kreuzung");  // ↳ Prüft „Gleiche Welt, gleiche Kreuzung“
         Console.WriteLine($"OK ZÜCHTUNG Kreuzung · Blühtag, Artgrenze, gleiche Linie, Handelssaat als Elter, verblühter Auftrag, verworfene Kreuzung, F1 und F2 mit Stammbaum, {family[2]} Linien, in gleicher Welt wiederholbar");  // ↳ Gibt $"OK ZÜCHTUNG Kreuzung · Blühtag… aus
