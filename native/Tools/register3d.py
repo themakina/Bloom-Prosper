@@ -784,6 +784,11 @@ LOG.update(Stallkern="Stallpflege-Linux", Stallspiel="Stallpflege-Linux")  # ↳
 PROBE_TYPES.update(Stallkern="Kern", Stallspiel="Spiel")  # ↳ Trennt die Stallrechnung im Kern von der Bedienung im Stallfenster.
 EVIDENCE.update(Stallkern="Futterautomat, Tanktränke, Einstreu je Feld, Brutnest und abgewiesene Manipulationen mit Laden", Stallspiel="Seite Ausstattung im Hühnerstall mit Klicks, Speichern und Laden")  # ↳ Nennt die belegten Teile der Stallpflege.
 
+# BP-034.03 und 034.04: Birne, Kirsche, eigene Fruchtformen und Obstgläser. Kern und Client stammen aus demselben Linux-Lauf.
+LOG.update(Fruchtformkern="Fruchtformen-Linux", Fruchtformspiel="Fruchtformen-Linux")  # ↳ Bindet Obstbaumkern, Obstgläser, Fruchtformen und Hofatlas an denselben Lauf.
+PROBE_TYPES.update(Fruchtformkern="Kern", Fruchtformspiel="Spiel")  # ↳ Trennt Ernte, Lager und Küche im Kern von Bild und Bedienung im Client.
+EVIDENCE.update(Fruchtformkern="Birne und Kirsche mit Kauf, Ernte, Lager, Pollen und Verkauf sowie fünf neue Gläser aus Baumobst", Fruchtformspiel="Fruchtformen aller Baumfrüchte am Baum, Birne und Kirsche im Hofatlas und Kirschkonfitüre ohne eigene Ernte bis zur Sorte")  # ↳ Nennt die belegten Teile, ohne Windows oder persönliche Abnahme abzuleiten.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

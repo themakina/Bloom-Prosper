@@ -22,7 +22,7 @@ Bei **58 Saatgutnamen** gelangst du auf diesem Weg zu **20 Grundkulturen**. Ents
 
 ## Die Obstwiese
 
-Vergleiche unter **Handel → Hofatlas → Sorten** Preis, Zeit bis zur ersten Ernte, Ernteabstand und Haltbarkeit. Mit **Pflanzort wählen** wechselst du zur Planung auf dem Hof. Du hast die Wahl zwischen vier Apfelsorten und je einer Sorte für Quitte, Zwetschge, Aprikose, Pfirsich und Granatapfel.
+Vergleiche unter **Handel → Hofatlas → Sorten** Preis, Zeit bis zur ersten Ernte, Ernteabstand und Haltbarkeit. Mit **Pflanzort wählen** wechselst du zur Planung auf dem Hof. Du hast die Wahl zwischen vier Apfelsorten und je einer Sorte für Quitte, Zwetschge, Aprikose, Pfirsich und Granatapfel. In Entwicklung auf main kommen je zwei Sorten Birne (*Pyrus communis*) und Süßkirsche (*Prunus avium*) hinzu.
 
 **Beispiel Discovery.** Der Jungbaum kostet beim direkten Pflanzen 19,95 €. Er trägt im Sommer frühestens nach sieben Wachstumstagen. Bis zur nächsten Ernte braucht er mindestens fünf weitere Wachstumstage. Halte den Baum feucht. Außerhalb des Winters zählt ein Tag mit Wasser als Wachstumstag.
 

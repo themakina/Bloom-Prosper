@@ -604,6 +604,8 @@ So kommst du gut durch Guss und Hagel:
 
 **Zwetschgen und Quitten einkochen** · Unter **Obsternte** stehen auch Pflaumenmus und Quittengelee. Ein Ansatz braucht drei Zwetschgen oder drei Quitten, zwei Liter Wasser und ein Glas, nach zwei Nächten holst du es ab. Stammen die Früchte von der Hauszwetschge oder der Konstantinopeler Apfelquitte, steigt die Güte um eine Stufe. Zwetschgen halten frisch nur wenige Tage, als Mus 30 Tage. Äpfel ersetzen die Frucht nicht.
 
+> **In Entwicklung auf main · Birnen, Kirschen und weitere Gläser** · Unter **Handel → Hofatlas → Sorten** findest du auch die Birnen Williams Christ und Conference und die Süßkirschen Hedelfinger Riesenkirsche und Lapins. Williams Christ und Hedelfinger tragen mit einem zweiten Baum derselben Frucht in vier bis acht Metern deutlich mehr, Conference und Lapins kommen fast allein aus. Jede Baumfrucht hängt mit eigener Form am Baum, Kirschen paarweise am Stiel. Unter **Obsternte** kommen Birnenkompott, Kirschkonfitüre, Aprikosenkonfitüre, Pfirsichkompott und Granatapfelgelee hinzu. Hast du die Frucht noch nicht, führt **Obstsorte ansehen** im Rezept zur passenden Sorte im Hofatlas. Kirschen halten frisch nur wenige Tage, als Konfitüre 40 Tage.
+
 **Einkochküche** · Wähle bei einem Rezept „Prüfen“ oder den Hinweis an einer gesperrten Güte. Vergleiche die freien Portionen am Haus, belegte Plätze, Wartezeit, Gebinde und Geld. „Passende Charge ansehen“ wählt die Ware mit passender Güte aus. Bei fehlender Ernte kannst du den Anbau nachschlagen oder den Dorfsee besuchen. „Ansetzen“ beauftragt die Arbeit. Die Kosten fallen erst am Herd an.
 
 **Kompost** · Öffne am Haus „Komposter am Haus“. Fehlen Geld, Reste oder Wasser, führt die Schaltfläche daneben zur passenden Übersicht.

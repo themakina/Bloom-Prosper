@@ -989,3 +989,7 @@ einstreu|TalCore/CoopGear.cs|TalTests/CoopGearTests.cs|Stallkern|OK Einstreu ·|
 brutnest|TalCore/CoopGear.cs|TalTests/CoopGearTests.cs|Stallkern|OK Brutnest ·|Nest
 stallausstattung|TalCore/CoopGear.cs|TalTests/CoopGearTests.cs|Stallkern|OK Stallausstattung ·|Tampered
 stallpflege|Tal/CoopGearWindow.cs|Tal/CoopGearChecks.cs|Stallspiel|OK STALLPFLEGE ·|CoopGearChecks
+obstbaum34|TalCore/Orchard.cs|TalTests/ContentTests.cs|Fruchtformkern|OK Obstbäume ·|Run
+obstglas34|TalCore/Packaging.cs|TalTests/ContentTests.cs|Fruchtformkern|OK Baumobst in der Hofküche ·|Run
+fruchtform34|Tal/FruitForms.cs|Tal/FruitFormChecks.cs|Fruchtformspiel|OK FRUCHTFORMEN ·|FruitFormChecks
+birnekirsche34|Tal/RecipeWindow.cs|Tal/FruitFormChecks.cs|Fruchtformspiel|OK BIRNE UND KIRSCHE ·|FruitFormChecks
