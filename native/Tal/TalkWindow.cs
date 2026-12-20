@@ -31,6 +31,45 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         T(comparison,653,y+47,728,16,Fade);  // ↳ Der Vergleich verändert die Summe der Preiszeilen nicht.
     }  // ↳ Ende der Gesprächsrechnung.
     internal IReadOnlyList<(int Actor,OptionNote Bid)>? OtherOffers {get;private set;}  // ↳ Nur das geöffnete Vergleichsfenster hält die zusätzlichen Erstgebote.
+    (int Actor,OptionNote Bid)? challenger;  // ↳ Nur das ausdrücklich ausgewählte Erstgebot.
+    string sharedPrice="",pairFailure="";  // ↳ Weder alte Preisentwürfe noch fremde Gebote vorausfüllen.
+    internal ComparedBids? BidPair {get;private set;}  // ↳ Unverbindliche Beträge der aktuellen Ansicht.
+    void LeavePair(){  // ↳ Abbruch, Hofwechsel und regulärer Abschluss.
+        if(talk!=null&&BidPair!=null)V.Brain.CancelComparison(talk,BidPair);  // ↳ Nur den eigenen laufenden Vergleich lösen.
+        challenger=null;BidPair=null;sharedPrice=pairFailure="";  // ↳ Keine Eingabe in das nächste Gespräch mitnehmen.
+    }  // ↳ Die Ausgangsfrage bleibt unangetastet.
+    void CompareCounters(BloomTicket ticket,(int Actor,OptionNote Bid) rival){  // ↳ Gemeinsamen Preiswunsch eingeben und je Haushalt nachrechnen.
+        T("Mitbieten lassen",647,215,423,24,Ink,false,true);  // ↳ Eigenständige Ansicht im Gespräch.
+        LinkButton(1084,192,290,46,"Vergleich schließen",LeavePair);  // ↳ Ohne Absage zu den Erstgeboten zurück.
+        Hint($"Du fragst {S.People[ticket.Ask.Actor].Name} und {S.People[rival.Actor].Name} nach demselben Stückpreis. Jeder rechnet mit eigenem Etat und Verlauf.",647,264,733,Fade,17,24);  // ↳ Keine Weitergabe der Gebote.
+        if(BidPair is not {} pair){  // ↳ Vor der Anfrage nur die bisher sichtbaren Beträge zeigen.
+            T("Dein Wunschpreis je Stück in Euro",647,374,710,19,Ink,false,true);  // ↳ Klare Einheit.
+            SearchField("pair.price",647,405,274,sharedPrice,x=>{sharedPrice=x;pairFailure="";},"z. B. 3,50");  // ↳ Gesondertes Eingabefeld.
+            bool valid=Euro.TryUnit(sharedPrice,out var amount);  // ↳ Dieselben Centgrenzen wie im Einzelgespräch.
+            Button(944,401,421,48,"Beide fragen",()=>{  // ↳ Noch keine Bindung oder Modellanfrage.
+                if(talk!=ticket||challenger!=rival||BidPair!=null||!Euro.TryUnit(sharedPrice,out var now)||now!=amount)return;  // ↳ Keine veraltete Eingabe auswerten.
+                BidPair=V.Brain.CompareCounters(ticket,rival.Actor,rival.Bid,amount);  // ↳ Das neue Gebot beider Personen gemeinsam prüfen.
+                if(BidPair==null)pairFailure="Kein gemeinsames Angebot. Prüfe die Hofgrenzen oder frage die Haushalte neu.";  // ↳ Kein unzulässiges Gebot weitergeben.
+            },blocked:valid?null:"Positiven Stückpreis mit höchstens zwei Nachkommastellen eingeben.");  // ↳ Keine Rundung.
+            Hint($"Bisher je Stück   ·   {S.People[ticket.Ask.Actor].Name} {Euro.Show(ticket.Pick!.Unit)}   ·   {S.People[rival.Actor].Name} {Euro.Show(rival.Bid.Unit)}",647,523,735,Ink,18,25);  // ↳ Jeweils der eigene Ausgangspreis.
+        }else{  // ↳ Nur unveränderte Ergebnisse zur Wahl stellen.
+            T($"Gemeinsamer Wunsch   ·   {Euro.Show(pair.Current.Request.Ask)} je Stück",647,355,730,19,Ink,false,true);  // ↳ Aktive Anfrage kenntlich machen.
+            void Row(HouseholdStep step,int y){  // ↳ Dieselbe Warenmenge und Güte aus dem linken Bereich.
+                int actor=step.Request.Actor;var price=step.Price;  // ↳ Nur das eigene Gebot dieser Person.
+                T(S.People[actor].Name,647,y,255,19,Ink,false,true);  // ↳ Haushalt.
+                T(Euro.Show(price.Total),905,y,188,20,Green,false,true,true);  // ↳ Vergleichbarer Gesamtbetrag.
+                T($"„Ich biete {Euro.Show(price.Unit)} je Stück.“",647,y+32,450,17,Ink);  // ↳ Direkte Antwort dieses Haushalts aus dem geprüften Angebot.
+                T($"Vorher je {Euro.Show(step.Request.Previous)} · {price.Metres:0.#} m · ca. {Math.Ceiling(price.Minutes)} Min.",647,y+61,448,16,Fade);  // ↳ Eigenes Vorangebot und tatsächliche Lieferstrecke.
+                Button(1110,y-4,274,54,"Gespräch wählen",()=>{  // ↳ Auswahl allein reserviert keine Ware.
+                    if(ticket!=talk||BidPair!=pair)return;  // ↳ Nur aus der sichtbaren Gegenüberstellung.
+                    if(V.Brain.ChooseCompared(ticket,pair,actor) is {} next){StartRound(next,true);return;}  // ↳ Exaktes Gebot ohne erneute Modellwahl.
+                    pairFailure="Der Vergleich ist abgelaufen. Bitte erneut aus den Geboten wählen.";  // ↳ Keine stille Neuberechnung.
+                },control:"Gespräch wählen "+actor,blocked:pairFailure==""?null:pairFailure);  // ↳ Kennung bleibt je Haushalt eindeutig.
+            }  // ↳ Vergleich ohne automatische Auswahl.
+            Row(pair.Current,417);Row(pair.Rival,545);  // ↳ Ausreichend Abstand auch bei größerer Schrift.
+        }  // ↳ Der Wunschpreis ist nach der Frage fest.
+        Hint(pairFailure!=""?pairFailure:"Klassische Gebote ohne Modell. Erst die gesonderte Zusage im gewählten Gespräch reserviert die Ware.",647,689,725,pairFailure==""?Fade:Rust,17,24);  // ↳ Klare Grenze zur Lieferung.
+    }  // ↳ Keine unbeabsichtigte Zusage.
     void CompareOffers(BloomTicket ticket,IReadOnlyList<(int Actor,OptionNote Bid)> offers){  // ↳ Den laufenden Preis mit echten Erstrunden weiterer Haushalte vergleichen.
         T("Andere Haushalte",647,215,460,24,Ink,false,true);  // ↳ Die linke Spalte bleibt beim ursprünglichen Haushalt.
         LinkButton(1120,192,245,46,"Zum Gespräch",()=>OtherOffers=null);  // ↳ Die ursprüngliche Runde und ihren Preisentwurf behalten.
@@ -42,11 +81,14 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             T(S.People[actor].Name,647,y,271,19,Ink,false,true);  // ↳ Dieselbe Person wie im Kundenbuch.
             T(Euro.Show(bid.Total),923,y,197,20,Green,false,true,true);  // ↳ Gesamtbetrag vor dem Wechsel zeigen.
             T($"{Euro.Show(bid.Unit)} je Stück   ·   {bid.Metres:0.#} m   ·   ca. {Math.Ceiling(bid.Minutes)} Min.",647,y+34,481,16,Fade);  // ↳ Tatsächliche Strecke und Zeit des möglichen Verkaufs.
-            Button(1144,y-17,245,56,"Gespräch wechseln",()=>{  // ↳ Keine Zusage durch den Preisvergleich.
+            Button(1144,y-24,245,43,"Gespräch wechseln",()=>{  // ↳ Platz für den gemeinsamen Preiswunsch lassen.
                 if(talk!=ticket||OtherOffers!=offers)return;  // ↳ Keine Aktion aus einer verlassenen Ansicht.
                 if(V.Brain.SwitchBuyer(ticket,actor,bid) is {} next){StartRound(next);return;}  // ↳ Neu prüfen und mit dem gewählten Haushalt beginnen.
                 OtherOffers=null;staleOffer=true;reply="Gebot abgelaufen. Bitte erneut anfragen.";  // ↳ Bei Änderungen weder Ersatzpreis noch Auftrag einsetzen.
             },control:"Haushalt wechseln "+actor,advice:"Neue erste Runde ohne Zusage oder Absage. Dein ungesendeter Entwurf entfällt.");  // ↳ Die Konsequenz vor der Auswahl erklären.
+            if(ticket.Ask.Round<2)LinkButton(1144,y+22,245,40,"Mitbieten lassen",()=>{  // ↳ Nur vor der letzten Verhandlungsrunde.
+                if(talk==ticket&&OtherOffers==offers&&challenger==null)challenger=(actor,bid);  // ↳ Keine Vorauswahl im nächsten Gespräch.
+            },control:"Mitbieten "+actor,advice:"Denselben Wunschpreis für beide Haushalte nennen und die Antworten unverbindlich vergleichen.");  // ↳ Keine Zusage aus der Übersicht.
             y+=97;  // ↳ Die nächste Zeile bleibt auch bei vergrößerter Schrift getrennt.
         }  // ↳ Ende der tatsächlichen Angebote.
         Hint("Ein Wechsel beendet dieses Gespräch ohne Absage oder Verkauf. Ein noch nicht gesendeter Entwurf entfällt.",647,706,733,Fade,17,24);  // ↳ Ausdrückliche Zusage bleibt im regulären Gespräch.
@@ -59,12 +101,14 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         stopModel?.Cancel();stopModel?.Dispose();stopModel=null;suggestion=null;  // ↳ Setzt CancelTurn fort
         reply="Klassische Auswertung";  // ↳ Setzt reply auf "Klassische Auswertung"
     }  // ↳ Ende von CancelTurn
-    void StartRound(BloomTicket t){  // ↳ Definiert die Aktion StartRound
+    void StartRound(BloomTicket t,bool compared=false){  // ↳ Vergleichsergebnis bereits geprüft übernehmen.
+        LeavePair();  // ↳ Veraltete Vergleiche auch beim Wechsel der Person entfernen.
         OtherOffers=null;  // ↳ Kein Vergleich aus einer früheren Runde oder einem anderen Hof.
         talkRows=[];  // ↳ Verwirft die Preiszeilen der vorherigen Runde.
         CancelTurn();talk=t;staleOffer=false;tone=recommendation="";  // ↳ Ruft CancelTurn auf
         suggestedPrice=null;  // ↳ Ein neuer Haushalt bekommt keine Empfehlung aus der vorherigen Runde.
         proposal=t.Ask.Ask>0?t.Ask.Ask.ToString("0.00",System.Globalization.CultureInfo.GetCultureInfo("de-DE")):"";  // ↳ Setzt proposal auf je nach t.Ask.Ask>0 entweder t.Ask.Ask… oder ""
+        if(compared){reply="Klassisches Gebot aus dem Vergleich";PriceSuggestion(t,null);return;}  // ↳ Den gewählten Betrag nicht durch eine neue Modellantwort ersetzen.
         if(!t.Available||V.Policy("market").Mode<Assistance.Analysis)return;  // ↳ Beendet den Aufruf, falls !t.Available||V.Policy("market")…
         stopModel=new();  // ↳ Setzt stopModel auf eine neue Instanz mit ()
         suggestion=AskForWindow(t,stopModel.Token);  // ↳ Prüft die Gebotsrunde am selben Dienst und mit derselben Lastgrenze wie die Planung
@@ -91,6 +135,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         QueueRedraw();  // ↳ Ruft QueueRedraw auf
     }  // ↳ Ende von PollTalk
     void CloseMind(){  // ↳ Schließt die offene Beratung.
+        LeavePair();  // ↳ Abbruch und Laden ohne Fortsetzung einer alten Auswahl.
         OtherOffers=null;  // ↳ Kein Vergleich aus einer früheren Runde oder einem anderen Hof.
         talkRows=[];  // ↳ Entfernt die Preisansicht auch bei einem Wechsel des Hofs.
         StopBenchmark();  // ↳ Schließt auch die laufende Geräteprüfung.
@@ -122,6 +167,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             return;  // ↳ Beendet den Aufruf
         }  // ↳ Ende von Bedingung !ticket.Available||ticket.Pick…
         if(talkRows.Count>0){ShowTalkPrice(bid,a.Count);return;}  // ↳ Während der Erklärung bleiben Eingabe und Versand ausgeblendet.
+        if(challenger is {} other){CompareCounters(ticket,other);return;}  // ↳ Die alte Gesprächssteuerung bis zur Wahl ausblenden.
         if(OtherOffers is {} offers){CompareOffers(ticket,offers);return;}  // ↳ Preisvergleich statt Eingabe und Verkaufsbestätigung.
         if(suggestion==null&&!staleOffer)Button(184,716,383,48,"Andere Gebote",()=>{  // ↳ Die zusätzlichen Wege ausschließlich auf Wunsch berechnen.
             if(ticket!=talk||suggestion!=null)return;  // ↳ Eine noch laufende Beratung nicht unterbrechen.

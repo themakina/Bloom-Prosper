@@ -30,6 +30,24 @@ internal static class ReasoningTests  // ↳ Definiert die Klasse ReasoningTests
         }  // ↳ Ende von Complete
     }  // ↳ Ende von Echo
     static readonly MachineLoad Free=new(.11,4096,512,.1);  // ↳ Initialisiert Free mit eine neue Instanz mit (.11,4096,512,.1)
+    public static async Task BidRoute(ModelEndpoint device,MindService? service=null){  // ↳ Genau ein Hofstand mit und ohne freigegebenes Modell.
+        var(v,ask)=Context();  // ↳ Neuer Hof ohne fremde Gespräche und ohne persönliche Eingaben.
+        Require(v.ConfigureMind("market",new(Assistance.Decision,Tier:ModelTier.Detailed)).Ok,"Markt freigegeben");  // ↳ Beide Wege unterscheiden sich nur im Gerät.
+        var start=v.Brain.Prepare(ask)!;var before=ValleyStore.Encode(v);  // ↳ Der Verkäufer hat noch keine Lieferung zugesagt.
+        var answer=await v.Brain.AskLocal(start,device,Free,service:service);  // ↳ Die erste Preiswahl allein darf beim freigegebenen Dienst anfragen.
+        Require(answer.Kind==(device.Enabled?ReplyKind.Local:ReplyKind.Inactive)&&v.Brain.ApplyAnswer(start,answer).Ok,"Geprüftes Erstgebot "+answer.Kind);  // ↳ Weder Cache noch stiller Rückfall bei echter Probe.
+        var (other,opening)=v.Brain.OtherBids(start)!.First();  // ↳ Eigenständiges erreichbares Erstgebot des Mitbewerbers.
+        var bids=v.Brain.CompareCounters(start,other,opening,199m)!;  // ↳ Gleiches Angebot klassisch an beide Haushalte.
+        Require(bids.Current.Request.Previous==start.Pick!.Unit&&bids.Rival.Request.Previous==opening.Unit,"Getrennte Verhandlungspreise");  // ↳ Die Antworten erhalten nur das jeweils eigene Vorwissen.
+        var chosen=v.Brain.ChooseCompared(start,bids,ask.Actor)!;  // ↳ Den ersten Haushalt diesmal weiterführen.
+        Require(before.SequenceEqual(ValleyStore.Encode(v))&&chosen.Pick==bids.Current.Price,"Keine Bindung durch die Preiswahl");  // ↳ Bis zur Zusage unverbindlich.
+        decimal cash=v.F.Money,paid=chosen.Pick!.Total;  // ↳ Tatsächlich bestätigter Gesamtbetrag.
+        Require(v.Brain.Commit(chosen,chosen.Selected).Ok&&v.F.Money==cash,"Zusage ohne vorzeitigen Erlös");  // ↳ Nur diese eine Lieferung.
+        v=ValleyStore.Decode(ValleyStore.Encode(v));  // ↳ Die echte Fahrt auf einem geladenen Hof beenden.
+        for(int i=0;i<6000&&v.Busy;i++)v.Advance(.1);  // ↳ Reguläre Übergabe.
+        Require(!v.Busy&&v.F.Money==cash+paid&&v.Experience(other)==null&&v.Experience(ask.Actor)?.Paid==paid&&  // ↳ Keine Zahlung oder Erinnerung beim zweiten Käufer.
+            v.S.Journal.Any(x=>x.Contains(v.S.People[ask.Actor].Name)&&x.Contains(Bloom.Euro.Show(paid,true))),"Betrag, Gedächtnis und Übergabemeldung");  // ↳ Keine Ausgabe des Namens.
+    }  // ↳ Dieselbe Szene für die getrennte echte Modellprobe.
     public static async Task External(string model,int port){  // ↳ Definiert External mit Rückgabetyp Task
         var (v,a)=Context();v.ConfigureMind("market",new(Assistance.Decision,Tier:ModelTier.Detailed));  // ↳ Setzt var (v,a) auf Context()
         var ep=new ModelEndpoint(true,port,model,Seconds:60);  // ↳ Initialisiert ep mit ein neues Objekt vom Typ ModelEndpoint
@@ -161,6 +179,10 @@ internal static class ReasoningTests  // ↳ Definiert die Klasse ReasoningTests
         await ServiceTiming();  // ↳ Prüft die belegte Übergangszeit auch nach dem Abbruch einer laufenden Anfrage
         await WithdrawSale();  // ↳ Prüft Widerruf bei einer gleichzeitig bestätigten Marktlieferung.
         await BuyerLimits();  // ↳ Verhandlungsrechte über einzelne Käufer und erlaubte Preise prüfen.
+        var bidders=new Echo();var bidsService=new MindService(bidders);  // ↳ Nur ein lokaler Prüfdienst für diese beiden Abläufe.
+        await BidRoute(new(false),bidsService);Require(bidders.Runs==0,"Ohne Modell kein Aufruf");  // ↳ Aktiver Markt bei deaktiviertem Gerät.
+        await BidRoute(new(true),bidsService);Require(bidders.Runs==1,"Nur ein Modellaufruf im Erstgespräch");  // ↳ Keine zusätzliche Anfrage beim Mitbieten.
+        Console.WriteLine("OK BIETWEGE · klassisch und mit Prüfdienst, Guthaben, Gedächtnis und Übergabemeldung nach Laden");  // ↳ Keine echte Modellleistung behaupten.
         await PendingCancellation();  // ↳ Prüft die Freigabe bei Abbruch vor dem übrigen Modelllauf
         var (v,a)=Context();  // ↳ Setzt var (v,a) auf Context()
         var client=new Echo();  // ↳ Initialisiert client mit ein neues Objekt vom Typ Echo

@@ -114,6 +114,8 @@ public sealed class NeighbourBid : IBloomAdapter  // ↳ Definiert die Klasse Ne
         return result;  // ↳ Liefert result
     }  // ↳ Ende von Execute
 }  // ↳ Ende von NeighbourBid
+public sealed record HouseholdStep(Intention Request,OptionNote Price);  // ↳ Voriges Stückgebot und Folgerunde genau eines Haushalts.
+public sealed record ComparedBids(HouseholdStep Current,HouseholdStep Rival,OptionNote Opening);  // ↳ Nur Lesedaten ohne ausführbaren Auftrag.
 public sealed partial class BloomHub  // ↳ Definiert die Klasse BloomHub
 {  // ↳ Beginn von BloomHub
     public string? MarketBlock(BloomTicket ticket,OptionNote offer){  // ↳ Die angezeigte Grenze wird beim Buchen anhand desselben Angebots erneut geprüft.
@@ -147,7 +149,35 @@ public sealed partial class BloomHub  // ↳ Definiert die Klasse BloomHub
         }  // ↳ Nur erreichbare Alternativen aufnehmen.
         return bids.OrderByDescending(b=>b.Bid.Total).ThenBy(b=>b.Bid.Minutes).ToArray();  // ↳ Bei gleichem Erlös zuerst die kürzere Lieferung zeigen.
     }  // ↳ Eine leere Liste unterscheidet sich von einem ungültigen Ausgangsgebot.
+    ComparedBids? ReadCounters(BloomTicket ticket,int actor,OptionNote seen,decimal unit){  // ↳ Ein gemeinsamer Preiswunsch, zwei getrennte Haushaltsrechnungen.
+        if(ticket.Ask.Round>=2||unit<=0||!Euro.Valid(unit)||OtherBids(ticket)?.Contains((actor,seen))!=true||  // ↳ Das Erstgebot muss weiterhin gültig und freigegeben sein.
+           catalog.Find(NeighbourBid.Key) is not NeighbourBid adapter)return null;  // ↳ Nur die geprüfte Marktentscheidung zulassen.
+        HouseholdStep? Next(Intention previous,OptionNote own){  // ↳ Vom anderen Haushalt weder Wissen noch Gebot übernehmen.
+            var request=previous with{Round=previous.Round+1,Previous=own.Unit,Ask=unit};  // ↳ Dieselbe Ware und Menge, eigenes vorheriges Gebot.
+            var view=adapter.Read(world,request);  // ↳ Verbrauch, Vorlieben, Geld und Vertrauen für diese Person prüfen.
+            if(view.Block!=""||view.Options.FirstOrDefault(o=>o.Id==view.Native) is not {} price)return null;  // ↳ Nur reale klassische Gebote.
+            return MarketBlock(request,view,price)==null&&adapter.Check(world,request,price).Ok?new(request,price):null;  // ↳ Nur lieferbare Beträge innerhalb der Hofgrenzen.
+        }  // ↳ Erst beide Rechnungen prüfen, dann den Vergleich anzeigen.
+        if(Next(ticket.Ask,ticket.Pick!) is not {} current||Next(FirstOffer(ticket.Ask,actor),seen) is not {} rival)return null;  // ↳ Keine Teilzusage.
+        return new(current,rival,seen);  // ↳ Noch keine Ware gebunden und kein Gedächtniseintrag.
+    }  // ↳ Beide Haushalte bleiben unabhängig.
+    public ComparedBids? CompareCounters(BloomTicket ticket,int actor,OptionNote seen,decimal unit){  // ↳ Genau ein offener Vergleich pro Gespräch.
+        if(ticket.Comparison!=null)return null;  // ↳ Kein Überschreiben aus einem zweiten Fenster.
+        return ticket.Comparison=ReadCounters(ticket,actor,seen,unit);  // ↳ Nur vorübergehend am laufenden Gespräch halten.
+    }  // ↳ Kein Spielstandsfeld erforderlich.
+    public void CancelComparison(BloomTicket ticket,ComparedBids bids){  // ↳ Zum ursprünglichen Gespräch zurückkehren.
+        if(ticket.Owner==this&&ReferenceEquals(ticket.Comparison,bids))ticket.Comparison=null;  // ↳ Ein alter Rückweg darf keinen neuen Vergleich schließen.
+    }  // ↳ Weder Absage noch Reservierung.
+    public BloomTicket? ChooseCompared(BloomTicket ticket,ComparedBids bids,int actor){  // ↳ Einen Gesprächspartner ausdrücklich weiterführen.
+        if(!ReferenceEquals(ticket.Comparison,bids)||ReadCounters(ticket,bids.Rival.Request.Actor,bids.Opening,bids.Current.Request.Ask)!=bids)return null;  // ↳ Beide Beträge und Lieferwege erneut prüfen.
+        var chosen=actor==bids.Current.Request.Actor?bids.Current:bids.Rival;  // ↳ Nur eine Folgerunde vorbereiten.
+        if(actor!=chosen.Request.Actor||Prepare(chosen.Request) is not {} next||next.Pick!=chosen.Price)return null;  // ↳ Nur ein unverändertes Gebot.
+        next.PriorUnit=chosen.Request.Previous;next.MarketAnswered=true;  // ↳ Eigenen Erlösvergleich erhalten und spätere Modellwahl sperren.
+        ticket.Consumed=true;valid.Remove(ticket.Code);ticket.Comparison=null;  // ↳ Alte Gebote können keine zweite Zusage erzeugen.
+        return next;  // ↳ Nur die normale ausdrückliche Zusage bindet die Ware.
+    }  // ↳ Kein Auftrag aus der Wahl des Haushalts.
     public BloomTicket? SwitchBuyer(BloomTicket current,int actor,OptionNote seen){  // ↳ Erst nach einem bewussten Wechsel die neue Runde eröffnen.
+        if(current.Comparison!=null)return null;  // ↳ Das Vergleichsfenster hält das Ausgangsgespräch offen.
         if(current.Spec.Id!=NeighbourBid.Key||actor==current.Ask.Actor||actor is <2 or >5||!Validate(current,current.Selected,false).Ok)return null;  // ↳ Kein fremder oder bereits geschlossener Vorgang.
         var next=Prepare(FirstOffer(current.Ask,actor));  // ↳ Die aktuellen Werte des gewählten Haushalts erneut berechnen.
         if(next?.Pick is not {} offer||seen!=offer||MarketBlock(next,offer)!=null||!Validate(next,next.Selected,false).Ok)return null;  // ↳ Geänderte Beträge oder Wege nicht still übernehmen.
@@ -164,6 +194,7 @@ public sealed partial class BloomHub  // ↳ Definiert die Klasse BloomHub
         return adapter.Parts(world,ticket.Ask,ticket.Selected);  // ↳ Die ursprüngliche Preisrechnung liefert Stückanteile und gegebenenfalls die weitere Menge.
     }  // ↳ Ende der Gebotsprüfung für die Ansicht.
     public BloomTicket? Counter(BloomTicket previous,decimal unit){  // ↳ Definiert Counter mit Rückgabetyp BloomTicket?
+        if(previous.Comparison!=null)return null;  // ↳ Das Vergleichsfenster hält das Ausgangsgespräch offen.
         if(previous.Spec.Id!=NeighbourBid.Key||previous.Ask.Round>=2||unit<=0||!Euro.Valid(unit)||  // ↳ Liefert null, falls previous.Spec.Id!=NeighbourBid…
            !Validate(previous,previous.Selected,false).Ok)return null;  // ↳ Ergänzt die Bedingung previous.Spec.Id!=NeighbourBid…
         var ask=previous.Ask with{Round=previous.Ask.Round+1,Previous=previous.Pick!.Unit,Ask=unit};  // ↳ Initialisiert ask mit eine Kopie von previous.Ask mit angepassten Werten
@@ -174,6 +205,7 @@ public sealed partial class BloomHub  // ↳ Definiert die Klasse BloomHub
         return next;  // ↳ Liefert next
     }  // ↳ Ende von Counter
     public Result Decline(BloomTicket ticket){  // ↳ Definiert Decline mit Rückgabetyp Result
+        if(ticket.Comparison!=null)return Result.No("Zuerst den Vergleich schließen.");  // ↳ Das Vergleichsfenster hält das Ausgangsgespräch offen.
         if(ticket.Spec.Id!=NeighbourBid.Key||!world.Policy("market").CanOrder)return Result.No("Nur Auskunft.");  // ↳ Liefert Result.No("Nur Auskunft."), falls ticket.Spec.Id!=NeighbourBid.Key||!world…
         var check=Validate(ticket,ticket.Selected,false);  // ↳ Initialisiert check mit Validate(ticket,ticket.Selected,false)
         if(!check.Ok)return check;  // ↳ Liefert check, falls !check.Ok
