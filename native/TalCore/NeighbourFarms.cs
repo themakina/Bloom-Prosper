@@ -32,7 +32,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 {  // ↳ Beginn von Valley
     static readonly (string Name,string[] Crops)[] Estates=[  // ↳ Initialisiert Estates mit [ ("Hof Lindenau",["carrot","beet"…
         ("Hof Lindenau",["carrot","beet","radish","kohlrabi","kale","pumpkin","potato","onion","celery","broccoli"]),  // ↳ Ergänzt das Feld Estates
-        ("Gärtnerei Sonnenhang",["tomato","zucchini","bean","pea","basil","chive","sunflower","lavender","cucumber","watermelon","parsley","mint"]),  // ↳ Ergänzt das Feld Estates
+        ("Gärtnerei Sonnenhang",["tomato","zucchini","bean","pea","basil","chive","sunflower","lavender","cucumber","watermelon","parsley","mint","paprika","chili"]),  // ↳ Ergänzt das Feld Estates
         ("Bachwiesenhof",["lettuce","spinach","chard","berry","lambslettuce","fennel","garlic","broadbean"])];  // ↳ Ergänzt das Feld Estates
     public static string EstateName(int id)=>Estates[id].Name;  // ↳ EstateName liefert Estates[id].Name
     public IReadOnlyList<NeighbourFarm> Neighbours=>S.Intelligence?.Farms??(IReadOnlyList<NeighbourFarm>)Array.Empty<NeighbourFarm>();  // ↳ Neighbours liefert S.Intelligence?… oder ersatzweise (IReadOnlyList<Neigh…

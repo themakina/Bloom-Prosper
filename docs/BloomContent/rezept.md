@@ -271,3 +271,25 @@ rezept.mintsyrup · Grundrezept · Katalogisiert · Datenstruktur vollständig �
 **Siehe auch** [Einkochküche](bau.md#bau.kitchen) · [Pfefferminze](ware.md#ware.mint) · [Minzsirup](ware.md#ware.mintsyrup)
 
 **Belege** [spiel](Quellen.md#spiel) · JarIcon · mintsyrup
+
+<a id="rezept.paprikaspice"></a>
+## Paprikagewürz
+
+rezept.paprikaspice · Grundrezept · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+2 × Paprika + 2 l Wasser. 2 Nächte. 2,40 €.
+
+**Siehe auch** [Einkochküche](bau.md#bau.kitchen) · [Paprika](ware.md#ware.paprika) · [Paprikagewürz](ware.md#ware.paprikaspice)
+
+**Belege** [spiel](Quellen.md#spiel) · JarIcon · paprikaspice
+
+<a id="rezept.chiliflakes"></a>
+## Chiliflocken
+
+rezept.chiliflakes · Grundrezept · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+2 × Cayenne-Chili + 2 l Wasser. 3 Nächte. 1,60 €.
+
+**Siehe auch** [Einkochküche](bau.md#bau.kitchen) · [Cayenne-Chili](ware.md#ware.chili) · [Chiliflocken](ware.md#ware.chiliflakes)
+
+**Belege** [spiel](Quellen.md#spiel) · JarIcon · chiliflakes

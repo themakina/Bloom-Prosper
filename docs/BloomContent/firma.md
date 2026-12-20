@@ -79,7 +79,7 @@ firma.mill · Abnehmer · Katalogisiert · Datenstruktur vollständig · Simulat
 
 Die Mühle packt Gemüsekörbe für die Gäste.
 
-**Siehe auch** [Radieschen](ware.md#ware.radish) · [Kopfsalat](ware.md#ware.lettuce) · [Möhre](ware.md#ware.carrot) · [Kürbis](ware.md#ware.pumpkin) · [Mangold](ware.md#ware.chard) · [Rote Bete](ware.md#ware.beet) · [Kohlrabi](ware.md#ware.kohlrabi) · [Buschbohne](ware.md#ware.bean) · [Zwiebel](ware.md#ware.onion) · [Brokkoli](ware.md#ware.broccoli) · [Ackerbohne](ware.md#ware.broadbean) · [Kartoffel](ware.md#ware.potato) · [Dorfrunde](dienst.md#dienst.runde) · [Apfelkraut](rezept.md#rezept.apfelkraut)
+**Siehe auch** [Radieschen](ware.md#ware.radish) · [Kopfsalat](ware.md#ware.lettuce) · [Möhre](ware.md#ware.carrot) · [Kürbis](ware.md#ware.pumpkin) · [Mangold](ware.md#ware.chard) · [Rote Bete](ware.md#ware.beet) · [Kohlrabi](ware.md#ware.kohlrabi) · [Buschbohne](ware.md#ware.bean) · [Zwiebel](ware.md#ware.onion) · [Brokkoli](ware.md#ware.broccoli) · [Ackerbohne](ware.md#ware.broadbean) · [Kartoffel](ware.md#ware.potato) · [Paprika](ware.md#ware.paprika) · [Dorfrunde](dienst.md#dienst.runde) · [Apfelkraut](rezept.md#rezept.apfelkraut)
 
 **Belege** [spiel](Quellen.md#spiel)
 
@@ -90,7 +90,7 @@ firma.inn · Abnehmer · Katalogisiert · Datenstruktur vollständig · Simulati
 
 Die Küche im Gasthaus plant ein Abendessen.
 
-**Siehe auch** [Tomate](ware.md#ware.tomato) · [Tomatensoße](ware.md#ware.sauce) · [Kürbis](ware.md#ware.pumpkin) · [Karpfen](ware.md#ware.carp) · [Schleie](ware.md#ware.tench) · [Ziegenfrischkäse](ware.md#ware.kaese) · [Bete im Glas](ware.md#ware.beetjar) · [Spinat](ware.md#ware.spinach) · [Grünkohl](ware.md#ware.kale) · [Erbse](ware.md#ware.pea) · [Bohnen im Glas](ware.md#ware.beanjar) · [Zucchini](ware.md#ware.zucchini) · [Gurke](ware.md#ware.cucumber) · [Zwiebelconfit](ware.md#ware.onionjar) · [Knoblauch](ware.md#ware.garlic) · [Fenchel](ware.md#ware.fennel) · [Sellerie](ware.md#ware.celery) · [Dorfrunde](dienst.md#dienst.runde) · [Apfelmus](rezept.md#rezept.apfelmus) · [Pflaumenmus](rezept.md#rezept.pflaumenmus)
+**Siehe auch** [Tomate](ware.md#ware.tomato) · [Tomatensoße](ware.md#ware.sauce) · [Kürbis](ware.md#ware.pumpkin) · [Karpfen](ware.md#ware.carp) · [Schleie](ware.md#ware.tench) · [Ziegenfrischkäse](ware.md#ware.kaese) · [Bete im Glas](ware.md#ware.beetjar) · [Spinat](ware.md#ware.spinach) · [Grünkohl](ware.md#ware.kale) · [Erbse](ware.md#ware.pea) · [Bohnen im Glas](ware.md#ware.beanjar) · [Zucchini](ware.md#ware.zucchini) · [Gurke](ware.md#ware.cucumber) · [Zwiebelconfit](ware.md#ware.onionjar) · [Knoblauch](ware.md#ware.garlic) · [Fenchel](ware.md#ware.fennel) · [Sellerie](ware.md#ware.celery) · [Paprikagewürz](ware.md#ware.paprikaspice) · [Cayenne-Chili](ware.md#ware.chili) · [Dorfrunde](dienst.md#dienst.runde) · [Apfelmus](rezept.md#rezept.apfelmus) · [Pflaumenmus](rezept.md#rezept.pflaumenmus)
 
 **Belege** [spiel](Quellen.md#spiel)
 
@@ -101,6 +101,6 @@ firma.market · Abnehmer · Katalogisiert · Datenstruktur vollständig · Simul
 
 Am Markt fehlen noch Blumen für einen Strauß.
 
-**Siehe auch** [Lavendel](ware.md#ware.lavender) · [Sonnenblume](ware.md#ware.sunflower) · [Karpfenfond](ware.md#ware.broth) · [Schleie in Aspik](ware.md#ware.aspic) · [Schurwolle](ware.md#ware.wolle) · [Wollgarn](ware.md#ware.garn) · [Ziegenfrischkäse](ware.md#ware.kaese) · [Erbsensuppe](ware.md#ware.peasoup) · [Zucchinirelish](ware.md#ware.zucjar) · [Gewürzgurken](ware.md#ware.cucjar) · [Dorfrunde](dienst.md#dienst.runde) · [Apfelsaft](rezept.md#rezept.apfelsaft)
+**Siehe auch** [Lavendel](ware.md#ware.lavender) · [Sonnenblume](ware.md#ware.sunflower) · [Karpfenfond](ware.md#ware.broth) · [Schleie in Aspik](ware.md#ware.aspic) · [Schurwolle](ware.md#ware.wolle) · [Wollgarn](ware.md#ware.garn) · [Ziegenfrischkäse](ware.md#ware.kaese) · [Erbsensuppe](ware.md#ware.peasoup) · [Zucchinirelish](ware.md#ware.zucjar) · [Gewürzgurken](ware.md#ware.cucjar) · [Chiliflocken](ware.md#ware.chiliflakes) · [Dorfrunde](dienst.md#dienst.runde) · [Apfelsaft](rezept.md#rezept.apfelsaft)
 
 **Belege** [spiel](Quellen.md#spiel)

@@ -95,7 +95,7 @@ public static class ShowBook  // ↳ Definiert die Klasse ShowBook
     public static readonly IReadOnlyList<ShowClass> Classes=[  // ↳ Initialisiert Classes mit [ new("wurzel","Wurzeln und Knollen",…
         new("wurzel","Wurzeln und Knollen",["radish","carrot","beet","kohlrabi","potato","celery","fennel","onion","garlic"]),  // ↳ Ergänzt das Feld Classes
         new("blatt","Blattgemüse",["lettuce","chard","spinach","kale","lambslettuce","broccoli"]),  // ↳ Ergänzt das Feld Classes
-        new("frucht","Fruchtgemüse und Hülsen",["tomato","pumpkin","zucchini","pea","bean","cucumber","broadbean"]),  // ↳ Ergänzt das Feld Classes
+        new("frucht","Fruchtgemüse und Hülsen",["tomato","pumpkin","zucchini","pea","bean","cucumber","broadbean","paprika","chili"]),  // ↳ Ergänzt das Feld Classes
         new("kraut","Kräuter und Blüten",["lavender","sunflower","basil","chive","parsley","mint"]),  // ↳ Ergänzt das Feld Classes
         new("obst","Obst und Beeren",["apple","berry","watermelon","quince","plum","apricot","peach","pomegranate"]),  // ↳ Ergänzt das Feld Classes
         new("tier","Stall und Teich",["egg","carp","tench","milch","kaese","wolle","garn"]),  // ↳ Eier, Fische sowie Milch, Käse, Wolle und Garn aus dem Offenstall teilen sich eine Klasse.

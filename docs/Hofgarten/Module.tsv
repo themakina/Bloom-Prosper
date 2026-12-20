@@ -528,6 +528,7 @@ native/TalTests/Bildvergleich.ps1	Messwerkzeug	BP-117 BP-119 BP-120	0	–
 native/TalTests/BotanyTests.cs	Kerntest	BP-035 BP-036	15	–
 native/TalTests/BreedingTests.cs	Kerntest	BP-038 BP-032 BP-089 BP-066 BP-136 BP-024 BP-134 BP-031	60	–
 native/TalTests/Build-Weitental.ps1	Paketprüfung	BP-118	0	–
+native/TalTests/CapsicumTests.cs	Kerntest	BP-035 BP-036 BP-032 BP-070 BP-103	16	–
 native/TalTests/CauseTests.cs	Kerntest	BP-091	3	–
 native/TalTests/ChainTests.cs	Kerntest	BP-103 BP-042 BP-032 BP-066 BP-091 BP-006 BP-115	29	–
 native/TalTests/ChairFinishTests.cs	Kerntest	BP-018 BP-021 BP-101 BP-115 BP-134 BP-014 BP-046	48	–
