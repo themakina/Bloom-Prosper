@@ -24,15 +24,20 @@ if(Has("--welt")){  // ↳ Führt den Zweig aus, wenn Has("--welt")
         var s=Soundscape.At(world,home.X,home.Z);  // ↳ Initialisiert s mit Soundscape.At(world,home.X,home.Z)
         Console.WriteLine($"  {seasons[season],-8} {hour,4:0.0} Uhr {sky,-5} Licht {s.Daylight:0.00} Morgen {s.Dawn:0.00} Abend {s.Dusk:0.00} Wind {s.Wind:0.00} Regen {s.Rain:0.00} "+  // ↳ Gibt $" {seasons[season],-8} {hour… aus
             $"Gewitter {s.Storm:0.00} Schnee {s.Muffle:0.00} Laub {s.Leaves.Level:0.00} Bienen {s.Bees.Level:0.00} Frösche {s.Frogs.Level:0.00} Ufer {s.Shore.Level:0.00} "+  // ↳ Ergänzt die Argumente von Console.WriteLine
-            $"Glas {s.Glass.Level:0.00} Traufe {s.Drip.Level:0.00} Tonne {s.Barrel.Level:0.00} Grillen {s.Crickets:0.00} Kühlung {s.Machine.Level:0.00} Stimmen {s.Voices.Level:0.00}");  // ↳ Ergänzt die Argumente von Console.WriteLine
+            $"Glas {s.Glass.Level:0.00} Traufe {s.Drip.Level:0.00} Tonne {s.Barrel.Level:0.00} Grillen {s.Crickets:0.00} Kühlung {s.Machine.Level:0.00} Stimmen {s.Voices.Level:0.00} "+  // ↳ Ergänzt die Argumente von Console.WriteLine
+            $"Pfeifen {s.Whistle.Level:0.00}/{s.WhistlePitch:0.00}");  // ↳ Windpfeifen der nächsten Düse mit Tonhöhe, 1 = Grundton.
         Console.WriteLine("           Rufe je Minute: "+(s.Callers.Count==0?"keine":string.Join(" ",s.Callers.Select(caller=>$"{caller.Key} {caller.PerMinute:0.00}"))));  // ↳ Gibt " Rufe je Minute: "+(s.Callers… aus
     }  // ↳ Ende von Bedingung Has("--welt")
     // The game asks four times a second. The cost of one answer shows whether that stays negligible.
-    Soundscape.At(world,home.X,home.Z);  // ↳ Ruft Soundscape.At auf
-    var clock=Stopwatch.StartNew();  // ↳ Initialisiert clock mit Stopwatch.StartNew()
-    const int rounds=2000;  // ↳ Initialisiert rounds mit 2000
-    for(int i=0;i<rounds;i++)Soundscape.At(world,home.X+i%9,home.Z-i%7);  // ↳ Wiederholt den Schritt, solange i<rounds
-    Console.WriteLine($"  Rechenzeit je Abfrage {clock.Elapsed.TotalMilliseconds*1000/rounds:0} µs bei {world.S.Sites.Count} Orten");  // ↳ Gibt $" Rechenzeit je Abfrage {clock… aus
+    // In wind the hearing model also looks for whistling jets around the listener, so a rainy noon is measured as well.
+    foreach(var (hour,sky) in new[]{(1.0,"sun"),(12.0,"rain")}){  // ↳ Ruhige Winternacht und windiger Regenmittag.
+        world.F.Minutes=hour*60;world.F.Weather=sky;  // ↳ Stellt nur Uhrzeit und Wetter um, der Hof bleibt unverändert.
+        Soundscape.At(world,home.X,home.Z);  // ↳ Ruft Soundscape.At auf
+        var clock=Stopwatch.StartNew();  // ↳ Initialisiert clock mit Stopwatch.StartNew()
+        const int rounds=2000;  // ↳ Initialisiert rounds mit 2000
+        for(int i=0;i<rounds;i++)Soundscape.At(world,home.X+i%9,home.Z-i%7);  // ↳ Wiederholt den Schritt, solange i<rounds
+        Console.WriteLine($"  Rechenzeit je Abfrage {clock.Elapsed.TotalMilliseconds*1000/rounds:0} µs bei {world.S.Sites.Count} Orten, {sky} {hour:0.0} Uhr, Talwind in Böen {world.Airflow.Gust:0.0} m/s");  // ↳ Je Abfrage in Mikrosekunden.
+    }  // ↳ Ende der Messung je Wetter.
     return 0;  // ↳ Liefert 0
 }  // ↳ Ende von Bedingung Has("--welt")
 
