@@ -496,6 +496,38 @@ internal static class WorldDecisionTests  // ↳ Definiert die Klasse WorldDecis
     }  // ↳ Ende von Trail
 
     // Every model-enabled decision sends a compact, anonymous context with its own task.
+    static async Task ModuleGuards(List<(Valley world,Intention ask)> cases){  // ↳ Dieselben Spielaufträge zusätzlich unter eingeschränkten Rechten versuchen.
+        var yard=Yard();var hub=yard.Brain;yard.ConfigureMind("logistics",new(Assistance.Decision));  // ↳ Zwei mögliche Touren vorbereiten.
+        var tour=hub.Prepare(new(DispatchPlanner.Key,0))!;  // ↳ Vor einer eigenen Auswahl entsteht ein lokaler Auftrag.
+        var answer=await hub.AskLocal(tour,Device,Free,service:new MindService(new Probe()));  // ↳ Geprüfte Antwort zunächst zurückhalten.
+        string other=tour.State.Options.First(x=>x.Id!=answer.Choice).Id;  // ↳ Der Hof zieht bewusst eine andere Tour vor.
+        Require(answer.FromModel&&hub.Choose(tour,other).Ok&&!hub.ApplyAnswer(tour,answer).Ok&&tour.Selected==other&&!yard.Busy,"Späte Antwort ersetzt Handwahl");  // ↳ Keine Überschreibung oder Buchung.
+        Require(hub.Choose(tour,answer.Choice).Ok&&hub.Choose(tour,other).Ok,"Erneute Handwahl gesperrt");  // ↳ Freie Entscheidung vor dem Bestätigen erhalten.
+        var orders=cases.ToList();orders.Add(Context());orders.Add((Garden(),new("botany.route",0)));  // ↳ Tagesentscheide, Anfragen, Gespräche und Pflegewege.
+        var garden=Garden();var bed=garden.F.Tiles.First(t=>t.Crop=="radish");garden.History(bed)!.Insects=70;  // ↳ Eine echte Pflegeentscheidung ergänzen.
+        orders.Add((garden,new("botany.nurse",0,bed.Id)));orders.Add((Valley.Create(263),new("dynamics.outing",0)));  // ↳ Einzelbeet und Dorfweg.
+        foreach(var (v,ask) in orders){  // ↳ Freigaben immer am jeweiligen Hof prüfen.
+            var brain=v.Brain;var ticket=brain.Prepare(ask)!;string id=ticket.Spec.Module;var policy=v.Policy(id);  // ↳ Ursprüngliche Freigabe merken.
+            var copy=Reload(v);Require(ticket.Available&&!copy.Brain.Commit(ticket,ticket.Selected).Ok,"Alte Anfrage nach Laden "+ask.Action);  // ↳ Fremde Sitzung zurückweisen.
+            foreach(var permission in new[]{Authority.Read,Authority.Propose}){  // ↳ Ohne Ausführungsrecht bleibt die Vorschau unverbindlich.
+                Require(v.ConfigureMind(id,policy with{Permission=permission}).Ok,"Recht setzen "+id);  // ↳ Die reguläre Hofeinstellung ändern.
+                var denied=brain.Prepare(ask)!;var before=ValleyStore.Encode(v);  // ↳ Unmittelbar vor der versuchten Bestätigung sichern.
+                Require(!brain.Commit(denied,denied.Selected).Ok&&before.SequenceEqual(ValleyStore.Encode(v)),"Gesperrte Ausführung "+ask.Action);  // ↳ Keine Wirkung trotz direktem Aufruf.
+            }  // ↳ Beide beschränkten Rollen prüfen.
+            Require(v.ConfigureMind(id,policy).Ok&&!brain.Commit(ticket,ticket.Selected).Ok,"Alte Zustimmung nach Widerruf "+ask.Action);  // ↳ Wiedererteilung wirkt nur auf neue Aufträge.
+            var overnight=brain.Prepare(ask)!;Require(v.Finish().Ok&&!brain.Commit(overnight,overnight.Selected).Ok,"Vortrag über Nacht "+ask.Action);  // ↳ Der neue Tag braucht neue Daten.
+            if(ask.Action=="dynamics.outing"){  // ↳ Bei gleicher Wahl bleiben Wetter und Beschreibung des Tagesplans unverändert.
+                var plan=copy.Brain.Prepare(ask)!;Require(copy.Brain.Commit(plan,plan.Selected).Ok,"Erste Dorfwahl");  // ↳ Zwei neue Ansichten sollen genau diesen Plan bestätigen.
+            }  // ↳ Nur die erneute gleichlautende Bestätigung prüft die tatsächliche Konkurrenz.
+            var first=copy.Brain.Prepare(ask)!;var second=copy.Brain.Prepare(ask)!;  // ↳ Zwei gleichzeitig geöffnete Entscheidungen am gespeicherten Hof.
+            var fallback=await copy.Brain.AskLocal(first,new(false),Free);  // ↳ Ohne Gerät zählt allein der Spielkern.
+            Require(!fallback.FromModel&&copy.Brain.ApplyAnswer(first,fallback).Ok&&copy.Brain.Commit(first,first.Selected).Ok,"Kernentscheidung "+ask.Action);  // ↳ Eine ausdrückliche Zustimmung.
+            var saved=ValleyStore.Encode(copy);  // ↳ Den Zustand direkt nach der Bestätigung festhalten.
+            Require(!copy.Brain.Commit(first,first.Selected).Ok,"Wiederholte Zustimmung "+ask.Action);  // ↳ Auch der schon verwendete Vorgang bleibt gesperrt.
+            Require(!copy.Brain.Commit(second,second.Selected).Ok&&saved.SequenceEqual(ValleyStore.Encode(copy)),"Doppelte Zustimmung "+ask.Action);  // ↳ Auch identische Vorgänge dürfen nicht zweimal wirken.
+        }  // ↳ Jede Fallgruppe durchläuft dieselben Sperren.
+        Console.WriteLine($"OK AUFTRAGSGRENZEN · {orders.Count} Entscheidungen, Handwahl, Lesen, Vorschläge, Widerruf, Tageswechsel, Laden und konkurrierende Zustimmung ohne Gerät");  // ↳ Prüfumfang benennen.
+    }  // ↳ Rechteprüfung beenden.
     static async Task Protocol(){  // ↳ Definiert Protocol mit Rückgabetyp Task
         var echo=new Probe();var service=new MindService(echo);  // ↳ Initialisiert echo mit ein neues Objekt vom Typ Probe
         var cases=new List<(Valley world,Intention ask)>();  // ↳ Initialisiert cases mit ein neues Objekt vom Typ List<(Valley world,Intention ask)>
@@ -522,6 +554,7 @@ internal static class WorldDecisionTests  // ↳ Definiert die Klasse WorldDecis
             Require(world.Brain.ApplyAnswer(t,answer).Ok&&t.Selected==answer.Choice,"Antwort angewendet "+ask.Action);  // ↳ Prüft world.Brain.ApplyAnswer(t,answer…
             largest=Math.Max(largest,System.Text.Encoding.UTF8.GetByteCount(echo.Last));  // ↳ Setzt largest auf den größeren Wert aus (largest,System.Text.Encoding.UTF8…
         }  // ↳ Ende von Protocol
+        await ModuleGuards(cases);  // ↳ Freigaben derselben Höfe und weiterer Bedienwege absichern.
         Console.WriteLine($"OK MODELLAUFTRÄGE · {cases.Count} neue Entscheidungen · eigener Auftrag je Aktion, größter Kontext {largest} Byte im kleinsten Budget, keine Namen, geprüfte Antwort");  // ↳ Gibt $"OK MODELLAUFTRÄGE · {cases… aus
     }  // ↳ Ende von Protocol
     sealed class Probe:ILocalInference  // ↳ Definiert die Klasse Probe mit ILocalInference
