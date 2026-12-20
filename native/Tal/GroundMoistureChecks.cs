@@ -44,5 +44,38 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Open("");yield return 0;  // ↳ Ruft Open mit "" auf
         Must(ValleyStore.Encode(V).SequenceEqual(save),"Feuchtekarte verändert den Hof");  // ↳ Prüft „Feuchtekarte verändert den Hof“
         GD.Print($"OK FEUCHTEKARTE · Ebene Feuchte in der Standortkarte · zwei Tage nach dem Regen, die offene Wiese bei 50 %, Felder von {dry} bis {wet} % · Standortfenster nennt Feuchte, Tempo und Gründe, Kiesweg trocknet schneller, im Schuppen kein Boden · hell trocken, blau nass · Boden und Gras im Bild mit denselben Werten · Spielstand unverändert");  // ↳ Gibt $"OK FEUCHTEKARTE · Ebene… aus
+        LoadWorld(Valley.Create(263));yield return 0;  // ↳ Ein eigener Hof für die Bilanz.
+        V.SetNature(HabitatSettings.Natural with{Climate=1});Must(V.StartWaterBook().Ok,"Wasserbuch");  // ↳ Die Gabe erhält eine bekannte Herkunft.
+        foreach(var tool in new[]{"hoe","sow","water"}){  // ↳ Ein frisches Beet anlegen, säen und gießen.
+            Must(V.Order(tool,new(0,0),tool=="sow"?"radish":"").Ok,"Bodenbilanz · "+tool);Drain();  // ↳ Jeden einzelnen Auftrag abschließen.
+        }  // ↳ Ende der Vorbereitung.
+        Must(V.Finish().Ok,"Wachstumsnacht");LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Dieselbe Nacht nach dem Laden erreichen.
+        var tile=V.F.Tiles.Single();Ui.OpenNature(V.By(tile.Id));yield return 0;  // ↳ Das wirkliche Beet auswählen.
+        var before=ValleyStore.Encode(V);Hit("Klima Feuchte");yield return 0;Hit("Bodenbilanz");yield return 0;  // ↳ Beide Bedienelemente verwenden.
+        Must(Ui.DisplayedLayers is {Day:1,Inlet:1000}&&Ui.DisplayedLayers==tile.Soil.Layers&&tile.Soil.BufferPh>7,"Bodenbilanz nach Laden");  // ↳ Exakte Nacht und Bodenwert prüfen.
+        Hit("Zur Standortübersicht");yield return 0;  // ↳ Ohne Ortswechsel zur Pflanzenkarte.
+        Must(Ui.DisplayedLayers==null&&Ui.MeasuredSite==tile.Id&&before.SequenceEqual(ValleyStore.Encode(V)),"Bodenbilanz änderte Auswahl oder Hof");  // ↳ Keine Doppelbuchung.
+        Hit("Klima Sonne");yield return 0;Open("");yield return 0;  // ↳ Ausgangsansicht wiederherstellen.
+        GD.Print("OK BODENKARTE · Feuchte, Bodenbilanz am Radieschenbeet nach Laden, Rückkehr ohne Buchung");  // ↳ Den Spielweg bestätigen.
+        int previous=-1;  // ↳ Beide Bodenformen am gleichen Ort desselben Starthofs messen.
+        foreach(string mode in new[]{"lower","raise"}){  // ↳ Zuerst die Senke, danach die Kuppe.
+            LoadWorld(Valley.Create(263));yield return 0;  // ↳ Ohne Änderungen aus der vorherigen Probe anfangen.
+            V.SetNature(V.Nature with{Climate=1});var at=new Cell(0,0);  // ↳ Bei aktiver Klimaregel zählt die örtliche Feuchte.
+            Must(V.OrderEarth(new(mode,at,at.Offset(1,1),Relief.Grade)).Ok,"Ebene Beetfläche");Drain();  // ↳ Nur über die normale Geländearbeit formen.
+            foreach(string sky in new[]{"rain","sun","sun"}){V.F.Forecast=sky;Must(V.Finish().Ok,"Wetterfolge");}  // ↳ Nach zwei trockenen Tagen unterscheiden sich die Flächen.
+            var cells=new Site(0,"bed",at,0,0).Cells().ToArray();  // ↳ Die vier Meterfelder wie auf der Feuchtekarte erfassen.
+            int expected=(int)Math.Round(cells.Average(p=>V.GroundMoisture(p)!.Value));  // ↳ Vor dem Graben messen.
+            Must(previous<0||previous>expected,"Kuppe nicht trockener als Senke");previous=expected;  // ↳ Kein einheitlicher Wert für beide Standorte.
+            Must(V.Order("hoe",at).Ok,"Beet am Messpunkt");Drain();  // ↳ Ohne Bewässerung oder weiteren Wetterwechsel.
+            for(int pass=0;pass<2;pass++){  // ↳ Einmal gleich nach dem Graben und einmal nach Laden.
+                if(pass==1){LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;}  // ↳ Dieselbe Reserve muss aus dem Spielstand kommen.
+                var view=World.AirCargo;  // ↳ Der Bildpuffer gehört der aktuellen Welt.
+                for(int i=0;i<40&&(i<2||!view.Soaked);i++)World.Display(V,.12f,false);  // ↳ Die gestaffelte Aktualisierung abwarten.
+                Ui.OpenNature(at);yield return 0;Hit("Klima Feuchte");yield return 0;  // ↳ Die Standortkarte am Beet öffnen.
+                Must(view.Soaked&&Ui.MoistureNote(at).StartsWith($"Beet {expected} %")&&cells.All(p=>view.Wetness(p)==(byte)MathF.Round(2.55f*expected)),"Beetstart · "+mode+" · "+pass);  // ↳ Oberfläche und Kartentext stimmen unmittelbar überein.
+                Hit("Klima Sonne");yield return 0;Open("");yield return 0;  // ↳ Die Auswahl nicht in die nächste Messung mitnehmen.
+            }  // ↳ Ende des Ladevergleichs.
+        }  // ↳ Ende beider Geländeformen.
+        GD.Print("OK BEETBILD · Senke und Kuppe vor dem Graben, Feuchtekarte und Bodenpuffer direkt danach und nach Laden");  // ↳ Die Texturdaten belegen, keine persönliche Sichtprüfung vorwegnehmen.
     }  // ↳ Ende von GroundMoistureChecks
 }  // ↳ Ende von Main

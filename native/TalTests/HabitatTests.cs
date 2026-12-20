@@ -111,6 +111,8 @@ internal static class HabitatTests  // ↳ Definiert die Klasse HabitatTests
         AirflowReadings();  // ↳ Ruft AirflowReadings auf
         WindLoadReadings();  // ↳ Ruft WindLoadReadings auf
         AirCargoReadings();  // ↳ Ruft AirCargoReadings auf
+        NewBedReadings();  // ↳ Das Bodenbild vor dem Graben mit der wirklichen Reserve vergleichen.
+        LayerReadings();  // ↳ Getrennte Nachtbilanzen auf demselben Hof mit und ohne Wasser prüfen.
         GroundMoistureReadings();  // ↳ Ruft GroundMoistureReadings auf
         Individuals();  // ↳ Ruft Individuals auf
         var original=Valley.Create(263);  // ↳ Initialisiert original mit Valley.Create(263)
@@ -233,6 +235,64 @@ internal static class HabitatTests  // ↳ Definiert die Klasse HabitatTests
         Measure();Accept(v.FoldParasol(v.By(table)!,true));v=ValleyStore.Decode(ValleyStore.Encode(v));Measure();  // ↳ Nach Falten und Laden denselben freien Messpunkt prüfen.
         Console.WriteLine("OK MASTWIND · schräge Wand, Außenböe, Windschatten, Innenraum und Laden");  // ↳ Den Sonderfall im Prüflauf sichtbar machen.
     }  // ↳ Ende der gemeinsamen Randzelle.
+    static void NewBedReadings(){  // ↳ Die gleiche Wiese einmal anheben und einmal abtragen.
+        int At(string mode,int climate){  // ↳ Dieselbe Welt und derselbe Arbeitsablauf für alle Vergleiche.
+            var v=Valley.Create(263);var a=new Cell(0,0);v.SetNature(v.Nature with{Climate=climate});  // ↳ Der Anfangshof hat hier eine freie Fläche.
+            Work(v,v.OrderEarth(new(mode,a,a.Offset(1,1),Relief.Grade)));  // ↳ Einen tatsächlich bebaubaren ebenen Boden herstellen.
+            foreach(string sky in new[]{"rain","sun","sun"}){v.F.Forecast=sky;Accept(v.Finish());}  // ↳ Regen und anschließende Austrocknung über echte Tageswechsel.
+            var cells=new Site(0,"bed",a,0,0).Cells().ToArray();  // ↳ Vier gleich große Meterfelder.
+            int expected=climate==0?v.S.Water.OpenGround:(int)Math.Round(cells.Average(p=>v.GroundMoisture(p)!.Value));  // ↳ Vor dem Umgraben die Werte aus der Karte ablesen.
+            var volume=v.S.Water.Total;Work(v,v.Order("hoe",a));  // ↳ Weder Handgabe noch Wetterwechsel.
+            foreach(var game in new[]{v,Reload(v)}){  // ↳ Die Umgebung darf beim Laden nicht neu in das angelegte Beet einfließen.
+                var bed=game.F.Tiles.Single();  // ↳ Genau ein tatsächlich angelegtes Beet.
+                Check(game.Game.Moisture(bed)==expected&&cells.All(p=>game.GroundMoisture(p)==expected)&&game.S.Water.Total==volume,"Neue Beetfeuchte "+mode);  // ↳ Karte und Pflanzenversorgung ohne Wasserbuchung abgleichen.
+                if(climate>0)Check(bed.Soil.Layers is {Day:0,Inlet:0} start&&start.Rest==expected*10,"Startwasser als Gießgabe gezählt");  // ↳ Das Anfangswasser ist keine nachträgliche Gabe.
+            }  // ↳ Ende der Ladekontrolle.
+            return expected;  // ↳ Den messbaren Unterschied gegenüber der anderen Lage zurückgeben.
+        }  // ↳ Ende der Variante.
+        int hollow=At("lower",1),crest=At("raise",1),simple=At("lower",0);  // ↳ Die einfache Regel ist eine eigene Gegenprobe.
+        Check(hollow>crest&&simple==50,$"Senke {hollow}, Kuppe {crest}, einfacher Boden {simple}");  // ↳ Nach zwei trockenen Abschlüssen ist noch die halbe offene Reserve vorhanden.
+        var shape=new BedOutline(PlotStyle.InkBed,[new(0,0),new(125,0),new(125,100),new(0,100)]);  // ↳ Ein ganzer trockener Meter neben einem Viertel gesättigter Fläche.
+        Check(shape.Problem==""&&shape.MeanMoisture(p=>p.X==0?0:100)==20,"Feiner Beetrand übergewichtet");  // ↳ Eine Zellzählung ergäbe fälschlich fünfzig Prozent.
+        Console.WriteLine($"OK BEETSTART · Senke {hollow} %, Kuppe {crest} %, einfach {simple} %, Viertelmeterstreifen, Karte und Laden");  // ↳ Nur die tatsächlich erreichten Feuchten melden.
+    }  // ↳ Ende der Startfeuchten.
+
+    static void LayerReadings(){  // ↳ Tatsächliche Handgabe, Bodenreaktion und zwei abgeschlossene Tage auf gleicher Fläche.
+        var wet=Seed("radish");var at=new Cell(0,0);  // ↳ Mit einem trockenen Startbeet aus echten Aufträgen beginnen.
+        Tile Bed(Valley v)=>v.F.Tiles.Single();  // ↳ Auch nach Laden den aktuellen Datensatz nehmen.
+        Check(Bed(Reload(wet)).Soil is {Layers:null,BufferPh:null},"Althof erhielt ungefragt Bodenwerte");  // ↳ Erst eingeschaltete Regeln erzeugen zusätzliche Felder.
+        wet.SetNature(HabitatSettings.Natural with{Climate=1});Accept(wet.StartWaterBook());  // ↳ Beide Varianten führen dieselben Bücher.
+        var dry=Reload(wet);var money=wet.F.Money;  // ↳ Die Gegenprobe erhält keine Bewässerung.
+        Work(wet,wet.Order("water",at));  // ↳ Wasser wirklich vom Brunnen zum Beet bringen.
+        var soil=Bed(wet).Soil;var buffer=soil.BufferPh;  // ↳ Nur die gebuchte Menge darf pH und Schichten verändern.
+        Check(soil.ExactMoisture==100&&wet.S.Water.Total==10&&buffer is >7 and <7.7m&&wet.F.Money==money,"Gabe oder Bodenpuffer");  // ↳ Zehn Liter für vier Quadratmeter, gedämpfte Reaktion.
+        var saved=ValleyStore.Encode(wet);var twin=ValleyStore.Decode(saved);  // ↳ Der Ladeweg darf die erste Gabe nicht doppelt zählen.
+        var now=Valley.LayersOf(Bed(wet));wet.InspectPlant(Bed(wet));  // ↳ Dieselbe Abfrage wie im Standortfenster.
+        Check(now.Upper==400&&now.Lower==600&&ValleyStore.Encode(wet).SequenceEqual(saved),"Vorschau veränderte den Vorrat");  // ↳ Die volle Kanne versorgt beide Schichten.
+        Accept(dry.Finish());Accept(wet.Finish());Accept(twin.Finish());  // ↳ Gefüllter und unversorgter Standort erleben dasselbe Wetter.
+        var a=soil.Layers!;var b=Bed(dry).Soil.Layers!;  // ↳ Keine ausgetauschten Objekte über die Hofgrenze verwenden.
+        Check(a.Day==1&&a.Top==0&&a.Deep==0&&a.Inlet==1000&&a.Down==600&&a.Drain==0&&a.Evaporation>0&&  // ↳ Oberer Überlauf kommt vollständig unten an.
+            a.Shallow+a.Roots==Planting.For(Bed(wet)).Water*10&&a.Roots>0&&a.Shallow>0&&  // ↳ Beide Anteile decken genau einen Pflanzenbedarf.
+            a.Upper==400+a.Rise-a.Shallow-a.Evaporation&&a.Lower==600-a.Rise-a.Roots&&a.Rest==soil.ExactMoisture*10,  // ↳ Beide Reste gegen unabhängige Anfangswerte rechnen.
+            $"Bilanz am Radieschenbeet {a}");  // ↳ Einen Fehler bis zur einzelnen Schicht eingrenzen.
+        Check(b.Inlet==0&&b.Rest==0&&b.Roots+b.Shallow==0&&Bed(dry).Age==0&&Bed(wet).Age==1,"Trockene Gegenprobe");  // ↳ Kein Wachstum ohne Wasservorrat.
+        Check(soil.BufferPh==buffer&&Bed(twin).Soil.Layers==a&&Bed(twin).Soil.BufferPh==buffer,"Gabe durch Laden verändert");  // ↳ Trockene Stunden sind keine zweite Brunnenfüllung.
+        wet=Reload(wet);Accept(wet.Finish());Accept(twin.Finish());  // ↳ Die nächste Nacht bildet eine durchgehende Kette.
+        var next=Bed(wet).Soil.Layers!;  // ↳ Ein eventueller neuer Morgenregen gehört nicht in die alte Bilanz.
+        Check(next.Top==a.Upper&&next.Deep==a.Lower&&next.Inlet==0&&next==Bed(twin).Soil.Layers&&wet.S.Water.Total==10,"Übergang nach der zweiten Nacht");  // ↳ Keine Doppelbuchung über Tagesgrenze und Laden.
+        var source=WaterValues.Mix(new Blend(10),263)!.Value;  // ↳ Derselbe Brunnen für verschieden speicherfähige Böden.
+        decimal Dose(SoilKind kind,decimal prior)=>Irrigation.Buffered(kind,prior,source,2.5m);  // ↳ Eine volle Referenzgabe je Durchgang.
+        decimal sand=Dose(SoilKind.Sand,7),clay=Dose(SoilKind.Ton,7);  // ↳ Sand nähert sich dem Wasserwert schneller.
+        Check(sand>clay&&clay>7&&Dose(SoilKind.Ton,clay)>clay&&Dose(SoilKind.Sand,sand)<7.7m,"Langfristiger Puffer");  // ↳ Der Boden merkt sich die erste Gabe, ohne über das Ziel hinauszuschießen.
+        var forged=Reload(wet);Bed(forged).Soil.Layers=next with{Down=1001};  // ↳ Einen unmöglichen Schichtwechsel vor dem Schreiben abweisen.
+        bool refused=false;try{ValleyStore.Encode(forged);}catch(InvalidDataException){refused=true;}  // ↳ Nur die fachliche Ablehnung gilt als Erfolg.
+        Check(refused,"Manipulierte Schichtbilanz angenommen");  // ↳ Ein ungültiger Wasserfluss darf keinen neuen Spielstand erzeugen.
+        Bed(forged).Soil.Layers=next;Bed(forged).Soil.BufferPh=8;refused=false;  // ↳ Keine mögliche Mischung aus Brunnen, Reinwasser und Regen hat diesen Wert.
+        try{ValleyStore.Encode(forged);}catch(InvalidDataException){refused=true;}  // ↳ Die gültige Bilanz isoliert die pH-Prüfung.
+        Check(refused,"Unerreichbarer Boden-pH angenommen");  // ↳ Falsche Bodenwerte im Pflanzenrat verhindern.
+        Console.WriteLine("OK BODENSCHICHTEN · 10 l und 0 l, Ober- und Unterboden, zwei Nächte, Wurzeln, Verdunstung, Sand und Ton, Laden und fehlerhafter Übergang");  // ↳ Erst nach allen Gegenproben melden.
+    }  // ↳ Ende der Schichtprobe.
+
     static void FoldedCanopyReadings(){  // ↳ Am Tisch und auf der Wiese denselben Schirm schließen, laden und wieder öffnen.
         var v=Valley.Create(263);v.F.Money=500;int id=v.F.Next;  // ↳ Gleicher Himmel, gleicher Hof und gleiche Tageszeit für alle Stellungen.
         Accept(v.Build("terrace",new(-7,6)));Work(v,v.Order("hoe",new(0,0)));Work(v,v.Order("sow",new(0,0),"radish"));  // ↳ Eine wirkliche Pflanze empfängt das Licht des Klimamodells.

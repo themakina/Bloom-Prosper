@@ -143,6 +143,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     {  // ↳ Beginn von SetNature
         if(!settings.Valid)throw new ArgumentOutOfRangeException(nameof(settings));  // ↳ Lehnt die Eingabe mit ArgumentOutOfRangeException ab, falls !settings.Valid
         if(Nature==settings)return;  // ↳ Beendet den Aufruf, falls Nature==settings
+        if((Nature.Climate>0)!=(settings.Climate>0))foreach(var bed in F.Tiles)  // ↳ Beim Regelwechsel keine Flüsse aus inaktiven Tagen nachtragen.
+            bed.Soil.Layers=settings.Climate>0&&F.Options.Reserve?SoilLayers.Start(bed.Soil.ExactMoisture):null;  // ↳ Bestehende Beete übernehmen ihren wirklichen Vorrat.
         EnvironmentBook().Settings=settings;  // ↳ Setzt EnvironmentBook().Settings auf settings
         Revision++;  // ↳ Erhöht Revision um eins
     }  // ↳ Ende von SetNature

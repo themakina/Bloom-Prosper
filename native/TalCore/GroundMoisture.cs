@@ -111,6 +111,32 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     // Points the open meadow has lost since the last rain: the valley value,
     // and once that is spent a quarter of a soak for every dry day, so that
     // in a long drought the slow fields dry out as well. Rain soaks them all.
+    int NewBedMoisture(Site site){  // ↳ Erst nach erfolgreicher Bauprüfung und vor dem Eintragen des Beets messen.
+        if(Nature.Climate==0||!F.Options.Reserve)return S.Water.OpenGround;  // ↳ Die einfache Spielregel behält den talweiten Ausgangswert.
+        if(Deficit==0)return 100;  // ↳ Im Regen sind alle freien Felder gleich nass.
+        int Read(Cell p){  // ↳ Nur das angrenzende Erdreich zählt, keine in derselben Randzelle stehende Nachbarkultur.
+            float rate=Climate.Drying(p);  // ↳ Sonne, Ufer, Wind und Geländelage wie auf der Feuchtekarte.
+            return float.IsNaN(rate)?S.Water.OpenGround:OpenMoisture(rate);  // ↳ Eine nur teilweise freie Dachzelle hat keinen eigenen Wiesenwert.
+        }  // ↳ Ende des örtlichen Messwerts.
+        double average=site.Form is {} outline?outline.MeanMoisture(Read):site.Cells().Average(Read);  // ↳ Bei einem Standardbeet sind alle vier Felder gleich groß.
+        return (int)Math.Round(average);  // ↳ Einmal auf die im Spiel angezeigte Feuchtestufe runden.
+    }  // ↳ Ende der Startfeuchte.
+    public static SoilLayers LayersOf(Tile bed){  // ↳ Den heutigen Wasserstand einschließlich Regen und bereits gebuchter Gaben anzeigen.
+        decimal wet=bed.Soil.ExactMoisture;int stored=(int)(wet*10);  // ↳ Die Reserve bleibt die alleinige Quelle für das Gesamtwasser.
+        if(bed.Soil.Layers is not {} last||last.Rest>stored)return SoilLayers.Start(wet);  // ↳ Altstände haben keine gesicherte Schichtgeschichte.
+        var (top,low,_)=last.Supply(stored,0);  // ↳ Vor dem Abend nur den sofortigen Überlauf berücksichtigen.
+        return new(0,top,low,0,0,0,0,0,0,0);  // ↳ Eine Vorschau verändert weder Bilanz noch Spielstand.
+    }  // ↳ Ende des momentanen Schichtstands.
+    void CloseLayers(Tile bed,decimal wet,decimal remaining,bool grows){  // ↳ Genau einmal im echten Wachstumsabschluss tätig werden.
+        var soil=bed.Soil;  // ↳ Ein Boden bleibt auch über Ernte und Folgesaat bestehen.
+        if(Nature.Climate==0||!F.Options.Reserve){soil.Layers=null;return;}  // ↳ Ohne Klima oder Wasserreserve keine scheinbare Bilanz fortführen.
+        int stored=(int)(wet*10);var site=By(bed.Id)!;  // ↳ Die Probe an derselben Stelle wie das Pflanzenklima nehmen.
+        int seep=ClimateGrid.GroundAt(S.Seed,CentreOf(site)) switch{SoilKind.Sand=>150,SoilKind.Ton=>30,SoilKind.Humus=>60,_=>90};  // ↳ Modellgrenzen pro Nacht von drei Punkten auf Ton bis fünfzehn auf Sand.
+        var prior=soil.Layers is {} old&&old.Rest<=stored?old:SoilLayers.Start(wet);  // ↳ Einen unbekannten Anfangsbestand nicht als neue Gießgabe verbuchen.
+        int demand=grows?Planting.For(bed).Water*10:0;  // ↳ In der Wachstumspause gibt es keine Entnahme durch die Pflanze.
+        bool deep=grows&&Atlas.Profiles[bed.Crop].Root>1;  // ↳ Dieselbe Wurzeltiefe wie bei der Berechnung der Verdunstung verwenden.
+        soil.Layers=prior.Close(F.Day,stored,(int)(remaining*10),seep,demand,deep,grows&&site.Raised?Game.RaisedDrain*10:0);  // ↳ Das Hochbeet entwässert nur bei tatsächlichem Wachstum.
+    }  // ↳ Ende des Tagesabschlusses.
     int Deficit=>F.Weather=="rain"?0:Math.Max(100-S.Water.OpenGround,25*DryDays);  // ↳ Deficit liefert je nach F.Weather=="rain" entweder 0 oder Math.Max(100-S…
     int OpenMoisture(float rate)=>(int)Round(Math.Clamp(100-Deficit*rate,0,100));  // ↳ OpenMoisture liefert (int)Round(Math.Clamp(100-Deficit*rate,0…
 
