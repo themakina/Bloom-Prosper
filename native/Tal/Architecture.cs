@@ -1277,6 +1277,7 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
             if(crop=="apple"){Apple();return;}  // ↳ Führt den Zweig aus, wenn crop=="apple"
             if(crop=="egg"){Egg();return;}  // ↳ Führt den Zweig aus, wenn crop=="egg"
             if(Valley.Content.Recipe(crop)){Preserve(crop is "jam" or "aspic" or "beetjar");return;}  // ↳ Führt den Zweig aus, wenn Valley.Content.Recipe(crop)
+            if(crop is "rose" or "lily"){CutStems(crop);return;}  // ↳ Gebundene Rosen oder Lilien im Korb, siehe BloomForms.cs
             if(crop is "sunflower" or "lavender"){  // ↳ Führt den Zweig aus, wenn crop is "sunflower" or "lavender"
                 int count=crop=="sunflower"?1:7;  // ↳ Initialisiert count mit je nach crop=="sunflower" entweder 1 oder 7
                 for(int i=0;i<count;i++){  // ↳ Wiederholt den Schritt, solange i<count

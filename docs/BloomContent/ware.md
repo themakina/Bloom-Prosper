@@ -699,6 +699,28 @@ ware.mintsyrup · Küchenware · Katalogisiert · Datenstruktur vollständig · 
 
 **Belege** [spiel](Quellen.md#spiel) · Waren · mintsyrup
 
+<a id="ware.rose"></a>
+## Rose
+
+ware.rose · Frischware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+13,90 € Grundpreis. Rosen zehren stark: zur Pflanzung und nach jedem Schnitt mit Kompost versorgen. Die Stiele schneiden, sobald sich die Knospen färben. Danach treiben neue Stiele, vier Schnitte je Pflanzung.
+
+**Siehe auch** [Rose](flora.md#fl-162) · [Lotte](firma.md#firma.market) · [Rose · Saatgut](saat.md#saat.rose)
+
+**Belege** [spiel](Quellen.md#spiel) · Waren · rose
+
+<a id="ware.lily"></a>
+## Lilie
+
+ware.lily · Frischware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+16,50 € Grundpreis. Zwiebeln setzen und die Stiele schneiden, wenn sich die erste Knospe öffnet. Ein Schnitt je Pflanzung. Gekühlt halten die Lilien länger.
+
+**Siehe auch** [Lilie](flora.md#fl-341) · [Lotte](firma.md#firma.market) · [Lilie · Saatgut](saat.md#saat.lily)
+
+**Belege** [spiel](Quellen.md#spiel) · Waren · lily
+
 <a id="ware.apfelmus"></a>
 ## Apfelmus
 

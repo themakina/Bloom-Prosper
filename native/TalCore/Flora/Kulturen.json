@@ -987,6 +987,74 @@
       "height": 550,
       "root": 3,
       "guidance": "Im Baumenü pflanzen. Süßkirschen tragen im Frühsommer und halten nur wenige Tage. Viele Sorten brauchen einen zweiten Kirschbaum in acht Metern. Vier Meter Abstand halten."
+    },
+    {
+      "ref": "FL-162",
+      "key": "rose",
+      "use": "Blüte",
+      "climate": "mild",
+      "shade": false,
+      "height": 90,
+      "root": 3,
+      "guidance": "Rosen zehren stark: zur Pflanzung und nach jedem Schnitt mit Kompost versorgen. Die Stiele schneiden, sobald sich die Knospen färben. Danach treiben neue Stiele, vier Schnitte je Pflanzung.",
+      "model": "rose",
+      "keep": 6,
+      "buyer": "market",
+      "emergence": 30,
+      "peak": 60,
+      "good": {
+        "family": "Rosengewächse",
+        "across": 3,
+        "rows": 2,
+        "seed": 14.85,
+        "base": 13.9,
+        "days": 5,
+        "water": 46,
+        "n": 8,
+        "p": 6,
+        "k": 9,
+        "regrow": 2,
+        "cycles": 4,
+        "season": [
+          0,
+          1
+        ],
+        "yield": 1
+      }
+    },
+    {
+      "ref": "FL-341",
+      "key": "lily",
+      "use": "Blüte",
+      "climate": "mild",
+      "shade": false,
+      "height": 100,
+      "root": 2,
+      "guidance": "Zwiebeln setzen und die Stiele schneiden, wenn sich die erste Knospe öffnet. Ein Schnitt je Pflanzung. Gekühlt halten die Lilien länger.",
+      "model": "lily",
+      "keep": 8,
+      "buyer": "market",
+      "emergence": 28,
+      "peak": 52,
+      "good": {
+        "family": "Liliengewächse",
+        "across": 4,
+        "rows": 4,
+        "seed": 12.4,
+        "base": 16.5,
+        "days": 6,
+        "water": 40,
+        "n": 5,
+        "p": 6,
+        "k": 8,
+        "regrow": 0,
+        "cycles": 1,
+        "season": [
+          1,
+          2
+        ],
+        "yield": 2
+      }
     }
   ]
 }

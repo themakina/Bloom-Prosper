@@ -993,3 +993,9 @@ obstbaum34|TalCore/Orchard.cs|TalTests/ContentTests.cs|Fruchtformkern|OK Obstbä
 obstglas34|TalCore/Packaging.cs|TalTests/ContentTests.cs|Fruchtformkern|OK Baumobst in der Hofküche ·|Run
 fruchtform34|Tal/FruitForms.cs|Tal/FruitFormChecks.cs|Fruchtformspiel|OK FRUCHTFORMEN ·|FruitFormChecks
 birnekirsche34|Tal/RecipeWindow.cs|Tal/FruitFormChecks.cs|Fruchtformspiel|OK BIRNE UND KIRSCHE ·|FruitFormChecks
+schnittblumen35|TalCore/PlantAtlas.cs|TalTests/CutFlowerTests.cs|Schnittblumenkern|OK SCHNITTBLUMEN ·|Run
+rosen35|TalCore/Flora/Kulturen.json|TalTests/CutFlowerTests.cs|Schnittblumenkern|OK ROSEN ·|Roses
+lilien35|TalCore/Floristry.cs|TalTests/CutFlowerTests.cs|Schnittblumenkern|OK LILIEN ·|Lilies
+bluetenform35|Tal/BloomForms.cs|Tal/BloomFormChecks.cs|Schnittblumenspiel|OK BLÜTENFORMEN ·|CutFlowerChecks
+rosenstrauss35|Tal/FloristryWindow.cs|Tal/BloomFormChecks.cs|Schnittblumenspiel|OK ROSENSTRAUSS 3D ·|CutFlowerChecks
+lilienvase35|Tal/Joinery.cs|Tal/BloomFormChecks.cs|Schnittblumenspiel|OK LILIENVASE 3D ·|CutFlowerChecks

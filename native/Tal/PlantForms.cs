@@ -445,6 +445,7 @@ public static partial class Crops  // ↳ Definiert die Klasse Crops
         // A catalogue crop borrows the habit of a related form. Its own height and,
         // once grown, the harvested organ tell it apart from that form in the bed.
         void CatalogueForm(string key,V p,float s,float angle,int stage){  // ↳ Definiert die Aktion CatalogueForm
+            if(CutFlowerForm(key,p,s,angle,stage))return;  // ↳ Rosen und Lilien wachsen in eigener Gestalt, siehe BloomForms.cs
             var plant=Valley.Atlas.Profiles[key];  // ↳ Initialisiert plant mit Valley.Atlas.Profiles[key]
             string model=plant.Model;  // ↳ Initialisiert model mit plant.Model
             if(key==model){GardenForm(model,p,s,angle,stage);return;}  // ↳ Führt den Zweig aus, wenn key==model

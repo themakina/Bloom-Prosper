@@ -160,7 +160,7 @@ FL-158|Rettich|raphanus-sativus|Kulturform|Radi|||vegDE
 FL-159|Rhabarber|rheum|Gattung / Gruppe||||auftrag
 FL-160|Rhododendron|rhododendron|Gattung / Gruppe|Alpenrose||Giftig|gifts
 FL-161|Ringelblume|calendula-officinalis|Art||||auftrag
-FL-162|Rose|rosa|Gattung / Gruppe||||auftrag
+FL-162|Rose|rosa-x-hybrida|Hybride|Gartenrose,Edelrose,Schnittrose|Gemeint sind Gartenrosen wie Edel-, Beet- und Strauchrosen. Wildrosen und die Hagebutte gehören zu eigenen Arten der Gattung Rosa.||gbif9309744
 FL-163|Rosenkohl|brassica-oleracea|Kulturform|Kohlsprossen|||kol2,vegDE
 FL-164|Rosmarin|salvia-rosmarinus|Art|Rosmarinus officinalis|||auftrag
 FL-165|Rote Bete|beta-vulgaris|Kulturform|Rote Rübe,Rande,Rote Beete|||w1,vegDE
@@ -339,3 +339,4 @@ FL-337|Einjähriges Schleierkraut|gypsophila-elegans|Art||||gbif5384466,obi77476
 FL-338|Erdbeerspinat|blitum-virgatum|Art|Echter Erdbeerspinat,Chenopodium foliosum|Hier ist der im Angebot als Chenopodium foliosum bezeichnete Erdbeerspinat gemeint.||gbif5383969,obi2191116312489,gbif3083844
 FL-339|Löffelkraut|cochlearia-officinalis|Art|Echtes Löffelkraut|||gbif5373276,obi2191116305030
 FL-340|Pimpinelle|sanguisorba-minor|Art|Kleiner Wiesenknopf,Poterium sanguisorba|Der Kleine Wiesenknopf gehört zu den Rosengewächsen. Er wird auch als Poterium sanguisorba geführt.||gbif3029430,obi7742448
+FL-341|Lilie|lilium-candidum|Art|Madonnenlilie,Weiße Lilie|Gemeint ist die weiße Madonnenlilie aus dem Bauerngarten.||gbif2753090

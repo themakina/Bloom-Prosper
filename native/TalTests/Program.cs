@@ -17,6 +17,7 @@ if(args is ["--logik-personal",..var crewRest]){LogicAudit.Run(crewRest.Length>0
 if(args is ["--logik-alt",..var oldRest]){var (oldNotes,oldSummary)=LogicAudit.Legacy(oldRest.Length>0?int.Parse(oldRest[0]):150);foreach(var n in oldNotes)Console.WriteLine("BEFUND "+n);Console.WriteLine(oldSummary);return;}  // ↳ Führt den Zweig aus, wenn args is ["--logik-alt",..var oldRest]
 if(args is ["--logik-versicherung"]){var n=LogicAudit.Insured();Console.WriteLine(n);return;}  // ↳ Führt den Zweig aus, wenn args is ["--logik-versicherung"]
 if(args is ["--floristik"]){FloristryTests.Run();VaseTests.Run();return;}
+if(args is ["--schnittblumen"]){CutFlowerTests.Run();return;}  // ↳ Rosen und Lilien vom Beet bis Hofstand und Vase (BP-035.04).
 if(args is ["--preisschutz"]){PriceGuard.Report();HouseFinishTests.Run();FloristryTests.Run();VaseTests.Run();EnterpriseTests.BatteryAssets();return;}  // ↳ Neben den Verkaufspreisen auch Anschaffungspreis und Doppelkauf des Speichers prüfen.
 if(args is ["--logik-kurz"]){LogicAudit.Check();return;}  // ↳ Führt den Zweig aus, wenn args is ["--logik-kurz"]
 if(args is ["--logik",..var logikRest]){LogicAudit.Run(logikRest.Length>0?int.Parse(logikRest[0]):6,logikRest.Length>1?int.Parse(logikRest[1]):600,logikRest.Length>2?uint.Parse(logikRest[2]):1);return;}  // ↳ Führt den Zweig aus, wenn args is ["--logik",..var logikRest]
@@ -165,4 +166,5 @@ CauseTests.Run();  // ↳ Ruft CauseTests.Run auf
 LogicAudit.Check();  // ↳ Prüft
 FloristryTests.Run();
 VaseTests.Run();
+CutFlowerTests.Run();  // ↳ Rosen und Lilien in Floristik, Hofstand und Vase.
 PriceGuard.Check();  // ↳ Lässt den Kernlauf bei schweren Befunden der Preisprüfung scheitern.

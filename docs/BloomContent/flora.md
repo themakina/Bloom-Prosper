@@ -1540,11 +1540,13 @@ Calendula officinalis · Asteraceae
 <a id="fl-162"></a>
 ## Rose
 
-FL-162 · Gattung / Gruppe · Katalogisiert
+FL-162 · Hybride · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
 
-Rosa · Rosaceae
+Rosa × hybrida · Rosaceae · Gartenrose,Edelrose,Schnittrose · Gemeint sind Gartenrosen wie Edel-, Beet- und Strauchrosen. Wildrosen und die Hagebutte gehören zu eigenen Arten der Gattung Rosa. · Rosen zehren stark: zur Pflanzung und nach jedem Schnitt mit Kompost versorgen. Die Stiele schneiden, sobald sich die Knospen färben. Danach treiben neue Stiele, vier Schnitte je Pflanzung.
 
-**Belege** [flora:auftrag](Quellen.md#flora-auftrag)
+**Siehe auch** [Rose](ware.md#ware.rose) · [Rose · Saatgut](saat.md#saat.rose)
+
+**Belege** [flora:gbif9309744](Quellen.md#flora-gbif9309744) · PlantBook · rose
 
 <a id="fl-163"></a>
 ## Rosenkohl
@@ -3210,3 +3212,14 @@ FL-340 · Art · Katalogisiert
 Sanguisorba minor · Rosaceae · Kleiner Wiesenknopf,Poterium sanguisorba · Der Kleine Wiesenknopf gehört zu den Rosengewächsen. Er wird auch als Poterium sanguisorba geführt.
 
 **Belege** [flora:gbif3029430](Quellen.md#flora-gbif3029430) · [flora:obi7742448](Quellen.md#flora-obi7742448)
+
+<a id="fl-341"></a>
+## Lilie
+
+FL-341 · Art · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+Lilium candidum · Liliaceae · Madonnenlilie,Weiße Lilie · Gemeint ist die weiße Madonnenlilie aus dem Bauerngarten. · Zwiebeln setzen und die Stiele schneiden, wenn sich die erste Knospe öffnet. Ein Schnitt je Pflanzung. Gekühlt halten die Lilien länger.
+
+**Siehe auch** [Lilie](ware.md#ware.lily) · [Lilie · Saatgut](saat.md#saat.lily)
+
+**Belege** [flora:gbif2753090](Quellen.md#flora-gbif2753090) · PlantBook · lily

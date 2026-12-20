@@ -1619,7 +1619,9 @@
             "ware.aspic",
             "ware.peasoup",
             "ware.zucjar",
-            "ware.cucjar"
+            "ware.cucjar",
+            "ware.rose",
+            "ware.lily"
           ],
           "source": "spiel",
           "description": "Am Markt fehlen noch Blumen für einen Strauß.",
@@ -4738,19 +4740,25 @@
         {
           "id": "FL-162",
           "name": "Rose",
-          "section": "Gattung / Gruppe",
-          "links": [],
-          "source": "flora:auftrag",
-          "description": "Rosa · Rosaceae",
+          "section": "Hybride",
+          "links": [
+            "ware.rose"
+          ],
+          "source": "flora:gbif9309744",
+          "description": "Rosa × hybrida · Rosaceae · Gartenrose,Edelrose,Schnittrose · Gemeint sind Gartenrosen wie Edel-, Beet- und Strauchrosen. Wildrosen und die Hagebutte gehören zu eigenen Arten der Gattung Rosa. · Rosen zehren stark: zur Pflanzung und nach jedem Schnitt mit Kompost versorgen. Die Stiele schneiden, sobald sich die Knospen färben. Danach treiben neue Stiele, vier Schnitte je Pflanzung.",
           "category": "flora",
-          "visual": "",
+          "visual": "PlantBook · rose",
           "dependencies": [],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
           "evidence": "",
-          "playable": false,
+          "playable": true,
           "key": "FL-162"
         },
         {
@@ -7860,6 +7868,30 @@
           "evidence": "",
           "playable": false,
           "key": "FL-340"
+        },
+        {
+          "id": "FL-341",
+          "name": "Lilie",
+          "section": "Art",
+          "links": [
+            "ware.lily"
+          ],
+          "source": "flora:gbif2753090",
+          "description": "Lilium candidum · Liliaceae · Madonnenlilie,Weiße Lilie · Gemeint ist die weiße Madonnenlilie aus dem Bauerngarten. · Zwiebeln setzen und die Stiele schneiden, wenn sich die erste Knospe öffnet. Ein Schnitt je Pflanzung. Gekühlt halten die Lilien länger.",
+          "category": "flora",
+          "visual": "PlantBook · lily",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "FL-341"
         }
       ]
     },
@@ -12765,6 +12797,56 @@
           "evidence": "",
           "playable": true,
           "key": "mint"
+        },
+        {
+          "id": "saat.rose",
+          "name": "Rose · Saatgut",
+          "section": "Saatportion",
+          "links": [
+            "FL-162",
+            "ware.rose"
+          ],
+          "source": "spiel",
+          "description": "14,85 € je Portion. Rosen zehren stark: zur Pflanzung und nach jedem Schnitt mit Kompost versorgen. Die Stiele schneiden, sobald sich die Knospen färben. Danach treiben neue Stiele, vier Schnitte je Pflanzung.",
+          "category": "saat",
+          "visual": "PlantBook · rose",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "rose"
+        },
+        {
+          "id": "saat.lily",
+          "name": "Lilie · Saatgut",
+          "section": "Saatportion",
+          "links": [
+            "FL-341",
+            "ware.lily"
+          ],
+          "source": "spiel",
+          "description": "12,40 € je Portion. Zwiebeln setzen und die Stiele schneiden, wenn sich die erste Knospe öffnet. Ein Schnitt je Pflanzung. Gekühlt halten die Lilien länger.",
+          "category": "saat",
+          "visual": "PlantBook · lily",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "lily"
         }
       ]
     },
@@ -18726,6 +18808,54 @@
           "key": "mintsyrup"
         },
         {
+          "id": "ware.rose",
+          "name": "Rose",
+          "section": "Frischware",
+          "links": [
+            "FL-162"
+          ],
+          "source": "spiel",
+          "description": "13,90 € Grundpreis. Rosen zehren stark: zur Pflanzung und nach jedem Schnitt mit Kompost versorgen. Die Stiele schneiden, sobald sich die Knospen färben. Danach treiben neue Stiele, vier Schnitte je Pflanzung.",
+          "category": "ware",
+          "visual": "Waren · rose",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "rose"
+        },
+        {
+          "id": "ware.lily",
+          "name": "Lilie",
+          "section": "Frischware",
+          "links": [
+            "FL-341"
+          ],
+          "source": "spiel",
+          "description": "16,50 € Grundpreis. Zwiebeln setzen und die Stiele schneiden, wenn sich die erste Knospe öffnet. Ein Schnitt je Pflanzung. Gekühlt halten die Lilien länger.",
+          "category": "ware",
+          "visual": "Waren · lily",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "lily"
+        },
+        {
           "id": "ware.apfelmus",
           "name": "Apfelmus",
           "section": "Küchenware",
@@ -20265,6 +20395,7 @@
     "flora:classic": "https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/harvesting-and-storing-home-garden-vegetables",
     "flora:cover": "https://extension.psu.edu/inoculation-of-forage-and-grain-legumes",
     "flora:frag": "https://plants.ces.ncsu.edu/plants/fragaria-x-ananassa/",
+    "flora:gbif2753090": "https://www.gbif.org/species/2753090",
     "flora:gbif2768885": "https://www.gbif.org/species/2768885",
     "flora:gbif2856297": "https://www.gbif.org/species/2856297",
     "flora:gbif2874508": "https://www.gbif.org/species/2874508",
@@ -20347,6 +20478,7 @@
     "flora:gbif8350997": "https://www.gbif.org/species/8350997",
     "flora:gbif8377689": "https://www.gbif.org/species/8377689",
     "flora:gbif8969026": "https://www.gbif.org/species/8969026",
+    "flora:gbif9309744": "https://www.gbif.org/species/9309744",
     "flora:gen": "https://powo.science.kew.org/",
     "flora:gifts": "https://www.bundesanzeiger.de/pub/publication/cb9rFDxrsetJdU4RBZu/content/cb9rFDxrsetJdU4RBZu/BAnz%20AT%2002.07.2021%20B4.pdf%3Finline#page=3",
     "flora:haz": "https://www.bfr.bund.de/fragen-und-antworten/thema/giftpflanzen-wie-kann-man-sich-schuetzen-und-was-ist-bei-einer-vergiftung-zu-tun/",

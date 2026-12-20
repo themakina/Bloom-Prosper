@@ -18,6 +18,8 @@ Im Hofatlas zeigt **Nur im Spiel** unter **Sorten** die neun spielbaren Obstsort
 | Vertus 2 | Im Pflanzenbuch öffnet sich Wirsing. Wirsing und Blumenkohl gehören zur Art *Brassica oleracea*. Beide haben einen eigenen Eintrag zum Nachschlagen. |
 | Delikett | Der Eintrag führt zur Zuckererbse. Die gewöhnliche Erbse hat eine andere Pflanzenkennung. Deshalb wird hier keine Ersatzsaat angeboten. |
 
+In Entwicklung auf main steht der Name **Rose** für die Gartenrose *Rosa × hybrida*, eine Hybride aus Edel-, Beet- und Strauchrosen. Die Hagebutte bleibt bei der Gattung *Rosa*. Neu ist **Lilie** für die Madonnenlilie *Lilium candidum*. Beide wachsen als [Schnittblumen](SPIELTIPPS.md#den-gartentisch-decken-und-das-haus-gestalten) im Beet.
+
 Bei **58 Saatgutnamen** gelangst du auf diesem Weg zu **20 Grundkulturen**. Entscheidend ist die genaue Zuordnung im Pflanzenbuch. Die übrigen 90 Karten dienen zum Nachschlagen. Die Saatgutnamen haben keine eigenen Anbauwerte. Mehr dazu unter [Welche Sorten kann ich anbauen?](SPIELTIPPS.md#welche-sorten-kann-ich-anbauen).
 
 ## Die Obstwiese

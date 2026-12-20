@@ -640,6 +640,9 @@ Externe Seiten belegen ausgewählte Merkmale oder liefern eine fachliche Orienti
 <a id="flora-frag"></a>
 **flora:frag** · <https://plants.ces.ncsu.edu/plants/fragaria-x-ananassa/>
 
+<a id="flora-gbif2753090"></a>
+**flora:gbif2753090** · <https://www.gbif.org/species/2753090>
+
 <a id="flora-gbif2768885"></a>
 **flora:gbif2768885** · <https://www.gbif.org/species/2768885>
 
@@ -885,6 +888,9 @@ Externe Seiten belegen ausgewählte Merkmale oder liefern eine fachliche Orienti
 
 <a id="flora-gbif8969026"></a>
 **flora:gbif8969026** · <https://www.gbif.org/species/8969026>
+
+<a id="flora-gbif9309744"></a>
+**flora:gbif9309744** · <https://www.gbif.org/species/9309744>
 
 <a id="flora-gen"></a>
 **flora:gen** · <https://powo.science.kew.org/>

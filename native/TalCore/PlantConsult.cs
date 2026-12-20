@@ -31,7 +31,8 @@ public sealed record BedAdvice(int Id,string Crop,string Stamp,string Observatio
         ("cucumber","gurke"),("onion","zwiebel"),("garlic","knoblauch"),("lambslettuce","feldsalat"),  // ↳ Ergänzt das Feld Varieties
         ("lambslettuce","rapunzel"),("parsley","petersil"),("fennel","fenchel"),("broccoli","brokkoli"),  // ↳ Ergänzt das Feld Varieties
         ("watermelon","melone"),("broadbean","ackerbohne"),("broadbean","puffbohne"),("broadbean","dicke bohne"),  // ↳ Ergänzt das Feld Varieties
-        ("potato","kartoffel"),("celery","sellerie"),("mint","minze")  // ↳ Ergänzt das Feld Varieties
+        ("potato","kartoffel"),("celery","sellerie"),("mint","minze"),  // ↳ Ergänzt das Feld Varieties
+        ("rose","rosen"),("rose","edelrose"),("lily","lilie")  // ↳ „rosen“ statt „rose“, damit eine Salatrosette beim Salat bleibt.
     ];  // ↳ Ergänzt das Feld Varieties
 
     // Only a single, explicit forward-looking quantity can update the preview.

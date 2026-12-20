@@ -40,7 +40,10 @@ public sealed class PlantAtlas  // ↳ Definiert die Klasse PlantAtlas
     public readonly Dictionary<string,PlantProfile> Profiles=[],ByName=[];  // ↳ Legt Profiles, ByName vom Typ Dictionary<string,PlantProfile> an
     public readonly Dictionary<string,int> Freshness=[];  // ↳ Initialisiert Freshness mit []
     public readonly Dictionary<string,string> Sources=[];  // ↳ Initialisiert Sources mit []
-    internal static readonly string[] Shapes=["chard","beet","spinach","kale","kohlrabi","pea","bean","zucchini","basil","chive"];  // ↳ Initialisiert Shapes mit ["chard","beet","spinach","kale"…
+    // Wuchsformen der Beetkulturen. Rose und Lilie haben im Client eigene Blütenformen (BloomForms.cs, BP-035.04)
+    // und gehören nur zu ihrer eigenen Art. Alle übrigen Formen dürfen verwandte Kulturen ausleihen.
+    internal static readonly string[] Shapes=["chard","beet","spinach","kale","kohlrabi","pea","bean","zucchini","basil","chive","rose","lily"];  // ↳ Zulässige Werte für model in Kulturen.json
+    static readonly string[] OwnShapes=["rose","lily"];  // ↳ Formen, die keine andere Kultur ausleihen darf
     internal sealed record Specimen(int Schema,int Edition,PlantProfile[] Crops);  // ↳ Definiert den Datensatz Specimen
 
     static void Check(bool ok,string key){  // ↳ Definiert die Aktion Check
@@ -87,7 +90,7 @@ public sealed class PlantAtlas  // ↳ Definiert die Klasse PlantAtlas
                 Check((catalog.Crop(p.Key)||Valley.TreeFruitKey(p.Key))&&catalog.Goods[p.Key].Latin==e.Taxon.Latin&&p.Process==null,p.Key);  // ↳ Prüft (catalog.Crop(p.Key)||Valley…
                 continue;  // ↳ Wechselt zum nächsten Durchlauf
             }  // ↳ Ende von Bedingung p.Good is not {} g
-            Check(Shapes.Contains(p.Model)&&p.Keep is >=1 and <=90&&g.Days is >=2 and <=40&&  // ↳ Prüft Shapes.Contains(p.Model)&&p.Keep…
+            Check(Shapes.Contains(p.Model)&&(!OwnShapes.Contains(p.Model)||p.Model==p.Key)&&p.Keep is >=1 and <=90&&g.Days is >=2 and <=40&&  // ↳ Bekannte Wuchsform, eigene Blütenformen nur für die eigene Art
                 g.Cycles is >=1 and <=20&&(g.Cycles==1?g.Regrow==0:g.Regrow>=1&&g.Regrow<g.Days)&&  // ↳ Ergänzt die Argumente von Check
                 g.Across is >=2 and <=6&&g.Rows is >=2 and <=6&&g.Yield is >=1 and <=4&&  // ↳ Ergänzt die Argumente von Check
                 g.Seed>0&&Euro.Valid(g.Seed)&&g.Season.Length>0&&g.Season.All(s=>s is >=0 and <=3)&&  // ↳ Verknüpft die Teilausdrücke mit >

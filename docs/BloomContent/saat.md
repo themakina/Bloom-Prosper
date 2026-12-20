@@ -533,3 +533,25 @@ saat.mint · Saatportion · Katalogisiert · Datenstruktur vollständig · Simul
 **Siehe auch** [Pfefferminze](flora.md#fl-146) · [Pfefferminze](ware.md#ware.mint)
 
 **Belege** [spiel](Quellen.md#spiel) · PlantBook · mint
+
+<a id="saat.rose"></a>
+## Rose · Saatgut
+
+saat.rose · Saatportion · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+14,85 € je Portion. Rosen zehren stark: zur Pflanzung und nach jedem Schnitt mit Kompost versorgen. Die Stiele schneiden, sobald sich die Knospen färben. Danach treiben neue Stiele, vier Schnitte je Pflanzung.
+
+**Siehe auch** [Rose](flora.md#fl-162) · [Rose](ware.md#ware.rose)
+
+**Belege** [spiel](Quellen.md#spiel) · PlantBook · rose
+
+<a id="saat.lily"></a>
+## Lilie · Saatgut
+
+saat.lily · Saatportion · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+12,40 € je Portion. Zwiebeln setzen und die Stiele schneiden, wenn sich die erste Knospe öffnet. Ein Schnitt je Pflanzung. Gekühlt halten die Lilien länger.
+
+**Siehe auch** [Lilie](flora.md#fl-341) · [Lilie](ware.md#ware.lily)
+
+**Belege** [spiel](Quellen.md#spiel) · PlantBook · lily
