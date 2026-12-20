@@ -20,6 +20,42 @@ bash native/Tools/einzelnachweis.sh . Stallpflege-Linux.txt 'Ausstattung im Hüh
 
 Diese Proben verwenden die Spielbefehle und die Godot-Oberfläche mit synthetischen Eingaben. Unter Windows ist dieser Stand weder gebaut noch gestartet. Eine Spielwoche mit Automat, Tank und Brutnest bleibt persönlich zu prüfen.
 
+## Hofgestaltung, Fachmarkt und Verträge
+
+[Spielcode 81a9261fb0b6](https://github.com/themakina/Bloom-Prosper/commit/81a9261fb0b60b829b4a4ae21f2c2337a2f0debbfd31289fbb6d4a0ead4cbc0a) · [Prüfstand af6b0d6e6560](https://github.com/themakina/Bloom-Prosper/commit/af6b0d6e6560db6da83717134b60af82a5f056762a703c67ff2307eaa4864b6c) · [Einrichtung auf Linux](https://github.com/themakina/Bloom-Prosper/blob/af6b0d6e6560db6da83717134b60af82a5f056762a703c67ff2307eaa4864b6c/docs/Weitental2/Tests31/Einrichtung-Linux.txt)
+
+Nach dem Einlagern und Zurückstellen aller sieben Stücke bleiben im Vergleichshof nur die erwarteten Einträge in Hofbuch und Meldungen. Im Ratenplan einen Bauteilverkauf prüfen und die letzte Woche abwarten. Der Abschluss zeigt den gebuchten Tag, die Schlussbilanz und die Chronik. Für die Aufbereitung des Wassers lassen sich Netzbedarf, Akkureserve und die Kosten der nächtlichen Kühlung getrennt prüfen.
+
+```bash
+bash native/Tools/einzelnachweis.sh . Einrichtung-Linux.txt "Möbellager, Garderobe, Bodenpflege, Absatz, Tourfreigabe und Schlussbilanz im integrierten Stand mit den Betriebsfragen. Linux ohne Bildausgabe." --preiswege --preisschutz --mind --tal-mind --tal-betrieb --wege
+```
+
+[Spielcode eccffda9ce42](https://github.com/themakina/Bloom-Prosper/commit/eccffda9ce4263ff70408a0e443ed9d6edf95fc0ecec4d16ad464e6e8c738bd0) · [Prüfstand 0aff6a89fc67](https://github.com/themakina/Bloom-Prosper/commit/0aff6a89fc678016fce229275df38558ca1f2bbf82f61726117b2288fd8f9516) · [Gestaltung auf Linux](https://github.com/themakina/Bloom-Prosper/blob/0aff6a89fc678016fce229275df38558ca1f2bbf82f61726117b2288fd8f9516/docs/Weitental2/Tests31/Gestaltung-Linux.txt)
+
+Im integrierten Stand zwei Fensterrahmen einer Hausseite gestalten, eine Zaunlinie als Ganzes versetzen und zwei Gebote vergleichen. Bei 112 Abholungen laufen zwei Vereinbarungen mit jeweils 56 Terminen. Vier Ladevorgänge prüfen Restmenge, Termine, Auszahlungen und Boni. Der Kalender lässt sich seitenweise bis zur letzten Frist prüfen. Die automatisierten Bedienproben laufen in Godot ohne Bildausgabe.
+
+```bash
+bash native/Tools/einzelnachweis.sh . Gestaltung-Linux.txt "Gestaltung, Zaunlinie, Abholjahr, Bietvergleich, Pflegedienst und Fachmarkt im gemeinsamen Stand mit der Hofübergabe. Linux ohne Bildausgabe." --enterprise --preisschutz --mind --tal-mind --tal-betrieb --tal-regen --tal-kauf --regeln --tal-regeln --wege
+```
+
+[Spielcode 815cca69232f](https://github.com/themakina/Bloom-Prosper/commit/815cca69232fbdff461108b5a6070f7394274e3a91eaced2274059dc746916a9) · [Prüfstand e380c5eeb99f](https://github.com/themakina/Bloom-Prosper/commit/e380c5eeb99f64b36f7439b86a0b3cb685ff6d099e35430cfbafc84b0e635b07) · [Gartenbetrieb auf Linux](https://github.com/themakina/Bloom-Prosper/blob/e380c5eeb99f64b36f7439b86a0b3cb685ff6d099e35430cfbafc84b0e635b07/docs/Weitental2/Tests31/Gartenbetrieb-Linux.txt)
+
+Prüfen, welcher Käufer eine Charge tatsächlich erhält und wie viel aus der zweiten Lieferung übrig bleibt. Schichten, Werkzeuge, Wünsche, Pflanzen und Rückweg aus dem Gewächshaus über Speichern und Laden verfolgen. Die [Namenswahl mit echtem Modell](../Entwicklung/KI-Pruefungen.md#namenswahl-im-spiel-bis-zum-zuzug) ist ein eigener Lauf.
+
+```bash
+bash native/Tools/einzelnachweis.sh . Gartenbetrieb-Linux.txt "Mehrere Lieferverträge, getrennte Erinnerungen, Personal, Werkzeugpflege, Preisvergleich, Pflanzen und frei begehbarer Mittelgang. Gemeinsame Linux-Prüfung ohne Bildausgabe." --enterprise --preisschutz --mind --tal-mind --tal-betrieb --wege
+```
+
+[Spielcode 3755a6a1d452](https://github.com/themakina/Bloom-Prosper/commit/3755a6a1d4523cc36da0125f6f49e100b75bd8ab2a7bf29f65f4d7c572af368c) · [Prüfstand adb27a16bc87](https://github.com/themakina/Bloom-Prosper/commit/adb27a16bc8743f3bbf9a7e58759d7f6b0822e4d6e1b33ad83f86e0c5e4cc73f) · [Hofwege auf Linux](https://github.com/themakina/Bloom-Prosper/blob/adb27a16bc8743f3bbf9a7e58759d7f6b0822e4d6e1b33ad83f86e0c5e4cc73f/docs/Weitental2/Tests31/Hofwege-Linux.txt)
+
+Die Lage jedes Terrassenstücks nach dem Laden kontrollieren. Für die freie Gießfläche reichen 20 Liter für fünf volle Gaben mit zusammen 19 Litern. Beim Transport und der Ernte Lohn, Gewicht und Verfügbarkeit getrennt von der Anzeige bilanzieren.
+
+```bash
+bash native/Tools/einzelnachweis.sh . Hofwege-Linux.txt "Hof und Fachmarkt, Einzelmöbel, Wasser, Verträge und Gedächtnis. Linux ohne Bildausgabe. Persönliche und Windows-Abnahme getrennt." --enterprise --preisschutz --mind --tal-mind --tal-kauf --tal-betrieb --regeln --tal-regeln --wege
+```
+
+Die Protokolle enthalten wiederkehrende Prüfungen desselben Spiels. Ihre Fallzahlen sind nicht additiv. Bedienung durch unabhängige Spieler, Geräteleistung, die Wirkung von Licht und Material auf dem Zielgerät und die Offline-Einrichtung eines Windows-Modells bleiben gesonderte Abnahmen.
+
 ## Warum-Fragen zum Betrieb
 
 [Spielcode 3287bd96b23f](https://github.com/themakina/Bloom-Prosper/commit/3287bd96b23fc44c24856f85537fd751076e54bc38bbd02d08f08d147f73a7da) · [Prüfstand d163601a019f](https://github.com/themakina/Bloom-Prosper/commit/d163601a019f1a3c75d43bb6858df7d2bfbd13b5778599a65f01317c21a9f42e) · [Vollständiger Prüflauf unter Linux](Tests31/Warumfragen-Linux.txt)
