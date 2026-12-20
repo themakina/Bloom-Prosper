@@ -40,6 +40,7 @@ public sealed partial class Valley  // ↳ Ergänzt die Klasse Valley
     public int VarietyFree(string key)=>VarietyLine(key) is {} line?FreeOf(line.Crop,line.Id):0;  // ↳ Frei für Rückgabe oder neue Aufträge.
     // Gelieferte Sorten, auf Wunsch nur einer Kultur, in der Reihenfolge der ersten Lieferung.
     public IEnumerable<Strain> SortLines(string? crop=null)=>(Diary.Bank?.Sorts??[]).Where(l=>crop==null||l.Crop==crop);  // ↳ Für Saatgutbank und Übersichten.
+    public bool BankCrop(string crop)=>SeedCrop(crop)||SortLines(crop).Any();  // ↳ Kultur mit Saatposten in der Saatgutbank: züchtbar oder mit gekaufter Sorte. Saatplan und Beetinspektor zeigen dann den Posten.
     static string SortName(Strain line)=>TradeVarietyOf(line.Variety)?.Name??line.Variety??"";  // ↳ Name der Karte, bei unbekannter Karte die Kennung.
     // Herkunft einer Sorte in der Saatgutbank. Nachbau gibt es nur bei Erbse und Buschbohne.
     string VarietyOrigin(Strain line)=>$"Aus dem Fachmarkt · Handelssorte seit Tag {line.Born}"+  // ↳ Nennt den Tag der ersten Lieferung.

@@ -815,7 +815,15 @@
         "FL-143"
       ],
       "source": "obisort2191116314407",
-      "description": "Saatgut für Paprika „California Wonder“ (Capsicum)."
+      "description": "Saatgut für Paprika „California Wonder“ (Capsicum).",
+      "seed": {
+        "yield": 3,
+        "taste": 3,
+        "pace": 3,
+        "hardiness": 3,
+        "hybrid": false,
+        "basis": ""
+      }
     },
     {
       "id": "sort.pusztagold",
@@ -825,7 +833,15 @@
         "FL-143"
       ],
       "source": "obisort2191116307737",
-      "description": "Saatgut für Paprika „Pusztagold“ (Capsicum)."
+      "description": "Saatgut für Paprika „Pusztagold“ (Capsicum).",
+      "seed": {
+        "yield": 3,
+        "taste": 3,
+        "pace": 3,
+        "hardiness": 3,
+        "hybrid": false,
+        "basis": ""
+      }
     },
     {
       "id": "sort.yolowonderb",
@@ -835,7 +851,15 @@
         "FL-143"
       ],
       "source": "obisort2294882",
-      "description": "Saatgut für Paprika „Yolo Wonder B“ (Capsicum)."
+      "description": "Saatgut für Paprika „Yolo Wonder B“ (Capsicum).",
+      "seed": {
+        "yield": 3,
+        "taste": 3,
+        "pace": 3,
+        "hardiness": 3,
+        "hybrid": false,
+        "basis": ""
+      }
     },
     {
       "id": "sort.halblangeweisse",

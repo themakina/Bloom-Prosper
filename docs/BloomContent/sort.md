@@ -662,35 +662,47 @@ Saatgut für Pak Choi „Joi Choi F1“ (Brassica rapa). F1 bezeichnet die erste
 <a id="sort.californiawonder"></a>
 ## California Wonder
 
-sort.californiawonder · Paprika · Katalogisiert
+sort.californiawonder · Paprika · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Saatgut für Paprika „California Wonder“ (Capsicum).
 
+yield = 3 · taste = 3 · pace = 3 · hardiness = 3 · hybrid = False · basis = 
+
+**Datenbezüge** [Paprika](flora.md#fl-143)
+
 **Siehe auch** [Paprika](flora.md#fl-143)
 
-**Belege** [obisort2191116314407](Quellen.md#obisort2191116314407)
+**Belege** [obisort2191116314407](Quellen.md#obisort2191116314407) · PlantBook · paprika · native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat California Wonder
 
 <a id="sort.pusztagold"></a>
 ## Pusztagold
 
-sort.pusztagold · Paprika · Katalogisiert
+sort.pusztagold · Paprika · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Saatgut für Paprika „Pusztagold“ (Capsicum).
 
+yield = 3 · taste = 3 · pace = 3 · hardiness = 3 · hybrid = False · basis = 
+
+**Datenbezüge** [Paprika](flora.md#fl-143)
+
 **Siehe auch** [Paprika](flora.md#fl-143)
 
-**Belege** [obisort2191116307737](Quellen.md#obisort2191116307737)
+**Belege** [obisort2191116307737](Quellen.md#obisort2191116307737) · PlantBook · paprika · native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Pusztagold
 
 <a id="sort.yolowonderb"></a>
 ## Yolo Wonder B
 
-sort.yolowonderb · Paprika · Katalogisiert
+sort.yolowonderb · Paprika · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Saatgut für Paprika „Yolo Wonder B“ (Capsicum).
 
+yield = 3 · taste = 3 · pace = 3 · hardiness = 3 · hybrid = False · basis = 
+
+**Datenbezüge** [Paprika](flora.md#fl-143)
+
 **Siehe auch** [Paprika](flora.md#fl-143)
 
-**Belege** [obisort2294882](Quellen.md#obisort2294882)
+**Belege** [obisort2294882](Quellen.md#obisort2294882) · PlantBook · paprika · native/TalTests/TradeSeedTests.cs · Kauf, Lieferung und Aussaat Yolo Wonder B
 
 <a id="sort.halblangeweisse"></a>
 ## Halblange Weiße

@@ -4,7 +4,7 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
 // Handelssorten im Spiel (BP-036.03): Zwei gekaufte Sorten kommen in die Saatgutbank und gelten für die nächste
 // Aussaat. Die Kulturwahl zeigt die Tomate mit ihrer Sorte, die Sortenseite nennt die Grenzen bei Name, Auslese
-// und Kreuzung. Die Probe liest nur und verändert den Hof nicht.
+// und Kreuzung, ohne den Hof zu verändern. Danach nennen Saatplan und Beetinspektor die gesäte Sorte.
 public partial class Main  // ↳ Ergänzt die Klasse Main
 {  // ↳ Beginn von Main
     IEnumerable<int> TradeSeedChecks(){  // ↳ Wird aus der Inhaltsprobe aufgerufen.
@@ -32,6 +32,15 @@ public partial class Main  // ↳ Ergänzt die Klasse Main
         Hit("Zucht Kreuzen");yield return 0;  // ↳ Öffnet den Reiter Kreuzen.
         Must(Ui.BlockReason("Kreuzen").Contains("lässt sich noch nicht züchten"),"Tomate ohne Kreuzung");  // ↳ Derselbe Grund wie im Kern.
         Must(before.SequenceEqual(ValleyStore.Encode(V)),"Saatgutbank ändert den Hof nicht");  // ↳ Verlangt einen unveränderten Spielstand.
-        GD.Print("OK HANDELSSORTEN 3D · Saxa und Harzfeuer F1 geliefert und für die Aussaat gewählt, Tomate mit Sorte in der Kulturwahl, Sortenname aus dem Handel, ohne Auslese und Kreuzung, Hof unverändert");  // ↳ Meldet die geprüften Bedienwege.
+        Hit("Zur Aussaat");yield return 0;yield return 0;  // ↳ Wechselt aus der Saatgutbank zur Aussaat der Tomate.
+        Must(Panel=="seeds"&&Tool=="sow"&&Crop=="tomato"&&Ui.ControlTip("Saatgutbank").StartsWith("Mit diesem Saatposten",StringComparison.Ordinal),  // ↳ Der Saatplan zeigt den gewählten Posten statt nur der Saatmenge.
+            "Saatplan der Tomate mit gewählter Sorte");  // ↳ Meldet den Prüfschritt.
+        Must(V.Order("hoe",new(0,0)).Ok,"Beet für die Sorte");Drain();  // ↳ Ein freies Beet auf dem Testhof.
+        Must(V.Order("sow",new(0,0),"tomato").Ok,"Harzfeuer F1 säen");Drain();  // ↳ Dieselbe Aussaat wie mit dem Werkzeug.
+        var bed=V.F.Tiles.Single();  // ↳ Das eben gesäte Beet.
+        Must(V.StrainOf(bed).Variety==harz,"Beet trägt die Sorte");  // ↳ Die Aussaat nimmt die gewählte Sorte.
+        Inspect(bed.Id,false);yield return 0;yield return 0;  // ↳ Öffnet den Beetinspektor.
+        Must(Ui.HasAction("Zuchtbuch")&&!Ui.Shows("Kreuzung planen"),"Beetinspektor nennt die Sorte ohne Kreuzung");  // ↳ Der Weg zur Saatgutbank ohne Zuchtangebot.
+        GD.Print("OK HANDELSSORTEN 3D · Saxa und Harzfeuer F1 geliefert und für die Aussaat gewählt, Tomate mit Sorte in der Kulturwahl, Sortenname aus dem Handel, ohne Auslese und Kreuzung, Hof unverändert · Saatplan und Beetinspektor nennen die Sorte");  // ↳ Meldet die geprüften Bedienwege.
     }  // ↳ Ende von TradeSeedChecks
 }  // ↳ Ende von Main

@@ -1,6 +1,6 @@
 # Das Pflanzenbuch im Hofalltag
 
-**Windows x64 · 1.4.0.0**
+**Windows x64 · 1.5.0.0**
 
 Du möchtest wissen, was du anbauen kannst? Öffne **Saatgut → Pflanzenbuch** und wähle **Im Spiel**. Suchst du eine bestimmte Sorte auf einer Saatguttüte, beginne unter **Handel → Hofatlas → Sorten**. Dort siehst du, ob du die zugehörige Kultur im Fachmarkt findest.
 
@@ -20,7 +20,9 @@ Im Hofatlas zeigt **Nur im Spiel** unter **Sorten** die neun spielbaren Obstsort
 
 Bei **58 Saatgutnamen** gelangst du auf diesem Weg zu **20 Grundkulturen**. Entscheidend ist die genaue Zuordnung im Pflanzenbuch. Die übrigen 90 Karten dienen zum Nachschlagen. Die Saatgutnamen haben keine eigenen Anbauwerte. Mehr dazu unter [Welche Sorten kann ich anbauen?](SPIELTIPPS.md#welche-sorten-kann-ich-anbauen).
 
-> **In Entwicklung auf main · Handelssorten** · Diese 58 Sorten kaufst du über **Sorte im Fachmarkt** als eigene Saat. Jede hat feste Stufen für Ertrag, Geschmack, Wuchstempo und Widerstandskraft. Samenfeste Sorten sind in allen Anlagen reinerbig, die acht F1-Hybriden mischerbig. Eine Stufe weicht nur dort von der Mitte ab, wo das Angebot es belegt: Saxa, Meikoningin und Sugar Baby gelten als früh, Superschmelz als spät. Alle übrigen Stufen entsprechen der Handelssaat. Die 90 übrigen Karten bleiben Nachschlagekarten ohne Ersatzsaat.
+> **In Entwicklung auf main · Paprika, Chili und Peperoni** · Paprika ist im Pflanzenbuch die Art *Capsicum annuum*. Blockpaprika, Spitzpaprika und Cayenne-Chili sind Kulturformen derselben Art und keine eigenen Arten. Chili steht für die scharfen Früchte mehrerer Capsicum-Arten. Dieser Eintrag dient nur zum Nachschlagen und bietet keine Saat an. Suchst du nach „Peperoni“ oder „Cayenne“, öffnet sich das Cayenne-Chili mit **Saat kaufen** und **Aussaat**. Im Hofatlas führen California Wonder, Pusztagold und Yolo Wonder B zur Paprikasaat. Damit gelangst du über 61 Saatgutnamen zu 21 Grundkulturen. Lemon Drop, Bhut Jolokia Red und Trinidad Moruga Scorpion gehören zu anderen Capsicum-Arten. Bendigo F1 und Thor F1 sind als Block- und Spitzpaprika eingetragen. Diese Karten bleiben zum Nachschlagen.
+
+> **In Entwicklung auf main · Handelssorten** · Diese 61 Sorten kaufst du über **Sorte im Fachmarkt** als eigene Saat. Jede hat feste Stufen für Ertrag, Geschmack, Wuchstempo und Widerstandskraft. Samenfeste Sorten sind in allen Anlagen reinerbig, die acht F1-Hybriden mischerbig. Eine Stufe weicht nur dort von der Mitte ab, wo das Angebot es belegt: Saxa, Meikoningin und Sugar Baby gelten als früh, Superschmelz als spät. Alle übrigen Stufen entsprechen der Handelssaat. Die 87 übrigen Karten bleiben Nachschlagekarten ohne Ersatzsaat.
 
 ## Die Obstwiese
 
@@ -68,13 +70,15 @@ Wähle die [Pflanzdichte](SPIELTIPPS.md#welche-pflanzdichte-passt-zum-beet) und 
 
 ## Welchen Zahlen kann man welche Bedeutung geben?
 
-| Bereich | Windows 1.4.0.0 | Bedeutung |
+| Bereich | Windows 1.5.0.0 | Bedeutung |
 | --- | ---: | --- |
 | Namen im Pflanzenbuch | 340 | 331 Pflanzenbegriffe, 8 Pilze und 1 Flechte |
 | Zugeordnete Taxa | 276 | Mehrere Namen können zur selben Art gehören. Auch Gattungen und Sammelbegriffe zählen mit. |
 | Namen mit eigenem Spielprofil | 36 | 30 Beetkulturen und 6 Obstarten |
 | Namen zum Nachschlagen | 304 | Ohne eigenes Anbauprofil |
 | Sortenkarten im Hofatlas | 157 | 9 Obstsorten mit eigener Spielmechanik und 148 Saatgutnamen |
+
+> **In Entwicklung auf main** · Mit Paprika und Cayenne-Chili zählt das Pflanzenbuch 341 Namen, davon 332 Pflanzenbegriffe. 38 Namen haben ein eigenes Spielprofil, darunter 32 Beetkulturen, und 303 dienen zum Nachschlagen.
 
 Die 148 Saatgutkarten verweisen auf 95 verschiedene Einträge im Pflanzenbuch. Selbst gezüchtete Linien deines Hofs kommen gesondert hinzu. Du findest sie in der Saatgutbank. **In Entwicklung auf main** liegen dort auch gekaufte Handelssorten.
 

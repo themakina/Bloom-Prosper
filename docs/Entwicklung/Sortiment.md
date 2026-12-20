@@ -5,7 +5,7 @@ Im [Kartenverzeichnis](../Hofgarten/Kartenbedarf.tsv) steht für jede der 339 ne
 ## Was heute im Entwicklungsstand funktioniert
 
 - **Einkaufen und arbeiten** · Die sieben [Handwerkzeuge](../Weitental2/SPIELTIPPS.md#was-bringen-die-neuen-werkzeuge) beschleunigen jeweils eine Arbeit der Spielfigur nach dem Entladen. Wer selten Bäume schneidet, kann das Geld für die Baumsäge sparen.
-- **Saat finden und kaufen** · 58 der 148 neuen Saatgutnamen haben die genaue Pflanzenkennung einer von 20 Beetkulturen. Seit BP-036.03 sind sie eigene Saatartikel im Fachmarkt, zum Preis der Saat ihrer Kultur. Die Lieferung legt in der Saatgutbank eine Linie mit festen Erbanlagen an. Eine Stufe weicht nur ab, wo der Kartentext sie belegt: Saxa, Meikoningin und Sugar Baby sind früh, Superschmelz ist spät. „F1“ im Namen heißt Hybride, sonst samenfest. Die übrigen 90 Karten führen zum Pflanzenbuch, ohne Ersatzsaat.
+- **Saat finden und kaufen** · 61 der 148 neuen Saatgutnamen haben die genaue Pflanzenkennung einer von 21 Beetkulturen, mit drei Paprikasorten seit BP-035.03. Seit BP-036.03 sind sie eigene Saatartikel im Fachmarkt, zum Preis der Saat ihrer Kultur. Die Lieferung legt in der Saatgutbank eine Linie mit festen Erbanlagen an. Eine Stufe weicht nur ab, wo der Kartentext sie belegt: Saxa, Meikoningin und Sugar Baby sind früh, Superschmelz ist spät. „F1“ im Namen heißt Hybride, sonst samenfest. Saatplan und Beetinspektor nennen die Sorte. Die übrigen 87 Karten führen zum Pflanzenbuch, ohne Ersatzsaat.
 - **Standort wählen** · Vor der Aussaat Bodenwärme und Feuchte am Beet vergleichen. Der Tagesregen gilt fürs Freiland. Die drei Karten lesen vorhandene Werte aus. Die Simulation kennt noch keine eigenständige Boden-pH-Probe.
 
 ## Welche Entscheidungen als Nächstes zählen

@@ -85,7 +85,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(PlanningSeed)return;  // ↳ Der Saatplan markiert seine eigene Fläche und bietet keinen Direktauftrag im Hof an.
         if(App.Tool=="sow" && App.Hover is Cell plantCell && V.At(plantCell) is {Grows:true,Owner:0} target && F.Find(target.Id) is {Crop:""} bed){  // ↳ Die Vorschau folgt der berührten Nutzfläche.
             var pattern=Planting.For(Valley.Content.Goods[App.Crop],App.Density).On(bed.SquareMetres);  // ↳ Verwendet dieselbe Fläche wie der Auftrag.
-            bool enough=V.FreeSeed(App.Crop)>=pattern.Portions&&(!Valley.SeedCrop(App.Crop)||V.SeedPlan(App.Crop,App.Density,bed.SquareMetres).Ok);  // ↳ Auch bei Zuchtlinien muss ein einzelner Saatposten reichen.
+            bool enough=V.FreeSeed(App.Crop)>=pattern.Portions&&(!V.BankCrop(App.Crop)||V.SeedPlan(App.Crop,App.Density,bed.SquareMetres).Ok);  // ↳ Auch bei Zuchtlinien und gekauften Sorten muss ein einzelner Saatposten reichen.
             Outline(target,enough?Mint:Coral,.22f,3.8f);  // ↳ Ruft Outline auf
             var roots=target.Form?.Roots(pattern.Plants);  // ↳ Initialisiert roots mit target.Form?.Roots(pattern.Plants)
             for(int k=0;k<pattern.Plants;k++){  // ↳ Wiederholt den Schritt, solange k<pattern.Plants
@@ -377,7 +377,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         T(area!=4?$"{area:0.##} m²   ·   {p.Plants} Pflanzplätze":Valley.Content.Goods[App.Crop].Name+(p.Plants==1?"   ·   Einzelpflanze":$"   ·   {p.Across} × {p.Rows}   ·   {p.PitchCm} × {p.RowCm} cm"),Left,559,Span,17,Green);  // ↳ Ruft T auf
         T(area!=4?$"{p.Portions} × Saat  ·  max. {p.Yield}  ·  voll {Math.Ceiling(area*250)/100:0.##} l":$"{p.Portions} × Saat   ·   max. {p.Yield}   ·   Wasser {p.Water} %",Left,584,Span,17,Ink);  // ↳ Ruft T auf
         // One bed takes its seed from one lot. Trade seed comes first unless a line was chosen in the seed bank.
-        var lot=Valley.SeedCrop(App.Crop)?V.SeedPlan(App.Crop,App.Density,area):null;  // ↳ Initialisiert lot mit je nach Valley.SeedCrop(App.Crop) entweder V.SeedPlan(App… oder null
+        var lot=V.BankCrop(App.Crop)?V.SeedPlan(App.Crop,App.Density,area):null;  // ↳ Zeigt den Saatposten bei Zuchtkulturen und bei Kulturen mit gekaufter Handelssorte (BP-036.03), sonst nur die Saatmenge.
         bool short_=V.FreeSeed(App.Crop)<p.Portions;  // ↳ Initialisiert short_ mit V.FreeSeed(App.Crop)<p.Portions
         T(short_?$"{V.FreeSeed(App.Crop)} frei · {V.OrderedSeed(App.Crop)} bezahlt · {p.Portions} nötig":lot is {Ok:false}?"Saatposten reicht nicht   ·   Saatgutbank öffnen":  // ↳ Noch nicht abgeladene Bestellungen ersetzen keine freie Saat.
             p.GradePenalty>0?"Weniger Licht. Mehrertrag braucht N, P, K.":"Bodenbedarf pro Tag   ·   N "+p.N+"   P "+p.P+"   K "+p.K,Left,609,Span,16,Fade);  // ↳ Verknüpft die Teilausdrücke mit >
@@ -659,10 +659,11 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         var tile=F.Find(b.Id);  // ↳ Initialisiert tile mit F.Find(b.Id)
         var invitation=b.Kind=="inn"?InnAtDoor():null;  // ↳ Nur am Gasthaus nach einer aktuellen Einladung suchen.
         bool bredBed=b.Owner==0&&b.Grows&&tile is {Crop.Length:>0}&&Valley.SeedCrop(tile.Crop);  // ↳ Initialisiert bredBed mit b.Owner==0&&b.Grows&&tile is {Crop…
+        bool lineBed=bredBed||b.Owner==0&&b.Grows&&tile is {Crop.Length:>0}&&V.StrainOf(tile).Variety!=null;  // ↳ Ein Beet mit gekaufter Handelssorte nennt seine Saat wie eine Zuchtkultur, Kreuzungen bleiben bei bredBed (BP-036.03).
         bool outdoor=b.Kind=="bed"&&b.Owner==0;  // ↳ Initialisiert outdoor mit b.Kind=="bed"&&b.Owner==0
         bool divide=outdoor&&tile is {Crop:""};  // ↳ Initialisiert divide mit outdoor&&tile is {Crop:""}
         string heading=outdoor&&b.Form?.Slice!=null?$"Teil · Beet {b.BedNumber}":outdoor?(b.Raised?"Hochbeet":"Ebenerdig"):V.Owner(b.Owner);  // ↳ Auch nach der Aussaat bleibt die gemeinsame Beetnummer sichtbar.
-        MarkSide(b,$"{heading}   /   {b.Area:0.##} m²   ·   {b.Id}",tile is {Crop.Length:>0}?Valley.Content.Goods[tile.Crop].Name:b.Pavers?"Pflasterweg":b.Kind=="apple"?Valley.FruitName(b.Cultivar):b.Spec.Name,(bredBed?593:543)+(invitation!=null||outdoor||tile!=null&&Bloom.Game.PerennialHerb(tile.Crop)?50:0));  // ↳ Behält bei eigenen Stücken die fachliche Überschrift neben der Kennzeichnung.
+        MarkSide(b,$"{heading}   /   {b.Area:0.##} m²   ·   {b.Id}",tile is {Crop.Length:>0}?Valley.Content.Goods[tile.Crop].Name:b.Pavers?"Pflasterweg":b.Kind=="apple"?Valley.FruitName(b.Cultivar):b.Spec.Name,(lineBed?593:543)+(invitation!=null||outdoor||tile!=null&&Bloom.Game.PerennialHerb(tile.Crop)?50:0));  // ↳ Behält bei eigenen Stücken die fachliche Überschrift neben der Kennzeichnung.
         if(tile is {Crop.Length:>0}){  // ↳ Führt den Zweig aus, wenn tile is {Crop.Length:>0}
             var p=Planting.For(tile);  // ↳ Initialisiert p mit Planting.For(tile)
             T(p.Plants==1?"Einzelpflanze":b.Form!=null?$"{p.Plants} Plätze in der Kontur":$"{p.Plants} Plätze   ·   {p.PitchCm} × {p.RowCm} cm",Left,235,tile.Crop==""?Span:186,17,Green);  // ↳ Ruft T auf
@@ -906,17 +907,17 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(outdoor){  // ↳ Führt den Zweig aus, wenn outdoor
             if(divide)Button(Left,652,170,40,"Mischkultur",()=>OpenMixedBed(b),size:16,control:"Mischkultur",  // ↳ Bietet „Mischkultur“ als Aktion an, falls divide
                 advice:"Dieses Beet in getrennt bepflanzbare Bereiche unterteilen oder wieder vereinen.");  // ↳ Übergibt "Dieses Beet in getrennt bepflanzbare…
-            Button(Left+(perennial||divide?177:0),bredBed?702:652,perennial||divide?170:Span,40,perennial||divide?(b.Raised?"Ebenerdig":"Zum Hochbeet"):b.Raised?"Wieder ebenerdig anlegen":"Zum Hochbeet umbauen",()=>{  // ↳ Bietet „Beet umbauen“ als Aktion an
+            Button(Left+(perennial||divide?177:0),lineBed?702:652,perennial||divide?170:Span,40,perennial||divide?(b.Raised?"Ebenerdig":"Zum Hochbeet"):b.Raised?"Wieder ebenerdig anlegen":"Zum Hochbeet umbauen",()=>{  // ↳ Bietet „Beet umbauen“ als Aktion an
                 if(!App.Act(V.ChangeBed(b.Id,!b.Raised),true))return;  // ↳ Beendet den Aufruf, falls !App.Act(V.ChangeBed(b.Id,!b.Raised)…
                 App.RemovePrompt=false;  // ↳ Setzt App.RemovePrompt auf false
                 View.UpdateBedFocus(V.By(b.Id)!);  // ↳ Ruft View.UpdateBedFocus mit V.By(b.Id)! auf
             },blocked:V.Busy?"Schließe zuerst die laufenden Arbeiten ab.":null,size:16,control:"Beet umbauen",  // ↳ Ende von anonyme Funktion
                 advice:BedAdvice(!b.Raised)+" Kostenlos. Kultur, Erde und Feldversuch bleiben erhalten.");  // ↳ Übergibt BedAdvice(!b.Raised)+" Kostenlos. Kultur,…
         }  // ↳ Ende von Bedingung outdoor
-        if(bredBed){  // ↳ Führt den Zweig aus, wenn bredBed
+        if(lineBed){  // ↳ Zeigt die Saat des Beets bei Zuchtlinien, Handelssaat der Zuchtkulturen und gekauften Handelssorten.
             var strain=V.StrainOf(tile!);  // ↳ Initialisiert strain mit V.StrainOf(tile!)
             Button(Left,652,Span,40,$"{V.StrainName(strain)}   ·   {Valley.Standing(strain)}   ›",()=>OpenSeedBank(bed:b.Id,tab:0),size:15,control:"Zuchtbuch",  // ↳ Bietet „Zuchtbuch“ als Aktion an
                 advice:"Merkmale, Stammbaum und Herkunft dieser Saat in der Saatgutbank ansehen.");  // ↳ Übergibt "Merkmale, Stammbaum und Herkunft dieser…
-        }  // ↳ Ende von Bedingung bredBed
+        }  // ↳ Ende von Bedingung lineBed
     }  // ↳ Ende von Info
 }  // ↳ Ende von Hud

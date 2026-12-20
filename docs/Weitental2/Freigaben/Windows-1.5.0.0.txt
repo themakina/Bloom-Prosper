@@ -1,0 +1,11 @@
+Bloom & Prosper 1.5.0.0 · 20.12.2026 · Windows x64
+Spielcode 090a51fe94ba5d72a069ecfd98c3b16b6b1f42c81595a4bd71016f0354f3b545
+Windows-Lauf https://github.com/themakina/Bloom-Prosper/actions/runs/50662021982
+Godot 4.8 .NET · .NET 11
+OK Export mit Build-Weitental.ps1 -Gezielt
+OK ZIP mit check_package.py --compare · 331340976 Bytes
+OK Spieltest.ps1 aus dem entpackten Paket mit -Referenz29
+OK Prüfsumme nach erneutem Download des Release-Entwurfs
+SHA256 982a5570f806b0b410a64ddc8fa3a7d1de8f1dd7c5fc6f7952f94ba1ce1b34b3 Bloom-Prosper-1.5.0.0-Windows-x64.zip
+Zweiter Versuch desselben Laufs. Im ersten bestand das Spiel alle Proben, Spieltest.ps1 brach aber ab, weil Godot beim Beenden nicht freigegebene Ressourcen als ERROR meldete.
+Eine persönliche Spielabnahme mit Bild und Ton steht aus.

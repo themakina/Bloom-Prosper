@@ -70,7 +70,7 @@ static class ContentTests  // ↳ Definiert die Klasse ContentTests
         Check(only.Contains("Ziegenmilch")&&only.Contains("Blütenhonig")&&register.Single(e=>e.Id=="tier.ziege").Gaps.SequenceEqual(["ohne Spielfunktion"]),"nur katalogisiert");  // ↳ Prüft „nur katalogisiert“
         Check(register.Single(e=>e.Id=="tier.huhn").Level>=6&&register.All(e=>e.Level<8||e.Gaps.Length==0),"Zustände");  // ↳ Prüft „Zustände“
         var genera=ResourceRegister.SharedGenera(Valley.Atlas);  // ↳ Initialisiert genera mit ResourceRegister.SharedGenera(Valley.Atlas…
-        Check(genera.Any(g=>g.SequenceEqual(["Chili","Paprika"])),"Gattung mit mehreren Namen");  // ↳ Prüft „Gattung mit mehreren Namen“
+        Check(genera.Any(g=>g.SequenceEqual(["Quendel","Thymian"]))&&!genera.Any(g=>g.Contains("Paprika")),"Gattung mit mehreren Namen");  // ↳ Paprika ist seit BP-035.03 die Art Capsicum annuum, Chili bleibt allein der Sammelname der Gattung.
         void Rejects(Catalog trial,string what){  // ↳ Definiert die lokale Funktion Rejects
             try{ResourceRegister.Validate(ResourceRegister.Entries(db,trial),db,trial,Valley.Atlas);}  // ↳ Beginnt den Abschnitt mit Fehlerbehandlung
             catch(InvalidDataException){return;}  // ↳ Behandelt InvalidDataException
