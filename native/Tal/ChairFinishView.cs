@@ -205,7 +205,13 @@ public partial class Hud{  // ↳ Teilt den Farbmischer mit der bestehenden Haus
         const float scale=34;var centre=new Vector2(Left+69,500);  // ↳ Die vier mal drei Meter große Terrasse passt zwischen Regler und Rückstellung.
         var offset=Architecture.TerraceTable;var table=centre+new Vector2(offset.X,offset.Z)*scale;  // ↳ Derselbe Versatz wie beim Fuß des Sonnenschirms.
         var size=Architecture.TerraceSpan*scale;Box(centre.X-size.X/2,centre.Y-size.Y/2,size.X,size.Y,Pine,7);  // ↳ Der Rand folgt der tatsächlichen Pflasterfläche.
-        DrawCircle(table,scale*.50f,Sub,true,-1,true);DrawCircle(table,2,Ink);  // ↳ Die Tischplatte und ihr Mittelpunkt dienen als Maßbezug.
+        if(move.Preview.OnDeck(ChairFinish.Table))DrawCircle(table,scale*.50f,Sub,true,-1,true);  // ↳ Ein fortgestellter Tisch fehlt auch in der Draufsicht.
+        if(move.Preview.OnDeck(ChairFinish.Parasol))DrawCircle(table,2,Ink);  // ↳ Nur den vorhandenen Mast markieren.
+        for(int part=ChairFinish.Grass;part<=ChairFinish.White;part++){  // ↳ Die drei Kübel wie im Modell einzeln prüfen.
+            if(!move.Preview.OnDeck(part))continue;  // ↳ Im Lager und im Garten bleibt der Platz auf der Terrasse leer.
+            var at=Architecture.PieceOrigin(part);  // ↳ Die echte örtliche Mitte der Keramik übernehmen.
+            DrawCircle(centre+new Vector2(at.X,at.Z)*scale,8,Ochre,true,-1,true);  // ↳ Belegte Stellen neben den Stühlen zeigen.
+        }  // ↳ Ende der Kübelansicht.
         for(int n=1;n<=2;n++){  // ↳ Zeigt auch die unveränderte Lage des Nachbarstuhls.
             if(!move.Preview.OnDeck(n))continue;  // ↳ Die Pflasterskizze zeigt nur Stühle, die tatsächlich am Tisch stehen.
             var p=table+Architecture.ChairOffset(move.Preview,n)*scale;  // ↳ Ein besetzter Stuhl bleibt wie im Modell am ursprünglichen Ort.

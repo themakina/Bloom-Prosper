@@ -526,7 +526,7 @@ public partial class Main{  // ↳ Prüft das Gestaltungswerkzeug direkt am gedr
         FocusOnGardenSeat();CheckOrigin(key);  // ↳ Der Rückweg endet bei der aktuellen Einzelkarte auf der Wiese.
         Must(prior.SequenceEqual(ValleyStore.Encode(V))&&Tones(World.ChairMesh(key),Vector3.Zero).SequenceEqual(paint)&&Tones(World.ChairMesh(id),right).SequenceEqual(otherPaint),"Abbruch erhält beide Farben und den gesamten Hof");  // ↳ Keine Farbkosten oder verdeckten Änderungen.
         GD.Print("OK GARTENPIPETTE 3D · Tischstuhl zur Wiese, Zielkamera, Kreidelasur, ausdrückliche Übertragung und Abbruch ohne Zahlung");  // ↳ Erst nach der Rückkehr zum Ziel und dem Vergleich aller Daten melden.
-        string Label(Site place)=>$"Treffer {mark.Name} · links · {place.At.X}, {place.At.Z} m";  // ↳ Die Seite identifiziert den Stuhl, die Koordinaten den jeweils aktuellen Standort.
+        string Label(Site place)=>place.Kind=="terrace"?$"Treffer {mark.Name} · links · {place.At.X}, {place.At.Z} m":$"Treffer {mark.Name} · links · {place.X:0.00} / {place.Z:0.00} m";  // ↳ Im Garten gehört die Zentimeterposition zum Sitz.
         IEnumerable<int> Search(Site place,Site previous){  // ↳ Die zweite Suche erfasst auch eine veraltete Zuordnung nach dem Zurückstellen.
             Open("find");yield return 0;var edit=Ui.Widget<LineEdit>("global");  // ↳ Verwendet die sichtbare Hofsuche.
             edit.GrabFocus();edit.Text=mark.Name;edit.EmitSignal(LineEdit.SignalName.TextChanged,mark.Name);yield return 0;  // ↳ Sucht nach der schon zuvor bezahlten und benannten Sitzfläche.
@@ -676,7 +676,7 @@ public partial class Main{  // ↳ Prüft das Gestaltungswerkzeug direkt am gedr
         foreach(int f in BrushClick("Schirm beauftragen"))yield return f;yield return 0;Balance(key,true);  // ↳ Erst die ausdrückliche Bestätigung bucht die Textilfarbe.
         LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));Paused=true;yield return 0;yield return 0;Balance(key,true);  // ↳ Muster, Name und Standort müssen auch nach der Zahlung zusammenbleiben.
         CheckParasolMesh(outdoor,World.ChairMesh(key),true,"1100110010",Vector3.Zero);  // ↳ Zeigt die tatsächlich geladene Farbwirkung einschließlich des unveränderten Masts.
-        string Label(Site site)=>$"Treffer {mark.Name} · Mitte · {site.At.X}, {site.At.Z} m";  // ↳ Das Kennzeichen folgt demselben Schirm an beiden Orten.
+        string Label(Site site)=>site.Kind=="terrace"?$"Treffer {mark.Name} · Mitte · {site.At.X}, {site.At.Z} m":$"Treffer {mark.Name} · Mitte · {site.X:0.00} / {site.Z:0.00} m";  // ↳ Der Mast folgt seiner genauen eigenen Lage.
         IEnumerable<int> Search(Site location,Site previousSite){  // ↳ Ein Wechsel muss auch einen bestehenden Suchindex erneuern.
             Open("find");yield return 0;var edit=Ui.Widget<LineEdit>("global");  // ↳ Öffnet das reguläre Suchfeld.
             edit.GrabFocus();edit.Text=mark.Name;edit.EmitSignal(LineEdit.SignalName.TextChanged,mark.Name);yield return 0;  // ↳ Ruft das bisherige Schirmkennzeichen auf.
@@ -774,6 +774,35 @@ public partial class Main{  // ↳ Prüft das Gestaltungswerkzeug direkt am gedr
         Must(Other().ChairColours.Style(id+1)==style&&Other().ChairColours.SeatOne==0xc48639&&First()==original&&V.F.Money==cash-6.05m,"Ziel, Farben und Kosten nach Laden");  // ↳ Keine versehentliche Änderung am Ausgangsschirm.
         GD.Print("OK MUSTERTRANSFER 3D · vier Sitze, Metall gesperrt, Abbruch, Einzelwahl, Muster 2× um 36° gedreht, acht geänderte Bahnen für 6,05 € nach Laden");  // ↳ Anzeige, Wirkung und Abrechnung gemeinsam.
     }  // ↳ Die ursprüngliche Terrassenauswahl bleibt unabhängig.
+    IEnumerable<int> PatioClearanceChecks(){  // ↳ Gleichnamige Kübel gezielt auseinanderhalten und einen Antritt nutzen.
+        var farm=Valley.Create(263);farm.F.Money=500;int id=farm.F.Next;const int pot=ChairFinish.Lilac;  // ↳ Die zwei Terrassen besitzen jeweils dieselbe Hortensie.
+        Must(farm.Build("terrace",new(3,-4),1).Ok&&farm.Build("terrace",new(-7,6)).Ok,"Zwei Gruppen für den Antritt");  // ↳ Nur die erste Terrasse ist gedreht.
+        LoadWorld(farm);Open("");Paused=true;yield return 0;yield return 0;  // ↳ Die Pausenzeit während der Vergleiche anhalten.
+        Site Table()=>V.By(id)!;  // ↳ Nach einem Handgriff immer die aktuelle Terrassenkarte verwenden.
+        var start=Table();decimal cash=V.F.Money;  // ↳ Kosten und Sitzlage später vollständig vergleichen.
+        foreach(int key in new[]{id,id+1}){  // ↳ Beide Kübel erhalten absichtlich dasselbe Zeichen.
+            Must(V.SetMark(V.By(key)!,pot,"Veilchen",0x26724a,MarkShape.Kreis,null).Ok,"Gleichnamige Einträge");  // ↳ Auch die Farbe unterscheidet die beiden nicht.
+            InspectPiece(key,pot,true);yield return 0;yield return 0;Hit("Einlagern");yield return 0;  // ↳ Über die Karte einzeln ins Lager bringen.
+        }  // ↳ Ende der Vorbereitung.
+        var other=V.By(id+1);  // ↳ Der zweite Eintrag darf sich nicht mitändern.
+        InspectPiece(id,2,true);yield return 0;Hit("Stuhl stellen");yield return 0;yield return 0;  // ↳ Genau den rechten Stuhl der ersten Terrasse auswählen.
+        Ui.Widget<HSlider>("chair.x").Value=1190;Ui.Widget<HSlider>("chair.z").Value=380;Ui.Widget<HSlider>("chair.turn").Value=-90;yield return 0;yield return 0;  // ↳ Die frühere Stellfläche ist jetzt frei.
+        Must(Ui.ChairDraft is {Ready:true,Number:2}&&Ui.HasAction("Stuhlposition übernehmen"),"Kein unsichtbarer Kübel im Weg");Ui.AuditFaces();  // ↳ Die Vorschau lässt die Bewegung zu.
+        Hit("Stuhlposition übernehmen");yield return 0;LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));Open("");Paused=true;yield return 0;yield return 0;  // ↳ Die geänderte Lage mit beiden Lagerstücken übernehmen.
+        IEnumerable<int> Search(){  // ↳ Die beiden gleichnamigen Karten über die Hofsuche aufrufen.
+            Open("find");yield return 0;var field=Ui.Widget<LineEdit>("global");field.Text="Veilchen";field.EmitSignal(LineEdit.SignalName.TextChanged,field.Text);yield return 0;yield return 0;  // ↳ Die Namen allein ergeben zwei Treffer.
+            Must(Ui.HasAction($"Treffer Veilchen · Lager · Terrasse #{id+1} · Violett"),"Nachbargruppe im Lager");  // ↳ Die zweite Zuordnung bleibt erhalten.
+            Hit($"Treffer Veilchen · Lager · Terrasse #{id} · Violett");yield return 0;yield return 0;  // ↳ Über die dauerhafte Kennung die erste Terrasse wählen.
+            Must(Selected==id&&TerracePart==pot&&Ui.ReadingSite!=id,"Genau die eingelagerte Hortensie");  // ↳ Keine schwebende Weltkarte für Lagerware.
+        }  // ↳ Ende der gezielten Suche.
+        foreach(int frame in Search())yield return frame;  // ↳ Der Platz ist noch belegt.
+        Must(Ui.Locked("Zurückstellen")&&!Ui.HasAction("Zurückstellen")&&Table().ChairColours.PlaceTwo==new ChairPose(1190,380,-90),"Kein Kübel vor dem Stuhl");  // ↳ Auch nach dem Laden gilt die umgekehrte Sperre.
+        InspectPiece(id,2,true);yield return 0;Hit("Stuhl stellen");yield return 0;Hit("Stuhl zurücksetzen");yield return 0;Hit("Stuhlposition übernehmen");yield return 0;  // ↳ Den Antritt wieder verlegen.
+        foreach(int frame in Search())yield return frame;  // ↳ Dieselbe Lagerkarte erneut aufrufen.
+        Hit("Zurückstellen");yield return 0;yield return 0;  // ↳ Nur die erste Hortensie zurückholen.
+        Must(Table()==start&&V.By(id+1)==other&&V.MarkOf(id,pot)?.Name=="Veilchen"&&V.F.Money==cash,"Sitz, Kübel und Kasse wieder wie vorher");  // ↳ Keine neue Buchung oder Verwechslung.
+        GD.Print("OK KÜBELABSTAND 3D · zwei gleichnamige Lagerkarten, freier Stuhlplatz, gesperrte und erlaubte Rückkehr nach Laden");  // ↳ Nur nach dem vollständigen Rückweg melden.
+    }  // ↳ Ende der gemeinsamen Objektprobe.
     IEnumerable<int> FurnitureStorageChecks(){  // ↳ Rückweg aus dem Lager auch ohne Weltposition und ohne Auswahlreiter.
         var farm=Valley.Create(263);farm.F.Money=500;int id=farm.F.Next;  // ↳ Zwei benachbarte Gruppen mit getrennten Namen und Bauteilen.
         Must(farm.Build("terrace",new(3,-4),1).Ok&&farm.Build("terrace",new(-7,6)).Ok,"Terrassen für das Lager");  // ↳ Die zweite Terrasse dient als Vergleich.
@@ -791,7 +820,7 @@ public partial class Main{  // ↳ Prüft das Gestaltungswerkzeug direkt am gedr
                 LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));Open("");Paused=true;yield return 0;yield return 0;  // ↳ Eine eigene Zielsuche nach Laden.
                 Open("find");yield return 0;var query=Ui.Widget<LineEdit>("global");  // ↳ Über das normale Suchfeld zum Lager.
                 query.GrabFocus();query.Text="Eingelagert";query.EmitSignal(LineEdit.SignalName.TextChanged,query.Text);yield return 0;yield return 0;  // ↳ Der Suchbegriff funktioniert ohne den eigenen Namen.
-                Hit($"Treffer Gartenruhe · Lager · links · {Table().At.X}, {Table().At.Z} m");yield return 0;yield return 0;  // ↳ Das Kennzeichen führt zur richtigen Einzelkarte.
+                Hit($"Treffer Gartenruhe · Lager · Terrasse #{id} · links");yield return 0;yield return 0;  // ↳ Im Lager gilt die Kennung der Terrasse ohne vorgetäuschten Standort.
                 Must(Panel=="info"&&TerracePart==1&&Selected==id&&Ui.ReadingSite!=id,"Kein schwebendes Schild im Hof");  // ↳ Keine falsche Position auf der Terrasse.
                 KeyPress(Key.F1);yield return 0;Must(Ui.Explaining&&Ui.GuideTopic=="stuhl","Hilfe für das Möbellager");KeyPress(Key.Escape);yield return 0;  // ↳ Nur die Hilfe schließen.
                 var held=ValleyStore.Encode(V);Hit("Frei stellen");yield return 0;KeyPress(Key.Escape);yield return 0;yield return 0;  // ↳ Kein Auslagern beim Werkzeugwechsel.
@@ -953,6 +982,7 @@ public partial class Main{  // ↳ Prüft das Gestaltungswerkzeug direkt am gedr
             foreach(int frame in GardenParasolChecks(id))yield return frame;  // ↳ Der Schirm desselben Tisches folgt nach der Rückkehr beider Sitze.
             foreach(int frame in TwinSeatChecks())yield return frame;
             foreach(int frame in SampleAndPatternChecks())yield return frame;  // ↳ Unterschiedliche Gruppen und Materialien trennen.
+            foreach(int frame in PatioClearanceChecks())yield return frame;  // ↳ Stuhl und Kübel über dieselbe Terrassenkennung führen.
             foreach(int frame in FurnitureStorageChecks())yield return frame;  // ↳ Einlagerung vor der freien Aufstellung prüfen.
             foreach(int frame in PatioPieceChecks())yield return frame;  // ↳ Bestehende Stuhlprobe um Tisch und drei Kübel ergänzen.  // ↳ Ergänzt die Einzelproben um zwei Sitze am selben Zugang mit freiem Schirm.
             var found=Ui.FaceIssues.Except(issues).ToArray();Must(found.Length==0,string.Join(" / ",found));  // ↳ Untersucht Beschriftungen und Bedienflächen.

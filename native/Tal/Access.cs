@@ -115,7 +115,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 string kind=PieceKind(part),name=tag?.Badge.Name??kind;  // ↳ Der eigene Name steht vor der Gattungsbezeichnung.
                 var position=V.FurnitureLocation(site,part);  // ↳ Zeigt den aktuellen Gartenplatz auch beim gleichnamigen Gegenstück.
                 bool stored=site.ChairColours.InStore(part);  // ↳ Die Treffer bleiben einzeln auffindbar, auch ohne Weltposition.
-                string side=(stored?"Lager · ":"")+$"{TableSide(part)} · {position.At.X}, {position.At.Z} m";  // ↳ Trennt gleich benannte Stücke auch auf mehreren Terrassen.
+                string side=stored?$"Lager · Terrasse #{site.Id} · {TableSide(part)}":position!=site?$"{TableSide(part)} · {position.X:0.00} / {position.Z:0.00} m":$"{TableSide(part)} · {position.At.X}, {position.At.Z} m";  // ↳ Im Lager die zugehörige Terrasse, auf der Wiese die genaue Lage statt des Meterfelds nennen.
                 void OpenPiece(){  // ↳ Öffnet direkt die Aktionen des einzelnen Stücks.
                     if(V!=farm||V.By(site.Id)!=site||V.FurnitureLocation(site,part)!=position||V.MarkOf(site.Id,part)!=tag?.Badge){  // ↳ Eine inzwischen versetzte oder umbenannte Einrichtung muss erneut gewählt werden.
                         App.Tell("Das Objekt hat sich geändert. Suche es erneut.");return;  // ↳ Verhindert eine Auswahl im falschen Hof.
