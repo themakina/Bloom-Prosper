@@ -13,9 +13,12 @@ public sealed record ModulePolicy(Assistance Mode=Assistance.Classic,int Strengt
     ModelTier Tier=ModelTier.Balanced,Authority Permission=Authority.Dispatch)  // ↳ Übernimmt Tier vom Typ ModelTier
 {  // ↳ Beginn von ModulePolicy
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] public MarketLimits? Limits {get;init;}  // ↳ Ohne ausdrücklich gespeicherte Grenzen bleibt die bisherige Politik gültig.
-    internal bool ValidFor(string module)=>Valid()&&(module=="market"||Limits==null&&Mode!=Assistance.Recommendation);  // ↳ Diese Verkaufsgrenzen gelten nur für die verhandelten Hofstandgebote.
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] public TourLimits? Tour {get;init;}  // ↳ Alte Höfe ohne Einschränkung beibehalten.
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)] public bool PricePlans {get;init;}  // ↳ Nur neue Anbaupläne der Nachbarn dürfen mit eigenem Preisziel starten.
+    internal bool ValidFor(string module)=>Valid()&&(module=="market"||Limits==null&&Mode!=Assistance.Recommendation)&&(module=="logistics"||Tour==null)&&  // ↳ Grenzen sind an den jeweiligen Bereich gebunden.
+        (module=="world"||!PricePlans);  // ↳ Keine Preiswahl in fremden Bereichen.
     public bool Valid()=>Enum.IsDefined(Mode)&&Strength is >=1 and <=3&&Interval is 5 or 15 or 60 or 180&&  // ↳ Valid liefert Enum.IsDefined(Mode)&&Strength is >=1 and…
-        Enum.IsDefined(Tier)&&Enum.IsDefined(Permission)&&(Limits==null||Limits.Valid());  // ↳ Ruft Enum.IsDefined mit Tier auf
+        Enum.IsDefined(Tier)&&Enum.IsDefined(Permission)&&(Limits==null||Limits.Valid())&&(Tour==null||Tour.Valid());  // ↳ Auch beim Laden sämtliche Grenzen prüfen.
     public bool CanRead=>Mode!=Assistance.Off;  // ↳ CanRead liefert Mode!=Assistance.Off
     public bool CanOrder=>Mode is Assistance.Classic or Assistance.Decision or Assistance.Autonomous&&Permission==Authority.Dispatch;  // ↳ Auch mit früherem Auftragsrecht bleibt eine Empfehlung unverbindlich.
 }  // ↳ Ende von ModulePolicy

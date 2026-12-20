@@ -274,7 +274,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         else if(bond is {Strained:true} or {Promise:true}){  // ↳ Sonst gilt die Bedingung bond is {Strained:true} or {Promise:true}
             var social=V.Policy("relations");  // ↳ Initialisiert social mit V.Policy("relations")
             Button(158,690,381,44,"Um Aussprache bitten",()=>AskAmends(relative),  // ↳ Bietet „Um Aussprache bitten“ als Aktion an
-                blocked:!social.CanOrder?"Unter Bereiche → Bloom Social den Modus Klassisch oder Entscheidung wählen.":  // ↳ Übergibt !social.CanOrder?"Unter Bereiche → Bloom…
+                blocked:!social.CanOrder?"Unter Bereiche → Bloom Social die Auftragsfreigabe und den Modus Klassisch oder Entscheidung prüfen.":  // ↳ Auch die Freigabe kann eine Aussprache sperren.
                     bond.Promise?"Der Haushalt wartet auf die zugesagte verlässliche Lieferung.":  // ↳ Ergänzt die Argumente von Button
                     bond.Talked==F.Day?"Heute habt ihr bereits gesprochen. Morgen ist ein neues Gespräch möglich.":null,  // ↳ Verknüpft die Teilausdrücke mit ==
                 advice:"Ein Gespräch je Tag. Es kostet nichts und bucht nichts. Der Ausgang wird in der Erinnerung dieses Haushalts vermerkt.");  // ↳ Übergibt "Ein Gespräch je Tag. Es kostet nichts und…

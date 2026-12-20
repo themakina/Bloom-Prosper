@@ -98,11 +98,55 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(saved.SequenceEqual(ValleyStore.Encode(V))&&!V.Busy,"Preisempfehlung ohne Buchung oder Erinnerung");  // ↳ Der ganze Hof muss unverändert sein.
         Open("");GD.Print("OK PREISEMPFEHLUNG · Tagesrahmen, freier Bestand, Centprüfung, Abbruch, Preis einsetzen und Gegenangebot ohne Buchung · ",controls," Bedienflächen");  // ↳ Getrennte Abnahme ohne echtes Modell.
     }  // ↳ Ende der Preisprobe.
+    IEnumerable<int> FarmOfferChecks(){  // ↳ Im normalen Weltbereich eigene Mindestpreise für die nächsten Ernten erlauben.
+        Open("");LoadWorld(Valley.Create(263));yield return 0;  // ↳ Neuer Hof ohne vorherige Freigabe.
+        Open("options");yield return 0;Hit("Bloom Intelligence");yield return 0;  // ↳ Gewöhnlicher Bereichseinstieg.
+        foreach(int frame in Module("Bloom World","world"))yield return frame;  // ↳ Das vorhandene Suchfeld nutzen.
+        Must(!Ui.Widget<CheckButton>("world.price").ButtonPressed,"Bisherige Lieferungen ohne Preisversuch");  // ↳ Kein still geänderter Standard.
+        Choose("mind.mode",2);yield return 0;Ui.Widget<CheckButton>("world.price").ButtonPressed=true;yield return 0;Ui.AuditPremium();  // ↳ Freigabe und Preisversuch getrennt wählen.
+        Hit("Zum Spielmenü");yield return 0;Open("");Must(V.Finish().Ok,"Anbau mit Preisplan");  // ↳ Erste reale Kultur am Folgetag.
+        var farm=V.Neighbours.Single(f=>f.Plan!=null);var plan=farm.Plan!;  // ↳ Wirkliches Ziel im Saisonsortiment.
+        Must(plan.OwnPrice&&V.Policy("world").PricePlans,"Preis beim Anbau gebunden");  // ↳ Kein Ersatz bestehender Lieferungen.
+        while(V.F.Day<plan.Due-1)Must(V.Finish().Ok,"Bis zur ersten Preisrunde");  // ↳ Normale Tageswechsel.
+        V.F.Market[plan.Crop].Supply=60;Must(V.Finish().Ok,"Überangebot");  // ↳ Gezieltes Überschussszenario wie in der Kernprobe.
+        var before=ValleyStore.Encode(V);LoadWorld(ValleyStore.Decode(before));yield return 0;  // ↳ Der Preisversuch muss durch Laden erhalten bleiben.
+        Open("options");yield return 0;Hit("Bloom Intelligence");yield return 0;Hit("Talgeschehen");yield return 0;  // ↳ Im vorhandenen Nachbarbereich weitergehen.
+        Hit("Preisversuche");yield return 0;Ui.AuditPremium();  // ↳ Keine verdeckten Tasten des Protokolls.
+        Must(Ui.ShownOffer is {Left:>0,Rejected:1} shown&&shown==V.Neighbours[farm.Id].Answer&&shown.Ask<shown.Before,"Preis und Lager im Talgeschehen");  // ↳ Wirklich angezeigte Zahlen statt Nachberechnung.
+        Hit("Zurück zum Protokoll");yield return 0;Must(Ui.ShownOffer==null&&before.SequenceEqual(ValleyStore.Encode(V)),"Lesen ohne erneute Abgabe");  // ↳ Keine Preis- oder Mengenänderung.
+        Hit("Zum Spielmenü");yield return 0;Open("");  // ↳ Nächster Prüfhof.
+        GD.Print("OK PREISKARTEN · freiwillige Preisgrenzen ab Anbau, Mindestpreis, Ablehnung und Lager nach Laden, zurück zum Protokoll");  // ↳ Nur die sichtbare Bedienung belegen.
+    }  // ↳ Bestehende Standardlieferung bleibt gesondert geprüft.
+    IEnumerable<int> TourPermissionChecks(){  // ↳ Im eigenen Hof über die Bedienelemente der Bereiche steuern.
+        Open("");LoadWorld(Valley.Create(263));yield return 0;V.F.Money=200;  // ↳ Frische Marktbedingungen.
+        Must(V.Build("stand",new(0,5)).Ok,"Hofstand für Tour");Stock("apple",3);Stock("radish",3);  // ↳ Zwei Waren für echte Dorfwege.
+        Open("options");yield return 0;Hit("Bloom Intelligence");yield return 0;Hit("Bereiche");yield return 0;  // ↳ Kein Modell erforderlich.
+        foreach(int frame in Module("Bloom Social","relations"))yield return frame;  // ↳ Zustimmung für die Aussprache sichtbar ändern.
+        Choose("mind.right",0);yield return 0;Must(!V.Policy("relations").CanOrder,"Aussprache nur lesen");  // ↳ Keine Änderung der Beziehung.
+        Choose("mind.right",2);yield return 0;Must(V.Policy("relations").CanOrder,"Aussprache wieder frei");  // ↳ Nur nach ausdrücklicher Wahl.
+        foreach(int frame in Module("Bloom Logistics","logistics"))yield return frame;  // ↳ Eigenes Profil für Verkaufstouren.
+        Hit("Tourgrenzen");yield return 0;Ui.AuditPremium();  // ↳ Vollständiger Zugriff ohne überlappende Schaltflächen.
+        Ui.Widget<SpinBox>("tour.load.number").Value=1;yield return 0;  // ↳ Echte Mengenobergrenze.
+        Ui.Widget<SpinBox>("tour.time.number").Value=180;yield return 0;  // ↳ Rückkehrbudget in Spielminuten.
+        var minimum=Ui.Widget<LineEdit>("tour.minimum.number");minimum.Text="99999,00";minimum.EmitSignal(LineEdit.SignalName.TextChanged,minimum.Text);yield return 0;  // ↳ Den Eurobetrag eingeben, der Schieberegler zählt einzelne Cent.
+        Ui.Widget<CheckButton>("tour.buyer.2").ButtonPressed=false;yield return 0;Hit("Grenzen speichern");yield return 0;  // ↳ Alles gemeinsam speichern.
+        Must(V.Policy("logistics").Tour is {Units:1,Minutes:180,Minimum:99999,Excluded:1},"Alle Tourgrenzen gespeichert");  // ↳ Keine Übernahme im anderen Modul.
+        Hit("Bereich zurücksetzen");yield return 0;Hit("Tourgrenzen");yield return 0;Hit("Ohne Grenzen");yield return 0;Hit("Abbrechen");yield return 0;  // ↳ Erhalt bei Rücksetzen und abgebrochenem Entwurf.
+        Hit("Zur Tagesplanung");yield return 0;yield return 0;  // ↳ Aus demselben Profil direkt zur gesperrten Auswahl.
+        Must(Ui.Proposal is {Available:false} denied&&denied.State.Block.Contains("Tourgrenzen")&&!Ui.HasAction("Tour starten"),"Tour ohne Freigabe");  // ↳ Sichtbarer Grund.
+        Hit("Bereiche");yield return 0;Hit("Tourgrenzen");yield return 0;Hit("Ohne Grenzen");yield return 0;Hit("Grenzen speichern");yield return 0;  // ↳ Erst jetzt freigeben.
+        Hit("Zur Tagesplanung");yield return 0;yield return 0;  // ↳ Erneut mit derselben Ware vergleichen.
+        Must(Ui.HasAction("Tour starten")&&!V.Busy&&V.Stock==6&&V.Policy("logistics").Tour==null,"Keine automatische Fahrt");  // ↳ Handbestätigung bleibt nötig.
+        Hit("Zum Spielmenü");yield return 0;Open("");  // ↳ Zum folgenden unabhängigen Hof zurückkehren.
+        GD.Print("OK TOURRECHTE · Aussprache, Empfänger, Zeit und Erlös, Rücknahme, sichtbare Sperre und Auswahl ohne Buchung");  // ↳ Nutzerweg ohne private Angaben.
+    }  // ↳ Unabhängige Freigabeprüfung.
     IEnumerable<int> MindChecks(){  // ↳ Definiert MindChecks mit Rückgabetyp IEnumerable<int>
         if(!Testing)throw new InvalidOperationException("Nur im Testhof.");  // ↳ Lehnt die Eingabe mit InvalidOperationException ab, falls !Testing
         if(RequestedFormat() is {} requested)foreach(int frame in UseFormat(requested))yield return frame;  // ↳ Prüft die Gebotsansicht auf Wunsch auch in der kleinsten vorgesehenen Fenstergröße.
         foreach(var step in SetupConsentChecks())yield return step;  // ↳ Beginnt vor der ersten Freigabe im eigenen Prüfverzeichnis.
         foreach(var step in ContractMemoryChecks())yield return step;  // ↳ Getrennter Betrieb ohne Modellzugriff.
+        foreach(var step in FarmOfferChecks())yield return step;  // ↳ Den eigenständigen Preisweg im Talgeschehen vor den Logistikrechten prüfen.
+        foreach(var step in TourPermissionChecks())yield return step;  // ↳ Tourgrenzen und Aussprache vor dem ersten Einzelgebot prüfen.
         foreach(var step in PriceAdviceChecks())yield return step;  // ↳ Den Empfehlungsweg von der anschließenden verbindlichen Zusage trennen.
         phase="Bloom Intelligence";  // ↳ Setzt phase auf "Bloom Intelligence"
         Open("");LoadWorld(Valley.Create(263));yield return 0;V.F.Money=200;  // ↳ Ruft Open mit "" auf

@@ -38,7 +38,9 @@ internal static class WorldDecisionTests  // ↳ Definiert die Klasse WorldDecis
         await DailyFallback();  // ↳ Prüft den Tagesabschluss nach einem Ausfall des lokalen Modells
         await Economy();  // ↳ Setzt Run fort
         await World();  // ↳ Setzt Run fort
+        FarmBids();  // ↳ Individuellen Mindestpreis getrennt von bisherigen Festlieferungen prüfen.
         Logistics();  // ↳ Ruft Logistics auf
+        await TourGuard();  // ↳ Neue Bereitschaft und bereits bestätigte Fahrt getrennt prüfen.
         Atmosphere();  // ↳ Ruft Atmosphere auf
         await Social();  // ↳ Setzt Run fort
         Botany();  // ↳ Ruft Botany auf
@@ -159,6 +161,39 @@ internal static class WorldDecisionTests  // ↳ Definiert die Klasse WorldDecis
         Console.WriteLine($"OK TAGESNACHFRAGE · {Valley.Content.Goods[item].Name} · Gebote {without.Sum(b=>b.Limit):0.00} → {with.Sum(b=>b.Limit):0.00} € · Standgrenze, Verkauf nach Laden, eine Modellrevision im laufenden Tag, Rückfall, Abschaltung und 2 defekte Zustände");  // ↳ Gibt $"OK TAGESNACHFRAGE · {Valley… aus
     }  // ↳ Ende von Economy
 
+    static void FarmBids(){  // ↳ Dieselbe erste Ernte ohne und mit Preisdruck aus dem wirklichen Regionalmarkt vergleichen.
+        var start=Valley.Create(263);var policy=new ModulePolicy(Assistance.Autonomous){PricePlans=true};  // ↳ Nur der Weltbereich darf die Preisstrategie einschalten.
+        Require(!start.ConfigureMind("market",policy).Ok&&start.ConfigureMind("world",policy).Ok&&start.Finish().Ok,"Preismodus der Betriebe");  // ↳ Standardhöfe bleiben unverändert.
+        var farm=start.Neighbours.Single(f=>f.Plan!=null);var plan=farm.Plan!;  // ↳ Regulärer Anbau vor irgendeiner Preisreaktion.
+        Require(plan.OwnPrice&&plan.Opening==start.Game.Price(plan.Crop),"Öffentlicher Anbaukurs");  // ↳ Nur der damals bekannte Preis.
+        while(start.F.Day<plan.Due-1)Require(start.Finish().Ok,"Bis zur ersten Ernte");  // ↳ Keine vorzeitige Lieferung.
+        var reference=Reload(start);Require(reference.Finish().Ok,"Vergleich ohne Zusatzangebot");  // ↳ Gleicher Tag und gleicher Hof.
+        var basePrice=reference.Neighbours[farm.Id].Answer!;  // ↳ Unbeeinflusstes Gebot bei gleicher Nachfrage.
+        foreach(bool competition in new[]{false,true}){  // ↳ Überangebot und Konkurrenz getrennt erzeugen.
+            var v=Reload(start);var quote=v.F.Market[plan.Crop];  // ↳ Identischer Vorabend.
+            if(competition){  // ↳ Der Spieler liefert tatsächlich dieselbe Ware vor dem Nachbarn.
+                FarmFixtures.Stock(v,plan.Crop,25,0);  // ↳ Fünf Fahrten in derselben Güte.
+                for(int n=0;n<5;n++){  // ↳ Die reale Preisbindung bleibt erhalten.
+                    var sale=v.Offer(v.Market.Id,plan.Crop,0,5)!;decimal cash=v.F.Money;  // ↳ Jede Mengenstaffel einzeln abrechnen.
+                    Require(v.Ship(sale).Ok,"Konkurrenzfahrt");Drain(v);  // ↳ Das Angebot steigt erst mit der Übergabe.
+                    Require(v.F.Money==cash+sale.Price,"Gebundener Konkurrenzerlös");  // ↳ Keine nachträgliche Preisänderung.
+                }  // ↳ Keine zweite Warenquelle.
+                Require(quote.Supply==25&&v.Stock==0,"Vorabverkauf am Markt");  // ↳ Beleg für die Konkurrenzmenge.
+            }else quote.Supply=60;  // ↳ Gesonderter Ausgangswert für den Überangebotsfall.
+            Require(v.Finish().Ok,"Preisentwicklung am Erntetag");var arrival=v.Neighbours[farm.Id];var first=arrival.Answer!;  // ↳ Der Betrieb prüft nur seine eigene Ernte.
+            Require(first.Before==basePrice.Before&&first.Ask<basePrice.Ask&&first.Ask<first.Before&&first.Before-first.Ask>=.02m&&  // ↳ Glättung und Mindeständerung.
+                first.Offered<first.Ask*first.Units&&first.Left==plan.Units&&first.Rejected==1&&arrival.Earned==0&&arrival.Plan==null,"Mindestpreis reagiert, Ernte lagert");  // ↳ Kein Teilverkauf.
+            var replay=Reload(v);Require(replay.Neighbours[farm.Id].Answer==first&&replay.Neighbours[farm.Id].Units==0,"Keine neue Entscheidung beim Laden");  // ↳ Die erste Ablehnung bleibt genau einmal bestehen.
+            var bad=Reload(v);bad.Neighbours[farm.Id].Answer=first with{Attempts=2};Reject(bad,"Zwei Preisversuche am Erntetag");  // ↳ Keine Manipulation der Versuche.
+            for(int i=0;i<2&&v.Neighbours[farm.Id].Answer!.Left>0;i++){  // ↳ Spätestens der dritte Termin räumt das Lager.
+                Require(v.Finish().Ok&&replay.Finish().Ok,"Weiteres Angebot");replay=Reload(replay);  // ↳ Mit und ohne Neuladen vergleichen.
+                Require(v.Neighbours[farm.Id].Answer==replay.Neighbours[farm.Id].Answer&&v.Neighbours[farm.Id].Earned==replay.Neighbours[farm.Id].Earned,"Identischer Abbau des Überhangs");  // ↳ Keine doppelte Anlieferung.
+            }  // ↳ Kein endloses Nachbieten.
+            var last=v.Neighbours[farm.Id];var cleared=last.Answer!;  // ↳ Reale Übernahme und Erlös.
+            Require(cleared.Sold&&cleared.Left==0&&cleared.Attempts is 2 or 3&&last.Deliveries==1&&last.Units==plan.Units&&last.Earned==cleared.Proceeds,"Stabiler einmaliger Verkauf");  // ↳ Lieferung erst am erfolgreichen Tag.
+        }  // ↳ Zweiter Weg mit echten fünf Fahrten.
+        Console.WriteLine("OK PREISREAKTION · Überangebot und fünf Konkurrenzfahrten, sinkendes Minimum, Lagerrest, Ablehnung und genau eine Abnahme nach Laden");  // ↳ Keine modellierten Gewinne als echte Spielerzahlung ausgeben.
+    }  // ↳ Abnahme aus denselben regionalen Angeboten.
     static async Task World(){  // ↳ Definiert World mit Rückgabetyp Task
         var v=Valley.Create(263);var control=Valley.Create(263);  // ↳ Initialisiert v mit Valley.Create(263)
         v.ConfigureMind("world",new(Assistance.Autonomous));  // ↳ Ruft v.ConfigureMind auf
@@ -222,6 +257,32 @@ internal static class WorldDecisionTests  // ↳ Definiert die Klasse WorldDecis
         Stock(v,"apple",3);Stock(v,"radish",3);  // ↳ Ruft Stock auf
         return v;  // ↳ Liefert v
     }  // ↳ Ende von Yard
+    static async Task TourGuard(){  // ↳ Alle Tourgrenzen vor Versand, Auswahl und tatsächlicher Beauftragung prüfen.
+        var v=Yard();var echo=new ReasoningTests.Echo();var service=new MindService(echo);  // ↳ Verschiedene Waren verhindern eine anonyme Gesamtabnahme.
+        void Limits(TourLimits? limits)=>Require(v.ConfigureMind("logistics",new(Assistance.Decision){Tour=limits}).Ok,"Tourgrenze speichern");  // ↳ Dieselbe Freigabe wie im Fenster.
+        BloomTicket Plan()=>v.Brain.Prepare(new(DispatchPlanner.Key,0))!;  // ↳ Immer den aktuellen Hof prüfen.
+        var old=Plan();var all=v.CompareSales(new(0,Valley.Village,1)).Options;  // ↳ Direkter Handel als unabhängige Vergleichsgrundlage.
+        var best=all.OrderByDescending(o=>o.Value).First();int buyer=best.Buyers.First(n=>n is >=2 and <=5);  // ↳ Ein tatsächlich erreichbarer Empfänger.
+        var exact=new TourLimits(1,best.Required,best.Value,15).WithBuyer(buyer,true);  // ↳ Genau eine zulässige Route am Grenzwert.
+        Require(!v.ConfigureMind("market",new(){Tour=exact}).Ok&&!v.ConfigureMind("logistics",new(){Tour=new(Excluded:16)}).Ok,"Fremde Grenzen");  // ↳ Nur die Logistik darf mit gültigen Haushalten speichern.
+        foreach(var block in new[]{exact with{Excluded=15},exact with{Minutes=best.Required-1},exact with{Minimum=best.Value+.01m}}){  // ↳ Empfänger, Rückkehrreserve und Centgrenze einzeln prüfen.
+            Limits(block);var denied=Plan();  // ↳ Keine unerlaubte Option an den Dienst.
+            Require(!denied.Available&&denied.State.Block.Contains("Tourgrenzen")&&!(await v.Brain.AskLocal(denied,Device,Free,service:service)).FromModel&&echo.Runs==0,"Grenze vor Modellanfrage");  // ↳ Keine künstliche Zusage.
+        }  // ↳ Die normale Verkaufsauswahl bleibt zugänglich.
+        Limits(null);Require(!v.Brain.Commit(old,old.Selected).Ok&&v.CompareSales(new(0,Valley.Village,1)).Options.Count==all.Count,"Veralteter Auftrag und Handverkauf");  // ↳ Kein Wiederaufleben nach Widerruf.
+        Limits(exact);v=Reload(v);var tour=Plan();var second=Plan();decimal money=v.F.Money;  // ↳ Zwei Anfragen nach Laden derselben Grenze.
+        Require(v.Policy("logistics").Tour==exact&&tour.Pick?.Total==best.Value&&v.Brain.Commit(tour,tour.Selected).Ok&&!v.Brain.Commit(second,second.Selected).Ok,"Nur ein bestätigter Weg");  // ↳ Gleichheit erlauben und Doppelbindung verhindern.
+        Limits(new(Excluded:15));v=Reload(v);Drain(v);  // ↳ Bereits angenommene Tour führt trotz Sperre zur Übergabe.
+        Require(v.F.Money==money+best.Value&&v.Stock==5&&v.Pantry(buyer)==1,"Eine Lieferung nach erneuter Sperre");  // ↳ Betrag und tatsächlicher Empfänger.
+        Require(v.Finish().Ok&&Reload(v).Policy("logistics").Tour?.Excluded==15,"Tourgrenzen über Nacht");  // ↳ Kein Verlust der Freigabe im Tageswechsel.
+        var garden=Garden();var bed=garden.F.Tiles.First(t=>t.Crop=="radish");garden.History(bed)!.Insects=70;  // ↳ Reale Behandlung mit sichtbarem Befall.
+        var nurse=new Intention("botany.nurse",0,bed.Id);var open=garden.Brain.Prepare(nurse)!;  // ↳ Kurzweg im Bereich Bloom Botany.
+        Require(open.Available&&garden.ConfigureMind("logistics",new(Permission:Authority.Read)).Ok,"Pflegeweg sperren");  // ↳ Nur die Logistik sperren.
+        var closed=garden.Brain.Prepare(nurse)!;  // ↳ Nach Widerruf auch neu geöffnete Aufträge abweisen.
+        Require(!closed.Available&&closed.State.Block.Contains("Logistics")&&!garden.Brain.Commit(open,open.Selected).Ok&&  // ↳ Beide Schnellzugriffe gesperrt.
+            garden.Order("nurse",Valley.CentreOf(garden.By(bed.Id)!)).Ok,"Manuelle Behandlung bleibt möglich");  // ↳ Keine Sperre der direkten Pflege.
+        Console.WriteLine("OK TOURGRENZEN · Stück, Zeitreserve, Cent, Haushalt, keine Modellanfrage, Widerruf, Laden, Tageswechsel und manuelle Pflege");  // ↳ Ohne persönliche Daten.
+    }  // ↳ Grenzen im selben Hof wie die Ausführung prüfen.
     static void Logistics(){  // ↳ Definiert die Aktion Logistics
         var v=Yard();  // ↳ Initialisiert v mit Yard()
         var before=ValleyStore.Encode(v);  // ↳ Initialisiert before mit ValleyStore.Encode(v)
