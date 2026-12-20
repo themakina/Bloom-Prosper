@@ -1454,12 +1454,20 @@
       "supplement": [
         "GrasUndModell-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "3d16e57ee50cfef446e89824bda564cc13057e75bf95f05410c30089667eecd3",
+      "results": "f7cc32257f094cbdb93904718801dfb6eaee80392ff5512413d6f5cbf05401ba",
+      "supplement": [
+        "Punktwahl-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "3d16e57ee50cfef446e89824bda564cc13057e75bf95f05410c30089667eecd3",
-  "results": "f7cc32257f094cbdb93904718801dfb6eaee80392ff5512413d6f5cbf05401ba",
+  "code": "7bddca8426b7f7e8e123dc5984f8feebd5a4d1dc979a6d18ccc544c61746d0ee",
+  "results": "970f70c85d7e5d7e695d569aec8dcbf2b06a01fb6ea06a47d95e6be8d4f727c9",
   "supplement": [
-    "Punktwahl-Linux.txt"
+    "Sockelgras-Linux.txt"
   ]
 }

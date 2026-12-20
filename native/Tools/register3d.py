@@ -396,6 +396,10 @@ LOG.update(Punktwahlkern="Punktwahl-Linux", Punktwahlspiel="Punktwahl-Linux")  #
 PROBE_TYPES.update(Punktwahlkern="Kern", Punktwahlspiel="Spiel")  # ↳ Unterscheidet Namensvorgaben und Bedienwege.
 EVIDENCE.update(Punktwahlkern="Ortsbedarf und Vorgaben für Ortsnamen und Vornamen", Punktwahlspiel="Objektauswahl, Messpunkt, Erdsaum und Ortsanzeige")  # ↳ Die Fensterprobe verwendet kontrollierte Antworten.
 
+LOG.update(Sockelgras="Sockelgras-Linux")  # ↳ Bindet die Maskenprüfung an den zugehörigen Spielcode.
+PROBE_TYPES.update(Sockelgras="Spiel")  # ↳ Die Probe nutzt die Weltanzeige ohne Bildausgabe.
+EVIDENCE.update(Sockelgras="Grasnarbe am Lampenfuß und Beetrand")  # ↳ Geprüft sind Lage und freie Zwischenfläche.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

@@ -393,6 +393,7 @@ docs/Weitental2/Tests31/Schichtende-Linux.txt	Referenz	Prüfprotokoll und Messda
 docs/Weitental2/Tests31/Schwerpunkte-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Senken-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Siegelzuschlag-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Sockelgras-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Sortengeschmack-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Sortenversuch-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Sortiment-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
@@ -693,7 +694,7 @@ native/Tal/ForecastPage.cs	Quelle	Godot-Client	Client	BP-071 BP-069	Quelltext	�
 native/Tal/ForecastPage.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/FreeBeds.cs	Quelle	Godot-Client	Client	BP-030 BP-031 BP-101 BP-035	Quelltext	–
 native/Tal/FreeBeds.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
-native/Tal/FreeBuildChecks.cs	Quelle	Godot-Client	Clienttest	BP-014 BP-015 BP-016 BP-017 BP-030 BP-031 BP-134 BP-135	Quelltext	–
+native/Tal/FreeBuildChecks.cs	Quelle	Godot-Client	Clienttest	BP-014 BP-015 BP-016 BP-017 BP-030 BP-031 BP-134 BP-135 BP-021 BP-101	Quelltext	–
 native/Tal/FreeBuildChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/FreeDrawing.cs	Quelle	Godot-Client	Client	BP-140 BP-017 BP-030 BP-031 BP-046	Quelltext	–
 native/Tal/FreeDrawing.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–

@@ -80,7 +80,7 @@ native/Tal/CameraRig.cs	Client	BP-100	29	–
 native/Tal/CarePoints.cs	Client	BP-135 BP-134 BP-024 BP-042	8	–
 native/Tal/CausesChecks.cs	Clienttest	BP-091	1	–
 native/Tal/CausesWindow.cs	Client	BP-091 BP-106	4	–
-native/Tal/CentreArchitecture.cs	Client	BP-065 BP-062 BP-018	15	–
+native/Tal/CentreArchitecture.cs	Client	BP-065 BP-062 BP-018	16	–
 native/Tal/CentrePanel.cs	Client	BP-065 BP-062 BP-018	25	–
 native/Tal/CentreView.cs	Client	BP-065 BP-062 BP-018	28	–
 native/Tal/ChainChecks.cs	Clienttest	BP-091 BP-103 BP-042 BP-066	3	–
@@ -130,7 +130,7 @@ native/Tal/FlockWindow.cs	Client	BP-050 BP-051	9	–
 native/Tal/FloristryWindow.cs	Client	BP-035 BP-065 BP-063	5	–
 native/Tal/ForecastPage.cs	Client	BP-071 BP-069	5	–
 native/Tal/FreeBeds.cs	Client	BP-030 BP-031 BP-101 BP-035	24	–
-native/Tal/FreeBuildChecks.cs	Clienttest	BP-014 BP-015 BP-016 BP-017 BP-030 BP-031 BP-134 BP-135	13	–
+native/Tal/FreeBuildChecks.cs	Clienttest	BP-014 BP-015 BP-016 BP-017 BP-030 BP-031 BP-134 BP-135 BP-021 BP-101	15	–
 native/Tal/FreeDrawing.cs	Client	BP-140 BP-017 BP-030 BP-031 BP-046	11	–
 native/Tal/FreeLanes.cs	Client	BP-015 BP-016 BP-017 BP-140	20	–
 native/Tal/FreightChecks.cs	Clienttest	BP-064 BP-068	8	–
@@ -251,7 +251,7 @@ native/Tal/Sketch.cs	Client	BP-140 BP-017 BP-030 BP-031 BP-046	54	–
 native/Tal/SketchChecks.cs	Clienttest	BP-017 BP-030 BP-101	31	–
 native/Tal/SketchPanel.cs	Client	BP-140 BP-017 BP-030 BP-031 BP-046	20	–
 native/Tal/SkyLight.cs	Client	BP-103 BP-101	9	–
-native/Tal/Sod.cs	Client	BP-101 BP-046 BP-103	7	–
+native/Tal/Sod.cs	Client	BP-101 BP-046 BP-103	10	–
 native/Tal/SolarCycle.cs	Client	BP-103 BP-101	5	–
 native/Tal/SoundChecks.cs	Clienttest	BP-104	6	–
 native/Tal/SoundWindow.cs	Client	BP-104	3	–

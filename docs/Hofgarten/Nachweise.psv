@@ -804,3 +804,4 @@ namensfolge|TalCore/LocalNames.cs|TalTests/VillageTests.cs|Punktwahlkern|OK NAME
 beetmesspunkt|Tal/NatureInspector.cs|Tal/GardenChecks.cs|Punktwahlspiel|OK BEETMESSPUNKT ·|FormChecks
 ortsschild|Tal/WorldView.cs|Tal/HallChecks.cs|Punktwahlspiel|OK NAMENSVORSCHLAG ·|TownNameChecks
 erdsaum|Tal/FreeBeds.cs|Tal/SketchChecks.cs|Punktwahlspiel|OK GRASKANTE ·|GrassEdgeChecks
+sockelgras|Tal/Sod.cs|Tal/FreeBuildChecks.cs|Sockelgras|OK SOCKELGRAS ·|FineHitChecks

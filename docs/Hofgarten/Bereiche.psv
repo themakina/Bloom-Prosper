@@ -78,7 +78,7 @@
 003 117|Clienttest|native/Tal|Playthrough
 037|Clienttest|native/Tal|BotanyChecks
 014|Clienttest|native/Tal|BuildingChecks
-014 015 016 017 030 031 134 135|Clienttest|native/Tal|FreeBuildChecks
+014 015 016 017 030 031 134 135 021 101|Clienttest|native/Tal|FreeBuildChecks
 100|Clienttest|native/Tal|CameraChecks
 090 094|Clienttest|native/Tal|ChronicleChecks ShowChecks
 038 032|Clienttest|native/Tal|BreedingChecks
