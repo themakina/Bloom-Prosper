@@ -197,6 +197,18 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             "Abstand zwischen zwei Abholabenden in Spieltagen.");  // ↳ Kalender und Vertragsrhythmus bleiben unabhängig.
     }  // ↳ Ende der Terminwahl.
     string buyerProduct="";string[] buyerKeys=[],buyerNames=[];  // ↳ Abnehmerliste für die jeweils angezeigte Ware.
+    void FollowOffer(SupplyDeal d){  // ↳ Die bisherige Unterschrift bleibt bestehen, nur eine neue Angebotskarte wird vorbereitet.
+        long next=(long)d.Next+(d.Schedule.Count-d.Done-d.Missed)*d.Schedule.Every;  // ↳ Unmittelbar nach dem letzten Abend im alten Rhythmus fortsetzen.
+        int day=F.Day;long lead=next-day;  // ↳ Die Frist beginnt am aktuellen Tag der neuen Preisberechnung.
+        string? block=next+d.Schedule.Span>int.MaxValue?"Die letzte Abholung liegt außerhalb des Kalenders.":  // ↳ Auch das Ende der geplanten Folge muss im Kalender liegen.
+            lead>Valley.DealMaxLead?$"Ab Tag {next-Valley.DealMaxLead} kannst du den Anschluss für Tag {next} prüfen.":null;  // ↳ Vor dem bekannten Planungshorizont keine verkürzte Folge unterstellen.
+        Button(517,211,251,41,"Folgevertrag prüfen",()=>{  // ↳ Die Vorschau ist auch für die letzte noch offene Einzelabholung erreichbar.
+            if(block!=null||App.Panel!="village"||!dealView||DisplayDeal!=d||F.Day!=day||d.Notice!=null||!V.Contracts.Contains(d))return;  // ↳ Kein veraltetes Angebot aus einer anderen Auswahl übernehmen.
+            SelectAgreement(null);ChartGood(d.K);draftBuyer=d.Buyer;draftQuantity=d.Units;  // ↳ Zuerst die Ware wechseln, dann die dazugehörige Menge und den echten Abnehmer setzen.
+            draftGrade=d.Grade;draftPartial=d.AllowPartial;draftCycle=d.Schedule with{Start=lead==Valley.DealLead?null:(int)lead};  // ↳ Güte, Terminzahl, Rhythmus und die Grenze der Teilabholung bleiben vorbelegt.
+            App.Tell($"Folge ab Tag {next} zum heutigen Preis. Erst eine neue Zusage bindet dich.");  // ↳ Die normale Wettbewerbsprüfung bleibt für diesen Abschluss vollständig aktiv.
+        },blocked:block,advice:"Öffnet ein neues Angebot zum heutigen Preis. Die laufende Vereinbarung bleibt unverändert.");  // ↳ Die Vorschau selbst bucht nichts.
+    }  // ↳ Ende der Vorbelegung.
     void DealCard(){  // ↳ Definiert die Aktion DealCard
         DealTripLine="";  // ↳ Keine veraltete Teilmenge beim Wechsel des Vertrags oder nach Entladung.
         DealTimeLine="";  // ↳ Entfernt den alten Zeithinweis auch nach einer Abholung.
@@ -207,6 +219,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         DealConflict="";  // ↳ Keine vorige Warnung auf die neue Auswahl übertragen.
         if(selectedDeal!=null&&!V.Contracts.Contains(selectedDeal))SelectAgreement(V.Deal);  // ↳ Ein abgerechneter Vertrag darf nicht mehr angezeigt werden.
         if(DisplayDeal is {} d){  // ↳ Verwendet die vereinbarten Bedingungen unabhängig von der Warenauswahl rechts.
+            if(exitOffer==null&&d.Notice==null&&!V.FarmClosed)FollowOffer(d);  // ↳ Keine Verlängerung aus dem Kündigungsdialog oder für einen aufgegebenen Betrieb.
             var active=(V,V.Revision,F.Day,-1,d.Schedule,d.AllowPartial,d.Grade,d.Rate?.Quantity);  // ↳ Trennt den laufenden Vertrag von allen Angebotsindizes.
             if(dealStamp!=active){  // ↳ Nach Abbruch, Auftrag oder Laden alle Mengen gemeinsam aktualisieren.
                 DealRows=V.RemainingDealWeeks(d);dealTrip=d==V.Deal?V.TodayDealTrip():null;  // ↳ Die Abholroute enthält ausschließlich freie Ernten.

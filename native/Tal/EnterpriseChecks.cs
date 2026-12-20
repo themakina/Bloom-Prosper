@@ -188,6 +188,26 @@ public partial class Main  // ↳ Definiert die Klasse Main
         LoadWorld(original);yield return 0;  // ↳ Die vorhandene Probe setzt vor der tatsächlichen Aussaat fort.
         GD.Print("OK SAATFROST 3D · vier Abende vor der Aussaat, Frost und Güte B, Vergleich mit A, Laden, keine Buchung");  // ↳ Nur nach beiden vollständigen Folgen ausgeben.
     }  // ↳ Ende des Vergleichs im Saatplan.
+    IEnumerable<int> FollowOfferChecks(){  // ↳ Das Folgeangebot führt über dieselben Kontrollen wie ein neuer Liefervertrag.
+        phase="Folgevertrag";int previous=Desk.Text;Desk.Text=120;LoadWorld(Valley.Create(263));yield return 0;  // ↳ Der zusätzliche Einstieg muss neben die Reiter passen.
+        var far=V.DealQuote("pumpkin",new(2,14){Start=2},true,2,3,"mill");Must(V.SignDeal(far).Ok,"Laufzeit mit fernem Anschluss");  // ↳ Tag drei und siebzehn, anschließend wäre Tag 31 fällig.
+        Open("village");yield return 0;if(!Ui.DealView){Hit("Liefervertrag");yield return 0;}  // ↳ Die reale Karte der Mühle öffnen.
+        Must(!Ui.HasAction("Folgevertrag prüfen")&&Ui.BlockReason("Folgevertrag prüfen").Contains("Ab Tag 3"),"Zeitpunkt der frühesten Prüfung");  // ↳ Keine stillschweigende Verkürzung auf 28 Tage.
+        LoadWorld(Valley.Create(263));yield return 0;V.F.Money=200;  // ↳ Eine kürzere Folge mit einer freien und einer bereits vergebenen Abholung.
+        var first=V.DealQuote("pumpkin",new(2,2){Start=1,PartialFrom=2},true,2,3,"mill");Must(V.SignDeal(first).Ok,"Erster Vertrag mit Teilgrenze");  // ↳ Abende zwei und vier.
+        var other=V.DealQuote("pumpkin",new(1,7){Start=7},quantity:1,buyer:"inn");Must(V.SignDeal(other).Ok,"Tag acht am Hof belegt");  // ↳ Nur der zweite Folgeabend fällt auf diese Übergabe.
+        var before=ValleyStore.Encode(V);Open("village");yield return 0;if(!Ui.DealView){Hit("Liefervertrag");yield return 0;}  // ↳ Keine Zahlung bei der Prüfung.
+        Ui.AuditPremium();Hit("Folgevertrag prüfen");yield return 0;yield return 0;Ui.AuditPremium();  // ↳ Die vollständige Eingabe wird zu einer normalen neuen Vereinbarung.
+        Must(Ui.DealRows.Select(x=>x.Day).SequenceEqual(new[]{6,8})&&Ui.BlockReason("Liefervertrag schließen").Contains("Tag 8"),"Zweite Abholung kollidiert trotz freiem Beginn");  // ↳ Eine spätere Doppelbelegung verhindert die Zusage.
+        Choose("deal.slot",0);yield return 0;Must(before.SequenceEqual(ValleyStore.Encode(V)),"Entwurf verworfen, alter Vertrag besteht");  // ↳ Die laufenden Pflichten bleiben unangetastet.
+        Hit("Folgevertrag prüfen");yield return 0;Choose("deal.first",5);yield return 0;  // ↳ Der Spieler verschiebt die Folge ausdrücklich auf sieben und neun.
+        Must(Ui.HasAction("Liefervertrag schließen")&&before.SequenceEqual(ValleyStore.Encode(V)),"Freie Fristen sind noch kein Vertrag");  // ↳ Bis zur Unterschrift bleibt alles umkehrbar.
+        Hit("Liefervertrag schließen");yield return 0;yield return 0;LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Den tatsächlich unterschriebenen Folgeauftrag wieder einlesen.
+        var series=V.Contracts.ToArray();Must(series.Length==3&&series[0].Next==2&&series[2].Next==8&&V.F.Money==200,"Ursprüngliche Abende und Kasse erhalten");  // ↳ Die neue Folge ersetzt oder verschiebt keine frühere Pflicht.
+        Must(series[1] is {Buyer:"mill",K:"pumpkin",Next:7,Grade:2,Units:3,AllowPartial:true,Schedule:{Count:2,Every:2,PartialFrom:2}}&&series[1].Price==first.Price,"Güte, Menge, Grenze und Preis am selben Tag");  // ↳ Die Wahl des zweiten Käufers darf nicht auf das Gasthaus zurückfallen.
+        Desk.Text=previous;LoadWorld(Valley.Create(263));yield return 0;  // ↳ Nachfolgende Proben beginnen ohne Vertragsreste.
+        GD.Print("OK FOLGEVERTRAG 3D · 120 % · Anschluss ab Tag 3, Tag 8 belegt, Entwurf verworfen, Mühle mit Teilgrenze an Tag 7 und 9 nach Laden");  // ↳ Erst nach Vergleich aller drei Verträge melden.
+    }  // ↳ Ende der Anschlussprüfung.
     IEnumerable<int> EndAgreementChecks(){  // ↳ Öffnet die Kündigung bei zwei aktiven Zusagen und behält den anderen Vertrag.
         phase="Vertragsende";int previous=Desk.Text;Desk.Text=120;LoadWorld(Valley.Create(263));yield return 0;  // ↳ Prüft beide Wege in großer Schrift.
         var q=V.DealQuote("tomato",new(3,2){Start=1},quantity:2);Must(V.SignDeal(q).Ok,"Drei Abholungen ab morgen");  // ↳ Abende zwei, vier und sechs.
@@ -1076,6 +1096,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         AddTomato();Open("village");yield return 0;  // ↳ Die letzte freie Lagereinheit ersetzt die Ernte.
         Must(Ui.DealRows.All(w=>w.NightRisk==0)&&Ui.DealHarvestNote.Contains("Einlagerung"),"Passende Ersatzware hebt die Warnung auf");  // ↳ Der tatsächliche Frost auf dem Beet löst keine pauschale Warnung aus.
         foreach(int frame in DealCycleChecks())yield return frame;  // ↳ Prüft zusätzlich die Wahl und die laufenden Termine nach dem Laden.
+        foreach(int frame in FollowOfferChecks())yield return frame;  // ↳ Prüft die freiwillige Fortsetzung vor der Kündigungsprobe.
         foreach(int frame in EndAgreementChecks())yield return frame;  // ↳ Die Kündigung vor dem regulären Parallelvertrag prüfen.
         foreach(int frame in ParallelDealChecks())yield return frame;  // ↳ Prüft mehrere Zusagen vor den bisherigen Einzelmengen.
         foreach(int frame in DealQuantityChecks())yield return frame;  // ↳ Kontrolliert die freie Menge und die Abrechnung nach dem Laden.
