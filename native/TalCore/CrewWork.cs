@@ -185,24 +185,28 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         var book=S.Staff??=new(){Rules=StaffRules};book.EveningPriority=active;Revision++;  // ↳ Eine Vorgabe darf wie die Hofstufe vor der ersten Anstellung erfolgen.
         return Yes(active?"Abendvorrang aktiv. Vergebene Arbeiten laufen weiter.":"Wieder nach den gewählten Stufen und Fristen.");  // ↳ Keine Aufgabe unterbrechen oder kostenpflichtig anstoßen.
     }  // ↳ Ende der Wahl des Abendvorrangs.
-    (HashSet<int> Served,HashSet<int> Harvest)? EveningWork(){  // ↳ Einmal je Aufgabenübersicht die aktuelle Versorgung des Hofes ermitteln.
-        if(!EveningPriority)return null;  // ↳ Ohne Wahl keine neue Berechnung bei der automatischen Vergabe.
-        HashSet<int> harvest=[];  // ↳ Die Abholung kann aus mehreren alternativen Beeten versorgt werden.
-        if(Deal is {} d&&d.Next==F.Day&&DealIntact){  // ↳ Nur der Vertrag des heutigen Abends ist fällig.
-            int need=d.Units-DealStock(d.K,d.Grade);  // ↳ Ungebundene Hausware mit ausreichender Güte zuerst berücksichtigen.
-            if(need>0)need-=S.Lots.Where(l=>l.K==d.K&&l.Q>=d.Grade&&(Carried(l.Id)||CrewCarries(l.Id))).Sum(l=>l.N);  // ↳ Bereits gepflückte Ware auf dem Rückweg nicht noch einmal ernten.
-            if(need>0){  // ↳ Bei ausreichendem Vorrat besteht kein Grund zum Vorziehen.
-                int open=0;  // ↳ Eine nicht vereinbarte Teilabholung rechtfertigt keine zusätzliche Ernte.
-                foreach(var t in DealBeds(d.K).Where(t=>t.Ready&&Game.Grade(t)>=d.Grade)){  // ↳ Gleiche Kultur, Güte und Zuchtschutz wie bei der Vertragsvorschau.
-                    int units=Game.HarvestUnits(t);  // ↳ Die tatsächliche Reife und die bisherige Pflege bestimmen den Ertrag.
-                    if(Planned(t,"harvest")||AssignedWorker(t.Id)?.Body.Jobs.Any(j=>j.Tool=="harvest"&&j.Id==t.Id)==true)need-=units;  // ↳ Bereits eingeteilte Ernten decken den Bedarf zuerst.
-                    else if(By(t.Id) is {} site&&TaskOpen("harvest",site)&&Wanted("harvest",site)&&Claimant("harvest",t.Id)==""){harvest.Add(t.Id);open+=units;}  // ↳ Keine Sperre aufheben und keine Ware reservieren.
-                }  // ↳ Ende der Prüfung der einzelnen Erntechancen.
-                if(need<=0||open<need&&!d.AllowPartial)harvest.Clear();  // ↳ Bei Deckung oder unerfüllbarer voller Zusage die gewöhnliche Reihenfolge beibehalten.
-            }  // ↳ Ende der Prüfung der fehlenden Ernte.
-        }  // ↳ Ende des Abgleichs mit der Abholung.
-        return (Sprinkled(),harvest);  // ↳ Die heute tatsächlich erreichbaren Stationsgaben aus derselben Vorschau wie der Tageshinweis übernehmen.
-    }  // ↳ Ende der Abendaussichten.
+    public sealed record PickupWork(int Stock,int Carried,int Ordered,int Open,int Minimum,int Expected){  // ↳ Lager, Heimweg, vergebene und freie Ernte getrennt ausweisen.
+        public bool Benefits=>Open>0&&Expected>Stock+Carried+Ordered;  // ↳ Nur zusätzlich abholbare Stücke begründen einen Vorrang.
+    }  // ↳ Die unverbindliche Planung hat keinen eigenen Speicherzustand.
+    public PickupWork? TodayPickupWork()=>PickupWorkFor(null);  // ↳ Arbeitsplan und Personal zeigen dieselben Mengen wie die automatische Vergabe.
+    PickupWork? PickupWorkFor(HashSet<int>? harvest){  // ↳ Die optionale Liste sammelt geeignete Ziele nur bei der Vergabe.
+        if(Deal is not {} d||d.Next!=F.Day||!DealIntact)return null;  // ↳ Je Abend ist genau ein Abnehmer vereinbart.
+        int stock=DealStock(d.K,d.Grade),ordered=0,open=0;  // ↳ Nur bereits verfügbare Hausware ist sicher.
+        int carried=S.Lots.Where(l=>l.K==d.K&&l.Q>=d.Grade&&(Carried(l.Id)||CrewCarries(l.Id))).Sum(l=>l.N);  // ↳ Die Rückwege beider Seiten sind noch keine Einlagerung.
+        if(stock+carried<d.Units)foreach(var t in DealBeds(d.K).Where(t=>t.Ready&&Game.Grade(t)>=d.Grade)){  // ↳ Bei vollständiger Deckung sind keine zusätzlichen Ernteaufträge nötig.
+            int units=Game.HarvestUnits(t);  // ↳ Dieselbe Stückzahl wie bei der wirklichen Ernte ansetzen.
+            if(Planned(t,"harvest")||AssignedWorker(t.Id)?.Body.Jobs.Any(j=>j.Tool=="harvest"&&j.Id==t.Id)==true)ordered+=units;  // ↳ Angefangene Aufträge nicht nochmals für freie Kräfte einplanen.
+            else if(By(t.Id) is {} site&&TaskOpen("harvest",site)&&Wanted("harvest",site)&&Claimant("harvest",t.Id)==""){harvest?.Add(t.Id);open+=units;}  // ↳ Freie Ernten erst gemeinsam gegen die Schwelle prüfen.
+        }  // ↳ Das zweite Beet kann die kleine erste Partie ergänzen.
+        var evening=new DealEvening(stock,carried+ordered+open,d.Units,d.AllowPartial){PartialFrom=d.Schedule.PartialFrom};  // ↳ Den Voll- und Teilabholungsregeln des Vertragsplans folgen.
+        return new(stock,carried,ordered,open,d.Schedule.Threshold(d.Units,d.AllowPartial),evening.ExpectedPickup);  // ↳ Keine Zusage, dass Zeit, Transport und Lager für alle Wege reichen.
+    }  // ↳ Ende der gemeinsamen Ernteprüfung.
+    (HashSet<int> Served,HashSet<int> Harvest)? EveningWork(){  // ↳ Nur die freiwillig aktivierte Regel beeinflusst die Reihenfolge.
+        if(!EveningPriority)return null;  // ↳ Ohne Abendvorrang gelten die normalen Prioritäten.
+        HashSet<int> harvest=[];  // ↳ Auch bei fehlender Abholung bleibt der Gießvorrang unabhängig.
+        if(PickupWorkFor(harvest) is not {Benefits:true})harvest.Clear();  // ↳ Eine unerreichbare Teilschwelle rechtfertigt keinen Erntevorrang.
+        return (Sprinkled(),harvest);  // ↳ Die Stationsgaben bleiben unverändert.
+    }  // ↳ Ende der Abendregel.
     public (int Rank,string Why) TaskRank(string tool,int site)=>TaskRank(tool,site,ZoneRanks()?.GetValueOrDefault(site)??default,EveningWork());  // ↳ Die Einzelvorschau verwendet dieselben Abendaussichten wie die Liste.
     (int Rank,string Why) TaskRank(string tool,int site,(int Rank,int Index) zone,(HashSet<int> Served,HashSet<int> Harvest)? evening){  // ↳ Vorgezogene Aufträge und feste Fristen behalten Vorrang.
         if(PinOf(tool,site) is >0 and var pin)return (pin,"vorgezogen");  // ↳ Liefert (pin,"vorgezogen"), falls PinOf(tool,site) is >0 and var pin

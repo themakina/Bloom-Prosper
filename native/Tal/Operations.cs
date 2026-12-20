@@ -207,7 +207,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         foreach(var w in V.Crew.Where(w=>w.OnDuty))people.Add((w.Body,w.Key));  // ↳ Für das Personal die richtige Personenkarte verknüpfen.
         int count=people.Sum(p=>p.Body.Jobs.Count);  // ↳ Auch nach einem Abbruch die Zahl frisch ermitteln.
         jobPage=Math.Min(jobPage,Math.Max(0,(count-1)/3));  // ↳ Leere letzte Seiten vermeiden.
-        Side($"Organisation   ·   {count} Aufträge","Arbeitsliste",581);  // ↳ Aufträge pro Person in Ausführungsfolge zeigen.
+        Side($"Organisation   ·   {count} Aufträge","Arbeitsliste",V.Deal==null?581:634);  // ↳ Platz unter der Arbeitsliste nur für bestehende Abholungen beanspruchen.
+        WorkPickupLink(Left,697,Span,false);  // ↳ Direkt von den eingeteilten Arbeiten zur betroffenen Ware.  // ↳ Aufträge pro Person in Ausführungsfolge zeigen.
         if(count==0)Hint("Keine Arbeit eingeplant. Öffne den Arbeitsplan für die nächste Runde oder prüfe deine Meldungen.",Left,300,Span,Fade);  // ↳ Auch im Leerlauf einen nächsten Schritt anbieten.
         int row=-3*jobPage;  // ↳ Nur drei Aufträge pro Seite zeichnen.
         foreach(var (a,key) in people)for(int i=0;i<a.Jobs.Count;i++){  // ↳ Schritte je Person ab eins nummerieren.
@@ -228,7 +229,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende der ausführlichen Arbeitsliste.
     void WorkPlan(){  // ↳ Definiert die Aktion WorkPlan
         if(StylePrefs.DetailedJobs&&!jobOverview){DetailedWork();return;}  // ↳ Die kompakte Bedienung bleibt über Arbeitsplan zugänglich.
-        Side("Organisation","Arbeitsplan",HasContinuation?633:580);  // ↳ Ruft Side auf
+        Side("Organisation","Arbeitsplan",(HasContinuation?633:580)+(V.Deal==null?0:49));  // ↳ Die bisherige Schaltfläche zum Fortsetzen nicht verdecken.
+        WorkPickupLink(Left,HasContinuation?737:687,Span,false);  // ↳ Auch ohne die ausführliche Liste die offenen Verpflichtungen anzeigen.  // ↳ Ruft Side auf
         if(HasContinuation)  // ↳ Bietet „Heute fortsetzen“ als Aktion an, falls HasContinuation
             Button(Left,689,Span,40,"Heute fortsetzen",ContinueToday,enabled:V.CanPlanMorning,size:17,control:"Heute fortsetzen",  // ↳ Bietet „Heute fortsetzen“ als Aktion an
                 advice:!V.CanPlanMorning?"Zuerst die laufende Arbeit abschließen.":"Wege, Fristen und Vorräte für den nächsten Schritt neu prüfen.");  // ↳ Übergibt !V.CanPlanMorning?"Zuerst die laufende…

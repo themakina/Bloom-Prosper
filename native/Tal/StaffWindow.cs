@@ -43,6 +43,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         shiftChoices.Add(worker,new(worker.Since,start,minutes));  // ↳ Bei spätem Dienstantritt bleibt die gewählte Uhrzeit als Vorschlag erhalten.
     }  // ↳ Ende der ausdrücklich bestätigten Buchung.
     void ResetStaff(){  // ↳ Beim Verlassen der Personalplanung nur die bestätigten Zeiten behalten.
+        workStamp=default;WorkPickup=null;  // ↳ Beim Wechsel des Fensters keine veraltete Zuordnung aus einem anderen Auftrag zeigen.
         shiftPerson=null;dismissing=false;rosterFor="";taskStamp=default;taskRows.Clear();teamPart=0;  // ↳ Personenauswahl, Aufgaben und Unterseite wie bisher zurücksetzen.
         TomorrowRows.Clear();TeamTomorrow=default;  // ↳ Keine alten Zeilen beim Hofwechsel anzeigen.
     }  // ↳ Ende der Rücksetzung.
@@ -421,6 +422,31 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende von TeamGrowth
 
     // Who can do which open job, from when until when and for which share of the wage.
+    (Valley? Farm,int Revision,int Day,int Jobs) workStamp;  // ↳ Die Auskunft nur nach Änderungen der Aufgaben, Vorräte oder Vereinbarungen erneuern.
+    internal Valley.PickupWork? WorkPickup {get;private set;}  // ↳ Angezeigte Aufteilung für die heutige Ernte, ohne Reservierung.
+    void WorkPickupLink(int x,int y,int width,bool staff){  // ↳ Personal und persönliche Arbeitsliste teilen sich einen Zugang zu den offenen Zusagen.
+        if(V.Deal is not {} d)return;  // ↳ Ohne bestehende Vereinbarung bleibt der Arbeitsplan unverändert.
+        var key=(V,V.Revision,F.Day,V.Player.Jobs.Count);  // ↳ Auch die Änderung der eigenen Auftragsliste berücksichtigen.
+        if(workStamp!=key){workStamp=key;WorkPickup=V.TodayPickupWork();}  // ↳ Keine Suche durch alle Beete bei jedem Bild.
+        string label=$"Abholungen ab Tag {d.Next}";  // ↳ Solange kein Termin ansteht, auf den nächsten Abnehmer verweisen.
+        string tip=$"{Valley.Content.Buyers[d.Buyer].Name} erwartet {d.Units} × {Product(d.K)}. Hier prüfst du alle Verträge und Termine.";  // ↳ Mehrere Betriebe bleiben über die bestehende Vertragswahl erreichbar.
+        if(WorkPickup is {} plan){  // ↳ Am Liefertag die für das Personal relevante Ernte von sicherem Vorrat unterscheiden.
+            label=$"Abholung · {plan.Stock}/{d.Units} im Haus";  // ↳ Die späteren Heimwege sind erst nach Ankunft sicher.
+            tip+=$" Unterwegs {plan.Carried}, Ernte eingeteilt {plan.Ordered}, frei zu ernten {plan.Open}. Mindestens {plan.Minimum} nötig. Bei rechtzeitiger Einlagerung würden {plan.Expected} abgeholt.";  // ↳ Eine erwartete Ernte ist keine weitere Zusage.
+        }  // ↳ Ende der Tagesauskunft.
+        LinkButton(x,y,width,39,label,()=>{  // ↳ Kein Wechsel der Arbeitsverteilung durch das Nachschlagen.
+            if(V.Deal!=d)return;  // ↳ Eine inzwischen abgelaufene Zusage nicht durch eine fremde ersetzen.
+            var farm=V;var parent=detailReturn;int tab=staffTab,page=taskPage,times=timeRankPage,job=jobPage;  // ↳ Die konkrete Ausgangsseite unabhängig von der Vereinbarung merken.
+            bool overview=jobOverview;string ranks=rankFor,person=staffKey;  // ↳ Auch die Fristenansicht oder ausführliche Liste erhalten.
+            App.Open("village");dealView=true;SelectAgreement(d);DealByEvening=true;focusDeadline=d.Next;  // ↳ Die erste tatsächlich fällige Abholung mit den übrigen Zusagen vergleichen.
+            detailReturn=(farm,staff?"Zum Personal":"Zur Arbeit",()=>{  // ↳ Keine alte Einschätzung übernehmen, beim Rückweg neu rechnen.
+                if(V!=farm)return;  // ↳ Eine andere Welt hat eigene Aufträge.
+                if(staff){OpenStaff(tab,person);taskPage=page;rankFor=ranks;timeRankPage=times;}  // ↳ Beim selben Personal und dessen gewählter Ansicht fortsetzen.
+                else{App.Open("jobs");jobOverview=overview;jobPage=job;}  // ↳ Auch eine umgeblätterte Arbeitsliste bleibt zugänglich.
+                detailReturn=parent;  // ↳ Vorherige Verknüpfung erhalten.
+            });  // ↳ Ende des Rückwegs.
+        },size:16,control:"Abholungen zur Arbeit",advice:tip);  // ↳ Der Hinweis erklärt, welche Menge nur geschätzt ist.
+    }  // ↳ Ende der Verknüpfung zwischen Plan und Abholungen.
     void StaffTasks(List<Worker> crew,IReadOnlyList<StaffTask> open){  // ↳ Definiert die Aktion StaffTasks
         const int rows=9;  // ↳ Initialisiert rows mit 9
         taskPage=Math.Clamp(taskPage,0,Math.Max(0,(open.Count-1)/rows));  // ↳ Setzt taskPage auf den begrenzten Wert aus (taskPage,0,Math.Max(0,(open.Count-1)/rows…
@@ -472,6 +498,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             y+=54;  // ↳ Ergänzt y um 54
         }  // ↳ Ende von StaffTasks
         if(crew.Count==0)T("Noch niemand eingestellt. Unter Bewerbungen findest du Hilfe.",930,174,510,15,Rust);  // ↳ Ruft T auf, falls crew.Count==0
+        WorkPickupLink(530,746,332,true);  // ↳ Unter dem Seitenwechsel den Abholbedarf der aktuellen Vereinbarung öffnen.
         StaffPager(open.Count,rows,taskPage,p=>taskPage=p);  // ↳ Ruft StaffPager auf
         Hint("Zeit und Lohnanteil gelten ab jetzt. Der Lohn der Schicht ist bereits gebucht, eine Zuteilung kostet nichts extra. Ein gesperrtes Feld nennt beim Anklicken den Grund.",  // ↳ Ruft Hint auf
             884,706,556,Fade,15,20);  // ↳ Übergibt 884
@@ -510,6 +537,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             "Abendvorrang hebt normale Aufgaben an. Hoch bei Trockenheit ohne Stationsgabe, Sehr hoch bei Trockenstress im Freien oder Ernte für die heutige Abholung.",546,572,880,Fade,16,22);  // ↳ Den optionalen Schalter mit dem Grund der Stufe verbinden.
         SwitchButton(890,694,555,38,V.EveningPriority?"Abendvorrang eingeschaltet":"Abendvorrang einschalten",()=>App.Act(V.SetEveningPriority(!V.EveningPriority),true),  // ↳ Nur auf Wunsch die bisherige Reihenfolge der gewöhnlichen Tätigkeiten ändern.
             on:V.EveningPriority,size:16,control:"Abendvorrang",advice:"Hoch für trockene Beete ohne volle Stationsgabe. Sehr hoch bei Trockenzeit im Freien oder passender Ernte für eine offene Abholung heute. Persönliche, Zonen- und abweichende Hofstufen bleiben erhalten.");  // ↳ Keine neue Zuständigkeit oder Buchung auslösen.
+        WorkPickupLink(530,746,332,true);  // ↳ Unter dem Seitenwechsel den Abholbedarf der aktuellen Vereinbarung öffnen.
         if(tasks.Count>rows)StaffPager(tasks.Count,rows,timeRankPage,page=>timeRankPage=page);  // ↳ Auch sehr große Höfe können jede freie Aufgabe einzeln auswählen.
     }  // ↳ Ende der Wunschzeiten.
     void ZonePriorities(){  // ↳ Alle vorhandenen Zonen in derselben Reihenfolge wie beim Markieren anzeigen.
