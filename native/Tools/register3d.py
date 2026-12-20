@@ -795,11 +795,16 @@ EVIDENCE.update(Hofuebergabekern="Sperren ohne Wirkung, bytegleiche Vorschau, Be
 LOG.update(Stallkern="Stallpflege-Linux", Stallspiel="Stallpflege-Linux")  # ↳ Futterautomat, Tanktränke, Einstreu und Brutnest stammen aus demselben Lauf.
 PROBE_TYPES.update(Stallkern="Kern", Stallspiel="Spiel")  # ↳ Trennt die Stallrechnung im Kern von der Bedienung im Stallfenster.
 EVIDENCE.update(Stallkern="Futterautomat, Tanktränke, Einstreu je Feld, Brutnest und abgewiesene Manipulationen mit Laden", Stallspiel="Seite Ausstattung im Hühnerstall mit Klicks, Speichern und Laden")  # ↳ Nennt die belegten Teile der Stallpflege.
+# BP-048.03 und BP-048.05: Wurmkiste und Sieb über der Schubkarre. Kern und Kompostecke stammen aus demselben vollständigen Linux-Lauf.
+LOG.update(Kompostkern="Kompostsieb-Linux", Kompostspiel="Kompostsieb-Linux")  # ↳ Beide Belege gehören zum Lauf der Kompostecke.
+PROBE_TYPES.update(Kompostkern="Kern", Kompostspiel="Spiel")  # ↳ Trennt Siebrechnung, Wurmnächte und Buchung von der Bedienprobe.
+EVIDENCE.update(Kompostkern="Registerbeispiel, volle Karre, Überfütterung, Futterpause, Laden und Gegenproben im Linux-Kern", Kompostspiel="Kompostecke, Käufe, Siebgang, Kontrolle, Karton, Humusernte, Hausmodell und Hofsuche im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang beider Prüfarten.
 
 # BP-035.03: Paprika und Cayenne-Chili als Kulturformen einer Art. Kern, Pflanzenbuch und Beetdeckung stammen aus demselben vollständigen Linux-Lauf.
 LOG.update(Paprikakern="Capsicum-Linux", Paprikaspiel="Capsicum-Linux")  # ↳ Beide Belege gehören zum Lauf mit Paprika und Cayenne-Chili.
 PROBE_TYPES.update(Paprikakern="Kern", Paprikaspiel="Spiel")  # ↳ Trennt Namen, Klima, Fruchtwechsel und Hofküche von Pflanzenbuch und Beetbild.
 EVIDENCE.update(Paprikakern="Art und Kulturformen, Suche, Frostgrenze, Fruchtwechsel, Hofküche, Beetrat, ältere Spielstände und Regalplätze im Linux-Kern", Paprikaspiel="Pflanzenbuch mit Peperoni und Chili sowie Beetdeckung von Paprika und Chili im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang beider Prüfarten.
+
 # BP-103.18, BP-118.02, BP-006.03, BP-105.06 und BP-136.07: Jahreszeitenwechsel in Hofpost und Talbote, Startbild und Titelbild beim Programmstart, lesbare Texte, freie Sprechblase und erstes Beet aus der Nähe im Lernweg. Ein Lauf für alle sieben Belege.
 LOG.update(Jahreszeitkern="Spielersicht-Linux", Jahreszeitspiel="Spielersicht-Linux", Startbildspiel="Spielersicht-Linux", Titelspiel="Spielersicht-Linux", Lesbarspiel="Spielersicht-Linux", Sprechblasespiel="Spielersicht-Linux", Erstesbeetspiel="Spielersicht-Linux")  # ↳ Kern, Karte, Startbild, Titelbild, Lesbarkeit und Sprechblase gehören zum selben Lauf.
 PROBE_TYPES.update(Jahreszeitkern="Kern", Jahreszeitspiel="Spiel", Startbildspiel="Spiel", Titelspiel="Spiel", Lesbarspiel="Spiel", Sprechblasespiel="Spiel", Erstesbeetspiel="Spiel")  # ↳ Trennt Meldung und Talbote im Kern von Karte, Projekteinstellung, Titelbild, Texten und Sprechblase im Client.

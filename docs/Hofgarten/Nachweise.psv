@@ -344,6 +344,9 @@ fallobstverderb31|TalCore/Windfall.cs|TalTests/WindfallTests.cs|Fallobstkern|OK 
 rollsammler31|TalCore/Windfall.cs|TalTests/WindfallTests.cs|Fallobstkern|OK FALLOBST ROLLSAMMLER ·|Roller
 fallobststand31|TalCore/Windfall.cs|TalTests/WindfallTests.cs|Fallobstkern|OK FALLOBST STAND ·|Store
 auflesen31|Tal/OrchardTree.cs|Tal/WindfallChecks.cs|Fallobstspiel|OK AUFLESEN ·|WindfallChecks
+kompostsieb31|TalCore/Recycling.cs|TalTests/CompostKitTests.cs|Kompostkern|OK KOMPOSTSIEB ·|Sieve
+wurmkiste31|TalCore/WormBin.cs|TalTests/CompostKitTests.cs|Kompostkern|OK WURMKISTE ·|Worms
+kompostecke31|Tal/CompostWindow.cs|Tal/CompostKitChecks.cs|Kompostspiel|OK KOMPOSTECKE SPIEL ·|CompostKitChecks
 frostbluete31|TalCore/Orchard.cs|TalTests/FrostTests.cs|Kettenkern|OK SPÄTFROST BLÜTEN ·|Blossoms
 frostmarkt31|TalCore/FrostSpell.cs|TalTests/FrostTests.cs|Kettenkern|OK SPÄTFROST MARKT ·|Market
 frostjahre31|TalCore/FrostSpell.cs|TalTests/ChainTests.cs|Kettenkern|OK SPÄTFROST JAHRE ·|Years

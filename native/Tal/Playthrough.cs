@@ -179,6 +179,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         if(OS.GetCmdlineUserArgs().Contains("--tal-fallobst")){foreach(var frame in WindfallChecks())yield return frame;yield break;}  // ↳ Fallobst auflesen und sichten einzeln (BP-034.13).
         if(OS.GetCmdlineUserArgs().Contains("--tal-wetterstation")){foreach(var frame in SkyChecks())yield return frame;yield break;}  // ↳ Prüft nur das Fenster der Wetterstation.
         if(OS.GetCmdlineUserArgs().Contains("--tal-saattiefe")){foreach(var frame in SoilChecks())yield return frame;yield break;}  // ↳ Prüft nur Messung und Warnung zur Bodentemperatur in Saattiefe.
+        if(OS.GetCmdlineUserArgs().Contains("--tal-kompostecke")){foreach(var frame in CompostKitChecks())yield return frame;yield break;}  // ↳ Prüft nur Sieb und Wurmkiste in der Kompostecke.
         if(OS.GetCmdlineUserArgs().Contains("--tal-welt")){foreach(var frame in WorldChecks())yield return frame;yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
         if(OS.GetCmdlineUserArgs().Contains("--tal-halle")){foreach(var frame in HallChecks())yield return frame;yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
         if(OS.GetCmdlineUserArgs().Contains("--tal-klang")){foreach(var frame in SoundChecks())yield return frame;yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
@@ -368,6 +369,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         foreach(var frame in KitchenPlanChecks())yield return frame;  // ↳ Prüft mehrere Rezepte am selben Herd.
         foreach(var frame in PlumKitchenChecks())yield return frame;  // ↳ Prüft die Verarbeitung der Zwetschgen auch im vollständigen Ablauf.
         foreach(var frame in FreightChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus FreightChecks()
+        foreach(var frame in CompostKitChecks())yield return frame;  // ↳ Prüft Sieb über der Schubkarre und Wurmkiste nach dem Komposter (BP-048.05, BP-048.03).
         foreach(var frame in MindChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus MindChecks()
         foreach(var frame in MindDeskChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus MindDeskChecks()
         foreach(var frame in MorningChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus MorningChecks()

@@ -35,7 +35,7 @@ mittel.kompost · Bodenverbesserer · Katalogisiert · Datenstruktur vollständi
 
 Am Haus abgelaufene Pflanzenreste sammeln, mit Wasser ansetzen, reifen lassen und als Kompost für Beete sieben.
 
-price = 19.9 · portions = 4 · capacity = 16 · water = 2 · maturity = 6
+price = 19.9 · portions = 4 · capacity = 16 · water = 2 · maturity = 6 · fines = 4000 · wood = 1000
 
 **Datenbezüge** [Landhaus](bau.md#bau.hut) · [Brunnen](netz.md#netz.well)
 

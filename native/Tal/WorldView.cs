@@ -428,6 +428,7 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
             var growth=new ModelGrowth(bed?.Crop,bed?.Density,stage,bed?.Weed,b.Kind is "wood" or "apple" or "pot"?v.F.Season:0,  // ↳ Nur saisonabhängige Pflanzen wechseln das Modell zur Jahreszeit.
                 b.Cultivar,orchard?.Stage,orchard?.Fruit,rings,cut,Math.Min(orchard?.Ground??0,OrchardTree.GroundShown),Math.Min(orchard?.Rotten??0,OrchardTree.GroundShown));  // ↳ Auch liegendes Obst bis zur gezeigten Zahl.
             int compost=b.Kind=="hut"&&v.Bin is {} binState?binState.Ready?3:binState.Running?2:1:0;  // ↳ Unterscheidet fehlenden, leeren, laufenden und fertigen Kompost.
+            if(b.Kind=="hut"&&v.Bin is {} kit)compost+=(kit.Sieve?4:0)+(kit.Worms is {} box?Valley.WormPace(box.Wet)<100?16:8:0);  // ↳ Sieb und Wurmkiste samt Feuchtebild erneuern das Hausmodell.
             string? details=null;  // ↳ Nur Listen mit wechselnder Länge benötigen eine eigene Darstellung.
             var offsets=bed==null?null:v.History(bed)?.Positions;  // ↳ Ermittelt offsets für Refresh.
             if(offsets!=null)details=":w"+string.Join(":",offsets.Select(p=>$"{p.Key},{p.Value.East},{p.Value.South}"));  // ↳ Vermerkt Reihenfolge und Lage der versetzten Pflanzen.

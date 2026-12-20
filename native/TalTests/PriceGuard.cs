@@ -188,6 +188,8 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
             ("Rückkauf", x => x.SellParts(x.Buyback(stand))),  // ↳ Prüft die Entscheidung für „Rückkauf“.
             ("Wasserlieferung", x => x.ConfirmWaterDelivery(x.WaterOffer(100))),  // ↳ Prüft die Entscheidung für „Wasserlieferung“.
             ("Wetterstation", x => x.ConfirmStation(x.StationOffer(x.Home.Id))),  // ↳ Der Kauf der Wetterstation bucht auf beiden Kopien gleich.
+            ("Durchwurfsieb", x => x.Bin == null && !x.InstallBin().Ok ? Result.No("Kein Komposter.") : x.BuySieve()),  // ↳ Komposter und Sieb buchen auf beiden Kopien gleich.
+            ("Wurmkiste", x => x.Bin == null && !x.InstallBin().Ok ? Result.No("Kein Komposter.") : x.BuyWorms()),  // ↳ Komposter und Wurmkiste buchen auf beiden Kopien gleich.
         ];  // ↳ Schließt die Liste der Prüffälle ab.
     }  // ↳ Ende von Decisions.
     static void Reloaded(Probe p, Valley v, string where, IEnumerable<(string Name, Func<Valley, Result> Act)> decisions)  // ↳ Vergleicht dieselbe Entscheidung und ihre Folgen auf zwei Kopien.

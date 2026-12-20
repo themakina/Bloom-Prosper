@@ -152,6 +152,22 @@ bash native/Tools/einzelnachweis.sh . Stallpflege-Linux.txt 'Ausstattung im Hüh
 
 Diese Proben verwenden die Spielbefehle und die Godot-Oberfläche mit synthetischen Eingaben. Unter Windows ist dieser Stand weder gebaut noch gestartet. Eine Spielwoche mit Automat, Tank und Brutnest bleibt persönlich zu prüfen.
 
+## Wurmkiste und Sieb über der Schubkarre
+
+[Spielcode 2d0e82bc1e5e](https://github.com/themakina/Bloom-Prosper/commit/2d0e82bc1e5e7be4a2f33a1adbe66a2492597f19f2871e825dd37044dc92f6df) · [Prüfstand 54b33548d1c3](https://github.com/themakina/Bloom-Prosper/commit/54b33548d1c36a599c122d61647e90c9f1ff81e34d08411e2eae230374c3167a) · [Vollständiger Prüflauf unter Linux](Tests31/Kompostsieb-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Kompostsieb-Linux.txt 'Sieb über der Schubkarre und Wurmkiste am Komposter unter Linux. Windows und persönliche Abnahme offen.'
+```
+
+**Sieb über der Schubkarre.** Im [Kern](../../native/TalTests/CompostKitTests.cs) zuerst das Registerbeispiel rechnen: Bei 3 kg freier Zuladung, 4 kg Feinanteil und 1 kg Holz liegen danach 3 kg in der Karre, 1 kg Siebrest und 1 kg Holz außerhalb, zusammen genau 2 kg. Ein Hof ohne Sieb siebt wie bisher eine Portion, sein Spielstand enthält keines der neuen Felder. Ohne Schubkarre bleibt der Siebgang gesperrt. Danach so lange reife Ansätze über der Karre sieben, bis sie mit 65 kg voll ist. Jeder Siebgang muss Karre, Siebrest und Holz genau nach der Rechnung ändern, nach 18 Gängen liegen 4 kg nachweisbar außerhalb. Eine volle Karre sperrt den nächsten Siebgang und den Rückbau des Komposters. Das Holz geht in die nächste Mischung, deren erste Nacht einen Reifepunkt mehr bringt. „Karre leeren“ bucht ganze Gaben, ein kleinerer Rest bleibt in der Karre. Fünf veränderte Spielstände lehnt das Laden ab: weniger Kompost in der Karre, Holz ohne Siebgang, ein zu großer Siebrest, Mengen ohne Sieb und eine zusätzliche Gabe.
+
+**Wurmkiste.** Im Kern bleibt die Wurmzahl bei 1000. Unter täglicher Überfütterung wächst der Rückstand jeden Tag, bis die Kiste sehr feucht ist. Jede Kontrolle vor dem Nachfüllen speichert Tag, Rest, Feuchte und Herkunft des Futters. Eine Lage Karton senkt die Feuchte um 15 Punkte. In der Futterpause bei guter Feuchte sinkt der Rückstand jede Nacht, der Humus wächst, und 40 % des Gefressenen werden Wurmhumus. Der Rückbau des Komposters wartet auf die Humusernte, sie bucht ganze Gaben in den Kompostvorrat. Sechs veränderte Spielstände lehnt das Laden ab: mehr gefressen als gefüttert, eine andere Wurmzahl, eine Fütterung ohne Rest aus der Sammelbox, eine Ernte ohne Humus, eine Feuchte über 98 % und eine Kontrolle ohne gültige Herkunft.
+
+**Im Spiel.** Die [Spielprobe](../../native/Tal/CompostKitChecks.cs) öffnet am Haus „Komposter am Haus“. Ohne Komposter verweisen die Seiten „Sieb und Karre“ und „Wurmkiste“ auf den Komposter, das Ansehen ändert den Spielstand nicht. Fehlt ein Cent, bleiben Sieb und Wurmkiste gesperrt, mit Geld bucht jeder Kauf einmal unter Ausrüstung. Ohne Schubkarre führt „Karre im Handel“ in den Handel. Ein Siebgang füllt 4 kg in die Karre und legt 1 kg Holz für die nächste Rotte bereit, „Karre leeren“ bringt eine Gabe in den Vorrat. Nach Speichern und Laden geht das Holz in die nächste Mischung. Die Kontrolle vor dem Nachfüllen wird gespeichert, „Karton einschichten“ wird erst bei nasser Kiste frei und „Humus ernten“ erst ab einem Kilogramm Humus. Sieb und Wurmkiste stehen nach dem Laden am Hausmodell. Die Hofsuche führt mit „Wurmkiste“ und „Durchwurfsieb“ auf die passende Seite. Die Bedienregeln prüfen jede Seite ohne Überlagerung und Kürzung. Kurzlauf: `--tal-check --tal-kompostecke`, für die Formatprobe zusätzlich `--tal-format=1280x720` und `--tal-format=3840x2160`. Im Kern: `dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --kompostecke`.
+
+Die Proben prüfen Mengen, Buchungen, Spielstand und Bedienwege unter Linux. Eine Woche mit Sieb, Karre und Wurmkiste unter Windows und die persönliche Spielabnahme bleiben offen.
+
 ## Warum-Fragen zum Betrieb
 
 [Spielcode 3287bd96b23f](https://github.com/themakina/Bloom-Prosper/commit/3287bd96b23fc44c24856f85537fd751076e54bc38bbd02d08f08d147f73a7da) · [Prüfstand d163601a019f](https://github.com/themakina/Bloom-Prosper/commit/d163601a019f1a3c75d43bb6858df7d2bfbd13b5778599a65f01317c21a9f42e) · [Vollständiger Prüflauf unter Linux](Tests31/Warumfragen-Linux.txt)

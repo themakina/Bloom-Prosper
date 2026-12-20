@@ -7,7 +7,7 @@ Die Spieltipps gelten für [Windows 1.5.0.0](https://github.com/themakina/Bloom-
 | Dein Ziel | Direkt zum Thema |
 | --- | --- |
 | Erst einmal umsehen | [Marktviertel in Entwicklung](#das-marktviertel-erkunden) · [Rundgang im Schaugarten](#den-sommergarten-erkunden) · [Kamera](#bedienung-und-kamera) · [Ton und Musik](#ton-und-musik) |
-| Den Garten pflegen | [Beetarten](#welches-beet-passt-zu-meinem-hof) · [Pflanzen und Wasser](#pflanzen-und-wasser) · [Kohlpause](#wann-darf-wieder-kohl-ins-beet) · [Eigene Sorten](#wie-züchte-ich-eine-eigene-sorte) · [Sorten im Hofatlas](#welche-sorten-kann-ich-anbauen) · [Trockenperioden](#was-tun-wenn-es-lange-nicht-regnet) · [Dauerregen](#was-tun-wenn-es-tagelang-regnet) · [Spätfrost](#was-tun-bei-frost-im-frühling) · [Hitze](#was-tun-bei-hitze-im-sommer) · [Starkregen und Hagel](#was-tun-bei-starkregen-und-hagel) · [Temperatur für morgen](#wie-warm-wird-es-morgen) · [Boden vor der Aussaat](#wann-ist-der-boden-warm-genug-für-tomaten) · [Obst und Küche](#obstwiese-und-einkochküche) · [Austrieb nach dem Winter](#wann-treiben-meine-obstbäume-aus) · [Fallobst](#was-mache-ich-mit-fallobst) |
+| Den Garten pflegen | [Beetarten](#welches-beet-passt-zu-meinem-hof) · [Pflanzen und Wasser](#pflanzen-und-wasser) · [Kohlpause](#wann-darf-wieder-kohl-ins-beet) · [Eigene Sorten](#wie-züchte-ich-eine-eigene-sorte) · [Sorten im Hofatlas](#welche-sorten-kann-ich-anbauen) · [Trockenperioden](#was-tun-wenn-es-lange-nicht-regnet) · [Dauerregen](#was-tun-wenn-es-tagelang-regnet) · [Spätfrost](#was-tun-bei-frost-im-frühling) · [Hitze](#was-tun-bei-hitze-im-sommer) · [Starkregen und Hagel](#was-tun-bei-starkregen-und-hagel) · [Temperatur für morgen](#wie-warm-wird-es-morgen) · [Boden vor der Aussaat](#wann-ist-der-boden-warm-genug-für-tomaten) · [Obst und Küche](#obstwiese-und-einkochküche) · [Sieb und Wurmkiste](#wie-nutze-ich-sieb-und-wurmkiste-am-komposter) · [Austrieb nach dem Winter](#wann-treiben-meine-obstbäume-aus) · [Fallobst](#was-mache-ich-mit-fallobst) |
 | Tiere halten | [Hühner](#hühner-versorgen) · [Stall ausstatten](#stall-ausstatten) · [Stallarbeit abgeben](#stallarbeit-abgeben) · [Angeln und Fischzucht](#angeln-und-fische-züchten) · [Teichpflege](#wie-pflege-ich-den-teich) |
 | Den Hof ausbauen | [Beete und Wege](#beete-und-wege-gestalten) · [Gebäude](#bauen-und-material-einkaufen) · [Gelände](#gelände-verändern) |
 | Ware bewegen | [Fachmarkt](#einkauf-und-lieferung) · [Routen](#gartenarbeit-planen) · [Lager und Kühlung](#ernte-lagern-und-kühlen) |
@@ -630,7 +630,16 @@ Wähle in der Einkochküche unten **Abfüllen**. Dort kaufst du einmal für den 
 
 **Flaschenbürste** · Mit der Bürste nimmt dein Hof Leergut zurück. Von je zwei verkauften Flaschen Apfelsaft kommt über Nacht eine leer zurück. Die Leergutkiste fasst zwölf Flaschen. Unter **Abfüllen** bürstest du bis zu sechs auf einmal, jede braucht 0,5 l Wasser. Jede dritte Flasche ist beschädigt und wird ausgesondert. Die sauberen Flaschen stehen im Gebinderegal. Der nächste Saft nimmt zuerst eine davon, ohne neuen Flaschenpreis.
 
-**Kompost** · Öffne am Haus „Komposter am Haus“. Fehlen Geld, Reste oder Wasser, führt die Schaltfläche daneben zur passenden Übersicht.
+**Kompost** · Öffne am Haus „Komposter am Haus“. Fehlen Geld, Reste oder Wasser, führt die Schaltfläche daneben zur passenden Übersicht. Sieb und Wurmkiste erklärt [der nächste Abschnitt](#wie-nutze-ich-sieb-und-wurmkiste-am-komposter).
+### Wie nutze ich Sieb und Wurmkiste am Komposter?
+
+> **In Entwicklung nach Windows 1.4.0.0** · Öffne am Haus **Komposter am Haus**. Das Fenster hat drei Seiten: **Komposter**, **Sieb und Karre** und **Wurmkiste**. Die Hofsuche findet auch „Durchwurfsieb“ und „Wurmkiste“. Beide Teile brauchen einen aufgestellten Komposter und stehen nach dem Kauf sichtbar am Haus.
+>
+> **Sieb und Karre** · Für einmalig 29,99 € kaufst du ein **Durchwurfsieb**. Mit einer eigenen Schubkarre wählst du bei reifem Kompost **In die Karre sieben**. Je Ansatz fallen 4 kg Feinanteil in die Karre, 1 kg grobes Holz bleibt im Sieb. Das Holz kommt beim nächsten **Mischung ansetzen** in die Rotte und lockert sie: Sie reift je Nacht einen Punkt schneller, höchstens drei Punkte. Die Karre fasst 65 kg. Was nicht mehr hineinpasst, bleibt als Siebrest am Komposter und kommt beim nächsten Siebgang nach. **Karre leeren** bringt ganze Gaben zu 4 kg in den Kompostvorrat. Ohne Karre siebst du wie bisher auf der Seite **Komposter**.
+>
+> **Wurmkiste** · Für einmalig 64,90 € kaufst du eine **Wurmkiste** mit 1000 Kompostwürmern. **Kontrollieren und füttern** zeigt zuerst, wie viel Futter noch unverarbeitet liegt und wie feucht die Kiste ist. Danach kommt ein Rest aus der Sammelbox mit 0,4 kg dazu. Die Würmer schaffen je Nacht 300 g, im Sommer 450 g und im Winter 150 g. Füttere erst nach, wenn weniger als eine Tagesration in der Kiste liegt. Bei zu viel Futter wird die Kiste nass und die Würmer werden langsamer. Dann helfen **Karton einschichten** und eine Futterpause. 40 % des Gefressenen werden Wurmhumus. Je volles Kilogramm holst du mit **Humus ernten** eine Gabe Kompost in den Vorrat.
+>
+> Vor dem **Rückbau** des Komposters leerst du die Karre und erntest den Wurmhumus. Sieb und Wurmkiste gehen ohne Erlös mit.
 
 ### Wann treiben meine Obstbäume aus?
 
