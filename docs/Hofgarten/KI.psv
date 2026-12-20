@@ -48,7 +48,7 @@
 050|population|Teilauskunft|population.inspect
 051|population|Kein Modellauftrag|–
 052|population|Geplant|–
-053|quality|Geplant|–
+053|quality|Kein Modellauftrag|–
 054|production|Geplant|–
 055|relations|Kein Modellauftrag|–
 056|relations|Kein Modellauftrag|–
@@ -684,13 +684,13 @@
 048.03|recycling|Geplant|–
 048.04|recycling|Geplant|–
 048.05|recycling|Geplant|–
-050.04|population|Geplant|–
+050.04|population|Kein Modellauftrag|–
 050.05|population|Geplant|–
-051.02|population|Geplant|–
+051.02|population|Kein Modellauftrag|–
 052.04|population|Geplant|–
-053.01|quality|Geplant|–
+053.01|quality|Kein Modellauftrag|–
 053.02|quality|Geplant|–
-053.03|quality|Geplant|–
+053.03|quality|Kein Modellauftrag|–
 062.06|logistics|Geplant|–
 062.07|logistics|Geplant|–
 062.08|logistics|Geplant|–
@@ -716,9 +716,9 @@
 068.12|trace|Geplant|–
 070.02|production|Geplant|–
 070.03|production|Geplant|–
-070.04|production|Geplant|–
-070.05|production|Geplant|–
-070.06|production|Geplant|–
+070.04|production|Kein Modellauftrag|–
+070.05|production|Kein Modellauftrag|–
+070.06|production|Kein Modellauftrag|–
 073.01|production|Geplant|–
 075.01|machines|Geplant|–
 075.02|machines|Geplant|–

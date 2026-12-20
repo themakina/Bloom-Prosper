@@ -4,6 +4,8 @@
 
 ## Welche Übergaben sind noch offen?
 
+- BP-050.04, BP-051.02, BP-053.01 und BP-053.03 · Futterautomat, Tanktränke, Einstreu und Brutnest bedient nur die Hofperson. Angestellte füllen Automat und Tank nicht, reinigen nicht und rechnen den Automaten nicht in ihre Futterplanung ein. Beim Abriss des Stalls gehen Futter im Automaten, Wasser im Tank, Einstreu und Mist verloren. Der Mist wird noch nicht verwertet. Stroh steht als gewöhnliche Ausgabe und nicht in der Eierkostenstelle. Bei gesperrtem Zulauf meldet die Hofpost fehlendes Wasser, ohne auf den Zulauf zu verweisen. Die Seite „Ausstattung“ und die Bruteier im Stall unter Windows mit großer Schrift ansehen.
+
 - BP-106.02 · Der Ernteplan nennt die früheste Reife aus den ausstehenden Wachstumsnächten. Künftiger Wassermangel, Wachstumspausen und ein noch nicht begonnener Wiederaustrieb sind keine festen Termine. Nachfrage, Marktpreis und Lagerbelegung am jeweiligen Tag bleiben getrennt.
 
 - BP-103.17 und BP-103.13 · Die [Wetterstation](docs/Weitental2/SPIELTIPPS.md#wie-warm-wird-es-morgen) misst nur die Tagestemperatur am Abend, mit derselben Rechnung wie die Hitzekette. Die Talprognose kennt die Lage des Standorts nicht, ihr Vorhersagefehler ist je Tag fest und höchstens anderthalb Grad groß. Frostnacht, Regenmenge und Wind am Standort, ein Objekt in der Welt, mehrere Stationen und Hinweise in Wegweiser und Möglichkeiten fehlen. Die Rückschau hält höchstens 56 Abende. Eine Woche mit Station unter Windows ist persönlich nicht gespielt.
@@ -17,6 +19,8 @@
 - BP-031.01 und BP-031.03 · Der Wurzelraum folgt den einzelnen Positionen innerhalb derselben Aussaat. Je Pflanze zählt nur die größte Überschneidung. Zwischen verschiedenen Beeten gilt weiter die Nachbarschaft der Bestände. Der Boden hat einen gemeinsamen Nährstoffvorrat je Beet, Licht und Wind folgen Meterfeldern. Die Platzsuche prüft 24 Richtungen in 2-cm-Schritten bis zu zwei ausgewachsenen Wurzelbreiten. Ein erfolgloser Vorschlag schließt freie Stellen weiter weg oder zwischen den Stichproben nicht aus. Lesbarkeit und Suchdauer bei sehr großen freien Beeten prüfen.
 
 - BP-070.01 und BP-034.04 · Der Kochplan vergleicht freie Vorräte für einen Küchenbesuch. Verständlichkeit bei sehr vielen kleinen Ernten derselben Güte und bei belegtem Herd prüfen.
+
+- BP-070.04, BP-070.05 und BP-070.06 · [Abfüllen mit Glasheber, Trichter und Flaschenbürste](docs/Weitental2/SPIELTIPPS.md#obstwiese-und-einkochküche). Der Glasheber hebt je Ansatz höchstens ein fertiges Glas auf die Abkühlfläche. Die Fläche ist im 3D-Bild nicht zu sehen. Topfreste gehören zur Küche und gehen beim Abriss verloren. Der Trichter passt nur auf Gläser der Katalogrezepte, nicht auf Saftflaschen und nicht auf Rezepte ohne eigenes Gebinde wie Tomatensoße. Leergut gibt es nur für Apfelsaft, ohne Pfand und ohne Rücknahme durch einzelne Abnehmer. Ein Bürstgang steht in der Arbeitsliste als Einkochen. Die Betriebsübersicht nennt Topfreste und Leergut nicht. Alles ist nur unter Linux automatisch geprüft, nicht unter Windows und nicht von einer Person gespielt.
 
 - BP-046.02 und BP-103.05 · Die Bestäubung hängt vom Hofzustand ab. Auf großen Grundstücken die Verteilung von Nistplätzen und Flugzielen über mehrere Jahre beobachten. Die Flugbahn an Mauern und unter Dachüberständen im Spiel prüfen.
 
@@ -188,6 +192,10 @@ Die [Messwerte 0.2.0.24](CODE_QUALITY.md) betreffen den internen Prüfstand. Bei
 
   **Prüfung** · Beobachten. [Fehler und Wiederholung](https://github.com/themakina/Bloom-Prosper/blob/35a8d9848af2b0c293346ce62046e2ed3c89d78fda5868a9af235619848ed432/docs/Weitental2/Tests23/Exporter.txt) aufbewahren. Weitere Freigaben weiterhin bei Exportfehlern anhalten.
 
-- **TQ-09, TQ-11, TQ-20** · Zweigabdeckung, systematische Nullable-Umstellung, Kulturdiagnosen und externer Abhängigkeitsabgleich sind offen.
+- **TQ-09, TQ-11** · Zweigabdeckung, systematische Nullable-Umstellung und Kulturdiagnosen sind offen.
 
-  **Prüfung** · Zuerst TalCore-Eingabegrenzen mit unabhängigen Negativproben abdecken. Paketstände und Lizenzen vor Freigabe erneut prüfen.
+  **Prüfung** · Zuerst TalCore-Eingabegrenzen mit unabhängigen Negativproben abdecken.
+
+- **TQ-20** · `abhaengigkeiten.py --online` gleicht die Versionen im [Abhängigkeitsregister](docs/Hofgarten/ABHAENGIGKEITEN.md) und die Lizenzhinweise von Godot und .NET im Windows-Paket mit den offiziellen Quellen ab, zuletzt am 20. Dezember 2026 ohne Abweichung. Die veröffentlichten Pakete 1.2.0.0 bis 1.4.0.0 enthalten noch die Hinweise von Godot 4.5.1 und .NET 8, korrigiert ab der nächsten Ausgabe ([Lizenzhinweise im Windows-Paket](docs/Weitental2/MODERNISIERUNG.md#lizenzhinweise-im-windows-paket)). Automatische Sicherheitsupdates, eine externe Sicherheitsprüfung und die Lizenzen der Sprachmodelle stehen aus.
+
+  **Prüfung** · Vor jeder Freigabe `--online` laufen lassen und Paketstände und Lizenzen erneut prüfen.
