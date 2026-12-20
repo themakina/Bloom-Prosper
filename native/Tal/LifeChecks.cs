@@ -129,14 +129,15 @@ public partial class Main  // ↳ Ergänzt Main um die Probe der Körpersprache
         Must(gap>.4f&&both>.2f&&wide<.3f&&pace<.05f,$"Gegenverkehr · Abstand {100*gap:0} cm, beide rechts {100*both:0} cm, Versatz {100*wide:0} cm, Schritt {1000*pace:0} mm");  // ↳ Beide weichen sichtbar und stetig aus, ohne den Weg zu verlassen
         Stroll(V.Player,line);V.Helper.At=line[4];V.Helper.Next=null;V.Helper.Road.Clear();V.Helper.Alpha=0;  // ↳ Mira steht mitten auf dem Weg
         for(int i=0;i<40;i++)World.Display(V,.0125f,false);  // ↳ Eine halbe Sekunde, bis beide ruhig stehen
-        float clear=9,around=0;  // ↳ Kleinster Abstand und größter Versatz beim Vorbeigehen
+        float clear=9,around=0,room=0;  // ↳ Kleinster Abstand, größter Versatz beim Vorbeigehen und Schritt zur Seite
         for(int i=0;i<2000&&V.Player.Next!=null;i++){  // ↳ Bis die Hofperson am Ziel ist
             Step(V.Player);World.Display(V,.0125f,false);  // ↳ Nur die Hofperson geht
-            clear=Math.Min(clear,Flat(me.Position-mira.Position));around=Math.Max(around,MathF.Abs(me.Swerve));  // ↳ Abstand zu Mira und Versatz
+            clear=Math.Min(clear,Flat(me.Position-mira.Position));around=Math.Max(around,MathF.Abs(me.Swerve));room=Math.Max(room,Off(mira,V.Helper));  // ↳ Abstand zu Mira, Versatz und ihr Schritt zur Seite
         }  // ↳ Ende des Vorbeigehens
-        Must(V.Player.Next==null&&Off(me,V.Player)<.0001f&&Off(mira,V.Helper)<.0001f&&clear>.3f&&around<.4f,$"Um Stehende herum · Abstand {100*clear:0} cm, Versatz {100*around:0} cm");  // ↳ Außen herum und zurück in die Zellmitte
+        for(int i=0;i<80;i++)World.Display(V,.0125f,false);  // ↳ Eine Sekunde, in der Mira zurück in die Zellmitte rückt
+        Must(V.Player.Next==null&&Off(me,V.Player)<.0001f&&Off(mira,V.Helper)<.0001f&&clear>.45f&&around<.4f&&room is >.1f and <=.151f,$"Um Stehende herum · Abstand {100*clear:0} cm, Versatz {100*around:0} cm, Mira tritt {100*room:0} cm zur Seite");  // ↳ Außen herum und zurück in die Zellmitte
         yield return 0;  // ↳ Gibt 0 als nächsten Wert aus
-        GD.Print($"OK LEBENDIG · Standbein, Gesten bei Schnee ({string.Join("/",cold)}) und Sommerhitze ({string.Join("/",hot)}), Strecken nach der Arbeit, Begegnung mit Blick und Nicken, Gespräch zugewandt, {held} Haltungen ohne eigene Pose, Bögen an Wegecken ({1000*bent:0} mm), Ausweichen bei Gegenverkehr ({100*gap:0} cm Abstand) und um Stehende ({100*clear:0} cm), Pause");  // ↳ Meldet die bestandene Probe
+        GD.Print($"OK LEBENDIG · Standbein, Gesten bei Schnee ({string.Join("/",cold)}) und Sommerhitze ({string.Join("/",hot)}), Strecken nach der Arbeit, Begegnung mit Blick und Nicken, Gespräch zugewandt, {held} Haltungen ohne eigene Pose, Bögen an Wegecken ({1000*bent:0} mm), Ausweichen bei Gegenverkehr ({100*gap:0} cm Abstand) und um Stehende ({100*clear:0} cm, Platz {100*room:0} cm), Pause");  // ↳ Meldet die bestandene Probe
         HenChecks();  // ↳ Alltag der Hühner im Auslauf (HenChecks.cs)
     }  // ↳ Ende von LifeChecks
 }  // ↳ Ende von Main

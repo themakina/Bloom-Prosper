@@ -232,7 +232,7 @@ public partial class Person  // ↳ Die Körpersprache ergänzt die vorhandene P
         heatMood=mood.Hot&&open;coldMood=mood.Cold&&open;rainMood=mood.Rain&&open;brightMood=mood.Bright&&open;  // ↳ Wetter nur unter freiem Himmel
         pace=spotKnown?(Position-lastSpot)/dt:Vector3.Zero;  // ↳ Geschwindigkeit aus dem letzten Bild
         lastSpot=Position;spotKnown=true;  // ↳ Position für das nächste Bild merken
-        bool walking=a.Next!=null;  // ↳ Unterwegs blickt die Figur meist nach vorn
+        bool walking=a.Next!=null;striding=walking;  // ↳ Unterwegs blickt die Figur meist nach vorn, andere Figuren sehen, ob sie geht
         var eye=Position+Up*(HeadHeight+.02f);  // ↳ Augenhöhe der Figur
         var frame=Basis.Inverse();  // ↳ Von der Welt in den Körperraum
         Person? best=null,partner=null;float bestScore=0,bestYaw=0,bestPitch=0,bestFlat=0,partnerGap=.7f;  // ↳ Bestes Blickziel und Figur des Gesprächspartners dieses Bilds
@@ -333,11 +333,14 @@ public partial class Person  // ↳ Die Körpersprache ergänzt die vorhandene P
     // Attend führt den Versatz mit der Bildzeit nach und rückt die Figur im selben Bild nach. WorkPosition zeigt
     // ihn nur, deshalb bleibt ein Bild in der Pause genau gleich.
     float swerve,swerveRate;  // ↳ Versatz nach rechts in Metern und seine Änderung je Sekunde
-    Vector3 swerveSide,shown;  // ↳ Rechte Seite des Wegs, weich nachgeführt, und im Bild gezeigter Versatz
+    Vector3 swerveSide,shown,room;  // ↳ Rechte Seite des Wegs, weich nachgeführt, im Bild gezeigter Versatz und Schritt zur Seite im Stand
+    bool striding;  // ↳ Die Figur ist in diesem Bild unterwegs, auch wenn sie gerade seitlich ausweicht
+    internal Vector3 Room=>room;  // ↳ Für die Probe: Schritt zur Seite im Stand
     internal float Swerve=>swerve;  // ↳ Für die Probe: Versatz nach rechts, negativ nach links
 
     Vector3 Passing(Agent a,Vector3 direction,float dt){  // ↳ Aus Attend: führt den Versatz nach und liefert die eingedrehte Gehrichtung
-        if(a.Next is not Cell step||floor==null)return direction;  // ↳ Im Stand gibt es keinen Versatz
+        if(floor==null)return direction;  // ↳ Ohne Weltansicht keine Nachbarn
+        if(a.Next is not Cell step){MakeRoom(a,dt);return direction;}  // ↳ Im Stand höchstens einen kleinen Schritt Platz machen
         var along=Middle(step)-Middle(a.At);  // ↳ Richtung des laufenden Wegstücks
         if(along.LengthSquared()<.0001f)return direction;  // ↳ Kein Wegstück
         along=along.Normalized();var right=along.Cross(Up);  // ↳ Rechte Seite in Gehrichtung
@@ -348,7 +351,7 @@ public partial class Person  // ↳ Die Körpersprache ergänzt die vorhandene P
             if(other==this||!other.Visible)continue;  // ↳ Nicht sich selbst
             var rel=other.Position-Position;rel.Y=0;  // ↳ Waagrechter Abstand
             float ahead=rel.Dot(along),aside=rel.Dot(swerveSide);  // ↳ Vor und neben der Figur
-            if(other.pace.LengthSquared()>.09f){  // ↳ Die andere Figur geht
+            if(other.striding&&other.pace.LengthSquared()>.09f){  // ↳ Die andere Figur geht, ein seitlicher Schritt im Stand zählt nicht
                 if(other.pace.Normalized().Dot(along)>-.5f||MathF.Abs(aside)>.7f)continue;  // ↳ Nur Gegenverkehr auf demselben Weg
                 goal=Math.Max(goal,.26f*Near(ahead,3.5f,1.5f));  // ↳ Beide halten sich rechts
             }else{  // ↳ Die andere Figur steht
@@ -358,8 +361,9 @@ public partial class Person  // ↳ Die Körpersprache ergänzt die vorhandene P
             }  // ↳ Ende der stehenden Figur
         }  // ↳ Ende der Figuren
         float before=swerve;swerve+=(goal-swerve)*(1-MathF.Exp(-dt*3.5f));swerveRate=(swerve-before)/dt;  // ↳ In etwa einer halben Sekunde hinüber und wieder zurück
-        var fresh=SwerveOffset(a);  // ↳ Versatz nach diesem Bild
-        if(fresh!=shown){var at=Position+fresh-shown;at.Y=floor.WalkingHeight(at.X,at.Z);Position=lastSpot=at;shown=fresh;}  // ↳ Die Figur im selben Bild nachrücken, auf der Höhe des Bodens
+        room*=MathF.Exp(-dt*4);  // ↳ Ein Schritt zur Seite aus dem Stand klingt beim Losgehen aus
+        var fresh=SwerveOffset(a)+room;  // ↳ Versatz nach diesem Bild
+        Nudge(fresh);  // ↳ Die Figur im selben Bild nachrücken
         float speed=new Vector2(pace.X,pace.Z).Length();  // ↳ Gehgeschwindigkeit
         if(speed<.3f||direction.LengthSquared()<.0001f)return direction;  // ↳ Ohne Gang keine Drehung
         return direction.Normalized()*speed+swerveSide*(.5f*swerveRate);  // ↳ Der Körper dreht halb so stark wie der Weg in die Ausweichrichtung
@@ -369,9 +373,33 @@ public partial class Person  // ↳ Die Körpersprache ergänzt die vorhandene P
         swerveSide*(swerve*Math.Clamp((a.Road.Count+(float)(1-a.Alpha))/.9f,0,1));  // ↳ Auf dem letzten knappen Meter zurück zur Wegmitte
 
     internal Vector3 Swerved(Agent a,Vector3 at){  // ↳ In WorkPosition nach den Bögen aufgerufen
-        if(a.Next==null){swerve=swerveRate=0;swerveSide=shown=Vector3.Zero;return at;}  // ↳ Im Stand gilt die Zellmitte, der nächste Weg beginnt ohne Versatz
-        shown=SwerveOffset(a);return at+shown;  // ↳ Versatz aus dem letzten Bild, in der Pause unverändert
+        if(a.Next==null){swerve=swerveRate=0;swerveSide=Vector3.Zero;shown=room;return at+room;}  // ↳ Im Stand gilt die Zellmitte, höchstens mit einem Schritt Platz
+        shown=SwerveOffset(a)+room;return at+shown;  // ↳ Versatz aus dem letzten Bild, in der Pause unverändert
     }  // ↳ Ende von Swerved
+
+    // Im ruhigen Stand ohne Auftrag macht eine Figur einer gehenden einen kleinen Schritt Platz, auf die Seite,
+    // die diese zum Vorbeigehen frei lässt. Danach rückt sie in einer halben Sekunde zurück in die Zellmitte.
+    void MakeRoom(Agent a,float dt){  // ↳ Aus Passing im Stand
+        var goal=Vector3.Zero;  // ↳ Gewünschter Schritt zur Seite
+        if(a.Jobs.Count==0&&posture is "idle" or "holding")  // ↳ Nur wer ohne Auftrag ruhig steht
+            foreach(var other in floor!.Bystanders){  // ↳ Alle sichtbaren Figuren
+                if(other==this||!other.Visible||!other.striding)continue;  // ↳ Nur Gehende
+                var heading=other.pace;heading.Y=0;float speed=heading.Length();  // ↳ Gehrichtung der anderen Figur
+                if(speed<.3f)continue;heading/=speed;  // ↳ Zu langsam zählt nicht
+                var rel=Position-other.Position;rel.Y=0;  // ↳ Von der Gehenden zur stehenden Figur
+                float ahead=rel.Dot(heading),beside=rel.Dot(heading.Cross(Up));  // ↳ Vor ihr und rechts von ihr
+                if(MathF.Abs(beside)>.5f)continue;  // ↳ Weit genug neben ihrem Weg
+                var away=heading.Cross(Up)*(beside>.05f?1:-1);  // ↳ Sie geht mittig rechts herum, sonst auf der freien Seite, die Stehende tritt zur anderen
+                goal+=away*(.15f*Near(ahead,2f,.8f));  // ↳ Höchstens eine Handbreit, je näher, desto mehr
+            }  // ↳ Ende der Gehenden
+        if(goal.LengthSquared()>.0225f)goal=goal.Normalized()*.15f;  // ↳ Nie mehr als fünfzehn Zentimeter
+        room+=(goal-room)*(1-MathF.Exp(-dt*4));  // ↳ In einer Viertelsekunde zur Seite und wieder zurück
+        Nudge(room);  // ↳ Im selben Bild zeigen
+    }  // ↳ Ende von MakeRoom
+    void Nudge(Vector3 fresh){  // ↳ Rückt die Figur im laufenden Bild auf den neuen Versatz
+        if(fresh==shown||floor==null)return;  // ↳ Nichts zu tun
+        var at=Position+fresh-shown;at.Y=floor.WalkingHeight(at.X,at.Z);Position=lastSpot=at;shown=fresh;  // ↳ Neue Lage auf der Höhe des Bodens, auch für die Geschwindigkeit im nächsten Bild
+    }  // ↳ Ende von Nudge
 }  // ↳ Ende der Körpersprache
 
 // Attrappe für die Kernabfrage des Pakets „Beziehungen zu Dorfbewohnern“ (TalCore/Friendship.cs).
