@@ -380,6 +380,7 @@ docs/Weitental2/Tests31/Personalordnung-Linux.txt	Referenz	Prüfprotokoll und Me
 docs/Weitental2/Tests31/Personalplanung-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Pflanzenwind-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Pflanzplatz-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Pflanzpunkte-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Preisaufschluesselung-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Preisbindung-Dienst-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Pruefhelfer-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
@@ -1408,7 +1409,7 @@ native/TalCore/Chronicle.cs	Quelle	Hofsimulation	Kern	BP-090 BP-094 BP-038 BP-06
 native/TalCore/CircularWalk.cs	Quelle	Hofsimulation	Kern	BP-015 BP-016 BP-017 BP-140	Quelltext	–
 native/TalCore/ColdChain.cs	Quelle	Hofsimulation	Kern	BP-068 BP-044 BP-065 BP-066 BP-115	Quelltext	–
 native/TalCore/Counsel.cs	Quelle	Hofsimulation	Kern	BP-137 BP-136	Quelltext	–
-native/TalCore/CrewWork.cs	Quelle	Hofsimulation	Kern	BP-025 BP-024 BP-057 BP-064	Quelltext	–
+native/TalCore/CrewWork.cs	Quelle	Hofsimulation	Kern	BP-025 BP-024 BP-057 BP-064 BP-030	Quelltext	–
 native/TalCore/CropCover.cs	Quelle	Hofsimulation	Kern	BP-072 BP-007	Quelltext	–
 native/TalCore/Deals.cs	Quelle	Hofsimulation	Kern	BP-066 BP-071 BP-106	Quelltext	–
 native/TalCore/DecisionMemory.cs	Quelle	Hofsimulation	Kern	BP-083 BP-085 BP-058	Quelltext	–
@@ -1525,7 +1526,7 @@ native/TalCore/PlantAtlas.cs	Quelle	Hofsimulation	Katalog	BP-036 BP-035	Quelltex
 native/TalCore/PlantConsult.cs	Quelle	Hofsimulation	Kern	BP-032 BP-042 BP-080 BP-134	Quelltext	–
 native/TalCore/PlantGuidance.cs	Quelle	Hofsimulation	Kern	BP-032	Quelltext	–
 native/TalCore/PlantMechanics.cs	Quelle	Hofsimulation	Kern	BP-032 BP-046 BP-103	Quelltext	–
-native/TalCore/PlantPlaces.cs	Quelle	Hofsimulation	Kern	BP-031	Quelltext	–
+native/TalCore/PlantPlaces.cs	Quelle	Hofsimulation	Kern	BP-031 BP-034	Quelltext	–
 native/TalCore/PlantResponse.cs	Quelle	Hofsimulation	Kern	BP-032	Quelltext	–
 native/TalCore/PlantTriage.cs	Quelle	Hofsimulation	Kern	BP-091 BP-032	Quelltext	–
 native/TalCore/PlotContour.cs	Quelle	Hofsimulation	Kern	BP-030	Quelltext	–
@@ -1565,7 +1566,7 @@ native/TalCore/Terrain.cs	Quelle	Hofsimulation	Kern	BP-013	Quelltext	–
 native/TalCore/TillQueue.cs	Quelle	Hofsimulation	Kern	BP-065 BP-062 BP-066 BP-115	Quelltext	–
 native/TalCore/Trials.cs	Quelle	Hofsimulation	Kern	BP-039 BP-038 BP-024 BP-115	Quelltext	–
 native/TalCore/Upkeep.cs	Quelle	Hofsimulation	Kern	BP-071 BP-068	Quelltext	–
-native/TalCore/Valley.cs	Quelle	Hofsimulation	Kern	BP-003 BP-010 BP-014	Quelltext	–
+native/TalCore/Valley.cs	Quelle	Hofsimulation	Kern	BP-003 BP-010 BP-014 BP-025 BP-030 BP-115	Quelltext	–
 native/TalCore/ValleyStore.cs	Quelle	Hofsimulation	Kern	BP-111 BP-110 BP-064 BP-115	Quelltext	–
 native/TalCore/VillageShoppers.cs	Quelle	Hofsimulation	Kern	BP-065 BP-062 BP-066	Quelltext	–
 native/TalCore/VillageShow.cs	Quelle	Hofsimulation	Kern	BP-090 BP-094 BP-038 BP-064 BP-066 BP-110	Quelltext	–
@@ -1660,7 +1661,7 @@ native/TalTests/RuleTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-079
 native/TalTests/SPIELSTART.txt	Quelle	Kernproben und Windows-Paket	Paketprüfung	BP-118	UTF-8	–
 native/TalTests/SalesPathsTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-065 BP-062 BP-064 BP-136 BP-068	Quelltext	–
 native/TalTests/SaveTrial.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-110	Quelltext	–
-native/TalTests/ShapeTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-030 BP-031 BP-042	Quelltext	–
+native/TalTests/ShapeTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-030 BP-031 BP-042 BP-017 BP-034	Quelltext	–
 native/TalTests/ShowGarden.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-101	Quelltext	–
 native/TalTests/ShowTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-090 BP-094 BP-111 BP-038 BP-064 BP-066 BP-115	Quelltext	–
 native/TalTests/SoundTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-104	Quelltext	–
@@ -1681,7 +1682,7 @@ native/TalTests/WaterTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-04
 native/TalTests/WayTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-022	Quelltext	–
 native/TalTests/WellSupplyTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-089 BP-042 BP-066	Quelltext	–
 native/TalTests/WetTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-103 BP-042 BP-032 BP-066 BP-091	Quelltext	–
-native/TalTests/WorkforceTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-025 BP-024 BP-064 BP-115 BP-071 BP-039	Quelltext	–
+native/TalTests/WorkforceTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-025 BP-024 BP-064 BP-115 BP-071 BP-039 BP-030	Quelltext	–
 native/TalTests/WorkshopTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-070 BP-065 BP-068 BP-071	Quelltext	–
 native/TalTests/WorldActionTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-134 BP-024 BP-021	Quelltext	–
 native/TalTests/WorldDecisionTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-080 BP-081 BP-083 BP-086 BP-091	Quelltext	–

@@ -873,3 +873,9 @@ abholplan3d|Tal/SeedShopping.cs|Tal/ShopChecks.cs|Abholplanspiel|OK ABHOLPLAN 3D
 rueckcharge|TalCore/Midnight.cs|TalTests/PriceTests.cs|Hofpreisekern|OK RÜCKCHARGE ·|StandDispatch
 zweitfracht|TalCore/Activity.cs|TalTests/PriceTests.cs|Hofpreisekern|OK ZWEITFRACHT ·|ParallelDispatch
 regaldifferenz|Tal/CentrePanel.cs|Tal/ShopChecks.cs|Hofpreisespiel|OK REGALDIFFERENZ ·|RackDifferenceChecks
+wurzelabstand|TalCore/RootSpace.cs|TalTests/ShapeTests.cs|Pflanzpunktekern|OK WURZELABSTAND ·|SeedSpacingChecks
+wurzelvorschau|Tal/PointSeeds.cs|Tal/PointSeedChecks.cs|Pflanzpunktespiel|OK WURZELVORSCHAU ·|MixedSeedChecks
+drehform|TalCore/Blueprints.cs|TalTests/ShapeTests.cs|Pflanzpunktekern|OK DREHFORM ·|TurnInkBed
+punktschnitt|TalCore/PointSowing.cs|TalTests/ShapeTests.cs|Pflanzpunktekern|OK PUNKTSCHNITT ·|PointCuts
+mischnummern|Tal/PointSeeds.cs|Tal/PointSeedChecks.cs|Pflanzpunktespiel|OK MISCHNUMMERN ·|MixedSeedChecks
+beetabbau|TalCore/Valley.cs|TalTests/WorkforceTests.cs|Pflanzpunktekern|OK BEETABBAU ·|RemovalDuringSowing

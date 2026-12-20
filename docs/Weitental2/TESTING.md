@@ -1,5 +1,21 @@
 # 1.4.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Aussaat auf eigenen Beetformen
+
+[Spielcode f2be787d145a](https://github.com/themakina/Bloom-Prosper/commit/f2be787d145a5e7e955af50d4a1313224562740fb9e27eeeacc508e644855c03) · [Prüfstand 60c2aa0438e5](https://github.com/themakina/Bloom-Prosper/commit/60c2aa0438e5ab334c663173e1122d7b0725df7cbe89638bf64b5e78a35a105d) · [Linux-Protokoll](Tests31/Pflanzpunkte-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Pflanzpunkte-Linux.txt 'Frei gedrehte Vorlagen, Punktsaat, Abstand und mehrere Ernten unter Linux. Persönliche Sichtprüfung offen.' --regen --tal-regen --tal-kauf --tal-betrieb --preiswege --preisschutz --regeln --tal-regeln
+```
+
+**Beet während der Aussaat abbauen.** Zwei Aussaaten an eine Gartenkraft übergeben. Während der ersten Arbeit den Abbau beider Beete versuchen. Der [Abbau](../../native/TalCore/Valley.cs) muss die Zuständigkeit erklären und auf die noch gebundene Arbeit hinweisen. Fortschritt und Saatreservierung mit und ohne Neuladen abgleichen. Ein freies drittes Beet bleibt abbaubar. Nach dem ausdrücklichen Abbruch werden Saat und betroffene Fläche frei.
+
+**Eine gezeichnete Kontur drehen.** Ein eigenes S mit 3,44 m² als [Bauvorlage](../../native/TalCore/Blueprints.cs) verwenden. An einer vollen Metergrenze ansetzen, um ein Viertel drehen, versetzen und in beiden Bauphasen speichern. Bei vier Drehungen muss die Kontur deckungsgleich zurückkehren. Die Fläche bleibt 3,44 m², die Handarbeit kostet 0 € und eine Portion reicht für 14 Radieschen. Die Probe bezieht sich auf freie Konturen.
+
+**Vor der Aussaat entscheiden.** In der [Punktsaat](../../native/Tal/PointSeeds.cs) zwei Radieschen 16 cm auseinander setzen. 14 cm Abstand sind zulässig, 13 cm zu wenig. Bei 16 cm teilen sich die beiden ausgewachsenen Pflanzen rechnerisch 43 % ihres Wurzelraums. Diese Zahl beschreibt die Überschneidung. Wie sich die Konkurrenz auf den Zustand auswirkt, hängt von der Nährstoffregel und der tatsächlichen Versorgung ab. Bei einem einzelnen Punkt bleibt der Paarabstand offen. Mit „Punkt zurück“ oder Umschalt und Klick korrigieren. Beim Wechsel zwischen zwei Kulturen stimmen A1, A2 sowie B1, B2 mit den Punkten in der Meldung überein. Der Vergleich bezieht sich jeweils auf einen Pflegebereich.
+
+**Nach dem Rückschnitt wieder ernten.** Auf 8 m² je 9, 10 und 18 Pfefferminzpflanzen setzen. Die drei Versuche benötigen 1, 2 und 2 Portionen zu je 8,40 €. Der Grundertrag liegt bei 1, 1 und 2 Einheiten. Nach vier Rückschnitten und der Schlussernte [Pflanzenpositionen, Verbrauch und Ertrag](../../native/TalTests/ShapeTests.cs) mit den gespeicherten Zwischenständen abgleichen.
+
 ## Hofpreise und Abholtermine
 
 [Spielcode 429bab32ef2b](https://github.com/themakina/Bloom-Prosper/commit/429bab32ef2b4f0255911d92e485507b89fb79aeac8c0634827ed15903d4195e) · [Prüfstand 284e5d12ba04](https://github.com/themakina/Bloom-Prosper/commit/284e5d12ba04a0b54c9a3065aa6a6a5b9d76a9c30e00567760c8d9c1faaa7dc5) · [Linux-Protokoll](Tests31/Hofpreise-Linux.txt)

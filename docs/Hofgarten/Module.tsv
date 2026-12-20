@@ -216,8 +216,8 @@ native/Tal/PlantPlaceChecks.cs	Clienttest	BP-031 BP-032	7	–
 native/Tal/PlantPlaceWindow.cs	Client	BP-031	7	–
 native/Tal/PlantSignals.cs	Client	BP-103	17	–
 native/Tal/Playthrough.cs	Clienttest	BP-003 BP-117	13	–
-native/Tal/PointSeedChecks.cs	Clienttest	BP-031 BP-032	10	–
-native/Tal/PointSeeds.cs	Client	BP-031	42	–
+native/Tal/PointSeedChecks.cs	Clienttest	BP-031 BP-032	11	–
+native/Tal/PointSeeds.cs	Client	BP-031	50	–
 native/Tal/PremiumChecks.cs	Clienttest	BP-103 BP-105 BP-106 BP-142	4	–
 native/Tal/ProductSheet.cs	Client	BP-139 BP-138	13	–
 native/Tal/QualityChecks.cs	Clienttest	BP-043 BP-072 BP-039 BP-007	11	–
@@ -319,7 +319,7 @@ native/TalCore/Begriffe.psv	Kern	BP-136 BP-138	0	–
 native/TalCore/BloomContent.cs	Katalog	BP-114 BP-123	47	–
 native/TalCore/BloomFramework.cs	Kern	BP-082 BP-080 BP-084	63	–
 native/TalCore/BloomMemory.cs	Kern	BP-083 BP-080	18	–
-native/TalCore/Blueprints.cs	Kern	BP-017 BP-030	37	–
+native/TalCore/Blueprints.cs	Kern	BP-017 BP-030	38	–
 native/TalCore/Breeding.cs	Kern	BP-038 BP-032 BP-060	145	–
 native/TalCore/BuildReview.cs	Kern	BP-017 BP-021 BP-131 BP-134	4	–
 native/TalCore/BuildingSupply.cs	Kern	BP-021 BP-017	19	–
@@ -332,7 +332,7 @@ native/TalCore/Chronicle.cs	Kern	BP-090 BP-094 BP-038 BP-064	61	–
 native/TalCore/CircularWalk.cs	Kern	BP-015 BP-016 BP-017 BP-140	49	–
 native/TalCore/ColdChain.cs	Kern	BP-068 BP-044 BP-065 BP-066 BP-115	39	–
 native/TalCore/Counsel.cs	Kern	BP-137 BP-136	22	–
-native/TalCore/CrewWork.cs	Kern	BP-025 BP-024 BP-057 BP-064	106	–
+native/TalCore/CrewWork.cs	Kern	BP-025 BP-024 BP-057 BP-064 BP-030	106	–
 native/TalCore/CropCover.cs	Kern	BP-072 BP-007	28	–
 native/TalCore/Deals.cs	Kern	BP-066 BP-071 BP-106	84	–
 native/TalCore/DecisionMemory.cs	Kern	BP-083 BP-085 BP-058	20	–
@@ -431,7 +431,7 @@ native/TalCore/LotReview.cs	Kern	BP-063	20	–
 native/TalCore/MarketHall.cs	Kern	BP-065 BP-062	31	–
 native/TalCore/Microclimate.cs	Kern	BP-032 BP-103 BP-106	28	–
 native/TalCore/Midnight.cs	Kern	BP-004 BP-069 BP-065 BP-115	3	–
-native/TalCore/MixedPoints.cs	Kern	BP-031	6	–
+native/TalCore/MixedPoints.cs	Kern	BP-031	8	–
 native/TalCore/MixedSowing.cs	Kern	BP-031	4	–
 native/TalCore/ModelAdvice.cs	Kern	BP-081 BP-084	5	–
 native/TalCore/MorningIdeas.cs	Kern	BP-024 BP-032 BP-080	23	–
@@ -449,7 +449,7 @@ native/TalCore/PlantAtlas.cs	Katalog	BP-036 BP-035	16	–
 native/TalCore/PlantConsult.cs	Kern	BP-032 BP-042 BP-080 BP-134	30	–
 native/TalCore/PlantGuidance.cs	Kern	BP-032	6	–
 native/TalCore/PlantMechanics.cs	Kern	BP-032 BP-046 BP-103	19	–
-native/TalCore/PlantPlaces.cs	Kern	BP-031	21	–
+native/TalCore/PlantPlaces.cs	Kern	BP-031 BP-034	22	–
 native/TalCore/PlantResponse.cs	Kern	BP-032	13	–
 native/TalCore/PlantTriage.cs	Kern	BP-091 BP-032	10	–
 native/TalCore/PlotContour.cs	Kern	BP-030	6	–
@@ -468,7 +468,7 @@ native/TalCore/Requests.cs	Kern	BP-067 BP-088	13	–
 native/TalCore/ResourceRegister.cs	Kern	BP-115 BP-037	10	–
 native/TalCore/Rest.cs	Kern	BP-004 BP-056	17	–
 native/TalCore/Returns.cs	Kern	BP-065 BP-062	26	–
-native/TalCore/RootSpace.cs	Kern	BP-031	8	–
+native/TalCore/RootSpace.cs	Kern	BP-031	11	–
 native/TalCore/Roster.cs	Kern	BP-025 BP-024 BP-057 BP-064	27	–
 native/TalCore/SalesRoutes.cs	Kern	BP-065 BP-066	17	–
 native/TalCore/SeatDesign.cs	Kern	BP-021 BP-080	36	–
@@ -488,7 +488,7 @@ native/TalCore/Terrain.cs	Kern	BP-013	27	–
 native/TalCore/TillQueue.cs	Kern	BP-065 BP-062 BP-066 BP-115	30	–
 native/TalCore/Trials.cs	Kern	BP-039 BP-038 BP-024 BP-115	28	–
 native/TalCore/Upkeep.cs	Kern	BP-071 BP-068	11	–
-native/TalCore/Valley.cs	Kern	BP-003 BP-010 BP-014	112	–
+native/TalCore/Valley.cs	Kern	BP-003 BP-010 BP-014 BP-025 BP-030 BP-115	112	–
 native/TalCore/ValleyStore.cs	Kern	BP-111 BP-110 BP-064 BP-115	35	–
 native/TalCore/VillageShoppers.cs	Kern	BP-065 BP-062 BP-066	9	–
 native/TalCore/VillageShow.cs	Kern	BP-090 BP-094 BP-038 BP-064 BP-066 BP-110	80	–
@@ -575,7 +575,7 @@ native/TalTests/RuleTests.cs	Kerntest	BP-079 BP-066	19	–
 native/TalTests/SPIELSTART.txt	Paketprüfung	BP-118	0	–
 native/TalTests/SalesPathsTests.cs	Kerntest	BP-065 BP-062 BP-064 BP-136 BP-068	5	–
 native/TalTests/SaveTrial.cs	Kerntest	BP-110	2	–
-native/TalTests/ShapeTests.cs	Kerntest	BP-030 BP-031 BP-042	19	–
+native/TalTests/ShapeTests.cs	Kerntest	BP-030 BP-031 BP-042 BP-017 BP-034	27	–
 native/TalTests/ShowGarden.cs	Kerntest	BP-101	4	–
 native/TalTests/ShowTests.cs	Kerntest	BP-090 BP-094 BP-111 BP-038 BP-064 BP-066 BP-115	47	–
 native/TalTests/SoundTests.cs	Kerntest	BP-104	11	–
@@ -593,7 +593,7 @@ native/TalTests/WaterTests.cs	Kerntest	BP-042	3	–
 native/TalTests/WayTests.cs	Kerntest	BP-022	4	–
 native/TalTests/WellSupplyTests.cs	Kerntest	BP-089 BP-042 BP-066	3	–
 native/TalTests/WetTests.cs	Kerntest	BP-103 BP-042 BP-032 BP-066 BP-091	19	–
-native/TalTests/WorkforceTests.cs	Kerntest	BP-025 BP-024 BP-064 BP-115 BP-071 BP-039	67	–
+native/TalTests/WorkforceTests.cs	Kerntest	BP-025 BP-024 BP-064 BP-115 BP-071 BP-039 BP-030	69	–
 native/TalTests/WorkshopTests.cs	Kerntest	BP-070 BP-065 BP-068 BP-071	14	–
 native/TalTests/WorldActionTests.cs	Kerntest	BP-134 BP-024 BP-021	16	–
 native/TalTests/WorldDecisionTests.cs	Kerntest	BP-080 BP-081 BP-083 BP-086 BP-091	22	–
