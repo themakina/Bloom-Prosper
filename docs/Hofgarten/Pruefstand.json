@@ -1670,12 +1670,20 @@
       "supplement": [
         "SaatundErnte-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "c3997cff78e122d5d4c162e7bac92870726b9b15a72d7262b2a3988f9017a131",
+      "results": "8f27bc26750d72b939be2f2293d0000651e5189855c24cc7b91c66110ebb9134",
+      "supplement": [
+        "Greifpunkt-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "c3997cff78e122d5d4c162e7bac92870726b9b15a72d7262b2a3988f9017a131",
-  "results": "8f27bc26750d72b939be2f2293d0000651e5189855c24cc7b91c66110ebb9134",
+  "code": "3fb242e3e65ce906f40dc684824026c9071767074457616bfb9ea3240c63aab9",
+  "results": "7cb86be5f85bb116222b79ee1acc3178ccea1ab6a93d4060143defb9d3862729",
   "supplement": [
-    "Greifpunkt-Linux.txt"
+    "Hofklang-Linux.txt"
   ]
 }

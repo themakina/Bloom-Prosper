@@ -1,17 +1,17 @@
 # Registerprüfung · 1.4.0.0 · 2026-12-19
 
-[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...c3997cff78e122d5d4c162e7bac92870726b9b15a72d7262b2a3988f9017a131) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/8f27bc26750d72b939be2f2293d0000651e5189855c24cc7b91c66110ebb9134) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.4.0.0.tsv)
+[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...3fb242e3e65ce906f40dc684824026c9071767074457616bfb9ea3240c63aab9) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/7cb86be5f85bb116222b79ee1acc3178ccea1ab6a93d4060143defb9d3862729) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.4.0.0.tsv)
 
 Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 515 C#-Dateien einschließlich Altbestand, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
 
 | Merkmal | 0.2.0.30 | 1.4.0.0 |
 |---|---:|---:|
-| Roslyn-Einträge | 4231 | 9837 |
+| Roslyn-Einträge | 4231 | 9851 |
 | Eigene Unterfunktions-IDs | 168 | 722 |
 | Themen mit eigener Untergliederung | 59 | 92 |
 | Mehrdimensionale Prüfwerte je Unterfunktion | 13 | 13 |
 
-**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 25, Vorschau-Archiv 21, Zusammengeführt 16, geändert 802, neu 5739, nicht zugeordnet 5, verschoben und geändert 11, Überarbeitet 95. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
+**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 25, Vorschau-Archiv 21, Zusammengeführt 16, geändert 802, neu 5753, nicht zugeordnet 5, verschoben und geändert 11, Überarbeitet 95. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
 
 **Wortlautvergleich** · 187 normalisierte Gruppen. 89 mit gemeinsamer Zuständigkeit, 94 mit mehreren fachlichen Bezügen, 4 mit Nachfolgeregel. Davon 47 mit unterschiedlichen Altstatus. [Abgrenzung](docs/Hofgarten/Textgruppen.psv) und [Konfliktentscheidungen](docs/Hofgarten/Konflikte.psv) bewahren die Originale. Semantische Ähnlichkeit über verschiedene Formulierungen hinweg bleibt eine Fachprüfung.
 
@@ -40,6 +40,7 @@ Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Mess
 
 ## Befunde und Grenzen
 
+- [Arbeitstöne, Brunnen und Windpfeifen](https://github.com/themakina/Bloom-Prosper/blob/7cb86be5f85bb116222b79ee1acc3178ccea1ab6a93d4060143defb9d3862729/docs/Weitental2/Tests31/Hofklang-Linux.txt) · [Spielcode 3fb242e3e65c](https://github.com/themakina/Bloom-Prosper/commit/3fb242e3e65ce906f40dc684824026c9071767074457616bfb9ea3240c63aab9). Sechs neue Geräusche zweimal berechnet und in der Tonlage geprüft, Brunnen nur beim Wasserholen und mit dem Abstand leiser, Windpfeifen nur in Düsen bei Sturm, eigene Töne je Arbeit im Client gezählt. Keine Aussage zu Klangqualität, echter Tonausgabe oder persönlicher Hörprobe.
 - [Solarstrom für die Kühlzelle](https://github.com/themakina/Bloom-Prosper/blob/a885eec9c8468c33054931bbf79f01e906a846f3e0b60f2d6c63223ea276b5a9/docs/Weitental2/Tests31/Solarhof-Linux.txt) · [Spielcode fba5dd993e06](https://github.com/themakina/Bloom-Prosper/commit/fba5dd993e06d7545724b601c3f58832f37632c93d21f64c87ceb4c7b3222b7c). Je Schuppen Kauf und Abbau, Reserve halten und nutzen, Netzbezug an zwei Regentagen, Ausfall bei knapper Kasse und Warnung vor dem Kauf. F1, 120 % Schrift, Abrechnung und Neuladen geprüft. Keine Aussage zu realen Netzlasten oder persönlicher Abnahme.
 - [Saatbedarf und Liefertermine auf dem Hof](https://github.com/themakina/Bloom-Prosper/blob/cc23163b8c6a5dd8ba5b61523f95a66c233ad3d2a1da7251ba5ed85083e3c5da/docs/Weitental2/Tests31/Hofblick-Linux.txt) · [Spielcode 716c5c88e148](https://github.com/themakina/Bloom-Prosper/commit/716c5c88e148b880b1e2173f6a342bf9539fcbb6a4b0fbf9b094582d3bfde777). Vier Setzpunkte nach dem Einkauf, Saatreife mit der Tastatur, Abstände auf geteilten Beeten, volle Auftragslisten, Schichtende, Preisbindung über Mitternacht und erste gefährdete Lieferfrist. Die umgekehrte Reihenfolge von Punktsaat und neuer Reihe sowie die persönliche Bedienprobe sind offen.
 - [Betrag und Stückzahl bei der Hausabholung](https://github.com/themakina/Bloom-Prosper/blob/64b0c2ba9e8f3e8d162ad8cffab31c31b4f8ee786ab7873d474d2113a94acf5e/docs/Weitental2/Tests31/Hauswert-Linux.txt) · [Spielcode 7dbcc7c5a693](https://github.com/themakina/Bloom-Prosper/commit/7dbcc7c5a693f88b014616f78565040b2a725e12e6740f927f99d514ed7cdb2b). Die Probe lehnt eine Centabweichung im Warenbuch und eine gekürzte Teilmenge bei unveränderter Tagesbilanz ab.
