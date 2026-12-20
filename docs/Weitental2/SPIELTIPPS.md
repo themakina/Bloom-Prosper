@@ -1404,6 +1404,10 @@ Der Schalter **Musik** stellt nur die Stücke ab, die Geräusche des Tals bleibe
 
 **Was sagt dir der Ton?** · Bewege die Kamera, denn du hörst die Umgebung dort, wo du hinsiehst. Summen an einem Beet heißt, dass dort gerade Blüten offen sind. Plätschert es an der Regenstation, läuft bei Regen Wasser in die Tonne. Bleibt sie trotz Regen still, ist der Regenzulauf geschlossen. Donner gibt es nur bei Regen mit stürmischen Böen. Eine Münze bestätigt eine Einnahme. Zwei kurze, tiefe Töne bedeuten, dass eine Aktion abgelehnt wurde. Den Grund liest du in der Meldung.
 
+**In Entwicklung · Die nächsten Aufträge finden** · Schalte unter **F4** die **Ausführliche Arbeitsliste** ein und speichere das Profil. Mit **U** siehst du die Reihenfolge für jede Person. Blättere mit **Weiter** und klicke auf die Meterangabe, um zum Ziel zu schauen. **Arbeitsplan** führt zurück zu den üblichen Aktionen wie Abbrechen. Unter **Meldungen** kannst du nachlesen, warum es an einer Stelle hakt.
+
+**In Entwicklung · Hinweise dosieren** · Unter **Mehr → Möglichkeiten** lässt **Ohne Vorschau** die verfügbaren und bereits bekannten Wege sichtbar. Wiederholt sich derselbe Hinweis am selben Tag für dasselbe Ziel, steigt die Zahl an der Karte. **Später** lässt sie ungelesen im Verlauf. Ein anderes Ziel kann eine eigene Karte auslösen.
+
 Den Ton für neue Meldungen stellst du unter **Möglichkeiten → Hinweise anpassen** mit **Hinweiston** für den aktuellen Hof ab. Unter **F4** stellt **Hinweistöne stumm** Meldungstöne und Münzen ab. Natur und Arbeit bleiben hörbar.
 
 [Zurück zur Themenübersicht](#spieltipps-für-hof-und-garten)

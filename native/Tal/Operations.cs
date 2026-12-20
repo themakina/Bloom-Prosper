@@ -199,7 +199,34 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             blocked:(F.Money>=Valley.ServiceFee)?null:$"Es fehlen {Bloom.Euro.Show(Valley.ServiceFee-F.Money)}. Prüfe die Hofkasse.");  // ↳ Übergibt (F.Money>=Valley.ServiceFee)?null:$"Es…
         else Button(Left,680,177,42,"Zum Gerät",()=>App.Inspect(pump.Id,true));  // ↳ Führt den Alternativzweig aus
     }  // ↳ Ende von StationPanel
+    int jobPage;  // ↳ Die Seite gilt nur bis zum nächsten Fensterwechsel.
+    bool jobOverview;  // ↳ In der Liste jederzeit zur bisherigen Auftragssteuerung.
+    void DetailedWork(){  // ↳ Nur aktive Aufträge auflisten, ohne ihre Reihenfolge zu verändern.
+        var people=new List<(Agent Body,string Key)>{(V.Player,""),(V.Helper,"")};  // ↳ Die persönliche und die einfache Hilfsschlange zuerst berücksichtigen.
+        foreach(var w in V.Crew.Where(w=>w.OnDuty))people.Add((w.Body,w.Key));  // ↳ Für das Personal die richtige Personenkarte verknüpfen.
+        int count=people.Sum(p=>p.Body.Jobs.Count);  // ↳ Auch nach einem Abbruch die Zahl frisch ermitteln.
+        jobPage=Math.Min(jobPage,Math.Max(0,(count-1)/3));  // ↳ Leere letzte Seiten vermeiden.
+        Side($"Organisation   ·   {count} Aufträge","Arbeitsliste",581);  // ↳ Aufträge pro Person in Ausführungsfolge zeigen.
+        if(count==0)Hint("Keine Arbeit eingeplant. Öffne den Arbeitsplan für die nächste Runde oder prüfe deine Meldungen.",Left,300,Span,Fade);  // ↳ Auch im Leerlauf einen nächsten Schritt anbieten.
+        int row=-3*jobPage;  // ↳ Nur drei Aufträge pro Seite zeichnen.
+        foreach(var (a,key) in people)for(int i=0;i<a.Jobs.Count;i++){  // ↳ Schritte je Person ab eins nummerieren.
+            int slot=row++;if(slot is <0 or >=3)continue;  // ↳ Nur sichtbare Ziele erhalten Eingaben.
+            var j=a.Jobs[i];int y=226+slot*123;  // ↳ Das Ziel gehört genau zu diesem Listeneintrag.
+            string state=i>0?"wartet":a.Next!=null?"auf dem Weg":a.Work>0?"in Arbeit":"vorbereitet";  // ↳ Wartende Schritte sind noch nicht begonnen.
+            string title=key!=""||j.Tool=="sow"?V.StaffJobTitle(j):Valley.Label(j.Tool);  // ↳ Saat und Personalaufträge tragen ihre fachliche Bezeichnung.
+            Box(Left,y,Span,115,Pine,13);  // ↳ Die zwei Aktionen gehören zu derselben Person.
+            T($"{a.Name}   ·   {i+1}/{a.Jobs.Count}   ·   {state}",Left+12,y+19,Span-24,16,Milk);  // ↳ Den Fortschritt unabhängig von anderen Schlangen zeigen.
+            T(title,Left+12,y+45,Span-24,16,Ochre);  // ↳ Den gesamten Auftrag im Hinweis wiederholen.
+            Button(Left+10,y+65,157,39,$"{j.Goal.X} / {j.Goal.Z} m",()=>{App.Open("");View.Focus(new(j.Goal.X+.5f,0,j.Goal.Z+.5f),20);},dark:true,size:16,control:"Arbeitsziel "+slot,advice:title+" · Ziel auf dem Hof zeigen");  // ↳ Der Blick zum Wegziel gibt keinen neuen Auftrag.
+            if(key!="")Button(Left+178,y+65,158,39,"Personal",()=>OpenStaff(1,key),dark:true,size:16);  // ↳ Zuständigkeit und Freigabe beim Personal klären.
+            else Button(Left+178,y+65,158,39,"Zur Person",()=>{App.Open("");View.CloseUp(a);},dark:true,size:16);  // ↳ Den tatsächlichen Standort prüfen.
+        }  // ↳ Ende der sichtbaren Liste.
+        Pager(count,jobPage,3,n=>jobPage=n,600);  // ↳ Alle weiteren Aufträge bleiben erreichbar.
+        Button(Left,649,166,41,"Arbeitsplan",()=>jobOverview=true,true,size:16);  // ↳ Abbruch und Folgeplanung bleiben im bewährten Ablauf.
+        Button(Left+175,649,172,41,"Meldungen",()=>App.Open("inbox"),size:16);  // ↳ Bei einer Sperre zur gespeicherten Begründung wechseln.
+    }  // ↳ Ende der ausführlichen Arbeitsliste.
     void WorkPlan(){  // ↳ Definiert die Aktion WorkPlan
+        if(StylePrefs.DetailedJobs&&!jobOverview){DetailedWork();return;}  // ↳ Die kompakte Bedienung bleibt über Arbeitsplan zugänglich.
         Side("Organisation","Arbeitsplan",HasContinuation?633:580);  // ↳ Ruft Side auf
         if(HasContinuation)  // ↳ Bietet „Heute fortsetzen“ als Aktion an, falls HasContinuation
             Button(Left,689,Span,40,"Heute fortsetzen",ContinueToday,enabled:V.CanPlanMorning,size:17,control:"Heute fortsetzen",  // ↳ Bietet „Heute fortsetzen“ als Aktion an
@@ -247,7 +274,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 advice:"Prüfe Gießen, Jäten, Kompost und Ernte für alle Beete. Es wird noch nichts verbraucht.");  // ↳ Übergibt "Prüfe Gießen, Jäten, Kompost und Ernte…
             Button(Left+175,590,172,42,"Beete gruppieren",()=>App.Open("zones"),size:16,control:"Beete gemeinsam planen");  // ↳ Bietet „Beete gruppieren“ als Aktion an
         }  // ↳ Ende von Alternativzweig
-        Button(Left,642,Span,36,$"Hofbuch   ·   heute {Cash(F.Log.Gain-F.Log.Cost)}",()=>App.Open("ledger"));  // ↳ Ruft Button auf
+        if(StylePrefs.DetailedJobs){  // ↳ Auch die gekürzte Ansicht bietet einen direkten Rückweg.
+            Button(Left,642,166,36,"Arbeitsliste",()=>jobOverview=false,size:16);  // ↳ Die zuletzt betrachtete Seite wieder anzeigen.
+            Button(Left+175,642,172,36,"Hofbuch",()=>App.Open("ledger"),size:16);  // ↳ Die Abrechnung bleibt erreichbar.
+        }else Button(Left,642,Span,36,$"Hofbuch   ·   heute {Cash(F.Log.Gain-F.Log.Cost)}",()=>App.Open("ledger"));  // ↳ Ruft Button auf
     }  // ↳ Ende von WorkPlan
     static bool Match(string hay,string query)=>query.Split(' ',StringSplitOptions.RemoveEmptyEntries).All(t=>hay.Contains(t,StringComparison.OrdinalIgnoreCase));  // ↳ Match liefert query.Split(' ',StringSplitOptions…
     void Supply(){  // ↳ Definiert die Aktion Supply
