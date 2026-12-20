@@ -39,11 +39,16 @@ static class DealTests  // ↳ Definiert die Klasse DealTests
     }  // ↳ Ende der lesenden Gegenprobe.
     static void OutletFrost(Valley v){  // ↳ Nutzt eine unabhängige Kopie des echten Frostabends aus dem zweiten Frühling.
         OutletWork(v,v.Order("hoe",new(0,0)));Good(v.RememberSowing(v.F.Tiles.Single().Id,"tomato",0));  // ↳ Das Beet ist noch leer und der Standort bereits bekannt.
+        Good(v.SignDeal(v.DealQuote("tomato",new(4,2),true,quantity:1)));  // ↳ Ein passendes Stück reicht für den ersten Abholabend nach der Reife.
         var cold=ReadOutlet(v);var safe=Reload(v);Good(safe.SetFrostRule(0));var mild=ReadOutlet(safe);  // ↳ Hält Wetter und Standort beim Regelwechsel konstant.
         Check(cold.Frost&&!mild.Frost&&cold.Grade==0&&mild.Grade==1&&cold.Units==mild.Units,"Froststufe eins senkt nur die erwartete Güte");  // ↳ Keine erfundene Ertragsminderung bei bloßer Gütewirkung.
+        Check(cold.Allocated==0&&cold.Unsecured==cold.Units&&cold.Reason.Contains("Güte zu niedrig")&&  // ↳ Frostgefährdete Ware der Güte B deckt keine Zusage für A.
+            mild.Allocated==mild.Units&&mild.Unsecured==0&&mild.Pickups.First(x=>x.Day>=mild.Earliest).Planned==1,"Frost ändert den belegten Abholplan");  // ↳ Die erste reife Ware kann bei passender Güte eingeplant werden.
         Good(safe.SetFrostRule(3));var severe=ReadOutlet(safe);  // ↳ Dieselbe Nacht kann bei strengerer Regel auch Menge kosten.
         Check(severe.Frost&&severe.Units==Math.Max(1,mild.Units-1)&&severe.Grade==cold.Grade,"Mengenwirkung der Froststufe drei");  // ↳ Der Entwurf muss sofort auf die aktuelle Regel reagieren.
         var loaded=ReadOutlet(Reload(v));Check(loaded.Frost&&loaded.Grade==cold.Grade,"Frostgefahr bleibt nach Laden sichtbar");  // ↳ Es werden keine Vorschauzahlen im Hof gespeichert.
+        Check(loaded.Pickups.SequenceEqual(cold.Pickups)&&loaded.Reason==cold.Reason,"Frostbegründung und alle Abende nach Laden");  // ↳ Auch die Einzelansicht muss zur geringeren Güte passen.
+        Console.WriteLine("OK SAATFROST · vier Abende, Güte A eingeplant, B vollständig offen, Ursache und Fristen nach Laden");  // ↳ Verbindet die geänderte Frostprognose mit einem echten Mindestgütevertrag.
     }  // ↳ Ende der Gegenprobe für den Wetterwechsel.
     static void OutletRemainder(Valley empty,int small){  // ↳ Vergleicht dieselben zwei geplanten Erbsen unter beiden Vertragsbedingungen.
         foreach(bool partial in new[]{false,true}){  // ↳ Wechselt ausschließlich die Freigabe für die Teilmenge.
@@ -496,6 +501,28 @@ static class DealTests  // ↳ Definiert die Klasse DealTests
         Console.WriteLine("OK MINDESTGÜTE · B, A und Premium · erste Lücke, Preisbeleg, echte Abholung und Teilmenge nach Laden");  // ↳ Marker für die Vertragsprobe.
     }  // ↳ Ende der Güteprüfung.
 
+    static void Quantities(){  // ↳ Prüft kleinere Vereinbarungen bis zur tatsächlichen Zahlung und zur letzten Fehlmenge.
+        const string k="radish";var v=Valley.Create(263);var cycle=new DealCycle(2,1);  // ↳ Beide Abende liegen innerhalb der Haltbarkeit.
+        Supply(v,k,5,1);var before=ValleyStore.Encode(v);var full=v.DealQuote(k,cycle);  // ↳ Drei Stück heute und zwei morgen lassen sich aus fünf Stück entnehmen.
+        Check(full.Units==8&&full.Rate is {Quantity:null}&&v.DealQuote(k,cycle,quantity:8).Rate==full.Rate,"Volle Menge mit ursprünglichem Beleg");  // ↳ Eine Rückwahl muss dasselbe Angebot liefern.
+        foreach(int n in new[]{int.MinValue,0,9,int.MaxValue})Check(!v.DealQuote(k,cycle,quantity:n).Ok,"Unzulässige Abholmenge "+n);  // ↳ Keine stillschweigende Rundung auf eine andere Zusage.
+        for(int n=1;n<=8;n++){  // ↳ Jeder angebotene Wert wirkt sich auf den ganzen Plan aus.
+            var q=v.DealQuote(k,cycle,quantity:n);  // ↳ Der Stückpreis folgt weiter allein den vereinbarten Bedingungen.
+            Check(q.Ok&&q.Need==2*n&&q.Price==n*full.Rate!.Unit&&q.Penalty==Euro.Round(q.Price*.25m)&&q.Bonus==Euro.Round(q.Price*.2m)&&  // ↳ Bonus und Strafe werden auf die kleinere Basis neu gerundet.
+                v.DealQuoteParts(k,cycle,quantity:n).Sum(x=>x.Amount)==q.Price&&q.FirstGap?.Week==(n<=2?(int?)null:n<=5?2:1),"Menge, Preis und erste Lücke "+n);  // ↳ Der fünfte Rest darf nicht in zwei Abenden zählen.
+        }  // ↳ Ende der unverbindlichen Angebote.
+        Check(!v.SignDeal(full with{Units=3}).Ok&&before.SequenceEqual(ValleyStore.Encode(v)),"Alte Preiszusage mit anderer Stückzahl");  // ↳ Auch ein plausibler Wert verlangt ein neues Angebot.
+        foreach(bool partial in new[]{false,true}){  // ↳ Die kleinere Zusage und die Teilabholung bleiben zwei getrennte Entscheidungen.
+            var farm=ValleyStore.Decode(before);var q=farm.DealQuote(k,cycle,partial,quantity:3);  // ↳ Drei Stück werden je Abend fest zugesagt.
+            Good(farm.SignDeal(q));farm=Reload(farm);Until(ref farm,q.First);  // ↳ Die Menge muss alle Tageswechsel überstehen.
+            Good(farm.Finish());farm=Reload(farm);  // ↳ Die erste Abholung wird vollständig bezahlt.
+            Check(farm.Deal is {Units:3,Done:1,Rate:{Quantity:3}}&&farm.DealStock(k,1)==2&&Booked(farm,"Lieferungen",true)==q.Price,"Drei bezahlt, zwei übrig");  // ↳ Zählt Bestand und Kassenbeleg unabhängig.
+            Good(farm.Finish());  // ↳ Nur die ausdrücklich erlaubte Teilmenge darf mitgenommen werden.
+            Check(farm.Deal==null&&farm.DealStock(k,1)==(partial?0:2)&&Booked(farm,"Lieferungen",true)==(partial?2*q.Rate!.Unit:0)&&  // ↳ Im Vollmodus bleibt die unterdeckte Menge im Haus.
+                Booked(farm,"Vertragsstrafe",false)==q.Penalty&&Booked(farm,"Vertragsbonus",true)==0,"Fehltermin bei kleiner Zusage");  // ↳ Keine doppelte Strafe und kein Bonus bei Fehllieferung.
+        }  // ↳ Ende der Abrechnungsvarianten.
+        Console.WriteLine("OK ABHOLMENGE · 1 bis 8 je Abend, erste Lücke, Preisaufschlüsselung, zwei Abende mit und ohne Teilmenge nach Laden");  // ↳ Nur nach vollständiger Kassenprüfung ausgeben.
+    }  // ↳ Ende der Mengenprobe.
     static void FirstDates(){  // ↳ Ergänzt die 22 bisherigen Folgen mit drei Tagen Vorlauf um alle späteren Anfänge.
         const string k="tomato";var v=Valley.Create(263);v.F.Money=200;  // ↳ Derselbe Markt und dieselbe Kaufkraft für alle Angebote.
         var before=ValleyStore.Encode(v);var standard=v.DealQuote(k);int plans=0;  // ↳ Die Wahl allein darf noch keine Zusage anlegen.
@@ -611,6 +638,12 @@ static class DealTests  // ↳ Definiert die Klasse DealTests
             catch(InvalidDataException e)when(e.Message.Contains("(Liefervertrag)")){return;}  // ↳ Andere Lesefehler dürfen die Probe nicht bestehen.
             throw new Exception("Abholung trotz Widerspruch · "+why);  // ↳ Die genaue Lücke benennen.
         }  // ↳ Ende der Leseprobe.
+        Deny(v,d=>d.Rate=d.Rate! with{Quantity=d.Units},"Zweites Format für die volle Vertragsmenge");  // ↳ Alte Höfe bleiben eindeutig.
+        var small=Valley.Create(263);Good(small.SignDeal(small.DealQuote(k,DealCycle.Standard,quantity:3)));  // ↳ Auch bei der bisherigen Terminfolge darf die Menge abweichen.
+        Deny(small,d=>d.Rate=null,"Kleinere Menge ohne Preisbeleg");  // ↳ Die alte Ausnahme gilt nur für die ursprüngliche Vertragsmenge.
+        Deny(small,d=>d.Rate=d.Rate! with{Quantity=4},"Abweichende Stückzahl im Beleg");  // ↳ Der Preis allein ersetzt nicht die Übereinstimmung mit dem Auftrag.
+        Deny(small,d=>d.Rate=d.Rate! with{Market=null},"Mengenwahl mit altem Preisbeleg");  // ↳ Keine neuen Konditionen im Zwischenformat.
+        Deny(small,d=>d.Units=2,"Abweichende Stückzahl im Vertrag");  // ↳ Kontrolliert die Gegenseite derselben Vereinbarung.
         static void DenyHouse(Valley farm,Func<DeliveryEntry,DeliveryEntry> change,string reason,bool duplicate=false){  // ↳ Verändert nur das Warenbuch einer unabhängig geladenen Kopie.
             var copy=Reload(farm);var rows=copy.Ledger.Receipts;  // ↳ Der bestätigte Vertrag und das Tagesbuch bleiben unverändert.
             int index=rows.FindIndex(r=>r.Place==copy.Home.Id&&r.Purpose=="Anfrage");  // ↳ Eine parallele Marktanfrage zählt nicht als Hausabholung.
@@ -911,6 +944,7 @@ static class DealTests  // ↳ Definiert die Klasse DealTests
         ShiftedCash();  // ↳ Prüft die Zahlungsfolge bei selbst gewähltem Vorlauf.
         MissedBeforeRepayment();  // ↳ Prüft gleichzeitig fällige Lieferung und Rate.
         MinimumGrade();  // ↳ Prüft die Gütewahl vor dem Standardablauf.
+        Quantities();  // ↳ Prüft die vereinbarte Stückzahl vor den unterschiedlichen Vorlaufzeiten.
         FirstDates();  // ↳ Vergleicht die zusätzlichen Ersttermine mit den bisherigen Folgen.
         Cycles();  // ↳ Prüft die echte Auswahl und Auszahlung vor dem Belegvergleich.
         LimitedPickup(new(1,7));LimitedPickup(new(2,1));  // ↳ Prüft die letzte Bonuszahlung auch bei einer oder zwei Abholungen.
