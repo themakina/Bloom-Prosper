@@ -45,7 +45,7 @@ public partial class WorldView{  // ↳ Richtet die Ansicht auf den ausgewählte
         float top=pivot.Y+Architecture.TableTop,roof=pivot.Y+Site.CanopyHem(.5f)-.10f;  // ↳ Die Tischfläche liegt auf der Terrasse um die Pflasterhöhe höher.
         for(int i=0;i<faces.Length;i+=3){  // ↳ Immer ganze Dreiecke behalten, damit der Henkel seine Öffnung behält.
             var a=faces[i];var b=faces[i+1];var c=faces[i+2];  // ↳ Die Flächen der Untertassen sind auch am schmalen Außenrand wählbar.
-            if(a.Y<top&&b.Y<top&&c.Y<top)continue;  // ↳ Füße und Pflaster liegen unterhalb der Tischplatte.
+            if(pivot!=Vector3.Zero&&a.Y<top&&b.Y<top&&c.Y<top)continue;  // ↳ Am freien Gartentisch gehört auch der Fuß zur Auswahl, auf der Terrasse entfällt das Pflaster.
             if(open&&a.Y>roof&&b.Y>roof&&c.Y>roof)continue;  // ↳ Wie bei der Sitzwahl darf das aufgespannte Dach den Zugriff von oben nicht abfangen.
             faces[count++]=a-pivot;faces[count++]=b-pivot;faces[count++]=c-pivot;  // ↳ Mast, Platte und gefalteter Schirm bleiben als tatsächliche Hindernisse im Netz.
         }  // ↳ Die freien und die gebundenen Tische verwenden ab hier denselben Bezugspunkt.
@@ -66,20 +66,55 @@ public partial class WorldView{  // ↳ Richtet die Ansicht auf den ausgewählte
         if(origin.Y<=Architecture.TableTop||!HitVolume(new Aabb(new(-.46f,Architecture.TableTop,-.46f),new(.92f,.09f,.92f)),origin,ray,ref distance))return null;  // ↳ 375 mm bis zur Tassenmitte und höchstens 83 mm bis zum Tellerrand.
         var layout=chairPreview is {} preview&&ReferenceEquals(preview.Before,table)?preview.Preview:table.ChairColours;  // ↳ Das gezeichnete Gedeck bestimmt die Auswahl.
         if(!CupSurface(model.Mesh,pivot,place==table&&layout.OnDeck(ChairFinish.Parasol)&&!layout.Folded))return null;  // ↳ Auch das zusammengeklappte Dach verdeckt dahinter liegendes Geschirr.
-        using var hit=cupPick!.IntersectRay(origin,ray);  // ↳ Bei überlappenden Projektionen zählt nur die erste sichtbare Oberfläche.
-        if(hit.Count==0)return null;  // ↳ Der Raum um den Teller gehört weiterhin dem Tisch.
-        var p=hit["position"].AsVector3();float height=p.Y-Architecture.TableTop;  // ↳ Beide Tassen stehen genau auf der Tischplatte.
+        distance=float.PositiveInfinity;  // ↳ Die Umgrenzung ist noch kein Treffer auf der Oberfläche.
+        if(!FirstFace(cupPick!,origin,ray,ref distance,out var p))return null;  // ↳ Aus der ersten sichtbaren Fläche ergibt sich das Gedeck.
+        float height=p.Y-Architecture.TableTop;  // ↳ Beide Tassen stehen genau auf der Tischplatte.
         if(height<=.00001f||height>.0841f)return null;  // ↳ Weder die Platte noch ein Möbelstück vor der Tasse öffnen die Karte.
         float Range(CupSpot cup)=>new Vector2(p.X-cup.Xmm*.001f,p.Z-cup.Zmm*.001f).LengthSquared();  // ↳ Die Untertassen überlappen sich auch nach einem Seitenwechsel nicht.
         float cream=Range(layout.Cup(false)),teal=Range(layout.Cup(true));  // ↳ Der Abstand am echten Treffer unterscheidet die Tassen unabhängig vom Blickwinkel.
         if(Math.Min(cream,teal)>.08301f*.08301f)return null;  // ↳ Der Mastring und das übrige Tischholz liegen außerhalb der Untertassen.
         contact=p;return teal<cream;  // ↳ Der vorhandene Bedienweg öffnet die richtige Einzelkarte.
     }  // ↳ Ende der direkten Gedeckwahl.
-    internal bool HitVase(Site table,Vector2 cursor){  // ↳ Nur die sichtbare Keramik öffnet die Einzelkarte vom Tisch aus.
-        if(!cursor.IsFinite()||VaseNode(table) is not {} node||!node.IsVisibleInTree())return false;  // ↳ Ein leerer Tisch bleibt wie bisher bedienbar.
-        var local=node.GlobalTransform.AffineInverse();var origin=local*Eye.ProjectRayOrigin(cursor);var ray=local.Basis*Eye.ProjectRayNormal(cursor);  // ↳ Das reale Modell bestimmt die Lage.
-        float nearest=float.PositiveInfinity;  // ↳ Keine pauschale Auswahl über die Meterzelle.
-        return HitVolume(new Aabb(new(-.064f,0,-.064f),new(.128f,.178f,.128f)),origin,ray,ref nearest);  // ↳ Die Blüten ragen über den Greifbereich hinaus.
+    static bool FirstFace(TriangleMesh mesh,Vector3 origin,Vector3 ray,ref float nearest,out Vector3 point){  // ↳ Tasse, Tisch und Vase verwenden denselben Abstand entlang des Blickstrahls.
+        using var hit=mesh.IntersectRay(origin,ray);point=default;  // ↳ Ein Loch zwischen zwei Flächen ist kein Griff.
+        if(hit.Count==0)return false;  // ↳ Der Blick fällt durch das Modell hindurch.
+        point=hit["position"].AsVector3();float distance=origin.DistanceTo(point);  // ↳ Die Möbel sind in Metern modelliert und werden nur gedreht und verschoben.
+        if(distance>=nearest)return false;  // ↳ Ein näherer Gegenstand behält den Vorrang.
+        nearest=distance;return true;  // ↳ Nur ein echter Oberflächentreffer verkürzt den verbleibenden Suchweg.
+    }  // ↳ Ende des gemeinsamen Entfernungsvergleichs.
+    TriangleMesh? vasePick;  // ↳ Ein Strauß am Hof benötigt höchstens ein zusätzliches Treffernetz.
+    ulong vaseSource;  // ↳ Das Vasenmodell wechselt mit der Blumenart oder der Anzahl der Stiele.
+    void ReleaseVasePick(){  // ↳ Die Lebensdauer endet beim Wechsel der Vase oder der Hofansicht.
+        vasePick?.Dispose();vasePick=null;vaseSource=0;TreeExiting-=ReleaseVasePick;  // ↳ Den Suchbaum einschließlich seiner Abmeldung nur einmal freigeben.
+    }  // ↳ Ende der Freigabe.
+    bool VaseHit(MeshInstance3D node,Vector3 origin,Vector3 ray,ref float nearest){  // ↳ Die Vase ist ein eigenes Kind und kann über den Umriss des Tisches hinausragen.
+        if(!node.IsVisibleInTree())return false;  // ↳ Nur gezeichnete Vasen sind erreichbar.
+        var local=node.GlobalTransform.AffineInverse();var start=local*origin;var direction=local.Basis*ray;  // ↳ Die Drehung des Tisches und der Vase gelten gemeinsam.
+        float limit=nearest;  // ↳ Die schnelle Vorprüfung darf keine Lücke neben dem Hals verdecken.
+        if(!HitVolume(node.GetAabb(),start,direction,ref limit))return false;  // ↳ Ohne Nähe zum Strauß bleibt das Netz unberührt.
+        if(vasePick==null||vaseSource!=node.Mesh.GetInstanceId()){  // ↳ Wiederholte Klicks benötigen keine neuen Dreiecke.
+            if(vasePick!=null)ReleaseVasePick();  // ↳ Alte Formen nicht auf den nächsten Strauß übertragen.
+            var faces=node.Mesh.GetFaces();int count=0;  // ↳ Die wirkliche Verjüngung am Hals und die Öffnung bleiben erhalten.
+            for(int i=0;i<faces.Length;i+=3){  // ↳ Wie bisher dient nur die Keramik bis zum Rand als Griff.
+                if(Math.Max(faces[i].Y,Math.Max(faces[i+1].Y,faces[i+2].Y))>.1781f)continue;  // ↳ Blätter, Stiele und Blüten ragen über die Vase hinaus.
+                faces[count++]=faces[i];faces[count++]=faces[i+1];faces[count++]=faces[i+2];  // ↳ Ganze Dreiecke ohne zusätzliche Deckflächen übernehmen.
+            }  // ↳ Ende der Keramikauswahl.
+            if(count==0)return false;  // ↳ Ohne Keramik keine künstliche Ersatzfläche erzeugen.
+            Array.Resize(ref faces,count);var tree=new TriangleMesh();  // ↳ Die sichtbaren Dreiecke beschleunigen weitere Auswahlen.
+            if(!tree.CreateFromFaces(faces)){tree.Dispose();return false;}  // ↳ Ein fehlerhaftes Netz löst keine Bedienung aus.
+            vasePick=tree;vaseSource=node.Mesh.GetInstanceId();TreeExiting+=ReleaseVasePick;  // ↳ Nur den aktuellen Strauß aufbewahren.
+        }  // ↳ Ende des einmaligen Netzaufbaus.
+        return FirstFace(vasePick,start,direction,ref nearest,out _);  // ↳ Ein Blick neben dem Hals geht zum nächsten Ziel weiter.
+    }  // ↳ Ende des Vasentreffers.
+    internal bool HitVase(Site table,Vector2 cursor){  // ↳ Nur die erste tatsächlich sichtbare Keramikfläche öffnet die Vasenkarte.
+        if(!cursor.IsFinite()||VaseNode(table) is not {} node||node.GetParent() is not MeshInstance3D model)return false;  // ↳ Ohne aufgestellten Tisch keine Vasenwahl.
+        var origin=Eye.ProjectRayOrigin(cursor);var ray=Eye.ProjectRayNormal(cursor);float nearest=float.PositiveInfinity;  // ↳ Genau denselben Strahl wie bei der Weltwahl verwenden.
+        if(!VaseHit(node,origin,ray,ref nearest))return false;  // ↳ Der Hintergrund bleibt durch freie Zwischenräume erreichbar.
+        var layout=chairPreview is {} preview&&ReferenceEquals(preview.Before,table)?preview.Preview:table.ChairColours;  // ↳ Auch ein verschobenes Gedeck kann die Vase verdecken.
+        bool deck=layout.OnDeck(ChairFinish.Table);var pivot=deck?Architecture.TerraceTable:Vector3.Zero;  // ↳ Der freie Tisch hat seinen eigenen lokalen Ursprung.
+        var local=model.GlobalTransform.AffineInverse();  // ↳ Die Sichtlinie im Bezugssystem der Tischplatte prüfen.
+        return CupSurface(model.Mesh,pivot,deck&&layout.OnDeck(ChairFinish.Parasol)&&!layout.Folded)&&  // ↳ Eine davorstehende Tasse oder der Mast bleibt bedienbar.
+            !FirstFace(cupPick!,local*origin-pivot,local.Basis*ray,ref nearest,out _);  // ↳ Nur bei freier Sicht trifft der Klick die Vase.
     }  // ↳ Ende der Weltwahl.
     internal void ShowVase(Site table,VaseSpot spot){  // ↳ Das bestehende Netz im Entwurf nur bewegen.
         if(VaseNode(table) is {} node)Architecture.SetVase(node,table.ChairColours.OnDeck(ChairFinish.Table),spot);  // ↳ Kein zweiter Strauß in der Szene.

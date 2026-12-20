@@ -228,6 +228,12 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
         var local=model.GlobalTransform.AffineInverse();  // ↳ Nimmt Geländehöhe, Zentimeterversatz und freie Drehung mit.
         var start=local*origin;var direction=local.Basis*ray;  // ↳ Eine reine Drehung hält die Entfernung zur Kamera vergleichbar.
         if(site.Kind=="chair")return SeatHit(start,direction,ref nearest,true);  // ↳ Das Gestell ist auch durch den offenen Raum unter dem Dach erreichbar.
+        if(site.Kind=="bistro"&&valley.S.Bouquet!=null&&model.GetNodeOrNull<MeshInstance3D>("Vase") is {} vase){  // ↳ Das eigene Vasenmodell reicht über die Tischgrenzen hinaus.
+            bool found=VaseHit(vase,origin,ray,ref nearest);float bound=nearest;  // ↳ Der Vasenhals kann auch ohne Treffer auf der Platte sichtbar sein.
+            if(HitVolume(model.GetAabb(),start,direction,ref bound)&&CupSurface(model.Mesh,Vector3.Zero,false))  // ↳ Nur beim Blick über den Tisch die Oberflächen des Gedecks prüfen.
+                found|=FirstFace(cupPick!,start,direction,ref nearest,out _);  // ↳ Zwischenräume lassen den Blick auf das Gelände und andere Gegenstände frei.
+            return found;  // ↳ Der nächstgelegene echte Treffer bestimmt den Tisch.
+        }  // ↳ Ende der gemeinsamen Wahl von frei stehendem Gartentisch und Vase.
         if(site.Kind is "bistro" or "planter")return HitVolume(model.GetAabb(),start,direction,ref nearest);  // ↳ Tischplatte und Bewuchs haben eigene höhenabhängige Ziele.
         float limit=nearest;  // ↳ Das umschließende Rechteck dient allein dem schnellen Ausschluss.
         if(!HitVolume(model.GetAabb(),start,direction,ref limit))return false;  // ↳ Außerhalb der gespannten Bahnen ist kein Dreieckstest nötig.

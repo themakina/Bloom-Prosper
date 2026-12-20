@@ -246,6 +246,8 @@ Fehlt Saat, kannst du trotzdem Punkte setzen. Öffne **Saatbedarf** und prüfe p
 
 Mit **Arbeiten → Punkte wählen** bearbeitest du die Auswahl erneut. Prüfe bei knapper Wassermenge die Teilmenge vor dem Start der Runde.
 
+> **In Entwicklung · Gießfläche erneut ziehen** · Solange die erste Runde noch Wasser bindet, prüfe den offenen Auftrag im Arbeitsplan. Brichst du auf dem Hinweg ab, kannst du die Fläche erneut markieren. Die Vorschau berücksichtigt den angefangenen Schritt und deine Rücklage. Bestätige die mögliche Teilmenge erneut.
+
 **Eine Anzahl verteilen**
 
 Wähle **Anzahl** bei der Pflanzdichte oder in der **Punktsaat**. Die Zahl deiner bisherigen Punkte wird übernommen. **Wenn du die Menge änderst, werden die bisherigen Punkte gelöscht.** Klicke das gewünschte Beet an, falls es noch nicht ausgewählt ist. Stelle die Menge per Regler oder Zahlenfeld ein und klicke **Verteilen**. Änderst du die Menge, verteile die Pflanzen erneut.
@@ -950,7 +952,7 @@ Mit **Hier sitzen** ruhst du dich einmal für 30 Minuten auf dem angeklickten St
 >
 > **Blumen am neuen Platz** · Binde im Haus einen Strauß, klicke den versetzten Tisch an und wähle **Strauß aufstellen**. Warte, bis die Figur den Strauß abgestellt hat. Jetzt kannst du den Tisch samt Vase versetzen. Mit **Strauß zurückholen** bringt die Figur die noch frischen Stiele von dort zurück.
 
-> **In Entwicklung · Vase stellen** · Klicke die Vase am Bauch an oder öffne am Gartentisch **Vase stellen**. Klicke auf die Tischplatte oder gib **Quer** und **Tiefe** in Millimetern ab der Tischmitte ein. Unter **Winkel** drehst du die Blüten. Lass Platz für Mast, Tassen und Tischrand. Mit **Übernehmen** bestätigst du die Vorschau kostenlos. **Zum Tisch** verwirft sie. Um den Schirm am Tisch zuzuklappen, hole zuerst den Strauß ab oder stelle den Schirm getrennt auf. Auch am Originalplatz der Vase brauchen die Blüten Platz. Öffne den Schirm vor der Lieferung an den Tisch. Wenn ein Stiel verwelkt, bleiben die übrigen an der gewählten Stelle.
+> **In Entwicklung · Vase stellen** · Klicke die Vase am Bauch oder am Hals an, auch wenn sie am hinteren Rand des frei gestellten Tisches steht. Eine Tasse davor bleibt einzeln wählbar. Alternativ öffne am Gartentisch **Vase stellen**. Klicke auf die Tischplatte oder gib **Quer** und **Tiefe** in Millimetern ab der Tischmitte ein. Unter **Winkel** drehst du die Blüten. Lass Platz für Mast, Tassen und Tischrand. Mit **Übernehmen** bestätigst du die Vorschau kostenlos. **Zum Tisch** verwirft sie. Um den Schirm am Tisch zuzuklappen, hole zuerst den Strauß ab oder stelle den Schirm getrennt auf. Auch am Originalplatz der Vase brauchen die Blüten Platz. Öffne den Schirm vor der Lieferung an den Tisch. Wenn ein Stiel verwelkt, bleiben die übrigen an der gewählten Stelle.
 
 > **In Entwicklung · Tassen umstellen** · Klicke die gewünschte Tasse am Becher, am Henkel oder an der Untertasse an. Alternativ öffne am Gartentisch **Tasse Creme** oder **Tasse Petrol**. Wähle einen freien Punkt auf der Platte. Unter **Henkel** drehst du die Tasse. **Übernehmen** stellt sie mit ihrer Untertasse kostenlos um. **Zum Tisch** verwirft den Entwurf. Besetzt eine Tasse den Platz für einen neuen Strauß, rücke sie zuerst weg. Mit **Originalplatz zeigen → Übernehmen** stellst du nur das gewählte Gedeck zurück.
 >
@@ -1187,7 +1189,7 @@ Die Übersicht nennt den heutigen Preis für das erste Stück. Ein Verkauf kann 
 >
 > Unter **Absatz prüfen → Nachbarhöfe** vergleichst du die Lieferpläne der drei Betriebe mit deiner ersten Ernte. Liefert ein Betrieb dieselbe Kultur, solange deine Ware im Haus frisch bleibt, kann das Angebot am Regionalmarkt steigen. Prüfe den tatsächlichen Preis am Verkaufstag. Die Nachbarhöfe planen selbst, wenn du unter **Bloom Intelligence → Bereiche → Bloom World** den Modus **Täglich automatisch** wählst.
 
-**Was mache ich, wenn das Saatziel belegt ist?** Im Saatplan siehst du den Grund, den gemerkten Abstand und wie viel Saat frei oder noch abzuholen ist. Über **Transport und Ausgabe** erreichst du die bezahlte Restmenge auch bei belegtem Ziel. Fordere die nächste Fahrt an. Mit **Anderes Beet wählen** kannst du einen freien Bereich doppelt anklicken. Öffne **Saatgut wählen → Bedarf & Einkauf** und prüfe die Menge für die neue Fläche. Erst deine Freigabe startet die Aussaat. Hast du eine Portion Erbsen zu Hause und holst sechs weitere ab, bleiben nach der Aussaat von zwei Portionen noch fünf frei.
+**Was mache ich, wenn das Saatziel belegt ist?** Im Saatplan siehst du den Grund, den gemerkten Abstand und wie viel Saat frei oder noch abzuholen ist. Über **Transport und Ausgabe** erreichst du die bezahlte Restmenge auch bei belegtem Ziel. Wenn du im Fachmarkt mehrere Artikel zusammen bezahlt hast, zeigt die Ausgabe die Seite mit der gemerkten Saat. Mit **Transport planen** bleibt diese Position im Marktkorb ausgewählt, solange der Saatwunsch noch gilt. Fordere die nächste Fahrt an. Mit **Anderes Beet wählen** kannst du einen freien Bereich doppelt anklicken. Öffne **Saatgut wählen → Bedarf & Einkauf** und prüfe die Menge für die neue Fläche. Erst deine Freigabe startet die Aussaat. Hast du eine Portion Erbsen zu Hause und holst sechs weitere ab, bleiben nach der Aussaat von zwei Portionen noch fünf frei.
 
 ## Gartenarbeit planen
 

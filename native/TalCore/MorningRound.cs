@@ -36,13 +36,16 @@ public sealed class WaterArea{  // ↳ Ein noch nicht erteilter Gießauftrag auf
     public decimal? Dose {get;}  // ↳ Liter je Beet, bei null gilt das gewählte Prozentziel.
     public decimal Supply {get;}  // ↳ Brunnen und Kanne vor der ersten Entnahme.
     public decimal Keep {get;}  // ↳ Gemerkte Rücklage des Hofes.
-    public decimal Available=>Math.Max(0,Supply-Keep);  // ↳ Nur frei einsetzbare Liter anbieten.
+    public decimal Planned {get;}  // ↳ Bereits vorgemerkte Gaben gehören weiter zum bisherigen Auftrag.
+    public decimal Available=>Math.Max(0,Supply-Keep-Planned);  // ↳ Erst die Rücklage und den offenen Bedarf der bisherigen Ziele abziehen.
     public IReadOnlyList<(TaskOrder Job,decimal Litres)> Goals {get;}  // ↳ Alle tatsächlich möglichen Ziele mit ihrer vollen gewählten Gabe.
     public IReadOnlyList<GardenStop> Stops {get;}  // ↳ Nur die vollständigen Gaben mit realem Weg zum Brunnen.
     public string Block {get;}  // ↳ Erklärt einen nicht ausführbaren Vorschlag.
-    internal WaterArea(Valley v,Cell start,Cell end,int target,decimal? dose,List<(TaskOrder Job,decimal Litres)> goals,IReadOnlyList<GardenStop>? stops){  // ↳ Keine Reservierung vor dem Bestätigen.
+    internal WaterArea(Valley v,Cell start,Cell end,int target,decimal? dose,List<(TaskOrder Job,decimal Litres)> goals,IReadOnlyList<GardenStop>? stops,decimal planned=0){  // ↳ Keine Reservierung vor dem Bestätigen.
         Owner=v;Start=start;End=end;Roads=v.Map;Day=v.F.Day;Time=v.F.Minutes;Target=target;Dose=dose;  // ↳ An Standort, Hof und Werkzeugwahl binden.
         Supply=v.S.Water.Can+v.S.Water.Well;Keep=v.MorningSettings.Keep;Goals=goals.AsReadOnly();Stops=stops??[];  // ↳ Die Auswahl wird nicht im Hof gespeichert.
+        Planned=planned;  // ↳ Nur der offene Anteil bereits erteilter Gaben wird bei der Auswahl berücksichtigt.
+        if(v.Player.Jobs.Count!=0){Block="Erst Auftrag beenden oder abbrechen.";return;}  // ↳ Die bisherige Liste niemals durch eine neue Teilmenge ersetzen.
         Block=stops==null?"Weg zum Beet oder Brunnen versperrt.":Stops.Count==0?"Keine ganze Gabe möglich.":  // ↳ Die bisherige Rücklage nicht still reduzieren.
             Stops.Any(s=>s.Missing>0)?"Wasser reicht nicht aus.":Time+Stops.Sum(s=>s.Minutes)>=1440?"Die Runde reicht bis morgen.":"";  // ↳ Keine Folge über den Wechsel der Tagesfüllung versprechen.
     }  // ↳ Ende des angezeigten Entwurfs.
@@ -124,22 +127,26 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     }  // ↳ Ende von Distribute
 
     public WaterArea? PlanWaterArea(Cell start,Cell end,int target,decimal? dose){  // ↳ Bei einer knappen Flächengabe zuerst die vollständigen Ziele zeigen.
-        if(start==end||!start.Inside||!end.Inside||!CanPlanMorning||target is <0 or >100||!Irrigation.ValidDose(dose))return null;  // ↳ Einzelklick und laufende Aufträge bleiben im gewohnten Bedienweg.
+        if(start==end||!start.Inside||!end.Inside||target is <0 or >100||!Irrigation.ValidDose(dose))return null;  // ↳ Ein laufender Schritt ist kein Beleg für ausreichend Wasser.
         var sites=AreaSites("water",Math.Min(start.X,end.X),Math.Max(start.X,end.X),Math.Min(start.Z,end.Z),Math.Max(start.Z,end.Z)).ToArray();  // ↳ Die Zugrichtung ist unerheblich.
         if(sites.Length<2)return null;  // ↳ Ein großes Beet allein ist kein Sammelauftrag.
         List<TaskOrder> draft=[];List<(TaskOrder Job,decimal Litres)> goals=[];  // ↳ Die regulären Auftragssperren prüfen, ohne Wasser oder Wege zu buchen.
+        var pending=Player.Jobs.Where(j=>j.Tool is "water" or "roots").Select(j=>j.Id).ToHashSet();  // ↳ Bei erneutem Ziehen die bereits erteilten Ziele nur in der bisherigen Liste abrechnen.
         foreach(var site in sites){  // ↳ Nasse, leere oder belegte Ziele belasten den Vorrat nicht.
+            if(pending.Contains(site.Id))continue;  // ↳ Die Geste ändert auch bei anderer Dosis keine bestehende Vormerkung.
             if(!StageTask(draft,"water",site.At,"",0,dose==null?target:100,dose).Ok)continue;  // ↳ Bäume behalten ihre eigene Wurzelgabe.
             var job=draft[^1];goals.Add((job,WaterRequired(job)));  // ↳ Bei gewählten Litern auch die Sättigung des Bodens beachten.
         }  // ↳ Jedes Ziel genau einmal behandeln.
-        decimal free=Math.Max(0,S.Water.Can+S.Water.Well-MorningSettings.Keep);  // ↳ Die Rücklage gilt für Brunnen und Kanne zusammen.
+        decimal planned=Player.Jobs.Sum(WaterRequired);  // ↳ Bereits erledigte Gaben sind im aktuellen Vorrat abgezogen, Teilgaben zählen nur mit ihrem Rest.
+        decimal free=Math.Max(0,S.Water.Can+S.Water.Well-MorningSettings.Keep-planned);  // ↳ Rücklage und laufende Gießrunde teilen sich denselben Vorrat.
         if(goals.Sum(g=>g.Litres)<=free)return null;  // ↳ Bei genügend Wasser direkt weiterarbeiten.
+        if(Player.Jobs.Count!=0)return new(this,start,end,target,dose,goals,null,planned);  // ↳ Eine knappe Anschlussauswahl anzeigen, ohne weitere Gaben automatisch anzuhängen.
         draft.Clear();  // ↳ Die vormerkbare Teilmenge neu aufbauen.
         foreach(var goal in goals.OrderBy(g=>g.Litres)){  // ↳ Kleinere vollständige Gaben zuerst, bei Gleichstand in Flächenreihenfolge.
             if(goal.Litres>free)break;  // ↳ Kein halb versorgtes letztes Ziel vormerken.
             draft.Add(goal.Job);free-=goal.Litres;  // ↳ Die Dosis des Gießwerkzeugs unverändert lassen.
         }  // ↳ Nur vollständig finanzierte Gaben zur Wegeprüfung geben.
-        return new(this,start,end,target,dose,goals,GardenRun.Preview(this,draft));  // ↳ Schritte und Nachfüllungen mit der Gartenroute berechnen.
+        return new(this,start,end,target,dose,goals,GardenRun.Preview(this,draft,finishStep:true));  // ↳ Nach Abbruch den restlichen Schritt einmal vor dem neuen Weg einrechnen.
     }  // ↳ Ende der Flächenvorschau.
     public Result StartWaterArea(WaterArea offer){  // ↳ Erst diese Freigabe gibt die Aufträge an die Spielfigur.
         if(offer.Block!="")return No(offer.Block);  // ↳ Einen gesperrten Vorschlag auch bei direktem Aufruf ablehnen.

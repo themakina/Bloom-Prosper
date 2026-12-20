@@ -39,13 +39,14 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     }  // ↳ Ende von RemoveBin
     // Capture the eligible fraction before expiring reservations are cleared.
     // Carried harvests and cold storage are not physically at the house.
-    List<GreenWaste>? GatherWaste(){  // ↳ Definiert GatherWaste mit Rückgabetyp List<GreenWaste>?
+    List<GreenWaste>? GatherWaste()=>GatherWaste(null);  // ↳ Beim Abschluss ist die abgeholte Ware schon entnommen.
+    List<GreenWaste>? GatherWaste(IReadOnlyDictionary<int,int>? pickups){  // ↳ Nur die unverbindliche Nachtansicht zieht die geplanten Entnahmen vorab ab.
         if(Bin is not {} bin)return null;  // ↳ Liefert null, falls Bin is not {} bin
         int space=Composting.Capacity-bin.Waiting;  // ↳ Initialisiert space mit Composting.Capacity-bin.Waiting
         List<GreenWaste> incoming=[];  // ↳ Initialisiert incoming mit []
         foreach(var l in S.Lots.Where(x=>x.Store==0&&x.Until<=F.Day&&Vegetable(x.K)).OrderBy(x=>x.Id)){  // ↳ Verarbeitet jedes l aus S.Lots.Where(x=>x.Store==0&&x.Until<=F…
             if(space==0)break;  // ↳ Verlässt den aktuellen Fall oder die Schleife, falls space==0
-            int n=Math.Min(space,Uncommitted(l));  // ↳ Initialisiert n mit den kleineren Wert aus (space,Uncommitted(l))
+            int n=Math.Min(space,Uncommitted(l)-(pickups?.GetValueOrDefault(l.Id)??0));  // ↳ Frei gewordenen Platz in der Sammelbox können nachfolgende Chargen nutzen.
             if(n>0){incoming.Add(new(l.Origin,l.K,F.Day,n));space-=n;}  // ↳ Führt den Zweig aus, wenn n>0
         }  // ↳ Ende von Schleife über S.Lots.Where(x=>x.Store=…
         return incoming;  // ↳ Liefert incoming

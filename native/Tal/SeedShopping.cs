@@ -40,14 +40,33 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         product=d.Target[0].Key;storeQty=d.Target[0].Units;basketPage=(shoppingList.Count-d.Target.Length)/4;  // ↳ Setzt product auf d.Target[0].Key
         RefreshCart();  // ↳ Ruft RefreshCart auf
     }  // ↳ Ende der Übernahme.
+    (CollectOrder Order,SeedDraft? Plan,string Crop,string Key)? dockSeed;  // ↳ Nur beim direkten Weg vom Saatbedarf zur Ausgabe gilt diese Vorauswahl.
+    static int OpenSeedLine(CollectOrder order,string crop)=>order.Lines.FindIndex(line=>  // ↳ Beide Einkaufswege prüfen denselben noch offenen Belegposten.
+        Valley.SeedOf(line.Key)==crop&&DockAmounts(order,line).Done<line.Units);  // ↳ Eine entladene Einzelportion verdeckt keine ausstehende Großpackung.
     void SeedPickup(string crop){  // ↳ Behält beim Weg vom Saatbedarf zum Transport die passende Packung im Blick.
         Launch("pickup");  // ↳ Der bisherige Weg entscheidet zwischen Hallenausgabe und Fachmarkt.
-        if(!shopping||V.PendingPurchase is not {FromShop:true,InHall:false} order)return;  // ↳ Lässt Halleneinkäufe, Baustofftransporte und Rückgaben unverändert.
-        int index=order.Lines.FindIndex(line=>Valley.SeedOf(line.Key)==crop&&DockAmounts(order,line).Done<line.Units);  // ↳ Überspringt vollständig ausgeladene Posten derselben Kultur.
-        if(index<0)return;  // ↳ Fremde Restlieferungen ändern die Artikelauswahl nicht.
-        product=order.Lines[index].Key;basketPage=index/4;  // ↳ Zeigt die offene Belegzeile und den passenden Rückweg zur Saat.
-        storeQty=shoppingList.Find(line=>line.Key==product)?.Units??1;  // ↳ Übernimmt nur die bereits gemerkte Einkaufsmenge und löst keinen Nachkauf aus.
+        if(V.PendingPurchase is not {FromShop:true} order)return;  // ↳ Rückgaben und Hoftransporte behalten ihre eigenen Wege.
+        int index=OpenSeedLine(order,crop);  // ↳ Eine laufende Fahrt zählt erst nach dem Entladen als erledigt.
+        if(index<0){App.Tell("Für diese Kultur ist keine Saat mehr unterwegs. Prüfe die übrige Lieferung.");return;}  // ↳ Andere Artikel nicht als passende Saat kennzeichnen.
+        if(order.InHall&&App.Panel=="hall"){  // ↳ Die Kasse führt zuerst an die Rampe.
+            dockSeed=(order,V.Diary.Sowing,crop,order.Lines[index].Key);cartPage=index/3;  // ↳ In der Halle stehen drei Positionen auf jeder Seite.
+        }else if(shopping)ShowPickupLine(order,index);  // ↳ Der Fachmarkt öffnet den Marktkorb unmittelbar.
     }  // ↳ Ende der Artikelauswahl für die Abholung.
+    void ShowPickupLine(CollectOrder order,int index){  // ↳ Nur eine Belegposition hervorheben, niemals einen Artikel nachbestellen.
+        product=order.Lines[index].Key;basketPage=index/4;  // ↳ Im Marktkorb stehen vier Positionen auf jeder Seite.
+        storeQty=shoppingList.Find(line=>line.Key==product)?.Units??1;  // ↳ Übernimmt nur die bereits gemerkte Einkaufsmenge und löst keinen Nachkauf aus.
+    }  // ↳ Ende der Belegauswahl.
+    void OpenPickupPlan(CollectOrder order){  // ↳ An der Rampe kann sich die Ladung seit der ersten Anzeige geändert haben.
+        if(V.PendingPurchase!=order){App.Tell("Die Abholung hat sich geändert. Prüfe die Ausgabe erneut.");return;}  // ↳ Kein Wechsel auf eine fremde oder abgeschlossene Bestellung.
+        var target=dockSeed;OpenStore();  // ↳ Alle bisherigen Wege ohne Saatwunsch öffnen weiterhin den normalen Transportplan.
+        if(target is not {} pick||pick.Order!=order)return;  // ↳ Keine Übernahme von einem anderen Auftrag oder Hof.
+        int index=ReferenceEquals(pick.Plan,V.Diary.Sowing)?OpenSeedLine(order,pick.Crop):-1;  // ↳ Nur den noch gültigen Wunsch weiterverfolgen.
+        if(index<0){  // ↳ Ist diese Saat schon angekommen, bleibt die tatsächlich offene Ware im Blick.
+            index=order.Lines.FindIndex(line=>DockAmounts(order,line).Done<line.Units);  // ↳ Die erste noch nicht entladene Position ist der Ersatzweg.
+            App.Tell("Die Auswahl hat sich geändert. Prüfe die restliche Lieferung.");  // ↳ Die Änderung ausdrücklich nennen.
+        }  // ↳ Ende der Ersatzwahl.
+        if(index>=0)ShowPickupLine(order,index);  // ↳ Ohne Geld-, Waren- oder Auftragsbuchung zum passenden Nutzungslink.
+    }  // ↳ Ende der Rückkehr in den Marktkorb.
     void SeedSupply(string crop){  // ↳ Wählt eine offene Saatbestellung oder den Nachschub der gesuchten Kultur.
         var request=V.Preorders.FirstOrDefault(p=>Valley.SeedOf(p.Key)==crop);  // ↳ Berücksichtigt Einzelportionen und Großpackungen.
         OpenStore(pane:request==null?StorePane.Supply:StorePane.Preorders);  // ↳ Bereitet die Sichtprüfung vor, ohne die Einkaufsliste zu ergänzen.

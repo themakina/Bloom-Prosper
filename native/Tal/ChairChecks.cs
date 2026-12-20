@@ -952,11 +952,29 @@ public partial class Main{  // ↳ Prüft das Gestaltungswerkzeug direkt am gedr
         LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));Open("");Paused=true;yield return 0;yield return 0;  // ↳ Nach dem Laden dürfen die Blumen nur am freien Tisch stehen.
         var place=V.FurnitureLocation(Table(),ChairFinish.Table);var moved=World.VaseAt(place.Id)!;  // ↳ Die Verbindung zum richtigen Gartentisch prüfen.
         Must(World.VaseAt(id)==null&&moved.Position.DistanceTo(new(0,Architecture.TableTop,.330f))<.001f&&Math.Abs(moved.RotationDegrees.Y+71)<.01f,"Drehung und genaue Lage nach Laden");  // ↳ Die eigene Drehung ergänzt die 103 Grad des Tisches.
+        var loaded=ValleyStore.Encode(V);var freeTable=(MeshInstance3D)moved.GetParent();var turn=Mathf.DegToRad(place.Degrees);  // ↳ Der Tisch ist um 103 Grad gedreht, die Vase zusätzlich um 71 Grad.
+        World.Focus(moved.GlobalPosition,9);World.Pitch=.19f;World.Yaw=Mathf.Atan2(.221f,-.192f)-turn;World.Camera(V,0,true);yield return 0;yield return 0;  // ↳ Von der petrolfarbenen Tasse zum dahinterliegenden Vasenfuß schauen.
+        var covered=World.Eye.UnprojectPosition(moved.GlobalPosition+Vector3.Up*.026f);  // ↳ Der Strahl trifft erst den Becher und danach die Keramik der Vase.
+        Must(World.CupAt(Table(),covered)==true&&!World.HitVase(Table(),covered),"Vordere Tasse vor dem Vasenfuß · "+covered);  // ↳ Kein Durchgriff durch den sichtbaren Becher.
+        World.Focus(WorldView.Locate(place),7);World.Pitch=.29f;World.Yaw=Mathf.Pi-turn;World.Camera(V,0,true);yield return 0;yield return 0;  // ↳ Flach von der gegenüberliegenden Tischkante auf den Hals schauen.
+        var neck=moved.GlobalPosition+Vector3.Up*.154f;var pixel=World.Eye.UnprojectPosition(neck);  // ↳ Der helle Ring sitzt über dem höchsten Punkt des freien Tischmodells.
+        var air=World.Eye.UnprojectPosition(neck+freeTable.GlobalBasis.X*.054f);  // ↳ Innerhalb der früheren Umgrenzung, aber deutlich neben dem schmalen Hals.
+        var local=freeTable.GlobalTransform.AffineInverse();float limit=float.PositiveInfinity;  // ↳ Die Probe muss die frühere Obergrenze wirklich verfehlen.
+        Must(!WorldView.HitVolume(freeTable.GetAabb(),local*World.Eye.ProjectRayOrigin(pixel),local.Basis*World.Eye.ProjectRayNormal(pixel),ref limit),"Vasenhals über dem Tischumriss · "+pixel);  // ↳ Kein zufälliger Treffer auf der Tischplatte.
+        World.Pick(V,air,out _,out var beyond);  // ↳ Neben dem Hals darf das Blickziel hinter dem Tisch erreichbar bleiben.
+        Must(!World.HitVase(Table(),air)&&beyond!=place,"Freiraum neben dem Hals · "+air);  // ↳ Das leere Stück der Umgrenzung öffnet weder Tisch noch Vase.
+        World.Pick(V,pixel,out _,out var picked);  // ↳ Erst die normale Weltwahl entscheidet über den Weg in die Einzelkarte.
+        Must(picked==place&&World.HitVase(Table(),pixel)&&!Ui.Covered(pixel),"Vasenhals als eigenes Klickziel · "+pixel+" · "+picked?.Kind);  // ↳ Auch nach Laden zuerst den richtigen freien Tisch finden.
+        BrushEvent(pixel,true);BrushEvent(pixel,false);yield return 0;yield return 0;  // ↳ Ein echter Weltklick muss anstelle des Gehauftrags die Vasenvorschau öffnen.
+        Must(Ui.VaseDraft==wanted&&Selected==id&&TerracePart==ChairFinish.Table&&loaded.SequenceEqual(ValleyStore.Encode(V)),"Vase vom Rand ohne Auftrag oder Zahlung");  // ↳ Der Klick ändert keine Lage, Kasse oder Stielzahl.
+        Hit("Vase abbrechen");yield return 0;Must(Ui.VaseDraft==null&&loaded.SequenceEqual(ValleyStore.Encode(V)),"Abbruch am freien Vasenhals");  // ↳ Der nächste Zugriff aus der steilen Ansicht bleibt möglich.
+        Open("");yield return 0;  // ↳ Erneut aus dem normalen Spiel auf das Gefäß klicken.
         World.Focus(WorldView.Locate(place),5);World.Pitch=1.22f;World.Yaw=-Mathf.DegToRad(place.Degrees);World.Camera(V,0,true);yield return 0;yield return 0;  // ↳ Von oben die Keramik frei anvisieren.
         var hit=World.Eye.UnprojectPosition(moved.GlobalPosition+Vector3.Up*.064f);BrushEvent(hit,true);yield return 0;BrushEvent(hit,false);yield return 0;yield return 0;  // ↳ Einmal direkt auf die Vase klicken.
         Must(Ui.VaseDraft==wanted&&TerracePart==ChairFinish.Table&&Selected==id,"Direkte Vasenkarte am freien Tisch · "+Panel+" · "+Note);Ui.AuditFaces();  // ↳ Keine Nachbargruppe und kein neuer Strauß.
         Hit("Vase zurücksetzen");yield return 0;Hit("Vase übernehmen");yield return 0;yield return 0;  // ↳ Das Zurücksetzen braucht dieselbe Freigabe.
         Must(V.S.Bouquet==old&&V.F.Money==cash&&supply.SequenceEqual(V.S.Lots)&&Ui.HasAction("Tischvase"),"Lage zurückgesetzt, Kosten und Stiele unverändert");  // ↳ Der Weg zum Zurückholen bleibt offen.
+        GD.Print("OK VASENGRIFF 3D · Vasenhals über dem Tischumriss, freier Zwischenraum, vordere Tasse, Weltklick nach Laden und Abbruch ohne Zahlung");  // ↳ Eigenständiger Nachweis für die flache Blickrichtung am frei gestellten Tisch.
         GD.Print("OK VASENPLATZ 3D · Weltklick, Untertasse, Abbruch, Winkel, Schirmsperre, Gartentisch, Laden und Rückstellung");  // ↳ Erst am Ende des vollständigen Bedienwegs melden.
     }  // ↳ Ende der Platzwahl am Tisch.
     IEnumerable<int> PatioClearanceChecks(){  // ↳ Gleichnamige Kübel gezielt auseinanderhalten und einen Antritt nutzen.

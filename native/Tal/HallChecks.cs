@@ -160,6 +160,48 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(idle.Length==4&&idle.SequenceEqual(World.Centre.RollingAxles()),"Stillstand nach dem Laden");  // ↳ Eine reine Bildaktualisierung ist keine Fahrt.
         GD.Print("OK WAGENROLLEN 3D · Handkorb, vier einzeln schwenkende Rollen, 14 Kompost und 5 Saatportionen, Gewichtsgrenze, Laden und Stillstand");  // ↳ Der Marker folgt erst auf beide Warenprüfungen.
     }  // ↳ Die nächste Probe startet mit einem eigenen Hof.
+    IEnumerable<int> SeedDockChecks(){  // ↳ Verbindet den Saatplan mit einer Teilabholung nach einem echten Halleneinkauf.
+        phase="Saat an der Rampe";int previous=Desk.Text;Desk.Text=120;  // ↳ Beide Belegseiten mit großer Schrift bedienen.
+        LoadWorld(Valley.Create(263));V.F.Money=200;Open("");yield return 0;  // ↳ Eigener Hof ohne Schubkarre oder andere Abholung.
+        Must(V.Order("hoe",new(0,0)).Ok,"Beet für den Halleneinkauf");Drain();yield return 0;  // ↳ Die gemerkte Fläche gehört zu diesem Hof.
+        int bed=V.At(new(0,0))!.Id;  // ↳ Der Beleg muss genau zu dieser Aussaat zurückführen.
+        Must(V.RememberSowing(bed,"pea",0).Ok,"Erbse am Beet merken");  // ↳ Eine Saatportion reicht nach der Entladung.
+        Hit("Markthalle");Drain();yield return 0;Hit("Wagen Einkaufswagen");yield return 0;  // ↳ Über die begehbare Halle zur Ausgabe gelangen.
+        foreach(string key in new[]{"compost","carrot","radish","bean","pea"}){  // ↳ Die fünfte Position liegt auf beiden Belegen erst auf der zweiten Seite.
+            Ui.MarketObject(V.Hall.Bay(key).Shelf,true);yield return 0;  // ↳ Die Reihenfolge entspricht dem Weg zu den Regalen.
+            Ui.Widget<SpinBox>("hall.count.number").Value=key=="compost"?3:1;yield return 0;  // ↳ Drei Säcke erzwingen mindestens zwei Wege zu Fuß.
+            Hit("Einpacken");Drain();yield return 0;  // ↳ Die Ware erst am Regal entnehmen.
+        }  // ↳ Ende des gemischten Einkaufs.
+        Hit("Gang 2");yield return 0;Hit("Kassenweg");Drain();yield return 0;  // ↳ Zur besetzten Kasse laufen.
+        var bill=V.TillQuote();decimal paid=V.F.Money-bill.Cost;  // ↳ Der Kassenstand darf sich nach der Zahlung nicht erneut ändern.
+        Hit("An der Kasse bezahlen");yield return 0;Hit("Alle Fahrten");yield return 0;  // ↳ Nur die erste Handladung beauftragen.
+        Hit("Ab Rampe");Drain();yield return 0;  // ↳ Die ersten zwei Säcke gehen ins Haus.
+        Must(V.PendingPurchase is {InHall:true,Delivered:2,Carrier:-1} order&&order.Lines[4].Key=="pea"&&V.InStore("compost")==2&&V.OrderedSeed("pea")==1,"Geladene Säcke und offene Erbsenposition");  // ↳ Die fünfte Zeile ist weiterhin bezahlt und offen.
+        var partial=ValleyStore.Encode(V);  // ↳ Derselbe Zwischenstand für eine überholte und eine gültige Wahl.
+        foreach(bool changed in new[]{true,false}){  // ↳ Ein anderer Saatwunsch darf nicht unbemerkt die alte Erbse auswählen.
+            LoadWorld(ValleyStore.Decode(partial));yield return 0;SwitchTool("sow");yield return 0;  // ↳ Ein frischer Besuch rekonstruiert den Bedarf aus dem geladenen Hof.
+            Hit("Saatplan öffnen");yield return 0;Hit("Transport und Ausgabe");yield return 0;  // ↳ Über die Saatwahl zur aktuellen Rechnung.
+            Must(Panel=="hall"&&Ui.HasAction("Wagenposten pea")&&!Ui.HasAction("Wagenposten compost"),"Offene Saat auf der zweiten Ausgabeseite");  // ↳ Kein manuelles Suchen in der früheren Kompostzeile.
+            Ui.AuditPremium();  // ↳ Auch die Blättertasten und die Transportwahl müssen erreichbar bleiben.
+            if(changed)Must(V.RememberSowing(bed,"bean",0).Ok,"Anderen Saatwunsch zwischen Anzeige und Klick merken");  // ↳ Der Prüfzweig ersetzt nur den Wunsch ohne Ware zu verbrauchen.
+            Hit("Transport planen");yield return 0;yield return 0;  // ↳ Die Position des Belegs mit vier Zeilen je Seite neu bestimmen.
+            Ui.AuditStorePane("Marktkorb");  // ↳ Der Einstieg bleibt der bezahlte Marktkorb.
+            Must(V.PendingPurchase is {Delivered:2,Carrier:-1,OnBoard:0} waiting&&waiting.Lines.SequenceEqual(bill.Lines)&&V.F.Money==paid&&!V.Busy&&V.InStore("compost")==2&&V.FreeSeed("pea")==0,"Kein Abtransport oder erneuter Kauf durch die Rückkehr");  // ↳ Kasse, Restposten und tatsächlicher Vorrat stimmen weiter überein.
+            if(changed){  // ↳ Bei einer geänderten Auswahl bleibt die erste offene Position erreichbar.
+                Must(Ui.HasAction("Nutzung compost")&&!Ui.HasAction("Nutzung pea")&&V.Diary.Sowing?.Crop=="bean","Überholte Saatposition verworfen");continue;  // ↳ Der neue Wunsch bleibt erhalten.
+            }  // ↳ Ende der Gegenprobe.
+            Must(Ui.HasAction("Position pea")&&Ui.HasAction("Nutzung pea")&&!Ui.HasAction("Position compost"),"Erbsenbeleg mit Rückweg auf Seite zwei");  // ↳ Kein Klick auf einen anderen Artikel zur Wiederaufnahme nötig.
+            Hit("Nutzung pea");yield return 0;  // ↳ Zur gemerkten Fläche, ohne eine Fahrt zu starten.
+            Must(Selected==bed&&Crop=="pea"&&Density==0&&V.ReviewSowing().Demand is {Free:0,Ordered:1}&&!Ui.HasAction("Aussaat freigeben")&&!V.Busy,"Erbsensaat erst nach Lieferung verwendbar");  // ↳ Vor der Entladung bleibt das Beet frei.
+        }  // ↳ Der gültige Durchgang endet im wiederhergestellten Saatplan.
+        Hit("Transport und Ausgabe");yield return 0;Hit("Ab Rampe");Drain();yield return 0;  // ↳ Erst die ausdrückliche Wahl holt die verbleibende Ware.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;SwitchTool("sow");yield return 0;Hit("Saatplan öffnen");yield return 0;  // ↳ Den abgeschlossenen Transport beim Wiedereinstieg nicht wiederholen.
+        Must(V.PendingPurchase==null&&V.FreeSeed("pea")==1&&V.OrderedSeed("pea")==0&&V.InStore("compost")==3&&!Ui.HasAction("Transport und Ausgabe")&&Ui.HasAction("Aussaat freigeben"),"Rest vollständig eingelagert");  // ↳ Jetzt erst ist die Saat verfügbar.
+        Hit("Aussaat freigeben");Drain();yield return 0;  // ↳ Das letzte Wort liegt bei der Hofperson.
+        Must(V.F.Find(bed) is {Crop:"pea",Density:0}&&V.FreeSeed("pea")==0&&V.F.Money==paid&&V.Diary.Sowing==null,"Eine Aussaat, eine Zahlung");  // ↳ Die Portion geht genau einmal in das gewählte Beet.
+        Desk.Text=previous;  // ↳ Die folgende Probe übernimmt die ursprüngliche Schriftgröße.
+        GD.Print("OK SAATRAMPE 3D · fünfte Belegposition nach zwei Säcken und Laden · geänderter Wunsch verworfen, Erbsensaat gezielt wiedergefunden und erst nach Restabholung gesät");  // ↳ Belegt beide Seitenwege und die anschließende Aussaat.
+    }  // ↳ Ende von SeedDockChecks.
     IEnumerable<int> MixedDockChecks(){  // ↳ Die Bestellung am Regal eingeben und am Schalter zwischen zwei Personen teilen.
         var farm=Valley.Create(263);farm.F.Money=200;  // ↳ Schicht und Einkauf sind gedeckt.
         LoadWorld(farm);Open("");yield return 0;  // ↳ Am eigenen Hof beginnen.
@@ -1101,6 +1143,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         foreach(var frame in ReceivingChecks())yield return frame;  // ↳ Prüft die Morgenlieferung im kontrollierten Hof.
         foreach(var frame in SeedPrintChecks())yield return frame;  // ↳ Prüft die Bilder vor dem Beladen des nächsten Wagens.
         foreach(var frame in CartMotionChecks())yield return frame;  // ↳ Die Warenfahrt gehört zur begehbaren Halle und zur Vollprobe.
+        foreach(var frame in SeedDockChecks())yield return frame;  // ↳ Prüft vor dem Schichtwechsel den Rückweg aus einer gemischten Teilabholung.
         foreach(var frame in MixedDockChecks())yield return frame;  // ↳ Danach den gemischten Einkauf mit einzeln gewählter Fahrt abholen.
         LoadWorld(Valley.Create(884));Open("");yield return 0;  // ↳ Ruft LoadWorld mit Valley.Create(884) auf
         V.F.Money=200;Hit("Bauen");yield return 0;Hit(Spec.All["shed"].Name);yield return 0;  // ↳ Setzt V.F.Money auf 200

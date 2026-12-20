@@ -46,6 +46,8 @@ Rechts zeigt **Nachfrage im Dorf heute** für jede Ware der Jahreszeit und jede 
 
 Unter **Ausruhen → Nachtvorschau** siehst du den heutigen Ablauf, die Wirkung der Kühlung und den erwarteten Verlust. Wähle eine Charge oder ein betroffenes Gebäude. Die Vorschau nimmt an, dass bis Mitternacht keine weitere Ware bewegt wird. Unabgeholte Eier und Fertigware können bereits im Gebäude verfallen. Ein eigener Schuppen nützt erst nach dem Einbau einer Zelle und der tatsächlichen Umlagerung.
 
+> **In Entwicklung · Was bleibt nach der Abholung übrig?** Die Nachtvorschau trennt die fällige Lieferung vom erwarteten Verderb. Verfallen am Abend sieben ungekühlte Tomaten und nimmt der Betrieb sechs ab, bleibt eine für die freie Sammelbox. Sind nur fünf vorhanden und hast du ausschließlich eine vollständige Lieferung vereinbart, holt der Betrieb keine ab. Ware und Geld wechseln erst beim Tagesabschluss den Besitzer.
+
 | Anschaffung | Preis und Nutzen |
 | --- | --- |
 | Komposter am Haus | **19,90 €** für die Verwertung pflanzlicher Reste |

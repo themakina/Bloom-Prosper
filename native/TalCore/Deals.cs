@@ -467,27 +467,30 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         return Yes(message);  // ↳ Die Hofkasse bleibt bis zur letzten tatsächlichen Abholung unverändert.
     }  // ↳ Ende der bestätigten Kündigung.
 
-    // At dusk of the delivery day the buyer collects at the farm: the lowest eligible grade first, the oldest lots first.
-    // Payment books like a fulfilled request; a missing delivery costs the penalty as far as the cash reaches.
-    internal void DealsAtDusk(){  // ↳ Definiert die Aktion DealsAtDusk
-        if(!DealIntact||S.Deal is not {} d||d.Next!=F.Day)return;  // ↳ Beendet den Aufruf, falls S.Deal is not {} d||d.Next!=F.Day
-        var w=F.World;  // ↳ Initialisiert w mit F.World
-        string name=Content.Buyers[d.Buyer].Name,good=Content.Goods[d.K].Name;  // ↳ Legt name, good vom Typ string an
+    (List<int> Ids,DealSpot? Spot,decimal Amount,decimal Due,bool Fits) PickupAtDusk(SupplyDeal d,decimal cash){  // ↳ Die Nachtvorschau und die Abrechnung wählen dieselben Chargen ohne Vorabentnahme.
         List<int> ids=[];  // ↳ Initialisiert ids mit []
         for(int q=d.Grade;q<=2&&ids.Count<d.Units;q++){  // ↳ Weicht bei gebundener Mindestgüte auf freie bessere Ware aus.
             int take=Math.Min(d.Units-ids.Count,FreeForSale(d.K,q));  // ↳ Schützt Aufträge für Küche oder Imbiss auch beim laufenden Tageswechsel.
             if(take>0)ids.AddRange(Allocate(d.K,q,take));  // ↳ Ermittelt die freien Stücke in der bisherigen Reihenfolge der Haltbarkeit.
         }  // ↳ Ende der Auswahl für die vollständige Lieferung.
+        bool full=ids.Count==d.Units;  // ↳ Nur eine vollständige Lieferung kann den Abschlussbonus auslösen.
+        var spot=d.Schedule.Spot?PickupMarket(d):null;  // ↳ Die vorhandene Tagesnotierung vor der Übergabe gilt für alle Stücke einer Abholung.
+        decimal amount=full?(spot?.Unit*d.Units??d.Price):ids.Count>=d.Schedule.Threshold(d.Units,d.AllowPartial)?(spot?.Unit??d.Rate!.Unit)*ids.Count:0;  // ↳ Nur bei Erreichen der Mindestmenge werden die verfügbaren Stücke bezahlt und entnommen.
+        decimal due=amount+(full&&d.Done+1==d.Schedule.Count?d.Bonus:0);  // ↳ Ein Bonus ist nur bei lückenlos erfülltem Vertrag möglich.
+        bool fits=amount>0&&Euro.Valid(cash+due)&&Euro.Valid(F.Record["gain"]+F.Log.Gain+due)&&Game.CanCreditSale(amount,ids.Count,cash);  // ↳ Erlös und Bonus müssen nach dem Kühlstrom zusammen in die Kasse passen.
+        return (ids,spot,amount,due,fits);  // ↳ Die angebotene Stückzahl bleibt auch bei gesperrter Buchung für den Beleg erhalten.
+    }  // ↳ Nur der Tagesabschluss bucht die Auswahl.
+    internal void DealsAtDusk(){  // ↳ Definiert die Aktion DealsAtDusk
+        if(!DealIntact||S.Deal is not {} d||d.Next!=F.Day)return;  // ↳ Beendet den Aufruf, falls S.Deal is not {} d||d.Next!=F.Day
+        var w=F.World;  // ↳ Initialisiert w mit F.World
+        string name=Content.Buyers[d.Buyer].Name,good=Content.Goods[d.K].Name;  // ↳ Legt name, good vom Typ string an
+        var (ids,spot,amount,due,fits)=PickupAtDusk(d,F.Money);  // ↳ Der Kühlstrom ist hier bereits bezahlt.
         var items=ids.GroupBy(id=>id).Select(g=>(lot:S.Lots.First(l=>l.Id==g.Key),n:g.Count())).ToArray();  // ↳ Initialisiert items mit ein Array aus ids.GroupBy(id=>id).Select(g=>(lot:S.Lots…
         var parts=items.GroupBy(x=>x.lot.Q).Select(g=>(g.Key,g.Sum(x=>x.n))).ToArray();  // ↳ Initialisiert parts mit ein Array aus items.GroupBy(x=>x.lot.Q).Select(g=>(g.Key…
         DealPickup pickup;  // ↳ Erst die echte Buchung ergibt den Beleg für diesen Termin.
         bool full=ids.Count==d.Units;  // ↳ Nur die komplette Übergabe erfüllt den Termin.
         DealBefore? before=d.AllowPartial?new(ids.Count,F.Money,F.Log.Sales.GetValueOrDefault(d.K),F.Log.Income.GetValueOrDefault("Lieferungen")):null;  // ↳ Getrennt von anderen Verkäufen und vor dem Erlös festhalten.
         decimal fee=full?0:MissedDealFee(d,F.Money);  // ↳ Die Strafe bleibt auf das vor der Übergabe verfügbare Geld begrenzt.
-        var spot=d.Schedule.Spot?PickupMarket(d):null;  // ↳ Die vorhandene Tagesnotierung vor der Übergabe gilt für alle Stücke einer Abholung.
-        decimal amount=full?(spot?.Unit*d.Units??d.Price):ids.Count>=d.Schedule.Threshold(d.Units,d.AllowPartial)?(spot?.Unit??d.Rate!.Unit)*ids.Count:0;  // ↳ Nur bei Erreichen der Mindestmenge werden die verfügbaren Stücke bezahlt und entnommen.
-        decimal due=amount+(full&&d.Done+1==d.Schedule.Count?d.Bonus:0);  // ↳ Ein Bonus ist nur bei lückenlos erfülltem Vertrag möglich.
-        bool fits=Euro.Valid(F.Money+due)&&Euro.Valid(F.Record["gain"]+F.Log.Gain+due);  // ↳ Auch eine spätere Strafe darf keine zu große Gutschrift verdecken.
         if(amount>0&&(!fits||!Game.BookDelivery(d.K,parts,amount).Ok)){  // ↳ Die Buchungsstelle prüft vor jeder Entnahme Stückzahl und Umsatz.
             d.LimitedDays=(d.LimitedDays??ImmutableList<int>.Empty).Add(F.Day);  // ↳ Ein technisch gesperrter Verkauf ist kein zusätzlicher Fehltermin.
             d.Missed++;  // ↳ Auch eine blockierte Teilabholung verstreicht nur einmal.

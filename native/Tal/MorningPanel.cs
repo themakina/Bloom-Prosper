@@ -67,7 +67,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             T($"{p.Stops.Sum(s=>s.Refills)} × Brunnen   ·   ca. {Math.Ceiling(p.Stops.Sum(s=>s.Minutes))} Min.",Left,484,Span,16,Ink);  // ↳ Nachfüllwege und Dauer der kleineren Runde zeigen.
         }  // ↳ Ohne vollständige Gabe gibt es noch keinen Weg.
         T(p.Block==""?"Nur ganze Gaben werden vorgemerkt.":p.Block,Left,520,Span,16,p.Block==""?Green:Rust);  // ↳ Eine leere oder nicht machbare Route klar erklären.
-        if(p.Goals.All(g=>g.Job.Tool=="water"))Button(Left,550,Span,42,"Bedarf neu planen",()=>{  // ↳ Die Alternative passt die Liter erst nach eigener Auswahl an.
+        if(V.Player.Jobs.Count!=0){  // ↳ Eine erneute Geste darf die laufende Liste nicht überschreiben.
+            T($"Schon vorgemerkt {Litres(p.Planned)}",Left,459,Span,16,Ink);  // ↳ Den für die neue Auswahl fehlenden Anteil beziffern.
+            Button(Left,550,Span,42,"Zum Arbeitsplan",()=>App.Open("jobs"),size:16,advice:"Prüfe die laufenden Aufträge vor einer neuen Auswahl.");  // ↳ Ein Abbruch bleibt eine eigene Entscheidung.
+        }else if(V.CanPlanMorning&&p.Goals.All(g=>g.Job.Tool=="water"))Button(Left,550,Span,42,"Bedarf neu planen",()=>{  // ↳ Während eines angefangenen Schritts ist die direkte Flächenauswahl möglich, die Morgenrunde erst danach.
             waterArea=null;OpenMorning(p.Goals.Select(g=>g.Job.Id),new(CareWater.Bedarf,Weed:false,Keep:p.Keep,IncludeTrials:V.MorningSettings.IncludeTrials));  // ↳ An die vorhandene Morgenrunde ohne weitere Tätigkeiten anschließen.
         },size:16,advice:"Exakten Pflanzenbedarf prüfen und Rücklage im Profil ändern.");  // ↳ Bäume haben keine passende Beetrunde.
         CancelButton(Left,628,110,43,"Zurück",()=>App.SwitchTool("water"),size:16,control:"Fläche verwerfen");  // ↳ Zum unveränderten Werkzeug zurückkehren.

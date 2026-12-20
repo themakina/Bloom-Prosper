@@ -362,8 +362,35 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Hit("Fläche gießen");yield return 0;  // ↳ Nur die bestätigte Teilmenge erteilen.
         Must(V.Player.Jobs.Count(j=>j.Tool=="water"&&j.DoseLitres==0)==5&&V.Player.Jobs.All(j=>j.Tool=="fill"||beds.Take(7).Any(t=>t.Id==j.Id)),"Direkte Teilmenge mit fünf eigenen Zielen");  // ↳ Versorgte und belegte Flächen bleiben frei.
         LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;Drain();yield return 0;  // ↳ Den echten Auftrag nach dem Laden beenden.
+        Must(!V.Busy,"Erste Flächengabe abgeschlossen");  // ↳ Vor der zweiten Bedienfolge keine Arbeit übernehmen.
         Must(V.S.Water.Total==19&&V.S.Water.Can+V.S.Water.Well==53,"Direkte Gießmenge nach Laden");  // ↳ Ein Liter bleibt zusätzlich zur Rücklage.
         GD.Print("OK FLÄCHENGABE 3D · Kanne, freie Auswahl, Abbruch, fünf Ziele, 19 l nach Laden");  // ↳ Die direkte Geste als eigenen Bedienweg ausweisen.
+        LoadWorld(ValleyStore.Decode(direct));yield return 0;  // ↳ Die zweite Folge startet mit demselben Wasser und denselben Personalaufträgen.
+        for(int pass=0;pass<3;pass++){  // ↳ Zuerst starten, erneut markieren und nach dem Abbruch neu entscheiden.
+            SwitchTool("water");yield return 0;Hit("Exakt bis Bedarf");yield return 0;  // ↳ Das unveränderte Werkzeug verwenden.
+            World.Focus(new(4,0,3),23);World.Pitch=.93f;World.Yaw=0;World.Camera(V,0,true);yield return 0;  // ↳ Nach jedem Gang die ganze Fläche sichtbar halten.
+            Plot(0,0,7,5);yield return 0;  // ↳ Auch die erneute Auswahl geht über das Ziehen in der Welt.
+            Must(Panel=="morning"&&Frozen&&V.S.Water.Total==0,"Erneute Geste immer zuerst prüfen");  // ↳ Ein angefangener Schritt ersetzt keine Zustimmung.
+            if(pass==1){  // ↳ Die alte Warteschlange hat Vorrang.
+                Must(!Ui.HasAction("Fläche gießen")&&Ui.Locked("Fläche gießen")&&Ui.HasAction("Zum Arbeitsplan"),"Laufende Gaben schützen");  // ↳ Bei knapper Reserve den unmittelbaren Rückweg zur vorhandenen Liste anbieten.
+                Hit("Zum Arbeitsplan");yield return 0;  // ↳ Die geschützten Aufträge zuerst anzeigen.
+                if(!Ui.HasAction("Abbrechen")){Hit("Arbeitsplan");yield return 0;}  // ↳ Aus der ausführlichen Liste zur Abbruchmöglichkeit wechseln.
+                Hit("Abbrechen");yield return 0;  // ↳ Den normalen Abbruch während der Bewegung verwenden.
+                LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Auf dem noch offenen Schritt erneut beginnen.
+                Must(!V.Busy&&V.Player.Next!=null&&V.S.Water.Total==0,"Abgebrochener Hinweg nach Laden");  // ↳ Die fremden Beete bleiben beim Personal.
+            }else{  // ↳ Vor der ersten und vor der erneuten Zustimmung ist noch nichts gebucht.
+                Must(!V.Busy&&Ui.HasAction("Fläche gießen"),"Teilrunde zur Freigabe");  // ↳ Die erneute Vorschau darf nicht alle Gaben stillschweigend starten.
+                Hit("Fläche gießen");yield return 0;  // ↳ Dieselben fünf offenen Ziele ausdrücklich bestätigen.
+                Must(V.Player.Jobs.Count(j=>j.Tool=="water")==5,"Fünf Gaben bestätigt");  // ↳ Kein zusätzliches Ziel durch das zweite Ziehen.
+                if(pass==0){  // ↳ Vor der zweiten Geste einen echten Schritt beginnen.
+                    for(int i=0;i<32&&V.Player.Next==null;i++)V.Advance(.05);  // ↳ Ein automatisch eingeschobener Brunnenweg ist ebenfalls ein Hinweg.
+                    Must(V.Player.Next!=null,"Hinweg zur Gießfläche");  // ↳ Der Abbruch soll einen Restschritt übrig lassen.
+                }  // ↳ Den letzten Auftrag erst nach der Prüfung ganz abarbeiten.
+            }  // ↳ Ende der einzelnen Entscheidung.
+        }  // ↳ Die letzte Bestätigung ausführen.
+        Drain();yield return 0;  // ↳ Nur der letzte Auftrag darf die fünf Gaben verbuchen.
+        Must(V.S.Water.Total==19&&V.S.Water.Can+V.S.Water.Well==53,"Keine zusätzliche Entnahme nach der Neuwahl");  // ↳ Die Rücklage wird auch nach dem sichtbaren Abbruch eingehalten.
+        GD.Print("OK GIESSFORTSETZUNG 3D · zweite Geste, Arbeitsplan, Abbruch, Laden und Bestätigung · 19 l für fünf Ziele");  // ↳ Die vollständige Folge im normalen Morgenlauf nachweisen.
         LoadWorld(ValleyStore.Decode(direct));yield return 0;  // ↳ Die nachfolgende Zonenprobe erhält wieder den unberührten Hof.
         beds=V.F.Tiles.OrderBy(t=>t.Id).ToArray();  // ↳ Die Referenzen nach dem Laden neu auflösen.
         World.Focus(new(4,0,3),23);World.Pitch=.93f;World.Yaw=0;World.Camera(V,0,true);yield return 0;  // ↳ Hält die Fläche neben der Seitenleiste im Blick.

@@ -58,8 +58,8 @@ public sealed class GardenRun  // ↳ Definiert die Klasse GardenRun
         var run=new GardenRun(v);  // ↳ Initialisiert run mit ein neues Objekt vom Typ GardenRun
         return run.Stops.Count==run.plan.Count?run:null;  // ↳ Liefert je nach run.Stops.Count==run.plan… entweder run oder null
     }  // ↳ Ende von Begin
-    internal static IReadOnlyList<GardenStop>? Preview(Valley v,List<TaskOrder> draft){  // ↳ Definiert Preview mit Rückgabetyp IReadOnlyList<GardenStop>?
-        if(v.Player.Jobs.Count!=0||v.Player.Next!=null)return null;  // ↳ Liefert null, falls v.Player.Jobs.Count!=0||v.Player.Next!…
+    internal static IReadOnlyList<GardenStop>? Preview(Valley v,List<TaskOrder> draft,bool finishStep=false){  // ↳ Nur der direkte Gießweg berücksichtigt einen beim Abbruch angefangenen Schritt.
+        if(v.Player.Jobs.Count!=0||v.Player.Next!=null&&!finishStep)return null;  // ↳ Keine belegte Liste ersetzen. Project plant den verbleibenden Weg bis zur nächsten Zelle ein.
         return new GardenRun(v,draft).Stops is {} stops&&stops.Count==draft.Count?stops:null;  // ↳ Liefert je nach new GardenRun(v,draft)… entweder stops oder null
     }  // ↳ Ende von Preview
     GardenRun(Valley v,List<TaskOrder>? draft=null){  // ↳ Initialisiert eine Instanz von GardenRun

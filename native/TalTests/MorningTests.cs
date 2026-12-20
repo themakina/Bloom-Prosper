@@ -43,6 +43,28 @@ static class MorningTests  // ↳ Definiert die Klasse MorningTests
         Check(v.F.Money==cash&&v.S.Water.Total==4&&v.S.Water.Well+v.S.Water.Can==68&&v.F.Tiles.Select(t=>t.Soil.Moisture).SequenceEqual(new[]{3,45,45}),"Boden und Rücklage nach Laden");  // ↳ Genau vier Liter und zwei versorgte Beete.
         Console.WriteLine("OK FLÄCHENGABE · Bedarf, Liter, Prozentziel, Rücklage, Hofwechsel, Doppelstart und Laden");  // ↳ Die Teilmenge ohne Zone getrennt nachweisen.
     }  // ↳ Ende der direkten Flächenprobe.
+    static void ResumeWater(){  // ↳ Eine erneut gezogene Fläche darf die bestätigte Teilmenge nicht erweitern.
+        var v=Sow();Cell a=new(0,0),b=new(5,1);  // ↳ Drei über dasselbe Rechteck erreichbare Beete.
+        Accept(v.Order("walk",v.Home.Door));Drain(v);  // ↳ Der erste Auftrag muss tatsächlich einen Hinweg haben.
+        var beds=v.F.Tiles;beds[0].Soil.Moisture=3;beds[1].Soil.Moisture=16;beds[2].Soil.Moisture=34;  // ↳ Bedarf 4,2 sowie 2,9 und 1,1 Liter.
+        Accept(v.SaveMorningSettings(new(Keep:68)));var cash=v.F.Money;  // ↳ Von 72 Litern bleiben genau vier Liter frei.
+        var initial=v.PlanWaterArea(a,b,100,0)!;Accept(v.StartWaterArea(initial));  // ↳ Nur die zwei kleineren Ziele freigeben.
+        for(int i=0;i<32&&v.Player.Next==null;i++)v.Advance(.05);  // ↳ Ein gegebenenfalls vorangestellter Füllauftrag beginnt erst im nächsten Schritt.
+        var step=v.Player.Next;double alpha=v.Player.Alpha;  // ↳ Mitten im ersten Schritt die Steuerung wieder übernehmen.
+        Check(step!=null&&alpha is >0 and <1&&v.S.Water.Total==0,"Teilrunde auf dem Hinweg");  // ↳ Noch keine Gabe verbraucht.
+        var before=ValleyStore.Encode(v);var repeat=v.PlanWaterArea(b,a,100,0);  // ↳ Dieselbe Fläche vor Ende erneut markieren.
+        Check(repeat is {Planned:4,Available:0,Goals.Count:1}&&repeat.Block!=""&&!v.StartWaterArea(repeat).Ok&&before.SequenceEqual(ValleyStore.Encode(v)),"Keine weitere Gabe neben der laufenden Teilrunde");  // ↳ Die aktiven Ziele nicht doppelt als neuen Bedarf rechnen.
+        var other=v.PlanWaterArea(a,b,100,1);  // ↳ Ein Liter am übrigen Beet würde allein passen, mit der laufenden Runde aber nicht.
+        Check(other is {Planned:4,Available:0}&&other.Block!=""&&other.Goals.Single().Litres==1,"Laufende Gaben binden die vier freien Liter");  // ↳ Auch ein Mengenwechsel darf die Rücklage nicht aufbrauchen.
+        v.Cancel();v=CheckedReload(v,Check);  // ↳ Die Aufträge werden verworfen, der halbe Schritt bleibt erhalten.
+        Check(v.Player.Jobs.Count==0&&v.Player.Next==step&&v.Player.Alpha==alpha&&v.S.Water.Total==0,"Leere Liste nach Abbruch und Laden");  // ↳ Weder Zeit noch Wasser vorwegnehmen.
+        var next=v.PlanWaterArea(a,b,100,0)!;  // ↳ Noch vor dem nächsten Spielschritt erneut ziehen.
+        Check(next is {Block:"",Planned:0,Available:4,Stops.Count:2}&&next.Stops[0].Steps.First()==step&&next.Stops.Sum(s=>s.Applied)==4,"Restschritt und Gaben vor der Bestätigung");  // ↳ Die offene Kante führt zum ersten Halt oder zum Brunnen.
+        double metres=v.Player.Metres;Accept(v.StartWaterArea(next));v=Reload(v);Drain(v);  // ↳ Nach erneuter Freigabe auch die gespeicherte Ausführung prüfen.
+        Check(Math.Abs(v.Player.Metres-metres-next.Stops.Sum(s=>s.Metres))<.00001&&v.F.Money==cash,"Restweg einmal gelaufen");  // ↳ Ein zurückgesetzter oder doppelt gezählter Schritt fiele hier auf.
+        Check(v.S.Water.Total==4&&v.S.Water.Can+v.S.Water.Well==68&&v.F.Tiles.Select(t=>t.Soil.Moisture).SequenceEqual(new[]{3,45,45}),"Rücklage trotz Abbruch und Neuwahl");  // ↳ Das größte Ziel bleibt wie bestätigt offen.
+        Console.WriteLine("OK GIESSFORTSETZUNG · erneutes Ziehen gesperrt · abgebrochener Schritt nach Laden einmal gelaufen · 4 l verbraucht, 68 l Rücklage");  // ↳ Nur nach vollständiger Ausführung bestätigen.
+    }  // ↳ Ende der erneuten Gießauswahl.
     static void ExactWater(){  // ↳ Definiert die Aktion ExactWater
         var v=Sow();  // ↳ Initialisiert v mit Sow()
         var beds=v.F.Tiles;  // ↳ Initialisiert beds mit v.F.Tiles
@@ -265,6 +287,7 @@ static class MorningTests  // ↳ Definiert die Klasse MorningTests
     public static void Run(){  // ↳ Definiert die Aktion Run
         SharedBeds();  // ↳ Prüft die Belegung vor, während und nach der Pflegeplanung.
         DrawnWater();  // ↳ Das Gießwerkzeug unabhängig von gespeicherten Zonen prüfen.
+        ResumeWater();  // ↳ Auswahl bei laufendem Auftrag und nach Abbruch mit einem Restschritt prüfen.
         ExactWater();StaleRound();Preferences();Market();  // ↳ Ruft ExactWater auf
     }  // ↳ Ende von Run
 }  // ↳ Ende von MorningTests

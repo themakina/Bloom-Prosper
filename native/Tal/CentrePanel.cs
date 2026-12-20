@@ -40,6 +40,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         View.Track(V.Player);View.Distance=10;View.Pitch=1.03f;View.Yaw=-V.Hall.Turn*Mathf.Pi*.5f;  // ↳ Ruft View.Track mit V.Player auf
     }  // ↳ Ende von WalkShop
     void SelectHall(int tab){  // ↳ Definiert die Aktion SelectHall
+        dockSeed=null;  // ↳ Wer die Hallenseite selbst wechselt, verlässt die Vorauswahl des Saatplans.
         courierOrder=null;editLimit=null;hallTab=tab;cartPage=0;markStop=null;  // ↳ Setzt editLimit auf null
         if(tab==4){ShowTour();return;}  // ↳ Führt den Zweig aus, wenn tab==4
         var point=tab switch{0=>V.Hall.Service,1=>V.Hall.Bay(rackKey).Access,2=>V.Hall.Checkout,_=>V.Hall.Dock};  // ↳ Initialisiert point mit den passenden Fall für tab
@@ -281,7 +282,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             if(pickup!=null){  // ↳ Gemischte Bestellungen dürfen keine bereits entladenen Stücke als offen zeigen.
                 var (ready,moving,done)=DockAmounts(pickup,l);  // ↳ Bei jedem Bild nach der aktuellen Ladung aufteilen.
                 string article=$"{l.Units} × {Valley.RangeGoods[l.Key].Name}";  // ↳ Die ursprüngliche Kaufmenge bleibt sichtbar.
-                ChoiceButton(Left,y,width-148,33,article,()=>ShowBay(l.Key),size:15,control:"Wagenposten "+l.Key,  // ↳ Der direkte Weg zum Regal bleibt erhalten.
+                bool marked=done<l.Units&&dockSeed is {} pick&&pick.Order==pickup&&pick.Key==l.Key&&ReferenceEquals(pick.Plan,V.Diary.Sowing);  // ↳ Nur die offene Position des aktuellen Saatwunsches hervorheben.
+                ChoiceButton(Left,y,width-148,33,article,()=>ShowBay(l.Key),selected:marked,size:15,control:"Wagenposten "+l.Key,  // ↳ Der direkte Weg zum Regal bleibt erhalten.
                     advice:$"{article} · {Euro.Show(l.Price)} bezahlt. {ready} bereit, {moving} unterwegs, {done} entladen. Zum Regal.");  // ↳ Ganzer Artikelname und Positionspreis bleiben abrufbar.
                 T(ready.ToString(),col,y+17,48,16,Ink,true);  // ↳ Wartende Stücke dieser Ware.
                 T(moving.ToString(),col+48,y+17,48,16,Ink,true);  // ↳ Nur die aktuelle Ladung dieser Ware.
@@ -406,7 +408,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             blocked:multiple?null:"Kein weiterer Weg zur Auswahl.",on:singleJourney,size:16);  // ↳ Den Schalter nur für eine echte Folgefahrt freigeben.
         if(giving)CancelButton(Left+177,543,170,37,"Rückgabe beenden",()=>App.Act(V.EndTransfer()),size:16,control:"Rückgabe beenden",  // ↳ Ruft CancelButton auf, falls giving
             advice:"Die restlichen Wege entfallen. Was noch im Hauslager liegt, bleibt dort und kann später wieder zurückgehen.");  // ↳ Übergibt "Die restlichen Wege entfallen. Was noch…
-        else Button(Left+177,543,170,37,"Transport planen",()=>OpenStore(),size:16);  // ↳ Führt den Alternativzweig aus
+        else Button(Left+177,543,170,37,"Transport planen",()=>OpenPickupPlan(o),size:16,  // ↳ Übernimmt den gemerkten Saatposten bei diesem Hallenkauf.
+            advice:dockSeed?.Order==o?"Öffnet den bezahlten Einkauf. Über die Saat gelangst du zur Aussaat und zum Bedarf.":null);  // ↳ Die Warenübergabe braucht eine eigene Bestätigung.
         if(n>0)Button(Left+172,590,175,42,"Mira · 3,50 €  ›",()=>{  // ↳ Zuerst das Lieferfenster mit der möglichen Handladung anzeigen.
             courierOrder=o;courierDelivered=delivered;courierSlot=new(F.Day,0,n);courierStamp=null;  // ↳ Nur eine ausdrückliche Bestätigung reserviert die Fahrt.
         },size:15,control:"Einzellieferung",advice:"Menge und Lieferfenster wählen. Jede bestätigte Fahrt kostet 3,50 €.");  // ↳ Bei Geldmangel erklärt die nächste Ansicht die gesperrte Buchung.

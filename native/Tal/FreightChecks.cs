@@ -3,6 +3,7 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
 public partial class Hud  // ↳ Verwendet dieselbe Trefferfläche wie beim Spielen.
 {  // ↳ Der Prüfpunkt liegt in der aktiven Schaltfläche.
+    internal NightReview? ShownNight=>reviewTab==2?nightReview:null;  // ↳ Liest genau die angezeigte Nachtvorschau ohne zweiten Rechenweg.
     internal bool RegionalQuotes(Trade? market,Trade? regional)=>market!=null&&regional!=null&&marketQuote==market&&localQuote==regional&&  // ↳ Vergleicht beide sichtbaren Angebote einschließlich Käufer und Weg.
         standBids.Count==0&&personal.Count==0&&StandAccount==null&&StandLoss==0;  // ↳ Weder alte Gebote noch eine frühere Verlustwarnung bleiben zurück.
     internal Vector2 StandAccountPoint=>hits.Single(h=>h.label=="Kosten und Absatz").rect.GetCenter();  // ↳ Unabhängig von Fensterrand und Skalierung.
@@ -648,6 +649,25 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(V.Stock==0&&V.Pantry(buyer)==3&&V.F.Money==cash+4.22m&&V.S.People[buyer].Wallet==.01m,"Zweite Übergabe mit einem Cent Rest");  // ↳ Vergleicht Preiszeilen, Lager und beide Kassen.
         GD.Print("OK RESTETAT 3D · 4,23 € Etat, 3,50 € bezahlt, zweimal 37 Cent abgelehnt, zweimal 36 Cent nach Laden gebucht, 1 Cent übrig");  // ↳ Protokolliert nur den bestätigten Ausgang.
     }  // ↳ Ende der Etatprobe.
+    IEnumerable<int> PickupNightChecks(){  // ↳ Vergleicht den Weg über den Tagesabschluss mit der tatsächlichen Vertragsabholung.
+        phase="Abholung vor Verderb";var farm=Valley.Create(263);farm.F.Money=500;  // ↳ Genug Geld für einen Komposter am Haus.
+        Must(farm.InstallBin().Ok,"Sammelbox am Haus");  // ↳ Der verbleibende Rest hat damit einen echten Verwendungsort.
+        const string key="tomato";int until=Valley.ShelfLife(key),id=farm.F.Next;  // ↳ Tag eins ist der erste haltbare Tag der Charge.
+        farm.F.House[key][1]+=7;  // ↳ Sieben Tomaten derselben Güte am Haus.
+        foreach(int n in new[]{2,2,1,2})farm.S.Lots.Add(new(farm.F.Next++,key,1,n,1,until));  // ↳ Die letzte Ernte wird nur zum Teil abgeholt.
+        int lead=until-1;var cycle=new DealCycle(1,7){Start=lead==Valley.DealLead?null:lead};  // ↳ Abholung genau am letzten haltbaren Abend.
+        var terms=farm.DealQuote(key,cycle,quantity:6);Must(farm.SignDeal(terms).Ok,"Sechs Stück fest zugesagt");  // ↳ Das siebte Stück bleibt auf dem Hof.
+        while(farm.F.Day<until)Must(farm.Finish().Ok,"Abend vor der Abholung");  // ↳ Haltbarkeit, Kalender und Kredit bleiben regulär.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(farm)));yield return 0;  // ↳ Nimmt den Vertrag am Abholtag wieder auf.
+        int previous=Desk.Text;Desk.Text=120;var before=ValleyStore.Encode(V);  // ↳ Die zweite Zeile je Charge bleibt auch in großer Schrift zugänglich.
+        Open("day");yield return 0;Hit("Nachtvorschau");yield return 0;yield return 0;  // ↳ Der übliche Weg vor dem Schlafengehen.
+        Must(Ui.ShownNight is {Pickup:6,Saved:0,Loss:1,Recovered:1,Items:[{Units:2,Pickup:1,Loss:1},..]}&&Ui.HasAction("Frist "+id),"Sechs für das Dorf und ein Rest für die Box");  // ↳ Gesamt- und Chargenansicht stimmen überein.
+        Ui.AuditPremium();Hit("Zum Ausruhen");yield return 0;Open("");Desk.Text=previous;  // ↳ Die Vorschau lässt sich ohne Übergabe verlassen.
+        Must(before.SequenceEqual(ValleyStore.Encode(V)),"Nachtvorschau vor der Abholung ohne Buchung");  // ↳ Keine vorgezogene Zahlung, Entnahme oder Reservierung.
+        decimal cash=V.F.Money;Must(V.Finish().Ok,"Abrechnung der Nacht");  // ↳ Erst der Abschluss übergibt die sechs Tomaten.
+        Must(V.F.Money==cash+terms.Price+terms.Bonus&&V.Stock==0&&V.S.Spoiled==1&&V.Bin!.Waiting==1,"Einmalige Auszahlung und ein Rest");  // ↳ Die verfügbare Charge ist vollständig aufgeteilt.
+        GD.Print("OK ABHOLNACHT 3D · sieben Tomaten nach Laden, sechs abgeholt, eine in der Sammelbox, Auszahlung erst zum Abschluss");  // ↳ Belegt die Anzeige am echten Bedienweg.
+    }  // ↳ Ende der Fristenprüfung.
     IEnumerable<int> FreightChecks(){  // ↳ Definiert FreightChecks mit Rückgabetyp IEnumerable<int>
         if(!Testing)throw new InvalidOperationException("Nur im Testhof.");  // ↳ Lehnt die Eingabe mit InvalidOperationException ab, falls !Testing
         phase="Lieferungen";  // ↳ Setzt phase auf "Lieferungen"
@@ -663,6 +683,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         foreach(int frame in SlipPriceChecks())yield return frame;  // ↳ Prüft die geplante Preisrechnung vor dem bisherigen Ablauf.
         foreach(int frame in ColdTabChecks())yield return frame;  // ↳ Die Reiter getrennt von den anschließenden Käufen und Stromabrechnungen prüfen.
         foreach(int frame in SolarPumpChecks())yield return frame;  // ↳ Prüft beide Programme der Station vor der unabhängigen Kühlprobe.
+        foreach(int frame in PickupNightChecks())yield return frame;  // ↳ Prüft den Vertragsanteil der Nachtansicht vor dem Lagervergleich.
         foreach(int frame in SolarReserveChecks())yield return frame;  // ↳ Prüft den Speicher unabhängig von der anschließenden Kühltour.
         LoadWorld(Valley.Create(263));yield return 0;  // ↳ Ruft LoadWorld mit Valley.Create(263) auf
         var start=ValleyStore.Encode(V);  // ↳ Initialisiert start mit ValleyStore.Encode(V)
