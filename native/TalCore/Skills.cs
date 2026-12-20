@@ -32,6 +32,7 @@ public sealed class SkillBook  // ↳ Gespeicherte Erfahrung und erreichte Stufe
     // Nur echte Arbeit zählt. Gehen, Wasser holen, Pausen, Essen, Bauen und Käufe bringen keine Erfahrung.
     public static SkillField? FieldOf(string tool)=>tool switch{  // ↳ Ordnet einen abgeschlossenen Handgriff genau einem Fach zu.
         "hoe" or "sow" or "water" or "weed" or "feed" or "harvest" or "pick" or "plant" or "roots" or "uproot" or "mow" or "prune" or "nurse"  // ↳ Beetarbeit und Obstbäume.
+            or "gather_fallen" or "sort_fallen"  // ↳ Fallobst unter dem Baum auflesen und am Haus sichten gehört zur Obsternte (BP-034.13).
             or "save_seed" or "cross" or "blend" or "sift" or "tie"=>Fields[0],  // ↳ Saatgut, Kreuzung, Kompost und Strauß binden zählen zum Gärtnern.
         "hen_feed" or "hen_water" or "hen_care" or "hen_collect" or "hen_breed"  // ↳ Hühner versorgen, pflegen, Eier sammeln und brüten lassen.
             or "fish_filter" or "fish_catch" or "fish_stock" or "fish_clean" or "fish_feed" or "fish_probe" or "fish_skim"=>Fields[1],  // ↳ Teich anlegen, angeln, besetzen, pflegen, zufüttern, Wasser messen und Laub abschöpfen.

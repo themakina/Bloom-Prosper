@@ -45,7 +45,7 @@ static class SkillTests  // ↳ Definiert die Klasse SkillTests
             Check(SkillBook.LevelOf(need[level])==level&&SkillBook.LevelOf(need[level]-1)==level-1,"Schwelle "+level);  // ↳ Eine Einheit darunter gilt die Stufe davor.
         Check(SkillBook.LevelOf(0)==0&&SkillBook.LevelOf(SkillBook.Ceiling)==need.Length-1,"Ränder");  // ↳ Anfang und Obergrenze.
         // Jeder zählende Handgriff hat eine Bezeichnung im Spiel. Wege, Wasser holen, Pausen, Bauen und Käufe zählen nicht.
-        string[] counted=["hoe","sow","water","weed","feed","harvest","pick","plant","roots","uproot","mow","prune","nurse","save_seed","cross","blend","sift","tie",  // ↳ Gärtnern.
+        string[] counted=["hoe","sow","water","weed","feed","harvest","pick","plant","roots","uproot","mow","prune","nurse","gather_fallen","sort_fallen","save_seed","cross","blend","sift","tie",  // ↳ Gärtnern, auch Fallobst auflesen und sichten.
             "hen_feed","hen_water","hen_care","hen_collect","hen_breed","fish_filter","fish_catch","fish_stock","fish_clean","fish_feed","fish_probe","fish_skim",  // ↳ Tierhaltung, auch Wasser messen und Laub abschöpfen aus der Teichpflege.
             "cook","jar","sell","handout","load","deliver","return","unload","packrun","vase_set","vase_collect"];  // ↳ Küche und Handel.
         var unnamed=counted.Where(t=>SkillBook.FieldOf(t)==null||Valley.Label(t)=="Bummeln").ToArray();  // ↳ Zählende Handgriffe ohne Fach oder ohne Bezeichnung.
