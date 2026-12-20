@@ -770,6 +770,11 @@ LOG.update(Wetterstationkern="Wetterstation-Linux", Wetterstationspiel="Wetterst
 PROBE_TYPES.update(Wetterstationkern="Kern", Wetterstationspiel="Spiel")  # ↳ Trennt Ansage, Messung und Buchung von der Bedienprobe.
 EVIDENCE.update(Wetterstationkern="Talprognose, Kauf, Messung, Umstellen, Laden und Gegenproben im Linux-Kern", Wetterstationspiel="Hofübersicht, Fenster, Kauf, Standortwahl, Talbote und Hofsuche im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang beider Prüfarten.
 
+# BP-048.03 und BP-048.05: Wurmkiste und Sieb über der Schubkarre. Kern und Kompostecke stammen aus demselben vollständigen Linux-Lauf.
+LOG.update(Kompostkern="Kompostecke-Linux", Kompostspiel="Kompostecke-Linux")  # ↳ Beide Belege gehören zum Lauf der Kompostecke.
+PROBE_TYPES.update(Kompostkern="Kern", Kompostspiel="Spiel")  # ↳ Trennt Siebrechnung, Wurmnächte und Buchung von der Bedienprobe.
+EVIDENCE.update(Kompostkern="Registerbeispiel, volle Karre, Überfütterung, Futterpause, Laden und Gegenproben im Linux-Kern", Kompostspiel="Kompostecke, Käufe, Siebgang, Kontrolle, Karton, Humusernte, Hausmodell und Hofsuche im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang beider Prüfarten.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

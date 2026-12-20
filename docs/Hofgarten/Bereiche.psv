@@ -17,7 +17,7 @@
 021 030|Client|native/Tal|Conservatory
 061|Client|native/Tal|Barrow
 014 017 021 018|Client|native/Tal|Bearings
-041|Client|native/Tal|BinModel CompostWindow
+041 048|Client|native/Tal|BinModel CompostWindow
 050 051|Client|native/Tal|BirdView Roost FlockWindow
 100 018 021|Client|native/Tal|CameraRig
 065 062 018|Client|native/Tal|CentreArchitecture CentreView MarketMotion Merchandise Pavilion Storefront
@@ -166,7 +166,7 @@
 036 035|Katalog|native/TalCore|PlantAtlas Flora/*.psv Flora/*.json
 030|Kern|native/TalCore|PlotContour Shapes
 030 046|Kern|native/TalCore|FieldBrush
-041|Kern|native/TalCore|Recycling
+041 048|Kern|native/TalCore|Recycling
 067 088 066|Kern|native/TalCore|Requests
 004 056|Kern|native/TalCore|Rest
 031 065 066 106 136 091|Kern|native/TalCore|SeedDemand
@@ -261,6 +261,9 @@
 103 005 087|Kerntest|native/TalTests|StationTests
 103 087 105|Client|native/Tal|SkyPanel
 103 087 105|Clienttest|native/Tal|SkyChecks
+048 041 063|Kern|native/TalCore|WormBin
+048 041 061 068|Kerntest|native/TalTests|CompostKitTests
+048 041 061|Clienttest|native/Tal|CompostKitChecks
 091 103 042 066|Clienttest|native/Tal|FrostChecks
 064|Client|native/Tal|LoadComparison
 065 021|Client|native/Tal|MaterialWindow

@@ -328,6 +328,9 @@ hitze31|TalCore/HeatSpell.cs|TalTests/HeatTests.cs|Kettenkern|OK HITZE ·|Run
 starkregen31|TalCore/DownpourSpell.cs|TalTests/DownpourTests.cs|Kettenkern|OK STARKREGEN ·|Run
 wetterstation31|TalCore/WeatherStation.cs|TalTests/StationTests.cs|Wetterstationkern|OK WETTERSTATION ·|Run
 wetterstationspiel31|Tal/SkyPanel.cs|Tal/SkyChecks.cs|Wetterstationspiel|OK WETTERSTATION FENSTER ·|SkyChecks
+kompostsieb31|TalCore/Recycling.cs|TalTests/CompostKitTests.cs|Kompostkern|OK KOMPOSTSIEB ·|Sieve
+wurmkiste31|TalCore/WormBin.cs|TalTests/CompostKitTests.cs|Kompostkern|OK WURMKISTE ·|Worms
+kompostecke31|Tal/CompostWindow.cs|Tal/CompostKitChecks.cs|Kompostspiel|OK KOMPOSTECKE SPIEL ·|CompostKitChecks
 frostbluete31|TalCore/Orchard.cs|TalTests/FrostTests.cs|Kettenkern|OK SPÄTFROST BLÜTEN ·|Blossoms
 frostmarkt31|TalCore/FrostSpell.cs|TalTests/FrostTests.cs|Kettenkern|OK SPÄTFROST MARKT ·|Market
 frostjahre31|TalCore/FrostSpell.cs|TalTests/ChainTests.cs|Kettenkern|OK SPÄTFROST JAHRE ·|Years

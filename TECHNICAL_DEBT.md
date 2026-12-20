@@ -8,6 +8,8 @@
 
 - BP-103.17 und BP-103.13 · Die [Wetterstation](docs/Weitental2/SPIELTIPPS.md#wie-warm-wird-es-morgen) misst nur die Tagestemperatur am Abend, mit derselben Rechnung wie die Hitzekette. Die Talprognose kennt die Lage des Standorts nicht, ihr Vorhersagefehler ist je Tag fest und höchstens anderthalb Grad groß. Frostnacht, Regenmenge und Wind am Standort, ein Objekt in der Welt, mehrere Stationen und Hinweise in Wegweiser und Möglichkeiten fehlen. Die Rückschau hält höchstens 56 Abende. Eine Woche mit Station unter Windows ist persönlich nicht gespielt.
 
+- BP-048.03 und BP-048.05 · Die [Wurmkiste und das Sieb über der Schubkarre](docs/Weitental2/SPIELTIPPS.md#wie-nutze-ich-sieb-und-wurmkiste-am-komposter) rechnen in Gramm. Die Würmer vermehren sich nicht und sterben nicht, Karton kostet nichts, Sickerwasser und Temperatur in der Kiste fehlen. Kompost in der Karre sperrt die Schubkarre nicht für Ernte und Personal, denn deren Belegung liegt in `CrewWork.WheelFree`; die Zuladung von 65 kg zählt nur beim Sieben. Angestellte sieben nicht über der Karre und füttern die Würmer nicht. Herbstlaub für die Rotte (BP-048.04) ist offen. Eine Woche mit Sieb, Karre und Wurmkiste unter Windows ist persönlich nicht gespielt.
+
 - BP-015.01 · [Gegenprobe an 360 Kreisbögen](docs/Weitental2/GESTALTUNG.md#welche-formen-blieben-bei-den-gegenproben-erhalten). An einer Feldkante weicht eine Koordinate um weniger als einen Mikrometer ab. Belegung und Centbeträge blieben im Vergleich gleich. Vor einer Korrektur Teilrückbau und ältere Spielstände prüfen.
 
 - BP-103.05 · Der Flug über Blüten berücksichtigt gedrehte Grundrisse und Zaunfelder. Einzelne verzierte Vorsprünge, überhängende Dächer und der Flug vom Nest sind nicht räumlich simuliert. Persönliche Sichtprüfung offen.
