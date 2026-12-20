@@ -2,10 +2,10 @@
 
 ## Wurmkiste und Sieb über der Schubkarre
 
-[Spielcode b959c4a72fb8](https://github.com/themakina/Bloom-Prosper/commit/b959c4a72fb8bcfa533dcff312e83116b0f0e04423d37f1bff5b34f74a7d24aa) · [Prüfstand 5cb18c3f9382](https://github.com/themakina/Bloom-Prosper/commit/5cb18c3f9382a0d6f8a039e1404c92f6af103b2cc04dec25c0202cfc37abc63a) · [Vollständiger Prüflauf unter Linux](Tests31/Wurmkiste-Linux.txt)
+[Spielcode 2d0e82bc1e5e](https://github.com/themakina/Bloom-Prosper/commit/2d0e82bc1e5e7be4a2f33a1adbe66a2492597f19f2871e825dd37044dc92f6df) · [Prüfstand 54b33548d1c3](https://github.com/themakina/Bloom-Prosper/commit/54b33548d1c36a599c122d61647e90c9f1ff81e34d08411e2eae230374c3167a) · [Vollständiger Prüflauf unter Linux](Tests31/Kompostsieb-Linux.txt)
 
 ```bash
-bash native/Tools/einzelnachweis.sh . Wurmkiste-Linux.txt 'Sieb über der Schubkarre und Wurmkiste am Komposter unter Linux. Windows und persönliche Abnahme offen.'
+bash native/Tools/einzelnachweis.sh . Kompostsieb-Linux.txt 'Sieb über der Schubkarre und Wurmkiste am Komposter unter Linux. Windows und persönliche Abnahme offen.'
 ```
 
 **Sieb über der Schubkarre.** Im [Kern](../../native/TalTests/CompostKitTests.cs) zuerst das Registerbeispiel rechnen: Bei 3 kg freier Zuladung, 4 kg Feinanteil und 1 kg Holz liegen danach 3 kg in der Karre, 1 kg Siebrest und 1 kg Holz außerhalb, zusammen genau 2 kg. Ein Hof ohne Sieb siebt wie bisher eine Portion, sein Spielstand enthält keines der neuen Felder. Ohne Schubkarre bleibt der Siebgang gesperrt. Danach so lange reife Ansätze über der Karre sieben, bis sie mit 65 kg voll ist. Jeder Siebgang muss Karre, Siebrest und Holz genau nach der Rechnung ändern, nach 18 Gängen liegen 4 kg nachweisbar außerhalb. Eine volle Karre sperrt den nächsten Siebgang und den Rückbau des Komposters. Das Holz geht in die nächste Mischung, deren erste Nacht einen Reifepunkt mehr bringt. „Karre leeren“ bucht ganze Gaben, ein kleinerer Rest bleibt in der Karre. Fünf veränderte Spielstände lehnt das Laden ab: weniger Kompost in der Karre, Holz ohne Siebgang, ein zu großer Siebrest, Mengen ohne Sieb und eine zusätzliche Gabe.
