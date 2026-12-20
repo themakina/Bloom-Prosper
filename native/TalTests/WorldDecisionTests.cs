@@ -39,6 +39,7 @@ internal static class WorldDecisionTests  // ↳ Definiert die Klasse WorldDecis
         await Economy();  // ↳ Setzt Run fort
         await World();  // ↳ Setzt Run fort
         Logistics();  // ↳ Ruft Logistics auf
+        await TourGuard();  // ↳ Neue Bereitschaft und bereits bestätigte Fahrt getrennt prüfen.
         Atmosphere();  // ↳ Ruft Atmosphere auf
         await Social();  // ↳ Setzt Run fort
         Botany();  // ↳ Ruft Botany auf
@@ -222,6 +223,32 @@ internal static class WorldDecisionTests  // ↳ Definiert die Klasse WorldDecis
         Stock(v,"apple",3);Stock(v,"radish",3);  // ↳ Ruft Stock auf
         return v;  // ↳ Liefert v
     }  // ↳ Ende von Yard
+    static async Task TourGuard(){  // ↳ Alle Tourgrenzen vor Versand, Auswahl und tatsächlicher Beauftragung prüfen.
+        var v=Yard();var echo=new ReasoningTests.Echo();var service=new MindService(echo);  // ↳ Verschiedene Waren verhindern eine anonyme Gesamtabnahme.
+        void Limits(TourLimits? limits)=>Require(v.ConfigureMind("logistics",new(Assistance.Decision){Tour=limits}).Ok,"Tourgrenze speichern");  // ↳ Dieselbe Freigabe wie im Fenster.
+        BloomTicket Plan()=>v.Brain.Prepare(new(DispatchPlanner.Key,0))!;  // ↳ Immer den aktuellen Hof prüfen.
+        var old=Plan();var all=v.CompareSales(new(0,Valley.Village,1)).Options;  // ↳ Direkter Handel als unabhängige Vergleichsgrundlage.
+        var best=all.OrderByDescending(o=>o.Value).First();int buyer=best.Buyers.First(n=>n is >=2 and <=5);  // ↳ Ein tatsächlich erreichbarer Empfänger.
+        var exact=new TourLimits(1,best.Required,best.Value,15).WithBuyer(buyer,true);  // ↳ Genau eine zulässige Route am Grenzwert.
+        Require(!v.ConfigureMind("market",new(){Tour=exact}).Ok&&!v.ConfigureMind("logistics",new(){Tour=new(Excluded:16)}).Ok,"Fremde Grenzen");  // ↳ Nur die Logistik darf mit gültigen Haushalten speichern.
+        foreach(var block in new[]{exact with{Excluded=15},exact with{Minutes=best.Required-1},exact with{Minimum=best.Value+.01m}}){  // ↳ Empfänger, Rückkehrreserve und Centgrenze einzeln prüfen.
+            Limits(block);var denied=Plan();  // ↳ Keine unerlaubte Option an den Dienst.
+            Require(!denied.Available&&denied.State.Block.Contains("Tourgrenzen")&&!(await v.Brain.AskLocal(denied,Device,Free,service:service)).FromModel&&echo.Runs==0,"Grenze vor Modellanfrage");  // ↳ Keine künstliche Zusage.
+        }  // ↳ Die normale Verkaufsauswahl bleibt zugänglich.
+        Limits(null);Require(!v.Brain.Commit(old,old.Selected).Ok&&v.CompareSales(new(0,Valley.Village,1)).Options.Count==all.Count,"Veralteter Auftrag und Handverkauf");  // ↳ Kein Wiederaufleben nach Widerruf.
+        Limits(exact);v=Reload(v);var tour=Plan();var second=Plan();decimal money=v.F.Money;  // ↳ Zwei Anfragen nach Laden derselben Grenze.
+        Require(v.Policy("logistics").Tour==exact&&tour.Pick?.Total==best.Value&&v.Brain.Commit(tour,tour.Selected).Ok&&!v.Brain.Commit(second,second.Selected).Ok,"Nur ein bestätigter Weg");  // ↳ Gleichheit erlauben und Doppelbindung verhindern.
+        Limits(new(Excluded:15));v=Reload(v);Drain(v);  // ↳ Bereits angenommene Tour führt trotz Sperre zur Übergabe.
+        Require(v.F.Money==money+best.Value&&v.Stock==5&&v.Pantry(buyer)==1,"Eine Lieferung nach erneuter Sperre");  // ↳ Betrag und tatsächlicher Empfänger.
+        Require(v.Finish().Ok&&Reload(v).Policy("logistics").Tour?.Excluded==15,"Tourgrenzen über Nacht");  // ↳ Kein Verlust der Freigabe im Tageswechsel.
+        var garden=Garden();var bed=garden.F.Tiles.First(t=>t.Crop=="radish");garden.History(bed)!.Insects=70;  // ↳ Reale Behandlung mit sichtbarem Befall.
+        var nurse=new Intention("botany.nurse",0,bed.Id);var open=garden.Brain.Prepare(nurse)!;  // ↳ Kurzweg im Bereich Bloom Botany.
+        Require(open.Available&&garden.ConfigureMind("logistics",new(Permission:Authority.Read)).Ok,"Pflegeweg sperren");  // ↳ Nur die Logistik sperren.
+        var closed=garden.Brain.Prepare(nurse)!;  // ↳ Nach Widerruf auch neu geöffnete Aufträge abweisen.
+        Require(!closed.Available&&closed.State.Block.Contains("Logistics")&&!garden.Brain.Commit(open,open.Selected).Ok&&  // ↳ Beide Schnellzugriffe gesperrt.
+            garden.Order("nurse",Valley.CentreOf(garden.By(bed.Id)!)).Ok,"Manuelle Behandlung bleibt möglich");  // ↳ Keine Sperre der direkten Pflege.
+        Console.WriteLine("OK TOURGRENZEN · Stück, Zeitreserve, Cent, Haushalt, keine Modellanfrage, Widerruf, Laden, Tageswechsel und manuelle Pflege");  // ↳ Ohne persönliche Daten.
+    }  // ↳ Grenzen im selben Hof wie die Ausführung prüfen.
     static void Logistics(){  // ↳ Definiert die Aktion Logistics
         var v=Yard();  // ↳ Initialisiert v mit Yard()
         var before=ValleyStore.Encode(v);  // ↳ Initialisiert before mit ValleyStore.Encode(v)

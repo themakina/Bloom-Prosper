@@ -93,8 +93,9 @@ public sealed partial class BloomHub  // ↳ Definiert die Klasse BloomHub
 internal sealed class NurseAction:IBloomAdapter  // ↳ Definiert die Klasse NurseAction mit IBloomAdapter
 {  // ↳ Beginn von NurseAction
     public ActionSpec Spec {get;}=new("botany.nurse","botany",Pulse.Condition,Authority.Dispatch,  // ↳ Definiert die Eigenschaft Spec vom Typ ActionSpec
-        "Eigenes Beet mit Befall, Hände frei","Fußweg und Pflegezeit","Befall mindern","Narben bleiben","CanTend und Order",["health","workforce"],Priority:7);  // ↳ Übergibt "Eigenes Beet mit Befall, Hände frei"
+        "Eigenes Beet mit Befall, Hände frei","Fußweg und Pflegezeit","Befall mindern","Narben bleiben","CanTend und Order",["health","workforce","logistics"],Priority:7);  // ↳ Derselbe Auftragsweg wie im Pflegeplan.
     static Result Ready(Valley v,Intention i){  // ↳ Definiert Ready mit Rückgabetyp Result
+        if(!v.Policy("logistics").CanOrder)return Result.No("Bloom Logistics erlaubt keine Aufträge.");  // ↳ Der Schnellzugriff darf die gesperrte Pflegeplanung nicht umgehen.
         if(i.Actor!=0||v.By(i.Site) is not {Owner:0} target||v.Player.Jobs.Count>0)  // ↳ Liefert Result.No("Eigenes Beet wählen und…, falls i.Actor!=0||v.By(i.Site) is not…
             return Result.No("Eigenes Beet wählen und laufenden Auftrag beenden.");  // ↳ Liefert Result.No("Eigenes Beet wählen und…
         return v.CanTend("nurse",Valley.CentreOf(target));  // ↳ Liefert v.CanTend("nurse",Valley.CentreOf(target))
