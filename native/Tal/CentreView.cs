@@ -141,6 +141,10 @@ internal partial class CentreView:Node3D  // ↳ Definiert die Klasse CentreView
             fixtures.AddChild(facing);stock.Add(product.Key,group);  // ↳ Hängt facing in den Szenenbaum ein
             racks.Add((origin+(living?new Vector3(.5f,1.548f,.195f):new Vector3(.5f,1.546f,.936f)),product));  // ↳ Ergänzt (origin+(living?new Vector3(.5f… in racks
         }  // ↳ Ende von Schleife über hall.Bays
+        replenishment=Board(fixtures,"",Vector3.Zero,.074f);  // ↳ Ein einziges Zusatzschild folgt dem Regal im Blick und lässt die Nachbarpreise frei.
+        replenishment.Billboard=BaseMaterial3D.BillboardModeEnum.Disabled;  // ↳ Befestigt den Hinweis parallel zum Preis am Fach.
+        replenishment.Rotation=new(-.092f,0,0);replenishment.Modulate=new Color("bff3ff");  // ↳ Die helle Zusatzfarbe trennt Erwartung und Istbestand.
+        replenishment.Visible=false;replenishment.VisibilityRangeEnd=16;  // ↳ Der Lieferhinweis gehört ausschließlich zur Nahansicht.
         for(int i=0;i<24;i++){  // ↳ Wiederholt den Schritt, solange i<24
             var label=Board(fixtures,"",Vector3.Zero,.1f);  // ↳ Initialisiert label mit Board(fixtures,"",Vector3.Zero,.1f)
             label.Visible=false;label.VisibilityRangeEnd=16;label.OutlineSize=4;  // ↳ Setzt label.Visible auf false
