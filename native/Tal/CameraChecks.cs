@@ -144,4 +144,63 @@ public partial class Main  // ↳ Definiert die Klasse Main
         for(int i=0;i<n;i++)Must(home.GetSurfaceOverrideMaterial(i)==original[i],"Dach bleibt durchsichtig");  // ↳ Wiederholt den Schritt, solange i<n
         GD.Print("OK KAMERA · Zoomanker · Ziehen · 30/60/144 Hz · Dach · 144 Geländeproben · Durchsicht");  // ↳ Gibt "OK KAMERA · Zoomanker · Ziehen… aus
     }  // ↳ Ende von CameraChecks
+
+    // Ego-Ansicht (BP-100.03): Umschalten, Auge im Kopf, Blick, Gehen über den Gehbefehl, Rückkehr, Spielstand unverändert.
+    internal IEnumerable<int> EgoChecks()  // ↳ Clientprobe der Ego-Ansicht
+    {  // ↳ Beginn von EgoChecks
+        if(!Testing)throw new InvalidOperationException("Egoprobe nur im isolierten Test.");  // ↳ Läuft nur im isolierten Test.
+        phase="Ego";  // ↳ Setzt phase auf "Ego"
+        LoadWorld(Valley.Create(263));yield return 0;  // ↳ Frischer Hof wie in der Kameraprobe.
+        var w=World;const float h=1f/60;  // ↳ Hofansicht und Bildzeit
+        Open("");Paused=false;  // ↳ Kein Fenster blockiert Tasten und Kamera.
+        w.Focus(WorldView.Locate(V.Player),24);w.Pitch=.85f;w.Yaw=.4f;w.Camera(V,h,true);  // ↳ Bekannte Hofansicht über der Hofperson.
+        var saved=ValleyStore.Encode(V);  // ↳ Spielstand vor dem Umschalten.
+        KeyPress(Key.Y);yield return 0;  // ↳ Taste Y schaltet um.
+        Must(w.Ego&&!w.Follow,"Taste schaltet in die Ego-Ansicht");  // ↳ Die Ego-Ansicht ist aktiv.
+        w.Camera(V,h,true);w.Display(V,h,false);w.Camera(V,h,true);  // ↳ Figur und Auge auf dem aktuellen Stand.
+        var self=w.FigureOf(V,V.Player)!;  // ↳ Die eigene Figur.
+        var head=self.GlobalPosition+Vector3.Up*self.HeadHeight;  // ↳ Kopfhöhe der Figur.
+        Must(w.Eye.GlobalPosition.DistanceTo(head)<.3f&&!self.Visible&&Mathf.IsEqualApprox(w.Eye.Fov,68f),"Auge im Kopf der Hofperson");  // ↳ Auge auf Kopfhöhe, eigene Figur ausgeblendet, weiter Bildwinkel.
+        var gaze=-w.Eye.GlobalBasis.Z;  // ↳ Tatsächliche Blickrichtung der Kamera.
+        Must(gaze.Dot(new Vector3(-MathF.Sin(.4f),0,-MathF.Cos(.4f)))>.95f,"Blick in die bisherige Himmelsrichtung");  // ↳ Die Himmelsrichtung bleibt beim Wechsel erhalten.
+        float yaw=w.Yaw,pitch=w.EgoPitch,distance=w.Distance;  // ↳ Blick vor dem Drehen.
+        w.Turn(30,0);w.Turn(0,10);w.Zoom(GetViewport().GetVisibleRect().Size*.5f,.5f);  // ↳ Drehen, Neigen und ein Zoomversuch.
+        Must(Mathf.IsEqualApprox(Mathf.Wrap(yaw-w.Yaw,-Mathf.Pi,Mathf.Pi),Mathf.DegToRad(30))&&Mathf.IsEqualApprox(pitch-w.EgoPitch,Mathf.DegToRad(10))&&w.Distance==distance,"Blick drehen und neigen, Zoom nur in der Hofansicht");  // ↳ Drehen und Neigen wirken auf den eigenen Blick.
+        Must(ValleyStore.Encode(V).SequenceEqual(saved),"Umschalten und Blicken ändern keinen Spielstand");  // ↳ Die Ansicht gehört nicht zum Spielstand.
+        // Eine freie Richtung wählen und mit der Taste für vorwärts gehen.
+        var at=V.Player.At;  // ↳ Ausgangsfeld der Hofperson.
+        var free=new[]{(1,0),(-1,0),(0,1),(0,-1)}.First(d=>Enumerable.Range(1,4).All(i=>V.Map.Free(new(at.X+d.Item1*i,at.Z+d.Item2*i))));  // ↳ Vier freie Felder in gerader Linie.
+        w.Yaw=Mathf.Atan2(-free.Item1,-free.Item2);w.EgoPitch=0;  // ↳ Blick genau in diese Richtung.
+        var startAt=WorldView.Locate(V.Player);  // ↳ Standort vor dem Gehen.
+        var axis=new Vector2(0,-1);  // ↳ Taste vor
+        for(int i=0;i<90;i++){w.Move(axis,h);V.Advance(h);w.Display(V,h,false);w.Camera(V,h);}  // ↳ Anderthalb Sekunden die Taste halten.
+        var walked=WorldView.Locate(V.Player)-startAt;  // ↳ Zurückgelegter Weg.
+        Must(walked.Dot(new Vector3(free.Item1,0,free.Item2))>.9f&&V.Player.Jobs.All(j=>j.Tool=="walk"),"Gehen in Blickrichtung über den Gehbefehl");  // ↳ Die Person geht vorwärts, nur Gehaufträge.
+        Must(w.Eye.GlobalPosition.DistanceTo(w.FigureOf(V,V.Player)!.GlobalPosition+Vector3.Up*self.HeadHeight)<.3f,"Auge folgt beim Gehen");  // ↳ Die Kamera bleibt im Kopf.
+        var release=WorldView.Locate(V.Player);  // ↳ Ort beim Loslassen.
+        for(int i=0;i<120&&(V.Player.Jobs.Count>0||V.Player.Next!=null);i++){w.Move(Vector2.Zero,h);V.Advance(h);w.Display(V,h,false);w.Camera(V,h);}  // ↳ Taste losgelassen.
+        Must(V.Player.Jobs.Count==0&&V.Player.Next==null&&WorldView.Locate(V.Player).DistanceTo(release)<1.5f,"Anhalten nach dem begonnenen Schritt");  // ↳ Die Person bleibt kurz nach dem Loslassen stehen.
+        // Zurück in die Hofansicht über dem neuen Standort.
+        KeyPress(Key.Y);yield return 0;  // ↳ Taste Y schaltet zurück.
+        Must(!w.Ego&&w.FigureOf(V,V.Player)!.Visible&&Mathf.IsEqualApprox(w.Eye.Fov,44f)&&Mathf.IsEqualApprox(w.Distance,24)&&Mathf.IsEqualApprox(w.Pitch,.85f),"Rückkehr zur Hofansicht");  // ↳ Abstand, Neigung und Bildwinkel wie vorher, Figur sichtbar.
+        Must(new Vector2(w.Target.X,w.Target.Z).DistanceTo(new Vector2(WorldView.Locate(V.Player).X,WorldView.Locate(V.Player).Z))<.05f,"Hofansicht über dem neuen Standort");  // ↳ Die Hofansicht kreist um den Ort der Person.
+        // Feste Ansichten, Sprünge und Folgen beenden die Ego-Ansicht.
+        w.EnterEgo();w.Viewpoint(40,28);Must(!w.Ego,"Feste Ansicht beendet die Ego-Ansicht");  // ↳ Schräg-Ansicht aus dem Kameramenü.
+        w.EnterEgo();w.Focus(WorldView.Locate(V.Home),20);Must(!w.Ego,"Sprung beendet die Ego-Ansicht");  // ↳ Zum Hof oder zu einem Suchtreffer springen.
+        w.EnterEgo();KeyPress(Key.F);yield return 0;Must(!w.Ego&&w.Follow,"Folgen aus der Ego-Ansicht");  // ↳ F führt hinter die eigene Figur.
+        w.Follow=false;  // ↳ Verfolgung beenden.
+        // Kameramenü: Schaltfläche Ego-Ansicht.
+        StartMenu("camera");yield return 0;yield return 0;  // ↳ Öffnet das Kameramenü.
+        Hit("Ego-Ansicht");yield return 0;yield return 0;  // ↳ Schaltfläche im Kameramenü.
+        Must(w.Ego,"Kameramenü schaltet in die Ego-Ansicht");  // ↳ Dieselbe Umschaltung wie die Taste.
+        Open("");yield return 0;  // ↳ Menü schließen.
+        // Arbeit wird durch Gehen nie ersetzt.
+        var spot=new Cell(at.X+free.Item1*3,at.Z+free.Item2*3);  // ↳ Freies Feld für ein neues Beet.
+        Must(V.Order("hoe",spot).Ok||V.Order("fill",V.Well.Door).Ok,"Arbeit für die Egoprobe");  // ↳ Ein Beet anlegen oder ersatzweise Wasser holen.
+        var work=V.Player.Jobs.ToArray();  // ↳ Aufträge vor dem Gehversuch.
+        for(int i=0;i<12;i++){w.Move(axis,h);w.Camera(V,h);}  // ↳ Taste vor bei laufender Arbeit.
+        Must(V.Player.Jobs.SequenceEqual(work)&&w.EgoNote=="Erst den laufenden Auftrag abschließen.","Arbeit bleibt bei Ego-Schritten");  // ↳ Gehen ersetzt nie Arbeit und nennt den Grund.
+        w.LeaveEgo();  // ↳ Zurück zur Hofansicht.
+        GD.Print("OK EGOANSICHT · Taste Y und Kameramenü, Auge im Kopf, Blick drehen und neigen, Gehen und Anhalten über den Gehbefehl, Arbeit bleibt, Spielstand unverändert, Rückkehr zur Hofansicht");  // ↳ Belegzeile der Clientprobe.
+    }  // ↳ Ende von EgoChecks
 }  // ↳ Ende von Main

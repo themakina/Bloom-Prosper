@@ -68,6 +68,7 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
     public bool Follow {get=>tracked.HasValue;set{tracked=value?0:null;beforeWork=null;}}  // ↳ Definiert die Eigenschaft Follow vom Typ bool
     public bool Tracking(Agent a)=>tracked==a.Id;  // ↳ Tracking liefert tracked==a.Id
     public void Track(Agent a){  // ↳ Definiert die Aktion Track
+        if(Ego)LeaveEgo();  // ↳ Wer einer Figur folgt, verlässt die Ego-Ansicht (BP-100.03).
         beforeWork=null;closeBed=0;tracked=a.Id;flight=false;facadeHeight=0;Distance=Math.Clamp(Distance,7,16);  // ↳ Setzt beforeWork auf null
         Pitch=Math.Clamp(Pitch,.35f,1.08f);  // ↳ Setzt Pitch auf den begrenzten Wert aus (Pitch,.35f,1.08f)
     }  // ↳ Ende von Track

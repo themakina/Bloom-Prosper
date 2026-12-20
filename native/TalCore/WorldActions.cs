@@ -25,6 +25,19 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     // A plain walk is not work. A direct action at an object replaces it.
     bool Strolling=>Player.Jobs.Count>0&&Player.Jobs.TrueForAll(j=>j.Tool=="walk");  // ↳ Strolling liefert Player.Jobs.Count>0&&Player.Jobs…
 
+    // Ego-Ansicht (BP-100.03): Ein Schritt in Blickrichtung ersetzt nur einen reinen Laufweg, nie begonnene Arbeit.
+    public Result EgoStep(Cell goal)  // ↳ Lenkt die Hofperson in der Ego-Ansicht über denselben Gehbefehl wie „Hingehen“.
+    {  // ↳ Beginn von EgoStep
+        if(Player.Jobs.Count>0&&!Strolling)return No("Erst den laufenden Auftrag abschließen.");  // ↳ Aufträge mit Arbeit, Ware oder Geld bleiben unangetastet.
+        if(Player.Jobs.Count==1&&Player.Jobs[0].Goal==goal)return Yes("");  // ↳ Dasselbe Ziel erneut zu setzen ändert weder Weg noch Revision.
+        var kept=Player.Jobs.ToArray();  // ↳ Merkt sich den bisherigen Laufweg für eine Ablehnung.
+        Player.Jobs.Clear();  // ↳ Der neue Schritt ersetzt den alten Laufweg vollständig.
+        var result=Order("walk",goal);  // ↳ Dieselbe Prüfung auf Region, freien Platz und Besuch wie beim Gehbefehl.
+        if(!result.Ok){Player.Jobs.AddRange(kept);return result;}  // ↳ Ein blockiertes Feld lässt den vorigen Weg unverändert weiterlaufen.
+        if(kept.Length>0){Player.Road.Clear();Player.Work=0;Revision++;}  // ↳ Wie bei einem Handgriff endet nur der begonnene Fußschritt, der Rest des alten Wegs entfällt.
+        return result;  // ↳ Meldet den angenommenen Gehbefehl.
+    }  // ↳ Ende von EgoStep
+
     public IReadOnlyList<WorldAction> ActionsAt(int site,string seed="",int density=0)  // ↳ Definiert ActionsAt mit Rückgabetyp IReadOnlyList<WorldAction>
     {  // ↳ Beginn von ActionsAt
         if(By(site) is not {} b)return [];  // ↳ Liefert [], falls By(site) is not {} b

@@ -1,0 +1,93 @@
+using Godot;  // ↳ Importiert Godot
+
+namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
+
+// Ego-Ansicht (BP-100.03): Die Kamera sitzt im Kopf der Hofperson. Gehen läuft über den Gehbefehl des Kerns,
+// Handgriffe, Fenster und Klicks auf Objekte bleiben dieselben wie in der Hofansicht.
+public partial class WorldView  // ↳ Ergänzt die Hofansicht um die Ego-Ansicht
+{  // ↳ Beginn von WorldView
+    internal bool Ego {get;private set;}  // ↳ Zeigt, ob die Kamera gerade aus den Augen der Hofperson blickt.
+    internal float EgoPitch;  // ↳ Blickneigung in der Ego-Ansicht im Bogenmaß, positiv nach oben.
+    internal string EgoNote="";  // ↳ Letzte Ablehnung des Gehbefehls, etwa bei laufender Arbeit.
+    internal Cell? EgoGoal {get;private set;}  // ↳ Zuletzt gesetztes Schrittziel in Blickrichtung.
+    float? distanceBeforeEgo,pitchBeforeEgo,fovBeforeEgo;  // ↳ Abstand, Neigung und Bildwinkel der Hofansicht vor dem Wechsel.
+    float egoWait;  // ↳ Restzeit bis zum nächsten Schrittbefehl, damit gehaltene Tasten nicht jedes Bild neu planen.
+    const float EgoReach=1.8f,EgoFov=68f,EgoLimit=1.25f;  // ↳ Schrittweite vor der Person, Bildwinkel und größte Blickneigung.
+
+    internal void ToggleEgo(){if(Ego)LeaveEgo();else EnterEgo();}  // ↳ Schaltet zwischen Hofansicht und Ego-Ansicht um.
+
+    internal void EnterEgo(){  // ↳ Wechselt in die Ego-Ansicht.
+        if(Ego)return;  // ↳ Ein zweiter Aufruf ändert nichts.
+        if(InCloseUp)StopCloseUp();  // ↳ Beendet zuerst die Nahansicht einer arbeitenden Figur.
+        distanceBeforeEgo=Distance;pitchBeforeEgo=Pitch;fovBeforeEgo=Eye.Fov;  // ↳ Merkt sich Abstand, Neigung und Bildwinkel für die Rückkehr.
+        Follow=false;closeBed=0;facadeHeight=0;flight=false;  // ↳ Verfolgung, Beetnähe und Kamerafahrt enden.
+        Ego=true;EgoGoal=null;egoWait=0;EgoNote="";EgoPitch=-.12f;  // ↳ Der Blick beginnt leicht gesenkt in der bisherigen Himmelsrichtung.
+        Eye.Fov=EgoFov;  // ↳ Ein weiter Bildwinkel wie beim eigenen Blick.
+    }  // ↳ Ende von EnterEgo
+
+    internal void LeaveEgo(){  // ↳ Kehrt zur Hofansicht über der Hofperson zurück.
+        if(!Ego)return;  // ↳ Außerhalb der Ego-Ansicht ändert nichts.
+        Ego=false;EgoGoal=null;EgoNote="";  // ↳ Zuerst abschalten, damit Focus nicht erneut zurückschaltet.
+        if(valley!=null&&FigureOf(valley,valley.Player) is {} self&&IsInstanceValid(self))self.Visible=true;  // ↳ Die eigene Figur wird wieder gezeichnet.
+        if(fovBeforeEgo is float fov)Eye.Fov=fov;  // ↳ Stellt den Bildwinkel der Hofansicht wieder her.
+        var here=valley!=null?Locate(valley.Player):Target;  // ↳ Die Hofansicht kreist um den Ort, an dem die Person jetzt steht.
+        float yaw=Yaw;  // ↳ Die Himmelsrichtung des Blicks bleibt erhalten.
+        Focus(here,distanceBeforeEgo??22);Pitch=pitchBeforeEgo??.85f;Yaw=yaw;  // ↳ Abstand und Neigung wie vor dem Wechsel.
+        distanceBeforeEgo=pitchBeforeEgo=fovBeforeEgo=null;  // ↳ Die gemerkte Hofansicht gilt nur einmal.
+    }  // ↳ Ende von LeaveEgo
+
+    // Blick mit Maus, Touchpad oder Tasten: Drehen ändert die Himmelsrichtung, Neigen hebt oder senkt den Blick.
+    void EgoTurn(float heading,float tilt){  // ↳ Wendet Dreh- und Neigeeingaben auf den eigenen Blick an.
+        Yaw=Mathf.Wrap(Yaw-Mathf.DegToRad(heading),-Mathf.Pi,Mathf.Pi);  // ↳ Dieselbe Drehrichtung wie in der Hofansicht.
+        EgoPitch=Math.Clamp(EgoPitch-Mathf.DegToRad(tilt),-EgoLimit,EgoLimit);  // ↳ Steiler neigen senkt den Blick wie in der Hofansicht.
+    }  // ↳ Ende von EgoTurn
+
+    // Tasten vor, zurück, links und rechts setzen ein Schrittziel vor der Person in Blickrichtung.
+    void EgoWalk(Vector2 axis,float dt){  // ↳ Lenkt die Hofperson über den Gehbefehl des Kerns.
+        if(valley==null)return;  // ↳ Ohne Hof gibt es nichts zu bewegen.
+        egoWait-=dt;  // ↳ Zählt die Wartezeit bis zum nächsten Schrittbefehl herunter.
+        var self=valley.Player;  // ↳ Die Hofperson des Spielers.
+        if(axis.LengthSquared()<.0001f){  // ↳ Keine Taste gehalten.
+            // Beim Loslassen bleibt die Person nach dem begonnenen Fußschritt stehen, statt den Rest des Ziels zu laufen.
+            if(EgoGoal is Cell last&&self.Jobs.Count==1&&self.Jobs[0] is {Tool:"walk"} walk&&walk.Goal==last){  // ↳ Nur ein selbst gesetzter Schritt wird verkürzt.
+                var stop=self.Next??self.At;  // ↳ Das Feld des laufenden Fußschritts.
+                if(stop!=last)valley.EgoStep(stop);  // ↳ Endet dort über denselben Gehbefehl.
+            }  // ↳ Ende von Bedingung zum Anhalten
+            EgoGoal=null;egoWait=0;return;  // ↳ Die nächste Taste plant sofort.
+        }  // ↳ Ende von Bedingung ohne Taste
+        if(egoWait>0)return;  // ↳ Höchstens etwa sieben Schrittbefehle je Sekunde.
+        egoWait=.15f;  // ↳ Wartezeit bis zum nächsten Schrittbefehl.
+        var step=axis.Normalized().Rotated(-Yaw);  // ↳ Dieselbe Umrechnung wie bei der Kamerabewegung: vor heißt in Blickrichtung.
+        var at=Locate(self);  // ↳ Aktueller Ort der Person zwischen zwei Feldern.
+        foreach(float reach in new[]{EgoReach,1.05f}){  // ↳ Versucht zuerst den vollen Schritt, an Hindernissen einen kürzeren.
+            var point=at+new Vector3(step.X,0,step.Y)*reach;  // ↳ Punkt vor der Person.
+            var goal=new Cell(Mathf.FloorToInt(point.X),Mathf.FloorToInt(point.Z));  // ↳ Feld unter diesem Punkt.
+            if(goal==self.At&&self.Next==null)continue;  // ↳ Das eigene Feld ist kein Schritt.
+            if(goal==EgoGoal&&self.Jobs.Count>0)return;  // ↳ Unverändertes Ziel braucht keinen neuen Befehl.
+            var result=valley.EgoStep(goal);  // ↳ Kernbefehl mit Prüfung auf Region, freien Platz und laufende Arbeit.
+            if(result.Ok){EgoGoal=goal;EgoNote="";return;}  // ↳ Angenommen: Die Person geht los.
+            EgoNote=result.Message;  // ↳ Merkt sich den Grund für die Anzeige.
+            if(self.Jobs.Count>0&&self.Jobs.Exists(j=>j.Tool!="walk"))return;  // ↳ Bei laufender Arbeit nützt ein kürzerer Schritt nichts.
+        }  // ↳ Ende von Schleife über die Schrittweiten
+    }  // ↳ Ende von EgoWalk
+
+    // Pro Bild: Auge im Kopf der Hofperson, Blick nach Himmelsrichtung und Neigung.
+    void EgoCamera(Valley v,float dt,bool instant){  // ↳ Setzt die Kamera in der Ego-Ansicht.
+        var self=v.Player;  // ↳ Die Hofperson des Spielers.
+        var figure=FigureOf(v,self);  // ↳ Ihre gezeichnete Figur.
+        bool drawn=figure!=null&&IsInstanceValid(figure);  // ↳ Die Figur kann direkt nach einem Hofwechsel noch fehlen.
+        var feet=drawn?figure!.GlobalPosition:OnGround(Person.Drawn(v,self));  // ↳ Standpunkt genau wie die gezeichnete Figur, auch auf Hochbeet und Hang.
+        float head=drawn?figure!.HeadHeight:1.55f;  // ↳ Augenhöhe der jeweiligen Figur.
+        var forward=new Vector3(-MathF.Sin(Yaw),0,-MathF.Cos(Yaw));  // ↳ Blickrichtung auf dem Boden.
+        var eye=feet+Vector3.Up*(head-.05f)+forward*.14f;  // ↳ Auge knapp vor dem Gesicht, damit kein Kopf im Bild steht.
+        var gaze=(forward*MathF.Cos(EgoPitch)+Vector3.Up*MathF.Sin(EgoPitch)).Normalized();  // ↳ Blickrichtung mit Neigung.
+        if(drawn)figure!.Visible=false;  // ↳ Die eigene Figur verdeckt sonst das Bild.
+        Target=Look=new(feet.X,Rise(feet.X,feet.Z),feet.Z);  // ↳ Klang, Karte und Rückkehr beziehen sich auf den Standort der Person.
+        angle=Yaw;elevation=Pitch;focusVelocity=Vector3.Zero;zoomVelocity=0;  // ↳ Die Hofansicht beginnt nach der Rückkehr ohne Nachgleiten.
+        Eye.Position=eye;  // ↳ Setzt die Kamera auf Augenhöhe.
+        land.CullMeadow(eye);  // ↳ Die Wiese wird um das Auge herum aufgebaut.
+        Eye.LookAt(eye+gaze);  // ↳ Richtet die Kamera aus.
+        RenderingServer.GlobalShaderParameterSet("bp_focus",new Vector4(eye.X+gaze.X*6,eye.Y+gaze.Y*6,eye.Z+gaze.Z*6,6));  // ↳ Schärfe sechs Meter voraus.
+        RevealPlayer(v,eye,dt,instant);  // ↳ Zuvor ausgeblendete Gebäude werden wieder sichtbar.
+    }  // ↳ Ende von EgoCamera
+}  // ↳ Ende von WorldView
