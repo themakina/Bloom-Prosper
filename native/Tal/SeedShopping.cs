@@ -180,10 +180,13 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             },advice:"Kultur und Abstand bleiben gewählt. Erst Bedarf & Einkauf merkt die neue Fläche.");  // ↳ Ein bloßer Wechsel der Ansicht ersetzt den Saatplan nicht.
             if(ordered>0)Pickup();  // ↳ Keine fremde Restlieferung als offene Saat anzeigen.
         }  // ↳ Ende der Bedarfsvorschau.
-        Hint(review.Block==""?"Erst die Freigabe beauftragt die Aussaat.":review.Block,Left,434,Span,review.Block==""?Green:Rust,15,19);  // ↳ Zeigt die konkrete Ursache, bevor die Fläche beauftragt wird.
+        var soil=review.Block==""?V.SowingSoil(plan):null;  // ↳ Bodenwärme in Saattiefe nur für eine freie, gültige Fläche (BP-103.15).
+        if(soil!=null)SoilLines(plan,soil);  // ↳ Messung, Tagesmittel und Warnung ersetzen den allgemeinen Hinweis.
+        else Hint(review.Block==""?"Erst die Freigabe beauftragt die Aussaat.":review.Block,Left,434,Span,review.Block==""?Green:Rust,15,19);  // ↳ Zeigt die konkrete Ursache, bevor die Fläche beauftragt wird.
         Button(Left,560,Span,42,"Aussaat freigeben",()=>{  // ↳ Trennt die eigentliche Freigabe von der Rückkehr zur Fläche.
             if(App.Act(V.FinishSeedDraft(plan,true)))App.Open("");  // ↳ Schließt erst nach erfolgreicher Planung.
-        },primary:true,blocked:review.Block==""?null:review.Block,control:"Aussaat freigeben");  // ↳ Dieselbe Sperre gilt für Tastatur und Maus.
+        },primary:true,blocked:review.Block==""?null:review.Block,control:"Aussaat freigeben",  // ↳ Dieselbe Sperre gilt für Tastatur und Maus.
+            advice:soil?.Cold==true?"Der Boden ist zu kalt, die Saat bekäme Kälte. Die Freigabe bleibt möglich.":"Erst die Freigabe beauftragt die Aussaat.");  // ↳ Warnt, ohne die Entscheidung abzunehmen.
         Button(Left,614,168,38,"Zur Saatwahl",()=>BackFromSeedDemand(),size:16);  // ↳ Erhält den bisherigen direkten Rückweg.
         Button(Left+177,614,170,38,"Absatz prüfen",()=>{seedOutlet=OutletPage.Overview;pickupIndex=0;},  // ↳ Der konkrete Saatplan liefert Kultur, Beet und Dichte.
             blocked:review.Demand==null?"Wähle zuerst ein freies Beet.":null,size:16,advice:"Erste Ernte, freie Lagerplätze und Abholungen prüfen. Es wird nichts reserviert.");  // ↳ Fehlende Saat sperrt die Vorschau nicht.
@@ -194,6 +197,18 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             cursor=hits.FindLastIndex(h=>h.label=="Saatliste prüfen");keyboardMenu=App.Panel;refocusSeed=false;  // ↳ Fehlt die Einkaufstaste, bleibt auch die Freigabe ohne Fokus.
         }  // ↳ Ende der einmaligen Rückkehrmarkierung.
     }  // ↳ Ende der flächenbezogenen Saatplanung.
+    internal SowingSoil? DisplayedSoil {get;private set;}  // ↳ Die Bedienprobe liest die tatsächlich gezeichneten Zeilen.
+    // BP-103.15: Drei Zeilen zur Bodenwärme in Saattiefe und daneben der Handgriff aus dem Weltmenü. Die Texte stammen aus
+    // dem Kern, Verfügbarkeit, Sperrgrund und Dauer aus demselben Eintrag wie beim Rechtsklick aufs Beet.
+    void SoilLines(SeedDraft plan,SowingSoil soil){  // ↳ Zeichnet Messung, Tagesmittel und Warnung.
+        if(App.Testing)DisplayedSoil=soil;  // ↳ Hält fest, was gezeichnet wurde.
+        bool measure=soil.Verdict is not (SoilVerdict.Sheltered or SoilVerdict.Hardy)&&(SeedDepth.Of(App.Crop) is not {} chosen||chosen.Crop==plan.Crop);  // ↳ Nur für Wärmekeimer im Freiland und in der Tiefe der geplanten Kultur.
+        T(soil.Headline,Left,434,measure?Span-SoilButton-8:Span,16,Ink);  // ↳ Tiefe, Uhrzeit und Messwert oder die Keimgrenze.
+        T(soil.Facts,Left,461,Span,15,Ink);  // ↳ Tagesmittel und Oberfläche am Nachmittag neben dem Messwert.
+        T(soil.Advice,Left,484,Span,15,soil.Cold?Rust:soil.Verdict==SoilVerdict.Warm?Green:Ink);  // ↳ Warnung, Freigabe oder der nächste Schritt.
+        if(measure&&V.By(plan.Site) is {} site)Deed(site,"soil_probe",Left+Span-SoilButton,417,SoilButton,32,false,15,control:"Bodentemperatur messen",label:"Messen");  // ↳ Derselbe Handgriff wie im Weltmenü.
+    }  // ↳ Ende der Bodenzeilen.
+    const float SoilButton=96;  // ↳ Breite der Messtaste neben der ersten Bodenzeile.
     void SeedDemandPanel(){  // ↳ Definiert die Aktion SeedDemandPanel
         if(seedArea!=0&&V.Diary.Sowing is {} plan&&plan.Site==seedArea){SeedDraftPanel(plan);return;}  // ↳ Ein gemerkter Bereich hat seine eigene Bedarfsrechnung.
         string key=App.Crop;  // ↳ Initialisiert key mit App.Crop
