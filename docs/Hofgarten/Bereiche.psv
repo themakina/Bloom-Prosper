@@ -356,6 +356,7 @@
 025 024 136|Clienttest|native/Tal|StaffChecks
 038 032 060 024 136|Kern|native/TalCore|Breeding
 038 032 089 066 136 024 134 031|Kerntest|native/TalTests|BreedingTests
+038 032 035 005 063|Kerntest|native/TalTests|PollinationTests
 042 089|Client|native/Tal|WellSupply
 089 042 066|Kerntest|native/TalTests|WellSupplyTests
 065 066 064 094|Kerntest|native/TalTests|TradeLinkTests
