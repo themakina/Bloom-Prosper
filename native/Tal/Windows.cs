@@ -414,6 +414,41 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(S.Journal.Count==0)T("Hier erscheinen deine ersten Ernten, Käufe und Verkäufe.",604,612,652,17,Fade);  // ↳ Zeichnet den Text „Hier erscheinen deine ersten Ernten, Käufe und Verkäufe.“, falls S.Journal.Count==0
         int n=0;foreach(string text in S.Journal.Take(6))T(text,604,610+25*n++,652,16,Fade);  // ↳ Initialisiert n mit 0
     }  // ↳ Ende von Ledger
+    ClosingStatement? finalReport;  // ↳ Beim Öffnen einmal aus dem eingefrorenen Hof berechnen.
+    int closingTab,closingPage;  // ↳ Bilanz und Chronik haben getrennte Bedienwege.
+    internal bool CloseStatement(){  // ↳ Escape und ein Wechsel des Spielstands schließen nur die Abschlussseite.
+        if(finalReport==null)return false;  // ↳ Bei den normalen Speicherplätzen ändert sich nichts.
+        finalReport=null;closingTab=closingPage=0;return true;  // ↳ Keine Daten der früheren Leitung im neuen Hof anzeigen.
+    }
+    void ShowStatement(ClosingStatement book){  // ↳ Diese Seite besitzt keinen schreibenden Fachbefehl.
+        TabButton(504,232,286,42,"Schlussbilanz",()=>closingTab=0,closingTab==0,size:18);  // ↳ Der letzte gebuchte Abend und die Restschuld.
+        TabButton(802,232,286,42,"Hofchronik",()=>closingTab=1,closingTab==1,size:18);  // ↳ Alle bis zum Aufgabeabend belegten Ereignisse.
+        if(closingTab==0){  // ↳ Kurze Zeilen halten auch lange Geldbeträge vollständig sichtbar.
+            void Entry(int y,string label,decimal? value){  // ↳ Fehlende Werte nie mit einer erfundenen Null ausweisen.
+                T(label,512,y,286,17,Ink);  // ↳ Die Bedeutung steht direkt neben dem Betrag.
+                T(value is decimal amount?Euro.Show(amount):"kein Tagesbeleg",800,y,284,17,Ink,false,false,true);  // ↳ Einheit und Vorzeichen bleiben Teil des Wertes.
+            }
+            var b=book.Balance;  // ↳ Bilanz mit denselben Buchwerten wie in der Hofkasse.
+            T($"Tag {book.Day} · seit Tag {book.Since} in Sanierung",512,311,564,20,Rust,false,true);  // ↳ Kein Datum aus dem unbespielten Folgetag übernehmen.
+            Entry(347,"Einnahmen des Tages",book.Revenue);  // ↳ Originalbeleg statt einer nachgerechneten Vorschau.
+            Entry(378,"Ausgaben des Tages",book.Expense);  // ↳ Gebuchte Ausgaben sind kein pauschaler Verlust.
+            Entry(409,"Kasse am Abend",book.Cash);  // ↳ Abschluss der letzten tatsächlich gespielten Periode.
+            Entry(451,"Vorräte und Kulturen",b.Supplies+b.Growing+b.Goods);  // ↳ Einsatzmittel, laufende Kulturen und fertige Ware.
+            Entry(482,"Anlagen zum Buchwert",b.Assets);  // ↳ Nach Wertminderung, ohne angenommene Verkäufe.
+            Entry(513,"Vermögen mit Kasse",b.Total);  // ↳ Grundlage des Eigenkapitals.
+            Entry(544,"Offene Kreditsumme",b.Debt);  // ↳ Der Kreditbetrag enthält keine künftigen Zinsen.
+            Entry(575,"Eigenkapital",b.Equity);  // ↳ Die Bilanz enthält den Kredit genau einmal.
+            Entry(617,"Zinsen zusätzlich offen",book.Interest);  // ↳ Gestundete Zinsen von den bilanzierten Schulden unterscheiden.
+            Entry(648,"Zu zahlen insgesamt",b.Debt+book.Interest);  // ↳ Dieselbe Summe wie in der letzten Warnung.
+        }else if(book.History.Count>0){  // ↳ Ohne geprüfte Ereignisse keine Einträge vortäuschen.
+            PageBar("Ereignisse",506,299,578,book.History.Count,closingPage,1,p=>closingPage=p);  // ↳ Im letzten Jahr beginnen und bis zur Gründung zurückblättern.
+            var line=book.History[closingPage];  // ↳ Ein Ereignis hat Platz für seinen Zusammenhang.
+            T($"Tag {line.Day} · Jahr {line.Year} · {line.Kind}",514,380,560,17,Green);  // ↳ Zeitpunkt des tatsächlichen Ereignisses.
+            Hint(line.Title,514,412,560,Ink,20,26);  // ↳ Titel unabhängig vom Beschreibungstext umbrechen.
+            Hint(line.Text,514,490,560,Fade,17,23);  // ↳ Keine neu erfundene Erklärung für das Hofende.
+        }else Hint("Für diesen Hof liegen keine Chronikeinträge vor.",514,373,556,Fade,18,24);  // ↳ Alte Spielstände ohne Chronik.
+        Button(508,681,580,46,"Zu den Speicherplätzen",()=>CloseStatement(),size:18);  // ↳ Laden oder einen neuen Hof anlegen, keine weitere Simulation.
+    }
     SeedInput seedPreview;  // ↳ Unveränderten Text bei der Anzeige nicht pro Bild neu berechnen
     internal string WorldSeedPreview=>seedPreview.Preview;  // ↳ Dieselbe Zahlenzeile für Vorschau und Bedienprobe
     internal string FarmWeatherText=>App.MustChoose?"":S.SeedWeather?"Wetter nach Welt-Seed":"Wetter nach Spielverlauf";  // ↳ Ohne aktiven Hof keine Regel der vorläufigen Welt ausgeben.
@@ -489,6 +524,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             RiskButton(791,610,298,54,"Dauerhaft löschen",App.DeleteSlot,true);  // ↳ Ruft RiskButton auf
             return;  // ↳ Beendet den Aufruf
         }  // ↳ Ende von Bedingung App.RemovePrompt
+        if(V.FarmClosed&&finalReport is {} report){ShowStatement(report);return;}  // ↳ Der Abschluss bleibt ein Teil der gesperrten Spielstandsauswahl.
         // Bei der Platzwahl führt genau ein Platz: der erste belegte, sonst der erste freie.
         // Im laufenden Spiel ist „Jetzt speichern“ die Haupthandlung.
         int lead=0;  // ↳ Initialisiert lead mit 0
@@ -511,13 +547,18 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             }else{  // ↳ Ende von Bedingung exists
                 Button(776,y+17,142,48,"Neues Spiel",()=>App.Personal(true,i),i==lead);  // ↳ Bietet „Neues Spiel“ als Aktion an
                 Button(926,y+17,159,48,"Hier weiterspielen",()=>App.CopyTo(i),  // ↳ Bietet „Hier weiterspielen“ als Aktion an
-                    blocked:(!App.MustChoose)?null:"Wähle zuerst einen Spielstand oder lege einen neuen Hof an.",size:16,control:"Kopie "+i);  // ↳ Übergibt (!App.MustChoose)?null:"Wähle zuerst einen…
+                    blocked:V.FarmClosed?"Dieser Hof ist abgeschlossen.":!App.MustChoose?null:"Wähle zuerst einen Spielstand oder lege einen neuen Hof an.",size:16,control:"Kopie "+i);  // ↳ Übergibt (!App.MustChoose)?null:"Wähle zuerst einen…
             }  // ↳ Ende von Alternativzweig
         }  // ↳ Ende von Zählschleife
         if(!App.MustChoose){  // ↳ Die Angaben gelten für den geöffneten Hof, nicht für die anderen Speicherplätze.
             T($"Dein Hof   ·   {AreaText(FarmArea)}     /     Welt-Seed   {S.Seed}",508,548,580,18,Fade);  // ↳ Lässt unter der Weltzahl Platz für die gespeicherte Wetterregel.
             T(FarmWeatherText,508,579,580,17,Fade);  // ↳ Zeigt auch bei älteren Höfen den Einfluss des Spielverlaufs.
         }  // ↳ Ende der Angaben zum aktiven Hof.
+        if(V.FarmClosed){  // ↳ Geschlossene Höfe können betrachtet, aber nicht mehr umgestaltet werden.
+            Button(505,600,584,50,"Bilanz und Chronik",()=>{closingTab=closingPage=0;finalReport=V.FinalStatement();},primary:true,size:19,advice:"Zeige den Abschluss und die belegten Ereignisse dieses Hofs.");  // ↳ Aus dem eingefrorenen Zustand lesen.
+            T("Wähle einen Spielstand oder starte auf einem freien Platz.",507,694,580,16,Fade);  // ↳ Die drei Platzzeilen bleiben bedienbar.
+            return;  // ↳ Änderungen der Figur und Kopieren als laufender Hof entfallen.
+        }
         Button(505,600,283,50,"Figur anpassen",()=>App.Personal(false,App.Slot),  // ↳ Bietet „Figur anpassen“ als Aktion an
             blocked:(!App.MustChoose)?null:"Wähle zuerst einen Spielstand oder lege einen neuen Hof an.");  // ↳ Übergibt (!App.MustChoose)?null:"Wähle zuerst einen…
         Button(804,600,286,50,"Jetzt speichern",()=>App.Save(),  // ↳ Bietet „Jetzt speichern“ als Aktion an
