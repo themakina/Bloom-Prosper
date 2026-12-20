@@ -193,6 +193,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         if(OS.GetCmdlineUserArgs().Contains("--tal-vertrag")){foreach(var frame in RepaymentChecks())yield return frame;yield break;}  // ↳ Prüft die Bedingung (OS.GetCmdlineUserArgs().Contains("--tal-vertrag…
         if(OS.GetCmdlineUserArgs().Contains("--tal-uebergabe")){foreach(var frame in TakeoverChecks())yield return frame;yield break;}  // ↳ Prüft die Hofübergabe in der Hofkasse einzeln (BP-072.04).
         if(OS.GetCmdlineUserArgs().Contains("--tal-wildbienen")){foreach(var frame in WildBeeChecks())yield return frame;yield break;}  // ↳ Prüft die Bedingung (OS.GetCmdlineUserArgs().Contains("--tal-wildbie…
+        if(OS.GetCmdlineUserArgs().Contains("--tal-imkerei")){foreach(var frame in ApiaryChecks())yield return frame;yield break;}  // ↳ Prüft die Imkerei am Bienenstand einzeln (BP-052.01).
         if(OS.GetCmdlineUserArgs().Contains("--tal-gestalten")){foreach(var frame in PaintChecks())yield return frame;yield break;}  // ↳ Startet die Gestaltungsprobe auch einzeln mit echtem Hof und Mausereignissen.
         if(OS.GetCmdlineUserArgs().Contains("--tal-premium")){foreach(var frame in PremiumChecks())yield return frame;yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
         if(OS.GetCmdlineUserArgs().Contains("--tal-schalter")){foreach(var frame in FaceChecks())yield return frame;FaceSummary();yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
@@ -339,6 +340,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         foreach(int frame in NewFarmChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus NewFarmChecks()
         foreach(int frame in PaintChecks())yield return frame;  // ↳ Steuert die Schleife mit int frame in PaintChecks())yield return frame;
         foreach(int frame in WildBeeChecks())yield return frame;  // ↳ Steuert die Schleife mit int frame in WildBeeChecks())yield return frame;
+        foreach(int frame in ApiaryChecks())yield return frame;  // ↳ Prüft die Imkerei im vollständigen Ablauf.
         foreach(int frame in RepaymentChecks())yield return frame;  // ↳ Prüft die neuen Werkzeuge auch im vollständigen Ablauf.
         foreach(int frame in TakeoverChecks())yield return frame;  // ↳ Prüft die Hofübergabe im vollständigen Ablauf.
         foreach(int frame in SketchChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus SketchChecks()
