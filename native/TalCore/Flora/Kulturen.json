@@ -967,6 +967,26 @@
       "height": 300,
       "root": 3,
       "guidance": "Im Baumenü pflanzen. Wärmeliebend und frostempfindlich, trägt erst im Herbst. Geschützten, sonnigen Platz wählen."
+    },
+    {
+      "ref": "FL-017",
+      "key": "pear",
+      "use": "Obst",
+      "climate": "mild",
+      "shade": false,
+      "height": 450,
+      "root": 3,
+      "guidance": "Im Baumenü pflanzen. Die meisten Birnen brauchen einen Pollenspender: Ein Birnbaum einer anderen Sorte in acht Metern hebt den Ertrag. Vier Meter Abstand halten."
+    },
+    {
+      "ref": "FL-099",
+      "key": "cherry",
+      "use": "Obst",
+      "climate": "mild",
+      "shade": false,
+      "height": 550,
+      "root": 3,
+      "guidance": "Im Baumenü pflanzen. Süßkirschen tragen im Frühsommer und halten nur wenige Tage. Viele Sorten brauchen einen zweiten Kirschbaum in acht Metern. Vier Meter Abstand halten."
     }
   ]
 }

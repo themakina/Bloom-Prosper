@@ -203,6 +203,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
             foreach(var frame in PlumKitchenChecks())yield return frame;  // ↳ Verarbeitet die eigene Zwetschgenernte in der Küche.
             yield break;  // ↳ Beendet danach den ausgewählten Prüfzweig.
         }  // ↳ Schließt den getrennten Küchenlauf ab.
+        if(OS.GetCmdlineUserArgs().Contains("--tal-fruchtformen")){foreach(var frame in FruitFormChecks())yield return frame;yield break;}  // ↳ Prüft Birne, Kirsche und die Fruchtformen einzeln (BP-034.03).
         if(OS.GetCmdlineUserArgs().Contains("--tal-content")){foreach(var frame in ContentChecks())yield return frame;yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
         if(OS.GetCmdlineUserArgs().Contains("--tal-chronik")){foreach(var frame in ChronicleChecks())yield return frame;yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
         if(OS.GetCmdlineUserArgs().Contains("--tal-personal")){foreach(var frame in StaffChecks())yield return frame;yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
@@ -356,6 +357,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         foreach(var frame in ContentChecks())yield return frame;  // ↳ Prüft den Weg vom Hofatlas zur Küche.
         foreach(var frame in KitchenPlanChecks())yield return frame;  // ↳ Prüft mehrere Rezepte am selben Herd.
         foreach(var frame in PlumKitchenChecks())yield return frame;  // ↳ Prüft die Verarbeitung der Zwetschgen auch im vollständigen Ablauf.
+        foreach(var frame in FruitFormChecks())yield return frame;  // ↳ Prüft Fruchtformen, Birne und Kirsche auch im vollständigen Ablauf.
         foreach(var frame in FreightChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus FreightChecks()
         foreach(var frame in MindChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus MindChecks()
         foreach(var frame in MindDeskChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus MindDeskChecks()

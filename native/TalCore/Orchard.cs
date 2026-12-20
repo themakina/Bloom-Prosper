@@ -29,6 +29,10 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             "Saftige Sommerfrucht, kurz haltbar."),  // ↳ Übergibt "Saftige Sommerfrucht, kurz haltbar."
         new("pomegranate","Granatapfel","Granatäpfel","Granatapfelbaum","Granatapfelernte","Punica granatum","Weiderichgewächse",12,[2],true,  // ↳ Ergänzt das Feld TreeFruits
             "Wärmeliebend. Braucht einen geschützten, sonnigen Platz."),  // ↳ Übergibt "Wärmeliebend. Braucht einen geschützten,…
+        new("pear","Birne","Birnen","Birnbaum","Birnenernte","Pyrus communis","Rosengewächse",6.5m,[1,2],true,  // ↳ Birne (BP-034.03): Sommer- und Herbstsorten, meist mit Pollenspender.
+            "Saftige Spätsommer- und Herbstfrucht. Reift nach der Ernte nach."),  // ↳ Hinweis an der Ware.
+        new("cherry","Kirsche","Kirschen","Kirschbaum","Kirschernte","Prunus avium","Rosengewächse",9,[1],true,  // ↳ Süßkirsche (BP-034.03): nur im Sommer, kurz haltbar.
+            "Kurze Frühsommerernte. Reife Kirschen platzen nach Regen leicht, deshalb rasch verkaufen."),  // ↳ Hinweis an der Ware.
     ];  // ↳ Ergänzt das Feld TreeFruits
     public static bool TreeFruitKey(string key)=>Array.Exists(TreeFruits,t=>t.Key==key);  // ↳ TreeFruitKey liefert Array.Exists(TreeFruits,t=>t.Key==key)
     TreeFruit FruitOn(FruitTree t)=>FruitOf(By(t.Id)?.Cultivar);  // ↳ FruitOn liefert FruitOf(By(t.Id)?.Cultivar)

@@ -165,11 +165,13 @@ Symphytum · Boraginaceae · Vorsicht
 <a id="fl-017"></a>
 ## Birne
 
-FL-017 · Gattung / Gruppe · Katalogisiert
+FL-017 · Art · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
 
-Pyrus · Rosaceae
+Pyrus communis · Rosaceae · Kulturbirne,Gartenbirne · Im Baumenü pflanzen. Die meisten Birnen brauchen einen Pollenspender: Ein Birnbaum einer anderen Sorte in acht Metern hebt den Ertrag. Vier Meter Abstand halten.
 
-**Belege** [flora:auftrag](Quellen.md#flora-auftrag)
+**Siehe auch** [Birne](ware.md#ware.pear) · [Williams Christ](sort.md#sort.williamschrist) · [Conference](sort.md#sort.conference)
+
+**Belege** [flora:gbif5362573](Quellen.md#flora-gbif5362573) · PlantBook · pear
 
 <a id="fl-018"></a>
 ## Bohne
@@ -931,11 +933,13 @@ Pinus · Pinaceae
 <a id="fl-099"></a>
 ## Kirsche
 
-FL-099 · Gattung / Gruppe · Katalogisiert
+FL-099 · Art · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
 
-Prunus · Rosaceae
+Prunus avium · Rosaceae · Süßkirsche,Vogelkirsche · Gemeint ist die Süßkirsche. Die Sauerkirsche (Prunus cerasus) ist eine eigene Art. · Im Baumenü pflanzen. Süßkirschen tragen im Frühsommer und halten nur wenige Tage. Viele Sorten brauchen einen zweiten Kirschbaum in acht Metern. Vier Meter Abstand halten.
 
-**Belege** [flora:auftrag](Quellen.md#flora-auftrag)
+**Siehe auch** [Kirsche](ware.md#ware.cherry) · [Hedelfinger Riesenkirsche](sort.md#sort.hedelfinger) · [Lapins](sort.md#sort.lapins)
+
+**Belege** [flora:gbif3020791](Quellen.md#flora-gbif3020791) · PlantBook · cherry
 
 <a id="fl-100"></a>
 ## Klee

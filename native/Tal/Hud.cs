@@ -90,19 +90,7 @@ public partial class Hud:Control  // ↳ Definiert die Klasse Hud mit Control
         if(key is "lake" or "pond" or "carp" or "tench"){FishIcon(key,x,y,size);return;}  // ↳ Führt den Zweig aus, wenn key is "lake" or "pond" or "carp" or…
         if(Flora.Profiles.TryGetValue(key,out var form)&&form.Added){GardenIcon(form.Model,x,y,size);return;}  // ↳ Führt den Zweig aus, wenn Flora.Profiles.TryGetValue(key,out var…
         if(Valley.Content.Recipe(key)||key=="kitchen"){JarIcon(key,x,y,size);return;}  // ↳ Führt den Zweig aus, wenn Valley.Content.Recipe(key)||key=…
-        if(Valley.TreeFruitKey(key)){  // ↳ Führt den Zweig aus, wenn Valley.TreeFruitKey(key)
-            // Baumfrüchte zeigen das Apfelzeichen in der Farbe ihrer ersten Sorte, der Apfel bleibt rot.
-            string? hue=key=="apple"?null:Valley.Library.Varieties.Values.Select(c=>c.Orchard!).FirstOrDefault(o=>o.Fruit==key)?.Color;  // ↳ Initialisiert hue mit je nach key=="apple" entweder null oder Valley.Library…
-            Color shade=hue==null?new("b12e27"):new Color(hue).Darkened(.2f),body=hue==null?new("d64430"):new Color(hue),  // ↳ Legt shade, body, shine vom Typ Color an
-                shine=hue==null?new("ed6644"):new Color(hue).Lightened(.25f);  // ↳ Ergänzt den Wert für shade
-            float s=size*.5f;  // ↳ Initialisiert s mit size*.5f
-            DrawLine(new(x,y-s*.28f),new(x+s*.18f,y-s*.91f),new("62311a"),s*.14f,true);  // ↳ Ruft DrawLine auf
-            DrawCircle(new(x-s*.22f,y+s*.12f),s*.61f,shade);  // ↳ Ruft DrawCircle auf
-            DrawCircle(new(x+s*.22f,y+s*.07f),s*.61f,body);  // ↳ Ruft DrawCircle auf
-            DrawCircle(new(x-s*.27f,y-s*.05f),s*.3f,shine);  // ↳ Ruft DrawCircle auf
-            DrawCircle(new(x-s*.35f,y-s*.13f),s*.12f,Milk);  // ↳ Ruft DrawCircle auf
-            DrawLine(new(x,y-s*.58f),new(x-s*.43f,y-s*.79f),new("639534"),s*.24f,true);return;  // ↳ Ruft DrawLine auf
-        }  // ↳ Ende von Bedingung Valley.TreeFruitKey(key)
+        if(Valley.TreeFruitKey(key)){FruitIcon(key,x,y,size);return;}  // ↳ Baumfrüchte mit eigenem Umriss, siehe FruitForms.cs
         if(!art.TryGetValue(key,out var t))art[key]=t=GD.Load<Texture2D>($"res://Art/{key}.webp");  // ↳ Setzt art[key] auf t=GD.Load<Texture2D>($"res://Art/{key}…, falls !art.TryGetValue(key,out var t)
         var dims=t.GetSize();var rect=dims*(size/Math.Max(dims.X,dims.Y));  // ↳ Initialisiert dims mit t.GetSize()
         DrawTextureRect(t,new(new Vector2(x,y)-rect*.5f,rect),false);  // ↳ Ruft DrawTextureRect auf

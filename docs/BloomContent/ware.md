@@ -321,7 +321,7 @@ ware.apricot · Frischware · Katalogisiert · Datenstruktur vollständig · Sim
 
 8,00 € Grundpreis. Frühe Sommerfrucht, druckempfindlich.
 
-**Siehe auch** [Aprikose](flora.md#fl-005)
+**Siehe auch** [Aprikose](flora.md#fl-005) · [Aprikosenkonfitüre](rezept.md#rezept.aprikosenkonfituere)
 
 **Belege** [spiel](Quellen.md#spiel) · Waren · apricot
 
@@ -332,7 +332,7 @@ ware.peach · Frischware · Katalogisiert · Datenstruktur vollständig · Simul
 
 8,00 € Grundpreis. Saftige Sommerfrucht, kurz haltbar.
 
-**Siehe auch** [Pfirsich](flora.md#fl-147)
+**Siehe auch** [Pfirsich](flora.md#fl-147) · [Pfirsichkompott](rezept.md#rezept.pfirsichkompott)
 
 **Belege** [spiel](Quellen.md#spiel) · Waren · peach
 
@@ -343,9 +343,31 @@ ware.pomegranate · Frischware · Katalogisiert · Datenstruktur vollständig ·
 
 12,00 € Grundpreis. Wärmeliebend. Braucht einen geschützten, sonnigen Platz.
 
-**Siehe auch** [Granatapfel](flora.md#fl-232)
+**Siehe auch** [Granatapfel](flora.md#fl-232) · [Granatapfelgelee](rezept.md#rezept.granatapfelgelee)
 
 **Belege** [spiel](Quellen.md#spiel) · Waren · pomegranate
+
+<a id="ware.pear"></a>
+## Birne
+
+ware.pear · Frischware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+6,50 € Grundpreis. Saftige Spätsommer- und Herbstfrucht. Reift nach der Ernte nach.
+
+**Siehe auch** [Birne](flora.md#fl-017) · [Birnenkompott](rezept.md#rezept.birnenkompott)
+
+**Belege** [spiel](Quellen.md#spiel) · Waren · pear
+
+<a id="ware.cherry"></a>
+## Kirsche
+
+ware.cherry · Frischware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+9,00 € Grundpreis. Kurze Frühsommerernte. Reife Kirschen platzen nach Regen leicht, deshalb rasch verkaufen.
+
+**Siehe auch** [Kirsche](flora.md#fl-099) · [Kirschkonfitüre](rezept.md#rezept.kirschkonfituere)
+
+**Belege** [spiel](Quellen.md#spiel) · Waren · cherry
 
 <a id="ware.chard"></a>
 ## Mangold
@@ -742,3 +764,58 @@ ware.quittengelee · Küchenware · Katalogisiert · Datenstruktur vollständig 
 **Siehe auch** [Quittengelee](rezept.md#rezept.quittengelee)
 
 **Belege** [spiel](Quellen.md#spiel) · JarIcon · d9902f
+
+<a id="ware.aprikosenkonfituere"></a>
+## Aprikosenkonfitüre
+
+ware.aprikosenkonfituere · Küchenware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+31,90 € Grundpreis. 40 Tage ab Fertigstellung.
+
+**Siehe auch** [Aprikosenkonfitüre](rezept.md#rezept.aprikosenkonfituere)
+
+**Belege** [spiel](Quellen.md#spiel) · JarIcon · e8912e
+
+<a id="ware.pfirsichkompott"></a>
+## Pfirsichkompott
+
+ware.pfirsichkompott · Küchenware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+30,90 € Grundpreis. 30 Tage ab Fertigstellung.
+
+**Siehe auch** [Pfirsichkompott](rezept.md#rezept.pfirsichkompott)
+
+**Belege** [spiel](Quellen.md#spiel) · JarIcon · e07a5f
+
+<a id="ware.granatapfelgelee"></a>
+## Granatapfelgelee
+
+ware.granatapfelgelee · Küchenware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+33,90 € Grundpreis. 45 Tage ab Fertigstellung.
+
+**Siehe auch** [Granatapfelgelee](rezept.md#rezept.granatapfelgelee)
+
+**Belege** [spiel](Quellen.md#spiel) · JarIcon · 9b1b30
+
+<a id="ware.birnenkompott"></a>
+## Birnenkompott
+
+ware.birnenkompott · Küchenware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+24,90 € Grundpreis. 30 Tage ab Fertigstellung.
+
+**Siehe auch** [Birnenkompott](rezept.md#rezept.birnenkompott)
+
+**Belege** [spiel](Quellen.md#spiel) · JarIcon · e2cf8a
+
+<a id="ware.kirschkonfituere"></a>
+## Kirschkonfitüre
+
+ware.kirschkonfituere · Küchenware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+33,90 € Grundpreis. 40 Tage ab Fertigstellung.
+
+**Siehe auch** [Kirschkonfitüre](rezept.md#rezept.kirschkonfituere)
+
+**Belege** [spiel](Quellen.md#spiel) · JarIcon · 7d1a2c

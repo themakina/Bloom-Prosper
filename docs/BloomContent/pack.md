@@ -17,7 +17,7 @@ ml = 212 · price = 0.65 · bottle = False
 
 **Datenbezüge** [Behälterglas](stoff.md#stoff.glas)
 
-**Siehe auch** [Behälterglas](stoff.md#stoff.glas) · [Engpass bei Leergut](ereignis.md#ereignis.leer) · [Apfelgelee](rezept.md#rezept.apfelgelee) · [Apfelkraut](rezept.md#rezept.apfelkraut) · [Quittengelee](rezept.md#rezept.quittengelee) · [Gebinde abstellen](szene.md#szene.glas) · [Blütenhonig](ware.md#ware.honig)
+**Siehe auch** [Behälterglas](stoff.md#stoff.glas) · [Engpass bei Leergut](ereignis.md#ereignis.leer) · [Apfelgelee](rezept.md#rezept.apfelgelee) · [Apfelkraut](rezept.md#rezept.apfelkraut) · [Quittengelee](rezept.md#rezept.quittengelee) · [Aprikosenkonfitüre](rezept.md#rezept.aprikosenkonfituere) · [Granatapfelgelee](rezept.md#rezept.granatapfelgelee) · [Kirschkonfitüre](rezept.md#rezept.kirschkonfituere) · [Gebinde abstellen](szene.md#szene.glas) · [Blütenhonig](ware.md#ware.honig)
 
 **Belege** [spiel](Quellen.md#spiel) · JarIcon · 212 ml · native/TalTests/ContentTests.cs · Kauf, Verbrauch und Rückbau klein
 
@@ -32,7 +32,7 @@ ml = 435 · price = 0.95 · bottle = False
 
 **Datenbezüge** [Behälterglas](stoff.md#stoff.glas)
 
-**Siehe auch** [Behälterglas](stoff.md#stoff.glas) · [Apfelmus](rezept.md#rezept.apfelmus) · [Pflaumenmus](rezept.md#rezept.pflaumenmus)
+**Siehe auch** [Behälterglas](stoff.md#stoff.glas) · [Apfelmus](rezept.md#rezept.apfelmus) · [Pflaumenmus](rezept.md#rezept.pflaumenmus) · [Pfirsichkompott](rezept.md#rezept.pfirsichkompott) · [Birnenkompott](rezept.md#rezept.birnenkompott)
 
 **Belege** [spiel](Quellen.md#spiel) · JarIcon · 435 ml · native/TalTests/ContentTests.cs · Kauf, Verbrauch und Rückbau weit
 

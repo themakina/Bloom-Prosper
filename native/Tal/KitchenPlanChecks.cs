@@ -134,7 +134,7 @@ public partial class Main  // ↳ Ergänzt die Spielprobe der Küche um zwei Bed
         var crop=V.S.Lots.Single(l=>l.K=="plum");  // ↳ Ermittelt crop für PlumKitchenChecks.
         Must(crop.N>=3&&crop.Cultivar==variety&&V.BuyPacks(recipe.Pack,1).Ok,"Echte Zwetschgenernte und passendes Glas");  // ↳ Prüft „Echte Zwetschgenernte und passendes Glas“.
         Open("preserves");Selected=stove;yield return 0;  // ↳ Öffnet die Küche am richtigen Herd.
-        for(int i=0;i<(Valley.Library.Recipes.Count+1)/2&&!Ui.Named("Rezept prüfen pflaumenmus");i++){Hit("Apfelrezepte");yield return 0;}  // ↳ Blättert nur bis zum gesuchten Rezept durch die Obsternte.
+        for(int i=0;i<(Valley.Library.Recipes.Count+1)/2&&!Ui.Shows("Rezept prüfen pflaumenmus");i++){Hit("Apfelrezepte");yield return 0;}  // ↳ Blättert nur bis zum gesuchten Rezept durch die Obsternte, ohne es schon beim Suchen anzuklicken.
         Hit("Rezept prüfen pflaumenmus");yield return 0;Hit("Rezeptgüte "+crop.Q);yield return 0;  // ↳ Wählt die Güte der tatsächlichen Ernte im Rezept.
         Hit("Rezept einplanen");yield return 0;  // ↳ Wählt „Rezept einplanen“ und lässt die Ansicht aktualisieren.
         var draft=Ui.KitchenDraft(stove);  // ↳ Ermittelt draft für PlumKitchenChecks.
