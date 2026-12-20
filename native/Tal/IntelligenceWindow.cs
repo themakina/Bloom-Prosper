@@ -48,6 +48,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             File.WriteAllText(DevicePath+".tmp",JsonSerializer.Serialize(draftDevice));  // ↳ Ruft File.WriteAllText auf
             File.Move(DevicePath+".tmp",DevicePath,true);  // ↳ Ruft File.Move auf
             if(device!=draftDevice){  // ↳ Erst ein erfolgreich gespeicherter Wechsel entzieht dem bisherigen Profil die Freigabe.
+                ResetGardenLimits();  // ↳ Erst ein erfolgreich gespeicherter Profilwechsel oder Widerruf verwirft die bisherigen Hinweise.
                 StopBenchmark();  // ↳ Eine abgeschlossene Messung gilt nur für die bisherigen Einstellungen.
                 if(DailyPending&&(Device with{LongerGardenAdvice=draftDevice.LongerGardenAdvice})!=draftDevice)StopDaily();  // ↳ Nur die Gartenfrist betrifft die laufende Dorfentscheidung nicht.
             }  // ↳ Unverändertes Speichern erhält laufende Prüfungen und Tagesanfragen.
@@ -149,7 +150,11 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             return;  // ↳ Beendet den Aufruf
         }  // ↳ Ende von Bedingung !active
         void Set(ModulePolicy policy){  // ↳ Definiert die lokale Funktion Set
-            if(V.ConfigureMind(m.Id,policy).Ok){App.RememberGarden();SelectModule(m.Id);}  // ↳ Führt den Zweig aus, wenn V.ConfigureMind(m.Id,policy).Ok
+            if(V.ConfigureMind(m.Id,policy).Ok){  // ↳ Erst die tatsächlich wirksame Änderung kann eine Gartenfreigabe zurücknehmen.
+                var current=V.Policy(m.Id);  // ↳ Die Rechte des gespeicherten Bereichs gelten auch für den Fristvermerk.
+                if(current.Mode<Assistance.Analysis||current.Permission<Authority.Propose)missedGardenLimits.Remove(m.Id);  // ↳ Eine abgeschaltete Hilfe gibt keinen Hinweis mehr auf ihre frühere Frist.
+                App.RememberGarden();SelectModule(m.Id);  // ↳ Aktualisiert wie bisher die Auswahl und den Hof.
+            }  // ↳ Ende der Freigabeänderung.
         }  // ↳ Ende von Set
         string[] modes=face.Modes.Select(x=>x switch{Assistance.Off=>"Aus",Assistance.Classic=>"Klassisch",Assistance.Analysis=>"Analyse",  // ↳ Initialisiert modes mit ein Array aus face.Modes.Select(x=>x switch{Assistance…
             Assistance.Decision=>"Entscheidung",_=>market?"Autonom mit Preisgrenze":"Täglich automatisch"}).ToArray();  // ↳ Für Assistance.Decision gilt "Entscheidung"

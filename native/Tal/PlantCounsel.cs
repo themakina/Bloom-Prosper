@@ -11,6 +11,24 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     Action<OptionNote>? showOpinion;  // ↳ Legt showOpinion vom Typ Action<OptionNote>? an
     string opinionText="";  // ↳ Initialisiert opinionText mit ""
     long opinionStarted,opinionDeadline;  // ↳ Trennt den tatsächlichen Start von der gewählten Abholfrist
+    ModelTiming? opinionTiming;  // ↳ Nur die offene Gartenfrage hält ihre Versandmessung.
+    readonly Dictionary<string,string> missedGardenLimits=[];  // ↳ Merkt je Gartenhilfe nur die betroffene Bezeichnung im laufenden Hof.
+    internal void ResetGardenLimits()=>missedGardenLimits.Clear();  // ↳ Kein Eintrag gehört zum Spielstand oder zu einem anderen Geräteprofil.
+    string LateGardenActions=>missedGardenLimits.Count==0||!Device.Enabled?"":  // ↳ Zeigt nur die im aktuellen Hof betroffenen Gartenhilfen.
+        "Im Spiel zu spät · "+string.Join(", ",missedGardenLimits.Values);  // ↳ Ein Name pro Hilfe genügt auch bei mehrfacher Überschreitung.
+    string GardenNext=>benchmark is {Done:true,AllTimely:false}?"Testergebnis beachten oder selbst wählen.":  // ↳ Bei unvollständigen oder fehlerhaften Proben dem konkreten Befund Vorrang geben.
+        Device.LongerGardenAdvice?"Last senken oder selbst wählen.":  // ↳ Bei der längsten Wartezeit bleibt die Handwahl frei.
+        Device.Seconds<3?"Dienstlimit prüfen oder selbst wählen.":"3 s testen oder selbst wählen.";  // ↳ Die längere Frist nur bei passendem Dienstlimit anbieten.
+    internal string GardenDelay=>LateGardenActions is {Length:>0} names?names+". "+GardenNext:"";  // ↳ F1 verbindet die beiden Zeilen der Leistungsseite.
+    void RememberGardenLimit(BloomTicket ticket,bool missed,bool used){  // ↳ Ein Prüfauftrag oder ein Treffer im Antwortspeicher belegt keine frische Antwort.
+        if(!missed&&!used)return;  // ↳ Sperre, Abbruch und ungültige Antwort verändern keinen früheren Befund.
+        string module=ticket.Spec.Module;  // ↳ Für jede der drei direkten Hilfen ist genau ein eigener Bereich zuständig.
+        string label=ticket.Spec.Id switch{"botany.bed"=>"Pflanzenrat","creative.seat"=>"Sitzplatz","priority.morning"=>"Morgenrunde",_=>""};  // ↳ Bezieht keine weiteren Modellaufträge ein.
+        if(label=="")return;  // ↳ Neue Fachaufgaben benötigen einen eigenen Nachweis.
+        var rights=V.Policy(module);  // ↳ Prüft bei der Abholung erneut die aktuelle Fachfreigabe.
+        if(used||!Device.Enabled||rights.Mode<Assistance.Analysis||rights.Permission<Authority.Propose)missedGardenLimits.Remove(module);  // ↳ Ein frischer gültiger Vorschlag entlastet allein diese Hilfe.
+        else missedGardenLimits[module]=label;  // ↳ Ein weiteres Fristversäumnis erzeugt keinen zweiten Eintrag.
+    }  // ↳ Ende der örtlichen Zuordnung.
     string ManualNotice{  // ↳ Definiert die Eigenschaft ManualNotice vom Typ string
         get{  // ↳ Ergänzt die Deklaration von ManualNotice
             int separator=opinionText.IndexOf('·');  // ↳ Initialisiert separator mit opinionText.IndexOf('·')
@@ -24,6 +42,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         opinionStop?.Cancel();opinionStop?.Dispose();opinionStop=null;  // ↳ Schließt vor der Messung einen nachträglichen Versand aus
         if(App.Testing&&!collected&&opinion is {} pending&&opinionJob is {} job)  // ↳ Ein bereits beendeter Vorgang wird beim Schließen nicht erneut erfasst
             FinishGarden(pending,job,ReplyKind.Cancelled,System.Environment.TickCount64);  // ↳ Erfasst Themenwechsel, Schließen und Laden als bewusste Rücknahme
+        if(!collected)opinionTiming=null;  // ↳ Bei eigener Auswahl oder Fensterwechsel bleibt keine offene Zeitmessung zurück.
         opinion=null;opinionJob=null;showOpinion=null;opinionText="";  // ↳ Setzt opinion auf null
     }  // ↳ Ende von ForgetOpinion
     void RequestOpinion(Intention ask,Action<OptionNote> present){  // ↳ Definiert die Aktion RequestOpinion
@@ -35,8 +54,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         opinionStarted=System.Environment.TickCount64;  // ↳ Erfasst den Start vor Lastprüfung, Warteschlange und Dienstaufruf
         opinionDeadline=opinionStarted+DeviceBenchmark.GardenLimit(Device);  // ↳ Bindet nur die drei ausdrücklich angefragten Gartenhilfen an die gespeicherte Wahl
         opinionText="Lokale Anfrage läuft · du kannst sofort selbst wählen.";  // ↳ Setzt opinionText auf "Lokale Anfrage läuft · du kannst sofort…
-        opinionTiming=App.Testing?new():null;  // ↳ Nur die isolierte Spielprobe beobachtet den einzelnen Dienstaufruf
-        opinionJob=AskForWindow(ticket,opinionStop.Token,opinionTiming);  // ↳ Gibt nur in der isolierten Probe die Zeitmessung des Fensters weiter
+        opinionTiming=new();  // ↳ Auch im Spiel unterscheidet der Versandzeitpunkt einen Dienstaufruf von einer bloß wartenden Anfrage.
+        opinionJob=AskForWindow(ticket,opinionStop.Token,opinionTiming);  // ↳ Erfasst den Versand für den Fristvermerk und in der Probe zusätzlich die Zeitwerte.
         PollOpinion();  // ↳ Ruft PollOpinion auf
     }  // ↳ Ende von RequestOpinion
     void PollOpinion(){  // ↳ Definiert die Aktion PollOpinion
@@ -46,6 +65,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(!late&&!job.IsCompleted)return;  // ↳ Beendet den Aufruf, falls !late&&!job.IsCompleted
         var show=showOpinion;  // ↳ Bewahrt die Darstellung bis zur Prüfung der Wahl
         string pick="";  // ↳ Nur eine vom Kern bestätigte Antwort darf eine Kennung liefern
+        bool sent=opinionTiming?.Read().Sent==true;  // ↳ Vor dem Abbruch prüfen, ob die Gartenhilfe den lokalen Anbieter bereits aufgerufen hat.
+        bool missed=sent&&late&&Device.Seconds*1000>opinionDeadline-opinionStarted&&  // ↳ Ein früheres oder gleichzeitiges Dienstlimit belegt keinen Engpass der Gartenfrist.
+            (!job.IsCompleted||job.IsCompletedSuccessfully&&job.Result.Kind==ReplyKind.Local);  // ↳ Keine abgelehnte Auswahl oder bereits gemeldete Dienststörung als Fristproblem deuten.
         ForgetOpinion(collected:true);  // ↳ Trennt die Verbindung ohne einen zusätzlichen Widerruf in der Messung
         opinionText=late?"Zeitlimit erreicht · wähle selbst.":  // ↳ Setzt opinionText auf je nach late entweder "Zeitlimit… oder !job.IsCompletedS…
             !job.IsCompletedSuccessfully?"Anfrage abgebrochen · wähle selbst.":  // ↳ Vervollständigt die Zuweisung an opinionText
@@ -55,6 +77,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             opinionText="Lokale Empfehlung · "+choice.Label;  // ↳ Setzt opinionText auf "Lokale Empfehlung · "+choice.Label
             show?.Invoke(choice);pick=choice.Id;  // ↳ Merkt die übernommene Kennung unabhängig von der Beschriftung des Fensters
         }  // ↳ Ende von Bedingung !late&&job.IsCompletedSuccessful…
+        RememberGardenLimit(ticket,missed,sent&&pick!=""&&job.Result.Kind==ReplyKind.Local);  // ↳ Nur eine geprüfte und übernommene frische Auswahl hebt den jeweiligen Hinweis auf.
+        if(!App.Testing)opinionTiming=null;  // ↳ Nach der Abholung verbleibt im Spiel allein die Bezeichnung der betroffenen Hilfe.
         if(App.Testing){  // ↳ Erfasst das Ergebnis erst nach Prüfung und Anzeige im jeweiligen Fenster
             var kind=late?ReplyKind.TimedOut:!job.IsCompletedSuccessfully?ReplyKind.Error:job.Result.Kind;  // ↳ Späte Antworten dürfen nicht als übernommen zählen
             if(pick==""&&kind is ReplyKind.Local or ReplyKind.Cached)kind=ReplyKind.Stale;  // ↳ Die Lage hat sich vor der Übernahme geändert

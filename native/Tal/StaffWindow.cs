@@ -24,19 +24,26 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
 
     sealed record ShiftChoice(int Since,int Start,int Minutes);  // ↳ Merkt die bestätigten Reglerwerte nur im laufenden Hof.
     readonly System.Runtime.CompilerServices.ConditionalWeakTable<Worker,ShiftChoice> shiftChoices=new();  // ↳ Neue und geladene Höfe besitzen eigene Personen, alte werden nicht festgehalten.
-    Worker? shiftPerson;  // ↳ Behält noch nicht bestätigte Eingaben bis zum Wechsel der Person oder des Fensters.
-    void SelectShift(Worker worker){  // ↳ Setzt die Regler nur beim Wechsel und niemals bei jedem Bild zurück.
-        if(shiftPerson==worker)return;  // ↳ Die laufende Bearbeitung bleibt erhalten.
-        shiftPerson=worker;shiftStart=480;shiftLength=240;  // ↳ Der erste Vorschlag beginnt um acht Uhr und dauert vier Stunden.
-        if(!shiftChoices.TryGetValue(worker,out var choice)||choice.Since!=worker.Since)return;  // ↳ Eine Wiedereinstellung übernimmt keine früheren Vorschläge.
-        shiftStart=choice.Start;shiftLength=choice.Minutes;  // ↳ Eine Vormerkung entsteht erst über die Schaltfläche.
+    Worker? shiftPerson;  // ↳ Eine laufende Auswahl gilt nur bis zum Personenwechsel.
+    internal (decimal Planned,decimal Suggested,decimal Remaining) TeamTomorrow;  // ↳ Die Spielprobe liest die tatsächlich gezeigten Summen.
+    internal readonly Dictionary<string,(int Start,int Minutes,decimal Cost,bool Booked,string Block,string Source)> TomorrowRows=[];  // ↳ Nur die Vorschau der sichtbaren Aushilfen prüfen.
+    (int Start,int Minutes,string Source) ShiftSuggestion(Worker worker){  // ↳ Die Regler und die Übersicht verwenden denselben Vorschlag.
+        if(shiftChoices.TryGetValue(worker,out var choice)&&choice.Since==worker.Since)return (choice.Start,choice.Minutes,"Gemerkt");  // ↳ Nur tatsächlich bestätigte Zeiten desselben Arbeitsverhältnisses verwenden.
+        return (480,240,"Standard");  // ↳ Nach Laden oder Neueinstellung beginnt die Auswahl wieder mit vier Stunden ab acht.
+    }  // ↳ Ende des unverbindlichen Vorschlags.
+    void SelectShift(Worker worker){  // ↳ Laufende Änderungen beim Neuzeichnen nicht verwerfen.
+        if(shiftPerson==worker)return;  // ↳ Solange dieselbe Person gewählt ist, gelten die sichtbaren Regler.
+        shiftPerson=worker;(shiftStart,shiftLength,_)=ShiftSuggestion(worker);  // ↳ Die Wahl einer anderen Person übernimmt keine fremden Zeiten.
     }  // ↳ Ende der Vorauswahl.
-    void ConfirmShift(Worker worker,int day){  // ↳ Heute und morgen nutzen dieselben Prüfungen und Preise wie bisher.
-        if(!App.Act(V.BookShift(worker.Key,day,shiftStart,shiftLength),true))return;  // ↳ Eine Ablehnung ersetzt keine bestätigte Wahl.
+    void ConfirmShift(Worker worker,int day,int start,int minutes){  // ↳ Pro Klick genau eine Person und die angezeigten Zeiten übergeben.
+        if(V.Employee(worker.Key)!=worker||!App.Act(V.BookShift(worker.Key,day,start,minutes),true))return;  // ↳ Der Kern prüft jede Buchung unmittelbar vor der Vormerkung.
         shiftChoices.Remove(worker);  // ↳ Pro Person genügt ein Paar aus Beginn und Dauer.
-        shiftChoices.Add(worker,new(worker.Since,shiftStart,shiftLength));  // ↳ Merkt den gewählten Beginn, nicht die aktuelle Minute bei spätem Dienstantritt.
+        shiftChoices.Add(worker,new(worker.Since,start,minutes));  // ↳ Bei spätem Dienstantritt bleibt die gewählte Uhrzeit als Vorschlag erhalten.
     }  // ↳ Ende der ausdrücklich bestätigten Buchung.
-    void ResetStaff(){shiftPerson=null;dismissing=false;rosterFor="";taskStamp=default;taskRows.Clear();teamPart=0;}  // ↳ Definiert die Aktion ResetStaff
+    void ResetStaff(){  // ↳ Beim Verlassen der Personalplanung nur die bestätigten Zeiten behalten.
+        shiftPerson=null;dismissing=false;rosterFor="";taskStamp=default;taskRows.Clear();teamPart=0;  // ↳ Personenauswahl, Aufgaben und Unterseite wie bisher zurücksetzen.
+        TomorrowRows.Clear();TeamTomorrow=default;  // ↳ Keine alten Zeilen beim Hofwechsel anzeigen.
+    }  // ↳ Ende der Rücksetzung.
     WeakReference<Valley>? staffFarm;  // ↳ Die Auswahl des letzten Hofs darf nicht auf die neue Bewerberliste übergehen.
     internal void OpenStaff(int tab=-1,string person=""){  // ↳ Definiert die Aktion OpenStaff
         if(staffFarm==null||!staffFarm.TryGetTarget(out var lastFarm)||lastFarm!=V){  // ↳ Erkennt auch einen neu geladenen Hof mit demselben Startwert.
@@ -126,7 +133,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         },blocked:F.Money>=pay?null:$"Für die Abfindung fehlen {Euro.Show(pay-F.Money)}.",armed:true,control:"Kündigung bestätigen");  // ↳ Ende von anonyme Funktion
     }  // ↳ Ende von DismissPrompt
 
-    void StaffWindow(){  // ↳ Definiert die Aktion StaffWindow
+    void StaffWindow(){  // ↳ Die Übersicht gehört ausschließlich zum geöffneten Schichtbereich.
+        if(App.Testing){TomorrowRows.Clear();TeamTomorrow=default;}  // ↳ Die Probe erkennt auch eine gerade verdeckte Vorschau.
         var crew=V.Crew.ToList();  // ↳ Initialisiert crew mit eine Liste aus V.Crew
         if(dismissing){  // ↳ Führt den Zweig aus, wenn dismissing
             if(crew.Find(x=>x.Key==staffKey) is {} leaving){DismissPrompt(leaving);return;}  // ↳ Führt den Zweig aus, wenn crew.Find(x=>x.Key==staffKey) is {}…
@@ -271,7 +279,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             if(w.Booked is {} b){  // ↳ Führt den Zweig aus, wenn w.Booked is {} b
                 T($"Gebucht   ·   {(b.Day==F.Day?"heute":"morgen")} {Valley.Clock(b.Start)}–{Valley.Clock(b.Start+b.Minutes)} Uhr",1000,305,445,17,Green);  // ↳ Ruft T auf
                 T($"{Euro.Show(Valley.ShiftWage(w.Rate,b.Minutes))} werden beim Schichtbeginn gebucht",1000,333,445,15,Fade);  // ↳ Ruft T auf
-                Button(1000,370,445,42,"Buchung absagen",()=>App.Act(V.CancelBooking(key),true),size:16,control:"Buchung absagen",advice:"Kostenlos, solange die Schicht nicht begonnen hat.");  // ↳ Bietet „Buchung absagen“ als Aktion an
+                if(b.Day==F.Day)Button(1000,370,445,42,"Buchung absagen",()=>App.Act(V.CancelBooking(key),true),size:16,control:"Buchung absagen",advice:"Kostenlos, solange die Schicht nicht begonnen hat.");  // ↳ Einen heutigen Dienst nur hier absagen.
+                else T("Absagen kannst du unten bei „Morgen“.",1000,382,445,16,Fade);  // ↳ Für morgen hat jede Person genau eine Aktion.
             }else{  // ↳ Ende von Bedingung w.Booked is {} b
                 Stepper(286,"Beginn",Valley.Clock(shiftStart),()=>shiftStart-=30,()=>shiftStart+=30,  // ↳ Ruft Stepper auf
                     shiftStart>300?null:"Schichten beginnen frühestens um 05:00 Uhr.",shiftStart<1200?null:"Schichten beginnen spätestens um 20:00 Uhr.","Beginn");  // ↳ Übergibt shiftStart>300?null:"Schichten beginnen…
@@ -280,11 +289,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 T(Euro.Show(Valley.ShiftWage(w.Rate,shiftLength)),1290,304,155,22,Ink,false,true,true);  // ↳ Ruft T auf
                 T("Lohn der Schicht",1290,346,155,14,Fade,false,false,true);  // ↳ Zeichnet den Text „Lohn der Schicht“
                 int begin=Math.Max(shiftStart,(int)Math.Ceiling(F.Minutes));  // ↳ Initialisiert begin mit den größeren Wert aus (shiftStart,(int)Math.Ceiling(F.Minutes))
-                string today=V.BookingBlock(key,F.Day,shiftStart,shiftLength),tomorrow=V.BookingBlock(key,F.Day+1,shiftStart,shiftLength);  // ↳ Legt today, tomorrow vom Typ string an
-                Button(1000,376,218,42,$"Heute   ·   {Valley.Clock(begin)}–{Valley.Clock(begin+shiftLength)}",()=>ConfirmShift(w,F.Day),  // ↳ Bietet „Schicht heute buchen“ als Aktion an
-                    blocked:today==""?null:today,primary:w.Wish<=0,size:15,control:"Schicht heute buchen",advice:"Der Lohn wird erst beim Schichtbeginn gebucht.");  // ↳ Übergibt today==""?null:today
-                Button(1227,376,218,42,$"Morgen   ·   {Valley.Clock(shiftStart)}–{Valley.Clock(shiftStart+shiftLength)}",()=>ConfirmShift(w,F.Day+1),  // ↳ Bietet „Schicht morgen buchen“ als Aktion an
-                    blocked:tomorrow==""?null:tomorrow,size:15,control:"Schicht morgen buchen",advice:"Der Lohn wird erst beim Schichtbeginn gebucht.");  // ↳ Übergibt tomorrow==""?null:tomorrow
+                string today=V.BookingBlock(key,F.Day,shiftStart,shiftLength);  // ↳ Die heutige Schicht benötigt bereits genügend Geld.
+                Button(1000,376,445,42,$"Heute buchen   ·   {Valley.Clock(begin)}–{Valley.Clock(begin+shiftLength)}",()=>ConfirmShift(w,F.Day,shiftStart,shiftLength),  // ↳ Die morgige Schicht steht direkt darunter in der gemeinsamen Übersicht.
+                    blocked:today==""?null:today,primary:w.Wish<=0,size:15,control:"Schicht heute buchen",advice:"Der Lohn wird erst beim Schichtbeginn gebucht.");  // ↳ Die heutige Buchung behält ihre Bedienkennung.
             }  // ↳ Ende von Alternativzweig
         }else{  // ↳ Ende von Bedingung temp
             if(rosterFor!=key){rosterFor=key;rosterDays=w.Days;rosterStart=w.Start;}  // ↳ Führt den Zweig aus, wenn rosterFor!=key
@@ -306,7 +313,54 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 lead==""?null:lead,on:w.Lead,size:15,control:"Tagesplanung",  // ↳ Übergibt lead==""?null:lead
                 advice:"Zu Schichtbeginn gehen deine geplanten Aufträge an das Personal im Dienst. Zuerst an die anderen, den Rest übernimmt, wer die Tagesplanung führt. Nur eine Person führt sie.");  // ↳ Übergibt "Zu Schichtbeginn gehen deine geplanten…
         }  // ↳ Ende von Alternativzweig
+        TomorrowTeam(crew,w);  // ↳ Auch während des heutigen Dienstes bleibt die Planung für morgen offen.
     }  // ↳ Ende von StaffTeam
+
+    void TomorrowTeam(List<Worker> crew,Worker selected){  // ↳ Für jede Aushilfe gibt es genau eine separate Bestätigung oder Absage.
+        if(!crew.Exists(w=>w.Kind==Contract.Aushilfe))return;  // ↳ Feste Dienstpläne bleiben im bisherigen Bereich.
+        int day=F.Day+1,y=461;  // ↳ Drei Zeilen passen unter die Schichtregler.
+        decimal planned=V.MiraDue(day),suggested=0;  // ↳ Feste Verkaufshilfe nur an ihren vereinbarten Tagen berücksichtigen.
+        T("Morgen   ·   Aushilfen",1000,441,285,18,Ink,false,true);  // ↳ Deutlich vom heutigen Dienst abgrenzen.
+        T($"Tag {day}",1285,441,160,15,Fade,right:true);  // ↳ Die Vormerkung gilt nur für den nächsten Tag.
+        foreach(var person in crew){  // ↳ Dieselbe Reihenfolge wie in der Personenwahl.
+            if(V.PlannedShift(person,day) is {} plan)planned+=Valley.ShiftWage(person.Rate,plan.Minutes);  // ↳ Feste Dienste, Lohnfortzahlung und bestätigte Schichten genau einmal zählen.
+            if(person.Kind!=Contract.Aushilfe)continue;  // ↳ Nur Aushilfen lassen sich einzeln buchen.
+            string key=person.Key;bool current=person==selected;  // ↳ Eine zweite Bestätigung verändert weder Personenauswahl noch Regler.
+            var (start,minutes,source)=ShiftSuggestion(person);  // ↳ Eine früher gewählte Dauer ist ohne Bestätigung noch kein Auftrag.
+            var booking=person.Booked;bool booked=booking?.Day==day;  // ↳ Eine heutige Vormerkung bleibt allein über die Personenansicht lösbar.
+            if(booking!=null&&booked)(start,minutes,source)=(booking.Start,booking.Minutes,"Gebucht");  // ↳ Nach dem Laden gelten immer die tatsächlichen gespeicherten Zeiten.
+            else if(current&&!person.OnDuty&&booking==null&&(start!=shiftStart||minutes!=shiftLength))  // ↳ Bei eingeblendeten Reglern die aktuelle Eingabe vorziehen.
+                (start,minutes,source)=(shiftStart,shiftLength,"Auswahl");  // ↳ Ungesicherte Änderungen gelten nur für diese Ansicht.
+            decimal cost=Valley.ShiftWage(person.Rate,minutes);  // ↳ Je Person runden wie bei der echten Lohnzahlung.
+            string block=booked?"":V.BookingBlock(key,day,start,minutes);  // ↳ Die volle Begründung für die gesperrte Schaltfläche kommt aus dem Kern.
+            if(!booked&&block=="")suggested+=cost;  // ↳ Gebuchte oder gesperrte Zeiten erhöhen den Vorschlag nicht.
+            if(App.Testing)TomorrowRows[key]=(start,minutes,cost,booked,block,source);  // ↳ Die Spielprobe verwendet dieselben Werte wie die Zeile.
+            string time=$"{Valley.Clock(start)}–{Valley.Clock(start+minutes)}";  // ↳ Uhrzeiten ändern sich bei der morgigen Buchung nicht.
+            Box(1000,y,445,57,Leaf,10);  // ↳ Zwei lesbare Zeilen lassen Platz für die Einzelaktion.
+            T(FirstName(person),1011,y+17,137,16,Ink,false,true);  // ↳ Die Vornamen entsprechen den Namensschildern der Personen.
+            T(block==""?time:"–",1152,y+17,151,15,Ink,right:true);  // ↳ Vereinbarte oder vorgeschlagene Zeiten zeigen.
+            string note=block==""?source:booking!=null?"Heute gebucht":day<=person.Sick?"Krank":person.Study is {} course&&day<=course.Until?"Fortbildung":"Zeit prüfen";  // ↳ Den Sperrgrund zusätzlich zur vollständigen Bedienhilfe kurz nennen.
+            T(note,1011,y+40,164,15,block!=""?Rust:booked?Green:Fade);  // ↳ Status unabhängig von der Farbe lesbar machen.
+            T(block==""?Euro.Show(cost):"–",1178,y+40,125,15,Ink,right:true);  // ↳ Auch die Kosten eines noch nicht gebuchten Dienstes zeigen.
+            if(booked){  // ↳ Die Absage gilt nur für die tatsächlich angezeigte morgige Buchung.
+                CancelButton(1316,y+8,120,41,"Absagen",()=>{  // ↳ Eine Vormerkung einzeln und ohne Kosten lösen.
+                    if(V.Employee(key)==person&&person.Booked==booking)App.Act(V.CancelBooking(key),true);  // ↳ Nach einem Wechsel keine andere Schicht stornieren.
+                },size:15,control:current?"Buchung absagen":"Morgen absagen "+key,advice:$"{person.Name} morgen ab {Valley.Clock(start)} Uhr kostenlos absagen.");  // ↳ Die bisherige Kennung bleibt für die gewählte Person erhalten.
+            }else ConfirmButton(1316,y+8,120,41,"Buchen",()=>ConfirmShift(person,day,start,minutes),blocked:block==""?null:block,  // ↳ Nur diese eine Vormerkung zur erneuten Kernprüfung übergeben.
+                size:15,control:current?"Schicht morgen buchen":"Morgen buchen "+key,advice:$"{person.Name} morgen {time} Uhr. {Euro.Show(cost)} werden erst zum Dienstbeginn fällig.");  // ↳ Auch per Tastatur Person und Zeitraum eindeutig nennen.
+            y+=62;  // ↳ Nächste Person ohne überlappende Bedienflächen.
+        }  // ↳ Ende der Einzelvorschläge.
+        decimal rest=F.Money-planned-suggested;  // ↳ Ausschließlich morgige Löhne von der heutigen Kasse abziehen.
+        if(App.Testing)TeamTomorrow=(planned,suggested,rest);  // ↳ Auch nach jeder Absage die sichtbare Summe prüfen.
+        void Amount(string label,decimal value,Color ink){  // ↳ Beträge rechtsbündig mit eigenem Platz für große Zahlen.
+            T(label,1000,y,262,15,ink);T(Euro.Show(value),1266,y,179,16,ink,right:true);y+=24;  // ↳ Keine gemeinsame Buchungsfläche anbieten.
+        }  // ↳ Ende einer Summenzeile.
+        y+=12;Amount("Heute in der Kasse",F.Money,Ink);  // ↳ Kein vorhergesagter Kassenstand.
+        Amount(V.MiraDue(day)>0?"Geplant inkl. Mira":"Löhne morgen geplant",planned,Ink);  // ↳ Die bereits vorgemerkten Kosten enthalten auch feste Dienste.
+        Amount("Weitere Vorschläge",suggested,Ink);  // ↳ Nur die noch wählbaren Dienste einbeziehen.
+        Amount(rest<0?"Für alle fehlen":"Rest nach allen Löhnen",Math.Abs(rest),rest<0?Rust:Green);  // ↳ Eine Unterdeckung ist für morgen eine Warnung, keine zusätzliche Sperre.
+        T("Nur Löhne. Zahlung bei Dienstbeginn.",1000,y+2,445,15,Fade);  // ↳ Der Vergleich ist keine Zahlungsgarantie.
+    }  // ↳ Ende der morgigen Teamplanung.
 
     // Zuständigkeit: was die Person selbstständig übernimmt und was mit ihren Aufträgen geschieht.
     void TeamDuties(Worker w,string key){  // ↳ Definiert die Aktion TeamDuties

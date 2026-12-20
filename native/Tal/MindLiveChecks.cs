@@ -5,7 +5,6 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
 public partial class Hud  // ↳ Stellt für die Spielprobe nur technische Merkmale der letzten Auswahl bereit
 {  // ↳ Beginn des flüchtigen Testergebnisses
-    ModelTiming? opinionTiming;  // ↳ Bleibt außerhalb der Spielprobe leer
     internal readonly record struct GardenSample(string Action,int Count,ReplyKind Kind,long Elapsed,string Pick,ModelTimes Times,string Route,bool? MatchesNative);  // ↳ Speichert ausschließlich technische Merkmale
     internal GardenSample? GardenResult;  // ↳ Behält nur die letzte abgeschlossene Anfrage
     internal int GardenFinished {get;private set;}  // ↳ Erlaubt die Gegenprobe auf genau einen Abschluss pro Fensteranfrage
@@ -55,6 +54,10 @@ public partial class Main  // ↳ Definiert die Klasse Main
                 (result.Kind is not (ReplyKind.Cached or ReplyKind.Budget or ReplyKind.Busy or ReplyKind.Inactive or ReplyKind.Native)||times==default),  // ↳ Ein Vorabentscheid bleibt ohne Versand
                 "Messpunkte der Gartenhilfe · "+action);  // ↳ Verhindert eine scheinbar erfolgreiche Messung ohne Dienst
             static string Ms(double? value)=>value is double ms?FormattableString.Invariant($"{ms:0.000} ms"):"–";  // ↳ Trennt fehlende Zeiten von kurzen Aufrufen unabhängig von der Systemsprache
+            bool notice=Ui.GardenDelay!="";  // ↳ Jeder vorbereitete Hof beginnt ohne einen früheren Fristbefund.
+            Must(!notice||times.Sent&&result.Kind==ReplyKind.TimedOut&&result.Elapsed>=DeviceBenchmark.GardenLimit(Ui.Endpoint),  // ↳ Nur eine echte Überschreitung nach Versand darf in die Gerätehilfe gelangen.
+                "Unzutreffender Hinweis zur Gartenfrist · "+action);  // ↳ Eine rechtzeitige, gesperrte oder zwischengespeicherte Wahl löst keinen Hinweis aus.
+            GD.Print($"GARTENHINWEIS · {action} · {(notice?"sichtbar":"kein Hinweis")}");  // ↳ Nur die Aktionskennung und das Vorhandensein des Hinweises protokollieren.
             string comparison=result.MatchesNative switch{true=>"gleich",false=>"abweichend",null=>"–"};  // ↳ Ohne geprüfte Empfehlung bleibt der Vergleich offen
             GD.Print($"GARTENMODELL · {action} · {result.Count} Optionen · {result.Kind} · Abholung {result.Elapsed} ms · Auswahl {(result.Pick==""?"keine":result.Pick)} · keine Buchung"+  // ↳ Genau eine Zeile pro abgeschlossener Anfrage
                 $" · Versand {(times.Sent?"ja":"nein")} · Wartezeit {Ms(times.WaitMs)} · Dienstzeit {Ms(times.ServiceMs)} · {result.Route} · Kernwahl {comparison}");  // ↳ Enthält weder Freitext noch Rohantwort
