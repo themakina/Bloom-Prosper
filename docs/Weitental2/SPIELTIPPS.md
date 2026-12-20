@@ -8,7 +8,7 @@ Die Spieltipps gelten für [Windows 1.4.0.0](https://github.com/themakina/Bloom-
 | --- | --- |
 | Erst einmal umsehen | [Marktviertel in Entwicklung](#das-marktviertel-erkunden) · [Rundgang im Schaugarten](#den-sommergarten-erkunden) · [Kamera](#bedienung-und-kamera) · [Ton und Musik](#ton-und-musik) |
 | Den Garten pflegen | [Beetarten](#welches-beet-passt-zu-meinem-hof) · [Pflanzen und Wasser](#pflanzen-und-wasser) · [Eigene Sorten](#wie-züchte-ich-eine-eigene-sorte) · [Sorten im Hofatlas](#welche-sorten-kann-ich-anbauen) · [Trockenperioden](#was-tun-wenn-es-lange-nicht-regnet) · [Dauerregen](#was-tun-wenn-es-tagelang-regnet) · [Spätfrost](#was-tun-bei-frost-im-frühling) · [Hitze](#was-tun-bei-hitze-im-sommer) · [Starkregen und Hagel](#was-tun-bei-starkregen-und-hagel) · [Temperatur für morgen](#wie-warm-wird-es-morgen) · [Obst und Küche](#obstwiese-und-einkochküche) |
-| Tiere halten | [Hühner](#hühner-versorgen) · [Stallarbeit abgeben](#stallarbeit-abgeben) · [Angeln und Fischzucht](#angeln-und-fische-züchten) |
+| Tiere halten | [Hühner](#hühner-versorgen) · [Stall ausstatten](#stall-ausstatten) · [Stallarbeit abgeben](#stallarbeit-abgeben) · [Angeln und Fischzucht](#angeln-und-fische-züchten) |
 | Den Hof ausbauen | [Beete und Wege](#beete-und-wege-gestalten) · [Gebäude](#bauen-und-material-einkaufen) · [Gelände](#gelände-verändern) |
 | Ware bewegen | [Fachmarkt](#einkauf-und-lieferung) · [Routen](#gartenarbeit-planen) · [Lager und Kühlung](#ernte-lagern-und-kühlen) |
 | Den Betrieb führen | [Dorfhandel](#im-dorf-handeln) · [Personal](#personal-einstellen-und-einplanen) · [Aushilfe und Hofkasse](#einen-ausbau-bezahlen) · [Gewinn und Verlust](#was-verdient-der-hof) · [Hofchronik und Stammkunden](#hofchronik-ansehen-und-stammkunden) · [Dorfschau](#dorfschau-und-schausiegel) · [Schwerpunkte](#schwerpunkte-des-hofs) |
@@ -606,6 +606,16 @@ So kommst du gut durch Guss und Hagel:
 
 **Einkochküche** · Wähle bei einem Rezept „Prüfen“ oder den Hinweis an einer gesperrten Güte. Vergleiche die freien Portionen am Haus, belegte Plätze, Wartezeit, Gebinde und Geld. „Passende Charge ansehen“ wählt die Ware mit passender Güte aus. Bei fehlender Ernte kannst du den Anbau nachschlagen oder den Dorfsee besuchen. „Ansetzen“ beauftragt die Arbeit. Die Kosten fallen erst am Herd an.
 
+> **In Entwicklung · Abfüllen mit Glasheber, Trichter und Flaschenbürste**
+>
+> Wähle in der Einkochküche unten **Abfüllen**. Dort kaufst du einmal für den ganzen Hof den **Glasheber** für 7,90 €, den **Einmachtrichter** für 4,90 € und die **Flaschenbürste** für 3,40 €. Ohne diese Teile arbeitet die Küche wie bisher.
+>
+> **Glasheber** · Sind alle drei Herdplätze belegt und ist dort ein Glas fertig, hebt die Figur es beim nächsten Ansatz auf die Abkühlfläche. Sie hat zwei Plätze. Gläser im Wasserbad bleiben am Herd, bis ihre Kochzeit vorbei ist. Ist die Abkühlfläche voll, bleibt der Herd belegt. Hole die Gläser unter **Abfüllen** mit **Abholen** ins Lager. Auch auf der Abkühlfläche verderben sie nach ihrer Haltbarkeit.
+>
+> **Einmachtrichter** · Beim Abfüllen von Apfelmus gehen ohne Trichter 44 ml daneben, mit Trichter nur 9 ml. Die gesparten 35 ml bleiben im Topf. Dafür brauchst du je Ansatz 0,5 l Spülwasser, also 2,5 statt 2 Liter. Nach 13 Ansätzen Apfelmus derselben Güte reicht der Topfrest für ein **Restglas**. Es braucht keine frischen Äpfel und kein Kochgeld, nur ein leeres Glas aus dem Regal, 2,5 Liter Wasser und einen freien Herdplatz. Fehlt am Herd das Spülwasser, füllt die Figur ohne Trichter ab.
+>
+> **Flaschenbürste** · Mit der Bürste nimmt dein Hof Leergut zurück. Von je zwei verkauften Flaschen Apfelsaft kommt über Nacht eine leer zurück. Die Leergutkiste fasst zwölf Flaschen. Unter **Abfüllen** bürstest du bis zu sechs auf einmal, jede braucht 0,5 l Wasser. Jede dritte Flasche ist beschädigt und wird ausgesondert. Die sauberen Flaschen stehen im Gebinderegal. Der nächste Saft nimmt zuerst eine davon, ohne neuen Flaschenpreis.
+
 **Kompost** · Öffne am Haus „Komposter am Haus“. Fehlen Geld, Reste oder Wasser, führt die Schaltfläche daneben zur passenden Übersicht.
 
 ### Welche Sorten kann ich anbauen?
@@ -640,6 +650,17 @@ Der Plan rechnet mit einem Start heute und einem Herd, der die Ansätze nacheina
 Für Nachwuchs brauchst du einen Hahn und ein befruchtetes Ei. Versorge den Stall drei Nächte lang während der Brut. Nach sieben weiteren versorgten Nächten ist das Küken ausgewachsen.
 
 Angestellte mit dem Fach Tierpflege übernehmen Tränke, Futter, Pflege und Eier für dich. Wie das geht, steht unter [Stallarbeit](#stallarbeit-abgeben).
+
+### Stall ausstatten
+
+> **In Entwicklung auf main** · Im Stall wechselst du oben zwischen **Hühner** und **Ausstattung**. Die Ausstattung nimmt dir tägliche Gänge ab und braucht selbst Pflege.
+
+- **Futterautomat** · Stelle mit dem Regler eine Menge zwischen 50 g und 6 kg ein und wähle **Einfüllen**. Eine Portion Hühnerfutter wiegt 750 g. Sobald im Trog Futter fehlt, rutscht je 750 g im Behälter eine Portion nach, auch in der Nacht. **Entnehmen** legt Futter in die angebrochene Portion neben dem Automaten zurück. Die Seite zeigt, wie viele Nächte Trog und Behälter zusammen reichen.
+- **Tanktränke** · Streue zuerst ein. Dann gießt **Tank füllen** eine Kanne in den Tank, der 24 Liter fasst. Ist der Zulauf offen, läuft jede Nacht so viel in die Rinne, wie die Tiere brauchen. Nach fünf Nächten ist die Rinne verschmutzt. **Rinne reinigen** sperrt den Zulauf und leert die Rinne. Bis du **Zulauf öffnen** wählst, können die Hühner dort nicht trinken.
+- **Einstreu** · **Einstreuen** legt in alle vier Stallfelder frisches Stroh für 6,00 €. Das Feld unter der Tränke wird mit der Zeit nass. Mit **Nasse Stelle** tauschst du nur dieses Feld für 1,50 €. Nasse oder verschmutzte Einstreu senkt das Wohlbefinden.
+- **Brutnest** · Wähle eine Henne als Glucke und markiere mit **Bruteier markieren** bis zu drei befruchtete Eier. Beim Eiersammeln bleiben sie liegen. Die Glucke legt bis zum Schlüpfen nicht. Nach drei versorgten Nächten schlüpfen die Küken.
+
+Was im Automaten, im Tank und in der Einstreu liegt, geht beim Abbau des Stalls verloren. Angestellte füllen Automat und Tank nicht und reinigen auch nicht.
 
 ## Angeln und Fische züchten
 

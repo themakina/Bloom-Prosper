@@ -1,4 +1,5 @@
 using Bloom;  // ↳ Importiert Bloom
+using System.Text.Json.Serialization;  // ↳ Für die optionalen Felder zu Zubehör und Leergut
 using static Bloom.Result;  // ↳ Importiert Bloom.Result
 namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
@@ -9,9 +10,23 @@ public sealed class ContainerStock  // ↳ Definiert die Klasse ContainerStock
     public decimal Paid;  // ↳ Legt Paid vom Typ decimal an
     // A filled vessel belongs to exactly one batch until pickup or spoilage.
     public Dictionary<int,string> Origins=[];  // ↳ Initialisiert Origins mit []
+    // Küchenzubehör (BP-070.04 bis 070.06) mit dem Tag des Kaufs. Ältere Spielstände kennen das Feld nicht.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public Dictionary<string,int>? Tools;  // ↳ Ohne gekauftes Zubehör bleibt der Spielstand wie bisher.
+    // Leergut je Flaschengebinde (BP-070.04). Gebürstete Flaschen zählen nicht zu Bought und lassen sich nicht zurückgeben.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public Dictionary<string,Empties>? Bottles;  // ↳ Entsteht erst mit der ersten zurückgebrachten Flasche.
     public int Left(string id)=>Bought.GetValueOrDefault(id)-Used.GetValueOrDefault(id);  // ↳ Left liefert Bought.GetValueOrDefault(id)-Used…
-    public int Stored=>Bought.Keys.Sum(Left);  // ↳ Stored liefert die Summe für Bought.Keys
+    public int Clean(string id)=>Bottles?.GetValueOrDefault(id)?.Clean??0;  // ↳ Gebürstete Flaschen dieses Gebindes im Regal.
+    public int Empty(string id)=>Left(id)+Clean(id);  // ↳ Alle leeren Gebinde, die ein Ansatz nehmen kann.
+    public int Stored=>Bought.Keys.Sum(Left)+(Bottles?.Values.Sum(b=>b.Clean)??0);  // ↳ Neue und gebürstete Gebinde teilen sich die 24 Regalplätze.
+    public bool Has(string tool)=>Tools?.ContainsKey(tool)==true;  // ↳ Prüft, ob der Hof dieses Zubehör besitzt.
 }  // ↳ Ende von ContainerStock
+// Flaschenkreislauf eines Gebindes. Alle Zähler laufen seit dem Kauf der Flaschenbürste.
+public sealed class Empties  // ↳ Hält Rücklauf, Reinigung und Wiederbefüllung zusammen.
+{  // ↳ Beginn von Empties
+    public int Handed,Back,Refused;  // ↳ Verkaufte Flaschen, leer zurückgebrachte und wegen voller Kiste abgelehnte.
+    public int Crate,Clean,Refilled,Discarded;  // ↳ Ungebürstet in der Kiste, sauber im Regal, wieder befüllt und beim Bürsten ausgesondert.
+    public int Brushed=>Clean+Refilled+Discarded;  // ↳ Alle bisher gebürsteten Flaschen.
+}  // ↳ Ende von Empties
 public sealed record BatchPlan(ContentCard Recipe,ContentCard Vessel,int Available,int Empty,decimal Cost,  // ↳ Definiert den Datensatz BatchPlan
     decimal RawValue,decimal ProductValue,int Nights,bool NeedPurchase,int OutputGrade,string? Origin)  // ↳ Übernimmt RawValue vom Typ decimal
 {  // ↳ Beginn von BatchPlan
@@ -32,7 +47,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     internal static void CheckPacks(State s){  // ↳ Definiert die Aktion CheckPacks
         var p=s.Packs!;  // ↳ Initialisiert p mit s.Packs!
         if(p.Since<1||p.Since>s.Farm.Day||!Euro.Valid(p.Paid)||p.Bought.Any(x=>x.Value is <=0 or >100_000_000||!Library.Packaging.ContainsKey(x.Key))||  // ↳ Lehnt die Eingabe mit InvalidDataException ab, falls p.Since<1||p.Since>s.Farm.Day||!Euro…
-            p.Used.Any(x=>x.Value<=0||x.Value>p.Bought.GetValueOrDefault(x.Key))||p.Stored>Rack||  // ↳ Ruft p.Used.Any auf
+            p.Used.Any(x=>x.Value<=0||x.Value>p.Bought.GetValueOrDefault(x.Key))||p.Stored>Rack||!ValidFilling(s)||  // ↳ Prüft auch Zubehör und Leergut.
             (p.Bought.Count>0&&p.Paid==0)||p.Bought.Count==0&&p.Paid!=0)  // ↳ Ergänzt die Bedingung p.Since<1||p.Since>s.Farm.Day||!Euro.Valid…
             throw new InvalidDataException("Ungültiger Gebindebestand");  // ↳ Lehnt die Eingabe mit InvalidDataException ab
         if(p.Origins.Any(x=>!Library.Varieties.ContainsKey(x.Value)||!s.Farm.Kitchen.Any(b=>b.Id==x.Key&&Library.Recipes.ContainsKey(b.K))))  // ↳ Lehnt die Eingabe mit InvalidDataException ab, falls p.Origins.Any(x=>!Library.Varieties…
@@ -40,7 +55,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         foreach(var id in Library.Packaging.Keys){  // ↳ Verarbeitet jedes id aus Library.Packaging.Keys
             int count=s.Farm.Kitchen.Count(b=>Library.Recipes.TryGetValue(b.K,out var r)&&r.Pack==id);  // ↳ Initialisiert count mit s.Farm.Kitchen.Count(b=>Library.Recipes…
             count+=s.Lots.Where(l=>Library.Recipes.TryGetValue(l.K,out var r)&&r.Pack==id).Sum(l=>l.N);  // ↳ Ergänzt count um s.Lots.Where(l=>Library…
-            if(count>p.Used.GetValueOrDefault(id))throw new InvalidDataException("Mehr Produkte als Gebinde");  // ↳ Lehnt die Eingabe mit InvalidDataException ab, falls count>p.Used.GetValueOrDefault(id)
+            int refilled=p.Bottles?.GetValueOrDefault(id)?.Refilled??0;  // ↳ Wiederbefüllte Flaschen gelten wie neu verbrauchte Gebinde.
+            if(count>p.Used.GetValueOrDefault(id)+refilled)throw new InvalidDataException("Mehr Produkte als Gebinde");  // ↳ Mehr Produkte als neue und wiederbefüllte Gebinde sind unmöglich.
         }  // ↳ Ende von Schleife über Library.Packaging.Keys
     }  // ↳ Ende von CheckPacks
     public static decimal PackQuote(string id,int quantity){  // ↳ Definiert PackQuote mit Rückgabetyp decimal
@@ -60,9 +76,10 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         Packs.Paid+=due;  // ↳ Ergänzt Packs.Paid um due
         return Yes($"{quantity} × {Library.Packaging[id].Name} geliefert   ·   −{Euro.Show(due)}");  // ↳ Ruft Yes auf
     }  // ↳ Ende von BuyPacks
-    internal ContentCard? MissingPackage(string key)=>Library.Recipes.TryGetValue(key,out var r)&&Packs.Left(r.Pack)<1?Library.Packaging[r.Pack]:null;  // ↳ MissingPackage liefert je nach Library.Recipes… entweder Library.Packaging… oder null
+    internal ContentCard? MissingPackage(string key)=>Library.Recipes.TryGetValue(key,out var r)&&Packs.Empty(r.Pack)<1?Library.Packaging[r.Pack]:null;  // ↳ Auch eine gebürstete Flasche zählt als vorhandenes Gebinde.
     bool UsePackage(string key){  // ↳ Definiert UsePackage mit Rückgabetyp bool
-        if(!Library.Recipes.TryGetValue(key,out var r)||Packs.Left(r.Pack)<1)return false;  // ↳ Liefert false, falls !Library.Recipes.TryGetValue(key,out var…
+        if(!Library.Recipes.TryGetValue(key,out var r)||Packs.Empty(r.Pack)<1)return false;  // ↳ Ohne neues oder gebürstetes Gebinde kein Ansatz.
+        if(Packs.Bottles?.GetValueOrDefault(r.Pack) is {Clean:>0} bottle){bottle.Clean--;bottle.Refilled++;return true;}  // ↳ Gebürstete Flaschen werden zuerst wieder befüllt und kosten kein neues Gebinde.
         Packs.Used[r.Pack]=Packs.Used.GetValueOrDefault(r.Pack)+1;  // ↳ Setzt Packs.Used[r.Pack] auf Packs.Used.GetValueOrDefault(r.Pack)+1
         return true;  // ↳ Liefert true
     }  // ↳ Ende von UsePackage
@@ -78,10 +95,11 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         var p=Library.Packaging[r.Pack];var g=r.Cooking!;  // ↳ Initialisiert p mit Library.Packaging[r.Pack]
         // Zutat ist die Frucht der bevorzugten Sorte: Apfel, Zwetschge, Quitte und weitere Baumfrüchte.
         string fruit=Content.Goods[key].Input;  // ↳ Initialisiert fruit mit Content.Goods[key].Input
-        int left=Packs.Left(p.Id);  // ↳ Initialisiert left mit Packs.Left(p.Id)
+        int left=Packs.Empty(p.Id);  // ↳ Zählt neue und gebürstete Gebinde.
+        decimal vessel=Packs.Clean(p.Id)>0?0:p.Container!.Price;  // ↳ Eine gebürstete Flasche kostet kein neues Gebinde.
         string? origin=SourceLot(fruit,g,grade);  // ↳ Initialisiert origin mit SourceLot(fruit,g,grade)
         int quality=origin==g.Preferred?Math.Min(2,grade+1):grade;  // ↳ Initialisiert quality mit je nach origin==g.Preferred entweder Math.Min(2,grade… oder grade
-        return new(r,p,FreeIngredient(fruit,grade),left,g.Cost+p.Container!.Price,  // ↳ Liefert eine neue Instanz mit (r,p,FreeIngredient(fruit,grade),left,g…
+        return new(r,p,FreeIngredient(fruit,grade),left,g.Cost+vessel,  // ↳ Kochkosten und Preis des Gebindes, das der Ansatz tatsächlich nimmt.
             Game.Value(fruit,grade,g.Count),Game.Price(key,quality),g.Nights,left==0,quality,origin);  // ↳ Übergibt Game.Value(fruit,grade,g.Count)
     }  // ↳ Ende von ForecastBatch
 }  // ↳ Ende von Valley

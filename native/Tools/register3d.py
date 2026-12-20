@@ -275,9 +275,12 @@ LOG.update(Hoflebenspiel='Gartenleben-Linux')  # ↳ Bindet das Tierverhalten un
 PROBE_TYPES.update(Hoflebenspiel='Spiel')  # ↳ Kennzeichnet die tatsächlich im Client nachgespielten Abläufe.
 EVIDENCE.update(Hoflebenspiel='Wildbienen und Kreditregeln im Linux-Spiel')  # ↳ Nennt die im Protokoll geprüften Entscheidungen.
 
-LOG.update(Kochspiel='Kochplan-Linux')  # ↳ Bindet die Küchenproben an den geprüften Hof.
+LOG.update(Kochspiel='Abfuellen-Linux')  # ↳ Herd, Rezeptprüfung und Kochplan wurden mit dem Abfüllen geändert und im selben Lauf erneut geprüft.
 PROBE_TYPES.update(Kochspiel='Spiel')  # ↳ Verweist auf die im Client ausgeführten Arbeitsschritte.
 EVIDENCE.update(Kochspiel='Gemeinsame Zutaten und eigene Obsternte im Linux-Spiel')  # ↳ Beschreibt die beiden neuen Abläufe am Herd.
+LOG.update(Abfuellkern='Abfuellen-Linux', Abfuellspiel='Abfuellen-Linux')  # ↳ Kern und Bedienwege des Abfüllens im selben Linux-Lauf.
+PROBE_TYPES.update(Abfuellkern='Kern', Abfuellspiel='Spiel')  # ↳ Trennt die Kernproben von der Bedienprobe in der Küche.
+EVIDENCE.update(Abfuellkern='Glasheber, Einmachtrichter, Flaschenbürste und Preisschutz im Spielkern', Abfuellspiel='Zubehörkauf, Abkühlfläche, Restglas und Bürstgang über die Küchenansicht')  # ↳ Beschreibt die belegten Teilfunktionen BP-070.04 bis 070.06.
 
 LOG.update(Pflanzspiel='Pflanzplatz-Linux')  # ↳ Bindet die Bedienprobe an den geprüften Hof.
 PROBE_TYPES.update(Pflanzspiel='Spiel')  # ↳ Kennzeichnet den Weg über die Beetkarte im Client.
@@ -778,6 +781,11 @@ LOG.update(Klangkern="Arbeitstoene-Linux", Klangspiel="Arbeitstoene-Linux")  # �
 LOG.update(Hofuebergabekern="Hofuebergabe-Linux", Hofuebergabespiel="Hofuebergabe-Linux")  # ↳ Kern und Hofkasse der Hofübergabe stammen aus demselben Lauf.
 PROBE_TYPES.update(Hofuebergabekern="Kern", Hofuebergabespiel="Spiel")  # ↳ Trennt die Übergabebilanz im Kern von der Bedienung in der Hofkasse.
 EVIDENCE.update(Hofuebergabekern="Sperren ohne Wirkung, bytegleiche Vorschau, Bestätigung mit Übergabebilanz und Chronik, elf manipulierte Spielstände und ausgebauter Hof mit Zwilling", Hofuebergabespiel="Hofkasse → Kassenstand → Hofübergabe und Hofsuche mit Sperren, Abbruch, Laden vor der Bestätigung, Bestätigung, Chronik und langem Namen ohne Kürzung")  # ↳ Keine Windows-Bedienung und keine persönliche Abnahme ableiten.
+
+# BP-050.04, 051.02, 053.01 und 053.03: Ausstattung des Hühnerstalls. Kern und Stallfenster stammen aus demselben Linux-Lauf.
+LOG.update(Stallkern="Stallpflege-Linux", Stallspiel="Stallpflege-Linux")  # ↳ Futterautomat, Tanktränke, Einstreu und Brutnest stammen aus demselben Lauf.
+PROBE_TYPES.update(Stallkern="Kern", Stallspiel="Spiel")  # ↳ Trennt die Stallrechnung im Kern von der Bedienung im Stallfenster.
+EVIDENCE.update(Stallkern="Futterautomat, Tanktränke, Einstreu je Feld, Brutnest und abgewiesene Manipulationen mit Laden", Stallspiel="Seite Ausstattung im Hühnerstall mit Klicks, Speichern und Laden")  # ↳ Nennt die belegten Teile der Stallpflege.
 
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
