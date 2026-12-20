@@ -232,6 +232,37 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Drain();Ui.EndProbe();Open("");yield return 0;  // ↳ Den vorbereiteten Dienst wieder freigeben.
         GD.Print("OK DIAGNOSEZUGANG · Kurzpflege gesperrt, Rat auf ausdrückliche Frage, Freigabewechsel, Standort statt Behandlung und eine Handpflege");  // ↳ Keine echte Modellinferenz behaupten.
     }  // ↳ Ende des Bedienwegs.
+    IEnumerable<int> CarePermissionChecks(){  // ↳ Über echte Aufgaben und Steuerelemente auf den begrenzten Pflegeweg gelangen.
+        Open("");LoadWorld(Valley.Create(263));yield return 0;  // ↳ Ein eigener Hof ohne vorausgesetzte Freigabe.
+        foreach(int x in new[]{0,2,4})Must(V.Order("hoe",new(x,0)).Ok,"Pflegebeet anlegen");  // ↳ Drei getrennte Standorte erlauben mehrere Wegvarianten.
+        Drain();foreach(var bed in V.F.Tiles)Must(V.Order("sow",V.By(bed.Id)!.At,"radish").Ok,"Radieschen für Pflegeweg");  // ↳ Eine Kultur mit bekanntem Wasserbedarf aussäen.
+        Drain();foreach(var bed in V.F.Tiles)bed.Soil.SetMoisture(15);  // ↳ An allen drei Standorten ist die gleiche Einzelgabe erforderlich.
+        var all=V.PlanMorning(V.MorningSettings);decimal each=all.Beds.First().Litres,stock=all.Supply;  // ↳ Messgrößen vor dem Öffnen unabhängig bestimmen.
+        Must(each>0&&all.Water==3*each,"Drei gleich große Gießgaben");  // ↳ Die knappe Freigabe muss eine echte Teilentscheidung bewirken.
+        Open("jobs");yield return 0;Hit("Morgenrunde");yield return 0;  // ↳ Erst die unabhängige Handplanung mit ihrer eigenen Gießauswahl öffnen.
+        Must(Ui.Widget<OptionButton>("care.water").Selected==(int)CareWater.Bedarf&&Ui.HasAction("Runde starten"),"Handrunde vor den Grenzen");Open("");yield return 0;  // ↳ Die Auswahl behält ihr eigenes Bedienfeld.
+        int text=Desk.Text;Desk.Text=120;Open("options");yield return 0;Hit("Bloom Intelligence");yield return 0;  // ↳ Mit größter Schrift und klassischem Entscheidungsweg starten.
+        foreach(int frame in Module("Bloom Botany","botany"))yield return frame;  // ↳ Den Fachbereich über das Suchfeld finden.
+        Hit("Pflegegrenzen");yield return 0;Ui.Widget<CheckButton>("route.cap").ButtonPressed=true;yield return 0;Ui.AuditPremium();  // ↳ Wassergrenze bewusst einschalten.
+        void Litres(string value){var editor=Ui.Widget<LineEdit>("route.water.number");editor.Text=value;editor.EmitSignal(LineEdit.SignalName.TextChanged,value);}  // ↳ Die normale Eingabe samt deutscher Dezimalschreibweise nutzen.
+        Litres("84,01");yield return 0;Must(!Ui.HasAction("Grenzen speichern")&&V.Policy("botany").Care==null,"Ungültige Liter sperren");  // ↳ Keine alte oder gerundete Menge übernehmen.
+        Litres("0");yield return 0;Ui.Widget<SpinBox>("route.time.number").Value=60;yield return 0;Hit("Grenzen speichern");yield return 0;  // ↳ Die Gießwege zunächst vollständig sperren.
+        Hit("Bereich zurücksetzen");yield return 0;Hit("Pflegegrenzen");yield return 0;Hit("Ohne Grenzen");yield return 0;Hit("Abbrechen");yield return 0;  // ↳ Ein verworfener Entwurf hebt den Rahmen nicht auf.
+        Must(V.Policy("botany").Care is {Water:0,Minutes:60},"Pflegegrenzen überstehen Abbruch und Rücksetzen");  // ↳ Aktive Werte direkt am Hof ablesen.
+        Hit("Zur Tagesplanung");yield return 0;yield return 0;Ui.AuditPremium();  // ↳ Die sichtbare Begründung am tatsächlichen Einstieg prüfen.
+        Must(Ui.Proposal is {Available:false} closed&&closed.State.Block.Contains("Pflegegrenzen")&&!Ui.HasAction("Pflegeweg starten")&&!V.Busy,"Kein Auftrag außerhalb der Pflegegrenzen");  // ↳ Keine gesperrte Auswahl bestätigen.
+        Hit("Pflegegrenzen prüfen");yield return 0;Litres(Bloom.Measures.Entry(each,Bloom.Unit.Litre));yield return 0;Hit("Grenzen speichern");yield return 0;  // ↳ Genau eine Dosis über den direkten Rückweg freigeben.
+        Hit("Zum Spielmenü");yield return 0;Open("");LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Gespeicherte Grenze im neu eingelesenen Hof verwenden.
+        Open("options");yield return 0;Hit("Bloom Intelligence");yield return 0;Hit("Tagesplanung");yield return 0;Hit("Pflegewege vergleichen");yield return 0;yield return 0;  // ↳ Einen echten neuen Vergleich aufrufen.
+        Must(V.Policy("botany").Care==new CareRouteLimits(each,60)&&Ui.Proposal is {Available:true} pick&&pick.State.Options.All(o=>o.Id!="all")&&!V.Busy,"Nur erlaubte Teilwege vor Bestätigung");  // ↳ Keine Gesamtrunde im Modell- oder Handvorschlag.
+        Hit("Pflegeweg starten");yield return 0;Must(V.Player.Jobs.Count(j=>j.Tool=="water"&&j.NeedCap==each&&j.DoseLitres==0)==1,"Ein gebundener Gießauftrag");  // ↳ Die normale Zustimmung startet genau eine begrenzte Bedarfsaufgabe.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;Drain();Desk.Text=text;  // ↳ Den vollständigen Arbeitsweg nach dem Laden abschließen.
+        Must(V.F.Tiles.Count(V.Game.Wet)==1&&stock-V.S.Water.Can-V.S.Water.Well==each,"Genau eine bestätigte Einzelgabe");  // ↳ Wasser und tatsächliche Versorgung am Ende abgleichen.
+        Open("jobs");yield return 0;Hit("Morgenrunde");yield return 0;  // ↳ Auch bei gespeicherten Grenzen die übrigen Beete manuell bedienen.
+        Must(Ui.Widget<OptionButton>("care.water").Selected==(int)CareWater.Bedarf&&Ui.HasAction("Runde starten"),"Handrunde nach den Grenzen");  // ↳ Das unabhängige Gießfeld bleibt nach der KI-Ansicht erreichbar.
+        Hit("Runde starten");yield return 0;Drain();Must(V.F.Tiles.All(V.Game.Wet)&&stock-V.S.Water.Well-V.S.Water.Can==all.Water,"Manuelle Restpflege ohne zusätzliche Sperre");  // ↳ Die freie Restmenge vollständig und genau einmal verwenden.
+        GD.Print("OK PFLEGEWEGRECHT · 120 % Schrift, ungültige Liter, Nullgrenze, Rückweg, Abbruch, Teilrunde und eine Gießgabe nach Laden");  // ↳ Einen eigenen sichtbaren Nachweis ausgeben.
+    }  // ↳ Ende der Freigabeprobe.
     IEnumerable<int> TourPermissionChecks(){  // ↳ Im eigenen Hof über die Bedienelemente der Bereiche steuern.
         Open("");LoadWorld(Valley.Create(263));yield return 0;V.F.Money=200;  // ↳ Frische Marktbedingungen.
         Must(V.Build("stand",new(0,5)).Ok,"Hofstand für Tour");Stock("apple",3);Stock("radish",3);  // ↳ Zwei Waren für echte Dorfwege.
@@ -263,6 +294,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         foreach(var step in ContractMemoryChecks())yield return step;  // ↳ Getrennter Betrieb ohne Modellzugriff.
         foreach(var step in FarmOfferChecks())yield return step;  // ↳ Den eigenständigen Preisweg im Talgeschehen vor den Logistikrechten prüfen.
         foreach(var step in TourPermissionChecks())yield return step;  // ↳ Tourgrenzen und Aussprache vor dem ersten Einzelgebot prüfen.
+        foreach(var step in CarePermissionChecks())yield return step;  // ↳ Pflegeweg einschließlich Mengenwahl und echtem Auftrag im Spiel prüfen.
         foreach(var step in HealthAccessChecks())yield return step;  // ↳ Die Diagnosefreigabe über die Spieloberfläche prüfen.
         foreach(var step in PriceAdviceChecks())yield return step;  // ↳ Den Empfehlungsweg von der anschließenden verbindlichen Zusage trennen.
         phase="Bloom Intelligence";  // ↳ Setzt phase auf "Bloom Intelligence"

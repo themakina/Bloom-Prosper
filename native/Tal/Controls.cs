@@ -310,6 +310,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             c.TextSubmitted+=_=>{if(!InvalidAmount(id))DismissEdit();};  // ↳ Ergänzt c.TextSubmitted um _=>{if(!InvalidAmount(id)…
             return c;  // ↳ Liefert c
         });  // ↳ Ende von anonyme Funktion
+        float extra=Math.Clamp(editor.GetCombinedMinimumSize().X-93,0,Math.Max(0,width-260));  // ↳ Für größere Schrift wie beim Minutenfeld Platz vor dem Plusknopf schaffen.
+        if(extra>0){  // ↳ Bei normaler Breite die ursprüngliche Anordnung behalten.
+            editor.Position=ScreenRect(new(x+width-159-extra,y,93+extra,36)).Position;editor.Size=new(93+extra,36);  // ↳ Das rechte Ende des Zahlfelds neben der Plustaste festhalten.
+        }  // ↳ Ende der Anpassung an die Mindestbreite.
         edits[key]=text=>{  // ↳ Setzt edits[key] auf text=>{ if(Measures.TryRead(text,unit,out…
             if(Measures.TryRead(text,unit,out var next)&&Measures.Fits(next,unit,low,high)&&next%step==0){  // ↳ Führt den Zweig aus, wenn Measures.TryRead(text,unit,out var next…
                 invalidMeasures.Remove(id);set(next);  // ↳ Entfernt id aus invalidMeasures
@@ -320,7 +324,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             next=Math.Clamp(next,low,high);  // ↳ Setzt next auf den begrenzten Wert aus (next,low,high)
             editor.Text=Measures.Entry(next,unit);set(next);  // ↳ Setzt editor.Text auf Measures.Entry(next,unit)
         }  // ↳ Ende von Choose
-        var slider=Field(id,new(x,y,width-211,36),info,()=>{  // ↳ Initialisiert slider mit Field(id,new(x,y,width-211,36),info,()=>{…
+        var slider=Field(id,new(x,y,width-211-extra,36),info,()=>{  // ↳ Die nötige Zusatzbreite nur vom Schieberegler nehmen.
             var s=new HSlider{Scrollable=false};  // ↳ Initialisiert s mit ein neues Objekt vom Typ HSlider
             s.ValueChanged+=v=>Change(id,(int)Math.Round(v));return s;  // ↳ Ergänzt s.ValueChanged um v=>Change(id,(int)Math.Round(v…
         });  // ↳ Ende von anonyme Funktion
@@ -330,7 +334,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         slider.SetValueNoSignal((double)(value/step));  // ↳ Ruft slider.SetValueNoSignal mit (double)(value/step) auf
         if(!editor.HasFocus()&&!InvalidAmount(id))editor.Text=Measures.Entry(value,unit);  // ↳ Setzt editor.Text auf Measures.Entry(value,unit), falls !editor.HasFocus()&&!InvalidAmount(id)
         setting=false;  // ↳ Setzt setting auf false
-        Button(x+width-202,y,36,36,"−",()=>Choose(value-Increment()),  // ↳ Bietet „−“ als Aktion an
+        Button(x+width-202-extra,y,36,36,"−",()=>Choose(value-Increment()),  // ↳ Mit dem Zahlenfeld nach links rücken.
             blocked:(value>low||InvalidAmount(id))?null:"Untergrenze erreicht · "+Measures.Show(low,unit),control:id+".minus",advice:info);  // ↳ Übergibt (value>low||InvalidAmount(id)…
         Button(x+width-59,y,36,36,"+",()=>Choose(value+Increment()),  // ↳ Bietet „+“ als Aktion an
             blocked:(value<high||InvalidAmount(id))?null:"Obergrenze erreicht · "+Measures.Show(high,unit),control:id+".plus",advice:info);  // ↳ Übergibt (value<high||InvalidAmount(id)…
