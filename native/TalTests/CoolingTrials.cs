@@ -3,6 +3,37 @@ using Tal;  // ↳ Importiert Tal
 // Same account and same perishable goods before the forecast and on waking.
 public static partial class LogisticsTests  // ↳ Definiert die Klasse LogisticsTests
 {  // ↳ Beginn von LogisticsTests
+    internal static void FilterNight(){  // ↳ Den Dienst zuerst ohne Anschluss und danach an genau einem Schuppen prüfen.
+        var v=Valley.Create(263);v.F.Money=600;int id=Build(v,new(4,3),true);  // ↳ Kühltechnik und Dach regulär bezahlen.
+        v.F.Forecast="cloud";Yes(v.Finish());Yes(v.InstallBattery(id));v.F.Forecast="rain";Yes(v.Finish());  // ↳ Eine Kilowattstunde am bewölkten Vortag laden.
+        Supply(v,"apple",12);Send(v,new(0,id,6));Send(v,new(0,id,6));Yes(v.StartWaterBook());  // ↳ Ein realer Kühlbedarf entsteht durch die eingelagerten Chargen.
+        Check(v.Cold(id)!.Battery!.Charge==1&&v.CoolingPlan().Single() is {Cost:.16m,Grid:.48m},"Ausgangslage mit 1 kWh");  // ↳ Der Regen liefert dem Kühlraum heute eine halbe Kilowattstunde.
+        var r=new WaterRecipe(8.5m,0,true);decimal cash=v.F.Money;var old=ValleyStore.Encode(v);  // ↳ Für beide Abrechnungen denselben Stand verwenden.
+        var draft=v.PlanBlend(r,id,930);var night=v.AfterBlend(draft);  // ↳ Vom ganzen Akku 930 Wh für die Nacht schützen.
+        Check(draft is {Ok:true,Price:1.25m,Supply:{Battery:.07m,Grid:.032m,GridCost:.01m,Saving:.02m,Discount:.03m,Service:1.24m}}&&  // ↳ Die 32 Wh dürfen weder entfallen noch als voller Netzbedarf gelten.
+            night is {Grid:.55m,Discharge:.93m,Cost:.19m,After:0}&&old.SequenceEqual(ValleyStore.Encode(v)),"Vorschau und Folgekosten");  // ↳ Ein günstigerer Dienst kann am Abend teurer werden.
+        Check(!v.PlanBlend(r,id,931).Ok&&!v.PlanBlend(r,v.Well.Id,0).Ok&&!v.PlanBlend(r with{Filter=false},id,0).Ok,"Ungültige Stromwahl");  // ↳ Kein stilles Runden und keine Verbindung mit einem fremden Verbraucher.
+        var ordinary=Reload(v);Work(ordinary,ordinary.CommissionBlend(ordinary.PlanBlend(r)));  // ↳ Der bisherige mobile Dienst benötigt weder Hausstrom noch Zähler.
+        Check(ordinary.S.Water.Quality!.Power==null&&ordinary.F.Money==cash-1.27m&&ordinary.Cold(id)!.Battery!.Charge==1,"Pauschale ohne Anschluss");  // ↳ Kein Preisnachlass allein durch einen vorhandenen Akku.
+        var hold=Reload(v);Yes(hold.SetBatteryHold(id,true));Check(!hold.CommissionBlend(draft).Ok,"Veraltetes Angebot");  // ↳ Eine zwischenzeitlich gesperrte Ladung nicht einplanen.
+        Check(hold.PlanBlend(r,id,0) is {Price:1.27m,Supply:{Battery:0,Grid:.102m,GridCost:.03m}},"Halten lässt den Gesamtpreis unverändert");  // ↳ Der Dienst gibt nur den Netzanteil ab.
+        Check(v.PlanBlend(new(1.5m,0,true),id,0) is {Price:.43m,Supply:{Battery:.01m,Grid:.008m,Saving:0}},"Rundung erfindet keinen Cent");  // ↳ Die Grenze zwischen zwei gerundeten Teilbeträgen erzeugt keine Ersparnis.
+        var series=Reload(v);for(int i=0;i<3;i++){  // ↳ Auch mehrere Aufträge halten gemeinsam dieselbe Reserve.
+            Work(series,series.CommissionBlend(series.PlanBlend(new(4,0,true),id,930)));series=Reload(series);  // ↳ Nacheinander 40, 30 und 0 Wh entnehmen.
+        }  // ↳ Die volle Kanne muss jetzt 12 Liter enthalten.
+        Check(series.S.Water.Quality!.Power is {Litres:12,Battery:.07m,Grid:.074m}&&series.Cold(id)!.Battery!.Charge==.93m,"Mehrere Entnahmen unter gemeinsamer Grenze");  // ↳ Bei der letzten Gabe stammen alle 48 Wh aus dem Netz.
+        Yes(v.CommissionBlend(draft));Check(!v.CommissionBlend(draft).Ok&&v.F.Money==cash,"Keine doppelte Zusage");  // ↳ Die Entnahme ist erst am Brunnen kostenpflichtig.
+        Corrupt(v,s=>s.Player.Jobs[0]=s.Player.Jobs[0] with{Supply=draft.Supply! with{Well=1}});  // ↳ Auftrag und Angebot dürfen nicht auseinanderfallen.
+        var interrupted=Reload(v);interrupted.Cancel();Check(interrupted.S.Water.Quality!.Power==null&&interrupted.Cold(id)!.Battery!.Charge==1,"Abbruch");  // ↳ Beim Abbruch weder Strom noch Wasser verbrauchen.
+        var stopped=Reload(v);Yes(stopped.SetBatteryHold(id,true));Until(stopped,()=>!stopped.Busy);  // ↳ Erst nach Bestätigung wird die Reserve gesperrt.
+        Check(stopped.S.Water.Can==0&&stopped.F.Money==cash&&stopped.Cold(id)!.Battery!.Charge==1,"Kein ungefragter Netzersatz");  // ↳ Eine teurere Leistung benötigt eine neue Zustimmung.
+        v=Reload(v);Until(v,()=>!v.Busy);v=Reload(v);var water=v.S.Water.Quality!;  // ↳ Nach der wirklichen Entnahme den Zähler aus dem Spielstand lesen.
+        Check(water.Power is {Litres:8.5m,Battery:.07m,Grid:.032m,GridCost:.01m,Saved:.02m}&&water.TreatmentPaid==1.25m&&water.CanCost==1.25m&&  // ↳ Die verbleibende Kanne trägt exakt den bezahlten Dienstpreis.
+            v.F.Money==cash-1.25m&&v.Cold(id)!.Battery!.Charge==.93m&&v.CoolingPlan().Single()==night,"Aufbereitung einmalig am Brunnen");  // ↳ Die ursprüngliche Prognose zählt die Entnahme nicht noch einmal.
+        Corrupt(v,s=>s.S.Water.Quality!.Power=water.Power! with{Battery=.11m});  // ↳ Eine größere Entnahme als der Gesamtbedarf muss scheitern.
+        Yes(v.Finish());v=Reload(v);Check(v.Ledger.Meter[0] is {FromBattery:.93m,Cost:.19m}&&v.Cold(id)!.Battery!.Charge==0&&v.F.Money==cash-1.44m,"Nachtreserve nur einmal entladen");  // ↳ Der Kühlzähler enthält keine Aufbereitung.
+        Console.WriteLine("OK FILTERSTROM · 102 Wh, 70 aus dem Akku und 32 vom Netz, 930 Wh Nachtreserve, 1,25 € Dienst samt Reststrom und 0,19 € Kühlung");  // ↳ Die Nacht kann den Preisvorteil überwiegen.
+    }  // ↳ Alle Versuche bleiben auf demselben Testhof.
     static void PumpReserve(){  // ↳ Prüft die gemeinsame Abendabrechnung von Kühlraum, Pumpe und Regentonne.
         var start=Valley.Create(263);start.F.Money=600;  // ↳ Finanziert die Anschaffungen im Prüfhof.
         Check(Valley.BaseReach==6&&Valley.SolarReach==9&&Valley.PumpKwh==.01m,"Grundradius und Solarunterstützung");  // ↳ Hält die vereinbarten Grenzwerte unabhängig von der Verbrauchsrechnung fest.

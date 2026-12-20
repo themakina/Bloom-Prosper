@@ -93,5 +93,48 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(Ui.WoodNote.Contains("Obst 16 · Laubbaum 0")&&Ui.WoodNote.Contains("Streu 2"),"Tauwetter · "+Ui.WoodNote);  // ↳ Nur einmal aus dem tatsächlichen Holzlager abziehen.
         Open("");yield return 0;  // ↳ Die nachfolgenden Prüfungen starten ohne geöffnete Karte.
         GD.Print("OK HOLZKARTE · gefallene Obstzweige nach Laden, 18 auf 16 und zwei Streu nach Regen");  // ↳ Getrennte Holzarten und Flächenbezug im Spiel bestätigen.
+        LoadWorld(Valley.Create(263));yield return 0;  // ↳ Noch kein Transport auf diesem Hof.
+        Ui.OpenNature(new Cell(3,1));yield return 0;Hit("Natur Spielregeln");yield return 0;  // ↳ Tatsächlicher Weg über die Vegetationskarte.
+        Hit("Ausbreitung Mittel");yield return 0;Hit("Samenwege");yield return 0;  // ↳ Stand ohne Nacht.
+        Must(!Ui.HasAction("Samenziel 0"),"Eintrag vor erster Nacht");Hit("Zurück zu Spielregeln");yield return 0;Open("");  // ↳ Kein erfundener Eintrag.
+        Must(V.Finish().Ok&&V.LastSeedRoutes.Count>5,"Ameisenwege auf der Frühlingswiese");  // ↳ Mehr als eine Seite im neuen Stand.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Echte Beobachtungen wiederherstellen.
+        var entry=V.LastSeedRoutes[5];var account=ValleyStore.Encode(V);  // ↳ Auswahl der zweiten Seite und Vergleich der Buchungen.
+        Ui.OpenNature(entry.Source);yield return 0;Hit("Natur Spielregeln");yield return 0;Hit("Samenwege");yield return 0;  // ↳ Die Quelle vor dem Wechsel ansteuern.
+        Ui.AuditPremium();Hit("Nächste Seite");yield return 0;Hit("Samenziel 5");yield return 0;  // ↳ Reale Schaltflächen und Seitenfolge prüfen.
+        Must(Ui.SeedLocation==entry.Target&&account.SequenceEqual(ValleyStore.Encode(V)),"Samenweg zum Ziel ohne Buchung");  // ↳ Die Karte bewegt keine Figur.
+        Open("");yield return 0;  // ↳ Standortansicht schließen.
+        GD.Print("OK SAMENKARTE · Ausbreitung Mittel, leerer Beginn, zweite Seite nach Laden, Ziel ohne erneute Buchung");  // ↳ Nachweis für das Beobachtungsfenster.
+        LoadWorld(Valley.Create(263));yield return 0;  // ↳ Unberührte Wiese für eine tatsächliche Trittspur.
+        V.SetNature(HabitatSettings.Natural with{Traffic=3});  // ↳ Starke Verdichtung bei häufiger Nutzung.
+        V.F.Money=500;Must(V.Checkout(V.QuoteBasket([new("werk.gabel",1)])).Ok&&V.CollectGoods().Ok,"Grabegabel aus dem Fachmarkt");Drain();  // ↳ Werkzeuge erst nach dem Abholen verwenden.
+        Cell worn=new(0,0),beside=new(1,0);  // ↳ Die Figur wechselt zwischen zwei benachbarten Metern.
+        for(int i=0;i<10;i++){  // ↳ Mehrfach dieselbe Strecke gehen.
+            Must(V.Order("walk",beside).Ok&&V.Order("walk",worn).Ok,"Trittspur anlegen");Drain();  // ↳ Keine künstliche Bodenänderung in der Bedienprobe.
+        }  // ↳ Ende des Gehens.
+        Must(V.FloraAt(worn).Compaction>0&&V.FloraAt(beside).Compaction>0,"Beide Meter verdichtet");  // ↳ Ehe die Grabegabel angeboten wird.
+        Ui.OpenNature(worn);yield return 0;Hit("Natur Spielregeln");yield return 0;Hit("Samenwege");yield return 0;Ui.AuditPremium();  // ↳ Der Platz auf der Karte bleibt gewählt.
+        Hit("Mit Grabegabel lockern");Must(V.Player.Jobs.Single().Tool=="loosen_soil"&&V.FloraAt(worn).Compaction>0,"Grabegabel erst bei Abschluss");  // ↳ Gegen die Sofortwirkung beim Klick.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));Drain();yield return 0;  // ↳ Auftrag und Ort überleben das Laden.
+        Ui.OpenNature(worn);yield return 0;Hit("Natur Spielregeln");yield return 0;Hit("Samenwege");yield return 0;  // ↳ Der bearbeitete Meter ist danach gesperrt.
+        Must(!Ui.HasAction("Mit Grabegabel lockern")&&V.FloraAt(worn).Compaction==0&&V.FloraAt(beside).Compaction>0,"Andere Zielzelle oder zweite Freigabe");  // ↳ Nachbar weiterhin verdichtet.
+        Open("");yield return 0;  // ↳ Zum Hof zurück.
+        GD.Print("OK BODENARBEIT · zehn Fußwege hin und zurück, Standortkarte, Grabegabel, Laden und unveränderter Nachbarmeter");  // ↳ Eigener Bediennachweis.
+        Cell tree=new(0,0),hedge=new(4,2);  // ↳ Freie, voneinander getrennte Meter auf derselben Wiese.
+        var wood=V.Diary.Nature!.Land!.Wood;  // ↳ Das vorhandene Speicherraster auf einen alten Bestand einstellen.
+        int AtStem(Cell c)=>(c.Z+36)*72+c.X+36;  // ↳ Weltmittelpunkt im Wiesenraster des Tals.
+        wood[AtStem(tree)]=Vegetation.Crown;wood[AtStem(hedge)]=wood[AtStem(hedge.Offset(1,0))]=Vegetation.Stem;  // ↳ Eine Krone und zwei benachbarte Heckenmeter.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Die Landschaft vollständig aus dem gespeicherten Hof erzeugen.
+        Must(World.WildTrees==1&&World.WildHedges==2,"Kronen und Hecken vor Rodung");  // ↳ Tatsächlich hochgeladene Modelle zählen.
+        Ui.OpenNature(tree);yield return 0;Hit("Natur Spielregeln");yield return 0;Hit("Samenwege");yield return 0;  // ↳ Über die Standortkarte zum einzelnen Stamm.
+        Must(!Ui.HasAction("Wildgehölz roden"),"Rodung vor Erwerb der Baumsäge");Open("");  // ↳ Die Grabegabel ersetzt keine Säge.
+        Must(V.Checkout(V.QuoteBasket([new("werk.baumsaege",1)])).Ok&&V.CollectGoods().Ok,"Baumsäge abholen");Drain();  // ↳ Tatsächlicher Besitz vor der Rodung.
+        foreach(var chosen in new[]{tree,hedge}){  // ↳ Dieselbe Bedienfolge für beide Wuchsformen.
+            Ui.OpenNature(chosen);yield return 0;Hit("Natur Spielregeln");yield return 0;Hit("Samenwege");yield return 0;Ui.AuditPremium();  // ↳ Auch die Baumhöhe muss in die Karte passen.
+            Hit("Wildgehölz roden");Must(V.Player.Jobs.Single().Tool=="clear_wood"&&V.FloraAt(chosen).Woody,"Kein vorgemerkter Sägeeinsatz");  // ↳ Noch keine sofortige Wirkung.
+            LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));Drain();yield return 0;  // ↳ Der aktuelle Auftrag bleibt nach Laden erhalten.
+            Must(World.WildTrees==0&&World.WildHedges==(chosen==tree?2:0)&&V.FloraAt(hedge.Offset(1,0)).Woody,"Kronenwechsel oder Nachbarstamm");  // ↳ Der verbleibende Einzelstamm ist kein Heckenstreifen mehr.
+        }  // ↳ Ende der Rodungen.
+        GD.Print("OK WILDWUCHS · Baumkrone, zwei Heckenmeter, Baumsäge, Standortkarte, Laden und verbleibender Einzelstamm");  // ↳ Sichtprüfung beider Formen und ihrer Entfernung.
     }  // ↳ Ende von GroundMoistureChecks
 }  // ↳ Ende von Main

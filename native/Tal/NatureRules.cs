@@ -94,7 +94,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
 
     static readonly (string Title,string Detail)[] rules=[  // ↳ Initialisiert rules mit [ ("Verwilderung","Gras, Jungbäume und…
         ("Verwilderung","Gras, Jungbäume und Gehölze auf eigenem, ungenutztem Land. Eingänge bleiben frei."),  // ↳ Ergänzt das Feld rules
-        ("Ausbreitung","Wind trägt Laub und Samen. Ab Mittel wandert Löwenzahn in Rasen und Beete."),  // ↳ Ergänzt das Feld rules
+        ("Ausbreitung","Ab Mittel tragen Wind, Ameisen und abfließender Regen einzelne Samen."),  // ↳ Ergänzt das Feld rules
         ("Tritt & Radspuren","Leicht erzeugt nur Spuren. Ab Mittel verdichtet sich Boden. Mit Schäden leiden Pflanzen unter Rädern."),  // ↳ Ergänzt das Feld rules
         ("Mikroklima","Verdunstung verbraucht Bodenfeuchte. Anhaltender Stress kann Wachstumstage kosten."),  // ↳ Ergänzt das Feld rules
         ("Pflanzenschäden","Stark kann Pflanzen töten. Totalausfall nur nach Bestätigung unter Bestand."),  // ↳ Ergänzt das Feld rules
@@ -106,9 +106,47 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         ("Dauerregen","Anhaltender Regen staut Wasser in schweren Böden, lässt Kulturen faulen und verknappt verderbliche Ware."),  // ↳ Ergänzt das Feld chainRules
         ("Spätfrost","Klare Frühlingsnächte unter null erfrieren junge Kulturen und Apfelblüten und verknappen junge Ware.")  // ↳ Ergänzt das Feld chainRules
     ];  // ↳ Ergänzt das Feld chainRules
+    int meadowRoutePage=-1;  // ↳ Nur die sichtbare Seite der vergangenen Nacht merken.
+    internal Cell SeedLocation=>sampleCell;  // ↳ Prüft die tatsächlich gewählte Karte nach dem Sprung aus einer Zeile.
+    void MeadowRoutePage(){  // ↳ Jeder Weg nennt genau eine Quelle, ein Ziel und die transportierte Art.
+        var routes=V.LastSeedRoutes;  // ↳ Nur ablesen, keine erneute Verteilung.
+        const int rows=5;int last=Math.Max(0,(routes.Count-1)/rows);meadowRoutePage=Math.Min(meadowRoutePage,last);  // ↳ Wechsel auf einen kleineren Bestand bleibt sicher.
+        T($"Samenwege · letzte Nacht · {routes.Count} Einträge",146,187,1040,24,Ink,false,true);  // ↳ Gezählt werden Einträge, nicht geerntete Pflanzen.
+        Button(1160,161,291,43,"Zurück zu Spielregeln",()=>meadowRoutePage=-1,size:16);  // ↳ Einfacher Rückweg ohne Umschalten der Ausbreitung.
+        Hint("Ab Ausbreitung Mittel wandert Löwenzahn mit dem Wind. Ameisen tragen Veilchensamen auf lockerem Boden. Regen spült Breitwegerich bergab. Im Beet ist ein Eintrag noch keine Keimung.",148,233,1289,Fade,17,24);  // ↳ Wetter, Bodenzustand und Art verbinden.
+        if(routes.Count==0)T("Kein Eintrag in der letzten Nacht. Lass einen blühenden Wiesenstreifen stehen.",150,328,1250,19,Ink);  // ↳ Auch vor dem ersten Tageswechsel verständlich.
+        for(int r=0;r<rows;r++){  // ↳ Die übrigen Wege sind über die Seiten erreichbar.
+            int index=meadowRoutePage*rows+r;if(index>=routes.Count)break;  // ↳ Die letzte Seite kann kürzer sein.
+            var way=routes[index];int y=300+57*r;  // ↳ Eine Zeile pro angekommenem Samen.
+            string spot=way.Bed>0?$"Eintrag an Beet #{way.Bed}":way.Via switch{SeedWay.Regen=>"Bodendeckung",SeedWay.Ameise=>"Blühangebot",_=>"Rosette"};  // ↳ Die Wirkung richtet sich nach Ziel und Art.
+            Box(140,y,1316,52,new Color("e4eee7"),9);  // ↳ Quelle und Ziel gehören sichtbar zu derselben Beobachtung.
+            T(way.Species,153,y+27,225,18,Ink,false,true);T(way.Via.ToString(),386,y+27,133,16,Green);  // ↳ Keine Farbcodierung nötig.
+            T(spot,528,y+27,306,17,Ink);  // ↳ Keine zusätzliche Wassergabe oder Tierbuchung.
+            Button(847,y+5,292,42,$"Von {way.Source.X} / {way.Source.Z}",()=>{meadowRoutePage=-1;OpenNature(way.Source);},size:16,control:"Samenquelle "+index);  // ↳ Die tatsächliche Wiese aufsuchen.
+            Button(1151,y+5,289,42,$"Nach {way.Target.X} / {way.Target.Z}",()=>{meadowRoutePage=-1;OpenNature(way.Target);},size:16,control:"Samenziel "+index);  // ↳ Am Ziel nachsehen, ob gejätet werden muss.
+        }  // ↳ Ende der Wege.
+        if(last>0){  // ↳ Keine unnötige Seitenleiste für einen kleinen Hof.
+            Button(143,601,213,42,"Vorherige Seite",()=>meadowRoutePage--,blocked:meadowRoutePage==0?"Erste Seite.":null,size:16);  // ↳ Die erste Seite nicht unterschreiten.
+            T($"{meadowRoutePage+1} / {last+1}",367,622,119,17,Ink,true);  // ↳ Sichtbarer Stand.
+            Button(498,601,213,42,"Nächste Seite",()=>meadowRoutePage++,blocked:meadowRoutePage==last?"Letzte Seite.":null,size:16);  // ↳ Die letzte Seite nicht überschreiten.
+        }  // ↳ Ende der Seitenwahl.
+        var ground=V.FloraAt(sampleCell);bool woody=ground.Woody&&V.MeadowAllowed(sampleCell);  // ↳ Erst kräftiges Wildholz entfernen, dann den freiliegenden Boden lockern.
+        var check=woody?V.CheckWildWood(sampleCell):V.CheckLoosening(sampleCell);  // ↳ Die Karte bezieht sich auf genau einen Standort.
+        Box(140,659,1316,152,new Color("e4eee7"),12);  // ↳ Boden und Wildgehölze teilen sich den Arbeitsbereich.
+        string plant=ground.Mature?"Wildbaum":V.WildHedge(sampleCell)?"Hecke":"Wildgehölz";  // ↳ Dieselben Reifegrenzen wie im Landschaftsbild.
+        string label=woody?$"{plant} · {Vegetation.BrushHeight(ground.Shrubs):F2} m":"Boden";  // ↳ Bei Gehölzen die tatsächliche Schattenhöhe nennen.
+        T($"{label} {sampleCell.X} / {sampleCell.Z}   ·   Verdichtung {ground.Compaction} / 255   ·   Spuren {ground.Tracks} / 255",157,691,940,19,Ink,false,true);  // ↳ Koordinaten und Belastung vor der Bestätigung prüfen.
+        Hint(check.Message,157,726,872,check.Ok?Green:Rust,17,24);  // ↳ Bei fehlendem Werkzeug den Kauf und die Abholung erklären.
+        Button(1060,681,374,47,woody?"Wildgehölz roden":"Mit Grabegabel lockern",()=>{  // ↳ Wahl nach dem angezeigten Zustand festhalten.
+            if(App.Act(woody?V.ClearWildWood(sampleCell):V.LoosenSoil(sampleCell))){meadowRoutePage=-1;App.Open("");}  // ↳ Bei veränderter Lage keinen Ersatzauftrag erteilen.
+        },blocked:check.Ok?null:check.Message,size:17,primary:true);  // ↳ Der Fachbefehl prüft den Einsatz nochmals.
+        Button(1060,743,374,47,"Andere Stelle wählen",()=>{meadowRoutePage=-1;climateTab=0;},size:16);  // ↳ Zurück zur ursprünglichen Standortkarte.
+    }  // ↳ Ende des Samenfensters.
     void RulesPage()  // ↳ Definiert die Aktion RulesPage
     {  // ↳ Beginn von RulesPage
-        T("Je Hof und unabhängig von der Grafik. Die klassischen Wasser-, Nährstoff- und Standortregeln bleiben separat.",142,186,1307,18,Fade);  // ↳ Ruft T auf
+        if(meadowRoutePage>=0){MeadowRoutePage();return;}  // ↳ Die Beobachtungen brauchen keine neue Registerkarte.
+        T("Die Einstellungen gelten je Hof. Grafik, Wasser und Nährstoffe bleiben getrennt.",142,186,977,18,Fade);  // ↳ Den Platz rechts für die Beobachtungen freihalten.
+        Button(1160,161,291,43,"Samenwege & Boden",()=>meadowRoutePage=0,size:17,control:"Samenwege");  // ↳ Die letzte Nacht aus den Spielregeln öffnen.
         var options=V.Nature;  // ↳ Initialisiert options mit V.Nature
         int dry=V.DryRule,rain=V.WetRule,frost=V.FrostRule;  // ↳ Legt dry, rain, frost vom Typ int an
         // Eine Regel der Wetterketten wird zuerst gesetzt. Lehnt der Kern sie ab, bleibt auch die Vorgabe stehen.

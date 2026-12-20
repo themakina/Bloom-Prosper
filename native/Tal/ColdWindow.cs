@@ -190,9 +190,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         T(q.Pump>0?$"Pumpe −{Kwh(q.Pump)}   ·   Rest {Kwh(q.After)}":$"Nach der Nacht   ·   {Kwh(q.After)}",1011,613,403,17,Green,false,true);  // ↳ Die tatsächliche Prognose zieht bei einem Ausfall keinen Strom ab.
         T($"Dach {Kwh(q.Production)}   ·   Ungenutzt {Kwh(q.Intake.Unused)}",1011,639,403,16,Ink);  // ↳ Bei vollem Speicher verfällt der restliche Überschuss ohne Vergütung.
         ChoiceButton(1011,659,197,42,"Reserve halten",()=>App.Act(V.SetBatteryHold(q.Site,true)),selected:battery.Hold,size:16,  // ↳ Verzichtet bei weiterlaufendem Laden auf eine Entnahme.
-            advice:"Sperrt den Speicher auch für die Regenstation. Fehlenden Kühlstrom liefert das Netz bis zum Limit.");  // ↳ Erklärt den möglichen Mehrbezug.
+            advice:"Sperrt den Speicher für Kühlung, Regenstation und Wasseraufbereitung. Fehlenden Kühlstrom liefert das Netz bis zum Limit.");  // ↳ Die Sperre gilt auch für die neue Tagesentnahme.
         ChoiceButton(1217,659,197,42,"Reserve nutzen",()=>App.Act(V.SetBatteryHold(q.Site,false)),selected:!battery.Hold,size:16,  // ↳ Erlaubt der Kühlung den Zugriff auf die vorhandene Ladung vor dem Netzbezug.
-            advice:"Zuerst kühlen, dann nach dem Plan der Regenstation bewässern. Abrechnung um Mitternacht.");  // ↳ Die Moduswahl verbraucht selbst keinen Strom.
+            advice:"Gibt den Akku für gewählte Aufbereitungen frei. Um Mitternacht kommt die Kühlung vor der Regenstation.");  // ↳ Die Freigabe allein beauftragt keinen Verbrauch.
     }  // ↳ Ende der Speicherkarte.
     void PowerGraph(){  // ↳ Zeigt die letzten 28 Tageswerte aller Kühlzellen neben der Speicherkarte.
         var flow=S.Flow!;  // ↳ Nutzt den abgerechneten Verbrauch des Hofs.

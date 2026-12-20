@@ -1081,11 +1081,25 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(Panel=="ledger"&&Ui.HasAction("Zum Vertrag"),"Kreditregeln nennen den Vertrag");  // ↳ Prüft „Kreditregeln nennen den Vertrag“
         Ui.AuditPremium();  // ↳ Ruft Ui.AuditPremium auf
         Open("");V.F.Money=1;yield return 0;  // ↳ Ruft Open mit "" auf
+        for(int guard=0;guard<37&&V.F.Day<37;guard++)Must(V.Finish().Ok,"Tagesabschluss bis zur Restrukturierung");  // ↳ Echte Frist aus dem geltenden Vertrag.
+        Open("ledger");yield return 0;Hit("Hofkasse");yield return 0;Hit("Ratenplan");yield return 0;  // ↳ Die letzte Woche über den normalen Ratenplan öffnen.
+        Must(V.Restructuring() is {Deadline:43,Shortfall:>0}&&Ui.HasAction("Restrukturierung prüfen"),"Letzte sieben Abende im Ratenplan");  // ↳ Ein Blick auf die Lücke löst keinen Verkauf aus.
+        Ui.AuditPremium();Hit("Restrukturierung prüfen");yield return 0;Ui.AuditPremium();  // ↳ Freiwillige Entscheidung zwischen Verkauf und Abwarten.
+        Open("");yield return 0;  // ↳ Ohne einen Auftrag endet später der Betrieb.
         for(int guard=0;guard<90&&!V.FarmClosed;guard++)Must(V.Finish().Ok,"Tagesabschluss bis zur Betriebsaufgabe");  // ↳ Wiederholt den Schritt, solange guard<90&&!V.FarmClosed
         Simulate(.1f);yield return 0;yield return 0;  // ↳ Ruft Simulate mit .1f auf
         Must(V.FarmClosed&&V.Bank.Closed>=43&&Panel=="profiles"&&!Ui.HasAction("×")&&Note.StartsWith("Betriebsaufgabe an Tag "+V.Bank.Closed),  // ↳ Prüft V.FarmClosed&&V.Bank.Closed>…
             $"Nur Spielstände nach der Betriebsaufgabe · {Panel} · {Note}");  // ↳ Übergibt $"Nur Spielstände nach der Betriebsaufgabe…
         Ui.AuditPremium();  // ↳ Ruft Ui.AuditPremium auf
+        var frozen=ValleyStore.Encode(V);  // ↳ Die beiden Registerkarten haben keine wirtschaftliche Wirkung.
+        Hit("Bilanz und Chronik");yield return 0;Ui.AuditPremium();  // ↳ Zum tatsächlichen Abschlussabend.
+        Must(Ui.HasAction("Schlussbilanz")&&Ui.HasAction("Hofchronik")&&!Ui.HasAction("Jetzt speichern"),"Zwei Abschlussseiten");  // ↳ Kein Überschreiben des letzten spielbaren Hofs.
+        Hit("Hofchronik");yield return 0;Ui.AuditPremium();  // ↳ Vollständiger Eintrag statt abgeschnittener Kurzmeldung.
+        KeyPress(Key.Escape);yield return 0;yield return 0;  // ↳ Die Auswahl der Spielstände muss offen bleiben.
+        Must(Panel=="profiles"&&Ui.HasAction("Bilanz und Chronik")&&!Ui.HasAction("Figur anpassen"),"Rückkehr zur Platzwahl");  // ↳ Der geschlossene Betrieb bleibt eingefroren.
+        Hit("Bilanz und Chronik");yield return 0;Hit("Hofchronik");yield return 0;Hit("Schlussbilanz");yield return 0;Hit("Zu den Speicherplätzen");yield return 0;  // ↳ Gegenprobe über die ausdrückliche Rückkehr.
+        Must(frozen.SequenceEqual(ValleyStore.Encode(V)),"Abschlussansichten ohne neue Buchung oder Meldung");  // ↳ Eigentum, Zeit und Belege bleiben erhalten.
+        GD.Print("OK SCHLUSSBILANZ 3D · Restrukturierung, Bauteilverkauf ohne Zusage, Bilanz, Chronik und beide Rückwege ohne Folgebuchung");  // ↳ Erst nach der Rückkehr zur Platzwahl belegt.
         int closedOn=V.F.Day;Open("");Simulate(.1f);yield return 0;yield return 0;  // ↳ Initialisiert closedOn mit V.F.Day
         Must(Panel=="profiles"&&V.F.Day==closedOn,"Kein Weiterspielen nach der Betriebsaufgabe");  // ↳ Prüft „Kein Weiterspielen nach der Betriebsaufgabe“
         GD.Print("OK BETRIEBSAUFGABE IM SPIEL · Schalter erst neben der Sanierung und anfangs aus, Vertrag nennt die Regel, Aufgabe an Tag ",V.Bank.Closed,", danach nur Laden oder ein neues Spiel, die Zeit steht still");  // ↳ Gibt "OK BETRIEBSAUFGABE IM SPIEL ·… aus

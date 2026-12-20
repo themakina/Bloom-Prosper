@@ -26,6 +26,7 @@ public sealed record TaskOrder(string Tool,Cell Goal,int Id=0,string K="",int Q=
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public decimal UnitPrice {get;init;}  // ↳ Definiert die Eigenschaft UnitPrice vom Typ decimal
     // Null retains the full reservoir for existing saves. Zero means just the crop's current demand.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public int? WaterTarget {get;init;}  // ↳ Definiert die Eigenschaft WaterTarget vom Typ int?
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public FilterPower? Supply {get;init;}  // ↳ Die bestätigte Stromaufteilung an den Auftrag am Brunnen binden.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public int? WaterCap {get;init;}  // ↳ Nur Gießaufträge mit einer bei der Regel bestätigten Grenze behalten sie bis zur vollständigen Gabe.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public decimal? DoseLitres {get;init;}  // ↳ Definiert die Eigenschaft DoseLitres vom Typ decimal?
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Cut {get;init;}  // ↳ Definiert die Eigenschaft Cut vom Typ int
@@ -42,6 +43,18 @@ public sealed record TaskOrder(string Tool,Cell Goal,int Id=0,string K="",int Q=
 }  // ↳ Ende von TaskOrder
 // Visual receipt of the latest handover. Never a second, saleable stock of goods.
 public sealed record Purchase(string K,int Units);  // ↳ Definiert den Datensatz Purchase
+public sealed record Garb(int Shirt,int Pants,int Oilskin,int Hat)  // ↳ Eine Garnitur merkt sich auch das Ölzeug für Niederschlag
+{  // ↳ Prüft alle Farb- und Schnittindizes vor dem Modellaufbau
+    internal bool Valid=>Shirt is >=0 and <6&&Pants is >=0 and <3&&Oilskin is >=0 and <4&&Hat is >=0 and <3;  // ↳ Nur vorhandene Stoffe und Kopfbedeckungen zulassen
+}  // ↳ Die Spuren verwaltet die Person getrennt von der Stoffwahl
+
+public sealed record Attire(int Frame,int Skin,int Style,int Hair,Garb Work,Garb Leisure,bool Visiting)  // ↳ Körper und Frisur gelten für beide Garnituren
+{  // ↳ Die Ausgangswerte entsprechen der bisherigen Figur
+    public static Attire First(bool male)=>new(male?1:0,0,male?0:1,0,new(male?1:0,0,0,0),new(2,1,1,1),false);  // ↳ Freizeit beginnt mit grünem Hemd und ohne Kappe
+    [JsonIgnore] public Garb Active=>Visiting?Leisure:Work;  // ↳ Einen Wechsel nur über das gewählte Fach vornehmen
+    internal bool Valid=>Frame is 0 or 1&&Skin is >=0 and <4&&Style is >=0 and <3&&Hair is >=0 and <4&&Work is {Valid:true}&&Leisure is {Valid:true};  // ↳ Unvollständige und unbekannte Kombinationen ablehnen
+}  // ↳ Die Werte sind nach der Freigabe unveränderlich
+
 public sealed class Agent  // ↳ Definiert die Klasse Agent
 {  // ↳ Beginn von Agent
     public int Id;  // ↳ Legt Id vom Typ int an
@@ -54,6 +67,10 @@ public sealed class Agent  // ↳ Definiert die Klasse Agent
     public Cell? Next;  // ↳ Legt Next vom Typ Cell? an
     public double Alpha,Metres,Rest,Work;  // ↳ Legt Alpha, Metres, Rest, Work vom Typ double an
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int SoilMarks;  // ↳ Legt SoilMarks vom Typ int an
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public Attire? Clothes;  // ↳ Alte Höfe tragen unverändert die gewohnte Arbeitskleidung
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int StoredMarks;  // ↳ Die abgelegte Garnitur behält ihre eigenen Arbeitsspuren
+    internal bool ValidClothes=>Clothes==null?StoredMarks==0:Id==0&&Clothes.Valid&&StoredMarks is >=0 and <=100;  // ↳ Nur die Hoffigur besitzt einen Schrank
+    public int MarksFor(bool visiting)=>visiting==(Clothes?.Visiting??false)?SoilMarks:StoredMarks;  // ↳ Vor der Freigabe beide Fächer ohne Umbuchung zeigen
     // Accumulate on successful work only, never per frame or queued action.
     internal void Stain(TaskOrder job,int moisture){  // ↳ Definiert die Aktion Stain
         int exposure=job.Tool switch{  // ↳ Initialisiert exposure mit den passenden Fall für job.Tool
@@ -140,6 +157,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         "aisle"=>0,  // ↳ Ohne vorgegebene Dauer. Der Besuch endet erst am Ausgang.
         "tie"=>4/ClockRate,"vase_fetch" or "vase_set" or "vase_collect" or "vase_return"=>1/ClockRate,"collect_goods"=>1.35,"receive_goods"=>1.05,"draw_well"=>2.8,"draw_tank"=>2.3,"purify"=>6.0,"water_sample"=>3.1,"empty_can"=>1.2,  // ↳ Für "collect_goods" gilt 1.35
         "blend"=>3.8,"sift"=>2.5,"packrun"=>1.4,"handout"=>1.8,"unload" or "recall"=>1.15,  // ↳ Für "blend" gilt 3.8
+        "clear_wood"=>10,  // ↳ Ein kräftiges Gehölz von Hand zu roden dauert länger als ein Mähgang.
+        "loosen_soil"=>3.5,  // ↳ Die Handgabel lockert genau einen Bodenmeter als eigene Arbeit.
         "wildmeal"=>2,  // ↳ Frische Blätter werden in einem eigenen Arbeitsgang verarbeitet.
         "dandelion" or "wildleaves"=>1.25,  // ↳ Das Pflücken dauert so lange wie ein einfacher Erntegang.
         "uproot"=>2.3,"mow"=>3.3,"prune"=>3.8,"nurse"=>2.6,"save_seed"=>2.35,"cross"=>3.4,"sit"=>PauseMinutes/ClockRate,  // ↳ Für "uproot" gilt 2.3
@@ -155,6 +174,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         "draw_well"=>"Brunnen dosieren","draw_tank"=>"Regenwasser holen","purify"=>"Wasser aufbereiten",  // ↳ Für "draw_well" gilt "Brunnen dosieren"
         "water_sample"=>"Wasser prüfen","empty_can"=>"Kanne leeren",  // ↳ Für "water_sample" gilt "Wasser prüfen"
         "blend"=>"Kompost ansetzen","sift"=>"Kompost sieben","packrun"=>"Ladung abholen","unload"=>"Ware einlagern","handout"=>"Dorfrunde","recall"=>"Rücktransport",  // ↳ Für "blend" gilt "Kompost ansetzen"
+        "clear_wood"=>"Wildgehölz roden",  // ↳ Der Arbeitsweg benennt die einzelne Rodung.
+        "loosen_soil"=>"Boden mit der Grabegabel lockern",  // ↳ Der Handgriff auf der Standortkarte erstellt kein neues Beet.
         "wildleaves"=>"Für die Küche pflücken","wildmeal"=>"Wildsalat zubereiten",  // ↳ Die zwei Wege zur Küchenportion getrennt darstellen.
         "dandelion"=>"Löwenzahn pflücken und essen",  // ↳ Benennt die unmittelbare Verwendung als Wildsalat.
         "uproot"=>"Pflanzen entfernen","mow"=>"Mähen","prune"=>"Krone schneiden","nurse"=>"Pflanzen pflegen","save_seed"=>"Saatgut gewinnen","cross"=>"Blüten kreuzen",  // ↳ Für "uproot" gilt "Pflanzen entfernen"
@@ -162,7 +183,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         "earth"=>"Erdarbeiten","return"=>"Rücktransport","deliver"=>"Einlagern","load"=>"Ware abholen","cook"=>"Einkochen","jar"=>"Glas abholen","hen_hen"=>"Henne einziehen lassen","hen_rooster"=>"Hahn einziehen lassen",  // ↳ Für "earth" gilt "Erdarbeiten"
         "hen_water"=>"Tränke füllen","hen_feed"=>"Hühner füttern","hen_care"=>"Hühner pflegen","hen_collect"=>"Eier sammeln",  // ↳ Für "hen_water" gilt "Tränke füllen"
         "hen_breed"=>"Brut beginnen","hen_give"=>"Huhn abgeben","fish_filter"=>"Schilf setzen","fish_catch"=>"Angeln","fish_stock"=>"Fische einsetzen","fish_clean"=>"Teich pflegen","fish_feed"=>"Zufüttern","fish_give"=>"Fische abgeben",  // ↳ Für "hen_breed" gilt "Brut beginnen"
-        "pick"=>"Äpfel pflücken","plant"=>"Baum pflanzen","roots"=>"Baum gießen","hoe"=>"Boden lockern","sow"=>"Aussäen","fill"=>"Wasser holen","water"=>"Gießen","harvest"=>"Ernten",  // ↳ Für "pick" gilt "Äpfel pflücken"
+        "pick"=>"Obst pflücken","plant"=>"Baum pflanzen","roots"=>"Baum gießen","hoe"=>"Boden lockern","sow"=>"Aussäen","fill"=>"Wasser holen","water"=>"Gießen","harvest"=>"Ernten",  // ↳ Für "pick" gilt "Äpfel pflücken"
         "take_pack"=>"Einpacken","give_back"=>"Zurückstellen","weed"=>"Jäten","feed"=>"Düngen","sell"=>"Verkaufen","store"=>"Tonne füllen","walk"=>"Gehen",_=>"Bummeln"  // ↳ Für "take_pack" gilt "Einpacken"
     };  // ↳ Ende von Label
     public static int ShelfLife(string crop)=>Library.Recipes.TryGetValue(crop,out var r)?r.Cooking!.Keep:Atlas.Freshness.TryGetValue(crop,out int days)?days:crop switch{"carp" or "tench"=>2,"broth" or "aspic"=>10,"egg"=>8,"sauce"=>28,"jam"=>42,"berry" or "lettuce"=>3,"apple"=>12,"tomato"=>5,"radish"=>6,"sunflower" or "lavender"=>14,_=>9};  // ↳ ShelfLife liefert je nach Library.Recipes… entweder r.Cooking!.Keep oder Atlas.Freshness…
@@ -170,6 +191,13 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     public bool Selling=>Trip is {Target:Village,Returning:false}||Player.Jobs.Concat(Helper.Jobs).Any(j=>j.Tool=="sell");  // ↳ Selling liefert Trip is {Target:Village…
     public int Reserved=>(Trip?.Units??0)+Player.Jobs.Concat(Helper.Jobs).Where(j=>j.Tool=="sell").Sum(j=>j.Units);  // ↳ Reserved liefert (Trip?.Units??0)+Player.Jobs.Concat(Helper…
     public const decimal ShiftCost=18m,BasketCost=45m;  // ↳ Legt ShiftCost, BasketCost vom Typ decimal an
+    public Result Wear(Agent owner,Attire? original,Attire choice){  // ↳ Anprobe an die geöffnete Figur und ihre bisherige Auswahl binden
+        if(FarmClosed||owner!=Player||original!=Player.Clothes||choice is not {Valid:true})return No("Öffne die Garderobe erneut und prüfe die Auswahl.");  // ↳ Veraltete Entwürfe und ungültige Indizes abweisen
+        if(choice.Visiting!=(original?.Visiting??false))  // ↳ Nur beim Fachwechsel die Spuren tauschen
+            (owner.SoilMarks,owner.StoredMarks)=(owner.StoredMarks,owner.SoilMarks);  // ↳ Umfärben entfernt keinen Schmutz
+        owner.Clothes=choice;  // ↳ Aufträge, Werkzeuge und Waren verbleiben unverändert bei der Figur
+        return Yes(choice.Visiting?"Freizeitkleidung angezogen.":"Arbeitskleidung angezogen.");  // ↳ Die Wahl kostet weder Zeit noch Geld
+    }  // ↳ Beide Kombinationen gemeinsam bestätigen
     public Result Hire(){  // ↳ Definiert Hire mit Rückgabetyp Result
         if(Shift)return No("Mira ist für heute bereits gebucht.");  // ↳ Meldet die Ablehnung „Mira ist für heute bereits gebucht.“, falls Shift
         if(Helper.Jobs.Count!=0||Helper.Next!=null||Helper.Work>0||Helper.Road.Count!=0)  // ↳ Meldet die Ablehnung „Mira ist noch unterwegs.“, falls Helper.Jobs.Count!=0||Helper.Next!…

@@ -35,6 +35,7 @@ static class VaseTests  // ↳ Der Terrassentisch erhält ausschließlich die be
     }  // ↳ Ende des gemeinsamen Ausgangshofs.
 
     static void Pause(Valley v,int seat){  // ↳ Die Vase belegt den Tisch und lässt den bisherigen Stuhl frei.
+        Check(!v.StoreFurniture(v.By(seat)!,ChairFinish.Table).Ok,"Ein Strauß hält den benutzten Tisch frei vom Lager");  // ↳ Vase und Tisch dürfen sich nicht trennen.
         var flowers=v.S.Bouquet;  // ↳ Die Sitzpause darf weder die Haltbarkeit noch die Stückzahl ändern.
         v.S.Body=v.S.Body with{Fatigue=50};  // ↳ Ein erholsamer Handgriff ist bei dieser Müdigkeit möglich.
         foreach(string weather in new[]{"rain","snow"}){  // ↳ Die Wetterregeln der ungeschützten Terrasse beibehalten.

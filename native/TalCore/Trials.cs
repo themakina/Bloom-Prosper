@@ -150,6 +150,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(F.Find(first) is not {} a||F.Find(second) is not {} b||a.Crop==""||a.Ready||b.Ready||a.Crop!=b.Crop||  // ↳ Liefert "Die beiden Beete brauchen dieselbe…, falls F.Find(first) is not {} a||F.Find(second…
             By(first)?.Owner!=0||By(second)?.Owner!=0)return "Die beiden Beete brauchen dieselbe wachsende Kultur.";  // ↳ Verknüpft die Teilausdrücke mit !=
         if(Diary.Trials?.OpenAt(first)!=null||Diary.Trials?.OpenAt(second)!=null)return "Eines der Beete wird schon beobachtet.";  // ↳ Liefert "Eines der Beete wird schon beobachtet.", falls Diary.Trials?.OpenAt(first)!=null||Diary…
+        if(Player.Jobs.Any(j=>j.Tool=="loosen_soil"&&(j.Id==first||j.Id==second)))  // ↳ Der Schutz einer Versuchsfläche darf eine zugesagte Lockerung nicht nachträglich sperren.
+            return "Zuerst die Bodenlockerung abschließen oder abbrechen.";  // ↳ Auch bei einem Weg zum Rand der freien Kontur.
         if(Player.Jobs.Any(j=>j.Tool=="uproot"&&(j.Id==first||j.Id==second)))  // ↳ Ein gestarteter Vergleich würde die bereits geplante Entfernung bei Ankunft verhindern.
             return "Du möchtest hier Pflanzen entfernen. Schließe den Auftrag zuerst ab oder brich ihn ab.";  // ↳ Andere eigene Pflege ist mit der Beobachtung vereinbar.
         foreach(int id in new[]{first,second}){  // ↳ Sowohl die Referenz als auch die Variante erhalten Versuchsschutz.

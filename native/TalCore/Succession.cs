@@ -4,6 +4,13 @@ using static System.Math;  // ↳ Importiert System.Math
 
 namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
+public enum SeedWay { Wind, Regen, Ameise }  // ↳ Der Vektor bestimmt die Art im einfachen Wiesenmodell.
+public readonly record struct SeedRoute(Cell Source,Cell Target,SeedWay Via,int Bed){  // ↳ Ein einzelner angenommener Samen aus der letzten Nacht, keine Arbeitsvormerkung.
+    [JsonIgnore] public string Species=>Via switch{SeedWay.Wind=>"Löwenzahn",SeedWay.Regen=>"Breitwegerich",_=>"Veilchen"};  // ↳ Bezeichnungen wie im Pflanzenatlas.
+    internal bool Valid=>Source.Inside&&Target.Inside&&Bed>=0&&Enum.IsDefined(Via)&&Source!=Target&&  // ↳ Keine fremden Transportarten oder Schritte außerhalb des Tals.
+        Max(Abs(Source.X-Target.X),Abs(Source.Z-Target.Z))==1&&(Via==SeedWay.Wind||Source.X==Target.X||Source.Z==Target.Z);  // ↳ Wasser und Ameisen folgen einer gemeinsamen Kante.
+}  // ↳ Ende der Beobachtung.
+
 // Die zusätzlichen Holzlager entstehen erst beim ersten Astfall ihrer Art.  // ↳ Alte Wiesen behalten ihre vorhandene Streu ohne rückwirkende Aufteilung.
 // There are no scene nodes or references to renderer time in the save file.
 public sealed class GroundCover  // ↳ Definiert die Klasse GroundCover
@@ -14,7 +21,11 @@ public sealed class GroundCover  // ↳ Definiert die Klasse GroundCover
         Humus=new byte[Cell.Count],Compaction=new byte[Cell.Count],Tracks=new byte[Cell.Count],Moss=new byte[Cell.Count];  // ↳ Ergänzt das Feld Wood
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public byte[]? OrchardWood,LeafWood;  // ↳ Abgefallene Zweige getrennt von lebendem Aufwuchs und verwehbarem Laub führen.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public byte[]? Dandelions;  // ↳ 0 Grundwiese, 1 angeflogene Blüte, 2 Pusteblume.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<SeedRoute>? Routes;  // ↳ Nur erfolgreiche Transporte der letzten Nacht, keine Langzeithistorie.
     [JsonIgnore] internal bool Valid=>new[]{Grass,Flowers,Wood,Litter,Humus,Compaction,Tracks,Moss}.All(a=>a is {Length:Cell.Count})&&  // ↳ Die acht ursprünglichen Raster bleiben verpflichtend.
+        (Routes==null||Routes.Count is >0 and <=Cell.Count&&Routes.All(r=>r.Valid)&&  // ↳ Höchstens eine Abgabe pro Quadratmeter.
+            Routes.Select(r=>r.Source).Distinct().Count()==Routes.Count&&Routes.Select(r=>r.Target).Distinct().Count()==Routes.Count&&  // ↳ Kein Samen gelangt gleichzeitig an zwei Ziele.
+            Routes.Where(r=>r.Bed>0).GroupBy(r=>r.Bed).All(b=>b.Count()==1))&&  // ↳ Auch mehrere Meter eines Beets erhalten nur einen Eintrag.
         (Dandelions==null||Dandelions.Length==Cell.Count&&Dandelions.All(stage=>stage<=2))&&  // ↳ Keine erfundenen Reifestufen oder Teilkarten.
         OrchardWood is null or {Length:Cell.Count}&&LeafWood is null or {Length:Cell.Count};  // ↳ Auch optionale Lager müssen die ganze Karte abdecken.
     internal void DropBranch(int i,bool orchard){  // ↳ Der bisherige Wintereintrag stammt je Feld aus genau einer Quelle.
@@ -37,8 +48,11 @@ public sealed class GroundCover  // ↳ Definiert die Klasse GroundCover
 
 public readonly record struct Vegetation(int Height,int Flowers,int Shrubs,int Litter,int Humus,int Compaction,int Tracks,int Moss=0)  // ↳ Definiert den Datensatz Vegetation
 {  // ↳ Beginn von Vegetation
-    public static float BrushHeight(int age)=>age<10?0:MathF.Min(3.24f,.148f+.015f*age);  // ↳ BrushHeight liefert je nach age<10 entweder 0 oder MathF.Min(3.24f,…
-    public bool Cuttable=>Height>=40||Flowers>46||Shrubs>3;  // ↳ Cuttable liefert Height>=40||Flowers>46||Shrubs>3
+    public const int Stem=88,Crown=145;  // ↳ Ab verholztem Stamm reicht kein Mähwerkzeug mehr.
+    public static float BrushHeight(int age)=>age<10?0:age<Stem?.148f+.015f*age:MathF.Min(4.7f,1.468f+.024f*(age-Stem));  // ↳ Durchgängige Wuchshöhe für Klimaraster und Kronenmodell.
+    public bool Woody=>Shrubs>=Stem;  // ↳ Auch nach Ausdünnung bleibt der einzelne Stamm kräftig.
+    public bool Mature=>Shrubs>=Crown;  // ↳ Ausgewachsene Wildbäume tragen eine hohe Krone.
+    public bool Cuttable=>!Woody&&(Height>=40||Flowers>46||Shrubs>3);  // ↳ Der Mähpinsel überspringt Hecken und Bäume einschließlich ihres Unterwuchses.
     public float Cover=>Math.Clamp(Height/168f*(1-Tracks*.0026f),.085f,1.4f);  // ↳ Cover liefert den begrenzten Wert aus (Height/168f*(1-Tracks*.0026f),.085f,1.4f)
     public float Bloom=>Math.Clamp(Flowers/128f*(1-Tracks*.003f),0,1.4f);  // ↳ Bloom liefert den begrenzten Wert aus (Flowers/128f*(1-Tracks*.003f),0,1.4f)
     public static Vegetation Initial=>new(168,128,0,0,0,0,0);  // ↳ Initial liefert eine neue Instanz mit (168,128,0,0,0,0,0)
@@ -50,7 +64,13 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     public int CoverRevision {get;private set;}  // ↳ Definiert die Eigenschaft CoverRevision vom Typ int
     GroundCover LandMemory()=>EnvironmentBook().Land??=new();  // ↳ LandMemory liefert EnvironmentBook().Land??=new()
 
-    public Vegetation FloraAt(Cell p)  // ↳ Definiert FloraAt mit Rückgabetyp Vegetation
+    public bool WildHedge(Cell c)=>c.Inside&&Diary.Nature?.Land is {} land&&Hedge(land.Wood,c);  // ↳ Dieselbe Auskunft für Standortkarte und Darstellung.
+    static bool Hedge(byte[] ages,Cell c){  // ↳ Zwei verbundene niedrige Stämme bilden eine gemeinsame Krone.
+        if(ages[c.Index] is <Vegetation.Stem or >=Vegetation.Crown)return false;  // ↳ Ein hoher Baum bleibt ein Baum.
+        bool Joined(Cell p)=>p.Inside&&Plot(p)==Plot(c)&&ages[p.Index] is >=Vegetation.Stem and <Vegetation.Crown;  // ↳ Nur gemeinsame Kanten derselben Parzelle zählen.
+        return Joined(c.Offset(1,0))||Joined(c.Offset(-1,0))||Joined(c.Offset(0,1))||Joined(c.Offset(0,-1));  // ↳ Kein Zusammenschluss über Eck.
+    }  // ↳ Die Form folgt ohne neues Speicherfeld aus der letzten Bodenkarte.
+    public Vegetation FloraAt(Cell p)  // ↳ Pflanzen und Bodenzustand am ausgewählten Meter.
     {  // ↳ Beginn von FloraAt
         if(!p.Inside||Diary.Nature?.Land is not {} m)return Vegetation.Initial;  // ↳ Liefert Vegetation.Initial, falls !p.Inside||Diary.Nature?.Land is not {}…
         int i=p.Index;  // ↳ Initialisiert i mit p.Index
@@ -112,6 +132,17 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         return Result.Yes($"{count} m² gemäht · Schnittgut bleibt als Mulch liegen.");  // ↳ Liefert Result.Yes($"{count} m² gemäht ·…
     }  // ↳ Ende von CutSelection
 
+    public IReadOnlyList<SeedRoute> LastSeedRoutes=>Diary.Nature?.Land?.Routes??[];  // ↳ Standortkarte und Nachtabschluss lesen dieselbe kurze Liste.
+    static readonly (int X,int Z)[] FieldEdges=[(1,0),(0,1),(-1,0),(0,-1)];  // ↳ Keine diagonale Abkürzung zwischen Hindernissen.
+    Cell RainTarget(Cell c){  // ↳ Niederschlag löst einen Samen, ohne den Wasservorrat nochmals anzutasten.
+        double low=Elevation(c.X+.5,c.Z+.5)-.001;Cell target=c;  // ↳ Auf der Ebene kein waagerechtes Wegschwemmen.
+        foreach(var (x,z) in FieldEdges){  // ↳ Der steilste direkte Abfluss bestimmt das Ziel.
+            var p=c.Offset(x,z);if(!p.Inside)continue;  // ↳ Keine Bodenprobe außerhalb der Karte.
+            double ground=Elevation(p.X+.5,p.Z+.5);  // ↳ Dieselben Geländehöhen wie bei der Bodenfeuchte.
+            if(ground<low){low=ground;target=p;}  // ↳ Einen einzelnen Samen niemals auf mehrere Senken verteilen.
+        }  // ↳ Ende des Gefällevergleichs.
+        return target;  // ↳ Liegt eine Wand im Abfluss, wird der Samen später zurückgewiesen.
+    }  // ↳ Ende des Regentransports.
     internal HashSet<int>? LandscapeNight()  // ↳ Liefert einmalig die vom Samenflug erreichten Freilandbeete.
     {  // ↳ Beginn von LandscapeNight
         var rules=Nature;  // ↳ Initialisiert rules mit Nature
@@ -151,26 +182,45 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         bool spreadHeads=rules.Spread>=2&&!cold&&SnowCover<=0;  // ↳ Die einfache Wiese behält ihre feste Verteilung.
         byte[]? tomorrow=spreadHeads?new byte[Cell.Count]:null;  // ↳ Neue Blüten dürfen im selben Schritt keine Samen aussenden.
         HashSet<int>? invaded=null;  // ↳ Pro Beet höchstens ein Eintrag in die gewöhnliche Unkrautprüfung.
-        void Scatter(Cell c,int i){  // ↳ Ein Samenstand wartet auf trockenes Wetter und folgt dann der lokalen Strömung.
-            if(m.Dandelions?[i]!=2||rain){tomorrow![i]=2;return;}  // ↳ Eine Nacht bis zur Pusteblume, bei Regen bleibt sie stehen.
-            var (x,z)=Heading(c);var target=c.Offset(x,z);  // ↳ Erste Zelle in Windrichtung wie bei der übrigen Wiese.
-            if(target==c||!target.Inside||Land(target)?.Owner!=0)return;  // ↳ Kein Eintrag jenseits der Hofgrenze.
-            int j=target.Index;  // ↳ Grundstück und Zelle wurden vor dem Zugriff geprüft.
-            if((mask[j]&occupied)!=0){  // ↳ Nur ein bodennahes bepflanztes Freilandbeet ist ein Konkurrent.
-                if(F.Options.Weeds&&At(target) is {Kind:"bed",Owner:0,Raised:false} bed&&F.Find(bed.Id) is {Crop.Length:>0,Ready:false})  // ↳ Die normale Wachstumsprüfung entscheidet später über das Auflaufen.
-                    (invaded??=[]).Add(bed.Id);  // ↳ Mehrere Quellen erhöhen weder Zahl noch Schaden eines einzelnen Beets.
-                return;  // ↳ Gebäude werden nicht übersprungen.
-            }  // ↳ Ende der Beetgrenze.
-            if((mask[j]&(gate|verge))!=0||prevFlowers[j]<=46||prevWood[j]>=10||m.Grass[j]<=72)return;  // ↳ Keine Rosette im Weg, im frisch gemähten Rasen oder unter Gebüsch.
-            if(Wind.Noise(S.Seed,target.X,target.Z,120)<1f/32||m.Dandelions?[j]>0)return;  // ↳ Eine schon vorhandene Pflanze behält ihren eigenen Zyklus.
-            tomorrow![j]=1;  // ↳ Die angeflogene Generation blüht frühestens am nächsten Tag.
+        m.Routes=null;  // ↳ Keine Beobachtungen von vorgestern fortschreiben.
+        HashSet<Cell>? arrived=null;  // ↳ Wird erst beim ersten wirksamen Transport benötigt.
+        void Scatter(Cell c,int i){  // ↳ Der Abendbestand liefert je Standort maximal einen Samen.
+            Cell target;SeedWay via;  // ↳ Transport und Abgabe werden getrennt geprüft.
+            if(DandelionAt(c)){  // ↳ Die vertraute Rosette hat auf ihrem Feld Vorrang.
+                if(m.Dandelions?[i]!=2||rain){tomorrow![i]=2;return;}  // ↳ Bei Regen bleibt die Pusteblume stehen.
+                var (x,z)=Heading(c);target=c.Offset(x,z);via=SeedWay.Wind;  // ↳ Flug in Richtung der lokalen Luft.
+            }else{  // ↳ Niedriger Bewuchs und gemähte Flächen bilden keine reifen Samen.
+                if(prevFlowers[i]<96||m.Grass[i]<100||prevWood[i]>=10||m.Tracks[i]>=61||(mask[i]&(occupied|gate|verge))!=0)return;  // ↳ Samen nur von freier Wiese.
+                if(rain){  // ↳ Breitwegerich auf einem Teil der Wiese bei echtem Gefälle.
+                    if(S.Terrain==null||Wind.Noise(S.Seed,c.X,c.Z,20)>=rules.Spread/48f)return;  // ↳ Stabile Ausgangsorte der Art FL-020.
+                    target=RainTarget(c);via=SeedWay.Regen;  // ↳ Kein zusätzlicher Wasserverbrauch oder Teichzugriff.
+                }else{  // ↳ Auf einer warmzeitlichen Wiese tragen Ameisen einzelne Veilchensamen.
+                    if(m.Compaction[i]>=90||Wind.Noise(S.Seed,c.X,c.Z,197)>=rules.Spread/48f)return;  // ↳ Bei starker Verdichtung fehlt der Sammelplatz für FL-197.
+                    int edge=(int)(Wind.Noise(S.Seed,c.X,c.Z,F.Day+197)*4)%4;  // ↳ Die Sammelrichtung hängt vom Tag ab, unabhängig vom Wind.
+                    var (x,z)=FieldEdges[edge];target=c.Offset(x,z);via=SeedWay.Ameise;  // ↳ Eine Ameise trägt einen Samen bis zur Nachbarzelle.
+                }  // ↳ Ende des Bodentransports.
+            }  // ↳ Ende der Quellenauswahl.
+            if(target==c||!target.Inside||Land(target)?.Owner!=0||arrived?.Contains(target)==true)return;  // ↳ Ein belegtes oder fremdes Ziel bleibt unverändert.
+            int j=target.Index,bedId=0;  // ↳ Ein Ziel im Beet wird über seine heutige Kennung belegt.
+            if((mask[j]&occupied)!=0){  // ↳ Nur bodennahes Freiland mit echter Kultur lässt Samen auflaufen.
+                if(!F.Options.Weeds||At(target) is not {Kind:"bed",Owner:0,Raised:false} bed||F.Find(bed.Id) is not {Crop.Length:>0,Ready:false})return;  // ↳ Keine Übertragung in leere Beete oder unter Glas.
+                if(!(invaded??=[]).Add(bed.Id))return;  // ↳ Nur ein Eintrag, auch wenn mehrere Teile desselben Beets erreicht werden.
+                bedId=bed.Id;  // ↳ Das Wachstum prüft später die tatsächliche Keimung.
+            }else{  // ↳ Die Rosette besetzt auf der Wiese nur freie, nicht frisch geschnittene Stellen.
+                if((mask[j]&(gate|verge))!=0||prevFlowers[j]<=46||prevWood[j]>=10||m.Grass[j]<=72)return;  // ↳ Keine Keimung auf Wegen oder unter Gebüsch.
+                if(Wind.Noise(S.Seed,target.X,target.Z,120)<1f/32||m.Dandelions?[j]>0)return;  // ↳ Vorhandene Rosetten beherrschen ihre Stelle.
+                if(via==SeedWay.Wind)tomorrow![j]=1;  // ↳ Aus dem Löwenzahnsamen entsteht eine blühende Rosette.
+                if(via==SeedWay.Ameise&&m.Compaction[j]>=90)return;  // ↳ Veilchen bevorzugen lockereren Boden.
+            }  // ↳ Ende der Zielprüfung.
+            (arrived??=[]).Add(target);  // ↳ Nur einen Eintrag für die erreichte Fläche erlauben.
+            (m.Routes??=[]).Add(new(c,target,via,bedId));  // ↳ Die Anzeige beschreibt den tatsächlichen Eintrag, keine Ernteprognose.
         }  // ↳ Ende des Samenflugs.
         if(spreadHeads){  // ↳ Vor jeder Vegetationsänderung alle Quellen und Ziele am selben Abend prüfen.
             foreach(var plot in S.Land.Where(p=>p.Owner==0)){  // ↳ Nur eigenes Land kann Samen liefern.
                 int west=plot.Key.X*24-12,top=plot.Key.Z*24-12;  // ↳ Entspricht dem Grundstück des Wachstumsdurchgangs.
                 for(int z=top;z<top+24;z++)for(int x=west;x<west+24;x++){  // ↳ Die Reihenfolge spielt für den Zielzustand keine Rolle.
                     Cell cell=new(x,z);  // ↳ Weltkoordinaten wie in der Standortkarte.
-                    if(DandelionAt(cell))Scatter(cell,cell.Index);  // ↳ Ernte, Mahd und Überbauung werden vor dem Flug berücksichtigt.
+                    Scatter(cell,cell.Index);  // ↳ Ernte, Mahd und Überbauung werden vor dem Flug berücksichtigt.
                 }  // ↳ Ende der Flächensuche.
             }  // ↳ Ende der eigenen Grundstücke.
         }  // ↳ Ende der Verbreitung.
@@ -215,7 +265,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                     int loss=load/16+(F.Weather=="sun"&&!pond&&!trees?3:0);  // ↳ Initialisiert loss mit load/16+(F.Weather=="sun"&&!pond&&!trees?3…
                     m.Moss[i]=ByteRange(m.Moss[i]+(wet||pond||trees?colonise:0)-loss);  // ↳ Setzt m.Moss[i] auf ByteRange(m.Moss[i]+(wet||pond||trees?colo…
                 }  // ↳ Ende von Bedingung !cold
-                if(F.Season==2&&trees)litter+=7;  // ↳ Ergänzt litter um 7, falls F.Season==2&&trees
+                if(F.Season==2&&(trees||prevWood[i]>=Vegetation.Stem))litter+=7;  // ↳ Unter der eigenen Krone oder im Laubfall des Nachbarn nur eine Tagesgabe.
                 if(cold&&trees&&roll<.03f){  // ↳ Der gewohnte Wintereintrag wird nach Quelle aufgeteilt.
                     if(source!=0)m.DropBranch(i,source==orchard);  // ↳ Beim Astfall eines Baums entsteht zunächst nur Totholz.
                     else litter+=18;  // ↳ Kleine Gehölze ohne Baumquelle liefern wie bisher direkte Streu.
@@ -243,12 +293,18 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                     if(roll<.48f||natural>0)m.Flowers[i]=ByteRange(prevFlowers[i]+spread+natural);  // ↳ Setzt m.Flowers[i] auf ByteRange(prevFlowers[i]+spread+natural), falls roll<.48f||natural>0
                 }  // ↳ Ende von Bedingung !cold&&cover>72&&load<61
                 if(load>=61||path)m.Flowers[i]=ByteRange(m.Flowers[i]-7);  // ↳ Setzt m.Flowers[i] auf ByteRange(m.Flowers[i]-7), falls load>=61||path
-                bool start=trees||Wind.Noise(S.Seed,x,z,127)<.078f;  // ↳ Initialisiert start mit trees||Wind.Noise(S.Seed,x,z,127)<.078f
+                bool start=prevWood[i]>=10||trees||Wind.Noise(S.Seed,x,z,127)<.078f;  // ↳ Angewachsener Jungwuchs überlebt den Verlust der Saatquelle.
                 if(!path&&rules.Fallow>0&&rules.Spread>0&&cover>184&&start&&load<12&&!cold&&roll<.36f)  // ↳ Setzt m.Wood[i] auf ByteRange(m.Wood[i]+rules.Fallow), falls !path&&rules.Fallow>0&&rules…
-                    m.Wood[i]=ByteRange(m.Wood[i]+rules.Fallow);  // ↳ Setzt m.Wood[i] auf ByteRange(m.Wood[i]+rules.Fallow)
-                if(load>=60||path)m.Wood[i]=ByteRange(m.Wood[i]-12);  // ↳ Setzt m.Wood[i] auf ByteRange(m.Wood[i]-12), falls load>=60||path
+                    m.Wood[i]=Hedge(prevWood,c)?prevWood[i]:ByteRange(prevWood[i]+rules.Fallow);  // ↳ Seitlicher Kronenschluss hält das Höhenwachstum an, vereinzelte Stämme wachsen weiter.
+                if(path||load>=60&&prevWood[i]<Vegetation.Stem)m.Wood[i]=ByteRange(m.Wood[i]-12);  // ↳ Tritt allein fällt keinen verholzten Stamm. Wege verdrängen wie bisher den Bewuchs.
             }  // ↳ Ende von Zählschleife
         }  // ↳ Ende von Schleife über S.Land
+        if(m.Routes!=null)foreach(var seed in m.Routes){  // ↳ Alle Einträge erst nach der Auswertung der alten Wiese anwenden.
+            if(seed.Bed!=0||seed.Via==SeedWay.Wind)continue;  // ↳ Beet und Löwenzahn haben eigene Wirkungen.
+            int i=seed.Target.Index;  // ↳ Nur das tatsächliche Ziel verändert sich.
+            if(seed.Via==SeedWay.Ameise)m.Flowers[i]=ByteRange(m.Flowers[i]+6);  // ↳ Ein etabliertes Veilchen vergrößert das örtliche Blühangebot.
+            else m.Grass[i]=ByteRange(m.Grass[i]+3);  // ↳ Die bodennahe Blattrosette des Breitwegerichs verstärkt die grüne Deckung.
+        }  // ↳ Ende der Keimung am Boden.
         if(spreadHeads)m.Dandelions=tomorrow;  // ↳ Gemeinsam für alle Grundstücke wechseln, auch beim Flug über eine Parzellengrenze.
         if(F.Date==F.Options.Length)EnvironmentBook().Seasons++;  // ↳ Erhöht EnvironmentBook().Seasons um eins, falls F.Date==F.Options.Length
         GroundRevision++;CoverRevision++;climate=null;  // ↳ Erhöht GroundRevision um eins

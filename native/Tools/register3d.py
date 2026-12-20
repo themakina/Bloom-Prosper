@@ -134,9 +134,12 @@ PROBE_TYPES.update(Tageskern='Kern',Tagesspiel='Spiel')  # ↳ Ruft PROBE_TYPES.
 EVIDENCE.update(Tageskern='Uhr und erster Verkauf bei drei Tempi im Linux-Kern',Tagesspiel='Linux-Client ohne Bildausgabe')  # ↳ Ruft EVIDENCE.update auf.
 PROBE_TYPES.update(Regelkern='Kern',Regelspiel='Spiel')  # ↳ Ruft PROBE_TYPES.update auf.
 EVIDENCE.update(Regelkern='Betriebsregeln im Linux-Kern',Regelspiel='Linux-Client ohne Bildausgabe')  # ↳ Ruft EVIDENCE.update auf.
-LOG.update(Ursachkern='Ursachen-Linux',Ursachspiel='Erntereife-Linux')  # ↳ Ruft LOG.update auf.
+LOG.update(Ursachkern='Warumfragen-Linux',Ursachspiel='Warumfragen-Linux')  # ↳ Die Ursachen laufen im Lauf der Warum-Fragen mit, der die Seite Ursachen geändert hat.
 PROBE_TYPES.update(Ursachkern='Kern',Ursachspiel='Spiel')  # ↳ Ruft PROBE_TYPES.update auf.
 EVIDENCE.update(Ursachkern='Ursachen im Linux-Kern',Ursachspiel='Linux-Client ohne Bildausgabe')  # ↳ Ruft EVIDENCE.update auf.
+LOG.update(Warumkern='Warumfragen-Linux',Warumspiel='Warumfragen-Linux')  # ↳ Belegt die Warum-Fragen im Kern und im Hofbuch mit demselben Lauf.
+PROBE_TYPES.update(Warumkern='Kern',Warumspiel='Spiel')  # ↳ Trennt die Rechnung der Antworten von der Bedienung im Hofbuch.
+EVIDENCE.update(Warumkern='Acht Fragen auf zehn Höfen, jede Summe auf den Cent wie die Rechnung des Kerns, Spielstand unverändert und nach dem Laden gleich',Warumspiel='Reiter Betrieb, Antworten wie im Kern, Sprünge mit Rückweg, gemerkte Frage und Bedienflächen')  # ↳ Beschreibt den Umfang beider Belege.
 ROOT = Path(__file__).resolve().parents[2]  # ↳ Setzt ROOT auf Path(__file__).resolve().parents[2…
 
 def require(ok, message):  # ↳ Definiert die Funktion require
@@ -995,6 +998,109 @@ EVIDENCE.update(Vertragsendekern="Kündigung nach nächster Pflicht ohne Rückza
 LOG.update(Vertragsendespiel="Gartenbetrieb-Linux")  # ↳ Bindet die Prüfung an den gemeinsamen Lauf.
 PROBE_TYPES.update(Vertragsendespiel="Spiel")  # ↳ Ordnet die geprüfte Ebene zu.
 EVIDENCE.update(Vertragsendespiel="Laufzeit vor und nach Kündigung, Abbruch, Bestätigung, Laden und letzte Fehlmenge")  # ↳ Beschreibt die belegte Wirkung.
+
+LOG.update(Hausbelagkern="Gestaltung-Linux")  # ↳ Bindet die Prüfung an den gemeinsamen Lauf.
+PROBE_TYPES.update(Hausbelagkern="Kern")  # ↳ Ordnet die geprüfte Ebene zu.
+EVIDENCE.update(Hausbelagkern="Wand- und Rahmenflächen, Bezahlung, alter Entwurf und getrenntes Zurücksetzen")  # ↳ Beschreibt die belegte Wirkung.
+LOG.update(Hausbelagspiel="Gestaltung-Linux")  # ↳ Bindet die Prüfung an den gemeinsamen Lauf.
+PROBE_TYPES.update(Hausbelagspiel="Spiel")  # ↳ Ordnet die geprüfte Ebene zu.
+EVIDENCE.update(Hausbelagspiel="Nur die Fensterrahmen der gewählten Wand ändern ihre Farbe. Salbeiputz und Fjordlack bleiben nach Laden erhalten.")  # ↳ Beschreibt die belegte Wirkung.
+LOG.update(Abendvorrangkern="Gestaltung-Linux")  # ↳ Bindet die Prüfung an den gemeinsamen Lauf.
+PROBE_TYPES.update(Abendvorrangkern="Kern")  # ↳ Ordnet die geprüfte Ebene zu.
+EVIDENCE.update(Abendvorrangkern="Vorrang nur auf Wunsch, Station, Trockenstress bei Tageswechsel, Abholung und laufende Aufgabe nach Laden.")  # ↳ Beschreibt die belegte Wirkung.
+LOG.update(Abendvorrangspiel="Gestaltung-Linux")  # ↳ Bindet die Prüfung an den gemeinsamen Lauf.
+PROBE_TYPES.update(Abendvorrangspiel="Spiel")  # ↳ Ordnet die geprüfte Ebene zu.
+EVIDENCE.update(Abendvorrangspiel="Fristen im Personalfenster, an und aus, erste Vergabe nach Laden und ein Lohnzettel.")  # ↳ Beschreibt die belegte Wirkung.
+LOG.update(Nachtverkaufkern="Gestaltung-Linux")  # ↳ Bindet die Prüfung an den gemeinsamen Lauf.
+PROBE_TYPES.update(Nachtverkaufkern="Kern")  # ↳ Ordnet die geprüfte Ebene zu.
+EVIDENCE.update(Nachtverkaufkern="Miras Weg über Mitternacht mit und ohne früheren Verkauf, Lohn anteilig auf die bezahlte Schicht, Folgebuchung separat.")  # ↳ Beschreibt die belegte Wirkung.
+LOG.update(Nachtverkaufspiel="Gestaltung-Linux")  # ↳ Bindet die Prüfung an den gemeinsamen Lauf.
+PROBE_TYPES.update(Nachtverkaufspiel="Spiel")  # ↳ Ordnet die geprüfte Ebene zu.
+EVIDENCE.update(Nachtverkaufspiel="Unterwegs laden, Umsatz heute und Schichtlohn im Wochenvergleich mit unveränderter Bilanz.")  # ↳ Beschreibt die belegte Wirkung.
+LOG.update(Hofverbrauchkern="Gestaltung-Linux")  # ↳ Bindet die Prüfung an den gemeinsamen Lauf.
+PROBE_TYPES.update(Hofverbrauchkern="Kern")  # ↳ Ordnet die geprüfte Ebene zu.
+EVIDENCE.update(Hofverbrauchkern="Verbrauch des ganzen Hofes, Rücklage und volle Gabe bei Vorschlag und Selbst, Abbruch, Übergabe, Laden und Handarbeit.")  # ↳ Beschreibt die belegte Wirkung.
+LOG.update(Hofverbrauchspiel="Gestaltung-Linux")  # ↳ Bindet die Prüfung an den gemeinsamen Lauf.
+PROBE_TYPES.update(Hofverbrauchspiel="Spiel")  # ↳ Ordnet die geprüfte Ebene zu.
+EVIDENCE.update(Hofverbrauchspiel="Hofbuch mit Feuchteregel, 5 l ohne Teilgabe, freie Rückwahl und nach Laden 1 l von Hand plus 9 l aus dem Vorschlag.")  # ↳ Beschreibt die belegte Wirkung.
+LOG.update(Belegfragen="Gestaltung-Linux")  # ↳ Bindet die Prüfung an den gemeinsamen Lauf.
+PROBE_TYPES.update(Belegfragen="Kern")  # ↳ Ordnet die geprüfte Ebene zu.
+EVIDENCE.update(Belegfragen="Nach 280 Tagen Vollmenge mit und ohne Bonus, Teilzahlung und Ausfall, Verneinung, konkrete Spieltage, ähnlich bezeichnete Ware und verwechselte Käufer prüfen. Belegzahl und selektives Vergessen nach Laden vergleichen.")  # ↳ Beschreibt die belegte Wirkung.
+LOG.update(Suchmerkmale="Gestaltung-Linux")  # ↳ Bindet die Prüfung an den gemeinsamen Lauf.
+PROBE_TYPES.update(Suchmerkmale="Spiel")  # ↳ Ordnet die geprüfte Ebene zu.
+EVIDENCE.update(Suchmerkmale="Verneinte Absage im Haushalt mit einer Zahlung und zwei Vertragsabholungen mit und ohne Strafe über die Bedienfelder prüfen.")  # ↳ Beschreibt die belegte Wirkung.
+LOG.update(Haushaltsfreigabe="Gestaltung-Linux")  # ↳ Bindet die Prüfung an den gemeinsamen Lauf.
+PROBE_TYPES.update(Haushaltsfreigabe="Kern")  # ↳ Ordnet die geprüfte Ebene zu.
+EVIDENCE.update(Haushaltsfreigabe="Kein Versand bei gesperrter Person oder unzulässigem Preis. Preisoptionen vor dem Versand filtern, doppelte und erneute Antwort abweisen und bestätigten Preis nach Laden zahlen.")  # ↳ Beschreibt die belegte Wirkung.
+LOG.update(Kundenfreigabe="Gestaltung-Linux")  # ↳ Bindet die Prüfung an den gemeinsamen Lauf.
+PROBE_TYPES.update(Kundenfreigabe="Spiel")  # ↳ Ordnet die geprüfte Ebene zu.
+EVIDENCE.update(Kundenfreigabe="Einzelne Verhandlung am Stand sperren, Rücksetzen abbrechen, direktes Gebot und Gespräch mit einem anderen Haushalt zugänglich halten.")  # ↳ Beschreibt die belegte Wirkung.
+LOG.update(Mitbewerber="Gestaltung-Linux")  # ↳ Bindet die Prüfung an den gemeinsamen Lauf.
+PROBE_TYPES.update(Mitbewerber="Kern")  # ↳ Ordnet die geprüfte Ebene zu.
+EVIDENCE.update(Mitbewerber="Zwei erreichbare Haushalte gegen unabhängige Einzelgebote prüfen. Vergleich abbrechen, Laden, geänderte Freigaben, konkurrierende Zusage, Rückgabe und eine bezahlte Übergabe testen.")  # ↳ Beschreibt die belegte Wirkung.
+LOG.update(Mitbewerberblick="Gestaltung-Linux")  # ↳ Bindet die Prüfung an den gemeinsamen Lauf.
+PROBE_TYPES.update(Mitbewerberblick="Spiel")  # ↳ Ordnet die geprüfte Ebene zu.
+EVIDENCE.update(Mitbewerberblick="Mitbietenden Haushalt aus den Erstgeboten wählen, ungültige Centbeträge ablehnen, Rückkehr, Gesprächswahl und Preisaufschlüsselung ohne Zusage prüfen.")  # ↳ Beschreibt die belegte Wirkung.
+LOG.update(Bietwege="Gestaltung-Linux")  # ↳ Bindet die Prüfung an den gemeinsamen Lauf.
+PROBE_TYPES.update(Bietwege="Kern")  # ↳ Ordnet die geprüfte Ebene zu.
+EVIDENCE.update(Bietwege="Dieselbe Verhandlung mit deaktiviertem Gerät und einem Prüfdienst führen. Nach dem ersten Gebot den klassischen Preisvergleich und nach Laden Guthaben, Erinnerung und Übergabemeldung prüfen.")  # ↳ Beschreibt die belegte Wirkung.
+LOG.update(Warenformen="Gestaltung-Linux")  # ↳ Bindet die Prüfung an den gemeinsamen Lauf.
+PROBE_TYPES.update(Warenformen="Spiel")  # ↳ Ordnet die geprüfte Ebene zu.
+EVIDENCE.update(Warenformen="20 eigenständige Warenformen, Regalpreis, Drehen und Vergrößern im Fachmarkt")  # ↳ Beschreibt die belegte Wirkung.
+LOG.update(Wareneingang="Gestaltung-Linux")  # ↳ Bindet die Prüfung an den gemeinsamen Lauf.
+PROBE_TYPES.update(Wareneingang="Spiel")  # ↳ Ordnet die geprüfte Ebene zu.
+EVIDENCE.update(Wareneingang="Zwei echte Lieferanten, Einräumgänge, Ende der Schicht und Laden")  # ↳ Beschreibt die belegte Wirkung.
+LOG.update(Saatnachbarn="Gestaltung-Linux")  # ↳ Bindet die Prüfung an den gemeinsamen Lauf.
+PROBE_TYPES.update(Saatnachbarn="Spiel")  # ↳ Ordnet die geprüfte Ebene zu.
+EVIDENCE.update(Saatnachbarn="Nachbarplan und eigene Haltbarkeit, Freigabe, Festpreis, Laden und tatsächliche Ankunft am Regionalmarkt")  # ↳ Beschreibt die belegte Wirkung.
+LOG.update(Objektiv="Gestaltung-Linux")  # ↳ Bindet die Prüfung an den gemeinsamen Lauf.
+PROBE_TYPES.update(Objektiv="Spiel")  # ↳ Ordnet die geprüfte Ebene zu.
+EVIDENCE.update(Objektiv="Dachabstand, 58 Zoomlagen mit Mausrad und Touchpad, Fotomodus, Schwenk und Kameraschnitt")  # ↳ Beschreibt die belegte Wirkung.
+LOG.update(Zaunumzug="Gestaltung-Linux")  # ↳ Bindet die Prüfung an den gemeinsamen Lauf.
+PROBE_TYPES.update(Zaunumzug="Kern")  # ↳ Ordnet die geprüfte Ebene zu.
+EVIDENCE.update(Zaunumzug="Feldwechsel mit und ohne Lücke, Preisanteile, Pfosten, alte und neue Wege, Teilversatz abgelehnt, Laden und Rückkehr")  # ↳ Beschreibt die belegte Wirkung.
+LOG.update(Zaungriff="Gestaltung-Linux")  # ↳ Bindet die Prüfung an den gemeinsamen Lauf.
+PROBE_TYPES.update(Zaungriff="Spiel")  # ↳ Ordnet die geprüfte Ebene zu.
+EVIDENCE.update(Zaungriff="Kurve und Punktfolge beidseitig angelaufen, mittleres Stück abgebaut, Griff, Esc, Klick und Laden mit Durchgang")  # ↳ Beschreibt die belegte Wirkung.
+LOG.update(Pflegedienstkern="Gestaltung-Linux")  # ↳ Bindet die Prüfung an den gemeinsamen Lauf.
+PROBE_TYPES.update(Pflegedienstkern="Kern")  # ↳ Ordnet die geprüfte Ebene zu.
+EVIDENCE.update(Pflegedienstkern="Drei Schichten mit Laden, Urlaub, Gießsperre, selbstständiger Beetpflege und Lohnfortzahlung")  # ↳ Beschreibt die belegte Wirkung.
+LOG.update(Pflegekalenderspiel="Gestaltung-Linux")  # ↳ Bindet die Prüfung an den gemeinsamen Lauf.
+PROBE_TYPES.update(Pflegekalenderspiel="Spiel")  # ↳ Ordnet die geprüfte Ebene zu.
+EVIDENCE.update(Pflegekalenderspiel="Tagesplanung ohne Personal und mit drei Personen, direkte Aufgabenwahl ohne Vorabzahlung")  # ↳ Beschreibt die belegte Wirkung.
+LOG.update(Samenflugkern="Gestaltung-Linux")  # ↳ Bindet die Prüfung an den gemeinsamen Lauf.
+PROBE_TYPES.update(Samenflugkern="Kern")  # ↳ Ordnet die geprüfte Ebene zu.
+EVIDENCE.update(Samenflugkern="Frühtracht, Graswachstum, Samenflug mit und ohne Mahd, Regen, Unkraut im Beet und Jäten nach Laden")  # ↳ Beschreibt die belegte Wirkung.
+LOG.update(Pusteblumespiel="Gestaltung-Linux")  # ↳ Bindet die Prüfung an den gemeinsamen Lauf.
+PROBE_TYPES.update(Pusteblumespiel="Spiel")  # ↳ Ordnet die geprüfte Ebene zu.
+EVIDENCE.update(Pusteblumespiel="Mittel einschalten, Samenstand im Instanzpuffer und auf der Karte prüfen, Laden und Mähen")  # ↳ Beschreibt die belegte Wirkung.
+LOG.update(Kuechenblattkern="Gestaltung-Linux")  # ↳ Bindet die Prüfung an den gemeinsamen Lauf.
+PROBE_TYPES.update(Kuechenblattkern="Kern")  # ↳ Ordnet die geprüfte Ebene zu.
+EVIDENCE.update(Kuechenblattkern="Küchenweg, Abbruch, Kosten, Lager, Hunger, ungültige Datierung, Mitternacht und Laden")  # ↳ Beschreibt die belegte Wirkung.
+LOG.update(Wildkuechespiel="Gestaltung-Linux")  # ↳ Bindet die Prüfung an den gemeinsamen Lauf.
+PROBE_TYPES.update(Wildkuechespiel="Spiel")  # ↳ Ordnet die geprüfte Ebene zu.
+EVIDENCE.update(Wildkuechespiel="Satt sammeln und nach Laden die Portion am Standort der Küche einmal zubereiten und essen")  # ↳ Beschreibt die belegte Wirkung.
+LOG.update(Folgevertragspiel="Gestaltung-Linux")  # ↳ Bindet die Prüfung an den gemeinsamen Lauf.
+PROBE_TYPES.update(Folgevertragspiel="Spiel")  # ↳ Ordnet die geprüfte Ebene zu.
+EVIDENCE.update(Folgevertragspiel="Folgeangebot prüfen, gesperrter Abend, Abbruch und neue Zusage mit gleicher Teilgrenze nach Laden")  # ↳ Beschreibt die belegte Wirkung.
+LOG.update(Abholkurskern="Gestaltung-Linux")  # ↳ Bindet die Prüfung an den gemeinsamen Lauf.
+PROBE_TYPES.update(Abholkurskern="Kern")  # ↳ Ordnet die geprüfte Ebene zu.
+EVIDENCE.update(Abholkurskern="Marktgrundlage je Abend mit drei Güten und Teilzahlungen sowie unabhängiger Ladeprüfung")  # ↳ Beschreibt die belegte Wirkung.
+LOG.update(Abholkursspiel="Gestaltung-Linux")  # ↳ Bindet die Prüfung an den gemeinsamen Lauf.
+PROBE_TYPES.update(Abholkursspiel="Spiel")  # ↳ Ordnet die geprüfte Ebene zu.
+EVIDENCE.update(Abholkursspiel="Marktpreis wählen und nach Laden tatsächlichen Vorabend mit heutiger Vorschau vergleichen")  # ↳ Beschreibt die belegte Wirkung.
+LOG.update(Abholjahrkern="Gestaltung-Linux")  # ↳ Bindet die Prüfung an den gemeinsamen Lauf.
+PROBE_TYPES.update(Abholjahrkern="Kern")  # ↳ Ordnet die geprüfte Ebene zu.
+EVIDENCE.update(Abholjahrkern="112 echte Übergaben bei zwei Abnehmern, vier gespeicherte Zwischenstände und je ein Bonus")  # ↳ Beschreibt die belegte Wirkung.
+LOG.update(Abholjahrspiel="Gestaltung-Linux")  # ↳ Bindet die Prüfung an den gemeinsamen Lauf.
+PROBE_TYPES.update(Abholjahrspiel="Spiel")  # ↳ Ordnet die geprüfte Ebene zu.
+EVIDENCE.update(Abholjahrspiel="28 Seiten mit täglich möglichen Terminen und fünf Wochen mit letzter Abholung nach Laden")  # ↳ Beschreibt die belegte Wirkung.
+LOG.update(Abholanteilkern="Gestaltung-Linux")  # ↳ Bindet die Prüfung an den gemeinsamen Lauf.
+PROBE_TYPES.update(Abholanteilkern="Kern")  # ↳ Ordnet die geprüfte Ebene zu.
+EVIDENCE.update(Abholanteilkern="Alle fünf Stufen in Cent bei erfüllten und unvollständigen Lieferungen sowie Altstand")  # ↳ Beschreibt die belegte Wirkung.
+LOG.update(Abholanteilspiel="Gestaltung-Linux")  # ↳ Bindet die Prüfung an den gemeinsamen Lauf.
+PROBE_TYPES.update(Abholanteilspiel="Spiel")  # ↳ Ordnet die geprüfte Ebene zu.
+EVIDENCE.update(Abholanteilspiel="Drei Stufen vor der Zusage prüfen und bei einem Fehltermin den vereinbarten Betrag zahlen")  # ↳ Beschreibt die belegte Wirkung.
 
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}

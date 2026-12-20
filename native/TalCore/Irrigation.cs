@@ -286,7 +286,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         bool rain=F.Weather=="rain";  // ↳ Initialisiert rain mit F.Weather=="rain"
         S.Water.Dawn(rain&&Pump is {} station&&Connected(station.Id));  // ↳ Ruft S.Water.Dawn mit rain&&Pump is {}… auf
         DryWell();  // ↳ Ruft DryWell auf
-        foreach(var worker in S.People)worker.SoilMarks=0;  // ↳ Verarbeitet jedes worker aus S.People
+        foreach(var worker in S.People)worker.SoilMarks=worker.StoredMarks=0;  // ↳ Verarbeitet jedes worker aus S.People
         if(rain){  // ↳ Führt den Zweig aus, wenn rain
             RainOnSoil();  // ↳ Ruft RainOnSoil auf
             if(S.Water.Quality is {} q){  // ↳ Führt den Zweig aus, wenn S.Water.Quality is {} q

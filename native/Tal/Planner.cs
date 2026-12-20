@@ -142,6 +142,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             if(V.By(id) is {} marked)Outline(marked,Ochre,.26f,3.8f);  // ↳ Ruft Outline auf, falls V.By(id) is {} marked
         }  // ↳ Ende von Schleife über App.GroupIds
         if(!Designing&&App.Target is {} s){  // ↳ Die Grundrissmarkierung würde bei der Nahansicht quer durch die Holzschalung laufen.
+            if(s.Kind=="terrace"&&s.ChairColours.InStore(App.TerracePart))return;  // ↳ Bei Lagerwahl keine scheinbare Weltposition markieren.
             if(s.Kind=="terrace"&&ChairFinish.Piece(App.TerracePart))s=V.FurnitureLocation(s,App.TerracePart);  // ↳ Für freie Einzelstücke den wirklichen Standort statt des entfernten Tisches markieren.
             if(s.Solid&&s.Entrance&&Site.Rotatable(s.Kind))Boundary(s.Door.X,s.Door.Z,1,1,Ochre,.22f,2);  // ↳ Am Sockel gibt es keinen Eingang, am Stuhl bleibt der Zugang sichtbar.
             else Outline(s,Ochre,.06f,2);  // ↳ Führt den Alternativzweig aus
@@ -630,7 +631,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         string title=PartLabel(site,part);var mark=V.MarkOf(site.Id,part);  // ↳ Ein eigener Name gehört immer zum selben Stück.
         bool outside=finish.Garden(part)!=null;  // ↳ Die Zuordnung gilt für genau dieses Stück, unabhängig von den anderen beiden Plätzen.
         bool seat=part is 1 or 2;string kind=shade?"Schirm":seat?"Stuhl":part==ChairFinish.Table?"Tisch":"Kübel";  // ↳ Nur die Art steht in der Kopfzeile, der Name ist frei.
-        Side((outside?"Garten":"Terrasse")+" · "+kind,"",622);  // ↳ Die Schirmkarte nutzt für Last und Stellung denselben Platz wie der Stuhl für seine Pausenwahl.
+        bool stored=finish.InStore(part);  // ↳ Dieselbe Einzelkarte begleitet das Stück zwischen Lager und Hof.
+        Side((stored?"Möbellager":outside?"Garten":"Terrasse")+" · "+kind,"",622);  // ↳ Die Schirmkarte nutzt für Last und Stellung denselben Platz wie der Stuhl für seine Pausenwahl.
         int inset=mark==null?0:30;  // ↳ Das Symbol verschiebt nur den Schriftbeginn.
         if(mark!=null)MarkIcon(Left+11,181,mark.Shape,mark.Colour);  // ↳ Form und Farbe bleiben auch bei gleichem Namen unterscheidbar.
         T(title,Left+inset,181,Span-inset,mark==null?25:18,Ink,false,true);  // ↳ Lange Eigennamen erhalten eine kleinere Schrift.
@@ -650,6 +652,18 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             WoodSample(Left+194,255,finish.Sample(part,ChairPart.Gestell,site.Id));T("Gestell",Left+215,255,119,17,Milk);  // ↳ Der Rahmen kann getrennt davon gestaltet werden.
         }  // ↳ Ende der Materialanzeige.
         bool Current()=>App.Panel=="info"&&App.TerracePart==part&&ReferenceEquals(App.Target,site);  // ↳ Kein alter Klick darf ein zwischenzeitlich anderes Möbelstück bearbeiten.
+        if(stored){  // ↳ Im Lager gibt es keine Benutzung, Windmessung oder unsichtbare Lackierung.
+            shownWind=null;  // ↳ Veraltete Werte der Schirmkarte verwerfen.
+            var back=App.TableReturn(site,part);  // ↳ Der frühere Platz kann inzwischen gesperrt sein.
+            T("Eingelagert",Left,317,Span,21,Ink);  // ↳ Der Standort bleibt auch ohne Farbe eindeutig.
+            Hint("Farbe und Kennzeichen bleiben erhalten. Beide Stellplätze sind kostenlos.",Left,353,Span,Fade,16,22);  // ↳ Kein Zweitkauf.
+            Button(Left,433,Span,44,"Zurückstellen",()=>{if(Current()&&App.Act(V.PlaceGardenFurniture(site,part,null),true))App.InspectPiece(site.Id,part,true);},blocked:back.Ok?null:back.Message,size:17,control:"Zurückstellen",advice:"Zurück an den Platz auf deiner Terrasse.");  // ↳ Bei geänderter Lage erneut prüfen.
+            Button(Left,488,Span,44,"Frei stellen",()=>{if(Current())App.BeginGardenMove(site,part);},size:17,control:"Frei stellen",advice:"Im Garten platzieren. Abbrechen lässt das Stück im Lager.");  // ↳ Verwendet dieselbe Platzprüfung wie der Umzug.
+            Hint("Hofsuche · Eingelagert oder den eigenen Namen eingeben.",Left,550,Span,Fade,16,21);  // ↳ Die Suche beruht auf der dauerhaften Kennung.
+            Button(Left,628,Span,41,"Kennzeichen",()=>{if(Current())OpenMark(site.Id,part);},size:17);  // ↳ Auch im Lager lassen sich gleichartige Stücke benennen.
+            LinkButton(Left,679,Span,41,"Zur Terrasse",()=>{if(Current())App.Inspect(site.Id,true);},size:17);  // ↳ Direkter Rückweg zum Besitzer.
+            return;  // ↳ Keine weiteren Stellplatzaktionen.
+        }
         Button(Left,304,Span,46,"Gestalten",()=>{  // ↳ Die Vorschau öffnet das gewählte Stück direkt.
             if(!Current())return;ClearCursor();SelectChair(site,part,shade?ChairPart.Stoff:seat?ChairPart.Sitzfläche:part==ChairFinish.Table?ChairPart.Platte:ChairPart.Keramik);  // ↳ Beim Schirm mit dem Stoff und beim Stuhl mit dem Sitz beginnen.
         },control:kind+" gestalten",advice:"Farbe und Kosten vor dem Auftrag prüfen.");  // ↳ Die markierte Hauptaktion bleibt bei starkem Wind dem Zuklappen vorbehalten.
@@ -677,7 +691,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             T(chosen?"Dein bevorzugter Pausenplatz.":"Für spätere Pausen merken.",Left,606,Span,16,chosen?Green:Fade);  // ↳ Die persönliche Wahl bezeichnet auch auf der Wiese weiterhin denselben Stuhl.
         }  // ↳ Ende der Stuhlaktionen.
         const int y=628;  // ↳ Beide Karten enden an denselben sichtbaren Rückwegen.
-        Button(Left,y,Span,41,"Kennzeichen",()=>{if(Current())OpenMark(site.Id,part);},size:17,advice:"Name und Zeichen für dieses Stück ändern.");  // ↳ Die Kennzeichnung betrifft genau dieses Teil.
+        Button(Left+177,y,170,41,"Einlagern",()=>{  // ↳ Nur dieses Stück abstellen, die übrigen bleiben nutzbar.
+            if(Current()&&App.Act(V.StoreFurniture(site,part),true))App.InspectPiece(site.Id,part,false);  // ↳ Die Lagerkarte bietet sofort beide Rückwege an.
+        },blocked:V.StoreFurnitureBlock(site,part),size:16,control:"Einlagern",advice:"Kostenlos ins Möbellager legen. Über die Hofsuche wieder aufstellen.");  // ↳ Die Belegung wird bei Ausführung erneut kontrolliert.
+        Button(Left,y,169,41,"Kennzeichen",()=>{if(Current())OpenMark(site.Id,part);},size:17,advice:"Name und Zeichen für dieses Stück ändern.");  // ↳ Die Kennzeichnung betrifft genau dieses Teil.
         LinkButton(Left,y+51,Span,41,"Zur Terrasse",()=>{if(Current())App.Inspect(site.Id,outside);},size:17);  // ↳ Von beiden frei stehenden Möbelarten führt der Rückweg zum ursprünglichen Tisch.
     }  // ↳ Ende der Einzelkarte.
     internal Site? FenceDraft {get;private set;}  // ↳ Die angeklickte Strebe bleibt während des gesamten Entwurfs der Bezugspunkt.

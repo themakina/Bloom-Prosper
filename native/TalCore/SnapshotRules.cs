@@ -277,6 +277,7 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
             if(a.Shopping is {} purchase)  // ↳ Prüft „Einkaufsbeleg“, falls a.Shopping is {} purchase
                 Require(i>=2&&a.Visits>0&&purchase.Units is >=1 and <=24&&purchase.K!=null&&  // ↳ Prüft „Einkaufsbeleg“
                         Valley.Content.Goods.ContainsKey(purchase.K)&&Valley.Produce(purchase.K),"Einkaufsbeleg");  // ↳ Sucht purchase.K in Valley.Content.Goods
+            Require(a.ValidClothes,"Garderobe");  // ↳ Getrennte Arbeitskleidung nur an der Hoffigur laden
             Require(a.Next is Cell p ? v.Map.Edge(a.At, p) : a.Alpha == 0, "Laufschritt");  // ↳ Prüft „Laufschritt“
             Require(a.Work == 0 || a.Next == null && a.Jobs.Count > 0 && a.Jobs[0].Goal == a.At &&  // ↳ Prüft „Arbeitszeit“
                     (a.Jobs[0].Tool=="aisle"?i==0&&v.ValidAisle(a.Jobs[0]):a.Work < Valley.Length(a.Jobs[0])), "Arbeitszeit");  // ↳ Verknüpft die Teilausdrücke mit <
@@ -293,6 +294,7 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
             Require(a.Jobs.All(j=>!j.CutBack||i==0&&j.Tool=="harvest"&&Bloom.Game.PerennialHerb(j.K)&&v.F.Find(j.Id)?.Crop==j.K),"Rückschnitt");  // ↳ Prüft „Rückschnitt“
             Require(a.Jobs.All(j=>j.Form==null||i==0&&j.Tool=="hoe"&&j.Form.Slice==null&&BedOutline.Individual(j.Form.Style)&&j.BedSite(0).ValidBays),"Beetkontur");  // ↳ Prüft „Beetkontur“
             Require(a.Jobs.All(j=>j.Cut==0||i==0&&j.Tool=="mow"),"Mähbereich");  // ↳ Prüft „Mähbereich“
+            Require(a.Jobs.All(j=>j.Supply==null||i==0&&j.Tool=="purify"),"Stromangebot der Aufbereitung");  // ↳ Keine Speicherentnahme durch andere Aufträge oder Personen.
             Require(a.Jobs.All(j=>j.WaterCap==null||i==0&&j.Tool=="water"&&RuleBook.ValidCap(j.WaterCap.Value)&&j.PourLeft<=j.WaterCap.Value),"Hoflimit der Gießarbeit");  // ↳ Nur für den Gießauftrag der Hofleitung sind bestätigte Grenzen zulässig.
             Require(a.Jobs.All(j=>j.DoseLitres==null||i==0&&j.Tool=="water"&&j.WaterTarget==null&&Irrigation.ValidPour(j.DoseLitres,v.F.Find(j.Id))),"Wassermenge");  // ↳ Prüft „Wassermenge“
             Require(a.Jobs.All(j=>j.WaterTarget==null||i==0&&j.Tool=="water"&&j.WaterTarget is >=0 and <100),"Gießziel");  // ↳ Prüft „Gießziel“

@@ -23,7 +23,8 @@ public partial class Person  // ↳ Definiert die Klasse Person
         if(a.Next!=null||a.Action!="sit"||a.Jobs.FirstOrDefault() is not {Tool:"sit"} job||  // ↳ Liefert null, falls a.Next!=null||a.Action!="sit"||a.Jobs…
             v.By(job.Id) is not {Kind:"terrace",Owner:0} table||a.At!=job.Goal)return null;  // ↳ Die Kennung bleibt am Tisch, der Antritt liegt am Ziel des Auftrags.
         int number=v.OccupiedChair(table);if(number is not (1 or 2))return null;  // ↳ Dieselbe Nummer gilt beim Ankommen und nach dem Laden.
-        var place=table.ChairColours.Garden(number)==null?table:v.FurnitureLocation(table,number);  // ↳ Für den üblichen Tischplatz entfällt die Suche nach einem Außenstandort.
+        if(table.ChairColours.InStore(number))return null;  // ↳ Keine Sitzanimation auf einem eingelagerten Stuhl.
+        var place=table.ChairColours.OnDeck(number)?table:v.FurnitureLocation(table,number);  // ↳ Für den üblichen Tischplatz entfällt die Suche nach einem Außenstandort.
         if(place.Door!=job.Goal||place.Id!=(table.ChairColours.Garden(number)??table.Id))return null;  // ↳ Niemals beim falschen Stuhl oder am alten Standort einblenden.
         var frame=new Basis(Up,Mathf.DegToRad(-place.Degrees));  // ↳ Initialisiert frame mit ein neues Objekt vom Typ Basis
         if(place.Kind=="chair"){  // ↳ Auf der Wiese bildet die Stuhlmitte selbst den Modellursprung.

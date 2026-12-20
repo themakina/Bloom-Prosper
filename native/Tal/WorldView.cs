@@ -27,13 +27,13 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
         public static ChairSurface For(Site site,ChairFinish? preview=null){  // ↳ Erfasst nur die an der Terrasse verbliebenen Teile.
             if(site.Kind!="terrace")return default;  // ↳ Andere Gebäude tragen keine Tischmerkmale.
             var c=preview??site.ChairColours;  // ↳ Die Gestaltungsansicht verwendet die gleiche Auswahl wie nach der Bezahlung.
-            return new(c.Garden(1)==null?new SeatSurface(c.SeatOne,c.FrameOne,c.PlaceOne):null,  // ↳ Ein entfernter Stuhl besitzt nur eine spätere Rückkehrlage.
-                c.Garden(2)==null?new SeatSurface(c.SeatTwo,c.FrameTwo,c.PlaceTwo):null,  // ↳ Die beiden Plätze sind voneinander unabhängig.
-                c.Garden(ChairFinish.Parasol)==null?ShadeSurface.For(c,site.Id):null,  // ↳ Nur Teile auf der Terrasse gehören zu deren Modell.
-                c.GardenTable==null?c.TopTint??ChairFinish.OriginalTop:null,c.GardenTable==null?c.FootTint??ChairFinish.OriginalFoot:null,  // ↳ Auch die Standardfarbe unterscheidet den Tisch vom leeren Platz.
-                c.GardenGrass==null?c.Sample(ChairFinish.Grass,ChairPart.Keramik,site.Id):null,  // ↳ Freie Kübel haben einen eigenen Schlüssel.
-                c.GardenLilac==null?c.Sample(ChairFinish.Lilac,ChairPart.Keramik,site.Id):null,  // ↳ Ein Anstrich außerhalb lässt das Terrassenmodell bestehen.
-                c.GardenWhite==null?c.Sample(ChairFinish.White,ChairPart.Keramik,site.Id):null);  // ↳ Das Aufstellen des Schirms entfernt das Dach vom Tisch und umgekehrt.
+            return new(c.OnDeck(1)?new SeatSurface(c.SeatOne,c.FrameOne,c.PlaceOne):null,  // ↳ Ein entfernter Stuhl besitzt nur eine spätere Rückkehrlage.
+                c.OnDeck(2)?new SeatSurface(c.SeatTwo,c.FrameTwo,c.PlaceTwo):null,  // ↳ Die beiden Plätze sind voneinander unabhängig.
+                c.OnDeck(ChairFinish.Parasol)?ShadeSurface.For(c,site.Id):null,  // ↳ Nur Teile auf der Terrasse gehören zu deren Modell.
+                c.OnDeck(ChairFinish.Table)?c.TopTint??ChairFinish.OriginalTop:null,c.OnDeck(ChairFinish.Table)?c.FootTint??ChairFinish.OriginalFoot:null,  // ↳ Auch die Standardfarbe unterscheidet den Tisch vom leeren Platz.
+                c.OnDeck(ChairFinish.Grass)?c.Sample(ChairFinish.Grass,ChairPart.Keramik,site.Id):null,  // ↳ Freie Kübel haben einen eigenen Schlüssel.
+                c.OnDeck(ChairFinish.Lilac)?c.Sample(ChairFinish.Lilac,ChairPart.Keramik,site.Id):null,  // ↳ Ein Anstrich außerhalb lässt das Terrassenmodell bestehen.
+                c.OnDeck(ChairFinish.White)?c.Sample(ChairFinish.White,ChairPart.Keramik,site.Id):null);  // ↳ Das Aufstellen des Schirms entfernt das Dach vom Tisch und umgekehrt.
         }  // ↳ Beendet die Auswahl der Merkmale am Tisch.
     }  // ↳ Nur sichtbare Änderungen erfordern ein neues Modell.
     readonly record struct ModelState(ModelShape Shape,ModelGrowth Growth,int Stock,string Product,int Compost,bool Reeds,  // ↳ Trennt die sichtbaren Vorräte von der Vegetation.
@@ -92,7 +92,7 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
         AddChild(sun);AddChild(new WorldEnvironment{Environment=env});AddChild(Eye);Eye.Current=true;  // ↳ Hängt sun in den Szenenbaum ein
         AddChild(land);land.Build(v.S.Seed);AddChild(centre);centre.Build(v);AddChild(weather);weather.Build(Eye);weather.MakeSwifts();life.Build(this);sparrows.Build(this);  // ↳ Hängt land in den Szenenbaum ein
         foreach(var a in v.S.People){  // ↳ Verarbeitet jedes a aus v.S.People
-            var person=new Person();AddChild(person);person.Build(a.Id==0?v.S.Male:a.Id is 3 or 5,a.Id);  // ↳ Initialisiert person mit ein neues Objekt vom Typ Person
+            var person=new Person();AddChild(person);person.Dress(a.Id==0?v.S.Male:a.Id is 3 or 5,a.Id,a.Clothes);  // ↳ Initialisiert person mit ein neues Objekt vom Typ Person
             people.Add(person);  // ↳ Ergänzt person in people
         }  // ↳ Ende von Schleife über v.S.People
         // A new farm always has a south-facing entrance. Compose around that
@@ -123,8 +123,8 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
         Display(v,0,false);  // ↳ Ruft Display auf
     }  // ↳ Ende von Build
     public void Redress(Valley v){  // ↳ Definiert die Aktion Redress
-        var old=people[0];var next=new Person();AddChild(next);next.Build(v.S.Male,0);  // ↳ Initialisiert old mit people[0]
-        next.Transform=old.Transform;people[0]=next;old.QueueFree();  // ↳ Setzt next.Transform auf old.Transform
+        var old=people[0];var next=new Person();AddChild(next);next.Dress(v.S.Male,0,v.Player.Clothes);  // ↳ Initialisiert old mit people[0]
+        next.Transform=old.Transform;people[0]=next;old.Visible=false;old.QueueFree();  // ↳ Setzt next.Transform auf old.Transform
     }  // ↳ Ende von Redress
     Node3D? ghost;  // ↳ Legt ghost vom Typ Node3D? an
     static Node3D Building(Site b){  // ↳ Definiert Building mit Rückgabetyp Node3D
@@ -266,21 +266,21 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
         var origin=local*Eye.ProjectRayOrigin(cursor);var ray=local.Basis*Eye.ProjectRayNormal(cursor);  // ↳ Den Sichtstrahl in die Tischkoordinaten drehen.
         float nearest=float.PositiveInfinity;int? selected=null;  // ↳ Außerhalb der Möbel bleibt die gesamte Terrasse gewählt.
         for(int n=1;n<=2;n++){  // ↳ Beide Plätze unabhängig von der bevorzugten Pausenseite prüfen.
-            if(site.ChairColours.Garden(n)!=null)continue;  // ↳ Am früheren Tischplatz bleibt keine unsichtbare Auswahl zurück.
+            if(!site.ChairColours.OnDeck(n))continue;  // ↳ Am früheren Tischplatz bleibt keine unsichtbare Auswahl zurück.
             var seat=Architecture.ChairOffset(site.ChairColours,n);var turn=Architecture.ChairFrame(site.ChairColours,n).Transposed();  // ↳ Die orthogonale Drehung der Sitzlatten rückgängig machen.
             var start=turn*(origin-new Vector3(seat.X,0,seat.Y));var dir=turn*ray;  // ↳ Stuhlposition und individuelle Lehnenrichtung berücksichtigen.
             if(SeatHit(start,dir,ref nearest,false))selected=n;  // ↳ Am Tisch bleibt die bisherige Auswahl über Lehne oder Sitz erhalten.
         }  // ↳ Beendet die Prüfung der am Tisch stehenden Stücke.
         for(int n=ChairFinish.Grass;n<=ChairFinish.Last;n++){  // ↳ Jeder Kübel hat sein eigenes Ziel, auch unter demselben Namen.
-            if(site.ChairColours.Garden(n)!=null)continue;  // ↳ Am alten Standort bleibt kein unsichtbares Ziel.
+            if(!site.ChairColours.OnDeck(n))continue;  // ↳ Am alten Standort bleibt kein unsichtbares Ziel.
             var foot=Architecture.PieceOrigin(n)-Architecture.TerraceTable;  // ↳ Der Suchstrahl liegt im gedrehten Tischsystem.
             if(HitVolume(new Aabb(foot+new Vector3(-.25f,0,-.25f),new(.50f,.80f,.50f)),origin,ray,ref nearest))selected=n;  // ↳ Das nähere Stück gewinnt.
         }  // ↳ Der Schirm bleibt am Mast und am Rand erreichbar.
-        if(site.ChairColours.GardenTable==null&&Math.Abs(ray.Y)>.0001f){  // ↳ Die Platte ist rund und hat am Rand keine unsichtbaren Ecken.
+        if(site.ChairColours.OnDeck(ChairFinish.Table)&&Math.Abs(ray.Y)>.0001f){  // ↳ Die Platte ist rund und hat am Rand keine unsichtbaren Ecken.
             float t=(Architecture.TableTop-origin.Y)/ray.Y;var p=origin+ray*t;  // ↳ Schnitt mit der tatsächlichen Tischhöhe.
             if(t>0&&t<nearest&&p.X*p.X+p.Z*p.Z<.25f){nearest=t;selected=ChairFinish.Table;}  // ↳ Unter der Bespannung bleibt die Platte erreichbar.
         }  // ↳ Beim abgebauten Tisch wird nur der Belag getroffen.
-        if(site.ChairColours.Garden(ChairFinish.Parasol)!=null)return selected;  // ↳ Am verlassenen Mastloch und über dem Tisch bleibt kein unsichtbares Schirmziel zurück.
+        if(!site.ChairColours.OnDeck(ChairFinish.Parasol))return selected;  // ↳ Am verlassenen Mastloch und über dem Tisch bleibt kein unsichtbares Schirmziel zurück.
         if(site.ChairColours.Folded)return ShadeHit(null,true,origin,ray,ref nearest)?ChairFinish.Parasol:selected;  // ↳ Der frühere Dachrand löst nach dem Schließen keine Schirmauswahl mehr aus.
         float mast=float.PositiveInfinity;  // ↳ Die Stoffbahnen über den Sitzen sollen deren Auswahl nicht verdecken.
         if(HitVolume(new Aabb(new(-.09f,1f,-.09f),new(.18f,1.45f,.18f)),origin,ray,ref mast)&&  // ↳ Nur der Mast oberhalb der Tischplatte und die Spitze gehören zur Schirmauswahl.
@@ -442,7 +442,7 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
             int mask=b.Form!=null?0:b.Grows?Architecture.BedEdges(b,bedSurface):LinkMask(b,lanes);  // ↳ Initialisiert mask mit je nach b.Form!=null entweder 0 oder b.Grows?Architect…
             int stems=0;  // ↳ Nur eine aufgestellte Vase hat sichtbare Stiele.
             var owner=ChairFinish.Linked(b.Kind)?v.FurnitureOwner(b.Id):null;  // ↳ Freie Standorte verweisen auf die kaufende Terrasse.
-            int flowerTable=b.Kind=="terrace"&&b.ChairColours.GardenTable==null?b.Id:b.Kind=="bistro"?owner?.Table.Id??0:0;  // ↳ Der Strauß wird an genau einem Standort gezeigt.
+            int flowerTable=b.Kind=="terrace"&&b.ChairColours.OnDeck(ChairFinish.Table)?b.Id:b.Kind=="bistro"?owner?.Table.Id??0:0;  // ↳ Der Strauß wird an genau einem Standort gezeigt.
             var flowers=flowerTable==0?null:v.TableFlowers(flowerTable,out stems);  // ↳ Der Kern bestimmt Art und frische Restmenge.
             var shape=new ModelShape(b.At,b.Dir,b.Skew,b.Pivot,b.Extension,b.ExtraRows,b.Pavers,  // ↳ Verwendet Zellwerte und Zentimeter direkt.
                 b.Arc??b.Fence,b.Raised,mask,b.Form?.Slice,b.Form?.Area);  // ↳ Friert auch die gemeinsame Beetkante für den nächsten Vergleich ein.

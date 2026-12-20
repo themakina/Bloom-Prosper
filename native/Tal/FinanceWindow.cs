@@ -176,7 +176,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             if(contract!=null)CancelButton(929,720,171,51,"Abbrechen",()=>contract=null);  // ↳ Ruft CancelButton auf, falls contract!=null
             return;  // ↳ Beendet den Aufruf
         }  // ↳ Ende von Bedingung loan==null
-        T(loan.Crisis==0?"Dein laufender Kredit":"Sanierung läuft",546,207,805,26,Ink,false,true);  // ↳ Ruft T auf
+        var stage=V.Restructuring();  // ↳ In der letzten Woche ist eine gezielte Umstellung möglich.
+        T(stage!=null?"Restrukturierung":loan.Crisis==0?"Dein laufender Kredit":"Sanierung läuft",546,207,805,26,Ink,false,true);  // ↳ Ruft T auf
         var actions=new[]{CreditAction.Instalment,CreditAction.Settle,CreditAction.Defer,CreditAction.Extend};  // ↳ Initialisiert actions mit new[]{CreditAction.Instalment,CreditAction…
         string[] labels=["Rate prüfen","Ablösen","Stunden","Strecken"];  // ↳ Initialisiert labels mit ["Rate prüfen","Ablösen","Stunden"…
         for(int i=0;i<actions.Length;i++){  // ↳ Wiederholt den Schritt, solange i<actions.Length
@@ -187,6 +188,11 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(preview is {Crisis:0})ScheduleRows(preview);  // ↳ Ruft ScheduleRows mit preview auf, falls preview is {Crisis:0}
         else if(preview!=null)Hint($"Noch {Euro.Show(preview.Balance)} offen. Zinsen gestoppt. Über 8,00 € wird jeden Abend die Hälfte abgeschöpft. Eine vollständige Ablösung ist freiwillig.",546,377,846,Ink,20,29);  // ↳ Sonst gilt die Bedingung preview!=null
         else T("Nach Bestätigung endet dieser Vertrag.",546,413,811,23,Green);  // ↳ Führt den Alternativzweig aus
+        if(stage!=null&&contract==null){  // ↳ Während einer Ablösevorschau gelten nur deren eigene Bedingungen.
+            T($"Letzter Abend ohne Rate · Tag {stage.Deadline}",546,486,843,20,Ink,false,true);  // ↳ Der Termin gehört zur gewählten Betriebsregel.
+            T(stage.Payment>0?$"Heute bei gleicher Kasse · {Euro.Show(stage.Payment)} Rate":$"Für die kleinste Rate fehlen {Euro.Show(stage.Shortfall)} in der Kasse.",546,523,842,18,stage.Payment>0?Green:Rust);  // ↳ Nur der aktuell gedeckte Betrag ist erreichbar.
+            Button(546,550,370,47,"Bauteilverkauf prüfen",()=>FinanceSection(FinanceView.Sell),size:17,control:"Restrukturierung prüfen",advice:"Angebote und Abendrate vergleichen. Erst der bestätigte Verkauf baut ein Objekt ab.");  // ↳ Kein automatischer Verkauf.
+        }
         if(contract is not {Ok:true} plan){  // ↳ Führt den Zweig aus, wenn contract is not {Ok:true} plan
             Hint(contract?.Reason??V.CreditWarning(true)??"Die Raten werden am Fälligkeitstag automatisch abgebucht. Wähle eine Option für die Vorschau.",546,685,864,contract==null?Green:Rust,18,25);return;  // ↳ Ruft Hint auf
         }  // ↳ Ende von Bedingung contract is not {Ok:true} plan
@@ -268,6 +274,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         }  // ↳ Ende von Schleife über available.Skip(5*partsPage)…
         if(chosenOffer is not {} choice)return;  // ↳ Beendet den Aufruf, falls chosenOffer is not {} choice
         T($"{choice.Asset!.Spec.Name}  № {choice.Site} entfernen    ·    Kasse danach {Euro.Show(choice.Cash+choice.Price)}",546,663,862,20,Rust);  // ↳ Ruft T auf
+        if(V.Restructuring(choice) is {} after){  // ↳ Auch bei der Rücknahme die Abendwirkung des wirklichen Gebots prüfen.
+            string effect=after.Shortfall>0?$"Weiter fehlen {Euro.Show(after.Shortfall)}":after.NewDeadline is int due?$"Nächste Frist · Tag {due}":"Kredit getilgt";  // ↳ Eine zu geringe Zahlung darf keine Rettung versprechen.
+            T($"Bei gleicher Kasse heute Abend · Rate {Euro.Show(after.Payment)} · {effect}",546,691,865,16,after.Shortfall>0?Rust:Green);  // ↳ Zahlungsziel unter der ausdrücklichen Annahme konstanter Kasse.
+        }
         Button(546,709,328,52,"Abbauen und verkaufen",()=>{  // ↳ Bietet „Abbauen und verkaufen“ als Aktion an
             if(App.Act(V.SellParts(choice),true))FinanceSection(FinanceView.Sell);  // ↳ Ruft FinanceSection mit FinanceView.Sell auf, falls App.Act(V.SellParts(choice),true)
             else chosenOffer=null;  // ↳ Führt den Alternativzweig aus

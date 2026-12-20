@@ -26,8 +26,18 @@ static class RuleTests  // ↳ Definiert die Klasse RuleTests
         var bad=Reload(v);bad.S.Rules!.Offers![0]=bad.RuleOffers[0] with{WaterDose=11};  // ↳ Diese Gabe kann das Angebot nie decken.
         try{ValleyStore.Encode(bad);Check(false,"Angebot über dem Limit gespeichert");}catch(InvalidDataException){}  // ↳ Den ungültigen Betrag im Speicherpfad abweisen.
         v=Reload(v);Check(v.ConfirmRuleOffer("water",id).Ok&&v.Player.Jobs.Single().WaterCap==10&&v.S.Water.Daily==1,"Auftrag verbraucht nichts");  // ↳ Die Bestätigung bucht noch keine Liter.
+        var turn=Reload(v);Check(turn.Order("water",a).Ok,"Handarbeit nach der Regel");  // ↳ Den freien Auftrag nach der begrenzten Gabe anfügen.
+        var plan=GardenRun.Begin(turn)!;Check(plan.Stops.Sum(s=>s.Applied)==19&&plan.Swap(0,1),"Zehn freie Liter zuerst");  // ↳ Nach der geplanten Regel darf weiterhin von Hand gegossen werden.
+        Check(plan.WaterBlock=="Hoflimit von 10 l reicht nicht"&&plan.Stops[1].WaterBlock==plan.WaterBlock,"Hoflimit am betroffenen Stopp");  // ↳ Grenze und bloßen Wassermangel unterscheiden.
+        Check(plan.Stops[1] is {Applied:0,Missing:9}&&!plan.Apply(turn).Ok&&turn.Player.Jobs[0].Id==id&&turn.S.Water.Daily==1,"Vertauschte Folge überschreitet Hoflimit");  // ↳ Kein unmöglicher Vorschlag und kein stiller Eingriff.
+        Check(plan.SetLitres(1,0)&&plan.Stops[1].Applied==0,"Ein Liter zusätzlich ist noch zu viel");  // ↳ Auch die neue Reihenfolge muss die frühere Handarbeit zählen.
+        Check(plan.SetLitres(8,1)&&plan.Stops[1] is {Applied:8,Missing:0}&&plan.Apply(turn).Ok,"Acht Liter bewusst gewählt");  // ↳ Nur ausdrückliche Wahl erlaubt eine kleinere Gabe.
+        turn=Reload(turn);for(int i=0;i<1000&&turn.Busy;i++)turn.Advance(.1);  // ↳ Den geänderten Plan vollständig abarbeiten lassen.
+        Check(!turn.Busy&&turn.S.Water.Daily==10&&turn.F.Find(id)!.Soil.Moisture==90,"Reihenfolge und Menge nach Laden");  // ↳ Der Plan zählt 1 Liter vorher und 1 plus 8 Liter auf der Route.
+        Console.WriteLine("OK GRENZROUTE · Freie Handarbeit, blockierter Tausch, gewählte Menge und Laden");  // ↳ Den Verbrauch auch nach dem Umplanen prüfen.
         var cancel=Reload(v);cancel.Cancel();Check(cancel.S.Water.Daily==1&&cancel.Player.Jobs.Count==0,"Abbruch verbraucht nichts");  // ↳ Auch nach Laden gilt die freie Menge.
         var reserve=Reload(v);Check(reserve.SaveMorningSettings(new(Keep:reserve.S.Water.Can+reserve.S.Water.Well-8)).Ok,"Geänderte Rücklage");  // ↳ Acht verfügbare Liter reichen nicht für neun.
+        Check(GardenRun.Begin(reserve)!.WaterBlock=="Wasserrücklage zu knapp","Rücklage vor Beginn sichtbar");  // ↳ Die wirksame Schutzmenge muss vor dem Gießen erkennbar sein.
         for(int i=0;i<1000&&reserve.Busy;i++)reserve.Advance(.1);  // ↳ Bis zur tatsächlichen Ausführung warten.
         Check(!reserve.Busy&&reserve.S.Water.Daily==1&&!reserve.Game.Wet(reserve.F.Find(id)!),"Keine verdeckte Teilgabe");  // ↳ Weder eine unvollständige Gabe noch ein Hängenbleiben.
         bad=Reload(v);bad.Player.Jobs[0]=bad.Player.Jobs[0] with{WaterCap=11};  // ↳ Auch der übernommene Auftrag muss einen wählbaren Wert tragen.

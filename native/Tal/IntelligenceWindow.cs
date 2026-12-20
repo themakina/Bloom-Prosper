@@ -20,8 +20,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         "botany"=>new(Choosing,true,true,"Zur Tagesplanung","botany.route",3),  // ↳ Für "botany" gilt eine neue Instanz mit (Choosing,true,true,"Zur Tagesplanung"…
         "logistics"=>new(Choosing,true,true,"Zur Tagesplanung",DispatchPlanner.Key,3),  // ↳ Für "logistics" gilt eine neue Instanz mit (Choosing,true,true,"Zur Tagesplanung"…
         "climate"=>new(Choosing,true,true,"Zur Tagesplanung",SiteOutlook.Key,3),  // ↳ Für "climate" gilt eine neue Instanz mit (Choosing,true,true,"Zur Tagesplanung"…
-        "advisor"=>new(Choosing,false,true,"Zur Tagesplanung",SituationAdvice.Key,3),  // ↳ Für "advisor" gilt eine neue Instanz mit (Choosing,false,true,"Zur Tagesplanung"…
-        "relations"=>new(Choosing,false,true,"Zu den Gesprächen",Tab:2),  // ↳ Für "relations" gilt eine neue Instanz mit (Choosing,false,true,"Zu den Gesprächen"…
+        "advisor"=>new(Choosing,true,true,"Zur Tagesplanung",SituationAdvice.Key,3),  // ↳ Die Übernahme eines Hinweises im Hofrat eigens freigeben.
+        "relations"=>new(Choosing,true,true,"Zu den Gesprächen",Tab:2),  // ↳ Die Aussprache kann gespeichertes Vertrauen verändern und braucht daher eine Freigabe.
         "economy" or "world"=>new(EveryDay,true,true,"Zum Talgeschehen",Tab:4),  // ↳ Für "economy" or "world" gilt eine neue Instanz mit (EveryDay,true,true,"Zum Talgeschehen"…
         "memory"=>new(Informed,false,false,"Zum Gedächtnis",Tab:4),  // ↳ Für "memory" gilt eine neue Instanz mit (Informed,false,false,"Zum Gedächtnis"…
         "households"=>new(Linked,false,false),  // ↳ Für "households" gilt eine neue Instanz mit (Linked,false,false)
@@ -81,6 +81,34 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         string spare=gateLoad.SpareMb>=10240?$"{gateLoad.SpareMb/1024} GiB":$"{gateLoad.SpareMb} MiB";  // ↳ Initialisiert spare mit je nach gateLoad.SpareMb>=10240 entweder $"{gateLoad… oder $"{gateLoad…
         return $"Jetzt möglich   ·   {spare} Arbeitsspeicher frei   ·   Spiel nutzt {gateLoad.Cpu*100:0} % des Prozessors";  // ↳ Liefert $"Jetzt möglich · {spare} Arbeitsspeicher…
     }  // ↳ Ende von GateNote
+    TourLimits? tourDraft;  // ↳ Nur der aktuelle Entwurf für Bloom Logistics.
+    void TourWindow(TourLimits draft){  // ↳ Persönliche Empfänger und Zeitbedarf von der Preisverhandlung getrennt einstellen.
+        var farm=V;var policy=V.Policy("logistics");  // ↳ Vor der Übernahme noch einmal den Hof und die Regel prüfen.
+        Box(151,250,447,556,Pine,18);  // ↳ Die Haushalte haben einen eigenen Bereich.
+        T("Erlaubte Haushalte",178,296,393,23,Milk,false,true);  // ↳ Nur persönlich belieferte Käufer.
+        for(int i=2;i<=5;i++){  // ↳ Vier einzelne Schalter wie für die Kundengebote.
+            int actor=i;  // ↳ Die aktuelle Person für diesen Schalter festhalten.
+            Toggle("tour.buyer."+actor,177,340+(i-2)*58,394,S.People[actor].Name+" · "+Valley.Occupation(actor),draft.Allows(actor),  // ↳ Die bisher bestätigte Auswahl zeigen.
+                allow=>{if(V==farm&&tourDraft!=null)tourDraft=tourDraft.WithBuyer(actor,allow);},  // ↳ Noch keine Freigabeänderung.
+                "Aus schließt diese Person von der geplanten Verkaufstour aus.");  // ↳ Regionalen Verkauf separat erklären.
+        }  // ↳ Keine fremden Haushalte im Entwurf.
+        Hint("Regionalmarkt und anonyme Abnahme bleiben möglich. Für Gespräche am Hofstand gelten die Hofgrenzen in Bloom Market.",178,609,392,Sub,17,24);  // ↳ Keine falsche Zusage einer allgemeinen Verkaufssperre.
+        T("Tourgrenzen",651,286,722,25,Ink,false,true);  // ↳ Grenzen für den Auftrag aus der Tagesplanung.
+        T("Höchstens Stück",651,360,263,17,Ink);  // ↳ Transportmittel und Wunschmenge wirken gemeinsam.
+        RangeField("tour.load","",924,342,499,draft.Units,0,Valley.BarrowLimit,x=>tourDraft=tourDraft! with{Units=x},hint:"Ladegrenze je Tour. Die tatsächliche Tragkraft gilt weiterhin.");  // ↳ Keine größeren Transportmittel voraussetzen.
+        T("Höchstens Minuten",651,435,263,17,Ink);  // ↳ Einschließlich Reserve.
+        RangeField("tour.time","",924,417,499,draft.Minutes,0,1440,x=>tourDraft=tourDraft! with{Minutes=x},hint:"Geplante Dauer einschließlich Zeitreserve bis zur Rückkehr.");  // ↳ Nur ganze Spielminuten.
+        T("Mindesterlös",651,510,263,17,Ink);  // ↳ Gesamtbetrag der Tour.
+        bool valid=MeasureField("tour.minimum",924,492,499,draft.Minimum,0,99999,Unit.Euro,x=>tourDraft=tourDraft! with{Minimum=x},"Mindesterlös der ganzen Tour vor Lohn und Kosten.");  // ↳ Unzulässige Centbeträge nicht übernehmen.
+        Hint("0 lässt die jeweilige Grenze frei. Die Zeit enthält die Rückkehrreserve. Der Mindesterlös gilt für die ganze Tour vor Kosten.",651,572,763,Ink,18,25);  // ↳ Klare Bedeutung aller drei Grenzwerte.
+        Hint("Nur für Tagesplanung → Verkaufstour planen. Eigene Handaufträge und bereits zugesagte Fahrten bleiben bestehen.",651,658,762,Fade,16,22);  // ↳ Unveränderte manuelle Alternative.
+        Button(650,750,241,46,"Abbrechen",()=>tourDraft=null);  // ↳ Keinen Wert anwenden.
+        Button(900,750,241,46,"Ohne Grenzen",()=>tourDraft=new(),advice:"Erst nach dem Speichern werden die Grenzen aufgehoben.");  // ↳ Nur den Entwurf löschen.
+        ConfirmButton(1150,750,278,46,"Grenzen speichern",()=>{  // ↳ Erst Zustimmung ändert die Regel.
+            if(farm!=V||tourDraft!=draft||policy!=V.Policy("logistics")||!mindOpen||mindTab!=0||moduleId!="logistics")return;  // ↳ Keine alte Bestätigung nach Hofwechsel.
+            if(App.Act(V.ConfigureMind("logistics",policy with{Tour=draft==new TourLimits()?null:draft}))){tourDraft=null;SelectModule("logistics");}  // ↳ Offene Vorschläge verwerfen und erneut rechnen.
+        },blocked:valid?null:"Bitte den Mindesterlös in Cent prüfen.",primary:true);  // ↳ Keine Bruchteile eines Cents übernehmen.
+    }  // ↳ Keine Lieferung durch das Speichern.
     MarketLimits? marketDraft;  // ↳ Die laufende Eingabe ändert die gültige Freigabe noch nicht.
     static readonly Assistance[] marketModes=[..Complete,Assistance.Recommendation];  // ↳ Die bestehenden fünf Auswahlplätze bleiben unverändert.
     void MarketWindow(MarketLimits draft){  // ↳ Nur der verhandelte Hofstandverkauf hat diese freiwilligen Grenzen.
@@ -121,6 +149,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         },blocked:valid?null:"Bitte die markierte Eingabe berichtigen.",primary:true,advice:"Für künftige Verhandlungszusagen in diesem Hof übernehmen.");  // ↳ Laufende Lieferungen bleiben unverändert.
     }  // ↳ Keine Änderungen an Gerät oder anderen Bereichen.
     void OpenMind(){  // ↳ Definiert die Aktion OpenMind
+        showFarmPrices=false;  // ↳ Bei jedem Einstieg die Standardansicht öffnen.
+        tourDraft=null;  // ↳ Nicht gespeicherte Tourgrenzen nur in der aktuellen Ansicht halten.
         mindOpen=true;mindTab=0;forgetPrompt=false;mindQuery="";deviceStatus="";  // ↳ Setzt mindOpen auf true
         marketDraft=null;  // ↳ Ein früherer Hof kann keine Eingaben mitbringen.
         memoryBuyer=contractQuery="";historyPage=0;  // ↳ Keine Abholsuche in einen neuen Hof oder einen anderen Reiter übernehmen.
@@ -141,7 +171,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             p.Mode==Assistance.Autonomous?"Heute gibt es keine besondere Nachfrage. Morgen entscheidet das Dorf neu.":  // ↳ Verknüpft die Teilausdrücke mit ==
             "Im Modus Täglich automatisch wählt das Dorf jeden Morgen eine gefragte Ware aus Saison, Wetter und Vortagespreisen.",  // ↳ Ergänzt die Deklaration von LiveNote
         "world"=>V.Neighbours.Count==0||p.Mode!=Assistance.Autonomous?"Im Modus Täglich automatisch wählen drei Nachbarbetriebe ihre Kulturen selbst und liefern an den Regionalmarkt.":  // ↳ Für "world" gilt je nach V.Neighbours.Count==0||p… entweder "Im Modus Täglich… oder string.Join(" · "…
-            string.Join("   ·   ",V.Neighbours.Select(f=>Valley.EstateName(f.Id)+" "+(f.Plan is {} plan?$"{Product(plan.Crop)} bis Tag {plan.Due}":"ruht"))),  // ↳ Ruft string.Join auf
+            string.Join("   ·   ",V.Neighbours.Select(f=>Valley.EstateName(f.Id)+" "+(f.Plan is {} plan?$"{Product(plan.Crop)} bis Tag {plan.Due}":f.Answer is {Left:>0}?"lagert":"ruht"))),  // ↳ Zurückgestellte Ware nicht als Brache bezeichnen.
         "relations"=>"Frühere Übergaben, Absagen und Abbrüche beeinflussen weitere Gebote. Nach Ärger kannst du unter Gespräche um eine Aussprache bitten.",  // ↳ Für "relations" gilt "Frühere Übergaben, Absagen und Abbrüche…
         _=>deskPreview is {} t?t.Available?t.State.Condition:t.State.Block+" "+t.State.Next:null};  // ↳ Für _ gilt je nach deskPreview is {} t entweder t.Available?t… oder null
     void IntelligenceWindow(){  // ↳ Definiert die Aktion IntelligenceWindow
@@ -160,6 +190,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         else ModuleWindow();  // ↳ Führt den Alternativzweig aus
     }  // ↳ Ende von IntelligenceWindow
     void OpenMindTab(int tab){  // ↳ Definiert die Aktion OpenMindTab
+        showFarmPrices=false;  // ↳ Beim Reiterwechsel mit dem Protokoll beginnen.
+        tourDraft=null;  // ↳ Nicht gespeicherte Tourgrenzen nur in der aktuellen Ansicht halten.
         marketDraft=null;  // ↳ Beim Verlassen des Profils unbestätigte Eingaben verwerfen.
         if(mindTab==tab)return;  // ↳ Ein weiterer Klick auf den offenen Reiter erhält laufende Prüfungen und eigene Planentscheidungen.
         CloseSetupPage();devicePerformance=false;  // ↳ Nach einem echten Hauptwechsel beginnt das Gerätefenster wieder bei der Verbindung.
@@ -168,6 +200,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         memoryBuyer=contractQuery="";historyPage=0;  // ↳ Keine Abholsuche in einen neuen Hof oder einen anderen Reiter übernehmen.
     }  // ↳ Ende von OpenMindTab
     void ModuleWindow(){  // ↳ Definiert die Aktion ModuleWindow
+        if(tourDraft is {} limits){TourWindow(limits);return;}  // ↳ Bevor die Bereichsauswahl wieder bedienbar ist zuerst den Entwurf abschließen.
         if(marketDraft is {} draft){MarketWindow(draft);return;}  // ↳ Das Profil ersetzt nur während der Bearbeitung die Bereichsliste.
         var modules=BloomDirectory.List.Where(m=>string.Join(" ",m.Id,m.Name,m.Purpose,m.Inputs,m.Decision).Contains(mindQuery,StringComparison.OrdinalIgnoreCase)).ToArray();  // ↳ Initialisiert modules mit ein Array aus BloomDirectory.List.Where(m=>string.Join("…
         Box(150,249,466,562,Pine,17);  // ↳ Ruft Box auf
@@ -212,13 +245,17 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         }  // ↳ Ende von Bedingung linked||!p.CanRead
         if(face.Rights){  // ↳ Führt den Zweig aus, wenn face.Rights
             T("Freigabe",662,397,188,17,Fade);  // ↳ Zeichnet den Text „Freigabe“
-            Choice("mind.right",882,378,548,["Nur lesen","Vorschläge","Auftrag nach Zustimmung"],(int)p.Permission,  // ↳ Ruft Choice auf
-                i=>Set(p with{Permission=(Authority)i}),daily?"Ohne Auftragsfreigabe ruht die tägliche Entscheidung.":"Eine Lieferung setzt Freigaben im Markt und in der Logistik voraus.");  // ↳ Übergibt i=>Set(p with{Permission=(Authority)i})
+            string right=daily||m.Id=="dynamics"&&p.Mode==Assistance.Autonomous?"Tagesentscheid erlauben":m.Id=="advisor"?"Hinweis nach Zustimmung öffnen":"Auftrag nach Zustimmung";  // ↳ Ein Hinweis ist kein Arbeitsauftrag.
+            Choice("mind.right",882,378,548,["Nur lesen","Vorschläge",right],(int)p.Permission,  // ↳ Nur die dritte Freigabe erlaubt die bewusste Übernahme.
+                i=>Set(p with{Permission=(Authority)i}),daily?"Ohne Auftragsfreigabe ruht die tägliche Entscheidung.":  // ↳ Die Tagesfreigabe darf keine Einzelbestätigung versprechen.
+                    m.Id=="advisor"?"Du öffnest den Hinweis selbst. Mit aktivem Gedächtnis merkt sich der Hofrat deine Wahl. Es beginnt keine Arbeit.":  // ↳ Gedächtnis und Arbeitsbuchung unterscheiden.
+                    m.Id=="relations"?"Nur mit Auftragsfreigabe kann die Aussprache das Vertrauen ändern.":"Für einen Arbeitsauftrag müssen der Bereich und Bloom Logistics zustimmen.");  // ↳ Das Änderungsrecht der Aussprache erläutern.
         }  // ↳ Ende von Bedingung face.Rights
-        else if(m.Id=="creative"){  // ↳ Für Namen und Sitzplätze gibt es nur Vorschläge ohne Auftragsrecht.
+        else if(m.Id is "creative" or "priority"){  // ↳ Vorschläge zur Gestaltung und zum ersten Schritt separat freigeben.
             T("Freigabe",662,397,188,17,Fade);  // ↳ Dieselbe Zeile wie bei den anderen Bereichen nutzen.
             Choice("mind.right",882,378,548,["Nur lesen","Vorschläge"],p.Permission==Authority.Read?0:1,  // ↳ Frühere Auftragsrechte gelten hier höchstens als Vorschlagsrecht.
-                i=>Set(p with{Permission=(Authority)i}),"Ab Analyse mit lokalem Modell unter Karte → Ortsentwicklung → Namen. Erst deine Bestätigung übernimmt den Vorschlag.");  // ↳ Eine Auswahl verändert weder Ort noch Bewohner.
+                i=>Set(p with{Permission=(Authority)i}),m.Id=="priority"?"Ab Analyse darf das lokale Modell den ersten Schritt der Morgenrunde vorziehen. Du kannst jederzeit umsortieren.":  // ↳ Empfehlungen können keinen Auftrag starten.
+                "Ab Analyse mit lokalem Modell unter Karte → Ortsentwicklung → Namen. Erst deine Bestätigung übernimmt den Vorschlag.");  // ↳ Der Ortsname bleibt bis zur Bestätigung unverändert.
         }  // ↳ Keine autonome Gestaltung anbieten.
         int[] times=[5,15,60,180];  // ↳ Initialisiert times mit [5,15,60,180]
         if(!face.Budget){  // ↳ Führt den Zweig aus, wenn !face.Budget
@@ -229,6 +266,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             T("Modellbudget",662,457,212,17,Fade);  // ↳ Zeichnet den Text „Modellbudget“
             Choice("mind.tier",882,438,548,["Klein · 320","Ausgewogen · 512","Detailliert · 768"],(int)p.Tier,i=>Set(p with{Tier=(ModelTier)i}),"Obergrenze des Kontextbudgets, bei Last reduziert.");  // ↳ Ruft Choice auf
         }  // ↳ Ende von Alternativzweig
+        if(m.Id=="world")Toggle("world.price",662,497,756,"Eigene Preisgrenzen der Nachbarhöfe",p.PricePlans,  // ↳ Freiwillige Änderung nur für neu geplante Kulturen.
+            enable=>Set(p with{PricePlans=enable}),"Ab dem nächsten Anbau im Tagesbetrieb. Zu niedrige Gebote können die Lieferung um höchstens zwei aktive Tage verschieben.");  // ↳ Alte Pläne bleiben bestehen.
+        if(m.Id=="logistics")Button(662,493,366,46,"Tourgrenzen",()=>tourDraft=p.Tour??new(),advice:"Empfänger, Menge, Mindesterlös und verfügbare Zeit für die Tagesplanung wählen.");  // ↳ Vor der Auswahl sind noch keine Waren gebunden.
         if(market)RangeField("mind.strength","Intensität",662,497,768,p.Strength,1,3,i=>Set(p with{Strength=i}),hint:"Stärkere Reaktion auf Vorgeschichte und Verhandlungsrunden.");  // ↳ Ruft RangeField auf, falls market
         Box(659,560,776,159,new("e4eee7"),15);  // ↳ Ruft Box auf
         string live=LiveNote(m.Id,p)??inspection?.State.Condition??"Handel → Kundengebote → Verhandeln. Dort wählst du einen Haushalt und kannst zwei Gegenangebote machen.";  // ↳ Initialisiert live mit LiveNote(m.Id,p) oder ersatzweise inspection?.State…
@@ -239,9 +279,12 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             Assistance.Recommendation=>"Du kannst einen geprüften Gegenpreis ausprobieren. Hier gibt es keine Zusage oder Absage.",  // ↳ Eine Empfehlung löst keinen Auftrag aus.
             Assistance.Autonomous=>"Eine einmalige Preisfreigabe muss auch deine gespeicherten Hofgrenzen einhalten.",  // ↳ Kein Umgehen der Regeln über den zweiten Knopf.
             _=>"Das Modell darf ein geprüftes Gebot wählen. Du bestätigst die Lieferung."}:  // ↳ Für _ gilt "Das Modell darf ein geprüftes Gebot…
+            m.Id=="world"&&p.PricePlans?"Bei täglicher Freigabe gelten ab dem nächsten Anbau eigene Mindestpreise. Unter Talgeschehen siehst du die Preisversuche.":  // ↳ Sichtbarer Zugang zum Ergebnis.
             daily?(p.Mode==Assistance.Autonomous?"Der Kern entscheidet am Morgen. Ein freigegebenes lokales Modell darf einmal am Tag ändern.":  // ↳ Ergänzt den Wert für tip
                 "Klassisch zeigt nur, was zur Wahl stünde. Nichts davon wirkt auf das Spiel."):  // ↳ Ergänzt den Wert für tip
-            m.Id=="relations"?(p.Mode>=Assistance.Decision?"Bei einer Aussprache darf ein freigegebenes lokales Modell für den Haushalt antworten.":"Bei einer Aussprache antwortet der Haushalt nach festen Regeln."):  // ↳ Verknüpft die Teilausdrücke mit ==
+            m.Id=="priority"?"Morgenrunde · Bei mehreren Schritten darf das Modell ab Analyse mit Vorschlagsrecht einen Schritt vorziehen. Du startest die Runde selbst.":  // ↳ Die Wirkung ist eine veränderbare Reihenfolge.
+            m.Id=="advisor"?!p.CanOrder?"Zum Öffnen eines Hinweises brauchst du die Freigabe im Modus Klassisch oder Entscheidung.":"Erst mit deiner Wahl öffnet sich der Hinweis. Es beginnt keine Arbeit.":  // ↳ Freigabe im Tagesplan erläutern.
+            m.Id=="relations"?!p.CanOrder?"Für die Aussprache brauchst du einen Auftrag im Modus Klassisch oder Entscheidung.":p.Mode>=Assistance.Decision?"Ein freigegebenes lokales Modell darf für den Haushalt antworten.":"Der Haushalt antwortet nach festen Regeln.":  // ↳ Zugriffsgrenze vor Modelloption erklären.
             V.Brain.Notice(m.Id) is {} n?"Letzter Bericht · "+n:m.Decision+".";  // ↳ Ruft V.Brain.Notice mit m.Id auf
         Hint(tip,681,664,720,Green,16,22);  // ↳ Ruft Hint auf
         // Liegt ein Pflegevorschlag zur Bestätigung vor, ist er die Haupthandlung.
@@ -255,7 +298,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         },blocked:!p.CanOrder?"Nur Auskunft. Modus und Rechte prüfen.":ticket.Available?null:ticket.State.Block,  // ↳ Ende von anonyme Funktion
           advice:ticket.State.Condition+" "+ticket.Spec.Cost,primary:true);  // ↳ Übergibt ticket.State.Condition+" "+ticket.Spec…
         if(market)Button(1050,749,382,46,"Hofgrenzen",()=>marketDraft=p.Limits??new(),advice:"Tages- und Wochenrahmen, Stückpreis, Kasse und freien Bestand prüfen.");  // ↳ Alle bestätigten Grenzwerte sind über das Profil erreichbar.
-        else Button(1050,749,382,46,"Bereich zurücksetzen",()=>Set(new()));  // ↳ Bestehende Bedienung anderer Bereiche nicht ändern.
+        else Button(1050,749,382,46,"Bereich zurücksetzen",()=>Set(new(){Tour=p.Tour}),advice:"Modus und Rechte zurücksetzen. Gespeicherte Tourgrenzen bleiben bestehen.");  // ↳ Grenzen nur ausdrücklich im eigenen Editor entfernen.
         if(market)LinkButton(1150,254,280,45,"Bereich zurücksetzen",()=>Set(new(){Limits=p.Limits}),advice:"Modus und Rechte zurücksetzen. Gespeicherte Hofgrenzen bleiben bestehen.");  // ↳ Ein einfacher Reset darf die Sicherung nicht aufheben.
     }  // ↳ Ende von ModuleWindow
 }  // ↳ Ende von Hud

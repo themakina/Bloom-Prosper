@@ -49,7 +49,31 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         QueueRedraw();  // ↳ Ruft QueueRedraw auf
     }  // ↳ Ende von PollDaily
 
+    bool showFarmPrices;  // ↳ Nur im Talgeschehen sichtbar.
+    internal FarmOffer? ShownOffer {get;private set;}  // ↳ Nachvollziehbare erste Partie aus den sichtbaren Karten.
+    void FarmPrices(){  // ↳ Den Preisweg einer Partie je Nachbarbetrieb erläutern.
+        T("Preisversuche",658,283,435,24,Ink,false,true);  // ↳ Nur regionale Abnahme ohne Handverkauf.
+        LinkButton(1120,260,307,43,"Zurück zum Protokoll",()=>showFarmPrices=false);  // ↳ Zugang zu den bisherigen Entscheidungen erhalten.
+        int y=324;  // ↳ Drei gleich hohe Karten.
+        foreach(var farm in V.Neighbours){  // ↳ Keine Berechnung oder Buchung beim Lesen.
+            Box(655,y,774,151,new Color("e4eee7"),11);  // ↳ Betrieb, Preis und Ergebnis zusammenhalten.
+            T(Valley.EstateName(farm.Id),673,y+23,435,19,Ink,false,true);  // ↳ Keine Namen aus dem Spielerhof.
+            T(farm.Strategy,1110,y+23,292,17,Green,false,true,true);  // ↳ Ausrichtung je Betrieb.
+            if(farm.Answer is {} bid){  // ↳ Das zuletzt entschiedene Angebot bleibt bis zur nächsten Partie sichtbar.
+                ShownOffer??=bid;  // ↳ Getestete Werte direkt aus der dargestellten Antwort.
+                string result=bid.Lost?"verdorben":bid.Sold?bid.Clearance?"Abverkauf":"verkauft":"gelagert";  // ↳ Kein Erlös bei abgelehnter oder verdorbener Ware.
+                T($"Tag {bid.Day} · {bid.Units} × {Product(bid.Crop)} · {result} · {bid.Rejected} Ablehnungen",673,y+54,725,17,Ink);  // ↳ Eine Zeile pro Partie.
+                T($"Minimum je Stück {Euro.Show(bid.Before)} → {Euro.Show(bid.Ask)} · Gebot gesamt {Euro.Show(bid.Offered)}",673,y+86,730,16,Ink);  // ↳ Preisforderung und echtes Gebot auseinanderhalten.
+                string balance=bid.Left>0?$"{bid.Left} auf Lager · nächste Prüfung am aktiven Morgen":$"Nach Saat {Euro.Show(bid.Proceeds-bid.Seeds,true)}";  // ↳ Bei offenem Bestand keine Gewinnzahl vorwegnehmen.
+                T($"Saatanteil {Euro.Show(bid.Seeds)} · {balance}",673,y+118,727,16,Fade);  // ↳ Kein erfundener Arbeitslohn oder vollständiger Betriebsgewinn.
+            }else{  // ↳ Noch keine Ernte mit eigenem Preisversuch.
+                Hint(farm.Plan is {OwnPrice:true} field?$"Anbaukurs {Euro.Show(field.Opening)} · erstes Angebot an Tag {field.Due}.":"Kein eigener Preisversuch. In Bloom World eigene Preisgrenzen für den nächsten Anbau einschalten.",673,y+63,714,Fade,17,25);  // ↳ Bestandspläne ausdrücklich erhalten.
+            }  // ↳ Keine Ablehnung aus fehlenden Daten ableiten.
+            y+=160;  // ↳ Feste Abstände bei vergrößerter Schrift.
+        }  // ↳ Nur der letzte Preisversuch pro Hof bleibt erhalten.
+    }  // ↳ Ohne neue Modell- oder Preisabfrage.
     void PulseWindow(){  // ↳ Definiert die Aktion PulseWindow
+        ShownOffer=null;  // ↳ Keine alten Nachweise auf anderen Karten.
         Box(151,248,466,558,Pine,16);  // ↳ Ruft Box auf
         T("Heute gefragt",181,291,385,26,Milk,false,true);  // ↳ Zeichnet den Text „Heute gefragt“
         var economy=V.Policy("economy");  // ↳ Initialisiert economy mit V.Policy("economy")
@@ -61,18 +85,23 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             Hint("Haushalte bieten am Hofstand heute mehr dafür, höchstens bis zur Grenze des Stands.",181,404,395,Sub,16,22);  // ↳ Ruft Hint auf
         }else Hint(lively?"Heute gibt es keine besondere Nachfrage. Morgen entscheidet das Dorf neu.":  // ↳ Ende von Bedingung V.DemandToday is {} focus
             "Unter Bereiche → Bloom Economy den Modus Täglich automatisch wählen. Dann fragt das Dorf jeden Tag eine Ware besonders nach.",181,340,395,Sub,17,24);  // ↳ Ergänzt die Argumente von Hint
-        T("Nachbarbetriebe",181,474,385,24,Milk,false,true);  // ↳ Zeichnet den Text „Nachbarbetriebe“
+        T("Nachbarhöfe",181,474,190,21,Milk,false,true);  // ↳ Platz für den Wechsel zur Preisansicht lassen.
         var farms=V.Neighbours;  // ↳ Initialisiert farms mit V.Neighbours
+        if(farms.Any(f=>f.Answer!=null||f.Plan is {OwnPrice:true})||farms.Count>0&&V.Policy("world").PricePlans)  // ↳ Nur bei aktivierter Preiswahl oder einer bereits geplanten Partie.
+            LinkButton(370,453,221,42,"Preisversuche",()=>showFarmPrices=!showFarmPrices,dark:true);  // ↳ Vorhandenes Protokoll bleibt erreichbar.
+        else showFarmPrices=false;  // ↳ Bei einem Hof ohne Preispläne keine leere Ansicht.
         if(farms.Count==0||V.Policy("world").Mode!=Assistance.Autonomous&&farms.All(f=>f.Plan==null&&f.Deliveries==0))  // ↳ Ruft Hint auf, falls farms.Count==0||V.Policy("world").Mode!…
             Hint("Unter Bereiche → Bloom World den Modus Täglich automatisch wählen. Dann wählen drei Nachbarbetriebe ihre Kulturen selbst und liefern an den Regionalmarkt.",181,518,395,Sub,17,24);  // ↳ Ruft Hint auf
         else for(int i=0;i<farms.Count;i++){  // ↳ Führt den Alternativzweig aus
             var farm=farms[i];  // ↳ Initialisiert farm mit farms[i]
             int y=516+i*96;  // ↳ Initialisiert y mit 516+i*96
             T(Valley.EstateName(farm.Id),181,y,395,19,Milk,false,true);  // ↳ Ruft T auf
-            T(farm.Plan is {} plan?$"{Product(plan.Crop)}   ·   {plan.Units} Stück   ·   Lieferung an Tag {plan.Due}":farm.Rest==V.F.Day?"Die Fläche ruht heute   ·   morgen wird wieder angebaut":"Die Fläche ruht",181,y+27,395,17,Sub);  // ↳ Ruft T auf
+            string state=farm.Answer is {Left:>0} rest?$"{rest.Left} × {Product(rest.Crop)} auf Lager":farm.Rest==V.F.Day?"Die Fläche ruht heute":"Die Fläche ruht";  // ↳ Ernte auf Lager und Brache unterscheiden.
+            T(farm.Plan is {} plan?$"{Product(plan.Crop)} · {plan.Units} St. · {(plan.OwnPrice?"Angebot":"Lieferung")} Tag {plan.Due}":state,181,y+27,395,17,Sub);  // ↳ Preisversuch ohne feste Lieferzusage.
             T(farm.Deliveries==0?"Noch keine Lieferung":$"{(farm.Deliveries==1?"1 Lieferung":farm.Deliveries+" Lieferungen")}   ·   {farm.Units} Stück   ·   {Euro.Show(farm.Earned)}",181,y+52,395,16,Mint);  // ↳ Ruft T auf
         }  // ↳ Ende von Zählschleife
 
+        if(showFarmPrices){FarmPrices();return;}  // ↳ Keine unsichtbaren Aktionen unter den Preiskarten.
         T("Zuletzt entschieden",658,283,420,25,Ink,false,true);  // ↳ Zeichnet den Text „Zuletzt entschieden“
         T(dailyNote,1084,285,346,15,Green,false,false,true);  // ↳ Ruft T auf
         var trail=V.Brain.Trail;  // ↳ Initialisiert trail mit V.Brain.Trail

@@ -77,10 +77,15 @@ public partial class Main  // ↳ Definiert die Klasse Main
             World.CloseUp(V.Player);yield return 0;yield return 0;  // ↳ Ruft World.CloseUp mit V.Player auf
             worker=World.Actor(V.Player);  // ↳ Setzt worker auf World.Actor(V.Player)
             Must(V.InHand==(wheel?9:5)&&worker.DrawnUnits==V.InHand&&worker.DrawnGood(0)=="carrot"&&worker.DrawnGood(1)=="radish","Ladung nach Neustart");  // ↳ Prüft „Ladung nach Neustart“
+            var cargo=V.Player.Jobs.ToArray();  // ↳ Die echte Übergabe unterwegs binden
+            KeyPress(Key.F2);yield return 0;Hit("Garderobe");yield return 0;Hit("Freizeitkleidung");yield return 0;Hit("Anziehen");yield return 0;  // ↳ Auch mit voller Ladung freiwillig wechseln
+            worker=World.Actor(V.Player);  // ↳ Die neu angezogene Figur prüfen
+            Must(V.Player.Clothes is {Visiting:true}&&cargo.SequenceEqual(V.Player.Jobs)&&V.InHand==(wheel?9:5)&&worker.DrawnUnits==V.InHand&&worker.DrawnGood(0)=="carrot"&&worker.DrawnGood(1)=="radish","Garderobe mit Erntegut");  // ↳ Beide Sorten bleiben bei der Figur
             Shot(wheel?"ernte-ladung":"ernte-korb");  // ↳ Ruft Shot auf
             Drain();yield return 0;  // ↳ Ruft Drain auf
             Must(worker.DrawnUnits==0&&V.Stock==9,"Korb am Ziel geleert");  // ↳ Prüft „Korb am Ziel geleert“
         }  // ↳ Ende von Schleife über new[]{false,true}
+        GD.Print("OK KLEIDERTRANSPORT · Wechsel mit fünf Stück im Korb und neun auf der Karre, Aufträge erhalten, je neun am Haus");  // ↳ Die Ankunft nach dem Umziehen getrennt belegen
         GD.Print("OK ERNTEKORB · Mischware am Beet, Karre, Handgriff, Rückweg nach Laden, Entladen am Haus");  // ↳ Gibt "OK ERNTEKORB · Mischware am… aus
         var test=ValleyStore.Decode(before);  // ↳ Initialisiert test mit ValleyStore.Decode(before)
         for(int i=test.Capacity-4;i>0;i--){  // ↳ Wiederholt den Schritt, solange i>0
