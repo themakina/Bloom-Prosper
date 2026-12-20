@@ -69,8 +69,9 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um den Dorfkalender.
         int y=496;  // ↳ Erste Zeile der Liste.
         foreach(var next in calendarAhead){  // ↳ Höchstens vier kommende Termine.
             T(EventDay(next.Start),Left,y,86,14,Sub);  // ↳ Wochentag und Tag.
-            T(next.Name,Left+90,y,Span-90,17,Ink);  // ↳ Name des Termins.
-            T($"{next.Spec.Spot}   ·   {EventHours(next.Spec)}   ·   {EventWhen(next.Start)}",Left+90,y+19,Span-90,14,Fade);  // ↳ Ort, Zeiten und Abstand.
+            T(next.Name,Left+90,y,Span-180,17,Ink);  // ↳ Name des Termins.
+            T(EventWhen(next.Start),Left+Span-90,y+2,90,14,Sub,right:true);  // ↳ Abstand rechtsbündig neben dem Namen.
+            T($"{next.Spec.Spot}   ·   {EventHours(next.Spec)}",Left+90,y+19,Span-90,14,Fade);  // ↳ Ort und Zeiten.
             y+=40;  // ↳ Nächste Zeile.
         }  // ↳ Ende von Schleife über calendarAhead
         if(calendarAhead.Count==0)Hint("In den nächsten zwei Wochen ist nichts geplant.",Left,y,Span,Fade,15,20);  // ↳ Leere Liste.

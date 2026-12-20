@@ -272,6 +272,7 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um Dorfkalender und 
         foreach(var (along,forward) in new[]{(3+i%2,1+i%2),(4+i%2,2-i%2),(5,1),(3,2)}){  // ↳ Plätze vor dem Ort, die Tür bleibt frei.
             var spot=Outside(anchor,side*along,forward);  // ↳ Zelle in den Achsen des Gebäudes.
             if(!spot.Inside||!Map.Free(spot)||Map.Find(home,spot) is not {Count:>0})continue;  // ↳ Nur freie und erreichbare Zellen.
+            if(festive.Any(f=>f.Key!=a.Id&&f.Value.day==F.Day&&f.Value.roads==Map&&f.Value.stop.At==spot))continue;  // ↳ Jeder Haushalt bekommt einen eigenen Platz.
             chosen=new(spot,$"{e.Name} {e.Spec.Where}");break;  // ↳ Erster passender Platz.
         }  // ↳ Ende von Schleife über Plätze
         festive[a.Id]=(Map,F.Day,chosen);  // ↳ Merkt den Platz für den Tag.
