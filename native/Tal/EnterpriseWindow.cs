@@ -12,6 +12,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     internal string EnterpriseStoredPay {get;private set;}="";  // ↳ Die Fensterprobe nutzt dieselbe Lohnzeile wie das Hofbuch.
     internal string EnterpriseSpoilage {get;private set;}="";  // ↳ Hält den sichtbaren Anteil für die Bedienprobe bereit.
     bool toolsOpen;int toolPage;  // ↳ Die Werkzeugpflege bleibt eine Unteransicht der Anlagenliste.
+    internal ProductComparison? ProductTime {get;private set;}  // ↳ Hält den gewählten Vergleich bis zum Verlassen der pausierten Produktansicht.
     string productChoice="";  // ↳ Initialisiert productChoice mit ""
     // Read by the client probe. Rows are the listed products or assets, Reasons the sentences shown for the chosen product.
     internal (int Tab,int Span,string Product,int Rows,int Reasons) EnterpriseView=>  // ↳ EnterpriseView liefert (enterpriseTab,enterpriseSpan…
@@ -24,6 +25,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     void ResetEnterprise(){  // ↳ Definiert die Aktion ResetEnterprise
         pickupRow=-1;  // ↳ Nach dem Schließen immer zuerst die normale Kassenprognose öffnen.
         toolsOpen=false;toolPage=0;  // ↳ Beim Hofwechsel keine offene Werkzeugseite übernehmen.
+        ProductTime=null;  // ↳ Ein Hofwechsel darf nie Zahlen des vorigen Hofs zeigen.
         enterpriseTab=productPage=assetPage=enterpriseShown=enterpriseReasons=0;enterpriseSpan=7;productChoice="";  // ↳ Setzt enterpriseTab auf productPage=assetPage=enterpriseShown…
     }  // ↳ Ende von ResetEnterprise
     internal void OpenEnterprise(int tab=0,string product=""){  // ↳ Definiert die Aktion OpenEnterprise
@@ -33,6 +35,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende von OpenEnterprise
     void EnterpriseSection(int tab){  // ↳ Definiert die Aktion EnterpriseSection
         toolsOpen=false;toolPage=0;  // ↳ Ein Reiterwechsel führt zum Anfang der jeweiligen Auswertung.
+        ProductTime=null;  // ↳ Eine andere Seite kehrt zur unveränderten Hauptauswahl zurück.
         enterpriseTab=tab;productPage=assetPage=enterpriseShown=enterpriseReasons=0;  // ↳ Setzt enterpriseTab auf tab
     }  // ↳ Ende von EnterpriseSection
     static string SpanName(int days)=>days==1?"Heute":days+" Tage";  // ↳ SpanName liefert je nach days==1 entweder "Heute" oder days+" Tage"
@@ -57,7 +60,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
 
     void EnterpriseWindow(){  // ↳ Definiert die Aktion EnterpriseWindow
         var sheet=V.Balance();  // ↳ Initialisiert sheet mit V.Balance()
-        var period=V.Earnings(enterpriseSpan);  // ↳ Initialisiert period mit V.Earnings(enterpriseSpan)
+        int span=ProductTime?.Days??enterpriseSpan;  // ↳ Die linke Hofsumme bezieht sich immer auf den aktuell betrachteten Abschnitt.
+        var period=V.Earnings(span);  // ↳ Nur die Tageslänge wechselt, alle Werte stammen aus der Ergebnisrechnung.
         Modal(123,51,1354,766,$"{S.Village}     /     Tag {F.Day}     /     Pause","Betriebsrechnung");  // ↳ Ruft Modal auf
         ReturnButton(1081,58);  // ↳ Ruft ReturnButton auf
         int[] xs=[530,664,798,908,1034],ws=[126,126,102,118,128];  // ↳ Legt xs, ws vom Typ int[] an
@@ -78,7 +82,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Row(406,"Ware im Lager",Euro.Show(sheet.Goods));  // ↳ Ruft Row auf
         Row(439,"Anlagen",Euro.Show(sheet.Assets));  // ↳ Ruft Row auf
         Row(472,"Kredit",Cash(-sheet.Debt).TrimStart('+'),sheet.Debt>0?Coral:null);  // ↳ Ruft Row auf
-        T($"{SpanName(enterpriseSpan).ToUpperInvariant()}   ·   "+(period.From==period.To?$"TAG {period.To}":$"TAG {period.From} BIS {period.To}"),178,526,302,15,Ochre);  // ↳ Ruft T auf
+        T($"{SpanName(span).ToUpperInvariant()}   ·   "+(period.From==period.To?$"TAG {period.To}":$"TAG {period.From} BIS {period.To}"),178,526,302,15,Ochre);  // ↳ Auch bei zwei verglichenen Zeiträumen die belegten Tage der Hofsumme nennen.
         Row(561,"Erlöse",Euro.Show(period.Revenue));  // ↳ Ruft Row auf
         Row(594,"Deckungsbeitrag",Cash(period.Contribution),period.Contribution<0?Coral:Mint);  // ↳ Ruft Row auf
         Row(627,"Ergebnis",Cash(period.Result),period.Result<0?Coral:Mint);  // ↳ Ruft Row auf
@@ -95,6 +99,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende von EnterpriseWindow
 
     void ProductBoard(){  // ↳ Definiert die Aktion ProductBoard
+        if(ProductTime is {} comparison){ProductPeriodView(comparison);return;}  // ↳ Der Vergleich nutzt den Platz der Liste, ihre Seite und Auswahl bleiben erhalten.
         var rows=V.ProductResults(enterpriseSpan).Where(r=>r.Active||r.Stored>0).ToList();  // ↳ Initialisiert rows mit eine Liste aus V.ProductResults(enterpriseSpan).Where(r…
         EnterpriseStoredPay="";  // ↳ Beim Wechsel auf eine leere Produktseite keinen Lohn stehen lassen.
         EnterpriseSpoilage="";  // ↳ Bei leerer Liste bleibt kein Wert der vorigen Auswahl stehen.
@@ -129,7 +134,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         }  // ↳ Ende von Schleife über rows.Skip(productPage*5)…
         var pick=rows.First(r=>r.K==productChoice);  // ↳ Initialisiert pick mit rows.First(r=>r.K==productChoice)
         Box(546,498,899,285,Leaf,14);  // ↳ Ruft Box auf
-        T(pick.Name+"   ·   "+SpanName(enterpriseSpan),566,528,540,21,Ink,false,true);  // ↳ Ruft T auf
+        T(pick.Name+"   ·   "+SpanName(enterpriseSpan),566,528,322,19,Ink,false,true);  // ↳ Der Knopf rechts bezieht sich auf die im Detail geöffnete Ware.
+        LinkButton(894,506,211,38,"Zeiten vergleichen",()=>ProductTime=V.CompareProduct(pick.K,Math.Min(enterpriseSpan,Valley.BookWindow/2)),size:16,  // ↳ Die längste Auswahl teilt das Tagesarchiv in zwei gleich lange Hälften.
+            advice:"Vergleiche zwei gleich lange Abschnitte. Bei 112 Tagen siehst du zweimal 56 Tage.");  // ↳ Die Grenze des Vergleichs schon vor dem Öffnen erklären.
         int line=560;  // ↳ Initialisiert line mit 560
         if(pick.StoredLabour>0){  // ↳ Nur tatsächlich gebundene Arbeit ausweisen, getrennt vom Verkaufslohn.
             EnterpriseStoredPay=$"Bestand heute · {Euro.Show(pick.StoredCost)} Kosten, davon {Euro.Show(pick.StoredLabour)} Arbeitslohn";  // ↳ Die Summe enthält den Anteil bereits.
@@ -156,6 +163,40 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         }  // ↳ Ende von Schleife über notes
     }  // ↳ Ende von ProductBoard
 
+    void ProductPeriodView(ProductComparison pair){  // ↳ Auswertung für das in der Produkttabelle gewählte Erzeugnis.
+        T(Valley.ProductName(pair.Key),546,215,415,22,Ink,false,true);  // ↳ Der Artikel bleibt beim Wechsel der Zeiträume derselbe.
+        for(int i=0;i<enterpriseSpans.Length;i++){  // ↳ Zwei gleich große Zeiträume müssen vollständig in den verfügbaren Tagesberichten liegen.
+            int days=Math.Min(enterpriseSpans[i],Valley.BookWindow/2);  // ↳ Maximal zweimal 56 Tage statt geschätzter Zahlen aus einem älteren Jahr.
+            ChoiceButton(1005+112*i,189,104,38,days==1?"1 Tag":SpanName(days),()=>ProductTime=V.CompareProduct(pair.Key,days),pair.Days==days,  // ↳ Die nächste Rechnung entsteht erst nach einer bewussten Eingabe.
+                size:16,control:"Abschnitt "+days);  // ↳ Vom Zeitraum der Produktliste unabhängig bedienbar.
+        }  // ↳ Ende der Abschnittsauswahl.
+        T("Je Abschnitt",555,261,262,17,Fade);  // ↳ Geldwerte und Stückzahlen haben jeweils eine eigene Zeile.
+        string Dates(ProductPeriod? p)=>p==null?"unvollständig":p.From==p.To?$"Tag {p.To}":$"Tag {p.From} bis {p.To}";  // ↳ Für fehlende Abschnitte keinen verkürzten Vergleich ausgeben.
+        T("Davor · "+Dates(pair.Previous),824,261,300,16,Fade,false,true,true);  // ↳ Abgeschlossene Tage des unmittelbar vorangehenden Zeitraums.
+        T("Jetzt · "+Dates(pair.Current),1132,261,306,16,Green,false,true,true);  // ↳ Der heutige Tag ist noch offen.
+        int y=298;  // ↳ Gleichmäßiger Abstand lässt auch bei großer Schrift jede Kennzahl einzeln lesen.
+        void Row(string label,Func<ProductPeriod,string> get,bool strong=false){  // ↳ Beide Spalten greifen auf dieselbe Berechnung und dieselbe Einheit zurück.
+            if(strong)Box(546,y-20,899,35,Leaf,9);  // ↳ Deckungsbeiträge vor und nach Verderb betonen.
+            T(label,555,y,269,17,Ink,false,strong);  // ↳ Die Benennung bleibt auch ohne verfügbare Vorperiode sichtbar.
+            T(pair.Previous is {} a?get(a):"–",824,y,300,17,Ink,false,strong,true);  // ↳ Eine fehlende Buchungsreihe ist keine Reihe von Nullwerten.
+            T(pair.Current is {} b?get(b):"–",1132,y,306,17,Ink,false,strong,true);  // ↳ Nur gebuchte Werte verwenden.
+            y+=36;  // ↳ Der Vergleich braucht bei allen Waren gleich viele Zeilen.
+        }  // ↳ Ende der Zeilendarstellung.
+        Row(Valley.Content.Recipe(pair.Key)?"Fertiggestellt":"Ernte",p=>$"{p.Produced} Stück");  // ↳ Bei Verarbeitung zählen fertige Produkte statt der Zutaten.
+        Row("Verkauft",p=>$"{p.Sold} Stück");  // ↳ Verkaufte Ware kann schon vor dem gewählten Zeitraum geerntet worden sein.
+        Row("Erlös",p=>Euro.Show(p.Revenue));  // ↳ Nur tatsächlich gebuchte Übergaben.
+        Row("Wareneinsatz",p=>Euro.Show(p.Cost));  // ↳ Herstellkosten der verkauften Stücke.
+        Row("Verkaufslohn",p=>Euro.Show(p.Wage));  // ↳ Die Spalte enthält nur den zugeordneten Lohn.
+        Row("Deckungsbeitrag",p=>Cash(p.Margin),true);  // ↳ Erlös abzüglich Wareneinsatz und Verkaufslohn.
+        Row("Je verkauftem Stück",p=>p.UnitMargin is {} amount?Cash(amount):"ohne Verkauf");  // ↳ Fehlende Stückzahl durch Text statt 0 € kennzeichnen.
+        Row("Verdorben",p=>$"{p.Lost} Stück");  // ↳ Keine Quote auf die zeitlich unabhängige Erntemenge berechnen.
+        Row("Kosten des Verderbs",p=>Euro.Show(p.Loss));  // ↳ Gebuchte Herstellkosten der Verluste statt entgangener Verkaufserlöse.
+        Row("Beitrag nach Verderb",p=>Cash(p.AfterLoss),true);  // ↳ Laufende Hofkosten bleiben in der Betriebsrechnung.
+        T(pair.Change is {} change?"Nach Verderb · Änderung "+Cash(change):"Änderung nicht berechenbar",555,673,626,19,pair.Change<0?Rust:Ink,false,true);  // ↳ Bei unvollständigen Zeiträumen bleibt der Unterschied offen.
+        LinkButton(1190,649,250,42,"Zur Produktliste",()=>ProductTime=null,size:17);  // ↳ Zurück zum vorherigen Produkt und seiner ursprünglichen Zeitspanne.
+        Hint(pair.Change==null?"Für den Vergleich fehlen vollständige Tagesbuchungen. Wähle kürzere Abschnitte.":"Der laufende Tag zählt bis jetzt. Der Beitrag zieht vom Erlös Wareneinsatz, Verkaufslohn und Verderb ab. Allgemeine Hofkosten bleiben außen vor.",555,719,874,Fade,16,22);  // ↳ Die Anzeige beschreibt den Unterschied zum Gewinn des gesamten Betriebs.
+        T("Auch Ware aus älteren Ernten kann jetzt verderben.",555,769,874,15,Fade);  // ↳ Kein ursächlicher Zusammenhang zwischen heutiger Ernte und heutigem Verderb.
+    }  // ↳ Ende des Zeitvergleichs.
     void ResultSheet(EarningsReport e){  // ↳ Definiert die Aktion ResultSheet
         T("Ergebnis",546,208,200,23,Ink,false,true);  // ↳ Zeichnet den Text „Ergebnis“
         T(e.From==e.To?$"Tag {e.To}":$"Tag {e.From} bis {e.To}",750,210,232,16,Green,false,false,true);  // ↳ Ruft T auf

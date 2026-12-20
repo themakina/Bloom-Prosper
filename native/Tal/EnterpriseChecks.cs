@@ -816,6 +816,17 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Hit("Betrieb Heute");yield return 0;  // ↳ Löst „Betrieb Heute“ im Test aus
         Must(Ui.EnterpriseView is {Tab:0,Span:1,Rows:1,Product:"radish"}&&Ui.EnterpriseView.Reasons==reason.Count,"Heute mit Verlust und allen Gründen");  // ↳ Prüft „Heute mit Verlust und allen Gründen“
         Ui.AuditPremium();Shot("betrieb-verlust");  // ↳ Ruft Ui.AuditPremium auf
+        int savedText=Desk.Text;Desk.Text=120;var ledgerBefore=ValleyStore.Encode(V);  // ↳ Beide Vergleichsspalten müssen mit der größten Schrift bedienbar sein.
+        Hit("Zeiten vergleichen");yield return 0;Ui.AuditPremium();  // ↳ Ausgangspunkt ist die Produktkarte mit dem gebuchten Verkaufslohn.
+        Must(Ui.ProductTime is {Key:"radish",Days:1,Current:{} current,Previous:{} prior}&&prior.From==harvestDay&&  // ↳ Der Erntetag wird nicht nochmals zum Folgetag gerechnet.
+            prior.Margin==byHand.Margin&&current.Wage==Valley.ShiftCost&&current.AfterLoss==today.Margin&&  // ↳ Die Beträge stammen aus den vorigen beiden Verkäufen, nicht aus einer Preisschätzung.
+            Ui.ProductTime.Change==today.Margin-byHand.Margin,"Eigener Verkauf und Schicht im Zeitvergleich");  // ↳ Ein Wechsel vom Überschuss zum Verlust bleibt erkennbar.
+        Hit("Abschnitt 56");yield return 0;Ui.AuditPremium();  // ↳ Für zwei volle 56-Tage-Zeiträume ist dieser Hof zu jung.
+        Must(Ui.ProductTime is {Days:56,Change:null,Current:null,Previous:null},"Fehlende Zeiträume bleiben offen");  // ↳ Kein fiktiver Vergleich mit einem Startwert von null.
+        Hit("Abschnitt 1");yield return 0;Hit("Zur Produktliste");yield return 0;Ui.AuditPremium();  // ↳ Zurück zur alten Produktauswahl ohne eine Buchung.
+        Must(Ui.ProductTime==null&&Ui.EnterpriseView is {Span:1,Product:"radish"}&&ledgerBefore.SequenceEqual(ValleyStore.Encode(V)),"Unveränderte Produktauswahl und Bücher");  // ↳ Der Vergleich verändert weder Vorräte noch Geschäftszahlen.
+        GD.Print("OK PRODUKTZEIT 3D · Radieschen, Vortag und laufender Tag, Verkaufslohn, fehlendes Vorjahr und Rückweg bei 120 %");  // ↳ Eigenständiger Nachweis der Bedienung.
+        Desk.Text=savedText;  // ↳ Die anschließenden Vergleiche laufen mit der bisherigen Schrift.
         Hit("Betrieb 7 Tage");yield return 0;  // ↳ Löst „Betrieb 7 Tage“ im Test aus
         Must(Ui.EnterpriseView is {Span:7,Rows:1}&&Ui.EnterpriseView.Reasons==V.ExplainProduct("radish",7).Count,"Woche");  // ↳ Prüft „Woche“
         Hit("Warum Radieschen");yield return 0;  // ↳ Löst „Warum Radieschen“ im Test aus
