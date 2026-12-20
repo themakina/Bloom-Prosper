@@ -1694,12 +1694,20 @@
       "supplement": [
         "Wetterstation-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "b06dc29d405517f1322aabfbb50aac55d3368db44a5a4763d6d3ba9f2bfffb6b",
+      "results": "c2c0f04dba3c989bac35890ade1c59fa8199e2792baeb59f5d21790ad012bd1b",
+      "supplement": [
+        "Arbeitstoene-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "b06dc29d405517f1322aabfbb50aac55d3368db44a5a4763d6d3ba9f2bfffb6b",
-  "results": "c2c0f04dba3c989bac35890ade1c59fa8199e2792baeb59f5d21790ad012bd1b",
+  "code": "5a73355fd119c4b7e670702febd958c5c5f766373e3c55fef1eca5cb1a799c59",
+  "results": "98cd551bba965e5707ecbc8f1b8253a21e48224d401a5163625ffb7257e21102",
   "supplement": [
-    "Arbeitstoene-Linux.txt"
+    "Kompostecke-Linux.txt"
   ]
 }

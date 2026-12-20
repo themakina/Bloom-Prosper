@@ -62,7 +62,7 @@ native/Tal/Atlas.cs	Client	BP-105 BP-106 BP-130 BP-134	12	–
 native/Tal/Barrow.cs	Client	BP-061	10	–
 native/Tal/Bearings.cs	Client	BP-014 BP-017 BP-021 BP-018	24	–
 native/Tal/BedService.cs	Client	BP-032 BP-081 BP-084 BP-134	4	–
-native/Tal/BinModel.cs	Client	BP-041	2	–
+native/Tal/BinModel.cs	Client	BP-041 BP-048	5	–
 native/Tal/BirdView.cs	Client	BP-050 BP-051	26	–
 native/Tal/BloomAtmosphere.cs	Client	BP-103 BP-101	8	–
 native/Tal/Botanical.cs	Client	BP-105 BP-106 BP-130 BP-134	21	–
@@ -90,7 +90,8 @@ native/Tal/ChairFinishView.cs	Client	BP-018 BP-021 BP-101 BP-134 BP-014	34	–
 native/Tal/ChronicleChecks.cs	Clienttest	BP-090 BP-094	3	–
 native/Tal/ChronicleWindow.cs	Client	BP-090 BP-094 BP-038 BP-064 BP-066	50	–
 native/Tal/ColdWindow.cs	Client	BP-068 BP-044 BP-043 BP-071 BP-014	19	–
-native/Tal/CompostWindow.cs	Client	BP-041	1	–
+native/Tal/CompostKitChecks.cs	Clienttest	BP-048 BP-041 BP-061	6	–
+native/Tal/CompostWindow.cs	Client	BP-041 BP-048	5	–
 native/Tal/Conservatory.cs	Client	BP-021 BP-030	32	–
 native/Tal/ConstructionPanel.cs	Client	BP-017 BP-021 BP-134	1	–
 native/Tal/ContentChecks.cs	Clienttest	BP-139	6	–
@@ -319,7 +320,7 @@ native/TalCore/BedCauses.cs	Kern	BP-091	9	–
 native/TalCore/BedOutline.cs	Kern	BP-030 BP-031	32	–
 native/TalCore/BedSections.cs	Kern	BP-030 BP-031 BP-134	24	–
 native/TalCore/Begriffe.psv	Kern	BP-136 BP-138	0	–
-native/TalCore/BloomContent.cs	Katalog	BP-114 BP-123 BP-068 BP-044 BP-018 BP-021	48	–
+native/TalCore/BloomContent.cs	Katalog	BP-114 BP-123 BP-068 BP-044 BP-018 BP-021	52	–
 native/TalCore/BloomFramework.cs	Kern	BP-082 BP-080 BP-084	63	–
 native/TalCore/BloomMemory.cs	Kern	BP-083 BP-080	18	–
 native/TalCore/Blueprints.cs	Kern	BP-017 BP-030	38	–
@@ -465,7 +466,7 @@ native/TalCore/Quarter.cs	Kern	BP-058 BP-011 BP-022 BP-110	13	–
 native/TalCore/QuarterWalks.cs	Kern	BP-058 BP-022 BP-065 BP-103	11	–
 native/TalCore/Readiness.cs	Kern	BP-137 BP-136	10	–
 native/TalCore/Reconciliation.cs	Kern	BP-083 BP-085 BP-058	7	–
-native/TalCore/Recycling.cs	Kern	BP-041	19	–
+native/TalCore/Recycling.cs	Kern	BP-041 BP-048	33	–
 native/TalCore/Regalplan.psv	Kern	BP-065 BP-062	0	–
 native/TalCore/RepeatedRoutes.cs	Kern	BP-024 BP-042	13	–
 native/TalCore/Requests.cs	Kern	BP-067 BP-088 BP-066	13	–
@@ -508,6 +509,7 @@ native/TalCore/WildBees.cs	Kern	BP-046	15	–
 native/TalCore/Workforce.cs	Kern	BP-025 BP-024 BP-057 BP-064	67	–
 native/TalCore/Workshop.cs	Kern	BP-070	12	–
 native/TalCore/WorldActions.cs	Kern	BP-134 BP-024 BP-021 BP-014	37	–
+native/TalCore/WormBin.cs	Kern	BP-048 BP-041 BP-063	16	–
 native/TalCore/Zone.cs	Kern	BP-033	3	–
 native/TalTests/BalanceTrials.cs	Kerntest	BP-117 BP-071 BP-094	50	–
 native/TalTests/BearingTests.cs	Kerntest	BP-014	3	–
@@ -520,6 +522,7 @@ native/TalTests/ChainTests.cs	Kerntest	BP-103 BP-042 BP-032 BP-066 BP-091 BP-006
 native/TalTests/ChairFinishTests.cs	Kerntest	BP-018 BP-021 BP-101 BP-115 BP-134 BP-014 BP-046	48	–
 native/TalTests/ChronicleTests.cs	Kerntest	BP-090 BP-094 BP-111	34	–
 native/TalTests/ClockTests.cs	Kerntest	BP-004	15	–
+native/TalTests/CompostKitTests.cs	Kerntest	BP-048 BP-041 BP-061 BP-068	13	–
 native/TalTests/ContentTests.cs	Kerntest	BP-114 BP-068 BP-044	18	–
 native/TalTests/ContinuityTests.cs	Kerntest	BP-111	3	–
 native/TalTests/ContourTests.cs	Kerntest	BP-030 BP-031 BP-042	2	–

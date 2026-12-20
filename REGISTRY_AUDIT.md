@@ -1,17 +1,17 @@
 # Registerprüfung · 1.4.0.0 · 2026-12-19
 
-[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...b06dc29d405517f1322aabfbb50aac55d3368db44a5a4763d6d3ba9f2bfffb6b) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/c2c0f04dba3c989bac35890ade1c59fa8199e2792baeb59f5d21790ad012bd1b) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.4.0.0.tsv)
+[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...5a73355fd119c4b7e670702febd958c5c5f766373e3c55fef1eca5cb1a799c59) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/98cd551bba965e5707ecbc8f1b8253a21e48224d401a5163625ffb7257e21102) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.4.0.0.tsv)
 
-Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 519 C#-Dateien einschließlich Altbestand, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
+Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 522 C#-Dateien einschließlich Altbestand, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
 
 | Merkmal | 0.2.0.30 | 1.4.0.0 |
 |---|---:|---:|
-| Roslyn-Einträge | 4231 | 10034 |
+| Roslyn-Einträge | 4231 | 10094 |
 | Eigene Unterfunktions-IDs | 168 | 722 |
 | Themen mit eigener Untergliederung | 59 | 92 |
 | Mehrdimensionale Prüfwerte je Unterfunktion | 13 | 13 |
 
-**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 22, Vorschau-Archiv 21, Zusammengeführt 16, geändert 813, neu 5936, nicht zugeordnet 5, verschoben und geändert 11, Überarbeitet 98. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
+**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 22, Vorschau-Archiv 21, Zusammengeführt 16, geändert 820, neu 5997, nicht zugeordnet 6, verschoben und geändert 11, Überarbeitet 98. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
 
 **Wortlautvergleich** · 187 normalisierte Gruppen. 89 mit gemeinsamer Zuständigkeit, 94 mit mehreren fachlichen Bezügen, 4 mit Nachfolgeregel. Davon 47 mit unterschiedlichen Altstatus. [Abgrenzung](docs/Hofgarten/Textgruppen.psv) und [Konfliktentscheidungen](docs/Hofgarten/Konflikte.psv) bewahren die Originale. Semantische Ähnlichkeit über verschiedene Formulierungen hinweg bleibt eine Fachprüfung.
 
@@ -19,8 +19,8 @@ Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spie
 
 | Typ | Methoden vorher / jetzt | Dateien | Höchster Verzweigungswert vorher / jetzt | Aktuelle Prüfstelle |
 |---|---:|---:|---:|---|
-| Hud | 396 / 1009 | 103 | 123 / 226 | [Tal.Hud.Info()](native/Tal/Planner.cs) |
-| Valley | 551 / 1615 | 125 | 95 / 229 | [Tal.Valley.ValidStaff()](native/TalCore/CrewWork.cs) |
+| Hud | 396 / 1013 | 103 | 123 / 226 | [Tal.Hud.Info()](native/Tal/Planner.cs) |
+| Valley | 551 / 1634 | 126 | 95 / 229 | [Tal.Valley.ValidStaff()](native/TalCore/CrewWork.cs) |
 | Main | 113 / 201 | 21 | 45 / 109 | [Tal.Main.HandlePointer(InputEventMouseButton)](native/Tal/Main.cs) |
 
 Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Messwerkzeug. Roslyn zählt Verzweigungen und logische Operatoren nach [Structure.cs](native/Tools/Methoden/Structure.cs). Die Zuordnung der aktuellen Dateien gilt für beide Stände. Das Verfahren misst keine Entwicklungszeit.
@@ -40,6 +40,7 @@ Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Mess
 
 ## Befunde und Grenzen
 
+- [Wurmkiste und Sieb über der Schubkarre](https://github.com/themakina/Bloom-Prosper/blob/98cd551bba965e5707ecbc8f1b8253a21e48224d401a5163625ffb7257e21102/docs/Weitental2/Tests31/Kompostecke-Linux.txt) · [Spielcode 5a73355fd119](https://github.com/themakina/Bloom-Prosper/commit/5a73355fd119c4b7e670702febd958c5c5f766373e3c55fef1eca5cb1a799c59). Registerbeispiel mit 2 kg außerhalb der Karre, volle Karre nach 18 Siebgängen, Überfütterung und Futterpause bei gleicher Wurmzahl, elf abgelehnte Spielstände, Käufe, Siebgang, Kontrolle, Karton, Humusernte und Hausmodell im Client. Keine Aussage zu Windows oder persönlicher Spielabnahme.
 - [Arbeitstöne, Brunnen und Windpfeifen](https://github.com/themakina/Bloom-Prosper/blob/c2c0f04dba3c989bac35890ade1c59fa8199e2792baeb59f5d21790ad012bd1b/docs/Weitental2/Tests31/Arbeitstoene-Linux.txt) · [Spielcode b06dc29d4055](https://github.com/themakina/Bloom-Prosper/commit/b06dc29d405517f1322aabfbb50aac55d3368db44a5a4763d6d3ba9f2bfffb6b). Sechs neue Geräusche zweimal berechnet und in der Tonlage geprüft, Brunnen nur beim Wasserholen und mit dem Abstand leiser, Windpfeifen nur in Düsen bei Sturm, eigene Töne je Arbeit im Client gezählt. Keine Aussage zu Klangqualität, echter Tonausgabe oder persönlicher Hörprobe.
 - [Wetterstation und Talprognose](https://github.com/themakina/Bloom-Prosper/blob/fd970dc6faa2545a2d6c038aa7d942ef6fee4758e8dfbbdca318f71379d481c6/docs/Weitental2/Tests31/Wetterstation-Linux.txt) · [Spielcode c10eedc17c00](https://github.com/themakina/Bloom-Prosper/commit/c10eedc17c00f3d9ae3164f9f88047633df47ae520e987f7c1d5530b15f1b711). Ansage über Nacht auf vier Höfen, Kauf mit einer Buchung, 26 Messungen am Landhaus mit derselben Temperatur wie die Hitzekette, feste Einträge, kostenloses Umstellen, Laden und vier abgelehnte Speicherteile. Im Spiel Hofübersicht, Fenster, Hofsuche und Talbote. Weltobjekt, Windows und persönliche Spielwoche bleiben offen.
 - [Solarstrom für die Kühlzelle](https://github.com/themakina/Bloom-Prosper/blob/a885eec9c8468c33054931bbf79f01e906a846f3e0b60f2d6c63223ea276b5a9/docs/Weitental2/Tests31/Solarhof-Linux.txt) · [Spielcode fba5dd993e06](https://github.com/themakina/Bloom-Prosper/commit/fba5dd993e06d7545724b601c3f58832f37632c93d21f64c87ceb4c7b3222b7c). Je Schuppen Kauf und Abbau, Reserve halten und nutzen, Netzbezug an zwei Regentagen, Ausfall bei knapper Kasse und Warnung vor dem Kauf. F1, 120 % Schrift, Abrechnung und Neuladen geprüft. Keine Aussage zu realen Netzlasten oder persönlicher Abnahme.

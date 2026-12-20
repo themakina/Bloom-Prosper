@@ -681,9 +681,9 @@ BP-047.08	Schlamm nur abschnittsweise absaugen	population	Bloom Population	Gepla
 BP-047.09	Warme Nächte mit Belüftung überbrücken	population	Bloom Population	Geplant	–
 BP-047.10	Gasaustausch unter der Eisdecke erhalten	population	Bloom Population	Geplant	–
 BP-047.11	Futter nach Wassertemperatur dosieren	population	Bloom Population	Geplant	–
-BP-048.03	Futterreste in der Wurmkiste prüfen	recycling	Reststoffe	Geplant	–
+BP-048.03	Futterreste in der Wurmkiste prüfen	recycling	Reststoffe	Kein Modellauftrag	–
 BP-048.04	Herbstlaub zwischen Winterquartier und Rotte aufteilen	recycling	Reststoffe	Geplant	–
-BP-048.05	Reifen Kompost direkt in die Schubkarre sieben	recycling	Reststoffe	Geplant	–
+BP-048.05	Reifen Kompost direkt in die Schubkarre sieben	recycling	Reststoffe	Kein Modellauftrag	–
 BP-050.04	Futter nach dem Verbrauch nachrutschen lassen	population	Bloom Population	Geplant	–
 BP-050.05	Geflügelauslauf zwischen Weideabschnitten wechseln	population	Bloom Population	Geplant	–
 BP-051.02	Belegte Brutnester vom Eiersammeln ausnehmen	population	Bloom Population	Geplant	–
