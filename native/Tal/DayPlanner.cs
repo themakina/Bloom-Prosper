@@ -9,7 +9,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     // Every comparison of the day. The kernel verifies each alternative before it appears here.
     static readonly (string Label,string Action,string Title,string Tip)[] Desk=[  // ↳ Initialisiert Desk mit [ ("Dorfleben planen","dynamics.outing"…
         ("Dorfleben planen","dynamics.outing","Wege und Begegnungen","Treffpunkte und öffentliche Spazierwege anhand des Wetters vergleichen."),  // ↳ Ergänzt das Feld Desk
-        ("Pflegewege vergleichen","botany.route","Beete, Wasser und Wege","Vorschläge mit tatsächlichen Fußwegen, Brunnenstopps und Wasserrücklage."),  // ↳ Ergänzt das Feld Desk
+        ("Pflegewege vergleichen","botany.route","Beete, Wasser und Wege","Vergleiche Fußwege, Brunnenstopps und gemeinsame Felder mit laufenden Lieferungen und Teamwegen. Wähle vor dem Start selbst."),  // ↳ Zeigt auch die eigene Wahl zwischen mehreren geprüften Möglichkeiten.
         ("Verkaufstour planen",DispatchPlanner.Key,"Verkaufswege im Vergleich","Geprüfte Verkaufswege nach Erlös, Rückkehr, Weg und Haltbarkeit vergleichen."),  // ↳ Ergänzt das Feld Desk
         ("Beetprognose prüfen",SiteOutlook.Key,"Deine Beete bis morgen früh","Feuchte jedes Beets nach der Nacht und die passende Vorsorge."),  // ↳ Ergänzt das Feld Desk
         ("Pflanzensprechstunde",PlantTriage.Key,"Beete mit Befund","Auffällige Beete nach Dringlichkeit, jeweils mit der passenden Behandlung."),  // ↳ Ergänzt das Feld Desk
