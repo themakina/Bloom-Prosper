@@ -211,6 +211,34 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     public IReadOnlyList<DealWeek> RemainingDealWeeks(SupplyDeal d)=>DealSchedule(d.Next,d.Units,d.Grade,DealSources(d.K),  // ↳ Berücksichtigt auch frühere Abholungen aus konkurrierenden Zusagen derselben Ware.
         d.OpenSchedule,d.Done+d.Missed,d.AllowPartial,Contracts.Where(other=>other!=d&&other.K==d.K));  // ↳ Der eigene Vertrag erscheint nur einmal.
 
+    public sealed record ColdPickup(int Lot,int Free,int Capacity,Manifest? Trip,DealEvening? After,int WorseDay,string Reason);  // ↳ Genau eine heutige Heimfahrt, ohne Reservierung, mit Auswirkung auf den gewählten Abend.
+    public ColdPickup? ColdForPickup(int id,int day,SupplyDeal? signed,DealTerms? draft,bool staff=false){  // ↳ Prüft eine reale Kühlcharge vor der Unterschrift und bei laufender Zusage gleich.
+        if((signed==null)==(draft==null)||FindLot(id) is not {Store:>0} lot)return null;  // ↳ Kein Mischfall und keine bereits im Haus liegende Ware.
+        if(signed==null){  // ↳ Nur die tatsächlich noch angebotenen Termine vergleichen.
+            var quote=DealQuote(draft!.K,draft.Schedule,draft.AllowPartial,draft.Grade,draft.Units,draft.Buyer);  // ↳ Eine Kollision mit einem neuen Vertrag macht den Entwurf unbrauchbar.
+            if(!quote.Ok||quote.First!=draft.First)return null;  // ↳ Kein stiller Wechsel des Kalenders.
+            signed=new(){Buyer=quote.Buyer,K=quote.K,Grade=quote.Grade,Units=quote.Units,Next=quote.First,Cycle=quote.Schedule,AllowPartial=quote.AllowPartial};  // ↳ Die Vorschau belegt keinen echten Abholabend.
+        }else if(!Contracts.Contains(signed))return null;  // ↳ Nur weiter wirksame Zusagen einbeziehen.
+        if(lot.K!=signed.K||!PickupDays(signed).Contains(day))return null;  // ↳ Artikel und Abend müssen zum ausgewählten Vertrag gehören.
+        int free=FreeCooled(lot),capacity=TransportLimit(staff);  // ↳ Echte Vormerkungen und aktuelle Tragkraft statt der gesamten Kühlmenge.
+        ColdPickup Block(string reason,Manifest? trip=null)=>new(id,free,capacity,trip,null,0,reason);  // ↳ Ohne ausführbare Fahrt keine fiktive Hausmenge.
+        if(lot.Q<signed.Grade)return Block("Diese Charge erreicht die vereinbarte Güte nicht.");  // ↳ Niedrigere Güte nicht als Ersatz anbieten.
+        if(free==0)return Block("Keine freie Ware. Prüfe Reservierung und Haltbarkeit.");  // ↳ Auch während einer laufenden Fahrt nur freie Reste anzeigen.
+        var trip=PlanFreight(new(lot.Store,0,Math.Min(capacity,free),staff,id));  // ↳ Fahrt bis zum Haus mit genau dieser Charge.
+        if(!trip.CanStart)return Block(trip.Reason);  // ↳ Verwende die Sperre der tatsächlichen Tour.
+        if(F.Minutes+trip.Budget>=1440-1e-8)return Block("Heute reicht die Zeit bis Mitternacht nicht sicher. Morgen erneut prüfen.",trip);  // ↳ Einschließlich Ladezeit muss die Heimfahrt heute noch abschließbar sein.
+        var others=Contracts.Where(x=>x.K==signed.K&&x!=signed).ToArray();  // ↳ Alle anderen Kunden greifen auf dieselben verbleibenden Stücke zu.
+        Dictionary<int,DealEvening> Plan(IEnumerable<DealSupply> supply){  // ↳ Die gemeinsame Zeitfolge einmal je Vergleich auswerten.
+            var result=new Dictionary<int,DealEvening>();  // ↳ Eine einzige Hausabholung je Abend hat einen eindeutigen Schlüssel.
+            AllocateWeeks(signed.Next,signed.Units,supply,signed.OpenSchedule,signed.Done+signed.Missed,null,signed.AllowPartial,minimumGrade:signed.Grade,others:others,byDay:result);  // ↳ Teilschwelle, Verfall, Güte und vorangehende Zusagen wie im Fristenplan.
+            return result;  // ↳ Enthält auch die Abende der anderen Abnehmer.
+        }  // ↳ Ende der gemeinsamen Aufteilung.
+        var sources=DealSources(lot.K).ToArray();var before=Plan(sources);  // ↳ Im Haus und im Beet vorhandene Mengen nur einmal ermitteln.
+        var after=Plan(sources.Append(new(F.Day,lot.Until,lot.Q,trip.Count)));  // ↳ Ohne zusätzlichen Kühlgewinn und ohne weitere Fahrten rechnen.
+        int worse=after.Where(x=>x.Value.Missing>before[x.Key].Missing).Select(x=>x.Key).DefaultIfEmpty().Min();  // ↳ Neu erreichbare Teilschwellen können einem späteren Abend Ware entziehen.
+        return new(id,free,capacity,trip,after[day],worse,"");  // ↳ Nur zur Ansicht, der Ladeschein prüft beim Start erneut.
+    }  // ↳ Ende des Gegenvergleichs.
+
     public DealTrip? TodayDealTrip(){  // ↳ Rechnet nur beim Blick auf den fälligen Vertrag, ohne einen Auftrag zu erteilen.
         if(S.Deal is not {} d||d.Next!=F.Day)return null;  // ↳ Künftige Standorte und freie Arbeitszeit sind noch unbekannt.
         int need=d.Units-DealStock(d.K,d.Grade);  // ↳ Die im Haus verfügbaren Stücke müssen nicht erneut geholt werden.
@@ -268,7 +296,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     }  // ↳ Ende der Fristenvorschau.
 
     static DealWeek[] AllocateWeeks(int first,int units,IEnumerable<DealSupply> sources,DealCycle schedule,int closed,int[]? supplied,bool allowPartial,  // ↳ Verteilt alle passenden Mengen nur einmal nach Güte und Haltbarkeit.
-        OutletPickup[]? outlets=null,int minimumGrade=0,IEnumerable<SupplyDeal>? others=null){  // ↳ Nur der Saatplan benötigt zusätzlich die je Abend aus dem Entwurf entnommene Teilmenge.
+        OutletPickup[]? outlets=null,int minimumGrade=0,IEnumerable<SupplyDeal>? others=null,Dictionary<int,DealEvening>? byDay=null){  // ↳ Nur der Saatplan benötigt zusätzlich die je Abend aus dem Entwurf entnommene Teilmenge.
         var lots=sources.OrderBy(l=>l.Grade).ThenBy(l=>l.Until).ToArray();  // ↳ Entspricht der Abholung nach niedrigster passender Güte und kürzester Haltbarkeit.
         var weeks=new DealWeek[schedule.Count-closed];  // ↳ Erzeugt genau eine Zeile je offenem Abholabend.
         int stored=0,harvested=0;  // ↳ Hält bereits zugeteilte Mengen getrennt nach ihrer Herkunft fest.
@@ -279,6 +307,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             var ready=lots.Where(l=>l.Grade>=slot.Grade&&l.From<=day&&day<=l.Until);  // ↳ Menge und Güte werden erst am tatsächlichen Abholabend geprüft.
             int stock=ready.Where(l=>!l.Harvest).Sum(l=>l.Units),growing=ready.Where(l=>l.Harvest).Sum(l=>l.Units);  // ↳ Enthält nur noch nicht verbrauchte Stücke.
             var evening=new DealEvening(stock,growing,slot.Units,slot.Partial){PartialFrom=slot.Minimum};  // ↳ Eine Teilabholung gilt nur ab der eigenen Mindestzahl.
+            if(byDay!=null)byDay[day]=evening;  // ↳ Optional auch die Zwischenabende konkurrierender Zusagen zum Vergleich festhalten.
             if(i>=0){  // ↳ Nur der aufgerufene Vertrag liefert Zeilen für die Anzeige.
                 int expiring=lots.Where(l=>l.Grade>=minimumGrade&&l.Until<day&&(i==0||l.Until>=day-schedule.Every)).Sum(l=>l.Units);  // ↳ Verfall nach bereits erfolgten Fremdentnahmen.
                 if(outlets!=null){  // ↳ Trennt vor der Entnahme die echte Beetprognose vom hypothetischen Neuanbau.
