@@ -235,6 +235,10 @@ Priorität P0 haben die vollständige Tastaturbedienung, die visuellen Alternati
 
 Als Nächstes sollen lange Vorrats- und Ergebnislisten, dauerhafte Meldungen, Arbeits- und Rezeptparameter sowie Materialvergleich zur Abnahme kommen. Zusätzliche Maschinen-, Unternehmens- und Personalmenüs folgen ihren simulierten Gegenstücken. Die Qualität der Modelle, Animationen und Bedienung bleibt vor weiterer Vergrößerung der Welt ein Freigabekriterium.
 
+## Standort und Auswahl beim Wechsel
+
+Wechselt der Spieler den Schuppen, den Reiter oder den Hof, dürfen die bisherigen Regler und Tasten schon vor dem nächsten Bild keine Werte mehr ändern. Der gewählte Standort bleibt am Inhalt ablesbar. Beim Rückweg aus dem Dorfhandel die gewählte Kultur auch bei fehlender Ware erhalten. Nur die tatsächlich freie und transportierbare Menge anbieten. Einen Wechsel des Artikels entscheidet der Spieler.
+
 ## Kalender und Dorfhandel
 
 Die Anzeige trennt Weckzeit, Heimweg und verbleibende Ruhe. Ohne erreichbares Haus oder bei zu kurzer Ruhe darf keine Zeit abgebucht werden. Schlafen erlaubt Pause, Aufstehen und Speichern, der Morgenhinweis kann ohne Zeitverlust ignoriert werden. Die Klingel ergänzt den lesbaren Hinweis. Der Dorfhandel zeigt die Frist, den Preisvergleich und die gewählte Verkaufsperson. Eine unverbindliche Vorschau darf weder Bestand noch Kasse verändern. Die Linux-Probe deckt Schieber, Aufwachen, Navigation, Preisansicht und Übergabe ab. Die Prüfung per Tastatur, mit Screenreader und auf Referenzhardware bleibt offen.

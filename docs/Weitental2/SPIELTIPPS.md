@@ -236,6 +236,10 @@ Bei einer anderen Beetgröße rechnet das Spiel Plätze, Ertrag und Saatbedarf a
 
 **Das Pflanzenbuch** · Wähle **Saatgut → Pflanzenbuch**. Suche „Mangold“, merke ihn zum Vergleich und öffne „Rote Bete“. Ändere das Pflanzmuster und wechsle zu **Kosten und Erlös**. Das Buch berücksichtigt Kosten, Güte und die heute voraussichtlich erzielbaren Preise. Über **Alle anzeigen** findest du auch die reinen Nachschlageeinträge.
 
+> **In Entwicklung · Frisch ernten oder Saat ziehen**
+>
+> Willst du die Kreuzung erhalten, lass die Hülsen bis zur Saatreife stehen. Du kannst einen bestätigten Frischernteauftrag noch vor dem ersten Pflücken abbrechen. Sobald der erste Korb geerntet ist, bleibt der Rest Frischware. Du kannst später weiterpflücken. Zwei zusätzliche Nächte bringen diesem Beet kein Saatgut mehr.
+
 **Eigene Saat** · Lass Erbsen oder Buschbohnen nach der Reife zwei Nächte stehen. Klicke das Beet an und nimm Saat für den nächsten Durchgang oder ernte die Ware. Die Saat liegt danach als eigener Posten in der [Saatgutbank](#wie-züchte-ich-eine-eigene-sorte). Unter **Einkochküche → Gartenernte** kannst du vier Rezepte ausprobieren. [Pflanzen, Quellen und Spielregeln](BOTANIK.md)
 
 ### Wann muss ich trotz Regen gießen?
@@ -877,6 +881,12 @@ Wähle am leeren Beet **Saatgut wählen** und lege Kultur, Teilfläche und Absta
 
 Vom Beet aus findest du im Handel die freie Ernte der passenden Kultur und Güte im gesamten Hauslager. Auch Ware anderer Beete kann dazugehören. Bei einem Liefervertrag zählt jeder Abholabend für sich. Fehlen am zweiten Termin zehn Stück, gleicht eine große Ernte vor dem vierten Termin die frühere Lücke nicht aus.
 
+> **In Entwicklung · Lohnt sich die geplante Ernte?**
+>
+> Öffne im Saatplan **Absatz prüfen → Verkaufswege**. Sechs erwartete Erbsen, davon vier für einen Vertrag eingeplant, lassen zwei für andere Käufer übrig. Eine Anfrage über drei Erbsen kannst du mit diesen beiden allein nicht erfüllen. Prüfe Frist und Güte und sieh im Lager nach, ob eine passende Charge bis zur Übergabe hält.
+>
+> Die Übersicht nennt den heutigen Preis für das erste Stück. Ein Verkauf kann den Kurs schon für das zweite Stück verändern. Die Dorfvorräte zeigen, wie viel der Ort heute eingelagert hat. Die Vorschau verkauft und reserviert nichts.
+
 **Was mache ich, wenn das Saatziel belegt ist?** Im Saatplan siehst du den Grund, den gemerkten Abstand und wie viel Saat frei oder noch abzuholen ist. Über **Transport und Ausgabe** erreichst du die bezahlte Restmenge auch bei belegtem Ziel. Fordere die nächste Fahrt an. Mit **Anderes Beet wählen** kannst du einen freien Bereich doppelt anklicken. Öffne **Saatgut wählen → Bedarf & Einkauf** und prüfe die Menge für die neue Fläche. Erst deine Freigabe startet die Aussaat. Hast du eine Portion Erbsen zu Hause und holst sechs weitere ab, bleiben nach der Aussaat von zwei Portionen noch fünf frei.
 
 ## Gartenarbeit planen
@@ -1008,13 +1018,17 @@ Unter **Handel → Lieferungen → Prüfen** kannst du verdächtige Ware zurück
 
 Das Lager am Haus ist ungekühlt. Ein Geräteschuppen schafft zusätzliche Lagerplätze. Für eine Kühlfahrt rüstest du den Schuppen unter **Kühltechnik** mit einer Kühlzelle aus. Der Einbau erfolgt sofort. Mit der ersten Kühlzelle kannst du auch ein Solardach kaufen. Erst **Umlagern** schickt jemanden mit der ausgewählten Ware zum Schuppen. Für eine Abholung aus dem Hauslager musst du die Ware rechtzeitig zurückbringen. Auch gesperrte Chargen können verderben. Unter **Handel → Lieferungen** öffnet **Prüfen** die Chargenprüfung und **Absatz** den Vergleich möglicher Verkaufswege.
 
+> **In Entwicklung · Wo finde ich die Einstellungen?**
+>
+> Wähle zuerst den Schuppen. Ohne Zelle öffnet sich **Ausbau & Wartung**. Dort kannst du eine Zelle einbauen, warten oder ausbauen. Mit Zelle findest du auf **Betrieb** die Kühlstufe, das Tageslimit, den Vergleich und die Warenwege. Unter **Solarstrom** siehst du, wie viel Strom vom Dach und aus dem Speicher kommt. Prüfe bei jedem Wechsel den Standort links oben.
+
 Öffne **Handel → Lieferungen → Kühltechnik** und wähle einen Schuppen mit Kühlzelle. Über **Stufen vergleichen** siehst du, wie viele Stücke mit jeder Einstellung einen weiteren Tag gewinnen. „Davon heute fällig“ zählt die Stücke, die ohne diesen Zeitgewinn heute ablaufen würden. Mit **Bedarf einsetzen** testest du die heute nötigen Netzstromkosten als Tageslimit. Achte auf die anderen Schuppen. Sie teilen sich das Geld in der Hofkasse.
 
 **Verschleiß und Wartung** · Im selben Fenster schaltest du die freiwillige Regel **Verschleiß und Wartung** ein. Sie ist anfangs aus. Mit ihr altert jede Kühlzelle jede Nacht um einen Punkt. Kühlt sie, kommt ein Punkt für die Nutzung hinzu, im Intensivbetrieb und in der Sommerhitze je ein weiterer. Ab 70 % ist Wartung fällig, bei 100 % fällt die Zelle aus und die Ware altert normal. **Warten** kostet 5 % des Einbaupreises je Zelle und setzt den Verschleiß auf 0 %. Nach einem Ausfall hilft nur **Reparieren** für 20 %. Beides steht in der Betriebsrechnung unter Instandhaltung. Ohne die Regel nutzt sich nichts ab.
 
 Wähle **Einstellungen übernehmen**, wenn Stufe und Limit auch für die folgenden Nächte gelten sollen. **Zur Kühltechnik** verwirft den Entwurf. Die normalen Regler in der Kühltechnik ändern die Einstellungen sofort. Bezahlt wird der Strom um Mitternacht.
 
-> **In Entwicklung** · Am Schuppen mit Solardach findest du in der **Kühltechnik** die Taste **Speicher kaufen**. Mit **Reserve halten** kannst du Strom für eine größere Ernte aufheben. Unter [Wann lohnt sich die Stromreserve?](FRISCHE.md#wann-lohnt-sich-die-stromreserve) siehst du, wann **Reserve nutzen** die Kühlung trotz knappem Tageslimit ermöglicht.
+> **In Entwicklung** · Am Schuppen mit Solardach findest du unter **Kühltechnik → Solarstrom** die Taste **Speicher kaufen**. Mit **Reserve halten** kannst du Strom für eine größere Ernte aufheben. Unter [Wann lohnt sich die Stromreserve?](FRISCHE.md#wann-lohnt-sich-die-stromreserve) siehst du, wann **Reserve nutzen** die Kühlung trotz knappem Tageslimit ermöglicht.
 
 Ist die Zelle voll, bereitet **Platz schaffen** eine Fahrt zum Hoflager vor. Bei einer blockierten Tour führt **Alternativen prüfen** zu weiteren Möglichkeiten. Über **Als Entwurf ansehen** kommst du zum Ladeschein. Über **Vorigen Entwurf laden** holst du die ursprüngliche Auswahl zurück. Prüfe Start, Ziel und Menge, bevor du jemanden losschickst.
 
@@ -1029,6 +1043,10 @@ Der Dorfplatz ist gepflastert und bepflanzt. Die Bewohner haben feste Adressen u
 **M** öffnet den Handel. Beim Verkauf am Markt zählen Grundpreis und Güte. Bei aktivem Markt wirken auch Nachfrage, Jahreszeit und regionales Angebot auf den Preis. Verkaufst du mehrere Stücke derselben Ware auf einer Fahrt, können spätere Stücke weniger einbringen.
 
 **Wo kann ich verhandeln?** · Am eigenen Hofstand kannst du einen Wunschpreis je Stück eintragen, etwa **3,50 €**. Öffne **Kundengebote → Verhandeln**. Das Höchstgebot des Haushalts begrenzt deinen Spielraum. Die Listenpreise im Fachmarkt und den Marktpreis kannst du hier nicht ändern.
+
+> **In Entwicklung · Noch einmal Preise vergleichen**
+>
+> Öffne im Handel den **Dorfhandel**. Mit **Zum Handel** kommst du zur Auswahl zurück. Prüfe am eigenen Stand den Preis und die Menge. Sie kann kleiner sein, wenn inzwischen Ware gesperrt wurde oder die gewählte Person weniger tragen kann. Ist die Ernte aus dem gewählten Beet noch nicht da, bleibt die Menge bei null. Wähle eine andere Ware selbst aus, wenn du stattdessen etwas aus dem Lager verkaufen willst.
 
 **J → Dorfhandel** zeigt dir, wer an deiner Ware interessiert ist. Behalte eine frische Ernte über Mitternacht, prüfe Preis und Frist und entscheide dann zwischen direktem Verkauf und Lieferung. Mira kann eine Lieferung gegen Schichtlohn übernehmen. Im Dorfhandel kannst du Anfragen ein- und ausschalten. Auf einem neuen Hof sind sie aktiv. Das Angebot ist freiwillig.
 
