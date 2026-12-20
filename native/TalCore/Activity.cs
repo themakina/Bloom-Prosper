@@ -70,9 +70,21 @@ public sealed class Agent  // ↳ Definiert die Klasse Agent
     public string Action=>Next!=null?Jobs.FirstOrDefault()?.Tool is "sell" or "deliver" or "return" or "unload" or "handout" or "recall"?"carry":"walk":  // ↳ Action liefert je nach Next!=null entweder Jobs.FirstOrDefau… oder Work<=0?"idle":Jo…
         Work<=0?"idle":Jobs.FirstOrDefault()?.Tool??"idle";  // ↳ Verknüpft die Teilausdrücke mit <=
 }  // ↳ Ende von Agent
+internal sealed class TradeLoad : IEquatable<TradeLoad>  // ↳ Eine Vorschau bindet die genaue Entnahme, reserviert aber noch keine Ware.
+{  // ↳ Die Nummern bleiben ausschließlich im flüchtigen Angebot.
+    readonly int[] ids;  // ↳ Ein Eintrag je Stück erhält auch mehrfache Entnahmen aus derselben Charge.
+    internal TradeLoad(IEnumerable<int> selected)=>ids=selected.ToArray();  // ↳ Die Auswahl unabhängig von später veränderten Listen festhalten.
+    internal List<int> Copy()=>[..ids];  // ↳ Der Transport erhält erst nach dem Vergleich eine eigene veränderliche Liste.
+    public bool Equals(TradeLoad? other)=>other!=null&&ids.AsSpan().SequenceEqual(other.ids);  // ↳ Zwei Abfragen müssen dieselben Nummern in gleicher Reihenfolge liefern.
+    public override bool Equals(object? obj)=>Equals(obj as TradeLoad);  // ↳ Auch im Angebotsvergleich zählt der Inhalt statt der Listenadresse.
+    public override int GetHashCode(){  // ↳ Gleich zusammengesetzte Ladungen liefern denselben Vergleichswert.
+        var code=new HashCode();foreach(int id in ids)code.Add(id);return code.ToHashCode();  // ↳ Über die Freigabe entscheidet immer der vollständige Vergleich.
+    }  // ↳ Ende der Wertberechnung.
+}  // ↳ Ende der unveränderlichen Entnahmevorschau.
 public sealed record Trade(int Stall,int Buyer,string K,int Q,int Units,decimal Price,double Metres,double Minutes,bool Staff){  // ↳ Definiert den Datensatz Trade
     public int Request {get;init;}  // ↳ Definiert die Eigenschaft Request vom Typ int
     public decimal UnitPrice {get;init;}  // ↳ Definiert die Eigenschaft UnitPrice vom Typ decimal
+    [JsonIgnore] internal TradeLoad? Load {get;init;}  // ↳ Die Ladung nimmt am Wertvergleich teil. Laufende Aufträge behalten ihr bisheriges Speicherformat.
     public int SelectedBuyer {get;init;}  // ↳ Definiert die Eigenschaft SelectedBuyer vom Typ int
     internal int BidPoints {get;init;}
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public bool BoundFlowers {get;init;}
@@ -370,7 +382,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         int n=Math.Min(wanted,Math.Min(TransportLimit(staff),AvailableStock(key,quality)));  // ↳ Initialisiert n mit den kleineren Wert aus (wanted,Math.Min(TransportLimit(staff)…
         return RegionalOffer(stall,key,quality,n,staff,request);
     }
-    Trade? RegionalOffer(Site stall,string key,int quality,int n,bool staff,Offer? request){
+    Trade? RegionalOffer(Site stall,string key,int quality,int n,bool staff,Offer? request,Bouquet? bouquet=null){  // ↳ Ein gebundener Strauß bringt seine eigenen Stiele mit.
         var seller=staff?Helper:Player;
         if(n<=0)return null;  // ↳ Liefert null, falls n<=0
         if(request!=null&&(request.N!=n||request.Until<F.Day||F.World.Wallet[request.Buyer]<request.Reward))return null;  // ↳ Liefert null, falls request!=null&&(request.N!=n||request…
@@ -379,7 +391,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         var buyer=request!=null?Courier(request):Buyers.Where(x=>x.Wallet>=price).OrderBy(x=>x.Visits).ThenByDescending(x=>x.Wallet).FirstOrDefault();  // ↳ Initialisiert buyer mit je nach request!=null entweder Courier(request) oder Buyers.Where(x=>x…
         if(buyer==null||SellerPath(seller,stall) is not {} walk||CustomerPath(buyer,stall) is not {} other)return null;  // ↳ Liefert null, falls buyer==null||SellerPath(seller,stall) is…
         return new(stall.Id,buyer.Id,key,quality,n,price,walk.Metres,(Math.Max(walk.Seconds,other.Seconds)+Duration("sell"))*ClockRate,staff)  // ↳ Liefert eine neue Instanz mit (stall.Id,buyer.Id,key,quality,n,price…
-            {Request=request?.Id??0};  // ↳ Beginn von Anfangswerte
+            {Request=request?.Id??0,BoundFlowers=bouquet!=null,Load=bouquet==null?new(Allocate(key,quality,n)):new(bouquet.Stems())};  // ↳ Markt, Stand und Anfragen verwenden die freien Stücke, die Floristik nur den Strauß.
     }  // ↳ Ende von PriceTrade
     internal Cell Counter(Site stall){  // ↳ Definiert Counter mit Rückgabetyp Cell
         foreach(var (dx,dz) in new (int,int)[]{(1,0),(-1,0),(0,1),(0,-1)}){  // ↳ Setzt Counter fort
@@ -392,11 +404,16 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         new("load",Home.Door,Home.Id,t.K,t.Q,t.Units,t.Buyer){Request=t.Request},  // ↳ Ergänzt die Deklaration von DeliveryJobs
         new("sell",By(t.Stall)!.Door,t.Stall,t.K,t.Q,t.Units,t.Buyer){Request=t.Request,Cents=t.Request==0,RegionalPrice=t.Request==0,UnitPrice=t.UnitPrice,Direct=t.UnitPrice>0,BidPoints=t.BidPoints}  // ↳ Ergänzt die Deklaration von DeliveryJobs
     ];  // ↳ Ergänzt die Deklaration von DeliveryJobs
-    public Result Ship(Trade offer){  // ↳ Definiert Ship mit Rückgabetyp Result
+    public Result Ship(Trade offer)=>Ship(offer,out _);  // ↳ Auch Aufträge ohne offene Warenansicht brauchen denselben Abgleich.
+    public Result Ship(Trade offer,out bool changedLots){  // ↳ Der Handel kann bei gewechselter Entnahme die neuen Chargen anzeigen.
+        changedLots=false;  // ↳ Ein geänderter Preis oder ein gesperrtes Ziel ist kein Chargenwechsel.
         var t=offer.SelectedBuyer!=0?PersonalOffer(offer.Stall,offer.K,offer.Q,offer.Units,offer.Staff,offer.UnitPrice,offer.SelectedBuyer):offer.UnitPrice!=0?StandOffer(offer.Stall,offer.K,offer.Q,offer.Units,offer.Staff,offer.UnitPrice):offer.Request==0?Offer(offer.Stall,offer.K,offer.Q,offer.Units,offer.Staff):RequestQuote(offer.Staff);  // ↳ Initialisiert t mit je nach offer.SelectedBuyer!=0 entweder PersonalOffer… oder offer.UnitPrice!…
-        if(t!=offer)  // ↳ Meldet die Ablehnung „Angebot geändert. Bitte neu auswählen.“, falls t!=offer
-            return No("Angebot geändert. Bitte neu auswählen.");  // ↳ Meldet die Ablehnung „Angebot geändert. Bitte neu auswählen.“
-        var dispatch=Allocate(t.K,t.Q,t.Units);  // ↳ Initialisiert dispatch mit Allocate(t.K,t.Q,t.Units)
+        if(t!=offer||t?.Load is not {} load){  // ↳ Die Freigabe umfasst die gezeigte Ware und alle bisherigen Angebotsbedingungen.
+            changedLots=t?.Load is {} current&&offer.Load is {} previous&&!current.Equals(previous);  // ↳ Eine neu freigegebene Charge kann trotz unverändertem Betrag zuerst fällig sein.
+            if(changedLots)return No("Andere Chargen vorgesehen. Prüfe die Ware und wähle das Angebot erneut.");  // ↳ Ohne neue Auswahl keine Ware binden.
+            return No("Angebot geändert. Bitte neu auswählen.");  // ↳ Übrige Änderungen betreffen etwa Preis, Weg oder Käufer.
+        }  // ↳ Erst nach dem vollständigen Vergleich die Ladung übernehmen.
+        var dispatch=load.Copy();  // ↳ Das neue, vollständig abgeglichene Angebot liefert die verbindlichen Stücke ohne zweite Entnahmeprüfung.
         if(dispatch.Count!=t.Units)return No("Diese Menge ist nicht mehr frei.");  // ↳ Meldet die Ablehnung „Diese Menge ist nicht mehr frei.“, falls dispatch.Count!=t.Units
         return StartSale(t,dispatch);
     }

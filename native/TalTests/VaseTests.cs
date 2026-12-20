@@ -146,11 +146,42 @@ static class VaseTests  // ↳ Der Terrassentisch erhält ausschließlich die be
         Check(v.F.Money==cash+offer.Price&&v.SaleNotes(Flower).Single().Units==3&&v.Stock==2&&v.S.Bouquet==null&&v.TableFlowers(seat)==null,"Einmalige Standübergabe");  // ↳ Nur die gebundenen drei Stiele verlassen den Hof.
     }  // ↳ Ende des Verkaufs nach der Vasennutzung.
 
+    static void StandSelection(Valley v,int stall){  // ↳ Die Verkaufsliste zeigt vor dem Lösen andere Einzelstiele als danach.
+        var bouquet=v.S.Bouquet!;int loose=v.S.Lots.Single(l=>bouquet.Count(l.Id)==0).Id;  // ↳ Die dritte Charge ist allein für den freien Verkauf verfügbar.
+        int[] Preview()=>v.StandCosts(Flower,1,2)!.Cargo.SelectMany(p=>Enumerable.Repeat(p.Lot.Id,p.Units)).ToArray();  // ↳ Liest dieselbe Herkunft und Teilmenge wie der Reiter „Meine Ware“.
+        Yes(v.Hire());  // ↳ Bei identischem Vorrat auch Miras Fahrt zum Markt prüfen.
+        var away=v.Offer(v.Market.Id,Flower,1,2,true)!;  // ↳ Die Aushilfe könnte dieselben freien Stiele transportieren.
+        var sheet=v.CompareStand(stall,Flower,1,2,false,.01m);  // ↳ Einen konkreten Haushalt und die automatische Kundenauswahl vormerken.
+        Check(away is {Units:2}&&sheet.Preferred!=null&&sheet.Deals.Count>0,"Verfügbare Markt- und Haushaltsangebote");  // ↳ Ohne passende Abnehmer wäre die Ablehnung nicht aussagekräftig.
+        var old=v.Offer(stall,Flower,1,2)!;  // ↳ Zwei lose Stiele am Hofstand anbieten, nicht den gebundenen Strauß.
+        Check(old is {Units:2}&&Preview().SequenceEqual(new[]{loose,loose}),"Zwei freie Stiele derselben Charge");  // ↳ Vor der Änderung stimmt die Vorschau mit den ungebundenen Stielen überein.
+        Yes(v.UntieBouquet(bouquet));  // ↳ Gibt den älteren Stiel und zwei frische frei, ohne Zeit oder Kunden zu verändern.
+        var fresh=v.Offer(stall,Flower,1,2)!;int[] changed=[bouquet.A,bouquet.B];  // ↳ Nach Haltbarkeit und Nummer kommen jetzt zwei andere Chargen zuerst.
+        Check(Preview().SequenceEqual(changed)&&old.Price==fresh.Price&&old.Buyer==fresh.Buyer&&old.Minutes==fresh.Minutes&&  // ↳ Preis und Weg können den Unterschied nicht erkennen.
+            old.Metres==fresh.Metres&&fresh.Units==2,"Gleicher Hofstandpreis bei anderer Entnahme");  // ↳ Es hat sich nur die Auswahl der Stiele geändert.
+        var before=ValleyStore.Encode(v);decimal cash=v.F.Money;  // ↳ Der alte Auftrag muss den vollständigen Zustand unangetastet lassen.
+        foreach(var earlier in new[]{away!,sheet.Preferred!,sheet.Deals.Values.First()}){  // ↳ Alle drei Wege müssen die beim Angebot gesehene Ware achten.
+            var response=v.Ship(earlier);  // ↳ Eine Ablehnung lässt auch die andere Verkaufskraft frei.
+            Check(!response.Ok&&response.Message.Contains("Chargen")&&before.SequenceEqual(ValleyStore.Encode(v)),  // ↳ Preiswahl, Personal und Vorrat bleiben unverändert.
+                $"Andere Ware ohne Hinweis · {earlier.Buyer} · {earlier.Staff} · {response.Message}");  // ↳ Der Spieler soll die neue Entnahme prüfen können.
+        }  // ↳ Ende der konkurrierenden Verkaufsvorschauen.
+        var stale=v.Ship(old);  // ↳ Prüft den tatsächlich ausgeführten Verkaufsbefehl vor der Reservierung.
+        Check(!stale.Ok&&stale.Message.Contains("Chargen")&&before.SequenceEqual(ValleyStore.Encode(v)),  // ↳ Keine stille Ersetzung der angezeigten Charge bei gleichem Gesamtbetrag.
+            $"Altes Angebot für {loose}+{loose} nach Lösen angenommen · Ladung {string.Join(",",v.Player.Dispatch??[])}");  // ↳ Im Fehlerfall die tatsächlich gebundenen Nummern sichtbar machen.
+        Yes(v.Ship(fresh));v=Read(v);  // ↳ Eine neu geprüfte Auswahl bleibt auch nach dem Laden fest zugeteilt.
+        Check(v.Player.Dispatch!.SequenceEqual(changed)&&!v.Ship(fresh).Ok&&v.F.Money==cash,"Neu geprüft, einmal gebunden, noch nicht bezahlt");  // ↳ Doppelklick vor der Übergabe darf nicht buchen.
+        v=Wait(v);  // ↳ Die Lieferung wirklich zu Ende führen und den abgeschlossenen Hof laden.
+        Check(v.FindLot(loose)?.N==2&&v.FindLot(bouquet.A)==null&&v.FindLot(bouquet.B)?.N==1&&  // ↳ Die zuvor gezeigte freie Charge muss vollständig im Haus verbleiben.
+            v.F.Money==cash+fresh.Price&&v.SaleNotes(Flower).Single().Units==2,"Nur die neuen Stiele verkauft und einmal bezahlt");  // ↳ Verkauf, Bestände und Kostenbuch müssen übereinstimmen.
+        Console.WriteLine("OK STANDENTNAHME · Strauß gelöst, andere Chargen am Hofstand, beim Haushalt und für Mira, neue Zustimmung, Laden und eine Zahlung");  // ↳ Der Marker erscheint erst nach bestätigter Übergabe.
+    }  // ↳ Ende der Gegenprobe zur verbindlichen Chargenauswahl.
+
     public static void Run(){  // ↳ Den gemeinsamen Hof vom Binden bis zu allen erlaubten Ausgängen verfolgen.
         var v=Prepare();var original=v.S.Bouquet!;  // ↳ Die beiden Chargen bleiben beim Aufstellen unverändert.
         var terraces=v.S.Sites.Where(s=>s.Kind=="terrace").ToArray();  // ↳ Eine zweite Terrasse schützt gegen versehentliche globale Sperren.
         var table=terraces.Single(s=>s.Dir==1);int seat=table.Id,other=terraces.Single(s=>s.Id!=seat).Id;  // ↳ Der gedrehte Tisch ist das gewählte Ziel.
         int stall=v.S.Sites.Single(s=>s.Kind=="stand").Id;  // ↳ Vor dem Gang zum Tisch ist der Verkauf tatsächlich möglich.
+        StandSelection(Read(v),stall);  // ↳ Der unabhängige Einzelverkauf verändert die anschließende Vasenprobe nicht.
         var offer=v.BouquetOffer(stall)??throw new InvalidOperationException("Fehlendes Ausgangsangebot");  // ↳ Für die Gegenprobe eine alte Zusage aufbewahren.
         var move=table with{At=new(3,1)};var turn=table with{Dir=0};  // ↳ Zwei sonst erlaubte Änderungen derselben Terrasse vorbereiten.
         Check(v.CheckSite(move,seat).Ok&&v.CheckSite(turn,seat).Ok&&v.CanRemoveSite(seat).Ok,"Freie Terrasse vor dem Aufstellen");  // ↳ Ein unzulässiger Grundriss wäre keine aussagekräftige Sperrprobe.

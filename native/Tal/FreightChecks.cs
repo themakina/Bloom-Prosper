@@ -18,6 +18,54 @@ public partial class Hud  // ↳ Verwendet dieselbe Trefferfläche wie beim Spie
 }  // ↳ Der Klick selbst folgt über die Spieleingabe.
 public partial class Main  // ↳ Definiert die Klasse Main
 {  // ↳ Beginn von Main
+    IEnumerable<int> StandChangeChecks(){  // ↳ Prüft eine geänderte Entnahme im noch geöffneten Haushaltsgebot.
+        const string flower="lavender";  // ↳ Verwendet dieselben Schnittblumen für die Bindung und den Einzelverkauf.
+        int previous=Desk.Text;Desk.Text=120;  // ↳ Zeigt die Ersatzchargen mit großer Schrift.
+        LoadWorld(Valley.Create(263));yield return 0;V.F.Money=500;  // ↳ Beginnt mit eigenem Hof und ausreichendem Baugeld.
+        Must(V.Build("stand",new(0,5)).Ok,"Hofstand für Lavendel");Drain();  // ↳ Eröffnet den Verkaufsweg für einzelne Haushalte.
+        int stall=V.S.Sites.Single(x=>x.Kind=="stand").Id;  // ↳ Bezieht die spätere Abfrage auf denselben Stand.
+        int Add(int n){  // ↳ Legt eine eigene Hauscharge mit regulärer Haltbarkeit an.
+            int id=V.F.Next++;V.F.House[flower][1]+=n;  // ↳ Zählt jeden Stiel genau einmal.
+            V.S.Lots.Add(new(id,flower,1,n,V.F.Day,V.F.Day+Valley.ShelfLife(flower)-1));  // ↳ Unterscheidet die beiden frischen Chargen trotz gleicher Güte.
+            return id;  // ↳ Behält die ursprüngliche Kennung auch über das Laden hinweg.
+        }  // ↳ Ende der Bestandsvorbereitung.
+        int first=Add(1),last=V.S.Lots.Single().Until;  // ↳ Der erste Stiel ist am Verkaufstag gerade noch haltbar.
+        while(V.F.Day<last)Must(V.Finish().Ok,"Lavendel bis zum letzten Tag lagern");  // ↳ Verwendet echte Tageswechsel bis zur zweiten Ernte.
+        int second=Add(2),loose=Add(2);  // ↳ Die letzte Charge soll zunächst allein angeboten werden.
+        var plan=V.PlanBouquet(flower,1,out var reason);  // ↳ Lässt den verbindlichen Entwurf vom Spiel erstellen.
+        Must(plan!=null&&plan.A==first&&plan.B==second&&plan.C==second&&V.TieBouquet(plan).Ok,"Strauß binden · "+reason);  // ↳ Reserviert den älteren Stiel und zwei weitere.
+        Drain();LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Prüft die Ausgangslage mit fertig gebundenem Strauß.
+        void Cargo(params int[] ids){  // ↳ Vergleicht die tatsächliche Vorschau mit den lesbaren Chargenzeilen.
+            var rows=Ui.StandOrigins;  // ↳ Nutzt nur die auf der geöffneten Seite angezeigten Zeilen.
+            Must(Ui.StandAccount is {} view&&view.Cargo.SelectMany(p=>Enumerable.Repeat(p.Lot.Id,p.Units)).SequenceEqual(ids),"Andere Entnahme am Stand");  // ↳ Prüft Reihenfolge und Teilmenge.
+            var groups=ids.GroupBy(id=>id).ToArray();  // ↳ Fasst gleiche Stiele für den sichtbaren Ladeschein zusammen.
+            Must(rows.Count==groups.Length&&groups.Select((g,i)=>rows[i].StartsWith($"Charge #{g.Key} · {g.Count()} Stück ·",StringComparison.Ordinal)).All(match=>match),  // ↳ Akzeptiert keinen leeren oder alten Ladeschein.
+                "Meine Ware muss die aktuelle Ladung zeigen · "+string.Join(" | ",rows));  // ↳ Meldet die tatsächlich sichtbaren Kennungen.
+        }  // ↳ Ende des Sichtvergleichs.
+        Open("shop");yield return 0;Hit("Charge "+flower+" 1");yield return 0;yield return 0;  // ↳ Wählt die einzige freie Lavendelgüte.
+        Hit("Kundengebote");yield return 0;yield return 0;  // ↳ Öffnet den Preisvergleich am eigenen Hofstand.
+        var field=Ui.Widget<LineEdit>("bids.price");field.Text="0,01";field.EmitSignal(LineEdit.SignalName.TextChanged,field.Text);  // ↳ Legt für beide Zusagen denselben Stückpreis fest.
+        yield return 0;yield return 0;Hit("Kosten und Absatz");yield return 0;yield return 0;  // ↳ Wartet auf die Neuberechnung vor der ersten Prüfung.
+        Hit("Meine Ware");yield return 0;yield return 0;Cargo(loose,loose);  // ↳ Zeigt zunächst zwei Stiele aus der freien Charge.
+        Hit("Alle Gebote");yield return 0;yield return 0;  // ↳ Die nächste Betätigung verwendet genau diese angezeigte Zusage.
+        int buyer=V.CompareStand(stall,flower,1,2,false,.01m).Deals.Keys.First();  // ↳ Wählt einen Haushalt mit gültigem Angebot.
+        decimal cash=V.F.Money,wallet=V.S.People[buyer].Wallet;  // ↳ Sichert beide Kassen vor der Übergabe.
+        Must(Amount==2&&Ui.HasAction("Zusage "+buyer)&&V.UntieBouquet(V.S.Bouquet!).Ok,"Stiele bei offenem Gebot lösen");  // ↳ Ändert die freie Ladung ohne weiteres Bild.
+        var before=ValleyStore.Encode(V);Hit("Zusage "+buyer);  // ↳ Betätigt das alte Angebot vor dem nächsten Aufbau der Anzeige.
+        Must(NoteFailed&&Note.Contains("Chargen")&&!V.Selling&&V.Player.Dispatch==null&&before.SequenceEqual(ValleyStore.Encode(V)),  // ↳ Erlaubt nur den Hinweis und keine Reservierung oder Zahlung.
+            "Alte Zusage muss folgenlos abgelehnt werden · "+Note);  // ↳ Zeigt bei einem Fehler die empfangene Meldung.
+        yield return 0;yield return 0;Cargo(first,second);  // ↳ Verlangt ohne weiteren Klick die neu geöffnete Warenansicht.
+        Must(Amount==2&&Ui.Widget<LineEdit>("bids.price").Text=="0,01"&&Ui.HasAction("Alle Gebote")&&!Ui.HasAction("Zusage "+buyer),"Menge und Preis behalten, neue Zustimmung abwarten");  // ↳ Schließt einen direkten zweiten Verkaufsklick aus.
+        Hit("Alle Gebote");yield return 0;yield return 0;Hit("Zusage "+buyer);  // ↳ Wählt ausdrücklich denselben Haushalt für die geänderte Ware.
+        Must(V.Selling&&V.F.Money==cash&&V.S.People[buyer].Wallet==wallet,"Erst bei Ankunft bezahlen");  // ↳ Trennt Abfahrt und tatsächliche Abrechnung.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Lädt die bestätigte Lieferung vor der Übergabe.
+        Must(V.Player.Dispatch!=null&&V.Player.Dispatch.SequenceEqual(new[]{first,second})&&V.F.Money==cash,"Neue Stiele beim Laden erhalten");  // ↳ Belegt die konkrete Bindung unterwegs.
+        Drain();  // ↳ Führt den tatsächlichen Weg zum Käufer aus.
+        Must(V.FindLot(first)==null&&V.FindLot(second)?.N==1&&V.FindLot(loose)?.N==2&&V.F.Money==cash+.02m&&  // ↳ Die zuerst angebotene Charge bleibt vollständig liegen.
+            V.S.People[buyer].Wallet==wallet-.02m&&V.SaleNotes(flower).Single().Units==2,"Genau eine Übergabe und zwei Cent in beiden Kassen");  // ↳ Vergleicht beide Buchungsseiten mit dem Verkaufsbeleg.
+        Desk.Text=previous;  // ↳ Stellt die Schriftgröße für die nächste Probe wieder her.
+        GD.Print("OK STANDWECHSEL 3D · Strauß gelöst, alte Zusage abgelehnt, zwei neue Chargen automatisch gezeigt, erneut zugesagt, nach Laden einmal für 0,02 € verkauft");  // ↳ Bestätigt die vollständig durchlaufene Bedienfolge.
+    }  // ↳ Ende der Probe mit wechselnder Ladung.
     IEnumerable<int> StandOriginChecks(){  // ↳ Prüft die sichtbare Aufteilung der Verkaufsmenge auf echte Hauschargen.
         int previous=Desk.Text;Desk.Text=120;  // ↳ Testet die Übersicht mit großer Schrift.
         LoadWorld(Valley.Create(263));yield return 0;V.F.Money=200;  // ↳ Beginnt mit einem gesonderten Prüfhof.
@@ -394,6 +442,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         foreach(int frame in ChargeReturnChecks())yield return frame;  // ↳ Prüft den Rückweg vor den weiteren Lieferproben.
         foreach(int frame in ColdHintPathChecks())yield return frame;  // ↳ Prüft den Tageshinweis vor den übrigen Lieferwegen.
         foreach(int frame in StandPriceChecks())yield return frame;  // ↳ Prüft die Kosten vor dem Vergleich mit dem Dorfmarkt.
+        foreach(int frame in StandChangeChecks())yield return frame;  // ↳ Prüft die erneute Freigabe nach einem Wechsel der freien Stiele.
         foreach(int frame in StandOriginChecks())yield return frame;  // ↳ Prüft die Herkunft der tatsächlich angebotenen Stücke vor dem Marktwechsel.
         foreach(int frame in StandTrialChecks())yield return frame;  // ↳ Prüft den unverbindlichen Vergleich vor dem echten Verkauf.
         foreach(int frame in MarketPriceChecks())yield return frame;  // ↳ Prüft die direkte Marktlieferung vor der Dorfrunde.
