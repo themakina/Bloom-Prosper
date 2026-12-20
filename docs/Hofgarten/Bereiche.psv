@@ -14,7 +14,7 @@
 021 018 101 134|Client|native/Tal|Joinery
 021 018 101|Client|native/Tal|Architecture
 021|Client|native/Tal|Facade BuildingSurfaces StorageHall Herbaceous
-021 030|Client|native/Tal|Conservatory
+021 030 045|Client|native/Tal|Conservatory
 061|Client|native/Tal|Barrow
 014 017 021 018|Client|native/Tal|Bearings
 041|Client|native/Tal|BinModel CompostWindow
@@ -263,6 +263,7 @@
 103 087 105|Clienttest|native/Tal|SkyChecks
 045 103 021 046 071|Kern|native/TalCore|GlassVents
 045 103 046|Kerntest|native/TalTests|GlassTests
+045 103 021|Clienttest|native/Tal|GlassChecks
 091 103 042 066|Clienttest|native/Tal|FrostChecks
 064|Client|native/Tal|LoadComparison
 065 021|Client|native/Tal|MaterialWindow
