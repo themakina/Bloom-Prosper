@@ -245,6 +245,7 @@ public sealed partial class Valley{  // ↳ Nutzt dieselbe Kasse wie die Hauslas
         var finish=table.ChairColours;  // ↳ Standort, Farben und Sitze bleiben beim Wechsel erhalten.
         if(finish.InStore(ChairFinish.Parasol))return No("Stelle zuerst den Schirm auf.");  // ↳ Beim Auslagern bleibt die letzte Öffnung erhalten.
         if(finish.Folded==folded)return No(folded?"Der Schirm ist schon geschlossen.":"Der Schirm ist schon offen.");  // ↳ Wiederholte Eingaben verändern weder Karte noch Klima.
+        if(folded&&VaseFoldBlock(table,finish with{Folded=true}) is {} vase)return No(vase);  // ↳ Auch über den direkten Schirmbefehl darf die Vase nicht verdrängt werden.
         UpdateChairs(table,finish with{Folded=folded},true);  // ↳ Die erneuerte Karte verwirft veraltete Licht- und Windwerte und erhöht die Revision.
         return Yes(folded?"Schirm geschlossen. Der Platz zum Öffnen bleibt frei.":"Schirm geöffnet.");  // ↳ Das volle Dach bleibt auch geschlossen bei jeder Platzprüfung reserviert.
     }  // ↳ Ende des manuellen Wechsels ohne Auftrag und Buchung.
@@ -279,6 +280,7 @@ public sealed partial class Valley{  // ↳ Nutzt dieselbe Kasse wie die Hauslas
                 var home=table with{Chairs=restored};  // ↳ Den bisher freien Platz am Tisch vor der Übernahme prüfen.
                 if(S.Sites.Any(x=>x.Kind=="parasol"&&x.Id!=current&&x.ParasolHits(home)))return No("Ein anderer Schirm ragt über den Tisch. Versetze ihn zuerst.");  // ↳ Das bisherige eigene Dach verschwindet beim Umsetzen.
             }  // ↳ Ende der Rückkehrprüfung.
+            if(VaseFoldBlock(table,restored) is {} vase)return No(vase);  // ↳ Tisch und gefalteter Schirm dürfen sich beim Zurückstellen nicht über der Vase treffen.
             if(ChairDeck.Block(table,restored) is {} reason)return No(reason);  // ↳ Auch nach einer Drehung der Terrasse den Antritt prüfen.
             return Yes(number>=ChairFinish.Table?"Zurück auf die Terrasse":"Zurück an den Tisch");  // ↳ Die Terrasse hält die ursprüngliche Grundfläche frei.
         }  // ↳ Ende der Rückgabeprüfung.

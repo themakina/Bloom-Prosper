@@ -585,11 +585,13 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         bool caution=folded?load.OpenMoment>=load.Limit:load.Recommended;  // ↳ Beim geschlossenen Schirm zählt vor dem Öffnen der Vergleich bei derselben Böe.
         windHint=folded?(caution?"Gefaltet lassen · starke Böe":"Gefaltet · kleinere Windfläche"):  // ↳ Die Warnung bleibt auch nach dem Zuklappen verständlich.
             caution?"Offen · Zuklappen empfohlen":"Offen · große Dachfläche";  // ↳ Die Entscheidung über die Stellung trifft immer der Spieler.
+        string? foldBlock=folded?null:V.VaseFoldBlock(site,site.ChairColours with{Folded=true});  // ↳ Vor dem Zuklappen die Stellung der Vase berücksichtigen.
+        if(foldBlock!=null)windHint="Vase auf Originalplatz stellen";  // ↳ Den Grund auch ohne Mauszeiger am Schirm anzeigen.
         string action=folded?"Aufspannen":"Zuklappen";  // ↳ Das Angebot bezeichnet die nächste Stellung, die Anzeige darunter die aktuelle.
         Button(Left,414,Span,42,action,()=>{  // ↳ Ein Klick ändert die Stellung ohne Farbauftrag oder Kauf.
             if(!current()){App.Tell("Wähle den Schirm erneut.");return;}  // ↳ Eine alte Taste darf keinen anderen Schirm bedienen.
             App.Act(V.FoldParasol(site,!folded));  // ↳ Auch ein zweiter Klick verlangt noch die gezeigte Ausgangslage.
-        },primary:load.Recommended,size:17,control:action,advice:folded?"Kostenlos öffnen. Prüfe vorher die Windlast.":"Kostenlos schließen. Der Platz zum Öffnen bleibt reserviert.");  // ↳ Eine starke Böe hebt nur die empfohlene Aktion hervor.
+        },blocked:foldBlock,primary:load.Recommended,size:17,control:action,advice:folded?"Kostenlos öffnen. Prüfe vorher die Windlast.":"Kostenlos schließen. Der Platz zum Öffnen bleibt reserviert.");  // ↳ Keine stillschweigende Verschiebung des Straußes.
         Box(Left,467,Span,148,Pine,12);  // ↳ Fünf kurze Zeilen lassen Platz für den Rückweg und das Kennzeichen.
         T(WindHint,Left+12,488,Span-24,17,caution?Ochre:Mint);  // ↳ Die Stellung und die Empfehlung sind zugleich sichtbar.
         T($"Böe {Speed(load.Gust)} · Kraft {Metric(load.Force)} N",Left+12,516,Span-24,16,Milk);  // ↳ Böengeschwindigkeit und Windkraft haben unterschiedliche Einheiten.
@@ -612,6 +614,45 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(target!=null)Button(Left+177,y+44,170,40,target==0?"Auf dem Rückweg":"Hinausgehen",()=>App.Act(V.VisitGlass(house,0)),  // ↳ Den aktuellen Ort bis zum Erreichen der Tür erhalten.
             blocked:target==0?"Du gehst bereits hinaus.":null,size:16,control:"Gang verlassen",advice:"Durch die Schiebetür zum Eingang zurückgehen.");  // ↳ Nur für das tatsächlich besuchte Haus.
     }  // ↳ Ein Schließen der Karte ändert die Zielwahl im Auftrag nicht.
+    Site? vaseTable;Bouquet? vaseBefore;bool missedVase;  // ↳ Die Vorschau kennt genau eine Terrasse und ihren aktuellen Strauß.
+    internal VaseSpot? VaseDraft{get;private set;}  // ↳ Keine Eingabe aus der Karte in den Spielstand übernehmen.
+    internal void OpenVase(Site site){  // ↳ Aus Tischkarte und Welt dieselbe Einzelansicht öffnen.
+        if(App.Panel!="info"||App.TerracePart!=ChairFinish.Table||!ReferenceEquals(App.Target,site)||S.Bouquet is not {Phase:BouquetPhase.Vase} bunch||bunch.Terrace!=site.Id)return;  // ↳ Nur eine aufgestellte Vase ist beweglich.
+        DismissEdit();ClearCursor();vaseTable=site;vaseBefore=bunch;VaseDraft=bunch.Spot??VaseSpot.Original;missedVase=false;  // ↳ Vom bisherigen Standort aus beginnen.
+    }  // ↳ Ende der Auswahl.
+    internal bool CloseVase(){  // ↳ Beim Abbruch die tatsächliche Position wieder zeigen.
+        if(vaseTable is not {} table)return false;  // ↳ Kein Eingriff in andere Ansichten.
+        if(S.Bouquet is {} actual&&actual.Terrace==table.Id&&ReferenceEquals(V.By(table.Id),table))View.ShowVase(table,actual.Spot??VaseSpot.Original);  // ↳ Auch nach einer Übernahme gilt die tatsächliche Lage.
+        vaseTable=null;vaseBefore=null;VaseDraft=null;missedVase=false;DismissEdit();ClearCursor();return true;  // ↳ Die Tischkarte bleibt nach Abbruch erreichbar.
+    }  // ↳ Ende der Rückkehr.
+    void PreviewVase(VaseSpot? next){  // ↳ Nur ein gültiger Entwurf erscheint auf dem Tisch.
+        if(vaseTable is not {} table||vaseBefore is not {} flowers||VaseDraft==null)return;  // ↳ Kein später Reglerwert nach dem Schließen.
+        missedVase=next==null;VaseDraft=next??VaseDraft;  // ↳ Bei einem Fehlklick die Werte behalten und die Zusage sperren.
+        View.ShowVase(table,next!=null&&V.VaseBlock(table,flowers,next)==null?next:flowers.Spot??VaseSpot.Original);  // ↳ Das Modell folgt nur einer erlaubten Stelle.
+    }  // ↳ Ende des Entwurfs.
+    internal void PlaceVaseAt(Vector2 cursor){  // ↳ Die echte Projektionsfläche gilt auch am versetzten Tisch.
+        if(VaseDraft is not {} spot||vaseTable is not {} table)return;  // ↳ Die Karte wurde bereits geschlossen.
+        PreviewVase(View.VasePoint(table,cursor) is {} p?spot with{Xmm=(int)Math.Round(p.X*1000),Zmm=(int)Math.Round(p.Y*1000)}:null);  // ↳ Den getroffenen Millimeter ohne Raster übernehmen.
+    }  // ↳ Ende der Mauswahl.
+    bool VaseCard(Site site){  // ↳ Nur die Vase verändern, nicht das zugehörige Möbel.
+        if(VaseDraft is not {} spot||vaseBefore is not {} before)return false;  // ↳ Normale Tischkarte ohne Entwurf.
+        if(!ReferenceEquals(site,vaseTable)||!ReferenceEquals(S.Bouquet,before)){CloseVase();return false;}  // ↳ Verwelkte Stiele und neue Tischlagen verwerfen die alte Freigabe.
+        string? reason=missedVase?"Klicke auf die freie Tischplatte.":V.VaseBlock(site,before,spot);  // ↳ Die Anzeige verwendet dieselbe Prüfung wie die Übernahme.
+        Side($"Terrasse #{site.Id} · Gartentisch","Vase stellen",623);  // ↳ Die Bindung zum Tisch eindeutig benennen.
+        T($"{before.Length} × {Product(before.K)}",Left,231,Span,18,Green,false,true);  // ↳ Die noch vorhandenen Stiele ausweisen.
+        T("Klicke auf die Platte oder gib Millimeter ein.",Left,265,Span,15,Ink);  // ↳ Der Nullpunkt ist die Mitte der Tischplatte.
+        void Change(Func<VaseSpot,VaseSpot> change){if(VaseDraft is {} current&&ReferenceEquals(vaseBefore,before))PreviewVase(change(current));}  // ↳ Auch unmittelbar aufeinanderfolgende Zahlen übernehmen.
+        RangeField("vase.x","Quer",Left,298,Span,spot.Xmm,-410,410,x=>Change(p=>p with{Xmm=x}),"mm",hint:"Ab der Mitte nach rechts positiv.");  // ↳ Den örtlichen Abstand zur Mitte angeben.
+        RangeField("vase.z","Tiefe",Left,346,Span,spot.Zmm,-410,410,z=>Change(p=>p with{Zmm=z}),"mm",hint:"Ab der Mitte zum vorderen Tischrand positiv.");  // ↳ Bei Drehung bleibt die lokale Tiefe erhalten.
+        RangeField("vase.turn","Winkel",Left,394,Span,spot.Degrees,0,359,a=>Change(p=>p with{Degrees=a}),"°",hint:"Die Vase am gewählten Platz drehen.");  // ↳ Die Blüten mitdrehen.
+        Button(Left,452,Span,40,"Originalplatz zeigen",()=>PreviewVase(VaseSpot.Original),size:16,control:"Vase zurücksetzen");  // ↳ Auch die Rücknahme ist zunächst eine Vorschau.
+        Hint(reason??"Kostenlos. Die Vase bleibt beim Versetzen auf diesem Tisch.",Left,523,Span,reason==null?Green:Rust,16,22);  // ↳ Gescheiterte und zulässige Positionen unterscheiden.
+        Button(Left,638,153,43,"Zum Tisch",()=>CloseVase(),size:16,control:"Vase abbrechen");  // ↳ Ohne Umstellen zur Karte zurückkehren.
+        Button(Left+161,638,186,43,"Übernehmen",()=>{  // ↳ Nur diese gezeigte Position bestätigen.
+            if(VaseDraft==spot&&!missedVase&&ReferenceEquals(vaseBefore,before)&&App.Act(V.MoveVase(site,before,spot)))CloseVase();  // ↳ Eine zwischenzeitlich veränderte Lage bleibt unberührt.
+        },blocked:reason,primary:true,size:16,control:"Vase übernehmen");  // ↳ Keine Zahlung und kein zusätzlicher Transportauftrag.
+        return true;  // ↳ Keine weiteren Karten über die Vorschau zeichnen.
+    }  // ↳ Ende der Vasenkarte.
     void TableOrPot(Site site,int part,Func<bool> current){  // ↳ Ort, Nutzung und Aussehen gelten für das gewählte Stück.
         var place=V.FurnitureLocation(site,part);  // ↳ Die Karte folgt dem Modell.
         T($"Dein Hof · Terrasse {site.Id} · {TableSide(part)}",Left,431,Span,16,Green);  // ↳ Eine zweite gleichnamige Pflanze bleibt unterscheidbar.
@@ -624,9 +665,11 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Button(Left,490,Span,42,collect?"Strauß zurückholen":"Strauß aufstellen",()=>{  // ↳ Die bisherige Transportregel gilt an beiden Standorten.
             if(current())App.Act(collect?V.CollectBouquet(site.Id):V.PlaceBouquet(site.Id));  // ↳ Der tatsächliche Weg führt zum freien Tisch.
         },blocked:blocked,size:17,control:"Tischvase",advice:"Strauß zwischen Haus und Tisch tragen. Die Haltbarkeit bleibt gleich.");  // ↳ Keine zweite Ware.
-        Hint(blocked??"Der Tisch nimmt die Vase beim Versetzen mit. Die Stühle und der Schirm bleiben stehen.",Left,554,Span,Fade,16,21);  // ↳ Die Gruppe bleibt unabhängig.
+        if(collect&&S.Bouquet is {Phase:BouquetPhase.Vase})Button(Left,546,Span,41,"Vase stellen",()=>{if(current())OpenVase(site);},blocked:blocked,size:17,control:"Vase stellen",advice:"Vase auf dieser Tischplatte verschieben und drehen.");  // ↳ Der Weg über die Tischkarte bleibt auch unter dem Schirm möglich.
+        else Hint(blocked??"Der Tisch nimmt die Vase beim Versetzen mit. Die Stühle und der Schirm bleiben stehen.",Left,554,Span,Fade,16,21);  // ↳ Leere Tische behalten den Hinweis zur Lieferung.
     }  // ↳ Zur Terrasse führt der gemeinsame Rückweg der Einzelkarte.
     void PieceCard(Site site,int part){  // ↳ Die Einzelkarte bietet ausschließlich Aktionen für das getroffene Möbelstück.
+        if(part==ChairFinish.Table&&VaseCard(site))return;  // ↳ Von der Vase führt der Rückweg immer zuerst zum Tisch.
         bool shade=part==ChairFinish.Parasol;var finish=site.ChairColours;  // ↳ Nur die wirksame Ausstattung dieser Terrasse anzeigen.
         string title=PartLabel(site,part);var mark=V.MarkOf(site.Id,part);  // ↳ Ein eigener Name gehört immer zum selben Stück.
         bool outside=finish.Garden(part)!=null;  // ↳ Die Zuordnung gilt für genau dieses Stück, unabhängig von den anderen beiden Plätzen.

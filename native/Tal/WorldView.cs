@@ -450,6 +450,7 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
                 b.Cultivar,orchard?.Stage,orchard?.Fruit,rings,cut);  // ↳ Nimmt die aktuellen Baumwerte vor dem nächsten Wachstum auf.
             int compost=b.Kind=="hut"&&v.Bin is {} binState?binState.Ready?3:binState.Running?2:1:0;  // ↳ Unterscheidet fehlenden, leeren, laufenden und fertigen Kompost.
             string? details=null;  // ↳ Nur Listen mit wechselnder Länge benötigen eine eigene Darstellung.
+            if(flowers!=null&&v.S.Bouquet?.Spot is {} spot)details=$":vase:{spot.Xmm},{spot.Zmm},{spot.Degrees}";  // ↳ Nur der betroffene Tisch wird nach der Übernahme neu gezeichnet.
             var offsets=bed==null?null:v.History(bed)?.Positions;  // ↳ Ermittelt offsets für Refresh.
             if(offsets!=null)details=":w"+string.Join(":",offsets.Select(p=>$"{p.Key},{p.Value.East},{p.Value.South}"));  // ↳ Vermerkt Reihenfolge und Lage der versetzten Pflanzen.
             if(b.Kind=="yard"){  // ↳ Führt den Zweig aus, wenn b.Kind=="yard"
@@ -494,8 +495,7 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
                 ((MeshInstance3D)model).Mesh=Architecture.PaintedPiece(finish,piece.Number,piece.Table.Id,v.F.Season);  // ↳ Die Reihenfolge der Standorte im Spielstand ist unerheblich.
             }  // ↳ Das Möbel erhält unten seine unabhängige Lage und Ausrichtung.
             if(flowers!=null){  // ↳ Die Höhe des Terrassenbodens entfällt draußen.
-                var vase=Architecture.TableVase(flowers,stems);  // ↳ Nur die verbliebenen Stiele rendern.
-                if(b.Kind=="bistro")vase.Position-=Architecture.TerraceTable;  // ↳ Tischplatte als lokaler Ursprung.
+                var vase=Architecture.TableVase(flowers,stems,b.Kind=="terrace",v.S.Bouquet!.Spot??VaseSpot.Original);  // ↳ Alte Höfe belassen die Vase auf der dritten Leiste.
                 model.AddChild(vase);  // ↳ Beim Wechsel verschwindet das alte Modell.
             }  // ↳ Zeigt nur die tatsächlich aufgestellten frischen Stiele.
             if(b.Kind=="shed"&&stock>9)rotors[b.Id]=Architecture.Fan(model,b);  // ↳ Setzt rotors[b.Id] auf Architecture.Fan(model,b), falls b.Kind=="shed"&&stock>9

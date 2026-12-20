@@ -24,7 +24,11 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
     internal const float TerraceSeatTop=SeatMiddle+SeatDepth*.5f+.002f;  // ↳ Lässt zwei Millimeter Luft über der mittleren Leiste.
 
     static ArrayMesh?[]? lavenderVases,sunflowerVases;  // ↳ Speichert nur tatsächlich benötigte Formen je Art und Restmenge.
-    internal static MeshInstance3D TableVase(string flower,int count){  // ↳ Jede Terrasse erhält einen eigenen Knoten mit dem gemeinsamen Netz.
+    internal static void SetVase(Node3D vase,bool deck,VaseSpot spot){  // ↳ Vorschau und bestätigte Lage verwenden dieselbe lokale Tischachse.
+        vase.Position=(deck?TerraceTable:Vector3.Zero)+new Vector3(spot.Xmm*.001f,TableTop,spot.Zmm*.001f);  // ↳ Auf der Terrasse liegt die Tischmitte versetzt, im Garten im Modellursprung.
+        vase.RotationDegrees=new(0,-spot.Degrees,0);  // ↳ Die Blüten drehen sich mit dem Tisch und der gewählten Richtung.
+    }  // ↳ Ende des örtlichen Versatzes.
+    internal static MeshInstance3D TableVase(string flower,int count,bool deck,VaseSpot spot){  // ↳ Das gemeinsame Netz bekommt je Standort einen eigenen Knoten.
         if(count is <1 or >Bouquet.Size)throw new ArgumentOutOfRangeException(nameof(count));  // ↳ Ein leerer Tisch braucht keinen Vasenknoten.
         var variants=flower switch{  // ↳ Die Keramik unterscheidet sich nach Platzbedarf der Stiele.
             "lavender"=>lavenderVases??=new ArrayMesh?[Bouquet.Size],  // ↳ Schmale Ähren stehen im engen Hals.
@@ -32,7 +36,7 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
             _=>throw new ArgumentOutOfRangeException(nameof(flower))  // ↳ Unbekannte Arten erhalten keine Ersatzblüten.
         };  // ↳ Tischfarbe und Jahreszeit ändern das Netz nicht.
         var mesh=variants[count-1]??=new Builder().FlowerVase(flower=="sunflower",count);  // ↳ Baut jede der sechs Formen höchstens einmal.
-        return new(){Name="Vase",Mesh=mesh,Position=TerraceTable+new Vector3(0,TableTop,-3*BoardStep)};  // ↳ Steht auf der dritten Leiste hinter dem Mast.
+        var vase=new MeshInstance3D{Name="Vase",Mesh=mesh};SetVase(vase,deck,spot);return vase;  // ↳ Die Lage ändert keine der sechs gemeinsam verwendeten Formen.
     }  // ↳ Der Tisch nimmt den Knoten bei jeder Drehung mit.
 
     sealed partial class Builder  // ↳ Definiert die Klasse Builder
