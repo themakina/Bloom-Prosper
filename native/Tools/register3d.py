@@ -649,6 +649,62 @@ LOG.update(Zaunformkern="Greifpunkt-Linux")  # ↳ Ordnet die Probe dem vollstä
 PROBE_TYPES.update(Zaunformkern="Kern")  # ↳ Sichert das anteilig bezahlte Stück einer freien Zaunlinie.
 EVIDENCE.update(Zaunformkern="Freie Strebe, Wegsperre, anteiliger Preis, Rücknahme, Laden und Versetzen im Raster")  # ↳ Beschreibt die belegte Teilfunktion.
 
+LOG.update(Sitzpaar="Gartenwind-Linux")  # ↳ Ordnet die Probe dem vollständigen Lauf Gartenwind zu.
+PROBE_TYPES.update(Sitzpaar="Spiel")  # ↳ Prüft zwei gleich benannte Stühle mit gemeinsamem Antritt.
+EVIDENCE.update(Sitzpaar="Eigene Karten, Linksklick, Rechtsklick, Doppelklick, Abbruch, Schirm und Sitzkennung bei 100 und 120 Prozent Schrift")  # ↳ Beschreibt die belegte Teilfunktion.
+
+LOG.update(Stuhlwiese="Gartenwind-Linux")  # ↳ Ordnet die Probe dem vollständigen Lauf Gartenwind zu.
+PROBE_TYPES.update(Stuhlwiese="Kern")  # ↳ Prüft die getrennten Standorte und die Rückkehr.
+EVIDENCE.update(Stuhlwiese="Zwei Stühle, Zugang, Sperren, Abbruch, alter Hof, keine weitere Anschaffung und Laden während der Pause")  # ↳ Beschreibt die belegte Teilfunktion.
+
+LOG.update(Stuhlbindung="Gartenwind-Linux")  # ↳ Ordnet die Probe dem vollständigen Lauf Gartenwind zu.
+PROBE_TYPES.update(Stuhlbindung="Kern")  # ↳ Bindet den Sitzauftrag an seinen aktuellen Gartenplatz.
+EVIDENCE.update(Stuhlbindung="Zwei gleich erreichbare Stühle, Manipulationsschutz, Abbruch und Rückweg vor und nach Laden")  # ↳ Beschreibt die belegte Teilfunktion.
+
+LOG.update(Stuhlwert="Gartenwind-Linux")  # ↳ Ordnet die Probe dem vollständigen Lauf Gartenwind zu.
+PROBE_TYPES.update(Stuhlwert="Kern")  # ↳ Prüft die Restwertbuchung am Tagesende.
+EVIDENCE.update(Stuhlwert="Veräußerter Hofstand, unzulässige Anlagenkennung am Stuhl und korrekte Abrechnung nach Laden")  # ↳ Beschreibt die belegte Teilfunktion.
+
+LOG.update(Wiesensitz="Gartenwind-Linux")  # ↳ Ordnet die Probe dem vollständigen Lauf Gartenwind zu.
+PROBE_TYPES.update(Wiesensitz="Spiel")  # ↳ Verfolgt den tatsächlich angeklickten Gartenstuhl.
+EVIDENCE.update(Wiesensitz="Weltklick, Ziehen, Drehung, freie Position, Kamera, Kennzeichen, Suche, Sitzen und Rückkehr")  # ↳ Beschreibt die belegte Teilfunktion.
+
+LOG.update(Wiesenlasur="Gartenwind-Linux")  # ↳ Ordnet die Probe dem vollständigen Lauf Gartenwind zu.
+PROBE_TYPES.update(Wiesenlasur="Spiel")  # ↳ Überträgt die Probe von der Terrasse zur Wiese.
+EVIDENCE.update(Wiesenlasur="Am anderen Stuhl denselben Teil auswählen, Vorschau, Abbruch und unveränderte Hofdaten")  # ↳ Beschreibt die belegte Teilfunktion.
+
+LOG.update(Schirmwiese="Gartenwind-Linux")  # ↳ Ordnet die Probe dem vollständigen Lauf Gartenwind zu.
+PROBE_TYPES.update(Schirmwiese="Kern")  # ↳ Prüft den Platzbedarf von Sockel und Dach in beiden Baurichtungen.
+EVIDENCE.update(Schirmwiese="Abstand zwischen zwei Schirmen, hohe Hindernisse, nutzbarer Sitz, Rückkehr und Ladeprüfung")  # ↳ Beschreibt die belegte Teilfunktion.
+
+LOG.update(Dachwahl="Gartenwind-Linux")  # ↳ Ordnet die Probe dem vollständigen Lauf Gartenwind zu.
+PROBE_TYPES.update(Dachwahl="Spiel")  # ↳ Prüft den frei stehenden Schirm am Mast und am äußeren Dachrand.
+EVIDENCE.update(Dachwahl="Drehung, Namenssuche, Vorschau, fünf Bahnen für 3,78 Euro und Rückkehr nach Laden")  # ↳ Beschreibt die belegte Teilfunktion.
+
+LOG.update(Bodennachbar="Gartenwind-Linux")  # ↳ Ordnet die Probe dem vollständigen Lauf Gartenwind zu.
+PROBE_TYPES.update(Bodennachbar="Kern")  # ↳ Prüft die gemeinsame Meterzelle neben einem Baum.
+EVIDENCE.update(Bodennachbar="Windschutz und Schatten bei angrenzendem Stuhl, Leuchte, Pflaster und Teich bei gleichzeitiger Bodenwirkung")  # ↳ Beschreibt die belegte Teilfunktion.
+
+LOG.update(Dachschatten="Gartenwind-Linux")  # ↳ Ordnet die Probe dem vollständigen Lauf Gartenwind zu.
+PROBE_TYPES.update(Dachschatten="Kern")  # ↳ Vergleicht die direkte Sonne an zwei Beeten.
+EVIDENCE.update(Dachschatten="Wandernder Schirmschatten, tiefe Sonne unter dem Saum, Drehung und Rückkehr nach Laden")  # ↳ Beschreibt die belegte Teilfunktion.
+
+LOG.update(Faltschatten="Gartenwind-Linux")  # ↳ Ordnet die Probe dem vollständigen Lauf Gartenwind zu.
+PROBE_TYPES.update(Faltschatten="Kern")  # ↳ Prüft die gefaltete Dachform an Tisch und Gartenplatz.
+EVIDENCE.update(Faltschatten="Bodenlicht, Öffnungsraum, 16 Windrichtungen, Bewegung und Laden")  # ↳ Beschreibt die belegte Teilfunktion.
+
+LOG.update(Mastboee="Gartenwind-Linux")  # ↳ Ordnet die Probe dem vollständigen Lauf Gartenwind zu.
+PROBE_TYPES.update(Mastboee="Kern")  # ↳ Misst im Freien neben einem schrägen Schuppen.
+EVIDENCE.update(Mastboee="Innenraum und Außenluft in gemeinsamer Meterzelle, Schutz in Windrichtung und Laden")  # ↳ Beschreibt die belegte Teilfunktion.
+
+LOG.update(Boeenmoment="Gartenwind-Linux")  # ↳ Ordnet die Probe dem vollständigen Lauf Gartenwind zu.
+PROBE_TYPES.update(Boeenmoment="Kern")  # ↳ Prüft die Lastschätzung und die einmalige Betätigung.
+EVIDENCE.update(Boeenmoment="Quadratischer Druck, Vergleich bei 10,60 und 10,61 Metern je Sekunde, Schließen, Wind nach Laden und Doppelwahl")  # ↳ Beschreibt die belegte Teilfunktion.
+
+LOG.update(Schirmgriff="Gartenwind-Linux")  # ↳ Ordnet die Probe dem vollständigen Lauf Gartenwind zu.
+PROBE_TYPES.update(Schirmgriff="Spiel")  # ↳ Faltet das tatsächliche Modell über die Schirmkarte.
+EVIDENCE.update(Schirmgriff="Stellung, Kennzeichen, Windwerte, Hilfen, Stoffe, Treffer am Mast und freier Rand nach Laden")  # ↳ Beschreibt die belegte Teilfunktion.
+
 LOG.update(Hauswertkern="Hauswert-Linux")  # ↳ Die beiden Änderungen an derselben Teilabholung werden im Lauf Hauswert geprüft.
 PROBE_TYPES.update(Hauswertkern="Kern")  # ↳ Die Probe lädt gezielt geänderte Belege im Spielkern.
 EVIDENCE.update(Hauswertkern="Teilabholung am Haus mit unabhängig veränderter Zahlung oder Stückzahl")  # ↳ Preis und Menge werden getrennt mit dem Vertrag verglichen.
