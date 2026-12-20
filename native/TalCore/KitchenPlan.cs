@@ -20,7 +20,7 @@ public sealed partial class Valley  // ↳ Erweitert den Hof um die gemeinsame P
         Dictionary<string,int> boxes=[];  // ↳ Zählt gemeinsam verwendete Gläser und Flaschen.
         List<BatchPreview> rows=[];  // ↳ Sammelt die Ergebnisse in der gewählten Reihenfolge.
         int day=F.Day+stove.Batches.Sum(number=>Pot(number)!.Left);  // ↳ Zählt die ausstehenden Nächte, bis der Herd wieder frei wird.
-        int slots=Workshop.Slots-stove.Batches.Count;  // ↳ Auch abholbereite Gläser belegen ihren Platz.
+        int slots=StovePlaces(stove);  // ↳ Abholbereite Gläser belegen ihren Platz, außer der Glasheber setzt sie ab.
         decimal total=0;  // ↳ Beginnt ohne Kochkosten.
         foreach(var wish in wishes){  // ↳ Berücksichtigt jeden Wunsch genau einmal.
             if(wish.Grade is <0 or >2||!Content.Recipe(wish.Recipe))throw new ArgumentException("Unbekanntes Rezept oder falsche Güte.");  // ↳ Nur bekannte Rezepte mit zulässiger Güte lassen sich vergleichen.
@@ -33,7 +33,7 @@ public sealed partial class Valley  // ↳ Erweitert den Hof um die gemeinsame P
             if(good.RequiresContainer){  // ↳ Nur Rezepte mit eigenem Gebinde belasten das Regal.
                 string vessel=Library.Recipes[wish.Recipe].Pack;  // ↳ Liest den Schlüssel des benötigten Gefäßes aus dem Rezept.
                 int count=boxes[vessel]=boxes.GetValueOrDefault(vessel)+1;  // ↳ Zählt dieses Gebinde genau einmal für den Ansatz.
-                if(count>Packs.Left(vessel))missing=Library.Packaging[vessel].Name;  // ↳ Nennt das fehlende Gebinde auch bei verschiedenen Rezepten mit demselben Glas.
+                if(count>Packs.Empty(vessel))missing=Library.Packaging[vessel].Name;  // ↳ Zählt auch gebürstete Flaschen. Nennt das fehlende Gebinde bei Rezepten mit demselben Glas.
             }  // ↳ Ende von CompareBatches
             total+=good.Cost;  // ↳ Summiert nur die Kosten am Herd, da der Kauf des Gebindes getrennt erfolgt.
             day+=good.Nights;  // ↳ Hängt die Kochdauer an die bisherigen Ansätze an.

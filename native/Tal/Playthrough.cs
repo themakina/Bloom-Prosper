@@ -193,6 +193,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
             yield break;  // ↳ Beendet die Folge
         }  // ↳ Ende von Bedingung OS.GetCmdlineUserArgs().Contains…
         if(OS.GetCmdlineUserArgs().Contains("--tal-vertrag")){foreach(var frame in RepaymentChecks())yield return frame;yield break;}  // ↳ Prüft die Bedingung (OS.GetCmdlineUserArgs().Contains("--tal-vertrag…
+        if(OS.GetCmdlineUserArgs().Contains("--tal-uebergabe")){foreach(var frame in TakeoverChecks())yield return frame;yield break;}  // ↳ Prüft die Hofübergabe in der Hofkasse einzeln (BP-072.04).
         if(OS.GetCmdlineUserArgs().Contains("--tal-wildbienen")){foreach(var frame in WildBeeChecks())yield return frame;yield break;}  // ↳ Prüft die Bedingung (OS.GetCmdlineUserArgs().Contains("--tal-wildbie…
         if(OS.GetCmdlineUserArgs().Contains("--tal-gestalten")){foreach(var frame in PaintChecks())yield return frame;yield break;}  // ↳ Startet die Gestaltungsprobe auch einzeln mit echtem Hof und Mausereignissen.
         if(OS.GetCmdlineUserArgs().Contains("--tal-premium")){foreach(var frame in PremiumChecks())yield return frame;yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
@@ -209,6 +210,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         if(OS.GetCmdlineUserArgs().Contains("--tal-personal")){foreach(var frame in StaffChecks())yield return frame;yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
         if(OS.GetCmdlineUserArgs().Contains("--tal-schau")){foreach(var frame in ShowChecks())yield return frame;yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
         if(OS.GetCmdlineUserArgs().Contains("--tal-zucht")){foreach(var frame in BreedingChecks())yield return frame;yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
+        if(OS.GetCmdlineUserArgs().Contains("--tal-stallpflege")){foreach(var frame in CoopGearChecks())yield return frame;yield break;}  // ↳ Prüft Futterautomat, Tanktränke, Einstreu und Brutnest im Hühnerstall einzeln
         if(OS.GetCmdlineUserArgs().Contains("--tal-betrieb")){foreach(var frame in EnterpriseChecks())yield return frame;yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
         if(OS.GetCmdlineUserArgs().Contains("--tal-huelsen")){foreach(var frame in PodStageChecks())yield return frame;yield break;}  // ↳ Verfolgt beide Ernten von Erbsen und Buschbohnen einzeln.
         if(OS.GetCmdlineUserArgs().Contains("--tal-bauhilfe")){foreach(var frame in BuildReviewChecks())yield return frame;yield break;}  // ↳ Prüft die Bauberatung bei Bedarf einzeln im laufenden Spiel.
@@ -341,6 +343,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         foreach(int frame in PaintChecks())yield return frame;  // ↳ Steuert die Schleife mit int frame in PaintChecks())yield return frame;
         foreach(int frame in WildBeeChecks())yield return frame;  // ↳ Steuert die Schleife mit int frame in WildBeeChecks())yield return frame;
         foreach(int frame in RepaymentChecks())yield return frame;  // ↳ Prüft die neuen Werkzeuge auch im vollständigen Ablauf.
+        foreach(int frame in TakeoverChecks())yield return frame;  // ↳ Prüft die Hofübergabe im vollständigen Ablauf.
         foreach(int frame in SketchChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus SketchChecks()
         foreach(int frame in EarthChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus EarthChecks()
         foreach(int frame in InteractionChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus InteractionChecks()
@@ -349,6 +352,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         foreach(var frame in FishingChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus FishingChecks()
         foreach(var frame in BotanyChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus BotanyChecks()
         foreach(var frame in BreedingChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus BreedingChecks()
+        foreach(var frame in CoopGearChecks())yield return frame;  // ↳ Bedient die Ausstattung des Hühnerstalls im vollständigen Ablauf
         foreach(var frame in QualityChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus QualityChecks()
         foreach(var frame in PodStageChecks())yield return frame;  // ↳ Verfolgt den Wechsel vom ersten zum zweiten Fruchtansatz im vollständigen Ablauf.
         foreach(var frame in BuildReviewChecks())yield return frame;  // ↳ Spielt den Bauvergleich bis zur letzten Montage in jedem vollständigen Spieldurchlauf.

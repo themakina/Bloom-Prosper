@@ -17,7 +17,7 @@ if(args is ["--logik-personal",..var crewRest]){LogicAudit.Run(crewRest.Length>0
 if(args is ["--logik-alt",..var oldRest]){var (oldNotes,oldSummary)=LogicAudit.Legacy(oldRest.Length>0?int.Parse(oldRest[0]):150);foreach(var n in oldNotes)Console.WriteLine("BEFUND "+n);Console.WriteLine(oldSummary);return;}  // ↳ Führt den Zweig aus, wenn args is ["--logik-alt",..var oldRest]
 if(args is ["--logik-versicherung"]){var n=LogicAudit.Insured();Console.WriteLine(n);return;}  // ↳ Führt den Zweig aus, wenn args is ["--logik-versicherung"]
 if(args is ["--floristik"]){FloristryTests.Run();VaseTests.Run();return;}
-if(args is ["--preisschutz"]){PriceGuard.Report();HouseFinishTests.Run();FloristryTests.Run();VaseTests.Run();EnterpriseTests.BatteryAssets();return;}  // ↳ Neben den Verkaufspreisen auch Anschaffungspreis und Doppelkauf des Speichers prüfen.
+if(args is ["--preisschutz"]){PriceGuard.Report();HouseFinishTests.Run();FloristryTests.Run();VaseTests.Run();EnterpriseTests.BatteryAssets();FillingTests.Guard();return;}  // ↳ Neben den Verkaufspreisen auch Anschaffungspreis und Doppelkauf des Speichers prüfen.
 if(args is ["--logik-kurz"]){LogicAudit.Check();return;}  // ↳ Führt den Zweig aus, wenn args is ["--logik-kurz"]
 if(args is ["--logik",..var logikRest]){LogicAudit.Run(logikRest.Length>0?int.Parse(logikRest[0]):6,logikRest.Length>1?int.Parse(logikRest[1]):600,logikRest.Length>2?uint.Parse(logikRest[2]):1);return;}  // ↳ Führt den Zweig aus, wenn args is ["--logik",..var logikRest]
 if(args.Contains("--habitat")){HabitatTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--habitat")
@@ -70,9 +70,13 @@ if(args.Length==2&&args[0]=="--orchard-years"){ContentTests.Years(int.Parse(args
 if(args.Contains("--content")){ContentTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--content")
 if(args.Length==2&&args[0]=="--flora-years"){GardenYears.Run(int.Parse(args[1]));return;}  // ↳ Führt den Zweig aus, wenn args.Length==2&&args[0]=="--flora-years"
 if(args.Contains("--flora")){BotanyTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--flora")
+if(args.Contains("--paprika")){CapsicumTests.Run();return;}  // ↳ Prüft nur Paprika und Chili als Kulturformen einer Art (BP-035.03).
 if(args.Contains("--breeding")){BreedingTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--breeding")
+if(args.Contains("--bestaeubung")){PollinationTests.Run();return;}  // ↳ Prüft nur Kürbissaat je gekennzeichneter Frucht und den Blühplan für eine Kreuzung.
+if(args.Contains("--stallpflege")){FlockTests.Run();return;}  // ↳ Hühnerstall samt Futterautomat, Tanktränke, Einstreu und Brutnest allein prüfen
 if(args.Contains("--pond")){FishingTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--pond")
 if(args.Contains("--brunnen")){WellSupplyTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--brunnen")
+if(args.Contains("--abfuellen")){WorkshopTests.Run();FillingTests.Run();return;}  // ↳ Küche mit Glasheber, Einmachtrichter und Flaschenbürste allein prüfen.
 if(args.Contains("--verbund")){TradeLinkTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--verbund")
 if(args.Contains("--chain")){ChainTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--chain")
 if(args.Length==2&&args[0]=="--chain-years"){ChainTests.Years(int.Parse(args[1]),[1,263,9331,182971],true);return;}  // ↳ Führt den Zweig aus, wenn args.Length==2&&args[0]=="--chain-years"
@@ -87,10 +91,12 @@ if(args.Contains("--start")){StartTests.Run();return;}  // ↳ Führt den Zweig 
 if(args.Contains("--handgriffe")){WorldActionTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--handgriffe")
 if(args.Contains("--sound")){SoundTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--sound")
 if(args.Contains("--enterprise")){EnterpriseTests.Run();UpkeepTests.Run();DealTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--enterprise")
+if(args.Contains("--hofuebergabe")){TakeoverTests.Run();return;}  // ↳ Kurzlauf der Hofübergabe (BP-072.04).
 CounselTests.Run();  // ↳ Ruft CounselTests.Run auf
 PrecisionTests.Run();  // ↳ Ruft PrecisionTests.Run auf
 DecimalTests.Run();  // ↳ Ruft DecimalTests.Run auf
 FinanceTests.Run();  // ↳ Ruft FinanceTests.Run auf
+TakeoverTests.Run();  // ↳ Prüft die Hofübergabe mit Kredit, Personal und Vertrag im Gesamtlauf.
 EnterpriseTests.Run();  // ↳ Ruft EnterpriseTests.Run auf
 HouseFinishTests.Run();  // ↳ Sichert die Auswahl und Abrechnung der Holzlasur auch im Gesamtlauf.
 UpkeepTests.Run();  // ↳ Ruft UpkeepTests.Run auf
@@ -112,7 +118,9 @@ WorldDecisionTests.Run().GetAwaiter().GetResult();  // ↳ Ruft GetResult auf
 LogisticsTests.Run();  // ↳ Ruft LogisticsTests.Run auf
 ContentTests.Run();  // ↳ Ruft ContentTests.Run auf
 BotanyTests.Run();  // ↳ Ruft BotanyTests.Run auf
+CapsicumTests.Run();  // ↳ Prüft Paprika und Chili nach der Kulturfolge aller Beetkulturen.
 BreedingTests.Run();  // ↳ Ruft BreedingTests.Run auf
+PollinationTests.Run();  // ↳ Prüft Kürbissaat je Frucht und Blühplan direkt nach der Züchtung, auf deren Saatgutbank beide bauen.
 ClockTests.Run();  // ↳ Ruft ClockTests.Run auf
 VillageTests.Run();  // ↳ Ruft VillageTests.Run auf
 PriceTests.Run();  // ↳ Ruft PriceTests.Run auf
@@ -152,6 +160,7 @@ ZoneTests.Run();  // ↳ Ruft ZoneTests.Run auf
 MigrationTests.Run();  // ↳ Ruft MigrationTests.Run auf
 FlockTests.Run();  // ↳ Ruft FlockTests.Run auf
 WorkshopTests.Run();  // ↳ Ruft WorkshopTests.Run auf
+FillingTests.Run();  // ↳ Abkühlfläche, Topfrest und Leergut der Einkochküche.
 HaulTests.Run();  // ↳ Ruft HaulTests.Run auf
 DispatchTests.Run();  // ↳ Ruft DispatchTests.Run auf
 RouteTrials.Run();  // ↳ Ruft RouteTrials.Run auf
