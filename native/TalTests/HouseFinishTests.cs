@@ -31,10 +31,65 @@ static class HouseFinishTests  // ↳ BP-018.07 betrifft zunächst nur die feste
         Invalid(v,actual with{FrontRgb=null});Invalid(v,actual with{FrontRgb=original});Invalid(v,actual with{RightRgb=0x1000000});Invalid(v,actual with{LeftRgb=blue});  // ↳ Weist unvollständige, doppelte und unzulässige Farben zurück.
         Console.WriteLine("OK LASURPIPETTE · RGB, Originalton, vier Farbgrenzen, freie Wahl, Zielmenge, Fehlbetrag, Einzelzahlung und Laden");  // ↳ Eigenständiger Nachweis für die Erweiterung.
     }  // ↳ Ende der Übertragungsprobe.
+    static void SiteMarks(Valley archive){  // ↳ BP-134.05 prüft dauerhafte Kennzeichen getrennt von gekauften Anstrichen.
+        Check(archive.S.Marks==null&&Reload(archive).MarkOf(archive.Home.Id)==null,"Alter Hof ohne Kennzeichen");  // ↳ Dem echten Altstand keine Namen oder Symbole nachtragen.
+        var v=Valley.Create(263);v.F.Money=500;int id=v.F.Next;  // ↳ Zwei gleiche Objekte erhalten unterschiedliche dauerhafte Kennungen.
+        Check(v.Build("terrace",new(3,-4),1).Ok&&v.Build("terrace",new(-7,6)).Ok,"Zwei Terrassen für die Kennzeichen");  // ↳ Die Plätze sind auch für den späteren Standortwechsel geeignet.
+        Site First()=>v.By(id)!;Site Other()=>v.By(id+1)!;  // ↳ Nach dem Laden immer das aktuelle Objekt auswählen.
+        var blank=ValleyStore.Encode(v);int revision=v.Revision;decimal money=v.F.Money,costs=v.F.Log.Cost;  // ↳ Die Ablehnungen müssen auch die Änderungsnummer unverändert lassen.
+        const MarkShape circle=MarkShape.Kreis,diamond=MarkShape.Raute,square=MarkShape.Quadrat;  // ↳ Die drei Symbolformen mit voneinander unabhängigen Farben prüfen.
+        string limit=new string('a',23)+"\U0001F331";  // ↳ Der Keimling belegt zwei UTF-16-Einheiten und ist genau ein Unicode-Skalar.
+        Check(SiteMark.MaxLength==24&&SiteMark.Canonical(limit)==limit,"24 Zeichen einschließlich Keimling");  // ↳ Ein gültiges Zeichenpaar am Ende nicht abschneiden.
+        foreach(string input in new[]{"","   ","A|B","A\nB","A\tB","A\u2028B","A\u2029B","A\u202eB","A\u200bB","A\ud800","B\udfff",limit+"z"})  // ↳ Leere Texte, Trenner, unsichtbare Steuerung, defekte Zeichenpaare und Überlänge.
+            Check(SiteMark.Canonical(input)==null&&!v.SetMark(v.Home,-1,input,0,circle,null).Ok,"Ungültiger Objektname");  // ↳ Vor dem Speichern ablehnen statt still umzudeuten.
+        foreach(var (site,part) in new[]{(v.Market,-1),(v.Market with{Owner=0},-1),(v.Home,0),(v.Well,1),(First(),-2),(First(),3)})  // ↳ Nur die eigene Terrasse hat Schirm und zwei Stühle.
+            Check(!v.SetMark(site,part,"Abendrot",0,circle,null).Ok,"Fremdes oder nicht vorhandenes Ziel");  // ↳ Auch das Fälschen der übergebenen Eigentümernummer darf nicht helfen.
+        Check(!v.SetMark(v.Home,-1,"Haus",-1,circle,null).Ok&&!v.SetMark(v.Home,-1,"Haus",0x1000000,circle,null).Ok&&  // ↳ Beide Grenzen des RGB-Bereichs überschreiten.
+            !v.SetMark(v.Home,-1,"Haus",0,(MarkShape)99,null).Ok&&revision==v.Revision&&blank.SequenceEqual(ValleyStore.Encode(v)),"Ablehnungen ohne Wirkung");  // ↳ Eine unbekannte Form erhält kein Ersatzsymbol.
+        Check(v.SetMark(v.Home,-1,"  Gru\u0308ner   Hof  ",0,circle,null).Ok&&v.SetMark(v.Well,-1,limit,0xffffff,square,null).Ok,"Haus und Brunnen markieren");  // ↳ Zwei eigene Startobjekte mit Schwarz und Weiß kennzeichnen.
+        var house=new SiteMark(v.Home.Id,-1,"Grüner Hof",0,circle);  // ↳ Getrennte Akzente zusammenführen und mehrfache Leerzeichen bündeln.
+        Check(v.MarkOf(v.Home.Id)==house&&v.MarkOf(v.Well.Id)?.Name==limit,"Normalisierte Startnamen");  // ↳ Die Suche ohne Teilnummer liefert das ganze Objekt.
+        Check(v.RemoveMark(v.Home,-1,house).Ok&&v.RemoveMark(v.Well,-1,v.MarkOf(v.Well.Id)!).Ok&&v.S.Marks==null&&  // ↳ Nach der letzten Löschung entfällt das optionale Feld.
+            blank.SequenceEqual(ValleyStore.Encode(v)),"Rückkehr zum bisherigen Speicherformat ohne Kosten");  // ↳ Kein Rest in Kasse, Arbeitsaufträgen oder Lager.
+        Check(v.SetMark(v.Home,-1,house.Name,0,circle,null).Ok&&v.SetMark(v.Well,-1,limit,0xffffff,square,null).Ok,"Startobjekte erneut bezeichnen");  // ↳ Beide Bezeichnungen auch mit eingerichteter Terrasse laden.
+        SiteMark[] parts=[new(id,-1,"Sonnenplatz",0x123456,diamond),new(id,0,"Schirm",0xffffff,circle),  // ↳ Das ganze Möbel und sein Schirm sind getrennte Ziele.
+            new(id,1,"Sonnenplatz",0,square),new(id,2,"Sonnenplatz",0x123456,diamond)];  // ↳ Auch exakt gleiche Namen, Farben und Formen dürfen mehrere Teile tragen.
+        foreach(var m in parts)Check(v.SetMark(First(),m.Part,m.Name,m.Colour,m.Shape,null).Ok,"Teil kennzeichnen "+m.Part);  // ↳ Jeder freie Platz erhält sein eigenes Kennzeichen.
+        var sibling=parts[0] with{Site=id+1};  // ↳ Dieselbe Bezeichnung auf einer zweiten Terrasse darf die erste nicht überschreiben.
+        Check(v.SetMark(Other(),-1,sibling.Name,sibling.Colour,sibling.Shape,null).Ok,"Gleichnamiges Nachbarobjekt");  // ↳ Die Zielkennung und nicht der Text unterscheidet die Einträge.
+        v=FarmFixtures.CheckedReload(v,Check);  // ↳ Erneutes Speichern muss dieselben Bytes ergeben.
+        Check(v.MarkOf(v.Home.Id)==house&&v.MarkOf(v.Well.Id)?.Name==limit&&v.MarkOf(id+1)==sibling&&  // ↳ Haus, Brunnen und zweite Terrasse müssen erhalten bleiben.
+            parts.All(m=>v.MarkOf(id,m.Part)==m)&&v.S.Marks?.Count==7,"Alle sieben Kennzeichen geladen");  // ↳ Kein Terrassenteil darf ein anderes Ziel verdrängen.
+        var tagged=ValleyStore.Encode(v);var old=parts[2];var renamed=old with{Name="Fensterplatz",Shape=diamond,Colour=0x8090aa};  // ↳ Die Eingabe für Stuhl eins an die vorherige Auswahl binden.
+        Check(!v.SetMark(First(),1,old.Name,old.Colour,old.Shape,old).Ok&&!v.RemoveMark(First(),2,parts[0]).Ok&&  // ↳ Eine Wiederholung und ein gleich aussehendes fremdes Kennzeichen ablehnen.
+            !v.SetMark(First(),1,renamed.Name,renamed.Colour,renamed.Shape,null).Ok&&tagged.SequenceEqual(ValleyStore.Encode(v)),"Vorhandenes Kennzeichen benötigt seine bisherige Fassung");  // ↳ Eine veraltete leere Auswahl ist keine Erlaubnis zum Überschreiben.
+        Check(v.SetMark(First(),1,renamed.Name,renamed.Colour,renamed.Shape,old).Ok,"Nur Stuhl eins umbenennen");  // ↳ Text, Symbol und Farbe gemeinsam ersetzen.
+        var changed=ValleyStore.Encode(v);  // ↳ Der neue Stand ist gegen alte Bearbeitungsfenster geschützt.
+        Check(!v.SetMark(First(),1,"Veraltet",0,circle,old).Ok&&!v.RemoveMark(First(),1,old).Ok&&changed.SequenceEqual(ValleyStore.Encode(v)),"Veraltetes Ersetzen und Löschen abgewiesen");  // ↳ Keine heimliche Rücknahme der jüngsten Eingabe.
+        var prior=First();Check(v.F.Money==money&&v.F.Log.Cost==costs,"Kennzeichnung ohne Buchung");  // ↳ Anschließend nur Lage und Drehung verändern.
+        Check(v.BuildSite(prior with{At=new(5,-3),Dir=0,Skew=22},id).Ok,"Markierte Terrasse versetzen");v=FarmFixtures.CheckedReload(v,Check);  // ↳ Die dauerhafte Objektkennung überdauert den Umzug.
+        Check(!v.RemoveMark(prior,1,renamed).Ok&&!v.SetMark(prior,1,"Alter Ort",0,circle,renamed).Ok&&  // ↳ Eine Vorschau vom früheren Standort ist nicht mehr aktuell.
+            v.MarkOf(id,1)==renamed&&v.MarkOf(id,2)==parts[3]&&v.MarkOf(id,0)==parts[1]&&v.MarkOf(id)==parts[0]&&v.MarkOf(id+1)==sibling,"Teile nach Drehung getrennt");  // ↳ Der Name bleibt beim Stuhl und wandert nicht mit seiner alten Weltposition.
+        void Reject(SiteMark invalid){  // ↳ Gegenproben an der Ladeprüfung ohne den Eingabefilter der Oberfläche.
+            var bad=Reload(v);bad.S.Marks!.Add(invalid);  // ↳ Jede Abweichung auf einer unabhängigen Kopie prüfen.
+            try{SnapshotRules.Validate(bad.S,loading:true);}catch(InvalidDataException){return;}  // ↳ Auch ältere oder veränderte Dateien müssen fachlich geprüft werden.
+            Check(false,"Ungültige gespeicherte Kennzeichnung angenommen");  // ↳ Eine unbekannte Zuordnung darf nicht still übernommen werden.
+        }  // ↳ Ende der Negativprobe.
+        var unused=sibling with{Part=2};  // ↳ Die nachfolgenden Einzeltests nutzen eine ansonsten freie Kombination.
+        Reject(renamed);Reject(unused with{Site=v.F.Next,Part=-1});Reject(unused with{Site=v.Market.Id,Part=-1});Reject(unused with{Site=v.Well.Id});  // ↳ Doppelte, fehlende, fremde oder nicht passende Ziele.
+        Reject(unused with{Name=" Zwei  Worte "});Reject(unused with{Name="A\u202eB"});Reject(unused with{Colour=-1});Reject(unused with{Shape=(MarkShape)99});  // ↳ Auch geladene Namen, Farben und Formen müssen gültig sein.
+        Check(v.RemoveMark(First(),1,renamed).Ok&&!v.RemoveMark(First(),1,renamed).Ok&&v.MarkOf(id,1)==null&&v.MarkOf(id,2)==parts[3],"Einzelnes Kennzeichen einmal löschen");  // ↳ Der zweite Stuhl bleibt am Tisch.
+        Check(v.Dismantle(id).Ok&&v.F.Money==money&&v.F.Log.Cost==costs,"Abbau ohne Gutschrift oder Zusatzkosten");  // ↳ Die Kennzeichnung ist kein kostenpflichtiger Anstrich.
+        v=FarmFixtures.CheckedReload(v,Check);  // ↳ Beim Abbau dürfen keine unauflösbaren Verweise entstehen.
+        Check(v.S.Marks?.Count==3&&v.MarkOf(id+1)==sibling&&v.MarkOf(v.Home.Id)==house&&v.MarkOf(v.Well.Id)?.Name==limit&&  // ↳ Nur die drei Ziele außerhalb der abgebauten Terrasse bleiben übrig.
+            parts.All(m=>v.MarkOf(id,m.Part)==null)&&!v.RemoveMark(prior,-1,parts[0]).Ok,"Abgebautes Objekt samt Teilen entfernt");  // ↳ Ein alter Löschauftrag kann keine gleichnamige Nachbarterrasse treffen.
+        Console.WriteLine("OK HOFKENNZEICHEN · 24 Unicode-Zeichen, alter Hof, Haus, Brunnen und zwei Terrassen · vier getrennte Ziele, Versetzen, Löschen, Abbau und Laden");  // ↳ Meldet ausschließlich bestandene Fachproben.
+    }  // ↳ Ende der Prüfung von Objekt- und Teilkennzeichen.
     public static void Run(){  // ↳ Führt Vorschau, Abrechnung und Wiederaufnahme zusammen aus.
         ChairFinishTests.Run();  // ↳ Prüft auch die beiden Stühle im gemeinsamen Gestaltungswerkzeug.
         Transfer();  // ↳ Freie Mischungen ergänzen die bisherige Prüfung fester Farbfelder.
         var old=ValleyStore.Decode(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"Fixtures","Hof0215.bloomtal")));  // ↳ Nutzt einen tatsächlich früher gespeicherten Hof.
+        SiteMarks(old);  // ↳ Auch in der Lasur- und Preisschutzprüfung gelten die Objektkennungen des alten Hofs.
         Check(old.S.Finish==null&&old.S.Sites.All(s=>s.Chairs==null)&&Reload(old).HomeFinish.Original,"Althof ohne Sonderfarben");  // ↳ Ein alter Hof behält seine Bauvariante.
         var v=Valley.Create(263);int id=v.Home.Id,other=v.S.Sites.First(s=>s.Kind=="house").Id;  // ↳ Unterscheidet das eigene Haus vom Nachbargebäude.
         var original=ValleyStore.Encode(v);int revision=v.Revision;  // ↳ Die Formatprüfung erfasst auch Lager und Buchungen.

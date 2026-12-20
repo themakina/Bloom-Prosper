@@ -63,7 +63,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         "Beete"=>"garden","Saatgut"=>"sow","Düngen" or "Beet düngen"=>"feed","Jäten"=>"weed","Ernten"=>"harvest",  // ↳ Die Sperre der Kompostgabe führt auch im durstigen Beet zum Dünger.
         "Pflanzen pflegen" or "Naturarbeit nurse"=>"nature",  // ↳ Beide Pflegezugänge öffnen die Erklärung zum Pflanzenzustand.
         "Bauen" or "Eigenbau"=>"construction","Ausruhen"=>"rest","Handel"=>"sale","Spielstände"=>"saving",  // ↳ Für "Bauen" or "Eigenbau" gilt "construction"
-        "Stühle gestalten"=>"stuhl",  // ↳ Führt direkt zur Anleitung für die beiden Plätze der Terrasse.
+        "Stühle gestalten" or "Stuhl stellen"=>"stuhl",  // ↳ Beide Zugänge führen zur eigenen Sitzgruppe.
         "Haus gestalten"=>"lasur",  // ↳ Schon am Einstieg führt die Hilfe zur Farbwahl und den Kosten.
         "Schubkarre kaufen"=>"basket",  // ↳ Für "Schubkarre kaufen" gilt "basket"
         _ when label.StartsWith("Großer Korb",StringComparison.Ordinal)=>"basket",_ when label.StartsWith("Mira buchen",StringComparison.Ordinal)=>"staff",  // ↳ Für _ gilt "basket"

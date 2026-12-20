@@ -628,13 +628,17 @@ public static class ShapeTests  // ↳ Definiert die Klasse ShapeTests
         }  // ↳ Ende von Do
         Do(v.PrepareBeds([new(0,0),new(4,0),new(4,4),new(0,4)],PlotStyle.Polygon,raised:true));  // ↳ Ruft Do auf
         var b=v.S.Sites.Single(x=>x.Kind=="bed");  // ↳ Initialisiert b mit den eindeutigen Treffer aus v.S.Sites
+        Do(v.SetMark(b,-1,"Hausgarten",0x508946,MarkShape.Quadrat,null));  // ↳ Markiert die gesamte gezeichnete Fläche vor der ersten Teilung.
         Do(v.SplitBed(b.Id,false,3));  // ↳ Ruft Do auf
         var right=v.At(new(3,0))!;  // ↳ Initialisiert right mit v.At(new(3,0))!
         var left=v.At(new(0,0))!;  // ↳ Initialisiert left mit v.At(new(0,0))!
         Check(left.Area==12&&right.Area==4&&right.BedNumber==left.Id&&right.Id!=left.Id,"Zwei Teile");  // ↳ Prüft „Zwei Teile“
+        Check(v.MarkOf(left.Id)?.Name=="Hausgarten"&&v.MarkOf(right.Id)==null,"Beetname verbleibt bei der ursprünglichen Nummer");  // ↳ Der neue Abschnitt bekommt einen eigenen Namen erst auf Wunsch.
+        Do(v.SetMark(right,-1,"Kräuter",0x562973,MarkShape.Kreis,null));  // ↳ Unterscheidet beide Teile im anschließenden Anbau.
         Check(v.PlanSeed("radish",0,2).Required==4&&v.PlanSeed("radish",1,2).Required==8,"Saatbedarf über beide Bereiche");  // ↳ Prüft „Saatbedarf über beide Bereiche“
         Do(v.Order("sow",left.At,"radish"));Do(v.Buy("chive"));Do(v.Order("sow",right.At,"chive"));  // ↳ Ruft Do auf
         Check(!v.JoinBed(right.Id).Ok&&!v.SplitBed(left.Id,false,1).Ok&&!v.Dismantle(right.Id).Ok,"Schutz vor Verlust");  // ↳ Prüft „Schutz vor Verlust“
+        Check(v.MarkOf(right.Id)?.Name=="Kräuter"&&v.S.Marks?.Count==2,"Abgewiesener Umbau erhält beide Kennzeichen");  // ↳ Eine Sperre darf den Teilnamen nicht löschen.
         Do(v.ChangeBed(right.Id,false));  // ↳ Ruft Do auf
         v=ValleyStore.Decode(ValleyStore.Encode(v));  // ↳ Setzt v auf ValleyStore.Decode(ValleyStore.Encode(v))
         var t=v.F.Find(left.Id)!;  // ↳ Initialisiert t mit v.F.Find(left.Id)!
@@ -661,6 +665,8 @@ public static class ShapeTests  // ↳ Definiert die Klasse ShapeTests
         Do(v.Order("uproot",right.At));Do(v.JoinBed(right.Id));  // ↳ Ruft Do auf
         v=ValleyStore.Decode(ValleyStore.Encode(v));  // ↳ Setzt v auf ValleyStore.Decode(ValleyStore.Encode(v))
         Check(v.F.Tiles.Count==1&&v.By(b.Id)!.Area==16&&v.F.Find(b.Id)!.Soil.ExactMoisture==75,"Wieder vereint");  // ↳ Prüft „Wieder vereint“
+        Check(v.MarkOf(b.Id)?.Name=="Hausgarten"&&v.MarkOf(right.Id)==null&&v.S.Marks?.Count==1,"Kennzeichen nach dem Vereinen");  // ↳ Das erneute Laden erhält nur das tatsächlich vorhandene Beet.
+        Console.WriteLine("OK BEETKENNZEICHEN · 16 m² geteilt, zwei Namen bei belegten Teilen, Ernte und Zusammenlegen mit dem ursprünglichen Namen");  // ↳ Verbindet die Namensprobe mit echter Aussaat und Ernte.
         var c=Valley.Create(263);  // ↳ Initialisiert c mit Valley.Create(263)
         Check(c.PrepareBeds([new(0,0),new(1,1)],PlotStyle.Rectangle).Ok,"Altes Raster");  // ↳ Prüft „Altes Raster“
         while(c.Busy)c.Advance(.1);  // ↳ Wiederholt den Block, solange c.Busy

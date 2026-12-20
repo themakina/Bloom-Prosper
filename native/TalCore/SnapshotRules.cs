@@ -53,6 +53,8 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
         Require(joined.Count == s.Land.Count(p => p.Owner == 0), "Verbindung zum Hof");  // ↳ Prüft „Verbindung zum Hof“
 
         var sites = s.Sites.ToDictionary(b => b.Id);  // ↳ Initialisiert sites mit s.Sites.ToDictionary(b => b.Id)
+        Require(SiteMark.Valid(s.Marks,sites),"Kennzeichen eigener Objekte und Terrassenteile");  // ↳ Prüft denselben Bestand vor dem Speichern und beim Öffnen.
+        Require(s.ParasolTemplate==null||s.ParasolTemplate.Valid,"Muster und Farbtöne der Schirmvorlage");  // ↳ Lässt ältere Höfe ohne Vorlage zu und prüft beide gespeicherten Stofffarben.
         Require(s.Finish==null||s.Finish.Site==original.Home.Id&&s.Finish.Valid(original.AddressOf(original.Home).Finish),"Lasur des eigenen Landhauses");  // ↳ Schützt fremde Fassaden und erhält den bisherigen Vergleich des Ortskerns.
         foreach (var native in original.S.Sites)  // ↳ Verarbeitet jedes native aus original.S.Sites
         {  // ↳ Beginn von Schleife über original.S.Sites
@@ -72,6 +74,7 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
                 site.At.Inside && site.ValidBays && site.Id > 0 && site.Id < f.Next && site.Dir is >= 0 and <= 3 &&  // ↳ Ergänzt die Argumente von Require
                     (site.Id < original.F.Next || site==extra || site.Owner == 0 &&  // ↳ Ergänzt die Argumente von Require
                     (site.Kind is "bed" or "yard" or "pot" || Spec.Buildable.Contains(site.Kind))), "Bauobjekt");  // ↳ Ergänzt die Argumente von Require
+            if(site.Chairs is {} chairs)Require(ChairDeck.Block(site,chairs)==null,"Sitzlage und Zugang an der Terrasse");  // ↳ Nach Prüfung von Drehung und Eigentum die beiden gespeicherten Plätze räumlich prüfen.
             if(site.Entrance&&(site.Angled||site.Rows>1||site.Kind=="yard"))  // ↳ Lampen haben keine Tür.
                 Require(site.Door.Inside&&joined.Contains(Valley.Plot(site.Door)), "Eingang außerhalb des Hofs");  // ↳ Prüft „Eingang außerhalb des Hofs“
             foreach (var c in site.Cells()){  // ↳ Hält Grundstücksgrenzen unabhängig von der freien Position ein.

@@ -278,11 +278,13 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         }  // ↳ Ende von while-Schleife
         return heads[top]=fit;  // ↳ Liefert heads[top]=fit
     }  // ↳ Ende von SideHead
-    void Side(string top,string title,int height=541){  // ↳ Definiert die Aktion Side
+    void Side(string top,string title,int height=541)=>MarkSide(null,top,title,height);  // ↳ Alle bisherigen Seitenfenster behalten ihren vollständigen Titel.
+    void MarkSide(Site? site,string top,string title,int height){  // ↳ Nur die Grundansicht eines eigenen Stücks erhält den Zugang zu seinem Kennzeichen.
         if(height>590&&App.Panel is "garden" or "info" or "station")PositionPanel(height);  // ↳ Hohe Gartenfenster enden auch bei großer Schrift über der Werkzeugleiste.
         Card(Right,116,388,height,Milk);  // ↳ Ruft Card auf
         T(SideHead(top),Left,149,179,15,Green);  // ↳ Ruft T auf
-        T(title,Left,181,300,29,Ink,false,true);  // ↳ Ruft T auf
+        if(site is {Owner:0})MarkHeading(site,title);  // ↳ Lässt die Bedienelemente rechts oben frei.
+        else T(title,Left,181,300,29,Ink,false,true);  // ↳ Fremde Stücke und Fachansichten zeigen wie bisher nur die Bezeichnung.
         Button(1516,127,38,32,"×",()=>App.Open(""),size:23);  // ↳ Bietet „×“ als Aktion an
         DrawLine(new(Left,210),new(1554,210),Line,1.5f);  // ↳ Ruft DrawLine auf
     }  // ↳ Ende von Side
@@ -553,7 +555,12 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     void Info(){  // ↳ Definiert die Aktion Info
         var b=App.Target;if(b==null)return;  // ↳ Initialisiert b mit App.Target
         if(App.FreshChoice is {} choice&&choice.Site==b.Id){FreshHarvest(choice);return;}  // ↳ Zeigt am gewählten Beet nur die Folgen der offenen Entscheidung.
+        if(MarkPanel(b))return;  // ↳ Auch eine eigene Baustelle hat einen Namen unabhängig vom Baufortschritt.
         if(b.Kind=="yard"){ConstructionPanel(b);return;}  // ↳ Führt den Zweig aus, wenn b.Kind=="yard"
+        if(ChairDraft is {} move){  // ↳ Die Lagewahl teilt sich den Inspektor mit der Farbwahl.
+            if(ReferenceEquals(move.Before,b)){ChairPlacement(move);return;}  // ↳ Nur die unveränderte Terrasse nimmt einen Stellvorschlag an.
+            CloseStain();  // ↳ Verwirft einen inzwischen ungültigen Entwurf ohne Wirkung auf das neue Ziel.
+        }  // ↳ Ende der Stellvorschau.
         if(b.Kind=="terrace"&&chairPaint!=null){ChairPanel(b);return;}  // ↳ Behält die Terrasse als Ziel für beide Plätze.
         if(b.Kind=="hut"&&stain!=null){StainPanel(b);return;}  // ↳ Die Gestaltungsansicht ersetzt nur den Inhalt des eigenen Hausfensters.
         var tile=F.Find(b.Id);  // ↳ Initialisiert tile mit F.Find(b.Id)
@@ -562,7 +569,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         bool outdoor=b.Kind=="bed"&&b.Owner==0;  // ↳ Initialisiert outdoor mit b.Kind=="bed"&&b.Owner==0
         bool divide=outdoor&&tile is {Crop:""};  // ↳ Initialisiert divide mit outdoor&&tile is {Crop:""}
         string heading=outdoor&&b.Form?.Slice!=null?$"Teil · Beet {b.BedNumber}":outdoor?(b.Raised?"Hochbeet":"Ebenerdig"):V.Owner(b.Owner);  // ↳ Auch nach der Aussaat bleibt die gemeinsame Beetnummer sichtbar.
-        Side($"{heading}   /   {b.Area:0.##} m²   ·   {b.Id}",tile is {Crop.Length:>0}?Valley.Content.Goods[tile.Crop].Name:b.Pavers?"Pflasterweg":b.Kind=="apple"?Valley.FruitName(b.Cultivar):b.Spec.Name,(bredBed?593:543)+(invitation!=null||outdoor||tile!=null&&Bloom.Game.PerennialHerb(tile.Crop)?50:0));  // ↳ Ruft Side auf
+        MarkSide(b,$"{heading}   /   {b.Area:0.##} m²   ·   {b.Id}",tile is {Crop.Length:>0}?Valley.Content.Goods[tile.Crop].Name:b.Pavers?"Pflasterweg":b.Kind=="apple"?Valley.FruitName(b.Cultivar):b.Spec.Name,(bredBed?593:543)+(invitation!=null||outdoor||tile!=null&&Bloom.Game.PerennialHerb(tile.Crop)?50:0));  // ↳ Behält bei eigenen Stücken die fachliche Überschrift neben der Kennzeichnung.
         if(tile is {Crop.Length:>0}){  // ↳ Führt den Zweig aus, wenn tile is {Crop.Length:>0}
             var p=Planting.For(tile);  // ↳ Initialisiert p mit Planting.For(tile)
             T(p.Plants==1?"Einzelpflanze":b.Form!=null?$"{p.Plants} Plätze in der Kontur":$"{p.Plants} Plätze   ·   {p.PitchCm} × {p.RowCm} cm",Left,235,tile.Crop==""?Span:186,17,Green);  // ↳ Ruft T auf
@@ -714,9 +721,11 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             Button(Left,509,Span,37,"Gestalten",()=>{ClearCursor();SelectWall(HouseSide.Eingang);},size:16,control:"Haus gestalten",advice:"Probiere eine Holzlasur an einer Hausseite. Erst der Auftrag kostet Geld.");  // ↳ Öffnet die unverbindliche Vorschau am echten Haus.
         }  // ↳ Ende von Bedingung b.Kind=="hut"
         else if(b.Kind=="terrace"&&b.Owner==0){  // ↳ Öffnet das gewohnte Gestaltungswerkzeug direkt am vorhandenen Tisch.
-            Button(Left,361,Span,43,"Gestalten",()=>{ClearCursor();SelectChair(b,1,ChairPart.Sitzfläche);},size:16,control:"Stühle gestalten",advice:"Wähle einen Stuhl oder den Schirm. Bezahle erst nach der Farbvorschau.");  // ↳ Beginnt am Sitz des Pausenplatzes.
+            Button(Left,361,169,43,"Gestalten",()=>{ClearCursor();SelectChair(b,1,ChairPart.Sitzfläche);},size:16,control:"Stühle gestalten",advice:"Stuhl oder Schirm färben. Prüfe den Preis in der Vorschau.");  // ↳ Öffnet weiterhin die Farbe des ersten Stuhls.
+            Button(Left+177,361,170,43,"Stuhl stellen",()=>SelectChairMove(b,1),size:16,control:"Stuhl stellen",advice:"Verschiebe oder drehe einen Stuhl am Tisch. Der Pausenplatz bleibt gleich.");  // ↳ Lässt auch während einer Pause den freien Nachbarstuhl wählen.
             var reason=V.PauseChairBlock(b);bool second=b.ChairColours.SecondChair==true;  // ↳ Prüft nur die gewählte Terrasse.
-            T($"Pausenplatz · Stuhl {(second?2:1)}",Left,429,Span,18,Ink);  // ↳ Der aktive Platz ist auch ohne Farbunterschied erkennbar.
+            int number=second?2:1;var chairName=V.MarkOf(b.Id,number)?.Name;  // ↳ Liest ausschließlich den Namen des aktuellen Pausenplatzes.
+            T($"Pausenplatz · Stuhl {number}"+(chairName==null?"":" · "+chairName),Left,429,Span,18,Ink);  // ↳ Die Nummer bleibt auch bei langen oder gleichen Namen sichtbar.
             ChoiceButton(Left,445,169,39,"Stuhl 1",()=>App.Act(V.SetPauseChair(b,1)),blocked:reason,selected:!second,size:16,control:"Pausenplatz 1",advice:"Beim nächsten Ausruhen auf Stuhl 1 sitzen.");  // ↳ Wählt den ursprünglichen Platz.
             ChoiceButton(Left+177,445,170,39,"Stuhl 2",()=>App.Act(V.SetPauseChair(b,2)),blocked:reason,selected:second,size:16,control:"Pausenplatz 2",advice:"Beim nächsten Ausruhen auf Stuhl 2 sitzen.");  // ↳ Wählt den Platz gegenüber.
             Hint(reason??"Platz und Farben bleiben beim Versetzen erhalten.",Left,505,Span,Fade,16,20);  // ↳ Macht die Sperre bereits beim Hinweg sichtbar.

@@ -391,3 +391,6 @@
 065 062 064 136 068|Kerntest|native/TalTests|SalesPathsTests
 060 061 115 066|Kerntest|native/TalTests|HaulTests
 110 115|Kerntest|native/TalTests|StoreTests
+134 138 115 021|Kern|native/TalCore|SiteMarks
+134 138 021|Client|native/Tal|MarkPanel
+021 134 115|Kern|native/TalCore|ChairPlacement

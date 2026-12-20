@@ -181,6 +181,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
         Ui.ResetFreight();  // ↳ Beim Laden Rücksprünge, Angebote und Touren des alten Hofs freigeben.
         Ui.ResetNameTries();  // ↳ Auch zwei Höfe mit derselben Ausgangswelt haben getrennte Namensfolgen.
         Ui.ForgetPaint();  // ↳ Beim Laden eines Hofs beginnt die Liste bezahlter Farben leer.
+        Ui.CloseMark();  // ↳ Gleich nummerierte Objekte in einem anderen Hof übernehmen keinen Entwurf.
         if(World!=null)Ui.CloseStain();  // ↳ Ein unbestätigter Anstrich wechselt nie in den nächsten Spielstand.
         Meter.Clear();  // ↳ Leert Meter
         if(World!=null){Ui.OnMenuChanged();Ui.ResetToday();RemoveChild(World);World.QueueFree();}  // ↳ Führt den Zweig aus, wenn World!=null
@@ -220,6 +221,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
     }  // ↳ Ende von ConfirmPerson
     internal void Open(string which){  // ↳ Definiert die Aktion Open
         ClearPointSeeds();  // ↳ Übernimmt keine unbestätigten Saatpunkte in die nächste Ansicht.
+        Ui.CloseMark();  // ↳ Auch beim direkten Wechsel zwischen zwei Inspektoren den Entwurf verwerfen.
         Ui.CloseStain();  // ↳ Auch bei direktem Wechsel zu einem anderen Inspektor verwirft der Hof die Vorschau.
         GardenPreview=false;BackupPreview=null;  // ↳ Setzt GardenPreview auf false
         pendingDeletion=null;  // ↳ Abbruch und Fensterwechsel verwerfen die Löschfreigabe.
@@ -482,7 +484,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
         }  // ↳ Ende von Bedingung Tool!="build"||placement is not…
         var b=Proposed(c);  // ↳ Initialisiert b mit Proposed(c)
         possible=!V.Busy&&(V.F.Money>=V.BuildCost(b,Moving)||Moving==0&&Valley.HasAssembly(b.Kind))&&SiteCheck(b).Ok;  // ↳ Setzt possible auf !V.Busy&&(V.F.Money>=V.BuildCost(b,Moving…
-        World.Preview(b,possible);  // ↳ Ruft World.Preview auf
+        World.Preview(b,possible,Moving>0&&b.Kind=="terrace"?V.By(Moving):null);  // ↳ Die Sitzgruppe wandert in der Vorschau mit, während der Bauvorschlag unverändert bleibt.
     }  // ↳ Ende von ShowPlan
     Cell? pressedPlot;  // ↳ Hält den genauen Einzelgriff getrennt vom unveränderten Anfang der Flächenauswahl.
     bool PlotTool=>Tool is "sow" or "weed" or "water" or "feed" or "harvest";  // ↳ Nur direkte Beetwerkzeuge unterscheiden einen Einzelgriff von einer gezogenen Fläche.
@@ -634,6 +636,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
             if(Ui.CloseDensity()||Ui.BackFromFlowers()||Ui.BackFromMind())return;  // ↳ Beendet den Aufruf, falls Ui.BackFromMind()
             if(PointSeedsActive&&PointSupplyOpen){PointSupplyOpen=false;return;}  // ↳ Erst aus der Saatübersicht zum unveränderten Entwurf zurückkehren.
             if(Ui.BackFromSeedDemand())return;  // ↳ Erst ein weiterer Abbruch verlässt die Saatwahl.
+        if(Ui.CloseMark())return;  // ↳ Nach Ende der Namenseingabe führt Escape erst zum selben Objekt zurück.
             if(Ui.CloseStain())return;  // ↳ Esc führt von der Lasur zur unveränderten Hausauswahl zurück.
             if(Field.Visible||RemovePrompt||ReloadPrompt||GardenPreview||BackupPreview!=null){Open("profiles");return;}  // ↳ Führt den Zweig aus, wenn Field.Visible||RemovePrompt||ReloadPromp…
             if(MustChoose||CancelDrawing())return;  // ↳ Beendet den Aufruf, falls MustChoose||CancelDrawing()
@@ -732,6 +735,11 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
             pressWorld=!m.DoubleClick&&!Ui.Covered(m.Position);Drag=null;return;  // ↳ Ein Doppelklick darf den ersten Punkt nicht wieder abwählen.
         }  // ↳ Ende der Kartenprüfung.
         if(Ui.Covered(m.Position)||Panel is "nature" or "retreat" or "morning" or "route" or "day" or "profiles" or "options" or "help" or "village" or "ledger" or "shop" or "flock" or "fishery" or "preserves" or "flora" or "seedbank" or "catalog" or "freight" or "farm" or "staff" or "desk")return;  // ↳ Beendet den Aufruf, falls Ui.Covered(m.Position)||Panel is…
+        if(m.ButtonIndex==MouseButton.Left&&Ui.ChairDraft!=null){  // ↳ Nach Fenstern, Eingabefeldern und Kameragesten hat die Stuhlvorschau Vorrang vor der Weltwahl.
+            pressWorld=false;Drag=null;  // ↳ Auch beim Loslassen oder Doppelklick weder inspizieren noch einen Auftrag beginnen.
+            if(!orbit&&!pan&&!padDrag&&!Ui.WindowDragging)Ui.PlaceChairAt(m.Position);  // ↳ Eine laufende Kamerafahrt oder ein Fenstergriff ist keine Stellabsicht.
+            GetViewport().SetInputAsHandled();return;  // ↳ Kein Durchgriff auf das Objekt unter dem Pflaster.
+        }  // ↳ Die übrigen Werkzeuge behalten ihre bisherige Bedienung.
         if(m.ButtonIndex==MouseButton.Left&&Ui.CompareBed(m.Position))return;  // ↳ Im Dichtevergleich wählt ein Klick ausschließlich die Bezugsfläche.
         if(Panel=="context"){Open("");return;}  // ↳ Führt den Zweig aus, wenn Panel=="context"
         if(m.ButtonIndex==MouseButton.Left&&m.DoubleClick&&Tool=="look"&&ToCell(m.Position,out var focus)!=null&&focus!=null){Inspect(focus.Id,true);return;}  // ↳ Führt den Zweig aus, wenn m.ButtonIndex==MouseButton.Left&&m…

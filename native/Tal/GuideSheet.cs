@@ -11,10 +11,12 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     int guideTab,coursePage;  // ↳ Legt guideTab, coursePage vom Typ int an
     internal bool Explaining=>guideTopic!="";  // ↳ Explaining liefert guideTopic!=""
     internal string GuideTopic=>guideTopic;  // ↳ GuideTopic liefert guideTopic
+    Site? GuideTerrace=>App.Panel=="info"&&App.Target is {Kind:"terrace",Owner:0} site&&  // ↳ Der Rückweg gilt nur am eigenen, noch ausgewählten Tisch.
+        ReferenceEquals(site,ChairDraft?.Before??chairPaint?.Before)?site:null;  // ↳ Nur ein passender Stell- oder Farbentwurf darf das allgemeine Hofziel ersetzen.
     readonly List<(Rect2 bounds,string label,bool allowed,string? tip)> hints=[];  // ↳ Initialisiert hints mit []
     static readonly string[] guideTabs=["Anleitung","Lernwege","Begriffe","Unterstützung","Wissen","Hofrat"];  // ↳ Initialisiert guideTabs mit ["Anleitung","Lernwege","Begriffe"…
     string ContextTopic(){  // ↳ Definiert ContextTopic mit Rückgabetyp string
-        if(chairPaint!=null)return "stuhl";  // ↳ F1 erklärt die gewählte Oberfläche statt der Hauswand.
+        if(chairPaint!=null||ChairDraft!=null)return "stuhl";  // ↳ Die eigene Sitzgruppe bleibt das Hilfethema beim Stellen und Färben.
         if(stain!=null)return "lasur";  // ↳ F1 erklärt die ausgewählte Wand und den Direktauftrag.
         string? named=App.Target?.Kind;  // ↳ Initialisiert named mit App.Target?.Kind
         if(App.Panel is "info" or "context"&&F.Tiles.Find(t=>t.Id==App.Selected) is {} plot)  // ↳ Liefert je nach plot.Crop=="" entweder "sow" oder plot.Ready?"harve…, falls App.Panel is "info" or "context"&&F…
@@ -51,6 +53,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(App.MustChoose||App.Field.Visible||App.Listening)return;  // ↳ Beendet den Aufruf, falls App.MustChoose||App.Field.Visible||App…
         if(!Explaining){  // ↳ Führt den Zweig aus, wenn !Explaining
             hits.Clear();articles=V.Possibilities().ToDictionary(x=>x.Key);  // ↳ Leert hits
+            if(GuideTerrace is {} terrace&&articles.TryGetValue("stuhl",out var seat))  // ↳ Anleitung und Kostenkarte erhalten denselben ortsbezogenen Rückweg.
+                articles["stuhl"]=seat with{Site=terrace.Id,Link="Zurück zur Terrasse"};  // ↳ Nur im geöffneten Hilfefenster auf das bearbeitete Stück verweisen.
             guideTrail.Clear();guideNote=note;  // ↳ Leert guideTrail
             coursePage=Math.Max(0,Array.IndexOf(Valley.Courses.Keys.ToArray(),V.HelpState.Course))/8;  // ↳ Setzt coursePage auf Math.Max(0,Array.IndexOf(Valley.Courses…
         }  // ↳ Ende von Bedingung !Explaining
@@ -68,6 +72,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         hits.Clear();DismissEdit();ResetGuide();QueueRedraw();  // ↳ Leert hits
     }  // ↳ Ende von CloseGuide
     void GoToTopic(string key){  // ↳ Definiert die Aktion GoToTopic
+        if(key=="stuhl"&&GuideTerrace!=null){CloseGuide();return;}  // ↳ Ein erneuter Inspektoraufruf würde den Entwurf löschen und die erste Terrasse ansteuern.
         CloseGuide();  // ↳ Ruft CloseGuide auf
         if(key=="shopping_walk"&&V.Cart!=null){EnterHall();return;}  // ↳ Führt den Zweig aus, wenn key=="shopping_walk"&&V.Cart!=null
         Launch(key);  // ↳ Ruft Launch mit key auf

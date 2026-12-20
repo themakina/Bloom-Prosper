@@ -8,11 +8,13 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
         CircularWalk? Arc,bool Raised,int Mask,BedSlice? Slice,double? Area);  // ↳ Auch Wegbogen, Anschlusskanten und Teilflächen prägen das Modell.
     readonly record struct ModelGrowth(string? Crop,int? Density,int Stage,bool? Weed,int Season,string? Cultivar,  // ↳ Liest den Bewuchs, ohne das veränderliche Beet zu speichern.
         int? TreeStage,int? Fruit,int Rings,int Cut);  // ↳ Fruchtansatz, Zuwachs und Rückschnitt ändern den Baum unabhängig voneinander.
-    readonly record struct ChairSurface(int SeatOne,int FrameOne,int SeatTwo,int FrameTwo,int? Cloth,int? Pole){  // ↳ Für das Terrassenmodell zählen nur die sechs Farben.
+    readonly record struct ChairSurface(int SeatOne,int FrameOne,int SeatTwo,int FrameTwo,int Cloth,int Pole,int Contrast,  // ↳ Nur sichtbare Veränderungen erneuern das Terrassenmodell.
+        ParasolPattern Pattern,ChairPose? First,ChairPose? Second){  // ↳ Beide Stellungen zählen, die bloße Wahl des Pausenplatzes weiterhin nicht.
         public static ChairSurface For(Site site){  // ↳ Die Pausenwahl ändert die Figur und lässt die Einrichtung stehen.
             if(site.Kind!="terrace")return default;  // ↳ Andere Objekte haben keine Terrassenfarben.
             var c=site.ChairColours;  // ↳ Auch eine ungestrichene Terrasse mit gewähltem Platz trägt die Originalfarben.
-            return new(c.SeatOne,c.FrameOne,c.SeatTwo,c.FrameTwo,c.Cloth,c.Pole);  // ↳ Der Vergleich benötigt keine Kopie des Spielstands.
+            return new(c.SeatOne,c.FrameOne,c.SeatTwo,c.FrameTwo,c.Cloth??ChairFinish.OriginalCloth(site.Id),c.Pole??ChairFinish.OriginalPole,  // ↳ Vergleicht die wirksamen Farben ohne zusätzliche Objekte beim Zeichnen.
+                c.Contrast??ParasolStyle.DefaultContrast,c.Pattern??ParasolPattern.Wechsel,c.PlaceOne,c.PlaceTwo);  // ↳ Die gespeicherte Stellung wird auch nach Versetzen oder Laden erkannt.
         }  // ↳ Schließt den Farbvergleich ab.
     }  // ↳ Die Platznummer bleibt allein im Hofzustand.
     readonly record struct ModelState(ModelShape Shape,ModelGrowth Growth,int Stock,string Product,int Compost,bool Reeds,  // ↳ Trennt die sichtbaren Vorräte von der Vegetation.
@@ -110,18 +112,22 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
         return b.Kind=="shed"?Architecture.Model(b.Kind,b.Bays+3*b.ExtraRows):Architecture.Model(b.Kind);  // ↳ Liefert je nach b.Kind=="shed" entweder Architecture… oder Architecture…
     }  // ↳ Ende von Building
     string ghostType="";  // ↳ Initialisiert ghostType mit ""
+    Site? ghostTerrace;  // ↳ Hält eine versetzte Sitzgruppe von einem späteren Neubau derselben Größe getrennt.
     readonly StandardMaterial3D shine=new(){  // ↳ Initialisiert shine mit eine neue Instanz mit ()
         Transparency=BaseMaterial3D.TransparencyEnum.Alpha,ShadingMode=BaseMaterial3D.ShadingModeEnum.PerPixel,  // ↳ Setzt Transparency auf BaseMaterial3D.TransparencyEnum.Alpha
         CullMode=BaseMaterial3D.CullModeEnum.Back,Roughness=1  // ↳ Setzt CullMode auf BaseMaterial3D.CullModeEnum.Back
     };  // ↳ Ende von Anfangswerte
-    public void Preview(Site? b,bool possible){  // ↳ Definiert die Aktion Preview
+    public void Preview(Site? b,bool possible,Site? terrace=null){  // ↳ Bei einer bestehenden Terrasse bleibt die Sitzstellung in der Umzugsvorschau sichtbar.
         if(b==null||b.Kind=="path"){  // ↳ Führt den Zweig aus, wenn b==null||b.Kind=="path"
             if(ghost!=null)ghost.Visible=false;  // ↳ Setzt ghost.Visible auf false, falls ghost!=null
             return;  // ↳ Beendet den Aufruf
         }  // ↳ Ende von Bedingung b==null||b.Kind=="path"
-        if(b.Kind+b.Extension+":"+b.ExtraRows+b.Cultivar+b.Display!=ghostType||ghost==null){  // ↳ Führt den Zweig aus, wenn b.Kind+b.Extension+":"+b.ExtraRows+b…
+        if(b.Kind+b.Extension+":"+b.ExtraRows+b.Cultivar+b.Display!=ghostType||ghost==null||ghostTerrace!=terrace){  // ↳ Die Vorschau beim Ziehen nur für eine andere Ausstattung neu anlegen.
+            ghostTerrace=terrace;  // ↳ Merkt das Original ohne dessen Position oder Bestellung zu verändern.
             ghost?.QueueFree();ghostType=b.Kind+b.Extension+":"+b.ExtraRows+b.Cultivar+b.Display;  // ↳ Setzt Preview fort
             ghost=b.Kind=="pot"?Architecture.Tub(b,valley.F.Season):b.Kind=="apple"?OrchardTree.Model(0,0,0,0,false,Valley.Variety(b)):Building(b);  // ↳ Setzt ghost auf je nach b.Kind=="pot" entweder Architecture.Tub… oder b.Kind=="apple"?O…
+            if(terrace!=null&&view.TryGetValue(terrace.Id,out var previous)&&previous.model is MeshInstance3D source&&ghost is MeshInstance3D copy)  // ↳ Nimmt das tatsächlich aufgebaute Modell mit beiden Stühlen.
+                copy.Mesh=source.Mesh;  // ↳ Die transparente Tönung bleibt auf der Vorschauinstanz und verändert kein Material am Original.
             void Tint(Node n){  // ↳ Definiert die lokale Funktion Tint
                 if(n is GeometryInstance3D model){  // ↳ Führt den Zweig aus, wenn n is GeometryInstance3D model
                     model.MaterialOverride=shine;  // ↳ Setzt model.MaterialOverride auf shine
@@ -365,7 +371,7 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
                 "lake" or "pond"=>PoolView.Create(b,v.PoolAt(b.Id)!.Reeds),  // ↳ Für "lake" or "pond" gilt PoolView.Create(b,v.PoolAt(b.Id)!.Reeds)
                 _=>Architecture.Model(b.Kind,stock,b.Id==sale?.Id?sale.K:"")  // ↳ Für _ gilt Architecture.Model(b.Kind,stock,b.Id=…
             };  // ↳ Ende von Schleife über sites
-            if(b.Kind=="terrace"&&(chairPreview?.Before.Id==b.Id?chairPreview.Preview:b.Chairs) is {} chairs)  // ↳ Die Vorschau übersteht den Modellwechsel nur am gewählten Tisch.
+            if(b.Kind=="terrace"&&(chairPreview is {} preview&&preview.Before==b?preview.Preview:b.Chairs) is {} chairs)  // ↳ Ein Entwurf gilt nur für das tatsächlich gewählte und unveränderte Möbelstück.
                 ((MeshInstance3D)model).Mesh=Architecture.PaintedTerrace(stock,chairs);  // ↳ Erhält Drehung, Untergrund und den Platz der Vase.
             if(flowers!=null)model.AddChild(Architecture.TableVase(flowers,stems));  // ↳ Zeigt nur die tatsächlich aufgestellten frischen Stiele.
             if(b.Kind=="shed"&&stock>9)rotors[b.Id]=Architecture.Fan(model,b);  // ↳ Setzt rotors[b.Id] auf Architecture.Fan(model,b), falls b.Kind=="shed"&&stock>9

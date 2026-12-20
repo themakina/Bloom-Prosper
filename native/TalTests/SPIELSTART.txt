@@ -897,11 +897,27 @@ bleibt unverändert. „Jetzt streichen“ bezahlt Arbeit und Material für das
 gewählte Teil. Mit „Original“ kehrst du zum ursprünglichen Farbton zurück.
 Dafür gilt der normale Preis.
 
-Öffne an deiner Gartenterrasse Gestalten → Schirm. Wähle „Stoff“ oder „Mast“
-und probiere ein Farbfeld oder „Frei mischen“. „Jetzt färben“ ändert die
-fünf farbigen Bahnen mit Volant. Für 2,80 m² sind 350 ml Textilfarbe im
-Preis von 3,78 € enthalten. Helle Bahnen, Nähte und Streben behalten ihre
-Farbe.
+Unter „Kennzeichen“ gibst du der Terrasse, dem Schirm und jedem Stuhl
+einen eigenen Namen. Mit L findest du sie im Hof wieder. Bei gleichen
+Namen helfen die Nummer der Terrasse und der Sitzplatz.
+
+Unter „Stuhl stellen“ wählst du einen der beiden Plätze. Ziehe die
+Regler oder gib Werte für Quer, Tiefe und Blickwinkel ein. Der Stuhl
+bleibt auf seiner Tischseite. Lass genug Platz zum Hinsetzen und
+Aufstehen. Ist der Zugang eng, ändere die Tiefe oder die Drehung.
+„Übernehmen“ stellt nur diesen Stuhl kostenlos um. Auch die ursprüngliche
+Lage kannst du vor der Bestätigung ausprobieren.
+
+Öffne an deiner Gartenterrasse Gestalten → Schirm. Bestimme unter „Stoff“
+und „Kontrast“ die zwei Farben. Unter „Muster“ verteilst du sie auf die
+zehn Stoffbahnen und ihren Volant. Probiere Wechsel, Paare und Hälften.
+Du zahlst nur für tatsächlich geänderte Bahnen. Bei fünf Bahnen sind
+350 ml Textilfarbe im Preis von 3,78 € enthalten.
+
+Mit „Speichern“ oder „Ersetzen“ merkst du dir einen Entwurf für den Hof.
+Öffne an einer zweiten Terrasse „Muster“ und wähle „Vorlage laden“.
+Die Vorlage bleibt auch beim Abbrechen und nach dem Laden erhalten.
+Erst „Jetzt färben“ ändert den ausgewählten Schirm und kostet Geld.
 
 Am Mast bezahlt „Jetzt streichen“ die Lasur des Holzes. Für 0,32 m² mit
 40 ml Lasur zahlst du 0,43 €. Unter „Zuletzt“ findest du für Stoff und Mast

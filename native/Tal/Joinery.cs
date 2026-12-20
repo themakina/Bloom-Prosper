@@ -6,11 +6,15 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
     internal static readonly Vector2 TerraceSpan=new(Spec.All["terrace"].Width,Spec.All["terrace"].Depth);  // ↳ Belag und Schritt folgen der kollisionswirksamen Grundfläche.
     const float TerraceDeck=.076f,BoardMiddle=.726f,BoardDepth=.03f,BoardStep=.086f;  // ↳ Legt Pflasterhöhe und Leistenmaße in Metern fest.
     const float TableTop=BoardMiddle+BoardDepth*.5f;  // ↳ Tassen und Vase stehen auf der Oberseite der Tischleisten.
-    internal static readonly Vector3 TerraceTable=new(.14f,TerraceDeck,.073f);  // ↳ Die Sitzgruppe steht leicht versetzt auf dem Pflaster.
-    internal static readonly Vector2 TerraceChair=new(-.792f,.055f);  // ↳ Der erste Stuhl liegt links vom Tisch.
-    internal static readonly Vector2 OtherChair=new(.806f,-.078f);  // ↳ Der zweite Platz ist ebenfalls relativ zur Tischmitte festgelegt.
-    internal static readonly Basis OtherChairBasis=new(Vector3.Up,-1.38f);  // ↳ Die zweite Rückenlehne bestimmt den Blickwinkel der Figur.
-    internal static readonly Basis TerraceChairBasis=new(Vector3.Up,1.77f);  // ↳ Stuhl und Figur haben stets dieselbe Drehung.
+    internal static readonly Vector3 TerraceTable=new((float)ChairPosition.TableX,TerraceDeck,(float)ChairPosition.TableZ);  // ↳ Tisch und Kollision verwenden dieselbe Achse auf dem Pflaster.
+    internal static Vector2 ChairOffset(ChairFinish chairs,int number){  // ↳ Verwendet die tatsächliche Stellung relativ zum Tisch.
+        var p=chairs.Position(number);return new((float)p.X,(float)p.Z);  // ↳ Erst am Modell von Metern in die Genauigkeit des Betrachters wechseln.
+    }  // ↳ Ende der Umrechnung.
+    internal static Basis ChairFrame(ChairFinish chairs,int number)=>new(Vector3.Up,(float)chairs.Position(number).Yaw);  // ↳ Der Blick der Figur folgt der Drehung des Gestells.
+    internal static readonly Vector2 TerraceChair=ChairOffset(ChairFinish.Original,1);  // ↳ Der linke Ausgangsplatz bleibt für den Modellvergleich verfügbar.
+    internal static readonly Vector2 OtherChair=ChairOffset(ChairFinish.Original,2);  // ↳ Auch der rechte Ausgangsplatz behält seinen millimetergenauen Versatz.
+    internal static readonly Basis OtherChairBasis=ChairFrame(ChairFinish.Original,2);  // ↳ Die ursprüngliche Neigung zur Tischmitte wird nicht auf ganze Grad gerundet.
+    internal static readonly Basis TerraceChairBasis=ChairFrame(ChairFinish.Original,1);  // ↳ Unveränderte Terrassen behalten den genauen linken Blickwinkel.
     const float SeatMiddle=.439f,SeatDepth=.022f;  // ↳ Die Sitzfläche steigt zu ihren Rändern an.
     internal const float TerraceSeatTop=SeatMiddle+SeatDepth*.5f+.002f;  // ↳ Lässt zwei Millimeter Luft über der mittleren Leiste.
 
@@ -202,7 +206,7 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
             }  // ↳ Der letzte Quirl überragt das Ende des Stiels.
         }  // ↳ Ende der Lavendelähre.
 
-        void Parasol(Color canvas,Color pole)  // ↳ Schirmstoff und Holzschaft haben getrennte Grundfarben.
+        void Parasol(ParasolStyle style,Color pole)  // ↳ Der Stoff trägt das Muster der gewählten Terrasse, der Mast bleibt davon unabhängig.
         {  // ↳ Beginn von Parasol
             Turn(Y*.09f,Y*2.42f,.024f,.02f,pole,Coat.Joinery,16);  // ↳ Der Farbauftrag betrifft nur den verjüngten Holzschaft.
             Turn(Y*1.87f,Y*1.946f,.035f,.032f,brass);  // ↳ Ruft Turn auf
@@ -212,7 +216,7 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
             for(int i=0;i<ribs;i++){  // ↳ Wiederholt den Schritt, solange i<ribs
                 var beam=Dir(i);  // ↳ Initialisiert beam mit Dir(i)
                 var edge=Dir(i+1);  // ↳ Initialisiert edge mit Dir(i+1)
-                var tint=i%2==0?canvas:new Color("edddba");  // ↳ Initialisiert tint mit je nach i%2==0 entweder canvas oder new Color…
+                var tint=BoardTone(style.Colour(i));  // ↳ Dieselbe Bahnfarbe gilt bis zum Volant. Nähte, Gewebe und Lichtabstufung bleiben erhalten.
                 Vector3 Cloth(float u,float v){  // ↳ Definiert die lokale Funktion Cloth
                     float slump=Mathf.Sin(Mathf.Pi*u);  // ↳ Initialisiert slump mit Mathf.Sin(Mathf.Pi*u)
                     return beam.Lerp(edge,u)*(1.218f*v)+Y*(2.38f-v*(.209f+.115f*v+.041f*slump));  // ↳ Liefert beam.Lerp(edge,u)*(1.218f*v)+Y*(2.38f-v*(…
@@ -240,15 +244,15 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
         public void Terrace(int variant,ChairFinish? chairs=null)  // ↳ Der gemeinsame Bauplan enthält die unveränderten Stühle.
         {  // ↳ Beginn von Terrace
             int season=variant/3;  // ↳ Initialisiert season mit variant/3
-            var colour=BoardTone(ChairFinish.OriginalCloth(variant));  // ↳ Schirm und Pflanzen beginnen mit der bisherigen Grundfarbe des Modells.
+            var colour=BoardTone(ChairFinish.OriginalCloth(variant));  // ↳ Die Blumen behalten die ursprüngliche Modellfarbe auch bei neuem Schirmstoff.
             var frame=BoardTone(ChairFinish.Original.FrameOne);chairs??=ChairFinish.Original;  // ↳ Der Tisch bleibt unabhängig von den beiden Gestellen.
             Box(0,-.015f,0,TerraceSpan.X-.03f,.116f,TerraceSpan.Y-.04f,new("766751"),Coat.Mineral);  // ↳ Rückt den Sockel leicht von den Außenkanten ab.
             PatioFlags();  // ↳ Ruft PatioFlags auf
             origin=TerraceTable;  // ↳ Setzt origin auf TerraceTable
             BistroTable(frame);  // ↳ Ruft BistroTable mit frame auf
-            BistroSeat(TerraceChair,TerraceChairBasis,BoardTone(chairs.FrameOne),BoardTone(chairs.SeatOne));  // ↳ Der erste Stuhl behält seine Stellung.
-            BistroSeat(OtherChair,OtherChairBasis,BoardTone(chairs.FrameTwo),BoardTone(chairs.SeatTwo));  // ↳ Der zweite Stuhl erhält eigene Farben ohne Wirkung auf den ersten.
-            Parasol(chairs.Cloth is {} fabric?BoardTone(fabric):colour,BoardTone(chairs.Pole??ChairFinish.OriginalPole));  // ↳ Die neuen Farben gelten nur am Schirm, die Blumen behalten das ursprüngliche Farbschema.
+            BistroSeat(ChairOffset(chairs,1),ChairFrame(chairs,1),BoardTone(chairs.FrameOne),BoardTone(chairs.SeatOne));  // ↳ Die erste Stellung betrifft nur das erste Gestell und seine Latten.
+            BistroSeat(ChairOffset(chairs,2),ChairFrame(chairs,2),BoardTone(chairs.FrameTwo),BoardTone(chairs.SeatTwo));  // ↳ Die zweite Stellung bleibt unabhängig von Farbe und Pausenwahl.
+            Parasol(chairs.Style(variant),BoardTone(chairs.Pole??ChairFinish.OriginalPole));  // ↳ Die Variante enthält die Platznummer modulo drei und erhält so den ursprünglichen Grundton.
             Face();  // ↳ Ruft Face auf
             TerraceFlowers(season,colour);  // ↳ Ruft TerraceFlowers auf
             Hortensia(new(1.603f,TerraceDeck,.878f),season,true);  // ↳ Setzt die rechte Hortensie auf die Pflasterhöhe.

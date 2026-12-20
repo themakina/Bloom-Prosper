@@ -40,7 +40,7 @@ public partial class WorldView  // ↳ Zeigt den Entwurf unmittelbar am Haus in 
 
 public partial class Hud  // ↳ Nutzt Tastatur, Skalierung und Sperrgründe des Hausinspektors.
 {  // ↳ Beginn der Gestaltungsansicht.
-    bool Designing=>stain!=null||chairPaint!=null;  // ↳ Die beiden Vorschauen schließen einander aus.
+    bool Designing=>stain!=null||chairPaint!=null||ChairDraft!=null;  // ↳ Auch beim Stellen bleibt die Terrasse frei von verdeckenden Objektkarten.
     ChairPart? sampledPart;  // ↳ Die Pipette darf nur auf gleichartige Stuhlteile übertragen.
     StainOffer? stain;  // ↳ Die Vorschau enthält das Angebot, das beim Bestätigen erneut geprüft wird.
     static readonly HouseSide[] houseSides=[HouseSide.Eingang,HouseSide.Rückseite,HouseSide.Links,HouseSide.Rechts];  // ↳ Zeigt gegenüberliegende Wände paarweise.
@@ -56,10 +56,16 @@ public partial class Hud  // ↳ Nutzt Tastatur, Skalierung und Sperrgründe des
     internal void ForgetPaint(){  // ↳ Beim Laden bleiben die bezahlten Anstriche im Hof, die Auswahlhilfe beginnt leer.
         wallColours.Clear();seatColours.Clear();frameColours.Clear();clothColours.Clear();poleColours.Clear();  // ↳ Verhindert auch die Übernahme aus einem anderen Spielstand.
     }  // ↳ Ende der Sitzung.
-    void FinishPaint(int rgb){  // ↳ Nur eine erfolgreiche Zahlung erreicht diese Stelle.
+    void RememberPaint(int rgb){  // ↳ Ordnet einen tatsächlich aufgetragenen Farbton dem richtigen Material zu.
         var list=RecentPaint;  // ↳ Bestimmt die Art vor dem Schließen des Entwurfs.
         list.Remove(rgb);list.Insert(0,rgb);  // ↳ Ein erneut verwendeter Ton rückt ohne Doppelung nach vorn.
         if(list.Count>4)list.RemoveAt(4);  // ↳ Vier Farbproben passen ohne zusätzliche Fensterhöhe.
+    }  // ↳ Ende des Farbverlaufs.
+    void FinishPaint(int rgb){  // ↳ Nur eine erfolgreiche Zahlung erreicht diese Stelle.
+        if(ParasolDraft is {Style:{} style} plan){  // ↳ Ein Musterauftrag kann eine oder beide Stofffarben auftragen.
+            var old=plan.Before.ChairColours.Style(plan.Before.Id);  // ↳ Vergleicht die Bahnen mit dem Zustand vor der Zahlung.
+            for(int i=0;i<10;i++)if(old.Colour(i)!=style.Colour(i))RememberPaint(style.Colour(i));  // ↳ Unveränderte Farben gelangen nicht durch eine andere Bahn in den Verlauf.
+        }else RememberPaint(rgb);  // ↳ Holz und Metall verwenden weiterhin genau einen Ton.
         CloseStain();  // ↳ Schließt den Auftrag und leert weiterhin die Pipette.
     }  // ↳ Ende des bezahlten Anstrichs.
     void SelectWall(HouseSide side){  // ↳ Ein Seitenwechsel übernimmt die bereits bezahlte Farbe dieser Wand.
@@ -73,16 +79,21 @@ public partial class Hud  // ↳ Nutzt Tastatur, Skalierung und Sperrgründe des
     }  // ↳ Ende der Farbauswahl.
     internal bool CloseStain(){  // ↳ Verwirft einen Entwurf beim Abbruch oder Wechsel der Ansicht.
         if(!Designing)return false;  // ↳ Lässt Esc außerhalb der Gestaltung seine bisherige Funktion.
-        if(chairPaint!=null)View.ShowChair(null);else View.ShowStain(null);  // ↳ Setzt nur den ausgewählten Gegenstand zurück.
+        if(ChairDraft!=null){ChairDraft=null;DismissEdit();ChairMoveHint="";View.ShowChair(null);}  // ↳ Verwirft die Lagewahl und stellt die bestätigte Lage samt Kamera wieder her.
+        else if(chairPaint!=null)View.ShowChair(null);else View.ShowStain(null);  // ↳ Farbentwürfe kehren zum eigenen Modell zurück.
         stain=null;chairPaint=null;sampledWood=null;sampledPart=null;colourTab=ColourTab.Farbfelder;stainDirty=false;ClearCursor();return true;  // ↳ Leert auch die Pipette beim Verlassen.
     }  // ↳ Beendet den Entwurf.
     void ChooseRgb(int rgb){  // ↳ Leitet Farbfeld, Mischung und Pipette über dieselbe Vorschau.
-        if(chairPaint is {} c){chairPaint=V.QuoteChair(c.Before,c.Number,c.Part,rgb);stainDirty=true;}  // ↳ Prüft die konkrete Oberfläche neu.
+        if(ParasolDraft is {Style:{} style} plan){  // ↳ Farbfelder, Verlauf und Pipette verwenden den gerade gewählten Stoffreiter.
+            if(fabricTab==FabricTab.Stoff)ChooseFabric(plan,style with{Cloth=rgb});  // ↳ Behält Muster und Kontrast bei.
+            else if(fabricTab==FabricTab.Kontrast)ChooseFabric(plan,style with{Contrast=rgb});  // ↳ Behält Muster und Hauptfarbe bei.
+        }else if(chairPaint is {} c){chairPaint=V.QuoteChair(c.Before,c.Number,c.Part,rgb);stainDirty=true;}  // ↳ Andere Oberflächen behalten ihren eigenen Auftrag.
         else if(stain is {} wall)ChooseStain(wall.Side,WoodTone.Gemischt,rgb);  // ↳ Behält die Einordnung bekannter Wandfarben bei.
     }  // ↳ Ende des Abbruchs.
     void MixChannel(int shift,int value){  // ↳ Überschreibt genau einen Kanal der aktuellen Mischung.
-        if(!Designing||colourTab!=ColourTab.Mischen||value is <0 or >255)return;  // ↳ Bindet die Regler an den offenen Entwurf.
-        int rgb=chairPaint?.Rgb??stain!.Preview.Sample(stain.Side,V.AddressOf(V.Home).Finish);  // ↳ Liest für schnelle Änderungen immer den letzten Mischstand.
+        if(!Designing||ChairDraft!=null||colourTab!=ColourTab.Mischen||value is <0 or >255)return;  // ↳ Verzögerte Farbeingaben erreichen die Lagewahl nicht.
+        int rgb=ParasolDraft?.Style is {} style&&fabricTab==FabricTab.Kontrast?style.Contrast:  // ↳ Schnelle Kanaländerungen lesen den jüngsten Entwurf des zweiten Farbtons.
+            chairPaint?.Rgb??stain!.Preview.Sample(stain.Side,V.AddressOf(V.Home).Finish);  // ↳ Andere Farbziele behalten ihre bisherige Mischung.
         ChooseRgb((rgb&~(255<<shift))|(value<<shift));  // ↳ Ändert nur den ausgewählten Farbkanal.
     }  // ↳ Ende der Mischung.
     void WoodSample(float x,float y,int rgb){  // ↳ Zeigt im Kontrastmodus unveränderte Pigmentwerte.

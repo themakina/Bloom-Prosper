@@ -210,6 +210,10 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if (!CanUndoLine || lastLine is not {} r) return No("Keine unveränderte Strecke zum Zurücknehmen.");  // ↳ Meldet die Ablehnung „Keine unveränderte Strecke zum Zurücknehmen.“, falls !CanUndoLine || lastLine is not {} r
         lastLine = null;  // ↳ Setzt lastLine auf null
         foreach(var join in r.Joins)S.Sites[join.Index]=join.Before;  // ↳ Die bereits bezahlte ursprüngliche Teilfläche bleibt nach der Rücknahme erhalten.
+        if(S.Marks!=null){  // ↳ Die Rücknahme betrifft nur neu hinzugefügte Stücke, nicht die Anschlüsse.
+            var removed=r.Added.Select(site=>site.Id).ToHashSet();  // ↳ Erfasst die tatsächlich entfernten Kennungen auch bei längeren Strecken einmal.
+            ClearMarks(m=>removed.Contains(m.Site));  // ↳ Erhält die Namen wiederhergestellter Bestandsstücke.
+        }  // ↳ Ende der Rücknahme eigener Kennzeichen.
         S.Sites.RemoveRange(S.Sites.Count - r.Added.Length, r.Added.Length);  // ↳ Ruft S.Sites.RemoveRange auf
         // Reverse the exact expense. Reused crossings remain, IDs are never recycled.
         if (r.PreviousExpense == 0) F.Log.Expense.Remove(ConstructionAccount);  // ↳ Entfernt ConstructionAccount aus F.Log.Expense, falls r.PreviousExpense == 0

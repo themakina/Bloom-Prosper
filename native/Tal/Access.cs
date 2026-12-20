@@ -80,19 +80,52 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Button(823,702,455,54,"Speichern und schließen",()=>App.Open(""),true);  // ↳ Bietet „Speichern und schließen“ als Aktion an
     }  // ↳ Ende von DeskWindow
 
-    sealed record Entry(string Head,string Sub,string Terms,int Category,Action Go){  // ↳ Definiert den Datensatz Entry
-        public string TitleKey {get;}=DiscoverySearch.Normalize(Head);  // ↳ Definiert die Eigenschaft TitleKey vom Typ string
+    sealed record MarkLink(SiteMark Badge,string Title,string Detail,string Card,Action Open);  // ↳ Hofsuche und Objektkarte öffnen stets dieselbe Kennung und dasselbe Teil.
+    readonly Dictionary<int,List<MarkLink>> markedSites=[];  // ↳ Gruppiert die wenigen markierten Teile direkt nach der Objektkennung.
+    (Valley? Farm,int Revision) markedAt;  // ↳ Eine Umbenennung oder ein anderer Hof verwirft die bisherige Zuordnung.
+    List<MarkLink>? LabelsFor(Site site){  // ↳ Sucht ohne eigenen Durchlauf durch alle Namen je Objekt.
+        if(site.Owner!=0||S.Marks is not {Count:>0} marks)return null;  // ↳ Unbenannte Höfe und fremde Objekte brauchen keinen zusätzlichen Index.
+        if(markedAt!=(V,V.Revision)){  // ↳ Nur bei geänderten Hofdaten die Ziele neu zuordnen.
+            var farm=V;markedSites.Clear();markedAt=(farm,farm.Revision);  // ↳ Bindet auch spätere Klicks an den ursprünglichen Hof.
+            foreach(var m in marks){  // ↳ Legt ohne ausdrückliches Kennzeichen keinen Möbelzugang in der Suche an.
+                string part=m.Part switch{0=>"Schirm",1=>"Stuhl 1",2=>"Stuhl 2",_=>"Objekt"};  // ↳ Der Schirm ist Teil null, das Gesamtobjekt bleibt davon getrennt.
+                string title=$"#{m.Site} · {part} · {m.Name}";  // ↳ Nummer und Teil stehen auch bei langen gleichlautenden Namen vorn.
+                string detail=$"{m.Shape} · {MarkColourName(m.Colour)}";  // ↳ Form und Farbe stehen zusätzlich als lesbare Suchwörter bereit.
+                void OpenLabel(){  // ↳ Prüft die sichtbare Markierung unmittelbar vor der Auswahl neu.
+                    if(V!=farm||V.By(m.Site) is not {Owner:0} current||V.MarkOf(m.Site,m.Part)!=m||m.Part>=0&&current.Kind!="terrace"){  // ↳ Ein veralteter Treffer darf keine fremde oder neu zugeordnete Fläche öffnen.
+                        App.Tell("Das Kennzeichen hat sich geändert. Wähle das Objekt erneut.");return;  // ↳ Ohne eine neue Auswahl bleibt der Hof unverändert.
+                    }  // ↳ Ende der Prüfung von Hof, Besitzer, Objekt und Möbelteil.
+                    App.Inspect(m.Site,true);OpenMark(m.Site,m.Part);  // ↳ Zentriert den aktuellen Standort und öffnet genau das bezeichnete Teil.
+                }  // ↳ Ende des gemeinsamen Ziels für Karte und Suche.
+                if(!markedSites.TryGetValue(m.Site,out var group))markedSites[m.Site]=group=[];  // ↳ Legt pro markiertem Standort eine Gruppe an.
+                group.Add(new(m,title,detail,"Karte "+title,OpenLabel));  // ↳ Erzeugt den anklickbaren Namen nur beim Indexaufbau.
+            }  // ↳ Ende der Kennzeichenliste.
+            foreach(var group in markedSites.Values)if(group.Count>1)group.Sort((a,b)=>a.Badge.Part.CompareTo(b.Badge.Part));  // ↳ Gesamtobjekt, Schirm und Stühle bleiben unabhängig von der Reihenfolge beim Benennen geordnet.
+        }  // ↳ Ende des gemeinsamen Indexaufbaus.
+        return markedSites.GetValueOrDefault(site.Id);  // ↳ Ohne Kennzeichen bleibt die ursprüngliche Karte bestehen.
+    }  // ↳ Ende der Zuordnung nach Objektkennung.
+    void IndexSite(Site site,string title,string detail,string terms){  // ↳ Ergänzt die vorhandene Kategorie Weltobjekte um Namen und Teilziele.
+        var labels=LabelsFor(site);  // ↳ Jede Terrasse kann neben der eigenen Bezeichnung drei benannte Teile haben.
+        if(labels==null||labels[0].Badge.Part!=-1)index.Add(new(title,detail,terms,3,()=>App.Inspect(site.Id,true)));  // ↳ Bewahrt den normalen Inspektor für jedes unbenannte Gesamtobjekt.
+        if(labels==null)return;  // ↳ Keine zusätzlichen Treffer ohne Kennzeichen.
+        foreach(var link in labels)index.Add(new(link.Title,link.Detail+" · "+title,"Kennzeichen "+terms+" "+detail,3,link.Open,link));  // ↳ Behält Adresse, Eigentümer, Lage, Pflanzenart und technische Bezeichnung als Suchbegriffe.
+    }  // ↳ Ende der Weltobjekteinträge.
+    sealed record Entry(string Head,string Sub,string Terms,int Category,Action Go,MarkLink? Label=null){  // ↳ Nur benannte Ziele benötigen ein farbiges Zeichen.
+        public string TitleKey {get;}=DiscoverySearch.Normalize(Label==null?Head:Label.Badge.Name+" "+Head);  // ↳ Wertet den gewählten Namen trotz vorangestellter Kennung als Titelanfang.
         public string AllKeys {get;}=DiscoverySearch.Normalize(Head+" "+Sub+" "+Terms);  // ↳ Definiert die Eigenschaft AllKeys vom Typ string
     }  // ↳ Ende von Entry
     List<Entry> index=[],matches=[];  // ↳ Legt index, matches vom Typ List<Entry> an
     string query="";  // ↳ Initialisiert query mit ""
     int category,findPage;  // ↳ Legt category, findPage vom Typ int an
     (Valley? v,int revision,int day,string name,int sites,bool hired,int lots) stamp;  // ↳ Legt stamp vom Typ (Valley? v,int revision,int day,string… an
-    internal void InvalidateSearch(){pinText=pinKey="";lessonDistance=lessonYaw=null;ResetFilters(1);activeEntry="FL-157";compareKey="";shopSeedPage=seedPage=0;stamp=default;newsPage=stockPage=lotPage=findPage=0;stockFilter=query=chosen="";category=0;}  // ↳ Definiert die Aktion InvalidateSearch
+    internal void InvalidateSearch(){  // ↳ Beginnt die Suche nach einem Hofwechsel mit den Daten des geladenen Hofs.
+        markedAt=default;markedSites.Clear();index.Clear();matches.Clear();ReadingMark=null;  // ↳ Löst auch die bisherigen Klickziele mit ihren Verweisen auf den alten Hof.
+        pinText=pinKey="";lessonDistance=lessonYaw=null;ResetFilters(1);activeEntry="FL-157";compareKey="";shopSeedPage=seedPage=0;stamp=default;newsPage=stockPage=lotPage=findPage=0;stockFilter=query=chosen="";category=0;}  // ↳ Definiert die Aktion InvalidateSearch
     void FilterIndex(){  // ↳ Definiert die Aktion FilterIndex
-        var terms=DiscoverySearch.Prepare(query);  // ↳ Initialisiert terms mit DiscoverySearch.Prepare(query)
+        string exact=query.Trim();  // ↳ Entfernt den Randabstand einmal für alle persönlich benannten Objekte.
+        var terms=DiscoverySearch.Prepare(exact);  // ↳ Initialisiert terms mit DiscoverySearch.Prepare(query)
         matches=index.Where(e=>category==0||e.Category==category)  // ↳ Setzt matches auf eine Liste aus index.Where(e=>category==0||e.Category=…
-            .Select(e=>(e,score:DiscoverySearch.Rank(e.TitleKey,e.AllKeys,terms))).Where(t=>t.score>=0)  // ↳ Ergänzt die Argumente von index.Where(e=>category=…
+            .Select(e=>(e,score:e.Label!=null&&e.Label.Badge.Name.Equals(exact,StringComparison.OrdinalIgnoreCase)?-2:DiscoverySearch.Rank(e.TitleKey,e.AllKeys,terms))).Where(t=>t.score!=-1)  // ↳ Findet auch einen exakten Namen aus Sonderzeichen vor ähnlich lautenden Treffern.
             .OrderBy(t=>t.score).Select(t=>t.e).ToList();  // ↳ Ergänzt die Argumente von index.Where(e=>category=…
         findPage=0;  // ↳ Setzt findPage auf 0
     }  // ↳ Ende von FilterIndex
@@ -170,9 +203,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 string name=b.Pavers?"Pflasterweg":b.Spec.Name;  // ↳ Initialisiert name mit je nach b.Pavers entweder "Pflasterweg" oder b.Spec.Name
                 if(b.Kind is "house" or "hut" or "inn"){  // ↳ Führt den Zweig aus, wenn b.Kind is "house" or "hut" or "inn"
                     var home=V.AddressOf(b);  // ↳ Initialisiert home mit V.AddressOf(b)
-                    index.Add(new(home.Street+"   ·   "+home.Name,V.Owner(b.Owner)+"   /   Baujahr "+home.Year,  // ↳ Ergänzt new(home.Street+" · "+home.Name… in index
-                       name+" "+home.Detail+" "+S.Village+" "+b.Kind+" "+b.Id,3,()=>App.Inspect(b.Id,true)));  // ↳ Übergibt name+" "+home.Detail+" "+S.Village+" "+b…
-                }else index.Add(new((crop?.Name??name)+"   ·   "+b.Id,$"{V.Owner(b.Owner)}   /   {b.At.X}, {b.At.Z} m",name+" "+crop?.Latin+" "+b.Kind,3,()=>App.Inspect(b.Id,true)));  // ↳ Ende von Bedingung b.Kind is "house" or "hut" or…
+                    IndexSite(b,home.Street+"   ·   "+home.Name,V.Owner(b.Owner)+"   /   Baujahr "+home.Year,  // ↳ Beim Landhaus bleiben Straße und Baujahr suchbar.
+                        name+" "+home.Detail+" "+S.Village+" "+b.Kind+" "+b.Id);  // ↳ Ergänzt die Adresse um die bisherige Objektkennung.
+                }else IndexSite(b,(crop?.Name??name)+"   ·   "+b.Id,$"{V.Owner(b.Owner)}   /   {b.At.X}, {b.At.Z} m",name+" "+crop?.Latin+" "+b.Kind);  // ↳ Behält auch bei benannten Beeten die Kultur und bei Möbeln die Terrassenlage bei.
             }  // ↳ Ende von Schleife über S.Sites
             foreach(var a in S.People){  // ↳ Verarbeitet jedes a aus S.People
                 if(a==V.Helper&&!V.Shift)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls a==V.Helper&&!V.Shift
@@ -192,8 +225,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         foreach(var e in matches.Skip(findPage*5).Take(5)){  // ↳ Verarbeitet jedes e aus matches.Skip(findPage*5).Take(5)
             var r=new Rect2(Left,y,Span,50);  // ↳ Initialisiert r mit ein neues Objekt vom Typ Rect2
             RowCard(r,"Treffer "+e.Head,e.Go);  // ↳ Ruft RowCard auf
-            T(e.Head,Left+12,y+15,Span-45,17,Ink);  // ↳ Ruft T auf
-            T(e.Sub,Left+12,y+36,Span-45,15,Fade);  // ↳ Ruft T auf
+            int inset=e.Label==null?12:40;  // ↳ Reserviert nur bei benannten Treffern links Platz für das Zeichen.
+            if(e.Label is {} link)MarkIcon(Left+21,y+25,link.Badge.Shape,link.Badge.Colour);  // ↳ Zeigt dasselbe Symbol wie auf der Objektkarte.
+            T(e.Head,Left+inset,y+15,Span-inset-33,17,Ink);  // ↳ Die dauerhafte Nummer bleibt vor einem langen Anzeigenamen sichtbar.
+            T(e.Sub,Left+inset,y+36,Span-inset-33,15,Fade);  // ↳ Lässt den rechten Pfeil und die nächste Trefferzeile frei.
             T("›",Left+310,y+24,27,24,Green,true);  // ↳ Zeichnet den Text „›“
             y+=55;  // ↳ Ergänzt y um 55
         }  // ↳ Ende von Schleife über matches.Skip(findPage*5)…

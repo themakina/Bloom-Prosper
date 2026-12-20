@@ -19,12 +19,26 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         foreach(var a in hits)if(r.Intersects(a.rect))return true;  // ↳ Verarbeitet jedes a aus hits
         return false;  // ↳ Liefert false
     }  // ↳ Ende von Crowded
-    bool BeginReading(Site place,float height){  // ↳ Definiert BeginReading mit Rückgabetyp bool
+    internal SiteMark? ReadingMark {get;private set;}  // ↳ Berichtet das erste tatsächlich gezeigte Kennzeichen der aktuellen Objektkarte.
+    bool BeginReading(Site place,float height,bool work=false){  // ↳ Während der Bewässerung bleibt die kompakte Arbeitsanzeige unverändert.
+        if(!work&&LabelsFor(place) is {} labels&&PlaceReading(place,height,76+40*labels.Count)){  // ↳ Versucht zuerst alle benannten Teile zusammen mit der normalen Karte anzuzeigen.
+            ReadingMark=labels[0].Badge;int y=74;  // ↳ Beginnt unter den bisherigen Informationen und der Schaltfläche für Details.
+            foreach(var link in labels){  // ↳ Jede sichtbare Zeile öffnet ein einzelnes benanntes Ziel.
+                var ink=ActionFace(new(10,y,302,36),link.Card,link.Open,tip:link.Detail);  // ↳ Teilt sich die genaue Zielprüfung mit der Hofsuche.
+                MarkIcon(29,y+18,link.Badge.Shape,link.Badge.Colour);  // ↳ Verwendet dieselbe Form und Farbe wie im Inspektor.
+                T(link.Title,47,y+18,252,16,ink);  // ↳ Zeigt Kennung, Teil und Namen ohne die Zustandszeile zu ersetzen.
+                y+=40;  // ↳ Lässt zwischen zwei anklickbaren Namen vier Punkte Abstand.
+            }  // ↳ Ende der benannten Teile.
+            return true;  // ↳ Die Standardinhalte werden im unveränderten oberen Kartenbereich ergänzt.
+        }  // ↳ Bei zu wenig Platz für Zusatzzeilen haben die bisherigen Aktionen Vorrang.
+        return PlaceReading(place,height,76);  // ↳ Versucht die Grundkarte erneut mit den ursprünglichen Abmessungen.
+    }  // ↳ Ende der Wahl zwischen erweiterter und kompakter Objektkarte.
+    bool PlaceReading(Site place,float height,int cardHeight){  // ↳ Prüft Bildschirmrand und belegte Fläche für die gesamte Karte.
         var point=View.OnGround(WorldView.Locate(place))+Vector3.Up*(height+(place.Raised?Architecture.FieldLift:0));  // ↳ Initialisiert point mit View.OnGround(WorldView.Locate(place))…
         if(!View.Eye.IsPositionInFrustum(point))return false;  // ↳ Liefert false, falls !View.Eye.IsPositionInFrustum(point)
         Vector2 p=View.Eye.UnprojectPosition(point);  // ↳ Initialisiert p mit View.Eye.UnprojectPosition(point)
         if(!new Rect2(Vector2.Zero,ScreenSize).Grow(-10).HasPoint(p))return false;  // ↳ Liefert false, falls !new Rect2(Vector2.Zero,ScreenSize).Grow…
-        float z=HudZoom,w=322*z,h=76*z;  // ↳ Legt z, w, h vom Typ float an
+        float z=HudZoom,w=322*z,h=cardHeight*z;  // ↳ Berücksichtigt jede weitere Zeile bei der Suche nach einem freien Platz.
         var safe=new Rect2(12,12,ScreenSize.X-24,ScreenSize.Y-24);  // ↳ Initialisiert safe mit ein neues Objekt vom Typ Rect2
         // Lagen und Prüfung ohne Zuweisung: Die Karte steht in jedem Bild neu.
         Span<float> rows=[-h-23*z,23*z],shifts=[85*z,w-68*z,w*.5f,-17*z,w+17*z];  // ↳ Legt rows, shifts vom Typ Span<float> an
@@ -42,7 +56,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 var b=new Vector2(px+12*z,tail);  // ↳ Initialisiert b mit ein neues Objekt vom Typ Vector2
                 if(dy>0)(a,b)=(b,a);  // ↳ Setzt (a,b) auf (b,a), falls dy>0
                 BeginBlock(r.Position,z);  // ↳ Ruft BeginBlock auf
-                Card(0,0,322,76,Pine,18);  // ↳ Ruft Card auf
+                Card(0,0,322,cardHeight,Pine,18);  // ↳ Hintergrund und belegte Fläche umfassen dieselben Zeilen.
                 Vector2 Local(Vector2 q)=>(q-r.Position)/z;  // ↳ Definiert die lokale Funktion Local
                 var baseA=Local(a);  // ↳ Initialisiert baseA mit Local(a)
                 var baseB=Local(b);  // ↳ Initialisiert baseB mit Local(b)
@@ -56,6 +70,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         return false;  // ↳ Liefert false
     }  // ↳ Ende von BeginReading
     void ObjectReading(){  // ↳ Definiert die Aktion ObjectReading
+        ReadingMark=null;  // ↳ Ein ausgeblendetes oder anderes Objekt meldet keine frühere Markierung.
+        if(MarkPart!=null)return;  // ↳ Vermeidet einen zweiten Bearbeitungszugang während eines offenen Namensentwurfs.
         if(Designing)return;  // ↳ Hält die Gestaltungsansicht frei von überlagerten Hinweisen.
         if(App.Drawing||App.Tool is not ("look" or "water")||App.Panel is not ("" or "info" or "waterplan")  // ↳ Beendet den Aufruf, falls App.Drawing||App.Tool is not ("look" or…
             ||App.Overlay!=""||flyout!=""||View.Distance>=34)return;  // ↳ Ergänzt die Bedingung App.Drawing||App.Tool is not ("look" or…
@@ -114,7 +130,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         T(label,221,51,64,17,c,true,true);  // ↳ Ruft T auf
     }  // ↳ Ende von ReadingLink
     bool BedReading(Site place,bool working){  // ↳ Definiert BedReading mit Rückgabetyp bool
-        if(F.Find(place.Id) is not {Crop.Length:>0} bed||!BeginReading(place,place.Kind=="glass"?3.07f:.94f))return false;  // ↳ Liefert false, falls F.Find(place.Id) is not {Crop.Length:>0}…
+        if(F.Find(place.Id) is not {Crop.Length:>0} bed||!BeginReading(place,place.Kind=="glass"?3.07f:.94f,working))return false;  // ↳ Benannte Beete zeigen die Kennung neben der üblichen Feuchtekarte, außer beim Gießen.
         string name=Valley.Content.Goods[bed.Crop].Name;  // ↳ Initialisiert name mit Valley.Content.Goods[bed.Crop].Name
         decimal wet=V.Game.ExactMoisture(bed);  // ↳ Initialisiert wet mit V.Game.ExactMoisture(bed)
         if(working){  // ↳ Führt den Zweig aus, wenn working
