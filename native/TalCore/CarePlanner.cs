@@ -1,6 +1,14 @@
 using Bloom;  // ↳ Importiert Bloom
 namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
+public sealed record CareRouteLimits(decimal? Water=null,int Minutes=0){  // ↳ Ohne Wassergrenze bleibt die bisherige Bedarfssteuerung aktiv.
+    public bool Valid()=>(Water==null||Measures.Fits(Water.Value,Unit.Litre,0,84))&&Minutes is >=0 and <=1440;  // ↳ Null Liter erlauben das Jäten ohne Gießen.
+    internal bool Allows(MorningRound plan)=>(Water==null||plan.Water<=Water)&&(Minutes==0||plan.Minutes<=Minutes);  // ↳ Mit echten Mengen und ungerundeter Planzeit vergleichen.
+    public string Caption(){  // ↳ Derselbe Kurztext für Freigabe, Sperre und Vorschau.
+        string water=Water is decimal value?Measures.Show(value,Unit.Litre):"Wasser offen";  // ↳ Eine gewollte Null deutlich von einer offenen Grenze absetzen.
+        return water+" · "+(Minutes>0?Minutes+" Min.":"Zeit offen");  // ↳ Null Minuten stehen wie bei Touren für keine Zeitvorgabe.
+    }  // ↳ Ende der Grenzanzeige.
+}  // ↳ Ende der Pflegegrenzen.
 // Reuse the player's own morning-round rules. Rank only fully routable, bounded alternatives.
 // Candidate ids never contain user-supplied text, coordinates or object keys.
 internal sealed class CarePlanner:IBloomAdapter  // ↳ Definiert die Klasse CarePlanner mit IBloomAdapter
@@ -63,11 +71,14 @@ internal sealed class CarePlanner:IBloomAdapter  // ↳ Definiert die Klasse Car
     }  // ↳ Ende von Choices
     public Snapshot Read(Valley v,Intention i){  // ↳ Definiert Read mit Rückgabetyp Snapshot
         if(i.Actor!=0||!v.Policy("logistics").CanRead)return Snapshot.Refuse("Kein Zugriff auf die Wege.","Logistik und Hofleitung prüfen.");  // ↳ Liefert Snapshot.Refuse("Kein Zugriff auf die Wege…, falls i.Actor!=0||!v.Policy("logistics")…
-        var options=Choices(v).ToList();  // ↳ Initialisiert options mit eine Liste aus Choices(v)
-        if(options.Count==0)return Snapshot.Refuse(v.PlanMorning(v.MorningSettings with{Compost=CareCompost.Aus,Harvest=CareHarvest.Stehenlassen}).Block,"Beete und Morgenrunde prüfen.");  // ↳ Liefert Snapshot.Refuse(v.PlanMorning(v…, falls options.Count==0
-        var whole=options[^1].plan;  // ↳ Initialisiert whole mit options[^1].plan
-        var best=whole.Overnight?options.MinBy(x=>x.note.Minutes):options[^1];  // ↳ Initialisiert best mit je nach whole.Overnight entweder options.MinBy(x… oder options[^1]
-        string facts=$"{v.PublicWeather} · {whole.Supply:0.##} l verfügbar · Rücklage {whole.Settings.Keep:0.##} l · {1440-v.F.Minutes:0} Min. bis Mitternacht";  // ↳ Initialisiert facts mit $"{v.PublicWeather} · {whole.Supply:0.##}…
+        var limits=v.Policy("botany").Care;var options=Choices(v).ToList();  // ↳ Die bestehenden realen Wege einmal planen.
+        if(options.Count==0)return Snapshot.Refuse(v.PlanMorning(v.MorningSettings with{Compost=CareCompost.Aus,Harvest=CareHarvest.Stehenlassen}).Block,"Beete und Morgenrunde prüfen.");  // ↳ Ohne sinnvolle Arbeit den eigentlichen Grund bewahren.
+        var whole=options[^1].plan;  // ↳ Für die Abendregel zählt weiterhin der vollständige Weg.
+        if(limits!=null)options.RemoveAll(x=>!limits.Allows(x.plan));  // ↳ Gesperrte Wege auch aus der lokalen Modellanfrage entfernen.
+        if(options.Count==0)return Snapshot.Refuse("Kein Weg innerhalb der Pflegegrenzen · "+limits!.Caption(),"Grenzen prüfen oder die Morgenrunde selbst planen.");  // ↳ Keine Dosis still kürzen.
+        var best=whole.Overnight?options.MinBy(x=>x.note.Minutes):options[^1].note.Id=="all"?options[^1]:options[0];  // ↳ Bei ausgeschlossener Gesamtrunde zuerst das dringendste zulässige Beet vorschlagen.
+        string facts=$"{v.PublicWeather} · {whole.Supply:0.##} l verfügbar · Rücklage {whole.Settings.Keep:0.##} l · {1440-v.F.Minutes:0} Min. bis Mitternacht";  // ↳ Rücklage und Vorrat bleiben von der neuen Grenze unabhängig.
+        if(limits!=null)facts+=" · Pflegegrenzen "+limits.Caption();  // ↳ Bei erlaubten Wegen die aktive Grenze mit anzeigen.
         string seal=facts+string.Join("|",whole.Beds)+string.Join("/",options.Select(x=>x.note));  // ↳ Initialisiert seal mit facts+string.Join("|",whole.Beds)+string…
         return new(facts,"",seal,options.Select(x=>x.note).ToList(),best.note.Id,"Gießen und Jäten gemäß Morgenrunde.","Arbeitsweg prüfen und bestätigen.");  // ↳ Liefert eine neue Instanz mit (facts,"",seal,options.Select(x=>x.note)…
     }  // ↳ Ende von Read
@@ -75,6 +86,6 @@ internal sealed class CarePlanner:IBloomAdapter  // ↳ Definiert die Klasse Car
     public Result Execute(Valley v,Intention i,OptionNote o){  // ↳ Definiert Execute mit Rückgabetyp Result
         if(!v.Policy("logistics").CanOrder)return Result.No("Logistik lässt keine Aufträge zu.");  // ↳ Liefert Result.No("Logistik lässt keine Aufträge…, falls !v.Policy("logistics").CanOrder
         var plan=Choices(v).FirstOrDefault(x=>x.note==o).plan;  // ↳ Initialisiert plan mit Choices(v).FirstOrDefault(x=>x.note==o)…
-        return plan==null?Result.No("Weg neu prüfen."):v.StartMorning(plan);  // ↳ Liefert je nach plan==null entweder Result.No("Weg… oder v.StartMorning…
+        return plan==null?Result.No("Weg neu prüfen."):v.StartCareRoute(plan,v.Policy("botany").Care);  // ↳ Berechtigten Weg vor Auftragserteilung noch einmal prüfen.
     }  // ↳ Ende von Execute
 }  // ↳ Ende von CarePlanner

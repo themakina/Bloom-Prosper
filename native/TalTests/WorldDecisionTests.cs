@@ -43,6 +43,8 @@ internal static class WorldDecisionTests  // ↳ Definiert die Klasse WorldDecis
         RegionalEvidence();  // ↳ Reale Zahlung und eigene Kulturwahl der Nachbarn über mehrere Ernten vergleichen.
         Logistics();  // ↳ Ruft Logistics auf
         await TourGuard();  // ↳ Neue Bereitschaft und bereits bestätigte Fahrt getrennt prüfen.
+        await CareGuard();  // ↳ Wasser, Zeit und bindende Einzelmengen auf dem Pflegeweg kontrollieren.
+        CareHandover();  // ↳ Auch die zweite Kanne und die Übergabe einer einzelnen Gabe nach Laden kontrollieren.
         await HealthRights();  // ↳ Die Diagnosefreigabe unabhängig von der Logistik prüfen.
         Atmosphere();  // ↳ Ruft Atmosphere auf
         await Social();  // ↳ Setzt Run fort
@@ -360,6 +362,67 @@ internal static class WorldDecisionTests  // ↳ Definiert die Klasse WorldDecis
         Require(garden.Order("nurse",Valley.CentreOf(garden.By(bed.Id)!)).Ok&&garden.Player.Jobs.Count(j=>j.Tool=="nurse")==1,"Handpflege möglich");  // ↳ Nur der Spieler erteilt den regulären Befehl.
         Console.WriteLine("OK DIAGNOSERECHT · Sprechstunde und Kurzpflege gesperrt, gleicher Standortauftrag mit und ohne Befall, Widerruf, Laden und Handpflege");  // ↳ Grenzen der Probe festhalten.
     }  // ↳ Gemeinsame Abnahme der Pflegewege.
+    static void CareHandover(){  // ↳ Die bestätigte Bedarfsgrenze durch echte Auftragswechsel verfolgen.
+        var v=Valley.Create(263);v.F.Money=100;v.F.Seeds["radish"]=4;  // ↳ Ein großes Beet vollständig mit vier Portionen bestellen.
+        Require(v.PrepareBeds([new(0,0),new(4,0),new(4,4),new(0,4)],PlotStyle.Polygon).Ok,"Großes Pflegebeet");Drain(v);  // ↳ Sechzehn Quadratmeter erfordern mehrere Kannen.
+        var plot=v.S.Sites.Single(x=>x.Kind=="bed");Require(v.Order("sow",plot.At,"radish").Ok,"Großes Radieschenbeet");Drain(v);  // ↳ Echte Aussaat mit eigener Bodenfeuchte.
+        Require(v.Engage("tomke",Contract.Aushilfe).Ok&&v.SetDuties("tomke",0,false).Ok&&v.BookShift("tomke",v.F.Day,300,240).Ok,"Schicht für Pflegeweg");  // ↳ Keine konkurrierende Selbstwahl.
+        for(int i=0;i<12000&&!v.Crew.Single().OnDuty;i++)v.Advance(.05);  // ↳ Die Aufgaben erst während der Schicht übergeben.
+        Require(v.Crew.Single().OnDuty&&v.ConfigureMind("botany",new(){Care=new(18)}).Ok,"Pflegeschicht und Wasserrahmen");  // ↳ Achtzehn Liter reichen für das trockene Beet.
+        void Start(Valley farm,int moisture){  // ↳ In beiden Fällen denselben Anbau und dieselbe Freigabe verwenden.
+            farm.F.Find(plot.Id)!.Soil.SetMoisture(moisture);var path=farm.Brain.Prepare(new("botany.route",0))!;  // ↳ Nur den tatsächlichen Bedarf verändern.
+            Require(path.Available&&farm.Brain.Commit(path,path.Selected).Ok,"Pflegeweg für das große Beet");  // ↳ Den einzelnen Auftrag regulär bestätigen.
+        }  // ↳ Ende der Vorbereitung.
+        var crew=Reload(v);Start(crew,30);Require(crew.HandOver("tomke").Ok,"Kleine Gabe an das Team übergeben");  // ↳ Sechs Liter passen in die Kanne.
+        crew=Reload(crew);Require(crew.Crew.Single().Body.Jobs.Any(j=>j.NeedCap==6),"Bedarfsgrenze beim Team gespeichert");  // ↳ Auch nach der Übergabe keine Erhöhung erlauben.
+        crew.F.Find(plot.Id)!.Soil.SetMoisture(0);for(int i=0;i<12000&&crew.Crew.Single().Body.Jobs.Count>0;i++)crew.Advance(.05);  // ↳ Ein deutlich gestiegener Bedarf erweitert den Auftrag nicht.
+        Require(crew.S.Water.Total==6&&crew.Crew.Single().Body.Jobs.Count==0,"Übergebene Gabe auf sechs Liter begrenzt");  // ↳ Die Lieferung anhand der Wasserbilanz prüfen.
+        Start(v,0);Require(!v.HandOver("tomke").Ok,"Mehrere Kannen bei der Hofleitung");  // ↳ Große Einzelmengen darf das Personal weiterhin nicht übernehmen.
+        for(int i=0;i<12000&&v.S.Water.Total==0;i++)v.Advance(.05);  // ↳ Direkt nach der ersten Kanne speichern.
+        v=Reload(v);Require(v.S.Water.Total==12&&v.Player.Jobs.Any(j=>j is {PourLeft:6,NeedCap:6}),"Nur die offene Kanne nach Laden");  // ↳ Keine erneute Bewilligung der gesamten achtzehn Liter.
+        v.F.Find(plot.Id)!.Soil.SetMoisture(40);Drain(v);Require(v.S.Water.Total==14&&v.Game.Wet(v.F.Find(plot.Id)!),"Restgabe bei kleinerem Bedarf");  // ↳ Nur die fehlenden zwei Liter nachgießen.
+        Console.WriteLine("OK BEDARFSGRENZE · Gartenkraft nach Laden 6 l, zwei Kannen mit 12 l und 2 l statt 18 l bei geringerem Bedarf");  // ↳ Den Nachweis der weiteren Ausführung getrennt ausgeben.
+    }  // ↳ Ende der Übergabeprüfung.
+    static async Task CareGuard(){  // ↳ Die Freigabe gilt ausschließlich für Pflegewege aus der Tagesplanung.
+        var v=Garden();var echo=new ReasoningTests.Echo();var service=new MindService(echo);  // ↳ Drei unterschiedlich trockene Radieschenbeete ohne echten Dienst.
+        BloomTicket Path()=>v.Brain.Prepare(new("botany.route",0))!;  // ↳ Jede Probe mit einer frischen Auswahl beginnen.
+        void Set(CareRouteLimits? bounds)=>Require(v.ConfigureMind("botany",new(Assistance.Decision){Care=bounds}).Ok,"Pflegegrenzen speichern");  // ↳ Echte Berechtigungen und Entwertung verwenden.
+        var full=v.PlanMorning(v.MorningSettings);var exact=new CareRouteLimits(full.Water,(int)Math.Ceiling(full.Minutes));  // ↳ Kleinste ganze Minutenzahl für die vollständige Vorschau.
+        var before=ValleyStore.Encode(v);  // ↳ Fehlende Freigaben dürfen ältere Höfe nicht umstellen.
+        foreach(var bad in new CareRouteLimits[]{new(-1),new(.001m),new(84.01m),new(null,-1),new(null,1441)})  // ↳ Ungültige Präzision, Mengen und Zeiten abweisen.
+            Require(!v.ConfigureMind("botany",new(){Care=bad}).Ok,"Unzulässige Pflegegrenze");  // ↳ Keine stille Korrektur beim Speichern.
+        Require(!v.ConfigureMind("world",new(){Care=exact}).Ok&&before.SequenceEqual(ValleyStore.Encode(v)),"Kein fremder Bereich und keine Mutation");  // ↳ Verkauf und eigene Tagespflege bleiben getrennt.
+        Set(exact);var whole=Path();Require(whole.Available&&whole.State.Options.Any(o=>o.Id=="all"),"Genau ausreichender Rahmen");  // ↳ Grenzwerte einschließlich der zulässigen gesamten Gießmenge.
+        var answer=await v.Brain.AskLocal(whole,Device,Free,service:service);Require(answer.FromModel&&answer.Choice=="all","Gesamtrunde im Vergleich");  // ↳ Spätere Antwort auf eine ehemals gültige Anfrage.
+        Set(new(0));var none=Path();  // ↳ Nur wasserfreie Wege erlauben.
+        Require(!none.Available&&none.State.Block.Contains("Pflegegrenzen")&&!(await v.Brain.AskLocal(none,Device,Free,service:service)).FromModel&&echo.Runs==1,"Kein Versand bei Wassersperre");  // ↳ Der Dienst erfährt keine gesperrte Auswahl.
+        var hand=Reload(v);Require(hand.StartMorning(hand.PlanMorning(hand.MorningSettings)).Ok,"Manuelle Morgenrunde bleibt frei");  // ↳ Die ausdrücklich gestartete Handarbeit ist unabhängig.
+        Set(exact);Require(!v.Brain.ApplyAnswer(whole,answer).Ok&&!v.Brain.Commit(whole,whole.Selected).Ok&&!v.Busy,"Alte Antwort nach Wiederfreigabe");  // ↳ Auch mit gleichen Werten bleibt der alte Vorschlag verbraucht.
+        foreach(var tighter in new[]{exact with{Minutes=exact.Minutes-1},exact with{Water=full.Water-.01m}}){  // ↳ Zeit und Liter getrennt um jeweils eine Stufe unterschreiten.
+            Set(tighter);var shortPath=Path();Require(shortPath.Available&&shortPath.State.Options.All(o=>o.Id!="all")&&!v.Brain.Choose(shortPath,"all").Ok,"Nur kürzere Wege im Rahmen");  // ↳ Kein Umgehen der Grenze durch eigene Auswahl.
+            var reply=await v.Brain.AskLocal(shortPath,Device,Free,service:service);  // ↳ Tatsächlich an den Prüfdienst übergebene Auswahl auslesen.
+            Require(reply.FromModel&&!echo.Last.Contains("\"all\"")&&!v.Busy,"Keine Gesamtrunde im Modellauftrag");  // ↳ Weder als Wahl noch als Vorgabe durchreichen.
+        }  // ↳ Ende der getrennten Prüfungen.
+        Set(exact);v=Reload(v);var first=Path();var second=Path();decimal stock=v.S.Water.Well+v.S.Water.Can;  // ↳ Nach dem Laden zwei zeitgleich vorbereitete Übernahmen prüfen.
+        Require(v.Policy("botany").Care==exact&&v.Brain.Choose(first,"all").Ok&&v.Brain.Commit(first,"all").Ok&&!v.Brain.Commit(second,second.Selected).Ok,"Nur ein freigegebener Pflegeweg");  // ↳ Die erste Bestätigung bindet die Mengen.
+        Set(new(0));v=Reload(v);  // ↳ Ein Widerruf darf eine bereits bestätigte Pflege nicht doppeln oder kürzen.
+        var water=v.Player.Jobs.Where(j=>j.Tool=="water").ToArray();Require(water.Length==3&&water.Sum(j=>j.NeedCap)==full.Water&&water.All(j=>j.DoseLitres==0),"Einzelmengen im Auftrag");  // ↳ Die genehmigte Obergrenze ersetzt nicht den aktuellen Bedarf.
+        var damp=Reload(v);int n=0;foreach(var bed in damp.F.Tiles)bed.Soil.SetMoisture(n++==0?80:40);  // ↳ Ein Beet braucht keine Gabe mehr und zwei deutlich weniger als beantragt.
+        var actual=damp.F.Tiles.Sum(t=>Irrigation.Missing(t));Require(actual>0&&actual<full.Water&&damp.Player.Jobs.Sum(damp.WaterRequired)==actual,"Gesunkener Wasserbedarf in der Vorschau");  // ↳ Der aktuelle Bedarf beschränkt auch den Arbeitsplan.
+        Drain(damp);Require(stock-damp.S.Water.Well-damp.S.Water.Can==actual&&damp.F.Tiles.All(damp.Game.Wet),"Nur die nötige Restmenge nach dem Laden");  // ↳ Ein inzwischen feuchtes Beet nicht nochmals gießen.
+        var manual=Reload(v);var run=GardenRun.Begin(manual)!;Require(run.SetLitres(1)&&run.Apply(manual).Ok,"Eigene Literwahl");  // ↳ Die bewusste Umplanung ist ein neuer Handauftrag.
+        Require(Reload(manual).Player.Jobs.Any(j=>j is {Tool:"water",DoseLitres:1,NeedCap:null}),"Feste Handmenge ohne Bedarfsgrenze");  // ↳ Keine alte Begrenzung auf eine ausdrückliche Handgabe übertragen.
+        var badJob=Reload(v);int index=badJob.Player.Jobs.FindIndex(j=>j.Tool=="water");  // ↳ Gezielt den gespeicherten ersten Gießauftrag verändern.
+        badJob.Player.Jobs[index]=badJob.Player.Jobs[index] with{DoseLitres=2};Reject(badJob,"Bedarfsgrenze an selbst gewählter fester Gabe");  // ↳ Mischformen aus Auftrag und Dosis abweisen.
+        foreach(var bed in v.F.Tiles)bed.Soil.SetMoisture(0);  // ↳ Der Bedarf steigt zwischen Bestätigung und Eintreffen.
+        var review=GardenRun.Begin(v)!;Require(review.Supplied==0&&review.Stops.Sum(s=>s.Applied)==full.Water,"Unvollständige Bedarfsdeckung im Arbeitsplan");  // ↳ Kein trockenes Beet als versorgt zählen, wenn die Grenze nur einen Teil deckt.
+        Drain(v);Require(stock-v.S.Water.Can-v.S.Water.Well==full.Water&&!Path().Available,"Auch bei höherem Bedarf nur die bestätigte Menge");  // ↳ Kein heimliches Nachgießen bei der Ausführung.
+        var weed=Garden();weed.F.Tiles.First().Weed=true;  // ↳ Jäten trotz ausgeschalteter Wassernutzung erlauben.
+        Require(weed.SaveMorningSettings(new(CareWater.Aus)).Ok&&weed.ConfigureMind("botany",new(){Care=new(0)}).Ok,"Nur Jäten vorbereiten");  // ↳ Die eigene Morgenregel bleibt Grundlage.
+        var dry=weed.Brain.Prepare(new("botany.route",0))!;Require(dry.Available&&weed.Brain.Commit(dry,dry.Selected).Ok&&weed.Player.Jobs.Single().Tool=="weed","Jäten ohne Gießwasser");  // ↳ Null ist ein zulässiger Wasserrahmen.
+        var broken=Reload(v);broken.S.Intelligence!.Policies["botany"]=new(){Care=new(-1)};Reject(broken,"Ungültige gespeicherte Wassermenge");  // ↳ Auch beim Laden und Speichern gilt dieselbe Regel.
+        Console.WriteLine($"OK KI-PFLEGEGRENZE · {full.Water:0.00} l, Zeit, Teilwege, Sperre vor Versand, Widerruf, Handrunde, Laden und veränderter Bedarf");  // ↳ Die unabhängige Freigabe der Pflegewege belegen.
+    }  // ↳ Ende der Pflegefreigabe.
     static async Task TourGuard(){  // ↳ Alle Tourgrenzen vor Versand, Auswahl und tatsächlicher Beauftragung prüfen.
         var v=Yard();var echo=new ReasoningTests.Echo();var service=new MindService(echo);  // ↳ Verschiedene Waren verhindern eine anonyme Gesamtabnahme.
         void Limits(TourLimits? limits)=>Require(v.ConfigureMind("logistics",new(Assistance.Decision){Tour=limits}).Ok,"Tourgrenze speichern");  // ↳ Dieselbe Freigabe wie im Fenster.

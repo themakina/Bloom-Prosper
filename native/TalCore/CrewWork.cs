@@ -539,7 +539,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(watering.Count<offered.Count(j=>CanJob(j.Tool)))watering.Clear();  // ↳ Leert watering, falls watering.Count<offered.Count(j=>CanJob(j…
         int kept=w.Body.Jobs.Count;  // ↳ Bereits vergebene Arbeit bleibt vor der versuchsweise geplanten Gießfolge stehen.
         foreach(var job in watering){  // ↳ Jede weitere Zusage hängt auch vom Weg der vorherigen ab.
-            if(job.Tool=="water"&&(job.PourLeft>0||job.DoseLitres>S.Water.LitresPerCan||WaterRequired(job)>S.Water.LitresPerCan)){  // ↳ Nur die Hofperson setzt große Gaben über mehrere Kannen fort.
+            if(job.Tool=="water"&&(job.PourLeft>0||job.DoseLitres>S.Water.LitresPerCan||job.NeedCap>S.Water.LitresPerCan||WaterRequired(job)>S.Water.LitresPerCan)){  // ↳ Auch bei vorübergehend geringerem Bedarf keine Mehrkannenfreigabe übertragen.
                 Refuse("Begonnene Gießarbeiten und Mengen über einer Kanne bleiben bei dir.");break;  // ↳ Keine einzelne Kanne aus einer zusammengehörigen Gießfolge herauslösen.
             }  // ↳ Vollständige Gaben bis zur Kannengröße wie bisher einzeln prüfen.
             var q=QuoteStaff(w,job);  // ↳ Noch keinen Arbeitsbeginn oder Wechsel der Kanne buchen.
@@ -929,7 +929,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                        j!=new TaskOrder("harvest",site.Door,site.Id,j.K){CutBack=true}:  // ↳ Kein anderer Zusatz ist beim Rückschnitt erlaubt.
                     j.Tool=="sow"?!Content.Crop(j.K)||!Planting.Valid(j.Density)||j.Line<0||  // ↳ Ergänzt die Bedingung !StaffTools.Contains(j.Tool)||By(j.Id) is…
                        j!=new TaskOrder("sow",site.Door,site.Id,j.K){Density=j.Density,Line=j.Line,SeedUnits=j.SeedUnits}:  // ↳ Verknüpft die Teilausdrücke mit !=
-                       j with{WaterTarget=null,DoseLitres=null,WaterCap=null}!=new TaskOrder(j.Tool,site.Door,site.Id))||  // ↳ Übernommene Gießarbeit kann die bestätigte Grenze mitbringen.
+                       j with{WaterTarget=null,DoseLitres=null,WaterCap=null,NeedCap=null}!=new TaskOrder(j.Tool,site.Door,site.Id))||  // ↳ Eine übergebene Pflege kann ihre bestätigte Bedarfsgrenze behalten.
+                   j.NeedCap!=null&&(!j.ValidNeedCap(F.Find(j.Id))||j.NeedCap>S.Water.LitresPerCan)||  // ↳ Höchstens eine Kanne je übernommener Einzelgabe.
                    j.WaterCap is int cap&&(j.Tool!="water"||!RuleBook.ValidCap(cap))||  // ↳ Kein anderes Werkzeug erhält ein Feld für Wasserverbrauch.
                    j.Tool!="water"&&(j.WaterTarget!=null||j.DoseLitres!=null)||j.WaterTarget is <0 or >=100||  // ↳ Verknüpft die Teilausdrücke mit &&
                    j.DoseLitres!=null&&(j.WaterTarget!=null||j.DoseLitres>S.Water.LitresPerCan||  // ↳ Pro Personalauftrag höchstens eine Kanne zulassen.
