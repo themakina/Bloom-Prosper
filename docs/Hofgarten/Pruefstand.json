@@ -1745,14 +1745,6 @@
     },
     {
       "platform": "Linux",
-      "code": "b8b4c94dc62448a7845d4f719adb55e033f5e02c9b318ffbfbbb4629d681983c",
-      "results": "2870f54ead4d8d14e80398dfc4358d7cd006602f35ea1ec9dfabcbc6017c1c51",
-      "supplement": [
-        "Werkzeugstufen-Linux.txt"
-      ]
-    },
-    {
-      "platform": "Linux",
       "code": "59daa893c99dec68de189a50058be7f1b358d17e4b7f2c1bc8d494f8d4093cf5",
       "results": "91f58fc89305eb13abe69b98dd11aff01aa4c9c7228df8a998eb686c2ee8d5c1",
       "supplement": [
@@ -1774,12 +1766,28 @@
       "supplement": [
         "Capsicum-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "d4deecc848ea222c0877ef3571fbe8677bc5b38ee9e76ba1ffea15ac372ba003",
+      "results": "150fc070d86c5ff0ebea308ca47f7fdb7acc7c9b7d8d45f05298cb84ad0617bd",
+      "supplement": [
+        "Obstwinter-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "d4deecc848ea222c0877ef3571fbe8677bc5b38ee9e76ba1ffea15ac372ba003",
-  "results": "150fc070d86c5ff0ebea308ca47f7fdb7acc7c9b7d8d45f05298cb84ad0617bd",
+  "code": "ba14768a5bfdf99a586b6c21fac5e7825d5e399bdf8227a85104b3c0628afabf",
+  "results": "a294f88a17a3d885e6fae6f32b12e877bb0925d4a5145718becc22de0f0317bc",
   "supplement": [
-    "Obstwinter-Linux.txt"
-  ]
+    "Werkzeugstufen-Katalog-Linux.txt",
+    "Werkzeugstufen-Linux.txt"
+  ],
+  "parallel": {
+    "Werkzeugstufen-Linux.txt": {
+      "platform": "Linux",
+      "code": "b8b4c94dc62448a7845d4f719adb55e033f5e02c9b318ffbfbbb4629d681983c",
+      "results": "2870f54ead4d8d14e80398dfc4358d7cd006602f35ea1ec9dfabcbc6017c1c51"
+    }
+  }
 }

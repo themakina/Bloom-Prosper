@@ -1,17 +1,17 @@
 # Registerprüfung · 1.5.0.0 · 2026-12-20
 
-[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...d4deecc848ea222c0877ef3571fbe8677bc5b38ee9e76ba1ffea15ac372ba003) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/150fc070d86c5ff0ebea308ca47f7fdb7acc7c9b7d8d45f05298cb84ad0617bd) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.5.0.0.tsv)
+[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...ba14768a5bfdf99a586b6c21fac5e7825d5e399bdf8227a85104b3c0628afabf) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/a294f88a17a3d885e6fae6f32b12e877bb0925d4a5145718becc22de0f0317bc) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.5.0.0.tsv)
 
-Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 545 C#-Dateien einschließlich Altbestand, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
+Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 547 C#-Dateien einschließlich Altbestand, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
 
 | Merkmal | 0.2.0.30 | 1.5.0.0 |
 |---|---:|---:|
-| Roslyn-Einträge | 4231 | 10488 |
-| Eigene Unterfunktions-IDs | 168 | 722 |
+| Roslyn-Einträge | 4231 | 10502 |
+| Eigene Unterfunktions-IDs | 168 | 723 |
 | Themen mit eigener Untergliederung | 59 | 92 |
 | Mehrdimensionale Prüfwerte je Unterfunktion | 13 | 13 |
 
-**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 23, Vorschau-Archiv 21, Zusammengeführt 16, geändert 850, neu 6395, nicht zugeordnet 10, verschoben und geändert 11, Überarbeitet 102. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
+**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 23, Vorschau-Archiv 21, Zusammengeführt 16, geändert 852, neu 6409, nicht zugeordnet 10, verschoben und geändert 11, Überarbeitet 102. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
 
 **Wortlautvergleich** · 187 normalisierte Gruppen. 89 mit gemeinsamer Zuständigkeit, 94 mit mehreren fachlichen Bezügen, 4 mit Nachfolgeregel. Davon 47 mit unterschiedlichen Altstatus. [Abgrenzung](docs/Hofgarten/Textgruppen.psv) und [Konfliktentscheidungen](docs/Hofgarten/Konflikte.psv) bewahren die Originale. Semantische Ähnlichkeit über verschiedene Formulierungen hinweg bleibt eine Fachprüfung.
 
@@ -20,7 +20,7 @@ Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spie
 | Typ | Methoden vorher / jetzt | Dateien | Höchster Verzweigungswert vorher / jetzt | Aktuelle Prüfstelle |
 |---|---:|---:|---:|---|
 | Hud | 396 / 1034 | 107 | 123 / 226 | [Tal.Hud.Info()](native/Tal/Planner.cs) |
-| Valley | 551 / 1760 | 132 | 95 / 229 | [Tal.Valley.ValidStaff()](native/TalCore/CrewWork.cs) |
+| Valley | 551 / 1762 | 133 | 95 / 229 | [Tal.Valley.ValidStaff()](native/TalCore/CrewWork.cs) |
 | Main | 113 / 201 | 21 | 45 / 109 | [Tal.Main.HandlePointer(InputEventMouseButton)](native/Tal/Main.cs) |
 
 Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Messwerkzeug. Roslyn zählt Verzweigungen und logische Operatoren nach [Structure.cs](native/Tools/Methoden/Structure.cs). Die Zuordnung der aktuellen Dateien gilt für beide Stände. Das Verfahren misst keine Entwicklungszeit.
@@ -40,6 +40,7 @@ Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Mess
 
 ## Befunde und Grenzen
 
+- [Werkzeugstufen je Handgriff](https://github.com/themakina/Bloom-Prosper/blob/a294f88a17a3d885e6fae6f32b12e877bb0925d4a5145718becc22de0f0317bc/docs/Weitental2/Tests31/Werkzeugstufen-Katalog-Linux.txt) · [Spielcode ba14768a5bfd](https://github.com/themakina/Bloom-Prosper/commit/ba14768a5bfdf99a586b6c21fac5e7825d5e399bdf8227a85104b3c0628afabf). Vierunddreißig Werkzeuge in bis zu vier Stufen in beiden Kaufreihenfolgen, schnellstes Werkzeug ohne Doppelbonus, Laden vor und nach der Abholung, Doppelkauf gesperrt, Aushilfe mit Radhacke und Nahtstelle zum Werkzeugverschleiß. Windows und persönliche Probe bleiben offen.
 - [Winterruhe der Obstbäume und Fallobst](https://github.com/themakina/Bloom-Prosper/blob/150fc070d86c5ff0ebea308ca47f7fdb7acc7c9b7d8d45f05298cb84ad0617bd/docs/Weitental2/Tests31/Obstwinter-Linux.txt) · [Spielcode d4deecc848ea](https://github.com/themakina/Bloom-Prosper/commit/d4deecc848ea222c0877ef3571fbe8677bc5b38ee9e76ba1ffea15ac372ba003). Kältestunden und Wärme jede Nacht unabhängig nachgerechnet, zwei Winter am selben Kalendertag mit unterschiedlichem Austrieb des Apfels, Blütenfrost nur nach dem Austrieb, Kronenkarte gleich dem Kern. Fallobst fällt nach einer Woche, fault ohne Zufall, wird am Baum aufgelesen und am Haus gesichtet, drei von fünf Äpfeln in Güte B. Weltmenü, Standortfenster und liegendes Obst im Client, Laden bytegleich, Gegenproben. Bild auf einer Grafikkarte, Windows und zwei persönlich gespielte Winter bleiben offen.
 - [Paprika und Chili als Kulturformen einer Art](https://github.com/themakina/Bloom-Prosper/blob/bb5056cf40e1ac8a22e4475aba9b8411e7b9a1fe2cda587181e148cfc7e2f2cd/docs/Weitental2/Tests31/Capsicum-Linux.txt) · [Spielcode 610a73544964](https://github.com/themakina/Bloom-Prosper/commit/610a7354496464e62fa4bfe80cc18e6a50c60d73f64b2e8cce83bf38634ac712). Eine Art mit drei Kulturformen und Chili als Gattung ohne Saat, Suche nach Peperoni und Cayenne, Frostgrenze der Tomate und Winterkälte außer unter Glas, kein Vorteil im Fruchtwechsel unter Nachtschattengewächsen, Paprikagewürz und Chiliflocken mit Abnehmer und Haltbarkeit, Beetrat, zwei ältere Spielstände und vier Regalplätze in vier Drehungen. Im Spiel Pflanzenbuch und Beetdeckung. Eigene Blattform, Sichtprüfung unter Windows und persönliche Abnahme bleiben offen.
 
