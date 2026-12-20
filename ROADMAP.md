@@ -234,7 +234,7 @@ Werkzeug, Kontextmenü und Inspektor (BP-134.03 und BP-134.04) verwenden dieselb
 
 ### Wie spielt sich der Hof aus der Ego-Ansicht?
 
-**BP-100.03.** Berat wünscht eine Ego-Perspektive, aus der sich alles machen lässt. Die erste Stufe setzt die Kamera in den Kopf der Hofperson: **Y** oder **Kamera → Ego-Ansicht**, Gehen mit W, A, S und D über den vorhandenen Gehbefehl, Handgriffe per Rechtsklick wie in der Hofansicht. Die weiteren Stufen bauen darauf auf, jede als eigener Prüflauf:
+**BP-100.03.** Gewünscht ist eine Ego-Perspektive, aus der sich alles im Hof machen lässt. Die erste Stufe setzt die Kamera in den Kopf der Hofperson: **Y** oder **Kamera → Ego-Ansicht**, Gehen mit W, A, S und D über den vorhandenen Gehbefehl, Handgriffe per Rechtsklick wie in der Hofansicht. Die weiteren Stufen bauen darauf auf, jede als eigener Prüflauf:
 
 - **Mausblick.** Zeiger auf Wunsch fangen, Fadenkreuz in der Bildmitte, Linksklick auf das Objekt unter dem Fadenkreuz öffnet dieselben Handgriffe. Drehrichtung und Tempo aus **Steuerung & Touchpad** übernehmen.
 - **Hände und Werkzeug im Bild.** Hacke, Kanne, Korb und Saattüte der laufenden Arbeit vor der Kamera zeigen, ohne die übrige Figur. Kopfbewegung beim Gehen abschaltbar unter **F4 → Weniger Bewegung**.
