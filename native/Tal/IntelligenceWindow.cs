@@ -149,6 +149,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         },blocked:valid?null:"Bitte die markierte Eingabe berichtigen.",primary:true,advice:"Für künftige Verhandlungszusagen in diesem Hof übernehmen.");  // ↳ Laufende Lieferungen bleiben unverändert.
     }  // ↳ Keine Änderungen an Gerät oder anderen Bereichen.
     void OpenMind(){  // ↳ Definiert die Aktion OpenMind
+        showFarmPrices=false;  // ↳ Bei jedem Einstieg die Standardansicht öffnen.
         tourDraft=null;  // ↳ Nicht gespeicherte Tourgrenzen nur in der aktuellen Ansicht halten.
         mindOpen=true;mindTab=0;forgetPrompt=false;mindQuery="";deviceStatus="";  // ↳ Setzt mindOpen auf true
         marketDraft=null;  // ↳ Ein früherer Hof kann keine Eingaben mitbringen.
@@ -170,7 +171,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             p.Mode==Assistance.Autonomous?"Heute gibt es keine besondere Nachfrage. Morgen entscheidet das Dorf neu.":  // ↳ Verknüpft die Teilausdrücke mit ==
             "Im Modus Täglich automatisch wählt das Dorf jeden Morgen eine gefragte Ware aus Saison, Wetter und Vortagespreisen.",  // ↳ Ergänzt die Deklaration von LiveNote
         "world"=>V.Neighbours.Count==0||p.Mode!=Assistance.Autonomous?"Im Modus Täglich automatisch wählen drei Nachbarbetriebe ihre Kulturen selbst und liefern an den Regionalmarkt.":  // ↳ Für "world" gilt je nach V.Neighbours.Count==0||p… entweder "Im Modus Täglich… oder string.Join(" · "…
-            string.Join("   ·   ",V.Neighbours.Select(f=>Valley.EstateName(f.Id)+" "+(f.Plan is {} plan?$"{Product(plan.Crop)} bis Tag {plan.Due}":"ruht"))),  // ↳ Ruft string.Join auf
+            string.Join("   ·   ",V.Neighbours.Select(f=>Valley.EstateName(f.Id)+" "+(f.Plan is {} plan?$"{Product(plan.Crop)} bis Tag {plan.Due}":f.Answer is {Left:>0}?"lagert":"ruht"))),  // ↳ Zurückgestellte Ware nicht als Brache bezeichnen.
         "relations"=>"Frühere Übergaben, Absagen und Abbrüche beeinflussen weitere Gebote. Nach Ärger kannst du unter Gespräche um eine Aussprache bitten.",  // ↳ Für "relations" gilt "Frühere Übergaben, Absagen und Abbrüche…
         _=>deskPreview is {} t?t.Available?t.State.Condition:t.State.Block+" "+t.State.Next:null};  // ↳ Für _ gilt je nach deskPreview is {} t entweder t.Available?t… oder null
     void IntelligenceWindow(){  // ↳ Definiert die Aktion IntelligenceWindow
@@ -189,6 +190,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         else ModuleWindow();  // ↳ Führt den Alternativzweig aus
     }  // ↳ Ende von IntelligenceWindow
     void OpenMindTab(int tab){  // ↳ Definiert die Aktion OpenMindTab
+        showFarmPrices=false;  // ↳ Beim Reiterwechsel mit dem Protokoll beginnen.
         tourDraft=null;  // ↳ Nicht gespeicherte Tourgrenzen nur in der aktuellen Ansicht halten.
         marketDraft=null;  // ↳ Beim Verlassen des Profils unbestätigte Eingaben verwerfen.
         if(mindTab==tab)return;  // ↳ Ein weiterer Klick auf den offenen Reiter erhält laufende Prüfungen und eigene Planentscheidungen.
@@ -261,6 +263,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             T("Modellbudget",662,457,212,17,Fade);  // ↳ Zeichnet den Text „Modellbudget“
             Choice("mind.tier",882,438,548,["Klein · 320","Ausgewogen · 512","Detailliert · 768"],(int)p.Tier,i=>Set(p with{Tier=(ModelTier)i}),"Obergrenze des Kontextbudgets, bei Last reduziert.");  // ↳ Ruft Choice auf
         }  // ↳ Ende von Alternativzweig
+        if(m.Id=="world")Toggle("world.price",662,497,756,"Eigene Preisgrenzen der Nachbarhöfe",p.PricePlans,  // ↳ Freiwillige Änderung nur für neu geplante Kulturen.
+            enable=>Set(p with{PricePlans=enable}),"Ab dem nächsten Anbau im Tagesbetrieb. Zu niedrige Gebote können die Lieferung um höchstens zwei aktive Tage verschieben.");  // ↳ Alte Pläne bleiben bestehen.
         if(m.Id=="logistics")Button(662,493,366,46,"Tourgrenzen",()=>tourDraft=p.Tour??new(),advice:"Empfänger, Menge, Mindesterlös und verfügbare Zeit für die Tagesplanung wählen.");  // ↳ Vor der Auswahl sind noch keine Waren gebunden.
         if(market)RangeField("mind.strength","Intensität",662,497,768,p.Strength,1,3,i=>Set(p with{Strength=i}),hint:"Stärkere Reaktion auf Vorgeschichte und Verhandlungsrunden.");  // ↳ Ruft RangeField auf, falls market
         Box(659,560,776,159,new("e4eee7"),15);  // ↳ Ruft Box auf
@@ -272,6 +276,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             Assistance.Recommendation=>"Du kannst einen geprüften Gegenpreis ausprobieren. Hier gibt es keine Zusage oder Absage.",  // ↳ Eine Empfehlung löst keinen Auftrag aus.
             Assistance.Autonomous=>"Eine einmalige Preisfreigabe muss auch deine gespeicherten Hofgrenzen einhalten.",  // ↳ Kein Umgehen der Regeln über den zweiten Knopf.
             _=>"Das Modell darf ein geprüftes Gebot wählen. Du bestätigst die Lieferung."}:  // ↳ Für _ gilt "Das Modell darf ein geprüftes Gebot…
+            m.Id=="world"&&p.PricePlans?"Bei täglicher Freigabe gelten ab dem nächsten Anbau eigene Mindestpreise. Unter Talgeschehen siehst du die Preisversuche.":  // ↳ Sichtbarer Zugang zum Ergebnis.
             daily?(p.Mode==Assistance.Autonomous?"Der Kern entscheidet am Morgen. Ein freigegebenes lokales Modell darf einmal am Tag ändern.":  // ↳ Ergänzt den Wert für tip
                 "Klassisch zeigt nur, was zur Wahl stünde. Nichts davon wirkt auf das Spiel."):  // ↳ Ergänzt den Wert für tip
             m.Id=="relations"?!p.CanOrder?"Für die Aussprache brauchst du einen Auftrag im Modus Klassisch oder Entscheidung.":p.Mode>=Assistance.Decision?"Ein freigegebenes lokales Modell darf für den Haushalt antworten.":"Der Haushalt antwortet nach festen Regeln.":  // ↳ Zugriffsgrenze vor Modelloption erklären.
