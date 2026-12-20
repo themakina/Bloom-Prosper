@@ -504,6 +504,7 @@ native/TalCore/Succession.cs	Kern	BP-032	22	–
 native/TalCore/SupplyChain.cs	Kern	BP-065 BP-062	44	–
 native/TalCore/Terrain.cs	Kern	BP-013	27	–
 native/TalCore/TillQueue.cs	Kern	BP-065 BP-062 BP-066 BP-115	30	–
+native/TalCore/ToolTiers.cs	Kern	BP-023 BP-024 BP-025 BP-065 BP-071	2	–
 native/TalCore/Trials.cs	Kern	BP-039 BP-038 BP-024 BP-115	28	–
 native/TalCore/Upkeep.cs	Kern	BP-071 BP-068	11	–
 native/TalCore/Valley.cs	Kern	BP-003 BP-010 BP-014 BP-025 BP-030 BP-115 BP-021 BP-043 BP-006 BP-103 BP-018 BP-134 BP-016 BP-046	117	–
@@ -607,6 +608,7 @@ native/TalTests/StoreTests.cs	Kerntest	BP-110 BP-115	12	–
 native/TalTests/TakeoverTests.cs	Kerntest	BP-072 BP-090	12	–
 native/TalTests/TerrainTests.cs	Kerntest	BP-013	5	–
 native/TalTests/Test-Weitental.ps1	Paketprüfung	BP-118	0	–
+native/TalTests/ToolTierTests.cs	Kerntest	BP-023 BP-065 BP-025	12	–
 native/TalTests/TradeLinkTests.cs	Kerntest	BP-065 BP-066 BP-064 BP-094	4	–
 native/TalTests/TrialTests.cs	Kerntest	BP-039 BP-038	10	–
 native/TalTests/UpkeepTests.cs	Kerntest	BP-071 BP-068	5	–

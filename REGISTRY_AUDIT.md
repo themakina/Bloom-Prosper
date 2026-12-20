@@ -1,17 +1,17 @@
 # Registerprüfung · 1.4.0.0 · 2026-12-19
 
-[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...411fc917ecde8cc1c7005296cdee37dfeaedc1fff051db92a6514f2d37792592) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/993f3d3eaa9156e3ee187e36d091ccacda261121a8e8bb72e413a2c723fbd79c) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.4.0.0.tsv)
+[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...b8b4c94dc62448a7845d4f719adb55e033f5e02c9b318ffbfbbb4629d681983c) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/2870f54ead4d8d14e80398dfc4358d7cd006602f35ea1ec9dfabcbc6017c1c51) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.4.0.0.tsv)
 
-Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 536 C#-Dateien einschließlich Altbestand, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
+Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 538 C#-Dateien einschließlich Altbestand, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
 
 | Merkmal | 0.2.0.30 | 1.4.0.0 |
 |---|---:|---:|
-| Roslyn-Einträge | 4231 | 10345 |
-| Eigene Unterfunktions-IDs | 168 | 722 |
+| Roslyn-Einträge | 4231 | 10359 |
+| Eigene Unterfunktions-IDs | 168 | 723 |
 | Themen mit eigener Untergliederung | 59 | 92 |
 | Mehrdimensionale Prüfwerte je Unterfunktion | 13 | 13 |
 
-**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 22, Vorschau-Archiv 21, Zusammengeführt 16, geändert 849, neu 6247, nicht zugeordnet 5, verschoben und geändert 11, Überarbeitet 100. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
+**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 22, Vorschau-Archiv 21, Zusammengeführt 16, geändert 851, neu 6261, nicht zugeordnet 5, verschoben und geändert 11, Überarbeitet 100. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
 
 **Wortlautvergleich** · 187 normalisierte Gruppen. 89 mit gemeinsamer Zuständigkeit, 94 mit mehreren fachlichen Bezügen, 4 mit Nachfolgeregel. Davon 47 mit unterschiedlichen Altstatus. [Abgrenzung](docs/Hofgarten/Textgruppen.psv) und [Konfliktentscheidungen](docs/Hofgarten/Konflikte.psv) bewahren die Originale. Semantische Ähnlichkeit über verschiedene Formulierungen hinweg bleibt eine Fachprüfung.
 
@@ -20,7 +20,7 @@ Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spie
 | Typ | Methoden vorher / jetzt | Dateien | Höchster Verzweigungswert vorher / jetzt | Aktuelle Prüfstelle |
 |---|---:|---:|---:|---|
 | Hud | 396 / 1033 | 107 | 123 / 226 | [Tal.Hud.Info()](native/Tal/Planner.cs) |
-| Valley | 551 / 1713 | 130 | 95 / 229 | [Tal.Valley.ValidStaff()](native/TalCore/CrewWork.cs) |
+| Valley | 551 / 1715 | 131 | 95 / 229 | [Tal.Valley.ValidStaff()](native/TalCore/CrewWork.cs) |
 | Main | 113 / 201 | 21 | 45 / 109 | [Tal.Main.HandlePointer(InputEventMouseButton)](native/Tal/Main.cs) |
 
 Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Messwerkzeug. Roslyn zählt Verzweigungen und logische Operatoren nach [Structure.cs](native/Tools/Methoden/Structure.cs). Die Zuordnung der aktuellen Dateien gilt für beide Stände. Das Verfahren misst keine Entwicklungszeit.
@@ -40,6 +40,7 @@ Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Mess
 
 ## Befunde und Grenzen
 
+- [Werkzeugstufen je Handgriff](https://github.com/themakina/Bloom-Prosper/blob/2870f54ead4d8d14e80398dfc4358d7cd006602f35ea1ec9dfabcbc6017c1c51/docs/Weitental2/Tests31/Werkzeugstufen-Linux.txt) · [Spielcode b8b4c94dc624](https://github.com/themakina/Bloom-Prosper/commit/b8b4c94dc62448a7845d4f719adb55e033f5e02c9b318ffbfbbb4629d681983c). Dreißig Werkzeuge in zwei Stufen in beiden Kaufreihenfolgen, schnellstes Werkzeug ohne Doppelbonus, Laden vor und nach der Abholung, Doppelkauf gesperrt, Aushilfe mit Radhacke und Nahtstelle zum Werkzeugverschleiß. Windows und persönliche Probe bleiben offen.
 - [Teichpflege mit Messung, Futtergabe, Belüfter, Eisfreihalter und Laub](https://github.com/themakina/Bloom-Prosper/blob/993f3d3eaa9156e3ee187e36d091ccacda261121a8e8bb72e413a2c723fbd79c/docs/Weitental2/Tests31/Teichpflege-Linux.txt) · [Spielcode 411fc917ecde](https://github.com/themakina/Bloom-Prosper/commit/411fc917ecde8cc1c7005296cdee37dfeaedc1fff051db92a6514f2d37792592). Messung und empfohlene Gabe bei 10 und 22 °C, zwei warme Nächte mit und ohne Belüfter, erste Eisnacht mit offener Stelle, Laub am Steg und im Schlamm, Teichfenster bei 120 % Schrift, Preisschutz am eigenen Teich und Laden geprüft. Keine Aussage zu echter Teichbiologie, zum Windows-Start oder zur persönlichen Abnahme.
 - [Abfüllen in der Einkochküche](https://github.com/themakina/Bloom-Prosper/blob/9a2a2e71ef543c44f3df81d5b4307554fdb64e723f761b47af134f1a4146cccd/docs/Weitental2/Tests31/Abfuellen-Linux.txt) · [Spielcode 5adb4125e62b](https://github.com/themakina/Bloom-Prosper/commit/5adb4125e62bb38ad6efd9d691eb79c0882ed208e2aef07cbfbcef7f4b3b0466). Zubehörkauf mit einer Buchung je Teil, Glasheber am vollen Herd mit zwei Abkühlplätzen, 13 Ansätze Apfelmus ergeben mit Trichter 14 Gläser, von drei gebürsteten Flaschen zwei sauber, Preisschutz und ungültige Spielstände. Im Spiel Kauf, Abholung, Restglas und Bürstgang über **Abfüllen**. Windows und persönliche Küchenwoche bleiben offen.
 - [Ausstattung im Hühnerstall](https://github.com/themakina/Bloom-Prosper/blob/627a08f8877943371aa5e48804946fb8fc7e246ae5853813451208e2d15c728e/docs/Weitental2/Tests31/Stallpflege-Linux.txt) · [Spielcode 7eeced2ee90b](https://github.com/themakina/Bloom-Prosper/commit/7eeced2ee90b6246c1a3f7ee54aa18b97727360eae22d40d9bafeb33d5bba68b). Futterautomat mit 800 g nach Füllen, Entnahme und Laden, Tank mit gesperrter Rinne und genauem Nachlauf, Austausch eines nassen Felds für ein Viertel der Neubelegung, Brutnest mit genau zwei Eiern ins Lager und erhaltener Brutzeit, abgewiesene Manipulationen. Im Spiel die Seite Ausstattung mit Klicks, Speichern und Laden. Personal an der Ausstattung, Windows und persönliche Spielwoche bleiben offen.

@@ -1734,12 +1734,20 @@
       "supplement": [
         "Abfuellen-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "411fc917ecde8cc1c7005296cdee37dfeaedc1fff051db92a6514f2d37792592",
+      "results": "993f3d3eaa9156e3ee187e36d091ccacda261121a8e8bb72e413a2c723fbd79c",
+      "supplement": [
+        "Teichpflege-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "411fc917ecde8cc1c7005296cdee37dfeaedc1fff051db92a6514f2d37792592",
-  "results": "993f3d3eaa9156e3ee187e36d091ccacda261121a8e8bb72e413a2c723fbd79c",
+  "code": "b8b4c94dc62448a7845d4f719adb55e033f5e02c9b318ffbfbbb4629d681983c",
+  "results": "2870f54ead4d8d14e80398dfc4358d7cd006602f35ea1ec9dfabcbc6017c1c51",
   "supplement": [
-    "Teichpflege-Linux.txt"
+    "Werkzeugstufen-Linux.txt"
   ]
 }
