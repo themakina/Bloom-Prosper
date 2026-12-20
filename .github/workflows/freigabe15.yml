@@ -1,0 +1,152 @@
+# Einmaliger Freigabeauftrag für 1.5.0.0. Läuft nur auf dem Arbeitszweig der Freigabe und kommt nicht nach main.
+# Baut das Windows-Paket aus dem geprüften Spielcode STAND wie der Windows-Auftrag in pruefung.yml, prüft das Archiv,
+# startet das entpackte Spiel und legt ZIP und SHA256SUMS.txt als unveröffentlichten Entwurf an. Tag und
+# Veröffentlichung folgen erst, wenn derselbe Spielcode über einen Pull Request in main liegt.
+# Die Projektleitung hat die Verwaltung von GitHub und Releases über Actions freigegeben.
+name: Freigabe 1.5.0.0 · Windows-Paket als Entwurf
+on:
+  push:
+    branches: [claude/project-thread-bm4hn6]
+    paths: ['.github/workflows/freigabe15.yml']
+permissions:
+  contents: write
+concurrency: freigabe-15
+env:
+  TAG: release-1.5.0.0
+  STAND: '090a51fe94ba5d72a069ecfd98c3b16b6b1f42c81595a4bd71016f0354f3b545'
+  ARCHIV: Bloom-Prosper-1.5.0.0-Windows-x64.zip
+  TITEL: '1.5.0.0 · Beete frei formen, Wetter vorhersehen und den Hof übergeben'
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  DOTNET_NOLOGO: '1'
+  PYTHONIOENCODING: utf-8
+jobs:
+  paket:
+    if: github.repository == 'themakina/Bloom-Prosper'
+    runs-on: windows-latest
+    timeout-minutes: 120
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - run: git config --global core.autocrlf false
+      # Das Repository nutzt SHA-256-Objekte, actions/checkout kann das nicht.
+      - name: Geprüften Spielcode holen
+        run: |
+          git --version
+          git clone "https://github.com/$env:GITHUB_REPOSITORY.git" src
+          git -C src checkout --detach $env:STAND
+          if ($LASTEXITCODE -ne 0 -or (git -C src rev-parse HEAD) -ne $env:STAND) { throw 'Spielcode nicht gefunden' }
+          if (-not (Select-String -LiteralPath src/native/Tal/project.godot -SimpleMatch 'config/version="1.5.0.0"' -Quiet)) { throw 'Version im Projekt ist nicht 1.5.0.0' }
+          git -C src log -1 --format='%H %s'
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 11.0.x
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.15.3'
+      - name: Godot .NET und Exportvorlagen passend zum Projekt
+        working-directory: src
+        run: |
+          python -B native/Tools/godot_holen.py "$env:RUNNER_TEMP/godot" --vorlagen | Tee-Object -FilePath "$env:RUNNER_TEMP/godot.txt"
+          if ($LASTEXITCODE -ne 0) { throw 'godot_holen.py' }
+          (Select-String -Path "$env:RUNNER_TEMP/godot.txt" -Pattern '^GODOT=').Line >> $env:GITHUB_ENV
+      - name: Bauen und exportieren
+        working-directory: src
+        run: |
+          pwsh -NoProfile -File native/TalTests/Build-Weitental.ps1 -Godot $env:GODOT -Output "$env:RUNNER_TEMP/Pruefung" -Gezielt *>&1 | Tee-Object -FilePath "$env:RUNNER_TEMP/Build.txt"
+          if ($LASTEXITCODE -ne 0) { throw "Build-Weitental.ps1 endete mit $LASTEXITCODE" }
+          $zip=(Select-String -Path "$env:RUNNER_TEMP/Build.txt" -Pattern '^ZIP=(.+)$' | Select-Object -Last 1).Matches[0].Groups[1].Value
+          "ZIP=$zip" >> $env:GITHUB_ENV
+          git status --porcelain
+      - name: Archiv prüfen
+        working-directory: src
+        run: |
+          python -B native/TalTests/check_package.py "$env:ZIP" --compare
+          if ($LASTEXITCODE -ne 0) { throw 'check_package.py' }
+      - name: Entpacktes Spiel starten
+        run: |
+          Expand-Archive -LiteralPath $env:ZIP -DestinationPath Spiel
+          $dir=(Get-ChildItem Spiel -Directory | Select-Object -First 1).FullName
+          pwsh -NoProfile -File (Join-Path $dir 'Spieltest.ps1') -TimeoutSeconds 900 -Referenz29 (Resolve-Path src/native/TalTests/Fixtures).Path
+          if ($LASTEXITCODE -ne 0) { throw "Spieltest.ps1 endete mit $LASTEXITCODE" }
+      - name: Protokolle des Spielstarts nach einem Fehler
+        if: failure()
+        run: |
+          Get-ChildItem -LiteralPath ([IO.Path]::GetTempPath()) -Directory -Filter 'Weitental-*' | ForEach-Object {
+            Get-ChildItem -LiteralPath $_.FullName -Recurse -File | Where-Object { $_.Extension -in '.log', '.txt' } | ForEach-Object {
+              "::group::$($_.FullName)"
+              Get-Content -LiteralPath $_.FullName -Tail 200
+              '::endgroup::'
+            }
+          }
+      - name: Geprüftes Paket mit Prüfsumme als unveröffentlichten Entwurf ablegen
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          zip=$(cygpath -u "$ZIP")
+          name=$(basename "$zip")
+          test "$name" = "$ARCHIV"
+          digest=$(sha256sum "$zip" | cut -d ' ' -f1)
+          printf '%s  %s\n' "$digest" "$name" > SHA256SUMS.txt
+          cat > Hinweise.md <<'END_NOTES'
+          ## Beete frei formen und Pflanzen einzeln setzen
+
+          Male Beete mit dem Pinsel, schneide mit dem Radierer Buchten aus oder ziehe eine Kontur in einem Zug. Mit der **Punktsaat** setzt du einzelne Pflanzen und teilst einen Umriss für zwei Kulturen. Wege und Holzzäune zeichnest du ohne Raster, Bäume und Gelände setzt und formst du frei.
+
+          - Öffne **Beete → Einzelformen → Pinsel** und probiere eine Sichel aus zwei Klicks: **Malen** mit 300 cm, daneben den **Radierer** mit 270 cm.
+          - Wähle **Saatgut → Radieschen → Punktsaat** und klicke jede Pflanze einzeln ins Beet. **Saatbedarf** zeigt, welche Saat noch fehlt.
+          - Stelle einen Stuhl oder den Sonnenschirm mit **Frei stellen** auf die Wiese, gib ihm unter **Kennzeichen** einen Namen und klappe den Schirm bei Wind zu.
+
+          ## Wetter, Teich, Stall und Küche
+
+          - Öffne **Betrieb** (**K**) und klicke auf **Wetter morgen**. Eine eigene **Wetterstation** für 58 € misst jeden Abend an ihrem Standort und vergleicht mit der Talprognose.
+          - Wähle am Teich **Teich bewirtschaften**. Miss das Wasser, dosiere das Futter, schöpfe Herbstlaub ab und kaufe Belüfter oder Eisfreihalter.
+          - Statte den Hühnerstall unter **Ausstattung** mit Futterautomat, Tanktränke, Einstreu und Brutnest aus.
+          - In der Einkochküche helfen unter **Abfüllen** Glasheber, Einmachtrichter und Flaschenbürste. Leere Saftflaschen kommen zurück.
+          - Ein Batteriespeicher am Solardach hebt Strom für die Kühlzelle auf. Den Gießkreis der Regenstation stellst du unter **Programm** auf bis zu 9 m.
+
+          ## Dorf, Handel und Betrieb
+
+          - Das Marktviertel wächst. Unter **Karte → Ortsentwicklung** steuerst du den Zuzug und besuchst die Nachbarn.
+          - Bringe eine eigene Erbsensorte von der Dorfschau auf die Speisekarte des Gasthauses.
+          - Prüfe im Saatplan mit **Absatz prüfen**, wer deine Ernte kaufen könnte. Im Liefervertrag wählst du den ersten Abholabend.
+          - Unter **Hofbuch → Übersicht → Ursachen → Betrieb** erklären acht Warum-Fragen Ergebnis, Warenwert, Kundschaft, Personal und mehr auf den Cent.
+          - Übergib den Hof unter **J → Hofkasse → Kassenstand → Hofübergabe** an eine Nachfolge. Die Hofchronik hält die Übergabe fest.
+          - Am Brunnen plätschert es, in engen Durchgängen pfeift der Wind, und Düngen, Jäten und Bauen klingen eigen.
+          - Das lokale Sprachmodell richtest du im Spiel ein: **Esc → Bloom Intelligence → Lokales Modell → Einrichtung**.
+
+          ## Gut zu wissen
+
+          Spielregeln und Bedienwege sind automatisch unter Linux geprüft. Das Windows-Paket hat ein Windows-Rechner von GitHub gebaut, geprüft und gestartet. Eine persönliche Abnahme mit Bild und Ton steht aus. Spielstände aus 1.3.0.0, die während des Einkochens oder Kompostmischens gespeichert wurden, während eine Hilfskraft die Gießkanne trug, lassen sich wie schon in 1.4.0.0 nicht öffnen.
+
+          ## Unter Windows spielen
+
+          [Bloom-Prosper-1.5.0.0-Windows-x64.zip](https://github.com/themakina/Bloom-Prosper/releases/download/release-1.5.0.0/Bloom-Prosper-1.5.0.0-Windows-x64.zip) · [SHA256SUMS.txt](https://github.com/themakina/Bloom-Prosper/releases/download/release-1.5.0.0/SHA256SUMS.txt)
+
+          Entpacke die ganze ZIP und starte **BloomAndProsper.exe** im entpackten Ordner. Die .NET-Laufzeit ist enthalten. Mit **F1** öffnest du die Spielhilfe.
+
+          [Spielanleitung](https://github.com/themakina/Bloom-Prosper/blob/release-1.5.0.0/WEITENTAL.md) · [Spielmöglichkeiten von A bis Z](https://github.com/themakina/Bloom-Prosper/blob/release-1.5.0.0/SPIELUMFANG.md) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/blob/release-1.5.0.0/docs/Weitental2/TESTING.md)
+          END_NOTES
+          api="repos/$GITHUB_REPOSITORY"
+          # Weder Tag noch Release dürfen schon existieren, ein Entwurf entsteht genau einmal.
+          test -z "$(git -C src ls-remote origin "refs/tags/$TAG")"
+          if gh api "$api/releases?per_page=100" --jq '.[].tag_name' | grep -Fx "$TAG"; then echo "Release $TAG gibt es schon"; exit 1; fi
+          test "$(gh api "$api/releases/latest" --jq .tag_name)" = "release-1.4.0.0"
+          gh release create "$TAG" "$zip" SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target main --draft --title "$TITEL" --notes-file Hinweise.md
+          rid=$(gh api "$api/releases?per_page=100" --jq ".[] | select(.tag_name == \"$TAG\" and .draft == true) | .id")
+          [[ "$rid" =~ ^[0-9]+$ ]]
+          # Beide Anhänge erneut herunterladen und gegen die Prüfsumme vergleichen.
+          mkdir Pruefdownload
+          for file in "$name" SHA256SUMS.txt; do
+            asset=$(gh api "$api/releases/$rid/assets" --jq ".[] | select(.name == \"$file\" and .state == \"uploaded\") | .id")
+            [[ "$asset" =~ ^[0-9]+$ ]]
+            gh api "$api/releases/assets/$asset" -H "Accept: application/octet-stream" > "Pruefdownload/$file"
+          done
+          cmp SHA256SUMS.txt Pruefdownload/SHA256SUMS.txt
+          (cd Pruefdownload && sha256sum --check SHA256SUMS.txt)
+          echo "ENTWURF=$rid"
+          echo "SHA256 $digest $name"
+          echo "GROESSE=$(stat -c %s "$zip")"
+          echo "LAUF=https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
