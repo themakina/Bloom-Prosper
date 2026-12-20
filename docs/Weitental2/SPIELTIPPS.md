@@ -1223,9 +1223,11 @@ Am Hofstand öffnet ein Klick auf das Gebot je Stück die Preisrechnung. Ändere
 
 **Was gilt auf dem Verkaufsweg?** Wenn du unterwegs speicherst und später weiterspielst, bleibt der vereinbarte Preis bis zur Übergabe gültig. Auch ein Tageswechsel ändert ihn bei einer weiterhin gültigen Zusage nicht. Nach einem Abbruch prüfst du vor dem nächsten Verkauf ein neues Angebot.
 
-**Reicht es nach dem Verkauf noch für den Vertrag?** Wähle in **Handel & Vorräte** eine Charge und die Menge. Für den nächsten Abholabend zählt nur freie Hausware, die dann noch hält und die Mindestgüte erreicht. Mit **Auf … kürzen** verringerst du die Menge so weit, dass der Vorrat reicht oder eine bestehende Lücke nicht größer wird. Die Schaltfläche erscheint nur, wenn du noch etwas verkaufen kannst.
+**Reicht es nach dem Verkauf noch für den Vertrag?** Wähle in **Handel & Vorräte** eine Charge und die Menge. Für jeden Abholabend zählt nur freie Hausware, die dann noch hält und die Mindestgüte erreicht. Mit **Auf … kürzen** verringerst du die Menge so weit, dass der Vorrat reicht oder eine bestehende Lücke nicht größer wird. Die Schaltfläche erscheint nur, wenn du noch etwas verkaufen kannst.
 
 Morgen Abend sind sechs Tomaten ab Güte A fällig. Zwei Tomaten der Güte A laufen heute ab. Sechs weitere der Güte A und eine in Premium halten bis morgen. Verkaufst du vier Tomaten der Güte A, gehen die zwei kurz haltbaren zuerst. Fünf passende bleiben. Mit **Auf 3 kürzen** behältst du sechs.
+
+**Zwei Betriebe wollen dieselbe Ware?** Verkaufst du einen von zwei Kürbissen, kann der erste noch für den Gasthof reichen und der zweite für die Mühle fehlen. **Vertrag prüfen** öffnet dann den Abend der Mühle. Vor der Abgabe siehst du, wie viele Stücke der Betrieb aus dem Lager noch abholen könnte. **Ware behalten** oder **Esc** führt ohne Reservierung zurück. Mit **Trotz Lücke verkaufen** gibst du die Ware frei. Das gilt auch bei Kaufanfragen und im Verkaufsgespräch. Du kannst bis zum Abholabend noch Ersatz beschaffen.
 
 **Vertrag prüfen** zeigt unter **Je Abend** den aktuellen Vorrat vor dem Verkauf und die [weiteren Termine](#abholtermine-im-liefervertrag). **Zum Handel** bringt dich zur gekürzten Auswahl zurück. Erst der Verkaufsauftrag reserviert Ware.
 
