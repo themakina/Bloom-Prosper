@@ -8,6 +8,7 @@ public sealed record StaffTask(string Tool,int Site,string Title,int Units,strin
     public string Kept {get;init;}="";  // ↳ Definiert die Eigenschaft Kept vom Typ string
     public bool Wanted=>Kept=="";  // ↳ Wanted liefert Kept==""
     // Level 1 (Sofort) to 6 (Freie Kapazität) and why it differs from Normal: pinned, waiting or the level of its area.
+    internal int ZoneLevel {get;init;}  // ↳ Auch eine bereits angehobene Zonenaufgabe behält ihre Ausgangsstufe für die Wartezeit.
     public int Rank {get;init;}=Valley.NormalRank;  // ↳ Definiert die Eigenschaft Rank vom Typ int
     public string Why {get;init;}="";  // ↳ Definiert die Eigenschaft Why vom Typ string
 }  // ↳ Ende von StaffTask
@@ -154,17 +155,23 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     // so that nothing is left lying for good.
     static int Lifted(int rank,int waited)=>rank>NormalRank&&waited>=RankRise?Math.Max(NormalRank,rank-waited/RankRise):rank;  // ↳ Lifted liefert je nach rank>NormalRank&&waited>… entweder Math.Max… oder rank
     // The level of a task now and why.
-    public (int Rank,string Why) TaskRank(string tool,int site){  // ↳ Definiert TaskRank mit Rückgabetyp (int Rank,string Why)
+    public (int Rank,string Why) TaskRank(string tool,int site)=>TaskRank(tool,site,ZoneRanks()?.GetValueOrDefault(site)??default);  // ↳ Für Einzelabfrage und Aufgabenliste dieselbe Regel verwenden.
+    (int Rank,string Why) TaskRank(string tool,int site,(int Rank,int Index) zone){  // ↳ Eine Vorziehung gilt vor einer Zonenvorgabe.
         if(PinOf(tool,site) is >0 and var pin)return (pin,"vorgezogen");  // ↳ Liefert (pin,"vorgezogen"), falls PinOf(tool,site) is >0 and var pin
         string area=AreaOf(tool);  // ↳ Initialisiert area mit AreaOf(tool)
-        int rank=AreaRank(area),waited=Waited(tool,site),lifted=Lifted(rank,waited);  // ↳ Legt rank, waited, lifted vom Typ int an
+        int rank=zone.Rank>0?zone.Rank:AreaRank(area),waited=Waited(tool,site),lifted=Lifted(rank,waited);  // ↳ Die Wartezeit hebt auch eine niedrige Zonenstufe an.
         if(lifted<rank)return (lifted,$"wartet seit {waited/60} h");  // ↳ Liefert (lifted,$"wartet seit {waited/60} h"), falls lifted<rank
+        if(zone.Rank>0)return (rank,$"Zone {zone.Index}");  // ↳ Den ausschlaggebenden Bereich in der Aufgabenliste benennen.
         return (rank,rank==NormalRank?"":AreaName(area));  // ↳ Liefert (rank,rank==NormalRank?"":AreaName(area))
     }  // ↳ Ende von TaskRank
     // The level of a task for one person: pinned work first for everyone, else the person's own level, lifted by waiting too.
-    public int RankFor(Worker w,StaffTask t)=>w.Ranks==null||t.Why=="vorgezogen"?t.Rank:Lifted(AreaRank(w,AreaOf(t.Tool)),Waited(t.Tool,t.Site));  // ↳ RankFor liefert je nach w.Ranks==null||t.Why=… entweder t.Rank oder Lifted(AreaRank(w…
+    public int RankFor(Worker w,StaffTask t)=>t.Why!="vorgezogen"&&OwnRank(w,AreaOf(t.Tool)) is >0 and var own?  // ↳ Nur eine ausdrückliche persönliche Wahl überstimmt die Zone.
+        Lifted(own,Waited(t.Tool,t.Site)):t.Rank;  // ↳ Aufträge in anderen Bereichen behalten ihre wirksame Stufe.
     // Low work waits and rises when the farm or anyone of the staff keeps its area below Normal.
-    bool LowArea(string area)=>AreaRank(area)>NormalRank||Crew.Any(w=>OwnRank(w,area)>NormalRank);  // ↳ LowArea liefert AreaRank(area)>NormalRank||Crew.Any(w…
+    bool LowArea(StaffTask task){  // ↳ Warten nur bei einer tatsächlich hinteren Stufe aufbauen.
+        string area=AreaOf(task.Tool);  // ↳ Eine andere persönliche Wahl darf die Wartezeit nicht abschalten.
+        return (task.ZoneLevel>0?task.ZoneLevel:AreaRank(area))>NormalRank||Crew.Any(w=>OwnRank(w,area)>NormalRank);  // ↳ Die ursprüngliche Zonenstufe zählt auch nach dem ersten Aufstieg.
+    }  // ↳ Ende der Warteprüfung.
     public Result SetAreaRank(string area,int rank){  // ↳ Definiert SetAreaRank mit Rückgabetyp Result
         if(!WorkAreas.Contains(area)||rank is <1 or >6)return No("Bitte einen Arbeitsbereich und eine Stufe von 1 bis 6 wählen.");  // ↳ Ruft No auf, falls !WorkAreas.Contains(area)||rank is <1 or…
         if(AreaRank(area)==rank)return No($"{AreaName(area)} hat bereits die Stufe {RankNames[rank]}.");  // ↳ Ruft No auf, falls AreaRank(area)==rank
@@ -206,11 +213,11 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         }  // ↳ Ende von Alternativzweig
         Revision++;  // ↳ Erhöht Revision um eins
         return Yes(on?$"{task.Title}   ·   Sofort. Wer im Dienst ist und die Arbeit kann, nimmt sie als Nächstes.":  // ↳ Ruft Yes auf
-            $"{task.Title}   ·   wieder Stufe {RankNames[AreaRank(AreaOf(tool))]} wie ihr Bereich.");  // ↳ Ergänzt die Argumente von Yes
+            $"{task.Title}   ·   wieder Stufe {RankNames[TaskRank(tool,site).Rank]} für das Team.");  // ↳ Beim Zurücknehmen kann wieder eine eigene Zonenstufe gelten.
     }  // ↳ Ende von PinTask
     // Every five minutes: waiting work below Normal ages while staff are on duty. A pin ends when its task is no longer open.
     void AgeTasks(){  // ↳ Definiert die Aktion AgeTasks
-        if(S.Staff is not {} book||book.Ranks==null&&book.Pins==null&&book.Waits==null&&!book.Crew.Any(w=>w.Ranks!=null))return;  // ↳ Beendet den Aufruf, falls S.Staff is not {} book||book.Ranks=…
+        if(S.Staff is not {} book||book.Ranks==null&&book.Pins==null&&book.Waits==null&&!book.Crew.Any(w=>w.Ranks!=null)&&!S.Zones.Any(z=>z.Rank>NormalRank))return;  // ↳ Auch eine allein niedrige Zonenstufe kann aufsteigen.
         bool duty=Crew.Any(w=>w.OnDuty&&F.Minutes<w.Until);  // ↳ Initialisiert duty mit ob es einen Treffer in Crew gibt
         var open=OpenStaffTasks();  // ↳ Initialisiert open mit OpenStaffTasks()
         if(book.Pins is {} pins){  // ↳ Führt den Zweig aus, wenn book.Pins is {} pins
@@ -219,7 +226,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         }  // ↳ Ende von Bedingung book.Pins is {} pins
         Dictionary<string,int> waits=[];  // ↳ Initialisiert waits mit []
         foreach(var t in open){  // ↳ Verarbeitet jedes t aus open
-            if(t.Holder!=""||!t.Wanted||t.Tool=="sow"||PinOf(t.Tool,t.Site)>0||!LowArea(AreaOf(t.Tool)))continue;  // ↳ Wechselt zum nächsten Durchlauf, falls t.Holder!=""||!t.Wanted||t.Tool=…
+            if(t.Holder!=""||!t.Wanted||t.Tool=="sow"||PinOf(t.Tool,t.Site)>0||!LowArea(t))continue;  // ↳ Nur freie, automatisch ausführbare Arbeiten sammeln Wartezeit.
             string key=TaskKey(t.Tool,t.Site);  // ↳ Initialisiert key mit TaskKey(t.Tool,t.Site)
             int value=(book.Waits is {} old&&old.TryGetValue(key,out int w)?w:0)+(duty?5:0);  // ↳ Initialisiert value mit (book.Waits is {} old&&old.TryGetValue(key…
             if(value>0)waits[key]=Math.Min(value,MaxWaitMinutes);  // ↳ Auch bei monatelanger Wartezeit bleiben Aufgabe und erreichter Vorrang erhalten.
@@ -237,20 +244,22 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         return StaffHolder(tool,site)?.Name??"";  // ↳ Liefert StaffHolder(tool… oder ersatzweise ""
     }  // ↳ Ende von Claimant
     public IReadOnlyList<StaffTask> OpenStaffTasks(){  // ↳ Definiert OpenStaffTasks mit Rückgabetyp IReadOnlyList<StaffTask>
+        var zones=ZoneRanks();  // ↳ Die höchste gewählte Stufe je Beet ermitteln.
         List<StaffTask> list=[];  // ↳ Initialisiert list mit []
         foreach(string tool in StaffOrder)  // ↳ Verarbeitet jedes tool aus StaffOrder
             foreach(var site in S.Sites.Where(s=>s.Owner==0&&(s.Grows||s.Kind is "apple" or "coop")).OrderBy(s=>s.Id)){  // ↳ Verarbeitet jedes site aus S.Sites.Where(s=>s.Owner==0&&(s.Grows||s…
                 if(!TaskOpen(tool,site))continue;  // ↳ Wechselt zum nächsten Durchlauf, falls !TaskOpen(tool,site)
                 var job=StaffJob(tool,site);  // ↳ Initialisiert job mit StaffJob(tool,site)
                 int units=tool=="hen_collect"?StaffEggs(Coop(site.Id)!):CropJob(tool)?ReadyLoad(job).units:0;  // ↳ Initialisiert units mit je nach tool=="hen_collect" entweder StaffEggs(Coop… oder CropJob(tool…
-                var (rank,why)=TaskRank(tool,site.Id);  // ↳ Setzt var (rank,why) auf TaskRank(tool,site.Id)
-                list.Add(new(tool,site.Id,StaffJobTitle(job),units,Claimant(tool,site.Id)){Kept=Kept(tool,site),Rank=rank,Why=why});  // ↳ Ergänzt new(tool,site.Id,StaffJobTitle… in list
+                var zone=zones?.GetValueOrDefault(site.Id)??default;  // ↳ Ohne überschreibende Zone bleibt der Hof zuständig.
+                var (rank,why)=TaskRank(tool,site.Id,zone);  // ↳ Aufgabenanzeige und Vergabe arbeiten mit derselben Stufe.
+                list.Add(new(tool,site.Id,StaffJobTitle(job),units,Claimant(tool,site.Id)){Kept=Kept(tool,site),Rank=rank,Why=why,ZoneLevel=zone.Rank});  // ↳ Die Ausgangsstufe für die Wartezeit mitführen.
             }  // ↳ Ende von Schleife über S.Sites.Where(s=>s.Owner=…
         // Planned sowings, the owner's own and those already handed over. Only the owner places them.
         foreach(var j in Player.Jobs.Concat(StaffSowing).Where(j=>j.Tool=="sow"&&j.SeedPoints==null&&By(j.Id) is {Owner:0}).OrderBy(j=>j.Id))  // ↳ In der Personalliste stehen nur übertragbare Aussaaten.
             list.Add(new("sow",j.Id,StaffJobTitle(j),0,Claimant("sow",j.Id)));  // ↳ Ergänzt new("sow",j.Id,StaffJobTitle(j)… in list
         // The most urgent first. The sort is stable, so the order of before holds within a level.
-        return S.Staff is null or {Ranks:null,Pins:null,Waits:null}?list:list.OrderBy(t=>t.Rank).ToList();  // ↳ Liefert je nach S.Staff is null or… entweder list oder list.OrderBy(t=>t…
+        return zones==null&&S.Staff is (null or {Ranks:null,Pins:null,Waits:null})?list:list.OrderBy(t=>t.Rank).ThenByDescending(t=>t.Why=="vorgezogen").ToList();  // ↳ Vorgezogene Einzelziele stehen selbst bei einer gleich dringenden Zone zuerst.
     }  // ↳ Ende von OpenStaffTasks
 
     // Why the owner cannot take this work at this place right now because of the staff. Null while nothing stands in the way.
@@ -509,7 +518,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         // water and care, then the nearest place.
         foreach(var task in OpenStaffTasks().Where(t=>t.Holder==""&&t.Wanted&&Array.IndexOf(StaffOrder,t.Tool)>=0&&  // ↳ Verarbeitet jedes task aus OpenStaffTasks().Where(t=>t.Holder==""&&t…
                 (w.Load==null||LoadJob(t.Tool))&&Duty(w,t.Tool))  // ↳ Ergänzt die Argumente von OpenStaffTasks().Where
-            .OrderBy(t=>RankFor(w,t)).ThenBy(t=>Array.IndexOf(StaffOrder,t.Tool))  // ↳ Ergänzt die Argumente von OpenStaffTasks().Where(t=>t…
+            .OrderBy(t=>RankFor(w,t)).ThenByDescending(t=>t.Why=="vorgezogen").ThenBy(t=>Array.IndexOf(StaffOrder,t.Tool))  // ↳ Einzeln vorgezogene Aufgaben bleiben auch vor einer ganzen Sofort-Zone.
             .ThenBy(t=>By(t.Site)!.Door is var d?Math.Max(Math.Abs(d.X-at.X),Math.Abs(d.Z-at.Z)):0).ThenBy(t=>t.Site)){  // ↳ Ergänzt die Argumente von OpenStaffTasks().Where(t=>t…
             var job=StaffJob(task.Tool,By(task.Site)!);  // ↳ Initialisiert job mit StaffJob(task.Tool,By(task.Site)!)
             if(!QuoteStaff(w,job,atMinute).Ok)continue;  // ↳ Der verbleibende Zeitrahmen muss auch zum tatsächlichen Beginn reichen.

@@ -1524,6 +1524,31 @@ static class WorkforceTests  // ↳ Definiert die Klasse WorkforceTests
             "eigene Stufe Sofort für Gießen geht bei Tomke der Stufe des Hofs vor, wieder wie der Hof auf Wunsch · ungültige Stufen abgelehnt");  // ↳ Ergänzt die Argumente von Console.WriteLine
     }  // ↳ Ende von Ranks
 
+    static void ZonePriority(){  // ↳ Den Vorrang zwischen Hof, Zone, Person und einzeln vorgezogener Aufgabe prüfen.
+        var v=Farm(4);var ids=v.F.Tiles.Select(t=>t.Id).ToArray();  // ↳ Vier offene, noch nicht vergebene Gießarbeiten.
+        Accept(v.Group([ids[0],ids[1]]));Accept(v.Group([ids[1],ids[2]]));  // ↳ Ein Beet liegt in beiden Zonen.
+        int first=v.S.Zones[0].Id,second=v.S.Zones[1].Id;  // ↳ Die Kennungen bleiben beim Laden erhalten.
+        v=Reload(v);Check(v.S.Zones.All(z=>z.Rank==0),"Alte Zonen folgen dem Hof");  // ↳ Der neue Wert fehlt bei der Hofvorgabe.
+        Check(!v.SetZoneRank(first,-1).Ok&&!v.SetZoneRank(first,7).Ok&&!v.SetZoneRank(v.Home.Id,1).Ok,"Ungültige Auswahl verworfen");  // ↳ Ein Bauwerk ist keine Zone.
+        Accept(v.SetZoneRank(first,6));Accept(v.SetZoneRank(second,2));  // ↳ Die höchste Stufe der überlappenden Zonen soll gelten.
+        Accept(v.Engage("tomke",Contract.Aushilfe));Accept(v.SetPersonRank("tomke","harvest",2));  // ↳ Eine persönliche Erntestufe betrifft das Gießen nicht.
+        Accept(v.SetDuties("tomke",v.Employee("tomke")!.Duties,false));Accept(v.BookShift("tomke",v.F.Day,480,360));  // ↳ Zunächst keine automatische Vergabe zulassen.
+        Until(v,()=>v.Employee("tomke")!.OnDuty,"Dienst für die Zonen");v.Advance(185);v=Reload(v);  // ↳ Die niedrige Aufgabe muss nach drei Stunden aufsteigen.
+        StaffTask Water(int index)=>v.OpenStaffTasks().Single(t=>t.Tool=="water"&&t.Site==ids[index]);  // ↳ Nach jeder Änderung mit der aktuellen Auswahl rechnen.
+        int Tomke(int index)=>v.RankFor(v.Employee("tomke")!,Water(index));  // ↳ Die tatsächliche Personalstufe zur Prüfung heranziehen.
+        Check(Tomke(0)==5&&Tomke(1)==2&&Tomke(2)==2&&Tomke(3)==4&&Water(1).Why=="Zone 2","Wartezeit, Überlappung und freie Hofstufe");  // ↳ Das gemeinsame Beet kommt nur einmal vor.
+        Accept(v.SetPersonRank("tomke","water",3));Check(Tomke(1)==3,"Eigene Stufe vor der Zone");  // ↳ Die persönliche Vorgabe ersetzt die Zone.
+        Accept(v.SetZoneRank(second,1));Accept(v.PinTask("water",ids[3],true));Check(Tomke(3)==1,"Einzelauftrag vor eigener Stufe");  // ↳ Eine Vorziehung bleibt wirksam.
+        Accept(v.SetPersonRank("tomke","water",0));Accept(v.SetDuties("tomke",v.Employee("tomke")!.Duties,true));  // ↳ Jetzt gilt wieder die Zonenwahl.
+        Until(v,()=>v.Employee("tomke")!.Body.Jobs.Any(j=>j.Tool=="water"),"Zonenvergabe");  // ↳ Den ersten wirklichen Auftrag beobachten.
+        Check(v.Employee("tomke")!.Body.Jobs.First(j=>j.Tool=="water").Id==ids[3],"Einzelauftrag vor Sofort-Zone");  // ↳ Ein einzelnes Ziel muss trotz gleichrangiger Zone zuerst kommen.
+        Accept(v.SetZoneRank(second,0));Check(Tomke(1)==6&&Tomke(2)==4,"Zone folgt wieder der Hofstufe");  // ↳ Ohne Überschreibung bleibt am gemeinsamen Beet noch die erste Zone.
+        foreach(int bad in new[]{-1,7}){  // ↳ Auch versteckte ungültige Vorgaben im Spielstand abweisen.
+            var damaged=Reload(v);damaged.S.Zones[0].Rank=bad;  // ↳ Eine fremde Stufe simulieren.
+            try{ValleyStore.Encode(damaged);Check(false,"Ungültige Zonenstufe im Spielstand");}catch(InvalidDataException){}  // ↳ Speichern muss vor der Übernahme scheitern.
+        }  // ↳ Ende der ungültigen Stufen.
+        Console.WriteLine("OK ZONENRANG · zwei überlappende Zonen, persönliche Stufe, Einzelziel, Wartezeit und Laden");  // ↳ Den echten Dienstbeginn und die Vergabe zusammen nachweisen.
+    }  // ↳ Ende des Zonenvergleichs.
     static void FirstShiftProof(){  // ↳ Ein gemeinsamer Zeitschritt kann zwei Dienstbeginne enthalten.
         var farm=Farm(1);  // ↳ Zwei Aushilfen sollen an einem Tag starten.
         int minute=(int)Math.Ceiling(farm.F.Minutes/5)*5+5;  // ↳ Zwischen den Schichten liegen fünf Minuten.
@@ -1795,6 +1820,7 @@ static class WorkforceTests  // ↳ Definiert die Klasse WorkforceTests
         MiraDays();  // ↳ Ruft MiraDays auf
         StandIn();  // ↳ Ruft StandIn auf
         Ranks();  // ↳ Ruft Ranks auf
+        ZonePriority();  // ↳ Die zusätzliche Zonenwahl nach der unveränderten Hof- und Personenprobe prüfen.
         Urge();  // ↳ Prüft Überstundenvorschläge vor und nach dem Laden.
     }  // ↳ Ende von Run
 }  // ↳ Ende von WorkforceTests

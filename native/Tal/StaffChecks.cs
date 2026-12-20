@@ -437,6 +437,24 @@ public partial class Main  // ↳ Definiert die Klasse Main
         }  // ↳ Ende von Schleife über beds
         foreach(int i in (int[])[0,2])V.F.Tiles[i].Weed=true;  // ↳ Verarbeitet jedes i aus (int[])[0,2]
         Must(Act(V.Engage("tomke",Contract.Aushilfe)),"Team für den Vorrang");  // ↳ Prüft „Team für den Vorrang“
+        byte[] plainRanks=ValleyStore.Encode(V);  // ↳ Die bisherige Vorrangprobe später ohne Zonen fortsetzen.
+        Must(V.Group(V.F.Tiles.Select(t=>t.Id)).Ok,"Alle vier Beete als Zone");  // ↳ Eine große Zone überlappt die folgenden vier Einzelgruppen.
+        foreach(var bed in V.F.Tiles)Must(V.Group([bed.Id]).Ok,"Einzelzone anlegen");  // ↳ Die letzte Einzelgruppe liegt auf Seite zwei.
+        int lastBed=V.F.Tiles[^1].Id;decimal unspent=V.F.Money;  // ↳ Erst der Schichtbeginn darf Geld kosten.
+        Ui.OpenStaff(4);yield return 0;Hit("Vorrang Zonen");yield return 0;  // ↳ Den regulären Weg über das Personalfenster wählen.
+        Hit("Vorrang Zone 1 Freie Kapazität");yield return 0;Ui.AuditPremium();  // ↳ Erst alle Arbeiten nach hinten stellen.
+        Hit("Personal weiter");yield return 0;Hit("Vorrang Zone 5 Sehr hoch");yield return 0;Ui.AuditPremium();  // ↳ Eine einzelne Gruppe soll trotz Überlappung vorgehen.
+        Hit("Vorrang Zone 5 Wie Hof");yield return 0;  // ↳ Beim Zurücksetzen bleibt die große Zone bestehen.
+        Must(V.TaskRank("water",lastBed)==(6,"Zone 1"),"Zweite Zone gibt den Vorrang zurück");  // ↳ Die aufgehobene Stufe darf keine weitere Wirkung haben.
+        Hit("Vorrang Zone 5 Sehr hoch");yield return 0;Hit("Personal zurück");yield return 0;  // ↳ Nach erneutem Vorziehen die erste Seite wieder aufsuchen.
+        Tab("Aufgaben",1);yield return 0;Ui.AuditPremium();  // ↳ Die Aufgabenliste muss denselben Vorrang anzeigen.
+        Must(V.OpenStaffTasks()[0] is {Tool:"water",Rank:2,Why:"Zone 5"} z&&z.Site==lastBed&&Ui.HasAction($"Selbst water {lastBed}")&&V.F.Money==unspent,"Höchste Zonenstufe ohne Buchung");  // ↳ Die Wahl allein beschäftigt niemanden.
+        Open("");LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Beide Stufen werden aus dem Spielstand gelesen.
+        Must(V.BookShift("tomke",V.F.Day,480,360).Ok,"Dienst für die Zonenauswahl");  // ↳ Eine echte, bisher freie Person übernimmt die Arbeit.
+        Until(()=>V.Employee("tomke")!.Body.Jobs.Any(j=>j.Tool!="fill"),"Dienstbeginn mit Zonenauswahl");  // ↳ Einen eventuellen Brunnenweg zulassen.
+        Must(V.Employee("tomke")!.Body.Jobs.First(j=>j.Tool!="fill") is {Tool:"water"} target&&target.Id==lastBed,"Zone 5 zuerst nach Laden");  // ↳ Die Auftragswahl mit der Anzeige abgleichen.
+        GD.Print("OK ZONENRANG 3D · fünf Zonen, zwei Seiten, Rücknahme, Laden und erste Gießarbeit der Schicht");  // ↳ Die vollständige Bedienprobe ausweisen.
+        LoadWorld(ValleyStore.Decode(plainRanks));yield return 0;  // ↳ Den unveränderten Ausgangspunkt für die folgenden Proben wiederherstellen.
         Ui.OpenStaff(4);yield return 0;  // ↳ Ruft Ui.OpenStaff mit 4 auf
         Must(Ui.StaffView.Tab==4&&Ui.HasAction("Vorrang Jäten und Kompost Sehr hoch"),"Abschnitt Vorrang");  // ↳ Prüft „Abschnitt Vorrang“
         Hit("Vorrang Jäten und Kompost Sehr hoch");yield return 0;  // ↳ Löst „Vorrang Jäten und Kompost Sehr hoch“ im Test aus

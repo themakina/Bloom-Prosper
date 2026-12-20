@@ -200,7 +200,7 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
         if(f.World.Open is {} request)  // ↳ Prüft „Anfrage-ID“, falls f.World.Open is {} request
             Require(request.Id>0&&request.Id<f.Next&&ids.Add(request.Id),"Anfrage-ID");  // ↳ Prüft „Anfrage-ID“
         foreach(var group in s.Zones)  // ↳ Verarbeitet jedes group aus s.Zones
-            Require(group.Id>0&&group.Id<f.Next&&ids.Add(group.Id)&&book.Crop(group.Crop)&&group.Beds.Count>0&&  // ↳ Prüft „Beetgruppe“
+            Require(group.Id>0&&group.Id<f.Next&&ids.Add(group.Id)&&book.Crop(group.Crop)&&group.Beds.Count>0&&group.Rank is >=0 and <=6&&  // ↳ Nur die Hofvorgabe und die sechs gültigen Arbeitsstufen zulassen.
                 group.Beds.SequenceEqual(group.Beds.Distinct().Order())&&group.Beds.All(beds.ContainsKey),  // ↳ Ruft group.Beds.SequenceEqual auf
                 "Beetgruppe");  // ↳ Übergibt "Beetgruppe"
         var counts = new Dictionary<(string,int),int>();  // ↳ Initialisiert counts mit ein neues Objekt vom Typ Dictionary<(string,int),int>
