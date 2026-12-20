@@ -163,15 +163,22 @@ static class BreedingTests  // ↳ Definiert die Klasse BreedingTests
         Ok(v.Buy("pea",1));  // ↳ Ruft Ok mit v.Buy("pea",1) auf
         Check(v.SeedPlan("pea",0).Line==0&&v.TradeStock("pea")==1&&v.SeedPlan("pea",1) is {Ok:true} dense&&dense.Line==line.Id,  // ↳ Prüft „Handelssaat zuerst, Dichtsaat aus einem Posten“
             "Handelssaat zuerst, Dichtsaat aus einem Posten");  // ↳ Übergibt "Handelssaat zuerst, Dichtsaat aus einem…
+        var split=v.PointSeedStock("pea",3);  // ↳ Zwei eigene Portionen und eine Handelssaat reichen nicht als ein Posten.
+        Check(split is {Free:3,Required:3,Missing:0,Ready:false,Lot:{Ok:false,Line:0,Free:1}},"Geteilte Posten sperren Punkte trotz ausreichender Summe");  // ↳ Auch bei voller Deckung in der Summe darf der Kern die Linien nicht vermischen.
+        Check(v.PointSeedStock("pea",2) is {Ready:true,Lot.Free:2} whole&&whole.Lot.Line==line.Id,"Ganze Linie für zwei Portionen");  // ↳ Die automatische Wahl findet eine ausreichend große Linie.
         No(v.ChooseSeed("pea",999),"Zuchtbuch","Fremde Linie");  // ↳ Meldet die Ablehnung „Zuchtbuch“
         No(v.ChooseSeed("bean",line.Id),"Zuchtbuch","Falsche Kultur");  // ↳ Meldet die Ablehnung „Zuchtbuch“
         Work(v,v.Order("hoe",b));Work(v,v.Order("hoe",c));  // ↳ Ruft Work auf
         Ok(v.ChooseSeed("pea",line.Id));v=Reload(v);  // ↳ Ruft Ok auf
         Ok(v.Order("sow",a,"pea"));Ok(v.Order("sow",b,"pea"));  // ↳ Ruft Ok mit v.Order("sow",a,"pea") auf
         Check(v.Player.Jobs.Where(j=>j.Tool=="sow").All(j=>j.Line==line.Id)&&v.FreeOf("pea",line.Id)==0&&v.FreeSeed("pea")==1,"Vormerkung je Posten");  // ↳ Prüft „Vormerkung je Posten“
+        var held=v.PointSeedStock("pea",1);  // ↳ Beide zuvor bestätigten Aufträge beanspruchen die selbst gezüchtete Linie.
+        Check(held is {Free:1,Reserved:2,Ready:false,Lot.Free:0}&&held.Lot.Line==line.Id,"Gewählte Linie für Punkte gesperrt");  // ↳ Die übrige Handelssaat darf den Engpass nicht verbergen.
         No(v.Order("sow",c,"pea"),"andere Saat","Gewählter Posten wird nie still ersetzt");  // ↳ Meldet die Ablehnung „andere Saat“
         v=Reload(v);v.Cancel();Done(v);  // ↳ Setzt v auf Reload(v)
         Check(v.FreeOf("pea",line.Id)==2&&v.F.Seeds["pea"]==3,"Storno gibt den Posten frei");  // ↳ Prüft „Storno gibt den Posten frei“
+        Check(v.PointSeedStock("pea",2) is {Free:3,Reserved:0,Ready:true,Lot.Free:2},"Storno gibt die Linie für Punkte frei");  // ↳ Die Übersicht bildet die Freigabe nach Speichern und Abbruch ab.
+        Console.WriteLine("OK PUNKTPOSTEN · drei Portionen in zwei Posten, Auswahl einer Linie, zwei reserviert, Laden und Freigabe nach Storno");  // ↳ Die Kernprobe unabhängig vom Bedienweg nachweisen.
         Work(v,v.Order("sow",a,"pea"));v=Reload(v);  // ↳ Ruft Work auf
         Check(v.StrainOf(Bed(v,a)).Id==line.Id&&v.Line(line.Id) is {Seeds:1,Sown:1}&&v.F.Seeds["pea"]==2&&v.ChosenSeed("pea")==line.Id,"Aussaat aus dem Posten");  // ↳ Prüft „Aussaat aus dem Posten“
         Work(v,v.Order("sow",b,"pea"));  // ↳ Ruft Work auf
@@ -242,6 +249,18 @@ static class BreedingTests  // ↳ Definiert die Klasse BreedingTests
         Check(v.Stock==4&&v.F.Tiles.Count(t=>t.Ready)==1&&v.PollenOf(Bed(v,mother))?.Id==donor,"Vier Stück gesammelt und die Kreuzung erhalten");  // ↳ Die geschützte Mutter bleibt als einzige reife Pflanze stehen.
         var alone=v.NextStep();  // ↳ Nur die geschützte Mutter ist nach der Sammelernte noch reif.
         Check(alone.Stage==StartStage.Grow&&alone.Tool==""&&alone.Site==Bed(v,mother).Id&&alone.Detail.Contains("Saatreife"),"Saatreife am verbleibenden Beet statt Erntewerkzeug");  // ↳ Auch die Tageshilfe darf die Kreuzung nicht zur Ernte vorauswählen.
+        Bed(v,mother).Ripening=1;v=Reload(v);  // ↳ Die erste Nacht reicht noch nicht für die eigene Saat.
+        var night=v.NextStep();  // ↳ Nach dem Laden muss die verbleibende Zeit stimmen.
+        Check(night.Waiting&&night.Site==alone.Site&&night.Detail.Contains("eine Nacht"),"Eine Nacht ohne vorzeitige Saatentscheidung");  // ↳ Die Tageshilfe wartet auf die zweite Nacht.
+        Bed(v,mother).Ripening=2;v=Reload(v);  // ↳ Nur die geschützte Mutter bleibt zur Entscheidung stehen.
+        var before=ValleyStore.Encode(v);var ripe=v.NextStep();  // ↳ Der Hinweis darf den gespeicherten Hof nicht verändern.
+        Check(ripe is {Stage:StartStage.Grow,Tool:"inspect"}&&ripe.Site==alone.Site&&ripe.Title.Contains("Saat")&&!ripe.Title.Contains("stehen lassen")&&ripe.Detail.Contains("Jetzt Saat gewinnen."),"Nach der zweiten Nacht zurück zum Mutterbeet");  // ↳ Statt Nachtruhe oder Ernte ist allein die Ansicht verlinkt.
+        Check(!v.Busy&&before.SequenceEqual(ValleyStore.Encode(v))&&v.PollenOf(Bed(v,mother))?.Id==donor,"Der Hinweis vergibt keinen Auftrag");  // ↳ Beide Nutzungen der Kreuzung bleiben offen.
+        v.F.Seeds["pea"]=100_000_000;var block=v.CanSaveSeed(Bed(v,mother));var locked=v.NextStep();  // ↳ Der gefüllte Saatvorrat sperrt dieselbe reife Mutter.
+        Check(!block.Ok&&locked.Waiting&&locked.Site==alone.Site&&locked.Detail.Contains(block.Message)&&!locked.Detail.Contains("Jetzt Saat gewinnen."),"Sperrgrund statt freier Saatwahl");  // ↳ Eine abgewiesene Wahl darf nicht mehr angeboten werden.
+        v=ValleyStore.Decode(before);Ok(v.Order("save_seed",mother));v=Reload(v);  // ↳ Erst der ausdrückliche Auftrag entscheidet die Nutzung.
+        Check(v.Busy&&v.NextStep().Tool!="inspect","Kein zweiter Verweis bei laufender Saatgewinnung");  // ↳ Die reservierte Mutter entfällt nach dem Laden.
+        Console.WriteLine("OK SAATREIFE · Restnacht, Rückkehr zum Mutterbeet, volle Saat, freie Entscheidung und laufender Auftrag nach Laden");  // ↳ Der Nachweis betrifft die Tageshilfe im Spielkern.
         var choice=HintFarm(true);  // ↳ Zwei echte Bestäubungen machen ein ungewolltes Löschen benachbarter Kreuzungen sichtbar.
         Work(choice,choice.Order("harvest",mother));  // ↳ Die freie Entscheidung führt zur wirklichen Ernte.
         Check(choice.WorkReceipts==(1,0,0)&&choice.Signs(Bed(choice,mother))==default(BedSigns),"Genau eine Ernte und keine alten Beetzeichen");  // ↳ Erst der neue Posten räumt die Anzeige.

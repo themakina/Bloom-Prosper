@@ -25,6 +25,9 @@ public partial class Main  // ↳ Nutzt die vorhandene Prüffolge für gezeichne
         System.Numerics.Vector2[] targets=[new(1.13f,1.27f),new(1.63f,1.69f),new(2.83f,3.17f)];  // ↳ Wählt zwei Orte oben und einen im unteren Bogen.
         var expected=targets.Select(p=>PlantOffset.At(p-bed.Form!.Centre)).ToArray();  // ↳ Rechnet die unabhängigen Sollorte relativ zur Beetmitte.
         foreach(var f in Tap(targets[0].X,targets[0].Y))yield return f;  // ↳ Schon ein einzelner Punkt muss eine gültige Auswahl sein.
+        Hit("Saatbedarf");yield return 0;Ui.AuditPremium();  // ↳ Den einzelnen Punkt mit freier Saat in der Vorratsansicht prüfen.
+        Must(!Ui.HasAction("Punkte säen")&&Ui.HasAction("Zum Entwurf"),"Vorratsansicht erteilt keine Aufträge");  // ↳ Die Ansicht bleibt eine reine Auskunft.
+        KeyPress(Key.Escape);yield return 0;  // ↳ Nur die Auskunft schließen und den gesetzten Punkt behalten.
         Must(PointSeedBed==bed.Id&&SeedPoints.SequenceEqual(expected.Take(1))&&Ui.HasAction("Punkte säen"),"Einzelpunkt ohne Raster");  // ↳ Verlangt keine volle Reihe.
         foreach(var f in Tap(targets[0].X,targets[0].Y))yield return f;  // ↳ Versucht eine Doppelbelegung.
         Must(SeedPoints.Count==1&&!V.Busy&&SeedSpacingA is {Count:1,ClosestCm:null,MinimumCm:14,SharedPercent:0}&&SeedSpacingB==null,"Einzelpflanze ohne erfundenen Abstand");  // ↳ Der abgewiesene doppelte Klick belässt die vorige Lage.
@@ -74,7 +77,14 @@ public partial class Main  // ↳ Nutzt die vorhandene Prüffolge für gezeichne
         }  // ↳ Ende der ungültigen Mengen.
         amount.Text="3";amount.EmitSignal(LineEdit.SignalName.TextChanged,amount.Text);yield return 0;  // ↳ Korrigiert den Wert ohne Wechsel des Beets.
         Must(Ui.HasAction("Verteilen")&&!Ui.HasAction("Punkte säen"),"Zahl allein erteilt keinen Auftrag");  // ↳ Die Freigabe erfordert eine neue Vorschau.
-        Hit("Verteilen");yield return 0;  // ↳ Setzt erneut drei Punkte vor der Änderung über den Regler.
+        V.F.Seeds["radish"]=0;var scarce=ValleyStore.Encode(V);  // ↳ Die gewünschte Anzahl vor dem Einkauf verteilen.
+        Hit("Verteilen");yield return 0;  // ↳ Auch ohne freie Portionen die Positionen vorschlagen.
+        Must(SeedPoints.Count==3&&!Ui.HasAction("Punkte säen")&&Ui.HasAction("Saatbedarf"),"Anzahlentwurf vor dem Einkauf");  // ↳ Das Saatgut sperrt erst die Freigabe.
+        Hit("Saatbedarf");yield return 0;Ui.AuditPremium();  // ↳ Den Vorrat in der Ansicht für automatische Verteilung prüfen.
+        Hit("Zum Entwurf");yield return 0;  // ↳ Eingabe und Punkte beibehalten.
+        Must(SeedPoints.Count==3&&SeedCountText=="3"&&ValleyStore.Encode(V).SequenceEqual(scarce),"Bedarf ohne Buchung");  // ↳ Der Entwurf belegt weder Fläche noch Ware.
+        V.F.Seeds["radish"]=seeds;yield return 0;  // ↳ Die Lieferung im laufenden Entwurf nachstellen.
+        Must(Ui.HasAction("Punkte säen"),"Vorrat gibt die bestehende Verteilung frei");  // ↳ Keine erneute Platzierung verlangen.
         Ui.Widget<HSlider>("seedcount").Value=2;yield return 0;  // ↳ Verwirft die veraltete Dreierauswahl.
         Must(SeedPoints.Count==0&&!Ui.HasAction("Punkte säen")&&V.FreeSeed("radish")==seeds,"Anzahlwechsel ohne alte Freigabe und Reservierung");  // ↳ Keine Buchung oder veraltete Vorschau.
         Ui.Widget<HSlider>("seedcount").Value=3;yield return 0;Hit("Verteilen");yield return 0;  // ↳ Wiederholt die ursprüngliche Verteilung.
@@ -85,6 +95,22 @@ public partial class Main  // ↳ Nutzt die vorhandene Prüffolge für gezeichne
         GD.Print("OK SAATVERTEILUNG · Anzahl im freien S, neue Vorschau nach Änderung, Einzelwahl und bestätigte Pflanzenorte");  // ↳ Meldet den zweiten Weg zur freien Aussaat.
         foreach(var f in SeedSightChecks())yield return f;  // ↳ Prüft die Korrektur trotz gewählter Kartenebene und Kamerafahrt.
         foreach(var f in MixedSeedChecks())yield return f;  // ↳ Prüft die automatische Zuordnung zweier Arten auf einem eigenen Hof.
+        foreach(bool reload in new[]{false,true}){  // ↳ Zwei Änderungen während eines Einkaufs getrennt nachstellen.
+            LoadWorld(ValleyStore.Decode(empty));yield return 0;  // ↳ Dasselbe leere S in beiden Gegenproben verwenden.
+            SwitchTool("sow");Crop="radish";BeginPointSeeds(bed.Id,true);SetSeedCount("3");yield return 0;  // ↳ Die automatische Verteilung auf das gezeichnete Beet beziehen.
+            Hit("Verteilen");yield return 0;Hit("Saatbedarf");yield return 0;Hit("Zum Fachmarkt");yield return 0;  // ↳ Die Verteilung ohne Bestellung merken.
+            Must(HasWaitingPoints&&!V.Busy,"Entwurf vor Änderung gesichert");  // ↳ Noch keine Fläche beanspruchen.
+            if(reload){  // ↳ Auch ein Neuladen desselben Hofs beendet die Sitzung.
+                LoadWorld(ValleyStore.Decode(empty));yield return 0;  // ↳ Zielnummer und Geometrie allein rechtfertigen keine Übernahme.
+                SwitchTool("sow");yield return 0;  // ↳ Die Saatwahl darf keinen alten Verweis anbieten.
+                Must(!HasWaitingPoints&&!Ui.HasAction("Punktentwurf öffnen")&&!V.Busy,"Kein alter Entwurf nach Laden");  // ↳ Die neue Welt bleibt ohne Auftrag.
+            }else{  // ↳ Jemand hat das Beet zwischenzeitlich bestellt.
+                Open("");Must(V.SowPoints(bed.Id,"radish",layout.Take(1).ToArray()).Ok,"Beet vor der Rückkehr anderweitig säen");Drain();yield return 0;  // ↳ Die Belegung durch eine echte Einzelpflanze herstellen.
+                var used=ValleyStore.Encode(V);SwitchTool("sow");yield return 0;Hit("Punktentwurf öffnen");yield return 0;  // ↳ Ein veralteter Entwurf darf die neue Bepflanzung nicht ersetzen.
+                Must(!HasWaitingPoints&&!PointSeedsActive&&Note.Contains("belegt")&&ValleyStore.Encode(V).SequenceEqual(used),"Belegte Fläche mit Hinweis freigeben");  // ↳ Die fehlgeschlagene Wiederaufnahme bleibt ohne Buchung.
+            }  // ↳ Ende der Gegenprobe.
+        }  // ↳ Ende der Prüfung für ungültige Entwürfe.
+        GD.Print("OK PUNKTWECHSEL · gemerkte Verteilung nach Belegung mit Hinweis aufgehoben, nach Neuladen ohne Verweis");  // ↳ Den Geltungsbereich der Sitzung sichtbar festhalten.
         LoadWorld(ValleyStore.Decode(empty));yield return 0;  // ↳ Überlässt der bisherigen Reihenprobe dasselbe leere Beet.
     }  // ↳ Ende von PointSeedChecks
 
@@ -157,14 +183,36 @@ public partial class Main  // ↳ Nutzt die vorhandene Prüffolge für gezeichne
         Choose("pointcrop",Array.IndexOf(CropsList,"carrot"));yield return 0;  // ↳ Wechselt die Art im laufenden Entwurf.
         foreach(var f in Place(132,212))yield return f;  // ↳ Zwischen beiden Radieschen lässt sich keine gerade Trennlinie finden.
         Must(SeedPoints.Count==2&&SeedCultures.All(c=>c=="radish")&&MixedPreview==null&&!V.Busy,"Untrennbare Möhre verändert die Radieschen nicht");  // ↳ Eine Ablehnung darf nichts vormerken.
-        foreach(var f in Place(283,317))yield return f;  // ↳ Setzt die erste zulässige Wurzel auf die rechte Seite.
+        V.F.Seeds["carrot"]=0;var scarce=ValleyStore.Encode(V);  // ↳ Nur die zweite Kultur ist vergriffen.
+        foreach(var f in Place(283,317))yield return f;  // ↳ Der erste Möhrenpunkt bleibt trotz leerem Saatlager bearbeitbar.
         var labels=Ui.SeedLabels=new();  // ↳ Beobachtet die Nummern ab dem zweiten Punkt der zweiten Art.
         foreach(var f in Place(271,187))yield return f;  // ↳ Der zweite Ort schließt eine waagerechte Teilung aus.
         PlantOffset[] expected=[new(-87,-73),new(-37,71),new(83,117),new(71,-13)];  // ↳ Die vier Orte beziehen sich zunächst auf die gemeinsame Mitte.
         Must(SeedPoints.SequenceEqual(expected)&&SeedCultures.SequenceEqual(new[]{"radish","radish","carrot","carrot"})&&  // ↳ Verlangt die richtige Art pro Klick.
             MixedPreview is {Horizontal:false,Offset:2,FirstCrop:"radish",SecondCrop:"carrot"}&&!Ui.HasAction("Anzahl")&&V.F.Tiles.Count==1,  // ↳ Noch ist nur die vorgeschlagene Teilung sichtbar.
             "Zwei Arten mit senkrechter Vorschau ohne vorzeitige Teilung");  // ↳ Meldet eine Abweichung im Vorschauweg.
-        yield return 0;var before=ValleyStore.Encode(V);  // ↳ Behält den ungeteilten Hof für den abschließenden Vergleich.
+        Must(!Ui.HasAction("Punkte säen")&&Ui.HasAction("Saatbedarf"),"Mit fehlender Möhrensaat nur planen");  // ↳ Die erste Kultur kann nicht allein gebucht werden.
+        Hit("Saatbedarf");yield return 0;Ui.AuditPremium();  // ↳ Beide Kulturen gemeinsam überblicken.
+        foreach(var f in Place(305,290))yield return f;  // ↳ Ein Klick neben der Auskunft darf keinen weiteren Punkt setzen.
+        KeyPress(Key.Z,true);yield return 0;  // ↳ Auch die Rücknahme bleibt auf den eigentlichen Entwurf beschränkt.
+        Must(SeedPoints.SequenceEqual(expected)&&!Ui.HasAction("Punkte säen"),"Bedarf schützt die vier Punkte");  // ↳ Weder hinzufügen noch entfernen.
+        Hit("Zum Entwurf");yield return 0;  // ↳ Zur gleichen Einteilung zurückkehren.
+        Must(!V.SowMixedPoints(parent.Id,SeedCultures,SeedPoints).Ok&&ValleyStore.Encode(V).SequenceEqual(scarce),"Fehlende Saat bleibt ohne Teilung und Auftrag");  // ↳ Der Kern verweigert auch eine direkte Bestätigung.
+        Hit("Saatbedarf");yield return 0;Hit("Zum Fachmarkt");yield return 0;yield return 0;  // ↳ Den tatsächlichen Wechsel zum Einkauf vornehmen.
+        Must(HasWaitingPoints&&Ui.HasAction("Artikel carrot")&&V.PendingPurchase==null&&V.FreeSeed("carrot")==0,"Suche zeigt Möhrensaat ohne Kauf");  // ↳ Die fehlende Ware muss selbst ausgewählt werden.
+        Hit("Artikel carrot");yield return 0;Hit("Auf die Liste");yield return 0;Hit("Marktkorb");yield return 0;  // ↳ Den Spieler eine einzelne Portion wählen lassen.
+        decimal funds=V.F.Money;Hit("Fachmarkt bezahlen");yield return 0;  // ↳ Die Ware gehört bis zur Abholung nicht zum freien Saatlager.
+        Must(V.F.Money<funds&&V.OrderedSeed("carrot")==1&&V.FreeSeed("carrot")==0,"Bezahlt und noch nicht frei");  // ↳ Einkaufsmenge und Zahlung abgleichen.
+        decimal paid=V.F.Money;Hit("Abholung starten");Drain();yield return 0;  // ↳ Die Ware tatsächlich zum Hof transportieren.
+        Open("");yield return 0;Hit("Saatgut");yield return 0;Ui.AuditPremium();  // ↳ Über die Saatwahl wieder einsteigen.
+        Hit("Punktentwurf öffnen");yield return 0;yield return 0;  // ↳ Das Ziel mit dem aktuellen Bestand neu prüfen.
+        carrot=V.FreeSeed("carrot");  // ↳ Nur die gekaufte und entladene Portion darf verfügbar sein.
+        Must(carrot==1&&V.F.Money==paid&&!HasWaitingPoints&&Selected==parent.Id&&V.F.Tiles.Count==1&&!V.Busy,"Rückkehr zur Punktsaat ohne Doppelbuchung");  // ↳ Kein automatischer Auftrag bei der Rückkehr.
+        GD.Print("OK PUNKTEINKAUF · Möhrensaat suchen, bezahlen und abholen, beide Arten am selben Beet, vier Punkte ohne zweite Buchung");  // ↳ Den Einkaufsweg von der bloßen Auskunft unterscheiden.
+        World.Focus(new(2.2f,0,3.05f),15);World.Pitch=1.23f;World.Yaw=0;World.Camera(V,0,true);yield return 0;  // ↳ Für den folgenden Abstandsvergleich denselben Blickwinkel herstellen.
+        Must(Ui.HasAction("Punkte säen")&&SeedPoints.SequenceEqual(expected),"Gleicher Entwurf nach Auffüllung");  // ↳ Beide Kulturen müssen gemeinsam ausführbar sein.
+        GD.Print("OK PUNKTVORRAT · Einzelpunkt, Verteilung und Mischsaat vor Einkauf, Rückkehr mit Esc und Knopf, Freigabe nach Auffüllen");  // ↳ Den vollständigen Bedienweg im Prüfbericht ausweisen.
+        yield return 0;var before=ValleyStore.Encode(V);  // ↳ Den Zustand nach der Abholung für die weiteren Gegenproben sichern.
         void Labels(params string[] names)=>Must(labels.SequenceEqual(names),"Gezeichnete Saatnummern · "+string.Join(", ",labels));  // ↳ Prüft auch die Reihenfolge bei wechselnden Kulturen.
         Labels("A1","A2","B1","B2");  // ↳ Sichtbare und fachliche Nummern bleiben je Kultur getrennt.
         Must(SeedSpacingA is {Crop:"radish",Count:2,ClosestCm:>0}&&SeedSpacingB is {Crop:"carrot",Count:2,ClosestCm:>0},"Zwei eigene Mindestabstände");  // ↳ Ausschließlich die jeweils eigenen Wurzeln beeinflussen die Vorausschau.

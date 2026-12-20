@@ -376,6 +376,10 @@ LOG.update(Wiesenbluetenspiel="Wiesenblueten-Linux", Wiesenbluetenkern="Wiesenbl
 PROBE_TYPES.update(Wiesenbluetenspiel="Spiel", Wiesenbluetenkern="Kern")  # ↳ Trennt die Fachregeln für Saat, Beetvergleich und Wildsalat von den Proben im Spiel.
 EVIDENCE.update(Wiesenbluetenkern="Wildsalat, Punktsaat mit anteiliger Ernte und Beetvergleich", Wiesenbluetenspiel="Wiesenblüten, Löwenzahn, Pinselfüllung, Saatpunkte, Dichte und Bodenkarten")  # ↳ Benennt die Probe im Spiel ohne persönliche Bildabnahme.
 
+LOG.update(Hofblickabstand="Hofblick-Linux")  # ↳ Belegt den Pflanzabstand in geteilten Beeten mit dem gesicherten Hofblick-Lauf.
+PROBE_TYPES.update(Hofblickabstand="Kern")  # ↳ Die Probe vergleicht die Arbeitsaufträge vor und nach dem Laden.
+EVIDENCE.update(Hofblickabstand="Punktsaat und Versetzen neben gesetzten Punkten und Reihen an beiden Teilungsachsen, einschließlich vorgemerkter Reihensaat, Übergabe und Laden")  # ↳ Bezieht den Nachbarbereich desselben Beetrahmens ein.
+
 LOG.update(Mischpunktekern="Mischpunkte-Linux", Mischpunktespiel="Mischpunkte-Linux")  # ↳ Bindet die Mischsaat und die Auswahl der Pflegebereiche an den gemeinsamen Lauf.
 PROBE_TYPES.update(Mischpunktekern="Kern", Mischpunktespiel="Spiel")  # ↳ Trennt die Regeln für Teilbeete von den Bedienproben.
 EVIDENCE.update(Mischpunktekern="Gemeinsame Saatplanung mit getrennter Belegung und Ernte", Mischpunktespiel="Punktsaat mit zwei Kulturen und Auswahl ganzer Pflegebereiche")  # ↳ Beschreibt die Linux-Proben im Spiel ohne persönliche Bildabnahme.
@@ -419,6 +423,27 @@ EVIDENCE.update(Sortenanzeigespiel="Herkunft der Ware am Hofstand und Sortenanze
 LOG.update(Versetzenkern="Gasthauswahl-Linux")  # ↳ Der Personaltest gehört zum selben gesicherten Lauf wie die Gasthauswahl.
 PROBE_TYPES.update(Versetzenkern="Kern")  # ↳ Die Probe vergleicht Bauvorschau und Bau direkt im Spielkern.
 EVIDENCE.update(Versetzenkern="Gewächshaus bei übergebener Aussaat, alter Eingang und Freigabe nach Auftragsstopp")  # ↳ Der Vergleich umfasst zwei Phasen und einen geladenen Hof.
+
+LOG.update(Hofblickhandel="Hofblick-Linux", Hofblickverkauf="Hofblick-Linux")  # ↳ Alle vier Prüfungen verwenden denselben gesicherten Quellstand.
+PROBE_TYPES.update(Hofblickhandel="Kern", Hofblickverkauf="Spiel")  # ↳ Die Preisbindung wird im Kern und der Terminhinweis im Handelsfenster geprüft.
+EVIDENCE.update(Hofblickhandel="Preisbindung über Mitternacht bei gleichzeitiger Vertragsabholung derselben Ware", Hofblickverkauf="Markt und Hofstand, Voll- und Teilabholung, erneute Prüfung von Kürzung und Vertragslücke")  # ↳ Die Vorschau bucht keinen Verkauf.
+
+LOG.update(Hofblicksaat="Hofblick-Linux", Hofblicksaatspiel="Hofblick-Linux")  # ↳ Der gesicherte Hofblick-Lauf enthält die Saatreifeprobe.
+PROBE_TYPES.update(Hofblicksaat="Kern", Hofblicksaatspiel="Spiel")  # ↳ Die Zielauswahl im Kern und die Tastatureingaben im Spiel sind getrennte Nachweise.
+EVIDENCE.update(Hofblicksaat="Bestäubte Erbse nach Laden mit einer Restnacht, freier Saatwahl ohne Buchung, vollem Saatlager und vorgemerktem Auftrag")  # ↳ Der Ladevergleich gilt für die reife Mutter und den Auftrag.
+EVIDENCE.update(Hofblicksaatspiel="SeedHintKeys prüft bei 120 % Schrift den Hofhinweis, eine überholte Wahl, die Lagersperre ohne Schlafpfeil und den Weg mit F6, Tab und Eingabe zum Mutterbeet ohne Auftrag")  # ↳ Das Öffnen der Beetansicht löst keine Saatgewinnung aus.
+
+LOG.update(Hofblickschicht="Hofblick-Linux")  # ↳ Die Prüfung nutzt den gesicherten Hofblick-Lauf.
+PROBE_TYPES.update(Hofblickschicht="Kern")  # ↳ Die Zuteilung läuft über reguläre Befehle im Spielkern.
+EVIDENCE.update(Hofblickschicht="Volle Auftragsliste, Brunnenweg und einmalige Einlagerung nach vorzeitigem Schichtende")  # ↳ Der Füllweg ist keine weitere zugeteilte Arbeit.
+
+LOG.update(Hofblickpunkt="Hofblick-Linux")  # ↳ Ordnet die Probe dem vollständigen Lauf Hofblick zu.
+PROBE_TYPES.update(Hofblickpunkt="Spiel")  # ↳ Prüft die Bedarfsanzeige und den Rückweg zum eigenen Beet im Spiel.
+EVIDENCE.update(Hofblickpunkt="Saatbedarf je Kultur, Einkauf und Rückweg zum gemerkten Entwurf in derselben Sitzung")  # ↳ Beschreibt die belegte Teilfunktion.
+
+LOG.update(Hofblickposten="Hofblick-Linux")  # ↳ Ordnet die Probe dem vollständigen Lauf Hofblick zu.
+PROBE_TYPES.update(Hofblickposten="Kern")  # ↳ Prüft die tatsächlich verfügbare Saat je Posten.
+EVIDENCE.update(Hofblickposten="Postenwahl und gebundene Portionen bei der Punktsaat vor und nach Laden und Storno")  # ↳ Beschreibt die belegte Teilfunktion.
 
 LOG.update(Hauswertkern="Hauswert-Linux")  # ↳ Die beiden Änderungen an derselben Teilabholung werden im Lauf Hauswert geprüft.
 PROBE_TYPES.update(Hauswertkern="Kern")  # ↳ Die Probe lädt gezielt geänderte Belege im Spielkern.

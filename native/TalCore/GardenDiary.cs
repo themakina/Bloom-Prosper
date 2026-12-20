@@ -168,13 +168,23 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         int units=Game.HarvestUnits(t),nights=NightsToRipe(t)+(SeedCrop(t.Crop)?2-t.Ripening:0);  // ↳ Die beiden Saatnächte beginnen erst nach der Erntereife.
         if(!CrossProtected(t))return new(units,false,nights,t.Crop==""?"Hier wächst nichts.":t.Ready?"":Unripe(t));  // ↳ Handelsware und unbestäubte Pflanzen erfordern keine Freigabe.
         string when=nights>1?$"Saatreife frühestens in {nights} Nächten.":nights==1?"Noch eine Nacht bis zur Saatreife.":  // ↳ Wachstum vor der Frischernte kann sich verzögern.
-            SeedReady(t)?"Jetzt Saat gewinnen.":"Saat ist reif. Erst Platz im Saatlager schaffen.";  // ↳ Ein voller Vorrat hebt den Zuchtschutz nicht auf.
+            CanSaveSeed(t) is {Ok:false} block?block.Message:"Jetzt Saat gewinnen.";  // ↳ Neben dem Saatlager kann auch das Zuchtbuch die Gewinnung sperren.
         return new(units,true,nights,$"Kreuzung auf Beet {t.Id} schützen. {when}");  // ↳ Benennt die konkrete Mutterpflanze bei mehreren parallelen Kreuzungen.
     }  // ↳ Ende der Ernteauskunft.
     StartStep? CrossStep(){  // ↳ Weist erst nach den freien Beeten auf die eigene Saat hin.
         if(Busy||InHand>0)return null;  // ↳ Laufende Arbeiten und Rücktransport behalten Vorrang.
-        var dam=F.Tiles.Where(t=>CrossProtected(t)&&AwaitingHarvest(t)).MaxBy(t=>t.Ripening);  // ↳ Zeigt zuerst die am weitesten gereifte Kreuzung.
-        return dam==null?null:new(StartStage.Grow,"","Kreuzung für Saat stehen lassen",HarvestInfo(dam).Reason,dam.Id);  // ↳ Aktiviert kein Erntewerkzeug.
+        Tile? dam=null;StartStep? blocked=null;  // ↳ Eine zweite, auswählbare Mutter soll trotz eines vollen Saatlagers der ersten Kultur erreichbar sein.
+        foreach(var t in F.Tiles){  // ↳ Bei gleicher Reife bleibt die Reihenfolge der Beete erhalten.
+            if(!CrossProtected(t)||!AwaitingHarvest(t))continue;  // ↳ Vorgemerkte oder vergebene Arbeiten bleiben unangetastet.
+            if(t.Ripening<2){  // ↳ Die letzte Nacht bleibt sichtbar, wenn noch keine Mutter saatbereit ist.
+                if(dam==null||t.Ripening>dam.Ripening)dam=t;  // ↳ Die am weitesten gereifte Kreuzung steht zuerst an.
+                continue;  // ↳ Vor der Saatreife wird keine Wahl angeboten.
+            }  // ↳ Ende der Wartezeitprüfung.
+            var choice=CanSaveSeed(t);  // ↳ Dieselbe Prüfung wie beim ausdrücklichen Saatauftrag liefert den genauen Sperrgrund.
+            if(choice.Ok)return new(StartStage.Grow,"inspect",$"Saatreife auf Beet {t.Id}","Jetzt Saat gewinnen. Die Frischernte würde die Kreuzung aufgeben.",t.Id);  // ↳ Nur zum Beet führen, die Nutzung bleibt offen.
+            blocked??=new(StartStage.Grow,"",$"Saatgewinnung auf Beet {t.Id} gesperrt",choice.Message,t.Id);  // ↳ Keine weitere Nacht empfehlen, wenn Platz fehlt.
+        }  // ↳ Alle noch verfügbaren Kreuzungen sind berücksichtigt.
+        return blocked??(dam==null?null:new StartStep(StartStage.Grow,"","Kreuzung für Saat stehen lassen",HarvestInfo(dam).Reason,dam.Id));  // ↳ Erst wenn keine Kreuzung ausgereift ist, bleiben Reifenächte abzuwarten.
     }  // ↳ Ende des Zuchthinweises.
     internal bool SeedReady(Tile t)=>t.RemainingCrop==0&&SeedCrop(t.Crop)&&t.Ready&&t.Ripening==2&&F.Seeds[t.Crop]<100_000_000;  // ↳ SeedReady liefert t.RemainingCrop==0&&SeedCrop(t.Crop)&&t…
     // The seed carrier gives as many portions as it would have borne units.

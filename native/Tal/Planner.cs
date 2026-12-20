@@ -333,7 +333,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(seedArea!=0&&(V.By(seedArea) is not {Grows:true,Owner:0} site||site.Form?.Slice!=seedSlice||F.Find(seedArea) is not {Crop:""})){  // ↳ Ein geänderter Zuschnitt ist kein sicherer Ersatz für die gewählte Fläche.
             seedArea=0;App.Tell("Der Bereich ist geändert oder belegt. Wähle ein freies Beet neu.");  // ↳ Löst nur die örtliche Auswahl und behält den gespeicherten Saatplan.
         }  // ↳ Ende der Zielprüfung.
-        Side("Garten   /   Aussaat","Saatgut",614);  // ↳ Zeigt die normale Auswahl der Beetkulturen.
+        Side(App.HasWaitingPoints?"":"Garten   /   Aussaat","Saatgut",614);  // ↳ Zeigt die normale Auswahl der Beetkulturen.
+        if(App.HasWaitingPoints)Button(Left,127,178,32,"Zum Entwurf",App.ResumePoints,size:15,control:"Punktentwurf öffnen",  // ↳ Den Rückweg getrennt vom gespeicherten flächigen Saatplan anbieten.
+            advice:"Die vor dem Fachmarktbesuch gemerkten Punkte prüfen und weiterbearbeiten.");  // ↳ Nur die Vorschau wieder öffnen.
         int row=0;  // ↳ Initialisiert row mit 0
         Button(Left+133,169,106,34,"Punktsaat",()=>App.BeginPointSeeds(seedArea),size:15,  // ↳ Startet ohne Saatverbrauch und übernimmt ein gezielt aufgerufenes Beet.
             blocked:seedArea!=0&&V.By(seedArea) is not {Kind:"bed",Owner:0}?"Wähle ein eigenes Freilandbeet.":null,  // ↳ Gewächshäuser behalten ihr bestehendes Saatmuster.

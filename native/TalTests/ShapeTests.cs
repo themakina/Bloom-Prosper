@@ -3,6 +3,89 @@ using Tal;  // ↳ Importiert Tal
 public static class ShapeTests  // ↳ Definiert die Klasse ShapeTests
 {  // ↳ Beginn von ShapeTests
     static void Check(bool yes,string fact){if(!yes)throw new Exception("Planung · "+fact);}  // ↳ Definiert die Aktion Check
+    static void SectionSpacing(){  // ↳ Vergleicht dieselben Weltpunkte bei gemeinsamer und getrennter Aussaat.
+        const string a="radish",b="carrot";  // ↳ Beide Kulturen verlangen bei Normaldichte vierzehn Zentimeter.
+        var v=Valley.Create(263);  // ↳ Beginnt auf freier Fläche mit einem Standardbeet.
+        void FinishWork(){  // ↳ Wartet nur auf die tatsächlich eingeplanten Handgriffe.
+            for(int i=0;i<8000&&v.Busy;i++)v.Advance(.1/Valley.ClockRate);  // ↳ Arbeitet in Zehnteln einer Spielminute.
+            Check(!v.Busy,"Arbeit an der Teilungsgrenze hängt");  // ↳ Eine blockierte Kette darf keine erfolgreiche Aussaat vortäuschen.
+        }  // ↳ Ende der Arbeitskontrolle.
+        Check(v.Order("hoe",new(0,0)).Ok,"Beet für Grenzabstand");FinishWork();  // ↳ Die spätere Schnittlinie liegt genau in der Mitte.
+        v.F.Seeds[a]=v.F.Seeds[b]=1;  // ↳ Jeweils eine freie Portion deckt genau den geplanten Auftrag.
+        int first=v.F.Tiles.Single().Id;var empty=ValleyStore.Encode(v);  // ↳ Beide Achsen erhalten dasselbe ungeteilte Ausgangsbeet.
+        foreach(bool horizontal in new[]{false,true}){  // ↳ Prüft den Abstand in Ost- und Südrichtung.
+            v=ValleyStore.Decode(empty);  // ↳ Entfernt alle Spuren der anderen Versuchsrichtung.
+            PlantOffset P(int cm)=>horizontal?new(0,cm):new(cm,0);  // ↳ Misst in Zentimetern ab der jeweiligen Beetmitte.
+            var reference=v.CheckMixedPoints(first,[a,b],[P(-5),P(5)],out _);  // ↳ Gemeinsame Punktsaat mit zehn Zentimetern Abstand.
+            Check(!reference.Ok&&reference.Message.Contains("14 cm")&&v.CheckMixedPoints(first,[a,b],[P(-5),P(9)],out _).Ok,"Grenze der gemeinsamen Aussaat");  // ↳ Verankert Ablehnung und zulässige Gleichheit am vorhandenen Mischplan.
+            Check(v.SplitBed(first,horizontal,1).Ok,"Manuelle Teilung durch die Mitte");  // ↳ Die neuen Mittelpunkte liegen je fünfzig Zentimeter vom Schnitt entfernt.
+            int second=v.F.Tiles.Single(t=>t.Id!=first).Id;  // ↳ Die zweite Hälfte bekommt ein eigenes Arbeitsziel.
+            Check(v.SowPoints(first,a,[P(45)]).Ok&&v.FreeSeed(a)==0,"Erster Punkt fünf Zentimeter vor der Grenze");  // ↳ Die erste Wurzel ist bereits vor dem Anwachsen vorgemerkt.
+            void Neighbour(string stage){  // ↳ Prüft die zweite Seite sowohl neben geplantem als auch neben vorhandenem Bestand.
+                var before=ValleyStore.Encode(v);  // ↳ Hält sämtliche Aufträge, Positionen und Saatmengen fest.
+                var preview=v.CheckSowPoints(second,b,[P(-45)]);var order=v.SowPoints(second,b,[P(-45)]);  // ↳ Die zweite Wurzel läge nur zehn Zentimeter entfernt.
+                Check(!preview.Ok&&!order.Ok&&preview.Message==order.Message&&preview.Message.Contains("14 cm"),  // ↳ Beide Befehle müssen den tatsächlich erforderlichen Mindestabstand nennen.
+                    $"Teilabstand {stage} · waagerecht {horizontal} · Vorschau {preview.Message} · Auftrag {order.Message}");  // ↳ Macht die betroffene Achse und den falschen Bedienweg erkennbar.
+                Check(v.CheckSowPoints(second,b,[P(-41)]).Ok&&v.DistributeSeeds(second,b,3,out var spread).Ok&&  // ↳ Genau vierzehn Zentimeter sowie die automatische Verteilung bleiben erlaubt.
+                    v.CheckSowPoints(second,b,spread).Ok&&v.FreeSeed(b)==1&&before.SequenceEqual(ValleyStore.Encode(v)),stage+" · Vorschau hat den Hof verändert oder zulässige Punkte gesperrt");  // ↳ Eine abgelehnte Aussaat bindet keine zweite Portion.
+            }  // ↳ Ende der Nachbarprüfung.
+            Neighbour("vorgemerkt");v=ValleyStore.Decode(ValleyStore.Encode(v));Neighbour("Vormerkung geladen");  // ↳ Prüft das noch leere Nachbarbeet mit laufendem Auftrag.
+            v.Cancel();  // ↳ Nimmt den ersten Auftrag vor Beginn zurück.
+            Check(v.FreeSeed(a)==1&&v.CheckSowPoints(second,b,[P(-45)]).Ok,"Abbruch gibt den Nachbarpunkt frei");  // ↳ Keine unsichtbare Reservierung nach Rücknahme.
+            Check(v.SowPoints(first,a,[P(45)]).Ok,"Ersten Punkt erneut setzen");FinishWork();  // ↳ Ersetzt den Auftrag durch die tatsächliche Pflanze.
+            Neighbour("bepflanzt");v=ValleyStore.Decode(ValleyStore.Encode(v));Neighbour("Bestand geladen");  // ↳ Der Lagerzustand darf die Abstandsregel nicht verändern.
+            Check(v.SowPoints(second,b,[P(-41)]).Ok,"Vierzehn Zentimeter gemeinsam zulässig");FinishWork();  // ↳ Führt den Grenzfall tatsächlich aus.
+            v=ValleyStore.Decode(ValleyStore.Encode(v));  // ↳ Prüft das Versetzen an den gespeicherten Pflanzen.
+            var stable=ValleyStore.Encode(v);var review=v.ReviewPlace(second,0,P(-45));  // ↳ Vorschau auf eine nachträgliche Verschiebung zum Nachbarpunkt.
+            Check(!review.OK&&review.Reason.Contains("14 cm")&&!v.SetPlace(second,0,P(-45)).Ok&&!v.SetPlace(first,0,P(46)).Ok&&  // ↳ Schützt beide Richtungen auch einen Zentimeter unter der Grenze.
+                stable.SequenceEqual(ValleyStore.Encode(v)),"Verschieben über die Abstandsschranke");  // ↳ Beide Wurzeln bleiben am vorherigen Ort.
+            var legacy=ValleyStore.Decode(stable);legacy.History(legacy.F.Find(second)!)!.Positions![0]=P(-45);  // ↳ Bildet den früher möglichen Abstand von zehn Zentimetern im Bestand nach.
+            legacy=ValleyStore.Decode(ValleyStore.Encode(legacy));  // ↳ Alte gültige Pflanzen dürfen das Speichern und Laden nicht blockieren.
+            Check(legacy.History(legacy.F.Find(second)!)!.Positions![0]==P(-45)&&legacy.SetPlace(second,0,P(-41)).Ok,"Alten Bestand unverändert laden und korrigieren");  // ↳ Der Spieler kann die Enge selbst auflösen.
+            Check(v.Order("uproot",v.By(first)!.At).Ok,"Nachbarpflanze entfernen");FinishWork();  // ↳ Löst die Belegung über den üblichen Handgriff.
+            Check(v.SetPlace(second,0,P(-45)).Ok&&v.F.Seeds[a]==0&&v.F.Seeds[b]==0,"Entfernen gibt Abstand ohne Saatgutschrift frei");  // ↳ Der vormals blockierte Punkt ist wieder nutzbar.
+        }  // ↳ Ende der beiden Schnittachsen.
+        foreach(bool horizontal in new[]{false,true}){  // ↳ Eine schmale Reihensaat kann dicht an beiden Arten von Teilungsgrenzen stehen.
+            v=Valley.Create(263);v.F.Money=300;v.F.Seeds[a]=v.F.Seeds[b]=1;  // ↳ Richtet für jede Achse einen unabhängigen Hof mit zwei Portionen ein.
+            Cell Corner(int x,int z)=>horizontal?new(z,x):new(x,z);  // ↳ Vertauscht die Achsen des gesamten Umrisses.
+            PlantOffset P(int cm,int along=0)=>horizontal?new(along,cm):new(cm,along);  // ↳ Misst vom Mittelpunkt des jeweiligen Teilbereichs aus.
+            Check(v.PrepareBeds([Corner(84,0),Corner(200,0),Corner(200,400),Corner(84,400)],PlotStyle.InkBed).Ok,"Freies Beet für Randreihe");FinishWork();  // ↳ Der erste Streifen belegt von der ersten Meterzelle nur 16 cm.
+            int strip=v.F.Tiles.Single().Id;  // ↳ Der ursprüngliche Teil behält seine Kennung.
+            Check(v.SplitBed(strip,horizontal,1).Ok&&v.F.Find(strip)!.SquareMetres==.64,"Randstreifen mit 0,64 m²");  // ↳ Der schmale Bereich bietet drei Radieschen Platz.
+            int next=v.F.Tiles.Single(t=>t.Id!=strip).Id;  // ↳ Der angrenzende Meter bleibt für die Möhren frei.
+            Check(v.Engage("tomke",Contract.Aushilfe).Ok&&v.SetDuties("tomke",0,false).Ok&&v.BookShift("tomke",v.F.Day,300,240).Ok,"Schicht für Reihensaat");  // ↳ Die Aushilfe übernimmt ausschließlich den zugewiesenen Auftrag.
+            void WaitUntil(Func<bool> ready,string why){  // ↳ Beobachtet den tatsächlichen Schichtverlauf auf beiden Achsen.
+                for(int i=0;i<8000&&!ready();i++)v.Advance(.1/Valley.ClockRate);  // ↳ Geht in Zehnteln einer Spielminute vor.
+                Check(ready(),why);  // ↳ Ein offen gebliebener Auftrag darf die Prüfung nicht bestehen.
+            }  // ↳ Ende der Wartezeit.
+            WaitUntil(()=>v.Crew.Single().OnDuty,"Schicht am Randstreifen");  // ↳ Beginnt vor der ersten Zuteilung.
+            void RowGap(string phase){  // ↳ Die mittlere Radieschenwurzel steht acht Zentimeter vor dem Schnitt.
+                var before=ValleyStore.Encode(v);  // ↳ Speichert Bindungen, Beetdaten und Geld für die Gegenprobe.
+                var view=v.SketchSowPoints(next,b,[P(-45)]);var check=v.CheckSowPoints(next,b,[P(-45)]);  // ↳ Fünf Zentimeter jenseits des Schnitts ergeben dreizehn Zentimeter Abstand.
+                var attempt=v.SowPoints(next,b,[P(-45)]);  // ↳ Versucht den Auftrag auch ohne Freigabe der Anzeige.
+                Check(!view.Ok&&!check.Ok&&!attempt.Ok&&view.Message.Contains("14 cm")&&check.Message==view.Message&&attempt.Message==view.Message,  // ↳ Vorschau und eigentlicher Auftrag müssen die Reihenwurzel berücksichtigen.
+                    $"Randreihe {phase} · waagerecht {horizontal} · 13 cm · {view.Message} · {attempt.Message}");  // ↳ Der Fehlertext unterscheidet Auftrag und Pflanzenbestand.
+                Check(v.CheckSowPoints(next,b,[P(-44)]).Ok&&v.DistributeSeeds(next,b,3,out var spread).Ok&&v.CheckSowPoints(next,b,spread).Ok&&  // ↳ Sechs Zentimeter neben dem Schnitt sind exakt erlaubt, die automatische Wahl bleibt möglich.
+                    before.SequenceEqual(ValleyStore.Encode(v)),phase+" · Abstand, Verteilung oder Bestand");  // ↳ Die Vorschau darf keine weitere Saat binden.
+            }  // ↳ Ende der Prüfung auf denselben Weltpositionen.
+            Check(v.Order("sow",v.By(strip)!.At,a).Ok,"Eigene Reihensaat am Rand");RowGap("vorgemerkt");  // ↳ Der Auftrag enthält noch keine einzeln gespeicherten Setzpunkte.
+            Check(v.AssignStaff("tomke","sow",strip).Ok,"Reihe an Aushilfe übergeben");  // ↳ Das vorgesehene Pflanzmuster bleibt bei der Übergabe erhalten.
+            v=ValleyStore.Decode(ValleyStore.Encode(v));RowGap("Personalauftrag geladen");  // ↳ Auch die vorgemerkte Personalreihe schützt die Mitte.
+            WaitUntil(()=>v.StaffHolder("sow",strip)==null,"Randreihe ausgeführt");  // ↳ Wartet auf das Ende der tatsächlichen Aussaat.
+            v=ValleyStore.Decode(ValleyStore.Encode(v));var row=v.F.Find(strip)!;  // ↳ Prüft die gewachsene Reihe nach erneutem Laden.
+            var positions=v.PlantPlaces(row);  // ↳ Kontrolliert die verwendeten Weltpunkte unabhängig von der Vorschau.
+            Check(row.Crop==a&&row.SpotCount==0&&positions.Length==3&&PlantOffset.At(positions[1])==P(0),"Radieschen in der Streifenmitte");  // ↳ Die Mittelwurzel liegt bei 92 cm und nicht am Rand des ganzen Meters.
+            RowGap("Reihe geladen");  // ↳ Eine normale Reihe besitzt noch keine gespeicherten Änderungen an Einzelplätzen.
+            Check(v.SetPlace(strip,0,P(0,-110)).Ok,"Äußere Pflanze der Reihe versetzen");RowGap("teilweise versetzt");  // ↳ Die Änderung einer Randpflanze darf die übrigen Plätze nicht unsichtbar machen.
+            Check(v.SowPoints(next,b,[P(-44)]).Ok,"Möhre im Grenzabstand säen");FinishWork();  // ↳ Belegt tatsächlich den gerade noch zulässigen Standort.
+            Check(!v.ReviewPlace(next,0,P(-45)).OK&&!v.SetPlace(next,0,P(-45)).Ok,"Versetzen zur unveränderten Reihenwurzel");  // ↳ Ein späterer Umzug darf den Abstand nicht unterschreiten.
+            Check(v.SetPlace(strip,1,P(-3)).Ok&&v.SetPlace(next,0,P(-45)).Ok,"Alter Reihenplatz nach Umsetzen frei");  // ↳ Eine versetzte Wurzel ersetzt den ursprünglichen Platz vollständig.
+            v=ValleyStore.Decode(ValleyStore.Encode(v));  // ↳ Lädt den Zustand mit zwei ausdrücklich veränderten Reihenplätzen.
+            Check(v.F.Seeds[a]==0&&v.F.Seeds[b]==0&&PlantOffset.At(v.PlantPlaces(v.F.Find(next)!)[0])==P(-45),"Beide Saaten genau einmal verbraucht");  // ↳ Eine Portion je Kultur genügt auch nach der Korrektur.
+        }  // ↳ Ende der Gegenprobe mit eigener, übergebener und teilweise versetzter Reihe.
+        Console.WriteLine("OK TEILABSTAND · beide Achsen, 10 cm gesperrt, 14 cm erlaubt, Auftrag und Bestand nach Laden, Versetzen, Abbruch und Entfernen · Reihe und Personalauftrag bei 13 und 14 cm");  // ↳ Belegt die gleichen Regeln für beide Bedienwege.
+    }  // ↳ Ende der Probe zur geteilten Punktsaat.
+
     static void MixedPoints(){  // ↳ Prüft die Zuordnung frei gesetzter Wurzeln zu zwei selbständig nutzbaren Kulturen.
         var v=Valley.Create(263);  // ↳ Legt einen reproduzierbaren Hof an.
         void Complete(){  // ↳ Lässt die Figur alle vorgemerkten Schritte ausführen.
@@ -384,6 +467,7 @@ public static class ShapeTests  // ↳ Definiert die Klasse ShapeTests
         Console.WriteLine("OK DREHFORM · eigenes S, Vierteldrehung, Versetzen, zwei Bauphasen, Laden, 3,44 m², 0 €, 14 Radieschen und vier Drehungen am Ort");  // ↳ Erscheint erst nach dem vollständigen Rundlauf.
     }  // ↳ Ende der Gegenprobe für die freie Kontur.
     internal static void FreeBeds(){  // ↳ Definiert die Aktion FreeBeds
+        SectionSpacing();  // ↳ Prüft den Abstand über beide Achsen eines geteilten Beetes.
         MixedPoints();  // ↳ Prüft die gemeinsame Wahl zweier Arten und ihren getrennten Verlauf.
         PointCuts();  // ↳ Frei gesetzte Wurzeln über mehrere Rückschnitte und Ladevorgänge begleiten.
         SeedSpacingChecks();  // ↳ Vergleicht Abstandsvorschau und tatsächlich gewachsene Wurzeln.
