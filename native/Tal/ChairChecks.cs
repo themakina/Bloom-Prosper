@@ -58,7 +58,8 @@ public partial class Main{  // ↳ Prüft das Gestaltungswerkzeug direkt am gedr
         InspectPiece(id,1,false);yield return 0;Hit("Stuhl gestalten");yield return 0;Hit("Lasur Fjord");yield return 0;yield return 0;  // ↳ Färbt nur den ersten Sitz über die Einzelkarte.
         var preview=World.ChairMesh(id);CheckChairMesh(original,preview,1,true);  // ↳ Die neue Lasur muss die bisherigen Texturkoordinaten nutzen.
         var varnish=(ShaderMaterial)Architecture.BoardFinish;  // ↳ Prüft dieselben Werkstoffkarten für unberührtes und neu lasiertes Holz.
-        foreach(string map in new[]{"layer_colour","layer_normal","layer_rough"})Must(varnish.GetShaderParameter(map).AsGodotObject() is Texture2D,"Holzkarte fehlt · "+map);  // ↳ Farbe allein darf Maserung und Glanz nicht ersetzen.
+        Must(varnish.GetShaderParameter("joinery").AsBool(),"Faser längs zum Brett und ortsfeste Patina am Holz");  // ↳ Die fein gemaserte Holzaufnahme benötigt die umgekehrte Achsenfolge.
+        foreach(string map in new[]{"layer_colour","layer_normal","layer_rough","patina_colour","patina_normal","patina_rough"})Must(varnish.GetShaderParameter(map).AsGodotObject() is Texture2D,"Holzkarte fehlt · "+map);  // ↳ Farbe allein darf Maserung und Glanz nicht ersetzen.
         var colour=BoardSurface(preview,left);  // ↳ Vergleicht die Vorschau nach dem tatsächlichen Bezahlen.
         Hit("Stuhl beauftragen");yield return 0;Open("");yield return 0;  // ↳ Schließt das Farbfenster und prüft das gebaute Stück.
         Must(colour.Length>700&&plate.Length>700&&neighbour.Length==colour.Length&&BoardSurface(World.ChairMesh(id),left).SequenceEqual(colour),$"Vollständiges Holzbild nach Auftrag · {colour.Length}, {plate.Length}, {neighbour.Length}");  // ↳ Schützt vor leeren oder falsch ausgewählten Flächen.
