@@ -445,6 +445,22 @@ LOG.update(Hofblickposten="Hofblick-Linux")  # ↳ Ordnet die Probe dem vollstä
 PROBE_TYPES.update(Hofblickposten="Kern")  # ↳ Prüft die tatsächlich verfügbare Saat je Posten.
 EVIDENCE.update(Hofblickposten="Postenwahl und gebundene Portionen bei der Punktsaat vor und nach Laden und Storno")  # ↳ Beschreibt die belegte Teilfunktion.
 
+LOG.update(Solarspeicher="Solarhof-Linux")  # ↳ Ordnet die Probe dem vollständigen Lauf Solarhof zu.
+PROBE_TYPES.update(Solarspeicher="Kern")  # ↳ Prüft die Energiebilanz des Schuppens.
+EVIDENCE.update(Solarspeicher="Anschaffung, Tagesabschluss, wirksame Ladung und Stromlimit bei zwei Regentagen")  # ↳ Beschreibt die belegte Teilfunktion.
+
+LOG.update(Solarkasse="Solarhof-Linux")  # ↳ Ordnet die Probe dem vollständigen Lauf Solarhof zu.
+PROBE_TYPES.update(Solarkasse="Kern")  # ↳ Prüft die zugehörigen Anlagen an zwei Standorten.
+EVIDENCE.update(Solarkasse="Kauf, Restwert und Neueinbau am selben Tag, Übernahme und Zuordnung der Anlagen")  # ↳ Beschreibt die belegte Teilfunktion.
+
+LOG.update(Solarkarte="Solarhof-Linux")  # ↳ Ordnet die Probe dem vollständigen Lauf Solarhof zu.
+PROBE_TYPES.update(Solarkarte="Kern")  # ↳ Prüft den Eintrag mit eigenen Voraussetzungen.
+EVIDENCE.update(Solarkarte="Karte und gültige Werte für Preis und Kapazität des Speichers")  # ↳ Beschreibt die belegte Teilfunktion.
+
+LOG.update(Solarspiel="Solarhof-Linux")  # ↳ Ordnet die Probe dem vollständigen Lauf Solarhof zu.
+PROBE_TYPES.update(Solarspiel="Spiel")  # ↳ Prüft die Bedienung im Kühlfenster mit großer Schrift.
+EVIDENCE.update(Solarspiel="Speicher am eigenen Solardach kaufen, Strom aufheben oder zum Kühlen verwenden und wieder laden")  # ↳ Beschreibt die belegte Teilfunktion.
+
 LOG.update(Hauswertkern="Hauswert-Linux")  # ↳ Die beiden Änderungen an derselben Teilabholung werden im Lauf Hauswert geprüft.
 PROBE_TYPES.update(Hauswertkern="Kern")  # ↳ Die Probe lädt gezielt geänderte Belege im Spielkern.
 EVIDENCE.update(Hauswertkern="Teilabholung am Haus mit unabhängig veränderter Zahlung oder Stückzahl")  # ↳ Preis und Menge werden getrennt mit dem Vertrag verglichen.

@@ -1,5 +1,28 @@
 # 1.4.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Solarstrom für die Kühlzelle
+
+[Spielcode fba5dd993e06](https://github.com/themakina/Bloom-Prosper/commit/fba5dd993e06d7545724b601c3f58832f37632c93d21f64c87ceb4c7b3222b7c) · [Prüfstand a885eec9c846](https://github.com/themakina/Bloom-Prosper/commit/a885eec9c8468c33054931bbf79f01e906a846f3e0b60f2d6c63223ea276b5a9) · [Linux-Protokoll](Tests31/Solarhof-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Solarhof-Linux.txt 'Solardach, Ladung, Kassenplan und Kühlrisiko am Schuppen unter Linux. Persönliche Abnahme offen.' --regen --tal-regen --tal-kauf --tal-betrieb --preiswege --preisschutz --regeln --tal-regeln --enterprise
+```
+
+**Kühlung bei Regen.** Mit sechs Äpfeln und 120 % Schrift vergleicht der Spieltest beide Entscheidungen bei gleicher Ladung. 0,34 kWh Entladung sparen beim vorgegebenen Tarif 0,12 €. Im Speicher bleiben 1,28 kWh. Der Zähler weist 0,34 kWh Entladung aus. Der Kern prüft mit zwölf Äpfeln zwei Regentage. Im ersten Betrieb werden 0,16 € abgebucht. Am zweiten Abend sind es 0,50 €. Bei 16 Cent Tageslimit stoppt die zweite Kühlung und der Speicher lädt 0,45 kWh. Ein Hinweis zur Freigabe erscheint nur bei ausreichender Reserve und unverändert möglichem Betrieb der übrigen Kühlzellen.
+
+**Kassenentscheidung.** Bei 39,62 € reichen Kaufpreis und Netzstrom genau. Bei 39,50 € nennt die Vorschau den Ausfall. Die getrennte Probe mit zwölf Karpfen weist am zweiten Abend 0,16 € fehlende Deckung und den tatsächlichen Verderb aus. Die Anlagenprobe vergleicht zwei Orte, Kauf, Eröffnung, Restwert und Neueinbau am selben Tag. Die vollständige Abschreibung wird am Stichtag geprüft. Das ist kein Lauf über acht gespielte Jahre.
+
+**Inhalte.** Nach dem Release-Build der Kernproben prüfen `python3 -B native/Tools/inhalte.py check` und `python3 -B native/Tools/inhalte.py audit` die erzeugten Katalogseiten, die isolierte Kopie und die Übernahme eines vollständigen älteren Kühlprofils. Der gesonderte Importtest behält eigenen Tarif und Text bei und lehnt alle 14 unvollständigen Kombinationen ab. Die Betriebsrechnung braucht keinen Modelldienst.
+
+**Ergänzende Kernproben unter Linux außerhalb des Standardlaufs.** Für beide Vergleichshöfe gelten Startwert 263, 500 € Versuchskasse, ein Schuppen bei (4, 3) mit Kühlzelle und Solardach. Nur ein Hof kauft den leeren Speicher. Der Versuchsbestand wird wie in der Lagerprobe in den Hausbestand gestellt, dann in zwei Fahrten zu je sechs Stück in die Zelle geliefert. In der Jahresprobe bleibt die Ware im Lager. Die gesonderte Kurzprobe führt bis zum Verkauf.
+
+- **Kühlgrenze.** Zwei sonnige Tage ohne Ware, danach zwei Regentage mit zwölf frisch eingelagerten Karpfen, Intensiv und 20 Cent Limit. Ohne Speicher würden je Abend 0,50 € nötig. Die Kühlung steht und am fünften Tag sind alle zwölf verdorben. Mit 2,40 kWh Anfangsladung am dritten Tag werden zuerst 1,48 und dann 0,92 kWh entnommen. Netzstrom kostet 0 und 0,19 €. Am fünften Tag gelangen zwölf frische Karpfen auf zwei Fahrten zurück ins Haus. Nach jeder Nacht und jeder Rückfahrt laden. Zusätzlich den Versuch ohne Speicher mit 50 Cent Tageslimit wiederholen. Die Kühlung kostet 1,00 € für zwei Tage. Auf beiden Höfen mit erhaltener Ware werden am Markt je sechs Stück für 54,10 € und 42,80 € übergeben. Nach jeder Übergabe Hofkasse, Käuferbudget und Restware prüfen und neu laden. 96,90 € sind der Umsatz mit bereitgestellter Testware. Der Beschaffungspreis ist damit nicht bewertet. Eine vertragliche Lieferung wurde hier nicht geprüft.
+- **Vergleich über 56 Tage.** Natürliches Wetter, 500 Cent Stromlimit. Bei leerem Lager an jedem dritten Tag der Woche zwölf Äpfel einstellen. Sparsam an Tag 1 und danach alle vier Tage, sonst Intensiv. Jede Woche speichern und laden. Beide Höfe benötigen 61,08 kWh für die Kühlung. Der Hof mit Speicher gewinnt vom Dach 54,37 kWh. Davon werden 36,90 direkt verbraucht und 9,36 gespeichert, 1,08 gehen beim Laden verloren und 7,03 bleiben ungenutzt. Nach Entnahme von 6,96 verbleiben 2,40 kWh. Die Netzkosten sinken im Vergleich von 8,19 auf 5,84 €. Die Ersparnis dieses Versuchs deckt den Kaufpreis von 39,50 € im ersten Jahr nicht. Eine allgemeine Amortisationsdauer folgt daraus nicht.
+- **Ladegrenzen.** Für alle 43.621 Paare aus 0 bis 180 Hundertstel kWh Überschuss und 0 bis 240 Hundertstel kWh Ladung mit ganzen Hundertsteln gegenrechnen. Die neue Ladung ist das Minimum aus freiem Platz und neun Zehnteln des Überschusses, abgerundet. Wird der Speicher voll, die dafür nötige Eingangsenergie auf Hundertstel aufrunden. Zufluss, Verlust und Rest ergeben den Überschuss. Den Wert mit 0,34 € je kWh auf Cent runden.
+- **Übernahme.** Gegen Spielcode 716c5c88 dieselben zehn mitgelieferten Höfe laden und die Zustandsprüfsumme vergleichen. Zusätzlich im Vorgänger mit 520 € fünf Zustände erzeugen. Start, Kühlzelle, Solardach mit Intensiv und 12 Cent Tageslimit, erster Tagesabschluss sowie Rückbau wurden bytegleich geladen und gespeichert.
+
+**Grenzen.** Der Speicher gehört nur zur Kühltechnik am selben Schuppen. Das Tagesmodell verwendet in der Vorschau gleichbleibendes Wetter und gleichen Bedarf. Die persönliche Beurteilung von Bedienung und Balance steht aus.
+
 ## Saatbedarf und Liefertermine auf dem Hof
 
 [Spielcode 716c5c88e148](https://github.com/themakina/Bloom-Prosper/commit/716c5c88e148b880b1e2173f6a342bf9539fcbb6a4b0fbf9b094582d3bfde777) · [Prüfstand cc23163b8c6a](https://github.com/themakina/Bloom-Prosper/commit/cc23163b8c6a5dd8ba5b61523f95a66c233ad3d2a1da7251ba5ed85083e3c5da) · [Linux-Protokoll](Tests31/Hofblick-Linux.txt)

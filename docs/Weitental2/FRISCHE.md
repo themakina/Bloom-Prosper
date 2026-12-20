@@ -2,7 +2,7 @@
 
 [Startseite](../../README.md) · [Spielanleitung](../../WEITENTAL.md) · [Alle Spieltipps](SPIELTIPPS.md)
 
-[Drei Verkaufswege](#drei-wege-zum-kunden) · [Etat der Haushalte](#warum-kauft-ein-haushalt-nichts) · [Kühlung planen](#wenn-die-ernte-bis-morgen-bleiben-soll) · [Stromkosten](#kühlstufen-vergleichen-und-platz-schaffen) · [Erfolg prüfen](#was-hat-sich-gelohnt)
+[Drei Verkaufswege](#drei-wege-zum-kunden) · [Etat der Haushalte](#warum-kauft-ein-haushalt-nichts) · [Kühlung planen](#wenn-die-ernte-bis-morgen-bleiben-soll) · [Stromkosten](#kühlstufen-vergleichen-und-platz-schaffen) · [Stromreserve](#wann-lohnt-sich-die-stromreserve) · [Erfolg prüfen](#was-hat-sich-gelohnt)
 
 ## Die ersten Radieschen verkaufen
 
@@ -48,6 +48,7 @@ Unter **Ausruhen → Nachtvorschau** siehst du den heutigen Ablauf, die Wirkung 
 | Schuppen mit einem Feld | **85 €** für Lagerraum mit Platz für eine Kühlzelle |
 | Kühlzelle je Feld | **52,50 €** für bis zu zwölf gekühlte Portionen |
 | Solardach je Schuppen | **69,50 €** für eigenen Strom je nach Wetter und Saison. Überschuss lässt sich nicht verkaufen. |
+| Batteriespeicher je Solardach · **In Entwicklung** | **39,50 €** für bis zu 2,40 kWh [Stromreserve](#wann-lohnt-sich-die-stromreserve) |
 
 Stelle die Leistung und das Tageslimit am Schuppen ein. Drei Kühlpunkte bringen einen weiteren Tag. Die sparsame Stufe gibt einen Punkt je aktiver Nacht, die intensive zwei. Die Verlängerung ist auf die anfängliche Lagerdauer und höchstens zehn Tage begrenzt. Ohne genügende Kasse oder über dem Limit bleibt die Zelle für diesen Tag aus. Für Küche und Stand bringst du Vorräte wieder ins Haus. Eine Tour zu den Haushalten kann direkt am Schuppen starten.
 
@@ -60,6 +61,41 @@ Unter **Lieferungen → Kühltechnik → Stufen vergleichen** kannst du ermittel
 **Beispiel mit zwei Schuppen** · Beide Anlagen benötigen jeweils 0,40 € Netzstrom. In der Kasse liegen 0,40 €. Haben beide ein ausreichendes Limit, läuft die Anlage mit der kleineren Schuppennummer. Die zweite bleibt aus. Setzt du das Limit der ersten Anlage auf 39 Cent, wird sie übersprungen und das Geld steht der zweiten zur Verfügung. Die Höhe der tatsächlichen Kosten hängt von Beladung, Leistungsstufe, Saison und Solardach ab.
 
 **Andere Touren** · Ist das Ziel voll, kannst du eine andere Zelle prüfen, Ware an den Hof zurückholen oder direkt an Haushalte verkaufen. Der direkte Verkauf braucht passenden Bedarf und Kaufkraft. Die Auswahl zeigt höchstens drei fahrbare Vorschläge. Eine Änderung der Charge ist als automatische Auswahl erkennbar. Kontrolliere die tatsächlichen Chargen im Ladeschein. Vor dem Start kannst du den früheren Entwurf wieder laden.
+
+## Wann lohnt sich die Stromreserve?
+
+> **In Entwicklung** · Der Batteriespeicher ist im Windows-Paket 1.4.0.0 noch nicht enthalten.
+
+Ist deine Kühlzelle heute fast leer und steht morgen eine große Ernte an? Mit einem Speicher kannst du überschüssigen Strom vom Solardach für die nächste Kühlung am selben Schuppen aufheben.
+
+1. Öffne **Handel → Lieferungen → Kühltechnik** und wähle deinen Schuppen. Baue zuerst eine Kühlzelle und dann das Solardach ein.
+2. Wähle unter **Solarspeicher** die Taste **Speicher kaufen**. Ist sie gesperrt, prüfe das Dach und die Hofkasse, beende laufende Arbeiten oder brich einen vorgemerkten Rückbau ab. Du zahlst einmalig **39,50 €**. Der Speicher ist anfangs leer und fasst **2,40 kWh**.
+3. Wähle **Reserve halten**, wenn du die Ladung für später brauchst. Was das Dach heute nicht deckt, musst du aus dem Netz bezahlen. Prüfe vorher dein Tageslimit und die Hofkasse.
+4. Wähle **Reserve nutzen**, sobald du den gespeicherten Strom einsetzen willst. Das ist auch die Einstellung nach dem Kauf. Die Kühlung nutzt zuerst Strom vom Dach, dann die Reserve und zuletzt Netzstrom.
+
+**Beispiel für eine Nacht.** Die Kühlung braucht 1,98 kWh. Das Dach liefert 0,50 kWh und im Speicher liegt 1,00 kWh. Hältst du die Reserve, kosten 1,48 kWh aus dem Netz **0,50 €**. Nutzt du die Reserve, bleiben 0,48 kWh Netzbezug für **0,16 €**. Bei einem Tageslimit von 20 ct kann die Zelle in diesem Beispiel nur mit der Reserve laufen, sofern das Geld reicht. Danach ist der Speicher leer.
+
+**Was passiert um Mitternacht?** Der Hof rechnet einmal am Tag ab. Vom Überschuss gelangen 90 % in den Speicher, abgerundet auf 0,01 kWh und höchstens bis zur Kapazitätsgrenze. Bei 1,12 kWh Überschuss gewinnt ein leerer Speicher 1,00 kWh. Auch bei leerer, abgeschalteter oder ausgefallener Kühlung kann das Dach den Speicher laden.
+
+Bleibt die Kühlung stehen, zeigen Bedarf und Kosten in der Vorschau, was für den Betrieb nötig wäre. Die Zelle verbraucht dann keine Reserve und du zahlst keinen Kühlstrom. Am erwarteten Ladestand erkennst du, wie viel Energie nach der Abrechnung bleibt.
+
+**Vor dem Kauf** siehst du die mögliche Ladung nach heutigem Betrieb. Aus 1,00 kWh Überschuss bleiben 0,90 kWh. Die Anzeige trennt 0,10 kWh Verlust von überschüssigem Strom, der in keinen freien Speicherplatz mehr passt. 0,90 kWh aus dem Netz kosten 0,31 €. Du sparst diesen Betrag nur, wenn du später entsprechend weniger Strom beziehst.
+
+Die Vorschau warnt, wenn durch den Kauf Geld für laufende Kühlzellen fehlt. Im Hofbuch bleibt der geplante Betrag sichtbar. Bei der Haltbarkeit zählt nur die Kühlung, die der Hof ohne weitere Verkäufe bezahlen kann. Wetter und Kühlbedarf bleiben für diesen Vergleich gleich.
+
+Unter **Anlagen** findest du den Batteriespeicher beim Schuppen. Vergleiche den Kaufpreis mit den eingesparten Stromkosten mehrerer Nächte.
+
+**Wann schützt der Speicher eine Ernte?** In einer [Vergleichsprobe](TESTING.md#solarstrom-für-die-kühlzelle) mussten zwölf Karpfen zwei Regentage lang intensiv gekühlt werden. Die Kühlung brauchte ohne gespeicherten Strom je Abend 0,50 €.
+
+| Ausstattung und Tageslimit | Netzstrom für beide Tage | Am fünften Tag |
+| --- | ---: | --- |
+| Solardach, 20 Cent | 0,00 € | Kühlung aus, alle zwölf verdorben |
+| Solardach und voller Speicher, 20 Cent | 0,19 € | Zwölf verkauft |
+| Solardach, 50 Cent | 1,00 € | Zwölf verkauft |
+
+**Wenn du selten kühlst**, kann ein höheres Tageslimit günstiger sein. In beiden erfolgreichen Versuchen zahlten die Käufer zusammen 96,90 € für zwölf Fische. Der Speicher sparte bei dieser Lieferung 0,81 € Strom. Der einmalige Kaufpreis kommt noch dazu.
+
+**Vor dem Rückbau** · Entfernst du die Kühltechnik, verlierst du auch Solardach, Speicher und Ladung. Du bekommst den Kaufpreis nicht zurück.
 
 ## Was hat sich gelohnt?
 
