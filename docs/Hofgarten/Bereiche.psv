@@ -18,12 +18,12 @@
 050 051|Client|native/Tal|BirdView Roost FlockWindow
 100|Client|native/Tal|CameraRig
 065 062 018|Client|native/Tal|CentreArchitecture CentreView MarketMotion Merchandise Pavilion Storefront
-065 062 018 111|Client|native/Tal|CentrePanel
+065 062 018 111 066|Client|native/Tal|CentrePanel
 090 094 038 064|Client|native/Tal|ChronicleWindow
 068|Client|native/Tal|ColdWindow Refrigeration
 017 021|Client|native/Tal|ConstructionPanel
 139 114|Client|native/Tal|ContentWindow
-130 105|Client|native/Tal|Controls
+130 105 065 066|Client|native/Tal|Controls
 032 031 035 101|Client|native/Tal|Crops PlantForms
 030 031 101 035|Client|native/Tal|FreeBeds
 030 031|Kern|native/TalCore|BedOutline BedSections
@@ -71,7 +71,7 @@
 006|Szenario|native/Tal|Schaugarten.bloomtal
 006 030 038 039|Szenario|native/Tal|ReferenceFarm
 065 067 066|Client|native/Tal|SalesPathWindow
-065 067|Client|native/Tal|StandBids
+065 067 066|Client|native/Tal|StandBids
 065 067 066|Client|native/Tal|VillageMarket
 065 139 031 066 106|Client|native/Tal|SeedShopping
 065 139|Client|native/Tal|ShoppingGuide
@@ -93,7 +93,7 @@
 139|Clienttest|native/Tal|ContentChecks
 013|Clienttest|native/Tal|EarthChecks
 047|Clienttest|native/Tal|FishingChecks
-064 068 065 136 133 134|Clienttest|native/Tal|FreightChecks
+064 068 065 136 133 134 066|Clienttest|native/Tal|FreightChecks
 065 062 136 058 081 111|Clienttest|native/Tal|HallChecks
 060|Clienttest|native/Tal|HarvestChecks
 105 134|Clienttest|native/Tal|InteractionChecks
@@ -105,7 +105,7 @@
 102|Clienttest|native/Tal|WorkChecks
 105|Asset|native/Tal/Art|*.webp *.ttf
 118|Konfiguration|native/Tal|project.godot export_presets.cfg
-024 032 065 030|Kern|native/TalCore|Activity
+024 032 065 030 066 115|Kern|native/TalCore|Activity
 021 017|Kern|native/TalCore|Assembly BuildingSupply Bauphasen.json
 114 123|Katalog|native/TalCore|BloomContent Inhalte/*.json Ausschluss.regex
 115 037|Kern|native/TalCore|ResourceRegister
@@ -140,10 +140,11 @@
 042|Kern|native/TalCore|Irrigation
 015 016|Kern|native/TalCore|LinearBuild
 063|Kern|native/TalCore|LotReview
-065 062|Kern|native/TalCore|Bargains MarketHall Preorders Regalplan.psv Provision Returns ShopFloor ShoppingRoute SupplyChain
+065 062|Kern|native/TalCore|Bargains MarketHall Preorders Regalplan.psv Provision Returns ShopFloor SupplyChain
+065 062 066|Kern|native/TalCore|ShoppingRoute
 065 062 066 115|Kern|native/TalCore|TillQueue
 065 062 066|Kern|native/TalCore|VillageShoppers
-004 069|Kern|native/TalCore|Midnight
+004 069 065 115|Kern|native/TalCore|Midnight
 058 080|Kern|native/TalCore|Neighbourhood
 018 065|Kern|native/TalCore|Nursery Gartencenter.json
 034|Kern|native/TalCore|Orchard
@@ -199,7 +200,7 @@
 034 103 106 046 117|Kerntest|native/TalTests|HabitatTests
 130|Kerntest|native/TalTests|PaletteTests PrecisionTests
 032|Kerntest|native/TalTests|PlayTests
-069 064 066 115|Kerntest|native/TalTests|PriceTests
+069 064 066 115 065|Kerntest|native/TalTests|PriceTests
 069 122 118|Kerntest|native/TalTests|DecimalTests
 121|Kerntest|native/TalTests|Program
 043|Kerntest|native/TalTests|RainTests WaterBookTests
@@ -371,7 +372,7 @@
 032 081 084 134|Client|native/Tal|BedService
 081 084 105|Client|native/Tal|ModelSetup
 058 081 082 084|Kern|native/TalCore|LocalNames
-065 062 136 058 081 031 106|Clienttest|native/Tal|ShopChecks
+065 062 136 058 081 031 106 066|Clienttest|native/Tal|ShopChecks
 065 062 064 136 068|Kerntest|native/TalTests|SalesPathsTests
 060 061 115 066|Kerntest|native/TalTests|HaulTests
 110 115|Kerntest|native/TalTests|StoreTests
