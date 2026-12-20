@@ -1,9 +1,18 @@
 """Prüfe Zuordnungen unabhängig vom fertigen Bericht. Keine Änderung an Projektdateien."""  # ↳ Ergänzt den aktuellen Ausdruck um """Prüfe Zuordnungen unabhängig vom…
 from bestand import explain_failures  # ↳ Nennt bei einem Abbruch einen flachen Klon oder abweichende Freigabe-Tags als Ursache.
 explain_failures()  # ↳ Gilt für alle folgenden Prüfungen, auch für die Freigabekette.
-from register3d import ROOT, catalogue, inputs, require  # ↳ Bindet register3d import ROOT, catalogue, inputs… ein.
+from register3d import ROOT, catalogue, inputs, require, check_evidence_keys  # ↳ Bindet register3d import ROOT, catalogue, inputs… ein.
 
-data,notes,proof=inputs(ROOT)  # ↳ Ergänzt den aktuellen Ausdruck um data,notes,proof=inputs(ROOT)
+for used,available,message in (  # ↳ Prüft auch die Diagnose, wenn nur die Quelle eines Verweises fehlt.
+    ({"b","a"},set(),"Fehlende Belege · a, b"),  # ↳ Fehlende Schlüssel müssen auch ohne überzähligen Beleg sichtbar sein.
+    (set(),{"c"},"Unbenutzte Belege · c"),  # ↳ Erfasst das Gegenstück ohne fehlenden Schlüssel.
+    ({"a","b"},{"b","c"},"Fehlende Belege · a / Unbenutzte Belege · c"),  # ↳ Eine Umbenennung meldet beide Seiten.
+):  # ↳ Ende der drei Gegenproben
+    try:check_evidence_keys(used,available)  # ↳ Verwendet dieselbe Prüfung wie die Registererzeugung.
+    except ValueError as exc:require(str(exc)==message,"Belegschlüssel falsch ausgewiesen · "+str(exc))  # ↳ Kontrolliert die konkreten Schlüssel.
+    else:raise AssertionError("Ungültige Belegzuordnung angenommen")  # ↳ Keine unvollständige Zuordnung zulassen.
+
+data,notes,proof=inputs(ROOT)  # ↳ Liest die Registerquellen für die fachlichen Gegenproben.
 main,old,conflicts=catalogue(ROOT,data,notes,proof)  # ↳ Ergänzt den aktuellen Ausdruck um main,old,conflicts=catalogue(ROOT,da…
 refs={r['id']:r for r in old}  # ↳ Setzt refs auf {r['id']:r for r in old}
 require(len(refs)==2226 and len(conflicts)==47,'Bestand')  # ↳ Prüft die Voraussetzung len(refs)==2226 and…

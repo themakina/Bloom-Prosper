@@ -1259,6 +1259,15 @@ def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
         result[code]=record  # ↳ Setzt result[code] auf record
     return result  # ↳ Liefert result
 
+def check_evidence_keys(used, available):  # ↳ Vergleicht die Belegschlüssel aus Themen und Teilfunktionen mit dem Nachweisverzeichnis.
+    if used==available:return  # ↳ Bei vollständiger Zuordnung ist keine Diagnose nötig.
+    missing=sorted(used-available)  # ↳ Ermittelt fehlende Nachweise in fester Reihenfolge.
+    unused=sorted(available-used)  # ↳ Ermittelt verwaiste Einträge unabhängig von fehlenden Nachweisen.
+    details=[]  # ↳ Meldet beide Fehlerarten gemeinsam, wenn eine Kennung umbenannt wurde.
+    if missing:details.append('Fehlende Belege · '+', '.join(missing))  # ↳ Nennt die noch aufzulösenden Verweise.
+    if unused:details.append('Unbenutzte Belege · '+', '.join(unused))  # ↳ Nennt die nicht mehr verwendeten Schlüssel.
+    raise ValueError(' / '.join(details))  # ↳ Bricht bei jeder Abweichung vor dem Schreiben des Registers ab.
+
 def catalogue(root, text, notes, proof, strict=False):  # ↳ Definiert die Funktion catalogue
     old,clashes=source_data(root)  # ↳ Ergänzt catalogue um old,clashes=source_data(root)
     evidence=proof_map(root,proof,strict)  # ↳ Setzt evidence auf proof_map(root,proof,strict)
@@ -1286,7 +1295,7 @@ def catalogue(root, text, notes, proof, strict=False):  # ↳ Definiert die Funk
         for key in codes.split():  # ↳ Steuert die Schleife mit key in codes.split()
             require(key in old and not old[key]['ref'],'Unbekannte oder mehrfach gebundene Quelle '+key)  # ↳ Prüft die Voraussetzung key in old and not old[key]['ref'],'Unbekannte…
             old[key]['ref']='BP-'+number  # ↳ Ergänzt catalogue um old[key]['ref']='BP-'+number
-    require(used==set(evidence),'Unbenutzter Beleg '+str(set(evidence)-used))  # ↳ Prüft die Voraussetzung used==set(evidence),'Unbenutzter Beleg…
+    check_evidence_keys(used,set(evidence))  # ↳ Prüft die Zuordnung in beiden Richtungen.
     decisions={}  # ↳ Setzt decisions auf {}
     for anchor,group,note in rows(notes):  # ↳ Steuert die Schleife mit anchor,group,note in rows(notes)
         require(anchor in clashes and anchor not in decisions and note,'Ungültiger Konflikt '+anchor)  # ↳ Prüft die Voraussetzung anchor in clashes and anchor not in decisions…
