@@ -269,7 +269,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(Haven.Get("Holz","Fenster","bewittert")!=Haven.Get("Holz","Fenster")  // ↳ Prüft „Witterung, Standort und Rückfall“
             &&Haven.Get("Stein","Boden","Halle")!=Haven.Get("Stein","Boden","Dorf")  // ↳ Ergänzt die Argumente von Must
             &&Haven.Get("Metall","Regal")==Haven.Get("Metall"),"Witterung, Standort und Rückfall");  // ↳ Ergänzt die Argumente von Must
-        GD.Print("OK MATERIALKATALOG · 30 Textursätze, acht Modelle, drei Himmelskarten und kontextabhängige Auswahl");  // ↳ Gibt "OK MATERIALKATALOG · 30… aus, seit dem Holzeimer mit acht Modellen
+        GD.Print("OK MATERIALKATALOG · 30 Textursätze, neun Modelle, drei Himmelskarten und kontextabhängige Auswahl");  // ↳ Gibt "OK MATERIALKATALOG · 30… aus, seit dem Weidenkorb mit neun Modellen
         Must(files.Count==128&&files.Count(x=>x.EndsWith("_2k.jpg"))==32&&  // ↳ Prüft „Nahmaterialien und Fugen“
             files.Count(x=>x.EndsWith("_4k.jpg"))==5,"Nahmaterialien und Fugen");  // ↳ Verknüpft die Teilausdrücke mit ==
         var plot=new Site(1,"bed",new(0,0),0,0);  // ↳ Initialisiert plot mit ein neues Objekt vom Typ Site
@@ -373,17 +373,20 @@ public partial class Main  // ↳ Definiert die Klasse Main
         var hut=V.S.Sites.First(site=>site.Kind=="hut");  // ↳ Die eigene Hütte gibt es in jedem Tal genau einmal
         var can=World.PropBounds(hut.Id,Haven.Prop.Can);  // ↳ Hüllquader der Gießkanne im Hausmodell oder null
         var bucket=World.PropBounds(hut.Id,Haven.Prop.Bucket);  // ↳ Hüllquader von Eimer und Henkel oder null
-        Must(can is {} && bucket is {},"Gießkanne und Holzeimer vollständig an der Hütte");  // ↳ Jedes Teil steht genau einmal am aktiven Modell
-        foreach(var box in new[]{can!.Value,bucket!.Value}){  // ↳ Beide Gegenstände erfüllen dieselben Lageregeln
+        var basket=World.PropBounds(hut.Id,Haven.Prop.Basket);  // ↳ Hüllquader des Weidenkorbs oder null
+        Must(can is {} && bucket is {} && basket is {},"Gießkanne, Holzeimer und Weidenkorb vollständig an der Hütte");  // ↳ Jedes Teil steht genau einmal am aktiven Modell
+        foreach(var box in new[]{can!.Value,bucket!.Value,basket!.Value}){  // ↳ Alle Gegenstände erfüllen dieselben Lageregeln
             Must(box.Position.Y>-.02f&&box.Position.Y<.005f,"Gegenstand steht auf dem Boden "+box);  // ↳ Höchstens 2 cm in der Erde, nie schwebend
             Must(box.End.Y<.74f,"Gegenstand bleibt unter dem Blumenkasten "+box);  // ↳ Henkel und Tülle berühren den Kasten nicht
-            Must(box.Position.X>.8f&&box.End.X<2.08f,"Stufe, Zugang und Kletterpflanze frei "+box);  // ↳ Rechts neben dem Zugang, links von der Kletterpflanze
             Must(box.Position.Z>front+.05f&&box.End.Z<2.5f,"Vor dem Sockel und in der Grundfläche "+box);  // ↳ Weder im Sockel noch über die 5 m tiefe Fläche hinaus
-        }  // ↳ Ende von Schleife über beide Gegenstände
+        }  // ↳ Ende von Schleife über alle Gegenstände
+        foreach(var box in new[]{can.Value,bucket.Value})  // ↳ Kanne und Eimer stehen rechts der Tür
+            Must(box.Position.X>.8f&&box.End.X<2.08f,"Stufe, Zugang und Kletterpflanze frei "+box);  // ↳ Rechts neben dem Zugang, links von der Kletterpflanze
+        Must(basket.Value.End.X<-.8f&&basket.Value.Position.X>-1.88f,"Stufe, Zugang und Blumentopf frei "+basket.Value);  // ↳ Links der Stufe, rechts vom Tontopf an der Ecke mit 19 cm Halbmesser
         Must(!can.Value.Intersects(bucket.Value),"Kanne und Eimer stehen getrennt");  // ↳ Die Hüllquader berühren sich nicht
         foreach(var site in V.S.Sites.Where(site=>site.Kind is "house" or "inn"))  // ↳ Nachbarhäuser und Gasthof
-            Must(World.PropBounds(site.Id,Haven.Prop.Bucket)==null,"Holzeimer nur an der eigenen Hütte "+site.Id);  // ↳ Fremde Häuser bleiben unverändert
-        GD.Print($"OK HÜTTENTÜR · Gießkanne {can.Value.Size.Y*100:0} cm und Holzeimer {bucket.Value.Size.Y*100:0} cm hoch rechts der Tür, am Boden, in der Grundfläche, frei von Stufe, Blumenkasten und Kletterpflanze, nur an der eigenen Hütte");  // ↳ Meldet die geprüften Maße
+            Must(World.PropBounds(site.Id,Haven.Prop.Bucket)==null&&World.PropBounds(site.Id,Haven.Prop.Basket)==null,"Holzeimer und Weidenkorb nur an der eigenen Hütte "+site.Id);  // ↳ Fremde Häuser bleiben unverändert
+        GD.Print($"OK HÜTTENTÜR · Gießkanne {can.Value.Size.Y*100:0} cm und Holzeimer {bucket.Value.Size.Y*100:0} cm hoch rechts der Tür, Weidenkorb {basket.Value.Size.Y*100:0} cm hoch links, am Boden, in der Grundfläche, frei von Stufe, Blumenkästen, Blumentopf und Kletterpflanze, nur an der eigenen Hütte");  // ↳ Meldet die geprüften Maße
     }  // ↳ Ende von DoorstepChecks
 
     void CropVariantChecks()  // ↳ Definiert die Aktion CropVariantChecks

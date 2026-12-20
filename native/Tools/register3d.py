@@ -789,10 +789,10 @@ LOG.update(Schollenspiel="Hofbild-Linux")  # ↳ Bindet die Probe der umgegraben
 PROBE_TYPES.update(Schollenspiel="Spiel")  # ↳ Eine Probe im Client.
 EVIDENCE.update(Schollenspiel="Schollen nach dem Umgraben, feine Krümel nach der Saat, Füße in der Krume, dunkle Stechkante, Schollen im Hochbeet mit Abstand zu den Brettern, gleiche Variante, Obergrenze im Großbeet und Feuchteanzeige am geladenen Beet")  # ↳ Nennt den Umfang ohne Bildvergleich.
 
-# BP-101.05: Gießkanne und Holzeimer von Poly Haven vor der Tür der eigenen Hütte. Die Lageprobe läuft im Linux-Client ohne Bildausgabe.
+# BP-101.05: Gießkanne, Holzeimer und Weidenkorb von Poly Haven vor der Tür der eigenen Hütte. Die Lageprobe läuft im Linux-Client ohne Bildausgabe.
 LOG.update(Tuerspiel="Hofbild-Linux")  # ↳ Stammt aus demselben Lauf wie die Schollen.
 PROBE_TYPES.update(Tuerspiel="Spiel")  # ↳ Eine Probe im Client.
-EVIDENCE.update(Tuerspiel="Gießkanne und Holzeimer am Boden rechts der Tür, frei von Stufe, Blumenkasten und Kletterpflanze, getrennt, in der Grundfläche und nur an der eigenen Hütte")  # ↳ Nennt die geprüften Lageregeln.
+EVIDENCE.update(Tuerspiel="Gießkanne und Holzeimer am Boden rechts der Tür, Weidenkorb links, frei von Stufe, Blumenkästen, Blumentopf und Kletterpflanze, getrennt, in der Grundfläche und nur an der eigenen Hütte")  # ↳ Nennt die geprüften Lageregeln.
 
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
