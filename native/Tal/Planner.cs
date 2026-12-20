@@ -141,7 +141,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             if(V.By(id) is {} marked)Outline(marked,Ochre,.26f,3.8f);  // ↳ Ruft Outline auf, falls V.By(id) is {} marked
         }  // ↳ Ende von Schleife über App.GroupIds
         if(!Designing&&App.Target is {} s){  // ↳ Die Grundrissmarkierung würde bei der Nahansicht quer durch die Holzschalung laufen.
-            if(s.Solid&&Site.Rotatable(s.Kind))Boundary(s.Door.X,s.Door.Z,1,1,Ochre,.22f,2);  // ↳ Ruft Boundary auf, falls s.Solid&&Site.Rotatable(s.Kind)
+            if(s.Kind=="terrace"&&App.TerracePart is 0 or 1 or 2)s=V.FurnitureLocation(s,App.TerracePart);  // ↳ Für freie Einzelstücke den wirklichen Standort statt des entfernten Tisches markieren.
+            if(s.Solid&&s.Entrance&&Site.Rotatable(s.Kind))Boundary(s.Door.X,s.Door.Z,1,1,Ochre,.22f,2);  // ↳ Am Sockel gibt es keinen Eingang, am Stuhl bleibt der Zugang sichtbar.
             else Outline(s,Ochre,.06f,2);  // ↳ Führt den Alternativzweig aus
         }  // ↳ Ende von Bedingung App.Target is {} s
     }  // ↳ Ende von FarmMarkers
@@ -218,11 +219,12 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 if(App.LaneTool){  // ↳ Führt den Zweig aus, wenn App.LaneTool
                     SketchMarks();  // ↳ Ruft SketchMarks auf
                 }else{  // ↳ Ende von Bedingung App.LaneTool
-                    var status=App.SiteCheck(b);var tint=!status.Ok?Coral:F.Money>=V.BuildCost(b,App.Moving)?Mint:Ochre;  // ↳ Initialisiert status mit App.SiteCheck(b)
+                    var status=App.SiteCheck(b);var tint=!status.Ok?Coral:App.GardenMove!=null||F.Money>=V.BuildCost(b,App.Moving)?Mint:Ochre;  // ↳ Beim vorhandenen Stuhl zählt der freie Zugang, ohne Preisprüfung für einen Neubau.
                     if(b.Angled&&!App.FreeLocation&&App.Anchor!=null){  // ↳ Im freien Modus zeichnet nur der exakte Umriss die Baufläche nach.
                         foreach(var cell in b.Cells())Boundary(cell.X,cell.Z,1,1,new Color(tint,.25f),.048f,.7f);  // ↳ Verarbeitet jedes cell aus b.Cells()
                     }  // ↳ Ende von Bedingung b.Angled&&App.Anchor!=null
                     Outline(b,tint,.28f,3.8f);  // ↳ Ruft Outline auf
+                    if(b.Kind=="parasol")BrushRing((float)b.X,(float)b.Z,(float)Site.ParasolRadius,.14f);  // ↳ Die weiße Linie zeigt den Dachradius über dem Boden, das farbige Quadrat den Sockel.
                     ShowApproach(b);  // ↳ Ruft ShowApproach mit b auf
                     if(b.Entrance)Boundary(b.Door.X,b.Door.Z,1,1,Ochre,.5f);  // ↳ Ruft Boundary auf, falls b.Entrance
                     if(!status.Ok)Mark(WorldView.Locate(b),status.Message,Pine,Coral,334);  // ↳ Ruft Mark auf, falls !status.Ok
@@ -392,8 +394,24 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             !short_&&lot is {Ok:false},size:16,control:"Saatgutbank",advice:lot==null?"Eigene Linien und Sorten von Erbse und Buschbohne ansehen.":  // ↳ Übergibt !short_&&lot is {Ok:false}
             lot.Ok?"Mit diesem Saatposten wird das nächste Beet bestellt. In der Saatgutbank wählst du eine andere Linie.":lot.Reason);  // ↳ Ergänzt die Argumente von Button
     }  // ↳ Ende von Seeds
+    void GardenMovePanel(Site table,int number){  // ↳ Die freie Stellung hat dieselben Griffe wie andere Bauplätze, aber keine Einkaufsliste.
+        bool shade=number==ChairFinish.Parasol;  // ↳ Die Teilenummer bestimmt die Hinweise, nicht die Anzahl der freien Stühle.
+        Side(shade?"Garten   /   Schirm":"Garten   /   Stuhl","Frei stellen",489);  // ↳ Dieselbe schmale Stellansicht für beide Möbel.
+        T(PartLabel(table,number),Left,236,Span,18,Ink,false,true);  // ↳ Das persönliche Kennzeichen bleibt mit dem ausgewählten Stück verbunden.
+        Hint(shade?"Klicke auf die Wiese. Ziehe den Sockel im Quadrat. Der Kreis zeigt den Dachrand.":"Klicke auf die Wiese. Ziehe den Stuhl oder verschiebe ihn mit Strg und Pfeiltasten um 1 cm.",Left,270,Span,Fade,16,22);  // ↳ Beim Schirm sind Sockel und Dach getrennt zu beachten.
+        RangeField("bearing","Winkel",Left,339,Span,App.Bearing,0,359,App.TurnTo,"°",hint:"Winkel eingeben, den goldenen Griff ziehen oder mit R um 90° drehen.");  // ↳ Die Drehung verwendet die bekannte Gradsteuerung.
+        T("Goldener Griff zum Drehen · R für 90°",Left,403,Span,16,Green);  // ↳ Drehen ist auch ohne Maus möglich.
+        bool placed=App.Anchor.HasValue;  // ↳ Eine schwebende Vorschau ohne Klick kann noch nicht bestätigt werden.
+        var check=App.Anchor is Cell at?App.SiteCheck(App.Proposed(at)):Result.No("Wähle zuerst einen Standort auf der Wiese.");  // ↳ Der gleiche Befund färbt auch den Umriss in der Welt.
+        Box(Left,429,Span,97,Pine,12);  // ↳ Die Begründung bleibt neben dem Ziel sichtbar.
+        T(shade?"Eigener Schirm · kostenlos":"Eigener Stuhl · kostenlos",Left+12,450,Span-24,16,Milk);  // ↳ Für das vorhandene Stück entstehen keine Anschaffungskosten.
+        Hint(check.Ok?(shade?"Sockel und Schirmdach haben Platz.":"Platz frei. Der Eingang ist erreichbar."):check.Message,Left+12,478,Span-24,check.Ok?Milk:placed?Coral:Ochre,15,19);  // ↳ Bei Konflikten die konkrete Begründung des Kerns zeigen, am Schirm keinen Eingang versprechen.
+        Button(Left,545,145,42,"Abbrechen",App.BackToPiece,size:16,control:shade?"Schirmplatz abbrechen":"Stuhlplatz abbrechen",advice:"Unverändert zur Einzelkarte zurück.");  // ↳ Nach dem Abbruch dasselbe Stück anzeigen.
+        ConfirmButton(Left+154,545,193,42,"Platzieren",App.Place,blocked:check.Ok?null:check.Message,primary:true,size:17,control:"Platzieren");  // ↳ Erst diese Bestätigung oder Enter wendet den freien Standort an.
+    }  // ↳ Ende des vom Baukatalog getrennten Stuhlentwurfs.
     void BuildPanel(){  // ↳ Definiert die Aktion BuildPanel
         App.SitePreviewPending=false;  // ↳ Ersetzt die Trefferliste aus der Bewegung durch Befehle für den sichtbaren Entwurf.
+        if(App.GardenMove is {} seat){GardenMovePanel(seat.Table,seat.Number);return;}  // ↳ Keine andere Bauart und keine Preisaktion auf diesem Entwurf anbieten.
         string Label(string k)=>k switch{"apple"=>"apple","pump"=>"sprinkler","glass"=>"sprout","stand"=>"shop","terrace"=>"build","shed"=>"build","path"=>"stone",_=>k};  // ↳ Definiert die lokale Funktion Label
         Side("Hof   /   Bauplanung",App.Moving==0?"Bauplätze":App.Plan=="shed"?"Umbau":"Versetzen",App.LaneTool||Site.FreePosition(App.Plan)?630:578);  // ↳ Ruft Side auf.
         Button(Left+186,161,152,38,"Gelände   "+App.Shortcut("terrain"),()=>App.Open("terrain"),size:17,control:"Gelände");  // ↳ Bietet „Gelände“ als Aktion an
@@ -555,10 +573,33 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             DrawCircle(new(x+3,y-5),2.5f,color);DrawCircle(new(x+13,y-5),2.5f,color);  // ↳ Beide Eltern als deutliche Endpunkte zeigen.
         }  // ↳ Ende des Kreuzungszeichens.
     }  // ↳ Ende der gemeinsamen Symbolzeichnung.
+    ParasolLoad? shownWind;  // ↳ Enthält nur die zuletzt in der geöffneten Schirmkarte gezeichnete Schätzung.
+    internal ParasolLoad? WindLoad=>App.Panel=="info"&&App.TerracePart==ChairFinish.Parasol?shownWind:null;  // ↳ Die Bedienprobe liest dieselben Werte wie der Spieler.
+    string windHint="";  // ↳ Speichert nur die auf der aktuellen Karte gezeigte Empfehlung.
+    internal string WindHint=>WindLoad.HasValue?windHint:"";  // ↳ Die Empfehlung ist als Text und unabhängig von der Warnfarbe erkennbar.
+    void ParasolControls(Site site,Func<bool> current){  // ↳ Dieselbe Bedienung gilt am Tisch und auf der Wiese.
+        bool folded=site.ChairColours.Folded;  // ↳ Die gespeicherte Stellung bestimmt die nächste Aktion.
+        var load=V.ParasolWind(site);shownWind=load;  // ↳ Die örtliche Böe am aktuellen Mast genau einmal für alle Zeilen abfragen.
+        bool caution=folded?load.OpenMoment>=load.Limit:load.Recommended;  // ↳ Beim geschlossenen Schirm zählt vor dem Öffnen der Vergleich bei derselben Böe.
+        windHint=folded?(caution?"Gefaltet lassen · starke Böe":"Gefaltet · kleinere Windfläche"):  // ↳ Die Warnung bleibt auch nach dem Zuklappen verständlich.
+            caution?"Offen · Zuklappen empfohlen":"Offen · große Dachfläche";  // ↳ Die Entscheidung über die Stellung trifft immer der Spieler.
+        string action=folded?"Aufspannen":"Zuklappen";  // ↳ Das Angebot bezeichnet die nächste Stellung, die Anzeige darunter die aktuelle.
+        Button(Left,414,Span,42,action,()=>{  // ↳ Ein Klick ändert die Stellung ohne Farbauftrag oder Kauf.
+            if(!current()){App.Tell("Wähle den Schirm erneut.");return;}  // ↳ Eine alte Taste darf keinen anderen Schirm bedienen.
+            App.Act(V.FoldParasol(site,!folded));  // ↳ Auch ein zweiter Klick verlangt noch die gezeigte Ausgangslage.
+        },primary:load.Recommended,size:17,control:action,advice:folded?"Kostenlos öffnen. Prüfe vorher die Windlast.":"Kostenlos schließen. Der Platz zum Öffnen bleibt reserviert.");  // ↳ Eine starke Böe hebt nur die empfohlene Aktion hervor.
+        Box(Left,467,Span,148,Pine,12);  // ↳ Fünf kurze Zeilen lassen Platz für den Rückweg und das Kennzeichen.
+        T(WindHint,Left+12,488,Span-24,17,caution?Ochre:Mint);  // ↳ Die Stellung und die Empfehlung sind zugleich sichtbar.
+        T($"Böe {Speed(load.Gust)} · Kraft {Metric(load.Force)} N",Left+12,516,Span-24,16,Milk);  // ↳ Böengeschwindigkeit und Windkraft haben unterschiedliche Einheiten.
+        T($"Kippmoment ca. {Metric(load.Moment)} Nm",Left+12,541,Span-24,16,Milk);  // ↳ Das geschätzte Moment gilt für die gerade sichtbare Stellung.
+        T($"Modellvergleich {Metric(load.Limit)} Nm",Left+12,566,Span-24,16,Milk);  // ↳ Der Vergleichswert ist eine Spielannahme, keine Sicherheitsgrenze.
+        T(folded?$"Offen ca. {Metric(load.OpenMoment)} Nm · F1":"Spielschätzung · Hilfe mit F1",Left+12,593,Span-24,15,caution?Ochre:Milk);  // ↳ Vor dem Aufspannen den Einfluss der größeren Fläche einschätzen.
+    }  // ↳ Ende der Windanzeige.
     void PieceCard(Site site,int part){  // ↳ Die Einzelkarte bietet ausschließlich Aktionen für das getroffene Möbelstück.
         bool shade=part==ChairFinish.Parasol;var finish=site.ChairColours;  // ↳ Nur die wirksame Ausstattung dieser Terrasse anzeigen.
         string title=PartLabel(site,part);var mark=V.MarkOf(site.Id,part);  // ↳ Ein eigener Name gehört immer zum selben Stück.
-        Side(shade?"Terrasse · Schirm":"Terrasse · Stuhl","",shade?358:622);  // ↳ Der Stuhl braucht zwei getrennte Entscheidungen für jetzt und später.
+        bool outside=finish.Garden(part)!=null;  // ↳ Die Zuordnung gilt für genau dieses Stück, unabhängig von den anderen beiden Plätzen.
+        Side((outside?"Garten":"Terrasse")+(shade?" · Schirm":" · Stuhl"),"",622);  // ↳ Die Schirmkarte nutzt für Last und Stellung denselben Platz wie der Stuhl für seine Pausenwahl.
         int inset=mark==null?0:30;  // ↳ Das Symbol verschiebt nur den Schriftbeginn.
         if(mark!=null)MarkIcon(Left+11,181,mark.Shape,mark.Colour);  // ↳ Form und Farbe bleiben auch bei gleichem Namen unterscheidbar.
         T(title,Left+inset,181,Span-inset,mark==null?25:18,Ink,false,true);  // ↳ Lange Eigennamen erhalten eine kleinere Schrift.
@@ -575,27 +616,35 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         bool Current()=>App.Panel=="info"&&App.TerracePart==part&&ReferenceEquals(App.Target,site);  // ↳ Kein alter Klick darf ein zwischenzeitlich anderes Möbelstück bearbeiten.
         Button(Left,304,Span,46,"Gestalten",()=>{  // ↳ Die Vorschau öffnet das gewählte Stück direkt.
             if(!Current())return;ClearCursor();SelectChair(site,part,shade?ChairPart.Stoff:ChairPart.Sitzfläche);  // ↳ Beim Schirm mit dem Stoff und beim Stuhl mit dem Sitz beginnen.
-        },primary:shade,control:shade?"Schirm gestalten":"Stuhl gestalten",advice:"Farbe und Kosten vor dem Auftrag prüfen.");  // ↳ Beide Einstiege bleiben für die Bedienhilfe unterscheidbar.
-        if(!shade){  // ↳ Nur Stühle können bewegt und für eine Pause ausgewählt werden.
-            bool chosen=part==(finish.SecondChair==true?2:1);var reason=V.PauseChairBlock(site);  // ↳ Eine laufende Pause schützt ihren Platz.
-            bool occupied=V.OccupiedChair(site)==part;  // ↳ Auch auf dem Hinweg bleibt genau der bestellte Stuhl an seinem Platz.
-            Button(Left,361,Span,42,occupied?"Stuhl stellen · nur Vorschau":"Stuhl stellen",()=>{if(Current())SelectChairMove(site,part);},size:17,control:"Stuhl stellen",advice:occupied?"Erst nach der Pause kannst du diesen Stuhl verschieben.":"Diesen Stuhl am Tisch verschieben und drehen.");  // ↳ Die gesperrte Stellung lässt sich weiterhin ansehen.
+        },control:shade?"Schirm gestalten":"Stuhl gestalten",advice:"Farbe und Kosten vor dem Auftrag prüfen.");  // ↳ Die markierte Hauptaktion bleibt bei starkem Wind dem Zuklappen vorbehalten.
+        bool occupied=!shade&&V.OccupiedChair(site)==part;  // ↳ Die Null für einen freien Tisch bezeichnet niemals einen belegten Schirm.
+        if(outside){  // ↳ Am Gartensitz und am freistehenden Schirm gilt derselbe Rückweg.
+            var back=App.TableReturn(site,part);  // ↳ Am Tisch muss auch für das zurückkehrende Dach Platz sein.
+            Button(Left,361,169,42,"Zum Tisch",()=>{if(Current()&&App.Act(V.PlaceGardenFurniture(site,part,null),true))App.InspectPiece(site.Id,part,true);},  // ↳ Nur das gewählte Stück kehrt unmittelbar zum Tisch zurück.
+                blocked:back.Ok?null:back.Message,size:16,control:"Zum Tisch",advice:"Sofort kostenlos an den ursprünglichen Tisch zurückstellen.");  // ↳ Kein Abbau und keine Neubuchung.
+        }else if(!shade)Button(Left,361,169,42,occupied?"Nur Vorschau":"Stuhl stellen",()=>{if(Current())SelectChairMove(site,part);},size:16,control:"Stuhl stellen",advice:occupied?"Erst nach der Pause kannst du diesen Stuhl verschieben.":"Diesen Stuhl am Tisch verschieben und drehen.");  // ↳ Die Feineinstellung am Tisch bleibt den Stühlen vorbehalten.
+        bool full=shade&&!outside;  // ↳ Am Tisch braucht der Schirm noch keinen Rückweg.
+        Button(full?Left:Left+177,361,full?Span:170,42,"Frei stellen",()=>{if(Current())App.BeginGardenMove(site,part);},blocked:occupied?"Beende zuerst die Pause auf diesem Stuhl.":null,  // ↳ Der Schirm bekommt keine künstliche Pausensperre.
+            size:16,control:"Frei stellen",advice:"Auf der Wiese platzieren, ziehen und drehen. Erst Platzieren bestätigt den neuen Ort.");  // ↳ Erneutes Versetzen beginnt am bestehenden Standort.
+        if(shade)ParasolControls(site,Current);  // ↳ Nur ein Schirm kann aufgespannt werden.
+        else{  // ↳ Beide Stühle behalten ihre eigenen Pausenaktionen.
+            bool chosen=part==(finish.SecondChair==true?2:1);var reason=V.PauseChairBlock(site);  // ↳ Nur ein Stuhl hat eine persönliche Pausenwahl.
             var block=V.PauseHereBlock(site,part);  // ↳ Der Auftrag prüft dieselben Bedingungen noch einmal beim Klick.
             Button(Left,414,Span,42,"Hier sitzen",()=>{if(Current())App.Act(V.PauseHere(site,part));},blocked:block,primary:block==null,size:17,control:"Hier sitzen",advice:"Einmal hier sitzen. Dein Pausenplatz bleibt gleich.");  // ↳ Nur der ausdrücklich angeklickte Stuhl erhält einen Auftrag.
-            double relief=Math.Round(Math.Min(S.Body.Fatigue,Valley.PauseRelief));  // ↳ Zeigt den gleichen gerundeten Abbau wie die gewohnte Pausenaktion.
-            T($"{Valley.PauseMinutes} Min. · Müdigkeit −{relief:0} %",Left,478,Span,16,block==null?Green:Fade);  // ↳ Die Dauer gilt für das Sitzen ohne Anmarsch.
+            T(block==null?V.RestEffect():$"Pause · {Valley.PauseMinutes} Minuten",Left,478,Span,16,block==null?Green:Fade);  // ↳ Nur eine mögliche Pause zeigt den errechneten Nutzen aus derselben Vorschau wie das Kontextmenü.
             Hint(block??"Nur diesmal. Dein Pausenplatz bleibt gleich.",Left,502,Span,block==null?Fade:Rust,16,21);  // ↳ Auch ohne Mauszeiger bleibt der konkrete Sperrgrund sichtbar.
             ChoiceButton(Left,544,Span,42,"Als Pausenplatz",()=>{  // ↳ Diese Wahl merkt den Stuhl ohne einen Weg zu starten.
                 if(!Current())return;var result=V.SetPauseChair(site,part);  // ↳ Vor der Änderung prüft der Kern erneut die Belegung.
                 App.Act(result.Ok?result with{Message="Pausenplatz · "+title}:result);  // ↳ Die Rückmeldung verwendet denselben Namen wie die Einzelkarte.
             },blocked:reason,selected:chosen,size:17,advice:"Für künftige Pausen merken, ohne loszugehen.");  // ↳ Die bisherige Sperre schützt eine laufende Pause.
-            T(chosen?"Dein Pausenplatz an diesem Tisch.":"Für spätere Pausen merken.",Left,606,Span,16,chosen?Green:Fade);  // ↳ Die Vorliebe bleibt auch beim einmaligen Sitzen auf dem anderen Stuhl erkennbar.
+            T(chosen?"Dein bevorzugter Pausenplatz.":"Für spätere Pausen merken.",Left,606,Span,16,chosen?Green:Fade);  // ↳ Die persönliche Wahl bezeichnet auch auf der Wiese weiterhin denselben Stuhl.
         }  // ↳ Ende der Stuhlaktionen.
-        int y=shade?362:628;  // ↳ Kennzeichen und Rückweg liegen unter beiden Pausenaktionen.
+        const int y=628;  // ↳ Beide Karten enden an denselben sichtbaren Rückwegen.
         Button(Left,y,Span,41,"Kennzeichen",()=>{if(Current())OpenMark(site.Id,part);},size:17,advice:"Name und Zeichen für dieses Stück ändern.");  // ↳ Die Kennzeichnung betrifft genau dieses Teil.
-        LinkButton(Left,y+51,Span,41,"Zur Terrasse",()=>{if(Current())App.Inspect(site.Id,false);},size:17);  // ↳ Erst auf der Terrassenkarte stehen gemeinsame Bauaktionen zur Verfügung.
+        LinkButton(Left,y+51,Span,41,"Zur Terrasse",()=>{if(Current())App.Inspect(site.Id,outside);},size:17);  // ↳ Von beiden frei stehenden Möbelarten führt der Rückweg zum ursprünglichen Tisch.
     }  // ↳ Ende der Einzelkarte.
     void Info(){  // ↳ Definiert die Aktion Info
+        shownWind=null;windHint="";  // ↳ Nie die Empfehlung der vorigen Schirmkarte in eine andere Ansicht mitnehmen.
         var b=App.Target;if(b==null)return;  // ↳ Initialisiert b mit App.Target
         if(App.FreshChoice is {} choice&&choice.Site==b.Id){FreshHarvest(choice);return;}  // ↳ Zeigt am gewählten Beet nur die Folgen der offenen Entscheidung.
         if(MarkPanel(b))return;  // ↳ Auch eine eigene Baustelle hat einen Namen unabhängig vom Baufortschritt.
@@ -767,7 +816,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         }  // ↳ Ende von Bedingung b.Kind=="hut"
         else if(b.Kind=="terrace"&&b.Owner==0){  // ↳ Am Boden bleibt die Terrasse selbst ausgewählt.
             T("Möbel auswählen",Left,361,Span,21,Ink,false,true);  // ↳ Die Möbel werden in der Hofansicht direkt getroffen.
-            Hint("Klicke auf einen Stuhl zum Sitzen, Stellen oder Gestalten. „Als Pausenplatz“ merkt ihn für später. Am Schirm kannst du Stoff und Mast gestalten.",Left,398,Span,Fade,16,23);  // ↳ Die Terrasse erklärt die beiden Wege ohne Nummernwahl.
+            Hint("Klicke auf einen Stuhl oder den Schirm. „Frei stellen“ bringt das Stück in den Garten, „Zum Tisch“ zurück. Unter „Gestalten“ änderst du die Farben.",Left,398,Span,Fade,16,23);  // ↳ Die Terrasse erklärt den gemeinsamen Weg für ihre drei Stücke.
         }  // ↳ Ende der Hinweise auf die Möbel.
         else if(b.Kind=="lamp"){  // ↳ Sonst gilt die Bedingung b.Kind=="lamp"
             var control=Valley.ControlFor(b)!;  // ↳ Initialisiert control mit Valley.ControlFor(b)!

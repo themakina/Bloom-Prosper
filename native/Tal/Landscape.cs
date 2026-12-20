@@ -990,7 +990,7 @@ static Vector3 Radial(float angle)=>new(Cos(angle),0,Sin(angle));  // ↳ Radial
                 nextMask[i+channel]=drawn?Math.Max(ContourOnly,nextMask[i+channel]):byte.MaxValue;  // ↳ Eine volle Nachbarfläche oder Tür behält ihren Abdruck.
                 if(site.Grows)nextMask[i+3]=(byte)(moisture*255/100);  // ↳ Setzt nextMask[i+3] auf (byte)(moisture*255/100), falls site.Grows
             }  // ↳ Ende von Schleife über site.Cells()
-            if(site.Entrance&&site.Solid&&site.Door.Inside){  // ↳ Führt den Zweig aus, wenn site.Entrance&&site.Solid&&site.Door…
+            if(site.Kind!="chair"&&site.Entrance&&site.Solid&&site.Door.Inside){  // ↳ Der freie Zustieg zum Stuhl bleibt Wiese und erhält keinen metergroßen Türschwellenabdruck.
                 int door=Index(site.Door.X,site.Door.Z);  // ↳ Initialisiert door mit Index(site.Door.X,site.Door.Z)
                 nextMask[door]=Math.Max(nextMask[door],(byte)180);  // ↳ Setzt nextMask[door] auf den größeren Wert aus (nextMask[door],(byte)180)
             }  // ↳ Ende von Bedingung site.Entrance&&site.Solid&&site…

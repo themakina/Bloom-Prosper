@@ -32,13 +32,16 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         return b.Spec.Benefit;  // ↳ Liefert b.Spec.Benefit
     }  // ↳ Ende von ObjectState
     decimal? Investment(){  // ↳ Definiert Investment mit Rückgabetyp decimal?
-        if(App.Panel=="build"&&!App.LaneTool)return V.BuildCost(App.Proposed(App.Anchor??App.Hover??new(0,0)),App.Moving);  // ↳ Liefert V.BuildCost(App.Proposed(App.Anchor??App…, falls App.Panel=="build"&&!App.LaneTool
+        if(App.Panel=="build"&&!App.LaneTool&&App.GardenMove==null)return V.BuildCost(App.Proposed(App.Anchor??App.Hover??new(0,0)),App.Moving);  // ↳ Für das vorhandene Möbel ist keine Investition zu planen.
         if(App.Panel=="shop"&&shopping&&checkout is {Cost:>0})return checkout.Cost;  // ↳ Liefert checkout.Cost, falls App.Panel=="shop"&&shopping&&checkout is…
         if(App.Panel=="hall"&&V.Cart!=null)return V.TillQuote().Cost;  // ↳ Liefert V.TillQuote().Cost, falls App.Panel=="hall"&&V.Cart!=null
         if(App.Panel=="help"&&waterBook&&waterPage==0)return formula.Price;  // ↳ Liefert formula.Price, falls App.Panel=="help"&&waterBook&&waterPage=…
         return null;  // ↳ Liefert null
     }  // ↳ Ende von Investment
     string CurrentCosts(string key){  // ↳ Definiert CurrentCosts mit Rückgabetyp string
+        if(key=="stuhl"&&GuideTerrace!=null&&App.TerracePart==ChairFinish.Parasol&&chairPaint==null)return "Aufspannen und Zuklappen sind kostenlos. „Gestalten“ zeigt vor dem Farbauftrag einen eigenen Preis.";  // ↳ Falten verbraucht weder Farbe noch Geld.
+        if(key=="stuhl"&&App.GardenMove?.Number==ChairFinish.Parasol)return "Du versetzt deinen Schirm kostenlos. Erst Platzieren bestätigt den Standort.";  // ↳ Die Standortwahl enthält keinen Kauf und keinen Farbauftrag.
+        if(key=="stuhl"&&App.GardenMove!=null)return "Du stellst deinen eigenen Stuhl kostenlos um. Erst Platzieren ändert seinen Standort.";  // ↳ Für die Vorschau wird kein zweites Möbel bestellt.
         if(key=="stuhl"&&ChairDraft!=null)return "Stellen und Zurücksetzen sind kostenlos. Erst Übernehmen verändert diesen Stuhl.";  // ↳ Der Anstrich ist ein eigener Auftrag.
         if(key=="stuhl")return chairPaint is {} c?$"{c.Target} · {c.Part} · {c.Ml} ml · {Euro.Show(c.Price)} für Arbeit und Material. Die Vorschau ist kostenlos.":  // ↳ Nennt den Einzelpreis am gewählten Teil der Terrasse.
             "Pro m² kostet die Arbeit 0,85 €. Ein Liter Lasur kostet 4 €, Lack 8 €. Der Dienst rechnet 125 ml je m² in Schritten von 10 ml ab.";  // ↳ Erklärt die kleine Materialmenge.
@@ -72,8 +75,11 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             (V.DrainOffer(1).Room>0?$" Eine Drainage kostet einmalig {Euro.Show(WetLedger.Fee)} je Beet.":"");  // ↳ Vervollständigt den Rückgabewert von ChainCosts
     }  // ↳ Ende von ChainCosts
     string Projection(string key){  // ↳ Definiert Projection mit Rückgabetyp string
-        if(key=="stuhl"&&ChairDraft!=null)return "Beide Stühle bleiben am Tisch. Lass Platz für den Einstieg. Während einer Pause bleibt nur der freie Stuhl beweglich.";  // ↳ Beschreibt die Sperre unabhängig von der Farbwahl.
+        if(key=="stuhl"&&App.GardenMove?.Number==ChairFinish.Parasol)return "Das Quadrat zeigt den Sockel, der Kreis das Dach. Lass Platz zu hohen Bauten und anderen Schirmen. „Zum Tisch“ bringt den Schirm zurück.";  // ↳ Keine Sitz- oder Zugangsangaben auf dem Schirmentwurf.
+        if(key=="stuhl"&&App.GardenMove!=null)return "Zugang und Stellfläche müssen frei sein. Der Stuhl behält seine Farbe und sein Kennzeichen. „Zum Tisch“ bringt ihn zurück.";  // ↳ Die Rückkehr erfolgt auf der Einzelkarte.
+        if(key=="stuhl"&&ChairDraft!=null)return "Dieser Stuhl bleibt am Tisch. Lass Platz für den Einstieg. Während einer Pause bleibt nur der freie Stuhl beweglich.";  // ↳ Der zweite Stuhl kann bereits im Garten stehen.
         if(key=="stuhl"&&chairPaint?.Number==ChairFinish.Parasol)return "Stoff und Kontrast wählen die Farben. Unter Muster speicherst du eine Hofvorlage. Nur geänderte Bahnen kosten Geld. Der Mast ist separat.";  // ↳ Erklärt den kostenlosen Entwurf und die getrennte Mastlasur.
+        if(key=="stuhl"&&GuideTerrace!=null&&App.TerracePart==ChairFinish.Parasol)return "Erreicht das offene Kippmoment den Modellwert, empfiehlt das Spiel einen geschlossenen Schirm. Der Platz zum Aufspannen bleibt reserviert.";  // ↳ Auch beim freien Standort ist die Warnung keine automatische Handlung.
         if(key=="stuhl")return "Die Lehne bleibt im Original. Beide Plätze behalten beim Drehen und Versetzen der Terrasse ihre Farben. Beim Abbau gibt es keine Erstattung.";  // ↳ Erklärt die Bindung an den Tisch.
         if(key=="lasur")return "Die Lasur ändert sofort nur die gewählte Wand einschließlich ihres Giebels. Fenster, Rahmen, Nachbarhäuser und Vorräte bleiben unverändert.";  // ↳ Erklärt die Reichweite vor der unwiderruflichen Zahlung.
         if(key==ContextTopic()&&App.Panel is "info" or "context"&&App.Target is {} obj)return ObjectState(obj);  // ↳ Liefert ObjectState(obj), falls key==ContextTopic()&&App.Panel is "info"…

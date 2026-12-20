@@ -230,6 +230,7 @@ public sealed class BloomContent  // ↳ Definiert die Klasse BloomContent
         foreach(var r in Recipes.Values)  // ↳ Verarbeitet jedes r aus Recipes.Values
             Add("ware","ware."+r.Key,r.Name,"Küchenware",Euro.Show(r.Cooking!.Price)+" Grundpreis. "+r.Cooking.Keep+" Tage ab Fertigstellung.",[r.Id],r.Visual);  // ↳ Ruft Add auf
         foreach(var (k,v) in Spec.All){  // ↳ Setzt Project fort
+            if(k is "chair" or "parasol")continue;  // ↳ Bewegliche Terrassenteile erhalten keinen weiteren Kauf oder Bauplan im Katalog.
             string g=k switch{"pump" or "well" or "path" or "lantern"=>"netz","terrace" or "border" or "wood" or "lamp" or "fence"=>"dekor",_=>"bau"};  // ↳ Initialisiert g mit den passenden Fall für k
             Add(g,g+"."+k,v.Name,Spec.Buildable.Contains(k)?"Planbar":"Weltobjekt",v.Benefit+(v.Price>0?" Grundpreis "+Euro.Show(v.Price):""),  // ↳ Ruft Add auf
                 k=="apple"?["FL-004"]:[], "WorldView · "+k,play:k is not ("border" or "lantern"));  // ↳ Übergibt k=="apple"?["FL-004"]:[]

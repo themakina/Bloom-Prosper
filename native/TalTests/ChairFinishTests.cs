@@ -200,6 +200,11 @@ static class ChairFinishTests{  // ↳ Trennt die Möbelprobe von den Hauswände
         v.Cancel();Check(v.SetPauseChair(Seat(),1).Ok&&Seat().Chairs==new ChairFinish(SeatOne:0)&&Other().Chairs==second&&v.F.Money==money-.73m,"Abbruch gibt nur den Platz frei");  // ↳ Der einzige Geldabgang ist der Anstrich.
         Console.WriteLine("OK PAUSENPLATZ · zwei Terrassen, Wahl, Lasur, Versetzen, Hinweg, Laden in der Pause und Abbruch");  // ↳ Belegt das Zusammenspiel der beiden Einstellungen.
     }  // ↳ Die räumliche Sitzprobe läuft getrennt im Spiel.
+    static void Invalid(Valley source,Action<Valley> alter,string reason){  // ↳ Ändert ausschließlich eine gültig geladene Kopie.
+        var broken=Reload(source);alter(broken);  // ↳ Setzt die fehlerhafte Belegung erst nach dem regulären Laden ein.
+        try{SnapshotRules.Validate(broken.S,loading:true);}catch(InvalidDataException){return;}  // ↳ Die fachliche Ladeprüfung muss den Widerspruch benennen können.
+        Check(false,"Ungültige Stuhlwahl angenommen · "+reason);  // ↳ Andere Ausnahmen gelten nicht als passende Ablehnung.
+    }  // ↳ Ende der Ladegegenprobe.
     static void PauseHere(){  // ↳ Trennt den einmalig angeklickten Stuhl vom dauerhaft bevorzugten Platz.
         var v=Valley.Create(263);v.F.Money=500;int id=v.F.Next;  // ↳ Gleicher Hof wie bei der Prüfung der Stuhllage.
         Check(v.Build("terrace",new(3,-4),1).Ok&&v.Build("terrace",new(-7,6)).Ok,"Zwei Terrassen für Hier sitzen");  // ↳ Dieselbe Stuhlnummer darf am anderen Tisch verfügbar bleiben.
@@ -212,11 +217,6 @@ static class ChairFinishTests{  // ↳ Trennt die Möbelprobe von den Hauswände
             Check(!string.IsNullOrWhiteSpace(v.PauseHereBlock(site,number))&&!v.PauseHere(site,number).Ok&&  // ↳ Vorschau und Befehl müssen die Wahl ablehnen.
                 v.Revision==revision&&data.SequenceEqual(ValleyStore.Encode(v)),reason);  // ↳ Weder neuer Auftrag noch versteckte Umbuchung.
         }  // ↳ Ende der Klicksperre.
-        static void Invalid(Valley source,Action<Valley> alter,string reason){  // ↳ Ändert ausschließlich eine gültig geladene Kopie.
-            var broken=Reload(source);alter(broken);  // ↳ Setzt die fehlerhafte Belegung erst nach dem regulären Laden ein.
-            try{SnapshotRules.Validate(broken.S,loading:true);}catch(InvalidDataException){return;}  // ↳ Die fachliche Ladeprüfung muss den Widerspruch benennen können.
-            Check(false,"Ungültige Stuhlwahl angenommen · "+reason);  // ↳ Andere Ausnahmen gelten nicht als passende Ablehnung.
-        }  // ↳ Ende der Ladegegenprobe.
         Block(v.Home,1,"Haus statt Terrasse");Block(Seat() with{Owner=2},1,"Fremder Tisch");Block(former,1,"Veraltete Terrasse");  // ↳ Art, Besitz und veralteter Auswahlstand.
         Block(Seat(),0,"Schirm");Block(Seat(),3,"Dritter Stuhl");  // ↳ Weder Mast noch erfundene Sitznummer sind Pausenziele.
         var walk=Reload(v);Check(walk.Order("walk",Seat().Door).Ok,"Gehauftrag zur gleichen Terrasse");  // ↳ Ein gültiger Weg ist noch keine Pause.
@@ -250,9 +250,206 @@ static class ChairFinishTests{  // ↳ Trennt die Möbelprobe von den Hauswände
         Check(v.Player.Jobs.Single().Chair==null&&v.OccupiedChair(Seat())==2,"Auftrag ohne Sitznummer nutzt wieder den zweiten Platz");  // ↳ Ältere Aufträge bleiben ohne zusätzliches Feld lesbar.
         Console.WriteLine("OK HIER SITZEN · Stuhl 1 statt Vorgabe 2, Hinweg und Sitzen nach Laden, Abbruch, Erholung, Sperren und Rückkehr zum bevorzugten Platz ohne Zahlung");  // ↳ Meldet erst die vollständige Folge.
     }  // ↳ Ende der vorübergehenden Stuhlwahl.
+    static void GardenChairAccess(){  // ↳ Zwei verschiedene Stühle können sich denselben begehbaren Antritt teilen.
+        var v=Valley.Create(263);v.F.Money=500;int id=v.F.Next;  // ↳ Die zweite Terrasse dient als gültige, aber unbeteiligte Gegenprobe.
+        Check(v.Build("terrace",new(3,-4),1).Ok&&v.Build("terrace",new(-7,6)).Ok,"Sitzgruppen für den gemeinsamen Antritt");  // ↳ Jeder Tisch besitzt seine eigenen zwei Plätze.
+        Site Table()=>v.By(id)!;var north=new Site(0,"chair",new(0,3),0,0){Pivot=new FinePoint(50,50)};  // ↳ Der erste Stuhl blickt nach Süden.
+        Check(v.PlaceGardenFurniture(Table(),1,north).Ok&&v.PlaceGardenFurniture(Table(),2,north with{At=new(0,5),Dir=2}).Ok,"Gegenüberliegende Stühle");  // ↳ Der zweite Stuhl blickt genau zum ersten.
+        var first=v.FurnitureLocation(Table(),1);var second=v.FurnitureLocation(Table(),2);var door=new Cell(0,4);  // ↳ Die Tür ist für beide identisch und taugt allein nicht als Identitätsmerkmal.
+        Check(first.Id!=second.Id&&first.Door==door&&second.Door==door,"Ein Antritt für zwei Standorte");  // ↳ Den Grenzfall schon vor dem ersten Auftrag sicherstellen.
+        var swapped=Table() with{Chairs=Table().ChairColours with{GardenOne=second.Id,GardenTwo=first.Id}};  // ↳ Nur die Zuordnung tauschen, alle erreichbaren Zellen bleiben unverändert.
+        var idle=Reload(v);idle.S.Sites[idle.S.Sites.FindIndex(b=>b.Id==id)]=swapped;idle=Reload(idle);  // ↳ Ohne vorgemerkte Pause darf der getauschte Stand geladen werden.
+        Check(idle.FurnitureLocation(idle.By(id)!,1)==second&&idle.FurnitureLocation(idle.By(id)!,2)==first,"Freie Stühle nach Platztausch");  // ↳ Das Laden erhält beide Standorte.
+        Check(idle.Order("walk",door).Ok,"Normaler Gehauftrag zum Antritt");  // ↳ Dieselbe Tür ist auch ohne Pause ein erlaubtes Ziel.
+        Invalid(idle,w=>w.Player.Jobs[0]=w.Player.Jobs[0] with{GardenSeat=first.Id},"Gartenstuhl am Gehauftrag");  // ↳ Ein fremder Auftrag darf keine Sitzbindung einschleusen.
+        v.S.Body=v.S.Body with{Fatigue=40};Check(v.PauseHere(Table(),1).Ok,"Einmalige Wahl des ersten Stuhls");  // ↳ Die Bindung muss schon vor dem ersten Schritt gelten.
+        Reject(v,swapped);v=Reload(v);var job=v.Player.Jobs.Single();  // ↳ Bei laufender Pause genügt der gemeinsame Antritt nicht mehr.
+        Check(job.Id==id&&job.Goal==door&&job.Chair==1&&job.GardenSeat==first.Id,"Erster Stuhl nach Laden");  // ↳ Tisch, Sitznummer, Zugang und Stellplatz gemeinsam bestätigen.
+        foreach(int? bad in new int?[]{null,0,id,second.Id,int.MaxValue})  // ↳ Kein Standort, ungültige Nummer, Tisch, Nachbarstuhl und unbekannter Platz.
+            Invalid(v,w=>w.Player.Jobs[0]=job with{GardenSeat=bad},"Falsche Standortkennung");  // ↳ Alle übrigen Auftragsdaten entsprechen dem Original.
+        foreach(int bad in new[]{id+1,first.Id,int.MaxValue})  // ↳ Unbeteiligte Terrasse, Stuhl als Tisch und fehlender Tisch.
+            Invalid(v,w=>w.Player.Jobs[0]=job with{Id=bad},"Falsche Terrasse trotz richtiger Standortkennung");  // ↳ Eine gültige Möbelkennung ersetzt den Eigentümer nicht.
+        v.Cancel();Check(v.SetPauseChair(Table(),2).Ok&&v.Pause(id).Ok,"Reguläre Pause auf dem zweiten Stuhl");  // ↳ Auch die dauerhafte Vorgabe braucht eine eigene Standortbindung.
+        v=Reload(v);Check(v.Player.Jobs.Single() is {Chair:null} regular&&regular.GardenSeat==second.Id&&regular.Goal==door,"Vorgabe mit Standortkennung");  // ↳ Die bisherige Vorgabe bleibt als solche erkennbar.
+        Invalid(v,w=>w.Player.Jobs[0]=w.Player.Jobs[0] with{GardenSeat=first.Id},"Erster statt zweiter Stuhl bei gemeinsamer Tür");  // ↳ Die Bindung gilt unabhängig vom Einstieg.
+        v.Cancel();Check(v.PlaceGardenFurniture(Table(),2,null).Ok&&v.Pause(id).Ok,"Vorgabe zurück am Tisch");  // ↳ Nach dem Zurückstellen hat der zweite Platz keine Standortkennung mehr.
+        v=Reload(v);Check(v.Player.Jobs.Single().GardenSeat==null,"Tischpause im bisherigen Format");  // ↳ Auch neben einem ausgelagerten Stuhl bleibt die normale Tischpause lesbar.
+        Invalid(v,w=>w.Player.Jobs[0]=w.Player.Jobs[0] with{GardenSeat=first.Id},"Fremder Standort an einer Tischpause");  // ↳ Eine Tischpause darf keine fremde Wiesenbelegung erhalten.
+        Console.WriteLine("OK STUHLZUGRIFF · gemeinsame Tür, Einzelwahl und Vorgabe, Standortbindung vor und nach dem Laden, freier Tausch ohne Pause");  // ↳ Erst nach allen Gegenproben ausgeben.
+    }  // ↳ Ende der Prüfung bei gleichem Zugang.
+    static void GardenChair(){  // ↳ Ein gekaufter Stuhl wechselt zwischen Tisch und Wiese und bleibt derselben Terrasse zugeordnet.
+        var archive=ValleyStore.Decode(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"Fixtures","Hof0215.bloomtal")));  // ↳ Ein echter Althof kennt noch keine externen Stellplätze.
+        Check(Reload(archive).S.Sites.All(b=>b.Kind!="chair"&&b.ChairColours.Garden(1)==null&&b.ChairColours.Garden(2)==null),"Althof ohne zusätzliche Stühle");  // ↳ Das Laden darf keine neuen Objekte erfinden.
+        var v=Valley.Create(263);v.F.Money=500;int id=v.F.Next;  // ↳ Derselbe Hof wie bei der getrennten Stuhlgestaltung.
+        Check(v.Build("terrace",new(3,-4),1).Ok&&v.Build("terrace",new(-7,6)).Ok&&v.F.Money==404,"Zwei Sitzgruppen zu je 48 €");  // ↳ Die vorhandenen Stühle sind bereits bezahlt.
+        Site Table()=>v.By(id)!;Site Place(int n)=>v.FurnitureLocation(Table(),n);  // ↳ Nach jeder Änderung und jedem Laden wieder die aktuellen Objekte verwenden.
+        Check(v.ApplyChairMove(v.QuoteChairMove(Table(),1,new(-900,100,90))).Ok&&v.SetPauseChair(Table(),2).Ok,"Erster Stuhl verschoben, zweiter bevorzugt");  // ↳ Das Zurückstellen muss die frühere Tischposition beachten.
+        Check(v.ApplyChair(v.QuoteChair(Table(),1,ChairPart.Sitzfläche,0)).Ok&&v.SetMark(Table(),1,"Lesestuhl",0x16827a,MarkShape.Raute,null).Ok,"Farbe und Name");  // ↳ Beide Merkmale müssen den Umzug überstehen.
+        v=Reload(v);var original=Table();var other=v.By(id+1)!;var mark=v.MarkOf(id,1);  // ↳ Die bisherige Tischgruppe ohne Gartenverweise bleibt gültig.
+        int next=v.F.Next,count=v.S.Sites.Count,stock=v.Stock;decimal cash=v.F.Money,cost=v.F.Log.Cost;  // ↳ Geld, Kosten, Bestand und Kennungen unabhängig sichern.
+        Check(cash==403.27m&&mark!=null&&Place(1)==original&&Place(2)==original,"Nur die Lasur kostet zusätzlich 73 Cent");  // ↳ Beide Plätze beginnen an derselben Terrasse.
+        var first=new Site(0,"chair",new(2,2),0,0){Pivot=new FinePoint(50,50)};  // ↳ Die erste Lage hat einen geraden Einstieg genau einen Meter südlich.
+        var second=first with{At=new(6,4),Dir=1,Skew=17,Pivot=new FinePoint(33,66)};  // ↳ Der zweite Entwurf prüft freie Drehung und Zentimeter unabhängig voneinander.
+        void Refuse(int n,Site? target,string why){  // ↳ Dieselbe Ablehnung muss in Vorschau und Bestätigung gelten.
+            var offer=v.SurveyGardenFurniture(Table(),n,target);  // ↳ Der Spieler braucht den Grund vor der Freigabe.
+            Check(!offer.Ok&&!string.IsNullOrWhiteSpace(offer.Message)&&!v.PlaceGardenFurniture(Table(),n,target).Ok,why);  // ↳ Auch ein direkter Aufruf muss das Hindernis beachten.
+        }  // ↳ Ende der abgewiesenen Stellversuche.
+        void Unchanged(Action action,string detail){  // ↳ Nebenwirkungen einschließlich unbemerkter neuer Kennungen abfangen.
+            var before=ValleyStore.Encode(v);int revision=v.Revision;action();  // ↳ Erst die Ausgangslage sichern, dann die versuchten Handlungen ausführen.
+            Check(v.Revision==revision&&before.SequenceEqual(ValleyStore.Encode(v)),detail);  // ↳ Sowohl die laufende Ansicht als auch der Spielstand bleiben unverändert.
+        }  // ↳ Ende des Vergleichs.
+        Unchanged(()=>{  // ↳ Vorschau, Verwerfen und verbotene Zugänge mit identischem Hof prüfen.
+            Check(v.SurveyGardenFurniture(Table(),1,first).Ok&&v.SurveyGardenFurniture(Table(),1,second).Ok,"Freie Wiesenplätze");  // ↳ Der erste Entwurf darf die zweite Vorschau nicht blockieren.
+            Refuse(1,null,"Schon am Tisch");Refuse(3,first,"Kein dritter Stuhl");Refuse(1,first with{At=Table().At},"Terrassenfläche");  // ↳ Nur tatsächlich vorhandene Möbel auf freiem Boden bewegen.
+            Refuse(1,first with{At=Table().Door},"Zugang der Terrasse");Refuse(1,first with{At=new(18,0)},"Fremder Grund");  // ↳ Die erste Sperre betrifft den Gehweg, die zweite das Eigentum.
+            Refuse(1,first with{Pivot=null},"Fehlender Mittelpunkt");Refuse(1,first with{Id=id},"Fremde Kennung");  // ↳ Die Standortnummer wird ausschließlich beim Aufstellen vergeben.
+            Check(!v.PlaceGardenFurniture(v.Home,1,first).Ok&&!v.PlaceGardenFurniture(Table() with{Owner=1},1,first).Ok,"Nur eigene Terrasse");  // ↳ Der Entwurf braucht eine gültige Quelle.
+            Check(!v.Build("chair",first.At).Ok&&!v.BuildSite(first).Ok&&!v.Stake(first).Ok,"Kein gesonderter Kauf oder Eigenbau");  // ↳ Die Spezifikation mit Preis null darf keinen weiteren Stuhl liefern.
+        },"Vorschau und Sperren ohne Buchung");  // ↳ Keine Fläche, Nummer oder Ware verbraucht.
+        Check(v.PlaceGardenFurniture(Table(),1,first).Ok&&Place(1).Door==new Cell(2,3)&&!v.Map.Free(first.At),"Erster Standort mit eigenem Eingang");  // ↳ Der Körper belegt die Wiese, der Antritt bleibt frei.
+        Unchanged(()=>{  // ↳ Alle Gegenversuche laufen vor dem ersten echten Umsetzen.
+            Refuse(1,first,"Bereits am Ziel");Refuse(2,first,"Beide Stühle auf derselben Fläche");  // ↳ Weder Wiederholung noch ein zweites Möbel erzeugt einen Doppelplatz.
+            Refuse(2,first with{At=Place(1).Door},"Versperrter Antritt");  // ↳ Der zweite Stuhl muss auch den Zugang zum ersten freilassen.
+            Check(!v.PlaceGardenFurniture(original,1,second).Ok&&!v.BuildSite(second,next).Ok,"Alte Freigabe und allgemeines Versetzen");  // ↳ Keine Umgehung über den Bauplan.
+            Check(!v.Dismantle(id).Ok&&!v.Dismantle(next).Ok&&!v.SetMark(Place(1),-1,"Kopie",0,MarkShape.Raute,null).Ok,"Kein verwaister Stuhl oder zweites Kennzeichen");  // ↳ Stuhl und Terrasse bleiben miteinander verbunden.
+        },"Zuordnung trotz Kollision und Abbauversuchen unverändert");  // ↳ Auch die vergebene Nummer bleibt gleich.
+        Check(v.PlaceGardenFurniture(Table(),1,second).Ok&&v.Map.Free(first.At),"Alter Wiesenplatz wieder frei");  // ↳ Nach der Bewegung gleich einen zweiten Stuhl dort aufstellen können.
+        v=Reload(v);var moved=Place(1);  // ↳ Freie Lage und Bezug auf den gekauften Tisch gemeinsam laden.
+        Check(moved==(second with{Id=next,BuiltDay=original.BuiltDay})&&moved.Degrees==107&&Math.Abs(moved.X-6.33)<1e-9&&Math.Abs(moved.Z-4.66)<1e-9,"Drehung und Mittelpunkt nach Laden");  // ↳ Unabhängiger Sollwert für die tatsächlichen Weltkoordinaten.
+        Check(v.F.Next==next+1&&v.S.Sites.Count==count+1&&v.FurnitureOwner(next) is {} owner&&owner.Table==Table()&&owner.Number==1,"Ein Standort nach zwei Stellaufträgen");  // ↳ Derselbe Stuhl erhält bei einem weiteren Umzug keine neue Nummer.
+        Check(v.MarkOf(id,1)==mark&&!v.QuoteChairMove(Table(),1,null).Ready&&Place(2)==Table(),"Name und Tischplatz bleiben getrennt");  // ↳ Der alte Tischregler darf den Gartenplatz nicht verändern.
+        Reject(v,original);Reject(v,other with{Chairs=new ChairFinish{GardenTwo=next}});  // ↳ Ein verwaister Standort und zwei beanspruchende Terrassen müssen beim Laden scheitern.
+        Reject(v,Table() with{Chairs=Table().ChairColours with{GardenTwo=next}});Reject(v,moved with{Pivot=null});  // ↳ Doppelte Nummer am selben Tisch und eine Lage ohne Mittelpunkt ablehnen.
+        Reject(v,Table() with{Chairs=Table().ChairColours with{GardenOne=next+30}});Reject(v,moved with{BuiltDay=original.BuiltDay==0?1:0});  // ↳ Fehlendes Ziel und abweichender Kaufzeitpunkt.
+        Check(v.PlaceGardenFurniture(Table(),2,first).Ok&&v.F.Next==next+2&&Place(2).Door==new Cell(2,3),"Zweiter Stuhl auf dem geräumten Platz");  // ↳ Zwei unterschiedliche Zugänge und ein gemeinsamer Tisch.
+        v.S.Body=v.S.Body with{Fatigue=40};var weather=v.F.Weather;v.F.Weather="rain";  // ↳ Die Wetterregel gilt auch fern vom Tisch.
+        Check(v.ActionsAt(next).Single(a=>a.Key=="sit") is {Ready:false,Reason.Length:>0}&&!v.Perform(next,"sit").Ok&&!v.Busy,"Regen sperrt die Gartenpause");  // ↳ Vorschau und Ausführung müssen beide ablehnen.
+        v.F.Weather=weather;v=Reload(v);var door=Place(1).Door;  // ↳ Die folgenden Wege laufen bei regulärem Startwetter.
+        Unchanged(()=>Check(v.ActionsAt(next).Single(a=>a.Key=="sit") is {Ready:true,Primary:true,Metres:>0,Minutes:>30,Money:0},"Vorschau mit Hinweg"),"Keine Vormerkung durch die Vorschau");  // ↳ Eine ruhige halbe Stunde kommt zum Gehweg hinzu.
+        Check(v.Perform(next,"sit").Ok&&!v.Perform(next,"sit").Ok,"Direkte Wahl genau einmal");  // ↳ Die Karte des ersten Stuhls übersteuert die Vorgabe nur für diese Pause.
+        void Occupied(){  // ↳ Vor und nach dem Laden dieselbe Bindung verlangen.
+            Check(v.Player.Jobs.Single() is {Tool:"sit",Chair:1} job&&job.Id==id&&job.Goal==door&&v.OccupiedChair(Table())==1,"Weg zum richtigen Gartenstuhl");  // ↳ Eigentümer bleibt der Tisch, Ziel ist der freie Stuhl.
+            Refuse(1,null,"Belegten Stuhl zurückholen");Refuse(1,first with{At=new(2,7)},"Belegten Stuhl versetzen");  // ↳ Die Belegung schützt sowohl den Hinweg als auch die Sitzzeit.
+            Check(v.SurveyGardenFurniture(Table(),2,null).Ok&&Place(1)==moved&&Table().ChairColours.SecondChair==true,"Freier Nachbar und Vorgabe");  // ↳ Der zweite Stuhl bleibt verfügbar.
+        }  // ↳ Ende der Reservierungsprobe.
+        Occupied();v.Advance(.05/Valley.ClockRate);v=Reload(v);Occupied();  // ↳ Mitten auf der ersten Kante speichern und dieselbe Pause fortsetzen.
+        Check(v.Player.Next!=null&&v.Player.At!=door,"Laufender Hinweg");  // ↳ Die Figur darf beim Laden nicht an den Sitz springen.
+        Reject(v,Table() with{Chairs=Table().ChairColours with{GardenOne=next+1,GardenTwo=next}});  // ↳ Beide Standorte existieren weiterhin, aber die laufende Pause hätte das falsche Ziel.
+        for(int i=0;i<4000&&v.Player.Work<3/Valley.ClockRate;i++)v.Advance(.05/Valley.ClockRate);  // ↳ Bis drei Spielminuten in die Pause gehen.
+        v=Reload(v);Occupied();Check(v.Player.At==door&&v.Player.Work>=3/Valley.ClockRate,"Im Garten sitzend geladen");  // ↳ Der Fortschritt gehört zum erreichten Stellplatz.
+        var cancelled=Reload(v);cancelled.Cancel();cancelled=Reload(cancelled);  // ↳ Den Abbruch am selben Zwischenstand wie den vollständigen Ablauf prüfen.
+        Check(!cancelled.Busy&&cancelled.S.Body.Fatigue>=40&&cancelled.PlaceGardenFurniture(cancelled.By(id)!,1,null).Ok,"Abbruch ohne Erholung gibt den Stuhl frei");  // ↳ Erst eine abgeschlossene Pause darf die Müdigkeit senken.
+        for(int i=0;i<4000&&v.Busy;i++)v.Advance(.05/Valley.ClockRate);  // ↳ Die ursprüngliche Pause bis zur Rückkehr an den Antritt fortsetzen.
+        v=Reload(v);Check(!v.Busy&&v.Player.At==door&&v.S.Body.Fatigue is >30 and <40&&v.OccupiedChair(Table())==0,"Einmalige Erholung am Gartenplatz");  // ↳ Die Figur bleibt nach dem Aufstehen an der richtigen Tür.
+        Check(v.Pause(id).Ok&&v.Player.Jobs.Single() is {Chair:null} regular&&regular.Goal==Place(2).Door,"Nächste Pause am bevorzugten Gartenstuhl");  // ↳ Die Einzelwahl hat die Vorgabe nicht überschrieben.
+        v.Cancel();Check(v.PlaceGardenFurniture(Table(),1,null).Ok&&v.By(next)==null&&!v.Dismantle(id).Ok,"Erste Rückstellung erhält den zweiten Platz");  // ↳ Ein verbleibender Gartenstuhl verhindert den Abbau.
+        Check(v.PlaceGardenFurniture(Table(),2,null).Ok,"Auch den zweiten Stuhl zurückstellen");v=Reload(v);  // ↳ Die frühere Tischgruppe muss vollständig wiederhergestellt sein.
+        Check(Table()==original&&v.By(id+1)==other&&v.MarkOf(id,1)==mark&&v.S.Sites.Count==count&&v.S.Sites.All(b=>b.Kind!="chair")&&v.FurnitureOwner(next)==null,"Lage, Lasur, Name und Nachbartisch nach Rückkehr");  // ↳ Ohne zusätzlichen Standorteintrag bleibt nur das gekaufte Möbel erhalten.
+        Check(v.Dismantle(id).Ok&&Reload(v).By(id)==null&&v.F.Money==cash&&v.F.Log.Cost==cost&&v.Stock==stock,"Abbau erst nach Rückkehr ohne Erlös oder Warenbewegung");  // ↳ Die ursprüngliche Zahlung ist die einzige Ausgabe für diese Sitzgruppe und ihre Lasur.
+        Console.WriteLine("OK GARTENSTUHL · zwei freie Plätze, Drehung, Zugang, Vorschau, Sperren, Laden auf dem Weg und im Sitzen, Abbruch und Rückstellung ohne Zusatzkosten");  // ↳ Erst die abgeschlossene Probe bestätigt den ganzen Ablauf.
+    }  // ↳ Ende der freien Stuhlprobe.
+    static void WindPressure(){  // ↳ Rechnet vorgegebene Böen am Schirm unabhängig von der Anzeige nach.
+        static bool Near(double a,double b)=>Math.Abs(a-b)<.00001;  // ↳ Für Rundung der Gleitkommazahlen genügen zehn Millionstel.
+        var still=ParasolLoad.At(0,false);var light=ParasolLoad.At(5,false);var gust=ParasolLoad.At(10,false);  // ↳ Windstille und Verdoppelung der Geschwindigkeit.
+        var folded=ParasolLoad.At(10,true);  // ↳ Derselbe Wind trifft eine schmalere Silhouette.
+        Check(still is {Force:0,Moment:0,OpenMoment:0,Recommended:false}&&Near(still.Limit,125.568),"Windstille, 40 kg und 32 cm Hebel");  // ↳ Das Standmoment hängt nicht vom Wetter ab.
+        Check(Near(gust.Force,53.7138)&&Near(gust.Moment,111.724704)&&Near(light.Force*4,gust.Force)&&Near(light.Moment*4,gust.Moment),"Quadratischer Winddruck");  // ↳ 61,25 Pascal bei zehn Metern pro Sekunde.
+        Check(Near(folded.Force,21.56)&&Near(folded.Moment,31.9088)&&Near(folded.OpenMoment,gust.Moment)&&!folded.Recommended,"Faltung ändert Querschnitt und Angriffshöhe");  // ↳ Die offene Vergleichslast bleibt erhalten.
+        Check(!ParasolLoad.At(10.60f,false).Recommended&&ParasolLoad.At(10.61f,false).Recommended&&!ParasolLoad.At(10.61f,true).Recommended,"Grenze vor dem Runden prüfen");  // ↳ Beide Windstärken können in der Anzeige gleich aussehen.
+        foreach(float value in new[]{-1f,float.NaN,float.PositiveInfinity,float.NegativeInfinity}){  // ↳ Ungültige Messwerte sind keine Windstille.
+            try{ParasolLoad.At(value,false);Check(false,"Ungültige Böe angenommen");}catch(ArgumentOutOfRangeException){}  // ↳ Nur die erwartete Ablehnung gilt.
+        }  // ↳ Ende der fehlerhaften Eingaben.
+        var v=Valley.Create(263);v.F.Money=500;int id=v.F.Next;  // ↳ Gleiche Bedingungen wie bei der freien Platzierung.
+        Check(v.Build("terrace",new(3,-4),1).Ok,"Sonnenschirm für die Windprobe");  // ↳ Das Standmoment wird nicht nochmals als Kauf verbucht.
+        Site Table()=>v.By(id)!;var original=Table();decimal paid=v.F.Money;var old=ValleyStore.Encode(v);  // ↳ Auch der unveränderte Standard muss nach dem Öffnen identisch sein.
+        var before=v.ParasolWind(original);  // ↳ Eine Abfrage darf weder Wetter noch Zeit fortschreiben.
+        Check(!v.FoldParasol(original,false).Ok&&old.SequenceEqual(ValleyStore.Encode(v)),"Wiederholtes Aufspannen ohne Wirkung");  // ↳ Alte Höfe brauchen keinen Kauf und keinen Zusatzstatus.
+        Check(v.FoldParasol(original,true).Ok&&Table().ChairColours.Folded,"Schirm am Tisch schließen");  // ↳ Der engere Querschnitt gilt unmittelbar.
+        var closed=ValleyStore.Encode(v);int revision=v.Revision;  // ↳ Doppelklick und veraltete Freigabe müssen vollständig wirkungslos bleiben.
+        Check(!v.FoldParasol(original,false).Ok&&!v.FoldParasol(Table(),true).Ok&&revision==v.Revision&&closed.SequenceEqual(ValleyStore.Encode(v)),"Veraltete oder doppelte Schirmwahl");  // ↳ Die alte Karte darf die Faltung nicht zurücknehmen.
+        Check(v.ParasolWind(Table())==ParasolLoad.At(before.Gust,true),"Schirm beeinflusst seine eigene Windmessung am Tisch nicht");  // ↳ Der Wind auf Masthöhe muss unabhängig vom Tuch sein.
+        Check(v.FoldParasol(Table(),false).Ok&&old.SequenceEqual(ValleyStore.Encode(v)),"Geöffneter Standard bleibt bytegleich");  // ↳ Das optionale Merkmal verschwindet wieder.
+        var spot=new Site(0,"parasol",new(6,4),2,0){Pivot=new FinePoint(27,53),Skew=19};  // ↳ Weiter vom Tisch entfernter Messort.
+        Check(v.FoldParasol(Table(),true).Ok&&v.PlaceGardenFurniture(Table(),0,spot).Ok,"Gefalteten Schirm umstellen");  // ↳ Die Faltung ist beim Umsetzen an das eigene Stück gebunden.
+        var mast=v.FurnitureLocation(Table(),0);float measured=v.Climate.WindAt(spot.At,v.Airflow,mast.Id,height:Site.CanopyHeight).Gust;  // ↳ Liest den Wind am tatsächlichen Standfuß unabhängig von der Schirmkarte.
+        v=Reload(v);var load=v.ParasolWind(Table());  // ↳ Die Last wird aus dem gespeicherten Wetter neu ermittelt.
+        Check(Table().ChairColours.Folded&&load==ParasolLoad.At(measured,true)&&v.FoldParasol(Table(),false).Ok,"Böe und Faltung am neuen Standort nach Laden");  // ↳ Beim Öffnen ändert sich nur der Luftangriff.
+        Check(v.ParasolWind(Table())==ParasolLoad.At(measured,false)&&v.PlaceGardenFurniture(Table(),0,null).Ok&&Table()==original&&v.F.Money==paid,"Rückkehr ohne Faltkosten");  // ↳ Vergleicht am Ende die gekaufte Tischgruppe.
+        Console.WriteLine("OK SCHIRMLAST · 5 und 10 m/s, vierfache Kraft, 10,60 und 10,61 m/s, offener und gefalteter Schirm, lokaler Wind, Laden und Doppelwahl");  // ↳ Nachweis der mechanischen Annahmen im Spiel.
+    }  // ↳ Ende der Lastprobe.
+    static void GardenParasol(){  // ↳ Unabhängiger Standort des bereits bezahlten Schirms einschließlich seiner Stoffe und seines Masts.
+        const int shade=ChairFinish.Parasol;  // ↳ Die Zuordnung bleibt am Tischteil, auch wenn der Schirm auf der Wiese steht.
+        var archive=ValleyStore.Decode(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"Fixtures","Hof0215.bloomtal")));  // ↳ Ein bestehender Hof ohne neue Standortfelder.
+        Check(Reload(archive).S.Sites.All(b=>b.Kind!="parasol"&&b.ChairColours.Garden(shade)==null),"Althof ohne nachträgliche Schirmstandorte");  // ↳ Fehlende Felder müssen weiterhin die ursprüngliche Stellung am Tisch bedeuten.
+        var v=Valley.Create(263);v.F.Money=500;int id=v.F.Next;  // ↳ Zwei getrennte Eigentümer der Schirme im eigenen Garten.
+        Check(v.Build("terrace",new(3,-4),1).Ok&&v.Build("terrace",new(-7,6)).Ok,"Zwei Terrassen für den Schirmwechsel");  // ↳ Der erste Tisch steht quer zum zweiten.
+        Site Table()=>v.By(id)!;Site Other()=>v.By(id+1)!;Site Shade()=>v.FurnitureLocation(Table(),shade);  // ↳ Auch nach einem Ladevorgang stets die aktuelle Zuordnung benutzen.
+        var fabric=new ParasolStyle(ParasolPattern.Paare,0x346daa,0xf1a11f);  // ↳ Beide Farben weichen auf allen zehn Bahnen vom Original ab.
+        Check(v.ApplyChair(v.QuoteParasol(Table(),fabric)).Ok&&v.ApplyChair(v.QuoteChair(Table(),shade,ChairPart.Mast,0)).Ok,"Stoffpaar und Mast bezahlen");  // ↳ Die einzige Zahlung nach dem Terrassenkauf betrifft die Oberflächen.
+        Check(v.SetMark(Table(),shade,"Sommerschatten",0x346daa,MarkShape.Raute,null).Ok,"Eigener Schirmname");  // ↳ Das Kennzeichen gehört auch unterwegs zu diesem Schirm.
+        v=Reload(v);var original=Table();var neighbour=Other();var mark=v.MarkOf(id,shade);  // ↳ Ausgangsstand eines fertig gestalteten Schirms ohne externen Platz.
+        int number=v.F.Next,count=v.S.Sites.Count,stock=v.Stock;decimal cash=v.F.Money,cost=v.F.Log.Cost;  // ↳ Platznummer und Konten vor jeder unverbindlichen Vorschau sichern.
+        Check(cash==396.01m&&mark!=null&&Shade()==original&&original.ChairColours.Garden(shade)==null,"Zwei Tische, 7,56 € Stoff und 43 Cent Mast");  // ↳ Kein Aufpreis für die spätere freie Stellung.
+        var baseSpot=new Site(0,"parasol",new(0,3),0,0){Pivot=new FinePoint(50,50)};  // ↳ Der quadratische Sockel reicht von X null bis eins.
+        var turned=baseSpot with{At=new(6,4),Pivot=new FinePoint(27,53),Dir=2,Skew=19};  // ↳ Unregelmäßige Zentimeter und ein freier Drehwinkel verhindern eine unbemerkte Rasterung.
+        void Block(Site table,Site? target,string why){  // ↳ Auch bei einer nachträglichen Sperre muss die Bestätigung vor der Buchung abbrechen.
+            var before=ValleyStore.Encode(v);int revision=v.Revision;var plan=v.SurveyGardenFurniture(table,shade,target);  // ↳ Dieselbe Lage nacheinander in Vorschau und Befehl prüfen.
+            Check(!plan.Ok&&!string.IsNullOrWhiteSpace(plan.Message)&&!v.PlaceGardenFurniture(table,shade,target).Ok&&  // ↳ Eine Ablehnung muss einen Grund haben.
+                revision==v.Revision&&before.SequenceEqual(ValleyStore.Encode(v)),why);  // ↳ Schirm, Kosten und Standortnummer bleiben vollständig unverändert.
+        }  // ↳ Ende der blockierten Stellversuche.
+        var proposal=ValleyStore.Encode(v);int rev=v.Revision;  // ↳ Der Spieler darf die Vorschau schließen und an anderer Stelle neu beginnen.
+        Check(v.SurveyGardenFurniture(Table(),shade,turned).Ok&&v.SurveyGardenFurniture(Table(),shade,baseSpot).Ok&&  // ↳ Zwei freie Entwürfe für einen Schirm.
+            !v.Build("parasol",baseSpot.At).Ok&&!v.BuildSite(baseSpot).Ok&&!v.Stake(baseSpot).Ok&&  // ↳ Es gibt weder einen Einzelkauf zum Nullpreis noch einen zusätzlichen Bausatz.
+            !v.PlaceGardenFurniture(Table(),1,baseSpot).Ok&&rev==v.Revision&&proposal.SequenceEqual(ValleyStore.Encode(v)),"Keine Buchung oder Umdeutung zum Stuhl");  // ↳ Ein Schirmstandort passt nur zum Schirmteil.
+        Block(Table(),baseSpot with{Kind="chair"},"Kein Stuhl als Schirm");Block(Table(),baseSpot with{At=Table().Door},"Zugang der Terrasse");  // ↳ Auch ein Objekt ohne eigenen Eingang muss die übrigen Türen freihalten.
+        var walk=Reload(v);Check(walk.Order("walk",baseSpot.At).Ok,"Zum späteren Sockel gehen");walk.Advance(30/Valley.ClockRate);  // ↳ Die Figur erreicht den freien Platz ohne künstliches Versetzen.
+        Check(walk.Player.At==baseSpot.At&&!walk.Busy&&!walk.SurveyGardenFurniture(walk.By(id)!,shade,baseSpot).Ok&&  // ↳ Der Grund ist die Person auf der Wiese, kein laufender Auftrag.
+            !walk.PlaceGardenFurniture(walk.By(id)!,shade,baseSpot).Ok,"Eigene Figur im Sockelbereich");  // ↳ Auch die Bestätigung darf die Figur nicht einschließen.
+        var tall=new[]{new Site(0,"lamp",new(1,3),0,0),new Site(0,"shed",new(1,2),0,0)};  // ↳ Die Grundflächen berühren den Sockel nur am Rand, die hohen Teile ragen unter das Dach.
+        foreach(var building in tall){  // ↳ Zuerst das Hindernis errichten und danach den Schirm prüfen.
+            var copy=Reload(v);Check(!building.Intersects(baseSpot)&&copy.BuildSite(building).Ok,"Freie Grundfläche für "+building.Kind);  // ↳ Ein falscher Positivbefund durch eine ohnehin ungültige Baufläche wäre wertlos.
+            Check(!copy.SurveyGardenFurniture(copy.By(id)!,shade,baseSpot).Ok&&!copy.PlaceGardenFurniture(copy.By(id)!,shade,baseSpot).Ok,"Schirmdach über "+building.Kind);  // ↳ Die Überlappung liegt ausschließlich in der Höhe.
+        }  // ↳ Ende der ersten Baureihenfolge.
+        Check(v.PlaceGardenFurniture(Table(),shade,baseSpot).Ok,"Schirm auf der Wiese");v=Reload(v);  // ↳ Auf dem unverstellten Hof ist dieselbe Fläche weiterhin zulässig.
+        Check(Shade() is {Kind:"parasol",Entrance:false,W:1,D:1}&&Shade().Id==number&&!v.Map.Free(baseSpot.At)&&  // ↳ Der Sockel reserviert Boden ohne eigenen Türweg.
+            v.FurnitureOwner(number) is {} owner&&owner.Table==Table()&&owner.Number==shade&&Table().ChairColours.Garden(shade)==number,"Eigener Standort mit eindeutiger Rückbindung");  // ↳ Beide Richtungen der Zuordnung prüfen.
+        foreach(var building in tall)Check(!v.CheckSite(building).Ok&&!v.BuildSite(building).Ok,"Nachträglicher Dachkonflikt mit "+building.Kind);  // ↳ Auch die umgekehrte Baureihenfolge sperrt die Kollision.
+        Check(!v.Dismantle(id).Ok&&!v.Dismantle(number).Ok&&!v.BuildSite(turned,number).Ok,"Kein getrennter Abbau oder Umweg über Bauen");  // ↳ Zu diesem Zeitpunkt steht ausschließlich der Schirm außerhalb der Terrasse.
+        v.S.Body=v.S.Body with{Fatigue=40};  // ↳ Ein Stuhl wäre jetzt tatsächlich benutzbar.
+        Check(v.ActionsAt(number).All(a=>a.Key!="sit")&&!v.Perform(number,"sit").Ok&&!v.PauseHere(Table(),shade).Ok&&!v.Busy,"Kein Sitzauftrag am Schirm");  // ↳ Die Kennung null für den Schirm darf nicht die normale Pausenwahl auslösen.
+        Reject(v,original);Reject(v,neighbour with{Chairs=new ChairFinish{GardenParasol=number}});  // ↳ Fehlender Tischbezug und Doppelbelegung durch eine weitere Terrasse.
+        Reject(v,Shade() with{Pivot=null});Reject(v,Shade() with{Kind="chair"});  // ↳ Derselbe Stellplatz benötigt einen Mittelpunkt und die richtige Objektart.
+        Reject(v,Table() with{Chairs=Table().ChairColours with{GardenParasol=number+20}});  // ↳ Fehlende Standorte dürfen beim Laden nicht auf die Terrasse zurückfallen.
+        var near=baseSpot with{At=new(2,3),Pivot=new FinePoint(93,50)};var clear=near with{Pivot=new FinePoint(94,50)};  // ↳ Die beiden Dachradien von je 1,218 m erfordern mindestens 2,436 m.
+        Block(Other(),near,"2,43 m zwischen zwei Schirmen");  // ↳ Die Sockel sind bereits getrennt, die Dächer schneiden sich noch.
+        Check(v.PlaceGardenFurniture(Other(),shade,clear).Ok,"2,44 m zwischen zwei Schirmen");v=Reload(v);  // ↳ Der nächste erreichbare Zentimeter ist frei.
+        Reject(v,v.FurnitureLocation(Other(),shade) with{Pivot=near.Pivot});  // ↳ Eine beim Laden um einen Zentimeter eingeschobene Überlappung abweisen.
+        Check(v.PlaceGardenFurniture(Other(),shade,null).Ok&&Other()==neighbour,"Zweiten Schirm allein zurückholen");  // ↳ Der erste bleibt an seinem tatsächlichen Platz.
+        var chair=baseSpot with{Kind="chair",At=new(0,4)};  // ↳ Dieser Stuhl steht einen Meter vom Mast entfernt unter dem Schirmrand.
+        Check(v.PlaceGardenFurniture(Table(),1,chair).Ok&&v.PauseHere(Table(),1).Ok,"Freier Stuhl direkt am Schirm");  // ↳ Der niedrige Sitz bleibt tatsächlich nutzbar.
+        var seatJob=v.Player.Jobs.Single();Check(v.PlaceGardenFurniture(Table(),shade,turned).Ok,"Unbelegten Schirm während des Hinwegs umstellen");  // ↳ Der versetzte Schirm schneidet den Weg zum Stuhl nicht.
+        v=Reload(v);Check(v.Player.Jobs.Single()==seatJob&&v.OccupiedChair(Table())==1&&v.Map.Free(baseSpot.At),"Weg und Stuhlbindung bleiben erhalten");  // ↳ Der bisherige Mastplatz steht wieder zur Verfügung.
+        v.Cancel();var placed=Shade();var chairId=v.FurnitureLocation(Table(),1).Id;  // ↳ Erst nach Freigabe des Sitzes darf auch der Stuhl verändert werden.
+        Check(placed==(turned with{Id=number,BuiltDay=original.BuiltDay})&&placed.Degrees==199&&Math.Abs(placed.X-6.27)<1e-9&&Math.Abs(placed.Z-4.53)<1e-9,"Drehung, Standort und Alter");  // ↳ Ein Umzug erzeugt keinen neuen Schirm.
+        Check(Table().ChairColours.Style(id)==fabric&&Table().ChairColours.Pole==0&&v.MarkOf(id,shade)==mark,"Beide Farben, Muster, Mast und Name am neuen Standort");  // ↳ Unabhängig von der Stellung bleibt alles am ursprünglichen Tischteil.
+        Reject(v,Table() with{Chairs=Table().ChairColours with{GardenOne=number,GardenParasol=chairId}});  // ↳ Die Anzahl der Standorte allein reicht zur Prüfung der Besitzverhältnisse nicht.
+        Check(v.PlaceGardenFurniture(Table(),1,null).Ok,"Nachbarstuhl zurückstellen");  // ↳ Der Schirm bleibt allein auf der Wiese.
+        var beside=baseSpot with{At=new(6,-2),Pivot=new FinePoint(70,14)};  // ↳ Der Sockel passt neben die gedrehte Terrasse, sein Dach überdeckt den ursprünglichen Tischplatz.
+        Check(v.PlaceGardenFurniture(Other(),shade,beside).Ok,"Freie Stelle am Tisch ohne Schirm");v=Reload(v);  // ↳ Die Rückkehr des eigenen Schirms würde jetzt mit dem Nachbarschirm kollidieren.
+        Block(Table(),null,"Zweiter Schirm über der Rückkehrposition");  // ↳ Der blockierte Schirm bleibt vollständig in der Wiese erhalten.
+        Check(v.PlaceGardenFurniture(Other(),shade,null).Ok&&v.PlaceGardenFurniture(Table(),shade,null).Ok,"Erst den Nachbarschirm, dann den eigenen zurückholen");  // ↳ Nach Freigabe des Zielorts funktioniert derselbe Befehl wieder.
+        v=Reload(v);Check(Table()==original&&Other()==neighbour&&v.MarkOf(id,shade)==mark&&v.By(number)==null&&v.FurnitureOwner(number)==null&&  // ↳ Wieder exakt zwei vollständige Tischgruppen ohne Überbleibsel.
+            v.S.Sites.Count==count&&v.F.Money==cash&&v.F.Log.Cost==cost&&v.Stock==stock,"Rückkehr ohne Verlust, Zusatzkosten oder Erstattung");  // ↳ Der Hof hat weder neue Möbel noch ein zweites Mal bezahlte Stoffe.
+        Check(v.Dismantle(id).Ok&&Reload(v).By(id+1)==neighbour&&v.F.Money==cash,"Erst jetzt die eigene Terrasse abbauen");  // ↳ Die andere Terrasse bleibt unabhängig erhalten.
+        Console.WriteLine("OK WIESENSCHIRM · zwei Schirme, 2,43 und 2,44 m Abstand, hohe Hindernisse beidseitig, Sitzpause, Rückkehr und Laden ohne Zusatzkosten");  // ↳ Erst nach beiden Baureihenfolgen und der Wiederherstellung ausgeben.
+    }  // ↳ Ende der Stellprobe für den Gartenschirm.
     public static void Run(){  // ↳ Prüft zwei Tische mit insgesamt vier Stühlen.
         ChairPositions();  // ↳ Prüft die örtliche Lage beider Stühle im selben Kernlauf wie die Platzwahl.
         PauseChair();  // ↳ Prüft die Wahl auch im gezielten Lasurlauf.
+        GardenChair();  // ↳ Prüft beide frei gesetzten Stühle über denselben Lasurlauf.
+        WindPressure();  // ↳ Prüft die Windwirkung getrennt von Standort und Buchung.
+        GardenParasol();  // ↳ Prüft die unabhängigen Schirme zusammen mit den frei stehenden Stühlen.
+        GardenChairAccess();  // ↳ Prüft die Standortbindung auch bei zwei identischen Zugängen.
         PauseHere();  // ↳ Prüft den einmalig gewählten Stuhl unabhängig von der gespeicherten Vorgabe.
         ParasolStyles();  // ↳ Prüft Muster und Vorlage auch über die bestehende Preisschutzprobe.
         ParasolFinish();  // ↳ Prüft den eigenen Schirmweg auch im gemeinsamen Kernlauf.

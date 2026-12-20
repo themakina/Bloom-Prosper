@@ -63,7 +63,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         "Beete"=>"garden","Saatgut"=>"sow","Düngen" or "Beet düngen"=>"feed","Jäten"=>"weed","Ernten"=>"harvest",  // ↳ Die Sperre der Kompostgabe führt auch im durstigen Beet zum Dünger.
         "Pflanzen pflegen" or "Naturarbeit nurse"=>"nature",  // ↳ Beide Pflegezugänge öffnen die Erklärung zum Pflanzenzustand.
         "Bauen" or "Eigenbau"=>"construction","Ausruhen"=>"rest","Handel"=>"sale","Spielstände"=>"saving",  // ↳ Für "Bauen" or "Eigenbau" gilt "construction"
-        "Stuhl gestalten" or "Schirm gestalten" or "Stuhl stellen" or "Hier sitzen" or "Als Pausenplatz"=>"stuhl",  // ↳ Beide Pausentasten führen zur selben Möbelhilfe.
+        "Stuhl gestalten" or "Schirm gestalten" or "Aufspannen" or "Zuklappen" or "Stuhl stellen" or "Frei stellen" or "Zum Tisch" or "Hier sitzen" or "Als Pausenplatz"=>"stuhl",  // ↳ Beide Schirmstellungen führen zur passenden Hilfe über die örtliche Windlast.
         "Haus gestalten"=>"lasur",  // ↳ Schon am Einstieg führt die Hilfe zur Farbwahl und den Kosten.
         "Schubkarre kaufen"=>"basket",  // ↳ Für "Schubkarre kaufen" gilt "basket"
         _ when label.StartsWith("Großer Korb",StringComparison.Ordinal)=>"basket",_ when label.StartsWith("Mira buchen",StringComparison.Ordinal)=>"staff",  // ↳ Für _ gilt "basket"
@@ -89,8 +89,13 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         string key=TopicFor(label);  // ↳ Initialisiert key mit TopicFor(label)
         return Explanation.All[key].Steps.Split(". ")[0]+".";  // ↳ Liefert Explanation.All[key].Steps.Split(". ")[0]…
     }  // ↳ Ende von FallbackTip
-    string ValueTip(string value){  // ↳ Definiert ValueTip mit Rückgabetyp string
+    internal string ValueTip(string value){  // ↳ Definiert ValueTip mit Rückgabetyp string
         string extra=value switch{  // ↳ Initialisiert extra mit den passenden Fall für value
+            _ when WindLoad.HasValue&&value.StartsWith("Böe ",StringComparison.Ordinal)&&value.Contains("m/s")=>"m/s misst die Böe am Mast. Die geschätzte Kraft in Newton (N) sinkt beim Zuklappen.",  // ↳ Die Böe bleibt am selben Ort gleich, die angeströmte Fläche ändert sich.
+            _ when WindLoad.HasValue&&value.StartsWith("Kippmoment ca. ",StringComparison.Ordinal)=>"Windkraft mal Angriffshöhe ergibt das Kippmoment in Newtonmetern (Nm).",  // ↳ Die Rechnung gilt für die angezeigte Stellung.
+            _ when WindLoad.HasValue&&value.StartsWith("Modellvergleich ",StringComparison.Ordinal)=>"Ab diesem offenen Kippmoment rät das Spiel zum Schließen. Keine reale Sicherheitsgrenze.",  // ↳ Der Vergleich löst weder einen Schaden noch eine automatische Aktion aus.
+            _ when WindLoad.HasValue&&value.StartsWith("Offen ca. ",StringComparison.Ordinal)&&value.Contains("Nm")=>"So groß wäre das Kippmoment bei derselben Böe nach dem Aufspannen.",  // ↳ Der Vergleich verändert den gefalteten Schirm nicht.
+            _ when WindLoad.HasValue&&value=="Spielschätzung · Hilfe mit F1"=>"Du entscheidest selbst. Die Windlast im Spiel verursacht keinen Schaden.",  // ↳ Auch der Tastenhinweis mit Ziffer erhält die passende Erklärung.
             _ when value.Contains('€')=>"Betrag in Euro. Die Kasse enthält auch Finanzierungen. Im Zeitvergleich stehen Einnahmen und Ausgaben.",  // ↳ Für _ gilt "Betrag in Euro. Die Kasse enthält auch…
             _ when value.Contains("kWh")=>"Kilowattstunden geben die Energiemenge an. Eigenstrom reduziert den Zukauf.",  // ↳ Für _ gilt "Kilowattstunden geben die Energiemenge an…
             _ when value.Contains("mS/cm")||value.Contains("EC")=>"Leitfähigkeit als Hinweis auf gelöste Salze. Vergleiche den Messwert mit dem Grenzwert der Kultur.",  // ↳ Für _ gilt "Leitfähigkeit als Hinweis auf gelöste…
