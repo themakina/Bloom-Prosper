@@ -64,6 +64,8 @@ public partial class Main  // ↳ Ergänzt die Spielprobe um die Imkerei.
         Hit("Hilfe Imkerei");yield return 0;  // ↳ Der flache Verweis im Fensterkopf.
         Must(Ui.Explaining&&Ui.GuideTopic=="hive","Hilfe zur Imkerei");Ui.AuditSheet();  // ↳ Die Anleitung der Imkerei.
         KeyPress(Key.Escape);yield return 0;  // ↳ Zurück ins Spiel.
+        Inspect(stand.Id,false);yield return 0;KeyPress(Key.F1);yield return 0;  // ↳ F1 im offenen Fenster des Bienenstands.
+        Must(Ui.Explaining&&Ui.GuideTopic=="hive","F1 am Bienenstand");KeyPress(Key.Escape);yield return 0;  // ↳ Auch die Taste führt zur Imkerei und nicht zum Hühnerstall.
 
         // Durchsicht über das Weltmenü: dieselben Zeilen wie der Katalog des Kerns.
         Open("");yield return 0;  // ↳ Freie Ansicht.
