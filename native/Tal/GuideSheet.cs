@@ -12,11 +12,11 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     internal bool Explaining=>guideTopic!="";  // ↳ Explaining liefert guideTopic!=""
     internal string GuideTopic=>guideTopic;  // ↳ GuideTopic liefert guideTopic
     Site? GuideTerrace=>App.Panel=="info"&&App.Target is {Kind:"terrace",Owner:0} site&&  // ↳ Der Rückweg gilt nur am eigenen, noch ausgewählten Tisch.
-        ReferenceEquals(site,ChairDraft?.Before??chairPaint?.Before)?site:null;  // ↳ Nur ein passender Stell- oder Farbentwurf darf das allgemeine Hofziel ersetzen.
+        App.TerracePart is 0 or 1 or 2?site:null;  // ↳ Gilt schon auf der Objektkarte vor dem ersten Entwurf.
     readonly List<(Rect2 bounds,string label,bool allowed,string? tip)> hints=[];  // ↳ Initialisiert hints mit []
     static readonly string[] guideTabs=["Anleitung","Lernwege","Begriffe","Unterstützung","Wissen","Hofrat"];  // ↳ Initialisiert guideTabs mit ["Anleitung","Lernwege","Begriffe"…
     string ContextTopic(){  // ↳ Definiert ContextTopic mit Rückgabetyp string
-        if(chairPaint!=null||ChairDraft!=null)return "stuhl";  // ↳ Die eigene Sitzgruppe bleibt das Hilfethema beim Stellen und Färben.
+        if(GuideTerrace!=null||chairPaint!=null||ChairDraft!=null)return "stuhl";  // ↳ F1 erklärt die Aktionen am gewählten Teil.
         if(stain!=null)return "lasur";  // ↳ F1 erklärt die ausgewählte Wand und den Direktauftrag.
         string? named=App.Target?.Kind;  // ↳ Initialisiert named mit App.Target?.Kind
         if(App.Panel is "info" or "context"&&F.Tiles.Find(t=>t.Id==App.Selected) is {} plot)  // ↳ Liefert je nach plot.Crop=="" entweder "sow" oder plot.Ready?"harve…, falls App.Panel is "info" or "context"&&F…
@@ -54,7 +54,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(!Explaining){  // ↳ Führt den Zweig aus, wenn !Explaining
             hits.Clear();articles=V.Possibilities().ToDictionary(x=>x.Key);  // ↳ Leert hits
             if(GuideTerrace is {} terrace&&articles.TryGetValue("stuhl",out var seat))  // ↳ Anleitung und Kostenkarte erhalten denselben ortsbezogenen Rückweg.
-                articles["stuhl"]=seat with{Site=terrace.Id,Link="Zurück zur Terrasse"};  // ↳ Nur im geöffneten Hilfefenster auf das bearbeitete Stück verweisen.
+                articles["stuhl"]=seat with{Site=terrace.Id,Link=App.TerracePart==0?"Zurück zum Schirm":"Zurück zum Stuhl"};  // ↳ Die Rückkehr behält die getroffene Auswahl und den unbestätigten Entwurf.
             guideTrail.Clear();guideNote=note;  // ↳ Leert guideTrail
             coursePage=Math.Max(0,Array.IndexOf(Valley.Courses.Keys.ToArray(),V.HelpState.Course))/8;  // ↳ Setzt coursePage auf Math.Max(0,Array.IndexOf(Valley.Courses…
         }  // ↳ Ende von Bedingung !Explaining
@@ -165,6 +165,15 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             string warning=F.Money<amount?"Guthaben reicht nicht":F.Money-amount<V.RequiredCash?"Nächste Rate gefährdet":"Danach "+Euro.Show(F.Money-amount);  // ↳ Initialisiert warning mit je nach F.Money<amount entweder "Guthaben reicht… oder F.Money-amount<V…
             return $"{Euro.Show(amount)}   ·   {warning}   ›";  // ↳ Liefert $"{Euro.Show(amount)} · {warning} ›"
         }  // ↳ Ende von Bedingung App.Panel is "shop" or "hall" or…
+        if(key=="cool"&&App.Panel=="freight"){  // ↳ Der nächste Schritt hängt vom gewählten Schuppen und der angezeigten Seite ab.
+            if(routePage==9)return "Stufe und Limit vergleichen · erst Übernehmen ändert den Betrieb";  // ↳ Eine Probe ist unverbindlich.
+            if(fridge==0)return "Zuerst einen Schuppen planen · für die Dorfrunde reicht das Hoflager";  // ↳ Ohne Standort lässt sich noch keine Zelle einbauen.
+            if(V.Cold(fridge) is not {} room)return "Unter Ausbau & Wartung eine Kühlzelle einbauen";  // ↳ Der gewählte Schuppen ist noch leer.
+            if(stripChoice!=null)return "Rückbau prüfen · auch Dach, Speicher und Ladung gehen verloren";  // ↳ Die Entscheidung kostet den installierten Ausbau.
+            if(ColdTab==2)return "Kühlplätze und Verschleiß am gewählten Schuppen prüfen";  // ↳ Keine pauschale Kaufempfehlung bei vorhandener Zelle.
+            if(ColdTab==1)return room.Solar?"Ertrag vom Dach und Netzbezug für die Nacht vergleichen":"Solardach prüfen · der Speicher braucht ein Dach";  // ↳ Speicher ist erst nach der Montage nutzbar.
+            return "Stufen vergleichen · welche Ware bleibt bis morgen frisch?";  // ↳ Der Betrieb zeigt die Folgen für die eingelagerten Chargen.
+        }  // ↳ Für andere Ansichten gilt die allgemeine Kurzhilfe.
         return Explanation.All[key].Steps.Split(". ")[0];  // ↳ Liefert Explanation.All[key].Steps.Split(". ")[0]
     }  // ↳ Ende von ShortContext
     static readonly float[] RibbonCuts=[220.5f,1107.5f,1332.5f];  // ↳ Initialisiert RibbonCuts mit [220.5f,1107.5f,1332.5f]
@@ -264,6 +273,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(guideTab==7)BuildReviewWindow();  // ↳ Zeichnet die pausierte Bauvorschau im Wegweiser.
     }  // ↳ Ende von GuideSheet
     internal (string Steps,string Risk) ToolHelp(string key){  // ↳ Erklärt zuerst das aktive Werkzeug und die Folgen der nächsten Handlung.
+        if(key=="stuhl"&&GuideTerrace!=null)  // ↳ Zeigt die Hilfe für das getroffene Möbel statt einer gemeinsamen Auswahl.
+            return App.TerracePart==0?("Klicke auf den Schirm und wähle „Gestalten“. Stelle Stoff, Kontrast und Muster ein oder streiche den Mast.","Die Vorlage ist kostenlos. Erst der Farbauftrag kostet Geld. Unter „Kennzeichen“ gibst du dem Schirm einen Namen."):  // ↳ Die Stoffvorlage und der Mast bleiben eigenständig.
+                ("Am Stuhl kannst du gestalten, den Platz ändern und ein Kennzeichen setzen. „Hier sitzen“ pausiert 30 Minuten, ohne den Pausenplatz zu wechseln.","Nach „Pipette“ zeigt „Ziel wählen“ beide Stühle. Klicke auf den anderen Stuhl und wähle „Gestalten“, dasselbe Material und „Übertragen“.");  // ↳ Trennt die einmalige Pause und die freiwillige Farbübergabe.
         var info=Explanation.All[key];  // ↳ Ermittelt info für GuideSheet.
         if(key=="settings"&&DeviceHelp&&draftDevice==Device&&GardenDelay is {Length:>0} delay)  // ↳ Nur das aktuelle gespeicherte Profil erklärt die Beobachtung im Hof.
             return (delay+" Auch nach sechs schnellen Testantworten gilt die Frist im Spiel.",  // ↳ Benennt die betroffene Hilfe trotz eines erfolgreichen Kurztests.
@@ -286,8 +298,11 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(key=="construction"&&App.Target is {Kind:"yard"}&&App.Panel is "info" or "context")  // ↳ Verweist für eine bestehende Baustelle auf den zugehörigen Bedarf.
             return ("Öffne den Bauvergleich. Nächster Schritt zeigt die Packungen für eine Montage. Unter Gesamter Rest siehst du alle fehlenden Teile.",  // ↳ Unterscheidet Arbeitsgang und vollständiges Gebäude.
                 "Bezahlt ist noch nicht geliefert. Bring die Teile zum Bauplatz. Erst die letzte Montage macht das Gebäude nutzbar.");  // ↳ Erklärt die getrennten Schritte zwischen Einkauf und Nutzung.
+        bool freeSite=App.Panel=="build"&&App.FreeLocation&&key==ContextTopic();  // ↳ Die Ziehhilfe gilt nur für den gerade gewählten freien Entwurf.
+        const string grip=" Ziehe nach dem ersten Klick die Grundfläche. Esc bricht den Zug ab.";  // ↳ Baum, Kübel und Leuchte haben keinen goldenen Drehgriff.
+        if(freeSite&&!Site.Rotatable(App.Plan)&&(key!="lighting"||App.Moving!=0))return (info.Steps+grip,info.Risk);  // ↳ Die Hinweise zu Abholung, Pflege und Verwendung bleiben sichtbar.
         if(key=="lighting"&&App.Panel=="build"&&App.Moving==0)  // ↳ Erläutert die zwei Beschaffungswege bei einer neuen Leuchte.
-            return ($"Der Auftrag kostet {Euro.Show(Spec.All["lamp"].Price)}. Alternativ holst du einen Bausatz für {Euro.Show(V.ShelfPrice("lamp",1))} im Fachmarkt ab.",  // ↳ Benennt die aktuellen Kosten beider Wege.
+            return ($"Auftrag {Euro.Show(Spec.All["lamp"].Price)} oder Bausatz im Fachmarkt für {Euro.Show(V.ShelfPrice("lamp",1))} abholen."+(freeSite?grip:""),  // ↳ Beide echten Preise bleiben auch neben dem Ziehhinweis lesbar.
                 $"Du hast {V.InStore("lamp")} Bausätze im Lager. Der Aufbau ist sofort fertig. Ein gelagerter Bausatz wird zuerst verbraucht.");  // ↳ Verweist auf den Vorrat und vermeidet den Eindruck eines zweiten Kaufs.
         if(key=="nature"&&editingPlant!=0)  // ↳ Prüft die Bedingung (key=="nature"&&editingPlant!=0)
             return ("Ost und Süd zählen Zentimeter ab Beetmitte. West und Nord sind negativ. Die Ringe zeigen die Wurzeln. Mehr Platz verschiebt nur das Kreuz.",  // ↳ Erklärt die Vorschau und die beiden Achsen.
@@ -313,10 +328,12 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(key=="paths"&&App.Radial)  // ↳ Kreiswege zeigen stattdessen den Mindestradius.
             return ("Ziehe frei von Punkt zu Punkt. Der Radius bestimmt die Biegung. R wechselt die Seite. Wähle Breite und Belag, dann Strecke bauen.",  // ↳ Erläutert die frei gewählten Enden des Bogens.
                 "Für 8 m Abstand brauchst du mindestens 4 m Radius. Ein größerer Radius macht den Bogen flacher. Nur die neue Wegfläche kostet Geld.");  // ↳ Ergänzt GuideSheet um "Für 8 m Abstand brauchst du…
-        if(App.Tool=="build"&&Site.Rotatable(App.Plan)&&key==ContextTopic())  // ↳ Prüft die Bedingung (App.Tool=="build"&&Site.Rotatable(App.Plan)&&ke…
-            return ("Klicke auf die Wiese. Strg + Pfeil verschiebt die Mitte um 1 cm. Ziehe den Griff zum Drehen. Raster schaltet das Einrasten ein.",  // ↳ Führt vom ersten freien Klick zur optionalen Ausrichtung.
-                App.Moving==0&&Valley.HasAssembly(App.Plan)?"Die Linie zeigt den Zugang. Bei Rot versetze den Eingang. Bauvergleich zeigt Zeit und Einkauf. Vormerken kostet nichts.":  // ↳ Bietet bei sechs Neubauten die Zeitplanung vor dem ersten Kauf an.
-                "Die Linie zeigt den Zugang. Bei Rot versetze den Entwurf oder drehe den Eingang zur freien Wiese. Vormerken kostet nichts.");  // ↳ Ergänzt GuideSheet um "Die Linie zeigt den Zugang. Bei…
+        if(App.Panel=="build"&&Site.Rotatable(App.Plan)&&key==ContextTopic()){  // ↳ Beim Bauen den tatsächlichen Modus erklären.
+            string steps=freeSite?"Klicke auf die Wiese. Ziehe die Grundfläche mit links zum Verschieben oder den goldenen Griff zum Drehen. Strg + Pfeil bewegt den Entwurf um 1 cm.":  // ↳ Den Zeiger auf der Fläche vom Drehgriff unterscheiden.
+                "Im Raster rastet der Entwurf ein. Klicke auf die Wiese. Ziehe den goldenen Griff zum Drehen. Für Schritte von 1 cm wähle „Frei“ und drücke Strg + Pfeil.";  // ↳ Ein Zentimeterschritt setzt die freie Positionierung voraus.
+            string risk=freeSite?"Mit Esc oder Rechtsklick brichst du ab. Bei einer Kollision springt der Entwurf zurück. ":"Die Linie zeigt den Zugang. ";  // ↳ Geldmangel allein ist keine Kollision.
+            return (steps,risk+(App.Moving!=0?"Erst die Bestätigung ändert den Standort.":Valley.HasAssembly(App.Plan)?"Bauvergleich zeigt Zeit und Einkauf. Vormerken kostet nichts.":"Halte den Eingang frei. Vormerken kostet nichts."));  // ↳ Die Kostenhilfe für den Eigenbau bleibt erhalten.
+        }  // ↳ Ende der Hilfe für drehbare Objekte.
         return (info.Steps,info.Risk);  // ↳ Liefert (info.Steps,info.Risk)
     }  // ↳ Ende von GuideSheet
     void GuideArticle(Opportunity e,GuidanceOptions h){  // ↳ Definiert die Aktion GuideArticle

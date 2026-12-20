@@ -43,9 +43,20 @@ public partial class Main  // ↳ Definiert die Klasse Main
         foreach(var note in staff)Ui.Present(note);  // ↳ Verarbeitet jedes note aus staff
         if(item!=null)Chime(item.Kind);else if(staff.Count>0)Chime(BulletinKind.Warning);  // ↳ Ruft Chime mit item.Kind auf, falls item!=null
     }  // ↳ Ende von ObserveHof
+    internal int TerracePart=-1;  // ↳ Die Hofansicht merkt nur die gerade geöffnete Einzelkarte.
+    internal void InspectPiece(int id,int part,bool focus){  // ↳ Eine echte Sitzgelegenheit oder den Schirm derselben Terrasse öffnen.
+        if(part is <0 or >2||V.By(id) is not {Owner:0,Kind:"terrace"} site){  // ↳ Bei einem alten Treffer niemals auf ein anderes Objekt ausweichen.
+            Tell("Wähle einen Stuhl oder Schirm auf deiner Terrasse.");return;  // ↳ Die vorhandene Auswahl bleibt unangetastet.
+        }  // ↳ Ende der Zielprüfung.
+        Ui.CarryChairSample(id,part);  // ↳ Vor dem Schließen der alten Ansicht ein gewähltes Farbmuster sichern.
+        Inspect(id,false);TerracePart=part;  // ↳ Erst nach dem Öffnen das einzelne Möbelstück auswählen.
+        if(!focus)return;  // ↳ Ein einfacher Klick lässt die Kamera stehen.
+        var centre=part==ChairFinish.Parasol?WorldView.Locate(site)+Architecture.TerraceTable.Rotated(Vector3.Up,-Mathf.DegToRad(site.Degrees)):WorldView.ChairCentre(site,part);  // ↳ Die Mitte folgt dem gedrehten Tisch oder dem tatsächlich versetzten Stuhl.
+        World.Focus(centre,5);World.Pitch=part==ChairFinish.Parasol?.87f:.53f;  // ↳ Den Schirm von oben und den Stuhl von der Seite zeigen.
+    }  // ↳ Ende der gezielten Möbelauswahl.
     internal void Inspect(int id,bool focus){  // ↳ Definiert die Aktion Inspect
         if(V.By(id) is not {} b){Tell("Dieses Objekt ist nicht mehr vorhanden.");return;}  // ↳ Führt den Zweig aus, wenn V.By(id) is not {} b
-        Open("info");Selected=id;  // ↳ Ruft Open mit "info" auf
+        Open("info");Selected=id;TerracePart=-1;  // ↳ Beim normalen Öffnen ist wieder das ganze Objekt ausgewählt.
         if(focus)Focus(b);  // ↳ Ruft Focus mit b auf, falls focus
     }  // ↳ Ende von Inspect
     internal void StartMenu(string menu){  // ↳ Definiert die Aktion StartMenu

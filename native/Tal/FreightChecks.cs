@@ -451,6 +451,8 @@ public partial class Main  // ↳ Definiert die Klasse Main
                 Must(Panel=="freight"&&Ui.ColdTab==current&&Ui.Widget<OptionButton>("cold.shed").Selected==location,"Kühlseite oder Schuppen gewechselt");  // ↳ Keine heimliche Rückkehr zum ersten Eintrag.
                 var faces=Ui.Faces.Where(f=>f.Role==FaceRole.Tab&&tabs.Contains(f.Id)).ToArray();  // ↳ Die Hauptnavigation und die Reiter der Kühlung getrennt betrachten.
                 Must(faces.Length==3&&tabs.All(t=>faces.Count(f=>f.Id==t)==1)&&faces.Where(f=>f.Mode.HasFlag(FaceMode.Selected)).Select(f=>f.Id).SequenceEqual([tabs[current]]),"Eindeutige Reiterwahl");  // ↳ Auch gesperrte Seiten müssen erkennbar bleiben.
+                string cue=location==0?"Kühlzelle einbauen":confirm?"Rückbau prüfen":current==0?"Stufen vergleichen":current==1?"Solardach prüfen":"Verschleiß";  // ↳ Nutzt die bekannte Einrichtung der beiden Testschuppen als Sollwert.
+                Must(Ui.FreightTip.Contains(cue),"Unpassender nächster Schritt im Kühlraum · "+Ui.FreightTip);  // ↳ Vorhandene Technik soll keinen erneuten Einbau nahelegen.
                 Must(Ui.Shows("Jetzt entfernen")==confirm&&Ui.HasAction("Stufen vergleichen")==(current==0),"Rückbau und Vergleich nur auf ihrer Seite");  // ↳ Verdeckte Bestätigungen dürfen nicht mehr erreichbar sein.
                 if(current==0)Must(Ui.Widget<OptionButton>("cold.mode").Selected==2&&Ui.Widget<HSlider>("cold.cap").Value==87,"Stufe und Tageslimit im Betrieb");  // ↳ Die Felder müssen nach jeder Rückkehr die echte Einstellung zeigen.
                 if(current==1)Must(Ui.BatteryView.Site==second&&!Ui.BatteryView.Installed&&Ui.Locked("Speicher kaufen"),"Solarstrom ohne Dach am zweiten Standort");  // ↳ Ohne Dach bleibt der Speicher gesperrt.
@@ -484,6 +486,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
             Choose("cold.shed",1);yield return 0;Hit(tabs[0]);yield return 0;yield return 0;Page(0);  // ↳ Der ausgebaute Schuppen behält Stufe und Limit.
             Hit("Zum Schuppen");yield return 0;yield return 0;  // ↳ Den Inspektor des aktuell gewählten Gebäudes öffnen.
             Must(Panel=="info"&&Selected==second&&Ui.HasAction("Kühltechnik")&&before.SequenceEqual(ValleyStore.Encode(V)),"Richtiger Schuppen ohne Buchung");  // ↳ Vergleichen und Abbrechen verändern den Hof nicht.
+            GD.Print("OK KÜHLHINWEIS 3D · leerer Schuppen, vorhandene Zelle, Betrieb, Solardach, Verschleiß und Rückbau");  // ↳ Die Hilfe muss sich zusammen mit der Bedienung ändern.
             GD.Print($"OK KÜHLREITER 3D · zwei Schuppen, drei Seiten, Hofkasse, Rückbauabbruch und Rückkehr ohne Buchung · {controls} Bedienflächen bei 120 % Schrift");  // ↳ Nur die beobachteten Bedienwege bestätigen.
             Hit("Kühltechnik");yield return 0;yield return 0;Page(0);  // ↳ Im geladenen Hof stimmen beide Standortnummern mit dem bisherigen Hof überein.
             LoadWorld(ValleyStore.Decode(before));LateCold(90);yield return 0;yield return 0;  // ↳ Noch vor dem ersten Bild die alten Feldsignale auf den Hofwechsel folgen lassen.

@@ -23,6 +23,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         BatteryView=default;  // ↳ Zeigt nur auf der aktuellen Solarseite eine Speichervorschau an.
         var sites=S.Sites.Where(b=>b.Owner==0&&b.Kind=="shed").OrderBy(b=>b.Id).ToArray();  // ↳ Derselbe Standortwähler gilt auf allen Seiten.
         T("Kühlraum im Schuppen",170,207,437,25,Ink,false,true);  // ↳ Behält den Bezug zum gewählten Gebäude.
+        void BuildShed(){App.StartBuilding("shed");App.RefreshSite();}  // ↳ Wechselt vom leeren Kühlraum in denselben Entwurf wie beim direkten Bauen.
         var b=sites.FirstOrDefault(x=>x.Id==fridge)??sites.FirstOrDefault();  // ↳ Fällt nur bei fehlendem Standort auf den ersten eigenen Schuppen zurück.
         if(fridge!=0&&b?.Id!=fridge){  // ↳ Eine verschwundene Auswahl darf keine Bestätigung hinterlassen.
             SelectCold(0);fridge=b?.Id??0;  // ↳ Verwirft auch die alte Unterseite.
@@ -31,7 +32,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(b==null){  // ↳ Ohne Schuppen führt der erste Schritt zum Bauplan.
             SelectCold(2);  // ↳ Es gibt noch keinen Betrieb zu steuern.
             Hint("Baue zuerst einen Schuppen. Jedes Feld bietet Platz für eine Kühlzelle. Das Solardach ist optional.",170,268,417,Fade,20,28);  // ↳ Erklärt den benötigten Standort.
-            Button(170,422,426,49,$"Schuppen planen   ·   {Euro.Show(Spec.All["shed"].Price)}",()=>{App.StartBuilding("shed");App.RefreshSite();},true);  // ↳ Öffnet nur den Entwurf.
+            Button(170,422,426,49,$"Schuppen planen   ·   {Euro.Show(Spec.All["shed"].Price)}",BuildShed,true);  // ↳ Öffnet nur den Entwurf.
             ColdGuide();return;  // ↳ Der Dorfhandel bleibt ohne Kühlung nutzbar.
         }  // ↳ Ende des Einstiegs ohne Gebäude.
         fridge=b.Id;  // ↳ Verankert alle Handlungen am gewählten Schuppen.

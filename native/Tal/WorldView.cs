@@ -186,6 +186,33 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
         if(far<near||near>=closest)return false;  // ↳ Liefert false, falls far<near||near>=closest
         closest=near;return true;  // ↳ Setzt closest auf near
     }  // ↳ Ende von HitVolume
+    internal Vector2 PiecePoint(Site site,int part){  // ↳ Für die Bedienprobe die Mitte der Sitzfläche oder den freien Mast auf den Bildschirm abbilden.
+        var offset=part==0?Vector2.Zero:Architecture.ChairOffset(site.ChairColours,part);  // ↳ Auch individuell versetzte Sitze liegen relativ zum Tisch.
+        return Eye.UnprojectPosition(ChairFloor(site)*new Vector3(offset.X,part==0?1.52f:Architecture.TerraceSeatTop,offset.Y));  // ↳ Berücksichtigt Geländehöhe, Terrassendrehung und Kamera.
+    }  // ↳ Ende der Prüfkoordinate.
+    internal int? PieceAt(Site site,Vector2 cursor){  // ↳ Nur nach einem Sichttreffer auf dieser Terrasse prüfen, ohne zusätzliche Kollisionskörper.
+        if(site is not {Kind:"terrace",Owner:0}||!cursor.IsFinite()||!view.ContainsKey(site.Id)||!ReferenceEquals(valley.By(site.Id),site))return null;  // ↳ Keine alte oder fremde Einrichtung übernehmen.
+        var local=ChairFloor(site).AffineInverse();  // ↳ Derselbe Ursprung auf dem Pflaster wie beim Stellen der Stühle.
+        var origin=local*Eye.ProjectRayOrigin(cursor);var ray=local.Basis*Eye.ProjectRayNormal(cursor);  // ↳ Den Sichtstrahl in die Tischkoordinaten drehen.
+        float nearest=float.PositiveInfinity;int? selected=null;  // ↳ Außerhalb der Möbel bleibt die gesamte Terrasse gewählt.
+        for(int n=1;n<=2;n++){  // ↳ Beide Plätze unabhängig von der bevorzugten Pausenseite prüfen.
+            var seat=Architecture.ChairOffset(site.ChairColours,n);var turn=Architecture.ChairFrame(site.ChairColours,n).Transposed();  // ↳ Die orthogonale Drehung der Sitzlatten rückgängig machen.
+            var start=turn*(origin-new Vector3(seat.X,0,seat.Y));var dir=turn*ray;  // ↳ Stuhlposition und individuelle Lehnenrichtung berücksichtigen.
+            if(HitVolume(new Aabb(new(-.25f,.385f,-.23f),new(.50f,.12f,.46f)),start,dir,ref nearest))selected=n;  // ↳ Sitz und seitliche Streben mit kleinem Greifrand.
+            if(HitVolume(new Aabb(new(-.25f,.46f,-.29f),new(.50f,.43f,.15f)),start,dir,ref nearest))selected=n;  // ↳ Auch die geneigte Lehne ist ein Teil desselben Stuhls.
+        }  // ↳ Ende der Sitzprüfung.
+        float mast=float.PositiveInfinity;  // ↳ Die Stoffbahnen über den Sitzen sollen deren Auswahl nicht verdecken.
+        if(HitVolume(new Aabb(new(-.09f,1f,-.09f),new(.18f,1.45f,.18f)),origin,ray,ref mast)&&  // ↳ Nur der Mast oberhalb der Tischplatte und die Spitze gehören zur Schirmauswahl.
+           (selected is not int chair||cursor.DistanceSquaredTo(PiecePoint(site,0))<cursor.DistanceSquaredTo(PiecePoint(site,chair))))return 0;  // ↳ Bei Überdeckung in flacher Ansicht entscheidet die Nähe zum sichtbaren Griffpunkt.
+        if(selected==null&&ray.Y<-.0001f&&origin.Y>2.06f){  // ↳ Erst hinter der Sitzwahl den äußeren Stoffsaum von oben anbieten.
+            var table=origin+ray*((.741f-origin.Y)/ray.Y);  // ↳ Die Tischplatte unter dem Saum bleibt als ganze Terrasse wählbar.
+            var edge=origin+ray*((2.06f-origin.Y)/ray.Y);  // ↳ Die zehn Stoffbahnen enden zwischen 2,015 und 2,056 Metern.
+            float angle=Mathf.PosMod(Mathf.Atan2(edge.Z,edge.X),Mathf.Tau/10)-Mathf.Pi/10;  // ↳ Abstand zur Mitte der jeweiligen geraden Saumkante.
+            float fraction=new Vector2(edge.X,edge.Z).Length()*Mathf.Cos(angle)/(1.218f*Mathf.Cos(Mathf.Pi/10));  // ↳ Gleicher Außenradius und gleiche Teilung wie beim Schirmmodell.
+            if(fraction is >=.86f and <=1.01f&&table.X*table.X+table.Z*table.Z>.25f)return 0;  // ↳ Nur ein schmaler Streifen greift, neben der Tischplatte bleibt die Mitte offen.
+        }  // ↳ Ende der Saumprüfung.
+        return selected;  // ↳ Zwischen den Möbeln bleibt der übliche Terrassentreffer erhalten.
+    }  // ↳ Ende des örtlichen Treffertests.
     // Pick the closest building face or trunk, even when the pointer is over the roof.
     public Cell? Pick(Valley v,Vector2 cursor)=>Pick(v,cursor,out _);  // ↳ Pick liefert Pick(v,cursor,out _)
     internal Cell? Pick(Valley v,Vector2 cursor,out float distance,bool bedsOnly=false)=>  // ↳ Vorhandene Flächen- und Sichtprüfungen behalten ihren Zellbezug.

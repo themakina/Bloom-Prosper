@@ -58,7 +58,13 @@ public partial class WorldView{  // ↳ Richtet die Ansicht auf den ausgewählte
         }  // ↳ Die alten Plätze behalten ihren ursprünglichen Bildausschnitt.
         Focus(point+offset,1.72f);facadeHeight=.48f;Pitch=.72f;  // ↳ Zeigt wie bisher die Sitzlatten und das tragende Gestell.
     }  // ↳ Die Auswahl ändert nicht die Ausrichtung der Terrasse.
-    bool UnderParasol(Vector3 eye){  // ↳ Nur die gezielte Nahansicht darf unter dem Schirm bleiben.
+    internal void FrameChairPair(Site site,bool panelRight){  // ↳ Die Pipette bietet auf Wunsch beide echten Klickziele an.
+        Yaw=-Mathf.DegToRad(site.Degrees);  // ↳ Blickt vom Zugang unter den Schirm, auch nach einer Drehung der Terrasse.
+        var centre=(ChairCentre(site,1)+ChairCentre(site,2))*.5f;  // ↳ Bezieht die tatsächlichen Positionen beider Stühle ein.
+        var shift=Vector3.Right.Rotated(Vector3.Up,Yaw)*(panelRight?.86f:-.86f);  // ↳ Hält beide Sitzflächen neben dem angedockten Fenster frei.
+        Focus(centre+shift,4.5f);facadeHeight=.54f;Pitch=.45f;  // ↳ Behält die gespeicherte Kamera für Abbruch oder Auftrag bei.
+    }  // ↳ Der Zielwechsel bleibt dem nächsten Weltklick vorbehalten.
+    bool UnderParasol(Vector3 eye){  // ↳ Prüft weiterhin die Nahansicht unter dem Schirm.
         if(chairPreview is not {} c||radius>1.8f||Follow||eye.Y-Look.Y>=1.8f)return false;  // ↳ Bei freiem Blick aus der Ferne bleibt die übliche Dachhöhe wirksam.
         var shape=c.Before.Shape;  // ↳ Die lokalen Koordinaten berücksichtigen auch die freie Drehung der Terrasse.
         bool OnDeck(Vector3 p){  // ↳ Ein Sicherheitsabstand hält die Kamera innerhalb der Terrassenfläche.
@@ -91,7 +97,7 @@ public partial class Hud{  // ↳ Teilt den Farbmischer mit der bestehenden Haus
         void Miss(string reason){  // ↳ Verhindert die irrtümliche Freigabe des letzten gültigen Entwurfs nach einem unzulässigen Ziel.
             ChairDraft=shown with{Reason=reason};missedChairPoint=true;  // ↳ Regler und Modell bleiben an der bisherigen Stelle, die Sperre übersteht eine neue Hofrevision.
         }  // ↳ Ende der Zielablehnung.
-        if(n==(site.ChairColours.SecondChair==true?2:1)&&V.PauseChairBlock(site) !=null)ProposeChair(site,n,shown.Pose);  // ↳ Auch beim Klick außerhalb hat ein belegter Pausenplatz Vorrang.
+        if(n==V.OccupiedChair(site))ProposeChair(site,n,shown.Pose);  // ↳ Ein Klick auf das Pflaster darf die Belegung nicht durch eine andere Meldung verdecken.
         else if(View.ChairPoint(site,cursor) is not {} p)Miss("Klicke auf das Pflaster dieser Terrasse.");  // ↳ Ein entfernter Weltpunkt öffnet weder einen anderen Inspektor noch ein Bauwerkzeug.
         else{  // ↳ Nur einmal auf Millimeter runden und die im Regler angezeigte Blickrichtung übernehmen.
             int x=(int)Math.Round(p.X*1000d,MidpointRounding.AwayFromZero),z=(int)Math.Round(p.Y*1000d,MidpointRounding.AwayFromZero);  // ↳ Die Feinposition wird weder auf Meter noch auf einen Regleranschlag gezogen.
@@ -108,6 +114,7 @@ public partial class Hud{  // ↳ Teilt den Farbmischer mit der bestehenden Haus
         ChairDraft=next;chairRevision=V.Revision;  // ↳ Der Hof selbst bleibt bis zum Übernehmen unangetastet.
     }  // ↳ Ende der Stellprüfung.
     void SelectChairMove(Site site,int number){  // ↳ Wählt die sichtbare Stuhlnummer ohne den Pausenplatz zu ändern.
+        if(number is not (1 or 2)||App.TerracePart!=number)return;  // ↳ Nur der angeklickte Stuhl darf bewegt werden.
         if(App.Panel!="info"||!ReferenceEquals(App.Target,site)||site is not {Kind:"terrace",Owner:0}||chairPaint!=null)return;  // ↳ Ein überholter Aufruf wechselt weder Kamera noch Auswahl.
         DismissEdit();ClearCursor();  // ↳ Eine offene Zahleneingabe gehört noch zum bisherigen Platz.
         View.FaceChair(site,number,ChairPart.Sitzfläche,panelOrigin.X+194*panelScale>=ScreenSize.X*.5f,true);  // ↳ Blick unter dem Schirm zur gewählten Tischseite.
@@ -121,18 +128,15 @@ public partial class Hud{  // ↳ Teilt den Farbmischer mit der bestehenden Haus
     }  // ↳ Ende der Anzeigeumrechnung.
     void ChairPlacement(ChairMove shown){  // ↳ Bedienung, Plan und Weltmodell vergleichen immer dieselbe Fassung.
         var site=shown.Before;int number=shown.Number;  // ↳ Der Entwurf darf sich nicht auf eine weitere Terrasse ausweiten.
-        if(chairRevision!=V.Revision&&!missedChairPoint){  // ↳ Eine Änderung am Hof darf nach einem Fehlklick nicht den alten Entwurf freigeben.
+        bool occupied=V.OccupiedChair(site)==number;  // ↳ Der Auftrag kann vom bevorzugten Platz abweichen.
+        if(chairRevision!=V.Revision&&(!missedChairPoint||occupied)){  // ↳ Eine neue Belegung hat Vorrang vor einem zuvor verfehlten Mausklick.
             ProposeChair(site,number,shown.Pose);shown=ChairDraft!;  // ↳ Neue Prüfung ohne eine weitere Eingabe.
         }  // ↳ Ende der Aktualisierung.
         if(stainDirty){View.ShowChair(site,shown.Preview);stainDirty=false;}  // ↳ Unveränderte Bilder erzeugen kein weiteres Terrassenmodell.
-        Side($"Terrasse · Nr. {site.Id}","Stuhl stellen",630);  // ↳ Lässt die Pausenplatzwahl im ursprünglichen Inspektor.
-        for(int i=0;i<2;i++){  // ↳ Beide Stühle sind auch bei einem gesperrten Nachbarplatz erreichbar.
-            int n=i+1;  // ↳ Bindet die Schaltfläche an die bleibende Nummer.
-            ChoiceButton(Left+177*i,221,169,38,"Stuhl "+n,()=>SelectChairMove(site,n),number==n,size:16,control:"Stuhl stellen "+n,  // ↳ Der Pausenplatz ist keine Vorbedingung zum Stellen.
-                advice:"Wechsel verwirft den Entwurf. Erneut wählen richtet die Kamera aus.");  // ↳ Die Auswahl überträgt keine Maße.
-        }  // ↳ Ende der Wahl.
-        var name=V.MarkOf(site.Id,number)?.Name;bool pause=(site.ChairColours.SecondChair==true?2:1)==number;  // ↳ Zeigt die Nummer auch bei zwei gleichen persönlichen Namen.
-        T($"Stuhl {number}"+(pause?" · Pausenplatz":"")+(name==null?"":" · "+name),Left,281,Span,17,Green,false,true);  // ↳ Das Kennzeichen bleibt beim Versetzen erhalten.
+        Side("Vorschau","Stuhl stellen",630);  // ↳ Die Objektkarte hat den Stuhl bereits bestimmt.
+        T(PartLabel(site,number),Left,234,Span,18,Ink,false,true);  // ↳ Behält die Bezeichnung der angeklickten Karte.
+        bool pause=(site.ChairColours.SecondChair==true?2:1)==number;  // ↳ Die Pausenwahl bleibt beim Stellen erhalten.
+        T(occupied?"Belegt · nur Vorschau":pause?"Dein Pausenplatz":"Platz am Tisch",Left,275,Span,17,occupied?Rust:Green);  // ↳ Die Vorschau erklärt, warum ein Stuhl noch nicht verschoben werden kann.
         void Edit(Func<ChairPose,ChairPose> change){  // ↳ Unmittelbar aufeinanderfolgende Änderungen verwenden den letzten statt des zuerst angezeigten Werts.
             if(ChairDraft is {} current&&current.Before==site&&current.Number==number)ProposeChair(site,number,change(ChairValues(current)));  // ↳ Eine verspätete Reglereingabe erreicht keinen anderen Stuhl.
         }  // ↳ Ende der Feldübernahme.
@@ -148,9 +152,9 @@ public partial class Hud{  // ↳ Teilt den Farbmischer mit der bestehenden Haus
             size:16,control:"Stuhl zurücksetzen",advice:"Nur die ursprüngliche Stellung vorschlagen. Farben, Name und Pausenwahl bleiben erhalten.");  // ↳ Keine sofortige Rücknahme.
         ChairMoveHint=shown.Ready?"Kostenlos. Der Pausenplatz bleibt gleich.":shown.Reason;  // ↳ Eine Sperre beschreibt die Prüfung der tatsächlichen Stellung.
         Hint(ChairMoveHint,Left,627,Span,shown.Ready?Green:Rust,16,20);  // ↳ Die Begründung steht auch ohne Mauszeiger am Auftrag.
-        Button(Left,688,138,41,"Abbrechen",()=>CloseStain(),size:16,control:"Stuhlposition abbrechen",advice:"Zurück zur Terrasse ohne Änderung.");  // ↳ Verwirft die Vorschau und stellt die vorherige Kamera wieder her.
+        Button(Left,688,138,41,"Abbrechen",()=>CloseStain(),size:16,control:"Stuhlposition abbrechen",advice:"Zurück zum Stuhl ohne Änderung.");  // ↳ Verwirft die Vorschau und stellt die vorherige Kamera wieder her.
         Button(Left+146,688,201,41,"Übernehmen",()=>{  // ↳ Verbindlich wird nur der ausdrücklich bestätigte Platz.
-            if(ChairDraft!=shown){App.Tell("Position geändert. Prüfe die Vorschau erneut.");return;}  // ↳ Keine unbemerkte Übernahme nach einer letzten Zahleneingabe.
+            if(ChairDraft!=shown||App.TerracePart!=number||!ReferenceEquals(App.Target,site)){App.Tell("Position geändert. Prüfe die Vorschau erneut.");return;}  // ↳ Nur die noch ausgewählte Terrasse darf den gezeigten Entwurf übernehmen.
             if(App.Act(V.ApplyChairMove(shown)))CloseStain();  // ↳ Der Kern prüft die Lage und den laufenden Pausenauftrag noch einmal.
         },blocked:shown.Ready?null:shown.Reason,primary:true,size:16,control:"Stuhlposition übernehmen",advice:"Stellt nur diesen Stuhl kostenlos um.");  // ↳ Nur ein freier und erreichbarer Platz ist zulässig.
     }  // ↳ Ende der Stellansicht.
@@ -202,6 +206,8 @@ public partial class Hud{  // ↳ Teilt den Farbmischer mit der bestehenden Haus
         T("Vorlage speichern und laden ist kostenlos.",Left,534,Span,15,Green);  // ↳ Der Preis darunter gilt nur für die tatsächliche Färbung.
     }  // ↳ Ende der Musteransicht.
     void SelectChair(Site site,int number,ChairPart part){  // ↳ Ein Wechsel wählt die bezahlte Farbe des neuen Ziels.
+        if(App.Panel!="info"||!ReferenceEquals(App.Target,site)||site is not {Kind:"terrace",Owner:0}||App.TerracePart!=number||ChairDraft!=null)return;  // ↳ Die Teilwahl gehört zur aktuellen Objektkarte.
+        if(chairPaint==null)ReceiveChairSample(site,number);  // ↳ Übernimmt eine Farbprobe ausschließlich am gewählten Gegenstück.
         View.FaceChair(site,number,part,panelOrigin.X+194*panelScale>=ScreenSize.X*.5f);  // ↳ Zentriert das gewählte Teil neben dem offenen Fenster.
         if(chairPaint is {} previous&&previous.Before==site&&previous.Number==number&&previous.Part==part)return;  // ↳ Ein erneuter Klick richtet nur die Kamera aus.
         fabricTab=FabricTab.Stoff;  // ↳ Beginnt nach dem Wechsel von einem anderen Teil bei der Hauptfarbe.
@@ -212,12 +218,13 @@ public partial class Hud{  // ↳ Teilt den Farbmischer mit der bestehenden Haus
         var plan=chairPaint!;  // ↳ Der Inspektor ruft das Fenster nur mit gewähltem Platz auf.
         if(stainDirty){View.ShowChair(plan);stainDirty=false;}  // ↳ Fasst mehrere Reglerbewegungen eines Bildes zusammen.
         bool shade=plan.Number==ChairFinish.Parasol;  // ↳ Im selben Fenster gibt es zwei Plätze und einen Schirm.
-        Side($"Vorschau · #{site.Id}",shade?"Schirm gestalten":"Stuhl gestalten",630);  // ↳ Zeigt die gerade gewählte Art.
-        for(int i=0;i<2;i++){  // ↳ Die Stuhlwahl bleibt mit beiden Teilen erreichbar.
-            int number=i+1;  // ↳ Bindet jede Nummer einzeln an die Schaltfläche.
-            ChoiceButton(Left+i*118,218,110,35,"Stuhl "+number,()=>SelectChair(site,number,shade?ChairPart.Sitzfläche:plan.Part),number==plan.Number,size:16,control:"Stuhl "+number,advice:number==(site.ChairColours.SecondChair==true?2:1)?"Zeigt den Pausenplatz. Ein Wechsel verwirft den Entwurf.":"Zeigt den gegenüberliegenden Stuhl. Ein Wechsel verwirft den Entwurf.");  // ↳ Beim Wechsel vom Schirm beginnt die Wahl am Sitz.
-        }  // ↳ Ende der Stuhlwahl.
-        ChoiceButton(Left+236,218,110,35,"Schirm",()=>SelectChair(site,ChairFinish.Parasol,shade?plan.Part:ChairPart.Stoff),shade,size:16,control:"Schirm",advice:"Zeigt die farbigen Stoffbahnen oder den Holzmast am gewählten Tisch.");  // ↳ Nimmt keinen Ton von einem Stuhl mit.
+        Side("Vorschau",shade?"Schirm gestalten":"Stuhl gestalten",630);  // ↳ Material und Farbe beziehen sich auf das direkt angeklickte Möbel.
+        bool hasSample=!shade&&sampledWood!=null;  // ↳ Bietet die Zielansicht nur bei einer vorliegenden Stuhlprobe an.
+        T(PartLabel(site,plan.Number),Left,233,hasSample?195:Span,18,Ink,false,true);  // ↳ Lässt den Namen des Ausgangsstuhls neben der Ansichtstaste stehen.
+        if(hasSample)Button(Left+202,216,145,36,"Ziel wählen",()=>{  // ↳ Nur die ausdrückliche Wahl ändert den Bildausschnitt.
+            if(chairPaint!=plan||App.TerracePart!=plan.Number||!ReferenceEquals(App.Target,plan.Before)||sampledWood==null)return;  // ↳ Ein veralteter Entwurf bewegt die Kamera nicht.
+            View.FrameChairPair(site,panelOrigin.X+194*panelScale>=ScreenSize.X*.5f);  // ↳ Lässt beide Stühle ohne Materialwechsel auswählen.
+        },size:15,control:"Pipettenziel",advice:"Klicke auf den anderen Stuhl und wähle Gestalten. Für die Nahansicht klicke wieder auf Sitzfläche oder Gestell.");  // ↳ Beschreibt die Rückkehr zum Detail.
         void Surface(float x,ChairPart part,string advice){  // ↳ Die zweite Reihe zeigt genau die beiden möglichen Oberflächen.
             ChoiceButton(x,259,169,35,part.ToString(),()=>SelectChair(site,plan.Number,part),plan.Part==part,size:16,control:(shade?"Schirm ":"Stuhl ")+part,advice:advice);  // ↳ Ein Teilwechsel wählt den tatsächlich bezahlten Farbton.
         }  // ↳ Ende der Teilauswahl.
@@ -247,7 +254,7 @@ public partial class Hud{  // ↳ Teilt den Farbmischer mit der bestehenden Haus
         Hint(blocked??(q.Style!=null?"Preis für geänderte Bahnen mit Volant. Der Mast bleibt unverändert.":$"{q.Target} · {q.Part}. Der Preis enthält Arbeit und {q.Material}."),Left,619,Span,blocked==null?Fade:Rust,16,20);  // ↳ Bei einer Sperre hat der konkrete Grund Vorrang.
         Button(Left,688,138,41,"Abbrechen",()=>CloseStain(),size:16,control:"Lasur abbrechen",advice:"Verwirft den Entwurf und leert die Pipette.");  // ↳ Stellt die bezahlten Farben wieder her.
         Button(Left+146,688,201,41,q.Part==ChairPart.Stoff?"Jetzt färben":"Jetzt streichen",()=>{  // ↳ Nur hier kann der Auftrag Geld kosten.
-            if(chairPaint==plan&&App.Act(V.ApplyChair(q),true))FinishPaint(q.Rgb);  // ↳ Merkt die bezahlte Farbe nur für diese Art von Stuhlteil und schließt die Vorschau.
+            if(App.TerracePart==plan.Number&&chairPaint==plan&&App.Act(V.ApplyChair(q),true))FinishPaint(q.Rgb);  // ↳ Merkt die bezahlte Farbe nur für diese Art von Stuhlteil und schließt die Vorschau.
         },blocked,primary:true,size:16,control:shade?"Schirm beauftragen":"Stuhl beauftragen",advice:"Bezahlt nur das gewählte Teil. Der Lagerbestand bleibt unverändert.");  // ↳ Bindet die Freigabe an genau den angezeigten Stuhl oder Schirm.
     }  // ↳ Schließt die Terrassenansicht ab.
 }  // ↳ Die Bedienung verändert weder Pausenzeit noch Sitzposition.

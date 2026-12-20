@@ -53,6 +53,41 @@ public partial class Main  // ↳ Definiert die Klasse Main
         var q=FinePoint.Split(Mathf.RoundToInt(p.X*100),Mathf.RoundToInt(p.Z*100));  // ↳ Ermittelt q für FineKey.
         return q.Cell.Inside?q:null;  // ↳ Liefert q.Cell.Inside?q:null
     }  // ↳ Ende von FineKey
+    (Cell Anchor,FinePoint Pivot,int Dx,int Dz)? siteDrag;  // ↳ Anfangslage und Abstand vom Griff zur Mitte in ganzen Zentimetern.
+    internal bool SitePreviewPending;  // ↳ Nach dem Ziehen darf kein Befehl die alte Trefferfläche als Zustimmung nutzen.
+    bool BeginSiteDrag(Vector2 pointer){  // ↳ Nur den bereits gesetzten freien Entwurf an seiner Grundfläche aufnehmen.
+        if(!FreeLocation||Panel!="build"||Anchor is not Cell cell||Pivot is not FinePoint point||pan||orbit||padDrag)return false;  // ↳ Raster, erster Klick und laufende Kamerafahrten behalten ihre Bedienung.
+        if(World.Ground(pointer) is not {} hit)return false;  // ↳ Die gleiche Bodenprojektion wie beim Setzen verwenden.
+        var site=Proposed(cell);var local=site.Shape.Local(hit.X,hit.Z);  // ↳ Auch bei schräger Lage gilt der gedrehte Umriss.
+        if(Math.Abs(local.Across)>site.Width*.5||Math.Abs(local.Forward)>site.Depth*.5)return false;  // ↳ Außerhalb setzt ein Klick weiterhin die Mitte neu.
+        siteDrag=(cell,point,cell.X*100+point.X-Mathf.RoundToInt(hit.X*100),cell.Z*100+point.Z-Mathf.RoundToInt(hit.Z*100));  // ↳ Der erste Mauspunkt verschiebt das Objekt noch nicht.
+        pressWorld=true;Drag=null;NoteTime=0;return true;  // ↳ Keine Kamerafahrt und kein zweiter Abschluss über den üblichen Klickweg.
+    }  // ↳ Ende der Griffwahl.
+    void EndSiteDrag(bool keep){  // ↳ Nur eine gültige neue Vorschau darf den alten Entwurf ersetzen.
+        if(siteDrag is not {} start)return;  // ↳ Auch bei Fokusverlust nur den eigenen Zug beenden.
+        siteDrag=null;pressWorld=false;Drag=null;  // ↳ Die spätere Maustastenfreigabe hat keine zweite Wirkung.
+        SitePreviewPending=true;Ui.QueueRedraw();  // ↳ Erst die neu gezeichnete Bauleiste bestätigt die übernommene oder zurückgesetzte Lage.
+        if(!keep){Anchor=start.Anchor;Pivot=start.Pivot;}  // ↳ Lage vor dem Anfassen einschließlich des Zentimeteranteils wiederherstellen.
+        ShowPlan();  // ↳ Vorschau und Zugang zeigen wieder denselben Entwurf.
+    }  // ↳ Ende des Ziehens ohne Auftrag oder Zahlung.
+    void SiteDragInput(InputEvent input){  // ↳ Während des Ziehens zuerst die Abbruchwege und erst dann die neue Lage auswerten.
+        if(input is InputEventKey{Pressed:true,Keycode:Key.Escape} or InputEventMouseButton{Pressed:true,ButtonIndex:MouseButton.Right}){  // ↳ Beide Abbrüche lassen die Bauansicht geöffnet.
+            EndSiteDrag(false);return;  // ↳ Nur den laufenden Zug verwerfen.
+        }  // ↳ Ende der Abbruchgesten.
+        bool release=input is InputEventMouseButton{ButtonIndex:MouseButton.Left,Pressed:false};  // ↳ Der letzte Bodenpunkt zählt auch ohne vorheriges Bewegungsereignis.
+        if(!release&&input is not InputEventMouseMotion)return;  // ↳ Drehen und Bestätigen bleiben bis zum Loslassen ausgesetzt.
+        var pointer=((InputEventMouse)input).Position;  // ↳ Das Ereignis enthält die tatsächliche Position des Griffs.
+        if(siteDrag is not {} start||Ui.Covered(pointer)||!GetViewport().GetVisibleRect().HasPoint(pointer)||FineGround(pointer) is not {} spot){  // ↳ Nicht durch Fenster oder außerhalb der Karte ziehen.
+            EndSiteDrag(false);return;  // ↳ Bei unterbrochenem Zug kein späteres Überspringen der verdeckten Fläche.
+        }  // ↳ Ende der Sichtprüfung.
+        var (cell,point)=FinePoint.Split(spot.Cell.X*100+spot.Point.X+start.Dx,spot.Cell.Z*100+spot.Point.Z+start.Dz);  // ↳ Der Griff bleibt beim Überschreiten der Nullachse an derselben Stelle des Entwurfs.
+        if(!cell.Inside){EndSiteDrag(false);return;}  // ↳ Auch die neue Mitte muss auf der Karte liegen.
+        Anchor=cell;Pivot=point;  // ↳ Die normale Vorschau prüft nur die jüngste Lage je Bild statt jede Mausmeldung.
+        if(!release)return;  // ↳ Während der Bewegung darf die Vorschau auch einen blockierten Standort erklären.
+        lastPreview=null;var check=SiteCheck(Proposed(cell));  // ↳ Beim Loslassen Belegung, Eigentum und Wege frisch im Spielkern prüfen.
+        EndSiteDrag(check.Ok&&!V.Busy);  // ↳ Ein blockierter Zielpunkt wird niemals übernommen.
+        if(!check.Ok||V.Busy)Tell(V.Busy?"Laufende Arbeiten zuerst abschließen.":check.Message);  // ↳ Nach der Rückkehr bleibt der konkrete Sperrgrund lesbar.
+    }  // ↳ Ende des Ziehens im freien Baumodus.
     Cell? BuildingHover(Vector2 position){  // ↳ Liefert das Ziel unter der Maus.
         if(FineBed)return FineGroundCell(position);  // ↳ Unterteilt nur beim Malen von Beeterde, nie bei der Gebäudeplatzierung.
         if(InkBed||PrecisePath){  // ↳ Der Mauszeiger liefert auch innerhalb desselben Bodenmeters neue Positionen.

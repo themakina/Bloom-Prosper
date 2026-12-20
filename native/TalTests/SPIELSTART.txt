@@ -875,6 +875,19 @@ Umschalt um 10 cm. „Raster“ rastet wieder ein. „Frei“ oder Strg + Klick 
 die Bindung. Auch Lampen, Töpfe und junge Apfelbäume kannst du frei
 platzieren. Ein gepflanzter Apfelbaum bleibt verwurzelt.
 
+Ziehe im Modus „Frei“ die Grundfläche deiner Bauvorschau mit der linken
+Maustaste. Die gegriffene Stelle bleibt unter dem Zeiger. Den goldenen
+Griff benutzt du zum Drehen. Esc oder Rechtsklick während des Ziehens
+stellt die Vorschau wieder an den Ausgangspunkt. Das gilt auch, wenn
+du über einem Hindernis loslässt. Prüfe den Standort und bestätige erst
+dann den Bau oder das Versetzen. Für einen vorhandenen Gegenstand öffnest
+du zuerst „Versetzen“, sofern die Aktion am Objekt verfügbar ist.
+
+Ein Stück einer frei gezeichneten Zaunlinie lässt sich nicht einzeln
+versetzen. Solange „Bau zurücknehmen“ verfügbar ist, kannst du die
+ganze Linie zurücknehmen und neu zeichnen. Nach dem Laden kostet ein
+neu gezeichnetes Stück wieder Geld.
+
 Öffne am Hofstand oder Schuppen „Bauvergleich“. Vergleiche den Sofortauftrag
 mit Material und Montagezeit im Eigenbau. „Nächster Schritt“ und „Gesamter
 Rest“ berücksichtigen Vorräte und Zulauf. „Zurück zum Grundriss“ behält Lage
@@ -904,26 +917,27 @@ erhalten.
 Stühle, Schirm und Hauswände gestalten
 --------------------------------------
 
-Markiere deine Gartenterrasse. Bestimme unter „Pausenplatz“, ob du auf Stuhl
-1 oder Stuhl 2 sitzen möchtest. Die Wahl bleibt für diesen Tisch
-gespeichert. Unter „Gestalten“ streichst du an jedem Stuhl die Sitzfläche
+Klicke direkt auf Sitz oder Lehne eines Gartenstuhls. „Hier sitzen“
+plant eine einzelne Pause. „Als Pausenplatz“ merkt sich den Stuhl für
+spätere Pausen an diesem Tisch. Unter „Gestalten“ streichst du den Sitz
 mit sieben Holzlatten für 0,73 € oder das Gestell für 0,71 €. Die Lehne
 bleibt unverändert. „Jetzt streichen“ bezahlt Arbeit und Material für das
 gewählte Teil. Mit „Original“ kehrst du zum ursprünglichen Farbton zurück.
 Dafür gilt der normale Preis.
 
-Unter „Kennzeichen“ gibst du der Terrasse, dem Schirm und jedem Stuhl
-einen eigenen Namen. Mit L findest du sie im Hof wieder. Bei gleichen
-Namen helfen die Nummer der Terrasse und der Sitzplatz.
+Wähle auf der Karte des einzelnen Stücks „Kennzeichen“. Hier gibst
+du ihm einen Namen, ein Zeichen und eine Farbe. Mit L findest du
+jeden Gartenstuhl und Sonnenschirm wieder, auch ohne eigenen Namen.
+Bei gleichen Namen helfen Standort und Tischseite.
 
-Unter „Stuhl stellen“ wählst du einen der beiden Plätze. Ziehe die
+Öffne am Stuhl „Stuhl stellen“. Klicke auf das Pflaster, ziehe die
 Regler oder gib Werte für Quer, Tiefe und Blickwinkel ein. Der Stuhl
 bleibt auf seiner Tischseite. Lass genug Platz zum Hinsetzen und
 Aufstehen. Ist der Zugang eng, ändere die Tiefe oder die Drehung.
 „Übernehmen“ stellt nur diesen Stuhl kostenlos um. Auch die ursprüngliche
 Lage kannst du vor der Bestätigung ausprobieren.
 
-Öffne an deiner Gartenterrasse Gestalten → Schirm. Bestimme unter „Stoff“
+Klicke auf den Sonnenschirm und wähle „Gestalten“. Wähle bei „Stoff“
 und „Kontrast“ die zwei Farben. Unter „Muster“ verteilst du sie auf die
 zehn Stoffbahnen und ihren Volant. Probiere Wechsel, Paare und Hälften.
 Du zahlst nur für tatsächlich geänderte Bahnen. Bei fünf Bahnen sind
@@ -946,9 +960,10 @@ enthalten. Ein unveränderter Farbton löst keinen Auftrag aus.
 
 Für Wand und Stuhl gibt es Farbfelder und „Frei mischen“. Stelle Rot, Grün
 und Blau von 0 bis 255 ein. Die Pipette nimmt auch einen Entwurf auf. Wähle
-eine zweite Wand oder dasselbe Teil am anderen Stuhl. Klicke „Übertragen“
-und bestätige den zweiten Auftrag separat. „Abbrechen“ verwirft den Entwurf
-und leert die Pipette.
+eine zweite Wand. Am Stuhl öffnet „Ziel wählen“ den Blick auf den anderen
+Stuhl. Klicke ihn an und öffne „Gestalten“. Wähle dort dasselbe Teil.
+Klicke „Übertragen“ und bestätige den zweiten Auftrag separat.
+„Abbrechen“ verwirft den Entwurf und leert die Pipette.
 
 Den Tisch mit Blumen schmücken
 ------------------------------

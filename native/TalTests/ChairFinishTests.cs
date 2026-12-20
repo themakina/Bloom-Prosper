@@ -200,9 +200,60 @@ static class ChairFinishTests{  // ↳ Trennt die Möbelprobe von den Hauswände
         v.Cancel();Check(v.SetPauseChair(Seat(),1).Ok&&Seat().Chairs==new ChairFinish(SeatOne:0)&&Other().Chairs==second&&v.F.Money==money-.73m,"Abbruch gibt nur den Platz frei");  // ↳ Der einzige Geldabgang ist der Anstrich.
         Console.WriteLine("OK PAUSENPLATZ · zwei Terrassen, Wahl, Lasur, Versetzen, Hinweg, Laden in der Pause und Abbruch");  // ↳ Belegt das Zusammenspiel der beiden Einstellungen.
     }  // ↳ Die räumliche Sitzprobe läuft getrennt im Spiel.
+    static void PauseHere(){  // ↳ Trennt den einmalig angeklickten Stuhl vom dauerhaft bevorzugten Platz.
+        var v=Valley.Create(263);v.F.Money=500;int id=v.F.Next;  // ↳ Gleicher Hof wie bei der Prüfung der Stuhllage.
+        Check(v.Build("terrace",new(3,-4),1).Ok&&v.Build("terrace",new(-7,6)).Ok,"Zwei Terrassen für Hier sitzen");  // ↳ Dieselbe Stuhlnummer darf am anderen Tisch verfügbar bleiben.
+        Site Seat()=>v.By(id)!;Site Other()=>v.By(id+1)!;  // ↳ Nach dem Laden immer die aktuellen Objekte verwenden.
+        v.S.Body=v.S.Body with{Fatigue=40};var former=Seat();  // ↳ Ausreichend müde für beide Sitzarten.
+        Check(v.SetPauseChair(former,2).Ok,"Zweiten Stuhl dauerhaft wählen");  // ↳ Die folgende Einzelwahl soll diese Einstellung überstimmen.
+        decimal cash=v.F.Money,cost=v.F.Log.Cost;var neighbour=Other();  // ↳ Zahlungsstand und fremde Sitzgruppe festhalten.
+        void Block(Site site,int number,string reason){  // ↳ Ein gesperrter Klick muss denselben Zustand hinterlassen.
+            var data=ValleyStore.Encode(v);int revision=v.Revision;  // ↳ Bezieht auch angefangene Aufträge und Körperwerte ein.
+            Check(!string.IsNullOrWhiteSpace(v.PauseHereBlock(site,number))&&!v.PauseHere(site,number).Ok&&  // ↳ Vorschau und Befehl müssen die Wahl ablehnen.
+                v.Revision==revision&&data.SequenceEqual(ValleyStore.Encode(v)),reason);  // ↳ Weder neuer Auftrag noch versteckte Umbuchung.
+        }  // ↳ Ende der Klicksperre.
+        static void Invalid(Valley source,Action<Valley> alter,string reason){  // ↳ Ändert ausschließlich eine gültig geladene Kopie.
+            var broken=Reload(source);alter(broken);  // ↳ Setzt die fehlerhafte Belegung erst nach dem regulären Laden ein.
+            try{SnapshotRules.Validate(broken.S,loading:true);}catch(InvalidDataException){return;}  // ↳ Die fachliche Ladeprüfung muss den Widerspruch benennen können.
+            Check(false,"Ungültige Stuhlwahl angenommen · "+reason);  // ↳ Andere Ausnahmen gelten nicht als passende Ablehnung.
+        }  // ↳ Ende der Ladegegenprobe.
+        Block(v.Home,1,"Haus statt Terrasse");Block(Seat() with{Owner=2},1,"Fremder Tisch");Block(former,1,"Veraltete Terrasse");  // ↳ Art, Besitz und veralteter Auswahlstand.
+        Block(Seat(),0,"Schirm");Block(Seat(),3,"Dritter Stuhl");  // ↳ Weder Mast noch erfundene Sitznummer sind Pausenziele.
+        var walk=Reload(v);Check(walk.Order("walk",Seat().Door).Ok,"Gehauftrag zur gleichen Terrasse");  // ↳ Ein gültiger Weg ist noch keine Pause.
+        Invalid(walk,w=>w.Player.Jobs[0]=w.Player.Jobs[0] with{Chair=1},"Sitznummer am Gehauftrag");  // ↳ Auch gültige Nummern sind an anderen Aufträgen verboten.
+        var before=ValleyStore.Encode(v);var move=v.QuoteChairMove(Seat(),1,new(-900,100,90));  // ↳ Ein zuvor freier Stuhl muss bei der Bestätigung erneut geprüft werden.
+        Check(move.Ready&&v.PauseHereBlock(Seat(),1)==null&&v.PauseHereBlock(Seat(),2)==null&&v.OccupiedChair(Seat())==0&&  // ↳ Auch der bevorzugte Stuhl darf direkt gewählt werden.
+            before.SequenceEqual(ValleyStore.Encode(v)),"Beide Stühle ohne Reservierung prüfen");  // ↳ Die reine Vorschau hält keinen Sitz frei.
+        Check(v.PauseHere(Seat(),1).Ok&&!v.ApplyChairMove(move).Ok,"Ersten Stuhl einmal belegen und altes Stellangebot sperren");  // ↳ Sperrt die reale Wahl bereits vor dem ersten Schritt.
+        Block(Seat(),1,"Doppelklick");Block(Other(),2,"Keine zweite Pause");  // ↳ Derselbe Spieler kann keinen weiteren Platz reservieren.
+        void Occupied(){  // ↳ Gilt vor dem Losgehen, unterwegs und auf dem Sitz.
+            Check(v.Player.Jobs.Single() is {Tool:"sit",Chair:1} job&&job.Id==id&&job.Goal==Seat().Door&&  // ↳ Die einmalige Nummer steht am Auftrag und gehört genau zu dieser Terrasse.
+                v.OccupiedChair(Seat())==1&&v.OccupiedChair(Other())==0&&Seat().ChairColours.SecondChair==true&&  // ↳ Der zweite Platz bleibt voreingestellt.
+                !v.QuoteChairMove(Seat(),1,new(-900,100,90)).Ready&&v.QuoteChairMove(Seat(),2,new(820,100,-90)).Ready&&  // ↳ Nur der tatsächlich beanspruchte Stuhl ist unbeweglich.
+                !v.SetPauseChair(Seat(),1).Ok&&Other()==neighbour&&v.F.Money==cash&&v.F.Log.Cost==cost,"Einzelplatz und Voreinstellung getrennt");  // ↳ Die Pausenwahl und der Nachbartisch bleiben unberührt.
+        }  // ↳ Ende der Belegungsprüfung.
+        Occupied();v.Advance(.05);v=Reload(v);Occupied();  // ↳ Speichert den laufenden Hinweg mitsamt Sitzwahl.
+        Check(v.Player.At!=Seat().Door&&v.Player.Next!=null,"Auf dem Weg zum ersten Stuhl geladen");  // ↳ Ein bereits erreichter Platz wäre keine Wegprobe.
+        for(int i=0;i<4000&&v.Player.Work<3;i++)v.Advance(.05);  // ↳ Wartet bis zur tatsächlich begonnenen Pause.
+        v=Reload(v);Occupied();Check(v.Player.At==Seat().Door&&v.Player.Work>=3,"Einmaliger Platz mitten in der Pause geladen");  // ↳ Auch die Arbeitszeit des Sitzens bleibt erhalten.
+        foreach(int bad in new[]{-1,0,3,int.MaxValue})Invalid(v,w=>w.Player.Jobs[0]=w.Player.Jobs[0] with{Chair=bad},$"Nummer {bad}");  // ↳ Null als Zahl ist kein alter Auftrag ohne Feld.
+        Invalid(v,w=>w.Player.Jobs[0]=w.Player.Jobs[0] with{Id=id+1},"Anderer Tisch bei altem Eingang");  // ↳ Keine Umleitung einer laufenden Pause durch Änderung der Kennung.
+        var crew=Reload(v);Check(crew.Hire().Ok,"Mira für die Gegenprobe regulär buchen");  // ↳ Ein fehlender Dienst soll den falschen Auftrag nicht verdecken.
+        Invalid(crew,w=>{w.Helper.Jobs.Add(w.Player.Jobs[0]);w.Player.Jobs.Clear();w.Player.Work=0;},"Sitzauftrag bei Mira");  // ↳ Dieser Pausenauftrag gehört ausschließlich der Spielfigur.
+        var early=Reload(v);early.Cancel();early=Reload(early);  // ↳ Abbruch und reguläres Ende unabhängig vom selben Zwischenstand aus prüfen.
+        Check(!early.Busy&&early.OccupiedChair(early.By(id)!)==0&&early.S.Body.Fatigue>=40&&early.F.Money==cash&&  // ↳ Kein Erholungsbonus beim Abbruch.
+            early.PauseHere(early.By(id)!,2).Ok&&early.Player.Jobs.Single().Chair==2&&early.OccupiedChair(early.By(id)!)==2,"Direkt auf dem bevorzugten Stuhl sitzen");  // ↳ Eine ausdrücklich angeklickte Zwei bleibt eine echte Einzelwahl.
+        for(int i=0;i<4000&&v.Busy;i++)v.Advance(.05);  // ↳ Die erste Pause vollständig ausführen.
+        v=Reload(v);Check(!v.Busy&&v.OccupiedChair(Seat())==0&&v.S.Body.Fatigue is >30 and <40&&Seat().ChairColours.SecondChair==true&&  // ↳ Nach der tatsächlichen Erholung ist Platz eins wieder frei.
+            Other()==neighbour&&v.F.Money==cash&&v.F.Log.Cost==cost,"Erholung ohne Preis oder Wechsel der Vorgabe");  // ↳ Keine Wirkung auf Geld oder andere Terrassen.
+        Check(v.Perform(id,"sit").Ok,"Normale Pause nach einmaliger Wahl");v=Reload(v);  // ↳ Der bestehende Pausenweg benutzt weiterhin die dauerhafte Einstellung.
+        Check(v.Player.Jobs.Single().Chair==null&&v.OccupiedChair(Seat())==2,"Auftrag ohne Sitznummer nutzt wieder den zweiten Platz");  // ↳ Ältere Aufträge bleiben ohne zusätzliches Feld lesbar.
+        Console.WriteLine("OK HIER SITZEN · Stuhl 1 statt Vorgabe 2, Hinweg und Sitzen nach Laden, Abbruch, Erholung, Sperren und Rückkehr zum bevorzugten Platz ohne Zahlung");  // ↳ Meldet erst die vollständige Folge.
+    }  // ↳ Ende der vorübergehenden Stuhlwahl.
     public static void Run(){  // ↳ Prüft zwei Tische mit insgesamt vier Stühlen.
         ChairPositions();  // ↳ Prüft die örtliche Lage beider Stühle im selben Kernlauf wie die Platzwahl.
         PauseChair();  // ↳ Prüft die Wahl auch im gezielten Lasurlauf.
+        PauseHere();  // ↳ Prüft den einmalig gewählten Stuhl unabhängig von der gespeicherten Vorgabe.
         ParasolStyles();  // ↳ Prüft Muster und Vorlage auch über die bestehende Preisschutzprobe.
         ParasolFinish();  // ↳ Prüft den eigenen Schirmweg auch im gemeinsamen Kernlauf.
         const ChairPart wood=ChairPart.Sitzfläche,metal=ChairPart.Gestell;const int blue=0x346daa;  // ↳ Vergleicht Rohfarben statt Bildschirmwerte.

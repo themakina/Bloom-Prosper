@@ -3,9 +3,18 @@ namespace Tal;  // ↳ Prüft die Bedienung gemeinsam mit den übrigen Spielprob
 
 public partial class Hud  // ↳ Liest für die Bedienprobe nur die gewählten Beetnummern.
 {
+    internal string FreightTip=>ShortContext(ContextTopic());  // ↳ Liest den tatsächlichen kurzen Hinweis der offenen Seite für die Spielprobe.
     internal int ComparedDensitySite=>densitySite;  // ↳ Der Dichtevergleich ändert noch keinen Auftrag.
     internal int SoleCarePoint=>carePoints.Count==1?carePoints[0]:0;  // ↳ Genau ein markierter Pflegebereich muss zum Treffer passen.
 }
+
+public partial class WorldView  // ↳ Beobachtet die sichtbare Bauvorschau direkt am Modell.
+{  // ↳ Nur für die Bedienprobe der freien Verschiebung.
+    internal float? DraftHeight=>ghost is {Visible:true} model&&model.IsVisibleInTree()?model.Position.Y:null;  // ↳ Nur ein sichtbarer Bauentwurf hat eine prüfbare Höhe.
+    internal bool StandPreviewAt(int x,int z,bool valid)=>ghost is {Visible:true} model&&model.IsVisibleInTree()&&  // ↳ Ein alter ausgeblendeter Entwurf genügt nicht.
+        Math.Abs(model.Position.X-x/100f)<.001f&&Math.Abs(model.Position.Z-z/100f)<.001f&&  // ↳ Die tatsächliche Lage auf einen Millimeter genau mit dem Sollpunkt vergleichen.
+        (valid?shine.AlbedoColor.G>shine.AlbedoColor.R:shine.AlbedoColor.R>shine.AlbedoColor.G);  // ↳ Die Freigabe muss an der Vorschaufarbe erkennbar sein.
+}  // ↳ Ende der Modellprüfung.
 
 public partial class Main  // ↳ Verwendet die echte Kamera, Bauleiste und Welt.
 {  // ↳ Beginn der freien Bauprobe.
@@ -92,7 +101,171 @@ public partial class Main  // ↳ Verwendet die echte Kamera, Bauleiste und Welt
         GD.Print("OK FEINTREFFER · Leuchte, freier Boden und Beetrand in einem Meter, beide Baufolgen, Randkontakt, Laden, drei Klickarten, Dichtevergleich, Punktsaat und Pflegepunkte");  // ↳ Meldet erst nach beiden gespeicherten Höfen Erfolg.
         GD.Print("OK BEETTREFFER · Lücke und Leuchte ohne Auftrag, Reihensaat und Jäten am Rand, Ziehen über zwei Meter, beide Baufolgen nach Laden");  // ↳ Meldet erst nach dem Durchlauf mit beiden Objektfolgen Erfolg.
     }
+    IEnumerable<int> RaisedDragChecks(){  // ↳ Kleines Objekt auf echtem Gelände und zwei verschiedene Blickrichtungen.
+        phase="Leuchte auf erhöhtem Gelände";LoadWorld(Valley.Create(263));V.F.Money=100;  // ↳ Die Mittel decken Erdauftrag und Leuchtenpreis.
+        Must(V.OrderEarth(new("raise",new(0,0),new(1,1),4)).Ok,"Plateau anlegen");Drain();yield return 0;  // ↳ Die reguläre Erdarbeit hebt zwei mal zwei Meter um vier Dezimeter.
+        Must(Math.Abs(V.Elevation(1.3,1.3)-.4)<.001,"Höhe der Baufläche");  // ↳ Eine reine Projektion auf Nullhöhe würde hier das Ziel verfehlen.
+        var saved=ValleyStore.Encode(V);  // ↳ Nur die Erdarbeit darf im Hofzustand stehen.
+        void Viewpoint(float distance,float yaw,float pitch){  // ↳ Die Probe verwendet Weltpunkte unabhängig von der Bildauflösung.
+            World.Focus(new(1.3f,0,1.3f),distance);World.Yaw=yaw;World.Pitch=pitch;World.Camera(V,0,true);  // ↳ Den Kamerastand vor der Eingabe vollständig übernehmen.
+        }  // ↳ Ende der Blickwahl.
+        Vector2 Point(float x,float z){  // ↳ Die Sollhöhe unabhängig von der Bodenabfrage unter dem Cursor vorgeben.
+            var p=World.Eye.UnprojectPosition(new(x,.4f,z));  // ↳ Jeder Punkt liegt auf demselben erhöhten Teil der Wiese.
+            Must(GetViewport().GetVisibleRect().HasPoint(p)&&!Ui.Covered(p),"Leuchtengriff frei sichtbar");return p;  // ↳ Der Zeiger darf keine Schaltfläche treffen.
+        }  // ↳ Ende der Bildschirmprojektion.
+        void Position(int x,int z){  // ↳ Zellanteil, Höhenlage und Freigabe am wirklichen Modell vergleichen.
+            Must(Anchor==new Cell(1,1)&&Pivot==new FinePoint(x-100,z-100)&&Plan=="lamp"&&World.StandPreviewAt(x,z,true)&&  // ↳ Der gleiche Vorschaufarbtest gilt auch für die Hofleuchte.
+                World.DraftHeight is float y&&Math.Abs(y-.4f)<.001f,"Leuchte auf dem Plateau bei "+x+" / "+z);  // ↳ Am Sockel darf kein Sprung zur Nullhöhe entstehen.
+        }  // ↳ Ende der Lageprüfung.
+        Viewpoint(12,.64f,.97f);Hit("Bauen");yield return 0;Hit("Hofleuchte");yield return 0;  // ↳ Normaler Einstieg über die Bauauswahl.
+        var first=Point(1.38f,1.39f);BrushEvent(first,true);BrushEvent(first,false);yield return 0;Position(138,139);  // ↳ Der erste Entwurf wird noch nicht gebaut.
+        Hit("Vorlage versetzen");yield return 0;var inside=Point(1.31f,1.31f);  // ↳ Das neue Ziel liegt innerhalb der bisherigen Grundfläche.
+        BrushEvent(inside,true);BrushEvent(inside,false);yield return 0;Position(131,131);  // ↳ Die ausdrückliche Versetzfunktion setzt die Mitte direkt und behält keinen Griffversatz.
+        Must(!ShiftPhase&&!pressWorld,"Vorlage ohne offenen Griff");  // ↳ Der nächste Zug beginnt regulär.
+        var grip=Point(1.16f,1.35f);var goal=Point(1.32f,1.30f);  // ↳ Der Griff liegt links neben der Mitte.
+        BrushEvent(grip,true);BrushEvent(goal);yield return 0;Position(147,126);  // ↳ Die Verschiebung beträgt sechzehn und minus fünf Zentimeter.
+        using(var right=new InputEventMouseButton{ButtonIndex=MouseButton.Right,Pressed=true,Position=goal,GlobalPosition=goal}){  // ↳ Die rechte Maustaste verwirft nur den laufenden Zug.
+            QaInput=true;try{GetViewport().PushInput(right,true);right.Pressed=false;GetViewport().PushInput(right,true);}finally{QaInput=false;}  // ↳ Beide Tastenereignisse durch die echte Eingabe leiten.
+        }  // ↳ Ende des Rechtsklicks.
+        BrushEvent(goal,false);yield return 0;Position(131,131);  // ↳ Späteres Loslassen verschiebt die Leuchte nicht erneut.
+        Viewpoint(36,-1.31f,1.22f);yield return 0;  // ↳ Die Entfernung verdreifachen und die Sicht über die andere Seite drehen.
+        grip=Point(1.16f,1.35f);goal=Point(1.32f,1.30f);  // ↳ Dieselben Weltpunkte haben nun andere Bildkoordinaten.
+        BrushEvent(grip,true);BrushEvent(goal);yield return 0;Position(147,126);  // ↳ Die Bewegung bleibt in Weltzentimetern identisch.
+        Must(pressWorld&&saved.SequenceEqual(ValleyStore.Encode(V)),"Aktiver Zug bleibt außerhalb des Spielstands");  // ↳ Der Entwurf gehört nur zur Bedienung.
+        LoadWorld(ValleyStore.Decode(saved));yield return 0;  // ↳ Der Hofwechsel unterbricht den noch gehaltenen Griff.
+        BrushEvent(goal,false);yield return 0;  // ↳ Das alte Loslassen darf den geladenen Hof nicht betreffen.
+        Must(Panel==""&&Tool=="look"&&!pressWorld&&Anchor==null&&Pivot==null&&World.DraftHeight==null&&!V.Busy&&saved.SequenceEqual(ValleyStore.Encode(V)),"Keine Leuchte oder Folgeaktion nach Laden im Zug");  // ↳ Weder neuer Auftrag noch Zahlungs- oder Vorschauübertrag.
+        GD.Print("OK ZUGRAND 3D · Hofleuchte auf 40 cm Plateau, Vorlagenziel, zwei Kamerawinkel und Entfernungen, Rechtsklick und Laden im Zug");  // ↳ Erst nach dem vollständigen Eingabeweg melden.
+    }  // ↳ Ende der ergänzenden Freizugprobe.
+    IEnumerable<int> StandDragChecks(bool moving){  // ↳ Den gesetzten Entwurf vor dem ersten Bau und später beim Versetzen mit der Maus greifen.
+        int id=0;  // ↳ Beim Neubau hat der Entwurf noch keine eigene Gebäudenummer.
+        if(moving){  // ↳ Die beiden zuvor gebauten Stände berühren sich genau an der Seitenwand.
+            id=V.At(new(0,3))!.Id;Inspect(id,false);yield return 0;  // ↳ Den linken Stand über seine echte Objektkarte öffnen.
+            foreach(int f in BrushClick("Versetzen"))yield return f;  // ↳ Der Stand behält bis zur Bestätigung seine bisherige Lage.
+        }  // ↳ Beide Entwürfe starten bei derselben freien Mitte.
+        var before=ValleyStore.Encode(V);  // ↳ Eine Vorschau darf weder den Kassenstand noch ein vorhandenes Gebäude ändern.
+        Vector2 AtCm(int x,int z){  // ↳ Bekannte Zentimeter durch die aktive Spielkamera auf den Bildschirm abbilden.
+            var p=World.Eye.UnprojectPosition(World.OnGround(new(x/100f,0,z/100f)));  // ↳ Der Griff liegt auf dem Boden des Grundrisses.
+            Must(GetViewport().GetVisibleRect().HasPoint(p)&&!Ui.Covered(p),"Baupunkt verdeckt · "+p);  // ↳ Verdeckt der Bildschirmrand das Ziel, ist der Weg nicht belegt.
+            return p;  // ↳ Die Eingabe bleibt eine echte Mausposition im Fenster.
+        }  // ↳ Ende der Bildschirmprojektion.
+        void Preview(int x,int z,bool valid=true){  // ↳ Vor dem Loslassen sowohl Logik als auch Modell unabhängig prüfen.
+            Must(Panel=="build"&&FreeLocation&&Plan=="stand"&&Moving==id&&Bearing==0,"Freier Stand und Ausrichtung erhalten");  // ↳ Kein versehentliches Drehen, Rastern oder Wechseln des Objekts.
+            Must(Anchor is Cell a&&Pivot is FinePoint p&&a.X*100+p.X==x&&a.Z*100+p.Z==z,"Griffversatz bei "+x+" / "+z+" cm · "+Anchor+" / "+Pivot);  // ↳ Insbesondere westlich der Nullgrenze muss der Rest positiv bleiben.
+            Must(World.StandPreviewAt(x,z,valid)&&SiteCheck(Proposed(Anchor!.Value)).Ok==valid,"Modellposition und Kollisionsfarbe bei "+x+" / "+z+" cm");  // ↳ Die Modellmitte muss der errechneten Entwurfsmitte folgen.
+            Must(!V.Busy&&before.SequenceEqual(ValleyStore.Encode(V)),"Vorschau verändert den Hof");  // ↳ Auch ein gesperrter Zug darf keine Kosten auslösen.
+        }  // ↳ Ende des Positionsvergleichs.
+        Preview(20,335);var grip=AtCm(48,349);  // ↳ Den Entwurf 28 cm rechts und 14 cm vor seiner Mitte greifen.
+        var west=AtCm(4,302);var next=AtCm(3,303);  // ↳ Die Zielmitte wandert über die Nullgrenze und dann um je einen Zentimeter weiter.
+        string[] stale=moving?["Platzieren","Enter"]:["Eigenbau","Platzieren","Enter"];  // ↳ Auch die kostenfreie Baustelle und die direkte Taste brauchen eine aktuelle Vorschau.
+        foreach(string command in stale){  // ↳ Wiederholt den Zug für jede Bestätigungsart mit demselben Ausgangshof.
+            BrushEvent(grip,true);BrushEvent(west);yield return 0;Preview(-24,288);  // ↳ Der gezeichnete Zwischenschritt ist gültig und hat aktive Schaltflächen.
+            var point=Ui.ButtonCentre(command=="Enter"?"Platzieren":command);  // ↳ Trifft den tatsächlich noch sichtbaren Befehl.
+            BrushEvent(point);BrushEvent(point,false);  // ↳ Der Wechsel über die Leiste verwirft die Lage vor dem Loslassen.
+            if(command=="Enter")KeyPress(Key.Enter);  // ↳ Die direkte Taste überspringt die Trefferliste.
+            else{BrushEvent(point,true);BrushEvent(point,false);}  // ↳ Der schnelle Klick folgt vor dem nächsten Bild auf dieselbe Fläche.
+            Must(before.SequenceEqual(ValleyStore.Encode(V))&&Panel=="build"&&!pressWorld,"Veralteter Baubefehl nach Abbruch · "+command+" · Objekt "+id);  // ↳ Keine Baustelle, Zahlung oder Versetzung aus der alten Vorschau.
+            yield return 0;Preview(20,335);  // ↳ Das nächste Bild muss den ursprünglichen Entwurf einschließlich Griffversatz freigeben.
+        }  // ↳ Ende der Gegenproben ohne Zwischenbild.
+        if(moving)GD.Print("OK ABBRUCHGRIFF 3D · Eigenbau, Auftrag, Versetzen und Enter erst nach neuer Vorschau");  // ↳ Kennzeichnet erst den zweiten Durchgang mit bestehendem Stand.
+        if(!moving){  // ↳ Beim Neubau müssen Abbrüche den noch unbezahlten Ausgangspunkt erhalten.
+            var meadow=AtCm(-224,277);BrushEvent(meadow,true);BrushEvent(meadow,false);yield return 0;Preview(-224,277);  // ↳ Ein Klick außerhalb des Modellumrisses setzt weiter die freie Mitte.
+            var original=AtCm(20,335);BrushEvent(original,true);BrushEvent(original,false);yield return 0;Preview(20,335);  // ↳ Zurück an den Start, ohne das Modell beim zweiten Klick zu greifen.
+            BrushEvent(grip,true);yield return 0;Preview(20,335);  // ↳ Beim Drücken darf die Mitte nicht zum Griff springen.
+            BrushEvent(west);yield return 0;Preview(-24,288);  // ↳ Die linke Taste ist noch gehalten.
+            KeyPress(Key.Escape);yield return 0;Preview(20,335);  // ↳ Escape beendet nur den laufenden Zug.
+            BrushEvent(next,false);yield return 0;Preview(20,335);  // ↳ Das verspätete Loslassen setzt keine neue Mitte.
+            var hud=Ui.ButtonCentre("Platzieren");BrushEvent(grip,true);BrushEvent(west);yield return 0;Preview(-24,288);  // ↳ Den nächsten Zug absichtlich zur Kaufbestätigung führen.
+            BrushEvent(hud);yield return 0;Preview(20,335);  // ↳ Schon beim Überqueren der Leiste den Entwurf zurückstellen.
+            BrushEvent(hud,false);yield return 0;Preview(20,335);  // ↳ Ein außerhalb begonnener Zug darf die Schaltfläche nie auslösen.
+            Must(!pressWorld&&Ui.HasAction("Platzieren"),"Nach Abbruch ist nur der alte Standort freigegeben");yield break;  // ↳ Der bestehende Bauablauf bezahlt erst im nächsten Schritt.
+        }  // ↳ Jetzt die Kollisionsgrenze des bereits gebauten Nachbarn prüfen.
+        BrushEvent(grip,true);BrushEvent(west);yield return 0;Preview(-24,288);  // ↳ Auch ein umzusetzendes Gebäude folgt dem Griff.
+        BrushEvent(AtCm(49,349));yield return 0;Preview(21,335,false);  // ↳ Einen Zentimeter in die Wand des Nachbarn ziehen.
+        Must(!Ui.HasAction("Platzieren"),"Gesperrtes Ziel darf nicht bestätigt werden");  // ↳ Kein Auftrag im roten Zustand.
+        BrushEvent(AtCm(49,349),false);yield return 0;Preview(20,335);  // ↳ Nach gesperrtem Loslassen bleibt die berührende Ausgangslage erhalten.
+        BrushEvent(grip,true);BrushEvent(west);yield return 0;Preview(-24,288);  // ↳ Der Griff bleibt nach einem ungültigen Ziel nutzbar.
+        BrushEvent(next);yield return 0;Preview(-25,289);  // ↳ Einen Zentimeter live verschieben, bevor die Taste freigegeben wird.
+        BrushEvent(next,false);yield return 0;Preview(-25,289);  // ↳ Loslassen ändert nur den Entwurf.
+        Must(!pressWorld&&Ui.HasAction("Platzieren"),"Freier Standort bereit zur Bestätigung");  // ↳ Die bewusste Freigabe bleibt erreichbar.
+        foreach(int f in BrushClick("Platzieren"))yield return f;  // ↳ Erst diese Eingabe versetzt das bestehende Gebäude.
+        var loaded=ValleyStore.Decode(ValleyStore.Encode(V));  // ↳ Die bestätigte Lage muss das Speichern überstehen.
+        Must(loaded.By(id) is {At:{X:-1,Z:2},Pivot:{X:75,Z:89}}&&loaded.At(new(3,3))?.Kind=="stand"&&  // ↳ Freie Mitte und unbewegter Nachbar bleiben getrennt.
+            loaded.S.Sites.Count(b=>b.Owner==0&&b.Kind=="stand")==2&&loaded.F.Money==364,"Zwei Stände nach Laden ohne zweiten Kauf");  // ↳ Das Versetzen darf kein drittes Gebäude erzeugen.
+        GD.Print("OK FREIZIEHEN 3D · Griffversatz, Zentimeterschritt, Escape, Leiste und Wandkontakt, freie Wiese, Versetzen und Laden");  // ↳ Nur nach allen Bedien- und Modellvergleichen melden.
+    }  // ↳ Ende der freien Ziehprobe.
+    IEnumerable<int> ShedGripChecks(){  // ↳ Direkte Bauplanung aus der Kühltechnik ohne vorhandenes Lagergebäude.
+        phase="Schuppen aus der Kühltechnik";LoadWorld(Valley.Create(263));V.F.Money=200;yield return 0;  // ↳ Ein einzelner Bauauftrag ist bezahlbar.
+        var before=ValleyStore.Encode(V);int space=V.Capacity,id=V.F.Next;  // ↳ Die Vorschau darf weder Geld noch Lagerplätze oder Kennungen verändern.
+        Must(!V.S.Sites.Any(b=>b.Owner==0&&b.Kind=="shed"),"Hof ohne Schuppen");  // ↳ Der Einstieg ist nur vor dem ersten Schuppen sichtbar.
+        Hit("Handel");yield return 0;Hit("Lieferungen");yield return 0;Hit("Kühltechnik");yield return 0;  // ↳ Den echten Hinweis für fehlende Kühlräume öffnen.
+        Must(Ui.FreightTip.Contains("Schuppen planen"),"Kühlhinweis ohne Gebäude");  // ↳ Einbau ist vor dem ersten Schuppen unmöglich.
+        Hit("Schuppen planen   ·   "+Bloom.Euro.Show(Spec.All["shed"].Price));yield return 0;  // ↳ Der angezeigte Baupreis gehört zur Schaltfläche.
+        Must(Panel=="build"&&Plan=="shed"&&FreeLocation&&Anchor==null&&Moving==0,"Freie Erstplatzierung aus der Kühltechnik");  // ↳ Keine zusätzliche Wahl in der Bauliste voraussetzen.
+        World.Focus(new(2,0,3),20);World.Pitch=1.12f;World.Yaw=0;World.Camera(V,0,true);yield return 0;  // ↳ Auch der nördliche Teil des gedrehten Entwurfs bleibt frei sichtbar.
+        Vector2 GroundPoint(int x,int z){  // ↳ Die Mauspositionen aus den vorgegebenen Weltzentimetern gewinnen.
+            var p=World.Eye.UnprojectPosition(World.OnGround(new(x/100f,0,z/100f)));  // ↳ Die Geländeprojektion entspricht der normalen Eingabe.
+            Must(GetViewport().GetVisibleRect().HasPoint(p)&&!Ui.Covered(p),"Schuppengriff frei sichtbar");return p;  // ↳ Die Leisten dürfen keinen Punkt verdecken.
+        }  // ↳ Ende der Zielwahl.
+        void Check(int x,int z){  // ↳ Ort und Drehung vor der Zahlung am sichtbaren Entwurf abgleichen.
+            Must(Anchor is Cell a&&Pivot is FinePoint q&&a.X*100+q.X==x&&a.Z*100+q.Z==z&&Bearing==12&&World.StandPreviewAt(x,z,true),"Drehung und Griffversatz am Schuppen");  // ↳ Die Modellmitte bleibt vom Zeiger entfernt.
+            Must(before.SequenceEqual(ValleyStore.Encode(V)),"Kein Kauf während der Lageprüfung");  // ↳ Auch der Abbruch lässt den Hof unverändert.
+        }  // ↳ Ende der Entwurfskontrolle.
+        var place=GroundPoint(179,347);BrushEvent(place,true);BrushEvent(place,false);yield return 0;  // ↳ Zunächst den freien Mittelpunkt setzen.
+        Ui.Widget<HSlider>("bearing").Value=12;yield return 0;yield return 0;Check(179,347);  // ↳ Der Schuppen ist nun leicht gedreht.
+        var grip=GroundPoint(59,187);var target=GroundPoint(94,171);  // ↳ 1,60 m nördlich liegt der Griff außerhalb der ungedrehten Tiefe, aber auf dem gedrehten Grundriss.
+        BrushEvent(grip,true);BrushEvent(target);yield return 0;Check(214,331);  // ↳ Bereits vor der Freigabe wandert die Mitte um 35 und minus 16 Zentimeter.
+        KeyPress(Key.Escape);BrushEvent(target,false);yield return 0;Check(179,347);  // ↳ Die Rücknahme bewahrt den Winkel und den Ausgangsort.
+        BrushEvent(grip,true);BrushEvent(target);BrushEvent(target,false);yield return 0;yield return 0;Check(214,331);  // ↳ Beim zweiten Zug bleibt das bestätigbare Ziel stehen.
+        void LoseFocus(){  // ↳ Die echte Fensterbenachrichtigung gezielt ohne Wechsel des Betriebssystemfensters prüfen.
+            bool testing=Testing;Paused=false;  // ↳ Jeder Durchgang muss die Pause neu auslösen.
+            try{Testing=false;_Notification((int)NotificationWMWindowFocusOut);}  // ↳ Nur für diesen synchronen Aufruf den normalen Spielzweig verwenden.
+            finally{Testing=testing;}  // ↳ Vor jedem weiteren Ereignis und jedem Bild gilt wieder der Prüfmodus.
+            Must(Paused&&!pressWorld&&Drag==null&&siteDrag==null,"Fokusverlust pausiert und löst die Maustaste");  // ↳ Kein Ziehen darf nach der Rückkehr weiterlaufen.
+            Must(Panel=="build"&&FreeLocation&&Anchor==new Cell(2,3)&&Pivot==new FinePoint(14,31),"Fokusverlust hat den freien Schuppenentwurf verworfen");  // ↳ Der zuvor gesetzte Mittelpunkt ist weiterhin ausgewählt.
+        }  // ↳ Ende des simulierten Fensterwechsels.
+        LoseFocus();yield return 0;Check(214,331);  // ↳ Ein fertig gezogener, noch nicht gekaufter Entwurf bleibt stehen.
+        BrushEvent(target,true);BrushEvent(grip);yield return 0;Check(179,347);  // ↳ Den gedrehten Entwurf am selben Griff wieder zurückziehen.
+        LoseFocus();BrushEvent(grip,false);yield return 0;Check(214,331);  // ↳ Nur den laufenden Zug verwerfen und das verspätete Loslassen ignorieren.
+        Must(Ui.HasAction("Platzieren")&&Paused,"Nach Fokusverlust auf bewusste Freigabe warten");  // ↳ Die Vorschau hat bis hierhin keinen Bau ausgelöst.
+        foreach(var frame in BrushClick("Platzieren"))yield return frame;  // ↳ Erst der sichtbare Bauauftrag darf Geld kosten.
+        var loaded=ValleyStore.Decode(ValleyStore.Encode(V));var shed=loaded.By(id);  // ↳ Die tatsächliche Gebäudekennung nach dem Laden verfolgen.
+        Must(shed is {Kind:"shed",Owner:0,Degrees:12,At:{X:2,Z:3},Pivot:{X:14,Z:31}}&&loaded.F.Money==115&&loaded.Capacity==space+40&&loaded.Cold(id)==null,"Ein Schuppen für 85 Euro, noch ohne Kühltechnik");  // ↳ Der Direkteinstieg kauft keine Kühlanlage mit.
+        GD.Print("OK FOKUSGRIFF 3D · Fensterbenachrichtigung nach und während des Ziehens, Pause, Rückkehr zur freien Lage, ein Kauf nach Freigabe");  // ↳ Geprüft ist die Reaktion auf das Signal und kein echter Wechsel des Systemfensters.
+        GD.Print("OK SCHUPPENGRIFF 3D · Kühltechnik ohne Schuppen, gedrehte Grundfläche, Abbruch, Zentimeterlage, Baupreis und Lager nach Laden");  // ↳ Erst nach Prüfung des bezahlten Gebäudes melden.
+    }  // ↳ Ende der Bauprobe aus den Lieferungen.
+    IEnumerable<int> TerraceReturnChecks(){  // ↳ Vom eigenen freien Terrassenentwurf in die Sitzplatzvorschau und wieder zurück.
+        phase="Terrasse nach Abbruch";LoadWorld(Valley.Create(263));V.F.Money=200;Paused=true;yield return 0;  // ↳ Der Hof kann sowohl die eigene Terrasse als auch den Vorschlag bezahlen.
+        World.Focus(new(2,0,3),20);World.Pitch=1.12f;World.Yaw=.2f;World.Camera(V,0,true);yield return 0;  // ↳ Der Ausgangsblick unterscheidet sich von der Sitzplatzkamera.
+        Hit("Bauen");yield return 0;Hit("Gartenterrasse");yield return 0;  // ↳ Noch keine gespeicherte Vorlage und keine bestehende Terrasse.
+        var at=World.Eye.UnprojectPosition(World.OnGround(new(2.14f,0,3.31f)));  // ↳ Ein echter Weltklick abseits der Zellmitte.
+        Must(!Ui.Covered(at),"Baupunkt der Terrasse sichtbar");BrushEvent(at,true);BrushEvent(at,false);yield return 0;  // ↳ Lage zuerst frei abstecken.
+        Ui.Widget<HSlider>("bearing").Value=17;yield return 0;yield return 0;  // ↳ Ein Vierteldrehungsraster genügt nicht als Rückkehrnachweis.
+        var saved=ValleyStore.Encode(V);var target=World.Target;var distance=World.Distance;var pitch=World.Pitch;var yaw=World.Yaw;  // ↳ Hof und Kamerawunsch getrennt von der Vorschau festhalten.
+        var resume=ResumeDraft;  // ↳ Die letzte bewusst verlassene Planung darf durch das Nachschlagen nicht ersetzt werden.
+        void DraftBack(string exit){  // ↳ Die sichtbare Vorschau muss unverändert baubar sein.
+            Must(Panel=="build"&&Tool=="build"&&Plan=="terrace"&&Moving==0&&FreeLocation&&Anchor==new Cell(2,3)&&Pivot==new FinePoint(14,31)&&Bearing==17,"Freie Terrasse fehlt · "+exit);  // ↳ Ein neuer Bauplan ohne Mittelpunkt ist kein Rückweg.
+            Must(World.SeatModels==0&&World.StandPreviewAt(214,331,true)&&Ui.HasAction("Platzieren")&&Ui.Widget<HSlider>("bearing").Value==17,"Baubare Terrasse und Winkel · "+exit);  // ↳ Die vorgeschlagenen Gegenstände verschwinden, das eigene Modell bleibt.
+            Must(World.Target.IsEqualApprox(target)&&World.Distance==distance&&World.Pitch==pitch&&World.Yaw==yaw&&ResumeDraft==resume,"Blick und Fortsetzung · "+exit);  // ↳ Der Vorschlag darf den Kamerastand nicht übernehmen.
+            Must(saved.SequenceEqual(ValleyStore.Encode(V)),"Keine Zahlung, Bestellung oder Bauphase · "+exit);  // ↳ Die Vorschau wird nie beauftragt.
+        }  // ↳ Ende der gemeinsamen Rückkehrprüfung.
+        DraftBack("vor dem Öffnen");  // ↳ Bereits die Ausgangslage muss gültig sein.
+        foreach(string exit in new[]{"Abbrechen","ohne Vorschlag","Escape"}){  // ↳ Beide Schaltflächen und den Tastaturweg getrennt bedienen.
+            Hit("Sitzplatz gestalten");yield return 0;yield return 0;  // ↳ Den bisherigen Standort vorübergehend verlassen.
+            Must(Panel=="retreat"&&World.SeatModels>0&&World.Distance!=distance,"Sitzplatzvorschau aktiv");  // ↳ Ein wirkungsloser Knopf würde die Probe sonst bestehen.
+            if(exit=="ohne Vorschlag"){  // ↳ Im bearbeiteten Wunsch ist noch keine neue Variante ausgewählt.
+                var wish=Ui.Widget<LineEdit>("seat.wish");wish.Text="Schattiger Sitzplatz";wish.EmitSignal(LineEdit.SignalName.TextChanged,wish.Text);yield return 0;  // ↳ Dieselbe Texteingabe wie bei der Sitzplatzberatung.
+                Must(World.SeatModels==0,"Leere Vorschau nach Wunschänderung");  // ↳ Die alternative Schaltfläche ist jetzt erreichbar.
+            }  // ↳ Ende des Falls ohne Vorschlag.
+            if(exit=="Escape")KeyPress(Key.Escape);else Hit("Entwurf verwerfen");  // ↳ Keine Zahlung und kein Ersetzen der eigenen Lage bestätigen.
+            yield return 0;yield return 0;DraftBack(exit);  // ↳ Erst nach dem Neuaufbau von Bauleiste und Modell prüfen.
+        }  // ↳ Ende der drei Abbrüche.
+        GD.Print("OK TERRASSENRÜCKWEG 3D · 17 Grad, freie Zentimeterlage, Abbruch mit und ohne Vorschlag, Escape, Kamerarückkehr und unveränderter Hof");  // ↳ Die Übernahme eines Vorschlags bleibt Gegenstand der vorhandenen Sitzplatzprobe.
+    }  // ↳ Ende der Bedienprobe für den eigenen Terrassenentwurf.
     IEnumerable<int> FreeBuildChecks(){  // ↳ Prüft Weltklick, Kollision, Rasterwahl und Kurvenenden.
+        foreach(var frame in TerraceReturnChecks())yield return frame;  // ↳ Eine abgelehnte Sitzplatzidee gibt den eigenen Entwurf wieder frei.
+        foreach(var frame in ShedGripChecks())yield return frame;  // ↳ Freie Planung aus der Kühltechnik zusätzlich zur Bauliste prüfen.
+        foreach(var frame in RaisedDragChecks())yield return frame;  // ↳ Die Leuchte prüft den Zug bei geänderter Höhe und nach Kamerawechsel.
         foreach(var frame in FineHitChecks())yield return frame;  // ↳ Prüft die feine Objektauswahl vor dem bisherigen Baustand.
         LoadWorld(Valley.Create(263));V.F.Money=500;  // ↳ Verwendet denselben Garten wie die Abstandsprobe im Kern.
         World.Focus(new(1,0,3),23);World.Pitch=1.15f;World.Yaw=0;World.Camera(V,0,true);yield return 0;  // ↳ Richtet die Kamera auf beide Bauplätze aus.
@@ -107,6 +280,7 @@ public partial class Main  // ↳ Verwendet die echte Kamera, Bauleiste und Welt
         Must(FreeLocation,"Freie Platzierung ab der ersten Auswahl");  // ↳ Die Standardeinstellung darf kein Raster erzwingen.
         MouseAt(.2f,3.35f,true);MouseAt(.2f,3.35f,false);yield return 0;  // ↳ Trifft eine Position abseits jeder Feldmitte.
         Must(Anchor==new Cell(0,3)&&Pivot==new FinePoint(20,35),"Erster Weltklick ohne Einrasten");  // ↳ Vergleicht beide Achsen mit der angeklickten Stelle.
+        foreach(int frame in StandDragChecks(false))yield return frame;  // ↳ Den neuen Stand vor der Bezahlung ziehen und die Abbrüche prüfen.
         Hit("Platzieren");yield return 0;  // ↳ Baut den ersten Stand über die sichtbare Schaltfläche.
         MouseAt(3.19f,3.35f,true);MouseAt(3.19f,3.35f,false);yield return 0;  // ↳ Führt den zweiten Stand einen Zentimeter in die Wand.
         Must(Anchor!=null&&!SiteCheck(Proposed(Anchor.Value)).Ok&&V.F.Money==432,"Überschneidung ohne zweite Zahlung");  // ↳ Der Entwurf bleibt korrigierbar.
@@ -115,6 +289,7 @@ public partial class Main  // ↳ Verwendet die echte Kamera, Bauleiste und Welt
         Hit("Platzieren");yield return 0;  // ↳ Bestätigt den korrigierten Standort.
         Must(V.F.Money==364&&V.At(new(0,3))?.Kind=="stand"&&V.At(new(3,3))?.Kind=="stand","Zwei angrenzende Stände");  // ↳ Prüft die getrennte Buchung.
         Hit("Raster");yield return 0;Must(!FreeLocation,"Raster auf Wunsch");  // ↳ Die optionale Ausrichtung bleibt verfügbar.
+        foreach(int frame in StandDragChecks(true))yield return frame;  // ↳ Den gebauten Stand bei freier Standortwahl an seiner Wandgrenze bewegen.
         LoadWorld(Valley.Create(263));  // ↳ Zeichnet auf derselben Wiese ohne Bauhindernisse.
         World.Focus(new(0,0,2),26);World.Pitch=1.15f;World.Yaw=0;World.Camera(V,0,true);yield return 0;  // ↳ Richtet die Ansicht auf den Wegeverlauf.
         Hit("Bauen");yield return 0;Hit("Kiesweg");yield return 0;Hit("Gerade");yield return 0;  // ↳ Startet ohne Raster und vergleicht dieselbe Geste in beiden Modi.
@@ -200,6 +375,10 @@ public partial class Main  // ↳ Verwendet die echte Kamera, Bauleiste und Welt
         Must(loaded.F.Money==balance-2&&loaded.S.Sites.Any(s=>s.Fence==upright),"Zaunelement nach Laden einmal bezahlt");  // ↳ Mehrere berührte Meter ergeben zusammen nur einen Preis.
         Hit("Bau zurücknehmen");yield return 0;  // ↳ Nimmt die gesamte Linie zurück.
         Must(V.F.Money==balance&&!V.S.Sites.Any(s=>s.Fence==upright),"Zaun vollständig zurückgenommen");  // ↳ Verhindert zurückbleibende Teillängen.
+        LoadWorld(loaded);yield return 0;  // ↳ Die geladene Zaunlinie besitzt keinen nachträglichen Rücknahmebeleg.
+        var piece=V.S.Sites.First(s=>s.Fence==upright);  // ↳ Das echte Teilstück im geladenen Hof auswählen.
+        Inspect(piece.Id,false);yield return 0;  // ↳ Den Inspektor wie bei der Auswahl im Hof öffnen.
+        Must(!Ui.HasAction("Versetzen")&&Ui.BlockReason("Versetzen").Contains("Zaunform")&&Ui.BlockReason("Versetzen").Contains("kostenpflichtig")&&Ui.BlockReason("Versetzen")==V.LineMoveBlock(piece)&&!V.CanUndoLine&&V.F.Money==balance-2,"Zauninspektor erklärt den Schutz der Linie nach Laden");  // ↳ Die Auswahl darf keine zweite Buchung auslösen.
         GD.Print("OK ZAUNKLICK · freie Mitte, Drehung, ein Meter, Zahlung, Laden und Rücknahme");  // ↳ Meldet ausschließlich den vollständig durchlaufenen Bedienweg.
     }  // ↳ Ende der Klickprobe.
 

@@ -56,7 +56,7 @@ public sealed partial record Site{  // ↳ Die Instanz trägt die Farben beider 
 }  // ↳ Die Gestaltung verändert weder Baupreis noch Grundriss.
 
 public sealed record ChairOffer(Site Before,int Number,ChairPart Part,int Rgb,decimal Area,int Ml,decimal Price,string Reason){  // ↳ Bindet die Freigabe an den bisherigen Stand genau einer Terrasse.
-    public string Target=>Number==ChairFinish.Parasol?"Schirm":$"Stuhl {Number}";  // ↳ Dieselbe Zielangabe in Vorschau, Hilfe und Zahlungsbestätigung.
+    public string Target=>Number==ChairFinish.Parasol?"Schirm":"Stuhl";  // ↳ Dieselbe Zielangabe in Vorschau, Hilfe und Zahlungsbestätigung.
     public string Material=>Part switch{ChairPart.Stoff=>"Textilfarbe",ChairPart.Gestell=>"Lack",_=>"Lasur"};  // ↳ Der Mast besteht wie die Sitzlatten aus Holz.
     public bool Ready=>Reason=="";  // ↳ Nur vollständig geprüfte Aufträge sind bezahlbar.
     public ParasolStyle? Style {get;init;}  // ↳ Auch bei einem einfarbigen Entwurf bleibt das gewünschte Muster für die nächste Farbwahl verfügbar.
@@ -115,10 +115,10 @@ public sealed partial class Valley{  // ↳ Nutzt dieselbe Kasse wie die Hauslas
     }  // ↳ Die andere Terrasse bleibt unabhängig wählbar.
     public Result SetPauseChair(Site seat,int number){  // ↳ Wählt nur den Platz für die nächste Pause und startet keinen Weg.
         if(PauseChairBlock(seat) is {} reason)return No(reason);  // ↳ Prüft die Belegung auch nach einem Menüwechsel.
-        if(number is not (1 or 2))return No("Wähle Stuhl 1 oder 2.");  // ↳ Schirm und unbekannte Stühle sind keine Sitzplätze.
+        if(number is not (1 or 2))return No("Klicke auf einen Stuhl.");  // ↳ Schirm und unbekannte Stühle sind keine Sitzplätze.
         var next=seat.ChairColours with{SecondChair=number==2?true:null};  // ↳ Der erste Platz benötigt keinen Eintrag im Spielstand.
         if(next!=seat.ChairColours)UpdateChairs(seat,next);  // ↳ Eine wiederholte Auswahl verändert den Hof nicht.
-        return Yes($"Pausenplatz · Stuhl {number}");  // ↳ Bestätigt die Wahl ohne Material und Kosten.
+        return Yes("Dieser Stuhl ist jetzt dein Pausenplatz.");  // ↳ Bestätigt die Wahl ohne Material und Kosten.
     }  // ↳ Der reguläre Pausenauftrag prüft weiterhin Wetter und Zugang.
     void UpdateChairs(Site seat,ChairFinish next){  // ↳ Erhält bei Farbauftrag und Platzwahl alle jeweils anderen Einstellungen.
         S.Sites[S.Sites.IndexOf(seat)]=seat with{Chairs=next==ChairFinish.Original?null:next};  // ↳ Behält Kennung, Ausrichtung, Zugänge und Vase.

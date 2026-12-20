@@ -70,22 +70,22 @@ internal static class ChairDeck{  // ↳ Prüft die belegte Fläche und den voll
         var beside=new Point(seat.BesideX(number),seat.BesideZ(number));var hip=new Point(seat.HipX,seat.HipZ);  // ↳ Antritt und Sitzpunkt entsprechen der Pausenbewegung.
         bool Crosses(Point p,double radius)=>p.Near(start,beside,radius+Body)||p.Near(beside,hip,radius+Body);  // ↳ Die Figur benötigt auf beiden geraden Wegstücken Platz.
         if(!Corner(-Half,-Back).Inside(0)||!Corner(Half,-Back).Inside(0)||!Corner(-Half,Feet).Inside(0)||!Corner(Half,Feet).Inside(0))  // ↳ Lehne und Schuhe müssen auf dem Pflaster bleiben.
-            return $"Stuhl {number} braucht mehr Platz am Rand oder am Pflanzkasten.";  // ↳ Den Stuhl zur Mitte rücken.
-        if(Intersects(default,Top,Front)||Intersects(default,Base,Feet))return $"Stuhl {number} steht zu nah am Tisch. Vergrößere den Abstand.";  // ↳ Das Tischbein und die Platte getrennt freihalten.
-        if(!beside.Inside(Body)||Crosses(default,Top))return $"Der Weg zu Stuhl {number} ist zu eng. Ändere die Lage oder Drehung.";  // ↳ Auch die Rückkehr zur Tür absichern.
+            return "Der Stuhl braucht mehr Platz am Rand oder am Pflanzkasten.";  // ↳ Den Stuhl zur Mitte rücken.
+        if(Intersects(default,Top,Front)||Intersects(default,Base,Feet))return "Der Stuhl steht zu nah am Tisch. Vergrößere den Abstand.";  // ↳ Das Tischbein und die Platte getrennt freihalten.
+        if(!beside.Inside(Body)||Crosses(default,Top))return "Der Weg zum Stuhl ist zu eng. Ändere die Lage oder Drehung.";  // ↳ Auch die Rückkehr zur Tür absichern.
         var entry=Local(start);  // ↳ Die Tür kann nach dem Drehen des ganzen Tisches seitlich versetzt liegen.
         double side=ChairPosition.Side(number),hipZ=-ChairPosition.HipBack;  // ↳ Vor dem Hinsetzen muss der Weg am eigenen Gestell vorbeiführen.
         double gap=Math.Abs(side)-Half-Body,approach=Math.Abs(side)-Math.Sign(side)*entry.X;  // ↳ Abstand vom Antritt bis zum seitlichen Schutzrand und Weg zur Tür quer zur Sitzrichtung.
         if(approach>gap){  // ↳ Nur eine Strecke, die den seitlichen Schutzrand erreicht, kann das Gestell schneiden.
             double crossing=hipZ+(entry.Z-hipZ)*(gap/approach);  // ↳ Vom Antritt in Richtung Tür den ersten Berührungspunkt bestimmen.
-            if(crossing> -Back-Body&&crossing<Front+Body)return $"Stuhl {number} versperrt den Antritt. Drehe ihn etwas zurück.";  // ↳ Beim geraden Anlauf darf die Figur keine Stuhlbeine kreuzen.
+            if(crossing> -Back-Body&&crossing<Front+Body)return "Der Stuhl versperrt den Antritt. Drehe ihn etwas zurück.";  // ↳ Beim geraden Anlauf darf die Figur keine Stuhlbeine kreuzen.
         }  // ↳ Das seitliche Hinsetzen beschreibt anschließend die vorgesehene Sitzbewegung.
         const double rim=.26;  // ↳ Der größte feste Kübelrand misst 25,6 cm im Radius. Auf dem ursprünglichen Weg darf die Figur das Laub streifen.
         double clearance=original ? rim : Pot;  // ↳ Versetzte Plätze brauchen auch auf dem Weg die volle Breite samt Blättern.
         foreach(var pot in pots){  // ↳ Der Topf kann sowohl den Stuhl als auch den Weg daneben blockieren.
-            if(Intersects(pot,Pot,Feet)||Crosses(pot,clearance))return $"Am Kübel fehlt Platz für Stuhl {number}. Rücke ihn vom Kübel weg.";  // ↳ Die Pflanzen bleiben am Rand der Terrasse.
+            if(Intersects(pot,Pot,Feet)||Crosses(pot,clearance))return "Am Kübel fehlt Platz für den Stuhl. Rücke ihn vom Kübel weg.";  // ↳ Die Pflanzen bleiben am Rand der Terrasse.
         }  // ↳ Alle drei Kübel sind fest mit der Terrasse verbunden.
-        if(Crosses(new(other.X,other.Z),.39))return $"Halte den Weg zu Stuhl {number} am anderen Stuhl frei.";  // ↳ 39 cm umfassen die entfernteste Ecke des gegenüberliegenden Stuhls.
+        if(Crosses(new(other.X,other.Z),.39))return "Halte den Weg zum Stuhl am anderen Stuhl frei.";  // ↳ 39 cm umfassen die entfernteste Ecke des gegenüberliegenden Stuhls.
         return null;  // ↳ Die beiden Tischseiten sind weiter voneinander entfernt als beide Stühle einschließlich Fußraum zusammen.
     }  // ↳ Die gleiche Prüfung gilt für beide Sitznummern.
 }  // ↳ Der Entwurf ändert weder Hofkarte noch Spielstand.
@@ -99,8 +99,8 @@ public sealed partial class Valley{  // ↳ Verstellen und Rückstellen nutzen d
         var current=seat?.ChairColours??ChairFinish.Original;  // ↳ Bei unzulässigen Eingaben bleibt das vorhandene Modell stehen.
         ChairMove Stop(string why)=>new(seat!,number,pose,current,why);  // ↳ Ein besetzter Platz darf auch in der Vorschau nicht unter der Figur verrutschen.
         if(seat is not {Kind:"terrace",Owner:0}||!ReferenceEquals(By(seat.Id),seat))return Stop("Wähle die eigene Gartenterrasse erneut.");  // ↳ Auch eine identische Terrasse aus einem anderen Spielstand scheidet aus.
-        if(number is not (1 or 2))return Stop("Wähle Stuhl 1 oder Stuhl 2.");  // ↳ Tisch und Schirm haben keine Sitzposition.
-        if(number==(current.SecondChair==true?2:1)&&PauseChairBlock(seat) is {} reserved)return Stop(reserved);  // ↳ Vom ersten Schritt zur Terrasse bis zur Rückkehr bleibt dieser Stuhl reserviert.
+        if(number is not (1 or 2))return Stop("Klicke auf einen Stuhl.");  // ↳ Tisch und Schirm haben keine Sitzposition.
+        if(number==OccupiedChair(seat)&&PauseChairBlock(seat) is {} reserved)return Stop(reserved);  // ↳ Der tatsächlich genutzte Stuhl bleibt ab dem Hinweg gesperrt. Der andere bleibt verschiebbar.
         if(pose?.Fits(number)==false)return Stop("Prüfe Tischseite, Abstand und Drehung des Stuhls.");  // ↳ Werte außerhalb der Reglergrenzen niemals zum Zeichnen übergeben.
         var next=number==1?current with{PlaceOne=pose}:current with{PlaceTwo=pose};  // ↳ Pausenwahl, Farben, Namen und alle anderen Teile bleiben am selben Platz.
         if(next==current)return Stop("Dieser Stuhl steht bereits so.");  // ↳ Auch das Zurücksetzen eines unberührten Platzes ist keine Änderung.
@@ -112,6 +112,6 @@ public sealed partial class Valley{  // ↳ Verstellen und Rückstellen nutzen d
         if(!current.Ready)return Result.No(current.Reason);  // ↳ Sperrgrund für die gewählte Nummer anzeigen.
         if(current!=offer)return Result.No("Prüfe die neue Lage des Stuhls erneut.");  // ↳ Ein veränderter Entwurf darf keine anderen Teile überschreiben.
         UpdateChairs(current.Before,current.Preview);  // ↳ Nur die gewählte Position ändern, nach der letzten Rückstellung das optionale Feld entfernen.
-        return Result.Yes($"Stuhl {current.Number} steht am gewählten Platz.");  // ↳ Das vorhandene Möbel behält seinen Wert und seine Kennung.
+        return Result.Yes("Der Stuhl steht am gewählten Platz.");  // ↳ Das vorhandene Möbel behält seinen Wert und seine Kennung.
     }  // ↳ Der Fortschritt einer laufenden Pause am Nachbarstuhl bleibt erhalten.
 }  // ↳ Die Hilfe kann alle Risikohinweise aus derselben Vorschau lesen.

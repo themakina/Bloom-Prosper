@@ -45,6 +45,18 @@ public partial class Hud  // ↳ Nutzt Tastatur, Skalierung und Sperrgründe des
     StainOffer? stain;  // ↳ Die Vorschau enthält das Angebot, das beim Bestätigen erneut geprüft wird.
     static readonly HouseSide[] houseSides=[HouseSide.Eingang,HouseSide.Rückseite,HouseSide.Links,HouseSide.Rechts];  // ↳ Zeigt gegenüberliegende Wände paarweise.
     int? sampledWood;  // ↳ Die Pipette merkt genau einen Farbwert für den aktuellen Besuch am Haus.
+    (Site Terrace,int Target,ChairPart Part,int Rgb)? chairSample;  // ↳ Eine mitgenommene Farbe ist keine bezahlte Lasur und kein gespeicherter Entwurf.
+    internal void CarryChairSample(int id,int part){  // ↳ Der Weltklick ruft diese Übergabe vor dem Schließen der bisherigen Karte auf.
+        chairSample=null;  // ↳ Eine Probe gilt für genau einen direkten Wechsel.
+        if(chairPaint is not {Number:1 or 2} from||part is not (1 or 2)||part==from.Number||from.Before.Id!=id)return;  // ↳ Nur zwischen den Stühlen desselben Tischs übertragen.
+        if(sampledWood is int rgb&&sampledPart is ChairPart material)chairSample=(from.Before,part,material,rgb);  // ↳ Die Probe merkt ihr Ursprungsmaterial auch beim Wechsel des Reiters.
+    }  // ↳ Ende der direkten Übergabe.
+    void ReceiveChairSample(Site site,int number){  // ↳ Eine fremde Terrasse oder ein ersetztes Möbel dürfen keine Farbprobe erben.
+        if(chairSample is {} sample&&ReferenceEquals(sample.Terrace,site)&&sample.Target==number){  // ↳ Die Identität schützt auch vor gleichen Nummern nach dem Laden.
+            sampledWood=sample.Rgb;sampledPart=sample.Part;  // ↳ Die vorhandene Materialprüfung sperrt unpassende Ziele.
+        }  // ↳ Ende der Zuordnung.
+        chairSample=null;  // ↳ Erneutes Öffnen stellt keine verworfene Probe wieder her.
+    }  // ↳ Ende der Farbübernahme.
     enum ColourTab { Farbfelder, Mischen, Zuletzt }  // ↳ Beide Gestaltungsfenster verwenden dieselben drei Ansichten.
     ColourTab colourTab;  // ↳ Die Auswahl verändert weder Farbton noch Zahlung.
     bool stainDirty;  // ↳ Zeichnet die Vorschau bei einer tatsächlichen Farbänderung neu.
@@ -54,6 +66,7 @@ public partial class Hud  // ↳ Nutzt Tastatur, Skalierung und Sperrgründe des
         ChairPart.Stoff=>clothColours,ChairPart.Mast=>poleColours,_=>wallColours  // ↳ Zeigt die letzten Stofftöne, Mastlasuren oder Wandfarben am passenden Teil.
     };  // ↳ Ende der Flächenauswahl.
     internal void ForgetPaint(){  // ↳ Beim Laden bleiben die bezahlten Anstriche im Hof, die Auswahlhilfe beginnt leer.
+        chairSample=null;  // ↳ Die Farbprobe verlässt den Hof nicht.
         wallColours.Clear();seatColours.Clear();frameColours.Clear();clothColours.Clear();poleColours.Clear();  // ↳ Verhindert auch die Übernahme aus einem anderen Spielstand.
     }  // ↳ Ende der Sitzung.
     void RememberPaint(int rgb){  // ↳ Ordnet einen tatsächlich aufgetragenen Farbton dem richtigen Material zu.
@@ -78,6 +91,7 @@ public partial class Hud  // ↳ Nutzt Tastatur, Skalierung und Sperrgründe des
         stainDirty=true;  // ↳ Zeichnet die neueste Auswahl beim nächsten Bild auch bei fehlendem Geld.
     }  // ↳ Ende der Farbauswahl.
     internal bool CloseStain(){  // ↳ Verwirft einen Entwurf beim Abbruch oder Wechsel der Ansicht.
+        if(chairPaint==null)chairSample=null;  // ↳ Auch das Verlassen der Zielkarte ohne Gestaltung beendet den Wechsel.
         if(!Designing)return false;  // ↳ Lässt Esc außerhalb der Gestaltung seine bisherige Funktion.
         if(ChairDraft!=null){ChairDraft=null;DismissEdit();ChairMoveHint="";View.ShowChair(null);}  // ↳ Verwirft die Lagewahl und stellt die bestätigte Lage samt Kamera wieder her.
         else if(chairPaint!=null)View.ShowChair(null);else View.ShowStain(null);  // ↳ Farbentwürfe kehren zum eigenen Modell zurück.

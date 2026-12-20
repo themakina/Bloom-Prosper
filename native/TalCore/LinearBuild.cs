@@ -188,6 +188,14 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         return pending.Count == 0;  // ↳ Liefert pending.Count == 0
     }  // ↳ Ende von JoinedStroke
 
+    public string? LineMoveBlock(Site site){  // ↳ Dieselbe Begründung gilt im Inspektor und beim Freigeben eines Einzelbaus.
+        if(site.Arc!=null)return "Entferne das Wegstück und zeichne den Verlauf neu.";  // ↳ Ein Abschnitt gehört zum gezeichneten Weg.
+        if(site.Fence==null)return null;  // ↳ Ein Rasterzaun behält seine Form bei einem Ortswechsel.
+        if(lastLine is {} receipt&&receipt.Added.Contains(site)&&CanUndoLine)  // ↳ Die Rücknahme muss genau diesen Zaun betreffen und noch verfügbar sein.
+            return "Einzeln ginge die Zaunform verloren. Unter Bauen → Holzzaun den ganzen Bau zurücknehmen und neu zeichnen.";  // ↳ Bei unverändertem Auftrag wird die ganze Linie erstattet.
+        return "Einzeln ginge die Zaunform verloren. Baue das Stück ab und zeichne es kostenpflichtig neu.";  // ↳ Nach dem Laden gibt es keine Rückerstattung.
+    }  // ↳ Bei einer freien Strebe hängen Pfosten und anteiliger Preis vom ganzen Linienzug ab.
+
     public bool CanUndoLine  // ↳ Definiert die Eigenschaft CanUndoLine vom Typ bool
     {  // ↳ Beginn von CanUndoLine
         get  // ↳ Ergänzt die Deklaration von CanUndoLine

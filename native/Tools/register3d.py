@@ -601,6 +601,54 @@ LOG.update(Leererntefenster="SaatundErnte-Linux")  # ↳ Ordnet die Probe dem vo
 PROBE_TYPES.update(Leererntefenster="Spiel")  # ↳ Hält die Kultur beim Wechsel zur Preiskurve fest.
 EVIDENCE.update(Leererntefenster="Erbsenbeet ohne freie Ware, Preise, Liefervertrag und ausdrückliche Wahl einer anderen Charge")  # ↳ Beschreibt die belegte Teilfunktion.
 
+LOG.update(Einzelstuhl="Greifpunkt-Linux")  # ↳ Ordnet die Probe dem vollständigen Lauf Greifpunkt zu.
+PROBE_TYPES.update(Einzelstuhl="Spiel")  # ↳ Belegt den direkten Weg vom getroffenen Möbel zur eigenen Karte.
+EVIDENCE.update(Einzelstuhl="Sitzfläche, Lehne, Schirm und Kennzeichen, Übertragung per Pipette und Rückweg bei 120 Prozent Schrift")  # ↳ Beschreibt die belegte Teilfunktion.
+
+LOG.update(Direktsitz="Greifpunkt-Linux")  # ↳ Ordnet die Probe dem vollständigen Lauf Greifpunkt zu.
+PROBE_TYPES.update(Direktsitz="Kern")  # ↳ Prüft die getrennte Belegung ohne Wechsel der Vorgabe.
+EVIDENCE.update(Direktsitz="Einmalige Wahl, Unterbrechung, Zugang, Erholung, Tischzuordnung und alte Pause vor und nach Laden")  # ↳ Beschreibt die belegte Teilfunktion.
+
+LOG.update(Sitzklick="Greifpunkt-Linux")  # ↳ Ordnet die Probe dem vollständigen Lauf Greifpunkt zu.
+PROBE_TYPES.update(Sitzklick="Spiel")  # ↳ Verbindet Sitzkarte und tatsächliche Pose der Figur.
+EVIDENCE.update(Sitzklick="Weltklick bei Regen und freiem Himmel, Sperre, Doppelklick, Sitzhaltung, Laden und nächste reguläre Pause")  # ↳ Beschreibt die belegte Teilfunktion.
+
+LOG.update(Platzvergleich="Greifpunkt-Linux")  # ↳ Ordnet die Probe dem vollständigen Lauf Greifpunkt zu.
+PROBE_TYPES.update(Platzvergleich="Kern")  # ↳ Prüft die freien Bauarten an vorgegebenen Koordinaten.
+EVIDENCE.update(Platzvergleich="Elf Einzeltypen an je sechs Positionen, Haus, Leuchtenkante, 1 cm Überschneidung, neun Strecken und Buchungen vor und nach Laden")  # ↳ Beschreibt die belegte Teilfunktion.
+
+LOG.update(Fokusgriff="Greifpunkt-Linux")  # ↳ Ordnet die Probe dem vollständigen Lauf Greifpunkt zu.
+PROBE_TYPES.update(Fokusgriff="Spiel")  # ↳ Prüft bei einem simulierten Fokusverlust den Entwurf und die Pause.
+EVIDENCE.update(Fokusgriff="Fokusverlust nach und während des Ziehens am gedrehten Schuppen, eine bewusste Freigabe")  # ↳ Beschreibt die belegte Teilfunktion.
+
+LOG.update(Terrassenziel="Greifpunkt-Linux")  # ↳ Ordnet die Probe dem vollständigen Lauf Greifpunkt zu.
+PROBE_TYPES.update(Terrassenziel="Spiel")  # ↳ Kehrt aus der Sitzplatzgestaltung zum ursprünglichen Entwurf zurück.
+EVIDENCE.update(Terrassenziel="Abbruch mit und ohne Vorschlag, Escape, 17 Grad, Lage, Kamera und unveränderter Hof")  # ↳ Beschreibt die belegte Teilfunktion.
+
+LOG.update(Kuehlhinweis="Greifpunkt-Linux")  # ↳ Ordnet die Probe dem vollständigen Lauf Greifpunkt zu.
+PROBE_TYPES.update(Kuehlhinweis="Spiel")  # ↳ Vergleicht die Kurzhilfe mit dem gewählten Schuppen.
+EVIDENCE.update(Kuehlhinweis="Zwei Ausbaustände, Betrieb, Solardach, Verschleiß und Rückbau")  # ↳ Beschreibt die belegte Teilfunktion.
+
+LOG.update(FreierGriff="Greifpunkt-Linux")  # ↳ Ordnet die Probe dem vollständigen Lauf Greifpunkt zu.
+PROBE_TYPES.update(FreierGriff="Spiel")  # ↳ Prüft die gegriffene Stelle beim Ziehen über Zellgrenzen.
+EVIDENCE.update(FreierGriff="Hofstand vor dem Bau und beim Versetzen, Zentimeterkorrektur, Kollision, Escape, Leiste, Prüfung nach Laden")  # ↳ Beschreibt die belegte Teilfunktion.
+
+LOG.update(Leuchtengriff="Greifpunkt-Linux")  # ↳ Ordnet die Probe dem vollständigen Lauf Greifpunkt zu.
+PROBE_TYPES.update(Leuchtengriff="Spiel")  # ↳ Prüft Gelände, Kamera und Ladevorgang während des Ziehens.
+EVIDENCE.update(Leuchtengriff="Leuchte auf 40 cm Plateau, zwei Blickwinkel und Entfernungen, Rechtsklick und Laden während der Bewegung")  # ↳ Beschreibt die belegte Teilfunktion.
+
+LOG.update(Abbruchgriff="Greifpunkt-Linux")  # ↳ Ordnet die Probe dem vollständigen Lauf Greifpunkt zu.
+PROBE_TYPES.update(Abbruchgriff="Spiel")  # ↳ Verwirft ausstehende Bestätigungen nach dem Abbruch.
+EVIDENCE.update(Abbruchgriff="Eigenbau, Auftrag, Versetzen und Eingabetaste warten auf die neue Vorschau")  # ↳ Beschreibt die belegte Teilfunktion.
+
+LOG.update(Schuppengriff="Greifpunkt-Linux")  # ↳ Ordnet die Probe dem vollständigen Lauf Greifpunkt zu.
+PROBE_TYPES.update(Schuppengriff="Spiel")  # ↳ Prüft die freie Lage beim Einstieg aus der Kühltechnik.
+EVIDENCE.update(Schuppengriff="Schuppen um zwölf Grad gedreht, versetzter Griff, Abbruch, Übernahme, einmaliger Baupreis und Lager nach Laden")  # ↳ Beschreibt die belegte Teilfunktion.
+
+LOG.update(Zaunformkern="Greifpunkt-Linux")  # ↳ Ordnet die Probe dem vollständigen Lauf Greifpunkt zu.
+PROBE_TYPES.update(Zaunformkern="Kern")  # ↳ Sichert das anteilig bezahlte Stück einer freien Zaunlinie.
+EVIDENCE.update(Zaunformkern="Freie Strebe, Wegsperre, anteiliger Preis, Rücknahme, Laden und Versetzen im Raster")  # ↳ Beschreibt die belegte Teilfunktion.
+
 LOG.update(Hauswertkern="Hauswert-Linux")  # ↳ Die beiden Änderungen an derselben Teilabholung werden im Lauf Hauswert geprüft.
 PROBE_TYPES.update(Hauswertkern="Kern")  # ↳ Die Probe lädt gezielt geänderte Belege im Spielkern.
 EVIDENCE.update(Hauswertkern="Teilabholung am Haus mit unabhängig veränderter Zahlung oder Stückzahl")  # ↳ Preis und Menge werden getrennt mit dem Vertrag verglichen.

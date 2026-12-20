@@ -278,6 +278,7 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
                 (j.PourGoal==0?Irrigation.After(t,j.PourLeft)==0:j.PourGoal<=Irrigation.After(t,j.PourLeft)+.7m)),"Gießrest");  // ↳ Nur ein nach der Nacht nicht messbarer Rest darf das Ziel null haben.
             Require(a.Jobs.All(j=>!j.RegionalPrice||j.Request==0&&(i<2?j.Tool=="sell"&&j.Cents:j.Tool=="meet"&&v.Trip==null)),"Regionale Preiszusage");  // ↳ Lässt die neue Preisart nur für die beiden Seiten eines Centverkaufs zu.
             Require(a.Jobs.All(j=>j.TreeSpot==null||i==0&&j.Tool=="plant"),"Baumstandort ohne Pflanzauftrag");  // ↳ Nur die eigene Pflanzung darf einen Stammort tragen.
+            Require(a.Jobs.All(j=>j.Tool=="sit"?i==0&&v.ValidPause(j):j.Chair==null),"Pause am Sitzplatz");  // ↳ Prüft auch vor Sonderfällen mit eigener Auftragsfolge, dass nur der Spieler einen Sitz reserviert.
             Require(a.Jobs.All(j=>j.SeedUnits==0||j.Tool=="sow"&&j.SeedUnits>0),"Saatmenge");  // ↳ Prüft „Saatmenge“
             Require(a.Jobs.All(j=>j.SeedPoints==null&&j.SpotCount==0||i==0&&v.ValidPointOrder(j)),"Punktsaat im Auftrag");  // ↳ Auch vor Sonderfällen wie Lieferung oder Besuch sind fremde Pflanzpunkte unzulässig.
             Require(a.Jobs.All(j=>!j.CutBack||i==0&&j.Tool=="harvest"&&Bloom.Game.PerennialHerb(j.K)&&v.F.Find(j.Id)?.Crop==j.K),"Rückschnitt");  // ↳ Prüft „Rückschnitt“
@@ -355,10 +356,7 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
                     Require(i==0&&v.ValidBreak(job),"Ruhezeit oder Verpflegung");  // ↳ Prüft „Ruhezeit oder Verpflegung“
                     continue;  // ↳ Wechselt zum nächsten Durchlauf
                 }  // ↳ Ende von Bedingung job.Tool is "rest" or "meal" or…
-                if(job.Tool=="sit"){  // ↳ Führt den Zweig aus, wenn job.Tool=="sit"
-                    Require(i==0&&v.ValidPause(job),"Pause am Sitzplatz");  // ↳ Prüft „Pause am Sitzplatz“
-                    continue;  // ↳ Wechselt zum nächsten Durchlauf
-                }  // ↳ Ende von Bedingung job.Tool=="sit"
+                if(job.Tool=="sit")continue;  // ↳ Die gesamte Pausenfolge wurde bereits vor den Sonderfällen geprüft.
                 if(job.Tool.StartsWith("fish_",StringComparison.Ordinal)){  // ↳ Führt den Zweig aus, wenn job.Tool.StartsWith("fish_"…
                     Require(i==0&&a.Jobs.Count==1&&v.ValidFishing(job),"Fischerei");  // ↳ Prüft „Fischerei“
                     continue;  // ↳ Wechselt zum nächsten Durchlauf

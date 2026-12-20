@@ -29,6 +29,8 @@ public static class LinearBuildTests  // ↳ Definiert die Klasse LinearBuildTes
         ExtendPath();  // ↳ Kontrolliert die gemeinsame Anschlusszelle einschließlich der gezeichneten Geometrie.
         Console.WriteLine("OK WEGKENNZEICHEN · gleicher Name auf zwei Wegen, Rücknahme auf Erde und Pflaster erhält nur den bestehenden Anschluss nach Laden");  // ↳ Meldet die geprüften Beläge erst nach beiden Durchläufen.
         FreeFence();  // ↳ Prüft die freie Linie und ihre tatsächliche Sperrwirkung.
+        ExactPlacementChecks();  // ↳ Erfasst neu hinzukommende Katalogtypen und unterschrittene Abstände.
+        FenceMoveChecks();  // ↳ Der Einzelbau darf eine frei gezeichnete Strebe weder ersetzen noch einzeln erzeugen.
         Crossings();  // ↳ Ruft Crossings auf
         Boundaries();  // ↳ Ruft Boundaries auf
         Access();  // ↳ Ruft Access auf
@@ -89,6 +91,132 @@ public static class LinearBuildTests  // ↳ Definiert die Klasse LinearBuildTes
         }
         Console.WriteLine("OK WEGANSCHLUSS · 10 cm Bestand und 90 cm Ergänzung · 2 m Kies für 2 €, Pflaster für 6 € · Laden, kurze Verlängerung und Rücknahme");
     }  // ↳ Ende der Anschlussprobe
+
+    static void ExactPlacementChecks(){  // ↳ Prüft die freien Bauarten an beiden Zentimetergrenzen sowie am Rand einer Leuchte.
+        static void Accept(Result r,string where)=>Check(r.Ok,where+" · "+r.Message);  // ↳ Gibt bei einem Sperrgrund den echten Text aus.
+        static Valley Load(Valley v)=>ValleyStore.Decode(ValleyStore.Encode(v));  // ↳ Lädt über denselben Speicherweg wie im Spiel.
+        static void Finish(Valley v){  // ↳ Wartet auf echte Wege und Arbeit.
+            for(int i=0;i<3000&&v.Busy;i++)v.Advance(1d/Valley.ClockRate);  // ↳ Verhindert Endlosschleifen bei fehlendem Zugang.
+            Check(!v.Busy,"Auftrag nicht abgeschlossen");  // ↳ Die Prüfung verlangt ein abgeschlossenes Ergebnis.
+        }  // ↳ Ende des Wartens.
+        static (Cell cell,FinePoint point) Split(int x,int z){  // ↳ Prüft die Anker auch westlich und nördlich der Null.
+            var (a,b)=FinePoint.Split(x,z);  // ↳ Nutzt dieselbe Umwandlung wie die Bauvorschau.
+            Check(b.X is >=0 and <100&&b.Z is >=0 and <100&&a.X*100+b.X==x&&a.Z*100+b.Z==z,$"Anker {x}/{z}");  // ↳ Ganzzahlige Rückrechnung ohne Rundung.
+            return (a,b);  // ↳ Nur die eindeutig bestimmte Darstellung weiterverwenden.
+        }  // ↳ Ende der Rasterprüfung.
+        static Site Draft(string kind,int x,int z,int angle,string pot){  // ↳ Entwirft das Objekt mit Mittelpunkt in Zentimetern.
+            var (a,b)=Split(x,z);  // ↳ Trennt Lage und Zellversatz.
+            return new Site(0,kind,a,angle/90,0){Pivot=b,Skew=angle%90,Display=kind=="pot"?pot:null};  // ↳ Bereitet den tatsächlichen Bauauftrag vor.
+        }  // ↳ Ende des Entwurfs.
+        static void Refuse(Valley v,Site site,string where){  // ↳ Prüft die Sperre einschließlich Eigentum, Geld und Bestand.
+            var before=ValleyStore.Encode(v);var revision=v.Revision;  // ↳ Sichert alle gespeicherten Werte.
+            var q=v.Survey(site,0,true,true,out _);  // ↳ Prüft mitsamt Zugang.
+            Check(!q.Ok&&q.Message.Contains("Überschneidung")&&before.SequenceEqual(ValleyStore.Encode(v)),where+" Vorschau · "+q.Message);  // ↳ Verlangt die tatsächliche Kollision.
+            var r=v.BuildSite(site);  // ↳ Versucht den gleichen Auftrag.
+            Check(!r.Ok&&r.Message==q.Message&&revision==v.Revision&&before.SequenceEqual(ValleyStore.Encode(v)),where+" Ablehnung · "+r.Message);  // ↳ Keine versteckte Buchung.
+        }  // ↳ Ende der Fehlprobe.
+        static void Place(Valley v,Site design,int x,int z,int angle,decimal cost){  // ↳ Vergleicht Kosten, Lage und Drehung mit dem vorgegebenen Ziel.
+            var where=$"{design.Kind} {x}/{z} cm {angle}°";  // ↳ Eindeutiger Fehlerort.
+            int id=v.F.Next,revision=v.Revision;decimal cash=v.F.Money,spent=v.F.Log.Cost;  // ↳ Merkt den Zustand vor jeder Vorschau.
+            var before=ValleyStore.Encode(v);  // ↳ Auch Aufträge und Vorräte gehören zur Gegenprobe.
+            Accept(v.Survey(design,0,true,true,out _),where+" Vorschau");  // ↳ Derselbe Platz muss im Bauwerkzeug zulässig sein.
+            Check(v.BuildCost(design,0)==cost&&v.Revision==revision&&before.SequenceEqual(ValleyStore.Encode(v)),where+" Vorschauwert oder Änderung");  // ↳ Die Vorschau zahlt nichts.
+            Accept(v.BuildSite(design),where+" Bau");  // ↳ Bestätigt einmal.
+            if(design.Kind=="apple"){  // ↳ Der Baum wird erst beim Pflanzen abgerechnet.
+                Check(v.Busy&&v.By(id)==null&&v.F.Money==cash&&v.F.Log.Cost==spent,where+" Vormerkung");  // ↳ Der Auftrag allein darf noch nicht zahlen.
+                v=Load(v);Finish(v);  // ↳ Prüft auch die Koordinaten im gespeicherten Auftrag.
+            }  // ↳ Ende des Pflanzauftrags.
+            void Verify(Valley farm){  // ↳ Dieselben Sollwerte unmittelbar und nach Laden.
+                var s=farm.By(id);  // ↳ Prüft das neu entstandene Objekt über die Standortkennung.
+                Check(s!=null&&s.Kind==design.Kind&&s.At==design.At&&s.Pivot==design.Pivot&&s.Degrees==angle&&s.Display==design.Display&&  // ↳ Prüft die gespeicherte Ankerlage.
+                    Math.Abs(s.X*100-x)<1e-8&&Math.Abs(s.Z*100-z)<1e-8&&s.Price==cost,where+" Lage oder Preis");  // ↳ Die physischen Koordinaten müssen exakt passen.
+                Check(farm.F.Money==cash-cost&&farm.F.Log.Cost==spent+cost&&farm.F.Next==id+1,where+" Kasse oder Standortzahl");  // ↳ Genau eine Buchung und ein Standort.
+                if(design.Display is {} key)Check(farm.InStore(key)==0,where+" Kübel nicht entnommen");  // ↳ Ein bezahlter Kübel ist nur einmal verfügbar.
+                if(design.Kind=="apple")Check(farm.Fruit(id)!=null,where+" Baum fehlt");  // ↳ Auch der fachliche Obstbaum muss vorhanden sein.
+            }  // ↳ Ende des Sollvergleichs.
+            Verify(v);Verify(Load(v));  // ↳ Prüft beide Zeitpunkte.
+        }  // ↳ Ende der Bauprobe.
+
+        var kinds=new (string kind,int width,decimal price)[]{  // ↳ Unabhängige Breiten in Metern und feste Baupreise in Euro.
+            ("stand",3,68m),("shed",4,85m),("pump",2,110m),("glass",5,138m),  // ↳ Versorgung und Anbau.
+            ("coop",6,96m),("kitchen",5,124m),("pond",5,82.50m),("terrace",4,48m),  // ↳ Weitere frei drehbare Bauten.
+            ("lamp",1,14m),("apple",1,24m),("pot",1,0m)  // ↳ Der Kübel wurde vor dem Aufstellen bereits bezahlt.
+        };  // ↳ Ende der Sollwerte.
+        Check(Spec.Buildable.Order().SequenceEqual(kinds.Select(k=>k.kind).Where(k=>k!="pot").Concat(new[]{"path","fence"}).Order()),"Baukatalog geändert");  // ↳ Keine unbemerkte Lücke im Katalog.
+        var world=Valley.Create(263);world.F.Money=500;  // ↳ Ein festes Baubudget für die isolierten Versuche.
+        var start=ValleyStore.Encode(world);  // ↳ Jeder Durchgang startet unabhängig.
+        var pot=Valley.Pots.Keys.Order(StringComparer.Ordinal).First();  // ↳ Wählt eine tatsächlich angebotene Pflanze.
+        Accept(world.Checkout(world.QuoteBasket(new[]{new BasketLine(pot,1)})),"Kübel kaufen");  // ↳ Ein echter Einkauf vor der Aufstellprobe.
+        Accept(world.CollectGoods(),"Kübel holen");Finish(world);  // ↳ Verlangt die Abholung am Haus.
+        Check(world.InStore(pot)==1,"Kübel fehlt im Lager");var stocked=ValleyStore.Encode(world);  // ↳ Hält den bereits bezahlten Ausgangsbestand fest.
+        var places=new[]{(-1,399,1),(0,400,37),(1,401,89),(399,-1,137),(400,0,224),(401,1,359)};  // ↳ Beide Achsen beidseits der Null und der Viermetergrenze.
+        foreach(var (kind,width,price) in kinds){  // ↳ Für jeden Typ die gleichen sechs Zielpunkte.
+            Valley Fresh()=>ValleyStore.Decode(kind=="pot"?stocked:start);  // ↳ So können sich Versuche nicht gegenseitig sperren.
+            bool free=kind is not ("apple" or "pot" or "lamp");  // ↳ Nur für die acht frei drehbaren Typen beliebige Winkel verlangen.
+            Check(Site.FreePosition(kind)&&Site.Rotatable(kind)==free,kind+" Drehbarkeit");  // ↳ Kontrolliert die Freigabe getrennt vom Bau.
+            foreach(var (x,z,a) in places){  // ↳ Keine Suche nach einem zufällig zulässigen Ersatzplatz.
+                int angle=free?a:kind=="apple"?0:a/90*90;  // ↳ Kleine Ausstattung bleibt bei Vierteldrehungen.
+                Place(Fresh(),Draft(kind,x,z,angle,pot),x,z,angle,price);  // ↳ Vorschau, Bau und Laden.
+            }  // ↳ Ende der Koordinatenproben.
+            var v=Fresh();  // ↳ Eigene Gegenprobe auf dem Landhaus.
+            Refuse(v,Draft(kind,(int)(100*v.Home.X),(int)(100*v.Home.Z),free?37:0,pot),kind+" am Haus");  // ↳ Der Mittelpunkt liegt mitten im bestehenden Gebäude.
+            Accept(v.BuildSite(Draft("lamp",637,433,0,pot)),kind+" Hindernis");  // ↳ Die Westkante der Leuchte liegt bei 587 cm.
+            int edge=587-width*50;  // ↳ Die Ostkante des Bauvorhabens soll genau dort enden.
+            Refuse(v,Draft(kind,edge+1,433,0,pot),kind+" 1 cm Überlappung");  // ↳ Ein Zentimeter genügt für die Sperre.
+            Place(v,Draft(kind,edge,433,0,pot),edge,433,0,price);  // ↳ Gemeinsame Kante in derselben Meterzelle bleibt nutzbar.
+        }  // ↳ Ende der Einzelobjekte.
+
+        static CircularWalk Line(int x,int z,int dx,int dz){  // ↳ Für Weg und Zaun zählen die beiden freien Endpunkte.
+            var a=Split(x,z);var b=Split(x+dx,z+dz);  // ↳ Beide Punkte dürfen Rastergrenzen überschreiten.
+            return new CircularWalk(a.cell,b.cell,0,1,false){Ends=new PathEnds(a.point,b.point)};  // ↳ Gerade von einem Meter Breite.
+        }  // ↳ Ende des Linienentwurfs.
+        foreach(var (kind,paved,rate) in new[]{("path",false,1m),("path",true,3m),("fence",false,2m)}){  // ↳ Zwei Beläge und der eigenständige Streckenpreis des Zauns.
+            var home=world.Home;var conflict=Line((int)(home.X*100)-100,(int)(home.Z*100),200,0);  // ↳ Beide Enden im Landhaus.
+            var blocked=ValleyStore.Decode(start);var saved=ValleyStore.Encode(blocked);var reason=blocked.CheckLine(kind,Array.Empty<Cell>(),0,paved,conflict);  // ↳ Prüft die ganze Linie.
+            Check(!reason.Ok&&reason.Message.Contains(home.Spec.Name)&&saved.SequenceEqual(ValleyStore.Encode(blocked)),kind+" Haus · "+reason.Message);  // ↳ Der konkrete Baukörper muss sperren.
+            var reject=blocked.BuildLine(kind,Array.Empty<Cell>(),0,paved,conflict);  // ↳ Auch die Bestätigung muss den Konflikt erkennen.
+            Check(!reject.Ok&&reason.Message==reject.Message&&saved.SequenceEqual(ValleyStore.Encode(blocked)),kind+" Teilbuchung am Haus");  // ↳ Ohne Belastung oder Teilstrecken.
+            foreach(var (x,z,dx,dz,m) in new[]{(-101,399,200,0,2),(401,-100,0,200,2),(-137,-119,300,400,5)}){  // ↳ Zwei Achsen und ein rechtwinkliges 3-4-5-Dreieck.
+                var v=ValleyStore.Decode(start);var bytes=ValleyStore.Encode(v);int id=v.F.Next;decimal cash=v.F.Money,spent=v.F.Log.Cost;  // ↳ Eine neue Ausgangslage je Verlauf.
+                var line=Line(x,z,dx,dz);string where=$"{kind} Pflaster={paved} ab {x}/{z}";  // ↳ Unveränderte Sollgeometrie.
+                Accept(v.CheckLine(kind,Array.Empty<Cell>(),0,paved,line),where+" Vorschau");  // ↳ Prüft vor dem Bau.
+                Check(bytes.SequenceEqual(ValleyStore.Encode(v)),where+" Vorschau verändert Hof");  // ↳ Keine vorzeitige Buchung.
+                Accept(v.BuildLine(kind,Array.Empty<Cell>(),0,paved,line),where+" Bau");  // ↳ Bucht genau einmal.
+                foreach(var farm in new[]{v,Load(v)}){  // ↳ Vergleicht die Teilstücke auch nach Laden.
+                    var parts=farm.S.Sites.Where(s=>s.Id>=id).ToArray();  // ↳ Keine fremden Straßen oder Zäune mitzählen.
+                    Check(parts.Length>0&&parts.All(s=>s.Kind==kind&&s.Pavers==paved&&(kind=="path"?s.Arc:s.Fence)==line),where+" Verlauf");  // ↳ Alle Teile bewahren die exakten Endpunkte.
+                    Check(parts.Sum(s=>s.Price)==rate*m&&farm.F.Money==cash-rate*m&&farm.F.Log.Cost==spent+rate*m,where+" Abrechnung");  // ↳ Abrechnung anhand der Länge statt der Rasterzellen.
+                }  // ↳ Ende der Belegprüfung.
+            }  // ↳ Ende der drei Verläufe.
+        }  // ↳ Ende der Linienbauprobe.
+        Console.WriteLine($"OK STELLPLÄTZE · {kinds.Length} Objekttypen mit je {places.Length} Lagen, Haus, 1 cm Überschneidung, Kantenkontakt und neun Strecken mit Preis und Laden");  // ↳ Erst nach den echten Buchungen melden.
+    }  // ↳ Ende der gemeinsamen Probe.
+
+    static void FenceMoveChecks(){  // ↳ Ein bezahltes Teilstück mit Bruchteilpreis würde beim Versetzen zum ganzen Rasterfeld.
+        var v=Valley.Create(17);  // ↳ Dieselbe ebene Testwiese wie bei der freien Zaunlinie.
+        var line=new CircularWalk(new(0,1),new(2,1),0,1,false){Ends=new(new(20,0),new(80,0))};  // ↳ Der Zaun sperrt nur die Kante zwischen zwei Zellreihen.
+        Ok(v.BuildLine("fence",[],arc:line));  // ↳ Drei Meterstücke zusammen für sechs Euro.
+        var piece=v.S.Sites.Single(s=>s.Fence==line&&s.At==line.Start);  // ↳ Dem ersten Abschnitt gehören nur achtzig Zentimeter.
+        Check(piece.Price<2m&&v.F.Money==26&&v.CanUndoLine,"Zaun mit anteiligem Wert und Rücknahme");  // ↳ Die Umwandlung würde den Preis ändern.
+        var target=new Site(0,"fence",new(3,1),0,0);  // ↳ Der Einzelentwurf enthält keine freie Spur.
+        Ok(v.CheckSite(target));  // ↳ Das Rasterfeld selbst muss frei sein.
+        void RejectMove(Valley farm,bool undo){  // ↳ Dieselben Versuche vor und nach dem Speichern durchführen.
+            var bytes=ValleyStore.Encode(farm);var map=farm.Map;int revision=farm.Revision;  // ↳ Einschließlich aller Preise, Kennungen und Aufträge vergleichen.
+            var preview=farm.CheckSite(target,piece.Id);var apply=farm.BuildSite(target,piece.Id);  // ↳ Vorschau und Bestätigung getrennt aufrufen.
+            Check(!preview.Ok&&!apply.Ok&&preview.Message==apply.Message&&preview.Message.Contains(undo?"zurücknehmen":"kostenpflichtig"),"Ausweg für genau diese Zaunlinie");  // ↳ Nur ein noch gültiger Beleg darf die Rücknahme anbieten.
+            Check(!farm.Build("fence",target.At,moving:piece.Id).Ok&&farm.By(piece.Id)==piece,"Einzelauftrag behält freie Zaunform");  // ↳ Auch den direkten Bauweg mit alter Kennung prüfen.
+            Check(farm.CanUndoLine==undo&&farm.Revision==revision&&farm.Map==map&&!farm.Map.Edge(new(1,0),new(1,1))&&bytes.SequenceEqual(ValleyStore.Encode(farm)),"Sperre erhält Zaunkante, Buchungen und Beleg");  // ↳ Die Gehkarte darf sich durch den Versuch nicht ändern.
+        }  // ↳ Auch ein fehlender Rücknahmebeleg darf die Umwandlung nicht erlauben.
+        RejectMove(v,true);RejectMove(Reload(v),false);  // ↳ Der geladene Hof hat seine Geometrie und keine flüchtige Rücknahme.
+        Ok(v.UndoLine());Check(v.F.Money==32&&!v.UndoLine().Ok,"Freien Zaun einmal zurücknehmen");  // ↳ Der abgewiesene Umbau lässt die korrekte Erstattung zu.
+        var draft=piece with{Id=0};  // ↳ Ein Teil der alten Linie darf nicht isoliert wieder eingebaut werden.
+        Check(!v.CheckSite(draft).Ok&&!v.BuildSite(draft).Ok&&v.F.Money==32,"Kein Einzelkauf zum anteiligen Preis");  // ↳ Preisermittlung und Prüfung bleiben beim Linienbau.
+        int id=v.F.Next;Ok(v.Build("fence",new(1,1)));  // ↳ Ein reguläres Rasterstück bleibt beweglich.
+        Check(!v.BuildSite(draft,id).Ok,"Keine freie Teilstrebe im Rasterumbau");  // ↳ Auch die umgekehrte Umwandlung abweisen.
+        Ok(v.BuildSite(target,id));  // ↳ Ein echter Rasterzaun darf weiterhin auf dasselbe Zielfeld ziehen.
+        Check(Reload(v).By(id) is {Fence:null} placed&&placed.At==target.At&&v.F.Money==30,"Rasterzaun ohne Aufpreis versetzt");  // ↳ Identität und ursprünglicher Preis bleiben erhalten.
+        Console.WriteLine("OK ZAUNFORM · freie Strebe, Gehweg und anteiliger Preis geschützt, Rücknahme, Laden und Rasterumzug");  // ↳ Meldet nur die tatsächlich durchlaufenen Fälle.
+    }  // ↳ Ende der Gegenprobe zum Einzelbau.
 
     static void FreeFence(){  // ↳ Die Zaunbreite darf keine zusätzlichen Meterfelder in Rechnung stellen.
         var v=Valley.Create(17);
