@@ -525,13 +525,33 @@ static class HallTests  // ↳ Definiert die Klasse HallTests
         }  // ↳ Ende der beiden Bildraten.
         Console.WriteLine("OK REGALZEIT · Regalweg, Bedienzeit, Laden an der Kasse und Rückweg bei 1/15 s und 1/60 s · genau eine Zahlung");  // ↳ Belegt die durchgehende Zeitrechnung am Fachmarkt.
     }  // ↳ Ende der Zeitprobe im Fachmarkt.
+    // Jeder neue Artikel im Fachmarkt verschiebt die Tageswünsche im Dorf. Die Probe sucht deshalb ab Tal 49 das erste Tal,
+    // in dem der erste Dorfkunde genau einen Artikel der Saison wünscht und als reichster Haushalt die Regenstation kauft.
+    // Sein Etat reicht für den Aufbruch, nach dem Bauteilkauf aber nicht mehr für den Artikel. Der Etat der Centproben
+    // bleibt unter der Obergrenze des Haushaltsbuchs, und auch mit ihm bleibt der Haushalt der reichste Bauteilkäufer.
+    static uint ReserveValley(){  // ↳ Liefert den Startwert des Prüftals.
+        for(uint seed=49;seed<600;seed++){  // ↳ Durchsucht die Täler in fester Reihenfolge.
+            var v=Valley.Create(seed);v.F.Money=200;  // ↳ Dieselbe Ausgangslage wie in der Probe.
+            if(!v.Build("pump",new(0,0)).Ok)continue;  // ↳ Ohne Regenstation entfällt der Bauteilkauf.
+            var (who,wanted)=v.VillageVisit(0);  // ↳ Echter Tageswunsch des ersten vorgesehenen Käufers.
+            if(who<0||wanted.Length!=1||!v.InSeason(wanted[0]))continue;  // ↳ Genau ein Artikel, der heute im Regal stehen darf.
+            var a=v.S.People[who];var parts=v.Buyback(v.Pump!.Id);decimal price=v.ShelfPrice(wanted[0],1);  // ↳ Beide Angebote nach den normalen Preisregeln.
+            if(!parts.Ok||parts.Buyer!=who||parts.Price!=66m||price<=0)continue;  // ↳ Derselbe Haushalt kauft Bauteile und geht in den Fachmarkt.
+            if(a.Wallet-price<Valley.VillageReserve||a.Wallet-parts.Price-price>=Valley.VillageReserve)continue;  // ↳ Aufbruch ja, Kauf nach den Bauteilen nein.
+            if(Valley.VillageReserve+parts.Price+price>HouseholdBook.Purse)continue;  // ↳ Der Etat der Centproben bleibt im gültigen Haushaltsbuch.
+            a.Wallet=Valley.VillageReserve+parts.Price+price-.01m;  // ↳ Knappster Etat der beiden Centproben.
+            if(v.Buyback(v.Pump.Id).Buyer==who)return seed;  // ↳ Auch mit diesem Etat bleibt der Haushalt der reichste Bauteilkäufer.
+        }  // ↳ Ende der Suche.
+        throw new InvalidOperationException("Kein Prüftal für die Lebensmittelreserve");  // ↳ Meldet eine Lücke, statt eine andere Lage zu prüfen.
+    }  // ↳ Ende von ReserveValley
     static void VillageFoodReserve(){  // ↳ Zwischen Regal und Kasse kann derselbe Haushalt noch Bauteile vom Hof kaufen.
+        uint seed=ReserveValley();  // ↳ Erstes passendes Tal ab 49.
         foreach(decimal? margin in new decimal?[]{0m,null,-.01m}){  // ↳ Prüft die exakte Grenze, den unveränderten Dorfetat und einen fehlenden Cent.
-            var v=Valley.Create(49);v.F.Money=200;  // ↳ Finanziert nur die reguläre Anschaffung auf dem Prüfhof.
+            var v=Valley.Create(seed);v.F.Money=200;  // ↳ Finanziert nur die reguläre Anschaffung auf dem Prüfhof.
             Accept(v.Build("pump",new(0,0)));int id=v.Pump!.Id;  // ↳ Die leere Regenstation kann der Hof über den Bauteilverkauf wieder abgeben.
             var (who,wanted)=v.VillageVisit(0);string key=wanted.Single();  // ↳ Verwendet den echten Tageswunsch des ersten vorgesehenen Käufers.
             var customer=v.S.People[who];var parts=v.Buyback(id);decimal price=v.ShelfPrice(key,1);  // ↳ Beide Angebote beruhen auf den normalen Preisregeln.
-            Check(parts.Ok&&parts.Buyer==who&&parts.Price==66m&&customer.Wallet==146m&&v.InSeason(key)&&price>0,"Bauteilkäufer und erster Fachmarktbesuch");  // ↳ Der normale Start lässt nach dem Verkauf genau achtzig Euro übrig.
+            Check(parts.Ok&&parts.Buyer==who&&parts.Price==66m&&customer.Wallet-price>=Valley.VillageReserve&&customer.Wallet-parts.Price-price<Valley.VillageReserve&&v.InSeason(key)&&price>0,"Bauteilkäufer und erster Fachmarktbesuch");  // ↳ Der normale Start reicht für den Aufbruch, nach dem Bauteilkauf aber nicht mehr für den Artikel.
             if(margin is decimal cents)customer.Wallet=Valley.VillageReserve+parts.Price+price+cents;  // ↳ Nur die beiden Centproben passen die Ausgangslage vor der ersten Buchung an.
             decimal initial=customer.Wallet;bool affordable=initial-parts.Price-price>=Valley.VillageReserve;  // ↳ Berechnet die erwartete Entscheidung unabhängig von der Kassenfunktion.
             Accept(v.SaveBasket([new(key,1)]));var shelf=v.PlanShelf(key,1);decimal capital=v.S.Retail!.Capital;  // ↳ Eine Liste ermöglicht Dorfkäufe, reserviert aber keine Packung.

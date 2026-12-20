@@ -2,7 +2,7 @@ using Bloom;  // ↳ Importiert Bloom
 
 namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
-// Testnachweise je Karte (BP-123, BP-115.05). Eine Karte zählt als „Getestet“, wenn eine Einzelprobe des Kernlaufs genau
+// Testnachweise je Karte (BP-115.07, BP-115.05). Eine Karte zählt als „Getestet“, wenn eine Einzelprobe des Kernlaufs genau
 // diesen Inhalt einzeln durchspielt: Kauf, Anbau oder Aufstellen, Ernte oder Verarbeitung, Verkauf oder Einlagern, Laden.
 // Die Regeln folgen den Daten. Neue Kulturen, Obstsorten, Rezepte und Kübelpflanzen erhalten den Nachweis, sobald die
 // zuständige Probe sie durchläuft. Jede Probe meldet ihre Karten zurück (TalTests/Proven.cs) und vergleicht beide Mengen.

@@ -1185,3 +1185,311 @@ dekor.FL-218 · Kübelpflanzen · Katalogisiert · Datenstruktur vollständig ·
 **Siehe auch** [Zitronengras](flora.md#fl-218)
 
 **Belege** [spiel](Quellen.md#spiel) · Kübel · Fächer · 45 cm · native/TalTests/HallTests.cs · Gartencenter Zitronengras
+
+<a id="dekor.fl-234"></a>
+## Anis im Kübel
+
+dekor.FL-234 · Kräuter · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
+
+45 cm hoch im 4-l-Kübel. Grundpreis 4,70 € im Gartencenter, angeboten im Frühling, Sommer und Herbst. Zur Gestaltung ohne Ernte. Der Kübel lässt sich umstellen und ins Lager zurückholen.
+
+**Siehe auch** [Anis](flora.md#fl-234)
+
+**Belege** [spiel](Quellen.md#spiel) · Kübel · Dolde · 45 cm · native/TalTests/HallTests.cs · Gartencenter Anis
+
+<a id="dekor.fl-235"></a>
+## Bergbohnenkraut im Kübel
+
+dekor.FL-235 · Kräuter · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
+
+30 cm hoch im 2-l-Kübel. Grundpreis 3,95 € im Gartencenter, angeboten im Frühling, Sommer und Herbst. Zur Gestaltung ohne Ernte. Der Kübel lässt sich umstellen und ins Lager zurückholen.
+
+**Siehe auch** [Bergbohnenkraut](flora.md#fl-235)
+
+**Belege** [spiel](Quellen.md#spiel) · Kübel · Busch · 30 cm · native/TalTests/HallTests.cs · Gartencenter Bergbohnenkraut
+
+<a id="dekor.fl-241"></a>
+## Einjähriges Bohnenkraut im Kübel
+
+dekor.FL-241 · Kräuter · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
+
+30 cm hoch im 2-l-Kübel. Grundpreis 3,95 € im Gartencenter, angeboten im Frühling, Sommer und Herbst. Zur Gestaltung ohne Ernte. Der Kübel lässt sich umstellen und ins Lager zurückholen.
+
+**Siehe auch** [Einjähriges Bohnenkraut](flora.md#fl-241)
+
+**Belege** [spiel](Quellen.md#spiel) · Kübel · Busch · 30 cm · native/TalTests/HallTests.cs · Gartencenter Einjähriges Bohnenkraut
+
+<a id="dekor.fl-244"></a>
+## Kerbel im Kübel
+
+dekor.FL-244 · Kräuter · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
+
+40 cm hoch im 2-l-Kübel. Grundpreis 4,45 € im Gartencenter, angeboten im Frühling, Sommer und Herbst. Zur Gestaltung ohne Ernte. Der Kübel lässt sich umstellen und ins Lager zurückholen.
+
+**Siehe auch** [Kerbel](flora.md#fl-244)
+
+**Belege** [spiel](Quellen.md#spiel) · Kübel · Dolde · 40 cm · native/TalTests/HallTests.cs · Gartencenter Kerbel
+
+<a id="dekor.fl-247"></a>
+## Majoran im Kübel
+
+dekor.FL-247 · Kräuter · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
+
+30 cm hoch im 2-l-Kübel. Grundpreis 3,95 € im Gartencenter, angeboten im Frühling, Sommer und Herbst. Zur Gestaltung ohne Ernte. Der Kübel lässt sich umstellen und ins Lager zurückholen.
+
+**Siehe auch** [Majoran](flora.md#fl-247)
+
+**Belege** [spiel](Quellen.md#spiel) · Kübel · Busch · 30 cm · native/TalTests/HallTests.cs · Gartencenter Majoran
+
+<a id="dekor.fl-249"></a>
+## Muskateller-Salbei im Kübel
+
+dekor.FL-249 · Kräuter · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
+
+60 cm hoch im 4-l-Kübel. Grundpreis 5,45 € im Gartencenter, angeboten im Frühling, Sommer und Herbst. Zur Gestaltung ohne Ernte. Der Kübel lässt sich umstellen und ins Lager zurückholen.
+
+**Siehe auch** [Muskateller-Salbei](flora.md#fl-249)
+
+**Belege** [spiel](Quellen.md#spiel) · Kübel · Busch · 60 cm · native/TalTests/HallTests.cs · Gartencenter Muskateller-Salbei
+
+<a id="dekor.fl-253"></a>
+## Perilla im Kübel
+
+dekor.FL-253 · Kräuter · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
+
+50 cm hoch im 4-l-Kübel. Grundpreis 4,95 € im Gartencenter, angeboten im Frühling, Sommer und Herbst. Zur Gestaltung ohne Ernte. Der Kübel lässt sich umstellen und ins Lager zurückholen.
+
+**Siehe auch** [Perilla](flora.md#fl-253)
+
+**Belege** [spiel](Quellen.md#spiel) · Kübel · Busch · 50 cm · native/TalTests/HallTests.cs · Gartencenter Perilla
+
+<a id="dekor.fl-256"></a>
+## Schnittknoblauch im Kübel
+
+dekor.FL-256 · Kräuter · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
+
+35 cm hoch im 2-l-Kübel. Grundpreis 4,20 € im Gartencenter, angeboten im Frühling, Sommer und Herbst. Zur Gestaltung ohne Ernte. Der Kübel lässt sich umstellen und ins Lager zurückholen.
+
+**Siehe auch** [Schnittknoblauch](flora.md#fl-256)
+
+**Belege** [spiel](Quellen.md#spiel) · Kübel · Busch · 35 cm · native/TalTests/HallTests.cs · Gartencenter Schnittknoblauch
+
+<a id="dekor.fl-258"></a>
+## Stevia im Kübel
+
+dekor.FL-258 · Kräuter · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
+
+45 cm hoch im 4-l-Kübel. Grundpreis 4,70 € im Gartencenter, angeboten im Frühling, Sommer und Herbst. Zur Gestaltung ohne Ernte. Der Kübel lässt sich umstellen und ins Lager zurückholen.
+
+**Siehe auch** [Stevia](flora.md#fl-258)
+
+**Belege** [spiel](Quellen.md#spiel) · Kübel · Busch · 45 cm · native/TalTests/HallTests.cs · Gartencenter Stevia
+
+<a id="dekor.fl-339"></a>
+## Löffelkraut im Kübel
+
+dekor.FL-339 · Kräuter · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
+
+25 cm hoch im 2-l-Kübel. Grundpreis 3,70 € im Gartencenter, angeboten im Frühling, Sommer und Herbst. Zur Gestaltung ohne Ernte. Der Kübel lässt sich umstellen und ins Lager zurückholen.
+
+**Siehe auch** [Löffelkraut](flora.md#fl-339)
+
+**Belege** [spiel](Quellen.md#spiel) · Kübel · Busch · 25 cm · native/TalTests/HallTests.cs · Gartencenter Löffelkraut
+
+<a id="dekor.fl-340"></a>
+## Pimpinelle im Kübel
+
+dekor.FL-340 · Kräuter · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
+
+40 cm hoch im 2-l-Kübel. Grundpreis 4,45 € im Gartencenter, angeboten im Frühling, Sommer und Herbst. Zur Gestaltung ohne Ernte. Der Kübel lässt sich umstellen und ins Lager zurückholen.
+
+**Siehe auch** [Pimpinelle](flora.md#fl-340)
+
+**Belege** [spiel](Quellen.md#spiel) · Kübel · Busch · 40 cm · native/TalTests/HallTests.cs · Gartencenter Pimpinelle
+
+<a id="dekor.fl-313"></a>
+## Großblütige Königskerze im Kübel
+
+dekor.FL-313 · Blütenstauden · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
+
+100 cm hoch im 6-l-Kübel. Grundpreis 8,45 € im Gartencenter, angeboten im Frühling, Sommer und Herbst. Zur Gestaltung ohne Ernte. Der Kübel lässt sich umstellen und ins Lager zurückholen.
+
+**Siehe auch** [Großblütige Königskerze](flora.md#fl-313)
+
+**Belege** [spiel](Quellen.md#spiel) · Kübel · Stern · 100 cm · native/TalTests/HallTests.cs · Gartencenter Großblütige Königskerze
+
+<a id="dekor.fl-315"></a>
+## Echte Schlüsselblume im Kübel
+
+dekor.FL-315 · Blütenstauden · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
+
+20 cm hoch im 2-l-Kübel. Grundpreis 4,45 € im Gartencenter, angeboten im Frühling, Sommer und Herbst. Zur Gestaltung ohne Ernte. Der Kübel lässt sich umstellen und ins Lager zurückholen.
+
+**Siehe auch** [Echte Schlüsselblume](flora.md#fl-315)
+
+**Belege** [spiel](Quellen.md#spiel) · Kübel · Stern · 20 cm · native/TalTests/HallTests.cs · Gartencenter Echte Schlüsselblume
+
+<a id="dekor.fl-317"></a>
+## Gewöhnlicher Natternkopf im Kübel
+
+dekor.FL-317 · Blütenstauden · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
+
+60 cm hoch im 4-l-Kübel. Grundpreis 6,45 € im Gartencenter, angeboten im Frühling, Sommer und Herbst. Zur Gestaltung ohne Ernte. Der Kübel lässt sich umstellen und ins Lager zurückholen.
+
+**Siehe auch** [Gewöhnlicher Natternkopf](flora.md#fl-317)
+
+**Belege** [spiel](Quellen.md#spiel) · Kübel · Stern · 60 cm · native/TalTests/HallTests.cs · Gartencenter Gewöhnlicher Natternkopf
+
+<a id="dekor.fl-320"></a>
+## Großes Löwenmäulchen im Kübel
+
+dekor.FL-320 · Blütenstauden · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
+
+50 cm hoch im 4-l-Kübel. Grundpreis 5,95 € im Gartencenter, angeboten im Frühling, Sommer und Herbst. Zur Gestaltung ohne Ernte. Der Kübel lässt sich umstellen und ins Lager zurückholen.
+
+**Siehe auch** [Großes Löwenmäulchen](flora.md#fl-320)
+
+**Belege** [spiel](Quellen.md#spiel) · Kübel · Stern · 50 cm · native/TalTests/HallTests.cs · Gartencenter Großes Löwenmäulchen
+
+<a id="dekor.fl-321"></a>
+## Purpur-Sonnenhut im Kübel
+
+dekor.FL-321 · Blütenstauden · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
+
+80 cm hoch im 4-l-Kübel. Grundpreis 7,45 € im Gartencenter, angeboten im Frühling, Sommer und Herbst. Zur Gestaltung ohne Ernte. Der Kübel lässt sich umstellen und ins Lager zurückholen.
+
+**Siehe auch** [Purpur-Sonnenhut](flora.md#fl-321)
+
+**Belege** [spiel](Quellen.md#spiel) · Kübel · Stern · 80 cm · native/TalTests/HallTests.cs · Gartencenter Purpur-Sonnenhut
+
+<a id="dekor.fl-322"></a>
+## Rauer Sonnenhut im Kübel
+
+dekor.FL-322 · Blütenstauden · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
+
+60 cm hoch im 4-l-Kübel. Grundpreis 6,45 € im Gartencenter, angeboten im Frühling, Sommer und Herbst. Zur Gestaltung ohne Ernte. Der Kübel lässt sich umstellen und ins Lager zurückholen.
+
+**Siehe auch** [Rauer Sonnenhut](flora.md#fl-322)
+
+**Belege** [spiel](Quellen.md#spiel) · Kübel · Stern · 60 cm · native/TalTests/HallTests.cs · Gartencenter Rauer Sonnenhut
+
+<a id="dekor.fl-323"></a>
+## Feuersalbei im Kübel
+
+dekor.FL-323 · Blütenstauden · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
+
+35 cm hoch im 2-l-Kübel. Grundpreis 5,20 € im Gartencenter, angeboten im Frühling, Sommer und Herbst. Zur Gestaltung ohne Ernte. Der Kübel lässt sich umstellen und ins Lager zurückholen.
+
+**Siehe auch** [Feuersalbei](flora.md#fl-323)
+
+**Belege** [spiel](Quellen.md#spiel) · Kübel · Stern · 35 cm · native/TalTests/HallTests.cs · Gartencenter Feuersalbei
+
+<a id="dekor.fl-324"></a>
+## Wald-Vergissmeinnicht im Kübel
+
+dekor.FL-324 · Blütenstauden · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
+
+25 cm hoch im 2-l-Kübel. Grundpreis 4,70 € im Gartencenter, angeboten im Frühling, Sommer und Herbst. Zur Gestaltung ohne Ernte. Der Kübel lässt sich umstellen und ins Lager zurückholen.
+
+**Siehe auch** [Wald-Vergissmeinnicht](flora.md#fl-324)
+
+**Belege** [spiel](Quellen.md#spiel) · Kübel · Stern · 25 cm · native/TalTests/HallTests.cs · Gartencenter Wald-Vergissmeinnicht
+
+<a id="dekor.fl-326"></a>
+## Garten-Stiefmütterchen im Kübel
+
+dekor.FL-326 · Blütenstauden · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
+
+20 cm hoch im 2-l-Kübel. Grundpreis 4,45 € im Gartencenter, angeboten im Frühling, Sommer und Herbst. Zur Gestaltung ohne Ernte. Der Kübel lässt sich umstellen und ins Lager zurückholen.
+
+**Siehe auch** [Garten-Stiefmütterchen](flora.md#fl-326)
+
+**Belege** [spiel](Quellen.md#spiel) · Kübel · Stern · 20 cm · native/TalTests/HallTests.cs · Gartencenter Garten-Stiefmütterchen
+
+<a id="dekor.fl-327"></a>
+## Winteraster im Kübel
+
+dekor.FL-327 · Blütenstauden · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
+
+50 cm hoch im 4-l-Kübel. Grundpreis 5,95 € im Gartencenter, angeboten im Frühling, Sommer und Herbst. Zur Gestaltung ohne Ernte. Der Kübel lässt sich umstellen und ins Lager zurückholen.
+
+**Siehe auch** [Winteraster](flora.md#fl-327)
+
+**Belege** [spiel](Quellen.md#spiel) · Kübel · Stern · 50 cm · native/TalTests/HallTests.cs · Gartencenter Winteraster
+
+<a id="dekor.fl-328"></a>
+## Sommer-Phlox im Kübel
+
+dekor.FL-328 · Blütenstauden · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
+
+40 cm hoch im 2-l-Kübel. Grundpreis 5,45 € im Gartencenter, angeboten im Frühling, Sommer und Herbst. Zur Gestaltung ohne Ernte. Der Kübel lässt sich umstellen und ins Lager zurückholen.
+
+**Siehe auch** [Sommer-Phlox](flora.md#fl-328)
+
+**Belege** [spiel](Quellen.md#spiel) · Kübel · Stern · 40 cm · native/TalTests/HallTests.cs · Gartencenter Sommer-Phlox
+
+<a id="dekor.fl-332"></a>
+## Schmuckkörbchen im Kübel
+
+dekor.FL-332 · Blütenstauden · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
+
+80 cm hoch im 4-l-Kübel. Grundpreis 7,45 € im Gartencenter, angeboten im Frühling, Sommer und Herbst. Zur Gestaltung ohne Ernte. Der Kübel lässt sich umstellen und ins Lager zurückholen.
+
+**Siehe auch** [Schmuckkörbchen](flora.md#fl-332)
+
+**Belege** [spiel](Quellen.md#spiel) · Kübel · Stern · 80 cm · native/TalTests/HallTests.cs · Gartencenter Schmuckkörbchen
+
+<a id="dekor.fl-333"></a>
+## Sommeraster im Kübel
+
+dekor.FL-333 · Blütenstauden · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
+
+50 cm hoch im 4-l-Kübel. Grundpreis 5,95 € im Gartencenter, angeboten im Frühling, Sommer und Herbst. Zur Gestaltung ohne Ernte. Der Kübel lässt sich umstellen und ins Lager zurückholen.
+
+**Siehe auch** [Sommeraster](flora.md#fl-333)
+
+**Belege** [spiel](Quellen.md#spiel) · Kübel · Stern · 50 cm · native/TalTests/HallTests.cs · Gartencenter Sommeraster
+
+<a id="dekor.fl-334"></a>
+## Garten-Fuchsschwanz im Kübel
+
+dekor.FL-334 · Blütenstauden · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
+
+80 cm hoch im 4-l-Kübel. Grundpreis 7,45 € im Gartencenter, angeboten im Frühling, Sommer und Herbst. Zur Gestaltung ohne Ernte. Der Kübel lässt sich umstellen und ins Lager zurückholen.
+
+**Siehe auch** [Garten-Fuchsschwanz](flora.md#fl-334)
+
+**Belege** [spiel](Quellen.md#spiel) · Kübel · Stern · 80 cm · native/TalTests/HallTests.cs · Gartencenter Garten-Fuchsschwanz
+
+<a id="dekor.fl-335"></a>
+## Zinnie im Kübel
+
+dekor.FL-335 · Blütenstauden · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
+
+50 cm hoch im 4-l-Kübel. Grundpreis 5,95 € im Gartencenter, angeboten im Frühling, Sommer und Herbst. Zur Gestaltung ohne Ernte. Der Kübel lässt sich umstellen und ins Lager zurückholen.
+
+**Siehe auch** [Zinnie](flora.md#fl-335)
+
+**Belege** [spiel](Quellen.md#spiel) · Kübel · Stern · 50 cm · native/TalTests/HallTests.cs · Gartencenter Zinnie
+
+<a id="dekor.fl-336"></a>
+## Bartnelke im Kübel
+
+dekor.FL-336 · Blütenstauden · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
+
+45 cm hoch im 4-l-Kübel. Grundpreis 5,70 € im Gartencenter, angeboten im Frühling, Sommer und Herbst. Zur Gestaltung ohne Ernte. Der Kübel lässt sich umstellen und ins Lager zurückholen.
+
+**Siehe auch** [Bartnelke](flora.md#fl-336)
+
+**Belege** [spiel](Quellen.md#spiel) · Kübel · Stern · 45 cm · native/TalTests/HallTests.cs · Gartencenter Bartnelke
+
+<a id="dekor.fl-337"></a>
+## Einjähriges Schleierkraut im Kübel
+
+dekor.FL-337 · Blütenstauden · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
+
+45 cm hoch im 4-l-Kübel. Grundpreis 5,70 € im Gartencenter, angeboten im Frühling, Sommer und Herbst. Zur Gestaltung ohne Ernte. Der Kübel lässt sich umstellen und ins Lager zurückholen.
+
+**Siehe auch** [Einjähriges Schleierkraut](flora.md#fl-337)
+
+**Belege** [spiel](Quellen.md#spiel) · Kübel · Stern · 45 cm · native/TalTests/HallTests.cs · Gartencenter Einjähriges Schleierkraut

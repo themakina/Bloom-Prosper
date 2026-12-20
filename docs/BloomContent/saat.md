@@ -330,7 +330,7 @@ saat.spinach · Saatportion · Katalogisiert · Datenstruktur vollständig · Si
 
 saat.kale · Saatportion · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
-13,50 € je Portion. Für Herbst und Winter. Die Blätter wachsen nach. Bei langem Anbau den Nährstoffvorrat prüfen.
+13,50 € je Portion. Für Herbst und Winter. Die Blätter wachsen nach. Bei langem Anbau den Nährstoffvorrat prüfen. Eine Ernte ergibt ein Glas Grünkohl.
 
 **Siehe auch** [Grünkohl](flora.md#fl-069) · [Grünkohl](ware.md#ware.kale)
 
@@ -385,7 +385,7 @@ saat.zucchini · Saatportion · Katalogisiert · Datenstruktur vollständig · S
 
 saat.basil · Saatportion · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
-7,45 € je Portion. Die Triebspitzen treiben nach dem Schnitt erneut aus. Entweder sofort verkaufen oder weitere Schnitte abwarten.
+7,45 € je Portion. Die Triebspitzen treiben nach dem Schnitt erneut aus. Entweder sofort verkaufen oder weitere Schnitte abwarten. Ein Schnitt ergibt ein Glas Basilikumpesto.
 
 **Siehe auch** [Basilikum](flora.md#fl-013) · [Basilikum](ware.md#ware.basil)
 
@@ -429,7 +429,7 @@ saat.onion · Saatportion · Katalogisiert · Datenstruktur vollständig · Simu
 
 saat.garlic · Saatportion · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
-12,40 € je Portion. Im Herbst stecken, im Winter ruhen lassen. Wenig Wasser, lange Lagerzeit. Dieselbe Familie wie Zwiebel und Schnittlauch.
+12,40 € je Portion. Im Herbst stecken, im Winter ruhen lassen. Wenig Wasser, lange Lagerzeit. Dieselbe Familie wie Zwiebel und Schnittlauch. Zwei Knollen gleicher Güte ergeben ein Glas eingelegten Knoblauch.
 
 **Siehe auch** [Knoblauch](flora.md#fl-102) · [Knoblauch](ware.md#ware.garlic)
 
@@ -473,7 +473,7 @@ saat.fennel · Saatportion · Katalogisiert · Datenstruktur vollständig · Sim
 
 saat.broccoli · Saatportion · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
-12,85 € je Portion. Geerntet wird die grüne Blütenknospe. Danach treiben kleinere Seitenröschen nach. Viel Stickstoff, kühle Zeit bevorzugt.
+12,85 € je Portion. Geerntet wird die grüne Blütenknospe. Danach treiben kleinere Seitenröschen nach. Viel Stickstoff, kühle Zeit bevorzugt. Ein Kopf ergibt ein Glas Brokkolisuppe.
 
 **Siehe auch** [Brokkoli](flora.md#fl-022) · [Brokkoli](ware.md#ware.broccoli)
 
@@ -517,7 +517,7 @@ saat.potato · Saatportion · Katalogisiert · Datenstruktur vollständig · Sim
 
 saat.celery · Saatportion · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
-8,90 € je Portion. Lange Kultur mit hohem Kalibedarf. Die Knolle lagert gut. Dieselbe Familie wie Möhre, Petersilie und Fenchel.
+8,90 € je Portion. Lange Kultur mit hohem Kalibedarf. Die Knolle lagert gut. Dieselbe Familie wie Möhre, Petersilie und Fenchel. Zwei Knollen gleicher Güte ergeben ein Glas Selleriesalat.
 
 **Siehe auch** [Sellerie](flora.md#fl-180) · [Sellerie](ware.md#ware.celery)
 

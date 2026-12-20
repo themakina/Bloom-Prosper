@@ -274,7 +274,7 @@ Der [Katalogbestand](docs/BloomContent/README.md) trennt erfasste Karten von ihr
 
 ### Welche Ressourcen brauchen eine eigene Spielfunktion?
 
-1. BP-115.05 · Lücken und Integrationsquote je Karte im Register und im Spiel zeigen. Vorhandene Mechaniken wie Blütenfrost mit der passenden Karte verbinden. BP-123.01 · Testnachweise auch für die 63 spielbaren Karten ohne Einzelprobe führen, zuerst Fischteich, Hühnerstall, Tomatensoße und Erdbeerkonfitüre, dann Gebäude, Netz und Abnehmer. BP-123 · Gläser aus Beetkulturen ohne Hofküchenrezept und weitere Kübelpflanzen mit belegten Namen aus Namen.psv.
+1. BP-115.05 · Lücken und Integrationsquote je Karte im Register und im Spiel zeigen. Vorhandene Mechaniken wie Blütenfrost mit der passenden Karte verbinden. BP-115.07 · Testnachweise auch für die 63 spielbaren Karten ohne Einzelprobe führen, zuerst Fischteich, Hühnerstall, Tomatensoße und Erdbeerkonfitüre, dann Gebäude, Netz und Abnehmer. BP-123 · Weitere Gläser nur aus Beetkulturen mit gängigem Hofprodukt, weitere Kübelpflanzen nur mit belegten Namen aus Namen.psv. Proben mit festem Tal, die vom Tageswunsch der Dorfhaushalte abhängen, ihr Prüftal wie die Lebensmittelreserve selbst suchen lassen.
 2. BP-034.04 · Pflaumenmus und Quittengelee mit den verfügbaren Chargen abgleichen. Weitere Rezepte für Pflaume, Aprikose, Pfirsich und Granatapfel sowie Dörren als eigenen Arbeitsschritt ergänzen.
 3. Paprika und Chili als Kulturformen von *Capsicum annuum* mit Chiliflocken und Gewürzmischung (BP-035.03).
 4. Die Floristik mit Lavendel und Sonnenblumen um Rosen und Lilien mit eigenen Blütenformen erweitern (BP-035.04). Haltbarkeit pro Stiel, Kühlung und Verkauf verbinden.

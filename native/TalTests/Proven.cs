@@ -1,6 +1,6 @@
 using Tal;  // ↳ Importiert Tal
 
-// Rückmeldung der Einzelproben an die Testnachweise im Katalog (BP-123, TalCore/ContentProof.cs). Jede Probe meldet die
+// Rückmeldung der Einzelproben an die Testnachweise im Katalog (BP-115.07, TalCore/ContentProof.cs). Jede Probe meldet die
 // Karten, die sie tatsächlich durchgespielt hat. Settle vergleicht beide Richtungen: Jede Karte mit dem Nachweis dieser
 // Probe muss durchlaufen sein, und jede durchlaufene Karte muss als „Getestet“ geführt werden.
 static class Proven  // ↳ Definiert die Klasse Proven

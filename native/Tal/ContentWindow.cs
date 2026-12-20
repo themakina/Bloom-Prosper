@@ -229,7 +229,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             int section=card.Id switch{"mittel.kompost"=>5,"dienst.runde"=>0,_=>1};  // ↳ Initialisiert section mit den passenden Fall für card.Id
             string label=section switch{5=>"Zum Komposter",0=>"Dorfrunde planen",_=>"Zur Kühltechnik"};  // ↳ Initialisiert label mit den passenden Fall für section
             Button(663,520,397,54,label,()=>OpenFreight(section),true);  // ↳ Ruft Button auf
-        }else if(card.Category=="dekor"&&Valley.Pots.TryGetValue(card.Key,out var pot)){  // ↳ Kübelpflanzen aus dem Gartencenter (BP-018, BP-123).
+        }else if(card.Category=="dekor"&&Valley.Pots.TryGetValue(card.Key,out var pot)){  // ↳ Kübelpflanzen aus dem Gartencenter (BP-018, BP-036.03).
             int stored=V.InStore(card.Key),shown=S.Sites.Count(b=>b.Kind=="pot"&&b.Display==card.Key);  // ↳ Freie Kübel im Hauslager und aufgestellte Kübel dieser Art.
             T($"{pot.Height} cm   ·   {pot.Litres}-l-Kübel   ·   Grundpreis {Euro.Show(pot.Price)}",663,439,722,20,Green,false,true);  // ↳ Dieselben Werte wie der Artikel im Fachmarkt.
             T($"{stored} im Lager   ·   {shown} im Garten aufgestellt",663,472,722,18,Ink);  // ↳ Zeigt den eigenen Bestand vor dem Aufstellen.

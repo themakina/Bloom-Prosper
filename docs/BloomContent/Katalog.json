@@ -3382,6 +3382,706 @@
           "evidence": "native/TalTests/HallTests.cs · Gartencenter Zitronengras",
           "playable": true,
           "key": "FL-218"
+        },
+        {
+          "id": "dekor.FL-234",
+          "name": "Anis im Kübel",
+          "section": "Kräuter",
+          "links": [
+            "FL-234"
+          ],
+          "source": "spiel",
+          "description": "45 cm hoch im 4-l-Kübel. Grundpreis 4,70 € im Gartencenter, angeboten im Frühling, Sommer und Herbst. Zur Gestaltung ohne Ernte. Der Kübel lässt sich umstellen und ins Lager zurückholen.",
+          "category": "dekor",
+          "visual": "Kübel · Dolde · 45 cm",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/HallTests.cs · Gartencenter Anis",
+          "playable": true,
+          "key": "FL-234"
+        },
+        {
+          "id": "dekor.FL-235",
+          "name": "Bergbohnenkraut im Kübel",
+          "section": "Kräuter",
+          "links": [
+            "FL-235"
+          ],
+          "source": "spiel",
+          "description": "30 cm hoch im 2-l-Kübel. Grundpreis 3,95 € im Gartencenter, angeboten im Frühling, Sommer und Herbst. Zur Gestaltung ohne Ernte. Der Kübel lässt sich umstellen und ins Lager zurückholen.",
+          "category": "dekor",
+          "visual": "Kübel · Busch · 30 cm",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/HallTests.cs · Gartencenter Bergbohnenkraut",
+          "playable": true,
+          "key": "FL-235"
+        },
+        {
+          "id": "dekor.FL-241",
+          "name": "Einjähriges Bohnenkraut im Kübel",
+          "section": "Kräuter",
+          "links": [
+            "FL-241"
+          ],
+          "source": "spiel",
+          "description": "30 cm hoch im 2-l-Kübel. Grundpreis 3,95 € im Gartencenter, angeboten im Frühling, Sommer und Herbst. Zur Gestaltung ohne Ernte. Der Kübel lässt sich umstellen und ins Lager zurückholen.",
+          "category": "dekor",
+          "visual": "Kübel · Busch · 30 cm",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/HallTests.cs · Gartencenter Einjähriges Bohnenkraut",
+          "playable": true,
+          "key": "FL-241"
+        },
+        {
+          "id": "dekor.FL-244",
+          "name": "Kerbel im Kübel",
+          "section": "Kräuter",
+          "links": [
+            "FL-244"
+          ],
+          "source": "spiel",
+          "description": "40 cm hoch im 2-l-Kübel. Grundpreis 4,45 € im Gartencenter, angeboten im Frühling, Sommer und Herbst. Zur Gestaltung ohne Ernte. Der Kübel lässt sich umstellen und ins Lager zurückholen.",
+          "category": "dekor",
+          "visual": "Kübel · Dolde · 40 cm",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/HallTests.cs · Gartencenter Kerbel",
+          "playable": true,
+          "key": "FL-244"
+        },
+        {
+          "id": "dekor.FL-247",
+          "name": "Majoran im Kübel",
+          "section": "Kräuter",
+          "links": [
+            "FL-247"
+          ],
+          "source": "spiel",
+          "description": "30 cm hoch im 2-l-Kübel. Grundpreis 3,95 € im Gartencenter, angeboten im Frühling, Sommer und Herbst. Zur Gestaltung ohne Ernte. Der Kübel lässt sich umstellen und ins Lager zurückholen.",
+          "category": "dekor",
+          "visual": "Kübel · Busch · 30 cm",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/HallTests.cs · Gartencenter Majoran",
+          "playable": true,
+          "key": "FL-247"
+        },
+        {
+          "id": "dekor.FL-249",
+          "name": "Muskateller-Salbei im Kübel",
+          "section": "Kräuter",
+          "links": [
+            "FL-249"
+          ],
+          "source": "spiel",
+          "description": "60 cm hoch im 4-l-Kübel. Grundpreis 5,45 € im Gartencenter, angeboten im Frühling, Sommer und Herbst. Zur Gestaltung ohne Ernte. Der Kübel lässt sich umstellen und ins Lager zurückholen.",
+          "category": "dekor",
+          "visual": "Kübel · Busch · 60 cm",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/HallTests.cs · Gartencenter Muskateller-Salbei",
+          "playable": true,
+          "key": "FL-249"
+        },
+        {
+          "id": "dekor.FL-253",
+          "name": "Perilla im Kübel",
+          "section": "Kräuter",
+          "links": [
+            "FL-253"
+          ],
+          "source": "spiel",
+          "description": "50 cm hoch im 4-l-Kübel. Grundpreis 4,95 € im Gartencenter, angeboten im Frühling, Sommer und Herbst. Zur Gestaltung ohne Ernte. Der Kübel lässt sich umstellen und ins Lager zurückholen.",
+          "category": "dekor",
+          "visual": "Kübel · Busch · 50 cm",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/HallTests.cs · Gartencenter Perilla",
+          "playable": true,
+          "key": "FL-253"
+        },
+        {
+          "id": "dekor.FL-256",
+          "name": "Schnittknoblauch im Kübel",
+          "section": "Kräuter",
+          "links": [
+            "FL-256"
+          ],
+          "source": "spiel",
+          "description": "35 cm hoch im 2-l-Kübel. Grundpreis 4,20 € im Gartencenter, angeboten im Frühling, Sommer und Herbst. Zur Gestaltung ohne Ernte. Der Kübel lässt sich umstellen und ins Lager zurückholen.",
+          "category": "dekor",
+          "visual": "Kübel · Busch · 35 cm",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/HallTests.cs · Gartencenter Schnittknoblauch",
+          "playable": true,
+          "key": "FL-256"
+        },
+        {
+          "id": "dekor.FL-258",
+          "name": "Stevia im Kübel",
+          "section": "Kräuter",
+          "links": [
+            "FL-258"
+          ],
+          "source": "spiel",
+          "description": "45 cm hoch im 4-l-Kübel. Grundpreis 4,70 € im Gartencenter, angeboten im Frühling, Sommer und Herbst. Zur Gestaltung ohne Ernte. Der Kübel lässt sich umstellen und ins Lager zurückholen.",
+          "category": "dekor",
+          "visual": "Kübel · Busch · 45 cm",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/HallTests.cs · Gartencenter Stevia",
+          "playable": true,
+          "key": "FL-258"
+        },
+        {
+          "id": "dekor.FL-339",
+          "name": "Löffelkraut im Kübel",
+          "section": "Kräuter",
+          "links": [
+            "FL-339"
+          ],
+          "source": "spiel",
+          "description": "25 cm hoch im 2-l-Kübel. Grundpreis 3,70 € im Gartencenter, angeboten im Frühling, Sommer und Herbst. Zur Gestaltung ohne Ernte. Der Kübel lässt sich umstellen und ins Lager zurückholen.",
+          "category": "dekor",
+          "visual": "Kübel · Busch · 25 cm",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/HallTests.cs · Gartencenter Löffelkraut",
+          "playable": true,
+          "key": "FL-339"
+        },
+        {
+          "id": "dekor.FL-340",
+          "name": "Pimpinelle im Kübel",
+          "section": "Kräuter",
+          "links": [
+            "FL-340"
+          ],
+          "source": "spiel",
+          "description": "40 cm hoch im 2-l-Kübel. Grundpreis 4,45 € im Gartencenter, angeboten im Frühling, Sommer und Herbst. Zur Gestaltung ohne Ernte. Der Kübel lässt sich umstellen und ins Lager zurückholen.",
+          "category": "dekor",
+          "visual": "Kübel · Busch · 40 cm",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/HallTests.cs · Gartencenter Pimpinelle",
+          "playable": true,
+          "key": "FL-340"
+        },
+        {
+          "id": "dekor.FL-313",
+          "name": "Großblütige Königskerze im Kübel",
+          "section": "Blütenstauden",
+          "links": [
+            "FL-313"
+          ],
+          "source": "spiel",
+          "description": "100 cm hoch im 6-l-Kübel. Grundpreis 8,45 € im Gartencenter, angeboten im Frühling, Sommer und Herbst. Zur Gestaltung ohne Ernte. Der Kübel lässt sich umstellen und ins Lager zurückholen.",
+          "category": "dekor",
+          "visual": "Kübel · Stern · 100 cm",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/HallTests.cs · Gartencenter Großblütige Königskerze",
+          "playable": true,
+          "key": "FL-313"
+        },
+        {
+          "id": "dekor.FL-315",
+          "name": "Echte Schlüsselblume im Kübel",
+          "section": "Blütenstauden",
+          "links": [
+            "FL-315"
+          ],
+          "source": "spiel",
+          "description": "20 cm hoch im 2-l-Kübel. Grundpreis 4,45 € im Gartencenter, angeboten im Frühling, Sommer und Herbst. Zur Gestaltung ohne Ernte. Der Kübel lässt sich umstellen und ins Lager zurückholen.",
+          "category": "dekor",
+          "visual": "Kübel · Stern · 20 cm",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/HallTests.cs · Gartencenter Echte Schlüsselblume",
+          "playable": true,
+          "key": "FL-315"
+        },
+        {
+          "id": "dekor.FL-317",
+          "name": "Gewöhnlicher Natternkopf im Kübel",
+          "section": "Blütenstauden",
+          "links": [
+            "FL-317"
+          ],
+          "source": "spiel",
+          "description": "60 cm hoch im 4-l-Kübel. Grundpreis 6,45 € im Gartencenter, angeboten im Frühling, Sommer und Herbst. Zur Gestaltung ohne Ernte. Der Kübel lässt sich umstellen und ins Lager zurückholen.",
+          "category": "dekor",
+          "visual": "Kübel · Stern · 60 cm",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/HallTests.cs · Gartencenter Gewöhnlicher Natternkopf",
+          "playable": true,
+          "key": "FL-317"
+        },
+        {
+          "id": "dekor.FL-320",
+          "name": "Großes Löwenmäulchen im Kübel",
+          "section": "Blütenstauden",
+          "links": [
+            "FL-320"
+          ],
+          "source": "spiel",
+          "description": "50 cm hoch im 4-l-Kübel. Grundpreis 5,95 € im Gartencenter, angeboten im Frühling, Sommer und Herbst. Zur Gestaltung ohne Ernte. Der Kübel lässt sich umstellen und ins Lager zurückholen.",
+          "category": "dekor",
+          "visual": "Kübel · Stern · 50 cm",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/HallTests.cs · Gartencenter Großes Löwenmäulchen",
+          "playable": true,
+          "key": "FL-320"
+        },
+        {
+          "id": "dekor.FL-321",
+          "name": "Purpur-Sonnenhut im Kübel",
+          "section": "Blütenstauden",
+          "links": [
+            "FL-321"
+          ],
+          "source": "spiel",
+          "description": "80 cm hoch im 4-l-Kübel. Grundpreis 7,45 € im Gartencenter, angeboten im Frühling, Sommer und Herbst. Zur Gestaltung ohne Ernte. Der Kübel lässt sich umstellen und ins Lager zurückholen.",
+          "category": "dekor",
+          "visual": "Kübel · Stern · 80 cm",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/HallTests.cs · Gartencenter Purpur-Sonnenhut",
+          "playable": true,
+          "key": "FL-321"
+        },
+        {
+          "id": "dekor.FL-322",
+          "name": "Rauer Sonnenhut im Kübel",
+          "section": "Blütenstauden",
+          "links": [
+            "FL-322"
+          ],
+          "source": "spiel",
+          "description": "60 cm hoch im 4-l-Kübel. Grundpreis 6,45 € im Gartencenter, angeboten im Frühling, Sommer und Herbst. Zur Gestaltung ohne Ernte. Der Kübel lässt sich umstellen und ins Lager zurückholen.",
+          "category": "dekor",
+          "visual": "Kübel · Stern · 60 cm",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/HallTests.cs · Gartencenter Rauer Sonnenhut",
+          "playable": true,
+          "key": "FL-322"
+        },
+        {
+          "id": "dekor.FL-323",
+          "name": "Feuersalbei im Kübel",
+          "section": "Blütenstauden",
+          "links": [
+            "FL-323"
+          ],
+          "source": "spiel",
+          "description": "35 cm hoch im 2-l-Kübel. Grundpreis 5,20 € im Gartencenter, angeboten im Frühling, Sommer und Herbst. Zur Gestaltung ohne Ernte. Der Kübel lässt sich umstellen und ins Lager zurückholen.",
+          "category": "dekor",
+          "visual": "Kübel · Stern · 35 cm",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/HallTests.cs · Gartencenter Feuersalbei",
+          "playable": true,
+          "key": "FL-323"
+        },
+        {
+          "id": "dekor.FL-324",
+          "name": "Wald-Vergissmeinnicht im Kübel",
+          "section": "Blütenstauden",
+          "links": [
+            "FL-324"
+          ],
+          "source": "spiel",
+          "description": "25 cm hoch im 2-l-Kübel. Grundpreis 4,70 € im Gartencenter, angeboten im Frühling, Sommer und Herbst. Zur Gestaltung ohne Ernte. Der Kübel lässt sich umstellen und ins Lager zurückholen.",
+          "category": "dekor",
+          "visual": "Kübel · Stern · 25 cm",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/HallTests.cs · Gartencenter Wald-Vergissmeinnicht",
+          "playable": true,
+          "key": "FL-324"
+        },
+        {
+          "id": "dekor.FL-326",
+          "name": "Garten-Stiefmütterchen im Kübel",
+          "section": "Blütenstauden",
+          "links": [
+            "FL-326"
+          ],
+          "source": "spiel",
+          "description": "20 cm hoch im 2-l-Kübel. Grundpreis 4,45 € im Gartencenter, angeboten im Frühling, Sommer und Herbst. Zur Gestaltung ohne Ernte. Der Kübel lässt sich umstellen und ins Lager zurückholen.",
+          "category": "dekor",
+          "visual": "Kübel · Stern · 20 cm",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/HallTests.cs · Gartencenter Garten-Stiefmütterchen",
+          "playable": true,
+          "key": "FL-326"
+        },
+        {
+          "id": "dekor.FL-327",
+          "name": "Winteraster im Kübel",
+          "section": "Blütenstauden",
+          "links": [
+            "FL-327"
+          ],
+          "source": "spiel",
+          "description": "50 cm hoch im 4-l-Kübel. Grundpreis 5,95 € im Gartencenter, angeboten im Frühling, Sommer und Herbst. Zur Gestaltung ohne Ernte. Der Kübel lässt sich umstellen und ins Lager zurückholen.",
+          "category": "dekor",
+          "visual": "Kübel · Stern · 50 cm",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/HallTests.cs · Gartencenter Winteraster",
+          "playable": true,
+          "key": "FL-327"
+        },
+        {
+          "id": "dekor.FL-328",
+          "name": "Sommer-Phlox im Kübel",
+          "section": "Blütenstauden",
+          "links": [
+            "FL-328"
+          ],
+          "source": "spiel",
+          "description": "40 cm hoch im 2-l-Kübel. Grundpreis 5,45 € im Gartencenter, angeboten im Frühling, Sommer und Herbst. Zur Gestaltung ohne Ernte. Der Kübel lässt sich umstellen und ins Lager zurückholen.",
+          "category": "dekor",
+          "visual": "Kübel · Stern · 40 cm",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/HallTests.cs · Gartencenter Sommer-Phlox",
+          "playable": true,
+          "key": "FL-328"
+        },
+        {
+          "id": "dekor.FL-332",
+          "name": "Schmuckkörbchen im Kübel",
+          "section": "Blütenstauden",
+          "links": [
+            "FL-332"
+          ],
+          "source": "spiel",
+          "description": "80 cm hoch im 4-l-Kübel. Grundpreis 7,45 € im Gartencenter, angeboten im Frühling, Sommer und Herbst. Zur Gestaltung ohne Ernte. Der Kübel lässt sich umstellen und ins Lager zurückholen.",
+          "category": "dekor",
+          "visual": "Kübel · Stern · 80 cm",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/HallTests.cs · Gartencenter Schmuckkörbchen",
+          "playable": true,
+          "key": "FL-332"
+        },
+        {
+          "id": "dekor.FL-333",
+          "name": "Sommeraster im Kübel",
+          "section": "Blütenstauden",
+          "links": [
+            "FL-333"
+          ],
+          "source": "spiel",
+          "description": "50 cm hoch im 4-l-Kübel. Grundpreis 5,95 € im Gartencenter, angeboten im Frühling, Sommer und Herbst. Zur Gestaltung ohne Ernte. Der Kübel lässt sich umstellen und ins Lager zurückholen.",
+          "category": "dekor",
+          "visual": "Kübel · Stern · 50 cm",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/HallTests.cs · Gartencenter Sommeraster",
+          "playable": true,
+          "key": "FL-333"
+        },
+        {
+          "id": "dekor.FL-334",
+          "name": "Garten-Fuchsschwanz im Kübel",
+          "section": "Blütenstauden",
+          "links": [
+            "FL-334"
+          ],
+          "source": "spiel",
+          "description": "80 cm hoch im 4-l-Kübel. Grundpreis 7,45 € im Gartencenter, angeboten im Frühling, Sommer und Herbst. Zur Gestaltung ohne Ernte. Der Kübel lässt sich umstellen und ins Lager zurückholen.",
+          "category": "dekor",
+          "visual": "Kübel · Stern · 80 cm",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/HallTests.cs · Gartencenter Garten-Fuchsschwanz",
+          "playable": true,
+          "key": "FL-334"
+        },
+        {
+          "id": "dekor.FL-335",
+          "name": "Zinnie im Kübel",
+          "section": "Blütenstauden",
+          "links": [
+            "FL-335"
+          ],
+          "source": "spiel",
+          "description": "50 cm hoch im 4-l-Kübel. Grundpreis 5,95 € im Gartencenter, angeboten im Frühling, Sommer und Herbst. Zur Gestaltung ohne Ernte. Der Kübel lässt sich umstellen und ins Lager zurückholen.",
+          "category": "dekor",
+          "visual": "Kübel · Stern · 50 cm",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/HallTests.cs · Gartencenter Zinnie",
+          "playable": true,
+          "key": "FL-335"
+        },
+        {
+          "id": "dekor.FL-336",
+          "name": "Bartnelke im Kübel",
+          "section": "Blütenstauden",
+          "links": [
+            "FL-336"
+          ],
+          "source": "spiel",
+          "description": "45 cm hoch im 4-l-Kübel. Grundpreis 5,70 € im Gartencenter, angeboten im Frühling, Sommer und Herbst. Zur Gestaltung ohne Ernte. Der Kübel lässt sich umstellen und ins Lager zurückholen.",
+          "category": "dekor",
+          "visual": "Kübel · Stern · 45 cm",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/HallTests.cs · Gartencenter Bartnelke",
+          "playable": true,
+          "key": "FL-336"
+        },
+        {
+          "id": "dekor.FL-337",
+          "name": "Einjähriges Schleierkraut im Kübel",
+          "section": "Blütenstauden",
+          "links": [
+            "FL-337"
+          ],
+          "source": "spiel",
+          "description": "45 cm hoch im 4-l-Kübel. Grundpreis 5,70 € im Gartencenter, angeboten im Frühling, Sommer und Herbst. Zur Gestaltung ohne Ernte. Der Kübel lässt sich umstellen und ins Lager zurückholen.",
+          "category": "dekor",
+          "visual": "Kübel · Stern · 45 cm",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/HallTests.cs · Gartencenter Einjähriges Schleierkraut",
+          "playable": true,
+          "key": "FL-337"
         }
       ]
     },
@@ -3912,6 +4612,7 @@
             "ware.jam",
             "ware.egg",
             "ware.basil",
+            "ware.pesto",
             "ware.chive",
             "ware.lambslettuce",
             "ware.parsley",
@@ -3983,14 +4684,17 @@
             "ware.beetjar",
             "ware.spinach",
             "ware.kale",
+            "ware.kalejar",
             "ware.pea",
             "ware.beanjar",
             "ware.zucchini",
             "ware.cucumber",
             "ware.onionjar",
             "ware.garlic",
+            "ware.garlicjar",
             "ware.fennel",
-            "ware.celery"
+            "ware.celery",
+            "ware.celerysalad"
           ],
           "source": "spiel",
           "description": "Die Küche im Gasthaus plant ein Abendessen.",
@@ -4019,7 +4723,8 @@
             "ware.aspic",
             "ware.peasoup",
             "ware.zucjar",
-            "ware.cucjar"
+            "ware.cucjar",
+            "ware.brocsoup"
           ],
           "source": "spiel",
           "description": "Am Markt fehlen noch Blumen für einen Strauß.",
@@ -4340,7 +5045,7 @@
             "ware.basil"
           ],
           "source": "flora:bas2",
-          "description": "Ocimum basilicum · Lamiaceae · Königskraut · Die Triebspitzen treiben nach dem Schnitt erneut aus. Entweder sofort verkaufen oder weitere Schnitte abwarten.",
+          "description": "Ocimum basilicum · Lamiaceae · Königskraut · Die Triebspitzen treiben nach dem Schnitt erneut aus. Entweder sofort verkaufen oder weitere Schnitte abwarten. Ein Schnitt ergibt ein Glas Basilikumpesto.",
           "category": "flora",
           "visual": "PlantBook · basil",
           "dependencies": [],
@@ -4519,7 +5224,7 @@
             "ware.broccoli"
           ],
           "source": "flora:kol2,flora:vegDE",
-          "description": "Brassica oleracea · Brassicaceae · Spargelkohl · Eine weitere Kulturform derselben Art wie Grünkohl und Kohlrabi. · Geerntet wird die grüne Blütenknospe. Danach treiben kleinere Seitenröschen nach. Viel Stickstoff, kühle Zeit bevorzugt.",
+          "description": "Brassica oleracea · Brassicaceae · Spargelkohl · Eine weitere Kulturform derselben Art wie Grünkohl und Kohlrabi. · Geerntet wird die grüne Blütenknospe. Danach treiben kleinere Seitenröschen nach. Viel Stickstoff, kühle Zeit bevorzugt. Ein Kopf ergibt ein Glas Brokkolisuppe.",
           "category": "flora",
           "visual": "PlantBook · broccoli",
           "dependencies": [],
@@ -5522,7 +6227,7 @@
             "ware.kale"
           ],
           "source": "flora:kale,flora:vegDE",
-          "description": "Brassica oleracea · Brassicaceae · Braunkohl,Krauskohl · Für Herbst und Winter. Die Blätter wachsen nach. Bei langem Anbau den Nährstoffvorrat prüfen.",
+          "description": "Brassica oleracea · Brassicaceae · Braunkohl,Krauskohl · Für Herbst und Winter. Die Blätter wachsen nach. Bei langem Anbau den Nährstoffvorrat prüfen. Eine Ernte ergibt ein Glas Grünkohl.",
           "category": "flora",
           "visual": "PlantBook · kale",
           "dependencies": [],
@@ -6219,7 +6924,7 @@
             "ware.garlic"
           ],
           "source": "flora:vegDE",
-          "description": "Allium sativum · Amaryllidaceae · Im Herbst stecken, im Winter ruhen lassen. Wenig Wasser, lange Lagerzeit. Dieselbe Familie wie Zwiebel und Schnittlauch.",
+          "description": "Allium sativum · Amaryllidaceae · Im Herbst stecken, im Winter ruhen lassen. Wenig Wasser, lange Lagerzeit. Dieselbe Familie wie Zwiebel und Schnittlauch. Zwei Knollen gleicher Güte ergeben ein Glas eingelegten Knoblauch.",
           "category": "flora",
           "visual": "PlantBook · garlic",
           "dependencies": [],
@@ -7856,7 +8561,7 @@
             "ware.celery"
           ],
           "source": "flora:vegDE",
-          "description": "Apium graveolens · Apiaceae · Lange Kultur mit hohem Kalibedarf. Die Knolle lagert gut. Dieselbe Familie wie Möhre, Petersilie und Fenchel.",
+          "description": "Apium graveolens · Apiaceae · Lange Kultur mit hohem Kalibedarf. Die Knolle lagert gut. Dieselbe Familie wie Möhre, Petersilie und Fenchel. Zwei Knollen gleicher Güte ergeben ein Glas Selleriesalat.",
           "category": "flora",
           "visual": "PlantBook · celery",
           "dependencies": [],
@@ -8800,16 +9505,21 @@
           "section": "Art",
           "links": [],
           "source": "flora:gbif8080300,flora:obi2191116304385",
-          "description": "Pimpinella anisum · Apiaceae",
+          "description": "Pimpinella anisum · Apiaceae · Kübelpflanze im Gartencenter",
           "category": "flora",
-          "visual": "",
+          "visual": "Kübel · Dolde · 45 cm",
           "dependencies": [],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/HallTests.cs · Gartencenter Anis",
+          "playable": true,
           "key": "FL-234"
         },
         {
@@ -8818,16 +9528,21 @@
           "section": "Art",
           "links": [],
           "source": "flora:gbif2926884,flora:obi2191116307911",
-          "description": "Satureja montana · Lamiaceae · Winterbohnenkraut",
+          "description": "Satureja montana · Lamiaceae · Winterbohnenkraut · Kübelpflanze im Gartencenter",
           "category": "flora",
-          "visual": "",
+          "visual": "Kübel · Busch · 30 cm",
           "dependencies": [],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/HallTests.cs · Gartencenter Bergbohnenkraut",
+          "playable": true,
           "key": "FL-235"
         },
         {
@@ -8926,16 +9641,21 @@
           "section": "Art",
           "links": [],
           "source": "flora:gbif2926885,flora:obi2191098418025",
-          "description": "Satureja hortensis · Lamiaceae · Sommerbohnenkraut",
+          "description": "Satureja hortensis · Lamiaceae · Sommerbohnenkraut · Kübelpflanze im Gartencenter",
           "category": "flora",
-          "visual": "",
+          "visual": "Kübel · Busch · 30 cm",
           "dependencies": [],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/HallTests.cs · Gartencenter Einjähriges Bohnenkraut",
+          "playable": true,
           "key": "FL-241"
         },
         {
@@ -8980,16 +9700,21 @@
           "section": "Art",
           "links": [],
           "source": "flora:gbif5371746,flora:obi2309789",
-          "description": "Anthriscus cerefolium · Apiaceae · Gartenkerbel",
+          "description": "Anthriscus cerefolium · Apiaceae · Gartenkerbel · Kübelpflanze im Gartencenter",
           "category": "flora",
-          "visual": "",
+          "visual": "Kübel · Dolde · 40 cm",
           "dependencies": [],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/HallTests.cs · Gartencenter Kerbel",
+          "playable": true,
           "key": "FL-244"
         },
         {
@@ -9034,16 +9759,21 @@
           "section": "Art",
           "links": [],
           "source": "flora:gbif2926615,flora:obi2191116304606",
-          "description": "Origanum majorana · Lamiaceae",
+          "description": "Origanum majorana · Lamiaceae · Kübelpflanze im Gartencenter",
           "category": "flora",
-          "visual": "",
+          "visual": "Kübel · Busch · 30 cm",
           "dependencies": [],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/HallTests.cs · Gartencenter Majoran",
+          "playable": true,
           "key": "FL-247"
         },
         {
@@ -9070,16 +9800,21 @@
           "section": "Art",
           "links": [],
           "source": "flora:gbif2927000,flora:obi2191116306495",
-          "description": "Salvia sclarea · Lamiaceae",
+          "description": "Salvia sclarea · Lamiaceae · Kübelpflanze im Gartencenter",
           "category": "flora",
-          "visual": "",
+          "visual": "Kübel · Busch · 60 cm",
           "dependencies": [],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/HallTests.cs · Gartencenter Muskateller-Salbei",
+          "playable": true,
           "key": "FL-249"
         },
         {
@@ -9142,16 +9877,21 @@
           "section": "Art",
           "links": [],
           "source": "flora:gbif5341394,flora:obi2191116305818",
-          "description": "Perilla frutescens · Lamiaceae · Sushi-Perilla,Shiso",
+          "description": "Perilla frutescens · Lamiaceae · Sushi-Perilla,Shiso · Kübelpflanze im Gartencenter",
           "category": "flora",
-          "visual": "",
+          "visual": "Kübel · Busch · 50 cm",
           "dependencies": [],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/HallTests.cs · Gartencenter Perilla",
+          "playable": true,
           "key": "FL-253"
         },
         {
@@ -9196,16 +9936,21 @@
           "section": "Art",
           "links": [],
           "source": "flora:gbif2856297,flora:obi2191098418148",
-          "description": "Allium tuberosum · Amaryllidaceae · Gewürzlauch",
+          "description": "Allium tuberosum · Amaryllidaceae · Gewürzlauch · Kübelpflanze im Gartencenter",
           "category": "flora",
-          "visual": "",
+          "visual": "Kübel · Busch · 35 cm",
           "dependencies": [],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/HallTests.cs · Gartencenter Schnittknoblauch",
+          "playable": true,
           "key": "FL-256"
         },
         {
@@ -9232,16 +9977,21 @@
           "section": "Art",
           "links": [],
           "source": "flora:gbif3125557,flora:obi2471308",
-          "description": "Stevia rebaudiana · Asteraceae · Süßkraut",
+          "description": "Stevia rebaudiana · Asteraceae · Süßkraut · Kübelpflanze im Gartencenter",
           "category": "flora",
-          "visual": "",
+          "visual": "Kübel · Busch · 45 cm",
           "dependencies": [],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/HallTests.cs · Gartencenter Stevia",
+          "playable": true,
           "key": "FL-258"
         },
         {
@@ -10222,16 +10972,21 @@
           "section": "Art",
           "links": [],
           "source": "flora:gbif3171939,flora:obi2191177709846",
-          "description": "Verbascum densiflorum · Scrophulariaceae",
+          "description": "Verbascum densiflorum · Scrophulariaceae · Kübelpflanze im Gartencenter",
           "category": "flora",
-          "visual": "",
+          "visual": "Kübel · Stern · 100 cm",
           "dependencies": [],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/HallTests.cs · Gartencenter Großblütige Königskerze",
+          "playable": true,
           "key": "FL-313"
         },
         {
@@ -10258,16 +11013,21 @@
           "section": "Art",
           "links": [],
           "source": "flora:gbif8377689,flora:obi2191178758133",
-          "description": "Primula veris · Primulaceae",
+          "description": "Primula veris · Primulaceae · Kübelpflanze im Gartencenter",
           "category": "flora",
-          "visual": "",
+          "visual": "Kübel · Stern · 20 cm",
           "dependencies": [],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/HallTests.cs · Gartencenter Echte Schlüsselblume",
+          "playable": true,
           "key": "FL-315"
         },
         {
@@ -10294,16 +11054,21 @@
           "section": "Art",
           "links": [],
           "source": "flora:gbif2925892,flora:obi2191164692434",
-          "description": "Echium vulgare · Boraginaceae",
+          "description": "Echium vulgare · Boraginaceae · Kübelpflanze im Gartencenter",
           "category": "flora",
-          "visual": "",
+          "visual": "Kübel · Stern · 60 cm",
           "dependencies": [],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/HallTests.cs · Gartencenter Gewöhnlicher Natternkopf",
+          "playable": true,
           "key": "FL-317"
         },
         {
@@ -10348,16 +11113,21 @@
           "section": "Art",
           "links": [],
           "source": "flora:gbif3172001,flora:obi2191178757556",
-          "description": "Antirrhinum majus · Plantaginaceae",
+          "description": "Antirrhinum majus · Plantaginaceae · Kübelpflanze im Gartencenter",
           "category": "flora",
-          "visual": "",
+          "visual": "Kübel · Stern · 50 cm",
           "dependencies": [],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/HallTests.cs · Gartencenter Großes Löwenmäulchen",
+          "playable": true,
           "key": "FL-320"
         },
         {
@@ -10366,16 +11136,21 @@
           "section": "Art",
           "links": [],
           "source": "flora:gbif3150935,flora:obi9291410",
-          "description": "Echinacea purpurea · Asteraceae",
+          "description": "Echinacea purpurea · Asteraceae · Kübelpflanze im Gartencenter",
           "category": "flora",
-          "visual": "",
+          "visual": "Kübel · Stern · 80 cm",
           "dependencies": [],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/HallTests.cs · Gartencenter Purpur-Sonnenhut",
+          "playable": true,
           "key": "FL-321"
         },
         {
@@ -10384,16 +11159,21 @@
           "section": "Art",
           "links": [],
           "source": "flora:gbif3114225,flora:obi6713549",
-          "description": "Rudbeckia hirta · Asteraceae",
+          "description": "Rudbeckia hirta · Asteraceae · Kübelpflanze im Gartencenter",
           "category": "flora",
-          "visual": "",
+          "visual": "Kübel · Stern · 60 cm",
           "dependencies": [],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/HallTests.cs · Gartencenter Rauer Sonnenhut",
+          "playable": true,
           "key": "FL-322"
         },
         {
@@ -10402,16 +11182,21 @@
           "section": "Art",
           "links": [],
           "source": "flora:gbif8249932,flora:obi9291691",
-          "description": "Salvia splendens · Lamiaceae",
+          "description": "Salvia splendens · Lamiaceae · Kübelpflanze im Gartencenter",
           "category": "flora",
-          "visual": "",
+          "visual": "Kübel · Stern · 35 cm",
           "dependencies": [],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/HallTests.cs · Gartencenter Feuersalbei",
+          "playable": true,
           "key": "FL-323"
         },
         {
@@ -10420,16 +11205,21 @@
           "section": "Art",
           "links": [],
           "source": "flora:gbif5341175,flora:obi9281759",
-          "description": "Myosotis sylvatica · Boraginaceae",
+          "description": "Myosotis sylvatica · Boraginaceae · Kübelpflanze im Gartencenter",
           "category": "flora",
-          "visual": "",
+          "visual": "Kübel · Stern · 25 cm",
           "dependencies": [],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/HallTests.cs · Gartencenter Wald-Vergissmeinnicht",
+          "playable": true,
           "key": "FL-324"
         },
         {
@@ -10456,16 +11246,21 @@
           "section": "Hybride",
           "links": [],
           "source": "flora:gbif5331389,flora:obi9281528",
-          "description": "Viola × wittrockiana · Violaceae · Viola wittrockiana",
+          "description": "Viola × wittrockiana · Violaceae · Viola wittrockiana · Kübelpflanze im Gartencenter",
           "category": "flora",
-          "visual": "",
+          "visual": "Kübel · Stern · 20 cm",
           "dependencies": [],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/HallTests.cs · Gartencenter Garten-Stiefmütterchen",
+          "playable": true,
           "key": "FL-326"
         },
         {
@@ -10474,16 +11269,21 @@
           "section": "Art",
           "links": [],
           "source": "flora:gbif3150814,flora:obi2191116311987",
-          "description": "Chrysanthemum indicum · Asteraceae · Hier bezeichnet Winteraster die im Angebot genannte Art Chrysanthemum indicum.",
+          "description": "Chrysanthemum indicum · Asteraceae · Hier bezeichnet Winteraster die im Angebot genannte Art Chrysanthemum indicum. · Kübelpflanze im Gartencenter",
           "category": "flora",
-          "visual": "",
+          "visual": "Kübel · Stern · 50 cm",
           "dependencies": [],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/HallTests.cs · Gartencenter Winteraster",
+          "playable": true,
           "key": "FL-327"
         },
         {
@@ -10492,16 +11292,21 @@
           "section": "Art",
           "links": [],
           "source": "flora:gbif2927723,flora:obi9279878",
-          "description": "Phlox drummondii · Polemoniaceae · Sommer-Flammenblume",
+          "description": "Phlox drummondii · Polemoniaceae · Sommer-Flammenblume · Kübelpflanze im Gartencenter",
           "category": "flora",
-          "visual": "",
+          "visual": "Kübel · Stern · 40 cm",
           "dependencies": [],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/HallTests.cs · Gartencenter Sommer-Phlox",
+          "playable": true,
           "key": "FL-328"
         },
         {
@@ -10564,16 +11369,21 @@
           "section": "Art",
           "links": [],
           "source": "flora:gbif3098912,flora:obi9291402",
-          "description": "Cosmos bipinnatus · Asteraceae · Kosmee",
+          "description": "Cosmos bipinnatus · Asteraceae · Kosmee · Kübelpflanze im Gartencenter",
           "category": "flora",
-          "visual": "",
+          "visual": "Kübel · Stern · 80 cm",
           "dependencies": [],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/HallTests.cs · Gartencenter Schmuckkörbchen",
+          "playable": true,
           "key": "FL-332"
         },
         {
@@ -10582,16 +11392,21 @@
           "section": "Art",
           "links": [],
           "source": "flora:gbif3092946,flora:obi9279852",
-          "description": "Callistephus chinensis · Asteraceae",
+          "description": "Callistephus chinensis · Asteraceae · Kübelpflanze im Gartencenter",
           "category": "flora",
-          "visual": "",
+          "visual": "Kübel · Stern · 50 cm",
           "dependencies": [],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/HallTests.cs · Gartencenter Sommeraster",
+          "playable": true,
           "key": "FL-333"
         },
         {
@@ -10600,16 +11415,21 @@
           "section": "Art",
           "links": [],
           "source": "flora:gbif6109611,flora:obi9279928",
-          "description": "Amaranthus caudatus · Amaranthaceae",
+          "description": "Amaranthus caudatus · Amaranthaceae · Kübelpflanze im Gartencenter",
           "category": "flora",
-          "visual": "",
+          "visual": "Kübel · Stern · 80 cm",
           "dependencies": [],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/HallTests.cs · Gartencenter Garten-Fuchsschwanz",
+          "playable": true,
           "key": "FL-334"
         },
         {
@@ -10618,16 +11438,21 @@
           "section": "Art",
           "links": [],
           "source": "flora:gbif3111754,flora:obi9282070",
-          "description": "Zinnia elegans · Asteraceae",
+          "description": "Zinnia elegans · Asteraceae · Kübelpflanze im Gartencenter",
           "category": "flora",
-          "visual": "",
+          "visual": "Kübel · Stern · 50 cm",
           "dependencies": [],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/HallTests.cs · Gartencenter Zinnie",
+          "playable": true,
           "key": "FL-335"
         },
         {
@@ -10636,16 +11461,21 @@
           "section": "Art",
           "links": [],
           "source": "flora:gbif3085421,flora:obi9290602",
-          "description": "Dianthus barbatus · Caryophyllaceae",
+          "description": "Dianthus barbatus · Caryophyllaceae · Kübelpflanze im Gartencenter",
           "category": "flora",
-          "visual": "",
+          "visual": "Kübel · Stern · 45 cm",
           "dependencies": [],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/HallTests.cs · Gartencenter Bartnelke",
+          "playable": true,
           "key": "FL-336"
         },
         {
@@ -10654,16 +11484,21 @@
           "section": "Art",
           "links": [],
           "source": "flora:gbif5384466,flora:obi7747645",
-          "description": "Gypsophila elegans · Caryophyllaceae",
+          "description": "Gypsophila elegans · Caryophyllaceae · Kübelpflanze im Gartencenter",
           "category": "flora",
-          "visual": "",
+          "visual": "Kübel · Stern · 45 cm",
           "dependencies": [],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/HallTests.cs · Gartencenter Einjähriges Schleierkraut",
+          "playable": true,
           "key": "FL-337"
         },
         {
@@ -10690,16 +11525,21 @@
           "section": "Art",
           "links": [],
           "source": "flora:gbif5373276,flora:obi2191116305030",
-          "description": "Cochlearia officinalis · Brassicaceae · Echtes Löffelkraut",
+          "description": "Cochlearia officinalis · Brassicaceae · Echtes Löffelkraut · Kübelpflanze im Gartencenter",
           "category": "flora",
-          "visual": "",
+          "visual": "Kübel · Busch · 25 cm",
           "dependencies": [],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/HallTests.cs · Gartencenter Löffelkraut",
+          "playable": true,
           "key": "FL-339"
         },
         {
@@ -10708,16 +11548,21 @@
           "section": "Art",
           "links": [],
           "source": "flora:gbif3029430,flora:obi7742448",
-          "description": "Sanguisorba minor · Rosaceae · Kleiner Wiesenknopf,Poterium sanguisorba · Der Kleine Wiesenknopf gehört zu den Rosengewächsen. Er wird auch als Poterium sanguisorba geführt.",
+          "description": "Sanguisorba minor · Rosaceae · Kleiner Wiesenknopf,Poterium sanguisorba · Der Kleine Wiesenknopf gehört zu den Rosengewächsen. Er wird auch als Poterium sanguisorba geführt. · Kübelpflanze im Gartencenter",
           "category": "flora",
-          "visual": "",
+          "visual": "Kübel · Busch · 40 cm",
           "dependencies": [],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
-          "playable": false,
+          "evidence": "native/TalTests/HallTests.cs · Gartencenter Pimpinelle",
+          "playable": true,
           "key": "FL-340"
         }
       ]
@@ -13990,7 +14835,7 @@
             "ware.tomato"
           ],
           "source": "spiel",
-          "description": "3 × Tomaten + 2 l Wasser. 1 Nächte. 4,00 €.",
+          "description": "3 × Tomaten + 2 l Wasser. 1 Nacht. 4,00 €.",
           "category": "rezept",
           "visual": "JarIcon · sauce",
           "dependencies": [],
@@ -14040,7 +14885,7 @@
             "ware.carp"
           ],
           "source": "spiel",
-          "description": "1 × Karpfen + 2 l Wasser. 1 Nächte. 1,85 €.",
+          "description": "1 × Karpfen + 2 l Wasser. 1 Nacht. 1,85 €.",
           "category": "rezept",
           "visual": "JarIcon · broth",
           "dependencies": [],
@@ -14065,7 +14910,7 @@
             "ware.tench"
           ],
           "source": "spiel",
-          "description": "1 × Schleie + 2 l Wasser. 1 Nächte. 1,85 €.",
+          "description": "1 × Schleie + 2 l Wasser. 1 Nacht. 1,85 €.",
           "category": "rezept",
           "visual": "JarIcon · aspic",
           "dependencies": [],
@@ -14090,7 +14935,7 @@
             "ware.beet"
           ],
           "source": "spiel",
-          "description": "2 × Rote Bete + 2 l Wasser. 1 Nächte. 2,25 €.",
+          "description": "2 × Rote Bete + 2 l Wasser. 1 Nacht. 2,25 €.",
           "category": "rezept",
           "visual": "JarIcon · beetjar",
           "dependencies": [],
@@ -14108,6 +14953,32 @@
           "key": "beetjar"
         },
         {
+          "id": "rezept.kalejar",
+          "name": "Grünkohl im Glas",
+          "section": "Grundrezept",
+          "links": [
+            "bau.kitchen",
+            "ware.kale"
+          ],
+          "source": "spiel",
+          "description": "1 × Grünkohl + 2 l Wasser. 2 Nächte. 2,10 €.",
+          "category": "rezept",
+          "visual": "JarIcon · kalejar",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/BotanyTests.cs · Hofküche Grünkohl im Glas",
+          "playable": true,
+          "key": "kalejar"
+        },
+        {
           "id": "rezept.peasoup",
           "name": "Erbsensuppe",
           "section": "Grundrezept",
@@ -14116,7 +14987,7 @@
             "ware.pea"
           ],
           "source": "spiel",
-          "description": "2 × Erbse + 2 l Wasser. 1 Nächte. 2,75 €.",
+          "description": "2 × Erbse + 2 l Wasser. 1 Nacht. 2,75 €.",
           "category": "rezept",
           "visual": "JarIcon · peasoup",
           "dependencies": [],
@@ -14168,7 +15039,7 @@
             "ware.zucchini"
           ],
           "source": "spiel",
-          "description": "2 × Zucchini + 2 l Wasser. 1 Nächte. 3,20 €.",
+          "description": "2 × Zucchini + 2 l Wasser. 1 Nacht. 3,20 €.",
           "category": "rezept",
           "visual": "JarIcon · zucjar",
           "dependencies": [],
@@ -14184,6 +15055,32 @@
           "evidence": "native/TalTests/BotanyTests.cs · Hofküche Zucchinirelish",
           "playable": true,
           "key": "zucjar"
+        },
+        {
+          "id": "rezept.pesto",
+          "name": "Basilikumpesto",
+          "section": "Grundrezept",
+          "links": [
+            "bau.kitchen",
+            "ware.basil"
+          ],
+          "source": "spiel",
+          "description": "1 × Basilikum + 2 l Wasser. 1 Nacht. 3,40 €.",
+          "category": "rezept",
+          "visual": "JarIcon · pesto",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/BotanyTests.cs · Hofküche Basilikumpesto",
+          "playable": true,
+          "key": "pesto"
         },
         {
           "id": "rezept.cucjar",
@@ -14220,7 +15117,7 @@
             "ware.onion"
           ],
           "source": "spiel",
-          "description": "2 × Zwiebel + 2 l Wasser. 1 Nächte. 2,85 €.",
+          "description": "2 × Zwiebel + 2 l Wasser. 1 Nacht. 2,85 €.",
           "category": "rezept",
           "visual": "JarIcon · onionjar",
           "dependencies": [],
@@ -14238,6 +15135,58 @@
           "key": "onionjar"
         },
         {
+          "id": "rezept.garlicjar",
+          "name": "Eingelegter Knoblauch",
+          "section": "Grundrezept",
+          "links": [
+            "bau.kitchen",
+            "ware.garlic"
+          ],
+          "source": "spiel",
+          "description": "2 × Knoblauch + 2 l Wasser. 2 Nächte. 2,20 €.",
+          "category": "rezept",
+          "visual": "JarIcon · garlicjar",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/BotanyTests.cs · Hofküche Eingelegter Knoblauch",
+          "playable": true,
+          "key": "garlicjar"
+        },
+        {
+          "id": "rezept.brocsoup",
+          "name": "Brokkolisuppe",
+          "section": "Grundrezept",
+          "links": [
+            "bau.kitchen",
+            "ware.broccoli"
+          ],
+          "source": "spiel",
+          "description": "1 × Brokkoli + 2 l Wasser. 1 Nacht. 2,60 €.",
+          "category": "rezept",
+          "visual": "JarIcon · brocsoup",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/BotanyTests.cs · Hofküche Brokkolisuppe",
+          "playable": true,
+          "key": "brocsoup"
+        },
+        {
           "id": "rezept.potsalad",
           "name": "Kartoffelsalat",
           "section": "Grundrezept",
@@ -14246,7 +15195,7 @@
             "ware.potato"
           ],
           "source": "spiel",
-          "description": "3 × Kartoffel + 2 l Wasser. 1 Nächte. 2,10 €.",
+          "description": "3 × Kartoffel + 2 l Wasser. 1 Nacht. 2,10 €.",
           "category": "rezept",
           "visual": "JarIcon · potsalad",
           "dependencies": [],
@@ -14262,6 +15211,32 @@
           "evidence": "native/TalTests/BotanyTests.cs · Hofküche Kartoffelsalat",
           "playable": true,
           "key": "potsalad"
+        },
+        {
+          "id": "rezept.celerysalad",
+          "name": "Selleriesalat",
+          "section": "Grundrezept",
+          "links": [
+            "bau.kitchen",
+            "ware.celery"
+          ],
+          "source": "spiel",
+          "description": "2 × Sellerie + 2 l Wasser. 1 Nacht. 2,30 €.",
+          "category": "rezept",
+          "visual": "JarIcon · celerysalad",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/BotanyTests.cs · Hofküche Selleriesalat",
+          "playable": true,
+          "key": "celerysalad"
         },
         {
           "id": "rezept.mintsyrup",
@@ -14961,7 +15936,7 @@
             "ware.kale"
           ],
           "source": "spiel",
-          "description": "13,50 € je Portion. Für Herbst und Winter. Die Blätter wachsen nach. Bei langem Anbau den Nährstoffvorrat prüfen.",
+          "description": "13,50 € je Portion. Für Herbst und Winter. Die Blätter wachsen nach. Bei langem Anbau den Nährstoffvorrat prüfen. Eine Ernte ergibt ein Glas Grünkohl.",
           "category": "saat",
           "visual": "PlantBook · kale",
           "dependencies": [],
@@ -15091,7 +16066,7 @@
             "ware.basil"
           ],
           "source": "spiel",
-          "description": "7,45 € je Portion. Die Triebspitzen treiben nach dem Schnitt erneut aus. Entweder sofort verkaufen oder weitere Schnitte abwarten.",
+          "description": "7,45 € je Portion. Die Triebspitzen treiben nach dem Schnitt erneut aus. Entweder sofort verkaufen oder weitere Schnitte abwarten. Ein Schnitt ergibt ein Glas Basilikumpesto.",
           "category": "saat",
           "visual": "PlantBook · basil",
           "dependencies": [],
@@ -15195,7 +16170,7 @@
             "ware.garlic"
           ],
           "source": "spiel",
-          "description": "12,40 € je Portion. Im Herbst stecken, im Winter ruhen lassen. Wenig Wasser, lange Lagerzeit. Dieselbe Familie wie Zwiebel und Schnittlauch.",
+          "description": "12,40 € je Portion. Im Herbst stecken, im Winter ruhen lassen. Wenig Wasser, lange Lagerzeit. Dieselbe Familie wie Zwiebel und Schnittlauch. Zwei Knollen gleicher Güte ergeben ein Glas eingelegten Knoblauch.",
           "category": "saat",
           "visual": "PlantBook · garlic",
           "dependencies": [],
@@ -15299,7 +16274,7 @@
             "ware.broccoli"
           ],
           "source": "spiel",
-          "description": "12,85 € je Portion. Geerntet wird die grüne Blütenknospe. Danach treiben kleinere Seitenröschen nach. Viel Stickstoff, kühle Zeit bevorzugt.",
+          "description": "12,85 € je Portion. Geerntet wird die grüne Blütenknospe. Danach treiben kleinere Seitenröschen nach. Viel Stickstoff, kühle Zeit bevorzugt. Ein Kopf ergibt ein Glas Brokkolisuppe.",
           "category": "saat",
           "visual": "PlantBook · broccoli",
           "dependencies": [],
@@ -15403,7 +16378,7 @@
             "ware.celery"
           ],
           "source": "spiel",
-          "description": "8,90 € je Portion. Lange Kultur mit hohem Kalibedarf. Die Knolle lagert gut. Dieselbe Familie wie Möhre, Petersilie und Fenchel.",
+          "description": "8,90 € je Portion. Lange Kultur mit hohem Kalibedarf. Die Knolle lagert gut. Dieselbe Familie wie Möhre, Petersilie und Fenchel. Zwei Knollen gleicher Güte ergeben ein Glas Selleriesalat.",
           "category": "saat",
           "visual": "PlantBook · celery",
           "dependencies": [],
@@ -20596,7 +21571,7 @@
             "FL-069"
           ],
           "source": "spiel",
-          "description": "13,95 € Grundpreis. Für Herbst und Winter. Die Blätter wachsen nach. Bei langem Anbau den Nährstoffvorrat prüfen.",
+          "description": "13,95 € Grundpreis. Für Herbst und Winter. Die Blätter wachsen nach. Bei langem Anbau den Nährstoffvorrat prüfen. Eine Ernte ergibt ein Glas Grünkohl.",
           "category": "ware",
           "visual": "Waren · kale",
           "dependencies": [],
@@ -20612,6 +21587,31 @@
           "evidence": "native/TalTests/BotanyTests.cs · Kulturfolge Grünkohl",
           "playable": true,
           "key": "kale"
+        },
+        {
+          "id": "ware.kalejar",
+          "name": "Grünkohl im Glas",
+          "section": "Küchenware",
+          "links": [
+            "rezept.kalejar"
+          ],
+          "source": "spiel",
+          "description": "21,90 € Grundpreis. ",
+          "category": "ware",
+          "visual": "Waren · kalejar",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/BotanyTests.cs · Hofküche Grünkohl im Glas",
+          "playable": true,
+          "key": "kalejar"
         },
         {
           "id": "ware.kohlrabi",
@@ -20796,7 +21796,7 @@
             "FL-013"
           ],
           "source": "spiel",
-          "description": "7,15 € Grundpreis. Die Triebspitzen treiben nach dem Schnitt erneut aus. Entweder sofort verkaufen oder weitere Schnitte abwarten.",
+          "description": "7,15 € Grundpreis. Die Triebspitzen treiben nach dem Schnitt erneut aus. Entweder sofort verkaufen oder weitere Schnitte abwarten. Ein Schnitt ergibt ein Glas Basilikumpesto.",
           "category": "ware",
           "visual": "Waren · basil",
           "dependencies": [],
@@ -20812,6 +21812,31 @@
           "evidence": "native/TalTests/BotanyTests.cs · Kulturfolge Basilikum",
           "playable": true,
           "key": "basil"
+        },
+        {
+          "id": "ware.pesto",
+          "name": "Basilikumpesto",
+          "section": "Küchenware",
+          "links": [
+            "rezept.pesto"
+          ],
+          "source": "spiel",
+          "description": "15,90 € Grundpreis. ",
+          "category": "ware",
+          "visual": "Waren · pesto",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/BotanyTests.cs · Hofküche Basilikumpesto",
+          "playable": true,
+          "key": "pesto"
         },
         {
           "id": "ware.chive",
@@ -20946,7 +21971,7 @@
             "FL-102"
           ],
           "source": "spiel",
-          "description": "15,60 € Grundpreis. Im Herbst stecken, im Winter ruhen lassen. Wenig Wasser, lange Lagerzeit. Dieselbe Familie wie Zwiebel und Schnittlauch.",
+          "description": "15,60 € Grundpreis. Im Herbst stecken, im Winter ruhen lassen. Wenig Wasser, lange Lagerzeit. Dieselbe Familie wie Zwiebel und Schnittlauch. Zwei Knollen gleicher Güte ergeben ein Glas eingelegten Knoblauch.",
           "category": "ware",
           "visual": "Waren · garlic",
           "dependencies": [],
@@ -20962,6 +21987,31 @@
           "evidence": "native/TalTests/BotanyTests.cs · Kulturfolge Knoblauch",
           "playable": true,
           "key": "garlic"
+        },
+        {
+          "id": "ware.garlicjar",
+          "name": "Eingelegter Knoblauch",
+          "section": "Küchenware",
+          "links": [
+            "rezept.garlicjar"
+          ],
+          "source": "spiel",
+          "description": "43,50 € Grundpreis. ",
+          "category": "ware",
+          "visual": "Waren · garlicjar",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/BotanyTests.cs · Hofküche Eingelegter Knoblauch",
+          "playable": true,
+          "key": "garlicjar"
         },
         {
           "id": "ware.lambslettuce",
@@ -21046,7 +22096,7 @@
             "FL-022"
           ],
           "source": "spiel",
-          "description": "14,40 € Grundpreis. Geerntet wird die grüne Blütenknospe. Danach treiben kleinere Seitenröschen nach. Viel Stickstoff, kühle Zeit bevorzugt.",
+          "description": "14,40 € Grundpreis. Geerntet wird die grüne Blütenknospe. Danach treiben kleinere Seitenröschen nach. Viel Stickstoff, kühle Zeit bevorzugt. Ein Kopf ergibt ein Glas Brokkolisuppe.",
           "category": "ware",
           "visual": "Waren · broccoli",
           "dependencies": [],
@@ -21062,6 +22112,31 @@
           "evidence": "native/TalTests/BotanyTests.cs · Kulturfolge Brokkoli",
           "playable": true,
           "key": "broccoli"
+        },
+        {
+          "id": "ware.brocsoup",
+          "name": "Brokkolisuppe",
+          "section": "Küchenware",
+          "links": [
+            "rezept.brocsoup"
+          ],
+          "source": "spiel",
+          "description": "22,40 € Grundpreis. ",
+          "category": "ware",
+          "visual": "Waren · brocsoup",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/BotanyTests.cs · Hofküche Brokkolisuppe",
+          "playable": true,
+          "key": "brocsoup"
         },
         {
           "id": "ware.watermelon",
@@ -21171,7 +22246,7 @@
             "FL-180"
           ],
           "source": "spiel",
-          "description": "11,40 € Grundpreis. Lange Kultur mit hohem Kalibedarf. Die Knolle lagert gut. Dieselbe Familie wie Möhre, Petersilie und Fenchel.",
+          "description": "11,40 € Grundpreis. Lange Kultur mit hohem Kalibedarf. Die Knolle lagert gut. Dieselbe Familie wie Möhre, Petersilie und Fenchel. Zwei Knollen gleicher Güte ergeben ein Glas Selleriesalat.",
           "category": "ware",
           "visual": "Waren · celery",
           "dependencies": [],
@@ -21187,6 +22262,31 @@
           "evidence": "native/TalTests/BotanyTests.cs · Kulturfolge Sellerie",
           "playable": true,
           "key": "celery"
+        },
+        {
+          "id": "ware.celerysalad",
+          "name": "Selleriesalat",
+          "section": "Küchenware",
+          "links": [
+            "rezept.celerysalad"
+          ],
+          "source": "spiel",
+          "description": "32,50 € Grundpreis. ",
+          "category": "ware",
+          "visual": "Waren · celerysalad",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/BotanyTests.cs · Hofküche Selleriesalat",
+          "playable": true,
+          "key": "celerysalad"
         },
         {
           "id": "ware.mint",

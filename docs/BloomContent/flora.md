@@ -135,7 +135,7 @@ Allium ursinum · Amaryllidaceae · Waldknoblauch
 
 FL-013 · Art · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
-Ocimum basilicum · Lamiaceae · Königskraut · Die Triebspitzen treiben nach dem Schnitt erneut aus. Entweder sofort verkaufen oder weitere Schnitte abwarten.
+Ocimum basilicum · Lamiaceae · Königskraut · Die Triebspitzen treiben nach dem Schnitt erneut aus. Entweder sofort verkaufen oder weitere Schnitte abwarten. Ein Schnitt ergibt ein Glas Basilikumpesto.
 
 **Siehe auch** [Basilikum](ware.md#ware.basil) · [Basilikum · Saatgut](saat.md#saat.basil) · [Großer Grüner Genoveser](sort.md#sort.grossergruenergenoveser) · [Opal](sort.md#sort.opal) · [Piccolino](sort.md#sort.piccolino)
 
@@ -222,7 +222,7 @@ Urtica · Urticaceae
 
 FL-022 · Kulturform · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
-Brassica oleracea · Brassicaceae · Spargelkohl · Eine weitere Kulturform derselben Art wie Grünkohl und Kohlrabi. · Geerntet wird die grüne Blütenknospe. Danach treiben kleinere Seitenröschen nach. Viel Stickstoff, kühle Zeit bevorzugt.
+Brassica oleracea · Brassicaceae · Spargelkohl · Eine weitere Kulturform derselben Art wie Grünkohl und Kohlrabi. · Geerntet wird die grüne Blütenknospe. Danach treiben kleinere Seitenröschen nach. Viel Stickstoff, kühle Zeit bevorzugt. Ein Kopf ergibt ein Glas Brokkolisuppe.
 
 **Siehe auch** [Brokkoli](ware.md#ware.broccoli) · [Brokkoli · Saatgut](saat.md#saat.broccoli)
 
@@ -707,7 +707,7 @@ Solidago · Asteraceae · Kübelpflanze im Gartencenter
 
 FL-069 · Kulturform · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
-Brassica oleracea · Brassicaceae · Braunkohl,Krauskohl · Für Herbst und Winter. Die Blätter wachsen nach. Bei langem Anbau den Nährstoffvorrat prüfen.
+Brassica oleracea · Brassicaceae · Braunkohl,Krauskohl · Für Herbst und Winter. Die Blätter wachsen nach. Bei langem Anbau den Nährstoffvorrat prüfen. Eine Ernte ergibt ein Glas Grünkohl.
 
 **Siehe auch** [Grünkohl](ware.md#ware.kale) · [Grünkohl · Saatgut](saat.md#saat.kale) · [Halbhoher Grüner Krauser](sort.md#sort.halbhohergruenerkrauser)
 
@@ -1044,7 +1044,7 @@ Galium aparine · Rubiaceae
 
 FL-102 · Art · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
-Allium sativum · Amaryllidaceae · Im Herbst stecken, im Winter ruhen lassen. Wenig Wasser, lange Lagerzeit. Dieselbe Familie wie Zwiebel und Schnittlauch.
+Allium sativum · Amaryllidaceae · Im Herbst stecken, im Winter ruhen lassen. Wenig Wasser, lange Lagerzeit. Dieselbe Familie wie Zwiebel und Schnittlauch. Zwei Knollen gleicher Güte ergeben ein Glas eingelegten Knoblauch.
 
 **Siehe auch** [Knoblauch](ware.md#ware.garlic) · [Knoblauch · Saatgut](saat.md#saat.garlic)
 
@@ -1844,7 +1844,7 @@ Quillaja saponaria · Quillajaceae · Gesperrt
 
 FL-180 · Art · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
-Apium graveolens · Apiaceae · Lange Kultur mit hohem Kalibedarf. Die Knolle lagert gut. Dieselbe Familie wie Möhre, Petersilie und Fenchel.
+Apium graveolens · Apiaceae · Lange Kultur mit hohem Kalibedarf. Die Knolle lagert gut. Dieselbe Familie wie Möhre, Petersilie und Fenchel. Zwei Knollen gleicher Güte ergeben ein Glas Selleriesalat.
 
 **Siehe auch** [Sellerie](ware.md#ware.celery) · [Sellerie · Saatgut](saat.md#saat.celery)
 
@@ -2301,20 +2301,24 @@ Physalis peruviana · Solanaceae · Inkapflaume,Kapstachelbeere
 <a id="fl-234"></a>
 ## Anis
 
-FL-234 · Art · Katalogisiert
+FL-234 · Art · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
-Pimpinella anisum · Apiaceae
+Pimpinella anisum · Apiaceae · Kübelpflanze im Gartencenter
 
-**Belege** [flora:gbif8080300](Quellen.md#flora-gbif8080300) · [flora:obi2191116304385](Quellen.md#flora-obi2191116304385)
+**Siehe auch** [Anis im Kübel](dekor.md#dekor.fl-234)
+
+**Belege** [flora:gbif8080300](Quellen.md#flora-gbif8080300) · [flora:obi2191116304385](Quellen.md#flora-obi2191116304385) · Kübel · Dolde · 45 cm · native/TalTests/HallTests.cs · Gartencenter Anis
 
 <a id="fl-235"></a>
 ## Bergbohnenkraut
 
-FL-235 · Art · Katalogisiert
+FL-235 · Art · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
-Satureja montana · Lamiaceae · Winterbohnenkraut
+Satureja montana · Lamiaceae · Winterbohnenkraut · Kübelpflanze im Gartencenter
 
-**Belege** [flora:gbif2926884](Quellen.md#flora-gbif2926884) · [flora:obi2191116307911](Quellen.md#flora-obi2191116307911)
+**Siehe auch** [Bergbohnenkraut im Kübel](dekor.md#dekor.fl-235)
+
+**Belege** [flora:gbif2926884](Quellen.md#flora-gbif2926884) · [flora:obi2191116307911](Quellen.md#flora-obi2191116307911) · Kübel · Busch · 30 cm · native/TalTests/HallTests.cs · Gartencenter Bergbohnenkraut
 
 <a id="fl-236"></a>
 ## Birnenmelone
@@ -2368,11 +2372,13 @@ Cucurbita moschata · Cucurbitaceae · Butternusskürbis · Butternut und Muskat
 <a id="fl-241"></a>
 ## Einjähriges Bohnenkraut
 
-FL-241 · Art · Katalogisiert
+FL-241 · Art · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
-Satureja hortensis · Lamiaceae · Sommerbohnenkraut
+Satureja hortensis · Lamiaceae · Sommerbohnenkraut · Kübelpflanze im Gartencenter
 
-**Belege** [flora:gbif2926885](Quellen.md#flora-gbif2926885) · [flora:obi2191098418025](Quellen.md#flora-obi2191098418025)
+**Siehe auch** [Einjähriges Bohnenkraut im Kübel](dekor.md#dekor.fl-241)
+
+**Belege** [flora:gbif2926885](Quellen.md#flora-gbif2926885) · [flora:obi2191098418025](Quellen.md#flora-obi2191098418025) · Kübel · Busch · 30 cm · native/TalTests/HallTests.cs · Gartencenter Einjähriges Bohnenkraut
 
 <a id="fl-242"></a>
 ## Feuerbohne
@@ -2399,13 +2405,13 @@ Cucurbita maxima · Cucurbitaceae · Dieser Hokkaido gehört zum Riesenkürbis.
 <a id="fl-244"></a>
 ## Kerbel
 
-FL-244 · Art · Katalogisiert
+FL-244 · Art · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
-Anthriscus cerefolium · Apiaceae · Gartenkerbel
+Anthriscus cerefolium · Apiaceae · Gartenkerbel · Kübelpflanze im Gartencenter
 
-**Siehe auch** [Figne Krul](sort.md#sort.fignekrul)
+**Siehe auch** [Kerbel im Kübel](dekor.md#dekor.fl-244) · [Figne Krul](sort.md#sort.fignekrul)
 
-**Belege** [flora:gbif5371746](Quellen.md#flora-gbif5371746) · [flora:obi2309789](Quellen.md#flora-obi2309789)
+**Belege** [flora:gbif5371746](Quellen.md#flora-gbif5371746) · [flora:obi2309789](Quellen.md#flora-obi2309789) · Kübel · Dolde · 40 cm · native/TalTests/HallTests.cs · Gartencenter Kerbel
 
 <a id="fl-245"></a>
 ## Kiwano
@@ -2428,11 +2434,13 @@ Alliaria petiolata · Brassicaceae
 <a id="fl-247"></a>
 ## Majoran
 
-FL-247 · Art · Katalogisiert
+FL-247 · Art · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
-Origanum majorana · Lamiaceae
+Origanum majorana · Lamiaceae · Kübelpflanze im Gartencenter
 
-**Belege** [flora:gbif2926615](Quellen.md#flora-gbif2926615) · [flora:obi2191116304606](Quellen.md#flora-obi2191116304606)
+**Siehe auch** [Majoran im Kübel](dekor.md#dekor.fl-247)
+
+**Belege** [flora:gbif2926615](Quellen.md#flora-gbif2926615) · [flora:obi2191116304606](Quellen.md#flora-obi2191116304606) · Kübel · Busch · 30 cm · native/TalTests/HallTests.cs · Gartencenter Majoran
 
 <a id="fl-248"></a>
 ## Mexikanische Minigurke
@@ -2446,11 +2454,13 @@ Melothria scabra · Cucurbitaceae · Melothria
 <a id="fl-249"></a>
 ## Muskateller-Salbei
 
-FL-249 · Art · Katalogisiert
+FL-249 · Art · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
-Salvia sclarea · Lamiaceae
+Salvia sclarea · Lamiaceae · Kübelpflanze im Gartencenter
 
-**Belege** [flora:gbif2927000](Quellen.md#flora-gbif2927000) · [flora:obi2191116306495](Quellen.md#flora-obi2191116306495)
+**Siehe auch** [Muskateller-Salbei im Kübel](dekor.md#dekor.fl-249)
+
+**Belege** [flora:gbif2927000](Quellen.md#flora-gbif2927000) · [flora:obi2191116306495](Quellen.md#flora-obi2191116306495) · Kübel · Busch · 60 cm · native/TalTests/HallTests.cs · Gartencenter Muskateller-Salbei
 
 <a id="fl-250"></a>
 ## Muskatkürbis
@@ -2486,11 +2496,13 @@ Abelmoschus esculentus · Malvaceae
 <a id="fl-253"></a>
 ## Perilla
 
-FL-253 · Art · Katalogisiert
+FL-253 · Art · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
-Perilla frutescens · Lamiaceae · Sushi-Perilla,Shiso
+Perilla frutescens · Lamiaceae · Sushi-Perilla,Shiso · Kübelpflanze im Gartencenter
 
-**Belege** [flora:gbif5341394](Quellen.md#flora-gbif5341394) · [flora:obi2191116305818](Quellen.md#flora-obi2191116305818)
+**Siehe auch** [Perilla im Kübel](dekor.md#dekor.fl-253)
+
+**Belege** [flora:gbif5341394](Quellen.md#flora-gbif5341394) · [flora:obi2191116305818](Quellen.md#flora-obi2191116305818) · Kübel · Busch · 50 cm · native/TalTests/HallTests.cs · Gartencenter Perilla
 
 <a id="fl-254"></a>
 ## Rote Gartenmelde
@@ -2513,11 +2525,13 @@ Eruca vesicaria · Brassicaceae · Rucola · Als Rucola angeboten. Die Wilde Rau
 <a id="fl-256"></a>
 ## Schnittknoblauch
 
-FL-256 · Art · Katalogisiert
+FL-256 · Art · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
-Allium tuberosum · Amaryllidaceae · Gewürzlauch
+Allium tuberosum · Amaryllidaceae · Gewürzlauch · Kübelpflanze im Gartencenter
 
-**Belege** [flora:gbif2856297](Quellen.md#flora-gbif2856297) · [flora:obi2191098418148](Quellen.md#flora-obi2191098418148)
+**Siehe auch** [Schnittknoblauch im Kübel](dekor.md#dekor.fl-256)
+
+**Belege** [flora:gbif2856297](Quellen.md#flora-gbif2856297) · [flora:obi2191098418148](Quellen.md#flora-obi2191098418148) · Kübel · Busch · 35 cm · native/TalTests/HallTests.cs · Gartencenter Schnittknoblauch
 
 <a id="fl-257"></a>
 ## Spargel
@@ -2531,11 +2545,13 @@ Asparagus officinalis · Asparagaceae · Grünspargel,Gemüsespargel
 <a id="fl-258"></a>
 ## Stevia
 
-FL-258 · Art · Katalogisiert
+FL-258 · Art · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
-Stevia rebaudiana · Asteraceae · Süßkraut
+Stevia rebaudiana · Asteraceae · Süßkraut · Kübelpflanze im Gartencenter
 
-**Belege** [flora:gbif3125557](Quellen.md#flora-gbif3125557) · [flora:obi2471308](Quellen.md#flora-obi2471308)
+**Siehe auch** [Stevia im Kübel](dekor.md#dekor.fl-258)
+
+**Belege** [flora:gbif3125557](Quellen.md#flora-gbif3125557) · [flora:obi2471308](Quellen.md#flora-obi2471308) · Kübel · Busch · 45 cm · native/TalTests/HallTests.cs · Gartencenter Stevia
 
 <a id="fl-259"></a>
 ## Tomatillo
@@ -3104,11 +3120,13 @@ Lotus corniculatus · Fabaceae
 <a id="fl-313"></a>
 ## Großblütige Königskerze
 
-FL-313 · Art · Katalogisiert
+FL-313 · Art · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
-Verbascum densiflorum · Scrophulariaceae
+Verbascum densiflorum · Scrophulariaceae · Kübelpflanze im Gartencenter
 
-**Belege** [flora:gbif3171939](Quellen.md#flora-gbif3171939) · [flora:obi2191177709846](Quellen.md#flora-obi2191177709846)
+**Siehe auch** [Großblütige Königskerze im Kübel](dekor.md#dekor.fl-313)
+
+**Belege** [flora:gbif3171939](Quellen.md#flora-gbif3171939) · [flora:obi2191177709846](Quellen.md#flora-obi2191177709846) · Kübel · Stern · 100 cm · native/TalTests/HallTests.cs · Gartencenter Großblütige Königskerze
 
 <a id="fl-314"></a>
 ## Zottiger Klappertopf
@@ -3122,11 +3140,13 @@ Rhinanthus alectorolophus · Orobanchaceae
 <a id="fl-315"></a>
 ## Echte Schlüsselblume
 
-FL-315 · Art · Katalogisiert
+FL-315 · Art · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
-Primula veris · Primulaceae
+Primula veris · Primulaceae · Kübelpflanze im Gartencenter
 
-**Belege** [flora:gbif8377689](Quellen.md#flora-gbif8377689) · [flora:obi2191178758133](Quellen.md#flora-obi2191178758133)
+**Siehe auch** [Echte Schlüsselblume im Kübel](dekor.md#dekor.fl-315)
+
+**Belege** [flora:gbif8377689](Quellen.md#flora-gbif8377689) · [flora:obi2191178758133](Quellen.md#flora-obi2191178758133) · Kübel · Stern · 20 cm · native/TalTests/HallTests.cs · Gartencenter Echte Schlüsselblume
 
 <a id="fl-316"></a>
 ## Färber-Resede
@@ -3140,11 +3160,13 @@ Reseda luteola · Resedaceae
 <a id="fl-317"></a>
 ## Gewöhnlicher Natternkopf
 
-FL-317 · Art · Katalogisiert
+FL-317 · Art · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
-Echium vulgare · Boraginaceae
+Echium vulgare · Boraginaceae · Kübelpflanze im Gartencenter
 
-**Belege** [flora:gbif2925892](Quellen.md#flora-gbif2925892) · [flora:obi2191164692434](Quellen.md#flora-obi2191164692434)
+**Siehe auch** [Gewöhnlicher Natternkopf im Kübel](dekor.md#dekor.fl-317)
+
+**Belege** [flora:gbif2925892](Quellen.md#flora-gbif2925892) · [flora:obi2191164692434](Quellen.md#flora-obi2191164692434) · Kübel · Stern · 60 cm · native/TalTests/HallTests.cs · Gartencenter Gewöhnlicher Natternkopf
 
 <a id="fl-318"></a>
 ## Gewöhnliche Schafgarbe
@@ -3167,55 +3189,57 @@ Hypericum perforatum · Hypericaceae
 <a id="fl-320"></a>
 ## Großes Löwenmäulchen
 
-FL-320 · Art · Katalogisiert
+FL-320 · Art · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
-Antirrhinum majus · Plantaginaceae
+Antirrhinum majus · Plantaginaceae · Kübelpflanze im Gartencenter
 
-**Belege** [flora:gbif3172001](Quellen.md#flora-gbif3172001) · [flora:obi2191178757556](Quellen.md#flora-obi2191178757556)
+**Siehe auch** [Großes Löwenmäulchen im Kübel](dekor.md#dekor.fl-320)
+
+**Belege** [flora:gbif3172001](Quellen.md#flora-gbif3172001) · [flora:obi2191178757556](Quellen.md#flora-obi2191178757556) · Kübel · Stern · 50 cm · native/TalTests/HallTests.cs · Gartencenter Großes Löwenmäulchen
 
 <a id="fl-321"></a>
 ## Purpur-Sonnenhut
 
-FL-321 · Art · Katalogisiert
+FL-321 · Art · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
-Echinacea purpurea · Asteraceae
+Echinacea purpurea · Asteraceae · Kübelpflanze im Gartencenter
 
-**Siehe auch** [Sperli's Clio](sort.md#sort.sperlisclio)
+**Siehe auch** [Purpur-Sonnenhut im Kübel](dekor.md#dekor.fl-321) · [Sperli's Clio](sort.md#sort.sperlisclio)
 
-**Belege** [flora:gbif3150935](Quellen.md#flora-gbif3150935) · [flora:obi9291410](Quellen.md#flora-obi9291410)
+**Belege** [flora:gbif3150935](Quellen.md#flora-gbif3150935) · [flora:obi9291410](Quellen.md#flora-obi9291410) · Kübel · Stern · 80 cm · native/TalTests/HallTests.cs · Gartencenter Purpur-Sonnenhut
 
 <a id="fl-322"></a>
 ## Rauer Sonnenhut
 
-FL-322 · Art · Katalogisiert
+FL-322 · Art · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
-Rudbeckia hirta · Asteraceae
+Rudbeckia hirta · Asteraceae · Kübelpflanze im Gartencenter
 
-**Siehe auch** [Denver Daisy](sort.md#sort.denverdaisy)
+**Siehe auch** [Rauer Sonnenhut im Kübel](dekor.md#dekor.fl-322) · [Denver Daisy](sort.md#sort.denverdaisy)
 
-**Belege** [flora:gbif3114225](Quellen.md#flora-gbif3114225) · [flora:obi6713549](Quellen.md#flora-obi6713549)
+**Belege** [flora:gbif3114225](Quellen.md#flora-gbif3114225) · [flora:obi6713549](Quellen.md#flora-obi6713549) · Kübel · Stern · 60 cm · native/TalTests/HallTests.cs · Gartencenter Rauer Sonnenhut
 
 <a id="fl-323"></a>
 ## Feuersalbei
 
-FL-323 · Art · Katalogisiert
+FL-323 · Art · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
-Salvia splendens · Lamiaceae
+Salvia splendens · Lamiaceae · Kübelpflanze im Gartencenter
 
-**Siehe auch** [Sperli's Carabiniere](sort.md#sort.sperliscarabiniere)
+**Siehe auch** [Feuersalbei im Kübel](dekor.md#dekor.fl-323) · [Sperli's Carabiniere](sort.md#sort.sperliscarabiniere)
 
-**Belege** [flora:gbif8249932](Quellen.md#flora-gbif8249932) · [flora:obi9291691](Quellen.md#flora-obi9291691)
+**Belege** [flora:gbif8249932](Quellen.md#flora-gbif8249932) · [flora:obi9291691](Quellen.md#flora-obi9291691) · Kübel · Stern · 35 cm · native/TalTests/HallTests.cs · Gartencenter Feuersalbei
 
 <a id="fl-324"></a>
 ## Wald-Vergissmeinnicht
 
-FL-324 · Art · Katalogisiert
+FL-324 · Art · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
-Myosotis sylvatica · Boraginaceae
+Myosotis sylvatica · Boraginaceae · Kübelpflanze im Gartencenter
 
-**Siehe auch** [Indigo Compacta](sort.md#sort.indigocompacta)
+**Siehe auch** [Wald-Vergissmeinnicht im Kübel](dekor.md#dekor.fl-324) · [Indigo Compacta](sort.md#sort.indigocompacta)
 
-**Belege** [flora:gbif5341175](Quellen.md#flora-gbif5341175) · [flora:obi9281759](Quellen.md#flora-obi9281759)
+**Belege** [flora:gbif5341175](Quellen.md#flora-gbif5341175) · [flora:obi9281759](Quellen.md#flora-obi9281759) · Kübel · Stern · 25 cm · native/TalTests/HallTests.cs · Gartencenter Wald-Vergissmeinnicht
 
 <a id="fl-325"></a>
 ## Vielblättrige Lupine
@@ -3231,31 +3255,35 @@ Lupinus polyphyllus · Fabaceae · Vorsicht
 <a id="fl-326"></a>
 ## Garten-Stiefmütterchen
 
-FL-326 · Hybride · Katalogisiert
+FL-326 · Hybride · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
-Viola × wittrockiana · Violaceae · Viola wittrockiana
+Viola × wittrockiana · Violaceae · Viola wittrockiana · Kübelpflanze im Gartencenter
 
-**Siehe auch** [Schweizer Riesen](sort.md#sort.schweizerriesen)
+**Siehe auch** [Garten-Stiefmütterchen im Kübel](dekor.md#dekor.fl-326) · [Schweizer Riesen](sort.md#sort.schweizerriesen)
 
-**Belege** [flora:gbif5331389](Quellen.md#flora-gbif5331389) · [flora:obi9281528](Quellen.md#flora-obi9281528)
+**Belege** [flora:gbif5331389](Quellen.md#flora-gbif5331389) · [flora:obi9281528](Quellen.md#flora-obi9281528) · Kübel · Stern · 20 cm · native/TalTests/HallTests.cs · Gartencenter Garten-Stiefmütterchen
 
 <a id="fl-327"></a>
 ## Winteraster
 
-FL-327 · Art · Katalogisiert
+FL-327 · Art · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
-Chrysanthemum indicum · Asteraceae · Hier bezeichnet Winteraster die im Angebot genannte Art Chrysanthemum indicum.
+Chrysanthemum indicum · Asteraceae · Hier bezeichnet Winteraster die im Angebot genannte Art Chrysanthemum indicum. · Kübelpflanze im Gartencenter
 
-**Belege** [flora:gbif3150814](Quellen.md#flora-gbif3150814) · [flora:obi2191116311987](Quellen.md#flora-obi2191116311987)
+**Siehe auch** [Winteraster im Kübel](dekor.md#dekor.fl-327)
+
+**Belege** [flora:gbif3150814](Quellen.md#flora-gbif3150814) · [flora:obi2191116311987](Quellen.md#flora-obi2191116311987) · Kübel · Stern · 50 cm · native/TalTests/HallTests.cs · Gartencenter Winteraster
 
 <a id="fl-328"></a>
 ## Sommer-Phlox
 
-FL-328 · Art · Katalogisiert
+FL-328 · Art · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
-Phlox drummondii · Polemoniaceae · Sommer-Flammenblume
+Phlox drummondii · Polemoniaceae · Sommer-Flammenblume · Kübelpflanze im Gartencenter
 
-**Belege** [flora:gbif2927723](Quellen.md#flora-gbif2927723) · [flora:obi9279878](Quellen.md#flora-obi9279878)
+**Siehe auch** [Sommer-Phlox im Kübel](dekor.md#dekor.fl-328)
+
+**Belege** [flora:gbif2927723](Quellen.md#flora-gbif2927723) · [flora:obi9279878](Quellen.md#flora-obi9279878) · Kübel · Stern · 40 cm · native/TalTests/HallTests.cs · Gartencenter Sommer-Phlox
 
 <a id="fl-329"></a>
 ## Duftwicke
@@ -3291,56 +3319,68 @@ Tropaeolum majus · Tropaeolaceae
 <a id="fl-332"></a>
 ## Schmuckkörbchen
 
-FL-332 · Art · Katalogisiert
+FL-332 · Art · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
-Cosmos bipinnatus · Asteraceae · Kosmee
+Cosmos bipinnatus · Asteraceae · Kosmee · Kübelpflanze im Gartencenter
 
-**Belege** [flora:gbif3098912](Quellen.md#flora-gbif3098912) · [flora:obi9291402](Quellen.md#flora-obi9291402)
+**Siehe auch** [Schmuckkörbchen im Kübel](dekor.md#dekor.fl-332)
+
+**Belege** [flora:gbif3098912](Quellen.md#flora-gbif3098912) · [flora:obi9291402](Quellen.md#flora-obi9291402) · Kübel · Stern · 80 cm · native/TalTests/HallTests.cs · Gartencenter Schmuckkörbchen
 
 <a id="fl-333"></a>
 ## Sommeraster
 
-FL-333 · Art · Katalogisiert
+FL-333 · Art · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
-Callistephus chinensis · Asteraceae
+Callistephus chinensis · Asteraceae · Kübelpflanze im Gartencenter
 
-**Belege** [flora:gbif3092946](Quellen.md#flora-gbif3092946) · [flora:obi9279852](Quellen.md#flora-obi9279852)
+**Siehe auch** [Sommeraster im Kübel](dekor.md#dekor.fl-333)
+
+**Belege** [flora:gbif3092946](Quellen.md#flora-gbif3092946) · [flora:obi9279852](Quellen.md#flora-obi9279852) · Kübel · Stern · 50 cm · native/TalTests/HallTests.cs · Gartencenter Sommeraster
 
 <a id="fl-334"></a>
 ## Garten-Fuchsschwanz
 
-FL-334 · Art · Katalogisiert
+FL-334 · Art · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
-Amaranthus caudatus · Amaranthaceae
+Amaranthus caudatus · Amaranthaceae · Kübelpflanze im Gartencenter
 
-**Belege** [flora:gbif6109611](Quellen.md#flora-gbif6109611) · [flora:obi9279928](Quellen.md#flora-obi9279928)
+**Siehe auch** [Garten-Fuchsschwanz im Kübel](dekor.md#dekor.fl-334)
+
+**Belege** [flora:gbif6109611](Quellen.md#flora-gbif6109611) · [flora:obi9279928](Quellen.md#flora-obi9279928) · Kübel · Stern · 80 cm · native/TalTests/HallTests.cs · Gartencenter Garten-Fuchsschwanz
 
 <a id="fl-335"></a>
 ## Zinnie
 
-FL-335 · Art · Katalogisiert
+FL-335 · Art · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
-Zinnia elegans · Asteraceae
+Zinnia elegans · Asteraceae · Kübelpflanze im Gartencenter
 
-**Belege** [flora:gbif3111754](Quellen.md#flora-gbif3111754) · [flora:obi9282070](Quellen.md#flora-obi9282070)
+**Siehe auch** [Zinnie im Kübel](dekor.md#dekor.fl-335)
+
+**Belege** [flora:gbif3111754](Quellen.md#flora-gbif3111754) · [flora:obi9282070](Quellen.md#flora-obi9282070) · Kübel · Stern · 50 cm · native/TalTests/HallTests.cs · Gartencenter Zinnie
 
 <a id="fl-336"></a>
 ## Bartnelke
 
-FL-336 · Art · Katalogisiert
+FL-336 · Art · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
-Dianthus barbatus · Caryophyllaceae
+Dianthus barbatus · Caryophyllaceae · Kübelpflanze im Gartencenter
 
-**Belege** [flora:gbif3085421](Quellen.md#flora-gbif3085421) · [flora:obi9290602](Quellen.md#flora-obi9290602)
+**Siehe auch** [Bartnelke im Kübel](dekor.md#dekor.fl-336)
+
+**Belege** [flora:gbif3085421](Quellen.md#flora-gbif3085421) · [flora:obi9290602](Quellen.md#flora-obi9290602) · Kübel · Stern · 45 cm · native/TalTests/HallTests.cs · Gartencenter Bartnelke
 
 <a id="fl-337"></a>
 ## Einjähriges Schleierkraut
 
-FL-337 · Art · Katalogisiert
+FL-337 · Art · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
-Gypsophila elegans · Caryophyllaceae
+Gypsophila elegans · Caryophyllaceae · Kübelpflanze im Gartencenter
 
-**Belege** [flora:gbif5384466](Quellen.md#flora-gbif5384466) · [flora:obi7747645](Quellen.md#flora-obi7747645)
+**Siehe auch** [Einjähriges Schleierkraut im Kübel](dekor.md#dekor.fl-337)
+
+**Belege** [flora:gbif5384466](Quellen.md#flora-gbif5384466) · [flora:obi7747645](Quellen.md#flora-obi7747645) · Kübel · Stern · 45 cm · native/TalTests/HallTests.cs · Gartencenter Einjähriges Schleierkraut
 
 <a id="fl-338"></a>
 ## Erdbeerspinat
@@ -3354,17 +3394,21 @@ Blitum virgatum · Amaranthaceae · Echter Erdbeerspinat,Chenopodium foliosum ·
 <a id="fl-339"></a>
 ## Löffelkraut
 
-FL-339 · Art · Katalogisiert
+FL-339 · Art · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
-Cochlearia officinalis · Brassicaceae · Echtes Löffelkraut
+Cochlearia officinalis · Brassicaceae · Echtes Löffelkraut · Kübelpflanze im Gartencenter
 
-**Belege** [flora:gbif5373276](Quellen.md#flora-gbif5373276) · [flora:obi2191116305030](Quellen.md#flora-obi2191116305030)
+**Siehe auch** [Löffelkraut im Kübel](dekor.md#dekor.fl-339)
+
+**Belege** [flora:gbif5373276](Quellen.md#flora-gbif5373276) · [flora:obi2191116305030](Quellen.md#flora-obi2191116305030) · Kübel · Busch · 25 cm · native/TalTests/HallTests.cs · Gartencenter Löffelkraut
 
 <a id="fl-340"></a>
 ## Pimpinelle
 
-FL-340 · Art · Katalogisiert
+FL-340 · Art · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
-Sanguisorba minor · Rosaceae · Kleiner Wiesenknopf,Poterium sanguisorba · Der Kleine Wiesenknopf gehört zu den Rosengewächsen. Er wird auch als Poterium sanguisorba geführt.
+Sanguisorba minor · Rosaceae · Kleiner Wiesenknopf,Poterium sanguisorba · Der Kleine Wiesenknopf gehört zu den Rosengewächsen. Er wird auch als Poterium sanguisorba geführt. · Kübelpflanze im Gartencenter
 
-**Belege** [flora:gbif3029430](Quellen.md#flora-gbif3029430) · [flora:obi7742448](Quellen.md#flora-obi7742448)
+**Siehe auch** [Pimpinelle im Kübel](dekor.md#dekor.fl-340)
+
+**Belege** [flora:gbif3029430](Quellen.md#flora-gbif3029430) · [flora:obi7742448](Quellen.md#flora-obi7742448) · Kübel · Busch · 40 cm · native/TalTests/HallTests.cs · Gartencenter Pimpinelle

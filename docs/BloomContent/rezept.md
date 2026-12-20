@@ -145,7 +145,7 @@ Ruten sortieren und zu Boden, Wand und Henkel verarbeiten. Arbeitszeit statt Mas
 
 rezept.sauce · Grundrezept · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
 
-3 × Tomaten + 2 l Wasser. 1 Nächte. 4,00 €.
+3 × Tomaten + 2 l Wasser. 1 Nacht. 4,00 €.
 
 **Siehe auch** [Einkochküche](bau.md#bau.kitchen) · [Tomate](ware.md#ware.tomato) · [Tomatensoße](ware.md#ware.sauce)
 
@@ -167,7 +167,7 @@ rezept.jam · Grundrezept · Katalogisiert · Datenstruktur vollständig · Simu
 
 rezept.broth · Grundrezept · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
 
-1 × Karpfen + 2 l Wasser. 1 Nächte. 1,85 €.
+1 × Karpfen + 2 l Wasser. 1 Nacht. 1,85 €.
 
 **Siehe auch** [Einkochküche](bau.md#bau.kitchen) · [Karpfen](ware.md#ware.carp) · [Karpfenfond](ware.md#ware.broth)
 
@@ -178,7 +178,7 @@ rezept.broth · Grundrezept · Katalogisiert · Datenstruktur vollständig · Si
 
 rezept.aspic · Grundrezept · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
 
-1 × Schleie + 2 l Wasser. 1 Nächte. 1,85 €.
+1 × Schleie + 2 l Wasser. 1 Nacht. 1,85 €.
 
 **Siehe auch** [Einkochküche](bau.md#bau.kitchen) · [Schleie](ware.md#ware.tench) · [Schleie in Aspik](ware.md#ware.aspic)
 
@@ -189,18 +189,29 @@ rezept.aspic · Grundrezept · Katalogisiert · Datenstruktur vollständig · Si
 
 rezept.beetjar · Grundrezept · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
-2 × Rote Bete + 2 l Wasser. 1 Nächte. 2,25 €.
+2 × Rote Bete + 2 l Wasser. 1 Nacht. 2,25 €.
 
 **Siehe auch** [Einkochküche](bau.md#bau.kitchen) · [Rote Bete](ware.md#ware.beet) · [Bete im Glas](ware.md#ware.beetjar)
 
 **Belege** [spiel](Quellen.md#spiel) · JarIcon · beetjar · native/TalTests/BotanyTests.cs · Hofküche Bete im Glas
+
+<a id="rezept.kalejar"></a>
+## Grünkohl im Glas
+
+rezept.kalejar · Grundrezept · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
+
+1 × Grünkohl + 2 l Wasser. 2 Nächte. 2,10 €.
+
+**Siehe auch** [Einkochküche](bau.md#bau.kitchen) · [Grünkohl](ware.md#ware.kale) · [Grünkohl im Glas](ware.md#ware.kalejar)
+
+**Belege** [spiel](Quellen.md#spiel) · JarIcon · kalejar · native/TalTests/BotanyTests.cs · Hofküche Grünkohl im Glas
 
 <a id="rezept.peasoup"></a>
 ## Erbsensuppe
 
 rezept.peasoup · Grundrezept · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
-2 × Erbse + 2 l Wasser. 1 Nächte. 2,75 €.
+2 × Erbse + 2 l Wasser. 1 Nacht. 2,75 €.
 
 **Siehe auch** [Einkochküche](bau.md#bau.kitchen) · [Erbse](ware.md#ware.pea) · [Erbsensuppe](ware.md#ware.peasoup)
 
@@ -222,11 +233,22 @@ rezept.beanjar · Grundrezept · Katalogisiert · Datenstruktur vollständig · 
 
 rezept.zucjar · Grundrezept · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
-2 × Zucchini + 2 l Wasser. 1 Nächte. 3,20 €.
+2 × Zucchini + 2 l Wasser. 1 Nacht. 3,20 €.
 
 **Siehe auch** [Einkochküche](bau.md#bau.kitchen) · [Zucchini](ware.md#ware.zucchini) · [Zucchinirelish](ware.md#ware.zucjar)
 
 **Belege** [spiel](Quellen.md#spiel) · JarIcon · zucjar · native/TalTests/BotanyTests.cs · Hofküche Zucchinirelish
+
+<a id="rezept.pesto"></a>
+## Basilikumpesto
+
+rezept.pesto · Grundrezept · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
+
+1 × Basilikum + 2 l Wasser. 1 Nacht. 3,40 €.
+
+**Siehe auch** [Einkochküche](bau.md#bau.kitchen) · [Basilikum](ware.md#ware.basil) · [Basilikumpesto](ware.md#ware.pesto)
+
+**Belege** [spiel](Quellen.md#spiel) · JarIcon · pesto · native/TalTests/BotanyTests.cs · Hofküche Basilikumpesto
 
 <a id="rezept.cucjar"></a>
 ## Gewürzgurken
@@ -244,22 +266,55 @@ rezept.cucjar · Grundrezept · Katalogisiert · Datenstruktur vollständig · S
 
 rezept.onionjar · Grundrezept · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
-2 × Zwiebel + 2 l Wasser. 1 Nächte. 2,85 €.
+2 × Zwiebel + 2 l Wasser. 1 Nacht. 2,85 €.
 
 **Siehe auch** [Einkochküche](bau.md#bau.kitchen) · [Zwiebel](ware.md#ware.onion) · [Zwiebelconfit](ware.md#ware.onionjar)
 
 **Belege** [spiel](Quellen.md#spiel) · JarIcon · onionjar · native/TalTests/BotanyTests.cs · Hofküche Zwiebelconfit
+
+<a id="rezept.garlicjar"></a>
+## Eingelegter Knoblauch
+
+rezept.garlicjar · Grundrezept · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
+
+2 × Knoblauch + 2 l Wasser. 2 Nächte. 2,20 €.
+
+**Siehe auch** [Einkochküche](bau.md#bau.kitchen) · [Knoblauch](ware.md#ware.garlic) · [Eingelegter Knoblauch](ware.md#ware.garlicjar)
+
+**Belege** [spiel](Quellen.md#spiel) · JarIcon · garlicjar · native/TalTests/BotanyTests.cs · Hofküche Eingelegter Knoblauch
+
+<a id="rezept.brocsoup"></a>
+## Brokkolisuppe
+
+rezept.brocsoup · Grundrezept · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
+
+1 × Brokkoli + 2 l Wasser. 1 Nacht. 2,60 €.
+
+**Siehe auch** [Einkochküche](bau.md#bau.kitchen) · [Brokkoli](ware.md#ware.broccoli) · [Brokkolisuppe](ware.md#ware.brocsoup)
+
+**Belege** [spiel](Quellen.md#spiel) · JarIcon · brocsoup · native/TalTests/BotanyTests.cs · Hofküche Brokkolisuppe
 
 <a id="rezept.potsalad"></a>
 ## Kartoffelsalat
 
 rezept.potsalad · Grundrezept · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
-3 × Kartoffel + 2 l Wasser. 1 Nächte. 2,10 €.
+3 × Kartoffel + 2 l Wasser. 1 Nacht. 2,10 €.
 
 **Siehe auch** [Einkochküche](bau.md#bau.kitchen) · [Kartoffel](ware.md#ware.potato) · [Kartoffelsalat](ware.md#ware.potsalad)
 
 **Belege** [spiel](Quellen.md#spiel) · JarIcon · potsalad · native/TalTests/BotanyTests.cs · Hofküche Kartoffelsalat
+
+<a id="rezept.celerysalad"></a>
+## Selleriesalat
+
+rezept.celerysalad · Grundrezept · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
+
+2 × Sellerie + 2 l Wasser. 1 Nacht. 2,30 €.
+
+**Siehe auch** [Einkochküche](bau.md#bau.kitchen) · [Sellerie](ware.md#ware.celery) · [Selleriesalat](ware.md#ware.celerysalad)
+
+**Belege** [spiel](Quellen.md#spiel) · JarIcon · celerysalad · native/TalTests/BotanyTests.cs · Hofküche Selleriesalat
 
 <a id="rezept.mintsyrup"></a>
 ## Minzsirup

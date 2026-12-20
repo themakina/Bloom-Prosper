@@ -8,7 +8,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     void JarIcon(string key,float x,float y,float size)  // ↳ Definiert die Aktion JarIcon
     {  // ↳ Beginn von JarIcon
         float s=size/100;  // ↳ Initialisiert s mit size/100
-        Color red=new(key switch{"broth"=>"b57223","aspic"=>"557977","sauce"=>"c44623","peasoup"=>"779a35","beanjar"=>"487d3c","zucjar"=>"b9a03b",_=>"932046"});  // ↳ Initialisiert red mit eine neue Instanz mit (key switch{"broth"=>"b57223","aspic"…
+        Color red=new(key switch{"broth"=>"b57223","aspic"=>"557977","sauce"=>"c44623","peasoup"=>"779a35","beanjar"=>"487d3c","zucjar"=>"b9a03b",  // ↳ Etikettfarbe nach Inhalt, Weinrot für Rote Bete und Früchte.
+            "pesto"=>"4f7a2a","kalejar"=>"3c5a2a","brocsoup"=>"7a9a3a","celerysalad"=>"cdbf7a","garlicjar"=>"d9cfa6",_=>"932046"});  // ↳ Grün für Pesto, Grünkohl und Brokkolisuppe, Hell für Sellerie und Knoblauch.
         void Part(float a,float b,float w,float h,string html,int corners=8)=>  // ↳ Definiert die lokale Funktion Part
             Box(x+a*s,y+b*s,w*s,h*s,new Color(html),Math.Max(1,(int)(s*corners)));  // ↳ Ruft Box auf
         if(Valley.Library.Recipes.TryGetValue(key,out var product))red=new(product.Cooking!.Color);  // ↳ Setzt red auf eine neue Instanz mit (product.Cooking!.Color), falls Valley.Library.Recipes.TryGetValue(key…

@@ -132,7 +132,7 @@ static class BotanyTests  // ↳ Definiert die Klasse BotanyTests
         }  // ↳ Ende von Zählschleife
         Check(plant.Crop==""&&Reload(v).Diary.Picks[p.Key].Rounds==g.Cycles,"Erntefolge");  // ↳ Prüft „Erntefolge“
     }  // ↳ Ende von Round
-    // Grundkulturen (BP-123): Jede Kultur des Ursprungsspiels einzeln vom Saatkauf über Hacken, Aussaat, Pflege und Ernte
+    // Grundkulturen (BP-115.07): Jede Kultur des Ursprungsspiels einzeln vom Saatkauf über Hacken, Aussaat, Pflege und Ernte
     // bis zum Dorfverkauf. Jede Ernterunde folgt auf einen geladenen Spielstand und wird gegen Kasse und Gegenkonto geprüft.
     static void Basic(PlantProfile p){  // ↳ Definiert die Aktion Basic
         var v=Valley.Create(61);  // ↳ Handstart mit 32 € wie im Spiel.

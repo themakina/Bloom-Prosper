@@ -72,7 +72,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         }  // ↳ Ende beider Einkaufsproben.
         GD.Print("OK GRUNDKULTUR 3D · Harzfeuer F1 öffnet Tomatensaat, Delikett ohne Erbsenersatz, Liste, Entwurf und Geld unverändert");  // ↳ Bestätigt die geprüften Einkaufswege.
     }  // ↳ Ende der Sortenprobe.
-    IEnumerable<int> PotChecks(){  // ↳ Prüft den Weg von der Kübelkarte im Hofatlas zum Gartencenter und zum Aufstellen (BP-018, BP-123).
+    IEnumerable<int> PotChecks(){  // ↳ Prüft den Weg von der Kübelkarte im Hofatlas zum Gartencenter und zum Aufstellen (BP-018, BP-036.03).
         LoadWorld(Valley.Create(263));yield return 0;  // ↳ Eigener Testhof im Frühling, Kräuter sind im Angebot.
         const string key="FL-032";  // ↳ Currykraut aus der Abteilung Kräuter. Die Vorgabe des Kübelplans ist Lavendel, so zählt nur die Übernahme aus dem Atlas.
         var card=Valley.Library.Cards["dekor."+key];  // ↳ Die Karte aus dem Katalog, nicht die Pflanzenart.

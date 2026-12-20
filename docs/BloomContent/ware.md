@@ -396,11 +396,22 @@ ware.spinach · Frischware · Katalogisiert · Datenstruktur vollständig · Sim
 
 ware.kale · Frischware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
-13,95 € Grundpreis. Für Herbst und Winter. Die Blätter wachsen nach. Bei langem Anbau den Nährstoffvorrat prüfen.
+13,95 € Grundpreis. Für Herbst und Winter. Die Blätter wachsen nach. Bei langem Anbau den Nährstoffvorrat prüfen. Eine Ernte ergibt ein Glas Grünkohl.
 
-**Siehe auch** [Grünkohl](flora.md#fl-069) · [Emil](firma.md#firma.inn) · [Grünkohl · Saatgut](saat.md#saat.kale)
+**Siehe auch** [Grünkohl](flora.md#fl-069) · [Emil](firma.md#firma.inn) · [Grünkohl im Glas](rezept.md#rezept.kalejar) · [Grünkohl · Saatgut](saat.md#saat.kale)
 
 **Belege** [spiel](Quellen.md#spiel) · Waren · kale · native/TalTests/BotanyTests.cs · Kulturfolge Grünkohl
+
+<a id="ware.kalejar"></a>
+## Grünkohl im Glas
+
+ware.kalejar · Küchenware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
+
+21,90 € Grundpreis.
+
+**Siehe auch** [Grünkohl im Glas](rezept.md#rezept.kalejar) · [Emil](firma.md#firma.inn)
+
+**Belege** [spiel](Quellen.md#spiel) · Waren · kalejar · native/TalTests/BotanyTests.cs · Hofküche Grünkohl im Glas
 
 <a id="ware.kohlrabi"></a>
 ## Kohlrabi
@@ -484,11 +495,22 @@ ware.zucjar · Küchenware · Katalogisiert · Datenstruktur vollständig · Sim
 
 ware.basil · Frischware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
-7,15 € Grundpreis. Die Triebspitzen treiben nach dem Schnitt erneut aus. Entweder sofort verkaufen oder weitere Schnitte abwarten.
+7,15 € Grundpreis. Die Triebspitzen treiben nach dem Schnitt erneut aus. Entweder sofort verkaufen oder weitere Schnitte abwarten. Ein Schnitt ergibt ein Glas Basilikumpesto.
 
-**Siehe auch** [Basilikum](flora.md#fl-013) · [Mila](firma.md#firma.cafe) · [Basilikum · Saatgut](saat.md#saat.basil)
+**Siehe auch** [Basilikum](flora.md#fl-013) · [Mila](firma.md#firma.cafe) · [Basilikumpesto](rezept.md#rezept.pesto) · [Basilikum · Saatgut](saat.md#saat.basil)
 
 **Belege** [spiel](Quellen.md#spiel) · Waren · basil · native/TalTests/BotanyTests.cs · Kulturfolge Basilikum
+
+<a id="ware.pesto"></a>
+## Basilikumpesto
+
+ware.pesto · Küchenware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
+
+15,90 € Grundpreis.
+
+**Siehe auch** [Basilikumpesto](rezept.md#rezept.pesto) · [Mila](firma.md#firma.cafe)
+
+**Belege** [spiel](Quellen.md#spiel) · Waren · pesto · native/TalTests/BotanyTests.cs · Hofküche Basilikumpesto
 
 <a id="ware.chive"></a>
 ## Schnittlauch
@@ -550,11 +572,22 @@ ware.onionjar · Küchenware · Katalogisiert · Datenstruktur vollständig · S
 
 ware.garlic · Frischware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
-15,60 € Grundpreis. Im Herbst stecken, im Winter ruhen lassen. Wenig Wasser, lange Lagerzeit. Dieselbe Familie wie Zwiebel und Schnittlauch.
+15,60 € Grundpreis. Im Herbst stecken, im Winter ruhen lassen. Wenig Wasser, lange Lagerzeit. Dieselbe Familie wie Zwiebel und Schnittlauch. Zwei Knollen gleicher Güte ergeben ein Glas eingelegten Knoblauch.
 
-**Siehe auch** [Knoblauch](flora.md#fl-102) · [Emil](firma.md#firma.inn) · [Knoblauch · Saatgut](saat.md#saat.garlic)
+**Siehe auch** [Knoblauch](flora.md#fl-102) · [Emil](firma.md#firma.inn) · [Eingelegter Knoblauch](rezept.md#rezept.garlicjar) · [Knoblauch · Saatgut](saat.md#saat.garlic)
 
 **Belege** [spiel](Quellen.md#spiel) · Waren · garlic · native/TalTests/BotanyTests.cs · Kulturfolge Knoblauch
+
+<a id="ware.garlicjar"></a>
+## Eingelegter Knoblauch
+
+ware.garlicjar · Küchenware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
+
+43,50 € Grundpreis.
+
+**Siehe auch** [Eingelegter Knoblauch](rezept.md#rezept.garlicjar) · [Emil](firma.md#firma.inn)
+
+**Belege** [spiel](Quellen.md#spiel) · Waren · garlicjar · native/TalTests/BotanyTests.cs · Hofküche Eingelegter Knoblauch
 
 <a id="ware.lambslettuce"></a>
 ## Feldsalat
@@ -594,11 +627,22 @@ ware.fennel · Frischware · Katalogisiert · Datenstruktur vollständig · Simu
 
 ware.broccoli · Frischware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
-14,40 € Grundpreis. Geerntet wird die grüne Blütenknospe. Danach treiben kleinere Seitenröschen nach. Viel Stickstoff, kühle Zeit bevorzugt.
+14,40 € Grundpreis. Geerntet wird die grüne Blütenknospe. Danach treiben kleinere Seitenröschen nach. Viel Stickstoff, kühle Zeit bevorzugt. Ein Kopf ergibt ein Glas Brokkolisuppe.
 
-**Siehe auch** [Brokkoli](flora.md#fl-022) · [Johann](firma.md#firma.mill) · [Brokkoli · Saatgut](saat.md#saat.broccoli)
+**Siehe auch** [Brokkoli](flora.md#fl-022) · [Johann](firma.md#firma.mill) · [Brokkolisuppe](rezept.md#rezept.brocsoup) · [Brokkoli · Saatgut](saat.md#saat.broccoli)
 
 **Belege** [spiel](Quellen.md#spiel) · Waren · broccoli · native/TalTests/BotanyTests.cs · Kulturfolge Brokkoli
+
+<a id="ware.brocsoup"></a>
+## Brokkolisuppe
+
+ware.brocsoup · Küchenware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
+
+22,40 € Grundpreis.
+
+**Siehe auch** [Brokkolisuppe](rezept.md#rezept.brocsoup) · [Lotte](firma.md#firma.market)
+
+**Belege** [spiel](Quellen.md#spiel) · Waren · brocsoup · native/TalTests/BotanyTests.cs · Hofküche Brokkolisuppe
 
 <a id="ware.watermelon"></a>
 ## Wassermelone
@@ -649,11 +693,22 @@ ware.potsalad · Küchenware · Katalogisiert · Datenstruktur vollständig · S
 
 ware.celery · Frischware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
-11,40 € Grundpreis. Lange Kultur mit hohem Kalibedarf. Die Knolle lagert gut. Dieselbe Familie wie Möhre, Petersilie und Fenchel.
+11,40 € Grundpreis. Lange Kultur mit hohem Kalibedarf. Die Knolle lagert gut. Dieselbe Familie wie Möhre, Petersilie und Fenchel. Zwei Knollen gleicher Güte ergeben ein Glas Selleriesalat.
 
-**Siehe auch** [Sellerie](flora.md#fl-180) · [Emil](firma.md#firma.inn) · [Sellerie · Saatgut](saat.md#saat.celery)
+**Siehe auch** [Sellerie](flora.md#fl-180) · [Emil](firma.md#firma.inn) · [Selleriesalat](rezept.md#rezept.celerysalad) · [Sellerie · Saatgut](saat.md#saat.celery)
 
 **Belege** [spiel](Quellen.md#spiel) · Waren · celery · native/TalTests/BotanyTests.cs · Kulturfolge Sellerie
+
+<a id="ware.celerysalad"></a>
+## Selleriesalat
+
+ware.celerysalad · Küchenware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
+
+32,50 € Grundpreis.
+
+**Siehe auch** [Selleriesalat](rezept.md#rezept.celerysalad) · [Emil](firma.md#firma.inn)
+
+**Belege** [spiel](Quellen.md#spiel) · Waren · celerysalad · native/TalTests/BotanyTests.cs · Hofküche Selleriesalat
 
 <a id="ware.mint"></a>
 ## Pfefferminze
