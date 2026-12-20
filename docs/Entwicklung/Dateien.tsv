@@ -101,6 +101,7 @@ docs/Hofgarten/Pruefstand.json	Quelle	Funktionsregister	–	–	JSON	–
 docs/Hofgarten/Qualitaet.psv	Quelle	Funktionsregister	–	–	UTF-8	–
 docs/Hofgarten/Quellen.tsv	Erzeugt	Funktionsregister	–	–	UTF-8	–
 docs/Hofgarten/Register.html.in	Quelle	Funktionsregister	–	–	UTF-8	–
+docs/Hofgarten/Ressourcen.tsv	Erzeugt	Funktionsregister	–	–	UTF-8	–
 docs/Hofgarten/Rueckverfolgung.tsv	Erzeugt	Funktionsregister	–	–	UTF-8	–
 docs/Hofgarten/Signaturen.psv	Quelle	Funktionsregister	–	–	UTF-8	–
 docs/Hofgarten/Sortiment.tsv	Erzeugt	Funktionsregister	–	–	UTF-8	–
@@ -478,6 +479,7 @@ native/Core/Measures.cs	Quelle	Gemeinsame Spielregeln	Kern	BP-069 BP-122	Quellte
 native/Core/Models.cs	Quelle	Gemeinsame Spielregeln	Kern	BP-113	Quelltext	–
 native/Core/Planting.cs	Quelle	Gemeinsame Spielregeln	Kern	BP-031	Quelltext	–
 native/Core/Profiles.cs	Quelle	Gemeinsame Spielregeln	Altkern	BP-112	Quelltext	–
+native/Core/SoilLayers.cs	Quelle	Gemeinsame Spielregeln	–	–	Quelltext	–
 native/Core/Trading.cs	Quelle	Gemeinsame Spielregeln	Altkern	BP-065 BP-050 BP-066	Quelltext	–
 native/Core/Work.cs	Quelle	Gemeinsame Spielregeln	Kern	BP-024	Quelltext	–
 native/Core/catalog.json	Quelle	Gemeinsame Spielregeln	Kern	BP-113	JSON	–

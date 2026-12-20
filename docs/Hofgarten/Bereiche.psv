@@ -2,6 +2,7 @@
 112|Altprüfung|native/Checks|*.cs
 113|Kern|native/Core|Models catalog.json
 032 040 030 031 034 006 103|Kern|native/Core|Cultivation
+040 043 103 032|Kern|native/Core|SoilLayers
 080 083|Kern|native/Core|Director
 069 122|Kern|native/Core|Euro Measures Decimals
 013|Kern|native/Core|Geometry
