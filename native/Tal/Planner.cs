@@ -809,7 +809,11 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             BedIcons(signs,true,Left,342,TextOn(new(Left,342),Ink));  // ↳ Trockenes Beet und Wurzelstau getrennt darstellen.
             string moisture=signs.Dry?"Wasserbedarf":signs.Soggy?"Staunässe":"Feuchte";  // ↳ Ohne Befund nur den Messwert nennen.
             T($"{moisture} {V.Game.Moisture(tile)} % · N {tile.Soil.N}  P {tile.Soil.P}  K {tile.Soil.K}",Left+waterLabel,342,Span-waterLabel,17,Ink);  // ↳ Beim Befund alle drei Nährstoffe erhalten.
-            T(tile.Weed?"Unkraut senkt die Qualität":tile.Crop==""?V.Game.Advice(tile,App.Crop,App.Density):"Erwartete Güte   ·   "+Valley.Content.Quality[V.Game.Grade(tile)],Left,377,Span,17,Fade);  // ↳ Ruft T auf
+            T(tile.Weed?"Unkraut senkt die Qualität":tile.Crop==""?V.Game.Advice(tile,App.Crop,App.Density):"Erwartete Güte   ·   "+Valley.Content.Quality[V.Game.Grade(tile)],Left,377,tile.Crop==""?Span:220,17,Fade);  // ↳ Bei bepflanzten Beeten bleibt neben Güte oder Unkraut der Einstieg zur Blattansicht frei.
+            if(tile.Crop!="")Button(Left+226,359,121,37,"Blattbild",()=>{  // ↳ Die Feldbeobachtung funktioniert ohne Sprachmodell.
+                if(V.By(b.Id)!=b||F.Find(b.Id)!=tile||tile.Crop==""){App.Tell("Wähle das bepflanzte Beet erneut.");return;}  // ↳ Verwendet nur die noch gültige Fläche.
+                OpenNature(b);climateTab=1;ShowLeafGuide(tile);  // ↳ Ermittelt auch bei einer freien Kontur den tatsächlichen Messpunkt.
+            },size:16,control:"Blattbild",advice:"Vergleiche Blattform, aktuelle Belastung und ältere Spuren auf diesem Beet.");  // ↳ Eine Sichtprüfung verbraucht keine Vorräte.
             string source=b.Kind=="glass"?"Unter Glas   ·   kein direkter Regen":F.Weather=="rain"?"Durch Regen bewässert":$"Freiland   ·   Bodenreserve {tile.Soil.Moisture} %";  // ↳ Initialisiert source mit je nach b.Kind=="glass" entweder "Unter Glas ·… oder F.Weather=…
             if(tile.Crop!=""){  // ↳ Führt den Zweig aus, wenn tile.Crop!=""
                 Button(Left+193,217,154,33,"Pflanzenbuch",()=>OpenPlant(Flora.Profiles[tile.Crop].Ref),size:15);  // ↳ Bietet „Pflanzenbuch“ als Aktion an
