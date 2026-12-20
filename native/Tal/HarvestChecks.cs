@@ -3,6 +3,29 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
 public partial class Main  // ↳ Definiert die Klasse Main
 {  // ↳ Beginn von Main
+    IEnumerable<int> ParcelWeightChecks(){  // ↳ Unterwegs nur die aktuell sichtbare Teilmenge wiegen
+        float light=0,heavy=0;int legs=0;  // ↳ Vergleich bei gleicher Packungszahl und getrennten Fahrten
+        foreach(int run in new[]{0,1,2}){  // ↳ Saatgut, Kompost und einen aufgeteilten Einkauf getrennt abholen
+            LoadWorld(Valley.Create(263));V.F.Money=900;yield return 0;  // ↳ Gleichen Hof und genügend Kaufkraft verwenden
+            Must(V.BuyBarrow().Ok,"Schubkarre kaufen");  // ↳ Dieselbe Karre wie bei der Ernte nutzen
+            var quote=run==2?V.QuoteBasket([new("compost",16),new("pea",12)]):V.QuoteBasket([new(run==0?"pea":"compost",12)]);  // ↳ Die letzte Fahrt enthält nur die restlichen Packungen
+            Must(V.Checkout(quote).Ok,"Wareneingang "+quote.Block);  // ↳ Vor der Abholung muss ein bezahlter Beleg vorliegen
+            var plan=V.EstimateHaul(null,false);  // ↳ Die im Lieferplan ausgewiesenen Gramm als Vergleich verwenden
+            Must(plan.Loads.Length==(run==2?2:1)&&V.CollectGoods().Ok,"Abholung mit Schubkarre "+plan.Block);  // ↳ Bei Platzmangel mehrere Wege verlangen
+            foreach(var load in plan.Loads){  // ↳ Vor dem Abladen einmal speichern
+                for(int i=0;i<5000&&!(V.PendingPurchase is {OnBoard:>0} o&&o.Delivered==load.Start&&V.Player.Next!=null);i++)V.Advance(.04);  // ↳ Den tatsächlichen Rückweg erreichen
+                Must(V.PendingPurchase is {} order&&order.Delivered==load.Start&&order.OnBoard==load.Units,"Teilfahrt "+load.Start);  // ↳ Der vorangehende Belegteil darf nicht nochmals zählen
+                LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Die Ladung aus den gespeicherten Aufträgen erneut aufbauen
+                var worker=World.Actor(V.Player);float expected=load.Grams/(1000f*plan.Kg);  // ↳ Das Gewicht der Fahrt mit der Tragfähigkeit vergleichen
+                Must(worker.DrawnUnits==load.Units&&Math.Abs(worker.WheelLoad-expected)<.00001f&&Math.Abs(worker.VisibleEffort-expected)<.001f,"Last und Haltung nach Laden "+worker.VisibleEffort+" / "+worker.WheelLoad+" / "+expected);  // ↳ Haltung und Reifenkontakt teilen eine Last
+                if(run==0)light=worker.WheelLoad;else if(run==1)heavy=worker.WheelLoad;  // ↳ Gleich große Einkäufe vergleichen
+                legs++;  // ↳ Nur erfolgreich beladene Rückfahrten zählen
+            }  // ↳ Die letzte Fahrt im normalen Ablauf abschließen
+            Drain();yield return 0;Must(V.PendingPurchase==null&&World.Actor(V.Player).DrawnUnits==0,"Nach Ablieferung keine Ware auf der Karre");  // ↳ Die Karre kehrt in ihren Ruheplatz zurück
+        }  // ↳ Kein angenommener Einfluss auf die Ernte
+        Must(heavy>light&&light>0&&legs==4,"Schwere und leichte Packungen");  // ↳ Gleich viele Beutel dürfen nicht gleich schwer wirken
+        GD.Print($"OK KARRENLAST · {legs} geladene Rückwege, je zwölf Saatportionen und Kompostbeutel, zwei Teilfahrten, nach Laden bis zur Ablieferung");  // ↳ Wiederholbaren Weg zur Gewichtsprüfung nennen
+    }  // ↳ Alle Fälle belassen die Fachbuchungen beim Spielkern
     void WheelChecks(){  // ↳ Die Reifenspur direkt unter dem sichtbaren Rad ablesen
         var actor=new Person();World.AddChild(actor);actor.Build(false,0);actor.QueueFree();  // ↳ Eigenes Lastmodell ohne Auftrag oder Buchung verwenden
         var field=new WindField();float clock=0;  // ↳ Ein isoliertes Kontaktfeld mit demselben Erholungsverlauf verwenden
@@ -136,6 +159,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Drain();yield return 0;  // ↳ Ruft Drain auf
         Must(V.Stock==V.Capacity&&V.F.Tiles.Count(t=>t.Ready)==4,"Ernte erhalten");  // ↳ Prüft „Ernte erhalten“
         WheelChecks();  // ↳ Den sichtbaren Reifen auch in der Vollprobe prüfen
+        foreach(int frame in ParcelWeightChecks())yield return frame;  // ↳ Zusätzliche Rückwege im langen und im kurzen Prüflauf durchspielen
         GD.Print("OK LAGERAUSWAHL · Platzwarnung, vier Beete bestätigt, vier reif geblieben");  // ↳ Gibt "OK LAGERAUSWAHL · Platzwarnung,… aus
     }  // ↳ Ende von HarvestChecks
 }  // ↳ Ende von Main

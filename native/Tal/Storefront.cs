@@ -116,8 +116,11 @@ public partial class Person  // ↳ Definiert die Klasse Person
         if(loadedKind=="store"&&parcelOrder==o&&cargoOffset==o.Delivered&&loadedUnits==o.OnBoard)return;  // ↳ Beendet den Aufruf, falls loadedKind=="store"&&parcelOrder=…
         parcelOrder=o;cargoOffset=o.Delivered;loadedKind="store";  // ↳ Setzt parcelOrder auf o
         int n=0;  // ↳ Initialisiert n mit 0
-        foreach(var (line,_,count) in o.Slice(o.Delivered,o.OnBoard))  // ↳ Setzt Packages fort
+        parcelGrams=0;  // ↳ Bei der nächsten Teilfahrt das vorige Gewicht vollständig entfernen
+        foreach(var (line,_,count) in o.Slice(o.Delivered,o.OnBoard)){  // ↳ Nur tatsächlich aufgeladene Packungen wiegen
+            parcelGrams+=Valley.RangeGoods[line.Key].Grams*count;  // ↳ Saat und schwere Säcke bei gleicher Stückzahl unterscheiden
             for(int i=0;i<count;i++)contents[n++]="pack."+line.Key;  // ↳ Wiederholt den Schritt, solange i<count
+        }  // ↳ Der unberührte Rest am Markt bleibt aus der Ladung heraus
         FillBaskets(n);  // ↳ Ruft FillBaskets mit n auf
     }  // ↳ Ende von Packages
     // A household carries the packs it took from the racks of the garden centre.

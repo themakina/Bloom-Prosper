@@ -79,7 +79,7 @@ public partial class Person  // ↳ Definiert die Klasse Person
         if(shopping!=null)desired=shoppingEffort;  // ↳ Im Fachmarkt zählen die tatsächlichen Gewichte.
         else if(action is "carry" or "holding" or "load" or "harvest" or "deliver" or "sell"){  // ↳ Auch der Rückweg vom Beet und das Absetzen haben eine Last.
             int limit=barrow?Valley.BarrowLimit:basketScale>1?Valley.BasketLimit:Valley.HandLimit;  // ↳ Dieselben Kapazitäten wie beim Befüllen der beiden Körbe verwenden.
-            desired=Math.Min(1,loadedUnits/(float)limit);  // ↳ Eine halbe Ladung beeinflusst den Gang schwächer als eine volle.
+            desired=barrow?WheelLoad:Math.Min(1,loadedUnits/(float)limit);  // ↳ Beim Schieben dasselbe Gewicht wie am Reifenkontakt abstützen
         }else if(action is "carry_can" or "hold_can" or "water" or "fill" or "store" or "hen_water"){  // ↳ Der Füllstand gehört zur Kanne im Bild.
             desired=.84f*startingLitres/Math.Max(.1f,capacity);  // ↳ Auch eine volle Kanne bleibt etwas leichter als die maximale Korblast.
         }  // ↳ Ende der Lastzuordnung.
