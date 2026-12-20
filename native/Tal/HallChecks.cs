@@ -21,6 +21,11 @@ public partial class WorldView  // ↳ Die Namensprobe liest das tatsächliche S
 
 internal partial class CentreView  // ↳ Die Probe liest die tatsächlichen Radachsen und Warenmodelle aus der Szene.
 {  // ↳ Diese Abfragen laufen nur im Fachmarkttest.
+    internal Texture2D? PrintedSeed(string key){  // ↳ Liest das tatsächlich verwendete Saatbild am Verkaufsmodell.
+        var mesh=models[key];  // ↳ Regal, Wagen und Warenausgabe besitzen denselben Modellschlüssel.
+        var print=mesh.SurfaceGetMaterial(mesh.GetSurfaceCount()-1) as ShaderMaterial;  // ↳ Die Druckfläche kommt nach der Packungsgeometrie.
+        return print?.GetShaderParameter("motif").As<Texture2D>();  // ↳ Eine fehlende Druckfläche ist kein Nachweis für ein Motiv.
+    }  // ↳ Es wird keine Ersatzzeichnung durch die Prüfung erzeugt.
     internal string? DeliverySign=>replenishment.IsVisibleInTree()?replenishment.Text:null;  // ↳ Ein ausgeblendeter alter Text gilt nicht als gültiger Hinweis.
     internal Basis[] RollingAxles()=>wheels.Where(w=>w.IsVisibleInTree()).Select(w=>w.Basis).ToArray();  // ↳ Nur sichtbare Rollen zählen, der Handkorb hat keine.
     internal int LoadedModels(string key)=>trolley.GetChildren().OfType<MultiMeshInstance3D>()  // ↳ Die im Kern gespeicherte Gesamtzahl allein erkennt eine abgeschnittene Ladung nicht.
@@ -38,6 +43,29 @@ public partial class Main  // ↳ Definiert die Klasse Main
             _Input(new InputEventMouseButton{Position=cursor,ButtonIndex=MouseButton.Left,Pressed=down});  // ↳ Ruft _Input auf
         QaInput=false;  // ↳ Setzt QaInput auf false
     }  // ↳ Ende von PressObject
+    IEnumerable<int> SeedPrintChecks(){  // ↳ Vergleicht die Saatmotive der beiden Packungsgrößen und öffnet die echte Produktansicht.
+        LoadWorld(Valley.Create(263));Open("");yield return 0;  // ↳ Die vorherige Abholung darf den Katalog nicht auf die Rampe umleiten.
+        phase="Saatbilder";  // ↳ Ordnet fehlende Bilder dem Katalog zu.
+        var seen=new HashSet<Texture2D>();  // ↳ Jede Kultur braucht eine eigene Druckvorlage.
+        var fallback=GD.Load<Texture2D>("res://Art/seed.webp");  // ↳ Das allgemeine Saatsymbol reicht als Sortenbild nicht aus.
+        foreach(var seed in Valley.RangeGoods.Values.Where(item=>item.Kind==SupplyKind.Saatgut)){  // ↳ Berücksichtigt auch künftig hinzukommende Saatarten.
+            var picture=World.Centre.PrintedSeed(seed.Key);  // ↳ Prüft die Bindung des Materials im Verkaufsraum.
+            Must(picture!=null&&picture!=fallback&&picture.GetWidth()>0&&seen.Add(picture)&&  // ↳ Die Bilder zweier Kulturen dürfen nicht auf dieselbe Vorlage zurückfallen.
+                picture==World.Centre.PrintedSeed("bulk."+seed.Key),"Eindeutiges Saatbild für "+seed.Key);  // ↳ Einzelportion und Sechserpack müssen dagegen zusammenpassen.
+        }  // ↳ Bis hierher ist kein Einkauf erfolgt.
+        Must(seen.Count>=30,"Alle dreißig Kulturmotive");  // ↳ Ein verkleinertes Sortiment darf die Prüfung nicht abkürzen.
+        var pea=World.Centre.PrintedSeed("pea");decimal cash=V.F.Money;  // ↳ Hält Vorlage und Hofkasse für die Rückkehr fest.
+        Open("shop");yield return 0;Hit("Fachmarkt");yield return 0;  // ↳ Wechselt über den Handel zu den Artikeln.
+        var search=Ui.Widget<LineEdit>("retail.search");  // ↳ Nutzt dieselbe Suche wie beim Einkauf.
+        search.Text=Valley.RangeGoods["pea"].Name;search.EmitSignal(LineEdit.SignalName.TextChanged,search.Text);yield return 0;  // ↳ Sucht nach dem aktuellen Artikelnamen.
+        Hit("Artikel pea");yield return 0;Hit("Produkt ansehen");yield return 0;  // ↳ Öffnet die Einzelportion in der Großansicht.
+        Must(Ui.HasPreview&&Ui.Examining&&Frozen,"Saatbeutel als drehbares Produkt");  // ↳ Ein leeres Datenblatt reicht nicht aus.
+        Hit("Vorschau größer");yield return 0;Hit("Vorschau rechts");yield return 0;  // ↳ Kontrolliert die Bedienung des Produkts.
+        Hit("Vorschau schließen");yield return 0;  // ↳ Die Ansicht legt nichts auf die Liste.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));Open("");yield return 0;  // ↳ Prüft die Wiederverwendung nach dem Laden.
+        Must(pea==World.Centre.PrintedSeed("bulk.pea")&&V.F.Money==cash&&V.PendingPurchase==null&&V.Cart==null,"Saatansicht ohne Kauf");  // ↳ Ein Modellwechsel darf keinen zweiten Druck oder Auftrag verursachen.
+        GD.Print($"OK SAATBILDER 3D · {seen.Count} eigene Motive für Einzel- und Großpackungen, vergrößern, drehen und laden ohne Kauf");  // ↳ Erfasst das gesamte Saatangebot des geprüften Markts.
+    }  // ↳ Der folgende Hallenweg beginnt mit leerem Wagen.
     IEnumerable<int> CartMotionChecks(){  // ↳ Folgt der echten Einkaufsfahrt bis knapp unter die Traggrenze.
         phase="Wagen und Mischladung";  // ↳ Trennt Fehler beim Einkauf von der späteren Abholung.
         var farm=Valley.Create(263);farm.F.Money=200;  // ↳ Das Gewicht soll vor dem verfügbaren Geld begrenzen.
@@ -917,6 +945,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         GD.Print("OK MARKTHALLE 3D · Weg, Schiebetür, Dachschnitt, Regalprojektion, Korb, Rückgabe, Kasse, Rampe, Transport, Laden, Saat und Kompost");  // ↳ Gibt "OK MARKTHALLE 3D · Weg,… aus
         foreach(var frame in PavilionChecks())yield return frame;  // ↳ Verknüpft den Außenverkauf mit der Hallen- und Vollprobe.
         foreach(var frame in ShelfSupplyChecks())yield return frame;  // ↳ Prüft vor der Mischabholung den Katalog und die automatische Nachbestellung.
+        foreach(var frame in SeedPrintChecks())yield return frame;  // ↳ Prüft die Bilder vor dem Beladen des nächsten Wagens.
         foreach(var frame in CartMotionChecks())yield return frame;  // ↳ Die Warenfahrt gehört zur begehbaren Halle und zur Vollprobe.
         foreach(var frame in MixedDockChecks())yield return frame;  // ↳ Danach den gemischten Einkauf mit einzeln gewählter Fahrt abholen.
         LoadWorld(Valley.Create(884));Open("");yield return 0;  // ↳ Ruft LoadWorld mit Valley.Create(884) auf
