@@ -400,6 +400,10 @@ LOG.update(Sockelgras="Sockelgras-Linux")  # ↳ Bindet die Maskenprüfung an de
 PROBE_TYPES.update(Sockelgras="Spiel")  # ↳ Die Probe nutzt die Weltanzeige ohne Bildausgabe.
 EVIDENCE.update(Sockelgras="Grasnarbe am Lampenfuß und Beetrand")  # ↳ Geprüft sind Lage und freie Zwischenfläche.
 
+LOG.update(Hofhilfekern="Hofhilfe-Linux", Hofhilfespiel="Hofhilfe-Linux")  # ↳ Bindet alle Proben der Hofhilfe an den gemeinsamen Stand.
+PROBE_TYPES.update(Hofhilfekern="Kern", Hofhilfespiel="Spiel")  # ↳ Trennt die fachliche Gegenprobe vom tatsächlichen Bedienweg.
+EVIDENCE.update(Hofhilfekern="Testhöfe, Hofhilfe und Übergaben", Hofhilfespiel="Kreuzung schützen, Saat prüfen und Kühlcharge finden")  # ↳ Nennt die getrennt geprüften Änderungen.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

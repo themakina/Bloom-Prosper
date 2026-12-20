@@ -805,3 +805,11 @@ beetmesspunkt|Tal/NatureInspector.cs|Tal/GardenChecks.cs|Punktwahlspiel|OK BEETM
 ortsschild|Tal/WorldView.cs|Tal/HallChecks.cs|Punktwahlspiel|OK NAMENSVORSCHLAG ·|TownNameChecks
 erdsaum|Tal/FreeBeds.cs|Tal/SketchChecks.cs|Punktwahlspiel|OK GRASKANTE ·|GrassEdgeChecks
 sockelgras|Tal/Sod.cs|Tal/FreeBuildChecks.cs|Sockelgras|OK SOCKELGRAS ·|FineHitChecks
+testhoefe|TalCore/Valley.cs|TalTests/StoreTests.cs|Hofhilfekern|OK SECHS HÖFE ·|SixFarms
+zuchthinweis|TalCore/GardenDiary.cs|TalTests/BreedingTests.cs|Hofhilfekern|OK ZUCHTHINWEIS ·|HarvestHints
+zuchtschutz|Tal/WorldMenu.cs|Tal/BreedingChecks.cs|Hofhilfespiel|OK KREUZUNGSSCHUTZ ·|BreedingChecks
+saathinweis|TalCore/SeedDemand.cs|TalTests/GuideTests.cs|Hofhilfekern|OK SAATHINWEIS ·|SeedHints
+saatsperre|Tal/SeedShopping.cs|Tal/ShopChecks.cs|Hofhilfespiel|OK SAATSPERRE ·|SeedReturnChecks
+kuehlhinweis|TalCore/Hauling.cs|TalTests/SalesPathsTests.cs|Hofhilfekern|OK KÜHLHINWEIS ·|ColdHintChecks
+kuehlweg|Tal/SalesPathWindow.cs|Tal/FreightChecks.cs|Hofhilfespiel|OK KÜHLWEG ·|ColdHintPathChecks
+uebergabebilanz|TalCore/Freight.cs|TalTests/HaulTests.cs|Hofhilfekern|OK ÜBERGABEBILANZ ·|HandoverBalance

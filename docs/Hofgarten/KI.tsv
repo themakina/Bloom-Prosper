@@ -839,3 +839,8 @@ BP-074.16	Gemüsehändler im Obst- und Gemüseladen – eine saisonale Abokiste 
 BP-074.17	Tierzüchter – eine nachgezogene Henne verantwortlich vermitteln	population	Bloom Population	Geplant	–
 BP-074.18	Hotelier in der Landpension – Zimmer und Frühstück getrennt buchen	enterprise	Bloom Enterprise	Geplant	–
 BP-134.05	Einzelne Objekte auswählen und konfigurieren	interaction	Bedienung	Geplant	–
+BP-094.09	Ein freiwilliges Vorhaben nach dem Hofaufbau anheften	relations	Bloom Social	Geplant	–
+BP-094.10	Einladung des Gasthauses nach der Dorfschau entscheiden	relations	Bloom Social	Geplant	–
+BP-094.11	Bezahlte Dorfrunden der eingeladenen Linie an zwei Tagen zählen	relations	Bloom Social	Geplant	–
+BP-094.12	Eigene Sorte auf der Speisekarte und in der Hofchronik erhalten	relations	Bloom Social	Geplant	–
+BP-106.04	Voraussichtlichen Absatz und Überschuss im Saatplan vergleichen	space	Bloom Space	Geplant	–
