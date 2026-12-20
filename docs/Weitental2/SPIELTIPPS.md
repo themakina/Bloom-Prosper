@@ -1526,7 +1526,7 @@ Unter **Menü → Grafik und Leistung** kannst du zwischen sechs Profilen bis **
 
 ### Aus den Augen deiner Figur
 
-> **In Entwicklung auf main** · Mit **Y** oder **Kamera → Ego-Ansicht** siehst du den Hof aus den Augen deiner Bäuerin. **W** geht in Blickrichtung, **S** zurück, **A** und **D** zur Seite. Lässt du die Taste los, bleibt sie nach dem begonnenen Schritt stehen. Den Blick drehst du mit **Q** und **E**, die Pfeiltasten heben und senken ihn. Mit gedrückter mittlerer Maustaste, **Alt** + linker Maustaste oder **Umschalt** + Scrollen geht es auch mit Maus und Touchpad.
+> **In Entwicklung auf main** · Mit **Y** oder **Kamera → Ego-Ansicht** siehst du den Hof aus den Augen deiner Bäuerin. **W** geht in Blickrichtung, **S** zurück, **A** und **D** zur Seite. Lässt du die Taste los, bleibt sie nach dem begonnenen Schritt stehen. Den Blick drehst du mit **Q** und **E**, **↑** hebt ihn und **↓** senkt ihn. Mit gedrückter mittlerer Maustaste, **Alt** + linker Maustaste oder **Umschalt** + Scrollen geht es auch mit Maus und Touchpad.
 
 Ein Rechtsklick auf ein Objekt öffnet wie gewohnt die [Handgriffe](#handgriffe-am-objekt). Deine Bäuerin geht hin und arbeitet, und du bleibst dabei in ihrem Kopf. Solange sie arbeitet, nimmt sie keine Schritte an, die Meldung lautet dann „Erst den laufenden Auftrag abschließen.“ Zoomen und Verschieben gibt es nur in der Hofansicht.
 

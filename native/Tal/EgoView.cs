@@ -12,6 +12,7 @@ public partial class WorldView  // ↳ Ergänzt die Hofansicht um die Ego-Ansich
     internal Cell? EgoGoal {get;private set;}  // ↳ Zuletzt gesetztes Schrittziel in Blickrichtung.
     float? distanceBeforeEgo,pitchBeforeEgo,fovBeforeEgo;  // ↳ Abstand, Neigung und Bildwinkel der Hofansicht vor dem Wechsel.
     float egoWait;  // ↳ Restzeit bis zum nächsten Schrittbefehl, damit gehaltene Tasten nicht jedes Bild neu planen.
+    string egoRefused="";  // ↳ Zuletzt gemeldete Ablehnung, damit eine gehaltene Taste den Grund nur einmal nennt.
     const float EgoReach=1.8f,EgoFov=68f,EgoLimit=1.25f;  // ↳ Schrittweite vor der Person, Bildwinkel und größte Blickneigung.
 
     internal void ToggleEgo(){if(Ego)LeaveEgo();else EnterEgo();}  // ↳ Schaltet zwischen Hofansicht und Ego-Ansicht um.
@@ -53,7 +54,7 @@ public partial class WorldView  // ↳ Ergänzt die Hofansicht um die Ego-Ansich
                 var stop=self.Next??self.At;  // ↳ Das Feld des laufenden Fußschritts.
                 if(stop!=last)valley.EgoStep(stop);  // ↳ Endet dort über denselben Gehbefehl.
             }  // ↳ Ende von Bedingung zum Anhalten
-            EgoGoal=null;egoWait=0;return;  // ↳ Die nächste Taste plant sofort.
+            EgoGoal=null;egoWait=0;egoRefused="";return;  // ↳ Die nächste Taste plant sofort und darf den Grund erneut nennen.
         }  // ↳ Ende von Bedingung ohne Taste
         if(egoWait>0)return;  // ↳ Höchstens etwa sieben Schrittbefehle je Sekunde.
         egoWait=.15f;  // ↳ Wartezeit bis zum nächsten Schrittbefehl.
@@ -65,8 +66,8 @@ public partial class WorldView  // ↳ Ergänzt die Hofansicht um die Ego-Ansich
             if(goal==self.At&&self.Next==null)continue;  // ↳ Das eigene Feld ist kein Schritt.
             if(goal==EgoGoal&&self.Jobs.Count>0)return;  // ↳ Unverändertes Ziel braucht keinen neuen Befehl.
             var result=valley.EgoStep(goal);  // ↳ Kernbefehl mit Prüfung auf Region, freien Platz und laufende Arbeit.
-            if(result.Ok){EgoGoal=goal;EgoNote="";return;}  // ↳ Angenommen: Die Person geht los.
-            EgoNote=result.Message;  // ↳ Merkt sich den Grund für die Anzeige.
+            if(result.Ok){EgoGoal=goal;EgoNote=egoRefused="";return;}  // ↳ Angenommen: Die Person geht los.
+            if(result.Message!=egoRefused)EgoNote=egoRefused=result.Message;  // ↳ Ein neuer Grund wird einmal zur Anzeige weitergegeben.
             if(self.Jobs.Count>0&&self.Jobs.Exists(j=>j.Tool!="walk"))return;  // ↳ Bei laufender Arbeit nützt ein kürzerer Schritt nichts.
         }  // ↳ Ende von Schleife über die Schrittweiten
     }  // ↳ Ende von EgoWalk
