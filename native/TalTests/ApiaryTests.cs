@@ -251,7 +251,37 @@ static class ApiaryTests  // ↳ Alle Kernproben der Imkerei.
         Console.WriteLine($"OK BIENENJAHRE · {harvests} Ernten mit {first} Gläsern im ersten und {a.Jars-first} im zweiten Jahr, {a.Plates} Wachsplatten, {feeds} Futtergaben, {sold} Stück für {Euro.Show(income)} verkauft, {Euro.Show(supplies)} für Gläser und Futter, Volk nach dem zweiten Winter mit {Apiary.Count(h.Bees)} Bienen");  // ↳ Nachweis im Kernlauf.
     }  // ↳ Ende von Year
 
+    // Handgriffe im Weltmenü sind dieselben Arbeiten wie im Fenster. Die Vorschau ändert nichts, ein Sperrgrund ist der
+    // Grund des Befehls, und Dauer und Geld treffen die Ankündigung wie bei den übrigen Handgriffen.
+    static void Handles(){  // ↳ Ein leerer und ein besetzter Stand.
+        var v=Valley.Create(263);v.F.Money=1000;  // ↳ Genug Geld für Stände, Volk und Gläser.
+        int empty=Stand(v),full=Stand(v);Work(v,full,"bee_buy");  // ↳ Ein Stand bleibt leer, einer bekommt ein Volk.
+        var h=v.Colony(full)!;h.Bees=30000;h.Stores=8000;h.Honey=6000;  // ↳ Starkes Volk mit erntbarem Honig, gültiger Spielstand.
+        int shown=0,done=0,blocked=0;  // ↳ Zähler für die Ausgabe.
+        foreach(int id in new[]{empty,full}){  // ↳ Beide Stände.
+            byte[] before=ValleyStore.Encode(v);int revision=v.Revision;  // ↳ Stand vor der Vorschau.
+            var list=v.ActionsAt(id);  // ↳ Die Zeilen des Weltmenüs.
+            Check(v.Revision==revision&&before.AsSpan().SequenceEqual(ValleyStore.Encode(v))&&v.Player.Jobs.Count==0,"Vorschau ohne Wirkung");  // ↳ Nichts vorgemerkt oder gebucht.
+            Check(list.Count>1&&list[^1].Key=="walk"&&list.Count(a=>a.Primary)<=1&&list.SkipLast(1).All(a=>Apiary.Job(a.Key)),"Zeilen am Stand");  // ↳ Imkereiarbeiten und der Weg dorthin.
+            foreach(var a in list.SkipLast(1)){  // ↳ Jede Arbeit einzeln.
+                shown++;  // ↳ Gezeigte Zeile.
+                Check(a.Ready?a.Reason==""&&a.Effect!="":a.Reason==v.PreviewBees(id,a.Key).Problem,$"Zeile {a.Key}");  // ↳ Wirkung oder Grund aus dem Kern.
+                if(!a.Ready){var r=v.Perform(id,a.Key);Check(!r.Ok&&r.Message==a.Reason,$"Sperrgrund {a.Key}");blocked++;continue;}  // ↳ Der Befehl nennt denselben Grund.
+                var copy=Reload(v);double start=copy.F.Day*1440d+copy.F.Minutes;decimal money=copy.F.Money;  // ↳ Ausführung auf einer geladenen Kopie.
+                Do(copy.Perform(id,a.Key));var job=copy.Player.Jobs[^1];  // ↳ Über den Handgriff vormerken.
+                for(int i=0;i<40000&&copy.Player.Jobs.Any(j=>ReferenceEquals(j,job));i++)copy.Advance(.05);  // ↳ Bis die Arbeit erledigt ist.
+                double took=copy.F.Day*1440d+copy.F.Minutes-start;  // ↳ Gebrauchte Spielminuten.
+                Check(Math.Abs(took-a.Minutes)<=.5&&money-copy.F.Money==a.Money,$"{a.Key} · {took:0.00} statt {a.Minutes:0.00} min, {money-copy.F.Money} statt {a.Money} €");  // ↳ Wie angekündigt.
+                done++;  // ↳ Ausgeführte Zeile.
+            }  // ↳ Ende der Arbeiten.
+        }  // ↳ Ende der Stände.
+        Check(v.ActionsAt(empty).Single(a=>a.Primary).Key=="bee_buy"&&v.ActionsAt(full).Single(a=>a.Primary).Key=="bee_check","Erst einsetzen, vor der Ernte durchsehen");  // ↳ Naheliegender Schritt.
+        Work(v,full,"bee_check");  // ↳ Durchsicht am Stand.
+        Check(v.ActionsAt(full).Single(a=>a.Primary).Key=="bee_harvest","Nach der Durchsicht ernten");  // ↳ Danach steht die Ernte vorn.
+        Console.WriteLine($"OK BIENEN IM WELTMENÜ · {shown} Handgriffe an 2 Ständen ohne Wirkung der Vorschau, {done} wie angekündigt ausgeführt, {blocked} mit dem Grund des Befehls gesperrt, erst Durchsicht, dann Ernte");  // ↳ Ergebnis.
+    }  // ↳ Ende von Handles
+
     internal static void Run(){  // ↳ Alle Proben in fester Reihenfolge.
-        Start();Harvest();Forage();Winter();Give();Rules();Catalog();Year();  // ↳ Vom ersten Stand bis zum ganzen Jahr.
+        Start();Harvest();Forage();Winter();Give();Rules();Catalog();Handles();Year();  // ↳ Vom ersten Stand über das Weltmenü bis zum ganzen Jahr.
     }  // ↳ Ende von Run
 }  // ↳ Ende von ApiaryTests

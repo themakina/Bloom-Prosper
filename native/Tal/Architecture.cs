@@ -43,6 +43,7 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
                     if(variation>9)b.Refrigeration(bays,rows,variation>18);  // ↳ Ruft b.Refrigeration auf, falls variation>9
                     break;  // ↳ Verlässt den aktuellen Fall oder die Schleife
                 case "coop": b.Coop();break;  // ↳ Behandelt den Wert "coop"
+                case "hive": b.Hive();break;  // ↳ Bienenstand der Imkerei aus HiveModel.cs.
                 case "kitchen": b.PreservingHouse();break;  // ↳ Behandelt den Wert "kitchen"
                 case "well": b.Well();break;  // ↳ Behandelt den Wert "well"
                 case "lamp" or "lantern": b.Lamp();break;  // ↳ Ergänzt die Deklaration von Fallunterscheidung für kind
@@ -1276,6 +1277,7 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
             if(Fishery.IsFish(crop)){FishBody(crop);return;}  // ↳ Führt den Zweig aus, wenn Fishery.IsFish(crop)
             if(crop=="apple"){Apple();return;}  // ↳ Führt den Zweig aus, wenn crop=="apple"
             if(crop=="egg"){Egg();return;}  // ↳ Führt den Zweig aus, wenn crop=="egg"
+            if(Apiary.IsGood(crop)){HiveGoods(crop=="wachs");return;}  // ↳ Honig im Glas und Wachsplatten aus HiveModel.cs.
             if(Valley.Content.Recipe(crop)){Preserve(crop is "jam" or "aspic" or "beetjar");return;}  // ↳ Führt den Zweig aus, wenn Valley.Content.Recipe(crop)
             if(crop is "sunflower" or "lavender"){  // ↳ Führt den Zweig aus, wenn crop is "sunflower" or "lavender"
                 int count=crop=="sunflower"?1:7;  // ↳ Initialisiert count mit je nach crop=="sunflower" entweder 1 oder 7
@@ -1354,7 +1356,7 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
     static readonly Dictionary<string,ArrayMesh> bundles=[];  // ↳ Initialisiert bundles mit []
     static void Display(Node3D booth,bool village,int units,string crop)  // ↳ Definiert die Aktion Display
     {  // ↳ Beginn von Display
-        bool packaged=Fishery.IsFish(crop)||crop=="egg"||Valley.Content.Recipe(crop);  // ↳ Initialisiert packaged mit Fishery.IsFish(crop)||crop=="egg"||Valley…
+        bool packaged=Fishery.IsFish(crop)||crop=="egg"||Valley.Content.Recipe(crop)||Apiary.IsGood(crop);  // ↳ Verpackte Waren stehen auf dem Tisch, auch Honig und Wachs der Imkerei.
         if(!packaged&&crop!="apple"&&!Valley.Content.Crop(crop))return;  // ↳ Beendet den Aufruf, falls !packaged&&crop!="apple"&&!Valley…
         if(!bundles.TryGetValue(crop,out var product)){  // ↳ Führt den Zweig aus, wenn !bundles.TryGetValue(crop,out var…
             var b=new Builder();b.Produce(crop);  // ↳ Initialisiert b mit ein neues Objekt vom Typ Builder

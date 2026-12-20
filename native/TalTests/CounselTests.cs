@@ -36,7 +36,7 @@ static class CounselTests  // ↳ Definiert die Klasse CounselTests
         var keys=Explanation.All.Keys.ToHashSet();  // ↳ Initialisiert keys mit Explanation.All.Keys.ToHashSet()
         Check(advice.All(a=>keys.Contains(a.Topic)&&keys.Contains(a.Alternative)&&a.Cause!=""&&a.Effect!=""&&a.Action!=""),"Erklärungen und Wege");  // ↳ Prüft „Erklärungen und Wege“
         Check(v.Possibilities().All(x=>keys.Contains(x.Key)&&x.Reason!=""&&x.Link!=""&&x.Detail!=""&&  // ↳ Prüft „Merkmale und Ziele“
-            Enum.IsDefined(x.Go)&&(x.Go!=Destination.Build||Spec.Buildable.Contains(x.Plan))&&(!x.Planned||!x.Ready)),"Merkmale und Ziele");  // ↳ Ruft Enum.IsDefined mit x.Go auf
+            Enum.IsDefined(x.Go)&&(x.Go!=Destination.Build||Valley.Plannable(x.Plan))&&(!x.Planned||!x.Ready)),"Merkmale und Ziele");  // ↳ Ein Bauziel muss planbar sein, also ein Bauplan oder der Bienenstand (BP-052.01).
         Console.WriteLine("OK HOFRAT · Budget, Kapazität, Nachtverlust, sechs Ladungen, Priorität, Ziele, Profil, Verlauf und beschädigte Daten");  // ↳ Gibt "OK HOFRAT · Budget, Kapazität,… aus
     }  // ↳ Ende von Run
     static void Courses(){  // ↳ Definiert die Aktion Courses

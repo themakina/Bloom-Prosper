@@ -211,6 +211,27 @@ public sealed partial class Valley  // ↳ Imkerei als Teil des Tals.
         return Yes($"{Label(tool)} vorgemerkt"+(quote.Cost>0?$"   ·   {Euro.Show(quote.Cost)} am Bienenstand":""));  // ↳ Kosten fallen erst bei Ankunft an.
     }  // ↳ Ende von Beekeeping
 
+    // Handgriffe für Weltmenü und Kontextkarte. Vorschau und Auftrag laufen über Beekeeping, Abgeben bleibt im Fenster mit Rückfrage.
+    IEnumerable<Handle> BeeHandles(Site b,Colony h){  // ↳ Aufruf aus HandlesAt in WorldActions.cs.
+        if(h.Empty){  // ↳ Leere Beute: nur einsetzen.
+            yield return new("bee_buy",Label("bee_buy"),()=>Beekeeping(b.Id,"bee_buy"),  // ↳ Ableger kaufen.
+                ()=>$"{Apiary.Count(Apiary.StartBees)} Bienen und {Apiary.Weight(Apiary.StartStores)} Futter"){Needs=Euro.Show(Apiary.ColonyPrice),Money=Apiary.ColonyPrice,Lead=true};  // ↳ Preis wird erst am Stand gezahlt.
+            yield break;  // ↳ Weitere Arbeiten brauchen ein Volk.
+        }  // ↳ Ende der leeren Beute.
+        var harvest=PreviewBees(b.Id,"bee_harvest");  // ↳ Menge, Güte und Glaskosten der nächsten Ernte.
+        bool checkFirst=harvest.Ok&&harvest.Grade<2;  // ↳ Vor einer Ernte ohne Durchsicht steht die Durchsicht vorn.
+        Handle Check(bool lead)=>new("bee_check",Label("bee_check"),()=>Beekeeping(b.Id,"bee_check"),  // ↳ Durchsicht.
+            ()=>$"Honig bis Tag {F.Day+Apiary.RipeDays} in Güte {Content.Quality[2]}"){Lead=lead};  // ↳ Wirkung der Durchsicht.
+        if(checkFirst)yield return Check(true);  // ↳ Erst durchsehen.
+        yield return new("bee_harvest",Label("bee_harvest"),()=>Beekeeping(b.Id,"bee_harvest"),  // ↳ Honig ernten.
+            ()=>$"+{harvest.Units} Gläser"+(harvest.Plates>0?$" · +{harvest.Plates} Wachsplatten":"")+$" · Güte {Content.Quality[harvest.Grade]}"){  // ↳ Ertrag der Ernte.
+            Needs=harvest.Cost>0?Euro.Show(harvest.Cost):"",Money=harvest.Cost,Lead=true};  // ↳ Gläser zahlt die Ernte.
+        if(!checkFirst)yield return Check(false);  // ↳ Sonst steht die Durchsicht hinter der Ernte.
+        yield return new("bee_feed",Label("bee_feed"),()=>Beekeeping(b.Id,"bee_feed"),  // ↳ Winterfutter.
+            ()=>$"Vorrat {Apiary.Weight(h.Stores)} → {Apiary.Weight(h.Stores+h.Honey+Apiary.FeedGrams)}"){  // ↳ Neuer Vorrat nach der Gabe.
+            Needs=Euro.Show(Apiary.FeedPrice),Money=Apiary.FeedPrice,Lead=F.Season==2&&h.Food<Apiary.StoreTarget-Apiary.FeedGrams};  // ↳ Im Herbst ist Füttern die Hauptarbeit.
+    }  // ↳ Ende von BeeHandles
+
     // Prüft einen gespeicherten oder laufenden Auftrag ohne Kasse, denn Geld kann sich unterwegs ändern.
     internal bool ValidBeeWork(TaskOrder j)=>Apiary.Job(j.Tool)&&By(j.Id) is {Kind:"hive",Owner:0} b&&  // ↳ Nur am eigenen Stand.
         j==new TaskOrder(j.Tool,b.Door,b.Id)&&Colony(b.Id) is {} h&&BeeProblem(j.Tool,h,0,false)=="";  // ↳ Genau die vorgemerkte Form.

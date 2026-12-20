@@ -41,7 +41,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     };  // ↳ Ende von ShopSign
     static Func<Node3D>? PlanModel(string key)=>key switch{  // ↳ PlanModel liefert den passenden Fall für key
         "shed" or "stand" or "pump" or "coop" or "kitchen" or "fence" or "lamp" or "glass" or  // ↳ Für "shed" or "stand" or… gilt ()=>Architecture.Model(key)
-        "terrace" or "border" or "well" or "lantern"=>()=>Architecture.Model(key),  // ↳ Ergänzt die Deklaration von PlanModel
+        "terrace" or "border" or "well" or "lantern" or "hive"=>()=>Architecture.Model(key),  // ↳ Auch der Bienenstand zeigt sein Modell im Produktblatt.
         "apple"=>()=>OrchardTree.Model(1,3,7,1,false),  // ↳ Für "apple" gilt ()=>OrchardTree.Model(1,3,7,1,false)
         _=>null  // ↳ Für _ gilt null
     };  // ↳ Ende von PlanModel
@@ -106,7 +106,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             var lots=S.Lots.Where(t=>t.K==card.Key).ToList();  // ↳ Initialisiert lots mit eine Liste aus S.Lots.Where(t=>t.K==card.Key)
             if(lots.Count>0)grade=string.Join(" · ",lots.Select(l=>Valley.Content.Quality[l.Q]).Distinct());  // ↳ Setzt grade auf string.Join(" · ",lots.Select(l=>Valley…, falls lots.Count>0
             if(Valley.Content.Crop(card.Key))draw=()=>Crops.Model(card.Key,4,false,false,0,App.Density);  // ↳ Setzt draw auf ()=>Crops.Model(card.Key,4,false,false,0…, falls Valley.Content.Crop(card.Key)
-        }else if(card.Playable&&Spec.Buildable.Contains(card.Key)){  // ↳ Ende von Bedingung card.Category=="ware"&&Valley…
+        }else if(card.Playable&&Valley.Plannable(card.Key)){  // ↳ Planbare Bauten samt Bienenstand zeigen Modell und Preis.
             draw=PlanModel(card.Key);price="Ab "+Euro.Show(Spec.All[card.Key].Price);  // ↳ Setzt draw auf PlanModel(card.Key)
             extra="Zugang, Standort und Endpreis im Bauplan prüfen.";  // ↳ Setzt extra auf "Zugang, Standort und Endpreis im Bauplan…
         }  // ↳ Ende von Bedingung card.Playable&&Spec.Buildable…
