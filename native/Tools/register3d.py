@@ -794,7 +794,7 @@ EVIDENCE.update(Stallkern="Futterautomat, Tanktränke, Einstreu je Feld, Brutnes
 # BP-021.32: Einbauten am Geräteschuppen (Kistenregal, Traufrinne). Kern, Preisschutz und Weltmenü stammen aus demselben Linux-Lauf.
 LOG.update(Einbaukern="Einbauten-Linux", Einbauspiel="Einbauten-Linux")  # ↳ Beide Belege gehören zum Lauf der Einbauten.
 PROBE_TYPES.update(Einbaukern="Kern", Einbauspiel="Spiel")  # ↳ Trennt Einbauregeln und Preisschutz im Kern von der Bedienung über das Weltmenü.
-EVIDENCE.update(Einbaukern="Teile aus dem Fachmarkt, Menüzeilen mit Sperrgrund, Dauer, Reservierung, Lagerplätze, Regenwasser bis zur vollen Tonne, Ausbau, Abbausperre, Versetzen, acht gefälschte Spielstände und Preisschutz im Linux-Kern", Einbauspiel="Rechtsklick auf den Schuppen, gesperrte Zeile mit Erklärung, Einbau und Ausbau per Menüklick, Regal und Rinne im Modell, Laden im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang beider Prüfarten.
+EVIDENCE.update(Einbaukern="Teile aus dem Fachmarkt, Menüzeilen mit Sperrgrund, Dauer, Reservierung, Lagerplätze, Regenwasser bis zur vollen Tonne, Regenzisterne mit größerer Tonne und Ausbausperre bei voller Tonne, Ausbau, Abbausperre, Versetzen, zehn gefälschte Spielstände und Preisschutz im Linux-Kern", Einbauspiel="Rechtsklick auf den Schuppen, gesperrte Zeile mit Erklärung, Einbau und Ausbau per Menüklick, Regal und Rinne im Modell, Regenzisterne an der Regenstation, Laden im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang beider Prüfarten.
 
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}

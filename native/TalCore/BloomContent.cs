@@ -147,9 +147,10 @@ public sealed class BloomContent  // ↳ Definiert die Klasse BloomContent
         }  // ↳ Ende von Schleife über db.Recipes.Values
         db.Construction=BuildBook.Read(db.Cards);  // ↳ Setzt db.Construction auf BuildBook.Read(db.Cards)
         foreach(var (id,fit) in db.Construction.Fittings){  // ↳ Einbauten aus dem Baubuch sind spielbar und haben eine eigene Probe (BP-021.32).
-            var card=db.Cards[id];string hosts=string.Join(" oder ",fit.Hosts.Select(kind=>Spec.All[kind].Name));  // ↳ Karte und Hausarten des Einbaus.
+            var card=db.Cards[id];string hosts=string.Join(" oder ",fit.Hosts.Select(kind=>Valley.AtHouse(kind,Spec.All[kind].Name)));  // ↳ Karte und Hausarten mit Artikel, etwa „an der Regenstation“.
             string proof=Candidate==null?"native/TalTests/FittingTests.cs · ":"";  // ↳ Der Nachweis gilt nur für die eingebetteten Daten, nicht für Entwürfe im Studio.
-            Live(card,$"Einbau am {hosts}"+(card.Component is {} part?" · "+part.Label:""),proof==""?"":proof+card.Name+" ein- und ausbauen");  // ↳ Ersetzt die Baustellenangabe einer Teilkarte durch den Einbau.
+            bool site=db.Construction.Plans.Values.Any(r=>r.Steps.Any(s=>s.Parts.ContainsKey(id)));  // ↳ Die Karte ist zugleich Baustoff einer Bauphase, etwa der Faltspeicher der Regenstation.
+            Live(card,(site?"Baustelle · ":"")+"Einbau "+hosts+(card.Component is {} part?" · "+part.Label:""),proof==""?"":proof+card.Name+" ein- und ausbauen");  // ↳ Ersetzt die Baustellenangabe einer Teilkarte durch den Einbau, Baustoffe behalten sie.
             if(proof!="")foreach(var key in fit.Parts.Keys)  // ↳ Die verwendeten Bauteile sind in derselben Probe gekauft, gebunden und zurückgelegt.
                 if(key!=id&&db.Cards[key] is {Evidence:""} used){used.Evidence=proof+used.Name+" im "+card.Name;used.Status=[..used.Status,Stages[7]];}  // ↳ Vorhandene Nachweise bleiben unverändert.
         }  // ↳ Ende der Einbauten.

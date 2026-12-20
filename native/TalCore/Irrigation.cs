@@ -11,7 +11,10 @@ public sealed class Irrigation  // ↳ Definiert die Klasse Irrigation
 
     public int LitresPerCan => 12;  // ↳ LitresPerCan liefert 12
     public int WellCapacity => Quota;  // ↳ WellCapacity liefert Quota
-    public int TankCapacity => 60;  // ↳ TankCapacity liefert 60
+    public int TankCapacity => 60 + Cistern;  // ↳ Grundtonne der Regenstation mit 60 l plus eingebaute Regenzisternen.
+    // Zusätzliche Liter aus Regenzisternen an der Regenstation (BP-021.32). Ältere Stände ohne Feld haben keine,
+    // die Ladeprüfung vergleicht den Wert mit den eingebauten Zisternen.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Cistern { get; set; }  // ↳ Höfe ohne Zisterne speichern das Feld nicht.
     public int RainCollection => 24;  // ↳ RainCollection liefert 24
 
     // The current map has one regional weather cell. Newly dug beds inherit its
@@ -211,9 +214,13 @@ public sealed class Irrigation  // ↳ Definiert die Klasse Irrigation
         bed.Soil.SetMoisture(After(bed,litres));  // ↳ Ruft bed.Soil.SetMoisture mit After(bed,litres) auf
     }  // ↳ Ende von Apply
 
+    // Passt der heutige Wasserstand in eine Tonne dieser Größe? Dieselbe Tagesbilanz wie beim Laden in Validate,
+    // so bleibt ein Spielstand nach dem Ausbau einer Zisterne ladbar.
+    public bool Holds(int capacity) => Reserve <= capacity && Daily + Well + Can + Reserve <= WellCapacity + LitresPerCan + capacity;  // ↳ Inhalt und heutiger Verbrauch passen in die kleinere Tonne.
     public void Validate()  // ↳ Definiert die Aktion Validate
     {  // ↳ Beginn von Validate
         if (Program!=null&&!Program.Valid(Pumped))throw new InvalidDataException("Ungültiges Stationsprogramm.");  // ↳ Lehnt die Eingabe mit InvalidDataException ab, falls Program!=null&&!Program.Valid(Pumped)
+        if (Cistern is < 0 or > 600)throw new InvalidDataException("Zisterne außerhalb von 0 bis 600 l.");  // ↳ Höchstens eine Zisterne mit der größten erlaubten Menge.
         if (SnowAtDawn is < 0 or > 100)throw new InvalidDataException("Schneedecke außerhalb von 0 bis 100 %.");  // ↳ Lehnt die Eingabe mit InvalidDataException ab, falls SnowAtDawn is < 0 or > 100
         if (OpenGround is < 0 or > 100)throw new InvalidDataException("Feuchte der Freifläche außerhalb von 0 bis 100 %.");  // ↳ Lehnt die Eingabe mit InvalidDataException ab, falls OpenGround is < 0 or > 100
         if(Can%.01m!=0||Well%.01m!=0||Reserve%.01m!=0||Pumped%.01m!=0||Daily%.01m!=0||Total%.01m!=0)  // ↳ Lehnt die Eingabe mit InvalidDataException ab, falls Can%.01m!=0||Well%.01m!=0||Reserve%.01m!…

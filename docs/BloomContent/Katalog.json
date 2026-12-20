@@ -9624,17 +9624,18 @@
             "use": "Dichte Innenhülle und Anschlüsse des Regenbehälters."
           },
           "category": "netz",
-          "visual": "Baustelle · Faltspeicher",
+          "visual": "Baustelle · Einbau an der Regenstation · Faltspeicher",
           "dependencies": [],
           "status": [
             "Katalogisiert",
             "Datenstruktur vollständig",
             "Simulationslogik integriert",
             "Grafisch umgesetzt",
-            "Spielerisch nutzbar"
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
+          "evidence": "native/TalTests/FittingTests.cs · Regenzisterne ein- und ausbauen",
           "playable": true,
           "key": "speicher"
         },
@@ -9704,10 +9705,11 @@
             "Datenstruktur vollständig",
             "Simulationslogik integriert",
             "Grafisch umgesetzt",
-            "Spielerisch nutzbar"
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
+          "evidence": "native/TalTests/FittingTests.cs · Zonenventil im Regenzisterne",
           "playable": true,
           "key": "ventil"
         },

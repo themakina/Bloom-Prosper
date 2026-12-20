@@ -5,13 +5,14 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 // Einbauten (BP-021.32): kleine Montage an einem fertigen eigenen Haus aus Bauteilen des Hauslagers.
 // Der Einbau kostet kein Geld, er verbraucht nur die vorher im Fachmarkt gekauften Teile. Der Ausbau legt
 // dieselben Teile zurück ins Hauslager und bringt nie einen Erlös. Ein Haus mit Einbauten lässt sich
-// weder abbauen noch zurückverkaufen, versetzen lässt es sich mitsamt den Einbauten.
+// weder abbauen noch zurückverkaufen, versetzen lässt es sich mitsamt den Einbauten. Am Geräteschuppen gibt es
+// Kistenregal und Traufrinne, an der Regenstation die Regenzisterne, die mehr Wasser in der Tonne hält.
 internal sealed record FittingPlan(string[] Hosts,string Per,double Seconds,Dictionary<string,int> Parts,string Effect,int Amount)  // ↳ Ein Eintrag aus Bauphasen.json unter "fittings".
 {  // ↳ Beginn von FittingPlan
-    public const string Storage="storage",Rain="rain";  // ↳ Lagerplätze im Haus oder Regenwasser für die Regenstation.
+    public const string Storage="storage",Rain="rain",Tank="tank";  // ↳ Lagerplätze im Haus, Regenwasser für die Regenstation oder mehr Platz in ihrer Tonne.
     internal void Check(string id,Dictionary<string,ContentCard> cards,IEnumerable<string> plans){  // ↳ Prüft einen Einbau beim Lesen des Baubuchs.
         void Fail(string why)=>throw new InvalidDataException($"Einbau ungültig · {id} · {why}");  // ↳ Jede Ablehnung nennt Karte und Grund.
-        if(!cards.TryGetValue(id,out var card)||card.Category is not ("innen" or "modul"))Fail("Karte");  // ↳ Einbauten stammen aus Innenausstattung oder Gebäudemodulen.
+        if(!cards.TryGetValue(id,out var card)||card.Category is not ("innen" or "modul" or "netz"))Fail("Karte");  // ↳ Einbauten stammen aus Innenausstattung, Gebäudemodulen oder Leitungen und Speichern.
         if(Hosts is not {Length:>0 and <=6}||Hosts.Distinct().Count()!=Hosts.Length||  // ↳ Mindestens ein und höchstens sechs verschiedene Hausarten.
            Hosts.Any(kind=>!Spec.Buildable.Contains(kind)||!plans.Contains(kind)))Fail("Hausart");  // ↳ Nur baubare Häuser mit eigenem Baubuch tragen Einbauten.
         if(Per is not ("bay" or "site"))Fail("Anzahl");  // ↳ Ein Einbau je Feld der Breite oder einer je Haus.
@@ -23,7 +24,8 @@ internal sealed record FittingPlan(string[] Hosts,string Per,double Seconds,Dict
         }  // ↳ Ende der Teileprüfung.
         if(Effect==Storage&&(Hosts is not ["shed"]||Amount is <1 or >40))Fail("Lagerplätze");  // ↳ Regale gehören nur in den Geräteschuppen, höchstens 40 Plätze wie ein ganzes Feld.
         else if(Effect==Rain&&(Hosts.Contains("pump")||Amount is <1 or >48))Fail("Regenwasser");  // ↳ Die Regenstation fängt schon selbst Wasser, höchstens zwei Tagesmengen je Einbau.
-        else if(Effect is not (Storage or Rain))Fail("Wirkung");  // ↳ Unbekannte Wirkungen bleiben ausgeschlossen.
+        else if(Effect==Tank&&(Hosts is not ["pump"]||Per!="site"||Amount is <20 or >600))Fail("Speicher");  // ↳ Eine Zisterne je Regenstation, die Ladeprüfung erlaubt höchstens 600 l.
+        else if(Effect is not (Storage or Rain or Tank))Fail("Wirkung");  // ↳ Unbekannte Wirkungen bleiben ausgeschlossen.
     }  // ↳ Ende von Check
 }  // ↳ Ende von FittingPlan
 
@@ -50,6 +52,10 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         .Sum(pair=>Fittings.TryGetValue(pair.Key,out var plan)&&plan.Effect==effect?plan.Amount*pair.Value:0)??0;  // ↳ Unbekannte Karten zählen nicht und scheitern an der Ladeprüfung.
     public int RackPlaces=>FittedTotal(FittingPlan.Storage);  // ↳ Lagerplätze aus allen Regalen.
     public int GutterLitres=>FittedTotal(FittingPlan.Rain);  // ↳ Zusätzliche Liter je Regentag aus allen Rinnen.
+    public int CisternLitres=>FittedTotal(FittingPlan.Tank);  // ↳ Zusätzlicher Platz in der Tonne aus allen Zisternen.
+    public static IReadOnlyList<string> FittingHosts(string id)=>Fittings[id].Hosts;  // ↳ Hausarten eines Einbaus für Proben und Darstellung.
+    // „am Geräteschuppen“, aber „an der Regenstation“. Neue weibliche Hausarten mit Einbauten gehören in diese Abfrage.
+    internal static string AtHouse(string kind,string name,bool own=false)=>(kind=="pump"?"an der ":"am ")+(own?"eigenen ":"")+name;  // ↳ Ortsangabe mit passendem Artikel.
 
     // Eingebaute Teile und die Teile eines vorgemerkten Einbaus fehlen im Hauslager.
     int FittedParts(string key){  // ↳ Wird von PartInventory abgezogen.
@@ -72,8 +78,13 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         }  // ↳ Ende der Teileprüfung.
         return null;  // ↳ Alle Teile liegen bereit.
     }  // ↳ Ende von MissingParts
-    string? RemovalBlock(FittingPlan plan)=>plan.Effect==FittingPlan.Storage&&F.Free(false)<plan.Amount?  // ↳ Wie beim Abbau eines Schuppens müssen die Plätze frei sein.
-        $"Im Haus müssen {plan.Amount} Plätze frei sein.":null;  // ↳ Sonst bliebe Ware ohne Lagerplatz.
+    string? RemovalBlock(FittingPlan plan)=>plan.Effect switch{  // ↳ Was vor einem Ausbau frei sein muss.
+        FittingPlan.Storage when F.Free(false)<plan.Amount=>$"Im Haus müssen {plan.Amount} Plätze frei sein.",  // ↳ Wie beim Abbau eines Schuppens, sonst bliebe Ware ohne Lagerplatz.
+        FittingPlan.Tank when S.Water.Reserve>S.Water.TankCapacity-plan.Amount=>  // ↳ Mehr Wasser, als die kleinere Tonne fasst.
+            $"Ohne Zisterne fasst die Tonne nur {S.Water.TankCapacity-plan.Amount} l. Erst Wasser verbrauchen oder die Station leeren.",  // ↳ Nennt Grenze und beide Wege.
+        FittingPlan.Tank when !S.Water.Holds(S.Water.TankCapacity-plan.Amount)=>  // ↳ Die Tagesbilanz rechnet mit der Tonne vom Morgen.
+            "Heute kam schon mehr Wasser aus der Tonne, als sie ohne Zisterne fasst. Ausbauen geht ab morgen.",  // ↳ Am nächsten Morgen beginnt die Bilanz neu.
+        _=>null};  // ↳ Regenrinnen halten nichts zurück.
     static TaskOrder FittingTask(Site b,string id,bool remove,int have)=>  // ↳ Genau ein Auftrag je Einbau, Units nennt die Nummer des Einbaus.
         new(remove?"unbolt":"mount",b.Door,b.Id,id,0,remove?have:have+1);  // ↳ Ziel ist der Zugang des Hauses.
 
@@ -82,7 +93,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(!Fittings.TryGetValue(id,out var plan))return No("Unbekannter Einbau.");  // ↳ Nur Einbauten aus dem Baubuch.
         string name=FittingName(id);  // ↳ Name für alle Meldungen.
         var b=By(site);int limit=b==null?0:FittingLimit(b,id);  // ↳ Wie viele Einbauten dieser Art in das Haus passen.
-        if(b==null||limit==0)return No($"{name} · nur am eigenen {string.Join(" oder ",plan.Hosts.Select(kind=>Spec.All[kind].Name))}.");  // ↳ Nur eigene Häuser der passenden Art.
+        if(b==null||limit==0)return No($"{name} · nur {string.Join(" oder ",plan.Hosts.Select(kind=>AtHouse(kind,Spec.All[kind].Name,true)))}.");  // ↳ Nur eigene Häuser der passenden Art.
         if(Player.Jobs.Count!=0||Player.Dispatch!=null||Trip?.Actor==0||S.Payload!=null)  // ↳ Wie bei der Montage auf der Baustelle.
             return No("Erst die laufende Arbeit abschließen.");  // ↳ Ein Einbau ist ein eigener Besuch.
         if(Map.Find(Player.Next??Player.At,b.Door)==null)return No("Der Zugang ist versperrt.");  // ↳ Der Weg beginnt am nächsten Schritt der Figur.
@@ -97,7 +108,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         }  // ↳ Ende der Unterscheidung.
         Player.Jobs.Add(FittingTask(b,id,remove,have));  // ↳ Die Figur geht zum Zugang und montiert dort.
         Revision++;  // ↳ Anzeigen neu aufbauen.
-        return Yes($"{name} · {(remove?"Ausbau":"Einbau")} am {b.Spec.Name} vorgemerkt.");  // ↳ Bestätigung im Statusbereich.
+        return Yes($"{name} · {(remove?"Ausbau":"Einbau")} {AtHouse(b.Kind,b.Spec.Name)} vorgemerkt.");  // ↳ Bestätigung im Statusbereich.
     }  // ↳ Ende von Fit
 
     // Gilt bei der Ankunft und beim Laden eines Spielstands mit vorgemerktem Einbau.
@@ -124,10 +135,13 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(row.Count==0)fitted.Remove(j.Id);  // ↳ Häuser ohne Einbau entfallen.
         if(fitted.Count==0)S.Retail!.Fitted=null;  // ↳ Höfe ohne Einbau speichern das Feld nicht.
         if(plan.Effect==FittingPlan.Storage)F.RackSpace+=remove?-plan.Amount:plan.Amount;  // ↳ Lagerplätze wachsen oder schrumpfen sofort.
+        else if(plan.Effect==FittingPlan.Tank)S.Water.Cistern+=remove?-plan.Amount:plan.Amount;  // ↳ Die Tonne fasst sofort mehr oder weniger.
         Revision++;  // ↳ Anzeigen und Modelle neu aufbauen.
         if(remove)return Yes($"{name} ausgebaut · Teile zurück im Hauslager.");  // ↳ Die Teile stehen wieder für andere Einbauten bereit.
-        return Yes(plan.Effect==FittingPlan.Storage?$"{name} eingebaut · +{plan.Amount} Lagerplätze.":  // ↳ Meldung nach Wirkung.
-            $"{name} eingebaut · +{plan.Amount} l Regenwasser je Regentag.");  // ↳ Die Regenstation fängt mehr Wasser.
+        return Yes(plan.Effect switch{  // ↳ Meldung nach Wirkung.
+            FittingPlan.Storage=>$"{name} eingebaut · +{plan.Amount} Lagerplätze.",  // ↳ Mehr Platz im Haus.
+            FittingPlan.Tank=>$"{name} eingebaut · Die Tonne fasst jetzt {S.Water.TankCapacity} l.",  // ↳ Neue Obergrenze der Tonne.
+            _=>$"{name} eingebaut · +{plan.Amount} l Regenwasser je Regentag."});  // ↳ Die Regenstation fängt mehr Wasser.
     }  // ↳ Ende von CompleteFitting
 
     // Ladeprüfung: Einbauten nur an eigenen passenden Häusern, Regalplätze gleich der Summe, Teile gedeckt.
@@ -141,7 +155,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                     if(n<1||n>FittingLimit(b,id))return false;  // ↳ Unbekannte Karten, fremde Häuser und zu viele Einbauten scheitern.
             }  // ↳ Ende der Hausprüfung.
         }  // ↳ Ende der Einbauprüfung.
-        if(F.RackSpace!=RackPlaces)return false;  // ↳ Regalplätze stammen allein aus eingebauten Regalen.
+        if(F.RackSpace!=RackPlaces||S.Water.Cistern!=CisternLitres)return false;  // ↳ Regalplätze und Zisternenplatz stammen allein aus Einbauten.
         foreach(var key in Fittings.Values.SelectMany(p=>p.Parts.Keys).Distinct())  // ↳ Alle Teile, die Einbauten binden können.
             if(S.Retail==null?FittedParts(key)!=0:PartInventory(key)<0)return false;  // ↳ Eingebaute Teile wurden vorher gekauft.
         return true;  // ↳ Alles stimmig.
@@ -169,6 +183,11 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             return remove?$"−{plan.Amount} Lagerplätze · Lager {now} → {now-plan.Amount} Plätze · Teile zurück ins Hauslager":  // ↳ Ausbau verkleinert das Lager.
                 $"+{plan.Amount} Lagerplätze · Lager {now} → {now+plan.Amount} Plätze";  // ↳ Einbau vergrößert das Lager.
         }  // ↳ Ende Lagerplätze.
+        if(plan.Effect==FittingPlan.Tank){  // ↳ Zisterne an der Regenstation.
+            int cap=S.Water.TankCapacity;  // ↳ Heutige Größe der Tonne.
+            return remove?$"−{plan.Amount} l Speicher · Tonne {cap} → {cap-plan.Amount} l · Teile zurück ins Hauslager":  // ↳ Ausbau verkleinert die Tonne.
+                $"+{plan.Amount} l Speicher · Tonne {cap} → {cap+plan.Amount} l";  // ↳ Einbau vergrößert die Tonne.
+        }  // ↳ Ende Zisterne.
         if(remove)return $"−{plan.Amount} l Regenwasser je Regentag · Teile zurück ins Hauslager";  // ↳ Ausbau der Rinne.
         return Pump!=null?$"+{plan.Amount} l Regenwasser je Regentag in die Regenstation":  // ↳ Mit Station sofort wirksam.
             $"+{plan.Amount} l Regenwasser je Regentag, sobald eine Regenstation steht";  // ↳ Ohne Station erst nach deren Bau.

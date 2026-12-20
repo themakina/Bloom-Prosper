@@ -46,17 +46,24 @@ static class FittingTests  // ↳ Probe der Einbauten im Kern
             rack.Needs=="2 × Lärchenleisten · 1 × Stahlprofile"&&!gutter.Ready&&rack.Minutes==0&&  // ↳ Zeigt den Teilebedarf schon vorher.
             gutter.Reason=="Im Hauslager fehlen 1 × Rinnenset. Bauteile gibt es im Fachmarkt."&&!Has(v,shed.Id,"unfit:innen.regal"),  // ↳ Ohne Einbau gibt es keinen Ausbau.
             "Menü ohne Teile · "+rack.Reason+" / "+gutter.Reason);  // ↳ Zeigt die tatsächlichen Texte bei einem Fehler.
-        Check(!v.ActionsAt(v.Home.Id).Concat(v.ActionsAt(pump)).Concat(v.ActionsAt(v.Well.Id)).Any(a=>a.Key.Contains("fit:")),"Einbauten nur am Schuppen");  // ↳ Haus, Station und Brunnen bleiben unverändert.
-        Check(!v.Fit(pump,"innen.regal").Ok&&!v.Fit(shed.Id,"stoff.holz").Ok&&!v.Fit(shed.Id,"innen.regal",true).Ok,"Fremde Hausart, Bauteil ohne Einbau, Ausbau ohne Einbau");  // ↳ Jede falsche Eingabe wird abgelehnt.
-        Check(Valley.Library.Cards["innen.regal"] is {Playable:true,Evidence.Length:>0}&&Valley.Library.Cards["modul.trauf"] is {Playable:true,Evidence.Length:>0}&&  // ↳ Beide Einbaukarten haben Spielbezug und Testnachweis.
+        var cistern=Row(v,pump,"fit:netz.speicher");  // ↳ Zisterne an der Regenstation.
+        Check(!cistern.Ready&&cistern.Reason=="Im Hauslager fehlen 2 × Faltspeicher. Bauteile gibt es im Fachmarkt."&&cistern.Needs=="2 × Faltspeicher · 1 × "+Valley.Library.Cards["netz.ventil"].Component!.Label,  // ↳ Gleicher Weg zum Fachmarkt wie am Schuppen.
+            "Zisterne ohne Teile · "+cistern.Reason+" / "+cistern.Needs);  // ↳ Zeigt die tatsächlichen Texte.
+        Check(!v.ActionsAt(v.Home.Id).Concat(v.ActionsAt(v.Well.Id)).Any(a=>a.Key.Contains("fit:"))&&  // ↳ Haus und Brunnen bleiben unverändert.
+            v.ActionsAt(pump).Where(a=>a.Key.Contains("fit:")).Select(a=>a.Key).SequenceEqual(["fit:netz.speicher"]),"Einbauten nur an Schuppen und Station");  // ↳ An der Station nur die Zisterne.
+        var wrong=v.Fit(shed.Id,"netz.speicher");  // ↳ Zisterne am Schuppen.
+        Check(!v.Fit(pump,"innen.regal").Ok&&!v.Fit(shed.Id,"stoff.holz").Ok&&!v.Fit(shed.Id,"innen.regal",true).Ok&&  // ↳ Jede falsche Eingabe wird abgelehnt.
+            wrong.Message=="Regenzisterne · nur an der eigenen Regenstation.","Fremde Hausart, Bauteil ohne Einbau, Ausbau ohne Einbau · "+wrong.Message);  // ↳ Artikel passt zur Hausart.
+        Check(Valley.Library.Cards["innen.regal"] is {Playable:true,Evidence.Length:>0}&&Valley.Library.Cards["modul.trauf"] is {Playable:true,Evidence.Length:>0}&&  // ↳ Auch die Zisterne.
+            Valley.Library.Cards["netz.speicher"] is {Playable:true,Evidence.Length:>0,Visual:"Baustelle · Einbau an der Regenstation · Faltspeicher"}&&  // ↳ Beide Einbaukarten haben Spielbezug und Testnachweis.
             Valley.Library.Cards["stoff.holz"].Evidence.Contains("FittingTests")&&Valley.Library.Cards["stoff.stahl"].Evidence.Contains("FittingTests"),"Katalog");  // ↳ Die Bauteile im Regal sind mitgeprüft.
 
         // Einkauf im Fachmarkt, die Teile liegen danach im Hauslager.
-        var offer=v.QuoteBasket([new("stoff.holz",6),new("stoff.stahl",3),new("modul.trauf",3)]);  // ↳ Teile für drei Regale und drei Rinnen, eines davon bleibt übrig.
+        var offer=v.QuoteBasket([new("stoff.holz",6),new("stoff.stahl",3),new("modul.trauf",3),new("netz.speicher",2),new("netz.ventil",1)]);  // ↳ Teile für drei Regale, drei Rinnen und eine Zisterne.
         Check(offer.Block=="","Angebot · "+offer.Block);  // ↳ Alle Teile sind vorrätig.
         decimal cash=v.F.Money;  // ↳ Kasse vor dem Kauf.
         Accept(v.Checkout(offer));Accept(v.CollectGoods());Drain(v);v=Reload(v);  // ↳ Bezahlen, abholen und den Hof neu laden.
-        Check(cash-v.F.Money==offer.Cost&&v.InStore("stoff.holz")==6&&v.InStore("stoff.stahl")==3&&v.InStore("modul.trauf")==3,"Teile im Hauslager");  // ↳ Gezahlter Betrag gleich Angebot.
+        Check(cash-v.F.Money==offer.Cost&&v.InStore("stoff.holz")==6&&v.InStore("stoff.stahl")==3&&v.InStore("modul.trauf")==3&&v.InStore("netz.speicher")==2&&v.InStore("netz.ventil")==1,"Teile im Hauslager");  // ↳ Gezahlter Betrag gleich Angebot.
         cash=v.F.Money;  // ↳ Ab hier fließt kein Geld mehr.
         var twin=Reload(v);  // ↳ Vergleichshof ohne Rinnen für die Regenprobe.
 
@@ -88,7 +95,20 @@ static class FittingTests  // ↳ Probe der Einbauten im Kern
         Check(v.F.Weather=="rain"&&twin.F.Weather=="rain"&&twin.S.Water.Reserve==tank+24&&v.S.Water.Reserve==tank+48,  // ↳ Station allein 24 l, mit zwei Rinnen 48 l.
             $"Regenwasser {v.S.Water.Reserve} mit Rinnen, {twin.S.Water.Reserve} ohne");  // ↳ Zeigt beide Mengen.
         v.F.Forecast="rain";Accept(v.Finish());  // ↳ Noch ein Regentag.
-        Check(v.S.Water.Reserve==v.S.Water.TankCapacity,"Tonne bleibt bei "+v.S.Water.TankCapacity+" Litern");  // ↳ Mehr fasst die Tonne nicht.
+        Check(v.S.Water.Reserve==v.S.Water.TankCapacity&&v.S.Water.TankCapacity==60,"Tonne bleibt bei "+v.S.Water.TankCapacity+" Litern");  // ↳ Mehr fasst die Tonne ohne Zisterne nicht.
+
+        // Regenzisterne: zwei Faltspeicher und ein Ventil an der Regenstation, die Tonne fasst 120 l mehr.
+        cistern=Row(v,pump,"fit:netz.speicher");  // ↳ Menüzeile mit Teilen im Hauslager.
+        Check(cistern.Ready&&cistern.Effect=="+120 l Speicher · Tonne 60 → 180 l"&&cistern.Money==0&&cistern.Minutes>0,"Vorschau Regenzisterne · "+cistern.Effect);  // ↳ Wirkung, Kosten und Dauer.
+        before=Clock(v);Accept(v.Perform(pump,"fit:netz.speicher"));Drain(v);  // ↳ Einbau per Menü.
+        Check(Math.Abs(Clock(v)-before-cistern.Minutes)<=.5&&v.S.Water.TankCapacity==180&&v.S.Water.Cistern==120&&v.CisternLitres==120&&  // ↳ Dauer wie angekündigt, Tonne größer.
+            v.InStore("netz.speicher")==0&&v.InStore("netz.ventil")==0&&!Has(v,pump,"fit:netz.speicher")&&v.F.Money==cash&&v.Message=="Regenzisterne eingebaut · Die Tonne fasst jetzt 180 l.",  // ↳ Teile gebunden, kein Geld, eine je Station.
+            "Regenzisterne eingebaut · "+v.Message);  // ↳ Zeigt die Meldung.
+        v.F.Forecast="rain";Accept(v.Finish());  // ↳ Regentag mit Station, zwei Rinnen und Zisterne.
+        Check(v.S.Water.Reserve==108,"Zisterne nimmt das Rinnenwasser auf · "+v.S.Water.Reserve);  // ↳ 60 l plus 24 l der Station und 24 l der Rinnen.
+        var spill=Reload(v);var keep=spill.Fit(pump,"netz.speicher",true);var drop=Row(spill,pump,"unfit:netz.speicher");  // ↳ Ausbau bei voller Zisterne.
+        Check(!keep.Ok&&keep.Message=="Ohne Zisterne fasst die Tonne nur 60 l. Erst Wasser verbrauchen oder die Station leeren."&&!drop.Ready&&drop.Reason==keep.Message,  // ↳ Gleicher Sperrgrund in Menü und Befehl.
+            "Ausbau bei voller Zisterne · "+keep.Message);  // ↳ Zeigt die Meldung.
         v=CheckedReload(v,Check);  // ↳ Einbauten bleiben beim Laden bytegleich.
 
         // Ausbau braucht freie Lagerplätze, auch wenn das Lager erst nach dem Auftrag volllief.
@@ -103,6 +123,8 @@ static class FittingTests  // ↳ Probe der Einbauten im Kern
 
         // Ein Haus mit Einbauten lässt sich weder abbauen noch zurückverkaufen, aber versetzen.
         var removal=v.CanRemoveSite(shed.Id);var sale=v.Buyback(shed.Id);  // ↳ Abbau und Rückkauf.
+        var station=v.CanRemoveSite(pump);  // ↳ Auch die Station mit Zisterne bleibt stehen.
+        Check(!station.Ok&&station.Message=="Erst die Einbauten ausbauen: Regenzisterne."&&!v.Buyback(pump).Ok,"Station mit Zisterne · "+station.Message);  // ↳ Nennt die Zisterne.
         Check(!removal.Ok&&removal.Message=="Erst die Einbauten ausbauen: Kistenregal, Traufrinne."&&!sale.Ok&&sale.Reason==removal.Message&&!v.Dismantle(shed.Id).Ok,  // ↳ Beide Wege nennen die Einbauten.
             "Abbau gesperrt · "+removal.Message);  // ↳ Zeigt die tatsächliche Meldung.
         var moved=Place(v,shed.Id);  // ↳ Versetzt den Schuppen an einen anderen Platz.
@@ -119,12 +141,19 @@ static class FittingTests  // ↳ Probe der Einbauten im Kern
         Forged(v,c=>c.S.Retail!.Fitted![shed.Id]=[],"Leerer Eintrag",Own);  // ↳ Leere Einträge werden nie gespeichert.
         Forged(v,c=>c.Player.Jobs.Add(new("mount",shed.Door,shed.Id,"innen.regal",0,3)),"Drittes Regal als offener Auftrag",Queue);  // ↳ Auch vorgemerkte Einbauten folgen der Obergrenze.
         Forged(v,c=>c.S.Retail!.Shelves["modul.trauf"].Received=1,"Zwei Rinnen, nur eine gekauft","Ungültiger Tal-Spielstand");  // ↳ Eingebaute Teile müssen gekauft sein.
+        Forged(v,c=>c.S.Water.Cistern=240,"Tonne größer als die Zisterne",Own);  // ↳ Mehr Platz, als eingebaut ist.
+        Forged(v,c=>{c.S.Retail!.Fitted![pump]["netz.speicher"]=2;c.S.Water.Cistern=240;},"Zweite Zisterne ohne gekaufte Teile","Ungültiger Tal-Spielstand");  // ↳ Die Teilebilanz des Fachmarkts lehnt schon vor der Obergrenze ab.
 
         // Ausbau aller Einbauten: alle Teile zurück, Lager wie vorher, danach Abbau möglich.
         foreach(var id in new[]{"innen.regal","modul.trauf","innen.regal","modul.trauf"}){Accept(v.Fit(shed.Id,id,true));Drain(v);}  // ↳ Vier Ausbauten nacheinander.
-        Check(v.F.RackSpace==0&&v.S.Retail!.Fitted==null&&v.GutterLitres==0&&v.F.Capacity(false)==capacity&&v.F.Money==cash&&  // ↳ Keine Rückstände im Spielstand.
-            v.InStore("stoff.holz")==6&&v.InStore("stoff.stahl")==3&&v.InStore("modul.trauf")==3&&v.CanRemoveSite(shed.Id).Ok,"Ausbau gibt alle Teile zurück");  // ↳ Teile wieder frei, Schuppen abbaubar.
+        Accept(v.EmptyStation(pump));var today=v.Fit(pump,"netz.speicher",true);  // ↳ Station leeren, der Ausbau am selben Tag bleibt gesperrt.
+        Check(!today.Ok&&today.Message=="Heute kam schon mehr Wasser aus der Tonne, als sie ohne Zisterne fasst. Ausbauen geht ab morgen.","Ausbau am Tag des Leerens · "+today.Message);  // ↳ Sonst wäre die Tagesbilanz beim Laden falsch.
+        v=CheckedReload(v,Check);Accept(v.Finish());Accept(v.Fit(pump,"netz.speicher",true));Drain(v);  // ↳ Am nächsten Morgen ausbauen.
+        if(v.S.Water.Reserve>0)Accept(v.EmptyStation(pump));  // ↳ Über Nacht kam Regen, eine Station mit Wasser bleibt ohnehin stehen.
+        Check(v.F.RackSpace==0&&v.S.Retail!.Fitted==null&&v.GutterLitres==0&&v.S.Water.Cistern==0&&v.S.Water.TankCapacity==60&&v.F.Capacity(false)==capacity&&v.F.Money==cash&&  // ↳ Keine Rückstände im Spielstand.
+            v.InStore("stoff.holz")==6&&v.InStore("stoff.stahl")==3&&v.InStore("modul.trauf")==3&&v.InStore("netz.speicher")==2&&v.InStore("netz.ventil")==1&&  // ↳ Alle Teile wieder frei.
+            v.CanRemoveSite(shed.Id).Ok&&v.CanRemoveSite(pump).Ok,$"Ausbau gibt alle Teile zurück · Regal {v.F.RackSpace} Einbauten {v.S.Retail!.Fitted?.Count} Rinnen {v.GutterLitres} Zisterne {v.S.Water.Cistern} Tonne {v.S.Water.TankCapacity} Lager {v.F.Capacity(false)}/{capacity} Geld {v.F.Money-cash} Teile {v.InStore("stoff.holz")} {v.InStore("stoff.stahl")} {v.InStore("modul.trauf")} {v.InStore("netz.speicher")} {v.InStore("netz.ventil")} Abbau {v.CanRemoveSite(shed.Id).Message} / {v.CanRemoveSite(pump).Message}");  // ↳ Schuppen und Station wieder abbaubar, Werte im Fehlerfall.
         v=CheckedReload(v,Check);  // ↳ Der Hof ohne Einbauten speichert keine neuen Felder.
-        Console.WriteLine("OK EINBAUTEN · Kistenregal +10 Lagerplätze je Feld, Traufrinne +12 l je Regentag bis 60 l · Teile aus dem Fachmarkt, Menü, Dauer, Reservierung, Laden, Obergrenze, Ausbau bei vollem Lager, Abbausperre, Versetzen, 8 Fälschungen");  // ↳ Belegt die geprüften Regeln im Kernprotokoll.
+        Console.WriteLine("OK EINBAUTEN · Kistenregal +10 Lagerplätze je Feld, Traufrinne +12 l je Regentag, Regenzisterne +120 l in der Tonne der Regenstation · Teile aus dem Fachmarkt, Menü, Dauer, Reservierung, Laden, Obergrenze, Ausbau bei vollem Lager und voller Tonne, Abbausperre, Versetzen, 10 Fälschungen");  // ↳ Belegt die geprüften Regeln im Kernprotokoll.
     }  // ↳ Ende von Run
 }  // ↳ Ende von FittingTests
