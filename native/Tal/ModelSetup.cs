@@ -19,6 +19,7 @@ internal sealed class ModelSetup : IDisposable  // ↳ Besitzt höchstens einen 
     internal bool Ready {get{lock(gate)return ready;}}  // ↳ Ist erst nach einer passenden Antwort der lokalen Modellliste wahr.
     internal bool Owned {get{lock(gate)return owned;}}  // ↳ Kennzeichnet ausschließlich Prozesse der eigenen Gruppe.
     internal ModelEndpoint? Endpoint {get{lock(gate)return endpoint;}}  // ↳ Verhindert eine Verwechslung mit einem geänderten Geräteprofil.
+    internal (bool Busy,ModelEndpoint? Ready,bool Owned) Completion{get{lock(gate)return (busy,ready?endpoint:null,owned);}}  // ↳ Kennung und Prozesszugehörigkeit unter derselben Sperre übernehmen.
 
     static string? Profile(ModelEndpoint e)=>!e.Enabled||!e.Valid()||e.Profile!=InferenceProfile.Cpu?null:e.Name switch{  // ↳ Akzeptiert ausschließlich freigegebene CPU-Profile des Pakets.
         "gemma-4-e2b-it"=>"Klein","gemma-4-12b-it"=>"Gemma4","qwen4-35b-a3b"=>"Qwen4",  // ↳ Ordnet jeder bekannten Modellkennung genau einen geprüften Satz Dateien zu.

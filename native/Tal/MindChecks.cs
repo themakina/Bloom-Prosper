@@ -26,9 +26,22 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Ui.ExpectSetupReply(offered);Ui.SendSetupReply(offered);  // ↳ Eine aktuelle, passende Antwort bleibt wirksam.
         Must(Ui.SetupChoiceKept(offered),"Bestätigtes Profil genau einmal übernommen");  // ↳ Die automatische Einrichtung erfüllt ihre eigentliche Aufgabe weiterhin.
         Open("options");yield return 0;Hit("Bloom Intelligence");yield return 0;Hit("Lokales Modell");yield return 0;  // ↳ Nun ein tatsächlich geändertes Profil speichern.
+        Hit("Leistung und Test");yield return 0;  // ↳ Den bisherigen Dienst vor der Einrichtung selbst auswählen.
+        foreach(var profile in new[]{InferenceProfile.Hybrid,InferenceProfile.Gpu}){  // ↳ Beide grafischen Profile mit derselben lokalen Modellkennung vergleichen.
+            Choose("model.hardware",(int)profile);yield return 0;Hit("Geräteprofil speichern");yield return 0;  // ↳ Die wirkliche Gerätewahl übernehmen.
+            var selected=offered with{Profile=profile};Ui.UseLoad(new(.1,4096,selected.VideoLimitMb+1,.1));  // ↳ Kontrollierte Überschreitung der Grafikgrenze ohne Hardwaremessung.
+            Must(Ui.SetupChoiceKept(selected)&&Ui.GateText.Contains("Grafikspeicher"),"Grafikgrenze vor der Einrichtung "+profile);  // ↳ Keine Scheinprobe mit dem falschen Ausgangsprofil.
+            Ui.ExpectSetupReply(offered);Ui.SendSetupReply(offered,owned:false);  // ↳ Der vorhandene Dienst stimmt in Kennung und Port mit dem CPU-Angebot überein.
+            Must(Ui.SetupChoiceKept(selected)&&Ui.GateText.Contains("Grafikspeicher"),"Vorhandener Dienst verliert Grafikgrenze "+profile);  // ↳ Kennung allein belegt keine CPU-Ausführung.
+        }  // ↳ Die Abfrage hat weder einen Prozess gestartet noch einen Download ausgelöst.
+        Choose("model.hardware",0);yield return 0;Hit("Verbindung");yield return 0;  // ↳ Das normale Ausgangsprofil für den Widerruf vorbereiten.
         Ui.Widget<CheckButton>("model.enabled").ButtonPressed=false;yield return 0;Choose("model.profile",0);yield return 0;  // ↳ Das ursprüngliche Standardprofil wiederherstellen.
         Ui.ExpectSetupReply(offered);Hit("Geräteprofil speichern");Ui.SendSetupReply(offered);  // ↳ Die spätere Änderung schlägt auch einen nachlaufenden Erfolg.
         Must(Ui.SetupChoiceKept(original)&&second.SequenceEqual(ValleyStore.Encode(V)),"Geänderte Sperre und Fachrechte bleiben erhalten");  // ↳ Keine Modellanfrage und kein Schreibzugriff auf den Hof.
+        Ui.ExpectSetupReply(offered);Ui.SendSetupReply(offered,owned:false);  // ↳ Der eigene Dienst kann weiterlaufen, während lokale Anfragen gesperrt bleiben.
+        Must(Ui.SetupChoiceKept(original)&&second.SequenceEqual(ValleyStore.Encode(V)),"Vorhandener Dienst hebt Leseverbot auf");  // ↳ Eine gesperrte Verbindung bleibt gesperrt.
+        Ui.EndProbe();  // ↳ Die reine Prüfgröße für den Grafikspeicher verwerfen.
+        GD.Print("OK DIENSTHERKUNFT · bestehende Kennung und Port, Hybrid und GPU behalten die geprüfte Lastsperre, Aus bleibt Aus, simulierte Startmeldung");  // ↳ Keine Hardwaremessung behaupten.
         Open("");  // ↳ Das folgende Spiel beginnt ohne übernommenes Fenster.
         yield return 0;  // ↳ Vor der nächsten Probe alle alten Bedienelemente ausblenden.
         GD.Print("OK PROFILÜBERNAHME · ausgeschaltetes Profil erneut gespeichert, Hofwechsel ohne alte Übernahme, kein Download");  // ↳ Die Kontrolle benötigt keinen laufenden Dienst.
@@ -292,9 +305,9 @@ public partial class Hud  // ↳ Kontrolliert eine verspätete Profilübernahme 
         if(!App.Testing||setup.Busy||setup.Ready||setup.Owned)throw new InvalidOperationException("Nur ohne Dienst im Testhof.");  // ↳ Niemals einen echten Start oder fremden Dienst verändern.
         setupRequest=request;  // ↳ Kein Aufruf von Start, keine Modellanfrage und kein Download.
     }  // ↳ Ende der Vorgabe.
-    internal void SendSetupReply(ModelEndpoint? reply){  // ↳ Übergibt ein reines Prüfergebnis ohne Prozessstart.
+    internal void SendSetupReply(ModelEndpoint? reply,bool owned=true){  // ↳ Eine eigene oder schon vorhandene Dienstmeldung ohne Systemstart prüfen.
         if(!App.Testing)throw new InvalidOperationException();  // ↳ Kein Zugriff außerhalb der Bedienprobe.
-        FinishSetup(reply);  // ↳ Verwendet den echten Übernahmeweg der laufenden Einrichtung.
+        FinishSetup(reply,owned);  // ↳ Dieselbe Unterscheidung wie bei einer echten Startmeldung nutzen.
     }  // ↳ Ende der Ergebnisvorgabe.
     internal bool SetupChoiceKept(ModelEndpoint expected)=>setupRequest==null&&Device==expected&&ReadDevice()==expected;  // ↳ Vergleicht Sitzung, lokale Datei und die weiter bestehende Übernahmeberechtigung.
 }  // ↳ Ende der Prüfzugriffe.
