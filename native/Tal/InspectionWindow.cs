@@ -22,6 +22,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     void RevisePolicy(LotStandard draft){  // ↳ Definiert die Aktion RevisePolicy
         policy=draft;inspected=null;holdAll=null;lotOffset=0;  // ↳ Setzt policy auf draft
     }  // ↳ Ende von RevisePolicy
+    static bool MatchesReview(Inspection row,int filter)=>filter switch{  // ↳ Gemeinsame Filter für Anzeige und Rückweg aus dem Liefervergleich.
+        1=>!row.Meets&&!row.Hold,2=>row.Hold,3=>row.Meets&&!row.Hold,_=>true};  // ↳ Gesperrte Lose bleiben eine eigene Gruppe.
     void InspectionWindow(){  // ↳ Definiert die Aktion InspectionWindow
         T("Eigener Prüfplan",171,206,344,23,Ink,false,true);  // ↳ Zeichnet den Text „Eigener Prüfplan“
         T("Mindestgüte",171,247,146,17,Fade);  // ↳ Zeichnet den Text „Mindestgüte“
@@ -58,9 +60,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             int t=i;  // ↳ Initialisiert t mit i
             ChoiceButton(584+i*213,188,203,39,labels[t],()=>{filterLot=t;reviewLot=lotOffset=0;},t==filterLot,size:16);  // ↳ Ruft ChoiceButton auf
         }  // ↳ Ende von Zählschleife
-        var visible=filterLot switch{  // ↳ Initialisiert visible mit den passenden Fall für filterLot
-            1=>all.Where(a=>!a.Meets&&!a.Hold).ToArray(),2=>all.Where(a=>a.Hold).ToArray(),  // ↳ Für 1 gilt ein Array aus all.Where(a=>!a.Meets&&!a.Hold)
-            3=>all.Where(a=>a.Meets&&!a.Hold).ToArray(),_=>all};  // ↳ Für 3 gilt ein Array aus all.Where(a=>a.Meets&&!a.Hold)
+        var visible=filterLot==0?all:all.Where(a=>MatchesReview(a,filterLot)).ToArray();  // ↳ Verwendet dieselbe Sortierung und Auswahl wie die wiederhergestellte Seite.
         if(visible.Length==0){  // ↳ Führt den Zweig aus, wenn visible.Length==0
             Hint(all.Length==0?"Hier erscheint deine erste eingelagerte Ernte. Lege ein Beet an, säe und bringe die reife Ernte zum Haus.":"Keine Treffer. Unter Alle siehst du jede Charge im Betrieb.",593,308,714,Green,20,28);  // ↳ Ruft Hint auf
             if(all.Length==0)Button(593,412,265,50,"Zum Garten",()=>App.StartMenu("garden"),true);  // ↳ Bietet „Zum Garten“ als Aktion an, falls all.Length==0

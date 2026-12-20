@@ -25,6 +25,10 @@ if(args is ["--habitat-years",var horizon]){HabitatTests.Years(int.Parse(horizon
 if(args is ["--save-bench"]){SaveTrial.Run();return;}  // ↳ Führt den Zweig aus, wenn args is ["--save-bench"]
 if(args is ["--integrity"]){IntegrityTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args is ["--integrity"]
 if(args.Length==4&&args[0]=="--sales-paths"){LogisticsTests.PathWindow(int.Parse(args[1]),int.Parse(args[2]),int.Parse(args[3]));return;}  // ↳ Führt den Zweig aus, wenn args.Length==4&&args[0]=="--sales-paths"
+if(args.Length>0&&args[0]=="--balance-bilanz"){  // ↳ Führt ausschließlich die vergleichbaren Hofbilanzen aus.
+    if(args.Length!=3)throw new ArgumentException("--balance-bilanz Welten Tage");  // ↳ Unvollständige Angaben starten keinen anderen Prüflauf.
+    BalanceTrials.CompareBooks(int.Parse(args[1]),int.Parse(args[2]));return;  // ↳ Ein Hof wählt den Startwert 263, zwölf die gesamte Vergleichsreihe.
+}  // ↳ Ende des Bilanzaufrufs.
 if(args is ["--balance-teilmengen",var pairWorlds,var pairDays]){BalanceTrials.CompareParts(int.Parse(pairWorlds),int.Parse(pairDays));return;}  // ↳ Vergleicht den Ausbau mit und ohne Teilverkäufe am Dorfmarkt.
 if(args.Length==3&&args[0]=="--balance"){BalanceTrials.Run(int.Parse(args[1]),int.Parse(args[2]));return;}  // ↳ Führt den Zweig aus, wenn args.Length==3&&args[0]=="--balance"
 if(args.Length==4&&args[0]=="--farm-years"){FarmSeasons.Run(int.Parse(args[1]),int.Parse(args[2]),int.Parse(args[3]));return;}  // ↳ Führt den Zweig aus, wenn args.Length==4&&args[0]=="--farm-years"

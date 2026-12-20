@@ -4,6 +4,9 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 public partial class Hud  // ↳ Definiert die Klasse Hud
 {  // ↳ Beginn von Hud
     bool planningSeed;  // ↳ Legt planningSeed vom Typ bool an
+    sealed record SeedBasketOrigin(SeedDraft Plan,int Page);  // ↳ Merkt nur den Ausgang der Ansicht, keine Preise oder Bestände.
+    SeedBasketOrigin? seedOrigin;  // ↳ Gilt nur auf dem direkten Weg zwischen Saatbedarf und unbezahltem Korb.
+    bool refocusSeed;  // ↳ Wartet auf die tatsächlich verfügbaren Tasten der neu geprüften Saatplanung.
     internal bool PlanningSeed=>planningSeed&&App.Panel=="seeds";  // ↳ Im Saatbedarf ist die Welt nur zur Orientierung sichtbar.
     internal bool BackFromSeedDemand(){  // ↳ Escape und die Rückkehrtasten verwenden dieselbe Prüfung.
         if(!PlanningSeed)return false;  // ↳ Die übrigen Fenster behalten ihre eigenen Rückwege.
@@ -17,13 +20,20 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         App.SwitchTool("sow");  // ↳ Öffnet die normale Saatwahl mit allen Kulturen und Pflanzabständen.
         if(F.Find(site.Id) is {Crop:""}){seedArea=site.Id;seedSlice=site.Form?.Slice;}  // ↳ Hält den beim Öffnen gewählten Zuschnitt für die Saatwahl fest.
     }  // ↳ Ende der Saatwahl am Beet.
-    void ResumeSeedPlan(SeedDraft plan){  // ↳ Übernimmt die Auswahl ohne Bestellung oder Arbeit.
+    void ResumeSeedPlan(SeedDraft plan,SeedBasketOrigin? origin=null,bool keyboard=false){  // ↳ Unterscheidet die Rückkehr vom erstmaligen Öffnen des gemerkten Beets.
+        seedOrigin=origin;refocusSeed=origin!=null&&keyboard;  // ↳ Die Maus benötigt keine Tastaturmarkierung.
         App.Crop=plan.Crop;App.Density=plan.Density;SyncSeeds();  // ↳ Zeigt wieder die ursprüngliche Kultur auf ihrer Seite.
         seedArea=plan.Site;seedSlice=plan.Slice;planningSeed=true;desiredBeds=1;  // ↳ Behält beim Wiedereinstieg den ursprünglich gemerkten Zuschnitt.
+        if(origin!=null){seedPage=origin.Page;App.Selected=plan.Site;return;}  // ↳ Behält die durchblätterte Seite und den Blickwinkel ohne erneute Zentrierung.
         if(V.By(plan.Site) is {} b&&b.Form?.Slice==plan.Slice)App.Focus(b);  // ↳ Nach einer Vereinigung wird keine Ersatzfläche fokussiert.
     }  // ↳ Ende des Wiedereinstiegs.
     void SeedBasket(string key,SeedDemand d){  // ↳ Nutzt für beide Rechenwege denselben unverbindlichen Einkaufsentwurf.
-        OpenStore(pane:StorePane.Basket);  // ↳ Zeigt den vorbereiteten Saatgutbedarf direkt neben dem Beleg.
+        var origin=PlanningSeed&&seedArea!=0&&V.Diary.Sowing is {} plan&&plan.Site==seedArea&&plan.Crop==key&&V.PendingPurchase==null?new SeedBasketOrigin(plan,seedPage):null;  // ↳ Eine freie Mengenplanung ist kein flächenbezogener Rückweg.
+        bool resume=origin!=null&&ReferenceEquals(seedOrigin?.Plan,origin.Plan);  // ↳ Auch ein neu angelegter inhaltsgleicher Plan beginnt mit einer eigenen Suche.
+        var filters=(storeSearch,storePage,storeGroup,storeOrder,listedOnly,starsOnly,storedOnly);  // ↳ Hält nur die letzte Katalogansicht über den normalen Marktaufruf fest.
+        OpenStore(pane:StorePane.Basket);  // ↳ Baut den Korb weiterhin aus den aktuellen Posten auf.
+        seedOrigin=origin;  // ↳ Erst nach dem Menüwechsel gilt der neu gewählte Rückweg.
+        if(resume)(storeSearch,storePage,storeGroup,storeOrder,listedOnly,starsOnly,storedOnly)=filters;  // ↳ Der Katalog begrenzt die Seite wieder anhand der aktuellen Treffer.
         shoppingList.RemoveAll(l=>Valley.SeedOf(l.Key)==key);  // ↳ Ruft shoppingList.RemoveAll auf
         shoppingList.AddRange(d.Target);  // ↳ Ruft shoppingList.AddRange mit d.Target auf
         product=d.Target[0].Key;storeQty=d.Target[0].Units;basketPage=(shoppingList.Count-d.Target.Length)/4;  // ↳ Setzt product auf d.Target[0].Key
@@ -82,6 +92,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Button(Left,664,Span,38,"Saatplan verwerfen",()=>{  // ↳ Entfernt nur den Merkzettel.
             if(App.Act(V.FinishSeedDraft(plan,false))){planningSeed=false;seedArea=0;}  // ↳ Warenkorb, Vorräte und bezahlte Lieferungen bleiben erhalten.
         },advice:"Deine Einkäufe und Bestellungen bleiben erhalten.");  // ↳ Erläutert die begrenzte Wirkung.
+        if(refocusSeed){  // ↳ Legt den Fokus erst nach dem Aufbau der gültigen Bedienflächen fest.
+            cursor=hits.FindLastIndex(h=>h.label=="Saatliste prüfen");keyboardMenu=App.Panel;refocusSeed=false;  // ↳ Fehlt die Einkaufstaste, bleibt auch die Freigabe ohne Fokus.
+        }  // ↳ Ende der einmaligen Rückkehrmarkierung.
     }  // ↳ Ende der flächenbezogenen Saatplanung.
     void SeedDemandPanel(){  // ↳ Definiert die Aktion SeedDemandPanel
         if(seedArea!=0&&V.Diary.Sowing is {} plan&&plan.Site==seedArea){SeedDraftPanel(plan);return;}  // ↳ Ein gemerkter Bereich hat seine eigene Bedarfsrechnung.
@@ -139,11 +152,13 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         };  // ↳ Ende von SupplyLink
         bool can=atHand||seed;  // ↳ Initialisiert can mit atHand||seed
         string label=can?text:"Erst nach Entladung nutzbar";  // ↳ Initialisiert label mit je nach can entweder text oder "Erst nach…
+        bool keyboard=HasCursor;  // ↳ Merkt die Bedienart vor dem Aufheben der Markierung durch die Eingabetaste.
         Button(x,y,width,dark?32:42,label,()=>{  // ↳ Ruft Button auf
             if(tree){PlantFromShelf(key);return;}  // ↳ Führt den Zweig aus, wenn tree
             if(seed){  // ↳ Führt den Zweig aus, wenn seed
                 if(V.Diary.Sowing is {} wish&&wish.Crop==crop){  // ↳ Der Beleg zur passenden Kultur bietet die Rückkehr zur unterbrochenen Aussaat.
-                    App.SwitchTool("sow");ResumeSeedPlan(wish);return;  // ↳ Öffnet auch nach Teilabholung nur die neue Prüfung.
+                    var origin=ReferenceEquals(seedOrigin?.Plan,wish)&&V.PendingPurchase==null&&V.ReviewSowing().Demand!=null?seedOrigin:null;  // ↳ Ein überholtes Beet erhält keine alte Auswahl zurück.
+                    App.SwitchTool("sow");ResumeSeedPlan(wish,origin,keyboard);return;  // ↳ Öffnet nur die Prüfung, ohne die Aussaat freizugeben.
                 }  // ↳ Ende der Rückkehr über den Beleg.
                 if(App.Crop!=crop)App.Density=App.Desk.SeedDensity(crop);  // ↳ Nur eine andere Kultur übernimmt ihre eigene Vorgabe.
                 App.Crop=crop;App.GoHome();App.SwitchTool("sow");  // ↳ Behält beim erneuten Öffnen den gewählten Abstand bei.

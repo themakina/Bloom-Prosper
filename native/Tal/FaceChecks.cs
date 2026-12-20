@@ -748,6 +748,28 @@ public partial class Main  // ↳ Definiert die Klasse Main
         GD.Print($"OK RUHIGE FENSTER · Handel mit {plates} Platten, {seeds.Count} Saatgutzeilen, Lieferungen als Verweis, Geschenk und Korb nach dem Kauf als Zeile · Rückweg aus dem Fachmarkt und Wege der Hofübersicht als Verweise · Talbote mit dem Vorschlag des Hofrats als einziger Platte und vier Verweisen · Dorfmarkt mit {market} Platten, {follow.Count}× Folgen und Zentrieren ohne Platte, Wasserbuch und Wasserlieferung als Verweise · Bild und Leistung {resets} Rücksetzer bei {changed} geänderten Werten · Hofatlas {entries.Count} Einträge als Zeilen · Wirkungskette {links.Count} Glieder als Karten");  // ↳ Gibt $"OK RUHIGE FENSTER · Handel mit… aus
     }  // ↳ Ende von CalmWindowChecks
     // Prüfformat aus --tal-format=BREITExHÖHE, etwa 1280x720.
+    IEnumerable<int> ReturnRouteChecks(){  // ↳ Wiederholt echte Abläufe aus den Fachproben mit identischen Eingaben bei großer Schrift.
+        phase="Rückwege";int text=Desk.Text;  // ↳ Die ursprüngliche Schriftgröße für das Ende der Probe merken.
+        Vector2I[] sizes=RequestedFormat() is {} one?[one]:[new(1280,720),new(1920,1080)];  // ↳ Kurzlauf für ein gewähltes Format oder beide Zielgeräte prüfen.
+        foreach(var size in sizes){  // ↳ Derselbe Spielablauf muss in jedem Fenster erreichbar bleiben.
+            foreach(var frame in UseFormat(size))yield return frame;  // ↳ Erst nach gemessener Fenstergröße fortfahren.
+            Desk.Text=120;  // ↳ Lange Beschriftungen mit großer Schrift prüfen.
+            foreach(var frame in SeedBasketBackChecks())yield return frame;  // ↳ Auch der unbezahlte Korb bewahrt die Auswahl für beide Eingabearten.
+            foreach(var frame in SeedReturnChecks())yield return frame;  // ↳ Teilfläche, Einkauf, Laden und Freigabe am ursprünglichen Beet.
+            foreach(var frame in ChargeReturnChecks())yield return frame;  // ↳ Zweite Seite und geprüfte Teilmenge in beiden Eingabearten zurückverfolgen.
+            foreach(var frame in GoalChecks())yield return frame;  // ↳ Drei freiwillige Ziele einschließlich Rückkehr nach Laden.
+            Ui.GoalMenu();yield return 0;Hit("Vorhaben wechseln");yield return 0;  // ↳ Über den tatsächlichen Umschalter die Suche öffnen.
+            var field=Ui.Widget<LineEdit>("journey.find");  // ↳ Dasselbe Textfeld wie bei der freien Themensuche verwenden.
+            var before=ValleyStore.Encode(V);var target=World.Target;float yaw=World.Yaw;  // ↳ Auswahl und Hof vor der Texteingabe festhalten.
+            field.GrabFocus();field.Text="Wasser";field.EmitSignal(LineEdit.SignalName.TextChanged,field.Text);  // ↳ Den Suchfilter mit dem Signal des Eingabefelds setzen.
+            KeyPress(Key.W);KeyPress(Key.B);yield return 0;yield return 0;  // ↳ Buchstaben dürfen weder die Kamera noch eine Bauaktion auslösen.
+            Must(Panel=="help"&&field.HasFocus()&&field.Text=="Wasser"&&World.Target.IsEqualApprox(target)&&  // ↳ Suchbegriff, Fokus und Kameraziel bleiben bestehen.
+                World.Yaw==yaw&&before.SequenceEqual(ValleyStore.Encode(V)),"Textsuche ohne Weltaktion");  // ↳ Auch Hof und Blickwinkel müssen identisch bleiben.
+            field.ReleaseFocus();Open("");yield return 0;  // ↳ Den Test in der Welt ohne Texteingabe beenden.
+            GD.Print($"OK RÜCKWEGE {size.X}X{size.Y} · 120 % Schrift, Saatplan, Charge, Vorhaben und Textsuche ohne Weltaktion");  // ↳ Das tatsächlich gemessene Format kennzeichnet den Nachweis.
+        }  // ↳ Beide Fenstergrößen unabhängig auswerten.
+        Desk.Text=text;  // ↳ Die Probe lässt keine eigene Schriftvorgabe zurück.
+    }  // ↳ Der Aufruf läuft in einem getrennten Prüfprozess.
     static Vector2I? RequestedFormat(){  // ↳ Definiert RequestedFormat mit Rückgabetyp Vector2I?
         if(OS.GetCmdlineUserArgs().FirstOrDefault(s=>s.StartsWith("--tal-format=",StringComparison.Ordinal)) is not {} requested)return null;  // ↳ Liefert null, falls OS.GetCmdlineUserArgs().FirstOrDefault(s…
         var parts=requested[13..].Split('x');  // ↳ Initialisiert parts mit requested[13..].Split('x')

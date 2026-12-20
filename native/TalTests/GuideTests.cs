@@ -62,7 +62,37 @@ static class GuideTests  // ↳ Definiert die Klasse GuideTests
         Check(cases==18,"Unvollständige Saatmatrix");  // ↳ Die Zahlen im Protokoll gelten erst nach allen Gegenproben.
         Console.WriteLine("OK SAATHINWEIS · 18 Fälle · 4/8/12 m² · normal und eng · Erstverkauf, Tageshinweis, Saatplan und Auftrag · Alternative und Punktsaat");  // ↳ Eindeutiger Nachweis für die Bereichsprüfung.
     }  // ↳ Ende der Saatproben.
+    static void FarmGoal(){  // ↳ Prüft die freiwillige Zielwahl unabhängig vom heutigen Angebot am Hof.
+        var v=Valley.Create(263);  // ↳ Ohne angebautes Beet fehlen die Voraussetzungen für einen Sortenvergleich.
+        v.StudyCourse("first");  // ↳ Ein laufender Lernweg darf beim Zielwechsel keinen Fortschritt verlieren.
+        v.ConfigureGuide(v.HelpState with{Pinned="stock"});  // ↳ Auch ein angehefteter Hilfeartikel hat einen eigenen Speicherplatz.
+        var old=System.Text.Json.JsonSerializer.SerializeToElement(v.HelpState,Bloom.Data.Json);  // ↳ Verwendet dieselben Feldnamen wie das Speicherformat des Spiels.
+        Check(!old.TryGetProperty("goal",out _)&&!old.TryGetProperty("goalHidden",out _),"Feldfolge ohne Vorhaben");  // ↳ Beide neuen Felder fehlen wie in älteren Hilfeeinstellungen.
+        v=ValleyStore.Decode(ValleyStore.Encode(v));  // ↳ Lädt den Hof mit den bisherigen Hilfefeldern.
+        Check(v.HelpState is {Goal:null,GoalHidden:false}&&v.VarietyPair()==null,"Kein Vorhaben ohne Wahl");  // ↳ Ein fehlendes Beet erzeugt kein Ersatzziel.
+        var before=ValleyStore.Encode(v);  // ↳ Der abschließende Vergleich umfasst Aufträge, Zeit, Kasse und Lernfortschritt.
+        foreach(string key in new[]{"trial","dispatch","balance"}){  // ↳ Jeder Wechsel ersetzt genau die vorige Wahl.
+            v.ConfigureGuide(v.HelpState with{Goal=key,GoalHidden=false});  // ↳ Die Auswahl benötigt keine Freigabe für eine Spielhandlung.
+            v=ValleyStore.Decode(ValleyStore.Encode(v));  // ↳ Eine Pause darf weder einen Auftrag auslösen noch das Ziel neu bestimmen.
+            Check(v.HelpState is {GoalHidden:false,Pinned:"stock",Course:"first"}&&v.HelpState.Goal==key&&!v.Busy,"Wiederaufnahme "+key);  // ↳ Das Vorhaben bleibt vom Artikel und Lernweg getrennt.
+            v.ConfigureGuide(v.HelpState with{GoalHidden=true});  // ↳ Nur die Markierung ausblenden.
+            v=ValleyStore.Decode(ValleyStore.Encode(v));  // ↳ Auch nach dem Laden bleibt das ausgeblendete Ziel auffindbar.
+            Check(v.HelpState.GoalHidden&&v.HelpState.Goal==key,"Ausgeblendetes Vorhaben "+key);  // ↳ Verhindert stillen Wechsel auf einen gerade verfügbaren Weg.
+            v.ConfigureGuide(v.HelpState with{GoalHidden=false});  // ↳ Die Rückkehr erfordert keine erneute Auswahl.
+            Check(!v.HelpState.GoalHidden&&v.HelpState.Goal==key,"Vorhaben wieder anzeigen "+key);  // ↳ Prüft die wieder sichtbare Kennung.
+        }  // ↳ Ende der drei Vorhaben.
+        foreach(var bad in new[]{v.HelpState with{Goal=""},v.HelpState with{Goal="garden"},v.HelpState with{Goal=null,GoalHidden=true}}){  // ↳ Auch ein gültiges Hilfethema ist kein weiteres Hofvorhaben.
+            try{v.ConfigureGuide(bad);Check(false,"Ungültiges Vorhaben übernommen");}  // ↳ Die normale Einstellungsfunktion muss die Eingabe ablehnen.
+            catch(ArgumentException){}  // ↳ Nur der erwartete Eingabefehler zählt als Ablehnung.
+            Check(v.HelpState is {Goal:"balance",GoalHidden:false},"Bisherige Wahl nach Ablehnung");  // ↳ Eine abgewiesene Einstellung darf die echte Wahl nicht löschen.
+            Invalid(v,g=>g.Help=bad);  // ↳ Auch die Spielstandprüfung muss manipulierte Hilfedaten erkennen.
+        }  // ↳ Ende der Gegenproben.
+        v.ConfigureGuide(v.HelpState with{Goal=null,GoalHidden=false});  // ↳ Freies Spielen wieder ohne Vorhaben fortsetzen.
+        Check(before.SequenceEqual(ValleyStore.Encode(v)),"Wahl, Wechsel und Laden ohne sonstige Änderung");  // ↳ Jede weitere gespeicherte Wirkung würde den Ausgangsstand verändern.
+        Console.WriteLine("OK HOFVORHABEN · drei Ziele, Wechsel, Ausblenden und Laden ohne Buchung, ungültige Wahl gesperrt");  // ↳ Meldet nur die geprüfte Kernfunktion.
+    }  // ↳ Ende der Prüfung der Hofvorhaben.
     public static void Run(){  // ↳ Ruft alle Prüfungen der Spielhilfe auf.
+        FarmGoal();  // ↳ Prüft die Vorhaben in der Qualitätsprobe und im vollständigen Kernlauf.
         SeedHints();  // ↳ Prüft die Saatempfehlungen vor der bestehenden Entdeckungsprobe.
         var v=Valley.Create(263);  // ↳ Initialisiert v mit Valley.Create(263)
         var saved=ValleyStore.Encode(v);  // ↳ Initialisiert saved mit ValleyStore.Encode(v)

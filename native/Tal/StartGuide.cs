@@ -358,22 +358,25 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(!Celebrating)return;  // ↳ Beendet den Aufruf, falls !Celebrating
         float z=HudZoom;  // ↳ Initialisiert z mit HudZoom
         BeginBlock(new((ScreenSize.X-1600*z)*.5f,0),z);  // ↳ Ruft BeginBlock auf
-        if(!Hot(new(410,112,750,160)))saleAge+=elapsed;  // ↳ Ergänzt saleAge um elapsed, falls !Hot(new(410,112,750,160))
+        if(!Hot(new(410,112,750,settled?218:160)))saleAge+=elapsed;  // ↳ Ergänzt saleAge um elapsed, falls !Hot(new(410,112,750,settled?218:160))
         if(saleAge>=45){firstSale=0;settled=false;EndBlock();return;}  // ↳ Führt den Zweig aus, wenn saleAge>=45
-        Card(410,112,750,160,Pine,19);  // ↳ Ruft Card auf
-        Frame(new(410,112,750,160),Ochre,19,2);  // ↳ Ruft Frame auf
+        Card(410,112,750,settled?218:160,Pine,19);  // ↳ Ruft Card auf
+        Frame(new(410,112,750,settled?218:160),Ochre,19,2);  // ↳ Ruft Frame auf
         if(settled){  // ↳ Führt den Zweig aus, wenn settled
             Sign("star",462,172,56,Ochre);  // ↳ Ruft Sign auf
             T("HOFAUFBAU GESCHAFFT",510,137,400,13,Ochre);  // ↳ Zeichnet den Text „HOFAUFBAU GESCHAFFT“
             T("Dein Hof läuft",510,166,560,25,Milk,false,true);  // ↳ Zeichnet den Text „Dein Hof läuft“
             T((V.GrowthGoals().All(g=>g.Met)?"Drei Beete, ein Einkauf und vier verkaufte Stück.":"Du verkaufst regelmäßig.")+" Ab hier wählst du deine Ziele selbst.",510,197,632,16,Sub);  // ↳ Ruft T auf
-            Button(430,220,196,42,"Hofchronik",()=>{settled=false;OpenChronicle();},true,size:16,control:"Aufbau Chronik",  // ↳ Bietet „Hofchronik“ als Aktion an
+            Button(430,217,199,44,GoalTitle("trial"),()=>PickGoal("trial"),size:16,control:"Aufbau Sorte");  // ↳ Öffnet den Sortenvergleich oder die fehlende Vorbereitung.
+            Button(637,217,247,44,GoalTitle("dispatch"),()=>PickGoal("dispatch"),size:16,control:"Aufbau Dorf");  // ↳ Prüft die aktuellen Möglichkeiten für eine Dorftour.
+            Button(892,217,248,44,GoalTitle("balance"),()=>PickGoal("balance"),size:16,control:"Aufbau Wasser");  // ↳ Öffnet die Wasserbilanz ohne eine Messung zu starten.
+            Button(430,273,169,42,"Hofchronik",()=>{settled=false;OpenChronicle();},true,size:16,control:"Aufbau Chronik",  // ↳ Bietet „Hofchronik“ als Aktion an
                 advice:"Auszeichnungen, Ansehen im Dorf und das laufende Hofjahr.");  // ↳ Übergibt "Auszeichnungen, Ansehen im Dorf und das…
-            Button(636,220,236,42,"Möglichkeiten ansehen",()=>{settled=false;OpenJourney();},size:16,control:"Aufbau Möglichkeiten",  // ↳ Bietet „Möglichkeiten ansehen“ als Aktion an
+            Button(607,273,206,42,"Möglichkeiten",()=>{settled=false;OpenJourney();},size:16,control:"Aufbau Möglichkeiten",  // ↳ Bietet „Möglichkeiten ansehen“ als Aktion an
                 advice:"Zeigt, was dein Hof als Nächstes kann und was dafür noch fehlt.");  // ↳ Übergibt "Zeigt, was dein Hof als Nächstes kann und…
-            Button(882,220,200,42,"Lernwege",()=>{settled=false;Explain("basics",1);},size:16,control:"Aufbau Lernwege",  // ↳ Bietet „Lernwege“ als Aktion an
+            Button(821,273,144,42,"Lernwege",()=>{settled=false;Explain("basics",1);},size:16,control:"Aufbau Lernwege",  // ↳ Bietet „Lernwege“ als Aktion an
                 advice:"Weitere freiwillige Lernwege, zum Beispiel Einkauf mit Wagen, Wasser, Bauen oder Hühner.");  // ↳ Übergibt "Weitere freiwillige Lernwege, zum…
-            Button(1092,220,48,42,"×",()=>settled=false,size:21,control:"Aufbau schließen",advice:"Karte schließen. Über der Werkzeugleiste steht weiter, was heute am Hof ansteht.");  // ↳ Bietet „×“ als Aktion an
+            Button(973,273,167,42,"Frei spielen",()=>settled=false,size:16,control:"Aufbau schließen",advice:"Karte schließen. Über der Werkzeugleiste steht weiter, was heute am Hof ansteht.");  // ↳ Bietet „×“ als Aktion an
             EndBlock();return;  // ↳ Ruft EndBlock auf
         }  // ↳ Ende von Bedingung settled
         Sign("cash",462,172,56,Ochre);  // ↳ Ruft Sign auf

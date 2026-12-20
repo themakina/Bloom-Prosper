@@ -27,10 +27,11 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         offer.Stall==V.Market.Id?"Dorfmarkt":"Hofstand #"+offer.Stall:  // ↳ Verknüpft die Teilausdrücke mit ==
         row.Buyers.Length==1?"Haustür":"Dorfrunde";  // ↳ Verknüpft die Teilausdrücke mit ==
     string BuyerChain(SalePath path)=>string.Join(" · ",path.Buyers.Select(id=>S.People[id].Name));  // ↳ BuyerChain liefert string.Join(" · ",path.Buyers.Select(id=>S…
+    const int PathsPerPage=6;  // ↳ Verwendet dieselbe Seitenlänge für die Liste und das markierte Hofziel.
     void SalesPathWindow(){  // ↳ Definiert die Aktion SalesPathWindow
         const int x=170;  // ↳ Initialisiert x mit 170
         const int width=772;  // ↳ Initialisiert width mit 772
-        const int perPage=6;  // ↳ Initialisiert perPage mit 6
+        const int perPage=PathsPerPage;  // ↳ Teilt auch den Einstieg aus der Zielkarte in sichtbare Seiten.
         string who=(draft.Staff?V.Helper:V.Player).Name;  // ↳ Initialisiert who mit (draft.Staff?V.Helper:V.Player).Name
         T("Absatz vergleichen",x,208,360,26,Ink,false,true);  // ↳ Zeichnet den Text „Absatz vergleichen“
         T(who+"   ·   "+V.DepotName(draft.Source)+(draft.Lot==0?"":"   ·   #"+draft.Lot),493,208,draft.Source>0?448:674,18,Green,false,false,true);  // ↳ Lässt bei Kühlware Platz für die direkte Rückplanung.

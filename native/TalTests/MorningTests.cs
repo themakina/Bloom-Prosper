@@ -126,6 +126,8 @@ static class MorningTests  // ↳ Definiert die Klasse MorningTests
         int a=v.F.Tiles[0].Id,b=v.F.Tiles[1].Id,c=v.F.Tiles[2].Id;  // ↳ Die Kennungen bleiben auch nach dem Laden erhalten.
         int[] area=[a,b,b,c,a];  // ↳ Ein überlappender Strich trifft zwei Beete mehrfach.
         var settings=new CareSettings(Compost:CareCompost.Alle,Keep:67.5m);  // ↳ Außer der Rücklage reicht das Wasser für genau ein Beet.
+        decimal paid=v.F.Money;double began=v.F.Played;int wages=v.Payroll.Count;  // ↳ Der Dienst wurde schon bezahlt, aber noch keine Pflege ausgeführt.
+        Check(v.Employee("tomke")!.OnDuty&&wages>0,"Schicht vor der Umplanung");  // ↳ Tatsächliche Beschäftigung vor der ersten Reservierung belegen.
         var draft=v.PlanMorning(settings,area);  // ↳ Vor der Fremdvergabe würde das erste Beet beide Mittel erhalten.
         Check(draft.Beds.Count==3&&draft.Beds[0] is {Litres:4.5m,Feed:true},"Doppelte Beetkennungen in der Vorschau");  // ↳ Zählt die Auswahl unabhängig von der Anzahl der Treffer.
         Accept(v.AssignStaff("tomke","feed",a));  // ↳ Belegt das erste Beet samt Kompost, ohne die Kanne zu nehmen.
@@ -147,15 +149,27 @@ static class MorningTests  // ↳ Definiert die Klasse MorningTests
         Check(busy.Water==0&&busy.Stops.Count==0&&busy.Beds[1].Note.Contains("Gießkanne")&&busy.Beds[2].Note.Contains("Gießkanne"),  // ↳ Selbst bei knappem Vorrat erklärt die belegte Kanne die Sperre aller übrigen Beete.
             "Gebundene Gießkanne als Wassermangel gemeldet");  // ↳ Prüft die für die Entscheidung sichtbare Ursache.
         Accept(v.StopStaff("tomke"));  // ↳ Gibt die Kanne für die neue Runde frei.
+        Check(!v.StopStaff("tomke").Ok&&v.CanHolder==null&&v.F.Money==paid&&v.F.Played==began&&  // ↳ Mehrfaches Stoppen verändert weder Zeit noch Lohn.
+            v.Payroll.Count==wages&&v.F.Items["compost"]==1&&v.S.Water.Total==0,"Umplanung vor Arbeitsbeginn");  // ↳ Solange kein Schritt ausgeführt wurde, bleibt das Material unangetastet.
+        var direct=Reload(v);Accept(direct.StartMorning(direct.PlanMorning(settings,area)));Drain(direct);  // ↳ Referenz ohne Abbruch mit denselben Wegen und Vorräten.
         Accept(v.StartMorning(v.PlanMorning(settings,area)));  // ↳ Das erste Beet bekommt wieder Wasser und Kompost.
         for(int i=0;i<300&&v.S.Water.Total==0;i++)v.Advance(.05/Valley.ClockRate);  // ↳ Wartet bis zur ersten ausgeführten Gießgabe.
         Check(v.S.Water.Total==4.5m&&v.Player.Jobs.Single().Tool=="feed","Nur Kompost ist noch offen");  // ↳ Grenzt den Abbruch zwischen den beiden Handgriffen ein.
+        double watered=v.F.Played;  // ↳ Die abgeschlossene Wassergabe hat reale Arbeit gekostet.
+        Check(watered>began&&v.F.Money==paid&&v.Player.Jobs.Single().Id==a,"Zeit und Reservierung vor Abbruch");  // ↳ Nur die letzte Kompostportion ist noch offen.
         v.Cancel();v=Reload(v);  // ↳ Erhält die Feuchtigkeit und hebt nur den ausstehenden Kompostauftrag auf.
+        Check(v.F.Played==watered&&!v.Busy&&v.F.Money==paid&&v.Payroll.Count==wages&&v.CanHolder==null,"Abbruch nach der Wassergabe");  // ↳ Abbruch und Wiederladen schreiben weder Zeit noch Geld gut.
         var rest=v.PlanMorning(settings,area);  // ↳ Die übrigen Beete bleiben wegen der Rücklage trocken.
         Check(rest.Water==0&&rest.Compost==1&&rest.Stops.Single().Job.Id==a&&v.F.Items["compost"]==1,"Offene Pflege nach Abbruch");  // ↳ Die erneute Vorschau darf keine zweite Wassergabe einplanen.
+        var old=ValleyStore.Encode(v);  // ↳ Ein zweiter Start der alten Runde darf die bereits vergossenen Liter nicht wiederholen.
+        Check(!v.StartMorning(subset).Ok&&old.SequenceEqual(ValleyStore.Encode(v)),"Alte Teilrunde nach Abbruch");  // ↳ Nur die neu berechnete Restliste ist zulässig.
         Accept(v.StartMorning(rest));Drain(v);v=Reload(v);  // ↳ Führt nur den neu bestätigten Restauftrag aus.
         Check(v.F.Find(a)!.Feed&&v.F.Find(a)!.Soil.Moisture==45&&v.F.Items["compost"]==0&&v.S.Water.Total==4.5m&&  // ↳ Eine einzige Portion und eine einzige Bedarfsgabe sind verbraucht.
             v.F.Tiles.Where(t=>t.Id!=a).All(t=>!t.Feed&&t.Soil.Moisture==0),"Doppelte Pflege beim Neuplanen");  // ↳ Alle anderen Beete sind weiterhin offen.
+        Check(v.F.Played>watered&&v.F.Played==direct.F.Played&&v.F.Minutes==direct.F.Minutes&&  // ↳ Ohne weitere Schritte zwischen Abbruch und Freigabe ist die Arbeitszeit dieselbe.
+            v.F.Money==paid&&v.Payroll.Count==wages&&v.CanHolder==null&&!v.Busy&&  // ↳ Keine Zusatzkosten und keine gebliebene Bindung.
+            v.S.Water.Total==direct.S.Water.Total&&v.F.Items["compost"]==direct.F.Items["compost"],"Pflege nach Umplanung");  // ↳ Mit dem ununterbrochenen Vergleichshof abgleichen.
+        Console.WriteLine("OK PFLEGEBILANZ · Schicht, zwei Abbrüche und Restpflege · gleiche Arbeitszeit und Mengen wie ohne Unterbrechung");  // ↳ Den Zeitvergleich als eigenen Nachweis führen.
         Console.WriteLine("OK MORGEN Belegung · Doppelwahl, Personalbeet, letzte Kompostportion, 4,5 l für ein freies Beet, Abbruch und Neuvergabe");  // ↳ Meldet die vollständig geprüfte Belegungsfolge.
     }  // ↳ Ende von SharedBeds.
 

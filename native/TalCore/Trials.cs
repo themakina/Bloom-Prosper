@@ -90,6 +90,39 @@ public sealed class TrialBook  // ↳ Definiert die Klasse TrialBook
 
 public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 {  // ↳ Beginn von Valley
+    public static Valley PeaGarden(bool water=false){  // ↳ Bereitet ausschließlich für einen neuen Spielplatz zwei vergleichbare Erbsenbeete vor.
+        const string crop="pea";  // ↳ Beide Versuche verwenden dieselbe Kultur und den normalen Pflanzabstand.
+        var v=Create(263);  // ↳ Verwendet weder Spielstände noch Vorräte des laufenden Hofes.
+        Cell left=new(0,0),right=new(3,0);  // ↳ Lässt zwischen zwei gleich großen Freilandbeeten einen Meter frei.
+        void Work(Result result){  // ↳ Führt die vorbereitenden Handgriffe über die normalen Hofregeln aus.
+            if(!result.Ok)throw new InvalidDataException("Erbsengarten · "+result.Message);  // ↳ Übergibt bei einer geänderten Regel keinen halbfertigen Hof.
+            for(int i=0;i<8000&&v.Busy;i++)v.Advance(.05);  // ↳ Begrenzt die Wartezeit auch bei einem gesperrten Zugang.
+            if(v.Busy||v.F.Day!=1)throw new InvalidDataException("Erbsengarten · Vorbereitung am ersten Tag nicht abgeschlossen.");  // ↳ Beide Aussaaten brauchen denselben Starttag.
+        }  // ↳ Ende der Vorbereitung eines einzelnen Schritts.
+        Work(v.StartWaterBook());Work(v.Buy(crop,water?2:1));  // ↳ Bezahlt nur die tatsächlich im Handel gekauften Portionen.
+        Work(v.Order("hoe",left));Work(v.Order("hoe",right));  // ↳ Legt beide Beete mit dem normalen Werkzeug an.
+        Work(v.Order("sow",left,crop));  // ↳ Die Referenz wächst immer aus Handelssaat.
+        if(!water){  // ↳ Nur der Sortenversuch erhält eine vorbereitete eigene Saatportion.
+            var parent=v.Founder(crop);var bank=v.Seedbook();  // ↳ Hält die Herkunft der Beispiellinie im Stammbaum sichtbar.
+            int genes=parent.Genes;  // ↳ Übernimmt Geschmack, Widerstand und übrige Merkmale der Handelssaat.
+            foreach(var trait in new[]{Trait.Yield,Trait.Pace}){  // ↳ Veranschaulicht Ertrag und Reife, ohne das Ernteergebnis vorzuschreiben.
+                int locus=2*(int)trait;genes=Genome.With(Genome.With(genes,locus,2),locus+1,2);  // ↳ Besetzt die beiden Anlagen des Merkmals mit der höchsten Stufe.
+            }  // ↳ Ende der beiden Unterschiede in der Beispiellinie.
+            var line=new Strain{Id=bank.Next++,Crop=crop,Genes=genes,Dam=parent.Id,Generation=1,Filial=2,  // ↳ Die Linie ist ein vorbereiteter Ausgangsbestand dieses Gartens.
+                Born=v.F.Day,Last=v.F.Day,Seeds=1,Grade=1,Saved=1};  // ↳ Genau eine Portion steht für das zweite Beet bereit.
+            bank.Lines.Add(line);bank.Bred++;bank.Top=1;v.F.Seeds[crop]++;  // ↳ Führt Saatgutbank und verfügbare Gesamtmenge gemeinsam.
+            if(line.Rarity>=2)bank.Rare++;  // ↳ Berücksichtigt den tatsächlichen Seltenheitswert der Linie.
+            Work(v.ChooseSeed(crop,line.Id));  // ↳ Die reguläre Aussaat verbraucht auch diese Portion.
+        }  // ↳ In der Wasserprobe bleibt auf beiden Seiten die Handelssaat ausgewählt.
+        Work(v.Order("sow",right,crop));  // ↳ Verankert den Saatposten in der normalen Pflanzengeschichte.
+        Work(v.BeginTrial(v.At(left)!.Id,v.At(right)!.Id,water?TrialQuestion.Irrigation:TrialQuestion.Variety));  // ↳ Startet vor dem ersten Guss, damit beide Wassermengen zählen.
+        foreach(var at in new[]{left,right}){  // ↳ Beide Flächen erhalten dieselbe Menge aus dem Brunnen.
+            Work(v.CommissionBlend(v.PlanBlend(new(10,0,water&&at==right))));  // ↳ Nur die Gegenprobe bereitet die zweite Kanne kostenpflichtig auf.
+            Work(v.Irrigate(at,at,10));  // ↳ Der vorhandene Wasserweg verbucht Kosten, Salz und die tatsächliche Gabe.
+        }  // ↳ Ende der ersten gemeinsamen Pflege.
+        return v;  // ↳ Wetter, weitere Pflege, Ernte und Verkauf bleiben im Spiel frei.
+    }  // ↳ Ende des unabhängigen Erbsengartens.
+
     public IEnumerable<Tile> StudyBeds(){  // ↳ Definiert StudyBeds mit Rückgabetyp IEnumerable<Tile>
         // Scan running experiments once per selection rather than once per field.
         HashSet<int>? occupied=null;  // ↳ Initialisiert occupied mit null

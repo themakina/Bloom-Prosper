@@ -1,5 +1,7 @@
 ## Befunde und Grenzen
 
+- [Vorhaben, Erbsengärten und Hofbilanz](https://github.com/themakina/Bloom-Prosper/blob/f5e2d4d3da0d625e131d9d69917f807111b6d08ddcf69b9495f6658cf953198a/docs/Weitental2/Tests31/HofzieleSpiel-Linux.txt) · [Spielcode ec64e21d7a76](https://github.com/themakina/Bloom-Prosper/commit/ec64e21d7a7641d4cd91461c9f6306fb564fb8ad44b3f561c64a379c76655720). Rückwege bei 120 % Schrift, drei freiwillige Ziele, zwei Erbsenversuche und die Bilanzen von zwölf Höfen. Die Hörprobe, die Zielhardware und die persönliche Spielabnahme bleiben offen.
+
 - [Hinweise zu Saat, Zucht und Vorrat](https://github.com/themakina/Bloom-Prosper/blob/fef503167706d6a942f9daf9135ffb044f709a2b4565de0d54b78565c2df6382/docs/Weitental2/Tests31/Hofhilfe-Linux.txt) · [Spielcode bdfa82026887](https://github.com/themakina/Bloom-Prosper/commit/bdfa82026887ddad9a4fe1bee9d0b41d9102116bca401564d398b9245aa89922). Sechs Testhöfe, 18 Saatfälle, Zuchtschutz, Kühlzelle und konkurrierende Aufträge. Windows-Zielgerät und persönliche Spielproben sind gesondert zu prüfen.
 
 - [Grasnarbe an der Hofleuchte](https://github.com/themakina/Bloom-Prosper/blob/970f70c85d7e5d7e695d569aec8dcbf2b06a01fb6ea06a47d95e6be8d4f727c9/docs/Weitental2/Tests31/Sockelgras-Linux.txt) · [Spielcode 7bddca8426b7](https://github.com/themakina/Bloom-Prosper/commit/7bddca8426b7f7e8e123dc5984f8feebd5a4d1dc979a6d18ccc544c61746d0ee). Sockel, Lücke und Beetrand in beiden Baufolgen nach Laden. Die Prüfung kontrolliert die Grasmaske. Die persönliche Abnahme bleibt offen.

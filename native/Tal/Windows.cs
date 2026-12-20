@@ -368,14 +368,24 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             return;  // ↳ Beendet den Aufruf
         }  // ↳ Ende von Bedingung App.Field.Visible
         if(App.GardenPreview){  // ↳ Führt den Zweig aus, wenn App.GardenPreview
-            T("Den Schaugarten ausprobieren",508,270,580,27,Ink,false,true);  // ↳ Zeichnet den Text „Den Schaugarten ausprobieren“
-            Hint("Ein Sommermorgen am Landhaus. Von der Terrasse führt der Weg zu Gemüse, Regenstation, Gewächshaus und Obstbäumen. Versorge das Huhn oder pflege die Kulturen auf deinem eigenen Spielstand.",510,324,566,Ink,21,31);  // ↳ Ruft Hint auf
+            var choice=App.GardenTrial;  // ↳ Die bisherige Landhauswelt bleibt beim regulären Einstieg vorausgewählt.
+            T("Schaugarten auswählen",508,261,580,25,Ink,false,true);  // ↳ Erst die Wahl eines freien Platzes startet eine Welt.
+            ChoiceButton(509,293,184,45,"Landhaus",()=>App.GardenTrial=null,choice==null,size:16,control:"Garten Landhaus");  // ↳ Öffnet die bisherige Beschreibung ohne eine Welt zu laden.
+            ChoiceButton(704,293,184,45,"Erbsen · Sorte",()=>App.GardenTrial=TrialQuestion.Variety,choice==TrialQuestion.Variety,size:16,control:"Garten Sorte");  // ↳ Bietet eine eigene Linie neben Handelssaat an.
+            ChoiceButton(899,293,184,45,"Erbsen · Wasser",()=>App.GardenTrial=TrialQuestion.Irrigation,choice==TrialQuestion.Irrigation,size:16,control:"Garten Wasser");  // ↳ Zeigt die Gegenprobe mit gleicher Saat.
+            string description=choice switch{  // ↳ Nennt die tatsächliche Ausgangslage vor dem Wechsel.
+                TrialQuestion.Variety=>"A trägt Handelssaat, B eine eigene Erbsenlinie. Pflege beide gleich. Vergleiche nach der Ernte Reifezeit, Menge, Güte und Gießwasser im Hofbuch.",  // ↳ Der Ertrag steht erst mit der Ernte fest.
+                TrialQuestion.Irrigation=>"Beide tragen dieselbe Erbsensaat. A bekam Brunnenwasser, B aufbereitetes Wasser. Vergleiche bei je 10 l die Salzfracht und später die Kosten.",  // ↳ Eine Aufbereitung verspricht keine bessere Güte.
+                _=>"Ein Sommermorgen am Landhaus. Von der Terrasse führt der Weg zu Gemüse, Regenstation, Gewächshaus und Obstbäumen. Versorge das Huhn oder pflege die Kulturen.",  // ↳ Behält die bisherige freie Erkundung bei.
+            };  // ↳ Ende der drei Vorschauen.
+            Hint(description,510,363,570,Ink,18,26);  // ↳ Hält die Erläuterung von den Platzknöpfen getrennt.
+            T("Eigener Spielstand · kein Übertrag auf deinen Hof",510,503,573,16,Green);  // ↳ Der ursprüngliche Hof erhält weder Ernte noch Kosten oder Guthaben.
             int free=0;  // ↳ Initialisiert free mit 0
             for(int i=1;i<=3;i++)if(!App.UsedSlots[i]){  // ↳ Wiederholt den Schritt, solange i<=3
                 int target=i;  // ↳ Initialisiert target mit i
-                Button(509+free++*195,537,186,51,$"Auf Platz {i}",()=>App.StartExample(target),false,control:"Schaugarten "+i);  // ↳ Ruft Button auf
+                Button(509+free++*195,537,186,51,$"Auf Platz {i}",()=>{if(App.GardenTrial==choice)App.StartExample(target);},false,control:"Schaugarten "+i);  // ↳ Die bestätigte Vorschau muss noch zur ausgewählten Variante gehören.
             }  // ↳ Ende von Bedingung !App.UsedSlots[i]
-            if(free==0)T("Alle Plätze sind belegt. Der Schaugarten braucht einen freien Platz.",510,551,576,17,Rust);  // ↳ Ruft T auf, falls free==0
+            if(free==0)Hint("Alle Plätze sind belegt. Für den Schaugarten brauchst du einen freien Platz.",510,551,576,Rust,17,23);  // ↳ Ohne freien Platz erscheint keine Startaktion.
             Button(509,653,582,48,"Zurück",()=>App.Open("profiles"),control:"Szenario abbrechen");  // ↳ Bietet „Zurück“ als Aktion an
             return;  // ↳ Beendet den Aufruf
         }  // ↳ Ende von Bedingung App.GardenPreview
@@ -438,7 +448,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             blocked:(!App.MustChoose)?null:"Wähle zuerst einen Spielstand oder lege einen neuen Hof an.");  // ↳ Übergibt (!App.MustChoose)?null:"Wähle zuerst einen…
         Button(804,600,286,50,"Jetzt speichern",()=>App.Save(),  // ↳ Bietet „Jetzt speichern“ als Aktion an
             blocked:(!App.MustChoose)?null:"Wähle zuerst einen Spielstand oder lege einen neuen Hof an.",primary:true);  // ↳ Übergibt (!App.MustChoose)?null:"Wähle zuerst einen…
-        Button(505,664,283,48,"Schaugarten testen",()=>App.GardenPreview=true,control:"Schaugarten");  // ↳ Bietet „Schaugarten testen“ als Aktion an
+        Button(505,664,283,48,"Schaugarten testen",()=>App.PreviewGarden(),control:"Schaugarten");  // ↳ Startet immer bei der bisherigen Landhausvorschau.
         T("Freiwillig auf einem freien Platz",804,693,289,17,Fade);  // ↳ Zeichnet den Text „Freiwillig auf einem freien Platz“
     }  // ↳ Ende von Profiles
     void Help(){  // ↳ Definiert die Aktion Help

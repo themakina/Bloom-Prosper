@@ -5,6 +5,7 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 public partial class Hud  // ↳ Definiert die Klasse Hud
 {  // ↳ Beginn von Hud
     // Für Spielproben: Sperrgrund oder Kurzinfo einer Schaltfläche im letzten Bild.
+    internal int GoalSeedBed=>seedArea;  // ↳ Liest in der Bedienprobe die tatsächliche Flächenauswahl des Saatfensters.
     internal string TipFor(string label)=>hints.LastOrDefault(h=>h.label==label).tip??"";  // ↳ TipFor liefert hints.LastOrDefault… oder ersatzweise ""
     internal string FocusName=>HasCursor&&cursor<hits.Count?hits[cursor].label:"";  // ↳ Liest für die Tastaturprobe den aktiven Handgriff aus.
     internal string BlockName=>reasonIndex>=0?hints.Where(t=>!t.allowed).ElementAtOrDefault(reasonIndex).label??"":"";  // ↳ Liest den tatsächlich markierten Sperrgrund aus.
@@ -369,6 +370,85 @@ public partial class Main  // ↳ Definiert die Klasse Main
     }  // ↳ Ende von BrushGuideChecks.
 
     // Dritter Abschnitt: Der Hof läuft. Die Zeile nennt, was heute ansteht. Ihr Knopf wählt das Werkzeug oder öffnet das Fenster, mehr nicht.
+    IEnumerable<int> GoalChecks(){  // ↳ Spielt die freiwilligen Anschlüsse an den ersten Hofaufbau getrennt durch.
+        var prior=ValleyStore.Encode(V);  // ↳ Erhält den zuvor geprüften Stand für die übrigen Lernwege.
+        LoadWorld(Valley.Create(263));V.F.Stats["sold"]=Valley.SeasonedSales;V.F.Seeds["pea"]=0;  // ↳ Ein etablierter Betrieb braucht für den ersten Erbsenversuch zunächst Saat.
+        V.ConfigureGuide(V.HelpState with{Prompt=false,Advice=false});  // ↳ Schaltet nur die allgemeine Aufforderung dieser Probe ab.
+        decimal balance=V.F.Money;int stock=V.Stock;double time=V.F.Minutes;  // ↳ Eine Wahl allein darf weder Einkauf noch Spielzeit auslösen.
+        Ui.GoalMenu();yield return 0;yield return 0;  // ↳ Öffnet den gleichen Reiter wie in den Möglichkeiten.
+        int areas=Ui.AuditPremium();  // ↳ Prüft die Bedienflächen der drei Wege und den Rückweg.
+        Hit("Ziel wählen trial");yield return 0;  // ↳ Prüft den Einkaufseinstieg bei fehlender Saat.
+        Must(Panel=="seeds"&&Crop=="pea"&&Ui.PlanningSeed&&V.HelpState.Goal=="trial","Ohne Erbsensaat zum Bedarf");  // ↳ Keine automatische Bestellung auslösen.
+        Open("");NoteTime=0;yield return 0;yield return 0;  // ↳ Die gespeicherte Wahl bleibt in der freien Hinweiszeile erreichbar.
+        Must(Ui.HasAction("Zum Vorhaben"),"Hinweis zum gewählten Vorhaben");  // ↳ Allgemeine Tipps sind keine Voraussetzung für das persönliche Ziel.
+        Hit("Vorhaben ausblenden");yield return 0;  // ↳ Die Markierung lässt sich unabhängig vom Ziel verbergen.
+        Must(V.HelpState is {Goal:"trial",GoalHidden:true}&&!Ui.HasAction("Zum Vorhaben"),"Ziel bleibt erhalten und ist ausgeblendet");  // ↳ Das erneute Öffnen übernimmt nur die hinterlegte Wahl.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));Open("");yield return 0;  // ↳ Bewahrt die Wahl ohne einen veralteten Beetverweis.
+        Must(!Ui.HasAction("Zum Vorhaben")&&V.HelpState.GoalHidden,"Verborgener Hinweis nach dem Laden");  // ↳ Die Anzeige bleibt freiwillig.
+        Ui.GoalMenu();yield return 0;Hit("Zielhinweis wechseln");yield return 0;  // ↳ Verwendet die Einstellungen in derselben Übersicht.
+        Must(!V.HelpState.GoalHidden,"Hinweis wieder sichtbar");  // ↳ Die markierte Linie bleibt dieselbe.
+        Hit("Ziel wählen dispatch");yield return 0;  // ↳ Wechselt vom Garten zur Versorgung des Dorfes.
+        Must(V.HelpState.Goal=="dispatch"&&Panel=="freight"&&V.Trip==null,"Ohne Vorrat keine Dorftour");  // ↳ Der Weg führt zum Bestand statt zu einer Zusage.
+        Ui.GoalMenu();yield return 0;Hit("Ziel wählen balance");yield return 0;  // ↳ Öffnet das vorhandene Wasserbuch.
+        Must(V.HelpState.Goal=="balance"&&Ui.HasAction("Wasserbilanz beginnen")&&V.S.Water.Quality==null,"Wasserbilanz nur anbieten");  // ↳ Das Angebot ändert keine Wasserregel.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));Open("");NoteTime=0;yield return 0;yield return 0;  // ↳ Ein gespeichertes Ziel verweist nach einer Pause auf den aktuellen Zustand.
+        Hit("Zum Vorhaben");yield return 0;  // ↳ Die Rückkehr soll unmittelbar die passende Ansicht zeigen.
+        Must(Ui.HasAction("Wasserbilanz beginnen"),"Nach Laden zurück zur Wasserbilanz");  // ↳ Bewahrt die Entscheidung über die Aktivierung.
+        Ui.GoalMenu();yield return 0;Hit("Ziel lösen");yield return 0;Hit("Ziele schließen");yield return 0;  // ↳ Der freie Hof bleibt ohne aktive Aufgabe spielbar.
+        Must(Panel==""&&V.HelpState.Goal==null&&!V.Busy&&V.F.Money==balance&&V.Stock==stock&&Math.Abs(V.F.Minutes-time)<.001,"Zielwechsel ohne Auftrag, Ware, Geld oder Zeit");  // ↳ Auch die unbestätigten Wege haben keine Buchung ausgelöst.
+        V.F.Bag["apple"][1]+=3;  // ↳ Drei echte Stücke für den Weg aus dem Ziel in den Handel vorgeben.
+        V.S.Lots.Add(new(V.F.Next++,"apple",1,3,V.F.Day,V.F.Day+Valley.ShelfLife("apple")-1));  // ↳ Bei fälliger Ware hat die Warnung Vorrang vor dem Ziel.
+        Ui.GoalMenu();yield return 0;Hit("Ziel wählen dispatch");yield return 0;yield return 0;  // ↳ Das Ziel mit lieferbarer Ware erneut wählen.
+        Must(Panel=="freight"&&Ui.HasAction("Absatz bestätigen")&&V.Trip==null,"Erreichbarer Absatzweg ohne Auftrag");  // ↳ Das Angebot verlangt weiterhin Bestätigung.
+        foreach(var buyer in V.Buyers)buyer.Wallet=0;  // ↳ Die Haushalte haben bei weiter bestehendem Bedarf kein Budget.
+        var poor=ValleyStore.Encode(V);  // ↳ Alle Zustände direkt vor dem erneuten Aufruf festhalten.
+        Ui.GoalMenu();yield return 0;Hit("Ziel wählen dispatch");yield return 0;yield return 0;  // ↳ Die neue Kaufkraft gilt auch für das gespeicherte Vorhaben.
+        Must(Ui.HasAction("Liefern 2")&&!Ui.HasAction("Absatz bestätigen")&&poor.SequenceEqual(ValleyStore.Encode(V)),"Bei leerer Haushaltskasse nur Bedarf prüfen");  // ↳ Keine Verkaufszusage, Belastung oder Buchung.
+        for(int i=1;i<Valley.ShelfLife("apple");i++)V.Advance(1440/Valley.ClockRate);  // ↳ Das echte Ablaufdatum ohne Änderung der Chargendaten erreichen.
+        Must(V.S.Lots.Single().Until==V.F.Day,"Letzter Verkaufstag der Äpfel");  // ↳ Die Gegenprobe braucht eine weiterhin vorhandene fällige Charge.
+        Open("");NoteTime=0;yield return 0;yield return 0;  // ↳ Den Hof mit heute fälliger Ware anzeigen.
+        Must(!Ui.HasAction("Zum Vorhaben")&&V.HelpState.Goal=="dispatch","Fälligkeit verdrängt nur den Zielhinweis");  // ↳ Kein Löschen der Wahl bei einer Warnung.
+        GD.Print("OK HOFZIELE · Aufbaukarte, Bedarf, Absatz und Wasser, ausblenden, laden und lösen ohne Buchung · ",areas," Bedienflächen");  // ↳ Belegt die Bedienwege getrennt vom gespeicherten Zustand.
+        LoadWorld(ValleyStore.Decode(prior));Open("");yield return 0;  // ↳ Der nächste Ablauf beginnt mit dem normalen aufgebauten Hof.
+    }  // ↳ Ende der Zielprobe.
+    IEnumerable<int> PeaGoalChecks(){  // ↳ Prüft das Vorhaben nach Wachstum, Rückbau und neuer Beetwahl unabhängig vom ersten Hof.
+        var prior=ValleyStore.Encode(V);  // ↳ Bewahrt den Hof des vorherigen Bedienwegs.
+        void Work(Bloom.Result result){Must(result.Ok,result.Message);Drain();}  // ↳ Verwendet die regulären Aufträge und wartet jeweils auf ihren Abschluss.
+        IEnumerable<int> ReturnToGoal(){  // ↳ Erzwingt eine Rückkehr ausschließlich über das gespeicherte Vorhaben.
+            LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));Open("");NoteTime=0;yield return 0;yield return 0;  // ↳ Entfernt die alte Fensterauswahl und lädt alle Beetkennungen neu.
+            Must(V.HelpState.Goal=="trial"&&Ui.HasAction("Zum Vorhaben"),"Erbsenvorhaben nach dem Laden erreichbar");  // ↳ Nutzt den sichtbaren Hinweis auf dem Hof.
+            int stock=V.Stock,seeds=V.F.Seeds["pea"];decimal cash=V.F.Money;  // ↳ Merkt sich die vorhandenen Mittel vor dem Öffnen.
+            Hit("Zum Vorhaben");yield return 0;yield return 0;  // ↳ Lässt die Oberfläche den nächsten Schritt selbst bestimmen.
+            Must(!V.Busy&&V.Stock==stock&&V.F.Seeds["pea"]==seeds&&V.F.Money==cash,"Vorhaben startet keinen Auftrag und verbraucht nichts");  // ↳ Eine bloße Rückkehr darf auch keine Ernte auslösen.
+        }  // ↳ Ende der Rückkehr über die Ziellinie.
+        LoadWorld(Valley.Create(263));V.F.Stats["sold"]=Valley.SeasonedSales;  // ↳ Beginnt wie die übrigen Zielproben auf einem eingeführten Hof.
+        V.ConfigureGuide(V.HelpState with{Prompt=false,Advice=false});  // ↳ Die freiwillige Zielmarkierung benötigt keine allgemeinen Ratschläge.
+        var at=new Cell(0,0);Work(V.Buy("pea"));Work(V.Order("hoe",at));Work(V.Order("sow",at,"pea"));  // ↳ Die einzige gekaufte Portion steht jetzt auf dem Beet.
+        int old=V.At(at)!.Id;Ui.GoalMenu();yield return 0;yield return 0;Hit("Ziel wählen trial");yield return 0;  // ↳ Wählt den bestehenden Weg über die Zielkarte.
+        Must(Panel=="seedbank"&&Ui.SeedBankView.Crop=="pea"&&Ui.SeedBankView.Mother==old,"Wachsende Handelssaat zur Saatgutbank");  // ↳ Die eigene Linie fehlt noch.
+        Open("");  // ↳ Lässt die Erbsen auf dem Hof ausreifen.
+        for(int i=0;i<Valley.Content.Goods["pea"].Days+8&&!V.CanSaveSeed(V.F.Find(old)!).Ok;i++)GrowTestDay(Work);  // ↳ Pflegt das Beet durch die beiden zusätzlichen Reifetage.
+        Must(V.CanSaveSeed(V.F.Find(old)!).Ok&&V.FreeSeed("pea")==0,"Eigene Saat liegt noch auf dem Beet");  // ↳ Bisher hätte die Ziellinie an dieser Stelle zu einem Kauf geführt.
+        foreach(var frame in ReturnToGoal())yield return frame;  // ↳ Die Saatreife muss die vorherige Auswahl ablösen.
+        Must(Panel=="info"&&Selected==old&&Ui.HasAction("Saat gewinnen"),"Reife Hülsen am Beet statt zusätzlichem Einkauf");  // ↳ Erst ein weiterer Klick entscheidet zwischen Saat und Ernte.
+        Hit("Saat gewinnen");Drain();Open("");Work(V.Dismantle(old));  // ↳ Nimmt die Saat tatsächlich und entfernt das inzwischen leere Beet.
+        foreach(var frame in ReturnToGoal())yield return frame;  // ↳ Kein Sprung zur verschwundenen Mutterpflanze.
+        Must(Panel=="garden"&&Tool=="hoe"&&V.By(old)==null&&V.FreeSeed("pea")>0,"Mit eigener Saat fehlt nun ein Beet");  // ↳ Bietet eine neue Fläche ohne Buchung an.
+        Open("");var replacement=new Cell(3,0);Work(V.Order("hoe",replacement));  // ↳ Legt ein Ersatzbeet an einem anderen Standort an.
+        foreach(var frame in ReturnToGoal())yield return frame;  // ↳ Die Ziellinie muss die neue Fläche statt des früheren Standorts verwenden.
+        Must(Panel=="seeds"&&Crop=="pea"&&!Ui.PlanningSeed&&Ui.GoalSeedBed==V.At(replacement)!.Id,"Erbsenaussaat am neuen Beet");  // ↳ Die Fläche ist gewählt, aber weiterhin leer.
+        LoadWorld(Valley.PeaGarden());V.F.Stats["sold"]=Valley.SeasonedSales;  // ↳ Ein unabhängiger Hof besitzt bereits zwei unterschiedlich bestellte Erbsenbeete.
+        V.ConfigureGuide(V.HelpState with{Prompt=false,Advice=false});  // ↳ Vermeidet die Begrüßung während der persönlichen Zielprobe.
+        var pair=V.Diary.Trials!.Runs.Single();Work(V.EndTrial(pair.Number));  // ↳ Lässt beide Pflanzen für eine neue Beobachtung verfügbar.
+        Ui.GoalMenu();yield return 0;yield return 0;Hit("Ziel wählen trial");yield return 0;yield return 0;  // ↳ Das Ziel soll nur den passenden Vergleich vorbereiten.
+        Must(Panel=="ledger"&&Ui.HasAction("Beobachtung starten")&&!V.Diary.Trials!.Runs.Any(r=>r.Running),"Zwei Linien werden ohne automatischen Versuch vorgeschlagen");  // ↳ Keine Beobachtung vor Freigabe.
+        Hit("Beobachtung starten");yield return 0;  // ↳ Verwendet die echte Bestätigung des Beetvergleichs.
+        var run=V.Diary.Trials!.Runs.Single(r=>r.Running);  // ↳ Prüft die tatsächlich erfasste Frage und beide gewählten Beetnummern.
+        Must(run.Question==TrialQuestion.Variety&&run.A.Id==pair.A.Id&&run.B.Id==pair.B.Id&&!run.SameSeed,"Passende Linien ohne manuelle Neuwahl");  // ↳ Ein allgemeiner Bewässerungsvergleich wäre hier falsch.
+        foreach(var frame in ReturnToGoal())yield return frame;  // ↳ Holt den frisch begonnenen Versuch aus dem geladenen Hof.
+        Must(Panel=="ledger"&&Ui.HasAction("Beide auf Karte")&&Ui.HasAction("Zuchtbuch")&&V.Diary.Trials!.Runs.Single(r=>r.Running).Number==run.Number,"Laufender Sortenvergleich statt zweitem Start");  // ↳ Behält die vorhandene Beobachtung bei.
+        LoadWorld(ValleyStore.Decode(prior));Open("");yield return 0;  // ↳ Führt die folgende Bedienprobe auf dem ursprünglichen Hof fort.
+    }  // ↳ Ende des Erbsenvorhabens.
     IEnumerable<int> RoutineChecks(){  // ↳ Definiert RoutineChecks mit Rückgabetyp IEnumerable<int>
         phase="Hofalltag";  // ↳ Setzt phase auf "Hofalltag"
         int regions=0;  // ↳ Initialisiert regions mit 0
@@ -701,6 +781,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         regions+=Ui.AuditPremium();  // ↳ Ergänzt regions um Ui.AuditPremium()
         decimal settled=V.F.Money;  // ↳ Initialisiert settled mit V.F.Money
         int day=V.F.Day;  // ↳ Initialisiert day mit V.F.Day
+        Must(Ui.HasAction("Aufbau Sorte")&&Ui.HasAction("Aufbau Dorf")&&Ui.HasAction("Aufbau Wasser"),"Drei freiwillige Wege auf der Aufbaukarte");  // ↳ Die bisherigen Ausgänge bleiben parallel erreichbar.
         Hit("Aufbau Chronik");yield return 0;yield return 0;  // ↳ Löst „Aufbau Chronik“ im Test aus
         Must(Panel=="ledger"&&!Ui.Celebrating&&V.F.Money==settled,"Karte öffnet die Hofchronik");  // ↳ Prüft „Karte öffnet die Hofchronik“
         Open("");NoteTime=0;yield return 0;yield return 0;  // ↳ Ruft Open mit "" auf
@@ -711,6 +792,8 @@ public partial class Main  // ↳ Definiert die Klasse Main
         // Gespeichert und geladen: Der Hof gilt weiter als eingespielt, die Karte kehrt nicht zurück, die Zeile nennt denselben Schritt.
         LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));Open("");yield return 0;yield return 0;  // ↳ Ruft LoadWorld auf
         Must(V.Established&&!Ui.Celebrating&&V.NextStep()==today&&Ui.StartLine==today.Title,"Laufender Hof nach dem Laden · "+Ui.StartLine);  // ↳ Prüft V.Established&&!Ui…
+        foreach(var frame in GoalChecks())yield return frame;  // ↳ Der laufende Hof bietet denselben Einstieg auch nach dem Laden an.
+        foreach(var frame in PeaGoalChecks())yield return frame;  // ↳ Prüft nach den allgemeinen Hofzielen die Rückkehr zum Erbsenbeet.
         foreach(var frame in RoutineChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus RoutineChecks()
         foreach(var frame in StoreGuideChecks(storeLesson!))yield return frame;  // ↳ Lädt erst nach der Prüfung aller markierten Ziele den früheren Kaufzeitpunkt.
 

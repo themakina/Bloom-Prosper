@@ -6,6 +6,11 @@ public partial class Hud  // ↳ Verwendet dieselbe Trefferfläche wie beim Spie
     internal bool RegionalQuotes(Trade? market,Trade? regional)=>market!=null&&regional!=null&&marketQuote==market&&localQuote==regional&&  // ↳ Vergleicht beide sichtbaren Angebote einschließlich Käufer und Weg.
         standBids.Count==0&&personal.Count==0&&StandAccount==null&&StandLoss==0;  // ↳ Weder alte Gebote noch eine frühere Verlustwarnung bleiben zurück.
     internal Vector2 StandAccountPoint=>hits.Single(h=>h.label=="Kosten und Absatz").rect.GetCenter();  // ↳ Unabhängig von Fensterrand und Skalierung.
+    internal bool ChargeShown(int id)=>routePage==2&&detailPage==detail/7&&  // ↳ Vergleicht die sichtbare Seite mit dem tatsächlichen Platz der Charge.
+        S.Lots.OrderBy(l=>l.Until).ThenBy(l=>l.Id).ElementAtOrDefault(detail)?.Id==id;  // ↳ Der Test übernimmt keine gespeicherte Zeilennummer aus dem Rückweg.
+    internal bool InspectionShown(int id)=>routePage==8&&filterLot==3&&lotOffset==1&&reviewLot==id&&reviewCount==2;  // ↳ Prüft Filter, zweite Seite, Prüflos und gewählte Teilmenge.
+    internal (PathPriority Order,int Time,int Units,bool Fixed,int Row,string Buyers) ComparedChoice=>  // ↳ Erfasst das sichtbare Vergleichsergebnis vor und nach dem Rückweg.
+        (priority,timeLimit,minimumUnits,sameGoods!=null,selectedPath,string.Join(",",availablePaths[selectedPath].Buyers));  // ↳ Unterscheidet auch gleich große Lieferungen an verschiedene Haushalte.
     internal bool ColdPaths(Shipment ask)=>routePage==7&&draft==ask&&dayOffers is {Options.Count:>0}&&  // ↳ Prüft die tatsächlich angezeigte Vergleichsauswahl.
         dayOffers.Options.All(o=>o.Delivery?.Options.Source==ask.Source&&o.Stock.All(id=>id==ask.Lot));  // ↳ Jede angebotene Fahrt holt genau die gewählte Kühlcharge.
     internal bool TourMatches(Shipment ask,int count)=>routePage==0&&draft==ask&&cachedTour is {} plan&&  // ↳ Der sichtbare Ladeschein muss zum aktuellen Entwurf passen.
@@ -161,9 +166,77 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(Panel==""&&Ui.HasAction("Nächster Schritt")&&V.Trip==null&&!V.Busy&&before.SequenceEqual(ValleyStore.Encode(V)),"Abbruch ohne Lagerbewegung");  // ↳ Die ungebundene Ware bleibt vollständig in der Kühlzelle.
         GD.Print("OK KÜHLWEG · Tageshinweis, Liefervergleich, Rückweg und Hausplanung für drei Äpfel · Quellenwechsel und Abbruch ohne Buchung");  // ↳ Meldet nur den vollständig geprüften Bedienweg.
     }  // ↳ Für die anschließenden Verkaufsproben wird ein eigener Hof geladen.
+    IEnumerable<int> ChargeReturnChecks(){  // ↳ Prüft den Rückweg von einer Kühlcharge jenseits der ersten Listenseite.
+        int previous=Desk.Text;Desk.Text=120;  // ↳ Nutzt die größte Schrift und stellt die Einstellung nach der Probe zurück.
+        LoadWorld(Valley.Create(263));V.F.Money=520;  // ↳ Verwendet einen eigenen Testhof.
+        Must(V.Build("shed",new(4,3)).Ok,"Schuppen für den Chargenrückweg");  // ↳ Erzeugt ein reales Ziel für die Ware und die Kamera.
+        var shed=V.At(new(4,3))!;  // ↳ Merkt die konkrete Schuppennummer.
+        Must(V.Install(shed.Id).Ok&&V.ConfigureCold(shed.Id,2,200).Ok,"Kühlung für den Chargenrückweg");  // ↳ Bereitet die Kühlzelle über die Spielbefehle vor.
+        V.F.Bag["apple"][1]+=10;  // ↳ Der isolierte Prüfbestand passt in das Haus.
+        for(int i=0;i<8;i++)V.S.Lots.Add(new(V.F.Next++,"apple",1,i==7?3:1,V.F.Day,V.F.Day+Valley.ShelfLife("apple")-1));  // ↳ Sieben Einzelposten liegen vor der Dreiercharge.
+        int id=V.S.Lots.Last().Id;  // ↳ Die letzte Charge hat bei gleicher Haltbarkeit die höchste Kennung.
+        Must(V.Send(V.PlanFreight(new(0,shed.Id,3,Lot:id))).Ok,"Nur die Dreiercharge einlagern");Drain();  // ↳ Die Einlagerung ist der einzige Transport der Probe.
+        World.Focus(WorldView.Locate(shed)+Vector3.Up*.4f,12);World.Camera(V,0,true);  // ↳ Setzt einen bekannten Kamerafokus auf den Schuppen.
+        Open("shop");yield return 0;Hit("Lieferungen");yield return 0;Hit("Kühltechnik");yield return 0;  // ↳ Steigt über die reguläre Lieferverwaltung ein.
+        var before=ValleyStore.Encode(V);var target=World.Target;  // ↳ Merkt Spielwelt und Kameraziel nach Ankunft.
+        void ClickControl(string label){  // ↳ Drückt und löst die linke Maustaste am tatsächlichen Bedienelement.
+            var point=Ui.Spot(label)??throw new InvalidOperationException("Fehlende Bedienfläche · "+label);  // ↳ Verlangt eine sichtbare und aktive Schaltfläche.
+            MouseAt(point);MouseAt(point,false);  // ↳ Nutzt den Eingabeweg der Spielwelt einschließlich der Ereigniszuordnung.
+        }  // ↳ Keine direkte Ausführung des hinterlegten Befehls.
+        IEnumerable<int> EnterControl(string label){  // ↳ Geht mit den regulären Fokustasten zur gewünschten Aktion.
+            KeyPress(Key.F6);  // ↳ Aktiviert die Tastaturnavigation.
+            for(int i=0;i<Ui.Faces.Count&&Ui.FocusName!=label;i++)KeyPress(Key.Tab);  // ↳ Überspringt nur tatsächlich vorhandene Bedienelemente.
+            yield return 0;  // ↳ Zeichnet den Fokusrahmen vor der Auslösung.
+            Must(Ui.FocusName==label,"Tastaturziel fehlt · "+label);KeyPress(Key.Enter);yield return 0;yield return 0;  // ↳ Eine Eingabe muss genau den fokussierten Schritt auslösen.
+        }  // ↳ Ende der einzelnen Tastaturaktion.
+        ClickControl("Chargen");yield return 0;ClickControl("Nach Fälligkeit weiter");yield return 0;  // ↳ Blättert zur zweiten Bestandsseite.
+        ClickControl("Bestand 7");yield return 0;Must(Ui.ChargeShown(id),"Auswahl auf Seite zwei");  // ↳ Bestätigt die Ausgangslage noch vor dem Vergleich.
+        ClickControl("Charge vergleichen");yield return 0;yield return 0;  // ↳ Öffnet den Absatz ausschließlich für die gekühlten Äpfel.
+        var ask=new Shipment(shed.Id,Valley.Village,3,Lot:id);  // ↳ Erwartet die Schuppenquelle und nicht die sieben ungekühlten Äpfel.
+        Must(Ui.ColdPaths(ask),"Vergleich der achten Charge");  // ↳ Stellt vor dem Rückweg das richtige Ziel sicher.
+        ClickControl("Chargen");yield return 0;yield return 0;  // ↳ Prüft zuerst den bereits vorhandenen Reiter auch im unveränderten Spiel.
+        Must(Ui.ChargeShown(id)&&Ui.HasAction("Bestand 7"),"Chargenrückweg verliert die gekühlte Charge auf Seite zwei");  // ↳ Diese Gegenprobe scheitert beim Rücksprung zur ersten Zeile.
+        ClickControl("Charge vergleichen");yield return 0;yield return 0;  // ↳ Öffnet die Vergleichsliste erneut.
+        Choose("paths.order",2);yield return 0;Ui.Widget<HSlider>("paths.count").Value=2;yield return 0;yield return 0;  // ↳ Grenzt auf kurze Wege mit mindestens zwei Äpfeln ein.
+        ClickControl("Ladung eingrenzen");yield return 0;  // ↳ Bindet die Auswahl an dieselbe Ladung.
+        if(Ui.HasAction("Absatzweg 1")){ClickControl("Absatzweg 1");yield return 0;}  // ↳ Wählt bei mehreren Treffern einen anderen Haushalt.
+        var choice=Ui.ComparedChoice;  // ↳ Erfasst auch die Reihenfolge der Käufer.
+        Must(choice is {Order:PathPriority.Distance,Units:2,Fixed:true},"Gesetzte Vergleichsfilter");  // ↳ Schließt eine unbemerkte Prüfung der Voreinstellungen aus.
+        int controls=Ui.AuditPremium();  // ↳ Prüft sichtbare, getrennte Bedienflächen im Vergleich.
+        ClickControl("Zur Tourplanung");yield return 0;yield return 0;ClickControl("Absatz vergleichen");yield return 0;yield return 0;  // ↳ Die unveränderte Tour wird neu angeboten.
+        Must(Ui.ColdPaths(ask)&&Ui.ComparedChoice==choice,"Filter und Ziel nach Rückkehr aus der Tourplanung");  // ↳ Die aktuelle Prüfung behält die zuvor gewählte Übergabe.
+        ClickControl("Zur Charge");yield return 0;yield return 0;  // ↳ Kehrt über den sichtbaren Rückweg zur Charge zurück.
+        Must(Ui.ChargeShown(id)&&World.Target.IsEqualApprox(target)&&before.SequenceEqual(ValleyStore.Encode(V)),"Mausrückweg ohne Kamerasprung oder Buchung");  // ↳ Hält den Zustand bei der Navigation unverändert.
+        foreach(int frame in EnterControl("Charge vergleichen"))yield return frame;  // ↳ Betritt den Vergleich mit F6, Tab und Eingabe.
+        Must(Ui.ComparedChoice==choice,"Auswahl beim erneuten Aufruf derselben Charge");  // ↳ Die vorherige Eingrenzung bleibt für diese Charge erhalten.
+        foreach(int frame in EnterControl("Zur Charge"))yield return frame;  // ↳ Prüft denselben Rückweg mit der Tastatur.
+        Must(Ui.ChargeShown(id)&&Ui.FocusName=="Bestand 7","Fokus auf zurückgekehrter Charge");  // ↳ Der Tastaturfokus liegt bei der richtigen Ware.
+        controls+=Ui.AuditPremium();  // ↳ Prüft auch die zurückgekehrte Listenseite.
+        ClickControl("Charge prüfen");yield return 0;ClickControl("Passend");yield return 0;  // ↳ Öffnet die Qualitätsprüfung und wählt passende Ware.
+        ClickControl("Nach Ablaufdatum weiter");yield return 0;ClickControl("Prüflos "+id);yield return 0;  // ↳ Wählt dieselbe Charge in der gefilterten zweiten Seite.
+        Ui.Widget<HSlider>("qc.units").Value=2;yield return 0;yield return 0;  // ↳ Vergleicht nur einen Teil des Bestands.
+        ClickControl("Absatz vergleichen");yield return 0;yield return 0;  // ↳ Wechselt aus dem Prüfplan in die Angebote.
+        Must(Ui.ColdPaths(ask with{Limit=2}),"Zwei geprüfte Äpfel aus der Kühlzelle");  // ↳ Die geänderte Auswahl benötigt eine eigene Vorschau.
+        ClickControl("Zur Prüfung");yield return 0;yield return 0;  // ↳ Ruft die vorherige Prüfseite wieder auf.
+        Must(Ui.InspectionShown(id)&&Ui.HasAction("Prüflos "+id)&&World.Target.IsEqualApprox(target)&&before.SequenceEqual(ValleyStore.Encode(V)),"Prüffilter, Menge und Kamera nach Rückkehr");  // ↳ Auch dieser Weg ist rein lesend.
+        ClickControl("Absatz vergleichen");yield return 0;yield return 0;  // ↳ Bereitet eine zwischenzeitlich gesperrte Charge vor.
+        Must(V.CommitReview(V.PlanReview(id,2)).Ok,"Teilmenge inzwischen gesperrt");  // ↳ Zwei der drei Äpfel in eine gesperrte Teilcharge verschieben.
+        var partial=ValleyStore.Encode(V);yield return 0;yield return 0;  // ↳ Die alte Vorschau darf auch bei einem freien Rest keine Zusage anbieten.
+        Must(V.Uncommitted(V.FindLot(id)!)==1&&Ui.ChargeShown(id)&&!Ui.HasAction("Absatz bestätigen")&&Note.Contains("Menge")&&  // ↳ Auf den inzwischen gesunkenen freien Bestand hinweisen.
+            partial.SequenceEqual(ValleyStore.Encode(V)),"Teilbindung verwirft den Vergleich");  // ↳ Der Rücksprung verbraucht keine Ware.
+        ClickControl("Charge vergleichen");yield return 0;yield return 0;  // ↳ Eine Vorschau des verbliebenen Stücks muss weiterhin möglich sein.
+        Must(Ui.ColdPaths(ask with{Limit=1}),"Neuer Vergleich für den freien Rest");  // ↳ Nur den noch freien Apfel einplanen.
+        Must(V.CommitReview(V.PlanReview(id,1)).Ok,"Gegenprobe mit echter Qualitätssperre");  // ↳ Entzieht ausnahmsweise im Test die Freigabe während der Vorschau.
+        var blocked=ValleyStore.Encode(V);yield return 0;yield return 0;  // ↳ Erlaubt nur die absichtlich vorgenommene Sperre.
+        Must(Ui.ChargeShown(id)&&Ui.Locked("Charge vergleichen")&&Note.Contains("gesperrt")&&!Ui.HasAction("Absatz bestätigen"),"Sperre verwirft veraltete Angebote mit Erklärung");  // ↳ Kein stiller Wechsel zu einer anderen Charge.
+        ClickControl("×");yield return 0;yield return 0;  // ↳ Schließt die Lieferverwaltung ausdrücklich.
+        Must(Panel==""&&V.Trip==null&&!V.Busy&&blocked.SequenceEqual(ValleyStore.Encode(V)),"Schließen ohne Auftrag");  // ↳ Es gab keine zusätzliche Buchung.
+        Desk.Text=previous;GD.Print($"OK CHARGENRÜCKWEG · Seite zwei, Filter, Ziel, Tastaturfokus, Maus und Sperre · {controls} Bedienflächen bei 120 % Schrift");  // ↳ Meldet ausschließlich den tatsächlich durchlaufenen Weg.
+    }  // ↳ Ende der Bedienprobe für einzelne Chargen.
     IEnumerable<int> FreightChecks(){  // ↳ Definiert FreightChecks mit Rückgabetyp IEnumerable<int>
         if(!Testing)throw new InvalidOperationException("Nur im Testhof.");  // ↳ Lehnt die Eingabe mit InvalidOperationException ab, falls !Testing
         phase="Lieferungen";  // ↳ Setzt phase auf "Lieferungen"
+        foreach(int frame in ChargeReturnChecks())yield return frame;  // ↳ Prüft den Rückweg vor den weiteren Lieferproben.
         foreach(int frame in ColdHintPathChecks())yield return frame;  // ↳ Prüft den Tageshinweis vor den übrigen Lieferwegen.
         foreach(int frame in StandPriceChecks())yield return frame;  // ↳ Prüft die Kosten vor dem Vergleich mit dem Dorfmarkt.
         foreach(int frame in MarketPriceChecks())yield return frame;  // ↳ Prüft die direkte Marktlieferung vor der Dorfrunde.

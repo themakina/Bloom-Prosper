@@ -1,5 +1,30 @@
 # 1.4.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Vorhaben, Erbsengärten und Hofbilanz
+
+[Spielcode ec64e21d7a76](https://github.com/themakina/Bloom-Prosper/commit/ec64e21d7a7641d4cd91461c9f6306fb564fb8ad44b3f561c64a379c76655720) · [Prüfstand f5e2d4d3da0d](https://github.com/themakina/Bloom-Prosper/commit/f5e2d4d3da0d625e131d9d69917f807111b6d08ddcf69b9495f6658cf953198a) · [Linux-Protokoll](Tests31/HofzieleSpiel-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . HofzieleSpiel-Linux.txt 'Ziele, Rückwege, Erbsengärten und Tagesbilanzen unter Linux. Windows-Zielgerät und persönliche Abnahme offen.' --regen --tal-regen --tal-kauf --tal-rueckwege --tal-betrieb --balance-bilanz --preiswege --preisschutz --regeln --tal-regeln
+```
+
+| Aufgabe | Reproduzierbarer Ablauf | Messung und Grenze |
+|---|---|---|
+| A5 · BP-115.03 | [Mischabholung](../../native/TalTests/HallTests.cs) vor dem Laden abbrechen, Schichtfahrt neu vergeben und zwei Fahrten abrechnen. [Pflege](../../native/TalTests/MorningTests.cs) zweimal unterbrechen und fortsetzen. | Der Hinweg bleibt geleistet. Die offene Fahrt wird frei. In der Pflege stimmen Zeit und Verbrauch mit der Vergleichsrunde überein. Die Tests gelten für diese Übergaben. |
+| B2 · BP-031.02, BP-133.01, BP-136.03 | [Saatplan](../../native/Tal/ShopChecks.cs) einer Teilfläche zum unbezahlten Warenkorb und zurück, [Kühlware](../../native/Tal/FreightChecks.cs) auf Seite zwei über Absatz und Tour zurück zur Charge. | Vor der Korrektur sprang die Kamera von (1,75 / 2,4) auf (2,5 / 2) und die Saatseite von drei auf zwei. Jetzt bleiben Kamera, Seite, Suchfilter und Tastaturziel erhalten. Werden zwei von drei Äpfeln gesperrt, verfällt der alte Vergleich. Der freie Apfel kann erneut verglichen werden. |
+| B2 · BP-030.02, BP-134.03 | [Leuchte und Beet](../../native/Tal/FreeBuildChecks.cs) in beiden Baureihenfolgen laden. In dieselbe Meterzelle auf den freien Streifen, die Leuchte und den Beetrand klicken. | Reihen und Pflege beginnen nur auf der tatsächlich getroffenen Fläche. Die Lücke bleibt frei. |
+| B3 · BP-094.09 | [Eigene Vorhaben](../../native/Tal/StartChecks.cs) auswählen, verbergen, laden, wieder anzeigen und abwählen. Die Erbsenlinie über Saatbank, Samenreife, Ersatzbeet und laufenden Vergleich verfolgen. | Die Auswahl löst keinen Auftrag aus. Bei leerer Haushaltskasse erscheint der Bedarf ohne Verkaufszusage. Fällige Ware hat Vorrang. Die Wasserbilanz bleibt freiwillig. |
+| B4 · BP-038.13, BP-039.01 | [Im Schaugarten](../../native/Tal/VisualChecks.cs) über das Hofbuch oder F2 je einen freien Platz wählen. A und B nach der Ernte laden. [Vier Verkäufe](../../native/TalTests/TrialTests.cs) getrennt im Kern ausführen. | Ein belegter Platz, ein konkurrierend geänderter Ausgangshof oder ein Abbruch legt keinen fremden Versuch an. Eine vor dem Wechsel geänderte Zielwahl bleibt erhalten. Die Kernverkäufe sind keine automatischen Aufträge im Schaugarten. |
+| C1 · BP-071.09, BP-117.03 | [Zwölf Ausgangshöfe](../../GAME_BALANCE.md#was-bringt-der-ausbau-pro-arbeitsstunde) über je 168 Tage für Wachstum und Ausbau zweimal fortsetzen. | 48 Durchläufe. Kassen und Mengen je Artikel sind abgestimmt. Zusätzliche Küchenprobe mit zwei Beeren und einem Glas. |
+
+**Zwei Fenstergrößen.** Für den Rückweg galt der unveränderte Stand [7dc14acd](https://github.com/themakina/Bloom-Prosper/commit/7dc14acd77694b4f56c1e2834eefd2e2773dde51e0e058445eebff29f00d3564). Der gesonderte [Rückwegtest](../../native/Tal/FaceChecks.cs) lief zusätzlich unter Linux mit Godot 4.8, Mesa llvmpipe und OpenGL im virtuellen X11-Fenster bei 1280 × 720 und 1920 × 1080 mit 120 % Schrift. Die Eingaben für Maus und Tastatur sind simuliert. Ein Suchfeld verarbeitet die Texteingabe ohne Weltaktion. Das Ergebnis belegt keine Bildrate auf einer Grafikkarte und keine persönliche Lesbarkeitsprüfung.
+
+```bash
+BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --fixed-fps 60 --resolution 1280x720 --rendering-method gl_compatibility --audio-driver Dummy --path native/Tal -- --tal-check --tal-rueckwege --darstellung=0
+```
+
+**Erbsenvergleich.** Bei zehn Litern pro Beet ergaben sich in der ersten Ernte zwei Erbsen aus Handelssaat und drei aus der vorbereiteten Linie, alle Güte A. Bei gleicher Saat und zwei Wasserprofilen waren es jeweils zwei Stück der Güte A. Der Aufwand für Saatersatz und Aufbereitung betrug 10,50 € und 11,95 €. Die Differenz von 1,45 € betrifft diesen Versuch. Die Erbse hat keine eigene Schadschwelle für den gemessenen Salzgehalt. Die Anzeige liefert Teilkosten und garantiert weder Mehrertrag noch bessere Güte. Weitere Ernten und die Entscheidungen neuer Spieler bleiben zu prüfen.
+
 ## Hinweise zu Saat, Zucht und Vorrat
 
 [Spielcode bdfa82026887](https://github.com/themakina/Bloom-Prosper/commit/bdfa82026887ddad9a4fe1bee9d0b41d9102116bca401564d398b9245aa89922) · [Prüfstand fef503167706](https://github.com/themakina/Bloom-Prosper/commit/fef503167706d6a942f9daf9135ffb044f709a2b4565de0d54b78565c2df6382) · [Linux-Lauf](Tests31/Hofhilfe-Linux.txt) · [Entwicklungsplan](../../ROADMAP.md#vom-ersten-verkauf-zur-eigenen-sorte-im-dorf)

@@ -10,6 +10,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         var spec=Valley.Cooler;  // ↳ Initialisiert spec mit Valley.Cooler
         void BuildShed(){App.StartBuilding("shed");App.RefreshSite();}  // ↳ Definiert die lokale Funktion BuildShed
         var b=sites.FirstOrDefault(x=>x.Id==fridge)??sites.FirstOrDefault();  // ↳ Initialisiert b mit sites.FirstOrDefault… oder ersatzweise sites.FirstOrDefault…
+        if(fridge!=0&&b?.Id!=fridge){  // ↳ Ein entfernter Schuppen darf die Auswahl nicht unbemerkt verschieben.
+            fridge=b?.Id??0;  // ↳ Verwendet den ersten noch verfügbaren eigenen Standort.
+            App.Tell(b==null?"Der Schuppen fehlt. Plane einen neuen Schuppen.":"Der bisherige Schuppen fehlt. Prüfe den neu gewählten Standort.");  // ↳ Erklärt den neuen Einstieg vor jeder weiteren Entscheidung.
+        }  // ↳ Die Kühltechnik bleibt unverändert.
         if(b==null){  // ↳ Führt den Zweig aus, wenn b==null
             Hint("Baue zuerst einen Schuppen. Jedes Feld bietet Platz für eine Kühlzelle. Das Solardach ist optional.",170,268,417,Fade,20,28);  // ↳ Ruft Hint auf
             Button(170,422,426,49,$"Schuppen planen   ·   {Euro.Show(Spec.All["shed"].Price)}",BuildShed,true);  // ↳ Ruft Button auf

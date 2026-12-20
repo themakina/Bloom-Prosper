@@ -10,7 +10,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     FieldTrial[] studies=[];  // ↳ Initialisiert studies mit []
     int activeStudy;  // ↳ Legt activeStudy vom Typ int an
     bool endStudy,showInputs;  // ↳ Legt endStudy, showInputs vom Typ bool an
-    void OpenStudies(bool start=false){  // ↳ Definiert die Aktion OpenStudies
+    internal void OpenStudies(bool start=false){  // ↳ Auch der neue Schaugarten öffnet denselben Beetvergleich im Hofbuch.
         OpenReview(4);endStudy=showInputs=false;  // ↳ Ruft OpenReview mit 4 auf
         studies=(V.Diary.Trials?.Runs??[]).ToArray();  // ↳ Setzt studies auf ein Array aus (V.Diary.Trials?.Runs??[])
         runNames=studies.Select(r=>$"#{r.Number}   ·   {Valley.Content.Goods[r.Crop].Name}   ·   "+(r.Running?"läuft":r.Completed?"Ergebnis":"beendet")).ToArray();  // ↳ Setzt runNames auf ein Array aus studies.Select(r=>$"#{r.Number} · {Valley…
@@ -45,6 +45,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(activeStudy<0)NewStudy();else ShowTrial(studies[activeStudy]);  // ↳ Ruft NewStudy auf, falls activeStudy<0
     }  // ↳ Ende von StudyWindow
     void NewStudy(){  // ↳ Definiert die Aktion NewStudy
+        Button(486,706,480,51,"Erbsen im Schaugarten",()=>App.PreviewGarden(true),size:17,control:"Erbsen im Schaugarten",  // ↳ Die Option bleibt auch ohne zwei geeignete Beete erreichbar.
+            advice:"Öffnet nur die Vorschau. Erst ein freier Spielstand startet den Vergleich, dein Hof bleibt getrennt.");  // ↳ Keine automatische Aussaat auf der eigenen Fläche.
         T("Welche Änderung möchtest du beobachten?",167,215,754,26,Ink,false,true);  // ↳ Zeichnet den Text „Welche Änderung möchtest du beobachten?“
         Choice("trial.topic",966,196,451,questions,question,n=>{question=n;if(n==3)SelectVarietyPair();},"Die Frage legt fest, welche Werte im Ergebnis verglichen werden.");  // ↳ Ruft Choice auf
         Hint(question switch{  // ↳ Ruft Hint auf
@@ -131,7 +133,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             Box(x,244,616,334,Pine,16);  // ↳ Ruft Box auf
             string seed=V.TrialSeed(trial,r);  // ↳ Initialisiert seed mit V.TrialSeed(trial,r)
             T($"{heading}   /   Beet {r.Id}   ·   "+(r.Roof?"unter Glas":"Freiland")+(seed==""?"":"   ·   "+seed),x+22,280,562,21,Milk,false,true);  // ↳ Ruft T auf
-            T($"Start  ·  {r.Age} Tage  ·  {r.StartMoisture} % feucht  ·  {TrialSpacing(pattern,r.SpotCount)}",x+22,320,565,17,Sub);  // ↳ Anzahl der gesetzten Punkte statt angenommener Reihenabstände.
+            T($"{r.SquareMetres:0.##} m²  ·  Start {r.Age} Tage  ·  {r.StartMoisture} % feucht  ·  {TrialSpacing(pattern,r.SpotCount)}",x+22,320,565,16,Sub);  // ↳ Nennt bei abweichenden Beetgrößen beide beobachteten Flächen.
             T($"{pattern.Portions} × Saat    ·    N {r.N}   P {r.P}   K {r.K}    ·    "+(r.Fed?"gedüngt":"ohne Dünger"),x+22,351,561,17,Sub);  // ↳ Ruft T auf
             T($"{Litres(r.Water)} gegossen   ·   davon {Litres(r.Automatic)} automatisch",x+22,388,564,18,Milk);  // ↳ Ruft T auf
             T(r.Untraced>0?$"{Litres(r.Untraced)} ohne Herkunft · Salzfracht unvollständig":$"{Fixed(r.Salt,3)} g Salze aus Gießwasser",x+22,417,564,16,Ice);  // ↳ Ruft T auf
@@ -154,11 +156,20 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             };  // ↳ Ende von Bedingung trial.Completed
             message=$"B minus A    ·    {units} Stück    ·    {detail}    ·    {Euro.Show(trial.ValueB-trial.ValueA,true)} geschätzte Wertdifferenz an Tag {trial.Closed}. Beide Werte zum gleichen Dorfpreis, vor Kosten und ohne Verkauf.";  // ↳ Setzt message auf $"B minus A · {units} Stück · {detail} ·…
         }else message=trial.Running?"Beide Flächen wie gewünscht pflegen und ernten. Der Vergleich aktualisiert sich während der Arbeit. Du kannst jederzeit pausieren oder eine andere Tätigkeit wählen.":"Beobachtung ohne vollständiges Erntepaar beendet. Teilergebnisse bleiben zur Einsicht erhalten.";  // ↳ Ende von Bedingung trial.Completed
-        Hint(message,168,621,1217,Ink,18,25);  // ↳ Ruft Hint auf
-        T(trial.A.SpotCount>0||trial.B.SpotCount>0?"Punktsaat im Vergleich. Beachte Pflanzenzahl, tatsächliche Abstände und Beetfläche bei der Auswertung.":  // ↳ Selbst gleiche Punktzahlen belegen keine übereinstimmenden Abstände.
-            trial.SameStart?"Ein einzelner Versuch belegt noch keine Ursache. Wetter und Pflege können sich unterscheiden.":  // ↳ Auch bei übereinstimmenden Startwerten können weitere Einflüsse wirken.
+        if(trial.Crop=="pea"&&trial.Running){  // ↳ Die Beobachtung darf auch bei späterer eigener Pflege keine Wirkung zusichern.
+            if(trial.Question==TrialQuestion.Variety)message="Pflege A und B gleich und ernte beide bei Reife. Prüfe danach im Hofbuch unter „Beetvergleich“, ob du die eigene Linie erneut säen möchtest.";  // ↳ Verbindet die Beobachtung mit der nächsten Saatwahl.
+            if(trial.Question==TrialQuestion.Irrigation&&trial.SameSeed)message="Vergleiche Gießmenge und Salzfracht. Prüfe nach beiden Ernten unter „Kosten vergleichen“, ob sich die Aufbereitung lohnt. Sie garantiert keine bessere Güte.";  // ↳ Die Erbse hat keine eigene Schwelle für Salzschäden.
+        }  // ↳ Andere Fragestellungen behalten ihre bisherigen Erläuterungen.
+        Hint(message,168,615,1217,Ink,17,22);  // ↳ Trennt den Vergleich von den Hinweisen auf unterschiedliche Bedingungen.
+        bool differentCare=trial.A.Water!=trial.B.Water||trial.A.Fed!=trial.B.Fed;  // ↳ Vergleicht ausschließlich die tatsächlich erfassten Gaben.
+        string limits=trial.A.SquareMetres!=trial.B.SquareMetres?"Unterschiedliche Flächen. Vergleiche auch die Größe der Beete.":  // ↳ Ganze Erntemengen sind bei anderer Fläche nicht unmittelbar vergleichbar.
+            trial.A.RainDays!=trial.B.RainDays?"Unterschiedlich viele Regentage. Prüfe auch die Beobachtungsdauer.":  // ↳ Abweichende Erntetage können die Wetterzählung beeinflussen.
+            differentCare?"Unterschiedliche Gießmengen oder Düngung. Prüfe die Pflege beider Beete.":  // ↳ Benennt gemessene Unterschiede ohne eine Ursache zuzuschreiben.
+            trial.A.SpotCount>0||trial.B.SpotCount>0?"Punktsaat im Vergleich. Beachte Pflanzenzahl, tatsächliche Abstände und Beetfläche bei der Auswertung.":  // ↳ Behält die Grenzen der frei gesetzten Punkte bei.
+            trial.SameStart?"Wetter und Pflege können sich unterscheiden.":  // ↳ Gleiche Startwerte bedeuten keinen identischen Verlauf.
             !trial.SameSeed&&trial.Question!=TrialQuestion.Variety?"Die Beete tragen verschiedene Saat. Ihre Erbanlagen können das Ergebnis dieser Frage überlagern.":  // ↳ Verknüpft die Teilausdrücke mit &&
-            "Abweichende Ausgangsbedingungen. Prüfe Alter, Boden und Abstand vor der Auswertung.",168,680,1212,16,Fade);  // ↳ Ergänzt die Argumente von T
+            "Abweichende Ausgangsbedingungen. Prüfe Alter, Boden und Abstand.";  // ↳ Verweist bei ungleichen Ausgangswerten auf die Messkarten.
+        Hint("Ein einzelner Versuch belegt keine Ursache. "+limits,168,675,1212,Fade,16,19);  // ↳ Gilt ebenso für eine einzelne bessere Ernte und für vergleichbare Ergebnisse.
         // A variety trial leads on to the book of its line, every other question to the water it measured.
         if(trial.Question==TrialQuestion.Variety)Button(166,720,253,47,"Zuchtbuch",()=>OpenSeedBank(trial.Crop,trial.B.Line!=0?trial.B.Line:trial.A.Line,tab:2),  // ↳ Bietet „Zuchtbuch“ als Aktion an, falls trial.Question==TrialQuestion.Variety
             control:"Zuchtbuch",advice:"Öffnet die Zuchthistorie der geprüften Linie. Dort steht das Ergebnis des Versuchs.");  // ↳ Übergibt "Zuchtbuch"
