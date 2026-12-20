@@ -44,6 +44,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         return chosen;  // ↳ Liefert chosen
     }  // ↳ Ende von FlowerWalk
     Stop? DailyOuting(Agent a,int time,Stop home,Stop market,Stop inn){  // ↳ Definiert DailyOuting mit Rückgabetyp Stop?
+        if(FestiveOuting(a,time,inn) is {} festive)return festive;  // ↳ Während eines Termins im Dorfkalender gehen die Haushalte zum Fest (BP-088).
         if(DayPlan is not {} plan)return null;  // ↳ Liefert null, falls DayPlan is not {} plan
         int i=a.Id-2;  // ↳ Initialisiert i mit a.Id-2
         int phase=(int)(Mix(S.Seed,F.Day*137+a.Id)%21);  // ↳ Initialisiert phase mit (int)(Mix(S.Seed,F.Day*137+a.Id)%21)

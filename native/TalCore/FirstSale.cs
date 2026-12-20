@@ -177,6 +177,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         BulletinKind.Discovery=>Possibilities().Any(e=>e.Key==n.Path&&e.Ready),  // ↳ Für BulletinKind.Discovery gilt ob es einen Treffer in Possibilities() gibt
         BulletinKind.Harvest when n.Path=="harvest"=>F.Tiles.Any(Pickable),  // ↳ Bestäubte Pflanzen halten keine Empfehlung zur Frischernte offen.
         BulletinKind.Supply when n.Path=="water"=>F.Tiles.Any(t=>Thirsty(t)&&!Player.Jobs.Any(j=>j.Id==t.Id&&j.Tool=="water")),  // ↳ Für BulletinKind.Supply gilt ob es einen Treffer in F.Tiles gibt
+        BulletinKind.Market when n.Path=="events"=>n.Day==F.Day,  // ↳ Die Karte zu Markttag oder Wanderhändler gilt nur an ihrem Tag, die Hofpost behält sie (BP-088).
         BulletinKind.Market when n.Path=="stock"=>S.Lots.Any(l=>l.Until==F.Day),  // ↳ Für BulletinKind.Market gilt ob es einen Treffer in S.Lots gibt
         // Die Ankündigung der Dorfschau spricht von heute und morgen.
         BulletinKind.Honour when n.Text.StartsWith("Dorfschau · Heute ist ")||n.Text.StartsWith("Dorfschau · Morgen ist ")=>n.Day==F.Day,  // ↳ Für BulletinKind.Honour gilt n.Day==F.Day

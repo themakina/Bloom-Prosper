@@ -6,7 +6,9 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     // Use the Core's existing bulletin. Opening or filtering it cannot draw a new price.
     public IEnumerable<string> Edition(){  // ↳ Definiert Edition mit Rückgabetyp IEnumerable<string>
         string dry=ChainHeadline() is {Length:>0} chain?chain:StormHeadline() is {Length:>0} storm?storm:HeatWaveHeadline();  // ↳ Initialisiert dry mit je nach ChainHeadline() is… entweder chain oder StormHeadline()…
+        string village=EventLine();  // ↳ Termin im Dorfkalender heute oder in den nächsten drei Tagen (BP-088).
         if(dry!="")yield return dry;  // ↳ Gibt dry als nächsten Wert aus, falls dry!=""
+        if(village!="")yield return village;  // ↳ Das Dorfleben steht unter einer Wetterwarnung.
         if(F.World.News.Count==0){  // ↳ Führt den Zweig aus, wenn F.World.News.Count==0
             yield return "Die erste Marktausgabe erscheint nach deinem ersten Tagesabschluss.";  // ↳ Gibt "Die erste Marktausgabe erscheint nach… als nächsten Wert aus
             yield return WeatherLine("Heute");  // ↳ Wetter und Talprognose für heute und morgen.
@@ -14,6 +16,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             // Vier Zeilen passen auf die Seite. Preis und Wetter bleiben, die Erntezeile weicht der Wetterlage.
             var news=F.World.News.Take(4).ToList();  // ↳ Initialisiert news mit eine Liste aus F.World.News.Take(4)
             if(dry!=""&&news.Count==4)news.RemoveAt(2);  // ↳ Ruft news.RemoveAt mit 2 auf, falls dry!=""&&news.Count==4
+            // Für die Zeile zum Dorfleben weicht die Zeile vor dem Wetter. Preis und Wetter bleiben immer stehen.
+            while(village!=""&&news.Count>(dry!=""?2:3)&&news.Count>2)news.RemoveAt(news.Count-2);  // ↳ Höchstens vier Zeilen auf der Seite.
             // Die Wetterzeile des Kerns kennt keine Temperatur. Sie erscheint mit der Talprognose (BP-103.13).
             foreach(string s in news) yield return s.StartsWith("Wetter · ",StringComparison.Ordinal)?WeatherLine("Wetter"):s.Replace("Münzen","€");  // ↳ Ersetzt nur die Wetterzeile, alle anderen Meldungen bleiben.
         }  // ↳ Ende von Alternativzweig

@@ -1,0 +1,284 @@
+using System.Text.Json.Serialization;  // ↳ Steuert, welche Angaben der Spielstand schreibt.
+using Bloom;  // ↳ Nutzt Ergebnisse und den Katalog des Kerns.
+using static Bloom.Result;  // ↳ Kurzformen Yes und No für Rückmeldungen.
+namespace Tal;  // ↳ Ordnet den Dorfkalender dem Tal zu.
+
+// BP-088.01 · Dorfkalender mit Jahreszeitenfesten. BP-088.02 · Ereignisse für die Spielleitung.
+// Auf Höfen mit dem neuen Dorfplatz (Valley.NewFarm, Ortsanlage 2) feiert das Dorf am letzten Tag jeder Jahreszeit,
+// dem Tag der Dorfschau, ein festes Jahreszeitenfest. Dazwischen gibt es wählbare Ereignisse: Markttag und Wanderhändler.
+// Wann ein wählbares Ereignis stattfindet, entscheidet eine Spielleitung über EventCandidates und ScheduleEvent. Ohne
+// Spielleitung plant der Dorfrat jeden Morgen mit einer festen Regel vier Tage voraus. Ein Ereignis wirkt nur über
+// vorhandene Wege: Am Ereignistag hebt der Gästetag (BP-094.13) den Lohn der Haushalte von auswärts, die Haushalte
+// kommen zu festen Zeiten auf den Platz, Hofpost und Talbote kündigen es an, und EventMarket nennt der Börse die
+// gefragten Waren. Preise, Kurse und Bestände ändert der Dorfkalender nie selbst. Zufall stammt nur aus Mix mit der
+// Weltzahl und einem eigenen Kanal, deshalb sehen zwei gleiche Höfe denselben Kalender, und keine andere Ziehung
+// verschiebt sich. Höfe aus Valley.Create (Proben, Balance-Messung) bleiben ohne Dorfleben.
+
+// Eine Ereignisart im Katalog. Open und Close sind Spielminuten, in denen die Haushalte kommen. Guests ist der Gästetag
+// in Prozent, Gap der kleinste Abstand zweier Termine derselben Art, Chance die tägliche Neigung des Dorfrats in
+// Prozent. Wares nennt bevorzugte Waren; ohne Angabe kommt jede Saisonware ohne Rezept in Frage. Push ist die
+// Nachfrage in Promille je gefragter Ware.
+public sealed record VillageEventSpec(string Key,string Kind,string Name,int Days,int Open,int Close,int Guests,int Gap,int Chance,  // ↳ Art, Dauer, Zeiten und Wirkung.
+    int[] Seasons,string[] Wares,int Goods,int Push,string Place,string Cause,string Look)  // ↳ Jahreszeiten, Waren, Ort und Texte.
+{  // ↳ Beginn von VillageEventSpec
+    public bool Fixed=>Kind==Valley.FestivalKind;  // ↳ Jahreszeitenfeste stehen fest im Kalender und sind nicht wählbar.
+    public string Where=>Place=="inn"?"am Gasthof":"auf dem Dorfplatz";  // ↳ Ort in Sätzen der Hofpost und des Talboten.
+    public string Whither=>Place=="inn"?"zum Gasthof":"auf den Dorfplatz";  // ↳ Ziel in Sätzen wie „kommen auf den Dorfplatz“.
+}  // ↳ Ende von VillageEventSpec
+
+// Ein wählbares Ereignis für die Spielleitung: Kennung, Art, Name, erster Tag, Dauer, Anlass und Wirkung in Worten.
+public sealed record ValleyEventOption(string Key,string Kind,string Name,int Start,int Days,string Cause,string Effect);  // ↳ Unveränderlicher Vorschlag.
+
+// Nachfrage eines Ereignisses für die Börse: Ware, Schub in Promille, erster Tag, verbleibende Tage einschließlich des
+// gefragten Tages und Anlass. Die Börse entscheidet selbst, wie sie den Schub in ihre Kurse aufnimmt.
+public sealed record EventPush(string Ware,int Permille,int Start,int Days,string Cause);  // ↳ Unveränderlicher Schub.
+
+// Ein Termin im Dorfkalender, fest oder geplant. By nennt die Herkunft: Jahreszeitenfest, Dorfrat oder Spielleitung.
+public sealed record ValleyEventDate(VillageEventSpec Spec,int Start,string By,IReadOnlyList<string> Wares)  // ↳ Art, erster Tag, Herkunft, gefragte Waren.
+{  // ↳ Beginn von ValleyEventDate
+    public string Key=>Spec.Key;  // ↳ Kennung der Art.
+    public string Name=>Spec.Name;  // ↳ Name für Hofpost, Talbote und Kalender.
+    public int End=>Start+Spec.Days-1;  // ↳ Letzter Tag des Termins.
+    public bool Covers(int day)=>day>=Start&&day<=End;  // ↳ Liegt der Tag im Termin?
+}  // ↳ Ende von ValleyEventDate
+
+// Ein geplanter Termin im Spielstand: Art, erster Tag, Tag der Planung und Herkunft „dorf“ oder „leitung“.
+public sealed record PlannedEvent([property:JsonRequired] string Key,[property:JsonRequired] int Start,  // ↳ Art und erster Tag.
+    [property:JsonRequired] int Booked,[property:JsonRequired] string By);  // ↳ Planungstag und Herkunft.
+
+public sealed class VillageEventBook  // ↳ Speicherteil des Dorfkalenders, nur vorhanden, wenn etwas geplant ist oder eine Spielleitung plant.
+{  // ↳ Beginn von VillageEventBook
+    public List<PlannedEvent> Planned=[];  // ↳ Geplante und kürzlich vergangene Termine, nach erstem Tag geordnet.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public bool Led;  // ↳ Wahr, solange eine Spielleitung plant; der Dorfrat plant dann nicht.
+
+    // Prüft den Speicherteil beim Laden und Speichern. Feste mit dem Schautag vergleicht die Prüfung nicht: Die Länge
+    // der Jahreszeit bleibt im Tal fest, und ein solcher Fehler könnte nur aus einer Handänderung stammen.
+    internal bool Valid(int day)  // ↳ Tag des Hofs zum Zeitpunkt der Prüfung.
+    {  // ↳ Beginn von Valid
+        if(Planned==null||Planned.Count>Valley.MostEvents)return false;  // ↳ Liste vorhanden und begrenzt.
+        int previousEnd=int.MinValue;  // ↳ Letzter Tag des vorigen Termins samt freiem Tag danach.
+        var last=new Dictionary<string,int>();  // ↳ Letzter Beginn je Art für den Mindestabstand.
+        foreach(var p in Planned){  // ↳ Prüft jeden Termin.
+            if(p==null||Valley.EventSpec(p.Key) is not {Fixed:false} spec||p.By is not ("dorf" or "leitung"))return false;  // ↳ Nur wählbare Arten und bekannte Herkunft.
+            if(p.Booked<1||p.Booked>day||p.Start<p.Booked+Valley.EventLead||p.Start>p.Booked+Valley.EventHorizon)return false;  // ↳ Geplant im erlaubten Vorlauf.
+            if(p.Start+spec.Days-1<day-Valley.EventMemory)return false;  // ↳ Alte Termine räumt der Morgen ab.
+            if(p.Start<=previousEnd+1)return false;  // ↳ Aufsteigend, ohne Überschneidung und mit einem freien Tag dazwischen.
+            if(last.TryGetValue(p.Key,out int before)&&p.Start-before<spec.Gap)return false;  // ↳ Mindestabstand derselben Art.
+            last[p.Key]=p.Start;previousEnd=p.Start+spec.Days-1;  // ↳ Merkt Beginn und Ende für den nächsten Termin.
+        }  // ↳ Ende von Schleife über Planned
+        return true;  // ↳ Der Kalender ist stimmig.
+    }  // ↳ Ende von Valid
+}  // ↳ Ende von VillageEventBook
+
+public sealed partial class Valley  // ↳ Ergänzt das Tal um Dorfkalender und Ereignisse.
+{  // ↳ Beginn von Valley
+    // EventLead und EventHorizon begrenzen, wie weit voraus geplant wird. Der Dorfrat plant EventPlanAhead Tage voraus.
+    // MostEvents begrenzt den Kalender im Spielstand, EventMemory hält vergangene Termine für die Rückschau.
+    public const int EventLead=2,EventHorizon=14,EventPlanAhead=4,MostEvents=24,EventMemory=28,StrongestEventPush=60;  // ↳ Feste Grenzen des Dorfkalenders.
+    public const string FestivalKind="festival";  // ↳ Art der festen Jahreszeitenfeste.
+    const int EventChannel=0x46455354;  // ↳ Eigener Kanal „FEST“ für alle Würfe des Dorfkalenders.
+
+    // Katalog in fester Reihenfolge: zuerst die vier Jahreszeitenfeste in der Reihenfolge der Jahreszeiten, dann die
+    // wählbaren Ereignisse. Die Reihenfolge der wählbaren Arten bestimmt den Vorrang des Dorfrats.
+    public static readonly VillageEventSpec[] EventCatalog=[  // ↳ Alle Ereignisarten des ersten Pakets.
+        new("fruehlingsfest",FestivalKind,"Frühlingsfest",1,840,1200,125,0,0,[0],["berry","radish","lettuce","chive","egg"],2,40,"square",  // ↳ Frühling: Maibaum zur Frühjahrsschau.
+            "Das Dorf stellt zur Frühjahrsschau den Maibaum auf","Maibaum mit Bändern und Kränzen"),  // ↳ Anlass und Schmuck.
+        new("sommerfest",FestivalKind,"Sommerfest",1,900,1200,130,0,0,[1],["berry","tomato","watermelon","cucumber","apricot","peach"],2,40,"square",  // ↳ Sommer: Lampions zur Sommerschau.
+            "Das Dorf feiert die Sommerschau bis in den Abend","Lampions und Wimpel über dem Platz"),  // ↳ Anlass und Schmuck.
+        new("erntedankfest",FestivalKind,"Erntedankfest",1,840,1200,140,0,0,[2],["pumpkin","apple","quince","plum","beet","carp"],2,40,"square",  // ↳ Herbst: Erntekrone zur Erntedankschau.
+            "Das Dorf dankt mit der Erntedankschau für die Ernte","Erntekrone und Kürbisse"),  // ↳ Anlass und Schmuck.
+        new("lichtermarkt",FestivalKind,"Lichtermarkt",1,960,1200,120,0,0,[3],["kale","lavender","garlic","beet","egg","lambslettuce"],2,40,"square",  // ↳ Winter: Lichter zur Winterschau.
+            "Das Dorf schmückt den Platz zur Winterschau mit Lichtern","Lichterketten und Tannengrün"),  // ↳ Anlass und Schmuck.
+        new("markttag","market","Markttag",1,480,780,115,6,35,[0,1,2],[],2,30,"square",  // ↳ Wählbar von Frühling bis Herbst.
+            "Nachbarhöfe bauen Marktstände auf dem Dorfplatz auf","Marktstände mit Markisen"),  // ↳ Anlass und Schmuck.
+        new("haendler","visit","Wanderhändler",2,540,1020,110,12,25,[0,1,2,3],[],1,45,"inn",  // ↳ Wählbar das ganze Jahr, zwei Tage lang.
+            "Ein Händler aus der Stadt hält mit seinem Planwagen am Gasthof","Planwagen vor dem Gasthof"),  // ↳ Anlass und Schmuck.
+    ];  // ↳ Ende von EventCatalog
+    public static VillageEventSpec? EventSpec(string? key)=>Array.Find(EventCatalog,s=>s.Key==key);  // ↳ Art zur Kennung oder null.
+
+    // Dorfleben gibt es nur auf Höfen mit dem neuen Dorfplatz. Ältere Spielstände dieser Anlage erhalten es beim nächsten Morgen.
+    public bool VillageLife=>S.VillageEdition==2;  // ↳ Schalter für Kalender, Feste, Hofpost und Wege der Haushalte.
+    public bool EventsLed=>S.Events?.Led==true;  // ↳ Plant gerade eine Spielleitung?
+    int SeasonLength=>Math.Max(1,F.Options.Length);  // ↳ Tage je Jahreszeit wie bei der Dorfschau.
+    uint EventDraw(int key)=>Mix(Mix(S.Seed,EventChannel),key);  // ↳ Wurf aus eigenem Kanal, unabhängig von allen anderen Würfen.
+
+    // Fest an einem Tag: am Schautag jeder Jahreszeit das Fest dieser Jahreszeit.
+    VillageEventSpec? FestivalSpec(int day)=>VillageLife&&ShowBook.Held(day,SeasonLength)?EventCatalog[ShowBook.Season(day,SeasonLength)]:null;  // ↳ Feste Termine ohne Speicher.
+    ValleyEventDate Dated(VillageEventSpec spec,int start,string by)=>new(spec,start,by,EventWares(spec,start));  // ↳ Termin mit seinen gefragten Waren.
+
+    // Gefragte Waren eines Termins: bevorzugte oder alle Saisonwaren ohne Rezept, ausgewählt nach Weltzahl und Tag.
+    // Hofpost, Talbote und Kalender fragen oft. Die Auswahl hängt nur von Weltzahl, Katalog und Tag ab, daher der Speicher.
+    readonly Dictionary<(string key,int start),IReadOnlyList<string>> eventWares=[];  // ↳ Bereits gezogene Waren je Art und Tag.
+    public IReadOnlyList<string> EventWares(VillageEventSpec spec,int start){  // ↳ Gleiche Eingaben liefern immer dieselben Waren.
+        if(eventWares.TryGetValue((spec.Key,start),out var known))return known;  // ↳ Schon gezogen.
+        int season=ShowBook.Season(start,SeasonLength);  // ↳ Jahreszeit des ersten Tages.
+        var pool=(spec.Wares.Length>0?spec.Wares:Content.Goods.Keys.Order(StringComparer.Ordinal).ToArray())  // ↳ Feste Reihenfolge für gleiche Würfe.
+            .Where(k=>Content.Goods.TryGetValue(k,out var g)&&!Content.Recipe(k)&&g.Base>0&&g.Season.Contains(season)).ToList();  // ↳ Nur Saisonware ohne Rezept, wie die Börse sie führt.
+        var picked=new List<string>();  // ↳ Ausgewählte Waren in Ziehungsreihenfolge.
+        for(int n=0;n<spec.Goods&&pool.Count>0;n++){  // ↳ Zieht ohne Zurücklegen.
+            int i=(int)(EventDraw(unchecked(start*61+n*7+Array.IndexOf(EventCatalog,spec)))%(uint)pool.Count);  // ↳ Wurf je Tag, Platz und Art.
+            picked.Add(pool[i]);pool.RemoveAt(i);  // ↳ Übernimmt die Ware und entfernt sie aus der Auswahl.
+        }  // ↳ Ende von Zählschleife
+        if(eventWares.Count>=256)eventWares.Clear();  // ↳ Begrenzt den Speicher bei langen Sitzungen.
+        return eventWares[(spec.Key,start)]=picked.AsReadOnly();  // ↳ Höchstens spec.Goods Waren, unveränderlich.
+    }  // ↳ Ende von EventWares
+
+    // Termin an einem Tag, fest oder geplant, sonst null.
+    public ValleyEventDate? EventOn(int day){  // ↳ Höchstens ein Termin je Tag.
+        if(!VillageLife||day<1)return null;  // ↳ Ohne Dorfleben gibt es keine Termine.
+        if(FestivalSpec(day) is {} fest)return Dated(fest,day,"fest");  // ↳ Jahreszeitenfest am Schautag.
+        if(S.Events?.Planned.Find(p=>p.Start<=day&&day<p.Start+EventSpec(p.Key)!.Days) is {} plan)  // ↳ Geplanter Termin, der den Tag abdeckt.
+            return Dated(EventSpec(plan.Key)!,plan.Start,plan.By);  // ↳ Mit Herkunft aus dem Spielstand.
+        return null;  // ↳ Kein Termin.
+    }  // ↳ Ende von EventOn
+    public ValleyEventDate? EventToday=>EventOn(F.Day);  // ↳ Heutiger Termin für Fenster und Proben.
+
+    // Alle Termine, die den Zeitraum from bis to berühren, nach erstem Tag geordnet.
+    public IReadOnlyList<ValleyEventDate> EventsAhead(int from,int to){  // ↳ Für Kalender, Spielleitung und Proben, ändert nichts.
+        var list=new List<ValleyEventDate>();  // ↳ Gesammelte Termine.
+        if(!VillageLife||to<from)return list;  // ↳ Ohne Dorfleben leer.
+        for(int day=Math.Max(1,from-1);day<=to;day++)  // ↳ Ein Tag früher, damit ein laufender Wanderhändler mitzählt.
+            if(EventOn(day) is {} e&&e.End>=from&&(list.Count==0||list[^1].Start!=e.Start))list.Add(e);  // ↳ Jeder Termin genau einmal.
+        return list;  // ↳ Nach erstem Tag geordnet.
+    }  // ↳ Ende von EventsAhead
+    // Nächstes Jahreszeitenfest ab einem Tag, auch über den Planungshorizont hinaus.
+    public ValleyEventDate? NextFestival(int from){  // ↳ Höchstens eine Jahreszeit voraus.
+        if(!VillageLife)return null;  // ↳ Ohne Dorfleben gibt es kein Fest.
+        int day=Math.Max(1,from);  // ↳ Erster geprüfter Tag.
+        int next=(day+SeasonLength-1)/SeasonLength*SeasonLength;  // ↳ Nächster Schautag ab day.
+        return EventOn(next);  // ↳ Das Fest dieses Schautags.
+    }  // ↳ Ende von NextFestival
+
+    // Grund, warum eine Art an einem Tag nicht geplant werden kann, oder "" wenn es geht.
+    string EventBlock(VillageEventSpec spec,int start){  // ↳ Gemeinsame Prüfung für Vorschläge, Planung und Dorfrat.
+        if(!VillageLife)return "Dorfleben gibt es auf Höfen mit dem neuen Dorfplatz.";  // ↳ Ältere Ortsanlagen bleiben ohne Kalender.
+        if(spec.Fixed)return "Jahreszeitenfeste stehen fest im Kalender.";  // ↳ Feste sind nicht wählbar.
+        if(start<F.Day+EventLead||start>F.Day+EventHorizon)return $"Ereignisse beginnen frühestens in {EventLead} und spätestens in {EventHorizon} Tagen.";  // ↳ Planungsfenster.
+        int season=ShowBook.Season(start,SeasonLength);  // ↳ Jahreszeit des ersten Tages.
+        if(!spec.Seasons.Contains(season))return $"{spec.Name} gibt es nicht im {Content.Seasons[season]}.";  // ↳ Etwa kein Markttag im Winter.
+        if(S.Events is {} book&&book.Planned.Count>=MostEvents)return "Der Dorfkalender ist voll.";  // ↳ Grenze des Spielstands.
+        for(int day=start-1;day<=start+spec.Days;day++)  // ↳ Alle Tage des Termins und je ein freier Tag davor und danach.
+            if(EventOn(day) is {} busy)return $"Am Tag {day} ist {busy.Name}. Zwischen zwei Terminen bleibt ein freier Tag.";  // ↳ Höchstens ein Termin je Tag.
+        if(S.Events?.Planned.Find(p=>p.Key==spec.Key&&Math.Abs(p.Start-start)<spec.Gap) is {} near)  // ↳ Mindestabstand derselben Art.
+            return $"{spec.Name} findet höchstens alle {spec.Gap} Tage statt, zuletzt geplant für Tag {near.Start}.";  // ↳ Nennt den nahen Termin.
+        return "";  // ↳ Die Art ist an diesem Tag möglich.
+    }  // ↳ Ende von EventBlock
+
+    // Wirkung eines Termins in Worten, für Spielleitung, Kalender und Proben.
+    public string EventEffect(VillageEventSpec spec,IReadOnlyList<string> wares)=>  // ↳ Zeiten, Gästetag und gefragte Waren.
+        $"Haushalte {spec.Where} {HoursText(spec.Open,spec.Close)} · Lohn von auswärts {spec.Guests} %"+  // ↳ Ort, Zeit und Gästetag.
+        (wares.Count>0?$" · Nachfrage {PushText(spec.Push)} für {WareList(wares)}":"");  // ↳ Gefragte Waren, falls vorhanden.
+    static string ClockText(int minutes)=>minutes%60==0?$"{minutes/60} Uhr":$"{minutes/60}:{minutes%60:00} Uhr";  // ↳ 480 ergibt „8 Uhr“.
+    static string HoursText(int open,int close)=>$"von {ClockText(open)[..^4]} bis {ClockText(close)}";  // ↳ 480 und 780 ergeben „von 8 bis 13 Uhr“.
+    static string PushText(int permille)=>$"+{permille/10}"+(permille%10!=0?$",{permille%10}":"")+" %";  // ↳ 45 Promille ergeben „+4,5 %“.
+    static string WareList(IReadOnlyList<string> wares){  // ↳ „Erdbeere und Kopfsalat“.
+        var names=wares.Select(w=>Content.Goods[w].Name).ToArray();  // ↳ Namen aus dem Katalog.
+        return names.Length<2?string.Concat(names):string.Join(", ",names[..^1])+" und "+names[^1];  // ↳ Aufzählung mit „und“ vor dem letzten Namen.
+    }  // ↳ Ende von WareList
+
+    // Schnittstelle für eine Spielleitung (BP-088.02): wählbare Ereignisse, die an Tag start beginnen können. Feste
+    // Jahreszeitenfeste erscheinen hier nicht, EventsAhead nennt sie. Ohne Dorfleben oder außerhalb des Fensters leer.
+    public IReadOnlyList<ValleyEventOption> EventCandidates(int start){  // ↳ Liest nur, ändert nichts.
+        var options=new List<ValleyEventOption>();  // ↳ Gesammelte Vorschläge in Katalogreihenfolge.
+        foreach(var spec in EventCatalog){  // ↳ Prüft jede Art.
+            if(EventBlock(spec,start)!="")continue;  // ↳ Nur mögliche Arten.
+            options.Add(new(spec.Key,spec.Kind,spec.Name,start,spec.Days,spec.Cause,EventEffect(spec,EventWares(spec,start))));  // ↳ Vorschlag mit Wirkung.
+        }  // ↳ Ende von Schleife über EventCatalog
+        return options;  // ↳ Höchstens eine Zeile je Art.
+    }  // ↳ Ende von EventCandidates
+
+    // Plant ein wählbares Ereignis für eine Spielleitung. Prüft dieselben Regeln wie EventCandidates.
+    public Result ScheduleEvent(string key,int start){  // ↳ Herkunft „leitung“ im Spielstand.
+        if(EventSpec(key) is not {} spec)return No("Unbekanntes Ereignis.");  // ↳ Nur Arten aus dem Katalog.
+        return PlanEvent(spec,start,"leitung");  // ↳ Gemeinsamer Weg mit dem Dorfrat.
+    }  // ↳ Ende von ScheduleEvent
+    Result PlanEvent(VillageEventSpec spec,int start,string by){  // ↳ Trägt einen Termin ein.
+        if(EventBlock(spec,start) is {Length:>0} reason)return No(reason);  // ↳ Lehnt mit Grund ab.
+        var book=S.Events??=new();  // ↳ Legt den Kalender beim ersten Termin an.
+        book.Planned.Add(new(spec.Key,start,F.Day,by));  // ↳ Neuer Termin.
+        book.Planned.Sort((a,b)=>a.Start.CompareTo(b.Start));  // ↳ Hält die Liste nach erstem Tag geordnet.
+        Revision++;  // ↳ Fenster und Dorfplatz lesen den neuen Stand.
+        return Yes($"{spec.Name} {spec.Where} an Tag {start} geplant");  // ↳ Bestätigt Art, Ort und Tag.
+    }  // ↳ Ende von PlanEvent
+    // Eine Spielleitung übernimmt die Planung (true) oder gibt sie an den Dorfrat zurück (false). Geplante Termine bleiben.
+    public Result LeadEvents(bool led){  // ↳ Schalter für die Spielleitung.
+        if(!VillageLife)return No("Dorfleben gibt es auf Höfen mit dem neuen Dorfplatz.");  // ↳ Ohne Dorfleben nichts zu leiten.
+        if(EventsLed==led)return Yes(led?"Die Spielleitung plant bereits.":"Der Dorfrat plant bereits.");  // ↳ Keine Änderung.
+        if(led)(S.Events??=new()).Led=true;  // ↳ Die Spielleitung plant.
+        else{S.Events!.Led=false;if(S.Events.Planned.Count==0)S.Events=null;}  // ↳ Ohne Termine bleibt kein leerer Speicherteil.
+        Revision++;  // ↳ Fenster lesen den neuen Stand.
+        return Yes(led?"Die Spielleitung plant die Ereignisse im Tal.":"Der Dorfrat plant die Ereignisse im Tal.");  // ↳ Bestätigt den Wechsel.
+    }  // ↳ Ende von LeadEvents
+
+    // Feste Regel des Dorfrats: der erste wählbare Vorschlag, dessen Wurf unter seiner täglichen Neigung liegt, sonst keiner.
+    // Eine Spielleitung kann dieselbe Regel als Kernregel nutzen.
+    public ValleyEventOption? VillageChoice(int start){  // ↳ Liest nur, ändert nichts.
+        foreach(var option in EventCandidates(start)){  // ↳ Vorschläge in Katalogreihenfolge.
+            var spec=EventSpec(option.Key)!;  // ↳ Art des Vorschlags.
+            if(EventDraw(unchecked(start*16+Array.IndexOf(EventCatalog,spec)))%100<(uint)spec.Chance)return option;  // ↳ Wurf je Tag und Art.
+        }  // ↳ Ende von Schleife über EventCandidates
+        return null;  // ↳ Heute plant der Dorfrat nichts.
+    }  // ↳ Ende von VillageChoice
+
+    // Nachfrage der Termine an einem Tag für die Börse (BP-066.11). Leer ohne Termin.
+    public IReadOnlyList<EventPush> EventMarket(int day)=>EventOn(day) is {} e  // ↳ Liest nur, ändert nichts.
+        ?e.Wares.Select(w=>new EventPush(w,e.Spec.Push,e.Start,e.End-day+1,e.Name)).ToList():[];  // ↳ Ein Schub je gefragter Ware, Restdauer einschließlich des Tages.
+
+    // Morgen eines neuen Tages: räumt alte Termine ab, lässt ohne Spielleitung den Dorfrat planen und setzt am
+    // Ereignistag den Gästetag. Läuft nach der Lohnnacht der Haushalte, die den Gästetag des Vortags verbraucht.
+    void VillageMorning(){  // ↳ Aufruf aus NewDayInMind.
+        if(!VillageLife)return;  // ↳ Ohne Dorfleben ändert sich nichts.
+        if(S.Events is {} book){  // ↳ Räumt vergangene Termine ab.
+            book.Planned.RemoveAll(p=>p.Start+EventSpec(p.Key)!.Days-1<F.Day-EventMemory);  // ↳ Behält vier Wochen Rückschau.
+            if(book.Planned.Count==0&&!book.Led)S.Events=null;  // ↳ Ohne Termine bleibt kein leerer Speicherteil.
+        }  // ↳ Ende von Bedingung S.Events is {} book
+        if(!EventsLed&&VillageChoice(F.Day+EventPlanAhead) is {} choice)PlanEvent(EventSpec(choice.Key)!,choice.Start,"dorf");  // ↳ Der Dorfrat plant vier Tage voraus.
+        if(EventToday is {} today&&GuestDayTonight<today.Spec.Guests)SetGuestDay(today.Spec.Guests,today.Name);  // ↳ Gäste von auswärts am Ereignistag, eine höhere Entscheidung bleibt.
+    }  // ↳ Ende von VillageMorning
+
+    // Ziel eines Haushalts während eines Termins: der Festplatz neben dem Fachmarkt oder der Gasthof, bei Regen
+    // der Gasthof. Außerhalb der Zeiten null, dann gilt der übliche Tagesablauf.
+    readonly Dictionary<int,(WayMap roads,int day,Stop stop)> festive=[];  // ↳ Gefundener Platz je Haushalt und Tag.
+    Stop? FestiveOuting(Agent a,int time,Stop inn){  // ↳ Aufruf am Anfang von DailyOuting.
+        if(EventToday is not {} e)return null;  // ↳ Kein Termin heute.
+        int i=a.Id-2;  // ↳ Haushalt 0 bis 3.
+        if(time<e.Spec.Open+i*9||time>=e.Spec.Close-i*6)return null;  // ↳ Die Haushalte kommen und gehen gestaffelt.
+        if(F.Weather=="rain")return inn with{Reason=$"{e.Name} im Gasthof"};  // ↳ Bei Regen trifft sich das Dorf drinnen.
+        if(festive.TryGetValue(a.Id,out var cache)&&cache.roads==Map&&cache.day==F.Day)return cache.stop;  // ↳ Ein Platz je Tag, solange die Wege gleich bleiben.
+        var home=Residence(a.Id).Door;  // ↳ Ausgangspunkt der Wegsuche.
+        Site anchor=e.Spec.Place=="inn"?Residence(2):Centre;  // ↳ Gasthof oder Fachmarkt am Dorfplatz.
+        Stop chosen=inn with{Reason=$"{e.Name} {e.Spec.Where}"};  // ↳ Ersatz, falls kein Platz frei ist.
+        int side=i<2?-1:1;  // ↳ Zwei Haushalte links, zwei rechts der Tür.
+        foreach(var (along,forward) in new[]{(3+i%2,1+i%2),(4+i%2,2-i%2),(5,1),(3,2)}){  // ↳ Plätze vor dem Ort, die Tür bleibt frei.
+            var spot=Outside(anchor,side*along,forward);  // ↳ Zelle in den Achsen des Gebäudes.
+            if(!spot.Inside||!Map.Free(spot)||Map.Find(home,spot) is not {Count:>0})continue;  // ↳ Nur freie und erreichbare Zellen.
+            chosen=new(spot,$"{e.Name} {e.Spec.Where}");break;  // ↳ Erster passender Platz.
+        }  // ↳ Ende von Schleife über Plätze
+        festive[a.Id]=(Map,F.Day,chosen);  // ↳ Merkt den Platz für den Tag.
+        return chosen;  // ↳ Ziel während des Termins.
+    }  // ↳ Ende von FestiveOuting
+
+    // Zeile des Talboten zu einem Termin heute oder in den nächsten drei Tagen, sonst "".
+    public string EventLine(){  // ↳ Höchstens eine Zeile.
+        foreach(var e in EventsAhead(F.Day,F.Day+3)){  // ↳ Der nächste Termin zuerst.
+            string when=e.Covers(F.Day)?"Heute":e.Start==F.Day+1?"Morgen":$"In {e.Start-F.Day} Tagen";  // ↳ Zeitangabe.
+            string what=e.Spec.Fixed?$"{e.Name} mit {ShowName(e.Start)}":e.Name;  // ↳ Feste nennen die Dorfschau mit.
+            return $"Dorfleben · {when} {what} {e.Spec.Where}, {HoursText(e.Spec.Open,e.Spec.Close)[4..]}";  // ↳ Ort und Zeiten, etwa „8 bis 13 Uhr“.
+        }  // ↳ Ende von Schleife über EventsAhead
+        return "";  // ↳ Kein Termin in Sicht.
+    }  // ↳ Ende von EventLine
+
+    // Hofpost am Morgen: am Vortag und am ersten Tag eines wählbaren Termins. Feste nennt die Ankündigung der Dorfschau.
+    string? EventNotice(){  // ↳ Text oder null.
+        var e=EventToday is {} now&&now.Start==F.Day?now:EventOn(F.Day+1) is {} next&&next.Start==F.Day+1?next:null;  // ↳ Beginnt heute oder morgen ein Termin?
+        if(e==null||e.Spec.Fixed)return null;  // ↳ Feste kündigt die Dorfschau an.
+        string when=e.Start==F.Day?"Heute":"Morgen";  // ↳ Heute oder morgen.
+        string wares=e.Wares.Count switch{0=>"",1=>$" Gefragt ist {WareList(e.Wares)}.",_=>$" Gefragt sind {WareList(e.Wares)}."};  // ↳ Gefragte Waren in Einzahl oder Mehrzahl.
+        string days=e.Spec.Days>1?$" für {e.Spec.Days} Tage":"";  // ↳ Dauer bei mehrtägigen Terminen.
+        return $"Dorfleben · {when} {(e.Spec.Kind=="visit"?"kommt der":"ist")} {e.Name}{days} · {e.Spec.Cause}. "+  // ↳ Art und Anlass.
+            $"Die Haushalte kommen {HoursText(e.Spec.Open,e.Spec.Close)} {e.Spec.Whither}. Gäste von auswärts bringen ihnen mehr Lohn.{wares}";  // ↳ Zeiten, Gäste und Waren.
+    }  // ↳ Ende von EventNotice
+    // Satz zum Jahreszeitenfest für die Ankündigung der Dorfschau, "" ohne Dorfleben.
+    string FestivalSentence(int day)=>EventOn(day) is {Spec.Fixed:true} fest  // ↳ Nur am Schautag mit Dorfleben.
+        ?$" Dazu ist {fest.Name} {fest.Spec.Where} ab {ClockText(fest.Spec.Open)}: {fest.Spec.Look}.":"";  // ↳ Name, Ort, Beginn und Schmuck.
+}  // ↳ Ende von Valley
