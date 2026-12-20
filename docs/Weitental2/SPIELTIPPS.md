@@ -1137,6 +1137,8 @@ Morgen Abend sind sechs Tomaten ab Güte A fällig. Zwei Tomaten der Güte A lau
 
 Beim Feilschen gilt das Gebot je Stück. Für zwei Äpfel zu je 1,20 € erhältst du bei der Übergabe 2,40 €. Erst mit der Zusage reservierst du die Ware.
 
+**In Entwicklung · Haushalte vergleichen** · Öffne beim Verhandeln **Andere Gebote**. Für dieselbe Menge und Güte siehst du erreichbare Erstgebote mit Betrag und Weg. Es gilt dein zuletzt übermittelter Preiswunsch. Ein noch ungesendeter Betrag bleibt bei **Zum Gespräch** im Eingabefeld. **Gespräch wechseln** verwirft diesen Entwurf und beginnt mit dem gewählten Haushalt in Runde eins. Der Wechsel zählt weder als Absage noch als Zusage.
+
 **In Entwicklung · Einen Preis ausprobieren** · Wähle unter **Esc → Bloom Intelligence → Bereiche → Bloom Market** den Modus **Empfehlung** und erlaube Vorschläge. Über **Zum Handel → Kundengebote → Verhandeln** siehst du einen geprüften Stückpreis. Ohne Modell erhältst du die höchste zulässige Variante. Mit **Preis einsetzen** füllst du das Feld. Erst **Gegenangebot** fragt den Haushalt erneut. Hier reservierst du weder Geld noch Ware. Zum Zusagen wechsle den Modus und frage erneut an.
 
 Unter **Hofgrenzen** kannst du Kasse vor der Zusage, freien Rest derselben Güte, Mindestpreis und Abweichung vom klassischen Stückgebot dieser Runde festlegen. Bei 0 % gilt genau dieses Gebot, bei 100 % entfällt die Prüfung der Abweichung. Ein Betrag von 0 € lässt die jeweilige Grenze offen. Wähle **Grenzen speichern**.
