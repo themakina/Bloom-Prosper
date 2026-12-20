@@ -270,7 +270,11 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(cells.Count==0)return No(F.Tiles.Count>0?"In der Auswahl liegen keine Beete.":"Hier gibt es noch kein Beet. Lege zuerst über „Beete“ eines an.");  // ↳ Ruft No auf, falls cells.Count==0
         int n=0;string detail="";  // ↳ Initialisiert n mit 0
         foreach(var c in cells){  // ↳ Verarbeitet jedes c aus cells
-            var r=QueueTask(tool,c,key,density,target,dose);  // ↳ Initialisiert r mit QueueTask(tool,c,key,density,target,dose)
+            if(tool=="harvest"&&At(c) is {Grows:true} plot&&F.Find(plot.Id) is {} plant&&CrossProtected(plant)){  // ↳ Eine Flächenauswahl ist keine Einzelbestätigung.
+                detail=HarvestInfo(plant).Reason;  // ↳ Nennt auch bei einer Auswahl aus nur einem Beet den Grund.
+                continue;  // ↳ Alle anderen Beete und Obstbäume bleiben erreichbar.
+            }  // ↳ Ende des Schutzes bei der Sammelernte.
+            var r=QueueTask(tool,c,key,density,target,dose);  // ↳ Plant nur die übrigen Arbeiten.
             if(r.Ok)n++;else detail=r.Message;  // ↳ Erhöht n um eins, falls r.Ok
         }  // ↳ Ende von Schleife über cells
         if(n==0)return No(detail);  // ↳ Ruft No mit detail auf, falls n==0
@@ -544,7 +548,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         var claim=j.Tool=="harvest"&&harvested==Game.HarvestUnits(b)?ClaimFor(b):null;  // ↳ Ermittelt den Anspruch für die gesamte Runde erst beim letzten Gang, vor dem Leeren des Beets.
         // The stand keeps its line while it regrows. The cleared bed forgets it.
         var strain=j.Tool=="harvest"?Bred(b):null;  // ↳ Initialisiert strain mit je nach j.Tool=="harvest" entweder Bred(b) oder null
-        bool pollinated=j.Tool=="harvest"&&PollenOf(b)!=null;  // ↳ Initialisiert pollinated mit j.Tool=="harvest"&&PollenOf(b)!=null
+        bool pollinated=j.Tool=="harvest"&&CrossProtected(b);  // ↳ Die bestätigte Einzelernte verwirft ausschließlich die Kreuzung dieses Beets.
         var action=j.Tool switch{"harvest"=>"basket","sow"=>"seed","weed"=>"hand","feed"=>"compost",_=>""};  // ↳ Initialisiert action mit den passenden Fall für j.Tool
         if(j.CutBack){  // ↳ Führt den Zweig aus, wenn j.CutBack
             if(j.Tool!="harvest"||b.Crop!=j.K)return No("Die Kultur hat sich geändert.");  // ↳ Meldet die Ablehnung „Die Kultur hat sich geändert.“, falls j.Tool!="harvest"||b.Crop!=j.K

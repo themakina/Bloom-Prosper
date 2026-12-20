@@ -373,8 +373,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 crew.Any(w=>w.Auto)?"Personal übernimmt selbstständig":"wartet auf Zuteilung"),546,y+37,246,14,ranked&&task.Rank<Valley.NormalRank?Green:Fade);  // ↳ Ruft crew.Any mit w=>w.Auto auf
             if(task.Holder!="")T(task.Holder=="Du"?"bei dir":"bei "+task.Holder.Split(' ')[0],800,y+25,124,15,Green);  // ↳ Ruft T auf, falls task.Holder!=""
             else if(site!=null){  // ↳ Sonst gilt die Bedingung site!=null
-                Button(800,y+7,60,36,"Selbst",()=>App.Act(task.Tool.StartsWith("hen_",StringComparison.Ordinal)?V.Poultry(site.Id,task.Tool[4..]):  // ↳ Bietet „Selbst“ als Aktion an
-                    V.Order(task.Tool switch{"pick"=>"harvest","roots"=>"water",_=>task.Tool},site.At),true),  // ↳ Ruft V.Order auf
+                Button(800,y+7,60,36,"Selbst",()=>{if(!App.ProtectCross(task.Site,task.Tool,""))App.Act(task.Tool.StartsWith("hen_",StringComparison.Ordinal)?V.Poultry(site.Id,task.Tool[4..]):  // ↳ Bietet „Selbst“ als Aktion an
+                    V.Order(task.Tool switch{"pick"=>"harvest","roots"=>"water",_=>task.Tool},site.At),true);},  // ↳ Ruft V.Order auf
                     size:14,control:$"Selbst {task.Tool} {task.Site}",advice:"Plant die Arbeit für deine eigene Figur ein.");  // ↳ Übergibt 14
                 bool pinned=task.Why=="vorgezogen";  // ↳ Initialisiert pinned mit task.Why=="vorgezogen"
                 ToggleButton(864,y+7,60,36,"Sofort",()=>App.Act(V.PinTask(task.Tool,task.Site,!pinned),true),  // ↳ Ruft ToggleButton auf
@@ -388,7 +388,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 string id=$"Zuteilen {who.Key} {task.Tool} {task.Site}";  // ↳ Initialisiert id mit $"Zuteilen {who.Key} {task.Tool} {task…
                 string cell=StaffCellText(task,q,who);  // ↳ Initialisiert cell mit StaffCellText(task,q,who)
                 if(task.Holder==who.Name){T(cell,x,y+25,166,15,Green,true);continue;}  // ↳ Führt den Zweig aus, wenn task.Holder==who.Name
-                if(q.Ok)Button(x,y+7,166,36,cell,()=>App.Act(V.AssignStaff(who.Key,task.Tool,task.Site),true),size:14,control:id,  // ↳ Ruft Button auf, falls q.Ok
+                if(q.Ok)Button(x,y+7,166,36,cell,()=>{if(!App.ProtectCross(task.Site,task.Tool,who.Key))App.Act(V.AssignStaff(who.Key,task.Tool,task.Site),true);},size:14,control:id,  // ↳ Ruft Button auf, falls q.Ok
                     advice:$"{q.Kit}. Lohnanteil {Euro.Show(q.Cost)}, mit der Schicht bereits bezahlt."+(task.Kept==Valley.CrossKept?" Die Frischernte verwirft die Kreuzung.":"")+  // ↳ Übergibt $"{q.Kit}. Lohnanteil {Euro.Show(q.Cost)},…
                         (task.Tool=="sow"?" Die Aussaat wechselt unverändert aus deinem Arbeitsplan.":""));  // ↳ Ergänzt die Argumente von Button
                 else Button(x,y+7,166,36,cell,()=>{},blocked:q.Reason,size:14,control:id);  // ↳ Führt den Alternativzweig aus

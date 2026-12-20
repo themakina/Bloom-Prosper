@@ -1,5 +1,7 @@
 ## Befunde und Grenzen
 
+- [Hinweise zu Saat, Zucht und Vorrat](https://github.com/themakina/Bloom-Prosper/blob/fef503167706d6a942f9daf9135ffb044f709a2b4565de0d54b78565c2df6382/docs/Weitental2/Tests31/Hofhilfe-Linux.txt) · [Spielcode bdfa82026887](https://github.com/themakina/Bloom-Prosper/commit/bdfa82026887ddad9a4fe1bee9d0b41d9102116bca401564d398b9245aa89922). Sechs Testhöfe, 18 Saatfälle, Zuchtschutz, Kühlzelle und konkurrierende Aufträge. Windows-Zielgerät und persönliche Spielproben sind gesondert zu prüfen.
+
 - [Grasnarbe an der Hofleuchte](https://github.com/themakina/Bloom-Prosper/blob/970f70c85d7e5d7e695d569aec8dcbf2b06a01fb6ea06a47d95e6be8d4f727c9/docs/Weitental2/Tests31/Sockelgras-Linux.txt) · [Spielcode 7bddca8426b7](https://github.com/themakina/Bloom-Prosper/commit/7bddca8426b7f7e8e123dc5984f8feebd5a4d1dc979a6d18ccc544c61746d0ee). Sockel, Lücke und Beetrand in beiden Baufolgen nach Laden. Die Prüfung kontrolliert die Grasmaske. Die persönliche Abnahme bleibt offen.
 
 - [Punktwahl am Beet und Namensfolge](https://github.com/themakina/Bloom-Prosper/blob/f7cc32257f094cbdb93904718801dfb6eaee80392ff5512413d6f5cbf05401ba/docs/Weitental2/Tests31/Punktwahl-Linux.txt) · [Spielcode 3d16e57ee50c](https://github.com/themakina/Bloom-Prosper/commit/3d16e57ee50cfef446e89824bda564cc13057e75bf95f05410c30089667eecd3). Geprüft sind getrennte Treffer im selben Meter, der Messpunkt eines L-Beets, die Namensvorgaben und das Marktschild. Der Geometrievergleich gilt für die Erdoberfläche. Die Namensprobe nutzt kontrollierte Antworten.

@@ -17,7 +17,33 @@ public partial class Main  // ↳ Definiert die Klasse Main
     internal Agent? Met=>Panel=="context"&&Who>=0?WorldView.Someone(V,Who):null;  // ↳ Met liefert je nach Panel=="context"&&Who>=0 entweder WorldView.Someone… oder null
     // Runs one handgriff. Messages and the bulletin name the object even without an open menu.
     // A step behind other work also names its place in the work plan, the number on its badge.
+    internal sealed record HarvestConsent(int Site,PlantHistory Mother,int Father,int Units,int Nights,string? Worker);  // ↳ Bindet die Freigabe an genau diese Bestäubung und die beauftragte Person.
+    internal HarvestConsent? FreshChoice;  // ↳ Nur die geöffnete Rückfrage kann eine bewusste Frischernte freigeben.
+    internal bool ProtectCross(int id,string tool,string? worker=null){  // ↳ Führt Einzelwerkzeug, Beetmenü, Kontext und Personal zur gleichen Entscheidung.
+        if(tool!="harvest"||V.By(id) is not {Grows:true,Owner:0}||V.F.Find(id) is not {Ready:true} bed||V.History(bed) is not {Sire:>0} mother)return false;  // ↳ Eine normale Ernte benötigt keine Rückfrage.
+        var harvest=V.HarvestInfo(bed);  // ↳ Die Abfrage liest dieselbe Reife und Erntemenge wie die Lieferplanung.
+        if(!harvest.Crossed)return false;  // ↳ Nur eine wirksame Bestäubung kann verloren gehen.
+        Inspect(id,false);  // ↳ Zeigt den betroffenen Bestand ohne Kamerasprung.
+        FreshChoice=new(id,mother,mother.Sire,harvest.Units,harvest.Nights,worker);  // ↳ Der Entwurf bucht und reserviert noch nichts.
+        return true;  // ↳ Der Aufrufer darf an dieser Stelle keinen Auftrag mehr einplanen.
+    }  // ↳ Ende der Kreuzungsprüfung.
+    internal void DecideFresh(HarvestConsent choice,bool accept){  // ↳ Prüft die sichtbare Entscheidung unmittelbar vor der Ernte.
+        if(!ReferenceEquals(FreshChoice,choice))return;  // ↳ Veraltete Klicks und doppelte Eingaben bleiben wirkungslos.
+        FreshChoice=null;  // ↳ Verbraucht den Entwurf auch bei Abbruch und Ablehnung.
+        if(Panel!="info"||Selected!=choice.Site)return;  // ↳ Ein Wechsel des Ziels verwirft die Zustimmung.
+        if(!accept){if(choice.Worker!=null)Ui.OpenStaff(1,choice.Worker);return;}  // ↳ Bewahrt das Beet und den Zugang zu den Aufgaben.
+        if(V.F.Find(choice.Site) is not {Ready:true} bed||!ReferenceEquals(choice.Mother,V.History(bed))||choice.Father!=choice.Mother.Sire||  // ↳ Ein neues Beet oder eine andere Bestäubung hebt die Freigabe auf.
+            V.HarvestInfo(bed) is not {Crossed:true} now||now.Units!=choice.Units||now.Nights!=choice.Nights||V.By(choice.Site) is not {} site){  // ↳ Auch geänderte Erntemenge oder Saatreife verlangen eine neue Wahl.
+            Tell("Die Kreuzung hat sich geändert. Prüfe das Beet erneut.");return;  // ↳ Kein Ersatzauftrag bei geänderten Voraussetzungen.
+        }  // ↳ Ende der erneuten Zustandsprüfung.
+        if(choice.Worker is {Length:>0} worker){  // ↳ Eine namentliche Zuteilung bleibt bei der gewählten Gartenkraft.
+            if(Act(V.AssignStaff(worker,"harvest",site.Id),true))Ui.OpenStaff(1,worker);  // ↳ Die reguläre Zuteilung prüft Schicht, Eignung und Belegung erneut.
+        }else if(ApplyAt(site,"harvest")&&choice.Worker!=null)Ui.OpenStaff(1);  // ↳ Die eigene Figur nutzt denselben Fachbefehl wie am Beet.
+    }  // ↳ Ende der einmaligen Freigabe.
     internal bool DoAt(Site b,string key){  // ↳ Definiert DoAt mit Rückgabetyp bool
+        return !ProtectCross(b.Id,key)&&ApplyAt(b,key);  // ↳ Die ausdrückliche Entscheidung kommt vor dem Weltbefehl.
+    }  // ↳ Ende der Eingabe am Objekt.
+    bool ApplyAt(Site b,string key){  // ↳ Führt nur den bereits geprüften Bedienweg aus.
         int before=Selected;  // ↳ Initialisiert before mit Selected
         Selected=b.Id;  // ↳ Setzt Selected auf b.Id
         var queued=V.Player.Jobs.ToArray();  // ↳ Initialisiert queued mit ein Array aus V.Player.Jobs

@@ -69,9 +69,9 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             }  // ↳ Ende von Schleife über new[]{q.Fastest,!q.Fastest}
         }  // ↳ Ende von Zählschleife
         SalesStudy Done(string note)=>new(offers.AsReadOnly(),note);  // ↳ Definiert die lokale Funktion Done
-        if(q.Source!=0)return Done("Aus der Kühlung direkt ins Dorf. Markt und Stand holen am Haus ab.");  // ↳ Liefert Done("Aus der Kühlung direkt ins Dorf.…, falls q.Source!=0
+        if(q.Source!=0)return Done(offers.Count==0?PlanFreight(q).Reason:"Aus der Kühlung direkt ins Dorf. Markt und Stand holen am Haus ab.");  // ↳ Wenn keine Lieferung möglich ist, nennt die Tourplanung den konkreten Grund.
         if(q.Mask!=15)return Done("Bei eingeschränkter Zielwahl werden nur die gewählten Haushalte verglichen.");  // ↳ Liefert Done("Bei eingeschränkter Zielwahl werden…, falls q.Mask!=15
-        var available=S.Lots.Where(l=>l.Store==0&&Uncommitted(l)>0&&(q.Lot==0||l.Id==q.Lot)&&!IngredientHeld(l.K,l.Q)).ToArray();  // ↳ Initialisiert available mit ein Array aus S.Lots.Where(l=>l.Store==0&&Uncommitted(l…
+        var available=S.Lots.Where(l=>(q.Lot==0||l.Id==q.Lot)&&FreeForSale(l)>0).ToArray();  // ↳ Die Marktauswahl folgt dem freien Hausbestand der Tageshilfe.
         if(available.Length==0)return Done("Keine freie Ware für diese Auswahl.");  // ↳ Liefert Done("Keine freie Ware für diese Auswahl."…, falls available.Length==0
         var first=available[0];  // ↳ Initialisiert first mit available[0]
         if(available.Any(l=>l.K!=first.K||l.Q!=first.Q))  // ↳ Liefert Done("Für Markt und Hofstand eine einzelne…, falls available.Any(l=>l.K!=first.K||l.Q!…

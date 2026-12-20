@@ -138,7 +138,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             string due=days==0?"Heute fällig":days==1?"Morgen fällig":$"In {days} Tagen fällig";  // ↳ Initialisiert due mit je nach days==0 entweder "Heute fällig" oder days==1?"Morgen…
             if(group.First().Cultivar is {} cultivar&&group.All(l=>l.Cultivar==cultivar))due+="   ·   "+Valley.FruitName(cultivar);  // ↳ Eine Sorte nur für eine vollständig sortenreine Gruppe nennen.
             int blocked=group.Where(l=>l.HeldSince>0).Sum(l=>l.N);  // ↳ Initialisiert blocked mit die Summe für group.Where(l=>l.HeldSince>0)
-            if(blocked>0)due=$"{atHome} frei   ·   {blocked} gesperrt";  // ↳ Setzt due auf $"{atHome} frei · {blocked} gesperrt", falls blocked>0
+            int cold=group.Sum(V.FreeCooled);  // ↳ Gekühlte Ware hat einen eigenen Absatzweg.
+            if(cold>0)due=$"{atHome} Haus · {cold} gekühlt"+(atHome+cold<total?$" · {total-atHome-cold} gebunden":"");  // ↳ Zählt gesperrte, verladene und reservierte Stücke nur einmal.
+            else if(blocked>0)due=$"{atHome} frei   ·   {blocked} gesperrt";  // ↳ Ohne freie Kühlware bleibt die Qualitätswarnung vorn.
             else if(atHome<total)due+=$"   ·   {total-atHome} gebunden";  // ↳ Sonst gilt die Bedingung atHome<total
             T(due,619,y+42,265,15,days==0?Rust:Fade);  // ↳ Ruft T auf
             T("× "+total,836,y+18,59,18,selected?Ochre:ink,false,false,true);  // ↳ Ruft T auf
@@ -198,6 +200,11 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(limit<=0){  // ↳ Führt den Zweig aus, wenn limit<=0
             App.Amount=0;  // ↳ Setzt App.Amount auf 0
             Icon(chosen,1160,454,60);  // ↳ Unter der Mengenangabe bleibt die gesperrte Ware sichtbar.
+            if(V.ColdSaleHint(chosen,grade) is {} chilled){  // ↳ Bietet die passende freie Charge vor Hinweisen auf andere gesperrte Partien an.
+                T(chilled.Title,954,504,413,25,Milk,true,true);  // ↳ Nennt die freie Menge für diese Charge.
+                Hint(chilled.Detail,976,552,368,Sub,18,26);  // ↳ Erklärt Direktlieferung und Umlagerung.
+                Button(953,692,415,48,"Absatz prüfen",()=>EnterStep(chilled),true);return;  // ↳ Übernimmt genau die ausgewählte Charge ohne Buchung.
+            }  // ↳ Nur bei fehlender freier Kühlware folgt die Sperrprüfung.
             var held=S.Lots.FirstOrDefault(l=>l.K==chosen&&l.Q==grade&&l.HeldSince>0);  // ↳ Initialisiert held mit den ersten Treffer oder den Standardwert aus S.Lots
             if(held!=null){  // ↳ Führt den Zweig aus, wenn held!=null
                 T("Qualitätssperre",954,504,413,25,Milk,true,true);  // ↳ Zeichnet den Text „Qualitätssperre“

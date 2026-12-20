@@ -201,6 +201,54 @@ static class BreedingTests  // ↳ Definiert die Klasse BreedingTests
         if(applies(v))Rejected(v,damage,label);  // ↳ Ruft Rejected auf, falls applies(v)
     }  // ↳ Ende von Rejected
 
+    internal static Valley HintFarm(bool second=false){  // ↳ Derselbe kleine Prüfhof dient dem Speichervergleich und den Erntehinweisen.
+        var v=Valley.Create(263);v.F.Money=200;  // ↳ Die feste Welt hat Platz für drei gleich große Erbsenbeete nebeneinander.
+        int need=Planting.For(Valley.Content.Goods["pea"],0).Portions;  // ↳ Verwendet die echte Saatmenge für vier Quadratmeter.
+        var line=Inject(v,"pea",Genome.Founder(v.S.Seed,"pea"),need);  // ↳ Eine eigene Linie liefert den Pollen mit den gleichen Erbanlagen wie die Handelssaat.
+        v.F.Seeds["pea"]+=2*need;  // ↳ Die beiden übrigen Beete erhalten gewöhnliche Saat.
+        Cell mother=new(0,0),father=new(2,0),third=new(4,0);  // ↳ Die erste Position wäre ohne Schutz das vorrangige Ernteziel.
+        foreach(var at in new[]{mother,father,third})Ok(v.Order("hoe",at));  // ↳ Die Auftragsfolge legt die Reihenfolge der Beetnummern fest.
+        Done(v);Sow(v,father,"pea",line.Id);Sow(v,mother,"pea");Sow(v,third,"pea");  // ↳ Die Aussaat ordnet den Beeten die tatsächlichen Saatposten zu.
+        foreach(var t in v.F.Tiles){t.Age=t.Definition.Days-1;t.Soil.Moisture=100;}  // ↳ Die Testkopie beginnt am gemeinsamen Blühtag ohne Wasserstress.
+        Work(v,v.Cross(mother,Bed(v,father).Id));  // ↳ Bestäubt die Mutter über einen regulären Arbeitsauftrag.
+        if(second)Work(v,v.Cross(third,Bed(v,father).Id));  // ↳ Die Gegenprobe schützt eine weitere Kreuzung desselben Pollenspenders.
+        foreach(var t in v.F.Tiles)t.Age=t.Definition.Days;  // ↳ Alle drei Beete sind frisch erntereif, ihre Saat benötigt noch zwei Nächte.
+        v.F.Stats["revenue"]=90;v.F.Stats["sold"]=Valley.SeasonedSales;  // ↳ Der erreichte Verkaufsstand aktiviert den Tageshinweis auf einem laufenden Hof.
+        Check(v.F.Tiles.Count==3&&v.F.Tiles.All(t=>t.Ready&&v.Game.HarvestUnits(t)==2)&&v.F.Tiles.Select(t=>v.Game.Grade(t)).Distinct().Count()==1,"Drei gleich gute Ernten zu je zwei Stück");  // ↳ Kein Mengenunterschied darf aus der Kultur oder Güte stammen.
+        return v;  // ↳ Nur die Testkopie verlässt die Vorbereitung.
+    }  // ↳ Ende der reproduzierbaren Ausgangslage.
+
+    static void HarvestHints(){  // ↳ Prüft die fachlich freien Mengen unabhängig von der Darstellung des Fensters.
+        Cell mother=new(0,0),third=new(4,0);  // ↳ Die Ziele bleiben auch nach dem Laden dieselben.
+        void Verify(Valley farm){  // ↳ Dieselben Abnahmen gelten vor und nach dem Laden sowie nach einem abgebrochenen Auftrag.
+            var dam=Bed(farm,mother);var info=farm.HarvestInfo(dam);  // ↳ Die Mutter trägt zwei Stück, aber auch die noch unreife Kreuzung.
+            Check(info is {Crossed:true,Units:2,Nights:2}&&info.Reason.Contains(dam.Id.ToString()),"Beetnummer und zwei Nächte für die Kreuzung");  // ↳ Eine allgemeine Warnung würde die betroffene Kreuzung nicht erkennen lassen.
+            var next=farm.NextStep();  // ↳ Der laufende Betrieb muss zuerst zu einem der freien Beete führen.
+            Check(next.Stage==StartStage.Ripe&&next.Site!=dam.Id&&farm.F.Find(next.Site) is {Ready:true}&&next.Title.Contains("2 Beete"),"Heute am Hof zählt nur die zwei freien Beete · "+next.Title);  // ↳ Prüft Anzahl und Ziel unabhängig voneinander.
+            var staff=farm.OpenStaffTasks().Single(t=>t.Tool=="harvest"&&t.Site==dam.Id);  // ↳ Die Kreuzung bleibt auch im Personalplan sichtbar.
+            Check(!staff.Wanted&&staff.Kept!="","Personal wartet auf die Entscheidung");  // ↳ Selbstständige Ernte darf keine Bestäubung aufgeben.
+            var morning=farm.PlanMorning(new(Harvest:CareHarvest.Alles));  // ↳ Selbst die umfassende Morgenrunde ist keine Einzelbestätigung.
+            Check(morning.Beds.Sum(b=>b.Picked)==4&&morning.Beds.Single(b=>b.Id==dam.Id).Picked==0,"Morgenrunde schützt genau zwei Stück");  // ↳ Erntemengen werden an den einzelnen Beeten verglichen.
+            var quote=farm.DealQuote("pea",DealCycle.Standard,grade:0);  // ↳ Für alle Beete gilt dieselbe niedrigste Mindestgüte.
+            Check(quote is {Ok:true,Growing:4,Crossed:2}&&farm.DealGrowing("pea",0,farm.F.Day)==4,"Liefervertrag trennt vier freie und zwei bedingte Stück");  // ↳ Die mögliche Aufgabe der Zucht darf keine Deckung vortäuschen.
+        }  // ↳ Ende der gemeinsamen Fachprüfung.
+        var v=HintFarm();Verify(v);v=Reload(v);Verify(v);  // ↳ Die ursprüngliche Abweichung trat auch nach dem Laden auf.
+        int donor=v.PollenOf(Bed(v,mother))!.Id;  // ↳ Der Pollenspender muss bis zur tatsächlichen Ernte erhalten bleiben.
+        Ok(v.Order("harvest",mother));v=Reload(v);v.Cancel();Done(v);  // ↳ Bricht den gezielten Ernteauftrag noch vor der Ausführung ab.
+        Check(v.Stock==0&&v.PollenOf(Bed(v,mother))?.Id==donor,"Abbruch lässt die Kreuzung stehen");Verify(v);  // ↳ Die danach neu erstellte Vorschau muss wieder die Ausgangslage zeigen.
+        Work(v,v.Area("harvest",mother,third));v=Reload(v);  // ↳ Auch das Ziehen über alle drei Beete ist nur eine Sammelernte.
+        Check(v.Stock==4&&v.F.Tiles.Count(t=>t.Ready)==1&&v.PollenOf(Bed(v,mother))?.Id==donor,"Vier Stück gesammelt und die Kreuzung erhalten");  // ↳ Die geschützte Mutter bleibt als einzige reife Pflanze stehen.
+        var alone=v.NextStep();  // ↳ Nur die geschützte Mutter ist nach der Sammelernte noch reif.
+        Check(alone.Stage==StartStage.Grow&&alone.Tool==""&&alone.Site==Bed(v,mother).Id&&alone.Detail.Contains("Saatreife"),"Saatreife am verbleibenden Beet statt Erntewerkzeug");  // ↳ Auch die Tageshilfe darf die Kreuzung nicht zur Ernte vorauswählen.
+        var choice=HintFarm(true);  // ↳ Zwei echte Bestäubungen machen ein ungewolltes Löschen benachbarter Kreuzungen sichtbar.
+        Work(choice,choice.Order("harvest",mother));choice=Reload(choice);  // ↳ Nur der bewusst erteilte Einzelauftrag verwirft die erste Bestäubung.
+        Check(choice.Stock==2&&choice.PollenOf(Bed(choice,mother))==null&&choice.PollenOf(Bed(choice,third))?.Id==donor,"Zweite Kreuzung bleibt nach Einzelernte und Laden erhalten");  // ↳ Vergleicht den tatsächlichen Pollenspender und den Ertrag.
+        var seed=HintFarm();Bed(seed,mother).Ripening=2;  // ↳ Gegenprobe unmittelbar vor der Saatgewinnung nach beiden Reifenächten.
+        Ok(seed.Order("save_seed",mother));seed=Reload(seed);  // ↳ Ein vorgemerkter Saatauftrag bindet die Ernte auch nach dem Laden.
+        Check(seed.DealQuote("pea",DealCycle.Standard,grade:0) is {Growing:4,Crossed:0},"Saatauftrag nicht zusätzlich als bedingte Ernte anbieten");  // ↳ Die bereits vergebene Mutter darf kein zweites Mal erscheinen.
+        Console.WriteLine("OK ZUCHTHINWEIS · vier freie und zwei bedingte Stück, Auftrag, Laden, Abbruch, Sammelernte, zweite Kreuzung und Saatgewinnung");  // ↳ Protokolliert ausschließlich bestandene Gegenproben.
+    }  // ↳ Ende der Prüfung für Hilfe und Vertragsplanung.
+
     static int[] Crossing(uint seed){  // ↳ Definiert Crossing mit Rückgabetyp int[]
         var v=Valley.Create(seed);v.F.Money=600;  // ↳ Initialisiert v mit Valley.Create(seed)
         var rich=Inject(v,"pea",Genes(4,0,2,2,2,2),4);  // ↳ Initialisiert rich mit Inject(v,"pea",Genes(4,0,2,2,2,2),4)
@@ -909,6 +957,7 @@ static class BreedingTests  // ↳ Definiert die Klasse BreedingTests
     public static void Run(){  // ↳ Definiert die Aktion Run
         Heredity();  // ↳ Ruft Heredity auf
         SeedLots();  // ↳ Ruft SeedLots auf
+        HarvestHints();  // ↳ Prüft die Ernteentscheidung vor dem vollständigen Stammbaumvergleich.
         var family=Crossing(263);  // ↳ Initialisiert family mit Crossing(263)
         Check(family.SequenceEqual(Crossing(263)),"Gleiche Welt, gleiche Kreuzung");  // ↳ Prüft „Gleiche Welt, gleiche Kreuzung“
         Console.WriteLine($"OK ZÜCHTUNG Kreuzung · Blühtag, Artgrenze, gleiche Linie, Handelssaat als Elter, verblühter Auftrag, verworfene Kreuzung, F1 und F2 mit Stammbaum, {family[2]} Linien, in gleicher Welt wiederholbar");  // ↳ Gibt $"OK ZÜCHTUNG Kreuzung · Blühtag… aus

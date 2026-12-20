@@ -80,7 +80,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     Milestones? previousAccess;  // ↳ Legt previousAccess vom Typ Milestones? an
     (int day,int revision,int signal,int sites,int shift) observed;  // ↳ Legt observed vom Typ (int day,int revision,int signal,int sites… an
     Milestones MilestoneState()=>new(Possibilities().Where(x=>x.Ready&&x.Discover).Select(x=>x.Key).ToHashSet(),  // ↳ MilestoneState liefert eine neue Instanz mit (Possibilities().Where(x=>x.Ready&&x…
-        F.Tiles.Count(t=>t.Ready),F.Tiles.Count(t=>S.Water.Need(t)>0),S.Spoiled,S.Lots.Where(l=>l.Until==F.Day).Sum(l=>l.N),  // ↳ Übergibt F.Tiles.Count(t=>t.Ready)
+        F.Tiles.Count(t=>t.Ready&&!CrossProtected(t)),F.Tiles.Count(t=>S.Water.Need(t)>0),S.Spoiled,S.Lots.Where(l=>l.Until==F.Day).Sum(l=>l.N),  // ↳ Zählt für die Meldung ausschließlich frei erntbare Beete.
         S.Chronicle?.Honours.Count??0,S.Chronicle?.Years.Count??0,S.Chronicle?.Shows?.Count??0);  // ↳ Übergibt S.Chronicle?.Honours.Count??0
     public void BeginObserving(){  // ↳ Definiert die Aktion BeginObserving
         // An older farm receives its chronicle before the first comparison and therefore starts quietly.
@@ -113,7 +113,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 Note($"Neu · {x.Title} · {x.Reason}",BulletinKind.Discovery,x.Key,x.Site);  // ↳ Ruft Note auf
             }  // ↳ Ende von Schleife über Possibilities().Where(x=>now…
         }  // ↳ Ende von Bedingung !before.Access.SetEquals(now…
-        if(now.Ripe>before.Ripe)Note((now.Ripe==1?"1 Beet ist":$"{now.Ripe} Beete sind")+" erntereif. Prüfe den freien Lagerplatz.",BulletinKind.Harvest,"harvest",F.Tiles.First(t=>t.Ready).Id);  // ↳ Ruft Note auf, falls now.Ripe>before.Ripe
+        if(now.Ripe>before.Ripe)Note((now.Ripe==1?"1 Beet ist":$"{now.Ripe} Beete sind")+" erntereif. Prüfe den freien Lagerplatz.",BulletinKind.Harvest,"harvest",F.Tiles.First(t=>t.Ready&&!CrossProtected(t)).Id);  // ↳ Das Ziel muss zur Zahl der frei erntbaren Beete passen.
         if(now.Dry>0&&(before.Dry==0||tomorrow))Note((now.Dry==1?"1 Beet braucht":$"{now.Dry} Beete brauchen")+" Wasser. Prüfe die Gießmenge.",BulletinKind.Supply,"water",F.Tiles.First(t=>S.Water.Need(t)>0).Id);  // ↳ Ruft Note auf, falls now.Dry>0&&(before.Dry==0||tomorrow)
         if(now.Due>0&&(before.Due==0||tomorrow))Note($"Heute verbrauchen oder verkaufen · {now.Due} Stück.",BulletinKind.Market,"stock");  // ↳ Ruft Note auf, falls now.Due>0&&(before.Due==0||tomorrow)
         if(now.Spoiled>before.Spoiled)Note($"{now.Spoiled-before.Spoiled} Stück verdorben. Prüfe Lagerung und Kühlung.",BulletinKind.Supply,"cool");  // ↳ Ruft Note auf, falls now.Spoiled>before.Spoiled

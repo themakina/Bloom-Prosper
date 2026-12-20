@@ -123,7 +123,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(site.Kind=="apple")return tool=="pick"||Fruit(site.Id)!.Moisture<=1?"":"Baum feucht genug";  // ↳ Liefert je nach tool=="pick"||Fruit(site… entweder "" oder "Baum feucht…, falls site.Kind=="apple"
         var bed=F.Find(site.Id)!;  // ↳ Initialisiert bed mit F.Find(site.Id)!
         return tool switch{  // ↳ Liefert den passenden Fall für tool
-            "harvest"=>PollenOf(bed)!=null?CrossKept:care.Harvest==CareHarvest.HülsenSchonen&&SeedCrop(bed.Crop)?"Saat reift":"",  // ↳ Für "harvest" gilt je nach PollenOf(bed)!=null entweder CrossKept oder care.Harvest=…
+            "harvest"=>CrossProtected(bed)?CrossKept:care.Harvest==CareHarvest.HülsenSchonen&&SeedCrop(bed.Crop)?"Saat reift":"",  // ↳ Nur eine ausdrückliche Zuteilung darf die Kreuzung aufgeben.
             "water"=>care.Water==CareWater.Aus?"Pflegeplan ohne Gießen":  // ↳ Für "water" gilt je nach care.Water==CareWater.Aus entweder "Pflegeplan ohne… oder S.Water.Can+S…
                 S.Water.Can+S.Water.Well-S.Water.Required(bed,null,care.Water==CareWater.Bedarf?0:null)>=care.Keep?"":"Wasserrücklage",  // ↳ Verknüpft die Teilausdrücke mit >=
             "feed"=>care.Compost==CareCompost.Alle||care.Compost==CareCompost.Mangel&&ShortOfNutrients(bed)?"":  // ↳ Für "feed" gilt je nach care.Compost==CareCompost… entweder "" oder care.Compost=…
@@ -665,7 +665,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         double finished=endMinute-dt*ClockRate;  // ↳ Bezieht sämtliche bereits gegangenen Wege ein.
         int previous=S.Lots.Count,health=F.Health;  // ↳ Legt previous, health vom Typ int an
         var sources=j.Tool=="deliver"&&w.Load!=null?w.Load.Select(id=>FindLot(id)?.Source??0).ToArray():[];  // ↳ Initialisiert sources mit je nach j.Tool=="deliver"&&w… entweder w.Load.Select(id… oder []
-        bool crossed=j.Tool=="harvest"&&F.Find(j.Id) is {} pods&&PollenOf(pods)!=null;  // ↳ Initialisiert crossed mit j.Tool=="harvest"&&F.Find(j.Id) is {}…
+        bool crossed=j.Tool=="harvest"&&F.Find(j.Id) is {} pods&&CrossProtected(pods);  // ↳ Prüft die tatsächlich bearbeitete Pflanze beim Abschluss.
         Result result;  // ↳ Legt result vom Typ Result an
         if(j.Tool=="deliver"){  // ↳ Führt den Zweig aus, wenn j.Tool=="deliver"
             int n=LoadUnits(w);w.Load=null;  // ↳ Initialisiert n mit LoadUnits(w)

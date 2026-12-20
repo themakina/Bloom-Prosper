@@ -1462,12 +1462,20 @@
       "supplement": [
         "Punktwahl-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "7bddca8426b7f7e8e123dc5984f8feebd5a4d1dc979a6d18ccc544c61746d0ee",
+      "results": "970f70c85d7e5d7e695d569aec8dcbf2b06a01fb6ea06a47d95e6be8d4f727c9",
+      "supplement": [
+        "Sockelgras-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "7bddca8426b7f7e8e123dc5984f8feebd5a4d1dc979a6d18ccc544c61746d0ee",
-  "results": "970f70c85d7e5d7e695d569aec8dcbf2b06a01fb6ea06a47d95e6be8d4f727c9",
+  "code": "bdfa82026887ddad9a4fe1bee9d0b41d9102116bca401564d398b9245aa89922",
+  "results": "fef503167706d6a942f9daf9135ffb044f709a2b4565de0d54b78565c2df6382",
   "supplement": [
-    "Sockelgras-Linux.txt"
+    "Hofhilfe-Linux.txt"
   ]
 }

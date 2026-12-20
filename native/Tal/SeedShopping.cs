@@ -4,15 +4,22 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 public partial class Hud  // ↳ Definiert die Klasse Hud
 {  // ↳ Beginn von Hud
     bool planningSeed;  // ↳ Legt planningSeed vom Typ bool an
+    internal bool PlanningSeed=>planningSeed&&App.Panel=="seeds";  // ↳ Im Saatbedarf ist die Welt nur zur Orientierung sichtbar.
+    internal bool BackFromSeedDemand(){  // ↳ Escape und die Rückkehrtasten verwenden dieselbe Prüfung.
+        if(!PlanningSeed)return false;  // ↳ Die übrigen Fenster behalten ihre eigenen Rückwege.
+        if(seedArea!=0&&(V.Diary.Sowing?.Site!=seedArea||V.ReviewSowing().Demand==null))seedArea=0;  // ↳ Löst nur eine überholte Auswahl, ohne den gemerkten Saatplan zu löschen.
+        planningSeed=false;return true;  // ↳ Behält Kultur, Dichte, Seitennummer und Kameraziel bei.
+    }  // ↳ Ende der Rückkehr zur Saatwahl.
     int desiredBeds=1;  // ↳ Initialisiert desiredBeds mit 1
     int seedArea;  // ↳ Null steht für eine freie Mengenplanung ohne festes Beet.
+    BedSlice? seedSlice;  // ↳ Eine Teilung kann den bisherigen Bereich trotz gleicher Kennung ersetzen.
     void ChooseSeedsAt(Site site){  // ↳ Übernimmt die genaue Kennung aus Inspektor oder Kontextmenü.
         App.SwitchTool("sow");  // ↳ Öffnet die normale Saatwahl mit allen Kulturen und Pflanzabständen.
-        if(F.Find(site.Id) is {Crop:""})seedArea=site.Id;  // ↳ Ein bereits bepflanzter Bereich wird nicht als neues Ziel vorgemerkt.
+        if(F.Find(site.Id) is {Crop:""}){seedArea=site.Id;seedSlice=site.Form?.Slice;}  // ↳ Hält den beim Öffnen gewählten Zuschnitt für die Saatwahl fest.
     }  // ↳ Ende der Saatwahl am Beet.
     void ResumeSeedPlan(SeedDraft plan){  // ↳ Übernimmt die Auswahl ohne Bestellung oder Arbeit.
         App.Crop=plan.Crop;App.Density=plan.Density;SyncSeeds();  // ↳ Zeigt wieder die ursprüngliche Kultur auf ihrer Seite.
-        seedArea=plan.Site;planningSeed=true;desiredBeds=1;  // ↳ Bezieht die Rechnung ausschließlich auf den gemerkten Bereich.
+        seedArea=plan.Site;seedSlice=plan.Slice;planningSeed=true;desiredBeds=1;  // ↳ Behält beim Wiedereinstieg den ursprünglich gemerkten Zuschnitt.
         if(V.By(plan.Site) is {} b&&b.Form?.Slice==plan.Slice)App.Focus(b);  // ↳ Nach einer Vereinigung wird keine Ersatzfläche fokussiert.
     }  // ↳ Ende des Wiedereinstiegs.
     void SeedBasket(string key,SeedDemand d){  // ↳ Nutzt für beide Rechenwege denselben unverbindlichen Einkaufsentwurf.
@@ -71,7 +78,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Button(Left,560,Span,42,"Aussaat freigeben",()=>{  // ↳ Trennt die eigentliche Freigabe von der Rückkehr zur Fläche.
             if(App.Act(V.FinishSeedDraft(plan,true)))App.Open("");  // ↳ Schließt erst nach erfolgreicher Planung.
         },primary:true,blocked:review.Block==""?null:review.Block,control:"Aussaat freigeben");  // ↳ Dieselbe Sperre gilt für Tastatur und Maus.
-        Button(Left,614,Span,38,"Zur Saatwahl",()=>{planningSeed=false;if(review.Demand==null)seedArea=0;});  // ↳ Lässt die Auswahl vor einer Entscheidung ändern.
+        Button(Left,614,Span,38,"Zur Saatwahl",()=>BackFromSeedDemand());  // ↳ Prüft den gewählten Bereich beim tatsächlichen Rückweg erneut.
         Button(Left,664,Span,38,"Saatplan verwerfen",()=>{  // ↳ Entfernt nur den Merkzettel.
             if(App.Act(V.FinishSeedDraft(plan,false))){planningSeed=false;seedArea=0;}  // ↳ Warenkorb, Vorräte und bezahlte Lieferungen bleiben erhalten.
         },advice:"Deine Einkäufe und Bestellungen bleiben erhalten.");  // ↳ Erläutert die begrenzte Wirkung.
@@ -81,7 +88,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         string key=App.Crop;  // ↳ Initialisiert key mit App.Crop
         var d=V.PlanSeed(key,App.Density,desiredBeds);  // ↳ Initialisiert d mit V.PlanSeed(key,App.Density,desiredBeds)
         Side("Saatgut   /   "+Valley.Content.Goods[key].Name,"Bedarf & Einkauf",577);  // ↳ Ruft Side auf
-        Button(Left,219,168,36,"Zur Saatwahl",()=>planningSeed=false,size:16);  // ↳ Bietet „Zur Saatwahl“ als Aktion an
+        Button(Left,219,168,36,"Zur Saatwahl",()=>BackFromSeedDemand(),size:16);  // ↳ Führt aus der Mengenplanung zurück zur Saatpalette.
         Button(Left+177,219,170,36,$"Freie Beete · {d.OpenBeds}",()=>desiredBeds=Math.Min(Valley.SeedPlanBeds,d.OpenBeds),false,d.OpenBeds>0,size:15,  // ↳ Bietet „Alle freien Beete“ als Aktion an
             control:"Alle freien Beete",advice:d.OpenBeds>0?"Passe die Rechnung an alle freien Beete an. Es wird nichts gesät.":"Lege ein Beet an oder ernte zuerst. Schon verplante Beete zählen nicht.");  // ↳ Übergibt "Alle freien Beete"
         RangeField("seed.plots","Beete",Left,267,Span,desiredBeds,1,Valley.SeedPlanBeds,n=>desiredBeds=n);  // ↳ Ruft RangeField auf
@@ -107,7 +114,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         else if(d.Basket>0)Button(Left,540,Span,42,"Wagen an der Kasse prüfen",()=>Launch("checkout"),true);  // ↳ Sonst gilt die Bedingung d.Basket>0
         else if(d.Free<d.Required&&(d.Preordered>0||d.Uncovered>0))Button(Left,540,Span,42,d.Preordered>0?"Vorbestellungen prüfen":"Lieferplan prüfen",()=>SeedSupply(key),true);  // ↳ Öffnet den angekündigten Fachmarktreiter für die ausgewählte Kultur.
         else if(d.OpenBeds==0)Button(Left,540,Span,42,"Beet planen",()=>App.SwitchTool("hoe"),true);  // ↳ Sonst gilt die Bedingung d.OpenBeds==0
-        else Button(Left,540,Span,42,"Zur Aussaat",()=>planningSeed=false,true);  // ↳ Führt den Alternativzweig aus
+        else Button(Left,540,Span,42,"Zur Aussaat",()=>BackFromSeedDemand(),true);  // ↳ Öffnet die Saatwahl ohne einen Arbeitsauftrag.
         Button(Left,593,168,39,"Handel öffnen",()=>{  // ↳ Bietet „Handel öffnen“ als Aktion an
             shopSeedPage=Array.IndexOf(Main.CropsList,key)/SeedRows;App.Open("shop");  // ↳ Setzt shopSeedPage auf Array.IndexOf(Main.CropsList,key)/SeedRows
         },size:16,advice:"Preis und Mengen im Handel ansehen.");  // ↳ Ende von anonyme Funktion

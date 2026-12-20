@@ -29,7 +29,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     bool TreeLeft(FruitTree t,string tool)=>By(t.Id) is {Owner:0} site&&!Player.Jobs.Concat(Helper.Jobs).Any(j=>j.Id==t.Id&&j.Tool==tool)&&  // ↳ TreeLeft liefert By(t.Id) is {Owner:0} site&&!Player.Jobs…
         AssignedWorker(t.Id)==null&&!(S.Staff!=null&&TaskOpen(tool,site)&&Wanted(tool,site)&&Crew.Any(w=>Takes(w,tool)));  // ↳ Verknüpft die Teilausdrücke mit ==
 
-    StartStep DayStep(){  // ↳ Definiert DayStep mit Rückgabetyp StartStep
+    StartStep DayStep(SeedChoice choice){  // ↳ Behält für den laufenden Hof die aktuelle Auswahl aus der Saatpalette bei.
         // Eigene Wege binden die Figur. Verkauft oder holt jemand anderes, geht es am Hof weiter.
         if(Player.Jobs.Any(j=>j.Tool=="sell")||Trip is {Target:Village,Returning:false,Actor:0})return new(StartStage.Selling,"","Die Ware ist unterwegs",  // ↳ Liefert eine neue Instanz mit (StartStage.Selling,"","Die Ware ist…, falls Player.Jobs.Any(j=>j.Tool=="sell")||Trip…
             "Bezahlt wird bei der Übergabe. Danach steht der Erlös in der Kasse.");  // ↳ Übergibt "Bezahlt wird bei der Übergabe. Danach…
@@ -45,6 +45,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             ripe.Count==1?$"{Content.Goods[ripe[0].Crop].Name} ist erntereif":$"{ripe.Count} Beete sind erntereif",  // ↳ Übergibt ripe.Count==1?$"{Content.Goods[ripe[0]…
             ripe.Count==1?"Wähle „Ernten“ und klicke das reife Beet an.":"Wähle „Ernten“ und klicke die reifen Beete nacheinander an. Du kannst auch über die Reihe ziehen.",ripe[0].Id);  // ↳ Übergibt ripe.Count==1?"Wähle „Ernten“ und klicke…
         // Ein Baum wird nur ganz abgeerntet. Passt keine Baumernte ins Lager, geht der Verkauf vor.
+        if(CrossStep() is {} seedStep)return seedStep;  // ↳ Ohne freie Ernte zeigt das Mutterbeet den nächsten Schritt zur Saatgewinnung.
         var laden=S.Trees.Where(t=>t.Fruit>0&&TreeLeft(t,"pick")).ToList();  // ↳ Initialisiert laden mit eine Liste aus S.Trees.Where(t=>t.Fruit>0&&TreeLeft(t…
         var fits=laden.Where(t=>t.Fruit<=Capacity-Stock).ToList();  // ↳ Initialisiert fits mit eine Liste aus laden.Where(t=>t.Fruit<=Capacity-Stock)
         if(fits.Count>0){  // ↳ Führt den Zweig aus, wenn fits.Count>0
@@ -56,7 +57,9 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 (fits.Count==1?"Wähle „Ernten“ und klicke den Baum an. ":"Wähle „Ernten“ und klicke die Bäume nacheinander an. ")+  // ↳ Übergibt (fits.Count==1?"Wähle „Ernten“ und klicke…
                 (left<=0?$"Heute Nacht fallen die {fruits} vom Baum.":left==1?$"Morgen Nacht fallen die {fruits} vom Baum.":$"In {left} Tagen fallen die {fruits} vom Baum."),fits[0].Id);  // ↳ Vervollständigt den Rückgabewert von DayStep
         }  // ↳ Ende von Bedingung fits.Count>0
-        var free=S.Lots.Where(l=>Uncommitted(l)>0&&!IngredientHeld(l.K,l.Q)).ToList();  // ↳ Initialisiert free mit eine Liste aus S.Lots.Where(l=>Uncommitted(l…
+        var free=S.Lots.Where(l=>FreeForSale(l)>0).ToList();  // ↳ Für Marktmenge und älteste Haltbarkeit gilt derselbe Hausbestand wie im Handel.
+        var chilled=!Selling&&free.Count==0?ColdSaleHint():null;  // ↳ Der Liefervergleich wird erst beim Öffnen berechnet.
+        if(!own&&chilled!=null&&FindLot(chilled.SaleLot)?.Until==F.Day)return chilled;  // ↳ Macht bei letzter Haltbarkeit rechtzeitig auf die Kühlcharge aufmerksam.
         int units=free.Sum(Uncommitted),due=free.Where(l=>l.Until==F.Day).Sum(Uncommitted);  // ↳ Legt units, due vom Typ int an
         // Verkauft gerade jemand, nimmt der Markt keinen zweiten Auftrag an.
         bool market=units>0&&!Selling;  // ↳ Initialisiert market mit units>0&&!Selling
@@ -115,19 +118,13 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(weeds.Count>0)return new(StartStage.Weed,"weed",weeds.Count==1?"Unkraut auf einem Beet":$"Unkraut auf {weeds.Count} Beeten",  // ↳ Liefert eine neue Instanz mit (StartStage.Weed,"weed",weeds.Count=…, falls weeds.Count>0
             "Unkraut senkt mit jeder Nacht die Güte der Ernte. "+  // ↳ Übergibt "Unkraut senkt mit jeder Nacht die Güte…
             (weeds.Count==1?"Wähle „Jäten“ und klicke das Beet an.":"Wähle „Jäten“ und klicke die Beete nacheinander an."),weeds[0].Id);  // ↳ Vervollständigt den Rückgabewert von DayStep
-        var empty=F.Tiles.FirstOrDefault(Sowable);  // ↳ Initialisiert empty mit den ersten Treffer oder den Standardwert aus F.Tiles
-        if(empty!=null&&F.Seeds.Keys.Any(k=>Content.Crop(k)&&FreeSeed(k)>0)){  // ↳ Führt den Zweig aus, wenn empty!=null&&F.Seeds.Keys.Any(k=>Content…
-            int open=F.Tiles.Count(Sowable);  // ↳ Initialisiert open mit F.Tiles.Count(Sowable)
-            return new(StartStage.Seed,"sow",open==1?"Säe auf dem freien Beet aus":$"Säe auf {open} freien Beeten aus",  // ↳ Liefert eine neue Instanz mit (StartStage.Seed,"sow",open==1?"Säe auf…
-                open==1?"Wähle „Saatgut“, dann eine Art mit Vorrat und klicke das Beet an.":  // ↳ Übergibt open==1?"Wähle „Saatgut“, dann eine Art…
-                    "Wähle „Saatgut“, dann eine Art mit Vorrat und klicke die freien Beete nacheinander an.",empty.Id);  // ↳ Vervollständigt den Rückgabewert von DayStep
-        }  // ↳ Ende von Bedingung empty!=null&&F.Seeds.Keys.Any(k…
+        if(SeedHint(choice,out var empty) is {} sow)return sow;  // ↳ Dieselbe Bedarfsprüfung wie vor dem ersten Verkauf schützt vor unpassenden Empfehlungen.
         // Bezahlte Ware wartet am Fachmarkt. Holt sie schon jemand, braucht es keinen eigenen Weg.
         // Danach der Einkauf, der fehlt: erst Saat für freie Beete, dann Futter für den Stall. Zuletzt die Ware, die nicht eilt.
         if(PendingPurchase is {FromShop:true,Carrier:<0}){  // ↳ Führt den Zweig aus, wenn PendingPurchase is {FromShop:true…
             if(!own)return Waiting()!;  // ↳ Liefert Waiting()!, falls !own
             after??="Sobald die Arbeit fertig ist, holst du deinen Einkauf am Fachmarkt ab.";  // ↳ Setzt after nur dann auf "Sobald die Arbeit fertig ist,…, wenn der Wert fehlt
-        }else if(PendingPurchase==null&&((empty!=null&&!Queued("sow")?Supply(empty):null)??Fodder(fodder-wheat)) is {} supply){  // ↳ Ende von Bedingung PendingPurchase is…
+        }else if(PendingPurchase==null&&((empty!=null&&!Queued("sow")?Supply(empty,choice):null)??Fodder(fodder-wheat)) is {} supply){  // ↳ Bietet bei fehlender Saat den passenden Nachschub an.
             if(!own)return supply;  // ↳ Liefert supply, falls !own
             after??="Sobald die Arbeit fertig ist, geht es mit dem Einkauf weiter.";  // ↳ Setzt after nur dann auf "Sobald die Arbeit fertig ist,…, wenn der Wert fehlt
         }else if(market){  // ↳ Ende von Bedingung PendingPurchase==null&&((empty!…
@@ -137,6 +134,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 (keep<=1?"Die älteste Ware verdirbt morgen Nacht. ":$"Die älteste Ware hält noch {keep} Tage. ")+ToMarket+trips);  // ↳ Vervollständigt den Rückgabewert von DayStep
             after??="Sobald die Arbeit fertig ist, verkaufst du die Ernte über „Handel“.";  // ↳ Setzt after nur dann auf "Sobald die Arbeit fertig ist,…, wenn der Wert fehlt
         }  // ↳ Ende von Bedingung market
+        if(!own&&chilled!=null)return chilled;  // ↳ Ohne Hausware lässt sich die gekühlte Charge direkt für das Dorf prüfen.
         if(own)return Working(after??AfterWork);  // ↳ Liefert Working(after??AfterWork), falls own
         if(later is {Waiting:true})return later;  // ↳ Liefert later, falls later is {Waiting:true}
         // Die Nachtruhe beginnt erst, wenn auch Mira zurück ist.

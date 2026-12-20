@@ -96,7 +96,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     static string DealFrequency(DealCycle cycle)=>cycle.Count==1?"Einmalig":dealIntervals[cycle.Every-1];  // ↳ Für eine einzelne Abholung gibt es keinen künstlichen Abstand.
     internal string DealSummary {get;private set;}="";  // ↳ Sichtbare Terminzahl und Preisgrenze im Angebot oder im laufenden Vertrag.
     internal string DealPlanNote {get;private set;}="";  // ↳ Trennt die Aussage der Vorschau vom Beleg einer bereits erfolgten Zahlung.
-    internal string DealPayment {get;private set;}="";  // ↳ Prüft die sichtbare Entgeltregel im echten Fenster.
+    internal string DealPayment {get;private set;}="";  // ↳ Erklärt die vereinbarte Abrechnung bei Fehlmenge.
+    int dealCrossed;  // ↳ Gilt jeweils für dieselbe Vorschau wie die Terminzeilen.
+    internal string DealCrossNote {get;private set;}="";  // ↳ Zeigt die geschützte Menge getrennt von der freien Ernte.
     void DealConditions(){  // ↳ Eigene Wahl vor der Unterschrift und feste Bedingungen des laufenden Vertrags.
         var d=V.Deal;  // ↳ Bei aktiven Verträgen gilt auch nach dem Wechsel der Preiskurve ausschließlich die Zusage.
         bool partial=d?.AllowPartial??draftPartial;  // ↳ Ein alter Vertrag bleibt bei der Vollabholung.
@@ -109,8 +111,14 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         DealPayment=partial?$"Je abgeholtem Stück {Euro.Show(price/units)}. Keine Nachlieferung.":  // ↳ Keine Nachforderung des fehlenden Anteils.
             "Keine Abholung. Die Ware bleibt im Haus.";  // ↳ Bei der Vollregel entsteht bei einer Lücke kein Erlös.
         T(DealPayment,841,637,518,17,Ink);  // ↳ Die Entscheidung zwischen Erlös und zurückbehaltener Ware bleibt sichtbar.
-        T($"Je Fehltermin einmal bis {Euro.Show(penalty)} Strafe.",841,664,518,17,Ink);  // ↳ Auch bei einer Teilmenge fällt nur die vereinbarte einzelne Strafe an.
-        T("Höchstens die Kasse vor der Abholung.",841,691,518,17,Ink);  // ↳ Der Verkauf finanziert keine höhere Strafe.
+        if(dealCrossed>0){  // ↳ Die Tabelle rechnet diese Ernte nicht zur Deckung hinzu.
+            T($"Strafe bis {Euro.Show(penalty)} je Fehltermin, höchstens die Kasse.",841,664,518,17,Ink);  // ↳ Beide Grenzen bleiben auch bei einer Kreuzung sichtbar.
+            DealCrossNote=$"{dealCrossed} Stück nur bei Aufgabe der Kreuzung";  // ↳ Nicht als bereits eingeplante oder abgeholte Ware ausgeben.
+            T(DealCrossNote,841,691,518,17,Green,false,true);  // ↳ Gilt im Gesamtplan und in der Ansicht je Abend.
+        }else{  // ↳ Ohne geschützte Pflanzen steht mehr Platz für die Abrechnung zur Verfügung.
+            T($"Je Fehltermin einmal bis {Euro.Show(penalty)} Strafe.",841,664,518,17,Ink);  // ↳ Nennt die Obergrenze je Termin.
+            T("Höchstens die Kasse vor der Abholung.",841,691,518,17,Ink);  // ↳ Die Zahlung für eine Teilmenge erhöht diese Grenze nicht.
+        }  // ↳ Ende der Hinweise zur Deckung.
         T("Schon ein fehlendes Stück kostet den Bonus.",841,718,518,17,Ink);  // ↳ Als vollständig gilt nur die vereinbarte Menge jedes Abends.
         if(d?.Pickups is {Count:>0} list&&partial){  // ↳ Im laufenden Vertrag den jüngsten Beleg ausweisen.
             var last=list[^1];  // ↳ Die Buchungen stammen aus dem geladenen Nachweis.
@@ -130,10 +138,15 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         DealTimeLine="";  // ↳ Entfernt den alten Zeithinweis auch nach einer Abholung.
         DealHarvestNote="";  // ↳ Entfernt den Hinweis beim Wechsel auf eine Ware ohne Angebot.
         DealRiskLine="";  // ↳ Verwirft die vorige Warnung beim Wechsel von Ware oder Vertrag.
+        DealCrossNote="";  // ↳ Ein Angebot ohne Abnehmer hat keine Prognose.
         Box(235,270,533,419,Pine,18);  // ↳ Ruft Box auf
         if(V.Deal is {} d){  // ↳ Verwendet die vereinbarten Bedingungen unabhängig von der Warenauswahl rechts.
             var active=(V,V.Revision,F.Day,-1,d.Schedule,d.AllowPartial,d.Grade);  // ↳ Trennt den laufenden Vertrag von allen Angebotsindizes.
-            if(dealStamp!=active){DealRows=V.RemainingDealWeeks();dealTrip=V.TodayDealTrip();dealStamp=active;}  // ↳ Prüft nach Laden, Tageswechsel und Bestandsänderungen die verbleibenden Termine neu.
+            if(dealStamp!=active){  // ↳ Nach Abbruch, Auftrag oder Laden alle Mengen gemeinsam aktualisieren.
+                DealRows=V.RemainingDealWeeks();dealTrip=V.TodayDealTrip();  // ↳ Die Abholroute enthält ausschließlich freie Ernten.
+                dealCrossed=DealRows.Count==0?0:V.DealCrossed(d.K,d.Grade,DealRows[^1].Day);  // ↳ Verwendet die Frist der letzten noch offenen Abholung.
+                dealStamp=active;  // ↳ Erst die vollständige Vorschau wiederverwenden.
+            }  // ↳ Ende der Aktualisierung.
             string name=Valley.Content.Buyers[d.Buyer].Name;  // ↳ Nennt den Abnehmer des laufenden Vertrags.
             Icon(d.K,292,334,70);  // ↳ Zeigt die vereinbarte Ware.
             T($"{name}   ·   {d.Units} × {Valley.Content.Goods[d.K].Name}",350,313,395,22,Milk,false,true);  // ↳ Zeigt die Menge je Abholung.
@@ -166,7 +179,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         // Time is paused here. Do not count the beds on every repaint.
         if(dealStamp!=key||dealQuote==null){dealQuote=V.DealQuote(products[chartIndex],draftCycle,draftPartial,draftGrade);dealStamp=key;}  // ↳ Berechnet die aktualisierte Vorschau nur einmal pro Änderung.
         var q=dealQuote;  // ↳ Verwendet das zur Warenauswahl passende Angebot.
-        DealRows=q.Weeks;  // ↳ Bei fehlendem Angebot bleibt die Tabelle leer.
+        DealRows=q.Weeks;dealCrossed=q.Crossed;  // ↳ Zeigt die bedingte Stückzahl des aktuellen Angebots.
         Icon(products[chartIndex],292,334,70);  // ↳ Ruft Icon auf
         if(q.Buyer==""){  // ↳ Führt den Zweig aus, wenn q.Buyer==""
             T("Kein Vertrag für "+productNames[chartIndex],350,318,395,22,Milk,false,true);  // ↳ Ruft T auf

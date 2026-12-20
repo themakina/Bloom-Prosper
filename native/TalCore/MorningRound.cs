@@ -152,8 +152,10 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 return r.Ok;  // ↳ Liefert r.Ok
             }  // ↳ Ende von Add
             if(b.Ready){  // ↳ Führt den Zweig aus, wenn b.Ready
-                int yield=Game.HarvestUnits(tile);  // ↳ Initialisiert yield mit Game.HarvestUnits(tile)
-                if(settings.Harvest==CareHarvest.Stehenlassen)notes.Add("Ernte ausgeschaltet");  // ↳ Ergänzt "Ernte ausgeschaltet" in notes, falls settings.Harvest==CareHarvest…
+                var harvest=HarvestInfo(tile);  // ↳ Wertet jede Mutterpflanze auch beim erneuten Prüfen der Runde aus.
+                int yield=harvest.Units;  // ↳ Der verfügbare Platz richtet sich nach der tatsächlichen Ernte.
+                if(harvest.Crossed)notes.Add(harvest.Reason);  // ↳ Die Sammelrunde darf keine Kreuzung verwerfen.
+                else if(settings.Harvest==CareHarvest.Stehenlassen)notes.Add("Ernte ausgeschaltet");  // ↳ Beachtet die Pflegeeinstellung für die übrigen Pflanzen.
                 else if(settings.Harvest==CareHarvest.HülsenSchonen&&SeedCrop(b.Crop))  // ↳ Sonst gilt die Bedingung settings.Harvest==CareHarvest…
                     notes.Add(SeedReady(tile)?"Für eigene Saat bereit":"Bleibt für eigene Saat stehen");  // ↳ Ergänzt SeedReady(tile)?"Für eigene Saat… in notes
                 else if(Picking(tile)>LoadLimit)notes.Add($"Korb zu klein für {yield} Stück");  // ↳ Sonst gilt die Bedingung Picking(tile)>LoadLimit

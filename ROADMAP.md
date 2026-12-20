@@ -4,7 +4,7 @@
 
 **Zuerst Preise und Belegung absichern.** Ein Hof darf Ware, Arbeitszeit und Geld jeweils nur einmal verwenden. Darauf bauen verlässliche Verträge, Aufgabenplanung und die optionale lokale KI auf. Die Fachbereiche entwickeln ihre spielbaren Abläufe parallel weiter.
 
-[Abhängigkeiten](#welche-arbeiten-hängen-voneinander-ab) · [Prioritäten](#prioritäten-der-spielwelt) · [Fachaufträge](#offene-arbeit-je-fachgebiet) · [Abnahme](#weitere-offene-prüfungen)
+[Nächste Runde](#vom-ersten-verkauf-zur-eigenen-sorte-im-dorf) · [Abhängigkeiten](#welche-arbeiten-hängen-voneinander-ab) · [Prioritäten](#prioritäten-der-spielwelt) · [Fachaufträge](#offene-arbeit-je-fachgebiet) · [Abnahme](#weitere-offene-prüfungen)
 
 ## Was kann ich schon spielen?
 
@@ -88,9 +88,81 @@ Die Tabelle ordnet den Auftrag zur intelligenten Spielwelt nach Fachgebiet und A
 
 Für Preisrechnung, Haushalte, Verträge und Fachmarkt ist die Wirtschaft zuständig. Aufgabenwahl und Wege liegen beim Personal. Regeln und Ursachen gehören zum Gesamtsystem. Wetterwirkungen aus Abschnitt 18 bleiben bei Wind und Atmosphäre. Sie verändern Preise über Bestand und Ernte. Ein zweiter Knappheitsaufschlag entfällt. Die lokale KI darf nur eine vom Spielkern geprüfte Option vorschlagen oder im erlaubten Rahmen wählen. Modellwahl, Freigabe und tatsächliche Buchung getrennt prüfen.
 
+## Vom ersten Verkauf zur eigenen Sorte im Dorf
+
+Wer eine eigene Erbse züchtet, soll sie nach der Dorfschau und zwei bezahlten Lieferungen auf der Speisekarte des Gasthauses wiederfinden. Wer lieber gärtnert, kann jede Einladung ablehnen. Nach dem Laden zählt, ob Spieler ihr eigenes Vorhaben wiederfinden und den nächsten Schritt selbst wählen können.
+
+[A · Regeln](#a--spielregeln) · [B · Einstieg](#b--einstieg) · [C · Wirtschaft](#c--wirtschaft) · [D · Dorfschau](#d--dorfschau) · [E · Wahlprojekte](#e--wahlprojekte) · [F · Abnahme](#f--abnahme)
+
+**Planungsstand.** Die Ausgangsbefunde zu A1–A5 gehören zu [PR #134](https://github.com/themakina/Bloom-Prosper/pull/134). Dieses Paket ist in Vorbereitung. A1 bis F5 bezeichnen Aufgaben dieser Runde. Maßgeblich bleiben die [BP-Einträge](Anforderungsregister.html), ihre Abhängigkeiten und die [zehn priorisierten Spielproben](docs/Hofgarten/Prioritaeten.psv). Alle Abnahmen unten sind offen.
+
+**Reihenfolge und Aufwand.** Zuerst A mit P0. Nach A1 am unveränderten Stand B1 und die Ausgangsmessung für F3 ansetzen. Nach A5 folgen B, C und D parallel nach ihren Voraussetzungen. F1–F3 beginnen, sobald ihre Voraussetzungen vorliegen. F4 und F5 prüfen den letzten Kandidaten samt gewählten E-Projekten. Für eine eingearbeitete Person sind A bis D und F mit 22 Aufgaben auf 58–97 Personentage geschätzt, alle 26 auf 69–115. Nach A1 und A5 neu schätzen. Rekrutierung, Wartezeiten, größere Grafikproduktion und weitere Korrekturen kommen gegebenenfalls hinzu.
+
+**Gemeinsame Probe.** Zuerst reproduzieren und bei bereits gelösten Fällen nur fehlende Gegenproben ergänzen. Erfolg, Sperre, Mangel, Abbruch, Doppelklick und Laden prüfen. Vorschauen buchen nichts. Menge und Preis bei Ausführung erneut prüfen. Alle Wege funktionieren offline. Ein Modell darf erklären, der Spielkern entscheidet über Bestand und Buchung. Je Aufgabe Stand, System, Testhof, Startwert, Spieltag, Minute, Erwartung, Beobachtung und Beleg festhalten. [Automatik](TESTING.md), sichtbares Windows-Paket und persönliche Spielprobe getrennt dokumentieren. Nur Testkopien, anonyme Notizen und keine Medienaufnahmen verwenden.
+
+### A · Spielregeln
+
+**P0 · 11–18 Personentage.** Als Orientierung für die ersten zehn Arbeitstage an Tag 1–2 A1 und die Gegenproben anlegen, an Tag 3–5 A2, an Tag 6–8 A3 und an Tag 9–10 A4 mit dem ersten Abgleich aus A5 angehen. Bei Zeitmangel zuerst die Kreuzung sichern.
+
+- **A1 · Sechs Höfe sichern** · BP-115.02, BP-115.03, BP-118.01, BP-121. Windows 1.4.0.0 und Entwicklung getrennt erfassen. Erstverkauf, Saatmangel, Kreuzung, Kühllager, Übergabe um Mitternacht und Großbetrieb mit Inventar, Aufträgen und Kasse laden und wiederholen. A2–A4 vor Eingriffen prüfen. Fehlende Hardware offen ausweisen.
+- **A2 · Kreuzung schützen** · Nach A1 · BP-038.06, BP-038.07, BP-066.06, BP-136.10. Tageshilfe, Morgenrunde, Personal, Sammelernte und Lieferplan verwenden denselben Befund mit Sperrgrund und Nächten bis Saatreife. Drei rechtzeitig reife Beete zu je zwei Stück, eines gekreuzt, ergeben vier frei lieferbare und zwei nur bei Aufgabe der Kreuzung. Abbruch und Laden erhalten sie. Nur eine ausdrücklich bestätigte Frischernte verwirft diese Kreuzung. Normale Ernte bleibt direkt.
+- **A3 · Saatbedarf prüfen** · Nach A1 · BP-031.01, BP-031.02, BP-065.14, BP-136.08. Hilfe und Saatplan rechnen je Beet mit Fläche, Abstand und Vormerkungen. Für 4, 8 und 12 m² normal 1, 2 und 3 Portionen, eng 2, 4 und 6. Je eine zu wenig, genau genug und eine mehr ergeben 18 Vergleiche mit der Ausführung. Bestellte Saat getrennt zeigen. Punktsaat, Einkauf, Teilung, Dichtewechsel und Rückkehr zur Auswahl bei entfallenem Ziel zusätzlich prüfen.
+- **A4 · Lagerort beachten** · Nach A1 · BP-064.03, BP-065.15, BP-068.01. Drei gekühlte Stücke ergeben ohne Hausbestand null Marktware, mit zwei im Haus höchstens zwei. Direkt aus der Kühlung die Dorfrunde vergleichen oder für den Markt umlagern. Gebundene, gesperrte und verladene Ware ausschließen. Budget, Frist und Transportperson erneut prüfen. Bei Sperre einen Ausweg zeigen, keine Fahrt starten.
+- **A5 · Übergaben abrechnen** · Nach A2–A4 · BP-111.02, BP-024.04, BP-065.09, BP-066.07, BP-115.03. Gemischte Bestellung an Personal übergeben, Pflege umplanen und abbrechen, zwei Fahrten über Kasse und Rampe prüfen. Vertrag, Küche und Verkauf konkurrieren um dieselbe Charge. Preiszusage über Mitternacht erhalten. Vor und nach Übergabe laden. Geld, Lohn, Bestand, Restliste und Arbeitszeit stimmen auch nach Doppelklick und verweigerter Zweitnutzung. Nur offene Reservierungen lösen. Es bleibt bei einem laufenden Vertrag.
+
+### B · Einstieg
+
+**P1 · 10–17 Personentage**
+
+- **B1 · Fünf Einstiege beobachten** · Nach A1 · BP-136.07, BP-136.09, BP-118.01. Fünf neue Personen verkaufen auf dem unveränderten Windows-Stand selbst gezogenes Gemüse. Nur Spielhilfe zulassen. Je Person Zeit bis zur Einnahme, Sackgasse, Fehlziele, Fragen und nächste eigene Absicht erfassen. Bedienfehler, unklare Regel und technischen Fehler trennen. Zweimal beobachtete Hürden zuerst angehen. Für F5 andere Personen einladen.
+- **B2 · Sicher zurückkehren** · Nach A3, A4 und B1 · BP-133, BP-134.01, BP-136.03, BP-136.08. Beet → Saatplan → Einkauf → Beet und Kühlzelle → Liefervergleich → Charge erhalten Ziel, Filter, Scrollposition und Kamera. Ersatz für veraltete Ziele erklären. Maus und Tastatur bei 1280 × 720 und 1920 × 1080 auch mit großer Schrift prüfen. Pro Eingabe ein Ziel, sichtbarer Fokus, eine Hauptaktion und ein Ausweg bei Sperren. Kein verdeckter Betrag, ungewollter Auftrag oder Kameraschwenk bei Texteingabe.
+- **B3 · Ein eigenes Vorhaben wählen** · Nach A2 und B2 · BP-094.09, BP-136.09, BP-136.10. Auf „Dein Hof läuft“ führen „Meine Sorte“, „Das Dorf versorgen“ und „Weniger Gießgänge“ zum Beetvergleich, zum passenden Absatzweg und zur Wasserbilanz. Freies Spielen bleibt direkt möglich. Höchstens ein Ziel anheften, wechseln, ausblenden und nach Laden wiederfinden. Entfällt das Beet, ein neues wählen. Bei Saatmangel zum Einkauf führen, bei fehlendem Budget keinen Verkauf versprechen. Warnungen bleiben sichtbar.
+- **B4 · Sorten vergleichen** · Nach B2 und B3 · BP-038.13, BP-039.01, BP-043.03, BP-091.07. Im Schaugarten und am eigenen Hof zwei Erbsenlinien unter gleichen Bedingungen vergleichen. Gegenprobe mit gleicher Saat und zwei Wasserprofilen bis zum Verkauf. Ertrag, Güte, Verbrauch und Kosten über mehrere Ernten samt Abweichungen zeigen. Spieler nennen einen beobachteten Unterschied und eine Entscheidung. Keine Garantie aus einem Versuch, kein Übertrag zwischen Höfen.
+
+### C · Wirtschaft
+
+**P1 · 12–19 Personentage**
+
+- **C1 · Ausgangsbilanz wiederholen** · Nach A5 · BP-071.09, BP-117.03. [Wachstum und Ausbau](GAME_BALANCE.md) auf zwölf gleichen Startkopien je 168 Tage getrennt messen, Hof 263 einzeln verfolgen. Vor jeder Variante neu rechnen. Je Artikel Anfangsbestand, Zugänge, Rohverkauf, Verarbeitung, Verderb und Endbestand abstimmen. Zutaten und fertige Produkte getrennt führen. Arbeit, operative Geldflüsse, Investitionen und Restkasse müssen sich reproduzieren lassen, Geld centgenau. Tage ohne Kaufziel belegen keine Langeweile.
+- **C2 · Absatz vor der Saat zeigen** · Nach C1 und A3 · BP-106.04, BP-066.03, BP-066.06, BP-071.08. Ernterahmen, freie Lagerplätze, Frist, Güte, Zuchtzweck und Bindungen mit Quellen zeigen. Bei sechs erwarteten Erbsen und vier noch benötigten bleiben zwei ohne feste Abnahme. Heutiges Budget garantiert keine spätere Zahlung. Nach Frost, Güteverlust, Reservierung und Laden neu rechnen. Unsicherheit kenntlich machen. Vorschau ohne Zeitverbrauch oder Auftrag.
+- **C3 · Charge verwerten** · Nach C2 und A4 · BP-065.15, BP-068.01, BP-070.01, BP-071.01. Lieferung samt Weg und Erlös, Kühlplätze und Kosten sowie Küchenzeit und Haltbarkeit vergleichen. Zwei Erbsen gleicher Güte, zwei Liter Wasser, freier Küchenplatz, eine Nacht und 2,75 € ergeben nach Bestätigung eine Suppe. Haltbarkeit laut Katalog 14 statt drei Tage. Fehlende Mittel oder Abnahme erklären. Erlös nur mit Angebot anzeigen.
+- **C4 · Wirkung messen** · Nach C1–C3 · BP-071.09, BP-094.08, BP-117.03. Die vorhandenen Läufe `--balance 12 168` und `--balance-teilmengen 12 168` um einen Versuch ergänzen. A spielt wie bisher, B mit Vorschau und identischen Aktionen. Beide Zustände müssen übereinstimmen. Nur im Test verarbeitet C ungebundene Paare vor Ablauf mit Rezept, Kapazität und belegbarer Nachfrage. Gegen A weniger Rohverderb in mindestens acht von zwölf Ausbauwelten. Insgesamt keine Mehrarbeit und kein zusätzlicher Produktverderb. Mindestens 95 % der Ernte und des positiven operativen Überschusses erhalten, bei null oder Verlust keine Verschlechterung. Sonst Regel ändern und erneut messen.
+
+### D · Dorfschau
+
+**P1 · 12–20 Personentage**
+
+- **D1 · Eigene Charge wählen** · Nach A2 und B2 · BP-094.04, BP-038.08. Empfehlung erhalten. Unter „Andere Charge“ alle Posten der Klasse mit ID, Sorte, Herkunft, Frische, Punkten und Sperren zeigen. Neben einer namenlosen Premiumerbse und vier weiteren Posten bleibt die eigene Erbse der Güte A erreichbar. Nach erneuter Prüfung genau ein Stück der bestätigten Charge je Klasse und Schautag abziehen, auch bei Doppelklick.
+- **D2 · Zum Saisongericht einladen** · Nach D1 und B3 · BP-094.10, BP-090.04. Die Einreichung einer eigenen benannten Erbsenlinie genügt ohne Medaille. Einmalig mit Verweis zum Zuchtbuch annehmen, vertagen oder ablehnen. Vor Annahme das Ende der nächsten vollen Erbsensaison zeigen. Bei fehlender Anbaumöglichkeit zur nächsten geeigneten Saison führen. Keine Reservierung, Rangstrafe, Vertragsänderung oder zweite Einladung nach Laden.
+- **D3 · Zwei Liefertage zählen** · Nach D2, A5 und C2 · BP-094.11, BP-064.03, BP-066.07. Nur bezahlte Dorfrunden zum zugeordneten Gasthaus zählen. Vor Verbrauch die Linien-ID sichern, nach Buchung je Tag höchstens einmal ab einem Stück zählen. Vertragsbedarf kennzeichnen. Mischladung und Kühlware zulassen. Falsche Linie gleicher Güte, anderes Haus, Umlagerung, verweigerte Übergabe und zweite Tagesfahrt geben keinen Fortschritt. Keine Zusatzvergütung.
+- **D4 · Speisekarte erhalten** · Nach D3 · BP-094.12, BP-090.01, BP-090.04. Nach dem ersten Tag laden, nach dem zweiten die Suppe mit tatsächlichem Sortennamen zeigen. Linien-ID, Abschlussname, Schau, Tage, Frist und Zustand dauerhaft speichern. Nach 65 weiteren Belegen und Jahreswechsel bleiben Karte und Chronik trotz 64er Lieferhistorie korrekt. Einmal im Folgejahr erinnern, Ausblendung achten. Keine doppelte Buchung, kein zweiter Eintrag, keine rückwirkende Forderung.
+
+### E · Wahlprojekte
+
+**P2 · zusammen 11–18 Personentage.** Erst prüfen, woran sich Spieler aus D erinnern. E1–E4 jeweils nach Nutzen und erfüllten Voraussetzungen auswählen oder zurückstellen. Freies Gärtnern bleibt ohne Teilnahme möglich.
+
+- **E1 · Ein Folgeprojekt anbieten** · Nach B3 und D4 · BP-094.08, BP-090.02, BP-056.06. Drei Testhöfe erhalten zum Jahreswechsel höchstens ein passendes Angebot aus belegten Erfolgen. Sorte weiterziehen, Stammkunden versorgen oder Wasser vergleichen. Bei Flächenwechsel je m² rechnen, fehlende Vorjahreswerte neu erfassen. Ohne Medaille oder teuren Ausbau erreichbar. Auswahl, Stand und Ursprung nach Laden erhalten, Ablehnung folgenlos.
+- **E2 · Zwei Alternativen einzeln prüfen** · Nach E1 und C4 · BP-039.01, BP-094.03, BP-094.05. „Mit weniger Wasser“ vergleicht Wasser je Stück bei mindestens gleicher Güte und gleichem Flächenertrag. Ernteausfall zählt nie als Rekord. „Stammgast“ verlangt zwei verschiedene Saisonwaren für denselben Haushalt mit echtem Budget. Bei Geldmangel bleibt der Wunsch offen. Beide ohne Zucht, Neubau oder Personal abschließen und in Chronik oder Tischkarte wiederfinden.
+- **E3 · Lüftung erproben** · Nach E1 und C4 · BP-045.01, BP-071.04, BP-094.08. Nur die Nachrüstung testen. Hitzetage, Kosten und Nutzen vor Kauf zeigen. Gleiche Höfe eine Saison mit und ohne Lüftung vergleichen, tags öffnen und nachts vor Kälte schließen. Aufwand und Preis variieren, keinen Paketpreis übernehmen. Bei durchgehendem Vorteil oder Wirkungslosigkeit nachjustieren oder zurückstellen. Kleinen Freilandhof drei Jahre als Kontrolle führen.
+- **E4 · Saisonwunsch beim Zuzug** · Nach E1, nur mit übernommenem Marktviertel · BP-058.13, BP-066.03, BP-094.08. Beim ersten Großdorf oder dem nächsten passenden Anlass einen Wunsch aus einem der vier kaufenden Haushalte anbieten. Mit drei, sechs und neun Starthäusern testen. Baustopp, fehlende Nachfrage, neue Ausweisung und Laden lösen keine Wiederholung aus. Besuch allein bewegt kein Geld. Ohne Viertel entfällt E4, E2 bleibt möglich.
+
+### F · Abnahme
+
+**P1 · 13–23 Personentage.** Die persönlichen Zielwerte sind Vorschläge für Spielproben. Automatisierte Klickfolgen ersetzen keine Beobachtung.
+
+- **F1 · Zustände erkennen** · Nach B2 und A2 · BP-032.07, BP-103.03, BP-134.02. Reife, Kreuzung und Wassermangel durch Form, kurze Erklärung und optionale Markierung unterscheiden. Bodenmessung trennt Trockenheit von Staunässe. Frischernte, Saatgewinn und Verkauf bei Ausführung bestätigen. Kleinen und großen Hof bei Sonne, Regen und Dämmerung mit Vergrößerung und reduzierter Bewegung prüfen. Ziel sind acht von zehn Neulingen, die ohne Farberklärung und Ton richtig handeln.
+- **F2 · Hörprobe durchführen** · Nach B2 · BP-104.01 bis BP-104.04. Acht Stücke und 33 Geräusche einzeln über Kopfhörer und Lautsprecher abhören und vermerken. 30 Minuten Regen, Gießen und Marktbesuche spielen. Bestätigung und Warnung bleiben unterscheidbar. Wiederholung, Ermüdung und Lautstärkesprünge festhalten. Stummschalten, Wiederaufnahme und Laden respektieren die Einstellungen.
+- **F3 · Bildzeiten vergleichen** · Ausgangsmessung nach A1, Vergleich nach B2 · BP-117.02, BP-117.06, BP-133. Klein- und Lasthof unter Windows mit gleichem Gerät, Renderer, Profil und Auflösung vor und nach Änderungen prüfen. Auf dem Legion 5 mit RTX 3060 Laptop in 1080p beginnen. Sechs Fahrten nach Aufwärmen je dreimal. Je Fahrt den mittleren der drei FPS-Mittelwerte, langsamstes Prozent, Bildzeiten, Speicher und Hänger beim Rückwechsel dokumentieren. Ziele 60 FPS normal und 30 unter Last. Jeweils eine Einstellung ändern, weitere Geräte getrennt ausweisen.
+- **F4 · Kandidat durchspielen** · Nach A5, D4, F1–F3 und allen gewählten Erweiterungen · BP-025.02, BP-024.04, BP-071.06, BP-117.04, BP-118.01, BP-121. Windows-Export offline mit neuem Hof und unterstützten Altstandkopien starten. Bei Übergabe, Jahreswechsel und Einladung speichern. Sicherung auf freiem Platz wiederherstellen. Drei Jahre simulieren. Modell aus und verspätete Antwort getrennt prüfen. Keine reproduzierbaren Abstürze, beschädigten Speicherstände, verlorenen Waren, Doppelübergaben oder ungeklärten Geldabweichungen zulassen. Preis, Schicht, Lohn, Linie und Chronik nach Laden abgleichen.
+
+  **Personalvergleich zu F4 und B3.** Denselben Tag von Hand und mit zwei qualifizierten Angestellten spielen. Fünf freie Pflegeaufträge verbrauchen 19 von 20 Litern nach Rücklage. Ein weiteres bereits vergebenes Beet nur einmal abrechnen. Um dasselbe Werkzeug konkurrieren, Schichtende und Abbruch prüfen. Eingriffe, aktive Bedienzeit, Spielminuten, Arbeit und Lohn getrennt messen. Ziel sind mindestens 25 % weniger manuelle Eingriffe bei gleicher Pflege. Bei vielen Korrekturen Auftragswahl und Wiederaufnahme prüfen.
+- **F5 · Eigene Ziele beobachten** · Nach F4 · BP-136.07, BP-136.09, BP-094.08, BP-121. Zehn neue Personen ohne externe Hilfe einladen, drei erfahrene zusätzlich am fortgeschrittenen Hof. Ziele bei zehn Eingeladenen sind neun Erstverkäufe innerhalb von 20 aktiven Minuten, acht in eigenen Worten genannte Vorhaben samt nächstem Schritt und acht Wiederaufnahmen binnen zwei Minuten nach 48 Stunden ohne Erinnerungshilfe. Fehlende Rückkehrer getrennt zählen. Sieben möchten ohne Belohnung freiwillig weiterspielen.
+
+  Die Dorfschau separat vorbereiten. Jede neue Person spielt zwei vergleichbare Überschusssituationen. Fünf beginnen mit Vorschau, fünf ohne. Verderb, Zeit und Verständnis vergleichen. Offen fragen, was sie von ihrem Hof erzählen würden. Die zwei häufigsten Hürden beheben und mit neuen Personen nachprüfen. Bleibt die Sorte trotz stabiler Technik unerwähnt, ihre Wirkung im Dorf überarbeiten.
+
 ## In welcher Reihenfolge wird der Hof weiterentwickelt?
 
-Zuerst werden die [teilweise spielbaren Funktionen](Anforderungsregister.html) in diesen Bereichen weitergeführt. Die Beispiele zeigen, woran sich die nächste Verbesserung im Spiel prüfen lässt.
+Die folgende fachliche Reihenfolge ergänzt die nächste Runde für [teilweise spielbare Funktionen](Anforderungsregister.html). Die Beispiele zeigen, woran sich die nächste Verbesserung im Spiel prüfen lässt.
 
 | Reihenfolge | Bereich | Nächste Probe |
 |---|---|---|

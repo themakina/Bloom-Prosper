@@ -22,7 +22,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     decimal firstSale;  // ↳ Legt firstSale vom Typ decimal an
     float saleAge;  // ↳ Legt saleAge vom Typ float an
     string startLine="",startHead="";  // ↳ Legt startLine, startHead vom Typ string an
-    (Valley? world,int revision,int jobs,float age,StartStep? step) today;  // ↳ Legt today vom Typ (Valley? world,int revision,int jobs,float… an
+    (Valley? world,int revision,int jobs,float age,StartStep? step,(string Crop,int Density,int Site) seeds) today;  // ↳ Eine geänderte Saatwahl macht den alten Tageshinweis sofort ungültig.
 
     // Für Spielproben: Was im letzten Bild markiert war und wo es auf dem Bildschirm liegt.
     internal Aim Pointer=>Unmarked?default:aim;  // ↳ Pointer liefert je nach Unmarked entweder default oder aim
@@ -48,8 +48,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     StartStep DayLine(){  // ↳ Definiert DayLine mit Rückgabetyp StartStep
         int jobs=V.Player.Jobs.Count+V.Helper.Jobs.Count;  // ↳ Initialisiert jobs mit V.Player.Jobs.Count+V.Helper.Jobs.Count
         today.age+=elapsed;  // ↳ Ergänzt today.age um elapsed
-        if(today.step==null||!ReferenceEquals(today.world,V)||today.revision!=V.Revision||today.jobs!=jobs||today.age>=.25f){  // ↳ Führt den Zweig aus, wenn today.step==null||!ReferenceEquals(today…
-            today=(V,V.Revision,jobs,0,V.NextStep());LineRefreshes++;  // ↳ Setzt today auf (V,V.Revision,jobs,0,V.NextStep())
+        var seeds=(App.Crop,App.Density,seedArea);  // ↳ Dichte und Bereich können sich ohne Änderung am eigentlichen Hof ändern.
+        if(today.step==null||!ReferenceEquals(today.world,V)||today.revision!=V.Revision||today.jobs!=jobs||today.seeds!=seeds||today.age>=.25f){  // ↳ Prüft die Saat bei einer neuen Auswahl vor dem regulären Zeitintervall.
+            today=(V,V.Revision,jobs,0,CurrentStep(),seeds);LineRefreshes++;  // ↳ Puffert die Antwort nur für die gerade geprüfte Auswahl.
         }  // ↳ Ende von Bedingung today.step==null||!ReferenceEqua…
         return today.step!;  // ↳ Liefert today.step!
     }  // ↳ Ende von DayLine
@@ -64,7 +65,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende von WelcomeDue
     static string ToolName(string tool)=>tool switch{"rest"=>"Ausruhen","coop"=>"Stall","bank"=>"Hofkasse","chain"=>"Vlies legen",_=>Captions[Math.Max(0,Array.IndexOf(Tools,tool))]};  // ↳ ToolName liefert den passenden Fall für tool
     float Wave=>StylePrefs.Still?1:.5f+.5f*Mathf.Sin(aimPulse*5.2f);  // ↳ Wave liefert je nach StylePrefs.Still entweder 1 oder .5f+.5f*Mathf.Sin…
-    bool SeedFor(string key)=>V.FreeSeed(key)>=Planting.For(Valley.Content.Goods[key],App.Density).Portions;  // ↳ SeedFor liefert V.FreeSeed(key)>=Planting.For(Valley…
+    StartStep CurrentStep()=>V.NextStep(App.Crop,App.Density,seedArea,App.Desk.SeedDensity);  // ↳ Der Lernweg prüft auch den beim Kulturwechsel wirksamen Abstand.
     static Aim Press(string label,string caption,bool below=false,bool inside=false)=>new(AimKind.Control,label,caption,Below:below,Inside:inside);  // ↳ Press liefert eine neue Instanz mit (AimKind.Control,label,caption,Below:below…
     // Gespräch und Baumaterial belegen dasselbe Fenster. Dann führt der Zeiger über × zurück.
     bool TradeShown=>talk==null&&materialSite<=0;  // ↳ TradeShown liefert talk==null&&materialSite<=0
@@ -107,7 +108,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     Aim ResolveAim(){  // ↳ Definiert ResolveAim mit Rückgabetyp Aim
         aimStep=null;  // ↳ Setzt aimStep auf null
         if(!StartGuided||App.MustChoose||App.Field.Visible||App.Photo||V.Resting)return default;  // ↳ Liefert default, falls !StartGuided||App.MustChoose||App.Field…
-        var step=aimStep=V.NextStep();  // ↳ Initialisiert step mit aimStep=V.NextStep()
+        if(App.PointSeedsActive||planningSeed||densityView)return default;  // ↳ Punktentwurf, Saatplan und Dichtevergleich haben eigene Prüfungen und Bedienwege.
+        var step=aimStep=CurrentStep();  // ↳ Ziel, Sorte und Mengen stammen aus derselben Abfrage.
         string panel=App.Panel,tool=App.Tool;  // ↳ Legt panel, tool vom Typ string an
         switch(step.Stage){  // ↳ Wählt den Fall für step.Stage
             case StartStage.Bed:case StartStage.Expand:  // ↳ Behandelt den Wert StartStage.Bed
@@ -129,9 +131,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 return FreeMeadow() is {} spot?new(AimKind.Meadow,Caption:"Klicke hier auf die Wiese",Spot:spot):default;  // ↳ Liefert je nach FreeMeadow() is {} spot entweder new(AimKind… oder default
             case StartStage.Seed:  // ↳ Behandelt den Wert StartStage.Seed
                 if(panel!="seeds")return Press("Saatgut","Klicke auf „Saatgut“");  // ↳ Liefert Press("Saatgut","Klicke auf „Saatgut“"), falls panel!="seeds"
-                if(planningSeed)return default;  // ↳ Liefert default, falls planningSeed
-                if(tool=="sow"&&SeedFor(App.Crop))return new(AimKind.Bed,Caption:"Klicke auf das freie Beet",Site:step.Site);  // ↳ Liefert eine neue Instanz mit (AimKind.Bed,Caption:"Klicke auf das freie…, falls tool=="sow"&&SeedFor(App.Crop)
-                int index=Array.FindIndex(Main.CropsList,SeedFor);  // ↳ Initialisiert index mit Array.FindIndex(Main.CropsList,SeedFor)
+                if(step.Site==0)return default;  // ↳ Nach dem Wegfall des Ziels keine andere Fläche vorgeben.
+                if(tool=="sow"&&App.Crop==step.SowCrop)return new(AimKind.Bed,Caption:"Klicke auf das freie Beet",Site:step.Site);  // ↳ Nur die im Kern bestätigte Kombination erhält einen Zielpfeil.
+                int index=Array.IndexOf(Main.CropsList,step.SowCrop);  // ↳ Andernfalls führt der Pfeil zur verwendbaren Alternative.
                 if(index<0)return default;  // ↳ Liefert default, falls index<0
                 if(index/SeedRows!=seedPage)return Press(index/SeedRows>seedPage?"Saat weiter":"Saat zurück","Blättere zur Saat mit Vorrat");  // ↳ Liefert Press(index/SeedRows>seedPage?"Saat…, falls index/SeedRows!=seedPage
                 string name=Valley.Content.Goods[Main.CropsList[index]].Name;  // ↳ Initialisiert name mit Valley.Content.Goods[Main.CropsList[index]…
@@ -160,6 +162,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 if(tool!="harvest")return Press("Ernten","Klicke auf „Ernten“");  // ↳ Liefert Press("Ernten","Klicke auf „Ernten“"), falls tool!="harvest"
                 return new(AimKind.Bed,Caption:V.By(step.Site)?.Kind=="apple"?"Klicke auf den Apfelbaum":"Klicke auf das reife Beet",Site:step.Site);  // ↳ Liefert eine neue Instanz mit (AimKind.Bed,Caption:V.By(step.Site)?.Kind…
             case StartStage.Stock:  // ↳ Behandelt den Wert StartStage.Stock
+                if(step.Tool=="freight")return default;  // ↳ Kühlware wird über den Liefervergleich statt über den Markt geführt.
                 return Trade("Zum Markt bringen","Bringe die Ware zum Markt",true);  // ↳ Liefert Trade("Zum Markt bringen","Bringe die Ware…
             default:return default;  // ↳ Behandelt alle übrigen Werte
         }  // ↳ Ende von Fallunterscheidung für step.Stage
@@ -207,7 +210,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             // Die Sprechblase an der Leiste braucht den Platz der Tippzeile.
             return guided&&aim.Kind==AimKind.Control&&Captions.Contains(aim.Label);  // ↳ Liefert guided&&aim.Kind==AimKind…
         }  // ↳ Ende von Bedingung App.Panel is not ("" or "garden"…
-        var step=guided?aimStep:V.Established?DayLine():V.NextStep();  // ↳ Initialisiert step mit je nach guided entweder aimStep oder V.Established?Day…
+        var step=guided?aimStep:V.Established?DayLine():CurrentStep();  // ↳ Zeiger und freie Hilfe beachten dieselbe Saatwahl.
         if(step==null)return false;  // ↳ Liefert false, falls step==null
         bool idle=App.Tool=="look"&&App.Panel=="";  // ↳ Initialisiert idle mit App.Tool=="look"&&App.Panel==""
         if(guided){  // ↳ Führt den Zweig aus, wenn guided
@@ -217,7 +220,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             }  // ↳ Ende von Bedingung aimHidden
             if(step.Waiting){WaitLine(step);return true;}  // ↳ Führt den Zweig aus, wenn step.Waiting
             // Stall, Hofkasse und Futterkauf liegen nicht an der Leiste. Dorthin führt die Schaltfläche der Zeile.
-            if(aim.Kind==AimKind.None&&idle&&step.Stage is StartStage.Coop or StartStage.Eggs or StartStage.Bank or StartStage.Fodder){NextLine(step);return true;}  // ↳ Führt den Zweig aus, wenn aim.Kind==AimKind.None&&idle&&step.Stage…
+            if(aim.Kind==AimKind.None&&idle&&step.Stage is StartStage.Coop or StartStage.Eggs or StartStage.Bank or StartStage.Fodder or StartStage.Stock){NextLine(step);return true;}  // ↳ Bietet bei Kühlware den direkten Einstieg über die Hinweiszeile an.
             return aim.Kind==AimKind.Control&&(idle||Captions.Contains(aim.Label));  // ↳ Liefert aim.Kind==AimKind.Control&&(idle||Captions…
         }  // ↳ Ende von Bedingung guided
         // Fehlt im Stall etwas oder läuft Ware ab, die die Zeile nicht nennt, bleibt der Hinweis darauf stehen, bevor es zur Nachtruhe geht.
@@ -250,7 +253,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         startHead=V.Established?"HEUTE AM HOF":V.HasSold?GoalLine():"NÄCHSTER SCHRITT";  // ↳ Setzt startHead auf je nach V.Established entweder "HEUTE AM HOF" oder V.HasSold?GoalLin…
         T(startHead,436,711,width,13,Ochre);  // ↳ Ruft T auf
         T(step.Title,436,737,width,19,Milk,false,true);  // ↳ Ruft T auf
-        string caption=action??(step.Stage==StartStage.Pickup?"Abholung":step.Item!=""?"Fachmarkt":ToolName(step.Tool));  // ↳ Initialisiert caption mit action oder ersatzweise (step.Stage=…
+        string caption=action??(step.Stage==StartStage.Pickup?"Abholung":step.Tool=="freight"?"Absatz prüfen":step.Item!=""?"Fachmarkt":ToolName(step.Tool));  // ↳ Der Liefervergleich allein startet keine Fahrt.
         Button(guided?968:offer?817:917,703,offer?150:188,44,caption+"   ›",run??(()=>EnterStep(step)),true,size:17,control:control,advice:step.Detail);  // ↳ Ruft Button auf
         if(offer)Button(975,703,130,44,"Weg zeigen",()=>App.UpdateGuidance(()=>V.StudyCourse(chapter)),size:16,control:"Einstieg zeigen",  // ↳ Bietet „Weg zeigen“ als Aktion an, falls offer
             advice:$"Der Lernweg „{Valley.Courses[chapter].Name}“ markiert jeweils die nächste Schaltfläche. Du führst jeden Schritt selbst aus.");  // ↳ Übergibt $"Der Lernweg „{Valley.Courses[chapter]…
@@ -267,6 +270,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(step.Stage==StartStage.Pickup){OpenStore();return;}  // ↳ Führt den Zweig aus, wenn step.Stage==StartStage.Pickup
         // Die Frostnacht führt in die Kette Spätfrost zum Glied Vlies. Dort wählt der Vorschlag die gefährdeten Beete.
         if(step.Tool=="chain"){OpenChain("fleece","frost");return;}  // ↳ Führt den Zweig aus, wenn step.Tool=="chain"
+        if(step.Tool=="freight"){  // ↳ Nutzt für Handel und Tageshilfe dieselbe bestätigungspflichtige Vorschau.
+            if(V.ColdShipment(step,App.Panel=="shop"&&App.Staff) is not {} ask){App.Tell("Die Charge ist nicht mehr frei. Prüfe den Bestand unter Lieferungen.");return;}  // ↳ Übernimmt keine veraltete Lagerauswahl.
+            OpenFreight();draft=ask;CompareToday();return;  // ↳ Öffnet den Vergleich mit Kühlzelle, Charge und tragbarer Teilmenge.
+        }  // ↳ Die Auswahl bleibt bis zur ausdrücklichen Bestätigung ungebucht.
         if(step.Item!=""){OpenStore(step.Item,step.Units);return;}  // ↳ Führt den Zweig aus, wenn step.Item!=""
         if(step.Tool=="bank"){OpenFinance();return;}  // ↳ Führt den Zweig aus, wenn step.Tool=="bank"
         if(step.Tool=="coop"){  // ↳ Führt den Zweig aus, wenn step.Tool=="coop"

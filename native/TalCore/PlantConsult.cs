@@ -146,7 +146,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             history is {Stress:>0} or {Scar:>0}?"Frühere Belastungen wirken nach. Die Pflanze braucht Zeit zur Erholung.":  // ↳ Ergänzt den Wert für why
             "Die Messwerte zeigen keinen akuten Wassermangel. Eine eindeutige Ursache lässt sich daraus nicht ableiten.";  // ↳ Ergänzt den Wert für why
         var work=gap==0?BedWorkAt(place,bed,flags):null;  // ↳ Verwendet dieselbe geprüfte Einzelarbeit für Text und Bestätigung
-        string next=bed.Ready?"Nicht gießen. Die Ernte ist jetzt möglich.":  // ↳ Erntet reife Pflanzen vor jeder weiteren Pflege
+        string next=bed.Ready&&CrossProtected(bed)?HarvestInfo(bed).Reason:bed.Ready?"Nicht gießen. Die Ernte ist jetzt möglich.":  // ↳ Zeigt statt Frischernte den Zeitpunkt der Saatgewinnung.
             gap>0?$"Bis zum Bedarf fehlen {Measures.Show(gap,Unit.Litre)}. Gieße am Boden und prüfe morgen die Triebe.":  // ↳ Verknüpft die Teilausdrücke mit >
             (flags&(Injury.Insects|Injury.Mildew))!=0?"Nicht gießen. Prüfe befallene Triebe im Pflanzenverlauf und nutze bei Bedarf „Pflanzen pflegen“.":  // ↳ Verknüpft die Teilausdrücke mit !=
             flags.HasFlag(Injury.WetRoots)?"Nicht gießen. Lass die Erde abtrocknen und prüfe vor der nächsten Saat die Bodendurchlässigkeit.":  // ↳ Ruft flags.HasFlag mit Injury.WetRoots auf
@@ -188,7 +188,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     {  // ↳ Beginn von BedWorkAt
         bool pests=(flags&(Injury.Insects|Injury.Mildew))!=0;  // ↳ Initialisiert pests mit (flags&(Injury.Insects|Injury.Mildew))!=0
         bool feed=flags.HasFlag(Injury.Nutrition)&&!flags.HasFlag(Injury.WetRoots)&&!bed.Feed;  // ↳ Erst nach Abtrocknen und nur einmal je Kultur düngen
-        string tool=bed.Ready?"harvest":pests?"nurse":bed.Weed?"weed":feed?"feed":"";  // ↳ Behandelt Befall vor Konkurrenz und Nährstoffmangel
+        if(bed.Ready&&CrossProtected(bed))return null;  // ↳ Der Pflanzenrat bietet keine Abkürzung an der Einzelentscheidung vorbei.
+        string tool=bed.Ready?"harvest":pests?"nurse":bed.Weed?"weed":feed?"feed":"";  // ↳ Die übrigen Pflegewege bleiben unverändert.
         if(tool=="")return null;  // ↳ Liefert null, falls tool==""
         int n=bed.Ready?Game.HarvestUnits(bed):0;  // ↳ Initialisiert n mit je nach bed.Ready entweder Game.HarvestUnits… oder 0
         string detail=tool switch{  // ↳ Initialisiert detail mit den passenden Fall für tool

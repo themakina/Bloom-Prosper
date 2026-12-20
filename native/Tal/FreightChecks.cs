@@ -6,6 +6,10 @@ public partial class Hud  // ↳ Verwendet dieselbe Trefferfläche wie beim Spie
     internal bool RegionalQuotes(Trade? market,Trade? regional)=>market!=null&&regional!=null&&marketQuote==market&&localQuote==regional&&  // ↳ Vergleicht beide sichtbaren Angebote einschließlich Käufer und Weg.
         standBids.Count==0&&personal.Count==0&&StandAccount==null&&StandLoss==0;  // ↳ Weder alte Gebote noch eine frühere Verlustwarnung bleiben zurück.
     internal Vector2 StandAccountPoint=>hits.Single(h=>h.label=="Kosten und Absatz").rect.GetCenter();  // ↳ Unabhängig von Fensterrand und Skalierung.
+    internal bool ColdPaths(Shipment ask)=>routePage==7&&draft==ask&&dayOffers is {Options.Count:>0}&&  // ↳ Prüft die tatsächlich angezeigte Vergleichsauswahl.
+        dayOffers.Options.All(o=>o.Delivery?.Options.Source==ask.Source&&o.Stock.All(id=>id==ask.Lot));  // ↳ Jede angebotene Fahrt holt genau die gewählte Kühlcharge.
+    internal bool TourMatches(Shipment ask,int count)=>routePage==0&&draft==ask&&cachedTour is {} plan&&  // ↳ Der sichtbare Ladeschein muss zum aktuellen Entwurf passen.
+        plan.Options==ask&&plan.Count==count&&plan.CanStart==(count>0);  // ↳ Eine leere neue Quelle darf keinen alten Auftrag behalten.
 }  // ↳ Der Klick selbst folgt über die Spieleingabe.
 public partial class Main  // ↳ Definiert die Klasse Main
 {  // ↳ Beginn von Main
@@ -126,9 +130,41 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(V.Trip==null&&V.Stock==0&&V.F.Money==cash+sum,"Alle Posten nach Laden genau einmal bezahlt");  // ↳ Prüft Erlös und Restbestand gegen die Anzeige.
         GD.Print("OK LADESCHEINPREIS 3D · ",plan.Lines.Count," Posten, Auswahl nach Mengenwechsel verworfen, ",Bloom.Euro.Show(sum)," nach Laden bezahlt, ",controls," Bedienflächen ohne Überlagerung");  // ↳ Meldet die tatsächlich gelieferten Posten.
     }  // ↳ Ende der Bedienprobe zum Ladeschein.
+    IEnumerable<int> ColdHintPathChecks(){  // ↳ Verfolgt eine eigene Testcharge vom Tageshinweis bis zur unbestätigten Umlagerung.
+        var farm=Valley.Create(263);farm.F.Money=520;  // ↳ Nutzt denselben Hof wie die Lagerortprobe im Kern.
+        Must(farm.Build("shed",new(4,3)).Ok,"Schuppen für den Kühlweg");  // ↳ Baut einen eigenen Lagerort.
+        int cold=farm.At(new(4,3))!.Id;  // ↳ Die tatsächliche Schuppennummer ist das erwartete Startlager.
+        Must(farm.Install(cold).Ok&&farm.ConfigureCold(cold,2,200).Ok,"Kühlzelle betriebsbereit");  // ↳ Verwendet die reguläre Kühltechnik.
+        farm.F.Bag["apple"][1]+=3;  // ↳ Ergänzt im isolierten Testhof drei Äpfel gleicher Güte.
+        farm.S.Lots.Add(new(farm.F.Next++,"apple",1,3,farm.F.Day,farm.F.Day+Valley.ShelfLife("apple")-1));  // ↳ Legt dafür genau eine Charge im Haus an.
+        Must(farm.Send(farm.PlanFreight(new(0,cold,3))).Ok,"Äpfel einlagern");  // ↳ Die Einlagerung erfolgt über den normalen Transport.
+        for(int i=0;i<5000&&farm.Busy;i++)farm.Advance(.1);  // ↳ Wartet begrenzt auf die vollständige Übergabe.
+        var loaded=ValleyStore.Decode(ValleyStore.Encode(farm));  // ↳ Lädt die abgeschlossene Einlagerung neu.
+        loaded.F.Stats["sold"]=Valley.SeasonedSales;  // ↳ Schaltet allein den Tageshinweis für den aufgebauten Hof frei.
+        LoadWorld(loaded);for(int i=0;i<4;i++)yield return 0;  // ↳ Lässt die Anzeige des neuen Hofs vollständig aufbauen.
+        var apple=V.S.Lots.Single();var ask=new Shipment(cold,Valley.Village,3,Lot:apple.Id);  // ↳ Leitet die Erwartung unabhängig vom Hinweis aus dem eingelagerten Apfel ab.
+        Must(V.Stored(0)==0&&V.Stored(cold)==3&&V.FreeForSale("apple",1)==0&&Ui.StartHead=="HEUTE AM HOF"&&  // ↳ Ohne Hausware gibt es keinen Marktverkauf.
+            Ui.StartLine==V.NextStep().Title&&Ui.TipFor("Nächster Schritt").Contains("ins Haus umlagern"),"Tageshinweis auf die Kühlzelle");  // ↳ Der Hinweis nennt den nötigen Weg zum Markt.
+        var before=ValleyStore.Encode(V);  // ↳ Erfasst den vollständigen Spielstand vor dem ersten Klick.
+        Hit("Nächster Schritt");yield return 0;yield return 0;  // ↳ Öffnet den Vergleich über die sichtbare Tageszeile.
+        Must(Panel=="freight"&&Frozen&&Ui.ColdPaths(ask)&&Ui.HasAction("Absatz bestätigen"),"Liefervergleich ab Kühlzelle");  // ↳ Kontrolliert das konkrete Angebot vor jeder Freigabe.
+        Hit("Zur Tourplanung");yield return 0;yield return 0;  // ↳ Prüft den Rückweg zur geplanten Dorfrunde.
+        Must(Ui.TourMatches(ask,3)&&Ui.Widget<OptionButton>("tour.start").Selected==1,"Dorfrunde ab Schuppen");  // ↳ Der Rückweg behält Quelle und Charge.
+        Hit("Absatz vergleichen");yield return 0;yield return 0;  // ↳ Kehrt mit unveränderter Auswahl zum Vergleich zurück.
+        Must(Ui.ColdPaths(ask),"Kühlcharge nach Rückkehr");  // ↳ Auch der erneute Vergleich bleibt auf die Äpfel beschränkt.
+        Hit("Ins Haus planen");yield return 0;yield return 0;  // ↳ Bereitet die Rückfahrt vor, ohne sie zu bestätigen.
+        Must(Ui.TourMatches(ask with{Target=0},3)&&Ui.HasAction("Umlagern")&&Ui.Widget<OptionButton>("tour.end").Selected==1&&  // ↳ Das Ziel ist jetzt das Haus.
+            before.SequenceEqual(ValleyStore.Encode(V)),"Ungebuchte Rückfahrt mit drei Äpfeln");  // ↳ Keine Buchung oder Reservierung während der Vorschau.
+        Choose("tour.start",0);yield return 0;yield return 0;  // ↳ Wechselt die Quelle auf das leere Haus.
+        Must(Ui.TourMatches(new(0,Valley.Village,3),0)&&!Ui.HasAction("Umlagern")&&!Ui.HasAction("Dorfrunde starten"),"Leere Quelle verwirft den Ladeschein");  // ↳ Der alte Auftrag ist nicht mehr ausführbar.
+        KeyPress(Key.Escape);for(int i=0;i<4;i++)yield return 0;  // ↳ Bricht den Entwurf ab und kehrt zum Hof zurück.
+        Must(Panel==""&&Ui.HasAction("Nächster Schritt")&&V.Trip==null&&!V.Busy&&before.SequenceEqual(ValleyStore.Encode(V)),"Abbruch ohne Lagerbewegung");  // ↳ Die ungebundene Ware bleibt vollständig in der Kühlzelle.
+        GD.Print("OK KÜHLWEG · Tageshinweis, Liefervergleich, Rückweg und Hausplanung für drei Äpfel · Quellenwechsel und Abbruch ohne Buchung");  // ↳ Meldet nur den vollständig geprüften Bedienweg.
+    }  // ↳ Für die anschließenden Verkaufsproben wird ein eigener Hof geladen.
     IEnumerable<int> FreightChecks(){  // ↳ Definiert FreightChecks mit Rückgabetyp IEnumerable<int>
         if(!Testing)throw new InvalidOperationException("Nur im Testhof.");  // ↳ Lehnt die Eingabe mit InvalidOperationException ab, falls !Testing
         phase="Lieferungen";  // ↳ Setzt phase auf "Lieferungen"
+        foreach(int frame in ColdHintPathChecks())yield return frame;  // ↳ Prüft den Tageshinweis vor den übrigen Lieferwegen.
         foreach(int frame in StandPriceChecks())yield return frame;  // ↳ Prüft die Kosten vor dem Vergleich mit dem Dorfmarkt.
         foreach(int frame in MarketPriceChecks())yield return frame;  // ↳ Prüft die direkte Marktlieferung vor der Dorfrunde.
         foreach(int frame in SlipPriceChecks())yield return frame;  // ↳ Prüft die geplante Preisrechnung vor dem bisherigen Ablauf.

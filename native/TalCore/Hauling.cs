@@ -11,11 +11,28 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     public int LoadLimit=>TransportLimit(false);  // ↳ LoadLimit liefert TransportLimit(false)
     public bool Carried(int lotId)=>S.Payload?.Contains(lotId)==true;  // ↳ Carried liefert S.Payload?.Contains(lotId)==true
     // Each entry identifies one unit of a lot. At most 24 entries are needed per load.
-    int Free(Lot lot)=>lot.Store==0?Uncommitted(lot):0;  // ↳ Free liefert je nach lot.Store==0 entweder Uncommitted(lot) oder 0
+    int Free(Lot lot)=>lot.Store==0&&lot.Until>=F.Day?Uncommitted(lot):0;  // ↳ Markt und Stand holen nur haltbare, ungebundene Ware am Haus ab.
     public int AvailableStock(string key,int grade)=>S.Lots.Where(l=>l.K==key&&l.Q==grade).Sum(Free);  // ↳ AvailableStock liefert die Summe für S.Lots.Where(l=>l.K==key&&l.Q==grade)
     // ↳ Für den Verkauf sperrt eine vorgemerkte Küchenarbeit oder ein Imbiss die gesamte Güte.
     public int FreeForSale(Lot lot)=>IngredientHeld(lot.K,lot.Q)?0:Free(lot);  // ↳ Berücksichtigt zusätzlich Hauslager, Sperren und bereits unterwegs befindliche Teilmengen.
     public int FreeForSale(string key,int grade)=>IngredientHeld(key,grade)?0:AvailableStock(key,grade);  // ↳ Der Handel bietet nur freie Stücke einer Ware und Güte aus dem Haus an.
+    public int FreeCooled(Lot lot)=>lot.Store>0&&lot.Until>=F.Day&&!IngredientHeld(lot.K,lot.Q)?Uncommitted(lot):0;  // ↳ Nur freie Ware aus dem Kühlraum kann direkt ins Dorf gehen.
+    public StartStep? ColdSaleHint(string? key=null,int grade=-1){  // ↳ Wählt für Einstieg und Handel die zuerst fällige freie Kühlcharge.
+        var lot=S.Lots.Where(l=>(key==null||l.K==key&&l.Q==grade)&&FreeCooled(l)>0)  // ↳ Im Handel gelten die gewählte Ware und ihre Güte.
+            .MinBy(l=>(l.Until,l.Id));  // ↳ Gleich lange haltbare Chargen werden in stabiler Reihenfolge angeboten.
+        if(lot==null)return null;  // ↳ Ohne freie Charge gibt es kein Lieferziel.
+        int free=Uncommitted(lot);  // ↳ Nennt nur die freie Menge dieser einen Charge.
+        string date=lot.Until==F.Day?"nur noch heute":$"bis Tag {lot.Until}";  // ↳ Das Ablaufdatum gilt auch für eine Rückfahrt ins Haus.
+        return new(StartStage.Stock,"freight",$"{free} Stück in der Kühlzelle",  // ↳ Die Marktmenge bleibt dabei null.
+            $"{Content.Goods[lot.K].Name} · Charge #{lot.Id} hält {date}. Prüfe die Lieferung ins Dorf. Für den Markt erst ins Haus umlagern.",  // ↳ Beide Wege erfordern eine Bestätigung.
+            Site:lot.Store,Units:free){SaleLot=lot.Id};  // ↳ Behält Lagerort und Charge auch bei mehreren Kühlzellen zusammen.
+    }  // ↳ Die Auskunft legt weder Ware noch Personal fest.
+    public Shipment? ColdShipment(StartStep step,bool staff=false){  // ↳ Prüft die angezeigte Charge für die gewählte Transportperson erneut.
+        if(step.Tool!="freight"||step.Site<=0||FindLot(step.SaleLot) is not {} lot||lot.Store!=step.Site||  // ↳ Wechselt bei Umlagerung nicht still auf andere Ware.
+            FreeCooled(lot)<=0)return null;  // ↳ Zwischenzeitlich verbrauchte oder gesperrte Zutaten bleiben geschützt.
+        int count=Math.Min(step.Units,Math.Min(TransportLimit(staff),Uncommitted(lot)));  // ↳ Die Vorschau überschreitet weder Hinweis noch aktuelle Traglast.
+        return count>0?new Shipment(lot.Store,Village,count,staff,lot.Id):null;  // ↳ Nur der spätere Auftrag startet eine Fahrt.
+    }  // ↳ Der Vergleich nutzt die vorhandene Tourplanung.
     public (string K,int Q)? SaleFromBed(int bed){  // ↳ Wählt nur Ware und Güte vor, keine Herkunftsbeschränkung.
         if(By(bed) is not {Grows:true,Owner:0}||F.Find(bed) is not {} tile)return null;  // ↳ Nur eigene Anbauflächen liefern eine Vorauswahl.
         var key=tile.Crop.Length>0?tile.Crop:tile.Last;  // ↳ Aktuelle Kultur oder Vorfrucht als Suchbegriff, niemals als Nachweis der Beetherkunft.

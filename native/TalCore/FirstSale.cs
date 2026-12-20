@@ -11,7 +11,9 @@ public enum StartStage { Bed, BedWork, Seed, SeedShop, SowWork, Water, WaterWork
 // Item nennt beim Einkauf die empfohlene Saat, Units die empfohlenen Portionen oder die wartenden Stück.
 public sealed record StartStep(StartStage Stage,string Tool,string Title,string Detail,int Site=0,string Item="",int Units=0)  // ↳ Definiert den Datensatz StartStep
 {  // ↳ Beginn von StartStep
-    public bool Waiting=>Tool=="";  // ↳ Waiting liefert Tool==""
+    public bool Waiting=>Tool=="";  // ↳ Ohne Werkzeug kann nur der Abschluss der laufenden Arbeit abgewartet werden.
+    public int SaleLot {get;init;}  // ↳ Verweist für den Liefervergleich auf die konkrete Charge im Kühlraum.
+    public string SowCrop {get;init;}="";  // ↳ Nennt die geeignete Kultur unabhängig vom Einkaufsartikel und löst keinen Kauf aus.
 }  // ↳ Ende von StartStep
 
 public sealed partial class Valley  // ↳ Definiert die Klasse Valley
@@ -22,7 +24,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     bool Planned(Tile t,string tool)=>Player.Jobs.Concat(Helper.Jobs).Any(j=>j.Id==t.Id&&j.Tool==tool);  // ↳ Planned liefert ob es einen Treffer in Player.Jobs.Concat(Helper… gibt
     bool Thirsty(Tile t)=>t.Crop!=""&&!t.Ready&&!Game.Wet(t)&&S.Water.Need(t)>0;  // ↳ Thirsty liefert t.Crop!=""&&!t.Ready&&!Game.Wet(t)&&S…
     // Beete, die Angestellte übernommen haben, bietet die Führung nicht noch einmal an.
-    bool Pickable(Tile t)=>t.Ready&&!Planned(t,"harvest")&&!Planned(t,"save_seed")&&AssignedWorker(t.Id)==null;  // ↳ Pickable liefert t.Ready&&!Planned(t,"harvest")&&!Planned(t…
+    bool AwaitingHarvest(Tile t)=>t.Ready&&!Planned(t,"harvest")&&!Planned(t,"save_seed")&&!Planned(t,"uproot")&&AssignedWorker(t.Id)==null;  // ↳ Eine vorgemerkte Arbeit hat Vorrang vor einem neuen Vorschlag.
+    bool Pickable(Tile t)=>AwaitingHarvest(t)&&!CrossProtected(t);  // ↳ Empfiehlt nur Frischware ohne Verlust einer Kreuzung.
     bool Waterable(Tile t)=>Thirsty(t)&&!Planned(t,"water")&&AssignedWorker(t.Id)==null;  // ↳ Waterable liefert Thirsty(t)&&!Planned(t,"water"…
     bool Sowable(Tile t)=>t.Crop==""&&!Planned(t,"sow")&&AssignedWorker(t.Id)==null;  // ↳ Sowable liefert t.Crop==""&&!Planned(t,"sow"…
     static string Nights(int n)=>n<=1?"nach der nächsten Nacht":$"in {n} Nächten";  // ↳ Nights liefert je nach n<=1 entweder "nach der… oder $"in {n} Nächten"
@@ -36,7 +39,6 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     StartStep Working(string then)=>new(StartStage.Work,"",$"{Player.Name} arbeitet noch",then);  // ↳ Working liefert eine neue Instanz mit (StartStage.Work,"",$"{Player.Name}…
     // Günstigste Saat, die im Regal liegt. Auf einem neuen Hof sind das Radieschen.
     string? SeedOnOffer()=>Content.Goods.Keys.Where(k=>Content.Crop(k)&&OnDisplay(k)>0).OrderBy(k=>ShelfPrice(k,1)).ThenBy(k=>k,StringComparer.Ordinal).FirstOrDefault();  // ↳ SeedOnOffer liefert den ersten Treffer oder den Standardwert aus Content.Goods.Keys.Where…
-    int SpareSeed=>F.Seeds.Keys.Where(Content.Crop).Sum(k=>Math.Max(0,FreeSeed(k)));  // ↳ SpareSeed liefert die Summe für F.Seeds.Keys.Where(Content.Crop)
     // Empfohlen wird, was fehlt, höchstens aber, was am Regal liegt und die Kasse hergibt. So bleibt der Entwurf im Fachmarkt bezahlbar.
     int Portions(string crop,int wanted){  // ↳ Definiert Portions mit Rückgabetyp int
         int units=Math.Clamp(wanted,1,Math.Max(1,OnDisplay(crop)));  // ↳ Initialisiert units mit den begrenzten Wert aus (wanted,1,Math.Max(1,OnDisplay(crop)))
@@ -44,9 +46,11 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         return units;  // ↳ Liefert units
     }  // ↳ Ende von Portions
 
-    public StartStep NextStep(){  // ↳ Definiert NextStep mit Rückgabetyp StartStep
+    public StartStep NextStep()=>NextStep("radish",0);  // ↳ Ohne aktive Auswahl gilt der normale Reihenabstand.
+    public StartStep NextStep(string cropKey,int density,int site=0,Func<string,int>? spacing=null){  // ↳ Der Client kann den gewählten Bereich und die Vorgaben anderer Kulturen mitgeben.
+        var choice=new SeedChoice(cropKey,density,site,spacing);  // ↳ Die Auswahl gilt nur für diese Abfrage.
         // Läuft der Hof, zählt der Alltag: Dann nennt die Auskunft, was heute ansteht.
-        if(Established)return DayStep();  // ↳ Liefert DayStep(), falls Established
+        if(Established)return DayStep(choice);  // ↳ Beide Hofphasen prüfen die Saat mit derselben Auswahl.
         string name=Player.Name;  // ↳ Initialisiert name mit Player.Name
         if(Selling)return new(StartStage.Selling,"","Die Ware ist unterwegs",  // ↳ Liefert eine neue Instanz mit (StartStage.Selling,"","Die Ware ist…, falls Selling
             "Bezahlt wird bei der Übergabe. Danach steht der Erlös in der Kasse.");  // ↳ Übergibt "Bezahlt wird bei der Übergabe. Danach…
@@ -57,9 +61,11 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             return new(StartStage.Ripe,"harvest",open==1?$"{Content.Goods[ripe.Crop].Name} ist erntereif":$"{open} Beete sind erntereif",  // ↳ Liefert eine neue Instanz mit (StartStage.Ripe,"harvest",open=…
                 open==1?"Wähle „Ernten“ und klicke das reife Beet an.":"Wähle „Ernten“ und klicke die reifen Beete nacheinander an. Du kannst auch über die Reihe ziehen.",ripe.Id);  // ↳ Übergibt open==1?"Wähle „Ernten“ und klicke das…
         }  // ↳ Ende von Bedingung Stock<Capacity&&F.Tiles…
+        if(CrossStep() is {} seedStep)return seedStep;  // ↳ Eine bestäubte Mutterpflanze bleibt für Saat stehen.
         if(InHand>0||Queued("harvest")||Queued("deliver"))return new(StartStage.HarvestWork,"",$"{name} bringt die Ernte ins Haus",  // ↳ Liefert eine neue Instanz mit (StartStage.HarvestWork,"",$"{name} bringt…, falls InHand>0||Queued("harvest")||Queued…
             "Erst am Haus eingelagerte Ware kannst du verkaufen. Mit 2× oder 4× geht es schneller.");  // ↳ Übergibt "Erst am Haus eingelagerte Ware kannst du…
-        var free=S.Lots.Where(l=>Uncommitted(l)>0&&!IngredientHeld(l.K,l.Q)).ToList();  // ↳ Initialisiert free mit eine Liste aus S.Lots.Where(l=>Uncommitted(l…
+        var free=S.Lots.Where(l=>FreeForSale(l)>0).ToList();  // ↳ Die Marktmenge stammt ausschließlich aus dem Hauslager.
+        if(free.Count==0&&ColdSaleHint() is {} chilled)return chilled;  // ↳ Verweist gekühlte Ware in den Liefervergleich.
         if(free.Count>0){  // ↳ Führt den Zweig aus, wenn free.Count>0
             int units=free.Sum(Uncommitted);  // ↳ Initialisiert units mit die Summe für free
             // Der Weg zum Markt beginnt erst, wenn keine andere Arbeit mehr ansteht.
@@ -98,15 +104,11 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(S.Staff!=null&&F.Tiles.FirstOrDefault(t=>t.Ready||Thirsty(t)) is {} held&&AssignedWorker(held.Id) is {} busy)  // ↳ Liefert eine neue Instanz mit (StartStage.Work,"",$"{busy.Name} arbeitet…, falls S.Staff!=null&&F.Tiles.FirstOrDefault(t…
             return new(StartStage.Work,"",$"{busy.Name} arbeitet am Beet","Nach dem Auftrag kannst du dort weiterarbeiten.");  // ↳ Liefert eine neue Instanz mit (StartStage.Work,"",$"{busy.Name} arbeitet…
         bool growing=F.Tiles.Any(t=>t.Crop!="");  // ↳ Initialisiert growing mit ob es einen Treffer in F.Tiles gibt
-        if(F.Tiles.FirstOrDefault(Sowable) is {} empty){  // ↳ Führt den Zweig aus, wenn F.Tiles.FirstOrDefault(Sowable) is {}…
-            int open=F.Tiles.Count(Sowable);  // ↳ Initialisiert open mit F.Tiles.Count(Sowable)
-            if(F.Seeds.Keys.Any(k=>Content.Crop(k)&&FreeSeed(k)>0))return new(StartStage.Seed,"sow",  // ↳ Liefert eine neue Instanz mit (StartStage.Seed,"sow", open==1?"Säe auf…, falls F.Seeds.Keys.Any(k=>Content.Crop(k…
-                open==1?"Säe auf dem freien Beet aus":$"Säe auf {open} freien Beeten aus",  // ↳ Übergibt open==1?"Säe auf dem freien Beet…
-                open==1?"Wähle „Saatgut“, dann eine Art mit Vorrat und klicke das Beet an.":  // ↳ Übergibt open==1?"Wähle „Saatgut“, dann eine Art…
-                    "Wähle „Saatgut“, dann eine Art mit Vorrat und klicke die freien Beete nacheinander an.",empty.Id);  // ↳ Vervollständigt den Rückgabewert von NextStep
+        if(SeedHint(choice,out var empty) is {} sow)return sow;  // ↳ Markiert nur Beete mit einem ausreichend großen freien Saatposten.
+        if(empty!=null){  // ↳ Wartende Lieferungen gehen einem neuen Einkauf vor.
             if(Waiting() is {} fetch)return fetch;  // ↳ Liefert fetch, falls Waiting() is {} fetch
-            if(!Queued("sow")&&(growth||!growing)&&Supply(empty) is {} supply)return supply;  // ↳ Liefert supply, falls !Queued("sow")&&(growth||!growing…
-        }  // ↳ Ende von Bedingung F.Tiles.FirstOrDefault(Sowable)…
+            if(!Queued("sow")&&(growth||!growing)&&Supply(empty,choice) is {} supply)return supply;  // ↳ Berücksichtigt den tatsächlichen Fehlbedarf.
+        }  // ↳ Ende der Nachschubprüfung bei einem freien Beet.
         // Solange noch gehackt wird, steht das Beet vor der Aussaat.
         if(Queued("sow"))return Player.Jobs.FirstOrDefault()?.Tool=="hoe"?Digging():  // ↳ Liefert je nach Player.Jobs.FirstOrDefaul… entweder Digging() oder new(StartStage…, falls Queued("sow")
             new(StartStage.SowWork,"",$"{name} sät aus","Danach braucht die Saat Wasser.",F.Tiles.FirstOrDefault(t=>t.Crop=="")?.Id??0);  // ↳ Vervollständigt den Rückgabewert von NextStep
@@ -114,8 +116,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(growth&&!HasBought&&PendingPurchase==null&&SeedOnOffer() is {} crop&&F.Money>=ShelfPrice(crop,1)){  // ↳ Führt den Zweig aus, wenn growth&&!HasBought&&PendingPurchase=…
             if(Busy)return Working("Sobald die Arbeit fertig ist, geht es mit dem Einkauf weiter.");  // ↳ Liefert Working("Sobald die Arbeit fertig ist,…, falls Busy
             return new(StartStage.Buy,"shop","Kaufe Saatgut nach",  // ↳ Liefert eine neue Instanz mit (StartStage.Buy,"shop","Kaufe Saatgut…
-                $"Jede Aussaat braucht eine Portion je Beet. Öffne „Handel“ und klicke auf den Preis neben {Content.Goods[crop].Name}. {HowToBuy}",0,crop,  // ↳ Übergibt $"Jede Aussaat braucht eine Portion je…
-                Portions(crop,F.Tiles.Count-SpareSeed));  // ↳ Übergibt Portions(crop,F.Tiles.Count-SpareSeed)
+                $"Fläche und Abstand bestimmen den Bedarf. Öffne „Handel“ und klicke auf den Preis neben {Content.Goods[crop].Name}. {HowToBuy}",0,crop,  // ↳ Erläutert den Nachkauf für die nächste Runde.
+                Portions(crop,SeedRefill(crop,choice)));  // ↳ Rechnet alle Flächen einzeln und berücksichtigt den Vorrat derselben Kultur.
         }  // ↳ Ende von Bedingung growth&&!HasBought&&PendingPurch…
         if(growing){  // ↳ Führt den Zweig aus, wenn growing
             if(Busy)return Working(AfterWork);  // ↳ Liefert Working(AfterWork), falls Busy
@@ -148,16 +150,6 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             (units==1?"1 Stück wartet":$"{units} Stück warten")+" bezahlt am Fachmarkt. Öffne „Handel“, wähle „Abholung“ und starte die Abholung. Erst am Haus ist die Ware nutzbar.",0,"",units);  // ↳ Übergibt (units==1?"1 Stück wartet":$"{units} Stück…
     }  // ↳ Ende von Waiting
 
-    // Ohne Saat für ein freies Beet: erst das tägliche Geschenk, sonst der Einkauf.
-    StartStep? Supply(Tile empty){  // ↳ Definiert Supply mit Rückgabetyp StartStep?
-        if(!F.DailySeed)return new(StartStage.SeedShop,"shop","Dir fehlt Saatgut",  // ↳ Liefert eine neue Instanz mit (StartStage.SeedShop,"shop","Dir fehlt…, falls !F.DailySeed
-            "Öffne „Handel“. Dort gibt es Saatportionen und einmal täglich zwei Radieschensamen geschenkt.",empty.Id);  // ↳ Übergibt "Öffne „Handel“. Dort gibt es…
-        if(SeedOnOffer() is not {} crop||F.Money<ShelfPrice(crop,1))return null;  // ↳ Liefert null, falls SeedOnOffer() is not {} crop||F…
-        return new(StartStage.SeedShop,"shop","Dir fehlt Saatgut",  // ↳ Liefert eine neue Instanz mit (StartStage.SeedShop,"shop","Dir fehlt…
-            $"Das Saatgeschenk ist für heute abgeholt. Öffne „Handel“ und klicke auf den Preis neben {Content.Goods[crop].Name}. {HowToBuy}",  // ↳ Übergibt $"Das Saatgeschenk ist für heute abgeholt.…
-            empty.Id,crop,Portions(crop,F.Tiles.Count(t=>t.Crop=="")-SpareSeed));  // ↳ Übergibt empty.Id
-    }  // ↳ Ende von Supply
-
     // Nächste freie Stelle im 2-m-Raster, die vom Haus aus erreichbar ist. Nur für die Vorschau des ersten Beets.
     public Cell? BedSpot(){  // ↳ Definiert BedSpot mit Rückgabetyp Cell?
         var door=Home.Door;  // ↳ Initialisiert door mit Home.Door
@@ -177,7 +169,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     public bool StillCurrent(Bulletin n)=>n.Kind switch{  // ↳ StillCurrent liefert den passenden Fall für n.Kind
         BulletinKind.Discovery when n.Path=="sow"&&F.Stats.GetValueOrDefault("sown")>0=>false,  // ↳ Für BulletinKind.Discovery gilt false
         BulletinKind.Discovery=>Possibilities().Any(e=>e.Key==n.Path&&e.Ready),  // ↳ Für BulletinKind.Discovery gilt ob es einen Treffer in Possibilities() gibt
-        BulletinKind.Harvest when n.Path=="harvest"=>F.Tiles.Any(t=>t.Ready&&!Player.Jobs.Any(j=>j.Id==t.Id&&j.Tool=="harvest")),  // ↳ Für BulletinKind.Harvest gilt ob es einen Treffer in F.Tiles gibt
+        BulletinKind.Harvest when n.Path=="harvest"=>F.Tiles.Any(Pickable),  // ↳ Bestäubte Pflanzen halten keine Empfehlung zur Frischernte offen.
         BulletinKind.Supply when n.Path=="water"=>F.Tiles.Any(t=>Thirsty(t)&&!Player.Jobs.Any(j=>j.Id==t.Id&&j.Tool=="water")),  // ↳ Für BulletinKind.Supply gilt ob es einen Treffer in F.Tiles gibt
         BulletinKind.Market when n.Path=="stock"=>S.Lots.Any(l=>l.Until==F.Day),  // ↳ Für BulletinKind.Market gilt ob es einen Treffer in S.Lots gibt
         // Die Ankündigung der Dorfschau spricht von heute und morgen.
