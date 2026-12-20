@@ -346,6 +346,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             }  // ↳ Ende der Unterscheidung nach Erfüllung.
         }  // ↳ Ende der Abrechnung für diesen Abend.
         pickup=pickup with{Before=before};  // ↳ Eine freiwillige Teilklausel bindet auch die leeren und technisch blockierten Abende an ihren Ausgangszustand.
+        RememberPickup(d,pickup);  // ↳ Noch vor dem Fortschreiben des Vertrags den abgerechneten Termin am eigenen Hof merken.
         if(d.Done+d.Missed<d.Schedule.Count)d.Next+=d.Schedule.Every;  // ↳ Berechnet nur für noch laufende Verträge einen Folgetermin.
         if(d.Done+d.Missed>=d.Schedule.Count){  // ↳ Schließt den Vertrag am letzten vereinbarten Abend ab.
             bool kept=d.Done==d.Schedule.Count;  // ↳ Der volle Bonus wurde bereits zusammen mit der letzten Gutschrift geprüft.

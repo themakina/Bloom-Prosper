@@ -240,11 +240,13 @@ public partial class Main  // ↳ Definiert die Klasse Main
         return count;
     }
 
-    sealed class LocalNameProbe:ILocalInference  // ↳ Liefert zwei Ortsnamen und einen Vornamen ohne echten Modellzugriff.
+    sealed class LocalNameProbe(TaskCompletionSource<string>? late=null):ILocalInference  // ↳ Liefert zwei Ortsnamen und einen Vornamen ohne echten Modellzugriff.
     {
+        public volatile bool Waiting;  // ↳ Erst nach dem Versand darf die Gegenprobe das Ziel oder die Freigabe wechseln.
         public readonly List<string> Requests=[];  // ↳ Der Spielthread prüft die Varianten nach Abschluss der jeweiligen Anfrage.
         public Task<string> Complete(ModelQuery request,CancellationToken cancel){  // ↳ Verwendet dieselbe strukturierte Antwort wie der lokale Dienst.
             cancel.ThrowIfCancellationRequested();Requests.Add(request.Context);  // ↳ Zählt nur tatsächlich ausgelöste Anfragen.
+            if(late!=null){Waiting=true;return late.Task;}  // ↳ Der lokale Prüfdienst beantwortet auch bereits abgebrochene Anfragen.
             string answer=Requests.Count switch{1=>"Birkenhain",2=>"Waldbach",_=>"Jette"};  // ↳ Die Vorschau darf den ersten Ortsnamen noch nicht speichern.
             return Task.FromResult("{\"name\":\""+answer+"\"}");  // ↳ Das echte Auslesen und die Namensprüfung bleiben aktiv.
         }
@@ -281,6 +283,23 @@ public partial class Main  // ↳ Definiert die Klasse Main
         var saved=ValleyStore.Decode(ValleyStore.Encode(V));  // ↳ Lädt die bestätigten Namen aus dem regulären Speicherformat.
         Must(saved.S.Village=="Waldbach"&&saved.QuarterHomes().SequenceEqual(V.QuarterHomes()),"Bestätigte Namen nach Laden");  // ↳ Die Zuordnung zu den einzelnen Häusern bleibt erhalten.
         Hit("Ortsname");yield return 0;  // ↳ Die folgenden Abbrüche betreffen den bestätigten Ortsnamen.
+        foreach(bool revoke in new[]{false,true}){  // ↳ Eine verzögerte Antwort darf auch nach Rückkehr zum ursprünglichen Ziel nicht erscheinen.
+            var late=new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);  // ↳ Der Prüfablauf bestimmt den Zeitpunkt der Antwort.
+            var provider=new LocalNameProbe(late);Ui.UseProbe(provider,load);  // ↳ Die normale Warteschlange und alle Rechteprüfungen bleiben aktiv.
+            Hit("Namen vorschlagen");yield return 0;  // ↳ Den aktuellen Ort als Ziel der verspäteten Antwort wählen.
+            for(int i=0;i<500&&!provider.Waiting;i++){OS.DelayMsec(2);yield return 0;}  // ↳ Erst nach echtem Aufruf des Prüfdienstes fortsetzen.
+            Must(provider.Waiting&&Ui.HasAction("Anfrage abbrechen"),"Anfrage vor Ziel- oder Rechtewechsel");  // ↳ Keine Prüfung ohne ausstehenden Auftrag.
+            if(revoke){  // ↳ Eine erneute gleichlautende Freigabe darf den alten Auftrag nicht wiederbeleben.
+                Must(V.ConfigureMind("creative",rights with{Permission=Authority.Read}).Ok&&V.ConfigureMind("creative",rights).Ok,"Leserecht und erneute Freigabe");  // ↳ Beide Änderungen fallen in dasselbe Bild.
+            }else{  // ↳ Ein Wechsel zur Person trennt den Auftrag selbst bei anschließender Rückkehr.
+                Hit("Personenname");yield return 0;Hit("Ortsname");  // ↳ Beim Eintreffen stimmt das Ziel wieder mit der ursprünglichen Anfrage überein.
+            }  // ↳ Erst jetzt antwortet der Dienst mit einem gültigen freien Namen.
+            Must(V.CanName(-1,"Eichenfurt")&&late.TrySetResult("{\"name\":\"Eichenfurt\"}"),"Zulässige verspätete Antwort");  // ↳ Kein Erfolg allein durch ein ungültiges Antwortformat.
+            yield return 0;yield return 0;  // ↳ Die Ansicht muss die veraltete Anfrage vollständig verworfen haben.
+            Must(Ui.HasAction("Namen vorschlagen")&&!Ui.HasAction("Anfrage abbrechen")&&!Ui.HasAction("Namen übernehmen")&&  // ↳ Die neue Auswahl ist frei von einer alten Bestätigung.
+                V.S.Village=="Waldbach"&&V.QuarterHomes().SequenceEqual(saved.QuarterHomes()),"Kein fremder Name nach der Rückkehr");  // ↳ Auch am anderen Ziel bleibt die bestätigte Bezeichnung bestehen.
+        }  // ↳ Die folgenden Gegenproben prüfen zusätzlich das tatsächliche Abbruchsignal.
+        GD.Print("OK NAMENSRÜCKKEHR · Offene Antwort nach Zielwechsel und erneutem Vorschlagsrecht verworfen");  // ↳ Diese verzögerten Antworten stammen vom Prüfdienst.
         foreach(string reason in new[]{"Anfrage abbrechen","Widerruf","Schließen"}){  // ↳ Unterscheidet Abbruch, Entzug und Fensterwechsel.
             var pending=new AnswerProbe(System.Environment.CurrentManagedThreadId);Ui.UseProbe(pending,load);  // ↳ Hält die echte Verarbeitung vor der Antwort an.
             Hit("Namen vorschlagen");yield return 0;  // ↳ Öffnet eine Anforderung mit noch ausstehender Antwort.

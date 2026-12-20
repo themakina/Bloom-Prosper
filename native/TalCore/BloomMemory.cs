@@ -60,12 +60,38 @@ public sealed class ActorMemory  // ↳ Definiert die Klasse ActorMemory
             (Sales==delivered.Length?Paid==delivered.Sum(e=>e.Total):Paid>delivered.Sum(e=>e.Total));  // ↳ Vervollständigt den Rückgabewert von Valid
     }  // ↳ Ende von Valid
 }  // ↳ Ende von ActorMemory
+public sealed record ContractMemory(string Buyer,string K,int Signed,int Day,int Grade,int Units,decimal Paid,decimal Fee,decimal Bonus,bool Blocked,int Times=1){  // ↳ Merkt pro Betrieb, Ware und Ausgang nur den letzten Termin und die bisherige Häufigkeit.
+    [JsonIgnore] public int Required=>Valley.Content.Buyers[Buyer].Limit*2;  // ↳ Dieselbe Menge wie im Liefervertrag.
+    [JsonIgnore] public string Result=>Blocked?"Buchungsgrenze":Units==0?"Ausfall":Units<Required?"Teilabholung":Bonus>0?"Mit Bonus":"Vollständig";  // ↳ Eine gesperrte Buchung ist keine Fehlmenge.
+    internal int Match(DiscoverySearch.Query search){  // ↳ Verknüpft Fragen mit der tatsächlichen Bedeutung der Belege.
+        string topic=Blocked?"gesperrt Buchungslimit":Units==0?"fehlende Ware Fehlmenge Ausfall":  // ↳ Fehlende Ware von der Buchungssperre unterscheiden.
+            Units<Required?"fehlende Ware Fehlmenge teilweise bezahlt": "erfüllt geliefert bezahlt";  // ↳ Eine Teilzahlung zählt nicht als vollständiger Termin.
+        string item=DiscoverySearch.Normalize(Valley.Content.Goods[K].Name);  // ↳ Umlaute mit denselben Regeln wie in der Chronik behandeln.
+        string words=topic+" "+Result+(Fee>0?" Vertragsstrafe Kosten":"")+(Paid>0?" Erlös Einnahmen":"");  // ↳ Nur tatsächlich bezahlte Beträge über Kosten oder Erlös finden.
+        return DiscoverySearch.Rank(item,item+" "+DiscoverySearch.Normalize(words),search);  // ↳ Wortgruppen und Schreibvarianten ausschließlich vor Ort suchen.
+    }  // ↳ Kein Freitext verlässt die Ansicht.
+    internal static bool Valid(List<ContractMemory> notes,int today){  // ↳ Auch nach vielen Jahren bleibt die Größe an die Warenliste gebunden.
+        if(notes.Count>5*Valley.Content.Buyers.Values.Sum(b=>b.Wants.Length))return false;  // ↳ Höchstens fünf verschiedene Ergebnisse je Ware und Betrieb.
+        HashSet<(string,string,string)> found=[];long count=0;int last=today;  // ↳ An einem Tag ist nur eine Abholung möglich.
+        foreach(var n in notes){  // ↳ Neuere Einträge stehen zuerst.
+            if(n==null||n.K==null||n.Buyer==null||!Valley.Content.Buyers.TryGetValue(n.Buyer,out var buyer)||!buyer.Wants.Contains(n.K)||  // ↳ Keine abweichende Zuordnung zu einem fremden Betrieb.
+                !Valley.Content.Goods.ContainsKey(n.K)||n.Signed<1||n.Day<=0||n.Day>=last||n.Day-n.Signed is <Valley.DealLead or >Valley.DealMaxLead+(Valley.DealWeeks-1)*Valley.DealEvery||  // ↳ Nur fällige Termine aus zulässigen Kalendern.
+                n.Grade is <0 or >2||n.Units<0||n.Units>n.Required||n.Times<=0||(count+=n.Times)>=today||  // ↳ Güte und Mengen sowie die Gesamtzahl der Termine begrenzen.
+                !Euro.Valid(n.Paid)||!Euro.Valid(n.Fee)||!Euro.Valid(n.Bonus)||(n.Paid>0)!=(n.Units>0)||  // ↳ Weder Erlös ohne Ware noch kostenlose Abholung.
+                n.Blocked&&(n.Units!=0||n.Fee!=0)||n.Fee>0&&n.Units==n.Required||n.Bonus>0&&n.Units!=n.Required||  // ↳ Gebühren und Bonus dürfen sich nicht widersprechen.
+                !found.Add((n.Buyer,n.K,n.Result)))return false;  // ↳ Doppelte Erinnerungen nicht als weitere Lieferung anerkennen.
+            last=n.Day;  // ↳ Die folgende Erinnerung muss älter sein.
+        }  // ↳ Alle Angaben dienen nur dem Rückblick.
+        return true;  // ↳ Die Erinnerung kann keine Zahlung auslösen.
+    }  // ↳ Die Wirtschaft prüft ihre eigenen Belege weiterhin unabhängig.
+}  // ↳ Abschluss der begrenzten Vertragserinnerung.
 public sealed class IntelligenceBook  // ↳ Definiert die Klasse IntelligenceBook
 {  // ↳ Beginn von IntelligenceBook
     public int Version=BloomDirectory.Protocol,SettingsRevision;  // ↳ Legt Version, SettingsRevision vom Typ int an
     public long Serial;  // ↳ Legt Serial vom Typ long an
     public Dictionary<string,ModulePolicy> Policies=[];  // ↳ Initialisiert Policies mit []
     public Dictionary<int,ActorMemory> Actors=[];  // ↳ Initialisiert Actors mit []
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<ContractMemory>? Contracts;  // ↳ Null für ältere Höfe und leer nach bewusstem Vergessen.
     public Exchange? Pending;  // ↳ Legt Pending vom Typ Exchange? an
     public VillagePlan? Village;  // ↳ Legt Village vom Typ VillagePlan? an
     // Later additions are optional, so an older farm keeps its exact bytes until they are used.
@@ -74,6 +100,7 @@ public sealed class IntelligenceBook  // ↳ Definiert die Klasse IntelligenceBo
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public Dictionary<string,HabitMemory>? Habits;  // ↳ Legt Habits vom Typ Dictionary<string,HabitMemory>? an
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<Decision>? Trail;  // ↳ Legt Trail vom Typ List<Decision>? an
     internal bool Valid(State s){  // ↳ Definiert Valid mit Rückgabetyp bool
+        if(Contracts!=null&&!ContractMemory.Valid(Contracts,s.Farm.Day))return false;  // ↳ Unplausible Abholungen vor der Anzeige abweisen.
         if(Demand!=null&&!Demand.Valid(s.Farm.Day)||Farms!=null&&!NeighbourFarm.Valid(Farms,s.Farm.Day)||  // ↳ Liefert false, falls Demand!=null&&!Demand.Valid(s.Farm.Day…
            Trail!=null&&!Decision.Valid(Trail,s.Farm.Day)||  // ↳ Verknüpft die Teilausdrücke mit &&
            Habits!=null&&(Habits.Count is 0 or >32||Habits.Any(h=>!BloomDirectory.Key(h.Key)||h.Value==null||!h.Value.Valid(s.Farm.Day))))return false;  // ↳ Verknüpft die Teilausdrücke mit &&
@@ -100,12 +127,41 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             return No("Ungültige KI-Einstellung.");  // ↳ Meldet die Ablehnung „Ungültige KI-Einstellung.“
         if(Policy(module)==policy)return Yes("Einstellung unverändert.");  // ↳ Meldet den Erfolg „Einstellung unverändert.“, falls Policy(module)==policy
         var book=S.Intelligence??=new();  // ↳ Initialisiert book mit S.Intelligence??=new()
+        if(module=="memory"&&book.Contracts==null&&Deal?.Pickups!=null)book.Contracts=EarlierPickups();  // ↳ Beim ersten Wechsel nur Abholungen aus der bisher erlaubten Rückschau übernehmen.
         if(policy==new ModulePolicy())book.Policies.Remove(module);else book.Policies[module]=policy;  // ↳ Entfernt module aus book.Policies, falls policy==new ModulePolicy()
         book.SettingsRevision=book.SettingsRevision==int.MaxValue?1:book.SettingsRevision+1;  // ↳ Setzt book.SettingsRevision auf je nach book.SettingsRevision=… entweder 1 oder book.SettingsRevi…
         Revision++;  // ↳ Erhöht Revision um eins
         brain?.ClearAdvice();  // ↳ Setzt ConfigureMind fort
         return Yes($"{BloomDirectory.Modules[module].Name} · Einstellung für diesen Hof gespeichert.");  // ↳ Ruft Yes auf
     }  // ↳ Ende von ConfigureMind
+    static void AddPickup(List<ContractMemory> notes,SupplyDeal d,DealPickup slip,decimal bonus){  // ↳ Die bereits gebuchten Werte unverändert übernehmen.
+        var entry=new ContractMemory(d.Buyer,d.K,d.Signed,slip.Day,d.Grade,slip.Units,slip.Paid,slip.Fee,bonus,d.LimitedDays?.Contains(slip.Day)==true);  // ↳ Den echten Termin einschließlich Sperre vermerken.
+        int index=notes.FindIndex(n=>n.Buyer==entry.Buyer&&n.K==entry.K&&n.Result==entry.Result);  // ↳ Nur identische Ereignisarten desselben Abnehmers zusammenfassen.
+        if(index>=0){entry=entry with{Times=notes[index].Times+1};notes.RemoveAt(index);}  // ↳ Der neue Einzelbeleg ersetzt den vergangenen.
+        notes.Insert(0,entry);  // ↳ Bei gleicher Relevanz gewinnt der jüngste Termin.
+    }  // ↳ Die Liste enthält weder Lagerplätze noch fremde Erinnerungen.
+    List<ContractMemory> EarlierPickups(){  // ↳ Für alte Höfe nur die geprüften Einzelbelege des laufenden Vertrags auswerten.
+        List<ContractMemory> notes=[];  // ↳ Aus allgemeinen Tageseinnahmen lässt sich kein Betrieb ableiten.
+        if(Policy("memory").CanRead&&Deal is {Pickups:{} saved} d)foreach(var slip in saved)AddPickup(notes,d,slip,0);  // ↳ Der Abschlussbonus ist erst am letzten Tag möglich.
+        return notes;  // ↳ Eine reine Auskunft verändert keinen Spielstand.
+    }  // ↳ Eine bereits gelöschte Liste wird niemals erneut eingelesen.
+    void RememberPickup(SupplyDeal d,DealPickup pickup){  // ↳ Genau einmal pro geschlossenem Abholtermin.
+        var notes=(S.Intelligence??=new()).Contracts??=EarlierPickups();  // ↳ Auch bei abgeschaltetem Gedächtnis spätere Rückübernahme dieser Belege verhindern.
+        if(Policy("memory").CanRead)AddPickup(notes,d,pickup,d.Done==d.Schedule.Count?d.Bonus:0);  // ↳ Ein Bonus fällt nur bei vollständig eingehaltenem Vertrag an.
+    }  // ↳ Weder Geld noch Ware werden hier verändert.
+    public IReadOnlyList<ContractMemory> RecallContracts(string buyer,string search=""){  // ↳ Der Aufruf bleibt auf einen Betrieb dieses Hofs begrenzt.
+        if(!Policy("memory").CanRead||!DealIntact)return [];  // ↳ Bei fehlender Lesefreigabe und unsicherem Altbeleg keine Auskunft geben.
+        var notes=(S.Intelligence?.Contracts??EarlierPickups()).Where(n=>n.Buyer==buyer);  // ↳ Fremde Einträge vor der Suche entfernen.
+        if(string.IsNullOrWhiteSpace(search))return notes.ToArray();  // ↳ Ohne Suchwort die zeitliche Reihenfolge beibehalten.
+        var query=DiscoverySearch.Prepare(search);  // ↳ Eingaben nicht in den Hof oder die Modellanfrage übernehmen.
+        return notes.Select(n=>(Entry:n,Rank:n.Match(query))).Where(x=>x.Rank>=0).OrderBy(x=>x.Rank).ThenByDescending(x=>x.Entry.Day).Select(x=>x.Entry).ToArray();  // ↳ Exakte Ware vor verwandten Begriffen und Schreibfehlern anzeigen.
+    }  // ↳ Die Ansicht erhält eine eigene unveränderliche Auswahl.
+    public Result ForgetContracts(string buyer){  // ↳ Das Vergessen bezieht sich nur auf den ausgewählten Betrieb.
+        if(RecallContracts(buyer).Count==0)return No("Keine Erinnerung für diesen Betrieb.");  // ↳ Ausgeschaltete Bereiche oder unbekannte Betriebe schützen.
+        var notes=(S.Intelligence??=new()).Contracts??=EarlierPickups();  // ↳ Auch Übernahmen aus älteren Höfen selektiv vergessen.
+        notes.RemoveAll(n=>n.Buyer==buyer);Revision++;  // ↳ Eine leere Liste unterbindet das Wiedererscheinen alter Abholbelege.
+        return Yes("Erinnerungen gelöscht. Liefervertrag und Belege bleiben erhalten.");  // ↳ Der Vertrag und die Buchführung bleiben unverändert.
+    }  // ↳ Kein Rückgriff auf Gesprächsdaten einzelner Haushalte.
     public ActorMemory? Experience(int actor)=>Policy("memory").CanRead?S.Intelligence?.Actors.GetValueOrDefault(actor):null;  // ↳ Experience liefert je nach Policy("memory").CanRead entweder S.Intelligence?… oder null
     public Result ForgetTalks(int actor){  // ↳ Definiert ForgetTalks mit Rückgabetyp Result
         if(S.Intelligence?.Actors.Remove(actor)!=true)return No("Keine Erinnerung für diese Person.");  // ↳ Meldet die Ablehnung „Keine Erinnerung für diese Person.“, falls S.Intelligence?.Actors.Remove(actor)!…

@@ -83,6 +83,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende von GateNote
     void OpenMind(){  // ↳ Definiert die Aktion OpenMind
         mindOpen=true;mindTab=0;forgetPrompt=false;mindQuery="";deviceStatus="";  // ↳ Setzt mindOpen auf true
+        memoryBuyer=contractQuery="";historyPage=0;  // ↳ Keine Abholsuche in einen neuen Hof oder einen anderen Reiter übernehmen.
         CloseSetupPage();draftDevice=Device;SelectModule("market");  // ↳ Setzt draftDevice auf Device
     }  // ↳ Ende von OpenMind
     void SelectModule(string id){  // ↳ Definiert die Aktion SelectModule
@@ -123,6 +124,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         CloseSetupPage();devicePerformance=false;  // ↳ Nach einem echten Hauptwechsel beginnt das Gerätefenster wieder bei der Verbindung.
         StopBenchmark();  // ↳ Verwirft die Messung beim Tabwechsel.
         ClearPlanner();ForgetAmends();mindTab=tab;forgetPrompt=false;forgetHabit="";  // ↳ Ruft ClearPlanner auf
+        memoryBuyer=contractQuery="";historyPage=0;  // ↳ Keine Abholsuche in einen neuen Hof oder einen anderen Reiter übernehmen.
     }  // ↳ Ende von OpenMindTab
     void ModuleWindow(){  // ↳ Definiert die Aktion ModuleWindow
         var modules=BloomDirectory.List.Where(m=>string.Join(" ",m.Id,m.Name,m.Purpose,m.Inputs,m.Decision).Contains(mindQuery,StringComparison.OrdinalIgnoreCase)).ToArray();  // ↳ Initialisiert modules mit ein Array aus BloomDirectory.List.Where(m=>string.Join("…
@@ -171,6 +173,11 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             Choice("mind.right",882,378,548,["Nur lesen","Vorschläge","Auftrag nach Zustimmung"],(int)p.Permission,  // ↳ Ruft Choice auf
                 i=>Set(p with{Permission=(Authority)i}),daily?"Ohne Auftragsfreigabe ruht die tägliche Entscheidung.":"Eine Lieferung setzt Freigaben im Markt und in der Logistik voraus.");  // ↳ Übergibt i=>Set(p with{Permission=(Authority)i})
         }  // ↳ Ende von Bedingung face.Rights
+        else if(m.Id=="creative"){  // ↳ Für Namen und Sitzplätze gibt es nur Vorschläge ohne Auftragsrecht.
+            T("Freigabe",662,397,188,17,Fade);  // ↳ Dieselbe Zeile wie bei den anderen Bereichen nutzen.
+            Choice("mind.right",882,378,548,["Nur lesen","Vorschläge"],p.Permission==Authority.Read?0:1,  // ↳ Frühere Auftragsrechte gelten hier höchstens als Vorschlagsrecht.
+                i=>Set(p with{Permission=(Authority)i}),"Ab Analyse mit lokalem Modell unter Karte → Ortsentwicklung → Namen. Erst deine Bestätigung übernimmt den Vorschlag.");  // ↳ Eine Auswahl verändert weder Ort noch Bewohner.
+        }  // ↳ Keine autonome Gestaltung anbieten.
         int[] times=[5,15,60,180];  // ↳ Initialisiert times mit [5,15,60,180]
         if(!face.Budget){  // ↳ Führt den Zweig aus, wenn !face.Budget
             T("Mindestabstand",662,457,212,17,Fade);  // ↳ Zeichnet den Text „Mindestabstand“

@@ -33,10 +33,33 @@ public partial class Main  // ↳ Definiert die Klasse Main
         yield return 0;  // ↳ Vor der nächsten Probe alle alten Bedienelemente ausblenden.
         GD.Print("OK PROFILÜBERNAHME · ausgeschaltetes Profil erneut gespeichert, Hofwechsel ohne alte Übernahme, kein Download");  // ↳ Die Kontrolle benötigt keinen laufenden Dienst.
     }  // ↳ Ende der lokalen Gegenprobe.
+    IEnumerable<int> ContractMemoryChecks(){  // ↳ Geprüfte Abholungen nach dem Laden über den Betrieb finden.
+        Open("");LoadWorld(Valley.Create(263));yield return 0;V.F.Money=500;  // ↳ Der Prüfhof startet ohne Modell und ohne gespeicherte Erinnerung.
+        var quote=V.DealQuote("radish",new(2,1),true);Must(V.SignDeal(quote).Ok,"Liefervertrag am Prüfhof");  // ↳ Eine Teilmenge und danach eine vollständige Lieferung.
+        while(V.F.Day<quote.First)Must(V.Finish().Ok,"Tag vor Abholung");  // ↳ Echte Liefertermine abwarten.
+        Stock(quote.K,3);Must(V.Finish().Ok,"Drei Stück abholen");  // ↳ Für die übrige Menge wird eine Strafe fällig.
+        Stock(quote.K,quote.Units);Must(V.Finish().Ok,"Restlichen Termin erfüllen");  // ↳ Kein Bonus nach der Teilmenge.
+        var data=ValleyStore.Encode(V);LoadWorld(ValleyStore.Decode(data));yield return 0;  // ↳ Nach dem Vertragsende sind keine aktiven Abholungen mehr sichtbar.
+        Open("options");yield return 0;Hit("Bloom Intelligence");yield return 0;Hit("Gespräche");yield return 0;  // ↳ Den bestehenden Zugang verwenden.
+        var keys=Valley.Content.Buyers.Keys.Order(StringComparer.Ordinal).ToList();  // ↳ Keine Abhängigkeit von der ursprünglichen Reihenfolge der Betriebe.
+        int target=4+keys.IndexOf(quote.Buyer);Choose("memory.actor",target);yield return 0;  // ↳ Die Mühle anhand des Vertrags auswählen.
+        Must(Ui.VisibleContracts.Count==2&&Ui.VisibleContracts[0].Paid==quote.Price,"Letzte Abholung und früherer Engpass");  // ↳ Die neueste vollständige Zahlung steht zuerst.
+        var edit=Ui.Widget<LineEdit>("memory.search");edit.Text="Fehlmenge";edit.EmitSignal(LineEdit.SignalName.TextChanged,edit.Text);yield return 0;  // ↳ Ein verwandter Begriff findet die Teilmenge.
+        Must(Ui.VisibleContracts.Single() is {Units:3,Fee:>0}&&ValleyStore.Encode(V).SequenceEqual(data),"Suche ohne Änderung des Hofs");  // ↳ Die Treffer enthalten keine fremde Zahlung.
+        int controls=Ui.AuditPremium();Hit("Betrieb vergessen");yield return 0;  // ↳ Das erste Drücken darf nichts löschen.
+        Choose("memory.actor",target==4?5:4);yield return 0;  // ↳ Den Betrieb bei laufender Bestätigung wechseln.
+        Must(!Ui.HasAction("Betrieb endgültig vergessen")&&Ui.VisibleContracts.Count==0&&V.RecallContracts(quote.Buyer).Count==2,"Keine fremden Treffer und keine übertragene Bestätigung");  // ↳ Abbruch beim Wechsel.
+        Choose("memory.actor",target);yield return 0;Must(Ui.VisibleContracts.Count==2,"Keine alte Suche beim Wechsel");  // ↳ Kein fremder Suchbegriff.
+        decimal cash=V.F.Money;Hit("Betrieb vergessen");yield return 0;Hit("Betrieb endgültig vergessen");yield return 0;  // ↳ Beide Schritte ausdrücklich auslösen.
+        Must(Ui.VisibleContracts.Count==0&&V.F.Money==cash&&ValleyStore.Decode(ValleyStore.Encode(V)).RecallContracts(quote.Buyer).Count==0,"Nur die Erinnerung vergessen");  // ↳ Die gebuchte Zahlung bleibt bestehen.
+        Hit("Zum Spielmenü");yield return 0;Open("");  // ↳ Keine Spiegelung in den folgenden Prüfhof.
+        GD.Print("OK ABHOLRÜCKBLICK · Vertrag mit Teilmenge, Abholung, Suche, Betriebswechsel, Vergessen und Laden · ",controls," Bedienflächen");  // ↳ Die Wirkung ohne Modell belegen.
+    }  // ↳ Ende der Bedienprobe.
     IEnumerable<int> MindChecks(){  // ↳ Definiert MindChecks mit Rückgabetyp IEnumerable<int>
         if(!Testing)throw new InvalidOperationException("Nur im Testhof.");  // ↳ Lehnt die Eingabe mit InvalidOperationException ab, falls !Testing
         if(RequestedFormat() is {} requested)foreach(int frame in UseFormat(requested))yield return frame;  // ↳ Prüft die Gebotsansicht auf Wunsch auch in der kleinsten vorgesehenen Fenstergröße.
         foreach(var step in SetupConsentChecks())yield return step;  // ↳ Beginnt vor der ersten Freigabe im eigenen Prüfverzeichnis.
+        foreach(var step in ContractMemoryChecks())yield return step;  // ↳ Getrennter Betrieb ohne Modellzugriff.
         phase="Bloom Intelligence";  // ↳ Setzt phase auf "Bloom Intelligence"
         Open("");LoadWorld(Valley.Create(263));yield return 0;V.F.Money=200;  // ↳ Ruft Open mit "" auf
         Must(V.Build("stand",new(0,5)).Ok,"Hofstand");  // ↳ Prüft „Hofstand“

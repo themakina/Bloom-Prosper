@@ -214,11 +214,48 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         return ($"Je Stück   ·   {wish}   ·   Gebot {Euro.Show(e.Unit)}   ·   Gesamtgebot {Euro.Show(e.Total)}",  // ↳ Zeigt das tatsächlich ausgewählte Gebot unabhängig von heutigen Preisen.
             $"{outcome}   ·   Erlös {Euro.Show(e.Outcome==ConversationEnd.Delivered?e.Total:0)}");  // ↳ Trennt den gebotenen Stückpreis vom gesamten Zahlungseingang.
     }  // ↳ Ende des Preisvergleichs.
+    string memoryBuyer="",contractQuery="";  // ↳ Nur die offene Ansicht kennt die aktuelle Suche.
+    static readonly string[] memoryBuyers=Valley.Content.Buyers.Keys.Order(StringComparer.Ordinal).ToArray();  // ↳ Dieselbe Reihenfolge gilt vor und nach dem Laden.
+    void SelectMemory(int index){  // ↳ Bei jedem Wechsel die alte Bestätigung verwerfen.
+        memoryBuyer=index<4?"":memoryBuyers[index-4];  // ↳ Die vier bisherigen Haushalte behalten ihre Auswahlplätze.
+        if(index<4)relative=index+2;  // ↳ Ein Betrieb darf kein Gespräch im Namen des Haushalts beginnen.
+        forgetPrompt=false;historyPage=0;ForgetAmends();amendsText="";contractQuery="";  // ↳ Keine Suchbegriffe zwischen Beteiligten übernehmen.
+    }  // ↳ Die Auswahl ist keine Änderung der Hofdaten.
+    internal IReadOnlyList<ContractMemory> VisibleContracts {get;private set;}=[];  // ↳ Nur Treffer der aktuell dargestellten Seite für die Bedienprobe.
+    void BusinessPage(string buyer){  // ↳ Die Auskunft betrifft ausschließlich abgewickelte Termine dieses Betriebs.
+        var farm=V;var all=V.RecallContracts(buyer);  // ↳ Ein alter Knopf darf nicht auf einen neuen Hof zugreifen.
+        SearchField("memory.search",158,423,385,contractQuery,q=>{contractQuery=q;historyPage=0;forgetPrompt=false;},"Ware, Fehlmenge oder Bonus");  // ↳ Die Suche bleibt im lokalen Fenster.
+        Hint("Je Ware und Ausgang siehst du den letzten Termin und wie oft er vorkam. Beträge gelten nur für diesen Termin.",158,503,382,Ink,17,24);  // ↳ Keine Summe über verschiedene Abholungen vortäuschen.
+        Hint("Suche etwa nach „Strafe“ oder „bezahlt“. Vergessen löscht alle Erinnerungen des Betriebs. Verträge und Belege bleiben bestehen.",158,617,382,Fade,16,22);  // ↳ Der Filter begrenzt keine Löschung.
+        if(all.Count>0)RiskButton(158,742,381,51,forgetPrompt?"Betrieb endgültig vergessen":"Betrieb vergessen",()=>{  // ↳ Vor der Löschung einen zweiten Klick verlangen.
+            if(V!=farm||memoryBuyer!=buyer||!mindOpen||mindTab!=2||!all.SequenceEqual(V.RecallContracts(buyer))){forgetPrompt=false;return;}  // ↳ Änderungen der Abholungen oder der Freigabe erfordern eine neue Wahl.
+            if(!forgetPrompt){forgetPrompt=true;return;}  // ↳ Den ersten Klick niemals als Bestätigung werten.
+            if(App.Act(V.ForgetContracts(buyer))){forgetPrompt=false;historyPage=0;contractQuery="";}  // ↳ Nur diese Firma entfernen.
+        },forgetPrompt,advice:"Alle Abholerinnerungen dieses Betriebs vergessen, auch ausgeblendete Treffer.");  // ↳ Die Auswahl ändert keine Zahlungen.
+        Box(590,270,846,529,Pine,17);  // ↳ Dieselbe Fläche wie für die Haushaltsgespräche.
+        var matches=contractQuery==""?all:V.RecallContracts(buyer,contractQuery);  // ↳ Die Suche ist auf den angezeigten Betrieb begrenzt.
+        const int size=4;int pages=Math.Max(1,(matches.Count+size-1)/size);historyPage=Math.Clamp(historyPage,0,pages-1);  // ↳ Auch nach Vergessen auf einer gültigen Seite bleiben.
+        T("Lieferverträge",620,317,472,24,Milk,false,true);  // ↳ Deutlich von privaten Gesprächen unterscheiden.
+        T($"Seite {historyPage+1} von {pages}",1116,318,290,17,Ochre,false,false,true);  // ↳ Den Umfang des Suchergebnisses zeigen.
+        VisibleContracts=matches.Skip(historyPage*size).Take(size).ToArray();  // ↳ Vier Abholungen mit Mengen und Geldbeträgen.
+        if(matches.Count==0)T(all.Count==0?"Noch keine gemerkte Abholung.":"Keine passende Abholung.",620,395,776,19,Sub);  // ↳ Zwischen leerem Gedächtnis und leerer Suche unterscheiden.
+        int y=365;  // ↳ Die Beträge und das Ergebnis stehen in getrennten Zeilen.
+        foreach(var entry in VisibleContracts){  // ↳ Ausnahmslos tatsächlich abgeschlossene Termine.
+            T($"Tag {entry.Day} · {Product(entry.K)} · ab {Valley.Content.Quality[entry.Grade]}",620,y,445,18,Milk);  // ↳ Die vertragliche Mindestgüte ist keine Messung der gelieferten Güte.
+            T($"{entry.Result} · {entry.Times}×",1072,y,334,17,Ochre,false,false,true);  // ↳ Die Zahl der gleichartigen Abholungen zeigen.
+            T($"Vertrag von Tag {entry.Signed} · {entry.Units} von {entry.Required} Stück abgeholt",620,y+26,786,16,Sub);  // ↳ Den Anlass samt vereinbarter Stückzahl festhalten.
+            T($"Bezahlt {Euro.Show(entry.Paid)} · Strafe {Euro.Show(entry.Fee)} · Bonus {Euro.Show(entry.Bonus)}",620,y+51,786,16,Milk);  // ↳ Die drei Beträge getrennt ausweisen.
+            y+=89;  // ↳ Auch bei vergrößerter Schrift bleibt die letzte Zeile oberhalb der Navigation.
+        }  // ↳ Keine Buchung aus der Rückschau.
+        if(pages>1)Button(623,731,775,44,"Weitere Abholungen",()=>historyPage=(historyPage+1)%pages,dark:true);  // ↳ Nach der letzten Seite wieder zur ersten springen.
+    }  // ↳ Ende der Abholansicht.
     void MemoryWindow(){  // ↳ Definiert die Aktion MemoryWindow
-        T("Haushalt auswählen",158,294,420,24,Ink,false,true);  // ↳ Zeichnet den Text „Haushalt auswählen“
-        Choice("memory.actor",158,349,385,S.People.Skip(2).Take(4).Select(x=>x.Name).ToArray(),relative-2,  // ↳ Ruft Choice auf
-            i=>{relative=i+2;forgetPrompt=false;historyPage=0;ForgetAmends();amendsText="";},"Die letzten zwölf Gespräche je Haushalt, getrennt nach Hof.");  // ↳ Übergibt i=>{relative=i+2;forgetPrompt…
+        VisibleContracts=[];  // ↳ Veraltete Treffer beim Wechsel oder nach Entzug nicht mehr anzeigen.
+        T("Haushalt oder Betrieb",158,294,420,24,Ink,false,true);  // ↳ Auch der Zugang zu Verträgen ist direkt sichtbar.
+        var options=S.People.Skip(2).Take(4).Select(x=>x.Name).Concat(memoryBuyers.Select(k=>"Betrieb · "+Valley.Occupation(V.Courier(new(){Buyer=k}).Id))).ToArray();  // ↳ Auftraggebende Betriebe von einzelnen Haushalten trennen.
+        Choice("memory.actor",158,349,385,options,memoryBuyer==""?relative-2:4+Array.IndexOf(memoryBuyers,memoryBuyer),SelectMemory,"Haushalte erinnern Gespräche, Betriebe die Abholungen ihrer Lieferverträge.");  // ↳ Die ersten vier Optionen bleiben unverändert erreichbar.
         if(!V.Policy("memory").CanRead){Hint("Unter Bereiche → Bloom Memory einschalten. Vorhandene Erinnerungen bleiben erhalten.",160,437,384,Ink);return;}  // ↳ Führt den Zweig aus, wenn !V.Policy("memory").CanRead
+        if(memoryBuyer!=""){BusinessPage(memoryBuyer);return;}  // ↳ Das Leserecht gilt für Personen und Betriebe gleichermaßen.
         var m=V.Experience(relative);  // ↳ Initialisiert m mit V.Experience(relative)
         T($"{m?.Sales??0} Übergaben   ·   {m?.Refusals??0} Absagen",158,443,402,19,Ink);  // ↳ Ruft T auf
         T($"{m?.Interrupted??0} abgebrochene Wege",158,486,402,19,Ink);  // ↳ Ruft T auf
