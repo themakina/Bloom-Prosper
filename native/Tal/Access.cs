@@ -105,20 +105,22 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         return markedSites.GetValueOrDefault(site.Id);  // ↳ Ohne Kennzeichen bleibt die ursprüngliche Karte bestehen.
     }  // ↳ Ende der Zuordnung nach Objektkennung.
     void IndexSite(Site site,string title,string detail,string terms){  // ↳ Ergänzt die vorhandene Kategorie Weltobjekte um Namen und Teilziele.
+        if(site.Kind is "chair" or "parasol")return;  // ↳ Der einzelne Treffer stammt vom zugehörigen Stück des Tischs.
         var labels=LabelsFor(site);  // ↳ Holt auch für die Einzelsuche die vorhandenen Zeichen aus dem Hofindex.
         if(site is {Owner:0,Kind:"terrace"}){  // ↳ Eigene Möbel sind auch vor der ersten Benennung einzeln auffindbar.
             var farm=V;  // ↳ Bindet Treffer an den Hof der Suche.
             for(int n=-1;n<=2;n++){  // ↳ Erfasst Grundfläche, Sonnenschirm und beide Stühle.
                 int part=n;var tag=labels?.Find(x=>x.Badge.Part==part);  // ↳ Hält das richtige Stück für die spätere Auswahl fest.
                 string kind=PieceKind(part),name=tag?.Badge.Name??kind;  // ↳ Der eigene Name steht vor der Gattungsbezeichnung.
-                string side=$"{TableSide(part)} · {site.At.X}, {site.At.Z} m";  // ↳ Trennt gleich benannte Stücke auch auf mehreren Terrassen.
+                var position=V.FurnitureLocation(site,part);  // ↳ Zeigt den aktuellen Gartenplatz auch beim gleichnamigen Gegenstück.
+                string side=$"{TableSide(part)} · {position.At.X}, {position.At.Z} m";  // ↳ Trennt gleich benannte Stücke auch auf mehreren Terrassen.
                 void OpenPiece(){  // ↳ Öffnet direkt die Aktionen des einzelnen Stücks.
-                    if(V!=farm||V.By(site.Id)!=site||V.MarkOf(site.Id,part)!=tag?.Badge){  // ↳ Eine inzwischen versetzte oder umbenannte Einrichtung muss erneut gewählt werden.
+                    if(V!=farm||V.By(site.Id)!=site||V.FurnitureLocation(site,part)!=position||V.MarkOf(site.Id,part)!=tag?.Badge){  // ↳ Eine inzwischen versetzte oder umbenannte Einrichtung muss erneut gewählt werden.
                         App.Tell("Das Objekt hat sich geändert. Suche es erneut.");return;  // ↳ Verhindert eine Auswahl im falschen Hof.
                     }  // ↳ Schließt die Prüfung des Treffers ab.
                     if(part<0)App.Inspect(site.Id,true);else App.InspectPiece(site.Id,part,true);  // ↳ Der Platz selbst bleibt als eigenes Ziel erhalten.
                 }  // ↳ Beendet die Auswahl ohne den Namenseditor zu öffnen.
-                string sub=kind==name?side:side+" · "+kind;  // ↳ Hält die Tischseite auch bei langer Beschriftung sichtbar.
+                string sub=position!=site?"Garten · "+side:kind==name?side:side+" · "+kind;  // ↳ Hält die Tischseite auch bei langer Beschriftung sichtbar.
                 index.Add(new(name,sub,$"{terms} {kind} {tag?.Detail} {(tag==null?"":"Kennzeichen")}",3,OpenPiece,tag,name+" · "+side));  // ↳ Auch benannte Stücke bleiben über die Möbelart auffindbar.
             }  // ↳ Hat alle eigenständigen Ziele dieser Terrasse erfasst.
             return;  // ↳ Verhindert einen weiteren Sammel-Eintrag.
@@ -136,7 +138,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     int category,findPage;  // ↳ Legt category, findPage vom Typ int an
     (Valley? v,int revision,int day,string name,int sites,bool hired,int lots) stamp;  // ↳ Legt stamp vom Typ (Valley? v,int revision,int day,string… an
     internal void InvalidateSearch(){  // ↳ Beginnt die Suche nach einem Hofwechsel mit den Daten des geladenen Hofs.
-        markedAt=default;markedSites.Clear();index.Clear();matches.Clear();ReadingMark=null;  // ↳ Löst auch die bisherigen Klickziele mit ihren Verweisen auf den alten Hof.
+        markedAt=default;markedSites.Clear();index.Clear();matches.Clear();ReadingMark=null;ReadingSite=null;  // ↳ Löst auch die bisherigen Klickziele mit ihren Verweisen auf den alten Hof.
         pinText=pinKey="";lessonDistance=lessonYaw=null;ResetFilters(1);activeEntry="FL-157";compareKey="";shopSeedPage=seedPage=0;stamp=default;newsPage=stockPage=lotPage=findPage=0;stockFilter=query=chosen="";category=0;}  // ↳ Definiert die Aktion InvalidateSearch
     void FilterIndex(){  // ↳ Definiert die Aktion FilterIndex
         string exact=query.Trim();  // ↳ Entfernt den Randabstand einmal für alle persönlich benannten Objekte.
@@ -201,6 +203,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             foreach(var entry in Valley.Library.Varieties.Values)  // ↳ Verarbeitet jedes entry aus Valley.Library.Varieties.Values
                 index.Add(new(entry.Name,Valley.FruitOf(entry.Id).Tree[..^4]+"sorte",$"{Valley.FruitOf(entry.Id).Name} Obstbaum Baumschule",2,()=>OpenCatalog(entry.Id)));  // ↳ Ergänzt new(entry.Name,Valley.FruitOf… in index
             index.Add(new("Der Talbote","Marktbericht und Wetter","Zeitung Dorfpreis Tagespreis",1,()=>App.Open("paper")));  // ↳ Ergänzt new("Der Talbote","Marktbericht… in index
+            index.Add(new("Wetterstation","Talprognose und eigene Messung","Wetter Temperatur Prognose Vorhersage Thermometer Messung Abweichung Grad",1,()=>App.Open("sky")));  // ↳ Führt zur Wetterstation (BP-103.17).
             index.Add(new("Hofrat","Handgriffe für heute","Berater Wasser Pflege",1,()=>Explain("",5)));  // ↳ Ergänzt new("Hofrat","Handgriffe für… in index
             index.Add(new("Fotomodus","Ohne Bedienleiste · F10","Kamera Ansicht",1,()=>App.SwitchPhoto()));  // ↳ Ergänzt new("Fotomodus","Ohne… in index
             index.Add(new("Spielhilfe","Bedienung   ·   F1","Anleitung Tutorial",1,()=>App.Open("help")));  // ↳ Ergänzt new("Spielhilfe","Bedienung ·… in index

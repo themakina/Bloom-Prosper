@@ -104,6 +104,10 @@ internal static class HabitatTests  // ↳ Definiert die Klasse HabitatTests
         CutTests();  // ↳ Ruft CutTests auf
         WildSalad();  // ↳ Prüft die eigenständige Nutzung der Wiesenpflanze.
         WindReadings();  // ↳ Ruft WindReadings auf
+        FoldedCanopyReadings();  // ↳ Ein- und Ausklappen verändert den Lichtweg sofort, die Messung der eigenen Böe bleibt vergleichbar.
+        MastByCorner();  // ↳ Den freien Mast am Rand eines gedrehten Gebäudes prüfen.
+        CanopyReadings();  // ↳ Prüft den Lichtwechsel an zwei bepflanzten Beeten und am gemeinsamen Tisch.
+        SharedClimateCell();  // ↳ Sichert den Stamm an der Grenze mehrerer frei platzierter Objekte.
         AirflowReadings();  // ↳ Ruft AirflowReadings auf
         WindLoadReadings();  // ↳ Ruft WindLoadReadings auf
         AirCargoReadings();  // ↳ Ruft AirCargoReadings auf
@@ -209,6 +213,141 @@ internal static class HabitatTests  // ↳ Definiert die Klasse HabitatTests
         Console.WriteLine("OK ORTSWIND · acht Richtungen, Windschatten, Böen, Glas, Tagesmodell und Laden");  // ↳ Gibt "OK ORTSWIND · acht Richtungen,… aus
     }  // ↳ Ende von WindReadings
 
+    static void MastByCorner(){  // ↳ Mast und schräge Schuppenwand in derselben Meterzelle, aber räumlich getrennt.
+        var v=Valley.Create(263);v.F.Money=500;int table=v.F.Next;  // ↳ Nur das Startkapital für die beiden Käufe erhöhen.
+        Accept(v.Build("terrace",new(-7,6)));  // ↳ Den Tisch außerhalb der Messstelle aufstellen.
+        var mast=new Site(0,"parasol",new(2,2),0,0){Pivot=new FinePoint(0,0)};  // ↳ Der Fuß liegt genau auf einem Meterkreuz.
+        var shed=new Site(0,"shed",new(4,4),0,0){Pivot=new FinePoint(31,31),Skew=45};  // ↳ Die Wand kommt bis auf rund 1,27 m an den Mittelpunkt heran.
+        Accept(v.PlaceGardenFurniture(v.By(table)!,0,mast));Accept(v.BuildSite(shed));  // ↳ Dach und Bauwerk haben tatsächlich Platz.
+        void Measure(){  // ↳ Das unveränderte Raster und die punktgenaue Außenmessung unterscheiden.
+            var seat=v.By(table)!;var place=v.FurnitureLocation(seat,0);var grid=v.Climate;  // ↳ Nach jedem Wechsel den gültigen Zustand auflösen.
+            Check(shed.Has(place.At)&&!shed.Shape.Contains(place.X,place.Z),"Mast neben schräger Wand in gemeinsamer Zelle");  // ↳ Die Wand überdeckt nur eine Ecke der Zelle.
+            var west=Wind.InSector(0) with{Speed=8,Gust=12};  // ↳ Freie Anströmung von Westen mit einer kräftigen Böe vorgeben.
+            var east=Wind.InSector(10) with{Speed=8,Gust=12};  // ↳ Die Gegenrichtung aus Südosten führt durch den Schuppen.
+            LocalWind At(Wind wind)=>grid.WindAt(place.At,wind,place.Id,height:Site.CanopyHeight);  // ↳ Die Masthöhe und den wirklichen Stellplatz verwenden.
+            var inside=grid.WindAt(place.At,west,glass:true,height:Site.CanopyHeight);  // ↳ Die bisherige Innenraumwirkung als Kontrolle festhalten.
+            Check(grid.WindAt(place.At,west,height:Site.CanopyHeight)==inside&&grid.WindAt(shed.At,west,place.Id,height:Site.CanopyHeight)==inside,"Innenraumschutz unverändert");  // ↳ Die Mastkennung darf keine andere Zelle freistellen.
+            Check(At(west).Gust>west.Gust*.75f&&At(east).Gust<At(west).Gust,"Schirm im Freien erhält nur Windschutz aus Richtung des Schuppens");  // ↳ Der Randtreffer darf aus der Außenböe keine Innenraumluft machen.
+            Check(v.ParasolWind(seat)==ParasolLoad.At(At(v.Airflow).Gust,seat.ChairColours.Folded),"Aktuelle Böe am Schuppenrand");  // ↳ Die echte Vorhersage mit der örtlichen Messung abgleichen.
+        }  // ↳ Ende der Gegenkontrollen für beide Windrichtungen.
+        Measure();Accept(v.FoldParasol(v.By(table)!,true));v=ValleyStore.Decode(ValleyStore.Encode(v));Measure();  // ↳ Nach Falten und Laden denselben freien Messpunkt prüfen.
+        Console.WriteLine("OK MASTWIND · schräge Wand, Außenböe, Windschatten, Innenraum und Laden");  // ↳ Den Sonderfall im Prüflauf sichtbar machen.
+    }  // ↳ Ende der gemeinsamen Randzelle.
+    static void FoldedCanopyReadings(){  // ↳ Am Tisch und auf der Wiese denselben Schirm schließen, laden und wieder öffnen.
+        var v=Valley.Create(263);v.F.Money=500;int id=v.F.Next;  // ↳ Gleicher Himmel, gleicher Hof und gleiche Tageszeit für alle Stellungen.
+        Accept(v.Build("terrace",new(-7,6)));Work(v,v.Order("hoe",new(0,0)));Work(v,v.Order("sow",new(0,0),"radish"));  // ↳ Eine wirkliche Pflanze empfängt das Licht des Klimamodells.
+        Site Table()=>v.By(id)!;LocalClimate Light()=>v.InspectPlant(v.F.Tiles.Single()).Site;  // ↳ Nach jedem Laden die aktuellen Objekte verwenden.
+        LocalWind[] ReadWind(){  // ↳ Der Schirm soll seine eigene Windlast nicht durch das Schließen verändern.
+            var place=v.FurnitureLocation(Table(),0);var (x,z)=place.ParasolCentre;  // ↳ Messort ist der tatsächliche Mast.
+            Cell p=new((int)Math.Floor(x),(int)Math.Floor(z));float h=place.Kind=="terrace"?2.456f:2.38f;  // ↳ Die Messhöhe enthält nur am Tisch das Pflaster.
+            return Enumerable.Range(0,16).Select(n=>v.Climate.WindAt(p,Wind.InSector(n) with{Speed=6,Gust=9},place.Id,height:h)).ToArray();  // ↳ Alle Anströmrichtungen prüfen.
+        }  // ↳ Ende der Vergleichsmessung.
+        void Fold(bool closed){  // ↳ Zwischen den beiden Stellungen vergeht kein Spielschritt.
+            var grid=v.Climate;var wind=ReadWind();float gust=v.ParasolWind(Table()).Gust;  // ↳ Vorhandenes Raster und tatsächliche Mastböe merken.
+            Accept(v.FoldParasol(Table(),closed));  // ↳ Der reguläre Befehl muss die alten Klimawerte sofort entwerten.
+            Check(!ReferenceEquals(grid,v.Climate)&&Table().ChairColours.Folded==closed&&gust==v.ParasolWind(Table()).Gust&&  // ↳ Auch am Tisch mit auf null gerundeter Strömungswirkung denselben Wert verlangen.
+                wind.SequenceEqual(ReadWind()),"Klimaraster oder Eigenabschirmung beim Falten");  // ↳ Das gilt beim Schließen und Wiederöffnen.
+        }  // ↳ Ende des Zustandswechsels.
+        var original=Table();decimal money=v.F.Money;var start=Light();  // ↳ Der unbemalte und aufgespannte Schirm benötigt keine Zusatzdaten.
+        Cell north=new(-6,5),aside=new(-5,5);  // ↳ Die Messpunkte nördlich des Tisches sind genau einen Meter voneinander entfernt.
+        var atTable=new SunPosition(0,.65f,MathF.Atan2(.64f,2.073f),12);  // ↳ Der Strahl vom ersten Punkt läuft durch den Mast bei −4,86 m und 7,573 m.
+        Check(original.Chairs==null&&v.Climate.Shaded(north,atTable)&&v.Climate.Shaded(aside,atTable),"Bisherige offene Tischgruppe");  // ↳ Unveränderte Rasterwirkung bei bisherigen Höfen.
+        Fold(true);  // ↳ Der gefaltete Schirm überragt weiterhin den Tisch, aber nur auf kleiner Breite.
+        void ClosedTable(){  // ↳ Die Strahlen verlaufen oberhalb der niedrigen Möbel.
+            Check(v.Climate.Shaded(north,atTable)&&!v.Climate.Shaded(aside,atTable)&&!v.Climate.Shaded(north,atTable,id)&&  // ↳ Nur der schmale Faltstoff über dem Tisch trifft die erste Messlinie.
+                ClimateGrid.Density(Table())==12,"Gefalteter Schirm am Tisch ohne Dachfläche");  // ↳ Der Windschutz der Restmöbel bleibt vorhanden.
+        }  // ↳ Ende der Tischmessung.
+        ClosedTable();v=CheckedReload(v,Check);ClosedTable();Fold(false);  // ↳ Der zusammengelegte Tischschirm übersteht den Neustart.
+        Check(Table()==original&&Light()==start&&v.Climate.Shaded(aside,atTable),"Öffnen stellt den bisherigen Hof am Tisch wieder her");  // ↳ Keine dauerhafte Zusatzwirkung.
+        var spot=new Site(0,"parasol",new(1,3),0,0){Pivot=new FinePoint(95,50)};  // ↳ 45 cm östlich der Mittagslinie des Beetes, außerhalb der Falten.
+        var lamp=new Site(0,"lamp",new(3,3),0,0);Accept(v.CheckSite(lamp));  // ↳ Der hohe Nachbar wäre ohne die reservierte Fläche zulässig.
+        Accept(v.PlaceGardenFurniture(Table(),0,spot));  // ↳ Den freien Schirm an denselben aktiven Hof binden.
+        Cell bed=new(1,1);var noon=SunPosition.At(v.F.Season,v.F.Date,v.F.Options.Length,12.05f);  // ↳ Mittags fällt das Licht aus Süden.
+        var centre=new SunPosition(0,.6f,MathF.Atan2(.45f,2),12);  // ↳ Der zweite Strahl schneidet den gefalteten Stoff oberhalb des Saums.
+        var open=Light();Check(v.Climate.Shaded(bed,noon),"Offener Schirm vor dem Beet");  // ↳ Den Ausgangsschatten vor der Änderung belegen.
+        Fold(true);  // ↳ Das Beet bekommt sofort mehr Licht.
+        void ClosedGarden(){  // ↳ Der Volant darf keine Wand bis zum Boden bilden.
+            var roof=v.FurnitureLocation(Table(),0);var grid=v.Climate;var sample=Light();  // ↳ Standort und aktuelle Pflanzenwerte erfassen.
+            Check(!grid.Shaded(bed,noon)&&grid.Shaded(bed,centre)&&!grid.Shaded(bed,centre,roof.Id)&&  // ↳ Beide Lichtwege trennen den schmalen Stoff vom früheren Dach.
+                sample.SunHours>open.SunHours&&sample.Shade<open.Shade&&sample.Rain==open.Rain,"Schmale Faltung und mehr Licht an der Pflanze");  // ↳ Keine neue Bewässerungswirkung einführen.
+            Check(!v.CheckSite(lamp).Ok&&!v.BuildSite(lamp).Ok&&v.F.Money==money,"Öffnungsradius auch geschlossen freihalten");  // ↳ Der Mast allein würde die Leuchte neben sich zulassen.
+        }  // ↳ Ende der Wiesenmessung.
+        ClosedGarden();v=CheckedReload(v,Check);ClosedGarden();Fold(false);  // ↳ Die Freifläche bleibt damit auch nach Laden nutzbar.
+        Check(v.Climate.Shaded(bed,noon)&&Light()==open,"Erneut voller Schatten auf der Wiese");  // ↳ Die Lichtwerte vor dem Falten kehren zurück.
+        Fold(true);Accept(v.PlaceGardenFurniture(Table(),0,null));v=CheckedReload(v,Check);ClosedTable();  // ↳ Auch beim Umstellen in geschlossenem Zustand wechselt der Schatten mit.
+        Fold(false);v=CheckedReload(v,Check);Check(Table()==original&&Light()==start&&v.F.Money==money,"Rückkehr zum offenen Tisch ohne Restschatten oder Kosten");  // ↳ Ein alter Standort darf den Hof nicht weiter beeinflussen.
+        Console.WriteLine("OK FALTSCHATTEN · Tisch und Wiese, schmale Falten, Licht am Radieschenbeet, 16 Windrichtungen, freier Öffnungsradius, Umstellen und Laden");  // ↳ Meldet nur die vollständig bestätigte Folge.
+    }  // ↳ Ende der Probe für den schmalen Schatten.
+    static void CanopyReadings(){  // ↳ Der Schatten wandert mit dem Schirm und verschwindet nach der Rückkehr von der Wiese.
+        var v=Valley.Create(263);v.F.Money=500;int table=v.F.Next;  // ↳ Ein früher Frühlingstag mit gleicher Sonne für alle Messungen.
+        Accept(v.Build("terrace",new(-7,6)));  // ↳ Die Nordkante der Tischgruppe liegt bei z = 6 m.
+        foreach(var cell in new[]{new Cell(0,0),new Cell(4,0)}){  // ↳ Zwei getrennte 2 × 2 m große Beete.
+            Work(v,v.Order("hoe",cell));Work(v,v.Order("sow",cell,"radish"));  // ↳ Die Pflanzenansicht muss den Standort selbst abfragen.
+        }  // ↳ Ende des Anbaus.
+        Site Table()=>v.By(table)!;  // ↳ Nach dem Laden und jedem Standortwechsel die aktuelle Einrichtung holen.
+        LocalClimate Bed(int i)=>v.InspectPlant(v.F.Tiles[i]).Site;  // ↳ Gleicher Klimazugang wie bei der Pflanzenpflege.
+        Cell west=new(1,1),east=new(5,1),edge=new(-5,5);  // ↳ Zwei Messpunkte nördlich des jeweiligen Mastfußes und einer unmittelbar vor der Terrasse.
+        var noon=SunPosition.At(v.F.Season,v.F.Date,v.F.Options.Length,12.05f);  // ↳ Der mittlere Tagesmesspunkt richtet sich im Spiel nach Süden.
+        var high=new SunPosition(0,MathF.Sqrt(.5f),0,12);var low=new SunPosition(0,.45f,0,12);  // ↳ Zwei kontrollierte Sonnenhöhen für den Tisch und den freien Raum unter dem Dach.
+        var wind=new Wind(0,-1,5,8);float shield=v.Climate.Shelter(edge,wind);  // ↳ Südwind passiert den Tisch vor dem Messpunkt.
+        var a=Bed(0);var b=Bed(1);var initial=Table();decimal cash=v.F.Money;  // ↳ Referenz mit aufgespanntem Schirm am ursprünglichen Standort.
+        Check(v.Climate.Shaded(edge,high)&&!v.Climate.Shaded(west,noon)&&!v.Climate.Shaded(east,noon)&&  // ↳ Beide Beete sind zu Mittag noch frei.
+            ClimateGrid.Density(Table())==25&&Math.Abs(shield-.475f*(2.38f-.18f)/2.88f*.96f)<.0001f,"Ursprüngliche Höhe und Winddichte am Tisch");  // ↳ Das bestehende Modell bleibt bei 2,38 m und 25 Prozent.
+        v=CheckedReload(v,Check);Check(Bed(0)==a&&Bed(1)==b&&Table()==initial,"Unveränderter Hof ohne ausgelagerten Schirm");  // ↳ Keine nachträgliche Änderung der alten Klimawerte.
+        var first=new Site(0,"parasol",new(1,3),0,0){Pivot=new FinePoint(50,50)};  // ↳ Der Fuß liegt zwei Meter südlich des westlichen Messpunkts.
+        var before=ValleyStore.Encode(v);Accept(v.SurveyGardenFurniture(Table(),0,first));  // ↳ Die Vorschau darf noch keinen Schatten verlagern.
+        Check(before.SequenceEqual(ValleyStore.Encode(v))&&Bed(0)==a,"Standortvorschau ohne Klimawirkung");  // ↳ Keine Änderung an Pflanzen oder Standort.
+        Accept(v.PlaceGardenFurniture(Table(),0,first));  // ↳ Erst jetzt steht das Dach auf dem Rasen.
+        void CheckWest(){  // ↳ Vergleicht Tisch und Schirm bei unveränderter Tageszeit.
+            var grid=v.Climate;var roof=v.FurnitureLocation(Table(),0);var sample=Bed(0);  // ↳ Tatsächlich übernommene Kennung und Pflanzenwerte verwenden.
+            Check(grid.Shaded(west,noon)&&!grid.Shaded(west,noon,roof.Id)&&!grid.Shaded(east,noon)&&  // ↳ Der Schirm selbst erzeugt den neuen Schatten.
+                sample.Shade>a.Shade&&sample.SunHours<a.SunHours&&sample.Rain==a.Rain,"Westliches Beet verliert Licht durch das freie Dach");  // ↳ Die vorhandene Niederschlagsregel bleibt gleich.
+            Check(!grid.Shaded(west,low)&&!grid.Walled(roof.At)&&grid.OpenGround(new(2,3)),"Unter dem Stoff bleibt Luft und neben dem Mast offene Wiese");  // ↳ Eine durchgehende Wand bis zum Boden wäre hier falsch.
+            Check(!grid.Shaded(edge,high)&&grid.Shaded(edge,low)&&grid.Shelter(edge,wind)>0&&grid.Shelter(edge,wind)<shield&&  // ↳ Die Möbel werfen einen kürzeren Schatten und bleiben ein niedriger Windschutz.
+                ClimateGrid.Density(Table())==12,"Restmöbel ohne zweites Schirmdach");  // ↳ Keine doppelte Höhe oder Winddichte.
+        }  // ↳ Ende der Messung am westlichen Beet.
+        CheckWest();var shaded=Bed(0);v=CheckedReload(v,Check);CheckWest();  // ↳ Auch nach Laden mit dem versetzten Schirm messen.
+        Check(Bed(0)==shaded,"Gleiches Pflanzenklima nach Laden unter dem Schirm");  // ↳ Umfasst Temperatur, Boden, Licht und Verdunstung.
+        var side=first with{At=new(2,3),Pivot=new FinePoint(70,50)};var grazing=new SunPosition(0,.677f,0,12);  // ↳ Der Lichtweg liegt seitlich 1,20 m vom Mast entfernt.
+        Accept(v.PlaceGardenFurniture(Table(),0,side));Check(v.Climate.Shaded(west,grazing),"Strebe erreicht den Messstrahl");  // ↳ Bis zur Stoffspitze sind es 1,218 m.
+        Accept(v.PlaceGardenFurniture(Table(),0,side with{Skew=18}));Check(!v.Climate.Shaded(west,grazing),"Gerade Saumkante liegt nach 18 Grad innen");  // ↳ Die halbe Bahndrehung verkürzt die Reichweite an dieser Stelle auf rund 1,16 m.
+        Accept(v.PlaceGardenFurniture(Table(),0,first with{At=new(5,3)}));v=CheckedReload(v,Check);  // ↳ Dasselbe Dach zum anderen Beet versetzen.
+        Check(!v.Climate.Shaded(west,noon)&&v.Climate.Shaded(east,noon)&&Bed(1).SunHours<b.SunHours,"Schatten folgt zum östlichen Beet");  // ↳ Der bisherige Standort bleibt zu Mittag frei.
+        Accept(v.PlaceGardenFurniture(Table(),0,null));v=CheckedReload(v,Check);  // ↳ Schirm zurück zum Tisch bringen und erneut laden.
+        Check(Table()==initial&&v.F.Money==cash&&Bed(0)==a&&Bed(1)==b&&v.Climate.Shaded(edge,high)&&  // ↳ Beide Beete erhalten ihre ursprüngliche Belichtung zurück.
+            v.Climate.Shelter(edge,wind)==shield,"Vollständige Rückkehr von Licht und Windschutz ohne Kosten");  // ↳ Kein früherer Außenstandort wirkt weiter.
+        Console.WriteLine("OK SCHIRMKLIMA · zwei Radieschenbeete, wandernder Schatten, freier Lichteinfall unter dem Saum, 18 Grad Drehung, Restmöbel und Rückkehr nach Laden");  // ↳ Erst nach allen vier Standortwechseln melden.
+    }  // ↳ Ende der Lichtprobe am Sonnenschirm.
+    static void SharedClimateCell(){  // ↳ Ein freier Standort berührt den Stammmeter, ohne den Obstbaum selbst zu treffen.
+        var farm=Valley.Create(263);farm.F.Money=500;int table=farm.F.Next;  // ↳ Alle vier Ausführungen beginnen am selben Morgen.
+        Accept(farm.Build("terrace",new(-7,6)));int tree=farm.F.Next;  // ↳ Die Sitzgruppe liegt außerhalb der Messstrecke.
+        Cell trunk=new(0,1),west=new(-1,1);  // ↳ Die nächste Zelle westlich des Stammes empfängt Schatten und Windschutz.
+        Work(farm,farm.BuildSite(new Site(0,"apple",trunk,0,0){Pivot=new(10,50)}));  // ↳ Die Ostkante liegt bei 60 cm innerhalb des Stammmeterfelds.
+        var sun=new SunPosition(0,.5f,MathF.PI/2,12);var wind=new Wind(-1,0,5,8);  // ↳ Ostsonne mit 30 Grad Höhe und Ostwind.
+        var grid=farm.Climate;float shield=grid.Shelter(west,wind),temperature=grid.At(west).Temperature;  // ↳ Vor dem Umstellen die Wirkung des echten Jungbaums messen.
+        Check(grid.Shaded(west,sun)&&!grid.Shaded(west,sun,tree)&&shield>grid.Shelter(west,wind,tree),"Schatten und Windschutz müssen vom Stamm ausgehen");  // ↳ Verhindert einen leeren Vorher-Nachher-Vergleich.
+        var failures=new List<string>();  // ↳ Getrennte, vollständige Rückmeldung für jeden Nachbarn.
+        foreach(string kind in new[]{"chair","lamp","path","pond"}){  // ↳ Prüft auch die bisherigen flachen Objekte.
+            var v=Reload(farm);var id=v.F.Next;  // ↳ Kein Fall profitiert vom Vorlauf einer anderen Variante.
+            if(kind=="path"){  // ↳ Ein Meter Pflaster hat zum Baum zehn Zentimeter Luft.
+                var line=new CircularWalk(new(1,1),new(1,2),0,1,false){Ends=new(new(20,0),new(20,0))};  // ↳ Die freie Mittellinie verläuft bei x = 1,20 m.
+                Accept(v.BuildLine("path",[],pavers:true,arc:line));  // ↳ Die Wärmewirkung des Belags muss erhalten bleiben.
+            }else if(kind=="pond")Accept(v.BuildSite(new Site(0,kind,new(3,-1),0,0){Pivot=new(20,90)}));  // ↳ Die Westkante berührt ab 70 cm denselben Meter, der südliche Zugang bleibt frei.
+            else{  // ↳ Beide kleinen Objekte stehen genau an der östlichen Grenze des Baums.
+                var target=new Site(0,kind,new(1,1),0,0){Pivot=new(10,50)};  // ↳ Die Mittelpunkte liegen genau einen Meter auseinander.
+                Accept(kind=="chair"?v.PlaceGardenFurniture(v.By(table)!,1,target):v.BuildSite(target));  // ↳ Verwendet den tatsächlichen Stell- oder Bauauftrag.
+            }  // ↳ Ende des Aufbaus.
+            Check(v.S.Sites.Any(s=>s.Id>=id&&s.Kind==kind&&s.Has(trunk)),kind+" berührt den Stammmeter nicht");  // ↳ Die Ausgangslage muss den früheren Fehler wirklich auslösen.
+            float delta=.79f*(kind switch{"path"=>1.84f,"pond"=>-1.61f,_=>0f});  // ↳ Die nächste Wasser- bzw. Pflasterzelle liegt genau einen Meter vom Messpunkt entfernt.
+            foreach(var state in new[]{v,CheckedReload(v,Check)}){  // ↳ Prüft den direkten Zustand und anschließend den geladenen Hof.
+                var after=state.Climate;float lee=after.Shelter(west,wind);  // ↳ Neuen Klimastand aus den gebauten Objekten beziehen.
+                if(!after.Shaded(west,sun)||after.Shaded(west,sun,tree)||lee!=shield||Math.Abs(after.At(west).Temperature-temperature-delta)>.001f)  // ↳ Schatten, Herkunft, Kronenwirkung und die eigenständige Bodenwirkung vergleichen.
+                    failures.Add($"{kind} {(state==v?"direkt":"geladen")} · Windschutz {shield:0.000} → {lee:0.000}");  // ↳ Benennt das auslösende Objekt und den Ladeweg.
+            }  // ↳ Ende der Kontrollmessung.
+        }  // ↳ Ende der vier Nachbarschaften.
+        Check(failures.Count==0,string.Join(" / ",failures));  // ↳ Erst nach allen vier Fällen über die gesamte Messung entscheiden.
+        Console.WriteLine("OK STAMMKLIMA · Schatten und Windschutz neben Gartenstuhl, Hofleuchte, Pflaster und Teich · Versiegelung und Wasser vor und nach Laden");  // ↳ Dokumentiert die eng begrenzte Klimaabsicherung.
+    }  // ↳ Ende der Gegenprobe auf gemeinsam berührten Metern.
     static void AirflowReadings()  // ↳ Definiert die Aktion AirflowReadings
     {  // ↳ Beginn von AirflowReadings
         var farm=Valley.Create(263);  // ↳ Initialisiert farm mit Valley.Create(263)

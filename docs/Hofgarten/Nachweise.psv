@@ -326,6 +326,8 @@ frost31|TalCore/FrostSpell.cs|TalTests/FrostTests.cs|Kettenkern|OK SPÄTFROST BE
 frostnaechte31|TalCore/FrostSpell.cs|TalTests/FrostTests.cs|Kettenkern|OK SPÄTFROST NÄCHTE ·|Nights
 hitze31|TalCore/HeatSpell.cs|TalTests/HeatTests.cs|Kettenkern|OK HITZE ·|Run
 starkregen31|TalCore/DownpourSpell.cs|TalTests/DownpourTests.cs|Kettenkern|OK STARKREGEN ·|Run
+wetterstation31|TalCore/WeatherStation.cs|TalTests/StationTests.cs|Wetterstationkern|OK WETTERSTATION ·|Run
+wetterstationspiel31|Tal/SkyPanel.cs|Tal/SkyChecks.cs|Wetterstationspiel|OK WETTERSTATION FENSTER ·|SkyChecks
 frostbluete31|TalCore/Orchard.cs|TalTests/FrostTests.cs|Kettenkern|OK SPÄTFROST BLÜTEN ·|Blossoms
 frostmarkt31|TalCore/FrostSpell.cs|TalTests/FrostTests.cs|Kettenkern|OK SPÄTFROST MARKT ·|Market
 frostjahre31|TalCore/FrostSpell.cs|TalTests/ChainTests.cs|Kettenkern|OK SPÄTFROST JAHRE ·|Years
@@ -960,3 +962,17 @@ zugrand|Tal/Bearings.cs|Tal/FreeBuildChecks.cs|Leuchtengriff|OK ZUGRAND 3D ·|Ra
 abbruchgriff|Tal/Planner.cs|Tal/FreeBuildChecks.cs|Abbruchgriff|OK ABBRUCHGRIFF 3D ·|StandDragChecks
 schuppengriff|Tal/ColdWindow.cs|Tal/FreeBuildChecks.cs|Schuppengriff|OK SCHUPPENGRIFF 3D ·|ShedGripChecks
 zaunform|TalCore/LinearBuild.cs|TalTests/LinearBuildTests.cs|Zaunformkern|OK ZAUNFORM ·|FenceMoveChecks
+sitzpaar|Tal/Operations.cs|Tal/ChairChecks.cs|Sitzpaar|OK ZWEISITZE 3D ·|TwinSeatChecks
+stuhlwiese|TalCore/ChairFinish.cs|TalTests/ChairFinishTests.cs|Stuhlwiese|OK GARTENSTUHL ·|GardenChair
+stuhlzugriff|TalCore/WorldActions.cs|TalTests/ChairFinishTests.cs|Stuhlbindung|OK STUHLZUGRIFF ·|GardenChairAccess
+stuhlwert|TalCore/SnapshotRules.cs|TalTests/EnterpriseTests.cs|Stuhlwert|OK STUHLANLAGE ·|GardenAsset
+wiesensitz|Tal/Operations.cs|Tal/ChairChecks.cs|Wiesensitz|OK GARTENSTUHL 3D ·|GardenChairChecks
+wiesenlasur|Tal/ChairFinishView.cs|Tal/ChairChecks.cs|Wiesenlasur|OK GARTENPIPETTE 3D ·|GardenChairChecks
+schirmwiese|TalCore/ChairFinish.cs|TalTests/ChairFinishTests.cs|Schirmwiese|OK WIESENSCHIRM ·|GardenParasol
+dachwahl|Tal/WorldView.cs|Tal/ChairChecks.cs|Dachwahl|OK WIESENSCHIRM 3D ·|GardenParasolChecks
+bodennachbar|TalCore/Microclimate.cs|TalTests/HabitatTests.cs|Bodennachbar|OK STAMMKLIMA ·|SharedClimateCell
+dachschatten|TalCore/Microclimate.cs|TalTests/HabitatTests.cs|Dachschatten|OK SCHIRMKLIMA ·|CanopyReadings
+faltschatten|TalCore/Microclimate.cs|TalTests/HabitatTests.cs|Faltschatten|OK FALTSCHATTEN ·|FoldedCanopyReadings
+mastboee|TalCore/Airflow.cs|TalTests/HabitatTests.cs|Mastboee|OK MASTWIND ·|MastByCorner
+boeenmoment|TalCore/ChairFinish.cs|TalTests/ChairFinishTests.cs|Boeenmoment|OK SCHIRMLAST ·|WindPressure
+schirmgriff|Tal/Planner.cs|Tal/ChairChecks.cs|Schirmgriff|OK KLAPPSCHIRM 3D ·|GardenParasolChecks

@@ -1678,12 +1678,20 @@
       "supplement": [
         "Greifpunkt-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "44c06e57434449ec4148584b9488762220e7c2f8e0c0229a5fe158ed2e286fbb",
+      "results": "ca58da80af2bf1ca96d7e3d25873f7ed90a12e58781a8ade50298fe00c6f3b80",
+      "supplement": [
+        "Gartenwind-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "3fb242e3e65ce906f40dc684824026c9071767074457616bfb9ea3240c63aab9",
-  "results": "7cb86be5f85bb116222b79ee1acc3178ccea1ab6a93d4060143defb9d3862729",
+  "code": "c10eedc17c00f3d9ae3164f9f88047633df47ae520e987f7c1d5530b15f1b711",
+  "results": "fd970dc6faa2545a2d6c038aa7d942ef6fee4758e8dfbbdca318f71379d481c6",
   "supplement": [
-    "Hofklang-Linux.txt"
+    "Wetterstation-Linux.txt"
   ]
 }
