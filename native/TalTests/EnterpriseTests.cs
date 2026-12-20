@@ -1032,6 +1032,47 @@ public static class EnterpriseTests  // ↳ Definiert die Klasse EnterpriseTests
         Console.WriteLine("OK ERNTEKÖRBE · 32 m² · 7 Stück und ein Verlust · 18,48 € einmalig · Durchlauf, Laden und Abbruch · 8 € verkauft, 24 € im Lager");  // ↳ Meldet die vollständig geprüften Varianten.
     }  // ↳ Ende von SplitHarvest
 
+    static void FrostCover(){  // ↳ Wächst bis zur Ernte über einen echten Jahreswechsel mit Spätfrost.
+        var v=Valley.Create(263);  // ↳ Gleiche Periode und Lage wie in der Klima-Gegenprobe.
+        Do(v.SetChainRules(0,0,0));  // ↳ Übrige Deckungen sind für die Rechnung zunächst aus.
+        Check(!v.TakeCover(true).Ok&&v.Cover==null,"Ohne Spätfrost keine Zusatzdeckung");  // ↳ Ablehnung hinterlässt keinen Vertrag.
+        Do(v.SetFrostRule(1));Do(v.TakeCover(true));  // ↳ Nur die erste Spätfroststufe wählen.
+        Check(v.FrostPremiumRate(1)==0&&v.FrostPremiumRate(56)==0&&v.FrostPremiumRate(57)==.005m&&v.FrostPremiumRate(71)==0,"Schonzeit und Kalenderwechsel");  // ↳ Nacht 56 führt zum Frühling, das Risiko wirkt ab Nacht 57.
+        for(int d=1;d<=56;d++){v.F.Forecast=d%3==0?"rain":"cloud";Do(v.Finish());}  // ↳ Keine verkürzte Saison durch einen Testeingriff.
+        v=Reload(v);Check(v.Insured&&v.Cover!.Frost&&v.Cover.Premiums==0,"Frostvertrag ohne Beitrag im ersten Jahr");  // ↳ Der Schutz läuft ohne belegtes Freiland weiter.
+        Cell p=new(0,0);Work(v,v.Buy("tomato"));Sow(v,p,"tomato");  // ↳ Die wärmeliebende Kultur reagiert auf die erste Frostnacht.
+        int id=v.At(p)!.Id;Tile Bed(Valley x)=>x.F.Find(id)!;  // ↳ Nach dem Laden die gültige Instanz suchen.
+        decimal nightly=Math.Max(.01m,Euro.Round(Planting.For(Bed(v)).Yield*Valley.Content.Goods["tomato"].Base*.005m));  // ↳ Erwartete Kosten unabhängig vom Tarifweg.
+        int nights=0;bool blocked=false;  // ↳ Zählt tatsächlich beitragspflichtige Nächte und die Warnprobe.
+        while(!Bed(v).Ready&&nights<18){  // ↳ Die Nacht der Reife wird wie die übrigen Wachstumsnächte gebucht.
+            var quote=v.Forecast(1).Days[0].Cover;  // ↳ Vergleicht Kassenplan und echte Abbuchung.
+            decimal expected=v.F.Season==0?nightly:0m;  // ↳ Der Sommer bleibt selbst bei fortbestehendem Frostschaden beitragsfrei.
+            Check(quote==expected&&v.CoverTonight==expected,$"Heute Nacht {v.F.Day} {quote} statt {expected}");  // ↳ Abweichungen zeigen den falschen Abend.
+            if(!blocked&&v.FrostTonight.Stage>0){  // ↳ Prüft die verbotene Nachversicherung im zweiten Frühling.
+                var late=Reload(v);Do(late.EndCover());  // ↳ Die Vergleichspolice wird vor der Frostnacht beendet.
+                Check(!late.TakeCover(true).Ok&&!late.Insured&&late.CoverBlock(true)!.Contains("Frost"),"Nicht während der Warnung abschließen");blocked=true;  // ↳ Kein nachträglicher Wiedereinstieg.
+            }  // ↳ Ende Warnprobe.
+            v.F.Forecast="sun";Do(v.Finish());nights++;  // ↳ Klare Nächte senken die Temperatur.
+            Check(v.F.Reports[^1].Log.Expense.GetValueOrDefault(CropCover.Premium)==expected,"Frostbeitrag einmal abgebucht");  // ↳ Der Tagesbericht ist die unabhängige Kassenquelle.
+            if(!Bed(v).Ready&&!v.Game.Wet(Bed(v)))Work(v,v.Order("water",p));  // ↳ Hält den Trockenstress aus der Frostprobe heraus.
+        }  // ↳ Ende der Kultur.
+        v=Reload(v);var bed=Bed(v);var toll=v.FrostToll(bed);  // ↳ Prüft die alte Historie unmittelbar vor der Ernte.
+        Check(bed.Ready&&blocked&&toll.Missing>0&&v.CoverTonight==0,$"Spätfrost am reifen Beet {toll} nach {nights} Nächten");  // ↳ Nur echte Frostfolgen erlauben eine Erstattung.
+        var compare=Reload(v);var other=Bed(compare);compare.History(other)!.Frost=0;  // ↳ Lässt alle anderen Pflanzen- und Standortwerte unverändert.
+        decimal Value(Valley x,Tile t)=>x.Game.HarvestUnits(t)*Valley.CoverPrice(t.Crop,x.Game.Grade(t));  // ↳ Stellt die beiden vollständigen Ernten gegenüber.
+        decimal damage=Value(compare,other)-Value(v,bed),paid=Euro.Round(damage*.70m);  // ↳ 70 Prozent des belegten Gesamtausfalls.
+        var claim=v.ClaimFor(bed);  // ↳ Vor der Ernte nur lesen.
+        Check(claim is {Cause:CoverCause.Frost}&&claim.Damage==damage&&claim.Paid==paid&&paid>0&&v.Cover!.Cases==0,"Genauer Frostschaden ohne Buchung");  // ↳ Kein Vorgriff auf den letzten Korb.
+        var old=Reload(v);old.Cover!.Frost=false;  // ↳ Ebenfalls reif, aber ohne den optionalen Tarif.
+        Check(Reload(old).ClaimFor(Bed(old))==null,"Die Grunddeckung zahlt keinen Frostschaden");  // ↳ Frühere Verträge bleiben unverändert.
+        var storm=Reload(v);Do(storm.SetWetRule(3));storm.History(Bed(storm))!.Hail=2;  // ↳ Stärkerer gleichzeitig wirkender Hagel ist ausgeschlossen.
+        Check(storm.ClaimFor(Bed(storm))==null,"Kein doppelter Anspruch für denselben Verlust durch Hagel");  // ↳ Keine Addition konkurrierender Schäden.
+        decimal money=v.F.Money;Reap(v,p);v=Reload(v);  // ↳ Die Auszahlung muss über die normale Ernte laufen.
+        Check(v.F.Money==money+paid&&v.Cover is {Cases:1} c&&c.Claims==paid&&c.Recent.Single()==claim&&v.F.Log.Income[CropCover.Payout]==paid,"Frost einmal bezahlt und gespeichert");  // ↳ Kassenbuch, geschützter Verlauf und Guthaben abgleichen.
+        Check(CropCover.Tariff(9.99m,0)==0&&CropCover.Tariff(10,0)==-10&&CropCover.Tariff(10,10)==0&&CropCover.Tariff(10,10.01m)==10&&v.CoverAdjustment==0,"Erfahrung nur für den nächsten Abschluss");  // ↳ Kein Tarifwechsel im laufenden Vertrag.
+        Reject(v,x=>x.Cover!.Adjustment=20,"Unbekannte Beitragsstufe");  // ↳ Ein fehlerhafter Speicherwert verändert keine Buchung.
+        Console.WriteLine($"OK FROSTPOLICE · {nights} Wachstumsnächte, {Euro.Show(damage)} Schaden, {Euro.Show(paid)} einmal erstattet, Hagel und alte Police ohne Zusatzanspruch");  // ↳ Dokumentiert ausschließlich die geprüfte Partie.
+    }  // ↳ Ende FrostCover.
     static void Cover(){  // ↳ Definiert die Aktion Cover
         var v=Valley.Create(263);  // ↳ Initialisiert v mit Valley.Create(263)
         var goods=Valley.Content.Goods;  // ↳ Initialisiert goods mit Valley.Content.Goods
@@ -1484,6 +1525,7 @@ public static class EnterpriseTests  // ↳ Definiert die Klasse EnterpriseTests
         Forecasts();  // ↳ Ruft Forecasts auf
         ForecastLimits();  // ↳ Ruft ForecastLimits auf
         SplitHarvest();  // ↳ Prüft die Kosten und Versicherung bei mehreren Ladungen.
+        FrostCover();  // ↳ Prüft die freiwillige Frostdeckung über den Jahreswechsel.
         Cover();  // ↳ Ruft Cover auf
         Households();  // ↳ Ruft Households auf
         StatementViews();  // ↳ Prüft Lagerwerte und Erklärungen unabhängig von der Reihenfolge der geöffneten Höfe.

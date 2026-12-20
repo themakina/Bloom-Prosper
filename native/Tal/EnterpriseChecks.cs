@@ -871,13 +871,21 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(Ui.HasAction("Treffer Versicherungspolice"),"Hofsuche findet die Police unter Ernteversicherung");  // ↳ Prüft „Hofsuche findet die Police unter Ernteversicherung“
         Hit("Treffer Versicherungspolice");yield return 0;  // ↳ Löst „Treffer Versicherungspolice“ im Test aus
         Must(Panel=="ledger"&&Ui.CoverView is {Open:true,Claims:0}&&Ui.HasAction("Police abschließen")&&!V.Insured&&V.CoverBlock()==null,"Hofsuche führt zur Ernteversicherung");  // ↳ Prüft „Hofsuche führt zur Ernteversicherung“
-        Ui.AuditPremium();Shot("kasse-versicherung-leer");  // ↳ Ruft Ui.AuditPremium auf
+        int policyText=Desk.Text;Desk.Text=120;yield return 0;  // ↳ Zwei Tarife müssen auch bei großer Schrift erreichbar bleiben.
+        Ui.AuditPremium();Shot("kasse-versicherung-leer");  // ↳ Vor dem Kauf ist der Hof unverändert.
+        decimal policyCash=V.F.Money;Hit("Mit Spätfrost abschließen");yield return 0;  // ↳ Wählt die neue Police über den Hofkassenreiter.
+        Must(V.Cover is {Running:true,Frost:true,Adjustment:0}&&V.F.Money==policyCash&&!Ui.HasAction("Police abschließen")&&!Ui.HasAction("Mit Spätfrost abschließen"),"Zusatzschutz nur einmal und ohne Anzahlung");  // ↳ Vor der ersten Nacht wird kein Beitrag fällig.
+        Ui.AuditPremium();Hit("Police beenden");yield return 0;  // ↳ Kehrt zur freien Wahl zurück.
+        Must(!V.Insured&&Ui.HasAction("Mit Spätfrost abschließen")&&V.F.Money==policyCash,"Keine Belastung bei Kündigung vor der ersten Nacht");  // ↳ Prüft die Rückkehr zur Grunddeckung.
+        Desk.Text=policyText;yield return 0;  // ↳ Bewahrt die ursprüngliche Schriftgröße für die übrige Partie.  // ↳ Ruft Ui.AuditPremium auf
         Hit("Schadensbelege");yield return 0;  // ↳ Wechselt vor dem ersten Vertrag zum leeren Belegblick.
         Must(Ui.CoverView is {Open:true,Claims:0}&&!Ui.HasAction("Police abschließen")&&!V.Insured,"Belege schließen keine Police ab");  // ↳ Bestätigt die Trennung von Vertrag und Belegen.
         Hit("Police");yield return 0;  // ↳ Kehrt zum geprüften Angebot zurück.
         Hit("Police abschließen");yield return 0;  // ↳ Löst „Police abschließen“ im Test aus
         Must(V.Cover is {Running:true} policy&&policy.Since==V.F.Day&&Ui.HasAction("Police beenden")&&!Ui.HasAction("Police abschließen"),"Police über die Hofkasse abgeschlossen");  // ↳ Prüft „Police über die Hofkasse abgeschlossen“
-        Open("");yield return 0;  // ↳ Ruft Open mit "" auf
+        Must(V.Cover is {Frost:false},"Tarifwechsel ohne stillen Frostschutz");  // ↳ Das vorige Wahlmerkmal ist nach dem neuen Abschluss gelöscht.
+        GD.Print("OK FROSTPOLICE 3D · zwei Deckungen bei 120 %, Abschluss, Kündigung vor der ersten Nacht und Grunddeckung ohne Anzahlung");  // ↳ Erfasst den vollständigen Bedienweg.
+        Open("");yield return 0;  // ↳ Kehrt zum Hof zurück.
         Must(Act(V.SetDryRule(3)),"Trockenperioden stark");  // ↳ Prüft „Trockenperioden stark“
         for(int i=0;i<10&&V.DryStage==0;i++){Drain();V.F.Forecast="sun";var dry=V.Finish();Must(dry.Ok,dry.Message);ObserveHof();}  // ↳ Wiederholt den Schritt, solange i<10&&V.DryStage==0
         Must(V.DryStage>0,"trockene Tage");  // ↳ Prüft „trockene Tage“

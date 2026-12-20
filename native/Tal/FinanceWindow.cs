@@ -240,19 +240,28 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             claimPage=Math.Min(claimPage,Math.Max(0,stored-1)/ClaimsPerPage);  // ↳ Verhindert leere Folgeseiten.
             PageBar("Schadensbelege",546,375,910,stored,claimPage,ClaimsPerPage,n=>claimPage=n);  // ↳ Erreicht über die gemeinsame Seitenauswahl jeden gespeicherten Fall.
             if(c is {Cases:>0})T($"{c.Cases} {(c.Cases==1?"Fall":"Fälle")} insgesamt   ·   {stored} gespeichert",796,391,490,16,Fade);  // ↳ Die Summen oben umfassen auch ältere Fälle ohne Einzelbeleg.
-            if(c is not {Recent.Count:>0})Hint("Noch kein Schaden belegt. Ein versichertes Beet kann bei Trockenheit oder Staunässe an Ertrag oder Güte verlieren. Der Beleg entsteht bei der Ernte.",546,460,900,Ink,18,25);  // ↳ Erklärt, wann die ersten Belege erscheinen.
+            if(c is not {Recent.Count:>0})Hint("Noch kein Schaden belegt. Bei der letzten Teilernte siehst du hier den Grund, fehlende Stücke, Güteverlust und Erstattung.",546,460,900,Ink,18,25);  // ↳ Erklärt, wann die ersten Belege erscheinen.
             else foreach(var claim in c.Recent.AsEnumerable().Reverse().Skip(claimPage*ClaimsPerPage).Take(ClaimsPerPage)){  // ↳ Beginnt mit dem neuesten Schaden und zeigt pro Seite bis zu drei Fälle.
                 Hint(V.ExplainClaim(claim),546,455+105*coverClaims,910,Ink,17,24);  // ↳ Reserviert je Fall Platz für vier Zeilen.
                 coverClaims++;  // ↳ Zählt nur tatsächlich sichtbare Belege.
             }  // ↳ Ende der Belegliste
             return;  // ↳ Verhindert die gleichzeitige Anzeige von Belegen und Kündigung.
         }  // ↳ Ende der Belegansicht
-        T("Ernteversicherung gegen Trockenheit und Staunässe",546,391,910,25,Ink,false,true);  // ↳ Benennt die beiden versicherten Risiken.
-        Hint($"Freiwillig. Versichert sind Beete im Freiland, die du nach Vertragsbeginn säst. Der Beitrag je Nacht ist ein Anteil am Grundpreis der geplanten Ernte, gegen Staunässe je nach Boden und Drainage. Nach der Ernte erstattet die Police {Measures.Number(CropCover.Share*100,Unit.Percent)} % des belegten Schadens durch Trockenheit oder Fäulnis zum Grundpreis.",546,453,900,Fade,18,26);  // ↳ Zeigt Voraussetzungen und Erstattung vor dem Vertragsabschluss.
-        T($"Trockenperioden {Valley.DryRuleNames[V.DryRule]}   ·   Dauerregen {Valley.DryRuleNames[V.WetRule]}",546,638,900,18,Ink);  // ↳ Ordnet die Police den aktuellen Wetterregeln zu.
+        bool active=c is {Running:true};  // ↳ Keine Wahl anbieten, solange eine Police läuft.
+        string title=!active?"Freilandbeete versichern":c!.Frost?"Ernteversicherung mit Spätfrost":"Ernteversicherung ohne Spätfrost";  // ↳ Zeigt alten Höfen den tatsächlichen Schutz.
+        T(title,546,391,900,24,Ink,false,true);  // ↳ Benennt die gewählte Deckung über dem Beitrag.
+        Hint($"Ab der Aussaat im Freiland. Die Grunddeckung ersetzt {Measures.Number(CropCover.Share*100,Unit.Percent)} % des Wertverlusts durch Trockenheit und Staunässe. Der Beitrag richtet sich nach Erntewert, Boden und Drainage. Hagel bleibt ausgeschlossen.",546,437,900,Ink,17,25);  // ↳ Erklärt Grundlage und Grenze der Zahlung.
+        string frost=V.FrostRule==0?"Spätfrost ist ausgeschaltet.":$"Spätfrost ab dem zweiten Frühling · zusätzlich {Valley.CoverRule(V.FrostRule)} im Frühling";  // ↳ Nennt den Satz vor dem persönlichen Zu- oder Abschlag.
+        T(active&&!c!.Frost?"Spätfrost ist in dieser Police nicht enthalten.":frost,546,543,900,17,Ink);  // ↳ Trennt den Zusatzschutz von der Grunddeckung.
+        string tariff=V.CoverAdjustment switch{<0=>"10 % Rabatt · bisher ohne Erstattung",>0=>"10 % Zuschlag · Erstattungen über Beiträgen",_=>"Grundtarif"};  // ↳ Die Stufe ist bis zur Kündigung fest.
+        T($"{tariff} bei Abschluss · ab 10 € Beiträgen zählt die bisherige Bilanz",546,582,900,16,Fade);  // ↳ Gibt die Mindesthöhe der gezahlten Beiträge an.
+        T($"Trockenheit {Valley.DryRuleNames[V.DryRule]}   ·   Regen {Valley.DryRuleNames[V.WetRule]}   ·   Spätfrost {Valley.DryRuleNames[V.FrostRule]}",546,637,900,17,Ink);  // ↳ Zeigt auch abgeschaltete Regeln vor dem Kauf.
         if(c is {Running:true})Button(546,702,330,47,"Police beenden",()=>App.Act(V.EndCover(),true),  // ↳ Bietet bei aktiver Police die Kündigung an.
             advice:"Beiträge und Erstattungen enden ab heute Nacht. Ein neuer Vertrag gilt nur für neue Aussaaten.");  // ↳ Erklärt die Folgen einer Kündigung.
-        else ConfirmButton(546,702,330,47,"Police abschließen",()=>App.Act(V.TakeCover(),true),blocked:V.CoverBlock(),primary:true);  // ↳ Verwendet die bestehende Abschlussprüfung.
+        else{  // ↳ Wahl vor der ersten Abbuchung.
+            ConfirmButton(546,702,330,47,"Police abschließen",()=>App.Act(V.TakeCover(),true),blocked:V.CoverBlock(),primary:true,advice:"Grunddeckung ohne Spätfrost. Ab jetzt neu gesäte Beete im Freiland.");  // ↳ Der bisherige Weg ändert seinen Umfang nicht.
+            ConfirmButton(898,702,425,47,"Mit Spätfrost abschließen",()=>App.Act(V.TakeCover(true),true),blocked:V.CoverBlock(true),advice:"Grunddeckung und Spätfrost. Kosten für Frost nur im Frühling ab Jahr zwei. Bei der Ernte zählt jeder Verlust nur einmal.");  // ↳ Der Spielkern prüft die Freigabe erneut.
+        }  // ↳ Ende der Tarifwahl.
     }  // ↳ Ende von CoverPage
 
     void PartsOffers(){  // ↳ Definiert die Aktion PartsOffers
