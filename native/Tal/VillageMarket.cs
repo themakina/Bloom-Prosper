@@ -137,6 +137,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     internal string DealPayment {get;private set;}="";  // ↳ Erklärt die vereinbarte Abrechnung bei Fehlmenge.
     int dealCrossed;  // ↳ Gilt jeweils für dieselbe Vorschau wie die Terminzeilen.
     internal string DealCrossNote {get;private set;}="";  // ↳ Zeigt die geschützte Menge getrennt von der freien Ernte.
+    static readonly string[] stakes=Enumerable.Range(1,5).Select(i=>$"Strafe {5*i} % · Bonus {2*i} %").ToArray();  // ↳ Jede höhere Prämie verlangt das passende höhere Ausfallrisiko.
+    internal string DealRiskFigures {get;private set;}="";  // ↳ Die sichtbare Eurorechnung hält Strafe je Abend und Gesamtbonus auseinander.
     void DealConditions(){  // ↳ Eigene Wahl vor der Unterschrift und feste Bedingungen des laufenden Vertrags.
         var d=DisplayDeal;  // ↳ Bei aktiven Verträgen gilt auch nach dem Wechsel der Preiskurve ausschließlich die Zusage.
         bool partial=d?.AllowPartial??draftPartial;  // ↳ Ein alter Vertrag bleibt bei der Vollabholung.
@@ -157,20 +159,21 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         DealPayment=partial?$"Je abgeholtem Stück {Euro.Show(price/units)}. Keine Nachlieferung.":  // ↳ Keine Nachforderung des fehlenden Anteils.
             "Keine Abholung. Die Ware bleibt im Haus.";  // ↳ Bei der Vollregel entsteht bei einer Lücke kein Erlös.
         if(partial&&(d?.Schedule??draftCycle).Spot)DealPayment="Tagespreis je abgeholtem Stück. Keine Nachlieferung.";  // ↳ Die beim Abschluss gezeigte Vergleichssumme ist kein garantierter Erlös.
-        T(DealPayment,841,637,518,17,Ink);  // ↳ Die Entscheidung zwischen Erlös und zurückbehaltener Ware bleibt sichtbar.
-        if(dealCrossed>0){  // ↳ Die Tabelle rechnet diese Ernte nicht zur Deckung hinzu.
-            T($"Strafe bis {Euro.Show(penalty)} je Fehltermin, höchstens die Kasse.",841,664,518,17,Ink);  // ↳ Beide Grenzen bleiben auch bei einer Kreuzung sichtbar.
-            DealCrossNote=$"{dealCrossed} Stück nur bei Aufgabe der Kreuzung";  // ↳ Nicht als bereits eingeplante oder abgeholte Ware ausgeben.
-            T(DealCrossNote,841,691,518,17,Green,false,true);  // ↳ Gilt im Gesamtplan und in der Ansicht je Abend.
-        }else{  // ↳ Ohne geschützte Pflanzen steht mehr Platz für die Abrechnung zur Verfügung.
-            T($"Je Fehltermin einmal bis {Euro.Show(penalty)} Strafe.",841,664,518,17,Ink);  // ↳ Nennt die Obergrenze je Termin.
-            T("Höchstens die Kasse vor der Abholung.",841,691,518,17,Ink);  // ↳ Die Zahlung für eine Teilmenge erhöht diese Grenze nicht.
-        }  // ↳ Ende der Hinweise zur Deckung.
-        T((d?.Schedule??draftCycle).Spot?"Strafe und Bonus bleiben fest. Bonus nur bei voller Folge.":"Schon ein fehlendes Stück kostet den Bonus.",841,718,518,17,Ink);  // ↳ Als vollständig gilt nur die vereinbarte Menge jedes Abends.
+        T(DealPayment,841,626,518,17,Ink);  // ↳ Der Hinweis zur Teilabholung bleibt unabhängig vom gewählten Anteil sichtbar.
+        var rule=d?.Schedule??draftCycle;decimal bonus=d?.Bonus??dealQuote!.Bonus;  // ↳ Alle Geldwerte kommen aus der bestehenden Vertragsrechnung.
+        string reward=d!=null&&(d.Missed>0||d.Notice!=null)?"Bonus entfällt":$"Bonus {Euro.Show(bonus)}";  // ↳ Kein erreichbarer Bonus nach Kündigung oder Ausfall.
+        DealRiskFigures=$"Je Fehltermin bis {Euro.Show(penalty)} · {reward}";  // ↳ Die Zahlung bleibt auch bei Tagespreis in genau dieser Höhe vereinbart.
+        T(DealRiskFigures,841,652,518,17,Ink,false,true);  // ↳ Die konkrete Auswirkung der Wahl steht direkt darüber.
+        if(dealCrossed>0)DealCrossNote=$"{dealCrossed} Stück nur bei Aufgabe der Kreuzung";  // ↳ Eine gekreuzte Mutter wird nicht automatisch geerntet.
+        T(dealCrossed>0?DealCrossNote:"Strafe höchstens in Höhe der Kasse vor Abholung.",841,677,518,16,dealCrossed>0?Green:Ink);  // ↳ Ohne Zuchtvorbehalt die Obergrenze auf der Karte erläutern.
+        if(d==null)Choice("deal.stake",841,692,518,stakes,rule.Strength/20-1,i=>{  // ↳ Standard bleibt die bisherige Stufe von 25 und zehn Prozent.
+            if(i is >=0 and <5)draftCycle=draftCycle with{Stake=i==4?null:(i+1)*20};  // ↳ Die Wahl verändert nur den unbestätigten Vertragsentwurf.
+        },"Strafe je Fehltermin bis zur vorherigen Kasse. Bonus nur für alle vollen Abende. Beide Beträge stehen bei Unterschrift fest.");  // ↳ Erklärt auch die feste Bezugsgröße bei Tagespreis.
+        else T(stakes[rule.Strength/20-1]+" · fest vereinbart",841,712,518,17,Green);  // ↳ Im laufenden Vertrag nur die vereinbarte Stufe anzeigen.
         if(d?.Pickups is {Count:>0} list&&partial){  // ↳ Im laufenden Vertrag den jüngsten Beleg ausweisen.
             var last=list[^1];  // ↳ Die Buchungen stammen aus dem geladenen Nachweis.
             T($"Tag {last.Day} · {last.Units}/{units} Stück · +{Euro.Show(last.Paid)} · −{Euro.Show(last.Fee)}",841,748,518,17,Green);  // ↳ Erlös und gezahlte Strafe bleiben als zwei Beträge erkennbar.
-        }else T("Am Buchungslimit entfallen Abholung und Strafe.",841,748,518,17,Fade);  // ↳ Ein technischer Ausfall kostet keine Ware.
+        }else T(dealCrossed>0?"Strafe bis zur Kasse. Bonus nur bei voller Folge.":"Bonus nur bei voller Folge. Keine Strafe am Buchungslimit.",841,748,518,16,Fade);  // ↳ Ein technischer Ausfall kostet keine Ware.
     }  // ↳ Ende der Bedingungen.
     int firstDealDay=-1;  // ↳ Die Beschriftung der Abholabende hängt nur vom aktuellen Spieltag ab.
     string[] dealStarts=[];  // ↳ Verwendet die Kalenderdaten während des ganzen Tages wieder.

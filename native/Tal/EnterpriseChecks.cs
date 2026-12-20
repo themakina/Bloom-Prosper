@@ -188,6 +188,23 @@ public partial class Main  // ↳ Definiert die Klasse Main
         LoadWorld(original);yield return 0;  // ↳ Die vorhandene Probe setzt vor der tatsächlichen Aussaat fort.
         GD.Print("OK SAATFROST 3D · vier Abende vor der Aussaat, Frost und Güte B, Vergleich mit A, Laden, keine Buchung");  // ↳ Nur nach beiden vollständigen Folgen ausgeben.
     }  // ↳ Ende des Vergleichs im Saatplan.
+    IEnumerable<int> StakeChecks(){  // ↳ Die Eurowerte müssen unmittelbar auf eine andere Vereinbarung reagieren.
+        phase="Abholanteil";int previous=Desk.Text;Desk.Text=120;LoadWorld(Valley.Create(263));yield return 0;  // ↳ Alte Höfe verwenden ohne Auswahl die bisherige volle Stufe.
+        V.F.Money=200;var before=ValleyStore.Encode(V);Open("village");yield return 0;if(!Ui.DealView){Hit("Liefervertrag");yield return 0;}  // ↳ Bis zur ausdrücklichen Zusage bleibt die Kasse unberührt.
+        Choose("price-history",Array.IndexOf(Valley.Content.Goods.Keys.Where(Valley.Produce).ToArray(),"radish"));yield return 0;  // ↳ Ein bekannter Abnahmepreis für acht Stück.
+        Choose("deal.first",0);yield return 0;Choose("deal.count",1);yield return 0;Choose("deal.interval",0);yield return 0;  // ↳ Für zwei tägliche Abende die vollständige Bonussumme vergleichen.
+        var levels=Ui.Widget<OptionButton>("deal.stake");var plan=Ui.DealRows.ToArray();  // ↳ Die fachliche Lücke darf von der Geldregel nicht abhängen.
+        bool Shown(decimal fee,decimal bonus)=>Ui.DealRiskFigures.Contains(Euro.Show(fee))&&Ui.DealRiskFigures.Contains(Euro.Show(bonus));  // ↳ Stets beide Seiten des Angebots prüfen.
+        Must(levels.Visible&&levels.Selected==4&&levels.ItemCount==5&&Shown(30.30m,24.24m),"Bisheriger voller Anteil");  // ↳ Kein stiller Verzicht auf den bisher zugesagten Bonus.
+        Choose("deal.stake",0);Hit("Liefervertrag schließen");yield return 0;Must(V.Deal==null&&Shown(6.06m,4.85m),"Kleinste Stufe braucht neue Bestätigung");  // ↳ Der alte Knopf darf die neue Auswahl nicht binden.
+        Choose("deal.stake",1);yield return 0;Ui.AuditPremium();  // ↳ Bei 10 Prozent Strafe beträgt die Prämie vier Prozent der Gesamtsumme.
+        Must(Shown(12.12m,9.70m)&&Ui.DealRows.SequenceEqual(plan)&&before.SequenceEqual(ValleyStore.Encode(V)),"Gleiche Abendfolge bei geänderter Strafe und Prämie");  // ↳ Keine Änderung der Machbarkeitsprüfung oder der Warenverwendung.
+        Hit("Liefervertrag schließen");yield return 0;LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Damit die folgende Zahlung wirklich aus der gesicherten Vereinbarung stammt.
+        Open("village");yield return 0;if(!Ui.DealView){Hit("Liefervertrag");yield return 0;}  // ↳ Die Auswahl darf jetzt nicht mehr veränderbar sein.
+        Must(!levels.Visible&&Shown(12.12m,9.70m)&&V.Deal!.Schedule.Stake==40&&V.Finish().Ok&&V.Finish().Ok&&V.F.Money==187.88m,"Ein Ausfall ohne rückwirkende Änderung");  // ↳ Die zweite Lieferung ist zu diesem Zeitpunkt noch offen.
+        Desk.Text=previous;LoadWorld(Valley.Create(263));yield return 0;  // ↳ Die folgenden Proben starten ohne Restverpflichtung.
+        GD.Print("OK ABHOLANTEIL 3D · 120 % · volle und kleinste Stufe, unveränderte Terminfolge, 12,12 Euro Strafe statt 30,30 nach Laden");  // ↳ Erst nach dem tatsächlichen ersten Fehltermin melden.
+    }  // ↳ Ende der Stufenprobe.
     IEnumerable<int> LongSeriesChecks(){  // ↳ Eine lange Vertragsfolge bleibt in derselben Karte seitenweise lesbar.
         phase="Abholjahr";int previous=Desk.Text;Desk.Text=120;LoadWorld(Valley.Create(263));yield return 0;  // ↳ Die Bedienelemente werden bei großer Schrift geprüft.
         V.F.Money=200;var before=ValleyStore.Encode(V);Open("village");yield return 0;if(!Ui.DealView){Hit("Liefervertrag");yield return 0;}  // ↳ Die längste Folge beginnt morgen.
@@ -1133,6 +1150,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         AddTomato();Open("village");yield return 0;  // ↳ Die letzte freie Lagereinheit ersetzt die Ernte.
         Must(Ui.DealRows.All(w=>w.NightRisk==0)&&Ui.DealHarvestNote.Contains("Einlagerung"),"Passende Ersatzware hebt die Warnung auf");  // ↳ Der tatsächliche Frost auf dem Beet löst keine pauschale Warnung aus.
         foreach(int frame in DealCycleChecks())yield return frame;  // ↳ Prüft zusätzlich die Wahl und die laufenden Termine nach dem Laden.
+        foreach(int frame in StakeChecks())yield return frame;  // ↳ Freiwillige Bonus- und Strafwahl vor der Laufzeitprobe prüfen.
         foreach(int frame in LongSeriesChecks())yield return frame;  // ↳ Die größte Zahl an Abenden und den Rückweg zum Wochenplan prüfen.
         foreach(int frame in MarketRateChecks())yield return frame;  // ↳ Die neue Auswahl und frühere Einnahmen in derselben Karte prüfen.
         foreach(int frame in FollowOfferChecks())yield return frame;  // ↳ Prüft die freiwillige Fortsetzung vor der Kündigungsprobe.

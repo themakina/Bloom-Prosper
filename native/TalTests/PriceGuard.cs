@@ -764,6 +764,8 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
         Reject(legacy,d=>d.Next=6,"Altfrist verschoben");  // ↳ Die neue Wahl darf den Altvertrag nicht nachträglich verlängern.
         Reject(legacy,d=>{d.Cycle=cycle;d.Next=6;},"Vorlauf ohne Beleg");  // ↳ Ein passend verschobener Termin braucht eine neue Zusage.
         Require(v.SignDeal(q).Ok,"Spätere Abholung bestätigen");var signed=Save(v);  // ↳ Erst jetzt besteht die Bindung.
+        Reject(signed,d=>{var weaker=cycle with{Stake=20};d.Cycle=weaker;d.Rate=d.Rate! with{Cycle=weaker};d.Penalty=6.06m;},"Geringere Strafe trotz unverändertem Bonus");  // ↳ Zwei geänderte Abreden dürfen keinen höheren Vorteil erzeugen.
+        Reject(signed,d=>{var stronger=cycle with{Stake=120};d.Cycle=stronger;d.Rate=d.Rate! with{Cycle=stronger};d.Penalty=36.36m;d.Bonus=58.18m;},"Anteil jenseits der höchsten erlaubten Stufe");  // ↳ Auch rechnerisch zusammenpassende Werte brauchen eine gültige Wahl.
         Reject(signed,d=>{var bad=cycle with{Start=3};d.Cycle=bad;d.Next=4;d.Rate=d.Rate! with{Cycle=bad};},"Doppelte Darstellung des Standardvorlaufs");  // ↳ Auch bei gleichem Preis und stimmigem Datum eine unzulässige Doppelbelegung abweisen.
         Reject(signed,d=>d.Next=4,"Rückfall auf Standardfrist");  // ↳ Die Frist bleibt an den gewählten Vorlauf gebunden.
         Reject(signed,d=>d.Rate=other.Rate,"Falscher Preisbeleg");  // ↳ Ein anderer Start bei identischem Kurs ist unzulässig.
