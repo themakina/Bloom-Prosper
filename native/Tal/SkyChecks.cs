@@ -7,8 +7,8 @@ public partial class Main  // ↳ Ergänzt die Clientproben um die Wetterstation
     // Wetterstation mit Talprognose (BP-103.17). Geprüft werden der Verweis „Wetter morgen“ in der Hofübersicht, das
     // Fenster ohne Station, der Sperrgrund ohne Geld, der Kauf über die Hauptschaltfläche mit einer einzigen Buchung,
     // die gesperrte zweite Aufstellung, die Standortwahl mit Vorige, Nächste und Zeigen, das kostenlose Umstellen an
-    // ein Beet, die Rückschau nach zwei Messungen, die Talprognose im Talboten, die Hofsuche, der Weg zum Talboten und
-    // die Regeln für Bedienelemente. Das Ansehen ohne Kauf ändert den Spielstand nicht.
+    // ein Beet, die Rückschau nach zwei Messungen, der Verweis zum Talboten mit seiner Talprognose, die Hofsuche und die
+    // Regeln für Bedienelemente. Das Ansehen ohne Kauf ändert den Spielstand nicht.
     IEnumerable<int> SkyChecks(){  // ↳ Liefert die Bildschritte der Probe.
         phase="Wetterstation";  // ↳ Benennt Fehlermeldungen dieser Probe.
         LoadWorld(Valley.Create(263));Open("");yield return 0;  // ↳ Ein frischer Hof ohne Station und mit Startgeld.
@@ -89,7 +89,7 @@ public partial class Main  // ↳ Ergänzt die Clientproben um die Wetterstation
         Must(Panel=="sky","Hofsuche führt zur Wetterstation");  // ↳ Das Fenster ist offen.
         Open("");yield return 0;  // ↳ Schließt das Fenster.
         Must(Ui.FaceIssues.Count==issues,"Bedienregeln\n"+string.Join("\n",Ui.FaceIssues));  // ↳ Keine neuen Befunde der Bedienregeln.
-        GD.Print($"OK WETTERSTATION FENSTER · Hofübersicht, Talbote und Hofsuche führen hinein · Kauf ohne Geld gesperrt, einmal für {Euro.Show(WeatherStation.Price)} gebucht · "+  // ↳ Meldet das Ergebnis.
+        GD.Print($"OK WETTERSTATION FENSTER · Hofübersicht und Hofsuche führen hinein, der Verweis zum Talboten zeigt dort die Talprognose · Kauf ohne Geld gesperrt, einmal für {Euro.Show(WeatherStation.Price)} gebucht · "+  // ↳ Meldet das Ergebnis.
             $"Standortwahl, Zeigen und kostenloses Umstellen ans Beet · Rückschau nach zwei Messungen ohne Ortsangabe · {regions} Bedienflächen ohne Überlagerung · Ansehen ohne Wirkung");  // ↳ Zählt die geprüften Flächen.
     }  // ↳ Ende von SkyChecks
 }  // ↳ Ende von Main
