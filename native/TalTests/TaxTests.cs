@@ -1,0 +1,256 @@
+using static Tal.FarmFixtures;  // ↳ Verwendet die gemeinsamen Hofproben für Spielstände.
+using Bloom;  // ↳ Nutzt Euro und Ergebnisse des Kerns.
+namespace Tal;  // ↳ Ordnet die Probe dem Tal zu.
+
+// BP-071.10 · Steuern auf den Hofgewinn. Tarifwerte nach § 32a EStG 2026 und Prüfung fremder Tarife, die Rechnung des
+// Bescheids mit Freibetrag, Verlustvortrag und Schätzung, der Jahreslauf auf einem Hof über drei Steuerjahre mit
+// Erklärung, Bescheid, Nachzahlung, Vorauszahlungen, Säumnis- und Verspätungszuschlag, Erstattung und angekündigtem
+// Tarif, manipulierte Spielstände und ein gespielter Hof über zwei Jahre, dessen Steuerjahr Tag für Tag aus Tagesbuch
+// und Betriebsrechnung nachgerechnet wird. Alles läuft über die gewöhnlichen Befehle des Kerns.
+public static class TaxTests  // ↳ Bündelt die Kernproben der Steuern.
+{  // ↳ Beginn von TaxTests
+    static void Check(bool ok,string detail){if(!ok)throw new InvalidOperationException("Steuern · "+detail);}  // ↳ Bricht mit der Kennung dieser Probe ab.
+    static void Good(Result r)=>Check(r.Ok,r.Message);  // ↳ Verlangt eine erfolgreiche Aktion.
+    static void Refused(Result r,string start,string what)=>Check(!r.Ok&&r.Message.StartsWith(start,StringComparison.Ordinal),what+" · "+r.Message);  // ↳ Verlangt eine Ablehnung mit dem erwarteten Grund.
+    static void Reject(Valley v,string what){  // ↳ Ein manipulierter Spielstand darf nicht gespeichert werden.
+        try{ValleyStore.Encode(v);Check(false,"Manipulation angenommen · "+what);}  // ↳ Das Speichern muss scheitern.
+        catch(InvalidDataException){}  // ↳ Die Spielstandprüfung lehnt ab.
+    }  // ↳ Ende von Reject
+    static void Until(Valley v,int day){while(v.F.Day<day)Good(v.Finish());}  // ↳ Beendet Tage bis zum gewünschten Tag.
+    static Valley Reload(Valley v)=>CheckedReload(v,Check);  // ↳ Vergleicht die Speicherbytes nach dem Laden.
+    // Summe eines Kontos über alle aufbewahrten Tagesbücher und das heutige.
+    static decimal Booked(Valley v,string account,bool income)=>  // ↳ Einnahmen oder Ausgaben eines Kontos.
+        v.F.Reports.Select(r=>r.Log).Append(v.F.Log).Sum(log=>(income?log.Income:log.Expense).GetValueOrDefault(account));  // ↳ Alle Tage zusammen.
+    static bool Noted(Valley v,string start)=>v.Notices.Any(n=>n.Text.StartsWith("Finanzamt · "+start,StringComparison.Ordinal));  // ↳ Steht die Meldung in der Hofpost?
+    static bool Logged(Valley v,string start)=>v.F.Reports.Select(r=>r.Log).Append(v.F.Log).Any(log=>log.Events.Any(e=>e.StartsWith("Finanzamt · "+start,StringComparison.Ordinal)));  // ↳ Steht die Zeile im Tagesbericht?
+    static TaxYear Year(Valley v,int year)=>v.Taxes!.Years.Single(y=>y.Year==year);  // ↳ Das Steuerjahr im Steuerbuch.
+    // Ein Steuerjahr mit festen Summen für die Rechenproben.
+    static TaxYear Sample(int days,decimal revenue,decimal expenses,decimal depreciation,decimal prepaid=0)=>  // ↳ Baut ein abgeschlossenes Jahr.
+        new(){Year=1,From=1,To=days,Days=days,Revenue=revenue,Sales=revenue,Expenses=expenses,Depreciation=depreciation,Prepaid=prepaid,Closed=true};  // ↳ Alle Tage steuerpflichtig.
+
+    public static void Run(){  // ↳ Führt alle Proben der Steuern aus.
+        Tariff();  // ↳ Tarif 2026 und Prüfung fremder Tarife.
+        Notice();  // ↳ Rechnung von Erklärung und Bescheid.
+        Years();  // ↳ Drei Steuerjahre auf einem Hof.
+        Manipulated();  // ↳ Manipulierte Spielstände.
+        Farm();  // ↳ Gespielter Hof über zwei Jahre.
+    }  // ↳ Ende von Run
+
+    // Tarif 2026 an den Zonengrenzen und in jeder Zone, Stetigkeit an den Grenzen und Ablehnung fehlerhafter Tarife.
+    static void Tariff(){  // ↳ Prüft den Tarif.
+        var t=TaxTariff.Y2026;  // ↳ Der Standardtarif.
+        (decimal Income,decimal Tax)[] points=[(0,0),(12_348,0),(12_349,0),(15_394,511),(17_799,1_034),(19_305,1_399),(20_000,1_570),  // ↳ Grundfreibetrag und Zonen 2 und 3.
+            (21_325,1_901),(69_878,18_213),(69_879,18_213),(100_000,30_864),(277_825,105_550),(300_000,115_529),(12_348.99m,0),(-500,0)];  // ↳ 42 %, 45 %, Centbeträge und negative Einkommen.
+        foreach(var (income,tax) in points)Check(t.Tax(income)==tax,$"Tarif bei {income} € ergibt {t.Tax(income)} statt {tax}");  // ↳ Vergleicht mit der Handrechnung.
+        Check(t.Check()==null,"Tarif 2026 gültig · "+t.Check());  // ↳ Der eigene Tarif besteht die Prüfung.
+        (TaxTariff Bad,string Reason)[] wrong=[  // ↳ Je ein Fehler.
+            (t with{Law=1999},"Das Tarifjahr"),(t with{Edge2=12_000m},"Die Zonengrenzen"),(t with{Edge3=69_878.5m},"Die Zonengrenzen"),  // ↳ Jahr und Grenzen.
+            (t with{R4=.7m},"Koeffizienten"),(t with{R5=.4m},"Koeffizienten"),(t with{A2=-1m},"Koeffizienten"),  // ↳ Sätze und Koeffizienten.
+            (t with{Allowance=20_000m},"Freibetrag"),(t with{FlatVat=.3m},"Freibetrag"),(t with{C3=1_134.87m},"Der Tarif springt"),  // ↳ Freibetrag, Durchschnittssatz, Sprung.
+            (t with{D4=31_135.63m,D5=39_470.38m,C3=1_034.87m},"Der Tarif springt")];  // ↳ Sprung an der Grenze zu Zone 4.
+        foreach(var (bad,reason) in wrong)Check(bad.Check() is {} r&&r.StartsWith(reason,StringComparison.Ordinal),$"Fehlerhafter Tarif nicht erkannt · {reason} · {bad.Check()}");  // ↳ Jeder Fehler wird benannt.
+        var next=t with{Law=2027,Allowance=1_000m};  // ↳ Ein abweichender, gültiger Tarif.
+        Check(next.Check()==null&&next.Tax(20_000)==1_570,"Tarif mit höherem Freibetrag gültig");  // ↳ Der Freibetrag ändert den Tarif nicht.
+        Check(Valley.FlatVatIn(5_000,t)==361.78m&&Valley.FlatVatIn(0,t)==0,"Durchschnittssatz im Verkaufserlös");  // ↳ 7,8 % im Bruttobetrag.
+        Console.WriteLine($"OK STEUERN TARIF · § 32a EStG 2026 an {points.Length} Punkten von 0 € bis 300.000 € auf den Euro genau · {wrong.Length} fehlerhafte Tarife abgelehnt · Durchschnittssatz 7,8 % aus 5.000,00 € Verkauf {Euro.Show(Valley.FlatVatIn(5_000,t))}");  // ↳ Beleg für den Prüflauf.
+    }  // ↳ Ende von Tariff
+
+    // Erklärung und Bescheid aus festen Jahressummen: Hochrechnung auf 365 Tage, anteiliger Freibetrag, Verlustvortrag,
+    // Verlustjahr, Schätzung mit Aufschlag und Verspätungszuschlag, Freibetragsgrenze und Erstattung.
+    static void Notice(){  // ↳ Prüft die Rechnung des Bescheids.
+        var t=TaxTariff.Y2026;  // ↳ Tarif 2026.
+        var plain=Valley.Assess(Sample(56,6_000,2_500,400),0,t,false);  // ↳ 3.100 € Gewinn in 56 Tagen.
+        Check(plain is {Days:56,Profit:3_100,Base:3_100,Allowance:138.08m,Carry:0,Taxable:2_961.92m,Annual:19_305,Yearly:1_399,Tax:214.64m,LateFee:0,Loss:0,Estimated:false}&&  // ↳ Hochgerechnet 19.305 €, davon 56/365.
+            plain.Balance==214.64m,"Bescheid ohne Vortrag · "+plain);  // ↳ Nachzahlung in voller Höhe.
+        var carried=Valley.Assess(Sample(56,6_000,2_500,400),1_000,t,false);  // ↳ Dasselbe Jahr mit 1.000 € Verlustvortrag.
+        Check(carried is {Carry:1_000,Taxable:1_961.92m,Annual:12_787,Yearly:63,Tax:9.66m,Loss:0},"Bescheid mit Verlustvortrag · "+carried);  // ↳ Der Vortrag wird ganz verrechnet.
+        var part=Valley.Assess(Sample(56,6_000,2_500,400),5_000,t,false);  // ↳ Ein größerer Vortrag als der Gewinn.
+        Check(part is {Carry:2_961.92m,Taxable:0,Tax:0,Loss:2_038.08m},"Vortrag größer als Gewinn · "+part);  // ↳ Der Rest bleibt vorgetragen.
+        var loss=Valley.Assess(Sample(56,1_000,1_500,100),250,t,false);  // ↳ Ein Verlustjahr.
+        Check(loss is {Profit:-600,Base:-600,Allowance:0,Carry:0,Taxable:0,Tax:0,Loss:850},"Verlustjahr · "+loss);  // ↳ Der Verlust erhöht den Vortrag.
+        var estimate=Valley.Assess(Sample(56,6_000,2_500,400,160.98m),0,t,true);  // ↳ Schätzung nach Fristablauf.
+        Check(estimate is {Estimated:true,Base:3_410,Allowance:138.08m,Taxable:3_271.92m,Annual:21_325,Yearly:1_901,Tax:291.66m,LateFee:3.84m}&&  // ↳ 10 % Aufschlag, Mindestzuschlag 25 € je Monat anteilig.
+            estimate.Balance==134.52m,"Schätzung · "+estimate);  // ↳ Steuer und Zuschlag abzüglich Vorauszahlungen.
+        var guessLoss=Valley.Assess(Sample(56,1_000,1_500,100),250,t,true);  // ↳ Eine Schätzung erkennt keinen Verlust an.
+        Check(guessLoss is {Base:0,Tax:0,LateFee:0,Loss:250},"Schätzung im Verlustjahr · "+guessLoss);  // ↳ Der Vortrag bleibt unverändert.
+        var rich=Valley.Assess(Sample(56,10_000,0,0),0,t,false);  // ↳ Hochgerechnet über 30.700 €.
+        Check(rich is {Allowance:0,Annual:65_178}&&rich.Tax==decimal.Floor(t.Tax(65_178)*56m/365*100)/100,"Freibetragsgrenze · "+rich);  // ↳ Ohne Freibetrag.
+        var refund=Valley.Assess(Sample(56,6_000,2_500,400,272.39m),0,t,false);  // ↳ Zu hohe Vorauszahlungen.
+        Check(refund.Balance==214.64m-272.39m,"Erstattung · "+refund);  // ↳ Negativer Saldo ist eine Erstattung.
+        var shortYear=Valley.Assess(Sample(14,1_500,625,100),0,t,false);  // ↳ Nur eine Jahreszeit steuerpflichtig.
+        Check(shortYear is {Allowance:34.52m,Annual:19_305}&&shortYear.Tax==decimal.Floor(1_399m*14/365*100)/100,"Teiljahr · "+shortYear);  // ↳ Freibetrag und Steuer anteilig.
+        var raised=Valley.Assess(Sample(56,6_000,2_500,400),600,t with{Law=2027,Allowance=1_000m},false);  // ↳ Angekündigter Tarif mit höherem Freibetrag.
+        Check(raised is {Allowance:153.42m,Carry:600,Taxable:2_346.58m,Annual:15_294,Yearly:491,Tax:75.33m,Loss:0},"Tarif mit 1.000 € Freibetrag · "+raised);  // ↳ Freibetrag 1.000 € anteilig.
+        var empty=Valley.Assess(new TaxYear{Year=2,Prepaid=53.66m,Closed=true},120,t,false);  // ↳ Ein Jahr ohne steuerpflichtigen Tag.
+        Check(empty is {Days:0,Tax:0,Loss:120}&&empty.Balance==-53.66m,"Jahr ohne Tage erstattet die Vorauszahlung · "+empty);  // ↳ Nur die Vorauszahlung kommt zurück.
+        Console.WriteLine($"OK STEUERN BESCHEID · 3.100,00 € Gewinn in 56 Tagen ergeben hochgerechnet 19.305 € und {Euro.Show(plain.Tax)} Steuer · Freibetrag {Euro.Show(plain.Allowance)} anteilig bis 30.700 € · Verlustvortrag ganz, teilweise und aus Verlustjahr · Schätzung {Euro.Show(estimate.Tax)} mit Verspätungszuschlag {Euro.Show(estimate.LateFee)} ohne Verlust · Teiljahr, Erstattung und Tarif mit 1.000 € Freibetrag");  // ↳ Beleg für den Prüflauf.
+    }  // ↳ Ende von Notice
+
+    // Drei Steuerjahre auf einem ruhigen Hof mit gesetzten Jahressummen: Beginn, Zählung, Jahresabschluss, Erklärung,
+    // Bescheid, Nachzahlung, Vorauszahlungen, Säumnis, Schätzung, Erstattung, Tarifankündigung, Ende und Wiederbeginn.
+    static void Years(){  // ↳ Spielt die Steuerjahre durch.
+        var v=Valley.Create(263);  // ↳ Frischer Hof.
+        Check(v.F.Options.Length==14,"Vierzehn Tage je Jahreszeit");  // ↳ Die Handrechnung gilt für 56 Tage im Jahr.
+        Check(v.Taxes==null&&!v.Taxed&&v.TaxReturn()==null&&v.TaxTonight==0&&v.TaxReturnBlock()!=null&&!LogicAudit.Raw(v).Contains("\"taxes\"",StringComparison.Ordinal),"Ohne Regel kein Steuerbuch");  // ↳ Höfe ohne Regel speichern nichts.
+        Refused(v.SetTaxRule(false),"Es läuft keine Steuerpflicht","Ende ohne Beginn");  // ↳ Nichts zu beenden.
+        Refused(v.ProposeTaxTariff(TaxTariff.Y2026,"Probe"),"Ohne Steuerpflicht","Tarif ohne Steuerbuch");  // ↳ Kein Tarif ohne Regel.
+        Refused(v.FileTaxReturn(Valley.Assess(Sample(56,1,0,0),0,TaxTariff.Y2026,false)),"Keine Erklärung offen","Erklärung ohne Steuerbuch");  // ↳ Keine Abgabe ohne Jahr.
+        v.F.Money=5_000;  // ↳ Genug Geld für alle Zahlungen.
+        Good(v.SetTaxRule(true));Refused(v.SetTaxRule(true),"Die Steuerpflicht läuft bereits","Doppelter Beginn");  // ↳ Beginn genau einmal.
+        var b=v.Taxes!;  // ↳ Das neue Steuerbuch.
+        Check(b is {Since:1,Ended:0,Counted:0,Paid:0,Prepay:0}&&v.Taxed&&b.Years.Count==0,"Steuerbuch am ersten Tag");  // ↳ Zählt ab heute.
+        v=Reload(v);  // ↳ Das Steuerbuch übersteht das Laden.
+
+        // Jahr 1 zählt Tag für Tag. Der letzte Tag kommt erst am ersten Abend von Jahr 2 dazu.
+        Until(v,57);b=v.Taxes!;  // ↳ Ende von Jahr 1.
+        Check(Year(v,1) is {Days:55,From:1,To:55,Closed:false}&&v.TaxYearNow==null,"Jahr 1 vor dem letzten Zähltag · Tage "+Year(v,1).Days);  // ↳ Gezählt bis vorgestern.
+        Until(v,58);  // ↳ Erster Abend von Jahr 2 schließt Jahr 1.
+        var y1=Year(v,1);  // ↳ Das abgeschlossene Jahr.
+        Check(y1 is {Days:56,To:56,Closed:true,Filed:0,Notice:null}&&v.PendingTaxYear==y1&&v.TaxReturnBlock()==null,"Jahr 1 abgeschlossen");  // ↳ Die Erklärung ist möglich.
+        Check(Noted(v,"Die Steuererklärung für Jahr 1 liegt bereit")&&Logged(v,"Die Steuererklärung für Jahr 1 liegt bereit"),"Hinweis auf die Erklärung");  // ↳ Hofpost und Tagesbericht.
+        Check(v.TaxDeadline(y1)==70&&v.NextPrepayDay==71&&v.TaxMonth==5,"Frist Ende Frühling, Vorauszahlung im Sommer");  // ↳ Tag 70 ist der letzte Frühlingstag von Jahr 2.
+        y1.Revenue=6_000;y1.Sales=5_000;y1.Expenses=2_500;y1.Depreciation=400;  // ↳ Feste Summen für die Handrechnung.
+        var draft=v.TaxReturn()!;  // ↳ Vorschau der Erklärung.
+        Check(draft is {Year:1,Tax:214.64m,Annual:19_305,Estimated:false}&&draft.Balance==214.64m,"Vorschau der Erklärung · "+draft);  // ↳ Wie in der Rechenprobe.
+        string before=LogicAudit.Raw(v);  // ↳ Spielstand vor der veralteten Abgabe.
+        y1.Revenue=6_001;Refused(v.FileTaxReturn(draft),"Die Zahlen haben sich geändert","Veraltete Erklärung");y1.Revenue=6_000;  // ↳ Neue Zahlen verlangen eine neue Vorschau.
+        Check(LogicAudit.Raw(v)==before,"Abgelehnte Abgabe ändert nichts");  // ↳ Kein Byte anders.
+        Good(v.FileTaxReturn(v.TaxReturn()!));Refused(v.FileTaxReturn(v.TaxReturn()!),"Die Erklärung für Jahr 1 ist abgegeben","Zweite Abgabe");  // ↳ Abgabe genau einmal.
+        Check(y1.Filed==58&&v.PendingTaxYear==y1&&v.TaxReturnBlock()!.StartsWith("Die Erklärung für Jahr 1 ist abgegeben",StringComparison.Ordinal),"Abgabe vermerkt");  // ↳ Der Bescheid folgt am Abend.
+        v=Reload(v);  // ↳ Abgabe übersteht das Laden.
+
+        // Bescheid am selben Abend, Nachzahlung nach einem Monat, Vorauszahlung je Jahreszeit.
+        Until(v,59);b=v.Taxes!;y1=Year(v,1);  // ↳ Abend der Abgabe.
+        Check(y1.Assessed==58&&y1.Notice is {Tax:214.64m,Estimated:false}&&v.PendingTaxYear==null&&v.LastAssessed==y1,"Bescheid für Jahr 1");  // ↳ Der Bescheid steht.
+        Check(b.Prepay==53.66m&&b.Open.SequenceEqual([new TaxDue(1,TaxClaim.Settlement,214.64m,63)]),"Nachzahlung bis Tag 63 · Vorauszahlung 53,66 €");  // ↳ Jahressteuer 1.399 € mal 14/365.
+        Check(Noted(v,"Steuerbescheid für Jahr 1 · Steuer 214,64 €, Nachzahlung 214,64 € bis Tag 63. Vorauszahlung ab jetzt 53,66 € je Jahreszeit."),"Meldung zum Bescheid");  // ↳ Hofpost nennt Betrag, Frist und Vorauszahlung.
+        Check(Year(v,2) is {Days:1,From:57,To:57}&&v.TaxYearNow==Year(v,2),"Jahr 2 zählt");  // ↳ Der erste Tag von Jahr 2 ist gezählt.
+        Until(v,63);Check(v.TaxTonight==214.64m,"Heute fällig");  // ↳ Die Hofkasse kennt den Betrag des Abends.
+        decimal cash=v.F.Money;Until(v,64);b=v.Taxes!;  // ↳ Zahlung am Fälligkeitsabend.
+        Check(b.Paid==214.64m&&b.Open.Count==0&&v.F.Reports[^1].Log.Expense.GetValueOrDefault(TaxBook.Tax)==214.64m&&v.F.Money-cash==v.F.Reports[^1].Log.Gain-v.F.Reports[^1].Log.Cost,"Nachzahlung über die Buchungsstelle");  // ↳ Genau ein Betrag im Tagesbuch.
+        var week=v.Earnings(7);  // ↳ Betriebsrechnung der letzten sieben Tage.
+        Check(week.Taxes==214.64m&&week.Running.All(x=>x.Name!=TaxBook.Tax)&&week.Result==week.Contribution-week.Losses-week.IdleLabour-week.Overheads-week.Depreciation-week.Disposal+week.Other-week.Interest-214.64m,"Steuern in eigener Zeile");  // ↳ Nicht unter den laufenden Kosten.
+        Until(v,72);b=v.Taxes!;  // ↳ Erster Abend des Sommers.
+        Check(Year(v,2).Prepaid==53.66m&&b.Paid==268.30m&&Logged(v,"Vorauszahlung für Jahr 2 bezahlt: 53,66 €"),"Vorauszahlung im Sommer");  // ↳ Dem Jahr gutgeschrieben.
+
+        // Säumnis: Ohne Geld bleibt die Vorauszahlung offen, nach einem angefangenen Monat kommt 1 % auf 50 € dazu.
+        Until(v,85);v.F.Money=10;Until(v,86);b=v.Taxes!;  // ↳ Herbstbeginn mit leerer Kasse.
+        Check(b.Open.SequenceEqual([new TaxDue(2,TaxClaim.Prepayment,53.66m,85)])&&v.F.Money==10&&Noted(v,"Vorauszahlung 53,66 € heute nicht gedeckt"),"Ungedeckte Vorauszahlung bleibt offen");  // ↳ Keine Überziehung.
+        Until(v,87);b=v.Taxes!;  // ↳ Ein Tag nach der Fälligkeit.
+        Check(b.Open.SequenceEqual([new TaxDue(2,TaxClaim.Prepayment,53.66m,85){Charged=1},new TaxDue(2,TaxClaim.Surcharge,.5m,86)])&&v.TaxTonight==54.16m&&  // ↳ 1 % von 50 €.
+            Noted(v,"Säumniszuschlag 0,50 € auf Vorauszahlung für Jahr 2"),"Säumniszuschlag nach einem Monat");  // ↳ Hofpost warnt.
+        v=Reload(v);v.F.Money=5_000;Until(v,88);b=v.Taxes!;  // ↳ Mit Geld wird beides am Abend bezahlt.
+        Check(b.Open.Count==0&&b.Paid==322.46m&&Year(v,2).Prepaid==107.32m&&v.F.Reports[^1].Log.Expense.GetValueOrDefault(TaxBook.Charges)==.5m,"Rückstand und Zuschlag bezahlt");  // ↳ Zuschlag auf eigenem Konto.
+
+        // Jahr 2 ohne Erklärung: Nach Ende des Frühlings schätzt das Finanzamt mit Aufschlag und Verspätungszuschlag.
+        Until(v,114);b=v.Taxes!;var y2=Year(v,2);  // ↳ Jahr 2 ist abgeschlossen.
+        Check(y2 is {Closed:true,Days:56,Prepaid:160.98m}&&Year(v,3).Prepaid==53.66m&&b.Paid==429.78m&&v.TaxDeadline(y2)==126,"Jahr 2 abgeschlossen, Vorauszahlung Jahr 3");  // ↳ Drei Vorauszahlungen in Jahr 2.
+        y2.Revenue=6_000;y2.Sales=6_000;y2.Expenses=2_500;y2.Depreciation=400;  // ↳ Feste Summen.
+        Until(v,127);  // ↳ Erster Sommertag von Jahr 3.
+        Refused(v.FileTaxReturn(v.TaxReturn()!),"Die Frist ist abgelaufen","Abgabe nach Fristende");  // ↳ Jetzt schätzt das Finanzamt.
+        Until(v,128);b=v.Taxes!;y2=Year(v,2);  // ↳ Abend der Schätzung.
+        Check(y2.Notice is {Estimated:true,Tax:291.66m,LateFee:3.84m,Prepaid:160.98m}&&y2.Filed==0&&Noted(v,"Steuerbescheid für Jahr 2 nach Schätzung"),"Schätzung nach Fristende");  // ↳ Wie in der Rechenprobe.
+        Check(b.Prepay==72.91m&&Year(v,3).Prepaid==126.57m&&b.Open.SequenceEqual([new TaxDue(2,TaxClaim.Settlement,130.68m,132),new TaxDue(2,TaxClaim.LateFee,3.84m,132)]),"Neue Vorauszahlung und Nachzahlung");  // ↳ Vorauszahlung aus der geschätzten Jahressteuer.
+        Until(v,133);b=v.Taxes!;  // ↳ Zahlung nach einem Monat.
+        Check(b.Open.Count==0&&b.Paid==637.21m&&Booked(v,TaxBook.Charges,false)==4.34m,"Nachzahlung und Verspätungszuschlag bezahlt");  // ↳ Zuschläge 0,50 € und 3,84 €.
+
+        // Tarifankündigung für das nächste Jahr, mit Prüfung von Tarif und Quelle.
+        var raised=TaxTariff.Y2026 with{Law=2027,Allowance=1_000m};  // ↳ Höherer Freibetrag.
+        Refused(v.ProposeTaxTariff(TaxTariff.Y2026 with{R4=.7m},"Probe"),"Koeffizienten","Ungültiger Tarif");  // ↳ Wird nicht angekündigt.
+        Refused(v.ProposeTaxTariff(raised," "),"Nenne die Quelle","Tarif ohne Quelle");  // ↳ Herkunft ist Pflicht.
+        Refused(v.ProposeTaxTariff(raised,new string('Q',81)),"Nenne die Quelle","Zu lange Quelle");  // ↳ Höchstens 80 Zeichen.
+        Good(v.ProposeTaxTariff(raised,"Probe Steuerdaten"));b=v.Taxes!;  // ↳ Gilt ab Jahr 4.
+        Check(b.Next==raised&&b.NextFrom==4&&b.Source=="Probe Steuerdaten"&&v.TaxTariffNow==TaxTariff.Y2026,"Ankündigung gilt erst im nächsten Jahr");  // ↳ Jahr 3 behält seinen Tarif.
+        v=Reload(v);  // ↳ Die Ankündigung übersteht das Laden.
+
+        // Jahr 3 mit Verlust: Erklärung, Erstattung aller Vorauszahlungen, Verlustvortrag. Jahr 4 hat den neuen Tarif.
+        Until(v,170);b=v.Taxes!;var y3=Year(v,3);  // ↳ Jahr 3 ist abgeschlossen.
+        Check(y3 is {Closed:true,Prepaid:272.39m}&&Year(v,4).Tariff==raised&&b.Tariff==raised&&b.Next==null&&v.TaxTariffNow==raised,"Neuer Tarif ab Jahr 4");  // ↳ Die Ankündigung ist eingelöst.
+        y3.Revenue=1_000;y3.Sales=1_000;y3.Expenses=1_500;y3.Depreciation=100;  // ↳ Ein Verlustjahr.
+        Good(v.FileTaxReturn(v.TaxReturn()!));cash=v.F.Money;  // ↳ Erklärung mit Verlust.
+        Until(v,171);b=v.Taxes!;y3=Year(v,3);  // ↳ Bescheid am Abend.
+        Check(y3.Notice is {Tax:0,Loss:600}&&b.Loss==600&&b.Prepay==0&&b.Refunded==272.39m&&v.F.Reports[^1].Log.Income.GetValueOrDefault(TaxBook.Refund)==272.39m&&  // ↳ Erstattung über die Buchungsstelle.
+            v.F.Money-cash==v.F.Reports[^1].Log.Gain-v.F.Reports[^1].Log.Cost&&Noted(v,"Steuerbescheid für Jahr 3 · Steuer 0,00 €, Erstattung 272,39 €."),"Erstattung und Verlustvortrag");  // ↳ Kasse wächst um die Erstattung.
+        Check(v.Earnings(2).Taxes==-272.39m,"Erstattung mindert die Steuerzeile");  // ↳ Nicht unter sonstigen Erträgen.
+        var y4=Year(v,4);  // ↳ Das laufende Jahr mit dem neuen Tarif.
+        var copy=new TaxYear{Year=4,From=1,To=56,Days=56,Revenue=6_000,Expenses=2_500,Depreciation=400,Prepaid=y4.Prepaid,Closed=true};  // ↳ Dieselben Summen wie Jahr 1.
+        Check(y4.Prepaid==72.91m&&Valley.Assess(copy,b.Loss,y4.Tariff!,false) is {Allowance:153.42m,Carry:600,Tax:75.33m,Loss:0},"Jahr 4 mit Vortrag und neuem Tarif");  // ↳ Wie in der Rechenprobe.
+
+        // Ende der Steuerpflicht: Ab dem Endtag zählt kein Tag mehr.
+        Good(v.SetTaxRule(false));Refused(v.SetTaxRule(false),"Es läuft keine Steuerpflicht","Doppeltes Ende");  // ↳ Ende genau einmal.
+        Until(v,174);  // ↳ Drei weitere Abende.
+        Check(Year(v,4) is {Days:2,From:169,To:170}&&!v.Taxed&&v.Taxes!.Ended==171,"Nach dem Ende zählt kein Tag");  // ↳ Tage 169 und 170 zählen.
+        v=Reload(v);  // ↳ Beendete Pflicht übersteht das Laden.
+        Console.WriteLine($"OK STEUERN JAHRESLAUF · Jahr 1 erklärt, Bescheid {Euro.Show(Year(v,1).Notice!.Tax)} und Nachzahlung nach einem Monat · Vorauszahlung {Euro.Show(53.66m)} je Jahreszeit, bei leerer Kasse offen, Säumniszuschlag 0,50 € · Jahr 2 geschätzt {Euro.Show(Year(v,2).Notice!.Tax)} mit Verspätungszuschlag · Jahr 3 Verlust mit Erstattung {Euro.Show(272.39m)} und Vortrag {Euro.Show(600)} · Tarifankündigung ab Jahr 4 · Ende nach Tag 170 · {Euro.Show(v.Taxes!.Paid)} gezahlt");  // ↳ Beleg für den Prüflauf.
+
+        // Ende und Beginn am selben Tag heben sich auf. Ein späterer Beginn zählt ab seinem Tag.
+        var w=Valley.Create(11);Good(w.SetTaxRule(true));Until(w,3);  // ↳ Zweiter Hof mit Pflicht ab Tag 1.
+        Good(w.SetTaxRule(false));Good(w.SetTaxRule(true));  // ↳ Ende und Widerruf am selben Tag.
+        Check(w.Taxes is {Since:1,Ended:0},"Widerruf am selben Tag");  // ↳ Der Beginn bleibt.
+        Until(w,5);Good(w.SetTaxRule(false));Until(w,8);Good(w.SetTaxRule(true));Until(w,10);  // ↳ Pause von Tag 5 bis 7.
+        Check(Year(w,1) is {Days:5,From:1,To:8}&&w.Taxes is {Since:8,Ended:0},"Pause zählt nicht · Tage "+Year(w,1).Days);  // ↳ Tage 1 bis 4 und 8, Tag 9 wird morgen gezählt.
+    }  // ↳ Ende von Years
+
+    // Manipulierte Steuerbücher werden beim Speichern und Laden abgelehnt.
+    static void Manipulated(){  // ↳ Prüft die Spielstandprüfung.
+        var v=Valley.Create(263);v.F.Money=5_000;Good(v.SetTaxRule(true));Until(v,58);  // ↳ Jahr 1 abgeschlossen.
+        var y1=Year(v,1);y1.Revenue=6_000;y1.Expenses=2_500;y1.Depreciation=400;  // ↳ Gewinn wie in der Rechenprobe.
+        Good(v.FileTaxReturn(v.TaxReturn()!));Until(v,64);  // ↳ Bescheid und Nachzahlung.
+        var b=v.Taxes!;y1=Year(v,1);var notice=y1.Notice!;decimal sales=y1.Sales;  // ↳ Gültiger Ausgangsstand.
+        Check(b.Paid==214.64m,"Ausgangsstand bezahlt");  // ↳ Zahlung im Tagesbuch.
+        (Action Break,Action Mend,string What)[] cases=[  // ↳ Je eine Manipulation mit Rücknahme.
+            (()=>b.Paid+=.01m,()=>b.Paid-=.01m,"Zahlung ohne Tagesbuch"),  // ↳ Mehr gezahlt als gebucht.
+            (()=>b.Refunded=1,()=>b.Refunded=0,"Erstattung ohne Tagesbuch"),  // ↳ Erstattung ohne Buchung.
+            (()=>y1.Notice=notice with{Tax=notice.Tax-1},()=>y1.Notice=notice,"Bescheid mit falscher Steuer"),  // ↳ Bescheid passt nicht zur Rechnung.
+            (()=>y1.Revenue+=1,()=>y1.Revenue-=1,"Jahressumme nach dem Bescheid"),  // ↳ Bescheid passt nicht mehr zum Jahr.
+            (()=>y1.Filed=0,()=>y1.Filed=58,"Erklärter Bescheid ohne Abgabe"),  // ↳ Schätzung und Abgabe widersprechen sich.
+            (()=>y1.Assessed=0,()=>y1.Assessed=58,"Bescheid ohne Tag"),  // ↳ Bescheid braucht seinen Tag.
+            (()=>b.Counted=v.F.Day,()=>b.Counted=v.F.Day-2,"Gezählter Tag in der Zukunft"),  // ↳ Heute ist noch nicht abgeschlossen.
+            (()=>b.Since=0,()=>b.Since=1,"Steuerbuch ohne Beginn"),  // ↳ Ohne Beginn kein Buch.
+            (()=>b.Loss=-1,()=>b.Loss=0,"Negativer Verlustvortrag"),  // ↳ Nur Eurobeträge ab null.
+            (()=>b.Open.Add(new(2,TaxClaim.Settlement,-5,70)),()=>b.Open.Clear(),"Negative Forderung"),  // ↳ Forderungen sind positiv.
+            (()=>b.Open.Add(new(2,(TaxClaim)9,5,70)),()=>b.Open.Clear(),"Unbekannte Forderung"),  // ↳ Nur bekannte Arten.
+            (()=>b.Open.AddRange(Enumerable.Range(0,TaxBook.Limit+1).Select(i=>new TaxDue(2,TaxClaim.Surcharge,1,64))),()=>b.Open.Clear(),"Zu viele Forderungen"),  // ↳ Begrenzte Liste.
+            (()=>{b.Next=TaxTariff.Y2026 with{R4=.7m};b.NextFrom=3;},()=>{b.Next=null;b.NextFrom=0;},"Ungültiger angekündigter Tarif"),  // ↳ Tarife werden beim Laden geprüft.
+            (()=>b.Next=TaxTariff.Y2026,()=>b.Next=null,"Ankündigung ohne Jahr"),  // ↳ Tarif und Jahr gehören zusammen.
+            (()=>b.Source=new string('Q',81),()=>b.Source=null,"Zu lange Quelle"),  // ↳ Höchstens 80 Zeichen.
+            (()=>y1.Sales=y1.Revenue+1,()=>y1.Sales=sales,"Verkäufe über den Einnahmen"),  // ↳ Verkäufe sind ein Teil der Einnahmen.
+            (()=>b.Years.Reverse(),()=>b.Years.Reverse(),"Jahre ungeordnet"),  // ↳ Jahre stehen aufsteigend.
+            (()=>v.S.Taxes=null,()=>v.S.Taxes=b,"Steuerzahlung ohne Steuerbuch"),  // ↳ Gebuchte Steuern brauchen ihr Buch.
+        ];  // ↳ Ende der Fälle
+        foreach(var (broken,mend,what) in cases){broken();Reject(v,what);mend();}  // ↳ Keiner dieser Stände darf gespeichert werden.
+        var r=Reload(v);  // ↳ Der echte Stand bleibt gültig.
+        Check(r.Taxes is {Paid:214.64m}&&Year(r,1).Notice==notice,"Gültiger Stand nach den Proben");  // ↳ Die Proben hinterlassen keine Spuren.
+        Console.WriteLine($"OK STEUERN SPIELSTAND · {cases.Length} manipulierte Steuerbücher abgelehnt (Zahlungen und Erstattungen gegen Tagesbuch, Bescheid gegen Rechnung, Tage, Beträge, Forderungen, Tarife, Reihenfolge) · gültiges Steuerbuch lädt bytegleich");  // ↳ Beleg für den Prüflauf.
+    }  // ↳ Ende von Manipulated
+
+    // Ein gespielter Hof aus dem Bilanzversuch mit Steuerpflicht ab Tag 1: Jedes Steuerjahr stimmt Tag für Tag mit
+    // Tagesbuch und Betriebsrechnung überein, Jahr 1 wird ohne Erklärung geschätzt, zwei geladene Kopien bleiben gleich.
+    static void Farm(){  // ↳ Prüft einen gespielten Hof.
+        Valley? played=null;  // ↳ Der Hof aus dem Versuch.
+        BalanceTrials.Play(263,112,setup:x=>{played=x;Good(x.SetTaxRule(true));});  // ↳ Zwei Jahre mit Ausbau und Verkauf.
+        var v=played!;var b=v.Taxes!;  // ↳ Hof und Steuerbuch nach dem Versuch.
+        Check(v.F.Day==113&&b.Counted==111,"Zwei Jahre gespielt bis Tag "+v.F.Day);  // ↳ Gezählt bis vorgestern.
+        var books=v.Books;  // ↳ Die Betriebsrechnung mit Abschreibung je Tag.
+        foreach(var year in new[]{1,2}){  // ↳ Rechnet beide Jahre nach.
+            decimal revenue=0,sales=0,expenses=0,wear=0;int days=0;  // ↳ Summen aus dem Tagesbuch.
+            foreach(var report in v.F.Reports.Where(r=>r.Year==year&&r.Day<=b.Counted)){  // ↳ Jeder gezählte Tag des Jahres.
+                var log=report.Log;var row=books.Days.Find(d=>d.Day==report.Day);  // ↳ Tagesbuch und Zeile der Betriebsrechnung.
+                revenue+=log.Gain-log.Income.GetValueOrDefault(TaxBook.Refund);  // ↳ Einnahmen ohne Erstattung.
+                sales+=log.Income.Where(p=>p.Key is "Markt" or "Direktverkauf" or "Lieferungen").Sum(p=>p.Value);  // ↳ Verkaufskonten.
+                expenses+=Math.Max(0,log.Cost-log.Expense.GetValueOrDefault(TaxBook.Tax)-log.Expense.GetValueOrDefault(TaxBook.Charges)-(row?.Invested.Values.Sum()??0));  // ↳ Ausgaben ohne Steuern und Anschaffungen.
+                wear+=(row?.Depreciation??0)+(row?.Disposal??0);days++;  // ↳ Abschreibung und Abgänge.
+            }  // ↳ Ende der Tage
+            var y=Year(v,year);  // ↳ Das Steuerjahr im Buch.
+            Check(y.Days==days&&y.Revenue==revenue&&y.Sales==sales&&y.Expenses==expenses&&y.Depreciation==wear,  // ↳ Tag für Tag gleich.
+                $"Jahr {year} · Buch {y.Days} Tage {y.Revenue}/{y.Expenses}/{y.Depreciation}, Tagesbuch {days} Tage {revenue}/{expenses}/{wear}");  // ↳ Nennt beide Seiten.
+        }  // ↳ Ende der Jahre
+        var y1=Year(v,1);  // ↳ Das erste Jahr.
+        Check(y1.Days==56&&y1.Revenue>0&&y1.Notice is {Estimated:true}&&y1.Assessed==71,"Jahr 1 nach Fristende geschätzt");  // ↳ Niemand hat erklärt.
+        decimal taxes=Booked(v,TaxBook.Tax,false)+Booked(v,TaxBook.Charges,false)-Booked(v,TaxBook.Refund,true);  // ↳ Steuern im Tagesbuch.
+        Check(b.Paid-b.Refunded==taxes&&v.Earnings(112).Taxes==taxes&&TaxBook.Valid(v.S),"Steuern im Tagesbuch und in der Betriebsrechnung");  // ↳ Dieselbe Summe an allen Stellen.
+        var a=Reload(v);var c=Reload(v);Until(a,120);Until(c,120);  // ↳ Zwei geladene Kopien spielen eine Woche weiter.
+        Check(ValleyStore.Encode(a).SequenceEqual(ValleyStore.Encode(c)),"Zwei geladene Kopien gleich");  // ↳ Die Abendabrechnung ist bestimmt.
+        Console.WriteLine($"OK STEUERN BETRIEB · Bilanzversuch Hof 263 über 112 Tage mit Steuerpflicht · Jahr 1 Gewinn {Euro.Show(y1.Profit)}, geschätzt {Euro.Show(y1.Notice!.Tax)} Steuer · beide Steuerjahre Tag für Tag gleich Tagesbuch und Betriebsrechnung · {Euro.Show(taxes)} Steuern in Tagesbuch, Steuerbuch und Steuerzeile · geladene Kopien gleich");  // ↳ Beleg für den Prüflauf.
+    }  // ↳ Ende von Farm
+}  // ↳ Ende von TaxTests

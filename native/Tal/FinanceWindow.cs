@@ -3,7 +3,7 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
 public partial class Hud  // ↳ Definiert die Klasse Hud
 {  // ↳ Beginn von Hud
-    enum FinanceView { Plan, Rules, Sell, Cover, Cash, Takeover }  // ↳ Der Kassenstand ist eine eigene lesende Ansicht, die Hofübergabe seine Unterseite.
+    enum FinanceView { Plan, Rules, Sell, Cover, Cash, Takeover, Taxes }  // ↳ Der Kassenstand ist eine eigene lesende Ansicht, Hofübergabe und Steuern sind seine Unterseiten.
     FinanceView financeView,cashOrigin;  // ↳ Merkt den Reiter, dessen Vorschau beim Blick auf den Kassenstand erhalten bleibt.
     bool showClaims;  // ↳ Trennt die Belege von Abschluss und Kündigung der Police.
     decimal creditAmount=15;  // ↳ Initialisiert creditAmount mit 15
@@ -42,7 +42,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Modal(516,10,980,800,$"{S.Village}     /     Tag {F.Day}     /     Pause","Hofkasse");  // ↳ Hält unter der Kasse Platz für Meldungen und die Hilfe frei.
         ReturnButton(1134,18);  // ↳ Behält den Rückweg zur aufrufenden Detailseite oberhalb der Beträge.
         void Tab(int x,int width,string name,FinanceView section)=>  // ↳ Gibt längeren Beschriftungen mehr Raum.
-            TabButton(x,125,width,43,name,()=>FinanceTab(section),section==financeView||section==FinanceView.Cash&&financeView==FinanceView.Takeover,size:16);  // ↳ Die Hofübergabe liegt unter dem Kassenstand.
+            TabButton(x,125,width,43,name,()=>FinanceTab(section),section==financeView||section==FinanceView.Cash&&financeView is FinanceView.Takeover or FinanceView.Taxes,size:16);  // ↳ Hofübergabe und Steuern liegen unter dem Kassenstand.
         Tab(546,146,"Kassenstand",FinanceView.Cash);  // ↳ Stellt Kreditstand und Nachtkosten nebeneinander.
         Tab(698,126,"Ratenplan",FinanceView.Plan);  // ↳ Zeigt das Angebot oder den laufenden Vertrag.
         Tab(830,163,"Bauteilverkauf",FinanceView.Sell);  // ↳ Öffnet die Restwertangebote.
@@ -56,25 +56,27 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         decimal after=F.Money-cooling-risk-premium;  // ↳ Zieht die geschätzte Kühlung und den Beitrag vor der Rate ab.
         decimal payment=loan==null||loan.Due>F.Day?0:loan.Crisis==0?loan.Next.Total:  // ↳ Berücksichtigt nur heute fällige Zahlungen.
             Math.Min(loan.Balance,Euro.Round(Math.Max(0,after-Financing.ProtectedCash)/2));  // ↳ Begrenzt die Sanierung auf Restschuld und verfügbaren Anteil.
-        bool shortfall=payment>after||after<0;  // ↳ Kennzeichnet die voraussichtliche Lücke auch außerhalb der Kassenansicht.
+        decimal tax=V.TaxTonight;  // ↳ Heute fällige Steuern und Zuschläge, das Finanzamt kommt nach der Rate (BP-071.10).
+        bool shortfall=payment+tax>after||after<0;  // ↳ Kennzeichnet die voraussichtliche Lücke auch außerhalb der Kassenansicht.
         string label=shortfall?"Fehlbetrag":"Restkasse";  // ↳ Zeigt einen ungedeckten Betrag ausdrücklich als Fehlbetrag.
-        decimal balance=Math.Abs(after-payment);  // ↳ Kopf und Nachtübersicht verwenden denselben Betrag.
+        decimal balance=Math.Abs(after-payment-tax);  // ↳ Kopf und Nachtübersicht verwenden denselben Betrag, ohne Steuerregel wie bisher.
         T($"Verfügbar   {Euro.Show(F.Money)}",768,82,306,18,Ink);  // ↳ Lässt die heutige Kasse auf allen Reitern sichtbar.
         CashEstimate=$"{label} geschätzt   {Euro.Show(balance)}";  // ↳ Zeigt sowohl Restkasse als auch Fehlbetrag mit Centwert.
         T(CashEstimate,1080,82,381,17,shortfall?Rust:Green,false,false,true);  // ↳ Warnt vor einer Lücke, bevor der Spieler eine Zahlung bestätigt.
         switch(financeView){  // ↳ Baut nur die sichtbare Seite auf.
-            case FinanceView.Cash:CashPosition(bank,premium,payment,label,balance,shortfall,risk);break;  // ↳ Erklärt die Kopfbeträge ohne Buchung.
+            case FinanceView.Cash:CashPosition(bank,premium,payment,label,balance,shortfall,risk,tax,after);break;  // ↳ Erklärt die Kopfbeträge ohne Buchung.
             case FinanceView.Rules:CreditRules(bank);break;  // ↳ Zeigt Kreditregeln und Rückzahlungsbeispiel.
             case FinanceView.Plan:RatePreview(bank);break;  // ↳ Öffnet den Ratenplan.
             case FinanceView.Sell:PartsOffers();break;  // ↳ Öffnet den Bauteilverkauf.
             case FinanceView.Cover:CoverPage();break;  // ↳ Öffnet die Versicherungsseiten.
             case FinanceView.Takeover:TakeoverPage();break;  // ↳ Gegenüberstellung und Bestätigung der Hofübergabe (BP-072.04).
+            case FinanceView.Taxes:TaxPage();break;  // ↳ Steuerpflicht, Erklärung und Bescheid (BP-071.10).
         }  // ↳ Ende der Seitenwahl
         EndBlock();  // ↳ Überträgt die Trefferflächen einschließlich Betrag und Schaltern an den rechten Rand.
         BeginBlock(CentreOffset);  // ↳ Meldungen und Hilfe bleiben zentriert.
     }  // ↳ Ende von FinanceWindow
 
-    void CashPosition(Financing bank,decimal premium,decimal payment,string label,decimal balance,bool shortfall,decimal risk){  // ↳ Vergleicht gebuchte Werte mit der erwarteten Nacht.
+    void CashPosition(Financing bank,decimal premium,decimal payment,string label,decimal balance,bool shortfall,decimal risk,decimal tax,decimal after){  // ↳ Vergleicht gebuchte Werte mit der erwarteten Nacht.
         T("Kassenstand und nächste Zahlungen",546,210,910,27,Ink,false,true);  // ↳ Ordnet die beiden Übersichten zeitlich ein.
         Box(546,257,450,335,Pine,18);  // ↳ Fasst die bereits gebuchten Finanzwerte zusammen.
         Box(1016,257,450,335,Pine,18);  // ↳ Trennt die Schätzung vom tatsächlichen Stand.
@@ -88,16 +90,20 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Row(571,475,"Getilgt",bank.Repaid);  // ↳ Zeigt die bisherigen Tilgungen.
         Row(571,544,"Freier Fonds",bank.Funds);  // ↳ Nennt die verfügbaren Mittel des Fonds.
         T("HEUTE NACHT   ·   SCHÄTZUNG",1041,302,400,17,Ochre);  // ↳ Kennzeichnet die Beträge als Vorausschau.
-        Row(1041,365,"Kühlung",cooling);  // ↳ Zeigt die Kosten der geplanten Kühlung.
-        Row(1041,420,"Versicherung",premium);  // ↳ Nennt den Beitrag der aktuellen Police.
-        Row(1041,475,bank.Loan?.Crisis>0?"Sanierung":"Fällige Rate",payment);  // ↳ Erklärt den heute fälligen Kreditanteil.
+        bool taxed=V.Taxes!=null;int step=taxed?46:55,top=taxed?354:365;  // ↳ Mit Steuerbuch rückt eine vierte Zeile ein, ohne bleibt die Karte wie bisher.
+        Row(1041,top,"Kühlung",cooling);  // ↳ Zeigt die Kosten der geplanten Kühlung.
+        Row(1041,top+step,"Versicherung",premium);  // ↳ Nennt den Beitrag der aktuellen Police.
+        Row(1041,top+2*step,bank.Loan?.Crisis>0?"Sanierung":"Fällige Rate",payment);  // ↳ Erklärt den heute fälligen Kreditanteil.
+        if(taxed)Row(1041,top+3*step,"Steuern",tax);  // ↳ Vorauszahlung, Nachzahlung und Zuschläge des Abends (BP-071.10).
         Row(1041,544,label,balance);  // ↳ Übernimmt Restkasse oder Fehlbetrag aus dem Kopf.
         if(risk>0)Hint($"Bei heutigem Vorrat sind {Euro.Show(risk)} Vertragsstrafe eingerechnet. Mögliche Erlöse aus einer Teilabholung bleiben offen.",546,635,910,Rust,18,24);  // ↳ Erklärt den bedingten Abzug ohne automatische Buchung.
-        else Hint(F.Money<cooling+premium?"Der Beitrag ist nicht gedeckt. Die Police endet heute Nacht ohne Schulden.":shortfall?"Die Rate bleibt offen. Verkaufe Ware, prüfe die Laufzeit oder biete Bauteile an.":  // ↳ Unterscheidet einen fehlenden Beitrag von einer offenen Rate.
+        else Hint(F.Money<cooling+premium?"Der Beitrag ist nicht gedeckt. Die Police endet heute Nacht ohne Schulden.":shortfall&&payment+tax>after&&payment<=after&&after>=0?  // ↳ Die Rate ist gedeckt, die Steuern nicht.
+            "Die Steuern bleiben offen und werden an den nächsten Abenden eingezogen. Auf offene Steuern fällt je angefangenen Monat 1 % Säumniszuschlag an.":shortfall?"Die Rate bleibt offen. Verkaufe Ware, prüfe die Laufzeit oder biete Bauteile an.":  // ↳ Unterscheidet einen fehlenden Beitrag von einer offenen Rate.
             "Ohne weitere Käufe und Einnahmen. Kühlung und Versicherung werden zuerst abgerechnet.",546,635,910,shortfall?Rust:Fade,18,24);  // ↳ Erläutert die Grenzen der Schätzung.
         Button(546,714,212,48,"Vorräte",()=>App.Open("supply"));  // ↳ Öffnet den verfügbaren Bestand.
         Button(774,714,212,48,"Kühlkosten",()=>OpenReview(2));  // ↳ Führt zur Nachtplanung im Hofbuch.
         Button(1002,714,212,48,"Hofübergabe",OpenTakeover,advice:"Stellt Leitung, Eigentum, Kasse und Verpflichtungen vor einer Übergabe gegenüber. Noch keine Änderung.");  // ↳ Führt zur Übergabe der Hofleitung.
+        Button(1230,714,212,48,"Steuern",OpenTaxes,advice:"Steuerpflicht, Vorauszahlungen, Erklärung und Bescheid. Noch keine Änderung.");  // ↳ Führt zur Seite der Steuern (BP-071.10).
     }  // ↳ Ende von CashPosition
 
     internal (string Rate,string Result) RepaymentExample(Financing bank){  // ↳ Erklärt die erste Rate und die Folgen der gewählten Regeln ohne einen Vertrag anzulegen.

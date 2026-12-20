@@ -776,6 +776,11 @@ LOG.update(Hofuebergabekern="Hofuebergabe-Linux", Hofuebergabespiel="Hofuebergab
 PROBE_TYPES.update(Hofuebergabekern="Kern", Hofuebergabespiel="Spiel")  # ↳ Trennt die Übergabebilanz im Kern von der Bedienung in der Hofkasse.
 EVIDENCE.update(Hofuebergabekern="Sperren ohne Wirkung, bytegleiche Vorschau, Bestätigung mit Übergabebilanz und Chronik, elf manipulierte Spielstände und ausgebauter Hof mit Zwilling", Hofuebergabespiel="Hofkasse → Kassenstand → Hofübergabe und Hofsuche mit Sperren, Abbruch, Laden vor der Bestätigung, Bestätigung, Chronik und langem Namen ohne Kürzung")  # ↳ Keine Windows-Bedienung und keine persönliche Abnahme ableiten.
 
+# BP-071.10: Steuern auf den Hofgewinn. Kern und Hofkasse stammen aus demselben vollständigen Linux-Lauf.
+LOG.update(Steuerkern="Steuern-Linux", Steuerspiel="Steuern-Linux")  # ↳ Beide Belege gehören zum Lauf der Steuern.
+PROBE_TYPES.update(Steuerkern="Kern", Steuerspiel="Spiel")  # ↳ Trennt Tarif, Bescheid und Buchung von der Bedienprobe.
+EVIDENCE.update(Steuerkern="Tarif 2026, Bescheid mit Freibetrag, Vortrag und Schätzung, drei Steuerjahre mit Zahlungen und Zuschlägen, manipulierte Spielstände und gespielter Hof über zwei Jahre im Linux-Kern", Steuerspiel="Hofkasse → Kassenstand → Steuern, Hofsuche, Erklärung, Bescheid, Kassenstand und Ergebnisrechnung im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang der beiden Prüfarten.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

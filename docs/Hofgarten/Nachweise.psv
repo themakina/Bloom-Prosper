@@ -981,3 +981,9 @@ hofuebergabebilanz|TalCore/FarmTakeover.cs|TalTests/TakeoverTests.cs|Hofuebergab
 hofuebergabestand|TalCore/FarmTakeover.cs|TalTests/TakeoverTests.cs|Hofuebergabekern|OK HOFUEBERGABE SPIELSTAND ·|Manipulated
 hofuebergabebetrieb|TalCore/FarmTakeover.cs|TalTests/TakeoverTests.cs|Hofuebergabekern|OK HOFUEBERGABE BETRIEB ·|Whole
 hofuebergabespiel|Tal/TakeoverPage.cs|Tal/TakeoverChecks.cs|Hofuebergabespiel|OK HOFUEBERGABE SPIEL ·|TakeoverChecks
+steuertarif|TalCore/Taxes.cs|TalTests/TaxTests.cs|Steuerkern|OK STEUERN TARIF ·|Tariff
+steuerbescheid|TalCore/Taxes.cs|TalTests/TaxTests.cs|Steuerkern|OK STEUERN BESCHEID ·|Notice
+steuerjahr|TalCore/Taxes.cs|TalTests/TaxTests.cs|Steuerkern|OK STEUERN JAHRESLAUF ·|Years
+steuerstand|TalCore/Taxes.cs|TalTests/TaxTests.cs|Steuerkern|OK STEUERN SPIELSTAND ·|Manipulated
+steuerbetrieb|TalCore/Taxes.cs|TalTests/TaxTests.cs|Steuerkern|OK STEUERN BETRIEB ·|Farm
+steuerspiel|Tal/TaxPage.cs|Tal/TaxChecks.cs|Steuerspiel|OK STEUERN FENSTER ·|TaxChecks

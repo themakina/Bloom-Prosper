@@ -1,0 +1,87 @@
+using Godot;  // ↳ Importiert Godot
+using Bloom;  // ↳ Importiert Bloom
+namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
+
+// Spielprobe der Steuern (BP-071.10). Sie nimmt den Weg Hofbuch → Hofkasse → Kassenstand → Steuern und die Hofsuche
+// „Steuererklärung“, beginnt die Steuerpflicht über die Seite, gibt die Erklärung für Jahr 1 ab, liest den Bescheid am
+// nächsten Tag, prüft Kassenstand, Betriebsrechnung, Speichern und Laden. Jede Zeile der Seite muss in ihren Platz passen,
+// die Regelprüfung der Bedienelemente läuft auf jeder besuchten Ansicht mit.
+public partial class Main  // ↳ Definiert die Klasse Main
+{  // ↳ Beginn von Main
+    IEnumerable<int> TaxChecks(){  // ↳ Liefert die Bildschritte der Probe.
+        phase="Steuern";  // ↳ Benennt den Abschnitt in Fehlermeldungen.
+        var primary=Store;int slot=Slot;Store=new(System.IO.Path.Combine(QaDir,"steuern"));  // ↳ Eigene Speicherplätze für die Probe.
+        var issues=Ui.FaceIssues.ToHashSet();  // ↳ Nur neue Befunde dieser Probe zählen.
+        int views=0;  // ↳ Zählt die geprüften Ansichten der Seite.
+        void Fits(string where){  // ↳ Jede Zeile der Seite passt in ihren Platz.
+            var cut=Ui.TaxCut.ToArray();  // ↳ Zu breite Zeilen des letzten Bildes.
+            Must(cut.Length==0,$"Text passt nicht · {where} · {string.Join(" / ",cut)}");  // ↳ Nennt Ort und Text.
+            Ui.AuditPremium();Ui.AuditFaces();views++;  // ↳ Bedienelemente ohne Überlagerung und nach den Regeln.
+        }  // ↳ Ende von Fits
+        IEnumerable<int> Page(){  // ↳ Öffnet die Steuern über das Hofbuch.
+            Open("");yield return 0;Open("ledger");yield return 0;Hit("Hofkasse");yield return 0;  // ↳ Hofbuch frisch öffnen, dann die Hofkasse.
+            Hit("Kassenstand");yield return 0;Hit("Steuern");yield return 0;  // ↳ Kassenstand und seine Unterseite.
+        }  // ↳ Ende von Page
+
+        // Ohne Regel: Die Seite erklärt die Steuerpflicht und bietet den Beginn an. Ansehen ändert nichts.
+        LoadWorld(Valley.Create(263));Open("");yield return 0;  // ↳ Derselbe Starthof wie in den Kernproben.
+        var untouched=ValleyStore.Encode(V);  // ↳ Stand vor dem Ansehen.
+        foreach(var f in Page())yield return f;  // ↳ Erster Besuch.
+        Must(Panel=="ledger"&&Ui.TaxState=="Keine Steuerpflicht"&&Ui.HasAction("Steuerpflicht beginnen")&&!Ui.TaxNoticeTab&&Ui.RoleOf("Kassenstand")==FaceRole.Tab,  // ↳ Überblick mit Beginn.
+            "Seite ohne Steuerpflicht");  // ↳ Nennt den Schritt im Fehlerfall.
+        Fits("Überblick ohne Regel");  // ↳ Zeilen und Bedienelemente.
+        Hit("Erklärung und Bescheid");yield return 0;  // ↳ Zweiter Reiter.
+        Must(Ui.TaxNoticeTab&&Ui.TaxShown==null&&!Ui.Shows("Erklärung abgeben"),"Kein Bescheid ohne Regel");  // ↳ Nichts abzugeben.
+        Fits("Erklärung ohne Regel");  // ↳ Zeilen und Bedienelemente.
+        Must(ValleyStore.Encode(V).SequenceEqual(untouched),"Ansehen ändert den Hof nicht");  // ↳ Kein Byte anders.
+
+        // Beginn über die Seite. Der Kassenstand zeigt ab jetzt eine Zeile für Steuern.
+        Hit("Überblick");yield return 0;Hit("Steuerpflicht beginnen");yield return 0;  // ↳ Die Spielerin beginnt die Steuerpflicht.
+        Must(V.Taxed&&V.Taxes!.Since==1&&Ui.TaxState=="Steuerpflicht seit Tag 1"&&Ui.HasAction("Steuerpflicht beenden")&&!Ui.Shows("Steuerpflicht beginnen")&&  // ↳ Schalter gewechselt.
+            Note.StartsWith("Steuerpflicht ab Tag 1",StringComparison.Ordinal),"Steuerpflicht über die Seite");  // ↳ Meldung des Kerns.
+        Fits("Überblick mit Regel");  // ↳ Zeilen und Bedienelemente.
+
+        // Jahr 1 ist vorbei: Ein Hof mit gesetzten Jahressummen wie in der Kernprobe. Die Hofsuche führt zur Erklärung.
+        var w=Valley.Create(263);w.F.Money=5_000;Must(w.SetTaxRule(true).Ok,"Regel auf dem zweiten Hof");  // ↳ Steuerpflicht ab Tag 1.
+        while(w.F.Day<58)Must(w.Finish().Ok,"Tagesabschluss");  // ↳ Jahr 1 ist abgeschlossen.
+        var open=w.PendingTaxYear!;open.Revenue=6_000;open.Sales=5_000;open.Expenses=2_500;open.Depreciation=400;  // ↳ 3.100 € Gewinn.
+        LoadWorld(w);Open("");yield return 0;  // ↳ Der Hof im Spiel.
+        Open("find");yield return 0;  // ↳ Hofsuche aus der freien Ansicht.
+        var find=Ui.Widget<LineEdit>("global");  // ↳ Das Suchfeld der Hofsuche.
+        find.GrabFocus();find.Text="Steuererklärung";find.EmitSignal(LineEdit.SignalName.TextChanged,find.Text);yield return 0;  // ↳ Wie eine Eingabe über die Tastatur.
+        Must(Ui.HasAction("Treffer Steuern"),"Hofsuche findet die Steuern");  // ↳ Der Treffer steht in der Liste.
+        Hit("Treffer Steuern");yield return 0;  // ↳ Die Spielerin wählt den Treffer.
+        Must(Panel=="ledger"&&Ui.TaxNoticeTab&&Ui.TaxShown is {Year:1,Tax:214.64m,Estimated:false,Annual:19_305}&&Ui.HasAction("Erklärung abgeben"),  // ↳ Offene Erklärung zuerst.
+            "Hofsuche führt zur Erklärung");  // ↳ Nennt den Weg im Fehlerfall.
+        Fits("Erklärung für Jahr 1");  // ↳ Alle Zeilen der Erklärung passen.
+        Hit("Erklärung abgeben");yield return 0;  // ↳ Die Spielerin gibt ab.
+        Must(V.PendingTaxYear is {Filed:58}&&Ui.Locked("Erklärung abgeben")&&Note.StartsWith("Steuererklärung für Jahr 1 abgegeben",StringComparison.Ordinal),"Erklärung abgegeben");  // ↳ Kein zweites Mal.
+        Fits("Erklärung abgegeben");  // ↳ Gesperrte Schaltfläche mit Grund.
+
+        // Am Abend kommt der Bescheid. Der Reiter zeigt ihn ohne Schaltfläche, der Kassenstand am Fälligkeitstag die Steuern.
+        Open("");yield return 0;Must(V.Finish().Ok,"Abend der Abgabe");yield return 0;  // ↳ Bescheid am selben Abend.
+        var notice=V.LastAssessed?.Notice;  // ↳ Der Bescheid im Steuerbuch.
+        Must(notice is {Tax:214.64m}&&V.TaxOpen==214.64m,"Bescheid für Jahr 1");  // ↳ Nachzahlung offen.
+        foreach(var f in Page())yield return f;Hit("Erklärung und Bescheid");yield return 0;  // ↳ Bescheid über den Kassenstand.
+        Must(Ui.TaxShown==notice&&!Ui.Shows("Erklärung abgeben"),"Bescheid angezeigt");  // ↳ Nur lesen.
+        Fits("Bescheid für Jahr 1");  // ↳ Alle Zeilen des Bescheids passen.
+        while(V.F.Day<63)Must(V.Finish().Ok,"Tage bis zur Fälligkeit");  // ↳ Fälligkeitstag.
+        V.F.Money=100;foreach(var f in Page())yield return f;Hit("Kassenstand");yield return 0;  // ↳ Zu wenig Geld für die Nachzahlung.
+        Must(V.TaxTonight==214.64m&&Ui.CashEstimate==$"Fehlbetrag geschätzt   {Euro.Show(214.64m-100+V.ForecastNight().Cost)}","Fehlbetrag durch Steuern");  // ↳ Die Steuern stehen in der Abendrechnung.
+        Fits("Kassenstand mit Steuern");  // ↳ Vierte Zeile ohne Überlagerung.
+        V.F.Money=5_000;Open("");yield return 0;Must(V.Finish().Ok,"Fälligkeitsabend");  // ↳ Mit Geld wird bezahlt.
+        Must(V.TaxOpen==0&&V.Taxes!.Paid==214.64m&&V.Earnings(7).Taxes==214.64m,"Nachzahlung bezahlt");  // ↳ Über die Buchungsstelle.
+        Open("ledger");yield return 0;Hit("Betrieb");yield return 0;Hit("Ergebnis");yield return 0;  // ↳ Betriebsrechnung mit Steuerzeile.
+        Must(Ui.EnterpriseView.Tab==1&&Ui.Body.GetStringSize("Steuern vom Einkommen",fontSize:17).X<=270,"Steuerzeile in der Ergebnisrechnung");  // ↳ Die Beschriftung passt.
+        Ui.AuditPremium();Ui.AuditFaces();  // ↳ Regeln auch in der Betriebsrechnung.
+
+        // Speichern und Laden behalten Steuerbuch und Bescheid.
+        Slot=3;Must(Save(false),"Speichern mit Steuerbuch");var farm=V;Load(3);yield return 0;  // ↳ Speichern und erneut laden.
+        Must(V!=farm&&V.LastAssessed?.Notice==notice&&ValleyStore.Encode(V).SequenceEqual(ValleyStore.Encode(farm)),"Steuerbuch nach dem Laden");  // ↳ Bytegleich.
+        foreach(var f in Page())yield return f;Hit("Erklärung und Bescheid");yield return 0;  // ↳ Seite nach dem Laden.
+        Must(Ui.TaxShown==notice,"Bescheid nach dem Laden");Fits("Bescheid nach dem Laden");  // ↳ Dieselben Zahlen.
+        var found=Ui.FaceIssues.Except(issues).ToArray();Must(found.Length==0,string.Join(" / ",found));  // ↳ Keine neuen Befunde an Beschriftungen und Trefferflächen.
+        Open("");Store=primary;Slot=slot;  // ↳ Stellt Speicherort und Platz wieder her.
+        GD.Print($"OK STEUERN FENSTER · Hofbuch → Hofkasse → Kassenstand → Steuern und Hofsuche „Steuererklärung“ · Steuerpflicht über die Seite begonnen · Erklärung für Jahr 1 mit {Euro.Show(notice!.Tax)} abgegeben, Bescheid am Abend · Fehlbetrag im Kassenstand · Steuerzeile in der Ergebnisrechnung · Laden bytegleich · {views} Ansichten ohne gekürzte Zeile");  // ↳ Beleg für den Prüflauf.
+    }  // ↳ Ende von TaxChecks
+}  // ↳ Ende von Main
