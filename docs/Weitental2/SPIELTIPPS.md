@@ -1153,6 +1153,10 @@ Beim Feilschen gilt das Gebot je Stück. Für zwei Äpfel zu je 1,20 € erhält
 
 Unter **Hofgrenzen** kannst du Kasse vor der Zusage, freien Rest derselben Güte, Mindestpreis und Abweichung vom klassischen Stückgebot dieser Runde festlegen. Bei 0 % gilt genau dieses Gebot, bei 100 % entfällt die Prüfung der Abweichung. Ein Betrag von 0 € lässt die jeweilige Grenze offen. Wähle **Grenzen speichern**.
 
+**In Entwicklung · Tourgrenzen** · Öffne unter **Esc → Bloom Intelligence → Bereiche → Bloom Logistics** die **Tourgrenzen**. Begrenze Stückzahl und Minuten einschließlich Rückkehrreserve, gib einen Mindesterlös vor Kosten an und schließe einzelne Haushalte aus. Null lässt den jeweiligen Zahlenwert frei. **Grenzen speichern** übernimmt deine Wahl für **Tagesplanung → Verkaufstour planen**. Die direkte Wahl im Handel, eine bereits zugesagte Fahrt und die anonyme Marktabnahme bleiben möglich. Auch **Bereich zurücksetzen** bewahrt die Grenzen. Entferne sie über **Ohne Grenzen → Grenzen speichern**.
+
+Die Auftragsfreigabe der Logistik gilt auch für die schnelle Behandlung eines Beets in Bloom Botany. Von Hand kannst du weiter pflegen. Unter **Bloom Social** lässt sich die Freigabe für eine Aussprache ändern. Ohne Zustimmung findet kein Gespräch statt, das das Vertrauen verändert.
+
 Unter **Verhandeln erlauben** kannst du einzelne Haushalte ausschließen. Wähle **Grenzen speichern**. Für diese Käufer gibt es am Hofstand kein Verhandlungsgespräch und keine Modellfrage. Du kannst ihr direktes Gebot weiterhin selbst annehmen. **Ohne Grenzen** setzt zunächst nur den Entwurf zurück. **Abbrechen** lässt die bisherige Wahl bestehen.
 
 Der Tages- und Wochenrahmen zählt nur bezahlte Verkäufe aus diesen Verhandlungen. Die erste Woche reicht von Tag 1 bis Tag 7. Gespräche zu vergessen setzt die Beträge nicht zurück. Bereits zugesagte Lieferungen bleiben bestehen.
