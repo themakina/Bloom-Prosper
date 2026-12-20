@@ -104,6 +104,7 @@ internal partial class CentreView  // ↳ Definiert die Klasse CentreView
         }  // ↳ Ende der Sichtprüfung.
         if(clerk==null){  // ↳ Erst am ersten sichtbaren Liefertag das Modell anlegen.
             clerk=new Person{Name="Wareneingang"};fixtures.AddChild(clerk);clerk.Build(false,23);  // ↳ Die Drehung des Marktes gilt automatisch auch für das Personal.
+            clerk.PrepareParcel();  // ↳ Den Hinweg mit Paket vom leeren Rückweg unterscheiden.
         }  // ↳ Ende des einmaligen Aufbaus.
         float t=(float)((v.F.Minutes-420)%14);  // ↳ Dieselbe Spielminute ergibt nach Laden und während einer Pause dieselbe Position.
         float step=Math.Clamp(t-2,0,4)-Math.Clamp(t-10,0,4);  // ↳ Vier Minuten hin, Umgreifen am Lagerfach und vier Minuten zurück.

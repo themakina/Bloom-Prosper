@@ -84,7 +84,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(first is {Visible:true}&&CentreView.ReceivingSupplier(V)=="saat"&&before.SequenceEqual(ValleyStore.Encode(V)),"Empfang ohne Buchung");  // ↳ Mit der Reihenfolge aus dem Lieferbeleg beginnen.
         var initial=first!.Position;Ui.AuditPremium();  // ↳ Prüft die schmale Seitenansicht vor dem Gang.
         V.Advance(4/Valley.ClockRate);World.Display(V,0,true);yield return 0;yield return 0;Shot("wareneingang");  // ↳ Zeit bis zur Mitte des Transportwegs.
-        Must(first.Position.X>initial.X+1&&first.Position.Z is >7.5f and <8.5f,"Transport im abgetrennten Lagergang");  // ↳ Der Gang vor den Regalen bleibt für Kunden frei.
+        Must(first.Position.X>initial.X+1&&first.Position.Z is >7.5f and <8.5f&&first.FindChild("Verkaufsware",true,false) is MeshInstance3D {Mesh:not null} cargo&&cargo.IsVisibleInTree(),"Transport im abgetrennten Lagergang");  // ↳ Der Gang vor den Regalen bleibt für Kunden frei.
         var middle=first.Position;var saved=ValleyStore.Encode(V);  // ↳ Ein neuer Besuch muss an derselben Minute anschließen.
         Hit("Zurück zum Lieferplan");yield return 0;Must(Ui.HasAction("Wareneingang")&&saved.SequenceEqual(ValleyStore.Encode(V)),"Rückkehr ohne Einkauf");  // ↳ Bewahrt den bestätigten Einkauf.
         LoadWorld(ValleyStore.Decode(saved));Open("");yield return 0;  // ↳ Keine zusätzliche Speicherung eines Darstellungszustandes.
