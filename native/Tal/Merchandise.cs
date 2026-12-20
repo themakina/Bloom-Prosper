@@ -31,6 +31,14 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
         string Leaf(string path)=>Paint(leaf,path);  // ↳ Das mittlere Blattgrün bildet den Grundton der Kräuter.
         string Vein(string path)=>Line(light,path);  // ↳ Helle Rippen folgen der Form des jeweiligen Blatts.
         return key switch{  // ↳ Form, Farbe und Anschnitt orientieren sich am Erntegut.
+            "paprika"=>Paint("96241f","M31 18C17 8 5 18 10 38Q12 60 25 54Q32 61 41 54Q54 57 55 31Q56 11 38 16Z")+  // ↳ Breite Blockpaprika mit drei gerundeten Fruchtkammern.
+                Paint("df3924","M30 19C8 8 8 28 14 46Q18 55 24 51L39 49Q48 56 52 33Q55 13 35 19Z")+  // ↳ Die beiden Schultern enden oberhalb der mittleren Kammer.
+                Paint("f1532c","M23 27Q31 14 40 25L38 46Q36 58 27 52Q22 45 23 27Z")+Line("ffb77c","M15 30Q14 23 19 21M27 34Q26 26 31 25")+  // ↳ Licht an der gewölbten Schale.
+                Leaf("M19 18L28 15Q30 8 38 5L41 9Q34 10 34 16L45 18L35 19L31 23L28 19Z")+Line("9cc451","M31 16Q32 10 38 7"),  // ↳ Grüner Kelch mit kurzem Stiel.
+            "chili"=>Paint("558537","M14 18Q28 9 30 25Q32 45 23 57Q25 37 15 29Q10 25 14 18Z")+Line("b9d65b","M18 20Q25 19 26 28")+  // ↳ Schmale grüne Schote hinter der reifen Cayenne.
+                Paint("a91d20","M42 14Q57 10 54 28Q50 49 9 57Q34 43 37 25Q37 17 42 14Z")+  // ↳ Spitze und gebogene Silhouette bleiben auch aus der Entfernung erkennbar.
+                Paint("eb3923","M42 17Q55 12 49 29Q43 44 19 52Q37 40 39 26Z")+Line("ffad70","M42 27Q43 20 47 20M40 32L37 36")+  // ↳ Heller Streifen auf der roten Schote.
+                Paint(dark,"M12 22L15 17Q13 11 9 10L11 7Q18 9 19 16L26 17L20 20L19 24L16 21ZM38 18L44 13L50 11L54 5L57 7L53 14L55 20L48 16L44 19L44 16Z"),  // ↳ Unterschiedlich gerichtete Stiele.
             "chard"=>Leaf("M30 49Q7 43 11 33Q1 20 16 16Q17 1 32 9Q49 1 50 16Q66 20 52 35Q54 46 30 49Z")+  // ↳ Das gewellte Mangoldblatt umschließt den roten Stiel.
                 Paint("d94b52","M24 58L32 12L35 59Z")+Line("ed8070","M29 36L16 24M32 29L45 16M30 41L48 32"),  // ↳ Rote Seitenadern setzen den Stiel fort.
             "beet"=>Leaf("M30 27Q1 17 18 6Q29 4 30 27M33 27Q31 4 52 5Q58 18 33 27")+  // ↳ Zwei Blätter wachsen aus dem Rübenkopf.
