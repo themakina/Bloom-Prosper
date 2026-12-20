@@ -129,6 +129,35 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         return (weighted+Sign(weighted)*50)/100/(float)scale;  // ↳ Liefert (weighted+Sign(weighted)*50)/100/(float…
     }  // ↳ Ende von LeanToLight
 
+    public static string AphidName(string crop)=>crop switch{  // ↳ Für den Spielvergleich eine typische Blattlaus je Wirt benennen.
+        "pea"=>"Erbsenblattlaus","bean"=>"Schwarze Bohnenlaus","radish" or "cabbage"=>"Mehlige Kohlblattlaus",  // ↳ Die Nachbarprüfung bleibt auf dieselbe Kultur beschränkt.
+        "carrot"=>"Möhrenblattlaus","lettuce"=>"Salatblattlaus","tomato" or "pepper"=>"Grüne Pfirsichblattlaus",_=>"Blattläuse"  // ↳ Ohne eindeutige Zuordnung nur die Gruppe angeben.
+    };  // ↳ Ende der Modellarten.
+    readonly record struct PestSource(Site Site,string Crop,bool Mildew,bool Aphids);  // ↳ Vor der ersten Änderung alle ansteckenden Freilandbeete erfassen.
+    List<PestSource> PestSources(){  // ↳ Der gleiche Ausgangsbestand gilt für jedes Ziel derselben Nacht.
+        List<PestSource> sources=[];  // ↳ Gesunde Beete erzeugen keinen Suchaufwand in der Nachbarschaft.
+        foreach(var t in F.Tiles)if(t.Crop!=""&&History(t) is {} r&&(r.Infection>=Outbreak||r.Insects>=Outbreak)&&By(t.Id) is {Kind:"bed"} site)  // ↳ Unter Glas bleibt Befall auf das einzelne Haus begrenzt.
+            sources.Add(new(site,t.Crop,r.Infection>=Outbreak,r.Insects>=Outbreak));  // ↳ Keine veränderlichen Akten als Quelle festhalten.
+        return sources;  // ↳ Ein heute neu erreichter Schwellenwert wirkt frühestens morgen.
+    }  // ↳ Ende der Bestandsaufnahme.
+    void LeafPressure(Tile t,PlantHistory r,BedSample sample,int level,List<PestSource>? neighbours){  // ↳ Lokale Belastung und Eintrag aus einem Nachbarbeet getrennt begründen.
+        var sky=sample.Site;bool damp=sky.Humidity>70&&sky.Temperature>8,warm=sky.Temperature>16;  // ↳ Dieselben Witterungsgrenzen wie am Ursprung.
+        bool spores=damp&&(t.Density>0||t.Weed||sky.Glass),pests=warm&&(t.Weed||sample.Neighbours>=2||sky.Humidity<43);  // ↳ Bereits eigener Befallsdruck hat Vorrang vor einem zweiten Auslöser.
+        int fungus=0,aphids=0;double fungusRange=4,aphidRange=3;  // ↳ Sporen reichen im Spiel weiter als überwechselnde Blattläuse.
+        if(neighbours is {Count:>0}&&!sky.Glass&&(damp&&!spores||warm&&!pests)&&By(t.Id) is {} target){  // ↳ Bei geeigneter Witterung nur tatsächlich offene Übertragungswege prüfen.
+            foreach(var origin in neighbours){  // ↳ Bei Gleichstand entscheidet die kleinere Beetnummer, nie die Reihenfolge im Spielstand.
+                int id=origin.Site.Id;if(id==t.Id||origin.Crop!=t.Crop)continue;  // ↳ Keine Selbstansteckung und kein Wirtswechsel.
+                double d=Range(target,origin.Site);  // ↳ Luftlinie zwischen den tatsächlichen Beetmitten in Metern.
+                if(damp&&!spores&&origin.Mildew&&(d<fungusRange||d==fungusRange&&(fungus==0||id<fungus))){fungus=id;fungusRange=d;}  // ↳ Nur eine Sporenquelle bis einschließlich vier Meter.
+                if(warm&&!pests&&origin.Aphids&&(d<aphidRange||d==aphidRange&&(aphids==0||id<aphids))){aphids=id;aphidRange=d;}  // ↳ Nur eine Blattlausquelle bis einschließlich drei Meter.
+            }  // ↳ Ende der Nachbarsuche.
+        }  // ↳ Ende der Übertragungsprüfung.
+        int mold=r.Infection,bugs=r.Insects;  // ↳ Die Zahlen vor der gemeinsamen Abrechnung sichern.
+        r.Infection=Clamp(mold+(level>0&&(spores||fungus>0)?Spread(t,9*level):-12),0,100);  // ↳ Die Sortentoleranz wirkt einmal pro Nacht und Befallsart.
+        r.Insects=Clamp(bugs+(level>0&&(pests||aphids>0)?Spread(t,8*level):-11),0,100);  // ↳ Der bekannte Rückgang bleibt auch bei deaktivierter Regel erhalten.
+        r.Pests=level>0&&mold+bugs+r.Infection+r.Insects>0?new(r.Infection>mold?fungus:0,r.Insects>bugs?aphids:0,mold,bugs,r.Infection,r.Insects):null;  // ↳ Eine gedeckelte Belastung erzeugt keinen erfundenen Fremdeintrag.
+    }  // ↳ Ende des Blattbefalls.
+
     internal void VegetationNight()  // ↳ Definiert die Aktion VegetationNight
     {  // ↳ Beginn von VegetationNight
         // Fruit growth has just been booked. A previous inspection of the
@@ -139,6 +168,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         DownpourEvening();  // ↳ Ruft DownpourEvening auf
         bool hail=HailToday;  // ↳ Initialisiert hail mit HailToday
         var rules=Nature;  // ↳ Initialisiert rules mit Nature
+        var neighbours=rules.Infestation>0?PestSources():null;  // ↳ Ohne eingeschaltete Befallsregel keine zusätzlichen Wege berechnen.
         var activity=BeeFlights();  // ↳ Nutzt am Abend eine gemeinsame Besuchsliste für alle Pflanzen.
         int delayed=0,injured=0,health=0,thirsty=0,soaked=0,bitten=0;  // ↳ Legt delayed, injured, health, thirsty, soaked, bitten vom Typ int an
         foreach(var t in F.Tiles){  // ↳ Verarbeitet jedes t aus F.Tiles
@@ -160,12 +190,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             r.LeanX=LeanToLight(r.LeanX,micro.ToLightX);  // ↳ Setzt r.LeanX auf LeanToLight(r.LeanX,micro.ToLightX)
             r.LeanZ=LeanToLight(r.LeanZ,micro.ToLightZ);  // ↳ Setzt r.LeanZ auf LeanToLight(r.LeanZ,micro.ToLightZ)
             if((r.Causes&Injury.Storm)!=0)LayOver(t,r);  // ↳ Ruft LayOver auf, falls (r.Causes&Injury.Storm)!=0
-            int disease=rules.Infestation;  // ↳ Initialisiert disease mit rules.Infestation
-            bool spores=micro.Humidity>70&&micro.Temperature>8&&(t.Density>0||t.Weed||micro.Glass);  // ↳ Initialisiert spores mit micro.Humidity>70&&micro.Temperature>8&&(t…
-            bool pests=micro.Temperature>16&&(t.Weed||a.Neighbours>=2||micro.Humidity<43);  // ↳ Initialisiert pests mit micro.Temperature>16&&(t.Weed||a…
-            // Own lines take up pressure by their hardiness (Breeding.cs, Spread). The threshold stays the same.
-            r.Infection=Clamp(r.Infection+(spores&&disease>0?Spread(t,9*disease):-12),0,100);  // ↳ Setzt r.Infection auf Clamp(r.Infection+(spores&&disease>0?Sprea…
-            r.Insects=Clamp(r.Insects+(pests&&disease>0?Spread(t,8*disease):-11),0,100);  // ↳ Setzt r.Insects auf Clamp(r.Insects+(pests&&disease>0?Spread(t…
+            LeafPressure(t,r,a,rules.Infestation,neighbours);  // ↳ Wetter, Nachbarbeete und Sortentoleranz gemeinsam einmal auswerten.
             if(r.Infection>=Outbreak||r.Insects>=Outbreak)health++;  // ↳ Erhöht health um eins, falls r.Infection>=Outbreak||r.Insects>…
             if(a.Range.Flowers&&t.Age*2>=t.Definition.Days&&!t.Ready){  // ↳ Führt den Zweig aus, wenn a.Range.Flowers&&t.Age*2>=t.Definition…
                 r.Pollination+=a.Pollination;r.SetDays++;  // ↳ Ergänzt r.Pollination um a.Pollination

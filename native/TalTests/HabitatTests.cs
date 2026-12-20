@@ -112,6 +112,7 @@ internal static class HabitatTests  // ↳ Definiert die Klasse HabitatTests
         WindLoadReadings();  // ↳ Ruft WindLoadReadings auf
         AirCargoReadings();  // ↳ Ruft AirCargoReadings auf
         NewBedReadings();  // ↳ Das Bodenbild vor dem Graben mit der wirklichen Reserve vergleichen.
+        LeafTransfer();  // ↳ Lokalen Befall von einer Übertragung aus der Nachbarschaft unterscheiden.
         LayerReadings();  // ↳ Getrennte Nachtbilanzen auf demselben Hof mit und ohne Wasser prüfen.
         GroundMoistureReadings();  // ↳ Ruft GroundMoistureReadings auf
         Individuals();  // ↳ Ruft Individuals auf
@@ -235,6 +236,32 @@ internal static class HabitatTests  // ↳ Definiert die Klasse HabitatTests
         Measure();Accept(v.FoldParasol(v.By(table)!,true));v=ValleyStore.Decode(ValleyStore.Encode(v));Measure();  // ↳ Nach Falten und Laden denselben freien Messpunkt prüfen.
         Console.WriteLine("OK MASTWIND · schräge Wand, Außenböe, Windschatten, Innenraum und Laden");  // ↳ Den Sonderfall im Prüflauf sichtbar machen.
     }  // ↳ Ende der gemeinsamen Randzelle.
+    static void LeafTransfer(){  // ↳ Zwei gleich gepflegte Kulturen mit und ohne ansteckendes Nachbarbeet.
+        var v=Valley.Create(263);v.F.Options.Weeds=false;v.SetNature(HabitatSettings.Relaxed with{Infestation=3});  // ↳ Einzig der Blattbefall ist aktiv.
+        Cell left=new(0,0),mid=new(3,0),right=new(6,0);  // ↳ Das dritte Beet darf keinen Eintrag über zwei Stationen in einer Nacht erhalten.
+        while(v.F.Day<=v.F.Options.Length||v.Climate.At(mid).Temperature<=17){  // ↳ Einen warmen Regentag für beide Übertragungswege abwarten.
+            Check(v.F.Day<24,"Kein warmer Regentag");v.F.Forecast="rain";Accept(v.Finish());  // ↳ Kalender, Klima und Wetter bleiben synchron.
+        }  // ↳ Ende der Saisonvorbereitung.
+        foreach(var p in new[]{left,mid,right}){  // ↳ Dieselbe Sorte auf drei gleich großen Beeten.
+            Work(v,v.Order("hoe",p));if(v.F.Seeds["radish"]==0)Accept(v.Buy("radish"));  // ↳ Den regulären Saatbestand verwenden.
+            Work(v,v.Order("sow",p,"radish"));  // ↳ Bei lockerer Aussaat fehlt der lokale Pilzauslöser.
+        }  // ↳ Ende der Aussaat.
+        PlantHistory Record(Valley farm,Cell p)=>farm.History(farm.F.Find(farm.At(p)!.Id)!)!;  // ↳ Nach Laden stets das wirkliche Beet auslesen.
+        var clear=Reload(v);var source=Record(v,left);source.Infection=source.Insects=Valley.Outbreak;  // ↳ Nur den Ausgangsbefall kontrolliert vorgeben, ab hier ausschließlich normale Spielwege.
+        int from=v.At(left)!.Id;var reverse=Reload(v);reverse.F.Tiles.Reverse();  // ↳ Das Ziel ausdrücklich vor der Quelle auswerten.
+        var paired=Reload(v);Record(paired,right).Infection=Record(paired,right).Insects=Valley.Outbreak;  // ↳ Zwei gleich weit entfernte Quellen.
+        var cared=Reload(v);Work(cared,cared.Order("nurse",left));  // ↳ Pflege des Ursprungs vor Tagesende verhindert den Eintrag.
+        var local=Reload(v);local.F.Find(local.At(mid)!.Id)!.Density=1;  // ↳ Eigenes dichtes Laub und ansteckendes Nachbarbeet dürfen den Pilz nur einmal erhöhen.
+        foreach(var farm in new[]{v,clear,reverse,paired,cared,local})Accept(farm.Finish());  // ↳ Dasselbe Wetter und dieselbe Uhrzeit in allen Varianten.
+        var result=Record(v,mid);var trace=result.Pests;  // ↳ Die Gegenprobe erwartet nur je einen sortenabhängigen Zuwachs.
+        Check(trace is {FungusAfter:27,AphidsAfter:24}&&trace.FungusFrom==from&&trace.AphidsFrom==from,$"Befallswege {trace}");  // ↳ Der Pilz erreicht die Warnschwelle, die Blattläuse noch nicht.
+        Check(Record(clear,mid).Pests==null&&Record(cared,mid).Pests==null&&Record(v,right).Pests==null,"Übertragung ohne Quelle oder über zwei Beete");  // ↳ Kein rückwirkender Befall.
+        Check(Record(reverse,mid).Pests==trace&&Record(paired,mid).Pests==trace&&Record(local,mid).Pests is {FungusFrom:0,FungusAfter:27},"Reihenfolge oder Doppelbefall");  // ↳ Die Zahl der Quellen vervielfacht den Schaden nicht.
+        var again=Reload(v);Work(again,again.Order("nurse",mid));again=Reload(again);  // ↳ Die tatsächliche Pflege nach einer gespeicherten Übertragung prüfen.
+        Check(Record(again,mid) is {Infection:0,Insects:0} after&&after.Pests==trace&&Record(again,left).Infection==source.Infection,"Pflege änderte Nachbar oder gestrigen Nachweis");  // ↳ Nur das behandelte Beet ändert sich.
+        Console.WriteLine("OK BEFALLSWEGE · Sporen und Blattläuse, Nachbar gesund oder behandelt, zwei Quellen, Reihenfolge, kein Durchreichen, Laden");  // ↳ Nachweis der gemeinsamen Spielregel.
+    }  // ↳ Ende der Übertragungsprobe.
+
     static void NewBedReadings(){  // ↳ Die gleiche Wiese einmal anheben und einmal abtragen.
         int At(string mode,int climate){  // ↳ Dieselbe Welt und derselbe Arbeitsablauf für alle Vergleiche.
             var v=Valley.Create(263);var a=new Cell(0,0);v.SetNature(v.Nature with{Climate=climate});  // ↳ Der Anfangshof hat hier eine freie Fläche.

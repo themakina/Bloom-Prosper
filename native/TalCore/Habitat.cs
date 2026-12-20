@@ -58,6 +58,12 @@ public sealed record CareNote(int Day,string Tool,decimal Litres=0)  // ↳ Defi
     }  // ↳ Ende von Describe
 }  // ↳ Ende von CareNote
 
+public sealed record PestNight(int FungusFrom,int AphidsFrom,int FungusBefore,int AphidsBefore,int FungusAfter,int AphidsAfter){  // ↳ Ein abgeschlossener Abend, auch wenn das abgebende Beet inzwischen leer ist.
+    internal bool Valid(int id,int next)=>FungusFrom>=0&&FungusFrom<next&&FungusFrom!=id&&AphidsFrom>=0&&AphidsFrom<next&&AphidsFrom!=id&&  // ↳ Nur bereits vergebene fremde Nummern sind als Quelle zulässig. Null steht für örtliche Entwicklung.
+        FungusBefore is >=0 and <=100&&AphidsBefore is >=0 and <=100&&FungusAfter is >=0 and <=100&&AphidsAfter is >=0 and <=100&&  // ↳ Auch vergangener Befall bleibt im Bereich der Pflanzenakte.
+        (FungusFrom==0||FungusAfter>FungusBefore)&&(AphidsFrom==0||AphidsAfter>AphidsBefore);  // ↳ Ohne Zuwachs darf kein Nachbar verantwortlich gemacht werden.
+}  // ↳ Ende des Befallsnachweises.
+
 public sealed class PlantHistory  // ↳ Definiert die Klasse PlantHistory
 {  // ↳ Beginn von PlantHistory
     public string Crop="";  // ↳ Initialisiert Crop mit ""
@@ -72,6 +78,7 @@ public sealed class PlantHistory  // ↳ Definiert die Klasse PlantHistory
         EarlierWater=note.Litres>0||note.Tool=="sow"?null:LastWater;  // ↳ Setzt EarlierWater auf je nach note.Litres>0||note.Tool=… entweder null oder LastWater
         Care=note;  // ↳ Setzt Care auf note
     }  // ↳ Ende von Record
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public PestNight? Pests;  // ↳ Alte Pflanzenakten bleiben bis zum ersten beobachteten Befall unverändert.
     public int Started,Last,Stress,Scar,Infection,Insects,StormDays,HeavyRain,Wheel,WaterDeficit;  // ↳ Legt Started, Last, Stress, Scar, Infection, Insects, StormDays, HeavyRain, Wheel, WaterDeficit vom Typ int an
     public long Pollination;  // ↳ Legt Pollination vom Typ long an
     public int SetDays,SeedGrade=1,Vigor=100,MatureDays,LastCut,Deferred;  // ↳ Legt SetDays, SeedGrade, Vigor, MatureDays, LastCut, Deferred vom Typ int an
@@ -125,6 +132,7 @@ public sealed class Habitat  // ↳ Definiert die Klasse Habitat
            Beds==null||Seeds==null||Pruned==null||Beds.Count>state.Farm.Tiles.Count)return false;  // ↳ Verknüpft die Teilausdrücke mit ==
         foreach(var (id,r) in Beds)  // ↳ Setzt Valid fort
             if(r==null||string.IsNullOrEmpty(r.Crop)||state.Farm.Find(id) is not {} bed||bed.Crop!=r.Crop||  // ↳ Liefert false, falls r==null||string.IsNullOrEmpty(r.Crop…
+                r.Pests!=null&&(r.Last<r.Started||!r.Pests.Valid(id,state.Farm.Next))||  // ↳ Befallswege müssen zu einem abgeschlossenen Pflanztag gehören.
                 r.SownSpots!=bed.SpotCount||  // ↳ Prüft die Aussaatmenge unabhängig von späteren Standortwechseln.
                 !Valley.ValidShoots(bed,r.Shoots)||!r.Valid(state.Farm.Day)||  // ↳ Ergänzt die Bedingung r==null||string.IsNullOrEmpty(r.Crop…
                 !Valley.ValidPositions(state,bed,r.Positions)||  // ↳ Lehnt fremde Indizes, zu enge Abstände und Ziele außerhalb des Beets ab.
