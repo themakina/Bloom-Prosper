@@ -251,7 +251,7 @@ native/Tal/SeatPanel.cs	Client	BP-021 BP-080 BP-101 BP-014 BP-017	10	–
 native/Tal/SeedBankWindow.cs	Client	BP-038 BP-032 BP-094	28	–
 native/Tal/SeedDensity.cs	Client	BP-031	5	–
 native/Tal/SeedInput.cs	Client	BP-006 BP-011 BP-110	3	–
-native/Tal/SeedShopping.cs	Client	BP-065 BP-139 BP-031 BP-066 BP-106 BP-091	18	–
+native/Tal/SeedShopping.cs	Client	BP-065 BP-139 BP-031 BP-066 BP-106 BP-091	21	–
 native/Tal/SettlementPanel.cs	Client	BP-058 BP-106 BP-100 BP-081 BP-084	14	–
 native/Tal/ShopChecks.cs	Clienttest	BP-065 BP-062 BP-136 BP-058 BP-081 BP-031 BP-106 BP-066	35	–
 native/Tal/ShoppingGuide.cs	Client	BP-065 BP-139	11	–
@@ -263,6 +263,7 @@ native/Tal/SkyChecks.cs	Clienttest	BP-103 BP-087 BP-105	3	–
 native/Tal/SkyLight.cs	Client	BP-103 BP-101	9	–
 native/Tal/SkyPanel.cs	Client	BP-103 BP-087 BP-105	4	–
 native/Tal/Sod.cs	Client	BP-101 BP-046 BP-103 BP-021	10	–
+native/Tal/SoilChecks.cs	Clienttest	BP-103 BP-032 BP-105	4	–
 native/Tal/SolarCycle.cs	Client	BP-103 BP-101	5	–
 native/Tal/SoundChecks.cs	Clienttest	BP-104	6	–
 native/Tal/SoundWindow.cs	Client	BP-104	3	–
@@ -381,6 +382,7 @@ native/TalCore/Fishing.cs	Kern	BP-047	37	–
 native/TalCore/Fixtures.cs	Kern	BP-044 BP-134	7	–
 native/TalCore/Flock.cs	Kern	BP-050 BP-051 BP-053	35	–
 native/TalCore/Flora/Belege.psv	Katalog	BP-036 BP-035	0	–
+native/TalCore/Flora/Keimung.psv	Katalog	BP-036 BP-035	0	–
 native/TalCore/Flora/Kulturen.json	Katalog	BP-036 BP-035	0	–
 native/TalCore/Flora/Mechanik.psv	Katalog	BP-036 BP-035	0	–
 native/TalCore/Flora/Namen.psv	Katalog	BP-036 BP-035	0	–
@@ -493,6 +495,7 @@ native/TalCore/Roster.cs	Kern	BP-025 BP-024 BP-057 BP-064	27	–
 native/TalCore/SalesRoutes.cs	Kern	BP-065 BP-066	17	–
 native/TalCore/SeatDesign.cs	Kern	BP-021 BP-080	36	–
 native/TalCore/SeedDemand.cs	Kern	BP-031 BP-065 BP-066 BP-106 BP-136 BP-091	35	–
+native/TalCore/SeedSoil.cs	Kern	BP-103 BP-032 BP-036 BP-040	31	–
 native/TalCore/Settlement.cs	Kern	BP-058 BP-065 BP-110	16	–
 native/TalCore/Shapes.cs	Kern	BP-030	17	–
 native/TalCore/ShopFloor.cs	Kern	BP-065 BP-062	28	–
@@ -604,6 +607,7 @@ native/TalTests/RuleTests.cs	Kerntest	BP-079 BP-066	19	–
 native/TalTests/SPIELSTART.txt	Paketprüfung	BP-118	0	–
 native/TalTests/SalesPathsTests.cs	Kerntest	BP-065 BP-062 BP-064 BP-136 BP-068	5	–
 native/TalTests/SaveTrial.cs	Kerntest	BP-110	2	–
+native/TalTests/SeedSoilTests.cs	Kerntest	BP-103 BP-032	11	–
 native/TalTests/ShapeTests.cs	Kerntest	BP-030 BP-031 BP-042 BP-017 BP-034 BP-115 BP-134	36	–
 native/TalTests/ShowGarden.cs	Kerntest	BP-101	4	–
 native/TalTests/ShowTests.cs	Kerntest	BP-090 BP-094 BP-111 BP-038 BP-064 BP-066 BP-115	55	–

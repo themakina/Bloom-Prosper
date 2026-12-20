@@ -414,6 +414,7 @@ docs/Weitental2/Tests31/ReihenUndAbholung-Linux.txt	Referenz	Prüfprotokoll und 
 docs/Weitental2/Tests31/Ressourcenregister-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Rueckhalt-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Saatliste-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Saattiefe-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/SaatundErnte-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Saatwahl-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Schalter-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
@@ -1072,6 +1073,8 @@ native/Tal/SkyPanel.cs	Quelle	Godot-Client	Client	BP-103 BP-087 BP-105	Quelltext
 native/Tal/SkyPanel.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/Sod.cs	Quelle	Godot-Client	Client	BP-101 BP-046 BP-103 BP-021	Quelltext	–
 native/Tal/Sod.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/SoilChecks.cs	Quelle	Godot-Client	Clienttest	BP-103 BP-032 BP-105	Quelltext	–
+native/Tal/SoilChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/SolarCycle.cs	Quelle	Godot-Client	Client	BP-103 BP-101	Quelltext	–
 native/Tal/SolarCycle.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/SoundChecks.cs	Quelle	Godot-Client	Clienttest	BP-104	Quelltext	–
@@ -1503,6 +1506,7 @@ native/TalCore/Fishing.cs	Quelle	Hofsimulation	Kern	BP-047	Quelltext	–
 native/TalCore/Fixtures.cs	Quelle	Hofsimulation	Kern	BP-044 BP-134	Quelltext	–
 native/TalCore/Flock.cs	Quelle	Hofsimulation	Kern	BP-050 BP-051 BP-053	Quelltext	–
 native/TalCore/Flora/Belege.psv	Quelle	Pflanzenbuch	Katalog	BP-036 BP-035	UTF-8	–
+native/TalCore/Flora/Keimung.psv	Quelle	Pflanzenbuch	Katalog	BP-036 BP-035	UTF-8	–
 native/TalCore/Flora/Kulturen.json	Quelle	Pflanzenbuch	Katalog	BP-036 BP-035	JSON	–
 native/TalCore/Flora/Mechanik.psv	Quelle	Pflanzenbuch	Katalog	BP-036 BP-035	UTF-8	–
 native/TalCore/Flora/Namen.psv	Quelle	Pflanzenbuch	Katalog	BP-036 BP-035	UTF-8	–
@@ -1615,6 +1619,7 @@ native/TalCore/Roster.cs	Quelle	Hofsimulation	Kern	BP-025 BP-024 BP-057 BP-064	Q
 native/TalCore/SalesRoutes.cs	Quelle	Hofsimulation	Kern	BP-065 BP-066	Quelltext	–
 native/TalCore/SeatDesign.cs	Quelle	Hofsimulation	Kern	BP-021 BP-080	Quelltext	–
 native/TalCore/SeedDemand.cs	Quelle	Hofsimulation	Kern	BP-031 BP-065 BP-066 BP-106 BP-136 BP-091	Quelltext	–
+native/TalCore/SeedSoil.cs	Quelle	Hofsimulation	Kern	BP-103 BP-032 BP-036 BP-040	Quelltext	–
 native/TalCore/Settlement.cs	Quelle	Hofsimulation	Kern	BP-058 BP-065 BP-110	Quelltext	–
 native/TalCore/Shapes.cs	Quelle	Hofsimulation	Kern	BP-030	Quelltext	–
 native/TalCore/ShopFloor.cs	Quelle	Hofsimulation	Kern	BP-065 BP-062	Quelltext	–
@@ -1735,6 +1740,7 @@ native/TalTests/RuleTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-079
 native/TalTests/SPIELSTART.txt	Quelle	Kernproben und Windows-Paket	Paketprüfung	BP-118	UTF-8	–
 native/TalTests/SalesPathsTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-065 BP-062 BP-064 BP-136 BP-068	Quelltext	–
 native/TalTests/SaveTrial.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-110	Quelltext	–
+native/TalTests/SeedSoilTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-103 BP-032	Quelltext	–
 native/TalTests/ShapeTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-030 BP-031 BP-042 BP-017 BP-034 BP-115 BP-134	Quelltext	–
 native/TalTests/ShowGarden.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-101	Quelltext	–
 native/TalTests/ShowTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-090 BP-094 BP-111 BP-038 BP-064 BP-066 BP-115	Quelltext	–
