@@ -103,6 +103,7 @@ public sealed class State  // ↳ Definiert die Klasse State
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public StaffBook? Staff;  // ↳ Legt Staff vom Typ StaffBook? an
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public CostBook? Books;  // ↳ Legt Books vom Typ CostBook? an
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public HouseFinish? Finish;  // ↳ Eigene Lasuren bleiben getrennt von den unveränderlichen Baukörpern des Starthofs.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public ParasolStyle? ParasolTemplate;  // ↳ Ein gemeinsamer Schirmentwurf für diesen Hof, unabhängig von vorhandenen Terrassen.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public RuleBook? Rules;  // ↳ Legt Rules vom Typ RuleBook? an
     public int Version=2;  // ↳ Initialisiert Version mit 2
     public uint Seed;  // ↳ Legt Seed vom Typ uint an
@@ -119,6 +120,7 @@ public sealed class State  // ↳ Definiert die Klasse State
     public List<FruitTree> Trees=[];  // ↳ Initialisiert Trees mit []
     public int Fallen;  // ↳ Legt Fallen vom Typ int an
     public List<Site> Sites=[];  // ↳ Initialisiert Sites mit []
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<SiteMark>? Marks;  // ↳ Optionale persönliche Kennzeichen liegen getrennt von Bauplänen und Sitzwahl.
     public List<Parcel> Land=[];  // ↳ Initialisiert Land mit []
     public List<Lot> Lots=[];  // ↳ Initialisiert Lots mit []
     public List<Agent> People=[];  // ↳ Initialisiert People mit []
@@ -306,6 +308,10 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             var old=By(moving);  // ↳ Initialisiert old mit By(moving)
             if(old==null||old.Owner!=0||old.Kind!=proposed.Kind||old.Display!=proposed.Display||old.Pavers!=proposed.Pavers||old.Arc!=null||  // ↳ Prüft die Bedingung (old==null||old.Owner!=0||old.Kind!=proposed.Kin…
                 old.Kind=="apple")return No("Dieses Objekt kannst du nicht versetzen.");  // ↳ Verknüpft die Teilausdrücke mit ==
+            if(old.Kind=="terrace"){  // ↳ Der Bauentwurf enthält die Möbelpositionen erst beim endgültigen Umzug.
+                if(PauseChairBlock(old) is {} reserved)return No(reserved);  // ↳ Bereits der Hinweg zur Pause sperrt den Umzug der ganzen Gruppe.
+                if(ChairDeck.Block(proposed,old.ChairColours) is {} chairIssue)return No(chairIssue);  // ↳ Bei geänderter Drehung den Weg von der neuen Tür zu beiden Sitzen prüfen.
+            }  // ↳ Eine Sperre lässt den bisherigen Tisch und seine Einrichtung unverändert.
             if(old.Door!=proposed.Door&&StaffSiteBlock(moving) is {} reason)return No(reason);  // ↳ Ein neuer Zugang würde den Arbeitsauftrag beim Neuberechnen der Wege verwerfen.
             if(old.Kind=="shed"&&Stored(moving)>0&&(old.X!=proposed.X||old.Z!=proposed.Z||old.Degrees!=proposed.Degrees))  // ↳ Prüft die Bedingung (old.Kind=="shed"&&Stored(moving)>0&&(old.X!=pro…
                 return No("Erst die Kühlzelle leeren, dann den Schuppen versetzen.");  // ↳ Meldet die Ablehnung „Erst die Kühlzelle leeren, dann den Schuppen versetzen.“
@@ -352,8 +358,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(!Spec.Buildable.Contains(kind)&&kind!="pot"||design.Owner!=0||design.Arc!=null||moving==0&&design.Pavers)  // ↳ Prüft die Bedingung (!Spec.Buildable.Contains(kind)&&kind!="pot"||de…
             return No("Bitte einen eigenen Bauplan wählen.");  // ↳ Meldet die Ablehnung „Bitte einen eigenen Bauplan wählen.“
         var old=By(moving);  // ↳ Initialisiert old mit By(moving)
-        if(design.Chairs!=null&&design.Chairs!=old?.Chairs)return No("Färbe Stühle und Schirm nach dem Bau unter Gestalten.");  // ↳ Ein Bauplan kann keinen kostenlosen Anstrich mitbringen.
-        var obj=design with{Id=old?.Id??F.Next,Chairs=old?.Chairs};  // ↳ Beim Umsetzen stammen die Farben allein von der vorhandenen Terrasse.
+        if(design.Chairs!=null&&design.Chairs!=old?.Chairs)return No("Ändere die Einrichtung erst an der aufgestellten Terrasse.");  // ↳ Ein Bauplan kann keinen kostenlosen Anstrich mitbringen.
+        var obj=design with{Id=old?.Id??F.Next,Chairs=old?.Chairs};  // ↳ Beim Umsetzen stammen Farben und Stuhlpositionen allein von der vorhandenen Terrasse.
         var test=CheckSite(obj,moving);  // ↳ Initialisiert test mit CheckSite(obj,moving)
         if(!test.Ok)return test;  // ↳ Liefert test, falls !test.Ok
         if(kind=="apple")return PrepareSapling(obj);  // ↳ Liefert PrepareSapling(obj), falls kind=="apple"
@@ -430,6 +436,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         S.Disconnected?.Remove(id);  // ↳ Setzt Dismantle fort
         S.Water.Quality?.Leach(id,1);  // ↳ Setzt Dismantle fort
         RemoveNature(id);  // ↳ Ruft RemoveNature mit id auf
+        ClearMarks(m=>m.Site==id);  // ↳ Entfernt erst nach zulässigem Abbau auch alle Teilkennzeichen des Objekts.
         F.Tiles.RemoveAll(t=>t.Id==id);S.Sites.Remove(b);Rebuild();  // ↳ Ruft F.Tiles.RemoveAll mit t=>t.Id==id auf
         return Yes(b.Spec.Name+(b.Kind=="pot"?" zurück im Lager.":" entfernt."));  // ↳ Ruft Yes auf
     }  // ↳ Ende von Dismantle

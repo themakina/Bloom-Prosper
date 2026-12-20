@@ -23,10 +23,13 @@ public partial class Person  // ↳ Definiert die Klasse Person
         if(a.Next!=null||a.Action!="sit"||a.Jobs.FirstOrDefault() is not {Tool:"sit"} job||  // ↳ Liefert null, falls a.Next!=null||a.Action!="sit"||a.Jobs…
             v.By(job.Id) is not {Kind:"terrace"} place||a.At!=place.Door)return null;  // ↳ Ruft v.By mit job.Id auf
         var frame=new Basis(Up,Mathf.DegToRad(-place.Degrees));  // ↳ Initialisiert frame mit ein neues Objekt vom Typ Basis
-        bool second=place.ChairColours.SecondChair==true;  // ↳ Alte Spielstände führen wie gewohnt zum ersten Stuhl.
-        var chairFrame=frame*(second?Architecture.OtherChairBasis:Architecture.TerraceChairBasis);  // ↳ Verwendet dieselbe Lehnenrichtung wie das Modell.
-        var chair=(WorldView.ChairCentre(place,second?2:1) with{Y=0})-chairFrame.Z*.04f;  // ↳ Die Sitzhöhe folgt getrennt der Pflasterhöhe.
-        var beside=chair+chairFrame.X*(second?.56f:-.56f);  // ↳ Bei beiden Stühlen erfolgt der seitliche Schritt von der Türseite.
+        int number=place.ChairColours.SecondChair==true?2:1;  // ↳ Die zuletzt bestätigte Pausenwahl bestimmt den Stuhl, nicht der offene Entwurf.
+        var position=place.ChairColours.Position(number);  // ↳ Verwendet die gleiche Geometrie wie die Prüfung des Einstiegswegs.
+        var chairFrame=frame*Architecture.ChairFrame(place.ChairColours,number);  // ↳ Erst den Stuhl, dann die ganze Terrasse drehen.
+        var centre=WorldView.Locate(place)+frame*(Architecture.TerraceTable with{Y=0});  // ↳ Die Höhe erhält die Figur getrennt über Pflaster und Sitzfläche.
+        Vector3 ToWorld(double x,double z)=>centre+frame*new Vector3((float)x,0,(float)z);  // ↳ Beide Wegpunkte sind relativ zur Tischachse gespeichert.
+        var chair=ToWorld(position.HipX,position.HipZ);  // ↳ Die Hüfte sitzt wie bisher etwas hinter der Stuhlmitte.
+        var beside=ToWorld(position.BesideX(number),position.BesideZ(number));  // ↳ Hin- und Rückweg berühren denselben geprüften Punkt neben dem Sitz.
         return new(place,frame,beside,chair,Mathf.Atan2(chairFrame.Z.X,chairFrame.Z.Z),(float)(a.Work/Valley.Length(job)));  // ↳ Antritt und Rückweg folgen demselben gespeicherten Arbeitsfortschritt.
     }  // ↳ Ende von Break
     // Where the figure is drawn: on the way to the chair during a break, otherwise at its logical place.

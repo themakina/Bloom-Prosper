@@ -27,6 +27,7 @@ public static class LinearBuildTests  // ↳ Definiert die Klasse LinearBuildTes
     public static void Run()  // ↳ Definiert die Aktion Run
     {  // ↳ Beginn von Run
         ExtendPath();  // ↳ Kontrolliert die gemeinsame Anschlusszelle einschließlich der gezeichneten Geometrie.
+        Console.WriteLine("OK WEGKENNZEICHEN · gleicher Name auf zwei Wegen, Rücknahme auf Erde und Pflaster erhält nur den bestehenden Anschluss nach Laden");  // ↳ Meldet die geprüften Beläge erst nach beiden Durchläufen.
         FreeFence();  // ↳ Prüft die freie Linie und ihre tatsächliche Sperrwirkung.
         Crossings();  // ↳ Ruft Crossings auf
         Boundaries();  // ↳ Ruft Boundaries auf
@@ -53,6 +54,7 @@ public static class LinearBuildTests  // ↳ Definiert die Klasse LinearBuildTes
             var first=Straight(10,110);var extension=paved?Straight(310,110):Straight(110,310);  // ↳ Die Ziehrichtung ändert weder Preis noch Anschluss.
             Ok(v.BuildLine("path",[],pavers:paved,arc:first));
             v=Reload(v);Filled(v,seam,1,1.10);
+            Ok(v.SetMark(v.At(seam)!,-1,"Westweg",0x35736a,MarkShape.Raute,null));  // ↳ Gibt dem bestehenden Wegende einen eigenen Namen vor der Verlängerung.
             var old=v.At(seam)!;int next=v.F.Next;var before=ValleyStore.Encode(v);
             var quote=v.CheckLine("path",[],pavers:paved,arc:extension);Ok(quote);
             Check(quote.Message.Contains("2 m²")&&quote.Message.Contains(Euro.Show(2*rate))&&before.SequenceEqual(ValleyStore.Encode(v)),"Vorschau zählt auch die fehlenden 90 Zentimeter");
@@ -63,10 +65,16 @@ public static class LinearBuildTests  // ↳ Definiert die Klasse LinearBuildTes
                 Check(farm.F.Next==next+2&&farm.At(seam)?.Id==old.Id&&farm.F.Money==32-3*rate&&farm.F.Log.Expense["Hofausbau"]==3*rate&&
                     farm.S.Sites.Where(s=>s.Arc!=null).Sum(s=>s.Price)==3*rate,"Nur die zwei neuen Meter einmal abgerechnet");
             }
+            var extra=v.At(new(2,0))!;  // ↳ Merkt sich einen neu hinzugekommenen Wegmeter.
+            Ok(v.SetMark(extra,-1,"Westweg",0x35736a,MarkShape.Raute,null));  // ↳ Beide Stücke tragen bewusst den gleichen Namen und dasselbe Symbol.
+            Check(v.CanUndoLine&&Reload(v).MarkOf(extra.Id)?.Name=="Westweg","Kennzeichen bleibt unabhängig von der Rücknahme");  // ↳ Kennzeichnen verändert weder Preis noch Bauauftrag.
             var extended=ValleyStore.Encode(v);
             Check(!v.BuildLine("path",[],pavers:paved,arc:extension).Ok&&extended.SequenceEqual(ValleyStore.Encode(v)),"Keine zweite Buchung durch Überzeichnen");
             Ok(v.UndoLine());
             Check(v.At(seam)==old&&v.F.Money==32-rate&&!v.CanUndoLine,"Rücknahme stellt das alte Wegende wieder her");
+            var restored=Reload(v);  // ↳ Prüft die Wiederherstellung vor einer möglichen erneuten Nutzung der Nummer.
+            Check(restored.By(extra.Id)==null&&restored.MarkOf(extra.Id)==null&&restored.MarkOf(old.Id)?.Name=="Westweg"&&  // ↳ Nur der erhaltene Weg trägt noch das Kennzeichen.
+                restored.S.Marks?.Count==1,"Kein verwaistes oder übernommenes Wegkennzeichen");  // ↳ Deckt auch gleichlautende Einträge auf beiden Seiten des Anschlusses ab.
             Filled(Reload(v),seam,1,1.10);
             var shortLine=Straight(110,170);int unchanged=v.F.Next;
             Ok(v.BuildLine("path",[],pavers:paved,arc:shortLine));

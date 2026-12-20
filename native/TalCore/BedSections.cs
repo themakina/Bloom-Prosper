@@ -172,6 +172,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             foreach(var zone in S.Zones.Where(z=>z.Beds.Remove(b.Id))){  // ↳ Verarbeitet jedes zone aus S.Zones.Where(z=>z.Beds.Remove(b.Id))
                 if(!zone.Beds.Contains(main.Id)){zone.Beds.Add(main.Id);zone.Beds.Sort();}  // ↳ Führt den Zweig aus, wenn !zone.Beds.Contains(main.Id)
             }  // ↳ Ende von Schleife über S.Zones.Where(z=>z.Beds…
+            ClearMarks(m=>m.Site==b.Id);  // ↳ Beim Vereinen behält ausschließlich die weitergeführte Beetkennung ihren Namen.
             RemoveNature(b.Id);F.Tiles.RemoveAll(x=>x.Id==b.Id);S.Sites.Remove(b);  // ↳ Entfernt nur die abgelösten Teilflächen und ihre Standortdaten.
         }  // ↳ Ende von Schleife über group.Where(b=>b.Id!=main.Id…
         climate=null;Rebuild();  // ↳ Setzt climate auf null

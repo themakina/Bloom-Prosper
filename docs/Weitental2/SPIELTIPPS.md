@@ -719,15 +719,33 @@ Mit **Pipette** merkst du dir den aktuellen Ton. Das geht auch beim Ausprobieren
 
 Beispiel mit dem Mischton aus 52 Rot, 109 Grün und 170 Blau. Am Eingang kosten 9,11 m² mit 1,2 l Lasur 12,54 €. Am rechten Giebel kosten 10,27 m² mit 1,3 l zusätzlich 13,93 €. Für beide Aufträge zusammen sind das 26,47 €. Die Lasur ist bei diesem Direktauftrag im Preis enthalten. Es wird keine Ware aus dem Lager abgebucht.
 
+> **In Entwicklung · Eigene Namen vergeben**
+>
+> Öffne an einem eigenen Hofobjekt **Kennzeichen**. Auf der Terrasse kannst du zusätzlich den Schirm und jeden Stuhl einzeln wählen. Gib dem Platz einen Namen mit bis zu 24 Zeichen, etwa „Morgensonne“. Wähle Kreis, Raute oder Quadrat und eine von vier Farben. Mit **Übernehmen** speicherst du diese Kennzeichnung kostenlos. Mit **Zurück** verwirfst du die Vorschau.
+>
+> Drücke **L** in der Standardbelegung und suche nach „Morgensonne“. Tragen beide Stühle denselben Namen, prüfe die Terrassennummer und den Sitzplatz. Auf der Objektkarte kannst du bei genügend Platz auch direkt auf das Kennzeichen klicken. **Kennzeichen entfernen** löscht die Bezeichnung und das Symbol am gewählten Teil. Der Stuhl bleibt stehen und behält seinen Anstrich.
+
+> **In Entwicklung · Einen Stuhl versetzen**
+>
+> Öffne an der Terrasse **Stuhl stellen**. Wähle den Stuhl, klicke auf das Terrassenpflaster oder ziehe die Regler für **Quer**, **Tiefe** oder **Blickwinkel**. Für eine genaue Lage kannst du Millimeter und Grad eingeben. Die Vorschau zeigt beide Stühle am Tisch. Prüfe bei einer Warnung auch den Platz neben dem Stuhl. Dort tritt die Figur an, bevor sie sich setzt.
+>
+> **Originalplatz zeigen** holt die Ausgangslage in die Vorschau. Erst **Übernehmen** stellt diesen Stuhl um. **Abbrechen** lässt alles stehen. Beides kostet nichts. Den Sitz für die nächste Pause bestimmst du weiterhin separat. Bis zum Ende der Pause kannst du den freien Nachbarstuhl auf seiner Tischseite umstellen.
+
 **Pausenplatz wählen** · Wähle an jeder Gartenterrasse **Stuhl 1** oder **Stuhl 2**. Die Auswahl bleibt beim Laden und Versetzen erhalten. Während der Pause bleibt der Platz belegt.
 
 **Stühle färben** · Wähle an deiner Gartenterrasse **Gestalten** und dann den gewünschten Stuhl. Für die **Sitzfläche** aus sieben Holzlatten zahlst du 0,73 €, für das **Gestell** 0,71 €. Arbeit und Material sind enthalten. Die Lehne bleibt unverändert. Wähle ein Farbfeld oder **Frei mischen**. Erst **Jetzt streichen** bezahlt das gewählte Teil.
 
 **Den Sonnenschirm färben** · Wähle an deiner Gartenterrasse **Gestalten → Schirm → Stoff**. Mit **Jetzt färben** bezahlst du 3,78 € für die fünf farbigen Bahnen und ihren herabhängenden Rand. Die hellen Bahnen, Nähte und Streben behalten ihre Farbe. Wähle **Mast** für den Blick unter den Schirm. **Jetzt streichen** lasiert den Holzschaft für 0,43 €. Der Preis enthält Arbeit und Material. Für 2,80 m² Stoff brauchst du 350 ml Textilfarbe, für 0,32 m² Holz 40 ml Lasur. Du brauchst dafür keinen eigenen Vorrat. Beide Anstriche bleiben beim Versetzen der Terrasse erhalten.
 
+> **In Entwicklung · Den Sonnenschirm gestalten** · Wähle an deiner Gartenterrasse **Gestalten → Schirm**. Wähle unter **Stoff** und **Kontrast** je eine Farbe. Unter **Muster** zeigt die Vorschau, wie sich die Farben über die zehn Bahnen und ihren herabhängenden Rand verteilen. Probiere **Wechsel**, **Paare** und **Hälften**. Um einen einfarbigen Schirm zu erhalten, gib für beide Farben dieselben Werte ein.
+>
+> **Was kostet das Färben?** Der Auftrag gilt nur für die Bahnen, deren Farbe sich ändert. Eine Bahn entspricht 0,56 m² und 70 ml Textilfarbe. Vier Bahnen kosten 3,02 €, fünf 3,78 € und alle zehn zusammen 7,56 €. Arbeit und Material sind enthalten. Erst **Jetzt färben** bezahlt den Entwurf. Die Nähte und Streben behalten ihre Farbe. Wähle **Mast** für den Blick unter den Schirm. **Jetzt streichen** lasiert den Holzschaft für 0,43 €.
+>
+> **Eine Hofvorlage verwenden** · Klicke unter **Muster** auf **Speichern** oder **Ersetzen**. Die beiden Farben und das Muster bleiben für diesen Hof erhalten, auch wenn du die Gestaltung abbrichst und später den Spielstand lädst. Am zweiten Schirm zeigt **Vorlage laden** den Entwurf kostenlos. Du kannst ihn vor der Freigabe abwandeln. Der erste Schirm behält sein Aussehen.
+
 **Denselben Ton übernehmen** · Mit der **Pipette** kannst du auch einen Entwurf aufnehmen. Wähle am anderen Stuhl dasselbe Teil und dann **Übertragen**. Prüfe den Preis und bestätige den zweiten Anstrich separat. **Abbrechen** oder Esc verwerfen den Entwurf und leeren die Pipette. Mit **Original** kannst du einen bezahlten Anstrich gegen die üblichen Kosten zurücksetzen.
 
-**Eine bezahlte Farbe wiederfinden** · Öffne **Gestalten** am Landhaus oder an der Gartenterrasse. Wähle eine Wand oder das gewünschte Teil am Stuhl oder Schirm. Unter **Zuletzt** findest du bis zu vier zuletzt bezahlte Farben getrennt für Hauswand, Sitzfläche, Gestell, Schirmstoff und Mast. Möchtest du den zweiten Schirm genauso färben, öffne **Gestalten** an seiner Terrasse und wähle den Ton unter **Zuletzt**. Oben links steht der jüngste Ton. Wähle ihn zum Ausprobieren. Erst **Jetzt färben**, **Jetzt streichen** oder **Jetzt lasieren** bezahlt die gewählte Fläche. Beim Laden beginnt die Liste leer. Du kannst mit der Pipette auch eine gespeicherte Farbe aufnehmen. Am Schirm lässt sich ein Entwurf auf dasselbe Teil zurückübertragen. Beim Wechsel der Terrasse schließt sich die Gestaltung.
+**Eine bezahlte Farbe wiederfinden** · Öffne **Gestalten** am Landhaus oder an der Gartenterrasse. Wähle eine Wand oder das gewünschte Teil am Stuhl oder Schirm. Unter **Zuletzt** findest du bis zu vier zuletzt bezahlte Farben getrennt für Hauswand, Sitzfläche, Gestell, Schirmstoff und Mast. Möchtest du einen einzelnen Farbton am zweiten Schirm verwenden, öffne **Gestalten** an seiner Terrasse und wähle den Ton unter **Zuletzt**. Oben links steht der jüngste Ton. Wähle ihn zum Ausprobieren. Erst **Jetzt färben**, **Jetzt streichen** oder **Jetzt lasieren** bezahlt die gewählte Fläche. Beim Laden beginnt die Liste leer. Du kannst mit der Pipette auch eine gespeicherte Farbe aufnehmen. Am Schirm lässt sich ein Entwurf auf dasselbe Teil zurückübertragen. Beim Wechsel der Terrasse schließt sich die Gestaltung.
 
 **Eine andere Lage prüfen** · Öffne **B → Gartenterrasse → Sitzplatz gestalten** und wähle **Weitere Lage**. Probiere einen Pflasterzugang und prüfe denselben Wunsch erneut. Die gewählte Lage und die dort verfügbare Ausstattung bleiben in der Vorschau. Läuft die Zeit ab, kannst du **Wunsch prüfen** erneut wählen. Wählst du selbst eine Leuchte, endet die laufende Anfrage. Erst **Jetzt bauen** kostet Geld oder Material.
 

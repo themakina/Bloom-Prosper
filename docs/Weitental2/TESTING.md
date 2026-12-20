@@ -1,5 +1,37 @@
 # 1.4.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Einzelne Stühle am Tisch
+
+[Spielcode 88cd2b279999](https://github.com/themakina/Bloom-Prosper/commit/88cd2b279999c472aebd68245f87aaf2b830426b149a5814cf081245fa7df932) · [Prüfstand c7b5dadeb4e2](https://github.com/themakina/Bloom-Prosper/commit/c7b5dadeb4e272acd7ca27bf15b536cc141576833ce87c7c344c6bcf4ceeaed3) · [Vollständiger Lauf unter Linux](Tests31/Terrassendetails-Linux.txt) · [Gemeinsamer Aufruf für die Terrasse](#stoffmuster-am-sonnenschirm)
+
+**Stellung und Zugang.** Der [Kern](../../native/TalCore/ChairPlacement.cs) prüft in Tischkoordinaten den Stuhl, den Fußraum und den Einstieg. Bei gedrehter Terrasse den Klick mit −907 mm quer und 103 mm Tiefe prüfen. Ein gesperrtes Ziel darf nicht an den nächstgelegenen Rand springen. Auf der linken Seite −900 mm quer, 100 mm Tiefe und 90° eingeben. Rechts 900 mm, 100 mm und −90° am Kübel ablehnen. Bei 820 mm quer müssen Sitz und Zugang frei sein. Bei geänderten Voraussetzungen das frühere Angebot erneut prüfen. Durch Umstellen, Rückstellung und Doppelklick darf keine Buchung entstehen.
+
+**Spielprobe.** Bei 120 % Schrift über [Regler und Zahlenfeld](../../native/Tal/ChairChecks.cs) eine Position verwerfen, dann beide Stühle getrennt aufstellen. Stellung und Blickrichtung anhand des Modells prüfen. Die Figur hinsetzen, die Pause laden und das Aufstehen kontrollieren. Solange ein Stuhl besetzt ist, auf dem anderen Platz eine Änderung prüfen. Kennzeichen und Farben bei Drehung und Rückstellung vergleichen. Persönliche Abnahme und frei stehende Möbel außerhalb der Terrasse bleiben offen.
+
+## Kennzeichen am Hof
+
+[Spielcode 88cd2b279999](https://github.com/themakina/Bloom-Prosper/commit/88cd2b279999c472aebd68245f87aaf2b830426b149a5814cf081245fa7df932) · [Prüfstand c7b5dadeb4e2](https://github.com/themakina/Bloom-Prosper/commit/c7b5dadeb4e272acd7ca27bf15b536cc141576833ce87c7c344c6bcf4ceeaed3) · [Vollständiger Lauf unter Linux](Tests31/Terrassendetails-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Terrassendetails-Linux.txt 'Individuelle Sitzpositionen, Kennzeichen, Schirmstoff, Vorlagen und Rückwege unter Linux. Persönliche Abnahme offen.' --wege --preisschutz --tal-regen --tal-rueckwege --regen --regeln --tal-betrieb --logik-personal
+```
+
+**Suchen und Ändern.** Im [Clienttest](../../native/Tal/ChairChecks.cs) bei 120 % Schrift beide Stühle gleich benennen. Auf derselben Terrasse Schirm und Gesamtobjekt getrennt kennzeichnen. Beim Schreiben J und Esc prüfen, einen Entwurf verwerfen, speichern und laden. Den Schirm über die Objektkarte öffnen und den zweiten Stuhl über die Suche umbenennen. Den Namen wieder entfernen. Der erste Stuhl, Schirm, Terrasse, Vorlage, Kosten und Einnahmen bleiben unverändert.
+
+**Speicherstand und Rücknahme.** In den [Kernproben](../../native/TalTests/HouseFinishTests.cs) alte Höfe, fremdes Eigentum, überholte Angaben, ungültige Zeichen, Versetzen und Abbau prüfen. Bei [zwei Beetteilen](../../native/TalTests/ShapeTests.cs) bleibt nach dem Vereinen der Name des ursprünglichen Beets. Bei einer [Rücknahme](../../native/TalTests/LinearBuildTests.cs) bleiben die schon vorhandenen Wegstücke benannt. Das freie Versetzen einzelner Stühle über den Terrassenrand hinaus und die persönliche Bedienprobe stehen aus.
+
+## Stoffmuster am Sonnenschirm
+
+[Spielcode 88cd2b279999](https://github.com/themakina/Bloom-Prosper/commit/88cd2b279999c472aebd68245f87aaf2b830426b149a5814cf081245fa7df932) · [Prüfstand c7b5dadeb4e2](https://github.com/themakina/Bloom-Prosper/commit/c7b5dadeb4e272acd7ca27bf15b536cc141576833ce87c7c344c6bcf4ceeaed3) · [Vollständiger Lauf unter Linux](Tests31/Terrassendetails-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Terrassendetails-Linux.txt 'Individuelle Sitzpositionen, Kennzeichen, Schirmstoff, Vorlagen und Rückwege unter Linux. Persönliche Abnahme offen.' --wege --preisschutz --tal-regen --tal-rueckwege --regen --regeln --tal-betrieb --logik-personal
+```
+
+**Fläche und Geld.** Die [Kernprobe](../../native/TalTests/ChairFinishTests.cs) vergleicht 48 Ausgangsentwürfe mit jeweils 48 Zielen. Drei Muster und je vier mögliche Werte für beide Farben ergeben 2.304 Vergleiche. Pro sichtbar veränderter Bahn sind 0,56 m² mit 70 ml Farbe anzusetzen. Die Rundung erfolgt auf dem gesamten Auftrag. Übernahme, fehlendes Geld, veraltete Angebote, doppelte Freigabe und ungültige Vorlagen prüfen.
+
+**Zwei Terrassen.** Im [Godot-Lauf](../../native/Tal/ChairChecks.cs) bei 120 % Schrift beide Farben wechseln, ein Muster speichern, die Vorschau abbrechen und die Vorlage nach dem Laden am anderen Tisch aufrufen. Je Bahn die 28 Dreiecke der Bespannung und acht am Volant vergleichen. Die drei Aufträge für fünf, vier und zehn Bahnen ergeben zusammen 14,36 €. Die Kosten betreffen genau die freigegebenen Bahnen. Mast und Stühle bleiben unverändert. Persönliche Sichtprüfung auf dem Zielgerät offen.
+
 ## Sortenwunsch am Gasthaus
 
 [Spielcode 0682dff3cf8a](https://github.com/themakina/Bloom-Prosper/commit/0682dff3cf8ad08e5b04044f5e8eb81974fff476ffad950b3cc3afd0dd66d7b5) · [Prüfstand dfe061b02a73](https://github.com/themakina/Bloom-Prosper/commit/dfe061b02a73be5fb938219c67d24f4627113ea75606c8deb75feb4856477b42) · [Vollständiger Lauf unter Linux](Tests31/Sortenwunsch-Linux.txt)

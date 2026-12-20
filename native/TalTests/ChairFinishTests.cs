@@ -41,6 +41,145 @@ static class ChairFinishTests{  // ↳ Trennt die Möbelprobe von den Hauswände
         Check(v.ApplyChair(Quote(cloth,blue)).Ok&&v.Dismantle(id).Ok&&v.Build("terrace",new(3,-4),1).Ok&&Reload(v).S.Sites.All(t=>t.Chairs==null),"Neuer Tisch mit eigenem Schirm");  // ↳ Der frühere Anstrich wird bei einem Neukauf nicht vererbt.
         Console.WriteLine("OK SCHIRMFARBE · 2,80 m² Stoff für 3,78 €, 0,32 m² Mast für 0,43 €, Einzelauftrag, Pause, Rücknahme zum Original, Laden und Abbau");  // ↳ Kennzeichnet die vollständige Fachprobe.
     }  // ↳ Ende der Schirmprüfung.
+    static void FabricPrices(Valley v,int id){  // ↳ Für jede Kombination aus drei Mustern und vier Prüffarben alle Übergänge nachrechnen.
+        const int cream=0xedddba;int original=ChairFinish.OriginalCloth(id);  // ↳ Beide Werkstöne sowie die RGB-Grenzen gehören zur Auswahl.
+        int[] colours=[0,0xffffff,original,cream];  // ↳ Auch vertauschte Töne und einfarbige Schirme zulassen.
+        ParasolPattern[] patterns=[ParasolPattern.Wechsel,ParasolPattern.Paare,ParasolPattern.Haelften];  // ↳ Der Test legt die Reihenfolge der drei Muster selbst fest.
+        var styles=(from pattern in patterns from main in colours from second in colours select new ParasolStyle(pattern,main,second)).ToArray();  // ↳ Jeder der beiden Farbtöne ist frei wählbar.
+        static string Mask(ParasolPattern pattern)=>pattern switch{  // ↳ Jede Ziffer steht für die entsprechende Bahn ab Nummer null.
+            ParasolPattern.Wechsel=>"1010101010",ParasolPattern.Paare=>"1100110010",ParasolPattern.Haelften=>"1111100000",  // ↳ Auch beim Paarmuster sind genau fünf Bahnen in der Hauptfarbe.
+            _=>throw new InvalidOperationException("Unbekanntes Schirmmuster")};  // ↳ Die Referenz hat keinen stillen Rückfall.
+        static int Colour(ParasolStyle s,int i)=>Mask(s.Pattern)[i]=='1'?s.Cloth:s.Contrast;  // ↳ Den erwarteten Farbton unabhängig vom Kern und vom Modell bestimmen.
+        int count=0;var amounts=new HashSet<int>();  // ↳ Sowohl die Anzahl der Vorschauen als auch die tatsächlich erreichten Bahnzahlen prüfen.
+        foreach(var from in styles){  // ↳ Jeder Ausgangszustand entsteht durch eine echte bezahlte Änderung.
+            Check(Enumerable.Range(0,10).All(i=>from.Primary(i)==(Mask(from.Pattern)[i]=='1')&&from.Colour(i)==Colour(from,i)),"Bahnfolge "+from.Pattern);  // ↳ Auch bei gleichen Farben die Zuordnung prüfen.
+            var table=v.By(id)!;var current=table.ChairColours.Style(id);  // ↳ Als Vergleich zählt der tatsächliche vorherige Anstrich.
+            int changed=Enumerable.Range(0,10).Count(i=>Colour(current,i)!=Colour(from,i));  // ↳ Für die bezahlten Übergänge ebenfalls die betroffenen Bahnen zählen.
+            decimal bill=decimal.Round(changed*.756m,2,MidpointRounding.AwayFromZero),opening=v.F.Money;  // ↳ Den Betrag vor dem Auftrag unabhängig feststellen.
+            var start=v.QuoteParasol(table,from);  // ↳ Aufeinanderfolgende Ausgangszustände haben verschiedene sichtbare Töne.
+            Check(v.ApplyChair(start).Ok&&v.F.Money==opening-bill,"Ausgangsmuster auftragen und bezahlen");  // ↳ Kein direkter Eingriff in die Terrassendaten.
+            var seat=v.By(id)!;decimal cash=v.F.Money,cost=v.F.Log.Cost;int revision=v.Revision;  // ↳ Keine Vorschau darf eine weitere Änderung bewirken.
+            Check(seat.ChairColours.Style(id)==from,"Wirksames Muster auf der Terrasse");  // ↳ Gespeicherte Standardwerte und ausdrücklich gewählte Farben ergeben dieselbe sichtbare Fläche.
+            foreach(var to in styles){  // ↳ Nur geänderte Farbtöne auf derselben Bahn zählen als Arbeit.
+                int n=Enumerable.Range(0,10).Count(i=>Colour(from,i)!=Colour(to,i));  // ↳ Ein Wechsel von Muster und Farbe kann einander teilweise aufheben.
+                var q=v.QuoteParasol(seat,to);  // ↳ Ein Angebot umfasst immer den ganzen gewünschten Schirm.
+                decimal price=decimal.Round(n*.756m,2,MidpointRounding.AwayFromZero);  // ↳ 0,56 m² zu 0,85 Euro und 70 ml zu 0,004 Euro je Bahn erst zusammen auf Cent runden.
+                Check(q.Style==to&&q.Rgb==to.Cloth&&q.Ready==(n>0)&&q.ChangedPanels==n&&q.Area==n*.56m&&q.Ml==n*70&&q.Price==price,  // ↳ Die Anzeige muss vom Flächenwert bis zur Gesamtsumme übereinstimmen.
+                    $"Schirm {from} zu {to} · {n} Bahnen erwartet, {q.ChangedPanels} für {q.Price} Euro angeboten");  // ↳ Bei einer Abweichung die konkrete Farbkombination nennen.
+                Check(q.Preview.Style(id)==(n==0?from:to),"Ohne sichtbare Änderung bleibt die Vorschau beim vorhandenen Stoff");  // ↳ Kein verdeckter Musterwechsel durch eine einfarbige Fläche.
+                if(n==0)Check(!v.ApplyChair(q).Ok,"Unsichtbare Änderung bezahlt");  // ↳ Auch die Bestätigung darf keine leere Arbeit buchen.
+                amounts.Add(n);count++;  // ↳ Jede geprüfte Kombination nur einmal zählen.
+            }  // ↳ Ende der Zielauswahl.
+            Check(v.By(id)==seat&&v.F.Money==cash&&v.F.Log.Cost==cost&&v.Revision==revision&&v.S.ParasolTemplate==null,"Vorschau ohne Kauf oder Vorlage");  // ↳ Ein neuer Ausgangszustand entsteht nur durch die nächste echte Freigabe.
+        }  // ↳ Ende der unabhängigen Bahnvergleiche.
+        Check(count==2304&&amounts.SetEquals([0,4,5,6,7,8,10]),"Erreichbare Anzahl geänderter Bahnen");  // ↳ Die Muster ermöglichen Teilflächen und den kompletten Wechsel.
+    }  // ↳ Ende der Preisprüfung.
+    static void ParasolStyles(){  // ↳ Zwei Terrassen teilen eine gespeicherte Vorlage und behalten getrennte Anstriche.
+        var archive=ValleyStore.Decode(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"Fixtures","Hof0215.bloomtal")));  // ↳ Der ältere Hof besitzt noch keine Schirmvorlage.
+        Check(Reload(archive).S.ParasolTemplate==null,"Keine nachträgliche Vorlage im Althof");  // ↳ Das Laden ergänzt keine unbestellte Gestaltung.
+        var v=Valley.Create(263);v.F.Money=1000;int id=v.F.Next;  // ↳ Genug Spielgeld für alle Ausgangsmuster der separaten Preisprobe bereitstellen.
+        Check(v.Build("terrace",new(3,-4),1).Ok&&v.Build("terrace",new(-7,6)).Ok,"Zwei unabhängige Terrassen");  // ↳ Dieselben Plätze wie bei der bisherigen Einzelfarbe.
+        Site First()=>v.By(id)!;Site Other()=>v.By(id+1)!;  // ↳ Beide Instanzen nach jedem Laden frisch ermitteln.
+        FabricPrices(Reload(v),id);  // ↳ Die vielen Preisvergleiche lassen den eigentlichen Vorlagenhof unberührt.
+        var original=new ParasolStyle(ParasolPattern.Wechsel,ChairFinish.OriginalCloth(id),0xedddba);  // ↳ Das bisherige Aussehen braucht keine neuen Felder.
+        Check(First().ChairColours.Style(id)==original&&ParasolStyle.DefaultContrast==original.Contrast,"Ursprüngliche Schirmbahnen");  // ↳ Alte, bisher ungefärbte Schirme behalten auch ihren hellen Ton.
+        var style=new ParasolStyle(ParasolPattern.Paare,0x346daa,0xf1a11f);  // ↳ Beide Farbtöne unterscheiden sich von sämtlichen Werksfarben.
+        var q=v.QuoteParasol(First(),style);var before=ValleyStore.Encode(v);  // ↳ Auf beiden Tischen wären alle zehn Bahnen umzufärben.
+        Check(q is {Ready:true,ChangedPanels:10,Price:7.56m,Area:5.60m,Ml:700},"Zwei neue Stofffarben");  // ↳ Auch bei zehn Bahnen zählt nur eine Rundung.
+        Check(!v.ApplyChair(q with{Price=7.55m}).Ok&&!v.ApplyChair(q with{Ml=690}).Ok&&!v.ApplyChair(q with{Area=5.04m}).Ok&&  // ↳ Weder Preis noch Mengen können nach der Vorschau gesenkt werden.
+            !v.ApplyChair(q with{Style=original}).Ok&&!v.ApplyChair(q with{Rgb=0}).Ok&&before.SequenceEqual(ValleyStore.Encode(v)),"Geänderte Schirmfreigabe ohne Wirkung");  // ↳ Ein abweichender Farbauftrag benötigt eine eigene Vorschau.
+        v.F.Money=7.55m;var shortOffer=v.QuoteParasol(First(),style);  // ↳ Es fehlt genau ein Cent.
+        Check(!shortOffer.Ready&&!v.ApplyChair(q).Ok&&v.SaveParasolTemplate(shortOffer).Ok,"Fehlbetrag sperrt nur die Färbung");  // ↳ Auch ohne Geld ist die persönliche Vorlage verfügbar.
+        var saved=ValleyStore.Encode(v);int revision=v.Revision;  // ↳ Die Vorlage ist eine Einstellung und kein offener Kauf.
+        Check(v.SaveParasolTemplate(shortOffer).Ok&&v.Revision==revision&&saved.SequenceEqual(ValleyStore.Encode(v)),"Gleiche Vorlage ohne zweite Änderung");  // ↳ Ein Doppelklick speichert keine zweite Vorlage.
+        v=Reload(v);Check(v.S.ParasolTemplate==style&&v.F.Money==7.55m&&First().Chairs==null&&Other().Chairs==null,"Nur die Vorlage gespeichert");  // ↳ Ein gespeicherter Entwurf färbt auch nach dem Laden keinen Tisch.
+        v.F.Money=7.56m;decimal cost=v.F.Log.Cost;  // ↳ Für genau eine Färbung reicht das Geld jetzt aus.
+        var copy=v.QuoteParasol(Other(),v.S.ParasolTemplate!);  // ↳ Die andere Terrasse benötigt ihre eigene Freigabe.
+        Check(copy.Price==7.56m&&v.ApplyChair(copy).Ok&&!v.ApplyChair(copy).Ok&&v.F.Money==0&&v.F.Log.Cost==cost+7.56m,"Vorlage genau einmal bezahlt");  // ↳ Der Rechnungsbetrag erscheint auch im Tagesbuch.
+        v=Reload(v);var painted=Other();  // ↳ Den Zustand vor allen weiteren Änderungen sichern.
+        Check(First().Chairs==null&&painted.ChairColours.Style(id+1)==style&&v.S.ParasolTemplate==style,"Ausschließlich das gewählte Ziel gestrichen");  // ↳ Die Vorlage und das Ergebnis bleiben getrennt bestehen.
+        var next=v.QuoteParasol(First(),original);  // ↳ Auch den unveränderten Originalschirm als einzige neue Vorlage merken.
+        Check(!next.Ready&&v.SaveParasolTemplate(next).Ok&&v.S.ParasolTemplate==original&&v.F.Money==0,"Kostenloser Ersatz der Vorlage");  // ↳ Das Ersetzen der vorigen Auswahl ist kein Anstrich.
+        v=Reload(v);Check(Other()==painted&&v.S.ParasolTemplate==original&&v.F.Log.Cost==cost+7.56m,"Vorlagenwechsel ändert keine bezahlte Terrasse");  // ↳ Auch die einmalige Buchung besteht weiter.
+        v.F.Money=50;var tone=v.QuoteChair(Other(),ChairFinish.Parasol,ChairPart.Stoff,0);  // ↳ Die bisherige Farbwahl ändert nur die fünf Hauptbahnen.
+        Check(tone.Style==(style with{Cloth=0})&&tone.Price==3.78m&&v.ApplyChair(tone).Ok&&Other().ChairColours.Style(id+1)==tone.Style,"Einzelfarbe erhält Muster und Zweitfarbe");  // ↳ Der alte Bedienweg darf die neue Gestaltung nicht verwerfen.
+        Check(!v.SaveParasolTemplate(copy).Ok&&v.S.ParasolTemplate==original,"Veraltete Vorlage nicht übernehmen");  // ↳ Die ursprüngliche Freigabe passt nicht mehr zu diesem Tisch.
+        var badPattern=style with{Pattern=(ParasolPattern)99};  // ↳ Einen unbekannten Wert auch außerhalb der Auswahl erzwingen.
+        foreach(var bad in new[]{badPattern,style with{Cloth=-1},style with{Contrast=0x1000000}}){  // ↳ Eine defekte Vorlage darf weder beim Erwerb noch beim Laden gültig werden.
+            var invalid=v.QuoteParasol(First(),bad);  // ↳ Unbekannte Muster und Farben vor dem Anwenden verwerfen.
+            Check(!invalid.Ready&&!v.ApplyChair(invalid).Ok&&!v.SaveParasolTemplate(invalid).Ok,"Ungültige Schirmvorlage");  // ↳ Auch der kostenlose Speicherweg muss prüfen.
+            var corrupt=Reload(v);corrupt.S.ParasolTemplate=bad;  // ↳ Nur die Hofvorlage auf einer getrennten Kopie verfälschen.
+            try{SnapshotRules.Validate(corrupt.S,loading:true);Check(false,"Ungültige Vorlage geladen");}catch(InvalidDataException){}  // ↳ Ungültige Daten müssen den Ladevorgang stoppen.
+        }  // ↳ Ende der Vorlagenfehler.
+        foreach(var bad in new[]{new ChairFinish{Pattern=badPattern.Pattern},new ChairFinish{Pattern=ParasolPattern.Wechsel},  // ↳ Werkseinstellungen brauchen keine zusätzlichen Felder.
+            new ChairFinish{Contrast=-1},new ChairFinish{Contrast=ParasolStyle.DefaultContrast}})Reject(v,First() with{Chairs=bad});  // ↳ Die zweite Farbe am einzelnen Schirm unterliegt denselben Grenzen.
+        Console.WriteLine("OK SCHIRMSTOFF · 2304 Vergleiche mit drei Mustern und vier Farbtönen · zehn Bahnen für 7,56 € · eine Vorlage, zwei Terrassen und Laden");  // ↳ Den Marker erst nach allen Fehlerproben ausgeben.
+    }  // ↳ Ende des Anwendungs- und Speichernachweises.
+    static void OriginalChairAccess(){  // ↳ Bei diesen Winkeln streift der Weg zum ursprünglichen Platz rechts das Laub der Hortensie.
+        foreach(int skew in new[]{10,11})foreach(var pivot in new FinePoint?[]{null,new FinePoint(50,50)}){  // ↳ Dieselbe Mitte mit und ohne ausdrücklichen Versatz prüfen.
+            var v=Valley.Create(263);v.F.Money=500;int id=v.F.Next;  // ↳ Jede Lage beginnt auf einem eigenen Hof.
+            var deck=new Site(0,"terrace",new(5,-3),0,0){Skew=skew,Pivot=pivot};  // ↳ Die gedrehte Terrasse bestimmt den Antritt über die Türzelle.
+            Check(v.BuildSite(deck).Ok,$"Terrasse bei {skew} Grad und Mitte {pivot}");  // ↳ Beide Stühle stehen zuerst an den ursprünglichen Plätzen.
+            Site Seat()=>v.By(id)!;  // ↳ Nach dem Laden immer die aktuelle Terrasse verwenden.
+            void Place(int number,ChairPose? pose){  // ↳ Rückstellung und Versetzen durchlaufen dieselbe Vorschau.
+                var offer=v.QuoteChairMove(Seat(),number,pose);  // ↳ Tatsächliche Tür und gegenüberliegenden Platz einbeziehen.
+                Check(offer.Ready&&v.ApplyChairMove(offer).Ok,$"Stuhl {number} bei {skew} Grad und Mitte {pivot} mit Lage {pose} gesperrt. {offer.Reason}");  // ↳ Auch die erneute Prüfung bei der Freigabe muss gelingen.
+                v=Reload(v);  // ↳ Jede Zwischenstellung muss für sich ladbar sein.
+            }  // ↳ Die folgende Änderung beginnt mit dem geladenen Platzpaar.
+            var left=new ChairPose(-900,100,90);var right=new ChairPose(820,100,-90);  // ↳ Beide neuen Zugänge halten die Pflanzen vollständig frei.
+            Place(1,left);  // ↳ Der unveränderte rechte Weg darf das Versetzen links nicht sperren.
+            var blocked=v.QuoteChairMove(Seat(),2,new(900,100,-90));  // ↳ Acht Zentimeter weiter rechts würde auch ein neuer Weg das Laub streifen.
+            Check(!blocked.Ready&&blocked.Reason.Contains("Kübel")&&!v.ApplyChairMove(blocked).Ok,"Neuer Antritt unter der Hortensie");  // ↳ Die Ausnahme gilt nur für den ursprünglichen Platz.
+            Place(2,right);Place(2,null);  // ↳ Den alten Zugang neben dem versetzten linken Stuhl wiederherstellen.
+            Check(Seat().Chairs==new ChairFinish{PlaceOne=left},"Linker Nachbar nach Rückstellung rechts");  // ↳ Der linke Sitz bleibt am gewählten Platz.
+            Place(2,right);Place(1,null);  // ↳ Die umgekehrte Reihenfolge unabhängig prüfen.
+            Check(Seat().Chairs==new ChairFinish{PlaceTwo=right},"Rechter Nachbar nach Rückstellung links");  // ↳ Das Zurückstellen betrifft nur eine Nummer.
+            Place(2,null);Check(Seat().Chairs==null,"Beide ursprünglichen Stühle nach Laden");  // ↳ Ohne Änderungen bleibt kein Lageeintrag zurück.
+        }  // ↳ Alle vier Fälle verwenden den echten Speicherweg.
+    }  // ↳ Der bestehende Nachweis zur Stuhllage umfasst die Engstelle.
+    static void ChairPositions(){  // ↳ Prüft Lage und Pausenplatz getrennt von den kostenpflichtigen Anstrichen.
+        OriginalChairAccess();  // ↳ Antritt an den ursprünglichen Plätzen bei schräg stehender Terrasse sichern.
+        var v=Valley.Create(263);v.F.Money=500;int id=v.F.Next;  // ↳ Beide Terrassen erhalten ihre gewöhnlichen fortlaufenden Kennungen.
+        Check(v.Build("terrace",new(3,-4),1).Ok&&v.Build("terrace",new(-7,6)).Ok,"Zwei Tische für die Stellprobe");  // ↳ Der zweite Tisch bleibt die unveränderte Gegenprobe.
+        Site Seat()=>v.By(id)!;ChairMove Move(int n,ChairPose? p)=>v.QuoteChairMove(Seat(),n,p);  // ↳ Angebote beziehen sich jeweils auf die aktuelle Fassung des Tisches.
+        void Position(int n,double x,double z,double angle){  // ↳ Unabhängige Sollwerte in Metern und im Bogenmaß prüfen die Umrechnung.
+            var p=Seat().ChairColours.Position(n);  // ↳ Die Angaben sind örtlich zum Tisch, auch nach dem Drehen der Terrasse.
+            Check(Math.Abs(p.X-x)<1e-10&&Math.Abs(p.Z-z)<1e-10&&Math.Abs(p.Yaw-angle)<1e-10,$"Stuhl {n} bei {p.X}, {p.Z} und Winkel {p.Yaw}");  // ↳ Das Original darf nicht auf ganze Grad gerundet werden.
+        }  // ↳ Ende des Lagevergleichs.
+        v=Reload(v);var neighbour=v.By(id+1)!;decimal cash=v.F.Money;int stock=v.Stock;  // ↳ Alte Terrassen ohne gespeicherte Lage verwenden weiterhin ihre Ausgangsplätze.
+        Position(1,-.792,.055,1.77);Position(2,.806,-.078,-1.38);  // ↳ Beide ursprünglichen Stühle haben unterschiedliche Drehwinkel.
+        Check(v.SetMark(Seat(),1,"Lesestuhl",0x16827a,MarkShape.Raute,null).Ok,"Ersten Stuhl kennzeichnen");var mark=v.MarkOf(id,1);  // ↳ Kennzeichen folgen der Stuhlnummer und nicht der gewählten Sitzpause.
+        var left=new ChairPose(-900,100,90);var right=new ChairPose(820,100,-90);  // ↳ Zwei erreichbare Plätze mit freiem Tisch und Durchgang zum rechten Kübel.
+        var before=ValleyStore.Encode(v);int revision=v.Revision;  // ↳ Vorschau und Fehlversuche dürfen weder Geld noch Möbel oder Kennzeichen ändern.
+        Check(!Move(0,left).Ready&&!Move(3,right).Ready&&!Move(1,null).Ready&&!v.QuoteChairMove(v.Home,1,left).Ready&&  // ↳ Weder Schirm noch Wohnhaus oder ein schon unveränderter Stuhl sind Stellziele.
+            !v.QuoteChairMove(Seat() with{Owner=2},1,left).Ready,"Nummer, Art, Besitz und unveränderte Lage");  // ↳ Auch eine nachträglich veränderte Objektzuordnung wird verworfen.
+        void Block(int n,ChairPose pose,string reason){  // ↳ Derselbe ungültige Wert darf weder per Bedienung noch beim Laden durchrutschen.
+            var move=Move(n,pose);Check(!move.Ready&&!string.IsNullOrWhiteSpace(move.Reason)&&!v.ApplyChairMove(move).Ok,reason);  // ↳ Verlangt einen erklärten Sperrgrund vor dem Speichern.
+            Reject(v,Seat() with{Chairs=n==1?new ChairFinish{PlaceOne=pose}:new ChairFinish{PlaceTwo=pose}});  // ↳ Prüft auch ohne den vorherigen Angebotsweg am gespeicherten Tisch.
+        }  // ↳ Ende der gemeinsamen Kollisionsprobe.
+        Block(1,new(-780,0,65),"Linker Stuhl am Tisch");Block(2,new(1250,600,-90),"Rechter Stuhl im Kübel");  // ↳ Beide Lagen liegen im Einstellbereich, verletzen aber die räumliche Trennung.
+        Block(1,left with{Turn=116},"Zu weit gedreht");Block(2,right with{Zmm=601},"Außerhalb der Stellfläche");  // ↳ Je ein Schritt außerhalb der zulässigen Zahlenbereiche.
+        var one=Move(1,left);var two=Move(2,right);var paint=v.QuoteChair(Seat(),1,ChairPart.Sitzfläche,0);  // ↳ Die drei Vorschauen gelten zunächst für dasselbe unberührte Möbelpaar.
+        Check(one.Ready&&two.Ready&&paint.Ready&&one.Preview==new ChairFinish{PlaceOne=left}&&two.Preview==new ChairFinish{PlaceTwo=right},"Getrennte Vorschauen");  // ↳ Ein Entwurf darf den anderen Platz nicht mitnehmen.
+        Check(!v.ApplyChairMove(one with{Preview=two.Preview}).Ok&&!v.ApplyChairMove(one with{Pose=null}).Ok&&  // ↳ Ausgetauschte Vorschau und falsche Rückstellung dürfen keine Freigabe erhalten.
+            !v.BuildSite(Seat() with{Chairs=one.Preview},id).Ok&&revision==v.Revision&&before.SequenceEqual(ValleyStore.Encode(v)),"Keine versteckte Lageänderung");  // ↳ Auch über einen geänderten Bauplan ist kein Positionswechsel möglich.
+        Check(v.ApplyChairMove(one).Ok&&!v.ApplyChairMove(one).Ok&&!v.ApplyChairMove(two).Ok&&!v.ApplyChair(paint).Ok&&  // ↳ Der zweite Klick sowie die veralteten Stell- und Farbangebote bleiben wirkungslos.
+            Seat().Chairs==one.Preview&&!Move(1,left).Ready&&v.Revision==revision+1,"Genau eine Lage übernommen");  // ↳ Die erste Freigabe erzeugt nur eine Änderung der Einrichtung.
+        var old=Move(2,right);Check(old.Ready&&v.SetPauseChair(Seat(),2).Ok&&!v.ApplyChairMove(old).Ok,"Platzwechsel entwertet das alte Angebot");  // ↳ Die ältere Vorschau darf den neuen Pausenplatz nicht überschreiben.
+        Check(v.ApplyChairMove(Move(2,right)).Ok,"Zweiten Stuhl stellen");var pair=new ChairFinish{PlaceOne=left,PlaceTwo=right,SecondChair=true};  // ↳ Beim erneuten Anbieten bleiben erster Stuhl und Platzwahl erhalten.
+        var reset=Move(2,null);Check(reset.Ready&&v.BuildSite(Seat() with{At=new(5,-3),Dir=0,Skew=22},id).Ok&&!v.ApplyChairMove(reset).Ok,"Anderer Standort erfordert neue Freigabe");  // ↳ Versetzen und Drehen verändern die örtlichen Abstände nicht.
+        v=Reload(v);Position(1,-.9,.1,Math.PI/2);Position(2,.82,.1,-Math.PI/2);  // ↳ Beide Stühle stehen nach dem Laden am gedrehten Tisch.
+        Check(Seat().Chairs==pair&&Seat().Degrees==22&&v.MarkOf(id,1)==mark&&v.MarkOf(id,2)==null&&v.By(id+1)==neighbour,"Platzwahl, Kennzeichen und Nachbartisch");  // ↳ Die Auswahl des zweiten Stuhls vertauscht keine Identitäten.
+        var occupied=Move(2,null);v.S.Body=v.S.Body with{Fatigue=40};  // ↳ Die Rückstellung war bei freiem Platz noch möglich.
+        Check(occupied.Ready&&v.Perform(id,"sit").Ok&&!Move(2,null).Ready&&!v.ApplyChairMove(occupied).Ok,"Sitzplatz ab dem Hinweg gesperrt");  // ↳ Auch ein vorher eingeholtes Angebot darf den Pausenstuhl nicht bewegen.
+        for(int i=0;i<4000&&v.Player.Work<3;i++)v.Advance(.05);  // ↳ Erst während der tatsächlichen Pause neu laden.
+        v=Reload(v);Check(v.Player.Work>=3&&v.Player.At==Seat().Door&&!Move(2,null).Ready&&v.ApplyChairMove(Move(1,null)).Ok,"Nur der besetzte Stuhl bleibt gesperrt");  // ↳ Den freien Stuhl einzeln zurückstellen.
+        Check(Seat().Chairs==(pair with{PlaceOne=null})&&v.Busy&&!Move(2,null).Ready,"Pause trotz freier Nachbarposition");  // ↳ Der laufende Sitzauftrag bleibt am unveränderten zweiten Stuhl.
+        v.Cancel();Check(v.ApplyChairMove(Move(2,null)).Ok&&v.SetPauseChair(Seat(),1).Ok,"Abbruch gibt den zweiten Stuhl frei");  // ↳ Die letzte Rückstellung beseitigt auch die abweichende Platzwahl.
+        v=Reload(v);Position(1,-.792,.055,1.77);Position(2,.806,-.078,-1.38);  // ↳ Nach Rückstellung gelten wieder die exakten ursprünglichen Winkel.
+        Check(Seat().Chairs==null&&mark!=null&&v.MarkOf(id,1)==mark&&v.By(id+1)==neighbour&&v.F.Money==cash&&v.Stock==stock,"Original ohne Zusatzlage, Kosten oder Warenverbrauch");  // ↳ Das Kennzeichen bleibt nach der Rückkehr zum Ausgangsplatz erhalten.
+        Console.WriteLine("OK STUHLLAGE · zwei Stühle, Tisch und Kübel, Pausensperre, Kennzeichen, Drehung, Einzelfreigabe und Rückstellung nach Laden");  // ↳ Meldet die geprüften Kernregeln unabhängig von der sichtbaren Sitzhaltung.
+    }  // ↳ Ende der Stellprobe.
     static void PauseChair(){  // ↳ Prüft die Platzwahl unabhängig von der Farbenprobe.
         var v=Valley.Create(263);v.F.Money=500;int id=v.F.Next;  // ↳ Startet ohne Platzvorwahl.
         Check(v.Build("terrace",new(3,-4),1).Ok&&v.Build("terrace",new(-7,6)).Ok,"Zwei Pausenplätze");  // ↳ Der zweite Tisch bleibt zunächst unverändert.
@@ -62,7 +201,9 @@ static class ChairFinishTests{  // ↳ Trennt die Möbelprobe von den Hauswände
         Console.WriteLine("OK PAUSENPLATZ · zwei Terrassen, Wahl, Lasur, Versetzen, Hinweg, Laden in der Pause und Abbruch");  // ↳ Belegt das Zusammenspiel der beiden Einstellungen.
     }  // ↳ Die räumliche Sitzprobe läuft getrennt im Spiel.
     public static void Run(){  // ↳ Prüft zwei Tische mit insgesamt vier Stühlen.
+        ChairPositions();  // ↳ Prüft die örtliche Lage beider Stühle im selben Kernlauf wie die Platzwahl.
         PauseChair();  // ↳ Prüft die Wahl auch im gezielten Lasurlauf.
+        ParasolStyles();  // ↳ Prüft Muster und Vorlage auch über die bestehende Preisschutzprobe.
         ParasolFinish();  // ↳ Prüft den eigenen Schirmweg auch im gemeinsamen Kernlauf.
         const ChairPart wood=ChairPart.Sitzfläche,metal=ChairPart.Gestell;const int blue=0x346daa;  // ↳ Vergleicht Rohfarben statt Bildschirmwerte.
         var v=Valley.Create(263);v.F.Money=500;  // ↳ Finanziert die beiden Bauten nur im Prüfstand.

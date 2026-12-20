@@ -240,12 +240,14 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(Player.Jobs.Count!=0||Player.Dispatch!=null||Trip?.Actor==0)return No("Erst die aktuelle Arbeit beenden.");  // ↳ Meldet die Ablehnung „Erst die aktuelle Arbeit beenden.“, falls Player.Jobs.Count!=0||Player.Dispatch!…
         if(F.Weather is "rain" or "snow")return No(F.Weather=="rain"?"Bei Regen bleibt der Sitzplatz nass.":"Bei Schnee bleibt der Sitzplatz frei.");  // ↳ Ruft No auf, falls F.Weather is "rain" or "snow"
         if(S.Body.Fatigue<1)return No("Du bist ausgeruht.");  // ↳ Meldet die Ablehnung „Du bist ausgeruht.“, falls S.Body.Fatigue<1
+        if(ChairDeck.Block(seat,seat.ChairColours) is {} obstruction)return No(obstruction);  // ↳ Vom Türfeld aus muss auch der Antritt zum Sitz frei sein.
         if(Map.Find(Player.Next??Player.At,seat.Door)==null)return No("Kein Zugang zum Sitzplatz.");  // ↳ Meldet die Ablehnung „Kein Zugang zum Sitzplatz.“, falls Map.Find(Player.Next??Player.At,seat…
         Player.Jobs.Add(new("sit",seat.Door,seat.Id));  // ↳ Ergänzt new("sit",seat.Door,seat.Id) in Player.Jobs
         Revision++;  // ↳ Erhöht Revision um eins
         return Yes(Label("sit")+" vorgemerkt");  // ↳ Ruft Yes auf
     }  // ↳ Ende von Pause
     internal bool ValidPause(TaskOrder j)=>Player.Jobs.Count==1&&By(j.Id) is {Kind:"terrace",Owner:0} seat&&  // ↳ ValidPause liefert Player.Jobs.Count==1&&By(j.Id) is…
+        ChairDeck.Block(seat,seat.ChairColours)==null&&  // ↳ Nach dem Laden und vor der Erholung dieselben Abstände wie in der Vorschau sichern.
         j==new TaskOrder("sit",seat.Door,seat.Id);  // ↳ Verknüpft die Teilausdrücke mit ==
     Result FinishPause(TaskOrder j)  // ↳ Definiert FinishPause mit Rückgabetyp Result
     {  // ↳ Beginn von FinishPause

@@ -11,14 +11,28 @@ public static partial class Architecture{  // ↳ Erstellt nur für eine individ
 }  // ↳ Schließt den Modellbau ab.
 
 public partial class WorldView{  // ↳ Richtet die Ansicht auf den ausgewählten Stuhl.
-    ChairOffer? chairPreview;  // ↳ Der Entwurf ist flüchtig und gehört nie zum Spielstand.
+    (Site Before,ChairFinish Preview)? chairPreview;  // ↳ Position und Farbe nutzen dieselbe vorübergehende Darstellung am eigenen Tisch.
     internal Mesh ChairMesh(int id)=>((MeshInstance3D)view[id].model).Mesh;  // ↳ Erlaubt den Vergleich mit dem tatsächlich sichtbaren Tisch.
+    internal Transform3D ChairFloor(Site site){  // ↳ Ausgangspunkt ist die Tischmitte auf dem Pflaster der tatsächlich gezeichneten Terrasse.
+        var deck=view[site.Id].model.GlobalTransform;  // ↳ Höhe, Drehung und freie Lage kommen direkt vom sichtbaren Modell.
+        return new(deck.Basis,deck*Architecture.TerraceTable);  // ↳ Dieselben örtlichen Achsen wie beim Aufbau beider Stühle verwenden.
+    }  // ↳ Ende der Bezugsfläche.
+    internal Vector2? ChairPoint(Site site,Vector2 cursor){  // ↳ Der Bildschirmstrahl trifft die waagerechte Pflasterebene, unabhängig von der Höhe der Stuhllehne.
+        if(!cursor.IsFinite()||!view.ContainsKey(site.Id)||!ReferenceEquals(valley.By(site.Id),site))return null;  // ↳ Kein Zugriff auf einen entfernten oder bereits versetzten Tisch.
+        var local=ChairFloor(site).AffineInverse();  // ↳ Von Weltmetern in die gedrehten Tischkoordinaten wechseln.
+        var start=local*Eye.ProjectRayOrigin(cursor);var ray=local.Basis*Eye.ProjectRayNormal(cursor);  // ↳ Punkte enthalten die Verschiebung, Richtungen nur die Drehung.
+        if(!start.IsFinite()||!ray.IsFinite()||ray.Y>=-.0001f||start.Y<=0)return null;  // ↳ Bei einem Blick entlang oder unter der Ebene entsteht kein gültiger Bodenpunkt.
+        var point=start-ray*(start.Y/ray.Y);  // ↳ Die Höhe null liegt hier auf den Pflastersteinen, nicht auf dem Gelände darunter.
+        var offset=new Vector2(point.X,point.Z);var deck=offset+new Vector2(Architecture.TerraceTable.X,Architecture.TerraceTable.Z);  // ↳ Der Rand bezieht sich auf die Terrassenmitte, die Stuhlwerte auf den Tisch.
+        var half=Architecture.TerraceSpan*.5f;  // ↳ Dieselben Außenmaße auch für frei gedrehte Standorte nutzen.
+        return Math.Abs(deck.X)<=half.X&&Math.Abs(deck.Y)<=half.Y?offset:null;  // ↳ Außerhalb der Fläche nie an einen vermeintlich passenden Rand springen.
+    }  // ↳ Ende der Punktbestimmung.
     internal static Vector3 ChairCentre(Site site,int number){  // ↳ Berechnet den Mittelpunkt aus den echten Modellmaßen.
-        var chair=number==1?Architecture.TerraceChair:Architecture.OtherChair;  // ↳ Nutzt dieselben Platzkoordinaten wie beim Aufbau.
+        var chair=Architecture.ChairOffset(site.ChairColours,number);  // ↳ Der Mittelpunkt folgt auch nach einer Drehung dem tatsächlich gestellten Stuhl.
         var offset=Architecture.TerraceTable+new Vector3(chair.X,0,chair.Y);  // ↳ Die Drehung betrifft auch die versetzte Tischmitte.
         return Locate(site)+offset.Rotated(Vector3.Up,-Mathf.DegToRad(site.Degrees));  // ↳ Auch freie Drehwinkel behalten die Platznummer.
     }  // ↳ Liefert eine Position in der Spielwelt.
-    internal void FaceChair(Site site,int number,ChairPart part,bool panelRight){  // ↳ Richtet die Kamera auf den gewählten Platz oder die passende Höhe des Schirms.
+    internal void FaceChair(Site site,int number,ChairPart part,bool panelRight,bool placing=false){  // ↳ Die Lagewahl behält einen stabilen Blick auf die jeweilige Tischseite.
         beforeStain??=(Target,Distance,Pitch,Yaw,tracked,facadeHeight,closeBed,beforeWork);  // ↳ Alle Teilwechsel kehren zur selben Ausgangskamera zurück.
         if(number==ChairFinish.Parasol){  // ↳ Der Schirm steht mittig auf dem gedrehten Tisch.
             bool cloth=part==ChairPart.Stoff;  // ↳ Die Stoffbahnen sind über dem Tisch sichtbar, der Holzschaft darunter.
@@ -30,7 +44,19 @@ public partial class WorldView{  // ↳ Richtet die Ansicht auf den ausgewählte
         }  // ↳ Ende der Schirmansicht.
         Yaw=(number==1?.3f:-.3f)-Mathf.DegToRad(site.Degrees);  // ↳ Zeigt die Sitzfläche vom Terrassenzugang aus.
         var offset=Vector3.Right.Rotated(Vector3.Up,Yaw)*(panelRight?.25f:-.25f);  // ↳ Hält das bearbeitete Stück neben dem Inspektor sichtbar.
-        Focus(ChairCentre(site,number)+offset,1.72f);facadeHeight=.48f;Pitch=.72f;  // ↳ Zeigt die Latten und das tragende Gestell gemeinsam.
+        if(placing){  // ↳ Beim Ziehen der Regler verschiebt sich der Stuhl im Bild und nicht die ganze Kamera.
+            var x=(ChairPose.MinX(number)+ChairPose.MaxX(number))/2000f;  // ↳ Die Mitte des erlaubten Bereichs lässt zu beiden Seiten Platz.
+            var local=Architecture.TerraceTable+new Vector3(x,0,.075f);  // ↳ Die Sichtlinie bleibt auch am rechten Platz unter dem Schirm.
+            Focus(Locate(site)+local.Rotated(Vector3.Up,-Mathf.DegToRad(site.Degrees))+offset,1.72f);  // ↳ Die Kamera nimmt die Drehung der ganzen Terrasse mit.
+            facadeHeight=.48f;Pitch=.8f;return;  // ↳ Der etwas steilere Blick lässt das Pflaster neben dem Sitz erkennen.
+        }  // ↳ Ende der Lageansicht.
+        var point=ChairCentre(site,number);  // ↳ Beim Anstreichen bleibt der bestätigte Platz im Mittelpunkt.
+        if((number==1?site.ChairColours.PlaceOne:site.ChairColours.PlaceTwo)!=null){  // ↳ Für einen vorgeschobenen Stuhl die Kamera innerhalb des Terrassenrands halten.
+            var forward=Vector3.Back.Rotated(Vector3.Up,-Mathf.DegToRad(site.Degrees));  // ↳ Die Zugangsseite dreht sich mit dem ganzen Boden.
+            point-=forward*Math.Max(0,Architecture.ChairOffset(site.ChairColours,number).Y-.13f);  // ↳ Begrenzt nur den Blickpunkt, nicht die tatsächliche Stuhlposition.
+            Focus(point+offset,1.67f);facadeHeight=.48f;Pitch=.8f;return;  // ↳ Eine Außenkamera über dem Schirm würde den Stoff statt der Sitzfläche zeigen.
+        }  // ↳ Die alten Plätze behalten ihren ursprünglichen Bildausschnitt.
+        Focus(point+offset,1.72f);facadeHeight=.48f;Pitch=.72f;  // ↳ Zeigt wie bisher die Sitzlatten und das tragende Gestell.
     }  // ↳ Die Auswahl ändert nicht die Ausrichtung der Terrasse.
     bool UnderParasol(Vector3 eye){  // ↳ Nur die gezielte Nahansicht darf unter dem Schirm bleiben.
         if(chairPreview is not {} c||radius>1.8f||Follow||eye.Y-Look.Y>=1.8f)return false;  // ↳ Bei freiem Blick aus der Ferne bleibt die übliche Dachhöhe wirksam.
@@ -40,20 +66,147 @@ public partial class WorldView{  // ↳ Richtet die Ansicht auf den ausgewählte
         }  // ↳ Schließt die Prüfung in Tischkoordinaten ab.
         return OnDeck(eye)&&OnDeck(Look);  // ↳ Die ganze Sichtlinie liegt innerhalb desselben rechteckigen Grundrisses.
     }  // ↳ Außerhalb gelten weiterhin alle übrigen Dachabstände.
-    internal void ShowChair(ChairOffer? draft){  // ↳ Aktualisiert nur die sichtbare Instanz, ohne weitere Knoten anzulegen.
-        var site=(draft??chairPreview)?.Before;chairPreview=draft;  // ↳ Bei Abbruch gilt noch die Kennung des alten Entwurfs.
-        if(site!=null&&valley.By(site.Id) is {} current&&view.TryGetValue(site.Id,out var entry))  // ↳ Ein abgebauter Tisch wird niemals wiederhergestellt.
-            ((MeshInstance3D)entry.model).Mesh=Architecture.PaintedTerrace(valley.F.Season*3+site.Id%3,draft?.Preview??current.ChairColours);  // ↳ Verwendet nach Abbruch die tatsächlich bezahlten Farben.
+    internal void ShowChair(ChairOffer? draft)=>ShowChair(draft?.Before,draft?.Preview);  // ↳ Leitet die Farbwahl unverändert an das gemeinsame Modell weiter.
+    internal void ShowChair(Site? site,ChairFinish? draft){  // ↳ Ein Modellwechsel gilt nur am aktuellen Tisch und niemals für die Vorlage im Katalog.
+        var target=site??chairPreview?.Before;var previous=chairPreview?.Preview;  // ↳ Bei Abbruch auch ohne Entwurf die richtige Instanz wiederherstellen.
+        chairPreview=site!=null&&draft!=null?(site,draft):null;  // ↳ Die Nahkamera kann während beider Gestaltungswege unter den Schirm blicken.
+        if(target!=null&&valley.By(target.Id) is {} current&&view.TryGetValue(target.Id,out var entry)){  // ↳ Eine abgeräumte Terrasse bleibt verschwunden.
+            var next=draft??current.ChairColours;  // ↳ Nach dem Schließen gilt der inzwischen bestätigte Zustand.
+            if(next!=(previous??current.ChairColours))  // ↳ Eine unveränderte Lage oder abgelehnte Eingabe erfordert kein neues Netz.
+                ((MeshInstance3D)entry.model).Mesh=Architecture.PaintedTerrace(valley.F.Season*3+target.Id%3,next);  // ↳ Tauscht nur das sichtbare Netz aus und belässt die Vase am Tisch.
+        }  // ↳ Ende der örtlichen Vorschau.
         if(draft==null)ReturnFromStain();  // ↳ Kehrt nach Abbruch und Zahlung zum Ausgangsblick zurück.
     }  // ↳ Beendet die Vorschau.
 }  // ↳ Die Ansicht hält keine dauerhaften Farben.
 
 public partial class Hud{  // ↳ Teilt den Farbmischer mit der bestehenden Hausansicht.
     ChairOffer? chairPaint;  // ↳ Hält genau einen unbezahlten Oberflächenentwurf.
+    internal ChairMove? ChairDraft {get;private set;}  // ↳ Stellung und Freigabe gehören immer zu genau einem Stuhl.
+    internal string ChairMoveHint {get;private set;}="";  // ↳ Beschreibt auf der sichtbaren Karte die Wirkung oder den Sperrgrund.
+    int chairRevision;  // ↳ Nach einer neuen Arbeit oder dem Ende der Pause die Freigabe erneut prüfen.
+    bool missedChairPoint;  // ↳ Nach einem Fehlklick bleibt die alte Vorlage bis zur nächsten bewussten Eingabe gesperrt.
+    internal void PlaceChairAt(Vector2 cursor){  // ↳ Ein Linksklick ändert nur den aktuellen Entwurf, niemals den Hof oder die Kamera.
+        if(ChairDraft is not {} shown||App.Panel!="info"||!ReferenceEquals(App.Target,shown.Before))return;  // ↳ Die Auswahl muss noch dieselbe Terrasse betreffen.
+        var site=shown.Before;int n=shown.Number;  // ↳ Ein Klick auf der anderen Seite wählt nicht eigenständig den Nachbarstuhl.
+        void Miss(string reason){  // ↳ Verhindert die irrtümliche Freigabe des letzten gültigen Entwurfs nach einem unzulässigen Ziel.
+            ChairDraft=shown with{Reason=reason};missedChairPoint=true;  // ↳ Regler und Modell bleiben an der bisherigen Stelle, die Sperre übersteht eine neue Hofrevision.
+        }  // ↳ Ende der Zielablehnung.
+        if(n==(site.ChairColours.SecondChair==true?2:1)&&V.PauseChairBlock(site) !=null)ProposeChair(site,n,shown.Pose);  // ↳ Auch beim Klick außerhalb hat ein belegter Pausenplatz Vorrang.
+        else if(View.ChairPoint(site,cursor) is not {} p)Miss("Klicke auf das Pflaster dieser Terrasse.");  // ↳ Ein entfernter Weltpunkt öffnet weder einen anderen Inspektor noch ein Bauwerkzeug.
+        else{  // ↳ Nur einmal auf Millimeter runden und die im Regler angezeigte Blickrichtung übernehmen.
+            int x=(int)Math.Round(p.X*1000d,MidpointRounding.AwayFromZero),z=(int)Math.Round(p.Y*1000d,MidpointRounding.AwayFromZero);  // ↳ Die Feinposition wird weder auf Meter noch auf einen Regleranschlag gezogen.
+            if(x<ChairPose.MinX(n)||x>ChairPose.MaxX(n))Miss(n==1?"Klicke links vom Tisch in den Querbereich.":"Klicke rechts vom Tisch in den Querbereich.");  // ↳ Die Zahlenfelder zeigen weiterhin die letzte darstellbare Position.
+            else if(z is <ChairPose.MinZ or >ChairPose.MaxZ)Miss($"Tiefe ab Tischmitte nur {ChairPose.MinZ} bis {ChairPose.MaxZ} mm.");  // ↳ Auch in der Tiefe keine heimliche Positionsänderung.
+            else ProposeChair(site,n,ChairValues(shown) with{Xmm=x,Zmm=z});  // ↳ Erreichbarkeit, Tisch, Kübel und Pausenplatz werden wie beim Schieberegler geprüft.
+        }  // ↳ Ende der Punktwahl.
+        QueueRedraw();  // ↳ Den Entwurf, die Zahlenfelder und den Sperrgrund gemeinsam neu anzeigen.
+    }  // ↳ Erst die bestehende Schaltfläche übernimmt die Lage.
+    void ProposeChair(Site site,int number,ChairPose? pose){  // ↳ Öffnen, Regler, Weltklick und Rückstellung verwenden dieselbe Prüfung.
+        missedChairPoint=false;  // ↳ Die neue Eingabe ersetzt den vorherigen Fehlklick.
+        var next=V.QuoteChairMove(site,number,pose);  // ↳ Auch gesperrte Eingaben behalten ihren fachlichen Grund.
+        if(ChairDraft?.Preview!=next.Preview)stainDirty=true;  // ↳ Mehrere Zahlenänderungen desselben Bildes ergeben nur einen Modellwechsel.
+        ChairDraft=next;chairRevision=V.Revision;  // ↳ Der Hof selbst bleibt bis zum Übernehmen unangetastet.
+    }  // ↳ Ende der Stellprüfung.
+    void SelectChairMove(Site site,int number){  // ↳ Wählt die sichtbare Stuhlnummer ohne den Pausenplatz zu ändern.
+        if(App.Panel!="info"||!ReferenceEquals(App.Target,site)||site is not {Kind:"terrace",Owner:0}||chairPaint!=null)return;  // ↳ Ein überholter Aufruf wechselt weder Kamera noch Auswahl.
+        DismissEdit();ClearCursor();  // ↳ Eine offene Zahleneingabe gehört noch zum bisherigen Platz.
+        View.FaceChair(site,number,ChairPart.Sitzfläche,panelOrigin.X+194*panelScale>=ScreenSize.X*.5f,true);  // ↳ Blick unter dem Schirm zur gewählten Tischseite.
+        if(ChairDraft is {} shown&&shown.Before==site&&shown.Number==number)return;  // ↳ Erneute Wahl desselben Stuhls zentriert nur die Kamera.
+        ProposeChair(site,number,number==1?site.ChairColours.PlaceOne:site.ChairColours.PlaceTwo);  // ↳ Beim Wechsel kehrt der alte Stuhl an seinen bestätigten Platz zurück.
+    }  // ↳ Ende der Stuhlwahl.
+    static ChairPose ChairValues(ChairMove move){  // ↳ Der Originalwinkel wird nur für die ganzzahligen Regler gerundet.
+        if(move.Pose is {} pose)return pose;  // ↳ Auch ungültige Stellversuche bleiben direkt korrigierbar.
+        var p=ChairFinish.Original.Position(move.Number);  // ↳ Das Zurücksetzen verwendet unabhängig vom Anstrich immer die ursprüngliche Lage.
+        return new((int)Math.Round(p.X*1000),(int)Math.Round(p.Z*1000),(int)Math.Round(p.Yaw*180/Math.PI));  // ↳ Die Eingabe erfolgt in Millimetern und ganzen Grad.
+    }  // ↳ Ende der Anzeigeumrechnung.
+    void ChairPlacement(ChairMove shown){  // ↳ Bedienung, Plan und Weltmodell vergleichen immer dieselbe Fassung.
+        var site=shown.Before;int number=shown.Number;  // ↳ Der Entwurf darf sich nicht auf eine weitere Terrasse ausweiten.
+        if(chairRevision!=V.Revision&&!missedChairPoint){  // ↳ Eine Änderung am Hof darf nach einem Fehlklick nicht den alten Entwurf freigeben.
+            ProposeChair(site,number,shown.Pose);shown=ChairDraft!;  // ↳ Neue Prüfung ohne eine weitere Eingabe.
+        }  // ↳ Ende der Aktualisierung.
+        if(stainDirty){View.ShowChair(site,shown.Preview);stainDirty=false;}  // ↳ Unveränderte Bilder erzeugen kein weiteres Terrassenmodell.
+        Side($"Terrasse · Nr. {site.Id}","Stuhl stellen",630);  // ↳ Lässt die Pausenplatzwahl im ursprünglichen Inspektor.
+        for(int i=0;i<2;i++){  // ↳ Beide Stühle sind auch bei einem gesperrten Nachbarplatz erreichbar.
+            int n=i+1;  // ↳ Bindet die Schaltfläche an die bleibende Nummer.
+            ChoiceButton(Left+177*i,221,169,38,"Stuhl "+n,()=>SelectChairMove(site,n),number==n,size:16,control:"Stuhl stellen "+n,  // ↳ Der Pausenplatz ist keine Vorbedingung zum Stellen.
+                advice:"Wechsel verwirft den Entwurf. Erneut wählen richtet die Kamera aus.");  // ↳ Die Auswahl überträgt keine Maße.
+        }  // ↳ Ende der Wahl.
+        var name=V.MarkOf(site.Id,number)?.Name;bool pause=(site.ChairColours.SecondChair==true?2:1)==number;  // ↳ Zeigt die Nummer auch bei zwei gleichen persönlichen Namen.
+        T($"Stuhl {number}"+(pause?" · Pausenplatz":"")+(name==null?"":" · "+name),Left,281,Span,17,Green,false,true);  // ↳ Das Kennzeichen bleibt beim Versetzen erhalten.
+        void Edit(Func<ChairPose,ChairPose> change){  // ↳ Unmittelbar aufeinanderfolgende Änderungen verwenden den letzten statt des zuerst angezeigten Werts.
+            if(ChairDraft is {} current&&current.Before==site&&current.Number==number)ProposeChair(site,number,change(ChairValues(current)));  // ↳ Eine verspätete Reglereingabe erreicht keinen anderen Stuhl.
+        }  // ↳ Ende der Feldübernahme.
+        var values=ChairValues(shown);  // ↳ Die Maßgrenzen richten sich nach der jeweiligen Seite des Tisches.
+        RangeField("chair.x","Quer",Left,305,Span,values.Xmm,ChairPose.MinX(number),ChairPose.MaxX(number),x=>Edit(p=>p with{Xmm=x}),"mm",  // ↳ Links der Tischmitte gelten negative Werte.
+            hint:"Ab der Tischmitte. Negative Werte liegen links, positive rechts.");  // ↳ Der Bezug dreht sich mit der Terrasse.
+        RangeField("chair.z","Tiefe",Left,352,Span,values.Zmm,ChairPose.MinZ,ChairPose.MaxZ,z=>Edit(p=>p with{Zmm=z}),"mm",  // ↳ Der Zugang liegt auf der positiven Tiefenachse.
+            hint:"Ab der Tischmitte. Positive Werte rücken den Stuhl zum Zugang.");  // ↳ Der Weg zur Sitzfläche muss frei bleiben.
+        RangeField("chair.turn","Blickwinkel",Left,399,Span,values.Turn,ChairPose.MinTurn(number),ChairPose.MaxTurn(number),a=>Edit(p=>p with{Turn=a}),"°",  // ↳ Der Winkel bestimmt auch den Blick während der Pause.
+            hint:"Vom Zugang aus nach rechts positiv, nach links negativ. Am Originalplatz siehst du gerundete Grad.");  // ↳ Die unveränderte Vorlage bleibt genau erhalten.
+        ChairMap(shown);  // ↳ Der Plan ergänzt die echte Nahansicht auch bei verdeckten Tischbeinen.
+        Button(Left,566,Span,39,"Originalplatz zeigen",()=>{if(ChairDraft==shown)ProposeChair(site,number,null);},  // ↳ Erst die Bestätigung übernimmt den exakten Anfangswinkel.
+            size:16,control:"Stuhl zurücksetzen",advice:"Nur die ursprüngliche Stellung vorschlagen. Farben, Name und Pausenwahl bleiben erhalten.");  // ↳ Keine sofortige Rücknahme.
+        ChairMoveHint=shown.Ready?"Kostenlos. Der Pausenplatz bleibt gleich.":shown.Reason;  // ↳ Eine Sperre beschreibt die Prüfung der tatsächlichen Stellung.
+        Hint(ChairMoveHint,Left,627,Span,shown.Ready?Green:Rust,16,20);  // ↳ Die Begründung steht auch ohne Mauszeiger am Auftrag.
+        Button(Left,688,138,41,"Abbrechen",()=>CloseStain(),size:16,control:"Stuhlposition abbrechen",advice:"Zurück zur Terrasse ohne Änderung.");  // ↳ Verwirft die Vorschau und stellt die vorherige Kamera wieder her.
+        Button(Left+146,688,201,41,"Übernehmen",()=>{  // ↳ Verbindlich wird nur der ausdrücklich bestätigte Platz.
+            if(ChairDraft!=shown){App.Tell("Position geändert. Prüfe die Vorschau erneut.");return;}  // ↳ Keine unbemerkte Übernahme nach einer letzten Zahleneingabe.
+            if(App.Act(V.ApplyChairMove(shown)))CloseStain();  // ↳ Der Kern prüft die Lage und den laufenden Pausenauftrag noch einmal.
+        },blocked:shown.Ready?null:shown.Reason,primary:true,size:16,control:"Stuhlposition übernehmen",advice:"Stellt nur diesen Stuhl kostenlos um.");  // ↳ Nur ein freier und erreichbarer Platz ist zulässig.
+    }  // ↳ Ende der Stellansicht.
+    void ChairMap(ChairMove move){  // ↳ Kleine Draufsicht mit der Zugangsseite unten, unabhängig vom Blickwinkel der Spielkamera.
+        const float scale=34;var centre=new Vector2(Left+69,500);  // ↳ Die vier mal drei Meter große Terrasse passt zwischen Regler und Rückstellung.
+        var offset=Architecture.TerraceTable;var table=centre+new Vector2(offset.X,offset.Z)*scale;  // ↳ Derselbe Versatz wie beim Fuß des Sonnenschirms.
+        var size=Architecture.TerraceSpan*scale;Box(centre.X-size.X/2,centre.Y-size.Y/2,size.X,size.Y,Pine,7);  // ↳ Der Rand folgt der tatsächlichen Pflasterfläche.
+        DrawCircle(table,scale*.50f,Sub,true,-1,true);DrawCircle(table,2,Ink);  // ↳ Die Tischplatte und ihr Mittelpunkt dienen als Maßbezug.
+        for(int n=1;n<=2;n++){  // ↳ Zeigt auch die unveränderte Lage des Nachbarstuhls.
+            var p=table+Architecture.ChairOffset(move.Preview,n)*scale;  // ↳ Ein besetzter Stuhl bleibt wie im Modell am ursprünglichen Ort.
+            var forward=Architecture.ChairFrame(move.Preview,n).Z;var dir=new Vector2(forward.X,forward.Z);  // ↳ Die Markierung zeigt die tatsächliche Blickrichtung.
+            bool chosen=n==move.Number;var ink=chosen?Milk:Sub;  // ↳ Die zusätzliche Linie kennzeichnet die aktive Wahl auch ohne Farbe.
+            DrawCircle(p,8,ink,true,-1,true);  // ↳ Die Sitzfläche bleibt bei jeder Drehung sichtbar.
+            if(chosen)DrawLine(p,p+dir*15,Milk,3,true);  // ↳ Die Richtung ist an die ausgewählte Stuhlnummer gebunden.
+        }  // ↳ Ende der Stuhlzeichnung.
+        DrawLine(centre+new Vector2(-9,50),centre+new Vector2(9,50),Ochre,3);  // ↳ Kennzeichnet den Zugang am unteren Rand.
+        T("Klick aufs Pflaster",Left+153,465,Span-153,16,Ink,false,true);  // ↳ Neben den Reglern auch die direkte Auswahl in der Welt erklären.
+        T("Quer · rechts positiv",Left+153,500,Span-153,15,Fade);  // ↳ Die Blickrichtung der Kamera ändert die Vorzeichen nicht.
+        T("Tiefe · zum Zugang",Left+153,529,Span-153,15,Fade);  // ↳ Die Terrasse kann mitsamt dem Grundriss gedreht werden.
+    }  // ↳ Ende der Draufsicht.
+    enum FabricTab { Stoff, Kontrast, Muster }  // ↳ Die Stoffansichten teilen einen einzigen Auftrag, der Mast bleibt eigenständig.
+    FabricTab fabricTab;  // ↳ Kennzeichnet das Ziel von Pipette, Farbfeldern und Mischung.
+    internal ChairOffer? ParasolDraft=>chairPaint is {Part:ChairPart.Stoff} cloth?cloth:null;  // ↳ Nur die Stoffansicht zeigt eine gemeinsame Vorschau für alle Bahnen.
+    void ChooseFabric(ChairOffer plan,ParasolStyle style){  // ↳ Musterwechsel und beide Farbwege ändern denselben Entwurf.
+        if(chairPaint!=plan||plan.Style==style)return;  // ↳ Veraltete Eingaben und unveränderte Auswahlen erfordern keinen Modellwechsel.
+        chairPaint=V.QuoteParasol(plan.Before,style);stainDirty=true;  // ↳ Ermittelt die betroffenen Bahnen vor der unbezahlten Weltvorschau.
+    }  // ↳ Ende des Stoffwechsels.
+    void FabricPattern(ChairOffer plan,ParasolStyle style){  // ↳ Vergleicht den Entwurf mit der einzigen Vorlage des geöffneten Hofs.
+        void Pattern(int column,string label,ParasolPattern pattern){  // ↳ Jede Taste verändert nur die Anordnung der beiden Stofffarben.
+            ChoiceButton(Left+118*column,303,110,36,label,()=>ChooseFabric(plan,style with{Pattern=pattern}),style.Pattern==pattern,  // ↳ Behält beide Farbcodes beim Probieren bei.
+                size:15,control:"Muster "+label,advice:"Zeigt die Verteilung auf dem Schirm. Erst Jetzt färben kostet Geld.");  // ↳ Die Bestätigung bleibt unterhalb der Musterwahl.
+        }  // ↳ Ende der Mustertaste.
+        Pattern(0,"Wechsel",ParasolPattern.Wechsel);Pattern(1,"Paare",ParasolPattern.Paare);Pattern(2,"Hälften",ParasolPattern.Haelften);  // ↳ Nutzt in der Anzeige die deutsche Schreibweise.
+        void Colours(float y,string label,ParasolStyle sample){  // ↳ Zeigt zehn Bahnen ohne Verfälschung durch das Tageslicht.
+            string name=sample.Pattern==ParasolPattern.Haelften?"Hälften":sample.Pattern.ToString();  // ↳ Schreibt das Muster auch bei identischen Farbtönen aus.
+            T($"{label} · {name}",Left,y,Span,16,Ink,false,true);  // ↳ Die Beschriftung unterscheidet die gespeicherte Wahl vom Entwurf.
+            for(int i=0;i<10;i++)WoodSample(Left+15+35*i,y+26,sample.Colour(i));  // ↳ Die Reihenfolge entspricht den tatsächlichen Bahnen am Schirm.
+        }  // ↳ Ende der Farbfolge.
+        Colours(361,"Entwurf",style);  // ↳ Die obere Reihe folgt jeder Änderung am Stoff.
+        var saved=S.ParasolTemplate;  // ↳ Die Vorlage ist an diesen Hof und nicht an einen bestimmten Tisch gebunden.
+        if(saved!=null)Colours(425,"Hofvorlage",saved);  // ↳ Beim Laden übernimmt der Spieler immer beide Farben und das Muster.
+        else T("Noch keine Hofvorlage",Left,435,Span,16,Fade);  // ↳ Ohne gespeicherte Wahl bleibt das Laden gesperrt.
+        Button(Left,475,169,38,saved==null?"Speichern":"Ersetzen",()=>{  // ↳ Kennzeichnet das Überschreiben der einen Vorlage ausdrücklich.
+            if(ParasolDraft==plan&&S.ParasolTemplate==saved)App.Act(V.SaveParasolTemplate(plan));  // ↳ Speichert ohne Zahlung und ohne den Entwurf zu schließen.
+        },size:16,control:"Schirmvorlage speichern",advice:"Speichert Farben und Muster kostenlos für diesen Hof. Die Vorlage bleibt auch nach Abbrechen erhalten.");  // ↳ Trennt die Vorlage von der kostenpflichtigen Ausführung.
+        Button(Left+177,475,169,38,"Vorlage laden",()=>{  // ↳ Öffnet den gespeicherten Stil als unverbindliche Vorschau.
+            if(saved!=null&&S.ParasolTemplate==saved)ChooseFabric(plan,saved);  // ↳ Ersetzt nur den aktuellen Stoffentwurf und lässt den Mast unberührt.
+        },blocked:saved==null?"Speichere zuerst einen Entwurf.":null,size:16,control:"Schirmvorlage laden",advice:"Übernimmt beide Farben und das Muster zur Ansicht.");  // ↳ Verlangt vor jeder Zahlung die normale Bestätigung.
+        T("Vorlage speichern und laden ist kostenlos.",Left,534,Span,15,Green);  // ↳ Der Preis darunter gilt nur für die tatsächliche Färbung.
+    }  // ↳ Ende der Musteransicht.
     void SelectChair(Site site,int number,ChairPart part){  // ↳ Ein Wechsel wählt die bezahlte Farbe des neuen Ziels.
         View.FaceChair(site,number,part,panelOrigin.X+194*panelScale>=ScreenSize.X*.5f);  // ↳ Zentriert das gewählte Teil neben dem offenen Fenster.
         if(chairPaint is {} previous&&previous.Before==site&&previous.Number==number&&previous.Part==part)return;  // ↳ Ein erneuter Klick richtet nur die Kamera aus.
-        chairPaint=V.QuoteChair(site,number,part,site.ChairColours.Sample(number,part,site.Id));stainDirty=true;  // ↳ Verwirft die vorherige Vorschau ohne die Pipette zu leeren.
+        fabricTab=FabricTab.Stoff;  // ↳ Beginnt nach dem Wechsel von einem anderen Teil bei der Hauptfarbe.
+        chairPaint=part==ChairPart.Stoff?V.QuoteParasol(site,site.ChairColours.Style(site.Id)):  // ↳ Übernimmt die tatsächlich bezahlte Bahnenfolge einschließlich der zweiten Farbe.
+            V.QuoteChair(site,number,part,site.ChairColours.Sample(number,part,site.Id));stainDirty=true;  // ↳ Beim Wechsel zu Holz oder Metall bleibt die Pipette erhalten.
     }  // ↳ Beendet die Auswahl.
     void ChairPanel(Site site){  // ↳ Zeigt beide festen Plätze und die jeweils zwei bearbeitbaren Teile.
         var plan=chairPaint!;  // ↳ Der Inspektor ruft das Fenster nur mit gewähltem Platz auf.
@@ -69,18 +222,29 @@ public partial class Hud{  // ↳ Teilt den Farbmischer mit der bestehenden Haus
             ChoiceButton(x,259,169,35,part.ToString(),()=>SelectChair(site,plan.Number,part),plan.Part==part,size:16,control:(shade?"Schirm ":"Stuhl ")+part,advice:advice);  // ↳ Ein Teilwechsel wählt den tatsächlich bezahlten Farbton.
         }  // ↳ Ende der Teilauswahl.
         if(shade){  // ↳ Stoff und Mast brauchen unterschiedliche Materialien.
-            Surface(Left,ChairPart.Stoff,"Färbt die fünf farbigen Bahnen und ihren Volant. Die hellen Bahnen und Nähte bleiben erhalten.");  // ↳ Erklärt den zweifarbigen Schirm.
-            Surface(Left+177,ChairPart.Mast,"Lasiert den hölzernen Mast. Streben, Beschläge und Tisch bleiben unverändert.");  // ↳ Trennt den Schaft von der restlichen Konstruktion.
+            void Cloth(float x,float width,FabricTab tab,string hint){  // ↳ Hält Hauptfarbe, Kontrast und Muster direkt erreichbar.
+                TabButton(x,259,width,35,tab.ToString(),()=>{SelectChair(site,plan.Number,ChairPart.Stoff);fabricTab=tab;},  // ↳ Ein Wechsel zwischen den Stoffreitern behält den Entwurf.
+                    plan.Part==ChairPart.Stoff&&fabricTab==tab,size:15,control:"Schirm "+tab,advice:hint);  // ↳ Die bisherige Kennung für die Hauptfarbe bleibt erhalten.
+            }  // ↳ Ende der Stoffreiter.
+            Cloth(Left,73,FabricTab.Stoff,"Färbt die erste Gruppe von Bahnen und ihren Volant.");  // ↳ Die erste Farbe bleibt für bisherige Schirme maßgeblich.
+            Cloth(Left+79,98,FabricTab.Kontrast,"Wählt die zweite Stofffarbe. Die Pipette kann beide Farben übertragen.");  // ↳ Der zweite Ton verwendet dieselben Farbfelder wie der erste.
+            Cloth(Left+183,88,FabricTab.Muster,"Verteilt die beiden Farben und verwaltet eine Vorlage für diesen Hof.");  // ↳ Zeigt die gespeicherte und die geplante Anordnung.
+            TabButton(Left+277,259,69,35,"Mast",()=>SelectChair(site,plan.Number,ChairPart.Mast),plan.Part==ChairPart.Mast,  // ↳ Der Holzmast ist weiterhin ein eigener Auftrag.
+                size:15,control:"Schirm Mast",advice:"Wechselt zur Holzlasur und verwirft den Stoffentwurf. Streben und Tisch bleiben unverändert.");  // ↳ Kein Stoffentwurf wird beim Wechsel bezahlt.
         }else{  // ↳ Der Stuhl behält seine beiden bisherigen Oberflächen.
             Surface(Left,ChairPart.Sitzfläche,"Lasiert nur die sieben Sitzlatten. Die Lehne bleibt im Original.");  // ↳ Bezieht sich auf den gewählten Sitz.
             Surface(Left+177,ChairPart.Gestell,"Lackiert nur das Metallgestell. Beschläge und Füße behalten ihre Farben.");  // ↳ Bezieht sich auf das gewählte Gestell.
         }  // ↳ Ende der zweiten Reihe.
-        StainColours(ChairFinish.Original.Sample(plan.Number,plan.Part,site.Id),plan.Before.ChairColours.Sample(plan.Number,plan.Part,site.Id),plan.Rgb);  // ↳ Nutzt beim Wiederherstellen genau die ursprüngliche Stoffvariante dieser Terrasse.
-        var q=V.QuoteChair(plan.Before,plan.Number,plan.Part,plan.Rgb);  // ↳ Prüft die aktuelle Kasse und den bisherigen Zustand vor der Freigabe.
+        if(plan.Style is {} fabric&&fabricTab==FabricTab.Muster)FabricPattern(plan,fabric);  // ↳ Die Musterauswahl nutzt die Fläche des Farbmischers.
+        else if(plan.Style is {} pair&&fabricTab==FabricTab.Kontrast)  // ↳ Die zweite Farbe vergleicht sich mit der bisher bezahlten zweiten Farbe.
+            StainColours(ParasolStyle.DefaultContrast,plan.Before.ChairColours.Style(site.Id).Contrast,pair.Contrast);  // ↳ Original stellt nur den Kontrastton zurück.
+        else StainColours(ChairFinish.Original.Sample(plan.Number,plan.Part,site.Id),plan.Before.ChairColours.Sample(plan.Number,plan.Part,site.Id),plan.Rgb);  // ↳ Der erste Stoffton bleibt wie bisher über die ursprüngliche Terrassenfarbe erreichbar.
+        var q=plan.Style is {} style?V.QuoteParasol(plan.Before,style):V.QuoteChair(plan.Before,plan.Number,plan.Part,plan.Rgb);  // ↳ Prüft Kasse und gesamte Stoffverteilung vor der Freigabe neu.
         T($"{q.Area.ToString("0.00",CultureInfo.GetCultureInfo("de-DE"))} m² · {q.Ml} ml {q.Material} · {Euro.Show(q.Price)}",Left,565,Span,17,Ink);  // ↳ Der Endpreis gilt für genau eine Oberfläche.
-        T($"Kasse   {Euro.Show(F.Money)}",Left,594,Span,17,Green);  // ↳ Vergleicht den Auftrag mit dem aktuellen Restbetrag.
+        string changes=q.Style!=null?$"{q.ChangedPanels} von 10 Bahnen · ":"";  // ↳ Verwendet die Zahl der tatsächlich umgefärbten Stoffbahnen aus dem Angebot.
+        T($"{changes}Kasse   {Euro.Show(F.Money)}",Left,594,Span,17,Green);  // ↳ Zeigt den Restbestand vor der Zahlung.
         string? blocked=q.Ready?null:q.Reason;  // ↳ Sperrt unbezahlbare oder unveränderte Töne.
-        Hint(blocked??$"{q.Target} · {q.Part}. Der Preis enthält Arbeit und {q.Material}.",Left,619,Span,blocked==null?Fade:Rust,16,20);  // ↳ Der Dienst braucht keine eigene Lagerware.
+        Hint(blocked??(q.Style!=null?"Preis für geänderte Bahnen mit Volant. Der Mast bleibt unverändert.":$"{q.Target} · {q.Part}. Der Preis enthält Arbeit und {q.Material}."),Left,619,Span,blocked==null?Fade:Rust,16,20);  // ↳ Bei einer Sperre hat der konkrete Grund Vorrang.
         Button(Left,688,138,41,"Abbrechen",()=>CloseStain(),size:16,control:"Lasur abbrechen",advice:"Verwirft den Entwurf und leert die Pipette.");  // ↳ Stellt die bezahlten Farben wieder her.
         Button(Left+146,688,201,41,q.Part==ChairPart.Stoff?"Jetzt färben":"Jetzt streichen",()=>{  // ↳ Nur hier kann der Auftrag Geld kosten.
             if(chairPaint==plan&&App.Act(V.ApplyChair(q),true))FinishPaint(q.Rgb);  // ↳ Merkt die bezahlte Farbe nur für diese Art von Stuhlteil und schließt die Vorschau.

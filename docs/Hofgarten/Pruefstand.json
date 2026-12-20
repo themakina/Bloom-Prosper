@@ -1646,12 +1646,20 @@
       "supplement": [
         "Weltwetter-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "0682dff3cf8ad08e5b04044f5e8eb81974fff476ffad950b3cc3afd0dd66d7b5",
+      "results": "dfe061b02a73be5fb938219c67d24f4627113ea75606c8deb75feb4856477b42",
+      "supplement": [
+        "Sortenwunsch-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "0682dff3cf8ad08e5b04044f5e8eb81974fff476ffad950b3cc3afd0dd66d7b5",
-  "results": "dfe061b02a73be5fb938219c67d24f4627113ea75606c8deb75feb4856477b42",
+  "code": "88cd2b279999c472aebd68245f87aaf2b830426b149a5814cf081245fa7df932",
+  "results": "c7b5dadeb4e272acd7ca27bf15b536cc141576833ce87c7c344c6bcf4ceeaed3",
   "supplement": [
-    "Sortenwunsch-Linux.txt"
+    "Terrassendetails-Linux.txt"
   ]
 }

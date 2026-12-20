@@ -930,3 +930,12 @@ wetterwahl|Tal/Windows.cs|Tal/StartChecks.cs|Weltwetterspiel|OK WETTERWAHL 3D ·
 sortenwunsch|TalCore/VillageShow.cs|TalTests/ShowTests.cs|Sortenwunschkern|OK SORTENWUNSCH ·|RepeatOrder
 sortenwunsch3d|Tal/ChronicleWindow.cs|Tal/ShowChecks.cs|Sortenwunschspiel|OK SORTENWUNSCH 3D ·|ShowChecks
 linienwechsel|TalCore/Freight.cs|TalTests/ShowTests.cs|Linienbeleg|OK LINIENWECHSEL ·|LineSwitch
+schirmstoff|TalCore/ChairFinish.cs|TalTests/ChairFinishTests.cs|Schirmmusterkern|OK SCHIRMSTOFF ·|ParasolStyles
+schirmstoff3d|Tal/ChairFinishView.cs|Tal/ChairChecks.cs|Schirmmusterspiel|OK SCHIRMSTOFF 3D ·|ClothChecks
+hofzeichen|TalCore/SiteMarks.cs|TalTests/HouseFinishTests.cs|Kennzeichenkern|OK HOFKENNZEICHEN ·|SiteMarks
+hofzeichen3d|Tal/MarkPanel.cs|Tal/ChairChecks.cs|Kennzeichenspiel|OK HOFKENNZEICHEN 3D ·|SiteMarkChecks
+beetkennzeichen|TalCore/BedSections.cs|TalTests/ShapeTests.cs|Kennzeichenbeet|OK BEETKENNZEICHEN ·|MixedPlanting
+wegzeichen|TalCore/LinearBuild.cs|TalTests/LinearBuildTests.cs|Kennzeichenweg|OK WEGKENNZEICHEN ·|Run
+stuhllage|TalCore/ChairPlacement.cs|TalTests/ChairFinishTests.cs|Stuhllagekern|OK STUHLLAGE ·|ChairPositions
+stuhllage3d|Tal/ChairFinishView.cs|Tal/ChairChecks.cs|Stuhllagespiel|OK STUHLLAGE 3D ·|ChairMoveChecks
+stuhlklick|Tal/ChairFinishView.cs|Tal/ChairChecks.cs|Stuhlpunkttest|OK STUHLPUNKT 3D ·|ChairMoveChecks

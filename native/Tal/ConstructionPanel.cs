@@ -8,7 +8,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     void ConstructionPanel(Site site){  // ↳ Definiert die Aktion ConstructionPanel
         var q=V.ConstructionPlan(site);  // ↳ Initialisiert q mit V.ConstructionPlan(site)
         int id=site.Id;  // ↳ Initialisiert id mit site.Id
-        Side("Eigenbau  /  № "+id,q.Name+"   "+q.Step+" / "+q.Total,577);  // ↳ Ruft Side auf
+        MarkSide(site,"Eigenbau  /  № "+id,q.Name+"   "+q.Step+" / "+q.Total,577);  // ↳ Die Kennzeichnung ist auch während des Baus erreichbar.
         T($"{q.Phase}   ·   Material {Euro.Show(q.Materials)}",Left,233,Span,17,Green);  // ↳ Ruft T auf
         Meter(Left,250,Span,(double)q.Step/q.Total,Green);  // ↳ Ruft Meter auf
         T("Material                         Hof     Dort     Verbaut     Bedarf",Left,274,Span,15,Fade);  // ↳ Ruft T auf
