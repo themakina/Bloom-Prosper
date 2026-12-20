@@ -112,5 +112,62 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Hit("Kochen broth "+V.S.Lots.Single().Q);Drain();  // ↳ Ruft Hit auf
         Must(V.F.Kitchen.Single().K=="broth"&&V.Stock==0,"Fischgericht");  // ↳ Prüft „Fischgericht“
         GD.Print("OK TEICHBAU · Breite, 19 Grad, Kosten, Besatz, Filter, Futter, vier Alttiere, Entnahme und Fischrezept");  // ↳ Gibt "OK TEICHBAU · Breite, 19 Grad,… aus
+        foreach(var frame in PondCareChecks())yield return frame;  // ↳ Danach die Teichpflege im selben Fenster.
     }  // ↳ Ende von FishingChecks
+    // BP-047.06, 047.09, 047.10 und 047.11 · Messen, Gabe, Laub und Geräte über das Teichfenster bei großer Schrift.
+    IEnumerable<int> PondCareChecks(){  // ↳ Prüft den Bedienweg der Teichpflege von der Auswahl bis zur Wirkung in der Nacht.
+        int text=Desk.Text;Desk.Text=120;  // ↳ Alle Bedienflächen müssen auch bei 120 % Schrift frei liegen.
+        try{  // ↳ Stellt die Schrift auch bei einem Fehler zurück.
+            phase="Teichpflege";  // ↳ Name des Abschnitts für Fehlermeldungen
+            LoadWorld(Valley.Create(263));V.F.Money=400;yield return 0;  // ↳ Frischer Hof mit genug Geld für Teich, Besatz und Geräte
+            Must(V.Build("pond",new(1,3)).Ok,"Teich für die Pflege");  // ↳ Eigener Teich mit einem Teichteil
+            var own=V.At(new(1,3))!;var care=V.PoolAt(own.Id)!;  // ↳ Teich und Bestand
+            foreach(var kind in new[]{"carp","tench"}){Must(V.Fish(V.PreviewFishing(own.Id,"fish_stock",kind,2)).Ok,"Besatz "+kind);Drain();}  // ↳ Vier Jungfische, damit Zufutter wirkt
+            void Pond(){Open("fishery");Selected=own.Id;}  // ↳ Öffnet das Teichfenster
+            Pond();yield return 0;Hit("Pflege");yield return 0;Hit("fish_probe");yield return 0;yield return 0;  // ↳ Reiter Pflege mit fünf Arbeiten
+            int controls=Ui.AuditPremium();  // ↳ Keine Überlagerung bei großer Schrift
+            double start=V.F.Minutes;Hit("Uferauftrag");Drain();yield return 0;  // ↳ Messung am Steg
+            Must(care.Probed==V.F.Day&&V.F.Minutes>start,"Messung am Steg kostet Zeit");  // ↳ Tag und Ergebnis der Messung
+            int advice=PondCare.Advice(care.Probe/10.0);  // ↳ Empfehlung zur gemessenen Temperatur
+            Pond();yield return 0;Hit("Pflege");yield return 0;Hit("fish_feed");yield return 0;yield return 0;  // ↳ Zufutter mit Regler
+            Must((int)Math.Round(Ui.Widget<HSlider>("fishing.feed").Value)==advice*10,"Gabe nach Messung vorgewählt");  // ↳ Die Messung bestimmt den Vorschlag.
+            controls=Math.Max(controls,Ui.AuditPremium());  // ↳ Regler und Zahlenfeld liegen frei.
+            Ui.Widget<SpinBox>("fishing.feed.number").Value=50;yield return 0;yield return 0;  // ↳ Eigene Gabe von 50 %
+            decimal cash=V.F.Money;Hit("Uferauftrag");Drain();yield return 0;  // ↳ Füttern am Steg
+            Must(care.Dose==5&&V.F.Money==cash-Valley.FeedCost(care,5),"Gewählte Gabe am Ufer");  // ↳ Gabe und Preis wie im Fenster
+            var door=own.Door;  // ↳ Steg des Teichs
+            var spot=Enumerable.Range(-3,7).SelectMany(dx=>Enumerable.Range(-3,7).Select(dz=>door.Offset(dx,dz)))  // ↳ Felder um den Steg
+                .First(c=>own.Has(c)&&(c.X-door.X)*(c.X-door.X)+(c.Z-door.Z)*(c.Z-door.Z)<=9);  // ↳ Ein Teichfeld in Reichweite des Keschers
+            care.Leaves=[PondLeaf.At(spot,120,V.F.Day)];care.LeafIn+=120;  // ↳ 1,2 kg Laub, wie es der Wind am Steg ablegt
+            Must(V.ReachableLeaves(own.Id)==120,"Laub in Reichweite");  // ↳ Vorbedingung des Abschöpfens
+            Pond();yield return 0;Hit("Pflege");yield return 0;Hit("fish_skim");yield return 0;yield return 0;  // ↳ Laub abschöpfen
+            controls=Math.Max(controls,Ui.AuditPremium());  // ↳ Hinweis mit Menge und Reichweite
+            Hit("Uferauftrag");Drain();yield return 0;  // ↳ Kescher am Steg
+            Must(care.Leaves==null&&care.LeafOut==120,"Laub abgeschöpft");  // ↳ Das Laub liegt am Ufer.
+            Pond();yield return 0;Hit("Technik");yield return 0;yield return 0;  // ↳ Reiter Technik, zuerst der Belüfter
+            controls=Math.Max(controls,Ui.AuditPremium());  // ↳ Gerätewahl, Kauf und Vorschau der Nacht
+            V.F.Money=20;yield return 0;yield return 0;  // ↳ Zu wenig Geld für jedes Gerät
+            Must(Ui.Locked("Belüfter kaufen"),"Belüfter ohne Geld gesperrt");  // ↳ Gesperrt mit Grund
+            Hit("Eisfreihalter");yield return 0;yield return 0;  // ↳ Anderes Gerät wählen
+            Must(Ui.Locked("Eisfreihalter kaufen")&&!Ui.Shows("Belüfter kaufen"),"Eisfreihalter ohne Geld gesperrt");  // ↳ Nur das gewählte Gerät zeigt seinen Kauf.
+            V.F.Money=200;Hit("Belüfter");yield return 0;yield return 0;  // ↳ Genug Geld, zurück zum Belüfter
+            Hit("Belüfter kaufen");yield return 0;yield return 0;  // ↳ Belüfter am Teich
+            Must(care.Aerator==2&&V.F.Money==200-PondCare.AeratorPrice,"Belüfter bei Bedarf");  // ↳ Neue Geräte laufen bei Bedarf.
+            Hit("Belüfter Jede Nacht");yield return 0;yield return 0;  // ↳ Betriebsart wählen
+            controls=Math.Max(controls,Ui.AuditPremium());  // ↳ Drei Betriebsarten ohne Überlagerung
+            Hit("Eisfreihalter");yield return 0;yield return 0;  // ↳ Zum Eisfreihalter
+            Hit("Eisfreihalter kaufen");yield return 0;yield return 0;Hit("Eisfreihalter Aus");yield return 0;yield return 0;  // ↳ Eisfreihalter kaufen und ausschalten
+            Must(care.Aerator==3&&care.Deicer==1&&V.F.Money==200-PondCare.AeratorPrice-PondCare.DeicerPrice,"Betriebsarten");  // ↳ Beide Geräte geschaltet
+            var night=V.PondPlan(care,own);  // ↳ Vorschau, die das Fenster zeigt
+            Must(V.Finish().Ok&&care.AirWh==night.AirWh&&care.Power==night.AirCost&&care.IceWh==0,"Strom nur für den Belüfter");  // ↳ Die Nacht bucht, was das Fenster ankündigt.
+            LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Speichern und Laden
+            var back=V.PoolAt(own.Id)!;  // ↳ Teich nach dem Laden
+            Must(back.Aerator==3&&back.Deicer==1&&back.LeafOut==120&&back.AirWh==night.AirWh,"Laden");  // ↳ Geräte, Laubbilanz und Verbrauch bleiben.
+            Pond();yield return 0;Hit("Technik");yield return 0;yield return 0;  // ↳ Fenster nach dem Laden
+            Must(Ui.HasAction("Belüfter Aus")&&!Ui.Shows("Belüfter kaufen"),"Belüfter nach dem Laden");  // ↳ Gekaufte Geräte zeigen nur noch Betriebsarten.
+            Hit("Eisfreihalter");yield return 0;yield return 0;  // ↳ Zweites Gerät
+            Must(Ui.HasAction("Eisfreihalter Bei Eis")&&!Ui.Shows("Eisfreihalter kaufen"),"Eisfreihalter nach dem Laden");  // ↳ Ebenso der Eisfreihalter
+            GD.Print($"OK TEICHPFLEGE 3D · Messung mit vorgewählter Gabe {advice*10} %, eigene Gabe 50 %, Laub am Steg, Belüfter jede Nacht mit {night.AirWh} Wh, Eisfreihalter aus, Sperre ohne Geld und Laden · {controls} Bedienflächen bei 120 % Schrift");  // ↳ Meldet den durchlaufenen Weg.
+        }finally{Desk.Text=text;}  // ↳ Folgende Proben nutzen wieder die vorige Schrift.
+    }  // ↳ Ende von PondCareChecks
 }  // ↳ Ende von Main

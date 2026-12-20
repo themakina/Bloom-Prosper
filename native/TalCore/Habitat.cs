@@ -90,6 +90,8 @@ public sealed class PlantHistory  // ↳ Definiert die Klasse PlantHistory
     // Breeding: seed line of this stand (0 = trade seed), pending pollen donor,
     // day of the last genetic growth pause and stress days a hardy line absorbed.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Line,Sire,Held,Spared;  // ↳ Legt Line, Sire, Held, Spared vom Typ int an
+    // Kürbis: von Hand bestäubte und gekennzeichnete Blüten in der Reihenfolge der Kennzeichnung (BP-038.20).
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<FruitTag>? Fruits;  // ↳ Fehlt in Beständen ohne Kennzeichnung, ältere Spielstände bleiben gleich.
     public List<Observation> Days=[];  // ↳ Initialisiert Days mit []
 
     internal bool Valid(int day)=>Started>=1&&Started<=day&&(Care==null||Care.Valid(Started,day))&&  // ↳ Valid liefert Started>=1&&Started<=day&&(Care=…
@@ -102,12 +104,17 @@ public sealed class PlantHistory  // ↳ Definiert die Klasse PlantHistory
         Thirst is >=0 and <=99&&Rot is >=0 and <=99&&Frost is >=0 and <=99&&Consumption is >=0 and <=36&&Bonus is >=0 and <=1&&Missing is >=0 and <=100&&GradeChange is >=-1 and <=1&&  // ↳ Ergänzt die Deklaration von Valid
         Math.Abs(LeanX)<=1&&Math.Abs(LeanZ)<=1&&(int)Causes is >=0 and <=32767&&(int)Scars is >=0 and <=32767&&  // ↳ Verknüpft die Teilausdrücke mit <=
         Line>=0&&Sire>=0&&Held>=0&&Held<=day&&(Held==0||Held>=Started)&&Spared is >=0 and <=2&&  // ↳ Verknüpft die Teilausdrücke mit >=
+        (Fruits==null||Fruits.Count is >=1 and <=SeedBank.FruitTags&&Sire==0&&  // ↳ Eine gekennzeichnete Kürbisfrucht schließt die Bestäubung des ganzen Beets aus.
+            Fruits.All(f=>f!=null&&f.Sire>=0&&f.Day>=Started&&f.Day<=day)&&Fruits.Select(f=>f.Day).SequenceEqual(Fruits.Select(f=>f.Day).Order()))&&  // ↳ Früchte bleiben in der Reihenfolge ihrer Kennzeichnung und nach der Aussaat.
         Days is {Count:<=12}&&Days.All(o=>o!=null)&&Days.Select(o=>o.Day).SequenceEqual(Days.Select(o=>o.Day).Distinct().Order())&&  // ↳ Ergänzt die Deklaration von Valid
         Days.All(o=>o.Day>=Started&&o.Day<=Last&&o.Water is >=0 and <=100&&o.Vigor is >=0 and <=115&&  // ↳ Ruft Days.All auf
             o.Stress is >=0 and <=100&&o.Damage is >=0 and <=100&&o.Light is >=0 and <=240&&  // ↳ Ergänzt die Argumente von Days.All
             o.Warmth is >=-100 and <=100&&(int)o.Causes is >=0 and <=32767);  // ↳ Ergänzt die Argumente von Days.All
 }  // ↳ Ende von PlantHistory
 
+// Eine von Hand bestäubte Kürbisblüte mit Etikett (BP-038.20). Sire ist die Linie des Pollens,
+// 0 steht für Pollen der eigenen Linie. Die Fruchtnummer ist die Stelle in PlantHistory.Fruits.
+public sealed record FruitTag(int Sire,int Day);  // ↳ Hält Vater und Tag der Bestäubung bis zum Öffnen der Frucht fest.
 public sealed record SeedBatch(int Count,int TotalGrade);  // ↳ Definiert den Datensatz SeedBatch
 public sealed class Habitat  // ↳ Definiert die Klasse Habitat
 {  // ↳ Beginn von Habitat
@@ -126,6 +133,7 @@ public sealed class Habitat  // ↳ Definiert die Klasse Habitat
         foreach(var (id,r) in Beds)  // ↳ Setzt Valid fort
             if(r==null||string.IsNullOrEmpty(r.Crop)||state.Farm.Find(id) is not {} bed||bed.Crop!=r.Crop||  // ↳ Liefert false, falls r==null||string.IsNullOrEmpty(r.Crop…
                 r.SownSpots!=bed.SpotCount||  // ↳ Prüft die Aussaatmenge unabhängig von späteren Standortwechseln.
+                r.Fruits!=null&&(!Valley.FruitSeedCrop(bed.Crop)||r.Fruits.Count>Valley.FruitRoom(bed))||  // ↳ Etiketten nur auf Kürbis und höchstens eines je Pflanze (BP-038.20).
                 !Valley.ValidShoots(bed,r.Shoots)||!r.Valid(state.Farm.Day)||  // ↳ Ergänzt die Bedingung r==null||string.IsNullOrEmpty(r.Crop…
                 !Valley.ValidPositions(state,bed,r.Positions)||  // ↳ Lehnt fremde Indizes, zu enge Abstände und Ziele außerhalb des Beets ab.
                 r.LastWater is {Minute:int at} dose&&dose.Day==state.Farm.Day&&at>state.Farm.Minutes)return false;  // ↳ Verknüpft die Teilausdrücke mit &&
@@ -202,5 +210,6 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         r.Delayed=false;  // ↳ Setzt r.Delayed auf false
         // A fresh harvest takes the pollinated pods with it.
         r.Sire=r.Spared=0;  // ↳ Setzt r.Sire auf r.Spared=0
+        r.Fruits=null;  // ↳ Auch gekennzeichnete Kürbisfrüchte gehen mit der Frischernte als Ware vom Beet.
     }  // ↳ Ende von Stubble
 }  // ↳ Ende von Valley
