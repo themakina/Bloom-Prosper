@@ -513,9 +513,13 @@ internal static class BalanceTrials  // ↳ Definiert die Klasse BalanceTrials
     }  // ↳ Ende der Teilmengenprobe.
     public static void Run(int worlds,int days){  // ↳ Definiert die Aktion Run
         foreach(var (name,setup,expand,careless,world) in Variants)Run(worlds,days,name,setup,expand,careless,world);  // ↳ Setzt Run fort
+        RunGrowth(worlds,days);  // ↳ Wachstum und Ausbau wie in --balance-ausbau.
+    }  // ↳ Ende von Run
+    // Nur die beiden Varianten mit Zielen ab dem zweiten Jahr (Wachstum und Ausbau), etwa für Gäste im Tal (BP-094.13).
+    public static void RunGrowth(int worlds,int days){  // ↳ Kürzerer Messlauf mit denselben Startwerten wie --balance.
         Run(worlds,days,"Wachstum",null,true,false,0,true);  // ↳ Ruft Run auf
         Run(worlds,days,"Ausbau",null,true,false,0,true,true);  // ↳ Misst zusätzlich die Nutzung eigener Gewächshäuser.
-    }  // ↳ Ende von Run
+    }  // ↳ Ende von RunGrowth
     static void Run(int worlds,int days,string variant,Action<Valley>? setup,bool expand,bool careless,int world,bool grow=false,bool glass=false){  // ↳ Führt jede Variante mit denselben Startwerten aus.
         var all=new List<Pace>();  // ↳ Initialisiert all mit ein neues Objekt vom Typ List<Pace>
         for(int s=0;s<worlds;s++){  // ↳ Wiederholt den Schritt, solange s<worlds
