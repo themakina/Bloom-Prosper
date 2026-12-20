@@ -1550,12 +1550,20 @@
       "supplement": [
         "Hofpreise-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "f2be787d145a5e7e955af50d4a1313224562740fb9e27eeeacc508e644855c03",
+      "results": "60c2aa0438e5ab334c663173e1122d7b0725df7cbe89638bf64b5e78a35a105d",
+      "supplement": [
+        "Pflanzpunkte-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "f2be787d145a5e7e955af50d4a1313224562740fb9e27eeeacc508e644855c03",
-  "results": "60c2aa0438e5ab334c663173e1122d7b0725df7cbe89638bf64b5e78a35a105d",
+  "code": "c35dcef462006cecb2a9ff61eed2430ef31982e3823529f12d35daf6b09ef7af",
+  "results": "c2da388fef90b2acdade8b86c90c78c84674ec64e077f5c606e6ac298b10b6c7",
   "supplement": [
-    "Pflanzpunkte-Linux.txt"
+    "Gasthauswahl-Linux.txt"
   ]
 }

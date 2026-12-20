@@ -1,5 +1,32 @@
 # 1.4.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Die Erbsencharge für das Gasthaus wählen
+
+[Spielcode c35dcef46200](https://github.com/themakina/Bloom-Prosper/commit/c35dcef462006cecb2a9ff61eed2430ef31982e3823529f12d35daf6b09ef7af) · [Prüfstand c2da388fef90](https://github.com/themakina/Bloom-Prosper/commit/c2da388fef90b2acdade8b86c90c78c84674ec64e077f5c606e6ac298b10b6c7) · [Linux-Protokoll](Tests31/Gasthauswahl-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Gasthauswahl-Linux.txt 'Chargenwahl nach Lager im Gasthausbrief unter Linux. Sichtprüfung und persönliche Wertung offen.' --regen --tal-regen --tal-kauf --tal-betrieb --preiswege --preisschutz --regeln --tal-regeln --enterprise
+```
+
+**Am Hofstand.** Unter „Kosten und Absatz“ die Seite „Meine Ware“ öffnen. Bei gleicher Güte die tatsächlich gewählten fünf Erbsen aus vier Chargen der Linien Talperle und Talgold kontrollieren. Auf der zweiten Seite zur vorherigen zurückkehren. Die Menge von fünf auf zwei und wieder auf fünf Stück ändern. Auch nach Laden müssen die Anteilsmengen der [Kostenrechnung](../../native/TalCore/Statements.cs) entsprechen. Eine Apfelsorte ist am Namen erkennbar. Bei Radieschen ohne entsprechende Angabe bleibt die Sorte ausdrücklich offen.
+
+**Am Gasthaus.** Über die [Gebäudeauskunft](../../native/Tal/Planner.cs) den Brief vor dem ersten und vor dem zweiten Liefertag öffnen. Bei mehreren Einladungen zuerst den noch erfüllbaren angenommenen Wunsch mit der frühesten Frist zeigen, danach den jüngsten unbeantworteten Brief. Auf einem zweiten Hof bis zum letzten Tag warten. Ohne erste Lieferung muss der Brief davor warnen, dass für das Gericht zwei Tage nötig sind. Nach Ablauf gibt es keinen neuen Hinweis am Haus. Bei einer gleichnamigen zweiten Linie bleiben Speisekarte und neuer Brief getrennt erreichbar.
+
+**Auf dem Ladeschein.** Talperle gegen Schneeperle wechseln und die Chargen- sowie die Liniennummer vergleichen. Auf automatische Mischung stellen. Hier gilt keine einheitliche Herkunft. Zur ersten Charge zurückkehren. Der Hof muss gegenüber dem Ausgangspunkt bytegleich geblieben sein.
+
+**Gewächshaus bei laufender Aussaat versetzen.** Im [Personaltest](../../native/TalTests/WorkforceTests.cs) Tomke eine Portion Radieschen übergeben. Auf dem Weg und nach Beginn der Arbeit jeweils speichern und laden. Den Eingang versetzen. Die [Standortprüfung](../../native/TalCore/Valley.cs) muss die zuständige Person nennen, und der Bauversuch muss den gesamten Hof unverändert lassen. In der einen Fortsetzung die Aussaat am bisherigen Eingang abschließen. In der anderen zuerst die Aufträge stoppen. Erst dann werden der neue Zugang und die Saat frei. Beim Abbau zeigt der [Inspektor](../../native/Tal/Planner.cs) den Sperrgrund bereits vor der Bestätigung.
+
+**Am achten Tag.** In der [Hofchronik](../../native/Tal/ChronicleWindow.cs) die angenommene Einladung öffnen. Im Haus liegt eine Erbse aus der eingeladenen Linie, in der Kühlung eine weitere. Eine andere Linie darf auch bei gleicher Güte im Brief nicht auftauchen. Ein Vertrag beansprucht am zehnten Tag genau die geeignete Hausmenge.
+
+1. Die Charge im Haus wählen. Der Brief weist auf das eine fehlende Stück für Tag 10 hin. Der reguläre [Ladeschein](../../native/Tal/FreightWindow.cs) zeigt dieselbe Warnung.
+2. Zur gekühlten Erbse blättern. Der Vertrag bleibt gedeckt. Vor und zurück wechseln, Lagerort und Chargennummer vergleichen. Beim Blättern bleiben beide Geldbeutel und die Ernte unverändert.
+3. Im Kontrolllauf die ausgewählte Charge zwischenzeitlich umlagern. Die alte Fahrt darf keine andere Ware binden. Die Auswahl im Brief erst ausdrücklich erneuern.
+4. Im [Kernlauf](../../native/TalTests/ShowTests.cs) die gekühlte Erbse liefern und so die Vertragsmenge im Haus erhalten. Im [Bedienlauf](../../native/Tal/ShowChecks.cs) nach sichtbarer Warnung bewusst die Hauscharge wählen und die angezeigte Fahrt bestätigen. Mit Ladung sichern und nach der Übergabe erneut laden. Genau ein Stück, ein Liefertag und ein regulärer Erlös einschließlich Gegenbuchung zählen. Der Vertragspreis ändert sich durch die Fahrt nicht.
+
+**Die Zuständigkeit wechseln.** Wird eine von zwei Erbsen für das Gasthaus gewählt, bleiben diese Menge und der eine Empfänger beim Wechsel zu Mira erhalten. Eine von Hand gewählte Menge von sieben Stück wird für Mira auf sechs begrenzt. Beim direkten Zurückwechseln sind es wieder sieben. Eine neue Eingabe ersetzt die frühere Auswahl. Für die automatische Vollbeladung gelten weiterhin die Traglasten von 24 beziehungsweise 6 Stück.
+
+Die [Auswahl im Kern](../../native/TalCore/VillageShow.cs) verwendet die Lager- und Liniennummer. Die Warnung prüft den Hausbestand gegen die geltenden Vertragstermine. Eine Einladung reserviert weder die Ware noch einen Preis. Eine spätere Ernte ist weiterhin unsicher.
+
 ## Aussaat auf eigenen Beetformen
 
 [Spielcode f2be787d145a](https://github.com/themakina/Bloom-Prosper/commit/f2be787d145a5e7e955af50d4a1313224562740fb9e27eeeacc508e644855c03) · [Prüfstand 60c2aa0438e5](https://github.com/themakina/Bloom-Prosper/commit/60c2aa0438e5ab334c663173e1122d7b0725df7cbe89638bf64b5e78a35a105d) · [Linux-Protokoll](Tests31/Pflanzpunkte-Linux.txt)

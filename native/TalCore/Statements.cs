@@ -4,7 +4,9 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 // Read-only statements of the Betriebsrechnung. Every figure is derived from the daybook
 // and the cost books. Nothing here is saved or booked.
 public sealed record AmountLine(string Name,decimal Amount);  // ↳ Definiert den Datensatz AmountLine
+public readonly record struct StandParcel(Lot Lot,int Units);  // ↳ Verknüpft die vorhandene Charge mit der tatsächlich für diese Vorschau benötigten Teilmenge.
 public sealed record StandEstimate(int Units,decimal Cost,IReadOnlyList<SaleNote> Sales,IReadOnlyList<Exchange>? Declined){  // ↳ Aktuelle Kosten und gespeicherter Absatz derselben Ware an allen Hofständen.
+    public IReadOnlyList<StandParcel> Cargo {get;init;}=[];  // ↳ Die Ladung gehört nur zur Kostenansicht und ist keine weitere Vormerkung.
     public decimal LossAt(decimal unit)=>unit>0&&Euro.Valid(unit)?Math.Max(0,Cost-unit*Units):0;  // ↳ Nur ein ausdrücklich gesetzter Stückpreis kann die Kostenwarnung auslösen.
 }  // ↳ Ende der unverbindlichen Standrechnung.
 public sealed record ProductResult(string K,string Name,int Sold,decimal Revenue,AmountLine[] Costs,decimal Wage,  // ↳ Definiert den Datensatz ProductResult
@@ -169,18 +171,19 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(load.Count!=units)return null;  // ↳ Keine Teilmenge stillschweigend mit dem ganzen Angebot vergleichen.
         Dictionary<int,(CostPool Copy,int Left)> pools=[];  // ↳ Eine geteilte Herkunft muss auch bei mehreren Chargen gemeinsam abgerechnet werden.
         var drawn=new CostPool();  // ↳ Nur diese Kopien dürfen durch den Probelauf verändert werden.
+        var cargo=new List<StandParcel>(units);  // ↳ Die erste Nennung in der geprüften Entnahmereihenfolge bestimmt den Platz jeder Charge.
         foreach(var group in load.GroupBy(id=>id)){  // ↳ Die Übergabe verarbeitet die Einheiten chargenweise in genau dieser Reihenfolge.
-            int origin=FindLot(group.Key)!.Origin;  // ↳ Geteilte Chargen behalten dieselbe ursprüngliche Kostenstelle.
+            var lot=FindLot(group.Key)!;int origin=lot.Origin,count=group.Count();  // ↳ Mehrere Stücke derselben Charge erscheinen als ein Posten.
+            cargo.Add(new(lot,count));  // ↳ Auch Ware ohne zugeordneten Kostenposten bleibt in der sichtbaren Ladung.
             if(!book.Lots.TryGetValue(origin,out var source))continue;  // ↳ Für Ware ohne gebuchte Kosten keine Ersatzpreise erfinden.
             if(!pools.TryGetValue(origin,out var state))state=(new CostPool{Parts=new(source.Parts)},S.Lots.Where(l=>l.Origin==origin).Sum(l=>l.N));  // ↳ Auch gesperrte Reststücke tragen ihren Anteil.
-            int count=group.Count();  // ↳ Nur tatsächlich zugeteilte Einheiten gehen in den Vergleich ein.
-            MoveCost(state.Copy,count,state.Left,()=>drawn);  // ↳ Nutzt dieselbe Centaufteilung je Kostenart wie GoodsOut.
+            MoveCost(state.Copy,count,state.Left,()=>drawn);  // ↳ Menge im Kostenauszug und in der Herkunftsanzeige ist dieselbe.
             pools[origin]=(state.Copy,state.Left-count);  // ↳ Ein weiterer Teil derselben Herkunft greift nur auf die Restkosten zu.
         }  // ↳ Ende der Probeentnahme.
         var sales=SaleNotes(k).Where(s=>s.Via=="Hofstand"&&s.Units>0).ToArray();  // ↳ Die Verkaufsbelege unterscheiden weder einzelne Stände noch Güten.
         Exchange[]? declined=Policy("memory").CanRead?Buyers.SelectMany(a=>Experience(a.Id)?.Recent??[])  // ↳ Ohne Leserecht auch keine Auswertung gemerkter Gespräche.
             .Where(e=>e.Item==k&&e.Outcome==ConversationEnd.Declined).OrderByDescending(e=>e.Id).ToArray():null;  // ↳ Nur ausdrücklich vom Hof abgelehnte Gebote zählen, keine Abbrüche oder Vorschauen.
-        return new(units,drawn.Value,sales,declined);  // ↳ Liefert die Ansicht ohne Reservierung, Bezahlung oder neue Erinnerung.
+        return new(units,drawn.Value,sales,declined){Cargo=cargo.AsReadOnly()};  // ↳ Gibt die bereits geprüfte Zusammenstellung ohne zweiten Lagerdurchlauf weiter.
     }  // ↳ Ende der Standkosten.
     // What the pieces of this lot have cost so far.
     public decimal CostOf(Lot lot){  // ↳ Definiert CostOf mit Rückgabetyp decimal

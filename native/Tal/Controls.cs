@@ -31,6 +31,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     internal void DismissEdit(){GetViewport().GuiReleaseFocus();}  // ↳ Definiert die Aktion DismissEdit
 
     internal void OnMenuChanged(){  // ↳ Definiert die Aktion OnMenuChanged.
+        clippedLoad=null;  // ↳ Beim Schließen des Ladescheins endet die vorübergehende Mengenbegrenzung.
         CloseStandReview();  // ↳ Schließen und Hofwechsel verwerfen den Preisversuch samt Reiter.
         densityView=false;densitySite=0;  // ↳ Beim Menüwechsel bleiben nur die ausdrücklich gemerkten Saatvorgaben erhalten.
         seedOrigin=null;refocusSeed=false;  // ↳ Nur der direkte Saatrückweg übernimmt die Ansicht über den Menüwechsel hinweg.

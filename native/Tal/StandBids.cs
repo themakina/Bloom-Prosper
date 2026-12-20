@@ -17,7 +17,16 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     internal StandTrial SavedTrial {get;private set;}  // ↳ Hält einen einzigen Stückpreis samt letzter Prüfung nur in diesem Fenster.
     StandTrial typedTrial;  // ↳ Verwendet das Angebot aus der ohnehin berechneten Haushaltsliste.
     internal StandTrial CurrentTrial=>showingAccount?typedTrial:default;  // ↳ Außerhalb der Ansicht gibt es keinen sichtbaren Preisversuch.
+    const int StandPageSize=3;  // ↳ Drei Herkunftsblöcke lassen Platz für große Schrift und die Rückkehr zu den Geboten.
+    bool showingStandGoods;  // ↳ Die Warenansicht ist ein eigener Reiter der Kostenkontrolle.
+    int standGoodsPage;  // ↳ Seitenwechsel verändern weder Preiswunsch noch Verkaufsmenge.
+    readonly record struct StandOriginRow(string Header,string Variety,string Origin);  // ↳ Drei kurze Zeilen je Posten trennen Stückzahl, Sorte und Herkunft.
+    StandEstimate? goodsBasis;  // ↳ Nur der zuletzt angezeigte Kostenauszug liefert die zugehörige Ladung.
+    StandOriginRow[] standGoods=[];  // ↳ Namen und Herkunftstexte nur beim ersten Blick auf eine neue Zusammenstellung aufbereiten.
+    internal IReadOnlyList<string> StandOrigins=>showingStandGoods&&goodsBasis==StandAccount  // ↳ Für die Bedienprobe zählen ausschließlich die tatsächlich sichtbaren Zeilen.
+        ?standGoods.Skip(standGoodsPage*StandPageSize).Take(StandPageSize).Select(r=>$"{r.Header} · {r.Variety} · {r.Origin}").ToArray():[];  // ↳ Verwendet die ausgegebenen Texte ohne eigene Herleitung der Herkunft.
     void CloseStandReview(){  // ↳ Der Rückweg belässt die normale Stückpreiseingabe im Handel.
+        showingStandGoods=false;standGoodsPage=0;goodsBasis=null;standGoods=[];  // ↳ Beim Schließen auch die Verweise auf Chargen des bisherigen Hofs freigeben.
         SavedTrial=default;TestingPrices=false;showingAccount=false;  // ↳ Weder eine Reservierung noch eine Gesprächserinnerung entsteht.
     }  // ↳ Ende der vorübergehenden Gegenüberstellung.
     static StandTrial TestStandPrice(decimal unit,StandSheet sheet,decimal cost){  // ↳ Fasst nur Angebote für eine einzige Übergabe der gesamten Menge zusammen.
@@ -133,7 +142,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(signature==stallSignature&&accountSerial==serial)return;  // ↳ Keine erneute Chargenrechnung im unveränderten Fenster.
         var old=stallSignature;  // ↳ Unterscheidet eine neue Auswahl von geänderten Geboten für dieselbe Ware.
         if(old is not {} previous||previous.valley!=V||previous.site!=stall?.Id||previous.key!=chosen||previous.grade!=grade||  // ↳ Bindet den Versuch an Hof, Stand, Ware und Güte.
-            previous.units!=App.Amount||previous.staff!=App.Staff||compareAt==0)SavedTrial=default;  // ↳ Eine andere Menge oder ein anderer Transport benötigt einen eigenen Vergleich.
+            previous.units!=App.Amount||previous.staff!=App.Staff||compareAt==0){  // ↳ Ein Wechsel der Auswahl beginnt bei der ersten tatsächlich entnommenen Charge.
+            SavedTrial=default;standGoodsPage=0;  // ↳ Beim reinen Preiswechsel bleiben Seite und gemerkter Vergleich erhalten.
+        }  // ↳ Ende der Auswahlprüfung.
         bool refreshSaved=SavedTrial.Unit>0&&(old?.revision!=V.Revision||old?.available!=available||accountSerial!=serial);  // ↳ Beim Tippen allein bleibt die geprüfte andere Seite unverändert.
         typedTrial=default;  // ↳ Keine alten Beträge in einer neuen Prüfung.
         accountSerial=serial;  // ↳ Bezieht die Belegansicht auf die aktuellen Gespräche.
@@ -198,11 +209,37 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         T("Links den zweiten Preis eingeben. Beide gelten für dieselbe Menge.",622,714,796,16,Fade);  // ↳ Beschreibt den Vergleich ohne automatische Auswahl einer Strategie.
         T("Übernehmen ändert nur das Feld. Zusagen kannst du unter „Alle Gebote“.",622,753,796,16,Fade);  // ↳ Trennt den Versuch ausdrücklich vom Verkauf.
     }  // ↳ Ende der beiden unverbindlichen Preisvarianten.
+    StandOriginRow StandOrigin(StandParcel parcel){  // ↳ Trägt nur Informationen aus der gewählten Charge und dem zugehörigen Zuchtbuch zusammen.
+        var lot=parcel.Lot;  // ↳ Die gesamte Lagerzahl der Charge kann größer als der geplante Verkauf sein.
+        string header=$"Charge #{lot.Id} · {parcel.Units} Stück · bis Tag {lot.Until}";  // ↳ Die tatsächliche Haltbarkeit berücksichtigt bereits erfolgte Kühlung.
+        string variety=LotVariety(lot);  // ↳ Stand, Chargenansicht und Fahrt prüfen Linie, Art und Obstnamen nach derselben Regel.
+        if(variety=="")variety="Sorte nicht erfasst";  // ↳ Eine fehlende Angabe belegt weder Handelssaat noch eine bestimmte Hoflinie.
+        return new(header,variety,$"Ursprung #{lot.Origin} · {OriginTitle(lot.Source)} · Tag {lot.Day}");  // ↳ Bei geteilten Chargen bleibt der Ursprung von der aktuellen Nummer unterscheidbar.
+    }  // ↳ Ende der Herkunftszeilen.
+    void StandGoodsView(StandEstimate review){  // ↳ Die Ansicht erklärt die Entnahmereihenfolge, ohne eine manuelle Chargenauswahl anzubieten.
+        if(!ReferenceEquals(goodsBasis,review)){  // ↳ Der vorhandene Preisvergleich erneuert den Auszug nach Änderungen am Hof oder an der Eingabe.
+            standGoods=review.Cargo.Select(StandOrigin).ToArray();goodsBasis=review;  // ↳ Nur einmal je neuem Auszug, ohne weiteren Zugriff auf die Lagerverteilung.
+            standGoodsPage=Math.Clamp(standGoodsPage,0,Math.Max(0,(standGoods.Length-1)/StandPageSize));  // ↳ Fällt eine Charge weg, bleibt eine erreichbare Seite offen.
+        }  // ↳ Unveränderte Bilder nutzen die vorbereiteten Texte.
+        PageBar("Meine Chargen",620,272,799,standGoods.Length,standGoodsPage,StandPageSize,page=>standGoodsPage=page);  // ↳ Auch bei vielen Einzelposten lässt sich die gesamte Ladung durchsehen.
+        int first=standGoodsPage*StandPageSize;  // ↳ Die Anzeige behält die Reihenfolge der Kostenrechnung bei.
+        for(int i=first;i<Math.Min(first+StandPageSize,standGoods.Length);i++){  // ↳ Jede Charge erhält ihren eigenen Block, auch bei gleichem Namen.
+            int y=321+(i-first)*127;var row=standGoods[i];  // ↳ Reserviert je drei voneinander getrennte Schriftzeilen.
+            Box(620,y,799,116,Leaf,14);  // ↳ Umfasst genau einen tatsächlich benötigten Posten.
+            T(row.Header,640,y+23,759,17,Ink,false,true);  // ↳ Nummer, Teilmenge und Haltbarkeit gehören zusammen.
+            T(row.Variety,640,y+58,759,18,Green,false,true);  // ↳ Auch ein unbekannter Sortenname erhält eine eigene Zeile.
+            T(row.Origin,640,y+92,759,16,Ink);  // ↳ Der Herkunftsort kann inzwischen abgebaut worden sein.
+        }  // ↳ Ende der sichtbaren Chargen.
+        T("Zuerst kommt die Ware mit der kürzesten Haltbarkeit.",620,728,799,16,Ink);  // ↳ Die Vorschau folgt der Entnahme aus dem freien Bestand.
+        T("Bei gleicher Frist zählt die kleinere Chargennummer. Erst eine Zusage reserviert.",620,763,799,15,Fade);  // ↳ Das Blättern bleibt unverbindlich.
+    }  // ↳ Ende der Herkunftsansicht.
     void StandAccountView(StandEstimate review,decimal unit){  // ↳ Trennt die Kosten der aktuellen Auswahl vom Absatz früherer Lieferungen.
-        TabButton(620,186,244,42,"Rückblick",()=>TestingPrices=false,!TestingPrices,control:"Rückblick");  // ↳ Der bisherige Verlauf bleibt zuerst sichtbar.
-        TabButton(876,186,275,42,"Preise testen",()=>TestingPrices=true,TestingPrices,control:"Preise testen");  // ↳ Reiterwechsel erhält den gemerkten Preis nur innerhalb dieses Fensters.
+        TabButton(620,186,161,42,"Rückblick",()=>{TestingPrices=false;showingStandGoods=false;},!TestingPrices&&!showingStandGoods,size:17,control:"Rückblick");  // ↳ Die bisherige Einstiegsansicht bleibt erhalten.
+        TabButton(789,186,193,42,"Preise testen",()=>{TestingPrices=true;showingStandGoods=false;},TestingPrices,size:17,control:"Preise testen");  // ↳ Ein Preisversuch bleibt beim Lesen der Warenherkunft erhalten.
+        TabButton(990,186,185,42,"Meine Ware",()=>{TestingPrices=false;showingStandGoods=true;},showingStandGoods,size:17,control:"Meine Ware");  // ↳ Getrennter Leseweg neben den Preisen, mit Abstand zum Rückweg.
         LinkButton(1200,186,225,42,"Alle Gebote",CloseStandReview,control:"Alle Gebote");  // ↳ Beim Verlassen wird nur die vorübergehende Gegenüberstellung verworfen.
         T($"{Product(chosen)}   ·   Güte {Valley.Content.Quality[grade]}   ·   {review.Units} Stück",620,248,796,18,Fade);  // ↳ Bezieht die Warnung auf die angebotenen freien Chargen.
+        if(showingStandGoods){StandGoodsView(review);return;}  // ↳ Die Warenliste hat keine verdeckten Preis- oder Zusageknöpfe.
         if(TestingPrices){StandTrialView(review);return;}  // ↳ Die Reiter teilen sich dieselbe Auswahl ohne verdeckte Schaltflächen.
         void Amount(int y,string label,decimal value,Color color){  // ↳ Trennt die Beträge mit Platz für große Summen ab.
             T(label,622,y,527,17,Ink);T(Euro.Show(value),1153,y,264,18,color,false,true,true);  // ↳ Verwendet die gewohnte Euroanzeige.

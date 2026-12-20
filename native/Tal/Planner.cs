@@ -548,11 +548,12 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(b.Kind=="terrace"&&chairPaint!=null){ChairPanel(b);return;}  // ↳ Behält die Terrasse als Ziel für beide Plätze.
         if(b.Kind=="hut"&&stain!=null){StainPanel(b);return;}  // ↳ Die Gestaltungsansicht ersetzt nur den Inhalt des eigenen Hausfensters.
         var tile=F.Find(b.Id);  // ↳ Initialisiert tile mit F.Find(b.Id)
+        var invitation=b.Kind=="inn"?InnAtDoor():null;  // ↳ Nur am Gasthaus nach einer aktuellen Einladung suchen.
         bool bredBed=b.Owner==0&&b.Grows&&tile is {Crop.Length:>0}&&Valley.SeedCrop(tile.Crop);  // ↳ Initialisiert bredBed mit b.Owner==0&&b.Grows&&tile is {Crop…
         bool outdoor=b.Kind=="bed"&&b.Owner==0;  // ↳ Initialisiert outdoor mit b.Kind=="bed"&&b.Owner==0
         bool divide=outdoor&&tile is {Crop:""};  // ↳ Initialisiert divide mit outdoor&&tile is {Crop:""}
         string heading=outdoor&&b.Form?.Slice!=null?$"Teil · Beet {b.BedNumber}":outdoor?(b.Raised?"Hochbeet":"Ebenerdig"):V.Owner(b.Owner);  // ↳ Auch nach der Aussaat bleibt die gemeinsame Beetnummer sichtbar.
-        Side($"{heading}   /   {b.Area:0.##} m²   ·   {b.Id}",tile is {Crop.Length:>0}?Valley.Content.Goods[tile.Crop].Name:b.Pavers?"Pflasterweg":b.Kind=="apple"?Valley.FruitName(b.Cultivar):b.Spec.Name,(bredBed?593:543)+(outdoor||tile!=null&&Bloom.Game.PerennialHerb(tile.Crop)?50:0));  // ↳ Ruft Side auf
+        Side($"{heading}   /   {b.Area:0.##} m²   ·   {b.Id}",tile is {Crop.Length:>0}?Valley.Content.Goods[tile.Crop].Name:b.Pavers?"Pflasterweg":b.Kind=="apple"?Valley.FruitName(b.Cultivar):b.Spec.Name,(bredBed?593:543)+(invitation!=null||outdoor||tile!=null&&Bloom.Game.PerennialHerb(tile.Crop)?50:0));  // ↳ Ruft Side auf
         if(tile is {Crop.Length:>0}){  // ↳ Führt den Zweig aus, wenn tile is {Crop.Length:>0}
             var p=Planting.For(tile);  // ↳ Initialisiert p mit Planting.For(tile)
             T(p.Plants==1?"Einzelpflanze":b.Form!=null?$"{p.Plants} Plätze in der Kontur":$"{p.Plants} Plätze   ·   {p.PitchCm} × {p.RowCm} cm",Left,235,tile.Crop==""?Span:186,17,Green);  // ↳ Ruft T auf
@@ -775,11 +776,22 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                     if(App.Act(V.Order("uproot",b.At)))App.Open("");  // ↳ Ruft App.Open mit "" auf, falls App.Act(V.Order("uproot",b.At))
                 },armed,size:16,control:armed?"Entfernen bestätigen":"Kultur entfernen",advice:"Auch vor der Reife möglich. Das Beet bleibt erhalten.");  // ↳ Ende von anonyme Funktion
             }else if(b.Form?.Slice!=null)Button(Left+177,602,170,40,"Bereiche zeigen",()=>OpenMixedBed(b),size:16);  // ↳ Ende von Bedingung tile is {Crop.Length:>0}&&b…
-            else RiskButton(Left+177,602,170,40,App.RemovePrompt?"Bestätigen":b.Kind=="pot"?"Einlagern":"Abbauen",()=>{  // ↳ Führt den Alternativzweig aus
-                if(!App.RemovePrompt){App.RemovePrompt=true;return;}  // ↳ Führt den Zweig aus, wenn !App.RemovePrompt
-                if(App.Act(V.Dismantle(b.Id),true))App.Open("");  // ↳ Ruft App.Open mit "" auf, falls App.Act(V.Dismantle(b.Id),true)
-            },App.RemovePrompt);  // ↳ Ende von anonyme Funktion
+            else{  // ↳ Zeigt die tatsächliche Abbausperre bereits vor der Bestätigung.
+                var removal=V.CanRemoveSite(b.Id);  // ↳ Berücksichtigt auch Aufträge des Personals am ausgewählten Objekt.
+                RiskButton(Left+177,602,170,40,App.RemovePrompt?"Bestätigen":b.Kind=="pot"?"Einlagern":"Abbauen",()=>{  // ↳ Behält die Bestätigung für den freigegebenen Abbau bei.
+                    if(!App.RemovePrompt){App.RemovePrompt=true;return;}  // ↳ Die erste Wahl fragt nur nach.
+                    if(App.Act(V.Dismantle(b.Id),true))App.Open("");  // ↳ Prüft den Abbau beim Bestätigen erneut.
+                },blocked:removal.Ok?null:removal.Message,armed:App.RemovePrompt);  // ↳ Nennt bei einem gebundenen Ziel die zuständige Person.
+            }  // ↳ Ende der Abbauauswahl.
         }  // ↳ Ende von Bedingung b.Owner==0&&b.Kind is not ("hut"…
+        if(invitation!=null){  // ↳ Der Eingang bleibt auch mit vorhandener Speisekarte und Dorfführung nutzbar.
+            string name=V.StrainName(invitation.Line);  // ↳ Bei gleichnamigen Gerichten verweist der Klick auf genau diese Zuchtlinie.
+            string state=invitation.Pending?"Einladung":$"Geliefert {invitation.Days}/2";  // ↳ Nur bestätigte Liefertage mitzählen.
+            string detail=MissingInnDay(invitation)?TooLateForDish:invitation.Pending?"Brief lesen und frei entscheiden.":invitation.FirstDay==F.Day?"Heute schon geliefert. Der nächste Liefertag ist frühestens morgen.":  // ↳ Ein zweiter Verkauf am selben Tag erfüllt den Wunsch nicht.
+                invitation.Days==1?$"Noch ein Liefertag bis einschließlich Tag {invitation.Until}.":$"Noch zwei Liefertage bis einschließlich Tag {invitation.Until}.";  // ↳ Das Ende der angenommenen Einladung ist verbindlich gespeichert.
+            Button(Left,652,Span,40,$"{state} · {name} ›",()=>ReturnToInn(invitation.Line),size:16,control:"Gasthausbrief vor Ort",  // ↳ Vom Gebäude direkt zur Erntewahl statt über weitere Fenster.
+                advice:$"{name} · Linie {invitation.Line} · {detail} Weitere Briefe kannst du dort durchblättern.");  // ↳ Die Entscheidung und Buchung bleiben im normalen Bedienweg.
+        }  // ↳ Nach zwei Liefertagen führt die Speisekarte zum abgeschlossenen Brief.
         bool perennial=tile!=null&&Bloom.Game.PerennialHerb(tile.Crop)&&b.Owner==0;  // ↳ Initialisiert perennial mit tile!=null&&Bloom.Game.PerennialHerb(tile…
         if(perennial){  // ↳ Führt den Zweig aus, wenn perennial
             Deed(b,"cutback",Left,652,170,40,false,15,"Zurückschneiden");  // ↳ Ruft Deed auf

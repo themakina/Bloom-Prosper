@@ -18,6 +18,82 @@ public partial class Hud  // ↳ Verwendet dieselbe Trefferfläche wie beim Spie
 }  // ↳ Der Klick selbst folgt über die Spieleingabe.
 public partial class Main  // ↳ Definiert die Klasse Main
 {  // ↳ Beginn von Main
+    IEnumerable<int> StandOriginChecks(){  // ↳ Prüft die sichtbare Aufteilung der Verkaufsmenge auf echte Hauschargen.
+        int previous=Desk.Text;Desk.Text=120;  // ↳ Testet die Übersicht mit großer Schrift.
+        LoadWorld(Valley.Create(263));yield return 0;V.F.Money=200;  // ↳ Beginnt mit einem gesonderten Prüfhof.
+        Must(V.Build("stand",new(0,5)).Ok,"Hofstand für Herkunft");Drain();  // ↳ Baut den Stand über den regulären Bauweg.
+        var bank=V.Diary.Bank??=new();  // ↳ Bereitet zwei unterscheidbare Hofsorten wie in der Schauprobe vor.
+        int genes=0;  // ↳ Beginnt mit einem reinerbigen Erbsensatz.
+        for(int i=0;i<Genome.Loci;i++)genes=Genome.With(genes,i,i>=Genome.TraitLoci||i%2==0?2:0);  // ↳ Besetzt die Erbanlagen eindeutig.
+        int NamedPea(int dna,string name){  // ↳ Legt die Abstammung einer stabilen Hofsorte fest.
+            var strain=new Strain{Id=bank.Next+1,Crop="pea",Genes=dna,Dam=bank.Next,Generation=1,Filial=2,Born=V.F.Day,Last=V.F.Day,Saved=1};  // ↳ Vergibt getrennte Kennungen für Mutter und Nachkomme.
+            bank.Next+=2;bank.Lines.Add(strain);bank.Bred++;bank.Stable++;bank.Top=1;  // ↳ Schreibt die passenden Zuchtbuchzähler fort.
+            Must(V.NameLine(strain.Id,name).Ok,"Erbsenlinie "+name);return strain.Id;  // ↳ Verwendet die echte Namensvergabe.
+        }  // ↳ Ende der Sortenanlage.
+        int pearl=NamedPea(genes,"Talperle"),gold=NamedPea(Genome.With(genes,Genome.TraitLoci,0),"Talgold");  // ↳ Zwei verschieden benannte Linien derselben Kultur.
+        Must(V.Finish().Ok,"Erster Erntetag am Stand");ObserveHof();  // ↳ Erlaubt eine abweichende Lagerfrist für die ältere Charge.
+        Lot Put(string key,int units,int line,int day,string? cultivar=null){  // ↳ Ergänzt kontrollierte Hauschargen derselben Güte.
+            int keep=cultivar==null?Valley.ShelfLife(key):Valley.Library.Varieties[cultivar].Orchard!.Keep;  // ↳ Verwendet bei Äpfeln die Haltbarkeit der konkreten Sorte.
+            var lot=new Lot(V.F.Next++,key,1,units,day,day+keep-1){Source=1,Line=line,Cultivar=cultivar};  // ↳ Hält Kennung und Haltbarkeit als unabhängige Erwartung fest.
+            V.S.Lots.Add(lot);V.F.Bag[key][1]+=units;return lot;  // ↳ Führt Bestandszahl und Herkunft gemeinsam.
+        }  // ↳ Ende der vorbereiteten Ernte.
+        int today=V.F.Day;  // ↳ Die jüngeren Chargen haben gleiche Fristen und werden nach Nummer geordnet.
+        var second=Put("pea",2,pearl,today);  // ↳ Die kleinste Kennung darf erst an zweiter Stelle stehen.
+        var first=Put("pea",1,gold,today-1);  // ↳ Diese Charge läuft zuerst ab.
+        var third=Put("pea",1,gold,today);  // ↳ Eine weitere Charge derselben Linie bleibt getrennt sichtbar.
+        var fourth=Put("pea",2,pearl,today);  // ↳ Von zwei vorhandenen Stücken wird zunächst nur eines benötigt.
+        string sort=Valley.Library.Varieties.First(p=>p.Value.Orchard?.Fruit=="apple").Key;  // ↳ Wählt eine tatsächlich vorhandene Apfelsorte.
+        var apple=Put("apple",1,0,today,sort);  // ↳ Prüft die Sortenherkunft unabhängig von der Zuchtlinie.
+        var plain=Put("radish",1,0,today);  // ↳ Bei fehlender Linie keine der benannten Sorten aus dem vorigen Vergleich übernehmen.
+        ObserveHof();  // ↳ Aktualisiert den sichtbaren Prüfhof.
+        var before=ValleyStore.Encode(V);  // ↳ Hält auch Geld, Buchungen, Saatbank und Ware vor der Anzeige fest.
+        int controls=0;  // ↳ Zählt geprüfte Bedienflächen.
+        void Page(int page,params (Lot lot,int count)[] cargo){  // ↳ Vergleicht das vollständige Angebot und nur die tatsächlich sichtbaren Zeilen.
+            var account=Ui.StandAccount;  // ↳ Liest die in der Kostenkontrolle gezeigte Berechnung.
+            Must(account!=null&&account.Cargo.Select(p=>(p.Lot,p.Units)).SequenceEqual(cargo),"Ladeschein stimmt nicht mit der vorgegebenen Teilmenge überein");  // ↳ Verlangt exakte Reihenfolge, Chargen und Stückzahlen.
+            var expected=cargo.Skip(page*3).Take(3).ToArray();  // ↳ Begrenzt die Erwartung auf die gewählte Seite.
+            var rows=Ui.StandOrigins;  // ↳ Verwendet den Text der sichtbaren Anzeige.
+            Must(rows.Count==expected.Length,"Anzahl der sichtbaren Chargen · "+string.Join(" | ",rows));  // ↳ Erkennt Restzeilen der vorherigen Auswahl.
+            for(int i=0;i<expected.Length;i++){  // ↳ Prüft jede Zeile unabhängig von der Kostenberechnung.
+                var (lot,n)=expected[i];  // ↳ Unterscheidet die angebotene Teilmenge von der vorhandenen Menge.
+                string prefix=$"Charge #{lot.Id} · {n} Stück · bis Tag {lot.Until}";  // ↳ Prüft Kennung, Stückzahl und Lagerfrist gemeinsam.
+                if(lot.Line!=0)prefix+=$" · „{(lot.Line==gold?"Talgold":"Talperle")}“ · Linie {lot.Line}";  // ↳ Verknüpft die Zuchtnummer mit ihrem vorgegebenen Namen.
+                Must(rows[i].StartsWith(prefix,StringComparison.Ordinal)&&(lot.Cultivar==null||rows[i].Contains(Valley.FruitName(sort))),  // ↳ Verlangt bei Baumobst den Namen der Apfelsorte.
+                    $"Erwartet {prefix} · gelesen {rows[i]}");  // ↳ Meldet die betroffene sichtbare Zeile.
+            }  // ↳ Ende des Zeilenvergleichs.
+            controls+=Ui.AuditPremium();  // ↳ Prüft die Bedienflächen auf jeder angezeigten Seite.
+            Must(!V.Selling&&before.SequenceEqual(ValleyStore.Encode(V)),"Die Kostenkontrolle verändert den Hof");  // ↳ Schließt auch eine stille Reservierung oder Zahlung aus.
+        }  // ↳ Ende der Seitenprüfung.
+        IEnumerable<int> Show(string key){  // ↳ Öffnet die Kostenkontrolle ausschließlich über die sichtbaren Bedienelemente.
+            Open("shop");yield return 0;Hit("Charge "+key+" 1");yield return 0;yield return 0;  // ↳ Wählt die Kultur und die gemeinsame Güte.
+            if(key=="pea"){Ui.Widget<HSlider>("quantity").Value=5;yield return 0;yield return 0;}  // ↳ Wählt fünf der sechs Erbsen.
+            Hit("Kundengebote");yield return 0;Hit("Kosten und Absatz");yield return 0;yield return 0;  // ↳ Wechselt von den Geboten zur Kostenkontrolle.
+            Hit("Meine Ware");yield return 0;yield return 0;  // ↳ Öffnet die chargengenaue Herkunft.
+        }  // ↳ Ende des Bedienwegs.
+        for(int pass=0;pass<2;pass++){  // ↳ Wiederholt die Auswahl nach echtem Speichern und Laden.
+            if(pass==1){LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;}  // ↳ Verwendet die geprüften gespeicherten Chargen im neuen Hofobjekt.
+            foreach(int frame in Show("pea"))yield return frame;  // ↳ Fragt die gemischte Auswahl erneut am Stand ab.
+            Page(0,(first,1),(second,2),(third,1),(fourth,1));  // ↳ Prüft die ersten drei Chargen mit zusammen vier Stück.
+            Hit("Meine Chargen weiter");yield return 0;yield return 0;  // ↳ Öffnet die Seite mit dem fünften Stück.
+            Page(1,(first,1),(second,2),(third,1),(fourth,1));  // ↳ Verlangt nur ein Stück der letzten Charge.
+            Hit("Meine Chargen zurück");yield return 0;yield return 0;  // ↳ Blättert zur ersten Seite zurück.
+            Page(0,(first,1),(second,2),(third,1),(fourth,1));  // ↳ Prüft die unveränderte Reihenfolge.
+            Hit("Meine Chargen weiter");yield return 0;yield return 0;  // ↳ Ändert die Menge bewusst auf der später entfallenden Seite.
+            Ui.Widget<HSlider>("bids.amount").Value=2;yield return 0;yield return 0;  // ↳ Verkürzt das Angebot auf zwei einzelne Stücke aus zwei Chargen.
+            Page(0,(first,1),(second,1));  // ↳ Die nicht mehr benötigten Chargen dürfen nicht stehen bleiben.
+            Ui.Widget<HSlider>("bids.amount").Value=5;yield return 0;yield return 0;  // ↳ Erweitert die Menge wieder auf fünf.
+            Page(0,(first,1),(second,2),(third,1),(fourth,1));  // ↳ Die letzte Charge muss erneut in der Auswahl enthalten sein.
+            Open("");yield return 0;  // ↳ Schließt die Vorschau ohne Verkaufsauftrag.
+        }  // ↳ Ende des Ladevergleichs.
+        foreach(int frame in Show("apple"))yield return frame;  // ↳ Wechselt zur eigenen Apfelsorte.
+        Page(0,(apple,1));  // ↳ Prüft den Sortennamen und die sorteneigene Lagerfrist.
+        Open("");yield return 0;  // ↳ Auch die Herkunftsanzeige beim Beenden des Vergleichs leeren.
+        foreach(int frame in Show("radish"))yield return frame;  // ↳ Ernte ohne Sorteneintrag wählen.
+        Page(0,(plain,1));  // ↳ Bei nicht erfasster Sorte sind Nummer, Menge und Haltbarkeit weiterhin belegt.
+        Must(Ui.StandOrigins.Single().Contains("Sorte nicht erfasst")&&!Ui.StandOrigins.Single().Contains("Linie "),"Keine erfundene Sorte am Stand");  // ↳ Sortennamen setzen einen passenden Eintrag voraus.
+        Open("");Desk.Text=previous;yield return 0;  // ↳ Stellt die bisherige Schriftgröße für die Folgeproben wieder her.
+        GD.Print("OK STANDHERKUNFT 3D · vier Chargen, zwei Erbsenlinien, fünf und zwei Stück, Blättern und Laden, Apfelsorte, Hof unverändert · ",controls," Bedienflächen");  // ↳ Meldet nur vollständig geprüfte Auswahlen.
+    }  // ↳ Ende der Herkunftsprobe.
     IEnumerable<int> StandPriceChecks(){  // ↳ Verfolgt echten Saatkauf, Anbau, Absage und Verkauf bis zum Beleg im Spiel.
         LoadWorld(Valley.Create(263));yield return 0;V.F.Money=200;  // ↳ Finanziert den Prüfstand und die erste Saat.
         const string k="lettuce";  // ↳ Im Startpaket ist kein Salatsaatgut.
@@ -318,6 +394,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         foreach(int frame in ChargeReturnChecks())yield return frame;  // ↳ Prüft den Rückweg vor den weiteren Lieferproben.
         foreach(int frame in ColdHintPathChecks())yield return frame;  // ↳ Prüft den Tageshinweis vor den übrigen Lieferwegen.
         foreach(int frame in StandPriceChecks())yield return frame;  // ↳ Prüft die Kosten vor dem Vergleich mit dem Dorfmarkt.
+        foreach(int frame in StandOriginChecks())yield return frame;  // ↳ Prüft die Herkunft der tatsächlich angebotenen Stücke vor dem Marktwechsel.
         foreach(int frame in StandTrialChecks())yield return frame;  // ↳ Prüft den unverbindlichen Vergleich vor dem echten Verkauf.
         foreach(int frame in MarketPriceChecks())yield return frame;  // ↳ Prüft die direkte Marktlieferung vor der Dorfrunde.
         foreach(int frame in SlipPriceChecks())yield return frame;  // ↳ Prüft die geplante Preisrechnung vor dem bisherigen Ablauf.

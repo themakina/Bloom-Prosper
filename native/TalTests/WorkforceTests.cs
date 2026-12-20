@@ -1030,6 +1030,47 @@ static class WorkforceTests  // ↳ Definiert die Klasse WorkforceTests
         Console.WriteLine("OK BEETRAHMEN · Personalaussaat und Gießen sperren beide Teile, fremdes Beet frei, Pinselüberschneidung ohne Teilauftrag, Laden und Abbruch");  // ↳ Belegt den Bedienweg in der Kernprobe.
     }  // ↳ Ende der Umbauprobe.
 
+    static void MoveDuringSowing(){  // ↳ Vergleicht denselben Gewächshauswechsel mit und ohne gebundene Aussaat.
+        var v=Valley.Create(263);  // ↳ Verwendet den Hof der Gewächshausprobe.
+        v.F.Money=5000;  // ↳ Deckt Bau und Aushilfe.
+        Accept(v.Build("glass",new(4,4)));  // ↳ Baut einen echten Arbeitsplatz mit eigenem Eingang.
+        var house=v.At(new(4,4))!;  // ↳ Merkt sich die ursprüngliche Lage.
+        int id=house.Id;  // ↳ Das Beet behält beim Versetzen seine Kennung.
+        int portions=Planting.For(Valley.Content.Goods["radish"],0).On(v.F.Find(id)!.SquareMetres).Portions;  // ↳ Berechnet die Aussaat auf der tatsächlichen Beetfläche.
+        v.F.Seeds["radish"]=portions;  // ↳ Hält genau eine Aussaat bereit.
+        Accept(v.Engage("tomke",Contract.Aushilfe));  // ↳ Stellt eine Aushilfe ein.
+        Accept(v.SetDuties("tomke",0,false));  // ↳ Verhindert automatische Folgearbeit.
+        Accept(v.BookShift("tomke",v.F.Day,300,240));  // ↳ Bucht die reguläre Frühschicht.
+        Until(v,()=>v.Crew.Single().OnDuty,"Schicht im Gewächshaus");  // ↳ Wartet auf den Dienstbeginn.
+        Accept(v.Order("sow",house.At,"radish"));  // ↳ Bindet den Saatvorrat an das Gewächshaus.
+        Accept(v.AssignStaff("tomke","sow",id));  // ↳ Übergibt die Aussaat vor dem ersten Arbeitsschritt.
+        var waiting=Reload(v);  // ↳ Bewahrt den Auftrag vor der Ankunft für die zweite Probe.
+        Until(v,()=>v.Crew.Single().Body.Work>0,"Aussaat im Gewächshaus begonnen");  // ↳ Lässt die Aushilfe tatsächlich mit der Arbeit beginnen.
+        v=Reload(v);  // ↳ Prüft den Schutz auch nach dem Laden der laufenden Arbeit.
+        Check(v.Crew.Single().Body.Work>0,"Aussaatfortschritt nach Laden");  // ↳ Schließt eine bloße Wegreservierung aus.
+        var released=Reload(v);  // ↳ Hält die Ausgangslage für die ausdrückliche Freigabe identisch.
+        Accept(released.StopStaff("tomke"));  // ↳ Beendet den Auftrag über die Personalsteuerung.
+        Cell[] options=[new(3,4),new(5,4),new(4,3),new(-8,4),new(4,-8),new(-8,-8)];  // ↳ Prüft zunächst kurze Verschiebungen mit neuem Eingang.
+        var target=options.Select(at=>house with{At=at}).First(x=>x.Door!=house.Door&&released.CheckSite(x,id).Ok);  // ↳ Wählt ausschließlich eine baulich zulässige Lage.
+        Accept(released.BuildSite(target,id));  // ↳ Versetzt das Gewächshaus nach bewusster Freigabe.
+        released=Reload(released);  // ↳ Kontrolliert die Speicherung der neuen Lage und der freien Saat.
+        Check(released.By(id)!.Door==target.Door&&released.FreeSeed("radish")==portions,"Freigabe und neuer Eingang");  // ↳ Der Abbruch verbraucht keine Saat.
+        foreach(var farm in new[]{v,waiting}){  // ↳ Schützt laufende und noch ausstehende Aussaat.
+            var worker=farm.Crew.Single();  // ↳ Ermittelt die zuständige Person im jeweiligen Spielstand.
+            Check(!farm.Busy&&farm.FreeSeed("radish")==0&&farm.CheckSite(house,id).Ok,"Unveränderter Eingang und gebundene Saat");  // ↳ Vermeidet eine pauschale Bausperre.
+            var before=ValleyStore.Encode(farm);  // ↳ Hält Fortschritt, Weg, Kosten und Saatbindung fest.
+            int revision=farm.Revision;  // ↳ Erkennt einen ungewollten Neuaufbau.
+            var preview=farm.CheckSite(target,id);  // ↳ Prüft den Vorschauweg.
+            var move=farm.BuildSite(target,id);  // ↳ Versucht dieselbe Lage direkt zu bauen.
+            Check(!preview.Ok&&!move.Ok&&preview.Message==move.Message&&move.Message.Contains(worker.Name),  // ↳ Beide Wege müssen die zuständige Person nennen.
+                $"Türwechsel bei Aussaat · Vorschau {preview.Ok} · Bau {move.Ok} · Aufträge {worker.Body.Jobs.Count} · freie Saat {farm.FreeSeed("radish")}");  // ↳ Macht einen stillen Auftragsverlust sichtbar.
+            Check(revision==farm.Revision&&before.SequenceEqual(ValleyStore.Encode(farm)),"Versetzen verändert gebundene Aussaat");  // ↳ Ablehnung bleibt ohne Nebenwirkung.
+        }  // ↳ Ende der beiden Auftragsphasen.
+        Until(v,()=>v.StaffHolder("sow",id)==null,"Aussaat am bisherigen Eingang abgeschlossen");  // ↳ Lässt den geschützten Auftrag regulär abschließen.
+        v=Reload(v);  // ↳ Sichert die tatsächliche Kultur am ursprünglichen Standort.
+        Check(v.By(id)!.Door==house.Door&&v.F.Find(id)!.Crop=="radish"&&v.F.Seeds["radish"]==0,"Aussaat am ursprünglichen Ort");  // ↳ Prüft Standort und einmaligen Saatverbrauch.
+        Console.WriteLine("OK GEWÄCHSHAUSWECHSEL · Auftrag und Saat geschützt · alter Eingang erhalten · neuer Eingang nach Abbruch");  // ↳ Kennzeichnet die Gegenprobe.
+    }  // ↳ Ende der Versetzprobe.
     static void RemovalDuringSowing(){  // ↳ Prüft den Abbau bei einer an die Aushilfe übergebenen Aussaat.
         var v=Valley.Create(263);  // ↳ Beginnt mit einem neuen Hof ohne laufende Aufträge.
         v.F.Money=300;  // ↳ Deckt Anlage und Schicht ab.
@@ -1604,6 +1645,7 @@ static class WorkforceTests  // ↳ Definiert die Klasse WorkforceTests
         StableRound();  // ↳ Ruft StableRound auf
         StableWeek();  // ↳ Ruft StableWeek auf
         StableRules();  // ↳ Ruft StableRules auf
+        MoveDuringSowing();  // ↳ Prüft den Wechsel des Eingangs vor und nach der Auftragsfreigabe.
         RemovalDuringSowing();  // ↳ Prüft den Abbau während einer übergebenen Aussaat.
         Sowing();  // ↳ Ruft Sowing auf
         Foreman();  // ↳ Ruft Foreman auf

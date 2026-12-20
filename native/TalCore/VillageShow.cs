@@ -154,12 +154,14 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         (book.Invitations??=[]).Add(new(entry.Line,entry.Day,entry.Lot));  // ↳ Der Bezug gilt auch für eine inzwischen verbrauchte Teilcharge.
     }  // ↳ Ende der einmaligen Einladung.
     public IEnumerable<InnInvitation> InnMenu()=>InnLetters.Where(x=>x.FinishedName!=null).OrderByDescending(x=>x.SecondDay).ThenBy(x=>x.Line);  // ↳ Die Menüfolge hängt weder vom begrenzten Belegbuch noch von der heutigen Saat ab.
-    public Shipment? InnRoute(int line){  // ↳ Öffnet nur den Ladeschein und verspricht weder Verkauf noch Erlös.
-        if(InnLetter(line) is not {Days:<2} letter||!letter.Active(F.Day)||letter.FirstDay==F.Day)return null;  // ↳ Keine unnötige zweite Fahrt am selben Tag nahelegen.
+    public Shipment? InnRoute(int line)=>InnRoutes(line).FirstOrDefault();  // ↳ Für den bisherigen Vorschlag bleibt die älteste passende Charge vorn.
+    public IReadOnlyList<Shipment> InnRoutes(int line){  // ↳ Der Brief zeigt die möglichen Startlager ohne eine Reservierung.
+        if(InnLetter(line) is not {Days:<2} letter||!letter.Active(F.Day)||letter.FirstDay==F.Day)return [];  // ↳ Keine unnötige zweite Fahrt am selben Tag nahelegen.
         int buyer=Buyers.Single(a=>AddressOf(a.Id).Kind=="inn").Id;  // ↳ Die Adresse verknüpft die Figur mit dem Betrieb unabhängig von beiden Namen.
-        var lot=S.Lots.Where(l=>l.K=="pea"&&l.Line==line&&(FreeForSale(l)>0||FreeCooled(l)>0)).OrderBy(l=>l.Until).ThenBy(l=>l.Id).FirstOrDefault();  // ↳ Es zählt nur die benannte Ernte, auch aus der Kühlzelle.
-        return lot==null?null:new(lot.Store,Village,1,Lot:lot.Id,Mask:1<<(buyer-2));  // ↳ Kein automatischer Ersatz durch eine andere Charge.
-    }  // ↳ Ende des Vorschlags für die Dorfrunde.
+        return S.Lots.Where(l=>l.K=="pea"&&l.Line==line&&(FreeForSale(l)>0||FreeCooled(l)>0))  // ↳ Es zählt nur die benannte Ernte, auch aus der Kühlzelle.
+            .OrderBy(l=>l.Until).ThenBy(l=>l.Id)  // ↳ Die kürzeste Haltbarkeit hat Vorrang, bei Gleichstand die kleinere Nummer.
+            .Select(l=>new Shipment(l.Store,Village,1,Lot:l.Id,Mask:1<<(buyer-2))).ToArray();  // ↳ Jede Fahrt bezeichnet eine Erbse genau einer Charge für das Gasthaus.
+    }  // ↳ Der gewöhnliche Ladeschein prüft die gewählte Fahrt erneut.
     void CountInnDays(IEnumerable<(Lot lot,int n)> items){  // ↳ Der Aufrufer übergibt die vor dem Verbrauch festgehaltenen Chargen dieses Hauses.
         if(S.Chronicle?.Invitations is not {} records)return;  // ↳ Keine Anlage neuer Daten auf Höfen ohne Einladung.
         foreach(int line in items.Where(x=>x.n>0&&x.lot.K=="pea"&&x.lot.Line>0).Select(x=>x.lot.Line).Distinct()){  // ↳ Prüft gemischte Ladungen und mehrere Lose derselben Linie.

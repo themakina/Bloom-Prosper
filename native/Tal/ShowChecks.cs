@@ -306,11 +306,119 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Hit("Zur Dorfschau");yield return 0;Ui.AuditPremium();  // ↳ Eine Rückkehr bleibt auch nach der Bestätigung möglich.
         GD.Print("OK GASTHAUSBRIEF 3D · Schautag, Frist vor Annahme, später, Zuchtbuch und zurück, Antwort, Laden ohne Doppelangebot");  // ↳ Kennzeichnet die vollständige Bedienprobe.
         Open("");yield return 0;  // ↳ Für beide Fahrten bleibt der gerade geladene Brief auf dem Hof.
+        var invitationCopy=ValleyStore.Encode(V);  // ↳ Den angenommenen Brief für die bisherige Zweitagesprobe unverändert behalten.
+        LoadWorld(ValleyStore.Decode(invitationCopy));V.F.Money=520;  // ↳ Nur die getrennte Prüfkopie erhält das Budget für einen Kühlschuppen.
+        Must(V.SignDeal(V.DealQuote("pea")).Ok&&V.Build("shed",new(4,3)).Ok,"Erbsenvertrag und Kühlschuppen vorbereiten");  // ↳ Der Vertragsabschluss an Tag sieben ergibt einen echten Abholtermin.
+        int innDepot=V.At(new(4,3))!.Id;  // ↳ Den Lagerort über das gebaute Objekt bestimmen.
+        Must(V.Install(innDepot).Ok&&V.ConfigureCold(innDepot,2,200).Ok,"Kühlzelle für die Chargenwahl");  // ↳ Beide Quellen derselben Art im Spiel verfügbar machen.
+        Night();yield return 0;  // ↳ Die frische Hausware reicht jetzt bis zur Abholung an Tag zehn.
+        var altBank=V.Diary.Bank!;  // ↳ Eine zweite eigene Linie darf trotz derselben Erbsenart nicht auf den Brief gelangen.
+        var altPea=new Strain{Id=altBank.Next+1,Crop="pea",Genes=Genome.With(genes,Genome.TraitLoci,0),Dam=altBank.Next,Generation=1,Filial=2,Born=V.F.Day,Last=V.F.Day,Saved=1};  // ↳ Eine eigenständige Herkunft wie bei der späteren zweiten Schau einsetzen.
+        altBank.Next+=2;altBank.Lines.Add(altPea);altBank.Bred++;altBank.Stable++;  // ↳ Die Zuchtbilanz auf der Prüfkopie fortschreiben.
+        Must(V.NameLine(altPea.Id,"Schneeperle").Ok,"Weitere Erbsenlinie für den direkten Vergleich");  // ↳ Beide Linien bleiben unterscheidbar.
+        int innOther=Put("pea",1,line:altPea.Id),innCold=Put("pea",1,line:pea.Id),innHouse=Put("pea",1,line:pea.Id);  // ↳ Die fremde Linie läge bei gleicher Haltbarkeit vor beiden gültigen Chargen.
+        Must(V.Send(V.PlanFreight(new(0,innDepot,1,Lot:innCold))).Ok,"Erste passende Charge wirklich einlagern");Drain();  // ↳ Kein bloßes Umsetzen der Lagernummer.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Ohne vorherige Fensterauswahl mit beiden Herkünften fortfahren.
+        int innBuyer=V.Buyers.Single(person=>V.AddressOf(person.Id).Kind=="inn").Id,innMask=1<<(innBuyer-2);  // ↳ Nur der tatsächliche Gasthaushalt darf auf dem Ladeschein stehen.
+        var coldAsk=new Shipment(innDepot,Valley.Village,1,Lot:innCold,Mask:innMask);  // ↳ Beide erwarteten Wege unabhängig vom Brief aus den Lagerorten aufbauen.
+        var houseAsk=new Shipment(0,Valley.Village,1,Lot:innHouse,Mask:innMask);  // ↳ Der zweite Weg darf keine Ersatzauswahl zulassen.
+        Must(V.InnRoutes(pea.Id).SequenceEqual(new[]{coldAsk,houseAsk})&&V.InnLetters.Single().Days==0,"Nur passende Erbsen nach Haltbarkeit und Nummer");  // ↳ Der Lagerwechsel zählt nicht als Liefertag.
+        var innPlan=V.PlanFreight(houseAsk);string innWarning=V.FreightDealNote(innPlan);  // ↳ Die Warnung aus dem vollständigen Auftrag mit dem Brief vergleichen.
+        Must(innPlan.CanStart&&innPlan.Value>0&&innWarning.Contains("Tag 10")&&V.FreightDealNote(V.PlanFreight(coldAsk))=="","Nur der Hausposten mindert die Vertragsdeckung");  // ↳ Der Kühlposten gehört nicht zum verfügbaren Hausbestand.
+        foreach(int frame in Page())yield return frame;Hit("Gasthausbriefe");yield return 0;  // ↳ Den Brief wie im normalen Spiel über die Schau öffnen.
+        var innBefore=ValleyStore.Encode(V);  // ↳ Durchsehen und Blättern verändern weder Vorräte noch Termine.
+        var batches=Ui.InnBatches;yield return 0;yield return 0;  // ↳ Dieselbe Ansicht mehrfach ausgeben, ohne einen Eingriff auszulösen.
+        Must(batches.Count==2&&ReferenceEquals(batches,Ui.InnBatches),"Beide Chargen ohne erneute Suche zeichnen");  // ↳ Der Vergleich darf im Leerlauf keine neue Liste aufbauen.
+        Must(Ui.InnBatch==innCold&&Ui.InnContract==""&&Ui.HasAction("Gasthaus nächste Charge"),"Kühlposten zuerst");Ui.AuditPremium();  // ↳ Die erste Auswahl braucht keine Vertragswarnung.
+        Hit("Gasthaus nächste Charge");yield return 0;  // ↳ Zur zweiten passenden Ernte wechseln.
+        Must(Ui.InnBatch==innHouse&&Ui.InnContract==innWarning,"Hausposten mit Vertragsfrist");Ui.AuditPremium();  // ↳ Die Warnung gehört zum angezeigten Weg.
+        Hit("Gasthaus vorige Charge");yield return 0;  // ↳ Die Warnung darf beim Rücksprung nicht stehen bleiben.
+        Must(Ui.InnBatch==innCold&&Ui.InnContract=="","Zurück zur Kühlcharge");  // ↳ Frühere Kosten und Fristen nicht mit der neuen Quelle mischen.
+        Hit("Gasthaus nächste Charge");yield return 0;  // ↳ Den Hausposten für den Reservierungskonflikt auswählen.
+        Must(ReferenceEquals(batches,Ui.InnBatches)&&innBefore.SequenceEqual(ValleyStore.Encode(V))&&Ui.InnBatch==innHouse,"Wahl ohne Reservierung oder Zahlung");  // ↳ Keine unbestätigte Fahrt durch Blättern.
+        Must(V.Send(V.PlanFreight(new(0,innDepot,1,Lot:innHouse))).Ok,"Gewählte Ernte inzwischen gebunden");yield return 0;  // ↳ Die gewählte Charge während der Anzeige durch eine echte Umlagerung reservieren.
+        Must(!ReferenceEquals(batches,Ui.InnBatches)&&Ui.InnBatches.Count==1&&Ui.InnBatch==0&&!Ui.HasAction("Gasthausfahrt")&&Ui.HasAction("Gasthaus neu wählen"),"Keine stille Ersatzcharge");Ui.AuditPremium();  // ↳ Nicht automatisch mit dem Kühlposten fortfahren.
+        Hit("Gasthaus neu wählen");yield return 0;  // ↳ Erst nach dem ausdrücklichen Wechsel die verbliebene freie Charge zeigen.
+        Must(Ui.InnBatch==innCold&&V.Trip is {Loaded:false}&&V.InnLetters.Single().Days==0,"Auswahl ersetzt die laufende Fahrt nicht");  // ↳ Solange der Brief offen ist, ruht die Spielzeit.
+        V.Cancel();yield return 0;  // ↳ Die noch ungeladene Umlagerung zurücknehmen.
+        Must(V.Trip==null&&Ui.InnBatch==innCold&&Ui.HasAction("Gasthaus nächste Charge"),"Hauscharge wieder frei");  // ↳ Der Kühlposten bleibt bis zur ausdrücklichen Auswahl markiert.
+        Hit("Gasthaus nächste Charge");yield return 0;  // ↳ Bewusst die zweite Charge statt der Standardauswahl wählen.
+        var innShown=ValleyStore.Encode(V);decimal innCash=V.F.Money,innWallet=V.S.People[innBuyer].Wallet;  // ↳ Vor der Freigabe beide Kassen und den Speicherstand festhalten.
+        Must(Ui.InnBatch==innHouse&&Ui.InnContract==innWarning,"Vertragswarnung nach Freigabe");Hit("Gasthausfahrt");yield return 0;Ui.AuditPremium();  // ↳ Die genaue Charge im regulären Frachtfenster öffnen.
+        Must(Panel=="freight"&&Ui.TourMatches(houseAsk,1)&&innShown.SequenceEqual(ValleyStore.Encode(V)),"Nur der gezeigte Hausposten auf dem Ladeschein");  // ↳ Noch kein Liefertag, keine Abbuchung und kein Verkaufsauftrag.
+        string peaLabel=$"Charge #{innHouse} · „Talperle“ · Linie {pea.Id}";  // ↳ Erwartet die gewählte Hofsorte unabhängig vom ersten Kühlposten.
+        Must(Ui.SlipOrigin==peaLabel,"Ladeschein der Erbsenlinie · "+Ui.SlipOrigin);  // ↳ Vergleicht die vollständige Zusatzzeile mit dem Gasthausbrief.
+        int LotRow(int id)=>1+Array.FindIndex(V.S.Lots.Where(l=>l.Store==0).OrderBy(l=>l.Until).ThenBy(l=>l.Id).ToArray(),l=>l.Id==id);  // ↳ Ermittelt den tatsächlichen Listenplatz nach Haltbarkeit und Nummer.
+        Choose("tour.lot",LotRow(innOther));yield return 0;yield return 0;  // ↳ Wählt im Ladeschein die andere echte Linie derselben Ware.
+        Must(Ui.SlipOrigin==$"Charge #{innOther} · „Schneeperle“ · Linie {altPea.Id}","Umwahl ohne alte Sortenbezeichnung");  // ↳ Name und Liniennummer müssen gemeinsam wechseln.
+        Choose("tour.lot",0);yield return 0;yield return 0;Must(Ui.SlipOrigin=="","Keine pauschale Linie für automatische Mischung");  // ↳ Verhindert eine falsche Herkunft bei freier Zusammenstellung.
+        Choose("tour.lot",LotRow(innHouse));yield return 0;yield return 0;  // ↳ Stellt die ausdrücklich gewählte Hauscharge wieder her.
+        Must(Ui.SlipOrigin==peaLabel&&Ui.TourMatches(houseAsk,1)&&innShown.SequenceEqual(ValleyStore.Encode(V)),"Ursprüngliche Charge ohne Buchung wiedergewählt");  // ↳ Der anschließende Versand behält Empfänger, Preis und Menge.
+        GD.Print("OK FRACHTSORTE 3D · Gasthausbrief, zwei Erbsenlinien, Mischwahl ohne Sortenangabe und unveränderter Ladeschein");  // ↳ Meldet nur die tatsächlich geprüfte Auswahl.
+        Hit("Dorfrunde starten");yield return 0;  // ↳ Erst diese Bestätigung startet den Weg.
+        for(int i=0;i<5000&&V.Trip is {Loaded:false};i++)V.Advance(.05);  // ↳ Mit echter Last zwischen Haus und Gasthaus sichern.
+        Must(V.Trip is {Loaded:true} innTrip&&innTrip.Lines.SequenceEqual(innPlan.Lines)&&V.F.Money==innCash&&V.S.People[innBuyer].Wallet==innWallet&&V.InnLetters.Single().Days==0,"Nur reserviert und noch nicht bezahlt");  // ↳ Person, Menge, Einzelcharge und Preis je Zeile prüfen.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));Drain();yield return 0;  // ↳ Nach dem Laden die tatsächliche Haustürübergabe abwarten.
+        Must(V.Trip==null&&V.FindLot(innHouse)==null&&V.FindLot(innCold)?.Store==innDepot&&V.FindLot(innOther)?.Line==altPea.Id&&  // ↳ Nur der bestätigte Hausposten verlässt das Lager.
+            V.InnLetters.Single() is {FirstDay:8,SecondDay:0}&&V.F.Money==innCash+innPlan.Value&&V.S.People[innBuyer].Wallet==innWallet-innPlan.Value,"Genau eine Bezahlung am Gasthaus");  // ↳ Kein Zusatzerlös durch den Brief oder das Laden.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Erneut laden und dieselbe Einladung am Liefertag öffnen.
+        foreach(int frame in Page())yield return frame;Hit("Gasthausbriefe");yield return 0;  // ↳ Der kalte Posten allein berechtigt heute zu keiner weiteren Brieffahrt.
+        Must(!Ui.HasAction("Gasthausfahrt")&&V.InnRoutes(pea.Id).Count==0&&V.F.Money==innCash+innPlan.Value&&V.S.People[innBuyer].Wallet==innWallet-innPlan.Value,"Kein doppelter Erlös nach Wiederaufnahme");  // ↳ Die Zahlung bleibt einmalig.
+        GD.Print("OK GASTHAUSWAHL 3D · zwei Chargen, fremde Linie ausgeschlossen, Kühlzelle, Vertrag, neue Wahl, Laden und eine Zahlung");  // ↳ Den zusätzlichen Bedienweg separat ausweisen.
+        LoadWorld(ValleyStore.Decode(invitationCopy));V.F.Money=520;Night();yield return 0;  // ↳ Beginnt eine getrennte Gegenprobe mit derselben angenommenen Einladung.
+        int pairId=Put("pea",1,line:pea.Id);  // ↳ Legt einen Posten der im Brief genannten Linie an.
+        V.S.Lots[^1]=V.S.Lots[^1] with{N=2};V.F.Bag["pea"][1]++;  // ↳ Stellt zwei statt einer Erbse derselben Charge für die Mengenprobe bereit.
+        Must(V.Hire().Ok&&V.BuyBarrow().Ok&&V.LoadLimit>V.TransportLimit(true),"Schicht und verschiedene Traglasten");  // ↳ Ermöglicht den echten Fahrerwechsel mit und ohne Schubkarre.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Prüft die Testcharge und beide Transportmöglichkeiten beim Laden.
+        var onePea=new Shipment(0,Valley.Village,1,Lot:pairId,Mask:innMask);  // ↳ Verlangt weiterhin ein Stück an genau den Gasthof.
+        int hand=V.TransportLimit(true),cart=V.LoadLimit;  // ↳ Vergleicht die jeweils gültigen Grenzen ohne feste Annahme über den Korb.
+        Must(V.InnRoutes(pea.Id).Single()==onePea&&V.PlanFreight(onePea with{Staff=true,Limit=2}).Count==2,"Zweite Erbse wäre lieferbar");  // ↳ Ein fehlender Käufer darf das Überschreiten der Wunschmenge nicht verdecken.
+        foreach(int frame in Page())yield return frame;Hit("Gasthausbriefe");yield return 0;  // ↳ Öffnet den Brief im normalen Spiel.
+        var beforeSwitch=ValleyStore.Encode(V);Hit("Gasthausfahrt");yield return 0;yield return 0;  // ↳ Übernimmt die Einzelmenge auf den Ladeschein.
+        void AmountShown(Shipment expected,int count){  // ↳ Prüft die sichtbare Obergrenze und alle Optionen auch bei gesperrter Fahrt.
+            int visible=(int)Ui.Widget<HSlider>("tour.limit").Value;  // ↳ Liest den Regler der aktuellen Tour.
+            Must(visible==expected.Limit&&Ui.Widget<OptionButton>("tour.who").Selected==(expected.Staff?1:0)&&Ui.TourMatches(expected,count),  // ↳ Vergleicht Fahrer, Menge, Charge, Zielmaske und tatsächlich geplante Stückzahl.
+                $"Gasthaus · Limit {expected.Limit}, angezeigt {visible}, Maske {expected.Mask}, Charge {expected.Lot}, Ladung {count}");  // ↳ Meldet insbesondere eine ungewollte Erhöhung auf die Traglast.
+        }  // ↳ Ende des Abgleichs mit dem sichtbaren Entwurf.
+        AmountShown(onePea,1);  // ↳ Der Gasthausbrief beginnt mit einer einzelnen Erbse.
+        Choose("tour.who",1);yield return 0;yield return 0;AmountShown(onePea with{Staff=true},1);  // ↳ Mira erhält denselben Auftrag ohne zweite Erbse.
+        Choose("tour.who",0);yield return 0;yield return 0;AmountShown(onePea,1);  // ↳ Auch die Schubkarre vergrößert die ausgewählte Lieferung nicht.
+        Must(beforeSwitch.SequenceEqual(ValleyStore.Encode(V))&&V.Send(V.PlanFreight(onePea)).Ok,"Vorschau unverändert, eine Erbse anschließend vorgemerkt");  // ↳ Belegt die Tour vor einer zweiten Fahrerwahl.
+        var duringSwitch=ValleyStore.Encode(V);  // ↳ Bewahrt den echten offenen Auftrag für den Vergleich.
+        Choose("tour.who",1);yield return 0;yield return 0;AmountShown(onePea with{Staff=true},0);  // ↳ Die aktive Lieferung blockiert die zweite Fahrt, nicht die Anzeige der richtigen Menge.
+        Must(!Ui.HasAction("Dorfrunde starten")&&duringSwitch.SequenceEqual(ValleyStore.Encode(V)),"Keine zweite Reservierung beim Wechsel");  // ↳ Schließt auch eine Umbuchung des ersten Auftrags aus.
+        V.Cancel();yield return 0;yield return 0;AmountShown(onePea with{Staff=true},1);  // ↳ Der Abbruch gibt die unveränderte Vorschau wieder frei.
+        Choose("tour.lot",0);yield return 0;yield return 0;  // ↳ Schaltet für die Gegenprobe bewusst auf automatische Mischung.
+        Choose("tour.who",0);yield return 0;yield return 0;  // ↳ Ohne feste Charge gilt weiterhin die gewählte kleinere Menge.
+        var mixedPeas=onePea with{Lot=0};AmountShown(mixedPeas,1);  // ↳ Die Empfängermaske bleibt unverändert.
+        Ui.Widget<HSlider>("tour.limit").Value=hand+1;yield return 0;yield return 0;  // ↳ Wählt unterhalb der Schubkarrengrenze mehr als Mira tragen kann.
+        Choose("tour.who",1);yield return 0;yield return 0;  // ↳ Begrenzt die Menge für Mira auf ihre tatsächliche Traglast.
+        Must(Ui.Widget<HSlider>("tour.limit").Value==hand,"Wunschmenge auf Miras Traglast begrenzt");  // ↳ Verhindert eine unzulässige Menge.
+        Choose("tour.who",0);yield return 0;yield return 0;  // ↳ Holt den unveränderten Mengenwunsch der Schubkarre zurück.
+        Must(Ui.Widget<HSlider>("tour.limit").Value==hand+1,"Vorige Wunschmenge statt voller Schubkarre");  // ↳ Die gekürzte Wahl bleibt von einer Vollbeladung unterscheidbar.
+        Choose("tour.who",1);yield return 0;yield return 0;Ui.Widget<HSlider>("tour.limit").Value=1;yield return 0;yield return 0;  // ↳ Eine neue Wahl bei Mira ersetzt die vorübergehend gekürzte Menge.
+        Choose("tour.who",0);yield return 0;yield return 0;AmountShown(mixedPeas,1);  // ↳ Holt den überholten Wunsch nicht wieder hervor.
+        Ui.Widget<HSlider>("tour.limit").Value=cart;yield return 0;yield return 0;  // ↳ Aktiviert die volle automatische Ladung für den Gegenweg.
+        Choose("tour.who",1);yield return 0;yield return 0;Must(Ui.Widget<HSlider>("tour.limit").Value==hand,"Volle Traglast bei Mira");  // ↳ Passt den unbeschränkten Entwurf der kleineren Tragehilfe an.
+        Choose("tour.who",0);yield return 0;yield return 0;Must(Ui.Widget<HSlider>("tour.limit").Value==cart,"Volle Traglast bei Rückwechsel");  // ↳ Erhält die bisherige Vollauslastung der automatischen Tour.
+        GD.Print($"OK GASTHAUSMENGE 3D · eine von zwei Erbsen, Maske {innMask}, Fahrerwechsel mit und ohne Sperre, Wunschmenge und volle Traglast");  // ↳ Meldet nur die geprüfte Planung und den abgebrochenen Auftrag.
+        LoadWorld(ValleyStore.Decode(invitationCopy));Open("");yield return 0;  // ↳ Den bisherigen Ablauf mit zwei Liefertagen und Speisekarte unverändert fortführen.
+        while(V.F.Day<14)Night();  // ↳ Diese Kopie erreicht den letzten Tag noch ohne eine einzige Lieferung.
+        var finalInn=V.S.Sites.Single(b=>b.Kind=="inn");Inspect(finalInn.Id,true);yield return 0;  // ↳ Die Speisekarte kann allein mit dem heutigen Tag nicht mehr entstehen.
+        Must(Ui.ControlTip("Gasthausbrief vor Ort").Contains("zu spät"),"Letzter Tag ohne erste Lieferung am Gebäude");  // ↳ Der Eingang darf keinen späteren Liefertag versprechen.
+        Hit("Gasthausbrief vor Ort");yield return 0;  // ↳ Auch ohne Erbsen im Lager zum Brief gelangen.
+        Must(Ui.InnHint.Contains("zu spät")&&V.InnMenu().Count()==0,"Brief ohne unmögliche Aussicht auf das Gericht");  // ↳ Die Tagesgrenze gilt vor der freien Verkaufsentscheidung.
+        Open("");Night();Inspect(finalInn.Id,true);yield return 0;  // ↳ Am Folgetag ist die freiwillige Einladung abgelaufen.
+        Must(!Ui.HasAction("Gasthausbrief vor Ort")&&!Ui.HasAction("Speisekarte"),"Keine erneute Anfrage nach verpasster Frist");  // ↳ Weder Menü noch Aufforderung erfinden.
+        LoadWorld(ValleyStore.Decode(invitationCopy));Open("");yield return 0;  // ↳ Für beide echten Liefertage den angenommenen Brief wiederherstellen.
         for(int visit=0;visit<2;visit++){  // ↳ Die zweite Fahrt folgt nach einer echten Nacht.
             if(visit>0)Night();  // ↳ Ein neuer Spieltag öffnet die nächste Gelegenheit.
             int parcel=Put("pea",1,line:pea.Id);var proposal=V.InnRoute(pea.Id)!;  // ↳ Eine passende Ernte zwischen den übrigen Waren im Haus.
             Must(proposal.Lot==parcel&&V.FindLot(premium)!=null,"Nur die eigene Linie zum Gasthaus");  // ↳ Die stärkere Erbse wird nicht automatisch ausgetauscht.
-            foreach(int frame in Page())yield return frame;Hit("Gasthausbriefe");yield return 0;  // ↳ Die Schau muss heute nicht erneut geöffnet sein.
+            var atDoor=ValleyStore.Encode(V);Inspect(V.S.Sites.Single(b=>b.Kind=="inn").Id,true);yield return 0;  // ↳ In beiden Fällen den Weg direkt vom Gasthaus aus beginnen.
+            Must(Ui.HasAction("Gasthausbrief vor Ort")&&!Ui.HasAction("Speisekarte")&&Ui.ControlTip("Gasthausbrief vor Ort").Contains($"Linie {pea.Id}"),"Eigene Sorte vor den beiden Liefertagen");  // ↳ Die Speisekarte darf nicht vorweggenommen werden.
+            Ui.AuditPremium();Hit("Gasthausbrief vor Ort");yield return 0;  // ↳ Öffnet die ausgewählte Einladung ohne Zusage oder Verkauf.
+            Must(Ui.InnBatch==parcel&&atDoor.SequenceEqual(ValleyStore.Encode(V)),"Richtige Charge über den Eingang, Hof unverändert");  // ↳ Die ursprüngliche Fortsetzung prüft die tatsächliche Übergabe.
             Hit("Gasthausfahrt");yield return 0;Ui.AuditPremium();  // ↳ Der Brief führt nur zur regulären Vorschau.
             var delivery=V.PlanFreight(proposal);cash=V.F.Money;  // ↳ Die tatsächliche Zahlung wird mit dem angebotenen Preis verglichen.
             Must(Panel=="freight"&&Ui.TourMatches(proposal,1)&&V.Trip==null&&V.InnLetters.Single().Days==visit,"Ladeschein ohne Fortschritt");  // ↳ Keine Übergabe durch bloßes Öffnen.
@@ -321,7 +429,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         }  // ↳ Ende der beiden echten Übergaben.
         GD.Print("OK GASTHAUSFAHRT 3D · Brief, Chargenwahl, Ladeschein und zwei echte Lieferungen an verschiedenen Tagen");  // ↳ Belegt den vollständigen Weg durch beide Fenster.
         var tavern=V.S.Sites.Single(b=>b.Kind=="inn");Inspect(tavern.Id,true);yield return 0;  // ↳ Die Speisekarte wird direkt am vorhandenen Gasthaus aufgerufen.
-        Must(Ui.HasAction("Speisekarte"),"Speisekarte am Gasthaus");Ui.AuditPremium();Hit("Speisekarte");yield return 0;  // ↳ Öffnet die echte Kartenansicht.
+        Must(Ui.HasAction("Speisekarte")&&!Ui.HasAction("Gasthausbrief vor Ort"),"Speisekarte am Gasthaus");Ui.AuditPremium();Hit("Speisekarte");yield return 0;  // ↳ Öffnet die echte Kartenansicht.
         Must(Ui.InnDish=="Erbsensuppe aus deiner Sorte Talperle","Sortenname am zweiten Liefertag");Ui.AuditPremium();Shot("speisekarte");  // ↳ Belegt die sichtbare Suppe mit der gelieferten Linie.
         Hit("Karte Brief");yield return 0;Hit("Brief Speisekarte");yield return 0;Hit("Karte Gasthaus");yield return 0;  // ↳ Die Rückkehr bleibt zwischen Haus, Brief und Gericht erhalten.
         Open("");while(V.F.Day<29)Night();yield return 0;  // ↳ Die Einladung ist längst abgelaufen, die Speisekarte bleibt.
@@ -336,6 +444,12 @@ public partial class Main  // ↳ Definiert die Klasse Main
         secondBank.Next+=2;secondBank.Lines.Add(secondPea);secondBank.Bred++;secondBank.Stable++;  // ↳ Beide Hofsorten besitzen verschiedene Kennungen.
         Must(V.NameLine(secondPea.Id,"Talperle").Ok&&V.EnterShow("frucht",Put("pea",1,line:secondPea.Id)).Ok,"Zweite gleichnamige Schauernte");  // ↳ Erst die echte Schau erzeugt den zweiten Brief.
         foreach(string crop in new[]{"carrot","lettuce","lavender","berry"})Must(V.EnterShow(ShowBook.ClassOf(crop)!.Key,Put(crop,1)).Ok,"Weitere Schauklasse "+crop);  // ↳ Die ältere Suppe liegt sicher hinter der ersten Seite.
+        var pendingMeal=ValleyStore.Encode(V);Inspect(tavern.Id,true);yield return 0;  // ↳ Eine weitere gleichnamige Linie ist noch nicht angenommen.
+        Must(Ui.HasAction("Speisekarte")&&Ui.HasAction("Gasthausbrief vor Ort")&&Ui.ControlTip("Gasthausbrief vor Ort").Contains($"Linie {secondPea.Id}"),"Altes Gericht und neuer Brief nebeneinander");  // ↳ Hier zählt die Liniennummer, nicht der gemeinsame Name.
+        Ui.AuditPremium();Hit("Gasthausbrief vor Ort");yield return 0;  // ↳ Der neue Brief muss neben dem alten Gericht erreichbar bleiben.
+        Must(Ui.HasAction("Einladung annehmen")&&pendingMeal.SequenceEqual(ValleyStore.Encode(V)),"Entscheidung bleibt frei");  // ↳ Der Aufruf allein ist keine Annahme.
+        Open("");yield return 0;  // ↳ Schließen verändert den ausstehenden Brief nicht.
+        GD.Print("OK GASTHAUSTÜR 3D · zwei Liefertage am Gebäude, Speisekarte und offener Brief mit gleichem Sortennamen");  // ↳ Belegt beide Wege zum Gasthaus.
         Must(V.AnswerInn(V.PreviewInn(secondPea.Id)!,true).Ok,"Zweiter Brief angenommen");  // ↳ Beide Gerichte entstehen auf dem gewöhnlichen Lieferweg.
         for(int visit=0;visit<2;visit++){  // ↳ Je eine bezahlte Fahrt an zwei Tagen.
             if(visit==1)Night();Put("pea",1,line:secondPea.Id);  // ↳ Nutzt nur Ware der zweiten Linie.

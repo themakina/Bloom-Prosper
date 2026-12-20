@@ -412,6 +412,18 @@ LOG.update(Abholplankern="Hofpreise-Linux", Abholplanspiel="Hofpreise-Linux")  #
 PROBE_TYPES.update(Abholplankern="Kern", Abholplanspiel="Spiel")  # ↳ Vertragsrechnung und Bedienweg getrennt prüfen.
 EVIDENCE.update(Abholplankern="Abholmenge und Rest am Folgeabend nach Laden", Abholplanspiel="Drei Abholabende im Saatplan bei 120 % Schrift")  # ↳ Die Vorschau liefert keine Ware aus.
 
+LOG.update(Sortenanzeigespiel="Gasthauswahl-Linux")  # ↳ Beide Sortenproben gehören zur Prüffassung der Gasthauswahl.
+PROBE_TYPES.update(Sortenanzeigespiel="Spiel")  # ↳ Die Anzeigen werden über die Bedienelemente im Spiel geprüft.
+EVIDENCE.update(Sortenanzeigespiel="Herkunft der Ware am Hofstand und Sortenanzeige im Ladeschein")  # ↳ Der bloße Vergleich reserviert keine Ware.
+
+LOG.update(Versetzenkern="Gasthauswahl-Linux")  # ↳ Der Personaltest gehört zum selben gesicherten Lauf wie die Gasthauswahl.
+PROBE_TYPES.update(Versetzenkern="Kern")  # ↳ Die Probe vergleicht Bauvorschau und Bau direkt im Spielkern.
+EVIDENCE.update(Versetzenkern="Gewächshaus bei übergebener Aussaat, alter Eingang und Freigabe nach Auftragsstopp")  # ↳ Der Vergleich umfasst zwei Phasen und einen geladenen Hof.
+
+LOG.update(Gasthauswahlkern="Gasthauswahl-Linux", Gasthauswahlspiel="Gasthauswahl-Linux")  # ↳ Beide Prüfungen betreffen die manuelle Chargenwahl im Brief.
+PROBE_TYPES.update(Gasthauswahlkern="Kern", Gasthauswahlspiel="Spiel")  # ↳ Kern und Spiel prüfen unterschiedliche Lagerorte.
+EVIDENCE.update(Gasthauswahlkern="Kühlfahrt mit erhaltener Vertragsmenge und beiden Kassen", Gasthauswahlspiel="Chargenwahl, Vertragswarnung, Zahlung nach Laden, Fahrerwechsel und Brief am Gebäude")  # ↳ Die Wahl reserviert keine Ware.
+
 LOG.update(Pflanzpunktekern="Pflanzpunkte-Linux", Pflanzpunktespiel="Pflanzpunkte-Linux")  # ↳ Beide Nachweise stammen aus demselben Prüfpaket.
 PROBE_TYPES.update(Pflanzpunktekern="Kern", Pflanzpunktespiel="Spiel")  # ↳ Die Bedienprobe prüft die Punktvorschau im Spiel.
 EVIDENCE.update(Pflanzpunktekern="Wurzelabstand, Konturdrehung, Rückschnitt und Abbausperre bei Aussaat", Pflanzpunktespiel="Vorschau des Wurzelraums und Saatnummern der Mischkultur")  # ↳ Die Drehprobe bezieht sich auf die freie Kontur.
