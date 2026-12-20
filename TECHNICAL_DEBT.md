@@ -188,6 +188,10 @@ Die [Messwerte 0.2.0.24](CODE_QUALITY.md) betreffen den internen Prüfstand. Bei
 
   **Prüfung** · Beobachten. [Fehler und Wiederholung](https://github.com/themakina/Bloom-Prosper/blob/35a8d9848af2b0c293346ce62046e2ed3c89d78fda5868a9af235619848ed432/docs/Weitental2/Tests23/Exporter.txt) aufbewahren. Weitere Freigaben weiterhin bei Exportfehlern anhalten.
 
-- **TQ-09, TQ-11, TQ-20** · Zweigabdeckung, systematische Nullable-Umstellung, Kulturdiagnosen und externer Abhängigkeitsabgleich sind offen.
+- **TQ-09, TQ-11** · Zweigabdeckung, systematische Nullable-Umstellung und Kulturdiagnosen sind offen.
 
-  **Prüfung** · Zuerst TalCore-Eingabegrenzen mit unabhängigen Negativproben abdecken. Paketstände und Lizenzen vor Freigabe erneut prüfen.
+  **Prüfung** · Zuerst TalCore-Eingabegrenzen mit unabhängigen Negativproben abdecken.
+
+- **TQ-20** · `abhaengigkeiten.py --online` gleicht die Versionen im [Abhängigkeitsregister](docs/Hofgarten/ABHAENGIGKEITEN.md) und die Lizenzhinweise von Godot und .NET im Windows-Paket mit den offiziellen Quellen ab, zuletzt am 20. Dezember 2026 ohne Abweichung. Die veröffentlichten Pakete 1.2.0.0 bis 1.4.0.0 enthalten noch die Hinweise von Godot 4.5.1 und .NET 8, korrigiert ab der nächsten Ausgabe ([Lizenzhinweise im Windows-Paket](docs/Weitental2/MODERNISIERUNG.md#lizenzhinweise-im-windows-paket)). Automatische Sicherheitsupdates, eine externe Sicherheitsprüfung und die Lizenzen der Sprachmodelle stehen aus.
+
+  **Prüfung** · Vor jeder Freigabe `--online` laufen lassen und Paketstände und Lizenzen erneut prüfen.
