@@ -831,6 +831,8 @@ Bei acht Metern zwischen den Enden ergeben **4 m Radius** einen Halbkreis. Bei *
 
 **Am Hofstand** · Öffne für den vollständigen Strauß im Haus erneut **Handel → Floristik**. Überprüfe das Gebot, den Weg und die Dauer. Geld gibt es bei Übergabe. Wenn du unterwegs abbrichst, trägt deine Figur die Blumen wieder zum Haus. Über **Strauß lösen** kannst du die Stiele einzeln verwenden. Das Erntedatum bleibt gleich.
 
+**In Entwicklung · Das Landhaus bei Abendlicht** · Drücke am Abend **F10**, um die Zeit anzuhalten und die Menüs auszublenden. Zoome an die Hausnummer am Vordach und drehe die Kamera zur Seite. So siehst du die Bänder links an der Tür, den Griff rechts und die Drehzapfen der Fensterläden im Licht der Laterne. Mit **F10** oder **Esc** kehrst du zum Spiel zurück.
+
 **In Entwicklung · Fensterrahmen und Wand gestalten** · Klicke dein Landhaus an und wähle **Gestalten**. Wähle zum Beispiel **Eingang → Putz → Salbei**. Ein Wechsel zwischen Holz und Putz kostet zusätzlich 4 € je m². Die Vorschau nennt diesen Anteil vor dem Auftrag. Das spätere Streichen desselben Belags kostet nur Farbe und Arbeit.
 
 Für die Fenster an der Eingangsseite wählst du **Rahmen → Fjord**. Nur die beiden Fensterrahmen bekommen den neuen Lack. Die Tür, die Läden und die Wand bleiben unverändert. **Pipette** und **Zuletzt** unterscheiden Holz, Putz und Metall. Mit **Original** holst du den Grundton des gewählten Materials zurück. **Abbrechen** verwirft den Entwurf kostenlos.
