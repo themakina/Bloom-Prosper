@@ -93,5 +93,17 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(Ui.WoodNote.Contains("Obst 16 · Laubbaum 0")&&Ui.WoodNote.Contains("Streu 2"),"Tauwetter · "+Ui.WoodNote);  // ↳ Nur einmal aus dem tatsächlichen Holzlager abziehen.
         Open("");yield return 0;  // ↳ Die nachfolgenden Prüfungen starten ohne geöffnete Karte.
         GD.Print("OK HOLZKARTE · gefallene Obstzweige nach Laden, 18 auf 16 und zwei Streu nach Regen");  // ↳ Getrennte Holzarten und Flächenbezug im Spiel bestätigen.
+        LoadWorld(Valley.Create(263));yield return 0;  // ↳ Noch kein Transport auf diesem Hof.
+        Ui.OpenNature(new Cell(3,1));yield return 0;Hit("Natur Spielregeln");yield return 0;  // ↳ Tatsächlicher Weg über die Vegetationskarte.
+        Hit("Ausbreitung Mittel");yield return 0;Hit("Samenwege");yield return 0;  // ↳ Stand ohne Nacht.
+        Must(!Ui.HasAction("Samenziel 0"),"Eintrag vor erster Nacht");Hit("Zurück zu Spielregeln");yield return 0;Open("");  // ↳ Kein erfundener Eintrag.
+        Must(V.Finish().Ok&&V.LastSeedRoutes.Count>5,"Ameisenwege auf der Frühlingswiese");  // ↳ Mehr als eine Seite im neuen Stand.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Echte Beobachtungen wiederherstellen.
+        var entry=V.LastSeedRoutes[5];var account=ValleyStore.Encode(V);  // ↳ Auswahl der zweiten Seite und Vergleich der Buchungen.
+        Ui.OpenNature(entry.Source);yield return 0;Hit("Natur Spielregeln");yield return 0;Hit("Samenwege");yield return 0;  // ↳ Die Quelle vor dem Wechsel ansteuern.
+        Ui.AuditPremium();Hit("Nächste Seite");yield return 0;Hit("Samenziel 5");yield return 0;  // ↳ Reale Schaltflächen und Seitenfolge prüfen.
+        Must(Ui.SeedLocation==entry.Target&&account.SequenceEqual(ValleyStore.Encode(V)),"Samenweg zum Ziel ohne Buchung");  // ↳ Die Karte bewegt keine Figur.
+        Open("");yield return 0;  // ↳ Standortansicht schließen.
+        GD.Print("OK SAMENKARTE · Ausbreitung Mittel, leerer Beginn, zweite Seite nach Laden, Ziel ohne erneute Buchung");  // ↳ Nachweis für das Beobachtungsfenster.
     }  // ↳ Ende von GroundMoistureChecks
 }  // ↳ Ende von Main

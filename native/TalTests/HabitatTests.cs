@@ -67,6 +67,35 @@ internal static class HabitatTests  // ↳ Definiert die Klasse HabitatTests
         Console.WriteLine("OK SCHNITTKRÄUTER · Schnittlauch, Lavendel, Minze, letzter Durchgang, Austrieb, Ernte, Entfernen, Abbruch, Aussaat und Laden");  // ↳ Gibt "OK SCHNITTKRÄUTER ·… aus
         Console.WriteLine("OK MÄHPINSEL · vier markierte Meter, freie Lücke, Schutz von Beet und fremdem Grundstück, Doppelmarkierung und Laden");  // ↳ Gibt "OK MÄHPINSEL · vier markierte… aus
     }  // ↳ Ende von CutTests
+    static void MeadowRoutes(){  // ↳ Reale Nachbarzellen und regulärer Erdbau für den Vergleich mit gleicher Wiese.
+        var v=Valley.Create(263);v.SetNature(HabitatSettings.Natural with{Spread=2});  // ↳ Ausbreitung Mittel auf dem eigenen Grundstück.
+        var dry=Reload(v);dry.LandscapeNight();  // ↳ Ein warmer Tag ohne Regen.
+        var ants=dry.LastSeedRoutes.Where(r=>r.Via==SeedWay.Ameise).ToArray();  // ↳ Die Ameisen wählen einen Sammelweg ohne Windrichtung.
+        Check(ants.Length>0&&ants.All(r=>r.Species=="Veilchen"&&r.Bed==0&&dry.FloraAt(r.Target).Flowers>=134),"Veilchen ohne Eintrag ins Blühangebot");  // ↳ Tatsächlich angekommene Samen erhöhen den Blütenwert.
+        var source=ants[0].Source;var blocked=Reload(v);  // ↳ Gleiche Ausgangslage mit verdichteter Quelle.
+        blocked.Diary.Nature!.Land=new();blocked.Diary.Nature.Land.Compaction[source.Index]=90;  // ↳ Der Sammelplatz ist zu fest.
+        blocked.LandscapeNight();  // ↳ Die Vergleichswiese hat dasselbe Wetter.
+        Check(!blocked.LastSeedRoutes.Any(r=>r.Source==source)&&blocked.FloraAt(ants[0].Target).Flowers+6==dry.FloraAt(ants[0].Target).Flowers,"Ameisenweg trotz Verdichtung");  // ↳ Die Wirkung gehört dem einzelnen Transport.
+        var flat=Reload(v);flat.F.Weather="rain";flat.LandscapeNight();  // ↳ Regen allein liefert keinen Durchfluss auf einem ebenen Hof.
+        Check(flat.LastSeedRoutes.Count==0,"Transport ohne Gefälle oder bei nassen Samen");  // ↳ Kein Ersatzwind und keine Tierbewegung im Regen.
+        var slope=Reload(v);slope.F.Money=500;  // ↳ Absenken eines Meterfelds mit realem Gefälle.
+        Cell sink=(from z in Enumerable.Range(-9,18) from x in Enumerable.Range(-9,18) let c=new Cell(x,z) let q=c.Offset(1,0)  // ↳ Wähle eine freie Nachbarzelle von echtem Breitwegerich.
+            where slope.MeadowAllowed(c)&&slope.MeadowAllowed(q)&&!slope.DandelionAt(c)&&!slope.DandelionAt(q)&&Wind.Noise(slope.S.Seed,x,z,20)<2f/48  // ↳ Dieselbe Artengrundlage wie auf der Wiese.
+            where slope.Survey(new EarthPlan("lower",q,q.Offset(1,1),3)).Ok select q).First();  // ↳ Nur zulässiger Geländeeingriff.
+        Work(slope,slope.OrderEarth(new("lower",sink,sink.Offset(1,1),3)));  // ↳ Der Abfluss folgt dem veränderten Gelände.
+        slope.F.Weather="rain";var twin=Reload(slope);  // ↳ Dieselbe Abfolge nach Laden.
+        var water=slope.S.Water.Total;var money=slope.F.Money;int bees=slope.BeeCount;  // ↳ Keine zweite Tier-, Wasser- oder Kaufbuchung im Landschaftsschritt.
+        slope.LandscapeNight();twin.LandscapeNight();  // ↳ Zeitgleiches Ergebnis ohne Markt- oder Wetterzufall.
+        Check(slope.LastSeedRoutes.Any(r=>r.Target==sink&&r.Species=="Breitwegerich")&&slope.LastSeedRoutes.All(r=>r.Via==SeedWay.Regen&&  // ↳ Jeder beobachtete Weg führt wirklich bergab.
+            slope.Elevation(r.Source.X+.5,r.Source.Z+.5)>slope.Elevation(r.Target.X+.5,r.Target.Z+.5)),"Regenweg ohne Gefälle");  // ↳ Eine flache oder höhere Nachbarzelle darf nicht gewinnen.
+        Check(slope.LastSeedRoutes.SequenceEqual(twin.LastSeedRoutes)&&Reload(slope).LastSeedRoutes.SequenceEqual(slope.LastSeedRoutes)&&  // ↳ Beobachtung einmal vor und nach dem Laden identisch.
+            slope.S.Water.Total==water&&slope.F.Money==money&&slope.BeeCount==bees&&slope.F.Rng==v.F.Rng,"Doppelbuchung oder abweichende Wege");  // ↳ Auch der allgemeine Hofzufall bleibt unberührt.
+        var bad=Reload(slope);bad.Diary.Nature!.Land!.Routes!.Add(bad.LastSeedRoutes[0]);  // ↳ Derselbe Samen erscheint zweimal.
+        try{ValleyStore.Encode(bad);throw new InvalidOperationException("Doppelter Samenweg akzeptiert");}catch(InvalidDataException){}  // ↳ Die Sperre greift bereits am Speicherstand.
+        slope.SetNature(HabitatSettings.Natural);slope.LandscapeNight();  // ↳ Wieder zur leichten Verteilung wechseln.
+        Check(slope.LastSeedRoutes.Count==0,"Veraltete Wege nach Abschalten");  // ↳ Vergangene Beobachtungen werden nicht erneut angewandt.
+        Console.WriteLine("OK WIESENSAMEN · Veilchen am Ameisenweg, Bodendruck, Breitwegerich nur hangabwärts, keine Mehrbuchung, Laden und Doppelbeleg");  // ↳ Eigener Nachweis für die zwei bodennahen Wege.
+    }  // ↳ Ende der Wiesenprobe.
     static void DandelionDrift(){  // ↳ Gleiche Wiesen mit und ohne Löwenzahn vor dem ersten flächigen Blühen.
         var v=Valley.Create(263);Cell plant=new(3,1);  // ↳ Echter Ausgangsstandort auf freier Wiese.
         v.SetNature(HabitatSettings.Natural with{Spread=2});  // ↳ Ausbreitung auf Mittel.
@@ -167,6 +196,7 @@ internal static class HabitatTests  // ↳ Definiert die Klasse HabitatTests
     {  // ↳ Beginn von Run
         CutTests();  // ↳ Ruft CutTests auf
         KitchenGreens();  // ↳ Eigene Tagesportion, Küchenweg und Verderb.
+        MeadowRoutes();  // ↳ Regen, Ameisen und Wind folgen verschiedenen örtlichen Bedingungen.
         DandelionDrift();  // ↳ Samenflug, Frühtracht und Konkurrenz nach dem Laden.
         WildSalad();  // ↳ Prüft die eigenständige Nutzung der Wiesenpflanze.
         WindReadings();  // ↳ Ruft WindReadings auf
