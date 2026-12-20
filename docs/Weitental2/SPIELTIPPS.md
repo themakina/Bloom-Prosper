@@ -772,7 +772,9 @@ Für einen Bogen mit gleichbleibendem Radius wähle **Radius**. In Windows 1.4.0
 > - **Freihand** · Halte die linke Maustaste gedrückt und folge dem gewünschten Verlauf. Beim Loslassen siehst du die geglättete Spur.
 > - **Punkte** · Setze die Zwischenpunkte einzeln. Für Freihand und Punkte sind bis zu 512 Punkte je freier Spur möglich. Bei zu engen Knicken vergrößere den Abstand oder verschmälere den Weg.
 >
-> Für neue Wege zählt die Länge entlang der Biegung mal der Breite. Ein 1 m breiter Kiesweg mit 5,88 m Bogenlänge kostet auf freiem Boden 5,88 €. An einer teilweise belegten Stelle kannst du eine Gerade gleicher Breite und gleichen Belags genau am Ende verlängern. Falls sich der Preis dort nicht centgenau aufteilen lässt, zeichne die Strecke in einem Zug.
+> Für neue Wege zählt die Länge entlang der Biegung mal der Breite. Ein 1 m breiter Kiesweg mit 5,88 m Bogenlänge kostet auf freiem Boden 5,88 €. An einer teilweise belegten Stelle kannst du mit gleicher Breite und gleichem Belag gerade weiterzeichnen. Triff dafür den Endpunkt und folge der Richtung des letzten Stücks. Das gilt auch für **Punkte** und **Freihand**. Falls sich der Preis dort nicht centgenau aufteilen lässt, zeichne die Strecke in einem Zug.
+>
+> **Über Eck** · Zeichne einen 1 m breiten Kiesweg zwei Meter genau nach Osten bis zur Mitte eines Meterfelds. Beginne dort eine zweite Strecke zwei Meter nach Süden. Die Vorschau zeigt **Anschluss** und 2 € Mehrkosten. **Verwerfen** lässt die erste Strecke stehen. Mit **Strecke bauen** bezahlst du für beide zusammen 4 €. **Rücknahme** erstattet vor dem Laden nur die zweite Strecke. Die Ecke braucht auf beiden Seiten genug Platz für die Innenkante. Ein Abzweig mitten im Weg ist damit noch nicht möglich.
 >
 > Ein freier Holzzaun kostet **2 € je angefangenem Meter**, im Raster **2 € je neuem Feld**. Halte Türen und Laufwege frei und prüfe die Vorschau. **Strecke bauen** bezahlt und setzt die Strecke. **Vormerken** ist freiwillig. Ohne offenen Entwurf kannst du die letzte unveränderte Strecke mit **Rücknahme** zurücknehmen. Das geht nur am selben Tag und vor dem Neuladen.
 
