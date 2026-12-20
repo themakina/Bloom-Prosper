@@ -71,7 +71,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     public string? LossBlock(Tile bed){  // ↳ Schutzbedingungen vor der Bestätigung und noch einmal vor der Nachtabrechnung prüfen.
         if(F.Find(bed.Id)!=bed||By(bed.Id) is not {Owner:0,Grows:true}||bed.Crop==""||bed.Ready)return "Nur eigene unreife Kulturen.";  // ↳ Keine reife Ware oder Teilernte verlieren.
         if(Nature.Damage!=3||History(bed) is not {} history||!LastShoot(history))return "Nur bei stärksten Schäden und einer letzten Pflanze mit mindestens 90 Gewebeschaden.";  // ↳ Einzelne leichtere Schäden reichen nicht.
-        if(!DealIntact||Deal?.K==bed.Crop)return "Liefervertrag schützt diese Kultur.";  // ↳ Auch zukünftige Abholungen ohne bereits reservierte Ware schützen.
+        if(!DealIntact||ContractFor(bed.Crop)!=null)return "Liefervertrag schützt diese Kultur.";  // ↳ Auch zukünftige Abholungen ohne bereits reservierte Ware schützen.
         if(Covered(bed))return "Die Ernteversicherung schützt diesen Bestand.";  // ↳ Ohne spätere Ernte darf kein versicherter Fall vorweggenommen werden.
         if(Diary.Trials?.OpenAt(bed.Id)!=null)return "Laufenden Beetvergleich zuerst beenden.";  // ↳ Ein laufender Versuch braucht seine Ernte.
         if(CrossProtected(bed))return "Bestäubte Mutter für die Saat erhalten.";  // ↳ Keine beauftragte Kreuzung aufgeben.

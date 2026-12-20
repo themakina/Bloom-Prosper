@@ -951,8 +951,12 @@ internal static class HabitatTests  // ↳ Definiert die Klasse HabitatTests
         Check(stop.F.Tiles.Single().Crop=="tomato","Widerruf unwirksam");  // ↳ Der Kontrollbestand bleibt stehen.
         var rain=Reload(risk);Close(rain,82);  // ↳ Bei rechtzeitiger Erholung ist die Freigabe kein Befehl zum Absterben.
         Check(rain.History(rain.F.Tiles.Single()) is {LossDay:0},"Freigabe nach Erholung geblieben");  // ↳ Die Erlaubnis darf sich nicht verlängern.
-        var protectedCrop=Reload(risk);Accept(protectedCrop.SignDeal(protectedCrop.DealQuote("tomato")));  // ↳ Den Vertrag erst nach der Einwilligung abschließen.
-        protectedCrop=Reload(protectedCrop);Close(protectedCrop,0);  // ↳ Auch neue Verpflichtungen über einen Speicherwechsel prüfen.
+        var protectedCrop=Reload(risk);Accept(protectedCrop.SignDeal(protectedCrop.DealQuote("radish",new DealCycle(1,7))));  // ↳ Zuerst eine andere Ware mit früherem Abholtermin vereinbaren.
+        Check(protectedCrop.LossBlock(protectedCrop.F.Tiles.Single())==null,"Fremde Ware sperrte die Tomate");  // ↳ Das Haus selbst ist keine Sperre für alle Kulturen.
+        Accept(protectedCrop.SignDeal(protectedCrop.DealQuote("tomato",new DealCycle(1,7){Start=5},buyer:"inn")));  // ↳ Den Vertrag erst nach der Einwilligung abschließen.
+        protectedCrop=Reload(protectedCrop);  // ↳ Die chronologische Reihenfolge der beiden Hausverträge mitladen.
+        Check(protectedCrop.Deal?.K=="radish"&&protectedCrop.ContractFor("tomato")!=null,"Tomatenvertrag stand nicht hinter der früheren Abholung");  // ↳ Die Gegenprobe muss den späteren Vertrag tatsächlich erreichen.
+        Close(protectedCrop,0);  // ↳ Auch neue Verpflichtungen über einen Speicherwechsel prüfen.
         Check(protectedCrop.F.Tiles.Single().Crop=="tomato"&&!Choose(protectedCrop,true).Ok,"Liefervertrag umgangen");  // ↳ Derselbe Schutz bei früher und später Vertragswahl.
         var policy=Seed();Accept(policy.SetDryRule(2));Accept(policy.TakeCover());  // ↳ Die Versicherung beginnt am Tag der Aussaat.
         policy.SetNature(HabitatSettings.Relaxed with{Damage=3});  // ↳ Ohne Versuch oder Liefervertrag verbleibt die Police als eigene Sperre.
@@ -965,7 +969,7 @@ internal static class HabitatTests  // ↳ Definiert die Klasse HabitatTests
         Check(risk.F.Tiles.Single().Crop==""&&risk.F.Money==stop.F.Money&&risk.Stock==stock&&risk.F.Seeds["tomato"]==seed&&!risk.Order("harvest",new(0,0)).Ok,"Totalausfall buchte Ware oder Saat");  // ↳ Kein nachträglicher Mindestverkauf.
         Work(risk,risk.Order("sow",new(0,0),"radish"));  // ↳ Ein leer gewordenes Beet kann erneut angebaut werden.
         Check(Reload(risk).History(risk.F.Tiles.Single()) is {LossDay:0},"Folgekultur übernahm das Risiko");  // ↳ Die nächste Pflanze startet mit Schutz.
-        Console.WriteLine("OK MINDESTERTRAG · Ausfall nur nach Freigabe und weiterer Dürre, Widerruf, Erholung, Liefervertrag, Laden und Wiedersaat");  // ↳ Den seltenen Sonderpfad gesondert belegen.
+        Console.WriteLine("OK MINDESTERTRAG · Ausfall nur nach Freigabe und weiterer Dürre, Widerruf, Erholung, zweiter Liefervertrag, Ernteversicherung, Laden und Wiedersaat");  // ↳ Den seltenen Sonderpfad gesondert belegen.
     }  // ↳ Ende der Prüfung auf den letzten Trieb.
 
     static void Individuals()  // ↳ Definiert die Aktion Individuals
