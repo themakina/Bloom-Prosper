@@ -27,7 +27,7 @@ FL-025|Buschbohne|phaseolus-vulgaris|Kulturform|Gartenbohne,Buschbohnen|Im Spiel
 FL-026|Butterkohl|brassica-oleracea|Kulturform||||auftrag
 FL-027|Chayote|sechium-edule|Art||||auftrag
 FL-028|Chicorée|cichorium-intybus|Kulturform|Brüsseler Salat|||vegDE
-FL-029|Chili|capsicum|Gattung / Gruppe||||auftrag
+FL-029|Chili|capsicum|Gattung / Gruppe|Chilis|Scharfe Früchte mehrerer Capsicum-Arten. Im Garten ist das Cayenne-Chili wählbar, eine Kulturform der Paprika.||auftrag
 FL-030|Chinakohl|brassica-rapa|Kulturform||||vegDE
 FL-031|Chinarinde|cinchona|Gattung / Gruppe|||Gesperrt|auftrag
 FL-032|Currykraut|helichrysum-italicum|Art||||auftrag
@@ -141,7 +141,7 @@ FL-139|Olive|olea-europaea|Art|Ölbaum|||vegDE
 FL-140|Orange|citrus|Gattung / Gruppe|Apfelsine|||auftrag
 FL-141|Oregano|origanum-vulgare|Art|Dost|||auftrag
 FL-142|Pak Choi|brassica-rapa|Kulturform|Pakchoi,Bok Choy|||auftrag
-FL-143|Paprika|capsicum|Gattung / Gruppe||||auftrag
+FL-143|Paprika|capsicum-annuum|Art|Gemüsepaprika,Spanischer Pfeffer|Im Garten wird Gemüsepaprika angebaut. Blockpaprika, Spitzpaprika und Cayenne-Chili sind Kulturformen derselben Art.||gbif2932944,vegDE
 FL-144|Pastinake|pastinaca-sativa|Art||||auftrag
 FL-145|Petersilie|petroselinum-crispum|Kulturform|Blattpetersilie|||vegDE
 FL-146|Pfefferminze|mentha-x-piperita|Hybride|Pfefferminz|Hybride aus Wasserminze und Grüner Minze. Die Gattung umfasst weitere Arten.||mint
@@ -339,3 +339,4 @@ FL-337|Einjähriges Schleierkraut|gypsophila-elegans|Art||||gbif5384466,obi77476
 FL-338|Erdbeerspinat|blitum-virgatum|Art|Echter Erdbeerspinat,Chenopodium foliosum|Hier ist der im Angebot als Chenopodium foliosum bezeichnete Erdbeerspinat gemeint.||gbif5383969,obi2191116312489,gbif3083844
 FL-339|Löffelkraut|cochlearia-officinalis|Art|Echtes Löffelkraut|||gbif5373276,obi2191116305030
 FL-340|Pimpinelle|sanguisorba-minor|Art|Kleiner Wiesenknopf,Poterium sanguisorba|Der Kleine Wiesenknopf gehört zu den Rosengewächsen. Er wird auch als Poterium sanguisorba geführt.||gbif3029430,obi7742448
+FL-341|Cayenne-Chili|capsicum-annuum|Kulturform|Chili,Cayenne,Peperoni|Lange, scharfe Schoten, die sich gut trocknen lassen. Dieselbe Art wie die Paprika.||gbif2932944
