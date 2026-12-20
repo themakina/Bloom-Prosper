@@ -602,10 +602,10 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
         }  // ↳ Ende von CottageDoor
         // Volumes stay inside the plot. The entrance faces +Z, aligned with the door cell.
         static readonly Color graphite=new("34444f"), aluminium=new("b6cad2"), concrete=new("c8c9c4");  // ↳ Legt graphite, aluminium, concrete vom Typ Color an
-        void Glazing(float x,float low,float width,float height,int lights,float offset=.06f)  // ↳ Definiert die Aktion Glazing
+        void Glazing(float x,float low,float width,float height,int lights,float offset=.06f,Color? trim=null)  // ↳ Definiert die Aktion Glazing
         {  // ↳ Beginn von Glazing
             float y=low+height*.5f;  // ↳ Initialisiert y mit low+height*.5f
-            Box(x,y,offset,width+.1f,height+.1f,.099f,graphite,Coat.Iron);  // ↳ Ruft Box auf
+            Box(x,y,offset,width+.1f,height+.1f,.099f,trim??graphite,Coat.Iron);  // ↳ Ruft Box auf
             var glass=new Color("3b5f6e");  // ↳ Initialisiert glass mit ein neues Objekt vom Typ Color
             float bay=width/lights;  // ↳ Initialisiert bay mit width/lights
             for(int i=0;i<lights;i++){  // ↳ Wiederholt den Schritt, solange i<lights

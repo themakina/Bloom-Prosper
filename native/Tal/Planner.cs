@@ -848,7 +848,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             Button(Left,341,Span,46,"Figur und Spielstände",()=>App.Open("profiles"),false);  // ↳ Bietet „Figur und Spielstände“ als Aktion an
             Button(Left,459,Span,43,V.Returning?"Rückgabe an den Markt":V.PendingPurchase!=null?"Einkauf und Abholung":"Hauslager   ·   Marktwaren",()=>{OpenStore();storedOnly=V.PendingPurchase==null;},false,control:"Marktlager");  // ↳ Bietet „Marktlager“ als Aktion an
             Button(Left,399,Span,46,V.Bin==null?"Komposter planen":V.Bin.Ready?"Kompost sieben":"Komposter am Haus",()=>OpenFreight(5),control:"Komposter am Haus");  // ↳ Bietet „Komposter am Haus“ als Aktion an
-            Button(Left,509,Span,37,"Gestalten",()=>{ClearCursor();SelectWall(HouseSide.Eingang);},size:16,control:"Haus gestalten",advice:"Probiere eine Holzlasur an einer Hausseite. Erst der Auftrag kostet Geld.");  // ↳ Öffnet die unverbindliche Vorschau am echten Haus.
+            Button(Left,509,Span,37,"Gestalten",()=>{ClearCursor();SelectWall(HouseSide.Eingang);},size:16,control:"Haus gestalten",advice:"Wähle Holz, Putz oder Fensterrahmen einer Seite. Erst der Auftrag kostet Geld.");  // ↳ Öffnet die unverbindliche Vorschau am echten Haus.
         }  // ↳ Ende von Bedingung b.Kind=="hut"
         else if(b.Kind=="terrace"&&b.Owner==0){  // ↳ Am Boden bleibt die Terrasse selbst ausgewählt.
             T("Möbel auswählen",Left,361,Span,21,Ink,false,true);  // ↳ Die Möbel werden in der Hofansicht direkt getroffen.

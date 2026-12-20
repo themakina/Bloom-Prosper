@@ -755,6 +755,10 @@ Bei acht Metern zwischen den Enden ergeben **4 m Radius** einen Halbkreis. Bei *
 
 **Am Hofstand** · Öffne für den vollständigen Strauß im Haus erneut **Handel → Floristik**. Überprüfe das Gebot, den Weg und die Dauer. Geld gibt es bei Übergabe. Wenn du unterwegs abbrichst, trägt deine Figur die Blumen wieder zum Haus. Über **Strauß lösen** kannst du die Stiele einzeln verwenden. Das Erntedatum bleibt gleich.
 
+**In Entwicklung · Fensterrahmen und Wand gestalten** · Klicke dein Landhaus an und wähle **Gestalten**. Wähle zum Beispiel **Eingang → Putz → Salbei**. Ein Wechsel zwischen Holz und Putz kostet zusätzlich 4 € je m². Die Vorschau nennt diesen Anteil vor dem Auftrag. Das spätere Streichen desselben Belags kostet nur Farbe und Arbeit.
+
+Für die Fenster an der Eingangsseite wählst du **Rahmen → Fjord**. Nur die beiden Fensterrahmen bekommen den neuen Lack. Die Tür, die Läden und die Wand bleiben unverändert. **Pipette** und **Zuletzt** unterscheiden Holz, Putz und Metall. Mit **Original** holst du den Grundton des gewählten Materials zurück. **Abbrechen** verwirft den Entwurf kostenlos.
+
 **Eine Wand lasieren** · Wähle am eigenen Landhaus **Gestalten** und eine Hausseite. Unter **Frei mischen** stellst du Rot, Grün und Blau mit den Reglern oder als Zahl zwischen 0 und 255 ein. Die beiden Farbmuster mit Kennung zeigen die bisherige und die vorgeschlagene Farbe. Unter **Farbfelder** findest du weiterhin die sechs festen Töne.
 
 Mit **Pipette** merkst du dir den aktuellen Ton. Das geht auch beim Ausprobieren. Wechsle zur zweiten Wand und wähle **Übertragen**. Die Vorschau zeigt nur die gewählte Wand. Prüfe deren Fläche, Lasurmenge, Preis und die aktuelle Kasse. **Jetzt lasieren** bezahlt allein diese Wand. Hat sie schon denselben Farbton, bleibt der Auftrag gesperrt. **Abbrechen** verwirft den Entwurf und leert die Pipette. Nach dem Laden kannst du die Farbe einer bezahlten Wand jederzeit neu aufnehmen.
