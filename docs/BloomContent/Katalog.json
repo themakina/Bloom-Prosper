@@ -11027,6 +11027,226 @@
           "key": "quittengelee"
         },
         {
+          "id": "rezept.pflaumenkonfituere",
+          "name": "Pflaumenkonfitüre",
+          "section": "Obstverarbeitung",
+          "links": [
+            "ware.plum",
+            "bau.kitchen",
+            "pack.klein",
+            "firma.cafe",
+            "sort.hauszwetschge"
+          ],
+          "source": "spiel",
+          "description": "Eine kleine Ernte Hauszwetschgen mit Fruchtstücken einkochen. Nach einer Nacht im kleinen Glas für das Café bereit.",
+          "cooking": {
+            "count": 2,
+            "nights": 1,
+            "cost": 2.25,
+            "price": 16.75,
+            "keep": 26,
+            "color": "912f52",
+            "preferred": "sort.hauszwetschge"
+          },
+          "category": "rezept",
+          "visual": "JarIcon · 912f52",
+          "dependencies": [
+            "ware.plum",
+            "bau.kitchen",
+            "pack.klein",
+            "firma.cafe",
+            "sort.hauszwetschge"
+          ],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/ContentTests.cs · Ansatz bis Markt Pflaumenkonfitüre",
+          "playable": true,
+          "key": "pflaumenkonfituere"
+        },
+        {
+          "id": "rezept.trockenpflaumen",
+          "name": "Trockenpflaumen",
+          "section": "Obstverarbeitung",
+          "links": [
+            "ware.plum",
+            "bau.kitchen",
+            "pack.weit",
+            "firma.mill",
+            "sort.hauszwetschge"
+          ],
+          "source": "spiel",
+          "description": "Zwetschgen waschen, entsteinen und drei Nächte trocknen. Im Weithalsglas bleiben sie lange für die Mühle vorrätig.",
+          "cooking": {
+            "count": 3,
+            "nights": 3,
+            "cost": 3.55,
+            "price": 26.5,
+            "keep": 54,
+            "color": "4a2632",
+            "preferred": "sort.hauszwetschge"
+          },
+          "category": "rezept",
+          "visual": "JarIcon · 4a2632",
+          "dependencies": [
+            "ware.plum",
+            "bau.kitchen",
+            "pack.weit",
+            "firma.mill",
+            "sort.hauszwetschge"
+          ],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/ContentTests.cs · Ansatz bis Markt Trockenpflaumen",
+          "playable": true,
+          "key": "trockenpflaumen"
+        },
+        {
+          "id": "rezept.aprikosenmus",
+          "name": "Aprikosenmus",
+          "section": "Obstverarbeitung",
+          "links": [
+            "ware.apricot",
+            "bau.kitchen",
+            "pack.weit",
+            "firma.inn",
+            "sort.ungarischebeste"
+          ],
+          "source": "spiel",
+          "description": "Die kurzen Sommertage der Aprikosenernte nutzen. Reife Früchte der Ungarischen Besten zu einem Mus für das Gasthaus kochen.",
+          "cooking": {
+            "count": 3,
+            "nights": 1,
+            "cost": 2.4,
+            "price": 32.5,
+            "keep": 24,
+            "color": "e08b2c",
+            "preferred": "sort.ungarischebeste"
+          },
+          "category": "rezept",
+          "visual": "JarIcon · e08b2c",
+          "dependencies": [
+            "ware.apricot",
+            "bau.kitchen",
+            "pack.weit",
+            "firma.inn",
+            "sort.ungarischebeste"
+          ],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/ContentTests.cs · Ansatz bis Markt Aprikosenmus",
+          "playable": true,
+          "key": "aprikosenmus"
+        },
+        {
+          "id": "rezept.pfirsichkompott",
+          "name": "Pfirsichkompott",
+          "section": "Obstverarbeitung",
+          "links": [
+            "ware.peach",
+            "bau.kitchen",
+            "pack.weit",
+            "firma.market",
+            "sort.weinbergpfirsich"
+          ],
+          "source": "spiel",
+          "description": "Die roten Weinbergpfirsiche halbieren und im eigenen Saft einkochen. Schon zwei Früchte füllen ein Weithalsglas für den Markt.",
+          "cooking": {
+            "count": 2,
+            "nights": 1,
+            "cost": 2.25,
+            "price": 22.75,
+            "keep": 28,
+            "color": "dc785f",
+            "preferred": "sort.weinbergpfirsich"
+          },
+          "category": "rezept",
+          "visual": "JarIcon · dc785f",
+          "dependencies": [
+            "ware.peach",
+            "bau.kitchen",
+            "pack.weit",
+            "firma.market",
+            "sort.weinbergpfirsich"
+          ],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/ContentTests.cs · Ansatz bis Markt Pfirsichkompott",
+          "playable": true,
+          "key": "pfirsichkompott"
+        },
+        {
+          "id": "rezept.granatapfelgelee",
+          "name": "Granatapfelgelee",
+          "section": "Obstverarbeitung",
+          "links": [
+            "ware.pomegranate",
+            "bau.kitchen",
+            "pack.klein",
+            "firma.cafe",
+            "sort.granatapfel"
+          ],
+          "source": "spiel",
+          "description": "Den Saft der Granatäpfel aus den Kernen gewinnen und zwei Nächte zu rubinrotem Gelee für das Café einkochen.",
+          "cooking": {
+            "count": 2,
+            "nights": 2,
+            "cost": 3.1,
+            "price": 32.5,
+            "keep": 45,
+            "color": "9c2137",
+            "preferred": "sort.granatapfel"
+          },
+          "category": "rezept",
+          "visual": "JarIcon · 9c2137",
+          "dependencies": [
+            "ware.pomegranate",
+            "bau.kitchen",
+            "pack.klein",
+            "firma.cafe",
+            "sort.granatapfel"
+          ],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/ContentTests.cs · Ansatz bis Markt Granatapfelgelee",
+          "playable": true,
+          "key": "granatapfelgelee"
+        },
+        {
           "id": "rezept.garn",
           "name": "Wolle verspinnen",
           "section": "Textil",
@@ -18427,6 +18647,126 @@
           "evidence": "",
           "playable": true,
           "key": "quittengelee"
+        },
+        {
+          "id": "ware.pflaumenkonfituere",
+          "name": "Pflaumenkonfitüre",
+          "section": "Küchenware",
+          "links": [
+            "rezept.pflaumenkonfituere"
+          ],
+          "source": "spiel",
+          "description": "16,75 € Grundpreis. 26 Tage ab Fertigstellung.",
+          "category": "ware",
+          "visual": "JarIcon · 912f52",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "pflaumenkonfituere"
+        },
+        {
+          "id": "ware.trockenpflaumen",
+          "name": "Trockenpflaumen",
+          "section": "Küchenware",
+          "links": [
+            "rezept.trockenpflaumen"
+          ],
+          "source": "spiel",
+          "description": "26,50 € Grundpreis. 54 Tage ab Fertigstellung.",
+          "category": "ware",
+          "visual": "JarIcon · 4a2632",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "trockenpflaumen"
+        },
+        {
+          "id": "ware.aprikosenmus",
+          "name": "Aprikosenmus",
+          "section": "Küchenware",
+          "links": [
+            "rezept.aprikosenmus"
+          ],
+          "source": "spiel",
+          "description": "32,50 € Grundpreis. 24 Tage ab Fertigstellung.",
+          "category": "ware",
+          "visual": "JarIcon · e08b2c",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "aprikosenmus"
+        },
+        {
+          "id": "ware.pfirsichkompott",
+          "name": "Pfirsichkompott",
+          "section": "Küchenware",
+          "links": [
+            "rezept.pfirsichkompott"
+          ],
+          "source": "spiel",
+          "description": "22,75 € Grundpreis. 28 Tage ab Fertigstellung.",
+          "category": "ware",
+          "visual": "JarIcon · dc785f",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "pfirsichkompott"
+        },
+        {
+          "id": "ware.granatapfelgelee",
+          "name": "Granatapfelgelee",
+          "section": "Küchenware",
+          "links": [
+            "rezept.granatapfelgelee"
+          ],
+          "source": "spiel",
+          "description": "32,50 € Grundpreis. 45 Tage ab Fertigstellung.",
+          "category": "ware",
+          "visual": "JarIcon · 9c2137",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "granatapfelgelee"
         }
       ]
     },
@@ -18486,7 +18826,7 @@
             "millilitres": 3800
           },
           "category": "werk",
-          "visual": "Werkzeugregal · Äpfel pflücken",
+          "visual": "Werkzeugregal · Obst pflücken",
           "dependencies": [],
           "status": [
             "Katalogisiert",
