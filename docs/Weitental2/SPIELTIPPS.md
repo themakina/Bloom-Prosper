@@ -1303,7 +1303,7 @@ Kauft ein Haushalt länger als 10 Tage nichts, ruht eine Stufe. Nach mehr als 28
 
 ## Talgeschichte: Was wünscht sich das Dorf?
 
-> **In Entwicklung nach Windows 1.4.0.0** · Die Talgeschichte fehlt im Windows-Paket 1.4.0.0.
+> **In Entwicklung auf main** · Die Talgeschichte fehlt im Windows-Paket 1.5.0.0.
 
 **Wann beginnt sie?** · Am Morgen, nachdem [dein Hof läuft](../../WEITENTAL.md#nach-dem-ersten-verkauf), liegt der erste Brief in der Hofpost. Danach schreibt dir höchstens einmal je Jahreszeit jemand aus dem Dorf: Mira, die Küche des Gasthauses oder einer der vier Haushalte. So erzählen zwölf Kapitel die ersten drei Jahre deines Hofs.
 
