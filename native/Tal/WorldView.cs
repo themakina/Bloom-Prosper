@@ -92,7 +92,7 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
         AddChild(sun);AddChild(new WorldEnvironment{Environment=env});AddChild(Eye);Eye.Current=true;  // ↳ Hängt sun in den Szenenbaum ein
         AddChild(land);land.Build(v.S.Seed);AddChild(centre);centre.Build(v);AddChild(weather);weather.Build(Eye);weather.MakeSwifts();life.Build(this);sparrows.Build(this);  // ↳ Hängt land in den Szenenbaum ein
         foreach(var a in v.S.People){  // ↳ Verarbeitet jedes a aus v.S.People
-            var person=new Person();AddChild(person);person.Build(a.Id==0?v.S.Male:a.Id is 3 or 5,a.Id);  // ↳ Initialisiert person mit ein neues Objekt vom Typ Person
+            var person=new Person();AddChild(person);person.Dress(a.Id==0?v.S.Male:a.Id is 3 or 5,a.Id,a.Clothes);  // ↳ Initialisiert person mit ein neues Objekt vom Typ Person
             people.Add(person);  // ↳ Ergänzt person in people
         }  // ↳ Ende von Schleife über v.S.People
         // A new farm always has a south-facing entrance. Compose around that
@@ -123,8 +123,8 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
         Display(v,0,false);  // ↳ Ruft Display auf
     }  // ↳ Ende von Build
     public void Redress(Valley v){  // ↳ Definiert die Aktion Redress
-        var old=people[0];var next=new Person();AddChild(next);next.Build(v.S.Male,0);  // ↳ Initialisiert old mit people[0]
-        next.Transform=old.Transform;people[0]=next;old.QueueFree();  // ↳ Setzt next.Transform auf old.Transform
+        var old=people[0];var next=new Person();AddChild(next);next.Dress(v.S.Male,0,v.Player.Clothes);  // ↳ Initialisiert old mit people[0]
+        next.Transform=old.Transform;people[0]=next;old.Visible=false;old.QueueFree();  // ↳ Setzt next.Transform auf old.Transform
     }  // ↳ Ende von Redress
     Node3D? ghost;  // ↳ Legt ghost vom Typ Node3D? an
     static Node3D Building(Site b){  // ↳ Definiert Building mit Rückgabetyp Node3D

@@ -10,6 +10,10 @@ public partial class Person  // ↳ Definiert die Klasse Person
     int residue=-1;  // ↳ Initialisiert residue mit -1
     ShaderMaterial? overalls;  // ↳ Legt overalls vom Typ ShaderMaterial? an
     internal int Marks=>residue;  // ↳ Marks liefert residue
+    internal void FitSample(bool wet,int marks){  // ↳ Dieselben Schichten in der Vorschau und auf dem Hof verwenden
+        Rainwear(wet);  // ↳ Einen Regenschauer nur am Vorschaumodell zeigen
+        Stain(marks);  // ↳ Sichtbare Spuren der ausgewählten Garnitur übernehmen
+    }  // ↳ Kein Einfluss auf Wetter oder Schmutz im Spiel
     void Stain(int amount)  // ↳ Definiert die Aktion Stain
     {  // ↳ Beginn von Stain
         if(residue==amount)return;  // ↳ Beendet den Aufruf, falls residue==amount
@@ -239,12 +243,14 @@ public partial class Person  // ↳ Definiert die Klasse Person
         return cloth;  // ↳ Liefert cloth
     }  // ↳ Ende von Tailoring
 
-    void Assemble(bool male,int variant)  // ↳ Definiert die Aktion Assemble
+    void Assemble(bool male,int variant,Attire? attire)  // ↳ Individuelle Kombinationen von den Dorfvarianten trennen
     {  // ↳ Beginn von Assemble
         fabric=wool??=Tailoring();  // ↳ Setzt fabric auf wool??=Tailoring()
         overalls=null;residue=-1;  // ↳ Setzt overalls auf null
         int identity=variant%60;  // ↳ Initialisiert identity mit variant%60
-        if(!clothes.TryGetValue((male,identity),out var chosen)){  // ↳ Führt den Zweig aus, wenn !clothes.TryGetValue((male,identity),out…
+        Dictionary<string,ArrayMesh>? chosen;  // ↳ Varianten der Dorffiguren bleiben gemeinsam nutzbar
+        if(attire!=null)chosen=Tailor(male,identity,width,fabric,attire);  // ↳ Frei kombinierte Entwürfe nur für ihre Lebensdauer erzeugen
+        else if(!clothes.TryGetValue((male,identity),out chosen)){  // ↳ Die üblichen Kombinationen wiederverwenden
             clothes[(male,identity)]=chosen=Tailor(male,identity,width,fabric);  // ↳ Setzt clothes[(male,identity)] auf chosen=Tailor(male,identity,width,fabric)
         }  // ↳ Ende von Bedingung !clothes.TryGetValue((male…
         if(sharedTools.Count==0)MakeTools(fabric);  // ↳ Ruft MakeTools mit fabric auf, falls sharedTools.Count==0
@@ -280,7 +286,7 @@ public partial class Person  // ↳ Definiert die Klasse Person
         basket=Attach("Erntekorb");  // ↳ Setzt basket auf Attach("Erntekorb")
     }  // ↳ Ende von Assemble
 
-    static Dictionary<string,ArrayMesh> Tailor(bool male,int variant,float width,Material material)  // ↳ Definiert Tailor mit Rückgabetyp Dictionary<string,ArrayMesh>
+    static Dictionary<string,ArrayMesh> Tailor(bool male,int variant,float width,Material material,Attire? attire=null)  // ↳ Stoffe und Schnitte auf die gewählte Kombination abstimmen
     {  // ↳ Beginn von Tailor
         var kit=new Dictionary<string,ArrayMesh>();  // ↳ Initialisiert kit mit ein neues Objekt vom Typ Dictionary<string,ArrayMesh>
         void Add(string key,ArrayMesh mesh)=>kit.Add(key,mesh);  // ↳ Definiert die lokale Funktion Add
@@ -289,6 +295,13 @@ public partial class Person  // ↳ Definiert die Klasse Person
         var hair=(variant%4) switch{1=>"362519",2=>"9a6840",3=>"281f1b",_=>"5d3c27"};  // ↳ Initialisiert hair mit den passenden Fall für (variant%4)
         var denim=variant%3==1?"605247":"354958";  // ↳ Initialisiert denim mit je nach variant%3==1 entweder "605247" oder "354958"
         var stitch=variant%3==1?"84725b":"567084";  // ↳ Initialisiert stitch mit je nach variant%3==1 entweder "84725b" oder "567084"
+        if(attire!=null){  // ↳ Kopf, Hemd und Hosen unabhängig einfärben
+            var set=attire.Active;  // ↳ Nur das zurzeit getragene Fach zeichnen
+            cloth=set.Shirt switch{0=>"df6243",1=>"437589",2=>"246561",3=>"ba7538",4=>"655378",_=>"884542"};  // ↳ Hemdtöne in der Reihenfolge der Anprobe
+            (denim,stitch)=set.Pants switch{1=>("605247","84725b"),2=>("425343","75836b"),_=>("354958","567084")};  // ↳ Je nach Hose eine hellere Ziernaht aufsetzen
+            skin=attire.Skin switch{1=>"ce906e",2=>"ac7048",3=>"864f38",_=>"e0ac85"};  // ↳ Hals und Augenlider erhalten denselben Hautton
+            hair=attire.Hair switch{1=>"281f1b",2=>"9a6840",3=>"ada292",_=>"5d3c27"};  // ↳ Brauen und Frisur gemeinsam einfärben
+        }  // ↳ Voreinstellungen der anderen Personen beibehalten
         var pelvis=new Skin();  // ↳ Initialisiert pelvis mit ein neues Objekt vom Typ Skin
         pelvis.Form(denim,new(-85,109,91,-8),new(-45,164,119,-16),new(20,168,120,-16),new(115,142,101));  // ↳ Ruft pelvis.Form auf
         pelvis.Form(Leather,new(90,153,110),new(125,146,106));  // ↳ Ruft pelvis.Form auf
@@ -317,26 +330,28 @@ public partial class Person  // ↳ Definiert die Klasse Person
         chest.Form("5c8888",new(503,82,84),new(508,82,84));  // ↳ Ruft chest.Form auf
         chest.Rod(Steel,new(0,412,122),new(0,496,94),3);  // ↳ Ruft chest.Rod auf
         chest.Dot("dbe4e3",0,479,102,5,9,4);  // ↳ Ruft chest.Dot auf
-        chest.Form(denim,new(112,105,24,84),new(170,123,33,101),new(280,122,34,112),new(391,118,30,118));  // ↳ Ruft chest.Form auf
-        chest.Form(stitch,new(228,24,9,143),new(248,67,13,141),new(328,71,16,141));  // ↳ Ruft chest.Form auf
-        chest.Curve("b79866",1.9f,new(-64,314,148),new(-60,249,148),new(0,233,152),  // ↳ Ruft chest.Curve auf
-            new(60,249,148),new(64,314,148));  // ↳ Übergibt new(60,249,148)
-        chest.Curve(stitch,4,new(-111,384,128),new(-51,384,146),new(0,384,150),new(51,384,146),new(111,384,128));  // ↳ Ruft chest.Curve auf
-        chest.Rod(Thread,new(-65,327,145),new(65,327,145),2);  // ↳ Ruft chest.Rod auf
-        chest.Rod("584b40",new(39,308,148),new(39,366,147),5);  // ↳ Ruft chest.Rod auf
-        chest.Rod(Copper,new(39,357,147),new(39,367,147),5);  // ↳ Ruft chest.Rod auf
-        chest.Rod(cloth,new(0,387,128),new(0,468,75),7);  // ↳ Ruft chest.Rod auf
-        chest.Dot("d4bd9b",0,414,119,6,6,6);  // ↳ Ruft chest.Dot auf
-        foreach(float side in new[]{-1f,1f}){  // ↳ Verarbeitet jedes side aus new[]{-1f,1f}
-            chest.Strap(denim,side);  // ↳ Ruft chest.Strap auf
-            chest.Curve(Copper,4,new(79*side,400,123),new(107*side,400,124),new(123*side,398,117));  // ↳ Ruft chest.Curve auf
-            chest.Dot(Copper,99*side,375,132,11,11,6);  // ↳ Ruft chest.Dot auf
-            chest.Dot(Leather,99*side,375,138,4,4,2);  // ↳ Ruft chest.Dot auf
-        }  // ↳ Ende von Schleife über new[]{-1f,1f}
+        if(attire?.Visiting!=true){  // ↳ Die Arbeitsgarnitur trägt den Latz mit Taschen und Trägern
+            chest.Form(denim,new(112,105,24,84),new(170,123,33,101),new(280,122,34,112),new(391,118,30,118));  // ↳ Ruft chest.Form auf
+            chest.Form(stitch,new(228,24,9,143),new(248,67,13,141),new(328,71,16,141));  // ↳ Ruft chest.Form auf
+            chest.Curve("b79866",1.9f,new(-64,314,148),new(-60,249,148),new(0,233,152),  // ↳ Ruft chest.Curve auf
+                new(60,249,148),new(64,314,148));  // ↳ Übergibt new(60,249,148)
+            chest.Curve(stitch,4,new(-111,384,128),new(-51,384,146),new(0,384,150),new(51,384,146),new(111,384,128));  // ↳ Ruft chest.Curve auf
+            chest.Rod(Thread,new(-65,327,145),new(65,327,145),2);  // ↳ Ruft chest.Rod auf
+            chest.Rod("584b40",new(39,308,148),new(39,366,147),5);  // ↳ Ruft chest.Rod auf
+            chest.Rod(Copper,new(39,357,147),new(39,367,147),5);  // ↳ Ruft chest.Rod auf
+            chest.Rod(cloth,new(0,387,128),new(0,468,75),7);  // ↳ Ruft chest.Rod auf
+            chest.Dot("d4bd9b",0,414,119,6,6,6);  // ↳ Ruft chest.Dot auf
+            foreach(float side in new[]{-1f,1f}){  // ↳ Verarbeitet jedes side aus new[]{-1f,1f}
+                chest.Strap(denim,side);  // ↳ Ruft chest.Strap auf
+                chest.Curve(Copper,4,new(79*side,400,123),new(107*side,400,124),new(123*side,398,117));  // ↳ Ruft chest.Curve auf
+                chest.Dot(Copper,99*side,375,132,11,11,6);  // ↳ Ruft chest.Dot auf
+                chest.Dot(Leather,99*side,375,138,4,4,2);  // ↳ Ruft chest.Dot auf
+            }  // ↳ Ende von Schleife über new[]{-1f,1f}
+        }  // ↳ Das Freizeithemd bleibt ohne Arbeitslatz sichtbar
         // The neck overlaps both rings even in a deep crouch.
         chest.Form(skin,new(471,54,58),new(498,52,55),new(535,47,51,-3),new(553,43,46,-6));  // ↳ Ruft chest.Form auf
         Add("Arbeitshemd",chest.Bake(material));  // ↳ Ruft Add auf
-        Add("Kopf",Head(male,variant,skin,hair,cloth).Bake(material));  // ↳ Ruft Add auf
+        Add("Kopf",Head(male,variant,skin,hair,cloth,attire).Bake(material));  // ↳ Die Frisur passend zum Stoff darstellen
         var closed=new Skin();  // ↳ Initialisiert closed mit ein neues Objekt vom Typ Skin
         foreach(int s in new[]{-1,1}){  // ↳ Verarbeitet jedes s aus new[]{-1,1}
             closed.Dot(skin,30*s,0,81,14,8,9,12);  // ↳ Ruft closed.Dot auf
@@ -407,7 +422,7 @@ public partial class Person  // ↳ Definiert die Klasse Person
             Add("Griff"+i,Glove(skin,i,true,material));  // ↳ Ruft Add auf
         }  // ↳ Ende von Zählschleife
 
-        Oilskin(kit,material,width,variant);  // ↳ Ruft Oilskin auf
+        Oilskin(kit,material,width,attire?.Active.Oilskin??variant);  // ↳ Auch der Wetterschutz gehört zur gewählten Garnitur
         return kit;  // ↳ Liefert kit
     }  // ↳ Ende von Tailor
 

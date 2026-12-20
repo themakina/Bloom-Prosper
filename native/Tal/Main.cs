@@ -183,6 +183,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
         Ui.ResetFreight();  // ↳ Beim Laden Rücksprünge, Angebote und Touren des alten Hofs freigeben.
         Ui.ResetNameTries();  // ↳ Auch zwei Höfe mit derselben Ausgangswelt haben getrennte Namensfolgen.
         Ui.ForgetPaint();  // ↳ Beim Laden eines Hofs beginnt die Liste bezahlter Farben leer.
+        Ui.CloseCloset();  // ↳ Beim Fenster- oder Hofwechsel die Anprobe vollständig verwerfen
         Ui.CloseFence();  // ↳ Ein Ortsentwurf gehört nur zum offenen Zauninspektor.
         Ui.CloseMark();  // ↳ Gleich nummerierte Objekte in einem anderen Hof übernehmen keinen Entwurf.
         if(World!=null)Ui.CloseStain();  // ↳ Ein unbestätigter Anstrich wechselt nie in den nächsten Spielstand.
@@ -225,6 +226,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
     }  // ↳ Ende von ConfirmPerson
     internal void Open(string which){  // ↳ Definiert die Aktion Open
         ClearPointSeeds();  // ↳ Übernimmt keine unbestätigten Saatpunkte in die nächste Ansicht.
+        Ui.CloseCloset();  // ↳ Beim Fenster- oder Hofwechsel die Anprobe vollständig verwerfen
         Ui.CloseFence();  // ↳ Ein Ortsentwurf gehört nur zum offenen Zauninspektor.
         Ui.CloseMark();  // ↳ Auch beim direkten Wechsel zwischen zwei Inspektoren den Entwurf verwerfen.
         Ui.CloseStain();  // ↳ Auch bei direktem Wechsel zu einem anderen Inspektor verwirft der Hof die Vorschau.
@@ -687,6 +689,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
             if(Ui.CloseDensity()||Ui.BackFromFlowers()||Ui.BackFromMind())return;  // ↳ Beendet den Aufruf, falls Ui.BackFromMind()
             if(PointSeedsActive&&PointSupplyOpen){PointSupplyOpen=false;return;}  // ↳ Erst aus der Saatübersicht zum unveränderten Entwurf zurückkehren.
             if(Ui.BackFromSeedDemand())return;  // ↳ Erst ein weiterer Abbruch verlässt die Saatwahl.
+            if(Ui.CloseCloset())return;  // ↳ Escape führt von der Anprobe zu den Spielständen
             if(Ui.CloseFence()||Ui.CloseMark())return;  // ↳ Esc verwirft zuerst den Entwurf im Inspektor.
             if(Ui.CloseStain())return;  // ↳ Esc führt von der Lasur zur unveränderten Hausauswahl zurück.
             if(Panel=="profiles"&&Ui.CloseStatement())return;  // ↳ Zuerst zur Platzwahl zurückkehren.

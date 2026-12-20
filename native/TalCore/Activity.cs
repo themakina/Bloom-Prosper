@@ -43,6 +43,18 @@ public sealed record TaskOrder(string Tool,Cell Goal,int Id=0,string K="",int Q=
 }  // ↳ Ende von TaskOrder
 // Visual receipt of the latest handover. Never a second, saleable stock of goods.
 public sealed record Purchase(string K,int Units);  // ↳ Definiert den Datensatz Purchase
+public sealed record Garb(int Shirt,int Pants,int Oilskin,int Hat)  // ↳ Eine Garnitur merkt sich auch das Ölzeug für Niederschlag
+{  // ↳ Prüft alle Farb- und Schnittindizes vor dem Modellaufbau
+    internal bool Valid=>Shirt is >=0 and <6&&Pants is >=0 and <3&&Oilskin is >=0 and <4&&Hat is >=0 and <3;  // ↳ Nur vorhandene Stoffe und Kopfbedeckungen zulassen
+}  // ↳ Die Spuren verwaltet die Person getrennt von der Stoffwahl
+
+public sealed record Attire(int Frame,int Skin,int Style,int Hair,Garb Work,Garb Leisure,bool Visiting)  // ↳ Körper und Frisur gelten für beide Garnituren
+{  // ↳ Die Ausgangswerte entsprechen der bisherigen Figur
+    public static Attire First(bool male)=>new(male?1:0,0,male?0:1,0,new(male?1:0,0,0,0),new(2,1,1,1),false);  // ↳ Freizeit beginnt mit grünem Hemd und ohne Kappe
+    [JsonIgnore] public Garb Active=>Visiting?Leisure:Work;  // ↳ Einen Wechsel nur über das gewählte Fach vornehmen
+    internal bool Valid=>Frame is 0 or 1&&Skin is >=0 and <4&&Style is >=0 and <3&&Hair is >=0 and <4&&Work is {Valid:true}&&Leisure is {Valid:true};  // ↳ Unvollständige und unbekannte Kombinationen ablehnen
+}  // ↳ Die Werte sind nach der Freigabe unveränderlich
+
 public sealed class Agent  // ↳ Definiert die Klasse Agent
 {  // ↳ Beginn von Agent
     public int Id;  // ↳ Legt Id vom Typ int an
@@ -55,6 +67,10 @@ public sealed class Agent  // ↳ Definiert die Klasse Agent
     public Cell? Next;  // ↳ Legt Next vom Typ Cell? an
     public double Alpha,Metres,Rest,Work;  // ↳ Legt Alpha, Metres, Rest, Work vom Typ double an
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int SoilMarks;  // ↳ Legt SoilMarks vom Typ int an
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public Attire? Clothes;  // ↳ Alte Höfe tragen unverändert die gewohnte Arbeitskleidung
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int StoredMarks;  // ↳ Die abgelegte Garnitur behält ihre eigenen Arbeitsspuren
+    internal bool ValidClothes=>Clothes==null?StoredMarks==0:Id==0&&Clothes.Valid&&StoredMarks is >=0 and <=100;  // ↳ Nur die Hoffigur besitzt einen Schrank
+    public int MarksFor(bool visiting)=>visiting==(Clothes?.Visiting??false)?SoilMarks:StoredMarks;  // ↳ Vor der Freigabe beide Fächer ohne Umbuchung zeigen
     // Accumulate on successful work only, never per frame or queued action.
     internal void Stain(TaskOrder job,int moisture){  // ↳ Definiert die Aktion Stain
         int exposure=job.Tool switch{  // ↳ Initialisiert exposure mit den passenden Fall für job.Tool
@@ -175,6 +191,13 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     public bool Selling=>Trip is {Target:Village,Returning:false}||Player.Jobs.Concat(Helper.Jobs).Any(j=>j.Tool=="sell");  // ↳ Selling liefert Trip is {Target:Village…
     public int Reserved=>(Trip?.Units??0)+Player.Jobs.Concat(Helper.Jobs).Where(j=>j.Tool=="sell").Sum(j=>j.Units);  // ↳ Reserved liefert (Trip?.Units??0)+Player.Jobs.Concat(Helper…
     public const decimal ShiftCost=18m,BasketCost=45m;  // ↳ Legt ShiftCost, BasketCost vom Typ decimal an
+    public Result Wear(Agent owner,Attire? original,Attire choice){  // ↳ Anprobe an die geöffnete Figur und ihre bisherige Auswahl binden
+        if(FarmClosed||owner!=Player||original!=Player.Clothes||choice is not {Valid:true})return No("Öffne die Garderobe erneut und prüfe die Auswahl.");  // ↳ Veraltete Entwürfe und ungültige Indizes abweisen
+        if(choice.Visiting!=(original?.Visiting??false))  // ↳ Nur beim Fachwechsel die Spuren tauschen
+            (owner.SoilMarks,owner.StoredMarks)=(owner.StoredMarks,owner.SoilMarks);  // ↳ Umfärben entfernt keinen Schmutz
+        owner.Clothes=choice;  // ↳ Aufträge, Werkzeuge und Waren verbleiben unverändert bei der Figur
+        return Yes(choice.Visiting?"Freizeitkleidung angezogen.":"Arbeitskleidung angezogen.");  // ↳ Die Wahl kostet weder Zeit noch Geld
+    }  // ↳ Beide Kombinationen gemeinsam bestätigen
     public Result Hire(){  // ↳ Definiert Hire mit Rückgabetyp Result
         if(Shift)return No("Mira ist für heute bereits gebucht.");  // ↳ Meldet die Ablehnung „Mira ist für heute bereits gebucht.“, falls Shift
         if(Helper.Jobs.Count!=0||Helper.Next!=null||Helper.Work>0||Helper.Road.Count!=0)  // ↳ Meldet die Ablehnung „Mira ist noch unterwegs.“, falls Helper.Jobs.Count!=0||Helper.Next!…

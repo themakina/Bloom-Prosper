@@ -277,6 +277,7 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
             if(a.Shopping is {} purchase)  // ↳ Prüft „Einkaufsbeleg“, falls a.Shopping is {} purchase
                 Require(i>=2&&a.Visits>0&&purchase.Units is >=1 and <=24&&purchase.K!=null&&  // ↳ Prüft „Einkaufsbeleg“
                         Valley.Content.Goods.ContainsKey(purchase.K)&&Valley.Produce(purchase.K),"Einkaufsbeleg");  // ↳ Sucht purchase.K in Valley.Content.Goods
+            Require(a.ValidClothes,"Garderobe");  // ↳ Getrennte Arbeitskleidung nur an der Hoffigur laden
             Require(a.Next is Cell p ? v.Map.Edge(a.At, p) : a.Alpha == 0, "Laufschritt");  // ↳ Prüft „Laufschritt“
             Require(a.Work == 0 || a.Next == null && a.Jobs.Count > 0 && a.Jobs[0].Goal == a.At &&  // ↳ Prüft „Arbeitszeit“
                     (a.Jobs[0].Tool=="aisle"?i==0&&v.ValidAisle(a.Jobs[0]):a.Work < Valley.Length(a.Jobs[0])), "Arbeitszeit");  // ↳ Verknüpft die Teilausdrücke mit <
