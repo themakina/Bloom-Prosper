@@ -55,11 +55,39 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Hit("Zum Spielmenü");yield return 0;Open("");  // ↳ Keine Spiegelung in den folgenden Prüfhof.
         GD.Print("OK ABHOLRÜCKBLICK · Vertrag mit Teilmenge, Abholung, Suche, Betriebswechsel, Vergessen und Laden · ",controls," Bedienflächen");  // ↳ Die Wirkung ohne Modell belegen.
     }  // ↳ Ende der Bedienprobe.
+    IEnumerable<int> PriceAdviceChecks(){  // ↳ Einen unverbindlichen, nachgerechneten Preis über die echte Bedienung prüfen.
+        Open("");LoadWorld(Valley.Create(263));yield return 0;V.F.Money=200;  // ↳ Hof mit genügend Startkapital und eigener Lagerware.
+        Must(V.Build("stand",new(0,5)).Ok,"Stand für die Preisberatung");Stock("apple",3);  // ↳ Drei freie Äpfel erlauben ein Gegenangebot mit Restbestand.
+        int stall=V.S.Sites.Single(x=>x.Kind=="stand").Id;  // ↳ Der Vergleich verwendet den tatsächlich gebauten Stand.
+        Open("options");yield return 0;Hit("Bloom Intelligence");yield return 0;Hit("Bereiche");yield return 0;  // ↳ Den Markt im regulären Menü auswählen.
+        Choose("mind.mode",5);yield return 0;Hit("Hofgrenzen");yield return 0;  // ↳ Die bisherigen fünf Auswahlplätze gelten weiterhin.
+        Ui.Widget<HSlider>("market.day").Value=1000;yield return 0;Hit("Abbrechen");yield return 0;  // ↳ Der Entwurf darf den Rahmen noch nicht binden.
+        Must(V.Policy("market") is {Mode:Assistance.Recommendation,Limits:null},"Grenzen nur im Entwurf");  // ↳ Das Marktprofil enthält allein den neuen Modus.
+        Hit("Hofgrenzen");yield return 0;int controls=Ui.AuditPremium();  // ↳ Die Felder sind im selben Fenster erreichbar.
+        var amount=Ui.Widget<LineEdit>("market.day.number");  // ↳ Centgenau über das normale Eingabefeld prüfen.
+        foreach(string text in new[]{"1,234","100,00"}){  // ↳ Mehr als zwei Nachkommastellen dürfen nicht still gerundet werden.
+            amount.Text=text;amount.EmitSignal(LineEdit.SignalName.TextChanged,text);yield return 0;  // ↳ Tatsächliche Eingabeprüfung auslösen.
+            Must(Ui.HasAction("Grenzen speichern")==(text=="100,00"),"Tagesgrenze in Cent");  // ↳ Unzulässige Beträge sind gesperrt.
+        }  // ↳ Die Freigabe bleibt bis zum Speichern unverändert.
+        Ui.Widget<SpinBox>("market.keep.number").Value=1;yield return 0;Hit("Grenzen speichern");yield return 0;  // ↳ Ein Apfel muss verfügbar bleiben.
+        Must(V.Policy("market").Limits is {Daily:100,Keep:1},"Bestätigte Hofgrenzen");  // ↳ Beide Werte gehören zum gleichen Profil.
+        Hit("Zum Handel");yield return 0;Hit("Kundengebote");yield return 0;  // ↳ Mit demselben Hof in den Verkauf wechseln.
+        Ui.Widget<HSlider>("bids.amount").Value=2;yield return 0;yield return 0;  // ↳ Eine zulässige Menge lässt tatsächlich ein Stück frei.
+        int partner=V.Bids(stall,"apple",1,2,0).First(b=>b.Accepts).Person;var saved=ValleyStore.Encode(V);  // ↳ Vor der ersten Anfrage den unveränderten Stand sichern.
+        Hit("Verhandeln "+partner);yield return 0;yield return 0;  // ↳ Ohne lokalen Dienst liefert der Kern die Empfehlung.
+        Must(Ui.HasAction("Preis einsetzen")&&!Ui.HasAction("Absagen")&&!Ui.HasAction("Lieferung zusagen"),"Reine Preisempfehlung");  // ↳ Keine Zusage oder Absage auf diesem Weg.
+        controls+=Ui.AuditPremium();Hit("Preis einsetzen");yield return 0;  // ↳ Nur das Preisfeld soll sich ändern.
+        Must(Bloom.Euro.TryUnit(Ui.Widget<LineEdit>("talk.price").Text,out var price)&&price>0&&Ui.HasAction("Gegenangebot"),"Vorgeschlagener Preis im Gegenangebot");  // ↳ Den vorgeschlagenen Betrag ausdrücklich absenden.
+        Hit("Gegenangebot");yield return 0;yield return 0;Hit("Zurück zu den Geboten");yield return 0;  // ↳ Ein weiterer Preisvergleich ohne Auftrag.
+        Must(saved.SequenceEqual(ValleyStore.Encode(V))&&!V.Busy,"Preisempfehlung ohne Buchung oder Erinnerung");  // ↳ Der ganze Hof muss unverändert sein.
+        Open("");GD.Print("OK PREISEMPFEHLUNG · Tagesrahmen, freier Bestand, Centprüfung, Abbruch, Preis einsetzen und Gegenangebot ohne Buchung · ",controls," Bedienflächen");  // ↳ Getrennte Abnahme ohne echtes Modell.
+    }  // ↳ Ende der Preisprobe.
     IEnumerable<int> MindChecks(){  // ↳ Definiert MindChecks mit Rückgabetyp IEnumerable<int>
         if(!Testing)throw new InvalidOperationException("Nur im Testhof.");  // ↳ Lehnt die Eingabe mit InvalidOperationException ab, falls !Testing
         if(RequestedFormat() is {} requested)foreach(int frame in UseFormat(requested))yield return frame;  // ↳ Prüft die Gebotsansicht auf Wunsch auch in der kleinsten vorgesehenen Fenstergröße.
         foreach(var step in SetupConsentChecks())yield return step;  // ↳ Beginnt vor der ersten Freigabe im eigenen Prüfverzeichnis.
         foreach(var step in ContractMemoryChecks())yield return step;  // ↳ Getrennter Betrieb ohne Modellzugriff.
+        foreach(var step in PriceAdviceChecks())yield return step;  // ↳ Den Empfehlungsweg von der anschließenden verbindlichen Zusage trennen.
         phase="Bloom Intelligence";  // ↳ Setzt phase auf "Bloom Intelligence"
         Open("");LoadWorld(Valley.Create(263));yield return 0;V.F.Money=200;  // ↳ Ruft Open mit "" auf
         Must(V.Build("stand",new(0,5)).Ok,"Hofstand");  // ↳ Prüft „Hofstand“

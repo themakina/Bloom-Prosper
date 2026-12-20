@@ -92,6 +92,7 @@ public sealed class IntelligenceBook  // ↳ Definiert die Klasse IntelligenceBo
     public Dictionary<string,ModulePolicy> Policies=[];  // ↳ Initialisiert Policies mit []
     public Dictionary<int,ActorMemory> Actors=[];  // ↳ Initialisiert Actors mit []
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<ContractMemory>? Contracts;  // ↳ Null für ältere Höfe und leer nach bewusstem Vergessen.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public MarketVolume? Volume;  // ↳ Zur Wochenprüfung genügen zwei Beträge und der letzte Zahlungstag.
     public Exchange? Pending;  // ↳ Legt Pending vom Typ Exchange? an
     public VillagePlan? Village;  // ↳ Legt Village vom Typ VillagePlan? an
     // Later additions are optional, so an older farm keeps its exact bytes until they are used.
@@ -100,13 +101,14 @@ public sealed class IntelligenceBook  // ↳ Definiert die Klasse IntelligenceBo
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public Dictionary<string,HabitMemory>? Habits;  // ↳ Legt Habits vom Typ Dictionary<string,HabitMemory>? an
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<Decision>? Trail;  // ↳ Legt Trail vom Typ List<Decision>? an
     internal bool Valid(State s){  // ↳ Definiert Valid mit Rückgabetyp bool
+        if(Volume!=null&&!Volume.Valid(s.Farm.Day,Serial))return false;  // ↳ Kein negatives oder unplausibles Verkaufsvolumen laden.
         if(Contracts!=null&&!ContractMemory.Valid(Contracts,s.Farm.Day))return false;  // ↳ Unplausible Abholungen vor der Anzeige abweisen.
         if(Demand!=null&&!Demand.Valid(s.Farm.Day)||Farms!=null&&!NeighbourFarm.Valid(Farms,s.Farm.Day)||  // ↳ Liefert false, falls Demand!=null&&!Demand.Valid(s.Farm.Day…
            Trail!=null&&!Decision.Valid(Trail,s.Farm.Day)||  // ↳ Verknüpft die Teilausdrücke mit &&
            Habits!=null&&(Habits.Count is 0 or >32||Habits.Any(h=>!BloomDirectory.Key(h.Key)||h.Value==null||!h.Value.Valid(s.Farm.Day))))return false;  // ↳ Verknüpft die Teilausdrücke mit &&
         if(Village!=null&&!Village.Valid(s.Farm.Day)||Version!=BloomDirectory.Protocol||Serial is <0 or >1_000_000_000||SettingsRevision<0||  // ↳ Liefert false, falls Village!=null&&!Village.Valid(s.Farm.Day…
            Policies==null||Policies.Count>BloomDirectory.Modules.Count||Actors is not {Count:<=4}||  // ↳ Verknüpft die Teilausdrücke mit ==
-           Policies.Any(x=>!BloomDirectory.Modules.ContainsKey(x.Key)||x.Value==null||!x.Value.Valid())||  // ↳ Ruft Policies.Any auf
+           Policies.Any(x=>!BloomDirectory.Modules.ContainsKey(x.Key)||x.Value==null||!x.Value.ValidFor(x.Key))||  // ↳ Ruft Policies.Any auf
            Actors.Any(x=>x.Key is <2 or >5||x.Value==null||!x.Value.Valid(x.Key,s.Farm.Day,Serial)))return false;  // ↳ Ruft Actors.Any auf
         var ids=new HashSet<long>();  // ↳ Initialisiert ids mit ein neues Objekt vom Typ HashSet<long>
         if(Actors.Values.SelectMany(x=>x.Recent).Any(r=>!ids.Add(r.Id)))return false;  // ↳ Liefert false, falls Actors.Values.SelectMany(x=>x.Recent)…
@@ -123,7 +125,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     public BloomHub Brain=>brain??=new(this);  // ↳ Brain liefert brain??=new(this)
     public ModulePolicy Policy(string module)=>S.Intelligence?.Policies.GetValueOrDefault(module)??new();  // ↳ Policy liefert S.Intelligence?… oder ersatzweise new()
     public Result ConfigureMind(string module,ModulePolicy policy){  // ↳ Definiert ConfigureMind mit Rückgabetyp Result
-        if(!BloomDirectory.Key(module)||!BloomDirectory.Modules.ContainsKey(module)||policy==null||!policy.Valid())  // ↳ Meldet die Ablehnung „Ungültige KI-Einstellung.“, falls !BloomDirectory.Key(module…
+        if(!BloomDirectory.Key(module)||!BloomDirectory.Modules.ContainsKey(module)||policy==null||!policy.ValidFor(module))  // ↳ Meldet die Ablehnung „Ungültige KI-Einstellung.“, falls !BloomDirectory.Key(module…
             return No("Ungültige KI-Einstellung.");  // ↳ Meldet die Ablehnung „Ungültige KI-Einstellung.“
         if(Policy(module)==policy)return Yes("Einstellung unverändert.");  // ↳ Meldet den Erfolg „Einstellung unverändert.“, falls Policy(module)==policy
         var book=S.Intelligence??=new();  // ↳ Initialisiert book mit S.Intelligence??=new()
@@ -181,6 +183,10 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     void ResolveTalk(Agent seller,TaskOrder order,bool complete){  // ↳ Definiert die Aktion ResolveTalk
         if(S.Intelligence?.Pending is not {} pending||!pending.Matches(seller.Id,order))return;  // ↳ Beendet den Aufruf, falls S.Intelligence?.Pending is not {}…
         S.Intelligence.Pending=null;  // ↳ Setzt S.Intelligence.Pending auf null
+        if(complete){  // ↳ Erst die tatsächliche Übergabe zählt, auch nach einem zwischenzeitlichen Rechtewechsel.
+            var prior=NegotiatedVolume();  // ↳ Ein neuer Tag setzt nur den Tagesbetrag zurück.
+            S.Intelligence.Volume=new(F.Day,prior.Today+pending.Total,prior.Week+pending.Total);  // ↳ Die Zahlung ein einziges Mal aus dem gebundenen Auftrag lesen.
+        }  // ↳ Ein Abbruch verbraucht keinen Spielraum.
         RecordOutcome(pending with{Day=F.Day,Outcome=complete?ConversationEnd.Delivered:ConversationEnd.Cancelled});  // ↳ Ruft RecordOutcome auf
     }  // ↳ Ende von ResolveTalk
     void RecordOutcome(Exchange note){  // ↳ Definiert die Aktion RecordOutcome

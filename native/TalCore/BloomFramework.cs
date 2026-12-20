@@ -5,17 +5,19 @@ using Bloom;  // ↳ Importiert Bloom
 
 namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
-public enum Assistance { Off, Classic, Analysis, Decision, Autonomous }  // ↳ Definiert die Aufzählung Assistance
+public enum Assistance { Off, Classic, Analysis, Decision, Autonomous, Recommendation }  // ↳ Die fünf bisherigen gespeicherten Werte bleiben unverändert.
 public enum ModelTier { Small, Balanced, Detailed }  // ↳ Definiert die Aufzählung ModelTier
 public enum Authority { Read, Propose, Dispatch }  // ↳ Definiert die Aufzählung Authority
 public enum Pulse { Open, Condition, Stock, Offer, Accepted, Delivered, Cancelled, Declined, NewDay }  // ↳ Definiert die Aufzählung Pulse
 public sealed record ModulePolicy(Assistance Mode=Assistance.Classic,int Strength=2,int Interval=15,  // ↳ Definiert den Datensatz ModulePolicy
     ModelTier Tier=ModelTier.Balanced,Authority Permission=Authority.Dispatch)  // ↳ Übernimmt Tier vom Typ ModelTier
 {  // ↳ Beginn von ModulePolicy
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] public MarketLimits? Limits {get;init;}  // ↳ Ohne ausdrücklich gespeicherte Grenzen bleibt die bisherige Politik gültig.
+    internal bool ValidFor(string module)=>Valid()&&(module=="market"||Limits==null&&Mode!=Assistance.Recommendation);  // ↳ Diese Verkaufsgrenzen gelten nur für die verhandelten Hofstandgebote.
     public bool Valid()=>Enum.IsDefined(Mode)&&Strength is >=1 and <=3&&Interval is 5 or 15 or 60 or 180&&  // ↳ Valid liefert Enum.IsDefined(Mode)&&Strength is >=1 and…
-        Enum.IsDefined(Tier)&&Enum.IsDefined(Permission);  // ↳ Ruft Enum.IsDefined mit Tier auf
+        Enum.IsDefined(Tier)&&Enum.IsDefined(Permission)&&(Limits==null||Limits.Valid());  // ↳ Ruft Enum.IsDefined mit Tier auf
     public bool CanRead=>Mode!=Assistance.Off;  // ↳ CanRead liefert Mode!=Assistance.Off
-    public bool CanOrder=>CanRead&&Mode!=Assistance.Analysis&&Permission==Authority.Dispatch;  // ↳ CanOrder liefert CanRead&&Mode!=Assistance…
+    public bool CanOrder=>Mode is Assistance.Classic or Assistance.Decision or Assistance.Autonomous&&Permission==Authority.Dispatch;  // ↳ Auch mit früherem Auftragsrecht bleibt eine Empfehlung unverbindlich.
 }  // ↳ Ende von ModulePolicy
 public sealed record BloomModule(string Id,int System,string Name,string Purpose,string Inputs,string Decision,string Boundary);  // ↳ Definiert den Datensatz BloomModule
 public static class BloomDirectory  // ↳ Definiert die Klasse BloomDirectory
@@ -213,6 +215,7 @@ public sealed partial class BloomHub  // ↳ Definiert die Klasse BloomHub
         var now=action.Read(world,ticket.Ask);  // ↳ Initialisiert now mit action.Read(world,ticket.Ask)
         if(now.Block!=""||Stamp(ticket.Spec,now)!=ticket.Seal||!now.Options.Contains(choice))  // ↳ Liefert Result.No("Die Lage hat sich geändert.…, falls now.Block!=""||Stamp(ticket.Spec,now)!…
             return Result.No("Die Lage hat sich geändert. Bitte neu anfragen.");  // ↳ Liefert Result.No("Die Lage hat sich geändert.…
+        if(confirm&&ticket.Spec.Id==NeighbourBid.Key&&MarketBlock(ticket,choice) is {} why)return Result.No(why);  // ↳ Den aktuellen Spielraum erst unmittelbar vor einer echten Zusage verbindlich prüfen.
         return action.Check(world,ticket.Ask,choice);  // ↳ Liefert action.Check(world,ticket.Ask,choice)
     }  // ↳ Ende von Validate
     public Result Commit(BloomTicket ticket,string decision){  // ↳ Definiert Commit mit Rückgabetyp Result

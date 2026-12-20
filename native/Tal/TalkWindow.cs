@@ -8,6 +8,14 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     Task<MindAnswer>? suggestion;  // ↳ Legt suggestion vom Typ Task<MindAnswer>? an
     CancellationTokenSource? stopModel;  // ↳ Legt stopModel vom Typ CancellationTokenSource? an
     string proposal="",reply="",tone="",recommendation="";  // ↳ Legt proposal, reply, tone, recommendation vom Typ string an
+    OptionNote? suggestedPrice;  // ↳ Bleibt eine unverbindliche Alternative für das Gegenangebot.
+    void PriceSuggestion(BloomTicket ticket,string? local){  // ↳ Nur nach abgeschlossener Anfrage oder ausdrücklichem Rückfall aufrufen.
+        if(staleOffer||V.Policy("market") is not {Mode:Assistance.Recommendation,Permission:>=Authority.Propose})return;  // ↳ Ohne Vorschlagsrecht nur die Gebotsauskunft zeigen.
+        suggestedPrice=V.Brain.RecommendBid(ticket,local);  // ↳ Dieselben Hofgrenzen gelten für Modell und klassische Auswertung.
+        if(suggestedPrice is not {} offer){recommendation="Keine der Preisvarianten passt zu den Hofgrenzen.";return;}  // ↳ Keine erfundene Alternative anbieten.
+        string origin=offer.Id==local?"Lokaler Vorschlag":"Höchstes zulässiges Gebot";  // ↳ Ein verworfener Modellvorschlag ist keine Modellempfehlung.
+        recommendation=$"{origin} · {Euro.Show(offer.Unit)} je Stück, zusammen {Euro.Show(offer.Total)}. Keine Zusage.";  // ↳ Den Stückpreis und die gesamte Menge getrennt erklären.
+    }  // ↳ Eine Empfehlung belegt weder Ware noch Verkaufsspielraum.
     bool staleOffer;  // ↳ Legt staleOffer vom Typ bool an
     IReadOnlyList<PricePart> talkRows=[];  // ↳ Bewahrt nur die geöffnete Rechnung der laufenden Gesprächsrunde.
     internal IReadOnlyList<PricePart> TalkPriceView=>talkRows;  // ↳ Stellt der Bedienprobe die im Fenster verwendeten Centbeträge bereit.
@@ -31,6 +39,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     void StartRound(BloomTicket t){  // ↳ Definiert die Aktion StartRound
         talkRows=[];  // ↳ Verwirft die Preiszeilen der vorherigen Runde.
         CancelTurn();talk=t;staleOffer=false;tone=recommendation="";  // ↳ Ruft CancelTurn auf
+        suggestedPrice=null;  // ↳ Ein neuer Haushalt bekommt keine Empfehlung aus der vorherigen Runde.
         proposal=t.Ask.Ask>0?t.Ask.Ask.ToString("0.00",System.Globalization.CultureInfo.GetCultureInfo("de-DE")):"";  // ↳ Setzt proposal auf je nach t.Ask.Ask>0 entweder t.Ask.Ask… oder ""
         if(!t.Available||V.Policy("market").Mode<Assistance.Analysis)return;  // ↳ Beendet den Aufruf, falls !t.Available||V.Policy("market")…
         stopModel=new();  // ↳ Setzt stopModel auf eine neue Instanz mit ()
@@ -53,7 +62,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 if(talk.Selected!=answer.Choice&&talk.State.Options.FirstOrDefault(o=>o.Id==answer.Choice) is {} hint)  // ↳ Setzt recommendation auf $"Modellvorschlag {Euro.Show(hint.Unit)}…, falls talk.Selected!=answer.Choice&&talk.State…
                     recommendation=$"Modellvorschlag {Euro.Show(hint.Unit)} je Stück. Angezeigt ist das klassische Gebot.";  // ↳ Setzt recommendation auf $"Modellvorschlag {Euro.Show(hint.Unit)}…
             }  // ↳ Ende von Bedingung status.Ok&&answer.FromModel
-        }else reply="Lokaler Dienst nicht verfügbar · klassische Auswertung";  // ↳ Ende von Bedingung job.IsCompletedSuccessfully
+            PriceSuggestion(talk,answer.FromModel?answer.Choice:null);  // ↳ Eine Antwort darf nur einen weiterhin zulässigen Preis vorschlagen.
+        }else{reply="Lokaler Dienst nicht verfügbar · klassische Auswertung";PriceSuggestion(talk,null);}  // ↳ Beim Ausfall bleibt der geprüfte klassische Vergleich erhalten.
         QueueRedraw();  // ↳ Ruft QueueRedraw auf
     }  // ↳ Ende von PollTalk
     void CloseMind(){  // ↳ Schließt die offene Beratung.
@@ -99,11 +109,14 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         T($"{(a.Helper?"Mira":S.Name)}   ·   {bid.Metres:0.#} m   ·   ca. {Math.Ceiling(bid.Minutes)} Min.   ·   {a.Count} Stück reserviert ab Zusage",647,411,740,18,Ink);  // ↳ Ruft T auf
         Hint(recommendation!=""?recommendation:"Die Kasse ändert sich erst am Ziel. Bei Abbruch bleibt die Ware am Hof und die Lieferung gilt als ausgefallen.",647,458,726,Fade,17,24);  // ↳ Ruft Hint auf
         if(waiting){  // ↳ Führt den Zweig aus, wenn waiting
-            Button(647,573,344,52,"Klassisch fortfahren",CancelTurn,true);  // ↳ Bietet „Klassisch fortfahren“ als Aktion an
+            Button(647,573,344,52,"Klassisch fortfahren",()=>{CancelTurn();PriceSuggestion(ticket,null);},true);  // ↳ Auch nach Abbruch bleibt die Empfehlung ohne Modell nutzbar.
             return;  // ↳ Beendet den Aufruf
         }  // ↳ Ende von Bedingung waiting
-        string? block=staleOffer?"Erneut aus den Geboten wählen.":!policy.CanOrder?"Nur Auskunft. Prüfe Modus und Rechte im Spielmenü.":  // ↳ Initialisiert block mit je nach staleOffer entweder "Erneut aus den… oder !policy.CanOrder?…
-            !V.Policy("logistics").CanOrder?"Im Spielmenü unter Bloom Logistics Aufträge zulassen.":null;  // ↳ Ergänzt den Wert für block
+        var limit=V.Brain.MarketBlock(ticket,bid);  // ↳ Eine nicht freigegebene Preisvariante bleibt zur Erklärung sichtbar.
+        bool advice=policy.Mode==Assistance.Recommendation&&policy.Permission>=Authority.Propose;  // ↳ Einschließlich selbst gewählter klassischer Auskunft.
+        string? block=staleOffer?"Erneut aus den Geboten wählen.":advice?(suggestedPrice==null?limit:"Empfehlung ohne Verkauf. Für eine Zusage den Modus wechseln."):!policy.CanOrder?"Nur Auskunft. Prüfe Modus und Rechte im Spielmenü.":  // ↳ Auch die Empfehlung ist keine Vertragsentscheidung.
+            !V.Policy("logistics").CanOrder?"Im Spielmenü unter Bloom Logistics Aufträge zulassen.":limit;  // ↳ Eine Bestätigung erfordert sowohl Transportfreigabe als auch passenden Preis.
+        if(advice&&block==null)block="Empfehlung ohne Verkauf. Keine Zusage möglich.";  // ↳ Auch bei fehlender auswertbarer Preisvariante gesperrt bleiben.
         bool floor=policy.Mode==Assistance.Autonomous;  // ↳ Initialisiert floor mit policy.Mode==Assistance.Autonomous
         bool valid=Euro.TryUnit(proposal,out var unit);  // ↳ Initialisiert valid mit Euro.TryUnit(proposal,out var unit)
         if(a.Round<2||floor){  // ↳ Führt den Zweig aus, wenn a.Round<2||floor
@@ -120,6 +133,13 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 App.Open("");View.Track(a.Helper?V.Helper:V.Player);  // ↳ Ruft App.Open mit "" auf
             }  // ↳ Ende von Bedingung App.Act(minimum?V.Brain.Approve…
         }  // ↳ Ende von Agree
+        if(advice&&suggestedPrice is {} suggested&&!staleOffer&&a.Round<2){  // ↳ Nur ein weiteres Gegenangebot kann den vorgeschlagenen Preis aufnehmen.
+            Button(647,711,375,53,"Preis einsetzen",()=>{  // ↳ Lediglich das Eingabefeld ausfüllen.
+                if(talk==ticket&&V.Brain.RecommendBid(ticket,suggested.Id)==suggested)proposal=Measures.Entry(suggested.Unit,Unit.Euro);  // ↳ Vor dem Einsetzen die geänderte Lage erneut prüfen.
+                else{staleOffer=true;reply="Gebot abgelaufen. Bitte erneut anfragen.";}  // ↳ Keine veraltete Wahl in das Feld schreiben.
+            },advice:"Den vorgeschlagenen Stückpreis in das Eingabefeld übernehmen. Erst Gegenangebot fragt den Haushalt erneut.");  // ↳ Der Spieler entscheidet über eine weitere Runde.
+        }  // ↳ Keine Buchung und keine Erinnerung an ein unverbindliches Angebot.
+        if(advice)return;  // ↳ Weder Absagen noch Zusagen sind Handlungen der Empfehlung.
         CancelButton(647,711,219,53,"Absagen",()=>{if(App.Act(V.Brain.Decline(ticket)))BackFromMind();},  // ↳ Ruft CancelButton auf
             blocked:!policy.CanOrder||staleOffer?block:null,advice:"Ohne Verkauf schließen. Die Absage zählt im Gesprächsverlauf.");  // ↳ Übergibt !policy.CanOrder||staleOffer?block:null
         if(floor)Button(880,711,220,53,"Ab Preis freigeben",()=>Agree(true),blocked:block??(!valid||unit>bid.Unit?"Mindestpreis fehlt oder liegt über dem Gebot.":null),  // ↳ Bietet „Ab Preis freigeben“ als Aktion an, falls floor

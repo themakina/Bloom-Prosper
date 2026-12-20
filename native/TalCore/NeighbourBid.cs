@@ -5,6 +5,21 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
 // A counter-offer is a price per unit, not a sale. Every option has passed the same
 // walk, demand, quantity and wallet checks as a manual personal bid.
+public sealed record MarketLimits(decimal Daily=0,decimal Weekly=0,decimal Cash=0,decimal Floor=0,int Keep=0,int Deviation=100){  // ↳ Freiwillige Hofgrenzen ausschließlich für das Verhandlungsfenster.
+    public bool Valid()=>Daily<=99999&&Weekly<=99999&&Cash<=99999&&Floor<=200&&Keep is >=0 and <=999&&Deviation is >=0 and <=100&&  // ↳ Dieselben Grenzen wie in den Eingabefeldern.
+        Euro.Valid(Daily)&&Euro.Valid(Weekly)&&Euro.Valid(Cash)&&Euro.Valid(Floor);  // ↳ Keine Bruchteile von Cent oder negative Beträge.
+}  // ↳ Null bei Tages- oder Wochenwert hebt das jeweilige Limit auf.
+public sealed record MarketVolume(int Day,decimal Today,decimal Week){  // ↳ Vom kürzbaren Gesprächsverlauf unabhängige Beträge je Hof.
+    internal bool Valid(int day,long serial)=>Day>0&&Day<=day&&Today>0&&Week>=Today&&Week<=200m*serial&&  // ↳ Das gesamte Volumen kann die Summe aller maximalen Gebote nicht übersteigen.
+        Today==Euro.Round(Today)&&Week==Euro.Round(Week)&&((Day-1)%7!=0||Today==Week);  // ↳ Am ersten Tag der Woche stimmen beide Beträge überein.
+}  // ↳ Keine Namen oder Daten einzelner Haushalte speichern.
+public sealed partial class Valley{  // ↳ Der Verbrauch gehört zu den Hofregeln, nicht zu den Geräteoptionen.
+    public MarketVolume NegotiatedVolume(){  // ↳ Beim Lesen weder Spielstand noch Kalender ändern.
+        var last=S.Intelligence?.Volume;int day=F.Day;  // ↳ Ältere Höfe beginnen ohne nachträglich geschätzten Umsatz.
+        if(last==null||(last.Day-1)/7!=(day-1)/7)return new(day,0,0);  // ↳ Wochen beginnen an Tag eins, acht und jedem weiteren siebten Tag.
+        return last.Day==day?last:new(day,0,last.Week);  // ↳ Den Wochenbetrag über Mitternacht mitnehmen.
+    }  // ↳ Diese Werte gelten unabhängig vom gewählten Modus.
+}  // ↳ Keine zweite Buchführung für Waren oder Zahlungen.
 public sealed class NeighbourBid : IBloomAdapter  // ↳ Definiert die Klasse NeighbourBid mit IBloomAdapter
 {  // ↳ Beginn von NeighbourBid
     public const string Key="market.counter";  // ↳ Initialisiert Key mit "market.counter"
@@ -93,6 +108,26 @@ public sealed class NeighbourBid : IBloomAdapter  // ↳ Definiert die Klasse Ne
 }  // ↳ Ende von NeighbourBid
 public sealed partial class BloomHub  // ↳ Definiert die Klasse BloomHub
 {  // ↳ Beginn von BloomHub
+    public string? MarketBlock(BloomTicket ticket,OptionNote offer){  // ↳ Die angezeigte Grenze wird beim Buchen anhand desselben Angebots erneut geprüft.
+        if(ticket.Owner!=this||ticket.Spec.Id!=NeighbourBid.Key||!ticket.State.Options.Contains(offer))return "Bitte das Gebot erneut öffnen.";  // ↳ Keine Auskunft über fremde Höfe.
+        if(world.Policy("market").Limits is not {} limits)return null;  // ↳ Bestehende Höfe ohne eigene Grenzwerte unverändert behandeln.
+        var ask=ticket.Ask;var used=world.NegotiatedVolume();  // ↳ Der Käuferetat bleibt vom Verkaufsrahmen des Hofs getrennt.
+        if(offer.Unit<limits.Floor)return $"Mindestpreis {Euro.Show(limits.Floor)} je Stück unterschritten.";  // ↳ Der Preis stammt aus dem geprüften Gebot.
+        if(limits.Deviation<100){  // ↳ Hundert steht für eine ausgeschaltete Abweichungsgrenze.
+            decimal baseline=ticket.State.Options.Single(x=>x.Id==ticket.State.Native).Unit;  // ↳ Referenz ist immer das klassische Gebot derselben Runde.
+            if(Math.Abs(offer.Unit-baseline)*100>baseline*limits.Deviation)return $"Mehr als {limits.Deviation} % vom klassischen Gebot {Euro.Show(baseline)} entfernt.";  // ↳ Die Grenze ohne Rundung am Prozentwert prüfen.
+        }  // ↳ Ein anderer Gegenpreis erzeugt eine eigene geprüfte Runde.
+        if(limits.Keep>0&&world.AvailableStock(ask.Item,ask.Grade)-ask.Count<limits.Keep)return $"Für diese Güte müssen {limits.Keep} Stück frei bleiben.";  // ↳ Reservierte Ware nicht als freien Rest zählen.
+        if(limits.Cash>0&&world.F.Money<limits.Cash)return $"Mindestens {Euro.Show(limits.Cash)} müssen vor der Zusage in der Kasse sein.";  // ↳ Keine noch nicht erhaltenen Einnahmen vorwegnehmen.
+        if(limits.Daily>0&&used.Today+offer.Total>limits.Daily)return $"Tagesrahmen reicht nicht. Frei sind {Euro.Show(Math.Max(0,limits.Daily-used.Today))}.";  // ↳ Nur echte Übergaben belasten den Rahmen.
+        if(limits.Weekly>0&&used.Week+offer.Total>limits.Weekly)return $"Wochenrahmen reicht nicht. Frei sind {Euro.Show(Math.Max(0,limits.Weekly-used.Week))}.";  // ↳ Auch nach Kürzung oder Löschen der Erinnerung wirksam.
+        return null;  // ↳ Die anschließende Fachprüfung prüft Weg und Ware.
+    }  // ↳ Eine Warnung sperrt nur die betreffende Verhandlungszusage.
+    public OptionNote? RecommendBid(BloomTicket ticket,string? local=null){  // ↳ Eine Empfehlung ist ein Vorschlag zum Weiterverhandeln ohne Festlegung des Haushalts.
+        if(ticket.Spec.Id!=NeighbourBid.Key||world.Policy("market") is not {Mode:Assistance.Recommendation,Permission:>=Authority.Propose}||  // ↳ Reine Leserechte reichen für eine Empfehlung nicht aus.
+            !Validate(ticket,ticket.State.Native,false).Ok)return null;  // ↳ Veraltete Preisstände nicht empfehlen.
+        return ticket.State.Options.Where(o=>MarketBlock(ticket,o)==null).OrderByDescending(o=>o.Id==local).ThenByDescending(o=>o.Unit).FirstOrDefault();  // ↳ Bei unzulässigem oder fehlendem Modellvorschlag den höchsten erlaubten Preis der Runde nehmen.
+    }  // ↳ Weder eine Auswahl noch eine Preiszusage verändern.
     public IReadOnlyList<PricePart> CounterParts(BloomTicket ticket){  // ↳ Erklärt nur die aktuell ausgewählte Antwort dieses Hofs.
         if(ticket.Spec.Id!=NeighbourBid.Key||catalog.Find(ticket.Spec.Id) is not NeighbourBid adapter||  // ↳ Verwendet den registrierten Adapter der laufenden Verhandlung.
            !Validate(ticket,ticket.Selected,false).Ok)return [];  // ↳ Verwirft abgelaufene Runden oder Änderungen an Etat, Menge und Lieferweg ohne Bestellung.
