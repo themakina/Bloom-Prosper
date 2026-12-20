@@ -37,6 +37,7 @@ public static class FlockTests  // ↳ Definiert die Klasse FlockTests
         Boundaries();  // ↳ Ruft Boundaries auf
         MarketSeasons();  // ↳ Ruft MarketSeasons auf
         Console.WriteLine("OK Hühner · Stallkauf, Versorgung, Abbruch, Brut, Jungtiere, Eierverkauf, Verderb und Neustart");  // ↳ Gibt "OK Hühner · Stallkauf,… aus
+        CoopGearTests.Run();  // ↳ Futterautomat, Tanktränke, Einstreu und Brutnest (BP-050.04, 051.02, 053.01, 053.03)
     }  // ↳ Ende von Run
 
     static void ManualStart()  // ↳ Definiert die Aktion ManualStart

@@ -48,7 +48,7 @@ BP-048	Futterwirtschaft und Reststoffe	recycling	Reststoffe	Teilauskunft	recycli
 BP-050	Hühnerhaltung	population	Bloom Population	Teilauskunft	population.inspect
 BP-051	Fortpflanzung	population	Bloom Population	Kein Modellauftrag	–
 BP-052	Weitere Tierarten	population	Bloom Population	Geplant	–
-BP-053	Tiergesundheit	quality	Bloom Quality	Geplant	–
+BP-053	Tiergesundheit	quality	Bloom Quality	Kein Modellauftrag	–
 BP-054	Tierprodukte und Handwerk	production	Bloom Production	Geplant	–
 BP-055	Figur gestalten	relations	Bloom Social	Kein Modellauftrag	–
 BP-056	Persönlichkeit und Bedürfnisse	relations	Bloom Social	Kein Modellauftrag	–
@@ -183,7 +183,7 @@ BP-034.04	Verarbeitung aller Baumfrüchte in der Hofküche	lifecycle	Bloom Lifec
 BP-034.05	Cranberry im Moorbeet	lifecycle	Bloom Lifecycle	Geplant	–
 BP-035.01	Botanische Wuchsformen	lifecycle	Bloom Lifecycle	Kein Modellauftrag	–
 BP-035.02	Zwölf weitere Beetkulturen aus dem Pflanzenkatalog	lifecycle	Bloom Lifecycle	Kein Modellauftrag	–
-BP-035.03	Paprika und Chili als Kulturformen einer Art	lifecycle	Bloom Lifecycle	Geplant	–
+BP-035.03	Paprika und Chili als Kulturformen einer Art	lifecycle	Bloom Lifecycle	Kein Modellauftrag	–
 BP-035.04	Schnittblumen und Floristik	lifecycle	Bloom Lifecycle	Kein Modellauftrag	–
 BP-035.05	Gräser, Rasen und Heu	lifecycle	Bloom Lifecycle	Geplant	–
 BP-039.01	Beetvergleich	research	Bloom Research	Kein Modellauftrag	–
@@ -433,7 +433,7 @@ BP-066.10	Lieferverträge vollständig im Betrieb	market	Bloom Market	Kein Model
 BP-065.24	Fachmarkt plant Einkauf, Preise und Sortiment selbst	market	Bloom Market	Kein Modellauftrag	–
 BP-079.02	Betriebsregeln mit verknüpften Bedingungen und Prioritäten	automation	Bloom Automation	Geplant	–
 BP-024.08	Nachvollziehbare Aufgabenwahl nach Dringlichkeit, Weg und Risiko	priority	Arbeitsplanung	Geplant	–
-BP-091.08	Warum-Fragen über den ganzen Betrieb	analytics	Bloom Analytics	Geplant	–
+BP-091.08	Warum-Fragen über den ganzen Betrieb	analytics	Bloom Analytics	Kein Modellauftrag	–
 BP-080.04	KI-Entscheidungen mit Gründen und Nachprüfung	analytics	Bloom Analytics	Geplant	–
 BP-082.03	Berechtigungsstufen je KI-Modul mit Grenzen	validation	Bloom Validation	Technische Anbindung	–
 BP-086.03	Konkurrenzbetriebe mit eigenem Zustand und gleichen Regeln	enterprise	Bloom Enterprise	Geplant	–
@@ -526,7 +526,7 @@ BP-034.09	Spargeldämme nach dem Stechen schließen	lifecycle	Bloom Lifecycle	Ge
 BP-034.10	Schnittknoblauch durch Teilung vermehren	lifecycle	Bloom Lifecycle	Geplant	–
 BP-034.11	Schnittlauch abschnittsweise ernten	lifecycle	Bloom Lifecycle	Geplant	–
 BP-034.12	Spargelsaison für den Reservenaufbau beenden	lifecycle	Bloom Lifecycle	Geplant	–
-BP-034.13	Fallobst sammeln und aussortieren	lifecycle	Bloom Lifecycle	Geplant	–
+BP-034.13	Fallobst sammeln und aussortieren	lifecycle	Bloom Lifecycle	Kein Modellauftrag	–
 BP-035.06	Rankenden Malabarspinat aufleiten	lifecycle	Bloom Lifecycle	Geplant	–
 BP-035.07	Kichererbsen frisch oder trocken ernten	lifecycle	Bloom Lifecycle	Geplant	–
 BP-035.08	Blattsenf nach Blattgröße schneiden	lifecycle	Bloom Lifecycle	Geplant	–
@@ -578,9 +578,9 @@ BP-035.53	Spielrasen für den Durchgang freigeben	lifecycle	Bloom Lifecycle	Gepl
 BP-036.02	Vom Sortennamen zur Saat der Grundkultur	botany	Bloom Botany	Kein Modellauftrag	–
 BP-038.18	Unterlage und Tomatensorte getrennt weiterführen	genetics	Bloom Genetics	Geplant	–
 BP-038.19	Feuerbohnenblüten vor Fremdpollen schützen	genetics	Bloom Genetics	Geplant	–
-BP-038.20	Kürbissaat je Mutterfrucht getrennt gewinnen	genetics	Bloom Genetics	Geplant	–
+BP-038.20	Kürbissaat je Mutterfrucht getrennt gewinnen	genetics	Bloom Genetics	Kein Modellauftrag	–
 BP-038.21	Paprikalinien anhand von Geschwistergruppen auswählen	genetics	Bloom Genetics	Geplant	–
-BP-038.22	Blütezeiten von Stangenbohnen für eine Kreuzung abstimmen	genetics	Bloom Genetics	Geplant	–
+BP-038.22	Blütezeiten von Stangenbohnen für eine Kreuzung abstimmen	genetics	Bloom Genetics	Kein Modellauftrag	–
 BP-038.23	Zuckererbsen in eine Elternlinie zurückkreuzen	genetics	Bloom Genetics	Geplant	–
 BP-038.24	Buschbohnensaat mit einer Stichprobe testen	genetics	Bloom Genetics	Geplant	–
 BP-038.25	Buschbohnen als getrennte Sicherheitsreserve lagern	genetics	Bloom Genetics	Geplant	–
@@ -675,22 +675,22 @@ BP-047.02	Teichgrund gegen Steine polstern	population	Bloom Population	Geplant	�
 BP-047.03	Ein Leck in der Teichfolie flicken	population	Bloom Population	Geplant	–
 BP-047.04	Ufer bis zum Anwachsen befestigen	population	Bloom Population	Geplant	–
 BP-047.05	Pflanzkörbe nach Wassertiefe versetzen	population	Bloom Population	Geplant	–
-BP-047.06	Laub vor dem Absinken abschöpfen	population	Bloom Population	Geplant	–
+BP-047.06	Laub vor dem Absinken abschöpfen	population	Bloom Population	Kein Modellauftrag	–
 BP-047.07	Oberflächenreiniger in Windrichtung setzen	population	Bloom Population	Geplant	–
 BP-047.08	Schlamm nur abschnittsweise absaugen	population	Bloom Population	Geplant	–
-BP-047.09	Warme Nächte mit Belüftung überbrücken	population	Bloom Population	Geplant	–
-BP-047.10	Gasaustausch unter der Eisdecke erhalten	population	Bloom Population	Geplant	–
-BP-047.11	Futter nach Wassertemperatur dosieren	population	Bloom Population	Geplant	–
+BP-047.09	Warme Nächte mit Belüftung überbrücken	population	Bloom Population	Kein Modellauftrag	–
+BP-047.10	Gasaustausch unter der Eisdecke erhalten	population	Bloom Population	Kein Modellauftrag	–
+BP-047.11	Futter nach Wassertemperatur dosieren	population	Bloom Population	Kein Modellauftrag	–
 BP-048.03	Futterreste in der Wurmkiste prüfen	recycling	Reststoffe	Geplant	–
 BP-048.04	Herbstlaub zwischen Winterquartier und Rotte aufteilen	recycling	Reststoffe	Geplant	–
 BP-048.05	Reifen Kompost direkt in die Schubkarre sieben	recycling	Reststoffe	Geplant	–
-BP-050.04	Futter nach dem Verbrauch nachrutschen lassen	population	Bloom Population	Geplant	–
+BP-050.04	Futter nach dem Verbrauch nachrutschen lassen	population	Bloom Population	Kein Modellauftrag	–
 BP-050.05	Geflügelauslauf zwischen Weideabschnitten wechseln	population	Bloom Population	Geplant	–
-BP-051.02	Belegte Brutnester vom Eiersammeln ausnehmen	population	Bloom Population	Geplant	–
+BP-051.02	Belegte Brutnester vom Eiersammeln ausnehmen	population	Bloom Population	Kein Modellauftrag	–
 BP-052.04	Heuvorrat auf überwinternde Tiergruppen verteilen	population	Bloom Population	Geplant	–
-BP-053.01	Nasse Einstreu im Stall gezielt ersetzen	quality	Bloom Quality	Geplant	–
+BP-053.01	Nasse Einstreu im Stall gezielt ersetzen	quality	Bloom Quality	Kein Modellauftrag	–
 BP-053.02	Nutzbare Auslauffläche im Gehege nachmessen	quality	Bloom Quality	Geplant	–
-BP-053.03	Tränkrinne bei gefülltem Tank reinigen	quality	Bloom Quality	Geplant	–
+BP-053.03	Tränkrinne bei gefülltem Tank reinigen	quality	Bloom Quality	Kein Modellauftrag	–
 BP-062.06	Treppenweg mit Sackkarre	logistics	Bloom Logistics	Geplant	–
 BP-062.07	Rückfracht mit Faltkisten	logistics	Bloom Logistics	Geplant	–
 BP-062.08	Gurtreihenfolge bei Teillieferung	logistics	Bloom Logistics	Geplant	–
@@ -716,9 +716,9 @@ BP-068.11	Kühlakkus zwischen Touren wechseln	trace	Herkunft	Geplant	–
 BP-068.12	Stapelboxen für Kleinteile	trace	Herkunft	Geplant	–
 BP-070.02	Obst in Pressgängen aufteilen	production	Bloom Production	Geplant	–
 BP-070.03	Grobe Fruchtrückstände aus Saft filtern	production	Bloom Production	Geplant	–
-BP-070.04	Flaschen für Wiederbefüllung bürsten	production	Bloom Production	Geplant	–
-BP-070.05	Abfüllverluste mit Trichter begrenzen	production	Bloom Production	Geplant	–
-BP-070.06	Gläser in Etappen entnehmen	production	Bloom Production	Geplant	–
+BP-070.04	Flaschen für Wiederbefüllung bürsten	production	Bloom Production	Kein Modellauftrag	–
+BP-070.05	Abfüllverluste mit Trichter begrenzen	production	Bloom Production	Kein Modellauftrag	–
+BP-070.06	Gläser in Etappen entnehmen	production	Bloom Production	Kein Modellauftrag	–
 BP-073.01	Geschenkpakete nach Nettogewicht füllen	production	Bloom Production	Geplant	–
 BP-075.01	Reifendruck vor der Tour prüfen	machines	Geräte	Geplant	–
 BP-075.02	Starthilfe aus dem Fuhrpark	machines	Geräte	Geplant	–
@@ -756,7 +756,7 @@ BP-089.02	Gehörschutz für das Häckselteam	risk	Bloom Risk	Geplant	–
 BP-089.03	Warnwesten für die Dämmerung	risk	Bloom Risk	Geplant	–
 BP-089.04	Feuerlöscher im Fahrzeug mitführen	risk	Bloom Risk	Geplant	–
 BP-103.14	Regenschatten am Gebäude messen	climate	Bloom Atmosphere	Geplant	–
-BP-103.15	Bodentemperatur in Saattiefe prüfen	climate	Bloom Atmosphere	Geplant	–
+BP-103.15	Bodentemperatur in Saattiefe prüfen	climate	Bloom Atmosphere	Kein Modellauftrag	–
 BP-103.16	Tauwetter durch Schneeräumen vorbereiten	climate	Bloom Atmosphere	Geplant	–
 BP-103.17	Lokale Vorhersagen gegen Messwerte prüfen	climate	Bloom Atmosphere	Kein Modellauftrag	–
 BP-014.03	Eingang, Bewegungsfläche und Ausweg im Haus prüfen	objects	Bloom Objects	Geplant	–
