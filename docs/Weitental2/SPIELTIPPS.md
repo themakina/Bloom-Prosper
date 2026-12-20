@@ -836,6 +836,8 @@ Beispiel mit dem Mischton aus 52 Rot, 109 Grün und 170 Blau. Am Eingang kosten 
 >
 > **Möbellager** · Klicke auf ein Stück und wähle **Einlagern**. Beende vorher eine Pause auf diesem Stuhl oder hole den Strauß vom Tisch. Suche mit **Hof durchsuchen** nach **Eingelagert** oder nach dem Namen des Stücks. **Zurückstellen** bringt es auf die Terrasse, **Frei stellen** in den Garten. Ein Abbruch lässt es im Lager. Name, Farbe und Muster bleiben erhalten. Das Aufstellen kostet nichts. Vor dem Abbau der Terrasse holst du alle Stücke zurück.
 
+> **In Entwicklung · Platz für den Stuhl** · Nimm den Kübel mit **Einlagern** von der Terrasse oder stelle ihn in den Garten. Unter **Stuhl stellen** zeigt die Skizze, welche Kübel noch auf der Terrasse stehen. Du kannst den freien Platz jetzt auch für den Weg zum Stuhl nutzen. Zum Zurückholen suchst du den Kübel mit **L**. Bei gleichen Namen hilft dir die Terrassenkennung im Lagertreffer. Ist **Zurückstellen** gesperrt, rücke den Stuhl weg oder wähle **Originalplatz zeigen → Übernehmen** und versuche es erneut.
+
 > **Tisch und Kübel** · Mit **Frei stellen** kannst du jedes Stück einzeln auf die Wiese ziehen und drehen. Erst **Platzieren** übernimmt den Entwurf. Unter **Gestalten** färbst du die Tischplatte, den Fuß oder die Keramik des gewählten Kübels. **Zurückstellen** bringt das Stück kostenlos an seinen Platz auf der Terrasse. Alle anderen Stücke bleiben stehen.
 >
 > **Blumen am neuen Platz** · Binde im Haus einen Strauß, klicke den versetzten Tisch an und wähle **Strauß aufstellen**. Warte, bis die Figur den Strauß abgestellt hat. Jetzt kannst du den Tisch samt Vase versetzen. Mit **Strauß zurückholen** bringt die Figur die noch frischen Stiele von dort zurück.
