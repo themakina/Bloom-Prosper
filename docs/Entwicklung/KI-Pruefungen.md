@@ -90,6 +90,16 @@ Je Frist einmal mit neu gestartetem Dienst beginnen. Dann den Dienst neu starten
 
 Im warmen Lauf mit kurzer Frist stand der Hinweis einmal beim Pflanzenrat und zweimal in der Morgenrunde. Beim Sitzplatz gab es keine Verspätung. In allen 15 rechtzeitigen Fällen entsprach der Vorschlag der Kernwahl. Bei drei Zeitüberschreitungen blieb die manuelle Wahl frei. Keine der Anfragen buchte einen Auftrag. Die Stichprobe erlaubt keine Empfehlung für eine Windows-GPU oder die dauerhafte Änderung der Frist.
 
+### Gleichzeitige Rechenlast bei der Modellprüfung
+
+Am 20.12.2026 lief auf [Stand 61b24160ad10](https://github.com/themakina/Bloom-Prosper/commit/61b24160ad104d6586ab8ca34061b6f9fd6ad88da35c4ed16db2062e93098637) parallel zur Modellprüfung ein weiterer Kernprüflauf. Plattform und Dienst entsprechen der [Linux-CPU-Messung](#messung-wiederholen) mit Gemma 4 E2B IT. Die beiden Befehle stehen im [Ablauf für Gerätefenster und Kern](#gerätefenster-und-andere-aufgaben). Die Hintergrundlast ist keine fest definierte Benchmarklast.
+
+- Gerätefenster mit sechs festen Fragen. Alle sechs Antworten kamen nach 1,4 s und vor 3 s an, maximal 1.768 ms. Das Spiel empfahl eine längere Frist zum Ausprobieren.
+- Acht weitere Anfragen aus den Spielfenstern. Alle acht beantwortete das Modell ohne Rückfall. Alle acht Vorschläge stimmten mit der Kernwahl überein.
+- Kernlauf mit zwei Durchgängen für 14 Szenarien. Die 28 zulässigen Antworten kamen ohne Zeitüberschreitung an. Median 1,3 s, Maximum 1,8 s. Achtmal wich die Wahl von der Kernregel ab. Jede Wahl wurde geprüft, gebucht und nach dem Laden verglichen. Die Gegenproben für Dienst- und Lastgrenzen hielten den Spielstand unverändert.
+
+Diese Aufgaben haben unterschiedliche Fristen. Die acht Abweichungen belegen keinen spielerischen Vorteil. Der Test bewertet weder den Windows-Start noch GPU- oder Hybridbetrieb.
+
 ### Gerätefenster und andere Aufgaben
 
 Einen eigenen Dienst mit den gleichen Serverparametern starten. Der zweite Lauf verwendet den bereits laufenden Dienst. Die drei Gartenhilfen aus dem Fristvergleich werden hierbei getrennt betrachtet.

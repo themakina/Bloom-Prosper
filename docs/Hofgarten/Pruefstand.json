@@ -1566,12 +1566,20 @@
       "supplement": [
         "Gasthauswahl-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "db824b641bb667e16ce2c1631810ff99ed91beb8d7692326023da8a8fc3a36ab",
+      "results": "fedd0db50c7008ed48268a84ac0567add9ab173b6f757867b4145cee2e93761e",
+      "supplement": [
+        "Gartenfrist-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "db824b641bb667e16ce2c1631810ff99ed91beb8d7692326023da8a8fc3a36ab",
-  "results": "fedd0db50c7008ed48268a84ac0567add9ab173b6f757867b4145cee2e93761e",
+  "code": "d7542f83e3ff1612fac9c36d7452995bf1c920388835bdb3b55e08e7e67385ae",
+  "results": "d02fc0271b545a9d8095c746d0c96c1085d9104ecf753ab64259776f735ceda9",
   "supplement": [
-    "Gartenfrist-Linux.txt"
+    "Kassenweg-Linux.txt"
   ]
 }

@@ -1,5 +1,32 @@
 # 1.4.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Chargen am Verkaufsstand und Abholbelege am Haus
+
+[Spielcode d7542f83e3ff](https://github.com/themakina/Bloom-Prosper/commit/d7542f83e3ff1612fac9c36d7452995bf1c920388835bdb3b55e08e7e67385ae) · [Prüfstand d02fc0271b54](https://github.com/themakina/Bloom-Prosper/commit/d02fc0271b545a9d8095c746d0c96c1085d9104ecf753ab64259776f735ceda9) · [Linux-Protokoll](Tests31/Kassenweg-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Kassenweg-Linux.txt 'Standverkauf nach gelöster Bindung und Hausabholung neben einem Marktauftrag. Linux-Prüfung ohne persönliche Abnahme.' --regen --tal-regen --tal-kauf --tal-betrieb --preiswege --preisschutz --regeln --tal-regeln --enterprise --balance-bilanz
+```
+
+**Standverkauf.** Einen Strauß mit drei Lavendelstielen aus zwei Chargen binden. Zwei weitere Stiele derselben Güte aus einer dritten Charge am Stand anbieten. Die [Gegenprobe](../../native/TalTests/VaseTests.cs) löst den Strauß vor der Bestätigung. Die beiden älteren Chargen sind jetzt wieder verfügbar. Bei gleichem Käufer, Preis und Umfang muss der [Verkaufsbefehl](../../native/TalCore/Activity.cs) das alte Angebot folgenlos ablehnen. Die neue Auswahl bestätigen, unterwegs laden und die Bestätigung wiederholen. Beide ursprünglich angebotenen Stiele müssen im Haus bleiben. Nur die neue Fahrt wird einmal bezahlt.
+
+**Kundengebote → Kosten und Absatz → Meine Ware.** Die [Bedienprobe](../../native/Tal/FreightChecks.cs) wählt zwei Lavendelstiele zu je einem Cent. Nach dem Wechsel zurück zu „Alle Gebote“ wird der Strauß vor dem nächsten Bild im Test gelöst. Die alte Zusage muss ohne Reservierung abgelehnt werden. [Meine Ware](../../native/Tal/StandBids.cs) zeigt dann beide neuen Chargen. Über „Alle Gebote“ erneut bestätigen und vor der Übergabe laden. In der Prüffahrt zahlt der Haushalt zwei Cent und der Hof erhält genau zwei Cent. Beim [Direktverkauf](../../native/Tal/Windows.cs) wird derselbe Verkaufsbefehl verwendet.
+
+**Zwei Lieferungen am selben Tag.** Im [Vertragstest](../../native/TalTests/DealTests.cs) ein Radieschen für eine Anfrage am Markt verkaufen. Eine Fortsetzung lässt den Vertrag am Haus ausfallen, eine zweite beliefert auch das Haus. Beim Laden müssen beide Verläufe mit ihrer jeweiligen Stückzahl und Kasse übereinstimmen. Ein nachträglich auf null gesetzter Abholbeleg darf bei eindeutigem [Warenbeleg der bezahlten Lieferung](../../native/TalCore/Deals.cs) den Erfolg nicht in einen Ausfall verwandeln. Ohne passenden Einzelbeleg gelten weiterhin die übrigen Vertragsprüfungen.
+
+**Zwölf Höfe je 168 Tage.** Den [Ausgangsstand 30d321e70ff8](https://github.com/themakina/Bloom-Prosper/commit/30d321e70ff8c8f09fb1c16bd4f31ff8ed0acf1e284b356c137b67cfef824e32) und diesen Stand mit `--balance-bilanz 12 168` prüfen. Alle 296 Zeilen zu Artikeln, Mengen und Kassen einschließlich der Küchenprobe stimmen überein. Wachstum und Ausbau laufen je zweimal pro Hof. Die Tabelle zählt jede Welt je Spielweise einmal.
+
+| Spielweise | Ernte | Rohverkauf | Verderb | Bestand am Ende |
+|---|---:|---:|---:|---:|
+| Wachstum | 7.583 | 7.583 | 0 | 0 |
+| Ausbau | 11.323 | 10.106 | 882 | 335 |
+
+Für Hof 263 ergeben sich bei Wachstum 642 Verkäufe aus 642 Stück. Im Ausbau verteilen sich 969 Stück auf 854 Verkäufe, 92 verdorbene Stücke und 23 im Lager. Der Abgleich prüft die Auswirkungen der geänderten Freigabe. Wie viele Menschen vor einer Ernte ihr Angebot an die Nachfrage anpassen, bleibt offen.
+
+**Langzeitvergleich auf demselben Spielcode.** In einem separaten Lauf mit `--plan-years 88 1 100 --welt` den Startwert 1662113247 zunächst am Stück und dann mit 16.331 Ladeproben fortsetzen. Der Vergleich mit `spieltest_probe.py --weltvergleich` bestätigt alle 100 Jahresstände über jeweils 5.600 Tage. Die Werte der sechs ausgewiesenen Jahresstände, Wegzähler und Ladezahlen stimmen mit der [Referenzwelt](Tests31/Weltvergleich-Linux.txt) überein. Laufzeiten sind vom Rechner abhängig. Der Einzelversuch deckt vier Haushalte und den vorbereiteten Warenbestand ab. Die vollständige Langzeitprüfung mit vielen eigenständig wirtschaftenden Betrieben bleibt offen.
+
+Die Gegenproben stellen widersprüchliche Daten gezielt im Kern her. Ob die veraltete Bestätigung bei normaler Mausbedienung noch erreichbar ist, bleibt offen. Es wird kein zusätzliches Spielstandfeld benötigt.
+
 ## Gartenberatung und Schichten für morgen
 
 [Spielcode db824b641bb6](https://github.com/themakina/Bloom-Prosper/commit/db824b641bb667e16ce2c1631810ff99ed91beb8d7692326023da8a8fc3a36ab) · [Prüfstand fedd0db50c70](https://github.com/themakina/Bloom-Prosper/commit/fedd0db50c7008ed48268a84ac0567add9ab173b6f757867b4145cee2e93761e) · [Linux-Protokoll](Tests31/Gartenfrist-Linux.txt)
