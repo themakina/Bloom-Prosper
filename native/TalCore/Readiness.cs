@@ -129,12 +129,12 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             if(lot.Store!=0)away+=lot.N;  // ↳ Ergänzt away um lot.N, falls lot.Store!=0
             else bound+=lot.N-usable;  // ↳ Führt den Alternativzweig aus
         }  // ↳ Ende von Schleife über S.Lots
-        int slots=Workshop.Slots-w.Batches.Count;  // ↳ Initialisiert slots mit Workshop.Slots-w.Batches.Count
-        int empty=g.RequiresContainer?Packs.Left(Library.Recipes[recipe].Pack):0;  // ↳ Initialisiert empty mit je nach g.RequiresContainer entweder Packs.Left… oder 0
+        int slots=StovePlaces(w);  // ↳ Freie Herdplätze, mit Glasheber auch Plätze fertiger Gläser.
+        int empty=g.RequiresContainer?Packs.Empty(Library.Recipes[recipe].Pack):0;  // ↳ Neue und gebürstete Gebinde.
         decimal water=S.Water.Can+S.Water.Well;  // ↳ Initialisiert water mit S.Water.Can+S.Water.Well
         decimal missing=Math.Max(0,g.Cost-F.Money);  // ↳ Initialisiert missing mit den größeren Wert aus (0,g.Cost-F.Money)
         string block=Player.Jobs.Count>0||Player.Next!=null?"Schließe zuerst deine Arbeit ab.":  // ↳ Initialisiert block mit je nach Player.Jobs.Count>0||Play… entweder "Schließe zuerst… oder slots<=0?"In…
-            slots<=0?"In dieser Küche sind alle drei Plätze belegt.":  // ↳ Verknüpft die Teilausdrücke mit <=
+            slots<=0?StoveBlock(w):  // ↳ Ohne Glasheber bleibt die bisherige Meldung.
             MissingPackage(recipe) is {} box?$"Ein Gebinde fehlt · {box.Name}, {box.Container!.Ml} ml.":  // ↳ Ruft MissingPackage mit recipe auf
             missing>0?$"Zum Einkochen fehlen {Euro.Show(missing)}.":  // ↳ Verknüpft die Teilausdrücke mit >
             free<g.Count?$"Es fehlen {g.Count-free} × {g.Ingredient} in dieser Güte am Haus.":  // ↳ Verknüpft die Teilausdrücke mit <

@@ -675,12 +675,12 @@ BP-047.02	Teichgrund gegen Steine polstern	population	Bloom Population	Geplant	�
 BP-047.03	Ein Leck in der Teichfolie flicken	population	Bloom Population	Geplant	–
 BP-047.04	Ufer bis zum Anwachsen befestigen	population	Bloom Population	Geplant	–
 BP-047.05	Pflanzkörbe nach Wassertiefe versetzen	population	Bloom Population	Geplant	–
-BP-047.06	Laub vor dem Absinken abschöpfen	population	Bloom Population	Geplant	–
+BP-047.06	Laub vor dem Absinken abschöpfen	population	Bloom Population	Kein Modellauftrag	–
 BP-047.07	Oberflächenreiniger in Windrichtung setzen	population	Bloom Population	Geplant	–
 BP-047.08	Schlamm nur abschnittsweise absaugen	population	Bloom Population	Geplant	–
-BP-047.09	Warme Nächte mit Belüftung überbrücken	population	Bloom Population	Geplant	–
-BP-047.10	Gasaustausch unter der Eisdecke erhalten	population	Bloom Population	Geplant	–
-BP-047.11	Futter nach Wassertemperatur dosieren	population	Bloom Population	Geplant	–
+BP-047.09	Warme Nächte mit Belüftung überbrücken	population	Bloom Population	Kein Modellauftrag	–
+BP-047.10	Gasaustausch unter der Eisdecke erhalten	population	Bloom Population	Kein Modellauftrag	–
+BP-047.11	Futter nach Wassertemperatur dosieren	population	Bloom Population	Kein Modellauftrag	–
 BP-048.03	Futterreste in der Wurmkiste prüfen	recycling	Reststoffe	Geplant	–
 BP-048.04	Herbstlaub zwischen Winterquartier und Rotte aufteilen	recycling	Reststoffe	Geplant	–
 BP-048.05	Reifen Kompost direkt in die Schubkarre sieben	recycling	Reststoffe	Geplant	–
@@ -716,9 +716,9 @@ BP-068.11	Kühlakkus zwischen Touren wechseln	trace	Herkunft	Geplant	–
 BP-068.12	Stapelboxen für Kleinteile	trace	Herkunft	Geplant	–
 BP-070.02	Obst in Pressgängen aufteilen	production	Bloom Production	Geplant	–
 BP-070.03	Grobe Fruchtrückstände aus Saft filtern	production	Bloom Production	Geplant	–
-BP-070.04	Flaschen für Wiederbefüllung bürsten	production	Bloom Production	Geplant	–
-BP-070.05	Abfüllverluste mit Trichter begrenzen	production	Bloom Production	Geplant	–
-BP-070.06	Gläser in Etappen entnehmen	production	Bloom Production	Geplant	–
+BP-070.04	Flaschen für Wiederbefüllung bürsten	production	Bloom Production	Kein Modellauftrag	–
+BP-070.05	Abfüllverluste mit Trichter begrenzen	production	Bloom Production	Kein Modellauftrag	–
+BP-070.06	Gläser in Etappen entnehmen	production	Bloom Production	Kein Modellauftrag	–
 BP-073.01	Geschenkpakete nach Nettogewicht füllen	production	Bloom Production	Geplant	–
 BP-075.01	Reifendruck vor der Tour prüfen	machines	Geräte	Geplant	–
 BP-075.02	Starthilfe aus dem Fuhrpark	machines	Geräte	Geplant	–

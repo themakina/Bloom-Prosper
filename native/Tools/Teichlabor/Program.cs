@@ -61,7 +61,8 @@ foreach(string layout in new[]{"mixed","mixed-reeds","split","split-reeds"}){  /
         Check(v.F.Money==400+sales-costs,"Geldbilanz");  // ↳ Prüft „Geldbilanz“
         var stock=ponds.Select(id=>v.PoolAt(id)!).ToArray();  // ↳ Initialisiert stock mit ein Array aus ponds.Select(id=>v.PoolAt(id)!)
         int born=stock.Sum(p=>p.Carp.Born+p.Tench.Born);  // ↳ Initialisiert born mit die Summe für stock
-        Check(stock.Sum(p=>p.Total)+sold+v.S.Spoiled+v.Stock==4+born,"Mengenbilanz");  // ↳ Prüft „Mengenbilanz“
+        int died=stock.Sum(p=>p.Carp.Died+p.Tench.Died);  // ↳ Zählt die Fische, die bei Sauerstoffmangel verendet sind (BP-047.10)
+        Check(stock.Sum(p=>p.Total)+sold+v.S.Spoiled+v.Stock+died==4+born,"Mengenbilanz");  // ↳ Prüft „Mengenbilanz“ mit verendeten Fischen als eigenem Abgang
         if(day%28==0){  // ↳ Führt den Zweig aus, wenn day%28==0
             var bytes=ValleyStore.Encode(v);  // ↳ Initialisiert bytes mit ValleyStore.Encode(v)
             v=ValleyStore.Decode(bytes);loads++;  // ↳ Setzt v auf ValleyStore.Decode(bytes)
@@ -70,6 +71,6 @@ foreach(string layout in new[]{"mixed","mixed-reeds","split","split-reeds"}){  /
     }  // ↳ Ende von Zählschleife
     Check(sold>0&&carp+tench==sold,"Absatz");  // ↳ Prüft „Absatz“
     Console.WriteLine(JsonSerializer.Serialize(new{seed,layout,years,days,sold,carp,tench,clean,loads,mornings,  // ↳ Gibt JsonSerializer.Serialize… aus
-        spoiled=v.S.Spoiled,costs,sales,cash=v.F.Money,minutes=Math.Round(minutes,1),metres=Math.Round(v.S.Distance,1),  // ↳ Ergänzt die Argumente von JsonSerializer.Serialize
+        spoiled=v.S.Spoiled,died=ponds.Sum(id=>v.PoolAt(id)!.Carp.Died+v.PoolAt(id)!.Tench.Died),costs,sales,cash=v.F.Money,minutes=Math.Round(minutes,1),metres=Math.Round(v.S.Distance,1),  // ↳ Ergänzt die Argumente von JsonSerializer.Serialize, darunter die verendeten Fische
         sha256=Convert.ToHexString(SHA256.HashData(ValleyStore.Encode(v))),elapsedMs=watch.ElapsedMilliseconds}));  // ↳ Ergänzt die Argumente von JsonSerializer.Serialize
 }  // ↳ Ende von Schleife über new[]{"mixed","mixed-reeds"…
