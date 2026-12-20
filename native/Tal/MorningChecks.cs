@@ -3,8 +3,29 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
 public partial class Main  // ↳ Definiert die Klasse Main
 {  // ↳ Beginn von Main
+    IEnumerable<int> CareTrafficChecks(){  // ↳ Den Pflegevergleich über die echte Tagesplanung bedienen.
+        LoadWorld(Valley.Create(263));yield return 0;  // ↳ Ein Hof ohne Modell oder frühere Gewohnheiten.
+        Must(V.Area("hoe",new(0,0),new(4,0)).Ok,"Drei Beete für die Pflegewege");Drain();  // ↳ Die Auswahl soll mehrere sinnvolle Rundengrößen bieten.
+        Must(V.Area("sow",new(0,0),new(4,0),"radish").Ok,"Radieschen säen");Drain();  // ↳ Nur normale Spielaufträge erzeugen den Bestand.
+        int moisture=3;foreach(var t in V.F.Tiles){t.Soil.Moisture=moisture;moisture+=10;}  // ↳ Das erste Beet braucht am dringendsten Wasser.
+        Must(V.Order("walk",V.Market.Door).Ok,"Gemeinsamer Start am Markt");Drain();  // ↳ Die Spielerfigur erreicht die Ausgabe zu Fuß.
+        int stock=V.InStore("compost");Must(V.Checkout(V.QuoteBasket([new("compost",1)])).Ok&&V.BookCourier(V.PendingPurchase!,0).Ok,"Lieferweg anstoßen");  // ↳ Die Fracht ist von der geplanten Pflege unabhängig.
+        for(int i=0;i<500&&V.Helper.Next==null;i++)V.Advance(.02);  // ↳ Mira soll bereits unterwegs sein.
+        Open("options");yield return 0;Hit("Bloom Intelligence");yield return 0;Hit("Tagesplanung");yield return 0;  // ↳ Zugang wie im laufenden Spiel.
+        Hit("Pflegewege vergleichen");yield return 0;  // ↳ Den eigenen Auftrag noch nicht erteilen.
+        for(int i=0;i<600&&Ui.SuggestionPending;i++)yield return 0;  // ↳ Auch eine rein lokale Auswertung darf abschließen.
+        yield return 0;var cash=V.F.Money;var water=V.S.Water.Total;  // ↳ Einmalige Kosten und Wasserverbrauch getrennt betrachten.
+        Must(Ui.Proposal is {Available:true,Selected:"all"} ticket&&ticket.Pick!.Label.Contains("Fracht ")&&!ticket.Pick.Label.Contains("Fracht 0 ·"),"Gemeinsame Felder mit Mira");  // ↳ Es muss eine konkrete Überschneidung vorliegen.
+        Hit("Wählen urgent");yield return 0;  // ↳ Ein einziges dringendes Beet direkt auswählen.
+        Must(Ui.Proposal!.Selected=="urgent"&&V.Player.Jobs.Count==0&&V.S.Water.Total==water&&V.Helper.Next!=null,"Auswahl startet nichts");  // ↳ Keine Verdrängung der bezahlten Lieferung.
+        Hit("Pflegeweg starten");yield return 0;Must(Panel==""&&V.Player.Jobs.Count>0&&V.Helper.Jobs.Count>0,"Zwei laufende Wege");  // ↳ Erst die Freigabe setzt die Figur in Bewegung.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;Drain();yield return 0;  // ↳ Keine zweite Auswahl beim Laden.
+        Must(V.F.Tiles.Count(V.Game.Wet)==1&&V.Game.Wet(V.F.Tiles.First())&&V.S.Water.Total>water&&V.F.Money==cash&&V.InStore("compost")==stock+1,"Nur das dringende Beet und eine Lieferung");  // ↳ Beide Ziele und die unveränderte Kasse prüfen.
+        GD.Print("OK PFLEGEVERKEHR 3D · gemeinsame Felder mit Mira, Auswahl ohne Start, ein dringendes Beet und eine Zustellung nach Laden");  // ↳ Den bestätigten Bedienweg kennzeichnen.
+    }  // ↳ Ende der Tagesplanprobe.
     IEnumerable<int> MorningChecks(){  // ↳ Definiert MorningChecks mit Rückgabetyp IEnumerable<int>
         if(!Testing)throw new InvalidOperationException("Nur im isolierten Testhof.");  // ↳ Lehnt die Eingabe mit InvalidOperationException ab, falls !Testing
+        foreach(int frame in CareTrafficChecks())yield return frame;  // ↳ Den Vergleich unabhängig von den übrigen Morgenproben prüfen.
         LoadWorld(Valley.Create(263));yield return 0;  // ↳ Ruft LoadWorld mit Valley.Create(263) auf
         Must(V.Area("hoe",new(0,0),new(2,0)).Ok,"zwei Beete");  // ↳ Prüft „zwei Beete“
         Drain();  // ↳ Ruft Drain auf
