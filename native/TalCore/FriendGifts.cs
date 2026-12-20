@@ -20,13 +20,16 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um Geschenke
     public const int GiftLoved=45,GiftLiked=20,GiftNeutral=10,GiftDisliked=-20,GiftGrade=5,GiftBirthday=3,GiftWeek=7;  // ↳ Punkte je Vorliebe, Zuschlag je Güte, Geburtstagsfaktor und Wochenlänge
     public static readonly string[] TasteNames=["Mag es nicht","Neutral","Mag es","Lieblingsgeschenk"];  // ↳ Anzeigenamen der Vorlieben in der Reihenfolge von GiftTaste
 
-    // Vorliebe einer Person für eine Ware: Abneigung vor Lieblingsware, dann dieselbe Schauklasse wie eine Lieblingsware.
+    // Vorliebe einer Person für eine Ware: Abneigung vor Lieblingsgeschenk. „Mag es“ gilt für Waren, die der Haushalt an der
+    // Haustür bevorzugt kauft (Favorite), und für Waren derselben Schauklasse wie ein Lieblingsgeschenk. Alles andere ist neutral.
     public GiftTaste Taste(int id,string k){  // ↳ Wirkung einer Ware als Geschenk
         if(id is <2 or >5||!Content.Goods.ContainsKey(k))return GiftTaste.Neutral;  // ↳ Unbekannte Personen und Waren bleiben neutral
-        if(FriendCards.Card(id).Dislikes.Contains(k))return GiftTaste.Disliked;  // ↳ Die feste Abneigung der Person
-        if(Favorite(id,k))return GiftTaste.Loved;  // ↳ Dieselbe Lieblingsware wie an der Haustür
+        var card=FriendCards.Card(id);  // ↳ Feste Angaben der Person
+        if(card.Dislikes.Contains(k))return GiftTaste.Disliked;  // ↳ Die feste Abneigung der Person
+        if(card.Loves.Contains(k))return GiftTaste.Loved;  // ↳ Eines der wenigen Lieblingsgeschenke
+        if(Favorite(id,k))return GiftTaste.Liked;  // ↳ Was der Haushalt an der Haustür gern kauft, mag er auch geschenkt
         var kind=ShowBook.ClassOf(k);  // ↳ Schauklasse der Ware
-        return kind!=null&&kind.Items.Any(x=>x!=k&&Favorite(id,x))?GiftTaste.Liked:GiftTaste.Neutral;  // ↳ Verwandte Waren mag die Person, alles andere ist neutral
+        return kind!=null&&kind.Items.Any(x=>x!=k&&card.Loves.Contains(x))?GiftTaste.Liked:GiftTaste.Neutral;  // ↳ Verwandte Waren eines Lieblingsgeschenks mag die Person ebenfalls
     }  // ↳ Ende von Taste
     // Bekannt ist eine Vorliebe ab Gute Nachbarschaft, eine Lieblingsware schon ab Nachbarschaft, sonst nach dem ersten Geschenk dieser Ware.
     public bool TasteKnown(int id,string k)=>FriendLevel(id)>=2||FriendLevel(id)>=1&&Taste(id,k)==GiftTaste.Loved||FriendOf(id)?.Learned.Contains(k)==true;  // ↳ Darf die Bedienung die Wirkung nennen

@@ -67,9 +67,12 @@ public static class FriendTests  // ↳ Bündelt die Proben der Freundschaft.
         Check(FriendCards.All.Values.Select(c=>(c.BirthSeason,c.BirthPart)).Distinct().Count()==4,"Verschiedene Geburtstage");  // ↳ Kein Tag mit zwei Geburtstagen.
         foreach(var c in FriendCards.All.Values){  // ↳ Je Person die Vorlieben prüfen.
             Check(c.Dislikes.All(k=>!probe.Favorite(c.Id,k)&&probe.Taste(c.Id,k)==GiftTaste.Disliked),$"Abneigung von {c.Id} ist keine Lieblingsware");  // ↳ Keine widersprüchliche Vorliebe.
-            Check(probe.Loved(c.Id).Count>=2&&probe.F.Seeds.ContainsKey(c.Seed),$"Lieblingswaren und Saatgut von {c.Id}");  // ↳ Mindestens zwei Lieblingswaren, Saatgut mit Lagerplatz.
+            Check(probe.Loved(c.Id).Order().SequenceEqual(c.Loves.Order())&&c.Loves.Count is >=3 and <=6&&probe.F.Seeds.ContainsKey(c.Seed),$"Lieblingswaren und Saatgut von {c.Id}");  // ↳ Wenige feste Lieblingswaren, Saatgut mit Lagerplatz.
             for(int length=1;length<=28;length++)Check(Valley.BirthDate(c,length) is var d&&d>=1&&d<=length&&(length==1||d<length),$"Geburtstag {c.Id} bei {length} Tagen");  // ↳ Nie auf dem Schautag am Ende der Jahreszeit.
         }  // ↳ Ende der Karten
+        // „Mag es“: was der Haushalt an der Haustür bevorzugt kauft, und Waren derselben Schauklasse wie ein Lieblingsgeschenk.
+        Check(probe.Favorite(4,"lambslettuce")&&probe.Taste(4,"lambslettuce")==GiftTaste.Liked&&!probe.Favorite(4,"quince")&&probe.Taste(4,"quince")==GiftTaste.Liked&&  // ↳ Feldsalat und Quitte im Café.
+            probe.Taste(4,"radish")==GiftTaste.Neutral&&probe.Taste(4,"apple")==GiftTaste.Loved,"Vorlieben im Café");  // ↳ Radieschen neutral, Apfel Lieblingsgeschenk.
         Check(Valley.FriendLevelOf(0)==0&&Valley.FriendLevelOf(59)==0&&Valley.FriendLevelOf(60)==1&&Valley.FriendLevelOf(899)==4&&  // ↳ Schwellen der Stufen.
             Valley.FriendLevelOf(900)==5&&Valley.FriendLevelOf(Valley.FriendMax)==5,"Stufenschwellen");  // ↳ Herzensfreundschaft ab 900.
         Check(ActionDirectory.Standard.Find(FriendChat.Key) is {} adapter&&ActionDirectory.Standard.In("relations").Contains(adapter.Spec)&&  // ↳ Die Gesprächszeile ist registriert.
@@ -180,7 +183,7 @@ public static class FriendTests  // ↳ Bündelt die Proben der Freundschaft.
         string name=w.S.People[2].Name;  // ↳ Aktueller Name der Person.
         Check(w.Notices.Any(n=>n.Path=="friends"&&n.Kind==BulletinKind.Farm&&n.Text.StartsWith($"Brief von {name}",StringComparison.Ordinal)&&  // ↳ Brief der Stufe 1.
             n.Text.Contains("Lieblingsgeschenke:",StringComparison.Ordinal)&&n.Text.Contains("Geburtstag: Frühling 5",StringComparison.Ordinal)),"Brief verrät Vorlieben und Geburtstag");  // ↳ Mit Ortsverweis zur Freundschaftsseite.
-        Check(w.FriendNews().SequenceEqual([$"Morgen hat {name} Geburtstag. Ein Geschenk zählt dann dreifach."]),"Hofpost am Vortag");  // ↳ Ab Stufe 1 bekannt.
+        Check(w.FriendNews().SequenceEqual([($"Morgen hat {name} Geburtstag. Ein Geschenk zählt dann dreifach.",w.AddressOf(2).Id)]),"Hofpost am Vortag");  // ↳ Ab Stufe 1 bekannt, mit dem Wohnhaus als Ort.
         Sleep(w);  // ↳ Tag 5, der Geburtstag.
         w.Observe();  // ↳ Hofpost am Morgen.
         Check(w.Notices.Any(n=>n.Path=="friends"&&n.Text==$"Heute hat {name} Geburtstag. Ein Geschenk zählt heute dreifach.")&&w.BirthdayToday(2)&&  // ↳ Erinnerung am Tag selbst.

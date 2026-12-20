@@ -477,7 +477,8 @@ public partial class Main  // ↳ Verbindet die Weltprüfung mit den sichtbaren 
         phase="Person";  // ↳ Setzt phase auf "Person"
         var neighbour=V.Buyers.First();  // ↳ Initialisiert neighbour mit V.Buyers.First()
         Meet(neighbour,size*.5f);yield return 0;  // ↳ Ruft Meet auf
-        Ui.AuditPerson(neighbour.Name,"Person folgen","Person nah","Person Wohnhaus","Person Dorfhandel");  // ↳ Ruft Ui.AuditPerson auf
+        Ui.AuditPerson(neighbour.Name,"Person folgen","Person nah","Person Wohnhaus","Person Dorfhandel",  // ↳ Ruft Ui.AuditPerson auf
+            V.MeetBlock(neighbour.Id)==""?"Person Plaudern":"Person Hingehen","Person Freundschaft");  // ↳ Dazu die Freundschaftszeile (BP-058.01).
         Hit("Person Wohnhaus");yield return 0;  // ↳ Löst „Person Wohnhaus“ im Test aus
         Must(Panel=="info"&&Target?.Owner==neighbour.Id,"Wohnhaus aus der Karte");  // ↳ Prüft „Wohnhaus aus der Karte“
         Open("");yield return 0;  // ↳ Ruft Open mit "" auf

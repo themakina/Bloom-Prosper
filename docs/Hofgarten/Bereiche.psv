@@ -418,3 +418,5 @@
 021 134 115 014|Kern|native/TalCore|ChairPlacement
 058 083 066 025|Kern|native/TalCore|Friendship FriendGifts Freundschaft.psv
 058 083 066|Kerntest|native/TalTests|FriendTests
+058 083 105|Client|native/Tal|FriendsPanel
+058 083 105|Clienttest|native/Tal|FriendChecks

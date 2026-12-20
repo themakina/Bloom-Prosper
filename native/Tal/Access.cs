@@ -199,6 +199,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             index.Add(new("Komposter","Pflanzliche Reste am Haus sammeln","Kompost Dünger Recycling Kreislauf Sammelbox",1,()=>OpenFreight(5)));  // ↳ Ergänzt new("Komposter","Pflanzliche… in index
             index.Add(new("Ortsentwicklung","Wohnplätze und Nachfrage im Marktviertel","Stadt Dorf Bevölkerung Wachstum Bewohner Zuzug Attraktivität Haus Baugebiet",1,OpenSettlement));  // ↳ Derselbe Einstieg wie über die Karte.
             index.Add(new("Dorfhandel","Anfragen und Preisverlauf","Lieferung Auftrag Kunde Marktpreis Geschichte",1,()=>App.Open("village")));  // ↳ Ergänzt new("Dorfhandel","Anfragen und… in index
+            index.Add(new("Freunde im Dorf","Freundschaft, Plaudern und Geschenke","Freundschaft Freunde Nachbarn Nachbarschaft Geschenk Geburtstag Plaudern Gespräch Beziehung Dorfbewohner",1,()=>App.Open("friends")));  // ↳ Führt zur Freundschaftsseite (BP-058.01).
             index.Add(new("Pflanzenbuch","Arten, Kulturen und eigene Notizen","Enzyklopädie Lexikon Botanik Herbarium Flora",1,()=>OpenPlant(Flora.Profiles[App.Crop].Ref)));  // ↳ Ergänzt new("Pflanzenbuch","Arten,… in index
             index.Add(new("Hofatlas","Inhalte und Gebinde","Kataloge Leergut Sorten Obstbau Maschinen Rezepte Zubehör Flaschen Gläser",1,()=>OpenCatalog("sort.discovery")));  // ↳ Ergänzt new("Hofatlas","Inhalte und… in index
             foreach(var entry in Valley.Library.Varieties.Values)  // ↳ Verarbeitet jedes entry aus Valley.Library.Varieties.Values

@@ -117,7 +117,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
     Vector2 last;  // ↳ Legt last vom Typ Vector2 an
     int previousSignal;  // ↳ Legt previousSignal vom Typ int an
     internal bool Photo;  // ↳ Legt Photo vom Typ bool an
-    internal bool Frozen=>Photo||Ui?.Examining==true||Ui?.Explaining==true||Paused||Panel is "nature" or "retreat" or "morning" or "route" or "flock" or "fishery" or "preserves" or "flora" or "seedbank" or "catalog" or "freight" or "farm" or "staff" or "profiles" or "day" or "help" or "graphics" or "options" or "shop" or "village" or "ledger" or "desk";  // ↳ Frozen liefert Photo||Ui?.Examining==true||Ui?.Explaining…
+    internal bool Frozen=>Photo||Ui?.Examining==true||Ui?.Explaining==true||Paused||Panel is "nature" or "retreat" or "morning" or "route" or "flock" or "fishery" or "preserves" or "flora" or "seedbank" or "catalog" or "freight" or "farm" or "staff" or "profiles" or "day" or "help" or "graphics" or "options" or "shop" or "village" or "ledger" or "desk" or "friends";  // ↳ Frozen liefert Photo||Ui?.Examining==true||Ui?.Explaining…
     internal Site? Target=>Selected>0?V.By(Selected):null;  // ↳ Target liefert je nach Selected>0 entweder V.By(Selected) oder null
     internal int Density;  // ↳ Legt Density vom Typ int an
     internal static string[] CropsList=>cropKeys;  // ↳ CropsList liefert cropKeys

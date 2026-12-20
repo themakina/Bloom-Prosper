@@ -43,8 +43,9 @@ public sealed class FriendLedger  // ↳ Speicherteil der Freundschaften im Spie
         People.Select(f=>f.Id).Distinct().Count()==People.Count;  // ↳ Kein Haushalt erscheint doppelt
 }  // ↳ Ende von FriendLedger
 
-// Feste Angaben je Dorfhaushalt aus Freundschaft.psv: Vorstellung, Geburtstag, Abneigung, Gegengeschenk, Tipp, Briefe, Geschichten.
-public sealed record NeighbourCard(int Id,string Hello,int BirthSeason,int BirthPart,IReadOnlyList<string> Dislikes,  // ↳ Datenzeile einer Person
+// Feste Angaben je Dorfhaushalt aus Freundschaft.psv: Vorstellung, Geburtstag, Lieblingsgeschenke, Abneigung, Gegengeschenk,
+// Tipp, Briefe, Geschichten. Die Lieblingsgeschenke sind bewusst wenige, damit sie im Spiel etwas Besonderes bleiben.
+public sealed record NeighbourCard(int Id,string Hello,int BirthSeason,int BirthPart,IReadOnlyList<string> Loves,IReadOnlyList<string> Dislikes,  // ↳ Datenzeile einer Person
     string DislikeReason,string Seed,string Tip,IReadOnlyList<string> Letters,IReadOnlyList<string> Stories);  // ↳ Briefe für Stufe 1 bis 5, Geschichten für Stufe 3 bis 5
 
 public static class FriendCards  // ↳ Lädt die festen Angaben der vier Dorfhaushalte
@@ -67,7 +68,7 @@ public static class FriendCards  // ↳ Lädt die festen Angaben der vier Dorfha
             if(a.Length<4||a.Any(string.IsNullOrWhiteSpace))throw new InvalidDataException("Freundschaft · unvollständige Zeile "+line);  // ↳ Kein Feld darf fehlen
             int id=Number(a[1],2,5);  // ↳ Nur die vier Dorfhaushalte haben Freundschaften
             bool added=a[0] switch{  // ↳ Ordnet die Zeile nach ihrer Art zu
-                "person"=>a.Length==9&&people.TryAdd(id,a),  // ↳ Eine Personenzeile je Haushalt
+                "person"=>a.Length==10&&people.TryAdd(id,a),  // ↳ Eine Personenzeile je Haushalt
                 "brief"=>a.Length==4&&Text(a[3])&&letters.TryAdd((id,Number(a[2],1,5)),a[3]),  // ↳ Ein Brief je Haushalt und Stufe
                 "geschichte"=>a.Length==4&&Text(a[3])&&stories.TryAdd((id,Number(a[2],3,5)),a[3]),  // ↳ Eine Geschichte je Haushalt und Stufe ab 3
                 _=>false};  // ↳ Unbekannte Arten sind ein Fehler
@@ -77,11 +78,14 @@ public static class FriendCards  // ↳ Lädt die festen Angaben der vier Dorfha
         for(int id=2;id<=5;id++){  // ↳ Jeder Dorfhaushalt braucht eine vollständige Karte
             if(!people.TryGetValue(id,out var p))throw new InvalidDataException("Freundschaft · Person fehlt "+id);  // ↳ Ohne Personenzeile kein Start
             string[] dislikes=p[5].Split(' ',StringSplitOptions.RemoveEmptyEntries);  // ↳ Abneigungen als Warenschlüssel
+            string[] loves=p[9].Split(' ',StringSplitOptions.RemoveEmptyEntries);  // ↳ Lieblingsgeschenke als Warenschlüssel
+            if(loves.Length is <3 or >6||loves.Distinct().Count()!=loves.Length||!loves.All(k=>Valley.Content.Goods.ContainsKey(k)&&Valley.Produce(k))||loves.Intersect(dislikes).Any())  // ↳ Wenige eigene Erzeugnisse, keine doppelt, keine zugleich abgelehnt
+                throw new InvalidDataException("Freundschaft · Lieblingsgeschenke ungültig "+id);  // ↳ Eine fehlerhafte Tabelle bricht den Start ab
             if(!Text(p[2])||!Text(p[6])||dislikes.Length is <1 or >4||!dislikes.All(Valley.Content.Goods.ContainsKey)||  // ↳ Texte und Abneigungen müssen gültig sein
                !Valley.Content.Crop(p[7])||!Tips.Contains(p[8]))throw new InvalidDataException("Freundschaft · Person unvollständig "+id);  // ↳ Gegengeschenk ist eine Kultur, der Tipp eine bekannte Art
             var mail=Enumerable.Range(1,5).Select(n=>letters.TryGetValue((id,n),out var t)?t:throw new InvalidDataException($"Freundschaft · Brief {n} fehlt bei {id}")).ToArray();  // ↳ Für jede Stufe ein Brief
             var tales=Enumerable.Range(3,3).Select(n=>stories.TryGetValue((id,n),out var t)?t:throw new InvalidDataException($"Freundschaft · Geschichte {n} fehlt bei {id}")).ToArray();  // ↳ Für Stufe 3 bis 5 je eine Geschichte
-            all[id]=new(id,p[2],Number(p[3],0,3),Number(p[4],1,12),dislikes,p[6],p[7],p[8],mail,tales);  // ↳ Legt die geprüfte Karte ab
+            all[id]=new(id,p[2],Number(p[3],0,3),Number(p[4],1,12),loves,dislikes,p[6],p[7],p[8],mail,tales);  // ↳ Legt die geprüfte Karte ab
         }  // ↳ Ende der Haushalte
         return all;  // ↳ Liefert die vier Karten
     }  // ↳ Ende von Read
@@ -100,6 +104,10 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um Freundschaften
     public const double FriendReach=3,FriendDoor=2.5;  // ↳ Höchstabstand draußen und an der Haustür in Metern
     public static readonly int[] FriendSteps=[0,60,180,360,600,900];  // ↳ Punkte, ab denen die Stufen 0 bis 5 gelten
     public static readonly string[] FriendNames=["Fremd","Nachbarschaft","Gute Nachbarschaft","Freundschaft","Enge Freundschaft","Herzensfreundschaft"];  // ↳ Namen der Stufen, bewusst anders als Kundenbuch und Vertrauen
+    // Kurzfassung dessen, was eine Stufe bringt, für die Freundschaftsseite. Gleiche Folge wie die Briefe in Rewards.
+    public static string FriendPerk(int level)=>level switch{  // ↳ Wirkung der Stufe in wenigen Worten
+        1=>"Lieblingsgeschenke und Geburtstag erfahren",2=>"Tipps beim Plaudern, alle Vorlieben bekannt",3=>"Saatgut als Dank",  // ↳ Stufen 1 bis 3
+        4=>$"Plaudern senkt die Müdigkeit um {FriendRelief} Prozentpunkte",5=>"Saatgut zu jeder Jahreszeit",_=>""};  // ↳ Stufen 4 und 5, sonst nichts
     public static int FriendLevelOf(int points){  // ↳ Stufe zu einer Punktzahl
         int level=0;  // ↳ Beginnt bei Fremd
         while(level<5&&points>=FriendSteps[level+1])level++;  // ↳ Steigt, solange die nächste Schwelle erreicht ist
@@ -135,15 +143,15 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um Freundschaften
     }  // ↳ Ende von BirthdayChild
     public string BirthdayLine()=>BirthdayChild() is {} a?$"Heute hat {a.Name} Geburtstag":"";  // ↳ Zeile für den Talboten, leer ohne Geburtstag
     // Hofpost am Morgen: bekannte Geburtstage heute und morgen. Bekannt ist ein Geburtstag ab Stufe 1.
-    internal IEnumerable<string> FriendNews(){  // ↳ Meldungen zum Geburtstag für die Hofpost
+    internal IEnumerable<(string Text,int Site)> FriendNews(){  // ↳ Meldungen zum Geburtstag für die Hofpost, mit dem Wohnhaus als Ort
         int length=F.Options.Length;  // ↳ Länge der Jahreszeit
         int season=F.Season,date=F.Date+1;  // ↳ Kalendertag von morgen
         if(date>length){date=1;season=(season+1)%4;}  // ↳ Morgen beginnt eine neue Jahreszeit
         for(int id=2;id<=5;id++){  // ↳ Prüft alle vier Haushalte
             if(FriendLevel(id)<1)continue;  // ↳ Unbekannte Geburtstage bleiben ungenannt
             var b=Birthday(id);  // ↳ Geburtstag der Person
-            if(b.Season==F.Season&&b.Date==F.Date)yield return $"Heute hat {Who(id)} Geburtstag. Ein Geschenk zählt heute dreifach.";  // ↳ Erinnerung am Tag selbst
-            else if(b.Season==season&&b.Date==date)yield return $"Morgen hat {Who(id)} Geburtstag. Ein Geschenk zählt dann dreifach.";  // ↳ Vorwarnung am Vortag
+            if(b.Season==F.Season&&b.Date==F.Date)yield return ($"Heute hat {Who(id)} Geburtstag. Ein Geschenk zählt heute dreifach.",HomeOf(id));  // ↳ Erinnerung am Tag selbst
+            else if(b.Season==season&&b.Date==date)yield return ($"Morgen hat {Who(id)} Geburtstag. Ein Geschenk zählt dann dreifach.",HomeOf(id));  // ↳ Vorwarnung am Vortag
         }  // ↳ Ende der Haushalte
     }  // ↳ Ende von FriendNews
 
@@ -296,7 +304,7 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um Freundschaften
         var card=FriendCards.Card(f.Id);string name=Who(f.Id);  // ↳ Angaben und Name der Person
         for(int level=before+1;level<=f.Reached;level++){  // ↳ Jede neue Stufe genau einmal
             string reward=level switch{  // ↳ Wirkung der Stufe
-                1=>$"Lieblingsgeschenke: {string.Join(", ",LovedNames(f.Id).Take(4))}. Geburtstag: {BirthdayText(f.Id)}.",  // ↳ Verrät Vorlieben und Geburtstag
+                1=>$"Lieblingsgeschenke: {string.Join(", ",LovedNames(f.Id))}. Geburtstag: {BirthdayText(f.Id)}.",  // ↳ Verrät alle Lieblingsgeschenke und den Geburtstag
                 2=>$"Ab jetzt verrät {name} beim Plaudern einen Tipp und alle Vorlieben.",  // ↳ Tipp und alle Vorlieben
                 3=>GiveSeeds(card.Seed,FriendSeeds,name) is var n&&n>0?$"Im Umschlag: {Portions(n)} {Content.Goods[card.Seed].Name}.":"",  // ↳ Saatgut als Gegengeschenk
                 4=>$"Plaudern mit {name} senkt ab jetzt deine Müdigkeit um {FriendRelief} Prozentpunkte.",  // ↳ Erholung im Gespräch
@@ -323,7 +331,7 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um Freundschaften
         if(f.Seeded>0&&(f.Seeded-1)/length==season)return "";  // ↳ In dieser Jahreszeit schon geschenkt
         var fresh=Content.Goods.Keys.Where(k=>Content.Crop(k)&&F.Seeds.ContainsKey(k)&&Content.Goods[k].Season.Contains(F.Season))  // ↳ Kulturen mit Saatzeit jetzt
             .Order(StringComparer.Ordinal).ToList();  // ↳ Feste Reihenfolge
-        var crops=fresh.Where(k=>Favorite(f.Id,k)).ToList();  // ↳ Zuerst Lieblingskulturen der Person
+        var crops=fresh.Where(FriendCards.Card(f.Id).Loves.Contains).ToList();  // ↳ Zuerst Lieblingskulturen der Person
         string own=FriendCards.Card(f.Id).Seed;  // ↳ Gegengeschenk der Stufe 3 als Ersatz
         if(crops.Count==0&&fresh.Contains(own))crops.Add(own);  // ↳ Ohne Lieblingskultur in der Saison das eigene Saatgut
         if(crops.Count==0)crops=fresh;  // ↳ Sonst irgendeine Kultur, die jetzt gesät wird
