@@ -11,6 +11,7 @@ public sealed record SeedDraft(int Site,BedSlice? Slice,string Crop,int Density)
 }  // ↳ Ende des Aussaatentwurfs.
 public sealed record SeedReview(SeedDemand? Demand,int Preordered,string Block);  // ↳ Trennt fehlende Fläche, offene Vorbestellungen und die tatsächliche Freigabe.
 public readonly record struct OutletPickup(int Day,int Grade,int Required,int Stock,int Growing,int Planned,int Missing,bool Partial){  // ↳ Beschreibt die Verteilung eines Abends im Saatplan ohne Speicherzustand.
+    public int? PartialFrom {get;init;}  // ↳ Zeigt die vereinbarte Schwelle im unverbindlichen Saatplan.
     public int PlanReady {get;init;}  // ↳ Passende Planware vor der Abholung. Planned enthält nur die davon voraussichtlich abgeholten Stücke.
 }  // ↳ Ende der Terminangaben im Saatplan.
 public readonly record struct SeedMarketView(decimal Unit,int Local,int Home,int Cold,  // ↳ Heutiger Marktpreis des ersten Stücks, heutige Zugänge im Dorf und frei verkäufliche Vorräte dieser Kultur.
@@ -168,6 +169,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             grade<deal.Grade?"Güte zu niedrig. Prüfe Abstand, Düngung und Frostschutz vor der Aussaat.":  // ↳ Weist auf die vertragliche Gütegrenze hin.
             rows.All(r=>r.Day<first)?"Die Abholung liegt vor der Reife. Prüfe vorhandene Ware oder eine frühere Kultur.":  // ↳ Ein zu später Ertrag kann keinen früheren Termin bedienen.
             !rows.Any(r=>r.Day>=first&&r.Day<=until)?"Kein Termin in der Frischezeit. Prüfe eine spätere Aussaat.":  // ↳ Rechnet nicht mit unbestätigter Kühlung.
+            allocated==0&&rows.Any(r=>r.PlanReady>0&&r.PartialFrom is int n&&r.Required-r.Missing<n)?"Die Mindestmenge ist nicht erreicht. Prüfe weitere passende Beete.":  // ↳ Die erwarteten Stücke bleiben ohne ausreichend passende Ware frei.
             allocated==0&&rows.Any(r=>r.Day>=first&&r.Day<=until&&!r.Partial&&r.Missing>0)?"Für die volle Abholung fehlt Ware. Prüfe weitere passende Beete.":  // ↳ Teilmengen werden nur nach vereinbarter Teilabnahme abgeholt.
             allocated==0?"Der Bedarf ist bereits gedeckt. Prüfe eine andere Kultur oder einen späteren Termin.":  // ↳ Bestehende Mengen ersetzen keine zusätzliche Käuferzusage.
             allocated<units?"Für den Rest ist die Nachfrage offen. Prüfe Lagerung oder eine kleinere Fläche.":  // ↳ Die übrige Ernte ist nicht für einen Verkauf festgelegt.

@@ -216,6 +216,25 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(V.Finish().Ok&&V.Stock==0&&V.F.Reports[^1].Log.Income.GetValueOrDefault("Lieferungen")==2*q.Rate!.Unit&&  // ↳ Für fehlende Ware gibt es keinen Erlös.
             V.F.Reports[^1].Log.Expense.GetValueOrDefault("Vertragsstrafe")==q.Penalty,"Zwei Stück bezahlt und einmal Strafe");  // ↳ Die vereinbarte Menge bestimmt die Strafe.
         Desk.Text=previous;LoadWorld(Valley.Create(263));yield return 0;  // ↳ Gibt den Folgeproben einen frischen Hof.
+        Desk.Text=120;V.F.Money=200;  // ↳ Ein eigener Hof hält die neue Untergrenze von der bisherigen Teilregel getrennt.
+        for(int i=0;i<3;i++){  // ↳ Genau drei Stück reichen für die niedrigere der beiden Mindestzahlen.
+            V.F.Bag[k][1]++;V.S.Lots.Add(new(V.F.Next++,k,1,1,V.F.Day,V.F.Day+Valley.ShelfLife(k)-1));  // ↳ Echte freie Hausware in passender Güte.
+        }  // ↳ Ende des Testvorrats.
+        Open("village");yield return 0;if(!Ui.DealView){Hit("Liefervertrag");yield return 0;}  // ↳ Wieder über den Dorfhandel zum Angebot.
+        Product(k);yield return 0;Choose("deal.count",1);yield return 0;Choose("deal.interval",0);yield return 0;  // ↳ Die Ware hält bis zum Folgetag.
+        before=ValleyStore.Encode(V);var rule=Ui.Widget<OptionButton>("deal.partial");  // ↳ Die gesamte Wahl bleibt bis zur Unterschrift unverbindlich.
+        Choose("deal.partial",4);yield return 0;Ui.AuditPremium();  // ↳ Vier als Untergrenze statt der drei vorhandenen Stücke wählen.
+        Must(rule.GetItemText(4)=="Ab 4 Stück"&&Ui.DealPlanNote.Contains("Unter 4 Stück")&&Ui.DealRows[0].Evening.ExpectedPickup==0&&Ui.DealRows[1].Evening.Stock==3,"Keine Entnahme unter der Mindestzahl");  // ↳ Drei freie Stücke verbleiben für den nächsten Abend.
+        Choose("deal.quantity",3);yield return 0;Must(rule.ItemCount==4&&rule.Selected==0,"Unpassende Teilgrenze zurückgesetzt");  // ↳ Vier ist jetzt die volle Menge.
+        Choose("deal.partial",3);Hit("Liefervertrag schließen");yield return 0;  // ↳ Der alte Knopf darf keine andere Mindestzahl festschreiben.
+        Must(V.Deal==null&&before.SequenceEqual(ValleyStore.Encode(V))&&Ui.DealRows[0].Evening.ExpectedPickup==3,"Neue Teilgrenze vor Unterschrift zeigen");  // ↳ Geänderte Zusage erst mit erneuter Bestätigung.
+        Hit("Liefervertrag schließen");yield return 0;LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Das feste Angebot nach dem Laden wieder öffnen.
+        Open("village");yield return 0;if(!Ui.DealView){Hit("Liefervertrag");yield return 0;}  // ↳ Die Vorschau ist nun unveränderlich.
+        Must(!rule.Visible&&V.Deal is {Units:4,Schedule.PartialFrom:3}&&Ui.DealRows[0].Evening.ExpectedPickup==3,"Feste Teilgrenze nach Laden");  // ↳ Angebot und Abholplan müssen dieselbe Untergrenze nennen.
+        var due=V.Deal!;while(V.F.Day<=due.Signed+due.Schedule.Lead)Must(V.Finish().Ok,"Bis einschließlich Teilabholung");  // ↳ Nur den ersten Termin abrechnen.
+        Must(V.Stock==0&&V.F.Money==200+3*due.Rate!.Unit-due.Penalty,"Drei Stück bezahlt, eine Strafe");  // ↳ Kein Bonus und keine doppelte Zahlung.
+        Desk.Text=previous;LoadWorld(Valley.Create(263));yield return 0;  // ↳ Den nächsten Prüfhof ohne Altvertrag beginnen.
+        GD.Print("OK TEILGRENZE 3D · 120 % · unter vier keine Abholung, Mindestwahl bei Mengenwechsel zurückgesetzt, drei von vier nach Laden bezahlt");  // ↳ Von der Auswahl bis zur einmaligen Zahlung.
         GD.Print("OK ABHOLMENGE 3D · 120 % · Warenwechsel, erneute Vorschau, dreimal Stückpreis und zwei Stück mit Strafe nach Laden");  // ↳ Kennzeichnet das Ende beider echten Zahlungen.
     }  // ↳ Ende der Prüfung zur Mengenwahl.
     IEnumerable<int> DealFirstChecks(){  // ↳ Prüft den ersten Abholabend über die sichtbare Vertragswahl.

@@ -65,6 +65,10 @@ static class DealTests  // ↳ Definiert die Klasse DealTests
             var loaded=ReadOutlet(Reload(farm));  // ↳ Rekonstruiert die Vorschau aus der gespeicherten Vereinbarung.
             Check(rows.SequenceEqual(loaded.Pickups)&&(loaded with{Pickups=rows})==plan,"Gleiche Abholvorschau nach Laden");  // ↳ Prüft alle Einzelwerte und Gesamtsummen.
         }  // ↳ Ende der beiden Freigaben.
+        var gated=Reload(empty);Good(gated.RememberSowing(small,"pea",0));  // ↳ Dieselben zwei Erbsen brauchen bei einer Mindestzahl von drei weitere Ware.
+        Good(gated.SignDeal(gated.DealQuote("pea",new(3,1){PartialFrom=3},true)));  // ↳ Alle drei Termine verwenden dieselbe Schwelle.
+        var loose=ReadOutlet(Reload(gated));  // ↳ Die Schwelle muss den gespeicherten Saatplan erreichen.
+        Check(loose.Unsecured==2&&loose.Allocated==0&&loose.Pickups.Skip(1).All(p=>p is {PartialFrom:3,PlanReady:2,Planned:0}),"Unterhalb der Teilgrenze bleiben beide Erbsen frei");  // ↳ Kein doppelter Verbrauch an aufeinanderfolgenden Abenden.
         Console.WriteLine("OK ABHOLPLAN · sechs nötig, zwei passend, null oder zwei zur Abholung, vier fehlen, Rest am Folgeabend und nach Laden");  // ↳ Meldet nur die Vorschau, keine tatsächliche Buchung.
     }  // ↳ Ende der Gegenprobe für Teilmengen.
     static void SeedMarket(Valley v){  // ↳ Ein eigener Zweig des Erbsenplans verfolgt dieselben Stücke vom Haus bis in Kühlung und Dorf.
@@ -798,6 +802,24 @@ static class DealTests  // ↳ Definiert die Klasse DealTests
         Check(Reload(v).Deal is {Done:1,Missed:0},"Abholung ohne gespeicherten Hausbeleg");  // ↳ Fehlende Historie darf einen gültigen Hof nicht sperren.
         Console.WriteLine("OK HAUSBELEG · bezahlte Abholung geschützt · Kaufanfrage am selben Tag getrennt · Laden ohne Einzelbelege");  // ↳ Kennzeichnet die Gegenprobe nach der Prüfung des Nullbelegs.
     }  // ↳ Ende des Abgleichs beider Zahlungen.
+    static void MinimumPickup(){  // ↳ Prüft die frei gewählte Teilgrenze gegen Entnahme, Tagesbuch und gespeicherten Vertrag.
+        const string k="tomato";var v=Valley.Create(263);v.F.Money=200;  // ↳ Die Kasse reicht für zwei volle Ausfallstrafen.
+        var cycle=new DealCycle(3,1){PartialFrom=4};var q=v.DealQuote(k,cycle,true);  // ↳ Sechs Stück vereinbaren, vier dürfen als Teilmenge mit.
+        Check(q is {Ok:true,Units:6}&&v.DealQuoteParts(k,cycle).Sum(r=>r.Amount)==q.Price,"Teilgrenze ohne Preisänderung");  // ↳ Die Preisrechnung für die volle Zusage bleibt unverändert.
+        foreach(int n in new[]{-1,0,1,6,7})Check(!v.DealQuote(k,cycle with{PartialFrom=n},true).Ok,"Ungültige Teilgrenze "+n);  // ↳ Ein Stück gilt bereits ohne eigene Mindestwahl.
+        Check(!v.DealQuote(k,cycle).Ok&&!v.DealQuote(k,cycle,true,quantity:4).Ok&&!v.SignDeal(q with{Schedule=cycle with{PartialFrom=3}}).Ok,"Teilgrenze außerhalb der Zusage");  // ↳ Weder die Vollregel noch ein alter Preisbeleg dürfen die Wahl übernehmen.
+        Good(v.SignDeal(q));Until(ref v,q.First);Supply(v,k,3,1);  // ↳ Erst am tatsächlichen Abholabend drei frische Tomaten bereitstellen.
+        var rows=v.RemainingDealWeeks();  // ↳ Die drei Stück reichen nicht für die Mindestabholung.
+        Check(rows[0].Evening.ExpectedPickup==0&&rows[1].Evening.Stock==3,"Drei Tomaten bleiben frei");  // ↳ Ohne Entnahme darf am Folgetag nicht das Lager fehlen.
+        decimal cash=v.F.Money;Good(v.Finish());v=Reload(v);  // ↳ Erster Fehlabend ohne Entnahme, mit vereinbarter Ausfallstrafe.
+        Check(v.DealStock(k,1)==3&&v.F.Money==cash-q.Penalty&&v.Deal!.Pickups![0] is {Units:0,Paid:0,Before.Offered:3},"Keine Abholung unter vier Stück");  // ↳ Der Beleg erhält auch die damals verfügbare Menge.
+        var bad=Reload(v);bad.Deal!.Cycle=cycle with{PartialFrom=3};bad.Deal.Rate=bad.Deal.Rate! with{Cycle=bad.Deal.Cycle};Reject(bad);  // ↳ Selbst eine beidseitig gesenkte Schwelle widerspricht dem bisherigen Beleg.
+        Supply(v,k,1,2);Check(v.RemainingDealWeeks()[0].Evening.ExpectedPickup==4,"Abholung genau an der Grenze");  // ↳ Eine weitere Tomate in besserer Güte genügt.
+        Good(v.Finish());v=Reload(v);decimal paid=4*q.Price/q.Units;  // ↳ Zweite tatsächliche Abholung nach dem Laden.
+        Check(v.DealStock(k,1)==0&&v.F.Money==cash-2*q.Penalty+paid&&v.Deal!.Pickups![1].Units==4&&Booked(v,"Lieferungen",true)==paid,"Vier statt sechs bezahlt und einmal bestraft");  // ↳ Der erste Rest wird genau einmal abgerechnet.
+        Supply(v,k,6,1);Good(v.Finish());Check(v.Deal==null&&Booked(v,"Vertragsbonus",true)==0&&Booked(v,"Lieferungen",true)==q.Price,"Letzte Abholung ohne Nachholung und Bonus");  // ↳ Die abschließende Vollmenge heilt frühere Lücken nicht.
+        Console.WriteLine("OK TEILGRENZE · drei bleiben, vier bezahlt, sechs vollständig, zwei Strafen, kein Bonus, Preis und Belege nach Laden");  // ↳ Der Marker folgt erst nach der letzten Zahlung.
+    }  // ↳ Ende des Vergleichs der Mindestmenge.
     static void PartialPickups(){  // ↳ Jeden möglichen Fehlbestand mit derselben echten Unterschrift durchspielen.
         const string k="tomato";var farm=Valley.Create(263);  // ↳ Sechs Stück je Termin, gültig auch bei geändertem Tagespreis.
         var q=farm.DealQuote(k,new(2,1),true);decimal unit=q.Price/q.Units;  // ↳ Die Vertragswahl ändert den Stückpreis nicht.
@@ -978,6 +1000,7 @@ static class DealTests  // ↳ Definiert die Klasse DealTests
         Cycles();  // ↳ Prüft die echte Auswahl und Auszahlung vor dem Belegvergleich.
         LimitedPickup(new(1,7));LimitedPickup(new(2,1));  // ↳ Prüft die letzte Bonuszahlung auch bei einer oder zwei Abholungen.
         LimitedPickup(DealCycle.Standard);  // ↳ Vollständige Abholungen an den Buchungsgrenzen prüfen.
+        MinimumPickup();  // ↳ Prüft die Mindestwahl vor der bisherigen Teilregel.
         PartialPickups();  // ↳ Freiwillige Teilabholung und alte Vollregel getrennt prüfen.
         PickupProof();  // ↳ Die Belege getrennt von der fachlichen Vierwochenprobe prüfen.
         MarketAndPickup();  // ↳ Unterscheidet Anfrage und Abholung auch bei identischer Ware und identischem Käufer.
