@@ -39,7 +39,7 @@ Die Fertig-Liste sammelt, was beim Durchspielen aus Sicht einer Person ohne Vorw
 | P0 | Niemand hat das Spiel unter Windows ohne Vorwissen vom Start bis ins zweite Jahr gespielt | BP-118.01, BP-136 | Offen, siehe [Abnahme](#weitere-offene-prüfungen) |
 | P1 | Beim Programmstart erschien das Logo der Spiel-Engine | BP-118.02 | In Entwicklung auf main: eigenes Startbild |
 | P1 | Die Jahreszeit wechselte still, obwohl sich Saisonpreise und das Sortiment des Fachmarkts ändern | BP-103.18 | In Entwicklung auf main: Hofpost und Talbote melden den Wechsel |
-| P1 | Es gibt keinen Titelbildschirm mit neuem Spiel, Laden, Einstellungen und Beenden. Das Spiel öffnet direkt den Hof | BP-006 | Offen |
+| P1 | Es gab keinen Titelbildschirm mit Hauptmenü. Das Spiel öffnete direkt den Hof | BP-006.03 | In Entwicklung auf main: Titelbild mit Weiterspielen, Spielständen, Einstellungen, Spielhilfe und Beenden. Eigene Zeilen für neues Spiel und Laden sowie Mitwirkende offen |
 | P1 | Viele Einträge im Katalog sind nicht spielbar. Ziegen, Schafe und Bienen fehlen | BP-115.05 | Offen |
 | P1 | Die Sprechblase der Einführung überdeckt Schaltflächen im Fensterkopf und die Beschriftung „Hofstand“ | BP-136.07 | Offen |
 | P1 | Die Fenster für Garten und Gießen sind sehr dicht beschrieben | BP-105.05 | Offen |

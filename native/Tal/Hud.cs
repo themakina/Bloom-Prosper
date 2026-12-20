@@ -296,6 +296,7 @@ public partial class Hud:Control  // ↳ Definiert die Klasse Hud mit Control
             case "inbox":Inbox();break;  // ↳ Behandelt den Wert "inbox"
             case "paper":Paper();break;  // ↳ Behandelt den Wert "paper"
             case "sky":SkyPanel();break;  // ↳ Wetterstation mit Talprognose (BP-103.17).
+            case "title":TitleScreen();break;  // ↳ Titelbild mit Hauptmenü beim Programmstart (BP-006.03).
             case "station":StationPanel();break;  // ↳ Behandelt den Wert "station"
             case "supply":Supply();break;  // ↳ Behandelt den Wert "supply"
             case "waterplan":WaterTool();break;  // ↳ Behandelt den Wert "waterplan"
@@ -328,7 +329,7 @@ public partial class Hud:Control  // ↳ Definiert die Klasse Hud mit Control
                 break;  // ↳ Verlässt den aktuellen Fall oder die Schleife
         }  // ↳ Ende von Fallunterscheidung für App.Panel
         FinishPanel();HideUnused();LiveMeter();  // ↳ Ruft FinishPanel auf
-        if(App.Panel!=""&&!InPanel&&App.Panel!="context"){BeginBlock(CentreOffset);GuideRibbon();EndBlock();}  // ↳ Führt den Zweig aus, wenn App.Panel!=""&&!InPanel&&App.Panel!…
+        if(App.Panel!=""&&!InPanel&&App.Panel!="context"){if(App.Panel!="title"){BeginBlock(CentreOffset);GuideRibbon();EndBlock();}}  // ↳ Unter Fenstern das Hinweisband, über dem Titelbild weder Band noch Begrüßung.
         else {GuideRibbon();BulletinCard();ObjectReading();SecondaryNavigation();}  // ↳ Führt den Alternativzweig aus
         RestoreCareFocus(previous);  // ↳ Aktualisiert den Fokus, bevor Hinweis und Ring gezeichnet werden.
         StartPointer();HoverTip();DrawCursor();  // ↳ Ruft StartPointer auf

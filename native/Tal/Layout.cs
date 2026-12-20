@@ -139,6 +139,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende von FinishPanel
 
     internal bool WindowEvent(InputEvent input){  // ↳ Definiert WindowEvent mit Rückgabetyp bool
+        if(TitleEvent(input))return true;  // ↳ Enter und Esc führen vom Titelbild ins Spiel (BP-006.03).
         if(!InPanel)return false;  // ↳ Liefert false, falls !InPanel
         if(input is InputEventMouseMotion move&&(grab||resize)){  // ↳ Führt den Zweig aus, wenn input is InputEventMouseMotion move&&…
             var delta=move.Position-startDrag;  // ↳ Initialisiert delta mit move.Position-startDrag
