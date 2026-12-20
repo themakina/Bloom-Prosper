@@ -8,6 +8,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
 {  // ↳ Beginn von Hud
     int climateTab,climateLayer;  // ↳ Legt climateTab, climateLayer vom Typ int an
     Cell sampleCell;  // ↳ Legt sampleCell vom Typ Cell an
+    internal string WoodNote {get;private set;}="";  // ↳ Sichtbare Mengen am ausgewählten Bodenpunkt für die Spielprobe.
     internal int MeasuredSite=>V.At(sampleCell)?.Id??0;  // ↳ MeasuredSite liefert V.At(sampleCell)?.Id oder ersatzweise 0
     readonly LocalClimate[] micro=new LocalClimate[24*24];  // ↳ Initialisiert micro mit new LocalClimate[24*24]
     readonly LocalWind[] air=new LocalWind[24*24];  // ↳ Initialisiert air mit new LocalWind[24*24]
@@ -447,6 +448,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             T("Bewuchs und Boden",671,479,766,21,Green,false,true);  // ↳ Zeichnet den Text „Bewuchs und Boden“
             T($"Höhe {soil.Height*100/168} %   ·   Blüten {soil.Flowers*100/255} %   ·   Gehölze {soil.Shrubs*100/255} %",671,516,768,18,Ink);  // ↳ Ruft T auf
             T($"Spuren {soil.Tracks*100/255} %   ·   Humus {soil.Humus*100/255} %   ·   Verdichtung {soil.Compaction*100/255} %",671,550,768,18,Ink);  // ↳ Ruft T auf
+            var wood=V.Deadwood(sampleCell);  // ↳ Nur am angeklickten Bodenstück messen.
+            WoodNote=$"Totholz · Obst {wood.Orchard} · Laubbaum {wood.Leaf}   →   Streu {soil.Litter}   →   Humus {soil.Humus}   (0–255)";  // ↳ Alle Lager in derselben Skala statt mit vorgetäuschten Gewichten zeigen.
+            T(WoodNote,671,576,768,16,Ink);  // ↳ Die Übergänge ergänzen den vorhandenen Bodenbefund.
             bool tree=site?.Kind=="apple";  // ↳ Initialisiert tree mit site?.Kind=="apple"
             string why=tree?"Der Schnitt verkleinert die Krone und lässt mehr Licht durch. Er ist erst nach der Ernte möglich. Der Baum wächst sechs Tage nach.":  // ↳ Initialisiert why mit je nach tree entweder "Der Schnitt… oder "Klicke auf eine…
                 "Klicke auf eine freie Stelle der eigenen Wiese. Mähen kürzt bis zu neun Felder. Blüten und Gehölze gehen zurück. Das Schnittgut zersetzt sich zu Humus. Wärme und Regen beschleunigen das Nachwachsen.";  // ↳ Ergänzt den Wert für why

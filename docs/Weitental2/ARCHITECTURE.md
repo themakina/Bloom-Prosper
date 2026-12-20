@@ -2,6 +2,13 @@
 
 [Zuständigkeiten](../../ARCHITECTURE.md) · [Stand je Funktion](../../FEATURE_REGISTRY.md) · [Prüfungen](TESTING.md)
 
+## Entwicklungsstand · Wasser, Boden und Pflanzen
+
+- **BP-040.01, BP-043.04 und BP-103.11.** Bei aktiver Wasserreserve und Mikroklima übernimmt das neu angelegte Beet die flächengewichtete Feuchte. `SoilLayers` teilt die bestehende Reserve in 40 und 60 Prozentpunkte. Die Rechnung in Zehntelpunkten berücksichtigt Sickerung und Aufstieg als interne Verschiebungen. Die Bodenbilanz unterscheidet die letzte Nacht von späteren Gaben. Wasser bekannter Zusammensetzung verändert den gespeicherten Modell-pH ab dem Ausgangswert 7. Der Abstand zum pH des Gießwassers halbiert sich je 2, 5, 8 oder 10 l/m² auf Sand, Lehm, Humus oder Ton. Der Wert steht für die Spielregel zur Mineralbelastung. Eine Bodenprobe bleibt gesondert zu modellieren.
+- **BP-032.08.** Vor dem nächtlichen Fortschreiben der Einzelbeete merkt sich `PestSources` die befallenen Freilandbeete ab 26 Punkten. `LeafPressure` wählt je Befallsart höchstens eine Quelle derselben Kultur. Örtlicher Druck geht vor, dann Abstand und bei Gleichstand die kleinere Beetnummer. Neu infizierte Beete verbreiten den Befall frühestens in der folgenden Nacht.
+- **BP-032.11.** Jede eingelagerte eigene Saatportion sammelt pro Nacht 28 geteilt durch die Saisonlänge an Zeitanteilen. Vier Jahreszeiten entsprechen 112 Anteilen. Die Linie speichert die Summe, entnommene Portionen nehmen ihren gerundeten Anteil mit. Das mittlere Alter verringert die wirksame Saatgüte nach einem und zwei Lagerjahren stufenweise. `PlantHistory` und `TrialRow` halten den Stand bei der Aussaat fest. Fehlende Zeitangaben in älteren Höfen beginnen bei null.
+- **BP-041.01.** Die optionalen Raster `OrchardWood` und `LeafWood` entstehen beim ersten Astfall der jeweiligen Holzgruppe. Der winterliche Eintrag von 18 Punkten pro betroffenem Feld fließt einmalig in das passende Lager. Bei Nässe zerfallen pro Nacht bis zu zwei Punkte Obstholz und vier Punkte anderes Laubholz. Trocken sind es ein Punkt jeden zweiten Tag bzw. ein Punkt täglich. Neue Streu folgt erst nach der bisherigen Humusbildung. Bei vollem Streulager bleibt das übrige Holz liegen. Wind bewegt lockere Streu, die Holzlager bleiben am Ort.
+
 ## 1.0.0.0 · Hofansicht und Vegetation
 
 [Botanical](../../native/Tal/Botanical.cs) teilt Gestaltung, Schrift und Skalierung zwischen Hofansicht und Dialogen. [Navigation](../../native/Tal/Navigation.cs) und [Objektkarte](../../native/Tal/ObjectCard.cs) führen zu bestehenden Befehlen. Die [Produktvorschau](../../native/Tal/ModelPreview.cs) zeichnet ein eigenes Modell nur bei Änderungen. Sie bucht weder Artikel noch Geld.

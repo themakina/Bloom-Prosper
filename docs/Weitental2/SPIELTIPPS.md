@@ -124,6 +124,18 @@ Nach einem Regentag ist jeder offene Boden im Tal satt. Danach trocknet jedes Fe
 - **Die Wiese lebt vom Wasser ihres Feldes.** Wo der Boden noch feucht ist, im Schatten, am Ufer oder in einer Senke, wächst das Gras schneller, Moos breitet sich aus, Laub verrottet rascher und Trampelpfade wachsen eher zu. Auf sonnigem, ausgetrocknetem Boden geht das alles langsamer.
 - **Staub kommt vom trockenen Boden.** Kies und Trampelpfade stauben erst, wenn sie an ihrem Ort abgetrocknet sind. Im Schatten bleibt ein Weg länger ruhig als in der Sonne.
 
+**Entwicklungsstand · Wasser im Beet**
+
+Schalte in **Vegetation → Spielregeln** das Mikroklima mindestens auf Stufe 1 und aktiviere die Wasserreserve. Wenn du ein Beet anlegst, übernimmt es die Feuchte seiner Fläche. Bei einem schmalen Rand zählt nur der Anteil im Beet. Grabe zur Probe nach zwei trockenen Tagen ein Beet in einer Senke und eines auf einer Kuppe. Ohne diese Regeln starten die Beete wie bisher.
+
+Wähle nach einer Nacht unter **Standort → Feuchte** ein Beet und öffne **Bodenbilanz**. Dort kannst du verfolgen, wie Wasser nach unten sickert, wieder aufsteigt und durch Verdunstung und Wurzeln verloren geht. Das Hochbeet kann zusätzlich Wasser abgeben. Alle Werte sind Anteile derselben Reserve. Frischer Regen oder neue Gießgaben können den aktuellen Stand seit dem Morgen verändert haben.
+
+Für den **Modell-pH** wählst du im **Wasserbuch** die Aktion **Wasserbilanz beginnen** und gießt mit Wasser bekannter Herkunft. Auf Sand verändert sich der Wert schneller als auf Ton. Bis zur ersten solchen Gabe bleibt er offen.
+
+**Entwicklungsstand · Was wird aus den Zweigen?**
+
+Im Winter oder bei Schnee können neben Obstbäumen und anderen Laubbäumen auf deinem Grundstück Zweige liegen bleiben. Wähle unter **Vegetation → Standort** die freie Wiese daneben. Dort siehst du die beiden Totholzmengen, die lockere Streu und den Humus auf einer Skala von 0 bis 255. Bei Regen außerhalb des Winters zerfällt Obstholz langsamer als anderes Laubholz. Erst in einer späteren Nacht kann die neue Streu zu Humus werden. Wind kann sie zuvor wegtragen.
+
 ## Pflanzen und Wasser
 
 In der **Saatgutbank** unter **Saatgut** vergleichst du Erbsen und Buschbohnen nach **Merkmalen**, **Stammbaum** und **Zuchthistorie** und wählst den Saatposten für das nächste Beet. Für eigene Saat lässt du reife Hülsen zwei Nächte stehen und gewinnst Saat statt einer Frischernte. Unter **Kreuzen** wählst du zwei blühende Beete derselben Art. Mit **Aussaat** kommst du zur Saatliste zurück. [Wie züchte ich eine eigene Sorte?](#wie-züchte-ich-eine-eigene-sorte)
@@ -281,6 +293,8 @@ Dazu kommen zwei sichtbare Merkmale je Art: bei der Erbse Blütenfarbe und Hüls
 
 **Wie lese ich gezielt aus?** · Öffne die Saatgutbank und klicke unter **Merkmale** auf die Zeile des Merkmals, das besser werden soll, zum Beispiel **Ertrag**. Die Kopfzeile zeigt dann „Auslese Ertrag“. Bei jeder folgenden Saatgewinnung dieser Art bleibt der Nachkomme mit der höchsten Stufe in diesem Merkmal. Anfangs stehen drei zur Auswahl, ab **Geschätzter Hof** vier und ab **Musterhof** fünf. Dafür gibt das Beet eine Saatportion weniger. Ein Beet mit nur einer Saatportion gibt sie ohne Auslese. Die Beetkarte und das Rechtsklickmenü nennen die Auslese vor dem Klick, die Zuchthistorie zeigt sie an der neuen Linie. Eine samenfeste Linie gibt ohne Kreuzung immer dieselbe Saat und behält deshalb die volle Menge. Ein zweiter Klick auf die Zeile hebt die Auslese auf.
 
+**Entwicklungsstand · Wie lange kann ich Saat aufbewahren?** Unter **Saatgutbank → Merkmale** siehst du bei Erbsen und Buschbohnen die ursprüngliche Saatgüte und die Keimkraft. Nach vier vollen Jahreszeiten sinkt die wirksame Güte um eine Stufe, nach acht um zwei, höchstens bis zur niedrigsten Güte. Frische Portionen derselben Linie senken das Durchschnittsalter. Saat aus älteren Spielständen altert ab dem ersten erfassten Tag. Handelssaat bleibt unverändert. Im **Hofbuch → Beetvergleich → Sorte** siehst du, ob die Keimkraft bei der Aussaat bereits nachgelassen hatte.
+
 **Wie werde ich eigene Saat wieder los?** · Wähle den Posten in der **Saatgutbank** und klicke auf **Saat verwerfen**. Erst **Ja, verwerfen** entfernt die freien Portionen. Saat für geplante Aussaat bleibt liegen. Die Linie, der Name und der Stammbaum bleiben im Zuchtbuch. Die Zuchthistorie zeigt die Menge, die Betriebsrechnung den Wert als Verlust. Handelssaat lässt sich hier nicht verwerfen.
 
 **Was gehört nicht zu den Erbanlagen?** · Pflege, Abstand, Standort und Erntegüte. Eine schlecht gepflegte Mutterpflanze gibt schwächere Saat, die Saatgüte gilt aber nur für diesen einen Posten. Die Erbanlagen der Linie bleiben gleich. Die Seite **Merkmale** zeigt beides getrennt und führt zu den Beeten, auf denen die Linie gerade wächst.
@@ -301,6 +315,8 @@ Die Werte gelten für die Regel **Leicht**. Bei **Mittel** und **Stark** liegen 
 Bei [Dauerregen](#was-tun-wenn-es-tagelang-regnet) gilt dieselbe Regel für die Fäulnisnächte: Eine sehr robuste Linie verträgt zwei Nächte im Wasser mehr, eine robuste eine Nacht, eine sehr empfindliche eine Nacht weniger. Unter **Karte → Ebenen → Vegetation → Pflanzenverlauf** steht die Zählung der Linie hinter den Stresstagen und Fäulnisnächten eines Beets, zum Beispiel „Fäulnis 2 Nächte (zählt nicht)“. Eine Drainage hilft jeder Linie.
 
 **Schützt Widerstandskraft auch vor Befall?** · Ja, sobald die Regel **Schädlinge & Pilze** unter den Spielregeln eingeschaltet ist. Warme, feuchte Nächte lassen Pilze wachsen. In heißen Nächten kommen Schädlinge, vor allem bei Unkraut, dichter Nachbarschaft oder trockener Luft. Der Befall eines Beets steigt Nacht für Nacht, bis er die Pflanzen schwächt. Eine sehr robuste Linie erreicht diese Schwelle zwei Nächte später als Handelssaat, eine robuste eine Nacht später, eine sehr empfindliche eine Nacht früher. Bei der Stufe **Mittel** ist Handelssaat nach zwei feuchten, warmen Nächten von Pilz befallen, eine sehr robuste Linie erst nach vier. Pflanzenpflege, Jäten und luftiges Pflanzen helfen jeder Linie.
+
+**Entwicklungsstand · Warum kehrt der Befall zurück?** Öffne unter **Vegetation → Pflanzenverlauf** die **Befallswege**. Ein befallenes Freilandbeet derselben Kultur kann bei passendem Wetter Falschen Mehltau bis zu 4 m und Blattläuse bis zu 3 m weitergeben. Die Anzeige trennt die letzte Nacht vom heutigen Zustand. Pflege bei Bedarf auch das genannte Nachbarbeet. Die Behandlung wirkt nur auf das ausgewählte Beet.
 
 **Steht eine robuste Sorte fester im Wind?** · Ja. Eine sehr robuste Linie kippt und bricht erst bei 8 % stärkeren Böen als Handelssaat, eine robuste bei 4 % stärkeren, eine sehr empfindliche schon bei 4 % schwächeren. Reife Erbsen kippen als Handelssaat ab etwa 10,6 m/s Böe in Kronenhöhe, eine sehr robuste Linie erst ab 11,4 m/s. Unter **Karte → Ebenen → Vegetation → Wind** nennt die Windlast eines Beets, ab welcher Böe es kippt und bricht. Schäden richtet der Sturm nur mit der Regel **Sturm** an. Ein Zaun oder ein Platz im Windschatten hilft jeder Linie.
 
