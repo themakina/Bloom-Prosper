@@ -42,7 +42,7 @@ public sealed class MarketTape  // ↳ Kurse, Meldungen und Talindex eines Hofs.
 {  // ↳ Beginn von MarketTape
     public const int Band=180,Step=60,Kept=28,MaxRunning=4,MaxOptions=6,StrongestNews=60,LongestNews=4,LongestCause=120;  // ↳ Grenzen für Kurs, Tagesbewegung, Verlauf und Meldungen.
     public int Since;  // ↳ Tag, an dem die Börse für diesen Hof begann.
-    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public bool Paused;  // ↳ Vom Spieler angehalten: dann gilt die frühere ruhige Marktnachfrage.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public bool Paused;  // ↳ Vom Spieler angehalten: dann gilt die frühere Nachfrageregel des Kerns.
     public Dictionary<string,int> Drift=[];  // ↳ Bewegung der letzten Nacht je Ware in Promille, der Schwung für die nächste.
     public List<MarketNews> Running=[];  // ↳ Laufende Meldungen mit Starttag.
     public List<MarketNews> Options=[];  // ↳ Auswahl für morgen, fest bis Mitternacht.
@@ -51,7 +51,7 @@ public sealed class MarketTape  // ↳ Kurse, Meldungen und Talindex eines Hofs.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public bool ByModel;  // ↳ Die Wahl stammt vom lokalen Modell.
     public List<int> Index=[];  // ↳ Talindex je Tagesbeginn, 1000 ist das Mittel, höchstens 28 Tage.
     // Waren mit eigenem Kurs. Eingekochtes folgt dem Kurs seiner Zutat wie bisher.
-    internal static bool Traded(string key)=>key!=""&&Valley.Content.Goods.ContainsKey(key)&&!Valley.Content.Recipe(key);  // ↳ Nur Waren ohne Rezept.
+    public static bool Traded(string key)=>key!=""&&Valley.Content.Goods.ContainsKey(key)&&!Valley.Content.Recipe(key);  // ↳ Nur Waren ohne Rezept.
     internal static int Level(double interest)=>Math.Clamp((int)Math.Round((interest-1)*1000,MidpointRounding.AwayFromZero),-Band,Band);  // ↳ Nachfrage als Promille-Abstand vom Mittel.
     internal static double Interest(int level)=>1+Math.Clamp(level,-Band,Band)/1000d;  // ↳ Promille zurück in die Nachfrage des Kerns.
     // Ein Schritt des Kurses: Schwung, Rückkehr zur Mitte, Rauschen und Schub, beides begrenzt.
@@ -131,10 +131,10 @@ public sealed partial class Valley  // ↳ Erweitert das Tal um die Börse.
         if(on)StartMarket();  // ↳ Neue Börse oder Fortsetzung mit gespeichertem Schwung.
         else{  // ↳ Anhalten.
             var t=S.Tape!;  // ↳ Die laufende Börse.
-            t.Paused=true;t.Options.Clear();t.Next=null;t.Final=t.ByModel=false;  // ↳ Laufende Meldungen und Schwung bleiben für später erhalten.
+            t.Paused=true;t.Options.Clear();t.Next=null;t.Final=t.ByModel=false;  // ↳ Der Schwung bleibt für später, laufende Meldungen zählen ihre Tage weiter.
         }  // ↳ Ende des Anhaltens
         Revision++;  // ↳ Kennzeichnet die Änderung für Spielstand und Fenster.
-        return Yes(on?"Börse im Tal eingeschaltet. Die Kurse bewegen sich ab morgen früh.":"Börse im Tal angehalten. Ab morgen gilt wieder die ruhige Marktnachfrage.");  // ↳ Nennt den Zeitpunkt der Wirkung.
+        return Yes(on?"Börse im Tal eingeschaltet. Die Kurse bewegen sich ab morgen früh.":"Börse im Tal angehalten. Ab morgen gilt wieder die Nachfrage ohne Börse.");  // ↳ Nennt den Zeitpunkt der Wirkung.
     }  // ↳ Ende von SetMarketCourses
 
     // Die Nacht des Kerns überschreibt die Nachfrage jeder Ware mit seiner früheren Regel. Am Abend davor merkt sich die
@@ -261,12 +261,13 @@ public sealed partial class Valley  // ↳ Erweitert das Tal um die Börse.
         t.Final=true;return true;  // ↳ Herkunft bleibt die Kernregel.
     }  // ↳ Ende von FinalizeMarket
     // Zeile im Talboten. Leer ohne Börse oder vor dem ersten Tagesabschluss.
-    public string MarketLine(){  // ↳ Talindex mit Änderung und dem wichtigsten Anlass.
-        if(S.Tape is not {Paused:false,Index.Count:>1})return "";  // ↳ Erst ab dem zweiten Punkt gibt es eine Änderung.
-        string lead=MarketToday.FirstOrDefault() is {} n?n.Cause:MarketMovers(true,1).Concat(MarketMovers(false,1)).OrderByDescending(x=>Math.Abs(x.Move)).FirstOrDefault() is {Key:{} k} m?  // ↳ Heutige Meldung oder größte Bewegung.
-            $"{Content.Goods[k].Name} {Percent(m.Move)}":"ruhiger Handel";  // ↳ Ohne Bewegung ein ruhiger Handel.
-        return $"Börse · Talindex {IndexText(TalIndex)} ({Percent(TalIndexChange)}) · {lead}";  // ↳ Eine Zeile mit Index und Anlass.
-    }  // ↳ Ende von MarketLine
+    public string MarketLine()=>S.Tape is {Paused:false,Index.Count:>1}?MarketIndexLine+" · "+MarketLead:"";  // ↳ Erst ab dem zweiten Punkt gibt es eine Änderung.
+    // Vorderer Teil der Zeile: Talindex mit Änderung zum Vortag. Der Talbote zeigt ihn als Verweis zur Börse.
+    public string MarketIndexLine=>$"Börse · Talindex {IndexText(TalIndex)} ({Percent(TalIndexChange)})";  // ↳ Index und Änderung.
+    // Hinterer Teil: die neueste laufende Meldung oder die größte Bewegung der Nacht.
+    public string MarketLead=>MarketToday.FirstOrDefault() is {} n?n.Cause:  // ↳ Heutige Meldung zuerst.
+        MarketMovers(true,1).Concat(MarketMovers(false,1)).OrderByDescending(x=>Math.Abs(x.Move)).FirstOrDefault() is {Key:{} k} m?  // ↳ Sonst die größte Bewegung.
+        $"{Content.Goods[k].Name} {Percent(m.Move)}":"ruhiger Handel";  // ↳ Ohne Bewegung ein ruhiger Handel.
 }  // ↳ Ende von Valley
 
 // Bloom Economy. Die Börse wählt jeden Abend die Marktmeldung für morgen. Die Kernregel steht schon beim Tageswechsel
