@@ -4,8 +4,8 @@ namespace Tal;  // ↳ Verbindet die freie Punktwahl mit der vorhandenen Mischku
 
 public sealed partial class Valley  // ↳ Beide Kulturen erhalten je einen echten Anbaubereich und Arbeitsauftrag.
 {  // ↳ Beginn der gemeinsamen Prüfung und Freigabe.
-    public Result CheckMixedPoints(int bed,IReadOnlyList<string> crops,IReadOnlyList<PlantOffset> points,out MixedPointPlan? plan)=>  // ↳ Liefert die Trennlinie auch dann zur Ansicht, wenn für einen gültigen Entwurf noch Saat fehlt.
-        StageMixedPoints(bed,crops,points,out plan,out _);  // ↳ Die beiden vorläufigen Aufträge bleiben außerhalb der Arbeitsliste.
+    public Result CheckMixedPoints(int bed,IReadOnlyList<string> crops,IReadOnlyList<PlantOffset> points,out MixedPointPlan? plan,MixedPointPlan? visible=null)=>  // ↳ Berücksichtigt für die Rückmeldung auf Wunsch die bisher angezeigte Teilung.
+        StageMixedPoints(bed,crops,points,out plan,out _,visible);  // ↳ Verwirft die Entwürfe der Aufträge wie bei jeder Vorschau.
 
     public Result SowMixedPoints(int bed,IReadOnlyList<string> crops,IReadOnlyList<PlantOffset> points){  // ↳ Bestätigt die beiden Kulturen gemeinsam und prüft dafür den aktuellen Hofzustand.
         var check=StageMixedPoints(bed,crops,points,out var plan,out var jobs);  // ↳ Eine Vorschau reserviert weder den Boden noch die Saat.
@@ -16,9 +16,9 @@ public sealed partial class Valley  // ↳ Beide Kulturen erhalten je einen echt
         return Yes("Beet geteilt · beide Punktsaaten vorgemerkt. Jeder Bereich wird einzeln gepflegt und geerntet.");  // ↳ Beide Saatmengen sind bis zur Arbeit am Beet reserviert.
     }  // ↳ Ende der gemeinsamen Freigabe.
 
-    Result StageMixedPoints(int bed,IReadOnlyList<string> crops,IReadOnlyList<PlantOffset> points,out MixedPointPlan? plan,out List<TaskOrder> jobs){  // ↳ Entwurf und Bestätigung prüfen dieselben freien Mengen, Wege und Ziele.
+    Result StageMixedPoints(int bed,IReadOnlyList<string> crops,IReadOnlyList<PlantOffset> points,out MixedPointPlan? plan,out List<TaskOrder> jobs,MixedPointPlan? visible=null){  // ↳ Auftrag und Vorschau nutzen dieselbe aktuelle Berechnung.
         jobs=new(2);  // ↳ Die Teilung setzt eine leere Arbeitsliste voraus.
-        var geometry=PlanMixedPoints(bed,crops,points,out plan);  // ↳ Bestimmt beide örtlichen Koordinatensysteme und prüft die Trennlinie.
+        var geometry=PlanMixedPoints(bed,crops,points,out plan,visible);  // ↳ Berechnet die neue Teilung unabhängig von den alten Buchstaben.
         if(!geometry.Ok)return geometry;  // ↳ Ohne zulässige Bereiche kann kein Saatposten belegt werden.
         if(plan==null||plan.First.Id!=bed||plan.Second.Id!=F.Next||Busy||F.Find(bed) is not {Crop:""} source)  // ↳ Die erste Kennung bleibt bestehen, die zweite entsteht erst beim Teilen.
             return No("Wähle ein freies Beet und schließe laufende Arbeiten zuerst ab.");  // ↳ Verhindert eine Doppelbelegung nach einer älteren Vorschau.

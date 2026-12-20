@@ -6,14 +6,18 @@ namespace Tal;  // ↳ Hält die Berechnung unabhängig von der Darstellung.
 // Alte und neue Position werden mit dem heutigen Durchmesser verglichen.
 public readonly record struct RootContact(int Nearest,int Previous,int Proposed,int AtMaturity,int Diameter,int Mature,bool Shortage);  // ↳ Trennt die heutige Überlappung von der Aussicht bei vollem Wuchs.
 
+public readonly record struct SeedSpacing(string Crop,int Count,double? ClosestCm,int MinimumCm,int SharedPercent);  // ↳ Beschreibt den engsten Abstand und die größte paarweise Wurzelüberschneidung bei vollem Wuchs.
+
 public sealed partial class Valley  // ↳ Ergänzt die Standortprüfung um die einzelne Pflanze.
 {  // ↳ Beginn der Regeln für den Wurzelraum.
     bool NutrientShortage(Tile t,Planting pattern)=>F.Options.Nutrients&&  // ↳ Bei abgeschalteter Regel bleibt selbst ein leerer Boden ohne Wirkung.
         (t.Soil.Deficit||t.Soil.N<pattern.N||t.Soil.P<pattern.P||t.Soil.K<pattern.K);  // ↳ Vergleicht den vorhandenen Vorrat mit dem Bedarf dieser Aussaat.
-    (int Today,int Mature) RootDiameters(Tile tile){  // ↳ Liefert zwei Durchmesser in Zentimetern.
-        var normal=Planting.For(tile.Definition);  // ↳ Engere Aussaat verkleinert den Platzbedarf der einzelnen Pflanze nicht.
+    static int MatureRootDiameter(string crop,Planting normal){  // ↳ Verwendet für Vorschau und Wachstum den gleichen natürlichen Platzbedarf.
         int width=Math.Min(normal.PitchCm,normal.RowCm);  // ↳ Nimmt die engere Achse des üblichen Kulturabstands.
-        int full=(width*(95-5*Atlas.Profiles[tile.Crop].Root)+50)/100;  // ↳ Flache Wurzeln breiten sich im Spiel seitlich weiter aus.
+        return (width*(95-5*Atlas.Profiles[crop].Root)+50)/100;  // ↳ Flache Wurzeln breiten sich im Spiel seitlich weiter aus.
+    }  // ↳ Ende der gemeinsamen Reifegröße.
+    (int Today,int Mature) RootDiameters(Tile tile){  // ↳ Liefert zwei Durchmesser in Zentimetern.
+        int full=MatureRootDiameter(tile.Crop,Planting.For(tile.Definition));  // ↳ Engere Aussaat verkleinert den Platzbedarf der einzelnen Pflanze nicht.
         double stage=tile.Round>0?1:Math.Clamp((double)tile.Age/tile.Definition.Days,0,1);  // ↳ Beim Wiederaustrieb bleibt das Wurzelsystem erhalten.
         return ((int)Math.Round(full*(.7+.3*stage)),full);  // ↳ Die Wurzelzone wächst von 70 Prozent bis zur Reife.
     }  // ↳ Ende der Durchmesserberechnung.
@@ -22,6 +26,31 @@ public sealed partial class Valley  // ↳ Ergänzt die Standortprüfung um die 
         double x=Math.Sqrt(squaredMetres)*100/diameter;  // ↳ Bezieht den Mittelpunktabstand auf den Durchmesser.
         return (int)Math.Round(50*(2+x)*(1-x)*(1-x));  // ↳ Zwei Kugelkappen ergeben diesen Prozentanteil auch bei gleicher vertikaler Stauchung.
     }  // ↳ Ende der Volumenberechnung.
+    public static SeedSpacing SeedSpacingFor(string crop,IReadOnlyList<PlantOffset> points){  // ↳ Vergleicht nur geprüfte Setzpunkte derselben Kultur im selben künftigen Beet.
+        var normal=Planting.For(Content.Goods[crop]);  // ↳ Punktsaat verwendet immer die normale Dichte.
+        int minimum=Clearance(normal);  // ↳ Der verbindliche Abstand stammt aus der Setzprüfung.
+        if(points.Count<2)return new(crop,points.Count,null,minimum,0);  // ↳ Eine einzelne Pflanze hat keinen Nachbarn.
+        var order=points.OrderBy(p=>p.East).ThenBy(p=>p.South).ToArray();  // ↳ Die Vorschau verändert die Reihenfolge der Aufträge nicht.
+        SortedSet<(int South,int East)> active=[];  // ↳ Begrenzt die Suche auch bei langen, senkrechten Reihen.
+        int left=0;double best=double.PositiveInfinity;  // ↳ Der kleinste quadratische Abstand bleibt bis zur Ausgabe in Zentimetern.
+        float nearest=float.PositiveInfinity;  // ↳ Für den Wurzelanteil gilt dieselbe Meterrechnung wie bei den lebenden Pflanzen.
+        foreach(var p in order){  // ↳ Jeder Punkt wird einmal zur rechten Grenze des Suchstreifens.
+            double radius=Math.Sqrt(best);  // ↳ Gleich weit entfernte Paare bleiben auch bei Rundung der Meterwerte vergleichbar.
+            while((double)p.East-order[left].East>radius){  // ↳ Weiter westlich kann kein näherer Nachbar mehr liegen.
+                var old=order[left++];active.Remove((old.South,old.East));  // ↳ Entfernt jeden überholten Punkt genau einmal.
+            }  // ↳ Ende der Eingrenzung in Ost-West-Richtung.
+            int low=(int)Math.Max(int.MinValue,Math.Floor(p.South-radius));  // ↳ Beim ersten Punkt ist die untere Grenze noch offen.
+            int high=(int)Math.Min(int.MaxValue,Math.Ceiling(p.South+radius));  // ↳ Bezieht beide Randreihen ein.
+            foreach(var (south,east) in active.GetViewBetween((low,int.MinValue),(high,int.MaxValue))){  // ↳ Prüft nur Orte im benachbarten Streifen.
+                double dx=(double)p.East-east,dz=(double)p.South-south;  // ↳ Nutzt die gespeicherten ganzen Zentimeter für die Anzeige.
+                best=Math.Min(best,dx*dx+dz*dz);  // ↳ Merkt den kleinsten tatsächlichen Abstand ohne vorzeitige Rundung.
+                nearest=Math.Min(nearest,Vector2.DistanceSquared(p.Metres,new PlantOffset(east,south).Metres));  // ↳ Übernimmt auch bei gleich engen Paaren den stärksten Kontakt.
+            }  // ↳ Ende der Nachbarsuche dieses Punktes.
+            active.Add((p.South,p.East));  // ↳ Erst nach der Suche einfügen, damit kein Selbstkontakt entsteht.
+        }  // ↳ Ende des einmaligen Vergleichs für diesen Entwurf.
+        int overlap=SharedVolume(nearest,MatureRootDiameter(crop,normal));  // ↳ Der geometrische Anteil sagt allein keinen Nährstoffmangel voraus.
+        return new(crop,points.Count,Math.Sqrt(best),minimum,overlap);  // ↳ Keine Änderung an Boden, Vorräten oder Pflanzen.
+    }  // ↳ Ende der Abstandsvorschau.
     public RootContact RootOverlap(Tile tile,int index,Vector2[] points,PlantOffset? target=null){  // ↳ Nutzt für Anzeige und Vorschau die bereits auf der Karte liegenden Punkte.
         var (today,mature)=RootDiameters(tile);  // ↳ Vergleicht die beiden Plätze im selben Wachstumsstadium.
         var data=History(tile)?.Shoots;  // ↳ Vor dem ersten Tag leben alle Pflanzen.

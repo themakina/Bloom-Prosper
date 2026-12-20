@@ -72,6 +72,114 @@ public static class ShapeTests  // ↳ Definiert die Klasse ShapeTests
         Console.WriteLine("OK MISCHPUNKTE KERN · beide Achsen, Sperren ohne Teilbuchung, Weltorte, Einzelpflege und zwei Ernten nach Laden");  // ↳ Meldet den vollständigen Kernweg.
     }  // ↳ Ende von MixedPoints
 
+    static void PointCuts(){  // ↳ Bei Minze auf acht Quadratmetern die Portionsgrenze und die Vollbelegung durchspielen.
+        const string crop="mint";  // ↳ Neun Pflanzen je Portion und vier reguläre Ernten laut Kulturprofil.
+        PlantOffset[] places=[new(-161,-72),new(-98,-58),new(-26,-64),new(24,-68),new(92,-57),new(171,-69),  // ↳ Die Zentimeterangaben beziehen sich auf die Mitte der freien Kontur.
+            new(-153,8),new(-107,-4),new(-37,13),new(31,-6),new(102,7),new(158,-11),  // ↳ Der zehnte frei gewählte Punkt erfordert eine zweite Portion.
+            new(-168,65),new(-97,73),new(-31,53),new(33,68),new(104,61),new(162,67)];  // ↳ Die letzte Teilreihe schöpft die Kapazität des gezeichneten Beets aus.
+        foreach(var (count,packets,limit) in new[]{(9,1,1),(10,2,1),(18,2,2)}){  // ↳ Saatkosten und Grundertrag haben unterschiedliche Schwellen.
+            var v=Valley.Create(263);  // ↳ Dieselbe Welt für jede Belegung von Anfang an spielen.
+            void Complete(){  // ↳ Auch Wege zum Brunnen und zum Beet regulär ausführen.
+                for(int tick=0;tick<8000&&v.Busy;tick++)v.Advance(.1/Valley.ClockRate);  // ↳ In Zehnteln einer Spielminute bis zum Abschluss fortschreiten.
+                Check(!v.Busy,"Minze · Auftrag hängt");  // ↳ Ein liegen gebliebener Auftrag darf kein positiver Befund sein.
+            }  // ↳ Ende der Auftragsausführung.
+            Check(v.PrepareBeds([new(0,0),new(400,0),new(400,200),new(0,200)],PlotStyle.InkBed).Ok,"Minze · Kontur");Complete();  // ↳ Tatsächlich vier mal zwei Meter frei umschließen.
+            var site=v.S.Sites.Single(s=>s.Kind=="bed");  // ↳ Nur die unveränderliche Kennung und Lage nach dem Laden wiederverwenden.
+            var points=places[..count];  // ↳ Jede Variante setzt dieselben ersten neun Wurzeln.
+            decimal cash=v.F.Money;  // ↳ Den Kauf vom übrigen Hofaufbau abgrenzen.
+            Check(v.F.Seeds[crop]==0&&v.Buy(crop).Ok,"Minze · erste Handelssaat");  // ↳ Eine echte Portion über den üblichen Saatkauf beschaffen.
+            if(packets==2){  // ↳ Beim Übergang über die erste Portion reichen neun Plätze weiterhin aus.
+                var before=ValleyStore.Encode(v);  // ↳ Den gesamten Hof vor beiden Ablehnungen sichern.
+                Check(v.CheckSowPoints(site.Id,crop,places[..9]).Ok&&!v.CheckSowPoints(site.Id,crop,points).Ok&&  // ↳ Die Vorschau muss die tatsächlich gewählte Pflanzenzahl berücksichtigen.
+                    !v.SowPoints(site.Id,crop,points).Ok&&before.SequenceEqual(ValleyStore.Encode(v)),"Minze · fehlende zweite Portion verändert den Hof");  // ↳ Weder Punkte noch Geld oder Saat vorzeitig buchen.
+                Check(v.Buy(crop).Ok,"Minze · zweite Handelssaat");  // ↳ Die fehlende Portion genau einmal kaufen.
+            }  // ↳ Für neun Punkte bleibt es beim ersten Kauf.
+            Check(v.F.Money==cash-8.40m*packets&&v.F.Seeds[crop]==packets,"Minze · Kaufpreis je Portion");  // ↳ Mit dem Katalogwert und der unabhängig vorgegebenen Menge rechnen.
+            decimal paid=v.F.Money;  // ↳ Aussaat und Schnitt verursachen keine weitere Kaufbuchung.
+            Check(v.SowPoints(site.Id,crop,points).Ok&&v.FreeSeed(crop)==0&&v.F.Seeds[crop]==packets,"Minze · Saat reserviert");  // ↳ Die Vorratsbuchung folgt erst am Beet.
+            v=FarmFixtures.CheckedReload(v,Check);Complete();  // ↳ Den geladenen Punktauftrag fertigstellen.
+            void Roots(int round){  // ↳ Die belegten Plätze vor und nach jedem Schnitt unabhängig von der laufenden Nummer prüfen.
+                var bed=v.F.Find(site.Id)!;var history=v.History(bed);  // ↳ Kein Verweis auf eine Pflanze aus dem alten Spielstand.
+                Check(bed.Crop==crop&&bed.SquareMetres==8&&bed.Round==round&&bed.Density==0&&bed.SpotCount==count&&history?.SownSpots==count,"Minze · Belegung oder Runde");  // ↳ Die Punktsaat behält ihre eigene Anzahl bei normalem Grundabstand.
+                var layout=Bloom.Planting.For(bed);  // ↳ Die wirksamen Werte am gepflanzten Beet prüfen.
+                Check(layout.Plants==count&&layout.Portions==packets&&layout.Yield==limit&&v.F.Seeds[crop]==0&&v.FreeSeed(crop)==0,"Minze · neue Portion oder falscher Ertrag");  // ↳ Eine Folgeernte ist keine Neuaussaat.
+                Check(v.PlantPlaces(bed).SequenceEqual(points.Select(p=>p.Metres)),"Minze · Reihenfolge oder Lage der Wurzeln verändert");  // ↳ Jede Pflanze muss am ursprünglichen Punkt bleiben.
+                if(round>0)Check(history?.Shoots?.Length==4*count,"Minze · Einzelzustände fehlen");  // ↳ Nach dem Schnitt weiterhin vier Zustandswerte je Pflanze verlangen.
+            }  // ↳ Ende der Ortsprüfung.
+            Check(v.F.Money==paid&&!v.Order("cutback",site.At).Ok,"Minze · unreifer Rückschnitt");  // ↳ Ein zu früher Auftrag verändert weder Ertrag noch Kaufpreis.
+            int total=0;  // ↳ Auch bereits verdorbene frühere Ernten gehören in die Erntechronik.
+            for(int number=1;number<=5;number++){  // ↳ Vier Rückschnitte einschließlich der letzten regulären Runde und eine normale Schlussernte.
+                int round=Math.Min(number-1,3);Roots(round);  // ↳ Rückschnitt hält die letzte produktive Runde offen.
+                for(int night=0;night<20&&!v.F.Find(site.Id)!.Ready;night++){  // ↳ Reife über echte Nächte erreichen, ohne das Alter zu setzen.
+                    var bed=v.F.Find(site.Id)!;  // ↳ Jede Nacht mit der wiederhergestellten Kultur beginnen.
+                    if(!v.Game.Wet(bed)&&v.S.Water.Need(bed)>0){Check(v.Order("water",site.At).Ok,"Minze · gießen");Complete();}  // ↳ Trockenes Beet bei Bedarf tatsächlich versorgen.
+                    Check(v.Finish().Ok,"Minze · Wachstumsnacht");v=FarmFixtures.CheckedReload(v,Check);Roots(round);  // ↳ Auch während des Neuaustriebs die Positionen erhalten.
+                }  // ↳ Ende der Wachstumsphase.
+                var ripe=v.F.Find(site.Id)!;bool keep=number<5;  // ↳ Erst die letzte gewöhnliche Ernte soll die Fläche räumen.
+                int units=v.Game.HarvestUnits(ripe),stock=v.Stock;decimal money=v.F.Money;  // ↳ Die Wirkung dieser Ernte von früherem Verderb trennen.
+                Check(ripe.Ready&&units>=1&&units<=limit&&v.Order(keep?"cutback":"harvest",site.At).Ok,"Minze · reifer Bestand und Mengengrenze");  // ↳ Der Standort darf den Grundertrag mindern.
+                v=FarmFixtures.CheckedReload(v,Check);Roots(round);  // ↳ Der laufende Schnitt muss das Laden überstehen.
+                Check(v.Player.Jobs.Single().CutBack==keep&&!v.Order("harvest",site.At).Ok,"Minze · Schnittart oder doppelter Auftrag");  // ↳ Dieselbe Ernte nicht zweimal buchen.
+                Complete();v=FarmFixtures.CheckedReload(v,Check);total+=units;  // ↳ Das unmittelbare Ergebnis nochmals laden.
+                Check(v.Stock==stock+units&&v.Diary.Picks[crop].Units==total&&v.Diary.Picks[crop].Rounds==number&&v.F.Money==money&&v.F.Seeds[crop]==0,"Minze · Erntemenge, Kasse oder Saat");  // ↳ Jede gemessene Ernte genau einmal in Vorrat und Chronik zählen.
+                if(keep){Roots(Math.Min(number,3));Check(!v.F.Find(site.Id)!.Ready,"Minze · sofort erneut reif");}  // ↳ Die stehen gebliebenen Wurzeln müssen erst nachwachsen.
+            }  // ↳ Ende der fünf tatsächlichen Ernten.
+            Check(v.F.Find(site.Id) is {Crop:"",SpotCount:0,Round:0}&&v.Diary.Nature?.Beds.ContainsKey(site.Id)!=true,"Minze · Wurzeln nach Schlussernte");  // ↳ Frühere Punkte dürfen keine folgende Pflanzung belegen.
+        }  // ↳ Ende der drei Belegungsfälle.
+        Console.WriteLine("OK PUNKTSCHNITT · Minze auf 8 m² · 9, 10 und 18 Punkte · 1, 2 und 2 Portionen zu je 8,40 € · Grundertrag 1, 1 und 2 · je vier Rückschnitte und Schlussernte nach Laden");  // ↳ Nur nach allen Belegungen und Kontrollpunkten Erfolg melden.
+    }  // ↳ Ende der Folgeernte bei Punktsaat.
+
+    static void SeedSpacingChecks(){  // ↳ Trennt die Vorschau für freie Punkte von der Dichte einer Reihensaat.
+        const string crop="radish";  // ↳ Bei Radieschen liegen vier Reihen mit je vier Pflanzen auf vier Quadratmetern.
+        Check(Valley.SeedSpacingFor(crop,[]) is {Count:0,ClosestCm:null,MinimumCm:14,SharedPercent:0},"Leere Auswahl ohne erfundenen Abstand");  // ↳ Ohne Paar gibt es keinen Abstandswert.
+        Check(Valley.SeedSpacingFor(crop,[new(19,-21)]) is {Count:1,ClosestCm:null,MinimumCm:14,SharedPercent:0},"Einzelpflanze ohne Konkurrenz");  // ↳ Eine einzelne Wurzel beansprucht keinen gemeinsamen Raum.
+        void Compare(string key,PlantOffset[] points){  // ↳ Vergleicht die schnelle Suche mit einer unabhängigen vollständigen Paarprüfung.
+            var original=points.ToArray();double best=double.PositiveInfinity;  // ↳ Der Entwurf darf beim Sortieren seine Reihenfolge nicht verlieren.
+            for(int i=0;i<points.Length;i++)for(int j=0;j<i;j++){  // ↳ Das kleine Referenzfeld braucht weder Sortierung noch Suchfenster.
+                double dx=points[i].East-points[j].East,dz=points[i].South-points[j].South;  // ↳ Verwendet die gewählten Zentimeter ohne Rundung auf Meter.
+                best=Math.Min(best,Math.Sqrt(dx*dx+dz*dz));  // ↳ Auch diagonale Verbindungen können das engste Paar sein.
+            }  // ↳ Ende des vollständigen Vergleichs.
+            var preview=Valley.SeedSpacingFor(key,points);  // ↳ Dieselbe Berechnung verwendet die Spieloberfläche.
+            Check(preview.Crop==key&&preview.Count==points.Length&&preview.ClosestCm is double cm&&Math.Abs(cm-best)<1e-9,"Paarabstand bei "+key);  // ↳ Bindet den Messwert an die richtige Kultur.
+            Check(points.SequenceEqual(original)&&preview==Valley.SeedSpacingFor(key,points.Reverse().ToArray()),"Stabile Punktfolge und umkehrbare Eingabe");  // ↳ Eingabereihenfolge und Suchrichtung ändern das Ergebnis nicht.
+        }  // ↳ Ende der unabhängigen Abstandsmessung.
+        Compare(crop,[new(63,47),new(-81,54),new(58,-71),new(-75,-63),new(75,31)]);  // ↳ Das engste Paar bildet ein rechtwinkliges Dreieck mit 12 und 16 cm langen Katheten.
+        Compare("carrot",[new(12,84),new(-70,-51),new(11,-82),new(43,13),new(-49,-26)]);  // ↳ Unregelmäßige Auswahl auf beiden Seiten der Beetmitte.
+        var row=Enumerable.Range(-2048,4096).Select(i=>new PlantOffset(5,i*41)).ToArray();  // ↳ Rein geometrischer Belastungsfall ohne Behauptung einer solchen Beetgröße im Spiel.
+        Check(Valley.SeedSpacingFor(crop,row) is {Count:4096,ClosestCm:41,SharedPercent:0},"Senkrechte Reihe ohne Überschneidung");  // ↳ Gleiche Ostkoordinaten und weit entfernte Nachbarn.
+        var farm=Valley.Create(263);  // ↳ Die weiteren Proben verwenden reguläre Spielaufträge und reale Pflanzenorte.
+        void Complete(){  // ↳ Wartet auf die Ausführung im Spielkern.
+            for(int i=0;i<8000&&farm.Busy;i++)farm.Advance(.1);  // ↳ Schließt auch den Weg zum Beet ein.
+            Check(!farm.Busy,"Wurzelvergleich wartet auf Auftrag");  // ↳ Eine blockierte Aufgabe ist kein erfolgreicher Vergleich.
+        }  // ↳ Ende der begrenzten Wartezeit.
+        Check(farm.PrepareBeds([new(0,0)],PlotStyle.Marks).Ok,"Beet für die Abstandsvorschau");Complete();  // ↳ Erstellt ein eigenes Beet von zwei mal zwei Metern.
+        var site=farm.S.Sites.Single(b=>b.Kind=="bed");int id=site.Id;  // ↳ Verfolgt dasselbe Beet nach jedem Einlesen.
+        farm.F.Seeds[crop]=4;var baseline=ValleyStore.Encode(farm);  // ↳ Hält auch die Menge für die dichteste Reihensaat bereit.
+        foreach(int density in new[]{-2,-1,0,1}){  // ↳ Die regulären Reihen bilden vier Vergleichsfälle, freie Punkte bleiben bei Normaldichte.
+            farm=ValleyStore.Decode(baseline);  // ↳ Beginnt jeden Vergleich im gleichen leeren Beet.
+            Check(farm.Order("sow",site.At,crop,density).Ok,"Reihensaat zur Gegenprobe");Complete();  // ↳ Die gewählte Dichte beeinflusst die Zahl der Pflanzen.
+            var rows=farm.F.Find(id)!;var places=farm.PlantPlaces(rows);  // ↳ Liest die tatsächlichen Positionen der Reihen.
+            Check(rows.Density==density&&places.Length==Bloom.Planting.For(rows).Plants&&farm.RootOverlap(rows,0,places).Mature==40,"Natürlicher Wurzeldurchmesser bei Dichte "+density);  // ↳ Auch engere Reihen verkleinern die ausgewachsene Wurzel nicht.
+        }  // ↳ Ende der Dichtevergleiche.
+        farm=ValleyStore.Decode(baseline);var before=ValleyStore.Encode(farm);  // ↳ Freie Punktsaat erhält wieder das unbestellte Beet.
+        PlantOffset[] pair=[new(-56,-39),new(-40,-39),new(47,51)];  // ↳ Zwei eng stehende Radieschen und eine unbeteiligte dritte Pflanze.
+        Check(farm.CheckSowPoints(id,crop,[new(0,0),new(14,0)]).Ok&&!farm.CheckSowPoints(id,crop,[new(0,0),new(13,0)]).Ok,"Mindestmaß und ein Zentimeter darunter");  // ↳ Der verbindliche Abstand unterscheidet sich vom vollen Wurzelraum.
+        var planned=Valley.SeedSpacingFor(crop,pair);  // ↳ Prüft die Vorhersage vor der eigentlichen Saat.
+        Check(planned is {ClosestCm:16,MinimumCm:14,SharedPercent:43}&&before.SequenceEqual(ValleyStore.Encode(farm)),"16 cm erlaubt, bei Reife 43 Prozent gemeinsamer Wurzelraum");  // ↳ Der feste Referenzwert stammt aus dem Schnitt zweier Kugeln mit 20 cm Radius.
+        Check(farm.SowPoints(id,crop,pair).Ok,"Setzpunkte freigeben");Complete();  // ↳ Führt den echten Auftrag erst nach der unverbindlichen Vorschau aus.
+        for(int day=0;day<20&&!farm.F.Find(id)!.Ready;day++){  // ↳ Beobachtet tatsächliches Wachstum bis zur Reife.
+            var current=farm.F.Find(id)!;  // ↳ Folgt der aktuellen Pflanzengeneration.
+            if(!farm.Game.Wet(current)&&farm.S.Water.Need(current)>0){Check(farm.Order("water",site.At).Ok,"Paar versorgen");Complete();}  // ↳ Wässert nur bei Bedarf über den Spielerauftrag.
+            Check(farm.Finish().Ok,"Wachstum der Wurzeln");  // ↳ Setzt weder Alter noch Reife von Hand.
+        }  // ↳ Ende der Wachstumszeit.
+        farm=ValleyStore.Decode(ValleyStore.Encode(farm));  // ↳ Auch nach Laden muss der berechnete Ort gelten.
+        var ripe=farm.F.Find(id)!;var actual=farm.PlantPlaces(ripe);  // ↳ Verwendet die tatsächlich belegten Orte und den gespeicherten Zustand.
+        Check(ripe.Ready&&actual.SequenceEqual(pair.Select(p=>p.Metres)),"Reife und Wurzelorte nach Laden");  // ↳ Keine verschobene Pflanze als Vergleich zulassen.
+        var contact=farm.RootOverlap(ripe,0,actual);  // ↳ Der echte Wurzelkontakt enthält den Anteil am heutigen Wachstumstag.
+        Check(contact.Nearest==1&&contact.Proposed==planned.SharedPercent&&contact.AtMaturity==contact.Proposed&&farm.RootOverlap(ripe,2,actual).Proposed==0,"Reifer Bestand bestätigt Paar und freie dritte Wurzel");  // ↳ Die maximale Überschneidung betrifft nur das engste Paar.
+        Console.WriteLine("OK WURZELABSTAND · Paarvergleich, Einzelpflanze, senkrechte Reihe, vier Reihendichten und reife Punktsaat nach Laden");  // ↳ Meldet den Marker erst nach dem Vergleich mit dem tatsächlichen Wurzelraum.
+    }  // ↳ Ende von SeedSpacingChecks.
+
     static void PointSeeds(){  // ↳ Verfolgt eine selbst gewählte Teilbelegung von der Vorschau bis zur Ernte.
         var v=Valley.Create(263);  // ↳ Verwendet dieselbe Wetterfolge für die gesamte Prüfung.
         void Complete(){  // ↳ Lässt die Figur alle Wege und Arbeiten tatsächlich ausführen.
@@ -229,9 +337,58 @@ public static class ShapeTests  // ↳ Definiert die Klasse ShapeTests
             "flächenbezogene Aussaat nach dem Laden");  // ↳ Der volle Bodenmeter würde vier Pflanzen ergeben.
         Console.WriteLine("OK FEINPINSEL · 10 cm, 50 bis 4.096 Pixel, getrennte Inseln, Bodenbelegung, Laden und zwei Radieschen");  // ↳ Meldet nur die vollständig bestandene Probe.
     }  // ↳ Ende der Probe zur feinen Beetspur.
+    static void TurnInkBed(){  // ↳ Prüft eine selbst gesetzte S-Kontur am Meterrand über den gewöhnlichen Bauplan.
+        void Around(params Cell[] points){  // ↳ Derselbe Bezugspunkt muss bei jeder Vierteldrehung erhalten bleiben.
+            var before=new Blueprint("bed",points,(int)PlotStyle.InkBed);var current=before;  // ↳ Keine fertigen Formen im Spiel hinterlegen.
+            Check(before.Valid,"Kontur für Drehprobe");  // ↳ Nur zulässige Ausgangsformen untersuchen.
+            for(int step=1;step<=4;step++){  // ↳ Einzeldrehungen jeweils mit der gesamten Drehung seit dem Start vergleichen.
+                var direct=before.MoveTo(before.Anchor,step);current=current.MoveTo(current.Anchor,1)??throw new InvalidOperationException("Kontur kann nicht gedreht werden.");  // ↳ Die Bedienung nutzt den neu abgeleiteten Anker.
+                Check(direct!=null&&current.Anchor==before.Anchor&&current.Points.SequenceEqual(direct.Points),"Anker und Umriss bei Vierteldrehung "+step);  // ↳ Keine Verschiebung um einen Bodenmeter zulassen.
+            }  // ↳ Die letzte Fassung muss wieder exakt am Start liegen.
+            Check(current.Points.SequenceEqual(points)&&current.Direction==before.Direction&&current.Across==before.Across,"Vollständige Drehung am selben Ort");  // ↳ Auch getrennte Umrisse und ihre Trennzeichen vergleichen.
+        }  // ↳ Die äußeren Kartenränder und die Richtungen auf beiden Seiten der Null getrennt abdecken.
+        int edge=Cell.Half*100;  // ↳ Kartenmaße direkt aus der Spielwelt übernehmen.
+        foreach(int sign in new[]{-1,1}){  // ↳ Ein ganzes Randfeld lässt sich innerhalb seiner Grenzen drehen.
+            int a=sign*edge,b=a-sign*100;  // ↳ Eckpunkt und gegenüberliegende Ecke auf der Karte.
+            Around(new(a,a),new(b,a),new(b,b),new(a,b));  // ↳ Am positiven und negativen Kartenrand.
+            Around(new(-100,57),new(-100,-17),new(-100+sign*72,-17),new(-100+sign*72,57));  // ↳ Nur eine Achse liegt genau auf einer Kante.
+        }  // ↳ Aus der unveränderten Koordinate darf keine falsche Richtung abgeleitet werden.
+        Around(new(0,0),new(0,-100),new(-100,-100),new(-100,0),FieldBrush.Break,new(138,92),new(238,92),new(238,192),new(138,192));  // ↳ Getrennte Bereiche behalten Abstand und Reihenfolge.
+        var v=Valley.Create(263);decimal cash=v.F.Money;int seeds=v.F.Seeds["radish"];  // ↳ Handarbeit und Aussaat getrennt am Ausgangsbestand messen.
+        Cell[] rim=[new(0,0),new(200,0),new(200,40),new(57,40),new(57,90),new(200,90),  // ↳ Rechts oben fehlen 143 mal 50 Zentimeter.
+            new(200,240),new(0,240),new(0,190),new(129,190),new(129,140),new(0,140)];  // ↳ Links unten fehlen 129 mal 50 Zentimeter, zusammen bleiben 3,44 Quadratmeter.
+        var original=new Blueprint("bed",rim,(int)PlotStyle.InkBed);  // ↳ Der erste Randpunkt liegt genau im Schnitt zweier Meterlinien.
+        Check(v.InspectInk(rim) is {Area:3.44,Ready.Count:1}&&v.SavePhase(original).Ok,"Eigenes S vormerken");  // ↳ Vor dem Drehen muss die Zeichnung auf den Hof passen.
+        v=FarmFixtures.CheckedReload(v,Check);  // ↳ Öffnet denselben Entwurf aus dem Speicherstand.
+        var start=v.Phase(0)!;var quarter=start.MoveTo(start.Anchor,1)!;  // ↳ Entspricht dem Knopf für eine Vierteldrehung um den aktuellen Anker.
+        var moved=quarter.MoveTo(new(3,0),0)!;var tip=moved.Points[0];  // ↳ Anschließend einen anderen Bodenmeter für das gedrehte Beet wählen.
+        var expected=rim.Select(p=>new Cell(tip.X-p.Z,tip.Z+p.X)).ToArray();  // ↳ Prüft die gedrehten Kanten unabhängig von der internen Umrechnung der Ankerzelle.
+        Check(moved.Direction==1&&moved.Anchor==new Cell(3,0)&&moved.Points.SequenceEqual(expected)&&  // ↳ Kein Spiegeln, Runden oder Verschleifen der beiden Einbuchtungen.
+            v.Phase(0)!.Points.SequenceEqual(rim)&&v.SavePhase(moved).Ok,"Original und gedrehte zweite Bauphase");  // ↳ Die erste Zeichnung bleibt erhalten.
+        v=FarmFixtures.CheckedReload(v,Check);var saved=v.Phase(1)!;  // ↳ Vor der Bestätigung erneut aus dem zweiten Merkplatz öffnen.
+        Check(saved.Points.SequenceEqual(expected)&&saved.Direction==1&&v.InspectInk(saved.Points) is {Area:3.44,Ready.Count:1}&&  // ↳ Der vorgezeichnete Umriss darf die Größe nicht ändern.
+            !v.Busy&&v.F.Tiles.Count==0&&v.F.Money==cash,"Gedrehter Entwurf ohne Auftrag oder Kosten");  // ↳ Die Vorschau allein legt kein Beet an.
+        Check(v.PrepareBeds(saved.Points,PlotStyle.InkBed,turn:saved.Direction).Ok,"Gedrehtes Beet anlegen");  // ↳ Der Auftrag erhält die bereits gedrehten Zentimeterpunkte.
+        v=FarmFixtures.CheckedReload(v,Check);  // ↳ Ein offener Auftrag darf die Ausrichtung beim Laden nicht erneut anwenden.
+        Check(v.Player.Jobs.Single().Form!.Points.SequenceEqual(expected)&&v.F.Money==cash,"Kontur im geladenen Auftrag");  // ↳ Kein zweites Drehen oder Bezahlen.
+        v.Advance(100);v=FarmFixtures.CheckedReload(v,Check);var bed=v.S.Sites.Single(b=>b.Kind=="bed");  // ↳ Das fertige Beet muss allein an der verschobenen Stelle liegen.
+        Check(bed.Form!.Points.SequenceEqual(expected)&&bed.Area==3.44&&v.F.Money==cash&&v.F.Seeds["radish"]==seeds&&  // ↳ Handarbeit kostet null Euro und verbraucht kein Saatgut.
+            v.Order("sow",bed.At,"radish").Ok,"Gedrehte Erde bestellen");  // ↳ Die ausgewählte Form muss auch im Spiel nutzbar sein.
+        v.Advance(100);v=FarmFixtures.CheckedReload(v,Check);var tile=v.F.Find(bed.Id)!;  // ↳ Prüft die belegte Fläche nach der Aussaat erneut.
+        var shape=v.By(bed.Id)!.Form!;var roots=shape.Roots(14);  // ↳ Auf 3,44 Quadratmetern ergeben vier Radieschen je Quadratmeter gerundet 14 Pflanzen.
+        Check(tile.Crop=="radish"&&v.F.Seeds["radish"]==seeds-1&&Bloom.Planting.For(tile).Plants==14&&  // ↳ Das umgebende Rechteck von 4,80 Quadratmetern bräuchte eine zweite Portion.
+            shape.Points.SequenceEqual(expected)&&roots.Distinct().Count()==14&&roots.All(p=>shape.Contains(p.X,p.Y)),"Eine Portion und 14 Wurzeln im S");  // ↳ Keine Wurzel darf in einer Aussparung stehen.
+        var turn=v.Phase(0)!;  // ↳ Für die Gegenprobe die ursprüngliche ungedrehte Zeichnung erneut öffnen.
+        for(int i=0;i<4;i++)turn=turn.MoveTo(turn.Anchor,1)!;  // ↳ Viermal dieselbe Taste ohne einen neuen Zielklick verwenden.
+        Check(turn.Direction==0&&turn.Points.SequenceEqual(rim),$"Vier Vierteldrehungen verschieben das S von {rim[0]} nach {turn.Points[0]}");  // ↳ Die genaue Lage muss mit der ursprünglichen Kontur übereinstimmen.
+        Console.WriteLine("OK DREHFORM · eigenes S, Vierteldrehung, Versetzen, zwei Bauphasen, Laden, 3,44 m², 0 €, 14 Radieschen und vier Drehungen am Ort");  // ↳ Erscheint erst nach dem vollständigen Rundlauf.
+    }  // ↳ Ende der Gegenprobe für die freie Kontur.
     internal static void FreeBeds(){  // ↳ Definiert die Aktion FreeBeds
         MixedPoints();  // ↳ Prüft die gemeinsame Wahl zweier Arten und ihren getrennten Verlauf.
+        PointCuts();  // ↳ Frei gesetzte Wurzeln über mehrere Rückschnitte und Ladevorgänge begleiten.
+        SeedSpacingChecks();  // ↳ Vergleicht Abstandsvorschau und tatsächlich gewachsene Wurzeln.
         PointSeeds();  // ↳ Prüft die begrenzte Ernte nach freier Einzelwahl.
+        TurnInkBed();  // ↳ Verfolgt den selbst gezeichneten Umriss vom Drehen bis zur Aussaat.
         InkBeds();  // ↳ Prüft freie Konturen im gezielten und im vollständigen Kernlauf.
         FineBeds();  // ↳ Prüft feine Beetspuren auch im gezielten Lauf für Gartenformen.
         Cell[] corners=[new(0,0),new(6,0),new(6,2),new(2,2),new(2,6),new(0,6)];  // ↳ Initialisiert corners mit [new(0,0),new(6,0),new(6,2),new(2,2),new(2…

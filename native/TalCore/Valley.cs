@@ -403,6 +403,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(b.Grows&&F.Find(id)!.Crop!="")return No("Ernte zuerst die Pflanzen.");  // ↳ Meldet die Ablehnung „Ernte zuerst die Pflanzen.“, falls b.Grows&&F.Find(id)!.Crop!=""
         if(b.Kind=="pump"&&S.Water.Reserve>0)return No("Verbrauche das Wasser oder leere die Tonne an der Station.");  // ↳ Meldet die Ablehnung „Verbrauche das Wasser oder leere die Tonne an der Station.“, falls b.Kind=="pump"&&S.Water.Reserve>0
         if(b.Kind=="apple"&&Fruit(b.Id)!.Fruit!=0)return No($"Erst die {FruitOf(b.Cultivar).Plural} abpflücken.");  // ↳ Ruft No auf, falls b.Kind=="apple"&&Fruit(b.Id)!.Fruit!=0
+        if(AssignedWorker(id) is {} worker)return No($"{worker.Name} hat hier einen Auftrag. Warte oder stoppe alle Aufträge dieser Person.");  // ↳ Bewahrt laufende und vorgemerkte Personalaufträge vor stillem Verlust beim Abbau.
         return Yes(b.Spec.Name);  // ↳ Ruft Yes mit b.Spec.Name auf
     }  // ↳ Ende von CanRemoveSite
     public Result Dismantle(int id){  // ↳ Definiert Dismantle mit Rückgabetyp Result

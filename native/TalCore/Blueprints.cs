@@ -23,8 +23,20 @@ public sealed record Blueprint(string Kind,Cell[] Points,int Style=0,int Directi
     public bool Lane=>Kind is "path" or "fence";  // ↳ Lane liefert Kind is "path" or "fence"
     bool Fine=>Beds&&Style==(int)PlotStyle.FinePaint;  // ↳ Nur die feine Beetvorlage verwendet Pixelkoordinaten.
     bool InkBed=>Beds&&Style==(int)PlotStyle.InkBed;  // ↳ Nur freie Beetkonturen speichern Weltzentimeter mit Inseltrennern.
-    static int CornerMetre(int cm)=>Math.Min(Cell.Half-1,(int)Math.Floor(cm/100d));  // ↳ Ordnet die äußerste Kartengrenze noch dem letzten Meter zu.
-    [JsonIgnore] public Cell Anchor=>InkBed?new Cell(CornerMetre(Points[0].X),CornerMetre(Points[0].Z)):  // ↳ Bestimmt den Anker freier Konturen über die erste echte Ecke.
+    Cell InkAnchor(){  // ↳ Auf einer Meterkante gehört der Eckpunkt zu zwei Feldern. Entscheidend ist die Richtung des ersten Umrisses.
+        var first=Points[0];  // ↳ Nebenflächen drehen mit demselben Bezugspunkt.
+        int x=first.X,z=first.Z;  // ↳ Für jede Achse genügt der erste Konturpunkt mit einer abweichenden Koordinate.
+        for(int i=1;i<Points.Length&&Points[i]!=FieldBrush.Break&&(x==first.X||z==first.Z);i++){  // ↳ Gerade Abschnitte können auf der Kante verlaufen.
+            if(x==first.X)x=Points[i].X;  // ↳ Die erste horizontale Richtung bleibt auch bei späteren Kehren erhalten.
+            if(z==first.Z)z=Points[i].Z;  // ↳ Die andere Achse ist davon unabhängig.
+        }  // ↳ Dieselbe Regel gilt beim erneuten Öffnen einer gespeicherten Bauphase.
+        static int Metre(int cm,int towards){  // ↳ Auf ganzen Metern zur kleineren Seite wechseln, wenn der Umriss dort beginnt.
+            int cell=(int)Math.Floor(cm/100d);  // ↳ Auch links und oberhalb des Ursprungs abrunden.
+            return Math.Clamp(cm%100==0&&towards<cm?cell-1:cell,-Cell.Half,Cell.Half-1);  // ↳ Beide äußeren Kartenkanten gehören zur letzten inneren Zelle.
+        }  // ↳ Drehung und Verschiebung verwenden damit immer denselben Bodenmeter.
+        return new(Metre(first.X,x),Metre(first.Z,z));  // ↳ An den Zentimeterkoordinaten selbst ändert sich nichts.
+    }  // ↳ Ende des gemeinsamen Bezugspunkts der freien Fläche.
+    [JsonIgnore] public Cell Anchor=>InkBed?InkAnchor():  // ↳ Der Meterpinsel und die übrigen Baupläne behalten ihre jeweiligen Einheiten.
         Fine?FieldBrush.Metre(Points[0]):Points[0];  // ↳ Erhält die vorhandenen Anker des Pixelpinsels und der Meterpläne.
     bool ValidPoints=>InkBed?Points!=null&&FieldBrush.ValidContours(Points):  // ↳ Prüft die vollständige Kontur samt Inselgrenzen vor dem Zugriff.
         Fine?Points is {Length:>0 and <=FieldBrush.FineLimit}&&Points.All(FieldBrush.FineInside)&&Points.Distinct().Count()==Points.Length:  // ↳ Prüft die Zehntelmeter des feinen Pinsels getrennt.
