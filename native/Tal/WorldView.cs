@@ -561,6 +561,7 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
         foreach(var f in v.S.Flocks){  // ↳ Verarbeitet jedes f aus v.S.Flocks
             var birds=view[f.Id].model.GetNode<BirdView>("Flock");  // ↳ Initialisiert birds mit view[f.Id].model.GetNode<BirdView>("Flock"…
             bool damp=v.F.Weather is "rain" or "snow";  // ↳ Initialisiert damp mit v.F.Weather is "rain" or "snow"
+            birds.Air=Mood;  // ↳ Wetterlage des letzten Bilds für Plustern, Hitze und Sandbad (HenHabits.cs)
             birds.Display(f,paused?0:dt*(damp?.68f:1),colour<.23f,damp);  // ↳ Ruft birds.Display auf
             birds.Brush(windMap);  // ↳ Ruft birds.Brush mit windMap auf
         }  // ↳ Ende von Schleife über v.S.Flocks

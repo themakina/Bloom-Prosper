@@ -107,6 +107,7 @@ public partial class Main  // ↳ Ergänzt Main um die Probe der Körpersprache
         Must(me.Shown=="idle"&&mira.Shown=="idle","Gespräch endet");  // ↳ Ohne Gegenüber wieder der ruhige Stand
         yield return 0;  // ↳ Gibt 0 als nächsten Wert aus
         GD.Print($"OK LEBENDIG · Standbein, Gesten bei Schnee ({string.Join("/",cold)}) und Sommerhitze ({string.Join("/",hot)}), Strecken nach der Arbeit, Begegnung mit Blick und Nicken, Gespräch zugewandt, {held} Haltungen ohne eigene Pose, Bögen an Wegecken ({1000*bent:0} mm), Pause");  // ↳ Meldet die bestandene Probe
+        HenChecks();  // ↳ Alltag der Hühner im Auslauf (HenChecks.cs)
     }  // ↳ Ende von LifeChecks
 }  // ↳ Ende von Main
 
