@@ -65,13 +65,19 @@ static class StoryTests  // ↳ Kernprobe und Messung der Talgeschichte.
                 Check(!p.Task.Contains("{name}")||p.Measure=="haushalt","Name im Auftrag "+p.Id);  // ↳ Ein Name gehört zu Einkäufen eines Haushalts.
             }  // ↳ Ende der Anliegen.
         }  // ↳ Ende der Kapitel.
+        // Wege: Jedes Anliegen führt zu einem Eintrag unter „Möglichkeiten am Hof“, auf einem neuen und einem älteren Hof.
+        foreach(var farm in new[]{v,Fixture("Schaugarten029.bloomtal")}){  // ↳ Neuer Hof mit Geschichte und älterer Stand.
+            byte[] before=ValleyStore.Encode(farm);var keys=farm.Possibilities().Select(o=>o.Key).ToHashSet();  // ↳ Stand und alle Einträge dieses Hofs.
+            foreach(var p in chapters.SelectMany(c=>c.Pleas))Check(keys.Contains(StoryCatalogue.Way(p)),"Weg zu "+p.Id);  // ↳ Kein Anliegen ohne Weg.
+            Check(before.SequenceEqual(ValleyStore.Encode(farm)),"Wege ohne Buchung");  // ↳ Das Nachschlagen verändert den Hof nicht.
+        }  // ↳ Ende der Wege.
         // Höfe ohne Einschalten: neue Höfe, Proben und geladene ältere Stände bleiben unverändert.
         foreach(var bare in new[]{Valley.Create(263),Valley.NewFarm(263),Fixture("Schaugarten029.bloomtal")}){  // ↳ Drei Arten von Höfen.
             byte[] raw=ValleyStore.Encode(bare);  // ↳ Stand vor dem Lesen.
             Check(!bare.StoryOn&&bare.StoryOpened==0&&bare.StoryLine()=="Nicht eingeschaltet"&&bare.StoryChapter(1)==null&&  // ↳ Keine Geschichte.
                 bare.SetPleaAside("volle_koerbe",true) is {Ok:false}&&raw.SequenceEqual(ValleyStore.Encode(bare)),"Ohne Einschalten");  // ↳ Lesen und Ablehnen schreiben nichts.
         }  // ↳ Ende der Höfe ohne Geschichte.
-        Console.WriteLine($"OK TALGESCHICHTE KATALOG · {chapters.Count} Kapitel · {StoryCatalogue.Pleas} Anliegen · Wertung Nachbarschaft mit {track.Length} Stufen und {track.Sum(t=>t.Points)} Ansehen · ohne Einschalten kein Byte verändert");  // ↳ Ergebnis.
+        Console.WriteLine($"OK TALGESCHICHTE KATALOG · {chapters.Count} Kapitel · {StoryCatalogue.Pleas} Anliegen · Wertung Nachbarschaft mit {track.Length} Stufen und {track.Sum(t=>t.Points)} Ansehen · jedes Anliegen mit Weg unter den Möglichkeiten am Hof · ohne Einschalten kein Byte verändert");  // ↳ Ergebnis.
     }  // ↳ Ende von Catalogue
 
     // Vom ersten Verkauf bis zum letzten Kapitel: Beginn nach dem laufenden Hof, Brief, Dank, Überspringen, Abschluss,

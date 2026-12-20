@@ -803,7 +803,7 @@ EVIDENCE.update(Paprikakern="Art und Kulturformen, Suche, Frostgrenze, Fruchtwec
 # BP-094.14: Talgeschichte mit Kapiteln, Briefen und Anliegen. Kern und Fenster stammen aus demselben Linux-Lauf.
 LOG.update(Geschichtekern="Talgeschichte-Linux", Geschichtespiel="Talgeschichte-Linux")  # ↳ Katalog, Ablauf, Schutz und Fenster stammen aus demselben Lauf.
 PROBE_TYPES.update(Geschichtekern="Kern", Geschichtespiel="Spiel")  # ↳ Trennt Regeln und Ladeprüfung im Kern von der Bedienung im Fenster.
-EVIDENCE.update(Geschichtekern="Katalog mit zwölf Kapiteln und 36 Anliegen, Ablauf mit Dank, Überspringen, Verfall und Abschluss, Jahreszeitlänge, älterer Hof, 21 abgewiesene veränderte Spielstände und zwei gespielte Höfe", Geschichtespiel="Fenster, Hofpost, Hofchronik, Vorhaben und Hofsuche mit allen Texten ungekürzt, Überspringen ohne Buchung und Kapitelende nach einer Jahreszeit")  # ↳ Keine Windows-Bedienung und keine persönliche Abnahme.
+EVIDENCE.update(Geschichtekern="Katalog mit zwölf Kapiteln und 36 Anliegen, Ablauf mit Dank, Überspringen, Verfall und Abschluss, Jahreszeitlänge, älterer Hof, 21 abgewiesene veränderte Spielstände, zwei gespielte Höfe und ein Weg zu jedem Anliegen", Geschichtespiel="Fenster, Hofpost, Hofchronik, Vorhaben und Hofsuche mit allen Texten ungekürzt, Zeigen zu Verkauf, Ernte, Dorfanfragen und Dorfschau, Überspringen ohne Buchung und Kapitelende nach einer Jahreszeit")  # ↳ Keine Windows-Bedienung und keine persönliche Abnahme.
 
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}

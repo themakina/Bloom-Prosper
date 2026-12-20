@@ -128,6 +128,15 @@ public static class StoryCatalogue  // ↳ Liest und prüft den Katalog der Talg
     // Bedarf bei einer Jahreszeitlänge in Tagen: Mengen, die mit jedem Tag wachsen, im Verhältnis zu 14 Tagen, mindestens 1.
     public static decimal Scaled(PleaDef d,int length)=>!d.Scaled?d.Need:d.Money?Math.Max(1,Euro.Round(d.Need*length/Standard)):  // ↳ Geld auf den Cent.
         Math.Max(1,Math.Round(d.Need*length/Standard,MidpointRounding.AwayFromZero));  // ↳ Stückzahlen ganz, halbe aufgerundet.
+    // Weg zu einem Anliegen: Kennung des Eintrags unter „Möglichkeiten am Hof“, der zur passenden Arbeit führt. Der Eintrag
+    // entscheidet selbst nach dem Hofstand, etwa Bauplatz planen statt Stall öffnen, solange der Hühnerstall fehlt. Der Weg
+    // bucht nichts. Dorfschau und Medaille öffnet das Spiel auf der Seite Dorfschau der Hofchronik.
+    public static string Way(PleaDef d)=>d.Measure switch{  // ↳ Jedes Maß hat genau einen Weg.
+        "geerntet" or "premium"=>"harvest","verkauft" or "umsatz"=>"sale","anfragen"=>"village","erzeugnisse"=>"sow",  // ↳ Ernte, Verkauf, Dorfanfragen und neue Kulturen.
+        "eier"=>"coop","glaeser"=>"kitchen","saat"=>"seed","kreuzung"=>"breeding","fische"=>"lake","einstellung"=>"crew",  // ↳ Stall, Küche, Saatgut, Zuchtbuch, See und Personal.
+        "teilnahme" or "medaille" or "ansehen"=>"chronicle","land"=>"land","haushalt" or "stamm" or "treue"=>"buyers",  // ↳ Hofchronik, Grundstücke und Haushalte.
+        "anlage"=>d.Param,_=>""  // ↳ Hofstand, Hühnerstall und Einkochküche über ihren eigenen Eintrag.
+    };  // ↳ Ende der Wege.
     // Fortschritt eines Anliegens: bei dauerhaften Maßen seit dem Kapitelbeginn, bei Zuständen der heutige Stand.
     internal static decimal Progress(State s,PleaDef d,StoryPlea p)=>Value(s,d)-(d.Lasting?p.Base:0);  // ↳ Vergleichswert zum Bedarf.
     internal static bool Met(State s,PleaDef d,StoryPlea p)=>Progress(s,d,p)>=p.Need;  // ↳ Ein Anliegen ist erfüllt, sobald der Bedarf erreicht ist.

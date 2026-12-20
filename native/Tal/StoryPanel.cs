@@ -5,7 +5,8 @@ namespace Tal;  // ↳ Ordnet das Fenster dem Tal zu.
 // Dorf und drei Anliegen. Das Fenster rechnet nichts selbst. Kapitel, Fortschritt, Fristen und Texte stammen aus
 // TalCore/Storybook.cs. Einstiege: Hofpost (Brief, Dank, Kapitelende), Hofchronik, das angeheftete Vorhaben, die
 // Vorhabenauswahl und die Hofsuche. Überspringen und Wiederaufnehmen sind die einzigen Handlungen am Hof. Anheften
-// ändert nur die Hilfeeinstellung.
+// ändert nur die Hilfeeinstellung. „Zeigen“ führt von einem offenen Anliegen über denselben Weg wie die Möglichkeiten
+// am Hof zur passenden Arbeit und bucht dabei nichts.
 public partial class Hud  // ↳ Ergänzt die Bedienung um die Talgeschichte.
 {  // ↳ Beginn von Hud
     const int StoryLetterRows=7,StoryTaskRows=2,StoryIntroRows=4,StoryRowStep=84,StoryListStep=26;  // ↳ Zeilen für Brief, Aufgabe und Einleitung, Abstand der Anliegen und der Kapitelliste.
@@ -18,7 +19,7 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um die Talgeschichte.
     (Valley? World,int Page,int Revision,int Day,ulong Tick) storyKey;  // ↳ Stand, zu dem die gemerkten Texte gehören.
     StoryChapterView? storyView;  // ↳ Gemerktes Kapitel oder null für die Übersicht.
     string storyTop="",storyStatus="",storyNext="";  // ↳ Kopfzeile, Stand des Kapitels und Sperrgrund für das Weiterblättern.
-    string[] storyTasks=[],storyRows=[];  // ↳ Aufgaben mit Person und Stand je Kapitel der Übersicht.
+    string[] storyTasks=[],storyRows=[],storyWays=[];  // ↳ Aufgaben mit Person, Stand je Kapitel der Übersicht und Erklärung der Wege.
     internal int StoryPage=>storyPage.World==V?storyPage.Chapter:-1;  // ↳ Für die Proben: das gezeigte Kapitel dieses Hofs.
     // Für die Proben: Zeilen und Breite eines Textes in der Leseschrift bei normaler Größe, wie das Fenster sie setzt.
     internal int StoryRows(string text,float width,int size)=>Wrapped(text,width,size,99);  // ↳ Dieselbe Umbruchregel wie Paragraph.
@@ -56,6 +57,8 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um die Talgeschichte.
             string when=c.Open?left>1?$"noch {left} Tage":"heute letzter Tag":c.Closed-1>c.Opened?$"Tag {c.Opened} bis {c.Closed-1}":$"Tag {c.Opened}";  // ↳ Frist des offenen oder Zeitraum des abgeschlossenen Kapitels.
             storyStatus=$"{c.Fulfilled} von {c.Pleas.Length} erfüllt   ·   {when}";  // ↳ Stand und Frist.
             storyTasks=[..c.Pleas.Select(p=>$"{p.Name}: {p.Task}")];  // ↳ Wer was braucht.
+            var tips=V.Possibilities().ToDictionary(o=>o.Key);  // ↳ Einträge der Möglichkeiten am Hof nach heutigem Stand.
+            storyWays=[..c.Pleas.Select(p=>StoryWayAdvice(p.Def,tips))];  // ↳ Ziel und Sperrgrund je Anliegen für den Hinweis.
             storyNext=page<V.StoryOpened?"":page==count?"Das ist das letzte Kapitel.":  // ↳ Weiterblättern nur zu begonnenen Kapiteln.
                 V.StoryWaiting() is {Length:>0} wait?wait:$"Kapitel {page+1} beginnt, wenn dieses endet.";  // ↳ Nennt, wann es weitergeht.
         }else{  // ↳ Die Übersicht.
@@ -64,6 +67,16 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um die Talgeschichte.
             storyNext=V.StoryWaiting();  // ↳ Wann das nächste Kapitel beginnt.
         }  // ↳ Ende der Übersicht.
     }  // ↳ Ende von StoryRefresh
+
+    // Erklärt den Weg eines Anliegens: Ziel unter den Möglichkeiten am Hof, dessen Schaltfläche und ein Sperrgrund.
+    static string StoryWayAdvice(PleaDef d,Dictionary<string,Opportunity> tips)=>d.Measure is "teilnahme" or "medaille"?  // ↳ Dorfschau und Medaille.
+        "Öffnet die Dorfschau in der Hofchronik.":tips.TryGetValue(StoryCatalogue.Way(d),out var o)?  // ↳ Sonst der Eintrag zum Maß.
+        $"Zeigt „{o.Title}“ ({o.Link}).{(o.Block.Length>0?" "+o.Block:"")}":"Öffnet die Möglichkeiten am Hof.";  // ↳ Nennt einen Sperrgrund, ohne den Weg zu sperren.
+    // Folgt dem Weg eines Anliegens. Die Dorfschau liegt in der Hofchronik, alles andere öffnet Launch wie die Möglichkeiten.
+    internal void StoryWay(PleaDef d){  // ↳ Bucht nichts und verändert nur Fenster, Werkzeug und Blick.
+        if(d.Measure is "teilnahme" or "medaille"){OpenChronicle(ShowTab);return;}  // ↳ Seite Dorfschau.
+        Launch(StoryCatalogue.Way(d));  // ↳ Derselbe Weg wie unter „Möglichkeiten am Hof“, Launch prüft den Eintrag neu.
+    }  // ↳ Ende von StoryWay
 
     void StoryPanel(){  // ↳ Zeichnet das Seitenfenster.
         if(storyPage.World!=V)storyPage=(V,V.StoryOpened);  // ↳ Ein anderer Hof beginnt beim offenen oder letzten Kapitel.
@@ -101,8 +114,10 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um die Talgeschichte.
                     advice:aside?"Das Anliegen zählt wieder bis zum Ende des Kapitels.":"Kostet nichts. Bis zum Ende des Kapitels kannst du es wieder aufnehmen.");  // ↳ Erklärt die Wirkung.
             }  // ↳ Ende der Handlung.
             Paragraph(storyTasks[i],Left,r+37,Span,p.Open?Sub:Fade,StoryTaskRows,14,17);  // ↳ Wer was braucht, höchstens zwei Zeilen.
-            Meter(Left,r+67,150,p.Share,p.Done>0?Green:p.Aside?Fade:Ochre);  // ↳ Fortschritt seit Kapitelbeginn.
-            T(p.Amount,Left+158,r+70,189,14,p.Open?Ink:Fade,false,false,true);  // ↳ Stand in Stück oder Euro, auch vierstellige Beträge.
+            Meter(Left,r+67,92,p.Share,p.Done>0?Green:p.Aside?Fade:Ochre);  // ↳ Fortschritt seit Kapitelbeginn.
+            T(p.Amount,Left+98,r+70,172,14,p.Open?Ink:Fade,false,false,true);  // ↳ Stand in Stück oder Euro, auch vierstellige Beträge.
+            if(c.Open&&p.Done==0&&!p.Aside){var d=p.Def;  // ↳ Nur ein offenes, nicht übersprungenes Anliegen hat einen Weg.
+                LinkButton(Left+275,r+60,72,22,"Zeigen",()=>StoryWay(d),size:14,control:"Weg zu "+d.Title,advice:storyWays[i]);}  // ↳ Weg zur passenden Arbeit.
         }  // ↳ Ende der Anliegen.
     }  // ↳ Ende von StoryChapterPage
 
