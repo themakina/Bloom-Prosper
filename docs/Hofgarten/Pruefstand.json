@@ -1726,12 +1726,20 @@
       "supplement": [
         "Stallpflege-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "b422c77a2849b7b35b037c5d35ddb9579828c9120e739e28d586104b380e0877",
+      "results": "cf7a04f3ea32e99d25769bb74a86c7a4760a19313bf6a61269e3d6930cf6740b",
+      "supplement": [
+        "Fruchtformen-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "b422c77a2849b7b35b037c5d35ddb9579828c9120e739e28d586104b380e0877",
-  "results": "cf7a04f3ea32e99d25769bb74a86c7a4760a19313bf6a61269e3d6930cf6740b",
+  "code": "2ba66d6b95cf099421002965d6ac98bc13a6213cfeed4879c80fd469af7c87ed",
+  "results": "1787dd3e611e3f62c45e374b72adf64a430b1dcb6f8c789c2764651739b305d4",
   "supplement": [
-    "Fruchtformen-Linux.txt"
+    "Schnittblumen-Linux.txt"
   ]
 }

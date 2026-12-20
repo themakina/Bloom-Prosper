@@ -65,6 +65,8 @@ native/Tal/BedService.cs	Client	BP-032 BP-081 BP-084 BP-134	4	–
 native/Tal/BinModel.cs	Client	BP-041	2	–
 native/Tal/BirdView.cs	Client	BP-050 BP-051 BP-053	26	–
 native/Tal/BloomAtmosphere.cs	Client	BP-103 BP-101	8	–
+native/Tal/BloomFormChecks.cs	Clienttest	BP-035 BP-101	2	–
+native/Tal/BloomForms.cs	Client	BP-035 BP-101	10	–
 native/Tal/Botanical.cs	Client	BP-105 BP-106 BP-130 BP-134	21	–
 native/Tal/Botany.cs	Client	BP-101 BP-046 BP-103	9	–
 native/Tal/BotanyChecks.cs	Clienttest	BP-037	4	–
@@ -537,6 +539,7 @@ native/TalTests/ContourTests.cs	Kerntest	BP-030 BP-031 BP-042	2	–
 native/TalTests/CoolingTrials.cs	Kerntest	BP-068 BP-044 BP-071 BP-103 BP-043	8	–
 native/TalTests/CoopGearTests.cs	Kerntest	BP-050 BP-051 BP-053	16	–
 native/TalTests/CounselTests.cs	Kerntest	BP-137	4	–
+native/TalTests/CutFlowerTests.cs	Kerntest	BP-035 BP-065	9	–
 native/TalTests/DealTests.cs	Kerntest	BP-066 BP-106 BP-115 BP-071 BP-079 BP-031	46	–
 native/TalTests/DecimalTests.cs	Kerntest	BP-069 BP-122 BP-118	7	–
 native/TalTests/DeviceBenchmarkTests.cs	Kerntest	BP-082 BP-080 BP-081 BP-083 BP-084 BP-085	9	–
