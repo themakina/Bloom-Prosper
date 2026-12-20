@@ -1,5 +1,21 @@
 # 1.4.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Arbeitstöne, Brunnen und Windpfeifen
+
+[Spielcode b06dc29d4055](https://github.com/themakina/Bloom-Prosper/commit/b06dc29d405517f1322aabfbb50aac55d3368db44a5a4763d6d3ba9f2bfffb6b) · [Prüfstand c2c0f04dba3c](https://github.com/themakina/Bloom-Prosper/commit/c2c0f04dba3c989bac35890ade1c59fa8199e2792baeb59f5d21790ad012bd1b) · [Vollständiger Prüflauf unter Linux](Tests31/Arbeitstoene-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Arbeitstoene-Linux.txt 'Eigene Arbeitstöne für Düngen, Jäten, Pflanzen entfernen, Montieren und Demontieren, Brunnenplätschern und Windpfeifen in Düsen unter Linux. Hörprobe unter Windows offen.'
+```
+
+**Arbeitstöne.** Im [Kern](../../native/TalTests/SoundTests.cs) jeden der 39 Klänge zweimal berechnen und vergleichen. Beim Kompost muss nach dem Aufprall zwischen 60 und 140 Hz mehr als zehnmal so viel Energie liegen wie beim Schöpfen davor. Die Ratsche beim Montieren und Demontieren muss zwischen 3,3 und 4,3 kHz mehr als viermal so viel Energie haben wie zwischen 150 und 450 Hz. [Im Spiel](../../native/Tal/SoundChecks.cs) arbeitet die Figur ohne Buchung je einmal Düngen, Jäten, Pflanzen entfernen sowie Montieren und Demontieren am Schuppen durch. Düngen und Jäten klingen je einmal, die drei übrigen Arbeiten zweimal. Laubton und Pflasterschlag dürfen dabei nicht mehr erklingen.
+
+**Brunnen.** Im Kern holt eine Person aus dem Dorf im Schaugarten Wasser am Hofbrunnen. Zur Hälfte der Arbeit plätschert es am Brunnen deutlich, in 9 m Abstand leiser, in 30 m nicht mehr. Beim Ansetzen und nach dem Abstellen bleibt es still, beim Aufbereiten plätschert es ebenso, bei leerem Brunnen nie. Im Spiel setzt das Plätschern beim Kannefüllen der Figur binnen einer halben Sekunde ein und verklingt nach dem Strahl. Zwischen 40 und 90 Hz hat der Klang weniger als ein Zehntel der Energie seines Strahls bei 1 bis 1,5 kHz, er brummt also nicht.
+
+**Windpfeifen.** Im Kern an einem Sturmtag des Schaugartens alle Düsen der Windkarte suchen. An der stärksten pfeift es deutlich, an der von allen Düsen am weitesten entfernten Stelle nicht. Der Pfeifklang hat um 730 Hz mehr als dreißigmal so viel Energie wie um 400 Hz und um 2,65 kHz. Bei frischem Wind pfeift es leiser oder gar nicht, an einem ruhigen Sonnentag nirgends. Im Spiel über der stärksten Düse das Pfeifen höher als den Grundton hören, an einem stillen Sonnentag nicht. Die Zahl der Orte mit eigenem Strahler steigt von 13 auf 15, alle ohne Entfernungsfilter der Engine.
+
+Die Proben prüfen Auslöser, Ort, Pegel und Tonlage. Niemand hat die sechs neuen Geräusche bisher angehört. Die Hörprobe unter Windows mit Lautsprechern und Kopfhörern und der zeitliche Abgleich mit der sichtbaren Figur bleiben offen.
+
 ## Wetterstation und Talprognose
 
 [Spielcode c10eedc17c00](https://github.com/themakina/Bloom-Prosper/commit/c10eedc17c00f3d9ae3164f9f88047633df47ae520e987f7c1d5530b15f1b711) · [Prüfstand fd970dc6faa2](https://github.com/themakina/Bloom-Prosper/commit/fd970dc6faa2545a2d6c038aa7d942ef6fee4758e8dfbbdca318f71379d481c6) · [Vollständiger Prüflauf unter Linux](Tests31/Wetterstation-Linux.txt)
@@ -469,7 +485,7 @@ dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --habitat-replay 120
 
 ### Hörliste und Fahrten vorbereiten
 
-**F2 · Hörliste.** In der technischen Probe erzeugt [Klangprobe](../../native/Tools/Klangprobe/Program.cs) acht Musikstücke und 33 Geräusche. Mit beiden Besetzungen entstehen 49 WAV-Dateien. Bei einer zweiten Ausgabe in denselben Ordner bleiben alle Dateien bytegleich. Dauer und leere Beurteilungsfelder wurden maschinell geprüft. Für die persönliche Abnahme einen neuen Ordner außerhalb der Arbeitskopie wählen, die Hörliste mit Lautsprechern und Kopfhörern getrennt ausfüllen und danach 30 Minuten im Spiel prüfen. Keine Hördateien oder persönlichen Listen hochladen.
+**F2 · Hörliste.** In der technischen Probe erzeugt [Klangprobe](../../native/Tools/Klangprobe/Program.cs) acht Musikstücke und 39 Geräusche. Mit beiden Besetzungen entstehen 55 WAV-Dateien. Bei einer zweiten Ausgabe in denselben Ordner bleiben alle Dateien bytegleich. Dauer und leere Beurteilungsfelder wurden maschinell geprüft. Für die persönliche Abnahme einen neuen Ordner außerhalb der Arbeitskopie wählen, die Hörliste mit Lautsprechern und Kopfhörern getrennt ausfüllen und danach 30 Minuten im Spiel prüfen. Keine Hördateien oder persönlichen Listen hochladen.
 
 ```sh
 dotnet run --project native/Tools/Klangprobe -c Release -- "$AUSGABE" --alle

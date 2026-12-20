@@ -14,7 +14,7 @@ public partial class WorldView  // ↳ Definiert die Klasse WorldView
 public partial class FarmAudio  // ↳ Definiert die Klasse FarmAudio
 {  // ↳ Beginn von FarmAudio
     internal const string MusicBus="Musik",NatureBus="Umgebung",WorkBus="Arbeit",SignalBus="Hinweise";  // ↳ Legt MusicBus, NatureBus, WorkBus, SignalBus vom Typ string an
-    static readonly string[] placed=["rustle","bees","frogs","shore","pane","drip","barrel","murmur","fan"];  // ↳ Initialisiert placed mit ["rustle","bees","frogs","shore","pane"…
+    static readonly string[] placed=["rustle","bees","frogs","shore","pane","drip","barrel","murmur","fan","whistle","spout"];  // ↳ Elf Orte mit eigenem Strahler, zuletzt Windpfeifen in der Düse und Wasser am Brunnenrohr.
     /// <summary>
     /// A placed source is shared between both ears at equal power, 3 dB below a plain player on each side.
     /// The levels are mixed for the plain case, so a place gets that much back.
@@ -132,11 +132,11 @@ public partial class FarmAudio  // ↳ Definiert die Klasse FarmAudio
         =>(inHall?.018f:wet?.036f:day?.071f:.046f)*(.7f+.9f*scene.Wind)*(1-.3f*scene.Muffle);  // ↳ Bestimmt das Ergebnis aus (inHall?.018f:wet?.036f:day?.071f:.046f)*(…
     static float RainLevel(Soundscape scene,bool inHall)=>(inHall?.013f:.089f)*(.55f+.6f*scene.Rain);  // ↳ RainLevel liefert (inHall?.013f:.089f)*(.55f+.6f*scene.Rain)
 
-    void Place(string key,Source source,float gain,float dt,Vector3 ear)  // ↳ Definiert die Aktion Place
+    void Place(string key,Source source,float gain,float dt,Vector3 ear,float rise=.09f,float fall=.14f)  // ↳ rise und fall: höchste Pegeländerung je Sekunde beim Ein- und Ausblenden.
     {  // ↳ Beginn von Place
         var emitter=places[key];  // ↳ Initialisiert emitter mit places[key]
         float target=source.Level*gain,level=placeLevel[key];  // ↳ Legt target, level vom Typ float an
-        level=placeLevel[key]=Mathf.MoveToward(level,target,dt*(target>level?.09f:.14f));  // ↳ Setzt level auf placeLevel[key]=Mathf.MoveToward(level…
+        level=placeLevel[key]=Mathf.MoveToward(level,target,dt*(target>level?rise:fall));  // ↳ Orte blenden langsam ein und aus, kurze Ereignisse wie der Brunnen schneller.
         if(level<=.0004f){if(emitter.Playing)emitter.Stop();return;}  // ↳ Führt den Zweig aus, wenn level<=.0004f
         if(source.Level>0)emitter.Position=new(source.X,ear.Y+1.4f,source.Z);  // ↳ Setzt emitter.Position auf eine neue Instanz mit (source.X,ear.Y+1.4f,source.Z), falls source.Level>0
         emitter.VolumeDb=Mathf.LinearToDb(level)+Makeup;  // ↳ Setzt emitter.VolumeDb auf Mathf.LinearToDb(level)+Makeup
@@ -204,6 +204,11 @@ public partial class FarmAudio  // ↳ Definiert die Klasse FarmAudio
         Place("barrel",scene.Barrel,.08f*open,dt,ear);  // ↳ Ruft Place auf
         Place("murmur",scene.Voices,.2f*air,dt,ear);  // ↳ Ruft Place auf
         Place("fan",scene.Machine,.07f*open,dt,ear);  // ↳ Ruft Place auf
+        Place("whistle",scene.Whistle,.07f*open,dt,ear);  // ↳ Der Wind pfeift in der nächsten Düse, leiser als das Laub, aber deutlich als Ton.
+        var whistle=places["whistle"];  // ↳ Strahler des Windpfeifens.
+        whistle.PitchScale=Mathf.MoveToward(whistle.PitchScale,scene.WhistlePitch,dt*.05f);  // ↳ Die Tonhöhe gleitet mit dem Wind, höchstens 5 % je Sekunde, damit kein Sprung zu hören ist.
+        // Filling a can takes one game minute. The well is asked every frame so the splash starts and stops with the stream.
+        Place("spout",Soundscape.WellAt(v,ear.X,ear.Z),.09f*open,dt,ear,rise:1.2f,fall:.6f);  // ↳ Setzt in knapp einer Zehntelsekunde ein und klingt in gut einer Zehntelsekunde aus.
         Atmosphere(crickets,ref chirping,frozen?0:.1f*scene.Crickets*(scene.Indoors?.22f:1),dt);  // ↳ Ruft Atmosphere auf
         if(frozen){  // ↳ Führt den Zweig aus, wenn frozen
             foreach(var perch in perches)if(perch.Playing)perch.Stop();  // ↳ Verarbeitet jedes perch aus perches

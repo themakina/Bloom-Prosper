@@ -19,11 +19,12 @@ public static class Foley  // ↳ Definiert die Klasse Foley
     public const float Peak=.75f;  // ↳ Initialisiert Peak mit .75f
 
     /// <summary>Loops that belong to a place or a time of day.</summary>
-    public static readonly string[] Loops=["bees","crickets","frogs","rustle","pane","drip","barrel","shore","murmur","fan"];  // ↳ Initialisiert Loops mit ["bees","crickets","frogs","rustle","pane"…
+    public static readonly string[] Loops=["bees","crickets","frogs","rustle","pane","drip","barrel","shore","murmur","fan","whistle","spout"];  // ↳ Zwölf Schleifen, zuletzt Windpfeifen in einer Düse und Wasser am Brunnenrohr.
     /// <summary>Calls of animals that sound now and then.</summary>
     public static readonly string[] Calls=["tit","chiff","blackbird","cuckoo","sparrow","swift","pigeon","crow","robin","owl","rooster"];  // ↳ Initialisiert Calls mit ["tit","chiff","blackbird","cuckoo"…
     /// <summary>Weather, work, steps and signals.</summary>
-    public static readonly string[] Shots=["thunder","rumble","coin","notice","warn","deny","done","scythe","snip","clink","snow","puddle"];  // ↳ Initialisiert Shots mit ["thunder","rumble","coin","notice","warn"…
+    public static readonly string[] Shots=["thunder","rumble","coin","notice","warn","deny","done","scythe","snip","clink","snow","puddle",  // ↳ Wetter, Hinweise, Schritte und die älteren Arbeitstöne.
+        "compost","weed","mount","unbolt"];  // ↳ Eigene Arbeitstöne für Düngen, Jäten, Montieren und Demontieren.
     public static IEnumerable<string> Keys=>Loops.Concat(Calls).Concat(Shots);  // ↳ Keys liefert Loops.Concat(Calls).Concat(Shots)
 
     struct Filter  // ↳ Definiert die Wertstruktur Filter
@@ -368,6 +369,57 @@ public static class Foley  // ↳ Definiert die Klasse Foley
                 }  // ↳ Ende von Zählschleife
                 return wave;  // ↳ Liefert wave
             }  // ↳ Ende von Fallunterscheidung für key
+            case "whistle":{  // ↳ Wind, der in einer Düse zwischen Gebäuden pfeift.
+                // Wind singing in a narrow gap: two hollow resonances over a breath of air. The whistle swells and
+                // dies away with the gusts, and its pitch rises a little with each one. The gusts repeat with the loop.
+                const float seconds=8;  // ↳ Acht Sekunden, damit die Böen sich nicht hörbar wiederholen.
+                int frames=(int)(seconds*Rate),overlap=Rate/2;  // ↳ Eine halbe Sekunde Überhang für die nahtlose Überblendung.
+                var gusts=new float[frames+overlap];var low=new float[gusts.Length];var high=new float[gusts.Length];var breath=new float[gusts.Length];  // ↳ Hüllkurve und drei Klangschichten getrennt, damit jede auf ihr eigenes Maß kommt.
+                var air=Filter.Band(1500,.8f);  // ↳ Der Atem der Luft liegt breit um 1,5 kHz.
+                float a=dice.Unit()*Tau,b=dice.Unit()*Tau,c=dice.Unit()*Tau,d=dice.Unit()*Tau;  // ↳ Zufällige, aber feste Lage der Böen und des Flatterns.
+                float y1=0,y2=0,z1=0,z2=0;  // ↳ Gedächtnis der beiden Resonatoren.
+                const float r=.9965f;  // ↳ Polradius: rund 25 Hz Bandbreite, also ein deutlicher Ton und kein Rauschen.
+                for(int i=0;i<gusts.Length;i++){  // ↳ Rechnet die Aufnahme samt Überhang.
+                    float t=(i%frames)/(float)Rate;  // ↳ Die Zeit läuft im Überhang von vorn, so passen Böen und Tonhöhe an der Naht.
+                    // Whole numbers of cycles per loop: 1, 3 and 5 gusts and 13 flutters in eight seconds.
+                    float gust=Math.Clamp(.45f+.3f*Sin(Tau*1/seconds*t+a)+.18f*Sin(Tau*3/seconds*t+b)+.12f*Sin(Tau*5/seconds*t+c),0,1);  // ↳ Böenstärke von 0 bis 1.
+                    float hz=730*(.94f+.12f*gust+.012f*Sin(Tau*13/seconds*t+d));  // ↳ Grundton um 730 Hz, in der Böe bis zu 6 % höher, dazu ein leichtes Flattern.
+                    float white=dice.Bipolar();  // ↳ Ein gemeinsames Rauschen treibt alle Schichten.
+                    float y=(1-r)*white+2*r*Cos(Tau*hz/Rate)*y1-r*r*y2;y2=y1;y1=y;  // ↳ Erster Resonator auf dem Grundton.
+                    float z=(1-r)*white+2*r*Cos(Tau*hz*2.08f/Rate)*z1-r*r*z2;z2=z1;z1=z;  // ↳ Zweiter Resonator etwas über der Oktave, das klingt hohl wie in einer Mauerritze.
+                    gusts[i]=gust;low[i]=y;high[i]=z;breath[i]=air.Run(white);  // ↳ Schichten zunächst ungemischt ablegen.
+                }  // ↳ Ende der Aufnahme.
+                static float Rms(float[] wave){double sum=0;foreach(float x in wave)sum+=x*x;return (float)Math.Sqrt(sum/wave.Length)+1e-9f;}  // ↳ Mittlerer Pegel einer Schicht.
+                float toLow=1/Rms(low),toHigh=.38f/Rms(high),toBreath=.16f/Rms(breath);  // ↳ Feste Verhältnisse: Oberton gut 8 dB, Luft 16 dB unter dem Grundton.
+                var take=new float[gusts.Length];  // ↳ Die gemischte Aufnahme.
+                for(int i=0;i<take.Length;i++)  // ↳ Mischt Abtastwert für Abtastwert.
+                    take[i]=Pow(gusts[i],2.2f)*(low[i]*toLow+high[i]*toHigh)+(.3f+.7f*gusts[i])*breath[i]*toBreath;  // ↳ Der Ton kommt fast nur in der Böe, die Luft rauscht immer leise mit.
+                return Reel.Seamless(take,frames);  // ↳ Blendet den Überhang in den Anfang, die Schleife läuft ohne Naht.
+            }  // ↳ Ende des Windpfeifens.
+            case "spout":{  // ↳ Wasser, das aus dem Rohr des Brunnens ins Becken plätschert.
+                // A bright stream, the hollow of the basin and many small bubbles. The hand pump delivers the water
+                // in surges, seven to the loop.
+                const float seconds=6;  // ↳ Sechs Sekunden reichen für jeden Gang am Brunnen.
+                int frames=(int)(seconds*Rate),overlap=Rate/2;  // ↳ Eine halbe Sekunde Überhang für die nahtlose Überblendung.
+                var take=new float[frames+overlap];  // ↳ Aufnahme samt Überhang.
+                var stream=Filter.Band(1250,.55f);var fizz=Filter.High(3200);var basin=Filter.Band(240,2.5f);  // ↳ Strahl um 1,25 kHz, feines Zischen darüber, Hohlklang des Beckens bei 240 Hz.
+                float a=dice.Unit()*Tau,ripple=0;  // ↳ Feste Lage der Pumpstöße und ein langsam wanderndes Plätschern.
+                for(int i=0;i<take.Length;i++){  // ↳ Rechnet die Aufnahme samt Überhang.
+                    float t=(i%frames)/(float)Rate,white=dice.Bipolar();  // ↳ Die Zeit läuft im Überhang von vorn, so passen die Pumpstöße an der Naht.
+                    float surge=.62f+.38f*Pow(.5f+.5f*Sin(Tau*7/seconds*t+a),.8f);  // ↳ Sieben Pumpstöße je Schleife, gut einer je Sekunde.
+                    ripple+=(dice.Bipolar()-ripple)*.004f;  // ↳ Langsames Schwanken des Strahls.
+                    float plash=1+Math.Clamp(ripple*10,-.5f,.8f);  // ↳ Das Zischen wird im Schwanken mal lauter, mal leiser.
+                    take[i]=(stream.Run(white)*.5f+fizz.Run(white)*.12f*plash+basin.Run(white)*.6f)*surge;  // ↳ Strahl, Zischen und Becken folgen gemeinsam dem Pumpstoß.
+                }  // ↳ Ende der Aufnahme.
+                var reel=new Reel(seconds,true);  // ↳ Schleife für die Bläschen, die über die Naht reichen dürfen.
+                var bed=Reel.Seamless(take,frames);  // ↳ Wasserbett ohne Naht.
+                for(int i=0;i<frames;i++)reel.Wave[i]=bed[i];  // ↳ Übernimmt das Bett in die Schleife.
+                for(int n=0;n<190;n++){  // ↳ Gut 30 Bläschen je Sekunde ergeben das Plätschern.
+                    float pitch=520+dice.Unit()*900,size=.3f+.7f*dice.Unit();  // ↳ Kleine Bläschen klingen höher, große länger und lauter.
+                    reel.Tone(dice.Unit()*seconds,.018f+.03f*size,pitch,pitch*(1.6f+.6f*dice.Unit()),.18f*size,.002f,.014f,curve:.6f);  // ↳ Jedes Bläschen steigt beim Platzen rasch in der Tonhöhe.
+                }  // ↳ Ende der Bläschen.
+                return reel.Wave;  // ↳ Liefert die fertige Schleife.
+            }  // ↳ Ende des Brunnenplätscherns.
             case "tit":{  // ↳ Behandelt den Wert "tit"
                 var reel=new Reel(1.45f,false);  // ↳ Initialisiert reel mit ein neues Objekt vom Typ Reel
                 for(int n=0;n<3;n++){  // ↳ Wiederholt den Schritt, solange n<3
@@ -588,6 +640,87 @@ public static class Foley  // ↳ Definiert die Klasse Foley
                 reel.Tone(.11f,.04f,610,1090,.16f,.003f,.03f,curve:.7f);  // ↳ Ruft reel.Tone auf
                 return reel.Wave;  // ↳ Liefert reel.Wave
             }  // ↳ Ende von Fallunterscheidung für key
+            case "compost":{  // ↳ Düngen: eine Hand voll feuchter Kompost wird geschöpft und auf das Beet gestreut.
+                // The scoop scrapes through the bucket, the heap lands with a dull thud and crumbs patter onto the soil.
+                var reel=new Reel(.82f,false);  // ↳ Gut acht Zehntelsekunden, so lang wie ein Wurf aus der Hand.
+                var scrape=Filter.Band(950,.8f);  // ↳ Das Schaben der Schaufel liegt im mittleren Band um 950 Hz.
+                int scoop=(int)(.2f*Rate);  // ↳ Das Schöpfen dauert eine Fünftelsekunde.
+                for(int i=0;i<scoop;i++){  // ↳ Schöpft Abtastwert für Abtastwert.
+                    float u=i/(float)scoop;  // ↳ Anteil des Schöpfens von 0 bis 1.
+                    reel.Add(i,1.4f*Sin(PI*u)*scrape.Run(dice.Bipolar())*(.6f+.4f*Sin(Tau*7*u)));  // ↳ Schwillt im Bogen an und ab, die Körnung lässt es siebenmal flattern.
+                }  // ↳ Ende des Schöpfens.
+                reel.Tone(.23f,.11f,130,72,.42f,.004f,.08f,.45f);  // ↳ Der Haufen landet dumpf, der Schlag sinkt von 130 auf 72 Hz.
+                reel.Burst(ref dice,.228f,.08f,320,.7f,1.4f,.03f);  // ↳ Dazu ein weiches Rauschen von Erde.
+                for(int n=0;n<34;n++){  // ↳ 34 Krümel rieseln hinterher.
+                    float at=.25f+.42f*Pow(dice.Unit(),1.6f);  // ↳ Die meisten fallen gleich nach dem Aufprall, einzelne bis zu 0,42 s später.
+                    reel.Burst(ref dice,at,.006f,1700+dice.Unit()*1900,1.6f,1.3f+1.6f*dice.Unit(),.0026f);  // ↳ Jeder Krümel ist ein kurzer, heller Tupfer zwischen 1,7 und 3,6 kHz.
+                }  // ↳ Ende der Krümel.
+                reel.Tone(.5f,.07f,160,96,.22f,.004f,.05f,.4f);  // ↳ Ein kleiner Rest fällt aus der Hand nach.
+                reel.Burst(ref dice,.5f,.05f,340,.7f,1,.02f);  // ↳ Mit eigenem, leiserem Erdrauschen.
+                return reel.Wave;  // ↳ Liefert den fertigen Klang.
+            }  // ↳ Ende des Düngens.
+            case "weed":{  // ↳ Jäten: ein Beikraut wird mit der Hand samt Wurzel gezogen.
+                // The leaves rustle in the grip, the roots tear with a fibrous crackle and let go with a soft pop,
+                // soil crumbs fall and the plant is shaken out twice.
+                var reel=new Reel(.96f,false);  // ↳ Knapp eine Sekunde für Griff, Zug, Lösen und Ausschütteln.
+                var leaf=Filter.Band(3100,.9f);var strain=Filter.Band(420,1.4f);  // ↳ Blätter rascheln hell um 3,1 kHz, die gespannte Erde knarzt um 420 Hz.
+                void Rustle(float start,float length,float gain){  // ↳ Ein Rascheln der Blätter in der Hand.
+                    int first=(int)(start*Rate),count=(int)(length*Rate);  // ↳ Beginn und Länge in Abtastwerten.
+                    for(int i=0;i<count;i++)reel.Add(first+i,gain*Sin(PI*i/count)*leaf.Run(dice.Bipolar()));  // ↳ Schwillt im Bogen an und ab.
+                }  // ↳ Ende des Raschelns.
+                Rustle(.002f,.13f,.8f);  // ↳ Die Hand greift das Kraut.
+                float at=.12f;  // ↳ Ab hier wird gezogen.
+                while(at<.42f){  // ↳ Die Wurzel reißt knapp drei Zehntelsekunden lang.
+                    float u=(at-.12f)/.3f;  // ↳ Fortschritt des Ziehens von 0 bis 1.
+                    reel.Burst(ref dice,at,.007f,900+dice.Unit()*1900,1.2f,2.2f+3.4f*u,.003f);  // ↳ Jede Faser knackt kurz zwischen 0,9 und 2,8 kHz, gegen Ende lauter.
+                    at+=.026f-.016f*u+.008f*dice.Unit();  // ↳ Die Fasern reißen immer dichter hintereinander.
+                }  // ↳ Ende des Reißens.
+                int pull=(int)(.12f*Rate),frames=(int)(.31f*Rate);  // ↳ Die Spannung der Erde begleitet den Zug.
+                for(int i=0;i<frames;i++){float u=i/(float)frames;reel.Add(pull+i,2.6f*u*u*strain.Run(dice.Bipolar()));}  // ↳ Ein tiefes Knarzen, das bis zum Lösen anwächst.
+                reel.Burst(ref dice,.43f,.05f,700,.8f,2.4f,.012f);  // ↳ Die Wurzel gibt mit einem weichen Plopp nach.
+                reel.Tone(.43f,.08f,150,92,.42f,.003f,.06f,.3f);  // ↳ Dazu der dumpfe Ruck des Erdballens.
+                for(int n=0;n<26;n++){  // ↳ 26 Erdkrümel fallen von der Wurzel.
+                    float fall=.47f+.3f*Pow(dice.Unit(),1.4f);  // ↳ Die meisten gleich nach dem Lösen, einzelne bis 0,77 s.
+                    reel.Burst(ref dice,fall,.005f,1500+dice.Unit()*2000,1.6f,1.3f+1.4f*dice.Unit(),.0022f);  // ↳ Jeder Krümel ein kurzer, heller Tupfer.
+                }  // ↳ Ende der Krümel.
+                Rustle(.74f,.07f,.55f);Rustle(.84f,.07f,.45f);  // ↳ Zweimal kurz ausgeschüttelt.
+                return reel.Wave;  // ↳ Liefert den fertigen Klang.
+            }  // ↳ Ende des Jätens.
+            case "mount":{  // ↳ Montieren: ein Bauteil wird angesetzt und festgeschraubt.
+                // The part is set in place with a knock, a ratchet tightens the bolt in two strokes and the joint
+                // settles with a short creak before the tool is lifted off.
+                var reel=new Reel(1.08f,false);  // ↳ Gut eine Sekunde für Ansetzen, zwei Züge und Festziehen.
+                reel.Ping(.004f,205,.045f,.8f);reel.Ping(.004f,540,.02f,.35f);  // ↳ Das Teil sitzt mit einem hohlen Klopfen von 205 und 540 Hz.
+                reel.Burst(ref dice,.003f,.03f,1100,.8f,1.2f,.008f);  // ↳ Dazu der kurze Anschlag des Materials.
+                foreach(float stroke in new[]{.2f,.5f})  // ↳ Zwei Züge mit der Ratsche.
+                    for(int n=0;n<6;n++){  // ↳ Sechs Rastungen je Zug.
+                        float at=stroke+n*.031f,pitch=1+.04f*dice.Bipolar();  // ↳ Gut 30 Rastungen je Sekunde, jede minimal anders gestimmt.
+                        reel.Burst(ref dice,at,.004f,3600*pitch,2.2f,3.2f,.0012f);  // ↳ Das Klicken der Sperrklinke.
+                        reel.Ping(at,2350*pitch,.006f,.6f);reel.Ping(at,4100*pitch,.003f,.25f);  // ↳ Metallischer Nachklang der Rastung.
+                    }  // ↳ Ende des Zugs.
+                reel.Tone(.8f,.12f,190,168,.32f,.01f,.05f,.5f,.3f,tremolo:55,depth:.8f);  // ↳ Die Verbindung zieht sich mit einem kurzen Knarren fest.
+                reel.Ping(.93f,2900,.025f,.4f);  // ↳ Das Werkzeug löst sich mit einem hellen Ton.
+                return reel.Wave;  // ↳ Liefert den fertigen Klang.
+            }  // ↳ Ende des Montierens.
+            case "unbolt":{  // ↳ Demontieren: ein Bauteil wird gelöst und abgenommen.
+                // The bolt breaks loose with a crack, the ratchet runs back faster and lighter, the part scrapes free
+                // and is set aside with a light knock.
+                var reel=new Reel(.98f,false);  // ↳ Knapp eine Sekunde für Lösen, Abschrauben, Abheben und Ablegen.
+                reel.Burst(ref dice,.003f,.04f,1600,.7f,1.9f,.009f);reel.Ping(.003f,150,.03f,.5f);  // ↳ Die Schraube bricht mit einem Knacken los.
+                for(int n=0;n<9;n++){  // ↳ Neun Rastungen, schneller als beim Festziehen.
+                    float at=.1f+n*.024f,pitch=1.08f+.04f*dice.Bipolar();  // ↳ Gut 40 Rastungen je Sekunde und etwas heller.
+                    reel.Burst(ref dice,at,.004f,3900*pitch,2.2f,3.6f-.2f*n,.0012f);  // ↳ Das Klicken wird leiser, je lockerer die Schraube sitzt.
+                    reel.Ping(at,2500*pitch,.005f,.6f-.035f*n);  // ↳ Metallischer Nachklang der Rastung.
+                }  // ↳ Ende des Abschraubens.
+                var scrape=Filter.Band(1150,1.1f);  // ↳ Das Teil schabt beim Abheben um 1,15 kHz.
+                int lift=(int)(.42f*Rate),frames=(int)(.24f*Rate);  // ↳ Abheben von 0,42 s an, eine Viertelsekunde lang.
+                for(int i=0;i<frames;i++){  // ↳ Schabt Abtastwert für Abtastwert.
+                    float u=i/(float)frames;  // ↳ Anteil des Abhebens von 0 bis 1.
+                    reel.Add(lift+i,1.3f*Pow(Sin(PI*u),1.5f)*scrape.Run(dice.Bipolar())*(.75f+.25f*Sin(Tau*5*u)));  // ↳ Schwillt an und ab und rattelt leicht.
+                }  // ↳ Ende des Abhebens.
+                reel.Ping(.78f,260,.04f,.55f);reel.Burst(ref dice,.778f,.02f,760,.9f,1.2f,.006f);  // ↳ Das Teil wird mit einem leichten Klopfen abgelegt.
+                return reel.Wave;  // ↳ Liefert den fertigen Klang.
+            }  // ↳ Ende des Demontierens.
             default:throw new ArgumentException($"Unbekannter Klang {key}.",nameof(key));  // ↳ Behandelt alle übrigen Werte
         }  // ↳ Ende von Fallunterscheidung für key
     }  // ↳ Ende von Channel
