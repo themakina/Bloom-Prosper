@@ -126,7 +126,7 @@ internal sealed class GardenReflection  // ↳ Definiert die Klasse GardenReflec
         next.Clear();  // ↳ Leert next
         foreach(var site in v.S.Sites){  // ↳ Verarbeitet jedes site aus v.S.Sites
             bool tree=site.Kind is "wood" or "apple";  // ↳ Initialisiert tree mit site.Kind is "wood" or "apple"
-            if(!tree&&site.Kind is not ("hut" or "house" or "inn" or "shed" or "coop" or "kitchen" or "market" or "stand" or "well" or "terrace"))continue;  // ↳ Wechselt zum nächsten Durchlauf, falls !tree&&site.Kind is not ("hut" or…
+            if(!tree&&site.Kind is not ("hut" or "house" or "inn" or "shed" or "coop" or "kitchen" or "market" or "stand" or "well" or "terrace" or "parasol"))continue;  // ↳ Ein versetztes Schirmdach spiegelt sich am eigenen Ort und mit seiner Drehung im Wasser.
             if(!view.TryGetValue(site.Id,out var entry))continue;  // ↳ Wechselt zum nächsten Durchlauf, falls !view.TryGetValue(site.Id,out var entry)
             var model=entry.model;  // ↳ Initialisiert model mit entry.model
             if(tree){  // ↳ Führt den Zweig aus, wenn tree

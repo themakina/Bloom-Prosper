@@ -1442,7 +1442,31 @@ public static class EnterpriseTests  // ↳ Definiert die Klasse EnterpriseTests
         Check(v.Earnings(2).ResultPerSquareMetre==null&&v.Earnings(1).FarmSquareMetres==1728,"Lücke nur im gewählten Zeitraum");  // ↳ Heute bleibt auch ohne Vortagsbeleg unabhängig lesbar.
         Console.WriteLine("OK HOFFERGEBNIS · 18 € Verlust auf 576 und 1728 m² · zwei Zukäufe am selben Tag · Zeitraum mit Kauf ohne Quotient · Speichern und Laden");  // ↳ Hält die Grenzen der Flächenrechnung fest.
     }  // ↳ Ende der Probe zur Hoffläche.
+    static void GardenAsset(){  // ↳ Der Stuhl gehört zur Terrasse und hat keine eigene Anlagenkarte.
+        var v=Valley.Create(263);v.F.Money=500;  // ↳ Genug Testkapital für beide Anschaffungen bereitstellen.
+        Do(v.Build("terrace",new(3,-4),1));  // ↳ Zuerst die Sitzgruppe samt Stühlen erwerben.
+        int table=v.S.Sites.Single(b=>b.Kind=="terrace"&&b.Owner==0).Id;  // ↳ Die Terrasse behält ihre Kennung beim Herausstellen.
+        Do(v.Build("stand",new(7,7)));  // ↳ Ein zweites Bauwerk mit eigener Anlagenkarte erwerben.
+        int retired=v.At(new(7,7))!.Id;  // ↳ Die spätere Kennung wäre formal auch für einen Gartenstuhl gültig.
+        Do(v.Dismantle(retired));  // ↳ Die Karte bleibt bis zum Abend im Buch.
+        decimal cash=v.F.Money;  // ↳ Das Umstellen darf den Kassenstand nicht ändern.
+        Do(v.PlaceGardenFurniture(v.By(table)!,1,new Site(0,"chair",new(2,2),0,0){Pivot=new FinePoint(50,50)}));  // ↳ Einen freien Standort mit eigener Kennung wählen.
+        v=Reload(v);  // ↳ Ein zulässiger offener Abgang muss vor Tagesende ladbar bleiben.
+        decimal rest=v.AssetRegister().Single(a=>a.Site==retired&&a.Kind=="bau").Worth;  // ↳ Den noch auszubuchenden Restwert aus der echten Karte lesen.
+        Check(rest>0&&v.By(retired)==null&&v.F.Money==cash,"Abgebauter Stand bis zum Tagesabschluss");  // ↳ Nur das Buch enthält noch die Standkennung.
+        Reject(v,w=>{  // ↳ Stuhl und Tischverweis in einer Kopie übereinstimmend verfälschen.
+            var seat=w.By(table)!;  // ↳ Die frisch geladene Sitzgruppe verwenden.
+            var chair=w.FurnitureLocation(seat,1);  // ↳ Nur die Kennung des herausgestellten Stuhls ändern.
+            w.S.Sites[w.S.Sites.IndexOf(chair)]=chair with{Id=retired};  // ↳ Den offenen Anlagenabgang mit einem Stuhl überdecken.
+            w.S.Sites[w.S.Sites.IndexOf(seat)]=seat with{Chairs=seat.ChairColours.WithGarden(1,retired)};  // ↳ Die Zuordnung zum Tisch bleibt eindeutig.
+        },"Gartenstuhl übernimmt Anlagenkarte des Hofstands");  // ↳ Das Buch darf den abgebauten Stand nicht weiter abschreiben.
+        Do(v.Finish());v=Reload(v);  // ↳ Den unveränderten Hof regulär abschließen und erneut laden.
+        int id=v.FurnitureLocation(v.By(table)!,1).Id;  // ↳ Der Stuhl steht nach dem Abschluss weiter im Garten.
+        Check(id>retired&&v.AssetRegister().All(a=>a.Site!=retired&&a.Site!=id)&&v.Earnings(2).Disposal==rest,"Abgang ohne Stuhlanlage");  // ↳ Nur der Restwert des Hofstands geht ab.
+        Console.WriteLine("OK STUHLANLAGE · offener Hofstandabgang, fremde Kennung gesperrt, Restwert nach Laden");  // ↳ Den geprüften Sonderfall im Protokoll nennen.
+    }  // ↳ Ende der Anlagenprobe für Gartenstühle.
     public static void Run(){  // ↳ Definiert die Aktion Run
+        GardenAsset();  // ↳ Die Kennungen von beweglichen Stühlen gegen offene Anlagenabgänge prüfen.
         AreaResults();  // ↳ Prüft den Flächenbezug der Ergebnisrechnung.
         FirstRadish();  // ↳ Ruft FirstRadish auf
         Twin();  // ↳ Ruft Twin auf

@@ -4,8 +4,9 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 public static partial class Architecture  // ↳ Definiert die Klasse Architecture
 {  // ↳ Beginn von Architecture
     internal static readonly Vector2 TerraceSpan=new(Spec.All["terrace"].Width,Spec.All["terrace"].Depth);  // ↳ Belag und Schritt folgen der kollisionswirksamen Grundfläche.
-    const float TerraceDeck=.076f,BoardMiddle=.726f,BoardDepth=.03f,BoardStep=.086f;  // ↳ Legt Pflasterhöhe und Leistenmaße in Metern fest.
-    const float TableTop=BoardMiddle+BoardDepth*.5f;  // ↳ Tassen und Vase stehen auf der Oberseite der Tischleisten.
+    internal const float ParasolFoot=.32f;  // ↳ Die Kontur der Bodenmaske entspricht der schwersten Stelle des Schirmständers.
+    const float TerraceDeck=Site.ParasolDeck,BoardMiddle=.726f,BoardDepth=.03f,BoardStep=.086f;  // ↳ Verwendet dieselbe Auflagehöhe für Geometrie, Schatten und Windangriff.
+    internal const float TableTop=BoardMiddle+BoardDepth*.5f;  // ↳ Beschränkt die Auswahl eines Tischschirms auf den Bereich oberhalb der Tischplatte.
     internal static readonly Vector3 TerraceTable=new((float)ChairPosition.TableX,TerraceDeck,(float)ChairPosition.TableZ);  // ↳ Tisch und Kollision verwenden dieselbe Achse auf dem Pflaster.
     internal static Vector2 ChairOffset(ChairFinish chairs,int number){  // ↳ Verwendet die tatsächliche Stellung relativ zum Tisch.
         var p=chairs.Position(number);return new((float)p.X,(float)p.Z);  // ↳ Erst am Modell von Metern in die Genauigkeit des Betrachters wechseln.
@@ -82,11 +83,23 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
             }  // ↳ Ende von Zählschleife
         }  // ↳ Ende von Lath
 
-        void BistroSeat(Vector2 place,Basis turn,Color metal,Color seat)  // ↳ Die Farben gelten nur für diesen Aufruf am Tisch.
+        const int SeatLaths=7,BackLaths=4,Laths=SeatLaths+BackLaths;  // ↳ Sitzlatten und Lehne behalten beim Umstellen ihre einzelnen Holztöne.
+        static readonly Lazy<float[]> gardenGrain=new(()=>{  // ↳ Ermittelt beide Maserungen nur beim ersten freistehenden Stuhl.
+            var original=new Builder();original.PatioFlags();original.BistroTable(BoardTone(ChairFinish.Original.FrameOne));  // ↳ Verwendet dieselbe Folge wie beim Terrassenbau, ohne ein weiteres Modell hochzuladen.
+            var tones=new float[2*Laths];  // ↳ Nur die Helligkeiten der Bretter bleiben im Speicher.
+            for(int i=0;i<tones.Length;i++)tones[i]=original.Vary(Colors.White).R;  // ↳ Die individuelle Lasur lässt sich später beliebig wechseln.
+            return tones;  // ↳ Der Zufallsgenerator des Hofes bleibt unberührt.
+        });  // ↳ Die Farben bleiben auch bei einem Neuladen dieselben.
+        public void GardenSeat(ChairFinish chairs,int number){  // ↳ Baut dieselben Latten und Beschläge ab dem eigenen Bodenpunkt.
+            BistroSeat(Vector2.Zero,Basis.Identity,BoardTone(number==1?chairs.FrameOne:chairs.FrameTwo),BoardTone(number==1?chairs.SeatOne:chairs.SeatTwo),number);  // ↳ Richtung und Lage kommen allein aus dem Weltknoten.
+        }  // ↳ Das Pflaster und die Tischhöhe gehören nicht zum Gartenstuhl.
+        void BistroSeat(Vector2 place,Basis turn,Color metal,Color seat,int outside=0)  // ↳ Am Tisch gilt die bisherige Folge, auf der Wiese die zugehörige Maserung.
         {  // ↳ Beginn von BistroSeat
             var previous=basis;var anchor=origin;  // ↳ Initialisiert previous mit basis
             origin+=basis*(X*place.X+Z*place.Y);  // ↳ Nutzt dieselbe Ortsangabe wie die Nahansicht.
             basis*=turn;  // ↳ Übernimmt die Drehung relativ zum Tisch.
+            int start=(outside-1)*Laths;  // ↳ Der zweite Sitz hat seine eigene Folge von Brettfarben.
+            Color Grain(Color pigment)=>outside==0?Vary(pigment):Tone(pigment,gardenGrain.Value[start++]);  // ↳ Der Aufbauort ändert weder Material noch Helligkeit.
             Color wood=BoardTone(ChairFinish.Original.SeatOne);  // ↳ Die Rückenlehne behält ihre eigene Holzfarbe.
             foreach(int side in new[]{-1,1}){  // ↳ Verarbeitet jedes side aus new[]{-1,1}
                 var at=X*(.211f*side);  // ↳ Initialisiert at mit X*(.211f*side)
@@ -103,14 +116,14 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
                 Turn(back-X*.025f*side,back-X*.025f*side+Y*.024f,.019f,.018f,shadow);  // ↳ Ruft Turn auf
             }  // ↳ Ende von Schleife über new[]{-1,1}
             Turn(new(-.19f,.14f,-.068f),new(.19f,.14f,-.068f),.01f,.01f,metal);  // ↳ Ruft Turn auf
-            for(int i=0;i<7;i++){  // ↳ Wiederholt den Schritt, solange i<7
+            for(int i=0;i<SeatLaths;i++){  // ↳ Dieselbe Lattenzahl gilt am Tisch und im Garten.
                 float v=i/6f;  // ↳ Initialisiert v mit i/6f
                 var p=Y*(SeatMiddle+.017f*Mathf.Pow(2*v-1,2))+Z*((v-.5f)*.38f);  // ↳ Wölbt den Sitz zu den Rändern hin.
-                Lath(p,X*.474f,Z*.056f,SeatDepth,Vary(seat));  // ↳ Nur die sieben Sitzlatten erhalten die Lasur mit ihrer bisherigen Holzstruktur.
+                Lath(p,X*.474f,Z*.056f,SeatDepth,Grain(seat));  // ↳ Übernimmt die Lasur der Sitzfläche.
             }  // ↳ Ende von Zählschleife
-            for(int j=0;j<4;j++){  // ↳ Wiederholt den Schritt, solange j<4
+            for(int j=0;j<BackLaths;j++){  // ↳ Zählt die unverändert naturfarbenen Rückenbretter.
                 var p=Y*(.607f+.075f*j)-Z*(.181f+.0165f*j);  // ↳ Initialisiert p mit Y*(.607f+.075f*j)-Z*(.181f+.0165f*j)
-                Lath(p,X*.486f,new(0,.064f,-.014f),.02f,Vary(wood));  // ↳ Ruft Lath auf
+                Lath(p,X*.486f,new(0,.064f,-.014f),.02f,Grain(wood));  // ↳ Auch die Lehne behält ihre eigene Maserung.
                 for(int h=-1;h<=1;h+=2){  // ↳ Wiederholt den Schritt, solange h<=1
                     var pin=p+X*(.211f*h);  // ↳ Initialisiert pin mit p+X*(.211f*h)
                     Turn(pin+Z*.009f,pin+Z*.014f,.006f,.005f,brass,Coat.Iron,8);  // ↳ Ruft Turn auf
@@ -206,37 +219,62 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
             }  // ↳ Der letzte Quirl überragt das Ende des Stiels.
         }  // ↳ Ende der Lavendelähre.
 
-        void Parasol(ParasolStyle style,Color pole)  // ↳ Der Stoff trägt das Muster der gewählten Terrasse, der Mast bleibt davon unabhängig.
+        public void GardenParasol(ChairFinish finish,int table){  // ↳ Derselbe Stoff und Mast erhalten auf der Wiese einen eigenen Standfuß.
+            Wheel(Vector3.Zero,new("817969"),Coat.Mineral,32,(0,0),(.30f,0),(ParasolFoot,.012f),(ParasolFoot,.05f),  // ↳ Ein breiter Steinfuß steht eben auf dem Rasen.
+                (.305f,.065f),(.12f,.08f),(0,.08f));  // ↳ Die abgeschrägte Kante führt zum mittigen Halter.
+            Wheel(Y*.079f,iron,Coat.Iron,24,(0,0),(.102f,0),(.087f,.011f),(.046f,.016f),(.042f,.04f),(.023f,.04f));  // ↳ Eine Metallfassung umfasst das untere Ende des Holzschafts.
+            Turn(new(.035f,.105f,0),new(.068f,.105f,0),.008f,.008f,brass);  // ↳ Die seitliche Stellschraube dreht sich mit dem Muster.
+            Parasol(finish.Style(table),BoardTone(finish.Pole??ChairFinish.OriginalPole),finish.Folded);  // ↳ Der freistehende Schirm behält neben den Farben auch seine Faltung.
+        }  // ↳ Eine spätere Rückkehr an den Tisch nimmt den Steinfuß wieder weg.
+        void FoldedRib(Vector3 beam,Vector3 tip,float collar){  // ↳ Klappt die hölzerne Strebe längs an den Mast und stützt sie am abgesenkten Schieber.
+            var hinge=beam*(Site.CanopyFoldRoot-.010f)+Y*Site.CanopyHeight;  // ↳ Das obere Gelenk sitzt im Messingkranz direkt unter der Kappe.
+            var end=tip-beam*.010f;  // ↳ Die Strebe liegt dicht hinter der nach innen gekehrten Stoffnaht.
+            var joint=hinge.Lerp(end,.5f);  // ↳ Das mittlere Gelenk bleibt an derselben Stelle der Strebe wie beim offenen Schirm.
+            Turn(hinge,end,.009f,.008f,oak,Coat.Joinery,8);  // ↳ Führt die fast senkrechte Speiche bis zum Ansatz des Volants.
+            Turn(Y*collar+beam*.028f,joint,.006f,.005f,oak,Coat.Joinery,7);  // ↳ Die kurze Stütze verbindet den abgesenkten Schieber mit dem Gelenk.
+            var axis=Y.Cross(beam)*.011f;  // ↳ Der Scharnierstift liegt quer zur Bewegung der Speiche.
+            Turn(joint-axis,joint+axis,.006f,.006f,brass,Coat.Iron,8);  // ↳ Durchsetzt sowohl Stütze als auch Strebe.
+            Turn(end-beam*.006f,tip+beam*.005f,.010f,.009f,brass,Coat.Iron,8);  // ↳ Verbindet die Naht mit dem Speichenende und fasst den Stoff ein.
+        }  // ↳ Jedes Gelenk dreht sich mit seiner eigenen Bahn.
+        void Parasol(ParasolStyle style,Color pole,bool folded)  // ↳ Schirm am Tisch und Einzelstück nutzen dieselben zwei stabilen Stellungen.
         {  // ↳ Beginn von Parasol
             Turn(Y*.09f,Y*2.42f,.024f,.02f,pole,Coat.Joinery,16);  // ↳ Der Farbauftrag betrifft nur den verjüngten Holzschaft.
-            Turn(Y*1.87f,Y*1.946f,.035f,.032f,brass);  // ↳ Ruft Turn auf
+            float collar=folded?1.09f:1.91f;  // ↳ Im geschlossenen Zustand gleitet die Hülse nach unten an den Saum.
+            Turn(Y*(collar-.04f),Y*(collar+.036f),.035f,.032f,brass);  // ↳ Die unteren Stützen sitzen in der Hülse und enden nicht frei im Raum.
+            if(folded)Wheel(Y*(Site.CanopyHeight-.009f),brass,Coat.Iron,20,(.019f,0),(.058f,0),(.059f,.013f),(.019f,.013f));  // ↳ Der Aufhängekranz verbindet den Schaft mit dem oberen Ende jeder senkrechten Strebe.
             Wheel(Y*2.375f,brass,Coat.Iron,16,(.064f,0),(.064f,.018f),(.031f,.027f),(.023f,.063f),(0,.07f));  // ↳ Ruft Wheel auf
-            const int ribs=10;  // ↳ Initialisiert ribs mit 10
-            Vector3 Dir(int i)=>new(Mathf.Cos(i*Mathf.Tau/ribs),0,Mathf.Sin(i*Mathf.Tau/ribs));  // ↳ Definiert die lokale Funktion Dir
+            const int ribs=Site.CanopySides;  // ↳ Darstellung und Sonnenschutz teilen die zehn Bahnen.
+            Vector3 Dir(float i)=>new(Mathf.Cos(i*Mathf.Tau/ribs),0,Mathf.Sin(i*Mathf.Tau/ribs));  // ↳ Nimmt auch Zwischenwinkel für die scharfen Falten zwischen den Speichen auf.
             for(int i=0;i<ribs;i++){  // ↳ Wiederholt den Schritt, solange i<ribs
                 var beam=Dir(i);  // ↳ Initialisiert beam mit Dir(i)
                 var edge=Dir(i+1);  // ↳ Initialisiert edge mit Dir(i+1)
                 var tint=BoardTone(style.Colour(i));  // ↳ Dieselbe Bahnfarbe gilt bis zum Volant. Nähte, Gewebe und Lichtabstufung bleiben erhalten.
-                Vector3 Cloth(float u,float v){  // ↳ Definiert die lokale Funktion Cloth
-                    float slump=Mathf.Sin(Mathf.Pi*u);  // ↳ Initialisiert slump mit Mathf.Sin(Mathf.Pi*u)
-                    return beam.Lerp(edge,u)*(1.218f*v)+Y*(2.38f-v*(.209f+.115f*v+.041f*slump));  // ↳ Liefert beam.Lerp(edge,u)*(1.218f*v)+Y*(2.38f-v*(…
-                }  // ↳ Ende von Cloth
+                Vector3 Cloth(float u,float v){  // ↳ Zwei äußere Falten je Bahn nehmen beim Schließen die Stoffbreite auf.
+                    var radial=folded?Dir(i+u)*Mathf.Lerp(Site.CanopyFoldRoot,Site.CanopyFoldRadius(u),v):beam.Lerp(edge,u)*((float)Site.ParasolRadius*v);  // ↳ Der Kranz hält den Stoff vom Mast fern, der Saum bildet den Zickzackrand.
+                    return radial+Y*Site.CanopyCloth(u,v,folded);  // ↳ Die vier Längsabschnitte folgen der gleichen Fläche wie der Kernschatten.
+                }  // ↳ Benachbarte Bahnen schließen an derselben Speiche an.
                 for(int j=0;j<4;j++){  // ↳ Wiederholt den Schritt, solange j<4
+                    var outward=folded?Dir(i+(j+.5f)*.25f):Y;  // ↳ Richtet die Breitseiten der steilen Falten nach außen statt zur Schirmspitze.
                     float u=j*.25f,w=u+.25f;  // ↳ Legt u, w vom Typ float an
                     for(int k=0;k<4;k++){  // ↳ Wiederholt den Schritt, solange k<4
                         float r=k*.25f,r2=r+.25f;  // ↳ Legt r, r2 vom Typ float an
                         var q=Cloth(u,r);var b=Cloth(u,r2);var c=Cloth(w,r2);  // ↳ Initialisiert q mit Cloth(u,r)
-                        Panel(Coat.Canvas,tint,Y,q,b,c,k==0?null:Cloth(w,r),.94f);  // ↳ Ruft Panel auf
-                        if(j==0){  // ↳ Führt den Zweig aus, wenn j==0
+                        Panel(Coat.Canvas,tint,outward,q,b,c,k==0&&!folded?null:Cloth(w,r),.94f);  // ↳ Der aufgefächerte Stoff beginnt in einem Punkt, die Faltung rund um den Kranz.
+                        if(j==0&&!folded){  // ↳ Die waagerecht ausgespannten Streben gibt es nur über dem offenen Schirm.
                             Turn(q-Y*.017f,b-Y*.017f,.012f,.011f,oak,Coat.Joinery,7,false);  // ↳ Ruft Turn auf
                             Turn(q+Y*.002f,b+Y*.002f,.003f,.003f,chalk,Coat.Canvas,5,false);  // ↳ Ruft Turn auf
                         }  // ↳ Ende von Bedingung j==0
                     }  // ↳ Ende von Zählschleife
-                    Vector3 Hem(float t)=>Cloth(t,1)-Y*(.103f+.038f*Mathf.Sin(t*Mathf.Pi));  // ↳ Definiert die lokale Funktion Hem
-                    Panel(Coat.Canvas,tint,beam,Cloth(u,1),Cloth(w,1),Hem(w),Hem(u),.9f);  // ↳ Ruft Panel auf
+                    Vector3 Hem(float t)=>Cloth(t,1) with{Y=Site.CanopyHem(t,folded)};  // ↳ Der Volant fällt von jeder Faltenkante weiter senkrecht nach unten.
+                    Panel(Coat.Canvas,tint,folded?outward:beam,Cloth(u,1),Cloth(w,1),Hem(w),Hem(u),.9f);  // ↳ Auch in der Falte trägt der Volant den vollständigen Farbton der jeweiligen Bahn.
                     Turn(Hem(u),Hem(w),.004f,.004f,chalk,Coat.Canvas,6,false);  // ↳ Ruft Turn auf
                 }  // ↳ Ende von Zählschleife
-                Turn(Y*1.91f,Cloth(0,.5f)-Y*.016f,.009f,.01f,oak,Coat.Joinery,7);  // ↳ Ruft Turn auf
+                if(folded){  // ↳ Im geschlossenen Zustand bilden Strebe und Naht ein gemeinsames schmales Bündel.
+                    FoldedRib(beam,Cloth(0,1),collar);  // ↳ Zeigt die Speiche hinter der Naht statt einer waagerechten Dachstütze.
+                    Turn(Cloth(0,0),Cloth(0,1),.0025f,.0025f,chalk,Coat.Canvas,6,false);  // ↳ Verfolgt die innenliegende Bahnennaht bis zur Messingöse.
+                    continue;  // ↳ Der offene Strebenwinkel entfällt vollständig.
+                }  // ↳ Im gespannten Zustand bleibt die bisherige Konstruktion erhalten.
+                Turn(Y*collar,Cloth(0,.5f)-Y*.016f,.009f,.01f,oak,Coat.Joinery,7);  // ↳ Stützt das offene Dach an der hochgeschobenen Hülse.
                 Turn(Cloth(0,1)-Y*.018f,Cloth(0,1)+beam*.016f-Y*.018f,.015f,.011f,brass);  // ↳ Ruft Turn auf
             }  // ↳ Ende von Zählschleife
         }  // ↳ Ende von Parasol
@@ -250,9 +288,15 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
             PatioFlags();  // ↳ Ruft PatioFlags auf
             origin=TerraceTable;  // ↳ Setzt origin auf TerraceTable
             BistroTable(frame);  // ↳ Ruft BistroTable mit frame auf
-            BistroSeat(ChairOffset(chairs,1),ChairFrame(chairs,1),BoardTone(chairs.FrameOne),BoardTone(chairs.SeatOne));  // ↳ Die erste Stellung betrifft nur das erste Gestell und seine Latten.
-            BistroSeat(ChairOffset(chairs,2),ChairFrame(chairs,2),BoardTone(chairs.FrameTwo),BoardTone(chairs.SeatTwo));  // ↳ Die zweite Stellung bleibt unabhängig von Farbe und Pausenwahl.
-            Parasol(chairs.Style(variant),BoardTone(chairs.Pole??ChairFinish.OriginalPole));  // ↳ Die Variante enthält die Platznummer modulo drei und erhält so den ursprünglichen Grundton.
+            for(int n=1;n<=2;n++){  // ↳ Ein eigener Standort ersetzt den jeweiligen Sitz am Tisch.
+                if(chairs.Garden(n)!=null){  // ↳ Zeichnet keinen zweiten Stuhl auf der alten Fläche.
+                    for(int i=0;i<Laths;i++)rnd.NextSingle();  // ↳ Lässt die Brettfarben aus und hält Nachbarstuhl und Blüten unverändert.
+                    continue;  // ↳ Der Stuhl wird an seinem eigenen Standort gebaut.
+                }  // ↳ Bleibt der Sitz am Tisch, gelten weiterhin seine Tischkoordinaten.
+                BistroSeat(ChairOffset(chairs,n),ChairFrame(chairs,n),BoardTone(n==1?chairs.FrameOne:chairs.FrameTwo),BoardTone(n==1?chairs.SeatOne:chairs.SeatTwo));  // ↳ Verwendet die Lage des einzelnen Stuhls.
+            }  // ↳ Schließt die beiden voneinander unabhängigen Plätze ab.
+            if(chairs.Garden(ChairFinish.Parasol)==null)Parasol(chairs.Style(variant),BoardTone(chairs.Pole??ChairFinish.OriginalPole),chairs.Folded);  // ↳ Der an den Tisch zurückgestellte Schirm behält seine letzte Stellung.
+            else Wheel(Y*(TableTop+.001f),brass,Coat.Iron,20,(.026f,.001f),(.026f,.005f),(0,.005f));  // ↳ Verschließt nur das verlassene Mastloch, ohne die vorher aufgebauten Stühle zu ändern.
             Face();  // ↳ Ruft Face auf
             TerraceFlowers(season,colour);  // ↳ Ruft TerraceFlowers auf
             Hortensia(new(1.603f,TerraceDeck,.878f),season,true);  // ↳ Setzt die rechte Hortensie auf die Pflasterhöhe.

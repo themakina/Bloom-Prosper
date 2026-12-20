@@ -21,9 +21,17 @@ public partial class Person  // ↳ Definiert die Klasse Person
     }  // ↳ Ende von SeatRoute
     internal static SeatRoute? Break(Valley v,Agent a){  // ↳ Definiert Break mit Rückgabetyp SeatRoute?
         if(a.Next!=null||a.Action!="sit"||a.Jobs.FirstOrDefault() is not {Tool:"sit"} job||  // ↳ Liefert null, falls a.Next!=null||a.Action!="sit"||a.Jobs…
-            v.By(job.Id) is not {Kind:"terrace"} place||a.At!=place.Door)return null;  // ↳ Ruft v.By mit job.Id auf
+            v.By(job.Id) is not {Kind:"terrace",Owner:0} table||a.At!=job.Goal)return null;  // ↳ Die Kennung bleibt am Tisch, der Antritt liegt am Ziel des Auftrags.
+        int number=v.OccupiedChair(table);if(number is not (1 or 2))return null;  // ↳ Dieselbe Nummer gilt beim Ankommen und nach dem Laden.
+        var place=table.ChairColours.Garden(number)==null?table:v.FurnitureLocation(table,number);  // ↳ Für den üblichen Tischplatz entfällt die Suche nach einem Außenstandort.
+        if(place.Door!=job.Goal||place.Id!=(table.ChairColours.Garden(number)??table.Id))return null;  // ↳ Niemals beim falschen Stuhl oder am alten Standort einblenden.
         var frame=new Basis(Up,Mathf.DegToRad(-place.Degrees));  // ↳ Initialisiert frame mit ein neues Objekt vom Typ Basis
-        int number=v.OccupiedChair(place);if(number is not (1 or 2))return null;  // ↳ Die Figur folgt dem Sitzauftrag, auch wenn ein anderer Platz für später gemerkt ist.
+        if(place.Kind=="chair"){  // ↳ Auf der Wiese bildet die Stuhlmitte selbst den Modellursprung.
+            var pivot=WorldView.Locate(place);  // ↳ Die Höhe wird beim Bodenkontakt ergänzt.
+            var front=pivot+frame.Z*.5f;  // ↳ Vom Zugang zur Mitte der Vorderkante der einen Meter tiefen Stellfläche gehen.
+            var hip=pivot-frame.Z*(float)ChairPosition.HipBack;  // ↳ Das Becken bleibt wie beim Tischstuhl leicht hinter der Sitzmitte.
+            return new(place,frame,front,hip,Mathf.Atan2(frame.Z.X,frame.Z.Z),(float)(a.Work/Valley.Length(job)));  // ↳ Beim Aufstehen rückwärts über dieselbe Vorderkante zur Zielzelle gehen.
+        }  // ↳ Ende der freien Sitzlage.
         var position=place.ChairColours.Position(number);  // ↳ Verwendet die gleiche Geometrie wie die Prüfung des Einstiegswegs.
         var chairFrame=frame*Architecture.ChairFrame(place.ChairColours,number);  // ↳ Erst den Stuhl, dann die ganze Terrasse drehen.
         var centre=WorldView.Locate(place)+frame*(Architecture.TerraceTable with{Y=0});  // ↳ Die Höhe erhält die Figur getrennt über Pflaster und Sitzfläche.
@@ -41,11 +49,17 @@ public partial class Person  // ↳ Definiert die Klasse Person
         seatIn=route.In;seat=route.Down;  // ↳ Setzt seatIn auf route.In
         seatApproach=at.DistanceTo(route.Beside);  // ↳ Setzt seatApproach auf at.DistanceTo(route.Beside)
         var position=route.Point(at);  // ↳ Initialisiert position mit route.Point(at)
-        var local=route.Frame.Inverse()*(position-WorldView.Locate(place));  // ↳ Initialisiert local mit route.Frame.Inverse()*(position-WorldView…
-        var half=Architecture.TerraceSpan*.5f;  // ↳ Der Aufstieg beginnt am Rand der Baufläche.
-        deck=Smooth((half.Y+.1f-MathF.Abs(local.Z))/.24f)*Smooth((half.X+.105f-MathF.Abs(local.X))/.24f);  // ↳ Hebt die Füße bereits kurz vor dem Pflaster an.
-        float ground=floor?.Contact(position.X,position.Z)??(float)v.Elevation(position.X,position.Z);  // ↳ Initialisiert ground mit floor?.Contact… oder ersatzweise (float)v.Elevation…
-        deckHeight=(float)v.Elevation(place.X,place.Z)+Architecture.TerraceTable.Y-ground;  // ↳ Setzt deckHeight auf (float)v.Elevation(place.X,place.Z)…
+        if(place.Kind=="chair"){  // ↳ Der Gartenstuhl hat weder Terrassenpflaster noch eine erhöhte Standplatte.
+            deck=seat;  // ↳ Erst beim Hinsetzen zum Boden unter dem Stuhl überblenden.
+            float groundHere=floor?.WalkingHeight(position.X,position.Z)??(float)v.Elevation(position.X,position.Z);  // ↳ Die Figur steht zunächst auf derselben Laufhöhe wie beim Antritt.
+            deckHeight=(float)v.Elevation((float)place.X,(float)place.Z)-groundHere;  // ↳ Die Hüfte und beide Sohlen beziehen sich auf die tatsächliche Standhöhe am Modellmittelpunkt.
+        }else{  // ↳ Am Tisch bleiben die bisherigen Pflasterkanten und die Deckhöhe maßgeblich.
+            var local=route.Frame.Inverse()*(position-WorldView.Locate(place));  // ↳ Den Eintritt relativ zur gedrehten Terrasse messen.
+            var half=Architecture.TerraceSpan*.5f;  // ↳ Halbe Abmessungen der Terrasse.
+            deck=Smooth((half.Y+.1f-MathF.Abs(local.Z))/.24f)*Smooth((half.X+.105f-MathF.Abs(local.X))/.24f);  // ↳ Beim Betreten des Pflasters die Höhe weich überblenden.
+            float ground=floor?.Contact(position.X,position.Z)??(float)v.Elevation(position.X,position.Z);  // ↳ Boden unter der Figur am Tisch.
+            deckHeight=(float)v.Elevation(place.X,place.Z)+Architecture.TerraceTable.Y-ground;  // ↳ Nur die Terrasse hebt den Stuhl um die Höhe ihres Pflasters an.
+        }  // ↳ Beide Varianten teilen sich den Ablauf für Hinsetzen und Aufstehen.
         var way=route.Progress<.5f?route.Beside-at:at-route.Beside;  // ↳ Initialisiert way mit je nach route.Progress<.5f entweder route.Beside-at oder at-route.Beside
         seatHeading=Mathf.LerpAngle(Mathf.Atan2(way.X,way.Z),route.Facing,seat);  // ↳ Setzt seatHeading auf Mathf.LerpAngle(Mathf.Atan2(way.X,way.Z)…
         seatHold=Smooth(seatIn*5);  // ↳ Setzt seatHold auf Smooth(seatIn*5)
