@@ -46,6 +46,12 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(Ui.VisibleContracts.Count==2&&Ui.VisibleContracts[0].Paid==quote.Price,"Letzte Abholung und früherer Engpass");  // ↳ Die neueste vollständige Zahlung steht zuerst.
         var edit=Ui.Widget<LineEdit>("memory.search");edit.Text="Wann gab es zu wenig Radieschen?";edit.EmitSignal(LineEdit.SignalName.TextChanged,edit.Text);yield return 0;  // ↳ Die Frage nach Fehlmengen findet auch eine Teilabholung.
         Must(Ui.VisibleContracts.Single() is {Units:3,Fee:>0}&&ValleyStore.Encode(V).SequenceEqual(data),"Suche ohne Änderung des Hofs");  // ↳ Die Treffer enthalten keine fremde Zahlung.
+        edit.Text="Ohne Vertragsstrafe";edit.EmitSignal(LineEdit.SignalName.TextChanged,edit.Text);yield return 0;  // ↳ Ausschluss und positive Suche wechseln ohne den Betrieb zu verlassen.
+        Must(Ui.VisibleContracts.Single().Units==quote.Units,"Nur die vollständige Lieferung ohne Strafe");  // ↳ Auch nach einer Teilabholung die richtige Menge prüfen.
+        edit.Text="Gasthaus mit Strafe";edit.EmitSignal(LineEdit.SignalName.TextChanged,edit.Text);yield return 0;  // ↳ In der Mühle nach einem anderen Käufer fragen.
+        Must(Ui.VisibleContracts.Count==0,"Die Frage wechselt den Betrieb nicht");  // ↳ Keine automatische Preisgabe fremder Daten.
+        edit.Text="Mit Strafe und bezahlt";edit.EmitSignal(LineEdit.SignalName.TextChanged,edit.Text);yield return 0;  // ↳ Zur anteiligen Zahlung zurückkehren.
+        Must(Ui.VisibleContracts.Single().Units==3&&data.SequenceEqual(ValleyStore.Encode(V)),"Teilzahlung nach Ausschlussfrage");  // ↳ Keine gespeicherten Suchdaten.
         int controls=Ui.AuditPremium();Hit("Betrieb vergessen");yield return 0;  // ↳ Das erste Drücken darf nichts löschen.
         Choose("memory.actor",target==4?5:4);yield return 0;  // ↳ Den Betrieb bei laufender Bestätigung wechseln.
         Must(!Ui.HasAction("Betrieb endgültig vergessen")&&Ui.VisibleContracts.Count==0&&V.RecallContracts(quote.Buyer).Count==2,"Keine fremden Treffer und keine übertragene Bestätigung");  // ↳ Abbruch beim Wechsel.
@@ -186,11 +192,14 @@ public partial class Main  // ↳ Definiert die Klasse Main
         var search=Ui.Widget<LineEdit>("memory.talks");  // ↳ Die neue Haushaltssuche über das sichtbare Eingabefeld bedienen.
         search.Text="Welche Äpfel wurden bezahlt?";search.EmitSignal(LineEdit.SignalName.TextChanged,search.Text);yield return 0;  // ↳ Eine Zahlung darf keine Absage zeigen.
         Must(Ui.VisibleTalks.Single()==recent[1],"Nur die tatsächlich bezahlte Übergabe");  // ↳ Den genauen Beleg prüfen.
+        search.Text="Nicht abgelehnt";search.EmitSignal(LineEdit.SignalName.TextChanged,search.Text);yield return 0;  // ↳ Eine abgesagte Übergabe darf nicht erscheinen.
+        Must(Ui.VisibleTalks.Single()==recent[1],"Verneinte Absage im Haushalt");  // ↳ Die gespeicherte Zahlung ist hier der einzige andere Ausgang.
         search.Text="Zeige mir meine abgelehnten Angebote für Äpfel";search.EmitSignal(LineEdit.SignalName.TextChanged,search.Text);yield return 0;  // ↳ Die andere Ergebnisgruppe ansprechen.
         Must(Ui.VisibleTalks.Single()==recent[0]&&receiptSave.SequenceEqual(ValleyStore.Encode(V)),"Absage ohne veränderten Hof");  // ↳ Die Suchfrage ist kein Spielinhalt.
         Choose("memory.actor",who==2?1:0);yield return 0;Must(Ui.VisibleTalks.Count==0&&search.Text=="","Kein Übertrag zum Nachbarn");  // ↳ Beim Wechsel sowohl Treffer als auch Suchtext prüfen.
         Choose("memory.actor",who-2);yield return 0;Must(Ui.VisibleTalks.SequenceEqual(recent),"Ungefilterte Rückkehr");  // ↳ Beide Belege sind noch vollständig.
         GD.Print("OK GESPRÄCHSSUCHE · bezahlte Äpfel oder eigene Absage, leeres Suchfeld beim Haushaltswechsel, keine Speicherung der Frage");  // ↳ Keine tatsächlichen Eingaben protokollieren.
+        GD.Print("OK SUCHMERKMALE · Zahlung mit Strafe oder ohne, kein Wechsel durch fremde Käuferangabe, Haushalt ohne Absage");  // ↳ Die Fragen in beiden sichtbaren Ansichten nachweisen.
         Hit("Gespräche vergessen");yield return 0;Hit("Endgültig vergessen");yield return 0;  // ↳ Entfernt beide gespeicherten Gesprächsbelege.
         Must(V.Experience(who)==null&&V.F.Money==cash+3.50m,"Vergessen ohne Rückbuchung");  // ↳ Prüft „Vergessen ohne Rückbuchung“
         Hit("Tagesplanung");yield return 0;Hit("Dorfleben planen");yield return 0;  // ↳ Löst „Tagesplanung“ im Test aus
