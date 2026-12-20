@@ -1702,12 +1702,44 @@
       "supplement": [
         "Arbeitstoene-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "7c0f1bf41dc2ea1c85dd297c9a58b5fb28d7ef842046dd13231396265e25afc7",
+      "results": "ef3900a82f0f0e96bd89aad44fde59b248518f84e0e2e4a993ea2b721610647c",
+      "supplement": [
+        "Hofuebergabe-Linux.txt"
+      ]
+    },
+    {
+      "platform": "Linux",
+      "code": "3287bd96b23fc44c24856f85537fd751076e54bc38bbd02d08f08d147f73a7da",
+      "results": "d163601a019f1a3c75d43bb6858df7d2bfbd13b5778599a65f01317c21a9f42e",
+      "supplement": [
+        "Warumfragen-Linux.txt"
+      ]
+    },
+    {
+      "platform": "Linux",
+      "code": "7eeced2ee90b6246c1a3f7ee54aa18b97727360eae22d40d9bafeb33d5bba68b",
+      "results": "627a08f8877943371aa5e48804946fb8fc7e246ae5853813451208e2d15c728e",
+      "supplement": [
+        "Stallpflege-Linux.txt"
+      ]
+    },
+    {
+      "platform": "Linux",
+      "code": "5adb4125e62bb38ad6efd9d691eb79c0882ed208e2aef07cbfbcef7f4b3b0466",
+      "results": "9a2a2e71ef543c44f3df81d5b4307554fdb64e723f761b47af134f1a4146cccd",
+      "supplement": [
+        "Abfuellen-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "9bc5babebac301c21ce2c51dfc39d55c1ce440e76e2b5b430beda53f4beebfaf",
-  "results": "df6c283ce93b718ce76219dd7ba46a73ccaecc9760095799e6427aca4a3df714",
+  "code": "411fc917ecde8cc1c7005296cdee37dfeaedc1fff051db92a6514f2d37792592",
+  "results": "993f3d3eaa9156e3ee187e36d091ccacda261121a8e8bb72e413a2c723fbd79c",
   "supplement": [
-    "Bestaeubung-Linux.txt"
+    "Teichpflege-Linux.txt"
   ]
 }

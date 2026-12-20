@@ -391,7 +391,7 @@ public partial class BirdView : Node3D  // ↳ Definiert die Klasse BirdView mit
         feedLevel=Part(this,grain!,"Weizen");  // ↳ Setzt feedLevel auf Part(this,grain!,"Weizen")
         waterLevel=Part(this,water!,"Trinkwasser");  // ↳ Setzt waterLevel auf Part(this,water!,"Trinkwasser")
         eggs=new MultiMesh{TransformFormat=MultiMesh.TransformFormatEnum.Transform3D,Mesh=egg,  // ↳ Setzt eggs auf ein neues Objekt vom Typ MultiMesh
-            InstanceCount=Flock.NestCapacity+1,VisibleInstanceCount=0};  // ↳ Setzt InstanceCount auf Flock.NestCapacity+1
+            InstanceCount=Flock.NestCapacity+Flock.ClutchSize,VisibleInstanceCount=0};  // ↳ Volles Nest und drei Bruteier oder ein einzelnes Brutei
         for(int i=0;i<eggs.InstanceCount;i++){  // ↳ Wiederholt den Schritt, solange i<eggs.InstanceCount
             float angle=2.40f*i, radius=.042f*MathF.Sqrt(i);  // ↳ Legt angle, radius vom Typ float an
             eggs.SetInstanceTransform(i,new Transform3D(Yaw(angle)*Pitch(.67f+MathF.Sin(i)*.45f),  // ↳ Ruft eggs.SetInstanceTransform auf
@@ -417,7 +417,7 @@ public partial class BirdView : Node3D  // ↳ Definiert die Klasse BirdView mit
         if(feedLevel==null)Setup();  // ↳ Ruft Setup auf, falls feedLevel==null
         SetLevel(feedLevel!,1.6f,flock.Feed);  // ↳ Ruft SetLevel auf
         SetLevel(waterLevel,2.28f,flock.Water);  // ↳ Ruft SetLevel auf
-        eggs.VisibleInstanceCount=flock.Eggs.Count+(flock.Brood>0?1:0);  // ↳ Setzt eggs.VisibleInstanceCount auf flock.Eggs.Count+(flock.Brood>0?1:0)
+        eggs.VisibleInstanceCount=flock.Eggs.Count+(flock.Brood>0?1:0)+flock.Clutch;  // ↳ Zeigt auch Einzelbrut und Bruteier im Brutnest
         int occupied=0;  // ↳ Initialisiert occupied mit 0
         for(int i=flockView.Count-1;i>=0;i--){  // ↳ Wiederholt den Schritt, solange i>=0
             var view=flockView[i];  // ↳ Initialisiert view mit flockView[i]
@@ -431,7 +431,7 @@ public partial class BirdView : Node3D  // ↳ Definiert die Klasse BirdView mit
             Actor? view=null;  // ↳ Initialisiert view mit null
             foreach(var item in flockView)if(item.Id==bird.Id){view=item;break;}  // ↳ Verarbeitet jedes item aus flockView
             if(view==null){view=new Actor(this,bird.Id);flockView.Add(view);}  // ↳ Führt den Zweig aus, wenn view==null
-            view.Update(bird,flock.Brood>0&&bird.Id==flock.BroodMother,dt,ref occupied,flock,night,rain);  // ↳ Ruft view.Update auf
+            view.Update(bird,flock.Broody(bird.Id),dt,ref occupied,flock,night,rain);  // ↳ Die Glucke im Brutnest sitzt wie bei der Einzelbrut auf dem Nest
         }  // ↳ Ende von Schleife über flock.Birds
     }  // ↳ Ende von Display
 }  // ↳ Ende von BirdView

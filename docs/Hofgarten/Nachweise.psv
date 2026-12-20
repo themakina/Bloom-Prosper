@@ -248,6 +248,12 @@ vergleich31|Tal/FinanceWindow.cs|Tal/EnterpriseChecks.cs|Hoflebenspiel|OK REGELV
 kochplan31|TalCore/KitchenPlan.cs|Tal/KitchenPlanChecks.cs|Kochspiel|OK KOCHPLAN ·|KitchenPlanChecks
 obsternte31|Tal/KitchenWindow.cs|Tal/KitchenPlanChecks.cs|Kochspiel|OK OBSTERNTE ·|PlumKitchenChecks
 kochen31|Tal/RecipeWindow.cs|Tal/ContentChecks.cs|Kochspiel|OK REZEPT 3D ·|ContentChecks
+kuechenzubehoer|TalCore/Filling.cs|TalTests/FillingTests.cs|Abfuellkern|OK KÜCHENZUBEHÖR ·|Tools
+glasheber|TalCore/Filling.cs|TalTests/FillingTests.cs|Abfuellkern|OK GLASHEBER ·|Lifter
+einmachtrichter|TalCore/Filling.cs|TalTests/FillingTests.cs|Abfuellkern|OK EINMACHTRICHTER ·|Funnel
+flaschenbuerste|TalCore/Filling.cs|TalTests/FillingTests.cs|Abfuellkern|OK FLASCHENBÜRSTE ·|Bottles
+abfuellschutz|TalCore/Filling.cs|TalTests/FillingTests.cs|Abfuellkern|OK ABFÜLLEN IM PREISSCHUTZ ·|Guard
+abfuellspiel|Tal/FillingWindow.cs|Tal/FillingChecks.cs|Abfuellspiel|OK ABFÜLLEN ·|FillingChecks
 
 bauvergleich31|TalCore/BuildReview.cs|Tal/BuildReviewChecks.cs|Bauhilfe|OK BAUVERGLEICH ·|BuildReviewChecks
 kuehlhilfe31|Tal/GuideSheet.cs|Tal/FreightChecks.cs|Bauhilfe|OK FRISCHE ·|FreightChecks
@@ -536,6 +542,8 @@ betriebsregeln31|TalCore/FarmRules.cs|TalTests/RuleTests.cs|Regelkern|OK BETRIEB
 betriebsregelspiel31|Tal/RulesWindow.cs|Tal/RulesChecks.cs|Regelspiel|OK BETRIEBSREGELN IM HOFBUCH ·|RulesChecks
 ursachen31|TalCore/BedCauses.cs|TalTests/CauseTests.cs|Ursachkern|OK URSACHEN ·|Run
 ursachenspiel31|Tal/CausesWindow.cs|Tal/CausesChecks.cs|Ursachspiel|OK URSACHEN IM HOFBUCH ·|CausesChecks
+warumfragen|TalCore/FarmQuestions.cs|TalTests/QuestionTests.cs|Warumkern|OK WARUM ·|Run
+warumfragenspiel|Tal/QuestionsWindow.cs|Tal/QuestionChecks.cs|Warumspiel|OK WARUM IM HOFBUCH ·|QuestionChecks
 kulturfolge31|TalCore/Flora/Kulturen.json|TalTests/BotanyTests.cs|Kulturkern|OK Kulturfolge ·|Run
 kulturschau31|TalCore/VillageShow.cs|TalTests/ShowTests.cs|Kulturkern|OK Schauordnung ·|Rules
 kulturform31|Tal/PlantForms.cs|Tal/ArtChecks.cs|Kulturspiel|OK BLATTPROBE ·|SpecimenChecks
@@ -978,3 +986,19 @@ faltschatten|TalCore/Microclimate.cs|TalTests/HabitatTests.cs|Faltschatten|OK FA
 mastboee|TalCore/Airflow.cs|TalTests/HabitatTests.cs|Mastboee|OK MASTWIND ·|MastByCorner
 boeenmoment|TalCore/ChairFinish.cs|TalTests/ChairFinishTests.cs|Boeenmoment|OK SCHIRMLAST ·|WindPressure
 schirmgriff|Tal/Planner.cs|Tal/ChairChecks.cs|Schirmgriff|OK KLAPPSCHIRM 3D ·|GardenParasolChecks
+teichdosis|TalCore/PondCare.cs|TalTests/FishingTests.cs|Teichdosis|OK TEICHFUTTER ·|Dosing
+teichluft|TalCore/PondCare.cs|TalTests/FishingTests.cs|Teichluft|OK TEICHLUFT ·|Aeration
+teicheis|TalCore/PondCare.cs|TalTests/FishingTests.cs|Teicheis|OK TEICHEIS ·|IceHole
+teichlaub|TalCore/PondCare.cs|TalTests/FishingTests.cs|Teichlaub|OK TEICHLAUB ·|Leaves
+teichpflege3d|Tal/FishingWindow.cs|Tal/FishingChecks.cs|Teichpflegespiel|OK TEICHPFLEGE 3D ·|PondCareChecks
+hofuebergabesperre|TalCore/FarmTakeover.cs|TalTests/TakeoverTests.cs|Hofuebergabekern|OK HOFUEBERGABE SPERREN ·|Blocks
+hofuebergabebilanz|TalCore/FarmTakeover.cs|TalTests/TakeoverTests.cs|Hofuebergabekern|OK HOFUEBERGABE BESTAETIGUNG ·|Confirm
+hofuebergabestand|TalCore/FarmTakeover.cs|TalTests/TakeoverTests.cs|Hofuebergabekern|OK HOFUEBERGABE SPIELSTAND ·|Manipulated
+hofuebergabebetrieb|TalCore/FarmTakeover.cs|TalTests/TakeoverTests.cs|Hofuebergabekern|OK HOFUEBERGABE BETRIEB ·|Whole
+hofuebergabespiel|Tal/TakeoverPage.cs|Tal/TakeoverChecks.cs|Hofuebergabespiel|OK HOFUEBERGABE SPIEL ·|TakeoverChecks
+futterautomat|TalCore/CoopGear.cs|TalTests/CoopGearTests.cs|Stallkern|OK Futterautomat ·|Feeder
+tanktraenke|TalCore/CoopGear.cs|TalTests/CoopGearTests.cs|Stallkern|OK Tanktränke ·|Drinker
+einstreu|TalCore/CoopGear.cs|TalTests/CoopGearTests.cs|Stallkern|OK Einstreu ·|Litter
+brutnest|TalCore/CoopGear.cs|TalTests/CoopGearTests.cs|Stallkern|OK Brutnest ·|Nest
+stallausstattung|TalCore/CoopGear.cs|TalTests/CoopGearTests.cs|Stallkern|OK Stallausstattung ·|Tampered
+stallpflege|Tal/CoopGearWindow.cs|Tal/CoopGearChecks.cs|Stallspiel|OK STALLPFLEGE ·|CoopGearChecks
