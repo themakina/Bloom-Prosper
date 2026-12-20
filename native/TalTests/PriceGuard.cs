@@ -744,7 +744,11 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
         var q=v.DealQuote(k,cycle,true);var standard=v.DealQuote(k);  // ↳ Beide Angebote nutzen den Kurs des Unterschriftstags.
         Require(q.Ok&&q.First==6&&q.Price==121.20m&&q.Price==standard.Price&&q.Rate?.Cycle==cycle&&  // ↳ Trotz späterer Abholung bleiben acht Stück zu je 15,15 Euro zugesagt.
             v.DealQuoteParts(k,cycle).Sum(x=>x.Amount)==q.Price,"Abholpreis am ersten Abend");  // ↳ Die sichtbare Aufschlüsselung muss auf den Cent aufgehen.
-        foreach(int start in new[]{int.MinValue,0,2,3,8,int.MaxValue}){  // ↳ Drei gilt ausschließlich als fehlendes Zusatzfeld.
+        foreach(int start in new[]{1,2,8,14,28}){  // ↳ Kürzere und längere Zusagen halten den Preis, ersetzen aber kein schon gelesenes Angebot.
+            var dated=cycle with{Start=start};var proposal=v.DealQuote(k,dated,true);  // ↳ Bezieht den gewünschten Termin aus demselben Markt.
+            Require(proposal.Ok&&proposal.First==v.F.Day+start&&proposal.Price==q.Price&&!v.SignDeal(q with{Schedule=dated}).Ok,"Abweichender Vorlauf "+start);  // ↳ Eine geänderte Terminfolge braucht eine neue Zustimmung.
+        }  // ↳ Ende der zusätzlichen Preisvergleiche.
+        foreach(int start in new[]{int.MinValue,-1,0,3,29,int.MaxValue}){  // ↳ Drei gilt ausschließlich als fehlendes Zusatzfeld.
             var invalid=cycle with{Start=start};  // ↳ Ungültige Werte nicht still auf die Standardfrist kürzen.
             Require(!v.DealQuote(k,invalid).Ok&&!v.SignDeal(q with{Schedule=invalid}).Ok,"Ungültiger Vorlauf "+start);  // ↳ Angebot und Bestätigung getrennt absichern.
         }  // ↳ Ende der ungültigen Terminwerte.

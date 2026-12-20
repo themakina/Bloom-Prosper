@@ -114,7 +114,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             T($"Aus dem Plan passend   ·   {pick.PlanReady}",Left,440,Span,16,Ink);  // ↳ Zeigt auch passende Stücke, die für eine volle Übergabe nicht reichen.
             T($"Davon zur Abholung   ·   {pick.Planned}",Left,472,Span,17,Green,false,true);  // ↳ Nennt nur den voraussichtlich abgeholten Anteil aus dem Plan.
             T($"Zur Vollmenge fehlen   ·   {pick.Missing}",Left,504,Span,16,pick.Missing>0?Rust:Ink);  // ↳ Vergleicht die geforderte Menge mit allen passenden Quellen vor der Abholung.
-            T(pick.Partial?"Teilabholung vereinbart":"Nur vollständige Abholung",Left,536,Span,16,Ink,false,true);  // ↳ Erklärt, warum ein Rest am Folgeabend wieder verfügbar sein kann.
+            T(pick.PartialFrom is int threshold?$"Teilabholung ab {threshold} Stück":pick.Partial?"Teilabholung vereinbart":"Nur vollständige Abholung",Left,536,Span,16,Ink,false,true);  // ↳ Der Plan nennt die tatsächliche Mindestzahl am Abholtag.
             Hint("Nur frische Ware ab Mindestgüte zählt. Das Dorfbudget sichert keinen späteren Verkauf.",Left,565,Span,Fade,15,20);  // ↳ Unterscheidet die feste Abnahme von ungesicherter Nachfrage im Dorf.
         }  // ↳ Ende der Quellansichten.
         Button(Left,655,Span,44,seedOutlet==OutletPage.Overview?"Zum Saatplan":"Zur Absatzübersicht",BackFromOutlet,true);  // ↳ Kein möglicher Direktkauf und keine Aussaat auf der Vorschauseite.
