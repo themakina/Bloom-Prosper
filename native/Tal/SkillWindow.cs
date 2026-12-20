@@ -68,13 +68,14 @@ public partial class Hud  // ↳ Ergänzt Hud um den Reiter Fertigkeiten der Hof
         T("Freischaltungen",546,468,300,19,Ink,false,true);  // ↳ Kopf der Liste.
         T(unlockCount,786,470,200,15,Green,false,false,true);  // ↳ Anzahl der offenen Freischaltungen.
         unlockChoice=Math.Clamp(unlockChoice,0,unlockRows.Length-1);  // ↳ Hält die Auswahl im Katalog.
+        int step=Math.Min(28,276/Math.Max(1,unlockRows.Length)),mid=(step-2)/2;  // ↳ Bis neun Zeilen wie bisher, mehr Zeilen rücken bis zur Fußzeile zusammen.
         for(int i=0;i<unlockRows.Length;i++){  // ↳ Eine Zeile je Freischaltung.
-            var u=unlockRows[i];int y=486+i*28,pos=i;  // ↳ Zeile und Platz in der Liste.
-            var ink=RowFace(new(546,y,440,26),unlockIds[i],()=>unlockChoice=pos,i==unlockChoice);  // ↳ Auswahl wie in anderen Listen.
-            Sign(u.Open?"unlock":"lock",562,y+13,15,u.Open?Mint:Sub);  // ↳ Offenes oder geschlossenes Schloss trägt den Zustand neben der Farbe.
-            T(u.Def.Title,580,y+13,250,15,ink,false,true);  // ↳ Titel der Freischaltung.
-            if(u.Open)T(unlockDays[i],836,y+13,136,13,Green,false,false,true);  // ↳ Offen: der Tag.
-            else Meter(866,y+10,106,u.Progress,Ochre,true);  // ↳ Gesperrt: der Weg zur näheren Bedingung.
+            var u=unlockRows[i];int y=486+i*step,pos=i;  // ↳ Zeile und Platz in der Liste.
+            var ink=RowFace(new(546,y,440,step-2),unlockIds[i],()=>unlockChoice=pos,i==unlockChoice);  // ↳ Auswahl wie in anderen Listen, mindestens 20 Pixel hoch.
+            Sign(u.Open?"unlock":"lock",562,y+mid,15,u.Open?Mint:Sub);  // ↳ Offenes oder geschlossenes Schloss trägt den Zustand neben der Farbe.
+            T(u.Def.Title,580,y+mid,250,15,ink,false,true);  // ↳ Titel der Freischaltung, mittig in der Zeile.
+            if(u.Open)T(unlockDays[i],836,y+mid,136,13,Green,false,false,true);  // ↳ Offen: der Tag.
+            else Meter(866,y+mid-3,106,u.Progress,Ochre,true);  // ↳ Gesperrt: der Weg zur näheren Bedingung.
         }  // ↳ Ende der Liste.
         var c=unlockRows[unlockChoice];  // ↳ Gewählte Freischaltung.
         Box(1002,466,438,270,Pine,18);  // ↳ Beschreibung rechts neben der Liste.

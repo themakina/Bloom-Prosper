@@ -36,7 +36,7 @@ public sealed class SkillBook  // ↳ Gespeicherte Erfahrung und erreichte Stufe
         "hen_feed" or "hen_water" or "hen_care" or "hen_collect" or "hen_breed"  // ↳ Hühner versorgen, pflegen, Eier sammeln und brüten lassen.
             or "fish_filter" or "fish_catch" or "fish_stock" or "fish_clean" or "fish_feed" or "fish_probe" or "fish_skim"=>Fields[1],  // ↳ Teich anlegen, angeln, besetzen, pflegen, zufüttern, Wasser messen und Laub abschöpfen.
         "cook" or "jar"=>Fields[2],  // ↳ Einkochen und fertige Gläser abholen.
-        "sell" or "handout" or "load" or "deliver" or "return" or "unload" or "packrun" or "collect_goods" or "receive_goods"  // ↳ Verkauf, Dorfrunde, Laden, Einlagern und Transport.
+        "sell" or "handout" or "load" or "deliver" or "return" or "unload" or "packrun"  // ↳ Verkauf, Dorfrunde, Laden, Einlagern und Transport eigener Ware. Verladen und Entladen von Einkäufen zählt wie jeder Kauf nicht.
             or "vase_set" or "vase_collect"=>Fields[3],  // ↳ Sträuße im Dorf aufstellen und wieder einsammeln.
         _=>null};  // ↳ Alle übrigen Handgriffe zählen nicht.
     public static int Weight(string tool)=>tool=="cook"?3:1;  // ↳ Einkochen ist ein langer Handgriff und zählt dreifach, alle anderen einfach.
@@ -50,6 +50,8 @@ public sealed class SkillBook  // ↳ Gespeicherte Erfahrung und erreichte Stufe
     public static readonly Unlock[] Unlocks=[  // ↳ Alle Freischaltungen in der Reihenfolge der Übersicht.
         new("schwerpunkt1","Erster Schwerpunkt","Ein Platz für einen Schwerpunkt des Hofs. Für dessen Erzeugnisse zahlen Haushalte 2 % mehr.",  // ↳ Vorhandene Regel BP-094.05, hier nur gemeldet und erklärt.
             "Hofchronik › Schwerpunkte","focus",Rank:1),  // ↳ Öffnet sich mit dem Rang Bekannter Garten.
+        new("zwetschgenroester","Hausrezept Zwetschgenröster","Zwetschgen in einer Nacht zu Röster einkochen. Das Gasthaus nimmt die Gläser ab.",  // ↳ Neues Rezept BP-070.08, der Schlüssel ist die Ware.
+            "Hofküche › Rezept prüfen","kitchen","kueche",2),  // ↳ Öffnet sich mit Küche Stufe 2.
         new("auslese4","Auslese aus vier Nachkommen","Beim Saatgewinnen mit Auslese bleibt der beste von vier Nachkommen statt von drei.",  // ↳ Vorhandene Regel BP-038.10 und neuer Weg über das Gärtnern.
             "Saatgutbank › Merkmale","seedbank","garten",3,Rank:2),  // ↳ Öffnet sich mit Gärtnern Stufe 3 oder dem Rang Geschätzter Hof.
         new("ruhe","Ruhige Hand",$"Pflegst du die Hühner selbst, steigt ihr Wohlbefinden um {CalmJoy} statt {CareJoy} Punkte.",  // ↳ Mehr Wohlbefinden heißt öfter Eier der besten Güte.
@@ -60,12 +62,18 @@ public sealed class SkillBook  // ↳ Gespeicherte Erfahrung und erreichte Stufe
             "Handel","trade","handel",3),  // ↳ Öffnet sich mit Handel Stufe 3.
         new("schwerpunkt2","Zweiter Schwerpunkt","Ein weiterer Platz für einen Schwerpunkt des Hofs.",  // ↳ Vorhandene Regel BP-094.05.
             "Hofchronik › Schwerpunkte","focus",Rank:3),  // ↳ Öffnet sich mit dem Rang Angesehener Betrieb.
+        new("quittenbrot","Hausrezept Quittenbrot","Quitten in drei Nächten zu Quittenbrot eindicken. Das Café nimmt die Gläser ab.",  // ↳ Neues Rezept BP-070.08, der Schlüssel ist die Ware.
+            "Hofküche › Rezept prüfen","kitchen","kueche",4),  // ↳ Öffnet sich mit Küche Stufe 4.
         new("auslese5","Auslese aus fünf Nachkommen","Beim Saatgewinnen mit Auslese bleibt der beste von fünf Nachkommen.",  // ↳ Vorhandene Regel BP-038.10 und neuer Weg über das Gärtnern.
             "Saatgutbank › Merkmale","seedbank","garten",5,Rank:4),  // ↳ Öffnet sich mit Gärtnern Stufe 5 oder dem Rang Musterhof.
         new("teich","Teichkunde",$"Angeln, Fische einsetzen, Zufüttern und Teich pflegen gehen dir {Knack} % schneller.",  // ↳ Gilt zusätzlich zum Tempo der Tierhaltungsstufe.
             "Teich › Angeln","fishery","tiere",5),  // ↳ Öffnet sich mit Tierhaltung Stufe 5.
         new("schwerpunkt3","Dritter Schwerpunkt","Ein dritter Platz für einen Schwerpunkt des Hofs.",  // ↳ Vorhandene Regel BP-094.05.
             "Hofchronik › Schwerpunkte","focus",Rank:5)];  // ↳ Öffnet sich mit dem Rang Aushängeschild des Tals.
+    // Freischaltung eines Hausrezepts: gleicher Schlüssel wie die Ware und eine Küchenstufe, nie über den Rang.
+    public static Unlock? RecipeLock(string recipe)=>Array.Find(Unlocks,u=>u.Key==recipe&&u.Path=="kitchen"&&u.Field=="kueche"&&u.Rank==0&&u.Key!="einkochen");  // ↳ Der Kniff Eingespielte Küche ist kein Rezept.
+    // Gespeicherte Töpfe eines Hausrezepts setzen die Stufe voraus. Erfahrung geht nie verloren.
+    public static bool Knows(SkillBook? book,string recipe)=>RecipeLock(recipe) is not {} u||LevelOf(book?.Points.GetValueOrDefault(u.Field)??0)>=u.Level;  // ↳ Prüfung beim Laden ohne Hof.
     // Handgriffe, die ein Kniff zusätzlich beschleunigt.
     public static string? KnackOf(string tool)=>tool switch{  // ↳ Liefert den Schlüssel der Freischaltung, die diesen Handgriff schneller macht.
         "cook"=>"einkochen",  // ↳ Eingespielte Küche.
@@ -113,6 +121,10 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     }  // ↳ Ende von SkillRate
     // Ein Kniff gilt ab der Stufe, die ihn öffnet. Der Rang wird nur gelesen, wenn die Stufe noch fehlt.
     internal bool Knack(string key)=>Array.Find(SkillBook.Unlocks,u=>u.Key==key) is {} u&&Open(u,null);  // ↳ Prüft, ob eine Freischaltung offen ist.
+    // Hausrezepte (BP-070.08): Ein Rezept mit gleichnamiger Freischaltung lässt sich erst ab deren Küchenstufe ansetzen.
+    public bool RecipeOpen(string recipe)=>SkillBook.RecipeLock(recipe) is not {} u||Open(u,null);  // ↳ Alle übrigen Rezepte bleiben wie bisher offen.
+    public string? RecipeBlock(string recipe)=>RecipeOpen(recipe)?null:SkillBook.RecipeLock(recipe) is {} u?  // ↳ Grund für Küche, Kochplan und Vorschau.
+        $"Hausrezept · Du lernst es mit {SkillBook.Field(u.Field)!.Name} Stufe {u.Level} ({SkillBook.Titles[u.Level]}). Bisher Stufe {SkillLevel(u.Field)}.":null;  // ↳ Nennt Ziel und Stand.
     bool Open(Unlock u,int? rank)=>u.Field!=""&&SkillLevel(u.Field)>=u.Level||u.Rank>0&&(rank??Standing().Rank)>=u.Rank;  // ↳ Stufe oder Rang reicht.
     // Auslese über das Gärtnern: ab Stufe 3 aus vier, ab Stufe 5 aus fünf Pflanzen. Der Rang kann mehr geben.
     internal int SkillPool=>SkillLevel("garten") switch{>=5=>5,>=3=>4,_=>0};  // ↳ Wird in der Saatgutbank mit dem Wert des Rangs verglichen.

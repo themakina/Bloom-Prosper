@@ -1013,3 +1013,5 @@ freischaltungen|TalCore/Skills.cs|TalTests/SkillTests.cs|Fertigkeitskern|OK FREI
 freischaltrang|TalCore/Skills.cs|TalTests/SkillTests.cs|Fertigkeitskern|OK FREISCHALTUNG ÜBER DEN RANG ·|Ranks
 fertigkeitsfenster|Tal/SkillWindow.cs|Tal/SkillChecks.cs|Fertigkeitsspiel|OK FERTIGKEITEN FENSTER ·|SkillChecks
 fertigkeitsspiel|Tal/SkillWindow.cs|Tal/SkillChecks.cs|Fertigkeitsspiel|OK FERTIGKEITEN SPIEL ·|SkillChecks
+hausrezepte|TalCore/Skills.cs|TalTests/SkillTests.cs|Fertigkeitskern|OK HAUSREZEPTE ·|HouseRecipes
+hausrezeptkueche|Tal/KitchenWindow.cs|Tal/SkillChecks.cs|Fertigkeitsspiel|OK HAUSREZEPT KÜCHE ·|SkillChecks

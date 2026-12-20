@@ -375,7 +375,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     (int Kitchen,string Recipe)? CookPlan(string k,int q){  // ↳ Definiert CookPlan mit Rückgabetyp (int Kitchen,string Recipe)?
         foreach(var w in S.Workshops.OrderBy(w=>w.Id)){  // ↳ Verarbeitet jedes w aus S.Workshops.OrderBy(w=>w.Id)
             if(By(w.Id) is not {Kind:"kitchen",Owner:0})continue;  // ↳ Wechselt zum nächsten Durchlauf, falls By(w.Id) is not {Kind:"kitchen",Owner:0}
-            foreach(var recipe in Content.Goods.Where(e=>e.Value.Count>0&&e.Value.Input==k).Select(e=>e.Key).Order(StringComparer.Ordinal)){  // ↳ Verarbeitet jedes recipe aus Content.Goods.Where(e=>e.Value.Count>0&&e…
+            foreach(var recipe in Content.Goods.Where(e=>e.Value.Count>0&&e.Value.Input==k&&RecipeOpen(e.Key)).Select(e=>e.Key).Order(StringComparer.Ordinal)){  // ↳ Nur Rezepte, die der Hof schon kann. Hausrezepte erst ab ihrer Küchenstufe (BP-070.08).
                 var g=Content.Goods[recipe];  // ↳ Initialisiert g mit Content.Goods[recipe]
                 var c=CheckCooking(w.Id,recipe,q);  // ↳ Initialisiert c mit CheckCooking(w.Id,recipe,q)
                 if(c.Slots>0&&c.Free>=g.Count&&c.Shortfall==0&&c.Water>=PotWater&&MissingPackage(recipe)==null)return (w.Id,recipe);  // ↳ Liefert (w.Id,recipe), falls c.Slots>0&&c.Free>=g.Count&&c.Shortfall=…

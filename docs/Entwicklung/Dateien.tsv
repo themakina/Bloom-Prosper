@@ -1617,7 +1617,7 @@ native/TalCore/ShoppingRoute.cs	Quelle	Hofsimulation	Kern	BP-065 BP-062 BP-066	Q
 native/TalCore/SiteMarks.cs	Quelle	Hofsimulation	Kern	BP-134 BP-138 BP-115 BP-021 BP-018	Quelltext	–
 native/TalCore/SiteOutlook.cs	Quelle	Hofsimulation	Kern	BP-103 BP-032 BP-030	Quelltext	–
 native/TalCore/SituationAdvice.cs	Quelle	Hofsimulation	Kern	BP-091 BP-032	Quelltext	–
-native/TalCore/Skills.cs	Quelle	Hofsimulation	Kern	BP-056 BP-094 BP-025 BP-038 BP-090	Quelltext	–
+native/TalCore/Skills.cs	Quelle	Hofsimulation	Kern	BP-056 BP-094 BP-025 BP-038 BP-090 BP-070	Quelltext	–
 native/TalCore/SnapshotRules.cs	Quelle	Hofsimulation	Kern	BP-111 BP-110 BP-115 BP-043 BP-044 BP-018 BP-134 BP-021 BP-014	Quelltext	–
 native/TalCore/Soundscape.cs	Quelle	Hofsimulation	Kern	BP-104	Quelltext	–
 native/TalCore/Statements.cs	Quelle	Hofsimulation	Kern	BP-071 BP-069 BP-122 BP-072 BP-038 BP-068 BP-044	Quelltext	–

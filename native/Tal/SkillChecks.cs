@@ -77,6 +77,22 @@ public partial class Main  // ↳ Ergänzt Main um die Proben der Fertigkeiten
         Open("ledger");yield return 0;Hit("Hofchronik");yield return 0;Hit("Fertigkeiten");yield return 0;  // ↳ Reiter nach dem Laden.
         Must(Ui.ChronicleView.Tab==6&&V.Unlocks().Single(u=>u.Def.Key=="auslese4") is {Open:true} open&&open.Day==day,"Freischaltung nach dem Laden");Ui.AuditPremium();  // ↳ Tag bleibt.
 
+        // Hausrezept in der Hofküche (BP-070.08): Vor Küche Stufe 2 nennt die Zeile die Stufe statt „Ansetzen“, danach wird angesetzt.
+        var cook=Valley.Create(263);cook.F.Money=500;Must(cook.Build("kitchen",new(4,3)).Ok,"Küche bauen");  // ↳ Neuer Hof mit eigener Einkochküche.
+        int stove=cook.S.Workshops.Single().Id;var roester=Valley.Library.Recipes["zwetschgenroester"];  // ↳ Herd und Hausrezept aus dem Katalog.
+        cook.F.Bag["plum"][1]=roester.Cooking!.Count;cook.S.Lots.Add(new Lot(cook.F.Next++,"plum",1,roester.Cooking.Count,cook.F.Day,cook.F.Day+9){Cultivar=roester.Cooking.Preferred});  // ↳ Zwetschgen am Haus.
+        Must(cook.BuyPacks(roester.Pack,1).Ok,"Glas kaufen");  // ↳ Ein passendes Glas.
+        LoadWorld(cook);Open("preserves");Selected=stove;yield return 0;  // ↳ Hofküche öffnen wie über den Weg der Freischaltung.
+        int page=Array.IndexOf(Valley.Library.Recipes.Keys.ToArray(),"zwetschgenroester")/2;  // ↳ Seite der Obsternte mit dem Rezept.
+        for(int i=0;i<=page;i++){Hit("Apfelrezepte");yield return 0;}  // ↳ Blättert wie ein Spieler bis zum Rezept.
+        Must(Ui.HasAction("Sperre zwetschgenroester 1")&&!Ui.HasAction("Kochen zwetschgenroester 1")&&V.CheckCooking(stove,"zwetschgenroester",1).Block.StartsWith("Hausrezept · "),"Röster vor Küche Stufe 2 gesperrt");  // ↳ Nur der Grund.
+        controls=Ui.AuditPremium();  // ↳ Küche mit gesperrtem Rezept ohne Überlagerung.
+        V.S.Skills=new(){Since=V.F.Day,Points={["kueche"]=SkillBook.Need[2]},Reached={["kueche"]=[V.F.Day,V.F.Day]}};yield return 0;  // ↳ Küche Stufe 2 wie nach vielen Gläsern.
+        Must(Ui.HasAction("Kochen zwetschgenroester 1"),"Röster ab Küche Stufe 2");  // ↳ Jetzt mit „Ansetzen“.
+        Hit("Kochen zwetschgenroester 1");yield return 0;Drain();Open("");yield return 0;  // ↳ Ansetzen und die Arbeit ausführen.
+        Must(V.F.Kitchen.Any(b=>b.K=="zwetschgenroester")&&V.S.Lots.All(l=>l.K!="plum"),"Röster am Herd");  // ↳ Topf steht, Zwetschgen verbraucht.
+        GD.Print("OK HAUSREZEPT KÜCHE · Zwetschgenröster auf Seite ",page+1," der Obsternte · vor Küche Stufe 2 nur „Ab Küche Stufe 2“ mit Grund, danach angesetzt und am Herd · ",controls," Bedienflächen ohne Überlagerung");  // ↳ Ergebnis.
+
         // Der Schaugarten ist älter als die Fertigkeiten. Er hat den Ersten Schwerpunkt über seinen Rang und beginnt leise.
         LoadWorld(Example());Open("");yield return 0;  // ↳ Älterer Hof.
         var focus=V.Unlocks().Single(u=>u.Def.Key=="schwerpunkt1");  // ↳ Freischaltung über den Rang.

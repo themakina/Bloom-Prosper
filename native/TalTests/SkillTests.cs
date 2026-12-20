@@ -47,10 +47,10 @@ static class SkillTests  // ↳ Definiert die Klasse SkillTests
         // Jeder zählende Handgriff hat eine Bezeichnung im Spiel. Wege, Wasser holen, Pausen, Bauen und Käufe zählen nicht.
         string[] counted=["hoe","sow","water","weed","feed","harvest","pick","plant","roots","uproot","mow","prune","nurse","save_seed","cross","blend","sift","tie",  // ↳ Gärtnern.
             "hen_feed","hen_water","hen_care","hen_collect","hen_breed","fish_filter","fish_catch","fish_stock","fish_clean","fish_feed","fish_probe","fish_skim",  // ↳ Tierhaltung, auch Wasser messen und Laub abschöpfen aus der Teichpflege.
-            "cook","jar","sell","handout","load","deliver","return","unload","packrun","collect_goods","receive_goods","vase_set","vase_collect"];  // ↳ Küche und Handel.
+            "cook","jar","sell","handout","load","deliver","return","unload","packrun","vase_set","vase_collect"];  // ↳ Küche und Handel.
         var unnamed=counted.Where(t=>SkillBook.FieldOf(t)==null||Valley.Label(t)=="Bummeln").ToArray();  // ↳ Zählende Handgriffe ohne Fach oder ohne Bezeichnung.
         Check(unnamed.Length==0,"Zählende Handgriffe · "+string.Join(", ",unnamed));  // ↳ Jeder hat Fach und Namen.
-        string[] silent=["walk","fill","store","meal","drink","sit","meet","rest","visit","earth","mount","unbolt","hen_hen","hen_rooster","hen_give","fish_give","morning","round_started","view_rules"];  // ↳ Schritte ohne Erfahrung.
+        string[] silent=["walk","fill","store","meal","drink","sit","meet","rest","visit","earth","mount","unbolt","hen_hen","hen_rooster","hen_give","fish_give","morning","round_started","view_rules","collect_goods","receive_goods"];  // ↳ Schritte ohne Erfahrung.
         Check(silent.All(t=>SkillBook.FieldOf(t)==null),"Nicht zählende Schritte");  // ↳ Gehen, Holen, Pausen, Käufe, Lernpfad.
         Check(fields.All(f=>counted.Count(t=>SkillBook.FieldOf(t)==f)>=2)&&SkillBook.Weight("cook")==3&&counted.Where(t=>t!="cook").All(t=>SkillBook.Weight(t)==1),"Gewicht");  // ↳ Nur Einkochen zählt dreifach.
         var all=SkillBook.Unlocks;  // ↳ Alle Freischaltungen.
@@ -215,10 +215,10 @@ static class SkillTests  // ↳ Definiert die Klasse SkillTests
     }  // ↳ Ende von Ranks
 
     // Ein manipuliertes Fertigkeitsbuch wird beim Speichern und Laden abgewiesen.
-    static int Reject(Valley v,string what,Action<SkillBook> damage){  // ↳ Liefert 1 für die Zählung.
+    static int Reject(Valley v,string what,Action<SkillBook> damage,string reason="Fertigkeiten"){  // ↳ Liefert 1 für die Zählung, der Grund steht in der Meldung.
         var w=Reload(v);damage(w.S.Skills!);  // ↳ Beschädigte Kopie.
         try{ValleyStore.Encode(w);}  // ↳ Speichern prüft den Stand.
-        catch(InvalidDataException e){Check(e.Message.Contains("Fertigkeiten"),what+" · aus anderem Grund abgewiesen · "+e.Message);return 1;}  // ↳ Richtiger Grund.
+        catch(InvalidDataException e){Check(e.Message.Contains(reason),what+" · aus anderem Grund abgewiesen · "+e.Message);return 1;}  // ↳ Richtiger Grund.
         throw new InvalidOperationException("Fertigkeiten · Manipulation angenommen · "+what);  // ↳ Darf nicht passieren.
     }  // ↳ Ende von Reject
     static void Tampering(Valley v){  // ↳ Zwölf Fälschungen am Hof aus dem Wachstum.
@@ -240,10 +240,52 @@ static class SkillTests  // ↳ Definiert die Klasse SkillTests
         Console.WriteLine($"OK FERTIGKEITEN IM SPIELSTAND · Speichern und Laden byte-gleich · {n} Manipulationen abgewiesen, das Original bleibt gültig");  // ↳ Ergebnis der Speicherproben.
     }  // ↳ Ende von Tampering
 
+    // Hausrezepte (BP-070.08): Für Proben anderer Pakete, die jedes Rezept einmal einkochen.
+    internal static void Learn(Valley v,string recipe){  // ↳ Hebt die Küche bis zur Stufe eines Hausrezepts, sonst nichts.
+        if(SkillBook.RecipeLock(recipe) is {} u&&!v.RecipeOpen(recipe))Gain(v,"jar",SkillBook.Need[u.Level]-v.SkillPoints(u.Field));  // ↳ Dieselbe Buchung wie nach jedem abgeholten Glas.
+    }  // ↳ Ende von Learn
+    // Zwetschgenröster ab Küche Stufe 2, Quittenbrot ab Stufe 4. Grundrezepte, Regeln und die Wahl der Charge bleiben wie bisher.
+    static void HouseRecipes(){  // ↳ Sperre, Freischaltung, Einkochen, Verkauf und Spielstand.
+        var locks=SkillBook.Unlocks.Where(u=>SkillBook.RecipeLock(u.Key)!=null).ToArray();  // ↳ Alle Hausrezepte der Übersicht.
+        Check(locks.Select(u=>(u.Key,u.Level)).SequenceEqual(new[]{("zwetschgenroester",2),("quittenbrot",4)})&&  // ↳ Zwei Rezepte mit ihren Stufen.
+            locks.All(u=>Valley.Content.Recipe(u.Key)&&Valley.Library.Recipes.ContainsKey(u.Key)&&u.Rank==0)&&  // ↳ Jedes ist ein Rezept im Katalog und hängt nicht am Rang.
+            SkillBook.RecipeLock("einkochen")==null&&SkillBook.RecipeLock("pflaumenmus")==null&&SkillBook.RecipeLock("quittengelee")==null,"Hausrezepte im Katalog");  // ↳ Kniff und Grundrezepte sind keine Hausrezepte.
+        var v=Valley.Create(263);v.F.Money=500;Yes(v.Build("kitchen",new(4,3)));int stove=v.S.Workshops.Single().Id;v.BeginObserving();  // ↳ Hof mit eigener Einkochküche wie in den Inhaltsproben.
+        var r=Valley.Library.Recipes["zwetschgenroester"];var c=r.Cooking!;  // ↳ Hausrezept aus dem Katalog.
+        v.F.Bag["plum"][1]=c.Count;var lot=new Lot(v.F.Next++,"plum",1,c.Count,v.F.Day,v.F.Day+9){Cultivar=c.Preferred};v.S.Lots.Add(lot);  // ↳ Drei Zwetschgen der Güte 1 am Haus.
+        Yes(v.BuyPacks(r.Pack,2));  // ↳ Gläser für Röster oder Mus.
+        string block=v.CheckCooking(stove,"zwetschgenroester",1).Block;  // ↳ Grund vor der Stufe.
+        Check(block=="Hausrezept · Du lernst es mit Küche Stufe 2 (geübt). Bisher Stufe 0."&&!v.Prepare(stove,"zwetschgenroester",1).Ok&&v.Player.Jobs.Count==0,"Vor Stufe 2 gesperrt · "+block);  // ↳ Nichts wird vorgemerkt.
+        Check(v.CheckCooking(stove,"pflaumenmus",1).Block==""&&v.CompareLot(lot.Id).Cook?.Recipe=="pflaumenmus","Grundrezept offen");  // ↳ Mus geht wie bisher, die Charge bietet das Mus an.
+        var sneak=new TaskOrder("cook",v.By(stove)!.Door,stove,"zwetschgenroester",1);  // ↳ Auftrag am Bildschirm vorbei.
+        Check(!v.ValidKitchen(sneak),"Auftrag vor Stufe 2 ungültig");  // ↳ Auch ein eingeschobener Auftrag kocht nichts.
+        Below(v,"kueche",2,"jar");v.Observe();  // ↳ Eine Einheit vor Stufe 2.
+        Check(!v.RecipeOpen("zwetschgenroester")&&v.CheckCooking(stove,"zwetschgenroester",1).Block.EndsWith("Bisher Stufe 1."),"Eine Einheit vor Stufe 2");  // ↳ Der Stand wird genannt.
+        Gain(v,"jar",1);Work(v,v.Order("walk",v.Home.Door));v.Observe();  // ↳ Die letzte Einheit, danach ein Weg, damit der Blick einen neuen Stand sieht.
+        var news=News(v);  // ↳ Meldungen, die jüngste zuerst.
+        Check(v.RecipeOpen("zwetschgenroester")&&!v.RecipeOpen("quittenbrot")&&Unlock(v,"zwetschgenroester") is {Open:true} open&&open.Day==v.F.Day&&  // ↳ Röster offen, Quittenbrot noch nicht.
+            news.Any(n=>n.Text.StartsWith("Freigeschaltet · Hausrezept Zwetschgenröster · ")&&n.Text.Contains("Grund: Küche Stufe 2")),"Freischaltung gemeldet · "+string.Join(" | ",news.Select(n=>n.Text)));  // ↳ Mit Grund.
+        Check(v.CheckCooking(stove,"zwetschgenroester",1).Block==""&&v.ValidKitchen(sneak)&&v.CompareLot(lot.Id).Cook?.Recipe=="pflaumenmus","Ab Stufe 2 offen");  // ↳ Die Charge bleibt beim bisherigen Rezept.
+        decimal start=v.F.Money;Work(v,v.Prepare(stove,"zwetschgenroester",1));v=Reload(v);  // ↳ Ansetzen, speichern, laden.
+        Check(v.F.Money==start-c.Cost&&v.F.Kitchen.Single().K=="zwetschgenroester"&&v.S.Lots.All(l=>l.K!="plum"),"Ansatz");  // ↳ Zutaten und Kosten wie bei jedem Rezept.
+        int cooked=Reject(v,"Röster ohne Küchenstufe",b=>{b.Points["kueche"]=SkillBook.Need[1];b.Reached["kueche"]=b.Reached["kueche"][..1];},"Küche");  // ↳ Ein Topf verlangt die Stufe.
+        for(int i=0;i<c.Nights;i++)Yes(v.Finish());  // ↳ Eine Nacht am Herd.
+        Work(v,v.FetchJar(stove,v.F.Kitchen.Single().Id));v=Reload(v);  // ↳ Glas abholen.
+        var jar=v.S.Lots.Single(l=>l.K=="zwetschgenroester");  // ↳ Das neue Glas im Lager.
+        var sale=v.Offer(v.Market.Id,"zwetschgenroester",jar.Q,1)!;decimal cash=v.F.Money;Work(v,v.Ship(sale));v=Reload(v);  // ↳ Verkauf wie jedes Glas.
+        Check(jar.Cultivar==c.Preferred&&v.F.Money==cash+sale.Price&&v.F.Amount("zwetschgenroester")==0,"Glas und Verkauf");  // ↳ Sorte bleibt am Glas, Geld kommt an.
+        Reach(v,"kueche",3,"jar");v.Observe();  // ↳ Stufe 3: Quittenbrot bleibt gesperrt.
+        Check(!v.RecipeOpen("quittenbrot")&&v.CheckCooking(stove,"quittenbrot",1).Block=="Hausrezept · Du lernst es mit Küche Stufe 4 (Fachkraft). Bisher Stufe 3.","Quittenbrot vor Stufe 4");  // ↳ Grund mit Stand.
+        Reach(v,"kueche",4,"jar");Work(v,v.Order("walk",v.Home.Door));v.Observe();  // ↳ Stufe 4, danach ein Weg für den neuen Stand.
+        Check(v.RecipeOpen("quittenbrot")&&News(v).Any(n=>n.Text.StartsWith("Freigeschaltet · Hausrezept Quittenbrot · ")),"Quittenbrot ab Stufe 4");  // ↳ Gemeldet und offen.
+        Console.WriteLine($"OK HAUSREZEPTE · Zwetschgenröster ab Küche Stufe 2, Quittenbrot ab Stufe 4 · vorher Grund mit Stand, kein Auftrag und Mus wie bisher · danach Ansatz, Glas mit Sorte und Verkauf für {Euro.Show(sale.Price)} · {cooked} Topf ohne Stufe beim Speichern abgewiesen");  // ↳ Ergebnis.
+    }  // ↳ Ende von HouseRecipes
+
     public static void Run(){  // ↳ Alle Proben dieses Pakets.
         Catalogue();  // ↳ Katalog.
         Tampering(Growth());  // ↳ Wachstum, dann Fälschungen am selben Hof.
         Knacks();  // ↳ Wirkung der Kniffe.
         Ranks();  // ↳ Weg über den Rang und ältere Höfe.
+        HouseRecipes();  // ↳ Hausrezepte über die Küchenstufe.
     }  // ↳ Ende von Run
 }  // ↳ Ende von SkillTests

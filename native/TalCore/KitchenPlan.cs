@@ -104,7 +104,7 @@ public sealed partial class Valley  // ↳ Nutzt die regulären Prüfungen für 
     LotCook? KitchenForLot(Lot lot,out string block){  // ↳ Prüft einen Ansatz mit gleicher Güte am eigenen Herd.
         block="Für diese Ware gibt es kein Küchenrezept.";  // ↳ Gericht und Zutat werden nicht verwechselt.
         LotCook? first=null;  // ↳ Bei einer Sperre bleibt der wirkliche Rezeptbedarf sichtbar.
-        foreach(var (key,good) in Content.Goods.Where(p=>p.Value.Input==lot.K&&Content.Recipe(p.Key)).OrderBy(p=>p.Key,StringComparer.Ordinal)){  // ↳ Verwendet ausschließlich Katalogrezepte mit der gewählten Zutat.
+        foreach(var (key,good) in Content.Goods.Where(p=>p.Value.Input==lot.K&&Content.Recipe(p.Key)&&RecipeOpen(p.Key)).OrderBy(p=>p.Key,StringComparer.Ordinal)){  // ↳ Verwendet ausschließlich Katalogrezepte, die der Hof schon kann, mit der gewählten Zutat.
             block="Baue zuerst eine eigene Einkochküche.";  // ↳ Keine automatische Anschaffung bei fehlendem Herd.
             foreach(var stove in S.Workshops.OrderBy(w=>w.Id)){  // ↳ Prüft auch eine zweite Küche bei belegten Plätzen.
                 var check=CheckCooking(stove.Id,key,lot.Q);  // ↳ Erfasst Wasser, Geld, Zutaten, Gebinde und freie Plätze.
