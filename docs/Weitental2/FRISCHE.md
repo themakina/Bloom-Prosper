@@ -49,7 +49,7 @@ Unter **Ausruhen → Nachtvorschau** siehst du den heutigen Ablauf, die Wirkung 
 | Anschaffung | Preis und Nutzen |
 | --- | --- |
 | Komposter am Haus | **19,90 €** für die Verwertung pflanzlicher Reste |
-| Schuppen mit einem Feld | **85 €** für Lagerraum mit Platz für eine Kühlzelle |
+| Schuppen mit einem Feld | **85 €** für Lagerraum mit Platz für eine Kühlzelle. **In Entwicklung:** Jeder weitere Schuppen kostet zusätzlich 42,50 € [Baugebühr](SPIELTIPPS.md#was-kostet-ein-weiteres-gewächshaus) je vorhandenem Schuppen. |
 | Kühlzelle je Feld | **52,50 €** für bis zu zwölf gekühlte Portionen |
 | Solardach je Schuppen | **69,50 €** für eigenen Strom je nach Wetter und Saison. Überschuss lässt sich nicht verkaufen. |
 | Batteriespeicher je Solardach · **In Entwicklung** | **39,50 €** für bis zu 2,40 kWh [Stromreserve](#wann-lohnt-sich-die-stromreserve) |

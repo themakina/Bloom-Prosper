@@ -985,3 +985,5 @@ hofuebergabebetrieb|TalCore/FarmTakeover.cs|TalTests/TakeoverTests.cs|Hofueberga
 hofuebergabespiel|Tal/TakeoverPage.cs|Tal/TakeoverChecks.cs|Hofuebergabespiel|OK HOFUEBERGABE SPIEL ·|TakeoverChecks
 gaeste31|TalCore/Households.cs|TalTests/GuestTests.cs|Gaestekern|OK GÄSTE IM TAL ·|Run
 gaestespiel31|Tal/ChronicleWindow.cs|Tal/ShowChecks.cs|Gaestespiel|OK GÄSTE IM TAL SEITE ·|ShowChecks
+baugebuehr31|TalCore/BuildFees.cs|TalTests/BuildFeeTests.cs|Baugebuehrkern|OK BAUGEBÜHR ·|Run
+baugebuehrspiel31|Tal/Planner.cs|Tal/BuildFeeChecks.cs|Baugebuehrspiel|OK BAUGEBÜHR IM SPIEL ·|BuildFeeChecks

@@ -512,7 +512,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
             possible=SiteCheck(b).Ok;  // ↳ Die andere Sitzposition darf auch während einer Pause frei sein.
             World.Preview(b,possible,seat.Table,seat.Number);return;  // ↳ Zeigt die Farben des gewählten Stuhls am neuen Ort.
         }  // ↳ Das übrige Bauen verwendet weiterhin die gewöhnliche Finanzierung.
-        possible=!V.Busy&&(V.F.Money>=V.BuildCost(b,Moving)||Moving==0&&Valley.HasAssembly(b.Kind))&&SiteCheck(b).Ok;  // ↳ Setzt possible auf !V.Busy&&(V.F.Money>=V.BuildCost(b,Moving…
+        possible=!V.Busy&&(V.F.Money>=V.BuildCost(b,Moving)||Moving==0&&Valley.HasAssembly(b.Kind)&&V.FeeGap(b)==null)&&SiteCheck(b).Ok;  // ↳ Eigenbau bleibt möglich, solange die Kasse eine fällige Baugebühr deckt.
         World.Preview(b,possible,Moving>0&&b.Kind=="terrace"?V.By(Moving):null);  // ↳ Die Sitzgruppe wandert in der Vorschau mit, während der Bauvorschlag unverändert bleibt.
     }  // ↳ Ende von ShowPlan
     Cell? pressedPlot;  // ↳ Hält den genauen Einzelgriff getrennt vom unveränderten Anfang der Flächenauswahl.

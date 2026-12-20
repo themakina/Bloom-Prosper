@@ -479,6 +479,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         }else T($"{b.Width} × {b.Depth} m{extra}{route}",Left,578,Span,17,Ink,true);  // ↳ Behält für Versetzen und Direktbau die volle Breite.
         string why=V.Busy?"Laufende Arbeiten zuerst abschließen.":placed&&!status.Ok?status.Message:  // ↳ Initialisiert why mit je nach V.Busy entweder "Laufende… oder placed&&!status…
             F.Money<cost?$"Es fehlen {Euro.Show(cost-F.Money)}. Planen ist kostenlos.":  // ↳ Verknüpft die Teilausdrücke mit <
+            App.Moving==0&&V.FeeNote(b) is {Length:>0} fee?fee:  // ↳ Begründet bei weiteren Gewächshäusern und Schuppen den höheren Preis (BP-014.06).
             !placed?b.Kind=="apple"?"Standort anklicken. Baum bleibt am Pflanzort.":App.FreeLocation?"Wiese anklicken, dann Fläche ziehen.":"Standort anklicken. R dreht die Vorschau.":  // ↳ Vor dem ersten Klick das Ziehen nur im freien Modus anbieten.
             b.Kind=="shed"&&App.Moving>0&&cost>0?$"+{40*(b.Modules-V.By(App.Moving)!.Modules)} Plätze. Bestand angerechnet.":  // ↳ Bei Erweiterungen hat der konkrete Preis Vorrang.
             App.FreeLocation?"Grundfläche ziehen · Esc verwirft den Zug.":Site.Rotatable(b.Kind)?"Goldener Griff zum Drehen · Linie zum Eingang":"Standort frei. Erneut klicken zum Verschieben.";  // ↳ Die freie Vorschau lässt sich auch abseits der Mitte greifen.
@@ -487,11 +488,11 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             bool valid=placed&&status.Ok&&!V.Busy;  // ↳ Initialisiert valid mit placed&&status.Ok&&!V.Busy
             Button(Left,635,62,42,"Lösen",()=>{App.Anchor=null;App.RefreshSite();},  // ↳ Bietet „Lösen“ als Aktion an
                 blocked:(placed)?null:"Klicke zuerst einen Standort auf der Karte an.",size:15);  // ↳ Übergibt (placed)?null:"Klicke zuerst einen…
-            ConfirmButton(Left+68,635,136,42,"Eigenbau "+Euro.Show(Valley.MaterialPrice(b)),()=>{  // ↳ Ruft ConfirmButton auf
+            ConfirmButton(Left+68,635,136,42,"Eigenbau "+Euro.Show(V.SelfBuildPrice(b)),()=>{  // ↳ Nennt Material und eine fällige Baugebühr zusammen.
                 if(App.SitePreviewPending)return;  // ↳ Ein schneller Klick nach dem Abbruch darf die verworfene Baustelle nicht abstecken.
                 if(App.Act(V.Stake(b),true))App.Inspect(S.Sites.Last().Id,false);  // ↳ Ruft App.Inspect auf, falls App.Act(V.Stake(b),true)
             },  // ↳ Ende von anonyme Funktion
-                blocked:(valid)?null:!placed?"Wähle zuerst einen Standort.":why,primary:true,size:15,control:"Eigenbau");  // ↳ Übergibt (valid)?null:!placed?"Wähle zuerst einen…
+                blocked:(valid)?V.FeeGap(b):!placed?"Wähle zuerst einen Standort.":why,primary:true,size:15,control:"Eigenbau");  // ↳ Ein freier Platz genügt, solange die Kasse eine fällige Baugebühr deckt.
             Button(Left+210,635,137,42,"Auftrag "+Euro.Show(cost),App.Place,  // ↳ Bietet „Platzieren“ als Aktion an
                 blocked:(valid&&F.Money>=cost)?null:why,size:15,control:"Platzieren");  // ↳ Übergibt (valid&&F.Money>=cost)?null:why
             return;  // ↳ Beendet den Aufruf

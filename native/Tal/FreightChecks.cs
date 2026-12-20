@@ -440,7 +440,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         int previous=Desk.Text,controls=0;Desk.Text=120;  // ↳ Alle drei Seiten mit großer Schrift bedienen.
         try{  // ↳ Die Schriftwahl unabhängig vom Prüfergebnis bewahren.
             LoadWorld(Valley.Create(263));yield return 0;  // ↳ Die Kühlprüfung beginnt mit einem eigenen Hof.
-            V.F.Money=2*Spec.All["shed"].Price+Valley.Cooler.Price;  // ↳ Die Baukosten lassen für ein zusätzliches Solardach kein Geld übrig.
+            V.F.Money=2*Spec.All["shed"].Price+Valley.Fee("shed",1)+Valley.Cooler.Price;  // ↳ Zwei Schuppen samt Baugebühr des zweiten (BP-014.06) und eine Zelle lassen für ein Solardach kein Geld übrig.
             Cell empty=new(-6,2),room=new(1,2);  // ↳ Die zweite Zeile der Standortwahl muss auch nach einem Rückweg erhalten bleiben.
             Must(V.Build("shed",empty).Ok&&V.Build("shed",room).Ok,"Zwei Schuppen für die Kühltechnik");  // ↳ Beide Standorte tatsächlich bauen.
             int first=V.At(empty)!.Id,second=V.At(room)!.Id;  // ↳ Die Kennungen werden beim Bauen vergeben.
