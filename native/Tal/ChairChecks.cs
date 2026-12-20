@@ -33,7 +33,78 @@ public static partial class Architecture  // ↳ Die Prüfung liest die tatsäch
         }  // ↳ Ende der Geometrieprobe.
     }  // ↳ Ende des Prüfzugriffs auf den Modellbau.
 }  // ↳ Ende der Auswertung der Stauden.
+public static partial class Architecture{  // ↳ Bestimmt die Holzflächen anhand des tatsächlich verwendeten Lacks.
+    internal static Material BoardFinish=>Material(Coat.Joinery);  // ↳ Gemeinsam genutztes Material einschließlich Normalen und Rauheit.
+}  // ↳ Belässt die Zuordnung der Materialgruppen am Modell.
 public partial class Main{  // ↳ Prüft das Gestaltungswerkzeug direkt am gedrehten Tisch.
+    static (Vector2 Uv,Color Tone)[] BoardSurface(Mesh mesh,Vector3 centre,bool top=false){  // ↳ Verfolgt die Brettflächen unabhängig von der Reihenfolge der übrigen Möbel.
+        var sample=new List<(Vector2,Color)>();  // ↳ Enthält auch die Stirnseiten und Fasen der Bretter.
+        for(int i=0;i<mesh.GetSurfaceCount();i++){  // ↳ Holt nur die tatsächlich gerenderte Materialgruppe.
+            if(mesh.SurfaceGetMaterial(i)!=Architecture.BoardFinish)continue;  // ↳ Lässt Metall, Teller und Stoff aus.
+            using var a=mesh.SurfaceGetArrays(i);var points=a[(int)Mesh.ArrayType.Vertex].AsVector3Array();  // ↳ Vermisst den Abstand zur Möbelmitte.
+            var uv=a[(int)Mesh.ArrayType.TexUV].AsVector2Array();var tint=a[(int)Mesh.ArrayType.Color].AsColorArray();  // ↳ Lasur und Holzbild bilden gemeinsam die sichtbare Oberfläche.
+            for(int k=0;k<points.Length;k++){  // ↳ Unterscheidet Tisch und Stühle auf derselben Terrasse.
+                var p=points[k]-centre;float r=new Vector2(p.X,p.Z).Length();  // ↳ Die Drehung ändert den Abstand zur eigenen Mitte nicht.
+                if(!top&&centre!=Vector3.Zero&&points[k].DistanceTo(Architecture.TerraceTable+Vector3.Up*.726f)<.55f)continue;  // ↳ Trennt benachbarte Tischränder von der Lehne.
+                if(top?r<.55f&&p.Y is >.70f and <.75f:r<.39f&&p.Y is >.42f and <.88f)sample.Add((uv[k],tint[k]));  // ↳ Erfasst Platte oder Sitz einschließlich Lehne.
+            }  // ↳ Verwendet durchgehend dieselbe Reihenfolge innerhalb jedes Möbelstücks.
+        }  // ↳ Keine angenommene Nummer für die Holzgruppe.
+        return sample.ToArray();  // ↳ Vergleicht später auch die Anzahl der Ecken.
+    }  // ↳ Ende der Messung am Modell.
+    void BoardJoints(Mesh chair){  // ↳ Vermisst die Berührungen im tatsächlich gebauten Einzelstuhl.
+        var ends=new List<Vector3>();  // ↳ Sammelt die Endkappen der Metallteile.
+        for(int i=0;i<chair.GetSurfaceCount();i++){  // ↳ Am frei stehenden Stück fehlen die Beschläge anderer Stühle.
+            if(chair.SurfaceGetMaterial(i)==Architecture.BoardFinish)continue;  // ↳ Das Brett darf seinen eigenen Kontakt nicht bestätigen.
+            using var data=chair.SurfaceGetArrays(i);ends.AddRange(data[(int)Mesh.ArrayType.Vertex].AsVector3Array());  // ↳ Liest die sichtbaren Punkte statt einer zweiten Sollzeichnung.
+        }  // ↳ Beide Gestellseiten liegen im lokalen Raum des Stuhls vor.
+        bool Cap(Vector3 at)=>ends.Any(p=>p.DistanceSquaredTo(at)<.00000025f);  // ↳ Halber Millimeter Toleranz um die jeweilige Anschlussmitte.
+        foreach(int side in new[]{-1,1}){  // ↳ Erfasst die erhöhte Vorderkante ebenso wie die hintere Sitzkante.
+            foreach(float z in new[]{-.17f,.18f})Must(Cap(new(.211f*side,.429f,z))&&Cap(new(.211f*side,.446f,z)),"Sitzbeschlag verbindet Rohr und äußeres Holz");  // ↳ Das Rohr endet oben bei etwa 435 mm, die Latte beginnt bei 445 mm.
+            for(int i=0;i<4;i++){  // ↳ Prüft die vier zurückgeneigten Bretter der Lehne.
+                var pin=new Vector3(.211f*side,.607f+i*.075f,-.181f-i*.0165f);  // ↳ Nimmt die Brettmitte am jeweiligen Seitenholm.
+                Must(Cap(pin-Vector3.Back*.026f)&&Cap(pin+Vector3.Back*.014f),"Lehnenstift vom Rohr bis zum Kopf");  // ↳ Ein lose vor dem Brett gezeichneter Kopf reicht nicht.
+            }  // ↳ Alle acht Stifte müssen auf beiden Seiten anschließen.
+        }  // ↳ Ende der Prüfung der Beschläge.
+    }  // ↳ Der Prüfaufbau fügt keine zusätzlichen Modelle ein.
+    IEnumerable<int> GrainChecks(){  // ↳ Vergleicht beide Sitzplätze und die Platte zwischen Sonne, Terrasse und Wiese.
+        phase="Holzbild";var farm=Valley.Create(263);farm.F.Money=500;int id=farm.F.Next;  // ↳ Erzeugt einen unabhängigen Hof für den Ortswechsel.
+        farm.F.Weather="sun";farm.F.Minutes=720;  // ↳ Gleiche Mittagssonne für die Bildpaare.
+        Must(farm.Build("terrace",new(3,-4),1).Ok&&farm.Build("path",new(0,0)).Ok&&farm.Build("path",new(1,0)).Ok&&farm.Build("terrace",new(-7,6)).Ok,"Zwei gleiche Gruppen für die Holzprobe");  // ↳ Die zweite Gruppe behält das Katalogmodell.
+        LoadWorld(farm);Paused=true;Open("");yield return 0;yield return 0;  // ↳ Wartet auf das tatsächlich angezeigte Modell.
+        Site Table()=>V.By(id)!;var original=World.ChairMesh(id+3);  // ↳ Folgt nach dem Laden wieder dem richtigen Tisch.
+        var deck=Architecture.TerraceTable;var right=deck+new Vector3(Architecture.OtherChair.X,0,Architecture.OtherChair.Y);  // ↳ Der Nachbarstuhl bleibt bei beiden Umzügen stehen.
+        var left=deck+new Vector3(Architecture.TerraceChair.X,0,Architecture.TerraceChair.Y);  // ↳ Verfolgt die zuerst lasierte Sitzfläche.
+        var neighbour=BoardSurface(original,right);var plate=BoardSurface(original,deck,true);  // ↳ Behält die Oberfläche der Ausgangsgruppe.
+        InspectPiece(id,1,false);yield return 0;Hit("Stuhl gestalten");yield return 0;Hit("Lasur Fjord");yield return 0;yield return 0;  // ↳ Färbt nur den ersten Sitz über die Einzelkarte.
+        var preview=World.ChairMesh(id);CheckChairMesh(original,preview,1,true);  // ↳ Die neue Lasur muss die bisherigen Texturkoordinaten nutzen.
+        var varnish=(ShaderMaterial)Architecture.BoardFinish;  // ↳ Prüft dieselben Werkstoffkarten für unberührtes und neu lasiertes Holz.
+        Must(varnish.GetShaderParameter("joinery").AsBool(),"Faser längs zum Brett und ortsfeste Patina am Holz");  // ↳ Die fein gemaserte Holzaufnahme benötigt die umgekehrte Achsenfolge.
+        foreach(string map in new[]{"layer_colour","layer_normal","layer_rough","patina_colour","patina_normal","patina_rough"})Must(varnish.GetShaderParameter(map).AsGodotObject() is Texture2D,"Holzkarte fehlt · "+map);  // ↳ Farbe allein darf Maserung und Glanz nicht ersetzen.
+        var colour=BoardSurface(preview,left);  // ↳ Vergleicht die Vorschau nach dem tatsächlichen Bezahlen.
+        Hit("Stuhl beauftragen");yield return 0;Open("");yield return 0;  // ↳ Schließt das Farbfenster und prüft das gebaute Stück.
+        Must(colour.Length>700&&plate.Length>700&&neighbour.Length==colour.Length&&BoardSurface(World.ChairMesh(id),left).SequenceEqual(colour),$"Vollständiges Holzbild nach Auftrag · {colour.Length}, {plate.Length}, {neighbour.Length}");  // ↳ Schützt vor leeren oder falsch ausgewählten Flächen.
+        foreach(int part in new[]{1,ChairFinish.Table}){  // ↳ Beide Stücke an genau derselben Stelle und unter derselben Drehung prüfen.
+            bool top=part==ChairFinish.Table;var kind=ChairFinish.Kind(part);  // ↳ Wählt das passende freistehende Modell.
+            var target=new Site(0,kind,new(0,3),0,0){Pivot=new(27,53),Skew=23};  // ↳ Wählt eine schräge Lage abseits des Meterrasters.
+            Must(V.PlaceGardenFurniture(Table(),part,target).Ok,"Frei stellen für die Holzprobe");  // ↳ Verwendet die reguläre Platzprüfung.
+            LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));Paused=true;Open("");yield return 0;yield return 0;  // ↳ Lädt mit dem noch freien Möbelstück.
+            var piece=V.FurnitureLocation(Table(),part);var free=World.ChairMesh(piece.Id);  // ↳ Misst die nach dem Laden sichtbare Fläche.
+            if(!top)BoardJoints(free);  // ↳ Prüft die Anschlüsse nach Drehung und Laden.
+            if(pictures){  // ↳ Nahansicht ohne Menü nur im Bildlauf.
+                SwitchPhoto();World.FaceChair(Table(),part,top?ChairPart.Platte:ChairPart.Sitzfläche,true);World.Camera(V,0,true);  // ↳ Benutzt die echte Gestaltungskamera für das gewählte Teil.
+                yield return 0;yield return 0;Shot(top?"holz-tisch":"holz-stuhl");SwitchPhoto();  // ↳ Zeigt Maserung und Beschläge unter direktem Licht.
+            }  // ↳ Die reine Spielprobe benötigt keine Bilddatei.
+            Must(BoardSurface(World.ChairMesh(id),right).SequenceEqual(neighbour),"Gleiches Holz am Nachbarstuhl nach Wegstellen von "+kind);  // ↳ Andere Brettzahlen dürfen das Muster nicht verschieben.
+            Must(piece.Degrees==23&&BoardSurface(free,Vector3.Zero,top).SequenceEqual(top?plate:colour),"Gleiche Lasur und Maserung auf der Wiese für "+kind);  // ↳ Prüft jeden Holzpunkt des versetzten Stücks.
+            World.Focus(WorldView.Locate(piece),18);World.Camera(V,0,true);yield return 0;  // ↳ Wechselt aus der Nähe in die Übersicht.
+            World.FaceChair(Table(),part,top?ChairPart.Platte:ChairPart.Sitzfläche,true);World.Camera(V,0,true);yield return 0;  // ↳ Erneute Nahsicht mit der tatsächlichen Gestaltungskamera.
+            Must(World.ChairMesh(piece.Id)==free&&BoardSurface(free,Vector3.Zero,top).SequenceEqual(top?plate:colour),"Unverändertes Holz nach Entfernungswechsel");  // ↳ Der Abstand allein darf das Modell nicht ersetzen.
+            InspectPiece(id,part,false);yield return 0;Hit(top?"Zurückstellen":"Zum Tisch");yield return 0;yield return 0;  // ↳ Der echte Rückweg unterscheidet Tisch und Stuhl.
+            Must(V.FurnitureLocation(Table(),part)==Table()&&BoardSurface(World.ChairMesh(id),left).SequenceEqual(colour)&&BoardSurface(World.ChairMesh(id),deck,true).SequenceEqual(plate),"Brettflächen nach Rückkehr");  // ↳ Nach dem Zurückstellen bleiben beide Holzstrukturen erhalten.
+            Must(BoardSurface(World.ChairMesh(id+3),right).SequenceEqual(neighbour)&&World.ChairMesh(id+3)==original,"Vergleichsterrasse mit ursprünglichem Material");  // ↳ Verhindert Einfärben des Katalogmodells.
+        }  // ↳ Beide Umzüge geprüft.
+        GD.Print("OK MÖBELMASERUNG · Stuhllasur, Beschläge, Nachbarstuhl, Tischplatte, Wiese bei 23°, Laden, Nahsicht und Rückkehr");  // ↳ Belegt die am Spielmodell verglichenen Flächen.
+    }  // ↳ Ende der Holzprobe.
     void CheckChairMesh(Mesh original,Mesh painted,int number,bool seat){  // ↳ Vergleicht jede Fläche mit dem sichtbaren Ursprungsmodell.
         Must(original!=painted&&original.GetSurfaceCount()==painted.GetSurfaceCount(),"Eigene Stuhlgestaltung ohne zusätzliche Materialgruppen");  // ↳ Gemeinsame Vorlagen dürfen sich nicht ändern.
         int layers=0,changes=0;float low=10,high=0;  // ↳ Erfasst die Grenzen der tatsächlich geänderten Sitz- oder Gestellpunkte.
@@ -917,6 +988,10 @@ public partial class Main{  // ↳ Prüft das Gestaltungswerkzeug direkt am gedr
         GD.Print($"OK STAUDENSTUFEN · Sommer {summer.Near} / {summer.Middle} / {summer.Far} Dreiecke, vier Jahreszeiten, Terrasse und Talrand, Rückkehr ohne Buchung");  // ↳ Getrennter Marker für Modellprüfung und Kamerafahrt.
     }  // ↳ Ende des Tests der Terrassenstauden.
     IEnumerable<int> ChairChecks(){  // ↳ Verbindet Farbauswahl, Übertragung, Abbruch und Laden.
+        if(OS.GetCmdlineUserArgs().Contains("--tal-maserung")){  // ↳ Mit der Stuhlprobe lässt sich die Bildprüfung auch einzeln aufrufen.
+            foreach(int moment in GrainChecks())yield return moment;  // ↳ Verwendet denselben Ablauf wie die vollständige Probe.
+            yield break;  // ↳ Zusätzliche Weltwechsel sind für diese Nahaufnahmen entbehrlich.
+        }  // ↳ Die regulären Stuhlproben bleiben vollständig.
         phase="Stühle";var saved=Desk;Desk=new(){HudSize=100,Size=113,Text=120,Still=true,Contrast=true,CompactNav=true,ColourAssist=true};  // ↳ Nutzt die Vergrößerung der Hausprobe.
         try{  // ↳ Stellt die persönlichen Anzeigeeinstellungen auch nach einem Fehler wieder her.
             var v=Valley.Create(263);v.F.Money=500;int id=v.F.Next;  // ↳ Beginnt mit einem Hof ohne individuelle Möbel.
@@ -1027,6 +1102,7 @@ public partial class Main{  // ↳ Prüft das Gestaltungswerkzeug direkt am gedr
             foreach(int frame in SampleAndPatternChecks())yield return frame;  // ↳ Unterschiedliche Gruppen und Materialien trennen.
             foreach(int frame in PatioClearanceChecks())yield return frame;  // ↳ Stuhl und Kübel über dieselbe Terrassenkennung führen.
             foreach(int frame in FurnitureStorageChecks())yield return frame;  // ↳ Einlagerung vor der freien Aufstellung prüfen.
+            foreach(int frame in GrainChecks())yield return frame;  // ↳ Prüft nach der Einlagerung den unabhängigen Umzug der Holzoberflächen.
             foreach(int frame in PatioPieceChecks())yield return frame;  // ↳ Bestehende Stuhlprobe um Tisch und drei Kübel ergänzen.  // ↳ Ergänzt die Einzelproben um zwei Sitze am selben Zugang mit freiem Schirm.
             var found=Ui.FaceIssues.Except(issues).ToArray();Must(found.Length==0,string.Join(" / ",found));  // ↳ Untersucht Beschriftungen und Bedienflächen.
             GD.Print($"OK STUHLFARBEN 3D · {GetWindow().Size} · {targets} Ziele · zwei Tische, getrennte Teile, Pipette, Abbruch, 2,17 €, Modellwechsel und 22° nach Laden");  // ↳ Kennzeichnet den erfolgreich geprüften Ablauf.

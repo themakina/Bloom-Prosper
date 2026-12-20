@@ -845,7 +845,7 @@ Beispiel mit dem Mischton aus 52 Rot, 109 Grün und 170 Blau. Am Eingang kosten 
 
 > **In Entwicklung · Einzelne Terrassenmöbel auswählen**
 >
-> Klicke mit **Auswahl** im Hof auf die Sitzfläche oder Lehne eines Stuhls, auf den Mast des Sonnenschirms, den Tisch oder einen der drei bepflanzten Terrassenkübel. Auch ohne eigenen Namen hat jedes dieser Stücke eine Karte. Dort öffnest du **Gestalten** oder **Kennzeichen**. Zum Beispiel kannst du an einem Stuhl die Sitzfläche färben und den anderen unverändert lassen. **Zur Terrasse** bringt dich zurück zur Sitzgruppe.
+> Klicke mit **Auswahl** im Hof auf die Sitzfläche oder Lehne eines Stuhls, auf den Mast des Sonnenschirms, den Tisch oder einen der drei bepflanzten Terrassenkübel. Auch ohne eigenen Namen hat jedes dieser Stücke eine Karte. Dort öffnest du **Gestalten** oder **Kennzeichen**. Zum Beispiel kannst du an einem Stuhl die Sitzfläche färben und den anderen unverändert lassen. Zoomst du danach an die Sitzfläche heran, siehst du die Maserung unter der Lasur. Auch auf der Wiese erkennst du die Bretter an ihrem Holzbild wieder. **Zur Terrasse** bringt dich zurück zur Sitzgruppe.
 >
 > Mit **Hier sitzen** ruhst du dich einmal für 30 Minuten auf dem angeklickten Stuhl aus. Am Tisch gehst du über den Zugang der Terrasse, auf der Wiese direkt zum freien Platz vor dem Stuhl. Dein bevorzugter Sitz bleibt erhalten. **Als Pausenplatz** merkt sich den Stuhl für spätere Pausen. Klicke mit der rechten Maustaste auf die Terrasse und wähle **Pause machen**, um den gemerkten Sitz zu nutzen.
 
