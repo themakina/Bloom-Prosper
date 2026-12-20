@@ -11,6 +11,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     internal string EnterpriseEquity {get;private set;}="";  // ↳ Die Bedienprobe liest die tatsächlich angezeigte Eigenkapitalquote.
     internal string EnterpriseStoredPay {get;private set;}="";  // ↳ Die Fensterprobe nutzt dieselbe Lohnzeile wie das Hofbuch.
     internal string EnterpriseSpoilage {get;private set;}="";  // ↳ Hält den sichtbaren Anteil für die Bedienprobe bereit.
+    bool toolsOpen;int toolPage;  // ↳ Die Werkzeugpflege bleibt eine Unteransicht der Anlagenliste.
     string productChoice="";  // ↳ Initialisiert productChoice mit ""
     // Read by the client probe. Rows are the listed products or assets, Reasons the sentences shown for the chosen product.
     internal (int Tab,int Span,string Product,int Rows,int Reasons) EnterpriseView=>  // ↳ EnterpriseView liefert (enterpriseTab,enterpriseSpan…
@@ -21,13 +22,16 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     static readonly int[] enterpriseSpans=[1,7,28,Valley.BookWindow];  // ↳ Initialisiert enterpriseSpans mit [1,7,28,Valley.BookWindow]
 
     void ResetEnterprise(){  // ↳ Definiert die Aktion ResetEnterprise
+        toolsOpen=false;toolPage=0;  // ↳ Beim Hofwechsel keine offene Werkzeugseite übernehmen.
         enterpriseTab=productPage=assetPage=enterpriseShown=enterpriseReasons=0;enterpriseSpan=7;productChoice="";  // ↳ Setzt enterpriseTab auf productPage=assetPage=enterpriseShown…
     }  // ↳ Ende von ResetEnterprise
     internal void OpenEnterprise(int tab=0,string product=""){  // ↳ Definiert die Aktion OpenEnterprise
         OpenReview(EnterpriseTab);  // ↳ Ruft OpenReview mit EnterpriseTab auf
         enterpriseTab=Math.Clamp(tab,0,enterpriseTabs.Length-1);productChoice=product;  // ↳ Setzt enterpriseTab auf den begrenzten Wert aus (tab,0,enterpriseTabs.Length-1)
+        toolsOpen=false;toolPage=0;  // ↳ Eine Direktsuche nach Anlagen öffnet weiterhin die vollständige Liste.
     }  // ↳ Ende von OpenEnterprise
     void EnterpriseSection(int tab){  // ↳ Definiert die Aktion EnterpriseSection
+        toolsOpen=false;toolPage=0;  // ↳ Ein Reiterwechsel führt zum Anfang der jeweiligen Auswertung.
         enterpriseTab=tab;productPage=assetPage=enterpriseShown=enterpriseReasons=0;  // ↳ Setzt enterpriseTab auf tab
     }  // ↳ Ende von EnterpriseSection
     static string SpanName(int days)=>days==1?"Heute":days+" Tage";  // ↳ SpanName liefert je nach days==1 entweder "Heute" oder days+" Tage"
@@ -262,10 +266,33 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         List(1028,"KOSTEN AUF BEET, STALL UND HERD",V.GrowingCosts(),"Zurzeit ist nichts in Arbeit.");  // ↳ Ruft List auf
     }  // ↳ Ende von BalancePage
 
+    void ToolBoard(){  // ↳ Die bereits entladenen Arbeitsgeräte mit Zustand und Wartungskosten auflisten.
+        var tools=V.FarmTools().ToArray();enterpriseShown=tools.Length;  // ↳ Die Kasse und das Lager an der Marktrampe genügen nicht.
+        const int rows=5;toolPage=Math.Clamp(toolPage,0,Math.Max(0,(tools.Length-1)/rows));  // ↳ Auch mit allen Geräten bleibt die Liste vollständig erreichbar.
+        PageBar("Werkzeuge am Hof",546,192,645,tools.Length,toolPage,rows,n=>toolPage=n);  // ↳ In der ersten Zeile zwischen den Geräteseiten wechseln.
+        ToggleButton(546,243,336,42,V.UpkeepRule?"Verschleiß an":"Verschleiß aus",()=>App.Act(V.SetUpkeepRule(!V.UpkeepRule),true),V.UpkeepRule,  // ↳ Die freiwillige Hofregel mit dem Kühlfenster teilen.
+            size:17,control:"Werkzeugverschleiß",advice:"Schaltet Verschleiß und Wartung für Kühlzellen und Handwerkzeuge gemeinsam um.");  // ↳ Keinen zweiten Regelsatz für dieselbe Ausrüstung anlegen.
+        T("Gilt auch für die Kühlzellen des Hofs.",900,264,542,16,Fade);  // ↳ Die Wirkung auf andere Anlagen vor dem Umschalten zeigen.
+        if(tools.Length==0)Hint("Kaufe im Fachmarkt ein Werkzeug und hole es an der Ausgabe ab. Nach dem Entladen siehst du hier seinen Zustand.",546,350,804,Ink,18,26);  // ↳ Von der leeren Liste zum Kauf führen.
+        int y=304;  // ↳ Die Zeilen bleiben unterhalb der Wahl der Hofregel.
+        foreach(var card in tools.Skip(toolPage*rows).Take(rows)){  // ↳ Für jedes Gerät nur eine Zeile vorsehen.
+            var q=V.ToolService(card.Id);var spec=card.Implement!;  // ↳ Preis und Sperre stammen aus der tatsächlichen Wartungsprüfung.
+            string state=!V.UpkeepRule?"Regel aus":q.Broken?"Ausgefallen":q.Wear>=Valley.WearDue?"Wartung fällig":"In Ordnung";  // ↳ Im ausgeschalteten Zustand bleibt der alte Stand sichtbar.
+            T(q.Name,556,y+15,349,17,Ink,false,true);T(Valley.Label(spec.Action),556,y+39,349,15,Fade);  // ↳ Die passende Tätigkeit steht beim gekauften Gerät.
+            T($"{q.Wear} % · {state}",916,y+15,243,16,q.Broken&&V.UpkeepRule?Rust:Ink);  // ↳ Den gespeicherten Verschleiß unabhängig vom Schalter zeigen.
+            T(q.Broken&&V.UpkeepRule?"Normales Tempo":$"+{spec.Percent} % Tempo",916,y+39,243,15,Fade);  // ↳ Der Ausfall kostet nur den Bonus der Handarbeit.
+            if(V.UpkeepRule&&q.Wear>0)Button(1160,y+4,282,43,(q.Broken?"Reparieren":"Warten")+" · "+Euro.Show(q.Price),()=>App.Act(V.ServiceTool(q),true),  // ↳ Die bezahlte Handlung an die dargestellte Vorschau binden.
+                blocked:q.Ok?null:q.Reason,size:16,control:"Werkzeug warten "+q.Id,advice:"Bucht die angezeigte Instandhaltung einmal und setzt den Verschleiß zurück.");  // ↳ Laufende Einsätze und eine knappe Kasse sperren die Zahlung.
+            DrawLine(new(546,y+56),new(1445,y+56),Line,1);y+=66;  // ↳ Fünf Zeilen ohne Überdeckung voneinander trennen.
+        }  // ↳ Ende der sichtbaren Geräte.
+        Hint("Ein abgeschlossener Einsatz mit Werkzeug zählt einen Prozentpunkt, auch beim Personal. Ab 70 % ist Wartung fällig. Bei 100 % arbeitest du ohne Zeitvorteil weiter. Wartung kostet 5 %, Reparatur 20 % des regulären Kaufpreises.",546,664,883,Fade,16,23);  // ↳ Verschleiß und Abschreibung im Hofbuch trennen.
+    }  // ↳ Ende der Werkzeugpflege.
     void AssetBoard(){  // ↳ Definiert die Aktion AssetBoard
+        LinkButton(1205,187,237,42,toolsOpen?"Zur Anlagenliste":"Werkzeuge",()=>toolsOpen=!toolsOpen,size:17,control:toolsOpen?"Zur Anlagenliste":"Werkzeuge am Hof");  // ↳ Die Werkzeugpflege ohne zusätzliche Registerkarte anbieten.
+        if(toolsOpen){ToolBoard();return;}  // ↳ Die vorhandene Anlagenrechnung beim Zurückkehren bewahren.
         var cards=V.AssetRegister();  // ↳ Initialisiert cards mit V.AssetRegister()
         enterpriseShown=cards.Count;  // ↳ Setzt enterpriseShown auf cards.Count
-        PageBar("Anlagen und Abschreibung",546,192,899,cards.Count,assetPage,8,n=>assetPage=n);  // ↳ Ruft PageBar auf
+        PageBar("Anlagen und Abschreibung",546,192,645,cards.Count,assetPage,8,n=>assetPage=n);  // ↳ Ruft PageBar auf
         if(cards.Count==0){  // ↳ Führt den Zweig aus, wenn cards.Count==0
             T("Noch keine Anlagen",546,318,860,27,Ink,false,true);  // ↳ Zeichnet den Text „Noch keine Anlagen“
             Hint("Gebäude, Kühltechnik, Geräte, Obstbäume und Tiere stehen hier mit Anschaffungswert, Abschreibung und Zeitwert. Der Kauf ist kein Aufwand. Die Abschreibung verteilt ihn auf die Nutzungsdauer.",546,372,780,Fade,20,28);  // ↳ Ruft Hint auf

@@ -852,6 +852,25 @@ public partial class Main  // ↳ Definiert die Klasse Main
         LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Ruft LoadWorld auf
         Must(V.UpkeepRule&&V.S.Upkeep!.Services==1&&V.S.Upkeep.Repairs==1,"Wartung nach Speichern und Laden");  // ↳ Prüft „Wartung nach Speichern und Laden“
         GD.Print("OK WARTUNG IM SPIEL · Schalter im Kühlraum, frische Zelle ohne Wartung, Wartung 2,63 € und Reparatur 10,50 € je einmal gebucht, Regelprüfung der Bedienflächen, Speichern und Laden");  // ↳ Gibt "OK WARTUNG IM SPIEL · Schalter… aus
+        Open("");phase="Werkzeugwartung";yield return 0;  // ↳ Auf demselben Hof die Verbindung zur gewählten Regel im Kühlraum prüfen.
+        const string nozzle="werk.brause";  // ↳ Die Werkzeugwartung an einem Gerät mit eindeutigem Preis ablesen.
+        Must(V.Checkout(V.QuoteBasket([new(nozzle,1),new("werk.pinsel",1),new("werk.sichel",1),new("werk.hippe",1),new("werk.gabel",1),new("werk.pinzette",1)])).Ok,"Sechs Werkzeuge kaufen");  // ↳ Die zweite Werkzeugseite muss erreichbar sein.
+        for(int i=0;i<6&&V.FarmTools().Count()<6;i++){Must(V.CollectGoods().Ok,"Abholung der Werkzeuge");Drain();}  // ↳ Auch kleinere Ladungen bis zum Haus bringen.
+        Must(V.FarmTools().Count()==6&&V.ToolWear(nozzle)==0,"Anlieferung ohne Verschleiß");  // ↳ Erst eine erfolgreiche Arbeit zählt.
+        Cell workBed=new(0,0);Must(V.Order("hoe",workBed).Ok,"Beet für die Brause");Drain();  // ↳ Ein eigenes Beet bearbeiten.
+        Must(V.Order("sow",workBed,"radish").Ok,"Saat für die Brause");Drain();  // ↳ Die unveränderte Kultur wird von Hand gepflegt.
+        Must(V.Irrigate(workBed,workBed,1m).Ok,"Ein Liter mit Brause");Drain();  // ↳ Einen tatsächlichen Einsatz ausführen.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));Open("");yield return 0;  // ↳ Die Wartung nach Laden prüfen.
+        Open("ledger");yield return 0;Hit("Betrieb");yield return 0;Page("Anlagen",3);yield return 0;  // ↳ Zum gewohnten Anlagenverzeichnis wechseln.
+        Hit("Werkzeuge am Hof");yield return 0;Ui.AuditPremium();  // ↳ Den Zustand auf der ersten Werkzeugseite lesen.
+        Must(Ui.EnterpriseView.Rows==6&&Ui.HasAction("Werkzeug warten "+nozzle)&&V.ToolWear(nozzle)==1,"Die Brause hat einen Einsatz");  // ↳ Die Übernahme aus dem Spielstand in der Geräteliste prüfen.
+        Hit("Werkzeuge am Hof weiter");yield return 0;Ui.AuditPremium();Hit("Werkzeuge am Hof zurück");yield return 0;  // ↳ Die sechste Position muss über die zweite Seite erreichbar sein.
+        decimal toolCash=V.F.Money;Hit("Werkzeugverschleiß");yield return 0;  // ↳ Die gemeinsame Hofregel von der Geräteseite aus abschalten.
+        Must(!V.UpkeepRule&&V.ToolWear(nozzle)==1&&!Ui.HasAction("Werkzeug warten "+nozzle),"Ohne Regel bleibt der alte Stand erhalten");  // ↳ Keine kostenlose Wartung durch Umschalten.
+        Hit("Werkzeugverschleiß");yield return 0;Hit("Werkzeug warten "+nozzle);yield return 0;  // ↳ Beim Einschalten bleibt die bereits genutzte Brause wartbar.
+        Must(V.F.Money==toolCash-.29m&&V.ToolWear(nozzle)==0&&V.S.Upkeep!.Spent==13.42m&&!Ui.HasAction("Werkzeug warten "+nozzle),"Werkzeug und Kühlung gemeinsam abgerechnet");  // ↳ Keine zweite Wartung derselben unbenutzten Brause.
+        Hit("Zur Anlagenliste");yield return 0;Ui.AuditPremium();  // ↳ Zum bisherigen Anlagenverzeichnis zurückkehren.
+        GD.Print("OK WERKZEUGPFLEGE 3D · sechs Geräte, zwei Seiten, Schalter wie im Kühlraum, Laden und einmal 0,29 € für die Brause");  // ↳ Die Wartung über das tatsächliche Hofbuch nachweisen.
         LoadWorld(Valley.Create(263));Open("");yield return 0;  // ↳ Ruft LoadWorld mit Valley.Create(263) auf
 
         // Liefervertrag: the village trade shows terms and outlook before signing, afterwards the state of the deliveries.

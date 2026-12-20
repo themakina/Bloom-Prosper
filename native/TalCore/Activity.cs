@@ -676,9 +676,10 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     static readonly Lazy<Dictionary<string,ContentCard>> ToolsByWork=new(IndexTools);  // ↳ Initialisiert ToolsByWork mit eine neue Instanz mit (IndexTools)
     static Dictionary<string,ContentCard> IndexTools()=>Library.Cards.Values  // ↳ IndexTools liefert Library.Cards.Values .Where(c=>c…
         .Where(c=>c.Implement!=null).ToDictionary(c=>c.Implement!.Action);  // ↳ Ergänzt die Argumente von Library.Cards.Values .Where
-    public ContentCard? WorkTool(TaskOrder job)=>S.Retail!=null&&ToolsByWork.Value.TryGetValue(job.Tool,out var tool)&&  // ↳ WorkTool liefert je nach S.Retail!=null&&ToolsByWo… entweder tool oder null
-        InStore(tool.Id)>0?tool:null;  // ↳ Verknüpft die Teilausdrücke mit >
-    internal double PersonalRate(TaskOrder job,Condition body)=>WorkSpeed(job,body)*(1+(WorkTool(job)?.Implement?.Percent??0)*.01);  // ↳ PersonalRate liefert WorkSpeed(job,body)*(1+(WorkTool(job)?…
+    public ContentCard? WorkTool(TaskOrder job)=>WorkTool(job,0);  // ↳ Für die laufende Arbeit zählt der tatsächliche Zustand.
+    ContentCard? WorkTool(TaskOrder job,int prior)=>S.Retail!=null&&ToolsByWork.Value.TryGetValue(job.Tool,out var tool)&&  // ↳ In einer Vorschau können mehrere Einsätze derselben Art aufeinanderfolgen.
+        InStore(tool.Id)>0&&(!UpkeepRule||ToolWear(tool.Id)+prior<WearFail)?tool:null;  // ↳ Bei Ausfall bleibt nur die Handarbeit ohne Tempobonus.
+    internal double PersonalRate(TaskOrder job,Condition body,int prior=0)=>WorkSpeed(job,body)*(1+(WorkTool(job,prior)?.Implement?.Percent??0)*.01);  // ↳ Vorgemerkte Einsätze für die Gartenroute berücksichtigen.
     public double Rate(Agent actor,TaskOrder job)=>actor==Player?PersonalRate(job,S.Body):1;  // ↳ Rate liefert je nach actor==Player entweder PersonalRate(job… oder 1
     internal static double WorkSpeed(TaskOrder job,Condition body)=>job.Tool is  // ↳ WorkSpeed liefert je nach job.Tool is "hoe" or… entweder body.WorkRate oder 1
         "hoe" or "sow" or "weed" or "feed" or "water" or "save_seed" or "cross" or "harvest" or "pick" or "fish_catch" or "fish_clean"?body.WorkRate:1;  // ↳ Ergänzt die Deklaration von WorkSpeed
@@ -759,7 +760,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         int previous=S.Lots.Count;  // ↳ Initialisiert previous mit S.Lots.Count
         var result=CostedStep(a,j);a.Jobs.RemoveAt(0);a.Work=0;a.Road.Clear();Revision++;  // ↳ Initialisiert result mit CostedStep(a,j)
         if(freight)RememberFreight();  // ↳ Nach dem Handgriff gilt nur noch der wirkliche Rest, auch bei verweigerter Übergabe.
-        if(result.Ok){TaskFinished(j);ReviewHonours();}  // ↳ Auch eine von Hand erledigte Aufgabe erfüllt den heutigen Wunsch.
+        if(result.Ok){if(a==Player&&UpkeepRule)WearTool(WorkTool(j));TaskFinished(j);ReviewHonours();}  // ↳ Nur ein erfolgreicher Einsatz der eigenen Figur verbraucht das Werkzeug.
         if(result.Ok)a.Stain(j,F.Find(j.Id)?.Soil.Moisture??S.Water.OpenGround);  // ↳ Ruft a.Stain auf, falls result.Ok
         if(j.Tool=="sell")EndSale(a,j,result.Ok);  // ↳ Eine gescheiterte Übergabe beendet das Gespräch ohne Erlös.
         if(result.Ok&&a==Player)RecordStep(j.Tool=="handout"?"sell":j.Tool);  // ↳ Ruft RecordStep auf, falls result.Ok&&a==Player

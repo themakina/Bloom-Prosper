@@ -81,20 +81,20 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     }  // ↳ Ende von StaffKit
 
     // The player always keeps an owned implement. The first employee who needs a free one uses it.
-    ContentCard? StaffImplement(Worker w,TaskOrder job){  // ↳ Definiert StaffImplement mit Rückgabetyp ContentCard?
-        if(!StaffTools.Contains(job.Tool)||WorkTool(job) is not {} card||Player.Jobs.Any(j=>j.Tool==job.Tool&&j!=job))return null;  // ↳ Liefert null, falls !StaffTools.Contains(job.Tool)||WorkTool…
+    ContentCard? StaffImplement(Worker w,TaskOrder job,int prior=0){  // ↳ Definiert StaffImplement mit Rückgabetyp ContentCard?
+        if(!StaffTools.Contains(job.Tool)||WorkTool(job,prior) is not {} card||Player.Jobs.Any(j=>j.Tool==job.Tool&&j!=job))return null;  // ↳ Liefert null, falls !StaffTools.Contains(job.Tool)||WorkTool…
         foreach(var other in S.Staff!.Crew){  // ↳ Verarbeitet jedes other aus S.Staff!.Crew
             if(other==w)return card;  // ↳ Liefert card, falls other==w
             if(other.OnDuty&&other.Body.Jobs.FirstOrDefault()?.Tool==job.Tool)return null;  // ↳ Liefert null, falls other.OnDuty&&other.Body.Jobs…
         }  // ↳ Ende von Schleife über S.Staff!.Crew
         return card;  // ↳ Liefert card
     }  // ↳ Ende von StaffImplement
-    internal double StaffRate(Worker w,TaskOrder j){  // ↳ Definiert StaffRate mit Rückgabetyp double
+    internal double StaffRate(Worker w,TaskOrder j,int prior=0){  // ↳ Definiert StaffRate mit Rückgabetyp double
         if(j.Tool=="deliver")return 1+.1*Level(w,"trade")+(w.Focus=="trade"?.2:0);  // ↳ Liefert 1+.1*Level(w,"trade")+(w.Focus=="trade"?…, falls j.Tool=="deliver"
         if(!StaffTools.Contains(j.Tool))return 1;  // ↳ Liefert 1, falls !StaffTools.Contains(j.Tool)
         string field=Demand(j.Tool).Field;  // ↳ Initialisiert field mit Demand(j.Tool).Field
         double skill=Level(w,field) switch{<=1=>.8,2=>.95,3=>1.1,4=>1.25,_=>1.4};  // ↳ Initialisiert skill mit den passenden Fall für Level(w,field)
-        return (skill+(w.Focus==field?.2:0))*(.9+.002*w.Mood)*(1+(StaffImplement(w,j)?.Implement?.Percent??0)*.01);  // ↳ Liefert (skill+(w.Focus==field?.2:0))*(.9+.002*w…
+        return (skill+(w.Focus==field?.2:0))*(.9+.002*w.Mood)*(1+(StaffImplement(w,j,prior)?.Implement?.Percent??0)*.01);  // ↳ Liefert (skill+(w.Focus==field?.2:0))*(.9+.002*w…
     }  // ↳ Ende von StaffRate
 
     bool InTrial(int bed)=>Diary.Trials?.Runs.Any(t=>t.Running&&(t.A.Id==bed&&t.A.Harvest==null||t.B.Id==bed&&t.B.Harvest==null))==true;  // ↳ InTrial liefert Diary.Trials?.Runs.Any(t=>t.Running&&(t.A…
@@ -341,6 +341,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         var a=w.Body;var at=a.Next??a.At;  // ↳ Initialisiert a mit w.Body
         double t=F.Minutes+(a.Next is Cell step?(1-a.Alpha)*Map.Cost(a.At,step)*ClockRate:0);  // ↳ Initialisiert t mit F.Minutes+(a.Next is Cell step?(1-a.Alpha…
         int carried=LoadUnits(w),limit=StaffLimit(w);  // ↳ Legt carried, limit vom Typ int an
+        Dictionary<string,int>? uses=UpkeepRule&&a.Jobs.Count>1?[]:null;  // ↳ Nur in längeren Auftragsfolgen den bevorstehenden Verschleiß fortschreiben.
         void Walk(Cell goal){  // ↳ Definiert die lokale Funktion Walk
             if(Map.Find(at,goal) is {} path){t+=PathSeconds(at,path)*ClockRate;at=goal;}  // ↳ Führt den Zweig aus, wenn Map.Find(at,goal) is {} path
         }  // ↳ Ende von Walk
@@ -361,7 +362,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 can-=j.Tool=="roots"?decimal.Floor(give):give;  // ↳ Baumwurzeln nehmen nur volle Liter an.
             }  // ↳ Ende der Wasserplanung.
             Walk(j.Goal);  // ↳ Ruft Walk mit j.Goal auf
-            t+=Math.Max(0,Length(j)-(i==0?a.Work:0))/StaffRate(w,j)*ClockRate;  // ↳ Ergänzt t um Math.Max(0,Length(j)-(i==0?a…
+            int prior=uses?.GetValueOrDefault(j.Tool)??0;if(uses!=null)uses[j.Tool]=prior+1;  // ↳ Jede eingereihte Arbeit genau einmal im Zeitvergleich zählen.
+            t+=Math.Max(0,Length(j)-(i==0?a.Work:0))/StaffRate(w,j,prior)*ClockRate;  // ↳ Ohne Bonus weiterrechnen, sobald das Werkzeug ausfallen wird.
             if(LoadJob(j.Tool))carried+=StaffLoad(j,carried,limit);  // ↳ Ergänzt carried um StaffLoad(j,carried,limit), falls LoadJob(j.Tool)
             if(j.Tool=="deliver")carried=0;  // ↳ Setzt carried auf 0, falls j.Tool=="deliver"
         }  // ↳ Ende von Zählschleife
@@ -444,14 +446,15 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             if(Map.Find(at,Well.Door) is not {} there||Map.Find(Well.Door,job.Goal) is not {} back)return Refuse("Kein Zugang zum Brunnen.","path");  // ↳ Liefert Refuse("Kein Zugang zum Brunnen.","path"), falls Map.Find(at,Well.Door) is not {}…
             seconds=PathSeconds(at,there)+Duration("fill")+PathSeconds(Well.Door,back);  // ↳ Verwendet dieselbe Fülldauer wie die laufende Arbeit.
         }  // ↳ Ende von Bedingung CanJob(tool)&&S.Water…
-        double end=start+(seconds+Length(job)/StaffRate(w,job))*ClockRate,home=0;  // ↳ Legt end, home vom Typ double an
+        int prior=UpkeepRule?w.Body.Jobs.Count(j=>j.Tool==job.Tool):0;  // ↳ Für eine zusätzliche Zusage den bisherigen Arbeitsplan einbeziehen.
+        double end=start+(seconds+Length(job)/StaffRate(w,job,prior))*ClockRate,home=0;  // ↳ Eine bevorstehende Reparatur nicht als bereits erfolgt behandeln.
         if(LoadJob(tool)){  // ↳ Führt den Zweig aus, wenn LoadJob(tool)
             if(Map.Find(job.Goal,Home.Door) is not {} way)return Refuse("Kein Zugang vom Ziel zum Haus.","path");  // ↳ Liefert Refuse("Kein Zugang vom Ziel zum Haus."…, falls Map.Find(job.Goal,Home.Door) is not {}…
             home=(PathSeconds(job.Goal,way)+StoreSeconds(w))*ClockRate;  // ↳ Setzt home auf (PathSeconds(job.Goal,way)+StoreSeconds(w)…
         }  // ↳ Ende von Bedingung LoadJob(tool)
         if(end+home>w.Until)  // ↳ Liefert Refuse($"Das dauert bis etwa {Clock((int…, falls end+home>w.Until
             return Refuse($"Das dauert bis etwa {Clock((int)Math.Ceiling(end+home))} Uhr. Die Schicht von {first} endet um {Clock(w.Until)} Uhr.","time");  // ↳ Liefert Refuse($"Das dauert bis etwa {Clock((int…
-        if(StaffImplement(w,job) is {} card)kit+=$" · {card.Name} +{card.Implement!.Percent} %";  // ↳ Ergänzt kit um $" · {card.Name} +{card…, falls StaffImplement(w,job) is {} card
+        if(StaffImplement(w,job,prior) is {} card)kit+=$" · {card.Name} +{card.Implement!.Percent} %";  // ↳ Ergänzt kit um $" · {card.Name} +{card…, falls StaffImplement(w,job) is {} card
         return new(w.Name,true,"",start,end,Euro.Round(w.Rate*Decimals.From((end-start)/60)),kit);  // ↳ Liefert eine neue Instanz mit (w.Name,true,"",start,end,Euro.Round(w…
     }  // ↳ Ende von QuoteStaff
     public Result AssignStaff(string key,string tool,int siteId){  // ↳ Definiert AssignStaff mit Rückgabetyp Result
@@ -722,6 +725,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 for(int i=previous;i<S.Lots.Count;i++)w.Load.Add(S.Lots[i].Id);  // ↳ Wiederholt den Schritt, solange i<S.Lots.Count
             }  // ↳ Ende von Bedingung LoadJob(j.Tool)&&S.Lots…
             TaskFinished(j);  // ↳ Eine bereits erfüllte Vorgabe sofort aufheben.
+            if(UpkeepRule)WearTool(StaffImplement(w,j));  // ↳ Nur wer am Ende mit dem Werkzeug gearbeitet hat, beansprucht es.
             S.Staff!.Tasks++;  // ↳ Erhöht S.Staff!.Tasks um eins
             ReviewChanges();  // ↳ Ehrungen am abgeschlossenen Auftrag belegen, auch wenn derselbe Zeitschritt noch eine Ernte enthält.
             Train(w,Demand(j.Tool).Field);  // ↳ Ruft Train auf

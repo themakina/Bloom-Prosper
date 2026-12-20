@@ -39,8 +39,53 @@ static class HallTests  // ↳ Definiert die Klasse HallTests
         }  // ↳ Ende von Zählschleife
         Console.WriteLine($"OK ANBAU · {Valley.RangeGoods.Count} feste Regalorte und 372 zusätzliche Produkte in vier Drehungen");  // ↳ Gibt $"OK ANBAU · {Valley.RangeGoods… aus
     }  // ↳ Ende von Extend
+    static void ToolService(){  // ↳ Zwei Kulturen, Handarbeit und Personal unter gemeinsamer Werkzeugwartung vergleichen.
+        const string nozzle="werk.brause",weeder="werk.pendel";  // ↳ Die Brause braucht zusätzlich die eine Gießkanne.
+        var v=Valley.Create(151);v.F.Money=200m;var a=new Cell(0,0);var b=new Cell(2,0);  // ↳ Zwei getrennte Arbeitsorte schaffen.
+        Accept(v.Checkout(v.QuoteBasket([new(nozzle,1),new(weeder,1)])));  // ↳ Die Zahlung allein verleiht kein verwendbares Gerät.
+        Check(!v.FarmTools().Any()&&!v.ToolService(nozzle).Ok,"Kein Werkzeug vor der Abholung");  // ↳ Die Ausgabe ist noch im Markt.
+        Accept(v.CollectGoods());Drain(v);Accept(v.Buy("pea",1));  // ↳ Erst nach Ankunft am Haus verwenden.
+        foreach(var point in new[]{a,b}){Accept(v.Order("hoe",point));Drain(v);Accept(v.Order("sow",point,point==a?"radish":"pea"));Drain(v);}  // ↳ Erbsen und Radieschen wirklich säen.
+        Accept(v.Irrigate(a,a,1));Drain(v);Check(v.ToolWear(nozzle)==0,"Ohne Regel kein Verschleiß");  // ↳ Das bisherige Spielverhalten bleibt erhalten.
+        Accept(v.SetUpkeepRule(true));Accept(v.Irrigate(b,b,1));v.Cancel();Drain(v);  // ↳ Eine zurückgenommene Arbeit darf nichts verbrauchen.
+        Check(v.ToolWear(nozzle)==0&&!v.ToolService(nozzle).Ok,"Abbruch vor Einsatz");  // ↳ Auch eine vorzeitige Bezahlung ist ausgeschlossen.
+        Accept(v.Irrigate(a,a,1));Drain(v);var first=v.ToolService(nozzle);  // ↳ Kosten und Zustand vor dem zweiten Einsatz feststellen.
+        Accept(v.Irrigate(b,b,1));Check(!v.ServiceTool(first).Ok,"Gebrauchte Brause im Auftrag gebunden");Drain(v);  // ↳ Auf die Freigabe der Kanne warten.
+        v=Reload(v);var both=v.ToolService(nozzle);decimal cash=v.F.Money;  // ↳ Nach beiden Kulturen genau zwei Einsätze.
+        Check(first is {Wear:1,Price:.29m}&&both is {Wear:2,Ok:true}&&!v.ServiceTool(first).Ok,"Veraltete Wartung abgewiesen");  // ↳ Die alte Freigabe bleibt auch bei identischem Betrag ungültig.
+        Accept(v.ServiceTool(both));Check(v.F.Money==cash-.29m&&!v.ServiceTool(both).Ok&&v.ToolWear(nozzle)==0,"Wartung einmal bezahlt");  // ↳ Das Gerät bleibt am Hof.
+        v.S.Upkeep!.Tools=new(){[nozzle]=99};v=Reload(v);  // ↳ Die letzte Nutzung vor dem Ausfall in einem erlaubten Zustand beginnen.
+        Invalid(v,x=>x.S.Upkeep!.Tools![nozzle]=101);Invalid(v,x=>x.S.Upkeep!.Tools!["werk.baumsaege"]=5);  // ↳ Kein Überlauf oder Verschleiß einer nicht gelieferten Säge.
+        GardenRun Trial(int wear){  // ↳ Dieselbe eingereihte Doppelfahrt vor und nach der letzten Nutzung vergleichen.
+            var test=Reload(v);test.S.Upkeep!.Tools![nozzle]=wear;  // ↳ Die Vergleichshöfe unterscheiden sich nur im Zustand der Brause.
+            Accept(test.Irrigate(a,b,1));var plan=GardenRun.Begin(test)!;  // ↳ Zwei verschiedene Kulturen mit derselben Dosis einplanen.
+            Check(plan.Stops.Count==2&&test.ToolWear(nozzle)==wear,"Routenentwurf verbraucht nichts");  // ↳ Nur der echte Abschluss darf abnutzen.
+            Drain(test);Check(test.ToolWear(nozzle)==100,"Zwei Gaben bis zur Ausfallgrenze");  // ↳ Auch ohne Bonus schließt die zweite Gabe ab.
+            return plan;  // ↳ Die ursprünglichen Zeitangaben der Vorschau vergleichen.
+        }  // ↳ Ende des unmittelbaren Zeitvergleichs.
+        var good=Trial(98);var final=Trial(99);var broken=Trial(100);  // ↳ Mit zwei, einem und keinem verbleibenden Einsatz rechnen.
+        Check(good.Minutes<final.Minutes&&final.Minutes<broken.Minutes&&good.Stops[0].Minutes==final.Stops[0].Minutes,"Erst die zweite Gabe nach dem Ausfall langsamer");  // ↳ Eine letzte beschleunigte Arbeit darf nicht für alle Ziele gelten.
+        Accept(v.Irrigate(a,a,1));Drain(v);var repair=v.ToolService(nozzle);  // ↳ Ein echter Einsatz erreicht die Ausfallgrenze.
+        var job=new TaskOrder("water",a);Check(repair is {Broken:true,Price:1.15m}&&v.WorkTool(job)==null,"Ab 100 Prozent Handarbeit");  // ↳ Keine Beschleunigung bis zur Reparatur.
+        decimal reserve=v.S.Water.Can+v.S.Water.Well;Accept(v.Irrigate(b,b,1));Drain(v);  // ↳ Ausfall sperrt keine normale Gießarbeit.
+        Check(v.ToolWear(nozzle)==100&&v.S.Water.Can+v.S.Water.Well==reserve-1,"Unveränderte Gabe trotz Ausfall");  // ↳ Ohne Bonus gilt die gleiche Menge.
+        var poor=Reload(v);poor.F.Money=1;Check(!poor.ServiceTool(repair).Ok&&poor.ToolWear(nozzle)==100&&poor.F.Money==1,"Reparatur nicht bezahlbar");  // ↳ Die Gegenprobe belastet kein anderes Konto.
+        Accept(v.ServiceTool(repair));Check(v.WorkTool(job)?.Id==nozzle&&v.S.Upkeep!.Spent==1.44m&&v.F.Log.Expense["Instandhaltung"]==1.44m,"Wartung und Reparatur im Hofbuch");  // ↳ Nur die gebuchten Leistungen verändern die Kasse.
+        Accept(v.Engage("tomke",Contract.Aushilfe));Accept(v.SetDuties("tomke",0,false));Accept(v.BookShift("tomke",v.F.Day,300,180));  // ↳ Eine Person darf Arbeiten nur nach Zuteilung übernehmen.
+        Wait(v,()=>v.Employee("tomke")!.OnDuty);foreach(var t in v.F.Tiles){t.Weed=true;t.Soil.Moisture=10;}  // ↳ Zwei reale Pflegeziele für denselben Jäter vorbereiten.
+        Accept(v.AssignStaff("tomke","weed",v.At(a)!.Id));Accept(v.Order("weed",b));  // ↳ Parallele Arbeiten auf verschiedenen Kulturen sind erlaubt.
+        Check(!v.StaffKit(v.Employee("tomke")!).Contains(Valley.Library.Cards[weeder].Name),"Nur eine Person mit dem Jäter");  // ↳ Die Spielerfigur erhält das Werkzeug zuerst.
+        v=Reload(v);Wait(v,()=>!v.Busy);  // ↳ Die eigene Arbeit findet unmittelbar am Standort statt.
+        Check(v.ToolWear(weeder)==1&&v.StaffKit(v.Employee("tomke")!).Contains(Valley.Library.Cards[weeder].Name),"Nach Freigabe genau ein Einsatz und Übergabe ans Team");  // ↳ Kein gleichzeitiger Bonus am zweiten Beet.
+        Wait(v,()=>v.Employee("tomke")!.Body.Jobs.Count==0);  // ↳ Jetzt auch die Übergabe bis zum Ende prüfen.
+        Check(v.ToolWear(weeder)==2&&v.F.Tiles.All(t=>!t.Weed),"Übergabe nach dem eigenen Jäten");  // ↳ Die Person erhält den Jäter erst, wenn die eigene Arbeit am näheren Beet beendet ist.
+        Accept(v.AssignStaff("tomke","water",v.At(a)!.Id));Check(!v.Irrigate(b,b,1).Ok,"Kanne trotz zweier Ziele exklusiv");  // ↳ Mit Ausrüstung bleibt die reale Kanne gebunden.
+        v=Reload(v);Wait(v,()=>v.Employee("tomke")!.Body.Jobs.Count==0);Check(v.ToolWear(nozzle)==1,"Personal nutzt die Brause einmal");  // ↳ Die vollständige Gabe ist ein einziger Einsatz.
+        Console.WriteLine("OK WERKZEUGPFLEGE · zwei Kulturen, Hand und Personal, Abbruch, Laden, 0,29 € Wartung und 1,15 € Reparatur");  // ↳ Den gemeinsamen Einsatz und die tatsächlichen Preise belegen.
+    }  // ↳ Ende der Werkzeugprobe.
     static void GardenTools(){  // ↳ Prüft die neuen Fachmarktwerkzeuge vom Einkauf bis zur tatsächlichen Gartenarbeit.
         var v=Valley.Create(151);v.F.Money=200m;  // ↳ Verwendet einen eigenen Testhof mit Budget für beide Geräte und den Obstbaum.
+        Accept(v.SetUpkeepRule(true));  // ↳ Auch die bisherige Brausen- und Sägeprobe mit dem freiwilligen Verschleiß durchlaufen.
         var pour=new TaskOrder("water",new(0,0));  // ↳ Bezieht den Aufsatz ausschließlich auf das Gießen im Beet.
         var prune=new TaskOrder("prune",new(-4,1));  // ↳ Bestimmt die eigene Schnittarbeit unabhängig von der Ernte.
         double waterRate=v.Rate(v.Player,pour),cutRate=v.Rate(v.Player,prune);  // ↳ Misst beide Ausgangswerte ohne Ausrüstung.
@@ -66,10 +111,12 @@ static class HallTests  // ↳ Definiert die Klasse HallTests
         Accept(v.Order("prune",v.By(tree)!.At));Drain(v);v=Reload(v);  // ↳ Schneidet die Krone am echten Arbeitsort und lädt den Hof erneut.
         Check(v.SincePruning(tree)==0&&!v.Order("prune",v.By(tree)!.At).Ok,"Schnittpause trotz Baumsäge");  // ↳ Die Säge verkürzt nur die Arbeit und lässt die Erholung unberührt.
         Check(!v.Checkout(v.QuoteBasket([new("werk.brause",1)])).Ok&&!v.Checkout(v.QuoteBasket([new("werk.baumsaege",1)])).Ok,"Doppelkauf");  // ↳ Prüft beide Kaufsperren nach der Nachlieferung.
+        Check(v.ToolWear("werk.brause")==1&&v.ToolWear("werk.baumsaege")==1,"Nur je eine erfolgreiche Arbeit");  // ↳ Die Wartefrist und der Kauf verschleißen die Säge nicht.
         Console.WriteLine("OK GARTENGERÄTE · 24,25 € · Gießbrause +16 % bei einem Liter, Baumsäge +24 %, Schnittpause, Laden und Doppelkauf");  // ↳ Belegt die geprüften Wirkungen im Kernprotokoll.
     }  // ↳ Ende der Werkzeugprobe.
     static void FieldTools(){  // ↳ Prüft die fünf Handgeräte für Saatgut, Wiese und Beet.
         var v=Valley.Create(61);v.F.Money=200m;  // ↳ Bietet ausreichend Guthaben für einen gemeinsamen Einkauf.
+        Accept(v.SetUpkeepRule(true));  // ↳ Fünf Feldgeräte unter derselben freiwilligen Regel ausführen.
         (string Key,string Action,int Percent)[] tools=[("werk.gabel","uproot",22),("werk.sichel","mow",19),  // ↳ Räumen und Mähen sind getrennte Arbeitsschritte.
             ("werk.pinsel","cross",17),("werk.hippe","save_seed",18),("werk.pinzette","nurse",15)];  // ↳ Unterscheidet Bestäubung, Saatgewinnung und Pflege.
         var basket=tools.Select(t=>new BasketLine(t.Key,1)).ToArray();  // ↳ Stellt die neuen Artikel zusammen.
@@ -107,6 +154,7 @@ static class HallTests  // ↳ Definiert die Klasse HallTests
         for(int i=0;i<8&&!v.CanCross(bed,donor).Ok;i++)Grow();  // ↳ Wartet auf zwei gleichzeitig blühende Pflanzen.
         Accept(v.Cross(at,donor));Drain(v);  // ↳ Überträgt den Pollen mit dem Pinsel.
         Check(v.PollenOf(bed)?.Id==line.Id&&!v.Cross(at,donor).Ok,"Vaterlinie und einmalige Bestäubung");  // ↳ Prüft die Herkunft und die Sperre gegen doppelte Bestäubung.
+        Check(tools.All(t=>v.ToolWear(t.Key)==1)&&Reload(v).FarmTools().Count()==5,"Je ein erfolgreicher Einsatz auf Wiese, bei Radieschen und Erbse");  // ↳ Fehlversuche beim Züchten und Entfernen bleiben ohne Abnutzung.
         Console.WriteLine("OK FELDWERKZEUGE · fünf Arbeitsraten, Abholung, Laden, Mahd, Zuchtgrenzen, Pflege und Räumen");  // ↳ Meldet die geprüften Grenzen.
     }  // ↳ Ende der Geräteprobe.
     static void ReceiptPrices(){  // ↳ BP-115.03 · Der Hof und der Händler müssen für dieselben Packungen denselben Betrag belegen.
@@ -172,6 +220,7 @@ static class HallTests  // ↳ Definiert die Klasse HallTests
         ReturnWindow();  // ↳ Prüft die Rückgabe aus mehreren Belegen.
         ReceiptPrices();  // ↳ Prüft die gegenseitige Deckung der Fachmarktbelege.
         FieldTools();  // ↳ Prüft Werkzeuge für Feld und Wiese.
+        ToolService();  // ↳ Die gemeinsame Pflege bei Handarbeit und im Dienst belegen.
         GardenTools();  // ↳ Prüft den Kauf und Einsatz von Gießbrause und Baumsäge vor den übrigen Fachmarktproben.
         Extend();  // ↳ Ruft Extend auf
         MaterialChecks();  // ↳ Ruft MaterialChecks auf
