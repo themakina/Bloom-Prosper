@@ -101,6 +101,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         // The slower line is sown first, so that both flower on the same day.
         var mother=lines.OrderByDescending(Nights).ThenBy(l=>l.Id).First();  // ↳ Initialisiert mother mit lines.OrderByDescending(Nights).ThenBy(l…
         var father=lines.Single(l=>l!=mother);  // ↳ Initialisiert father mit den eindeutigen Treffer aus lines
+        byte[] freshSeed=ValleyStore.Encode(V);  // ↳ Den echten Saatgewinn vor dem Wiederanbau getrennt für die Lagerprobe sichern.
         int stock=mother.Seeds;  // ↳ Initialisiert stock mit mother.Seeds
         foreach(var f in SeedMenu())yield return f;  // ↳ Verarbeitet jedes f aus SeedMenu()
         Hit("Saatgutbank");yield return 0;  // ↳ Löst „Saatgutbank“ im Test aus
@@ -538,6 +539,16 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(V.SelectionPool==pool&&V.Selection("pea")==Trait.Yield,"Nach dem Laden gleich");  // ↳ Prüft „Nach dem Laden gleich“
         GD.Print("OK ANSEHEN 3D · Rang ",V.Standing().Title," nach Jahren der Zucht, Saatgutbank nennt die Auslese aus ",pool," Nachkommen",  // ↳ Gibt „OK ANSEHEN 3D · Rang “ aus
             pool<5?" und den Rang für 5":"",", Hinweis passt in eine Zeile, Speichern und Laden · ",regions," Bedienflächen ohne Überlagerung");  // ↳ Übergibt pool<5?" und den Rang für 5":""
+        var saved=ValleyStore.Decode(freshSeed);  // ↳ Vom unverbrauchten Mutterposten ausgehen.
+        for(int n=0;n<4*saved.F.Options.Length;n++){var day=saved.Finish();Must(day.Ok,day.Message);}  // ↳ Dieselben Portionen vier volle Jahreszeiten lagern.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(saved)));yield return 0;  // ↳ Die gealterte Saat erneut laden.
+        foreach(var f in SeedMenu())yield return f;  // ↳ Über die normale Saatpalette zur Erbse wechseln.
+        Hit("Saatgutbank");yield return 0;  // ↳ Die Lagerung vor der Aussaat ansehen.
+        Hit("Saatposten "+motherId);yield return 0;  // ↳ Die eigene Linie statt der Handelssaat ansehen.
+        Must(Ui.SeedCondition.Contains("Keimkraft reduziert")&&V.Line(motherId)!.Seeds==stock,"Saatlager · "+Ui.SeedCondition);  // ↳ Kein Verbrauch durch die Vorschau.
+        Hit("Saat wählen");yield return 0;  // ↳ Auch ältere Saat lässt sich gezielt auswählen.
+        Must(V.ChosenSeed("pea")==motherId&&V.Line(motherId)!.Seeds==stock,"Wahl erhält Vorrat");  // ↳ Wählen verbraucht keine Portion.
+        GD.Print("OK SAATLAGER · vier Jahreszeiten, geladene Saatgutbank, verminderte Keimkraft und Wahl ohne Verbrauch");  // ↳ Prüft den Spielerweg bis zur Postenwahl.
         LoadWorld(Valley.Create(263));yield return 0;  // ↳ Ruft LoadWorld mit Valley.Create(263) auf
     }  // ↳ Ende von BreedingChecks
 }  // ↳ Ende von Main

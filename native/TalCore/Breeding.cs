@@ -154,6 +154,15 @@ public sealed class Strain  // ↳ Definiert die Klasse Strain
     [JsonIgnore] public bool Trade=>Founder||Id==0;  // ↳ Trade liefert Founder||Id==0
     [JsonIgnore] public bool Crossbred=>Sire>0;  // ↳ Crossbred liefert Sire>0
     // Vitality of the stored seed. A state of the lot, never inherited.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public long Storage;  // ↳ Summierte Lagerzeit aller vorhandenen Portionen in 112 Teilen je Spieljahr.
+    [JsonIgnore] public int StoredSeasons=>Seeds==0?0:(int)(Storage/Seeds/28);  // ↳ Bei gemeinsamem Nachbau zählt das mittlere Alter der noch vorhandenen Saat.
+    [JsonIgnore] public int Wear=>Math.Min(2,StoredSeasons/4);  // ↳ Nach einem ganzen Lagerjahr sinkt die Keimkraft um eine Stufe, nach zwei Jahren um die zweite.
+    [JsonIgnore] public int SowingGrade=>Math.Max(0,SeedGrade-Wear);  // ↳ Erst bei Aussaat zählt die verminderte Güte. Die Muttergüte bleibt im Posten nachvollziehbar.
+    internal void Take(int portions){  // ↳ Aussaat und Verwerfen teilen dieselbe Bestandsrechnung.
+        int left=Seeds-portions,grade=SeedGrade;  // ↳ Der Abgang verwendet die ursprüngliche Güte und das mittlere Lageralter.
+        Storage=Storage/Seeds*left+(Storage%Seeds*left+Seeds/2)/Seeds;  // ↳ Erst den ganzzahligen Teil abspalten, damit sich auch große Bestände sicher teilen lassen.
+        Seeds=left;Grade=Math.Clamp(Grade-portions*grade,0,2*left);  // ↳ Die letzte Portion hinterlässt weder Lagerzeit noch Gütepunkte.
+    }  // ↳ Ende der anteiligen Entnahme.
     [JsonIgnore] public int SeedGrade=>Seeds==0?1:Math.Clamp((Grade+Seeds/2)/Seeds,0,2);  // ↳ SeedGrade liefert je nach Seeds==0 entweder 1 oder Math.Clamp((Grade…
 }  // ↳ Ende von Strain
 
@@ -204,7 +213,8 @@ public sealed class SeedBank  // ↳ Definiert die Klasse SeedBank
         foreach(var l in Lines){  // ↳ Verarbeitet jedes l aus Lines
             if(l==null||l.Id<=last||l.Id>=Next||l.Crop==null||!Valley.SeedCrop(l.Crop)||!Genome.Valid(l.Genes)||  // ↳ Liefert false, falls l==null||l.Id<=last||l.Id>=Next||l.Crop=…
                 l.Born<1||l.Born>f.Day||l.Last<0||l.Last>f.Day||l.Last!=0&&l.Last<l.Born||l.Bed<0||l.Bed>=f.Next||  // ↳ Verknüpft die Teilausdrücke mit <
-                l.Seeds<0||l.Seeds>100_000_000||l.Grade<0||l.Grade>2*l.Seeds||l.Saved<l.Seeds||l.Sown<0||l.Picked<0||  // ↳ Verknüpft die Teilausdrücke mit <
+                l.Seeds<0||l.Seeds>100_000_000||l.Storage<0||l.Storage>4L*(f.Day-l.Born)*l.Seeds||  // ↳ Höchstens vier Zeiteinheiten je Portion und Nacht seit Entstehung der Linie.
+                l.Grade<0||l.Grade>2*l.Seeds||l.Saved<l.Seeds||l.Sown<0||l.Picked<0||  // ↳ Verknüpft die Teilausdrücke mit <
                 l.Dam<0||l.Dam>=l.Id||l.Sire<0||l.Sire>=l.Id||l.Sire!=0&&l.Sire==l.Dam||l.Selected is <0 or >Genome.TraitLoci/2)return false;  // ↳ Verknüpft die Teilausdrücke mit <
             if(l.Founder){  // ↳ Führt den Zweig aus, wenn l.Founder
                 if(l.Dam!=0||l.Sire!=0||l.Generation!=0||l.Filial!=1||l.Seeds!=0||l.Saved!=0||l.Name!=null||l.Mutant||l.Bed!=0||l.Selected!=0||  // ↳ Liefert false, falls l.Dam!=0||l.Sire!=0||l.Generation!=0||l…
@@ -417,9 +427,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         var strain=Line(line)!;  // ↳ Initialisiert strain mit Line(line)!
         string crop=strain.Crop;  // ↳ Initialisiert crop mit strain.Crop
         _=Books; // Vor dem Abgang den bisherigen Bestand bewerten.  // ↳ Setzt _ auf Books
-        int free=FreeOf(crop,line),before=Supply(crop),grade=strain.SeedGrade;  // ↳ Legt free, before, grade vom Typ int an
-        strain.Seeds-=free;F.Seeds[crop]-=free;  // ↳ Zieht free von strain.Seeds ab
-        strain.Grade=strain.Seeds==0?0:Math.Clamp(strain.Grade-free*grade,0,2*strain.Seeds);  // ↳ Setzt strain.Grade auf je nach strain.Seeds==0 entweder 0 oder Math.Clamp(strain…
+        int free=FreeOf(crop,line),before=Supply(crop);  // ↳ Reservierte Portionen bleiben im Posten.
+        strain.Take(free);F.Seeds[crop]-=free;  // ↳ Lagerzeit und Güte anteilig ausbuchen.
         if(strain.Seeds==0&&ChosenSeed(crop)==line)Diary.Bank!.Sow.Remove(crop);  // ↳ Entfernt crop aus Diary.Bank!.Sow, falls strain.Seeds==0&&ChosenSeed(crop)==line
         DropInput(crop,before);  // ↳ Ruft DropInput auf
         Note(BreedingEvent.Discard,line,0,free);  // ↳ Ruft Note auf
@@ -444,9 +453,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     }  // ↳ Ende von SeedIn
     void SeedOut(string crop,int line,int portions){  // ↳ Definiert die Aktion SeedOut
         if(Line(line) is not {} strain)return; // Trade seed is the rest of F.Seeds.  // ↳ Beendet den Aufruf, falls Line(line) is not {} strain
-        int grade=strain.SeedGrade;  // ↳ Initialisiert grade mit strain.SeedGrade
-        strain.Seeds-=portions;strain.Sown++;  // ↳ Zieht portions von strain.Seeds ab
-        strain.Grade=strain.Seeds==0?0:Math.Clamp(strain.Grade-portions*grade,0,2*strain.Seeds);  // ↳ Setzt strain.Grade auf je nach strain.Seeds==0 entweder 0 oder Math.Clamp(strain…
+        strain.Take(portions);strain.Sown++;  // ↳ Nur der auf dem Beet verwendete Anteil verlässt die Saatgutbank.
         if(strain.Seeds==0&&ChosenSeed(crop)==line)Diary.Bank!.Sow.Remove(crop);  // ↳ Entfernt crop aus Diary.Bank!.Sow, falls strain.Seeds==0&&ChosenSeed(crop)==line
     }  // ↳ Ende von SeedOut
 
