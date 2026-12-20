@@ -44,9 +44,19 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(h.Goal!=null){  // ↳ Die Auswahl lässt sich unabhängig von allen anderen Hinweisen lösen.
             Button(185,643,302,50,h.GoalHidden?"Hinweis anzeigen":"Hinweis ausblenden",()=>Prefs(V.HelpState with{GoalHidden=!h.GoalHidden}),size:17,control:"Zielhinweis wechseln");  // ↳ Der Zugriff bleibt im Menü erhalten.
             Button(503,643,292,50,"Vorhaben abwählen",()=>Prefs(V.HelpState with{Goal=null,GoalHidden=false}),size:17,control:"Ziel lösen");  // ↳ Lässt Betrieb und Anbau unberührt.
+            if(!h.GoalHidden)Button(811,643,276,50,"Frei spielen",PauseGoal,size:17,control:"Vorhaben pausieren",advice:"Blendet das Vorhaben aus und kehrt zum Hof zurück. Die Wahl bleibt gespeichert.");  // ↳ Überlässt der Person die Wahl zwischen Pause und dauerhaftem Lösen.
         }  // ↳ Ende der freiwilligen Auswahl.
+        if(DueToday>0){  // ↳ Der Hinweis bleibt auch beim Wechsel des Vorhabens sichtbar und berücksichtigt Küche und Stall.
+            T($"Heute fällig   ·   {DueToday} Stück",185,747,760,19,Rust,false,true);  // ↳ Zählt die Waren aus derselben Quelle wie der Betrieb.
+            Button(1103,722,312,47,"Im Betrieb prüfen",()=>App.Open("farm"),size:17,control:"Vorhaben Frist");  // ↳ Die Prüfung löst keinen Verkauf aus und ändert das Vorhaben nicht.
+        }else if(h.Goal is {} goal)T(h.GoalHidden?GoalTitle(goal)+" bleibt gespeichert. Wähle „Wieder anheften“, um weiterzumachen.":"Mit „Frei spielen“ pausierst du dein Vorhaben. Unter „Mehr → Möglichkeiten“ findest du es wieder.",185,747,1228,17,Fade);  // ↳ Zeigt den Rückweg auch nach einer längeren Pause.
         Button(1103,643,312,50,"Zurück zum Hof",()=>App.Open(""),size:17,control:"Ziele schließen");  // ↳ Freies Spielen bleibt ohne Entscheidung möglich.
     }  // ↳ Ende der Vorhabenauswahl.
+    void PauseGoal(){  // ↳ Kehrt ohne Auftrag zum freien Hof zurück, auch wenn schon vor dem Hofaufbau ein Ziel gewählt war.
+        settled=false;  // ↳ Schließt die Karte zum erfolgreichen Aufbau.
+        if(V.HelpState is {Goal:not null,GoalHidden:false} h)Prefs(h with{GoalHidden=true});  // ↳ Nur die Markierung pausiert. Lernweg, Warnungen und Hofpost bleiben erhalten.
+        App.Open("");  // ↳ Verlässt das Menü ohne Werkzeugwechsel.
+    }  // ↳ Ende der freiwilligen Pause.
     void ResetJourney(){choosingGoal=journey=noticeSettings=false;reading=null;choices=[];}  // ↳ Definiert die Aktion ResetJourney
     internal string GoalTip(string key)=>key switch{  // ↳ Die Hinweiszeile berechnet weder Lieferwege noch Versuchslisten.
         "trial" when V.Diary.Trials?.Runs.Any(IsPeaStudy)==true=>"Erbsen beobachten",  // ↳ Führt zum bereits laufenden Vergleich zurück.
@@ -231,7 +241,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             else if(note.Path!="")Button(810,674,300,54,"Möglichkeit ansehen",()=>OpenJourney(note.Path),true);  // ↳ Sonst gilt die Bedingung note.Path!=""
             return;  // ↳ Beendet den Aufruf
         }  // ↳ Ende von Bedingung reading is {} note
-        LinkButton(730,103,202,45,choosingGoal?"Möglichkeiten":"Eigene Vorhaben",()=>{choosingGoal=!choosingGoal;noticeSettings=false;},size:17,control:"Vorhaben wechseln");  // ↳ Die bisherige Übersicht behält ihre Auswahl beim Reiterwechsel.
+        LinkButton(730,103,202,45,choosingGoal?"Möglichkeiten":V.HelpState.GoalHidden?"Vorhaben pausiert":"Eigene Vorhaben",()=>{choosingGoal=!choosingGoal;noticeSettings=false;},size:17,control:"Vorhaben wechseln");  // ↳ Die bisherige Übersicht behält ihre Auswahl beim Reiterwechsel.
         LinkButton(946,103,198,45,"Post   ·   "+App.News.Count(n=>!n.Read)+" neu",()=>App.Open("inbox"));  // ↳ Ruft LinkButton auf
         LinkButton(1158,103,201,45,noticeSettings?"Zur Übersicht":"Hinweise anpassen",()=>{choosingGoal=false;noticeSettings=!noticeSettings;},size:17);  // ↳ Ruft LinkButton auf
         if(choosingGoal){GoalChoices();return;}  // ↳ Kein Eingabeziel der darunterliegenden Liste bleibt aktiv.
