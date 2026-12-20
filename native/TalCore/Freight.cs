@@ -149,7 +149,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         DealWeek[] Projection(int count){  // ↳ Vergleicht alle betroffenen Abende vor und nach dieser tatsächlichen Entnahme.
             var taken=cargo.Take(count).GroupBy(id=>id).ToDictionary(g=>g.Key,g=>g.Count());  // ↳ Zählt auch mehrere Stücke derselben Charge richtig.
             return contracts.SelectMany(d=>DealSchedule(d.Next,d.Units,d.Grade,lots.Where(l=>l.K==d.K).Select(l=>new DealSupply(F.Day,l.Until,l.Q,  // ↳ Nur bis zur Abholung haltbare Ware der passenden Kultur zählt.
-                Math.Max(0,l.Free-taken.GetValueOrDefault(l.Id)))),d.Schedule,d.Done+d.Missed,d.AllowPartial,contracts.Where(o=>o!=d&&o.K==d.K))).OrderBy(w=>w.Day).ToArray();  // ↳ Frühere Vertragsentnahmen stehen später nicht noch einmal zur Verfügung.
+                Math.Max(0,l.Free-taken.GetValueOrDefault(l.Id)))),d.OpenSchedule,d.Done+d.Missed,d.AllowPartial,contracts.Where(o=>o!=d&&o.K==d.K))).OrderBy(w=>w.Day).ToArray();  // ↳ Frühere Vertragsentnahmen stehen später nicht noch einmal zur Verfügung.
         }  // ↳ Ende der gemeinsamen Fristprüfung.
         var before=Projection(0);var after=Projection(cargo.Length);  // ↳ Der Vergleich verwendet keine ungesicherte Ernte.
         int stock=before[0].Evening.Stock,remaining=after[0].Evening.Stock;  // ↳ Die nächste Fälligkeit bleibt von der ersten zusätzlichen Lücke unterscheidbar.

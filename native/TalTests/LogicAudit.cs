@@ -24,7 +24,7 @@ static class LogicAudit  // ↳ Definiert die Klasse LogicAudit
         public int Variant;  // ↳ Legt Variant vom Typ int an
         public string Last = "";  // ↳ Initialisiert Last mit ""
         // Own tally of the integrity rules (BP-115.03), independent of the bounded histories of the game.
-        public readonly Dictionary<(int Signed,int First),((string,string,int,int,decimal,decimal,decimal,DealCycle,DealRate?,bool) Terms,int Settled)> Deals=[];  // ↳ Verschiedene Verträge desselben Tages bleiben auch nach Wechsel der Reihenfolge getrennt.
+        public readonly Dictionary<(int Signed,int First),((string,string,int,int,decimal,decimal,decimal,DealCycle,DealRate?,bool) Terms,int Settled,int Last)> Deals=[];  // ↳ Verschiedene Verträge desselben Tages bleiben auch nach Wechsel der Reihenfolge getrennt.
         public readonly HashSet<(int, int, string, string, int, string?, decimal)> RuleSeen = [];  // ↳ Initialisiert RuleSeen mit []
         public readonly Dictionary<(int Day, string Rule), (int Count, decimal Spent)> RuleDay = [];  // ↳ Initialisiert RuleDay mit []
         public readonly Dictionary<(int Day, string Rule), (int Daily, int Budget)> RuleLimit = [];  // ↳ Initialisiert RuleLimit mit []
@@ -1019,7 +1019,7 @@ static class LogicAudit  // ↳ Definiert die Klasse LogicAudit
         foreach (var d in v.Contracts)  // ↳ Auch spätere Verträge gehören zur unabhängigen Prüfung.
         {  // ↳ Beginn der Vertragsprüfung.
             var identity=(d.Signed,d.Signed+(d.Schedule.Start??3));  // ↳ Der erste feste Abholabend bleibt über Teilzahlungen hinweg eindeutig.
-            for(int slot=0;slot<d.Schedule.Count;slot++)if(!dates.Add(identity.Item2+slot*d.Schedule.Every))run.Note("P0 Doppelte Hausabholung",d.K);  // ↳ Prüft jeden Abend aller noch wirksamen Zusagen.
+            for(int slot=0;slot<d.Schedule.Count-(d.Notice?.Released??0);slot++)if(!dates.Add(identity.Item2+slot*d.Schedule.Every))run.Note("P0 Doppelte Hausabholung",d.K);  // ↳ Prüft jeden Abend aller noch wirksamen Zusagen.
             var terms = (d.Buyer, d.K, d.Units, d.Grade, d.Price, d.Penalty, d.Bonus, d.Schedule, d.Rate, d.AllowPartial);  // ↳ Vergleicht Laufzeit und Preisgrundlage über alle Prüfungsschritte hinweg.
             int settled = d.Done + d.Missed;  // ↳ Initialisiert settled mit d.Done + d.Missed
             if (run.Deals.TryGetValue(identity,out var seen))  // ↳ Vergleicht dieselbe Vereinbarung auch nach einer zwischenzeitlichen Fremdabholung.
@@ -1047,10 +1047,10 @@ static class LogicAudit  // ↳ Definiert die Klasse LogicAudit
                 }  // ↳ Ende der einzelnen Prüfung.
                 if (filled!=d.Done) run.Note("P0 Teilmengen als Vollerfolg", d.K);  // ↳ Nur die unabhängige Anzahl voller Abende darf den Bonus bestimmen.
             }  // ↳ Ende der Zusatzprüfung bei ausdrücklicher Teilklausel.
-            run.Deals[identity]=(terms,settled);  // ↳ Erst nach allen Gegenprüfungen den neuen Fortschritt merken.
+            run.Deals[identity]=(terms,settled,d.Notice?.LastDay??identity.Item2+d.Schedule.Span);  // ↳ Erst nach allen Gegenprüfungen den neuen Fortschritt merken.
         }  // ↳ Ende der einzelnen Verträge.
         foreach(var pair in run.Deals.Keys.Where(k=>!dates.Contains(k.First)).ToArray()){  // ↳ Beendete Verträge benötigen keinen dauerhaften Verlauf.
-            if(pair.First+(run.Deals[pair].Terms.Item8.Count-1)*run.Deals[pair].Terms.Item8.Every>=v.F.Day)run.Note("P0 Vertrag vor der letzten Abholung verloren",pair.First.ToString());  // ↳ Ein neuer Entwurf darf keine laufende Zusage verdrängen.
+            if(run.Deals[pair].Last>=v.F.Day)run.Note("P0 Vertrag vor der letzten Abholung verloren",pair.First.ToString());  // ↳ Ein neuer Entwurf darf keine laufende Zusage verdrängen.
             run.Deals.Remove(pair);  // ↳ Eine beendete Vereinbarung erscheint beim nächsten Schritt nicht erneut.
         }  // ↳ Ende der Vertragsbereinigung.
         if (v.S.Rules is { } book)  // ↳ Führt den Zweig aus, wenn v.S.Rules is { } book

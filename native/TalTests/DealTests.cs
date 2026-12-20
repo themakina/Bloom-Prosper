@@ -533,6 +533,35 @@ static class DealTests  // ↳ Definiert die Klasse DealTests
         }  // ↳ Ende der Abrechnungsvarianten.
         Console.WriteLine("OK ABHOLMENGE · 1 bis 8 je Abend, erste Lücke, Preisaufschlüsselung, zwei Abende mit und ohne Teilmenge nach Laden");  // ↳ Nur nach vollständiger Kassenprüfung ausgeben.
     }  // ↳ Ende der Mengenprobe.
+    static void EndAfterNext(){  // ↳ Die nächste Zusage gilt auch nach einer bewussten Kündigung weiter.
+        const string k="pumpkin";var farm=Valley.Create(263);farm.F.Money=200;  // ↳ Zwei Abnehmer teilen sich diesen Vorrat.
+        var q=farm.DealQuote(k,new(4,2){Start=1},true,quantity:2,buyer:"inn");Good(farm.SignDeal(q));  // ↳ Abende zwei, vier, sechs und acht.
+        var other=farm.DealQuote(k,new(1,7){Start=2},quantity:1,buyer:"mill");Good(farm.SignDeal(other));  // ↳ Die fremde Abholung an Tag drei bleibt erhalten.
+        var stale=farm.QuoteDealExit(farm.Deal!)!;var snapshot=ValleyStore.Encode(farm);  // ↳ Die Vorschau löst weder Kündigung noch Zahlung aus.
+        Check(stale is {OriginalEnd:8,Notice:{LastDay:2,Released:3},Advance:0,Refund:0}&&stale.ReleasedValue==3*q.Price&&stale.LostBonus==q.Bonus&&  // ↳ Kein Vorschuss ist zurückzuzahlen.
+            !farm.CancelDeal(stale with{ReleasedValue=0}).Ok&&snapshot.SequenceEqual(ValleyStore.Encode(farm)),"Keine Wirkung eines geänderten Entwurfs");  // ↳ Auch vermeintlich günstigere Folgen verlangen eine neue Gegenüberstellung.
+        Good(farm.Finish());Check(!farm.CancelDeal(stale).Ok&&farm.Deal!.Notice==null,"Kein Antrag vom Vortag");  // ↳ Der Abholtag wird separat nochmals geprüft.
+        foreach(int n in new[]{1,2}){  // ↳ Einmal hat der Hof schon eine Strafe gezahlt, einmal alle bisherigen Stücke geliefert.
+            var v=Reload(farm);Supply(v,k,n,1);Good(v.Finish());v=Reload(v);  // ↳ Auf Tag drei ist die Mühle zuerst dran.
+            var inn=v.Contracts.Last();var mill=v.Deal!;var offer=v.QuoteDealExit(inn)!;decimal cash=v.F.Money;  // ↳ Den späteren Vertrag ausdrücklich auswählen.
+            Check(v.QuoteDealExit(mill)==null&&offer.LostBonus==(n==1?0:q.Bonus)&&offer.Notice is {LastDay:4,Released:2},"Nur der noch erreichbare Bonus entfällt");  // ↳ Die frühere Strafe ist unabhängig.
+            Supply(v,k,3,1);Good(v.CancelDeal(offer));  // ↳ Zwei Stück bleiben für das Gasthaus und eines für die Mühle.
+            Check(!v.CancelDeal(offer).Ok&&v.Deal==mill&&v.F.Money==cash&&v.Stock==3&&v.RemainingDealWeeks(inn).Single().Day==4,"Keine Rückzahlung und kein Eingriff in den anderen Vertrag");  // ↳ Doppelklick bleibt folgenlos.
+            v=Reload(v);inn=v.Contracts.Last();  // ↳ Kündigungsbeleg und frühere Zahlungen müssen gemeinsam laden.
+            Check(inn.Notice==offer.Notice&&inn.Pickups![0].Units==n&&inn.Pickups[0].Fee==(n==1?q.Penalty:0)&&  // ↳ Auch eine frühere Teilabnahme bleibt nachvollziehbar.
+                v.DealQuote(k,new(1,7),quantity:1,buyer:"mill").Ok,"Der entfallene Abend sechs wird frei");  // ↳ Neue Zusagen dürfen wieder auf frei gewordene Abende zugreifen.
+            var bad=Reload(v);var edited=bad.Contracts.Last();edited.Notice=edited.Notice! with{LastDay=6};Reject(bad);  // ↳ Kein Verschieben des letzten Abends im laufenden Vertrag.
+            string Text(SupplyDeal d)=>System.Text.Json.JsonSerializer.Serialize(d,Data.Json);  // ↳ Gezielter Austausch ausschließlich der Kündigungsfrist im vollständigen Stand.
+            try{ValleyStore.Decode(MigrationTests.Edit(ValleyStore.Encode(v),Text(inn),Text(edited),"BPTAL02\n"));Check(false,"Verschobene Restpflicht geladen");}  // ↳ Auch nach der Sicherung gilt derselbe letzte Termin.
+            catch(InvalidDataException e)when(e.Message.Contains("(Liefervertrag)")){}  // ↳ Nur die fachlich richtige Ablehnung gilt.
+            Good(v.Finish());v=Reload(v);Check(v.Stock==2&&v.Deal!.Buyer=="inn"&&v.F.Money==cash+other.Price+other.Bonus,"Andere Vereinbarung voll erfüllt");  // ↳ Der Einzelbonus der Mühle bleibt unberührt.
+            Good(v.Finish());v=Reload(v);Check(v.Deal==null&&v.Stock==0&&v.F.Money==cash+other.Price+other.Bonus+q.Price&&Booked(v,"Vertragsbonus",true)==0,"Verbindliche letzte Lieferung ohne Restbonus");  // ↳ Selbst nach zwei vollen Zahlungen gibt es keinen Bonus für die aufgegebene Folge.
+            decimal final=v.F.Money;Until(ref v,9);Check(v.F.Money==final,"Keine Reststrafe für entfallene Termine");  // ↳ Beide entfallenen Abende bleiben ohne Buchung.
+        }  // ↳ Ende der Vergleiche mit und ohne bisherige Strafe.
+        Good(farm.CancelDeal(farm.QuoteDealExit(farm.Deal!)!));Good(farm.Finish());  // ↳ Zusätzlich ohne Vorrat am letzten verbindlichen Abend prüfen.
+        Check(farm.Deal!.Buyer=="mill"&&Booked(farm,"Vertragsstrafe",false)==q.Penalty,"Letzter Fehlabend trotz Kündigung");  // ↳ Eine Kündigung ersetzt keine fällige Zahlung.
+        Console.WriteLine("OK VERTRAGSENDE · nächster Abend bleibt, keine Vorschüsse oder Erstattung, frühere Teilzahlung und Strafe, zweite Zusage, Laden und zwei entfallene Abende");  // ↳ Protokolliert die tatsächlichen Zahlungen.
+    }  // ↳ Ende der Kündigungsprobe.
     static void ParallelPickups(){  // ↳ Zwei Betriebe verlangen dieselbe Ware an abwechselnden Abenden.
         const string k="pumpkin";var v=Valley.Create(263);v.F.Money=200;Supply(v,k,5,1);  // ↳ Fünf Kürbisse decken zwei volle und eine halbe Abholung.
         var mill=v.DealQuote(k,new(2,2){Start=2},true,quantity:2,buyer:"mill");  // ↳ Die später fällige Mühle unterschreibt zuerst.
@@ -1110,6 +1139,7 @@ static class DealTests  // ↳ Definiert die Klasse DealTests
         MissedBeforeRepayment();  // ↳ Prüft gleichzeitig fällige Lieferung und Rate.
         MinimumGrade();  // ↳ Prüft die Gütewahl vor dem Standardablauf.
         Quantities();  // ↳ Prüft die vereinbarte Stückzahl vor den unterschiedlichen Vorlaufzeiten.
+        EndAfterNext();  // ↳ Die Kündigung beendet nur die gewählte Zusage nach dem nächsten Abend.
         ParallelPickups();  // ↳ Prüft konkurrierende Ware einschließlich der tatsächlichen Geldbewegung.
         WideDates();  // ↳ Längste und kürzeste Folgen vor den historischen Standardproben prüfen.
         FirstDates();  // ↳ Vergleicht die zusätzlichen Ersttermine mit den bisherigen Folgen.

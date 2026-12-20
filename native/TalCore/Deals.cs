@@ -42,6 +42,11 @@ public readonly record struct DealPickup(int Day,int Units,decimal Paid,decimal 
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public DealBefore? Before {get;init;}  // ↳ Nur die freiwillige Teilabholung braucht die Werte vor der Buchung.
 }  // ↳ Ende des Abholbelegs.
 
+public sealed record DealNotice(int Requested,int LastDay,int Released);  // ↳ Merkt die bewusste Kündigung vor dem letzten weiterhin fälligen Abend.
+public sealed record DealExit(SupplyDeal Contract,DealNotice Notice,int OriginalEnd,decimal ReleasedValue,decimal LostBonus){  // ↳ Diese Vorschau selbst gehört nicht zum Spielstand.
+    public decimal Advance=>0m;  // ↳ Hausverträge zahlen ausschließlich bei Übergabe, nie vorab.
+    public decimal Refund=>Advance;  // ↳ Für frei werdende Abende wurde deshalb kein Vorschuss eingenommen.
+}  // ↳ Ende der Gegenüberstellung vor einer Kündigung.
 public sealed class SupplyDeal  // ↳ Definiert die Klasse SupplyDeal
 {  // ↳ Beginn von SupplyDeal
     public string Buyer="",K="";  // ↳ Legt Buyer, K vom Typ string an
@@ -50,6 +55,8 @@ public sealed class SupplyDeal  // ↳ Definiert die Klasse SupplyDeal
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public ImmutableList<DealPickup>? Pickups;  // ↳ Nur für abgeschlossene Termine eines noch laufenden Neuvertrags.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public DealCycle? Cycle;  // ↳ Lässt die gespeicherte Standardfolge auch in Altständen unverändert.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public bool AllowPartial;  // ↳ Alte und unveränderte Verträge verlangen die volle Menge.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public DealNotice? Notice;  // ↳ Alte und ungekündigte Verträge brauchen kein Zusatzfeld.
+    [JsonIgnore] public DealCycle OpenSchedule=>Notice==null?Schedule:Schedule with{Count=Done+Missed+1,Every=Done+Missed==0?Valley.DealEvery:Schedule.Every};  // ↳ Nur der Plan endet früher, die unterschriebene Folge und ihre Bonusbedingung bleiben unverändert.
     [JsonIgnore] public DealCycle Schedule=>Cycle??DealCycle.Standard;  // ↳ Alle Verbraucher lesen dieselbe wirksame Terminfolge.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public ImmutableList<int>? LimitedDays;  // ↳ Nur die tatsächlich an der Buchungsgrenze ausgefallenen Abende festhalten.
     [JsonIgnore] public int Blocked=>LimitedDays?.Count??0;  // ↳ Teilmenge der verstrichenen Termine ohne Abholung, auch bei älteren Verträgen.
@@ -104,10 +111,10 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     public const int DealMaxLead=28,DealMaxGap=28;  // ↳ Der letzte Abend liegt spätestens 112 Tage nach der Zusage und damit innerhalb der Tagesberichte.
     public const decimal DealPenaltyShare=.25m,DealBonusShare=.1m;  // ↳ Legt DealPenaltyShare, DealBonusShare vom Typ decimal an
     readonly record struct DealStamp(string Buyer,string K,int Units,int Grade,int Signed,int Next,int Done,int Missed,  // ↳ Bindet Vertrag und bereits abgerechnete Termine an diesen Hof.
-        decimal Price,decimal Penalty,decimal Bonus,DealCycle? Cycle,DealRate? Rate,ImmutableList<DealPickup>? Pickups,ImmutableList<int>? LimitedDays,bool AllowPartial);  // ↳ Auch den Grund für ausgefallene Abholungen an die tatsächliche Abrechnung binden.
+        decimal Price,decimal Penalty,decimal Bonus,DealCycle? Cycle,DealRate? Rate,ImmutableList<DealPickup>? Pickups,ImmutableList<int>? LimitedDays,bool AllowPartial,DealNotice? Notice);  // ↳ Auch den Grund für ausgefallene Abholungen an die tatsächliche Abrechnung binden.
     DealStamp[] confirmedDeal=[];  // ↳ Die geprüften Zusagen bleiben bis zur nächsten tatsächlichen Änderung gebunden.
     static DealStamp Stamp(SupplyDeal d)=>new(d.Buyer,d.K,d.Units,d.Grade,d.Signed,d.Next,d.Done,d.Missed,  // ↳ Schützt jeden Vertrag einschließlich des Preisbelegs und aller bisherigen Abholungen.
-        d.Price,d.Penalty,d.Bonus,d.Cycle,d.Rate,d.Pickups,d.LimitedDays,d.AllowPartial);  // ↳ Die Beleglisten sind unveränderlich.
+        d.Price,d.Penalty,d.Bonus,d.Cycle,d.Rate,d.Pickups,d.LimitedDays,d.AllowPartial,d.Notice);  // ↳ Die Beleglisten sind unveränderlich.
     DealStamp[] DealState()=>Contracts.Select(Stamp).ToArray();  // ↳ Nur nach Laden, bestätigter Unterschrift oder echter Abrechnung neu erfassen.
     internal bool DealIntact{  // ↳ Verhindert eine nachträglich geänderte Zusage auch unter den später fälligen Verträgen.
         get{  // ↳ Prüft den üblichen Einzelvertrag ohne dauernde Listenbildung.
@@ -129,7 +136,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         confirmedDeal=DealState();  // ↳ Bindet alle Verträge zugleich.
     }  // ↳ Ende der zeitlichen Einordnung.
     public static IEnumerable<int> PickupDays(SupplyDeal d){  // ↳ Nur noch offene Abende tragen zur Planung bei.
-        for(int i=d.Done+d.Missed;i<d.Schedule.Count;i++)yield return d.Next+(i-d.Done-d.Missed)*d.Schedule.Every;  // ↳ Die bereits gebuchten Stücke stehen nicht ein zweites Mal zur Verfügung.
+        for(int i=d.Done+d.Missed;i<d.OpenSchedule.Count;i++)yield return d.Next+(i-d.Done-d.Missed)*d.Schedule.Every;  // ↳ Die bereits gebuchten Stücke stehen nicht ein zweites Mal zur Verfügung.
     }  // ↳ Ende der offenen Termine.
     public SupplyDeal? ContractFor(string k)=>S.Deal?.K==k?S.Deal:S.FurtherDeals?.FirstOrDefault(d=>d.K==k);  // ↳ Die Verkaufsansicht sucht zuerst die gewählte Ware.
     public SupplyDeal? Deal=>S.Deal;  // ↳ Deal liefert S.Deal
@@ -192,7 +199,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     }  // ↳ Ende der verfügbaren Quellen.
     public IReadOnlyList<DealWeek> RemainingDealWeeks()=>S.Deal is {} d?RemainingDealWeeks(d):[];  // ↳ Alte Aufrufe beziehen sich weiterhin auf den nächsten Vertrag.
     public IReadOnlyList<DealWeek> RemainingDealWeeks(SupplyDeal d)=>DealSchedule(d.Next,d.Units,d.Grade,DealSources(d.K),  // ↳ Berücksichtigt auch frühere Abholungen aus konkurrierenden Zusagen derselben Ware.
-        d.Schedule,d.Done+d.Missed,d.AllowPartial,Contracts.Where(other=>other!=d&&other.K==d.K));  // ↳ Der eigene Vertrag erscheint nur einmal.
+        d.OpenSchedule,d.Done+d.Missed,d.AllowPartial,Contracts.Where(other=>other!=d&&other.K==d.K));  // ↳ Der eigene Vertrag erscheint nur einmal.
 
     public DealTrip? TodayDealTrip(){  // ↳ Rechnet nur beim Blick auf den fälligen Vertrag, ohne einen Auftrag zu erteilen.
         if(S.Deal is not {} d||d.Next!=F.Day)return null;  // ↳ Künftige Standorte und freie Arbeitszeit sind noch unbekannt.
@@ -323,7 +330,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             var supply=DealSources(k).ToArray();  // ↳ Auch spätere Ernten als Ersatz bis zum letzten alten Termin prüfen.
             foreach(var old in related){  // ↳ Vergleicht alle bisherigen Abnehmer getrennt nach deren eigener Güte.
                 var prior=RemainingDealWeeks(old);  // ↳ Ohne die neue Zusage.
-                var after=DealSchedule(old.Next,old.Units,old.Grade,supply,old.Schedule,old.Done+old.Missed,old.AllowPartial,related.Where(x=>x!=old).Append(proposal));  // ↳ Mit der früheren Abholung.
+                var after=DealSchedule(old.Next,old.Units,old.Grade,supply,old.OpenSchedule,old.Done+old.Missed,old.AllowPartial,related.Where(x=>x!=old).Append(proposal));  // ↳ Mit der früheren Abholung.
                 for(int i=0;i<after.Length;i++){  // ↳ Den ersten zusätzlich gefährdeten Abend über alle Verträge merken.
                     int gap=after[i].Evening.Missing-prior[i].Evening.Missing;  // ↳ Bereits vorher fehlende Ware nicht nochmals melden.
                     if(gap>0&&(displaced==0||after[i].Day<displaced)){displaced=after[i].Day;loss=gap;}  // ↳ Spätere Überschüsse heilen die erste Lücke nicht.
@@ -355,6 +362,21 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         Revision++;  // ↳ Erhöht Revision um eins
         return Yes($"Liefervertrag mit {name}   ·   {(now.Schedule.Count==1?"Abholung":"erste Lieferung")} an Tag {now.First}");  // ↳ Bei einem Einzeltermin gibt es keine Folgelieferung.
     }  // ↳ Ende von SignDeal
+
+    public DealExit? QuoteDealExit(SupplyDeal contract){  // ↳ Die Kündigung beendet die Laufzeit nach dem nächsten ohnehin zugesagten Termin.
+        if(contract==null||FarmClosed||!DealIntact||contract.Notice!=null||!Contracts.Contains(contract))return null;  // ↳ Eine alte Karte oder abgeschlossene Vereinbarung bietet keine Freigabe.
+        int released=contract.Schedule.Count-contract.Done-contract.Missed-1;  // ↳ Der nächste Abend bleibt mit allen Zahlungsbedingungen verbindlich.
+        if(released<1)return null;  // ↳ Am letzten Termin gibt es nichts mehr zu kündigen.
+        return new(contract,new(F.Day,contract.Next,released),contract.Next+released*contract.Schedule.Every,  // ↳ Vergleicht den alten und den neuen letzten Abholtag.
+            released*contract.Price,contract.Missed==0?contract.Bonus:0);  // ↳ Ein schon verwirkter Bonus geht bei der Kündigung nicht ein zweites Mal verloren.
+    }  // ↳ Ende der unverbindlichen Vorschau.
+    public Result CancelDeal(DealExit offer){  // ↳ Ausschließlich die geprüfte Kündigung des ausgewählten Vertrags übernehmen.
+        if(offer==null||QuoteDealExit(offer.Contract)!=offer)return No("Die Vereinbarung hat sich geändert. Prüfe den letzten Abend erneut.");  // ↳ Veraltete, gefälschte und doppelte Bestätigungen bleiben folgenlos.
+        var d=offer.Contract;d.Notice=offer.Notice;confirmedDeal=DealState();  // ↳ Keine Ware entnehmen, kein Geld buchen und keine anderen Abnehmer ändern.
+        string message=$"{Content.Buyers[d.Buyer].Name} · Ende nach Tag {d.Next}. {offer.Notice.Released} weitere Abholungen entfallen. Kein Bonus.";  // ↳ Die letzte fällige Lieferung bleibt ausdrücklich sichtbar.
+        ValleyDirector.Note(F.World,$"Tag {F.Day}: {message}");Revision++;  // ↳ Lager, Saatplan und Betriebsübersicht rechnen ab jetzt mit der kürzeren Frist.
+        return Yes(message);  // ↳ Die Hofkasse bleibt bis zur letzten tatsächlichen Abholung unverändert.
+    }  // ↳ Ende der bestätigten Kündigung.
 
     // At dusk of the delivery day the buyer collects at the farm: the lowest eligible grade first, the oldest lots first.
     // Payment books like a fulfilled request; a missing delivery costs the penalty as far as the cash reaches.
@@ -407,11 +429,12 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         }  // ↳ Ende der Abrechnung für diesen Abend.
         pickup=pickup with{Before=before};  // ↳ Eine freiwillige Teilklausel bindet auch die leeren und technisch blockierten Abende an ihren Ausgangszustand.
         RememberPickup(d,pickup);  // ↳ Noch vor dem Fortschreiben des Vertrags den abgerechneten Termin am eigenen Hof merken.
-        if(d.Done+d.Missed<d.Schedule.Count)d.Next+=d.Schedule.Every;  // ↳ Berechnet nur für noch laufende Verträge einen Folgetermin.
-        if(d.Done+d.Missed>=d.Schedule.Count){  // ↳ Schließt den Vertrag am letzten vereinbarten Abend ab.
+        if(d.Notice==null&&d.Done+d.Missed<d.Schedule.Count)d.Next+=d.Schedule.Every;  // ↳ Berechnet nur für noch laufende Verträge einen Folgetermin.
+        if(d.Notice!=null||d.Done+d.Missed>=d.Schedule.Count){  // ↳ Schließt den Vertrag am letzten vereinbarten Abend ab.
             bool kept=d.Done==d.Schedule.Count;  // ↳ Der volle Bonus wurde bereits zusammen mit der letzten Gutschrift geprüft.
             if(kept&&d.Bonus>0)Game.BookMoney("Vertragsbonus",d.Bonus,d.K);  // ↳ Ruft Game.BookMoney auf, falls kept&&d.Bonus>0
             ValleyDirector.Note(w,kept?$"Tag {F.Day}: Liefervertrag mit {name} erfüllt, Bonus {Euro.Show(d.Bonus)}.":  // ↳ Ruft ValleyDirector.Note auf
+                d.Notice!=null?$"Tag {F.Day}: Vertrag mit {name} nach dem letzten vereinbarten Abend beendet. Kein Bonus.":  // ↳ Auch bei vollständiger letzter Lieferung kein Bonus für die entfallenen Termine.
                 d.AllowPartial?$"Tag {F.Day}: Vertrag mit {name} beendet. {d.Done} voll, {d.Shortfalls} unvollständig, {d.Blocked} gesperrt. Kein Bonus.":  // ↳ Eine bezahlte Teilmenge ist keine ausgefallene Abholung.
                 d.Blocked>0?$"Tag {F.Day}: Liefervertrag mit {name} beendet. Fehlmenge {d.Shortfalls}×, Buchungsgrenze {d.Blocked}×. Kein Bonus.":  // ↳ Die Buchungsgrenze nicht als fehlende Ware ausgeben.
                 d.Schedule.Count==1?$"Tag {F.Day}: Einzelabholung durch {name} ausgefallen. Kein Bonus.":  // ↳ Bei einem einzigen Termin gibt es keine Folgeabholung.
@@ -482,7 +505,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         foreach(var d in Contracts){  // ↳ Jeder geladene Vertrag muss für sich gültig und zeitlich eindeutig sein.
             if(d.Next<=last||!ValidAgreement(d))return false;  // ↳ Eine vertauschte Reihenfolge könnte die tatsächliche Mitternachtsabrechnung verhindern.
             last=d.Next;  // ↳ Prüft die Reihenfolge nach der jeweils nächsten Fälligkeit.
-            for(int i=0;i<d.Schedule.Count;i++)if(!days.Add(d.Signed+d.Schedule.Lead+i*d.Schedule.Every))return false;  // ↳ Derselbe Übergabeabend darf keinen zweiten Vertrag belegen.
+            for(int i=0;i<d.OpenSchedule.Count;i++)if(!days.Add(d.Signed+d.Schedule.Lead+i*d.Schedule.Every))return false;  // ↳ Derselbe Übergabeabend darf keinen zweiten Vertrag belegen.
         }  // ↳ Ende der Einzelprüfungen.
         return true;  // ↳ Auch alte Höfe ohne zweite Zusage bleiben unverändert.
     }  // ↳ Ende der gemeinsamen Vertragsprüfung.
@@ -507,6 +530,11 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 rate.Unit!=ValleyDirector.RewardFor(rate.MarketUnit,1,b,rate.Relations)||  // ↳ Ermittelt den gebundenen Stückpreis aus dem ursprünglichen Ansatz.
                 d.Price!=rate.Unit*d.Units)return false;  // ↳ Erkennt gemeinsam veränderte Preise, Strafen und Boni vor dem Laden.
         }  // ↳ Ende der Belegprüfung.
+        if(d.Notice is {} notice){  // ↳ Der feste Preisbeleg behält die ursprüngliche Laufzeit und die unveränderten früheren Zahlungen.
+            int settled=d.Done+d.Missed;  // ↳ Vorherige Lieferungen und Fehltermine bleiben abgeschlossen.
+            if(notice.Requested<d.Signed||notice.Requested>day||notice.LastDay!=d.Next||notice.Released<1||notice.Released!=schedule.Count-settled-1||  // ↳ Die Kündigung kann nur genau einen kommenden Abend stehen lassen.
+                settled>0&&notice.Requested<=d.Next-schedule.Every)return false;  // ↳ Kein nachträglich erfundener Antrag vor einer schon erledigten Abholung.
+        }  // ↳ Ende der Prüfung des Änderungsbelegs.
         return d.Done+d.Missed<schedule.Count&&  // ↳ Ein gespeicherter Vertrag braucht mindestens einen offenen Termin.
             d.Next==d.Signed+schedule.Lead+(d.Done+d.Missed)*schedule.Every&&d.Next>=day&&ValidPickups(d)&&  // ↳ Der Vorlauf gilt einmal, nur abgerechnete Abende verschieben den nächsten Termin.
             d.Price>0&&Euro.Valid(d.Price*schedule.Count)&&d.Penalty==Euro.Round(d.Price*DealPenaltyShare)&&  // ↳ Prüft Gesamtpreis und Strafe je ausgefallener Abholung.
