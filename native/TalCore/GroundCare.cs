@@ -8,9 +8,10 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     internal static bool GardenWork(string tool)=>tool is "mow" or "prune" or "nurse" or "uproot" or "dandelion";  // ↳ Pflege und Wildsalat belegen jeweils einen eigenen Arbeitsgang.
 
     public bool DandelionAt(Cell c)=>c.Inside&&F.Season!=3&&F.Weather!="snow"&&  // ↳ Im Winter und bei Schneefall ist kein Wildsalat verfügbar.
-        Wind.Noise(S.Seed,c.X,c.Z,120)<1f/32&&FloraAt(c) is {Height:>72,Flowers:>46,Shrubs:<10}&&  // ↳ Die feste Streuung für FL-120 verwendet dieselbe Blüten- und Nachwuchsgrenze wie die Wiese.
+        (Diary.Nature?.Land?.Dandelions?[c.Index]>0||Wind.Noise(S.Seed,c.X,c.Z,120)<1f/32)&&FloraAt(c) is {Height:>72,Flowers:>46,Shrubs:<10}&&  // ↳ Alte Standorte und neu angeflogene Rosetten brauchen dieselbe offene Wiese.
         MeadowAllowed(c);  // ↳ Nur freie Wiese auf eigenem Grund, abseits von Zugängen.
 
+    public bool SeedHeadAt(Cell c)=>c.Inside&&Diary.Nature?.Land?.Dandelions?[c.Index]==2&&DandelionAt(c);  // ↳ Nur sichtbare reife Samenstände sind Pusteblumen.
     Result WildSalad(Cell c){  // ↳ Vor dem Losgehen und vor dem Pflücken gelten dieselben Voraussetzungen.
         if(!DandelionAt(c))return No("Hier wächst gerade kein Löwenzahn. Nach dem Mähen müssen Gras und Blüten nachwachsen.");  // ↳ Ein entfernter Bestand kann nicht erneut geerntet werden.
         if(S.Body.Hunger<1)return No("Du bist noch satt. Lass den Löwenzahn stehen.");  // ↳ Verbraucht keine Blätter ohne Hunger.
@@ -175,6 +176,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     {  // ↳ Beginn von FinishGardenWork
         if(j.Tool=="dandelion"){  // ↳ Bei Ankunft kann sich der Bestand seit der Vorschau geändert haben.
             var ready=WildSalad(j.Goal);if(!ready.Ok)return ready;  // ↳ Erst nach erneuter Prüfung wird die Pflanze genutzt.
+            if(LandMemory().Dandelions is {} stages)stages[j.Goal.Index]=0;  // ↳ Pflücken verhindert den nächsten Samenflug.
             LandMemory().Flowers[j.Goal.Index]=9;  // ↳ Die Rosette treibt wie nach der Mahd neu aus. Gras und Nachbarpflanzen bleiben stehen.
             GroundRevision++;CoverRevision++;  // ↳ Auch bei unverändertem Bodenbelag die sichtbaren Blüten erneuern.
             S.Body=S.Body with{Hunger=Math.Max(0,S.Body.Hunger-5)};  // ↳ Der kleine Salat sättigt weniger als eine Mahlzeit.

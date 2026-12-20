@@ -67,6 +67,41 @@ internal static class HabitatTests  // ↳ Definiert die Klasse HabitatTests
         Console.WriteLine("OK SCHNITTKRÄUTER · Schnittlauch, Lavendel, Minze, letzter Durchgang, Austrieb, Ernte, Entfernen, Abbruch, Aussaat und Laden");  // ↳ Gibt "OK SCHNITTKRÄUTER ·… aus
         Console.WriteLine("OK MÄHPINSEL · vier markierte Meter, freie Lücke, Schutz von Beet und fremdem Grundstück, Doppelmarkierung und Laden");  // ↳ Gibt "OK MÄHPINSEL · vier markierte… aus
     }  // ↳ Ende von CutTests
+    static void DandelionDrift(){  // ↳ Gleiche Wiesen mit und ohne Löwenzahn vor dem ersten flächigen Blühen.
+        var v=Valley.Create(263);Cell plant=new(3,1);  // ↳ Echter Ausgangsstandort auf freier Wiese.
+        v.SetNature(HabitatSettings.Natural with{Spread=2});  // ↳ Ausbreitung auf Mittel.
+        var ground=v.Diary.Nature!.Land=new();  // ↳ Gleichmäßiges junges Gras und wenige Blüten.
+        var wind=Wind.At(v.S.Seed,v.F.Day,v.F.Weather,14);  // ↳ Die lokale Richtung statt einer festen Weltachse.
+        var (x,z)=v.Climate.Step(plant.Index,wind);var next=plant.Offset(x,z);  // ↳ Genau ein Schritt aus dem Bestand.
+        Array.Fill(ground.Grass,(byte)110);Array.Clear(ground.Flowers);ground.Flowers[plant.Index]=ground.Flowers[next.Index]=49;  // ↳ Unter der regulären Trachtgrenze von 60.
+        v.Diary.Nature.Bees=[new(plant,0,4,0)];  // ↳ Eine Sammlerin unmittelbar bei der Blüte.
+        var plain=Reload(v);plain.Diary.Nature!.Land!.Flowers[plant.Index]=46;  // ↳ Die Vergleichswiese unterschreitet nur hier die Löwenzahngrenze.
+        Check(v.BeeFlights().Single().Flower==plant&&plain.BeeFlights().Count==0,"Frühtracht fehlt oder ohne Blüte");  // ↳ Die reale Flugwahl prüfen.
+        v.LandscapeNight();plain.LandscapeNight();  // ↳ Am selben Abend wächst das Gras unter der Rosette langsamer.
+        Check(v.SeedHeadAt(plant)&&v.BeeFlights().Count==0&&v.FloraAt(plant).Height+2==plain.FloraAt(plant).Height,"Pusteblume und Rasenkonkurrenz");  // ↳ Samenstände liefern keinen eigenen Nektar.
+        v=Reload(v);Check(v.SeedHeadAt(plant),"Pusteblume nach Laden");  // ↳ Tatsächlicher Stand, unabhängig vom angezeigten Modell.
+        var wet=Reload(v);wet.F.Weather="rain";wet.LandscapeNight();  // ↳ Regen verzögert den Flug.
+        Check(wet.SeedHeadAt(plant),"Samenflug im Regen");  // ↳ Reife Köpfe bleiben stehen.
+        var cut=Reload(v);Work(cut,cut.MowBrush([plant],margin:false));  // ↳ Vor dem nächsten trockenen Abend mähen.
+        Check(!v.DandelionAt(next)&&v.MeadowAllowed(next),"Freies Ziel fehlt "+next);  // ↳ Noch keine zweite Pflanze.
+        v.LandscapeNight();cut.LandscapeNight();  // ↳ Kein zweiter Flug aus gerade angewehten Rosetten.
+        Check(v.DandelionAt(next)&&!v.SeedHeadAt(next)&&!cut.DandelionAt(next)&&Reload(v).DandelionAt(next),"Windziel und Mahd "+next);  // ↳ Mähen verhindert Nachkommen.
+        var damaged=Reload(v);damaged.Diary.Nature!.Land!.Dandelions![next.Index]=3;  // ↳ Eine erfundene dritte Reifestufe ist kein gültiger Spielstand.
+        try{ValleyStore.Encode(damaged);throw new InvalidOperationException("Falsche Reifestufe akzeptiert");}catch(InvalidDataException){}  // ↳ Beim Sichern abweisen.
+        var field=Seed();field.F.Options.Weeds=true;field.F.Tiles.Single().Soil.Moisture=90;  // ↳ Gepflegtes Freilandbeet mit ausreichend Wasser.
+        field.SetNature(HabitatSettings.Natural with{Spread=2});  // ↳ Dieselbe Ausbreitungsstufe.
+        var soil=field.Diary.Nature!.Land=new();soil.Dandelions=new byte[Cell.Count];  // ↳ Eine reife Pflanze am windzugewandten Beetrand.
+        var bed=field.By(field.F.Tiles.Single().Id)!;  // ↳ Der richtige Beetrand folgt der tatsächlichen lokalen Luft.
+        Cell source=(from a in Enumerable.Range(-1,4) from b in Enumerable.Range(-1,4) let c=new Cell(a,b)  // ↳ Nur die Nachbarzellen prüfen.
+            where field.MeadowAllowed(c) let step=field.Climate.Step(c.Index,wind) where bed.Has(c.Offset(step.X,step.Z)) select c).First();  // ↳ Keine Quelle auf der Zugangszelle.
+        var clean=Reload(field);soil.Dandelions[source.Index]=2;  // ↳ Einziger Unterschied ist der reife Samenstand.
+        var off=Reload(field);off.F.Options.Weeds=false;  // ↳ Deaktivierte Konkurrenz bleibt deaktiviert.
+        foreach(var f in new[]{field,clean,off})Accept(f.Finish());  // ↳ Mit normalem Wachstumsabschluss und Ereignisbilanz.
+        Check(field.F.Tiles.Single().Weed&&!clean.F.Tiles.Single().Weed&&!off.F.Tiles.Single().Weed&&field.F.Rng==clean.F.Rng,"Samen im Beet oder zusätzlicher Zufallszug");  // ↳ Kein doppelt verbrauchter Hofzufall.
+        field=Reload(field);Work(field,field.Order("weed",bed.At));  // ↳ Nach Laden wie gewohnt jäten.
+        Check(!field.F.Tiles.Single().Weed,"Konkurrenz bleibt trotz Jäten");  // ↳ Eine Handlung genügt.
+        Console.WriteLine("OK SAMENFLUG · frühe Biene, Rasen, Pusteblume, Regen, Wind, Mahd, Unkrautregel, Jäten und Laden");  // ↳ Gezielter Nachweis der Wechselwirkungen.
+    }  // ↳ Ende der Ausbreitungsprobe.
     static void WildSalad(){  // ↳ Zwei Läufe auf derselben Wiese unterscheiden Pflücken und Mähen.
         var v=Valley.Create(263);Cell plant=new(3,1),outside=new(24,22);  // ↳ Der erste Ort trägt im Ausgangshof eine Rosette, der zweite gehört nicht zum Hof.
         Check(v.DandelionAt(plant)&&Reload(v).DandelionAt(plant),"Fester Löwenzahnstandort fehlt");  // ↳ Die Auswahl hängt weder vom Zeiger noch vom Ladezeitpunkt ab.
@@ -102,6 +137,7 @@ internal static class HabitatTests  // ↳ Definiert die Klasse HabitatTests
     internal static void Run()  // ↳ Definiert die Aktion Run
     {  // ↳ Beginn von Run
         CutTests();  // ↳ Ruft CutTests auf
+        DandelionDrift();  // ↳ Samenflug, Frühtracht und Konkurrenz nach dem Laden.
         WildSalad();  // ↳ Prüft die eigenständige Nutzung der Wiesenpflanze.
         WindReadings();  // ↳ Ruft WindReadings auf
         FoldedCanopyReadings();  // ↳ Ein- und Ausklappen verändert den Lichtweg sofort, die Messung der eigenen Böe bleibt vergleichbar.

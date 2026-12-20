@@ -351,7 +351,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         var soil=V.FloraAt(sampleCell);  // ↳ Initialisiert soil mit V.FloraAt(sampleCell)
         var sky=SunPosition.At(F.Season,F.Date,F.Options.Length,(float)F.Minutes/60);  // ↳ Initialisiert sky mit SunPosition.At(F.Season,F.Date,F.Options…
         bool shade=V.Climate.Shaded(sampleCell,sky,site?.Id??0);  // ↳ Initialisiert shade mit V.Climate.Shaded(sampleCell,sky,site?…
-        string name=planted?Valley.Content.Goods[bed!.Crop].Name:site?.Spec.Name??(V.DandelionAt(sampleCell)?"Löwenzahn":"Wiese");  // ↳ Benennt den Löwenzahn nur an seinem tatsächlichen Standort.
+        string name=planted?Valley.Content.Goods[bed!.Crop].Name:site?.Spec.Name??(V.SeedHeadAt(sampleCell)?"Pusteblume":V.DandelionAt(sampleCell)?"Löwenzahn":"Wiese");  // ↳ Benennt den Löwenzahn nur an seinem tatsächlichen Standort.
         bool canRead=climateLayer==5&&bed!=null&&bedNotice==""&&bedWorld==null;  // ↳ Laufende Modellentscheidungen behalten ihre Bedienelemente.
         DisplayedLayers=null;  // ↳ Beim Feldwechsel keine alten Werte anzeigen.
         if(canRead)SwitchButton(1035,168,190,41,"Bodenbilanz",()=>showSoil=!showSoil,showSoil,size:17,control:"Bodenbilanz",advice:"Wasserwege, Nachtbilanz und gepufferter pH dieses Beets.");  // ↳ In der Feuchtekarte denselben Platz wie der Windvergleich nutzen.
@@ -472,7 +472,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Button(669,670,239,43,label,()=>{  // ↳ Bindet den Auftrag an das bei der Anzeige geprüfte Feld.
             if(App.Act(V.Order("dandelion",where)))App.Open("");  // ↳ Erst ein angenommener Auftrag schließt die Standortansicht.
         },blocked:reason,size:17,control:label,advice:check.Message);  // ↳ Erläutert die Wirkung oder den konkreten Sperrgrund.
-        Hint(check.Message,923,677,533,reason==null?Green:Rust,16,20);  // ↳ Macht den sofortigen Verzehr bereits vor dem Klick deutlich.
+        string note=V.SeedHeadAt(where)&&V.Nature.Spread>=2?"Bei Trockenheit fliegen Samen. Vorher mähen oder pflücken.":  // ↳ Die Konsequenz des Stehenlassens sichtbar machen.
+            V.F.Season==0&&V.DandelionAt(where)&&V.Nature.Spread>=2?"Frühe Bienennahrung. Die Rosette bremst den Rasen.":check.Message;  // ↳ Außerhalb der intensiven Ausbreitung den üblichen Hinweis bewahren.
+        Hint(reason??note,923,677,533,reason==null?Green:Rust,16,20);  // ↳ Macht den sofortigen Verzehr bereits vor dem Klick deutlich.
     }  // ↳ Ende von DandelionButton.
 
     void CareButton(string tool,Cell where)  // ↳ Definiert die Aktion CareButton
