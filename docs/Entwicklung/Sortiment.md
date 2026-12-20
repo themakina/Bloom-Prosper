@@ -4,7 +4,7 @@ Im [Kartenverzeichnis](../Hofgarten/Kartenbedarf.tsv) steht für jede der 339 ne
 
 ## Was heute im Entwicklungsstand funktioniert
 
-- **Einkaufen und arbeiten** · Die sieben [Handwerkzeuge](../Weitental2/SPIELTIPPS.md#was-bringen-die-neuen-werkzeuge) beschleunigen jeweils eine Arbeit der Spielfigur nach dem Entladen. Wer selten Bäume schneidet, kann das Geld für die Baumsäge sparen.
+- **Einkaufen und arbeiten** · Die sieben [Handwerkzeuge](../Weitental2/SPIELTIPPS.md#was-bringen-die-neuen-werkzeuge) beschleunigen jeweils eine Arbeit der Spielfigur nach dem Entladen. Wer selten Bäume schneidet, kann das Geld für die Baumsäge sparen. Seit BP-023.10 gibt es für jede der fünfzehn Arbeiten mit Werkzeug eine zweite, schnellere und teurere Stufe. Es wirkt immer das schnellste vorhandene Werkzeug. Ein zweites Werkzeug derselben Arbeit bringt heute keinen Vorteil, geplant ist es als Ersatz bei Verschleiß und für eine Aushilfe.
 - **Saat finden** · 58 der 148 neuen Saatgutnamen führen zu 20 kaufbaren Grundkulturen. Die übrigen 90 führen zum Pflanzenbuch. Eine passende Tomatensaat belegt weder die Eigenschaften noch die Verfügbarkeit einer bestimmten Zuchtlinie.
 - **Standort wählen** · Vor der Aussaat Bodenwärme und Feuchte am Beet vergleichen. Der Tagesregen gilt fürs Freiland. Die drei Karten lesen vorhandene Werte aus. Die Simulation kennt noch keine eigenständige Boden-pH-Probe.
 

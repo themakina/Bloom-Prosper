@@ -18,20 +18,21 @@ static class ToolTierTests  // ↳ Bündelt die Proben der Werkzeugstufen.
     static ContentCard? Fastest(string action,IReadOnlySet<string> owned)=>  // ↳ Erwartung ohne ToolsFor: Unter den vorhandenen Werkzeugen gewinnt das höchste Tempo.
         Cards.Where(c=>c.Implement!.Action==action&&owned.Contains(c.Id)).MaxBy(c=>c.Implement!.Percent);  // ↳ Ohne Werkzeug für die Arbeit bleibt das Ergebnis leer.
     static double Bonus(Valley v,TaskOrder job)=>v.Rate(v.Player,job)/Valley.WorkSpeed(job,v.S.Body)-1;  // ↳ Trennt den Werkzeugbonus von der körperlichen Verfassung.
+    static readonly string[] Upgraded=["hoe","pick","sow","weed","harvest","feed","plant","mount","water","prune","uproot","mow","cross","save_seed","nurse"];  // ↳ Die fünfzehn Handgriffe mit zweiter Stufe seit BP-023.10, neue Handgriffe dürfen mit einem Werkzeug beginnen.
 
     static string[] Catalog(){  // ↳ Prüft Stufenliste, Grundwerkzeug und Fachmarktregal je Handgriff.
         var actions=Cards.Select(c=>c.Implement!.Action).Distinct().Order(StringComparer.Ordinal).ToArray();  // ↳ Alle Handgriffe mit mindestens einem Werkzeug.
         var hall=new MarketHall(0);  // ↳ Baut die Halle mit dem eingebetteten Regalplan.
         foreach(string a in actions){  // ↳ Prüft jeden Handgriff einzeln.
             var tiers=Valley.ToolsFor(a);  // ↳ Die Stufen stehen schnellstes Werkzeug zuerst.
-            Check(tiers.Count==Cards.Count(c=>c.Implement!.Action==a)&&tiers.Count>=2,a+" · zwei Stufen je Handgriff");  // ↳ Jede Arbeit hat ein Grundwerkzeug und mindestens eine bessere Stufe.
+            Check(tiers.Count==Cards.Count(c=>c.Implement!.Action==a)&&(tiers.Count>=2||!Upgraded.Contains(a)),a+" · Stufenliste");  // ↳ Die Liste enthält jede Karte des Handgriffs, die fünfzehn bisherigen Arbeiten haben zwei Stufen.
             Check(tiers.Zip(tiers.Skip(1)).All(p=>p.First.Implement!.Percent>p.Second.Implement!.Percent&&  // ↳ Jede bessere Stufe arbeitet schneller als die nächstlangsamere …
                 p.First.Implement!.Price>p.Second.Implement!.Price),a+" · schneller kostet mehr");  // ↳ … und kostet mehr, sonst wäre die langsamere Stufe wertlos.
             Check(Valley.ToolsByWork.Value[a]==tiers[^1],a+" · Grundwerkzeug");  // ↳ Das bisherige Werkzeug je Handgriff bleibt die langsamste Stufe.
             Check(tiers.All(c=>Valley.RangeGoods.TryGetValue(c.Id,out var item)&&item.Kind==SupplyKind.Werkzeuge&&item.Shelf==1&&  // ↳ Jede Stufe steht genau einmal im Werkzeugregal …
                 hall.Bays.Count(b=>b.Product==c.Id)==1),a+" · Regal im Fachmarkt");  // ↳ … und hat einen eigenen Regalplatz in der Halle.
         }  // ↳ Ende der Handgriffe.
-        Check(Valley.ToolsByWork.Value.Count==actions.Length&&Valley.ToolsFor("walk").Count==0,"Handgriffe ohne Werkzeug");  // ↳ Wege und andere Arbeiten bekommen keine Stufenliste.
+        Check(Upgraded.All(actions.Contains)&&Valley.ToolsByWork.Value.Count==actions.Length&&Valley.ToolsFor("walk").Count==0,"Handgriffe ohne Werkzeug");  // ↳ Wege und andere Arbeiten bekommen keine Stufenliste.
         return actions;  // ↳ Gibt die geprüften Handgriffe an die Kaufproben weiter.
     }  // ↳ Ende von Catalog
 
@@ -102,7 +103,7 @@ static class ToolTierTests  // ↳ Bündelt die Proben der Werkzeugstufen.
             foreach(string a in actions){  // ↳ Fällt die beste Stufe aus, arbeitet die nächste intakte.
                 var tiers=Valley.ToolsFor(a);var job=new TaskOrder(a,new(0,0));  // ↳ Stufen dieses Handgriffs.
                 ((Dictionary<string,int>)wear.GetValue(v.S.Upkeep)!)[tiers[0].Id]=Valley.WearFail;  // ↳ Die schnellste Stufe fällt aus.
-                Check(v.WorkTool(job)?.Id==tiers[1].Id,a+" · Ersatz bei Ausfall · WorkTool über ToolsFor mit Verschleißfilter (TECHNICAL_DEBT.md)");  // ↳ Das nächste intakte Werkzeug springt ein.
+                Check(v.WorkTool(job)?.Id==tiers.ElementAtOrDefault(1)?.Id,a+" · Ersatz bei Ausfall · WorkTool über ToolsFor mit Verschleißfilter (TECHNICAL_DEBT.md)");  // ↳ Das nächste intakte Werkzeug springt ein, ohne Ersatz bleibt Handarbeit.
             }  // ↳ Ende der Ausfälle.
             Reload(v);  // ↳ Auch ausgefallene Werkzeuge bleiben speicherbar.
         }  // ↳ Ende der Verschleißprobe.

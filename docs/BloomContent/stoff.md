@@ -39,7 +39,7 @@ Helle Reflexe und profilierte Oberflächen. Austausch nach Bahnen statt Gesamtwa
 
 label = Stahlprofile · grams = 3000 · millilitres = 5000 · price = 9.5 · shelf = 36 · refill = 9 · use = Kantprofile mit Verbindern für Rahmen und Anlagen.
 
-**Siehe auch** [Sektionaltor](modul.md#modul.tor) · [Sortiertisch](innen.md#innen.tisch) · [Pultdach](modul.md#modul.dach) · [Verzinkte Beetkante](modul.md#modul.beetkante) · [Montageratsche](werk.md#werk.ratsche)
+**Siehe auch** [Sektionaltor](modul.md#modul.tor) · [Sortiertisch](innen.md#innen.tisch) · [Pultdach](modul.md#modul.dach) · [Verzinkte Beetkante](modul.md#modul.beetkante) · [Montageratsche](werk.md#werk.ratsche) · [Akkuschrauber](werk.md#werk.akkuschrauber)
 
 **Belege** [spiel](Quellen.md#spiel) · Baustelle · Stahlprofile
 

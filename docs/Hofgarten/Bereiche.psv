@@ -118,6 +118,7 @@
 105|Asset|native/Tal/Art|*.webp *.ttf
 118|Konfiguration|native/Tal|project.godot export_presets.cfg
 024 032 065 030 066 115 031 043 044 068 038 021|Kern|native/TalCore|Activity
+023 024 025 065 071|Kern|native/TalCore|ToolTiers
 021 017 018|Kern|native/TalCore|Assembly
 021 017|Kern|native/TalCore|BuildingSupply Bauphasen.json
 114 123 068 044 018 021|Katalog|native/TalCore|BloomContent
@@ -208,6 +209,7 @@
 040|Kerntest|native/TalTests|GardenTrials
 137 031 136 094 106 065|Kerntest|native/TalTests|GuideTests
 065 062 111 115 066|Kerntest|native/TalTests|HallTests
+023 065 025|Kerntest|native/TalTests|ToolTierTests
 065 062|Kerntest|native/TalTests|ProvisionTests
 060 061|Kerntest|native/TalTests|RouteTrials
 110|Kerntest|native/TalTests|IntegrityTests SaveTrial

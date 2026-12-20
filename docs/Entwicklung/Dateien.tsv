@@ -1614,6 +1614,7 @@ native/TalCore/SupplyChain.cs	Quelle	Hofsimulation	Kern	BP-065 BP-062	Quelltext	
 native/TalCore/Tal.Core.csproj	Quelle	Hofsimulation	–	–	Projekt-XML	–
 native/TalCore/Terrain.cs	Quelle	Hofsimulation	Kern	BP-013	Quelltext	–
 native/TalCore/TillQueue.cs	Quelle	Hofsimulation	Kern	BP-065 BP-062 BP-066 BP-115	Quelltext	–
+native/TalCore/ToolTiers.cs	Quelle	Hofsimulation	Kern	BP-023 BP-024 BP-025 BP-065 BP-071	Quelltext	–
 native/TalCore/Trials.cs	Quelle	Hofsimulation	Kern	BP-039 BP-038 BP-024 BP-115	Quelltext	–
 native/TalCore/Upkeep.cs	Quelle	Hofsimulation	Kern	BP-071 BP-068	Quelltext	–
 native/TalCore/Valley.cs	Quelle	Hofsimulation	Kern	BP-003 BP-010 BP-014 BP-025 BP-030 BP-115 BP-021 BP-043 BP-006 BP-103 BP-018 BP-134 BP-016 BP-046	Quelltext	–
@@ -1728,6 +1729,7 @@ native/TalTests/TakeoverTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP
 native/TalTests/Tal.Tests.csproj	Quelle	Kernproben und Windows-Paket	–	–	Projekt-XML	–
 native/TalTests/TerrainTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-013	Quelltext	–
 native/TalTests/Test-Weitental.ps1	Quelle	Kernproben und Windows-Paket	Paketprüfung	BP-118	Quelltext	–
+native/TalTests/ToolTierTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-023 BP-065 BP-025	Quelltext	–
 native/TalTests/TradeLinkTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-065 BP-066 BP-064 BP-094	Quelltext	–
 native/TalTests/TrialTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-039 BP-038	Quelltext	–
 native/TalTests/UpkeepTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-071 BP-068	Quelltext	–

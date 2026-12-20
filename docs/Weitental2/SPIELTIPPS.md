@@ -957,6 +957,28 @@ Im Fachmarkt nach „Gießbrause“ oder „Baumsäge“ suchen, bezahlen, abhol
 
 Auch Grabegabel beim Räumen (+22 %), Rundsichel beim Mähen (+19 %), Bestäubungspinsel beim Kreuzen (+17 %), Gärtnermesser bei der Saatgewinnung (+18 %) und Pflegepinzette bei der Pflege (+15 %) erhöhen dein Arbeitstempo. Die Prozentwerte beziehen sich auf die Arbeitsrate. Die Erntemenge steigt dadurch nicht automatisch.
 
+> **In Entwicklung · Bessere Werkzeuge für dieselbe Arbeit**
+>
+> Für jede Arbeit mit Werkzeug steht im Werkzeugregal eine zweite, schnellere Stufe. Suche im Fachmarkt nach ihrem Namen, bezahle sie und hole sie ab. Am Hof arbeitest du immer mit dem schnellsten Werkzeug, das du für diese Arbeit besitzt. Ein zweites Werkzeug derselben Arbeit erhöht das Tempo nicht weiter. Eine Aushilfe nimmt das schnellste Werkzeug, solange du nicht selbst dieselbe Arbeit machst. Das langsamere bleibt dann im Schuppen. Ertrag, Wassermenge, Saatmenge und Wartezeiten bleiben gleich.
+>
+> | Arbeit | Werkzeug | Bessere Stufe |
+> |---|---|---|
+> | Boden lockern | Grabespaten +25 % | Edelstahl-Spaten +34 % · 44,90 € |
+> | Aussäen | Gartenschnur +12 % | Handsämaschine +26 % · 69,90 € |
+> | Äpfel pflücken | Obstpflücker +26 % | Teleskop-Obstpflücker +34 % · 36,90 € |
+> | Jäten | Pendeljäther +32 % | Radhacke +44 % · 109,00 € |
+> | Ernten | Ernteschere +19 % | Erntemesser +26 % · 18,90 € |
+> | Düngen | Kompostschaufel +21 % | Streuschaufel +29 % · 27,90 € |
+> | Baum pflanzen | Pflanzschaufel +17 % | Pflanzspaten +26 % · 32,90 € |
+> | Montieren | Montageratsche +28 % | Akkuschrauber +40 % · 89,00 € |
+> | Gießen | Feine Gießbrause +16 % | Messingbrause +23 % · 16,90 € |
+> | Krone schneiden | Baumsäge +24 % | Teleskop-Astschere +33 % · 54,90 € |
+> | Pflanzen entfernen | Grabegabel +22 % | Spatengabel +30 % · 34,90 € |
+> | Mähen | Rundsichel +19 % | Sense +36 % · 94,00 € |
+> | Blüten kreuzen | Bestäubungspinsel +17 % | Bestäubungsset +25 % · 12,90 € |
+> | Saatgut gewinnen | Gärtnermesser +18 % | Saatgutsiebe +27 % · 24,90 € |
+> | Pflanzen pflegen | Pflegepinzette +15 % | Kopflupe +22 % · 19,90 € |
+
 **Standort prüfen** · Suche im Hofatlas nach dem Bodenthermometer, dem Bodenfeuchtemesser oder dem Regenmesser. Wechsle zwischen deinen Freilandbeeten und öffne die Standortkarte. Du brauchst dafür kein Gerät zu kaufen. Die Wasserprobe misst den pH-Wert des Gießwassers. Der Boden-pH bleibt offen.
 
 ### Vom Saatplan zum Verkauf

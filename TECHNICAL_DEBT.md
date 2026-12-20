@@ -4,6 +4,8 @@
 
 ## Welche Übergaben sind noch offen?
 
+- BP-023.10 · [Bessere Werkzeuge für dieselbe Arbeit](docs/Weitental2/SPIELTIPPS.md#was-bringen-die-neuen-werkzeuge) wirken nur über das Arbeitstempo. Hat die Hofperson selbst dieselbe Arbeit, bleibt das langsamere Werkzeug im Schuppen und die Aushilfe arbeitet ohne Werkzeug. Ersatz bei Ausfall und schonendere Stufen kommen erst mit dem Werkzeugverschleiß, siehe [Werkzeugstufen und Werkzeugverschleiß](#werkzeugstufen-und-werkzeugverschleiß). Nur unter Linux geprüft. Das Werkzeugregal mit fünfzehn weiteren Plätzen unter Windows ansehen.
+
 - BP-050.04, BP-051.02, BP-053.01 und BP-053.03 · Futterautomat, Tanktränke, Einstreu und Brutnest bedient nur die Hofperson. Angestellte füllen Automat und Tank nicht, reinigen nicht und rechnen den Automaten nicht in ihre Futterplanung ein. Beim Abriss des Stalls gehen Futter im Automaten, Wasser im Tank, Einstreu und Mist verloren. Der Mist wird noch nicht verwertet. Stroh steht als gewöhnliche Ausgabe und nicht in der Eierkostenstelle. Bei gesperrtem Zulauf meldet die Hofpost fehlendes Wasser, ohne auf den Zulauf zu verweisen. Die Seite „Ausstattung“ und die Bruteier im Stall unter Windows mit großer Schrift ansehen.
 
 - BP-106.02 · Der Ernteplan nennt die früheste Reife aus den ausstehenden Wachstumsnächten. Künftiger Wassermangel, Wachstumspausen und ein noch nicht begonnener Wiederaustrieb sind keine festen Termine. Nachfrage, Marktpreis und Lagerbelegung am jeweiligen Tag bleiben getrennt.
@@ -33,6 +35,25 @@
 - Die Veröffentlichung 1.2.0.0 enthält das Windows-Archiv und `SHA256SUMS.txt` unter **Assets**. Die Links fehlen im Veröffentlichungstext. Deshalb bricht `dokulinks.py --download` vor dem Dateivergleich ab. Beim separaten Abruf am 18.12.2026 stimmte der SHA-256-Wert des Archivs sowohl mit der Summendatei als auch mit dem GitHub-Wert überein. Vor der nächsten Freigabe die beiden Links im Veröffentlichungstext mitprüfen.
 
 Der [Windows-Verbundtest](docs/Weitental2/Tests31/Verbund-Windows.txt) prüft Preisgrenzen, Abbruch, Schichtlohn und Wiederaufnahme. Der Schichtwechsel mit Ladung ist seit der [Linux-Probe des Personals](docs/Weitental2/Tests31/Personal-Linux.txt) im Kern belegt. Offen sind die persönliche Bedienung des Trockenmenüs, ein Hoftag mit Personal unter Windows und der Vergleich eines eigenen Saatpostens unter gleichzeitigem Nährstoff- und Wassermangel. Die neuen lokalen Fachaufträge sind unter Linux mit drei echten Modellen gemessen, unter Windows und mit Grafikkarte noch nicht.
+
+## Werkzeugstufen und Werkzeugverschleiß
+
+BP-023.10 und BP-071.07 · Seit den Werkzeugstufen gibt es je Handgriff mehrere Werkzeugkarten. [`Valley.ToolsFor(action)`](native/TalCore/ToolTiers.cs) liefert sie schnellstes zuerst, `WorkTool` nimmt das erste abgeholte. `ToolsByWork` in [Activity.cs](native/TalCore/Activity.cs) bleibt mit gleichem Typ das Grundwerkzeug je Handgriff, also die langsamste Stufe. Der parallele Zweig `codex/hofausbau` mit Werkzeugverschleiß und Wartung im Hofbuch rechnet dagegen mit einem Werkzeug je Handgriff. Beim Zusammenführen mit `main` diese drei Stellen anpassen:
+
+1. **Werkzeugwahl** · Den Konflikt in `Activity.cs` so lösen, dass `ToolsByWork` und `IndexTools` aus `main` kommen und `WorkTool(job,prior)` das schnellste intakte Werkzeug nimmt. Der alte `IndexTools` bricht mit zwei Karten je Handgriff beim ersten Zugriff ab, weil der Schlüssel doppelt vorkommt.
+   ```csharp
+   ContentCard? WorkTool(TaskOrder job,int prior)=>S.Retail==null?null:
+       ToolsFor(job.Tool).FirstOrDefault(tool=>InStore(tool.Id)>0&&(!UpkeepRule||ToolWear(tool.Id)+prior<WearFail));
+   ```
+2. **Wartungsliste** · `FarmTools()` in `Upkeep.cs` über alle Werkzeugkarten führen. Sonst fehlen die besseren Stufen unter Hofbuch → Betrieb → Anlagen → Werkzeuge.
+   ```csharp
+   public IEnumerable<ContentCard> FarmTools()=>Library.Cards.Values.Where(card=>card.Implement!=null&&InStore(card.Id)>0).OrderBy(card=>card.Id,StringComparer.Ordinal);
+   ```
+3. **Speicherprüfung** · In `ValidUpkeep` die Grenze `tools.Count>ToolsByWork.Value.Count` durch `tools.Count>Library.Cards.Values.Count(c=>c.Implement!=null)` ersetzen. Sonst lässt sich ein Hof mit Verschleiß an mehr als fünfzehn Werkzeugen nicht mehr speichern.
+
+Die Probe [ToolTierTests](native/TalTests/ToolTierTests.cs) (`--werkzeugstufen`, auch in `--centre` und im vollen Kernlauf) sucht `FarmTools` und `Upkeep.Tools` selbst und schlägt nach dem Zusammenführen an, bis alle drei Stellen stimmen. Auf `main` meldet sie „Verschleißnaht wartet auf Werkzeugverschleiß“. Am 20. Dezember 2026 an einer Probezusammenführung mit `codex/hofausbau` (63c95a68) erprobt: Nach Schritt 1 meldet sie die Wartungsliste, nach Schritt 2 die Speicherprüfung, nach Schritt 3 „Verschleißnaht geprüft“. WERKZEUGPFLEGE, WARTUNGSPLAN und VERSCHLEISS aus dem Zweig blieben dabei grün.
+
+Danach bleibt offen: Die Meldung „Ausgefallen. Du arbeitest im normalen Tempo weiter.“ stimmt nicht mehr, wenn eine zweite Stufe einspringt. In der Vorschau mit `prior` zählen frühere Einsätze für jede Stufe, auch wenn eine andere Stufe sie erledigt. Ein Ersatzwerkzeug für eine Aushilfe (`StaffImplement` in `CrewWork.cs`) und schonendere Stufen mit langsamerem Verschleiß folgen erst nach dem Zusammenführen.
 
 ## Suche im Fachmarkt
 

@@ -18457,10 +18457,11 @@
             "Datenstruktur vollständig",
             "Simulationslogik integriert",
             "Grafisch umgesetzt",
-            "Spielerisch nutzbar"
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
+          "evidence": "native/TalTests/ToolTierTests.cs · Kauf, Abholung und Tempo Gartenschnur",
           "playable": true,
           "key": "schnur"
         },
@@ -18488,10 +18489,11 @@
             "Datenstruktur vollständig",
             "Simulationslogik integriert",
             "Grafisch umgesetzt",
-            "Spielerisch nutzbar"
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
+          "evidence": "native/TalTests/ToolTierTests.cs · Kauf, Abholung und Tempo Obstpflücker",
           "playable": true,
           "key": "pflueck"
         },
@@ -18625,10 +18627,11 @@
             "Datenstruktur vollständig",
             "Simulationslogik integriert",
             "Grafisch umgesetzt",
-            "Spielerisch nutzbar"
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
+          "evidence": "native/TalTests/ToolTierTests.cs · Kauf, Abholung und Tempo Grabespaten",
           "playable": true,
           "key": "spaten"
         },
@@ -18656,10 +18659,11 @@
             "Datenstruktur vollständig",
             "Simulationslogik integriert",
             "Grafisch umgesetzt",
-            "Spielerisch nutzbar"
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
+          "evidence": "native/TalTests/ToolTierTests.cs · Kauf, Abholung und Tempo Pendeljäther",
           "playable": true,
           "key": "pendel"
         },
@@ -18687,10 +18691,11 @@
             "Datenstruktur vollständig",
             "Simulationslogik integriert",
             "Grafisch umgesetzt",
-            "Spielerisch nutzbar"
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
+          "evidence": "native/TalTests/ToolTierTests.cs · Kauf, Abholung und Tempo Pflanzschaufel",
           "playable": true,
           "key": "pflanz"
         },
@@ -18718,10 +18723,11 @@
             "Datenstruktur vollständig",
             "Simulationslogik integriert",
             "Grafisch umgesetzt",
-            "Spielerisch nutzbar"
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
+          "evidence": "native/TalTests/ToolTierTests.cs · Kauf, Abholung und Tempo Ernteschere",
           "playable": true,
           "key": "ernte"
         },
@@ -18749,10 +18755,11 @@
             "Datenstruktur vollständig",
             "Simulationslogik integriert",
             "Grafisch umgesetzt",
-            "Spielerisch nutzbar"
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
+          "evidence": "native/TalTests/ToolTierTests.cs · Kauf, Abholung und Tempo Kompostschaufel",
           "playable": true,
           "key": "schippe"
         },
@@ -18780,10 +18787,11 @@
             "Datenstruktur vollständig",
             "Simulationslogik integriert",
             "Grafisch umgesetzt",
-            "Spielerisch nutzbar"
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
+          "evidence": "native/TalTests/ToolTierTests.cs · Kauf, Abholung und Tempo Montageratsche",
           "playable": true,
           "key": "ratsche"
         },
@@ -18811,10 +18819,11 @@
             "Datenstruktur vollständig",
             "Simulationslogik integriert",
             "Grafisch umgesetzt",
-            "Spielerisch nutzbar"
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
+          "evidence": "native/TalTests/ToolTierTests.cs · Kauf, Abholung und Tempo Feine Gießbrause",
           "playable": true,
           "key": "brause"
         },
@@ -18842,10 +18851,11 @@
             "Datenstruktur vollständig",
             "Simulationslogik integriert",
             "Grafisch umgesetzt",
-            "Spielerisch nutzbar"
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
+          "evidence": "native/TalTests/ToolTierTests.cs · Kauf, Abholung und Tempo Baumsäge",
           "playable": true,
           "key": "baumsaege"
         },
@@ -18874,10 +18884,11 @@
             "Datenstruktur vollständig",
             "Simulationslogik integriert",
             "Grafisch umgesetzt",
-            "Spielerisch nutzbar"
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
+          "evidence": "native/TalTests/ToolTierTests.cs · Kauf, Abholung und Tempo Grabegabel",
           "playable": true,
           "key": "gabel"
         },
@@ -19248,10 +19259,11 @@
             "Datenstruktur vollständig",
             "Simulationslogik integriert",
             "Grafisch umgesetzt",
-            "Spielerisch nutzbar"
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
+          "evidence": "native/TalTests/ToolTierTests.cs · Kauf, Abholung und Tempo Rundsichel",
           "playable": true,
           "key": "sichel"
         },
@@ -19279,10 +19291,11 @@
             "Datenstruktur vollständig",
             "Simulationslogik integriert",
             "Grafisch umgesetzt",
-            "Spielerisch nutzbar"
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
+          "evidence": "native/TalTests/ToolTierTests.cs · Kauf, Abholung und Tempo Bestäubungspinsel",
           "playable": true,
           "key": "pinsel"
         },
@@ -19311,10 +19324,11 @@
             "Datenstruktur vollständig",
             "Simulationslogik integriert",
             "Grafisch umgesetzt",
-            "Spielerisch nutzbar"
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
+          "evidence": "native/TalTests/ToolTierTests.cs · Kauf, Abholung und Tempo Gärtnermesser",
           "playable": true,
           "key": "hippe"
         },
@@ -19342,12 +19356,502 @@
             "Datenstruktur vollständig",
             "Simulationslogik integriert",
             "Grafisch umgesetzt",
-            "Spielerisch nutzbar"
+            "Spielerisch nutzbar",
+            "Getestet"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
-          "evidence": "",
+          "evidence": "native/TalTests/ToolTierTests.cs · Kauf, Abholung und Tempo Pflegepinzette",
           "playable": true,
           "key": "pinzette"
+        },
+        {
+          "id": "werk.edelspaten",
+          "name": "Edelstahl-Spaten",
+          "section": "Bodenbearbeitung",
+          "links": [
+            "werk.spaten"
+          ],
+          "source": "spiel",
+          "description": "Das polierte Edelstahlblatt gleitet leichter durch schweren Boden und bleibt kaum kleben. Du legst ein neues Beet schneller an als mit dem Grabespaten, Form und Größe des Beets bleiben gleich.",
+          "implement": {
+            "action": "hoe",
+            "percent": 34,
+            "price": 44.9,
+            "grams": 1950,
+            "millilitres": 4300
+          },
+          "category": "werk",
+          "visual": "Werkzeugregal · Boden lockern",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/ToolTierTests.cs · Kauf, Abholung und Tempo Edelstahl-Spaten",
+          "playable": true,
+          "key": "edelspaten"
+        },
+        {
+          "id": "werk.saemaschine",
+          "name": "Handsämaschine",
+          "section": "Aussaat",
+          "links": [
+            "werk.schnur"
+          ],
+          "source": "spiel",
+          "description": "Ein Rad zieht die Rille, Säscheiben legen die Körner in gleichmäßigem Abstand hinein. Du säst schneller als mit Schnur und Hand, Saatgut und Beetform bleiben gleich.",
+          "implement": {
+            "action": "sow",
+            "percent": 26,
+            "price": 69.9,
+            "grams": 3100,
+            "millilitres": 9200
+          },
+          "category": "werk",
+          "visual": "Werkzeugregal · Aussäen",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/ToolTierTests.cs · Kauf, Abholung und Tempo Handsämaschine",
+          "playable": true,
+          "key": "saemaschine"
+        },
+        {
+          "id": "werk.teleskop",
+          "name": "Teleskop-Obstpflücker",
+          "section": "Handernte",
+          "links": [
+            "werk.pflueck",
+            "FL-004"
+          ],
+          "source": "spiel",
+          "description": "Der ausziehbare Stiel erreicht auch die obersten Äste, ohne dass du den Standort wechselst. Du pflückst schneller als mit dem einfachen Obstpflücker, die Zahl der reifen Früchte bleibt gleich.",
+          "implement": {
+            "action": "pick",
+            "percent": 34,
+            "price": 36.9,
+            "grams": 1650,
+            "millilitres": 5200
+          },
+          "category": "werk",
+          "visual": "Werkzeugregal · Äpfel pflücken",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/ToolTierTests.cs · Kauf, Abholung und Tempo Teleskop-Obstpflücker",
+          "playable": true,
+          "key": "teleskop"
+        },
+        {
+          "id": "werk.radhacke",
+          "name": "Radhacke",
+          "section": "Bodenbearbeitung",
+          "links": [
+            "werk.pendel",
+            "werk.sauzahn"
+          ],
+          "source": "spiel",
+          "description": "Das Rad führt die Hackklinge gleichmäßig zwischen den Reihen, du schiebst sie im Gehen. Du jätest schneller als mit dem Pendeljäther, neues Unkraut wächst danach wie gewohnt nach.",
+          "implement": {
+            "action": "weed",
+            "percent": 44,
+            "price": 109,
+            "grams": 5400,
+            "millilitres": 9600
+          },
+          "category": "werk",
+          "visual": "Werkzeugregal · Jäten",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/ToolTierTests.cs · Kauf, Abholung und Tempo Radhacke",
+          "playable": true,
+          "key": "radhacke"
+        },
+        {
+          "id": "werk.erntemesser",
+          "name": "Erntemesser",
+          "section": "Handernte",
+          "links": [
+            "werk.ernte"
+          ],
+          "source": "spiel",
+          "description": "Die gebogene Klinge trennt Köpfe, Stiele und Bunde mit einem Schnitt. Du erntest schneller als mit der Ernteschere, Erntemenge und Güte bleiben gleich.",
+          "implement": {
+            "action": "harvest",
+            "percent": 26,
+            "price": 18.9,
+            "grams": 160,
+            "millilitres": 380
+          },
+          "category": "werk",
+          "visual": "Werkzeugregal · Ernten",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/ToolTierTests.cs · Kauf, Abholung und Tempo Erntemesser",
+          "playable": true,
+          "key": "erntemesser"
+        },
+        {
+          "id": "werk.streuschaufel",
+          "name": "Streuschaufel",
+          "section": "Bodenbearbeitung",
+          "links": [
+            "werk.schippe",
+            "mittel.kompost"
+          ],
+          "source": "spiel",
+          "description": "Das breite Blatt aus Aluminium ist leicht und verteilt eine Kompostgabe mit wenigen Würfen. Du düngst schneller als mit der Kompostschaufel, die Gabe je Beet bleibt gleich.",
+          "implement": {
+            "action": "feed",
+            "percent": 29,
+            "price": 27.9,
+            "grams": 920,
+            "millilitres": 5600
+          },
+          "category": "werk",
+          "visual": "Werkzeugregal · Düngen",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/ToolTierTests.cs · Kauf, Abholung und Tempo Streuschaufel",
+          "playable": true,
+          "key": "streuschaufel"
+        },
+        {
+          "id": "werk.pflanzspaten",
+          "name": "Pflanzspaten",
+          "section": "Pflanzung",
+          "links": [
+            "werk.pflanz",
+            "FL-004"
+          ],
+          "source": "spiel",
+          "description": "Das schmale, spitze Blatt sticht ein tiefes Pflanzloch mit wenigen Stichen aus. Du pflanzt einen Jungbaum schneller als mit der Pflanzschaufel, Standort und Pflege bleiben entscheidend.",
+          "implement": {
+            "action": "plant",
+            "percent": 26,
+            "price": 32.9,
+            "grams": 1480,
+            "millilitres": 3300
+          },
+          "category": "werk",
+          "visual": "Werkzeugregal · Baum pflanzen",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/ToolTierTests.cs · Kauf, Abholung und Tempo Pflanzspaten",
+          "playable": true,
+          "key": "pflanzspaten"
+        },
+        {
+          "id": "werk.akkuschrauber",
+          "name": "Akkuschrauber",
+          "section": "Montage",
+          "links": [
+            "werk.ratsche",
+            "stoff.stahl"
+          ],
+          "source": "spiel",
+          "description": "Er dreht Schrauben und Muttern beim Eigenbau in einem Zug ein, ein Wechselakku reicht für einen Arbeitstag. Du montierst schneller als mit der Ratsche, Bauteile und Bauplan bleiben dieselben.",
+          "implement": {
+            "action": "mount",
+            "percent": 40,
+            "price": 89,
+            "grams": 1380,
+            "millilitres": 2700
+          },
+          "category": "werk",
+          "visual": "Werkzeugregal · Montieren",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/ToolTierTests.cs · Kauf, Abholung und Tempo Akkuschrauber",
+          "playable": true,
+          "key": "akkuschrauber"
+        },
+        {
+          "id": "werk.messingbrause",
+          "name": "Messingbrause",
+          "section": "Bewässerung",
+          "links": [
+            "werk.brause"
+          ],
+          "source": "spiel",
+          "description": "Viele feine Messingdüsen lassen mehr Wasser in gleichmäßigem Regen austreten. Du gießt die Beete schneller als mit der feinen Gießbrause, Dosierung und Fassungsvermögen der Kanne bleiben gleich.",
+          "implement": {
+            "action": "water",
+            "percent": 23,
+            "price": 16.9,
+            "grams": 145,
+            "millilitres": 330
+          },
+          "category": "werk",
+          "visual": "Werkzeugregal · Gießen",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/ToolTierTests.cs · Kauf, Abholung und Tempo Messingbrause",
+          "playable": true,
+          "key": "messingbrause"
+        },
+        {
+          "id": "werk.astschere",
+          "name": "Teleskop-Astschere",
+          "section": "Schnitt",
+          "links": [
+            "werk.baumsaege",
+            "FL-004"
+          ],
+          "source": "spiel",
+          "description": "Der ausziehbare Stiel bringt die Schneide ohne Leiter an Äste in der Krone. Du lichtest schneller aus als mit der Baumsäge, zwischen zwei Schnitten liegen weiterhin sechs Tage.",
+          "implement": {
+            "action": "prune",
+            "percent": 33,
+            "price": 54.9,
+            "grams": 1900,
+            "millilitres": 6800
+          },
+          "category": "werk",
+          "visual": "Werkzeugregal · Krone schneiden",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/ToolTierTests.cs · Kauf, Abholung und Tempo Teleskop-Astschere",
+          "playable": true,
+          "key": "astschere"
+        },
+        {
+          "id": "werk.spatengabel",
+          "name": "Spatengabel",
+          "section": "Bodenarbeit",
+          "links": [
+            "werk.gabel",
+            "werk.spaten"
+          ],
+          "source": "spiel",
+          "description": "Vier kräftige, flache Zinken hebeln auch dicht verwurzelte Pflanzen aus dem Beet. Beim Räumen löst du die Wurzeln schneller als mit der Grabegabel, erhältst aber weiterhin weder Ernte noch Saat.",
+          "implement": {
+            "action": "uproot",
+            "percent": 30,
+            "price": 34.9,
+            "grams": 1950,
+            "millilitres": 4600
+          },
+          "category": "werk",
+          "visual": "Werkzeugregal · Pflanzen entfernen",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/ToolTierTests.cs · Kauf, Abholung und Tempo Spatengabel",
+          "playable": true,
+          "key": "spatengabel"
+        },
+        {
+          "id": "werk.sense",
+          "name": "Sense",
+          "section": "Wiesenpflege",
+          "links": [
+            "werk.sichel"
+          ],
+          "source": "spiel",
+          "description": "Das lange Sensenblatt schneidet Gras in breiten, gleichmäßigen Zügen. Du mähst schneller als mit der Rundsichel. Welche Flächen du schneiden darfst, hängt weiterhin von Bewuchs und Besitz ab.",
+          "implement": {
+            "action": "mow",
+            "percent": 36,
+            "price": 94,
+            "grams": 2350,
+            "millilitres": 9800
+          },
+          "category": "werk",
+          "visual": "Werkzeugregal · Mähen",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/ToolTierTests.cs · Kauf, Abholung und Tempo Sense",
+          "playable": true,
+          "key": "sense"
+        },
+        {
+          "id": "werk.bestaeubung",
+          "name": "Bestäubungsset",
+          "section": "Saatgutgewinnung",
+          "links": [
+            "werk.pinsel",
+            "FL-047"
+          ],
+          "source": "spiel",
+          "description": "Pinzette, Lupe und zwei Pinsel liegen griffbereit im Etui. Du kreuzt Blüten schneller als mit dem einzelnen Pinsel, Blütezeit und Wahl der Vaterpflanze bleiben entscheidend.",
+          "implement": {
+            "action": "cross",
+            "percent": 25,
+            "price": 12.9,
+            "grams": 95,
+            "millilitres": 260
+          },
+          "category": "werk",
+          "visual": "Werkzeugregal · Blüten kreuzen",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/ToolTierTests.cs · Kauf, Abholung und Tempo Bestäubungsset",
+          "playable": true,
+          "key": "bestaeubung"
+        },
+        {
+          "id": "werk.saatsieb",
+          "name": "Saatgutsiebe",
+          "section": "Saatgutgewinnung",
+          "links": [
+            "werk.hippe",
+            "FL-047"
+          ],
+          "source": "spiel",
+          "description": "Drei Maschenweiten trennen Samen von Hülsen und Spreu. Du gewinnst Saatgut schneller als mit dem Gärtnermesser, die gewonnene Saatmenge bleibt gleich.",
+          "implement": {
+            "action": "save_seed",
+            "percent": 27,
+            "price": 24.9,
+            "grams": 640,
+            "millilitres": 4100
+          },
+          "category": "werk",
+          "visual": "Werkzeugregal · Saatgut gewinnen",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/ToolTierTests.cs · Kauf, Abholung und Tempo Saatgutsiebe",
+          "playable": true,
+          "key": "saatsieb"
+        },
+        {
+          "id": "werk.kopflupe",
+          "name": "Kopflupe",
+          "section": "Pflanzenpflege",
+          "links": [
+            "werk.pinzette"
+          ],
+          "source": "spiel",
+          "description": "Die Lupe vor den Augen lässt beide Hände frei und zeigt auch kleine Schädlinge auf der Blattunterseite. Du pflegst schneller als mit der Pinzette, alte Blattschäden bleiben bestehen.",
+          "implement": {
+            "action": "nurse",
+            "percent": 22,
+            "price": 19.9,
+            "grams": 175,
+            "millilitres": 900
+          },
+          "category": "werk",
+          "visual": "Werkzeugregal · Pflanzen pflegen",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/ToolTierTests.cs · Kauf, Abholung und Tempo Kopflupe",
+          "playable": true,
+          "key": "kopflupe"
         }
       ]
     },
