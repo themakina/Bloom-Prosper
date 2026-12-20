@@ -907,6 +907,39 @@ static class DealTests  // ↳ Definiert die Klasse DealTests
         Console.WriteLine("OK VERTRAGSKASSE · 25,70 € Ausfallrisiko vor 12,24 € Rate · Tag 8 nach Laden · Entwarnung durch Ersatzware");  // ↳ Kennzeichnet die Gegenprobe beider Tagesabschlüsse.
     }  // ↳ Ende von MissedBeforeRepayment
 
+    static void RecallDecade(){  // ↳ Zehn vollständige Jahre mit laufenden Verträgen und einem frühen Hofverkauf.
+        var(v,ask)=IntelligenceTests.Context();v.Game.SetLength(7);v.F.Money=500;  // ↳ Kurze Jahreszeiten mit echtem Tagesabschluss.
+        var ticket=v.Brain.Prepare(ask)!;OutletWork(v,v.Brain.Commit(ticket,ticket.Selected));  // ↳ Ein Apfel wechselt nach Zahlung den Besitzer.
+        var sale=v.Experience(ask.Actor)!.Recent.Single();  // ↳ Das ursprüngliche Gebot als unabhängiger Vergleich.
+        for(int i=0;i<15;i++)Good(v.Brain.Decline(v.Brain.Prepare(ask)!));  // ↳ Die frühe Übergabe aus den jüngsten zwölf Gesprächen drängen.
+        var q=v.DealQuote("radish",new(2,1),true);Good(v.SignDeal(q));  // ↳ Die Mühle erhält zuerst eine Teilmenge.
+        Until(ref v,q.First);Supply(v,q.K,3,1);Good(v.Finish());v=Reload(v);  // ↳ Den laufenden Vertrag mit echtem Abholbeleg laden.
+        var first=v.RecallContracts(q.Buyer,"Wann gab es zu wenig Radieschen?").Single();  // ↳ Eine Frage nach Fehlmengen schließt Teilmengen ein.
+        Check(first.Paid==Booked(v,"Lieferungen",true)&&first.Fee==Booked(v,"Vertragsstrafe",false)&&v.Deal!.Pickups!.Count==1,"Früher Vertragsbeleg");  // ↳ Vor der Verdichtung mit Tagesbuch und aktivem Vertrag vergleichen.
+        Good(v.Finish());  // ↳ Eine zweite fällige Abholung fällt aus.
+        for(int year=1;year<=10;year++){  // ↳ Jedes Jahr einen weiteren Vertrag mit einem anderen Betrieb durchspielen.
+            var next=v.DealQuote("tomato",new(2,1));Good(v.SignDeal(next));  // ↳ Verbindliche Folge von zwei Abholungen.
+            while(v.F.Day<next.First)Good(v.Finish());  // ↳ Bis zum ersten Termin ohne Kalendersprung spielen.
+            Supply(v,next.K,next.Units,1);Good(v.Finish());v=Reload(v);  // ↳ Wirklich bezahlt und noch eine Abholung offen.
+            var current=v.RecallContracts(next.Buyer,"Wann wurden Tomaten bezahlt?").First();  // ↳ Nur abgewickelte Termine werden gefunden.
+            Check(v.Deal!.Pickups!.Count==1&&current.Signed==next.First-Valley.DealLead&&current.Times==year&&current.Paid==Booked(v,"Lieferungen",true),"Aktiver Jahresvertrag "+year);  // ↳ Keine Bonuszahlung oder offene Zusage mitzählen.
+            Supply(v,next.K,next.Units,1);Good(v.Finish());  // ↳ Erst die vollständige Serie verdient den Abschlussbonus.
+            while(v.F.Year==year)Good(v.Finish());v=Reload(v);  // ↳ Den echten Jahreswechsel und die Speicherung durchlaufen.
+            Check(v.RecallContracts(next.Buyer,"Bonus").Single().Times==year&&v.RecallContracts(next.Buyer,"Radieschen").Count==0,"Getrennte Betriebe "+year);  // ↳ Der alte Hofbeleg darf nicht zum zweiten Käufer wandern.
+        }  // ↳ Ein Jahrzehnt ohne zusätzlichen Gesprächsverkauf.
+        var before=ValleyStore.Encode(v);  // ↳ Die Suche darf weder Zahlungen noch die Welt ändern.
+        Check(v.F.Year==11&&v.Experience(ask.Actor)!.Recent.All(e=>e.Outcome==ConversationEnd.Declined)&&v.RecallTalks(ask.Actor,"Wann habe ich Äpfel verkauft?").Single()==sale&&  // ↳ Ein verdrängter Verkauf bleibt privat auffindbar.
+            v.RecallTalks(ask.Actor,"Welche Äpfel wurden bezahlt?").Single()==sale&&v.RecallTalks(ask.Actor,"Was wurde nicht bezahlt?").Count==12&&  // ↳ Eine abgesagte Lieferung bleibt ohne Einnahme.
+            v.RecallTalks(ask.Actor==2?3:2,"Äpfel").Count==0&&v.RecallContracts(q.Buyer,"Radieschen teilweise bezahlt").Single()==first&&  // ↳ Kein Übergang zwischen Personen und Vertragsbetrieben.
+            v.RecallContracts(q.Buyer,"Wofür habe ich eine Strafe bezahlt?").Count==2&&v.RecallContracts(q.Buyer,"Was wurde nicht abgeholt?").Single().Units==0&&  // ↳ Ausfall und Teilzahlung unterscheiden.
+            before.SequenceEqual(ValleyStore.Encode(v)),"Rückblick über zehn Jahre ohne Buchung");  // ↳ Keine Frage im Speicherstand.
+        var bad=Reload(v);bad.Experience(ask.Actor)!.Earlier!.Add(sale);Reject(bad);  // ↳ Doppelte alte Belege ablehnen.
+        Good(v.ConfigureMind("memory",new(Assistance.Off)));v=Reload(v);  // ↳ Auch die Langzeitsuche erfordert eine Freigabe.
+        Check(v.RecallTalks(ask.Actor,"bezahlt").Count==0&&v.RecallContracts(q.Buyer).Count==0,"Lesesperre nach zehn Jahren");  // ↳ Keine Suche durch die Sperre.
+        Good(v.ConfigureMind("memory",new()));Good(v.ForgetTalks(ask.Actor));v=Reload(v);  // ↳ Nur einen Haushalt einschließlich Archiv vergessen.
+        Check(v.RecallTalks(ask.Actor,"bezahlt").Count==0&&v.RecallContracts(q.Buyer,"Teilabholung").Single()==first,"Vergessen nur im gewählten Haushalt");  // ↳ Das andere Gedächtnis bleibt erhalten.
+        Console.WriteLine("OK ZEHNJAHRESRÜCKBLICK · zwölf jüngste Gespräche, älterer Apfelverkauf, zwei Käufer, zehn geladene laufende Folgeaufträge, Ausfall und Bonus getrennt");  // ↳ Ausschließlich sachliche Prüfaussage.
+    }  // ↳ Gemeinsame Abnahme von Haushalten und Betrieben.
     static void ContractRecall(){  // ↳ Liefert echte Belege aus dem Tagesabschluss statt vorbereiteter Erinnerungen.
         var v=Valley.Create(263);v.F.Money=500;  // ↳ Genügend Geld für eine tatsächliche Vertragsstrafe.
         var q=v.DealQuote("radish",new(3,1),true);Good(v.SignDeal(q));  // ↳ Zwei Teilmengen und ein Ausfall im selben Vertrag.
@@ -937,6 +970,7 @@ static class DealTests  // ↳ Definiert die Klasse DealTests
     }  // ↳ Abschluss der Gegenprobe für Abholungen.
     public static void Run(){  // ↳ Definiert die Aktion Run
         ContractRecall();  // ↳ Nur abgeschlossene Termine als Betriebserinnerung auswerten.
+        RecallDecade();  // ↳ Die getrennte Suche nach zehn vollständigen Jahren prüfen.
         ShiftedCash();  // ↳ Prüft die Zahlungsfolge bei selbst gewähltem Vorlauf.
         MissedBeforeRepayment();  // ↳ Prüft gleichzeitig fällige Lieferung und Rate.
         MinimumGrade();  // ↳ Prüft die Gütewahl vor dem Standardablauf.

@@ -23,6 +23,8 @@ public sealed class ActorMemory  // ↳ Definiert die Klasse ActorMemory
     public int Last;  // ↳ Legt Last vom Typ int an
     public decimal Paid;  // ↳ Legt Paid vom Typ decimal an
     public List<Exchange> Recent=[];  // ↳ Initialisiert Recent mit []
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<Exchange>? Earlier;  // ↳ Je Ware und Ergebnis höchstens ein älterer Nachweis für den Spieler.
+    internal IEnumerable<Exchange> Receipts()=>Earlier==null?Recent:Recent.Concat(Earlier);  // ↳ Die Modellberatung bleibt auf Recent begrenzt.
     // Bloom Social. A conversation after broken promises leaves a bounded trace per household.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Goodwill,Talked;  // ↳ Legt Goodwill, Talked vom Typ int an
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public bool Promise;  // ↳ Legt Promise vom Typ bool an
@@ -41,7 +43,12 @@ public sealed class ActorMemory  // ↳ Definiert die Klasse ActorMemory
         }  // ↳ Ende von Bedingung Promise&&note.Outcome!…
         Last=note.Day;  // ↳ Setzt Last auf note.Day
         Recent.Insert(0,note);  // ↳ Ruft Recent.Insert auf
-        if(Recent.Count>12)Recent.RemoveAt(12);  // ↳ Ruft Recent.RemoveAt mit 12 auf, falls Recent.Count>12
+        Earlier?.RemoveAll(x=>x.Item==note.Item&&x.Outcome==note.Outcome);  // ↳ Der neue Eintrag löst einen gleichartigen Altbeleg ab.
+        if(Earlier is {Count:0})Earlier=null;  // ↳ Kein leeres Archiv in den Spielstand schreiben.
+        if(Recent.Count>12){  // ↳ Die zwölf letzten Gespräche bleiben wie bisher vollständig.
+            var old=Recent[12];Recent.RemoveAt(12);  // ↳ Nur ein aus dem Kurzzeitverlauf verdrängter Beleg kommt infrage.
+            if(!Recent.Any(x=>x.Item==old.Item&&x.Outcome==old.Outcome))(Earlier??=[]).Insert(0,old);  // ↳ Den jüngsten Nachweis eines sonst verschwundenen Ausgangs behalten.
+        }  // ↳ Wiederholungen vergrößern den Rückblick nicht.
     }  // ↳ Ende von Remember
     internal bool Valid(int owner,int day,long max){  // ↳ Definiert Valid mit Rückgabetyp bool
         if(Sales<0||Refusals<0||Interrupted<0||Sales>max||Refusals>max||Interrupted>max||  // ↳ Liefert false, falls Sales<0||Refusals<0||Interrupted<0||Sale…
@@ -49,22 +56,37 @@ public sealed class ActorMemory  // ↳ Definiert die Klasse ActorMemory
             Goodwill is <-3 or >3||Talked<0||Talked>day||Talked==0&&(Goodwill!=0||Promise)||  // ↳ Ergänzt die Bedingung Sales<0||Refusals<0||Interrupted<0||Sales>…
             Recent is not {Count:>0 and <=12}||Recent.Count!=Math.Min(12,Sales+Refusals+Interrupted))return false;  // ↳ Ergänzt die Bedingung Sales<0||Refusals<0||Interrupted<0||Sales>…
         long previous=max+1;int stamp=day;  // ↳ Initialisiert previous mit max+1
-        foreach(var e in Recent){  // ↳ Verarbeitet jedes e aus Recent
+        if(Earlier!=null&&(Recent.Count!=12||Earlier.Count==0||Earlier.Count>3*Valley.Content.Goods.Count))return false;  // ↳ Ein Archiv setzt zwölf neuere Belege voraus.
+        var kinds=new HashSet<(string,ConversationEnd)>();int index=0;  // ↳ Alte Belege dürfen kein bereits sichtbares Ergebnis wiederholen.
+        foreach(var e in Receipts()){  // ↳ Die zeitliche Reihenfolge über die Archivgrenze hinweg prüfen.
             if(e==null||!e.Valid(day,max)||e.Actor!=owner||e.Outcome==ConversationEnd.Pending||e.Id>=previous||e.Day>stamp)return false;  // ↳ Liefert false, falls e==null||!e.Valid(day,max)||e.Actor!…
+            if(!kinds.Add((e.Item,e.Outcome))&&index>=12)return false;  // ↳ Wiederholte Gespräche sind nur unter den zwölf jüngsten erlaubt.
+            index++;  // ↳ Der nächste Beleg ist älter.
             previous=e.Id;stamp=e.Day;  // ↳ Setzt previous auf e.Id
         }  // ↳ Ende von Schleife über Recent
-        var delivered=Recent.Where(e=>e.Outcome==ConversationEnd.Delivered).ToArray();  // ↳ Initialisiert delivered mit ein Array aus Recent.Where(e=>e.Outcome==ConversationEnd…
+        var delivered=Receipts().Where(e=>e.Outcome==ConversationEnd.Delivered).ToArray();  // ↳ Auch ältere Belege auf Widersprüche prüfen.
         return Last==Recent[0].Day&&delivered.Length<=Sales&&  // ↳ Liefert Last==Recent[0].Day&&delivered.Length<…
-            Recent.Count(e=>e.Outcome==ConversationEnd.Declined)<=Refusals&&  // ↳ Verknüpft die Teilausdrücke mit <=
-            Recent.Count(e=>e.Outcome==ConversationEnd.Cancelled)<=Interrupted&&  // ↳ Verknüpft die Teilausdrücke mit <=
+            Receipts().Count(e=>e.Outcome==ConversationEnd.Declined)<=Refusals&&  // ↳ Auch ältere Belege auf Widersprüche prüfen.
+            Receipts().Count(e=>e.Outcome==ConversationEnd.Cancelled)<=Interrupted&&  // ↳ Auch ältere Belege auf Widersprüche prüfen.
             (Sales==delivered.Length?Paid==delivered.Sum(e=>e.Total):Paid>delivered.Sum(e=>e.Total));  // ↳ Vervollständigt den Rückgabewert von Valid
     }  // ↳ Ende von Valid
 }  // ↳ Ende von ActorMemory
+internal static class MemoryWords  // ↳ Gemeinsame lokale Suche über bekannte Waren und nachgewiesene Ergebnisse.
+{  // ↳ Suchtexte gelangen weder ins Modell noch in den Hof.
+    internal static DiscoverySearch.Query Prepare(string text){  // ↳ Häufige Fragen auf ihre sachlichen Suchbegriffe zurückführen.
+        var words=(" "+DiscoverySearch.Normalize(text)+" ").Replace(" unbezahlt "," ohnezahlung ").Replace(" zu wenig "," fehlmenge ").Replace(" nicht bezahlt "," ohnezahlung ")  // ↳ Verneinungen vor dem Zerlegen beachten.
+            .Replace(" nicht abgeholt "," ausfall ").Replace(" nicht geliefert "," ausfall ").Replace(" strafe bezahlt "," strafe ");  // ↳ Eine bezahlte Strafe ist keine Einnahme.
+        return DiscoverySearch.Prepare(string.Join(" ",words.Split(' ',StringSplitOptions.RemoveEmptyEntries).Where(w=>w is not  // ↳ Nur bekannte Fragewörter und Bindewörter auslassen.
+            ("ich" or "mir" or "meine" or "mein" or "wir" or "uns" or "der" or "die" or "das" or "ein" or "eine" or "den" or "dem" or "ist" or "im" or "bei" or "an" or "fur" or "mit" or "und" or  // ↳ Keine fremden Partnernamen einfügen.
+            "wann" or "wie" or "viel" or "wieviel" or "welche" or "welchen" or "welcher" or "wofur" or "was" or "zeig" or "zeige" or "bitte" or "letzte" or "zuletzt" or  // ↳ Gängige Einleitungen von Fragen.
+            "gab" or "es" or "wurde" or "wurden" or "war" or "waren" or "hat" or "habe" or "haben" or "musste" or "bekommen" or "angebot" or "angebote" or "lieferung" or "lieferungen"))));  // ↳ Unbekannte Schlüsselworte bleiben wirksam.
+    }  // ↳ Die Trefferprüfung nutzt dieselben Schreibvarianten wie die Ortsuche.
+}  // ↳ Keine freie Textdeutung durch einen externen Dienst.
 public sealed record ContractMemory(string Buyer,string K,int Signed,int Day,int Grade,int Units,decimal Paid,decimal Fee,decimal Bonus,bool Blocked,int Times=1){  // ↳ Merkt pro Betrieb, Ware und Ausgang nur den letzten Termin und die bisherige Häufigkeit.
     [JsonIgnore] public int Required=>Valley.Content.Buyers[Buyer].Limit*2;  // ↳ Dieselbe Menge wie im Liefervertrag.
     [JsonIgnore] public string Result=>Blocked?"Buchungsgrenze":Units==0?"Ausfall":Units<Required?"Teilabholung":Bonus>0?"Mit Bonus":"Vollständig";  // ↳ Eine gesperrte Buchung ist keine Fehlmenge.
     internal int Match(DiscoverySearch.Query search){  // ↳ Verknüpft Fragen mit der tatsächlichen Bedeutung der Belege.
-        string topic=Blocked?"gesperrt Buchungslimit":Units==0?"fehlende Ware Fehlmenge Ausfall":  // ↳ Fehlende Ware von der Buchungssperre unterscheiden.
+        string topic=Blocked?"gesperrt Buchungslimit":Units==0?"fehlende Ware Fehlmenge Ausfall ausgefallen ausgeblieben ohnezahlung":  // ↳ Eine nicht ausgelieferte Bestellung liefert keine Einnahme.
             Units<Required?"fehlende Ware Fehlmenge teilweise bezahlt": "erfüllt geliefert bezahlt";  // ↳ Eine Teilzahlung zählt nicht als vollständiger Termin.
         string item=DiscoverySearch.Normalize(Valley.Content.Goods[K].Name);  // ↳ Umlaute mit denselben Regeln wie in der Chronik behandeln.
         string words=topic+" "+Result+(Fee>0?" Vertragsstrafe Kosten":"")+(Paid>0?" Erlös Einnahmen":"");  // ↳ Nur tatsächlich bezahlte Beträge über Kosten oder Erlös finden.
@@ -111,7 +133,7 @@ public sealed class IntelligenceBook  // ↳ Definiert die Klasse IntelligenceBo
            Policies.Any(x=>!BloomDirectory.Modules.ContainsKey(x.Key)||x.Value==null||!x.Value.ValidFor(x.Key))||  // ↳ Ruft Policies.Any auf
            Actors.Any(x=>x.Key is <2 or >5||x.Value==null||!x.Value.Valid(x.Key,s.Farm.Day,Serial)))return false;  // ↳ Ruft Actors.Any auf
         var ids=new HashSet<long>();  // ↳ Initialisiert ids mit ein neues Objekt vom Typ HashSet<long>
-        if(Actors.Values.SelectMany(x=>x.Recent).Any(r=>!ids.Add(r.Id)))return false;  // ↳ Liefert false, falls Actors.Values.SelectMany(x=>x.Recent)…
+        if(Actors.Values.SelectMany(x=>x.Receipts()).Any(r=>!ids.Add(r.Id)))return false;  // ↳ Auch ältere Belege auf Widersprüche prüfen.
         if(Actors.Values.Sum(m=>m.Sales+m.Refusals+m.Interrupted)+(Pending==null?0:1)>Serial)return false;  // ↳ Liefert false, falls Actors.Values.Sum(m=>m.Sales+m.Refusals…
         if(Pending is not {} p)return true;  // ↳ Liefert true, falls Pending is not {} p
         return p.Valid(s.Farm.Day,Serial)&&p.Outcome==ConversationEnd.Pending&&p.Id==Serial&&!ids.Contains(p.Id)&&  // ↳ Liefert p.Valid(s.Farm.Day,Serial)&&p.Outcome=…
@@ -155,7 +177,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(!Policy("memory").CanRead||!DealIntact)return [];  // ↳ Bei fehlender Lesefreigabe und unsicherem Altbeleg keine Auskunft geben.
         var notes=(S.Intelligence?.Contracts??EarlierPickups()).Where(n=>n.Buyer==buyer);  // ↳ Fremde Einträge vor der Suche entfernen.
         if(string.IsNullOrWhiteSpace(search))return notes.ToArray();  // ↳ Ohne Suchwort die zeitliche Reihenfolge beibehalten.
-        var query=DiscoverySearch.Prepare(search);  // ↳ Eingaben nicht in den Hof oder die Modellanfrage übernehmen.
+        var query=MemoryWords.Prepare(search);if(query.Length==0)return [];  // ↳ Fragen ohne erkennbaren Gegenstand ergeben keine Treffer.
         return notes.Select(n=>(Entry:n,Rank:n.Match(query))).Where(x=>x.Rank>=0).OrderBy(x=>x.Rank).ThenByDescending(x=>x.Entry.Day).Select(x=>x.Entry).ToArray();  // ↳ Exakte Ware vor verwandten Begriffen und Schreibfehlern anzeigen.
     }  // ↳ Die Ansicht erhält eine eigene unveränderliche Auswahl.
     public Result ForgetContracts(string buyer){  // ↳ Das Vergessen bezieht sich nur auf den ausgewählten Betrieb.
@@ -164,6 +186,19 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         notes.RemoveAll(n=>n.Buyer==buyer);Revision++;  // ↳ Eine leere Liste unterbindet das Wiedererscheinen alter Abholbelege.
         return Yes("Erinnerungen gelöscht. Liefervertrag und Belege bleiben erhalten.");  // ↳ Der Vertrag und die Buchführung bleiben unverändert.
     }  // ↳ Kein Rückgriff auf Gesprächsdaten einzelner Haushalte.
+    public IReadOnlyList<Exchange> RecallTalks(int actor,string search=""){  // ↳ Nur selbst einsehbare Belege des gewählten Haushalts lesen.
+        if(Experience(actor) is not {} memory)return [];  // ↳ Das Leserecht gilt auch für alte Gesprächsbelege.
+        if(string.IsNullOrWhiteSpace(search))return memory.Recent.ToArray();  // ↳ Ohne Suche den vertrauten Verlauf zeigen.
+        var query=MemoryWords.Prepare(search);if(query.Length==0)return [];  // ↳ Nur nach erkennbaren Begriffen suchen.
+        return memory.Receipts().Where(e=>{  // ↳ Die jüngsten Treffer zuerst einschließlich verdrängter Ausgänge.
+            string words=e.Outcome switch{  // ↳ Eine Absage liefert weder Ware noch Erlös.
+                ConversationEnd.Delivered=>"bezahlt verkauft geliefert übergeben Erlös Einnahmen Zahlung",  // ↳ Nur tatsächliche Übergaben.
+                ConversationEnd.Declined=>"abgelehnt abgelehnte abgelehnten Absage abgesagt ohnezahlung",  // ↳ Vom Spieler ausgeschlagenes Gebot.
+                _=>"abgebrochen Abbruch unterbrochen ohnezahlung"};  // ↳ Ein begonnener Weg ohne Bezahlung.
+            string item=DiscoverySearch.Normalize(Content.Goods[e.Item].Name);  // ↳ Den sichtbaren Warennamen verwenden.
+            return DiscoverySearch.Rank(item,item+" "+DiscoverySearch.Normalize(words),query)>=0;  // ↳ Alle relevanten Begriffe müssen passen.
+        }).ToArray();  // ↳ Die Rückgabe enthält keine veränderbare Hofliste.
+    }  // ↳ Ältere Belege fließen nicht in das Verhandlungsmodell ein.
     public ActorMemory? Experience(int actor)=>Policy("memory").CanRead?S.Intelligence?.Actors.GetValueOrDefault(actor):null;  // ↳ Experience liefert je nach Policy("memory").CanRead entweder S.Intelligence?… oder null
     public Result ForgetTalks(int actor){  // ↳ Definiert ForgetTalks mit Rückgabetyp Result
         if(S.Intelligence?.Actors.Remove(actor)!=true)return No("Keine Erinnerung für diese Person.");  // ↳ Meldet die Ablehnung „Keine Erinnerung für diese Person.“, falls S.Intelligence?.Actors.Remove(actor)!…
