@@ -196,6 +196,24 @@ public partial class Main  // ↳ Definiert die Klasse Main
         LoadWorld(original);yield return 0;  // ↳ Die vorhandene Probe setzt vor der tatsächlichen Aussaat fort.
         GD.Print("OK SAATFROST 3D · vier Abende vor der Aussaat, Frost und Güte B, Vergleich mit A, Laden, keine Buchung");  // ↳ Nur nach beiden vollständigen Folgen ausgeben.
     }  // ↳ Ende des Vergleichs im Saatplan.
+    IEnumerable<int> ColdWaitPath(int site){  // ↳ Gleiche Charge und derselbe Termin unter drei realen Kühlstufen.
+        int target=V.S.Lots.Single(l=>l.Store==site).Until+1;var raw=ValleyStore.Encode(V);decimal money=V.F.Money;  // ↳ Heute nach Hause gebracht verdirbt die Ware einen Tag zu früh.
+        Choose("deal.count",0);yield return 0;Choose("deal.first",target-V.F.Day-1);yield return 0;  // ↳ Ein noch nicht unterschriebener Abend.
+        Hit("Abholkühlung");yield return 0;yield return 0;Ui.AuditPremium();  // ↳ Die Kühlfrist erscheint neben der unveränderten heutigen Fahrt.
+        Must(Ui.ShiftEvening==target&&Ui.PickupReview is {Wait.Nights:3,After.Stock:0}&&Ui.WaitHint.Contains($"ab Tag {V.F.Day+3}")&&  // ↳ Ein Dritteltag pro Nacht reicht erst am dritten Morgen.
+            raw.SequenceEqual(ValleyStore.Encode(V)),"Drei Kühlnächte ohne vorweggenommene Lieferung");  // ↳ Die Prognose löst weder Fahrt noch Vertrag aus.
+        Hit("Kühlplan prüfen");yield return 0;yield return 0;Ui.AuditPremium();Choose("cold.mode",0);yield return 0;  // ↳ Abschalten am tatsächlich ausgewählten Standort.
+        Hit("Zur Abholung");yield return 0;yield return 0;  // ↳ Liefertermin und Chargenkennung bleiben bestehen.
+        Must(Ui.ShiftEvening==target&&Ui.PickupReview?.Wait is {Ready:0,Reason:"Aus"}&&Ui.WaitHint.Contains("Aus"),"Keine Verlängerung ohne Kühlung");  // ↳ Kein eingefrorener Hinweis.
+        Hit("Kühlplan prüfen");yield return 0;Choose("cold.mode",2);yield return 0;Hit("Zur Abholung");yield return 0;yield return 0;  // ↳ Zwei Dritteltage je Nacht im Intensivbetrieb.
+        Must(Ui.PickupReview is {Wait.Nights:2,After.Stock:0}&&Ui.WaitHint.Contains($"ab Tag {V.F.Day+2}")&&V.Deal==null&&V.Trip==null,"Intensivbetrieb mit früherem Heimweg ohne Zusage");  // ↳ Auch die schnellere Alternative bucht nichts.
+        Hit("Kühlplan prüfen");yield return 0;Choose("cold.mode",1);yield return 0;  // ↳ Die bewusste Änderung selbst ist ein echter Auftrag an den Regler.
+        Must(V.Cold(site)?.Mode==1&&V.F.Money==money&&V.Deal==null&&V.Trip==null,"Stufe wiederhergestellt, keine Buchung");  // ↳ Die Auswahl stellt weder Geld noch Fahrt bereit.
+        var changed=ValleyStore.Encode(V);Hit("Zur Abholung");yield return 0;yield return 0;  // ↳ Nur die anschließende Navigation muss vollständig schreibfrei sein.
+        Hit("Zurück zum Vertrag");yield return 0;yield return 0;  // ↳ Das normale Angebot wird wieder sichtbar.
+        Must(Ui.DealRows.Single().Day==target&&changed.SequenceEqual(ValleyStore.Encode(V)),"Rückkehr zum unveränderten Angebot");  // ↳ Weder Vertragswunsch noch Hof ändern sich auf dem Rückweg.
+        GD.Print("OK KÜHLFRIST 3D · drei Nächte, abgeschaltet keine Verlängerung, intensiv zwei Nächte, Rückweg zur Offerte ohne Fahrt");  // ↳ Nachweis des Bedienwegs.
+    }  // ↳ Ende des Kühlvergleichs.
     IEnumerable<int> ColdContractChecks(){  // ↳ Eine echte Rückfahrt vor der Unterschrift, bei großer Schrift.
         phase="Kühlware zur Abholung";int previous=Desk.Text;Desk.Text=120;  // ↳ Prüft auch die Terminwahl neben dem neuen Titel.
         var farm=Valley.Create(263);farm.F.Money=600;const string k="radish";  // ↳ Ein Radieschen aus der Kühlung ergänzt zwei am Haus.
@@ -207,6 +225,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         LoadWorld(ValleyStore.Decode(ValleyStore.Encode(farm)));yield return 0;  // ↳ Der Kühlort stammt aus dem Spielstand.
         Open("village");yield return 0;if(!Ui.DealView){Hit("Liefervertrag");yield return 0;}  // ↳ Normaler Einstieg über die Vertragsware.
         Choose("price-history",Array.IndexOf(Valley.Content.Goods.Keys.Where(Valley.Produce).ToArray(),k));yield return 0;  // ↳ Der Kühlknopf folgt der Kultur.
+        foreach(int frame in ColdWaitPath(cold))yield return frame;  // ↳ Zuerst die Dauer bis zur nötigen Haltbarkeit am gleichen Schuppen prüfen.
         Choose("deal.first",0);yield return 0;Choose("deal.count",1);yield return 0;Choose("deal.interval",0);yield return 0;  // ↳ Morgen und übermorgen.
         Choose("deal.quantity",1);yield return 0;Choose("deal.partial",1);yield return 0;var saved=ValleyStore.Encode(V);  // ↳ Je zwei Stück, Teilmengen erwünscht.
         Hit("Abholkühlung");yield return 0;Ui.AuditPremium();  // ↳ Sichtbarer Direktweg vor jeder Zusage.

@@ -78,19 +78,32 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         PickupReview=V.ColdForPickup(id,staffDay,DisplayDeal,DisplayDeal==null?dealQuote:null,helper);  // ↳ Keine alte Offerte neben dem aktiven Vertrag.
     }  // ↳ Ende der Fahrtauswahl.
     void ShowPickupCold(int day){coldCheck=true;ShowShifts(day);}  // ↳ Öffnet dieselbe Terminwahl wie die Dienste.
+    internal string WaitHint {get;private set;}="";  // ↳ Früheste mögliche Heimfahrt oder konkretes Hindernis im gewählten Zeitraum.
+    void ColdWaitHint(Valley.ColdWait wait,int store){  // ↳ Wartet nur in der Rechnung, niemals durch Zeitfortschritt im Spiel.
+        WaitHint=wait.Ready>0?$"Haltbarkeit reicht bei Heimfahrt ab Tag {wait.Ready} bis Tag {wait.Until}.":  // ↳ Die Fahrt selbst muss später neu geprüft werden.
+            wait.Stopped>0?$"Tag {wait.Stopped} · {wait.Reason} · haltbar bis Tag {wait.Until}.":  // ↳ Tatsächliche Stromgrenze oder defekter Kühlraum.
+            $"Nach {wait.Nights} Nächten bis Tag {wait.Until} haltbar. Das reicht noch nicht.";  // ↳ Kein unbelegter Ausblick über weitere Wochen.
+        T(WaitHint,260,631,811,17,wait.Ready>0?Green:Rust,false,true);  // ↳ Die Alternative verändert die Menge im oberen Vergleich nicht.
+        string heat=wait.Heat>0?$" · Hitze +{wait.Heat} % Bedarf":"";  // ↳ Der Zuschlag ist bereits im echten Strombedarf enthalten.
+        T($"Schuppen · {wait.Nights} {(wait.Nights==1?"Nacht":"Nächte")} · Strom {Euro.Show(wait.RoomCost)}{heat}",260,660,806,16,Ink);  // ↳ Kosten der ganzen Anlage statt eines fiktiven Anteils der einzelnen Charge.
+        T("Bei gleichem Wetter und Kühlbedarf. Fahrt und freie Menge später neu prüfen.",260,689,1060,16,Fade);  // ↳ Keine zusätzliche Reservierung oder zugesagte Wetterfolge.
+        LinkButton(1080,625,261,46,"Kühlplan prüfen",()=>ShiftDetail(()=>OpenFreight(1,store)));  // ↳ Der Rückweg berechnet die Wartezeit nach einer Änderung neu.
+    }  // ↳ Ende des Haltbarkeitshinweises.
     void PickupColdCard(DealWeek row){  // ↳ Nur ein Vergleich, keine Buchung und keine veränderte Vertragsprognose.
+        WaitHint="";  // ↳ Keine vorherige Kühlfrist bei einer anderen Auswahl anzeigen.
         if(coldLots.Length==0){T("Für diese Ware liegt keine Charge in der Kühlung.",260,398,1050,20,Ink);return;}  // ↳ Die leere Ansicht bleibt über die Dienste erreichbar.
         int index=Array.FindIndex(coldLots,l=>l.Id==coldChoice);if(index<0)return;var lot=coldLots[index];  // ↳ Auswahl nach Kennung statt Listenplatz.
-        Choice("deal.chill",259,332,606,coldLabels,index,i=>CheckPickupLot(coldLots[i].Id,coldHelper),"Kühlcharge wählen. Es zählt die heutige Haltbarkeit ohne weiteren Kühlgewinn.");  // ↳ Freie und gebundene Mengen sind unten getrennt.
+        Choice("deal.chill",259,332,606,coldLabels,index,i=>CheckPickupLot(coldLots[i].Id,coldHelper),"Kühlcharge wählen. Die angezeigte Haltbarkeit gilt bei heutiger Heimfahrt.");  // ↳ Freie und gebundene Mengen sind unten getrennt.
         ChoiceButton(877,332,218,42,"Selbst fahren",()=>CheckPickupLot(lot.Id,false),!coldHelper);  // ↳ Persönliche Traglast.
         ChoiceButton(1107,332,232,42,"Mira einsetzen",()=>CheckPickupLot(lot.Id,true),coldHelper,control:"Abholhilfe");  // ↳ Zeigt auch eine fehlende Schicht.
         if(PickupReview is not {} plan){T("Prüfe zuerst die Vertragsbedingungen und Termine.",260,439,1060,19,Ink);return;}  // ↳ Keine stillschweigende Zusage bei gesperrtem Vertrag.
         T($"Kühlung #{lot.Store} · {plan.Free} von {lot.N} Stück frei · Traglast {plan.Capacity} Stück",260,417,1060,20,Ink,false,true);  // ↳ Nicht die gesamte Kammer als eine Ladung ausgeben.
         if(plan.Trip is {} trip)T($"Zum Haus · {trip.Count} Stück · {trip.Metres:N1} m · rund {Math.Ceiling(trip.Budget)} Min. mit Umschlag",260,465,1060,19,Ink);  // ↳ Strecke und Zeit laut dem echten Ladeschein.
+        if(plan.Wait is {} wait)ColdWaitHint(wait,lot.Store);  // ↳ Die heutige Fahrt kann gesperrt sein, obwohl weiteres Kühlen möglich ist.
         if(plan.After is not {} after){Hint(plan.Reason,260,510,1052,Ink,19,26);return;}  // ↳ Bei einer Sperre keine fiktive Deckung ausweisen.
         T($"Bei Heimfahrt heute · Lager {after.Stock} · Ernte geschätzt {after.Growing} · Abholung {row.Evening.ExpectedPickup} → {after.ExpectedPickup} Stück",260,522,1060,19,Ink,false,true);  // ↳ Nur ein Termin nach den früheren Entnahmen.
         string note=plan.WorseDay>0?$"Achtung, an Tag {plan.WorseDay} wird die Lücke größer. Frühere Abholungen können dadurch mehr verbrauchen.":  // ↳ Auch andere Kunden sichtbar schützen.
-            lot.Until<row.Day?"Die Charge verfällt vor diesem Abend. Frühere Abholungen können dadurch andere Ware übrig lassen.":  // ↳ Heutiges Haltbarkeitsdatum gilt ohne weitere gewonnene Kühltage.
+            lot.Until<row.Day?"Bei Heimfahrt heute verfällt die Charge vorher. Frühere Abholungen können andere Ware übrig lassen.":  // ↳ Heutiges Haltbarkeitsdatum gilt ohne weitere gewonnene Kühltage.
             "Frühere Abholungen sind berücksichtigt. Kühlware zählt erst nach Ankunft im Haus. Die Ernte bleibt unsicher.";  // ↳ Kein Hinweis auf eine garantierte künftige Lieferung.
         Hint(note,260,572,1060,Ink,18,26);  // ↳ Genügend Raum für zwei Zeilen bei großer Schrift.
         LinkButton(961,721,380,45,"Heimfahrt prüfen",()=>ShiftDetail(()=>{OpenFreight();draft=plan.Trip!.Options;}));  // ↳ Erst „Umlagern“ bestätigt die tatsächliche Ladung.
