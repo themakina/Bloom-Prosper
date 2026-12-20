@@ -272,9 +272,12 @@ LOG.update(Hoflebenspiel='Gartenleben-Linux')  # ↳ Bindet das Tierverhalten un
 PROBE_TYPES.update(Hoflebenspiel='Spiel')  # ↳ Kennzeichnet die tatsächlich im Client nachgespielten Abläufe.
 EVIDENCE.update(Hoflebenspiel='Wildbienen und Kreditregeln im Linux-Spiel')  # ↳ Nennt die im Protokoll geprüften Entscheidungen.
 
-LOG.update(Kochspiel='Kochplan-Linux')  # ↳ Bindet die Küchenproben an den geprüften Hof.
+LOG.update(Kochspiel='Abfuellen-Linux')  # ↳ Herd, Rezeptprüfung und Kochplan wurden mit dem Abfüllen geändert und im selben Lauf erneut geprüft.
 PROBE_TYPES.update(Kochspiel='Spiel')  # ↳ Verweist auf die im Client ausgeführten Arbeitsschritte.
 EVIDENCE.update(Kochspiel='Gemeinsame Zutaten und eigene Obsternte im Linux-Spiel')  # ↳ Beschreibt die beiden neuen Abläufe am Herd.
+LOG.update(Abfuellkern='Abfuellen-Linux', Abfuellspiel='Abfuellen-Linux')  # ↳ Kern und Bedienwege des Abfüllens im selben Linux-Lauf.
+PROBE_TYPES.update(Abfuellkern='Kern', Abfuellspiel='Spiel')  # ↳ Trennt die Kernproben von der Bedienprobe in der Küche.
+EVIDENCE.update(Abfuellkern='Glasheber, Einmachtrichter, Flaschenbürste und Preisschutz im Spielkern', Abfuellspiel='Zubehörkauf, Abkühlfläche, Restglas und Bürstgang über die Küchenansicht')  # ↳ Beschreibt die belegten Teilfunktionen BP-070.04 bis 070.06.
 
 LOG.update(Pflanzspiel='Pflanzplatz-Linux')  # ↳ Bindet die Bedienprobe an den geprüften Hof.
 PROBE_TYPES.update(Pflanzspiel='Spiel')  # ↳ Kennzeichnet den Weg über die Beetkarte im Client.
