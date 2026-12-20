@@ -427,6 +427,7 @@ BP-115.03	Integritätsregeln aus dem Master-Auftrag in der Logikprüfung	validat
 BP-066.07	Eine Preisrechnung für alle Absatzwege	market	Bloom Market	Kein Modellauftrag	–
 BP-066.08	Preisstrategien der Anbieter mit Preisversuchen	market	Bloom Market	Kein Modellauftrag	–
 BP-081.04	Konkrete Preiswahl des lokalen Modells in geprüften Grenzen	market	Bloom Market	Geplant	–
+BP-081.05	Lokales CPU-Modell im Windows-Paket einrichten	intelligence	Bloom Intelligence	Technische Anbindung	–
 BP-066.09	Haushalte planen Bedarf, Vorräte und Budget	households	Haushalte	Kein Modellauftrag	–
 BP-066.10	Lieferverträge vollständig im Betrieb	market	Bloom Market	Kein Modellauftrag	–
 BP-065.24	Fachmarkt plant Einkauf, Preise und Sortiment selbst	market	Bloom Market	Kein Modellauftrag	–
@@ -815,6 +816,7 @@ BP-107.01	Ein Bild aus dem Fotomodus lokal speichern	experience	Bloom Experience
 BP-067.03	Ein eigenes Fachgeschäft betreiben	market	Bloom Market	Geplant	–
 BP-058.12	Selbstständig arbeiten und Verantwortung übergeben	households	Haushalte	Geplant	–
 BP-058.13	Wohnplätze im Marktviertel ausweisen	households	Haushalte	Indirekter Bezug	–
+BP-058.14	Namen für Ort und Bewohner vorschlagen	creative	Bloom Creative	Technische Anbindung	–
 BP-067.04	Individuelle Bestellung vom Wunsch bis zur Übergabe	market	Bloom Market	Geplant	–
 BP-035.54	Einen Strauß gestalten und nach Vorlage binden	lifecycle	Bloom Lifecycle	Geplant	–
 BP-073.02	Blumen mit Zubehör und Geschenken kombinieren	production	Bloom Production	Geplant	–

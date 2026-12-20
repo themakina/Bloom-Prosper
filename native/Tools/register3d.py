@@ -384,6 +384,14 @@ LOG.update(Marktviertelkern="Marktviertel-Linux", Marktviertelspiel="Marktvierte
 PROBE_TYPES.update(Marktviertelkern="Kern", Marktviertelspiel="Spiel")  # ↳ Trennt die Regeln für Wohnplätze von der Szene im Fachmarkt.
 EVIDENCE.update(Marktviertelkern="Marktlagen, Ortsentwicklung und Spielstand", Marktviertelspiel="Weltstart, Minikarte, Wohnhäuser, Wege zum Fachmarkt und Kassenanzeige")  # ↳ Beschreibt die automatische Prüfung ohne persönliche Grafikabnahme.
 
+LOG.update(Ratzugangspiel="GrasUndModell-Linux", Modelleinrichtungsspiel="GrasUndModell-Linux")  # ↳ Beide Fensterproben gehören zum selben Linux-Lauf.
+PROBE_TYPES.update(Ratzugangspiel="Spiel", Modelleinrichtungsspiel="Spiel")  # ↳ Kennzeichnet ausschließlich die Bedienproben des Clients.
+EVIDENCE.update(Ratzugangspiel="Freigabe und Entzug des Pflanzenrats", Modelleinrichtungsspiel="Einrichtungslogik ohne Windows-Installation oder Modellantwort")  # ↳ Begrenzt die Aussage der Proben auf den geprüften Weg.
+
+LOG.update(Graskantenspiel="GrasUndModell-Linux", Ortsalltagkern="GrasUndModell-Linux", Namensfenster="GrasUndModell-Linux")  # ↳ Belegt Kontur und Ortsleben im gemeinsamen Lauf.
+PROBE_TYPES.update(Graskantenspiel="Spiel", Ortsalltagkern="Kern", Namensfenster="Spiel")  # ↳ Hält Ortsregeln und Bedienprobe auseinander.
+EVIDENCE.update(Graskantenspiel="Grasnarbe und Erde am freien Beet", Ortsalltagkern="Wege bei Wetterwechsel und gespeicherte Namen", Namensfenster="Namenswahl mit kontrollierter Antwort")  # ↳ Die Fensterprobe benötigt kein laufendes Sprachmodell.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

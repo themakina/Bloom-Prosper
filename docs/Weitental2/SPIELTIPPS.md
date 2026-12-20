@@ -46,6 +46,10 @@ Mit **F2 → Schaugarten testen** öffnest du die Auswahl der freien Speicherpl�
 
 [Eigene Terrasse bauen](#eine-terrasse-anlegen) · [Wann muss ich trotz Regen gießen?](#wann-muss-ich-trotz-regen-gießen)
 
+> **In Entwicklung** · Im [Pflanzenrat mit lokaler KI](#lokales-sprachmodell-einrichten) kannst du Fragen zu deinem Beet stellen. Das Fenster öffnet sich erst nach Freigabe und erfolgreicher Modellprüfung. Im Windows-Download 1.4.0.0 ist es auch ohne Modell verfügbar.
+>
+> **Ohne Modell gießen** · Vergleiche unter **Wasser** die Bodenfeuchte. Öffne am Beet **Standort** und **Pflanzenverlauf**, um Licht, Belastungen und Pflege nachzusehen. Unter **Gießen → Exakt bis Bedarf** bekommt das Beet die fehlende Menge. Für eine Teilgabe wähle **Liter je Beet**, gib zum Beispiel **0,25** ein und prüfe vor dem Klick aufs Beet die Vorschau. Jäten, Düngen, Pflanzenpflege und Ernte bleiben direkt am Beet möglich.
+
 Am Morgen nach dem Regen steht die Tomate unter Glas trocken. Klicke über dem Gewächshaus auf **Prüfen**. Die Wiese hat 75 % Feuchte, die Tomate 25 %. Das Dach hält den Regen ab. Bis zur Mindestfeuchte von 60 % fehlen ihr 3,5 l.
 
 Klicke auf eine wachsende Pflanze. **Gießen** plant die fehlende Menge wie im Rechtsklickmenü. Ist die Kanne für eine andere Arbeit reserviert, prüfe [Gießauftrag und Restbedarf](#vergebene-beete-pflegen). Die Schaltfläche ist hervorgehoben, wenn die Pflanze Wasser braucht und genug bereitsteht. Im **Pflanzenrat** kannst du die Dosis selbst wählen oder fragen „Warum hängt meine Tomate?“ und „Wann habe ich zuletzt gegossen?“. Mit **Pflanze ansehen** kommst du bis ans Beet. Störende Scheiben und Rahmen geben beim Heranzoomen die Sicht frei.
@@ -865,7 +869,7 @@ Unter **Morgenrunde → Heute** siehst du bis zu drei mögliche Schritte. Die Au
 
 **Welches Beet braucht Wasser?** Prüfe im **Hofrat** die Beetnummer. Neben einem dringenden Pflanzenhinweis kann die Wasserhilfe ein anderes trockenes Beet nennen. Ist das erste zum Düngen vergeben und die Kanne frei, kannst du das zweite gießen.
 
-**Wann kann ich wieder gießen?** Ist das Beet vergeben oder die Kanne für ein anderes Beet reserviert, prüfe unter **X → Team → Zuständigkeit** die Aufträge der Person. Warte möglichst auf den Abschluss. Ein Stopp beendet alle ihre offenen Aufträge, verwirft auch übergebene Aussaaten und schaltet die selbstständige Arbeit aus. Öffne anschließend den **Pflanzenrat** erneut und prüfe den Restbedarf. Auch ein Gießvorschlag aus den Regeln wartet auf die freie Kanne. Entscheide dich für Handarbeit oder bestätige den Vorschlag. Nur eine Person kann die Kanne zur selben Zeit nutzen. Bei Blattbefall siehst du vor der Bestätigung, wie stark Insekten und Infektion nach der Pflege zurückgehen. Eine Behandlung kann Befall zurücklassen.
+**Wann kann ich wieder gießen?** Ist das Beet vergeben oder die Kanne für ein anderes Beet reserviert, prüfe unter **X → Team → Zuständigkeit** die Aufträge der Person. Warte möglichst auf den Abschluss. Ein Stopp beendet alle ihre offenen Aufträge, verwirft auch übergebene Aussaaten und schaltet die selbstständige Arbeit aus. Prüfe anschließend mit **Gießen → Exakt bis Bedarf** am Beet den Restbedarf. Auch ein Gießvorschlag aus den Regeln wartet auf die freie Kanne. Entscheide dich für Handarbeit oder bestätige den Vorschlag. Nur eine Person kann die Kanne zur selben Zeit nutzen. Bei Blattbefall siehst du vor der Bestätigung, wie stark Insekten und Infektion nach der Pflege zurückgehen. Eine Behandlung kann Befall zurücklassen.
 
 ### Wenn das Wasser nur für einige Beete reicht
 
@@ -1215,7 +1219,15 @@ Passt ein Vorschlag nicht mehr, etwa weil du das Beet inzwischen gegossen hast, 
 
 ## Lokales Sprachmodell einrichten
 
-Du kannst auch ohne Sprachmodell verhandeln, Ausflüge planen und Pflegewege vergleichen. Dann schlägt das Spiel selbst vor. Wenn du das Modell nutzen möchtest, findest du die Installationsschritte unter [Start und Download](../../native/TalTests/SPIELSTART.txt).
+> **In Entwicklung · Einrichtung im Spiel**
+> Der Windows-Download 1.4.0.0 nutzt weiterhin das [Startskript](../../native/TalTests/SPIELSTART.txt). Für den neuen Zugang öffnest du **Esc → Bloom Intelligence → Lokales Modell → Einrichtung**.
+>
+> 1. **CPU-Profil wählen.** Plane für die Modelldateien etwa 3 GiB für Gemma 4 E2B, rund 7 GiB für Gemma 4 12B oder 32,8 GiB für Qwen4-35B-A3B ein. Lass zusätzlich Platz für den Dienst und das Entpacken. [Wie genau sind diese Werte?](../Entwicklung/KI-Pruefungen.md#platzbedarf-der-modelldateien)
+> 2. **Dateien bereitstellen.** **Einrichten und starten** zeigt den Internethinweis. Erst **Herunterladen und starten** erlaubt den Abruf fehlender Dateien von GitHub und Hugging Face. Hast du die passenden Dateien schon, wähle **Offline starten**. Zum Beenden des vom Spiel gestarteten Dienstes wähle **Dienst beenden**. Für GPU oder Hybrid richtest du weiterhin einen eigenen Server ein.
+> 3. **Verbindung prüfen.** Bei erfolgreicher Einrichtung speichert das Spiel die CPU-Verbindung automatisch. Prüfe unter **Verbindung** die Modellkennung, den Port und die Freigabe für lokale Anfragen. Einen eigenen Dienst trägst du dort selbst ein und wählst **Geräteprofil speichern**.
+> 4. **Pflanzenrat freigeben.** Wähle unter **Bloom Intelligence → Bereiche → Bloom Botany** mindestens den Modus **Analyse** und die Freigabe **Vorschläge**. Öffne den **Pflanzenrat** an einem eigenen bepflanzten Beet. Der lokale Dienst muss die gespeicherte Kennung exakt melden. Bleibt das Fenster geschlossen, prüfe Dienst, Kennung, Port und beide Freigaben. [Deine Beetpflege](#den-sommergarten-erkunden) bleibt auch ohne Modell verfügbar.
+
+Du kannst auch ohne Sprachmodell verhandeln, Ausflüge planen und Pflegewege vergleichen. Das Spiel schlägt dafür passende Handlungen vor.
 
 Im Spiel ist der lokale Dienst anfangs aus. Gleiche nach dem Start des Servers die Kennung und den Port unter **Lokales Modell → Verbindung** ab. Aktiviere **Lokale Anfragen zulassen** und wähle **Geräteprofil speichern**. Unter **Bereiche** bei **Bloom Market**, **Bloom Dynamics** oder **Bloom Botany** die gewünschte Freigabe wählen. Analyse zeigt eine Empfehlung. Entscheidung lässt das Modell eine geprüfte Option wählen. Die Zusage bleibt bei dir. Die Freigabegrenze am Markt gilt für ein einzelnes Gebot.
 
@@ -1225,7 +1237,7 @@ Im Spiel ist der lokale Dienst anfangs aus. Gleiche nach dem Start des Servers d
 
 **Warum antwortet das Modell gerade nicht?** · Nach dem Speichern steht im Reiter **Lokales Modell** die Zeile **Jetzt möglich** oder **Jetzt gesperrt**. Eine Sperre nennt ihre Grenze, zum Beispiel **Arbeitsspeicher knapp** oder **Prozessor ausgelastet**. Dieselbe Begründung steht an einer Anfrage, die das Spiel deshalb selbst beantwortet hat. Bleibt eine Antwort länger aus als das Zeitlimit, gilt der Vorschlag des Spiels. Du verlierst dadurch nichts.
 
-**Welches Modell passt zu meinem Rechner?** · Bei hoher Last kann selbst das kleine Modell die Antwortfrist verpassen. Probiere einen Pflanzenrat aus und prüfe die Rückmeldung unter **Lokales Modell**. Die [Messungen unter Linux](../Entwicklung/KI-Pruefungen.md#acht-bereiche-und-echtes-sprachmodell) liefern eine Orientierung für den CPU-Betrieb.
+**Welches Modell passt zu meinem Rechner?** · Bei hoher Last kann selbst das kleine Modell die Antwortfrist verpassen. Prüfe unter **Lokales Modell → Leistung und Test** zunächst die [sechs Testfragen](#das-lokale-modell-testen). Die [Messungen unter Linux](../Entwicklung/KI-Pruefungen.md#acht-bereiche-und-echtes-sprachmodell) liefern eine Orientierung für den CPU-Betrieb.
 
 **Bei 16 GB Arbeitsspeicher und 6 GB Grafikspeicher** kannst du mit `-Profil Klein` zuerst Gemma 4 E2B auf der CPU testen. So bleibt mehr Arbeitsspeicher für die Spielwelt als beim größeren Modell. Die Automatik berücksichtigt nur den Arbeitsspeicher. Die 6 GB Grafikspeicher teilt sich der Modelldienst im GPU- oder Hybridbetrieb mit der Grafik des Spiels. Dafür brauchst du einen eigenen kompatiblen Server. Die Geschwindigkeit hängt vom Rechner und der Auslastung ab. Für einen zweiten Rechner den Ordner `Lokale-Modelle` neben das passende Startskript kopieren. Mit `.\Start-Modell.ps1 -Profil Klein -Pruefen` prüfst du die Dateien ohne Download. Bei einer neuen Serverversion kann ein neues CPU-Archiv nötig sein. Bereits passende Modellgewichte bleiben verwendbar.
 

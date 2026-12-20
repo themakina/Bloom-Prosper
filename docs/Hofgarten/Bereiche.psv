@@ -86,12 +86,12 @@
 013|Clienttest|native/Tal|EarthChecks
 047|Clienttest|native/Tal|FishingChecks
 064 068|Clienttest|native/Tal|FreightChecks
-065 062 136|Clienttest|native/Tal|HallChecks ShopChecks
+065 062 136 058 081|Clienttest|native/Tal|HallChecks ShopChecks
 060|Clienttest|native/Tal|HarvestChecks
 105 134|Clienttest|native/Tal|InteractionChecks
 024|Clienttest|native/Tal|MorningChecks
 043 072 039 007|Clienttest|native/Tal|QualityChecks
-017|Clienttest|native/Tal|SketchChecks
+017 030 101|Clienttest|native/Tal|SketchChecks
 058|Clienttest|native/Tal|VillageChecks
 120|Clienttest|native/Tal|VisualChecks
 102|Clienttest|native/Tal|WorkChecks
@@ -189,7 +189,7 @@
 067|Kerntest|native/TalTests|RequestTests
 013|Kerntest|native/TalTests|TerrainTests
 039|Kerntest|native/TalTests|TrialTests
-058|Kerntest|native/TalTests|VillageTests
+058 103 110|Kerntest|native/TalTests|VillageTests
 042|Kerntest|native/TalTests|WaterTests
 022|Kerntest|native/TalTests|WayTests
 070|Kerntest|native/TalTests|WorkshopTests
@@ -236,7 +236,7 @@
 137|Kerntest|native/TalTests|CounselTests
 103 101|Client|native/Tal|SolarCycle SkyLight LensPass
 101 103 120|Clienttest|native/Tal|WeatherChecks GeometryBudget
-101 035 032 006 030 015 034 046 031 042|Clienttest|native/Tal|ArtChecks GardenChecks
+101 035 032 006 030 015 034 046 031 042 081 084|Clienttest|native/Tal|ArtChecks GardenChecks
 118|Paketprüfung|native/TalTests|Build-Weitental.ps1 Test-Weitental.ps1 SPIELSTART.txt check_package.py Forward-Plus.cmd
 117 119 120|Messwerkzeug|native/TalTests|Bildvergleich.ps1
 117 119 120|Prüfwerkzeug|native/Tools|bildvergleich.py
@@ -251,7 +251,7 @@
 081 084|Kern|native/TalCore|LocalReasoning ModelAdvice DeviceBenchmark
 085 065|Kern|native/TalCore|NeighbourBid
 080 032 022|Kern|native/TalCore|FieldAdvisor CarePlanner LivingWorld
-081 132|Client|native/Tal|DeviceWindow IntelligenceWindow
+081 132 084|Client|native/Tal|DeviceWindow IntelligenceWindow
 085 065 080|Client|native/Tal|TalkWindow DayPlanner
 080 083 086|Client|native/Tal|ValleyPulse
 085 132|Clienttest|native/Tal|MindChecks
@@ -260,7 +260,7 @@
 082 080 081 083 084 085|Kerntest|native/TalTests|IntelligenceTests ReasoningTests WorldMindTests DeviceBenchmarkTests
 080 081 083 086 091|Kerntest|native/TalTests|WorldDecisionTests RealModelTests
 101|Kerntest|native/TalTests|ShowGarden
-032 042 080 134|Client|native/Tal|PlantCounsel
+032 042 080 134 081 084|Client|native/Tal|PlantCounsel
 032 042 080 134|Kern|native/TalCore|PlantConsult
 021 080 101|Client|native/Tal|SeatPanel
 021 080|Kern|native/TalCore|SeatDesign
@@ -342,9 +342,12 @@
 018 021|Kerntest|native/TalTests|ChairFinishTests
 135 134 024 042|Client|native/Tal|CarePoints
 006 011 110|Client|native/Tal|SeedInput
-058 106 100|Client|native/Tal|SettlementPanel
+058 106 100 081 084|Client|native/Tal|SettlementPanel
 058 011 101|Client|native/Tal|QuarterView
 058 065 102|Client|native/Tal|QuarterPeople
 058 065 110|Kern|native/TalCore|Settlement
-058 011 022|Kern|native/TalCore|Quarter
-058 022 065|Kern|native/TalCore|QuarterWalks
+058 011 022 110|Kern|native/TalCore|Quarter
+058 022 065 103|Kern|native/TalCore|QuarterWalks
+032 081 084 134|Client|native/Tal|BedService
+081 084 105|Client|native/Tal|ModelSetup
+058 081 082 084|Kern|native/TalCore|LocalNames
