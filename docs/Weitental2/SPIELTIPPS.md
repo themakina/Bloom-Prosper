@@ -1051,9 +1051,10 @@ Fehlt jemand mit festem Vertrag heute oder morgen, weil die Person krank, im Url
 
 ### Vorrang der Arbeit
 
-Unter **Personal → Vorrang** gibst du jedem Arbeitsbereich eine Stufe: **Tiere**, **Ernte**, **Gießen** sowie **Jäten und Kompost**. Die Stufen heißen **Sofort**, **Sehr hoch**, **Hoch**, **Normal**, **Niedrig** und **Freie Kapazität**. Das Personal nimmt immer die freie Arbeit mit der höchsten Stufe zuerst. Bei gleicher Stufe gehen Tiere vor Ernte, Gießen und Pflege, danach zählt der kürzeste Weg. Solange du nichts wählst, steht alles auf **Normal**.
+Unter **Personal → Vorrang** gibst du jedem Arbeitsbereich eine Stufe: **Tiere**, **Ernte**, **Gießen** sowie **Jäten und Kompost**. Die Stufen heißen **Sofort**, **Sehr hoch**, **Hoch**, **Normal**, **Niedrig** und **Freie Kapazität**. Das Personal nimmt immer die freie Arbeit mit der höchsten Stufe zuerst. Bei gleicher Stufe gehen Tiere vor Ernte, Gießen und Pflege. Bei derselben Tätigkeit zählt der Abstand. Solange du nichts wählst, steht alles auf **Normal**.
 
 - **Eigene Stufen je Person** · Wähle oben statt **Ganzer Hof** eine Person. Ihre Stufen gelten nur für sie und ersetzen dort die Stufe des Hofs, etwa **Tiere** auf **Sofort** für die Person mit Tierpflege. **Wie Hof** nimmt eine eigene Stufe zurück.
+- **In Entwicklung · Zonen** · Speichere deine Beete mit **Z** als Zone. Öffne **Personal → Vorrang → Zonen** und wähle eine Stufe. Mit **Frei** gibst du der Zone den Vorrang **Freie Kapazität**. Mit **Wie Hof** nimmst du die eigene Stufe zurück. Liegt ein Beet in mehreren Zonen, zählt die höchste gesetzte Stufe. Eine persönliche Wahl für diese Tätigkeit geht vor. Unter **Aufgaben** siehst du, welche Zone die Stufe für das Team bestimmt.
 - **Eine Aufgabe vorziehen** · Unter **Aufgaben** setzt **Sofort** eine einzelne offene Arbeit vor alle anderen. Wer im Dienst ist und die Arbeit kann, nimmt sie als Nächstes. Ist sie erledigt, endet die Vorziehung von selbst. Ein zweiter Klick nimmt sie zurück.
 - **Begonnene Arbeit** · Wer schon arbeitet, macht erst fertig, auch wenn du eine höhere Stufe wählst. So pendelt niemand zwischen Aufgaben.
 - **Nichts bleibt liegen** · Arbeit auf **Niedrig** oder **Freie Kapazität** steigt alle drei Stunden, in denen jemand im Dienst ist, eine Stufe, höchstens bis **Normal**. Die Aufgabenliste zeigt dann zum Beispiel „wartet seit 3 h“.
