@@ -161,7 +161,7 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
         }  // ↳ Ende von BistroSeat
 
         public void GardenTable(ChairFinish finish){  // ↳ Die Tischplatte bleibt nach dem Versetzen dieselbe.
-            BistroTable(BoardTone(finish.FootTint??ChairFinish.OriginalFoot),finish.TopTint);  // ↳ Eigene Metall- und Holztöne.
+            BistroTable(BoardTone(finish.FootTint??ChairFinish.OriginalFoot),finish);  // ↳ Am freien Tisch die gespeicherten Gedecke verwenden.
             Plug();  // ↳ Ein freier Tisch trägt keinen Mast.
         }  // ↳ Kein zweites Tischmodell auf der Terrasse.
         void Plug()=>Wheel(Y*(TableTop+.001f),brass,Coat.Iron,20,(.026f,.001f),(.026f,.005f),(0,.005f));  // ↳ Metallkappe der Schirmöffnung.
@@ -174,7 +174,7 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
             else Hortensia(point,season,part==ChairFinish.Lilac,glaze);  // ↳ Beide Hortensien in ihrer eigenen Farbe.
             origin=before;rnd=previous;  // ↳ Der umgebende Bau bleibt unverändert.
         }  // ↳ Fertiger Kübel ohne weitere Terrasse.
-        void BistroTable(Color metal,int? tint=null)  // ↳ Definiert die Aktion BistroTable
+        void BistroTable(Color metal,ChairFinish finish)  // ↳ Lackierung und Geschirr reisen gemeinsam mit der Tischplatte.
         {  // ↳ Beginn von BistroTable
             Wheel(Vector3.Zero,metal,Coat.Iron,24,(0,0),(.306f,0),(.316f,.031f),(.302f,.044f),(.13f,.057f),  // ↳ Ruft Wheel auf
                 (.083f,.113f),(.068f,.12f),(.058f,.156f),(.052f,.613f),(.081f,.65f),(.086f,.696f));  // ↳ Übergibt (.083f,.113f)
@@ -184,7 +184,7 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
             for(int j=-5;j<=5;j++){  // ↳ Wiederholt den Schritt, solange j<=5
                 float r=j*BoardStep;  // ↳ Legt die Leiste im gleichmäßigen Abstand zur Mitte ab.
                 float length=2*MathF.Sqrt(.496f*.496f-r*r);  // ↳ Initialisiert length mit 2*MathF.Sqrt(.496f*.496f-r*r)
-                var colour=Tone(BoardTone(tint??ChairFinish.OriginalTop),gardenGrain.Value[j+5]);  // ↳ Behält die Helligkeit jedes Tischbretts auch nach einem Standortwechsel.
+                var colour=Tone(BoardTone(finish.TopTint??ChairFinish.OriginalTop),gardenGrain.Value[j+5]);  // ↳ Die Maserung hängt weiterhin nur von der Leiste ab.
                 if(j==0){  // ↳ Führt den Zweig aus, wenn j==0
                     foreach(float d in new[]{-.264f,.264f})  // ↳ Verarbeitet jedes d aus new[]{-.264f,.264f}
                         Lath(new(d,BoardMiddle,0),X*.464f,Z*.081f,BoardDepth,colour,j+5);  // ↳ Lässt die Mitte für den Schirm frei.
@@ -194,13 +194,15 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
             }  // ↳ Ende von Zählschleife
             Wheel(Y*(TableTop+.001f),brass,Coat.Iron,20,(.026f,0),(.046f,0),(.043f,.004f),(.026f,.005f));  // ↳ Setzt den Mastring knapp oberhalb der Tischplatte.
             foreach(int side in new[]{-1,1}){  // ↳ Verarbeitet jedes side aus new[]{-1,1}
-                var saucer=new Vector3(.221f*side,TableTop,.138f*side);  // ↳ Stellt die Untertasse bündig auf die Leisten.
+                var cup=finish.Cup(side>0);  // ↳ Creme oder Petrol bleibt auch nach dem Seitenwechsel eindeutig.
+                var saucer=new Vector3(cup.Xmm*.001f,TableTop,cup.Zmm*.001f);  // ↳ Tasse, Untertasse und Getränk auf derselben Achse anordnen.
                 var glaze=side>0?new Color("426f70"):new Color("ead7b8");  // ↳ Initialisiert glaze mit je nach side>0 entweder new Color… oder new Color…
                 Wheel(saucer,glaze,Coat.Stoneware,18,(.049f,0),(.082f,.009f),(.083f,.014f),(.056f,.008f),(0,.008f));  // ↳ Ruft Wheel auf
                 Wheel(saucer,glaze,Coat.Stoneware,20,(.026f,.008f),(.029f,.012f),(.036f,.022f),  // ↳ Ruft Wheel auf
                     (.044f,.079f),(.044f,.084f),(.04f,.084f),(.038f,.065f),(.023f,.018f),(0,.018f));  // ↳ Übergibt (.044f,.079f)
                 Turn(saucer+Y*.061f,saucer+Y*.063f,.038f,.038f,old,Coat.Stoneware,20);  // ↳ Ruft Turn auf
-                Vector3 Loop(float t)=>saucer+X*(side*(.035f+.031f*Mathf.Sin(t)))+Y*(.05f-.022f*Mathf.Cos(t));  // ↳ Definiert die lokale Funktion Loop
+                var handle=X.Rotated(Y,-Mathf.DegToRad(cup.Degrees))*side;  // ↳ Die Henkel zeigen ab Werk jeweils nach außen.
+                Vector3 Loop(float t)=>saucer+handle*(.035f+.031f*Mathf.Sin(t))+Y*(.05f-.022f*Mathf.Cos(t));  // ↳ Die Krümmung mit der gewählten Ausrichtung drehen.
                 for(int i=0;i<10;i++)Turn(Loop(i*.31416f),Loop((i+1)*.31416f),.004f,.004f,glaze,Coat.Stoneware,6,false);  // ↳ Wiederholt den Schritt, solange i<10
             }  // ↳ Ende von Schleife über new[]{-1,1}
         }  // ↳ Ende von BistroTable
@@ -329,7 +331,7 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
             Box(0,-.015f,0,TerraceSpan.X-.03f,.116f,TerraceSpan.Y-.04f,new("766751"),Coat.Mineral);  // ↳ Rückt den Sockel leicht von den Außenkanten ab.
             PatioFlags();  // ↳ Ruft PatioFlags auf
             origin=TerraceTable;  // ↳ Setzt origin auf TerraceTable
-            if(chairs.OnDeck(ChairFinish.Table))BistroTable(frame,chairs.TopTint);  // ↳ Tischplatte und Fuß nur am aktuellen Standort.
+            if(chairs.OnDeck(ChairFinish.Table))BistroTable(frame,chairs);  // ↳ Am Terrassentisch dieselbe Anordnung anzeigen.
             for(int i=0;i<TopBoards+2*Laths;i++)rnd.NextSingle();  // ↳ Nachfolgende Pflanzen behalten die bisherige Zufallsfolge unabhängig vom Möbelstandort.
             for(int n=1;n<=2;n++){  // ↳ Beide Sitze sind einzeln mit ihrer Holzstelle verbunden.
                 if(!chairs.OnDeck(n))continue;  // ↳ Freie und eingelagerte Stühle fehlen auf der Terrasse.

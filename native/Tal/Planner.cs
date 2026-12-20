@@ -614,6 +614,47 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(target!=null)Button(Left+177,y+44,170,40,target==0?"Auf dem Rückweg":"Hinausgehen",()=>App.Act(V.VisitGlass(house,0)),  // ↳ Den aktuellen Ort bis zum Erreichen der Tür erhalten.
             blocked:target==0?"Du gehst bereits hinaus.":null,size:16,control:"Gang verlassen",advice:"Durch die Schiebetür zum Eingang zurückgehen.");  // ↳ Nur für das tatsächlich besuchte Haus.
     }  // ↳ Ein Schließen der Karte ändert die Zielwahl im Auftrag nicht.
+    Site? cupTable;bool tealCup,missedCup,cupDirty;  // ↳ Eine Vorschau ist an exakt eine Tischkarte gebunden.
+    internal CupSpot? CupDraft{get;private set;}  // ↳ Die Lage bleibt bis zur ausdrücklichen Bestätigung ein Entwurf.
+    internal void OpenCup(Site table,bool teal){  // ↳ Weltklick und Tischkarte öffnen dasselbe Einzelstück.
+        if(App.Panel!="info"||App.TerracePart!=ChairFinish.Table||!ReferenceEquals(App.Target,table)||table.ChairColours.InStore(ChairFinish.Table))return;  // ↳ Nichts aus dem Lager oder einer veralteten Karte bearbeiten.
+        DismissEdit();ClearCursor();cupTable=table;tealCup=teal;CupDraft=table.ChairColours.Cup(teal);missedCup=false;cupDirty=false;  // ↳ Mit der bestätigten Position beginnen.
+    }  // ↳ Ende des Kartenwechsels.
+    internal bool CloseCup(){  // ↳ Zu genau diesem Tisch zurückkehren.
+        if(cupTable==null)return false;  // ↳ Kein anderer Handgriff wird abgebrochen.
+        View.ShowChair(null,null);cupTable=null;CupDraft=null;cupDirty=false;DismissEdit();ClearCursor();return true;  // ↳ Die Vorschau durch das tatsächliche Modell ersetzen.
+    }  // ↳ Ende der Rückkehr.
+    void PreviewCup(CupSpot? next){  // ↳ Alle Eingaben führen zur selben Prüfung.
+        if(CupDraft==null)return;  // ↳ Nach dem Schließen keine Werte mehr übernehmen.
+        missedCup=next==null;CupDraft=next??CupDraft;cupDirty=true;  // ↳ Einen Fehlklick nicht auf die Tischkante verschieben.
+    }  // ↳ Ende der Entwurfsänderung.
+    internal void PlaceCupAt(Vector2 cursor){  // ↳ Die gemeinsame Tischfläche für die Wahl mit der Maus nutzen.
+        if(cupTable==null||CupDraft is not {} spot)return;  // ↳ Nur bei geöffneter Einzelansicht stellen.
+        PreviewCup(View.VasePoint(cupTable,cursor) is {} p&&Math.Abs(p.X)<=.3755f&&Math.Abs(p.Y)<=.3755f?spot with{Xmm=(int)Math.Round(p.X*1000),Zmm=(int)Math.Round(p.Y*1000)}:null);  // ↳ Den Winkel beim Verschieben unverändert lassen.
+    }  // ↳ Ende der Lagewahl.
+    bool CupCard(Site table){  // ↳ Die ausgewählte Tasse mit Untertasse und Henkel anzeigen.
+        if(CupDraft is not {} spot)return false;  // ↳ Ohne Auftrag zur normalen Tischansicht.
+        if(!ReferenceEquals(table,cupTable)){CloseCup();return false;}  // ↳ Keine fremde Änderung überschreiben.
+        bool teal=tealCup;string? reason=missedCup?"Klicke auf die freie Tischplatte.":V.CupBlock(table,teal,spot);  // ↳ Die spätere Zusage verwendet denselben Sperrgrund.
+        if(cupDirty){  // ↳ Auch mehrere Eingaben pro Bild brauchen nur eine Modellvorschau.
+            var layout=table.ChairColours;  // ↳ Die ungewählte Tasse bleibt an ihrem Platz.
+            View.ShowChair(table,reason==null?layout.WithCup(teal,spot):layout);cupDirty=false;  // ↳ Keine Überschneidung im Modell zeigen.
+        }  // ↳ Ende des Modellwechsels.
+        Side($"Terrasse #{table.Id} · Gartentisch",teal?"Tasse Petrol":"Tasse Creme",623);  // ↳ Die Farbe benennt das Stück auch nach einem Platztausch.
+        T("Mit Untertasse · auf Tischplatte klicken",Left,235,Span,16,Green);  // ↳ Keine der beiden Komponenten zurücklassen.
+        T("Millimeter ab Tischmitte",Left,265,Span,15,Ink);  // ↳ In der Ausrichtung des jeweiligen Tisches messen.
+        void Change(Func<CupSpot,CupSpot> change){if(CupDraft is {} current&&tealCup==teal&&ReferenceEquals(cupTable,table))PreviewCup(change(current));}  // ↳ Nur noch aktuelle Reglerwerte annehmen.
+        RangeField("cup.x","Quer",Left,298,Span,spot.Xmm,-375,375,x=>Change(p=>p with{Xmm=x}),"mm",hint:"Ab der Mitte nach rechts positiv.");  // ↳ Die örtliche Querrichtung einstellen.
+        RangeField("cup.z","Tiefe",Left,346,Span,spot.Zmm,-375,375,z=>Change(p=>p with{Zmm=z}),"mm",hint:"Ab der Mitte zum vorderen Rand positiv.");  // ↳ Die örtliche Tiefe ändern.
+        RangeField("cup.turn","Henkel",Left,394,Span,spot.Degrees,0,359,a=>Change(p=>p with{Degrees=a}),"°",hint:"Drehung ab der ursprünglichen Henkellage.");  // ↳ Die Tasse um ihre Mitte drehen.
+        Button(Left,452,Span,40,"Originalplatz zeigen",()=>PreviewCup(teal?CupSpot.Teal:CupSpot.Cream),size:16,control:"Tasse zurücksetzen");  // ↳ Den anderen Teller niemals automatisch verrücken.
+        Hint(reason??"Kostenlos. Beim Versetzen bleibt die Tasse auf dem Tisch.",Left,523,Span,reason==null?Green:Rust,16,22);  // ↳ Abstand und Kosten vor der Freigabe zeigen.
+        Button(Left,638,153,43,"Zum Tisch",()=>CloseCup(),size:16,control:"Tasse abbrechen");  // ↳ Abbruch ohne Umbuchung.
+        Button(Left+161,638,186,43,"Übernehmen",()=>{  // ↳ Nur diese gezeigte Stellung freigeben.
+            if(CupDraft==spot&&!missedCup&&tealCup==teal&&ReferenceEquals(cupTable,table)&&App.Act(V.MoveCup(table,teal,spot)))CloseCup();  // ↳ Farbe, Tisch und Lage gemeinsam prüfen.
+        },blocked:reason,primary:true,size:16,control:"Tasse übernehmen");  // ↳ Keine Tasse doppelt bewegen.
+        return true;  // ↳ Nur die eigene Karte anzeigen.
+    }  // ↳ Ende der Tassenkarte.
     Site? vaseTable;Bouquet? vaseBefore;bool missedVase;  // ↳ Die Vorschau kennt genau eine Terrasse und ihren aktuellen Strauß.
     internal VaseSpot? VaseDraft{get;private set;}  // ↳ Keine Eingabe aus der Karte in den Spielstand übernehmen.
     internal void OpenVase(Site site){  // ↳ Aus Tischkarte und Welt dieselbe Einzelansicht öffnen.
@@ -661,14 +702,18 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             Hint("Die Bepflanzung bleibt beim Versetzen erhalten. Der Anstrich ändert nur den ausgewählten Kübel.",Left,508,Span,Fade,16,22);return;  // ↳ Keine erfundene Ernte aus Zierpflanzen.
         }  // ↳ Die Vase folgt dem Tisch automatisch.
         bool collect=V.TableFlowers(site.Id)!=null;  // ↳ Auch teilweise verwelkte Sträuße können zurück.
-        string? blocked=V.Busy?"Beende zuerst die laufende Arbeit.":!collect&&S.Bouquet?.Phase!=BouquetPhase.Bound?"Binde zuerst einen Strauß im Handel.":null;  // ↳ Der Fachbefehl prüft vor der Übergabe erneut.
-        Button(Left,490,Span,42,collect?"Strauß zurückholen":"Strauß aufstellen",()=>{  // ↳ Die bisherige Transportregel gilt an beiden Standorten.
+        string? blocked=V.Busy?"Beende zuerst die laufende Arbeit.":collect?null:S.Bouquet?.Phase!=BouquetPhase.Bound?"Binde zuerst einen Strauß im Handel.":Valley.VaseLanding(site);  // ↳ Vor einer Lieferung den Platz zwischen den beiden Tassen prüfen.
+        bool shown=collect&&S.Bouquet is {Phase:BouquetPhase.Vase};  // ↳ Die Vase nur vor dem Abholen verstellen.
+        Button(Left,483,shown?195:Span,41,collect?"Strauß zurückholen":"Strauß aufstellen",()=>{  // ↳ Die Lieferwege auf der Tischkarte erhalten.
             if(current())App.Act(collect?V.CollectBouquet(site.Id):V.PlaceBouquet(site.Id));  // ↳ Der tatsächliche Weg führt zum freien Tisch.
         },blocked:blocked,size:17,control:"Tischvase",advice:"Strauß zwischen Haus und Tisch tragen. Die Haltbarkeit bleibt gleich.");  // ↳ Keine zweite Ware.
-        if(collect&&S.Bouquet is {Phase:BouquetPhase.Vase})Button(Left,546,Span,41,"Vase stellen",()=>{if(current())OpenVase(site);},blocked:blocked,size:17,control:"Vase stellen",advice:"Vase auf dieser Tischplatte verschieben und drehen.");  // ↳ Der Weg über die Tischkarte bleibt auch unter dem Schirm möglich.
-        else Hint(blocked??"Der Tisch nimmt die Vase beim Versetzen mit. Die Stühle und der Schirm bleiben stehen.",Left,554,Span,Fade,16,21);  // ↳ Leere Tische behalten den Hinweis zur Lieferung.
+        if(shown)Button(Left+202,483,145,41,"Vase stellen",()=>{if(current())OpenVase(site);},blocked:blocked,size:15,control:"Vase stellen",advice:"Vase auf dieser Tischplatte verschieben und drehen.");  // ↳ Der Tastenweg bleibt auch unter dem Schirm möglich.
+        else Hint(blocked??"Der Tisch nimmt Geschirr und Vase mit.",Left,539,Span,Fade,15,18);  // ↳ Die Lieferbedingung vor dem Start erklären.
+        Button(Left,579,169,39,"Tasse Creme",()=>{if(current())OpenCup(site,false);},size:16,control:"Tasse Creme");  // ↳ Die helle Tasse über ihre eigene Karte öffnen.
+        Button(Left+177,579,170,39,"Tasse Petrol",()=>{if(current())OpenCup(site,true);},size:16,control:"Tasse Petrol");  // ↳ Die dunkle Tasse unabhängig von der Lage auswählen.
     }  // ↳ Zur Terrasse führt der gemeinsame Rückweg der Einzelkarte.
     void PieceCard(Site site,int part){  // ↳ Die Einzelkarte bietet ausschließlich Aktionen für das getroffene Möbelstück.
+        if(part==ChairFinish.Table&&CupCard(site))return;  // ↳ Nach dem Umstellen direkt zurück zur Tischkarte.
         if(part==ChairFinish.Table&&VaseCard(site))return;  // ↳ Von der Vase führt der Rückweg immer zuerst zum Tisch.
         bool shade=part==ChairFinish.Parasol;var finish=site.ChairColours;  // ↳ Nur die wirksame Ausstattung dieser Terrasse anzeigen.
         string title=PartLabel(site,part);var mark=V.MarkOf(site.Id,part);  // ↳ Ein eigener Name gehört immer zum selben Stück.

@@ -13,12 +13,12 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
         public static ShadeSurface For(ChairFinish c,int table)=>new(c.Cloth??ChairFinish.OriginalCloth(table),c.Pole??ChairFinish.OriginalPole,  // ↳ Die Herkunft des Schirms bestimmt seinen ursprünglichen Farbton.
             c.Contrast??ParasolStyle.DefaultContrast,c.Pattern??ParasolPattern.Wechsel,c.Folded,c.Rotation,c.Wide);  // ↳ Schirm und Markierung behalten ihre Herkunft am Tisch wie auf der Wiese.
     }  // ↳ Die Vorschau und der bestätigte Zustand nutzen dieselbe Auswahl.
-    readonly record struct ChairSurface(SeatSurface? First,SeatSurface? Second,ShadeSurface? Shade,int? Top=null,int? Foot=null,int? Grass=null,int? Lilac=null,int? White=null){  // ↳ Ausgelagerte Stücke fehlen im Modell des Tischs.
+    readonly record struct ChairSurface(SeatSurface? First,SeatSurface? Second,ShadeSurface? Shade,int? Top=null,int? Foot=null,int? Grass=null,int? Lilac=null,int? White=null,CupSpot? Cream=null,CupSpot? Teal=null){  // ↳ Die Geschirrlage gehört nur zum sichtbaren Tisch.
         public static ChairSurface Outside(ChairFinish c,int n,int table)=>n switch{  // ↳ Der eigene Standort bringt Lage und Drehung bereits mit.
             ChairFinish.Parasol=>new(null,null,ShadeSurface.For(c,table)),  // ↳ Ein neuer Stuhlanstrich ändert den einzelnen Schirm nicht.
             1=>new(new SeatSurface(c.SeatOne,c.FrameOne,null),null,null),  // ↳ Der erste Stuhl behält seine Maserung.
             2=>new(null,new SeatSurface(c.SeatTwo,c.FrameTwo,null),null),  // ↳ Auch der zweite bleibt vom Schirm unabhängig.
-            ChairFinish.Table=>new(null,null,null,c.TopTint??ChairFinish.OriginalTop,c.FootTint??ChairFinish.OriginalFoot),  // ↳ Der freie Tisch enthält weder Sitz noch Schirm.
+            ChairFinish.Table=>new(null,null,null,c.TopTint??ChairFinish.OriginalTop,c.FootTint??ChairFinish.OriginalFoot,Cream:c.CreamCup,Teal:c.TealCup),  // ↳ Den freien Tisch auch nach einer einzelnen Drehung erneuern.
             ChairFinish.Grass=>new(null,null,null,Grass:c.Sample(n,ChairPart.Keramik,table)),  // ↳ Nur die ausgewählte Glasur erneuert dieses Modell.
             ChairFinish.Lilac=>new(null,null,null,Lilac:c.Sample(n,ChairPart.Keramik,table)),  // ↳ Violette Hortensie am eigenen Ort.
             ChairFinish.White=>new(null,null,null,White:c.Sample(n,ChairPart.Keramik,table)),  // ↳ Helle Hortensie am eigenen Ort.
@@ -33,7 +33,8 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
                 c.OnDeck(ChairFinish.Table)?c.TopTint??ChairFinish.OriginalTop:null,c.OnDeck(ChairFinish.Table)?c.FootTint??ChairFinish.OriginalFoot:null,  // ↳ Auch die Standardfarbe unterscheidet den Tisch vom leeren Platz.
                 c.OnDeck(ChairFinish.Grass)?c.Sample(ChairFinish.Grass,ChairPart.Keramik,site.Id):null,  // ↳ Freie Kübel haben einen eigenen Schlüssel.
                 c.OnDeck(ChairFinish.Lilac)?c.Sample(ChairFinish.Lilac,ChairPart.Keramik,site.Id):null,  // ↳ Ein Anstrich außerhalb lässt das Terrassenmodell bestehen.
-                c.OnDeck(ChairFinish.White)?c.Sample(ChairFinish.White,ChairPart.Keramik,site.Id):null);  // ↳ Das Aufstellen des Schirms entfernt das Dach vom Tisch und umgekehrt.
+                c.OnDeck(ChairFinish.White)?c.Sample(ChairFinish.White,ChairPart.Keramik,site.Id):null,  // ↳ Die helle Hortensie bleibt unabhängig.
+                c.OnDeck(ChairFinish.Table)?c.CreamCup:null,c.OnDeck(ChairFinish.Table)?c.TealCup:null);  // ↳ Nur bei aufgestelltem Tisch dessen Tassen im Terrassenmodell berücksichtigen.
         }  // ↳ Beendet die Auswahl der Merkmale am Tisch.
     }  // ↳ Nur sichtbare Änderungen erfordern ein neues Modell.
     readonly record struct ModelState(ModelShape Shape,ModelGrowth Growth,int Stock,string Product,int Compost,bool Reeds,  // ↳ Trennt die sichtbaren Vorräte von der Vegetation.
