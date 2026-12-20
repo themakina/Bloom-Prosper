@@ -305,7 +305,14 @@
         "FL-004"
       ],
       "source": "handelwerkroller",
-      "description": "Die Drahttrommel liest Fallobst vom Boden auf. Vor der Verarbeitung müssen beschädigte Früchte aussortiert werden."
+      "description": "Die Drahttrommel liest Fallobst vom Boden auf. Vor der Verarbeitung müssen beschädigte Früchte aussortiert werden.",
+      "implement": {
+        "action": "gather_fallen",
+        "percent": 40,
+        "price": 47.99,
+        "grams": 750,
+        "millilitres": 5100
+      }
     },
     {
       "id": "werk.anzuchtschale",
