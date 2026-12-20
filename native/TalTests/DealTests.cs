@@ -62,6 +62,24 @@ static class DealTests  // ↳ Definiert die Klasse DealTests
         }  // ↳ Ende der beiden Freigaben.
         Console.WriteLine("OK ABHOLPLAN · sechs nötig, zwei passend, null oder zwei zur Abholung, vier fehlen, Rest am Folgeabend und nach Laden");  // ↳ Meldet nur die Vorschau, keine tatsächliche Buchung.
     }  // ↳ Ende der Gegenprobe für Teilmengen.
+    static void SeedMarket(Valley v){  // ↳ Ein eigener Zweig des Erbsenplans verfolgt dieselben Stücke vom Haus bis in Kühlung und Dorf.
+        const string k="pea";var initial=ReadOutlet(v);  // ↳ ReadOutlet prüft bei jedem Aufruf den vollständigen Speicherstand auf Nebenwirkungen.
+        Check(initial is {Unsecured:6,Market:{Home:0,Cold:0,Local:0,Requested:0,Warn:false}}&&initial.Market.Unit==v.Game.Price(k,1),"Erster Marktpreis ohne gesicherte Abnahme");  // ↳ Die erste Ernte ist weder Vorrat noch heutiger Verkauf.
+        Good(v.Build("shed",new(-6,4)));int cold=v.At(new(-6,4))!.Id;Good(v.Install(cold));  // ↳ Nutzt einen echten Kühlort außerhalb der beiden Teilflächen.
+        Supply(v,k,1,0);Supply(v,k,2,1);Supply(v,"carrot",1,1);  // ↳ Ein anderes Erzeugnis und eine geringere Güte trennen Kulturfilter und Lagerzählung.
+        Check(ReadOutlet(v).Market is {Home:3,Cold:0,Warn:true},"Alle freien Erbsen im Haus, keine Möhre");  // ↳ Die Warnung berücksichtigt auch Ware anderer Güte derselben Kultur.
+        int lot=v.S.Lots.Single(l=>l.K==k&&l.Q==0).Id;Good(v.Send(v.PlanFreight(new(0,cold,1,Lot:lot))));  // ↳ Nur die einzelne Erbse geringerer Güte geht zur Kühlzelle.
+        Check(ReadOutlet(v).Market is {Home:2,Cold:0,Local:0},"Transport zählt an keinem Lagerort");  // ↳ Eine Reservierung reicht aus, auch vor dem Beladen.
+        for(int i=0;i<6000&&v.Busy;i++)v.Advance(.05);  // ↳ Wartet auf das tatsächliche Abladen vor der getrennten Marktfahrt.
+        Check(!v.Busy&&ReadOutlet(v).Market is {Home:2,Cold:1,Local:0},"Kühlware genau einmal");  // ↳ Die Umlagerung erzeugt keinen Umsatz.
+        var offer=v.Offer(v.Market.Id,k,1,2)??throw new InvalidOperationException("Kein Marktweg für zwei Erbsen");  // ↳ Vergleicht den Tageswert mit einem wirklich nutzbaren Marktangebot.
+        decimal cash=v.F.Money;Check(offer.Units==2&&offer.Price==initial.Market.Unit+v.Game.Price(k,1,1),"Zweites Stück zum Folgekurs");  // ↳ Der Einzelpreis ist keine Zusage über die gesamte Erntemenge.
+        OutletWork(v,v.Ship(offer));var sold=ReadOutlet(v);  // ↳ Nur dieser Schritt verkauft etwas, die Vorschau selbst bleibt unverbindlich.
+        Check(v.F.Money==cash+offer.Price&&sold is {Unsecured:6,Market:{Home:0,Cold:1,Local:2,Warn:true}}&&  // ↳ Zwei Stück im Dorf und eines in der Kühlung ergeben die drei ursprünglichen Erbsen.
+            sold.Market.Unit==v.Game.Price(k,1)&&sold.Market.Unit<initial.Market.Unit,"Nach Verkauf neuer Tagespreis und sechs offene Erbsen");  // ↳ Eine heutige Lieferung verringert nicht die ungesicherte künftige Ernte.
+        Check(ReadOutlet(Reload(v)).Market==sold.Market,"Marktansicht nach Laden");  // ↳ Stellt den Stand ohne erneute Lieferung oder Zahlung wieder her.
+        Console.WriteLine($"OK SAATMARKT · drei Erbsen, eine gekühlt, zwei im Dorf, sechs offen · Stückpreis {Euro.Show(initial.Market.Unit)} auf {Euro.Show(sold.Market.Unit)} · Kaufanfrage, Reservierung und Laden");  // ↳ Die Gegenprobe zur Anfrage läuft im selben Durchgang vor dem Erbsenplan.
+    }  // ↳ Der unveränderte Ausgangshof bleibt für die Vertragsprüfungen erhalten.
     static void SeedOutlets(){  // ↳ Verbindet eine reale Teilfläche und eine echte Unterschrift ohne zusätzliche Absatzregel.
         const string k="pea";var v=Valley.Create(263);v.F.Money=520;v.F.Seeds[k]+=8;  // ↳ Genug Saat auch für die Gegenprobe mit engem Abstand.
         OutletWork(v,v.PrepareBeds([new(0,0),new(4,0),new(4,4),new(0,4)],PlotStyle.Polygon,raised:true));  // ↳ Legt ein zusammenhängendes Beet an.
@@ -71,6 +89,7 @@ static class DealTests  // ↳ Definiert die Klasse DealTests
         OutletWork(v,v.Order("sow",right.At,k));Good(v.RememberSowing(site,k,0));  // ↳ Die linke Seite bleibt ein unverbindlicher Entwurf.
         var terms=v.DealQuote(k,new(2,1));var open=ReadOutlet(v);  // ↳ Eine Anfrage ohne Unterschrift ist keine gesicherte Nachfrage.
         Check(terms.Units==6&&open is {Units:6,Grade:1,Allocated:0,Unsecured:6,Pickups.Count:0}&&open.Earliest==v.F.Day+4&&open.Until==v.F.Day+6,"Erbsenmenge und Frische ohne Vertrag");  // ↳ Zwei Erntedurchgänge sind keine gleichzeitige Ernte.
+        SeedMarket(Reload(v));  // ↳ Der echte Verkauf in der Kopie darf die Vertragsrechnung des Ausgangshofs nicht beeinflussen.
         Good(v.SignDeal(terms));var sold=ReadOutlet(v);  // ↳ Zwei Abende mit sechs Stück, davon liegt der erste vor der Reife.
         Check(sold is {Units:6,Stock:0,Growing:2,Required:12,Allocated:4,Unsecured:2,Pickups.Count:2}&&  // ↳ Die zwei schon wachsenden Stücke ersetzen zwei geplante.
             sold.Pickups[0] is {Growing:0,Planned:0,Missing:6}&&sold.Pickups[1] is {Growing:2,Planned:4,Missing:0},"Sechs erwartet, vier gebraucht, zwei ohne Abnahme");  // ↳ Kein doppeltes Zählen der frühen Unterdeckung.
@@ -80,6 +99,9 @@ static class DealTests  // ↳ Definiert die Klasse DealTests
         Check(low.Grade==0&&low.Allocated==0&&low.Unsecured==low.Units&&close.SowingOutlet(v.Diary.Sowing!)==null,"Mindestgüte und überholter Plan");  // ↳ Keine Freigabe mit einem alten Entwurf.
         var other=Reload(v);Good(other.Order("uproot",right.At));var reserved=ReadOutlet(Reload(other));  // ↳ Eine vorgemerkte Rodung bindet die bereits wachsende Kultur.
         Check(reserved is {Growing:0,Allocated:6,Unsecured:0},"Veränderte Bindung vor der Ernte");  // ↳ Nun werden alle sechs geplanten Erbsen benötigt.
+        var lower=Reload(other);Supply(lower,k,1,0);var bound=ReadOutlet(lower);  // ↳ Eine Erbse unter der Mindestgüte ist verkäuflich, aber kein Ersatz für den Vertrag.
+        Check(bound is {Stock:0,Unsecured:0,Market:{Home:1,Warn:false}},"Alle sechs zugeordnet, eine freie Erbse anderer Güte");  // ↳ Ohne offene Planmenge gibt es trotz Vorrat keine Überschusswarnung.
+        lower.Cancel();Check(ReadOutlet(lower) is {Unsecured:2,Market:{Home:1,Warn:true}},"Nach Rodungsabbruch erneute Warnung");  // ↳ Nur die Anrechnung der Nachbarkultur ändert sich.
         other.Cancel();Check(ReadOutlet(other).Allocated==4,"Auftragsabbruch gibt die Beeternte frei");  // ↳ Die Vorschau hält keine alte Reservierung fest.
         Supply(v,k,2,1);var shortLife=ReadOutlet(v);  // ↳ Diese Ware ist heute frei, hält aber nicht bis zum ersten Abend.
         Check(shortLife.Stock==2&&shortLife.Storage==sold.Storage-2&&shortLife.Allocated==4&&shortLife.Pickups.All(p=>p.Stock==0),"Freies Lager und vor dem Termin abgelaufene Ware");  // ↳ Lagerplatz und Eignung für einen Vertrag sind verschiedene Größen.
@@ -723,6 +745,12 @@ static class DealTests  // ↳ Definiert die Klasse DealTests
         var order=v.F.World.Open!;  // ↳ Verwendet das tatsächlich ausgeloste Angebot.
         Check(order!=null&&order.Buyer==q.Buyer&&order.K==k&&order.N==1,"Kaufanfrage am Vertragstag");  // ↳ Hält Käufer, Ware und Termin gleich.
         decimal extra=order!.Reward;  // ↳ Trennt die beiden vereinbarten Preise.
+        var probe=Reload(v);OutletWork(probe,probe.Order("hoe",new(0,0)));int site=probe.F.Tiles.Single().Id;  // ↳ Erprobt den Tageswunsch auf einer Kopie mit eigenem freien Saatbeet.
+        Good(probe.RememberSowing(site,"pea",0));Check(ReadOutlet(probe).Market.Requested==0,"Radieschenanfrage nicht bei Erbsen");  // ↳ Die offene Nachfrage gilt nur für die passende Kultur.
+        Good(probe.RememberSowing(site,k,0));var shown=ReadOutlet(probe).Market;  // ↳ Jetzt muss genau die Anfrage des laufenden Vertragstags erscheinen.
+        Check(shown.Requested==1&&shown.RequestGrade==order!.Grade&&shown.Until==order.Until&&shown.Reward==extra,"Menge, Güte, Termin und Gesamtpreis der Marktanfrage");  // ↳ Preis und Termin dürfen nicht aus der separaten Hausabholung stammen.
+        Good(probe.Ship(probe.RequestQuote()!));  // ↳ Der Weg zur Mühle bindet die Ware und den Wunsch noch vor der Übergabe.
+        Check(ReadOutlet(Reload(probe)).Market is {Home:0,Local:0,Requested:0,Reward:0},"Anfrage auf dem Weg nicht doppelt anbieten");  // ↳ Nach Laden ist die Reservierung weder freie Ware noch ein bezahlter Haushaltseinkauf.
         Good(v.Ship(v.RequestQuote()!));  // ↳ Liefert das einzelne Stück am Markt.
         for(int i=0;i<1200&&(v.Busy||v.Player.Next!=null||v.Helper.Next!=null);i++)v.Advance(.1);  // ↳ Wartet auf den tatsächlichen Verkauf.
         Check(v.F.World.Deliveries==1&&v.DealStock(k,q.Grade)==0,"Nur die Marktanfrage bezahlt");  // ↳ Für den Vertrag ist noch kein Stück vorhanden.

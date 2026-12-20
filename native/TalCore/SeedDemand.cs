@@ -13,8 +13,12 @@ public sealed record SeedReview(SeedDemand? Demand,int Preordered,string Block);
 public readonly record struct OutletPickup(int Day,int Grade,int Required,int Stock,int Growing,int Planned,int Missing,bool Partial){  // ↳ Beschreibt die Verteilung eines Abends im Saatplan ohne Speicherzustand.
     public int PlanReady {get;init;}  // ↳ Passende Planware vor der Abholung. Planned enthält nur die davon voraussichtlich abgeholten Stücke.
 }  // ↳ Ende der Terminangaben im Saatplan.
+public readonly record struct SeedMarketView(decimal Unit,int Local,int Home,int Cold,  // ↳ Heutiger Marktpreis des ersten Stücks, heutige Zugänge im Dorf und frei verkäufliche Vorräte dieser Kultur.
+    int Requested,int RequestGrade,int Until,decimal Reward,bool Warn,string Advice);  // ↳ Die offene Kaufanfrage nennt die genaue Güte und den Gesamtbetrag, ohne eine Abnahme zu versprechen.
 public sealed record SeedOutlet(int Units,int Grade,int Earliest,int Until,int Storage,int Stock,int Growing,int Required,  // ↳ Beschreibt die erste Ernte bei heutiger Aussaat und die heute freien Lagerplätze.
-    int Allocated,int Unsecured,bool Frost,string Reason,IReadOnlyList<OutletPickup> Pickups);  // ↳ Nur eine Auskunft, keine Reservierung, Käuferzusage oder neue Speicherdaten.
+    int Allocated,int Unsecured,bool Frost,string Reason,IReadOnlyList<OutletPickup> Pickups){  // ↳ Nur eine Auskunft, keine Reservierung, Käuferzusage oder neue Speicherdaten.
+    public SeedMarketView Market {get;init;}  // ↳ Stellt die heutige Lage der bereits berechneten ersten Ernte gegenüber.
+}  // ↳ Ende der Absatzvorschau für die gewählte Fläche.
 
 public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 {  // ↳ Beginn von Valley
@@ -168,8 +172,24 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             allocated==0?"Der Bedarf ist bereits gedeckt. Prüfe eine andere Kultur oder einen späteren Termin.":  // ↳ Bestehende Mengen ersetzen keine zusätzliche Käuferzusage.
             allocated<units?"Für den Rest ist die Nachfrage offen. Prüfe Lagerung oder eine kleinere Fläche.":  // ↳ Die übrige Ernte ist nicht für einen Verkauf festgelegt.
             "Nur bei rechtzeitiger Ernte und passender Güte. Prüfe die Termine vor der Abholung.";  // ↳ Auch rechnerische Deckung ist keine Zahlungsgarantie.
-        return new(units,grade,first,until,storage,stock,growing,rows.Sum(r=>r.Required),allocated,units-allocated,frost,why,rows);  // ↳ Die Zahlen gelten nur für diesen Aufruf und werden nicht gespeichert.
+        int unsecured=units-allocated;  // ↳ Nur geplante Abholungen mindern den offenen Ernteanteil, niemals heutige Kaufanfragen.
+        return new(units,grade,first,until,storage,stock,growing,rows.Sum(r=>r.Required),allocated,unsecured,frost,why,rows){  // ↳ Verwendet für beide Ansichten dieselbe Terminrechnung.
+            Market=SowingMarket(plan.Crop,grade,unsecured,stock,deal?.Grade??0)  // ↳ Der heutige Marktwert bezieht sich auf die erwartete Güte und genau ein Stück.
+        };  // ↳ Die Vorschau hinterlegt weder einen Auftrag noch einen Preis im Spielstand.
     }  // ↳ Ende der reinen Absatzvorschau.
+    SeedMarketView SowingMarket(string crop,int grade,int unsecured,int stock,int minimum){  // ↳ Vergleicht die geplante Kultur mit dem heutigen Absatz ohne Probebuchung.
+        int home=stock,cold=0,local=0;  // ↳ Der Plan enthält bereits alle freien Hausbestände ab der Mindestgüte des Vertrags.
+        for(int q=0;q<minimum;q++)home+=FreeForSale(crop,q);  // ↳ Für den Markt auch die übrigen Güten erfassen, keine gebundene Ware.
+        foreach(var lot in S.Lots)if(lot.Store>0&&lot.K==crop)cold+=FreeCooled(lot);  // ↳ Gekühlte Ware liegt getrennt und steht nicht automatisch für die Hausabholung bereit.
+        if(S.Flow is {} flow)foreach(var item in flow.Food)if(item.Bought==F.Day&&item.K==crop)local+=item.N;  // ↳ Nur heute tatsächlich eingelagerte Dorfkäufe zählen, keine Weitergabe in die Region.
+        var request=F.World.Open;  // ↳ Liest die vorhandene Kaufanfrage, ohne selbst eine zu erzeugen.
+        if(request!=null&&(request.K!=crop||request.Until<F.Day||!RequestIntact||confirmedSale.Sale?.Request==request.Id))request=null;  // ↳ Eine schon von der Spielfigur oder Mira bediente Anfrage nicht erneut anbieten.
+        bool warn=unsecured>0&&(home>0||cold>0);  // ↳ Heutiger Vorrat und ungesicherte Ernte sind ein Risiko, keine gesicherte Überschussmenge.
+        string advice=warn?"Überschuss möglich. Prüfe vor der Aussaat den freien Vorrat.":  // ↳ Weder Frische noch Absatz des heutigen Bestands bis zum Erntetag unterstellen.
+            unsecured>0?"Abnahme noch offen. Prüfe bei der Ernte den Bedarf im Dorf.":  // ↳ Die Käufe von heute sind keine Bestellung für die Zukunft.
+            "Die Ernte passt zum Abholplan, wenn Reife und Güte stimmen.";  // ↳ Auch ein vollständig gedeckter Plan bleibt eine Schätzung.
+        return new(Game.Price(crop,grade),local,home,cold,request?.N??0,request?.Grade??0,request?.Until??0,request?.Reward??0,warn,advice);  // ↳ Nutzt den Marktpreis vor dem Mengenabschlag und den unveränderten Gesamtbetrag der Anfrage.
+    }  // ↳ Ende des heutigen Vergleichs zum Saatplan.
     public Result FinishSeedDraft(SeedDraft expected,bool sow){  // ↳ Nur eine ausdrückliche Bestätigung oder das Verwerfen beendet den Plan.
         if(Diary.Sowing is not {} p||p!=expected)return No("Saatplan geändert. Bitte erneut prüfen.");  // ↳ Schützt vor einem zweiten Klick und veralteten Dialogen.
         if(sow){  // ↳ Beim Verwerfen bleibt die Bestellung unberührt.

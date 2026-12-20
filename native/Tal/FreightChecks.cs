@@ -436,6 +436,65 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(Panel==""&&V.Trip==null&&!V.Busy&&blocked.SequenceEqual(ValleyStore.Encode(V)),"Schließen ohne Auftrag");  // ↳ Es gab keine zusätzliche Buchung.
         Desk.Text=previous;GD.Print($"OK CHARGENRÜCKWEG · Seite zwei, Filter, Ziel, Tastaturfokus, Maus und Sperre · {controls} Bedienflächen bei 120 % Schrift");  // ↳ Meldet ausschließlich den tatsächlich durchlaufenen Weg.
     }  // ↳ Ende der Bedienprobe für einzelne Chargen.
+    IEnumerable<int> ColdTabChecks(){  // ↳ Zwei Schuppen unterscheiden die aktive Kühlzelle vom leeren Nachbargebäude.
+        int previous=Desk.Text,controls=0;Desk.Text=120;  // ↳ Alle drei Seiten mit großer Schrift bedienen.
+        try{  // ↳ Die Schriftwahl unabhängig vom Prüfergebnis bewahren.
+            LoadWorld(Valley.Create(263));yield return 0;  // ↳ Die Kühlprüfung beginnt mit einem eigenen Hof.
+            V.F.Money=2*Spec.All["shed"].Price+Valley.Cooler.Price;  // ↳ Die Baukosten lassen für ein zusätzliches Solardach kein Geld übrig.
+            Cell empty=new(-6,2),room=new(1,2);  // ↳ Die zweite Zeile der Standortwahl muss auch nach einem Rückweg erhalten bleiben.
+            Must(V.Build("shed",empty).Ok&&V.Build("shed",room).Ok,"Zwei Schuppen für die Kühltechnik");  // ↳ Beide Standorte tatsächlich bauen.
+            int first=V.At(empty)!.Id,second=V.At(room)!.Id;  // ↳ Die Kennungen werden beim Bauen vergeben.
+            Must(V.Install(second).Ok&&V.ConfigureCold(second,2,87).Ok&&V.F.Money==0,"Zweite Zelle mit eigenem Limit und leerer Kasse");  // ↳ Eine vom Standard unterscheidbare Einstellung vorgeben.
+            var before=ValleyStore.Encode(V);  // ↳ Auch kleine Änderungen an Ware, Kosten, Aufträgen oder Einstellungen fallen beim Vergleich auf.
+            string[] tabs=["Kühlung Betrieb","Kühlung Solarstrom","Kühlung Ausbau & Wartung"];  // ↳ Die Beschriftungen sind unabhängig von den oberen Frachtreitern.
+            void Page(int current,int location=1,bool confirm=false){  // ↳ Standort, Hervorhebung, Rückbaufrage und Bedienflächen gemeinsam prüfen.
+                Must(Panel=="freight"&&Ui.ColdTab==current&&Ui.Widget<OptionButton>("cold.shed").Selected==location,"Kühlseite oder Schuppen gewechselt");  // ↳ Keine heimliche Rückkehr zum ersten Eintrag.
+                var faces=Ui.Faces.Where(f=>f.Role==FaceRole.Tab&&tabs.Contains(f.Id)).ToArray();  // ↳ Die Hauptnavigation und die Reiter der Kühlung getrennt betrachten.
+                Must(faces.Length==3&&tabs.All(t=>faces.Count(f=>f.Id==t)==1)&&faces.Where(f=>f.Mode.HasFlag(FaceMode.Selected)).Select(f=>f.Id).SequenceEqual([tabs[current]]),"Eindeutige Reiterwahl");  // ↳ Auch gesperrte Seiten müssen erkennbar bleiben.
+                Must(Ui.Shows("Jetzt entfernen")==confirm&&Ui.HasAction("Stufen vergleichen")==(current==0),"Rückbau und Vergleich nur auf ihrer Seite");  // ↳ Verdeckte Bestätigungen dürfen nicht mehr erreichbar sein.
+                if(current==0)Must(Ui.Widget<OptionButton>("cold.mode").Selected==2&&Ui.Widget<HSlider>("cold.cap").Value==87,"Stufe und Tageslimit im Betrieb");  // ↳ Die Felder müssen nach jeder Rückkehr die echte Einstellung zeigen.
+                if(current==1)Must(Ui.BatteryView.Site==second&&!Ui.BatteryView.Installed&&Ui.Locked("Speicher kaufen"),"Solarstrom ohne Dach am zweiten Standort");  // ↳ Ohne Dach bleibt der Speicher gesperrt.
+                Must(Desk.Text==120&&before.SequenceEqual(ValleyStore.Encode(V)),"Kühlseiten ohne Buchung, Abbau oder Einstellungswechsel");  // ↳ Eine Vorschau darf auch keine neue Wartungsregel aktivieren.
+                controls+=Ui.AuditPremium();  // ↳ Alle aktiven Ziele und Felder auf Begrenzung und Überlagerung prüfen.
+            }  // ↳ Ende des Seitenvergleichs.
+            Inspect(second,false);yield return 0;Hit("Kühltechnik");yield return 0;yield return 0;Page(0);  // ↳ Vorhandene Zellen öffnen den Betrieb am gewählten Standort.
+            void LateCold(int limit){  // ↳ Vor dem nächsten Bild können noch Meldungen der bisherigen Felder eintreffen.
+                Ui.Widget<HSlider>("cold.cap").Value=limit;Choose("cold.mode",0);  // ↳ Regler und Auswahlliste senden die wirklichen Godot-Signale.
+                Must(V.Cold(second) is {Mode:2,Ceiling:87}&&V.Cold(first)==null,"Verspätete Kühlwerte nach Wechsel auf "+limit+" Cent");  // ↳ Weder den alten Schuppen ändern noch eine Zelle am neuen Ort voraussetzen.
+            }  // ↳ Keine Wartezeit zwischen dem Wechsel und den alten Eingaben einfügen.
+            Choose("cold.shed",0);LateCold(88);  // ↳ Der erste Schuppen hat keine Kühlzelle und darf keine Betriebswerte annehmen.
+            Must(!Ui.Named("Stufen vergleichen"),"Kein alter Vergleich nach Schuppenwechsel");yield return 0;yield return 0;Page(2,0);  // ↳ Auch die bisherigen Schaltflächen sind sofort ungültig.
+            Choose("cold.shed",1);yield return 0;yield return 0;Page(2);  // ↳ Auf dem zweiten Schuppen ist der Betrieb wieder zugänglich.
+            Hit(tabs[0]);yield return 0;yield return 0;Page(0);  // ↳ Die echten Felder der Betriebsseite erneut aktivieren.
+            Hit(tabs[1]);LateCold(89);yield return 0;yield return 0;Page(1);  // ↳ Dieselbe Sperre gilt beim Wechsel auf die Solaransicht.
+            Hit(tabs[0]);yield return 0;yield return 0;Page(0);  // ↳ Der folgende Kassenweg beginnt wie bisher im Betrieb.
+            Hit(tabs[1]);yield return 0;yield return 0;Page(1);  // ↳ Den Speicher über die getrennte Solarseite ansehen.
+            Hit("Hofkasse prüfen");yield return 0;Must(Panel=="ledger"&&Ui.HasAction("Zur Kühltechnik"),"Rückweg aus der Hofkasse");  // ↳ Der Finanzierungsengpass führt zu den Hofzahlen.
+            Hit("Zur Kühltechnik");yield return 0;yield return 0;Page(1);  // ↳ Öffnet wieder Solarstrom am zweiten Schuppen.
+            Hit(tabs[2]);yield return 0;yield return 0;Page(2);  // ↳ Der bloße Wechsel öffnet keine Bestätigung.
+            Hit("Kühltechnik entfernen");yield return 0;yield return 0;Page(2,confirm:true);  // ↳ Der erste Klick darf noch nichts abbauen.
+            KeyPress(Key.Escape);yield return 0;yield return 0;Page(2);  // ↳ Escape verwirft zuerst nur die Rückbaufrage.
+            Hit("Kühltechnik entfernen");yield return 0;Hit("Abbrechen");yield return 0;yield return 0;Page(2);  // ↳ Der sichtbare Abbruch hat dieselbe Wirkung.
+            Hit("Kühltechnik entfernen");yield return 0;Hit(tabs[0]);yield return 0;yield return 0;Page(0);  // ↳ Der Betrieb übernimmt keine offene Bestätigung.
+            Hit(tabs[2]);yield return 0;yield return 0;Page(2);  // ↳ Auch nach der Rückkehr bleibt der Rückbau verworfen.
+            Hit("Kühltechnik entfernen");yield return 0;Choose("cold.shed",0);yield return 0;yield return 0;Page(2,0);  // ↳ Die Abbaufrage darf nicht auf das leere Gebäude übergehen.
+            Must(!Ui.HasAction(tabs[0])&&!Ui.HasAction(tabs[1])&&Ui.Locked("Zelle einbauen")&&V.Cold(first)==null,"Kein Betrieb ohne Zelle und kein Einbau ohne Geld");  // ↳ Der erste Standort hat keine Kühltechnik.
+            Choose("cold.shed",1);yield return 0;yield return 0;Page(2);  // ↳ Beim Zurückwechseln bleibt die Bestätigung geschlossen.
+            Hit(tabs[1]);yield return 0;Choose("cold.shed",0);yield return 0;yield return 0;Page(2,0);  // ↳ Ohne Zelle führt die Standortwahl von Solarstrom zum Ausbau.
+            Choose("cold.shed",1);yield return 0;Hit(tabs[0]);yield return 0;yield return 0;Page(0);  // ↳ Der ausgebaute Schuppen behält Stufe und Limit.
+            Hit("Zum Schuppen");yield return 0;yield return 0;  // ↳ Den Inspektor des aktuell gewählten Gebäudes öffnen.
+            Must(Panel=="info"&&Selected==second&&Ui.HasAction("Kühltechnik")&&before.SequenceEqual(ValleyStore.Encode(V)),"Richtiger Schuppen ohne Buchung");  // ↳ Vergleichen und Abbrechen verändern den Hof nicht.
+            GD.Print($"OK KÜHLREITER 3D · zwei Schuppen, drei Seiten, Hofkasse, Rückbauabbruch und Rückkehr ohne Buchung · {controls} Bedienflächen bei 120 % Schrift");  // ↳ Nur die beobachteten Bedienwege bestätigen.
+            Hit("Kühltechnik");yield return 0;yield return 0;Page(0);  // ↳ Im geladenen Hof stimmen beide Standortnummern mit dem bisherigen Hof überein.
+            LoadWorld(ValleyStore.Decode(before));LateCold(90);yield return 0;yield return 0;  // ↳ Noch vor dem ersten Bild die alten Feldsignale auf den Hofwechsel folgen lassen.
+            Must(before.SequenceEqual(ValleyStore.Encode(V)),"Keine alten Kühlwerte im neu geladenen Hof");  // ↳ Die neue Welt darf keine Eingaben aus dem alten Fenster übernehmen.
+            V.F.Money=Valley.Cooler.Solar;Inspect(second,false);yield return 0;Hit("Kühltechnik");yield return 0;yield return 0;  // ↳ Auf dem zweiten Schuppen wäre das Dach tatsächlich bezahlbar.
+            Hit(tabs[1]);yield return 0;yield return 0;Must(Ui.HasAction("Dach montieren"),"Solardach vor Standortwechsel freigegeben");  // ↳ Eine schon vorher gesperrte Taste wäre kein Nachweis.
+            Choose("cold.shed",0);Must(!Ui.Named("Dach montieren")&&V.Cold(second) is {Solar:false}&&V.F.Money==Valley.Cooler.Solar,"Kein alter Dachkauf am falschen Standort");  // ↳ Der Klick kommt im selben Bild wie der Wechsel zum leeren Schuppen.
+            yield return 0;yield return 0;Must(Ui.ColdTab==2&&Ui.Locked(tabs[1]),"Am leeren Schuppen bleibt nur der Ausbau");  // ↳ Nach dem Neuzeichnen gelten die neuen Freigaben.
+            GD.Print("OK KÜHLWECHSEL 3D · alte Regler, Stufe, Vergleich und Dachkauf nach Schuppen-, Reiter- oder Hofwechsel gesperrt");  // ↳ Belegt die Eingabegrenze vor dem nächsten Bild.
+        }finally{Desk.Text=previous;}  // ↳ Folgende Proben verwenden wieder die vorige Schriftgröße.
+    }  // ↳ Ende der Reiterprüfung.
     IEnumerable<int> SolarPumpChecks(){  // ↳ Prüft die optionale Reichweite mit echter Ladung und Regenwasser auf einem eigenen Hof.
         int previous=Desk.Text;Desk.Text=120;LoadWorld(Valley.Create(263));yield return 0;  // ↳ Der Bedienweg muss auch mit großer Schrift erreichbar bleiben.
         V.F.Money=600;V.F.Weather="sun";V.F.Forecast="rain";  // ↳ Ein Sonnentag lädt den Akku, Regen füllt am nächsten Morgen die Tonne.
@@ -460,8 +519,11 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(Station is {Radius:9,Quota:19,KeepWh:2070}&&Station.BatterySite==id&&Ui.PumpView is {EffectiveRadius:6,PumpEnergy:0,Served:0,PowerReason.Length:>0},"Geschützte Ladung darf keine Ferngabe erlauben");  // ↳ Die heutige neue Solarernte steht noch nicht zur Verfügung.
         Ui.Widget<HSlider>("pump.reserve").Value=2060;yield return 0;yield return 0;var draft=Station;  // ↳ Genau zehn Wattstunden dürfen entnommen werden.
         Must(draft is {KeepWh:2060}&&Ui.PumpView is {Ok:true,EffectiveRadius:9,Served:1,Distant:1,Litres:5,PumpEnergy:Valley.PumpKwh}&&V.CurrentStation()==original,"Eine Ferngabe nur als Entwurf");  // ↳ Der laufende Hof behält sein früheres Programm.
-        Hit("Zur Kühltechnik");yield return 0;yield return 0;Hit("Stufen vergleichen");yield return 0;  // ↳ Den Entwurf beim Abstecher in die Kühlstufen behalten.
+        Hit("Zur Kühltechnik");yield return 0;yield return 0;  // ↳ Die Regenstation öffnet direkt den zugeordneten Speicher.
+        Must(Ui.ColdTab==1&&Ui.BatteryView.Site==id&&Ui.HasAction("Zur Regenstation"),"Solarstrom am verknüpften Schuppen");  // ↳ Die Pumpenwahl bleibt bis zur Freigabe ein Entwurf.
+        Hit("Kühlung Betrieb");yield return 0;Hit("Stufen vergleichen");yield return 0;  // ↳ Den Entwurf beim Abstecher in die Kühlstufen behalten.
         Hit("Zur Kühltechnik");yield return 0;Must(Ui.HasAction("Zur Regenstation"),"Rückweg nach dem Stufenvergleich fehlt");  // ↳ Mit demselben Entwurf zur Pumpe zurückkehren können.
+        Must(Ui.ColdTab==0,"Betrieb nach dem Stufenvergleich");Hit("Kühlung Solarstrom");yield return 0;  // ↳ Vom Vergleich zurück zum Speicher wechseln.
         Hit("Reserve halten");yield return 0;Hit("Zur Regenstation");yield return 0;yield return 0;  // ↳ Das Halten des Akkus soll auch die Fernbewässerung sperren.
         Must(Panel=="station"&&Station==draft&&Ui.HasAction("Zur Kühltechnik")&&Ui.PumpView is {EffectiveRadius:6,PumpEnergy:0,Litres:0,PowerReason.Length:>0},"Rückweg mit Entwurf und gehaltener Reserve");  // ↳ Der Solarreiter zeigt den aktuellen Sperrgrund statt der alten Prognose.
         Hit("Zur Kühltechnik");yield return 0;Hit("Reserve nutzen");yield return 0;Hit("Zur Regenstation");yield return 0;yield return 0;  // ↳ Die Freigabe ändert nur die Speicherwahl am Schuppen.
@@ -486,6 +548,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(V.Build("shed",new(4,3)).Ok,"Schuppen für das Solardach");  // ↳ Verwendet einen eigenen Schuppen auf der Hofwiese.
         int id=V.At(new(4,3))!.Id;  // ↳ Verfolgt dasselbe Gerät über beide Abende.
         Inspect(id,false);yield return 0;Hit("Kühltechnik");yield return 0;Hit("Zelle einbauen");yield return 0;  // ↳ Erreicht den Einbau über das Gebäude.
+        Must(Ui.ColdTab==2,"Nach dem Einbau bleibt der Ausbau offen");Hit("Kühlung Solarstrom");yield return 0;yield return 0;  // ↳ Erst hier sind Dach und Speicher erreichbar.
         Must(Ui.Locked("Speicher kaufen")&&V.Cold(id) is {Solar:false,Battery:null},"Ohne Dach kein Speicherkauf");  // ↳ Die Kühlzelle allein liefert keinen Ladestrom.
         Hit("Dach montieren");yield return 0;yield return 0;  // ↳ Schaltet das Angebot über das Solardach frei.
         decimal cash=V.F.Money;  // ↳ Misst nur den Preis des zusätzlichen Speichers.
@@ -502,6 +565,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(V.Send(V.PlanFreight(new(0,id,6))).Ok,"Sechs Äpfel in die Kühlzelle");Drain();  // ↳ Nur die tatsächlich eingelagerte Ware benötigt Strom.
         var saved=ValleyStore.Encode(V);LoadWorld(ValleyStore.Decode(saved));yield return 0;  // ↳ Übernimmt Ladung und Betriebswahl aus dem Spielstand.
         Open("shop");yield return 0;Hit("Lieferungen");yield return 0;Hit("Kühltechnik");yield return 0;yield return 0;  // ↳ Öffnet die gespeicherte Kühlung über den Handelsweg.
+        Must(Ui.ColdTab==0,"Installierte Kühlung startet im Betrieb");Hit("Kühlung Solarstrom");yield return 0;yield return 0;  // ↳ Den Ladestand am gespeicherten Standort ablesen.
         var kept=Ui.BatteryView;  // ↳ Die direkte Dachleistung sinkt im Regen auf 0,50 kWh.
         Must(kept.Site==id&&kept.Enabled&&kept.Hold&&kept.Charge==1.62m&&kept.After==1.62m&&kept.Discharge==0&&kept.Grid==.34m&&kept.Cost==.12m,"Gehaltene Reserve und Netzpreis nach Laden");  // ↳ Der verbleibende Bedarf wird aus dem Netz bezahlt.
         var held=ValleyStore.Decode(saved);  // ↳ Vergleicht beide Entscheidungen aus demselben unbezahlten Ausgangszustand.
@@ -527,6 +591,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         foreach(int frame in StandTrialChecks())yield return frame;  // ↳ Prüft den unverbindlichen Vergleich vor dem echten Verkauf.
         foreach(int frame in MarketPriceChecks())yield return frame;  // ↳ Prüft die direkte Marktlieferung vor der Dorfrunde.
         foreach(int frame in SlipPriceChecks())yield return frame;  // ↳ Prüft die geplante Preisrechnung vor dem bisherigen Ablauf.
+        foreach(int frame in ColdTabChecks())yield return frame;  // ↳ Die Reiter getrennt von den anschließenden Käufen und Stromabrechnungen prüfen.
         foreach(int frame in SolarPumpChecks())yield return frame;  // ↳ Prüft beide Programme der Station vor der unabhängigen Kühlprobe.
         foreach(int frame in SolarReserveChecks())yield return frame;  // ↳ Prüft den Speicher unabhängig von der anschließenden Kühltour.
         LoadWorld(Valley.Create(263));yield return 0;  // ↳ Ruft LoadWorld mit Valley.Create(263) auf
@@ -558,7 +623,9 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(Ui.GuideTopic=="cool"&&Ui.ToolHelp("cool").Steps.Contains(Bloom.Euro.Show(Valley.Cooler.Solar))&&Ui.ToolHelp("cool").Risk.Contains("sofort")&&Ui.ToolHelp("cool").Risk.Contains(Bloom.Euro.Show(Valley.Cooler.Battery))&&V.Cold(shed.Id)==null,"Hilfe vor der Kühlzelle nennt Preis und Soforteinbau ohne Buchung");  // ↳ Prüft die Anleitung gegen die Einkaufskosten ohne vorzeitigen Einbau.
         KeyPress(Key.Escape);yield return 0;Hit("Zelle einbauen");yield return 0;  // ↳ Kehrt zum Schuppen zurück und löst erst jetzt den Kauf aus.
         Must(V.RackCapacity(shed.Id)==12&&World.HasRotor(shed.Id),"Kühlmodul im Bestand und Modell");  // ↳ Prüft „Kühlmodul im Bestand und Modell“
+        Hit("Kühlung Solarstrom");yield return 0;  // ↳ Das Dach wird am Schuppen auf der Solarseite gekauft.
         Hit("Dach montieren");yield return 0;  // ↳ Löst „Dach montieren“ im Test aus
+        Hit("Kühlung Betrieb");yield return 0;yield return 0;  // ↳ Stufe, Tageslimit und Umlagerung gehören zum Betrieb.
         Choose("cold.mode",2);yield return 0;  // ↳ Ruft Choose auf
         Ui.Widget<HSlider>("cold.cap").Value=87;yield return 0;yield return 0;  // ↳ Setzt Ui.Widget<HSlider>("cold.cap")… auf 87
         Must(V.Cold(shed.Id) is {Solar:true,Ceiling:87,Mode:2},"Einstellung übernehmen");  // ↳ Prüft „Einstellung übernehmen“

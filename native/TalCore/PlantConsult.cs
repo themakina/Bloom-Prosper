@@ -194,7 +194,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         int n=bed.Ready?Game.HarvestUnits(bed):0;  // ↳ Initialisiert n mit je nach bed.Ready entweder Game.HarvestUnits… oder 0
         string detail=tool switch{  // ↳ Initialisiert detail mit den passenden Fall für tool
             "harvest"=>$"{n} Stück · {Content.Quality[Game.Grade(bed)]} · {Capacity-Stock} Lagerplätze frei. "+  // ↳ Für "harvest" gilt $"{n} Stück · {Content.Quality[Game.Grade…
-                (SeedCrop(bed.Crop)?"Für Saatgut die Pflanzen stehen lassen.":"Die Ernte räumt das Beet."),  // ↳ Ergänzt den Wert für detail
+                (SeedCrop(bed.Crop)?bed.RemainingCrop>0?BloomState(bed):"Für Saatgut die Pflanzen stehen lassen.":"Die Ernte räumt das Beet."),  // ↳ Die Beratung darf nach der ersten Teilernte nicht erneut zum Warten auf Saat raten.
             "weed"=>"Unkraut entfernen. Deine Kultur bleibt stehen.",  // ↳ Beschreibt die Handarbeit ohne Verbrauch
             "feed"=>$"1 Portion Kompost einarbeiten. Vorrat {F.Items["compost"]}, danach {Math.Max(0,F.Items["compost"]-1)}. Hebt die Nährstoffwerte im Boden an.",  // ↳ Legt den geteilten Bestand vor der Bestätigung offen
             _=>NursingEffect(place,bed)  // ↳ Zeigt bei nachgewiesenem Befall dieselbe Wirkung und Restbelastung wie der Handgriff am Beet.

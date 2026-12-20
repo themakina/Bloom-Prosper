@@ -604,7 +604,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 Button(Left+193,217,154,33,"Pflanzenbuch",()=>OpenPlant(Flora.Profiles[tile.Crop].Ref),size:15);  // ↳ Bietet „Pflanzenbuch“ als Aktion an
                 bool pollinated=bredBed&&signs.Cross;  // ↳ Kreuzungsschutz und Hinweis folgen derselben Mutterpflanze.
                 if(tile.Ready&&Valley.SeedCrop(tile.Crop)){  // ↳ Führt den Zweig aus, wenn tile.Ready&&Valley.SeedCrop(tile.Crop)
-                    if(tile.Ripening==2){  // ↳ Führt den Zweig aus, wenn tile.Ripening==2
+                    if(tile.RemainingCrop>0)T(V.BloomState(tile),Left,487,Span,16,Green);  // ↳ Auch nach zwei Nächten ist nur die Resternte möglich.
+                    else if(tile.Ripening==2){  // ↳ Nur unangebrochene Hülsen gelangen zur Saatentscheidung.
                         // Das Beet verwendet für Sperrgrund, Vorschau und Arbeitsplan denselben Handgriff wie das Menü.
                         Deed(b,"save_seed",Left,468,Span,37,false,15,"Saat gewinnen",  // ↳ Verwendet für die Saatgewinnung dieselben Sperrgründe und Prognosen wie im Objektmenü.
                             pollinated?"Statt Ernte   ·   Kreuzungssaat nehmen und räumen":"Statt Ernte   ·   Saat nehmen und räumen",  // ↳ Übergibt pollinated?"Statt Ernte · Kreuzungssaat…

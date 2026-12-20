@@ -203,6 +203,27 @@ public partial class Main  // ↳ Definiert die Klasse Main
             }finally{Desk.Text=text;Ui.ClearCursor();}  // ↳ Entfernt den Fokus vor dem Laden der nächsten Szene.
         }  // ↳ Ende des zusätzlichen Bedienwegs.
         foreach(int frame in SeedHintKeys())yield return frame;  // ↳ Der ursprüngliche Kreuzungsversuch läuft anschließend von seiner eigenen Sicherung weiter.
+        IEnumerable<int> PartialHarvestKeys(){  // ↳ Prüft die gemeinsame Anzeige für angebrochene Hülsen in einem getrennten Hof.
+            int font=Desk.Text;bool pause=Paused;Desk.Text=120;  // ↳ Die übrige Kreuzungsprobe behält ihre eigenen Einstellungen.
+            try{  // ↳ Der ursprüngliche Zuchtstand wird unmittelbar danach erneut geladen.
+                LoadWorld(Valley.Create(263));Paused=true;Open("");V.F.Money=200;V.F.Seeds["pea"]=5;  // ↳ Fünf Portionen reichen für zwanzig Quadratmeter.
+                Work(V.PrepareBeds([new(0,0),new(5,0),new(5,4),new(0,4)],PlotStyle.Polygon));  // ↳ Erzwingt mehrere Gänge für die Erbsenernte.
+                int id=V.F.Tiles.Single().Id;var where=V.By(id)!.At;Work(V.Order("sow",where,"pea"));  // ↳ Die gemeinsame Teilernteregel gilt auch für Handelssaat.
+                var crop=V.F.Find(id)!;crop.Age=crop.Definition.Days;crop.Soil.Moisture=100;  // ↳ Richtet den erntereifen Ausgangsstand ein.
+                Must(V.Order("harvest",where).Ok,"Erste Erbsen pflücken");  // ↳ Unterbricht die echte Ernte statt nur Restmengen einzutragen.
+                for(int i=0;i<2000&&V.Busy&&V.InHand==0;i++)V.Advance(.05);  // ↳ Die erste Ladung ist auf dem Weg zum Haus.
+                Must(V.InHand>0&&crop.RemainingCrop>0,"Rest auf dem Beet");V.Cancel();Drain();  // ↳ Liefert die angefangene Ladung ab.
+                Must(V.Finish().Ok&&V.Finish().Ok,"Zwei Nächte bis zur sonst üblichen Saatreife");  // ↳ Ein reguläres Saatbeet bekäme jetzt die Schaltfläche.
+                LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));Paused=true;Ui.InspectorSigns=default;  // ↳ Prüft die Ansicht nach dem erneuten Öffnen des Hofs.
+                Inspect(id,false);yield return 0;yield return 0;  // ↳ Wartet auf den tatsächlich gezeichneten Inspektor.
+                Must(V.F.Find(id) is {Ripening:2,RemainingCrop:>0}&&Ui.InspectorSigns.Id==id&&Ui.InspectorSigns.Signs is {Ready:true,Cross:false},"Erntezeichen der übrigen Hülsen");  // ↳ Die Restware ist weiterhin erntereif.
+                Must(Ui.HasAction("Ernten")&&!Ui.Faces.Any(f=>f.Id=="Saat gewinnen"),"Resternte statt unerfüllbarer Saatoption");Ui.AuditFaces();  // ↳ Auch eine ausgegraute Saatoption würde hier eine überholte Wahl anbieten.
+                Hit("Ernten");Drain();yield return 0;  // ↳ Schließt die Ernte über den verbleibenden Handgriff ab.
+                Must(FreshChoice==null&&V.F.Find(id)!.RemainingCrop==0&&V.F.Seeds["pea"]==0,"Ernte abgeschlossen ohne Saatgewinn");  // ↳ Die Nutzung des Restes ist keine neue Zuchtentscheidung.
+                GD.Print("OK RESTERNTE 3D · Teilernte, zwei Nächte, Laden, 120 % und Ernten ohne Saatoption");  // ↳ Meldet die erfolgreiche Bedienung.
+            }finally{Desk.Text=font;Paused=pause;}  // ↳ Stellt Größe und Pause vor dem nächsten Hof wieder her.
+        }  // ↳ Ende der Bedienprobe.
+        foreach(int frame in PartialHarvestKeys())yield return frame;  // ↳ Anschließend setzt der ursprüngliche Mutterstand seine Saatgewinnung fort.
         LoadWorld(ValleyStore.Decode(readyCross));yield return 0;  // ↳ Für die Saatgewinnung erneut dieselbe Ausgangslage herstellen.
         mother=V.Line(mother.Id)!;father=V.Line(father.Id)!;  // ↳ Folgende Vergleiche nutzen die Linien der geladenen Welt.
         GD.Print("OK KREUZUNGSSCHUTZ · Werkzeug, Beet, Abbruch, Laden, erneute Freigabe und einmalige Ernte");  // ↳ Getrennter Nachweis für die bewusste Frischernte.

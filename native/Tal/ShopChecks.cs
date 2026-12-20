@@ -119,6 +119,57 @@ public partial class Main  // ↳ Definiert die Klasse Main
         }  // ↳ Ende der beiden Spielerwege.
         GD.Print($"OK ABHOLPLAN 3D · drei Termine, Voll- und Teilabholung, zwei passende Erbsen, unveränderter Hof · {controls} Bedienflächen bei 120 % Schrift");  // ↳ Meldet den geprüften Weg durch die Terminansicht.
     }  // ↳ Ende des Abholvergleichs.
+    IEnumerable<int> SeedMarketChecks(Cell right){  // ↳ Prüft die gezeichneten Verkaufswege am bereits geladenen Erbsenplan mit zwei Terminen.
+        var before=ValleyStore.Encode(V);int controls=0;  // ↳ Jede Ansicht bleibt bis zum bewusst ausgelösten Rodungsauftrag buchungsfrei.
+        void Shown(int open,byte[] expected){  // ↳ Die Prüfwerte stammen aus dem offenen Fenster, nicht aus einem neuen Aufruf der Absatzprognose.
+            var plan=Ui.DisplayedSeedMarket??throw new InvalidOperationException("Verkaufswege fehlen");  // ↳ Eine andere Unterseite erfüllt den Nachweis nicht.
+            Must(plan.Units==6&&plan.Allocated==6-open&&plan.Unsecured==open&&plan.Grade==1&&  // ↳ Alle sechs Erbsen gehören genau einer der beiden Mengen an.
+                plan.Market.Unit==V.Game.Price("pea",1)&&plan.Market is {Home:0,Cold:0,Local:0,Requested:0},"Verkaufswege und Tagespreis bei "+open+" offenen Erbsen");  // ↳ Die wachsende Nachbarkultur ist noch kein heutiger Vorrat.
+            Must(Ui.HasAction("Zur Absatzübersicht")&&!Ui.HasAction("Aussaat freigeben")&&expected.SequenceEqual(ValleyStore.Encode(V)),"Verkaufswege buchen weder Ware noch Geld");  // ↳ Schließt auch einen versehentlichen Saatauftrag und Zeitfortschritt aus.
+            controls+=Ui.AuditPremium();  // ↳ Auch bei großer Schrift bleibt der Rückweg im sichtbaren Fenster erreichbar.
+        }  // ↳ Ende der Kontrolle einer gezeichneten Seite.
+        Hit("Absatz prüfen");yield return 0;Hit("Verkaufswege");yield return 0;yield return 0;Shown(2,before);Shot("absatzwege");  // ↳ Zwei der sechs Erbsen sind zunächst keiner Abholung zugeordnet.
+        Must(V.Order("uproot",right).Ok,"Rodung neben dem Saatplan");var pending=ValleyStore.Encode(V);  // ↳ Der Auftrag sperrt die beiden Stücke aus dem wachsenden Nachbarbeet.
+        yield return 0;yield return 0;Shown(0,pending);  // ↳ Das geöffnete Fenster muss die volle Zuordnung ohne erneuten Klick anzeigen.
+        V.Cancel();var restored=ValleyStore.Encode(V);yield return 0;yield return 0;Shown(2,restored);  // ↳ Nach dem Abbruch bleiben wieder zwei geplante Stücke frei.
+        Hit("Zur Absatzübersicht");yield return 0;Hit("Zum Saatplan");yield return 0;  // ↳ Beide Rückwege mit den angezeigten Schaltflächen durchlaufen.
+        Must(Ui.DisplayedSeedMarket==null&&Ui.PlanningSeed&&Desk.Text==120&&restored.SequenceEqual(ValleyStore.Encode(V)),"Verkaufswege verlassen, Saatplan erhalten");  // ↳ Kein alter Marktwert und keine Buchung durch den Rückweg.
+        GD.Print($"OK SAATMARKT 3D · sechs geplant, zwei offen, keine offen bei Rodung, zwei nach Abbruch · Tagespreis und Rückweg · {controls} Bedienflächen bei 120 % Schrift");  // ↳ Erst nach der vollständigen Rückkehr protokollieren.
+    }  // ↳ Ende der sichtbaren Verkaufswege.
+    IEnumerable<int> SeedRequestChecks(){  // ↳ Eine echte Kaufanfrage mit offenem Planrest, freier Ware und Vertragsbedarf vergleichen.
+        phase="Saatplan und Anfragemenge";int previous=Desk.Text;Desk.Text=120;  // ↳ Die zusätzliche Zeile bei großer Schrift prüfen.
+        try{  // ↳ Die Schriftwahl auch beim Scheitern wiederherstellen.
+            const string key="radish";  // ↳ Im normalen Beet reift ein Radieschen in zwei Nächten.
+            foreach(int wanted in new[]{2,1}){  // ↳ Erst die zu kleine Ernte und dann die exakte Mengengrenze durchspielen.
+                LoadWorld(Valley.Create(263));yield return 0;  // ↳ Beide Fälle verwenden denselben Weltstart.
+                V.F.Bag[key][1]+=wanted;  // ↳ Die Mühle soll genau die vorhandene Menge der erwarteten Güte anfragen.
+                for(int i=0;i<wanted;i++)V.S.Lots.Add(new(V.F.Next++,key,1,1,V.F.Day,Valley.ShelfLife(key)));  // ↳ Jedes Stück hat eine gültige Charge vom Gründungstag.
+                Must(V.Finish().Ok&&V.F.World.Open is {K:key,Grade:1} order&&order.N==wanted,"Mühle fragt die verfügbare Menge an");  // ↳ Den regulären Tageswechsel nutzen und die Anfrage nicht selbst setzen.
+                Must(V.Order("hoe",new(0,0)).Ok,"Beet für die Anfrage");Drain();  // ↳ Eine normale Beetfläche anlegen.
+                Must(V.RememberSowing(V.F.Tiles.Single().Id,key,0).Ok,"Ein Radieschen planen");  // ↳ Die Vorschau soll noch keine Aussaat beauftragen.
+                IEnumerable<int> Read(int home,int allocated,string expected){  // ↳ Nach jedem Zustandswechsel vom gespeicherten Hof aus neu öffnen.
+                    var before=ValleyStore.Encode(V);LoadWorld(ValleyStore.Decode(before));yield return 0;  // ↳ Beim Laden müssen Marktanfrage und Saatplan erhalten bleiben.
+                    SwitchTool("sow");yield return 0;Hit("Saatplan öffnen");yield return 0;Hit("Absatz prüfen");yield return 0;Hit("Verkaufswege");yield return 0;yield return 0;  // ↳ Den normalen Weg zur Mengenprüfung verwenden.
+                    var p=Ui.DisplayedSeedMarket??throw new InvalidOperationException("Verkaufswege fehlen");  // ↳ Die tatsächliche Ansicht mit den Voraussetzungen vergleichen.
+                    Must(p.Units==1&&p.Allocated==allocated&&p.Unsecured==1-allocated&&p.Market.Home==home&&p.Market.Cold==0,"Vorrat und offene Planmenge getrennt");  // ↳ Ware im Haus wird dem Plan nicht zugeschlagen.
+                    Must(p.Market.Requested==wanted&&p.Market.RequestGrade==p.Grade&&p.Market.Until==p.Earliest&&Ui.DisplayedSeedFit==expected,"Mengenhinweis am letzten passenden Tag · "+Ui.DisplayedSeedFit);  // ↳ Die Mengenfrage darf nicht durch Güte oder Frist verdeckt sein.
+                    Ui.AuditPremium();Hit("Zur Absatzübersicht");yield return 0;Hit("Zum Saatplan");yield return 0;  // ↳ Beide Rückwege bleiben bei großer Schrift erreichbar.
+                    Must(Ui.PlanningSeed&&before.SequenceEqual(ValleyStore.Encode(V)),"Mengenprüfung ohne Buchung");  // ↳ Auch ein passender Plan ist keine Zusage.
+                }  // ↳ Ende der Ansichtsprüfung.
+                if(wanted==2){  // ↳ Derselbe Wunsch bleibt nach regulärem Marktverkauf offen.
+                    foreach(var frame in Read(2,0,"Zu wenig. Vorrat prüfen."))yield return frame;  // ↳ Vorhandene Ware kann helfen, ihre freie Stückzahl sichert die Lieferung nicht.
+                    var sale=V.Offer(V.Market.Id,key,1,2)??throw new InvalidOperationException("Marktverkauf fehlt");  // ↳ Den Tagespreis statt des Anfragebetrags benutzen.
+                    Must(sale.Units==2&&V.Ship(sale).Ok,"Beide Radieschen regulär verkaufen");Drain();  // ↳ Die noch offene Anfrage hat nun keinen freien Vorrat.
+                    foreach(var frame in Read(0,0,"Offene Menge zu klein."))yield return frame;  // ↳ Ein geplantes Stück reicht für zwei verlangte Stücke nicht.
+                }else{  // ↳ Ein einzelnes Stück genügt nur ohne konkurrierenden Vertragsbedarf.
+                    foreach(var frame in Read(1,0,"Menge reicht. Verkauf offen."))yield return frame;  // ↳ Gleichheit ist kein Mengenmangel.
+                    Must(V.SignDeal(V.DealQuote(key,new(1,7),true)).Ok,"Teilabholung vereinbaren");  // ↳ Die Abholung darf auch eine kleinere Ernte einplanen.
+                    foreach(var frame in Read(1,1,"Zu wenig. Vorrat prüfen."))yield return frame;  // ↳ Die bereits eingeplante Ernte nicht für die Anfrage doppelt zählen.
+                }  // ↳ Ende des jeweiligen Mengenfalls.
+            }  // ↳ Beide Anfragegrößen sind geprüft.
+            GD.Print("OK SAATMENGE 3D · ein Radieschen für zwei angefragt, vor und nach Marktverkauf, Gleichstand und Vertragsbedarf bei 120 %");  // ↳ Die Prüfung betrifft die Vorschau, keine künftige Abnahme.
+        }finally{Desk.Text=previous;}  // ↳ Die bisherige Schriftwahl erneut verwenden.
+    }  // ↳ Ende der Mengenprüfung.
     IEnumerable<int> SeedEveningChecks(){  // ↳ Verfolgt die beiden Abholabende eines unterschriebenen Erbsenvertrags im geladenen Hof.
         phase="Saatplan und Abholabende";int previous=Desk.Text;Desk.Text=120;  // ↳ Nutzt große Schrift auf beiden Seiten.
         LoadWorld(Valley.Create(263));V.F.Money=520;V.F.Seeds["pea"]+=8;yield return 0;  // ↳ Wiederholt die Ausgangslage der Vertragsprobe im Kern.
@@ -155,6 +206,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(Ui.DisplayedOutlet is {} restored&&restored.Evening.Day==day+4&&restored.Evening.Planned==4&&restored.Plan.Unsecured==2,"Abbruch gibt die bisherige Ernte frei");  // ↳ Die aktuelle Seite wird erneut aus dem Hof berechnet.
         var after=ValleyStore.Encode(V);Hit("Zur Absatzübersicht");yield return 0;Hit("Zum Saatplan");yield return 0;yield return 0;  // ↳ Kehrt zum ursprünglichen Entwurf zurück.
         Must(Ui.PlanningSeed&&V.Diary.Sowing?.Site==site&&Crop=="pea"&&Density==0&&after.SequenceEqual(ValleyStore.Encode(V)),"Zurück zum unveränderten Saatplan");  // ↳ Kein Kauf und keine Aussaat durch das Schließen.
+        foreach(var frame in SeedMarketChecks(right))yield return frame;  // ↳ Derselbe Saatplan zeigt seine verbleibende Menge auch auf der Marktseite.
         foreach(var frame in SeedPickupChecks(empty))yield return frame;  // ↳ Behält die große Schrift auch für den Vergleich der Vertragsvarianten.
         Desk.Text=previous;GD.Print($"OK ABHOLABENDE 3D · sechs Erbsen, vier zur Abholung, zwei offen · beide Termine nach Laden, Rückweg, Rodung und Abbruch · {controls} Bedienflächen bei 120 % Schrift");  // ↳ Gibt den Nachweis erst nach dem vollständigen Rückweg aus.
     }  // ↳ Ende der Prüfung über die sichtbaren Abholseiten.
@@ -470,6 +522,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         foreach(var frame in SmallerMarketChecks())yield return frame;  // ↳ Prüft den Weg zur Teilmenge vor dem Fachmarkteinkauf.
         foreach(var frame in ShelfOrderChecks())yield return frame;  // ↳ Prüft den Bezugsvergleich mit echter Vorbestellung.
         foreach(var frame in SeedPartChecks())yield return frame;  // ↳ Prüft den Rückweg bei gemischten Packungen.
+        foreach(var frame in SeedRequestChecks())yield return frame;  // ↳ Die Kaufanfrage im selben Fachmarktlauf wie die Abholplanung prüfen.
         foreach(var frame in SeedEveningChecks())yield return frame;  // ↳ Prüft zusätzlich zwei feste Abholungen im geladenen Saatplan.
         foreach(var frame in SeedReturnChecks())yield return frame;  // ↳ Prüft zunächst die unterbrochene Aussaat.
         phase="Fachmarkt";  // ↳ Setzt phase auf "Fachmarkt"

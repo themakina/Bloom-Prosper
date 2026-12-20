@@ -93,6 +93,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         App.Tell(reason);  // ↳ Erklärt den Grund auch dann, wenn inzwischen eine andere Ware verfügbar wäre.
     }  // ↳ Es wird kein Ersatzauftrag angelegt.
     internal void ResetFreight(){  // ↳ Löst den Bezug zum bisherigen Hof und zu seinem Preisvergleich.
+        SelectCold(0);  // ↳ Beim Hofwechsel dürfen weder Rückbaufrage noch Speicherzahlen erhalten bleiben.
         clippedLoad=null;  // ↳ Ein neuer Ladeschein oder ein anderer Hof beginnt ohne gekürzte Vorwahl.
         useView=null;  // ↳ Auch die offene Verwertungskarte enthält den bisherigen Hof und dessen Chargen.
         lotOrigin=null;saleChoice=null;comparedLoad=null;lotFocus=null;routePage=-1;  // ↳ Keine Charge oder Rückkehr eines anderen Hofs behalten.
@@ -105,6 +106,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         FreightTab(panel);App.Open("freight");  // ↳ Setzt cachedTour auf null
     }  // ↳ Ende von OpenFreight
     void FreightTab(int panel){  // ↳ Definiert die Aktion FreightTab
+        SelectCold(0);  // ↳ Ein Seitenwechsel verwirft Rückbaufragen und öffnet eine vorhandene Kühlung im Betrieb.
         clippedLoad=null;  // ↳ Die gekürzte Vorwahl gilt nur für den unmittelbar geöffneten Tourentwurf.
         useView=null;  // ↳ Eine andere Lieferseite übernimmt keine offene Bestätigung.
         CaptureLot(panel);var origin=lotOrigin;lotFocus=null;  // ↳ Merkt die Herkunft vor dem Zurücksetzen der Seiten.

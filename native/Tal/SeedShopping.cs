@@ -53,28 +53,34 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         OpenStore(pane:request==null?StorePane.Supply:StorePane.Preorders);  // ↳ Bereitet die Sichtprüfung vor, ohne die Einkaufsliste zu ergänzen.
         product=request?.Key??crop;storeQty=request?.Units??1;  // ↳ Zeigt Menge und Packung der Zusage am richtigen Artikel.
     }  // ↳ Weder Vorbestellung noch Zahlung erfolgen automatisch.
-    enum OutletPage {Closed,Overview,Harvest,Stock,Pickup}  // ↳ Die Absatzseiten sind nur Ansicht und gehören nicht in den Spielstand.
+    enum OutletPage {Closed,Overview,Harvest,Stock,Pickup,Market}  // ↳ Die Absatzseiten sind nur Ansicht und gehören nicht in den Spielstand.
     OutletPage seedOutlet;  // ↳ Die bestehende Saatplanung bleibt auch beim Lesen geöffnet.
     int pickupIndex;  // ↳ Nur der ausgewählte Abend wird gemerkt, keine Zahlen aus einer veralteten Vorschau.
+    SeedOutlet? shownSeedMarket;  // ↳ Nur die Bedienprobe liest die gerade gezeichnete Prognose.
+    internal SeedOutlet? DisplayedSeedMarket=>PlanningSeed&&seedOutlet==OutletPage.Market?shownSeedMarket:null;  // ↳ Außerhalb der Ansicht gibt es keinen aktuellen Marktblick.
     void BackFromOutlet(){  // ↳ Maustaste und Escape nutzen dieselben Schritte.
         seedOutlet=seedOutlet==OutletPage.Overview?OutletPage.Closed:OutletPage.Overview;  // ↳ Die Rückkehr ändert weder Aussaat noch Einkauf.
     }  // ↳ Ende des Rückwegs.
     void SeedOutletPanel(SeedDraft plan){  // ↳ Alle Zahlen aus derselben aktuellen Berechnung für genau diesen Bereich lesen.
-        Side("Saatplan   /   Absatz",seedOutlet switch{OutletPage.Harvest=>"Erste Ernte",OutletPage.Stock=>"Lager und Beete",OutletPage.Pickup=>"Abholung",_=>"Absatz prüfen"},608);  // ↳ Gleiche Position und Größe wie beim Saatplan.
+        Side("Saatplan   /   Absatz",seedOutlet switch{OutletPage.Harvest=>"Erste Ernte",OutletPage.Stock=>"Lager und Beete",OutletPage.Pickup=>"Abholung",OutletPage.Market=>"Verkaufswege",_=>"Absatz prüfen"},608);  // ↳ Gleiche Position und Größe wie beim Saatplan.
         T($"{Valley.Content.Goods[plan.Crop].Name}   ·   Bereich {plan.Site}",Left,238,Span,18,Green,false,true);  // ↳ Die ausgewählte Teilfläche bleibt erkennbar.
+        if(App.Testing){shownSeedMarket=null;DisplayedSeedFit="";}  // ↳ Auch bei inzwischen belegtem Beet keine veralteten Angaben melden.
         if(V.SowingOutlet(plan) is not {} p){  // ↳ Ein belegtes oder verändertes Ziel zeigt keine alten Zahlen.
             Hint("Die Fläche passt nicht mehr zum Saatplan. Prüfe das Beet und wähle einen freien Bereich.",Left,300,Span,Rust,17,25);  // ↳ Der Saatplan bietet die erneute Wahl an.
             Button(Left,655,Span,44,"Zum Saatplan",()=>seedOutlet=OutletPage.Closed);return;  // ↳ Keine andere Fläche automatisch auswählen.
         }  // ↳ Ende der Prüfung des Saatziels.
-        if(seedOutlet==OutletPage.Overview){  // ↳ Das Ergebnis wird vor den drei zugänglichen Quellen gezeigt.
-            Box(Left,266,Span,83,Pine,12);  // ↳ Menge und Bedeutung gemeinsam hervorheben.
-            T($"{p.Unsecured} von {p.Units} Stück",Left+14,292,Span-28,22,Milk,false,true);  // ↳ Auch bei vollständig zuordenbarer Ernte bleibt der Bezugswert sichtbar.
-            T("ohne feste Abnahme",Left+14,326,Span-28,17,Milk);  // ↳ Ein Absatzrisiko ist kein sicherer Verderb.
-            Button(Left,365,Span,44,$"Erste Ernte · {p.Units} Stück  ›",()=>seedOutlet=OutletPage.Harvest,size:17,control:"Absatz Ernte");  // ↳ Die Quelle erläutert Saatbeginn, Güte und Frische.
-            Button(Left,418,Span,44,$"Lager heute · {p.Storage} frei  ›",()=>seedOutlet=OutletPage.Stock,size:17,control:"Absatz Lager");  // ↳ Freie Plätze und verfügbare Ware auseinanderhalten.
-            Button(Left,471,Span,44,p.Pickups.Count==0?"Kein Vertrag dafür  ›":$"Für Abholung · bis zu {p.Allocated}  ›",()=>seedOutlet=OutletPage.Pickup,size:17,control:"Absatz Abholung");  // ↳ Die Zuordnung hängt von Frist und Güte ab.
-            Hint(p.Reason,Left,542,Span,p.Frost?Rust:Ink,16,22);  // ↳ Die Fachlogik liefert die konkrete Einschränkung dieses Plans.
+        if(seedOutlet==OutletPage.Overview){  // ↳ Das Ergebnis wird vor den vier zugänglichen Quellen gezeigt.
+            Box(Left,260,Span,70,Pine,12);  // ↳ Menge und Bedeutung gemeinsam hervorheben.
+            T($"{p.Unsecured} von {p.Units} Stück",Left+14,281,Span-28,22,Milk,false,true);  // ↳ Auch bei vollständig zuordenbarer Ernte bleibt der Bezugswert sichtbar.
+            T("ohne feste Abnahme",Left+14,311,Span-28,17,Milk);  // ↳ Ein Absatzrisiko ist kein sicherer Verderb.
+            Button(Left,340,Span,40,$"Erste Ernte · {p.Units} Stück  ›",()=>seedOutlet=OutletPage.Harvest,size:17,control:"Absatz Ernte");  // ↳ Die Quelle erläutert Saatbeginn, Güte und Frische.
+            Button(Left,387,Span,40,$"Lager heute · {p.Storage} frei  ›",()=>seedOutlet=OutletPage.Stock,size:17,control:"Absatz Lager");  // ↳ Freie Plätze und verfügbare Ware auseinanderhalten.
+            Button(Left,434,Span,40,p.Pickups.Count==0?"Kein Vertrag dafür  ›":$"Für Abholung · bis zu {p.Allocated}  ›",()=>seedOutlet=OutletPage.Pickup,size:17,control:"Absatz Abholung");  // ↳ Die Zuordnung hängt von Frist und Güte ab.
+            Button(Left,481,Span,40,"Verkaufswege  ›",()=>seedOutlet=OutletPage.Market,size:17,control:"Verkaufswege",advice:"Heutigen Preis, freie Vorräte und Kaufanfragen mit der geplanten Ernte vergleichen.");  // ↳ Auch bei vollständig zugeteilter Ernte lässt sich der Markt prüfen.
+            Hint(p.Reason,Left,545,Span,p.Frost?Rust:Ink,16,22);  // ↳ Die Fachlogik liefert die konkrete Einschränkung dieses Plans.
             T("Schätzung   ·   keine Reservierung",Left,634,Span,15,Fade);  // ↳ Die Ansicht gibt weder Ware noch Geld frei.
+        }else if(seedOutlet==OutletPage.Market){  // ↳ Dieselbe Saatprognose liefert die derzeitigen Marktdaten.
+            SeedMarketPanel(p);  // ↳ Der gemeinsame Rückweg führt wieder zur Absatzübersicht.
         }else if(seedOutlet==OutletPage.Harvest){  // ↳ Zeigt die Annahmen der ersten Ernte und den Rechenweg für den offenen Rest.
             T($"Bei Saat heute an Tag {F.Day}",Left,288,Span,18,Ink);  // ↳ Der Saatbeginn ist eine Annahme.
             T($"Frühestens an Tag {p.Earliest}",Left,328,Span,19,Green,false,true);  // ↳ Der Erntetermin kann sich bei ausbleibender Pflege verschieben.
@@ -113,6 +119,34 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         }  // ↳ Ende der Quellansichten.
         Button(Left,655,Span,44,seedOutlet==OutletPage.Overview?"Zum Saatplan":"Zur Absatzübersicht",BackFromOutlet,true);  // ↳ Kein möglicher Direktkauf und keine Aussaat auf der Vorschauseite.
     }  // ↳ Ende der Absatzvorschau.
+    internal string DisplayedSeedFit {get;private set;}="";  // ↳ Die Bedienprobe liest den tatsächlich gezeichneten Hinweis.
+    void SeedMarketPanel(SeedOutlet plan){  // ↳ Heute bekannte Werte für genau die geplante Kultur zeigen.
+        if(App.Testing)shownSeedMarket=plan;  // ↳ Auf dieselbe Anzeige greifen die Bedienproben nach jeder Änderung zu.
+        var m=plan.Market;  // ↳ Preise und Bestände nicht im Fenster nachrechnen.
+        Box(Left,260,Span,72,Pine,12);  // ↳ Die Güte bezieht sich ausschließlich auf den heutigen Vergleichspreis.
+        T($"Markt heute · Güte {Valley.Content.Quality[plan.Grade]}",Left+14,280,Span-28,16,Milk);  // ↳ Die erwartete Güte kann von der gefragten Güte abweichen.
+        T($"{Euro.Show(m.Unit)} fürs erste Stück",Left+14,310,Span-28,21,Milk,false,true);  // ↳ Kein Hochrechnen auf die gesamte Ernte.
+        T($"Ernte ab Tag {plan.Earliest} · {plan.Units} Stück",Left,353,Span,17,Green,false,true);  // ↳ Der Ernteplan umfasst auch den für Abholungen vorgesehenen Anteil.
+        T($"Für Vertrag geplant {plan.Allocated} · offen {plan.Unsecured}",Left,379,Span,16,Ink);  // ↳ Nur der zweite Wert steht für die unverbindliche Anfrage zur Diskussion.
+        T($"Frei (alle Güten) · Haus {m.Home} · kalt {m.Cold}",Left,405,Span,16,Ink);  // ↳ Alle Güten zählen und die Orte bleiben getrennt.
+        T($"Heute in Dorfvorräte · {m.Local} Stück",Left,431,Span,16,Ink);  // ↳ Käufe der Haushalte sind keine Prognose des Bedarfs.
+        if(m.Requested>0){  // ↳ Eine laufende Kaufanfrage ist kein Liefervertrag.
+            bool late=m.Until<plan.Earliest,wrong=m.RequestGrade!=plan.Grade;  // ↳ Nur die erste Ernte des gewählten Beets mit der Anfrage vergleichen.
+            T($"Kaufanfrage bis Tag {m.Until}",Left,461,Span,17,late?Rust:Green,false,true);  // ↳ Die Frist bleibt auch bei einer späteren Ernte erkennbar.
+            T($"{m.Requested} Stück · Güte {Valley.Content.Quality[m.RequestGrade]}",Left,487,Span,16,wrong?Rust:Ink);  // ↳ Die Anfrage verlangt die bezeichnete Güte.
+            T($"Gesamtbetrag · {Euro.Show(m.Reward)}",Left,513,Span,16,Ink);  // ↳ Der Betrag gilt für die vollständige Menge.
+            bool shortfall=plan.Unsecured<m.Requested;  // ↳ Die Anfrage verlangt die volle Menge und die Vertragsplanung bleibt bestehen.
+            string fit=late&&wrong?"Frist zu früh und Güte unpassend.":late?"Frist endet vor der Ernte.":wrong?"Andere Güte als erwartet.":  // ↳ Die Menge allein kann weder eine zu späte Ernte noch die falsche Güte ausgleichen.
+                !shortfall?"Menge reicht. Verkauf offen.":m.Home>0||m.Cold>0?"Zu wenig. Vorrat prüfen.":"Offene Menge zu klein.";  // ↳ Freie Ware aller Güten ist ohne Frischeprüfung und Weg keine sichere Ergänzung.
+            T(fit,Left,539,Span,15,late||wrong||shortfall?Rust:Fade);  // ↳ Auch eine passende Menge garantiert keinen Verkauf.
+            if(App.Testing)DisplayedSeedFit=fit;  // ↳ Den Hinweis erst beim Zeichnen der vorhandenen Anfrage festhalten.
+        }else{  // ↳ Ohne passende Anfrage keine angebliche Vergütung anzeigen.
+            T("Keine freie Kaufanfrage",Left,456,Span,18,Green,false,true);  // ↳ Nur Anfragen für diese Kultur zählen.
+            Hint("Prüfe nach der Ernte im Dorfhandel, wer dann noch Ware sucht.",Left,492,Span,Ink,16,23);  // ↳ Heutige Käufe sichern keine spätere Nachfrage.
+        }  // ↳ Ende der Angaben zur Anfrage.
+        Hint(m.Advice,Left,565,Span,m.Warn?Rust:Ink,16,22);  // ↳ Die Fachlogik erläutert die Bedeutung des noch offenen Absatzes.
+        T("Kein Preisversprechen für die Ernte",Left,635,Span,15,Fade);  // ↳ Kein Angebot, keine Reservierung und keine Buchung.
+    }  // ↳ Ende des Marktvergleichs im Saatplan.
     void SeedDraftPanel(SeedDraft plan){  // ↳ Zeigt entweder den Saatplan oder seine lesende Absatzprüfung.
         if(seedOutlet!=OutletPage.Closed){SeedOutletPanel(plan);return;}  // ↳ Die Aktionen des verdeckten Saatplans bleiben unerreichbar.
         var review=V.ReviewSowing();  // ↳ Liest auch während einer Abholung die aktuelle Restmenge.
