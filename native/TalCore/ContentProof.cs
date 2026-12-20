@@ -17,6 +17,9 @@ public static class ContentProof  // ↳ Definiert die Klasse ContentProof
     public const string Coop="native/TalTests/FlockTests.cs";  // ↳ Huhn und Ei vom ersten Stall bis zum Verkauf.
     public const string Cook="native/TalTests/WorkshopTests.cs";  // ↳ Tomatensoße und Erdbeerkonfitüre der Ursprungsküche.
     public const string Requests="native/TalTests/RequestTests.cs";  // ↳ Dorfanfragen der vier Betriebe im Tal.
+    public const string Farm="native/TalTests/ExpansionTests.cs";  // ↳ Landhaus als Ausgangspunkt der Hoferweiterung und Laubbäume auf zugekauftem Grund.
+    public const string Village="native/TalTests/VillageTests.cs";  // ↳ Wohnhäuser und Gasthaus im Dorf.
+    public const string Well="native/TalTests/GardenRunTests.cs";  // ↳ Brunnen als Wasserquelle der Gießrunde.
     // Zuordnung in fester Reihenfolge. Die erste passende Probe gibt den Nachweis, spätere Treffer derselben Karte entfallen.
     internal static IEnumerable<(string Card,string Probe,string Case)> Claims(BloomContent db,Catalog book,PlantAtlas plants){  // ↳ Liefert Karte, Probedatei und Prüffall.
         foreach(var p in plants.Profiles.Values){  // ↳ Alle Anbauprofile in der Reihenfolge von Kulturen.json.
@@ -56,6 +59,11 @@ public static class ContentProof  // ↳ Definiert die Klasse ContentProof
             yield return (id,Cook,"Einkochküche "+db.Cards[id].Name);  // ↳ Ansatz, Nächte am Herd, Abholung, Lager, Verkauf oder Verderb.
         foreach(var id in new[]{"firma.inn","firma.cafe","firma.market","firma.mill"})  // ↳ Die vier Betriebe der Dorfanfragen, weitere Abnehmer erst mit eigener Probe.
             yield return (id,Requests,"Dorfanfrage "+db.Cards[id].Name);  // ↳ Anfrage nach der Ernte, Preisbindung, Lieferung beider Güten und Laden.
+        yield return ("bau.hut",Farm,"Hoferweiterung vom Landhaus");  // ↳ Zukauf angrenzender Flächen, Landhaus, Kasse und Lager nach Laden unverändert.
+        yield return ("dekor.wood",Farm,"Laubbaum auf eigenem Grund");  // ↳ Nach dem Zukauf gehört der Baum zum Hof und lässt sich entfernen, vorher nicht.
+        yield return ("bau.house",Village,"Einkauf aus dem Wohnhaus");  // ↳ Haustür mit Weg zum Markt, Einkauf mit genau einer Zahlung und Heimkehr.
+        yield return ("bau.inn",Village,"Treffpunkt am Gasthof");  // ↳ Die vier Stammgäste treffen sich mittags am Gasthof, in 128 Orten.
+        yield return ("netz.well",Well,"Gießkanne am Brunnen");  // ↳ Umweg zum Brunnen, Wasserbilanz und kein Wasser über den Vorrat hinaus.
     }  // ↳ Ende von Claims
     internal static void Apply(BloomContent db,Catalog book,PlantAtlas plants){  // ↳ Trägt die Nachweise beim Laden des Katalogs ein.
         foreach(var (id,probe,run) in Claims(db,book,plants)){  // ↳ Geht die Zuordnung in ihrer festen Reihenfolge durch.

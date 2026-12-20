@@ -86,11 +86,11 @@ Begrenzte Wurzelzone und Wasservorrat für kompakte Pflanzen.
 <a id="dekor.wood"></a>
 ## Laubbaum
 
-dekor.wood · Weltobjekt · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+dekor.wood · Weltobjekt · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Ein heimischer Baum. Auf eigenem Grund kannst du ihn entfernen.
 
-**Belege** [spiel](Quellen.md#spiel) · WorldView · wood
+**Belege** [spiel](Quellen.md#spiel) · WorldView · wood · native/TalTests/ExpansionTests.cs · Laubbaum auf eigenem Grund
 
 <a id="dekor.border"></a>
 ## Gemeindebeet

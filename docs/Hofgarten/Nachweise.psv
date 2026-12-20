@@ -1004,4 +1004,7 @@ testnachweisteich|TalCore/ContentProof.cs|TalTests/FishingTests.cs|Inhaltsnachwe
 testnachweisstall|TalCore/ContentProof.cs|TalTests/FlockTests.cs|Inhaltsnachweis|OK TESTNACHWEIS STALL ·|Run
 testnachweiskueche|TalCore/ContentProof.cs|TalTests/WorkshopTests.cs|Inhaltsnachweis|OK TESTNACHWEIS KÜCHE ·|Run
 testnachweisabnehmer|TalCore/ContentProof.cs|TalTests/RequestTests.cs|Inhaltsnachweis|OK TESTNACHWEIS ABNEHMER ·|Run
+testnachweishof|TalCore/ContentProof.cs|TalTests/ExpansionTests.cs|Inhaltsnachweis|OK TESTNACHWEIS HOF ·|Run
+testnachweisdorf|TalCore/ContentProof.cs|TalTests/VillageTests.cs|Inhaltsnachweis|OK TESTNACHWEIS DORF ·|Run
+testnachweisbrunnen|TalCore/ContentProof.cs|TalTests/GardenRunTests.cs|Inhaltsnachweis|OK TESTNACHWEIS BRUNNEN ·|Run
 kuebelatlas|Tal/ContentWindow.cs|Tal/ContentChecks.cs|Kuebelspiel|OK KÜBEL 3D ·|PotChecks

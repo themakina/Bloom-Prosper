@@ -790,7 +790,7 @@ EVIDENCE.update(Stallkern="Futterautomat, Tanktränke, Einstreu je Feld, Brutnes
 # BP-115.07 und BP-036.03: Testnachweise je Katalogkarte und Kübelkarten im Hofatlas. Kern und Hofatlas aus demselben Linux-Lauf.
 LOG.update(Inhaltsnachweis="Inhaltsnachweis-Linux", Kuebelspiel="Inhaltsnachweis-Linux")  # ↳ Pflanzen-, Inhalts- und Gartencenterprobe sowie die Kübelprobe im Hofatlas stammen aus demselben Lauf.
 PROBE_TYPES.update(Inhaltsnachweis="Kern", Kuebelspiel="Spiel")  # ↳ Trennt die Rückmeldung der Kernproben von der Bedienung im Hofatlas.
-EVIDENCE.update(Inhaltsnachweis="Grundkulturen im Beet, Testnachweise aus Pflanzen-, Obst-, Gartencenter-, Stellplatz-, Teich-, Hühner-, Küchen- und Anfrageprobe in beiden Richtungen verglichen", Kuebelspiel="Kübelkarte im Hofatlas mit Pflanzenbuch, Gartencenter ohne Kauf, Produktansicht und Aufstellen nach dem Abladen")  # ↳ Nennt den Umfang beider Prüfarten ohne Windows-Lauf oder persönliche Abnahme.
+EVIDENCE.update(Inhaltsnachweis="Grundkulturen im Beet, Testnachweise aus Pflanzen-, Obst-, Gartencenter-, Stellplatz-, Teich-, Hühner-, Küchen-, Anfrage-, Hof-, Dorf- und Gießprobe in beiden Richtungen verglichen", Kuebelspiel="Kübelkarte im Hofatlas mit Pflanzenbuch, Gartencenter ohne Kauf, Produktansicht und Aufstellen nach dem Abladen")  # ↳ Nennt den Umfang beider Prüfarten ohne Windows-Lauf oder persönliche Abnahme.
 
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}

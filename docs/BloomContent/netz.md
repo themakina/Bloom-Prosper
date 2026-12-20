@@ -224,13 +224,13 @@ Gibt Wasser über kleine Öffnungen am Stammfuß ab. Bei größeren Bäumen auch
 <a id="netz.well"></a>
 ## Brunnen
 
-netz.well · Weltobjekt · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+netz.well · Weltobjekt · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Hier füllst du deine Gießkanne auf.
 
 **Siehe auch** [Reifkompost](mittel.md#mittel.kompost)
 
-**Belege** [spiel](Quellen.md#spiel) · WorldView · well
+**Belege** [spiel](Quellen.md#spiel) · WorldView · well · native/TalTests/GardenRunTests.cs · Gießkanne am Brunnen
 
 <a id="netz.lantern"></a>
 ## Straßenleuchte

@@ -7,9 +7,9 @@ Eine Karte bezeichnet einen Begriff, eine Sorte, eine Form oder einen Datensatz.
 | Katalog | Thema | Ziel | Karten | Spielbezug | Test | Vollprüfung |
 |---|---|---:|---:|---:|---:|---:|
 | [Arbeitskleidung und Ersatzteile](arbeit.md) | BP-076 | offen | 5 | 0 | 0 | 0 |
-| [Gebäudetypen](bau.md) | BP-014 | 200–400 | 22 | 14 | 11 | 0 |
+| [Gebäudetypen](bau.md) | BP-014 | 200–400 | 22 | 14 | 14 | 0 |
 | [Berufsprofile](beruf.md) | BP-025 | 100–200 | 6 | 0 | 0 | 0 |
-| [Dekoration und Landschaft](dekor.md) | BP-018 | 3.000–6.000 | 136 | 128 | 127 | 0 |
+| [Dekoration und Landschaft](dekor.md) | BP-018 | 3.000–6.000 | 136 | 128 | 128 | 0 |
 | [Dienstleistungen und Verträge](dienst.md) | BP-074 | offen | 12 | 1 | 1 | 0 |
 | [Ereignisbausteine](ereignis.md) | BP-088 | 1.500–3.000 | 7 | 0 | 0 | 0 |
 | [Unternehmenstypen](firma.md) | BP-086 | 50–100 | 9 | 4 | 4 | 0 |
@@ -21,7 +21,7 @@ Eine Karte bezeichnet einen Begriff, eine Sorte, eine Form oder einen Datensatz.
 | [Betriebsmittel](mittel.md) | BP-048 | offen | 18 | 1 | 1 | 0 |
 | [Gebäudemodule](modul.md) | BP-021 | 500–1.500 | 18 | 4 | 1 | 0 |
 | [Maschinen und Fahrzeuge](motor.md) | BP-075 | 300–600 | 6 | 0 | 0 | 0 |
-| [Infrastruktur](netz.md) | BP-044 | 300–600 | 23 | 7 | 4 | 0 |
+| [Infrastruktur](netz.md) | BP-044 | 300–600 | 23 | 7 | 5 | 0 |
 | [Verpackungen](pack.md) | BP-073 | 200–500 | 8 | 3 | 3 | 0 |
 | [Personen und Rollen](person.md) | BP-058 | 100–300 | 4 | 0 | 0 | 0 |
 | [Pilze](pilz.md) | BP-035 | 50–100 | 8 | 0 | 0 | 0 |
@@ -38,6 +38,6 @@ Eine Karte bezeichnet einen Begriff, eine Sorte, eine Form oder einen Datensatz.
 | [Waren und Produkte](ware.md) | BP-063 | 5.000–10.000 | 72 | 62 | 62 | 0 |
 | [Handwerkzeuge und Geräte](werk.md) | BP-023 | 150–300 | 37 | 16 | 0 | 0 |
 | [Wildtiere und Bodenleben](wild.md) | BP-046 | 100–250 | 6 | 0 | 0 | 0 |
-| **Gesamt** | | | 1043 | 460 | 431 | 0 |
+| **Gesamt** | | | 1043 | 460 | 436 | 0 |
 
 Die Tiersortierung trennt Nutzung und Wildvorkommen. Saatgut, Ware und Anbauprofil zählen getrennt. Das Spiel führt die 231 Namen des Pflanzenauftrags weiter. Sammelbezeichnungen sind keine zusätzlichen Arten. Der Hofatlas lädt bei der Suche keine 3D-Modelle.

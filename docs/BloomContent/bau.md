@@ -117,31 +117,31 @@ Benötigt Wasser und 4 m Abstand. Zweiter Baum in 8 m Nähe erhöht den Ertrag. 
 <a id="bau.hut"></a>
 ## Landhaus
 
-bau.hut · Weltobjekt · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+bau.hut · Weltobjekt · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Dein Zuhause. Mit G kannst du deinen Hof um Nachbarflächen erweitern.
 
 **Siehe auch** [Dorfrunde](dienst.md#dienst.runde) · [Reifkompost](mittel.md#mittel.kompost) · [Klinker](stoff.md#stoff.klinker)
 
-**Belege** [spiel](Quellen.md#spiel) · WorldView · hut
+**Belege** [spiel](Quellen.md#spiel) · WorldView · hut · native/TalTests/ExpansionTests.cs · Hoferweiterung vom Landhaus
 
 <a id="bau.house"></a>
 ## Wohnhaus
 
-bau.house · Weltobjekt · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+bau.house · Weltobjekt · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Die Bewohner kaufen frische Waren auf dem Markt.
 
-**Belege** [spiel](Quellen.md#spiel) · WorldView · house
+**Belege** [spiel](Quellen.md#spiel) · WorldView · house · native/TalTests/VillageTests.cs · Einkauf aus dem Wohnhaus
 
 <a id="bau.inn"></a>
 ## Gasthaus
 
-bau.inn · Weltobjekt · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+bau.inn · Weltobjekt · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 Treffpunkt der Einheimischen am Dorfplatz.
 
-**Belege** [spiel](Quellen.md#spiel) · WorldView · inn
+**Belege** [spiel](Quellen.md#spiel) · WorldView · inn · native/TalTests/VillageTests.cs · Treffpunkt am Gasthof
 
 <a id="bau.market"></a>
 ## Dorfmarkt
