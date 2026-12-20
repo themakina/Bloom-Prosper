@@ -832,6 +832,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     Result CloseDate(bool midnight){  // ↳ Definiert CloseDate mit Rückgabetyp Result
         if(!DealIntact)return No("Liefervertrag hat sich geändert. Bitte den letzten gültigen Hof laden.");  // ↳ Vor Lohn, Kühlung, Ware und Zahlung sämtliche Folgebuchungen anhalten.
         if(midnight)CheckFreightStep();  // ↳ Vor Kühlung, Vertragsabholung und Verfall die gültige Ladung sicherstellen und den Tag in jedem Fall abschließen.
+        GuardLastShoots();  // ↳ Vertrag und Arbeit auf der letzten Pflanze vor Abschluss der Schichten prüfen.
         StaffNight();  // ↳ Ruft StaffNight auf
         int season=F.Season;  // ↳ Initialisiert season mit F.Season
         // Whatever the day has earned is entered under its own date before the books turn.

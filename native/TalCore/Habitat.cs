@@ -81,6 +81,7 @@ public sealed class PlantHistory  // ↳ Definiert die Klasse PlantHistory
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public PestNight? Pests;  // ↳ Alte Pflanzenakten bleiben bis zum ersten beobachteten Befall unverändert.
     public int Started,Last,Stress,Scar,Infection,Insects,StormDays,HeavyRain,Wheel,WaterDeficit;  // ↳ Legt Started, Last, Stress, Scar, Infection, Insects, StormDays, HeavyRain, Wheel, WaterDeficit vom Typ int an
     public long Pollination;  // ↳ Legt Pollination vom Typ long an
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int LossDay;  // ↳ Einmalige Einwilligung für genau die kommende Nacht und nur diesen Bestand.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int SeedWear;  // ↳ Die Keimkraftstufe gehört nach dem Säen zum Beet und altert dort nicht weiter.
     public int SetDays,SeedGrade=1,Vigor=100,MatureDays,LastCut,Deferred;  // ↳ Legt SetDays, SeedGrade, Vigor, MatureDays, LastCut, Deferred vom Typ int an
     public int Consumption,Bonus,Missing,GradeChange;  // ↳ Legt Consumption, Bonus, Missing, GradeChange vom Typ int an
@@ -102,6 +103,7 @@ public sealed class PlantHistory  // ↳ Definiert die Klasse PlantHistory
 
     internal bool Valid(int day)=>Started>=1&&Started<=day&&(Care==null||Care.Valid(Started,day))&&  // ↳ Valid liefert Started>=1&&Started<=day&&(Care=…
         (EarlierWater==null||Care is {Litres:0,Tool:not "sow"}&&EarlierWater.Litres>0&&EarlierWater.Valid(Started,Care.Day))&&  // ↳ Ergänzt die Deklaration von Valid
+        (LossDay==0||LossDay==day&&Last<day&&Shoots!=null)&&  // ↳ Keine alte Freigabe auf eine spätere Nacht übertragen.
         Last>=0&&Last<=day&&  // ↳ Verknüpft die Teilausdrücke mit >=
         Stress is >=0 and <=100&&Scar is >=0 and <=100&&Infection is >=0 and <=100&&Insects is >=0 and <=100&&  // ↳ Ergänzt die Deklaration von Valid
         StormDays>=0&&HeavyRain>=0&&Wheel is >=0 and <=100&&WaterDeficit>=0&&Hail is >=0 and <=99&&  // ↳ Verknüpft die Teilausdrücke mit >=
@@ -137,6 +139,7 @@ public sealed class Habitat  // ↳ Definiert die Klasse Habitat
                 r.Pests!=null&&(r.Last<r.Started||!r.Pests.Valid(id,state.Farm.Next))||  // ↳ Befallswege müssen zu einem abgeschlossenen Pflanztag gehören.
                 r.SownSpots!=bed.SpotCount||  // ↳ Prüft die Aussaatmenge unabhängig von späteren Standortwechseln.
                 !Valley.ValidShoots(bed,r.Shoots)||!r.Valid(state.Farm.Day)||  // ↳ Ergänzt die Bedingung r==null||string.IsNullOrEmpty(r.Crop…
+                r.LossDay!=0&&(Settings.Damage!=3||bed.Ready||!Valley.LastShoot(r))||  // ↳ Nur ein schwer geschädigter einzelner Überlebender kann freigegeben sein.
                 !Valley.ValidPositions(state,bed,r.Positions)||  // ↳ Lehnt fremde Indizes, zu enge Abstände und Ziele außerhalb des Beets ab.
                 r.LastWater is {Minute:int at} dose&&dose.Day==state.Farm.Day&&at>state.Farm.Minutes)return false;  // ↳ Verknüpft die Teilausdrücke mit &&
         return Seeds.All(x=>Valley.Content.Crop(x.Key)&&x.Value!=null&&x.Value.Count>0&&x.Value.Count<=100_000_000&&  // ↳ Liefert Seeds.All(x=>Valley.Content.Crop(x.Key)&&x…
@@ -155,6 +158,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(Nature==settings)return;  // ↳ Beendet den Aufruf, falls Nature==settings
         if((Nature.Climate>0)!=(settings.Climate>0))foreach(var bed in F.Tiles)  // ↳ Beim Regelwechsel keine Flüsse aus inaktiven Tagen nachtragen.
             bed.Soil.Layers=settings.Climate>0&&F.Options.Reserve?SoilLayers.Start(bed.Soil.ExactMoisture):null;  // ↳ Bestehende Beete übernehmen ihren wirklichen Vorrat.
+        if(settings.Damage!=3)foreach(var plant in EnvironmentBook().Beds.Values)plant.LossDay=0;  // ↳ Eine mildere Einstellung hebt den Verzicht auf Mindesternte sofort auf.
         EnvironmentBook().Settings=settings;  // ↳ Setzt EnvironmentBook().Settings auf settings
         Revision++;  // ↳ Erhöht Revision um eins
     }  // ↳ Ende von SetNature

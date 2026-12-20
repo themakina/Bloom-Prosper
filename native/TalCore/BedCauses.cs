@@ -68,7 +68,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         }  // ↳ Ende von Bedingung t.Density>0&&F.Options.Nutrients
         if(t.RemainingCrop>0)Units("Teilernte",t.RemainingCrop-units,"Der restliche Bestand kann noch geerntet werden.");  // ↳ Ruft Units auf, falls t.RemainingCrop>0
         int harvest=Math.Max(1,units);  // ↳ Initialisiert harvest mit den größeren Wert aus (1,units)
-        if(harvest!=units)causes.Add(new("Mindesternte",0,harvest-units,"Ein Stück bleibt immer."));  // ↳ Ergänzt new("Mindesternte",0… in causes, falls harvest!=units
+        if(harvest!=units)causes.Add(new("Mindesternte",0,harvest-units,"Bei lebenden Pflanzen bleibt ein Stück."));  // ↳ Ein vollständiger Verlust ist nur nach ausdrücklicher Freigabe am letzten Trieb möglich.
         return new(t.Id,t.Crop,shown,pattern.Yield,harvest,causes);  // ↳ Liefert eine neue Instanz mit (t.Id,t.Crop,shown,pattern.Yield,harvest…
     }  // ↳ Ende von CausesOf
 
