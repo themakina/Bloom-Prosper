@@ -974,3 +974,8 @@ faltschatten|TalCore/Microclimate.cs|TalTests/HabitatTests.cs|Faltschatten|OK FA
 mastboee|TalCore/Airflow.cs|TalTests/HabitatTests.cs|Mastboee|OK MASTWIND ·|MastByCorner
 boeenmoment|TalCore/ChairFinish.cs|TalTests/ChairFinishTests.cs|Boeenmoment|OK SCHIRMLAST ·|WindPressure
 schirmgriff|Tal/Planner.cs|Tal/ChairChecks.cs|Schirmgriff|OK KLAPPSCHIRM 3D ·|GardenParasolChecks
+hofuebergabesperre|TalCore/FarmTakeover.cs|TalTests/TakeoverTests.cs|Hofuebergabekern|OK HOFUEBERGABE SPERREN ·|Blocks
+hofuebergabebilanz|TalCore/FarmTakeover.cs|TalTests/TakeoverTests.cs|Hofuebergabekern|OK HOFUEBERGABE BESTAETIGUNG ·|Confirm
+hofuebergabestand|TalCore/FarmTakeover.cs|TalTests/TakeoverTests.cs|Hofuebergabekern|OK HOFUEBERGABE SPIELSTAND ·|Manipulated
+hofuebergabebetrieb|TalCore/FarmTakeover.cs|TalTests/TakeoverTests.cs|Hofuebergabekern|OK HOFUEBERGABE BETRIEB ·|Whole
+hofuebergabespiel|Tal/TakeoverPage.cs|Tal/TakeoverChecks.cs|Hofuebergabespiel|OK HOFUEBERGABE SPIEL ·|TakeoverChecks
