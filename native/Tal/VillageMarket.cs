@@ -11,7 +11,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     internal string RequestWarning {get;private set;}="";  // ↳ Sichtbarer Verlust an Vertragsdeckung durch die konkret vorgesehene Fahrt.
     int requestFresh;  // ↳ Frühester Verfall der angebotenen Ladung, ohne fremde Lagerorte oder bereits gebundene Stücke.
     Trade? cachedQuote;  // ↳ Legt cachedQuote vom Typ Trade? an
-    static readonly string[] dealCounts=Enumerable.Range(1,Valley.DealWeeks).Select(n=>n==1?"1 Termin":$"{n} Termine").ToArray();  // ↳ Die Zahl der Abholungen bestimmt das Vertragsende.
+    string[] dealCounts=[],dealGaps=[];  // ↳ Die Zahl der Abholungen bestimmt das Vertragsende.
     static readonly string[] dealIntervals=Enumerable.Range(1,Valley.DealMaxGap).Select(n=>n==1?"täglich":n<10?$"alle {n} Tage":$"{n} Tage").ToArray();  // ↳ Zeigt den Rhythmus direkt im Angebot.
     DealCycle draftCycle=DealCycle.Standard;  // ↳ Der Entwurf bleibt lokal, bis der Spieler den Vertrag schließt.
     string[] dealOptions=[];  // ↳ Nur kleinere Teilmengen als die aktuelle Vollmenge sind wählbar.
@@ -175,14 +175,19 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     int firstDealDay=-1;  // ↳ Die Beschriftung der Abholabende hängt nur vom aktuellen Spieltag ab.
     string[] dealStarts=[];  // ↳ Verwendet die Kalenderdaten während des ganzen Tages wieder.
     void DealChoices(DealTerms terms){  // ↳ Ändert nur das noch unverbindliche Angebot.
-        if(firstDealDay!=F.Day){  // ↳ Erst nach einem Tageswechsel oder beim ersten Öffnen neu beschriften.
-            firstDealDay=F.Day;  // ↳ Alle Optionen beziehen sich auf den Tag der möglichen Zusage.
-            dealStarts=Enumerable.Range(1,Valley.DealMaxLead)  // ↳ Verwendet dieselben Grenzen wie die Vertragsprüfung.
-                .Select(lead=>$"Erste Abholung · Tag {(long)firstDealDay+lead}").ToArray();  // ↳ Zeigt den tatsächlichen Kalendertag statt eines Listenplatzes.
-        }  // ↳ Ende der Tagesauswahl.
-        Choice("deal.first",252,325,350,dealStarts,draftCycle.Lead-1,  // ↳ Nur vor der Zusage kann der erste Abend festgelegt werden.
-            i=>draftCycle=draftCycle with{Start=i+1==Valley.DealLead?null:i+1},  // ↳ Der dreitägige Vorlauf bleibt mit dem bisherigen Vertragsformat identisch.
-            "Verschiebt auch alle weiteren Abholungen. Prüfe vor der Zusage die Deckung je Abend.");  // ↳ Die Vorschau berücksichtigt die neue Terminfolge.
+        int room=Valley.DealHorizon-draftCycle.Lead;  // ↳ Alle drei Wahllisten zeigen nur Abende innerhalb der gespeicherten Tagesberichte.
+        int count=1+room/draftCycle.Every,start=Math.Min(Valley.DealMaxLead,Valley.DealHorizon-draftCycle.Span);  // ↳ Bei täglicher Abholung ab morgen sind bis zu 112 Abende möglich.
+        int gap=draftCycle.Count==1?Valley.DealMaxGap:Math.Min(Valley.DealMaxGap,room/(draftCycle.Count-1));  // ↳ Keine Umdeutung einer bereits gewählten längeren Laufzeit.
+        if(dealCounts.Length!=count)dealCounts=Enumerable.Range(1,count).Select(n=>n==1?"1 Termin":n<10?$"{n} Termine":$"{n} ×").ToArray();  // ↳ Dreistellige Anzahlen auch bei großer Schrift ohne abgeschnittenen Text.
+        if(dealGaps.Length!=gap)dealGaps=dealIntervals[..gap];  // ↳ Nur bei veränderter Reichweite neue Beschriftungen anlegen.
+        if(firstDealDay!=F.Day||dealStarts.Length!=start){  // ↳ Terminzahl und Rhythmus bestimmen die verbleibende Auswahl des ersten Abends.
+            firstDealDay=F.Day;  // ↳ Tag eins der Liste bezeichnet immer morgen.
+            dealStarts=Enumerable.Range(1,start).Select(lead=>$"Erste Abholung · Tag {(long)firstDealDay+lead}").ToArray();  // ↳ Die gesamte Folge darf höchstens 112 Tage in die Zukunft reichen.
+        }  // ↳ Ende der aktualisierten Anfangstage.
+        void ChangeCycle(DealCycle cycle){if(cycle.Valid)draftCycle=cycle;}  // ↳ Mehrere schnelle Änderungen dürfen die Reichweite nicht umgehen.
+        Choice("deal.first",252,325,350,dealStarts,draftCycle.Lead-1,  // ↳ Den ersten Abend wählen, ohne andere Termine heimlich zu streichen.
+            i=>ChangeCycle(draftCycle with{Start=i+1==Valley.DealLead?null:i+1}),  // ↳ Der Standardvorlauf bleibt ohne gesonderten Wert.
+            "Verschiebt alle Abende. Für mehr Vorlauf weniger Termine oder einen kürzeren Abstand wählen.");  // ↳ Benennt die beiden Ausweichmöglichkeiten.
         int maximum=Valley.DealMaximum(Valley.Content.Buyers[terms.Buyer]);  // ↳ Derselbe Bedarf begrenzt Angebot und Unterschrift.
         if(dealQuantities.Length!=maximum)dealQuantities=Enumerable.Range(1,maximum).Select(n=>$"{n} Stück").ToArray();  // ↳ Ein Eintrag je tatsächlich möglicher Stückzahl.
         Choice("deal.quantity",610,325,140,dealQuantities,terms.Units-1,i=>{  // ↳ Die Auswahl bezieht sich auf jeden einzelnen Abend.
@@ -190,19 +195,20 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             if(i==0||draftCycle.PartialFrom>=i+1)ResetPartial();  // ↳ Eine nun unmögliche Teilgrenze nie stillschweigend absenken.
         },  // ↳ Ende der Mengenwahl.
             $"1 bis {maximum} Stück je Abholung. Eine kleinere Zusage senkt den Erlös, die Strafe und den Bonus.");  // ↳ Der Stückpreis bleibt gleich.
-        Choice("deal.count",517,212,134,dealCounts,draftCycle.Count-1,i=>{  // ↳ Wählt zwischen einem und vier Abholabenden.
-            draftCycle=draftCycle with{Count=i+1,Every=i==0?Valley.DealEvery:draftCycle.Every};  // ↳ Behält den ersten Abend auch bei Wechsel zur einmaligen Abholung.
-        },"Zahl der Termine ab dem gewählten ersten Abholabend.");  // ↳ Der Beginn kann unabhängig von der Vertragsdauer gewählt werden.
+        Choice("deal.count",517,212,134,dealCounts,draftCycle.Count-1,i=>{  // ↳ Die Terminzahl richtet sich nach Beginn und Abstand.
+            ChangeCycle(draftCycle with{Count=i+1,Every=i==0?Valley.DealEvery:draftCycle.Every});  // ↳ Behält den ersten Abend auch bei Wechsel zur einmaligen Abholung.
+        },"Bis zu 112 Tage ab heute. Für mehr Abholungen den Abstand verkürzen oder früher beginnen.");  // ↳ Der Beginn kann unabhängig von der Vertragsdauer gewählt werden.
         if(draftCycle.Count==1)T("einmalig",658,230,138,17,Green,true);  // ↳ Für nur einen Termin entfällt die Abstandswahl.
-        else Choice("deal.interval",658,212,138,dealIntervals,draftCycle.Every-1,i=>draftCycle=draftCycle with{Every=i+1},  // ↳ Ändert nur den Abstand zwischen den Abholungen.
-            "Abstand zwischen zwei Abholabenden in Spieltagen.");  // ↳ Kalender und Vertragsrhythmus bleiben unabhängig.
+        else Choice("deal.interval",658,212,138,dealGaps,draftCycle.Every-1,i=>ChangeCycle(draftCycle with{Every=i+1}),  // ↳ Ändert nur den Abstand zwischen den Abholungen.
+            "Abstand in Tagen. Der letzte Termin muss innerhalb der nächsten 112 Tage liegen.");  // ↳ Kalender und Vertragsrhythmus bleiben unabhängig.
     }  // ↳ Ende der Terminwahl.
     string buyerProduct="";string[] buyerKeys=[],buyerNames=[];  // ↳ Abnehmerliste für die jeweils angezeigte Ware.
     void FollowOffer(SupplyDeal d){  // ↳ Die bisherige Unterschrift bleibt bestehen, nur eine neue Angebotskarte wird vorbereitet.
         long next=(long)d.Next+(d.Schedule.Count-d.Done-d.Missed)*d.Schedule.Every;  // ↳ Unmittelbar nach dem letzten Abend im alten Rhythmus fortsetzen.
         int day=F.Day;long lead=next-day;  // ↳ Die Frist beginnt am aktuellen Tag der neuen Preisberechnung.
+        int allowed=Math.Min(Valley.DealMaxLead,Valley.DealHorizon-d.Schedule.Span);  // ↳ Auch die letzte Abholung der Anschlussfolge muss noch nachprüfbar sein.
         string? block=next+d.Schedule.Span>int.MaxValue?"Die letzte Abholung liegt außerhalb des Kalenders.":  // ↳ Auch das Ende der geplanten Folge muss im Kalender liegen.
-            lead>Valley.DealMaxLead?$"Ab Tag {next-Valley.DealMaxLead} kannst du den Anschluss für Tag {next} prüfen.":null;  // ↳ Vor dem bekannten Planungshorizont keine verkürzte Folge unterstellen.
+            lead>allowed?$"Ab Tag {next-allowed} kannst du den Anschluss für Tag {next} prüfen.":null;  // ↳ Vor dem bekannten Planungshorizont keine verkürzte Folge unterstellen.
         Button(517,211,251,41,"Folgevertrag prüfen",()=>{  // ↳ Die Vorschau ist auch für die letzte noch offene Einzelabholung erreichbar.
             if(block!=null||App.Panel!="village"||!dealView||DisplayDeal!=d||F.Day!=day||d.Notice!=null||!V.Contracts.Contains(d))return;  // ↳ Kein veraltetes Angebot aus einer anderen Auswahl übernehmen.
             SelectAgreement(null);ChartGood(d.K);draftBuyer=d.Buyer;draftQuantity=d.Units;  // ↳ Zuerst die Ware wechseln, dann die dazugehörige Menge und den echten Abnehmer setzen.
@@ -305,6 +311,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 once?$"Einmalige Abholung am Abend von Tag {q.First} zum Festpreis.":$"Abholung {DealFrequency(q.Schedule)} ab Tag {q.First} bis Tag {q.Last} zum Festpreis.");  // ↳ Beschreibt den festen Preis und die gewählten Abholabende.
     }  // ↳ Ende von DealCard
 
+    IReadOnlyList<DealWeek>? pageSource;string[] pageLabels=[];  // ↳ Die vier sichtbaren Zeilen sind immer ein Ausschnitt derselben vollständigen Berechnung.
+    internal int FirstVisibleDealRow {get;private set;}  // ↳ Der erste sichtbare Index gilt für Gesamtplan und Einzelabende gemeinsam.
     void DealTable(DealCycle cycle,string status){  // ↳ Zeichnet die kumulierten Mengen ab dem ersten angezeigten Abholtag.
         var gap=DealRows.FirstOrDefault(w=>w.Balance<0);  // ↳ Prüft ausschließlich die noch ausstehenden Fristen.
         string prefix=cycle.Weekly?"Erste Lücke in Woche":"Lücke bei Termin";  // ↳ Die Nummer eines kurzen Termins ist keine Kalenderwoche.
@@ -330,7 +338,18 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             string mark=mixed?(week.WarnFrost?"F":"")+(week.WarnWater?"W":""):"";  // ↳ Nur die in dieser Zeile wirksamen Ursachen erhalten ein Kürzel.
             return $"{growing} (−{week.NightRisk}{mark})";  // ↳ Frost und Wasser können dieselben Stücke betreffen.
         }  // ↳ Ende der Ernteangabe.
-        foreach(var week in DealRows)  // ↳ Führt bereits abgerechnete Termine nicht wieder auf.
+        if(pageSource!=DealRows){  // ↳ Bei einem neuen Vertrag oder einer neuen Berechnung zuerst den ersten offenen Abend zeigen.
+            pageSource=DealRows;FirstVisibleDealRow=0;  // ↳ Eine alte Seite darf nicht in eine andere Vereinbarung hineinreichen.
+            pageLabels=DealRows.Count<=4?[]:Enumerable.Range(0,(DealRows.Count+3)/4).Select(i=>{  // ↳ Vier Zeilen lassen Platz für alle bisherigen Hinweise und Bedientasten.
+                int start=4*i,end=Math.Min(start+3,DealRows.Count-1);  // ↳ Die letzte Seite darf weniger als vier Termine zeigen.
+                string warn=gap!=null&&gap.Week>=DealRows[start].Week&&gap.Week<=DealRows[end].Week?" · Lücke":"";  // ↳ Erste kumulierte Lücke auch in der Seitenauswahl finden.
+                return $"Termine {DealRows[start].Week}–{DealRows[end].Week}{warn}";  // ↳ Die Reihenfolge wird nach bereits erfüllten Abenden fortgesetzt.
+            }).ToArray();  // ↳ Keine neue Liste je Bild.
+        }  // ↳ Ende des Seitenabgleichs.
+        if(pageLabels.Length>0)Choice("deal.page",596,130,318,pageLabels,FirstVisibleDealRow/4,i=>{  // ↳ Im freien Kopfbereich neben dem Weg zum Handel.
+            if(i>=0&&i<pageLabels.Length)FirstVisibleDealRow=i*4;  // ↳ Die Navigation verändert weder Termine noch Kasse.
+        },"Vier Abholungen pro Seite. Der Saldo zählt über alle vorherigen Seiten hinweg.");  // ↳ Erklärt die fortlaufende Rechnung.
+        foreach(var week in DealRows.Skip(FirstVisibleDealRow).Take(4))  // ↳ Kein fünfter Eintrag über dem Erntehinweis.
             if(DealByEvening){  // ↳ Die einzelne Lieferfähigkeit bleibt unabhängig von früheren Ausfällen erkennbar.
                 var e=week.Evening;  // ↳ Die gleiche Zuordnung wie im Gesamtplan, unmittelbar vor der jeweiligen Entnahme.
                 Row(y+=23,$"{week.Day}",$"{e.Stock}",Harvest(week),$"{e.Required}",$"{e.Missing}",$"{e.ExpectedPickup}",e.Missing>0?Ochre:Milk);  // ↳ Eine Fehlmenge verhindert die gesamte Abholung.
