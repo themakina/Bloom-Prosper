@@ -214,6 +214,30 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(Ui.DealRows.Single().Day==target&&changed.SequenceEqual(ValleyStore.Encode(V)),"Rückkehr zum unveränderten Angebot");  // ↳ Weder Vertragswunsch noch Hof ändern sich auf dem Rückweg.
         GD.Print("OK KÜHLFRIST 3D · drei Nächte, abgeschaltet keine Verlängerung, intensiv zwei Nächte, Rückweg zur Offerte ohne Fahrt");  // ↳ Nachweis des Bedienwegs.
     }  // ↳ Ende des Kühlvergleichs.
+    IEnumerable<int> ColdTransitPath(){  // ↳ Derselbe Ladeschein wird ein einziges Mal auf der Wiese bestätigt.
+        const string k="radish";decimal cash=V.F.Money;  // ↳ Die Heimfahrt ist kein Verkauf und erzeugt keine Abrechnung.
+        for(int i=0;i<5000&&V.Trip is {Loaded:false};i++)V.Advance(.05);  // ↳ Den tatsächlichen Umschlag abwarten.
+        V.Advance(.25);Must(V.Trip is {Loaded:true,Returning:false},"Schuppen mit Ware verlassen");  // ↳ Auch eine begonnene Wegstrecke muss erhalten bleiben.
+        var underway=ValleyStore.Encode(V);  // ↳ Zwei voneinander unabhängige Enden für denselben Spielstand.
+        foreach(bool recall in new[]{true,false}){  // ↳ Zurück zur Kühlzelle oder mit der gleichen Lieferung zum Haus.
+            LoadWorld(ValleyStore.Decode(underway));yield return 0;  // ↳ Körperposition, Charge und Zeit aus der gespeicherten Fahrt.
+            if(recall){Open("shop");yield return 0;Hit("Lieferungen");yield return 0;Hit("Resttour abbrechen");yield return 0;}  // ↳ Über das bestehende Lieferfenster den Rückweg beauftragen.
+            Open("village");yield return 0;if(!Ui.DealView){Hit("Liefervertrag");yield return 0;}  // ↳ Ohne Unterbrechung der laufenden Aufgabe in die Vorschau zurückkehren.
+            Choose("price-history",Array.IndexOf(Valley.Content.Goods.Keys.Where(Valley.Produce).ToArray(),k));yield return 0;  // ↳ Der Bezug ist die tatsächlich geladene Kultur.
+            Choose("deal.first",0);yield return 0;Choose("deal.count",1);yield return 0;Choose("deal.interval",0);yield return 0;  // ↳ Die beiden Abende erneut im Angebot einstellen.
+            Choose("deal.quantity",1);yield return 0;Choose("deal.partial",1);yield return 0;var raw=ValleyStore.Encode(V);  // ↳ Eine zweite Fahrt darf auch im Angebotsweg nicht möglich sein.
+            Hit("Abholkühlung");yield return 0;yield return 0;Ui.AuditPremium();  // ↳ Lesbare Ladungsangabe bei 120 Prozent.
+            Must(Ui.PickupReview is {Trip:null,After:null,Inbound:{Loaded:true,Chosen:1,Minutes:>0}}&&Ui.DealRows[0].Evening.Stock==2&&  // ↳ Die unveränderte Hausmenge bleibt sichtbar.
+                !Ui.HasAction("Heimfahrt prüfen")&&!Ui.HasAction("Abholhilfe")&&!Ui.HasAction("Selbst fahren"),"Laufende Fahrt nicht doppelt einplanen");  // ↳ Kein Wechsel des Fahrers auf dem Weg.
+            Choose("deal.shifts",1);yield return 0;yield return 0;  // ↳ Der erste Abend muss zwei Radieschen für den nächsten verbrauchen.
+            if(recall)Must(Ui.PickupReview is {Inbound:{Returning:true,Arrival:null}}&&Ui.InboundLine.Contains("Schuppen"),"Rückfahrt ohne Hauszugang");  // ↳ Bei Abbruch gibt es keine fiktive Deckung.
+            else Must(Ui.PickupReview is {Inbound:{Returning:false,Arrival:{Stock:1,ExpectedPickup:1}}}&&Ui.InboundLine.Contains("zum Haus"),"Ein Stück nach der ersten Abholung");  // ↳ Vergleich mit derselben Teilmenge wie vor dem Senden.
+            Must(Ui.DealRows[1].Evening.Stock==0&&raw.SequenceEqual(ValleyStore.Encode(V)),"Vorschau bleibt ohne Buchung");  // ↳ Vor der Ankunft besteht die gesamte zweite Lücke.
+            Open("");Drain();yield return 0;  // ↳ Die tatsächliche Fahrt beenden und ohne weitere Aufträge abrechnen.
+            Must(V.DealStock(k,1)==(recall?2:3)&&V.F.Money==cash&&V.Deal==null,"Nur bei Ankunft im Haus verfügbar");  // ↳ Keine Reservierung und keine Zahlung über den Vergleich.
+        }  // ↳ Für die anschließende Probe liegt die Ware nach der zweiten Fahrt im Haus.
+        GD.Print("OK HEIMLADUNG 3D · bestätigte Fahrt nach Laden, Abbruch im Handel, zwei Abende, Teilmenge erst im Haus, kein zweiter Auftrag");  // ↳ Beide Enden der einmal gestarteten Tour.
+    }  // ↳ Ende des Vergleichs einer laufenden Heimfahrt.
     IEnumerable<int> ColdContractChecks(){  // ↳ Eine echte Rückfahrt vor der Unterschrift, bei großer Schrift.
         phase="Kühlware zur Abholung";int previous=Desk.Text;Desk.Text=120;  // ↳ Prüft auch die Terminwahl neben dem neuen Titel.
         var farm=Valley.Create(263);farm.F.Money=600;const string k="radish";  // ↳ Ein Radieschen aus der Kühlung ergänzt zwei am Haus.
@@ -236,7 +260,8 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Hit("Heimfahrt prüfen");yield return 0;Ui.AuditPremium();Hit("Zur Abholung");yield return 0;yield return 0;  // ↳ Rückweg ohne Buchung zum ausgewählten Abend.
         Must(Ui.ShiftEvening==3&&Ui.PickupReview is {After.ExpectedPickup:1}&&saved.SequenceEqual(ValleyStore.Encode(V)),"Gleicher Entwurf ohne Reservierung");  // ↳ Weder unterschrieben noch bezahlt.
         Hit("Heimfahrt prüfen");yield return 0;Hit("Umlagern");yield return 0;  // ↳ Erst der bestätigte Ladeschein startet die Fahrt.
-        Must(V.Trip!=null&&V.Deal==null,"Nur Heimfahrt gestartet");Drain();  // ↳ Die Offerte bleibt unverbindlich.
+        Must(V.Trip!=null&&V.Deal==null,"Nur Heimfahrt gestartet");  // ↳ Noch keine Abholung und kein zusätzlicher Auftrag.
+        foreach(int frame in ColdTransitPath())yield return frame;  // ↳ Der Weg endet beim Haus wie in der anschließenden Bestandsprüfung.
         LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Der frische Hausbestand muss dem Vergleich entsprechen.
         var actual=V.DealQuote(k,new(2,1){Start=1},true,quantity:2);  // ↳ Gleiche Konditionen nach Ankunft.
         Must(actual.Weeks[1].Evening is {Stock:1,ExpectedPickup:1}&&V.Deal==null,"Echte Hausmenge und Rest nach Laden");  // ↳ Keine automatische Zusage durch die Fahrt.

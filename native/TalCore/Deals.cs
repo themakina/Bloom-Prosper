@@ -211,7 +211,26 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     public IReadOnlyList<DealWeek> RemainingDealWeeks(SupplyDeal d)=>DealSchedule(d.Next,d.Units,d.Grade,DealSources(d.K),  // ↳ Berücksichtigt auch frühere Abholungen aus konkurrierenden Zusagen derselben Ware.
         d.OpenSchedule,d.Done+d.Missed,d.AllowPartial,Contracts.Where(other=>other!=d&&other.K==d.K));  // ↳ Der eigene Vertrag erscheint nur einmal.
 
+    public sealed record ColdTransit(bool Staff,bool Loaded,bool Returning,int Chosen,int Product,double? Minutes,DealEvening? Arrival,int WorseDay);  // ↳ Ein tatsächlicher Ladeschein mit eigener Vorschau, keine zweite bestellbare Fahrt.
+    double? HomeMinutes(Freight trip){  // ↳ Restweg und Umschlag bei unverändertem Wegnetz vom tatsächlichen Standort aus.
+        var actor=S.People[trip.Actor];var job=actor.Jobs[0];  // ↳ Der bestätigte Auftrag hält den aktuellen Halt fest.
+        var at=actor.Next??actor.At;double elapsed=actor.Next.HasValue?(1-actor.Alpha)*Map.Cost(actor.At,at):0;  // ↳ Die bereits zurückgelegte Teilstrecke nicht erneut zählen.
+        bool Walk(Cell goal,bool underway){  // ↳ Eine bereits gewählte Strecke hat Vorrang vor einer neu berechneten.
+            IEnumerable<Cell>? path=underway&&actor.Road.Count>0?actor.Road:Map.Find(at,goal);  // ↳ Der zweite Abschnitt beginnt erst am Schuppen.
+            if(path==null)return false;  // ↳ Keine erfundene Dauer ohne Verbindung.
+            foreach(var step in path){elapsed+=Map.Cost(at,step);at=step;}  // ↳ Dieselben Geländezeiten wie beim tatsächlichen Gehen.
+            return at==goal;  // ↳ Eine veraltete Strecke darf keine günstige Ankunft liefern.
+        }  // ↳ Ende eines Abschnitts.
+        if(!Walk(job.Goal,true))return null;  // ↳ Im laufenden Abschnitt kann das Laden schon begonnen haben.
+        elapsed+=Math.Max(0,Length(job)-actor.Work)/Rate(actor,job);  // ↳ Nur noch die restliche Arbeitsdauer am aktuellen Ziel.
+        if(!trip.Loaded){  // ↳ Nach dem Laden fehlt noch der Weg zum Haus samt Abladen.
+            if(!Walk(Home.Door,false))return null;  // ↳ Einen versperrten Heimweg nicht als gesichert ausweisen.
+            elapsed+=Duration("unload");  // ↳ Der Umschlag dauert für beide Fahrer gleich lang.
+        }  // ↳ Beim Rücktransport ist der Schuppen bereits das einzige verbleibende Ziel.
+        return elapsed*ClockRate;  // ↳ Minuten im Spiel ohne die bereits vergangene Fahrzeit.
+    }  // ↳ Die Vorschau verändert weder Auftrag noch Weg.
     public sealed record ColdPickup(int Lot,int Free,int Capacity,Manifest? Trip,DealEvening? After,int WorseDay,string Reason){  // ↳ Nur eine heutige Heimfahrt ohne Reservierung.
+        public ColdTransit? Inbound {get;init;}  // ↳ Nur bei einer bereits bestätigten Heimfahrt aus der gewählten Kühlung.
         public ColdWait? Wait {get;init;}  // ↳ Alternative bei zu kurzer Haltbarkeit, nie zum erreichbaren Hausbestand addieren.
     }  // ↳ Ende des Vergleichs.
     public ColdPickup? ColdForPickup(int id,int day,SupplyDeal? signed,DealTerms? draft,bool staff=false){  // ↳ Prüft eine reale Kühlcharge vor der Unterschrift und bei laufender Zusage gleich.
@@ -224,6 +243,33 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(lot.K!=signed.K||!PickupDays(signed).Contains(day))return null;  // ↳ Artikel und Abend müssen zum ausgewählten Vertrag gehören.
         int free=FreeCooled(lot),capacity=TransportLimit(staff);  // ↳ Echte Vormerkungen und aktuelle Tragkraft statt der gesamten Kühlmenge.
         ColdPickup Block(string reason,Manifest? trip=null)=>new(id,free,capacity,trip,null,0,reason);  // ↳ Ohne ausführbare Fahrt keine fiktive Hausmenge.
+        (DealEvening Evening,int Worse) Compare(IEnumerable<DealSupply> cargo){  // ↳ Entwurf und laufende Fahrt verwenden dieselbe zeitliche Zuteilung.
+            var others=Contracts.Where(x=>x.K==signed.K&&x!=signed).ToArray();  // ↳ Auch alle anderen Käufer derselben Ware beachten.
+            Dictionary<int,DealEvening> Plan(IEnumerable<DealSupply> supply){  // ↳ Mengen nach Abholabend zusammenführen.
+                var result=new Dictionary<int,DealEvening>();  // ↳ Je Abend darf genau ein Käufer kommen.
+                AllocateWeeks(signed.Next,signed.Units,supply,signed.OpenSchedule,signed.Done+signed.Missed,null,signed.AllowPartial,minimumGrade:signed.Grade,others:others,byDay:result);  // ↳ Die normalen Güte- und Teilmengenregeln verwenden.
+                return result;  // ↳ Die echten Verträge bleiben unverändert.
+            }  // ↳ Ende der Zuteilung.
+            var sources=DealSources(lot.K).ToArray();var before=Plan(sources);var after=Plan(sources.Concat(cargo));  // ↳ Die Fracht steht noch nicht im Haus.
+            int worse=after.Where(x=>x.Value.Missing>before[x.Key].Missing).Select(x=>x.Key).DefaultIfEmpty().Min();  // ↳ Auch eine neu mögliche frühere Vollabholung kann andere Zusagen verdrängen.
+            return (after[day],worse);  // ↳ Für beide Wege zählt nur der gewählte Abend.
+        }  // ↳ Ende des gemeinsamen Vergleichs.
+        if(Trip is {Target:0} run&&run.Source==lot.Store&&FreightIntact&&run.Lines.Any(x=>x.Lot==id)){  // ↳ Nur die bereits gebundene Heimladung der gewählten Charge verfolgen.
+            int chosen=run.Lines.Where(x=>x.Lot==id).Sum(x=>x.N);  // ↳ Eine Teilentnahme ist kein Transport der ganzen Charge.
+            double? minutes=HomeMinutes(run);  // ↳ Die tatsächliche Fahrt entscheidet über Person, Restweg und Umschlag.
+            var cargo=new List<DealSupply>();  // ↳ Die gesamte bereits gebundene Ladung dieser Ware gemeinsam vergleichen.
+            foreach(var line in run.Lines){  // ↳ Andersartige Produkte und für die Küche gesperrte Ware stehen nicht zur Verfügung.
+                if(FindLot(line.Lot) is not {} item||item.K!=lot.K||IngredientHeld(item.K,item.Q))continue;  // ↳ Für frühere Käufer kann auch eine niedrigere Güte nützlich sein.
+                cargo.Add(new(F.Day,item.Until,item.Q,line.N));  // ↳ Haltbarkeit und Güte dieser einen Position übernehmen.
+            }  // ↳ Ende der Ladescheinprüfung.
+            string reason=run.Returning?"Fahrt abgebrochen. Die Ladung geht zum Schuppen zurück.":minutes==null?"Restweg offen. Zugang zum Lager prüfen.":  // ↳ Eine Rückladung darf die Abholung nicht mehr verbessern.
+                F.Minutes+minutes.Value+Turnaround(run.Loaded?0:1)>=1440-1e-8?"Ankunft bis Mitternacht unsicher. Nächsten Tag neu prüfen.":  // ↳ Auch die Zeit für den Wechsel zwischen beiden Aufgaben einplanen.
+                cargo.Count==0?"Ware für die Küche gebunden. Keine freie Menge für die Abholung.":"";  // ↳ Keine Freigabe der Küchenreserve unterstellen.
+            DealEvening? arrival=null;int displaced=0;  // ↳ Bei zu knapper Zeit bleibt die Liefermenge bewusst offen.
+            if(reason=="")(arrival,displaced)=Compare(cargo);  // ↳ Den gesamten Ladeschein höchstens einmal in diesen Plan einsetzen.
+            var underway=new ColdTransit(run.Actor==1,run.Loaded,run.Returning,chosen,cargo.Sum(x=>x.Units),minutes,arrival,displaced);  // ↳ Abfrage der echten Fahrt statt erneuter Bestellung.
+            return new(id,free,TransportLimit(underway.Staff),null,null,0,reason){Inbound=underway};  // ↳ Keine zweite Fahrt und keine vorzeitige Gutschrift.
+        }  // ↳ Nur ungebundene Chargen lassen sich für eine neue Heimfahrt prüfen.
         if(lot.Q<signed.Grade)return Block("Diese Charge erreicht die vereinbarte Güte nicht.");  // ↳ Niedrigere Güte nicht als Ersatz anbieten.
         if(free==0)return Block("Keine freie Ware. Prüfe Reservierung und Haltbarkeit.");  // ↳ Auch während einer laufenden Fahrt nur freie Reste anzeigen.
         ColdWait? wait=null;  // ↳ Nur bei einer zu kurzen Haltbarkeit ist weiteres Kühlen entscheidend.
@@ -234,18 +280,9 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         var trip=PlanFreight(new(lot.Store,0,Math.Min(capacity,free),staff,id));  // ↳ Fahrt bis zum Haus mit genau dieser Charge.
         if(!trip.CanStart)return Block(trip.Reason) with{Wait=wait};  // ↳ Verwende die Sperre der tatsächlichen Tour.
         if(F.Minutes+trip.Budget>=1440-1e-8)return Block("Heute reicht die Zeit bis Mitternacht nicht sicher. Morgen erneut prüfen.",trip) with{Wait=wait};  // ↳ Einschließlich Ladezeit muss die Heimfahrt heute noch abschließbar sein.
-        var others=Contracts.Where(x=>x.K==signed.K&&x!=signed).ToArray();  // ↳ Alle anderen Kunden greifen auf dieselben verbleibenden Stücke zu.
-        Dictionary<int,DealEvening> Plan(IEnumerable<DealSupply> supply){  // ↳ Die gemeinsame Zeitfolge einmal je Vergleich auswerten.
-            var result=new Dictionary<int,DealEvening>();  // ↳ Eine einzige Hausabholung je Abend hat einen eindeutigen Schlüssel.
-            AllocateWeeks(signed.Next,signed.Units,supply,signed.OpenSchedule,signed.Done+signed.Missed,null,signed.AllowPartial,minimumGrade:signed.Grade,others:others,byDay:result);  // ↳ Teilschwelle, Verfall, Güte und vorangehende Zusagen wie im Fristenplan.
-            return result;  // ↳ Enthält auch die Abende der anderen Abnehmer.
-        }  // ↳ Ende der gemeinsamen Aufteilung.
-        var sources=DealSources(lot.K).ToArray();var before=Plan(sources);  // ↳ Im Haus und im Beet vorhandene Mengen nur einmal ermitteln.
-        var after=Plan(sources.Append(new(F.Day,lot.Until,lot.Q,trip.Count)));  // ↳ Ohne zusätzlichen Kühlgewinn und ohne weitere Fahrten rechnen.
-        int worse=after.Where(x=>x.Value.Missing>before[x.Key].Missing).Select(x=>x.Key).DefaultIfEmpty().Min();  // ↳ Neu erreichbare Teilschwellen können einem späteren Abend Ware entziehen.
-        return new(id,free,capacity,trip,after[day],worse,""){Wait=wait};  // ↳ Nur zur Ansicht, der Ladeschein prüft beim Start erneut.
-    }  // ↳ Ende des Gegenvergleichs.
-
+        var impact=Compare([new(F.Day,lot.Until,lot.Q,trip.Count)]);  // ↳ Nur die im Vorschlag tatsächlich tragbare Teilmenge einsetzen.
+        return new(id,free,capacity,trip,impact.Evening,impact.Worse,""){Wait=wait};  // ↳ Der Entwurf bleibt von einer laufenden Fahrt getrennt.
+    }  // ↳ Ende der Kühlwarenprüfung.
     public DealTrip? TodayDealTrip(){  // ↳ Rechnet nur beim Blick auf den fälligen Vertrag, ohne einen Auftrag zu erteilen.
         if(S.Deal is not {} d||d.Next!=F.Day)return null;  // ↳ Künftige Standorte und freie Arbeitszeit sind noch unbekannt.
         int need=d.Units-DealStock(d.K,d.Grade);  // ↳ Die im Haus verfügbaren Stücke müssen nicht erneut geholt werden.
