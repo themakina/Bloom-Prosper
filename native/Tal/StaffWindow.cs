@@ -494,7 +494,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         int i=0;  // ↳ Die belegten Zeilen der aktuellen Seite zählen.
         foreach(var t in tasks.Skip(timeRankPage*rows).Take(rows)){  // ↳ Nur sichtbare Tasten anlegen.
             int y=228+54*i;Box(530,y,915,50,i++%2==0?StaffRow:StaffRowAlt,11);  // ↳ Die gleichen Zeilenhöhen wie im Aufgabenfenster verwenden.
-            T(t.Title,546,y+16,246,16,Ink);T(t.Holder!=""?t.Holder:Valley.RankNames[t.Rank],546,y+36,246,14,Fade);  // ↳ Eine laufende Arbeit bleibt ihrer Person zugeordnet.
+            string level=Valley.RankNames[t.Rank];  // ↳ Den Rang des Hofs von individuellen Stufen unterscheiden.
+            if(t.Why is "Trockenzeit" or "zu trocken" or "Abholung")level+=" · "+t.Why;  // ↳ Den konkreten Grund für die freiwillige Anhebung direkt zeigen.
+            T(t.Title,546,y+16,246,16,Ink);T(t.Holder!=""?t.Holder:level,546,y+36,246,14,Fade);  // ↳ Bereits eingeteilte Arbeit bleibt bei der verantwortlichen Person.
             T(t.Due is int due?Valley.Clock(due)+" Uhr":"–",806,y+25,124,16,t.Due<=F.Minutes?Rust:Ink);  // ↳ Eine überschrittene Uhrzeit bleibt bis zum Ende des Tages sichtbar.
             void Set(int col,int minutes,string label){  // ↳ Die angezeigte Zeit beim Klick erneut am laufenden Hof prüfen.
                 string? reason=minutes==0?t.Due==null?"Keine Frist gesetzt.":null:t.Holder!=""?"Diese Arbeit ist schon vergeben.":  // ↳ Laufende Arbeit darf nur ihren Wunsch verlieren.
@@ -504,8 +506,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             }  // ↳ Ende der Zeitwahl.
             Set(0,30,"30 Min");Set(1,60,"1 Std");Set(2,120,"2 Std");Set(3,240,"4 Std");Set(4,0,"Entfernen");  // ↳ Eine Stunde genügt für die erste Anhebung.
         }  // ↳ Ende der Fristliste.
-        Hint("In der letzten Stunde gilt mindestens Sehr hoch, ab 15 Minuten vor der Frist Sofort. Bei Gleichstand gehen einzeln vorgezogene Aufgaben vor, dann die früheste Frist. Begonnene Arbeit läuft weiter. "+  // ↳ Die tatsächliche Reihenfolge bei Konflikten nennen.
-            "Die Uhrzeit ist ein Wunsch. Ein freies Team und benötigte Geräte bleiben nötig. Bis zu 24 Fristen gelten längstens für heute.",546,578,880,Fade,16,22);  // ↳ Es gibt keine automatische Zahlung oder Verlängerung.
+        Hint("Bis zu 24 Wünsche für heute. Letzte Stunde mindestens Sehr hoch, letzte 15 Minuten Sofort. Bei Gleichstand zuerst vorgezogen, dann früheste Frist. Begonnene Arbeit läuft weiter. "+  // ↳ Die Frist behält ihren eigenen Vorrang.
+            "Abendvorrang hebt normale Aufgaben an. Hoch bei Trockenheit ohne Stationsgabe, Sehr hoch bei Trockenstress im Freien oder Ernte für die heutige Abholung.",546,572,880,Fade,16,22);  // ↳ Den optionalen Schalter mit dem Grund der Stufe verbinden.
+        SwitchButton(890,694,555,38,V.EveningPriority?"Abendvorrang eingeschaltet":"Abendvorrang einschalten",()=>App.Act(V.SetEveningPriority(!V.EveningPriority),true),  // ↳ Nur auf Wunsch die bisherige Reihenfolge der gewöhnlichen Tätigkeiten ändern.
+            on:V.EveningPriority,size:16,control:"Abendvorrang",advice:"Hoch für trockene Beete ohne volle Stationsgabe. Sehr hoch bei Trockenzeit im Freien oder passender Ernte für eine offene Abholung heute. Persönliche, Zonen- und abweichende Hofstufen bleiben erhalten.");  // ↳ Keine neue Zuständigkeit oder Buchung auslösen.
         if(tasks.Count>rows)StaffPager(tasks.Count,rows,timeRankPage,page=>timeRankPage=page);  // ↳ Auch sehr große Höfe können jede freie Aufgabe einzeln auswählen.
     }  // ↳ Ende der Wunschzeiten.
     void ZonePriorities(){  // ↳ Alle vorhandenen Zonen in derselben Reihenfolge wie beim Markieren anzeigen.
