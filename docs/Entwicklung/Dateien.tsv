@@ -434,6 +434,7 @@ docs/Weitental2/Tests31/Starkregen-Linux.txt	Referenz	Prüfprotokoll und Messdat
 docs/Weitental2/Tests31/Startskript-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Stuhlfarben-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Tageslaenge-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Teichpflege-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Teilschritt-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Terrassendetails-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Ursachen-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
@@ -855,6 +856,10 @@ native/Tal/Haven/wooden_crate_01/wooden_crate_01.gltf	Ressource	Modelle und Mate
 native/Tal/Haven/wooden_crate_01/wooden_crate_01.gltf.import	Erzeugt	Modelle und Materialien	–	–	Godot-Original	–
 native/Tal/HavenModels.cs	Quelle	Godot-Client	Client	BP-101 BP-021 BP-065	Quelltext	–
 native/Tal/HavenModels.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/HenChecks.cs	Quelle	Godot-Client	–	–	Quelltext	–
+native/Tal/HenChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/HenHabits.cs	Quelle	Godot-Client	–	–	Quelltext	–
+native/Tal/HenHabits.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/Herbaceous.cs	Quelle	Godot-Client	Client	BP-021	Quelltext	–
 native/Tal/Herbaceous.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/HouseFinish.cs	Quelle	Godot-Client	Client	BP-018 BP-021 BP-101	Quelltext	–
@@ -1584,6 +1589,7 @@ native/TalCore/PlantResponse.cs	Quelle	Hofsimulation	Kern	BP-032	Quelltext	–
 native/TalCore/PlantTriage.cs	Quelle	Hofsimulation	Kern	BP-091 BP-032	Quelltext	–
 native/TalCore/PlotContour.cs	Quelle	Hofsimulation	Kern	BP-030	Quelltext	–
 native/TalCore/PointSowing.cs	Quelle	Hofsimulation	Kern	BP-031 BP-038	Quelltext	–
+native/TalCore/PondCare.cs	Quelle	Hofsimulation	Kern	BP-047 BP-044 BP-048 BP-068 BP-103	Quelltext	–
 native/TalCore/Preorders.cs	Quelle	Hofsimulation	Kern	BP-065 BP-062	Quelltext	–
 native/TalCore/PriceRoutes.cs	Quelle	Hofsimulation	Kern	BP-066	Quelltext	–
 native/TalCore/Provision.cs	Quelle	Hofsimulation	Kern	BP-065 BP-062	Quelltext	–
