@@ -137,6 +137,33 @@ static class BreedingTests  // ↳ Definiert die Klasse BreedingTests
         Console.WriteLine($"OK ZÜCHTUNG Erbgang · {draws} Nachkommen aus 40 Welten, Spaltung {split[0]}:{split[1]}:{split[2]}, {mutants} Mutationen, reine Linien sortenecht, einheitliche F1, gleiche Eltern und Welt ergeben gleiche Kinder");  // ↳ Gibt $"OK ZÜCHTUNG Erbgang · {draws}… aus
     }  // ↳ Ende von Heredity
 
+    static void StorageLife(){  // ↳ Frische eigene Saat über zwei Jahreswechsel verfolgen.
+        var v=Valley.Create(61);v.F.Money=400;v.Game.SetLength(7);  // ↳ Vier kurze Jahreszeiten bilden ein Spieljahr.
+        Cell a=new(0,0),b=new(3,0);  // ↳ Zwei gleich große Beete für denselben Aussaatmorgen.
+        int first=Sow(v,a,"pea").Id;Ripen(v,a,2);  // ↳ Die eigene Mutterpflanze bis zur Saatreife bringen.
+        Work(v,v.Perform(first,"save_seed"));  // ↳ Eigene Portionen über den Spielbefehl gewinnen.
+        var line=v.SeedLines("pea").Single();int id=line.Id;  // ↳ Die ursprüngliche Linie bleibt Maßstab für Herkunft und Anlagen.
+        Check(line is {Storage:0,Wear:0,Seeds:2,SeedGrade:1},$"Saat aus eigener Ernte · {line.Seeds} × Güte {line.SeedGrade}, Lagerzeit {line.Storage}");  // ↳ Volle Keimkraft ohne Zeit vor der Ernte.
+        int best=Inject(v,"bean",Genome.Founder(61,"bean"),1,2).Id;  // ↳ Ein alter Hof ohne Lagerdaten beginnt mit der belegten ursprünglichen Güte.
+        for(int i=0;i<27;i++)Night(v);  // ↳ Unmittelbar vor der Jahresgrenze anhalten.
+        Check(line.Wear==0&&line.StoredSeasons==3,"Keine vorzeitige Abwertung");  // ↳ Ein angebrochenes Jahr reicht nicht.
+        v=Reload(v);Night(v);  // ↳ Den ersten Alterswechsel nach dem Laden durchlaufen.
+        Check(v.Line(id) is {StoredSeasons:4,Wear:1,SowingGrade:0}&&v.Line(best)!.SowingGrade==1,"Ein Lagerjahr");  // ↳ Nur die wirksame Saatgüte sinkt.
+        for(int i=0;i<28;i++)Night(v);  // ↳ Am gleichen Tag im übernächsten Jahr wieder aussäen.
+        v=Reload(v);  // ↳ Auch nach einem zweiten Laden den Posten nicht verjüngen.
+        Check(v.Line(id) is {StoredSeasons:8,Wear:2,SowingGrade:0,Seeds:2,SeedGrade:1} old&&old.Genes==line.Genes&&v.Line(best)!.SowingGrade==0,"Zwei Lagerjahre");  // ↳ Keine Mengenverluste und keine Änderung am Erbgut.
+        Rejected(v,x=>x.Line(id)!.Storage=long.MaxValue,"Unmögliches Saatalter");  // ↳ Eine längere Lagerzeit als das Alter der Linie sperren.
+        var own=Sow(v,a,"pea",id);var trade=Sow(v,b,"pea");  // ↳ Eigener Posten und Handelssaat auf demselben Hof.
+        Ok(v.BeginTrial(own.Id,trade.Id,TrialQuestion.Variety));  // ↳ Beide wirksamen Ausgangswerte in einem Versuch festhalten.
+        v=Reload(v);  // ↳ Die Saatgüte darf nicht durch die Restmenge neu berechnet werden.
+        Check(v.Line(id) is {Storage:224,Seeds:1}&&v.History(Bed(v,a)) is {SeedGrade:0,SeedWear:2}&&  // ↳ Die verbleibende Portion bleibt zwei Jahre alt.
+            v.History(Bed(v,b)) is {SeedGrade:1,SeedWear:0},"Wirksame Startgüte");  // ↳ Neue Handelssaat übernimmt keine Lagerzeiten.
+        Check(v.Diary.Trials!.Runs.Single() is {A.SeedWear:2,B.SeedWear:0},"Versuchsbeete mit Lageralter");  // ↳ Die Versuchsansicht liest unveränderliche Ausgangswerte.
+        Night(v);  // ↳ Beide Kulturen gleich pflegen.
+        Check(v.History(Bed(v,a))!.Vigor<v.History(Bed(v,b))!.Vigor,"Keimkraft in der Folgekultur");  // ↳ Wirkung im Beet statt bloßer Anzeige.
+        Console.WriteLine("OK KEIMKRAFT · eigene Erbsen, zwei Lagerjahre, Buschbohne 2 → 1 → 0, Handelssaat, Wiederanbau und Laden");  // ↳ Eigenständiger Nachweis für die Lagerwirkung.
+    }  // ↳ Ende des Versuchs zur Keimkraft.
+
     static void SeedLots(){  // ↳ Definiert die Aktion SeedLots
         var v=Valley.Create(61);v.F.Money=400;  // ↳ Initialisiert v mit Valley.Create(61)
         Cell a=new(0,0),b=new(3,0),c=new(6,0);  // ↳ Legt a, b, c vom Typ Cell an
@@ -1014,6 +1041,7 @@ static class BreedingTests  // ↳ Definiert die Klasse BreedingTests
 
     public static void Run(){  // ↳ Definiert die Aktion Run
         Heredity();  // ↳ Ruft Heredity auf
+        StorageLife();  // ↳ Lagerung bis in die zweite Folgekultur mit echter Aussaat verfolgen.
         SeedLots();  // ↳ Ruft SeedLots auf
         HarvestHints();  // ↳ Prüft die Ernteentscheidung vor dem vollständigen Stammbaumvergleich.
         PartialCross();  // ↳ Grenzt die Wirkung des bloßen Auftrags vom ersten tatsächlich gepflückten Korb ab.

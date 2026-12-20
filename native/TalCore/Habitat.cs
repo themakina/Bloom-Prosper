@@ -81,6 +81,7 @@ public sealed class PlantHistory  // ↳ Definiert die Klasse PlantHistory
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public PestNight? Pests;  // ↳ Alte Pflanzenakten bleiben bis zum ersten beobachteten Befall unverändert.
     public int Started,Last,Stress,Scar,Infection,Insects,StormDays,HeavyRain,Wheel,WaterDeficit;  // ↳ Legt Started, Last, Stress, Scar, Infection, Insects, StormDays, HeavyRain, Wheel, WaterDeficit vom Typ int an
     public long Pollination;  // ↳ Legt Pollination vom Typ long an
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int SeedWear;  // ↳ Die Keimkraftstufe gehört nach dem Säen zum Beet und altert dort nicht weiter.
     public int SetDays,SeedGrade=1,Vigor=100,MatureDays,LastCut,Deferred;  // ↳ Legt SetDays, SeedGrade, Vigor, MatureDays, LastCut, Deferred vom Typ int an
     public int Consumption,Bonus,Missing,GradeChange;  // ↳ Legt Consumption, Bonus, Missing, GradeChange vom Typ int an
     // Nächte dieser Kulturrunde, in denen das Beet während einer trockenen Phase zu wenig Wasser hatte.
@@ -104,6 +105,7 @@ public sealed class PlantHistory  // ↳ Definiert die Klasse PlantHistory
         Last>=0&&Last<=day&&  // ↳ Verknüpft die Teilausdrücke mit >=
         Stress is >=0 and <=100&&Scar is >=0 and <=100&&Infection is >=0 and <=100&&Insects is >=0 and <=100&&  // ↳ Ergänzt die Deklaration von Valid
         StormDays>=0&&HeavyRain>=0&&Wheel is >=0 and <=100&&WaterDeficit>=0&&Hail is >=0 and <=99&&  // ↳ Verknüpft die Teilausdrücke mit >=
+        SeedWear is >=0 and <=2&&SeedGrade+SeedWear<=2&&(SeedWear==0||Line>0)&&  // ↳ Handelssaat ohne bekannte Lagerzeit hat keine Altersstufe.
         Pollination>=0&&SetDays>=0&&Pollination<=100L*SetDays&&SeedGrade is >=0 and <=2&&  // ↳ Verknüpft die Teilausdrücke mit >=
         Vigor is >=0 and <=115&&MatureDays>=0&&LastCut>=0&&LastCut<=day&&Deferred>=0&&  // ↳ Ergänzt die Deklaration von Valid
         Thirst is >=0 and <=99&&Rot is >=0 and <=99&&Frost is >=0 and <=99&&Consumption is >=0 and <=36&&Bonus is >=0 and <=1&&Missing is >=0 and <=100&&GradeChange is >=-1 and <=1&&  // ↳ Ergänzt die Deklaration von Valid
@@ -191,7 +193,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         record.SownSpots=t.SpotCount;  // ↳ Bewahrt die gesetzte Anzahl über Tageswechsel und Folgeernten hinweg.
         if(Line(line) is {} strain){  // ↳ Führt den Zweig aus, wenn Line(line) is {} strain
             record.Line=line;  // ↳ Setzt record.Line auf line
-            record.SeedGrade=strain.SeedGrade;  // ↳ Setzt record.SeedGrade auf strain.SeedGrade
+            record.SeedWear=strain.Wear;record.SeedGrade=strain.SowingGrade;  // ↳ Die wirksame Keimkraft vor dem Verbrauch der letzten Portion festhalten.
             SeedOut(t.Crop,line,Planting.For(t).Portions);  // ↳ Ruft SeedOut auf
         }else if(Diary.Nature!.Seeds.TryGetValue(t.Crop,out var lot)){  // ↳ Ende von Bedingung Line(line) is {} strain
             record.SeedGrade=SeedGrade(t.Crop);  // ↳ Setzt record.SeedGrade auf SeedGrade(t.Crop)
