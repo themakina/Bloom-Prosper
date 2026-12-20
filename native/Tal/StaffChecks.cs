@@ -7,6 +7,28 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 // the one watering can to exactly one wage, and through saving and loading in mid-shift.
 public partial class Main  // ↳ Definiert die Klasse Main
 {  // ↳ Beginn von Main
+    IEnumerable<int> CareDayChecks(){  // ↳ Der Dienstplan bleibt auch ohne aktuellen eigenen Pflegeweg erreichbar.
+        LoadWorld(Valley.Create(263));Open("options");yield return 0;  // ↳ Hof ohne laufende Arbeit.
+        Hit("Bloom Intelligence");yield return 0;Hit("Tagesplanung");yield return 0;  // ↳ Regulärer Einstieg.
+        Hit("Pflegewege vergleichen");yield return 0;Hit("Pflegedienste");yield return 0;  // ↳ Kein Modell oder Beet vorausgesetzt.
+        Hit("Zu den Bewerbungen");yield return 0;  // ↳ Ohne Personal den richtigen Einstieg anbieten.
+        Must(Panel=="staff"&&Ui.StaffView.Tab==2,"Bewerbungen aus der Pflegeplanung");  // ↳ Keine Einstellung beim Wechsel.
+        Open("");V.F.Money=500;  // ↳ Genügend Geld für das volle Team.
+        Must(V.Engage("enno",Contract.Aushilfe).Ok&&V.Engage("tomke",Contract.Teilzeit,14,480).Ok&&V.Engage("selma",Contract.Vollzeit).Ok,"Team für Pflegevorschau");  // ↳ Alle drei Zeilen nutzen.
+        var worker=V.Employee("tomke")!;  // ↳ Die mittlere Person bearbeiten.
+        Must(V.SetDuties(worker.Key,0,false).Ok,"Manuelle Ausgangslage");  // ↳ Keine Aufgaben für den Test vorwegnehmen.
+        Open("options");yield return 0;Hit("Bloom Intelligence");yield return 0;Hit("Tagesplanung");yield return 0;  // ↳ Zweiter Aufruf mit Beschäftigten.
+        Hit("Pflegewege vergleichen");yield return 0;  // ↳ Tagesvorschlag vor dem Ansichtswechsel.
+        byte[] before=ValleyStore.Encode(V);  // ↳ Die Anzeige selbst darf nichts buchen.
+        Hit("Pflegedienste");yield return 0;Ui.AuditPremium();  // ↳ Alle drei Personen müssen erreichbar sein.
+        Must(V.Crew.All(w=>Ui.HasAction("Pflegedienst "+w.Key))&&!Ui.HasAction("Pflegeweg starten")&&before.SequenceEqual(ValleyStore.Encode(V)),"Pflegevorschau ohne Buchung");  // ↳ Keine verdeckte Bestätigung.
+        Hit("Pflegedienst tomke");yield return 0;  // ↳ Direkt zur richtigen Zuständigkeit.
+        Must(Panel=="staff"&&Ui.StaffView is {Tab:0,Person:"tomke"}&&Ui.HasAction("Selbstständig"),"Tomkes Aufgaben");  // ↳ Nicht die erste Person wählen.
+        Hit("Selbstständig");yield return 0;Hit("Aufgabe water");yield return 0;Hit("Aufgabe weed");yield return 0;  // ↳ Reguläre Aufgabenwahl.
+        Must(Enumerable.Range(2,3).All(day=>V.PlannedCare(worker,day) is {Water:true,Weed:true})&&V.F.Money==500&&V.Payroll.Count==0,"Drei aktive Dienste ohne Vorabzahlung");  // ↳ Keine Bestellung oder vorzeitige Lohnbuchung.
+        Open("");yield return 0;  // ↳ Zum Hof zurück.
+        GD.Print("OK PFLEGEKALENDER · Bewerbungen, drei Personen, direkte Zuständigkeit, Gießen und Jäten für drei Dienste ohne Vorauszahlung");  // ↳ Eigener Bediennachweis.
+    }  // ↳ Ende der Kalenderprobe.
     IEnumerable<int> StaffChecks(){  // ↳ Definiert StaffChecks mit Rückgabetyp IEnumerable<int>
         phase="Personal";  // ↳ Setzt phase auf "Personal"
         var primary=Store;int slot=Slot;Store=new(System.IO.Path.Combine(QaDir,"personal"));  // ↳ Initialisiert primary mit Store
@@ -468,6 +490,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
             controls,", ",ownControls," und ",listControls," Bedienflächen ohne Überlagerung");  // ↳ Übergibt controls
         // The camera probe follows without a frame of its own. Leave no window behind.
         Open("");yield return 0;  // ↳ Ruft Open mit "" auf
+        foreach(int frame in CareDayChecks())yield return frame;  // ↳ Personal aus der mehrtägigen Pflegeansicht einrichten.
         Store=primary;Slot=slot;  // ↳ Setzt Store auf primary
     }  // ↳ Ende von StaffChecks
 }  // ↳ Ende von Main

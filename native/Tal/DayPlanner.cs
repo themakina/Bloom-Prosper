@@ -4,6 +4,7 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
 public partial class Hud  // ↳ Definiert die Klasse Hud
 {  // ↳ Beginn von Hud
+    bool careDays;  // ↳ Reine Ansicht, ohne Änderungen an den eingestellten Diensten.
     BloomTicket? dayProposal;  // ↳ Legt dayProposal vom Typ BloomTicket? an
     string planAnswer="",planInfo="",deskAction="";  // ↳ Legt planAnswer, planInfo, deskAction vom Typ string an
     // Every comparison of the day. The kernel verifies each alternative before it appears here.
@@ -15,6 +16,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         ("Pflanzensprechstunde",PlantTriage.Key,"Beete mit Befund","Auffällige Beete nach Dringlichkeit, jeweils mit der passenden Behandlung."),  // ↳ Ergänzt das Feld Desk
         ("Hofrat fragen",SituationAdvice.Key,"Was jetzt am meisten hilft","Unter den aktuellen Hinweisen den wichtigsten auswählen.")];  // ↳ Ergänzt das Feld Desk
     void ClearPlanner(){  // ↳ Definiert die Aktion ClearPlanner
+        careDays=false;  // ↳ Jeder Vergleich beginnt mit den heutigen Wegen.
         CancelTurn();dayProposal=null;planAnswer=planInfo="";  // ↳ Ruft CancelTurn auf
     }  // ↳ Ende von ClearPlanner
     void PlanToday(bool village)=>PlanDecision(village?"dynamics.outing":"botany.route");  // ↳ PlanToday liefert PlanDecision(village?"dynamics…
@@ -64,6 +66,36 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         }  // ↳ Ende von Bedingung action==SituationAdvice.Key&&V…
         planInfo=result.Message;  // ↳ Setzt planInfo auf result.Message
     }  // ↳ Ende von ConfirmDecision
+    void CareDays(){  // ↳ Zeigt, wer an den nächsten drei Tagen selbstständig Beetpflege übernimmt.
+        if(!V.Crew.Any()){  // ↳ Ohne Vertrag gibt es keinen automatischen Dienst.
+            Hint("Stelle zuerst jemanden ein. Wähle dann unter Zuständigkeit die selbstständige Arbeit und die gewünschten Aufgaben aus.",658,370,724,Ink,20,30);  // ↳ Einstieg ohne feste Person.
+            Button(658,510,320,48,"Zu den Bewerbungen",()=>OpenStaff(2));  // ↳ Der Vertrag wird erst im Personalbereich bestätigt.
+            return;  // ↳ Keine leeren Dienstspalten.
+        }  // ↳ Ende des Einstiegs.
+        T("Selbstständige Beetpflege",658,344,720,22,Ink,false,true);  // ↳ Abgrenzung vom eigenen heutigen Pflegeweg.
+        for(int i=1;i<=3;i++){  // ↳ Drei rollende Kalendertage.
+            int day=F.Day+i;  // ↳ Dieselben Tagesnummern wie im Dienstplan.
+            T($"{Valley.WeekdayNames[Valley.Weekday(day)]} · Tag {day}",860+186*(i-1),387,181,16,Ink,true,true);  // ↳ Spaltenüberschrift auch über den Wochenwechsel.
+        }  // ↳ Ende der Tagesleiste.
+        int y=406;  // ↳ Drei Zeilen für bis zu drei Beschäftigte.
+        foreach(var w in V.Crew){  // ↳ Nur aktuell unter Vertrag stehende Personen.
+            Box(655,y,774,88,new Color("e4eee7"),10);  // ↳ Eine gemeinsame Zeile für alle drei Tage.
+            T(FirstName(w),669,y+22,177,17,Ink,false,true);  // ↳ Rufname wie auf dem Hof.
+            Button(666,y+37,180,40,"Zuständigkeit",()=>{OpenStaff(0,w.Key);teamPart=1;},size:15,control:"Pflegedienst "+w.Key,  // ↳ Direkt zu den Aufgaben der gewählten Person.
+                advice:"Selbstständige Arbeit und Aufgaben für alle Schichten dieser Person festlegen.");  // ↳ Änderungen gelten auch über die Vorschau hinaus.
+            for(int i=1;i<=3;i++){  // ↳ Die Vorschau erneuert sich mit dem Dienstplan.
+                var shift=V.PlannedCare(w,F.Day+i);  // ↳ Keine automatische Bestellung oder Reservierung.
+                int x=860+186*(i-1);  // ↳ Ausrichtung unter dem jeweiligen Kalendertag.
+                string time=shift.Plan is {} p?$"{Valley.Clock(p.Start)}–{Valley.Clock(p.Start+p.Minutes)}":"–";  // ↳ Auch ausgefallene Schichten haben eine Zeit.
+                string work=shift.Plan==null?"Frei":shift.Plan.Kind!="Schicht"?shift.Plan.Kind:!w.Auto?"Manuell":  // ↳ Freie Tage, Abwesenheit und Handzuteilung voneinander trennen.
+                    shift.Water?shift.Weed?"Gießen + Jäten":"Gießen":shift.Weed?"Jäten":"Keine Pflege";  // ↳ Nur qualifizierte und freigegebene Tätigkeiten.
+                T(time,x,y+25,181,16,Ink,true);  // ↳ Wirkliche Dauer aus dem Vertrag oder der Einzelbuchung.
+                T(work,x,y+58,181,16,shift.Water||shift.Weed?Green:Fade,true,true);  // ↳ Zuständigkeit auch ohne Farbunterscheidung lesbar.
+            }  // ↳ Ende der Tage.
+            y+=94;  // ↳ Zwischenraum vor der nächsten Person.
+        }  // ↳ Ende der Dienstmatrix.
+        Hint("Das Team prüft im Dienst Bedarf, Vorrang, Wege, Werkzeug und Wasserrücklage. Versuchsbeete bleiben dir vorbehalten. Hier wird nichts reserviert.",658,721,749,Ink,17,24);  // ↳ Keine Garantie späterer Ausführung.
+    }  // ↳ Ende des Pflegeplans.
     void DayWindow(){  // ↳ Definiert die Aktion DayWindow
         Box(151,248,466,558,Pine,16);  // ↳ Ruft Box auf
         T("Heute im Tal",181,291,385,26,Milk,false,true);  // ↳ Zeichnet den Text „Heute im Tal“
@@ -83,7 +115,13 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         var desk=Desk.FirstOrDefault(x=>x.Action==t.Spec.Id);  // ↳ Initialisiert desk mit den ersten Treffer oder den Standardwert aus Desk
         var policy=V.Policy(t.Spec.Module);  // ↳ Initialisiert policy mit V.Policy(t.Spec.Module)
         bool tour=t.Spec.Id==DispatchPlanner.Key;  // ↳ Initialisiert tour mit t.Spec.Id==DispatchPlanner.Key
-        T(desk.Title??DecisionNames.Title(t.Spec.Id),658,283,tour?480:718,27,Ink,false,true);  // ↳ Ruft T auf
+        bool care=t.Spec.Id=="botany.route";  // ↳ Die Dienstplanung bleibt auch ohne heutige Arbeit erreichbar.
+        T(desk.Title??DecisionNames.Title(t.Spec.Id),658,283,tour||care?480:718,27,Ink,false,true);  // ↳ Platz für genau einen Schalter.
+        if(care){  // ↳ Nur beim Vergleich der eigenen Pflegewege.
+            SwitchButton(1160,261,270,42,"Pflegedienste",()=>careDays=!careDays,careDays,size:16,  // ↳ Zurückschalten erhält den aktuellen Vorschlag.
+                advice:"Die nächsten drei Tage des Teams anzeigen oder zu deinem heutigen Pflegeweg zurückkehren.");  // ↳ Wechsel ohne Arbeitsauftrag.
+            if(careDays){CareDays();return;}  // ↳ Tagesvorschlag und seine Starttaste vollständig ausblenden.
+        }  // ↳ Ende der alternativen Ansicht.
         if(tour)SwitchButton(1160,261,270,42,"Mira liefert",()=>{App.Staff=!t.Ask.Helper;PlanDecision(DispatchPlanner.Key);},  // ↳ Ruft SwitchButton auf, falls tour
             blocked:V.Shift||t.Ask.Helper?null:"Mira hat heute keine Schicht.",on:t.Ask.Helper,size:16,control:"Tour Person",  // ↳ Übergibt V.Shift||t.Ask.Helper?null:"Mira hat heute…
             advice:t.Ask.Helper?"Mira übernimmt die Tour. Ausgeschaltet lieferst du selbst, der Vergleich wird neu gerechnet.":"Du lieferst selbst. Eingeschaltet übernimmt Mira die Tour, der Vergleich wird neu gerechnet.");  // ↳ Übergibt t.Ask.Helper?"Mira übernimmt die Tour.…
