@@ -233,6 +233,7 @@ docs/Weitental2/Tests23/Alt022/Kasse22.bloomtal	Referenz	Prüfprotokoll und Mess
 docs/Weitental2/Tests23/Alt022/Start22.bloomtal	Referenz	Prüfprotokoll und Messdaten	–	–	Dateikennung	–
 docs/Weitental2/Tests23/Alt022/Wagen22.bloomtal	Referenz	Prüfprotokoll und Messdaten	–	–	Dateikennung	–
 docs/Weitental2/Tests29/Referenz28/Schaugarten.bloomtal	Referenz	Prüfprotokoll und Messdaten	–	–	Dateikennung	–
+docs/Weitental2/Tests31/Abfuellen-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Abholbeginn-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Alphaabdeckung-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Altbestand-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
@@ -716,6 +717,10 @@ native/Tal/FieldMap.cs	Quelle	Godot-Client	Client	BP-106	Quelltext	–
 native/Tal/FieldMap.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/FieldMotion.cs	Quelle	Godot-Client	Client	BP-102	Quelltext	–
 native/Tal/FieldMotion.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/FillingChecks.cs	Quelle	Godot-Client	Clienttest	BP-070 BP-073 BP-068	Quelltext	–
+native/Tal/FillingChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/FillingWindow.cs	Quelle	Godot-Client	Client	BP-070 BP-073 BP-068	Quelltext	–
+native/Tal/FillingWindow.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/FinanceWindow.cs	Quelle	Godot-Client	Client	BP-072 BP-007	Quelltext	–
 native/Tal/FinanceWindow.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/FishingChecks.cs	Quelle	Godot-Client	Clienttest	BP-047	Quelltext	–
@@ -1476,6 +1481,7 @@ native/TalCore/FarmTakeover.cs	Quelle	Hofsimulation	Kern	BP-072 BP-090	Quelltext
 native/TalCore/FenceTrace.cs	Quelle	Hofsimulation	Kern	BP-015 BP-016	Quelltext	–
 native/TalCore/FieldAdvisor.cs	Quelle	Hofsimulation	Kern	BP-080 BP-032 BP-022	Quelltext	–
 native/TalCore/FieldBrush.cs	Quelle	Hofsimulation	Kern	BP-030 BP-046	Quelltext	–
+native/TalCore/Filling.cs	Quelle	Hofsimulation	Kern	BP-070 BP-073 BP-068 BP-024	Quelltext	–
 native/TalCore/Financing.cs	Quelle	Hofsimulation	Kern	BP-072 BP-007	Quelltext	–
 native/TalCore/FirstSale.cs	Quelle	Hofsimulation	Kern	BP-136 BP-137 BP-032 BP-038 BP-134	Quelltext	–
 native/TalCore/Fishing.cs	Quelle	Hofsimulation	Kern	BP-047	Quelltext	–
@@ -1652,6 +1658,7 @@ native/TalTests/EnterpriseTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	
 native/TalTests/ExpansionTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-010	Quelltext	–
 native/TalTests/FarmFixtures.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-115 BP-080 BP-082 BP-070 BP-103 BP-134	Quelltext	–
 native/TalTests/FarmSeasons.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-117	Quelltext	–
+native/TalTests/FillingTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-070 BP-073 BP-068 BP-122	Quelltext	–
 native/TalTests/FinanceTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-072 BP-007	Quelltext	–
 native/TalTests/FishingTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-047	Quelltext	–
 native/TalTests/Fixtures/Aussaat0206.bloomtal	Ressource	Kernproben und Windows-Paket	–	–	Dateikennung	–
