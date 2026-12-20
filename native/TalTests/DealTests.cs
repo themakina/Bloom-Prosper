@@ -533,6 +533,39 @@ static class DealTests  // ↳ Definiert die Klasse DealTests
         }  // ↳ Ende der Abrechnungsvarianten.
         Console.WriteLine("OK ABHOLMENGE · 1 bis 8 je Abend, erste Lücke, Preisaufschlüsselung, zwei Abende mit und ohne Teilmenge nach Laden");  // ↳ Nur nach vollständiger Kassenprüfung ausgeben.
     }  // ↳ Ende der Mengenprobe.
+    static void MarketNights(){  // ↳ Die Tageszahlung unabhängig vom Angebotspreis mit echten Marktbewegungen vergleichen.
+        const string k="pumpkin";  // ↳ Kürbisse lassen sich am selben Abend in jeder Güte frisch bereitstellen.
+        foreach(int grade in new[]{0,1,2})foreach(bool partial in new[]{false,true}){  // ↳ Alle Klassen mit vollem und mit anteiligem Absatz.
+            var v=Valley.Create(263);v.F.Money=200;v.F.Options.Market=true;  // ↳ Ohne Eingriff in den täglichen Nachfrageverlauf.
+            var cycle=new DealCycle(3,1){Start=1,Spot=true};var q=v.DealQuote(k,cycle,partial,grade,3,"mill");  // ↳ Der angezeigte Kurs ist zunächst ein Vergleichswert.
+            Check(!v.SignDeal(q with{Schedule=cycle with{Spot=false}}).Ok,"Keine heimliche Umstellung auf Festpreis");Good(v.SignDeal(q));  // ↳ Ein Wechsel der Preisregel braucht eine neue Zustimmung.
+            Good(v.Finish());v=Reload(v);decimal sum=v.F.Money;  // ↳ Vor dem ersten Termin besteht noch kein Abholbeleg.
+            for(int i=0;i<3;i++){  // ↳ Für jeden Abend erst die wirkliche Preisgrundlage lesen, dann abrechnen und prüfen.
+                int units=partial&&i==1?2:3;Supply(v,k,units,2);var deal=v.Deal!;  // ↳ Premium erfüllt die vereinbarte Mindestgüte, bezahlt wird weiterhin nur diese.
+                decimal unit=ValleyDirector.RewardFor(v.Game.Price(k,grade),1,Valley.Content.Buyers["mill"],q.Rate!.Relations);  // ↳ Vergleich ohne den Abrechnungspfad des Vertrags.
+                Check(deal.Price==q.Price&&v.PickupPrice(deal)==3*unit,"Unveränderte Bezugsgröße und aktueller Stückpreis");  // ↳ Vertragsstrafe und Bonus behalten ihren unterschriebenen Wert.
+                Good(v.Finish());sum+=units*unit-(units==3?0:q.Penalty)+(i==2&&!partial?q.Bonus:0);v=Reload(v);  // ↳ Eine einzige Fehlmenge kostet den Bonus.
+                Check(v.F.Money==sum&&Booked(v,"Lieferungen",true)==units*unit&&v.Stock==0,"Erst Stückpreis, dann tatsächliche Menge");  // ↳ Kein Vorschuss und keine Restzahlung.
+                Check(v.F.Reports[^1].Log.Events.Any(e=>e.StartsWith("Abholkurs ·")&&e.Contains($"{units} × {Euro.Show(unit)} = {Euro.Show(units*unit)}")),"Abholbeleg im letzten Tagesbericht");  // ↳ Auch der beendete Vertrag bleibt zur Kontrolle im Kassenrückblick.
+                if(i==2){Check(v.Deal==null,"Folge beendet");break;}  // ↳ Nach dem letzten Abend bleibt das Kassenbuch.
+                var saved=v.Deal!;var slip=saved.Pickups![i];var spot=slip.Spot!;  // ↳ Frühere Belege bleiben unverändert, auch wenn die nächste Notierung abweicht.
+                Check(spot.Unit==unit&&slip.Paid==unit*units&&slip.Units==units&&saved.Price==q.Price,"Fester Vergleich und tatsächliche Zahlung getrennt");  // ↳ Die Tageswerte müssen nach dem Laden vollständig verfügbar sein.
+                if(i==1)Check(saved.Pickups[0].Spot!.Unit!=unit,"Tatsächlich verschiedene Abholpreise");  // ↳ Verhindert eine wirkungslose Gegenprobe bei konstantem Kurs.
+                string Text(SupplyDeal contract)=>System.Text.Json.JsonSerializer.Serialize(contract,Data.Json);  // ↳ Die äußere Sicherung nach jeder gezielten Manipulation neu schreiben.
+                var raw=ValleyStore.Encode(v);var wrong=Reload(v).Deal!;  // ↳ Nur der falsche Einzelbeleg unterscheidet die Kopien.
+                foreach(var edit in new[]{slip with{Spot=null},slip with{Spot=spot with{Basis=spot.Basis+.01m}},slip with{Spot=spot with{Unit=unit+.01m}},slip with{Paid=slip.Paid+.01m}}){  // ↳ Fehlende Grundlage, veränderter Kurs und Zahlung getrennt untersuchen.
+                    wrong.Pickups=saved.Pickups.SetItem(i,edit);  // ↳ Die versiegelte Originalwelt bleibt unangetastet.
+                    try{ValleyStore.Decode(MigrationTests.Edit(raw,Text(saved),Text(wrong),"BPTAL02\n"));Check(false,"Falscher Tagespreis geladen");}  // ↳ Erst der fachliche Abgleich muss die Änderung erkennen.
+                    catch(InvalidDataException e)when(e.Message.Contains("(Liefervertrag)")){}  // ↳ Keine sonstige Ladeablehnung als Erfolg zählen.
+                }  // ↳ Ende der vier Manipulationsarten.
+            }  // ↳ Ende der drei Zahlungen.
+        }  // ↳ Ende aller Güte- und Mengenvarianten.
+        var fixedList=Valley.Create(263);fixedList.F.Options.Market=false;  // ↳ Bei ausgeschaltetem Markt darf auch die variable Wahl keine Knappheit einrechnen.
+        var order=fixedList.DealQuote(k,new(2,1){Start=1,Spot=true},quantity:1);Good(fixedList.SignDeal(order));Good(fixedList.Finish());  // ↳ Bereits morgen gilt der Listenpreis.
+        Supply(fixedList,k,1,1);Good(fixedList.Finish());fixedList=Reload(fixedList);  // ↳ Die Liste muss auch nach einem Tageswechsel als solche erkennbar sein.
+        Check(fixedList.Deal!.Pickups![0].Spot is {Market:false,Demand:1,Supply:0,Gap:0}&&Booked(fixedList,"Lieferungen",true)==order.Price,"Listenpreis bei ausgeschaltetem Markt");  // ↳ Kein heimlicher Aufschlag.
+        Console.WriteLine("OK ABHOLKURS · drei Güten, täglich neu bewertete Voll- und Teilmengen, Strafe und Bonus bei Abschluss fest, neue Kurse und Zahlungen nach Laden geprüft");  // ↳ Erst nach allen unabhängigen Vergleichen melden.
+    }  // ↳ Ende der Kursprüfung.
     static void EndAfterNext(){  // ↳ Die nächste Zusage gilt auch nach einer bewussten Kündigung weiter.
         const string k="pumpkin";var farm=Valley.Create(263);farm.F.Money=200;  // ↳ Zwei Abnehmer teilen sich diesen Vorrat.
         var q=farm.DealQuote(k,new(4,2){Start=1},true,quantity:2,buyer:"inn");Good(farm.SignDeal(q));  // ↳ Abende zwei, vier, sechs und acht.
@@ -1058,6 +1091,7 @@ static class DealTests  // ↳ Definiert die Klasse DealTests
         MissedBeforeRepayment();  // ↳ Prüft gleichzeitig fällige Lieferung und Rate.
         MinimumGrade();  // ↳ Prüft die Gütewahl vor dem Standardablauf.
         Quantities();  // ↳ Prüft die vereinbarte Stückzahl vor den unterschiedlichen Vorlaufzeiten.
+        MarketNights();  // ↳ Variable Erlöse getrennt vom unveränderten Festpreis prüfen.
         EndAfterNext();  // ↳ Die Kündigung beendet nur die gewählte Zusage nach dem nächsten Abend.
         ParallelPickups();  // ↳ Prüft konkurrierende Ware einschließlich der tatsächlichen Geldbewegung.
         WideDates();  // ↳ Längste und kürzeste Folgen vor den historischen Standardproben prüfen.

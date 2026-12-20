@@ -1042,7 +1042,10 @@ static class LogicAudit  // ↳ Definiert die Klasse LogicAudit
                     int quantity=blocked||start.Offered<(d.Schedule.PartialFrom??1)?0:start.Offered;  // ↳ Unterhalb der vereinbarten Schwelle bleibt alles im Haus, auch bei freier Kasse.
                     decimal fee=blocked||quantity==d.Units?0:Math.Min(start.Cash,d.Penalty);  // ↳ Vom neu gebuchten Erlös darf keine Strafe abgehen.
                     if (quantity==d.Units) filled++;  // ↳ Jede vollständig versorgte Abholung zählt einmal.
-                    if (start.Offered<0||start.Offered>d.Units||blocked&&start.Offered<(d.Schedule.PartialFrom??1)||slip.Units!=quantity||slip.Paid!=d.Price/d.Units*quantity||slip.Fee!=fee)  // ↳ Auch eine erfundene Buchungssperre bei zu wenig Ware ist unzulässig.
+                    decimal agreed=d.Price/d.Units;  // ↳ Für einen Festpreis bleibt die unterschriebene Einheit maßgeblich.
+                    if (d.Schedule.Spot&&slip.Spot is {} spot)agreed=ValleyDirector.RewardFor(Math.Max(.01m,Euro.Round(spot.Basis*(d.Grade==0?.8m:d.Grade==1?1m:1.35m))),1,Valley.Content.Buyers[d.Buyer],d.Rate!.Relations);  // ↳ Bei Tagespreis aus dem damaligen Kurs neu ermitteln.
+                    if (d.Schedule.Spot!=(slip.Spot!=null))run.Note("P0 Tagespreisbeleg",d.K);  // ↳ Festpreis und Tagespreis nie vertauschen.
+                    if (start.Offered<0||start.Offered>d.Units||blocked&&start.Offered<(d.Schedule.PartialFrom??1)||slip.Units!=quantity||slip.Paid!=agreed*quantity||slip.Fee!=fee)  // ↳ Auch eine erfundene Buchungssperre bei zu wenig Ware ist unzulässig.
                         run.Note("P0 Unstimmige Teilabholung", $"Tag {date}, {quantity} von {d.Units}");  // ↳ Betrag, Stück und Fehlmenge gemeinsam abgleichen.
                 }  // ↳ Ende der einzelnen Prüfung.
                 if (filled!=d.Done) run.Note("P0 Teilmengen als Vollerfolg", d.K);  // ↳ Nur die unabhängige Anzahl voller Abende darf den Bonus bestimmen.
