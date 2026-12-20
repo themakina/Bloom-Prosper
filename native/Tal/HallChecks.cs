@@ -19,6 +19,14 @@ public partial class WorldView  // ↳ Die Namensprobe liest das tatsächliche S
     internal string MarketNameSign(int id)=>view[id].model.GetChildren().OfType<Label3D>().Single(label=>label.Text.StartsWith("FACHMARKT",StringComparison.Ordinal)).Text;  // ↳ Das Schild muss genau einmal am aktuellen Modell hängen.
 }
 
+internal partial class CentreView  // ↳ Die Probe liest die tatsächlichen Radachsen und Warenmodelle aus der Szene.
+{  // ↳ Diese Abfragen laufen nur im Fachmarkttest.
+    internal string? DeliverySign=>replenishment.IsVisibleInTree()?replenishment.Text:null;  // ↳ Ein ausgeblendeter alter Text gilt nicht als gültiger Hinweis.
+    internal Basis[] RollingAxles()=>wheels.Where(w=>w.IsVisibleInTree()).Select(w=>w.Basis).ToArray();  // ↳ Nur sichtbare Rollen zählen, der Handkorb hat keine.
+    internal int LoadedModels(string key)=>trolley.GetChildren().OfType<MultiMeshInstance3D>()  // ↳ Die im Kern gespeicherte Gesamtzahl allein erkennt eine abgeschnittene Ladung nicht.
+        .Where(n=>n.IsVisibleInTree()&&n.Multimesh.Mesh==models[key]).Sum(n=>n.Multimesh.InstanceCount);  // ↳ Prüft jede Artikelart unabhängig vom Platz in der Reihenfolge.
+}  // ↳ Die Abfrage lässt die Anordnung der Packungen unverändert.
+
 public partial class Main  // ↳ Definiert die Klasse Main
 {  // ↳ Beginn von Main
     void PressObject(Cell cell,float height){  // ↳ Definiert die Aktion PressObject
@@ -30,6 +38,44 @@ public partial class Main  // ↳ Definiert die Klasse Main
             _Input(new InputEventMouseButton{Position=cursor,ButtonIndex=MouseButton.Left,Pressed=down});  // ↳ Ruft _Input auf
         QaInput=false;  // ↳ Setzt QaInput auf false
     }  // ↳ Ende von PressObject
+    IEnumerable<int> CartMotionChecks(){  // ↳ Folgt der echten Einkaufsfahrt bis knapp unter die Traggrenze.
+        phase="Wagen und Mischladung";  // ↳ Trennt Fehler beim Einkauf von der späteren Abholung.
+        var farm=Valley.Create(263);farm.F.Money=200;  // ↳ Das Gewicht soll vor dem verfügbaren Geld begrenzen.
+        LoadWorld(farm);Open("");yield return 0;  // ↳ Beginnt ohne ausgeliehenen Wagen.
+        Hit("Markthalle");Drain();yield return 0;  // ↳ Erreicht die Wagenstation über den normalen Fußweg.
+        Hit("Wagen Handkorb");yield return 0;  // ↳ Die erste Leihe braucht kein Fahrgestell.
+        Hit("Gang 0");yield return 0;  // ↳ Nach der Korbwahl führt der erste Reiter zurück zur Wagenstation.
+        Must(World.Centre.RollingAxles().Length==0,"Handkorb ohne Rollen");  // ↳ Auch eine spätere Wagenwahl darf keine Räder am Korb voraussetzen.
+        Hit("Wagen Einkaufswagen");yield return 0;  // ↳ Der Wechsel am Eingang bleibt kostenlos.
+        bool turned=false,rolled=false;  // ↳ Schwenkung und Drehung sind getrennte Bewegungen.
+        foreach(var (key,amount) in new[]{("compost",14),("pea",5)}){  // ↳ Die letzte Saatportion liegt jenseits der alten Grenze von 18 Modellen.
+            Ui.MarketObject(V.Hall.Bay(key).Shelf,true);yield return 0;  // ↳ Öffnet die passende Regalansicht.
+            Ui.Widget<SpinBox>("hall.count.number").Value=amount;yield return 0;  // ↳ Wählt die Menge ohne direkten Eingriff in den Wagen.
+            Hit("Einpacken");  // ↳ Der Auftrag läuft zum Artikel und packt erst am Regal ein.
+            for(int i=0;i<600&&V.Busy&&!turned;i++){  // ↳ Nur bis zur ersten Kurve werden Zwischenbilder benötigt.
+                V.Advance(.1/Valley.ClockRate);  // ↳ Verfolgt die Bewegung in Zehntel-Spielminuten.
+                World.Display(V,.04f,false);  // ↳ Die reale Figur und der Wagen folgen der Route.
+                var axles=World.Centre.RollingAxles();  // ↳ Liest die Richtung der gezeichneten Räder.
+                Must(axles.Length==4,"Vier sichtbare Rollen am Einkaufswagen");  // ↳ Ein stehen gebliebener Handkorb fällt auf.
+                rolled|=axles.Any(a=>Math.Abs(a.Y.Y-1)>.01f);  // ↳ Die Achsen drehen um ihre eigene Querachse.
+                turned=rolled&&axles.Any(a=>Math.Abs(a.X.Z)>.02f)&&axles.Any(a=>a.X.DistanceTo(axles[0].X)>.01f);  // ↳ Innen- und Außenrollen schwenken auf unterschiedlichen Spuren.
+            }  // ↳ Danach reicht der normale schnelle Testweg bis zum Regal.
+            Drain();yield return 0;  // ↳ Die neue Ladung wird aus der bestätigten Entnahme aufgebaut.
+        }  // ↳ Beide Artikel liegen jetzt noch unbezahlt im Wagen.
+        Must(turned,"Rollen folgen einzeln der Kurve");  // ↳ Gleichlauf aller Räder würde die Gegenprobe verfehlen.
+        void CheckLoad(){  // ↳ Prüft die echte Ladung vor und nach dem Laden.
+            Must(V.Cart is {Size:CartSize.Einkaufswagen} cart&&Valley.LoadOf(cart.Size,cart.Lines).Grams==44975&&  // ↳ Die nächste Portion überschreitet die 45 Kilogramm des Wagens.
+                World.Centre.LoadedModels("compost")==14&&World.Centre.LoadedModels("pea")==5&&  // ↳ Der letzte Artikel darf auch bei voller Ladung nicht verschwinden.
+                V.F.Money==200&&V.OnShelf("pea")==19&&V.OnShelf("compost")==2,"Gemischte Ladung vor der Kasse");  // ↳ Die Entnahme reserviert den Bestand und belastet die Kasse noch nicht.
+        }  // ↳ Es wird kein Kauf ausgelöst.
+        CheckLoad();var saved=ValleyStore.Encode(V);  // ↳ Hält den Stand am Saatregal fest.
+        Must(!V.FetchItem("pea",1).Ok&&saved.SequenceEqual(ValleyStore.Encode(V)),"Sechste Portion zu schwer");  // ↳ Keine weitere Entnahme bei 45,010 Kilogramm.
+        LoadWorld(ValleyStore.Decode(saved));Open("");yield return 0;  // ↳ Beim Wiedereinstieg müssen beide Modellgruppen neu entstehen.
+        CheckLoad();  // ↳ Der volle Wagen bleibt bei seinem Bestand und Preis.
+        var idle=World.Centre.RollingAxles();World.Display(V,0,true);  // ↳ Die Pause bewegt weder Rahmen noch Achsen.
+        Must(idle.Length==4&&idle.SequenceEqual(World.Centre.RollingAxles()),"Stillstand nach dem Laden");  // ↳ Eine reine Bildaktualisierung ist keine Fahrt.
+        GD.Print("OK WAGENROLLEN 3D · Handkorb, vier einzeln schwenkende Rollen, 14 Kompost und 5 Saatportionen, Gewichtsgrenze, Laden und Stillstand");  // ↳ Der Marker folgt erst auf beide Warenprüfungen.
+    }  // ↳ Die nächste Probe startet mit einem eigenen Hof.
     IEnumerable<int> MixedDockChecks(){  // ↳ Die Bestellung am Regal eingeben und am Schalter zwischen zwei Personen teilen.
         var farm=Valley.Create(263);farm.F.Money=200;  // ↳ Schicht und Einkauf sind gedeckt.
         LoadWorld(farm);Open("");yield return 0;  // ↳ Am eigenen Hof beginnen.
@@ -98,6 +144,43 @@ public partial class Main  // ↳ Definiert die Klasse Main
         GD.Print("OK MISCHRAMPE 3D · drei Kompostbeutel und Erbsensaat über Regal und Kasse · Einzelweg, Miras Restladung, Laden und Nachbestellung aus dem vollständigen Beleg");  // ↳ Den Bedienweg unabhängig vom Kerntest melden.
     }  // ↳ Ende der geteilten Abholung.
 
+    IEnumerable<int> PavilionChecks(){  // ↳ Zwei Obstbäume gehen aus dem Pavillon über die Rampe zum Hof, der Lieferant ersetzt sie einzeln.
+        phase="Pflanzenpavillon";  // ↳ Trennt die begehbare Verkaufsfläche vom Schnellkauf im Katalog.
+        var farm=Valley.Create(263);farm.F.Money=2000;  // ↳ Gleiche Lieferzeiten wie bei der Katalogprobe.
+        LoadWorld(farm);Open("");yield return 0;  // ↳ Startet vor dem ersten Einkauf.
+        const string tree="sort.bramley";  // ↳ Dieses Regal liegt auf der Außenfläche hinter der Nordwand.
+        var bay=V.Hall.Bay(tree);int day=V.F.Day;  // ↳ Vergleicht die Anzeige mit dem tatsächlichen Kauftag.
+        void ViewRack(int stock,int? expected){  // ↳ Prüft die sichtbaren Bäume unabhängig von Bestellung und Abholung.
+            World.ShelfView(bay.Access);World.Camera(V,0,true);World.Display(V,0,true);  // ↳ Blick vom Gang auf das Verkaufsfach.
+            string? sign=expected==null?null:$"Erwartet +1 · Tag {expected}";  // ↳ Die Baumschule ersetzt in diesem Zeitraum nur einen Baum je Bestellung.
+            Must(World.Centre.Cutaway&&World.Centre.Facing(tree)==stock&&V.OnDisplay(tree)==stock&&  // ↳ Ein aufgespanntes Hallendach oder veraltete Modelle würden das Fach verdecken.
+                World.Centre.DeliverySign==sign,"Pavillon an Tag "+V.F.Day+" · "+World.Centre.DeliverySign+" statt "+sign);  // ↳ Weder Korbware noch die vollständige Auffüllung dürfen eine Lieferung ankündigen.
+        }  // ↳ Der Kamerablick ändert weder die Menge noch die Frist.
+        Hit("Markthalle");Drain();yield return 0;Hit("Wagen Einkaufswagen");yield return 0;  // ↳ Zwei Bäume überschreiten das Volumen des Handkorbs.
+        Must(V.Hall.Local(bay.Shelf).Z<MarketHall.North,"Baum im Außenbereich");  // ↳ Die Probe muss tatsächlich aus der eigentlichen Halle hinausführen.
+        PressObject(bay.Shelf,1.08f);yield return 0;  // ↳ Klickt das projizierte Pflanzenregal statt den Artikel im Katalog.
+        Ui.Widget<SpinBox>("hall.count.number").Value=2;yield return 0;  // ↳ Wählt beide Bäume gemeinsam.
+        Hit("Einpacken");Drain();yield return 0;  // ↳ Die Entnahme folgt dem begehbaren Gang.
+        Must(V.Player.At==bay.Access&&World.Centre.LoadedModels(tree)==2&&V.OnOrder(tree)==0,"Pavillon und Wagen");  // ↳ Im Wagen reservierte Bäume lösen noch keine Nachbestellung aus.
+        ViewRack(2,null);  // ↳ Am Stand sind jetzt nur noch zwei Bäume vorhanden.
+        PressObject(V.Hall.Counter,.86f);yield return 0;Hit("Kassenweg");Drain();yield return 0;  // ↳ Geht vom Außengang bis zur Kasse.
+        decimal after=V.F.Money-V.TillQuote().Cost;  // ↳ Berechnet die erwartete Belastung genau einmal am tatsächlichen Kassenangebot.
+        Hit("An der Kasse bezahlen");yield return 0;  // ↳ Erst der Kauf löst den Nachschubbedarf aus.
+        Must(World.Centre.Packages==2&&V.InStore(tree)==0&&V.F.Money==after,"Beide Bäume bezahlt und an der Rampe");  // ↳ Die Ausgabe ist noch kein Hofvorrat.
+        ViewRack(2,day+3);  // ↳ Zeigt die erste Menge statt der gesamten Fehlmenge.
+        Hit("Ab Rampe");yield return 0;  // ↳ Die Figur schafft von Hand je einen Baum.
+        for(int i=0;i<3000&&V.PendingPurchase is {OnBoard:0};i++)V.Advance(.05/Valley.ClockRate);  // ↳ Hält bei der ersten tatsächlichen Entnahme an.
+        World.Display(V,0,true);  // ↳ Synchronisiert den verbleibenden Bestand am Tor.
+        Must(V.PendingPurchase is {OnBoard:1}&&World.Centre.Packages==1&&V.InStore(tree)==0,"Ein Baum auf dem Weg, einer bereit");  // ↳ Eine Fahrt darf nicht das gesamte Abholfach räumen.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));Open("");yield return 0;  // ↳ Der laufende Transport übersteht die Wiederaufnahme.
+        ViewRack(2,day+3);Drain();yield return 0;  // ↳ Weder Speichern noch die zweite Fahrt starten eine neue Lieferfrist.
+        Must(V.PendingPurchase==null&&World.Centre.Packages==0&&V.InStore(tree)==2&&V.F.Money==after,"Beide Bäume einmal am Hof");  // ↳ Die Abholung bezahlt den Kauf nicht erneut.
+        for(int night=1;night<=4;night++){  // ↳ Zwei Nächte Anfahrt, dann je ein Baum pro Tag.
+            Must(V.Finish().Ok,"Pavillon am nächsten Morgen");ObserveHof();yield return 0;  // ↳ Verwendet die reguläre Nachtabrechnung.
+            ViewRack(Math.Max(2,night),night<3?day+3:night==3?day+4:null);  // ↳ Bei vier Bäumen verschwindet die Prognose ohne weiteren Regalwechsel.
+        }  // ↳ Auch am letzten Morgen ist die Ware am Hof von der Nachlieferung getrennt.
+        GD.Print("OK PAVILLON 3D · zwei Obstbäume im Außengang, Kasse, einzelne Verladung, Laden und zwei Liefertermine am Pflanzenregal");  // ↳ Der Nachweis verlangt Fahrt und sichtbare Auffüllung.
+    }  // ↳ Die folgende Katalogprobe verwendet einen unabhängigen Hof.
     IEnumerable<int> ShelfSupplyChecks(){  // ↳ Folgt drei gekauften Obstbäumen vom Katalog bis zum vollen Regal.
         var farm=Valley.Create(263);farm.F.Money=2000;  // ↳ Stellt den Testhof vor seinem ersten Fachmarkteinkauf bereit.
         string tree=Valley.Library.Varieties.Keys.First(),name=Valley.RangeGoods[tree].Name;  // ↳ Nutzt einen ganzjährig verkäuflichen Baum mit einem Stück Nachfüllgrenze.
@@ -813,7 +896,9 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Act(V.Order("hoe",new(0,0)));Drain();Act(V.Order("sow",new(0,0),"pea",-2));Drain();Act(V.Order("feed",new(0,0)));Drain();  // ↳ Ruft Act auf
         Must(V.F.Tiles.Single() is {Crop:"pea",Feed:true}&&V.InStore("compost")==0&&V.InStore("pea")==0,"Verwendung am Beet");  // ↳ Prüft „Verwendung am Beet“
         GD.Print("OK MARKTHALLE 3D · Weg, Schiebetür, Dachschnitt, Regalprojektion, Korb, Rückgabe, Kasse, Rampe, Transport, Laden, Saat und Kompost");  // ↳ Gibt "OK MARKTHALLE 3D · Weg,… aus
+        foreach(var frame in PavilionChecks())yield return frame;  // ↳ Verknüpft den Außenverkauf mit der Hallen- und Vollprobe.
         foreach(var frame in ShelfSupplyChecks())yield return frame;  // ↳ Prüft vor der Mischabholung den Katalog und die automatische Nachbestellung.
+        foreach(var frame in CartMotionChecks())yield return frame;  // ↳ Die Warenfahrt gehört zur begehbaren Halle und zur Vollprobe.
         foreach(var frame in MixedDockChecks())yield return frame;  // ↳ Danach den gemischten Einkauf mit einzeln gewählter Fahrt abholen.
         LoadWorld(Valley.Create(884));Open("");yield return 0;  // ↳ Ruft LoadWorld mit Valley.Create(884) auf
         V.F.Money=200;Hit("Bauen");yield return 0;Hit(Spec.All["shed"].Name);yield return 0;  // ↳ Setzt V.F.Money auf 200

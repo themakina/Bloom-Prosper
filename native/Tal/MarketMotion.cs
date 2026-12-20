@@ -5,9 +5,10 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 internal partial class CentreView  // ↳ Definiert die Klasse CentreView
 {  // ↳ Beginn von CentreView
     readonly MeshInstance3D[] wheels=new MeshInstance3D[4];  // ↳ Initialisiert wheels mit new MeshInstance3D[4]
-    Vector3 axle;  // ↳ Legt axle vom Typ Vector3 an
-    float angle;  // ↳ Legt angle vom Typ float an
+    Transform3D? lastFrame;  // ↳ Die vorherige Rahmenlage erfasst auch Kurven auf der Stelle.
+    readonly float[] spin=new float[4],swivel=new float[4];  // ↳ Jede Rolle hat eine eigene Spur und eine eigene Laufrichtung.
     CartSize? cartType;  // ↳ Legt cartType vom Typ CartSize? an
+    Label3D replenishment=null!;  // ↳ Wird gemeinsam mit den Preisschildern aufgebaut und wiederverwendet.
     readonly List<Label3D> prices=[];  // ↳ Initialisiert prices mit []
     readonly List<(Vector3 Pos,SupplyItem Item)> racks=[];  // ↳ Initialisiert racks mit []
     int priceDay=-1,priceRevision=-1;  // ↳ Legt priceDay, priceRevision vom Typ int an
@@ -33,14 +34,25 @@ internal partial class CentreView  // ↳ Definiert die Klasse CentreView
     }  // ↳ Ende von PositionAxles
     void Roll(CartSize type)  // ↳ Definiert die Aktion Roll
     {  // ↳ Beginn von Roll
-        var point=frame.GlobalPosition;  // ↳ Initialisiert point mit frame.GlobalPosition
-        var travel=point-axle;  // ↳ Initialisiert travel mit point-axle
-        if(type==cartType&&type!=CartSize.Handkorb&&travel.LengthSquared()<.57f){  // ↳ Führt den Zweig aus, wenn type==cartType&&type!=CartSize…
-            angle=Mathf.PosMod(angle+travel.Dot(frame.GlobalBasis.Z)/.078f,Mathf.Tau);  // ↳ Setzt angle auf Mathf.PosMod(angle+travel.Dot(frame…
-            foreach(var wheel in wheels)wheel.Rotation=new(angle,0,0);  // ↳ Verarbeitet jedes wheel aus wheels
-        }  // ↳ Ende von Bedingung type==cartType&&type!=CartSize…
-        axle=point;  // ↳ Setzt axle auf point
-    }  // ↳ Ende von Roll
+        if(type==CartSize.Handkorb)return;  // ↳ Beim Tragen gibt es keine Rollen.
+        var pose=frame.GlobalTransform;  // ↳ Die Lage enthält bereits die Drehung des Markts.
+        if(lastFrame==pose)return;  // ↳ Im Stillstand bleiben die Rollen in ihrer Stellung.
+        var before=lastFrame;lastFrame=pose;  // ↳ Auch nach einem Standortwechsel beginnt hier der nächste Wegabschnitt.
+        if(before is not {} old||old.Origin.DistanceSquaredTo(pose.Origin)>=.57f)return;  // ↳ Ein Sprung an die Warteschlange ist keine Fahrt.
+        for(int i=0;i<wheels.Length;i++){  // ↳ Kurveninnenseite und Außenseite legen verschiedene Strecken zurück.
+            var pin=wheels[i].Position;  // ↳ Der Aufhängepunkt gehört zum gerade ausgeliehenen Wagentyp.
+            var step=pose.Basis.Transposed()*((pose*pin)-(old*pin));  // ↳ Bestimmt den Weg der Aufhängung im aktuellen Wagenkoordinatensystem.
+            step.Y=0;  // ↳ Höhenwechsel am Eingang erzeugen keine Fahrstrecke.
+            float metres=step.Length();  // ↳ Der Nachlauf hängt vom zurückgelegten Weg statt von der Bildrate ab.
+            if(metres<.00001f)continue;  // ↳ Am Drehpunkt selbst bleibt die Rolle ruhig.
+            float yaw=Mathf.Atan2(step.X,step.Z);  // ↳ Die Laufrichtung folgt der lokalen Spur.
+            float turn=Mathf.Wrap(yaw-swivel[i],-Mathf.Pi*.5f,Mathf.Pi*.5f);  // ↳ Rückwärts rollt das Rad zurück, ohne um eine halbe Umdrehung zu springen.
+            swivel[i]=Mathf.Wrap(swivel[i]+turn*(1-Mathf.Exp(-metres/.078f)),-Mathf.Pi,Mathf.Pi);  // ↳ Nach etwa einem Radradius hat die Rolle den Großteil der Richtungsänderung vollzogen.
+            var fork=new Basis(Vector3.Up,swivel[i]);  // ↳ Der Schwenkwinkel liegt um die Senkrechte des Wagens.
+            spin[i]=Mathf.PosMod(spin[i]+step.Dot(fork.Z)/.078f,Mathf.Tau);  // ↳ Nur der abgerollte Weg in Laufrichtung dreht das Rad.
+            wheels[i].Basis=fork*new Basis(Vector3.Right,spin[i]);  // ↳ Die Radachse dreht sich mit der Gabel.
+        }  // ↳ Hier sind alle vier Rollen aus derselben Rahmenbewegung ausgerichtet.
+    }  // ↳ Die Rollen sind rein sichtbar und verändern keine gespeicherte Route.
 
     // Keep only nearby labels live, and recompute prices using the active day's
     // shop quote. The same set of nodes survives reordering and empty shelves.
@@ -50,6 +62,7 @@ internal partial class CentreView  // ↳ Definiert die Klasse CentreView
         if(showTags!=active)foreach(var sign in aisles)sign.Visible=!active;  // ↳ Führt den Zweig aus, wenn showTags!=active
         if(!active){  // ↳ Führt den Zweig aus, wenn !active
             if(showTags)foreach(var label in prices)label.Visible=false;  // ↳ Führt den Zweig aus, wenn showTags
+            if(showTags)replenishment.Visible=false;  // ↳ Bei Fernsicht darf keine einzelne Prognose über der Halle schweben.
             showTags=false;  // ↳ Setzt showTags auf false
             return;  // ↳ Beendet den Aufruf
         }  // ↳ Ende von Bedingung !active
@@ -57,6 +70,7 @@ internal partial class CentreView  // ↳ Definiert die Klasse CentreView
         showTags=true;  // ↳ Setzt showTags auf true
         lastAim=aim;  // ↳ Setzt lastAim auf aim
         priceDay=v.F.Day;priceRevision=v.Revision;  // ↳ Setzt priceDay auf v.F.Day
+        replenishment.Visible=false;  // ↳ Wechsel von Regal, Bestand oder Tag verwirft die frühere Prognose.
         int n=0;  // ↳ Initialisiert n mit 0
         foreach(var (p,item) in racks.Where(x=>x.Pos.DistanceSquaredTo(aim)<35f)  // ↳ Setzt Signs fort
             .OrderBy(x=>x.Pos.DistanceSquaredTo(aim)).Take(prices.Count)){  // ↳ Ergänzt die Argumente von racks.Where(x=>x.Pos…
@@ -72,8 +86,20 @@ internal partial class CentreView  // ↳ Definiert die Klasse CentreView
             string cost=Euro.Show(v.ShelfPrice(item.Key,1));  // ↳ Initialisiert cost mit Euro.Show(v.ShelfPrice(item.Key,1))
             label.Text=name+"\n"+(stock>0?cost+$"  ·  {stock} Stk.":v.InSeason(item.Key)?cost+"  ·  leer":"Außerhalb der Saison");  // ↳ Setzt label.Text auf name+"\n"+(stock>0?cost+$" · {stock} Stk…
             label.Modulate=stock>0?new Color("fffbec"):new Color("ffcc74");  // ↳ Setzt label.Modulate auf je nach stock>0 entweder new Color… oder new Color…
+            if(n==1&&stock<item.Shelf&&Math.Abs(p.X-aim.X)<.65f&&Math.Abs(p.Z-aim.Z)<1.55f)  // ↳ Nur das nächste Fach im Blick erhält bei einer Lücke einen zweiten Hinweis.
+                ShowReplenishment(v,item.Key,p);  // ↳ Aktualisiert die Prognose im selben Takt wie Preis und Bestand.
             label.Visible=true;  // ↳ Setzt label.Visible auf true
         }  // ↳ Ende von Signs
         for(;n<prices.Count;n++)prices[n].Visible=false;  // ↳ Wiederholt den Schritt, solange n<prices.Count
     }  // ↳ Ende von Signs
+    void ShowReplenishment(Valley v,string key,Vector3 price){  // ↳ Die Stückzahl stammt aus demselben Lieferplan wie im Katalog.
+        var plan=v.PlanShelf(key,1);  // ↳ Liest die nächste erwartete Teilmenge ohne Bestellung oder Reservierung.
+        if(!plan.InSeason||!plan.NextInSeason||plan.Delivery.Units==0)return;  // ↳ Körbe und nicht gelistete Ware versprechen keinen Nachschub.
+        string text=$"Erwartet +{plan.Delivery.Units} · Tag {plan.Delivery.Next}";  // ↳ Der Termin ist eine Prognose und keine Kaufzusage.
+        replenishment.Text=text;  // ↳ Die gelieferte Menge wird erst nach dem Eingang zum Bestand.
+        replenishment.Position=price+Vector3.Up*.207f;  // ↳ Die Zeile steht direkt über dem unveränderten Preis und Namen.
+        replenishment.PixelSize=Math.Min(.074f,1.50f/text.Length)/60;  // ↳ Auch ein später Spieltag bleibt in der Breite eines Regalplatzes.
+        replenishment.Visible=true;  // ↳ Zeigt ausschließlich die aktuell gültige Ankündigung.
+    }  // ↳ Die nächste Blickänderung nutzt denselben Knoten.
+
 }  // ↳ Ende von CentreView
