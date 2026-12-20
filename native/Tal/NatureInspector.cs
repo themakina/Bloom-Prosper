@@ -20,6 +20,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     // What the selected crop feels at the height of its crown: now, and at
     // the reference hour that decides about strain and storm damage.
     internal WindLoad? CropWind {get;private set;}  // ↳ Definiert die Eigenschaft CropWind vom Typ WindLoad?
+    internal WindLoad? ComparedCrown {get;private set;}  // ↳ Am gemerkten Ort dieselbe Pflanze in derselben Höhe dem dortigen Wind aussetzen.
     internal WindLoad? CropDay {get;private set;}  // ↳ Definiert die Eigenschaft CropDay vom Typ WindLoad?
     // Die Windkarte zeigt den Weg der nächsten zehn Sekunden. Derselben Strömung
     // folgen Laub und Staub im Bild sowie Laub und Samen in der Nacht.
@@ -92,6 +93,15 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         else if(climateTab is 1 or 3)HealthPage(place,tile);  // ↳ Sonst gilt die Bedingung climateTab is 1 or 3
         else ClimatePage(place,tile);  // ↳ Führt den Alternativzweig aus
     }  // ↳ Ende von NatureWindow
+
+    void CompareCrowns(Tile plant,Cell pin){  // ↳ Der Blick folgt dem gewählten Meter, auch am Rand eines großen Beets.
+        var crop=V.WindLoadOn(plant,mapWind);  // ↳ Wuchs, Feuchte, Schäden und Standfestigkeit für beide Standorte festhalten.
+        var here=crop with{Air=WindOn(sampleCell,mapWind,crop.Crown)};  // ↳ Die lokale Strömung auf Pflanzenhöhe am selben Punkt wie die Bodenmessung prüfen.
+        var there=crop with{Air=WindOn(pin,mapWind,crop.Crown)};  // ↳ Am Vergleichsort nur die Luft austauschen und den dortigen Glasschutz beachten.
+        CropWind=here;ComparedCrown=there;  // ↳ Die Vorschau lässt Kultur, Standort und Tagesabrechnung unberührt.
+        T($"Hier in {crop.Crown:0.00} m · Böe {Speed(here.Air.Gust)} · {Motion(here)}",140,733,492,16,Ink);  // ↳ Die Reaktion auf die aktuelle Böe von der Tageslast um 14 Uhr unterscheiden.
+        T($"Dort als Modell · {Speed(there.Air.Gust)} · {Motion(there)}",140,761,492,16,Fade);  // ↳ Der gemerkte Ort braucht keine eigene Bepflanzung.
+    }  // ↳ Der Vergleich löst keine Pflege aus.
 
     void ClimateMap()  // ↳ Definiert die Aktion ClimateMap
     {  // ↳ Beginn von ClimateMap
@@ -229,7 +239,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 : climateLayer==5?$"{name}   ·   "+(V.GroundMoisture(hovered) is int m?$"Boden {m} % feucht":"kein offener Boden")  // ↳ Vervollständigt die Zuweisung an valueAtPointer
                 : $"{name}   ·   {metric.SunHours:0.0} h   ·   {Speed(air[i].Speed)}   ·   {metric.Temperature:0.0} °C   ·   Höhe {ground.Height*100/168} %";  // ↳ Vervollständigt die Zuweisung an valueAtPointer
         }  // ↳ Ende von Bedingung Hot(map)
-        if(climateLayer==1){  // ↳ Führt den Zweig aus, wenn climateLayer==1
+        CropWind=ComparedCrown=null;  // ↳ Ohne aktive Gegenprobe gilt kein Messwert aus einer früheren Auswahl.
+        if(climateLayer==1&&climateTab==0&&windReference is {} other&&other!=sampleCell&&occupants[selected] is {} plot&&F.Find(plot.Id) is {Crop.Length:>0} plant){  // ↳ Erst nach Wahl eines bewachsenen Beets die Legende durch die beiden Messungen ersetzen.
+            CompareCrowns(plant,other);  // ↳ Der übliche Vergleich am Boden bleibt rechts daneben erhalten.
+        }else if(climateLayer==1){  // ↳ Auf freien Flächen und nach dem Lösen wieder die Pfeile erklären.
             T("Norden oben   ·   Pfeile folgen der Luft am Ort   ·   Gold = Düse",140,733,492,16,Ink);  // ↳ Ruft T auf
             T("Kringel = Wirbel   ·   Dunkel 0 bis hell ≥ 10 m/s   ·   1 m je Feld",140,761,492,16,Fade);  // ↳ Ruft T auf
         }else{  // ↳ Ende von Bedingung climateLayer==1
@@ -361,7 +374,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(showWind){  // ↳ Führt den Zweig aus, wenn showWind
             SwitchButton(1035,168,190,41,windReference.HasValue?"Vergleich lösen":"Ort merken",  // ↳ Ruft SwitchButton auf
                 ()=>windReference=windReference.HasValue?null:sampleCell,windReference.HasValue,  // ↳ Übergibt ()=>windReference=windReference…
-                size:17,control:"Windvergleich",advice:"Merke ein Feld und wähle ein zweites. Mit den Pfeilen wechselst du die Fläche.");  // ↳ Übergibt 17
+                size:17,control:"Windvergleich",advice:"Merke einen Ort und wähle ein bepflanztes Beet. Vergleiche Böen für dieselbe Pflanze an beiden Orten. Mit den Pfeilen wechselst du die Fläche.");  // ↳ Zum Vergleich am Boden die Möglichkeit der Kronenmessung erklären.
         }  // ↳ Ende von Bedingung showWind
         Button(1236,168,221,41,"Im Hof zeigen",()=>{  // ↳ Bietet „Im Hof zeigen“ als Aktion an
             if(site!=null)App.Inspect(site.Id,true);  // ↳ Ruft App.Inspect auf, falls site!=null
@@ -380,7 +393,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Measure(3,"Verdunstung",$"{s.Evaporation:0.0} PP",$"Feuchte Luft {s.Humidity:0} %");  // ↳ Ruft Measure auf
         string light=sky.Height<0?"Nacht":shade?"Schatten":"direkte Sonne möglich";  // ↳ Initialisiert light mit je nach sky.Height<0 entweder "Nacht" oder shade?"Schatten":…
         ComparedWind=null;  // ↳ Setzt ComparedWind auf null
-        CropWind=CropDay=null;  // ↳ Setzt CropWind auf CropDay=null
+        CropDay=null;  // ↳ Den neuen Tageswert getrennt vom laufenden Höhenvergleich ermitteln.
         if(canRead&&showSoil){SoilPage(bed!);return;}  // ↳ Nur unter der gewohnten Messkarte umblättern.
         if(showWind){  // ↳ Führt den Zweig aus, wenn showWind
             var minutes=(int)F.Minutes;  // ↳ Initialisiert minutes mit (int)F.Minutes
