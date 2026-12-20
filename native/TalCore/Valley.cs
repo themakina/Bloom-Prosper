@@ -106,6 +106,7 @@ public sealed class State  // ↳ Definiert die Klasse State
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public RuleBook? Rules;  // ↳ Legt Rules vom Typ RuleBook? an
     public int Version=2;  // ↳ Initialisiert Version mit 2
     public uint Seed;  // ↳ Legt Seed vom Typ uint an
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public bool SeedWeather;  // ↳ Ohne Kennzeichen behalten ältere Höfe ihre bisherige Wetterfolge.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int VillageEdition;  // ↳ Legt VillageEdition vom Typ int an
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public int? MarketShift;  // ↳ Alte Ortspläne enthalten keinen Versatz, neue speichern auch die Mittellage ausdrücklich.
     public string Name="Mila",Village="";  // ↳ Legt Name, Village vom Typ string an
@@ -173,14 +174,17 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     public string Owner(int who)=>who switch{0=>S.Name, -1=>"Zu verkaufen", 1=>"Gemeinde "+S.Village,_=>Buyers.First(a=>a.Id==who).Name};  // ↳ Owner liefert den passenden Fall für who
     public static double Range(Site a,Site b)=>Math.Sqrt(Math.Pow(a.X-b.X,2)+Math.Pow(a.Z-b.Z,2));  // ↳ Range liefert Math.Sqrt(Math.Pow(a.X-b.X,2)+Math.Pow(a…
     public static Valley Create(uint seed,string name="Mila",bool male=false)=>Populate(seed,name,male,1,true);  // ↳ Create liefert Populate(seed,name,male,1,true)
-    public static Valley NewFarm(uint seed,string name="Mila",bool male=false)=>Populate(seed,name,male,2,true);  // ↳ Neue Höfe erhalten einen von fünf Fachmarktstandorten entlang der Dorfseite.
+    public static Valley NewFarm(uint seed,string name="Mila",bool male=false)=>NewFarm(seed,name,male,true);  // ↳ Neue Höfe erhalten standardmäßig Wetter nach Weltzahl und Spieltag.
+    public static Valley NewFarm(uint seed,bool seedWeather)=>NewFarm(seed,"Mila",false,seedWeather);  // ↳ Erlaubt dieselbe Wahl mit der üblichen Startfigur.
+    public static Valley NewFarm(uint seed,string name,bool male,bool seedWeather)=>Populate(seed,name,male,2,true,seedWeather);  // ↳ Die Wahl ändert weder Ortsgrundriss noch Marktstandort.
+    double ForecastRoll(int day)=>Wind.Noise(S.Seed^0x57455454u,0,0,day);  // ↳ Die Kennung „WETT“ trennt den Wetterwurf von Wind und Boden. Der Spieltag bleibt auch bei geänderter Saisonlänge eindeutig.
     static uint VillageDraw(uint rng)=>unchecked(rng*1664525u+1013904223u);  // ↳ VillageDraw liefert unchecked(rng*1664525u+1013904223u)
     public static int VillageTurn(uint seed)=>(int)(VillageDraw(VillageDraw(seed))>>30);  // ↳ VillageTurn liefert (int)(VillageDraw(VillageDraw(seed))>>30)
-    internal static Valley Populate(uint seed,string name,bool male,int edition,bool lake=false){  // ↳ Definiert Populate mit Rückgabetyp Valley
+    internal static Valley Populate(uint seed,string name,bool male,int edition,bool lake=false,bool seedWeather=false){  // ↳ Bestehende Grundrissprüfungen und Vergleichshöfe wechseln die Wetterregel nicht.
         uint rng=seed;  // ↳ Initialisiert rng mit seed
         int Draw(int max){rng=VillageDraw(rng);return (int)((ulong)rng*(uint)max>>32);}  // ↳ Definiert die lokale Funktion Draw
         string[] names=["Lindenau","Brückfeld","Auengrund","Wiesenried","Talbach","Seeburg","Erlenau","Hainrode"];  // ↳ Initialisiert names mit ["Lindenau","Brückfeld","Auengrund"…
-        var s=new State{Seed=seed,Name=Clean(name),Male=male,Village=names[Draw(names.Length)],Farm=new Game(null,seed,Content).S};  // ↳ Initialisiert s mit ein neues Objekt vom Typ State
+        var s=new State{Seed=seed,SeedWeather=seedWeather,Name=Clean(name),Male=male,Village=names[Draw(names.Length)],Farm=new Game(null,seed,Content).S};  // ↳ Legt die Wetterregel beim Gründen einmal fest.
         var f=s.Farm;  // ↳ Initialisiert f mit s.Farm
         InitFishery(s,lake);  // ↳ Ruft InitFishery auf
         StartGarden(s);  // ↳ Ruft StartGarden mit s auf
@@ -240,7 +244,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         S = s;  // ↳ Setzt S auf s
         foreach(var site in s.Sites)if(site.Form!=null&&s.Farm.Find(site.Id) is {} bed)bed.SquareMetres=site.Area;  // ↳ Verarbeitet jedes site aus s.Sites
         Game = new(s.Farm, s.Seed, Content) { RainStoredInSoil = true, RaisedBed = t=>By(t.Id)?.Raised==true,  // ↳ Setzt Game auf eine neue Instanz mit (s.Farm, s.Seed, Content)
-            Deliveries = this, Conditions = Response, Scarcity = Scarcity, Daybreak = DryDawn };  // ↳ Setzt Deliveries auf this
+            Deliveries = this, Conditions = Response, Scarcity = Scarcity, Daybreak = DryDawn,  // ↳ Regionale Wirkungsketten bleiben an denselben Tageswechsel gebunden.
+            WeatherDraw = s.SeedWeather ? ForecastRoll : null };  // ↳ Beim Laden nur die gespeicherte Regel verbinden und die angekündigte Witterung übernehmen.
         Hall=new(Market.Dir,s.MarketShift??0);  // ↳ Rekonstruiert den Fachmarkt vor dem Wegenetz, bei alten Höfen in der ursprünglichen Mittellage.
         Map = MapFor(S.Sites);  // ↳ Setzt Map auf MapFor(S.Sites)
         confirmedDeal=DealState();  // ↳ Bindet beim Laden auch die Beträge und den Fortschritt alter Verträge.

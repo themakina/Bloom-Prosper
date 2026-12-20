@@ -19,6 +19,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
     internal string Panel="",Tool="look",Crop="radish",Plan="stand",Overlay="",Note="";  // ↳ Legt Panel, Tool, Crop, Plan, Overlay, Note vom Typ string an
     internal int Selected,PlanTurn,Moving,Speed=1,Slot=1,PendingSlot,OfferId,Amount=6;  // ↳ Legt Selected, PlanTurn, Moving, Speed, Slot, PendingSlot, OfferId, Amount vom Typ int an
     internal bool Staff,Paused,Creating,Male,RemovePrompt,ReloadPrompt,QuickCamera;  // ↳ Legt Staff, Paused, Creating, Male, RemovePrompt, ReloadPrompt, QuickCamera vom Typ bool an
+    internal bool SeedWeather=true;  // ↳ Die Wetterwahl gehört bis zum Start nur zum Gründungsentwurf.
     internal float NoteTime,WakeTime;  // ↳ Legt NoteTime, WakeTime vom Typ float an
     internal Cell? Drag,Hover,PlotKey;  // ↳ Legt Drag, Hover, PlotKey vom Typ Cell? an
     internal HashSet<int> GroupIds=[];  // ↳ Initialisiert GroupIds mit []
@@ -193,6 +194,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
     }  // ↳ Ende von LoadWorld
     internal void Personal(bool create,int slot){  // ↳ Definiert die Aktion Personal
         PendingSlot=slot;Creating=create;RemovePrompt=false;Male=!create&&V.S.Male;  // ↳ Setzt PendingSlot auf slot
+        if(create)SeedWeather=true;  // ↳ Jeder neue Gründungsversuch beginnt mit vergleichbarem Wetter, auch nach Abbruch.
         Field.Text=create?"Mila":V.S.Name;Seed.Text=(create?RandomSeed():V.S.Seed).ToString();  // ↳ Setzt Field.Text auf je nach create entweder "Mila" oder V.S.Name
         Field.Visible=true;Seed.Visible=create;Field.GrabFocus();Field.SelectAll();  // ↳ Setzt Field.Visible auf true
     }  // ↳ Ende von Personal
@@ -203,7 +205,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
             if(key.Error is {} problem){Tell(problem);return;}  // ↳ Vor dem Speichern beide Spielstände unverändert lassen
             if(Store.Exists(PendingSlot)){Tell("Dieser Platz ist belegt.");return;}  // ↳ Führt den Zweig aus, wenn Store.Exists(PendingSlot)
             if(loaded&&!Save(false))return;  // ↳ Beendet den Aufruf, falls loaded&&!Save(false)
-            var next=Valley.NewFarm(key.Number,name,Male);  // ↳ Neue Welt aus dem angezeigten Zahlenschlüssel mit der gewählten Figur aufbauen
+            var next=Valley.NewFarm(key.Number,name,Male,SeedWeather);  // ↳ Erst bei der bestätigten Gründung übernimmt der neue Hof die Wetterregel.
             try { Store.Create(PendingSlot,next); }  // ↳ Beginnt den Abschnitt mit Fehlerbehandlung
             catch (Exception e) when (e is IOException or InvalidDataException or UnauthorizedAccessException)  // ↳ Behandelt Exception
             { Tell("Neuer Hof konnte nicht gespeichert werden. "+e.Message);return; }  // ↳ Beginn von Fehlerbehandlung

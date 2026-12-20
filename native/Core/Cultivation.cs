@@ -22,6 +22,7 @@ public sealed partial class Game  // ↳ Definiert die Klasse Game
     // percent. Neither hook may draw from the farm's random sequence.
     public Action<Report>? Daybreak {get;init;}  // ↳ Definiert die Eigenschaft Daybreak vom Typ Action<Report>?
     public Func<string,int>? Scarcity {get;init;}  // ↳ Definiert die Eigenschaft Scarcity vom Typ Func<string,int>?
+    public Func<int,double>? WeatherDraw {get;init;}  // ↳ Die Region kann den Wetterwert für einen bestimmten Spieltag unabhängig vom Hofbetrieb liefern.
     GrowthImpact Impact(Tile t)=>Conditions?.Invoke(t)??default;  // ↳ Impact liefert Conditions?.Invoke(t… oder ersatzweise default
     public int Moisture(Tile t)=>t.Water||!RainStoredInSoil&&(S.Weather=="rain"||S.Tiles.Any(o=>o.Kind=="sprinkler"&&(o.Pos-t.Pos).Cells<=1.55))  // ↳ Moisture liefert je nach t.Water||!RainStoredInSoi… entweder 100 oder S.Options…
         ?100:S.Options.Reserve?t.Soil.Moisture:0;  // ↳ Ergänzt die Deklaration von Moisture
@@ -245,7 +246,9 @@ public sealed partial class Game  // ↳ Definiert die Klasse Game
                 g.WeeklyDemand?(S.Day%7 is 4 or 5?1.12:S.Day%7==0?.92:1):Math.Clamp(.65*m.Interest+.35*(.73+.54*Rand()),.82,1.18);  // ↳ Vervollständigt die Zuweisung an m.Interest
         }  // ↳ Ende von CloseDay
         S.Day++;S.Calendar++;S.Minutes=420;S.Weather=S.Forecast;S.DailySeed=false;  // ↳ Erhöht S.Day um eins
-        var w=Rand();bool winter=(S.Calendar+1)/S.Options.Length%4==3;  // ↳ Initialisiert w mit Rand()
+        double previous=Rand();  // ↳ Auch bei eigenständigem Wetter bleibt dieser Zug für die spätere Folge der Hofereignisse erhalten.
+        double w=WeatherDraw?.Invoke(S.Day+1)??previous;  // ↳ Heute gilt bereits die gestrige Vorhersage. Erst die nächste entsteht hier.
+        bool winter=(S.Calendar+1)/S.Options.Length%4==3;  // ↳ Für Schnee zählt weiterhin die Jahreszeit am angekündigten Tag.
         S.Forecast=w<.26?(winter?"snow":"rain"):w<.48?"cloud":w<.55?"mist":winter&&w>.83?"snow":"sun";  // ↳ Setzt S.Forecast auf je nach w<.26 entweder (winter?"snow":"r… oder w<.48?"cloud":w<…
         Daybreak?.Invoke(r);  // ↳ Setzt CloseDay fort
         foreach(var k in Book.Goods.Keys)r.Delta[k]=Price(k)-S.Market[k].History[^1];  // ↳ Verarbeitet jedes k aus Book.Goods.Keys

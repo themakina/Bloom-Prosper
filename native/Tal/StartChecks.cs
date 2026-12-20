@@ -142,10 +142,48 @@ public partial class Main  // ↳ Definiert die Klasse Main
         }finally{Store=primary;Slot=slot;}  // ↳ Keine fremden Teststände bearbeiten
     }  // ↳ Ende der Weltanlageprobe
 
+    IEnumerable<int> SeedWeatherChecks(){  // ↳ Prüft beide Wetterregeln über die echte Hofgründung mit demselben Welt-Seed.
+        phase="Wetterwahl";var primary=Store;int slot=Slot,scale=Desk.Text;  // ↳ Bewahrt Speicherziel und Schriftgröße der übrigen Proben.
+        Store=new(System.IO.Path.Combine(QaDir,"wetterwahl",Guid.NewGuid().ToString("N")));  // ↳ Verwendet drei eigene Testplätze ohne Zugriff auf persönliche Höfe.
+        try{  // ↳ Stellt die Einstellungen auch bei abgebrochener Probe wieder her.
+            Desk.Text=120;Slot=1;LoadWorld(Valley.Create(263));Must(Save(false),"Ausgangshof sichern");  // ↳ Der alte Hof bleibt im bisherigen Wettermodus.
+            const string fixedText="Wetter nach Welt-Seed",freeText="Wetter nach Spielverlauf";  // ↳ Erwartet unterscheidbare Angaben zu den beiden gespeicherten Regeln.
+            Open("profiles");yield return 0;yield return 0;  // ↳ Wartet auf die tatsächlichen Speicherplätze.
+            Must(!V.S.SeedWeather&&Ui.FarmWeatherText==freeText,"Bisheriges Wetter am Ausgangshof");  // ↳ Eine neue Voreinstellung darf die alte Welt nicht umstellen.
+            Hit("Neues Spiel");yield return 0;  // ↳ Öffnet die Gründung vor dem ersten Abbruch.
+            var weather=Ui.Widget<CheckButton>("seed.weather");var dice=Ui.ActionArea("Neu würfeln");  // ↳ Ermittelt die realen Bedienflächen im Speicherfenster.
+            Must(weather.Visible&&weather.ButtonPressed&&weather.Text==fixedText&&dice.HasArea()&&dice.End.X<=weather.GetGlobalRect().Position.X,  // ↳ Der Schalter startet rechts neben dem Würfelknopf eingeschaltet.
+                "Wetterwahl neben dem Würfelknopf");Ui.AuditPremium();  // ↳ Prüft die belegten Flächen bei 120 Prozent Schriftgröße.
+            weather.ButtonPressed=false;yield return 0;Hit("Zurück");yield return 0;  // ↳ Verwirft die Änderung vor jeder Gründung.
+            Must(!weather.Visible&&!Creating&&Slot==1&&!Store.Exists(2)&&!Store.Exists(3)&&Ui.FarmWeatherText==freeText,"Abbruch ohne neuen Hof");  // ↳ Der Abbruch darf keinen freien Platz belegen.
+            Hit("Neues Spiel");yield return 0;  // ↳ Die abgebrochene Einstellung darf nicht als neue Vorgabe dienen.
+            Must(weather.Visible&&weather.ButtonPressed&&SeedWeather,"Wetterwahl nach Abbruch wieder eingeschaltet");  // ↳ Prüft sowohl die Anzeige als auch die noch ungespeicherte Wahl.
+            int seeded=PendingSlot;Seed.Text="734";yield return 0;Hit("Spiel starten");yield return 0;  // ↳ Übernimmt den vorgeschlagenen Modus auf dem ersten freien Platz.
+            Must(Slot==seeded&&V.S.Seed==734&&V.S.SeedWeather&&Store.Load(seeded).S.SeedWeather,"Weltwetter bei der ersten Gründung gespeichert");  // ↳ Schon der unmittelbar angelegte Spielstand muss die Wahl enthalten.
+            Open("profiles");yield return 0;Must(Ui.FarmWeatherText==fixedText,"Weltwetter im Profil");  // ↳ Zeigt die tatsächliche Regel des ersten neuen Hofes.
+            Hit("Neues Spiel");yield return 0;int variable=PendingSlot;  // ↳ Nutzt den verbliebenen freien Platz für die Gegenprobe.
+            weather.ButtonPressed=false;Seed.Text="-1";yield return 0;Hit("Neu würfeln");yield return 0;  // ↳ Der ungültige Schlüssel macht das Ersetzen durch eine neue Zahl eindeutig.
+            Must(uint.TryParse(Seed.Text,out _)&&!weather.ButtonPressed&&!SeedWeather&&Ui.HasAction("Spiel starten")&&!Store.Exists(variable),  // ↳ Würfeln verändert die gewählte Wetterregel und den Speicherplatz nicht.
+                "Neuer Schlüssel bei weiterhin ausgeschaltetem Weltwetter");  // ↳ Die gültige Zahl erlaubt wieder die Gründung.
+            Seed.Text="734";yield return 0;Hit("Spiel starten");yield return 0;  // ↳ Gründet den zweiten Hof mit identischer Zahl und ausgeschalteter Option.
+            Must(variable!=seeded&&Slot==variable&&V.S.Seed==734&&!V.S.SeedWeather&&!Store.Load(variable).S.SeedWeather,"Spielverlauf trotz gleicher Zahl");  // ↳ Die Wetterregel ist unabhängig von der Wahl des Welt-Seeds.
+            foreach(int target in new[]{seeded,variable}){  // ↳ Wechselt in beide Richtungen durch die sichtbare Platzauswahl.
+                Open("profiles");yield return 0;Hit("Jetzt speichern");yield return 0;Hit("Laden "+target);yield return 0;  // ↳ Schreibt die aktuelle Welt und lädt die jeweils andere.
+                Must(Slot==target&&V.S.Seed==734&&V.S.SeedWeather==(target==seeded)&&!Store.Recovered,"Wetterregel nach Laden von Platz "+target);  // ↳ Prüft den Hauptstand und schließt das Laden einer Sicherung aus.
+                Open("profiles");yield return 0;Ui.AuditPremium();  // ↳ Kontrolliert nach dem Wechsel auch die sichtbare Zuordnung.
+                Must(Ui.FarmWeatherText==(target==seeded?fixedText:freeText),"Aktive Wetterregel nach Hofwechsel");  // ↳ Die letzte Gründungswahl darf hier nicht die Anzeige bestimmen.
+                Hit("Figur anpassen");yield return 0;Must(!weather.Visible,"Keine Wetteränderung beim Anpassen der Figur");  // ↳ Die Gründungsoption steht einem bestehenden Hof nicht zur Verfügung.
+                Hit("Zurück");yield return 0;  // ↳ Verlässt die Profilbearbeitung ohne Änderung.
+            }  // ↳ Beide Höfe wurden regulär gespeichert und geladen.
+            Must(Store.Load(1).S is {Seed:263,SeedWeather:false},"Ausgangshof unverändert");  // ↳ Kontrolliert zusätzlich den dritten Speicherplatz.
+            GD.Print("OK WETTERWAHL 3D · 120 % · Abbruch und Neuöffnung, Würfeln, zwei Höfe mit Seed 734, beide Wetterregeln gespeichert und geladen");  // ↳ Belegt die Bedienung und Speicherung, keine mehrjährige Wetterstatistik.
+        }finally{Store=primary;Slot=slot;Desk.Text=scale;}  // ↳ Gibt die Testumgebung an die nächste Probe zurück.
+    }  // ↳ Ende der Wetterwahl.
     IEnumerable<int> StartChecks(){  // ↳ Definiert StartChecks mit Rückgabetyp IEnumerable<int>
         if(!Testing)throw new InvalidOperationException("Nur im isolierten Testhof.");  // ↳ Lehnt die Eingabe mit InvalidOperationException ab, falls !Testing
         foreach(int frame in MeadowFocusChecks())yield return frame;  // ↳ Prüft die Fokuswechsel vor der unabhängigen Lernwegprobe.
         if(OS.GetCmdlineUserArgs().Contains("--tal-fokus"))yield break;  // ↳ Der gesonderte Grafiklauf misst nur die betroffenen Ansichten.
+        foreach(var frame in SeedWeatherChecks())yield return frame;  // ↳ Prüft die Gründungsoption getrennt von der vorhandenen Schlüsselprobe.
         foreach(var frame in WorldSeedChecks())yield return frame;  // ↳ Weltanlage vor dem eigentlichen Hofeinstieg prüfen
         foreach(var frame in BrushGuideChecks())yield return frame;  // ↳ Prüft die Korrektur eines Pinselentwurfs auf einem eigenen Hof.
         phase="Einstieg";  // ↳ Setzt phase auf "Einstieg"
