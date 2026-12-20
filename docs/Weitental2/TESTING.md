@@ -2,6 +2,23 @@
 
 ## Dorfhandel und Teilabholung
 
+[Spielcode 8cc2db58031d](https://github.com/themakina/Bloom-Prosper/commit/8cc2db58031d25fd423131ae677b724467fbbff58df48e1a4b9170447480b130) · [Prüfstand f803888f618c](https://github.com/themakina/Bloom-Prosper/commit/f803888f618cc29bc1ab2b970c7cf54de6d22d1278a6a7416efa8cf06ed732bd) · [Linux-Protokoll](Tests31/Weltvergleich-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Weltvergleich-Linux.txt 'Fachmarktkasse, Teilabholung und 100 Jahre Dorfhandel unter Linux. Teilversuch mit zugeführter Ware und Tagesaushilfe. Gesamtwirtschaft und persönliche Spielprobe offen.' --regen --tal-regen --tal-kauf --tal-betrieb --preiswege --preisschutz --regeln --tal-regeln --weltvergleich
+```
+
+**Ergebnis des Teilversuchs.** Beide Höfe durchlaufen je 5.600 Tage. Die 100 Jahresvergleiche stimmen überein. Alle 16.331 Ladungen ergeben beim sofortigen Speichern wieder dieselben Daten. Davon liegen 11.033 mitten auf einem Weg der Spielfigur mit anschließendem Wegstück und 2.248 auf einem solchen Weg der Aushilfe.
+
+| Konto | Gegenprobe für 100 Jahre |
+|---|---|
+| Hofbestand | 30.777 zugeführte Stück minus 27.631 Verkäufe und 3.139 Verluste lassen 7 Stück übrig. |
+| Vorrat im Dorf | Von 27.631 gekauften Stück werden 26.980 verbraucht. 645 gehen verloren. 6 bleiben übrig. |
+| Hofkasse | 19.680,00 € nach Einrichtung plus 420.352,25 € Umsatz minus 16.812,00 € für Arbeit und 202,29 € für Kühlung ergeben 423.017,96 €. |
+| Vier Haushalte | 687,00 € plus 48,00 € vor Ort und 433.067,71 € von außerhalb minus 420.352,25 € auf dem Hof und 12.905,15 € im Fachmarkt ergeben 545,31 €. |
+| Fachmarkt | 706 Packungen verkauft und 706 nachgefüllt. 240,00 € plus 12.905,15 € Umsatz minus 8.509,86 € Einkauf ergeben 4.635,29 €. |
+| Drei Nachbarn | Die drei Betriebe liefern 900, 902 und 1.102 Mal. Die Prüfung unterscheidet Lieferungen und einzelne Stücke. |
+
 **BP-111.02, BP-065.09 und BP-115.03.** Drei Säcke Kompost und eine Saatpackung bezahlen. Mit Schubkarre passt alles auf eine Fahrt. An der Rampe „Nur eine Fahrt“ für Mira wählen. Nach dem Laden unterwegs mit zwei Säcken müssen ein Sack und die Erbsensaat offen bleiben. Diese selbst abholen. Nur die Zahlung von 19,50 € und ein Weg der Tagesaushilfe zählen.
 
 **BP-065.10 und BP-066.03.** Im Fachmarkt kann ein Stammkunde zwischen Entnahme und Kasse ein Bauteil vom Hof kaufen. In der Probe bleiben ihm danach 80,00 €. Den Artikel für 42,47 € muss er zurücklegen. Bleiben nach beiden Käufen dagegen genau 80,00 €, kann er beide bezahlen. Einen Cent darunter bleibt die Packung im Regal. Nach einem Lohnzugang den nächsten Einkauf prüfen.

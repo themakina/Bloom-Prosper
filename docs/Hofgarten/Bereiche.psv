@@ -17,7 +17,8 @@
 041|Client|native/Tal|BinModel CompostWindow
 050 051|Client|native/Tal|BirdView Roost FlockWindow
 100|Client|native/Tal|CameraRig
-065 062 018|Client|native/Tal|CentreArchitecture CentrePanel CentreView MarketMotion Merchandise Pavilion Storefront
+065 062 018|Client|native/Tal|CentreArchitecture CentreView MarketMotion Merchandise Pavilion Storefront
+065 062 018 111|Client|native/Tal|CentrePanel
 090 094 038 064|Client|native/Tal|ChronicleWindow
 068|Client|native/Tal|ColdWindow Refrigeration
 017 021|Client|native/Tal|ConstructionPanel
@@ -93,7 +94,7 @@
 013|Clienttest|native/Tal|EarthChecks
 047|Clienttest|native/Tal|FishingChecks
 064 068 065 136 133 134|Clienttest|native/Tal|FreightChecks
-065 062 136 058 081|Clienttest|native/Tal|HallChecks
+065 062 136 058 081 111|Clienttest|native/Tal|HallChecks
 060|Clienttest|native/Tal|HarvestChecks
 105 134|Clienttest|native/Tal|InteractionChecks
 024 025 071|Clienttest|native/Tal|MorningChecks
@@ -139,7 +140,9 @@
 042|Kern|native/TalCore|Irrigation
 015 016|Kern|native/TalCore|LinearBuild
 063|Kern|native/TalCore|LotReview
-065 062|Kern|native/TalCore|Bargains MarketHall Preorders Regalplan.psv Provision Returns ShopFloor ShoppingRoute SupplyChain TillQueue VillageShoppers
+065 062|Kern|native/TalCore|Bargains MarketHall Preorders Regalplan.psv Provision Returns ShopFloor ShoppingRoute SupplyChain
+065 062 066 115|Kern|native/TalCore|TillQueue
+065 062 066|Kern|native/TalCore|VillageShoppers
 004 069|Kern|native/TalCore|Midnight
 058 080|Kern|native/TalCore|Neighbourhood
 018 065|Kern|native/TalCore|Nursery Gartencenter.json
@@ -183,7 +186,7 @@
 024 115|Kerntest|native/TalTests|MorningTests
 040|Kerntest|native/TalTests|GardenTrials
 137 031 136 094|Kerntest|native/TalTests|GuideTests
-065 062 111 115|Kerntest|native/TalTests|HallTests
+065 062 111 115 066|Kerntest|native/TalTests|HallTests
 065 062|Kerntest|native/TalTests|ProvisionTests
 060 061|Kerntest|native/TalTests|RouteTrials
 110|Kerntest|native/TalTests|IntegrityTests SaveTrial

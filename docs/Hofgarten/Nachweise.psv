@@ -863,3 +863,6 @@ kleinstesmodell|TalCore/DeviceBenchmark.cs|TalTests/DeviceBenchmarkTests.cs|Ruec
 viertelbesuch|Tal/StoreWindow.cs|Tal/HallChecks.cs|Rueckhaltspiel|OK VIERTELBESUCH ·|QuarterSceneChecks
 profilhilfe|Tal/GuideSheet.cs|Tal/MindDeskChecks.cs|Rueckhaltspiel|OK PROFILHILFE ·|MindDeskChecks
 chronikgericht3d|Tal/ChronicleWindow.cs|Tal/ShowChecks.cs|Rueckhaltspiel|OK CHRONIKGERICHT 3D ·|ShowChecks
+weltvergleich|TalTests/LogisticsMatrix.cs|TalTests/LogisticsMatrix.cs|Weltvergleichkern|OK WELTVERGLEICH ·|WorldYears
+rampenfahrt|Tal/CentrePanel.cs|Tal/HallChecks.cs|Weltvergleichspiel|OK RAMPENFAHRT ·|MixedDockChecks
+lebensmittelreserve|TalCore/TillQueue.cs|TalTests/HallTests.cs|Weltvergleichkern|OK LEBENSMITTELRESERVE ·|VillageFoodReserve
