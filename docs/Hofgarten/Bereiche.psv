@@ -37,13 +37,13 @@
 056|Client|native/Tal|FarmWindow RestWindow
 138|Client|native/Tal|FieldGuide
 106|Client|native/Tal|FieldMap NatureRules SpecimenPage
-103 106 134|Client|native/Tal|NatureInspector
+103 106 134 032|Client|native/Tal|NatureInspector
 072 007|Client|native/Tal|FinanceWindow
 047|Client|native/Tal|FishingWindow Waterfront WaterLight
 064 133 134 136 065 070 094 066|Client|native/Tal|FreightWindow
 066 064|Client|native/Tal|BudgetBook
 024 042|Client|native/Tal|GardenPanelRoute MorningPanel RouteBookWindow
-136 094|Client|native/Tal|GuideSheet
+136 094 081 084|Client|native/Tal|GuideSheet
 140 017 030|Client|native/Tal|Handles
 140 017 030 031 046|Client|native/Tal|Sketch SketchPanel FreeDrawing InkStroke InkPanel
 060 061|Client|native/Tal|HarvestPanel
@@ -55,7 +55,7 @@
 101 011|Client|native/Tal|Landscape Thicket ValleyScenery WildGrowth MeadowForms TerrainSkin SurfaceSet VillageArchitecture
 101 011 030 058 134|Client|native/Tal|WorldView
 015 101 103|Client|native/Tal|Lanes
-003 105 134 030 031|Client|native/Tal|Main
+003 105 134 030 031 081 082|Client|native/Tal|Main
 003 105 134|Client|native/Tal|Main.tscn
 117|Messwerkzeug|native/Tal|MarketProfile RenderMonitor
 117 015 101|Messwerkzeug|native/Tal|VisualBenchmark
@@ -73,7 +73,8 @@
 065 067|Client|native/Tal|StandBids
 065 067 066|Client|native/Tal|VillageMarket
 065 139 031 066 106|Client|native/Tal|SeedShopping
-065 139|Client|native/Tal|ShoppingGuide StoreWindow
+065 139|Client|native/Tal|ShoppingGuide
+065 139 058|Client|native/Tal|StoreWindow
 120|Client|native/Tal|SquareBatch VisualSettings VisualWindow
 039 038|Client|native/Tal|StudyWindow
 039|Client|native/Tal|TrialView
@@ -265,12 +266,12 @@
 081 084|Kern|native/TalCore|LocalReasoning ModelAdvice DeviceBenchmark
 085 065|Kern|native/TalCore|NeighbourBid
 080 032 022|Kern|native/TalCore|FieldAdvisor CarePlanner LivingWorld
-081 132 084|Client|native/Tal|DeviceWindow IntelligenceWindow
+081 132 084 082|Client|native/Tal|DeviceWindow IntelligenceWindow
 085 065 080 066|Client|native/Tal|TalkWindow
 085 065 080|Client|native/Tal|DayPlanner
 080 083 086|Client|native/Tal|ValleyPulse
-085 132|Clienttest|native/Tal|MindChecks
-080 083 091|Clienttest|native/Tal|MindDeskChecks
+085 132 081 082|Clienttest|native/Tal|MindChecks
+080 083 091 081 084|Clienttest|native/Tal|MindDeskChecks
 081 080 083 091|Clienttest|native/Tal|MindLiveChecks
 082 080 081 083 084 085|Kerntest|native/TalTests|IntelligenceTests ReasoningTests WorldMindTests DeviceBenchmarkTests
 080 081 083 086 091|Kerntest|native/TalTests|WorldDecisionTests RealModelTests
@@ -303,7 +304,7 @@
 101 114|Asset|native/Tools/Blender|pflanzen.py Gartenformen.blend
 134 024 021|Kern|native/TalCore|WorldActions
 134 024 021|Kerntest|native/TalTests|WorldActionTests
-134 133|Client|native/Tal|WorldMenu
+134 133 032|Client|native/Tal|WorldMenu
 021 102|Client|native/Tal|SeatMotion
 134 021 032|Clienttest|native/Tal|WorldChecks
 025 024 057 064|Kern|native/TalCore|CrewWork Workforce Roster Personal.psv

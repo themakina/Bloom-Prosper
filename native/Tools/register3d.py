@@ -408,6 +408,10 @@ LOG.update(Bewuchsvergleichkern="Spielgefuehl-Linux")  # ↳ Der Saisonvergleich
 PROBE_TYPES.update(Bewuchsvergleichkern="Kern")  # ↳ Die Höfe laufen ohne Spieloberfläche.
 EVIDENCE.update(Bewuchsvergleichkern="Bewuchs und bytegleiche Spielstände an den Saisonwechseln")  # ↳ Die Prüfung vergleicht den durchlaufenden Hof mit der neu geladenen Kopie.
 
+LOG.update(Rueckhaltkern="Rueckhalt-Linux", Rueckhaltspiel="Rueckhalt-Linux")  # ↳ Beide Prüfarten gehören zum selben Durchlauf.
+PROBE_TYPES.update(Rueckhaltkern="Kern", Rueckhaltspiel="Spiel")  # ↳ Die Ortsauskunft wird im Kern geprüft.
+EVIDENCE.update(Rueckhaltkern="Starthäuser, Zuzug und simulierte Antwortzeiten", Rueckhaltspiel="Gerätewahl, Pflanzenrat bei Ausfall, Ortsentwicklung und Speisekarte")  # ↳ Keine Einrichtung oder Antwort eines echten Modells voraussetzen.
+
 LOG.update(Spielgefuehlkern="Spielgefuehl-Linux", Spielgefuehlspiel="Spielgefuehl-Linux")  # ↳ Die fünf Prüfungen beziehen sich auf denselben Spielstand.
 PROBE_TYPES.update(Spielgefuehlkern="Kern", Spielgefuehlspiel="Spiel")  # ↳ Die Bedienprobe läuft getrennt vom fachlichen Vergleich.
 EVIDENCE.update(Spielgefuehlkern="Kreuzung und Pflege mit zwei Schichten", Spielgefuehlspiel="Beetzeichen und simulierte Pflegewege")  # ↳ Keine persönliche Hörprobe oder Bildmessung ableiten.
