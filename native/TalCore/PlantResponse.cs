@@ -88,7 +88,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             }  // ↳ Ende von Zählschleife
         }  // ↳ Ende von InspectPlant
         int visits=traits.Flowers&&t.Age*2>=t.Definition.Days&&!t.Ready&&!sky.Glass?  // ↳ Ordnet den Bestäubungsbonus ausschließlich blühenden Freilandkulturen zu.
-            3*(activity??BeeFlights()).Count(v=>v.Bed==t.Id):0;  // ↳ Ergänzt Risk um 3*(activity??BeeFlights()).Count(v=>…
+            3*(activity??BeeFlights()).Count(v=>v.Bed==t.Id)+HiveVisits():0;  // ↳ Wildbienenbesuche und Punkte der Honigbienen teilen sich die neun Punkte darunter, kein Besuch zählt doppelt.
         int pollination=F.Season==3?0:Clamp(41+Math.Min(9,visits)+Min(18,diversity)+(count==0?17:flowers/count/7)  // ↳ Setzt pollination auf F.Season==3?0:Clamp(41+Math.Min(9…
             +(F.Weather=="sun"?21:F.Weather is "rain" or "snow"?-18:4)-(sky.Glass?16:0)  // ↳ Ergänzt die Argumente von Clamp
             -(int)Max(0,sky.Breeze-4)*3,0,100);  // ↳ Ergänzt die Argumente von Clamp

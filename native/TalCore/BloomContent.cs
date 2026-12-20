@@ -222,6 +222,10 @@ public sealed class BloomContent  // ↳ Definiert die Klasse BloomContent
                 p==null?[]:["ware."+p.Key],p==null?"":"PlantBook · "+p.Key,string.Join(',',f.Evidence.Split(',').Select(k=>"flora:"+k)),p!=null);  // ↳ Übergibt p==null?[]:["ware."+p.Key]
         }  // ↳ Ende von Schleife über plants.Names.Values
         foreach(var (k,v) in book.Goods){  // ↳ Setzt Project fort
+            if(Apiary.IsGood(k)){  // ↳ Honig und Wachs haben schon eigene Katalogkarten (ware.json) mit Beschreibung und Verweisen.
+                Live(Groups["ware"].Entries.Single(e=>e.Id=="ware."+k),"Apiary · "+k,"native/TalTests/ApiaryTests.cs · "+v.Name);  // ↳ Die vorhandene Karte wird spielbar und belegt, keine zweite Karte.
+                continue;  // ↳ Weiter mit der nächsten Ware.
+            }  // ↳ Ende der Imkereiwaren.
             string[] links=plants.Profiles.TryGetValue(k,out var p)?[p.Ref]:book.Recipe(k)?["rezept."+k]:k=="egg"?["tier.huhn"]:["tier."+k];  // ↳ Initialisiert links mit je nach plants.Profiles… entweder [p.Ref] oder book.Recipe(k)?…
             Add("ware","ware."+k,v.Name,book.Recipe(k)?"Küchenware":"Frischware",Euro.Show(v.Base)+" Grundpreis. "+v.Note,links,"Waren · "+k);  // ↳ Ruft Add auf
             if(book.Crop(k))Add("saat","saat."+k,v.Name+" · Saatgut","Saatportion",Euro.Show(v.Seed)+" je Portion. "+p!.Guidance,[p.Ref,"ware."+k],"PlantBook · "+k);  // ↳ Ruft Add auf, falls book.Crop(k)
@@ -232,7 +236,7 @@ public sealed class BloomContent  // ↳ Definiert die Klasse BloomContent
         foreach(var (k,v) in Spec.All){  // ↳ Setzt Project fort
             if(k is "chair" or "parasol")continue;  // ↳ Bewegliche Terrassenteile erhalten keinen weiteren Kauf oder Bauplan im Katalog.
             string g=k switch{"pump" or "well" or "path" or "lantern"=>"netz","terrace" or "border" or "wood" or "lamp" or "fence"=>"dekor",_=>"bau"};  // ↳ Initialisiert g mit den passenden Fall für k
-            Add(g,g+"."+k,v.Name,Spec.Buildable.Contains(k)?"Planbar":"Weltobjekt",v.Benefit+(v.Price>0?" Grundpreis "+Euro.Show(v.Price):""),  // ↳ Ruft Add auf
+            Add(g,g+"."+k,v.Name,Valley.Plannable(k)?"Planbar":"Weltobjekt",v.Benefit+(v.Price>0?" Grundpreis "+Euro.Show(v.Price):""),  // ↳ Baupläne und der Bienenstand gelten als planbar, übrige Bauten als Weltobjekt.
                 k=="apple"?["FL-004"]:[], "WorldView · "+k,play:k is not ("border" or "lantern"));  // ↳ Übergibt k=="apple"?["FL-004"]:[]
         }  // ↳ Ende von Project
         foreach(var p in Fishery.Species)Add("tier","tier."+p.Key,p.Name,"Fisch",p.Latin+" · Besatz "+Euro.Show(p.StockPrice),["bau.pond","ware."+p.Key],"Fishery · "+p.Key);  // ↳ Verarbeitet jedes p aus Fishery.Species
@@ -247,6 +251,7 @@ public sealed class BloomContent  // ↳ Definiert die Klasse BloomContent
         battery.Dependencies=["modul.kalt","netz.pv"];  // ↳ Erst die Kühlzelle mit eigenem Solardach kann einen Speicher aufnehmen.
         Live(battery,"Refrigeration · Batteriespeicher");  // ↳ Der Einbau erfolgt in der Kühltechnik am Schuppen.
         Live(Groups["tier"].Entries.Single(e=>e.Id=="tier.huhn"),"Flock · coop");  // ↳ Ruft Live auf
+        Live(Groups["tier"].Entries.Single(e=>e.Id=="tier.biene"),"Apiary · hive","native/TalTests/ApiaryTests.cs · Bienenvolk");  // ↳ Das Bienenvolk lebt am Bienenstand (BP-052.01).
         Live(Groups["werk"].Entries.Single(e=>e.Id=="werk.angel"),"Fishery · rod");  // ↳ Ruft Live auf
         Live(Groups["saat"].Entries.Single(e=>e.Id=="saat.jungapfel"),"OrchardTree");  // ↳ Ruft Live auf
     }  // ↳ Ende von Project

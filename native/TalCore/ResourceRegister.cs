@@ -31,7 +31,7 @@ public static class ResourceRegister  // ↳ Definiert die Klasse ResourceRegist
     static string? Producer(ContentCard c)=>c.Category switch{  // ↳ Producer liefert den passenden Fall für c.Category
         "flora"=>"Anbau",  // ↳ Für "flora" gilt "Anbau"
         "rezept"=>"Hofküche",  // ↳ Für "rezept" gilt "Hofküche"
-        "tier"=>c.Section=="Fisch"?"Teich":"Tierhaltung",  // ↳ Für "tier" gilt je nach c.Section=="Fisch" entweder "Teich" oder "Tierhaltung"
+        "tier"=>c.Section switch{"Fisch"=>"Teich","Bestäuber"=>"Imkerei",_=>"Tierhaltung"},  // ↳ Fische stammen aus dem Teich, Honig und Wachs aus der Imkerei, übrige Tierwaren aus der Tierhaltung.
         _=>null};  // ↳ Für _ gilt null
 
     public static ResourceEntry[] Entries(BloomContent lib,Catalog book){  // ↳ Definiert Entries mit Rückgabetyp ResourceEntry[]

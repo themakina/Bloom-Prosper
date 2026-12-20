@@ -97,6 +97,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         "tie"=>4/ClockRate,"vase_fetch" or "vase_set" or "vase_collect" or "vase_return"=>1/ClockRate,"collect_goods"=>1.35,"receive_goods"=>1.05,"draw_well"=>2.8,"draw_tank"=>2.3,"purify"=>6.0,"water_sample"=>3.1,"empty_can"=>1.2,  // ↳ Für "collect_goods" gilt 1.35
         "blend"=>3.8,"sift"=>2.5,"packrun"=>1.4,"handout"=>1.8,"unload" or "recall"=>1.15,  // ↳ Für "blend" gilt 3.8
         "dandelion"=>1.25,  // ↳ Das Pflücken dauert so lange wie ein einfacher Erntegang.
+        "bee_buy"=>2.4,"bee_check"=>2.2,"bee_harvest"=>4.2,"bee_feed"=>1.6,"bee_give"=>2,  // ↳ Arbeiten am Bienenstand: Ableger einsetzen, durchsehen, schleudern, füttern, abgeben.
         "uproot"=>2.3,"mow"=>3.3,"prune"=>3.8,"nurse"=>2.6,"save_seed"=>2.35,"cross"=>3.4,"sit"=>PauseMinutes/ClockRate,  // ↳ Für "uproot" gilt 2.3
         "return" or "deliver"=>1.05,"load"=>1.15,"cook"=>3.25,"jar"=>1.3,"hen_feed"=>1.45,"hen_water"=>1.65,"hen_care"=>2,"hen_breed"=>1.6,"hen_collect"=>1.5,  // ↳ Für "return" or "deliver" gilt 1.05
         "fish_filter"=>4.5,"fish_catch"=>5,"fish_stock"=>2.2,"fish_clean"=>3.6,"fish_feed"=>1.65,"fish_give"=>2.5,  // ↳ Für "fish_filter" gilt 4.5
@@ -110,6 +111,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         "water_sample"=>"Wasser prüfen","empty_can"=>"Kanne leeren",  // ↳ Für "water_sample" gilt "Wasser prüfen"
         "blend"=>"Kompost ansetzen","sift"=>"Kompost sieben","packrun"=>"Ladung abholen","unload"=>"Ware einlagern","handout"=>"Dorfrunde","recall"=>"Rücktransport",  // ↳ Für "blend" gilt "Kompost ansetzen"
         "dandelion"=>"Löwenzahn pflücken und essen",  // ↳ Benennt die unmittelbare Verwendung als Wildsalat.
+        "bee_buy"=>"Bienenvolk einsetzen","bee_check"=>"Volk durchsehen","bee_harvest"=>"Honig ernten","bee_feed"=>"Winterfutter geben","bee_give"=>"Volk abgeben",  // ↳ Namen der Imkereiarbeiten.
         "uproot"=>"Pflanzen entfernen","mow"=>"Mähen","prune"=>"Krone schneiden","nurse"=>"Pflanzen pflegen","save_seed"=>"Saatgut gewinnen","cross"=>"Blüten kreuzen",  // ↳ Für "uproot" gilt "Pflanzen entfernen"
         "rest"=>"Ausruhen","drink"=>"Wasser trinken","meal"=>"Mahlzeit","snack"=>"Eigene Ernte essen","sit"=>"Pause machen",  // ↳ Für "rest" gilt "Ausruhen"
         "earth"=>"Erdarbeiten","return"=>"Rücktransport","deliver"=>"Einlagern","load"=>"Ware abholen","cook"=>"Einkochen","jar"=>"Glas abholen","hen_hen"=>"Henne einziehen lassen","hen_rooster"=>"Hahn einziehen lassen",  // ↳ Für "earth" gilt "Erdarbeiten"
@@ -118,7 +120,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         "pick"=>"Äpfel pflücken","plant"=>"Baum pflanzen","roots"=>"Baum gießen","hoe"=>"Boden lockern","sow"=>"Aussäen","fill"=>"Wasser holen","water"=>"Gießen","harvest"=>"Ernten",  // ↳ Für "pick" gilt "Äpfel pflücken"
         "take_pack"=>"Einpacken","give_back"=>"Zurückstellen","weed"=>"Jäten","feed"=>"Düngen","sell"=>"Verkaufen","store"=>"Tonne füllen","walk"=>"Gehen",_=>"Bummeln"  // ↳ Für "take_pack" gilt "Einpacken"
     };  // ↳ Ende von Label
-    public static int ShelfLife(string crop)=>Library.Recipes.TryGetValue(crop,out var r)?r.Cooking!.Keep:Atlas.Freshness.TryGetValue(crop,out int days)?days:crop switch{"carp" or "tench"=>2,"broth" or "aspic"=>10,"egg"=>8,"sauce"=>28,"jam"=>42,"berry" or "lettuce"=>3,"apple"=>12,"tomato"=>5,"radish"=>6,"sunflower" or "lavender"=>14,_=>9};  // ↳ ShelfLife liefert je nach Library.Recipes… entweder r.Cooking!.Keep oder Atlas.Freshness…
+    public static int ShelfLife(string crop)=>Library.Recipes.TryGetValue(crop,out var r)?r.Cooking!.Keep:Atlas.Freshness.TryGetValue(crop,out int days)?days:crop switch{"honig" or "wachs"=>112,"carp" or "tench"=>2,"broth" or "aspic"=>10,"egg"=>8,"sauce"=>28,"jam"=>42,"berry" or "lettuce"=>3,"apple"=>12,"tomato"=>5,"radish"=>6,"sunflower" or "lavender"=>14,_=>9};  // ↳ Honig und Wachs halten zwei Spieljahre. ShelfLife liefert je nach Library.Recipes… entweder r.Cooking!.Keep oder Atlas.Freshness…
     public bool Shift=>S.Shifts==F.Day;  // ↳ Shift liefert S.Shifts==F.Day
     public bool Selling=>Trip is {Target:Village,Returning:false}||Player.Jobs.Concat(Helper.Jobs).Any(j=>j.Tool=="sell");  // ↳ Selling liefert Trip is {Target:Village…
     public int Reserved=>(Trip?.Units??0)+Player.Jobs.Concat(Helper.Jobs).Where(j=>j.Tool=="sell").Sum(j=>j.Units);  // ↳ Reserved liefert (Trip?.Units??0)+Player.Jobs.Concat(Helper…
@@ -155,7 +157,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     // A separate list is a draft. GardenRun checks its complete path, including
     // all refills and returns. Standalone commands still check their own path.
     // Einzelaufträge erlauben weder weitere Werkzeugaktionen noch nachträglich angehängte Beetflächen.
-    bool ExclusiveVisit(List<TaskOrder> jobs)=>Trip?.Actor==0||jobs.Any(j=>GardenWork(j.Tool)||j.Tool=="switch_site"||ShelfJob(j.Tool)||AssemblyJob(j.Tool)||SupplyJob(j.Tool)||WaterWork(j.Tool)||VaseJob(j.Tool)||j.Tool is "tie" or "rest" or "drink" or "meal" or "snack" or "sit" or "cook" or "jar" or "plant" or "earth" or "blend" or "sift"||j.Tool.StartsWith("fish_",StringComparison.Ordinal)||j.Tool.StartsWith("hen_",StringComparison.Ordinal));
+    bool ExclusiveVisit(List<TaskOrder> jobs)=>Trip?.Actor==0||jobs.Any(j=>GardenWork(j.Tool)||j.Tool=="switch_site"||ShelfJob(j.Tool)||AssemblyJob(j.Tool)||SupplyJob(j.Tool)||WaterWork(j.Tool)||VaseJob(j.Tool)||j.Tool is "tie" or "rest" or "drink" or "meal" or "snack" or "sit" or "cook" or "jar" or "plant" or "earth" or "blend" or "sift"||j.Tool.StartsWith("fish_",StringComparison.Ordinal)||j.Tool.StartsWith("hen_",StringComparison.Ordinal)||Apiary.Job(j.Tool));  // ↳ Einzelbesuche wie Küche, Stall, Teich und Bienenstand lassen keine weiteren Aufträge zu.
     Result StageTask(List<TaskOrder> jobs,string tool,Cell at,string key,int density,int target,decimal? dose,int mate=0,  // ↳ Prüft einen einzelnen Arbeitsauftrag vor der Aufnahme in die Arbeitsliste.
         IReadOnlyList<PlantOffset>? points=null,(Site Site,Tile Tile)? section=null,bool sketch=false){  // ↳ Für eine geplante Mischsaat können Ziel und Fläche schon vor der Teilung geprüft werden.
         if(sketch&&(tool!="sow"||points==null||ReferenceEquals(jobs,Player.Jobs)))return No("Punkte zuerst als Entwurf prüfen.");  // ↳ Ein Entwurf ohne Saatprüfung darf niemals in die Arbeitsliste gelangen.
@@ -532,6 +534,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(j.Tool.StartsWith("fish_",StringComparison.Ordinal))return FinishFishing(j);  // ↳ Liefert FinishFishing(j), falls j.Tool.StartsWith("fish_"…
         if(j.Tool is "cook" or "jar")return DoKitchen(j);  // ↳ Liefert DoKitchen(j), falls j.Tool is "cook" or "jar"
         if(j.Tool.StartsWith("hen_",StringComparison.Ordinal))return DoPoultry(actor,j);  // ↳ Liefert DoPoultry(actor,j), falls j.Tool.StartsWith("hen_"…
+        if(Apiary.Job(j.Tool))return DoBees(actor,j);  // ↳ Arbeiten am Bienenstand (BP-052.01).
         if(j.Tool=="plant")return Plant(j);  // ↳ Liefert Plant(j), falls j.Tool=="plant"
         if(j.Tool=="roots")return GiveWater(j.Id);  // ↳ Liefert GiveWater(j.Id), falls j.Tool=="roots"
         if(j.Tool=="pick")return Pick(j.Id);  // ↳ Liefert Pick(j.Id), falls j.Tool=="pick"
@@ -764,8 +767,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(!result.Ok&&(WaterWork(j.Tool)||ShelfJob(j.Tool)))a.Jobs.Clear();  // ↳ Leert a.Jobs, falls !result.Ok&&(WaterWork(j.Tool)||ShelfJob…
         if(j.Tool=="sell"&&!result.Ok&&a.Dispatch!=null)  // ↳ Ruft a.Jobs.Insert auf, falls j.Tool=="sell"&&!result.Ok&&a.Dispatch!…
             a.Jobs.Insert(0,new("return",Home.Door,Home.Id,j.K,j.Q,j.Units));  // ↳ Ruft a.Jobs.Insert auf
-        if(j.Tool is "harvest" or "jar" or "pick" or "hen_collect" or "fish_catch")AfterHarvest(j,previous,result.Ok);  // ↳ Ruft AfterHarvest auf, falls j.Tool is "harvest" or "jar" or "pick"…
-        if(result.Message!="")Say(result.Message,AssemblyJob(j.Tool)||SupplyJob(j.Tool)||WaterWork(j.Tool)||Shipping(j.Tool)||j.Tool is "sift" or "blend" or "sell" or "harvest" or "save_seed" or "cross" or "pick" or "plant" or "cook" or "jar"||j.Tool.StartsWith("fish_",StringComparison.Ordinal)||j.Tool.StartsWith("hen_",StringComparison.Ordinal));  // ↳ Ruft Say auf, falls result.Message!=""
+        if(j.Tool is "harvest" or "jar" or "pick" or "hen_collect" or "fish_catch" or "bee_harvest")AfterHarvest(j,previous,result.Ok);  // ↳ Frische Ernte, Gläser, Eier, Fang und Honig gehen im Korb zurück zum Lager. Ruft AfterHarvest auf, falls j.Tool is "harvest" or "jar" or "pick"…
+        if(result.Message!="")Say(result.Message,AssemblyJob(j.Tool)||SupplyJob(j.Tool)||WaterWork(j.Tool)||Shipping(j.Tool)||j.Tool is "sift" or "blend" or "sell" or "harvest" or "save_seed" or "cross" or "pick" or "plant" or "cook" or "jar"||j.Tool.StartsWith("fish_",StringComparison.Ordinal)||j.Tool.StartsWith("hen_",StringComparison.Ordinal)||Apiary.Job(j.Tool));  // ↳ Meldet das Ergebnis; Bauen, Lieferungen, Küche, Stall, Teich und Bienenstand kommen ins Tagebuch.
     }  // ↳ Ende von Step
     public Result Finish(){  // ↳ Definiert Finish mit Rückgabetyp Result
         if(FarmClosed)return No("Der Hof ist aufgegeben. Lade einen Spielstand oder beginne einen neuen Hof.");  // ↳ Ruft No auf, falls FarmClosed
@@ -795,6 +798,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         string cover=CoverNight();  // ↳ Initialisiert cover mit CoverNight()
         VegetationNight();  // ↳ Ruft VegetationNight auf.
         SettleBees();  // ↳ Schließt nach der Bestäubung die Nistplatzsuche vor dem neuen Bewuchs ab.
+        HiveNight();  // ↳ Danach tragen die Honigbienen die Tracht des Tages ein und zehren über Nacht (BP-052.01).
         LandscapeNight();  // ↳ Ruft LandscapeNight auf
         SettleSnow();  // ↳ Ruft SettleSnow auf
         string bank=CloseCredit();  // ↳ Initialisiert bank mit CloseCredit()
