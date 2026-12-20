@@ -362,7 +362,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 blocked:(offer!=null)?null:"Derzeit kein gültiges Gebot. Prüfe Menge, Preis und Käuferbudget.",primary:bid.Person==leadBuyer,size:17,control:"Zusage "+bid.Person);  // ↳ Übergibt (offer!=null)?null:"Derzeit kein gültiges…
             Button(1180,y+61,228,43,"Verhandeln",()=>BeginTalk(stall.Id,bid.Person,unit),  // ↳ Bietet „Verhandeln“ als Aktion an
                 blocked:!valid?"Preis prüfen. Leer lassen oder einen gültigen Stückpreis eingeben.":  // ↳ Übergibt !valid?"Preis prüfen. Leer lassen oder…
-                    !V.Policy("market").CanRead?"Spielmenü → Bloom Intelligence → Bloom Market einschalten.":null,  // ↳ Ergänzt die Argumente von Button
+                    !V.Policy("market").CanRead?"Spielmenü → Bloom Intelligence → Bloom Market einschalten.":  // ↳ Die allgemeine Sperre hat Vorrang vor der einzelnen Auswahl.
+                    V.Policy("market").Limits?.Allows(bid.Person)==false?"Bloom Market → Hofgrenzen. Verhandeln für diesen Haushalt einschalten.":null,  // ↳ Nur Verhandlungen sperren, nicht den gewöhnlichen Handverkauf.
                 control:"Verhandeln "+bid.Person,advice:offer!=null?$"Etwa {Math.Ceiling(offer.Minutes)} Min. · Zwei Gegenangebote möglich.":"Preis besprechen oder Grund der Absage prüfen.");  // ↳ Übergibt "Verhandeln "+bid.Person
         }  // ↳ Ende von Schleife über standBids
     }  // ↳ Ende von CompareOffers

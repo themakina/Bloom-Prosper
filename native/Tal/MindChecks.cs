@@ -75,9 +75,19 @@ public partial class Main  // ↳ Definiert die Klasse Main
             amount.Text=text;amount.EmitSignal(LineEdit.SignalName.TextChanged,text);yield return 0;  // ↳ Tatsächliche Eingabeprüfung auslösen.
             Must(Ui.HasAction("Grenzen speichern")==(text=="100,00"),"Tagesgrenze in Cent");  // ↳ Unzulässige Beträge sind gesperrt.
         }  // ↳ Die Freigabe bleibt bis zum Speichern unverändert.
+        int permitted=V.Bids(stall,"apple",1,2,0).First(b=>b.Accepts).Person;  // ↳ Eine erlaubte Verhandlung für zwei Stück beibehalten.
+        int denied=V.Bids(stall,"apple",1,1,0).First(b=>b.Accepts&&b.Person!=permitted).Person;  // ↳ Den zweiten Käufer gezielt ausschließen.
+        Ui.Widget<CheckButton>("market.buyer."+denied).ButtonPressed=false;yield return 0;  // ↳ Der ausgeschlossene Kontakt bleibt als normaler Kunde sichtbar.
+        Must(V.Policy("market").Limits==null,"Kein Speichern durch den einzelnen Schalter");  // ↳ Die Entwurfswahl allein genügt nicht.
         Ui.Widget<SpinBox>("market.keep.number").Value=1;yield return 0;Hit("Grenzen speichern");yield return 0;  // ↳ Ein Apfel muss verfügbar bleiben.
-        Must(V.Policy("market").Limits is {Daily:100,Keep:1},"Bestätigte Hofgrenzen");  // ↳ Beide Werte gehören zum gleichen Profil.
+        Must(V.Policy("market").Limits is {Daily:100,Keep:1} limits&&!limits.Allows(denied)&&limits.Allows(permitted),"Grenzen und Haushaltswahl gemeinsam gespeichert");  // ↳ Beide Ebenen müssen nach dem Bestätigen wirksam sein.
+        Hit("Hofgrenzen");yield return 0;Hit("Ohne Grenzen");yield return 0;  // ↳ Die ursprüngliche Erlaubnis nur im Entwurf anzeigen.
+        Must(Ui.Widget<CheckButton>("market.buyer."+denied).ButtonPressed,"Freier Entwurf");  // ↳ Alle vier Käufer sind zunächst wieder sichtbar.
+        Hit("Abbrechen");yield return 0;  // ↳ Die echte Sperre bleibt erhalten.
         Hit("Zum Handel");yield return 0;Hit("Kundengebote");yield return 0;  // ↳ Mit demselben Hof in den Verkauf wechseln.
+        Ui.Widget<HSlider>("bids.amount").Value=1;yield return 0;yield return 0;  // ↳ Für den ausgesperrten Verhandlungspartner ist eine Lieferung möglich.
+        Must(!Ui.HasAction("Verhandeln "+denied)&&Ui.HasAction("Zusage "+denied)&&Ui.HasAction("Verhandeln "+permitted),"Gezielte Gesprächssperre ohne Eingriff in direkte Gebote");  // ↳ Keinen normalen Verkauf buchen.
+        GD.Print("OK KUNDENFREIGABE · Gesprächssperre je Haushalt, direkte Zusage zugänglich, zurückgesetzter Entwurf abgebrochen");  // ↳ Die Oberflächenprobe nutzt die echten gesicherten Schalter.
         Ui.Widget<HSlider>("bids.amount").Value=2;yield return 0;yield return 0;  // ↳ Eine zulässige Menge lässt tatsächlich ein Stück frei.
         int partner=V.Bids(stall,"apple",1,2,0).First(b=>b.Accepts).Person;var saved=ValleyStore.Encode(V);  // ↳ Vor der ersten Anfrage den unveränderten Stand sichern.
         Hit("Verhandeln "+partner);yield return 0;yield return 0;  // ↳ Ohne lokalen Dienst liefert der Kern die Empfehlung.
