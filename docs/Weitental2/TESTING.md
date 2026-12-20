@@ -1,5 +1,26 @@
 # 1.4.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Dorfhandel und Teilabholung
+
+**BP-111.02, BP-065.09 und BP-115.03.** Drei Säcke Kompost und eine Saatpackung bezahlen. Mit Schubkarre passt alles auf eine Fahrt. An der Rampe „Nur eine Fahrt“ für Mira wählen. Nach dem Laden unterwegs mit zwei Säcken müssen ein Sack und die Erbsensaat offen bleiben. Diese selbst abholen. Nur die Zahlung von 19,50 € und ein Weg der Tagesaushilfe zählen.
+
+**BP-065.10 und BP-066.03.** Im Fachmarkt kann ein Stammkunde zwischen Entnahme und Kasse ein Bauteil vom Hof kaufen. In der Probe bleiben ihm danach 80,00 €. Den Artikel für 42,47 € muss er zurücklegen. Bleiben nach beiden Käufen dagegen genau 80,00 €, kann er beide bezahlen. Einen Cent darunter bleibt die Packung im Regal. Nach einem Lohnzugang den nächsten Einkauf prüfen.
+
+### Dorfhandel über hundert Jahre
+
+**BP-117.03.** Der [Planlauf](../../native/TalTests/LogisticsMatrix.cs) mit Index 88 verwendet den Startwert 1662113247. Er erhält 20.000 € Startgeld und zugeführte Testware. Nach der Einrichtung müssen 19.680 € auf dem Hof und 240 € im Fachmarkt liegen. Vier Haushalte kaufen ein, drei Nachbarbetriebe liefern. Der Betrieb setzt eine Tagesaushilfe ein. Als Ausgangspunkt die unbezahlte Einkaufsliste mit einem Beutel Radieschen speichern.
+
+```bash
+tmp=$(mktemp -d)
+dotnet build native/TalTests -m:1 -c Release -v:q
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --plan-years 88 1 100 --welt > "$tmp/welt.jsonl" 2> "$tmp/messung.jsonl"
+python3 -B native/Tools/spieltest_probe.py --weltvergleich "$tmp/welt.jsonl" "$tmp/messung.jsonl"
+```
+
+Für die Wiederholung beide Ausgaben in einen neuen temporären Ordner schreiben. Pro Jahr den Tag, die Kassen, Haushaltsbudgets, Nachbarlieferungen, Bestände, Wege, Bewuchs und den gespeicherten Zustand des durchgehenden Laufs mit der Neuladefolge abgleichen. Jede der 800 Wochen muss eine Kontrolle enthalten. Monatliche oder jährliche Mittelwerte dürfen keine Abweichung ausgleichen. Ware und Geld nach jedem Tagesabschluss auch über die Gegenkonten prüfen. Bei jeder Ladung die erneute Speicherung mit dem Ausgangsstand vergleichen.
+
+**Grenze für BP-117.04.** Die Probe verwendet ausgewählte Einkaufsfenster bis Mittag und gezielte Sprünge vor Mitternacht. Die Nachbarn führen Anbaupläne, Liefermengen und nominelle Erlöse. Eigene Kapital-, Kosten- und Lagerkonten der Nachbarn, die vollständige Unternehmenssimulation mit Personal und eine Messung der Bildzeiten fehlen. Der gesonderte [Bewuchsvergleich](#bewuchs-mit-und-ohne-neuladen) prüft andere Kalender und andere Höfe.
+
 ## Ortsentwicklung, Speisekarte und lokale Beratung
 
 [Spielcode 83e78cadb3a9](https://github.com/themakina/Bloom-Prosper/commit/83e78cadb3a96a169a980c9488bdb76c63d4f96739d5e12d2fe447bdbb832624) · [Prüfstand aecbec7a302b](https://github.com/themakina/Bloom-Prosper/commit/aecbec7a302b3a2f200edfaf49c84c229153e32f616768dd3ea90c57e85c23cd) · [Linux-Protokoll](Tests31/Rueckhalt-Linux.txt)

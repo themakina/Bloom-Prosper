@@ -309,6 +309,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             return;  // ↳ Beendet den Aufruf
         }  // ↳ Ende von Bedingung o.Carrier>=0
         var route=CachedRoute(o);  // ↳ Initialisiert route mit CachedRoute(o)
+        var mira=V.Shift&&S.Trips<4&&V.Helper.Jobs.Count==0&&V.Helper.Next==null?CachedRoute(o,true):null;  // ↳ Kein zusätzlicher Weg für die bezahlte Einzelfahrt oder eine belegte Schicht.
+        int need=mira is {Block:""}?mira.Loads.Length:0,freeTrips=4-S.Trips;  // ↳ Bedarf für alle Restpositionen und mögliche Wege der Schicht trennen.
+        bool multiple=route.Block==""&&route.Loads.Length>1||need>1&&freeTrips>1;  // ↳ Auch mit eigenem Karren muss sich Miras erste Handladung einzeln wählen lassen.
         if(route.Block!="")Hint(route.Block,Left,498,Span,Rust,15,18);  // ↳ Ruft Hint auf, falls route.Block!=""
         else{  // ↳ Führt den Alternativzweig aus
             var load=route.Loads[0];  // ↳ Initialisiert load mit route.Loads[0]
@@ -316,7 +319,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             T($"Zuerst {load.Units} Stk.   {Metric(load.Grams/1000d)} / {route.Kg} kg   {Metric(load.Millilitres/1000d)} / {route.Litres} l",Left,520,Span,16,Fade);  // ↳ Ruft T auf
         }  // ↳ Ende von Alternativzweig
         SwitchButton(Left,543,168,37,singleJourney?"Nur eine Fahrt":"Alle Fahrten",()=>singleJourney=!singleJourney,  // ↳ Ruft SwitchButton auf
-            blocked:(route.Loads.Length>1)?null:"Alles passt in eine einzige Fahrt.",on:singleJourney,size:16);  // ↳ Übergibt (route.Loads.Length>1)?null:"Alles passt…
+            blocked:multiple?null:"Kein weiterer Weg zur Auswahl.",on:singleJourney,size:16);  // ↳ Den Schalter nur für eine echte Folgefahrt freigeben.
         if(giving)CancelButton(Left+177,543,170,37,"Rückgabe beenden",()=>App.Act(V.EndTransfer()),size:16,control:"Rückgabe beenden",  // ↳ Ruft CancelButton auf, falls giving
             advice:"Die restlichen Wege entfallen. Was noch im Hauslager liegt, bleibt dort und kann später wieder zurückgehen.");  // ↳ Übergibt "Die restlichen Wege entfallen. Was noch…
         else Button(Left+177,543,170,37,"Transport planen",()=>OpenStore(),size:16);  // ↳ Führt den Alternativzweig aus
@@ -325,11 +328,14 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             if(App.Act(V.BookCourier(o,delivered),true))View.Track(V.Helper);  // ↳ Ruft View.Track mit V.Helper auf, falls App.Act(V.BookCourier(o,delivered),true)
         },false,F.Money>=Valley.CourierFee,size:15,control:"Einzellieferung",advice:F.Money<Valley.CourierFee?"Das Geld für die Einzelfahrt fehlt. Selbst abholen kostet nichts.":"Mira liefert eine Handladung. Restmengen bleiben abholbereit.");  // ↳ Ende von anonyme Funktion
         else if(V.Shift){  // ↳ Sonst gilt die Bedingung V.Shift
-            bool free=S.Trips<4&&V.Helper.Jobs.Count==0&&V.Helper.Next==null;  // ↳ Initialisiert free mit S.Trips<4&&V.Helper.Jobs.Count==0&&V…
-            Button(Left+172,590,175,42,$"Mira · {4-S.Trips} Wege",()=>{  // ↳ Bietet „Mira ab Rampe“ als Aktion an
-                if(App.Act(V.AssignPickup(o,delivered,true,!singleJourney),true))View.Track(V.Helper);  // ↳ Ruft View.Track mit V.Helper auf, falls App.Act(V.AssignPickup(o,delivered,true…
-            },enabled:free,size:15,control:"Mira ab Rampe",  // ↳ Ende von anonyme Funktion
-                advice:!free?"Kein Weg in dieser Schicht frei.":giving?"In der gebuchten Schicht zum Markt bringen lassen.":"In der gebuchten Schicht abholen lassen.");  // ↳ Übergibt !free?"Kein Weg in dieser Schicht frei…
+            int trips=singleJourney?1:Math.Min(freeTrips,need);  // ↳ Nur die tatsächlich beauftragbaren Wege anzeigen.
+            string label=need==0?"Mira · belegt":$"Mira · {Many(trips,"Fahrt","Fahrten")}";  // ↳ Die Anzahl passt auch bei schmaler Seitenleiste in die bisherige Schaltfläche.
+            string note=need==0?mira?.Block??"Kein Weg in dieser Schicht frei.":  // ↳ Eine fehlende Verbindung mit dem Grund aus der Vorschau erklären.
+                $"{Many(need,"Fahrt","Fahrten")} für den Rest · {Many(freeTrips,"Weg","Wege")} frei. "+  // ↳ Den gesamten Bedarf auch bei einer Einzelfahrt nennen.
+                (giving?"Zum Markt bringen.":"In der Schicht abholen.")+(trips<need?" Ein Teil bleibt am Abholort.":"");  // ↳ Bei knappem Schichtkontingent auf die Restmenge hinweisen.
+            Button(Left+172,590,175,42,label,()=>{  // ↳ Die vorhandene Schaltfläche und ihren Fokus beibehalten.
+                if(App.Act(V.AssignPickup(o,delivered,true,!singleJourney),true))View.Track(V.Helper);  // ↳ Erst nach ausdrücklichem Auftrag die aktuelle Schicht verwenden.
+            },enabled:need>0,size:15,control:"Mira ab Rampe",advice:note);  // ↳ Keine Fahrt bei ungültiger Vorschau anbieten.
         }  // ↳ Ende von Bedingung V.Shift
         Button(Left,590,n>0||V.Shift?165:Span,42,!giving?"Selbst verladen":n>0||V.Shift?"Selbst bringen":"Selbst zurückbringen",()=>{  // ↳ Bietet „Ab Rampe“ als Aktion an
             if(App.Act(V.AssignPickup(o,delivered,false,!singleJourney),true))View.Track(V.Player);  // ↳ Ruft View.Track mit V.Player auf, falls App.Act(V.AssignPickup(o,delivered,false…
@@ -396,11 +402,15 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             if(App.Act(V.StartReturn(offer!),true)){returnDesk=false;returnPick.Clear();View.Track(V.Player);}  // ↳ Führt den Zweig aus, wenn App.Act(V.StartReturn(offer!),true)
         },true,block=="",size:17,control:"Rückgabe starten",advice:block!=""?block:"Du holst die Ware im Hauslager und gibst sie am Fachmarkt ab. Das Geld kommt bei der Abgabe.");  // ↳ Ende von anonyme Funktion
     }  // ↳ Ende von DockPanel
-    (CollectOrder Order,int Rev,Cell At,Cell? Next,bool Busy,HaulEstimate Path)? dockRoute;  // ↳ Legt dockRoute vom Typ (CollectOrder Order,int Rev,Cell At,Cell?… an
-    HaulEstimate CachedRoute(CollectOrder o){  // ↳ Definiert CachedRoute mit Rückgabetyp HaulEstimate
-        if(dockRoute is {} r&&r.Order==o&&r.Rev==V.Revision&&r.At==V.Player.At&&r.Next==V.Player.Next&&r.Busy==Walking)return r.Path;  // ↳ Liefert r.Path, falls dockRoute is {} r&&r.Order==o&&r.Rev==V…
-        var path=V.EstimateHaul(null,false);  // ↳ Initialisiert path mit V.EstimateHaul(null,false)
-        dockRoute=(o,V.Revision,V.Player.At,V.Player.Next,Walking,path);  // ↳ Setzt dockRoute auf (o,V.Revision,V.Player.At,V.Player.Next…
-        return path;  // ↳ Liefert path
-    }  // ↳ Ende von CachedRoute
+    (CollectOrder Order,int Delivered,int Rev,Cell At,Cell? Next,bool Busy,int Limit,HaulEstimate Path)? dockRoute,dockHelperRoute;  // ↳ Pro Person nur die letzte Vorschau merken.
+    HaulEstimate CachedRoute(CollectOrder o,bool staff=false){  // ↳ Beide Vorschauen verwenden dieselbe Lastrechnung wie der tatsächliche Auftrag.
+        var actor=staff?V.Helper:V.Player;var cache=staff?dockHelperRoute:dockRoute;  // ↳ Eigene Wege und Schichtwege getrennt halten.
+        bool busy=actor.Next!=null||actor.Jobs.Count>0;int limit=V.TransportLimit(staff);  // ↳ Eine vergebene Schubkarre kann die eigene Tragkraft ändern.
+        if(cache is {} r&&r.Order==o&&r.Delivered==o.Delivered&&r.Rev==V.Revision&&r.At==actor.At&&r.Next==actor.Next&&  // ↳ Nach einer Entladung nur noch die verbliebenen Positionen planen.
+            r.Busy==busy&&r.Limit==limit)return r.Path;  // ↳ Im unveränderten Fenster keine neue Wegsuche ausführen.
+        var path=V.EstimateHaul(null,staff);  // ↳ Die Schichtvorschau nur bei verfügbarer Aushilfe anfordern.
+        cache=(o,o.Delivered,V.Revision,actor.At,actor.Next,busy,limit,path);  // ↳ Den aktuellen Weg mit seinem Abholstand verbinden.
+        if(staff)dockHelperRoute=cache;else dockRoute=cache;  // ↳ Der andere Träger behält seine eigene Vorschau.
+        return path;  // ↳ Nur die Anzeige benötigt diese Kopie.
+    }  // ↳ Ende der Rampenvorschau.
 }  // ↳ Ende von Hud

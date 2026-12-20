@@ -34,7 +34,7 @@ shift 3
 declare -A requested=()
 for probe in "$@"; do
   case "$probe" in
-    --regen|--mind|--geraeteprobe|--enterprise|--preiswege|--preisschutz|--habitat-replay|--logik-personal|--regeln|--tal-regen|--tal-mind|--tal-kauf|--tal-betrieb|--tal-regeln|--tal-rueckwege|--balance-bilanz|--balance-wirkung|--wege) ;;
+    --regen|--mind|--geraeteprobe|--enterprise|--preiswege|--preisschutz|--habitat-replay|--weltvergleich|--logik-personal|--regeln|--tal-regen|--tal-mind|--tal-kauf|--tal-betrieb|--tal-regeln|--tal-rueckwege|--balance-bilanz|--balance-wirkung|--wege) ;;
     *) echo "Unbekannte Zusatzprobe $probe"; exit 1 ;;
   esac
   [[ ! -v requested[$probe] ]] || { echo "Doppelte Zusatzprobe $probe"; exit 1; }
@@ -58,6 +58,12 @@ extra(){
       kern "$task" 120  # ↳ Die erste Abweichung von der ununterbrochenen Simulation beendet den Versuch.
       [[ "$(grep -c '^BEWUCHS · .* · Mahden 120 · ' "$W/kern.txt")" == 9 ]] || fail "Fehlender Schlussstand im Bewuchsvergleich"  # ↳ Alle drei Kalender mit je drei Höfen verlangen.
       grep '^BEWUCHS · .* · Mahden 120 · ' "$W/kern.txt" ;;  # ↳ Die acht Bewuchsschichten und die Größe je Hof am Ende festhalten.
+    --weltvergleich)  # ↳ Den gesonderten Vergleich über genau hundert Jahre im regulären Nachweis ausführen.
+      echo 'dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --plan-years 88 1 100 --welt'  # ↳ Index und Horizont im Prüfprotokoll festhalten.
+      dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --plan-years 88 1 100 --welt > "$W/welt.jsonl" 2> "$W/messung.jsonl" || { tail -10 "$W/messung.jsonl" >&2; fail "Weltvergleich"; }  # ↳ Beide JSON-Ausgaben ohne Umformung einlesen.
+      clean "$W/welt.jsonl"  # ↳ Keine Fehlerzeilen im Ergebnis zulassen.
+      clean "$W/messung.jsonl"  # ↳ Auch den Messstrom prüfen.
+      python3 -B native/Tools/spieltest_probe.py --weltvergleich "$W/welt.jsonl" "$W/messung.jsonl" ;;  # ↳ Erst nach der gemeinsamen Prüfung aller Jahresstände und Gegenkonten melden.
     --logik-personal)  # ↳ Zehn Höfe in derselben Personalvariante mit Zwischenständen und Fortsetzungen prüfen.
       echo 'dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --logik-personal 10 2500 263'  # ↳ Die Zufallsfolge muss unabhängig vom Protokoll wiederholbar bleiben.
       kern "$task" 10 2500 263  # ↳ Die regulären Gegenproben und Fehler des Kerns ebenfalls erfassen.
