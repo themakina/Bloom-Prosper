@@ -55,8 +55,10 @@ public partial class Landscape  // ↳ Definiert die Klasse Landscape
     readonly List<BedOutline> cuts=[],plannedCuts=[];  // ↳ Unveränderliche Beetumrisse per Referenz vergleichen, auch beim Laden in denselben Metern.
     readonly record struct GrassFoot(float X,float Z,float Radius);  // ↳ Speichert nur den sichtbaren Standkreis in Weltmetern.
     readonly List<GrassFoot> feet=[],plannedFeet=[];  // ↳ Vergleicht Lage und Radius ohne Bildaufbau bei unveränderten Sockeln.
-    static bool RoundFoot(Site site)=>site.Pivot.HasValue&&site.Kind is ("lamp" or "pot");  // ↳ Erhält alle Sperren der übrigen Bauten und der festen Ortsbeleuchtung.
+    static bool RoundFoot(Site site)=>site.Kind is "chair" or "parasol"||site.Pivot.HasValue&&site.Kind is ("lamp" or "pot");  // ↳ Unter dem Schirm bleibt der Rasen bis an seinen runden Fuß erhalten.
     static GrassFoot FootOf(Site site){  // ↳ Folgt der Ausrichtung des Modells statt der Mitte seines belegten Meters.
+        if(site.Kind=="parasol")return new((float)site.X,(float)site.Z,Architecture.ParasolFoot);  // ↳ Die Standplatte spart nur ihren eigenen Durchmesser aus.
+        if(site.Kind=="chair")return new((float)site.X,(float)site.Z,.31f);  // ↳ Spart nur den Bereich der vier Füße am frei gedrehten Sitz aus.
         if(site.Kind=="lamp"){  // ↳ Der untere Ring des Leuchtenpfostens sitzt seitlich unter dem Ausleger.
             float angle=Mathf.DegToRad(site.Degrees);  // ↳ Die Welt dreht das Modell um die negative Hochachse.
             return new((float)site.X+Architecture.LampOffset*Cos(angle),(float)site.Z+Architecture.LampOffset*Sin(angle),Architecture.LampRadius);  // ↳ Entspricht dem ersten Ring in Architecture.Lamp.

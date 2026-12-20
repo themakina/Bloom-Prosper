@@ -26,7 +26,7 @@ internal sealed class BuildBook  // ↳ Definiert die Klasse BuildBook
         var book=new BuildBook();  // ↳ Initialisiert book mit ein neues Objekt vom Typ BuildBook
         HashSet<string> linked=[];  // ↳ Initialisiert linked mit []
         foreach(var (kind,phases) in library.Plans){  // ↳ Setzt Read fort
-            if(!Site.Rotatable(kind)||kind=="pond"||phases is not {Length:3})  // ↳ Lehnt die Eingabe mit InvalidDataException ab, falls !Site.Rotatable(kind)||kind=…
+            if(!Spec.Buildable.Contains(kind)||!Site.Rotatable(kind)||kind=="pond"||phases is not {Length:3})  // ↳ Gebundene Möbel bleiben auch bei freier Drehung vom Eigenbau ausgeschlossen.
                 throw new InvalidDataException("Bauplan oder Phasenfolge ungültig · "+kind);  // ↳ Lehnt die Eingabe mit InvalidDataException ab
             var spec=Spec.All[kind];  // ↳ Initialisiert spec mit Spec.All[kind]
             Dictionary<string,int> counts=[];  // ↳ Initialisiert counts mit []
@@ -130,7 +130,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 
     // One reserved footprint, one durable ID. No construction income or new capacity at this point.
     public Result Stake(Site design){  // ↳ Definiert Stake mit Rückgabetyp Result
-        if(!HasAssembly(design.Kind)||design.Owner!=0||design.BuildAs!=null||design.Id!=0||  // ↳ Liefert Result.No("Ein eigener, neuer Bauplan ist…, falls !HasAssembly(design.Kind)||design.Owner!…
+        if(!HasAssembly(design.Kind)||design.Owner!=0||design.BuildAs!=null||design.Chairs!=null||design.Id!=0||  // ↳ Eine neue Baustelle kann keine fertige Einrichtung oder fremden Standorte übernehmen.
            design.Pavers||design.Cultivar!=null)return Result.No("Ein eigener, neuer Bauplan ist erforderlich.");  // ↳ Ergänzt die Bedingung !HasAssembly(design.Kind)||design.Owner!…
         if(Busy)return Result.No("Erst die laufende Arbeit abschließen.");  // ↳ Liefert Result.No("Erst die laufende Arbeit…, falls Busy
         var check=CheckSite(design);  // ↳ Initialisiert check mit CheckSite(design)

@@ -1,6 +1,18 @@
 using Godot;  // ↳ Prüft Geometrie, Farben und die tatsächlichen Schaltflächen.
 namespace Tal;  // ↳ Nutzt den bestehenden Weltprüflauf.
 
+public partial class WorldView{  // ↳ Prüft das aktive Modell im Szenenbaum und nicht den Bauentwurf.
+    internal bool GardenShade(Site pole){  // ↳ Die Sonnenbeleuchtung und das frei gedrehte Dach müssen beide den Schattenwurf erlauben.
+        if(!sun.ShadowEnabled||!sun.IsVisibleInTree()||sun.LightEnergy<=0||!view.TryGetValue(pole.Id,out var entry))return false;  // ↳ Ohne Licht oder Standort ist kein Nachweis möglich.
+        if(entry.model is not MeshInstance3D {CastShadow:GeometryInstance3D.ShadowCastingSetting.DoubleSided} model||!model.IsVisibleInTree())return false;  // ↳ Ein unsichtbarer Platzhalter reicht nicht.
+        if(model.GlobalPosition.DistanceTo(OnGround(Locate(pole)))>.001f||model.GlobalTransform.Basis.Z.Dot(new Basis(Vector3.Up,-Mathf.DegToRad(pole.Degrees)).Z)<.9999f)return false;  // ↳ Sockel und Ausrichtung müssen mit der gespeicherten Lage übereinstimmen.
+        for(int i=0;i<model.Mesh.GetSurfaceCount();i++){  // ↳ Geht bis zum tatsächlichen Stoffrand über den Sockel hinaus.
+            using var data=model.Mesh.SurfaceGetArrays(i);var points=data[(int)Mesh.ArrayType.Vertex].AsVector3Array();  // ↳ Nur die gerenderten Eckpunkte zählen.
+            if(points.Count(p=>Math.Abs(p.Y-2.056f)<.001f&&Math.Abs(new Vector2(p.X,p.Z).Length()-Site.ParasolRadius)<.001f)>=10)return true;  // ↳ Die zehn Enden der Stoffbahnen erreichen den vorgesehenen Dachradius.
+        }  // ↳ Ende der Prüfung am sichtbaren Dach.
+        return false;  // ↳ Ein Mast ohne Dach erfüllt die Abnahme nicht.
+    }  // ↳ Ende der Standortprüfung.
+}  // ↳ Ende der zusätzlichen Sichtprüfung.
 public partial class Main{  // ↳ Prüft das Gestaltungswerkzeug direkt am gedrehten Tisch.
     void CheckChairMesh(Mesh original,Mesh painted,int number,bool seat){  // ↳ Vergleicht jede Fläche mit dem sichtbaren Ursprungsmodell.
         Must(original!=painted&&original.GetSurfaceCount()==painted.GetSurfaceCount(),"Eigene Stuhlgestaltung ohne zusätzliche Materialgruppen");  // ↳ Gemeinsame Vorlagen dürfen sich nicht ändern.
@@ -22,7 +34,8 @@ public partial class Main{  // ↳ Prüft das Gestaltungswerkzeug direkt am gedr
         }  // ↳ Schließt den Modellvergleich ab.
         Must(layers==1&&changes>90&&(seat?low>.42f&&high<.48f:low<.03f&&high>.85f),"Nur gewählte Oberfläche · "+layers+" / "+changes+" / "+low+" / "+high);  // ↳ Die Sitzlatten reichen niemals bis zur Lehne.
     }  // ↳ Beendet die unabhängige Geometrieprobe.
-    void CheckParasolMesh(Mesh original,Mesh painted,bool cloth,string mask="1010101010"){  // ↳ Misst die geänderten Dreiecke am echten Modell unabhängig von der Preisberechnung.
+    void CheckParasolMesh(Mesh original,Mesh painted,bool cloth,string mask="1010101010",Vector3? origin=null){  // ↳ Misst die geänderten Dreiecke am echten Modell unabhängig von der Preisberechnung.
+        var centre=origin??Architecture.TerraceTable;  // ↳ Auf der Wiese liegt der Mast im Modellursprung, am Tisch auf der Pflasterplatte.
         Must(original!=painted&&original.GetSurfaceCount()==painted.GetSurfaceCount(),"Eigene Schirmvorschau");  // ↳ Die Materialgruppen selbst bleiben gleich.
         int[] canvas=new int[10],hem=new int[10];int count=mask.Count(c=>c=='1');  // ↳ Erwartet für den bisherigen Einzelfarbtest unverändert nur die geraden Bahnen.
         static bool Outer(Vector3 p)=>new Vector2(p.X,p.Z).Length()>=1.15f;  // ↳ Am herabhängenden Saum liegen alle Eckpunkte am Außenrand.
@@ -39,11 +52,11 @@ public partial class Main{  // ↳ Prüft das Gestaltungswerkzeug direkt am gedr
             for(int j=0;j<ids.Length;j+=3){  // ↳ Prüft die drei Ecken jedes betroffenen Dreiecks.
                 int u=ids[j],v=ids[j+1],w=ids[j+2];  // ↳ Liest die tatsächliche Dreiecksfolge.
                 if(before[u]==after[u]&&before[v]==after[v]&&before[w]==after[w])continue;  // ↳ Helle Kontrastbahnen und Beschläge bleiben unberührt.
-                var mid=(points[u]+points[v]+points[w])/3-Architecture.TerraceTable;  // ↳ Bestimmt die Lage zum Mittelpunkt des Schirms.
+                var mid=(points[u]+points[v]+points[w])/3-centre;  // ↳ Bestimmt die Lage zum Mittelpunkt des Schirms.
                 int strip=(int)Mathf.Floor(Mathf.PosMod(Mathf.Atan2(mid.Z,mid.X),Mathf.Tau)*10/Mathf.Tau);  // ↳ Jede zweite Stoffbahn hat den hellen Kontrastton.
                 Must(cloth?mid.Y>1.86f&&mask[strip]=='1':mid.Y>=.089f&&mid.Y<=2.421f&&new Vector2(mid.X,mid.Z).Length()<.025f,"Farbe außerhalb des gewählten Schirmteils");  // ↳ Erkennt auch Änderungen an Sitzlatten oder Streben.
                 if(cloth){  // ↳ Unterscheidet Stoffdach und Volant unabhängig von der Auswahl im Fenster.
-                    var p=points[u]-Architecture.TerraceTable;var q=points[v]-Architecture.TerraceTable;var r=points[w]-Architecture.TerraceTable;  // ↳ Rechnet in Tischkoordinaten.
+                    var p=points[u]-centre;var q=points[v]-centre;var r=points[w]-centre;  // ↳ Rechnet relativ zur jeweiligen Mastmitte.
                     if(Outer(p)&&Outer(q)&&Outer(r)&&Math.Min(p.Y,Math.Min(q.Y,r.Y))<1.99f)hem[strip]++;else canvas[strip]++;  // ↳ Nur der Volant reicht unter die unterste Stoffkante.
                 }  // ↳ Die Mastprüfung behält ihre eigene Höhen- und Radiuskontrolle.
                 area+=(points[v]-points[u]).Cross(points[w]-points[u]).Length()*.5;triangles++;  // ↳ Zählt die Stofffläche einseitig und den Mast rundum.
@@ -163,7 +176,7 @@ public partial class Main{  // ↳ Prüft das Gestaltungswerkzeug direkt am gedr
             Must(V.Player.At==Table().Door&&V.Player.Work>=length*part,"Pausenfortschritt "+part);  // ↳ Auch die logische Position muss stimmen.
         }  // ↳ Beendet die begrenzte Wartephase.
         var frame=new Basis(Vector3.Up,Mathf.DegToRad(-Table().Degrees));var facing=frame*Architecture.OtherChairBasis;  // ↳ Vergleicht mit der Ausrichtung des realen zweiten Stuhls.
-        var chair=(WorldView.ChairCentre(Table(),2) with{Y=0})-facing.Z*.04f;  // ↳ Der Sitz liegt leicht hinter der Brettmitte.
+        var chair=(WorldView.PieceCentre(Table(),2) with{Y=0})-facing.Z*.04f;  // ↳ Der Sitz liegt leicht hinter der Brettmitte.
         void CheckWalk(bool back){  // ↳ Prüft die gezeichnete Figur auf dem Weg zwischen Stuhl und Eingang.
             var actor=World.Actor(V.Player);var door=WorldView.Locate(V.Player);var point=actor.Position with{Y=0};  // ↳ Die Füße bewegen sich unabhängig von der Bodenhöhe.
             var side=chair+facing.X*.56f;var toward=(side-door).Normalized();  // ↳ Der zweite Platz hat die Tür auf der anderen Seite der Lehne.
@@ -351,7 +364,7 @@ public partial class Main{  // ↳ Prüft das Gestaltungswerkzeug direkt am gedr
         var frame=new Basis(Vector3.Up,Mathf.DegToRad(-Table().Degrees));  // ↳ Die gedrehte Terrasse setzt den lokalen Bezug in die Welt um.
         var centre=WorldView.Locate(Table())+frame*(Architecture.TerraceTable+new Vector3(.82f,0,.1f));  // ↳ Der rechte Sitz liegt vom Tisch aus 820 Millimeter nach rechts und 100 nach vorn.
         var facing=frame*new Basis(Vector3.Up,Mathf.DegToRad(-90));  // ↳ Die Figur soll in die unabhängig vorgegebene Richtung sehen.
-        Must(WorldView.ChairCentre(Table(),2).DistanceTo(centre)<.001f&&(frame*Architecture.ChairFrame(pair,2)).Z.Dot(facing.Z)>.9999f,"Sitzmitte und Drehung in Weltkoordinaten");  // ↳ Keine Vertauschung von Achsen oder Vorzeichen.
+        Must(WorldView.PieceCentre(Table(),2).DistanceTo(centre)<.001f&&(frame*Architecture.ChairFrame(pair,2)).Z.Dot(facing.Z)>.9999f,"Sitzmitte und Drehung in Weltkoordinaten");  // ↳ Keine Vertauschung von Achsen oder Vorzeichen.
         V.S.Body=V.S.Body with{Fatigue=40};Must(V.Perform(id,"sit").Ok,"Pause am verschobenen Platz");  // ↳ Dieselbe reale Pausenhandlung wie bei der ursprünglichen Sitzordnung.
         InspectPiece(id,1,false);yield return 0;Hit("Stuhl stellen");yield return 0;yield return 0;  // ↳ Ruft das betreffende Einzelstück am gedrehten Tisch auf.
         Hit("Stuhl zurücksetzen");yield return 0;yield return 0;Offer(1,null);  // ↳ Die linke Seite ist weiterhin verfügbar.
@@ -401,6 +414,340 @@ public partial class Main{  // ↳ Prüft das Gestaltungswerkzeug direkt am gedr
         Must(Selected==other.Id&&Ui.ChairDraft==null&&Viewpoint()==initialView&&V.By(other.Id)==other,"Abbruch nach F1 bewahrt die ursprüngliche Ansicht");  // ↳ Die vorherige Entfernung und Blickrichtung gelten wieder.
         GD.Print("OK STUHLLAGE 3D · zwei Stühle, Millimeter und Grad, Hortensie, Abbruch, Pausensperre, Sitzhaltung, Laden und Rückstellung bei 120 %");  // ↳ Nachweis erst nach beiden geprüften Rückstellungen.
     }  // ↳ Ende der Bedienprobe zur Stuhllage.
+    static Color[] Tones(Mesh mesh,Vector3 centre){  // ↳ Erfasst die tatsächlichen Farben der Sitzlatten über dem Metallrahmen.
+        var colours=new List<Color>();  // ↳ Beide Modelle verwenden dieselbe Reihenfolge der Latten.
+        for(int i=0;i<mesh.GetSurfaceCount();i++){  // ↳ Ein einzelner Sitz und die ganze Terrasse haben verschieden viele Materialgruppen.
+            using var arrays=mesh.SurfaceGetArrays(i);var points=arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();  // ↳ Liest dieselben sichtbaren Netze wie die übrige Farbprüfung.
+            var tones=arrays[(int)Mesh.ArrayType.Color].AsColorArray();  // ↳ Die Lasur ist an den Eckpunkten der Bretter gespeichert.
+            for(int j=0;j<points.Length;j++){  // ↳ Der eng begrenzte Höhenbereich schließt Beine, Lehne und Tisch aus.
+                var p=points[j]-centre;if(p.Y is >.444f and <.48f&&new Vector2(p.X,p.Z).Length()<.36f)colours.Add(tones[j]);  // ↳ Der Sitz bleibt auch nach seiner Drehung innerhalb dieses Kreises.
+            }  // ↳ Ende der Punktprüfung.
+        }  // ↳ Ende des Materialvergleichs.
+        return colours.ToArray();  // ↳ Die vollständige Farbfolge deckt auch einzelne veränderte Latten auf.
+    }  // ↳ Ende der sichtbaren Farbprüfung.
+    IEnumerable<int> GardenChairChecks(int id){  // ↳ Derselbe benannte Stuhl wandert vom gedrehten Tisch auf die Wiese und zurück.
+        phase="Gartenstuhl";Paused=true;V.S.Body=V.S.Body with{Fatigue=40};  // ↳ Die nachfolgende Erholung wird wirklich benötigt.
+        Site Table()=>V.By(id)!;Site Seat()=>V.FurnitureLocation(Table(),1);  // ↳ Nach jeder Bestätigung und jedem Laden den aktuellen Stand abfragen.
+        var table=Table();var neighbour=V.By(id+3)!;var mark=V.MarkOf(id,1)??throw new InvalidOperationException("Sitz ohne Kennzeichen");  // ↳ Nutzt die beiden vorhandenen Terrassen und die rote Raute der Namensprobe.
+        int count=V.S.Sites.Count;decimal cash=V.F.Money,cost=V.F.Log.Cost;var initial=ValleyStore.Encode(V);  // ↳ Der Stuhl ist bereits bezahlt.
+        Must(mark.Name=="Bienenruh"&&table.ChairColours.SeatOne==0x684736&&Seat()==table&&Desk.Text==120,"Benannter brauner Stuhl am Tisch");  // ↳ Die Probe setzt den vollständigen vorherigen Farb- und Namensweg voraus.
+        Vector3 Local(int number){var p=Architecture.ChairOffset(table.ChairColours,number);return Architecture.TerraceTable+new Vector3(p.X,0,p.Y);}  // ↳ Verwendet die beiden ursprünglichen Mittelpunkte am Tisch.
+        var left=Local(1);var right=Local(2);var paint=Tones(World.ChairMesh(id),left);var otherPaint=Tones(World.ChairMesh(id),right);  // ↳ Vergleicht vor und nach dem Herausnehmen dieselben Flächen.
+        Must(paint.Length>90&&otherPaint.Length==paint.Length&&!paint.SequenceEqual(otherPaint),"Zwei unterscheidbare Sitzflächen");  // ↳ Leere oder identische Referenzen dürfen den Vergleich nicht bestehen.
+        void CheckOrigin(int? garden){  // ↳ Eine einzige Ortsverknüpfung darf sich ändern.
+            Must(Table()==(table with{Chairs=table.ChairColours.WithGarden(1,garden)})&&V.By(id+3)==neighbour&&V.FurnitureLocation(Table(),2)==Table(),"Andere Stühle, Schirm und Farben unverändert");  // ↳ Auch der zweite Tisch muss unverändert bleiben.
+            Must(V.MarkOf(id,1)==mark&&V.S.Sites.Count==count+(garden.HasValue?1:0)&&V.F.Money==cash&&V.F.Log.Cost==cost,"Kennzeichen, Anzahl und Kasse");  // ↳ Kein Kauf und kein zusätzliches Möbel beim Umstellen.
+            if(garden is int key)Must(Seat().Id==key&&V.FurnitureOwner(key) is {} owner&&owner.Table==Table()&&owner.Number==1,"Eindeutige Verbindung in beiden Richtungen");  // ↳ Die Weltkennung darf nie zum Nachbarstuhl wechseln.
+        }  // ↳ Ende der gemeinsamen Bestandsprüfung.
+        void Aim(Vector3 centre,float distance,float angle=0){  // ↳ Ruft eine reproduzierbare freie Kamera ohne Änderung der Entscheidung auf.
+            World.Focus(centre,distance);World.Pitch=.85f;World.Yaw=angle;World.Camera(V,0,true);  // ↳ Dieselbe Projektion gilt für Modell und Mauspunkt.
+        }  // ↳ Ein Bild später sind auch die Trefferflächen erneuert.
+        IEnumerable<int> PickSeat(){  // ↳ Wählt den Sitz genau an seinem jeweiligen Modell aus.
+            Open("");Aim(WorldView.Locate(Seat()),9,-Mathf.DegToRad(Seat().Degrees));yield return 0;yield return 0;  // ↳ Der zweite Aufruf zielt bereits auf die Wiese.
+            var p=World.PiecePoint(Table(),1);Must(GetViewport().GetVisibleRect().HasPoint(p)&&!Ui.Covered(p),"Erreichbare Sitzfläche");  // ↳ Kein Klick durch ein Fenster.
+            BrushEvent(p,true);yield return 0;BrushEvent(p,false);yield return 0;yield return 0;  // ↳ Spielwelt und Einzelkarte bestimmen die Auswahl.
+            Must(Panel=="info"&&Selected==id&&TerracePart==1&&Ui.HasAction("Frei stellen")&&Ui.HasAction("Zum Tisch")==(Seat()!=Table()),"Richtige Einzelkarte am jeweiligen Ort");Ui.AuditFaces();  // ↳ Nur der ausgelagerte Sitz kann zurückgestellt werden.
+        }  // ↳ Ende der direkten Mauswahl.
+        IEnumerable<int> Begin(){  // ↳ Die echte Schaltfläche eröffnet den Bauentwurf ohne neuen Kauf.
+            foreach(int f in BrushClick("Frei stellen"))yield return f;  // ↳ Benutzt die aktive Stuhlkarte.
+            Must(Tool=="build"&&Panel=="build"&&FreeLocation&&Plan=="chair","Freie Platzierung des vorhandenen Stuhls");  // ↳ Der Bauplan gehört nur diesem Stuhl.
+            Aim(new(.75f,0,2.2f),12);yield return 0;yield return 0;  // ↳ Bezieht Weg und freie Wiese in denselben Bildausschnitt ein.
+        }  // ↳ Ende des Werkzeugeinstiegs.
+        Vector2 Ground(int x,int z){  // ↳ Ermittelt den Zeigerort für eine Position in Zentimetern.
+            var p=World.Eye.UnprojectPosition(World.OnGround(new(x/100f,0,z/100f)));  // ↳ Bezieht die tatsächliche Höhe ein.
+            Must(GetViewport().GetVisibleRect().HasPoint(p)&&!Ui.Covered(p),"Sichtbares Ziel auf der Wiese · "+p);return p;  // ↳ Keine Bedienfläche darf den Boden verdecken.
+        }  // ↳ Ende der Projektion.
+        void Preview(int x,int z,int angle,bool valid){  // ↳ Vorschaufarbe, Entwurfsdaten und Fachprüfung müssen übereinstimmen.
+            var q=FinePoint.Split(x,z);Must(Anchor==q.Cell&&Pivot==q.Point&&Bearing==angle,"Zentimetermitte und Ausrichtung");  // ↳ Kein Zurückspringen zum Raster.
+            var check=V.SurveyGardenFurniture(Table(),1,Proposed(q.Cell));  // ↳ Liest den unverbindlichen Entwurf aus dem tatsächlich aktiven Werkzeug.
+            Must(check.Ok==valid&&Ui.HasAction("Platzieren")==valid&&World.StandPreviewAt(x,z,valid),"Vorschau des Gartenstuhls · "+check.Message);  // ↳ Rot bei Überdeckung und grün nur bei freiem Platz.
+            if(!valid)Must(Ui.Locked("Platzieren")&&Ui.BlockReason("Platzieren").Contains(check.Message)&&check.Message.Contains("Überschneidung"),"Weg als belegte Fläche erklärt");  // ↳ Eine allgemeine Sperre ohne die konkrete Kollision reicht nicht.
+        }  // ↳ Ende des Angebotsvergleichs.
+        foreach(int f in PickSeat())yield return f;  // ↳ Der erste Griff erfolgt an der Terrasse.
+        foreach(int f in Begin())yield return f;  // ↳ Die unerlaubte Wegfläche zuerst prüfen.
+        var path=Ground(50,50);BrushEvent(path,true);BrushEvent(path,false);yield return 0;yield return 0;  // ↳ Beide Wegstücke liegen schon seit dem Aufbau auf dem Hof.
+        Ui.Widget<HSlider>("bearing").Value=14;yield return 0;yield return 0;Preview(50,50,14,false);  // ↳ Auch ein gedrehter Stuhl bleibt auf dem Weg gesperrt.
+        var meadow=Ground(27,353);BrushEvent(meadow,true);BrushEvent(meadow,false);yield return 0;yield return 0;Preview(27,353,14,true);  // ↳ Ein gültiger Folgeklick ersetzt den gesperrten Vorschlag.
+        foreach(int f in BrushClick("Stuhlplatz abbrechen"))yield return f;  // ↳ Die Rückkehr darf weder Kennung noch Baustelle hinterlassen.
+        Must(Panel=="info"&&TerracePart==1&&Selected==id&&initial.SequenceEqual(ValleyStore.Encode(V)),"Abbruch zurück zum unveränderten Sitz");  // ↳ Auch die nächste freie Nummer bleibt unverbraucht.
+        foreach(int f in Begin())yield return f;  // ↳ Jetzt wird der gleiche Platz tatsächlich bestätigt.
+        meadow=Ground(27,353);BrushEvent(meadow,true);BrushEvent(meadow,false);yield return 0;  // ↳ Wählt die freie Position erneut.
+        Ui.Widget<HSlider>("bearing").Value=14;yield return 0;yield return 0;Preview(27,353,14,true);  // ↳ Zeigt den erneuten Winkel vor der Freigabe.
+        foreach(int f in BrushClick("Platzieren"))yield return f;  // ↳ Erst hier erhält der Standort eine eigene Kennung.
+        int key=Seat().Id;CheckOrigin(key);Must(Seat() is {Kind:"chair",At:{X:0,Z:3},Pivot:{X:27,Z:53},Degrees:14}&&Ui.HasAction("Zum Tisch"),"Stuhl in der Wiese");  // ↳ Der tatsächliche Ort enthält die freien Zentimeter und den Winkel.
+        foreach(int f in Begin())yield return f;  // ↳ Die zweite freie Lage muss dieselbe Kennung behalten.
+        Must(Anchor==Seat().At&&Pivot==Seat().Pivot&&Bearing==14,"Vorhandene Ausrichtung beim Versetzen");  // ↳ Der Griff beginnt am aktuellen Ort.
+        var grip=Ground(39,358);var end=Ground(143,353);BrushEvent(grip,true);BrushEvent(end);yield return 0;  // ↳ Zwölf Zentimeter rechts und fünf Zentimeter vor der Mitte greifen.
+        Preview(131,348,14,true);BrushEvent(end,false);yield return 0;yield return 0;  // ↳ Die neue Mitte folgt dem Zeiger mit unverändertem Versatz.
+        Ui.Widget<HSlider>("bearing").Value=23;yield return 0;yield return 0;Preview(131,348,23,true);  // ↳ Die nachträgliche Drehung behält den benannten Standort.
+        foreach(int f in BrushClick("Platzieren"))yield return f;  // ↳ Bestätigt das Umstellen ohne einen zweiten Stuhl zu erzeugen.
+        var moved=Seat();CheckOrigin(key);Must(moved is {At:{X:1,Z:3},Pivot:{X:31,Z:48},Degrees:23}&&moved.Door==new Cell(0,4),"Gedrehter Standort mit eigenem Zugang");  // ↳ Der Eingang liegt vor der neuen Sitzfläche.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));Paused=true;yield return 0;yield return 0;  // ↳ Baut Tisch und Sitz aus dem echten Spielstand neu auf.
+        CheckOrigin(key);Must(Seat()==moved&&V.Map.Find(V.Player.At,moved.Door) is {Count:>0},"Freier Weg nach Laden");  // ↳ Der Sitz ist vom aktuellen Standort der Figur aus erreichbar.
+        Aim(WorldView.Locate(Table()),9,-Mathf.DegToRad(Table().Degrees));yield return 0;yield return 0;  // ↳ Untersucht zuerst die zurückgelassene Terrasse.
+        var oldPoint=World.Eye.UnprojectPosition(World.OnGround(WorldView.PieceCentre(table,1))+Vector3.Up*Architecture.TerraceSeatTop);  // ↳ Derselbe Weltpunkt wie beim ersten Griff.
+        Must(World.PieceAt(Table(),oldPoint)!=1&&World.PieceAt(Table(),World.PiecePoint(Table(),2))==2,"Nur der andere Stuhl ist am Tisch anklickbar");  // ↳ Weder ein unsichtbarer Rest noch der Verlust beider Plätze ist zulässig.
+        foreach(int f in PickSeat())yield return f;  // ↳ Trifft jetzt das einzeln gerenderte Modell mit der linken Maustaste.
+        Must(World.PiecePoint(Table(),1).DistanceTo(World.PiecePoint(moved,1))<.1f&&Ui.ReadingMark==mark&&Ui.ReadingSite==key,"Kennzeichen am tatsächlichen Sitzplatz");  // ↳ Verbindet die Karte mit dem Standort und den Namen mit der Terrasse.
+        var remaining=World.ChairMesh(id);  // ↳ Bei einem Farbversuch am freien Sitz bleibt die restliche Terrasse unverändert.
+        Must(Tones(remaining,left).Length==0&&Tones(remaining,right).SequenceEqual(otherPaint)&&Tones(World.ChairMesh(key),Vector3.Zero).SequenceEqual(paint),"Nur die bemalten Sitzlatten des ersten Stuhls sind umgezogen");  // ↳ Unterscheidet eine richtige Zuordnung von einem ungefärbten Ersatzmodell.
+        foreach(int f in BrushClick("Stuhl gestalten"))yield return f;  // ↳ Die Farbvorschau folgt dem tatsächlich angeklickten Modell.
+        Hit("Lasur Fjord");yield return 0;yield return 0;  // ↳ Prüft die alternative Farbe ohne sie zu kaufen.
+        Must(World.ChairMesh(id)==remaining&&!Tones(World.ChairMesh(key),Vector3.Zero).SequenceEqual(paint),"Nur der freie Sitz zeigt die Probe");  // ↳ Kein Anstrich am Tisch oder an der Nachbarposition.
+        Hit("Lasur abbrechen");yield return 0;yield return 0;CheckOrigin(key);  // ↳ Die bezahlte Farbe muss wieder sichtbar werden.
+        Must(Tones(World.ChairMesh(key),Vector3.Zero).SequenceEqual(paint),"Ursprünglicher Sitzton nach Abbruch");  // ↳ Vergleicht das sichtbare Material statt allein die gespeicherte Farbnummer.
+        var prior=ValleyStore.Encode(V);  // ↳ Der gesamte Farbversuch muss ohne Buchung bleiben.
+        IEnumerable<int> PickPaintTarget(int number){  // ↳ Benutzt auch nach dem automatischen Kameraschwenk die tatsächliche Sitzfläche.
+            World.Camera(V,0,true);yield return 0;yield return 0;var pixel=World.PiecePoint(Table(),number);  // ↳ Nur die Blickbewegung abschließen, kein eigenes Ziel einstellen.
+            Must(GetViewport().GetVisibleRect().HasPoint(pixel)&&!Ui.Covered(pixel),"Freies Pipettenziel · "+number+" · "+pixel);  // ↳ Ein verdecktes oder außerhalb des Bilds liegendes Ziel gilt nicht als erreichbar.
+            BrushEvent(pixel,true);yield return 0;BrushEvent(pixel,false);yield return 0;yield return 0;  // ↳ Wählt den jeweiligen Stuhl über den realen Weltklick.
+            Must(Panel=="info"&&Selected==id&&TerracePart==number&&Ui.HasAction("Stuhl gestalten"),"Einzelkarte nach Pipettenwahl · "+number);  // ↳ Beide Standorte gehören zur richtigen Terrasse.
+        }  // ↳ Ende der Auswahl über den Bildschirm.
+        void FocusOnGardenSeat(){  // ↳ Nach Zielklick und Abbruch muss der Gartenstuhl im Mittelpunkt bleiben.
+            var centre=WorldView.Locate(moved);  // ↳ Verwendet den gespeicherten Stellplatz statt eines aus der Kamera abgeleiteten Sollwerts.
+            Must(Selected==id&&TerracePart==1&&Panel=="info"&&World.Distance==5&&Math.Abs(World.Target.X-centre.X)<.01f&&Math.Abs(World.Target.Z-centre.Z)<.01f,"Kamera am freien Pipettenziel · "+World.Target+" · "+World.Distance);  // ↳ Der Blick darf nicht zum Tisch zurückspringen.
+        }  // ↳ Ende des Standortvergleichs.
+        Open("");Aim(WorldView.Locate(Table()),9,-Mathf.DegToRad(Table().Degrees));  // ↳ Beginnt die Probe bewusst beim anderen Stuhl am Tisch.
+        foreach(int f in PickPaintTarget(2))yield return f;  // ↳ Die bezahlte Honiglasur bleibt zunächst erhalten.
+        foreach(int f in BrushClick("Stuhl gestalten"))yield return f;  // ↳ Erst die Einzelkarte öffnet die Farbpalette.
+        foreach(int f in BrushClick("Lasur Kreide"))yield return f;  // ↳ Verwendet eine deutlich andere, noch nicht bezahlte Mischung.
+        foreach(int f in BrushClick("Lasur aufnehmen"))yield return f;  // ↳ Die Pipette merkt den Entwurf statt der ursprünglichen Lasur.
+        foreach(int f in BrushClick("Pipettenziel"))yield return f;  // ↳ Die Spielkamera muss den getrennten Standort selbst finden.
+        Must(TerracePart==2&&!Tones(World.ChairMesh(id),right).SequenceEqual(otherPaint)&&Tones(World.ChairMesh(key),Vector3.Zero).SequenceEqual(paint),"Zielansicht ohne Übertragung");  // ↳ Die Vorschau betrifft bis zum Zielklick nur die Quelle.
+        foreach(int f in PickPaintTarget(1))yield return f;  // ↳ Wählt den frei aufgestellten Sitz aus der Zielansicht.
+        FocusOnGardenSeat();CheckOrigin(key);  // ↳ Nach dem Schließen der ersten Vorschau gilt die neue Einzelkarte.
+        foreach(int f in BrushClick("Stuhl gestalten"))yield return f;  // ↳ Die mitgenommene Probe wartet auf Freigabe.
+        Must(Ui.HasAction("Lasur übertragen")&&Tones(World.ChairMesh(id),right).SequenceEqual(otherPaint)&&Tones(World.ChairMesh(key),Vector3.Zero).SequenceEqual(paint),"Beide Sitzfarben vor Übertragung unverändert");  // ↳ Beim Wechsel bleibt nur die Pipette erhalten.
+        foreach(int f in BrushClick("Lasur übertragen"))yield return f;yield return 0;  // ↳ Zeigt die Vorschau ausschließlich am freistehenden Sitz.
+        using(var sample=Architecture.PaintedChair(Table().ChairColours with{SeatOne=0xe6dac4},1)){  // ↳ Das Vergleichsmodell verwendet die Kreidelasur und die Maserung des ersten Stuhls.
+            Must(Ui.HasAction("Stuhl beauftragen")&&Tones(World.ChairMesh(key),Vector3.Zero).SequenceEqual(Tones(sample,Vector3.Zero))&&Tones(World.ChairMesh(id),right).SequenceEqual(otherPaint),"Nur der freie Sitz zeigt die übertragene Kreidelasur");  // ↳ Eine beliebige Farbänderung genügt nicht.
+        }  // ↳ Das Vergleichsmodell wurde nie Teil der Spielwelt.
+        foreach(int f in BrushClick("Lasur abbrechen"))yield return f;yield return 0;  // ↳ Verwirft nur den Entwurf am Ziel.
+        FocusOnGardenSeat();CheckOrigin(key);  // ↳ Der Rückweg endet bei der aktuellen Einzelkarte auf der Wiese.
+        Must(prior.SequenceEqual(ValleyStore.Encode(V))&&Tones(World.ChairMesh(key),Vector3.Zero).SequenceEqual(paint)&&Tones(World.ChairMesh(id),right).SequenceEqual(otherPaint),"Abbruch erhält beide Farben und den gesamten Hof");  // ↳ Keine Farbkosten oder verdeckten Änderungen.
+        GD.Print("OK GARTENPIPETTE 3D · Tischstuhl zur Wiese, Zielkamera, Kreidelasur, ausdrückliche Übertragung und Abbruch ohne Zahlung");  // ↳ Erst nach der Rückkehr zum Ziel und dem Vergleich aller Daten melden.
+        string Label(Site place)=>$"Treffer {mark.Name} · links · {place.At.X}, {place.At.Z} m";  // ↳ Die Seite identifiziert den Stuhl, die Koordinaten den jeweils aktuellen Standort.
+        IEnumerable<int> Search(Site place,Site previous){  // ↳ Die zweite Suche erfasst auch eine veraltete Zuordnung nach dem Zurückstellen.
+            Open("find");yield return 0;var edit=Ui.Widget<LineEdit>("global");  // ↳ Verwendet die sichtbare Hofsuche.
+            edit.GrabFocus();edit.Text=mark.Name;edit.EmitSignal(LineEdit.SignalName.TextChanged,mark.Name);yield return 0;  // ↳ Sucht nach der schon zuvor bezahlten und benannten Sitzfläche.
+            Must(Ui.HasAction(Label(place))&&!Ui.HasAction(Label(previous)),"Ein aktueller Treffer für "+mark.Name);  // ↳ Der frühere Standort darf nicht als zweiter Treffer übrig bleiben.
+            Hit(Label(place));yield return 0;yield return 0;  // ↳ Ruft die gefundene Einzelkarte auf.
+            Must(Panel=="info"&&Selected==id&&TerracePart==1&&Ui.ReadingMark==mark&&Ui.ReadingSite==place.Id,"Hofsuche führt zur richtigen Einzelkarte");  // ↳ Die Markierung sitzt am richtigen Möbel statt am früheren Grundriss.
+        }  // ↳ Ende der Suche.
+        foreach(int f in Search(moved,table))yield return f;  // ↳ Auch ohne direkten Blick auf den Stuhl lässt sich die Pause dort starten.
+        foreach(int f in BrushClick("Hier sitzen"))yield return f;  // ↳ Der Auftrag muss zum Eingang des Stuhls und nicht zur Terrasse führen.
+        var job=V.Player.Jobs.Single();Must(job.Tool=="sit"&&job.Id==id&&job.Chair==1&&job.Goal==moved.Door&&job.Goal!=Table().Door&&V.OccupiedChair(Table())==1,"Richtiger Zugang auf der Wiese");  // ↳ Die Sitzwahl gehört weiterhin zum ursprünglichen Tisch.
+        Must(!Ui.HasAction("Zum Tisch")&&!Ui.HasAction("Frei stellen")&&!V.SurveyGardenFurniture(Table(),1,null).Ok,"Stuhl auf dem Hinweg reserviert");  // ↳ Eine offene Pause darf ihren Zielort nicht verlieren.
+        Open("");double half=Valley.Length(job)*.5;  // ↳ Die Hälfte der ursprünglichen Sitzdauer ist ein stabiler Messzeitpunkt.
+        for(int i=0;i<8000&&V.Player.Work<half;i++)V.Advance(.02);  // ↳ Figur und Zeit folgen dem echten Auftrag ohne Sprung zum Stuhl.
+        for(int i=0;i<12;i++)yield return 0;  // ↳ Lässt auch die sichtbare Sitzanimation zur Ruhe kommen.
+        var actor=World.Actor(V.Player);var face=new Basis(Vector3.Up,-Mathf.DegToRad(23));  // ↳ Leitet die erwartete Blickrichtung vom zuletzt gewählten Winkel ab.
+        var hip=WorldView.Locate(moved)-face.Z*.04f;float level=World.Rise((float)moved.X,(float)moved.Z);  // ↳ Der Rasen hat keine zusätzliche Terrassenplatte.
+        Must(V.Player.At==moved.Door&&actor.Seated&&(actor.Position with{Y=0}).DistanceTo(hip)<.02f&&actor.Basis.Z.Dot(face.Z)>.99f,"Figur sitzt am gedrehten Gartenstuhl");  // ↳ Vergleicht Stellung und Blickrichtung der gezeichneten Figur.
+        Must(Math.Abs(actor.Position.Y+actor.HipHeight-level-Architecture.TerraceSeatTop-.085f)<.02f&&Math.Abs(actor.BootSole(0).Y-level)<.025f&&Math.Abs(actor.BootSole(1).Y-level)<.025f,"Sitzhöhe und Schuhsohlen auf dem Rasen");  // ↳ Verhindert schwebende oder versunkene Figuren.
+        Drain();yield return 0;CheckOrigin(key);Must(V.Player.At==moved.Door&&V.OccupiedChair(Table())==0&&V.S.Body.Fatigue<35,"Erholt am freien Eingang");  // ↳ Der Rückweg endet ebenfalls am Gartenstuhl.
+        foreach(int f in PickSeat())yield return f;  // ↳ Erst der wieder freie Stuhl lässt sich zum Tisch tragen.
+        foreach(int f in BrushClick("Zum Tisch"))yield return f;  // ↳ Der ursprüngliche Platz soll wieder sichtbar sein.
+        CheckOrigin(null);Must(Seat()==table&&V.By(key)==null&&V.FurnitureOwner(key)==null&&!World.RefreshModels(V).ContainsKey(key),"Kein Restmodell nach der Rückkehr");  // ↳ Die Welt enthält wieder genau die anfänglichen Möbel.
+        foreach(int f in Search(table,moved))yield return f;  // ↳ Verlangt den aktualisierten Namenstreffer noch vor einem erneuten Laden.
+        Must(Tones(World.ChairMesh(id),left).SequenceEqual(paint)&&Tones(World.ChairMesh(id),right).SequenceEqual(otherPaint),"Beide Sitzfarben wieder am Tisch");  // ↳ Auch die Holzstruktur des anderen Stuhls ist erhalten.
+        GD.Print("OK GARTENSTUHL 3D · Kollision, Abbruch, freier Griff, 23°, Laden, Kennzeichen, Suche, Sitzfarben, Zugang, echte Pause und Rückkehr bei 120 %");  // ↳ Meldet erst den vollständig abgeschlossenen Rundgang.
+    }  // ↳ Ende der Bedienprobe auf der Wiese.
+    IEnumerable<int> GardenParasolChecks(int id){  // ↳ Verfolgt denselben Schirm vom Tisch über die Wiese bis zurück auf die Terrasse.
+        phase="Wiesenschirm";Paused=true;Open("");yield return 0;  // ↳ Der vorige Stuhl ist bereits zurückgestellt.
+        Site Table()=>V.By(id)!;Site Shade()=>V.FurnitureLocation(Table(),0);  // ↳ Jede Prüfung folgt auch nach dem Laden den aktuellen Objekten.
+        var table=Table();var neighbour=V.By(id+3)!;var mark=V.MarkOf(id,0)??throw new InvalidOperationException("Schirm ohne Kennzeichen");  // ↳ Behält die beiden bestehenden Tische und das eigene Schirmzeichen.
+        var original=World.ChairMesh(id);var sample=V.S.ParasolTemplate;var previous=ValleyStore.Encode(V);  // ↳ Die bezahlte Gestaltung liefert den Ausgangsvergleich.
+        int count=V.S.Sites.Count,stock=V.Stock;decimal cash=V.F.Money,cost=V.F.Log.Cost;  // ↳ Ein Ortswechsel benötigt weder Material noch Geld.
+        var style=new ParasolStyle(ParasolPattern.Paare,0x3c7183,0xc48639);var sage=style with{Cloth=0x859b74};  // ↳ Nur die fünf Hauptbahnen werden später geändert.
+        Must(Desk.Text==120&&mark.Name=="Sonnendach"&&table.ChairColours.Style(id)==style&&table.ChairColours.Pole==0xe6dac4,"Benannter zweifarbiger Schirm mit hellem Mast");  // ↳ Nutzt die echte Gestaltung des vorherigen Schritts.
+        Color[] Seat(Mesh mesh,int number){  // ↳ Prüft beide sichtbaren Sitzflächen auch ohne das Dach über dem Tisch.
+            var offset=Architecture.ChairOffset(table.ChairColours,number);return Tones(mesh,Architecture.TerraceTable+new Vector3(offset.X,0,offset.Y));  // ↳ Bezieht die ursprünglichen Tischkoordinaten ein.
+        }  // ↳ Ende der Sitzfarbprüfung.
+        var left=Seat(original,1);var right=Seat(original,2);  // ↳ Beide Stühle bleiben an ihrem Platz.
+        void Balance(int? key,bool paid){  // ↳ Verlangt eine einzige Standortverknüpfung und die exakte bestätigte Ausgabe.
+            var finish=table.ChairColours.WithGarden(0,key);if(paid)finish=finish with{Cloth=sage.Cloth};  // ↳ Die neue Farbe ist unabhängig von der Ortskennung gespeichert.
+            decimal due=paid?3.78m:0m;Must(V.F.Money==cash-due&&V.F.Log.Cost==cost+due&&V.Stock==stock&&Paused,"Nur der bestätigte Stoffauftrag kostet Geld");  // ↳ Keine zweite Zahlung durch Aufstellen oder Rückkehr.
+            Must(Table()==(table with{Chairs=finish})&&V.By(id+3)==neighbour&&V.S.ParasolTemplate==sample&&V.MarkOf(id,0)==mark,"Andere Möbel, Kennzeichen und Vorlage unverändert");  // ↳ Auch der zweite Tisch mit eigenem Stoff bleibt unberührt.
+            Must(V.S.Sites.Count==count+(key.HasValue?1:0)&&Shade().Id==(key??id)&&V.FurnitureLocation(Table(),1)==Table()&&V.FurnitureLocation(Table(),2)==Table(),"Nur der Schirm wechselt den Standort");  // ↳ Die beiden Sitze sind keine neuen Objekte.
+            var mesh=World.ChairMesh(id);Must(left.Length>90&&right.Length>90&&Seat(mesh,1).SequenceEqual(left)&&Seat(mesh,2).SequenceEqual(right),"Sitzlatten und Lasuren erhalten");  // ↳ Prüft auch das Modell am jetzt freien Tisch.
+        }  // ↳ Ende des gemeinsamen Vergleichs.
+        void Aim(Vector3 centre,float distance,float pitch,float yaw=0){  // ↳ Legt die Ansicht vor dem jeweiligen Weltklick fest.
+            World.Focus(centre,distance);World.Pitch=pitch;World.Yaw=yaw;World.Camera(V,0,true);  // ↳ Projiziert erst mit der neuen Blickrichtung.
+        }  // ↳ Ende der Kameraausrichtung.
+        void Card(bool outside){  // ↳ Ein Schirm hat keinen Sitzplatz und keinen eigenen Pausenauftrag.
+            Must(Panel=="info"&&Selected==id&&TerracePart==0&&Ui.HasAction("Schirm gestalten")&&Ui.HasAction("Frei stellen")&&Ui.HasAction("Zum Tisch")==outside,"Schirmkarte mit passendem Standort");  // ↳ Die Rückkehr ist nur auf der Wiese möglich.
+            Must(!Ui.HasAction("Hier sitzen")&&!Ui.HasAction("Als Pausenplatz")&&!Ui.HasAction("Stuhl stellen")&&!Ui.HasAction("Stuhl gestalten")&&Ui.HasAction("Kennzeichen"),"Keine Sitzaktionen am Schirm");Ui.AuditFaces();  // ↳ Prüft die sichtbare Einzelkarte bei großer Schrift.
+        }  // ↳ Ende des Kartenvergleichs.
+        IEnumerable<int> Pick(bool rim){  // ↳ Wählt einmal den Mast und zusätzlich die auskragende Stoffbahn.
+            var location=Shade();bool outside=location.Kind=="parasol";Open("");  // ↳ Verwendet für beide Klicks nur die Weltansicht.
+            Aim(WorldView.PieceCentre(location,0),9,rim?1.46f:.75f,-Mathf.DegToRad(location.Degrees));yield return 0;yield return 0;  // ↳ Von oben ist der Rand deutlich außerhalb der Meterfläche.
+            var pixel=rim?World.Eye.UnprojectPosition(World.OnGround(WorldView.Locate(location))+new Vector3(1.03f,2.1f,0)):World.PiecePoint(Table(),0);  // ↳ Der Randpunkt liegt weit außerhalb des Sockels und unterhalb des Dachfirsts.
+            Must(GetViewport().GetVisibleRect().HasPoint(pixel)&&!Ui.Covered(pixel),"Erreichbares Schirmziel · "+pixel+" · "+Ui.Blocker(pixel));  // ↳ Kein Zugriff durch die Bedienoberfläche.
+            if(outside)Must(World.PieceAt(location,pixel)==0&&World.PiecePoint(Table(),0).DistanceTo(World.PiecePoint(location,0))<.1f,"Stoff und Mast gehören zum richtigen Schirm");  // ↳ Die verknüpfte Kennung zeigt auf dasselbe Modell.
+            BrushEvent(pixel,true);yield return 0;BrushEvent(pixel,false);yield return 0;yield return 0;Card(outside);  // ↳ Die Auswahl entsteht durch Drücken und Loslassen am Objekt.
+        }  // ↳ Ende der Weltwahl.
+        IEnumerable<int> Fold(bool outside){  // ↳ Bedient denselben gekennzeichneten Schirm an seinen beiden echten Standorten.
+            var before=Table();var place=Shade();var openMesh=World.ChairMesh(place.Id);  // ↳ Hält Farben, Anschaffung und die tatsächlich gezeichneten Bahnen zum Vergleich fest.
+            var money=V.F.Money;var spent=V.F.Log.Cost;int sites=V.S.Sites.Count;  // ↳ Die Handgriffe sind weder ein Einkauf noch ein Umbau.
+            void Read(bool folded){  // ↳ Prüft die nach der Bedienung sichtbare Karte einschließlich der örtlichen Belastung.
+                Card(outside);var mast=Shade();var wind=V.ParasolWind(Table());  // ↳ Liest auch nach dem Laden nur aktuelle Objekte.
+                Must(Table()==(before with{Chairs=before.ChairColours with{Folded=folded}})&&(!outside||mast==place)&&V.MarkOf(id,0)==mark,"Nur die Schirmstellung ändert sich");  // ↳ Farbe, Standort, Kennzeichen und Kaufdatum bleiben erhalten.
+                Must(V.F.Money==money&&V.F.Log.Cost==spent&&V.Stock==stock&&V.S.Sites.Count==sites&&Paused,"Kostenloses Falten ohne Zeitlauf oder Material");  // ↳ Auch das Öffnen darf keine zweite Anschaffung auslösen.
+                Must(Ui.HasAction("Aufspannen")==folded&&Ui.HasAction("Zuklappen")!=folded&&Ui.ToolHelp("stuhl").Risk.Contains("reserviert"),"Passender Handgriff und Hinweis auf reservierten Platz");  // ↳ Der Dachraum bleibt auch bei geschlossenem Schirm frei.
+                var (x,z)=mast.ParasolCentre;var cell=new Cell((int)Math.Floor(x),(int)Math.Floor(z));  // ↳ Der Mast kann auf der Wiese in einer anderen Windzelle als der Tisch stehen.
+                var gust=V.Climate.WindAt(cell,V.Airflow,mast.Id,height:Site.CanopyHeight+(outside?0:Site.ParasolDeck)).Gust;  // ↳ Verwendet die reale Böe auf Höhe der Schirmspitze.
+                string hint=folded?(wind.OpenMoment>=wind.Limit?"Gefaltet lassen":"Gefaltet"):(wind.Recommended?"Zuklappen empfohlen":"Offen");  // ↳ Beim Öffnen zählt der Vergleich mit dem ausgebreiteten Dach.
+                Must(wind==ParasolLoad.At(gust,folded)&&Ui.WindLoad==wind&&Ui.WindHint.Contains(hint),"Angezeigte Böe, Kraft, Moment und Empfehlung am Mast · "+Ui.WindHint);  // ↳ Verlangt die sichtbaren Messwerte statt einer bloßen Zustandsänderung.
+                Must(Ui.ValueTip("Böe 5 m/s · Kraft 13,43 N").Contains("Newton")&&Ui.ValueTip("Kippmoment ca. 27,93 Nm").Contains("Angriffshöhe")&&  // ↳ Zahlen am Mast führen zur passenden Einheit und zur Rechnung.
+                    Ui.ValueTip("Modellvergleich 125,57 Nm").Contains("Sicherheitsgrenze")&&Ui.ValueTip(folded?"Offen ca. 27,93 Nm · F1":"Spielschätzung · Hilfe mit F1").Contains(folded?"Aufspannen":"Schaden"),"Hilfe für Böe, Kraft, Moment und Vergleich");  // ↳ Die Erklärung unterscheidet den geöffneten und den gefalteten Schirm.
+                var mesh=World.ChairMesh(mast.Id);var centreLocal=outside?Vector3.Zero:Architecture.TerraceTable;  // ↳ Misst am Tisch ab dem Mastfuß auf der Pflasterplatte.
+                int skirt=0;float radius=0;  // ↳ Prüft den oberen Dachraum und den tief hängenden Saum getrennt.
+                for(int i=0;i<mesh.GetSurfaceCount();i++){  // ↳ Erfasst auch helle Bahnen, Volants und verbliebene Streben.
+                    using var data=mesh.SurfaceGetArrays(i);var vertices=data[(int)Mesh.ArrayType.Vertex].AsVector3Array();  // ↳ Verwendet die sichtbaren Eckpunkte am aktuellen Standort.
+                    foreach(var vertex in vertices){  // ↳ Ein alter Dachrest darf sich auch neben der schmalen Faltung nicht verstecken.
+                        var p=vertex-centreLocal;float r=new Vector2(p.X,p.Z).Length();  // ↳ Misst den waagerechten Abstand zur Mastachse.
+                        if(p.Y>1.8f)radius=Math.Max(radius,r);  // ↳ Stühle und Topfpflanzen liegen unterhalb der offenen Dachkante.
+                        if(p.Y is >.97f and <1.13f&&r is >.18f and <.30f)skirt++;  // ↳ Die Faltung darf den Stoff nicht einfach unsichtbar machen.
+                    }  // ↳ Ende der räumlichen Kontrolle.
+                    if(folded)continue;  // ↳ Erst der wieder geöffnete Schirm muss seine ursprünglichen Bahnen zurückhaben.
+                    using var source=openMesh.SurfaceGetArrays(i);  // ↳ Vergleicht mit dem jeweiligen Anstrich vor der Bedienung.
+                    Must(vertices.SequenceEqual(source[(int)Mesh.ArrayType.Vertex].AsVector3Array())&&data[(int)Mesh.ArrayType.Color].AsColorArray().SequenceEqual(source[(int)Mesh.ArrayType.Color].AsColorArray()),"Ursprüngliche Dachform und Farben wiederhergestellt");  // ↳ Auch der kontrastierende Stoff und die Mastlasur zählen.
+                }  // ↳ Ende des Modellvergleichs.
+                Must(folded?radius<.30f&&skirt>=10:radius>=1.217f&&mesh.GetSurfaceCount()==openMesh.GetSurfaceCount(),"Dachradius und tiefer Saum · "+radius+" / "+skirt);  // ↳ Ein unsichtbarer Rest oder eine nicht zurückgekehrte Fläche fällt auf.
+            }  // ↳ Ende der Kartenprüfung.
+            Read(false);foreach(int frame in BrushClick("Zuklappen"))yield return frame;yield return 0;Read(true);  // ↳ Bedienung direkt auf der geöffneten Schirmkarte, ohne erneuten Aufruf.
+            var save=ValleyStore.Encode(V);LoadWorld(ValleyStore.Decode(save));Paused=true;Open("");yield return 0;yield return 0;  // ↳ Lädt ausdrücklich den gefalteten Zustand.
+            IEnumerable<int> Rim(bool expected){  // ↳ Benutzt für beide Stellungen denselben Blick und denselben Punkt der früheren Dachfläche.
+                Open("");var current=Shade();Aim(WorldView.Locate(current),8,1.46f,-Mathf.DegToRad(current.Degrees));yield return 0;yield return 0;  // ↳ Blick von oben zwischen die beiden Stühle.
+                var rim=new Vector3(0,2.056f,1.1f);  // ↳ Der frühere Rand liegt weit außerhalb des zusammengefalteten Stoffes.
+                var point=outside?World.OnGround(WorldView.Locate(current))+rim.Rotated(Vector3.Up,-Mathf.DegToRad(current.Degrees)):World.ChairFloor(current)*rim;  // ↳ Berücksichtigt den Freiwinkel und den erhöhten Tischfuß.
+                var pixel=World.Eye.UnprojectPosition(point);  // ↳ Prüft den tatsächlichen Bildschirmstrahl über diesem Punkt.
+                Must(GetViewport().GetVisibleRect().HasPoint(pixel)&&!Ui.Covered(pixel)&&(World.PieceAt(current,pixel)==0)==expected,"Nur der aufgespannte Schirm trifft am Dachrand · "+Ui.Blocker(pixel));  // ↳ Ein stehen gebliebener unsichtbarer Dachtreffer darf die Bedienung nicht abfangen.
+            }  // ↳ Ende der Trefferprüfung.
+            foreach(int frame in Rim(false))yield return frame;foreach(int frame in Pick(false))yield return frame;Read(true);  // ↳ Nach dem Laden den Mast statt des freien Randes auswählen.
+            if(outside)Shot("klappschirm");  // ↳ Zeigt den tatsächlich gefalteten Schirm mit seiner Karte bei vergrößerter Schrift.
+            foreach(int frame in BrushClick("Aufspannen"))yield return frame;yield return 0;Read(false);  // ↳ Die Lastanzeige muss sofort zum wieder geöffneten Schirm passen.
+            foreach(int frame in Rim(true))yield return frame;foreach(int frame in Pick(false))yield return frame;  // ↳ Kontrolliert die zurückgekehrte Dachfläche und lässt die richtige Einzelkarte offen.
+        }  // ↳ Ende der Bedienprobe für beide Schirmstellungen.
+        foreach(int f in Pick(false))yield return f;  // ↳ Beginnt auf der Einzelkarte des vorhandenen Tischschirms.
+        foreach(bool cancel in new[]{true,false}){  // ↳ Derselbe Griff muss sowohl verworfen als auch bestätigt werden können.
+            foreach(int f in BrushClick("Frei stellen"))yield return f;  // ↳ Verwendet die reguläre Schaltfläche am Schirm.
+            Must(GardenMove is {Number:0}&&Tool=="build"&&Panel=="build"&&Plan=="parasol"&&FreeLocation,"Freier Schirmentwurf");  // ↳ Es darf kein neuer Terrassenbau entstehen.
+            var help=Ui.ToolHelp("stuhl");Must(help.Steps.Contains("Schirm")&&help.Steps.Contains("Kreis"),"Hilfe erklärt den Dachrand");  // ↳ Der Umriss gehört zur Prüfung des Standorts.
+            Aim(new(3,0,5.5f),11,.91f);yield return 0;yield return 0;  // ↳ Hält beide Ziele in der Mitte des Bilds.
+            Vector2 At(float x,float z)=>World.Eye.UnprojectPosition(World.OnGround(new(x,0,z)));  // ↳ Rechnet Weltmeter in die aktuellen Bildschirmkoordinaten um.
+            var start=At(2.21f,5.38f);var grip=At(2.35f,5.49f);var end=At(3.58f,5.82f);  // ↳ Der Griff liegt seitlich vom Mast.
+            Must(!Ui.Covered(start)&&!Ui.Covered(grip)&&!Ui.Covered(end),"Freie Mausspur über der Wiese");  // ↳ Keine Leiste darf den Zug übernehmen.
+            BrushEvent(start,true);BrushEvent(start,false);yield return 0;Ui.Widget<HSlider>("bearing").Value=37;yield return 0;yield return 0;  // ↳ Dreht das Stoffmuster vor dem Ziehen.
+            BrushEvent(grip,true);BrushEvent(end);yield return 0;  // ↳ Die versetzte Mitte muss bereits während des Ziehens stimmen.
+            Must(Anchor==new Cell(3,5)&&Pivot==new FinePoint(44,71)&&Bearing==37&&World.StandPreviewAt(344,571,true),"Freier Schirmgriff mit Winkel und Zentimeterversatz");  // ↳ Kein Einrasten an der Zelle oder am Mauspunkt.
+            BrushEvent(end,false);yield return 0;yield return 0;  // ↳ Erst nach erneuter Prüfung ist die Schaltfläche aktiv.
+            Must(Ui.HasAction("Platzieren")&&previous.SequenceEqual(ValleyStore.Encode(V)),"Keine Buchung im Schirmentwurf");  // ↳ Noch steht der echte Schirm auf dem Tisch.
+            foreach(int f in BrushClick(cancel?"Schirmplatz abbrechen":"Platzieren"))yield return f;yield return 0;  // ↳ Verwirft den ersten Entwurf und übernimmt erst den zweiten.
+            Card(!cancel);if(cancel)Must(previous.SequenceEqual(ValleyStore.Encode(V)),"Abbruch ohne Standort oder Gebühr");  // ↳ Auch beim Abbruch zur richtigen Einzelkarte zurückkehren.
+        }  // ↳ Ende der beiden freien Entwürfe.
+        var moved=Shade();int key=moved.Id;Balance(key,false);  // ↳ Die neue Kennung gehört zum Standort des vorhandenen Schirms.
+        Must(moved is {Kind:"parasol",At:{X:3,Z:5},Pivot:{X:44,Z:71},Degrees:37,Entrance:false}&&V.FurnitureOwner(key) is {} owner&&owner.Table==Table()&&owner.Number==0,"Freier Mast ohne Eingang mit eindeutiger Rückverbindung");  // ↳ Nur die Terrasse bleibt Eigentümerin des Schirms.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));Paused=true;yield return 0;yield return 0;Balance(key,false);  // ↳ Erst der geladene Hof dient als Ausgangspunkt der Bild- und Gestaltungsprobe.
+        Must(Shade()==moved&&World.GardenShade(moved),"Geladenes Schirmdach mit Sonnenlicht, Radius und beidseitigem Schattenwurf");  // ↳ Der Sockel allein oder eine transparente Bauvorschau reichen nicht.
+        var centre=World.OnGround(WorldView.Locate(moved));  // ↳ Alle Kameraaussagen beziehen sich auf den tatsächlichen Mast auf der Wiese.
+        Aim(WorldView.Locate(Table()),9,.75f,-Mathf.DegToRad(Table().Degrees));yield return 0;  // ↳ Schaut zuerst auf den frei gewordenen Tisch.
+        var old=World.Eye.UnprojectPosition(World.ChairFloor(Table())*(Vector3.Up*1.52f));  // ↳ Verwendet die bisherige Mastmitte ohne Umleitung zum Garten.
+        Must(World.PieceAt(Table(),old)!=0&&World.ChairMesh(id).GetAabb().End.Y<2,"Kein zweiter Schirm über dem Tisch");  // ↳ Am alten Platz dürfen weder Treffer noch Stoffdach zurückbleiben.
+        Aim(WorldView.Locate(moved),7.4f,.72f,-.28f);NoteTime=0;yield return 0;yield return 0;Shot("wiesenschirm");  // ↳ Die Diagnose zeigt den realen Gartenstandort vor der nächsten Bearbeitung.
+        foreach(int f in Pick(false))yield return f;  // ↳ Kontrolliert den Weltklick am frei stehenden Mast.
+        foreach(int f in Pick(true))yield return f;  // ↳ Auch das über den Sockel hinausragende Dach öffnet die Einzelkarte.
+        foreach(int f in Fold(true))yield return f;Balance(key,false);  // ↳ Die Wiesenprobe endet vor dem Auftrag für den neuen Stoff.
+        void Visible(bool cloth){  // ↳ Prüft den Kameraschwenk beim Wechsel von Stoff zu Holz.
+            World.Camera(V,0,true);var point=centre+Vector3.Up*(cloth?2.38f:1.38f);var p=World.Eye.UnprojectPosition(point);  // ↳ Hält die Kuppel beziehungsweise den Holzschaft im Bild.
+            Must(GetViewport().GetVisibleRect().HasPoint(p)&&!Ui.Covered(p)&&!World.Eye.IsPositionBehind(point),"Erreichbare Schirmfläche im Garten · "+p);  // ↳ Der Inspektor darf das eigentliche Ziel nicht verdecken.
+            Must(cloth?World.Eye.Position.Y>point.Y:World.Eye.Position.Y<centre.Y+1.9f,"Blick über oder unter das freie Schirmdach");  // ↳ Die Kamera folgt dem eigenen Schirm statt der Terrasse.
+        }  // ↳ Ende der Sichtprüfung.
+        var outdoor=World.ChairMesh(key);var uncovered=World.ChairMesh(id);  // ↳ Unterscheidet die getrennten Modelle vor jeder Änderung.
+        foreach(int f in BrushClick("Schirm gestalten"))yield return f;  // ↳ Öffnet am äußeren Stofftreffer direkt das richtige Farbfenster.
+        Hit("Schirm Mast");yield return 0;Hit("Lasur Nuss");yield return 0;yield return 0;Visible(false);  // ↳ Die dunklere Mastprobe bleibt unverbindlich.
+        CheckParasolMesh(outdoor,World.ChairMesh(key),false,origin:Vector3.Zero);Balance(key,false);  // ↳ Derselbe Holzschaft beginnt hier am freistehenden Sockel.
+        Hit("Lasur abbrechen");yield return 0;yield return 0;Card(true);  // ↳ Verwirft den braunen Mast ohne den Gartenstandort aufzugeben.
+        Balance(key,false);Must(World.ChairMesh(id)==uncovered&&Shade()==moved,"Keine Verlagerung durch Farbprobe");  // ↳ Kein Tischumbau bei einer probeweisen Mastlasur.
+        Hit("Schirm gestalten");yield return 0;Hit("Lasur Salbei");yield return 0;yield return 0;Visible(true);  // ↳ Die fünf Hauptbahnen erhalten eine neue Stofffarbe.
+        Must(Ui.ParasolDraft is {ChangedPanels:5,Area:2.8m,Ml:350,Price:3.78m} quote&&quote.Style==sage&&Ui.HasAction("Schirm beauftragen"),"Preis und Farbbedarf für fünf freie Bahnen");  // ↳ Der versetzte Schirm verwendet weiterhin den Preis am Tisch.
+        CheckParasolMesh(outdoor,World.ChairMesh(key),true,"1100110010",Vector3.Zero);Balance(key,false);Must(World.ChairMesh(id)==uncovered,"Nur der freie Stoff erhält eine Vorschau");  // ↳ Die Paarfolge betrifft nur die Bahnen null, eins, vier, fünf und acht.
+        foreach(int f in BrushClick("Schirm beauftragen"))yield return f;yield return 0;Balance(key,true);  // ↳ Erst die ausdrückliche Bestätigung bucht die Textilfarbe.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));Paused=true;yield return 0;yield return 0;Balance(key,true);  // ↳ Muster, Name und Standort müssen auch nach der Zahlung zusammenbleiben.
+        CheckParasolMesh(outdoor,World.ChairMesh(key),true,"1100110010",Vector3.Zero);  // ↳ Zeigt die tatsächlich geladene Farbwirkung einschließlich des unveränderten Masts.
+        string Label(Site site)=>$"Treffer {mark.Name} · Mitte · {site.At.X}, {site.At.Z} m";  // ↳ Das Kennzeichen folgt demselben Schirm an beiden Orten.
+        IEnumerable<int> Search(Site location,Site previousSite){  // ↳ Ein Wechsel muss auch einen bestehenden Suchindex erneuern.
+            Open("find");yield return 0;var edit=Ui.Widget<LineEdit>("global");  // ↳ Öffnet das reguläre Suchfeld.
+            edit.GrabFocus();edit.Text=mark.Name;edit.EmitSignal(LineEdit.SignalName.TextChanged,mark.Name);yield return 0;  // ↳ Ruft das bisherige Schirmkennzeichen auf.
+            Must(Ui.HasAction(Label(location))&&!Ui.HasAction(Label(previousSite)),"Genau der aktuelle Schirmstandort ist auffindbar");  // ↳ Ein alter Treffer darf kein fremdes Möbel öffnen.
+            Hit(Label(location));yield return 0;yield return 0;Card(location.Kind=="parasol");  // ↳ Der Suchtreffer öffnet die individuelle Schirmkarte.
+            Must(Ui.ReadingMark==mark&&Ui.ReadingSite==location.Id,"Sonnendach am tatsächlichen Standort");  // ↳ Das sichtbare Kennzeichen bleibt mit der Terrasse verknüpft.
+        }  // ↳ Ende der Namenssuche.
+        foreach(int f in Search(moved,table))yield return f;  // ↳ Die Suche führt zuerst in den Garten.
+        foreach(int f in BrushClick("Zum Tisch"))yield return f;yield return 0;Card(false);Balance(null,true);  // ↳ Die Rückkehr ist kostenlos und benötigt keine zweite Schirmbestellung.
+        Must(Shade()==Table()&&V.By(key)==null&&V.FurnitureOwner(key)==null&&!World.RefreshModels(V).ContainsKey(key),"Freier Sockel vollständig entfernt");  // ↳ Prüft Welt, Zuordnung und sichtbare Objekte gemeinsam.
+        foreach(int f in Search(table,moved))yield return f;  // ↳ Ohne erneutes Laden zeigt die Hofsuche wieder den Tisch an.
+        CheckParasolMesh(original,World.ChairMesh(id),true,"1100110010");  // ↳ Außer dem bestellten Stoff einschließlich Volant blieb das gesamte Tischmodell erhalten.
+        foreach(int f in Fold(false))yield return f;Balance(null,true);  // ↳ Am Tisch den bezahlten neuen Stoff falten und ohne weitere Kosten wieder öffnen.
+        GD.Print("OK KLAPPSCHIRM 3D · Wiese und Tisch, Windlast, Faltung, Laden, freier Dachrand, Mastwahl und Wiederöffnen mit beiden Stofffarben");  // ↳ Erst beide vollständigen Folgen belegen die Bedienung.
+        GD.Print("OK WIESENSCHIRM 3D · Mast und Dachrand, freier Griff, 37°, Schattenwurf, Abbruch, Laden, Kennzeichen, Kamera, fünf Bahnen für 3,78 € und Rückkehr");  // ↳ Meldet die vollständig abgeschlossene Bedienfolge.
+    }  // ↳ Ende der Bedienprobe zum Sonnenschirm auf der Wiese.
+    IEnumerable<int> TwinSeatChecks(){  // ↳ Wählt zwei gegenüberliegende Gartenstühle trotz desselben Namens und desselben Antritts einzeln aus.
+        phase="Gemeinsamer Antritt";var previous=V;var settings=Desk;  // ↳ Der eigene Testhof darf keinen Auftrag in die nächsten Prüfungen mitnehmen.
+        var farm=Valley.Create(263);farm.F.Money=500;int id=farm.F.Next;  // ↳ Gleicher Ausgangshof wie bei der fachlichen Zugangsprüfung.
+        Must(farm.Build("terrace",new(3,-4),1).Ok&&farm.Build("terrace",new(-7,6)).Ok,"Zwei Terrassen für die Einzelwahl");  // ↳ Eine fremde Tischkennung darf nie das Ziel sein.
+        var first=new Site(0,"chair",new(0,3),0,0){Pivot=new FinePoint(50,50)};  // ↳ Der nördliche Sitz blickt auf die gemeinsame Mitte.
+        var second=first with{At=new(0,5),Dir=2};var door=new Cell(0,4);  // ↳ Gegenüber wird derselbe Antritt aus der anderen Richtung genutzt.
+        var shade=new Site(0,"parasol",new(2,3),0,0){Pivot=new FinePoint(94,50)};  // ↳ Der zugehörige Schirm steht frei daneben.
+        foreach(int n in new[]{1,2,0}){  // ↳ Alle drei Teile bleiben mit einer einzigen Terrasse verbunden.
+            Must(farm.PlaceGardenFurniture(farm.By(id)!,n,n==0?shade:n==1?first:second).Ok,"Freier Standort für Teil "+n);  // ↳ Jede Belegung einschließlich Weg wird vor dem Laden geprüft.
+            Must(farm.SetMark(farm.By(id)!,n,n==0?"Sommerdach":"Wiesenruh",n==2?0xb34738:0x256599,n==2?MarkShape.Raute:MarkShape.Kreis,null).Ok,"Kennzeichen für Teil "+n);  // ↳ Gleichnamige Sitze bekommen verschiedene Symbole.
+        }  // ↳ Ende des Aufbaus.
+        farm.S.Body=farm.S.Body with{Fatigue=40};var start=ValleyStore.Encode(farm);  // ↳ Beide Anzeigen beginnen mit derselben möglichen Pause.
+        Site Table()=>V.By(id)!;Site Place(int n)=>V.FurnitureLocation(Table(),n);  // ↳ Auch nach dem Laden stets die aktuellen Verweise benutzen.
+        void Mouse(Vector2 point,MouseButton button,bool down,bool twice=false){  // ↳ Die Eingabe läuft wie ein echter Mausklick durch das Ansichtsfenster.
+            using var e=new InputEventMouseButton{Position=point,GlobalPosition=point,ButtonIndex=button,Pressed=down,DoubleClick=twice&&down};  // ↳ Nur das zweite Drücken trägt die Doppelklickkennung.
+            if(down)e.ButtonMask=button==MouseButton.Left?MouseButtonMask.Left:MouseButtonMask.Right;  // ↳ Beim Loslassen ist keine Taste mehr gehalten.
+            QaInput=true;try{GetViewport().PushInput(e,true);}finally{QaInput=false;}  // ↳ Die Erlaubnis gilt nur für das aktuelle Ereignis.
+        }  // ↳ Ende der zusätzlichen Maustasten.
+        IEnumerable<int> Select(int n,MouseButton button,bool twice=false){  // ↳ Zielt ohne vorherige Auswahl auf die tatsächliche Sitzfläche oder den Mast.
+            Open("");var piece=Place(n);var centre=WorldView.Locate(piece);  // ↳ Jede Auswahl beginnt in der unbedeckten Welt.
+            World.Focus(twice?centre+Vector3.Right:centre,9);World.Pitch=.95f;World.Yaw=-Mathf.DegToRad(piece.Degrees);World.Camera(V,0,true);yield return 0;yield return 0;  // ↳ Freie Sicht auf den jeweils gedrehten Sitz.
+            var p=World.PiecePoint(piece,n);Must(!Ui.Covered(p)&&GetViewport().GetVisibleRect().HasPoint(p),"Anklickbares Gartenmöbel "+n+" · "+Ui.Blocker(p));  // ↳ Die Welt muss den Klick tatsächlich empfangen.
+            if(twice){BrushEvent(p,true);BrushEvent(p,false);yield return 0;}  // ↳ Zuerst den einfachen Klick am selben Ort ausführen.
+            Mouse(p,button,true,twice);yield return 0;Mouse(p,button,false);yield return 0;yield return 0;  // ↳ Loslassen darf weder einen Gehauftrag noch eine zweite Wahl auslösen.
+            Must(Panel=="info"&&Selected==id&&TerracePart==n&&Ui.HasAction("Zum Tisch")&&Ui.HasAction("Hier sitzen")==(n!=0),"Einzelkarte für Teil "+n+" über "+button);  // ↳ Schirm und Stühle bieten nur passende Aktionen an.
+            if(twice)Must(World.Distance==5&&Math.Abs(World.Target.X-centre.X)<.01f&&Math.Abs(World.Target.Z-centre.Z)<.01f,"Doppelklick holt das Möbel statt des Tisches heran");  // ↳ Der gemeinsame Eingang ist ebenfalls kein Kameraziel.
+            else Must(Ui.ReadingSite==piece.Id&&Ui.ReadingMark==V.MarkOf(id,n),"Eigenes Kennzeichen am gewählten Gartenmöbel "+n);  // ↳ Der Name allein reicht zur Unterscheidung nicht aus.
+            Ui.AuditFaces();  // ↳ Jede Einzelkarte in beiden Schriftgrößen prüfen.
+        }  // ↳ Ende der Auswahl aus der Welt.
+        try{  // ↳ Abweichende Anzeigeeinstellungen bleiben auf diese Gegenprobe beschränkt.
+            foreach(var display in new[]{new Desk{Still=true},settings}){  // ↳ Normale Schrift und die vergrößerte kontrastreiche Konfiguration der Stuhlprobe.
+                Desk=display;LoadWorld(ValleyStore.Decode(start));Paused=true;yield return 0;yield return 0;  // ↳ Die zweite Runde übernimmt keine Aufträge aus der ersten.
+                var a=Place(1);var b=Place(2);var pole=Place(0);var before=ValleyStore.Encode(V);  // ↳ Vergleicht den echten Spielstand vor und nach dem Abbruch.
+                Must(a.Id!=b.Id&&a.Door==door&&b.Door==door&&pole.Kind=="parasol","Zwei getrennte Plätze am selben Zugang neben dem Schirm");  // ↳ Ohne gemeinsame Tür wäre ein Vertauschen weniger leicht zu übersehen.
+                foreach(int f in Select(1,MouseButton.Left))yield return f;  // ↳ Die linke Taste trifft den ersten Stuhl.
+                foreach(int f in Select(0,MouseButton.Right))yield return f;  // ↳ Der freie Schirm führt direkt auf seine eigene Karte.
+                foreach(int f in Select(2,MouseButton.Right))yield return f;  // ↳ Auch der zweite Stuhl erhält seine Karte ohne Umweg über den Tisch.
+                foreach(int f in BrushClick("Frei stellen"))yield return f;yield return 0;  // ↳ Beginnt einen echten Entwurf vom zweiten Sitz aus.
+                Must(GardenMove?.Number==2&&Anchor==b.At&&Plan=="chair","Nur der zweite Standort wird bearbeitet");  // ↳ Eine falsche Vorwahl könnte unbemerkt das andere Möbel umstellen.
+                var cancel=World.Eye.UnprojectPosition(World.OnGround(WorldView.Locate(b)));  // ↳ Der Rechtsklick zum Abbrechen liegt in der Welt.
+                Must(!Ui.Covered(cancel)&&GetViewport().GetVisibleRect().HasPoint(cancel),"Freier Abbruchpunkt am Stuhl");  // ↳ Keine verdeckte Betätigung durch das Bauformular.
+                Mouse(cancel,MouseButton.Right,true);Mouse(cancel,MouseButton.Right,false);yield return 0;yield return 0;  // ↳ Auch das Loslassen muss auf der Einzelkarte bleiben.
+                Must(GardenMove==null&&Panel=="info"&&Selected==id&&TerracePart==2&&before.SequenceEqual(ValleyStore.Encode(V)),"Rechtsabbruch ohne Änderung am Hof");  // ↳ Der andere Sitz und der Schirm bleiben erhalten.
+                foreach(int f in Select(2,MouseButton.Left,true))yield return f;  // ↳ Die Doppelklickkennung wählt den eigenen Nahblick des südlichen Stuhls.
+                foreach(int f in BrushClick("Hier sitzen"))yield return f;yield return 0;  // ↳ Die einmalige Pause muss sich genau auf den herangeholten Platz beziehen.
+                Must(V.Player.Jobs.Count==1&&V.OccupiedChair(Table())==2&&!Ui.HasAction("Zum Tisch"),"Nur der gewählte Sitz ist auf dem Hinweg gesperrt");  // ↳ Eine doppelte Auslösung oder eine fehlende Reservierung fällt auf.
+                LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));Paused=true;yield return 0;yield return 0;  // ↳ Wiederholt die Kontrolle mit deserialisierten Standortkennungen.
+                var job=V.Player.Jobs.Single();  // ↳ Auch nach dem Laden gibt es genau einen Auftrag.
+                Must(job.Tool=="sit"&&job.Id==id&&job.Goal==door&&job.Chair==2&&job.GardenSeat==b.Id&&V.OccupiedChair(Table())==2,"Gemeinsame Tür und eindeutiger Sitz nach Laden");  // ↳ Das Ziel allein könnte zu beiden Stühlen gehören.
+                Must(Place(1)==a&&Place(2)==b&&Place(0)==pole&&V.F.Money==farm.F.Money,"Drei unveränderte Möbel ohne weitere Anschaffung");  // ↳ Die Pause verschiebt weder Nachbarstuhl noch Schirm.
+            }  // ↳ Ende beider Anzeigen.
+        }finally{Desk=settings;LoadWorld(previous);Paused=true;}  // ↳ Gibt der nächsten Prüfung den unveränderten Hof ohne die neue Pause zurück.
+        yield return 0;yield return 0;  // ↳ Wartet auf die ursprünglichen Modelle und Bedienelemente.
+        GD.Print($"OK ZWEISITZE 3D · {GetWindow().Size} · 100 und 120 %, Linksklick, Rechtsklick, Doppelklick, Schirm, zwei Sitze mit gemeinsamer Tür, Abbruch und Laden");  // ↳ Meldet nur die vollständig ausgeführten Durchläufe.
+    }  // ↳ Ende der zusätzlichen Einzelwahl.
     IEnumerable<int> ChairChecks(){  // ↳ Verbindet Farbauswahl, Übertragung, Abbruch und Laden.
         phase="Stühle";var saved=Desk;Desk=new(){HudSize=100,Size=113,Text=120,Still=true,Contrast=true,CompactNav=true,ColourAssist=true};  // ↳ Nutzt die Vergrößerung der Hausprobe.
         try{  // ↳ Stellt die persönlichen Anzeigeeinstellungen auch nach einem Fehler wieder her.
@@ -423,7 +770,7 @@ public partial class Main{  // ↳ Prüft das Gestaltungswerkzeug direkt am gedr
             Must(V.F.Money==cash&&!V.Busy&&Seat().Chairs==null,"Auswahl ohne Auftrag");  // ↳ Reines Ansehen darf weder Geld verbrauchen noch die Figur fortschicken.
             GD.Print("OK EINZELSTÜCK 3D · beide Stühle und Schirm per Weltklick, eigene Karten und Rückweg zur Terrasse bei 120 %");  // ↳ Gibt den Beleg nach den drei Rückwegen aus.
             void Visible(int n){  // ↳ Prüft die tatsächlich von der Kamera wiedergegebene Sitzmitte.
-                World.Camera(V,0,true);var p=World.OnGround(WorldView.ChairCentre(Seat(),n))+Vector3.Up*.52f;  // ↳ Bezieht Gelände und Terrassendrehung ein.
+                World.Camera(V,0,true);var p=World.OnGround(WorldView.PieceCentre(Seat(),n))+Vector3.Up*.52f;  // ↳ Bezieht Gelände und Terrassendrehung ein.
                 Must(World.Eye.Position.Y-p.Y<1.28f,"Blick unter dem Schirm · Stuhl "+n);  // ↳ Eine Projektion auf freie Bildpunkte allein erkennt einen verdeckenden Schirm nicht.
                 var pixel=World.Eye.UnprojectPosition(p);Must(GetViewport().GetVisibleRect().HasPoint(pixel)&&!Ui.Covered(pixel),"Stuhl verdeckt · "+n+" · "+pixel);  // ↳ Auch ein vergrößertes Fenster lässt die Fläche frei.
             }  // ↳ Beendet die Sichtprobe.
@@ -505,6 +852,9 @@ public partial class Main{  // ↳ Prüft das Gestaltungswerkzeug direkt am gedr
             foreach(int frame in ClothChecks(id))yield return frame;  // ↳ Prüft beide Stofffarben auf der bereits bezahlten und neu geladenen Terrasse.
             foreach(int frame in SiteMarkChecks(id))yield return frame;  // ↳ Prüft die einzelnen Kennzeichen nach der Schirmgestaltung.
             foreach(int frame in ChairMoveChecks(id))yield return frame;  // ↳ Die Hofkennzeichen bleiben als Ausgangslage für die Stühle erhalten.
+            foreach(int frame in GardenChairChecks(id))yield return frame;  // ↳ Prüft den bereits gekennzeichneten Stuhl am eigenen Standort außerhalb der Terrasse.
+            foreach(int frame in GardenParasolChecks(id))yield return frame;  // ↳ Der Schirm desselben Tisches folgt nach der Rückkehr beider Sitze.
+            foreach(int frame in TwinSeatChecks())yield return frame;  // ↳ Ergänzt die Einzelproben um zwei Sitze am selben Zugang mit freiem Schirm.
             var found=Ui.FaceIssues.Except(issues).ToArray();Must(found.Length==0,string.Join(" / ",found));  // ↳ Untersucht Beschriftungen und Bedienflächen.
             GD.Print($"OK STUHLFARBEN 3D · {GetWindow().Size} · {targets} Ziele · zwei Tische, getrennte Teile, Pipette, Abbruch, 2,17 €, Modellwechsel und 22° nach Laden");  // ↳ Kennzeichnet den erfolgreich geprüften Ablauf.
         }finally{Desk=saved;Paused=false;}  // ↳ Gibt die Anzeige und die Simulation an den nächsten Lauf zurück.

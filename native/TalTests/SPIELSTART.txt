@@ -904,10 +904,11 @@ Im Menü „Karte“ wechselt „Ebenen“ zwischen Bodenfeuchte, Reife, Zonen u
 Vegetation. „Ansicht“ führt zur Übersicht, ins Dorf und zur Kamera. Der
 Reiterwechsel allein bewegt die Kamera nicht.
 
-Wähle B → Gartenterrasse und halte den Zugang frei. Schirm, Beet und
-Sitzgruppe lassen sich gemeinsam drehen und versetzen. Mit Rechtsklick →
-Pause machen ruht sich deine Figur am Tisch 30 Minuten aus. Regen und Schnee
-verhindern die Pause.
+Wähle B → Gartenterrasse und halte den Zugang frei. Mit der Terrasse
+versetzt und drehst du das Beet, den Tisch und die dort stehenden Möbel.
+Frei aufgestellte Stücke bleiben im Garten. Rechtsklick → Pause machen
+führt deine Figur für 30 Minuten zum bevorzugten Stuhl, auch auf der Wiese.
+Regen und Schnee verhindern die Pause.
 
 Mit „Rasen mähen“ schneidest du einen Quadratmeter oder eine ganze Fläche.
 Die Figur arbeitet in Bahnen. Bei Stopp bleiben fertige Stücke kurz. Das
@@ -936,6 +937,22 @@ bleibt auf seiner Tischseite. Lass genug Platz zum Hinsetzen und
 Aufstehen. Ist der Zugang eng, ändere die Tiefe oder die Drehung.
 „Übernehmen“ stellt nur diesen Stuhl kostenlos um. Auch die ursprüngliche
 Lage kannst du vor der Bestätigung ausprobieren.
+
+Für einen Platz auf der Wiese wähle am Stuhl „Frei stellen“. Klicke
+auf eigenen Boden, ziehe die Vorschau und drehe den Stuhl. Halte den
+Zugang vor dem Sitz frei. „Platzieren“ bestätigt den Ort kostenlos.
+Klicke auf den Stuhl im Garten, um ihn erneut zu versetzen, zu
+gestalten oder dort zu sitzen. Mit „Zum Tisch“ kehrt er an seinen
+Platz auf der Terrasse zurück. Vor dem Abbau der Terrasse müssen
+beide Stühle und der Schirm wieder am Tisch stehen.
+
+Den Sonnenschirm kannst du ebenfalls einzeln mit „Frei stellen“
+versetzen. Das Quadrat zeigt den Standfuß, der Kreis den Platzbedarf
+des Schirmdachs. Drehe das Muster nach Wunsch. Stelle den Schirm nah
+an einen Stuhl. Halte den Mast vom Zugang und das Dach von Gebäuden,
+Bäumen und anderen Schirmen fern. Der Schatten folgt dem Schirm.
+„Zum Tisch“ prüft den Platz erneut. Die gewählten Farben und das
+Muster bleiben an beiden Orten erhalten.
 
 Klicke auf den Sonnenschirm und wähle „Gestalten“. Wähle bei „Stoff“
 und „Kontrast“ die zwei Farben. Unter „Muster“ verteilst du sie auf die

@@ -164,9 +164,10 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 yield return new("meal",Label("meal"),()=>Refresh("meal"),  // ↳ Gibt new("meal",Label("meal"),()=>Refresh… als nächsten Wert aus
                     ()=>$"Hunger {Percent(S.Body.Hunger)} → {Percent(Math.Max(0,S.Body.Hunger-65))} %"){  // ↳ Übergibt ()=>$"Hunger {Percent(S.Body.Hunger)} →…
                     Needs=Euro.Show(MealPrice),Money=MealPrice};  // ↳ Setzt Needs auf Euro.Show(MealPrice)
+            }else if(b.Kind=="chair"&&FurnitureOwner(b.Id) is {} owner){  // ↳ Die Aktion am Gartenstuhl folgt genau diesem Sitz, auch bei anderer Vorliebe.
+                yield return new("sit","Hier sitzen",()=>PauseHere(owner.Table,owner.Number),RestEffect){Lead=true};  // ↳ Weg und Zeit aus dem tatsächlichen Auftrag vorhersagen.
             }else if(b.Kind=="terrace"){  // ↳ Ende von Bedingung b.Kind=="hut"
-                yield return new("sit",Label("sit"),()=>Pause(b.Id),  // ↳ Gibt new("sit",Label("sit"),()=>Pause(b.Id), ()… als nächsten Wert aus
-                    ()=>$"Müdigkeit −{Percent(Math.Min(S.Body.Fatigue,PauseRelief))} % nach {PauseMinutes} Minuten"){Lead=true};  // ↳ Übergibt ()=>$"Müdigkeit −{Percent(Math.Min(S.Body…
+                yield return new("sit",Label("sit"),()=>Pause(b.Id),RestEffect){Lead=true};  // ↳ Am Tisch gilt wie bisher der bevorzugte Platz.
                 if(S.Bouquet?.Phase==BouquetPhase.Bound)
                     yield return new("vase_set",Label("vase_set"),()=>PlaceBouquet(b.Id),()=>"Strauß aus dem Haus auf den Tisch stellen. Die Haltbarkeit bleibt gleich.");
                 if(S.Bouquet?.Phase==BouquetPhase.Vase&&HoldsVase(b.Id))
@@ -235,19 +236,31 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 
     // A short rest at the garden table. Time passes at the normal pace, sleep stays at the house.
     (WayMap Map,Cell From,Cell Door,bool Reachable)? pauseAccess;  // ↳ Die Objektkarte fragt denselben Zugang häufig ab. Beim Kartenwechsel verfällt das Ergebnis.
+    public string RestEffect()=>$"Müdigkeit −{Percent(Math.Min(S.Body.Fatigue,PauseRelief))} % nach {PauseMinutes} Minuten";  // ↳ Die gleiche Erholung gilt am Tisch und auf der Wiese.
+    static int PauseNumber(Site table,int? chosen)=>chosen??(table.ChairColours.SecondChair==true?2:1);  // ↳ Aufträge ohne Einzelwahl verwenden weiter den gespeicherten Lieblingsplatz.
+    Cell? PauseDoor(Site table,int number){  // ↳ Ein Auftrag behält seine Tischkennung, aber der Weg endet am tatsächlichen Standort.
+        if(table.ChairColours.Garden(number) is not int id)return table.Door;  // ↳ Auch ältere, fest am Tisch stehende Stühle behalten ihren Zugang.
+        var place=FurnitureLocation(table,number);  // ↳ Eine fehlende Verknüpfung darf den Weg nicht still an die Terrasse umleiten.
+        if(place is not {Kind:"chair",Owner:0,Pivot:not null}||place.Id!=id||FurnitureOwner(id) is not {} owner||  // ↳ Prüft beide Richtungen der Zuordnung.
+            !ReferenceEquals(owner.Table,table)||owner.Number!=number)return null;  // ↳ Auch der zweite Platz desselben Tisches ist ein eigenes Ziel.
+        return place.Door;  // ↳ Dieser Zugang folgt der tatsächlichen Drehung auf der Wiese.
+    }  // ↳ Ende der gemeinsamen Zielprüfung für Vorschau, Auftrag und Laden.
     public int OccupiedChair(Site seat){  // ↳ Der Auftrag reserviert einen konkreten Stuhl ab dem Hinweg bis zum Ende oder Abbruch.
         if(seat is not {Kind:"terrace",Owner:0}||Player.Jobs is not [{Tool:"sit"} job]||job.Id!=seat.Id||!ReferenceEquals(By(seat.Id),seat))return 0;  // ↳ Die Kennung allein reicht bei einem gewechselten Hof nicht aus.
-        int number=job.Chair??(seat.ChairColours.SecondChair==true?2:1);  // ↳ Nur der allgemeine Pausenauftrag nutzt den gespeicherten Lieblingsplatz.
+        int number=PauseNumber(seat,job.Chair);  // ↳ Die Sperre gilt ab dem Hinweg an genau diesem Möbelstück.
         return number is 1 or 2?number:0;  // ↳ Weder der Schirm noch ein unbekannter Platz kann belegt sein.
     }  // ↳ Ende der Belegungsabfrage.
-    public string? PauseHereBlock(Site seat,int number){  // ↳ Die Einzelkarte und die tatsächliche Buchung prüfen dieselben Voraussetzungen.
+    public string? PauseHereBlock(Site seat,int number)=>PauseHereBlock(seat,number,out _);  // ↳ Die Anzeige verwendet dieselbe Zielprüfung wie die Bestätigung.
+    string? PauseHereBlock(Site seat,int number,out Cell door){  // ↳ Übergibt nur den in diesem Aufruf geprüften Zugang.
+        door=default;  // ↳ Bei Ablehnung entsteht kein Auftrag.
         if(seat is not {Kind:"terrace",Owner:0}||!ReferenceEquals(By(seat.Id),seat))return "Wähle deine Gartenterrasse.";  // ↳ Eine alte Objektkarte darf nicht den nächsten Tisch auswählen.
         if(number is not (1 or 2))return "Klicke auf einen Stuhl.";  // ↳ Der Schirm hat keinen Sitzplatz.
         if(Player.Jobs.Count!=0||Player.Dispatch!=null||Trip?.Actor==0)return "Erst die aktuelle Arbeit beenden.";  // ↳ Ein anderer Weg wird nicht stillschweigend abgebrochen.
         if(F.Weather is "rain" or "snow")return F.Weather=="rain"?"Bei Regen bleibt der Sitzplatz nass.":"Bei Schnee bleibt der Sitzplatz frei.";  // ↳ Nur trockenes Wetter erlaubt die Pause.
         if(S.Body.Fatigue<1)return "Du bist ausgeruht.";  // ↳ Die Erholung setzt Müdigkeit voraus.
         if(ChairDeck.Block(seat,seat.ChairColours) is {} obstruction)return obstruction;  // ↳ Beide Antritte am Tisch müssen frei bleiben.
-        var from=Player.Next??Player.At;var door=seat.Door;  // ↳ Ein begonnener Laufschritt endet vor dem Weg zur Terrasse.
+        if(PauseDoor(seat,number) is not {} target)return "Wähle den Gartenstuhl erneut.";  // ↳ Ohne gültige Verbindung bleibt der Weg gesperrt.
+        var from=Player.Next??Player.At;door=target;  // ↳ Bei einem Standortwechsel auch den gespeicherten Wegbefund neu prüfen.
         if(pauseAccess is not {} access||access.Map!=Map||access.From!=from||access.Door!=door){  // ↳ Der Wegeplan ist unveränderlich und wird nach einem Umbau ersetzt.
             access=(Map,from,door,Map.Find(from,door)!=null);pauseAccess=access;  // ↳ Speichert nur die Erreichbarkeit, niemals Wetter oder eine Handlungserlaubnis.
         }  // ↳ Ende der Wegprüfung.
@@ -255,15 +268,18 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     }  // ↳ Ende der Sperrgründe.
     public Result Pause(int site)=>By(site) is {Kind:"terrace",Owner:0} seat?StartPause(seat,null):No("Wähle deine Gartenterrasse.");  // ↳ Der Tisch behält die bisherige Pausenwahl und das bisherige Speicherformat.
     public Result PauseHere(Site seat,int number)=>StartPause(seat,number);  // ↳ Die direkte Wahl ändert den gespeicherten Pausenplatz nicht.
+    static TaskOrder PauseOrder(Site table,int? chosen,Cell door)=>new("sit",door,table.Id){  // ↳ Start und Ladeprüfung leiten den Auftrag aus demselben geprüften Zugang ab.
+        Chair=chosen,GardenSeat=table.ChairColours.Garden(PauseNumber(table,chosen))  // ↳ Auch bei einem gemeinsamen Antritt muss der konkrete Gartenstuhl stimmen. Am Tisch bleibt das Feld leer.
+    };  // ↳ Ende der Bindung an den Sitzplatz.
     Result StartPause(Site seat,int? number){  // ↳ Beide Wege legen erst nach vollständiger Prüfung genau einen kostenlosen Auftrag an.
-        if(PauseHereBlock(seat,number??(seat.ChairColours.SecondChair==true?2:1)) is {} reason)return No(reason);  // ↳ Vor dem Eintragen auch Wetter, Müdigkeit und Belegung erneut prüfen.
-        Player.Jobs.Add(new("sit",seat.Door,seat.Id){Chair=number});  // ↳ Die einmalige Wahl endet mit diesem Auftrag.
+        if(PauseHereBlock(seat,PauseNumber(seat,number),out var door) is {} reason)return No(reason);  // ↳ Der nächste Schritt führt zur bestätigten Sitzposition.
+        Player.Jobs.Add(PauseOrder(seat,number,door));  // ↳ Die einmalige Auswahl und die gespeicherte Vorgabe verwenden beide die aktuelle Standortkennung.
         Revision++;  // ↳ Die Karten zeigen die Belegung bereits auf dem Hinweg.
         return Yes(Label("sit")+" vorgemerkt");  // ↳ Die Erholung folgt wie bisher erst nach der vollständigen Pause.
     }  // ↳ Ende der Pausenplanung.
     internal bool ValidPause(TaskOrder j)=>Player.Jobs.Count==1&&By(j.Id) is {Kind:"terrace",Owner:0} seat&&  // ↳ Nur ein einziger eigener Sitzauftrag ist erlaubt.
         (j.Chair is null or 1 or 2)&&ChairDeck.Block(seat,seat.ChairColours)==null&&  // ↳ Alte Aufträge ohne Sitz bleiben gültig.
-        j==new TaskOrder("sit",seat.Door,seat.Id){Chair=j.Chair};  // ↳ Ziel, Standort und sämtliche übrigen Auftragsfelder müssen unverändert stimmen.
+        PauseDoor(seat,PauseNumber(seat,j.Chair)) is {} door&&j==PauseOrder(seat,j.Chair,door);  // ↳ Eine vertauschte Zuordnung bei gleicher Tür vor dem Laden und vor der Erholung ablehnen.
     Result FinishPause(TaskOrder j)  // ↳ Definiert FinishPause mit Rückgabetyp Result
     {  // ↳ Beginn von FinishPause
         if(!ValidPause(j))return No("Der Sitzplatz steht nicht mehr bereit.");  // ↳ Meldet die Ablehnung „Der Sitzplatz steht nicht mehr bereit.“, falls !ValidPause(j)

@@ -28,7 +28,7 @@ public sealed record SiteMark([property:JsonRequired] int Site,[property:JsonReq
         catch(ArgumentException){return null;}  // ↳ Weist eine vom System nicht normalisierbare Eingabe ab.
         return clean.EnumerateRunes().Count()<=MaxLength?clean:null;  // ↳ Weist überlange Namen ohne Kürzung zurück.
     }  // ↳ Ende der Namensprüfung.
-    internal static bool Allowed(Site? site,int part)=>site is {Owner:0}&&(part==-1||site.Kind=="terrace"&&part is ChairFinish.Parasol or 1 or 2);  // ↳ Nur eigene Terrassen haben die Teile Schirm und Stühle.
+    internal static bool Allowed(Site? site,int part)=>site is {Owner:0,Kind:not ("chair" or "parasol")}&&(part==-1||site.Kind=="terrace"&&part is ChairFinish.Parasol or 1 or 2);  // ↳ Kennzeichen bleiben am Teil der Terrasse, auch wenn das Möbel auf der Wiese steht.
     internal static bool Valid(List<SiteMark>? marks,Dictionary<int,Site> sites){  // ↳ Prüft neue Einträge gegen die bereits geprüften Objektkennungen.
         if(marks==null)return true;  // ↳ Ältere Höfe benötigen keine Umstellung.
         if(marks.Count==0||marks.Count>4*sites.Count)return false;  // ↳ Ohne Kennzeichen entfällt die Liste, pro Objekt sind höchstens vier möglich.
