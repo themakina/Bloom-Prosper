@@ -74,6 +74,7 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
 
     sealed partial class Builder  // ↳ Definiert die Klasse Builder
     {  // ↳ Beginn von Builder
+        bool terraceFoliage;  // ↳ Nur die Terrassengruppe erhält eine mittlere Stufe zwischen einzelner Blattfalte und Fernumriss.
         void Lamina(Vector3 basePoint,Vector3 end,Vector3 top,float width,Color c,bool petal)  // ↳ Definiert die Aktion Lamina
         {  // ↳ Beginn von Lamina
             if(!surfaces.TryGetValue(Coat.Herb,out var s))surfaces[Coat.Herb]=s=new();  // ↳ Setzt surfaces[Coat.Herb] auf s=new(), falls !surfaces.TryGetValue(Coat.Herb,out var…
@@ -85,7 +86,12 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
             int first=s.position.Count;  // ↳ Initialisiert first mit s.position.Count
             int parts=petal?4:3;  // ↳ Initialisiert parts mit je nach petal entweder 4 oder 3
             int middle=first+3*(parts/2),tip=first+3*parts;  // ↳ Legt middle, tip vom Typ int an
-            s.far.AddRange([first+1,middle,middle+2,middle,tip+1,middle+2]);  // ↳ Ruft s.far.AddRange auf
+            var outline=terraceFoliage?s.silhouette:s.far;  // ↳ Die einfachste Darstellung bleibt für große Entfernung und andere Pflanzengruppen gleich.
+            outline.AddRange([first+1,middle,middle+2,middle,tip+1,middle+2]);  // ↳ Ansatz und Spitze bleiben auch aus der Vogelperspektive verbunden.
+            if(terraceFoliage){  // ↳ Im mittleren Abstand behalten Stauden und ihre Nachbarpflanzen die Blattbreite am Rand.
+                if(petal)s.far.AddRange([first+1,middle,middle+2,middle,tip,tip+1,middle,tip+1,middle+2,middle+2,tip+1,tip+2]);  // ↳ Drei Punkte am Blütenende erhalten die gerundete Spitze und beide breiten Schultern.
+                else s.far.AddRange([first+1,middle,middle+2,middle,middle+3,middle+2,middle+2,middle+3,middle+5,middle+3,tip+1,middle+5]);  // ↳ Das Laub behält beide breiten Querschnitte, erst das letzte Drittel läuft spitz zu.
+            }  // ↳ Alle Stufen stammen aus denselben Punkten und folgen deshalb derselben Windbewegung.
             for(int k=0;k<=parts;k++){  // ↳ Wiederholt den Schritt, solange k<=parts
                 float t=(float)k/parts;  // ↳ Initialisiert t mit (float)k/parts
                 float a=petal?.17f+.83f*Mathf.Sin(2.47f*t):.035f+.965f*Mathf.Sin(3.125f*t);  // ↳ Initialisiert a mit je nach petal entweder .17f+.83f*Mathf… oder .035f+.965f*Mathf…
@@ -133,8 +139,21 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
             Turn(at+Y*(height*.89f),at+Y*(height*.916f),r*.85f,r*.865f,new("39291e"),Coat.Lime,steps);  // ↳ Ruft Turn auf
         }  // ↳ Ende von Crock
 
+        void FlowerSpike(Vector3 stem,Vector3 axis,float size,Color petals,Color green,float phase){  // ↳ Schlanke Blütenähren setzen zwischen den breiten Blütenkörben höhere Akzente.
+            float height=.126f+size*1.37f;  // ↳ Die Größe der Pflanze folgt weiterhin dem vorbestehenden Standortwert.
+            Beam(stem,stem+axis*height,.0048f,.0024f,green,Coat.Lime);  // ↳ Der Stängel führt bis zur jüngsten Knospe.
+            for(int j=0;j<10;j++){  // ↳ Zehn kleine Blüten ersetzen die zehn Kronblätter eines einzelnen Korbs.
+                float t=j/9f,a=phase+j*2.39996f;  // ↳ Versetzte Ansätze verhindern starre Reihen entlang des Stiels.
+                var radial=X*Mathf.Cos(a)+Z*Mathf.Sin(a);  // ↳ Die Ähre bleibt von allen Seiten lesbar.
+                var root=stem+axis*(t*height);  // ↳ Jede Blüte sitzt ohne Spalt am Stängel.
+                float reach=size*(1.04f-.59f*t);  // ↳ Nach oben werden die offenen Blüten zu kürzeren Knospen.
+                var end=root+(radial*(.88f-.37f*t)+axis*(.44f+.55f*t))*reach;  // ↳ Untere Blüten stehen weiter ab als die am Kopf der Ähre.
+                Lamina(root,end,axis,reach*.39f,petals.Lerp(new Color("fff3d7"),.58f*t),true);  // ↳ Die hellere Spitze nutzt dieselbe Krümmung, Aderung und Frostauflage wie die Korbblüten.
+            }  // ↳ Die Zahl der zu zeichnenden Kronblätter steigt nicht.
+        }  // ↳ Ende der Blütenähre.
         void TerraceFlowers(int season)  // ↳ Definiert die Aktion TerraceFlowers
         {  // ↳ Beginn von TerraceFlowers
+            terraceFoliage=true;  // ↳ Das Beet und die danach im Gruppenmodell entstehenden Kübel teilen dieselbe gestaffelte Blattfläche.
             var oakColour=new Color("976139");  // ↳ Initialisiert oakColour mit ein neues Objekt vom Typ Color
             // Edge framing also contains the mix of ornamental grasses and coneflowers.
             for(int layer=0;layer<3;layer++){  // ↳ Wiederholt den Schritt, solange layer<3
@@ -167,7 +186,9 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
                         continue;  // ↳ Wechselt zum nächsten Durchlauf
                     }  // ↳ Ende von Bedingung season==3||season==2&&i%2==0
                     var tint=j%3==2?new Color("f0dbb5"):season==0?new("8666a9"):new("c95358");  // ↳ Initialisiert tint mit je nach j%3==2 entweder new Color… oder season==0?new…
-                    Coneflower(top,(Y+d*.62f).Normalized(),Rand(.046f,.072f),Vary(tint),10,phase+i);  // ↳ Ruft Coneflower auf
+                    float size=Rand(.046f,.072f);var petals=Vary(tint);  // ↳ Für beide Wuchsformen genau dieselben Zufallswerte wie zuvor abrufen.
+                    if(j%3==2&&i%2==1)FlowerSpike(top,(Y+d*.14f).Normalized(),size,petals,green,phase+i);  // ↳ In jeder hellen Gruppe wachsen zwei schmale Ähren zwischen den niedrigen Blüten.
+                    else Coneflower(top,(Y+d*.62f).Normalized(),size,petals,10,phase+i);  // ↳ Die farbigen Körbe und die vorhandene jahreszeitliche Abfolge bleiben erhalten.
                 }  // ↳ Ende von Zählschleife
             }  // ↳ Ende von Zählschleife
         }  // ↳ Der fest eingebaute Pflanzkasten ist unabhängig vom beweglichen Gräserkübel.
