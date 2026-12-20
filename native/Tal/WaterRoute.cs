@@ -60,7 +60,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Box(Left,222,Span,92,Pine,13);  // ↳ Ruft Box auf
         T($"{ready} von {count} Beeten versorgt",Left+14,244,Span-28,21,Milk);  // ↳ Ruft T auf
         T($"{Litres(rows.Sum(s=>s.Applied))} gießen   ·   {rows.Sum(s=>s.Refills)} × zum Brunnen",Left+14,272,Span-28,16,Sub);  // ↳ Ruft T auf
-        T(run.CrossesNight?"Nach Mitternacht kann der Bedarf steigen":  // ↳ Ruft T auf
+        T(run.WaterBlock!=null?run.WaterBlock:run.CrossesNight?"Nach Mitternacht kann der Bedarf steigen":  // ↳ Den Grund auch bei genügend Brunnenwasser anzeigen.
             run.Missing>0?$"{Litres(run.Missing)} fehlen bis zum Ziel":  // ↳ Verknüpft die Teilausdrücke mit >
             $"Noch {Litres(S.Water.Can+S.Water.Well-rows.Sum(s=>s.Applied))} übrig   ·   ca. {Math.Ceiling(run.Minutes)} min",  // ↳ Ergänzt die Argumente von T
             Left+14,296,Span-28,15,run.Missing>0?Coral:Ochre);  // ↳ Übergibt Left+14
@@ -108,6 +108,6 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         ConfirmButton(Left+143,641,204,44,"Übernehmen",()=>{  // ↳ Ruft ConfirmButton auf
             if(App.Act(run.Apply(V)))App.Open("jobs");  // ↳ Ruft App.Open mit "jobs" auf, falls App.Act(run.Apply(V))
         },  // ↳ Ende von anonyme Funktion
-            blocked:(run.Changed&&valid)?null:!valid?"Prüfe die Wassermenge.":"Die Menge entspricht schon dem Auftrag.",primary:true);  // ↳ Übergibt (run.Changed&&valid)?null:!valid?"Prüfe…
+            blocked:!valid?"Prüfe die Wassermenge.":run.WaterBlock??(run.Changed?null:"Die Menge entspricht schon dem Auftrag."),primary:true);  // ↳ Die offene Regel erst bei einer ausführbaren Menge ersetzen.
     }  // ↳ Ende von DosePanel
 }  // ↳ Ende von Hud

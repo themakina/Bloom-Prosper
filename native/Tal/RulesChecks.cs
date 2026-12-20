@@ -90,7 +90,18 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Hit("Hoflimit 10 l");yield return 0;Open("");LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Den wirksamen Grenzwert vor der ersten Prüfung laden.
         V.Advance((60-V.F.Minutes%60+.1)/Valley.ClockRate);Ui.OpenRules();yield return 0;  // ↳ Bis zur echten nächsten vollen Stunde laufen lassen.
         Must(V.RuleOffers.Single() is {WaterDose:9} waterOffer&&waterOffer.Site==chosen&&V.S.Water.Daily==1,"Neun Liter ohne Buchung anbieten");  // ↳ Die volle kleinere Gabe muss trotz des noch trockeneren Nachbarbeets erreichbar sein.
-        Hit($"Vorschlag water {chosen} ausführen");yield return 0;Open("");LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;Drain();  // ↳ Den normalen Gießauftrag nach Bestätigung und erneutem Laden erledigen.
+        Hit($"Vorschlag water {chosen} ausführen");yield return 0;Open("");var originalRoute=ValleyStore.Encode(V);  // ↳ Den bestätigten Auftrag vor dem Tausch sichern.
+        LoadWorld(ValleyStore.Decode(originalRoute));Must(V.Order("water",large).Ok,"Handarbeit nach der Regel");Open("jobs");yield return 0;  // ↳ Die zweite Gabe bleibt frei.
+        Hit("Gartenroute");yield return 0;Hit("Später");yield return 0;Ui.AuditPremium();  // ↳ Der freie Auftrag vor der Regel überschreitet die Tagesgrenze.
+        Must(Ui.BlockReason("Übernehmen")=="Hoflimit von 10 l reicht nicht"&&V.Player.Jobs[0].Id==chosen,"Tausch mit gesperrter Regel");  // ↳ Originale Reihenfolge behalten.
+        Hit("Gießmenge");yield return 0;Ui.AuditPremium();  // ↳ Die gleiche Begründung im Mengenfenster zeigen.
+        Must(Ui.BlockReason("Übernehmen")=="Hoflimit von 10 l reicht nicht","Hoflimit vor der Mengenwahl");  // ↳ Keinen Brunnenmangel vortäuschen.
+        Hit("Liter je Beet");yield return 0;Hit("Übernehmen");yield return 0;  // ↳ Erst die bewusste Wahl gießt später je einen Liter.
+        Must(V.Player.Jobs is [{DoseLitres:1,WaterCap:null},{DoseLitres:1,WaterCap:10}]&&V.S.Water.Daily==1,"Grenze am richtigen Stopp");  // ↳ Bestätigung allein verbraucht kein Wasser.
+        Open("");LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;Drain();  // ↳ Den geänderten Entwurf aus dem Spielstand abarbeiten.
+        Must(V.S.Water.Daily==3,"Beide gewählten Liter statt der übergroßen Gabe");  // ↳ Beide Aufträge einzeln abrechnen.
+        GD.Print("OK GRENZROUTE 3D · Tausch und Gießmenge mit Hoflimit, bewusst je ein Liter und Laden");  // ↳ Diese Bedienprobe ergänzt den unberührten Vergleich.
+        Open("");LoadWorld(ValleyStore.Decode(originalRoute));yield return 0;Drain();  // ↳ Die ursprüngliche Reihenfolge getrennt prüfen.
         Must(V.S.Water.Daily==10&&V.Game.Wet(V.F.Find(chosen)!)&&!V.Game.Wet(V.F.Find(V.At(large)!.Id)!),"Ganze Gabe innerhalb des Hoflimits");  // ↳ Nur das bestätigte Ziel erhält die neun Liter.
         GD.Print("OK HOFVERBRAUCH 3D · 5 l ohne Teilgabe, freie Rückwahl, 10 l nach Laden mit 1 l von Hand und 9 l aus Vorschlag");  // ↳ Die Bedienprobe von der Kernprobe unterscheiden.
         Open("");LoadWorld(ValleyStore.Decode(firstWell));yield return 0;  // ↳ Die bestehende Abfolge mit Vorschlag und Bestätigung wiederholen.
