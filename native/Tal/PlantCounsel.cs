@@ -153,6 +153,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     string bedCrop="",bedNotice="";  // ↳ Ein Kulturwechsel entwertet die Antwort ebenso wie der Wechsel des Beets.
     Task<bool>? bedCheck;  // ↳ Der Hauptfaden liest nur vollständig abgeschlossene Prüfungen.
     CancellationTokenSource? bedStop;  // ↳ Der Standort kann jede noch laufende Prüfung sofort abbrechen.
+    bool bedHealth;  // ↳ Nur den Stand der Diagnosefreigabe im offenen Fenster merken.
     long bedRenew;  // ↳ Die nächste Prüfung richtet sich nach der verstrichenen echten Zeit.
     bool BedContext=>bedWorld==V&&bedDevice==Device&&App.Panel=="nature"&&CanAskPlant&&  // ↳ Weder ein neuer Hof noch der Entzug der Freigabe darf die Eingabe öffnen.
         MeasuredSite==bedTarget&&F.Find(bedTarget)?.Crop==bedCrop;  // ↳ Prüft die Zuordnung auch beim Wechsel innerhalb der Standortkarte.
@@ -174,6 +175,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             EndCounsel();QueueRedraw();return;  // ↳ Die Antwort darf keine frühere Ansicht wiederherstellen.
         }
         long now=System.Environment.TickCount64;  // ↳ Die Simulationsgeschwindigkeit beeinflusst das Intervall nicht.
+        bool health=V.Policy("health").CanRead;  // ↳ Eine geänderte Diagnosefreigabe entwertet den letzten Modellrat.
+        if(health!=bedHealth){bedHealth=health;ForgetOpinion();careFocus="";QueueRedraw();}  // ↳ Eingabe, Standort und Handpflege bleiben erhalten.
         if(bedCheck==null&&now>=bedRenew)CheckBedService();  // ↳ Erneuert erst zehn Sekunden nach dem letzten Erfolg.
         if(bedCheck is not {IsCompleted:true} done)return;  // ↳ Während der ersten Prüfung bleibt der Standort vollständig bedienbar.
         bedStop?.Dispose();bedStop=null;bedCheck=null;  // ↳ Gibt die abgeschlossene Prüfung ohne erneuten Versand frei.
@@ -265,7 +268,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             }else Hint("Kanne und Brunnen bleiben unverändert. Im Pflanzenverlauf kannst du frühere Belastungen und die Blattgesundheit prüfen.",831,414,500,Ink,19,27);  // ↳ Ende von Bedingung a.FollowUp is {} work&&topic!…
         }  // ↳ Ende von Alternativzweig
         DrawLine(new(225,671),new(1370,671),Line,1.5f);  // ↳ Ruft DrawLine auf
-        T(opinionText==""?"Direkt am Beet berechnet · der lokale Modellrat ist optional.":opinionText,225,706,1130,18,Fade);  // ↳ Ruft T auf
+        string scope=bedHealth?"Direkt am Beet berechnet · der lokale Modellrat ist optional.":"Pflanzengesundheit aus · das Modell erhält nur Standort und Wasserwerte.";  // ↳ Vor dem Klick den Umfang der Anfrage erläutern.
+        T(opinionText==""?scope:opinionText,225,706,1130,18,Fade);  // ↳ Freie Wahl der nächsten Arbeit bewahren.
         // Die lokale Anfrage läuft im Hintergrund. Solange zeigt die Schaltfläche Verarbeitung und nimmt keine zweite an.
         if(opinionJob!=null)Busy("Lokalen Rat fragen");  // ↳ Ruft Busy mit "Lokalen Rat fragen" auf, falls opinionJob!=null
         Button(225,751,240,49,"Lokalen Rat fragen",()=>{if(PlantActive&&a==bedDraft)RequestOpinion(new("botany.bed",0,a.Id,Grade:(int)topic,Ask:a.Dose),x=>careFocus=x.Id);},  // ↳ Bietet „Lokalen Rat fragen“ als Aktion an

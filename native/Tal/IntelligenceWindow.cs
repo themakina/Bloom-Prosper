@@ -161,7 +161,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(!V.Policy(id).CanRead)return;  // ↳ Beendet den Aufruf, falls !V.Policy(id).CanRead
         foreach(var spec in ActionDirectory.Standard.In(id)){  // ↳ Verarbeitet jedes spec aus ActionDirectory.Standard.In(id)
             if(spec.Right==Authority.Read)inspection=V.Brain.Prepare(new(spec.Id,0));  // ↳ Setzt inspection auf V.Brain.Prepare(new(spec.Id,0)), falls spec.Right==Authority.Read
-            if(spec.Id=="botany.nurse"&&V.UrgentPlant() is {} plant)mindCare=V.Brain.Prepare(new(spec.Id,0,plant.Id));  // ↳ Setzt mindCare auf V.Brain.Prepare(new(spec.Id,0,plant.Id)), falls spec.Id=="botany.nurse"&&V.UrgentPlant()…
+            if(spec.Id=="botany.nurse"&&V.Policy("health").CanRead&&V.UrgentPlant() is {} plant)mindCare=V.Brain.Prepare(new(spec.Id,0,plant.Id));  // ↳ Kein indirekter Befund über die Beetnummer ohne Diagnosefreigabe.
         }  // ↳ Ende von Schleife über ActionDirectory.Standard.In…
         if(Face(id) is {Action:{Length:>0} action}&&id is not ("botany" or "dynamics"))deskPreview=V.Brain.Prepare(new(action,0));  // ↳ Setzt deskPreview auf V.Brain.Prepare(new(action,0)), falls Face(id) is {Action:{Length:>0}…
     }  // ↳ Ende von SelectModule
@@ -282,6 +282,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             m.Id=="world"&&p.PricePlans?"Bei täglicher Freigabe gelten ab dem nächsten Anbau eigene Mindestpreise. Unter Talgeschehen siehst du die Preisversuche.":  // ↳ Sichtbarer Zugang zum Ergebnis.
             daily?(p.Mode==Assistance.Autonomous?"Der Kern entscheidet am Morgen. Ein freigegebenes lokales Modell darf einmal am Tag ändern.":  // ↳ Ergänzt den Wert für tip
                 "Klassisch zeigt nur, was zur Wahl stünde. Nichts davon wirkt auf das Spiel."):  // ↳ Ergänzt den Wert für tip
+            m.Id=="health"?"Aus sperrt Sprechstunde und Kurzpflege. Der lokale Einzelrat bleibt für Standort und Wasser verfügbar.":  // ↳ Die Zuständigkeit für die Befunde von der normalen Pflege abgrenzen.
             m.Id=="priority"?"Morgenrunde · Bei mehreren Schritten darf das Modell ab Analyse mit Vorschlagsrecht einen Schritt vorziehen. Du startest die Runde selbst.":  // ↳ Die Wirkung ist eine veränderbare Reihenfolge.
             m.Id=="advisor"?!p.CanOrder?"Zum Öffnen eines Hinweises brauchst du die Freigabe im Modus Klassisch oder Entscheidung.":"Erst mit deiner Wahl öffnet sich der Hinweis. Es beginnt keine Arbeit.":  // ↳ Freigabe im Tagesplan erläutern.
             m.Id=="relations"?!p.CanOrder?"Für die Aussprache brauchst du einen Auftrag im Modus Klassisch oder Entscheidung.":p.Mode>=Assistance.Decision?"Ein freigegebenes lokales Modell darf für den Haushalt antworten.":"Der Haushalt antwortet nach festen Regeln.":  // ↳ Zugriffsgrenze vor Modelloption erklären.
