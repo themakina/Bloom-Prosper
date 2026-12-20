@@ -274,8 +274,32 @@ static class ContentTests  // ↳ Definiert die Klasse ContentTests
             Check(v.F.Money==cash+sale.Price&&v.F.Amount(key)==0,"Verkauf "+key);  // ↳ Prüft v.F.Money==cash+sale.Price&&v.F…
             cooked.Add($"{e.Name} aus {card.Name} {Euro.Show(sale.Price)}");  // ↳ Ergänzt $"{e.Name} aus {card.Name} {Euro… in cooked
         }  // ↳ Ende von Run
+        FruitYear();  // ↳ Stellt den echten Verkäufen das unbeeinflusste Marktjahr gegenüber.
         Console.WriteLine($"OK Baumobst in der Hofküche · {string.Join(", ",cooked)} · Ernte mit Sorte, Ansatz, Nächte am Herd, Glas mit Sorte und Güte, Laden, Verkauf, Äpfel als Ersatz abgelehnt");  // ↳ Gibt $"OK Baumobst in der Hofküche ·… aus
     }  // ↳ Ende von Run
+    static void FruitYear(){  // ↳ Vergleicht die echten Tagespreise über vier vollständige Jahreszeiten ohne Eingriff in den Handel.
+        var v=Kitchen();int days=v.F.Options.Length*4;  // ↳ Der Kontrollhof hat weder Ernte noch Verkauf, die Marktregeln bleiben aktiv.
+        string[] products=["pflaumenkonfituere","trockenpflaumen","aprikosenmus","pfirsichkompott","granatapfelgelee"];  // ↳ Alle fünf zusätzlichen Absatzwege müssen verfügbar sein.
+        var spans=products.ToDictionary(k=>k,k=>new List<decimal>());  // ↳ Die Spanne bezieht sich nur auf dieses Jahr und Güte A.
+        for(int day=1;day<=days;day++){  // ↳ Vergleicht jeden Tag vor der nächsten Marktabrechnung.
+            if(day==days/2)v=Reload(v);  // ↳ Auch nach dem Laden müssen Rezept und Gebindepreise zusammenpassen.
+            var state=ValleyStore.Encode(v);  // ↳ Eine reine Vorschau darf weder Gebinde noch Wasser noch Geld beanspruchen.
+            foreach(string key in products){  // ↳ Ein Rohstoff kann mehrere Rezepte mit unterschiedlichen Kosten haben.
+                var card=Valley.Library.Recipes[key];var spec=card.Cooking!;  // ↳ Liest die im Spiel hinterlegten Verbrauchsmengen.
+                string raw=Valley.FruitOf(spec.Preferred).Key;  // ↳ Die Baumart bestimmt die einzig zulässige Zutat.
+                decimal fresh=Enumerable.Range(0,spec.Count).Sum(n=>v.Game.Price(raw,1,n));  // ↳ Jedes Stück berücksichtigt den tatsächlichen Mengenabschlag.
+                decimal vessel=Valley.Library.Packaging[card.Pack].Container!.Price;  // ↳ Ein leeres Glas zum Einzelpreis, ohne Gebinderabatt.
+                decimal jar=v.Game.Price(key,1);var plan=v.ForecastBatch(key,1);  // ↳ Beide Seiten vergleichen Güte A ohne Bonus für eine gelagerte Sorte.
+                Check(plan.OutputGrade==1&&plan.RawValue==fresh&&plan.ProductValue==jar&&plan.Margin==jar-fresh-vessel-spec.Cost,  // ↳ Der Vergleich zählt nur Herdkosten und Gebinde zur Verarbeitung.
+                    $"Tagesvergleich {key} an Tag {day}");  // ↳ Die Meldung grenzt bei Abweichung den betroffenen Artikel ein.
+                spans[key].Add(jar);  // ↳ Tatsächlicher Marktpreis eines fertigen Glases, keine Umsatzprognose.
+            }  // ↳ Ende der fünf Berechnungen auf demselben Hof.
+            Check(state.SequenceEqual(ValleyStore.Encode(v)),"Jahresvergleich ohne Buchung");  // ↳ Die Anschauung muss den Spielstand unverändert lassen.
+            Ok(v.Finish());  // ↳ Erst der Tageswechsel bewegt die Preise.
+        }  // ↳ Am Ende ist der erste Tag des Folgejahres erreicht.
+        Check(v.F.Year==2&&spans.Values.All(p=>p.Count==days&&p.Min()<p.Max()),"Vollständiges Marktjahr mit wechselnden Tagespreisen");  // ↳ Ein konstanter Ersatzwert genügt nicht.
+        Console.WriteLine($"OK OBSTJAHR · {days} Tage, Handel ohne Sortenbonus, je Glas · "+string.Join(" · ",spans.Select(p=>$"{Valley.Content.Goods[p.Key].Name} {Euro.Show(p.Value.Min())} bis {Euro.Show(p.Value.Max())}")));  // ↳ Dokumentiert die tatsächlich beobachteten Jahresgrenzen.
+    }  // ↳ Die vorhandene Langzeitprobe für Apfelsorten bleibt getrennt.
     public static void Years(int years){  // ↳ Definiert die Aktion Years
         if(years is <1 or >100)throw new ArgumentOutOfRangeException(nameof(years));  // ↳ Lehnt die Eingabe mit ArgumentOutOfRangeException ab, falls years is <1 or >100
         foreach(string variant in new[]{"discovery","cox","grieve","bramley"}){  // ↳ Verarbeitet jedes variant aus new[]{"discovery","cox","grieve"…
