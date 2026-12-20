@@ -32,6 +32,19 @@ public partial class WorldView{  // ↳ Richtet die Ansicht auf den ausgewählte
         var place=valley.FurnitureLocation(table,ChairFinish.Table);  // ↳ Erst die aktuelle Verbindung auflösen.
         return view.TryGetValue(place.Id,out var drawn)?drawn.model.GetNodeOrNull<MeshInstance3D>("Vase"):null;  // ↳ Während des Modellwechsels keine fremde Vase verwenden.
     }  // ↳ Ende der Knotensuche.
+    internal bool? CupAt(Site table,Vector2 cursor){  // ↳ Den getroffenen Becher auf der wirklichen Tischplatte bestimmen.
+        var place=valley.FurnitureLocation(table,ChairFinish.Table);  // ↳ Die Terrassenkarte bleibt Eigentümerin beider Stücke.
+        if(!cursor.IsFinite()||!view.TryGetValue(place.Id,out var model)||table.ChairColours.InStore(ChairFinish.Table))return null;  // ↳ Ohne aufgestellten Tisch ist nichts greifbar.
+        var frame=place==table?ChairFloor(table):model.model.GlobalTransform;  // ↳ Den Winkel der tatsächlichen Tischplatte verwenden.
+        var local=frame.AffineInverse();var origin=local*Eye.ProjectRayOrigin(cursor);var ray=local.Basis*Eye.ProjectRayNormal(cursor);  // ↳ Blickrichtung und Perspektive in örtliche Koordinaten übersetzen.
+        float distance=float.PositiveInfinity;bool? hit=null;  // ↳ Der vordere Becher hat Vorrang.
+        for(int i=0;i<2;i++){  // ↳ Die beiden Farben bezeichnen dauerhaft verschiedene Stücke.
+            var cup=table.ChairColours.Cup(i==1);  // ↳ Verschobene Tassen am neuen Ort suchen.
+            var centre=new Vector3(cup.Xmm*.001f,Architecture.TableTop,cup.Zmm*.001f);  // ↳ Die Untertasse liegt bündig auf den Holzleisten.
+            if(HitVolume(new Aabb(centre+new Vector3(-.044f,0,-.044f),new(.088f,.084f,.088f)),origin,ray,ref distance))hit=i==1;  // ↳ Nur die Keramik wählen, nicht die ganze Tischhälfte.
+        }  // ↳ Ende der Becherwahl.
+        return hit;  // ↳ Außerhalb bleibt der bisherige Tischzugang erhalten.
+    }  // ↳ Ende der Weltwahl für Tassen.
     internal bool HitVase(Site table,Vector2 cursor){  // ↳ Nur die sichtbare Keramik öffnet die Einzelkarte vom Tisch aus.
         if(!cursor.IsFinite()||VaseNode(table) is not {} node||!node.IsVisibleInTree())return false;  // ↳ Ein leerer Tisch bleibt wie bisher bedienbar.
         var local=node.GlobalTransform.AffineInverse();var origin=local*Eye.ProjectRayOrigin(cursor);var ray=local.Basis*Eye.ProjectRayNormal(cursor);  // ↳ Das reale Modell bestimmt die Lage.

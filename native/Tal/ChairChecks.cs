@@ -865,6 +865,35 @@ public partial class Main{  // ↳ Prüft das Gestaltungswerkzeug direkt am gedr
         Must(Other().ChairColours.Style(id+1)==style&&Other().ChairColours.SeatOne==0xc48639&&First()==original&&V.F.Money==cash-6.05m,"Ziel, Farben und Kosten nach Laden");  // ↳ Keine versehentliche Änderung am Ausgangsschirm.
         GD.Print("OK MUSTERTRANSFER 3D · vier Sitze, Metall gesperrt, Abbruch, Einzelwahl, Muster 2× um 36° gedreht, acht geänderte Bahnen für 6,05 € nach Laden");  // ↳ Anzeige, Wirkung und Abrechnung gemeinsam.
     }  // ↳ Die ursprüngliche Terrassenauswahl bleibt unabhängig.
+    IEnumerable<int> CupPlaceChecks(){  // ↳ Beide vorhandenen Gedecke mit der Tischkarte und einem direkten Klick prüfen.
+        var farm=Valley.Create(263);farm.F.Money=500;int id=farm.F.Next;  // ↳ Dieselbe gedrehte Terrasse wie bei der Vase.
+        Must(farm.Build("terrace",new(3,-4),1).Ok,"Tisch mit zwei Tassen");LoadWorld(farm);Open("");Paused=true;yield return 0;yield return 0;  // ↳ Die Zeit bei der Auswahl anhalten.
+        Site Table()=>V.By(id)!;var first=Table();var cash=V.F.Money;  // ↳ Am Ende darf kein neues Geschirr übrig sein.
+        InspectPiece(id,ChairFinish.Table,true);yield return 0;World.Focus(WorldView.Locate(Table()),6);World.Pitch=1.13f;World.Yaw=-Mathf.DegToRad(Table().Degrees);World.Camera(V,0,true);yield return 0;yield return 0;  // ↳ Auf die tatsächliche Tischplatte blicken.
+        var before=ValleyStore.Encode(V);var frame=World.ChairFloor(Table());  // ↳ Die lokale Richtung stammt von der gedrehten Terrasse.
+        void ClickAt(float x,float z){  // ↳ Mausposition vom Tisch in das Fenster übertragen.
+            var pixel=World.Eye.UnprojectPosition(frame*new Vector3(x,Architecture.TableTop,z));  // ↳ Die Oberkante der Leisten ist die tragende Fläche.
+            Must(!Ui.Covered(pixel)&&Ui.ReadingSite==null,"Freie Tischposition · "+pixel);BrushEvent(pixel,true);BrushEvent(pixel,false);  // ↳ Beim Stellen darf die Objektkarte keinen Zielpunkt verdecken.
+        }  // ↳ Ende der Projektion.
+        Hit("Tasse Petrol");yield return 0;Ui.AuditFaces();Must(Ui.CupDraft==CupSpot.Teal,"Dunkle Tasse öffnen");  // ↳ Auch die zweite Tasse ist ohne Weltklick erreichbar.
+        ClickAt(-.221f,-.138f);yield return 0;Must(Ui.Locked("Tasse übernehmen"),"Andere Untertasse sperrt diesen Ort");  // ↳ Kein stiller Tausch.
+        ClickAt(0,.310f);yield return 0;Must(Ui.HasAction("Tasse übernehmen"),"Freie Tischfläche");KeyPress(Key.Escape);yield return 0;  // ↳ Die erste Lage bleibt nur ein Entwurf.
+        Must(Ui.CupDraft==null&&Ui.HasAction("Tasse Creme")&&before.SequenceEqual(ValleyStore.Encode(V)),"Abbruch ohne Änderung");  // ↳ Auch die Tischkarte wird wiederhergestellt.
+        Hit("Tasse Creme");yield return 0;ClickAt(0,.310f);yield return 0;Ui.Widget<HSlider>("cup.turn").Value=90;yield return 0;yield return 0;  // ↳ Die helle Tasse in die Mitte der vorderen Hälfte rücken.
+        var spot=new CupSpot(0,310,90);var centre=Architecture.TerraceTable+new Vector3(0,Architecture.TableTop,.310f);  // ↳ Der Henkel zeigt nach der Vierteldrehung örtlich nach hinten.
+        var points=World.ChairMesh(id).GetFaces();  // ↳ Die tatsächlich erzeugte Keramik und den Henkel prüfen.
+        Must(Ui.CupDraft==spot&&points.Any(p=>p.DistanceTo(centre+new Vector3(.044f,.084f,0))<.001f)&&points.Any(p=>p.DistanceTo(centre+new Vector3(0,.05f,-.066f))<.006f),"Becherrand und Henkel in der Tischvorschau · "+Ui.CupDraft);  // ↳ Die Vorschau muss zur gewählten Lage passen.
+        Hit("Tasse übernehmen");yield return 0;yield return 0;Must(Table().ChairColours.CreamCup==spot&&Table().ChairColours.TealCup==null,"Genau eine geänderte Tasse");  // ↳ Die dunkle Tasse bleibt am Originalplatz.
+        var outside=new Site(0,"bistro",new(2,2),1,0){Pivot=new(43,51),Skew=13};  // ↳ Beim Tischwechsel die zweite Drehung berücksichtigen.
+        Must(V.PlaceGardenFurniture(Table(),ChairFinish.Table,outside).Ok,"Gedeckter Gartentisch");LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));Open("");Paused=true;yield return 0;yield return 0;  // ↳ Beide Stücke nach Laden auf dem Gartentisch prüfen.
+        var place=V.FurnitureLocation(Table(),ChairFinish.Table);World.Focus(WorldView.Locate(place),5);World.Pitch=1.22f;World.Yaw=-Mathf.DegToRad(place.Degrees);World.Camera(V,0,true);yield return 0;yield return 0;  // ↳ Von oben gezielt auf den bewegten Becher blicken.
+        var cup=World.OnGround(WorldView.Locate(place))+new Basis(Vector3.Up,-Mathf.DegToRad(place.Degrees))*new Vector3(0,Architecture.TableTop+.042f,.310f);  // ↳ Die echte Position einschließlich der Höhe des Bechers.
+        var target=World.Eye.UnprojectPosition(cup);BrushEvent(target,true);yield return 0;BrushEvent(target,false);yield return 0;yield return 0;  // ↳ Die helle Tasse am neuen Platz mit der Maus öffnen.
+        Must(Ui.CupDraft==spot&&Selected==id&&TerracePart==ChairFinish.Table,"Tassenkarte nach Laden am freien Tisch · "+Panel+" · "+Note);Ui.AuditFaces();  // ↳ Die Farbe bleibt die Kennung des Stücks.
+        Hit("Tasse zurücksetzen");yield return 0;Hit("Tasse übernehmen");yield return 0;Hit("Zurückstellen");yield return 0;yield return 0;  // ↳ Tasse und Tisch nur durch getrennte Bestätigungen zurückbringen.
+        Must(Table()==first&&V.F.Money==cash&&Ui.HasAction("Tasse Petrol"),"Tisch mit beiden ursprünglichen Tassen ohne Zahlung");  // ↳ Die Rückkehr zur Karte ist vollständig.
+        GD.Print("OK TASSENPLATZ 3D · beide Einzelkarten, Sperre, Abbruch, Becher und Henkel, Gartentisch und Weltklick nach Laden");  // ↳ Erst nach dem vollständigen Rückweg melden.
+    }  // ↳ Ende der Gedeckprobe.
     IEnumerable<int> VasePlaceChecks(){  // ↳ Auf der Terrasse und auf dem gedrehten Gartentisch denselben Strauß bewegen.
         var farm=Valley.Create(263);farm.F.Money=500;int id=farm.F.Next;const string key="lavender";  // ↳ Ein eigener Tisch und frische Stiele.
         Must(farm.Build("terrace",new(3,-4),1).Ok,"Terrasse für die Tischvase");  // ↳ Die erste Drehung stammt vom Bau.
@@ -1136,6 +1165,7 @@ public partial class Main{  // ↳ Prüft das Gestaltungswerkzeug direkt am gedr
             foreach(int frame in GardenParasolChecks(id))yield return frame;  // ↳ Der Schirm desselben Tisches folgt nach der Rückkehr beider Sitze.
             foreach(int frame in TwinSeatChecks())yield return frame;
             foreach(int frame in SampleAndPatternChecks())yield return frame;  // ↳ Unterschiedliche Gruppen und Materialien trennen.
+            foreach(int frame in CupPlaceChecks())yield return frame;  // ↳ Die beiden Tassen vor der Vasenprobe prüfen.
             foreach(int frame in VasePlaceChecks())yield return frame;  // ↳ Die Vase über die Tischkarte und direkt aus der Welt öffnen.
             foreach(int frame in PatioClearanceChecks())yield return frame;  // ↳ Stuhl und Kübel über dieselbe Terrassenkennung führen.
             foreach(int frame in FurnitureStorageChecks())yield return frame;  // ↳ Einlagerung vor der freien Aufstellung prüfen.

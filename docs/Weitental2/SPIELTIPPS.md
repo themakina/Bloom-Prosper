@@ -874,6 +874,8 @@ Beispiel mit dem Mischton aus 52 Rot, 109 Grün und 170 Blau. Am Eingang kosten 
 > **Blumen am neuen Platz** · Binde im Haus einen Strauß, klicke den versetzten Tisch an und wähle **Strauß aufstellen**. Warte, bis die Figur den Strauß abgestellt hat. Jetzt kannst du den Tisch samt Vase versetzen. Mit **Strauß zurückholen** bringt die Figur die noch frischen Stiele von dort zurück.
 
 > **In Entwicklung · Vase stellen** · Klicke die Vase am Bauch an oder öffne am Gartentisch **Vase stellen**. Klicke auf die Tischplatte oder gib **Quer** und **Tiefe** in Millimetern ab der Tischmitte ein. Unter **Winkel** drehst du die Blüten. Lass Platz für Mast, Tassen und Tischrand. Mit **Übernehmen** bestätigst du die Vorschau kostenlos. **Zum Tisch** verwirft sie. Möchtest du den Schirm über einer versetzten Vase zuklappen, wähle zuerst **Originalplatz zeigen → Übernehmen**. Wenn ein Stiel verwelkt, bleiben die übrigen an der gewählten Stelle.
+
+> **In Entwicklung · Tassen umstellen** · Klicke den Becher an oder öffne am Gartentisch **Tasse Creme** oder **Tasse Petrol**. Wähle einen freien Punkt auf der Platte. Unter **Henkel** drehst du die Tasse. **Übernehmen** stellt sie mit ihrer Untertasse kostenlos um. **Zum Tisch** verwirft den Entwurf. Besetzt eine Tasse den Platz für einen neuen Strauß, rücke sie zuerst weg. Mit **Originalplatz zeigen → Übernehmen** stellst du nur das gewählte Gedeck zurück.
 >
 > **Stoffmuster** · Wähle am Schirm **Gestalten → Muster**. Mit **Maßstab** wechselst du zwischen einfacher und doppelter Breite. **Drehen** verschiebt das Muster um eine Stoffbahn (36°). Speichere die Vorlage und lade sie am zweiten Schirm. Die Vorschau zeigt beide Farben. Nur Bahnen, die sich beim Bestätigen wirklich ändern, kosten Geld.
 >

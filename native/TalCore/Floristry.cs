@@ -4,14 +4,11 @@ namespace Tal;
 
 public sealed record VaseSpot([property:System.Text.Json.Serialization.JsonRequired]int Xmm,[property:System.Text.Json.Serialization.JsonRequired]int Zmm,[property:System.Text.Json.Serialization.JsonRequired]int Degrees){  // ↳ Tischlage und Drehung vollständig in lokalen Millimetern und Grad speichern.
     public static readonly VaseSpot Original=new(0,-258,0);  // ↳ Der bisherige Platz auf der dritten Leiste bleibt ohne Zusatzdaten gültig.
-    internal string? Obstacle(){  // ↳ Die Maße entsprechen Tisch, Ring und Tassen im Terrassenmodell.
+    internal string? Obstacle(ChairFinish layout){  // ↳ Die aktuelle Aufstellung des Geschirrs gilt auch nach dem Versetzen eines Tisches.
         if(Degrees is <0 or >=360)return "Wähle einen Winkel von 0 bis 359 Grad.";  // ↳ Keine mehrdeutige Drehung zulassen.
         if(Xmm is <-410 or >410||Zmm is <-410 or >410||Xmm*Xmm+Zmm*Zmm>410*410)return "Rücke die Vase vom Tischrand weg.";  // ↳ Der 45 mm breite Fußradius muss auch an den kürzeren Außenleisten getragen sein.
         if(Xmm*Xmm+Zmm*Zmm<200*200)return "Halte die Tischmitte für Mast und Blüten frei.";  // ↳ Auch nach Rückkehr des Masts müssen die Blumen Platz haben.
-        for(int side=-1;side<=1;side+=2){  // ↳ Die beiden Untertassen liegen einander gegenüber.
-            int x=Xmm-side*221,z=Zmm-side*138;  // ↳ Vom Mittelpunkt der jeweiligen Untertasse messen.
-            if(x*x+z*z<147*147)return "Rücke die Vase von der Tasse weg.";  // ↳ Untertasse mit 83 mm und Keramik mit 64 mm Radius freihalten.
-        }  // ↳ Ende der Geschirrprüfung.
+        if(layout.Cup(false).Near(Xmm,Zmm,147)||layout.Cup(true).Near(Xmm,Zmm,147))return "Rücke die Vase von der Tasse weg.";  // ↳ Keramik mit 64 mm und bewegte Untertassen mit 83 mm Radius trennen.
         return null;  // ↳ Ein freier Platz verlangt keine zusätzliche Reservierung.
     }  // ↳ Ende der Prüfung auf der Tischplatte.
 }  // ↳ Ende der lokalen Vasenposition.
@@ -124,7 +121,7 @@ public sealed partial class Valley
         if(Busy||FarmClosed)return "Beende zuerst die laufende Arbeit auf deinem Hof.";  // ↳ Nicht in den Transport oder eine Pause eingreifen.
         if(spot==null)return "Wähle einen Platz auf dem Tisch.";  // ↳ Ein fehlender Entwurf ist keine Rückstellung.
         if(spot==(before.Spot??VaseSpot.Original))return "Die Vase steht schon so.";  // ↳ Wiederholte Bestätigung ist wirkungslos.
-        if(spot.Obstacle() is {} issue)return issue;  // ↳ Kein Einrasten an einem gesperrten Ort.
+        if(spot.Obstacle(table.ChairColours) is {} issue)return issue;  // ↳ Bei jeder Prüfung die tatsächlichen Tassenpositionen verwenden.
         var layout=table.ChairColours;  // ↳ Ausgangspunkt ist immer dieselbe Tischgruppe.
         return spot!=VaseSpot.Original&&layout.Folded&&layout.OnDeck(ChairFinish.Table)&&layout.OnDeck(ChairFinish.Parasol)?"Öffne den Schirm oder stelle ihn in den Garten.":null;  // ↳ Unter dem gefalteten Schirm den bisherigen Platz erhalten.
     }  // ↳ Ende der Vorschauprüfung.
@@ -133,6 +130,7 @@ public sealed partial class Valley
         S.Bouquet=before with{Spot=spot==VaseSpot.Original?null:spot};  // ↳ Nur die Lage ändern, keine Frist und keine Charge erneuern.
         Revision++;return Yes("Vase auf dem Tisch umgestellt.");  // ↳ Das Tischmodell neu zeichnen, ohne eine Zahlung auszulösen.
     }  // ↳ Ende der kostenlosen Umsetzung.
+    public static string? VaseLanding(Site site)=>VaseSpot.Original.Obstacle(site.ChairColours)==null?null:"Rücke die Tasse vom Vasenplatz weg.";  // ↳ Der Anlieferplatz wird erst bei bestätigtem Transport gebraucht.
     public Result PlaceBouquet(int terraceId)=>PlanVase(terraceId,false);
     public Result CollectBouquet(int terraceId)=>PlanVase(terraceId,true);
     Result PlanVase(int id,bool collect){
@@ -142,6 +140,7 @@ public sealed partial class Valley
             return No(collect?"Auf dieser Terrasse steht kein freier Strauß.":"Binde im Handel zuerst einen Strauß.");
         if(FarmClosed||Player.Jobs.Count!=0||Player.Dispatch!=null||Trip?.Actor==0||S.Payload!=null||S.Earth!=null)
             return No("Schließe zuerst die laufende Arbeit ab.");
+        if(!collect&&VaseLanding(seat) is {} reason)return No(reason);  // ↳ Keine Abholung am Haus starten, wenn der Stellplatz inzwischen belegt ist.
         var planned=b with{Terrace=id,Phase=collect?BouquetPhase.Collecting:BouquetPhase.Fetching};
         var route=VaseRoute(planned,seat);
         var from=Player.Next??Player.At;
@@ -209,7 +208,7 @@ public sealed partial class Valley
     internal bool ValidBouquet(){
         bool moving=Player.Jobs.Exists(j=>VaseJob(j.Tool));
         if(S.Bouquet is not {} b)return !moving&&!Player.Jobs.Exists(j=>j.Tool=="tie");
-        if(b.Spot is {} spot&&(b.Phase is not (BouquetPhase.Vase or BouquetPhase.Collecting)||spot==VaseSpot.Original||spot.Obstacle()!=null))return false;  // ↳ Eine Sonderlage gehört nur zu einer noch aufgestellten Vase.
+        if(b.Spot is {} spot&&(b.Phase is not (BouquetPhase.Vase or BouquetPhase.Collecting)||spot==VaseSpot.Original))return false;  // ↳ Nur eine abweichende Position auf der Tischplatte speichern.
         if(b.A<=0||b.B<0||b.C<0||b.B==0&&b.C!=0)return false;
         if(!CutFlower(b.K)||b.Q is <0 or >2||b.Day<1||b.Day>F.Day)return false;
         if(b.Day==F.Day&&b.Length<Bouquet.Size)return false;  // ↳ Vor dem ersten Tagesabschluss seit dem Binden kann noch kein Stiel verwelkt sein.
@@ -220,6 +219,7 @@ public sealed partial class Valley
         if(b.Phase!=BouquetPhase.Transit&&b.Sent!=0)return false;
         if(b.Phase is BouquetPhase.Fetching or BouquetPhase.Outbound or BouquetPhase.Vase or BouquetPhase.Collecting or BouquetPhase.Returning){
             if(By(b.Terrace) is not {Kind:"terrace",Owner:0} seat||seat.ChairColours.InStore(ChairFinish.Table)||Player.Jobs.Exists(j=>j.Tool=="tie"))return false;
+            if(b.Phase!=BouquetPhase.Returning&&(b.Spot??VaseSpot.Original).Obstacle(seat.ChairColours)!=null)return false;  // ↳ Kein Geschirr darf den vorgesehenen oder benutzten Platz verdecken.
             if(VaseFoldBlock(seat,seat.ChairColours)!=null)return false;  // ↳ Kein gesperrter Faltzustand im Spielstand.
             if(b.Phase==BouquetPhase.Vase)return !moving;
             return Player.Dispatch==null&&S.Payload==null&&S.Earth==null&&Trip?.Actor!=0&&Player.Jobs.SequenceEqual(VaseRoute(b,seat));

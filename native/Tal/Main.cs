@@ -185,6 +185,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
         Ui.ForgetPaint();  // ↳ Beim Laden eines Hofs beginnt die Liste bezahlter Farben leer.
         Ui.CloseCloset();  // ↳ Beim Fenster- oder Hofwechsel die Anprobe vollständig verwerfen
         Ui.CloseFence();  // ↳ Ein Ortsentwurf gehört nur zum offenen Zauninspektor.
+        Ui.CloseCup();  // ↳ Beim Laden keine Tassen aus anderen Höfen bewegen.
         Ui.CloseVase();  // ↳ Eine Vasenposition ist immer an den gerade geöffneten Hof gebunden.
         Ui.CloseMark();  // ↳ Gleich nummerierte Objekte in einem anderen Hof übernehmen keinen Entwurf.
         if(World!=null)Ui.CloseStain();  // ↳ Ein unbestätigter Anstrich wechselt nie in den nächsten Spielstand.
@@ -229,6 +230,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
         ClearPointSeeds();  // ↳ Übernimmt keine unbestätigten Saatpunkte in die nächste Ansicht.
         Ui.CloseCloset();  // ↳ Beim Fenster- oder Hofwechsel die Anprobe vollständig verwerfen
         Ui.CloseFence();  // ↳ Ein Ortsentwurf gehört nur zum offenen Zauninspektor.
+        Ui.CloseCup();  // ↳ Beim Wechsel der Karte die Vorschau verwerfen.
         Ui.CloseVase();  // ↳ Ein Objektwechsel verwirft nur die unbestätigte Stellung.
         Ui.CloseMark();  // ↳ Auch beim direkten Wechsel zwischen zwei Inspektoren den Entwurf verwerfen.
         Ui.CloseStain();  // ↳ Auch bei direktem Wechsel zu einem anderen Inspektor verwirft der Hof die Vorschau.
@@ -596,6 +598,12 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
            V.FurnitureLocation(table,ChairFinish.Table)==site&&World.HitVase(table,cursor)){  // ↳ Nicht die ganze Terrasse als Vasenfläche verwenden.
             InspectPiece(table.Id,ChairFinish.Table,focus);Ui.OpenVase(table);return true;  // ↳ Bei der Rückkehr die richtige Tischkarte anzeigen.
         }  // ↳ Ende der direkten Vasenwahl.
+        if(site is {Owner:0,Kind:"terrace" or "bistro"}){  // ↳ Den Becher nur auf der tatsächlich getroffenen Tischplatte suchen.
+            var group=site.Kind=="terrace"?site:V.FurnitureOwner(site.Id)?.Table;  // ↳ Beim Gartentisch den richtigen Besitzer ermitteln.
+            if(group!=null&&V.FurnitureLocation(group,ChairFinish.Table)==site&&World.CupAt(group,cursor) is bool teal){  // ↳ Creme und Petrol auch nach dem Platzwechsel unterscheiden.
+                InspectPiece(group.Id,ChairFinish.Table,focus);Ui.OpenCup(group,teal);return true;  // ↳ Die eigene Tassenkarte mit dem Rückweg zum Tisch öffnen.
+            }  // ↳ Ende der direkten Tassenauswahl.
+        }  // ↳ Andere Möbel behalten die gewohnte Steuerung.
         if(site is {Owner:0}&&ChairFinish.Linked(site.Kind)){Inspect(site.Id,focus);return true;}  // ↳ Für abgetrennte Möbel die zugehörige Einzelkarte am richtigen Tisch finden.
         if(site is not {Kind:"terrace",Owner:0}||World.PieceAt(site,cursor) is not int part)return false;  // ↳ Das Pflaster und der Tisch behalten ihren bisherigen Inspektor.
         InspectPiece(site.Id,part,focus);  // ↳ Auch zwischen den beiden Stühlen derselben geöffneten Terrasse wechseln.
@@ -696,6 +704,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
             if(PointSeedsActive&&PointSupplyOpen){PointSupplyOpen=false;return;}  // ↳ Erst aus der Saatübersicht zum unveränderten Entwurf zurückkehren.
             if(Ui.BackFromSeedDemand())return;  // ↳ Erst ein weiterer Abbruch verlässt die Saatwahl.
             if(Ui.CloseCloset())return;  // ↳ Escape führt von der Anprobe zu den Spielständen
+            if(Ui.CloseCup())return;  // ↳ Esc kehrt aus der Tassenvorschau zum Tisch zurück.
             if(Ui.CloseVase())return;  // ↳ Esc kehrt von der Vorschau zuerst zur Tischkarte zurück.
             if(Ui.CloseFence()||Ui.CloseMark())return;  // ↳ Esc verwirft zuerst den Entwurf im Inspektor.
             if(Ui.CloseStain())return;  // ↳ Esc führt von der Lasur zur unveränderten Hausauswahl zurück.
@@ -808,6 +817,11 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
             if(pressWorld)Ui.AimFence(m.Position,false);  // ↳ Ein einfacher Klick und ein Zug nutzen denselben Griff.
             GetViewport().SetInputAsHandled();return;  // ↳ Kein automatischer Gehauftrag hinter der Vorschau.
         }  // ↳ Ende der Zielwahl.
+        if(m.ButtonIndex==MouseButton.Left&&Ui.CupDraft!=null){  // ↳ Im Entwurf nur den Stellpunkt auf dem Tisch wählen.
+            pressWorld=false;Drag=null;  // ↳ Keinen parallelen Gehauftrag beginnen.
+            if(!orbit&&!pan&&!padDrag&&!Ui.WindowDragging)Ui.PlaceCupAt(m.Position);  // ↳ Bei Kamerabewegung das Gedeck in Ruhe lassen.
+            GetViewport().SetInputAsHandled();return;  // ↳ Erst durch die Schaltfläche übernehmen.
+        }  // ↳ Ende der Tischwahl.
         if(m.ButtonIndex==MouseButton.Left&&Ui.VaseDraft!=null){  // ↳ Im Entwurf wählt der Weltklick eine Lage auf der Tischplatte.
             pressWorld=false;Drag=null;  // ↳ Kein gleichzeitiger Gehauftrag beim Loslassen.
             if(!orbit&&!pan&&!padDrag&&!Ui.WindowDragging)Ui.PlaceVaseAt(m.Position);  // ↳ Kamerabewegungen nicht als Stellwunsch behandeln.
