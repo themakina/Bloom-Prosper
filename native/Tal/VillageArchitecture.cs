@@ -4,6 +4,7 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
 public static partial class Architecture  // ↳ Definiert die Klasse Architecture
 {  // ↳ Beginn von Architecture
+    const float PorchX=-.775f,PorchZ=.432f;  // ↳ Unter dem Vordach teilen sich Glas und Lichtquelle eine Achse.
     // Only the two emissive surfaces vary with the household. Tiles and walls are shared.
     internal sealed class Interior  // ↳ Definiert die Klasse Interior
     {  // ↳ Beginn von Interior
@@ -13,16 +14,14 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
         public float Level=>Math.Max(0,last)/64f;  // ↳ Level liefert Math.Max(0,last)/64f
         readonly Light3D spill;  // ↳ Legt spill vom Typ Light3D an
         readonly float power;  // ↳ Legt power vom Typ float an
-        public Interior(MeshInstance3D house,float front){  // ↳ Initialisiert eine Instanz von Interior
-            // Compatibility otherwise compiles a second set of scene shaders
-            // when the first occupied house switches on a spot at dusk.
-            // Reuse the street lights' path, with a small source at sill height.
-            bool diffuse=RenderingServer.GetCurrentRenderingMethod()=="gl_compatibility";  // ↳ Initialisiert diffuse mit RenderingServer.GetCurrentRenderingMethod(…
-            spill=diffuse  // ↳ Setzt spill auf je nach diffuse entweder new OmniLight3D{O… oder new SpotLight3D{S…
-                ?new OmniLight3D{OmniRange=2.28f,OmniAttenuation=1.28f,  // ↳ Vervollständigt die Zuweisung an spill
-                    Position=new(-.53f,1.34f,front+.385f)}  // ↳ Setzt Position auf eine neue Instanz mit (-.53f,1.34f,front+.385f)
-                :new SpotLight3D{SpotRange=2.89f,SpotAngle=46,SpotAttenuation=1.45f,  // ↳ Vervollständigt die Zuweisung an spill
-                    Position=new(-.53f,2.036f,front+.365f),RotationDegrees=new(-64,180,0)};  // ↳ Setzt Position auf eine neue Instanz mit (-.53f,2.036f,front+.365f)
+        public Interior(MeshInstance3D house,float front,bool small=false){  // ↳ Am Landhaus kommt der Lichtschein direkt unter der hängenden Laterne hervor.
+            bool diffuse=RenderingServer.GetCurrentRenderingMethod()=="gl_compatibility";  // ↳ OpenGL nutzt wie die Straßenbeleuchtung eine Punktquelle und spart eine weitere Shader-Variante.
+            var lamp=new Vector3(PorchX,2.01f,front+PorchZ);  // ↳ Die Quelle bleibt knapp unter dem Metallrand statt auf halber Höhe der Tür.
+            spill=diffuse  // ↳ Beide Lichttypen behalten die jeweilige Reichweite und die übrigen Fassaden ihre alte Position.
+                ?new OmniLight3D{OmniRange=2.28f,OmniAttenuation=1.28f,  // ↳ Das Streulicht reicht vom Vordach bis zur Stufe.
+                    Position=small?lamp:new(-.53f,1.34f,front+.385f)}  // ↳ Die Quelle liegt vor der Fassade.
+                :new SpotLight3D{SpotRange=2.89f,SpotAngle=46,SpotAttenuation=1.45f,  // ↳ Der gerichtete Lichtkegel bleibt auf den Weg begrenzt.
+                    Position=small?lamp:new(-.53f,2.036f,front+.365f),RotationDegrees=new(-64,180,0)};  // ↳ Der Lichtkegel weist vom Haus weg zum Boden.
             power=diffuse?.88f:1.63f;  // ↳ Setzt power auf je nach diffuse entweder .88f oder 1.63f
             spill.Name="Fensterschein";  // ↳ Setzt spill.Name auf "Fensterschein"
             spill.LightColor=new("ffbe7d");  // ↳ Setzt spill.LightColor auf eine neue Instanz mit ("ffbe7d")
@@ -174,6 +173,7 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
                         foreach(int side in new[]{-1,1}){  // ↳ Verarbeitet jedes side aus new[]{-1,1}
                             Box(side*.847f,1.55f,.054f,.49f,1.363f,.08f,accent);  // ↳ Ruft Box auf
                             for(int l=0;l<14;l++)Box(side*.847f,.971f+l*.088f,.101f,.408f,.062f,.034f,Vary(accent));  // ↳ Wiederholt den Schritt, solange l<14
+                            foreach(float yBand in new[]{1.106f,2.019f})ShutterBand(side*.751f,side,yBand,.132f);  // ↳ Auch die breiten Giebelläden erhalten einen Anschlag am schmaleren Rahmen.
                         }  // ↳ Ende von Schleife über new[]{-1,1}
                     }else if(i==2){  // ↳ Ende von Bedingung !wide&&small
                         Glazing(-.302f*a,.812f,1.741f,1.406f,2,trim:frame);  // ↳ Ruft Glazing auf
@@ -218,14 +218,16 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
             Box(0,.159f,.293f,1.41f,.033f,.601f,concrete,Coat.Mineral);  // ↳ Ruft Box auf
             Box(0,1.248f,.054f,1.172f,2.203f,.133f,graphite,Coat.Iron);  // ↳ Ruft Box auf
             Box(0,1.208f,.133f,1.005f,2.081f,.05f,colour,Coat.Timber);  // ↳ Ruft Box auf
-            DoorTrim(colour,cafe);  // ↳ Ruft DoorTrim auf
+            DoorTrim(colour,cafe,small);  // ↳ Der Griff rechts bestimmt beim Landhaus die gegenüberliegende Bandseite.
             Glazing(-.161f,cafe?.482f:.937f,cafe?.553f:.389f,cafe?1.604f:1.177f,1,.136f);  // ↳ Ruft Glazing auf
             Turn(new(.36f,.966f,.203f),new(.36f,1.407f,.203f),.021f,.021f,aluminium);  // ↳ Ruft Turn auf
             foreach(float y in new[]{.975f,1.398f})  // ↳ Verarbeitet jedes y aus new[]{.975f,1.398f}
                 Turn(new(.36f,y,.156f),new(.36f,y,.221f),.025f,.025f,aluminium);  // ↳ Ruft Turn auf
-            Box(.779f,1.157f,.073f,.297f,.356f,.135f,graphite,Coat.Iron);  // ↳ Ruft Box auf
-            Box(.779f,1.245f,.151f,.243f,.043f,.027f,aluminium,Coat.Iron);  // ↳ Ruft Box auf
-            Box(.779f,1.166f,.145f,.119f,.037f,.021f,concrete,Coat.Iron);  // ↳ Ruft Box auf
+            float offset=small?.338f:0;  // ↳ Der Briefkasten steht vor dem geöffneten Laden, ohne mit seinem Beschlag zu verschmelzen.
+            if(small)Box(.779f,.54f,offset,.061f,1.08f,.061f,graphite,Coat.Iron);  // ↳ Ein eigener Pfosten trägt ihn rechts neben der Stufe.
+            Box(.779f,1.157f,offset+.073f,.297f,.356f,.135f,graphite,Coat.Iron);  // ↳ Das Gehäuse bleibt in Griffhöhe.
+            Box(.779f,1.245f,offset+.151f,.243f,.043f,.027f,aluminium,Coat.Iron);  // ↳ Die Einwurfklappe folgt der Vorderseite.
+            Box(.779f,1.166f,offset+.145f,.119f,.037f,.021f,concrete,Coat.Iron);  // ↳ Das Namensfeld bleibt unter der Klappe.
             if(!cafe){  // ↳ Führt den Zweig aus, wenn !cafe
                 // Laminated canopy with steel ties. No extension into the navigable path.
                 Box(0,2.403f,.335f,1.689f,.066f,.684f,graphite,Coat.Iron);  // ↳ Ruft Box auf
@@ -234,7 +236,8 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
                     Beam(new(.696f*k,2.426f,.624f),new(.696f*k,small?2.732f:2.864f,0),.023f,.023f,zinc,Coat.Iron);  // ↳ Ruft Beam auf
                 }  // ↳ Ende von Schleife über new[]{-1,1}
             }  // ↳ Ende von Bedingung !cafe
-            Box(-.779f,1.78f,.036f,.27f,.239f,.064f,new("244865"),Coat.Iron);  // ↳ Ruft Box auf
+            if(small)Box(0,2.431f,.699f,.384f,.218f,.052f,new("244865"),Coat.Iron);  // ↳ Das Nummernschild sitzt mittig vor der Vordachkante und außerhalb der Lamellen.
+            else Box(-.779f,1.78f,.036f,.27f,.239f,.064f,new("244865"),Coat.Iron);  // ↳ Die anderen Gebäude behalten das Schild links an der Wand.
         }  // ↳ Ende von Entry
         // Flush roof panels are an architectural detail of a neighbour's home.
         void Collector(float h,float rise,float edge){  // ↳ Definiert die Aktion Collector

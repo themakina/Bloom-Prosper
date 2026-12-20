@@ -50,12 +50,14 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
     internal float Lamplight(int id)=>interiors[id].Level;  // ↳ Lamplight liefert interiors[id].Level
     void Frontage(MeshInstance3D house,Site site,Address address){  // ↳ Definiert die Aktion Frontage
         float z=address.Form switch{HouseForm.New=>2.29f,HouseForm.Inn=>2.095f,HouseForm.Smallholding=>1.755f,_=>2.245f};  // ↳ Initialisiert z mit den passenden Fall für address.Form
-        interiors[site.Owner]=new(house,z);  // ↳ Setzt interiors[site.Owner] auf eine neue Instanz mit (house,z)
+        bool small=address.Form==HouseForm.Smallholding;  // ↳ Das Landhaus trägt Nummer und Eingangslampe am Vordach.
+        interiors[site.Owner]=new(house,z,small);  // ↳ Die Position des Außenlichts folgt dem zugehörigen Gebäudemodell.
         if(address.Form==HouseForm.New){  // ↳ Führt den Zweig aus, wenn address.Form==HouseForm.New
             Architecture.Sign(house,address.Number.ToString(),new(-.201f,1.456f,2.469f),.117f,new("203544"));  // ↳ Ruft Architecture.Sign auf
             return;  // ↳ Beendet den Aufruf
         }  // ↳ Ende von Bedingung address.Form==HouseForm.New
-        Architecture.Sign(house,Math.Max(1,address.Number).ToString(),new(-.779f,1.78f,z+.074f),.185f,Colors.White);  // ↳ Ruft Architecture.Sign auf
+        Vector3 plate=small?new(0,2.431f,z+.73f):new(-.779f,1.78f,z+.074f);  // ↳ Die Landhausnummer steht frei am Vordach statt hinter dem linken Fensterladen.
+        Architecture.Sign(house,Math.Max(1,address.Number).ToString(),plate,.185f,Colors.White);  // ↳ Dieselbe Adresse bleibt auch nach einem Anstrich lesbar.
         if(address.Form==HouseForm.Inn)  // ↳ Ruft Architecture.Sign auf, falls address.Form==HouseForm.Inn
             Architecture.Sign(house,"G A S T H O F    "+string.Join(" ",address.InnName.ToUpperInvariant().ToCharArray()),new(0,2.733f,z+.136f),.288f,new("fff2d5"));  // ↳ Ruft Architecture.Sign auf
     }  // ↳ Ende von Frontage
