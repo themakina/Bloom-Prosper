@@ -40,6 +40,12 @@ public sealed class Soundscape  // ↳ Definiert die Klasse Soundscape
     public Source Barrel{get;private set;}  // ↳ Definiert die Eigenschaft Barrel vom Typ Source
     public Source Voices{get;private set;}  // ↳ Definiert die Eigenschaft Voices vom Typ Source
     public Source Machine{get;private set;}  // ↳ Definiert die Eigenschaft Machine vom Typ Source
+    /// <summary>Water splashing from the spout of the farm well while someone draws it.</summary>
+    public Source Well{get;private set;}  // ↳ Der Brunnen plätschert nur, solange Wasser aus seinem Rohr läuft.
+    /// <summary>Wind whistling in the nearest jet of the wind map. Only strong gusts from wind force 6 make a gap sing.</summary>
+    public Source Whistle{get;private set;}  // ↳ Ort und Stärke des Pfeifens, 0 bei ruhiger Luft oder ohne Düse in der Nähe.
+    /// <summary>Pitch of the whistle against its loop: 1 at about 7 m/s in the jet, higher in a storm.</summary>
+    public float WhistlePitch{get;private set;}=1;  // ↳ Wiedergabegeschwindigkeit des Pfeifens zwischen 0,9 und 1,3.
     public List<Caller> Callers{get;}=[];  // ↳ Definiert die Eigenschaft Callers vom Typ List<Caller>
 
     /// <summary>Calls per minute of one animal, summed over its perches.</summary>
@@ -147,6 +153,8 @@ public sealed class Soundscape  // ↳ Definiert die Klasse Soundscape
         s.Drip=Place(roof,Near(roofAt,12)*s.Rain);  // ↳ Setzt s.Drip auf Place(roof,Near(roofAt,12)*s.Rain)
         s.Barrel=Place(barrel,Near(barrelAt,11)*s.Rain);  // ↳ Setzt s.Barrel auf Place(barrel,Near(barrelAt,11)*s.Rain)
         s.Machine=Place(cool,Near(coolAt,13)*coolLevel);  // ↳ Setzt s.Machine auf Place(cool,Near(coolAt,13)*coolLevel)
+        s.Well=WellAt(v,x,z);  // ↳ Wasser am Brunnenrohr, wer auch immer pumpt.
+        (s.Whistle,s.WhistlePitch)=Whistling(v,x,z,air);  // ↳ Pfeifen in der stärksten Düse in der Nähe und seine Tonhöhe.
 
         // Two or more people standing together are heard as a murmur.
         int crowd=0;  // ↳ Initialisiert crowd mit 0
@@ -203,6 +211,59 @@ public sealed class Soundscape  // ↳ Definiert die Klasse Soundscape
             Call("rooster",(1.4f*s.Dawn+.07f*day)*(rain?.5f:1),Math.Clamp(1-coopAt/60,.1f,1),(float)coop.X,(float)coop.Z);  // ↳ Ruft Call auf
         return s;  // ↳ Liefert s
     }  // ↳ Ende von At
+
+    /// <summary>
+    /// The farm well splashes while water runs from its spout: from 22 to 78 per cent of filling a can, drawing a
+    /// measured amount or treating water, just as the stream is shown at the pump. It does not matter who pumps,
+    /// the player or a member of staff. An empty well gives no water and stays silent. Filling a can takes a single
+    /// game minute, so the client asks every frame instead of waiting for the next account.
+    /// </summary>
+    public static Source WellAt(Valley v,double x,double z)
+    {
+        if(v.S.Water.Well<=0)return default;  // ↳ Ohne Wasser im Brunnen läuft nichts aus dem Rohr.
+        float best=0;Site? well=null;  // ↳ Lautester Brunnen in Hörweite.
+        foreach(var person in v.S.People){  // ↳ Jede Person kann am Brunnen pumpen.
+            if(person.Action is not ("fill" or "draw_well" or "purify")||person.Jobs.FirstOrDefault() is not {} job)continue;  // ↳ Nur Kanne füllen, Brunnen dosieren und Wasser aufbereiten zapfen am Brunnen.
+            if(v.By(job.Id) is not {Kind:"well"} site||person.At!=site.Door)continue;  // ↳ Wer noch auf dem Weg ist, pumpt noch nicht.
+            double share=person.Work/Math.Max(.001,Valley.Length(job));  // ↳ Anteil der erledigten Arbeit.
+            if(share is <=.22 or >=.78)continue;  // ↳ Vorher wird angesetzt, danach abgestellt: der Strahl läuft nur dazwischen.
+            float dx=(float)(site.X-x),dz=(float)(site.Z-z),level=Near(Sqrt(dx*dx+dz*dz),18);  // ↳ Über 18 m hinaus geht das Plätschern im Hof unter.
+            if(level>best){best=level;well=site;}  // ↳ Der nächste laufende Brunnen zählt.
+        }  // ↳ Ende der Personen.
+        return well==null||best<=.001f?default:new(best,(float)well.X,(float)well.Z);  // ↳ Der Klang sitzt am Brunnen, nicht bei der Person.
+    }  // ↳ Ende von WellAt
+
+    /// <summary>
+    /// Gusts below 10 m/s in the jet itself leave every gap silent. Overhead wires start whistling at wind force 6
+    /// on the Beaufort scale, whose gusts reach about 10 m/s two metres above the ground.
+    /// </summary>
+    const float WhistleGust=10;  // ↳ Böe in Metern je Sekunde, ab der eine Düse zu pfeifen beginnt. Ab 18 m/s pfeift sie voll.
+
+    /// <summary>
+    /// Wind whistles where the wind map shows a jet: in a gap that squeezes the air between buildings or walls.
+    /// The search covers 18 m around the ear in steps of 2 m. The strongest jet wins, the pitch follows its mean wind.
+    /// </summary>
+    static (Source Whistle,float Pitch) Whistling(Valley v,double x,double z,Wind air)
+    {
+        // A jet speeds the gusts up by at most 2.2 times, so calmer days need no search.
+        if(air.Gust*2.2f<WhistleGust)return (default,1);  // ↳ Bei ruhigem Wetter pfeift nirgends etwas, die Suche entfällt.
+        var grid=v.Climate;  // ↳ Dasselbe Windfeld, das die Windkarte zeigt.
+        int cx=(int)Math.Floor(x),cz=(int)Math.Floor(z);  // ↳ Feld des Hörpunkts.
+        float best=0,bx=0,bz=0,speed=0;  // ↳ Stärkste Düse, ihr Ort und ihr mittlerer Wind.
+        for(int dz=-18;dz<=18;dz+=2)  // ↳ Jedes zweite Feld bis 18 m in Nord-Süd-Richtung.
+            for(int dx=-18;dx<=18;dx+=2){  // ↳ Jedes zweite Feld bis 18 m in Ost-West-Richtung.
+                var p=new Cell(cx+dx,cz+dz);  // ↳ Untersuchtes Feld.
+                if(!p.Inside)continue;  // ↳ Außerhalb des Hofs gibt es kein Windfeld.
+                float px=p.X+.5f,pz=p.Z+.5f,ex=(float)(px-x),ez=(float)(pz-z),distance=Sqrt(ex*ex+ez*ez);  // ↳ Abstand von der Feldmitte zum Hörpunkt.
+                if(distance>19)continue;  // ↳ Nur ein Kreis um den Hörpunkt, keine Ecken des Quadrats.
+                var w=grid.WindAt(p,air);  // ↳ Örtlicher Wind in 2 m Höhe wie auf der Windkarte.
+                if(w.Character!=AirCharacter.Jet)continue;  // ↳ Nur eine Düse pfeift.
+                float level=Smooth(WhistleGust,18,w.Gust)*Smooth(1.08f,1.4f,w.Gain)*Near(distance,24);  // ↳ Stärkere Böen und engere Düsen pfeifen lauter, über 24 m ist nichts mehr zu hören.
+                if(level>best){best=level;bx=px;bz=pz;speed=w.Speed;}  // ↳ Merkt die lauteste Düse.
+            }  // ↳ Ende der Felder.
+        if(best<=.001f)return (default,1);  // ↳ Keine Düse in Hörweite.
+        return (new(best,bx,bz),Math.Clamp(.8f+.03f*speed,.9f,1.3f));  // ↳ Je schneller die Luft durch die Düse strömt, desto höher pfeift sie.
+    }  // ↳ Ende von Whistling
 
     /// <summary>What a step sounds like where this person walks: paving, gravel, grass, snow or puddle.</summary>
     public static string Footing(Valley v,Agent walker)  // ↳ Definiert Footing mit Rückgabetyp string
