@@ -20,7 +20,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         "botany"=>new(Choosing,true,true,"Zur Tagesplanung","botany.route",3),  // ↳ Für "botany" gilt eine neue Instanz mit (Choosing,true,true,"Zur Tagesplanung"…
         "logistics"=>new(Choosing,true,true,"Zur Tagesplanung",DispatchPlanner.Key,3),  // ↳ Für "logistics" gilt eine neue Instanz mit (Choosing,true,true,"Zur Tagesplanung"…
         "climate"=>new(Choosing,true,true,"Zur Tagesplanung",SiteOutlook.Key,3),  // ↳ Für "climate" gilt eine neue Instanz mit (Choosing,true,true,"Zur Tagesplanung"…
-        "advisor"=>new(Choosing,false,true,"Zur Tagesplanung",SituationAdvice.Key,3),  // ↳ Für "advisor" gilt eine neue Instanz mit (Choosing,false,true,"Zur Tagesplanung"…
+        "advisor"=>new(Choosing,true,true,"Zur Tagesplanung",SituationAdvice.Key,3),  // ↳ Die Übernahme eines Hinweises im Hofrat eigens freigeben.
         "relations"=>new(Choosing,true,true,"Zu den Gesprächen",Tab:2),  // ↳ Die Aussprache kann gespeichertes Vertrauen verändern und braucht daher eine Freigabe.
         "economy" or "world"=>new(EveryDay,true,true,"Zum Talgeschehen",Tab:4),  // ↳ Für "economy" or "world" gilt eine neue Instanz mit (EveryDay,true,true,"Zum Talgeschehen"…
         "memory"=>new(Informed,false,false,"Zum Gedächtnis",Tab:4),  // ↳ Für "memory" gilt eine neue Instanz mit (Informed,false,false,"Zum Gedächtnis"…
@@ -245,14 +245,17 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         }  // ↳ Ende von Bedingung linked||!p.CanRead
         if(face.Rights){  // ↳ Führt den Zweig aus, wenn face.Rights
             T("Freigabe",662,397,188,17,Fade);  // ↳ Zeichnet den Text „Freigabe“
-            Choice("mind.right",882,378,548,["Nur lesen","Vorschläge",daily||m.Id=="dynamics"&&p.Mode==Assistance.Autonomous?"Tagesentscheid erlauben":"Auftrag nach Zustimmung"],(int)p.Permission,  // ↳ Automatischer Tageslauf und manuelle Bestätigung unterscheiden.
+            string right=daily||m.Id=="dynamics"&&p.Mode==Assistance.Autonomous?"Tagesentscheid erlauben":m.Id=="advisor"?"Hinweis nach Zustimmung öffnen":"Auftrag nach Zustimmung";  // ↳ Ein Hinweis ist kein Arbeitsauftrag.
+            Choice("mind.right",882,378,548,["Nur lesen","Vorschläge",right],(int)p.Permission,  // ↳ Nur die dritte Freigabe erlaubt die bewusste Übernahme.
                 i=>Set(p with{Permission=(Authority)i}),daily?"Ohne Auftragsfreigabe ruht die tägliche Entscheidung.":  // ↳ Die Tagesfreigabe darf keine Einzelbestätigung versprechen.
+                    m.Id=="advisor"?"Du öffnest den Hinweis selbst. Mit aktivem Gedächtnis merkt sich der Hofrat deine Wahl. Es beginnt keine Arbeit.":  // ↳ Gedächtnis und Arbeitsbuchung unterscheiden.
                     m.Id=="relations"?"Nur mit Auftragsfreigabe kann die Aussprache das Vertrauen ändern.":"Für einen Arbeitsauftrag müssen der Bereich und Bloom Logistics zustimmen.");  // ↳ Das Änderungsrecht der Aussprache erläutern.
         }  // ↳ Ende von Bedingung face.Rights
-        else if(m.Id=="creative"){  // ↳ Für Namen und Sitzplätze gibt es nur Vorschläge ohne Auftragsrecht.
+        else if(m.Id is "creative" or "priority"){  // ↳ Vorschläge zur Gestaltung und zum ersten Schritt separat freigeben.
             T("Freigabe",662,397,188,17,Fade);  // ↳ Dieselbe Zeile wie bei den anderen Bereichen nutzen.
             Choice("mind.right",882,378,548,["Nur lesen","Vorschläge"],p.Permission==Authority.Read?0:1,  // ↳ Frühere Auftragsrechte gelten hier höchstens als Vorschlagsrecht.
-                i=>Set(p with{Permission=(Authority)i}),"Ab Analyse mit lokalem Modell unter Karte → Ortsentwicklung → Namen. Erst deine Bestätigung übernimmt den Vorschlag.");  // ↳ Eine Auswahl verändert weder Ort noch Bewohner.
+                i=>Set(p with{Permission=(Authority)i}),m.Id=="priority"?"Ab Analyse darf das lokale Modell den ersten Schritt der Morgenrunde vorziehen. Du kannst jederzeit umsortieren.":  // ↳ Empfehlungen können keinen Auftrag starten.
+                "Ab Analyse mit lokalem Modell unter Karte → Ortsentwicklung → Namen. Erst deine Bestätigung übernimmt den Vorschlag.");  // ↳ Der Ortsname bleibt bis zur Bestätigung unverändert.
         }  // ↳ Keine autonome Gestaltung anbieten.
         int[] times=[5,15,60,180];  // ↳ Initialisiert times mit [5,15,60,180]
         if(!face.Budget){  // ↳ Führt den Zweig aus, wenn !face.Budget
@@ -279,6 +282,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             m.Id=="world"&&p.PricePlans?"Bei täglicher Freigabe gelten ab dem nächsten Anbau eigene Mindestpreise. Unter Talgeschehen siehst du die Preisversuche.":  // ↳ Sichtbarer Zugang zum Ergebnis.
             daily?(p.Mode==Assistance.Autonomous?"Der Kern entscheidet am Morgen. Ein freigegebenes lokales Modell darf einmal am Tag ändern.":  // ↳ Ergänzt den Wert für tip
                 "Klassisch zeigt nur, was zur Wahl stünde. Nichts davon wirkt auf das Spiel."):  // ↳ Ergänzt den Wert für tip
+            m.Id=="priority"?"Morgenrunde · Bei mehreren Schritten darf das Modell ab Analyse mit Vorschlagsrecht einen Schritt vorziehen. Du startest die Runde selbst.":  // ↳ Die Wirkung ist eine veränderbare Reihenfolge.
+            m.Id=="advisor"?!p.CanOrder?"Zum Öffnen eines Hinweises brauchst du die Freigabe im Modus Klassisch oder Entscheidung.":"Erst mit deiner Wahl öffnet sich der Hinweis. Es beginnt keine Arbeit.":  // ↳ Freigabe im Tagesplan erläutern.
             m.Id=="relations"?!p.CanOrder?"Für die Aussprache brauchst du einen Auftrag im Modus Klassisch oder Entscheidung.":p.Mode>=Assistance.Decision?"Ein freigegebenes lokales Modell darf für den Haushalt antworten.":"Der Haushalt antwortet nach festen Regeln.":  // ↳ Zugriffsgrenze vor Modelloption erklären.
             V.Brain.Notice(m.Id) is {} n?"Letzter Bericht · "+n:m.Decision+".";  // ↳ Ruft V.Brain.Notice mit m.Id auf
         Hint(tip,681,664,720,Green,16,22);  // ↳ Ruft Hint auf
