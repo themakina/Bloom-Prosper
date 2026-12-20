@@ -56,10 +56,14 @@ function Get-VerifiedFile([string]$Name,[string]$Address,[string]$Sha) {  # ↳ 
             Write-Host "Lade $Name. Bei Unterbrechung denselben Befehl wiederholen."  # ↳ Die vorhandene Teildatei beim erneuten Start fortsetzen
             & curl.exe --disable --fail --location --proto '=https' --proto-redir '=https' --connect-timeout 20 --speed-limit 1024 --speed-time 90 --retry 3 --continue-at - --output $temp $Address  # ↳ Nur HTTPS ohne fremde curl-Vorgaben, Verbindungsfehler und Stillstand begrenzen
             if ($LASTEXITCODE -ne 0) { throw "Download fehlgeschlagen: $Name. Internetverbindung pruefen und erneut starten. Die Teildatei bleibt erhalten." }  # ↳ Einen unterbrochenen Abruf nie zum Start freigeben
-            if ((Get-FileHash -LiteralPath $temp -Algorithm SHA256).Hash -ne $Sha) { throw "Pruefsumme falsch. Kein Start. Vor einem neuen Download bitte $Name.part im Modellordner umbenennen." }  # ↳ Beschädigte Daten nicht verwenden oder ungefragt löschen
+            if ((Get-FileHash -LiteralPath $temp -Algorithm SHA256).Hash -ne $Sha) {  # ↳ Unbestätigte Daten bleiben am bisherigen Ort.
+                if ($Sitzung) { Write-Host "BP-DATEI $Name.part" }  # ↳ Das Spiel erhält nur den Namen der beanstandeten Teildatei.
+                throw "Pruefsumme falsch. Kein Start. Vor einem neuen Download bitte $Name.part im Modellordner umbenennen."  # ↳ Der manuelle Hinweis bleibt erhalten.
+            }  # ↳ Ende der Prüfsummenkontrolle.
         }  # ↳ Nur die vollständig geprüfte Datei darf den endgültigen Namen erhalten
         [IO.File]::Move($temp,$path)  # ↳ Beschreibt den Parameter path)
     } elseif ((Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash -ne $Sha) {  # ↳ Wechselt zum Alternativzweig.
+        if ($Sitzung) { Write-Host "BP-DATEI $Name" }  # ↳ Die bereits vorhandene Zieldatei ist betroffen, nicht der Teilabruf.
         throw "Abweichende Datei, kein Start: $Name"  # ↳ Bricht mit "Abweichende Datei, kein Start: $Name" ab.
     }  # ↳ Ende von Get-VerifiedFile
     return $path  # ↳ Liefert $path

@@ -261,7 +261,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     internal (string Steps,string Risk) ToolHelp(string key){  // ↳ Erklärt zuerst das aktive Werkzeug und die Folgen der nächsten Handlung.
         var info=Explanation.All[key];  // ↳ Ermittelt info für GuideSheet.
         if(key=="settings"&&DeviceHelp)  // ↳ Lässt die allgemeine Bedienhilfe außerhalb des Gerätefensters unverändert
-            return ("Unter „Leistung und Test“ wählst du CPU, GPU oder Hybrid passend zum Dienst. Das Profil prüft nur die Last. Speichere und teste bei Bedarf ein kleineres Modell.",  // ↳ Die Auswahl verlagert keine Berechnung auf die Grafikkarte
+            return ("Unter „Leistung und Test“ wählst du CPU, GPU oder Hybrid passend zum Dienst. Das Profil prüft nur die Last. "+  // ↳ Die Auswahl verlagert keine Berechnung auf die Grafikkarte.
+                (draftDevice!=Device?"Entwurf noch nicht aktiv. Vor dem Test speichern.":  // ↳ Eine offene Änderung hat Vorrang vor Ratschlägen zum gespeicherten Profil.
+                DeviceBenchmark.IsSmallestPackage(Device)?"Du nutzt das kleinste Paket. Teste bei weniger Last.":  // ↳ Vermeidet einen Widerspruch zur Empfehlung der Geräteprobe.
+                Array.IndexOf(setupNames,Device.Name)<0?"Teste dein eigenes Modell bei weniger Last.":"Speichere und teste bei Bedarf ein kleineres Modell."),  // ↳ Ordnet eigene Modellkennungen keiner Paketgröße zu.
                 "Das Dienstlimit zählt die Warteschlange mit. Die Gartenhilfe wartet 1,4 s oder 3 s. Die frühere Grenze gilt. Du kannst sofort selbst wählen.");  // ↳ Die eigene Entscheidung bleibt auch während der Beratung frei
         if(key=="harvest"&&App.Panel=="ledger"&&reviewTab==HarvestCalendarTab)  // ↳ Beschreibt die Prognose getrennt vom Erntewerkzeug.
             return ("Wähle links den frühesten Erntetag. Über Zum Beet gelangst du zur Pflanze. Unter Ursachen siehst du, wie Güte und Menge entstehen. Blättere bei vielen Beeten weiter.",  // ↳ Erklärt Auswahl, Blättern und den direkten Weg zum Beet.

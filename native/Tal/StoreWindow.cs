@@ -19,6 +19,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Die Liste und die Artikelwahl gehören allen Reitern gemeinsam.
     bool shelfDetails;  // ↳ Wechselt innerhalb des Lieferplans zwischen Lieferanten und ausgewähltem Artikel.
     internal ShelfPlan? ShownShelf {get;private set;}  // ↳ Hält den sichtbaren Artikelvergleich für die Bedienprobe bereit.
+    internal string ShownVisitNote {get;private set;}="";  // ↳ Die Bedienprobe liest die tatsächlich gezeichnete Regalhilfe vor und nach dem ersten Kauf.
     int deliverySite,quoteDay;  // ↳ Legt deliverySite, quoteDay vom Typ int an
     void OpenStore(string key="",int quantity=1,StorePane? pane=null){  // ↳ Öffnet die Suche oder übernimmt einen vorbereiteten Einkauf.
         seedOrigin=null;  // ↳ Auch ein neuer Marktaufruf im selben Fenster beginnt mit einer eigenen Suche.
@@ -390,9 +391,11 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         var option=ShelfOption(plan);  // ↳ Die Warenausgabe bleibt vom Nachschub ins Regal getrennt.
         T(option.State,607,640,894,16,Ink);  // ↳ Kennzeichnet Anfrage, Zusage, Sperre oder bereits bezahlte Ware.
         T(option.Detail,607,670,894,16,Green);  // ↳ Zeigt Vergleich oder Restmenge in einer eigenen Zeile.
-        string note=S.Retail==null?"Dorfbesuche starten etwa mit dem Speichern der Einkaufsliste.":  // ↳ Erklärt den bisher unbenutzten Fachmarkt.
-            "Ware in Körben wird erst nach Bezahlung nachbestellt.";  // ↳ Stellt den Unterschied zwischen Warenkorb und Nachbestellung klar.
-        Hint(note+" Vorschau ohne weitere Käufe oder Rückgaben. Keine Reservierung.",607,700,894,Fade,14,21);  // ↳ Nur die Vorschau ist unverbindlich.
+        string note=S.Retail==null?"Nachbarn aus dem Viertel bummeln nur. Mit einer gespeicherten Liste können die vier Dorfhaushalte einkaufen.":  // ↳ Der sichtbare Besuch ist schon vor der ersten Liste möglich und verändert keinen Bestand.
+            "Ware in Körben wird erst nach Bezahlung nachbestellt.";  // ↳ Die Einkaufswege der zahlenden Haushalte bleiben vom Rundgang getrennt.
+        T(note,607,700,894,14,Fade);  // ↳ Hält für die Erklärung auch bei großer Schrift eine eigene Zeile frei.
+        T("Nur Vorschau · kein Kauf, keine Rückgabe oder Reservierung.",607,721,894,14,Fade);  // ↳ Die Regalauskunft selbst bleibt unverbindlich.
+        if(App.Testing)ShownVisitNote=note;  // ↳ Hält den aktuellen Wortlaut ausschließlich für die isolierte Prüfung fest.
         LinkButton(605,741,325,42,"Zurück zum Artikel",()=>SelectStorePane(StorePane.Articles));  // ↳ Kehrt ohne Mengenänderung in die Artikelsuche zurück.
         T(d.Supplier.Name,950,762,534,17,Fade,false,false,true);  // ↳ Nennt den zuständigen Lieferanten des ausgewählten Artikels.
     }  // ↳ Ende der Artikeldetails.

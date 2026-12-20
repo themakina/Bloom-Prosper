@@ -4,6 +4,10 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
 public partial class Hud  // ↳ Schaltet das Gerät nur für die abgeschlossene Bedienprobe aus.
 {
+    internal (string Town,string Size,string Origin,string Person) TownBoard;  // ↳ Misst die tatsächlich beschriftete Seite statt die Ortsauskunft erneut anzufordern.
+    internal bool TownBoardFits()=>display.GetStringSize(TownBoard.Town,fontSize:13).X<=300&&  // ↳ Prüft mit der Spielschrift die Untergrenze vor einer Kürzung mit Auslassungspunkten.
+        Body.GetStringSize(TownBoard.Size,fontSize:13).X<=Span-20&&Body.GetStringSize(TownBoard.Origin,fontSize:13).X<=Span-20&&  // ↳ Beide Wachstumszeilen haben einen eigenen Innenrand.
+        Body.GetStringSize(TownBoard.Person,fontSize:13).X<=Span;  // ↳ Auch ein langer zulässiger Vorname muss mit seiner Listenposition Platz haben.
     internal void DisableNameProbe(){  // ↳ Verändert weder Windows-Profil noch lokale Konfigurationsdateien.
         if(!App.Testing)throw new InvalidOperationException();  // ↳ Kein Zugriff im laufenden Spiel.
         device=new();  // ↳ Die Freigabe des Hofs bleibt für die Gegenprobe bestehen.
@@ -100,6 +104,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(V.PendingPurchase?.Lines.Single() is {Units:3} line&&line.Key==tree,"Beleg über drei Bäume");  // ↳ Prüft, dass die ursprüngliche Stückzahl bezahlt wurde.
         Hit("Lieferplan");yield return 0;Hit("Regal & Nachschub");yield return 0;  // ↳ Prüft den noch ausstehenden Auftrag an die Baumschule.
         Must(Ui.ShownShelf is {Available:1,Shortfall:1,Delivery:{Tonight:1,Later:2,OnOrder:0}},"Erste Lieferung reicht nicht");  // ↳ Schließt eine sofortige Auffüllung und einen bereits fahrenden Lieferwagen aus.
+        Must(Ui.ShownVisitNote=="Ware in Körben wird erst nach Bezahlung nachbestellt.","Regalhilfe nach dem ersten Kauf");  // ↳ Nach dem bezahlten Beleg ersetzt der Nachschubhinweis die Erklärung des unbenutzten Fachmarkts.
         controls+=Ui.AuditPremium();  // ↳ Prüft den Rückweg bei bezahltem Beleg.
         Must(V.Finish().Ok,"Erste Bestellung");ObserveHof();yield return 0;yield return 0;  // ↳ Lässt die erste Bestellung bei offenem Lieferplan entstehen.
         Must(Ui.ShownShelf is {Delivery:{OnOrder:1,Tonight:1,Later:1}},"Über Nacht aktualisierte Regalansicht");  // ↳ Prüft alle drei Anteile des offenen Bedarfs.
@@ -196,6 +201,42 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Open("");Ui.EndProbe();yield return 0;  // ↳ Der zuletzt gespeicherte Ortsname bleibt bestehen.
         GD.Print("OK NAMENSVORSCHLAG · Gerät aus, Lastgrenze, zwei Varianten, Ortsname und Vorname, Laden, Zielwechsel, Abbruch, Widerruf und Schließen");  // ↳ Belegt die Bedienung mit kontrollierter Inferenz.
     }
+    IEnumerable<int> TownBoardChecks(){  // ↳ Vergleicht bei neun sichtbaren Häusern den Start im Großdorf mit dem ersten echten Einzug in diese Größenklasse.
+        int previous=Desk.Text;Desk.Text=120;  // ↳ Nutzt für beide Wege die große Schrift.
+        try{  // ↳ Bewahrt die nachfolgenden Ortsprüfungen vor einem veränderten Schriftprofil.
+            foreach(bool grown in new[]{false,true}){  // ↳ Beide Höfe erreichen dieselbe Häuserzahl auf unterschiedlichen Wegen.
+                var farm=Valley.NewFarm(grown?151u:3u);string founding=farm.S.Village;  // ↳ Der erste Start hat schon neun Häuser und der zweite erst sechs.
+                const string town="Wiesenbrückental",person="Maximilianemilia";  // ↳ Zwei zulässige Namen mit jeweils sechzehn Buchstaben prüfen die nutzbare Breite.
+                Must(farm.AcceptName(-1,founding,town)&&farm.AcceptName(0,farm.QuarterHomes()[0].Name,person),"Lange Orts- und Personennamen im Prüfhof");  // ↳ Benutzt die normale Übernahme bereits geprüfter Namen ohne Modellaufruf.
+                if(grown){  // ↳ Erreicht das neunte Haus mit realer Nachfrage, ohne das Fortschrittsbuch zu bearbeiten.
+                    farm.F.Money=520;  // ↳ Deckt die vier regulär zu bezahlenden Anlagen im isolierten Prüfhof.
+                    Must(farm.Build("terrace",new(3,-4),1).Ok&&farm.Build("pond",new(1,2)).Ok,"Terrasse und Teich für das Dorf");  // ↳ Erbringt dreißig Punkte.
+                    foreach(int x in new[]{-4,-8}){  // ↳ Ergänzt die fehlenden zwanzig Punkte durch zwei Obstbäume.
+                        Must(farm.Build("apple",new(x,1)).Ok,"Baum im Prüfhof");farm.Advance(100);  // ↳ Die Figur pflanzt jeden Baum selbst.
+                    }  // ↳ Ende der beiden Pflanzungen.
+                    for(int i=0;i<9;i++)Must(farm.Finish().Ok,"Ortsentwicklung bis Tag zehn");  // ↳ Drei vollständige Gruppen ergeben drei neue Häuser.
+                }  // ↳ Ende des vorbereiteten Wachstums.
+                LoadWorld(ValleyStore.Decode(ValleyStore.Encode(farm)));Open("");yield return 0;  // ↳ Der erste Blick auf das Viertel erfolgt nach dem Laden.
+                string origin=grown?"Start 6 · Zuzug 3 · 9. Haus ab Tag 10":"Start 9 · Zuzug 0 · Großdorf ab Start";  // ↳ Leitet die erwartete Zeile unabhängig von der aktuellen Auskunft ab.
+                var before=ValleyStore.Encode(V);var entrance=WorldView.Grid(V.Hall.Entrance);  // ↳ Merkt sich den gesamten Hof und das Ziel des Kameraweges.
+                bool AtDoor()=>Math.Abs(World.Target.X-entrance.X)<.001f&&Math.Abs(World.Target.Z-entrance.Z)<.001f;  // ↳ Unterscheidet im gedrehten Dorf den Eingang von der Marktmitte.
+                Hit("Karte");yield return 0;Hit("Ortsentwicklung");yield return 0;yield return 0;  // ↳ Öffnet den Reiter Wachstum über die Spielkarte.
+                var shown=Ui.TownBoard;  // ↳ Hält die erste Anzeige zum Vergleich mit dem Rückweg fest.
+                Must(Panel=="settlement"&&shown==(town,"Großdorf · 9 Häuser · 9 Personen",origin,"")&&Ui.TownBoardFits()&&  // ↳ Die aktuelle Größenklasse und der Zeitpunkt müssen zusammen sichtbar bleiben.
+                    V.FoundingVillage==founding&&!AtDoor(),"Ortsname und Ursprung der neun Häuser");  // ↳ Ein neuer Ortsname ersetzt den Gründungsnamen im Spielstand nicht.
+                Hit("Ortsbewohner");yield return 0;yield return 0;  // ↳ Liest die erste Wohnung mit dem übernommenen Namen.
+                Must(Ui.TownBoard==(town,"","",person+" · 1 von 9")&&Ui.TownBoardFits(),"Vorname und Listenplatz");  // ↳ Die frühere Wachstumszeile darf nicht als sichtbarer Bewohner gelten.
+                Hit("Zum Fachmarkt");yield return 0;Must(AtDoor()&&Panel=="settlement","Vom Wohnviertel zum Eingang schauen");  // ↳ Nur die Kamera wechselt den Standort.
+                Hit("Überblick");yield return 0;Must(!AtDoor(),"Zurück zum Wohnviertel");  // ↳ Bereitet den zweiten, unabhängigen Kamerasprung vor.
+                Hit("Karte");yield return 0;Hit("Fachmarkt zeigen");yield return 0;  // ↳ Springt bei offenem Bewohnerfenster über die Karte zum selben Eingang.
+                Must(AtDoor()&&Panel=="settlement","Fachmarkt über die Karte zeigen");  // ↳ Die Ortsauskunft bleibt als Rückweg bestehen.
+                Hit("Ortswachstum");yield return 0;yield return 0;  // ↳ Kehrt aus der Bewohnerliste zu den Herkunftsdaten zurück.
+                Must(Ui.TownBoard==shown&&Ui.TownBoardFits()&&!V.Busy&&before.SequenceEqual(ValleyStore.Encode(V)),"Unveränderter Ursprung ohne Fahrt oder Kauf");  // ↳ Verhindert einen Seiteneffekt der reinen Kamerabedienung.
+                KeyPress(Key.Escape);yield return 0;Must(Panel=="","Ortsauskunft schließen");  // ↳ Gibt die Welt vor dem nächsten Wechsel frei.
+            }  // ↳ Ende der beiden Vergleichshöfe.
+        }finally{Desk.Text=previous;}  // ↳ Stellt die Schriftgröße zuverlässig wieder her.
+        GD.Print("OK ORTSTAFEL · neun Häuser von Anfang an oder ab Tag zehn, lange Namen, Bewohner und Karte zum Fachmarkt, Rückkehr bei 120 % Schrift ohne Buchung");  // ↳ Belegt die Anzeige unabhängig vom Kerntest.
+    }  // ↳ Ende des Kartenweges.
     IEnumerable<int> QuarterSceneChecks(){  // ↳ Prüft die Ausweisung im Kartenmenü und die zugehörigen Modelle in derselben Spielwelt.
         phase="Wohnviertel und Marktbesucher";  // ↳ Prüft die neue Ortslage abseits der bisherigen Achsen.
         var village=Enumerable.Range(1,128).Select(i=>Valley.NewFarm((uint)i)).First(v=>v.Hall.Shift!=0);  // ↳ Verwendet den ersten tatsächlich versetzten Fachmarkt.
@@ -203,6 +244,9 @@ public partial class Main  // ↳ Definiert die Klasse Main
         foreach(var f in MarketMapChecks())yield return f;  // ↳ Kontrolliert die Ortslage auf der Karte vor der Ausweisung.
         var homes=V.QuarterHomes().ToArray();var sites=V.S.Sites.Select(s=>s.Id).ToArray();  // ↳ Merkt sich Wohnadressen und alle echten Grundstücksobjekte.
         int next=V.F.Next;decimal cash=V.F.Money;V.F.Minutes=420;  // ↳ Um sieben Uhr ist die zweite Person auf dem Weg zum Regal.
+        const string seed="radish";var offer=V.PlanShelf(seed,1);decimal price=V.ShelfPrice(seed,1);  // ↳ Nimmt vor dem Blick ins Viertel den normalen Artikel des ersten Katalogaufrufs samt Angebot auf.
+        var purses=V.S.People.Skip(2).Select(p=>p.Wallet).ToArray();  // ↳ Nur die vier Dorfhaushalte verfügen über eine Einkaufskasse.
+        Must(V.S.Retail==null&&purses.Length==4&&offer is {Baskets:0,Cart:0,Available:>0}&&price>0,"Unbenutzter Markt vor dem Rundgang");  // ↳ Ein früherer Kauf oder eine vorhandene Liste würde die Gegenprobe entwerten.
         Hit("Karte");yield return 0;Hit("Ortsentwicklung");yield return 0;  // ↳ Öffnet die Ausweisung über die Karte.
         Must(Panel=="settlement"&&V.Settlement().Zoned==Valley.HomeLimit,"Ausgangslage der Ausweisung");  // ↳ Prüft Menü und verfügbare Plätze.
         Hit("Wohnplätze sperren");yield return 0;  // ↳ Schlägt den heutigen Bestand als Obergrenze vor.
@@ -228,6 +272,15 @@ public partial class Main  // ↳ Definiert die Klasse Main
         KeyPress(Key.Escape);yield return 0;  // ↳ Schließt das Fenster ohne weiteren Auftrag.
         Must(Panel==""&&V.Settlement().Zoned==Valley.HomeLimit&&!V.Busy&&V.F.Next==next&&V.F.Money==cash&&  // ↳ Die Ausweisung kauft keine Gebäude.
             V.QuarterHomes().SequenceEqual(homes)&&V.S.Sites.Select(s=>s.Id).SequenceEqual(sites),"Ausweisung ohne Umbau am Hof");  // ↳ Weder Wohnplätze noch Grundstücke ändern sich vor dem Tagesabschluss.
+        Inspect(V.Market.Id,true);yield return 0;Hit("Fachmarkt");yield return 0;  // ↳ Wechselt nach dem sichtbaren Rundgang im selben Hof direkt zum Marktangebot.
+        var snapshot=ValleyStore.Encode(V);  // ↳ Die anschließende Regalansicht darf auch keine Einkaufsliste anlegen.
+        Hit("Lieferplan");yield return 0;Hit("Regal & Nachschub");yield return 0;yield return 0;  // ↳ Prüft die vom Spieler aufgerufene Vorschau ohne eigene Bestellung.
+        Must(Ui.ShownShelf==offer&&Ui.ShownVisitNote.Contains("Nachbarn aus dem Viertel bummeln nur")&&  // ↳ Dasselbe Regal bleibt trotz Besuch vollständig verfügbar.
+            Ui.ShownVisitNote.Contains("gespeicherten Liste")&&Ui.ShownVisitNote.Contains("vier Dorfhaushalte"),"Bummel und Einkauf vor der ersten Liste unterscheiden");  // ↳ Die Ansicht erklärt getrennt, wer tatsächlich an der Kasse bezahlt.
+        Must(V.S.Retail==null&&V.ShelfPrice(seed,1)==price&&V.VillageHeld(seed)==0&&V.VillageBought(seed)==0&&V.VillageTakings==0&&  // ↳ Der Gang durch die Halle erzeugt weder Rabatt noch Kundenkorb, Absatz oder Umsatz.
+            V.F.Money==cash&&V.S.People.Skip(2).Select(p=>p.Wallet).SequenceEqual(purses)&&snapshot.SequenceEqual(ValleyStore.Encode(V)),"Marktbummel ohne Preis-, Bestands- oder Geldänderung");  // ↳ Prüft die Beträge aller Zahler und den vollständigen Zustand vor und nach der Vorschau.
+        Hit("Zurück zum Artikel");yield return 0;Open("");yield return 0;  // ↳ Schließt den Katalog vor der vorhandenen Nachtprobe.
+        GD.Print("OK VIERTELBESUCH · sichtbarer Rundgang vor der ersten Liste, vier Dorfhaushalte, Regal, Preis und Kassen unverändert");  // ↳ Belegt die Trennung zwischen einem Besuch und einem bezahlten Einkauf.
         V.F.Minutes=1439;World.Display(V,0,true);  // ↳ Behält die Kamera am Markt und prüft den letzten Tagesabschnitt.
         Must(World.QuarterCount==0&&World.Centre.Aperture<.05f&&World.QuarterBuilds==builds,"Nachtruhe ohne Neuaufbau");  // ↳ Die Besucher verschwinden und die Wohnhäuser bleiben bestehen.
         GD.Print("OK FACHMARKTLEBEN · Baugrenze, Wohnhäuser, Standort und Blickrichtung beim Marktbummel, freie und besuchte Kasse, Scan und Nachtruhe");  // ↳ Meldet die gemeinsame Probe nach dem echten Einkauf.
@@ -468,6 +521,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         }  // ↳ Ende von HallChecks
         GD.Print("OK KASSE 3D · Schiebetür für Dorfkunden, Korb mit Packung, Kunde an der Kasse, Anstellen, Platz in der Schlange, Wagen neben der Reihe, Verlassen, Laden in der Schlange, Aufrücken und Bezahlen");  // ↳ Gibt "OK KASSE 3D · Schiebetür für… aus
         foreach(int frame in TownNameChecks())yield return frame;  // ↳ Trennt die Namensprobe vom unveränderten Marktbesuch.
+        foreach(int frame in TownBoardChecks())yield return frame;  // ↳ Prüft die sichtbare Ortsherkunft nach dem Namenstest auf getrennten Höfen.
         foreach(int frame in QuarterSceneChecks())yield return frame;  // ↳ Ergänzt die echte Warteschlange um Besucher ohne eigenen Kauf.
         phase="Lieferplan und Lieferzeiten";  // ↳ Setzt phase auf "Lieferplan und Lieferzeiten"
         {  // ↳ Beginn von HallChecks

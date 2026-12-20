@@ -537,11 +537,55 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(Ui.HasAction("Herunterladen und starten"),"Zweite Entscheidung zum Download");  // ↳ Eine eigene Taste ist für den Abruf notwendig.
         Choose("model.setup",1);yield return 0;  // ↳ Das Paket nach der Vorschau ändern.
         Must(!Ui.HasAction("Herunterladen und starten"),"Freigabe an Paket binden");  // ↳ Ein größeres Modell verlangt eine neue Bestätigung.
+        string[] limits=["Kleinstes Paket","12 GiB","44 GiB"];  // ↳ Die CPU-Prüfung bezieht sich auf gemeldeten Gesamtspeicher, nicht auf die Dateigröße.
+        for(int i=0;i<limits.Length;i++){  // ↳ Alle drei Bestätigungen wieder verwerfen, ohne eine Installation aufzurufen.
+            Choose("model.setup",i);yield return 0;Hit("Einrichten und starten");yield return 0;  // ↳ Der Hinweis muss vor der Entscheidung sichtbar sein.
+            string tip=Ui.TipFor("Herunterladen und starten");  // ↳ Derselbe Hinweis steht auch direkt auf der Bestätigungsseite.
+            Must(tip.Contains(limits[i])&&tip.Contains("Internet")&&(i==0||tip.Contains(i==1?"16 GB":"48 GB")),"Startgrenze im Downloadhinweis · "+limits[i]);  // ↳ Empfehlungen und Grenzen nicht vertauschen.
+            Ui.AuditPremium();Hit("Download verwerfen");yield return 0;  // ↳ Prüft die freien Bedienflächen bei jeder Auswahl.
+        }  // ↳ Ende der reinen Bestätigungsprobe.
         Hit("Einrichten und starten");yield return 0;Hit("Download verwerfen");yield return 0;  // ↳ Abbruch vor dem ersten Zugriff.
         Hit("Verbindung");yield return 0;  // ↳ Manuelle Verbindung weiterhin nutzbar.
         Must(Ui.Endpoint==prior&&Ui.HasAction("Geräteprofil speichern")&&ValleyStore.Encode(V).SequenceEqual(bytes),"Paketvorschau ohne Profil- oder Hofänderung");  // ↳ Rückkehr verändert keine Freigabe.
         GD.Print("OK MODELLSETUP · drei CPU-Profile, Paketwechsel und Abbruch ohne Abruf, lokale Modellkennung und Antwortgrenzen");  // ↳ Trennt den Bediennachweis von einer Windows-Installation.
+        GD.Print("OK MODELLHINWEISE · Windows x64, drei CPU-Hinweise, Teildatei und fertige Datei, Fortsetzung und Ablehnung fremder Namen ohne Download");  // ↳ Nur Prüfdaten und Bedienelemente, kein Dienststart.
     }  // ↳ Ende der Einrichtungsprobe.
+    IEnumerable<int> CounselFailureChecks(){  // ↳ Prüft die von der Unkrautaktion verdrängte Gießmöglichkeit nach einem Dienstausfall.
+        phase="Pflanzenrat nach Dienstausfall";  // ↳ Alle Prüfungen laufen auf einer eigenen Kopie der trockenen Tomaten.
+        LoadWorld(Example());var glass=V.S.Sites.Single(b=>b.Kind=="glass");  // ↳ Das Gießziel ist ein bestehendes eigenes Gewächshaus.
+        var bed=V.F.Find(glass.Id)!;bed.Weed=true;  // ↳ Bei zwei offenen Arbeiten steht das Jäten im Inspektor links.
+        Must(V.ConfigureMind("botany",new(Assistance.Analysis,Permission:Authority.Propose)).Ok,"Vorschlag ohne Ausführungsrecht");  // ↳ Die Handarbeit bleibt eine persönliche Entscheidung.
+        var water=V.S.Water;var preview=water.Preview(bed,null,null);decimal total=water.Total;  // ↳ Dieselbe Handgabe wie beim Bedienweg über das Beet.
+        var reply=new AnswerProbe(System.Environment.CurrentManagedThreadId);  // ↳ Keine Netzwerkverbindung und keine echten Anfragen.
+        Ui.UseProbe(reply,new MachineLoad(.1,4096,512,.1));  // ↳ Der erste Dienstnachweis gelingt im Testhof.
+        Inspect(glass.Id,false);yield return 0;yield return 0;  // ↳ Den Inspektor mit beiden Pflegemöglichkeiten aufrufen.
+        Must(preview.Given>0&&Ui.HasAction("Pflanzenrat")&&!Ui.HasAction("Beet gießen"),"Trockenes Beet mit Unkraut und Rat");  // ↳ Das Gießen ist im Inspektor zunächst mit dem Rat verknüpft.
+        Hit("Pflanzenrat");yield return 0;yield return 0;  // ↳ Öffnet die bestätigte Beratung direkt am Beet.
+        int finished=Ui.GardenFinished;Hit("Lokalen Rat fragen");  // ↳ Das Modell wird absichtlich noch nicht antworten.
+        for(int i=0;i<150&&!reply.Started;i++)OS.DelayMsec(1);  // ↳ Lässt dem asynchronen Empfänger Zeit zum Start vor der Folgeprüfung.
+        Must(reply.Started&&Ui.WaitingForOpinion,"Modellantwort steht noch aus");  // ↳ Ohne aktive Anfrage wäre der Abbruch nicht belegt.
+        int checks=0;Ui.ProbeBedReady=_=>{checks++;return Task.FromResult(false);};  // ↳ Die nächste Prüfung derselben Kennung geht fehl.
+        Ui.FailBedRenewal();yield return 0;yield return 0;  // ↳ Keine zehn realen Sekunden warten und keine Modellfrist ändern.
+        Must(checks==1&&Panel=="nature"&&Ui.MeasuredSite==glass.Id&&!Ui.WaitingForOpinion&&!Ui.Widget<LineEdit>("bed.question").Visible,"Frage und laufende Empfehlung geschlossen");  // ↳ Der Standort bleibt sichtbar.
+        reply.Choose("water");yield return 0;yield return 0;  // ↳ Eine nachträgliche Antwort darf die Handwahl nicht verändern.
+        Must(Ui.GardenFinished==finished+1&&Ui.GardenResult is {Kind:ReplyKind.Cancelled,Pick:""}&&!V.Busy&&water.Total==total,"Ein Abbruch ohne späte Auswahl");  // ↳ Die Ausfallmeldung löst keine Pflege aus.
+        Must(Ui.HasAction("Rat erneut prüfen")&&Ui.HasAction("Beet gießen")&&Ui.HasAction("Verlauf & Pflege")&&!Ui.HasAction("Lokalen Rat fragen"),"Nach Dienstausfall am selben Standort erneut prüfen oder direkt gießen");  // ↳ Eine Rückkehr über den Inspektor ist nicht nötig.
+        int regions=Ui.AuditPremium();  // ↳ Vergleicht die sichtbaren Bedienflächen samt unteren Verweisen auf Überschneidungen.
+        Ui.ProbePlant(true);Ui.ProbeBedReady=_=>{checks++;return Task.FromResult(true);};  // ↳ Die Bereitschaft ist wiederhergestellt, ohne eine neue Inferenz zu starten.
+        Hit("Rat erneut prüfen");yield return 0;yield return 0;  // ↳ Der erneute Versuch muss die Gerätekennung nochmals prüfen.
+        Must(checks==2&&Ui.HasAction("Lokalen Rat fragen")&&!V.Busy&&water.Total==total,"Erneuter Zugang ohne Wasserbuchung");  // ↳ Die frühere Auswahl bleibt verworfen.
+        Ui.ProbeBedReady=_=>{checks++;return Task.FromResult(false);};Ui.FailBedRenewal();yield return 0;yield return 0;  // ↳ Nach erneutem Ausfall ausdrücklich klassisch fortfahren.
+        Must(checks==3&&Ui.DeedReady("Beet gießen")==true&&Ui.BriefOf("Beet gießen") is {} brief&&brief.Effect==V.ActionsAt(glass.Id).Single(a=>a.Key=="water").Effect,"Gleiche Wirkung wie am Beet");  // ↳ Kein eigener oder ungenauer Gießweg.
+        Hit("Beet gießen");yield return 0;  // ↳ Den regulären Auftrag einmal über die sichtbare Schaltfläche erteilen.
+        Must(Panel==""&&!Frozen&&V.Player.Jobs.Count(j=>j.Tool=="water"&&j.Id==glass.Id)==1&&water.Total==total,"Ein Auftrag ohne vorzeitige Abbuchung");  // ↳ Die pausierende Standortansicht muss sich nach Erfolg schließen.
+        Ui.OpenCounsel(glass);yield return 0;yield return 0;  // ↳ Erneutes Öffnen bei demselben fehlenden Dienst und bereits vergebenem Auftrag.
+        var blocked=V.ActionsAt(glass.Id).Single(a=>a.Key=="water");  // ↳ Das Standardmenü ist die Quelle der Sperre.
+        Must(!blocked.Ready&&Ui.DeedReady("Beet gießen")==false&&Ui.TipFor("Beet gießen")==blocked.Reason&&V.Player.Jobs.Count(j=>j.Tool=="water")==1,"Sperrgrund ohne Doppelauftrag");  // ↳ Gleiche Grenzen auf beiden Bedienwegen.
+        Open("");Drain();yield return 0;  // ↳ Nur den bereits bestellten Handgriff ausführen.
+        Must(water.Total==total+preview.Given&&bed.Soil.ExactMoisture==preview.After&&bed.Weed&&!V.Busy,"Einmal gegossen und nicht zusätzlich gejätet");  // ↳ Der Ausfall fügt keine weitere Pflege hinzu.
+        Ui.ProbeBedReady=null;Ui.EndProbe();  // ↳ Die nächste Probe beginnt ohne vorbereitete Antworten.
+        GD.Print("OK RATAUSFALL · Folgeprüfung, ein Abbruch, Wiederzugang, manuell einmal gegossen, Doppelauftrag gesperrt · ",regions," Bedienflächen ohne Überlagerung");  // ↳ Belegt die Bedienung mit simuliertem Dienstausfall.
+    }  // ↳ Ende der Prüfung am Gewächshaus.
     IEnumerable<int> AdviceAccessChecks(){  // ↳ Sperrt den vollständigen Pflanzenrat bei fehlendem Dienst oder entzogenem Recht.
         LoadWorld(Example());World.MorningView(V);yield return 0;  // ↳ Vergleichbare trockene Tomaten unter Glas.
         var glass=V.S.Sites.Single(b=>b.Kind=="glass");decimal total=V.S.Water.Total;  // ↳ Die Vorschau darf keinen Vorrat verändern.
@@ -569,6 +613,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
     IEnumerable<int> RainMorningChecks()  // ↳ Definiert RainMorningChecks mit Rückgabetyp IEnumerable<int>
     {  // ↳ Beginn von RainMorningChecks
         foreach(var frame in AdviceAccessChecks())yield return frame;  // ↳ Offline-Bedienung vor den positiven Beratungsschritten prüfen.
+        foreach(var frame in CounselFailureChecks())yield return frame;  // ↳ Dienstverlust nach dem Öffnen getrennt von der Erstprüfung untersuchen.
         foreach(var frame in DandelionChecks())yield return frame;  // ↳ Prüft die Wiesenpflanze auf einem eigenen Startstand.
         foreach(var frame in FormChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus FormChecks()
         foreach(var frame in BedStyleChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus BedStyleChecks()
@@ -1221,6 +1266,13 @@ public partial class WorldView  // ↳ Definiert die Klasse WorldView
 
 public partial class Hud  // ↳ Gerätewechsel auf den lokalen Prüfhof beschränken.
 {  // ↳ Beginn des Zugangshelfers.
+    internal void FailBedRenewal(){  // ↳ Zieht nur den nächsten Prüftermin des Testhofs vor.
+        if(!App.Testing||!PlantActive||ProbeBedReady==null||bedCheck!=null)throw new InvalidOperationException("Keine laufende Beratung mit Prüfdienst.");  // ↳ Kein Aufruf eines echten Dienstes möglich.
+        var service=probeService;  // ↳ Die laufende Modellantwort hat bereits ihren eigenen Auftrag.
+        try{  // ↳ Nur die Freigabeabfrage soll dieses Mal die gesonderte Bereitschaftsprobe nutzen.
+            probeService=null;bedRenew=0;PollCounsel();  // ↳ Den üblichen Neuabgleich mit dem vorbereiteten negativen Ergebnis durchführen.
+        }finally{probeService=service;}  // ↳ Auch bei einem Fehler bleibt die künstliche Antwortquelle erhalten.
+    }  // ↳ Ende des vorgezogenen Prüfzeitpunkts.
     internal void ProbePlant(bool allowed){  // ↳ Keine Einstellung auf das Gerät schreiben.
         if(!App.Testing)throw new InvalidOperationException();  // ↳ Nur für den internen Bedienlauf.
         probeService=null;device=new(allowed);QueueRedraw();  // ↳ Bereitschaft getrennt von der gespeicherten Zugriffserlaubnis prüfen.

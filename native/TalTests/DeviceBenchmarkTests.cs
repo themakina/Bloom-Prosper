@@ -85,6 +85,17 @@ internal static class DeviceBenchmarkTests  // ↳ Prüft die Geräteprobe ohne 
         }  // ↳ Ende des Fristvergleichs
         await Compare(Device,new Probe(1400,2999,3000),"0 von 6 rechtzeitig · max. 3000 ms · 4 von 6 unter 3 s",true);  // ↳ 3000 ms zählt auch beim Vergleich nicht mehr
         await Compare(Device,new Probe(3000,3001),"Kleineres Modell",false);  // ↳ Kein Zugewinn bei durchgehend späten Antworten
+        var small=Device with{Name="gemma-4-e2b-it"};  // ↳ Das kleinste mitgelieferte Profil hat keinen kleineren Nachfolger in der Einrichtung.
+        var slowSmall=new Probe(3000,3001);  // ↳ Keine der sechs gültigen Antworten erreicht eine der beiden Grenzen.
+        var smallTest=new DeviceBenchmark(small,new MindService(slowSmall),slowSmall.Clock);  // ↳ Die Prüfuhr erfordert keine echten Modellgewichte.
+        await Finish(smallTest,slowSmall,Free);  // ↳ Nur die Auswahlhilfe am Endergebnis beurteilen.
+        Check(slowSmall.Calls.Count==6&&smallTest.Summary.Contains("Kleinstes Paket")&&smallTest.Summary.Length<=115&&  // ↳ Die kurze Zeile muss ins Leistungsfenster passen.
+            smallTest.Advice.Length<=145&&smallTest.Advice.Contains("Klassisch")&&!smallTest.Advice.Contains("kleineres Modell",StringComparison.OrdinalIgnoreCase),  // ↳ Die Hilfe darf kein nicht verfügbares Paket versprechen.
+            "Kleinstes Modell bei sechs späten Antworten · "+smallTest.Summary);  // ↳ Benennt den falschen Rat des Vorlaufs.
+        await Compare(small,new Probe(1400,2999),"6 von 6 unter 3 s",true);  // ↳ Ein gemessener Vorteil einer längeren Frist hat weiterhin Vorrang.
+        await Compare(small,new Probe(2000){InvalidAt=2},"1 ungültig",false);  // ↳ Ein Formatfehler begründet keinen Wechsel der Wartezeit.
+        Check(!small.LongerGardenAdvice&&small.Name=="gemma-4-e2b-it","Keine automatische Umstellung");  // ↳ Die Profilwahl verbleibt beim Spieler.
+        Console.WriteLine("OK KLEINSTES MODELL · E2B, Prüfuhr mit sechs verspäteten Antworten, Vorteil von drei Sekunden und Formatfehler getrennt");  // ↳ Die Zeiten stammen aus einer synthetischen Probe.
         await Compare(Device with{Seconds=2},new Probe(1500),"Kleineres Modell",false);  // ↳ Das Dienstlimit würde schon vor drei Sekunden greifen
         await Compare(Device with{LongerGardenAdvice=true},new Probe(1800,3000),"3 von 6 rechtzeitig",false);  // ↳ Empfiehlt keine bereits wirksame Wartezeit
         await Compare(Device,new Probe(2000){InvalidAt=3},"1 ungültig",false);  // ↳ Auch fünf mögliche Zeitgewinne heilen keinen einzelnen Formatfehler

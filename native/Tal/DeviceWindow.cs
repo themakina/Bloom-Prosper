@@ -89,24 +89,33 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     string setupNote="",lastSetup="";  // ↳ Nur Zustandswechsel erfordern eine neue Anzeige.
     void CloseSetupPage(){setupPage=false;setupConfirm=null;setupChoice=-1;}  // ↳ Ein nicht bestätigter Download verfällt beim Verlassen.
     public override void _ExitTree(){setup.Dispose();}  // ↳ Beendet beim Spielende ausschließlich den selbst gestarteten Rechnerdienst.
-    void PollSetup(){  // ↳ Den Spielablauf während des Downloads nicht anhalten.
-        if(setupRequest is {} requested&&!setup.Busy){  // ↳ Eine fehlgeschlagene Installation verändert die bisherige Verbindung nicht.
-            setupRequest=null;  // ↳ Eine Rückmeldung höchstens einmal speichern.
-            if(setup.Ready&&setup.Endpoint==requested){  // ↳ Nur das bestätigte und lokal nachgewiesene Profil übernehmen.
-                var old=Device;var draft=draftDevice;  // ↳ Abweichende manuelle Entwürfe müssen nach der Speicherung editierbar bleiben.
-                draftDevice=requested;SaveDevice();  // ↳ Dieselbe lokale Gerätesicherung wie bei einer manuellen Verbindung verwenden.
-                if(draft!=old)draftDevice=draft;  // ↳ Eine parallele Bearbeitung nicht verwerfen.
-                setupNote=Device==requested?"Verbindung gespeichert. Wähle die Freigabe unter „Bereiche“.":deviceStatus;  // ↳ Erteilt keine neuen Fachrechte.
-            }  // ↳ Ende der Profilübernahme.
-            QueueRedraw();  // ↳ Aktualisiert auch die Kopfzeile mit der gespeicherten Freigabe.
-        }  // ↳ Ende der einmaligen Abholung.
-        if(setupPage&&lastSetup!=setup.Status){lastSetup=setup.Status;QueueRedraw();}  // ↳ Nur lokale Statusmeldungen anzeigen.
-    }  // ↳ Ende der Startabfrage.
+    internal void DropSetupChoice(){  // ↳ Nur den offenen Übernahmewunsch lösen, nicht den laufenden Dienst beenden.
+        setupConfirm=null;  // ↳ Eine unbestätigte Downloadwahl gilt ebenfalls nicht weiter.
+        if(setupRequest!=null||setupNote!=""&&(setup.Busy||setup.Ready||setup.Owned)){  // ↳ Die Einrichtung darf keine inzwischen unzutreffende Profilzusage anzeigen.
+            setupRequest=null;  // ↳ Der laufende Vorgang erhält kein Schreibrecht mehr.
+            setupNote="Keine automatische Übernahme. Es gilt das gespeicherte Geräteprofil unter „Verbindung“.";  // ↳ Der Dienst und die Gerätefreigabe sind unabhängig.
+        }  // ↳ Ende der aufgehobenen Übernahme.
+    }  // ↳ Ende der Freigaberücknahme.
+    void PollSetup(){  // ↳ Die Einrichtung darf im Hintergrund weiterarbeiten.
+        if(setupRequest!=null&&!setup.Busy)FinishSetup(setup.Ready?setup.Endpoint:null);  // ↳ Nur endgültige Rückmeldungen auswerten.
+        if(setupPage&&lastSetup!=setup.Status){lastSetup=setup.Status;QueueRedraw();}  // ↳ Eine Statusänderung auch nach Widerruf anzeigen.
+    }  // ↳ Ende der laufenden Prüfung.
+    void FinishSetup(ModelEndpoint? ready){  // ↳ Eine überholte oder fehlgeschlagene Rückmeldung darf nie das Profil ändern.
+        if(setupRequest is not {} requested)return;  // ↳ Eine manuelle Wahl oder ein Hofwechsel hat Vorrang.
+        setupRequest=null;  // ↳ Jede Rückmeldung höchstens einmal übernehmen.
+        if(ready==requested){  // ↳ Nur die vom Dienst bestätigte und zuvor ausgewählte Verbindung speichern.
+            var old=Device;var draft=draftDevice;  // ↳ Eine parallele noch ungesicherte Bearbeitung beibehalten.
+            draftDevice=requested;WriteDevice();  // ↳ Der Dienst selbst erteilt keine fachlichen Freigaben.
+            if(draft!=old)draftDevice=draft;  // ↳ Den offenen Entwurf weiterhin bearbeitbar lassen.
+            setupNote=Device==requested?"Verbindung gespeichert. Wähle die Freigabe unter „Bereiche“.":deviceStatus;  // ↳ Die erfolgreiche Übernahme von einem Schreibfehler unterscheiden.
+        }  // ↳ Ende der Profilübernahme.
+        QueueRedraw();  // ↳ Den abgeschlossenen Auftrag aus der Ansicht entfernen.
+    }  // ↳ Ende der einmaligen Ergebnisprüfung.
     void SetupPage(){  // ↳ Startet ausschließlich eine lokale CPU-Installation nach Wahl des Spielers.
         if(setupChoice<0)setupChoice=Math.Max(0,Array.IndexOf(setupNames,setup.Endpoint?.Name??(Device.Enabled?Device.Name:"")));  // ↳ Bei der ersten Einrichtung das kleinste Modell vorauswählen.
         var next=Device with{Enabled=true,Name=setupNames[setupChoice],Profile=InferenceProfile.Cpu};  // ↳ Behält Port, Zeitgrenze und Reserven bei.
         bool pending=setupConfirm==next,active=setup.Busy||setup.Ready||setup.Owned||setupRequest!=null;  // ↳ Eine zweite Installation darf die laufende nicht verdrängen.
-        bool supported=OperatingSystem.IsWindows()&&!OS.HasFeature("editor");  // ↳ Die automatische Einrichtung benötigt das exportierte Windows-Paket.
+        bool supported=ModelSetup.Supported&&!OS.HasFeature("editor");  // ↳ Auch unter Windows muss das laufende Paket für x64 gebaut sein.
         void Start(bool download){  // ↳ Startbefehle nie aus freien Eingaben bilden.
             if(!supported||App.Testing||setup.Busy||setup.Ready||setup.Owned||setupRequest!=null||download&&setupConfirm!=next||next.Name!=setupNames[setupChoice])return;  // ↳ Nur eine aktuell bestätigte Profilauswahl zulassen.
             setupConfirm=null;setupNote="";  // ↳ Bei einem Fehler muss ein neuer Download wieder bewusst gewählt werden.
@@ -117,21 +126,26 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(active)T(setup.Endpoint?.Name??next.Name,158,410,534,20,Green);  // ↳ Keine irreführende Profilwahl während des Starts.
         else Choice("model.setup",158,381,534,setupTitles,setupChoice,i=>{setupChoice=i;setupConfirm=null;setupNote="";},"Paket auswählen. Bei einer Änderung erneut bestätigen.");  // ↳ Keine stillschweigende Größenänderung nach Zustimmung.
         T($"Modellgröße   ·   {setupSizes[setupChoice]}",158,474,534,20,Green,false,true);  // ↳ Downloadgröße vor dem Start sichtbar machen.
-        Hint("Plane zusätzlich Platz für den Dienst und das Entpacken ein. Das kleine Modell benötigt am wenigsten Speicher.",158,516,527,Ink,18,25);  // ↳ Näherungswerte unabhängig vom freien Speicher erklären.
-        Hint($"Nach erfolgreichem Start speichert das Spiel das CPU-Profil mit Port {next.Port} und erlaubt lokale Anfragen. Rechte je Bereich wählst du selbst.",158,625,531,Ink,18,25);  // ↳ Geräteeinwilligung und Fachfreigabe getrennt erklären.
+        string memory=next.Name switch{  // ↳ Angaben zur CPU-Prüfung des Startskripts getrennt von der Größe der Modelldateien anzeigen.
+            "gemma-4-12b-it"=>"Ab 12 GiB erkanntem Arbeitsspeicher. Empfohlen sind 16 GB.",  // ↳ Unterhalb der gemeldeten Grenze stoppt das Startskript.
+            "qwen4-35b-a3b"=>"Ab 44 GiB erkanntem Arbeitsspeicher. Empfohlen sind 48 GB.",  // ↳ Die Größe der beiden Dateien ist keine Speicherzusage.
+            _=>"Kleinstes Paket. Keine feste RAM-Grenze im Starter."};  // ↳ Auch hier sind ausreichende Reserven erforderlich.
+        Hint(memory+" Plane auch Platz für den Dienst und das Entpacken ein.",158,516,527,Ink,18,25);  // ↳ Bis zu vier Zeilen vor der gesonderten Erklärung zur Freigabe.
+        string activeProfile=Device.Enabled?$"Lokale Anfragen erlaubt für {Device.Name} auf Port {Device.Port}.":"Lokale Anfragen sind ausgeschaltet.";  // ↳ Die gültige Geräteeinstellung stammt stets aus dem gespeicherten Profil.
+        Hint(active&&setupRequest==null?activeProfile:$"Nach erfolgreichem Start speichert das Spiel das CPU-Profil mit Port {next.Port} und erlaubt lokale Anfragen. Rechte je Bereich wählst du selbst.",158,625,531,Ink,18,25);  // ↳ Nach Rücknahme keine spätere automatische Freigabe versprechen.
         Box(741,251,699,553,Pine,19);  // ↳ Status und Bestätigung neben den Paketdaten.
         T(active?"Lokaler Dienst":pending?"Download bestätigen":"Automatische Einrichtung",773,307,617,25,Milk,false,true);  // ↳ Der erste Klick dient nur der Übersicht.
         T("Für den Download ist eine Internetverbindung nötig.",773,366,631,18,Ochre,false,true);  // ↳ Auch vor dem ersten Klick sichtbar.
         Hint("Fehlende Dateien kommen von GitHub und Hugging Face. Das Spiel prüft die Dateien und startet den Dienst auf diesem Rechner. Vorhandene Pakete kannst du offline starten.",773,407,616,Sub,18,25);  // ↳ Keine Hofdaten an den Downloadanbieter übermitteln.
         string status=setup.Status;  // ↳ Der Dienst liefert ausschließlich festgelegte Rückmeldungen.
         if(pending)status=$"{setupTitles[setupChoice]}   ·   {setupSizes[setupChoice]} plus Dienst";  // ↳ Direkt vor dem Download dieselbe Wahl wiederholen.
-        else if(!supported)status="Die automatische Einrichtung ist im Windows-Paket verfügbar. Einen eigenen Dienst kannst du unter „Verbindung“ eintragen.";  // ↳ Weiterhin bestehende Anschlüsse auf anderen Plattformen nutzen.
+        else if(!supported)status="Die Einrichtung erfordert das Windows-Paket für x64. Deinen eigenen Dienst kannst du unter „Verbindung“ eintragen.";  // ↳ Andere Laufzeitumgebungen behalten den manuellen Zugang.
         Hint(status,773,544,614,Milk,18,24);  // ↳ Zeigt Fehler auch bei abgebrochener oder fehlender Verbindung.
-        if(setupNote!="")Hint(setupNote,773,635,614,Mint,17,23);  // ↳ Getrennte Rückmeldung zur Speicherung.
+        if(active&&setupNote!="")Hint(setupNote,773,635,614,Mint,17,23);  // ↳ Bei einem Startfehler bleibt der gesamte Raum für die konkrete Abhilfe frei.
         if(active){  // ↳ Ein laufender Start kann abgebrochen werden.
             Button(773,722,629,52,setup.Busy?"Abbrechen":setup.Owned?"Dienst beenden":"Verbindungsprüfung beenden",()=>{setupRequest=null;setupNote="";setup.Stop();},dark:true,control:"Einrichtung beenden");  // ↳ Beendet niemals fremde Dienste.
         }else if(pending){  // ↳ Der Download bleibt von der netzfreien Wahl klar getrennt.
-            Button(773,722,393,52,"Herunterladen und starten",()=>Start(true),primary:true);  // ↳ Einziger Pfad, der das Herunterladen erlaubt.
+            Button(773,722,393,52,"Herunterladen und starten",()=>Start(true),primary:true,advice:"Für fehlende Dateien ist Internet nötig. "+memory);  // ↳ Auch die letzte Bestätigung nennt Internetbedarf und das gewählte Profil.
             Button(1182,722,220,52,"Zurück",()=>setupConfirm=null,dark:true,control:"Download verwerfen");  // ↳ Ohne Verbindung oder Dateiänderung zurückkehren.
         }else{  // ↳ Offline-Start kann keine fehlenden Pakete nachladen.
             Button(773,722,340,52,"Einrichten und starten",()=>{setupConfirm=next;setupNote="";},primary:true,enabled:supported||App.Testing);  // ↳ Zeigt vor jedem Abruf noch einmal Profil und Internetbedarf.

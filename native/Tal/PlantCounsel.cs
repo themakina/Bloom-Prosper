@@ -154,7 +154,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(bedCheck is not {IsCompleted:true} done)return;  // ↳ Während der ersten Prüfung bleibt der Standort vollständig bedienbar.
         bedStop?.Dispose();bedStop=null;bedCheck=null;  // ↳ Gibt die abgeschlossene Prüfung ohne erneuten Versand frei.
         if(!done.IsCompletedSuccessfully||!done.Result){  // ↳ Auch bei einem Dienstabbruch bleibt die klassische Pflege erhalten.
-            EndCounsel("Modell nicht erreichbar. Prüfe den lokalen Dienst und öffne den Rat erneut über das Beet.");  // ↳ Keine automatische Wiederholung im Hintergrund.
+            EndCounsel("Lokales Modell nicht erreichbar.");  // ↳ Kurzer Hinweis mit Platz für die unmittelbaren Auswege am selben Beet.
             QueueRedraw();return;  // ↳ Entfernt gegebenenfalls laufende Eingaben aus der Ansicht.
         }
         bedRenew=now+10_000;  // ↳ Nur das geöffnete Fenster darf eine Folgeprüfung auslösen.

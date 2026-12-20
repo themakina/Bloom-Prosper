@@ -38,13 +38,16 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         }catch(Exception e) when(e is IOException or UnauthorizedAccessException or JsonException){}  // ↳ Ende von geschützter Abschnitt
         return new();  // ↳ Liefert eine neue Instanz mit ()
     }  // ↳ Ende von ReadDevice
-    void SaveDevice(){  // ↳ Definiert die Aktion SaveDevice
+    void SaveDevice(){  // ↳ Die manuelle Bestätigung hat auch bei unveränderten Werten Vorrang.
+        DropSetupChoice();  // ↳ Eine spätere Erfolgsmeldung darf eine ausdrückliche Sperre nicht wieder öffnen.
+        WriteDevice();  // ↳ Bei einem Schreibfehler bleibt die bisherige Gerätewahl wirksam.
+    }  // ↳ Ende der persönlichen Wahl.
+    void WriteDevice(){  // ↳ Für automatische und manuelle Übernahme dieselbe lokale Datei verwenden.
         if(OperatingSystem.IsBrowser()||!draftDevice.Valid())return;  // ↳ Beendet den Aufruf, falls OperatingSystem.IsBrowser(…
         try{  // ↳ Beginnt den Abschnitt mit Fehlerbehandlung
             File.WriteAllText(DevicePath+".tmp",JsonSerializer.Serialize(draftDevice));  // ↳ Ruft File.WriteAllText auf
             File.Move(DevicePath+".tmp",DevicePath,true);  // ↳ Ruft File.Move auf
             if(device!=draftDevice){  // ↳ Erst ein erfolgreich gespeicherter Wechsel entzieht dem bisherigen Profil die Freigabe.
-                setupRequest=null;  // ↳ Eine neu gespeicherte Freigabe überstimmt jeden noch ausstehenden Installationswunsch.
                 StopBenchmark();  // ↳ Eine abgeschlossene Messung gilt nur für die bisherigen Einstellungen.
                 if(DailyPending&&(Device with{LongerGardenAdvice=draftDevice.LongerGardenAdvice})!=draftDevice)StopDaily();  // ↳ Nur die Gartenfrist betrifft die laufende Dorfentscheidung nicht.
             }  // ↳ Unverändertes Speichern erhält laufende Prüfungen und Tagesanfragen.
@@ -52,7 +55,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         }catch(Exception e) when(e is IOException or UnauthorizedAccessException){  // ↳ Ende von geschützter Abschnitt
             deviceStatus="Speichern fehlgeschlagen. Prüfe den Schreibzugriff.";  // ↳ Setzt deviceStatus auf "Speichern fehlgeschlagen. Prüfe den…
         }  // ↳ Ende von Fehlerbehandlung
-    }  // ↳ Ende von SaveDevice
+    }  // ↳ Ende der Gerätesicherung.
     double lastTime,lastCpu,loadCpu;  // ↳ Legt lastTime, lastCpu, loadCpu vom Typ double an
     Task<MindAnswer> AskForWindow(BloomTicket ticket,CancellationToken stop,ModelTiming? timing=null)=>  // ↳ Bündelt die fünf Fensteranfragen ohne ihre Freigaben oder Abholfristen zu verändern
         V.Brain.AskLocal(ticket,Device,LocalLoad(),stop,probeService,timing);  // ↳ Nur eine ausdrücklich eingerichtete Probe ersetzt den regulären lokalen Dienst

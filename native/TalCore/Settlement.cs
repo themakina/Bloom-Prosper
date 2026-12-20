@@ -3,7 +3,11 @@ using static Bloom.Result;  // ↳ Meldet die Wirkung oder den Grund einer abgel
 namespace Tal;  // ↳ Ordnet das Wohnviertel der bestehenden Talsimulation zu.
 
 public sealed record SettlementView(int Homes,int Residents,string Name,int Demand,int Attraction,decimal Trade,  // ↳ Zeigt Größe, heutige Nachfrage und ihre messbaren Grundlagen.
-    int NextDay,string Reason,int Zoned,int StartHomes,int Streak);  // ↳ Nennt den frühesten Einzug, die gewählte Grenze und den Stand der laufenden Folge.
+    int NextDay,string Reason,int Zoned,int StartHomes,int Streak){  // ↳ Vereint den heutigen Bestand und die Herkunft der Wohnplätze.
+    public int? NinthHomeDay {get;init;}  // ↳ Erster Morgen mit dem zugezogenen neunten Haushalt, bei neun Starthäusern ohne Einzugsdatum.
+    public string Origin=>$"Start {StartHomes} · Zuzug {Homes-StartHomes}"+(StartHomes==9?" · Großdorf ab Start":  // ↳ Unterscheidet die vorgefundene Größe von jedem späteren Zuzug.
+        NinthHomeDay is int day?$" · 9. Haus ab Tag {day}":"");  // ↳ Nur eine abgeschlossene Dreierfolge belegt die Schwelle.
+}  // ↳ Die Auskunft gehört zur Ansicht und wird nicht als eigener Spielstand gespeichert.
 
 public sealed record SettlementDay(int Day,int Attraction,decimal Trade);  // ↳ Belegt einen guten Tag mit dem damaligen Hofzustand und tatsächlichen Zahlungen.
 public sealed class SettlementBook  // ↳ Behält pro Zuwachs drei Belege sowie höchstens zwei laufende Tage.
@@ -47,7 +51,9 @@ public sealed partial class Valley  // ↳ Das Wohnviertel verändert weder die 
         string reason=homes>=HomeLimit?"Alle Wohnplätze sind belegt.":homes>=zoned?"Baugrenze erreicht. Erhöhe sie für weitere Häuser.":  // ↳ Unterscheidet die endgültige und die selbst gewählte Grenze.
             demand<SettlementGoal?$"Heute fehlen {SettlementGoal-demand} von {SettlementGoal} Punkten. Bei gleicher Anziehung reichen {Euro.Show(RemainingPurchases(attraction,trade))} mehr an Hofkäufen.":  // ↳ Gibt bei zu geringer Nachfrage einen konkreten Ansatz.
             $"Heute genug Nachfrage. Noch {SettlementDays-streak} gute Tagesabschlüsse bis zum Einzug.";  // ↳ Der laufende Tag zählt erst nach dem Abschluss.
-        return new(homes,homes,name,demand,attraction,trade,next,reason,zoned,InitialHomes(S.Seed),streak);  // ↳ Jedes Haus hat einen Bewohner, ohne einen zusätzlichen Käufer zu erzeugen.
+        int start=InitialHomes(S.Seed);  // ↳ Der Weltstartwert bestimmt die ursprüngliche Belegung unabhängig von späteren Baugrenzen.
+        int? ninth=start<9&&homes>=9?S.Settlement!.Progress[(9-start)*SettlementDays-1].Day+1:null;  // ↳ Der letzte nötige Abend bringt das neunte Haus am Folgetag, auch nach Unterbrechungen.
+        return new(homes,homes,name,demand,attraction,trade,next,reason,zoned,start,streak){NinthHomeDay=ninth};  // ↳ Zeigt einmalig den tatsächlichen Übergang, ohne dabei eine Meldung oder Zahlung auszulösen.
     }  // ↳ Ende der Ortsvorschau
     public Result ZoneHomes(int limit){  // ↳ Setzt die Obergrenze für künftige Einzüge.
         if(limit is <0 or >HomeLimit)return No($"Wähle eine Baugrenze von 0 bis {HomeLimit} Häusern.");  // ↳ Eine ungültige Wahl verändert den bisherigen Stand nicht.

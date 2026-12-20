@@ -82,6 +82,39 @@ static class VillageTests  // ↳ Definiert die Klasse VillageTests
         Console.WriteLine($"OK TAGESRHYTHMUS · Sonne, Regen, Schnee · {string.Join("/",visits)} Rundgänge · {string.Join("/",pauses.Select(n=>n*.5))} Personenminuten am Regal · Tempo, Heimkehr, Pause und Laden ohne Buchung");  // ↳ Messwerte direkt aus den Bewegungsdaten.
     }  // ↳ Ende der Tagesprofile.
 
+    static void QuarterOriginChecks(){  // ↳ Vergleicht den wirklichen Übergang zum Großdorf mit einer bereits großen Ausgangslage.
+        foreach(var (seed,start) in new[]{(263u,3),(151u,6),(3u,9)}){  // ↳ Hält je ein unabhängiges Beispiel für jede Startgröße fest.
+            var v=Valley.NewFarm(seed);v.F.Money=520;var original=v.Settlement();  // ↳ Nimmt die Startbelegung aus einer neuen Welt mit Geld für vier Anlagen.
+            Check(v.S.Settlement==null&&original.Homes==start&&original.StartHomes==start&&original.NinthHomeDay==null&&  // ↳ Auch ohne Wachstumsbuch gibt es eine eindeutige Ausgangslage.
+                original.Origin==$"Start {start} · Zuzug 0"+(start==9?" · Großdorf ab Start":""),"Ursprung der Häuser");  // ↳ Ein großes Startdorf darf keinen nachträglichen Zuzug vortäuschen.
+            Check(v.Finish().Ok&&Reload(v).Settlement()==(original with{NextDay=original.NextDay+1}),"Erster Abend ohne Nachfrage");  // ↳ Ein Tag unterhalb der Schwelle begründet keinen Einzug.
+            Check(v.Build("terrace",new(3,-4),1).Ok&&v.Build("pond",new(1,2)).Ok,"Terrasse und Teich");  // ↳ Zwei unterschiedliche Anlagen ergeben dreißig Punkte.
+            foreach(var tree in new Cell[]{new(-4,1),new(-8,1)}){  // ↳ Setzt zwei Obstbäume mit ausreichendem Abstand.
+                Check(v.Build("apple",tree).Ok,"Baum pflanzen");v.Advance(100);Check(!v.Busy,"Baum steht");  // ↳ Wartet die tatsächlich ausgeführte Pflanzung ab.
+            }  // ↳ Ende der Aufbauarbeiten.
+            Check(v.Settlement().Attraction==50,"Nachfrage durch Anlagen und Bäume");  // ↳ Erreicht die Schwelle ohne zusätzliche Käufer.
+            while(v.QuarterSize<Math.Max(8,start)){  // ↳ Lässt die kleinen Orte bis zum letzten Dorfhaus wachsen.
+                int before=v.QuarterSize;  // ↳ Jede Gruppe zählt genau ein neues Haus.
+                for(int day=1;day<=3;day++){  // ↳ Prüft vor allem die unvollständigen Gruppen.
+                    Check(v.Finish().Ok,"Abend im Dorf");v=Reload(v);var s=v.Settlement();  // ↳ Der echte Tageswechsel und das Laden erhalten den Verlauf.
+                    Check(s.Homes==before+day/3&&s.StartHomes==start&&s.NinthHomeDay==null&&s.Streak==day%3,"Zuzug vor der Schwelle");  // ↳ Kein Datum, solange acht Häuser oder weniger stehen.
+                }  // ↳ Ende einer Dreierfolge.
+            }  // ↳ Ende des Wachstums bis zum achten Haus.
+            int prior=v.QuarterSize;Check(prior==(start==9?9:8)&&v.Settlement().Name==(start==9?"Großdorf":"Dorf"),"Größe vor dem nächsten Einzug");  // ↳ Unterscheidet acht gewachsene und neun vorgefundene Häuser.
+            Check(v.Finish().Ok&&v.Finish().Ok&&v.Settlement().Streak==2&&v.ZoneHomes(prior).Ok,"Baustopp nach zwei Abenden");  // ↳ Unterbricht gezielt eine fast abgeschlossene Gruppe.
+            v=Reload(v);Check(v.Settlement().Streak==0&&v.Finish().Ok&&v.QuarterSize==prior&&v.ZoneHomes(16).Ok,"Baustopp und neue Ausweisung");  // ↳ Der gesperrte Abend darf den Einzug nicht vorziehen.
+            int? expected=start==9?null:v.F.Day+3;  // ↳ Berechnet den ersten möglichen Morgen aus dem neuen Freigabetag statt aus dem Fortschrittsbuch.
+            for(int n=1;n<=6;n++){  // ↳ Beobachtet auch den nächsten Einzug nach der Schwelle.
+                Check(v.Finish().Ok,"Abschluss nach Ausweisung");v=Reload(v);var s=v.Settlement();  // ↳ Die Schwelle bleibt nach jedem Neuladen erhalten.
+                Check(s.Homes==prior+n/3&&s.NinthHomeDay==(n<3?null:expected)&&s.StartHomes==start,"Erster Morgen mit neun Häusern");  // ↳ Ein späteres Haus darf das Datum nicht überschreiben.
+                if(n>=3)Check(s.Name=="Großdorf"&&s.Origin==$"Start {start} · Zuzug {s.Homes-start}"+  // ↳ Derselbe Text wird im Reiter Wachstum gezeigt.
+                    (start==9?" · Großdorf ab Start":$" · 9. Haus ab Tag {expected}"),"Herkunft des Großdorfs");  // ↳ Trennt den Sprung von acht auf neun vom Start mit neun.
+            }  // ↳ Ende der beiden Einzüge nach der Freigabe.
+            var bytes=ValleyStore.Encode(v);var view=v.Settlement();  // ↳ Trennt die Auskunft von allen Ausgaben für den Aufbau.
+            Check(view==v.Settlement()&&v.S.People.Count==6&&bytes.SequenceEqual(ValleyStore.Encode(v)),"Ortsauskunft ändert weder Handel noch Spielstand");  // ↳ Neue Nachbarn erzeugen keine zusätzlichen Käuferkonten.
+        }  // ↳ Ende der drei unabhängigen Höfe.
+        Console.WriteLine("OK ORTSHERKUNFT · Start mit 3, 6 und 9 Häusern · Schwelle 8 auf 9, Baustopp, neuer Zuzug und Laden ohne Buchung der Auskunft");  // ↳ Meldet ausschließlich die nachgerechneten Herkunftsangaben.
+    }  // ↳ Ende der Wachstumsprobe.
     static void QuarterChecks(){  // ↳ Verfolgt einen echten Hof vom Baustopp bis zum ersten zusätzlichen Haushalt.
         var v=Valley.Create(263);var initial=v.Settlement();var homes=v.QuarterHomes().ToArray();  // ↳ Die ersten Adressen müssen über den Zuzug hinaus gleich bleiben.
         Check(initial.Homes is 3 or 6 or 9&&initial.Residents==initial.Homes&&initial.StartHomes==initial.Homes,"Anfangsbelegung");  // ↳ Die bestehenden Handelshaushalte werden nicht dupliziert.
@@ -194,6 +227,7 @@ static class VillageTests  // ↳ Definiert die Klasse VillageTests
         VisitFrames();
         LocalNameChecks();  // ↳ Prüft die Namenswahl auch im vollständigen Ortslauf.
         RhythmChecks();  // ↳ Wetter und Tagesverlauf unabhängig vom Ortswachstum prüfen.
+        QuarterOriginChecks();  // ↳ Prüft die Herkunft der Großdorfgröße zusätzlich zur Orts- und Wegeprobe.
         QuarterChecks();  // ↳ Prüft die neue Siedlung getrennt von den vier Handelshaushalten.  // ↳ Sichert die Besuchszeiten auch in der vollständigen Ortsprobe.
         byte[] previous=File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"Fixtures","Markt0209.bloomtal"));  // ↳ Initialisiert previous mit File.ReadAllBytes(Path.Combine(AppContext…
         var old=ValleyStore.Decode(previous);  // ↳ Initialisiert old mit ValleyStore.Decode(previous)

@@ -2,9 +2,41 @@ using Godot;  // ↳ Importiert Godot
 namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 public partial class Main  // ↳ Definiert die Klasse Main
 {  // ↳ Beginn von Main
+    IEnumerable<int> SetupConsentChecks(){  // ↳ Prüft den letzten ausdrücklich gespeicherten Gerätewunsch ohne Modell oder Netz.
+        phase="Gerätefreigabe";  // ↳ Ordnet eine verbliebene Übernahmeberechtigung der Einrichtung zu.
+        Open("");LoadWorld(Valley.Create(263));yield return 0;  // ↳ Der erste Hof besitzt keine Freigabe für lokale Anfragen.
+        Open("options");yield return 0;Hit("Bloom Intelligence");yield return 0;Hit("Lokales Modell");yield return 0;  // ↳ Verwendet das erreichbare Verbindungsfenster.
+        var original=Ui.Endpoint;var before=ValleyStore.Encode(V);  // ↳ Die Wahl ist geräteweit, die Fachrechte gehören zum Hof.
+        Must(!original.Enabled&&!Ui.Widget<CheckButton>("model.enabled").ButtonPressed,"Ausgeschaltetes Startprofil");  // ↳ Eine ausdrücklich wiederholte Wahl muss ebenfalls zählen.
+        var offered=original with{Enabled=true,Profile=InferenceProfile.Cpu,Name="gemma-4-e2b-it"};  // ↳ Ausschließlich die zur Übernahme vorgemerkte Profilkopie simulieren.
+        Ui.ExpectSetupReply(offered);Hit("Geräteprofil speichern");  // ↳ Noch vor dem nächsten Bild die unveränderte Sperre bestätigen.
+        Ui.SendSetupReply(offered);  // ↳ Nach der bestätigten Sperre trifft die alte Erfolgsmeldung ein.
+        bool cancelled=Ui.SetupChoiceKept(original);  // ↳ Keine alte Übernahme darf ausdrücklich ausgeschaltete Anfragen aktivieren.
+        Must(before.SequenceEqual(ValleyStore.Encode(V)),"Speichern verändert keine Modulrechte");  // ↳ Das Geräteprofil wird außerhalb des Hofes gespeichert.
+        Ui.ExpectSetupReply(offered);LoadWorld(Valley.Create(264));  // ↳ Der nächste Hof darf keinen offenen Übernahmewunsch erben.
+        var second=ValleyStore.Encode(V);  // ↳ Der neue Hof bleibt einschließlich Fachrechten unangetastet.
+        Ui.SendSetupReply(offered);  // ↳ Auch ein bestätigter Start des alten Hofes bleibt wirkungslos.
+        bool switched=Ui.SetupChoiceKept(original);  // ↳ Noch vor einer weiteren Dienstabfrage auf eine veraltete Vormerkung prüfen.
+        Must(cancelled&&switched,$"Gerätewahl überstimmt Einrichtung · Aus bestätigt {cancelled} · Hofwechsel {switched}");  // ↳ Nennt beide Ergebnisse bereits im fehlschlagenden Vorlauf.
+        Must(second.SequenceEqual(ValleyStore.Encode(V)),"Einrichtung ohne fremde Hofänderung");  // ↳ Eine Geräteentscheidung erteilt keine Modulrechte.
+        Ui.ExpectSetupReply(offered);Ui.SendSetupReply(null);  // ↳ Ein fehlgeschlagener Start lässt das Profil unangetastet.
+        Must(Ui.SetupChoiceKept(original),"Keine Übernahme bei Ausfall");  // ↳ Auch die Vormerkung muss verfallen.
+        Ui.ExpectSetupReply(offered);Ui.SendSetupReply(offered with{Port=9090});  // ↳ Eine andere Verbindung ist nicht die genehmigte.
+        Must(Ui.SetupChoiceKept(original),"Kein anderer Port");  // ↳ Ein unpassender Dienst bleibt ohne Wirkung.
+        Ui.ExpectSetupReply(offered);Ui.SendSetupReply(offered);  // ↳ Eine aktuelle, passende Antwort bleibt wirksam.
+        Must(Ui.SetupChoiceKept(offered),"Bestätigtes Profil genau einmal übernommen");  // ↳ Die automatische Einrichtung erfüllt ihre eigentliche Aufgabe weiterhin.
+        Open("options");yield return 0;Hit("Bloom Intelligence");yield return 0;Hit("Lokales Modell");yield return 0;  // ↳ Nun ein tatsächlich geändertes Profil speichern.
+        Ui.Widget<CheckButton>("model.enabled").ButtonPressed=false;yield return 0;Choose("model.profile",0);yield return 0;  // ↳ Das ursprüngliche Standardprofil wiederherstellen.
+        Ui.ExpectSetupReply(offered);Hit("Geräteprofil speichern");Ui.SendSetupReply(offered);  // ↳ Die spätere Änderung schlägt auch einen nachlaufenden Erfolg.
+        Must(Ui.SetupChoiceKept(original)&&second.SequenceEqual(ValleyStore.Encode(V)),"Geänderte Sperre und Fachrechte bleiben erhalten");  // ↳ Keine Modellanfrage und kein Schreibzugriff auf den Hof.
+        Open("");  // ↳ Das folgende Spiel beginnt ohne übernommenes Fenster.
+        yield return 0;  // ↳ Vor der nächsten Probe alle alten Bedienelemente ausblenden.
+        GD.Print("OK PROFILÜBERNAHME · ausgeschaltetes Profil erneut gespeichert, Hofwechsel ohne alte Übernahme, kein Download");  // ↳ Die Kontrolle benötigt keinen laufenden Dienst.
+    }  // ↳ Ende der lokalen Gegenprobe.
     IEnumerable<int> MindChecks(){  // ↳ Definiert MindChecks mit Rückgabetyp IEnumerable<int>
         if(!Testing)throw new InvalidOperationException("Nur im Testhof.");  // ↳ Lehnt die Eingabe mit InvalidOperationException ab, falls !Testing
         if(RequestedFormat() is {} requested)foreach(int frame in UseFormat(requested))yield return frame;  // ↳ Prüft die Gebotsansicht auf Wunsch auch in der kleinsten vorgesehenen Fenstergröße.
+        foreach(var step in SetupConsentChecks())yield return step;  // ↳ Beginnt vor der ersten Freigabe im eigenen Prüfverzeichnis.
         phase="Bloom Intelligence";  // ↳ Setzt phase auf "Bloom Intelligence"
         Open("");LoadWorld(Valley.Create(263));yield return 0;V.F.Money=200;  // ↳ Ruft Open mit "" auf
         Must(V.Build("stand",new(0,5)).Ok,"Hofstand");  // ↳ Prüft „Hofstand“
@@ -92,3 +124,16 @@ public partial class Main  // ↳ Definiert die Klasse Main
         GD.Print("OK GESPRÄCH 3D · Geräteauswahl, Freigabe, Rückkehr, Gegenangebot, Lieferung, Laden unterwegs, Haushalt, selektives Vergessen");  // ↳ Gibt "OK GESPRÄCH 3D · Geräteauswahl,… aus
     }  // ↳ Ende von MindChecks
 }  // ↳ Ende von Main
+
+public partial class Hud  // ↳ Kontrolliert eine verspätete Profilübernahme ausschließlich im isolierten Prüfspiel.
+{  // ↳ Beginn der Prüfzugriffe.
+    internal void ExpectSetupReply(ModelEndpoint request){  // ↳ Simuliert nur die ausstehende Profilkopie nach dem Start.
+        if(!App.Testing||setup.Busy||setup.Ready||setup.Owned)throw new InvalidOperationException("Nur ohne Dienst im Testhof.");  // ↳ Niemals einen echten Start oder fremden Dienst verändern.
+        setupRequest=request;  // ↳ Kein Aufruf von Start, keine Modellanfrage und kein Download.
+    }  // ↳ Ende der Vorgabe.
+    internal void SendSetupReply(ModelEndpoint? reply){  // ↳ Übergibt ein reines Prüfergebnis ohne Prozessstart.
+        if(!App.Testing)throw new InvalidOperationException();  // ↳ Kein Zugriff außerhalb der Bedienprobe.
+        FinishSetup(reply);  // ↳ Verwendet den echten Übernahmeweg der laufenden Einrichtung.
+    }  // ↳ Ende der Ergebnisvorgabe.
+    internal bool SetupChoiceKept(ModelEndpoint expected)=>setupRequest==null&&Device==expected&&ReadDevice()==expected;  // ↳ Vergleicht Sitzung, lokale Datei und die weiter bestehende Übernahmeberechtigung.
+}  // ↳ Ende der Prüfzugriffe.

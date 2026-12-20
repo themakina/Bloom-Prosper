@@ -250,7 +250,31 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(Ui.BenchmarkNote==""&&Ui.HasAction("Benchmark starten")&&sample.Calls==24&&untouched.SequenceEqual(ValleyStore.Encode(V)),"Gerätewechsel ohne Hofänderung");  // ↳ Kein Start durch bloße Auswahl
         Choose("model.garden",0);yield return 0;  // ↳ Setzt die Wartezeit wieder auf den Standard
         GD.Print("OK WARTEZEITRAT · Prüfuhr mit 2000 ms, 0 von 6 unter 1,4 s, erst nach Wahl und Speichern 6 von 6 unter 3 s");  // ↳ Trennt die vorgegebene Zeit von echten Messwerten
-        GD.Print("OK GERÄTEHILFE · F1, Dienstlimit und Gartenfrist, eigene Wahl, Testtempo ohne Garantie, Hardware- und Modellwechsel ohne Altbefund");  // ↳ Trennt den Gerätenachweis von echter Inferenz
+        GD.Print("OK GERÄTEHILFE · F1, Dienstlimit und Gartenfrist, eigene Wahl, Testtempo ohne Garantie, Hardware- und Modellwechsel ohne Altbefund");  // ↳ Bestätigt die vorhandene Gegenprobe für das größere Paket.
+        IEnumerable<int> ProfileGuide(bool draft){  // ↳ Öffnet die echte F1-Hilfe für den aktuellen Zustand der Modellwahl.
+            int before=sample.Calls;  // ↳ Die Hilfe selbst darf keine Messung auslösen.
+            Ui.Widget<OptionButton>("model.garden").GrabFocus();KeyPress(Key.F1);yield return 0;yield return 0;  // ↳ Verwendet den Feldfokus des Gerätefensters.
+            string steps=Ui.ToolHelp("settings").Steps;  // ↳ Liest den Text der gezeichneten Anleitung.
+            Must(Ui.Explaining&&Ui.GuideTopic=="settings"&&Ui.HasAction("Geräteprofil anzeigen"),"F1 im Geräteprofil");  // ↳ Schließt allgemeine Bedienhilfe als falschen Prüfweg aus.
+            Must(!steps.Contains("kleineres Modell")&&(draft?steps.Contains("Entwurf")&&Ui.ProfileAdvice=="":steps.Contains("kleinste Paket")),"F1 zur Modellwahl · "+steps);  // ↳ Unterscheidet ungesicherte Auswahl und kleinstes gespeichertes Paket.
+            Ui.AuditSheet();Hit("Geräteprofil anzeigen");yield return 0;yield return 0;  // ↳ Prüft Platzbedarf und Rücksprung in das Profil.
+            Must(!Ui.Explaining&&sample.Calls==before&&Ui.HasAction("Benchmark starten")!=draft,"F1 ohne Teststart oder Übernahme");  // ↳ Die Messung bleibt an die gespeicherte Wahl gebunden.
+        }  // ↳ Ende der gemeinsamen Bedienprobe.
+        Hit("Verbindung");yield return 0;Choose("model.profile",2);yield return 0;  // ↳ Wählt E2B zusammen mit der noch nicht bestätigten kurzen Frist.
+        Hit("Leistung und Test");yield return 0;  // ↳ Wechselt ohne Speichern zum Testfeld.
+        foreach(int frame in ProfileGuide(true))yield return frame;  // ↳ Ein Entwurf begründet keinen Modellrat.
+        Must(Ui.Endpoint.Name=="qwen4-35b-a3b"&&Ui.StoredGardenLimit==3000,"F1 lässt das bisherige Profil aktiv");  // ↳ Weder Kennung noch Wartezeit wechseln still.
+        Hit("Geräteprofil speichern");yield return 0;  // ↳ Erst die Bestätigung übernimmt E2B und die kurze Frist.
+        foreach(int frame in ProfileGuide(false))yield return frame;  // ↳ Auch vor einer ersten Messung kein Verweis auf ein kleineres Paket.
+        testMs=3001;  // ↳ Die Prüfuhr überschreitet beide Gartenfristen, bleibt aber unter dem Dienstlimit.
+        foreach(int frame in MeasureProfile())yield return frame;  // ↳ Verwendet ausschließlich den bestehenden Prüfdienst.
+        Must(Ui.Endpoint.Name=="gemma-4-e2b-it"&&Ui.StoredGardenLimit==1400&&sample.Calls==30&&Ui.BenchmarkNote.Contains("0 von 6 rechtzeitig")&&Ui.ProfileAdvice.Contains("kleinste Paket"),"E2B mit sechs verspäteten Antworten · "+Ui.BenchmarkNote);  // ↳ Belegt den tatsächlichen Messbefund innerhalb der Probe.
+        foreach(int frame in ProfileGuide(false))yield return frame;  // ↳ Rat und Anleitung müssen einander auch nach dem Test entsprechen.
+        Hit("Verbindung");yield return 0;Choose("model.profile",0);yield return 0;  // ↳ Prüft zusätzlich den umgekehrten Wechsel.
+        Hit("Leistung und Test");yield return 0;  // ↳ Der neue Entwurf darf den E2B-Befund nicht übernehmen.
+        foreach(int frame in ProfileGuide(true))yield return frame;  // ↳ Verwirft alte Messergebnisse auch für einen größeren Entwurf.
+        Must(Ui.Endpoint.Name=="gemma-4-e2b-it"&&Ui.BenchmarkNote==""&&untouched.SequenceEqual(ValleyStore.Encode(V)),"Entwurf ohne Altbefund oder Hofänderung");  // ↳ Die anschließende reguläre Deaktivierung speichert die ursprüngliche Modellkennung.
+        GD.Print("OK PROFILHILFE · F1 bei beiden Modellwechseln, E2B vor und nach sechs verspäteten Antworten der Prüfuhr");  // ↳ Trennt die Bedienprobe von echter Modellleistung.
         Hit("Verbindung");yield return 0;  // ↳ Nimmt die Freigabe über das sichtbare Feld zurück.
         Ui.Widget<CheckButton>("model.enabled").ButtonPressed=false;yield return 0;  // ↳ Nimmt die Testfreigabe zusammen mit der längeren Frist zurück
         Hit("Geräteprofil speichern");yield return 0;  // ↳ Speichert das deaktivierte Profil in der isolierten Prüfablage

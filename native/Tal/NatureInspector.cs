@@ -402,7 +402,11 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 T("Lokales Modell wird geprüft …",671,734,493,18,Ink);  // ↳ Bis zur Antwort erscheint kein Fragefeld.
                 CancelButton(1171,711,289,47,"Prüfung abbrechen",()=>EndCounsel(),size:17);  // ↳ Verwirft die offene Prüfung ohne Buchung und ohne Fensterwechsel.
             }else if(bedNotice!=""){  // ↳ Bei einem Ausfall gibt es keine automatische Wiederholung.
-                Hint(bedNotice,671,717,774,Ink,17,22);  // ↳ Die übrigen Werkzeuge und der Pflanzenverlauf funktionieren weiterhin.
+                T(bedNotice,671,734,326,17,Ink);  // ↳ Der Ausfall belegt nur die linke Hälfte der bisherigen Hinweiszeile.
+                bool pour=site is {Owner:0,Grows:true}&&!V.Game.Wet(bed)&&S.Water.Need(bed)>0;  // ↳ Ein Handgriff ist nur am eigenen trockenen Beet sinnvoll.
+                Button(1007,711,pour?209:453,47,"Erneut prüfen",()=>OpenCounsel(V.By(bed.Id)!),size:17,control:"Rat erneut prüfen",  // ↳ Die Standortansicht ruft den Dienst erst nach dem Klick erneut auf.
+                    advice:"Prüft die lokale Modellkennung erneut. Die Pflege kannst du selbst ausführen.");  // ↳ Auch der erneute Zugang erteilt keinen Auftrag.
+                if(pour)Deed(site!,"water",1226,711,234,47,false,17,"Beet gießen","Beet gießen");  // ↳ Übernimmt Wirkung, Sperrgrund und Durchführung aus dem bestehenden Beetmenü.
             }else if(CanAskPlant){  // ↳ Die Standortkarte selbst kontaktiert das Modell niemals.
                 Button(669,711,791,47,BedQuestion(cropForQuestion),()=>OpenCounsel(V.By(bed.Id)!),true,control:"Pflanzenrat");  // ↳ Nur diese bewusste Auswahl startet die lokale Prüfung.
             }

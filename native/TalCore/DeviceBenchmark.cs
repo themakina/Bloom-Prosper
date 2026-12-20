@@ -7,6 +7,7 @@ public sealed class DeviceBenchmark(ModelEndpoint device,MindService service,Fun
     const int LongerDeadlineMs=3000;  // ↳ Dieselbe Grenze für die gewählte Wartezeit und den beobachteten Vergleich
     public static int GardenLimit(ModelEndpoint profile)=>profile.LongerGardenAdvice?LongerDeadlineMs:DeadlineMs;  // ↳ Verwendet dieselbe gewählte Abholfrist in Geräteprobe und Gartenfenstern
     public static string GardenTime(ModelEndpoint profile)=>profile.LongerGardenAdvice?"3 s":"1,4 s";  // ↳ Beschriftet die aktive Grenze unabhängig von der Sprache des Betriebssystems
+    public static bool IsSmallestPackage(ModelEndpoint profile)=>profile.Name=="gemma-4-e2b-it";  // ↳ Verwendet für Anleitung und Testergebnis dieselbe Kennung des kleinsten angebotenen Pakets.
     // Feste Beispiele aus den Testhöfen. Weder der aktuelle Hof noch eingegebene Texte werden gelesen.
     static readonly string[] Examples=[  // ↳ Verwendet je Aufgabe dasselbe Nachrichtenformat wie der Pflanzenrat.
         """{"action":"botany.bed","facts":"Mögliche Ursache · Tomate · Unter Glas · Regen erreicht das Beet nicht · Sonnig · 35 °C\nBodenfeuchte 25 % · Bedarf ab 60 % · Wiese 75 % · Gießkanne · 6 l · vor 2 Tagen · Trockenstress ist wahrscheinlich. Auch nach Regen bleibt das Beet unter Glas auf seine eigene Wasserreserve angewiesen. · Bedarf 3,5 l · Vorrat 76 l","choices":{"water":"Wurzeln gießen · 3,5 l","history":"Verlauf und letzte Pflege prüfen","site":"Licht, Temperatur und Boden prüfen"}}""",  // ↳ Tomate unter Glas mit trockenem Boden und drei Pflegeoptionen.
@@ -70,6 +71,10 @@ public sealed class DeviceBenchmark(ModelEndpoint device,MindService service,Fun
                     note=$"{underThree} von {Total} unter 3 s · 3 s wählen, speichern und neu testen";  // ↳ Die Wahl bleibt ausdrücklich beim Spieler.
                     help="Mit 3 s wären mehr Antworten rechtzeitig gewesen. Wähle Gartenhilfe · 3 s und speichere oder bleibe bei der eigenen Wahl.";  // ↳ Nennt den genauen Weg, ohne die Gerätewahl oder den Hof zu ändern.
                 }  // ↳ Ende des Vergleichs der beiden Fristen.
+                else if(timely<Total&&IsSmallestPackage(device)){  // ↳ Erst nach den Hinweisen zu ungültigen Antworten und einem gemessenen Fristvorteil prüfen.
+                    note="Kleinstes Paket · Last senken oder klassisch wählen";  // ↳ Die Einrichtung bietet kein kleineres Paket.
+                    help="Du verwendest das kleinste Paket. Teste bei weniger Last oder wähle unter Bereiche den Modus Klassisch.";  // ↳ Keine neue Einstellung oder ungemessene Leistung zusagen.
+                }  // ↳ Ende des Hinweises für das kleinste Modell.
                 End($"max. {slowest} ms · {note}",help);  // ↳ Verknüpft den Befund mit der passenden Hilfe für diesen Test.
             }  // ↳ Ende der Empfehlung.
             return;  // ↳ Beginnt die nächste Messung frühestens im nächsten Bild.

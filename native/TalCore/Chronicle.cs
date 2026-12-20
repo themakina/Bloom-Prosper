@@ -366,7 +366,10 @@ public sealed record TrackState(HonourTrack Track,decimal Value,int Earned,Honou
         return (double)Math.Clamp((Value-floor)/(next.Need-floor),0,1);  // ↳ Liefert (double)Math.Clamp((Value-floor)/(next…
     }}  // ↳ Ende von get
 }  // ↳ Ende von TrackState
-public sealed record ChronicleLine(int Day,int Year,string Kind,string Title,string Text,int Points);  // ↳ Definiert den Datensatz ChronicleLine
+public sealed record ChronicleLine(int Day,int Year,string Kind,string Title,string Text,int Points)  // ↳ Die Chronikzeile ist eine Ansicht und kein zusätzliches Speicherfeld.
+{  // ↳ Verweist bei einem Gericht unmittelbar auf die abgeschlossene Einladung.
+    public int InnLine {get;init;}  // ↳ Nur die echte Liniennummer führt zum Gericht, auch bei gleichen oder inzwischen geänderten Namen.
+}  // ↳ Ende der Chronikzeile.
 
 public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 {  // ↳ Beginn von Valley
@@ -427,7 +430,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         }  // ↳ Ende von Schleife über book.Judged
         foreach(var meal in InnMenu()){  // ↳ Genau eine bleibende Zeile je abgeschlossener Einladung, ohne zweiten Buchungsweg.
             lines.Add(new(meal.SecondDay,Year(meal.SecondDay),"Gasthaus",meal.Dish,  // ↳ Die Chronik findet auch den damaligen Namen der Hofsorte.
-                $"{ShowName(meal.ShowDay)} an Tag {meal.ShowDay} · Linie {meal.Line} · Charge #{meal.Origin} · geliefert an Tag {meal.FirstDay} und {meal.SecondDay}.",0));  // ↳ Nennt den Schaubefund und beide tatsächlichen Übergaben zusammen.
+                $"{ShowName(meal.ShowDay)} an Tag {meal.ShowDay} · Linie {meal.Line} · Charge #{meal.Origin} · geliefert an Tag {meal.FirstDay} und {meal.SecondDay}.",0){InnLine=meal.Line});  // ↳ Nennt den Schaubefund und beide tatsächlichen Übergaben zusammen.
         }  // ↳ Ende der dauerhaften Speisekarteneinträge.
         foreach(var e in book.Focus??[]){  // ↳ Verarbeitet jedes e aus book.Focus??[]
             if(e.From>F.Day)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls e.From>F.Day

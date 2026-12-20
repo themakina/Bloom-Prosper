@@ -25,11 +25,27 @@ internal sealed class ModelSetup : IDisposable  // ↳ Besitzt höchstens einen 
         _=>null  // ↳ Keine eigenen Argumente, Serverpfade oder automatischen Modellwechsel.
     };  // ↳ Ende der Profilauswahl
 
+    static bool PlatformReady(bool windows,System.Runtime.InteropServices.Architecture architecture)=>windows&&architecture==System.Runtime.InteropServices.Architecture.X64;  // ↳ Nur der Windows-Prozess für x64 kann den mitgelieferten CPU-Dienst einrichten.
+    internal static bool Supported=>PlatformReady(OperatingSystem.IsWindows(),RuntimeInformation.ProcessArchitecture);  // ↳ Oberfläche und Start verwenden dieselbe Plattformbedingung.
+    static readonly string[] files=["llama-b13368-bin-win-cpu-x64.zip","gemma-4-E2B-it-UD-Q4_K_XL.gguf","gemma-4-12b-it-qat-q4_0.gguf",  // ↳ Nur diese öffentlich bekannten Quelldateien dürfen in der Fehlermeldung stehen.
+        "Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf","Qwen4-35B-A3B-UD-Q4_K_M-00002-of-00002.gguf"];  // ↳ Die beiden Modellteile sind getrennt geprüft.
+    static string? PackageProblem(string text){  // ↳ Nur exakte Kennungen übernehmen, keine Konsolenzeilen, Verzeichnisnamen oder beliebigen Dateien.
+        if(!text.StartsWith("BP-DATEI ",StringComparison.Ordinal))return null;  // ↳ Ignoriert fremde Meldungen und umgebrochene Fehlertexte.
+        foreach(var file in files){  // ↳ Alle zulässigen Namen stammen aus dem geprüften Startskript.
+            bool partialFile=text=="BP-DATEI "+file+".part";  // ↳ Eine fehlerhafte Teildatei kann nicht durch Fortsetzung repariert werden.
+            if(!partialFile&&text!="BP-DATEI "+file)continue;  // ↳ Auch vorangestellte Pfade und angehängte Zusätze sind verboten.
+            string name=partialFile?file+".part":file;  // ↳ Der sichtbare Name wird ausschließlich aus den festen Angaben zusammengesetzt.
+            string reason=partialFile?"Prüfsumme der Teildatei falsch.":"Vorhandene Datei weicht ab.";  // ↳ Die vollständige Datei nicht mit einer unterbrochenen Übertragung verwechseln.
+            return reason+@" Öffne %LOCALAPPDATA%\Bloom-Prosper\Lokale-Modelle im Explorer. Benenne "+name+" um und bestätige den Download erneut.";  // ↳ Der Spieler entscheidet über Umbenennung und weiteren Netzabruf.
+        }  // ↳ Ende der zulässigen Paketnamen.
+        return null;  // ↳ Keine Eingabe des Prozesses als Ersatztext anzeigen.
+    }  // ↳ Ende der sicheren Fehlerzuordnung.
+    const string Interrupted="Download unterbrochen. Teildatei behalten. Internet prüfen und den Download erneut bestätigen, um fortzusetzen.";  // ↳ Nur einen abgebrochenen Abruf fortsetzen.
     internal bool Start(ModelEndpoint device,bool allowDownload){  // ↳ Nur die ausdrückliche Bestätigung für diesen Versuch darf Netzabrufe zulassen.
         lock(gate){  // ↳ Nimmt keine parallele Einrichtung und keine zweite Freigabe für einen laufenden Versuch an.
             if(disposed||active!=null)return false;  // ↳ Auch ein bereits erreichbarer Dienst bleibt bis zum Stopp gebunden.
             if(Profile(device)==null){status="Lokale Anfragen erlauben und ein CPU-Modell des Pakets wählen.";return false;}  // ↳ Keine Verbindung ohne gültige Auswahl.
-            if(!OperatingSystem.IsWindows()||RuntimeInformation.ProcessArchitecture!=System.Runtime.InteropServices.Architecture.X64){  // ↳ Das Paket enthält nur einen Starter für Windows x64.
+            if(!Supported){  // ↳ Auch direkte Aufrufe auf anderen Architekturen ablehnen.
                 status="Automatische Einrichtung nur unter Windows x64.";return false;  // ↳ Manuell gestartete Dienste bleiben über die Gerätewahl erreichbar.
             }  // ↳ Ende der Plattformprüfung
             var stop=new CancellationTokenSource();active=stop;endpoint=device;busy=true;  // ↳ Übernimmt genau die angezeigte Auswahl.
@@ -119,8 +135,10 @@ internal sealed class ModelSetup : IDisposable  // ↳ Besitzt höchstens einen 
         using var group=OwnGroup();  // ↳ Erstellt die Windows-Prozessgruppe vor jedem Startversuch.
         using var process=new Process{StartInfo=Command(device,download,script,folder,session)};  // ↳ Behält nur den eigenen Starter im Besitz.
         int extracted=0,problem=0;  // ↳ Übernimmt aus den beiden Ausgabeströmen nur bekannte Statuskennungen.
+        string? damaged=null;  // ↳ Nur ein aus festen Paketnamen gebildeter Hinweis wird zwischen den Lesern geteilt.
         void Read(object sender,DataReceivedEventArgs line){  // ↳ Leert Ausgabekanäle auch während großer Downloads ohne Protokolldatei.
             if(line.Data is not {} text)return;  // ↳ Am Ende eines Kanals gibt es keinen neuen Stand.
+            if(PackageProblem(text) is {} issue){Interlocked.Exchange(ref damaged,issue);return;}  // ↳ Eine getrennte Kennung bleibt trotz umgebrochener PowerShell-Meldung lesbar.
             if(text=="OK SITZUNG "+session){Interlocked.Exchange(ref extracted,1);Report(stop,"Entpacke den geprüften CPU-Dienst …");}  // ↳ Nur eine vom Skript neu angelegte Sitzung darf später entfernt werden.
             else if(text.StartsWith("OK SHA256 ",StringComparison.Ordinal))Report(stop,"Dateien geprüft. Lokales Modell startet …");  // ↳ Eine Prüfsumme allein ist noch kein betriebsbereiter Dienst.
             else if(download&&text.StartsWith("Lade ",StringComparison.Ordinal))Report(stop,"Lade die bestätigten Dateien herunter …");  // ↳ Veröffentlicht keine Dateinamen oder persönlichen Pfade.
@@ -154,9 +172,10 @@ internal sealed class ModelSetup : IDisposable  // ↳ Besitzt höchstens einen 
                 await Task.Delay(running?5000:450,token).ConfigureAwait(false);  // ↳ Prüft beim Laden häufiger und später nur gelegentlich.
             }  // ↳ Ende der Dienstbeobachtung
             process.WaitForExit(300);  // ↳ Gibt bereits gepufferten Fehlerhinweisen kurz Zeit zum Eintreffen.
+            if(Volatile.Read(ref damaged) is {} detail)return detail;  // ↳ Ein belegter Dateifehler hat Vorrang vor allgemeinen Meldungen.
             return Volatile.Read(ref problem) switch{  // ↳ Nennt hilfreiche Ursachen ohne die rohe Konsolenausgabe zu übernehmen.
                 1=>"Dateien fehlen. Zum Herunterladen erneut bestätigen.",2=>"Dateiprüfung fehlgeschlagen. Kein Modell gestartet.",  // ↳ Trennt fehlende von veränderten Dateien.
-                3=>"Zu wenig Arbeitsspeicher. Kleineres Modell wählen.",4=>"Download unterbrochen. Nach Bestätigung erneut versuchen.",  // ↳ Keine eigenmächtige Profiländerung oder zweite Freigabe.
+                3=>"Zu wenig Arbeitsspeicher. Kleineres Modell wählen.",4=>Interrupted,  // ↳ Eine Unterbrechung erfordert keine Umbenennung der Teildatei.
                 _=>running?"Lokaler Dienst wurde beendet.":"Start fehlgeschlagen. Dateien und Windows-Richtlinien prüfen."  // ↳ Deckt auch lokale Richtlinien und Serverfehler ab.
             };  // ↳ Ende der Statuswahl
         }finally{  // ↳ Beendet nur Startskript, Abruf und Server dieser Sitzung.
@@ -205,6 +224,15 @@ internal sealed class ModelSetup : IDisposable  // ↳ Besitzt höchstens einen 
     }  // ↳ Ende von OwnsPort
 
     internal static void CheckCommands(){  // ↳ Prüft Befehlsauswahl, Freigabe und Fehler ohne Prozess, Netz oder Modellgewichte.
+        if(!PlatformReady(true,System.Runtime.InteropServices.Architecture.X64)||PlatformReady(false,System.Runtime.InteropServices.Architecture.X64)||  // ↳ Unterscheidet das Betriebssystem von der Architektur.
+            PlatformReady(true,System.Runtime.InteropServices.Architecture.Arm64)||PlatformReady(true,System.Runtime.InteropServices.Architecture.X86))throw new InvalidOperationException("Falsche Plattformfreigabe.");  // ↳ Kein Prozessstart für diese Gegenprobe.
+        foreach(var name in files){  // ↳ Für das Archiv und jede einzelne Modelldatei beide Zustände unterscheiden.
+            string whole=PackageProblem("BP-DATEI "+name)??"",part=PackageProblem("BP-DATEI "+name+".part")??"";  // ↳ Nur künstliche Statuszeilen einspeisen.
+            const string folder=@"%LOCALAPPDATA%\Bloom-Prosper\Lokale-Modelle";  // ↳ Entspricht dem lokalen Startverzeichnis ohne persönlichen Pfad.
+            if(!whole.Contains(folder)||!whole.Contains(name+" um")||!part.Contains(folder)||!part.Contains(name+".part um")||whole==part||  // ↳ Der Rat muss den genauen Namen nennen.
+                PackageProblem("BP-DATEI ../"+name)!=null||PackageProblem("BP-DATEI "+name+".exe")!=null||PackageProblem("BP-DATEI Fremd.zip")!=null)throw new InvalidOperationException("Unsicherer Dateihinweis.");  // ↳ Kein fremder Name erscheint im Spiel.
+        }  // ↳ Ende der reinen Textprüfung.
+        if(!Interrupted.Contains("behalten")||!Interrupted.Contains("bestätigen"))throw new InvalidOperationException("Fortsetzung ohne ausdrückliche Wahl.");  // ↳ Eine beschädigte Datei und eine unterbrochene Übertragung brauchen verschiedene Hinweise.
         var device=new ModelEndpoint(Enabled:true);  // ↳ Verwendet das gültige Standardprofil der lokalen Inferenz.
         foreach(var (name,profile) in new[]{("gemma-4-e2b-it","Klein"),("gemma-4-12b-it","Gemma4"),("qwen4-35b-a3b","Qwen4")}){  // ↳ Testet alle fest zugesagten CPU-Varianten.
             foreach(bool online in new[]{false,true}){  // ↳ Die Downloadzustimmung darf nur beim jeweiligen Aufruf gelten.
