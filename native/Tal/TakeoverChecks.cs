@@ -2,7 +2,7 @@ using Godot;  // ↳ Importiert Godot
 using Bloom;  // ↳ Importiert Bloom
 namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
-// Spielprobe der Hofübergabe (BP-072.04). Sie nimmt den Weg über Hofbuch → Hofkasse → Kassenstand → Hofübergabe,
+// Spielprobe der Hofübergabe (BP-072.04). Sie nimmt den Weg über Hofbuch → Hofkasse → Kassenstand → Hofübergabe und die Hofsuche,
 // prüft Sperren in der Anzeige, „Nicht übergeben“, Laden vor der Bestätigung, die Bestätigung selbst, die Hofchronik
 // sowie Speichern und Laden. Die Regelprüfung der Bedienelemente läuft auf jeder besuchten Ansicht mit.
 public partial class Main  // ↳ Definiert die Klasse Main
@@ -24,6 +24,16 @@ public partial class Main  // ↳ Definiert die Klasse Main
                 "Hofübergabe geöffnet");  // ↳ Die Seite beginnt leer.
             Ui.AuditPremium();Ui.AuditFaces();  // ↳ Bedienelemente im Fenster ohne Überlagerung und nach den Regeln der Schaltflächen.
         }  // ↳ Ende von Page
+        IEnumerable<int> Found(string word){  // ↳ Öffnet die Hofübergabe über die Hofsuche.
+            Open("");yield return 0;Open("find");yield return 0;  // ↳ Hofsuche aus der freien Ansicht.
+            var find=Ui.Widget<LineEdit>("global");  // ↳ Das Suchfeld der Hofsuche.
+            find.GrabFocus();find.Text=word;find.EmitSignal(LineEdit.SignalName.TextChanged,word);yield return 0;  // ↳ Wie eine Eingabe über die Tastatur.
+            Must(Ui.HasAction("Treffer Hofübergabe"),"Hofsuche findet die Hofübergabe unter "+word);  // ↳ Der Treffer steht in der Liste.
+            Hit("Treffer Hofübergabe");yield return 0;  // ↳ Der Spieler wählt den Treffer.
+            Must(Panel=="ledger"&&Ui.TakeoverDraft is {Ok:false,To:""}&&Ui.HasAction("Nicht übergeben")&&!Ui.HasAction("Übergabe bestätigen"),  // ↳ Dieselbe leere Seite wie über den Kassenstand.
+                "Hofsuche führt zur Hofübergabe");  // ↳ Nennt den Weg im Fehlerfall.
+            Ui.AuditPremium();Ui.AuditFaces();  // ↳ Regeln der Bedienelemente auch nach dem Sprung.
+        }  // ↳ Ende von Found
 
         // Sperren erscheinen auf der Seite und ändern nichts. „Nicht übergeben“ führt zurück zum Kassenstand.
         var before=ValleyStore.Encode(V);  // ↳ Stand vor allen Vorschauen.
@@ -44,7 +54,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(Ui.TakeoverDraft is {Ok:true},"Vorschau vor dem Laden");  // ↳ Die Vorschau wäre bestätigbar.
         Slot=3;Must(Save(false),"Speichern vor der Bestätigung");Load(3);yield return 0;  // ↳ Der Spieler lädt, statt zu bestätigen.
         Must(V.S.Name==first&&V.Takeovers.Count==0,"Laden vor der Bestätigung");  // ↳ Die bisherige Leitung bleibt.
-        foreach(var f in Page())yield return f;  // ↳ Nach dem Laden beginnt die Eingabe neu.
+        foreach(var f in Found("Nachfolge"))yield return f;  // ↳ Nach dem Laden führt die Hofsuche zur neu beginnenden Eingabe.
 
         // Bestätigung: Name und Figur wechseln, Kasse und Hof bleiben. Eine zweite Übergabe am selben Tag ist gesperrt.
         Name("Jale");yield return 0;Hit("Bauer");yield return 0;  // ↳ Neue Leitung als Bauer.
@@ -91,6 +101,6 @@ public partial class Main  // ↳ Definiert die Klasse Main
             "Chronikzeile mit langem Namen · "+entry.Text);  // ↳ Nennt den Text im Fehlerfall.
         var found=Ui.FaceIssues.Except(issues).ToArray();Must(found.Length==0,string.Join(" / ",found));  // ↳ Keine neuen Befunde an Beschriftungen und Trefferflächen.
         Open("");Store=primary;Slot=slot;  // ↳ Stellt Speicherort und Platz wieder her.
-        GD.Print($"OK HOFUEBERGABE SPIEL · Hofbuch → Hofkasse → Kassenstand → Hofübergabe · Sperren für {first} und Mira sichtbar · Nicht übergeben und Laden vor der Bestätigung lassen {first} im Amt · Bestätigung an Jale als Bauer mit gleicher Kasse {Euro.Show(money)} · Chronik und Laden mit genau einer Übergabe · ausgebauter Hof mit 22 Zeichen langem Namen ohne Kürzung");  // ↳ Beleg für den Prüflauf.
+        GD.Print($"OK HOFUEBERGABE SPIEL · Hofbuch → Hofkasse → Kassenstand → Hofübergabe und Hofsuche „Nachfolge“ · Sperren für {first} und Mira sichtbar · Nicht übergeben und Laden vor der Bestätigung lassen {first} im Amt · Bestätigung an Jale als Bauer mit gleicher Kasse {Euro.Show(money)} · Chronik und Laden mit genau einer Übergabe · ausgebauter Hof mit 22 Zeichen langem Namen ohne Kürzung");  // ↳ Beleg für den Prüflauf.
     }  // ↳ Ende von TakeoverChecks
 }  // ↳ Ende von Main
