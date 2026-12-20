@@ -84,7 +84,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 
     string Holdings(){  // ↳ Zählt, was dem Hof gehört, ohne etwas anzulegen.
         int parcels=S.Land.Count(p=>p.Owner==0),beds=F.Tiles.Count;  // ↳ Eigene Flurstücke und Beete.
-        int built=S.Sites.Count(x=>x.Owner==0&&!x.Grows&&x.Kind is not ("path" or "apple"));  // ↳ Gebäude und Anlagen ohne Wege und Bäume.
+        int built=S.Sites.Count(x=>x.Owner==0&&!x.Grows&&x.Kind is not ("path" or "apple" or "chair" or "parasol"));  // ↳ Gebäude und Anlagen ohne Wege, Bäume und frei gestellte Terrassenmöbel.
         int birds=S.Flocks.Sum(f=>f.Birds.Count),fish=S.Fishery?.Pools.Where(p=>By(p.Id) is {Kind:"pond",Owner:0}).Sum(p=>p.Total)??0;  // ↳ Tiere im Stall und im eigenen Teich.
         var parts=new List<string>{$"{parcels} {(parcels==1?"Flurstück":"Flurstücke")} mit {parcels*ParcelArea} m²"};  // ↳ Die Fläche in denselben Metermaßen wie beim Landkauf.
         void Add(int n,string one,string many){if(n>0)parts.Add($"{n} {(n==1?one:many)}");}  // ↳ Nennt nur Vorhandenes.
