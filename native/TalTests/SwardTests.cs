@@ -71,7 +71,7 @@ static class SwardTests  // ↳ Kurzlauf Tal.Tests --rasen, auch im Kurzlauf --p
         land.Sward![spot.Index]=9;  // ↳ Unbekannte Mischung in einem veränderten Spielstand.
         Check(!land.Valid,"Unbekannte Mischung abgewiesen");  // ↳ Der Spielstand nennt nur bekannte Werte.
         land.Sward![spot.Index]=2;  // ↳ Zurück zum gültigen Stand.
-        Console.WriteLine($"OK RASEN · 9 m² Grasnarbe abgetragen, kahl nach 6 Nächten · Spielrasen für {Euro.Show(2.70m)} nur auf kahle Erde gesät, geschlossene Narbe und zweiter Strich ohne Saat · " +  // ↳ Kennzeichnet die bestandene Probe.
+        Console.WriteLine($"OK ANSAAT · 9 m² Grasnarbe abgetragen, kahl nach 6 Nächten · Spielrasen für {Euro.Show(2.70m)} nur auf kahle Erde gesät, geschlossene Narbe und zweiter Strich ohne Saat · " +  // ↳ Kennzeichnet die bestandene Probe, eindeutig neben OK RASEN der Mahd.
             $"aufgelaufen nach einer Nacht, geschlossen nach {nights} Nächten und mähbar · Spielrasen hält Tritt besser als Wiese · Schattenrasen im Halbschatten {shadeHalf} gegen {playHalf} je Nacht" +
             (dark.Length>0?" · dunkle Stelle ohne Saat":"")+" · jeder Schritt geladen");  // ↳ Nennt den dunklen Meter nur, wenn es ihn gibt.
     }  // ↳ Ende von Run

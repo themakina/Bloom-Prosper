@@ -28,6 +28,6 @@ public partial class Main  // ↳ Ergänzt die Spielproben des Clients.
         Must(strip.All(p=>V.SwardAt(p)==2)&&V.F.Money==cash-price,"Spielrasen gesät");  // ↳ Eine Zahlung für die ganze Spur.
         LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Lädt den Hof über das echte Speicherformat.
         Must(strip.All(p=>V.SwardAt(p)==2)&&V.F.Money==cash-price&&TurfMode=="","Nach dem Laden gleich, Pinsel wieder beim Mähen");  // ↳ Laden übernimmt keine Werkzeugwahl.
-        GD.Print($"OK RASEN 3D · Mehr → Rasen mähen → Abtragen lässt {n} m² kahle Erde ohne Kosten, Spielrasen darauf für {Euro.Show(price)} gesät, nach Laden gleich");  // ↳ Protokolliert den bestandenen Abschnitt der Spielprobe.
+        GD.Print($"OK ANSAAT 3D · Mehr → Rasen mähen → Abtragen lässt {n} m² kahle Erde ohne Kosten, Spielrasen darauf für {Euro.Show(price)} gesät, nach Laden gleich");  // ↳ Protokolliert den bestandenen Abschnitt der Spielprobe.
     }  // ↳ Ende von SwardChecks
 }  // ↳ Ende von Main
