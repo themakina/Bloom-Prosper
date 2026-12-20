@@ -7,6 +7,40 @@ def git(*a,repo=ROOT):  # ↳ Definiert die Funktion git
     return sp.check_output(['git','-C',str(repo),*a])  # ↳ Liefert sp.check_output(['git','-C',str(repo),*a])
 def rev(value):  # ↳ Definiert die Funktion rev
     return git('rev-parse','--verify','--end-of-options',value+'^{commit}').decode().strip()  # ↳ Liefert git('rev-parse','--verify','--end-of-options',va…
+def history_hint(repo=ROOT):  # ↳ Sucht nach einem Abbruch die zwei bekannten Ursachen in der Git-Geschichte des Klons.
+    """Nennt einen flachen Klon oder Freigabe-Tags, die von origin abweichen, samt Abhilfe. Sonst bleibt der Text leer."""  # ↳ Beschreibt, wann ein Hinweis entsteht.
+    try:  # ↳ Ohne Git oder außerhalb eines Klons gibt es keinen zusätzlichen Hinweis.
+        shallow=git('rev-parse','--is-shallow-repository',repo=repo).decode().strip()=='true'  # ↳ Ein flacher Klon kennt ältere Commits nicht, git show und merge-base scheitern dort oder antworten falsch.
+    except (OSError,sp.CalledProcessError):  # ↳ Behandelt einen fehlenden Klon wie einen fehlenden Befund.
+        return ''  # ↳ Die ursprüngliche Meldung bleibt dann allein stehen.
+    if shallow:  # ↳ Prüft den flachen Klon zuerst, denn ohne Geschichte sagt auch ein Tagvergleich wenig.
+        return 'Hinweis: Der Klon ist flach, ältere Commits fehlen. Abhilfe: git fetch --unshallow origin und git fetch --force --tags origin, dann erneut prüfen.'  # ↳ Nennt beide Befehle in der nötigen Reihenfolge.
+    try:  # ↳ Der Vergleich mit origin braucht eine Verbindung.
+        remote=sp.run(['git','-C',str(repo),'ls-remote','--tags','origin','refs/tags/release-*'],capture_output=True,check=True,timeout=30,env={**os.environ,'GIT_TERMINAL_PROMPT':'0'}).stdout.decode()  # ↳ Liest die Freigabe-Tags auf origin, ohne nach Zugangsdaten zu fragen.
+    except (OSError,sp.SubprocessError):  # ↳ Ohne Verbindung oder ohne origin entfällt der Tagvergleich.
+        return ''  # ↳ Die ursprüngliche Meldung bleibt dann allein stehen.
+    wanted={}  # ↳ Sammelt je Freigabe-Tag den Commit auf origin.
+    for line in remote.splitlines():  # ↳ Jede Zeile nennt Objekt und Tag, ein annotierter Tag zusätzlich seinen Commit mit ^{}.
+        sha,_,ref=line.partition('\t')  # ↳ Trennt Objektkennung und Tagnamen.
+        if ref.endswith('^{}'): wanted[ref[:-3]]=sha  # ↳ Beim annotierten Tag zählt der aufgelöste Commit, nicht das Tagobjekt.
+        else: wanted.setdefault(ref,sha)  # ↳ Ein einfacher Tag zeigt direkt auf seinen Commit.
+    local={}  # ↳ Sammelt dieselben Angaben im eigenen Klon.
+    for line in git('for-each-ref','--format=%(refname) %(objectname) %(*objectname)','refs/tags/release-*',repo=repo).decode().splitlines():  # ↳ %(*objectname) ist beim annotierten Tag der aufgelöste Commit.
+        ref,obj,*peeled=line.split()  # ↳ Ein einfacher Tag hat keinen aufgelösten Eintrag.
+        local[ref]=peeled[0] if peeled else obj  # ↳ Verglichen werden immer Commits.
+    stale=[f"{ref[10:]} lokal {local.get(ref,'fehlt')[:12]}, origin {sha[:12]}" for ref,sha in sorted(wanted.items()) if local.get(ref)!=sha]  # ↳ Nennt jeden Tag, der lokal fehlt oder auf einen anderen Commit zeigt.
+    if not stale:  # ↳ Stimmen alle Freigabe-Tags überein, liegt die Ursache woanders.
+        return ''  # ↳ Kein zusätzlicher Hinweis.
+    return 'Hinweis: Freigabe-Tags weichen von origin ab ('+'; '.join(stale)+'). Abhilfe: git fetch --force --tags origin, dann erneut prüfen.'  # ↳ git fetch --tags allein überschreibt einen geänderten Tag nicht.
+def show_history_hint():  # ↳ Gibt den Hinweis zur Git-Geschichte unter einer Fehlermeldung aus, falls es einen gibt.
+    hint=history_hint()  # ↳ Fragt origin erst nach einem Fehler an, ein erfolgreicher Lauf bleibt ohne Netzzugriff.
+    if hint: print(hint,file=sys.stderr)  # ↳ Steht direkt unter der ursprünglichen Meldung.
+def explain_failures():  # ↳ Ergänzt einen unerwarteten Abbruch des Werkzeugs um den Hinweis zur Git-Geschichte.
+    previous=sys.excepthook  # ↳ Die bisherige Ausgabe des Abbruchs bleibt erhalten.
+    def hook(kind,error,trace):  # ↳ Läuft nur, wenn ein Fehler das Werkzeug beendet.
+        previous(kind,error,trace)  # ↳ Zeigt zuerst die ursprüngliche Meldung samt Aufrufkette.
+        if not issubclass(kind,KeyboardInterrupt): show_history_hint()  # ↳ Nach einem Abbruch von Hand bleibt origin unberührt.
+    sys.excepthook=hook  # ↳ Gilt für den ganzen Prozess des Werkzeugs.
 def tree(ref):  # ↳ Definiert die Funktion tree
     result={}  # ↳ Setzt result auf {}
     for s in git('ls-tree','-r','-z',ref).split(b'\0'):  # ↳ Steuert die Schleife mit s in git('ls-tree','-r','-z',ref).split(b'\0')
