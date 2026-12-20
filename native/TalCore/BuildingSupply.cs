@@ -7,6 +7,7 @@ public enum CargoLeg { Shopping, Direct, FromHome, ToHome, Back }  // ↳ Defini
 
 public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 {  // ↳ Beginn von Valley
+    public static int BarrowGrams=>Dimensions(BarrowLimit).Kg*1000;  // ↳ Die gleiche Gewichtsgrenze wie für die Packfolge am Fachmarkt verwenden
     internal int PartInventory(string key){  // ↳ Definiert PartInventory mit Rückgabetyp int
         if(S.Retail is not {} shop)return 0;  // ↳ Liefert 0, falls S.Retail is not {} shop
         int n=shop.Shelves.GetValueOrDefault(key)?.Received??0;  // ↳ Initialisiert n mit shop.Shelves… oder ersatzweise 0

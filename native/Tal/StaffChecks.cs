@@ -449,11 +449,23 @@ public partial class Main  // ↳ Definiert die Klasse Main
         int missed=V.F.Day+1,wd=Valley.Weekday(missed);  // ↳ Legt missed, wd vom Typ int an
         Must(Act(V.Engage("tomke",Contract.Teilzeit,1<<wd|1<<(wd+2)%7|1<<(wd+4)%7,480))&&Act(V.Engage("enno",Contract.Aushilfe)),"Team für die Vertretung");  // ↳ Prüft „Team für die Vertretung“
         V.Employee("tomke")!.Sick=missed;  // ↳ Setzt V.Employee("tomke")!.Sick auf missed
-        Ui.OpenStaff(0,"tomke");yield return 0;  // ↳ Ruft Ui.OpenStaff auf
+        int shiftFont=Desk.Text;Desk.Text=120;var withoutCover=ValleyStore.Encode(V);  // ↳ Die unverbindliche Planung darf weder eine Buchung noch eine Unterschrift auslösen.
+        Open("village");yield return 0;if(!Ui.DealView){Hit("Liefervertrag");yield return 0;}  // ↳ Über denselben Vertragseinstieg wie bei einer endgültigen Zusage beginnen.
+        Choose("price-history",Array.IndexOf(Valley.Content.Goods.Keys.Where(Valley.Produce).ToArray(),"radish"));yield return 0;  // ↳ Ein Angebot über eine im Betrieb gefragte Beeternte auswählen.
+        Choose("deal.first",0);yield return 0;Choose("deal.interval",1);yield return 0;Choose("deal.count",1);yield return 0;  // ↳ Zwei Schichttage im Abstand von zwei Tagen gegenüberstellen.
+        Hit("Abholdienste");yield return 0;yield return 0;Ui.AuditPremium();  // ↳ Erster Termin am krank gemeldeten Tag.
+        Must(Ui.ShiftEvening==missed&&Ui.ShownShifts.Sum(s=>s.Minutes)==0&&Ui.ShownShifts.Single(s=>s.Key=="tomke") is {State:"Krank",Cover.Key:"enno"},"Vorschlag zählt noch keine Arbeitszeit");  // ↳ Die gebuchte Vertretung existiert noch nicht.
+        Choose("deal.shifts",1);yield return 0;Must(Ui.ShiftEvening==missed+2&&Ui.ShownShifts.Single(s=>s.Key=="tomke").State=="Schicht","Nächster regulärer Dienst");  // ↳ Der Ausfall darf nicht auf den Folgetermin übertragen werden.
+        Choose("deal.shifts",0);yield return 0;Hit("Schicht prüfen tomke");yield return 0;yield return 0;  // ↳ Die Karte der tatsächlich fehlenden Person direkt öffnen.
+        Must(Ui.StaffView is {Tab:0,Person:"tomke"}&&withoutCover.SequenceEqual(ValleyStore.Encode(V)),"Ausfall geprüft ohne Auftrag");  // ↳ Keine Zahlung durch den Wechsel zum Team.
         Must(Ui.HasAction("Vertretung buchen")&&V.CoverFor(V.Employee("tomke")!) is {Key:"enno",Start:480,Minutes:240}&&V.Employee("enno")!.Booked==null,"Vertretung vorgeschlagen");  // ↳ Prüft „Vertretung vorgeschlagen“
         Hit("Vertretung buchen");yield return 0;  // ↳ Löst „Vertretung buchen“ im Test aus
         Must(V.Employee("enno")!.Booked==new Booking(missed,480,240)&&V.StandInBy(V.Employee("tomke")!)?.Key=="enno"&&!Ui.HasAction("Vertretung buchen"),"Vertretung gebucht");  // ↳ Prüft „Vertretung gebucht“
         controls=Ui.AuditPremium();  // ↳ Setzt controls auf Ui.AuditPremium()
+        var withCover=ValleyStore.Encode(V);Hit("Zur Abholung");yield return 0;yield return 0;  // ↳ Die Buchung verändert nur die reale Personalplanung.
+        Must(Ui.ShiftEvening==missed&&Ui.ShownShifts.Sum(s=>s.Minutes)==240&&Ui.ShownShifts.Single(s=>s.Key=="enno") is {Start:480,End:720}&&Ui.ShownShifts.All(s=>s.Cover==null),"Gebuchte vier Stunden genau einmal");  // ↳ Die gebuchte Aushilfe ersetzt den Vorschlag.
+        Hit("Zurück zum Vertrag");yield return 0;Must(Ui.DealRows.Count==2&&Ui.DealRows[1].Day==missed+2&&V.Deal==null&&withCover.SequenceEqual(ValleyStore.Encode(V)),"Entwurf und Kasse nach Rückkehr");  // ↳ Kein stiller Abschluss mit anderen Fristen.
+        Desk.Text=shiftFont;  // ↳ Gewohnte Größe für den verbleibenden Personalweg.
         Slot=3;Must(Save(false),"Speichern mit Vertretung");  // ↳ Setzt Slot auf 3
         var covered=V;Load(3);yield return 0;  // ↳ Initialisiert covered mit V
         Must(V!=covered&&V.Employee("enno")!.Booked!=null&&V.CoverFor(V.Employee("tomke")!)==null,"Vertretung nach dem Laden");  // ↳ Prüft „Vertretung nach dem Laden“
@@ -463,6 +475,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(V.F.Day==missed&&!V.Employee("tomke")!.OnDuty&&V.Payroll.Count(p=>p.Day==missed&&p.Who=="enno"&&p.Kind=="Schicht")==1&&  // ↳ Prüft „Je Person ein Lohn“
             V.Payroll.Count(p=>p.Day==missed&&p.Who=="tomke"&&p.Kind=="Krank")==1,"Je Person ein Lohn");  // ↳ Verknüpft die Teilausdrücke mit ==
         // The stand-in stays an hour longer, chosen in the staff window.
+        GD.Print("OK ABHOLDIENSTE 3D · Krankheit und zweiter Termin · Vorschlag, Buchung und Rückkehr ohne Vertrag · vier Stunden, je ein Lohn nach Laden");  // ↳ Erst nach dem tatsächlichen Dienstbeginn bestätigen.
         var stay=V.Employee("enno")!;  // ↳ Initialisiert stay mit V.Employee("enno")!
         int shiftEnd=stay.Until;  // ↳ Initialisiert shiftEnd mit stay.Until
         Ui.OpenStaff(0,"enno");yield return 0;  // ↳ Ruft Ui.OpenStaff auf
@@ -523,6 +536,20 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Until(()=>V.Employee("tomke")!.Body.Jobs.Any(j=>j.Tool!="fill"),"Arbeitsbeginn mit Abendvorrang");  // ↳ Eine nötige Füllung der Gießkanne nicht mit der ersten Tätigkeit verwechseln.
         Must(V.Employee("tomke")!.Body.Jobs.Any(j=>j.Tool=="water"&&j.Id==lastBed)&&V.Payroll.Count==1,"Gießen vor der Ernte");  // ↳ Die echte Vergabe muss den angezeigten Vorschlag einlösen.
         GD.Print("OK ABENDVORRANG 3D · ein, aus und nach Laden die trockene Kultur vor der Ernte, ein Schichtlohn");  // ↳ Den Weg über das Personalfenster belegen.
+        Open("");LoadWorld(ValleyStore.Decode(plainRanks));var candidate=V.Employee("tomke")!;  // ↳ Für die individuelle Entscheidung dieselbe Ausgangslage ohne Abendvorrang herstellen.
+        Must(V.SetDuties(candidate.Key,candidate.Duties,false).Ok&&V.BookShift(candidate.Key,V.F.Day,480,360).Ok,"Manuelle Ausgangsschicht");  // ↳ Die Auskunft vor einer Freigabe prüfen.
+        Until(()=>candidate.OnDuty,"Dienstbeginn ohne Automatik");var cashBeforePlan=V.F.Money;  // ↳ Den schon gebuchten Schichtlohn als Referenz verwenden.
+        Must(V.Order("water",beds[^1]).Ok,"Hofleitung belegt die Kanne");Ui.OpenStaff(4);yield return 0;Hit("Vorrang für Tomke");yield return 0;  // ↳ Andere Beete bleiben während des eigenen Auftrags frei.
+        Hit("Vorrang Tomke Gießen Sofort");yield return 0;yield return 0;Ui.AuditPremium();  // ↳ Die persönliche Änderung muss die gesperrte Arbeit einordnen.
+        Must(Ui.DutyPreview is {Skipped.Tool:"water",Next.Tool:"weed"} blocked&&blocked.Block.Contains("Gießkanne")&&candidate.Body.Jobs.Count==0,"Freies Jäten bei belegter Kanne");  // ↳ Auch Sofort kann keine zweite Kanne belegen.
+        Open("");V.Cancel();Ui.OpenStaff(4);yield return 0;yield return 0;  // ↳ Bei Rücknahme der Handarbeit sofort wieder Gießen prüfen.
+        Must(Ui.DutyPreview is {Next.Tool:"water",Rank:1,Why:"eigene Stufe"}&&V.F.Money==cashBeforePlan,"Freies Gießen ohne Vergabe");  // ↳ Erst ein ausdrücklicher Wechsel aktiviert die Automatik.
+        int plannedBed=Ui.DutyPreview!.Next!.Site;Hit("Vorrang Zuständigkeit");yield return 0;  // ↳ Bei der angezeigten Person bleiben.
+        Must(Ui.StaffView is {Tab:0,Person:"tomke"}&&Ui.HasAction("Selbstständig"),"Zuständigkeit von Tomke");  // ↳ Die Vorschau bleibt mit dem gewählten Teammitglied verbunden.
+        Hit("Selbstständig");yield return 0;Open("");LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Freigabe und Stufe beim Laden behalten.
+        Until(()=>V.Employee("tomke")!.Body.Jobs.Any(j=>j.Tool=="water"),"Persönliche Wahl nach dem Laden");  // ↳ Kein erzwungenes Einfügen einer Tätigkeit.
+        Must(V.Employee("tomke")!.Body.Jobs.Single(j=>j.Tool=="water").Id==plannedBed&&V.Payroll.Count==1,"Angezeigtes Ziel zuerst und ein Lohn");  // ↳ Vorschau und echte Vergabe stimmen überein.
+        GD.Print("OK PERSÖNLICHE FOLGE 3D · Kanne gesperrt, Jäten möglich, Freigabe bei Tomke, richtige Vergabe nach Laden");  // ↳ Den Bedienweg über die Zuständigkeit sichern.
         LoadWorld(ValleyStore.Decode(plainRanks));yield return 0;  // ↳ Die alte Probe zu Hof- und Personenwahl unverändert ausführen.
         Ui.OpenStaff(4);yield return 0;  // ↳ Ruft Ui.OpenStaff mit 4 auf
         Must(Ui.StaffView.Tab==4&&Ui.HasAction("Vorrang Jäten und Kompost Sehr hoch"),"Abschnitt Vorrang");  // ↳ Prüft „Abschnitt Vorrang“

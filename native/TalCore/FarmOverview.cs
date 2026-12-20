@@ -44,12 +44,41 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         return harvests.AsReadOnly();  // ↳ Überträgt die Prognose ohne Reservierungen oder neue Termine im Spielstand.
     }  // ↳ Ende der Ernteplanung.
 
+    public (Inbound? Load,int Day,int Next) SupplyFocus(){  // ↳ Der erste erwartete Morgen und die auffällige Sendung können verschieden sein.
+        if(OnTheRoad.Count==0)return default;  // ↳ Ohne Nachschub gibt es kein vorausgewähltes Produkt.
+        var arrivals=Arrivals().ToArray();var gap=ShortageOn(F.Day);  // ↳ Gleiche Lieferreihenfolge wie im Fachmarkt mit Schnee und Lieferpause.
+        var focus=arrivals.FirstOrDefault(x=>x.Day>x.Load.Due);  // ↳ Sichtbar verschobene Lieferungen haben Vorrang.
+        if(focus.Load==null&&gap!=null)focus=arrivals.FirstOrDefault(x=>SupplierOf(x.Load.Key)==gap.Supplier);  // ↳ Auch nach der morgendlichen Fortschreibung den betroffenen Lieferanten finden.
+        if(focus.Load==null)focus=arrivals[0];  // ↳ Sonst zum nächsten geplanten Nachschub.
+        return (focus.Load,focus.Day,arrivals[0].Day);  // ↳ Der früheste Morgen bleibt unabhängig von der Auswahl richtig.
+    }  // ↳ Ende der Lieferauswahl.
     public (SupplyDeal? Contract,DealWeek? Risk,IReadOnlyList<DealWeek> Rows) DealPriority(){  // ↳ Tatsächliche Lücken gehen möglichen Ernteausfällen vor.
         var plans=Contracts.Select(d=>(Contract:d,Rows:RemainingDealWeeks(d))).ToArray();  // ↳ Pro Vertrag nur einmal rechnen.
         var urgent=plans.SelectMany(p=>p.Rows.Select(w=>(p.Contract,Risk:w,p.Rows))).Where(x=>x.Risk.Stock<x.Risk.Required)  // ↳ Freie Lagerware ist die sichere Deckung.
             .OrderBy(x=>x.Risk.Balance>=0).ThenBy(x=>x.Risk.Day).FirstOrDefault();  // ↳ Bei gleichem Risiko zählt der frühere Abend.
         return (urgent.Contract??Deal,urgent.Risk,urgent.Rows??[]);  // ↳ Ohne Lücke zum nächsten Abnehmer.
     }  // ↳ Ende der gemeinsamen Priorisierung.
+    public sealed record OutletReview(string Crop,int Grade,int Units,int Day,int Bed,SeedMarketView Market,SeedOutlet? Plan){  // ↳ Ein Posten je Reifetag, Kultur und Güte oder die gesondert berechnete geplante Saat.
+        public bool TooLate=>Market.Requested>0&&Market.Until<Day;  // ↳ Bei gleicher Frist ist eine Übergabe noch nicht ausgeschlossen.
+        public bool WrongGrade=>Market.Requested>0&&Market.RequestGrade!=Grade;  // ↳ Kaufanfragen betreffen genau die gesuchte Güte.
+    }  // ↳ Ende OutletReview.
+    public IReadOnlyList<OutletReview> MarketOverview(){  // ↳ Der Saatentwurf ist keine zweite gebuchte Ernte.
+        List<OutletReview> sales=[];  // ↳ Die erste Zeile gehört einem gültigen Entwurf.
+        if(Diary.Sowing is {} draft&&SowingOutlet(draft) is {} plan)  // ↳ Prüft die freie Fläche und die aktuelle Vertragslage erneut.
+            sales.Add(new(draft.Crop,plan.Grade,plan.Units,plan.Earliest,draft.Site,plan.Market,plan));  // ↳ Der Saatplan liefert alle Felder einschließlich der noch offenen Menge.
+        Dictionary<(string,int),SeedMarketView> prices=[];  // ↳ Kühllager und Dorfvorräte pro Kultur und Güte nur einmal lesen.
+        foreach(var day in HarvestCalendar()){  // ↳ Der Ernteplan liefert die echte Reihenfolge einschließlich Teilernte.
+            foreach(var group in day.Beds.Where(x=>x.ForStorage).Select(x=>x.Crop).GroupBy(c=>(c.Crop,c.Grade))){  // ↳ Verplante Beete wie Rodungen liefern keine neue Ware.
+                var (crop,grade)=group.Key;  // ↳ Keine Durchschnittspreise über mehrere Gütestufen hinweg.
+                if(!prices.TryGetValue(group.Key,out var market)){  // ↳ Alle Tage nutzen denselben heutigen Preis.
+                    market=SowingMarket(crop,grade,0,DealStock(crop,0),0) with{Advice="Vertrag und Abholungen separat prüfen."};  // ↳ Zeigt keine vermeintliche Deckung für bereits bepflanzte Beete.
+                    prices.Add(group.Key,market);  // ↳ Der Zwischenspeicher gilt nur während dieser Abfrage.
+                }  // ↳ Ende der Preisabfrage.
+                sales.Add(new(crop,grade,group.Sum(c=>c.Units),day.Day,group.First().Bed,market,null));  // ↳ Ein Verweis genügt für den passenden Tag und die richtige Beetliste.
+            }  // ↳ Ende der Gütegruppe.
+        }  // ↳ Ende der Erntetage.
+        return sales;  // ↳ Weder Waren noch Geld noch Aufträge werden gebucht.
+    }  // ↳ Ende MarketOverview.
     public IReadOnlyList<OverviewLine> Overview(){  // ↳ Definiert Overview mit Rückgabetyp IReadOnlyList<OverviewLine>
         var lines=new List<OverviewLine>();  // ↳ Initialisiert lines mit ein neues Objekt vom Typ List<OverviewLine>
 
@@ -97,7 +126,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         // BP-106.02 · Die Terminfolge des Vertrags entscheidet auch hier über Vorrat, Ernte und erste Lücke.
         var road=OnTheRoad;  // ↳ Behält eingehende Bestellungen auch bei einem laufenden Liefervertrag im Blick.
         var gap=ShortageOn(F.Day);  // ↳ Meldet den Engpass des Lieferanten zusätzlich zum Vertragsrisiko.
-        string transit=road.Count==0?"keine unterwegs":$"{road.Count} unterwegs, nächste an Tag {road.Min(x=>x.Due)}";  // ↳ Trennt den Eintrefftag einer Bestellung vom Abholabend des Vertrags.
+        var arrival=SupplyFocus();  // ↳ Fachmarkt und Übersicht stützen sich auf dieselbe Vorschau.
+        string transit=road.Count==0?"keine unterwegs":$"{road.Count} unterwegs, nächste an Tag {arrival.Next}";  // ↳ Trennt den Eintrefftag einer Bestellung vom Abholabend des Vertrags.
         var priority=DealPriority();  // ↳ Liefert die früheste gefährdete Zusage auch bei mehreren Abnehmern.
         if(priority.Contract is {} contract&&priority.Risk is {} risk){  // ↳ Vertragsanzeige und direkter Sprung verwenden dasselbe Ziel.
             var weeks=priority.Rows;  // ↳ Enthält bereits die Entnahmen aller anderen Abnehmer.
@@ -118,9 +148,12 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             }  // ↳ Ende des Hinweises auf die heutige Pflege.
             lines.Add(new("freight","Lieferungen",value,level,cause,"deal"));  // ↳ Öffnet den laufenden Vertrag mit allen noch offenen Terminen.
         }else{  // ↳ Bei vollständig lagergedecktem oder fehlendem Vertrag führt die Zeile weiter zum Lieferplan.
-            string cause=gap!=null?"Ein Lieferant liefert heute wegen eines Engpasses nicht.":road.Count>0?"Die Ware kommt zum genannten Morgen.":  // ↳ Gibt bei freier Vertragsdeckung der Fachmarktlieferung Vorrang.
+            bool delayed=arrival.Load!=null&&arrival.Day>arrival.Load.Due;  // ↳ Eine angekündigte Verzögerung erkennen, bevor der Morgen die Frist fortschreibt.
+            string cause=arrival.Load is {} load?$"{load.Units} × {RangeGoods[load.Key].Name} · "+  // ↳ Die konkrete Nachbestellung ist kein Einkauf des Spielers.
+                (delayed?$"Tag {load.Due} verschoben auf voraussichtlich Tag {arrival.Day}.":gap!=null?$"Lieferpause bei {gap.Supplier.Name} bis Tag {gap.Until}.":$"Für Tag {arrival.Day} erwartet."):  // ↳ Kein garantierter Wareneingang bei künftigen Wetterwechseln.
+                gap!=null?$"{gap.Supplier.Name} liefert bis Tag {gap.Until} nicht.":  // ↳ Gibt bei freier Vertragsdeckung der Fachmarktlieferung Vorrang.
                 S.Deal==null?"Keine Bestellung ist offen.":"Das freie Lager deckt alle offenen Abholungen.";  // ↳ Verlangt haltbaren Vorrat über sämtliche offenen Fristen.
-            lines.Add(new("freight","Lieferungen",transit+(S.Deal is {} active?$", Vertragslieferung an Tag {active.Next}":""),gap!=null?1:0,cause,"freight"));  // ↳ Behält die nächste unkritische Lieferung und den gewohnten Sprung zum Fachmarkt bei.
+            lines.Add(new("freight","Lieferungen",transit+(S.Deal is {} active?$", Vertragslieferung an Tag {active.Next}":""),gap!=null||delayed?1:0,cause,"freight"));  // ↳ Behält die nächste unkritische Lieferung und den gewohnten Sprung zum Fachmarkt bei.
         }  // ↳ Ende der Lieferübersicht.
 
         // Lager mit Belegung und Verderb. Was heute Nacht verdirbt, zählt die Kassenprognose aus Haltbarkeit und laufender

@@ -1345,6 +1345,25 @@ static class WorkforceTests  // ↳ Definiert die Klasse WorkforceTests
     }  // ↳ Ende von MiraDays
 
     // An absence of a contract shift gets a proposal: the colleague on call who knows most of the duties, booked once.
+    static void ContractCover(){  // ↳ Zwei identische Höfe unterscheiden sich nur durch die bewusst gebuchte Vertretung.
+        var v=Farm(1);v.F.Money=300;Ripen(v);  // ↳ Ein reifes Beet bleibt ohne Arbeitskraft stehen.
+        Accept(v.Engage("tomke",Contract.Teilzeit,0b0101010,480));Accept(v.Engage("enno",Contract.Aushilfe));  // ↳ Dienst am Dienstag, Donnerstag und Samstag sowie eine verfügbare Aushilfe.
+        v.Employee("tomke")!.Sick=2;Accept(v.SetEveningPriority(true));  // ↳ Die morgen eingeplante Kraft fällt aus.
+        var deal=v.DealQuote("radish",new(1,7){Start=1},false,0,quantity:1);Accept(v.SignDeal(deal));  // ↳ Ein Stück ist am nächsten Abend verbindlich zugesagt.
+        var before=ValleyStore.Encode(v);var offer=v.CoverFor(v.Employee("tomke")!)!;  // ↳ Dieselbe Vereinbarung und derselbe Ausfall für beide Verläufe.
+        decimal sick=Valley.ShiftWage(v.Employee("tomke")!.Rate,240);  // ↳ Die Lohnfortzahlung bleibt auch bei Vertretung bestehen.
+        foreach(bool replace in new[]{false,true}){  // ↳ Keine freie Hilfe ohne ausdrückliche Buchung.
+            var test=ValleyStore.Decode(before);if(replace)Accept(test.StandIn("tomke"));  // ↳ Nur der Zweig mit Ersatz übernimmt den Dienst.
+            Check(test.HarvestRoster(2).Sum(r=>r.Minutes)==(replace?240:0),"Vor der Nacht nur gebuchte Dienste");  // ↳ Der Vorschlag ist keine zweite Schicht.
+            test=Night(test);Clock(test,600);test=Reload(test);  // ↳ Tatsächlicher Dienstbeginn, Zeit für die Ernte und beide Rückwege, dann Laden.
+            Check(Wages(test)==sick+(replace?offer.Cost:0)&&OneWageADay(test),"Nur Lohnfortzahlung und tatsächlich gebuchte Vertretung");  // ↳ Erst am Arbeitsmorgen bezahlen.
+            Check((test.DealStock("radish",0)>0)==replace,"Ernte erst nach echtem Rückweg der Vertretung");  // ↳ Ohne Personal und Spielerauftrag hat der Hof nichts im Lager.
+            test=Night(test);var log=test.F.Reports[^1].Log;  // ↳ Am Abholabend allein zählt die eingebrachte Ware.
+            Check(test.Deal==null&&log.Sales.GetValueOrDefault("radish")== (replace?1:0)&&log.Income.GetValueOrDefault("Lieferungen")== (replace?deal.Price:0)&&  // ↳ Verkauf und Einnahme stammen ausschließlich aus der erfolgreichen Ernte.
+                log.Income.GetValueOrDefault("Vertragsbonus")== (replace?deal.Bonus:0)&&log.Expense.GetValueOrDefault("Vertragsstrafe")== (replace?0:deal.Penalty),"Abholung und Bonus oder ein echter Ausfall");  // ↳ Kein Ausfall aus der bloßen Vorschau.
+        }  // ↳ Ende der beiden Vergleichshöfe.
+        Console.WriteLine($"OK ERNTEERSATZ · Krankheit mit {Euro.Show(sick)} Lohnfortzahlung · ohne Ersatz {Euro.Show(deal.Penalty)} Strafe · mit Ersatz {Euro.Show(offer.Cost)} Zusatzlohn, {Euro.Show(deal.Price)} Erlös und {Euro.Show(deal.Bonus)} Bonus nach Laden");  // ↳ Fall D verbindet die Schicht mit der tatsächlich gelieferten Ware.
+    }  // ↳ Ende der Prüfung bei Ausfall.
     static void StandIn(){  // ↳ Definiert die Aktion StandIn
         var v=Farm();v.F.Money=500;  // ↳ Initialisiert v mit Farm()
         Accept(v.Engage("tomke",Contract.Teilzeit));  // ↳ Prüft den Erfolg von v.Engage("tomke",Contract…
@@ -1357,6 +1376,8 @@ static class WorkforceTests  // ↳ Definiert die Klasse WorkforceTests
         Check(v.F.Day==2&&v.MissedShift(tomke,3) is {Start:480,Minutes:240,Kind:"Krank"}&&v.CoverFor(tomke)==null&&!alone.Ok&&  // ↳ Prüft v.F.Day==2&&v.MissedShift(tomke…
             alone.Message=="Für Tomke steht keine Aushilfe auf Abruf bereit. Übergib Aufträge an das übrige Personal oder stelle eine Aushilfe ein.","Ohne Aushilfe · "+alone.Message);  // ↳ Verknüpft die Teilausdrücke mit ==
         Accept(v.Engage("enno",Contract.Aushilfe));Accept(v.Engage("selma",Contract.Aushilfe));  // ↳ Prüft den Erfolg von v.Engage("enno",Contract…
+        var missing=v.HarvestRoster(3);  // ↳ Mittwoch ist die feste Kraft krank und noch keine Aushilfe gebucht.
+        Check(missing.Single(x=>x.Key=="tomke") is {State:"Krank",Minutes:0,Cover.Day:3}&&missing.Sum(x=>x.Minutes)==0,"Ersatzvorschlag ist keine gebuchte Erntezeit");  // ↳ Weder Krankheit noch Vorschlag machen Arbeitsstunden verfügbar.
         var plan=v.CoverFor(tomke)!;  // ↳ Initialisiert plan mit v.CoverFor(tomke)!
         var sub=v.Employee(plan.Key)!;  // ↳ Initialisiert sub mit v.Employee(plan.Key)!
         Check(plan is {Day:3,Start:480,Minutes:240,Why:"Krank"}&&plan.Cost==Valley.ShiftWage(sub.Rate,240)&&sub.Kind==Contract.Aushilfe&&  // ↳ Prüft plan is {Day:3,Start:480…
@@ -1370,6 +1391,8 @@ static class WorkforceTests  // ↳ Definiert die Klasse WorkforceTests
         Check(v.StandInBy(tomke)==sub&&!twice.Ok&&twice.Message==$"{sub.Name} vertritt Tomke am Tag 3 (Mi) von 08:00 bis 12:00 Uhr."&&v.CoverFor(tomke)==null&&  // ↳ Prüft v.StandInBy(tomke)==sub&&!twice…
             v.Crew.Count(c=>c.Booked!=null)==1,"Kein zweiter Vorschlag · "+twice.Message);  // ↳ Verknüpft die Teilausdrücke mit ==
         v=Reload(v);tomke=v.Employee("tomke")!;  // ↳ Setzt v auf Reload(v)
+        var next=v.HarvestRoster(3);var replacement=next.Single(r=>r.Key==plan.Key);  // ↳ Nur die wirkliche Vertretung am folgenden Tag berücksichtigen.
+        Check(next.All(r=>r.Cover==null)&&replacement is {State:"Schicht",Start:480,End:720}&&next.Sum(r=>r.Minutes)==(replacement.Skilled?240:0),"Gebuchte Aushilfe nicht doppelt als Ersatz zählen");  // ↳ Eignung gesondert von der gebuchten Zeit belegen.
         Check(v.CoverNote(tomke)==twice.Message,"Nach dem Laden besetzt");  // ↳ Prüft „Nach dem Laden besetzt“
         v=Night(v);Clock(v,540);  // ↳ Setzt v auf Night(v)
         tomke=v.Employee("tomke")!;sub=v.Employee(plan.Key)!;  // ↳ Setzt tomke auf v.Employee("tomke")!
@@ -1379,6 +1402,8 @@ static class WorkforceTests  // ↳ Definiert die Klasse WorkforceTests
         // Leave works the same. On the day itself only the rest of the shift is proposed.
         v=Night(v);tomke=v.Employee("tomke")!;  // ↳ Setzt v auf Night(v)
         tomke.Holidays=1;Accept(v.GrantLeave("tomke",5));  // ↳ Setzt tomke.Holidays auf 1
+        Check(v.HarvestRoster(5).Single(r=>r.Key=="tomke") is {State:"Urlaub",Minutes:0,Cover.Day:5},"Am Urlaubstag kein Erntedienst");  // ↳ Geplante Abwesenheit darf keinen Arbeitsbeitrag liefern.
+        Console.WriteLine("OK ERNTESCHICHT · Krankheit und Urlaub ohne Zeitgutschrift, Vorschlag und echte Vertretung nach Laden getrennt");  // ↳ Am selben Hof folgt die bisherige Probe der verbleibenden Schicht.
         Check(v.CoverFor(tomke) is {Day:5,Start:480,Minutes:240,Why:"Urlaub"},"Urlaub am Freitag");  // ↳ Prüft „Urlaub am Freitag“
         v=Night(v);Clock(v,540);tomke=v.Employee("tomke")!;  // ↳ Setzt v auf Night(v)
         var rest=v.CoverFor(tomke);  // ↳ Initialisiert rest mit v.CoverFor(tomke)
@@ -1880,8 +1905,26 @@ static class WorkforceTests  // ↳ Definiert die Klasse WorkforceTests
         }  // ↳ Ende des Dreitagesvergleichs.
         Console.WriteLine("OK PFLEGEDIENST · 3 Tage mit Laden, Gießen und Jäten vor und nach Urlaub, 3 Löhne, manuelle Zuteilung und Gießsperre");  // ↳ Eigener Nachweis für die Ausführung.
     }  // ↳ Ende der Schichtprobe.
+    static void PersonalOrder(){  // ↳ Eine freie, eine blockierte und eine bereits begonnene Aufgabe derselben Person vergleichen.
+        var v=Farm(3);v.F.Tiles[0].Weed=true;Accept(v.Engage("tomke",Contract.Aushilfe));  // ↳ Ein Standort eignet sich für Jäten und Gießen.
+        var w=v.Employee("tomke")!;int duties=w.Duties;Accept(v.SetDuties(w.Key,duties,false));  // ↳ Die Prüfung selbst darf die Automatik nicht starten.
+        Accept(v.SetPersonRank(w.Key,"water",1));Accept(v.SetAreaRank("care",2));  // ↳ Persönliche Stufe vor der Wahl des Hofs.
+        Check(v.PreviewDuty(w.Key) is {Next:null,Block.Length:>0},"Keine Vergabe vor Schichtbeginn");  // ↳ Keine unverbindliche Rangliste als wirksame Schicht darstellen.
+        Accept(v.BookShift(w.Key,v.F.Day,300,360));Until(v,()=>w.OnDuty,"Beginn der persönlichen Reihenfolge");  // ↳ Die Untersuchung verwendet eine echte Zusage und Lohnabrechnung.
+        int dry=v.PreviewDuty(w.Key).Next!.Site;var saved=ValleyStore.Encode(v);  // ↳ Den freien Ausgangszustand für einen Vergleich festhalten.
+        Check(v.PreviewDuty(w.Key) is {Next.Tool:"water",Rank:1,Why:"eigene Stufe",Skipped:null}&&saved.SequenceEqual(ValleyStore.Encode(v)),"Vorschau vergibt nichts");  // ↳ Die eigene Wahl ist weder zusätzlicher Lohn noch Auftrag.
+        Accept(v.Order("water",At(v,2)));v=Reload(v);w=v.Employee("tomke")!;  // ↳ Die Kanne bleibt bei der Hofleitung, das erste Beet dagegen frei.
+        var next=v.PreviewDuty(w.Key);Check(next is {Next.Tool:"weed",Rank:2,Why:"Hofstufe",Skipped.Tool:"water"}&&next.Block.Contains("Gießkanne"),"Kanne überspringen");  // ↳ Eine niedrigere freie Tätigkeit statt des blockierten Auftrags erklären.
+        v.Cancel();Check(v.PreviewDuty(w.Key).Next?.Site==dry,"Freigegebene Kanne");  // ↳ Die Sperre muss unmittelbar nach Abbruch verschwinden.
+        Accept(v.SetDuties(w.Key,0,true));Check(v.PreviewDuty(w.Key).Next==null,"Ohne Zuständigkeit keine Vergabe");  // ↳ Die Stufe allein genügt nicht.
+        Accept(v.SetDuties(w.Key,duties,true));v=Reload(v);w=v.Employee("tomke")!;  // ↳ Erst jetzt die bestätigte Automatik arbeiten lassen.
+        Until(v,()=>w.Body.Jobs.Any(j=>j.Tool=="water"),"Persönlicher Arbeitsbeginn");  // ↳ Die reguläre Suche zur nächsten vollen Fünf-Minuten-Grenze abwarten.
+        Check(w.Body.Jobs.First(j=>j.Tool=="water").Id==dry&&v.PreviewDuty(w.Key) is {Next:null,Block.Length:>0}&&v.Payroll.Count==1,"Gewählte Vergabe, laufender Auftrag und ein Lohn");  // ↳ Keine neue Vergabe während der laufenden Arbeit.
+        Console.WriteLine("OK PERSÖNLICHE FOLGE · persönliche Stufe, belegte Kanne, freie Pflege, Zuständigkeit, Abbruch und Laden");  // ↳ Vorschau und reguläre Vergabe sind über denselben Auftrag verbunden.
+    }  // ↳ Der Ausgangshof benötigt keine zusätzlichen Speicherfelder.
     public static void Run(){  // ↳ Definiert die Aktion Run
         FirstShiftProof();  // ↳ Den Beleg der ersten Schicht unabhängig von der Bildrate prüfen.
+        PersonalOrder();  // ↳ Die individuelle Arbeitsfolge mit und ohne Freigabe prüfen.
         SharedHomeWage();  // ↳ Gemeinsame Arbeitszeit im Lager vor den übrigen Schichtproben prüfen.
         CareShifts();  // ↳ Vorschau und tatsächliche Diensttage abgleichen.
         StudyReservations();  // ↳ Prüft die Teilübergabe vor dem Start eines Beetvergleichs.
@@ -1911,6 +1954,7 @@ static class WorkforceTests  // ↳ Definiert die Klasse WorkforceTests
         Sowing();  // ↳ Ruft Sowing auf
         Foreman();  // ↳ Ruft Foreman auf
         MiraDays();  // ↳ Ruft MiraDays auf
+        ContractCover();  // ↳ Den Ausfall gegen die echte Vertragsbuchung stellen.
         StandIn();  // ↳ Ruft StandIn auf
         Ranks();  // ↳ Ruft Ranks auf
         ZonePriority();  // ↳ Die zusätzliche Zonenwahl nach der unveränderten Hof- und Personenprobe prüfen.

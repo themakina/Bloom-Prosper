@@ -196,6 +196,33 @@ public partial class Main  // ↳ Definiert die Klasse Main
         LoadWorld(original);yield return 0;  // ↳ Die vorhandene Probe setzt vor der tatsächlichen Aussaat fort.
         GD.Print("OK SAATFROST 3D · vier Abende vor der Aussaat, Frost und Güte B, Vergleich mit A, Laden, keine Buchung");  // ↳ Nur nach beiden vollständigen Folgen ausgeben.
     }  // ↳ Ende des Vergleichs im Saatplan.
+    IEnumerable<int> ColdContractChecks(){  // ↳ Eine echte Rückfahrt vor der Unterschrift, bei großer Schrift.
+        phase="Kühlware zur Abholung";int previous=Desk.Text;Desk.Text=120;  // ↳ Prüft auch die Terminwahl neben dem neuen Titel.
+        var farm=Valley.Create(263);farm.F.Money=600;const string k="radish";  // ↳ Ein Radieschen aus der Kühlung ergänzt zwei am Haus.
+        Must(farm.Build("shed",new(4,3)).Ok,"Lager für die Vertragsware");int cold=farm.At(new(4,3))!.Id;  // ↳ Eigener erreichbarer Standort.
+        Must(farm.Install(cold).Ok,"Kühlung für ein Stück");farm.F.Bag[k][1]+=3;  // ↳ Die Charge startet am Haus.
+        for(int n=0;n<3;n++)farm.S.Lots.Add(new(farm.F.Next++,k,1,1,farm.F.Day,farm.F.Day+Valley.ShelfLife(k)-1));  // ↳ Je eine eigene Kennung mit normaler Haltbarkeit.
+        Must(farm.Send(farm.PlanFreight(new(0,cold,1))).Ok,"Radieschen einlagern");  // ↳ Regulärer Hinweg, danach Vorschau ohne Buchung.
+        for(int i=0;i<5000&&farm.Busy;i++)farm.Advance(.1);  // ↳ Die Tour muss vollständig ankommen.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(farm)));yield return 0;  // ↳ Der Kühlort stammt aus dem Spielstand.
+        Open("village");yield return 0;if(!Ui.DealView){Hit("Liefervertrag");yield return 0;}  // ↳ Normaler Einstieg über die Vertragsware.
+        Choose("price-history",Array.IndexOf(Valley.Content.Goods.Keys.Where(Valley.Produce).ToArray(),k));yield return 0;  // ↳ Der Kühlknopf folgt der Kultur.
+        Choose("deal.first",0);yield return 0;Choose("deal.count",1);yield return 0;Choose("deal.interval",0);yield return 0;  // ↳ Morgen und übermorgen.
+        Choose("deal.quantity",1);yield return 0;Choose("deal.partial",1);yield return 0;var saved=ValleyStore.Encode(V);  // ↳ Je zwei Stück, Teilmengen erwünscht.
+        Hit("Abholkühlung");yield return 0;Ui.AuditPremium();  // ↳ Sichtbarer Direktweg vor jeder Zusage.
+        Must(Ui.PickupReview is {Trip.Count:1,After.Stock:3,After.ExpectedPickup:2}&&Ui.DealRows[0].Evening.Stock==2,"Kühlware zählt erst nach der Heimfahrt");  // ↳ Vergleich und unverändertes Angebot nebeneinander.
+        Choose("deal.shifts",1);yield return 0;Hit("Abholhilfe");yield return 0;  // ↳ Ungedeckte Schicht am Folgetermin nicht erfinden.
+        Must(Ui.PickupReview is {After:null}&&!Ui.HasAction("Heimfahrt prüfen"),"Mira ohne Schicht");  // ↳ Kein Absprung mit einem nicht ausführbaren Angebot.
+        Hit("Selbst fahren");yield return 0;Must(Ui.PickupReview is {After.Stock:1,After.ExpectedPickup:1},"Genau eine Teilmenge verbleibt");  // ↳ Die erste Abholung wird nicht doppelt verplant.
+        Hit("Heimfahrt prüfen");yield return 0;Ui.AuditPremium();Hit("Zur Abholung");yield return 0;yield return 0;  // ↳ Rückweg ohne Buchung zum ausgewählten Abend.
+        Must(Ui.ShiftEvening==3&&Ui.PickupReview is {After.ExpectedPickup:1}&&saved.SequenceEqual(ValleyStore.Encode(V)),"Gleicher Entwurf ohne Reservierung");  // ↳ Weder unterschrieben noch bezahlt.
+        Hit("Heimfahrt prüfen");yield return 0;Hit("Umlagern");yield return 0;  // ↳ Erst der bestätigte Ladeschein startet die Fahrt.
+        Must(V.Trip!=null&&V.Deal==null,"Nur Heimfahrt gestartet");Drain();  // ↳ Die Offerte bleibt unverbindlich.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Der frische Hausbestand muss dem Vergleich entsprechen.
+        var actual=V.DealQuote(k,new(2,1){Start=1},true,quantity:2);  // ↳ Gleiche Konditionen nach Ankunft.
+        Must(actual.Weeks[1].Evening is {Stock:1,ExpectedPickup:1}&&V.Deal==null,"Echte Hausmenge und Rest nach Laden");  // ↳ Keine automatische Zusage durch die Fahrt.
+        Desk.Text=previous;GD.Print("OK ABHOLKÜHLUNG 3D · zwei Termine, Schichtsperre, Ladeschein mit Rückweg und echte Heimfahrt vor Zusage");  // ↳ Eigener sichtbarer Nachweis.
+    }  // ↳ Ende der gekühlten Vertragsware.
     IEnumerable<int> ReservedSaleChecks(){  // ↳ Zwei Abnehmer derselben Ware müssen vor Zusage des eigenen Gebots auseinandergehalten werden.
         phase="Vorrang der Abholung";LoadWorld(Valley.Create(263));yield return 0;  // ↳ Derselbe erste Tag wie bei der gemeinsamen Kernprüfung.
         V.F.Money=500;Must(V.Build("stand",new(0,5)).Ok,"Hofstand für Gebotsfreigabe");  // ↳ Der Stand macht den Verkauf an einzelne Haushalte zugänglich.
@@ -267,6 +294,9 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Hit("Liefervertrag schließen");yield return 0;LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Jetzt erst liegen fünf verbindliche Abende vor.
         Open("village");yield return 0;if(!Ui.DealView){Hit("Liefervertrag");yield return 0;}Choose("deal.page",1);yield return 0;  // ↳ Nach Laden den letzten Abend erneut aufrufen.
         Must(Ui.FirstVisibleDealRow==4&&V.Deal?.Schedule.Count==5&&Ui.DealRows[4].Day==30&&V.F.Money==200,"Feste fünf Wochen nach Laden");  // ↳ Es wird erst bei einer Übergabe abgerechnet.
+        var active=ValleyStore.Encode(V);Hit("Abholdienste");yield return 0;yield return 0;  // ↳ Fünfter Termin eines gespeicherten Vertrags ohne zusätzliche Schichten.
+        Must(Ui.ShiftEvening==30&&Ui.HasAction("Bewerbungen")&&Ui.ShownShifts.Count==0,"Später Abend ohne fiktive Erntekräfte");Ui.AuditPremium();  // ↳ Auch der kleine Hof kann Hilfe suchen.
+        Hit("Zurück zum Vertrag");yield return 0;Must(Ui.FirstVisibleDealRow==4&&active.SequenceEqual(ValleyStore.Encode(V)),"Zurück zur fünften Abholung");  // ↳ Die bereits unterschriebene Folge bleibt unverändert.
         Desk.Text=previous;LoadWorld(Valley.Create(263));yield return 0;  // ↳ Andere Verträge starten ohne Seitenauswahl.
         GD.Print("OK ABHOLJAHR 3D · 120 % · 28 Seiten mit 112 Terminen, Abholung bis Tag 113, Rückwahl auf fünf Wochen und letzter Termin nach Laden");  // ↳ Erst nach der tatsächlich gewählten letzten Seite anzeigen.
     }  // ↳ Ende der Langzeitprobe.
@@ -816,6 +846,17 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Hit("Betrieb Heute");yield return 0;  // ↳ Löst „Betrieb Heute“ im Test aus
         Must(Ui.EnterpriseView is {Tab:0,Span:1,Rows:1,Product:"radish"}&&Ui.EnterpriseView.Reasons==reason.Count,"Heute mit Verlust und allen Gründen");  // ↳ Prüft „Heute mit Verlust und allen Gründen“
         Ui.AuditPremium();Shot("betrieb-verlust");  // ↳ Ruft Ui.AuditPremium auf
+        int savedText=Desk.Text;Desk.Text=120;var ledgerBefore=ValleyStore.Encode(V);  // ↳ Beide Vergleichsspalten müssen mit der größten Schrift bedienbar sein.
+        Hit("Zeiten vergleichen");yield return 0;Ui.AuditPremium();  // ↳ Ausgangspunkt ist die Produktkarte mit dem gebuchten Verkaufslohn.
+        Must(Ui.ProductTime is {Key:"radish",Days:1,Current:{} current,Previous:{} prior}&&prior.From==harvestDay&&  // ↳ Der Erntetag wird nicht nochmals zum Folgetag gerechnet.
+            prior.Margin==byHand.Margin&&current.Wage==Valley.ShiftCost&&current.AfterLoss==today.Margin&&  // ↳ Die Beträge stammen aus den vorigen beiden Verkäufen, nicht aus einer Preisschätzung.
+            Ui.ProductTime.Change==today.Margin-byHand.Margin,"Eigener Verkauf und Schicht im Zeitvergleich");  // ↳ Ein Wechsel vom Überschuss zum Verlust bleibt erkennbar.
+        Hit("Abschnitt 56");yield return 0;Ui.AuditPremium();  // ↳ Für zwei volle 56-Tage-Zeiträume ist dieser Hof zu jung.
+        Must(Ui.ProductTime is {Days:56,Change:null,Current:null,Previous:null},"Fehlende Zeiträume bleiben offen");  // ↳ Kein fiktiver Vergleich mit einem Startwert von null.
+        Hit("Abschnitt 1");yield return 0;Hit("Zur Produktliste");yield return 0;Ui.AuditPremium();  // ↳ Zurück zur alten Produktauswahl ohne eine Buchung.
+        Must(Ui.ProductTime==null&&Ui.EnterpriseView is {Span:1,Product:"radish"}&&ledgerBefore.SequenceEqual(ValleyStore.Encode(V)),"Unveränderte Produktauswahl und Bücher");  // ↳ Der Vergleich verändert weder Vorräte noch Geschäftszahlen.
+        GD.Print("OK PRODUKTZEIT 3D · Radieschen, Vortag und laufender Tag, Verkaufslohn, fehlendes Vorjahr und Rückweg bei 120 %");  // ↳ Eigenständiger Nachweis der Bedienung.
+        Desk.Text=savedText;  // ↳ Die anschließenden Vergleiche laufen mit der bisherigen Schrift.
         Hit("Betrieb 7 Tage");yield return 0;  // ↳ Löst „Betrieb 7 Tage“ im Test aus
         Must(Ui.EnterpriseView is {Span:7,Rows:1}&&Ui.EnterpriseView.Reasons==V.ExplainProduct("radish",7).Count,"Woche");  // ↳ Prüft „Woche“
         Hit("Warum Radieschen");yield return 0;  // ↳ Löst „Warum Radieschen“ im Test aus
@@ -871,13 +912,21 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(Ui.HasAction("Treffer Versicherungspolice"),"Hofsuche findet die Police unter Ernteversicherung");  // ↳ Prüft „Hofsuche findet die Police unter Ernteversicherung“
         Hit("Treffer Versicherungspolice");yield return 0;  // ↳ Löst „Treffer Versicherungspolice“ im Test aus
         Must(Panel=="ledger"&&Ui.CoverView is {Open:true,Claims:0}&&Ui.HasAction("Police abschließen")&&!V.Insured&&V.CoverBlock()==null,"Hofsuche führt zur Ernteversicherung");  // ↳ Prüft „Hofsuche führt zur Ernteversicherung“
-        Ui.AuditPremium();Shot("kasse-versicherung-leer");  // ↳ Ruft Ui.AuditPremium auf
+        int policyText=Desk.Text;Desk.Text=120;yield return 0;  // ↳ Zwei Tarife müssen auch bei großer Schrift erreichbar bleiben.
+        Ui.AuditPremium();Shot("kasse-versicherung-leer");  // ↳ Vor dem Kauf ist der Hof unverändert.
+        decimal policyCash=V.F.Money;Hit("Mit Spätfrost abschließen");yield return 0;  // ↳ Wählt die neue Police über den Hofkassenreiter.
+        Must(V.Cover is {Running:true,Frost:true,Adjustment:0}&&V.F.Money==policyCash&&!Ui.HasAction("Police abschließen")&&!Ui.HasAction("Mit Spätfrost abschließen"),"Zusatzschutz nur einmal und ohne Anzahlung");  // ↳ Vor der ersten Nacht wird kein Beitrag fällig.
+        Ui.AuditPremium();Hit("Police beenden");yield return 0;  // ↳ Kehrt zur freien Wahl zurück.
+        Must(!V.Insured&&Ui.HasAction("Mit Spätfrost abschließen")&&V.F.Money==policyCash,"Keine Belastung bei Kündigung vor der ersten Nacht");  // ↳ Prüft die Rückkehr zur Grunddeckung.
+        Desk.Text=policyText;yield return 0;  // ↳ Bewahrt die ursprüngliche Schriftgröße für die übrige Partie.  // ↳ Ruft Ui.AuditPremium auf
         Hit("Schadensbelege");yield return 0;  // ↳ Wechselt vor dem ersten Vertrag zum leeren Belegblick.
         Must(Ui.CoverView is {Open:true,Claims:0}&&!Ui.HasAction("Police abschließen")&&!V.Insured,"Belege schließen keine Police ab");  // ↳ Bestätigt die Trennung von Vertrag und Belegen.
         Hit("Police");yield return 0;  // ↳ Kehrt zum geprüften Angebot zurück.
         Hit("Police abschließen");yield return 0;  // ↳ Löst „Police abschließen“ im Test aus
         Must(V.Cover is {Running:true} policy&&policy.Since==V.F.Day&&Ui.HasAction("Police beenden")&&!Ui.HasAction("Police abschließen"),"Police über die Hofkasse abgeschlossen");  // ↳ Prüft „Police über die Hofkasse abgeschlossen“
-        Open("");yield return 0;  // ↳ Ruft Open mit "" auf
+        Must(V.Cover is {Frost:false},"Tarifwechsel ohne stillen Frostschutz");  // ↳ Das vorige Wahlmerkmal ist nach dem neuen Abschluss gelöscht.
+        GD.Print("OK FROSTPOLICE 3D · zwei Deckungen bei 120 %, Abschluss, Kündigung vor der ersten Nacht und Grunddeckung ohne Anzahlung");  // ↳ Erfasst den vollständigen Bedienweg.
+        Open("");yield return 0;  // ↳ Kehrt zum Hof zurück.
         Must(Act(V.SetDryRule(3)),"Trockenperioden stark");  // ↳ Prüft „Trockenperioden stark“
         for(int i=0;i<10&&V.DryStage==0;i++){Drain();V.F.Forecast="sun";var dry=V.Finish();Must(dry.Ok,dry.Message);ObserveHof();}  // ↳ Wiederholt den Schritt, solange i<10&&V.DryStage==0
         Must(V.DryStage>0,"trockene Tage");  // ↳ Prüft „trockene Tage“
@@ -1262,6 +1311,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         AddTomato();Open("village");yield return 0;  // ↳ Die letzte freie Lagereinheit ersetzt die Ernte.
         Must(Ui.DealRows.All(w=>w.NightRisk==0)&&Ui.DealHarvestNote.Contains("Einlagerung"),"Passende Ersatzware hebt die Warnung auf");  // ↳ Der tatsächliche Frost auf dem Beet löst keine pauschale Warnung aus.
         foreach(int frame in DealCycleChecks())yield return frame;  // ↳ Prüft zusätzlich die Wahl und die laufenden Termine nach dem Laden.
+        foreach(int frame in ColdContractChecks())yield return frame;  // ↳ Kühllager und Hausabholung gemeinsam prüfen.
         foreach(int frame in ReservedSaleChecks())yield return frame;  // ↳ Auch ein frei gewähltes Gebot muss den zweiten Abnehmer beachten.
         foreach(int frame in PickupBudgetChecks())yield return frame;  // ↳ Die alternative Vorschau für die kommenden sieben Tage mit der Vertragskarte abgleichen.
         foreach(int frame in StakeChecks())yield return frame;  // ↳ Freiwillige Bonus- und Strafwahl vor der Laufzeitprobe prüfen.

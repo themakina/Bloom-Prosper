@@ -19,6 +19,7 @@ internal sealed class ModelSetup : IDisposable  // ↳ Besitzt höchstens einen 
     internal bool Ready {get{lock(gate)return ready;}}  // ↳ Ist erst nach einer passenden Antwort der lokalen Modellliste wahr.
     internal bool Owned {get{lock(gate)return owned;}}  // ↳ Kennzeichnet ausschließlich Prozesse der eigenen Gruppe.
     internal ModelEndpoint? Endpoint {get{lock(gate)return endpoint;}}  // ↳ Verhindert eine Verwechslung mit einem geänderten Geräteprofil.
+    internal (bool Busy,ModelEndpoint? Ready,bool Owned) Completion{get{lock(gate)return (busy,ready?endpoint:null,owned);}}  // ↳ Kennung und Prozesszugehörigkeit unter derselben Sperre übernehmen.
 
     static string? Profile(ModelEndpoint e)=>!e.Enabled||!e.Valid()||e.Profile!=InferenceProfile.Cpu?null:e.Name switch{  // ↳ Akzeptiert ausschließlich freigegebene CPU-Profile des Pakets.
         "gemma-4-e2b-it"=>"Klein","gemma-4-12b-it"=>"Gemma4","qwen4-35b-a3b"=>"Qwen4",  // ↳ Ordnet jeder bekannten Modellkennung genau einen geprüften Satz Dateien zu.
@@ -82,7 +83,7 @@ internal sealed class ModelSetup : IDisposable  // ↳ Besitzt höchstens einen 
         return info;  // ↳ Erst Run startet den geprüften Aufruf.
     }  // ↳ Ende von Command
 
-    static bool Package(FileStream file){  // ↳ Vergleicht das Skript neben der Spiel-EXE mit der zur Bauzeit eingebetteten Fassung.
+    internal static bool Package(Stream file){  // ↳ Den geöffneten Starter oder eine Prüfkopie bytegenau mit dem eingebetteten Skript vergleichen.
         using var source=typeof(ModelSetup).Assembly.GetManifestResourceStream("Tal.Start-Modell.ps1");  // ↳ Vertraut keinem Hash aus demselben entpackten Ordner.
         if(source==null||source.Length is <=0 or >262144||file.Length!=source.Length)return false;  // ↳ Verwirft fehlende, verkürzte und erweiterte Fassungen.
         byte[] reference=new byte[(int)source.Length],actual=new byte[reference.Length];  // ↳ Liest nur die begrenzte Skriptgröße und niemals Modellgewichte.

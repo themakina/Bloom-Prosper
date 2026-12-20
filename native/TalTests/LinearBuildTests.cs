@@ -27,6 +27,7 @@ public static class LinearBuildTests  // ↳ Definiert die Klasse LinearBuildTes
     public static void Run()  // ↳ Definiert die Aktion Run
     {  // ↳ Beginn von Run
         ExtendPath();  // ↳ Kontrolliert die gemeinsame Anschlusszelle einschließlich der gezeichneten Geometrie.
+        PathCorner();  // ↳ Den Richtungswechsel nach dem bisherigen geraden Anschluss prüfen.
         Console.WriteLine("OK WEGKENNZEICHEN · gleicher Name auf zwei Wegen, Rücknahme auf Erde und Pflaster erhält nur den bestehenden Anschluss nach Laden");  // ↳ Meldet die geprüften Beläge erst nach beiden Durchläufen.
         FreeFence();  // ↳ Prüft die freie Linie und ihre tatsächliche Sperrwirkung.
         ExactPlacementChecks();  // ↳ Erfasst neu hinzukommende Katalogtypen und unterschrittene Abstände.
@@ -40,6 +41,34 @@ public static class LinearBuildTests  // ↳ Definiert die Klasse LinearBuildTes
         Console.WriteLine("OK Streckenbau · 276 Zellen, Kreuzungen, Budget, Flächenrecht, Zugänge, Schrittprüfung und einmalige Rücknahme");  // ↳ Gibt "OK Streckenbau · 276 Zellen,… aus
     }  // ↳ Ende von Run
 
+    internal static void PathCorner(){  // ↳ Dieselbe Preiskontrolle im Kurzlauf und einmal im gesamten Streckentest verwenden.
+        static CircularWalk Path(params Cell[] cm){  // ↳ Wie beim Zeichnen alle Koordinaten in Zentimetern übergeben.
+            var a=FinePoint.Split(cm[0].X,cm[0].Z);var b=FinePoint.Split(cm[^1].X,cm[^1].Z);  // ↳ Negative Meter und Lage im Feld getrennt halten.
+            return new(a.Cell,b.Cell,0,1,false){Ends=new(a.Point,b.Point),Ink=cm.Length>2?new(cm):null};  // ↳ Zwei Punkte bilden hier eine Gerade.
+        }  // ↳ Ende der Testzeichnung.
+        foreach(bool paved in new[]{false,true}){  // ↳ Auch bei umgekehrter Zeichenrichtung und Pflaster dieselbe Ecke erhalten.
+            var v=Valley.Create(17);decimal rate=paved?3:1;Cell c=new(-2,0);  // ↳ Anschluss in der Mitte des negativen Meterfelds.
+            var first=Path(new(-350,50),new(-150,50));  // ↳ Die erste Gerade kostet zwei Quadratmeter.
+            var next=paved?Path(new(-150,250),new(-150,50)):Path(new(-150,50),new(-150,250));  // ↳ Vom alten Ende aus oder darauf zu zeichnen.
+            Ok(v.BuildLine("path",[],pavers:paved,arc:first));v=Reload(v);  // ↳ Den ersten Kauf wie einen alten Bestand behandeln.
+            var old=v.At(c)!;int nextId=v.F.Next;var before=ValleyStore.Encode(v);  // ↳ Die Ecke gehört genau einem Wegstück.
+            var proposal=v.CheckLine("path",[],pavers:paved,arc:next);Ok(proposal);  // ↳ Den neuen Abschnitt vor der Zahlung prüfen.
+            Check(proposal.Message.Contains("Anschluss")&&proposal.Message.Contains(Euro.Show(rate*2))&&before.SequenceEqual(ValleyStore.Encode(v)),"Verbindliche Fläche erst nach Kauf");  // ↳ Reine Vorschau und Preis.
+            Ok(v.BuildLine("path",[],pavers:paved,arc:next));  // ↳ Beide Halbfelder am Eck zusammenführen.
+            var saved=Reload(v);var joined=saved.At(c)!;  // ↳ Die neu geschnittene Geometrie muss speicherbar sein.
+            Check(joined.Id==old.Id&&joined.Arc?.Ink?.Points.Length==3&&Math.Abs(joined.Area-1)<.0001&&saved.F.Next==nextId+2,"Eine volle Anschlussfläche und zwei neue Standorte");  // ↳ Kein Loch und keine doppelte Ecke.
+            Check(saved.F.Money==32-4*rate&&saved.S.Sites.Where(s=>s.Owner==0&&s.Kind=="path").Sum(s=>s.Price)==4*rate,"Bestand und Zahlung für vier Meter");  // ↳ Rückbauwert und tatsächlich abgezogene Beträge müssen zusammenpassen.
+            var built=ValleyStore.Encode(saved);  // ↳ Denselben zweiten Schenkel erneut zeichnen.
+            Check(!saved.BuildLine("path",[],pavers:paved,arc:next).Ok&&built.SequenceEqual(ValleyStore.Encode(saved)),"Kein Doppelkauf nach Laden");  // ↳ Die Wiederholung verändert auch die Kennungen nicht.
+            var more=Path(new(-150,250),new(-150,350),new(50,350));  // ↳ Ein Folgestück beginnt in gleicher Richtung und biegt danach ab.
+            Ok(saved.BuildLine("path",[],pavers:paved,arc:more));saved=Reload(saved);  // ↳ Eine Punktlinie führt die freie Gerade weiter.
+            Check(saved.F.Money==32-7*rate&&saved.At(new(-2,2))?.Arc?.Ink!=null,"Punktlinie ohne verlorenen Anschluss");  // ↳ Drei neue Quadratmeter gehören zum weiteren Ausbau.
+            Ok(v.UndoLine());Check(v.At(c)==old&&v.F.Money==32-2*rate&&v.F.Next==nextId+2,"Rücknahme stellt die Gerade wieder her, Kennungen bleiben verbraucht");  // ↳ Nur die letzte Erweiterung zurücknehmen.
+            var skew=Path(new(-150,50),new(-149,250));  // ↳ Die diagonale Abweichung würde auch außerhalb der Mitte neu schneiden.
+            Check(!v.BuildLine("path",[],pavers:paved,arc:skew).Ok&&v.F.Money==32-2*rate,"Keine ungeprüfte Gehrung");  // ↳ Kein heimlicher Wechsel auf ein gröberes Raster.
+        }  // ↳ Beide Beläge sind geprüft.
+        Console.WriteLine("OK WEGECKE · Kies und Pflaster, beide Zugrichtungen, vier bezahlte Meter, Punktlinie, Laden und Rücknahme");  // ↳ Nachweis zur gemeinsamen Ecke.
+    }  // ↳ Ende der Anschlussprobe.
     static void ExtendPath(){  // ↳ Das erste Ende belegt erst zehn Zentimeter der zweiten Zelle.
         static CircularWalk Straight(int a,int b){
             var start=FinePoint.Split(a,50);var end=FinePoint.Split(b,50);  // ↳ Beide Richtungen in Weltzentimetern.

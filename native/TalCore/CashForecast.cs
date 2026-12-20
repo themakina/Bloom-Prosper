@@ -148,7 +148,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         var ripe=F.Tiles.Where(t=>t.Bed&&t.Crop!="").Select(t=>(Bed:t,Day:RipeDay(t))).Where(x=>x.Day<=last)  // ↳ Initialisiert ripe mit ein Array aus F.Tiles.Where(t=>t.Bed&&t.Crop!="").Select…
             .Select(x=>(x.Bed,x.Day,Units:Game.HarvestUnits(x.Bed),Grade:Game.Grade(x.Bed))).ToArray();  // ↳ Ergänzt die Argumente von F.Tiles.Where(t=>t.Bed&&t…
         // The policy charges every insured bed for each night it still grows, as CoverNight does.
-        var insured=F.Tiles.Select(t=>(Bed:t,Premium:CoverPremium(t))).Where(x=>x.Premium>0).Select(x=>(Until:RipeDay(x.Bed),x.Premium)).ToArray();  // ↳ Initialisiert insured mit ein Array aus F.Tiles.Select(t=>(Bed:t…
+        var insured=F.Tiles.Where(t=>!t.Ready&&Covered(t)).Select(t=>(Bed:t,Until:RipeDay(t))).ToArray();  // ↳ Berücksichtigt den Frühlingswechsel auch bei heute beitragsfreiem Frostschutz.
         var list=new List<ForecastDay>(days);  // ↳ Initialisiert list mit ein neues Objekt vom Typ List<ForecastDay>
         decimal low=F.Money-spend,high=low+worth,missed=0,afterSale=0;  // ↳ Den Einmalpreis vor dem ersten Abend in beiden Varianten genau einmal abziehen.
         for(int day=today;day<=last;day++){  // ↳ Wiederholt den Schritt, solange day<=last
@@ -159,7 +159,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 .Sum(g=>MarketWorth(valued,g.Key.Crop,g.Key.Grade,g.Sum(x=>x.Units)));  // ↳ Ergänzt die Argumente von beds.GroupBy(x=>(x.Bed.Crop…
             decimal cost=beds.Sum(x=>book.Centres.GetValueOrDefault(x.Bed.Id)?.Value??0);  // ↳ Initialisiert cost mit die Summe für beds
             decimal wear=book.Assets.Sum(a=>a.Worn(day)-a.Worn(day-1));  // ↳ Initialisiert wear mit die Summe für book.Assets
-            decimal cover=insured.Where(x=>day<x.Until).Sum(x=>x.Premium);  // ↳ Initialisiert cover mit die Summe für insured.Where(x=>day<x.Until)
+            decimal cover=insured.Where(x=>day<x.Until).Sum(x=>CoverPremium(x.Bed,day));  // ↳ Initialisiert cover mit die Summe für insured.Where(x=>day<x.Until)
             if(day==today){  // ↳ Nur der aktuelle Abholabend hat einen überprüfbaren Hausbestand.
                 missed=MissedPickupRisk(low-wages-night);  // ↳ Der Vertrag wird nach der Kühlung und vor Police und Kredit abgerechnet.
                 afterSale=MissedPickupRisk(high+harvest-wages-night,true);  // ↳ Beim Verkauf zum Marktpreis bleibt keine zusätzliche Ernte zur Nachlieferung.

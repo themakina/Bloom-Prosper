@@ -3,6 +3,7 @@ using static Bloom.Result;  // ↳ Importiert Bloom.Result
 namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
 // An open piece of farm work and who holds it. Holder is empty while it is free.
+public sealed record DutyView(StaffTask? Next,int Rank,string Why,StaffTask? Skipped,string Block);  // ↳ Die persönliche Vorschau erklärt das nächste freie Ziel und die erste Sperre.
 public sealed record StaffTask(string Tool,int Site,string Title,int Units,string Holder){  // ↳ Definiert den Datensatz StaffTask
     // Why employees leave this work to the player, in a few words for the task list. Empty while they take it on their own.
     public string Kept {get;init;}="";  // ↳ Definiert die Eigenschaft Kept vom Typ string
@@ -369,14 +370,22 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     }  // ↳ Ende von PathSeconds
     // Where and when the present list of jobs ends. Goods always go home before other work.
     bool NeedsStaffFill(decimal can,decimal well,decimal need)=>well>0&&can<Math.Min(S.Water.LitresPerCan,need);  // ↳ Planung und Arbeitsbeginn verwenden dieselbe Schwelle für den Brunnenweg.
-    (Cell At,double Minute,int Carried,decimal Can,decimal Well) Projection(Worker w){  // ↳ Gibt auch den Wasserstand nach den bereits eingereihten Arbeiten zurück.
+    internal void FollowingWork(Worker w,HashSet<Cell> later){  // ↳ Nur fest eingereihte Arbeiten der aktiven Schicht betrachten.
+        if(w.Body.Jobs.Count>1||w.Body.Jobs.Count==1&&w.Body.Next==null&&w.Way.Count==0)Projection(w,later);  // ↳ Eine einzelne bereits begonnene Strecke steht im laufenden Weg.
+    }  // ↳ Weitere spontane Vergaben bleiben offen.
+    (Cell At,double Minute,int Carried,decimal Can,decimal Well) Projection(Worker w,HashSet<Cell>? later=null){  // ↳ Für die Wegeauswahl dieselben Zwischenhalte wie für die Vergabe verwenden.
         decimal can=S.Water.Can,well=S.Water.Well;  // ↳ Rechnet nur mit lokalen Mengen und verändert keine Reservierung.
         var a=w.Body;var at=a.Next??a.At;  // ↳ Initialisiert a mit w.Body
         double t=F.Minutes+(a.Next is Cell step?(1-a.Alpha)*Map.Cost(a.At,step)*ClockRate:0);  // ↳ Initialisiert t mit F.Minutes+(a.Next is Cell step?(1-a.Alpha…
         int carried=LoadUnits(w),limit=StaffLimit(w);  // ↳ Legt carried, limit vom Typ int an
         Dictionary<string,int>? uses=UpkeepRule&&a.Jobs.Count>1?[]:null;  // ↳ Nur in längeren Auftragsfolgen den bevorstehenden Verschleiß fortschreiben.
+        bool planned=later!=null&&a.Next==null&&w.Way.Count==0;  // ↳ Den schon laufenden Abschnitt nur aus dem tatsächlichen Restweg beziehen.
         void Walk(Cell goal){  // ↳ Definiert die lokale Funktion Walk
-            if(Map.Find(at,goal) is {} path){t+=PathSeconds(at,path)*ClockRate;at=goal;}  // ↳ Führt den Zweig aus, wenn Map.Find(at,goal) is {} path
+            if(Map.Find(at,goal) is {} path){  // ↳ Der Abschnitt muss heute begehbar sein.
+                if(planned)later!.UnionWith(path);  // ↳ Je Feld nur einmal zählen, auch nach erneutem Füllen der Kanne.
+                t+=PathSeconds(at,path)*ClockRate;at=goal;  // ↳ Unveränderte Zeit und Position für das folgende Ziel übernehmen.
+            }  // ↳ Ende der Wegeprüfung.
+            planned=later!=null;  // ↳ Ab dem nächsten Weg steht kein Schritt mehr fest.
         }  // ↳ Ende von Walk
         for(int i=0;i<a.Jobs.Count;i++){  // ↳ Wiederholt den Schritt, solange i<a.Jobs.Count
             var j=a.Jobs[i];  // ↳ Initialisiert j mit a.Jobs[i]
@@ -574,10 +583,22 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             if(text!=""&&!Notices.Any(n=>n.Day==F.Day&&n.Site==f.Id&&n.Text==text))AddNotice(text,BulletinKind.Warning,f.Id,"crew");  // ↳ Ruft AddNotice auf, falls text!=""&&!Notices.Any(n=>n.Day==F…
         }  // ↳ Ende von Schleife über S.Flocks
     }  // ↳ Ende von StableShort
-    void Dispatch(Worker w,double? atMinute=null){  // ↳ Nur die automatische Vergabe im laufenden Teilschritt benötigt eine abweichende Startminute.
-        var a=w.Body;  // ↳ Initialisiert a mit w.Body
-        if(!w.Auto||!w.OnDuty||(atMinute??F.Minutes)>=w.Until||a.Jobs.Count>0)return;  // ↳ Der nächste Auftrag beginnt spätestens innerhalb der laufenden Schicht.
-        StableShort(w);  // ↳ Ruft StableShort mit w auf
+    public DutyView PreviewDuty(string key){  // ↳ Die Hofleitung kann den augenblicklichen Stand prüfen, ohne einen Auftrag oder Lohn zu erzeugen.
+        if(Employee(key) is not {} w)return new(null,0,"",null,"Diese Person gehört nicht mehr zum Team.");  // ↳ Keine Auskunft für veraltete Auswahl.
+        if(!w.OnDuty||F.Minutes>=w.Until)return new(null,0,"",null,StaffStatus(w));  // ↳ Krankheit, Urlaub und Schichtende bleiben wirksam.
+        if(w.Body.Jobs.FirstOrDefault() is {} running)return new(null,0,"",null,"Zuerst abschließen · "+StaffJobTitle(running));  // ↳ Laufende Arbeit nicht durch eine geänderte Stufe ersetzen.
+        if(w.Body.Next!=null)return new(null,0,"",null,"Der laufende Wegabschnitt endet zuerst.");  // ↳ Die reguläre Suche beginnt erst mit freiem Standort.
+        var choice=ChooseDuty(w,null);  // ↳ Auch bei manueller Zuteilung ist ein Vergleich ohne Freigabe möglich.
+        if(choice.Next is not {} task)return new(null,0,"",choice.Skipped,choice.Reason==""?"Keine freie Aufgabe im gewählten Arbeitsbereich.":choice.Reason);  // ↳ Ohne passende Arbeit keine Zusage vortäuschen.
+        int rank=RankFor(w,task),own=OwnRank(w,AreaOf(task.Tool));  // ↳ Die persönliche Stufe hat Vorrang vor Hof- und Gruppenwert.
+        string why=task.Why=="vorgezogen"?task.Why:own==0?(task.Why==""||task.Why==AreaName(AreaOf(task.Tool))?"Hofstufe":task.Why):  // ↳ Ohne eigene Wahl gelten die tatsächlichen Gründe der Hofberechnung.
+            task.Due is int due&&DueRank(due)<=2&&rank==DueRank(due)?$"bis {Clock(due)}":  // ↳ Eine nahende Frist kann auch die persönliche Wahl anheben.
+            rank<own?$"wartet seit {Waited(task.Tool,task.Site)/60} h":"eigene Stufe";  // ↳ Niedrige Stufen steigen erst mit tatsächlich abgewarteten Dienststunden.
+        return new(task,rank,why,choice.Skipped,choice.Reason);  // ↳ Nur der reguläre Vergabezeitpunkt kann die Arbeit auch reservieren.
+    }  // ↳ Ein Abbruch oder eine neue Zuständigkeit wirkt sich beim nächsten Aufruf aus.
+    (StaffTask? Next,TaskOrder? Order,StaffTask? Skipped,string Reason) ChooseDuty(Worker w,double? atMinute){  // ↳ Vorschau und echte Vergabe verwenden dieselbe Auswahl und Prüfung.
+        StaffTask? skipped=null;string reason="";  // ↳ Nur die erste höher gereihte Sperre für die Erklärung merken.
+        var a=w.Body;  // ↳ Den tatsächlichen Startpunkt der Schicht verwenden.
         var at=a.Next??a.At;  // ↳ Initialisiert at mit a.Next oder ersatzweise a.At
         // The highest level first, by the person's own level where one is set. Within a level animals come before crops,
         // water and care, then the nearest place.
@@ -586,13 +607,21 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             .OrderBy(t=>RankFor(w,t)).ThenByDescending(t=>t.Why=="vorgezogen").ThenBy(t=>t.Due??int.MaxValue).ThenBy(t=>Array.IndexOf(StaffOrder,t.Tool))  // ↳ Einzeln vorgezogene Aufgaben bleiben auch vor einer ganzen Sofort-Zone.
             .ThenBy(t=>By(t.Site)!.Door is var d?Math.Max(Math.Abs(d.X-at.X),Math.Abs(d.Z-at.Z)):0).ThenBy(t=>t.Site)){  // ↳ Ergänzt die Argumente von OpenStaffTasks().Where(t=>t…
             var job=StaffJob(task.Tool,By(task.Site)!);  // ↳ Initialisiert job mit StaffJob(task.Tool,By(task.Site)!)
-            if(!QuoteStaff(w,job,atMinute).Ok)continue;  // ↳ Der verbleibende Zeitrahmen muss auch zum tatsächlichen Beginn reichen.
-            Enlist(w,job);  // ↳ Beginnt die automatisch gewählte Tätigkeit.
-            w.Began=atMinute??F.Minutes;  // ↳ Trennt die Kosten des Folgeauftrags vom abgeschlossenen Auftrag.
-            return;  // ↳ Beendet den Aufruf
-        }  // ↳ Ende von Schleife über OpenStaffTasks().Where(t=>t…
-    }  // ↳ Ende von Dispatch
-    // All jobs end here. The harvest already in the crate still goes home.
+            var quote=QuoteStaff(w,job,atMinute);  // ↳ Eignung, Wagen, Kanne, Zugang, Restzeit und Material wie bei der Zuteilung prüfen.
+            if(quote.Ok)return (task,job,skipped,reason);  // ↳ Die erste tatsächlich ausführbare Arbeit gewinnt.
+            if(skipped==null){skipped=task;reason=quote.Reason;}  // ↳ Eine spätere Blockade überschreibt den vorrangigen Grund nicht.
+        }  // ↳ Es gibt keine übernehmbare Aufgabe.
+        return (null,null,skipped,reason);  // ↳ Ein gesperrter Auftrag bleibt unverändert im Hofplan.
+    }  // ↳ Die Suche selbst erteilt keine Aufträge.
+    void Dispatch(Worker w,double? atMinute=null){  // ↳ Nur die automatische Vergabe im laufenden Teilschritt benötigt eine abweichende Startminute.
+        var a=w.Body;  // ↳ Initialisiert a mit w.Body
+        if(!w.Auto||!w.OnDuty||(atMinute??F.Minutes)>=w.Until||a.Jobs.Count>0)return;  // ↳ Der nächste Auftrag beginnt spätestens innerhalb der laufenden Schicht.
+        StableShort(w);  // ↳ Ruft StableShort mit w auf
+        if(ChooseDuty(w,atMinute).Order is not {} job)return;  // ↳ Erst die Freigabe durch die Automatik bindet die Aufgabe.
+        Enlist(w,job);  // ↳ Das ausgewählte Ziel genau einmal übernehmen.
+        w.Began=atMinute??F.Minutes;  // ↳ Bei Anschlussarbeit zählt das Ende des vorherigen Auftrags.
+    }  // ↳ Die Vorschau allein hat weder Zeit noch Geld verbraucht.
+
     void StandDown(Worker w){  // ↳ Definiert die Aktion StandDown
         var a=w.Body;  // ↳ Initialisiert a mit w.Body
         a.Jobs.Clear();a.Work=0;w.Way.Clear();  // ↳ Leert a.Jobs
