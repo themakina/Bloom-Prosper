@@ -5,6 +5,7 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 // Fixed payments are what the farm has already decided: planned shifts, loan instalments, the
 // cooling of the store and the nightly premium of a crop insurance. The harvest is what each bed may bring at the earliest, valued at
 // today's market price. Low assumes that nothing is sold, High that store and harvest are.
+public sealed record PickupBudget(SupplyDeal Contract,DealWeek Deadline,int Units,decimal Sales,decimal Bonus,decimal FeeLimit);  // ↳ Ein alternatives Szenario neben dem freien Verkauf, keine zusätzliche Einnahme.
 public sealed record ForecastDay(int Day,decimal Wages,decimal Instalment,decimal Interest,decimal Cooling,decimal Cover,  // ↳ Definiert den Datensatz ForecastDay
     int Beds,int Units,decimal Harvest,decimal HarvestCost,int Expiring,decimal Depreciation,decimal Low,decimal High)  // ↳ Übernimmt Beds vom Typ int
 {  // ↳ Beginn von ForecastDay
@@ -107,6 +108,22 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         }  // ↳ Ende des Verlaufs mit begrenzten Mitteln.
         return first;  // ↳ Null steht für keinen zusätzlichen Ausfall.
     }  // ↳ Ende der Prüfung der finanzierbaren Kühlung.
+    public IReadOnlyList<PickupBudget> ForecastPickups(){  // ↳ Für dieselbe kommende Woche wie die Betriebsrechnung, ohne neue Reservierung.
+        List<PickupBudget> result=[];  // ↳ Keine Schätzung wird ins Kassenbuch eingetragen.
+        foreach(var contract in Contracts){  // ↳ Nur bereits unterschriebene Verträge gehören in die Vorschau.
+            if(contract.Next-F.Day>=ForecastDays)break;  // ↳ Die Verträge sind nach ihrem nächsten Abend geordnet.
+            bool complete=contract.Missed==0&&contract.Notice==null;decimal price=PickupPrice(contract);  // ↳ Bei variabler Vergütung ist allein der heutige Kurs bekannt.
+            foreach(var row in RemainingDealWeeks(contract)){  // ↳ Lager und Reife einschließlich konkurrierender Zusagen genau wie im Dorfhandel aufteilen.
+                if(row.Day-F.Day>=ForecastDays)break;  // ↳ Keine Einnahme vor dem eigentlichen Abholabend.
+                int units=row.Evening.ExpectedPickup;bool full=units==contract.Units;  // ↳ Eine verfehlte Teilgrenze lässt die Ware für den Folgetermin frei.
+                complete&=full;  // ↳ Spätere Überschüsse heilen keinen ausgefallenen Abend.
+                decimal sales=full?price:units==0?0:price/contract.Units*units;  // ↳ Ältere Gesamtpreise bleiben ungeteilt. Teilzahlung nur für tatsächliche Stücke.
+                decimal bonus=complete&&row.Week==contract.Schedule.Count?contract.Bonus:0;  // ↳ Genau ein Schlussbonus bei einer durchgehend erfüllbaren Vereinbarung.
+                result.Add(new(contract,row,units,sales,bonus,full?0:contract.Penalty));  // ↳ Die mögliche Strafe hängt am einzelnen Abend und vor Ort an der vorherigen Kasse.
+            }  // ↳ Ende des Vertragsplans.
+        }  // ↳ Ende der unterschriebenen Vereinbarungen.
+        return result.OrderBy(x=>x.Deadline.Day).ToArray();  // ↳ Abwechselnde Abnehmer in der tatsächlichen zeitlichen Folge darstellen.
+    }  // ↳ Ende des Abholvergleichs.
     public MoneyForecast Forecast(int days=ForecastDays){  // ↳ Definiert Forecast mit Rückgabetyp MoneyForecast
         if(days is <1 or >28)throw new ArgumentOutOfRangeException(nameof(days));  // ↳ Lehnt die Eingabe mit ArgumentOutOfRangeException ab, falls days is <1 or >28
         var book=Books;  // ↳ Initialisiert book mit Books

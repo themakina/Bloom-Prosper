@@ -533,6 +533,25 @@ static class DealTests  // ↳ Definiert die Klasse DealTests
         }  // ↳ Ende der Abrechnungsvarianten.
         Console.WriteLine("OK ABHOLMENGE · 1 bis 8 je Abend, erste Lücke, Preisaufschlüsselung, zwei Abende mit und ohne Teilmenge nach Laden");  // ↳ Nur nach vollständiger Kassenprüfung ausgeben.
     }  // ↳ Ende der Mengenprobe.
+    static void PickupBudgetChecks(){  // ↳ Fünf Kürbisse dürfen im Finanzvergleich nicht für acht Zahlungen stehen.
+        const string k="pumpkin";var v=Valley.Create(263);v.F.Money=200;Supply(v,k,5,1);  // ↳ Beide Betriebe schöpfen aus dem gleichen Hausvorrat.
+        var mill=v.DealQuote(k,new(2,2){Start=2,Stake=40},true,quantity:2,buyer:"mill");Good(v.SignDeal(mill));  // ↳ Am letzten Abend nimmt die Mühle auch ein Stück mit.
+        var inn=v.DealQuote(k,new(2,2){Start=1},quantity:2,buyer:"inn");Good(v.SignDeal(inn,true));  // ↳ Das Gasthaus erwartet an beiden Abenden vollständige Mengen.
+        var saved=ValleyStore.Encode(v);var week=v.ForecastPickups();var free=v.Forecast();  // ↳ Der alternative Verlauf ersetzt keinen Wert im unveränderten Standardplan.
+        Check(week.Select(r=>r.Deadline.Day).SequenceEqual(new[]{2,3,4,5})&&week.Select(r=>r.Units).SequenceEqual(new[]{2,2,0,1})&&  // ↳ Die zweite Vollmenge fehlt, das Reststück bleibt bis zur Mühle.
+            week.Select(r=>r.Sales).SequenceEqual(new[]{inn.Price,mill.Price,0,mill.Price/2})&&week.All(r=>r.Bonus==0)&&  // ↳ Kein Bonus bei jeweils einem unvollständigen Abend.
+            week.Select(r=>r.FeeLimit).SequenceEqual(new[]{0m,0m,inn.Penalty,mill.Penalty}),"Einzelne Mengen, Erlöse und Risiken je Abend");  // ↳ Keine Strafe aus dem kumulierten Saldo.
+        Check(free.High==200+free.Stock&&free.Low==200&&saved.SequenceEqual(ValleyStore.Encode(v)),"Kein zusätzlicher Lagerverkauf und keine vorgezogene Strafe");  // ↳ Der Vergleich bleibt ohne Zahlungswirkung.
+        var safe=Reload(v);Supply(safe,k,3,1);var paid=safe.ForecastPickups();  // ↳ Drei weitere Stücke sichern beide Schlussboni.
+        Check(paid[2].Bonus==inn.Bonus&&paid[3].Bonus==mill.Bonus&&paid.All(r=>r.FeeLimit==0),"Beide Boni nur bei voller Prognose");  // ↳ Auch bei anderer Strafstufe gilt der vereinbarte Betrag.
+        Good(safe.CancelDeal(safe.QuoteDealExit(safe.Deal!)!));safe=Reload(safe);  // ↳ Der aufgegebene Abend und sein möglicher Bonus verschwinden.
+        Check(safe.ForecastPickups().Select(r=>r.Deadline.Day).SequenceEqual(new[]{2,3,5})&&safe.ForecastPickups().Sum(r=>r.Bonus)==mill.Bonus,"Kündigung betrifft nur den ausgewählten Betrieb");  // ↳ Der Nachbarvertrag bleibt abrechenbar.
+        Until(ref v,2);foreach(var plan in week){  // ↳ Tatsächliche Kasse und Ausgabe über vier Abende mit ausreichender Deckung vergleichen.
+            decimal money=v.F.Money;Good(v.Finish());v=Reload(v);  // ↳ Nach jeder Buchung das Ereignis auf dem geladenen Stand prüfen.
+            Check(v.F.Money==money+plan.Sales-plan.FeeLimit&&Booked(v,"Lieferungen",true)==plan.Sales&&Booked(v,"Vertragsstrafe",false)==plan.FeeLimit,"Vertragsvergleich stimmt mit dem Abend überein");  // ↳ Der Hof konnte jede vereinbarte Strafe vollständig tragen.
+        }  // ↳ Ende der vier Zahlungsabende.
+        Console.WriteLine("OK ABHOLBUDGET · fünf Kürbisse über vier Abende, Beträge und Strafen nach Laden, getrennte Schlussboni, Kündigung und keine Doppelzählung im Marktwert");  // ↳ Erst nach der letzten realen Zahlung ausgeben.
+    }  // ↳ Ende der Budgetprobe.
     static void RiskShares(){  // ↳ Beide Geldbeträge bleiben auch bei erneuter Vertragsprüfung an dieselbe Stufe gebunden.
         const string k="radish";var seed=Valley.Create(263);seed.F.Money=200;  // ↳ Acht Radieschen ergeben an diesem Morgen 121,20 Euro.
         var cycle=new DealCycle(2,1){Start=1};var raw=ValleyStore.Encode(seed);  // ↳ Die beiden Abende erlauben einen getrennten Vergleich nach der ersten Zahlung.
@@ -1131,6 +1150,7 @@ static class DealTests  // ↳ Definiert die Klasse DealTests
         MissedBeforeRepayment();  // ↳ Prüft gleichzeitig fällige Lieferung und Rate.
         MinimumGrade();  // ↳ Prüft die Gütewahl vor dem Standardablauf.
         Quantities();  // ↳ Prüft die vereinbarte Stückzahl vor den unterschiedlichen Vorlaufzeiten.
+        PickupBudgetChecks();  // ↳ Der Finanzvergleich prüft dieselben Übergaben wie die Warenplanung.
         RiskShares();  // ↳ Sämtliche Stufen mit tatsächlicher Zahlung prüfen.
         FullCalendar();  // ↳ Die vollständige belegbare Laufzeit ohne überlappende Abende prüfen.
         MarketNights();  // ↳ Variable Erlöse getrennt vom unveränderten Festpreis prüfen.

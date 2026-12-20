@@ -188,6 +188,24 @@ public partial class Main  // ↳ Definiert die Klasse Main
         LoadWorld(original);yield return 0;  // ↳ Die vorhandene Probe setzt vor der tatsächlichen Aussaat fort.
         GD.Print("OK SAATFROST 3D · vier Abende vor der Aussaat, Frost und Güte B, Vergleich mit A, Laden, keine Buchung");  // ↳ Nur nach beiden vollständigen Folgen ausgeben.
     }  // ↳ Ende des Vergleichs im Saatplan.
+    IEnumerable<int> PickupBudgetChecks(){  // ↳ Der Finanzvergleich muss auch bei einem zweiten Vertrag auf die richtige Seite führen.
+        phase="Abholbudget";int previous=Desk.Text;Desk.Text=120;LoadWorld(Valley.Create(263));yield return 0;  // ↳ Fünf tägliche Termine und ein weiterer Betrieb am letzten Abend der Woche.
+        var first=V.DealQuote("pumpkin",new(5,1){Start=1},quantity:1,buyer:"inn");Must(V.SignDeal(first).Ok,"Abholungen an Tag zwei bis sechs");  // ↳ Die fünfte Pflicht steht auf der zweiten Seite.
+        var other=V.DealQuote("pumpkin",new(1,7){Start=6,Spot=true},true,quantity:2,buyer:"mill");Must(V.SignDeal(other).Ok,"Am siebten Tag holt die Mühle ab");  // ↳ Die Minderlieferung muss zum passenden Betrieb führen.
+        var before=ValleyStore.Encode(V);LoadWorld(ValleyStore.Decode(before));yield return 0;  // ↳ Der Rückweg wird im geladenen Stand geprüft.
+        Open("ledger");yield return 0;Hit("Betrieb");yield return 0;Hit("Prognose");yield return 0;  // ↳ Auf dem echten Weg durch das Hofbuch.
+        Hit("Abholungen");yield return 0;Ui.AuditPremium();Hit("Abholbudget Tag 6");yield return 0;  // ↳ Vergleich mit der fünften Lieferung.
+        Must(Ui.ShownPickup is {Units:0,Sales:0,Bonus:0,Deadline.Day:6} risk&&risk.FeeLimit==first.Penalty,"Mögliche Strafe am richtigen Abend");  // ↳ Die Forderung wurde noch nicht gebucht.
+        Hit("Abholabend prüfen");yield return 0;yield return 0;Ui.AuditPremium();  // ↳ Der erste Betrieb muss zur letzten Seite der Planung führen.
+        Must(Panel=="village"&&Ui.DealByEvening&&Ui.FirstVisibleDealRow==4&&Ui.DealRows[4].Day==6,"Später Abend auf der zweiten Seite");  // ↳ Kein Sprung zur ersten offenen Woche.
+        Hit("Zur Prognose");yield return 0;yield return 0;Must(Ui.ShownPickup?.Deadline.Day==6,"Gewählter Tag nach Rückkehr");  // ↳ Rückkehr soll nicht erneut die erste Zeile wählen.
+        Hit("Abholbudget Tag 7");yield return 0;Must(Ui.ShownPickup?.Contract.Buyer=="mill","Nächster Abnehmer");  // ↳ Beide holen Kürbisse ab.
+        Hit("Abholabend prüfen");yield return 0;yield return 0;Must(Ui.DealRows.Single().Day==7,"Wirklich der einzelne Termin der Mühle");  // ↳ Die frühere Abholung darf nicht die Auswahl verdrängen.
+        Hit("Zur Prognose");yield return 0;yield return 0;Hit("Kassenvergleich");yield return 0;  // ↳ Auch der normale Prognoseweg muss erreichbar bleiben.
+        Must(Ui.ShownPickup==null&&Ui.EnterpriseView.Tab==4&&before.SequenceEqual(ValleyStore.Encode(V)),"Kein Kassen- oder Warenzugriff bei der Prüfung");  // ↳ Einsehen und Blättern sind keine Unterschrift.
+        Desk.Text=previous;LoadWorld(Valley.Create(263));yield return 0;  // ↳ Alte Schrift wiederherstellen.
+        GD.Print("OK ABHOLBUDGET 3D · 120 % · Prognose, fünfter Abend auf Seite zwei, anderer Betrieb, Rückkehr zur Auswahl nach Laden ohne Buchung");  // ↳ Erst nach den beiden vollständigen Wegen melden.
+    }  // ↳ Ende der Prüfung aus dem Hofbuch.
     IEnumerable<int> StakeChecks(){  // ↳ Die Eurowerte müssen unmittelbar auf eine andere Vereinbarung reagieren.
         phase="Abholanteil";int previous=Desk.Text;Desk.Text=120;LoadWorld(Valley.Create(263));yield return 0;  // ↳ Alte Höfe verwenden ohne Auswahl die bisherige volle Stufe.
         V.F.Money=200;var before=ValleyStore.Encode(V);Open("village");yield return 0;if(!Ui.DealView){Hit("Liefervertrag");yield return 0;}  // ↳ Bis zur ausdrücklichen Zusage bleibt die Kasse unberührt.
@@ -1150,6 +1168,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         AddTomato();Open("village");yield return 0;  // ↳ Die letzte freie Lagereinheit ersetzt die Ernte.
         Must(Ui.DealRows.All(w=>w.NightRisk==0)&&Ui.DealHarvestNote.Contains("Einlagerung"),"Passende Ersatzware hebt die Warnung auf");  // ↳ Der tatsächliche Frost auf dem Beet löst keine pauschale Warnung aus.
         foreach(int frame in DealCycleChecks())yield return frame;  // ↳ Prüft zusätzlich die Wahl und die laufenden Termine nach dem Laden.
+        foreach(int frame in PickupBudgetChecks())yield return frame;  // ↳ Die alternative Vorschau für die kommenden sieben Tage mit der Vertragskarte abgleichen.
         foreach(int frame in StakeChecks())yield return frame;  // ↳ Freiwillige Bonus- und Strafwahl vor der Laufzeitprobe prüfen.
         foreach(int frame in LongSeriesChecks())yield return frame;  // ↳ Die größte Zahl an Abenden und den Rückweg zum Wochenplan prüfen.
         foreach(int frame in MarketRateChecks())yield return frame;  // ↳ Die neue Auswahl und frühere Einnahmen in derselben Karte prüfen.

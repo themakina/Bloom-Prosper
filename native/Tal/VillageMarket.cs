@@ -23,8 +23,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     bool addingDeal;  // ↳ Ein weiterer Entwurf verändert die laufenden Verträge erst nach eigener Bestätigung.
     SupplyDeal? DisplayDeal=>addingDeal?null:selectedDeal??V.Deal;  // ↳ Der nächste Abholabend bleibt das übliche Einstiegsziel.
     internal string DealConflict {get;private set;}="";  // ↳ Text des ersten zusätzlich gefährdeten Abends für die sichtbare Gegenprobe.
+    int focusDeadline;  // ↳ Nur für den direkten Sprung von der Betriebsrechnung zum ausgewählten Abholabend.
     void SelectAgreement(SupplyDeal? selected){  // ↳ Teilt den Rückweg aus Handel und Betriebsübersicht mit der Vertragsliste.
-        exitOffer=null;  // ↳ Ein Abnehmerwechsel beendet die unverbindliche Kündigungsvorschau.
+        exitOffer=null;focusDeadline=0;  // ↳ Ein Abnehmerwechsel beendet die unverbindliche Kündigungsvorschau.
         selectedDeal=selected;addingDeal=selected==null&&V.Deal!=null;  // ↳ Ein ausdrücklich neuer Vertrag beginnt bei den bisherigen Standardbedingungen.
         draftBuyer=null;draftQuantity=null;draftGrade=1;draftCycle=DealCycle.Standard;ResetPartial();dealChart=false;  // ↳ Keine fremden Bedingungen aus dem vorherigen Vertrag übernehmen.
         ChartGood(selected?.K??ChartProduct);dealStamp=null;  // ↳ Prüft alle Termine und Preise erneut.
@@ -65,7 +66,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Definiert die Aktion ChartGood
 
     internal void BrowseMarket(){  // ↳ Definiert die Aktion BrowseMarket
-        exitOffer=null;  // ↳ Ein neuer Besuch verlangt eine neue Entscheidung.
+        exitOffer=null;focusDeadline=0;  // ↳ Ein neuer Besuch verlangt eine neue Entscheidung.
         selectedDeal=null;addingDeal=false;draftBuyer=null;  // ↳ Jeder Besuch beginnt bei der nächsten im Hof gespeicherten Zusage.
         draftGrade=1;draftQuantity=null;dealChart=false;  // ↳ Ein neuer Besuch beginnt ohne übernommene Gütewahl.
         draftPartial=false;  // ↳ Bei einem neuen Besuch beginnt jedes Angebot ohne Teilabholung.
@@ -80,7 +81,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         var region=F.World;  // ↳ Initialisiert region mit F.World
         var o=region.Open;  // ↳ Initialisiert o mit region.Open
         Modal(200,88,1200,708,$"{S.Village}     /     Tag {F.Day}     /     {Euro.Show(F.Money)}","Dorfhandel");  // ↳ Ruft Modal auf
-        LinkButton(926,124,187,42,"Zum Handel",detailReturn is {} link&&link.Farm==V?link.Back:()=>App.Open("shop"));  // ↳ Nach der Vorratsprüfung die gekürzte Menge erhalten, sonst wie gewohnt den Handel öffnen.
+        if(detailReturn is {} link&&link.Farm==V)LinkButton(926,124,187,42,link.Label,link.Back,size:16);  // ↳ Auch aus der Kassenprognose den passenden Rückweg benennen.
+        else LinkButton(926,124,187,42,"Zum Handel",()=>App.Open("shop"));  // ↳ Nach der Vorratsprüfung die gekürzte Menge erhalten, sonst wie gewohnt den Handel öffnen.
         LinkButton(1128,124,170,42,"Hofbuch",()=>App.Open("ledger"));  // ↳ Ruft LinkButton auf
         DrawLine(new(804,218),new(804,762),Line,1.5f);  // ↳ Ruft DrawLine auf
         ChoiceButton(235,211,118,41,"Anfragen",()=>dealView=false,!dealView,control:"Kaufanfragen");  // ↳ Ruft ChoiceButton auf
@@ -343,6 +345,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         }  // ↳ Ende der Ernteangabe.
         if(pageSource!=DealRows){  // ↳ Bei einem neuen Vertrag oder einer neuen Berechnung zuerst den ersten offenen Abend zeigen.
             pageSource=DealRows;FirstVisibleDealRow=0;  // ↳ Eine alte Seite darf nicht in eine andere Vereinbarung hineinreichen.
+            if(focusDeadline>0){  // ↳ Der Nutzer hat im Kassenvergleich einen konkreten Tag ausgewählt.
+                int hit=DealRows.ToList().FindIndex(row=>row.Day==focusDeadline);FirstVisibleDealRow=Math.Max(0,hit)/4*4;focusDeadline=0;  // ↳ Bei entfallenem Termin auf die erste Seite zurückfallen.
+            }  // ↳ Ende des einmaligen Sprungs.
             pageLabels=DealRows.Count<=4?[]:Enumerable.Range(0,(DealRows.Count+3)/4).Select(i=>{  // ↳ Vier Zeilen lassen Platz für alle bisherigen Hinweise und Bedientasten.
                 int start=4*i,end=Math.Min(start+3,DealRows.Count-1);  // ↳ Die letzte Seite darf weniger als vier Termine zeigen.
                 string warn=gap!=null&&gap.Week>=DealRows[start].Week&&gap.Week<=DealRows[end].Week?" · Lücke":"";  // ↳ Erste kumulierte Lücke auch in der Seitenauswahl finden.
