@@ -98,7 +98,7 @@ Mit dem gleichen Hof, Filter und Ausschnitt die angezeigten Treffer und die Bild
 ## Ego-Ansicht
 
 - **BP-100.03.** Die Ego-Ansicht ist eine reine Kameraart. Schritte laufen über den Gehbefehl des Kerns (`Valley.EgoStep`), der nur einen reinen Laufweg ersetzt. Geprüft sind Kern (`--handgriffe`, OK EGOSCHRITT) und Client (`--tal-ego`, OK EGOANSICHT) unter Linux ohne Bildausgabe. Offen: Windows, echte Maus und Touchpad, Bildeindruck auf einer Grafikkarte, Gehen durch die Markthalle, ein gefangener Mauszeiger und Hände im Bild.
-- Schritte folgen dem Wegeraster von 1 m. An Zäunen, Beeträndern und Pflanzen hält die Person am letzten freien Feld, ein Gleiten an Kanten fehlt. Bei Handgriffen dreht der Blick noch nicht mit der Laufrichtung.
+- Schritte folgen dem Wegeraster von 1 m. An Zäunen, Beeträndern und Pflanzen hält die Person am letzten freien Feld, ein Gleiten an Kanten fehlt. Bei Handgriffen dreht der Blick nur waagerecht mit, die Neigung bleibt.
 - Die eigene Figur ist in der Ego-Ansicht unsichtbar und wirft keinen Schatten. Ein Klick knapp vor die eigenen Füße kann die eigene Personenkarte öffnen.
 
 ## Wie wirken Hochbeete im Spiel?

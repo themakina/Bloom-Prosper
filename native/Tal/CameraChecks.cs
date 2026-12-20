@@ -180,6 +180,12 @@ public partial class Main  // ↳ Definiert die Klasse Main
         var release=WorldView.Locate(V.Player);  // ↳ Ort beim Loslassen.
         for(int i=0;i<120&&(V.Player.Jobs.Count>0||V.Player.Next!=null);i++){w.Move(Vector2.Zero,h);V.Advance(h);w.Display(V,h,false);w.Camera(V,h);}  // ↳ Taste losgelassen.
         Must(V.Player.Jobs.Count==0&&V.Player.Next==null&&WorldView.Locate(V.Player).DistanceTo(release)<1.5f,"Anhalten nach dem begonnenen Schritt");  // ↳ Die Person bleibt kurz nach dem Loslassen stehen.
+        // Ein Weg aus dem Menü: Der Blick dreht in die Laufrichtung, hier zurück zum Ausgangsfeld.
+        Must(V.Order("walk",at).Ok,"Weg zurück zum Ausgangsfeld");  // ↳ Gewöhnlicher Gehbefehl wie „Hingehen“.
+        for(int i=0;i<42;i++){V.Advance(h);w.Display(V,h,false);w.Camera(V,h);}  // ↳ Siebzig Hundertstel Sekunden unterwegs.
+        var back=-w.Eye.GlobalBasis.Z with{Y=0};  // ↳ Blickrichtung auf dem Boden.
+        Must(back.Normalized().Dot(new Vector3(-free.Item1,0,-free.Item2))>.6f,"Blick folgt dem Weg aus dem Menü");  // ↳ Der Blick zeigt in die neue Laufrichtung.
+        for(int i=0;i<240&&(V.Busy||V.Player.Next!=null);i++){V.Advance(h);w.Display(V,h,false);w.Camera(V,h);}  // ↳ Bis zur Ankunft.
         // Zurück in die Hofansicht über dem neuen Standort.
         KeyPress(Key.Y);yield return 0;  // ↳ Taste Y schaltet zurück.
         Must(!w.Ego&&w.FigureOf(V,V.Player)!.Visible&&Mathf.IsEqualApprox(w.Eye.Fov,44f)&&Mathf.IsEqualApprox(w.Distance,24)&&Mathf.IsEqualApprox(w.Pitch,.85f),"Rückkehr zur Hofansicht");  // ↳ Abstand, Neigung und Bildwinkel wie vorher, Figur sichtbar.
@@ -201,6 +207,6 @@ public partial class Main  // ↳ Definiert die Klasse Main
         for(int i=0;i<12;i++){w.Move(axis,h);w.Camera(V,h);}  // ↳ Taste vor bei laufender Arbeit.
         Must(V.Player.Jobs.SequenceEqual(work)&&w.EgoNote=="Erst den laufenden Auftrag abschließen.","Arbeit bleibt bei Ego-Schritten");  // ↳ Gehen ersetzt nie Arbeit und nennt den Grund.
         w.LeaveEgo();  // ↳ Zurück zur Hofansicht.
-        GD.Print("OK EGOANSICHT · Taste Y und Kameramenü, Auge im Kopf, Blick drehen und neigen, Gehen und Anhalten über den Gehbefehl, Arbeit bleibt, Spielstand unverändert, Rückkehr zur Hofansicht");  // ↳ Belegzeile der Clientprobe.
+        GD.Print("OK EGOANSICHT · Taste Y und Kameramenü, Auge im Kopf, Blick drehen und neigen, Gehen und Anhalten über den Gehbefehl, Blick folgt dem Weg aus dem Menü, Arbeit bleibt, Spielstand unverändert, Rückkehr zur Hofansicht");  // ↳ Belegzeile der Clientprobe.
     }  // ↳ Ende von EgoChecks
 }  // ↳ Ende von Main

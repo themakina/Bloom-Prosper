@@ -238,7 +238,7 @@ Werkzeug, Kontextmenü und Inspektor (BP-134.03 und BP-134.04) verwenden dieselb
 
 - **Mausblick.** Zeiger auf Wunsch fangen, Fadenkreuz in der Bildmitte, Linksklick auf das Objekt unter dem Fadenkreuz öffnet dieselben Handgriffe. Drehrichtung und Tempo aus **Steuerung & Touchpad** übernehmen.
 - **Hände und Werkzeug im Bild.** Hacke, Kanne, Korb und Saattüte der laufenden Arbeit vor der Kamera zeigen, ohne die übrige Figur. Kopfbewegung beim Gehen abschaltbar unter **F4 → Weniger Bewegung**.
-- **Blick bei Handgriffen.** Auf dem Weg zum Objekt dreht der Blick sanft in die Laufrichtung und bei der Arbeit zum Objekt, solange der Spieler nicht selbst dreht.
+- **Blick bei Handgriffen.** Seit der ersten Stufe dreht der Blick auf Wegen aus dem Menü in die Laufrichtung und bei der Arbeit zum Objekt. Offen ist ein leichtes Senken des Blicks zur Arbeit am Boden.
 - **Markthalle, Fachmarkt und Dorf.** Schritte innerhalb der Halle und an Regalen mit denselben Kassen- und Warenwegen. Türen, Tore und Treppen ohne eigene Bewegungsregel.
 - **Abnahme.** Ein Hoftag vom Säen bis zum Verkauf ausschließlich aus der Ego-Ansicht unter Windows mit Maus, Touchpad und Gamepad.
 

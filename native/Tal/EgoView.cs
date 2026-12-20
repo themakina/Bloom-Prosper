@@ -13,6 +13,8 @@ public partial class WorldView  // ↳ Ergänzt die Hofansicht um die Ego-Ansich
     float? distanceBeforeEgo,pitchBeforeEgo,fovBeforeEgo;  // ↳ Abstand, Neigung und Bildwinkel der Hofansicht vor dem Wechsel.
     float egoWait;  // ↳ Restzeit bis zum nächsten Schrittbefehl, damit gehaltene Tasten nicht jedes Bild neu planen.
     string egoRefused="";  // ↳ Zuletzt gemeldete Ablehnung, damit eine gehaltene Taste den Grund nur einmal nennt.
+    Cell? egoSet;  // ↳ Letztes selbst gesetztes Schrittziel, auch das Halteziel beim Loslassen.
+    float egoHold;  // ↳ Sekunden, in denen der Blick nach eigenem Drehen nicht nachgeführt wird.
     const float EgoReach=1.8f,EgoFov=68f,EgoLimit=1.25f;  // ↳ Schrittweite vor der Person, Bildwinkel und größte Blickneigung.
 
     internal void ToggleEgo(){if(Ego)LeaveEgo();else EnterEgo();}  // ↳ Schaltet zwischen Hofansicht und Ego-Ansicht um.
@@ -40,6 +42,7 @@ public partial class WorldView  // ↳ Ergänzt die Hofansicht um die Ego-Ansich
     // Blick mit Maus, Touchpad oder Tasten: Drehen ändert die Himmelsrichtung, Neigen hebt oder senkt den Blick.
     void EgoTurn(float heading,float tilt){  // ↳ Wendet Dreh- und Neigeeingaben auf den eigenen Blick an.
         Yaw=Mathf.Wrap(Yaw-Mathf.DegToRad(heading),-Mathf.Pi,Mathf.Pi);  // ↳ Dieselbe Drehrichtung wie in der Hofansicht.
+        if(heading!=0||tilt!=0)egoHold=1.6f;  // ↳ Eigenes Drehen hat Vorrang vor dem Nachführen des Blicks.
         EgoPitch=Math.Clamp(EgoPitch-Mathf.DegToRad(tilt),-EgoLimit,EgoLimit);  // ↳ Steiler neigen senkt den Blick wie in der Hofansicht.
     }  // ↳ Ende von EgoTurn
 
@@ -52,7 +55,7 @@ public partial class WorldView  // ↳ Ergänzt die Hofansicht um die Ego-Ansich
             // Beim Loslassen bleibt die Person nach dem begonnenen Fußschritt stehen, statt den Rest des Ziels zu laufen.
             if(EgoGoal is Cell last&&self.Jobs.Count==1&&self.Jobs[0] is {Tool:"walk"} walk&&walk.Goal==last){  // ↳ Nur ein selbst gesetzter Schritt wird verkürzt.
                 var stop=self.Next??self.At;  // ↳ Das Feld des laufenden Fußschritts.
-                if(stop!=last)valley.EgoStep(stop);  // ↳ Endet dort über denselben Gehbefehl.
+                if(stop!=last&&valley.EgoStep(stop).Ok)egoSet=stop;  // ↳ Endet dort über denselben Gehbefehl.
             }  // ↳ Ende von Bedingung zum Anhalten
             EgoGoal=null;egoWait=0;egoRefused="";return;  // ↳ Die nächste Taste plant sofort und darf den Grund erneut nennen.
         }  // ↳ Ende von Bedingung ohne Taste
@@ -66,7 +69,7 @@ public partial class WorldView  // ↳ Ergänzt die Hofansicht um die Ego-Ansich
             if(goal==self.At&&self.Next==null)continue;  // ↳ Das eigene Feld ist kein Schritt.
             if(goal==EgoGoal&&self.Jobs.Count>0)return;  // ↳ Unverändertes Ziel braucht keinen neuen Befehl.
             var result=valley.EgoStep(goal);  // ↳ Kernbefehl mit Prüfung auf Region, freien Platz und laufende Arbeit.
-            if(result.Ok){EgoGoal=goal;EgoNote=egoRefused="";return;}  // ↳ Angenommen: Die Person geht los.
+            if(result.Ok){EgoGoal=egoSet=goal;EgoNote=egoRefused="";return;}  // ↳ Angenommen: Die Person geht los.
             if(result.Message!=egoRefused)EgoNote=egoRefused=result.Message;  // ↳ Ein neuer Grund wird einmal zur Anzeige weitergegeben.
             if(self.Jobs.Count>0&&self.Jobs.Exists(j=>j.Tool!="walk"))return;  // ↳ Bei laufender Arbeit nützt ein kürzerer Schritt nichts.
         }  // ↳ Ende von Schleife über die Schrittweiten
@@ -79,6 +82,7 @@ public partial class WorldView  // ↳ Ergänzt die Hofansicht um die Ego-Ansich
         bool drawn=figure!=null&&IsInstanceValid(figure);  // ↳ Die Figur kann direkt nach einem Hofwechsel noch fehlen.
         var feet=drawn?figure!.GlobalPosition:OnGround(Person.Drawn(v,self));  // ↳ Standpunkt genau wie die gezeichnete Figur, auch auf Hochbeet und Hang.
         float head=drawn?figure!.HeadHeight:1.55f;  // ↳ Augenhöhe der jeweiligen Figur.
+        FollowPath(v,self,feet,dt,instant);  // ↳ Bei Wegen aus dem Menü und bei der Arbeit dreht der Blick mit.
         var forward=new Vector3(-MathF.Sin(Yaw),0,-MathF.Cos(Yaw));  // ↳ Blickrichtung auf dem Boden.
         var eye=feet+Vector3.Up*(head-.05f)+forward*.14f;  // ↳ Auge knapp vor dem Gesicht, damit kein Kopf im Bild steht.
         var gaze=(forward*MathF.Cos(EgoPitch)+Vector3.Up*MathF.Sin(EgoPitch)).Normalized();  // ↳ Blickrichtung mit Neigung.
@@ -91,4 +95,19 @@ public partial class WorldView  // ↳ Ergänzt die Hofansicht um die Ego-Ansich
         RenderingServer.GlobalShaderParameterSet("bp_focus",new Vector4(eye.X+gaze.X*6,eye.Y+gaze.Y*6,eye.Z+gaze.Z*6,6));  // ↳ Schärfe sechs Meter voraus.
         RevealPlayer(v,eye,dt,instant);  // ↳ Zuvor ausgeblendete Gebäude werden wieder sichtbar.
     }  // ↳ Ende von EgoCamera
+
+    // Läuft die Person einen Weg aus dem Menü oder arbeitet sie an einem Objekt, dreht der Blick sanft mit.
+    // Eigene Schritte mit W, A, S und D und eigenes Drehen bleiben unverändert.
+    void FollowPath(Valley v,Agent self,Vector3 feet,float dt,bool instant){  // ↳ Führt den Blick bei Handgriffen nach.
+        egoHold=Math.Max(0,egoHold-dt);  // ↳ Zählt die Vorrangzeit nach eigenem Drehen herunter.
+        if(egoHold>0||EgoGoal!=null||self.Jobs.Count==0)return;  // ↳ Ohne Auftrag oder bei eigenen Schritten bleibt der Blick stehen.
+        if(self.Jobs.Count==1&&self.Jobs[0] is {Tool:"walk"} walk&&walk.Goal==egoSet)return;  // ↳ Auch der Rest eines eigenen Schritts dreht nicht.
+        Vector3 toward;  // ↳ Richtung, in die der Blick zeigen soll.
+        if(self.Next is Cell next)toward=new Vector3(next.X-self.At.X,0,next.Z-self.At.Z);  // ↳ Unterwegs in Laufrichtung.
+        else if(v.By(self.Jobs[0].Id) is {} site&&self.Jobs[0].Tool!="walk")toward=Locate(site)-new Vector3(feet.X,0,feet.Z);  // ↳ Bei der Arbeit zum Objekt.
+        else return;  // ↳ Sonst bleibt der Blick, wie er ist.
+        if(toward.LengthSquared()<.04f)return;  // ↳ Kein Drehen bei Zielen direkt unter den Füßen.
+        float goal=Mathf.Atan2(-toward.X,-toward.Z);  // ↳ Dieselbe Himmelsrichtung wie die Blickrichtung (−sin, −cos).
+        Yaw=Mathf.Wrap(Mathf.LerpAngle(Yaw,goal,instant?1:1-MathF.Exp(-3*dt)),-Mathf.Pi,Mathf.Pi);  // ↳ Sanftes Nachdrehen ohne Sprung.
+    }  // ↳ Ende von FollowPath
 }  // ↳ Ende von WorldView
