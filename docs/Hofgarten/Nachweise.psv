@@ -845,3 +845,12 @@ gasthausfahrt|TalCore/Freight.cs|TalTests/ShowTests.cs|Dorfkartekern|OK GASTHAUS
 gasthausfahrt3d|Tal/FreightWindow.cs|Tal/ShowChecks.cs|Dorfkartespiel|OK GASTHAUSFAHRT 3D ·|ShowChecks
 speisekarte|TalCore/Chronicle.cs|TalTests/ShowTests.cs|Dorfkartekern|OK SPEISEKARTE ·|MenuHistory
 speisekarte3d|Tal/ChronicleWindow.cs|Tal/ShowChecks.cs|Dorfkartespiel|OK SPEISEKARTE 3D ·|ShowChecks
+punktsicht|Tal/PointSeeds.cs|Tal/PointSeedChecks.cs|Spielgefuehlspiel|OK PUNKTSICHT ·|SeedSightChecks
+folgeschicht|Tal/StaffWindow.cs|Tal/MorningChecks.cs|Spielgefuehlspiel|OK FOLGESCHICHT 3D ·|NextShiftChecks
+beetzeichen|TalCore/FirstSale.cs|TalTests/BreedingTests.cs|Spielgefuehlkern|OK BEETZEICHEN ·|HarvestHints
+feuchtezeichen|Tal/Planner.cs|Tal/WorldChecks.cs|Spielgefuehlspiel|OK FEUCHTEZEICHEN ·|NursingChecks
+reifezeichen|Tal/Planner.cs|Tal/BreedingChecks.cs|Spielgefuehlspiel|OK REIFEZEICHEN ·|BreedingChecks
+pflegevergleich|TalCore/CrewWork.cs|TalTests/WorkforceTests.cs|Spielgefuehlkern|OK PFLEGEVERGLEICH ·|CareComparison
+pflegevergleich3d|Tal/MorningPanel.cs|Tal/MorningChecks.cs|Spielgefuehlspiel|OK PFLEGEVERGLEICH 3D ·|CareComparisonChecks
+bewuchsvergleich|TalCore/Succession.cs|TalTests/HabitatTests.cs|Bewuchsvergleichkern|OK BEWUCHSVERGLEICH ·|ReplayYears
+versuchsschutz|TalCore/Trials.cs|TalTests/WorkforceTests.cs|Spielgefuehlkern|OK VERSUCHSSCHUTZ ·|StudyReservations
