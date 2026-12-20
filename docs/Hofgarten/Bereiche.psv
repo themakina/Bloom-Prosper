@@ -258,6 +258,10 @@
 103 032 091|Kerntest|native/TalTests|HeatTests
 103 032 091|Kern|native/TalCore|DownpourSpell
 103 032 091|Kerntest|native/TalTests|DownpourTests
+103 005 069 087|Kern|native/TalCore|WeatherStation
+103 005 087|Kerntest|native/TalTests|StationTests
+103 087 105|Client|native/Tal|SkyPanel
+103 087 105|Clienttest|native/Tal|SkyChecks
 091 103 042 066|Clienttest|native/Tal|FrostChecks
 064|Client|native/Tal|LoadComparison
 065 021|Client|native/Tal|MaterialWindow
