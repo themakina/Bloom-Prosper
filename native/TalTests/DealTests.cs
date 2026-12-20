@@ -527,6 +527,30 @@ static class DealTests  // ↳ Definiert die Klasse DealTests
         }  // ↳ Ende der Abrechnungsvarianten.
         Console.WriteLine("OK ABHOLMENGE · 1 bis 8 je Abend, erste Lücke, Preisaufschlüsselung, zwei Abende mit und ohne Teilmenge nach Laden");  // ↳ Nur nach vollständiger Kassenprüfung ausgeben.
     }  // ↳ Ende der Mengenprobe.
+    static void ParallelPickups(){  // ↳ Zwei Betriebe verlangen dieselbe Ware an abwechselnden Abenden.
+        const string k="pumpkin";var v=Valley.Create(263);v.F.Money=200;Supply(v,k,5,1);  // ↳ Fünf Kürbisse decken zwei volle und eine halbe Abholung.
+        var mill=v.DealQuote(k,new(2,2){Start=2},true,quantity:2,buyer:"mill");  // ↳ Die später fällige Mühle unterschreibt zuerst.
+        Check(mill.Ok&&mill.First==3&&mill.Last==5&&mill.FirstGap==null&&!v.DealQuote(k,mill.Schedule,buyer:"cafe").Ok,"Nur passende Abnehmer");  // ↳ Ein anderer Betrieb ohne Interesse darf nicht zugreifen.
+        Good(v.SignDeal(mill));var raw=ValleyStore.Encode(v);  // ↳ Die erste Unterschrift darf durch die zweite nicht ersetzt werden.
+        var conflict=v.DealQuote(k,new(2,2){Start=2},quantity:2,buyer:"inn");  // ↳ Der einzige Hausabholbeleg des Abends ist bereits vergeben.
+        Check(!conflict.Ok&&conflict.Block.Contains("Tag 3")&&!v.SignDeal(conflict,true).Ok,"Bereits besetzter Übergabeabend");  // ↳ Auch eine Risikobestätigung übergeht keine belegte Rampe.
+        var inn=v.DealQuote(k,new(2,2){Start=1},quantity:2,buyer:"inn");  // ↳ Ein früherer Abend darf die spätere Ware nur nach einem ausdrücklichen Hinweis binden.
+        Check(inn.Ok&&inn.Price!=mill.Price&&inn.DisplacedDay==5&&inn.DisplacedUnits==1&&!v.SignDeal(inn).Ok&&raw.SequenceEqual(ValleyStore.Encode(v)),"Frühere Zusage gefährdet die Mühle");  // ↳ Der erste Fehlabend der Mühle bleibt bis zur Bestätigung unverändert.
+        Good(v.SignDeal(inn,true));v=Reload(v);  // ↳ Die echte Freigabe bindet beide Abnehmer und beide Preisbelege.
+        var both=v.Contracts.ToArray();var rows=both.SelectMany(d=>v.RemainingDealWeeks(d)).OrderBy(r=>r.Day).ToArray();  // ↳ Gemeinsamer Zeitstrahl aus den getrennten Vertragstabellen.
+        Check(both.Length==2&&both[0].Buyer=="inn"&&both[1].Buyer=="mill"&&rows.Select(r=>r.Evening.Stock).SequenceEqual([5,3,1,1])&&  // ↳ Bei fehlender Vollmenge bleibt ein Stück für den anderen Abnehmer.
+            rows.Select(r=>r.Evening.ExpectedPickup).SequenceEqual([2,2,0,1])&&v.DealPriority().Risk?.Day==4,"Keine Mehrfachnutzung nach Laden");  // ↳ Fünf Stück werden höchstens einmal verbraucht.
+        var duplicate=Reload(v);duplicate.S.FurtherDeals!.Add(duplicate.Deal!);Reject(duplicate);  // ↳ Keine zusätzlichen Termine durch mehrfache Referenzen beim Speichern.
+        var changed=Reload(v);changed.S.FurtherDeals![0].Price+=.01m;Reject(changed);Check(!changed.Finish().Ok,"Geänderte zweite Zusage");  // ↳ Auch eine spätere Abholung ist vor Tagesabschluss geschützt.
+        Good(v.Finish());v=Reload(v);decimal money=v.F.Money;  // ↳ Noch keine Bewegung vor dem ersten Abholtag.
+        foreach(var (buyer,taken,price,fee) in new[]{("inn",2,inn.Price,0m),("mill",2,mill.Price,0m),("inn",0,0m,inn.Penalty),("mill",1,mill.Price/2,mill.Penalty)}){  // ↳ Vergleich mit unabhängig erwarteten Tageswerten.
+            Check(v.Deal is {} due&&due.Next==v.F.Day&&due.Buyer==buyer,"Richtiger nächster Abnehmer");  // ↳ Nicht die Reihenfolge der Unterschriften entscheidet.
+            int stock=v.Stock;Good(v.Finish());v=Reload(v);money+=price-fee;  // ↳ Nach jedem Wechsel auf dem gespeicherten Hof weiterspielen.
+            Check(v.Stock==stock-taken&&v.F.Money==money&&Booked(v,"Lieferungen",true)==price&&Booked(v,"Vertragsstrafe",false)==fee&&Booked(v,"Vertragsbonus",true)==0,"Abrechnung "+buyer);  // ↳ Weder doppelter Ertrag noch zweite Strafe.
+        }  // ↳ Ende der vier Übergaben.
+        Check(v.Deal==null&&v.S.FurtherDeals==null&&v.Stock==0,"Beide Zusagen beendet");  // ↳ Kein leerer Zusatzbestand im Speicherformat.
+        Console.WriteLine("OK PARALLELABHOLUNG · Gasthaus und Mühle, fünf Kürbisse, Abholungen 2, 2, 0, 1, belegter Abend, bestätigte Lücke, getrennte Preise und Strafen nach Laden");  // ↳ Eindeutiger Nachweis beider Preiswege.
+    }  // ↳ Ende der parallelen Abholprüfung.
     static void WideDates(){  // ↳ Vergleicht jede angebotene Kombination und spielt die Grenzen über echte Abholungen.
         const string k="tomato";var farm=Valley.Create(263);farm.F.Money=200;  // ↳ Die Höfe beginnen bei demselben Markt und Geldstand.
         var original=ValleyStore.Encode(farm);var standard=farm.DealQuote(k);int count=0;  // ↳ Nur der Termin ändert sich zwischen den Angeboten.
@@ -991,6 +1015,7 @@ static class DealTests  // ↳ Definiert die Klasse DealTests
         MissedBeforeRepayment();  // ↳ Prüft gleichzeitig fällige Lieferung und Rate.
         MinimumGrade();  // ↳ Prüft die Gütewahl vor dem Standardablauf.
         Quantities();  // ↳ Prüft die vereinbarte Stückzahl vor den unterschiedlichen Vorlaufzeiten.
+        ParallelPickups();  // ↳ Prüft konkurrierende Ware einschließlich der tatsächlichen Geldbewegung.
         WideDates();  // ↳ Längste und kürzeste Folgen vor den historischen Standardproben prüfen.
         FirstDates();  // ↳ Vergleicht die zusätzlichen Ersttermine mit den bisherigen Folgen.
         Cycles();  // ↳ Prüft die echte Auswahl und Auszahlung vor dem Belegvergleich.
