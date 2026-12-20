@@ -175,6 +175,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
     internal void LoadWorld(Valley v){  // ↳ Definiert die Aktion LoadWorld
         if(World!=null)Ui.DropSetupChoice();  // ↳ Ein anderer oder erneut geladener Hof übernimmt keine ausstehende Profilfreigabe.
         ClearPointSeeds();  // ↳ Übernimmt keine unbestätigten Saatpunkte in die nächste Ansicht.
+        Ui.ResetGardenLimits();  // ↳ Auch beim erneuten Laden desselben Hofs beginnt der Vergleich im Spiel neu.
         Ui.ResetFreight();  // ↳ Beim Laden Rücksprünge, Angebote und Touren des alten Hofs freigeben.
         Ui.ResetNameTries();  // ↳ Auch zwei Höfe mit derselben Ausgangswelt haben getrennte Namensfolgen.
         Ui.ForgetPaint();  // ↳ Beim Laden eines Hofs beginnt die Liste bezahlter Farben leer.

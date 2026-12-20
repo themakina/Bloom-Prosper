@@ -161,7 +161,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Hint("Die Auswahl prüft die Last des Spiels. CPU, GPU oder Hybrid stellst du beim Start des Dienstes ein.",158,e.Profile==InferenceProfile.Cpu?636:705,534,Fade,18,25);  // ↳ Erklärt die getrennte Hardwarewahl mit Platz für die zusätzliche Grafikspeichergrenze.
         T("Wartezeit und Benchmark",773,302,614,26,Milk,false,true);  // ↳ Ordnet die beiden unterschiedlichen Grenzen im Spiel ein.
         Hint("Das Dienstlimit schließt die Warteschlange ein. Für die Gartenhilfe gilt immer die kürzere Frist.",773,357,614,Sub,18,24);  // ↳ Eine längere Gartenfrist verlängert nie das Dienstlimit.
-        Hint("Du kannst beim Pflanzenrat, beim Sitzplatz und in der Morgenrunde jederzeit selbst wählen.",773,421,614,Sub,18,24);  // ↳ Manuelle Eingaben bleiben auch während einer Anfrage möglich.
+        if(e==Device&&LateGardenActions is {Length:>0} names){  // ↳ Nur der gespeicherten Konfiguration den tatsächlich beobachteten Verzug zuordnen.
+            T(names,773,421,614,18,Ochre);  // ↳ Alle drei Hilfen passen auch bei großer Schrift oberhalb der Auswahlliste.
+            T(GardenNext,773,447,614,18,Sub);  // ↳ Die empfohlene Handlung behält eine eigene Zeile.
+        }else Hint("Du kannst beim Pflanzenrat, beim Sitzplatz und in der Morgenrunde jederzeit selbst wählen.",773,421,614,Sub,18,24);  // ↳ Auch einen Profilentwurf ohne fremden Messwert erläutern.
         Choice("model.garden",773,487,614,["Gartenhilfe · 1,4 s (Standard)","Gartenhilfe · 3 s"],e.LongerGardenAdvice?1:0,i=>{  // ↳ Bietet ausschließlich die zwei festgelegten Wartezeiten an
             StopBenchmark();draftDevice=draftDevice with{LongerGardenAdvice=i==1};  // ↳ Verwirft den alten Bericht und ändert vor dem Speichern nur den Entwurf
         },"Für Pflanzenrat, Sitzplatz und Morgenrunde. Ein kürzeres Dienstlimit gilt weiter. Du kannst sofort selbst wählen.");  // ↳ Gilt weder für automatische Entscheidungen noch als neue Freigabe

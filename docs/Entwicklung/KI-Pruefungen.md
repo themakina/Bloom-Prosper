@@ -75,6 +75,21 @@ Alle Versuche wurden versandt. Es gab keine Sperre, keinen Zwischenspeichertreff
 
 Alle Versuche wurden versandt. Es gab keine Sperre, keinen Zwischenspeichertreffer und kein Warteende vor Versand.
 
+### Frist im laufenden Hof abgleichen
+
+Am 20.12.2026 lief eine gesonderte Kurzprobe mit dem [Spielcode 30d321e70ff8](https://github.com/themakina/Bloom-Prosper/commit/30d321e70ff8c8f09fb1c16bd4f31ff8ed0acf1e284b356c137b67cfef824e32) unter Linux. Der vor dem Einchecken gebaute Quellstand der Spielprojekte entspricht dem verlinkten Commit. Für CPU, Gemma 4 E2B IT, Quantisierung, Server und Godot gelten die [Parameter der Messreihe](#messung-wiederholen). Die Probe prüft, wann der Hinweis für die betroffene Hilfe gesetzt wird.
+
+Je Frist einmal mit neu gestartetem Dienst beginnen. Dann den Dienst neu starten und nach einem nicht gewerteten Einlauf die Fristen zweimal paarweise vergleichen. Im zweiten Paar die Reihenfolge wechseln. Die drei Hilfen rufen jeweils einen frischen Hof auf. Die zusätzliche Zeile `GARTENHINWEIS` vor `GARTENMODELL` meldet den Zustand der Hilfe im Spiel. Die Probe enthält keine persönliche Sichtprüfung.
+
+| Dienst | Frist | Versandt | Rechtzeitig gültig | Zeitlimit | Fristvermerke |
+|---|---:|---:|---:|---:|---:|
+| Erster Lauf | 1,4 s | 3 | 3 | 0 | 0 |
+| Erster Lauf | 3 s | 3 | 3 | 0 | 0 |
+| Warm | 1,4 s | 6 | 3 | 3 | 3 |
+| Warm | 3 s | 6 | 6 | 0 | 0 |
+
+Im warmen Lauf mit kurzer Frist stand der Hinweis einmal beim Pflanzenrat und zweimal in der Morgenrunde. Beim Sitzplatz gab es keine Verspätung. In allen 15 rechtzeitigen Fällen entsprach der Vorschlag der Kernwahl. Bei drei Zeitüberschreitungen blieb die manuelle Wahl frei. Keine der Anfragen buchte einen Auftrag. Die Stichprobe erlaubt keine Empfehlung für eine Windows-GPU oder die dauerhafte Änderung der Frist.
+
 ### Gerätefenster und andere Aufgaben
 
 Einen eigenen Dienst mit den gleichen Serverparametern starten. Der zweite Lauf verwendet den bereits laufenden Dienst. Die drei Gartenhilfen aus dem Fristvergleich werden hierbei getrennt betrachtet.

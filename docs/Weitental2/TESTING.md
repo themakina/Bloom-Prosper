@@ -1,5 +1,29 @@
 # 1.4.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Gartenberatung und Schichten für morgen
+
+[Spielcode db824b641bb6](https://github.com/themakina/Bloom-Prosper/commit/db824b641bb667e16ce2c1631810ff99ed91beb8d7692326023da8a8fc3a36ab) · [Prüfstand fedd0db50c70](https://github.com/themakina/Bloom-Prosper/commit/fedd0db50c7008ed48268a84ac0567add9ab173b6f757867b4145cee2e93761e) · [Linux-Protokoll](Tests31/Gartenfrist-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Gartenfrist-Linux.txt 'Fristvermerk im laufenden Spiel und Gerätekurztest mit vorgegebenen Antworten unter Linux. Keine Hardwarewertung.' --regen --tal-regen --mind --tal-mind --geraeteprobe --tal-kauf --tal-betrieb --preiswege --preisschutz --regeln --tal-regeln --logik-personal
+```
+
+**Team → Schicht → Morgen.** In der [Bedienprobe](../../native/Tal/MorningChecks.cs) übernehmen Enno und Tomke auf Hof 263 bereits die Pflege. Beide für den Folgetag ab 08:00 Uhr vormerken. Das [Personalfenster](../../native/Tal/StaffWindow.cs) bleibt bei Enno. Der Weg über Mehr, Personal, zwei einzelne Buchungen und Schließen braucht fünf Eingaben. Die getrennte Probe mit Personenwechsel nach Arbeitsende braucht sechs. Beide Wege betreffen zwei und vier Stunden. Das ist keine Messung der Bedienzeit oder des gesamten Pflegeaufwands.
+
+1. Bei 77,68 € Kassenstand wechseln 22,32 € in zwei Schritten aus den zusätzlichen Vorschlägen zu den geplanten Löhnen. Der rechnerische Rest nach allen Löhnen beträgt 55,36 €. Beide Vormerkungen absagen. Pflege, Gießkanne, Lohnzettel und Kasse bleiben unverändert.
+2. Mit beiden Zusagen bis 08:05 Uhr ausruhen, um 07:59 Uhr speichern und laden. Bis zum Dienstbeginn steht kein neuer Lohn im Buch. Beim Aufstehen sind beide Kräfte im Dienst. Die Kasse ist um genau 22,32 € gesunken. In der zweiten Fortsetzung dieselbe Buchung nach direktem Tagesabschluss prüfen.
+3. Auf dem zweiten Hof mit drei Aushilfen, einem Euro und 120 % Schrift prüfen. Eine Schicht ist für morgen gebucht, eine weitere möglich und die dritte durch eine Buchung für heute gesperrt. Der Fehlbetrag bezieht sich nur auf die beiden morgigen Löhne. Vorschläge aus dem vorherigen Hof dürfen nicht übernommen werden.
+
+**Gerätefenster → Leistung und Test.** Das [Messprotokoll mit lokalem Modell](../Entwicklung/KI-Pruefungen.md#direkte-gartenhilfen-mit-lokalem-dienst) vergleicht die beiden Gartenfristen. Die [Bedienprobe](../../native/Tal/MindDeskChecks.cs) prüft mit einem kontrollierten Dienst die Hinweise im laufenden Spiel.
+
+1. Die Anfrage im Pflanzenrat tatsächlich an den Prüfdienst übergeben. Die Gartenfrist verstreichen lassen. Die Handbedienung bleibt frei.
+2. Eine rechtzeitige Antwort in der Morgenrunde abholen. Im Gerätefenster sechs rechtzeitige Testantworten erzeugen. Bei 120 % Schrift nennt die [erste Hinweiszeile](../../native/Tal/DeviceWindow.cs) weiterhin den Pflanzenrat. Die zweite bietet einen Versuch mit drei Sekunden oder die eigene Wahl an. F1 erklärt, weshalb ein erfolgreicher Kurztest und eine verpasste Frist im Spiel zusammenpassen.
+3. Den [Gerätetest](../../native/TalCore/DeviceBenchmark.cs) erneut starten und beim ersten Aufruf ein Dienstzeitlimit simulieren. Der Pflanzenrat bleibt sichtbar. Die zweite Zeile verweist jetzt auf das Testergebnis und die freie Wahl. Die Anleitung in F1 bietet keinen Versuch mit drei Sekunden mehr an. Die gespeicherte Frist bleibt unverändert.
+4. Beim Sitzplatz nach einem Zeitlimit von Hand wählen. Erst eine frische, rechtzeitige und zulässige Antwort derselben Hilfe löscht ihren Hinweis. Beim Laden eines Hofs oder Speichern eines geänderten Geräteprofils entfallen alle Vermerke.
+5. Vor dem Versand gesperrte Anfragen und bewusstes Abbrechen gesondert prüfen. Die gespeicherte Frist, Freigaben, Geld und Waren dürfen sich durch den Hinweis nicht ändern.
+
+Der [Fristvermerk](../../native/Tal/PlantCounsel.cs) bezieht sich auf das Abholen der Antwort im Spiel. Das Spiel hält nur die Namen der betroffenen Hilfen im Arbeitsspeicher. Entzieht man einer Hilfe die Freigabe, entfällt ihr Hinweis. Die Probe misst keine Modellleistung und belegt keine Antwortzeit auf einem Zielgerät.
+
 ## Die Erbsencharge für das Gasthaus wählen
 
 [Spielcode c35dcef46200](https://github.com/themakina/Bloom-Prosper/commit/c35dcef462006cecb2a9ff61eed2430ef31982e3823529f12d35daf6b09ef7af) · [Prüfstand c2da388fef90](https://github.com/themakina/Bloom-Prosper/commit/c2da388fef90b2acdade8b86c90c78c84674ec64e077f5c606e6ac298b10b6c7) · [Linux-Protokoll](Tests31/Gasthauswahl-Linux.txt)

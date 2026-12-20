@@ -22,6 +22,7 @@ public sealed class DeviceBenchmark(ModelEndpoint device,MindService service,Fun
     long started;  // ↳ Erfasst den Zeitpunkt unmittelbar vor der Einreihung.
     long Now=>clock?.Invoke()??Environment.TickCount64;  // ↳ Misst verstrichene Echtzeit unabhängig vom Spieltempo.
     public bool NeedsLoad=>!Done&&pending==null;  // ↳ Fordert Messwerte nur vor einem neuen Auftrag an.
+    public bool AllTimely=>Done&&timely==Total;  // ↳ Erst sechs gültige und rechtzeitige Antworten bestätigen den Kurztest.
     public bool Done {get;private set;}  // ↳ Verhindert weitere Aufträge nach Abschluss oder Abbruch.
     public string Summary {get;private set;}="Probe bereit";  // ↳ Zeigt Fortschritt, Empfehlung oder Sperrgrund ohne Eingabedaten.
     int TestSeconds=>Math.Min(device.Seconds,6);  // ↳ Verwendet dieselbe Dienstgrenze für den Prüfauftrag und die Erklärung.

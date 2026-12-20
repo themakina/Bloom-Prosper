@@ -260,6 +260,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende von GuideSheet
     internal (string Steps,string Risk) ToolHelp(string key){  // ↳ Erklärt zuerst das aktive Werkzeug und die Folgen der nächsten Handlung.
         var info=Explanation.All[key];  // ↳ Ermittelt info für GuideSheet.
+        if(key=="settings"&&DeviceHelp&&draftDevice==Device&&GardenDelay is {Length:>0} delay)  // ↳ Nur das aktuelle gespeicherte Profil erklärt die Beobachtung im Hof.
+            return (delay+" Auch nach sechs schnellen Testantworten gilt die Frist im Spiel.",  // ↳ Benennt die betroffene Hilfe trotz eines erfolgreichen Kurztests.
+                "Das Dienstlimit zählt die Warteschlange mit. Du kannst sofort selbst wählen. Eine frische gültige Antwort derselben Hilfe vor der Frist löscht den Hinweis.");  // ↳ Eine andere Hilfe oder eine bereits gespeicherte Antwort genügt nicht.
         if(key=="settings"&&DeviceHelp)  // ↳ Lässt die allgemeine Bedienhilfe außerhalb des Gerätefensters unverändert
             return ("Unter „Leistung und Test“ wählst du CPU, GPU oder Hybrid passend zum Dienst. Das Profil prüft nur die Last. "+  // ↳ Die Auswahl verlagert keine Berechnung auf die Grafikkarte.
                 (draftDevice!=Device?"Entwurf noch nicht aktiv. Vor dem Test speichern.":  // ↳ Eine offene Änderung hat Vorrang vor Ratschlägen zum gespeicherten Profil.

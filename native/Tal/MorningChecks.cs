@@ -42,6 +42,53 @@ public partial class Main  // ↳ Definiert die Klasse Main
     }  // ↳ Ende von MorningChecks
 
     IEnumerable<int> NextShiftChecks(){  // ↳ Setzt den unveränderten Vergleich vor dessen Ladeprobe in einem eigenen Zweig fort.
+        phase="Teamvorschau im laufenden Dienst";  // ↳ Prüft die Planung getrennt von der Gestenzählung nach Dienstende.
+        var active=ValleyStore.Encode(V);  // ↳ Hält laufende Pflege, Kanne und heutige Lohnzahlungen vor der Vorschau fest.
+        var tasks=V.Crew.Select(w=>(w.Key,w.Body.Work,Jobs:w.Body.Jobs.ToArray())).ToArray();  // ↳ Hält jede aktive Pflegetätigkeit ohne spätere Einträge im Hofjournal fest.
+        var payroll=V.Payroll.ToArray();  // ↳ Vergleicht die vorhandenen Lohnzettel auch nach beiden Absagen.
+        double now=V.F.Minutes;  // ↳ Die Bedienung des Teamfensters darf keine Pflegezeit verbrauchen.
+        decimal ennoCost=Valley.ShiftWage(V.Employee("enno")!.Rate,120),tomkeCost=Valley.ShiftWage(V.Employee("tomke")!.Rate,240);  // ↳ Rechnet die zugesagten Stunden getrennt nach.
+        void Tomorrow(bool enno,bool tomke,bool loaded=false){  // ↳ Vergleicht sichtbare Vorschläge und tatsächliche Zusagen pro Person.
+            Must(Ui.StaffView.Person=="enno"&&Ui.TomorrowRows.Count==2,"Zwei Personen ohne Wechsel der Auswahl");  // ↳ Auch die zweite Zeile bleibt vom selben Fenster aus erreichbar.
+            void Row(string key,int minutes,decimal cost,bool booked){  // ↳ Erwartet die individuellen Zeiten des ersten Tages.
+                string source=booked?"Gebucht":loaded?"Standard":"Gemerkt";  // ↳ Nur bestätigte Schichten wandern mit dem Spielstand.
+                Must(Ui.TomorrowRows.TryGetValue(key,out var row)&&row==(480,minutes,cost,booked,"",source),  // ↳ Prüft Beginn, Dauer, Lohn, Zusage, Sperrgrund und Herkunft zusammen.
+                    $"Vorschau für {key} · erwartet {source} und {minutes} Minuten · angezeigt {row}");  // ↳ Gibt abweichende Zeilendaten zur Diagnose aus.
+                var shift=V.Employee(key)!.Booked;  // ↳ Kontrolliert die echte Buchung unabhängig von der Zeile.
+                Must(booked?shift is {Day:2,Start:480}&&shift.Minutes==minutes:shift==null,"Falsche Vormerkung für "+key);  // ↳ Eine einzelne Zusage darf keine zweite Person buchen.
+            }  // ↳ Ende der Einzelkontrolle.
+            Row("enno",120,ennoCost,enno);Row("tomke",240,tomkeCost,tomke);  // ↳ Ein zweistündiger und ein vierstündiger Dienst beginnen jeweils um acht Uhr.
+            decimal promised=V.MiraDue(2)+(enno?ennoCost:0)+(tomke?tomkeCost:0);  // ↳ Rechnet alle bereits eingeplanten Löhne genau einmal.
+            decimal extra=(enno?0:ennoCost)+(tomke?0:tomkeCost);  // ↳ Freie Vorschläge zählen nur in die zusätzliche Prognose.
+            Must(Ui.TeamTomorrow==(promised,extra,V.F.Money-promised-extra)&&V.Forecast(2).Days[1].Wages==promised,  // ↳ Der Kassenplan darf nur bestätigte Schichten enthalten.
+                $"Morgenlohn doppelt oder vorzeitig eingeplant · zugesagt {promised} · zusätzlich {extra} · Anzeige {Ui.TeamTomorrow}");  // ↳ Meldet Soll und Ist der Kostenübersicht.
+            Must(V.F.Day==1&&V.Payroll.Count==2&&V.WagesToday==22.32m&&V.F.Money==77.68m,"Vorschau oder Zusage verändert die heutigen Löhne");  // ↳ Schließt Vorschüsse und Rückerstattungen aus.
+            if(!loaded)Must(V.F.Minutes==now&&V.Crew.All(w=>w.OnDuty),"Vorschau unterbricht den laufenden Dienst");  // ↳ Der heutige Dienst läuft unabhängig von morgen weiter.
+            Ui.AuditPremium();  // ↳ Prüft auch den Wechsel zwischen Buchung und Absage auf überlappende Bedienflächen.
+        }  // ↳ Ende des Planvergleichs.
+        int direct=0;  // ↳ Nur den direkten Bedienweg bis zum Schließen der bestätigten Vorschau zählen.
+        IEnumerable<int> BookFromTeam(string label){  // ↳ Dieselbe Mausbedienung wie beim Vergleich mit Personenwechsel.
+            foreach(var frame in BrushClick(label))yield return frame;  // ↳ Eine vollständig ausgeführte Geste pro Schaltfläche.
+            direct++;  // ↳ Die folgenden Absagen gehören nicht zur Buchung.
+        }  // ↳ Ende der Eingabezählung für die Vorschau.
+        foreach(string label in new[]{"Mehr","Personal"})foreach(var frame in BookFromTeam(label))yield return frame;  // ↳ Öffnet das Team über den Spielweg während beider Schichten.
+        Tomorrow(false,false);  // ↳ Beide aktiven Kräfte sind für morgen frei.
+        Must(active.SequenceEqual(ValleyStore.Encode(V)),"Reine Vorschau hat den Hof verändert");  // ↳ Vor der ersten Zusage bleiben auch Hofjournal und Reservierungen unverändert.
+        foreach(var frame in BookFromTeam("Schicht morgen buchen"))yield return frame;  // ↳ Bestätigt nur die ausgewählte Person.
+        Tomorrow(true,false);  // ↳ Die zweite Kraft steht weiter als ungebundener Vorschlag bereit.
+        foreach(var frame in BookFromTeam("Morgen buchen tomke"))yield return frame;  // ↳ Bestätigt den zweiten Vorschlag direkt in seiner Zeile.
+        Tomorrow(true,true);  // ↳ Beide Beträge stehen nun im Kassenplan und keiner mehr unter Vorschlägen.
+        foreach(var frame in BookFromTeam("×"))yield return frame;  // ↳ Das Fenster nach der zweiten Zusage schließen.
+        Must(Panel==""&&direct==5&&Planned()&&V.F.Minutes==now,"Zwei Zusagen, fünf Gesten und keine vergangene Hofzeit");  // ↳ Gleiche Einzelzusagen wie beim Weg über die Personenauswahl.
+        foreach(string label in new[]{"Mehr","Personal"})foreach(var frame in BrushClick(label))yield return frame;  // ↳ Die Absagen unabhängig von der ursprünglichen Ansicht prüfen.
+        Tomorrow(true,true);  // ↳ Beim Wiederöffnen beide Vormerkungen genau einmal rechnen.
+        foreach(var frame in BrushClick("Morgen absagen tomke"))yield return frame;  // ↳ Nimmt nur die zweite Zusage zurück.
+        Tomorrow(true,false);  // ↳ Die erste Vormerkung bleibt in voller Höhe erhalten.
+        foreach(var frame in BrushClick("Buchung absagen"))yield return frame;  // ↳ Nimmt auch die Zusage der ausgewählten Kraft zurück.
+        Tomorrow(false,false);  // ↳ Trotz der beiden Absagen bleibt der heutige Lohn gebucht.
+        foreach(var frame in BrushClick("×"))yield return frame;  // ↳ Stellt die Ausgangsansicht vor dem bisherigen Vergleich wieder her.
+        Must(V.Payroll.SequenceEqual(payroll)&&V.CanHolder==V.Employee("tomke")&&tasks.All(t=>V.Employee(t.Key) is {} w&&w.Body.Work==t.Work&&  // ↳ Lässt Buchungsnachrichten zu und schützt Lohnzettel, Kanne und Arbeitsfortschritt.
+            w.Body.Jobs.SequenceEqual(t.Jobs)),"Pflege, Gießkanne oder Lohnzettel nach den Absagen verändert");  // ↳ Verlangt dieselben Arbeitsketten für beide Aushilfen.
         phase="Pflegevergleich · Folgeschichten";  // ↳ Trennt die Planung von der ersten Einstellung und der Pflege.
         V.Advance((721-V.F.Minutes)/Valley.ClockRate);  // ↳ Wartet im Test bis eine Minute nach der längeren Schicht.
         Must(V.F.Day==1&&V.StaffTotals.Tasks==6&&V.S.Water.Total==19&&V.Crew.All(w=>!w.OnDuty&&w.Auto&&w.Booked==null),"Erster Dienst vollständig beendet");  // ↳ Der Folgetag ist noch nicht beauftragt.
@@ -60,7 +107,17 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(clicks==6&&Panel==""&&V.F.Day==1&&V.F.Minutes==minute&&Speed==speed&&Paused==paused,"Vollständige Organisation ohne Zeitwechsel");  // ↳ Prüft die Zahl der tatsächlich benötigten Eingaben.
         bool Planned()=>V.Employee("tomke") is {Auto:true,Booked:{Day:2,Start:480,Minutes:240}}&&V.Employee("enno") is {Auto:true,Booked:{Day:2,Start:480,Minutes:120}};  // ↳ Hält Beginn und beide Dauern exakt fest.
         Must(Planned()&&V.Payroll.Count==2&&V.F.Money==cash&&cash==77.68m,"Morgen vorgemerkt, heute kein weiterer Lohn");  // ↳ Die zwei ersten Löhne bleiben unverändert.
-        byte[] booked=ValleyStore.Encode(V);  // ↳ Sichert nur die beiden ausdrücklich bestätigten Folgeschichten.
+        byte[] booked=ValleyStore.Encode(V);  // ↳ Beide Wege über Mitternacht beginnen mit identischen Vormerkungen.
+        var night=ValleyStore.Decode(booked);  // ↳ Eine Kopie ruht bis nach dem nächsten Arbeitsbeginn.
+        Must(night.StartRest(2,485).Ok,"Bis fünf nach acht ausruhen");  // ↳ Den regulären Heimweg und die Nacht durchlaufen.
+        night.Advance((1440-night.F.Minutes+479)/Valley.ClockRate);  // ↳ Eine Minute vor Schichtbeginn erneut laden.
+        night=ValleyStore.Decode(ValleyStore.Encode(night));  // ↳ Den Spielstand während der Ruhezeit prüfen.
+        decimal beforeShift=night.F.Money;  // ↳ Tagesabrechnung und Arbeitslohn getrennt vergleichen.
+        Must(night.F.Day==2&&night.Sleeping&&night.WagesToday==0&&night.Payroll.Count==2,"Vor dem Aufstehen keine vorzeitige Lohnbuchung");  // ↳ Noch kein Lohn für morgen.
+        night.Advance(7/Valley.ClockRate);  // ↳ Die beiden Dienste beginnen, bevor die eigene Figur aufsteht.
+        Must(!night.Resting&&night.Payroll.Count==4&&night.Crew.All(w=>w.OnDuty&&w.Booked==null)&&  // ↳ Nur die zwei neuen Löhne buchen und beide Vormerkungen lösen.
+            night.WagesToday==22.32m&&night.F.Money==beforeShift-22.32m,"Zwei Löhne beim Schichtbeginn im Schlaf");  // ↳ Einmal je Person mit unabhängiger Kassenkontrolle.
+  // ↳ Sichert nur die beiden ausdrücklich bestätigten Folgeschichten.
         Ui.OpenStaff(0,"enno");yield return 0;  // ↳ Prüft außerhalb der Messung auch einen abweichenden Wunschbeginn.
         foreach(string label in new[]{"Buchung absagen","Beginn später","Schicht morgen buchen","×"})foreach(var frame in BrushClick(label))yield return frame;  // ↳ Eine geänderte Wahl muss ausdrücklich bestätigt werden.
         Must(V.Employee("enno")?.Booked is {Day:2,Start:510,Minutes:120},"Geänderter Beginn ohne Übernahme fremder Dauer");  // ↳ Nur diese Person erhält die Änderung.
@@ -69,6 +126,11 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(V.Employee("enno")?.Booked is {Start:510,Minutes:120}&&V.F.Money==cash,"Persönliche Uhrzeit und Dauer wieder angeboten");  // ↳ Keine Abbuchung bei Absage oder Wiederholung.
         LoadWorld(ValleyStore.Decode(booked));yield return 0;  // ↳ Kein Übertrag der späteren Auswahl in eine frühere Speicherung.
         Must(Planned(),"Nur die gespeicherte Buchung gilt");Ui.OpenStaff(0,"enno");yield return 0;  // ↳ Erst nach Absage erscheint die freie Auswahl.
+        Tomorrow(true,true,true);  // ↳ Die bestätigten Stunden überstehen das Laden ohne zusätzlich berechneten Vorschlag.
+        foreach(var frame in BrushClick("Morgen absagen tomke"))yield return frame;  // ↳ Gibt nach dem Laden nur die nicht ausgewählte Schicht frei.
+        Tomorrow(true,false,true);  // ↳ Die freie Kraft erscheint mit Standardwerten, die Zweistundenzusage bleibt bestehen.
+        foreach(var frame in BrushClick("Morgen buchen tomke"))yield return frame;  // ↳ Stellt die zweite Zusage für den anschließenden Vergleich wieder her.
+        Tomorrow(true,true,true);  // ↳ Erst die erneute Bestätigung erhöht den fest eingeplanten Betrag.
         foreach(string label in new[]{"Buchung absagen","Schicht morgen buchen","×"})foreach(var frame in BrushClick(label))yield return frame;  // ↳ Wählt die Ausgangswerte im geladenen Hof.
         Must(V.Employee("enno")?.Booked is {Start:480,Minutes:240}&&V.F.Money==cash,"Nach Laden wieder vier Stunden ab acht Uhr");  // ↳ Der Speicher kennt keine versteckte Vorbelegung.
         Ui.OpenStaff(0,"enno");yield return 0;  // ↳ Ändert den Regler vor dem echten Hofwechsel.
@@ -79,6 +141,19 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(V.Employee("enno")?.Booked==null,"Fremder Hof ohne Vormerkung");  // ↳ Die neue Person ist lediglich eingestellt.
         foreach(string label in new[]{"Schicht morgen buchen","×"})foreach(var frame in BrushClick(label))yield return frame;  // ↳ Bestätigt die angezeigte Standardwahl.
         Must(V.Employee("enno")?.Booked is {Start:480,Minutes:240}&&V.Payroll.Count==0,"Anderer Hof startet mit Standardwerten");  // ↳ Prüft den sicheren Rückfall ohne Vorauszahlung.
+        Must(V.Engage("tomke",Contract.Aushilfe).Ok&&V.Engage("selma",Contract.Aushilfe).Ok,"Drei Aushilfen");  // ↳ Das Teamfenster bis zur maximalen Belegung füllen.
+        Must(V.BookShift("selma",1,600,120).Ok,"Heute vorgemerkt");  // ↳ Wer schon für heute vorgemerkt ist, blockiert keine andere Person.
+        V.F.Money=1;int font=Desk.Text;Desk.Text=120;  // ↳ Der morgige Dienst darf trotz knapper Kasse angeboten werden.
+        Ui.OpenStaff(0,"enno");yield return 0;yield return 0;  // ↳ Die schon für morgen gebuchte Person ausgewählt lassen.
+        decimal fixedCost=V.Forecast(2).Days[1].Wages,freeCost=Valley.ShiftWage(V.Employee("tomke")!.Rate,240);  // ↳ Zusage und freien Vorschlag unabhängig von der Anzeige ermitteln.
+        Must(Ui.TomorrowRows.Count==3&&Ui.TomorrowRows["selma"].Block!=""&&Ui.TeamTomorrow==(fixedCost,freeCost,1-fixedCost-freeCost)&&  // ↳ Keine Doppelzählung der morgigen Buchung und keine Kosten für einen gesperrten Vorschlag.
+            Ui.TeamTomorrow.Remaining<0,"Fehlbetrag für drei Aushilfen bei 120 % Schrift");  // ↳ Der Kassenrest muss sein Vorzeichen behalten.
+        Ui.AuditPremium();Shot("teamplanung");  // ↳ Auch bei maximaler Belegung jede Bedienfläche erreichen.
+        foreach(var frame in BrushClick("Morgen buchen tomke"))yield return frame;  // ↳ Dieselbe Ansicht für die zweite Person verwenden.
+        Must(Ui.TeamTomorrow==(fixedCost+freeCost,0m,1-fixedCost-freeCost)&&V.F.Money==1&&V.Payroll.Count==0&&  // ↳ Auch bei Unterdeckung bleibt die Zusage eine bloße Vormerkung.
+            V.Forecast(2).Days[1].Wages==fixedCost+freeCost,"Einmalige Folgeschicht ohne vorzeitige Lohnzahlung");  // ↳ Die Kassenprognose enthält beide freien Zusagen genau einmal.
+        Desk.Text=font;Open("");yield return 0;  // ↳ Die anschließende Schichtprüfung erhält ihre ursprüngliche Schriftgröße.
+        GD.Print("OK TEAMVORSCHAU 3D · laufender Dienst, zwei Einzelzusagen in fünf Gesten, Dienstbeginn im Schlaf, Prognose ohne Doppelzählung, Absagen, Laden und drei Aushilfen mit Fehlbetrag bei 120 % Schrift");  // ↳ Kennzeichnet die kompakte Vorschau unabhängig vom bisherigen Gestenvergleich.
         LoadWorld(ValleyStore.Decode(booked));yield return 0;  // ↳ Geprüfte Buchungen überstehen den Wechsel der Weltinstanz.
         Must(Planned()&&V.Finish().Ok&&V.F.Day==2&&V.F.Minutes<=480&&Planned(),"Beide Schichten am nächsten Morgen vorgemerkt");  // ↳ Erst die Probe selbst beendet den Tag.
         decimal dawn=V.F.Money;V.Advance((480-V.F.Minutes)/Valley.ClockRate);  // ↳ Trennt andere Tageskosten von der Lohnzahlung.

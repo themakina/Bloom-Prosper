@@ -420,6 +420,14 @@ LOG.update(Versetzenkern="Gasthauswahl-Linux")  # ↳ Der Personaltest gehört z
 PROBE_TYPES.update(Versetzenkern="Kern")  # ↳ Die Probe vergleicht Bauvorschau und Bau direkt im Spielkern.
 EVIDENCE.update(Versetzenkern="Gewächshaus bei übergebener Aussaat, alter Eingang und Freigabe nach Auftragsstopp")  # ↳ Der Vergleich umfasst zwei Phasen und einen geladenen Hof.
 
+LOG.update(Teamplanungspiel="Gartenfrist-Linux")  # ↳ Die morgigen Schichten werden im Personalfenster geprüft.
+PROBE_TYPES.update(Teamplanungspiel="Spiel")  # ↳ Die Probe bedient die vorhandenen Buchungswege.
+EVIDENCE.update(Teamplanungspiel="Teamvorschau, Einzelbuchungen im Dienst und Lohnsumme nach Laden")  # ↳ Vorschläge sind keine bereits fälligen Löhne.
+
+LOG.update(Gartenfristspiel="Gartenfrist-Linux")  # ↳ Trennt die Bedienprobe von den Messreihen mit Modellgewichten.
+PROBE_TYPES.update(Gartenfristspiel="Spiel")  # ↳ Die drei Hilfen bleiben bestehende Modellwege.
+EVIDENCE.update(Gartenfristspiel="Zweizeiliger Fristvermerk im aktuellen Hof, erfolgreicher Kurztest und simuliertes Dienstzeitlimit mit F1")  # ↳ Der Prüfdienst belegt keine Modellleistung.
+
 LOG.update(Gasthauswahlkern="Gasthauswahl-Linux", Gasthauswahlspiel="Gasthauswahl-Linux")  # ↳ Beide Prüfungen betreffen die manuelle Chargenwahl im Brief.
 PROBE_TYPES.update(Gasthauswahlkern="Kern", Gasthauswahlspiel="Spiel")  # ↳ Kern und Spiel prüfen unterschiedliche Lagerorte.
 EVIDENCE.update(Gasthauswahlkern="Kühlfahrt mit erhaltener Vertragsmenge und beiden Kassen", Gasthauswahlspiel="Chargenwahl, Vertragswarnung, Zahlung nach Laden, Fahrerwechsel und Brief am Gebäude")  # ↳ Die Wahl reserviert keine Ware.
