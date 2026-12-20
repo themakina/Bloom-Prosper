@@ -932,11 +932,12 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(nights>0&&History(t) is {} r&&HoldAhead(t,r))nights++;  // ↳ Die ausstehende Pause einer langsamen Linie verschiebt die Blüte um eine Nacht.
         return F.Day+nights;  // ↳ Tag der ersten offenen Blüten.
     }  // ↳ Ende von BloomDay
-    // Blühtag einer Aussaat dieser Linie am Tag sow. Schnelle Linien starten einen Tag voraus, langsame halten einmal an.
-    public int SownBloomDay(string crop,int line,int sow){  // ↳ Vorhersage für eine geplante Aussaat.
+    // Blühtag einer Aussaat dieser Linie am Tag sow. Schnelle Linien starten einen Tag voraus, langsame halten einmal an, unter Glas beginnt jede Saat mit einem Wachstumstag.
+    public int SownBloomDay(string crop,int line,int sow,bool glass=false){  // ↳ Vorhersage für eine geplante Aussaat, glass für ein Beet im Gewächshaus.
         var g=Content.Goods[crop];  // ↳ Wachstumstage der Art.
         int head=Line(line) is {Founder:false} strain&&strain.Crop==crop?Genome.Head(strain.Score(Trait.Pace),false):0;  // ↳ Handelssaat wächst ohne Vorsprung und Pause.
-        return sow+g.Days-1-(head>0?Math.Min(1,g.Days-1):0)+(head<0&&g.Days>1?1:0);  // ↳ Dieselben Regeln wie Quicken und die langsame Nacht.
+        int nights=Math.Max(0,g.Days-1-Math.Min(g.Days-1,(glass?1:0)+(head>0?1:0)));  // ↳ Alter nach der Aussaat wie in Activity (Glas) und Quicken (schnelle Linie), höchstens bis zur Blüte.
+        return sow+nights+(head<0&&nights>0?1:0);  // ↳ Die langsame Linie hält einmal an, solange noch eine Wachstumsnacht aussteht, wie in BloomDay.
     }  // ↳ Ende von SownBloomDay
     // Aufgegangen: Der Bestand ist seit der Aussaat mindestens eine Nacht gewachsen. Der Vorsprung schneller Linien zählt nicht.
     public bool Emerged(Tile t)=>t.Crop!=""&&t.Age-Lead(t)>=1;  // ↳ Erst danach ist die Entwicklung des Elternbestands sichtbar.
@@ -952,8 +953,9 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(plot.Crop!="")return No($"Auf Beet {bed} wächst schon {plot.Definition.Name}. Der Elternbestand braucht ein freies Beet.");  // ↳ Geplant wird eine neue Aussaat.
         if(line!=0&&(Line(line) is not {Founder:false} strain||strain.Crop!=mother.Crop))return No($"Diese Linie gehört nicht zu {name} im Zuchtbuch.");  // ↳ Handelssaat oder eine eigene Linie derselben Art.
         if(line==LineOf(mother))return No(line==0?"Beide Bestände trügen Handelssaat. Für eine Kreuzung braucht ein Elternteil eine eigene Linie.":"Der Elternbestand trüge dieselbe Linie wie die Mutter.");  // ↳ Wie beim Kreuzen braucht es zwei Linien.
-        int sow=bloom-SownBloomDay(mother.Crop,line,0);  // ↳ Rechnet vom Blühtag der Mutter auf den Aussaattag zurück.
-        if(sow<F.Day)return No($"Zu spät für eine gemeinsame Blüte: Die Mutter blüht an Tag {bloom}. Bei Aussaat heute blüht {StrainName(line)} erst an Tag {SownBloomDay(mother.Crop,line,F.Day)}.");  // ↳ Eine verpasste Aussaat lässt sich nicht nachholen.
+        bool glass=By(bed)!.Kind=="glass";  // ↳ Im Gewächshaus beginnt der Elternbestand mit einem Wachstumstag Vorsprung.
+        int sow=bloom-SownBloomDay(mother.Crop,line,0,glass);  // ↳ Rechnet vom Blühtag der Mutter auf den Aussaattag zurück.
+        if(sow<F.Day)return No($"Zu spät für eine gemeinsame Blüte: Die Mutter blüht an Tag {bloom}. Bei Aussaat heute blüht {StrainName(line)} erst an Tag {SownBloomDay(mother.Crop,line,F.Day,glass)}.");  // ↳ Eine verpasste Aussaat lässt sich nicht nachholen.
         if((Diary.Bank?.Blooms??[]).Count(p=>p.Bed!=bed&&!StaleBloom(p))>=SeedBank.PlanRoom)return No($"Es laufen schon {SeedBank.PlanRoom} Blühpläne. Erst einen streichen.");  // ↳ Höchstens acht offene Pläne.
         return Yes((sow==F.Day?$"{StrainName(line)} heute":$"{StrainName(line)} an Tag {sow}")+$" auf Beet {bed} säen · gemeinsame Blüte mit Beet {mother.Id} an Tag {bloom}");  // ↳ Nennt Aussaattag und angekündigte Blüte.
     }  // ↳ Ende von CanPlanBloom
@@ -966,7 +968,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         var plans=Seedbook().Blooms??=[];  // ↳ Die Pläne stehen im Zuchtbuch.
         plans.RemoveAll(p=>p.Bed==bed||StaleBloom(p));  // ↳ Ersetzt den alten Plan für dieses Beet und räumt erledigte Pläne ab.
         plans.Add(new(){Crop=dam.Crop,Mother=mother,Started=PlantState(dam).Started,Bed=bed,Line=line,  // ↳ Bindet den Plan an die aktuelle Aussaat der Mutter.
-            Sow=bloom-SownBloomDay(dam.Crop,line,0),Bloom=bloom,Made=F.Day});  // ↳ Aussaattag, Blühtag und Planungstag.
+            Sow=bloom-SownBloomDay(dam.Crop,line,0,By(bed)!.Kind=="glass"),Bloom=bloom,Made=F.Day});  // ↳ Aussaattag, Blühtag und Planungstag.
         Revision++;  // ↳ Aktualisiert Anzeigen und Speicherstand.
         return Yes("Blühplan · "+check.Message);  // ↳ Bestätigt den Plan.
     }  // ↳ Ende von PlanBloom
@@ -982,7 +984,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(F.Find(p.Bed) is not {} plot)return new(BloomStage.Broken,dam,0,$"Beet {p.Bed} gibt es nicht mehr.");  // ↳ Ein umgebautes Beet trägt keinen Plan.
         if(plot.Crop==""){  // ↳ Der Elternbestand ist noch nicht gesät.
             if(dam==0)return new(BloomStage.Over,0,0,"Die Mutter ist verblüht.");  // ↳ Zu spät für jede Aussaat.
-            if(F.Day>p.Sow)return new(BloomStage.Broken,dam,0,$"Aussaattag {p.Sow} verpasst. Bei Aussaat heute blüht {name} erst an Tag {SownBloomDay(p.Crop,p.Line,F.Day)}, die Mutter an Tag {dam}.");  // ↳ Der Elternbestand käme zu spät.
+            if(F.Day>p.Sow)return new(BloomStage.Broken,dam,0,$"Aussaattag {p.Sow} verpasst. Bei Aussaat heute blüht {name} erst an Tag {SownBloomDay(p.Crop,p.Line,F.Day,By(p.Bed)?.Kind=="glass")}, die Mutter an Tag {dam}.");  // ↳ Der Elternbestand käme zu spät.
             if(dam!=p.Bloom)return new(BloomStage.Broken,dam,0,$"Die Mutter blüht jetzt an Tag {dam} statt an Tag {p.Bloom}. Neu planen.");  // ↳ Die Mutter hat sich vor der Aussaat verzögert.
             return new(BloomStage.Planned,dam,p.Bloom,(p.Sow==F.Day?$"Heute {name} auf Beet {p.Bed} säen":$"{name} an Tag {p.Sow} auf Beet {p.Bed} säen")+$" · gemeinsame Blüte an Tag {p.Bloom}");  // ↳ Wartet auf die Aussaat.
         }  // ↳ Ende des ungesäten Plans.

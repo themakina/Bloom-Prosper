@@ -260,6 +260,22 @@ static class PollinationTests  // ↳ Prüft Kürbissaat je Frucht und Blühplä
         Rejected(v,x=>x.Diary.Bank!.Blooms![0].Checked=0,"Unkorrigierter Plan mit Aussaat nach der Blüte");  // ↳ Vor einer Korrektur bleibt diese Reihenfolge verboten.
         return $"verspätete Aussaat an Tag {late} nach angekündigter Blüte an Tag {bloom} korrigiert und gespeichert";  // ↳ Teil der Erfolgszeile.
     }  // ↳ Ende von Late
+    // Ein Elternbestand im Gewächshaus beginnt mit einem Wachstumstag Vorsprung. Der Plan sät ihn deshalb einen Tag später.
+    static string Glass(){  // ↳ Liefert die Kennzahlen für die Erfolgszeile.
+        var v=Valley.Create(9331);v.F.Money=900;  // ↳ Genug Geld für Gewächshaus, Saat und Beet.
+        Cell m=new(0,0),house=new(4,4);Hoe(v,m);  // ↳ Mutterbeet im Freiland.
+        Work(v,v.Build("glass",house));  // ↳ Das Gewächshaus trägt den Elternbestand.
+        var normal=Inject(v,"bean",Genes(2,4,2,2),2);  // ↳ Normale Vaterlinie ohne Vorsprung und Pause.
+        int d0=v.F.Day;var mother=Sow(v,m,"bean");int parent=v.At(house)!.Id;  // ↳ Mutter mit Handelssaat.
+        Ok(v.PlanBloom(mother.Id,parent,normal.Id));  // ↳ Plan für das Gewächshaus.
+        var plan=v.BloomPlans()[0].Plan;  // ↳ Der neue Plan.
+        Check(plan.Sow==d0+1&&plan.Bloom==d0+3,$"Aussaat unter Glas einen Tag später · Saat {plan.Sow}, Blüte {plan.Bloom}");  // ↳ Bis 1.5.0.0 nannte der Plan den Tag einer Freilandsaat.
+        while(v.F.Day<plan.Sow)Night(v);  // ↳ Bis zum geplanten Aussaattag.
+        var bed=Sow(v,house,"bean",normal.Id);  // ↳ Pünktliche Aussaat unter Glas.
+        Check(v.BloomDay(bed)==plan.Bloom&&v.BloomDay(mother)==plan.Bloom,"Gemeinsame Blüte unter Glas");  // ↳ Beide blühen am angekündigten Tag.
+        v=Reload(v);  // ↳ Plan und Gewächshaus überstehen das Laden.
+        return $"Elternbestand unter Glas an Tag {plan.Sow} gesät, gemeinsame Blüte an Tag {plan.Bloom}";  // ↳ Teil der Erfolgszeile.
+    }  // ↳ Ende von Glass
     static void Planned(Valley v,int[] ids,int line){  // ↳ Beschädigte Blühpläne werden abgewiesen.
         BloomPlan First(Valley x)=>x.Diary.Bank!.Blooms![0];  // ↳ Der erste gespeicherte Plan.
         Rejected(v,x=>First(x).Bed=First(x).Mother,"Mutter als Elternbestand");  // ↳ Zwei verschiedene Beete.
@@ -280,6 +296,7 @@ static class PollinationTests  // ↳ Prüft Kürbissaat je Frucht und Blühplä
         Console.WriteLine($"OK KÜRBISSAAT · {fruits}, Bestäubung vor der Blüte, Artgrenze, Spender ohne offene Blüte, Platz je Pflanze, Nachreife, Frischernte verwirft, Aussaat aus Frucht 2, Beetkosten in der Saat und Betriebsrechnung stimmt, {afterFruits} beschädigte Stände abgewiesen, Speichern und Laden in jedem Schritt");  // ↳ Erfolgszeile für BP-038.20.
         string timing=Timing();  // ↳ Abgestimmte Blütezeiten.
         timing+=", "+Late();  // ↳ Eine verspätete Aussaat ohne gemeinsame Blüte lässt sich nach der Korrektur speichern.
+        timing+=", "+Glass();  // ↳ Im Gewächshaus rechnet der Plan mit dem Wachstumstag Vorsprung.
         Console.WriteLine($"OK BLÜHPLAN · {timing}, Sperrgründe für gleiche Linie, fremde Art, belegtes Beet und verpasste Aussaat, {rejected-afterFruits} beschädigte Stände abgewiesen, Speichern und Laden in jedem Schritt");  // ↳ Erfolgszeile für BP-038.22.
     }  // ↳ Ende von Run
 }  // ↳ Ende von PollinationTests
