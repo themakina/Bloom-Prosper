@@ -39,7 +39,7 @@ public partial class Hud  // ↳ Ergänzt Hud um die Ausstattung des Hühnerstal
             control:"Einfüllen",advice:"Füllt den Behälter aus dem Anbruch und bei Bedarf aus ganzen Portionen Hühnerfutter im Lager.");  // ↳ Übergibt die Kennung und die Erklärung
         Button(503,384,322,48,$"Entnehmen   ·   {Valley.ShowGrams(coopGrams)}",()=>Work("feed","-"+grams),blocked:Check("feed","-"+grams),  // ↳ Bietet „Entnehmen“ als Aktion an
             control:"Entnehmen",advice:"Nimmt Futter aus dem Behälter zurück in den Anbruch neben dem Automaten.");  // ↳ Übergibt die Kennung und die Erklärung
-        Hint("Fehlt im Anbruch Futter, öffnet der Gang ganze Portionen zu 750 g aus dem Lager. Was beim Abriss im Automaten liegt, geht verloren.",168,452,657,Fade,16,21);  // ↳ Erklärt Packungen und Verlust beim Abriss
+        Hint("Fehlt im Anbruch Futter, öffnet der Gang ganze Portionen zu 750 g aus dem Lager. Was beim Abriss im Automaten liegt, geht verloren.",168,452,657,Fade,16,21);  // ↳ Erklärt die Portionen aus dem Lager und den Verlust beim Abriss
 
         // Brutnest: Glucke wählen und befruchtete Eier markieren. Bruteier bleiben beim Sammeln liegen.
         DrawLine(new(168,493),new(825,493),Line,1.5f);  // ↳ Trennt Futterautomat und Brutnest

@@ -74,9 +74,9 @@ public sealed partial class Valley  // ↳ Ergänzt Valley um die Stallausstattu
     public static string ShowGrams(int grams) => grams < 1000  // ↳ ShowGrams liefert je nach Größe Gramm oder Kilogramm
         ? grams.ToString(CultureInfo.InvariantCulture) + " g" : Measures.Show(grams / 1000m, Unit.Kilogram);  // ↳ Nutzt für Kilogramm die gemeinsame Maßanzeige
 
-    // Ganze Packungen aus dem Lager, die eine Füllung nach dem Anbruch noch braucht.
-    static int FeedPacks(Flock f, int grams) =>  // ↳ FeedPacks liefert die nötigen Packungen Hühnerfutter
-        Math.Max(0, grams - (f.Feeder?.Sack ?? 0) + Flock.PortionGrams - 1) / Flock.PortionGrams;  // ↳ Rundet den fehlenden Rest auf ganze 750-Gramm-Packungen auf
+    // Ganze Portionen aus dem Lager, die eine Füllung nach dem Anbruch noch braucht.
+    static int FeedPacks(Flock f, int grams) =>  // ↳ FeedPacks liefert die nötigen Portionen Hühnerfutter
+        Math.Max(0, grams - (f.Feeder?.Sack ?? 0) + Flock.PortionGrams - 1) / Flock.PortionGrams;  // ↳ Rundet den fehlenden Rest auf ganze Portionen zu 750 g auf
 
     // Liter, die vor einem Wasserauftrag in der Kanne sein sollen. Der Tank nimmt je Gang höchstens eine Kanne.
     decimal CanWanted(TaskOrder job, Flock flock) => job.K == "tank"  // ↳ CanWanted liefert je nach Auftrag den Kannenbedarf
@@ -110,7 +110,7 @@ public sealed partial class Valley  // ↳ Ergänzt Valley um die Stallausstattu
                 if (grams < 0)  // ↳ Führt den Zweig aus, wenn Futter entnommen werden soll
                     return bin < -grams ? No($"Im Futterautomaten liegen nur {ShowGrams(bin)}.") : Yes("");  // ↳ Entnimmt nie mehr, als im Behälter liegt
                 if (bin + grams > Flock.BinGrams) return No($"In den Futterautomaten passen noch {ShowGrams(Flock.BinGrams - bin)}.");  // ↳ Hält das Fassungsvermögen von 6 kg ein
-                int packs = FeedPacks(f, grams);  // ↳ Initialisiert packs mit den nötigen Packungen aus dem Lager
+                int packs = FeedPacks(f, grams);  // ↳ Initialisiert packs mit den nötigen Portionen aus dem Lager
                 if (F.Items["wheat"] < packs) return No($"Es fehlen {packs - F.Items["wheat"]} Portionen Hühnerfutter.");  // ↳ Prüft den Weizenvorrat im Lager
                 return Yes("");  // ↳ Ruft Yes mit "" auf
             case ("hen_water", _):  // ↳ Tank mit der Gießkanne füllen
@@ -159,9 +159,9 @@ public sealed partial class Valley  // ↳ Ergänzt Valley um die Stallausstattu
                     feeder.Sack -= grams;  // ↳ Sie bleibt als Anbruch im Stall und ist schon als Futter verbucht
                     return Yes($"{ShowGrams(-grams)} aus dem Futterautomaten entnommen   ·   Anbruch {ShowGrams(feeder.Sack)}");  // ↳ Meldet Entnahme und neuen Anbruch
                 }  // ↳ Ende der Entnahme
-                int packs = FeedPacks(f, grams);  // ↳ Öffnet nur so viele Packungen, wie der Anbruch nicht deckt
-                F.Items["wheat"] -= packs;  // ↳ Die Betriebsrechnung bucht die geöffneten Packungen als Futter der Eier
-                feeder.Sack += packs * Flock.PortionGrams - grams;  // ↳ Der Rest der geöffneten Packungen bleibt als Anbruch
+                int packs = FeedPacks(f, grams);  // ↳ Öffnet nur so viele Portionen, wie der Anbruch nicht deckt
+                F.Items["wheat"] -= packs;  // ↳ Die Betriebsrechnung bucht die geöffneten Portionen als Futter der Eier
+                feeder.Sack += packs * Flock.PortionGrams - grams;  // ↳ Der Rest der geöffneten Portionen bleibt als Anbruch
                 feeder.Bin += grams;  // ↳ Der Behälter nimmt die ganze Füllung auf
                 int before = f.Feed;  // ↳ Merkt den Trog vor dem Nachrutschen
                 RefillTrough(f);  // ↳ Was im Trog fehlt, rutscht sofort nach

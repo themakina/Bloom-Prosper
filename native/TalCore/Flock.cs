@@ -28,7 +28,7 @@ public sealed class Flock  // ↳ Definiert die Klasse Flock
 {  // ↳ Beginn von Flock
     public const int Capacity = 6, NestCapacity = 12, BroodDays = 3;  // ↳ Legt Capacity, NestCapacity, BroodDays vom Typ int an
     public const decimal HenPrice = 26m, RoosterPrice = 20m;  // ↳ Legt HenPrice, RoosterPrice vom Typ decimal an
-    // BP-050.04 · Eine Portion Hühnerfutter wiegt 750 g wie die Packung im Lager. Der Automat fasst 6 kg in Schritten von 50 g.
+    // BP-050.04 · Eine Portion Hühnerfutter wiegt 750 g wie im Lager. Der Automat fasst 6 kg in Schritten von 50 g.
     public const int PortionGrams = 750, BinGrams = 6000, FeedStep = 50;  // ↳ Legt Portion, Behälter und Mengenraster in Gramm fest
     // BP-053.03 · Der Tank fasst zwei Kannen. Nach fünf Nächten mit Trinkbetrieb ist die Rinne verschmutzt.
     public const int TankLitres = 24, DirtLimit = 5, WearLimit = 99;  // ↳ Legt Tank, Verschmutzungsgrenze und Zählgrenze fest

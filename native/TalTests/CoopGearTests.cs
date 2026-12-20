@@ -48,7 +48,7 @@ public static class CoopGearTests  // ↳ Definiert die Klasse CoopGearTests
 
     public static void Run()  // ↳ Definiert die Aktion Run
     {  // ↳ Beginn von Run
-        Check(Valley.RangeGoods["wheat"].Grams == Flock.PortionGrams, "Eine Portion wiegt wie die Packung im Lager");  // ↳ Hält Automat und Lager auf derselben Grundlage
+        Check(Valley.RangeGoods["wheat"].Grams == Flock.PortionGrams, "Eine Portion im Automaten wiegt so viel wie im Lager");  // ↳ Hält Automat und Lager auf derselben Grundlage
         Feeder();  // ↳ Ruft Feeder auf
         Drinker();  // ↳ Ruft Drinker auf
         Litter();  // ↳ Ruft Litter auf
@@ -66,10 +66,10 @@ public static class CoopGearTests  // ↳ Definiert die Klasse CoopGearTests
         string plain = System.Text.Json.JsonSerializer.Serialize(f, Data.Json);  // ↳ Stall ohne Ausstattung im Format des Spielstands
         Check(f.Need == 1 && f.Feeder == null && v.F.Items["wheat"] == 0 && new[] { "feeder", "drinker", "litter", "nest" }.All(k => !plain.Contains($"\"{k}\"")),  // ↳ Ältere Stände bleiben unverändert
             "Stall ohne Ausstattung");  // ↳ Übergibt "Stall ohne Ausstattung"
-        No(v.Poultry(id, "feed", "+1000"), "Es fehlen 2 Portionen Hühnerfutter.");  // ↳ Ein Kilogramm braucht zwei Packungen
+        No(v.Poultry(id, "feed", "+1000"), "Es fehlen 2 Portionen Hühnerfutter.");  // ↳ Ein Kilogramm braucht zwei Portionen
         foreach (var bad in new[] { "+0", "+1001", "+6050", "+0100", "1000", "+1e3", "-0", "+ 100", "+10000", "feed" })  // ↳ Verarbeitet jede ungültige Schreibweise
             No(v.Poultry(id, "feed", bad), "Ungültiger Stallauftrag.");  // ↳ Nur ganze 50-Gramm-Schritte mit Vorzeichen
-        Ok(v.Game.Buy("wheat", 4));  // ↳ Vier Packungen zu je 750 g
+        Ok(v.Game.Buy("wheat", 4));  // ↳ Vier Portionen zu je 750 g
         string message = Work(v, id, "feed", "+1000");  // ↳ Füllt ein Kilogramm ein
         Check(f.Feeder is { Bin: 250, Sack: 500 } && f.Feed == 1 && v.F.Items["wheat"] == 2 &&  // ↳ 750 g rutschen in den Trog, 500 g bleiben im Anbruch
             message == "1 kg im Futterautomaten   ·   2 Portionen aus dem Lager   ·   eine Portion im Trog", "Füllung · " + message);  // ↳ Prüft die Meldung
@@ -82,8 +82,8 @@ public static class CoopGearTests  // ↳ Definiert die Klasse CoopGearTests
         No(v.Poultry(id, "feed", "-100"), "Im Futterautomaten liegen nur 50 g.");  // ↳ Entnimmt nie mehr, als im Behälter liegt
         No(v.Poultry(id, "feed", "+6000"), "In den Futterautomaten passen noch 5,95 kg.");  // ↳ Hält das Fassungsvermögen ein
         No(v.Poultry(id, "feed"), "Der Trog reicht für heute.");  // ↳ Der Trog ist schon gefüllt
-        No(v.Poultry(id, "feed", "+3000"), "Es fehlen 2 Portionen Hühnerfutter.");  // ↳ 2.300 g über dem Anbruch brauchen vier Packungen
-        Ok(v.Game.Buy("wheat", 2));  // ↳ Kauft die fehlenden Packungen
+        No(v.Poultry(id, "feed", "+3000"), "Es fehlen 2 Portionen Hühnerfutter.");  // ↳ 2.300 g über dem Anbruch brauchen vier Portionen
+        Ok(v.Game.Buy("wheat", 2));  // ↳ Kauft die fehlenden Portionen
         message = Work(v, id, "feed", "+3000");  // ↳ Füllt drei Kilogramm nach
         Check(f.Feeder is { Bin: 3050, Sack: 700 } && v.F.Items["wheat"] == 0 && f.FeedNights == 5, "Vorrat für fünf Nächte · " + message);  // ↳ Trog und vier ganze Portionen im Behälter
         int laid = 0;  // ↳ Initialisiert laid mit 0

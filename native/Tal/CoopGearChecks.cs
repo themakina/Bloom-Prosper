@@ -41,7 +41,7 @@ public partial class Main  // ↳ Ergänzt Main um die Probe der Stallausstattun
 
         // BP-050.04 · 1 kg einfüllen, 200 g entnehmen. Behälter und Trog halten danach 800 g, auch nach dem Laden.
         Hit("Einfüllen");Drain();yield return 0;  // ↳ Löst „Einfüllen“ im Test aus
-        Must(Herd().Feeder is {Bin:250,Sack:500}&&Herd().Feed==1&&V.F.Items["wheat"]==18,  // ↳ Zwei Packungen angebrochen, eine Portion rutscht in den Trog
+        Must(Herd().Feeder is {Bin:250,Sack:500}&&Herd().Feed==1&&V.F.Items["wheat"]==18,  // ↳ Zwei Portionen angebrochen, eine Portion rutscht in den Trog
             $"1 kg eingefüllt · Behälter {Herd().Feeder?.Bin} g, Anbruch {Herd().Feeder?.Sack} g, Trog {Herd().Feed}");  // ↳ Nennt die Mengen bei einer Abweichung
         foreach(var frame in Gear())yield return frame;  // ↳ Öffnet die Seite „Ausstattung“
         Ui.Widget<HSlider>("coop.grams").Value=200;yield return 0;  // ↳ Stellt am Regler 200 g ein
