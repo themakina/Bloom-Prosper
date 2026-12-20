@@ -1,10 +1,10 @@
-# Registerprüfung · 1.4.0.0 · 2026-12-19
+# Registerprüfung · 1.5.0.0 · 2026-12-20
 
-[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...59daa893c99dec68de189a50058be7f1b358d17e4b7f2c1bc8d494f8d4093cf5) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/91f58fc89305eb13abe69b98dd11aff01aa4c9c7228df8a998eb686c2ee8d5c1) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.4.0.0.tsv)
+[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...090a51fe94ba5d72a069ecfd98c3b16b6b1f42c81595a4bd71016f0354f3b545) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/e31baeaa3e89cf48f5b95a2c46f04e6007e508f1f5836410c00744d47a01721e) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.5.0.0.tsv)
 
 Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 537 C#-Dateien einschließlich Altbestand, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
 
-| Merkmal | 0.2.0.30 | 1.4.0.0 |
+| Merkmal | 0.2.0.30 | 1.5.0.0 |
 |---|---:|---:|
 | Roslyn-Einträge | 4231 | 10396 |
 | Eigene Unterfunktions-IDs | 168 | 722 |
@@ -39,6 +39,8 @@ Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Mess
 10. **BP-121 · Dauerhafter Mechanik-Audit** · Die weiteren Themen fachlich teilen, ältere Belege neu bewerten und die noch offenen Bedienwege einzeln durchspielen.
 
 ## Befunde und Grenzen
+
+- **Freigabe 1.5.0.0** · [Spielcode 090a51fe94ba](https://github.com/themakina/Bloom-Prosper/commit/090a51fe94ba5d72a069ecfd98c3b16b6b1f42c81595a4bd71016f0354f3b545) · [Linux-Protokoll](https://github.com/themakina/Bloom-Prosper/blob/e31baeaa3e89cf48f5b95a2c46f04e6007e508f1f5836410c00744d47a01721e/docs/Weitental2/Tests31/Freigabe-1.5-Linux.txt) · [Windows-Prüfung](https://github.com/themakina/Bloom-Prosper/actions/runs/50662021982). Der Freigabelauf belegt den Stand nach der Kürbissaat mit der Versionsnummer 1.5.0.0 mit 936 Erfolgsmeldungen wie im Vorgängerlauf. Das entpackte Windows-Paket bestand die Referenzprüfung. Die Prüfsumme stimmte nach erneutem Download überein. Ein Start mit Grafikkarte, eine Hörprobe und die persönliche Abnahme mit Bild und Ton stehen aus.
 
 - [Kürbissaat je Frucht und Blühplan](https://github.com/themakina/Bloom-Prosper/blob/91f58fc89305eb13abe69b98dd11aff01aa4c9c7228df8a998eb686c2ee8d5c1/docs/Weitental2/Tests31/Kuerbissaat-Linux.txt) · [Spielcode 59daa893c99d](https://github.com/themakina/Bloom-Prosper/commit/59daa893c99dec68de189a50058be7f1b358d17e4b7f2c1bc8d494f8d4093cf5). Vier Etiketten mit drei verschiedenen Pollenquellen auf einem Kürbisbeet, zwei Nachreifenächte, vier getrennte Posten mit Fruchtnummer und Vater nach Laden, Beetkosten im Saatbestand bei geschlossener Betriebsrechnung. Blühplan mit verschobener Aussaat für drei Elternbestände, Korrektur nach dem Aufgang, aufgehobene Überschneidung nach einer trockenen Nacht und Kreuzung am angekündigten Tag. 23 beschädigte Stände abgewiesen. Nur Kernproben: kein Bedienweg, keine Clientprobe, Windows und persönliche Abnahme offen.
 - [Teichpflege mit Messung, Futtergabe, Belüfter, Eisfreihalter und Laub](https://github.com/themakina/Bloom-Prosper/blob/993f3d3eaa9156e3ee187e36d091ccacda261121a8e8bb72e413a2c723fbd79c/docs/Weitental2/Tests31/Teichpflege-Linux.txt) · [Spielcode 411fc917ecde](https://github.com/themakina/Bloom-Prosper/commit/411fc917ecde8cc1c7005296cdee37dfeaedc1fff051db92a6514f2d37792592). Messung und empfohlene Gabe bei 10 und 22 °C, zwei warme Nächte mit und ohne Belüfter, erste Eisnacht mit offener Stelle, Laub am Steg und im Schlamm, Teichfenster bei 120 % Schrift, Preisschutz am eigenen Teich und Laden geprüft. Keine Aussage zu echter Teichbiologie, zum Windows-Start oder zur persönlichen Abnahme.
