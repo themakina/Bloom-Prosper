@@ -239,7 +239,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         return new(this,settings,beds,stops,jobs.Count==0?"Keine passenden Arbeiten in dieser Auswahl.":"");  // ↳ Liefert eine neue Instanz mit (this,settings,beds,stops,jobs.Count=…
     }  // ↳ Ende von PlanMorning
 
-    public Result StartMorning(MorningRound plan){  // ↳ Definiert StartMorning mit Rückgabetyp Result
+    public Result StartMorning(MorningRound plan)=>StartCareRoute(plan,null);  // ↳ Handpflege und andere Einstiege behalten ihre bisherige Bedarfssteuerung.
+    internal Result StartCareRoute(MorningRound plan,CareRouteLimits? limits){  // ↳ Nur der Pflegeweg der Tagesplanung besitzt eine eigene Grenze.
         const string changed="Die Runde hat sich geändert. Bitte neu prüfen.";  // ↳ Initialisiert changed mit "Die Runde hat sich geändert. Bitte neu…
         if(plan.Block!="")return No(plan.Block);  // ↳ Ruft No mit plan.Block auf, falls plan.Block!=""
         if(plan.Owner!=this||plan.Roads!=Map||plan.Day!=F.Day||plan.Start!=F.Minutes)return No(changed);  // ↳ Ruft No mit changed auf, falls plan.Owner!=this||plan.Roads!=Map||plan…
@@ -247,8 +248,9 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(live.Block!=""||live.Supply!=plan.Supply||live.Bags!=plan.Bags||live.Space!=plan.Space||  // ↳ Ruft No mit changed auf, falls live.Block!=""||live.Supply!=plan…
            !live.Beds.SequenceEqual(plan.Beds)||live.Minutes!=plan.Minutes||  // ↳ Ergänzt die Bedingung live.Block!=""||live.Supply!=plan…
            !live.Stops.Select(s=>s.Job).SequenceEqual(plan.Stops.Select(s=>s.Job)))return No(changed);  // ↳ Ergänzt die Bedingung live.Block!=""||live.Supply!=plan…
-        SetGardenRoute(live.Stops.Select(s=>s.Job).ToList());  // ↳ Ruft SetGardenRoute auf
+        if(limits!=null&&!limits.Allows(live))return No("Pflegegrenzen überschritten. Bitte neu planen.");  // ↳ Die gesamte frische Vorschau vor der ersten Auftragserteilung prüfen.
+        SetGardenRoute(live.Stops.Select(s=>limits?.Water!=null&&s.Job is {Tool:"water",DoseLitres:0}?s.Job with{NeedCap=s.Applied}:s.Job).ToList());  // ↳ Bedarf höchstens bis zur bestätigten Menge, Auffüllen behält seine schon feste Dosis.
         RecordStep("morning");  // ↳ Ruft RecordStep mit "morning" auf
         return Yes($"Morgenrunde · {live.Stops.Count} Arbeiten auf {live.Beds.Count(b=>b.Active)} Beeten.");  // ↳ Ruft Yes auf
-    }  // ↳ Ende von StartMorning
+    }  // ↳ Ende des gemeinsam geprüften Pflegeauftrags.
 }  // ↳ Ende von Valley

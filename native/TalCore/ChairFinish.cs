@@ -37,6 +37,17 @@ public readonly record struct ParasolLoad(float Gust,double Force,double Moment,
         return new(gust,force,moment,openMoment,limit,!folded&&moment>=limit);  // ↳ Nur zum Schließen raten, weder Schäden noch automatische Betätigung auslösen.
     }  // ↳ Ende der Lastabschätzung ohne Auftrieb oder dynamisches Schwingen.
 }  // ↳ Die Windlast wird aktuell ermittelt und nie gespeichert.
+public sealed record CupSpot([property:System.Text.Json.Serialization.JsonRequired]int Xmm,[property:System.Text.Json.Serialization.JsonRequired]int Zmm,[property:System.Text.Json.Serialization.JsonRequired]int Degrees){  // ↳ Nur die Lage von Tasse und zugehöriger Untertasse speichern.
+    public static readonly CupSpot Cream=new(-221,-138,0),Teal=new(221,138,0);  // ↳ Bisherige Position und Henkelausrichtung ohne neue Pflichtdaten.
+    internal string? Obstacle(){  // ↳ Der ganze Teller soll auch an den kürzeren Außenleisten sicher stehen.
+        if(Degrees is <0 or >359)return "Wähle 0 bis 359 Grad für den Henkel.";  // ↳ Jede Drehung hat genau eine Darstellung.
+        if(Xmm is <-375 or >375||Zmm is <-375 or >375||Xmm*Xmm+Zmm*Zmm>375*375)return "Rücke die Untertasse vom Rand weg.";  // ↳ Die 83 mm breite Auflage ab Tellermitte endet vor dem Leistenrand.
+        return Xmm*Xmm+Zmm*Zmm<129*129?"Halte den Mastring in der Mitte frei.":null;  // ↳ Ring und Teller messen zusammen 46 und 83 mm ab Mitte.
+    }  // ↳ Ende der Tragflächenprüfung.
+    internal bool Near(int x,int z,int gap){  // ↳ Nur bereits begrenzte Millimeterwerte vergleichen.
+        int dx=x-Xmm,dz=z-Zmm;return dx*dx+dz*dz<gap*gap;  // ↳ Berührung ist erlaubt, Überschneidung nicht.
+    }  // ↳ Ende des Abstandstests.
+}  // ↳ Ende der örtlichen Tassenlage.
 public sealed partial record ChairFinish(int SeatOne=0xb78454,int FrameOne=0x304947,int SeatTwo=0xb78454,int FrameTwo=0x304947){  // ↳ Die Nummerierung folgt dem Aufbau am Tisch, auch nach Drehungen.
     public static readonly ChairFinish Original=new();  // ↳ Die ursprünglichen Brett- und Metallfarben gelten auch bei alten Höfen.
     public const int Parasol=0,OriginalPole=0x805438;  // ↳ Der Schirm hat keine Stuhlnummer. Sein Holzton entspricht dem bisherigen Mast.
@@ -91,7 +102,16 @@ public sealed partial record ChairFinish(int SeatOne=0xb78454,int FrameOne=0x304
     };  // ↳ Ende der Zuordnung.
     static bool Valid(int value)=>value is >=0 and <=0xffffff;  // ↳ Nur deckende RGB-Werte sind erlaubt.
     static bool Changed(int? value,int original)=>value is not int tint||Valid(tint)&&tint!=original;  // ↳ Nur echte Farbabweichungen gehören in den Spielstand.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public CupSpot? CreamCup{get;init;}  // ↳ Nur die Abweichung der hellen Tasse merken.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public CupSpot? TealCup{get;init;}  // ↳ Eigene Stellung der dunklen Tasse am selben Tisch.
+    public CupSpot Cup(bool teal)=>teal?TealCup??CupSpot.Teal:CreamCup??CupSpot.Cream;  // ↳ Bei älteren Höfen die bisher gezeichneten Plätze verwenden.
+    public ChairFinish WithCup(bool teal,CupSpot spot)=>teal?this with{TealCup=spot==CupSpot.Teal?null:spot}:this with{CreamCup=spot==CupSpot.Cream?null:spot};  // ↳ Die unverbindliche Modellansicht und die Übernahme erhalten dieselben lokalen Werte.
+    internal string? CupIssue(){  // ↳ Beim Laden und Umstellen dieselben Abstände anwenden.
+        var a=Cup(false);var b=Cup(true);  // ↳ Beide Tassen folgen beim Umzug ihrer Tischplatte.
+        return a.Obstacle()??b.Obstacle()??(a.Near(b.Xmm,b.Zmm,166)?"Lass Platz für die andere Untertasse.":null);  // ↳ Beide Teller haben einen Radius von 83 mm.
+    }  // ↳ Ende der Platzprüfung.
     internal bool Saved(int id)=>this!=Original&&Stored<(1<<(Last+1))&&Rotation is >=0 and <10&&SecondChair!=false&&Valid(SeatOne)&&Valid(FrameOne)&&Valid(SeatTwo)&&Valid(FrameTwo)&&  // ↳ Nur die Abweichung vom ersten Platz ist als Zusatzwert zulässig.
+        CreamCup!=CupSpot.Cream&&TealCup!=CupSpot.Teal&&CupIssue()==null&&  // ↳ Nur gültige Sonderpositionen und zwei getrennte Tassen laden.
         Changed(TopTint,OriginalTop)&&Changed(FootTint,OriginalFoot)&&Changed(GrassTint,OriginalPot(Grass,id))&&  // ↳ Bei den Kübeln zählt die ursprüngliche Terrassenkennung.
         Changed(LilacTint,OriginalPot(Lilac,id))&&Changed(WhiteTint,OriginalPot(White,id))&&  // ↳ Jeder weitere Stellplatz wird beim Wiederaufbau genau einmal zugeordnet.
         (GardenOne is null or >0)&&(GardenTwo is null or >0)&&(GardenOne==null||GardenOne!=GardenTwo)&&  // ↳ Nur zwei verschiedene tatsächliche Standorte dürfen gleichzeitig belegt sein.
@@ -240,11 +260,25 @@ public sealed partial class Valley{  // ↳ Nutzt dieselbe Kasse wie die Hauslas
         var air=Climate.WindAt(cell,Airflow,mast.Id,height:height);  // ↳ Den aktuellen Wind ohne Windschutz durch das eigene Dach abfragen.
         return ParasolLoad.At(air.Gust,current.ChairColours.Folded);  // ↳ Für die Kräfte zählt die gegenwärtige Stellung.
     }  // ↳ Ende des örtlichen Windvergleichs.
+    public string? CupBlock(Site table,bool teal,CupSpot spot){  // ↳ Die Farbe bezeichnet unveränderlich ein Stück, unabhängig von der Seite.
+        if(table is not {Kind:"terrace",Owner:0}||!ReferenceEquals(By(table.Id),table)||spot==null)return "Wähle die Tasse erneut.";  // ↳ Veraltete Tischkarten und fremde Stücke sperren.
+        if(table.ChairColours.InStore(ChairFinish.Table))return "Stelle zuerst den Tisch auf.";  // ↳ Im Lager gibt es keine erreichbare Platte.
+        if(Busy||FarmClosed)return "Beende zuerst die laufende Arbeit auf deinem Hof.";  // ↳ Auch eine bereits bestätigte Vasenlieferung bleibt ungestört.
+        var layout=table.ChairColours.WithCup(teal,spot);  // ↳ Die ungewählte Tasse behält ihre Lage.
+        if(layout==table.ChairColours)return "Die Tasse steht schon so.";  // ↳ Keine doppelte Bestätigung.
+        if(layout.CupIssue() is {} problem)return problem;  // ↳ Rand, Mastring und andere Tasse vor den Blumen prüfen.
+        return S.Bouquet is {} b&&b.Terrace==table.Id&&(b.Spot??VaseSpot.Original).Obstacle(layout)!=null?"Rücke die Tasse von der Vase weg.":null;  // ↳ Ein leerer Tisch reserviert keinen unbelegten Platz.
+    }  // ↳ Ende der Tassenprüfung.
+    public Result MoveCup(Site table,bool teal,CupSpot spot){  // ↳ Nur vorhandenes Geschirr auf der eigenen Platte kostenfrei umstellen.
+        if(CupBlock(table,teal,spot) is {} issue)return No(issue);  // ↳ Jede Freigabe unmittelbar vor der Änderung prüfen.
+        UpdateChairs(table,table.ChairColours.WithCup(teal,spot));return Yes("Tasse mit Untertasse umgestellt.");  // ↳ Keine neuen Möbel und kein Geldtransfer.
+    }  // ↳ Ende der bestätigten Stellung.
     public Result FoldParasol(Site table,bool folded){  // ↳ Den vorhandenen Schirm unmittelbar und ohne Kauf bedienen.
         if(table is not {Kind:"terrace",Owner:0}||!ReferenceEquals(By(table.Id),table))return No("Wähle deine Terrasse erneut.");  // ↳ Die Freigabe gilt nur für die angezeigte Einrichtung.
         var finish=table.ChairColours;  // ↳ Standort, Farben und Sitze bleiben beim Wechsel erhalten.
         if(finish.InStore(ChairFinish.Parasol))return No("Stelle zuerst den Schirm auf.");  // ↳ Beim Auslagern bleibt die letzte Öffnung erhalten.
         if(finish.Folded==folded)return No(folded?"Der Schirm ist schon geschlossen.":"Der Schirm ist schon offen.");  // ↳ Wiederholte Eingaben verändern weder Karte noch Klima.
+        if(folded&&VaseFoldBlock(table,finish with{Folded=true}) is {} vase)return No(vase);  // ↳ Auch über den direkten Schirmbefehl darf die Vase nicht verdrängt werden.
         UpdateChairs(table,finish with{Folded=folded},true);  // ↳ Die erneuerte Karte verwirft veraltete Licht- und Windwerte und erhöht die Revision.
         return Yes(folded?"Schirm geschlossen. Der Platz zum Öffnen bleibt frei.":"Schirm geöffnet.");  // ↳ Das volle Dach bleibt auch geschlossen bei jeder Platzprüfung reserviert.
     }  // ↳ Ende des manuellen Wechsels ohne Auftrag und Buchung.
@@ -279,6 +313,7 @@ public sealed partial class Valley{  // ↳ Nutzt dieselbe Kasse wie die Hauslas
                 var home=table with{Chairs=restored};  // ↳ Den bisher freien Platz am Tisch vor der Übernahme prüfen.
                 if(S.Sites.Any(x=>x.Kind=="parasol"&&x.Id!=current&&x.ParasolHits(home)))return No("Ein anderer Schirm ragt über den Tisch. Versetze ihn zuerst.");  // ↳ Das bisherige eigene Dach verschwindet beim Umsetzen.
             }  // ↳ Ende der Rückkehrprüfung.
+            if(VaseFoldBlock(table,restored) is {} vase)return No(vase);  // ↳ Tisch und gefalteter Schirm dürfen sich beim Zurückstellen nicht über der Vase treffen.
             if(ChairDeck.Block(table,restored) is {} reason)return No(reason);  // ↳ Auch nach einer Drehung der Terrasse den Antritt prüfen.
             return Yes(number>=ChairFinish.Table?"Zurück auf die Terrasse":"Zurück an den Tisch");  // ↳ Die Terrasse hält die ursprüngliche Grundfläche frei.
         }  // ↳ Ende der Rückgabeprüfung.

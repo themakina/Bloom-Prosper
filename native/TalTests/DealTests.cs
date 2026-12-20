@@ -684,6 +684,35 @@ static class DealTests  // ↳ Definiert die Klasse DealTests
         decimal cash=v.F.Money;Good(v.Finish());v=Reload(v);Check(v.F.Money==cash+terms.Price+terms.Bonus&&v.Deal==null&&v.S.Spoiled==0,"Abholung tatsächlich bezahlt");  // ↳ Die Prognose darf keinen Ertrag vorwegnehmen.
         Console.WriteLine("OK KÜHLFRIST · drei Nächte, Limit, Ausfall nach erster Nacht, Verderb oder bezahlte Abholung nach Heimfahrt und Laden");  // ↳ Nachweis der beiden unabhängigen Wege.
     }  // ↳ Ende der Kühlprobe.
+    static void ColdTransitChecks(){  // ↳ Den schon bestätigten Ladeschein bis zum tatsächlichen Entladen verfolgen.
+        const string k="pumpkin";var farm=Valley.Create(263);farm.F.Money=600;  // ↳ Die zwei Käufer verlangen dieselbe haltbare Ware.
+        Good(farm.Build("shed",new(4,3)));int site=farm.At(new(4,3))!.Id;Good(farm.Install(site));  // ↳ Ein echtes Kühlhaus mit erreichbarem Eingang.
+        Supply(farm,k,1,1);Supply(farm,k,1,1);Supply(farm,k,1,0);  // ↳ Drei Chargen mit zwei passenden und einer geringeren Güte.
+        Good(farm.Send(farm.PlanFreight(new(0,site,3))));  // ↳ Erst die vollständige Runde zum Schuppen ausführen.
+        void Arrive(Valley v){for(int i=0;i<6000&&v.Busy;i++)v.Advance(.05);Check(v.Trip==null&&!v.Busy,"Ziel erreicht");}  // ↳ Keine direkte Bestandsänderung durch die Probe.
+        Arrive(farm);var lots=farm.S.Lots.Where(l=>l.Store==site).ToArray();int id=lots.First(l=>l.Q==1).Id;  // ↳ Der Auftrag enthält auch die minderwertige Charge.
+        Good(farm.SignDeal(farm.DealQuote(k,new(1,7){Start=1},quantity:1,buyer:"inn"),true));  // ↳ Das Gasthaus kommt zuerst.
+        Good(farm.SignDeal(farm.DealQuote(k,new(1,7){Start=2},true,quantity:2,buyer:"mill"),true));  // ↳ Ein Stück in der Mühle reicht für eine Teilabholung.
+        Valley.ColdPickup View(Valley world,int charge)=>world.ColdForPickup(charge,3,world.Contracts.Last(),null)!;  // ↳ Der ausgewählte Abend ist auch nach dem Laden die zweite Zusage.
+        foreach(bool staff in new[]{false,true}){  // ↳ Auch ein fremder Fahrer muss mit seiner tatsächlichen Dauer erscheinen.
+            var v=Reload(farm);if(staff)Good(v.Hire());  // ↳ Mira fährt nur mit gebuchter Schicht.
+            var plan=v.PlanFreight(new(site,0,3,staff));Good(v.Send(plan));var before=ValleyStore.Encode(v);  // ↳ Eine Fahrt über alle drei Chargen.
+            var start=View(v,id);Check(start is {After:null,Trip:null,Free:0,Inbound:{Chosen:1,Product:3,Loaded:false,Arrival.Stock:1,Arrival.ExpectedPickup:1}}&&  // ↳ Die erste Abholung verbraucht eines der zwei passenden Stücke.
+                start.Inbound.Staff==staff&&Math.Abs(start.Inbound.Minutes!.Value-plan.Minutes)<1e-7&&lots.All(l=>View(v,l.Id).Inbound==start.Inbound)&&  // ↳ Gleicher Vergleich unabhängig von der im Ladeschein angeklickten Zeile.
+                v.DealStock(k,1)==0&&before.SequenceEqual(ValleyStore.Encode(v)),"Nur gebundene Ladung und richtiger Fahrer");  // ↳ Ohne vorzeitige Einlagerung.
+            var stopped=Reload(v);stopped.Cancel(staff);Check(stopped.Trip==null&&View(stopped,id).Inbound==null&&View(stopped,id).Free==1,"Vor dem Laden freigegeben");  // ↳ Ein Abbruch am Anfang löst die Reservierung.
+            var late=Reload(v);late.F.Minutes=1439.95;  // ↳ Das verbleibende Zeitfenster reicht nicht einmal zum Entladen.
+            Check(View(late,id) is {Inbound.Arrival:null} blocked&&blocked.Reason.Contains("Mitternacht"),"Keine sichere Ankunft bei zu später Fahrt");  // ↳ Keine Vorwegnahme eines Folgetags.
+            for(int i=0;i<6000&&v.Trip is {Loaded:false};i++)v.Advance(.05);  // ↳ Auf die echte Beladung am Schuppen warten.
+            v.Advance(.25);var progress=View(v,id).Inbound!;v=Reload(v);  // ↳ Die begonnene Bewegung wird aus dem Speicher fortgesetzt.
+            Check(progress is {Loaded:true,Minutes:>0}&&progress.Minutes<plan.Minutes&&View(v,id).Inbound==progress&&v.DealStock(k,1)==0,"Restweg nach Laden");  // ↳ Kein doppelter Umschlag nach dem Laden.
+            var back=Reload(v);back.Cancel(staff);back=Reload(back);Check(View(back,id) is {Inbound:{Returning:true,Arrival:null},Trip:null},"Rückweg bringt keine Hausware");  // ↳ Die Reservierung bleibt bis zur Rückgabe erhalten.
+            Arrive(back);Check(View(back,id) is {Inbound:null,Free:1}&&back.DealStock(k,1)==0,"Charge wieder im Schuppen");  // ↳ Erst jetzt ist die Lieferung erneut wählbar.
+            double now=v.F.Minutes;Arrive(v);var evening=v.RemainingDealWeeks(v.Contracts.Last()).Single().Evening;  // ↳ Den tatsächlichen Lagerzugang mit beiden Zusagen vergleichen.
+            Check(Math.Abs(v.F.Minutes-now-progress.Minutes!.Value)<.16&&evening==progress.Arrival&&v.DealStock(k,1)==2&&View(v,id)==null,"Beide Chargen nur einmal eingelagert");  // ↳ Einschließlich der letzten Zeitscheibe am Haus.
+        }  // ↳ Ende beider Fahrten.
+        Console.WriteLine("OK HEIMLADUNG · zwei Käufer, drei Chargen, zwei Fahrer, Beladen, Restzeit, Abbruch vor und nach dem Laden, tatsächliche Ankunft");  // ↳ Nachweis des unveränderten Hausbestands während des Transports.
+    }  // ↳ Ende der laufenden Heimfahrt.
     static void ColdPickupChecks(){  // ↳ Die Kühlzelle liefert erst nach dem Entladen am Haus.
         const string k="pumpkin";var v=Valley.Create(263);v.F.Money=600;  // ↳ Kürbis hat zwei geeignete Vertragspartner.
         Good(v.Build("shed",new(4,3)));int cold=v.At(new(4,3))!.Id;Good(v.Install(cold));Supply(v,k,1,1);  // ↳ Ein Stück Güte A als eigene Charge.
@@ -1309,6 +1338,7 @@ static class DealTests  // ↳ Definiert die Klasse DealTests
         FullCalendar();  // ↳ Die vollständige belegbare Laufzeit ohne überlappende Abende prüfen.
         MarketNights();  // ↳ Variable Erlöse getrennt vom unveränderten Festpreis prüfen.
         EndAfterNext();  // ↳ Die Kündigung beendet nur die gewählte Zusage nach dem nächsten Abend.
+        ColdTransitChecks();  // ↳ Die gebundene Heimladung bleibt bis zum Abladen eine separate Aussicht.
         ColdWaitChecks();  // ↳ Kühldauer und Abholtermin im selben Verlauf vergleichen.
         ColdPickupChecks();  // ↳ Verfolgt eine echte Heimfahrt vor der Bindung und nach der Zusage.
         ParallelPickups();  // ↳ Prüft konkurrierende Ware einschließlich der tatsächlichen Geldbewegung.

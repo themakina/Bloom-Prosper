@@ -79,7 +79,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende von BeginReading
     void ObjectReading(){  // ↳ Definiert die Aktion ObjectReading
         ReadingMark=null;ReadingSite=null;  // ↳ Ein ausgeblendetes oder anderes Objekt meldet keine frühere Markierung.
-        if(MarkPart!=null)return;  // ↳ Vermeidet einen zweiten Bearbeitungszugang während eines offenen Namensentwurfs.
+        if(MarkPart!=null||CupDraft!=null||VaseDraft!=null)return;  // ↳ Beim Stellen auf der Tischplatte keine Zielpunkte durch die schwebende Karte verdecken.
         if(Designing)return;  // ↳ Hält die Gestaltungsansicht frei von überlagerten Hinweisen.
         if(App.Drawing||App.Tool is not ("look" or "water")||App.Panel is not ("" or "info" or "waterplan")  // ↳ Beendet den Aufruf, falls App.Drawing||App.Tool is not ("look" or…
             ||App.Overlay!=""||flyout!=""||View.Distance>=34)return;  // ↳ Ergänzt die Bedingung App.Drawing||App.Tool is not ("look" or…

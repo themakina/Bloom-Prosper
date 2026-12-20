@@ -30,8 +30,7 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
                     foreach(int dir in new[]{-1,1}){  // ↳ Verarbeitet jedes dir aus new[]{-1,1}
                         float edge=x+dir*.786f;  // ↳ Initialisiert edge mit x+dir*.786f
                         foreach(float y in new[]{1.106f,2.019f}){  // ↳ Verarbeitet jedes y aus new[]{1.106f,2.019f}
-                            Box(edge,y,.124f,.243f,.045f,.027f,iron,Coat.Iron);  // ↳ Ruft Box auf
-                            Turn(new(edge-.093f*dir,y,.135f),new(edge-.093f*dir,y,.156f),.016f,.013f,brass,Coat.Iron,6);  // ↳ Ruft Turn auf
+                            ShutterBand(edge,dir,y,.124f);  // ↳ Der Kloben verbindet das Ladenband mit dem Pfosten am Fenster.
                         }  // ↳ Ende von Schleife über new[]{1.106f,2.019f}
                     }  // ↳ Ende von Schleife über new[]{-1,1}
                 }  // ↳ Ende von Bedingung shutters
@@ -43,14 +42,31 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
             }  // ↳ Ende von Zählschleife
         }  // ↳ Ende von Mouldings
 
-        void DoorTrim(Color paint,bool cafe)  // ↳ Definiert die Aktion DoorTrim
+        void ShutterBand(float edge,int dir,float y,float z){  // ↳ Band, gekröpfter Träger und Drehzapfen teilen die Achse am inneren Ladenrand.
+            float pin=edge-dir*.155f;  // ↳ Der Drehpunkt liegt zwischen Pfosten und Holzblatt.
+            Box(edge,y,z,.25f,.046f,.029f,iron,Coat.Iron);  // ↳ Das Flacheisen liegt außen auf den Lamellen.
+            Box(pin,y,.128f,.095f,.038f,.067f,graphite,Coat.Iron);  // ↳ Der Träger greift auf Rahmen und Band.
+            Turn(new(pin,y-.061f,.165f),new(pin,y+.061f,.165f),.016f,.016f,zinc,Coat.Iron,6);  // ↳ Der sichtbare Stift zeigt die Schwenkachse.
+            Turn(new(edge-.093f*dir,y,z+.011f),new(edge-.093f*dir,y,z+.032f),.016f,.013f,brass,Coat.Iron,6);  // ↳ Der Niet sitzt auf dem Band und bleibt vom Rahmenlack unabhängig.
+        }  // ↳ Ende des Ladenbeschlags.
+        void HouseHinges(){  // ↳ Vom Vorplatz aus sitzt der Anschlag links und das Türschloss rechts.
+            foreach(float y in new[]{.58f,1.87f}){  // ↳ Oberes und unteres Türband haben denselben Drehpunkt in der Draufsicht.
+                Box(-.54f,y,.154f,.078f,.083f,.075f,graphite,Coat.Iron);  // ↳ Die Zargenhälfte überbrückt den Rücksprung zum Türblatt.
+                Box(-.452f,y,.184f,.105f,.065f,.017f,iron,Coat.Iron);  // ↳ Das zweite Bandblatt ist auf dem linken Holzprofil befestigt.
+                Turn(new(-.503f,y-.081f,.195f),new(-.503f,y+.081f,.195f),.02f,.02f,zinc,Coat.Iron,8);  // ↳ Der Bandstift liegt vor der Fuge.
+                Turn(new(-.43f,y,.19f),new(-.43f,y,.204f),.013f,.011f,brass,Coat.Iron,6);  // ↳ Der Schraubenkopf bleibt auf dem schmalen Profil.
+            }  // ↳ Ende beider Türbänder.
+            Box(.532f,.83f,.143f,.058f,.152f,.053f,zinc,Coat.Iron);  // ↳ Das Schließblech sitzt an der rechten Zarge auf Höhe des Schlosses.
+        }  // ↳ Ende der Beschläge des Landhauses.
+        void DoorTrim(Color paint,bool cafe,bool small)  // ↳ Der Eingang des Landhauses besitzt eigene Türbänder.
         {  // ↳ Beginn von DoorTrim
             // Raised profiles with a bevel around the timber cassette.
             Color bright=Tone(paint,1.29f);  // ↳ Initialisiert bright mit Tone(paint,1.29f)
             foreach(int k in new[]{-1,1}){  // ↳ Verarbeitet jedes k aus new[]{-1,1}
                 Box(k*.443f,1.207f,.166f,.092f,2.023f,.027f,bright);  // ↳ Ruft Box auf
-                foreach(float y in new[]{.58f,1.87f})Box(k*.496f,y,.174f,.031f,.123f,.036f,iron,Coat.Iron);  // ↳ Verarbeitet jedes y aus new[]{.58f,1.87f}
+                if(!small)foreach(float y in new[]{.58f,1.87f})Box(k*.496f,y,.174f,.031f,.123f,.036f,iron,Coat.Iron);  // ↳ Die übrigen Dorfeingänge behalten ihre Zierplatten.
             }  // ↳ Ende von Schleife über new[]{-1,1}
+            if(small)HouseHinges();  // ↳ Nur das Landhaus erhält den einseitigen Anschlag.
             if(!cafe){  // ↳ Führt den Zweig aus, wenn !cafe
                 Box(0,.535f,.168f,.779f,.477f,.032f,Tone(paint,.67f));  // ↳ Ruft Box auf
                 Box(0,.535f,.194f,.688f,.371f,.028f,bright);  // ↳ Ruft Box auf
@@ -62,11 +78,12 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
             for(int i=-3;i<=3;i++)Box(0,.194f,.44f+i*.042f,.818f,.009f,.014f,new Color("937754"));  // ↳ Wiederholt den Schritt, solange i<=3
             Box(.359f,.829f,.179f,.079f,.096f,.026f,iron,Coat.Iron);  // ↳ Ruft Box auf
             Turn(new(.359f,.83f,.183f),new(.359f,.83f,.207f),.019f,.019f,brass,Coat.Iron,8);  // ↳ Ruft Turn auf
-            // Frosted porch lantern. Its emission follows the household.
-            Box(-.775f,2.142f,.064f,.112f,.216f,.122f,iron,Coat.Iron);  // ↳ Ruft Box auf
-            Turn(new(-.775f,2.043f,.158f),new(-.775f,2.221f,.158f),.071f,.062f,new Color("f0d5aa"),Coat.Linen,8);  // ↳ Ruft Turn auf
-            Turn(new(-.775f,2.219f,.158f),new(-.775f,2.26f,.158f),.094f,.053f,graphite,Coat.Iron,8);  // ↳ Ruft Turn auf
-            Turn(new(-.775f,2.027f,.158f),new(-.775f,2.049f,.158f),.078f,.085f,graphite,Coat.Iron,8);  // ↳ Ruft Turn auf
+            float lamp=small?PorchZ:.158f;  // ↳ Vor dem Landhaus hängt die Leuchte im freien Raum unter dem Vordach.
+            if(small)Box(PorchX,2.315f,lamp,.036f,.135f,.036f,iron,Coat.Iron);  // ↳ Die Aufhängung reicht von der Haube bis ins Vordach.
+            else Box(PorchX,2.142f,.064f,.112f,.216f,.122f,iron,Coat.Iron);  // ↳ An den übrigen Häusern bleibt die Wandhalterung.
+            Turn(new(PorchX,2.043f,lamp),new(PorchX,2.221f,lamp),.071f,.062f,new Color("f0d5aa"),Coat.Linen,8);  // ↳ Das Milchglas folgt dem Licht im Haus.
+            Turn(new(PorchX,2.219f,lamp),new(PorchX,2.26f,lamp),.094f,.053f,graphite,Coat.Iron,8);  // ↳ Deckel über dem Glas.
+            Turn(new(PorchX,2.027f,lamp),new(PorchX,2.049f,lamp),.078f,.085f,graphite,Coat.Iron,8);  // ↳ Der untere Rand bleibt vor dem Ladenband.
         }  // ↳ Ende von DoorTrim
 
         // Interlocking clay pantiles. The roll, central channel and lower

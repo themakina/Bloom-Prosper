@@ -9,6 +9,65 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     // The figures line of the plant page as drawn last, and whether it fits at the smallest size without being cut.
     internal string PlantFigures=>plantFigures;  // ↳ PlantFigures liefert plantFigures
     internal bool PlantFiguresFit=>Body.GetStringSize(plantFigures,fontSize:13).X<=790;  // ↳ PlantFiguresFit liefert Body.GetStringSize(plantFigures…
+    static readonly (string Title,Injury Mask,string Look,string Check)[] leafGroups=[  // ↳ Sichtbare Formen sind Anhaltspunkte. Die Ursachen stammen aus der Feldbeobachtung.
+        ("Welke",Injury.Drought,"Hängende Blätter und Spitzen","Prüfe vor dem Gießen die Feuchte. Auch älterer Stress kann Blätter hängen lassen."),  // ↳ Die Haltung allein beweist keinen Wassermangel.
+        ("Wurzelstau",Injury.WetRoots,"Nasse Wurzeln trotz schlaffer Blätter","Gieße bei Staunässe nicht nach. Prüfe Boden und Drainage am Standort."),  // ↳ Trennt den Gegenfall von trockenem Boden.
+        ("Blässe",Injury.Nutrition|Injury.Shade|Injury.Crowding,"Helle Flächen zwischen den Blattadern","Prüfe Nährstoffe, Licht und Platz. Entferne Unkraut, wenn es die Kultur bedrängt."),  // ↳ Berücksichtigt auch Konkurrenz und Schatten.
+        ("Flecken",Injury.Mildew,"Helle Flecken und staubiger Belag","Prüfe unter Befallswege den Pilzbefall. Pflege betroffene Beete im Pflanzenverlauf."),  // ↳ Unterscheidet Belag und Fraß.
+        ("Löcher",Injury.Insects,"Löcher und angefressene Ränder","Prüfe unter Befallswege die Blattläuse im Beet und mögliche Quellen in der Nähe."),  // ↳ Die Ursache muss zum Befund passen.
+        ("Blattrand",Injury.Heat|Injury.Salt|Injury.Mineral,"Trockene oder verfärbte Ränder","Prüfe Hitze am Standort und die Wasserqualität im Wasserbuch."),  // ↳ Randschäden können mehrere Ursachen haben.
+        ("Knick",Injury.Storm|Injury.Wind|Injury.Wheel,"Geneigte oder geknickte Triebe","Vergleiche Wind und Böen am Standort. Führe die Karre um das Beet herum."),  // ↳ Trennt mechanische Einwirkung vom Wasserbedarf.
+        ("Blattverlust",Injury.Old|Injury.Frost,"Fehlendes Blattgewebe oder abgestorbene Triebe","Prüfe Alter und Kälte. Im Bestand erkennst du abgestorbene Pflanzen und Schäden am Gewebe.")  // ↳ Keine erfundene Blattzahl je Pflanze.
+    ];  // ↳ Jede bekannte Belastung gehört genau einer Vergleichsgruppe an.
+    int leafGroup=-1;  // ↳ Ohne Auswahl bleiben Verlauf und Befallswege unverändert.
+    internal (int Bed,string Shape,Injury Now,Injury? Old,string Advice) LeafReading {get;private set;}  // ↳ Gibt der Bedienprobe die tatsächlich dargestellten Befunde.
+    void ShowLeafGuide(Tile tile){  // ↳ Beginnt mit dem ersten akuten Befund, danach mit der ersten bleibenden Spur.
+        var current=V.BedFindings(tile).Causes;var flags=current==0?V.History(tile)?.Scars??0:current;  // ↳ Eine fehlende Akte bleibt in der Anzeige ausdrücklich unbekannt.
+        leafGroup=Math.Max(0,Array.FindIndex(leafGroups,g=>(g.Mask&flags)!=0));pestPanel=false;  // ↳ Bei unbelasteten Pflanzen zunächst die Wasserversorgung zeigen.
+    }  // ↳ Ändert weder die Pflanze noch ihre Pflege.
+    internal float LeafInk {get;private set;}  // ↳ Helligkeit der tatsächlich gezeichneten Formen für die Bedienprobe.
+    void LeafShape(int index,float x,float y){  // ↳ Feste Konturen bleiben auch bei reduzierter Bewegung und ohne Farbinformation lesbar.
+        var pen=TextOn(ScreenRect(new(x-12,y-12,24,24)).GetCenter(),Ink);  // ↳ Dieselbe kontrastreiche Zeichenfarbe wie bei der benachbarten Beschriftung verwenden.
+        LeafInk=Math.Min(LeafInk,Botanical.Luma(pen));  // ↳ Prüft auch das dunkelste der acht Symbole in der Kontrastansicht.
+        void Line(float a,float b,float c,float d)=>DrawLine(new(x+a,y+b),new(x+c,y+d),pen,2.4f,true);  // ↳ Zeichnet im selben Maßstab wie die Beschriftung.
+        if(index<2){BedIcons(new(false,false,index==0,index==1),true,x-8,y,pen);return;}  // ↳ Verwendet den Tropfen und die Wellen des Beetfensters.
+        if(index==6){Line(-8,12,-4,-3);Line(-4,-3,11,3);Line(-4,-3,-11,-8);Line(11,3,9,-3);return;}  // ↳ Knick mit seitlich weggekipptem Zweig.
+        Line(-11,11,8,-8);Line(-8,8,-10,-2);Line(-10,-2,-4,-9);  // ↳ Gemeinsame Mittelrippe und linke Blatthälfte.
+        if(index==7){Line(-5,5,5,6);Line(1,-1,0,-8);return;}  // ↳ Nur die Adern bleiben an der offenen Seite.
+        Line(-4,-9,10,-10);Line(10,-10,9,3);Line(9,3,3,8);Line(3,8,-8,8);  // ↳ Geschlossenes Blatt für die übrigen Merkmale.
+        if(index==2){Line(-4,4,-5,-4);Line(0,0,6,1);return;}  // ↳ Blattadern kennzeichnen ausbleichende Zwischenräume.
+        if(index==5){Line(-6,-1,-2,-6);Line(-2,-6,4,-7);Line(7,2,2,5);return;}  // ↳ Doppelte Kante für Randschäden.
+        foreach(var p in new[]{new Vector2(-4,-3),new Vector2(4,3)}){  // ↳ Vollpunkte und offene Kreise bleiben unabhängig von der Farbe unterscheidbar.
+            if(index==3)DrawCircle(new Vector2(x,y)+p,2.5f,pen);else DrawArc(new Vector2(x,y)+p,2.6f,0,Mathf.Tau,14,pen,2,true);  // ↳ Fleck oder Loch.
+        }  // ↳ Ende der beiden Markierungen.
+    }  // ↳ Das Piktogramm löst selbst keine Eingabe aus.
+    void LeafGuide(Site place,Tile tile,Injury now,PlantHistory? history){  // ↳ Nutzt dieselben Messwerte und Narben wie der Pflanzenverlauf.
+        var signs=V.Signs(tile);  // ↳ Zeigt Reife und Kreuzung mit denselben Zeichen wie auf der Beetkarte.
+        string phase=signs.Ready?"Erntereif":Valley.Atlas.Profiles[tile.Crop].Stage(tile);  // ↳ Auch eine Kreuzung behält ihre Wachstumsphase.
+        LeafInk=1;BedIcons(signs,false,670,275,TextOn(ScreenRect(new(670,264,40,22)).GetCenter(),Ink));int width=IconWidth(signs,false);  // ↳ Hält Korb und Verzweigung voneinander getrennt.
+        T(phase+(signs.Cross?" · Kreuzung":"")+"   /   Wähle ein mögliches Anzeichen.",670+width,275,779-width,18,Ink);  // ↳ Benennt die Formen unabhängig von Farbe und Ton.
+        for(int i=0;i<leafGroups.Length;i++){  // ↳ Zwei Spalten mit vier gleich hohen Feldern.
+            int pick=i,x=675+i%2*399,y=302+i/2*50;var g=leafGroups[i];  // ↳ Hält die gewählte Form beim Vergleich mit dem Nachbarbeet fest.
+            bool active=(now&g.Mask)!=0,scar=((history?.Scars??0)&g.Mask)!=0;  // ↳ Ein neues Problem und alter Schaden können gleichzeitig vorliegen.
+            string state=active?(scar?"jetzt und Spur":"jetzt"):scar?"alte Spur":history==null?"keine Akte":"kein Befund";  // ↳ Fehlende Vorgeschichte nie als gesund ausgeben.
+            LeafShape(i,x+13,y+21);  // ↳ Ergänzt die Beschriftung außerhalb der Taste.
+            ChoiceButton(x+34,y,344,42,g.Title+" · "+state,()=>leafGroup=pick,pick==leafGroup,size:17,control:"Blatt "+g.Title,advice:g.Look);  // ↳ Jeder Eintrag ist mit Maus und Tastatur erreichbar.
+        }  // ↳ Auch unbelastete Formen lassen sich nachschlagen.
+        var selected=leafGroups[leafGroup];var live=now&selected.Mask;Injury? old=history==null?null:history.Scars&selected.Mask;  // ↳ Wechselt nur die gewählte Gruppe im Detailbereich.
+        string water=signs.Soggy?"Staunässe":signs.Dry?"Wasserbedarf":"Feuchte";  // ↳ Dieselbe Vorrangregel wie auf der Bodenkarte.
+        string advice=leafGroup==0&&signs.Soggy?"Staunässe. Gieße nicht nach. Prüfe unter Wurzelstau die aktuellen Befunde.":selected.Check;  // ↳ Bei nasser Erde keine gegenteilige Empfehlung.
+        LeafReading=(tile.Id,selected.Title,live,old,advice);  // ↳ Die Angaben sind an die tatsächlich gemessene Fläche gebunden.
+        Card(666,514,792,233,Pine,14);  // ↳ Der Lesebereich ersetzt nur während der Blattansicht das Tagesdiagramm.
+        T(selected.Look,685,544,749,19,Milk,false,true);  // ↳ Das Merkmal wird durch Text und Form beschrieben.
+        T("Jetzt · "+DamageNames(live),685,578,748,17,Milk);  // ↳ Eine reine Altspur gilt nicht als aktive Belastung.
+        T("Dauerhafte Spuren · "+(old.HasValue?DamageNames(old.Value):"unbekannt"),685,608,748,17,Milk);  // ↳ Auch bei Altständen ohne Akte fehlt kein Negativhinweis.
+        BedIcons(signs,true,685,639,Milk);  // ↳ Wiederholt die aktuelle Wassermarkierung auch bei einer anderen gewählten Form.
+        T($"{water} {V.Game.Moisture(tile)} % · Mindestfeuchte {Planting.For(tile).Water} % · Beet #{tile.Id}",707,639,724,17,Mint);  // ↳ Ein Prozentwert ohne Mindestwert reicht für eine Entscheidung nicht aus.
+        Hint(advice,685,681,741,Milk,17,24);  // ↳ Begründet die nächste Kontrolle ohne automatische Behandlung.
+        Button(669,780,250,44,"Zum Verlauf",()=>leafGroup=-1,size:17);  // ↳ Führt direkt zurück zu Verlauf und Pflege.
+        Button(933,780,248,44,"Zum Bestand",()=>{leafGroup=-1;climateTab=3;},size:17);  // ↳ Zeigt die Einzelpflanzen im aktuellen Beet.
+        Button(1195,780,263,44,"Pflanze ansehen",()=>App.Inspect(place.Id,true),true,size:17);  // ↳ Holt die tatsächliche Kultur mit dem üblichen Kamerawinkel heran.
+    }  // ↳ Keine Pflege, Auswahl oder Buchung am Hof verändert.
     bool pestPanel;  // ↳ Den Befall anstelle der Tagesbalken aufklappen.
     internal PestNight? ShownPests {get;private set;}  // ↳ Die angezeigte Quelle für den Spielabgleich festhalten.
     void PestPage(Tile tile,PlantHistory? history){  // ↳ Die letzte abgeschlossene Nacht vom heutigen Pflegezustand trennen.
@@ -25,7 +84,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende der Befallsansicht.
     void HealthPage(Site? place,Tile? t)  // ↳ Definiert die Aktion HealthPage
     {  // ↳ Beginn von HealthPage
-        ShownPests=null;  // ↳ Beim Beetwechsel nie die Quelle des vorherigen Standorts übernehmen.
+        ShownPests=null;LeafReading=default;  // ↳ Beim Beetwechsel nie die Quelle des vorherigen Standorts übernehmen.
         if(t==null||t.Crop==""||place==null){  // ↳ Führt den Zweig aus, wenn t==null||t.Crop==""||place==null
             T("Ein bepflanztes Beet wählen",676,207,747,25,Green,false,true);  // ↳ Zeichnet den Text „Ein bepflanztes Beet wählen“
             Hint("Die hellen Punkte markieren Beete. Klicke auf einen Punkt oder springe direkt zu einer Kultur. Die ersten Messwerte entstehen nach einem Tageswechsel.",676,265,698,Ink,19,27);  // ↳ Ruft Hint auf
@@ -38,10 +97,12 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         var r=V.History(t);  // ↳ Initialisiert r mit V.History(t)
         var a=V.BedFindings(t);  // ↳ Zeigt am Ziel des Hofrats denselben aktuellen Staunässebefund
         int n=V.Game.HarvestUnits(t),q=V.Game.Grade(t);  // ↳ Legt n, q vom Typ int an
-        T(Valley.Content.Goods[t.Crop].Name+"   /   "+Valley.Atlas.Profiles[t.Crop].Stage(t),672,194,540,25,Ink,false,true);  // ↳ Ruft T auf
+        T(Valley.Content.Goods[t.Crop].Name+"   /   "+Valley.Atlas.Profiles[t.Crop].Stage(t),672,194,382,23,Ink,false,true);  // ↳ Ruft T auf
         T($"Prognose   ·   {n} Stück   /   {Valley.Content.Quality[q]}   /   {Euro.Show(V.Game.Value(t.Crop,q,n))} zum Tagespreis",672,234,776,18,Green);  // ↳ Ruft T auf
+        SwitchButton(1068,168,180,41,"Blattbild",()=>{if(leafGroup>=0)leafGroup=-1;else ShowLeafGuide(t);},leafGroup>=0,size:17,control:"Blattbild",advice:"Anzeichen, aktuelle Belastungen und bleibende Spuren vergleichen.");  // ↳ Eine zweite Betätigung führt zum Verlauf zurück.
+        SwitchButton(1260,168,198,41,"Befallswege",()=>{leafGroup=-1;pestPanel=!pestPanel;},pestPanel,size:17,control:"Befallswege",advice:"Sieh dir Sporen, Blattläuse und die Wirkung deiner Pflege an.");  // ↳ Wechselt vom Blattbild direkt zur aufgezeichneten Übertragung.
+        if(leafGroup>=0){LeafGuide(place,t,a.Causes,r);return;}  // ↳ Zeigt jeweils nur eine Darstellung desselben Beets.
         Card(666,265,792,201,Pine,14);  // ↳ Ruft Card auf
-        SwitchButton(1221,168,237,41,"Befallswege",()=>pestPanel=!pestPanel,pestPanel,size:17,control:"Befallswege",advice:"Sieh dir Sporen, Blattläuse und die Wirkung deiner Pflege an.");  // ↳ Tagesbalken und Befallswege teilen sich die vorhandene Kartenfläche.
         if(pestPanel)PestPage(t,r);else{  // ↳ Diagnose und Pflege bleiben unter beiden Ansichten bedienbar.
         T("Verlauf   ·   Tagesende",684,289,291,17,Milk,false,true);  // ↳ Zeichnet den Text „Verlauf  ·  Tagesende“
         T("Vitalität",964,289,118,16,Mint);  // ↳ Zeichnet den Text „Vitalität“

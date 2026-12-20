@@ -6,11 +6,13 @@
 
 Nach `git fetch origin --tags` zeigt `python3 -B native/Tools/projektstand.py` den Stand des lokalen Arbeitsbaums, den Abstand zu `origin/main` und Änderungen seit dem geprüften Code. Mit `--streng` führen Abweichungen zu einem Fehlerstatus. Der Standvergleich prüft auch die öffentlichen Seiten offline. Für externe Ziele und den veröffentlichten Download gelten die nachfolgenden Schritte.
 
+Die Prüfungen lesen ältere Stände und die Freigabe-Tags aus Git. Bricht `projektstand.py`, `registry.py`, `check_registry.py` oder `dokulinks.py` mit einer Git-Meldung ab, steht darunter die Ursache, wenn sie in der Geschichte des Klons liegt. Ein flacher Klon braucht `git fetch --unshallow origin`. Zeigt ein Freigabe-Tag lokal auf einen anderen Commit als auf `origin` oder fehlt er, hilft `git fetch --force --tags origin`, denn `git fetch --tags` allein überschreibt einen geänderten Tag nicht. Den Vergleich mit `origin` stellen die Werkzeuge nur nach einem Abbruch an, ein erfolgreicher Lauf bleibt ohne Netzzugriff.
+
 Die [Dateiprüfung](docs/Entwicklung/Einstieg.md#dateiverzeichnis-aktuell-halten) läuft mit `python3 -B native/Tools/quellblick.py --check`. Sie liest jeden Git-Pfad, meldet Formatfehler, prüft die Vollständigkeit der Leseansicht und vergleicht den versionierten Index. `python3 -B native/Tools/Betriebsvergleich/bericht.py --check` reproduziert die frühere HTML-Ausgabe und prüft ihre Rechenwege.
 
 ### Prüfgeschichte und Archivimport vergleichen
 
-`python3 -B native/Tools/check_bestand.py` nach dem Registerlauf vergleicht auch die Abstammung an einer echten Verzweigung mit Git. Die Archivprobe verwendet zwei kleine temporäre SHA-1-Bestände. Der echte Import weist die künstliche Basis ab. Nur für die folgenden Funktionsproben gilt im Testprozess die lokale Testbasis. Das Produktionswerkzeug behält die festgelegte historische Kennung.
+`python3 -B native/Tools/check_bestand.py` nach dem Registerlauf vergleicht auch die Abstammung an einer echten Verzweigung mit Git und prüft den Hinweis für flache Klone und verschobene Freigabe-Tags an kleinen temporären SHA-256-Beständen. Die Archivprobe verwendet zwei kleine temporäre SHA-1-Bestände. Der echte Import weist die künstliche Basis ab. Nur für die folgenden Funktionsproben gilt im Testprozess die lokale Testbasis. Das Produktionswerkzeug behält die festgelegte historische Kennung.
 
 Im Linux-Vergleich auf `5e4a5491` enthielt der Prüfstand 130 archivierte Läufe. Fünf abwechselnde Paare mit `GIT_TRACE2_EVENT` und denselben Arbeitsdateien lieferten identische Ausgaben von `projektstand.py`. Eine gemeinsame Abfrage der Vorgänger senkte die Zahl der Git-Prozessstarts je Prüfung von 822 auf 199. Die Mediane unter wechselnder Hintergrundlast waren 6,40 und 2,34 Sekunden. Die Messung gilt nur für den Standvergleich.
 

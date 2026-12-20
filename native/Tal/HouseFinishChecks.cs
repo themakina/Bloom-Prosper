@@ -103,8 +103,44 @@ public partial class Main  // ↳ BP-018.07 verwendet dasselbe Haus im Inspektor
             V.HomeFinish.Wall(HouseSide.Links)==FacadePart.Holz&&V.F.Money==499-plaster.Price,"Nur zwei Abbuchungen und eine umgebaute Wand");  // ↳ Der Fensterlack kostet genau einen Euro.
         GD.Print($"OK HAUSTEILE 3D · {targets} Ziele, {changed} geänderte Eckpunkte der Fensterrahmen, gesperrte Pipette, Abbruch, Salbeiputz und Fjordlack nach Laden");  // ↳ Nachweis der beiden sichtbaren Materialwege.
     }
+    IEnumerable<int> EntranceChecks(){  // ↳ Prüft den fertigen Eingang am tatsächlich dargestellten Landhaus.
+        LoadWorld(Valley.Create(263));Open("");Paused=true;yield return 0;yield return 0;  // ↳ Ein eigener Hof hält die Tageszeiten vom anschließenden Farbtest getrennt.
+        var mesh=World.HouseMesh;var front=new List<Vector3>();  // ↳ Die Beschläge gehören zum gemeinsamen Modell und haben keine eigenen Spielobjekte.
+        for(int i=0;i<mesh.GetSurfaceCount();i++){  // ↳ Auch bei anderer Materialreihenfolge alle Vorderflächen berücksichtigen.
+            using var arrays=mesh.SurfaceGetArrays(i);  // ↳ Nur die Eckpunkte werden für den räumlichen Abgleich gebraucht.
+            foreach(var p in arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array())if(p.Z>1.85f)front.Add(p);  // ↳ Hausmitte bis Fassadenebene sind 1,755 Meter.
+        }  // ↳ Ende der Erfassung am Modell.
+        bool Point(float x,float y,float z)=>front.Any(p=>p.DistanceSquaredTo(new(x,y,1.755f+z))<.000004f);  // ↳ Zwei Millimeter Toleranz lassen die einzelnen Beschläge unterscheidbar.
+        foreach(float h in new[]{.58f,1.87f}){  // ↳ Beide Scharnierstifte müssen auf derselben Seite liegen.
+            Must(Point(-.503f,h+.081f,.215f)&&!Point(.503f,h+.081f,.215f)&&!Point(.5115f,h+.0615f,.192f),"Nur links ein Türband bei "+h);  // ↳ Auch die frühere gespiegelte Platte darf rechts nicht auf dem Rahmen verbleiben.
+        }  // ↳ Ende der beiden Türbänder.
+        Must(Point(.561f,.906f,.1695f),"Schließblech gegenüber den Bändern");  // ↳ Das Schloss am rechten Türprofil trifft die Zarge.
+        foreach(int window in new[]{-1,1})foreach(int side in new[]{-1,1})foreach(float y in new[]{1.106f,2.019f})  // ↳ Zwei Bänder je Laden an beiden Eingangsfenstern.
+            Must(Point(window*1.52409f+side*.631f+.016f,y+.061f,.165f),"Ladenstift am Rahmen");  // ↳ Prüft die äußere Kante der Drehachse, nicht nur das flache Band.
+        var number=World.FindChildren("*","Label3D",true,false).OfType<Label3D>().Single(n=>n.GetParent() is MeshInstance3D m&&m.Mesh==mesh);  // ↳ Tatsächliche Beschriftung am Wohnhaus finden.
+        Must(number.Text==Math.Max(1,V.AddressOf(V.Home).Number).ToString()&&number.Position.Z>2.48f&&Point(.192f,2.54f,.725f),"Hausnummer vor dem Vordachschild");  // ↳ Schrift und Träger müssen vor den Lamellen liegen.
+        var light=number.GetParent().GetNode<Light3D>("Fensterschein");  // ↳ Die eigene Haustür prüfen, unabhängig von der Anzahl der Nachbarn.
+        Must(light.Position.DistanceTo(new(-.775f,2.01f,2.187f))<.002f&&Point(-.697f,2.027f,.432f),"Lichtaustritt unter dem Laternenrand");  // ↳ Die untere Kappe und die Lichtquelle müssen auf derselben Achse sitzen.
+        V.F.Weather="sun";KeyPress(Key.F10);yield return 0;Must(Photo&&!Ui.Visible,"Freie Sicht auf die Haustür");  // ↳ Die Bildprüfung verwendet die normale Kamera ohne Bedienflächen.
+        World.FaceHouse(HouseSide.Eingang,true);float yaw=-Mathf.DegToRad(V.Home.Degrees);  // ↳ Eingang und Augenhöhe aus der Fassadenansicht übernehmen.
+        foreach(var (name,hour,angle,range) in new[]{("tag",12,0f,7.3f),("links",12,-.52f,5.8f),("abend",22,.37f,6.9f),("rueckseite",22,Mathf.Pi,8f),("morgen",10,.58f,7.5f)}){  // ↳ Direkte Sicht, flacher Winkel, Lichtwechsel und die abgewandte Wand.
+            V.F.Minutes=hour*60;World.Yaw=yaw+angle;World.Distance=range;World.Pitch=.19f;  // ↳ Die Hausausrichtung bleibt auch bei gedrehtem Hof maßgeblich.
+            World.Target=WorldView.Locate(V.Home);World.Camera(V,0,true);World.Display(V,0,true);yield return 0;yield return 0;  // ↳ Vor dem Ablesen die gerenderte Ansicht und das Hauslicht nachführen.
+            bool evening=hour==22;Must((evening?World.Lamplight(0)>.8f:World.Lamplight(0)==0)&&World.ThresholdLit(0)==(evening&&Graphics[VisualSettings.Key.Lighting]>0),"Hauslicht · "+name);  // ↳ Leuchtflächen und qualitätsabhängigen Lichtaustritt getrennt prüfen.
+            if(angle!=Mathf.Pi)Must(World.Eye.IsPositionInFrustum(number.GlobalPosition),"Nummer im Bild · "+name);  // ↳ Das Schild muss bei beiden schrägen Blickrichtungen im Bild bleiben.
+            Shot("haustuer-"+name);  // ↳ Nur im ausdrücklich gewählten Bildlauf wird eine Ansicht gespeichert.
+        }  // ↳ Ende der fünf Ansichten.
+        World.ShowStain(null);KeyPress(Key.F10);yield return 0;Must(!Photo&&Ui.Visible,"Zurück aus der Eingangsansicht");  // ↳ Den eigenen Kamerazustand vor den weiteren Proben zurückgeben.
+        if(pictures&&diagnosticViews.Contains("haustuer-glas")){  // ↳ Bei der zusätzlichen Sichtkontrolle auch die Verglasung des Schaugartens heranholen.
+            LoadWorld(Example());Open("");Paused=true;yield return 0;yield return 0;  // ↳ Der Schaugarten enthält ein bewirtschaftetes Gewächshaus.
+            var glass=V.S.Sites.Single(s=>s.Kind=="glass");World.FrameBed(glass);World.Camera(V,0,true);  // ↳ Mit derselben Nahansicht wie bei der Beetwahl prüfen.
+            KeyPress(Key.F10);yield return 0;yield return 0;Shot("haustuer-glas");KeyPress(Key.F10);yield return 0;  // ↳ Beschriftungen für den Blick durch die Scheiben ausblenden.
+        }  // ↳ Ende des optionalen Nahblicks.
+        GD.Print("OK HAUSANSCHLAG · Türbänder links, Schließblech rechts, acht Ladenstifte, Nummer am Vordach, Tag und Abend");  // ↳ Sichtbefunde zu Lichtlecks erfordern zusätzlich eine echte Bildkontrolle.
+    }  // ↳ Ende der Eingangsprobe.
     IEnumerable<int> StainChecks(){  // ↳ Prüft den Bedienweg vom eigenen Haus bis zum geladenen Anstrich.
         var saved=Desk;Desk=new(){HudSize=100,Size=113,Text=120,Still=true,Contrast=true,CompactNav=true,ColourAssist=true};  // ↳ Belastet den Inspektor mit großen Beschriftungen.
+        foreach(int moment in EntranceChecks())yield return moment;  // ↳ Das Ausgangsmodell und beide Lichtzustände vor dem ersten Anstrich kontrollieren.
         foreach(int moment in HouseSurfaceChecks())yield return moment;  // ↳ Oberflächen und Rahmen vor der Übernahme einer Farbe prüfen.
         foreach(int moment in PipetteChecks())yield return moment;  // ↳ Prüft die Erweiterung mit denselben Darstellungswerten wie die Farbfelder.
         if(OS.GetCmdlineUserArgs().Contains("--tal-pipette")){Desk=saved;Paused=false;yield break;}  // ↳ Erlaubt einen kurzen Einzellauf auf dem Zielformat.

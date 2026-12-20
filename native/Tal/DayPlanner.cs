@@ -128,7 +128,12 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             blocked:V.Shift||t.Ask.Helper?null:"Mira hat heute keine Schicht.",on:t.Ask.Helper,size:16,control:"Tour Person",  // ↳ Übergibt V.Shift||t.Ask.Helper?null:"Mira hat heute…
             advice:t.Ask.Helper?"Mira übernimmt die Tour. Ausgeschaltet lieferst du selbst, der Vergleich wird neu gerechnet.":"Du lieferst selbst. Eingeschaltet übernimmt Mira die Tour, der Vergleich wird neu gerechnet.");  // ↳ Übergibt t.Ask.Helper?"Mira übernimmt die Tour.…
         Hint(t.Available?t.State.Condition:t.State.Block+" "+t.State.Next,658,332,760,t.Available?Green:Rust,17,23);  // ↳ Ruft Hint auf
-        if(!t.Available)return;  // ↳ Beendet den Aufruf, falls !t.Available
+        if(!t.Available){  // ↳ Bei einem gesperrten Pflegeweg die zuständige Einstellung unmittelbar anbieten.
+            if(care&&policy.CanRead&&policy.Care!=null)Button(658,443,380,48,"Pflegegrenzen prüfen",()=>{  // ↳ Keine Freigabe über diesen Rückweg erteilen.
+                OpenMindTab(0);mindQuery="";SelectModule("botany");careDraft=V.Policy("botany").Care??new();  // ↳ Zum aktuellen Entwurf mit jederzeit möglicher Rückkehr.
+            });  // ↳ Ende der Navigation.
+            return;  // ↳ Keine verdeckte Bestätigung.
+        }  // ↳ Ende der gesperrten Planung.
         bool waiting=suggestion!=null;  // ↳ Initialisiert waiting mit suggestion!=null
         int step=t.State.Options.Count>4?54:57,y=384;  // ↳ Legt step, y vom Typ int an
         foreach(var option in t.State.Options){  // ↳ Verarbeitet jedes option aus t.State.Options

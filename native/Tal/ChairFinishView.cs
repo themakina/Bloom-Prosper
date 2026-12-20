@@ -28,6 +28,41 @@ public partial class WorldView{  // ↳ Richtet die Ansicht auf den ausgewählte
         var deck=view[site.Id].model.GlobalTransform;  // ↳ Höhe, Drehung und freie Lage kommen direkt vom sichtbaren Modell.
         return new(deck.Basis,deck*Architecture.TerraceTable);  // ↳ Dieselben örtlichen Achsen wie beim Aufbau beider Stühle verwenden.
     }  // ↳ Ende der Bezugsfläche.
+    MeshInstance3D? VaseNode(Site table){  // ↳ Den Knoten auf der Terrasse oder am frei gedrehten Tisch suchen.
+        var place=valley.FurnitureLocation(table,ChairFinish.Table);  // ↳ Erst die aktuelle Verbindung auflösen.
+        return view.TryGetValue(place.Id,out var drawn)?drawn.model.GetNodeOrNull<MeshInstance3D>("Vase"):null;  // ↳ Während des Modellwechsels keine fremde Vase verwenden.
+    }  // ↳ Ende der Knotensuche.
+    internal bool? CupAt(Site table,Vector2 cursor){  // ↳ Den getroffenen Becher auf der wirklichen Tischplatte bestimmen.
+        var place=valley.FurnitureLocation(table,ChairFinish.Table);  // ↳ Die Terrassenkarte bleibt Eigentümerin beider Stücke.
+        if(!cursor.IsFinite()||!view.TryGetValue(place.Id,out var model)||table.ChairColours.InStore(ChairFinish.Table))return null;  // ↳ Ohne aufgestellten Tisch ist nichts greifbar.
+        var frame=place==table?ChairFloor(table):model.model.GlobalTransform;  // ↳ Den Winkel der tatsächlichen Tischplatte verwenden.
+        var local=frame.AffineInverse();var origin=local*Eye.ProjectRayOrigin(cursor);var ray=local.Basis*Eye.ProjectRayNormal(cursor);  // ↳ Blickrichtung und Perspektive in örtliche Koordinaten übersetzen.
+        float distance=float.PositiveInfinity;bool? hit=null;  // ↳ Der vordere Becher hat Vorrang.
+        for(int i=0;i<2;i++){  // ↳ Die beiden Farben bezeichnen dauerhaft verschiedene Stücke.
+            var cup=table.ChairColours.Cup(i==1);  // ↳ Verschobene Tassen am neuen Ort suchen.
+            var centre=new Vector3(cup.Xmm*.001f,Architecture.TableTop,cup.Zmm*.001f);  // ↳ Die Untertasse liegt bündig auf den Holzleisten.
+            if(HitVolume(new Aabb(centre+new Vector3(-.044f,0,-.044f),new(.088f,.084f,.088f)),origin,ray,ref distance))hit=i==1;  // ↳ Nur die Keramik wählen, nicht die ganze Tischhälfte.
+        }  // ↳ Ende der Becherwahl.
+        return hit;  // ↳ Außerhalb bleibt der bisherige Tischzugang erhalten.
+    }  // ↳ Ende der Weltwahl für Tassen.
+    internal bool HitVase(Site table,Vector2 cursor){  // ↳ Nur die sichtbare Keramik öffnet die Einzelkarte vom Tisch aus.
+        if(!cursor.IsFinite()||VaseNode(table) is not {} node||!node.IsVisibleInTree())return false;  // ↳ Ein leerer Tisch bleibt wie bisher bedienbar.
+        var local=node.GlobalTransform.AffineInverse();var origin=local*Eye.ProjectRayOrigin(cursor);var ray=local.Basis*Eye.ProjectRayNormal(cursor);  // ↳ Das reale Modell bestimmt die Lage.
+        float nearest=float.PositiveInfinity;  // ↳ Keine pauschale Auswahl über die Meterzelle.
+        return HitVolume(new Aabb(new(-.064f,0,-.064f),new(.128f,.178f,.128f)),origin,ray,ref nearest);  // ↳ Die Blüten ragen über den Greifbereich hinaus.
+    }  // ↳ Ende der Weltwahl.
+    internal void ShowVase(Site table,VaseSpot spot){  // ↳ Das bestehende Netz im Entwurf nur bewegen.
+        if(VaseNode(table) is {} node)Architecture.SetVase(node,table.ChairColours.OnDeck(ChairFinish.Table),spot);  // ↳ Kein zweiter Strauß in der Szene.
+    }  // ↳ Ende der direkten Vorschau.
+    internal Vector2? VasePoint(Site table,Vector2 cursor){  // ↳ Den Mausstrahl auf der wirklichen Tischhöhe auswerten.
+        var place=valley.FurnitureLocation(table,ChairFinish.Table);  // ↳ Nicht die Terrasse anstelle des ausgelagerten Tisches verwenden.
+        if(!cursor.IsFinite()||!view.TryGetValue(place.Id,out var drawn))return null;  // ↳ Veraltete Ansichten nicht verwenden.
+        var frame=place==table?ChairFloor(table):drawn.model.GlobalTransform;  // ↳ Der Gartenstandort hat seinen eigenen Drehwinkel.
+        var local=frame.AffineInverse();var origin=local*Eye.ProjectRayOrigin(cursor);var ray=local.Basis*Eye.ProjectRayNormal(cursor);  // ↳ Kamerarichtung und Abstand herausrechnen.
+        if(ray.Y>=-.0001f||origin.Y<=Architecture.TableTop)return null;  // ↳ Keine Projektion von unten.
+        var p=origin+ray*((Architecture.TableTop-origin.Y)/ray.Y);  // ↳ Der Vasenfuß steht auf der Oberseite der Leisten.
+        return Math.Abs(p.X)<=.4105f&&Math.Abs(p.Z)<=.4105f?new Vector2(p.X,p.Z):null;  // ↳ Keine Umleitung auf einen zufälligen Randpunkt.
+    }  // ↳ Ende der Projektion auf den Tisch.
     internal Vector2? ChairPoint(Site site,Vector2 cursor){  // ↳ Der Bildschirmstrahl trifft die waagerechte Pflasterebene, unabhängig von der Höhe der Stuhllehne.
         if(!cursor.IsFinite()||!view.ContainsKey(site.Id)||!ReferenceEquals(valley.By(site.Id),site))return null;  // ↳ Kein Zugriff auf einen entfernten oder bereits versetzten Tisch.
         var local=ChairFloor(site).AffineInverse();  // ↳ Von Weltmetern in die gedrehten Tischkoordinaten wechseln.

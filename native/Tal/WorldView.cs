@@ -13,12 +13,12 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
         public static ShadeSurface For(ChairFinish c,int table)=>new(c.Cloth??ChairFinish.OriginalCloth(table),c.Pole??ChairFinish.OriginalPole,  // ↳ Die Herkunft des Schirms bestimmt seinen ursprünglichen Farbton.
             c.Contrast??ParasolStyle.DefaultContrast,c.Pattern??ParasolPattern.Wechsel,c.Folded,c.Rotation,c.Wide);  // ↳ Schirm und Markierung behalten ihre Herkunft am Tisch wie auf der Wiese.
     }  // ↳ Die Vorschau und der bestätigte Zustand nutzen dieselbe Auswahl.
-    readonly record struct ChairSurface(SeatSurface? First,SeatSurface? Second,ShadeSurface? Shade,int? Top=null,int? Foot=null,int? Grass=null,int? Lilac=null,int? White=null){  // ↳ Ausgelagerte Stücke fehlen im Modell des Tischs.
+    readonly record struct ChairSurface(SeatSurface? First,SeatSurface? Second,ShadeSurface? Shade,int? Top=null,int? Foot=null,int? Grass=null,int? Lilac=null,int? White=null,CupSpot? Cream=null,CupSpot? Teal=null){  // ↳ Die Geschirrlage gehört nur zum sichtbaren Tisch.
         public static ChairSurface Outside(ChairFinish c,int n,int table)=>n switch{  // ↳ Der eigene Standort bringt Lage und Drehung bereits mit.
             ChairFinish.Parasol=>new(null,null,ShadeSurface.For(c,table)),  // ↳ Ein neuer Stuhlanstrich ändert den einzelnen Schirm nicht.
             1=>new(new SeatSurface(c.SeatOne,c.FrameOne,null),null,null),  // ↳ Der erste Stuhl behält seine Maserung.
             2=>new(null,new SeatSurface(c.SeatTwo,c.FrameTwo,null),null),  // ↳ Auch der zweite bleibt vom Schirm unabhängig.
-            ChairFinish.Table=>new(null,null,null,c.TopTint??ChairFinish.OriginalTop,c.FootTint??ChairFinish.OriginalFoot),  // ↳ Der freie Tisch enthält weder Sitz noch Schirm.
+            ChairFinish.Table=>new(null,null,null,c.TopTint??ChairFinish.OriginalTop,c.FootTint??ChairFinish.OriginalFoot,Cream:c.CreamCup,Teal:c.TealCup),  // ↳ Den freien Tisch auch nach einer einzelnen Drehung erneuern.
             ChairFinish.Grass=>new(null,null,null,Grass:c.Sample(n,ChairPart.Keramik,table)),  // ↳ Nur die ausgewählte Glasur erneuert dieses Modell.
             ChairFinish.Lilac=>new(null,null,null,Lilac:c.Sample(n,ChairPart.Keramik,table)),  // ↳ Violette Hortensie am eigenen Ort.
             ChairFinish.White=>new(null,null,null,White:c.Sample(n,ChairPart.Keramik,table)),  // ↳ Helle Hortensie am eigenen Ort.
@@ -33,7 +33,8 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
                 c.OnDeck(ChairFinish.Table)?c.TopTint??ChairFinish.OriginalTop:null,c.OnDeck(ChairFinish.Table)?c.FootTint??ChairFinish.OriginalFoot:null,  // ↳ Auch die Standardfarbe unterscheidet den Tisch vom leeren Platz.
                 c.OnDeck(ChairFinish.Grass)?c.Sample(ChairFinish.Grass,ChairPart.Keramik,site.Id):null,  // ↳ Freie Kübel haben einen eigenen Schlüssel.
                 c.OnDeck(ChairFinish.Lilac)?c.Sample(ChairFinish.Lilac,ChairPart.Keramik,site.Id):null,  // ↳ Ein Anstrich außerhalb lässt das Terrassenmodell bestehen.
-                c.OnDeck(ChairFinish.White)?c.Sample(ChairFinish.White,ChairPart.Keramik,site.Id):null);  // ↳ Das Aufstellen des Schirms entfernt das Dach vom Tisch und umgekehrt.
+                c.OnDeck(ChairFinish.White)?c.Sample(ChairFinish.White,ChairPart.Keramik,site.Id):null,  // ↳ Die helle Hortensie bleibt unabhängig.
+                c.OnDeck(ChairFinish.Table)?c.CreamCup:null,c.OnDeck(ChairFinish.Table)?c.TealCup:null);  // ↳ Nur bei aufgestelltem Tisch dessen Tassen im Terrassenmodell berücksichtigen.
         }  // ↳ Beendet die Auswahl der Merkmale am Tisch.
     }  // ↳ Nur sichtbare Änderungen erfordern ein neues Modell.
     readonly record struct ModelState(ModelShape Shape,ModelGrowth Growth,int Stock,string Product,int Compost,bool Reeds,  // ↳ Trennt die sichtbaren Vorräte von der Vegetation.
@@ -50,12 +51,14 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
     internal float Lamplight(int id)=>interiors[id].Level;  // ↳ Lamplight liefert interiors[id].Level
     void Frontage(MeshInstance3D house,Site site,Address address){  // ↳ Definiert die Aktion Frontage
         float z=address.Form switch{HouseForm.New=>2.29f,HouseForm.Inn=>2.095f,HouseForm.Smallholding=>1.755f,_=>2.245f};  // ↳ Initialisiert z mit den passenden Fall für address.Form
-        interiors[site.Owner]=new(house,z);  // ↳ Setzt interiors[site.Owner] auf eine neue Instanz mit (house,z)
+        bool small=address.Form==HouseForm.Smallholding;  // ↳ Das Landhaus trägt Nummer und Eingangslampe am Vordach.
+        interiors[site.Owner]=new(house,z,small);  // ↳ Die Position des Außenlichts folgt dem zugehörigen Gebäudemodell.
         if(address.Form==HouseForm.New){  // ↳ Führt den Zweig aus, wenn address.Form==HouseForm.New
             Architecture.Sign(house,address.Number.ToString(),new(-.201f,1.456f,2.469f),.117f,new("203544"));  // ↳ Ruft Architecture.Sign auf
             return;  // ↳ Beendet den Aufruf
         }  // ↳ Ende von Bedingung address.Form==HouseForm.New
-        Architecture.Sign(house,Math.Max(1,address.Number).ToString(),new(-.779f,1.78f,z+.074f),.185f,Colors.White);  // ↳ Ruft Architecture.Sign auf
+        Vector3 plate=small?new(0,2.431f,z+.73f):new(-.779f,1.78f,z+.074f);  // ↳ Die Landhausnummer steht frei am Vordach statt hinter dem linken Fensterladen.
+        Architecture.Sign(house,Math.Max(1,address.Number).ToString(),plate,.185f,Colors.White);  // ↳ Dieselbe Adresse bleibt auch nach einem Anstrich lesbar.
         if(address.Form==HouseForm.Inn)  // ↳ Ruft Architecture.Sign auf, falls address.Form==HouseForm.Inn
             Architecture.Sign(house,"G A S T H O F    "+string.Join(" ",address.InnName.ToUpperInvariant().ToCharArray()),new(0,2.733f,z+.136f),.288f,new("fff2d5"));  // ↳ Ruft Architecture.Sign auf
     }  // ↳ Ende von Frontage
@@ -450,6 +453,7 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
                 b.Cultivar,orchard?.Stage,orchard?.Fruit,rings,cut,orchard?.BoughMemory??0);  // ↳ Nimmt die aktuellen Baumwerte vor dem nächsten Wachstum auf.
             int compost=b.Kind=="hut"&&v.Bin is {} binState?binState.Ready?3:binState.Running?2:1:0;  // ↳ Unterscheidet fehlenden, leeren, laufenden und fertigen Kompost.
             string? details=null;  // ↳ Nur Listen mit wechselnder Länge benötigen eine eigene Darstellung.
+            if(flowers!=null&&v.S.Bouquet?.Spot is {} spot)details=$":vase:{spot.Xmm},{spot.Zmm},{spot.Degrees}";  // ↳ Nur der betroffene Tisch wird nach der Übernahme neu gezeichnet.
             var offsets=bed==null?null:v.History(bed)?.Positions;  // ↳ Ermittelt offsets für Refresh.
             if(offsets!=null)details=":w"+string.Join(":",offsets.Select(p=>$"{p.Key},{p.Value.East},{p.Value.South}"));  // ↳ Vermerkt Reihenfolge und Lage der versetzten Pflanzen.
             if(b.Kind=="yard"){  // ↳ Führt den Zweig aus, wenn b.Kind=="yard"
@@ -495,8 +499,7 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
                 ((MeshInstance3D)model).Mesh=Architecture.PaintedPiece(finish,piece.Number,piece.Table.Id,v.F.Season);  // ↳ Die Reihenfolge der Standorte im Spielstand ist unerheblich.
             }  // ↳ Das Möbel erhält unten seine unabhängige Lage und Ausrichtung.
             if(flowers!=null){  // ↳ Die Höhe des Terrassenbodens entfällt draußen.
-                var vase=Architecture.TableVase(flowers,stems);  // ↳ Nur die verbliebenen Stiele rendern.
-                if(b.Kind=="bistro")vase.Position-=Architecture.TerraceTable;  // ↳ Tischplatte als lokaler Ursprung.
+                var vase=Architecture.TableVase(flowers,stems,b.Kind=="terrace",v.S.Bouquet!.Spot??VaseSpot.Original);  // ↳ Alte Höfe belassen die Vase auf der dritten Leiste.
                 model.AddChild(vase);  // ↳ Beim Wechsel verschwindet das alte Modell.
             }  // ↳ Zeigt nur die tatsächlich aufgestellten frischen Stiele.
             if(b.Kind=="shed"&&stock>9)rotors[b.Id]=Architecture.Fan(model,b);  // ↳ Setzt rotors[b.Id] auf Architecture.Fan(model,b), falls b.Kind=="shed"&&stock>9
