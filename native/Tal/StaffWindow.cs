@@ -346,7 +346,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 CancelButton(1316,y+8,120,41,"Absagen",()=>{  // ↳ Eine Vormerkung einzeln und ohne Kosten lösen.
                     if(V.Employee(key)==person&&person.Booked==booking)App.Act(V.CancelBooking(key),true);  // ↳ Nach einem Wechsel keine andere Schicht stornieren.
                 },size:15,control:current?"Buchung absagen":"Morgen absagen "+key,advice:$"{person.Name} morgen ab {Valley.Clock(start)} Uhr kostenlos absagen.");  // ↳ Die bisherige Kennung bleibt für die gewählte Person erhalten.
-            }else ConfirmButton(1316,y+8,120,41,"Buchen",()=>ConfirmShift(person,day,start,minutes),blocked:block==""?null:block,  // ↳ Nur diese eine Vormerkung zur erneuten Kernprüfung übergeben.
+            }else Button(1316,y+8,120,41,"Buchen",()=>ConfirmShift(person,day,start,minutes),blocked:block==""?null:block,  // ↳ Nur diese eine Vormerkung zur erneuten Kernprüfung übergeben.
                 size:15,control:current?"Schicht morgen buchen":"Morgen buchen "+key,advice:$"{person.Name} morgen {time} Uhr. {Euro.Show(cost)} werden erst zum Dienstbeginn fällig.");  // ↳ Auch per Tastatur Person und Zeitraum eindeutig nennen.
             y+=62;  // ↳ Nächste Person ohne überlappende Bedienflächen.
         }  // ↳ Ende der Einzelvorschläge.
