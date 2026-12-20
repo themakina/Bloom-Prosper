@@ -976,3 +976,45 @@ faltschatten|TalCore/Microclimate.cs|TalTests/HabitatTests.cs|Faltschatten|OK FA
 mastboee|TalCore/Airflow.cs|TalTests/HabitatTests.cs|Mastboee|OK MASTWIND ·|MastByCorner
 boeenmoment|TalCore/ChairFinish.cs|TalTests/ChairFinishTests.cs|Boeenmoment|OK SCHIRMLAST ·|WindPressure
 schirmgriff|Tal/Planner.cs|Tal/ChairChecks.cs|Schirmgriff|OK KLAPPSCHIRM 3D ·|GardenParasolChecks
+giessbereich|TalCore/MorningRound.cs|TalTests/MorningTests.cs|Giessbereichkern|OK FLÄCHENGABE ·|DrawnWater
+giessbereich3d|Tal/MorningPanel.cs|Tal/MorningChecks.cs|Giessbereichspiel|OK FLÄCHENGABE 3D ·|DrySelectionChecks
+sammellohn|TalCore/CrewWork.cs|TalTests/WorkforceTests.cs|Sammellohnkern|OK SAMMELLOHN ·|SharedHomeWage
+sammellohn3d|Tal/EnterpriseWindow.cs|Tal/EnterpriseChecks.cs|Sammellohnspiel|OK SAMMELLOHN 3D ·|EnterpriseChecks
+zonenrang|TalCore/Zone.cs|TalTests/WorkforceTests.cs|Zonenrangkern|OK ZONENRANG ·|ZonePriority
+zonenrang3d|Tal/StaffWindow.cs|Tal/StaffChecks.cs|Zonenrangspiel|OK ZONENRANG 3D ·|StaffChecks
+regelrang|TalCore/FarmRules.cs|TalTests/RuleTests.cs|Regelrangkern|OK REGELRANG ·|Priority
+regelrang3d|Tal/RulesWindow.cs|Tal/RulesChecks.cs|Regelrangspiel|OK REGELRANG 3D ·|RulesChecks
+namensrechte|Tal/SettlementPanel.cs|Tal/HallChecks.cs|Namensrechte|OK NAMENSRÜCKKEHR ·|TownNameChecks
+vertragsgedaechtnis|TalCore/BloomMemory.cs|TalTests/DealTests.cs|Betriebsgedaechtnis|OK VERTRAGSGEDÄCHTNIS ·|ContractRecall
+abholrueckblick|Tal/DeviceWindow.cs|Tal/MindChecks.cs|Abholrueckblick|OK ABHOLRÜCKBLICK ·|ContractMemoryChecks
+wagenrollen|Tal/MarketMotion.cs|Tal/HallChecks.cs|Wagenrollen|OK WAGENROLLEN 3D ·|CartMotionChecks
+pavillon|Tal/MarketMotion.cs|Tal/HallChecks.cs|Pavillon|OK PAVILLON 3D ·|PavilionChecks
+saatbilder|Tal/Merchandise.cs|Tal/HallChecks.cs|Saatbilder|OK SAATBILDER 3D ·|SeedPrintChecks
+buchcharge|TalCore/HouseholdBook.cs|Tal/FreightChecks.cs|Buchcharge|OK BUCHCHARGE 3D ·|BookParcelChecks
+ressourcentabelle|TalCore/ResourceRegister.cs|TalTests/ContentTests.cs|Ressourcenliste|OK RESSOURCENTABELLE ·|Register
+ressourcenwege|Tal/ContentWindow.cs|Tal/ContentChecks.cs|Ressourcenwege|OK RESSOURCENWEGE ·|ResourceChecks
+vorhabenpause|Tal/Journey.cs|Tal/StartChecks.cs|Vorhabenpause|OK VORHABENPAUSE ·|FreeGoalChecks
+bodenschichten94|Core/SoilLayers.cs|TalTests/HabitatTests.cs|Bodenkern|OK BODENSCHICHTEN ·|LayerReadings
+bodenkarte94|Tal/NatureInspector.cs|Tal/GroundMoistureChecks.cs|Bodenspiel|OK BODENKARTE ·|GroundMoistureChecks
+beetstart94|TalCore/GroundMoisture.cs|TalTests/HabitatTests.cs|Bodenkern|OK BEETSTART ·|NewBedReadings
+beetbild94|Tal/WindField.cs|Tal/GroundMoistureChecks.cs|Bodenspiel|OK BEETBILD ·|GroundMoistureChecks
+befallswege94|TalCore/PlantResponse.cs|TalTests/HabitatTests.cs|Bodenkern|OK BEFALLSWEGE ·|LeafTransfer
+befallskarte94|Tal/NatureRules.cs|Tal/PremiumChecks.cs|Bodenspiel|OK BEFALLSKARTE ·|PestChecks
+keimkraft94|TalCore/Breeding.cs|TalTests/BreedingTests.cs|Bodenkern|OK KEIMKRAFT ·|StorageLife
+saatlager94|Tal/SeedBankWindow.cs|Tal/BreedingChecks.cs|Bodenspiel|OK SAATLAGER ·|BreedingChecks
+abholmenge|TalCore/Deals.cs|TalTests/DealTests.cs|Abholmengekern|OK ABHOLMENGE ·|Quantities
+abholmenge3d|Tal/VillageMarket.cs|Tal/EnterpriseChecks.cs|Abholmengespiel|OK ABHOLMENGE 3D ·|DealQuantityChecks
+saatfrost|TalCore/SeedDemand.cs|TalTests/DealTests.cs|Saatfrostkern|OK SAATFROST ·|OutletFrost
+saatfrost3d|Tal/SeedShopping.cs|Tal/EnterpriseChecks.cs|Saatfrostspiel|OK SAATFROST 3D ·|SeedFrostChecks
+saatanfrage3d|Tal/SeedShopping.cs|Tal/ShopChecks.cs|Saatanfragespiel|OK SAATANFRAGE 3D ·|SeedRequestChecks
+lieferfenster|TalCore/Provision.cs|TalTests/HallTests.cs|Lieferfensterkern|OK LIEFERFENSTER ·|CourierWindows
+lieferfenster3d|Tal/CentrePanel.cs|Tal/ShopChecks.cs|Lieferfensterspiel|OK LIEFERFENSTER 3D ·|CourierChecks
+restetat3d|Tal/StandBids.cs|Tal/FreightChecks.cs|Restetatspiel|OK RESTETAT 3D ·|StandWalletChecks
+teilgrenze|TalCore/Deals.cs|TalTests/DealTests.cs|Teilgrenzekern|OK TEILGRENZE ·|MinimumPickup
+teilgrenze3d|Tal/VillageMarket.cs|Tal/EnterpriseChecks.cs|Teilgrenzespiel|OK TEILGRENZE 3D ·|DealQuantityChecks
+gebotsgrenzen|TalCore/NeighbourBid.cs|TalTests/IntelligenceTests.cs|Gebotsgrenzen|OK GEBOTSGRENZEN ·|MarketGuardChecks
+preisempfehlung|Tal/TalkWindow.cs|Tal/MindChecks.cs|Preisempfehlung|OK PREISEMPFEHLUNG ·|PriceAdviceChecks
+tischteile|TalCore/ChairFinish.cs|TalTests/ChairFinishTests.cs|Tischteile|OK TERRASSENSTÜCKE ·|PatioSet
+tischvase|TalCore/Floristry.cs|TalTests/VaseTests.cs|Tischvase|OK TISCHVASE ·|FreeTable
+kuebelwahl|Tal/Planner.cs|Tal/ChairChecks.cs|Kuebelwahl|OK TISCHTEILE 3D ·|PatioPieceChecks
+mustermass|Tal/ChairFinishView.cs|Tal/ChairChecks.cs|Mustermass|OK MUSTERTRANSFER 3D ·|SampleAndPatternChecks
