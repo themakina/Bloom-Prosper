@@ -7,7 +7,7 @@
 013|Kern|native/Core|Geometry
 031|Kern|native/Core|Planting
 112|Altkern|native/Core|Profiles
-065 050|Altkern|native/Core|Trading
+065 050 066|Altkern|native/Core|Trading
 024|Kern|native/Core|Work
 133 134|Client|native/Tal|Access Interaction
 021|Client|native/Tal|Architecture Facade BuildingSurfaces StorageHall Joinery Herbaceous
@@ -159,7 +159,7 @@
 041|Kern|native/TalCore|Recycling
 067 088 066|Kern|native/TalCore|Requests
 004 056|Kern|native/TalCore|Rest
-031 065 066 106|Kern|native/TalCore|SeedDemand
+031 065 066 106 136|Kern|native/TalCore|SeedDemand
 111 110 115|Kern|native/TalCore|SnapshotRules
 111 110 064 115|Kern|native/TalCore|ValleyStore
 013|Kern|native/TalCore|Terrain
@@ -180,7 +180,7 @@
 114 068 044|Kerntest|native/TalTests|ContentTests
 111|Kerntest|native/TalTests|ContinuityTests MigrationTests
 030 031 042|Kerntest|native/TalTests|ContourTests
-030 031 042 017 034|Kerntest|native/TalTests|ShapeTests
+030 031 042 017 034 115|Kerntest|native/TalTests|ShapeTests
 064|Kerntest|native/TalTests|DispatchTests
 010|Kerntest|native/TalTests|ExpansionTests
 117|Kerntest|native/TalTests|FarmSeasons GardenYears LogisticsMatrix
@@ -191,7 +191,7 @@
 024|Kerntest|native/TalTests|GardenRunTests
 024 115|Kerntest|native/TalTests|MorningTests
 040|Kerntest|native/TalTests|GardenTrials
-137 031 136 094|Kerntest|native/TalTests|GuideTests
+137 031 136 094 106 065|Kerntest|native/TalTests|GuideTests
 065 062 111 115 066|Kerntest|native/TalTests|HallTests
 065 062|Kerntest|native/TalTests|ProvisionTests
 060 061|Kerntest|native/TalTests|RouteTrials
@@ -205,7 +205,7 @@
 034 103 106 046 117|Kerntest|native/TalTests|HabitatTests
 130|Kerntest|native/TalTests|PaletteTests PrecisionTests
 032|Kerntest|native/TalTests|PlayTests
-069 064 066 115 065|Kerntest|native/TalTests|PriceTests
+069 064 066 115 065 086|Kerntest|native/TalTests|PriceTests
 069 122 118|Kerntest|native/TalTests|DecimalTests
 121 068 071 115|Kerntest|native/TalTests|Program
 043|Kerntest|native/TalTests|RainTests WaterBookTests
@@ -270,7 +270,8 @@
 035 032 101|Client|native/Tal|LeafSurface LeafGeometry PlantDisplay
 082 080 084|Kern|native/TalCore|BloomFramework
 083 080|Kern|native/TalCore|BloomMemory
-080 086 065|Kern|native/TalCore|DemandPulse NeighbourFarms
+080 086 065 066|Kern|native/TalCore|NeighbourFarms
+080 086 065|Kern|native/TalCore|DemandPulse
 064 080|Kern|native/TalCore|DispatchPlanner
 103 032 030|Kern|native/TalCore|SiteOutlook
 083 085 058|Kern|native/TalCore|DecisionMemory Reconciliation
@@ -293,7 +294,7 @@
 021 080 101|Client|native/Tal|SeatPanel
 021 080|Kern|native/TalCore|SeatDesign
 024 080|Client|native/Tal|TodayPanel
-024 032 080|Kern|native/TalCore|MorningIdeas
+024 032 080 066|Kern|native/TalCore|MorningIdeas
 032 021 024 080 030|Kerntest|native/TalTests|GardenAdviceTests
 032 042 101|Client|native/Tal|Infiltration
 021 101 103|Client|native/Tal|GroundContact
@@ -335,7 +336,7 @@
 071 069 122 072 038 068 044|Kern|native/TalCore|Statements
 071 069 122 025 066 068 044|Kerntest|native/TalTests|EnterpriseTests
 071 069|Client|native/Tal|EnterpriseWindow ForecastPage
-071 069 066|Clienttest|native/Tal|EnterpriseChecks
+071 069 066 065|Clienttest|native/Tal|EnterpriseChecks
 105 130 131 133 142|Client|native/Tal|Faces
 105 141 142|Clienttest|native/Tal|FaceChecks
 106 071 025 091 103|Kern|native/TalCore|FarmOverview

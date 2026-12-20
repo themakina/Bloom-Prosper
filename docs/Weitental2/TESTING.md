@@ -1,5 +1,23 @@
 # 1.4.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Reihen, Kaufanfragen und Abholbelege
+
+[Spielcode 28abaf4cdd3e](https://github.com/themakina/Bloom-Prosper/commit/28abaf4cdd3e921844b42e415b883f39949cf4d6feede026f9c5944927a6edcc) · [Prüfstand 836c7238aa62](https://github.com/themakina/Bloom-Prosper/commit/836c7238aa62c2479f052f93067c7bed560f07aa71d88a4d4d93ec6456c08bc3) · [Vollständiger Lauf unter Linux](Tests31/ReihenUndAbholung-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . ReihenUndAbholung-Linux.txt 'Saatabstand, Kaufanfragen, Hausbelege und Preiswirkung unter Linux. Persönliche Abnahme offen.' --preiswege --preisschutz --enterprise --tal-betrieb --tal-kauf --tal-rueckwege --regeln --tal-regeln --mind --tal-mind --logik-personal
+```
+
+**Freihandbeet.** Mit `--gartenform` und `--quality` im Kern den schmalen Bereich eines geteilten Beets prüfen. Ohne Gegenprüfung ließ sich die Reihe bei 13 cm vormerken, wenn zuerst die Möhre auf dem Nachbarstreifen lag. Die neue Probe sperrt beide Achsen bei 13 cm und erlaubt die Reihe bei 14 cm. Die Saat bleibt nach Abbruch verfügbar. Der gemerkte Saatplan zeigt bei einem zu engen Nachbarpunkt keine Absatzprognose. Ein freier Einzelpunkt ist weiter möglich. Nach dem Versetzen der Möhre lässt sich der ursprüngliche Plan genau einmal ausführen. Die Abstände gelten für die geprüfte Kombination aus Möhre und Radieschen.
+
+**Abholung.** Die Kernprobe `--enterprise` verändert den Hausbeleg bei gleichbleibendem Erlös. Auch eine über dem Soll liegende Stückzahl muss die Übernahme verhindern. Ebenso werden Abnehmer, Personal, Ware, Mindestgüte und eine zweite Hausquittung desselben Abends geprüft. Es gibt derzeit höchstens einen laufenden Hausvertrag. Ältere Stände ohne Einzelbeleg und aus dem begrenzten Warenbuch verdrängte Einträge behalten die übrigen Prüfungen.
+
+**Kaufanfrage.** Im Godot-Lauf `--tal-check --tal-betrieb` am Abholtag das verfügbare Radieschen im Dorf anbieten. Die Anfrage meldet die zusätzliche Lücke. Ändert sich die Deckung vor dem Klick, muss der Spieler die aktuelle Lage erneut sehen. Nach Laden und bewusster Lieferung bucht der Hof den Markterlös und die Strafe für die verpasste Abholung je einmal.
+
+**Preiswirkung.** `--preiswege` vergleicht den Markt vor und nach der Nachbarlieferung, auch mit fünf vorherigen Fahrten zu je fünf Stück und bei Festpreis. Der Talbote zeigt einen unveränderten Preis ausdrücklich an. Der Mengenabschlag des zweiten Apfels beträgt im Prüffall 3,2 % vom Ausgangsbetrag von 6,00 € vor der Güte. Die Preiszeile weist 0,19 € Abzug aus.
+
+**Grenzen.** Automatisierte Abläufe belegen keine persönliche Abnahme. Eine Kaufanfrage bleibt bei einer sichtbaren Vertragslücke freiwillig. Weitere Flächenkonflikte und die Unterscheidung früherer Preisgrundlagen ohne vollständige Belege bleiben offen.
+
 ## Solarstrom für die Kühlzelle
 
 [Spielcode fba5dd993e06](https://github.com/themakina/Bloom-Prosper/commit/fba5dd993e06d7545724b601c3f58832f37632c93d21f64c87ceb4c7b3222b7c) · [Prüfstand a885eec9c846](https://github.com/themakina/Bloom-Prosper/commit/a885eec9c8468c33054931bbf79f01e906a846f3e0b60f2d6c63223ea276b5a9) · [Linux-Protokoll](Tests31/Solarhof-Linux.txt)

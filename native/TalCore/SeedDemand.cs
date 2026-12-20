@@ -27,8 +27,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(!Content.Crop(crop)||!Planting.Valid(density)||beds is <1 or >SeedPlanBeds)  // ↳ Lehnt die Eingabe mit ArgumentOutOfRangeException ab, falls !Content.Crop(crop)||!Planting.Valid…
             throw new ArgumentOutOfRangeException(nameof(beds),"Kultur, Pflanzabstand oder Beetanzahl prüfen.");  // ↳ Lehnt die Eingabe mit ArgumentOutOfRangeException ab
         var reserved=Player.Jobs.Concat(StaffSowing).Where(j=>j.Tool=="sow").Select(j=>j.Id).ToHashSet();  // ↳ Initialisiert reserved mit Player.Jobs.Concat(StaffSowing).Where(j=>j…
-        var availableBeds=F.Tiles.Where(t=>t.Crop==""&&!reserved.Contains(t.Id)).OrderBy(t=>t.Id).ToArray();  // ↳ Initialisiert availableBeds mit ein Array aus F.Tiles.Where(t=>t.Crop==""&&!reserved…
-        var pattern=Planting.For(Content.Goods[crop],density);  // ↳ Initialisiert pattern mit Planting.For(Content.Goods[crop],density)
+        var pattern=Planting.For(Content.Goods[crop],density);  // ↳ Die angefragte Dichte gilt auch für freie Teilflächen.
+        var availableBeds=F.Tiles.Where(t=>t.Crop==""&&!reserved.Contains(t.Id)&&(beds!=null||RowBlock(t,pattern)==null)).OrderBy(t=>t.Id).ToArray();  // ↳ Für sofort verfügbare Reihen nur passende Bereiche zählen. Die freie Mengenplanung bleibt unabhängig.
         int count=beds??availableBeds.Length;  // ↳ Ohne freie Fläche entsteht im Werkzeughinweis kein fiktiver Bedarf.
         return SeedQuote(crop,count,availableBeds.Length,availableBeds.Take(count).Select(t=>pattern.On(t.SquareMetres).Portions),pattern.Portions);  // ↳ Rundet für jeden Bereich getrennt.
     }  // ↳ Ende der allgemeinen Mengenplanung.
@@ -39,28 +39,37 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         }  // ↳ Ende der kulturbezogenen Auswahl.
         public Planting Pattern(string key)=>Planting.For(Content.Goods[key],Distance(key));  // ↳ Nutzt die reguläre Saatberechnung.
     }  // ↳ Ende der flüchtigen Auswahl.
+    string? RowBlock(Tile bed,Planting pattern)=>By(bed.Id) is {Form.Slice:not null} site?  // ↳ Nur gemeinsame Beetrahmen benötigen die Abstandsprüfung an der Teilungsgrenze.
+        RowSpacing(site,pattern.On(bed.SquareMetres)):null;  // ↳ Dieselben Reihenpositionen wie beim tatsächlichen Auftrag prüfen.
+    static StartStep RowAdvice(string reason)=>new(StartStage.Seed,"","Reihe zu nah am Nachbarbereich",reason+" Prüfe die Punktsaat.");  // ↳ Ohne freies Ziel weder eine Reihe markieren noch unbrauchbare Saat nachbestellen.
     StartStep? SeedHint(SeedChoice choice,out Tile? empty){  // ↳ Sucht bei festem Ziel nur dort, sonst auch auf einer kleineren freien Fläche.
         empty=choice.Site==0?F.Tiles.FirstOrDefault(Sowable):F.Find(choice.Site);  // ↳ Der gewählte Bereich hat Vorrang vor der Reihenfolge im Hof.
         if(empty==null||!Sowable(empty))return choice.Site==0?null:new(StartStage.Seed,"sow","Wähle ein freies Beet","Der gewählte Bereich ist nicht mehr frei. Wähle die Fläche neu.");  // ↳ Ein entfallenes Ziel wird nicht still ersetzt.
-        var first=empty;Tile? smallest=null;  // ↳ Prüft bei Bedarf höchstens einmal alle freien Bereiche für eine kleinere Alternative.
+        var first=empty;string? obstacle=null;  // ↳ Eine passende andere Kultur hat Vorrang vor der Abstandswarnung.
         StartStep? Match(string key){  // ↳ Ein Auftrag muss aus einem einzigen freien Saatposten möglich sein.
             if(!F.Seeds.ContainsKey(key)||!Content.Crop(key))return null;  // ↳ Unbekannte Waren und Nichtkulturen scheiden aus.
             int free=FreeSeed(key);if(free<1)return null;  // ↳ Vormerkungen werden nur einmal je Kultur abgezogen.
             var pattern=choice.Pattern(key);  // ↳ Verwendet dieselbe Reihenberechnung wie der Auftrag.
             int Need(Tile t)=>pattern.On(t.SquareMetres).Portions;  // ↳ Rundet den Bedarf jedes Bereichs für sich auf.
-            var target=first;  // ↳ Das erste freie oder ausdrücklich gewählte Beet bleibt bevorzugt.
+            var target=first;  // ↳ Eine bewusst gewählte Teilfläche nie durch eine andere ersetzen.
+            bool Fits(Tile t)=>Sowable(t)&&RowBlock(t,pattern)==null;  // ↳ Jede Kultur bringt ihr eigenes Muster und ihren eigenen Mindestabstand mit.
+            if(RowBlock(first,pattern) is {} reason){  // ↳ Die Nachbarschaft kann sich seit der letzten Auswahl geändert haben.
+                obstacle??=reason;  // ↳ Den genauen Abstand des ersten abgewiesenen Vorschlags merken.
+                if(choice.Site!=0||F.Tiles.FirstOrDefault(Fits) is not {} otherBed)return null;  // ↳ Nur bei freier Zielwahl ein zweites Beet suchen.
+                target=otherBed;  // ↳ Bedarf und Vorrat für den tatsächlich nutzbaren Bereich berechnen.
+            }  // ↳ Ende der Auswahl bei einer Abstandsverletzung.
             int need=Need(target);  // ↳ Die Portionenzahl steigt monoton mit der Fläche.
             var source=need>free?null:Source(key,need,Player.Jobs);  // ↳ Trotz ausreichender Gesamtsaat kann ein einzelner Saatposten fehlen.
             if(source is not {Ok:true}){  // ↳ Sucht nur bei freier Wahl nach einer kleineren Alternative.
                 if(choice.Site!=0)return null;  // ↳ Eine feste Auswahl wird niemals durch ein anderes Beet ersetzt.
-                smallest??=F.Tiles.Where(Sowable).MinBy(t=>t.SquareMetres);  // ↳ Passt die kleinste Fläche nicht, passt auch keine größere.
+                var smallest=F.Tiles.Where(Fits).MinBy(t=>t.SquareMetres);  // ↳ Eine kleinere Fläche muss zur aktuellen Kultur passen.
                 if(smallest==null||Need(smallest)>=need)return null;  // ↳ Gleiche Mengen brauchen keine zweite Postenprüfung.
                 target=smallest;need=Need(target);  // ↳ Zeiger und Mengenangabe wechseln gemeinsam zum kleineren Ziel.
                 if(need>free||!(source=Source(key,need,Player.Jobs)).Ok)return null;  // ↳ Auch hier muss ein einzelner Saatposten genügen.
             }  // ↳ Ende der Flächenauswahl.
             int left=source.Free-need,open=1;  // ↳ Zieht den Bedarf nur in der Vorschau vom nutzbaren Posten ab.
             if(choice.Site==0&&left>0)foreach(var other in F.Tiles){  // ↳ Nennt weitere Beete nur bei tatsächlich ausreichender Saat.
-                if(other.Id==target.Id||!Sowable(other)||Need(other)>left)continue;  // ↳ Bereits verplante oder zu große Beete bleiben außen vor.
+                if(other.Id==target.Id||Need(other)>left||!Fits(other))continue;  // ↳ Die angezeigte Zahl schließt gesperrte Nachbarreihen aus.
                 left-=Need(other);open++;if(left==0)break;  // ↳ Jede Portion kann nur einem Bereich zugutekommen.
             }  // ↳ Ende der Reichweitenprüfung.
             return new(StartStage.Seed,"sow",open==1?"Säe auf dem freien Beet aus":$"Säe auf {open} freien Beeten aus",  // ↳ Zeigt die mit diesem Posten erreichbare Anzahl.
@@ -68,7 +77,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         }  // ↳ Ende der Prüfung einer Kultur.
         if(Match(choice.Crop) is {} selected)return selected;  // ↳ Eine passende Auswahl bleibt erhalten.
         foreach(string key in F.Seeds.Keys)if(key!=choice.Crop&&Match(key) is {} alternative)return alternative;  // ↳ Bietet eine verfügbare Alternative vor dem Einkauf an.
-        return null;  // ↳ Wartende Lieferungen und Einkauf prüft die jeweilige Hofphase.
+        return obstacle==null?null:RowAdvice(obstacle);  // ↳ Die letzte mögliche Reihe scheitert am Abstand, nicht am Vorrat.
     }  // ↳ Ende des Saatvorschlags.
     int SeedRefill(string crop,SeedChoice choice){  // ↳ Rechnet den nächsten Anbauzyklus über alle vorhandenen Flächen.
         var pattern=choice.Pattern(crop);  // ↳ Berücksichtigt den Abstand der vorgeschlagenen Kultur.
@@ -79,6 +88,10 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         var crop=gift?"radish":Content.Crop(choice.Crop)&&OnDisplay(choice.Crop)>0&&F.Money>=ShelfPrice(choice.Crop,1)?choice.Crop:SeedOnOffer();  // ↳ Bei fehlendem Angebot bleibt der günstigste Ersatz erreichbar.
         if(crop==null||!gift&&F.Money<ShelfPrice(crop,1))return null;  // ↳ Ohne bezahlbaren Nachschub bleibt der bisherige Warteweg.
         var pattern=choice.Pattern(crop);  // ↳ Berechnet auch beim Ersatz den richtigen Abstand.
+        if(RowBlock(empty,pattern) is {} reason){  // ↳ Ein tägliches Geschenk oder ein Nachkauf verschiebt keine vorhandene Wurzel.
+            if(choice.Site!=0||F.Tiles.FirstOrDefault(t=>Sowable(t)&&RowBlock(t,pattern)==null) is not {} other)return RowAdvice(reason);  // ↳ Keine Einkaufsaufforderung für eine gesperrte Reihe.
+            empty=other;  // ↳ Bei freier Wahl die Menge am geeigneten Beet erklären.
+        }  // ↳ Ende der Zielprüfung vor dem Saatkauf.
         int need=pattern.On(empty.SquareMetres).Portions;  // ↳ Die erste Angabe im Hinweis gehört nur zum Ziel.
         var demand=choice.Site==0?PlanOpenSeed(crop,choice.Distance(crop)):SeedQuote(crop,1,1,[need],0);  // ↳ Die Mengenplanung fasst nur bei freier Wahl mehrere offene Beete zusammen.
         string detail=$"{Content.Goods[crop].Name} für {empty.SquareMetres:0.##} m² · {need} nötig, {demand.Free} frei, {demand.Ordered} bezahlt, {demand.Preordered} vorbestellt, {demand.Basket} im Korb. ";  // ↳ Der Warenkorb ist keine verfügbare Saat.
@@ -91,6 +104,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(PlannedSowing(site)!=null)return No("Hier ist schon eine Aussaat geplant.");  // ↳ Ein eigener oder übergebener Auftrag schützt den bisherigen Merkzettel vor dem Überschreiben.
         var draft=new SeedDraft(site,b.Form?.Slice,crop,density);  // ↳ Erkennt später auch eine Teilung bei unveränderter Hauptkennung.
         if(!draft.Valid(F.Next))return No("Kultur und Pflanzabstand prüfen.");  // ↳ Verwirft unzulässige Eingaben.
+        if(b.Form?.Slice!=null&&RowSpacing(b,Planting.For(Content.Goods[crop],density).On(b.Area)) is {} reason)return No(reason);  // ↳ Ein blockierter Neuentwurf darf den bisherigen Saatplan nicht ersetzen.
         Diary.Sowing=draft;Revision++;return Yes($"Saatplan für Bereich {site} gemerkt. Noch kein Auftrag.");  // ↳ Die Auswahl reserviert weder Geld noch Saat.
     }  // ↳ Ende der Auswahl.
     (Tile? Bed,string Block) SowingArea(SeedDraft p){  // ↳ Saatbedarf und Absatz verwenden exakt denselben noch freien Bereich.
@@ -99,6 +113,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             return (null,$"Bereich {p.Site} wurde geändert oder entfernt. Bitte neu wählen.");  // ↳ Verhindert den stillen Wechsel auf eine andere Teilfläche.
         if(bed.Crop!="")return (null,$"Bereich {p.Site} ist mit {bed.Definition.Name} belegt. Bitte neu wählen.");  // ↳ Bereits bestellte Beete liefern keinen weiteren Planertrag.
         if(PlannedSowing(p.Site)!=null)return (null,"Hier ist schon eine Aussaat geplant.");  // ↳ Berücksichtigt auch die Aufträge der Belegschaft.
+        if(b.Form?.Slice!=null&&RowSpacing(b,Planting.For(Content.Goods[p.Crop],p.Density).On(bed.SquareMetres)) is {} reason)  // ↳ Nach Versetzen, Vormerken und Laden gilt der tatsächliche Platz am Rand.
+            return (null,reason);  // ↳ Einkauf, Ertragsvorschau und Freigabe warten auf eine passende Lage. Der Entwurf bleibt erhalten.
         return (bed,"");  // ↳ Das echte Beet bleibt unverändert.
     }  // ↳ Ende der gemeinsamen Flächenprüfung.
     public SeedReview ReviewSowing(){  // ↳ Prüft die weiterhin gültige Merkliste und ihre Beschaffung.

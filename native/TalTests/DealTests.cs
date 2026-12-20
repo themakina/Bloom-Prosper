@@ -543,6 +543,17 @@ static class DealTests  // ↳ Definiert die Klasse DealTests
             catch(InvalidDataException e)when(e.Message.Contains("(Liefervertrag)")){return;}  // ↳ Andere Lesefehler dürfen die Probe nicht bestehen.
             throw new Exception("Abholung trotz Widerspruch · "+why);  // ↳ Die genaue Lücke benennen.
         }  // ↳ Ende der Leseprobe.
+        static void DenyHouse(Valley farm,Func<DeliveryEntry,DeliveryEntry> change,string reason,bool duplicate=false){  // ↳ Verändert nur das Warenbuch einer unabhängig geladenen Kopie.
+            var copy=Reload(farm);var rows=copy.Ledger.Receipts;  // ↳ Der bestätigte Vertrag und das Tagesbuch bleiben unverändert.
+            int index=rows.FindIndex(r=>r.Place==copy.Home.Id&&r.Purpose=="Anfrage");  // ↳ Eine parallele Marktanfrage zählt nicht als Hausabholung.
+            Check(index>=0,"Hausbeleg für Gegenprobe fehlt");  // ↳ Verlangt eine tatsächlich ausgeführte Abholung.
+            var altered=change(rows[index]);  // ↳ Der einzelne Eintrag bleibt ein formal gültiger Warenbeleg.
+            if(duplicate)rows.Insert(index,altered);else rows[index]=altered;  // ↳ Prüft auch das doppelte Ansetzen einer einzigen Hausabholung.
+            Check(Valley.ValidLedger(copy.S),"Ungültiger Warenbeleg außerhalb der Vertragsprüfung · "+reason);  // ↳ Isoliert den Widerspruch zum Vertrag von allgemeinen Formatfehlern.
+            try{SnapshotRules.Validate(copy.S,loading:true);}  // ↳ Prüft den geänderten Hof mit den Regeln des Ladens.
+            catch(InvalidDataException e)when(e.Message.Contains("(Liefervertrag)")){return;}  // ↳ Andere Fehler dürfen die Gegenprobe nicht erfüllen.
+            throw new Exception("Widersprüchlicher Hausbeleg angenommen · "+reason);  // ↳ Nennt die ungeschützte Zuordnung.
+        }  // ↳ Ende der Gegenprobe mit unverändertem Abholbeleg.
         static void Reprice(SupplyDeal d,decimal basis){  // ↳ Alle abhängigen Felder zusammen mit einer falschen Preisgrundlage ändern.
             var rate=d.Rate!;  // ↳ Den tatsächlichen Käufer und den gebundenen Aufschlag beibehalten.
             decimal unit=ValleyDirector.RewardFor(Euro.Round(basis),1,Valley.Content.Buyers[d.Buyer],rate.Relations);  // ↳ Die normale Vertragsgüte und die gemeinsame Stückrechnung verwenden.
@@ -592,6 +603,12 @@ static class DealTests  // ↳ Definiert die Klasse DealTests
         }  // ↳ Ende des Vergleichs beider Centabweichungen.
         Check(intact.SequenceEqual(ValleyStore.Encode(ValleyStore.Decode(intact))),"Unveränderter Teilbeleg nach beiden Gegenproben");  // ↳ Der korrekte Hof lässt sich unverändert fortsetzen.
         Console.WriteLine("OK HAUSWERT · drei Stück, Hausquittung um je einen Cent zu hoch oder zu niedrig abgewiesen, gültiger Hof unverändert geladen");  // ↳ Bestätigt erst nach erfolgreichem Laden des Kontrollstands.
+        DenyHouse(chosen,r=>r with{Goods=[r.Goods[0] with{N=partial.Units+1}]},"Über dem Soll trotz gleichem Erlös");  // ↳ Eine unzulässige Menge darf den Preisvergleich nicht abschalten.
+        DenyHouse(chosen,r=>r with{Buyer=r.Buyer==2?3:2},"Anderer Abnehmer");  // ↳ Auch ein anderer gültiger Haushalt widerspricht der Zusage.
+        DenyHouse(chosen,r=>r with{Staff=1},"Mira statt Abholung am Haus");  // ↳ Die Abholung des Betriebs ist keine Fahrt der Aushilfe.
+        DenyHouse(chosen,r=>r with{Goods=r.Goods.Select(g=>g with{K="tomato"}).ToArray()},"Andere Ware");  // ↳ Belässt Menge und Wert beim Austausch der Radieschen unverändert.
+        DenyHouse(chosen,r=>r with{Goods=r.Goods.Select(g=>g with{Q=0}).ToArray()},"Unter Mindestgüte");  // ↳ Prüft jede gelieferte Güte gegen die unterschriebene Untergrenze.
+        DenyHouse(chosen,r=>r,"Doppelte Abholung",duplicate:true);  // ↳ Der einzige laufende Vertrag hat höchstens einen Abruf pro Tag.
         Deny(chosen,d=>{d.AllowPartial=false;d.Rate=d.Rate! with{AllowPartial=false};},"Beide Klauseln nach Teilübergabe entfernt");  // ↳ Mit Teilbeleg ist der Wechsel in den Altmodus unzulässig.
         Deny(chosen,d=>{d.Done=1;d.Missed=0;},"Teillieferung als voller Erfolg");  // ↳ Auch ein bezahlter Teil verwirkt den Bonus.
         var shortTerm=Valley.Create(263);Good(shortTerm.SignDeal(shortTerm.DealQuote(k,new(3,2))));  // ↳ Belegt einen vom bisherigen Standard abweichenden Vertrag.
@@ -625,6 +642,7 @@ static class DealTests  // ↳ Definiert die Klasse DealTests
             Supply(paid,k,q.Units,1);Good(paid.Finish());paid=Reload(paid);  // ↳ Die fällige Menge im Haus bereitstellen und tatsächlich abholen lassen.
             Check(paid.Deal is {Done:1,Missed:0}&&Booked(paid,"Lieferungen",true)==q.Price,"Bezahlte erste Woche");  // ↳ Altverträge brauchen keinen nachträglichen Beleg.
             if(paid.Deal!.Rate?.Market!=null){  // ↳ Bei neuen Abschlüssen müssen Einzelmengen und Gutschriften unverändert bleiben.
+                DenyHouse(paid,r=>r with{Goods=[r.Goods[0] with{N=q.Units-1}]},"Verkürzte Vollabholung");  // ↳ Ohne Teilklausel muss die Quittung alle zugesagten Stücke ausweisen.
                 var receipt=paid.Deal.Pickups!.Single();  // ↳ Den echten Beleg der ersten Lieferung verwenden.
                 Deny(paid,d=>d.Pickups=d.Pickups!.SetItem(0,receipt with{Units=q.Units-1}),"Teillieferung");  // ↳ Die letzte fehlende Einheit darf nicht zählen.
                 Deny(paid,d=>d.Pickups=d.Pickups!.SetItem(0,receipt with{Paid=q.Price+.01m}),"Zahlung um einen Cent verändert");  // ↳ Der gebuchte Betrag bleibt centgenau gebunden.
@@ -647,6 +665,7 @@ static class DealTests  // ↳ Definiert die Klasse DealTests
             current.Deal.Pickups=null;Reject(current);  // ↳ Auch im laufenden Spiel bleibt der Abholbeleg fest.
             Check(!current.Finish().Ok,"Tagesabschluss ohne Beleg");  // ↳ Der Austausch wird vor einer weiteren Abrechnung gestoppt.
         }  // ↳ Ende des Vergleichs mit dem Altvertrag.
+        Console.WriteLine("OK HAUSZUORDNUNG · Vollmenge und Teilmenge, Abnehmer, Transport, Ware, Mindestgüte und doppelte Abholung geprüft, Altverträge geladen");  // ↳ Bestätigt die Vertragsprüfung nach den Gegenproben und dem Altstandvergleich.
     }  // ↳ Ende der Abholgegenproben.
 
     static void MarketAndPickup(){  // ↳ Trennt am selben Tag eine Kaufanfrage und den Vertrag mit demselben Betrieb.

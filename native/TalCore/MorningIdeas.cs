@@ -31,7 +31,7 @@ public sealed class MorningStep  // ↳ Definiert die Klasse MorningStep
 public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 {  // ↳ Beginn von Valley
     // Use the very same batches that shipping would reserve, including prior commitments.
-    int LastFreshDay(Trade trade){  // ↳ Definiert LastFreshDay mit Rückgabetyp int
+    public int LastFreshDay(Trade trade){  // ↳ Dorfhandel und Morgenrunde prüfen dieselben freien Stücke der Kaufanfrage.
         var ids=Allocate(trade.K,trade.Q,trade.Units);  // ↳ Initialisiert ids mit Allocate(trade.K,trade.Q,trade.Units)
         if(ids.Count!=trade.Units)return 0;  // ↳ Liefert 0, falls ids.Count!=trade.Units
         var chosen=ids.ToHashSet();  // ↳ Initialisiert chosen mit ids.ToHashSet()
@@ -103,8 +103,10 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             if(F.Minutes+quote.Minutes<(left+1)*1440d&&GardenRun.Preview(this,DeliveryJobs(quote)) is {} stops){  // ↳ Führt den Zweig aus, wenn F.Minutes+quote.Minutes<(left+1…
                 string due=left==0?"heute":left==1?"morgen":$"Tag {F.Day+left}";  // ↳ Initialisiert due mit je nach left==0 entweder "heute" oder left==1?"morgen":…
                 string limit=fresh<order.Until?"Ware bis ":"Frist ";  // ↳ Initialisiert limit mit je nach fresh<order.Until entweder "Ware bis " oder "Frist "
+                string risk=TradeDealRisk(quote,false).Warning;  // ↳ Auch eine Fahrt aus der Morgenrunde entnimmt Ware vor der Hausabholung.
+                string prefix=risk==""?"":risk+" · ";  // ↳ Die mögliche Vertragslücke bleibt selbst in der kurzen Zeile zuerst sichtbar.
                 result.Add(new(this,$"Liefern · {quote.Units} × {Content.Goods[quote.K].Name}",  // ↳ Ergänzt new(this,$"Liefern · {quote… in result
-                    $"{limit}{due} · {Euro.Show(quote.Price,true)}",left==0?250:left==1?85:55,null,quote,stops,fresh));  // ↳ Übergibt $"{limit}{due} · {Euro.Show(quote.Price…
+                    $"{prefix}{limit}{due} · {Euro.Show(quote.Price,true)}",left==0?250:left==1?85:55,null,quote,stops,fresh));  // ↳ Frist und Vergütung bleiben im vollständigen Hinweis erhalten.
             }  // ↳ Ende von Bedingung F.Minutes+quote.Minutes<(left+1…
         }  // ↳ Ende von Bedingung F.World.Open is {}…
         return (priority switch{  // ↳ Liefert ein Array aus (priority switch{ MorningPriority.Garden…

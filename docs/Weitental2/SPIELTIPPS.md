@@ -212,6 +212,8 @@ Bei einer anderen Beetgröße rechnet das Spiel Plätze, Ertrag und Saatbedarf a
 >
 > Prüfe den Saatbedarf beider Arten und bestätige mit **Punkte säen**. Die beiden Bereiche bleiben Teil eines Beets. Jeder hat seine eigene Pflege und Reife. **Anzahl** gilt für eine einzige Kultur.
 >
+> **Eine Reihe neben einem Einzelpunkt** · Hast du im Nachbarbereich schon eine Möhre gesetzt oder vorgemerkt, prüfe den Abstand zur nächsten Pflanze der Radieschenreihe. Bei 13 cm bleibt die Reihe gesperrt, 14 cm reichen aus. Du kannst die gepflanzte [Möhre versetzen](#wie-kann-ich-eine-einzelne-pflanze-versetzen) oder per **Punktsaat** einen freien Platz für das Radieschen wählen. Dein gemerkter Saatplan bleibt bei einer Abstandssperre erhalten.
+>
 > **In Entwicklung auf main** · Fehlt Saat, kannst du trotzdem Punkte setzen. Öffne **Saatbedarf** und prüfe pro Kultur, wie viele Portionen frei, gebunden und noch abzuholen sind. Bei einer eigenen Sorte zählt der gewählte Posten. Öffne **Zum Fachmarkt**, kaufe die fehlende Saat und hole sie ab. Über **Saatgut → Zum Entwurf** kehrst du zu den Punkten zurück. Das Spiel prüft Platz und Vorrat erneut. Du kannst einen Punktentwurf für den Einkauf merken. Beim Laden oder Hofwechsel verfällt er.
 >
 > **Pflege an ausgewählten Stellen**
@@ -1008,6 +1010,8 @@ Der Dorfplatz ist gepflastert und bepflanzt. Die Bewohner haben feste Adressen u
 
 **J → Dorfhandel** zeigt dir, wer an deiner Ware interessiert ist. Behalte eine frische Ernte über Mitternacht, prüfe Preis und Frist und entscheide dann zwischen direktem Verkauf und Lieferung. Mira kann eine Lieferung gegen Schichtlohn übernehmen. Im Dorfhandel kannst du Anfragen ein- und ausschalten. Auf einem neuen Hof sind sie aktiv. Das Angebot ist freiwillig.
 
+> **In Entwicklung nach Windows 1.4.0.0** · Öffne **J → Dorfhandel → Anfragen**. Steht dort „Vertrag Tag 4 · Lager −1“, fehlt dir durch diese Fahrt am vierten Tag ein Stück mehr für die Hausabholung. Prüfe vor **Lieferung starten**, ob du es rechtzeitig ersetzen kannst. Ändert sich die Warnung oder die Haltbarkeit der Ladung, prüfe die Anfrage erneut und bestätige die Fahrt noch einmal.
+
 **Liefervertrag** · Unter **J → Dorfhandel → Liefervertrag** wählst du rechts eine gesuchte Ware. Vereinbare eine bis vier Abholungen, die Mindestgüte und die Abnahme bei Fehlmengen. Prüfe vor dem Abschluss die [einzelnen Termine und den Festpreis](#abholtermine-im-liefervertrag). Es kann immer nur ein Vertrag laufen. Kaufanfragen bleiben unabhängig.
 
 **Machbarkeit** · Die Vorschau berücksichtigt freie Hausware und erwartete Ernten in der gewählten Güte oder besser. **Realistisch** bedeutet, dass der Saldo bis zu jedem Termin ausreicht. Gieße rechtzeitig und bringe die Ernte vor dem Abholabend ins Haus. Bei der Abholung zählt zuerst die niedrigste passende Güte und darin die Charge, die am nächsten abläuft.
@@ -1222,6 +1226,8 @@ Passt ein Vorschlag nicht mehr, etwa weil du das Beet inzwischen gegossen hast, 
 **Wer hat zuletzt entschieden?** · Unter **Talgeschehen → Zuletzt entschieden** stehen die letzten Entscheidungen mit Tag, Uhrzeit und Quelle: eine Regel des Spiels, das lokale Modell oder deine eigene Wahl. Die letzten 24 Einträge bleiben mit dem Hof gespeichert und stehen nach dem Laden wieder da.
 
 **J → Der Talbote** öffnet aktuelle Meldungen über Markt, Wetter und gegebenenfalls die Ernte. Der Hofrat führt zu einem passenden Beet, zum Vorrat oder zur Planung. Er führt keine Arbeiten eigenständig aus. Das erste Marktblatt erscheint nach dem ersten Tageswechsel.
+
+> **In Entwicklung nach Windows 1.4.0.0** · Liefert ein Nachbarhof dieselbe Ware, zeigt dir der Talbote, wie sich der Stückpreis für Güte A verändert hat. Steht dort „unverändert“, öffne mit **M** den Handel und prüfe das Angebot für deine Güte und Menge, bevor du den Verkauf verschiebst.
 
 **Wie lang dauert ein Spieltag?** · Oben neben der Uhrzeit wählst du das Tempo, auch mit den Tasten **1**, **2** und **3**. Bei **1×** vergeht eine Spielminute je Sekunde. Ein Tag von 07:00 Uhr bis Mitternacht dauert so 17 Minuten, mit **2×** die Hälfte und mit **4×** ein Viertel. Jeder Weg und jeder Handgriff kostet bei jedem Tempo dieselbe Spielzeit, ein höheres Tempo verkürzt nur das Zusehen. Beim Ausruhen läuft die Uhr von selbst schneller.
 

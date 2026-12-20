@@ -224,7 +224,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                             string issue=ValidSeedPoints(obj,points,layout);  // ↳ Prüft alle Punkte gegen das vollständige Muster und den Beetrand.
                             if(issue!="")return No(issue);  // ↳ Ein einzelner falscher Ort verhindert den gesamten Auftrag.
                             layout=layout.WithSpots(points.Count);  // ↳ Berechnet die benötigte Saat aus den tatsächlich gewählten Punkten.
-                        }  // ↳ Die Reihensaat behält das gesamte Muster.
+                        }else if(RowSpacing(obj,layout) is {} conflict)return No(conflict);  // ↳ Vor der Saatbindung auch vorgemerkte und versetzte Nachbarpflanzen schützen.
                         int portions=layout.Portions;  // ↳ Bereits vorgemerkte Saat der eigenen und fremden Hände ist nicht frei.
                         if(points!=null||bed.SquareMetres!=4)seedUnits=portions;  // ↳ Punktsaat weist die Menge auch auf einem Vierquadratmeterbeet ausdrücklich aus.
                         if(sketch)break;  // ↳ Im Entwurf gelten weiter alle Platz- und Wegregeln. Erst die Freigabe erfordert einen verfügbaren Saatposten.

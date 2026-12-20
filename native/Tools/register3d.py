@@ -461,6 +461,26 @@ LOG.update(Solarspiel="Solarhof-Linux")  # ↳ Ordnet die Probe dem vollständig
 PROBE_TYPES.update(Solarspiel="Spiel")  # ↳ Prüft die Bedienung im Kühlfenster mit großer Schrift.
 EVIDENCE.update(Solarspiel="Speicher am eigenen Solardach kaufen, Strom aufheben oder zum Kühlen verwenden und wieder laden")  # ↳ Beschreibt die belegte Teilfunktion.
 
+LOG.update(Reihenabstand="ReihenUndAbholung-Linux")  # ↳ Ordnet die Probe dem vollständigen Lauf ReihenUndAbholung zu.
+PROBE_TYPES.update(Reihenabstand="Kern")  # ↳ Prüft die Reihenfolge der beiden Saatwege.
+EVIDENCE.update(Reihenabstand="Manueller Einzelpunkt vor der Reihensaat mit Vormerkung, Abbruch, Laden und Freigabe am Mindestabstand")  # ↳ Beschreibt die belegte Teilfunktion.
+
+LOG.update(Saatabstand="ReihenUndAbholung-Linux")  # ↳ Ordnet die Probe dem vollständigen Lauf ReihenUndAbholung zu.
+PROBE_TYPES.update(Saatabstand="Kern")  # ↳ Prüft den Rückweg zur Saat nach einer Änderung am Nachbarbeet.
+EVIDENCE.update(Saatabstand="Tageshilfe, Absatz und Entwurf an der Abstandsgrenze mit freier Punktsaat")  # ↳ Beschreibt die belegte Teilfunktion.
+
+LOG.update(Hausmenge="ReihenUndAbholung-Linux")  # ↳ Ordnet die Probe dem vollständigen Lauf ReihenUndAbholung zu.
+PROBE_TYPES.update(Hausmenge="Kern")  # ↳ Prüft die Zuordnung vor dem Laden eines Vertrags.
+EVIDENCE.update(Hausmenge="Abnehmer, Menge, Ware, Güte und genau ein Hausbeleg am zugehörigen Abend")  # ↳ Beschreibt die belegte Teilfunktion.
+
+LOG.update(Nachbarwirkung="ReihenUndAbholung-Linux")  # ↳ Ordnet die Probe dem vollständigen Lauf ReihenUndAbholung zu.
+PROBE_TYPES.update(Nachbarwirkung="Kern")  # ↳ Prüft Preis und Nachricht gemeinsam.
+EVIDENCE.update(Nachbarwirkung="Nachbarlieferung auf einem freien Markt, an der Preisgrenze und bei Festpreis")  # ↳ Beschreibt die belegte Teilfunktion.
+
+LOG.update(Marktfrist="ReihenUndAbholung-Linux")  # ↳ Ordnet die Probe dem vollständigen Lauf ReihenUndAbholung zu.
+PROBE_TYPES.update(Marktfrist="Spiel")  # ↳ Prüft die Entscheidung im Fenster Kaufanfragen.
+EVIDENCE.update(Marktfrist="Anzeige der Vertragslücke vor der Freigabe und getrennte Buchung von Marktanfrage und Hausabholung")  # ↳ Beschreibt die belegte Teilfunktion.
+
 LOG.update(Hauswertkern="Hauswert-Linux")  # ↳ Die beiden Änderungen an derselben Teilabholung werden im Lauf Hauswert geprüft.
 PROBE_TYPES.update(Hauswertkern="Kern")  # ↳ Die Probe lädt gezielt geänderte Belege im Spielkern.
 EVIDENCE.update(Hauswertkern="Teilabholung am Haus mit unabhängig veränderter Zahlung oder Stückzahl")  # ↳ Preis und Menge werden getrennt mit dem Vertrag verglichen.

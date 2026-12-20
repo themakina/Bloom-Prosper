@@ -53,6 +53,26 @@ public static class ShapeTests  // ↳ Definiert die Klasse ShapeTests
             int strip=v.F.Tiles.Single().Id;  // ↳ Der ursprüngliche Teil behält seine Kennung.
             Check(v.SplitBed(strip,horizontal,1).Ok&&v.F.Find(strip)!.SquareMetres==.64,"Randstreifen mit 0,64 m²");  // ↳ Der schmale Bereich bietet drei Radieschen Platz.
             int next=v.F.Tiles.Single(t=>t.Id!=strip).Id;  // ↳ Der angrenzende Meter bleibt für die Möhren frei.
+            var blank=ValleyStore.Encode(v);var edge=v.By(strip)!.At;  // ↳ Nutzt denselben Randstreifen in umgekehrter Reihenfolge.
+            void BlockRow(string stage){  // ↳ Die Möhre steht fünf Zentimeter jenseits der Grenze, die Radieschenreihe acht Zentimeter davor.
+                var before=ValleyStore.Encode(v);  // ↳ Hält auch vorgemerkte Saat und die Folge der Arbeiten fest.
+                var view=v.ActionsAt(strip,a).Single(action=>action.Key=="sow");  // ↳ Die Objektaktion darf keine ausführbare Reihe versprechen.
+                var order=v.Order("sow",edge,a);  // ↳ Ein Klick auf den Streifen muss dieselbe Grenze beachten.
+                var area=v.Area("sow",edge,edge,a);  // ↳ Auch der Flächenauftrag prüft den konkreten Reihenplatz.
+                Check(!view.Ready&&view.Reason.Contains("14 cm")&&!order.Ok&&order.Message==view.Reason&&!area.Ok&&area.Message==view.Reason&&  // ↳ Prüft die strengere der beiden Kulturen.
+                    v.FreeSeed(a)==1&&v.FreeSeed(b)==0&&before.SequenceEqual(ValleyStore.Encode(v)),  // ↳ Bei einer Sperre bleibt der Hof einschließlich des Nachbarpunkts unverändert.
+                    $"Reihe nach Punkt · {stage} · waagerecht {horizontal} · 13 cm · {view.Reason} · {order.Message} · {area.Message}");  // ↳ Nennt den fehlerhaften Bedienweg schon vor der Korrektur.
+            }  // ↳ Ende der Gegenprobe an der Grenze.
+            Check(v.SowPoints(next,b,[P(-45)]).Ok,"Möhre vor der Randreihe vormerken");BlockRow("vorgemerkt");  // ↳ Prüft die neue Reservierung vor dem ersten Arbeitsschritt.
+            v=ValleyStore.Decode(ValleyStore.Encode(v));BlockRow("Vormerkung geladen");  // ↳ Die noch nicht ausgeführte Saat sperrt auch nach dem Laden.
+            v.Cancel();Check(v.Order("sow",edge,a).Ok,"Abgesagter Punkt blockiert die Reihe");v.Cancel();  // ↳ Ein abgebrochener Punkt bindet keinen Platz mehr.
+            Check(v.SowPoints(next,b,[P(-45)]).Ok,"Möhre am Rand aussäen");FinishWork();  // ↳ Der tatsächliche Bestand ersetzt die Vormerkung.
+            v=ValleyStore.Decode(ValleyStore.Encode(v));BlockRow("Bestand geladen");  // ↳ Prüft die belegte Wurzel statt des Auftrags.
+            Check(v.SetPlace(next,0,P(-44)).Ok&&v.ActionsAt(strip,a).Single(action=>action.Key=="sow").Ready&&  // ↳ Ein Zentimeter mehr genügt auf beiden Achsen.
+                v.Area("sow",edge,edge,a).Ok&&v.FreeSeed(a)==0,"Reihe bei 14 cm nicht freigegeben");FinishWork();  // ↳ Die Flächenauswahl darf den Streifen wieder bestellen.
+            v=ValleyStore.Decode(ValleyStore.Encode(v));  // ↳ Kontrolliert beide tatsächlich ausgeführten Saaten.
+            Check(v.F.Find(strip)!.Crop==a&&v.F.Find(next)!.Crop==b&&v.F.Seeds[a]==0&&v.F.Seeds[b]==0,"Reihe und Punkt nach Laden");  // ↳ Beide Portionen sind genau einmal verbraucht.
+            v=ValleyStore.Decode(blank);  // ↳ Für die Gegenrichtung beginnt derselbe Lauf wieder mit beiden freien Teilflächen.
             Check(v.Engage("tomke",Contract.Aushilfe).Ok&&v.SetDuties("tomke",0,false).Ok&&v.BookShift("tomke",v.F.Day,300,240).Ok,"Schicht für Reihensaat");  // ↳ Die Aushilfe übernimmt ausschließlich den zugewiesenen Auftrag.
             void WaitUntil(Func<bool> ready,string why){  // ↳ Beobachtet den tatsächlichen Schichtverlauf auf beiden Achsen.
                 for(int i=0;i<8000&&!ready();i++)v.Advance(.1/Valley.ClockRate);  // ↳ Geht in Zehnteln einer Spielminute vor.
@@ -83,6 +103,7 @@ public static class ShapeTests  // ↳ Definiert die Klasse ShapeTests
             v=ValleyStore.Decode(ValleyStore.Encode(v));  // ↳ Lädt den Zustand mit zwei ausdrücklich veränderten Reihenplätzen.
             Check(v.F.Seeds[a]==0&&v.F.Seeds[b]==0&&PlantOffset.At(v.PlantPlaces(v.F.Find(next)!)[0])==P(-45),"Beide Saaten genau einmal verbraucht");  // ↳ Eine Portion je Kultur genügt auch nach der Korrektur.
         }  // ↳ Ende der Gegenprobe mit eigener, übergebener und teilweise versetzter Reihe.
+        Console.WriteLine("OK RANDREIHE · Reihe nach vorgemerktem und gesetztem Punkt, beide Achsen, 13 cm gesperrt, 14 cm frei, Abbruch, Fläche und Laden");  // ↳ Bestätigt die umgekehrte Reihenfolge nach beiden Durchläufen.
         Console.WriteLine("OK TEILABSTAND · beide Achsen, 10 cm gesperrt, 14 cm erlaubt, Auftrag und Bestand nach Laden, Versetzen, Abbruch und Entfernen · Reihe und Personalauftrag bei 13 und 14 cm");  // ↳ Belegt die gleichen Regeln für beide Bedienwege.
     }  // ↳ Ende der Probe zur geteilten Punktsaat.
 

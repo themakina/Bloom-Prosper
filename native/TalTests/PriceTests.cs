@@ -294,6 +294,34 @@ static class PriceTests  // ↳ Definiert die Klasse PriceTests
             rows.SelectMany(r=>r).Count(p=>p.Label.StartsWith("Menge dieser Fahrt"))==1&&rows.Sum(r=>r.Sum(p=>p.Amount))==sale.Price,"Lieferung und eigene Menge am Dorfmarkt");  // ↳ Nur das zweite Stück erhält den zusätzlichen Mengenabschlag.
         Console.WriteLine("OK REGIONALANGEBOT · Regen und Hagel ohne Ausfall, Trockenheit, Dauerregen, Spätfrost, Markt aus, Nachbarlieferung nach Eröffnung, Vorschau ohne Buchung");  // ↳ Meldet die geprüften Preiswege.
     }  // ↳ Ende der regionalen Preisprobe.
+    static void NeighbourPrice(){  // ↳ Die Meldung über einen Nachbarhof muss die tatsächliche Änderung pro Stück nennen.
+        var start=Valley.Create(263);start.ConfigureMind("world",new(Assistance.Autonomous));  // ↳ Die reguläre Anbauplanung bestimmt Kultur und Lieferdatum.
+        for(int day=0;day<8&&!start.Neighbours.Any(f=>f.Plan?.Due==start.F.Day+1);day++)Check(start.Finish().Ok,"Auf die erste Lieferankündigung warten");  // ↳ Am Vortag verzweigen.
+        var farm=start.Neighbours.First(f=>f.Plan?.Due==start.F.Day+1);  // ↳ Die erste angekündigte Lieferung in drei Marktlagen vergleichen.
+        var plan=farm.Plan!;string crop=plan.Crop;  // ↳ Die Nachbarmenge ist vor den eigenen Verkäufen bekannt.
+        foreach(var (market,count) in new[]{(true,0),(true,25),(false,0)}){  // ↳ Normaler Handel, gesättigter Markt und fester Preis.
+            var v=CheckedReload(start,Check);v.F.Options.Market=market;  // ↳ Für die feste Variante sind Preisbewegungen ausgeschaltet.
+            if(count>0){  // ↳ Das Vorangebot aus fünf echten Verkäufen aufbauen.
+                Stock(v,crop,count,0);  // ↳ Die vorbereitete Ernte in der einfachsten Güte in fünf Marktgängen verkaufen.
+                for(int turn=0;turn<5;turn++){  // ↳ Je fünf Stück passen in die Handladung.
+                    var offer=v.Offer(v.Market.Id,crop,0,5)!;  // ↳ Das verbindliche Angebot vor dem Aufbruch erfassen.
+                    decimal cash=v.F.Money,wallet=v.S.People[offer.Buyer].Wallet;  // ↳ Beide Kassen unabhängig vergleichen.
+                    Check(offer.Units==5&&v.MarketParts(offer).Sum(r=>r.Sum(p=>p.Amount))==offer.Price&&v.Ship(offer).Ok,"Fünferladung zum Dorfmarkt");  // ↳ Der Stückpreis jeder Position zählt genau einmal.
+                    for(int n=0;n<300&&v.Selling;n++)v.Advance(1/Valley.ClockRate);  // ↳ Bis zur tatsächlichen Übergabe gehen.
+                    Check(!v.Selling&&v.F.Money==cash+offer.Price&&v.S.People[offer.Buyer].Wallet==wallet-offer.Price,"Beide Kassen nach dem Marktgang");  // ↳ Keine Rundungsdifferenz zwischen Angebot und Zahlung.
+                }  // ↳ Alle fünf Verkäufe müssen am Vortag abgeschlossen sein.
+                Check(v.F.Market[crop].Supply==25&&v.Stock==0,"Vorangebot von 25 Stück");  // ↳ Nach der nächtlichen Abnahme bleiben 15 Stück am Markt.
+            }  // ↳ Die Vergleichshöfe verkaufen selbst nichts.
+            v=CheckedReload(v,Check);Check(v.Finish().Ok,"Morgen der Nachbarlieferung");  // ↳ Erst die Tageseröffnung, dann die angekündigte Lieferung.
+            v=CheckedReload(v,Check);  // ↳ Die Meldung und die geänderte Marktlage müssen zusammen erhalten bleiben.
+            var quote=v.F.Market[crop];decimal opening=quote.History[^1]+v.F.Reports[^1].Delta[crop];  // ↳ Der Tagesbericht erfasst den Preis vor den Nachbarlieferungen.
+            decimal current=v.Game.Price(crop);  // ↳ Dieser Betrag gilt nach der Lieferung für das erste Stück normaler Güte.
+            Check(quote.Supply==(!market?0:plan.Units+(count>0?15:0))&&(market&&count==0?current<opening:current==opening),"Angebotsgrenze bei Nachbarlieferung");  // ↳ Festpreis und Untergrenze bleiben auf denselben Cent stabil.
+            string notice=v.Notices.Single(n=>n.Day==v.F.Day&&n.Kind==BulletinKind.Market&&n.Text.StartsWith(Valley.EstateName(farm.Id)+" liefert ")).Text;  // ↳ Nur die tatsächliche Ankunft dieses Betriebs prüfen.
+            Check(notice.Contains(Euro.Show(current))&&(market&&count==0?notice.Contains(Euro.Show(opening))&&!notice.Contains("unverändert"):notice.Contains("unverändert")),"Falsche Preiswirkung im Talboten · "+notice);  // ↳ Die Meldung darf bei unverändertem Preis keinen Rückgang behaupten.
+        }  // ↳ Ende des Vergleichs der drei Marktlagen.
+        Console.WriteLine("OK LIEFERWIRKUNG · fünf Verkäufe zu je fünf Stück, beide Kassen, Talbote nach Laden bei Preisrückgang, Untergrenze und Festpreis");  // ↳ Den Einfluss der Lieferung von anderen Tagesänderungen trennen.
+    }  // ↳ Ende der Preisprobe am Liefertag.
     static void ChangedSale(){  // ↳ Zwei übereinstimmende, nachträglich ersetzte Preisbelege sind keine neue Zusage.
         const string k="lettuce";  // ↳ Am Regentag unterscheiden sich alte und aktuelle Preisrechnung.
         foreach(string change in new[]{"Regen","Stückpreis","Festpreis"})foreach(bool loaded in new[]{false,true}){  // ↳ Versand und Wiedereinstieg bilden jeweils den verbindlichen Ausgangspunkt.
@@ -629,6 +657,7 @@ static class PriceTests  // ↳ Definiert die Klasse PriceTests
         var rows=v.MarketParts(offer);  // ↳ Vergleicht alle Stücke mit unabhängig berechneten Centwerten.
         Check(offer.Price==23.52m&&rows.Select(r=>r.Sum(p=>p.Amount)).SequenceEqual([8.10m,7.84m,7.58m]),"Einzelpreise der drei Äpfel");  // ↳ 1000, 968 und 936 Tausendstel des Gütepreises.
         Check(rows.All(r=>r.Count(p=>p.Label.StartsWith("Güte "))==1)&&rows.SelectMany(r=>r).Count(p=>p.Label.StartsWith("Menge dieser Fahrt"))==2,"Güte und Menge je Stück");  // ↳ Kein doppelter Zuschlag und kein Mengenabschlag beim ersten Stück.
+        Check(rows[1].Any(p=>p.Label=="Menge dieser Fahrt −3,2 %"&&p.Amount==-.19m),"Mengenabschlag vor der Güte auf dem zweiten Apfel");  // ↳ Von 6,00 € gehen vor der Güte 19 Cent ab, der Endpreis ist 7,84 €.
         var altered=offer with{Price=offer.Price+.01m};  // ↳ Ein Cent Abweichung reicht für eine neue Auswahl.
         Check(v.MarketParts(altered).Count==0&&!v.Ship(altered).Ok&&before.SequenceEqual(ValleyStore.Encode(v)),"Preisvorschau ohne Buchung");  // ↳ Verwirft das falsche Angebot ohne Zahlung oder Auftrag.
         v.F.Options.Market=false;  // ↳ Ändert den Preis bei gleicher Ware, Güte und Menge.
@@ -780,6 +809,7 @@ static class PriceTests  // ↳ Definiert die Klasse PriceTests
             }  // ↳ Ende von Bedingung v.DealQuote(k) is {Buyer:not ""}…
         }  // ↳ Ende von Schleife über goods
         Check(graded==0&&bundled==0,"Stückpreis bei Güte oder Menge abweichend");  // ↳ Jeder Unterschied zur Stückrechnung ist ein Fehler.
+        NeighbourPrice();  // ↳ Das Preisgeschehen am Liefermorgen mit und ohne Vorangebot prüfen.
         Archive();RegionalSupply();ChangedSale();RainCommitments();  // ↳ Prüft das Angebot und die Abwärtskompatibilität vor den Festpreisen.
         StandCosts();  // ↳ Prüft die Unterdeckung am Hofstand mit echten Einkäufen und Ernten.
         BasketPrices();  // ↳ Prüft alle Preisanteile vor dem Fachmarktkauf.

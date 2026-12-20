@@ -7,6 +7,33 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 // of the ledger must show what the statements of the core say. Looking never changes the farm.
 public partial class Main  // ↳ Definiert die Klasse Main
 {  // ↳ Beginn von Main
+    IEnumerable<int> RequestDeadlineChecks(){  // ↳ Dieselbe Ernte wird am Markt angefragt und am Haus erwartet.
+        phase="Anfragefrist";LoadWorld(Valley.Create(263));yield return 0;  // ↳ Der feste Hof erzeugt die Anfrage selbst.
+        var terms=V.DealQuote("radish");Must(V.SignDeal(terms).Ok,"Vertrag vor der ersten Anfrage");  // ↳ Die Abholung ist bereits vereinbart.
+        while(V.F.Day<terms.First-1)Must(V.Finish().Ok,"Vorabend der Lieferung");  // ↳ Erst am Vorabend wird ein Radieschen verfügbar.
+        void Add(){  // ↳ Eine frische Einzelcharge in Haus und Warenbuch bereitstellen.
+            V.F.Bag[terms.K][terms.Grade]++;  // ↳ Jede Charge steht genau einmal im Bestand.
+            V.S.Lots.Add(new(V.F.Next++,terms.K,terms.Grade,1,V.F.Day,V.F.Day+Valley.ShelfLife(terms.K)-1));  // ↳ Die ältere Charge bleibt zuerst an der Reihe.
+        }  // ↳ Ende der Vorbereitung eines Stücks.
+        Add();Must(V.Finish().Ok&&V.F.World.Open is {K:"radish",N:1},"Kaufanfrage am Abholtag");  // ↳ Der Markt fragt genau das eine freie Stück an.
+        var saved=ValleyStore.Encode(V);decimal cash=V.F.Money,reward=V.F.World.Open!.Reward;  // ↳ Dieselbe Ausgangslage für beide Freigaben sichern.
+        const string warning="Vertrag Tag 4 · Lager −1";  // ↳ Auch bei einer bestehenden Lücke verschärft der Verkauf die Fehlmenge.
+        Open("village");yield return 0;Hit("Kaufanfragen");yield return 0;  // ↳ Den regulären Zugang zum Angebot nehmen.
+        Must(Ui.RequestWarning==warning&&Ui.HasAction("Lieferung starten")&&saved.SequenceEqual(ValleyStore.Encode(V)),"Anfrage warnt ohne Buchung oder Sperre");  // ↳ Vor dem ersten Klick bleibt die Ware frei.
+        Ui.AuditPremium();for(int i=0;i<terms.Units;i++)Add();  // ↳ Der Markt kann jetzt unabhängig von der Hausabholung beliefert werden.
+        Hit("Lieferung starten");yield return 0;yield return 0;  // ↳ Bei derselben ältesten Charge hat sich nur die Vertragsdeckung geändert.
+        Must(!V.Selling&&Panel=="village"&&Ui.RequestWarning==""&&V.F.Money==cash,"Neue Deckung vor dem Versand anzeigen");  // ↳ Ein überholter Hinweis darf keine Fahrt starten.
+        Hit("Lieferung starten");yield return 0;Drain();  // ↳ Das aktualisierte Angebot bleibt frei wählbar.
+        Must(V.F.Money==cash+reward&&V.DealStock(terms.K,terms.Grade)==terms.Units,"Markt lässt volle Hausmenge übrig");  // ↳ Die Verkaufsfahrt nimmt nur das tatsächlich bestellte Stück.
+        LoadWorld(ValleyStore.Decode(saved));Open("village");yield return 0;Hit("Kaufanfragen");yield return 0;  // ↳ Wieder nur ein Stück, diesmal mit bewusster Entscheidung für den Markt.
+        Must(Ui.RequestWarning==warning,"Vertragslücke nach Laden");Hit("Lieferung starten");yield return 0;  // ↳ Der sichtbare Hinweis sperrt den Verkauf nicht.
+        Must(V.Selling&&V.F.Money==cash&&V.DealStock(terms.K,terms.Grade)==0,"Reserviert und noch nicht bezahlt");  // ↳ Eine Ware kann nicht zugleich am Haus abgeholt werden.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;Drain();  // ↳ Auch über das Laden bleibt die konkrete Zusage erhalten.
+        Must(V.F.Money==cash+reward&&V.Stock==0&&V.Finish().Ok&&V.Deal is {Done:0,Missed:1},"Nur am Markt geliefert");  // ↳ Der Hausbesuch scheitert an der vorher verkauften Ware.
+        var log=V.F.Reports[^1].Log;  // ↳ Die beiden Tagesbuchungen müssen getrennt bleiben.
+        Must(log.Income.GetValueOrDefault("Lieferungen")==reward&&log.Expense.GetValueOrDefault("Vertragsstrafe")==terms.Penalty,"Eine Marktzahlung und eine Ausfallstrafe");  // ↳ Weder ein doppelter Erlös noch eine zweite Strafe.
+        GD.Print("OK ANFRAGEFRIST 3D · Hausabholung und Marktanfrage am selben Tag · neue Deckung erneut geprüft · Versand, Laden und einmalige Abrechnung");  // ↳ Meldet beide Entscheidungen nach dem letzten Abgleich.
+    }  // ↳ Ende der Anfrageprobe.
     IEnumerable<int> SaleDeadlineChecks(){  // ↳ Vergleicht zwei Verkaufsmengen bei aufeinanderfolgenden Vertragsabenden.
         phase="Verkaufsfrist";LoadWorld(Valley.Create(263));yield return 0;  // ↳ Beginnt auf einem eigenen Hof ohne fremde Aufträge.
         V.F.Money=500;Must(V.Build("stand",new(0,5)).Ok,"Hofstand für den zweiten Verkaufsweg");  // ↳ Beide Angebote entnehmen dieselben freien Chargen.
@@ -822,6 +849,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         AddTomato();Open("village");yield return 0;  // ↳ Die letzte freie Lagereinheit ersetzt die Ernte.
         Must(Ui.DealRows.All(w=>w.NightRisk==0)&&Ui.DealHarvestNote.Contains("Einlagerung"),"Passende Ersatzware hebt die Warnung auf");  // ↳ Der tatsächliche Frost auf dem Beet löst keine pauschale Warnung aus.
         foreach(int frame in DealCycleChecks())yield return frame;  // ↳ Prüft zusätzlich die Wahl und die laufenden Termine nach dem Laden.
+        foreach(int frame in RequestDeadlineChecks())yield return frame;  // ↳ Eine echte Kaufanfrage vor der Hausabholung prüfen.
         foreach(int frame in SaleDeadlineChecks())yield return frame;  // ↳ Prüft die Folgefrist am echten Marktangebot.
         foreach(int frame in StandDeadlineChecks())yield return frame;  // ↳ Prüft den Hofstand und die bestehende Fehlmenge bei Teilabholung.
         foreach(int frame in LiveOfferChecks())yield return frame;  // ↳ Prüft Änderungen bis zum letzten Klick.

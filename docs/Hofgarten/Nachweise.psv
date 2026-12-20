@@ -913,3 +913,8 @@ akkuanlage|TalCore/Enterprise.cs|TalTests/EnterpriseTests.cs|Solarkasse|OK AKKUA
 akkuabgleich|TalCore/Statements.cs|TalTests/EnterpriseTests.cs|Solarkasse|OK AKKUABGLEICH ·|BatteryCards
 akkukarte|TalCore/BloomContent.cs|TalTests/ContentTests.cs|Solarkarte|OK AKKUKARTE ·|BatteryCard
 solarspiel|Tal/ColdWindow.cs|Tal/FreightChecks.cs|Solarspiel|OK SOLARRESERVE 3D ·|SolarReserveChecks
+randreihe|TalCore/PlantPlaces.cs|TalTests/ShapeTests.cs|Reihenabstand|OK RANDREIHE ·|SectionSpacing
+reihenhilfe|TalCore/SeedDemand.cs|TalTests/GuideTests.cs|Saatabstand|OK REIHENHINWEIS ·|RowHints
+hauszuordnung|TalCore/Deals.cs|TalTests/DealTests.cs|Hausmenge|OK HAUSZUORDNUNG ·|PickupProof
+lieferwirkung|TalCore/NeighbourFarms.cs|TalTests/PriceTests.cs|Nachbarwirkung|OK LIEFERWIRKUNG ·|NeighbourPrice
+anfragefrist|Tal/VillageMarket.cs|Tal/EnterpriseChecks.cs|Marktfrist|OK ANFRAGEFRIST 3D ·|RequestDeadlineChecks

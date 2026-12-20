@@ -66,8 +66,8 @@ public sealed partial class Valley  // ↳ Verbindet freie Pflanzplätze mit Wuc
                 else Put(roots[i].X*100d,roots[i].Y*100d,gap);  // ↳ Ungerundete Weltkoordinaten vermeiden künstlich knappe Abstände.
             }  // ↳ Ende der einzelnen Reihenplätze.
         }  // ↳ Ende der Reihenerfassung.
-        public int Conflict(Site site,PlantOffset p,int gap){  // ↳ Gibt bei zu kleinem Abstand die nötigen Zentimeter zurück.
-            double x=site.X*100+p.East,z=site.Z*100+p.South;  // ↳ Misst vom neuen Weltpunkt aus.
+        public int Conflict(Site site,PlantOffset p,int gap)=>Conflict(site.X*100+p.East,site.Z*100+p.South,gap);  // ↳ Wandelt einen gesetzten Punkt in Weltzentimeter um.
+        public int Conflict(double x,double z,int gap){  // ↳ Prüft auch die ungerundeten Weltpositionen der Reihen.
             int col=CellOf(x),row=CellOf(z);  // ↳ Beschränkt den Vergleich auf den unmittelbaren Umkreis.
             for(int j=row-1;j<=row+1;j++)for(int i=col-1;i<=col+1;i++){  // ↳ Erfasst auch diagonal benachbarte Wurzeln.
                 if(!cells.TryGetValue((i,j),out var plants))continue;  // ↳ Freie Zellen benötigen keinen Abstandstest.
@@ -79,18 +79,21 @@ public sealed partial class Valley  // ↳ Verbindet freie Pflanzplätze mit Wuc
             return 0;  // ↳ Der neue Punkt wahrt alle Abstände.
         }  // ↳ Ende der Einzelprüfung.
     }  // ↳ Ende der räumlichen Suche.
-    SeedNeighbours? AdjacentSeeds(Site site){  // ↳ Alte Belegungen bleiben ladbar, nur neue Vorhaben fragen den aktuellen Bestand ab.
+    SeedNeighbours? AdjacentSeeds(Site site,bool manualOnly=false){  // ↳ Alte Belegungen bleiben ladbar, nur neue Vorhaben fragen den aktuellen Bestand ab.
         if(site.Form?.Slice is not {} target)return null;  // ↳ Ungeteilte Beete haben keine Geschwisterflächen.
         SeedNeighbours? nearby=null;  // ↳ Baut die Suche nur für tatsächlich gesetzte oder reservierte Pflanzen auf.
         foreach(var other in S.Sites){  // ↳ Zwei getrennte Beete behalten ihre voneinander unabhängige Bewirtschaftung.
             if(other.Id==site.Id||other.BedNumber!=site.BedNumber||other.Form is not {Slice:{} bounds} shape)continue;  // ↳ Vergleicht nur andere Teile desselben Rahmens.
             if(bounds.Right<target.Left||bounds.Left>target.Right||bounds.Bottom<target.Top||bounds.Top>target.Bottom)continue;  // ↳ Ein ganzer Meter dazwischen übersteigt jeden geforderten Abstand.
             if(F.Find(other.Id) is {Crop.Length:>0} tile){  // ↳ Der gewachsene Bestand hat Vorrang vor geplanten Aufträgen.
-                var layout=Planting.For(tile);var positions=History(tile)?.Positions;  // ↳ Nutzt die tatsächlich ausgesäte Anzahl und Dichte.
+                var positions=History(tile)?.Positions;  // ↳ Punktplätze und versetzte Reihenwurzeln liegen bereits als relative Zentimeter vor.
+                if(manualOnly&&positions==null)continue;  // ↳ Unveränderte Reihen bleiben untereinander wie bisher zulässig.
+                var layout=Planting.For(tile);  // ↳ Nutzt die tatsächlich ausgesäte Anzahl und Dichte.
                 nearby??=new(target);  // ↳ Speichert nur die Wurzeln im Grenzbereich.
-                if(tile.SpotCount>0&&positions!=null)nearby.Add(other,positions.Values,Clearance(layout));  // ↳ Bei Punktsaat ist die gespeicherte Platzliste vollständig.
+                if((manualOnly||tile.SpotCount>0)&&positions!=null)nearby.Add(other,positions.Values,Clearance(layout));  // ↳ Bei Punktsaat ist die gespeicherte Platzliste vollständig.
                 else nearby.Rows(shape,layout,positions);  // ↳ Bei Reihen sind nur die von Hand versetzten Pflanzen gespeichert.
             }else if(PlannedSowing(other.Id) is {} job){  // ↳ Eigene und übergebene Aufträge reservieren dieselben vorgesehenen Plätze.
+                if(manualOnly&&job.SeedPoints==null)continue;  // ↳ Eine neue Reihe braucht nur ausdrücklich gesetzte Nachbarplätze zu prüfen.
                 var layout=Planting.For(Content.Goods[job.K],job.Density).On(other.Area);  // ↳ Die bekannte Fläche legt die Zahl der Reihenpflanzen fest.
                 nearby??=new(target);  // ↳ Reservierungen verwenden denselben Grenzbereich wie der Bestand.
                 if(job.SeedPoints is {} pending)nearby.Add(other,pending,Clearance(layout));  // ↳ Persönliche Punktsaat gibt feste Positionen vor.
@@ -99,6 +102,14 @@ public sealed partial class Valley  // ↳ Verbindet freie Pflanzplätze mit Wuc
         }  // ↳ Ende der gemeinsamen Beetfläche.
         return nearby;  // ↳ Ohne konkrete Nachbarpunkte bleibt die bisherige Prüfung unverändert.
     }  // ↳ Ende der Bestandsaufnahme.
+    string? RowSpacing(Site site,Planting layout){  // ↳ Prüft den neuen Reihenauftrag gegen feste Plätze jenseits der Teilungsgrenze.
+        if(site.Form is not {Slice:not null} shape||AdjacentSeeds(site,true) is not {} nearby)return null;  // ↳ Ohne manuelle Nachbarplätze entfällt die Berechnung der Wurzeln.
+        int gap=Clearance(layout);  // ↳ Der Abstand richtet sich nach der tatsächlich gewählten Dichte.
+        foreach(var root in shape.Roots(layout.Plants))  // ↳ Verwendet dieselben Positionen wie die fertige Reihe.
+            if(nearby.Conflict(root.X*100d,root.Y*100d,gap) is >0 and var cm)  // ↳ Bruchteile von Zentimetern bleiben beim Vergleich erhalten.
+                return $"Lass mindestens {cm} cm Abstand zur Pflanze im Nachbarbereich.";  // ↳ Derselbe Grund wie beim Setzen eines Einzelpunkts.
+        return null;  // ↳ Alle vorgesehenen Reihenplätze sind frei.
+    }  // ↳ Ende der Prüfung für die Reihensaat.
     string? NeighbourSpacing(Site site,string crop,IReadOnlyList<PlantOffset> points,int density=0){  // ↳ Verwendet denselben Sperrgrund für Vorschau, Bestätigung und Versetzen.
         if(AdjacentSeeds(site) is not {} nearby)return null;  // ↳ Ohne Nachbarpunkte gibt es keine zusätzliche Einschränkung.
         int gap=Clearance(Planting.For(Content.Goods[crop],density));  // ↳ Der Reihenabstand hängt von der Kultur und Dichte ab.
