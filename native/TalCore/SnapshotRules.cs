@@ -131,6 +131,7 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
         Require(s.Events==null||s.VillageEdition==2&&s.Events.Valid(s.Farm.Day),"Dorfkalender");  // ↳ Termine nur auf Höfen mit Dorfleben, geordnet, mit freiem Tag dazwischen und im Planungsfenster (BP-088).
         Require(s.Station==null||s.Station.Valid(s.Farm.Day,s.Farm.Next),"Wetterstation, Talprognose oder Rückschau");  // ↳ Prüft Standort, offene Ansage und Einträge der Wetterstation.
         Require(s.Tape==null||s.Tape.Valid(s.Farm),"Börse im Tal, Kurse oder Marktmeldungen");  // ↳ Prüft Schwung, laufende Meldungen, Auswahl für morgen und Talindex (BP-066.11).
+        Require(s.Director==null||s.VillageEdition==2&&s.Director.Valid(s.Farm.Day),"Spielleitung, Vorschläge oder Verlauf");  // ↳ Nur mit Dorfleben, Vorschläge im Fenster des Dorfkalenders (BP-088.03).
         ValidatePeople(valley, original, sites);  // ↳ Ruft ValidatePeople auf
         return valley;  // ↳ Liefert valley
     }  // ↳ Ende von Validate
