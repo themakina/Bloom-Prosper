@@ -85,6 +85,31 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         return (principal,charge);  // ↳ Liefert (principal,charge)
     }  // ↳ Ende von Recover
 
+    public readonly record struct ColdWait(int Until,int Ready,int Nights,decimal RoomCost,int Heat,int Stopped,string Reason);  // ↳ Heute bekannte Kühlung für eine einzelne Charge ohne vorgemerkte Heimfahrt.
+    ColdWait ColdLife(Lot lot,Dictionary<int,NightQuote>[] cooling,int target){  // ↳ Nur vollständig gewonnene Kühltage verlängern die Haltbarkeit.
+        int until=lot.Until,credit=lot.Cooling,cap=ExtraLimit(lot)*3,mode=Cold(lot.Store)!.Mode;  // ↳ Teilgutschriften und Höchstgrenze bleiben nach Laden erhalten.
+        int ready=0,nights=0,stop=0;string reason="";decimal cost=0;  // ↳ Stromkosten des ganzen Schuppens bis zur ersten geeigneten Heimfahrt.
+        for(int i=0;i<cooling.Length&&until>=F.Day+i;i++){  // ↳ Bereits verdorbene Ware kann keine späteren Kühltage gewinnen.
+            var quote=cooling[i][lot.Store];nights++;  // ↳ Limite, Batterie, Hitze und Kasse wie in der Betriebsprognose.
+            if(quote.Enabled)cost+=quote.Cost;  // ↳ Kein Stromaufwand für gesperrte Nächte.
+            else if(stop==0&&credit<cap){stop=F.Day+i;reason=quote.Reason;}  // ↳ Ersten tatsächlichen Hinderungsgrund behalten.
+            int next=quote.Enabled?Math.Min(credit+mode,cap):credit;  // ↳ Gleiche Dritteltage wie beim nächtlichen Wareneingang.
+            until+=next/3-credit/3;credit=next;  // ↳ Die frühere Gutschrift nicht erneut zählen.
+            if(until>=target){ready=F.Day+i+1;break;}  // ↳ Ein Gewinn über Nacht gilt erst ab dem folgenden Morgen.
+            if(credit>=cap)break;  // ↳ Nach Erreichen der Höchstdauer hilft Warten nicht mehr.
+        }  // ↳ Ende der bedingten Kühlfolge.
+        return new(until,ready,nights,cost,target==int.MaxValue?0:HeatCoolingShare,stop,reason);  // ↳ Keine Wetterkenntnis für spätere Nächte behaupten.
+    }  // ↳ Ende der Haltbarkeitsrechnung.
+    void LimitWornCooling(Dictionary<int,NightQuote>[] plans,int i){  // ↳ Keine weiteren Kühlgewinne oder Stromausgaben nach einem absehbaren Ausfall.
+        if(!UpkeepRule||i==0)return;  // ↳ Für heute prüft bereits der wirkliche Kühlplan den Zustand.
+        foreach(var night in plans[i].Values){  // ↳ Nur Räume prüfen, die bei höchster Belastung überhaupt ausfallen können.
+            int id=night.Site,wear=WearOf(id);if(!night.Enabled||wear+4*i<WearFail)continue;  // ↳ Alter, Nutzung, Intensivbetrieb und Sommer ergeben zusammen höchstens vier Punkte.
+            for(int prior=0;prior<i&&wear<WearFail;prior++)wear=NightWear(wear,Cold(id)!,plans[prior][id].Enabled,F.Season==1);  // ↳ Tatsächliche Betriebsmöglichkeit je voriger Nacht, bei weiterhin heutigen Bedingungen.
+            if(wear<WearFail)continue;  // ↳ Der letzte durchführbare Lauf zählt noch.
+            if(ReferenceEquals(plans[i],plans[i-1]))plans[i]=new(plans[i]);  // ↳ Die wiederverwendete Prognose früherer Nächte bleibt unverändert.
+            plans[i][id]=night with{Enabled=false,Reason="Ausgefallen",Extra=0,Saved=0};  // ↳ Die Reparatur ist freiwillig und wird nicht vorweggenommen.
+        }  // ↳ Ende der Kühlzimmer.
+    }  // ↳ Ende der Verschleißprüfung.
     Dictionary<int,NightQuote>[] CoolingOutlook(int days,decimal spend,out bool interrupted){  // ↳ Heutige Anschaffung vor der Kühlabrechnung ansetzen.
         var plans=new Dictionary<int,NightQuote>[days];  // ↳ Ablauf und Kasse lesen dieselbe unverbindliche Vorschau.
         var current=CoolingPlan();  // ↳ Zum Vergleich die tatsächlich verfügbare Kühlung vor dem Kauf lesen.
@@ -93,8 +118,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         for(int i=1;i<days;i++){  // ↳ Die Vortagsladung ist frühestens am nächsten Tag verfügbar.
             var last=plans[i-1];  // ↳ Kein Zugriff auf einen veränderten Spielstand.
             bool changed=last.Values.Any(q=>q.Recharge>0||q.Enabled&&q.Discharge>0||q.Pump>0);  // ↳ Nach einem Pumpenlauf nur die Restladung fortschreiben, keine weiteren Gaben unterstellen.
-            if(!changed){Array.Fill(plans,last,i,days-i);break;}  // ↳ Bei gleichem Zustand bleiben die folgenden Nächte identisch, etwa auf Höfen ohne Speicher.
-            plans[i]=ProjectCooling(0,0,0,previous:last).ToDictionary(q=>q.Site);  // ↳ Entladene Reserven und wirksame Tageslimits auch für spätere Schuppen berücksichtigen.
+            if(!changed){plans[i]=last;LimitWornCooling(plans,i);continue;}  // ↳ Bei gleichem Zustand bleiben die folgenden Nächte identisch, etwa auf Höfen ohne Speicher.
+            plans[i]=ProjectCooling(0,0,0,previous:last).ToDictionary(q=>q.Site);LimitWornCooling(plans,i);  // ↳ Entladene Reserven und wirksame Tageslimits auch für spätere Schuppen berücksichtigen.
         }  // ↳ Ende der unverbindlichen Folge.
         return plans;  // ↳ Weder Geld noch gespeicherte Energie ändern sich.
     }  // ↳ Ende der Kühlprognose.
@@ -104,9 +129,9 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             decimal funds=Math.Max(0,budget[i-1].Low+delta);  // ↳ Bis zum Vortag alle geplanten Zahlungen ohne zusätzliche Verkäufe berücksichtigen.
             if(first==0&&funds>=budget[i].Cooling)continue;  // ↳ Solange nichts ausfällt, gilt der normale Ladeverlauf.
             var actual=ProjectCooling(0,0,0,previous:plans[i-1],budget:new(funds,0)).ToDictionary(q=>q.Site);  // ↳ Nach dem ersten Engpass auch die ausgebliebene Entladung weitertragen.
-            if(first==0&&plans[i].Values.Any(q=>q.Enabled&&!actual[q.Site].Enabled))first=budget[i].Day;  // ↳ Den ersten tatsächlichen Ausfall zur Erklärung der Lagerfrist merken.
+            var planned=plans[i];plans[i]=actual;LimitWornCooling(plans,i);  // ↳ Auch die Rechnung bei Geldmangel muss frühere Ausfälle berücksichtigen.
+            if(first==0&&planned.Values.Any(q=>q.Enabled&&!actual[q.Site].Enabled))first=budget[i].Day;  // ↳ Den ersten tatsächlichen Ausfall zur Erklärung der Lagerfrist merken.
             delta+=budget[i].Cooling-actual.Values.Where(q=>q.Enabled).Sum(q=>q.Cost);  // ↳ Eine ausgefallene Kühlung bezahlt keinen Netzstrom.
-            plans[i]=actual;  // ↳ Nur die nachfolgende Haltbarkeitsrechnung verwendet diesen Verlauf.
         }  // ↳ Ende des Verlaufs mit begrenzten Mitteln.
         return first;  // ↳ Null steht für keinen zusätzlichen Ausfall.
     }  // ↳ Ende der Prüfung der finanzierbaren Kühlung.
@@ -128,7 +153,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     }  // ↳ Ende des Abholvergleichs.
     public MoneyForecast Forecast(int days=ForecastDays)=>CashPlan(days,0);  // ↳ Das Hofbuch bleibt beim aktuellen Kassenstand.
     public MoneyForecast? AfterExpense(decimal spend)=>Euro.Valid(spend)&&spend<=F.Money&&Euro.Valid(F.Log.Cost+spend)?CashPlan(ForecastDays,spend):null;  // ↳ Bei einem heute unmöglichen Kauf keinen Verlauf vortäuschen.
-    MoneyForecast CashPlan(int days,decimal spend){  // ↳ Die Rechnung verwendet vorhandene Verpflichtungen und keine hypothetischen neuen Erträge.
+    MoneyForecast CashPlan(int days,decimal spend)=>CashPlan(days,spend,out _);  // ↳ Bisherige Aufrufer benötigen keine Einzelprognose je Kühlzelle.
+    MoneyForecast CashPlan(int days,decimal spend,out Dictionary<int,NightQuote>[] cooling){  // ↳ Die Rechnung verwendet vorhandene Verpflichtungen und keine hypothetischen neuen Erträge.
         if(days is <1 or >28)throw new ArgumentOutOfRangeException(nameof(days));  // ↳ Lehnt die Eingabe mit ArgumentOutOfRangeException ab, falls days is <1 or >28
         var book=Books;  // ↳ Initialisiert book mit Books
         int today=F.Day,last=today+days-1;  // ↳ Legt today, last vom Typ int an
@@ -136,7 +162,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         bool recovery=loan is {Crisis:not 0};  // ↳ Initialisiert recovery mit loan is {Crisis:not 0}
         var dues=loan==null||recovery?[]:loan.Schedule(today).Select(d=>d with{Day=Math.Max(d.Day,today)}).Where(d=>d.Day<=last).ToArray();  // ↳ Initialisiert dues mit je nach loan==null||recovery entweder [] oder loan.Schedule…
         decimal lowCarry=loan?.Carry??0,lowDebt=loan?.Principal??0,highCarry=lowCarry,highDebt=lowDebt;  // ↳ Legt lowCarry, lowDebt, highCarry, highDebt vom Typ decimal an
-        var cooling=CoolingOutlook(days,spend,out bool interrupted);  // ↳ Dieselbe Kühlplanung speist beide Kassenverläufe.
+        cooling=CoolingOutlook(days,spend,out bool interrupted);  // ↳ Dieselbe Kühlplanung speist beide Kassenverläufe.
         Dictionary<string,int> valued=new(StringComparer.Ordinal);  // ↳ Initialisiert valued mit eine neue Instanz mit (StringComparer.Ordinal)
         decimal worth=0;int stored=0;  // ↳ Initialisiert worth mit 0
         foreach(var g in S.Lots.GroupBy(l=>(l.K,l.Q)).OrderBy(g=>g.Key.K,StringComparer.Ordinal).ThenBy(g=>g.Key.Q)){  // ↳ Verarbeitet jedes g aus S.Lots.GroupBy(l=>(l.K,l.Q)).OrderBy(g=>g…
@@ -178,12 +204,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             int inside=cooling[0].ContainsKey(l.Store)?InRoom(l):0;  // ↳ Eine heute gesperrte Zelle kann nach dem Laden am nächsten Tag wieder laufen.
             if(l.N>inside&&l.Until<=last)expiring[Math.Max(l.Until,today)-today]+=l.N-inside;  // ↳ Ergänzt expiring[Math.Max(l.Until… um l.N-inside, falls l.N>inside&&l.Until<=last
             if(inside<=0)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls inside<=0
-            int until=l.Until,credit=l.Cooling,cap=ExtraLimit(l)*3,mode=Cold(l.Store)!.Mode;  // ↳ Legt until, credit, cap, mode vom Typ int an
-            for(int day=today;day<=last;day++){  // ↳ Wiederholt den Schritt, solange day<=last
-                int next=cooling[day-today][l.Store].Enabled?Math.Max(credit,Math.Min(credit+mode,cap)):credit;  // ↳ Ein verbrauchter Speicher kann die nächste Nacht am Stromlimit scheitern lassen.
-                until+=next/3-credit/3;credit=next;  // ↳ Ergänzt until um next/3-credit/3
-                if(until<=day){expiring[day-today]+=inside;break;}  // ↳ Führt den Zweig aus, wenn until<=day
-            }  // ↳ Ende von Zählschleife
+            int until=ColdLife(l,cooling,int.MaxValue).Until;  // ↳ Gleiche Fortschreibung für die Kassenprognose und die Wartezeit vor einer Heimfahrt.
+            if(until<=last)expiring[Math.Max(until,today)-today]+=inside;  // ↳ Einmalig nach der letzten möglichen Kühlung ausbuchen.
         }  // ↳ Ende von Schleife über S.Lots
         for(int i=0;i<days;i++)if(expiring[i]>0)list[i]=list[i] with{Expiring=expiring[i]};  // ↳ Verluste auch dann zeigen, wenn das Netz nach Verbrauch der Reserve zu teuer ist.
         return new(today,F.Money-spend,stored,worth,held,recovery,list){MissedPickup=missed,MissedAfterSale=afterSale,CoolingShortDay=interrupted?today:coolingShort};  // ↳ Den ersten gefährdeten Kühltag mit dem verfügbaren Betrag ausgeben.

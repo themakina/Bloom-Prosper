@@ -36,6 +36,7 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
         """+SurfaceHistory.Coat+"""
         global uniform float bp_detail;
         #ifdef TIMBER
+        uniform bool joinery=false;  // ↳ Die feine Holzaufnahme hat senkrechte Fasern, die Patina waagerechte.
         uniform sampler2D patina_colour : repeat_enable, filter_linear_mipmap_anisotropic;
         uniform sampler2D patina_normal : repeat_enable, filter_linear_mipmap_anisotropic;
         uniform sampler2D patina_rough : repeat_enable, filter_linear_mipmap;
@@ -69,6 +70,9 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
             wet=clamp(wet+run,0.,1.);
             float film=outdoors*max(bp_weather.z,bp_air.z*.51)*smoothstep(.51,.85,above);
             vec2 uv=UV;
+            #ifdef TIMBER
+            if(joinery)uv=UV.yx;  // ↳ Richtet die feine Maserung entlang der Brettachse aus.
+            #endif
             // Keep courses continuous. Break repetition only on large floor pours.
             if(paving_slab&&above>.7){
                 vec2 flow=sin(place.zx*.57+sin(place.xz*.87));
@@ -156,7 +160,9 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
             #ifdef TIMBER
             // Sun-facing grain bleaches. Rain streaks darken the end grain and
             // damp boards just above the footings. Keep board UVs on rotation.
-            vec2 old_uv=uv*vec2(.83,1.22)+fract(MODEL_MATRIX[3].xz*vec2(.277,.399));
+            if(joinery)xy=xy.yx;  // ↳ Führt die abgetasteten Porennormalen in den Tangentenraum des Bretts zurück.
+            vec2 old_uv=UV*vec2(.83,1.22);  // ↳ Die Alterung folgt beim Umzug derselben Holzstelle.
+            if(!joinery)old_uv+=fract(MODEL_MATRIX[3].xz*vec2(.277,.399));  // ↳ Bauholz behält seine ortsabhängige Patinavariante.
             float open_grain=clamp(.055+.145*above+.213*footing+.34*history.r+.117*history.g+.092*sin(place.x*.72+place.z*1.17),.03,.86);
             if(bp_detail>.5&&length(VERTEX)<43.){
                 vec3 fib=texture(patina_colour,old_uv).rgb;
@@ -435,6 +441,7 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
             SurfaceHistory.Bind(paint);  // ↳ Ruft SurfaceHistory.Bind mit paint auf
             Haven.Bind(finish.Scan,paint,"layer");  // ↳ Ruft Haven.Bind auf
             paint.SetShaderParameter("poultry",type==Coat.Run);  // ↳ Ruft paint.SetShaderParameter auf
+            if(wood)paint.SetShaderParameter("joinery",type==Coat.Joinery);  // ↳ Verbindet die Faserrichtung mit der gewählten Aufnahme für Möbel und Leisten.
             if(wood)Haven.Get("Holz","*","bewittert").Bind(paint,"patina");  // ↳ Ruft Bind auf, falls wood
             paint.SetShaderParameter("paving_slab",type is Coat.HallFloor or Coat.Asphalt);  // ↳ Ruft paint.SetShaderParameter auf
             paint.SetShaderParameter("paint_peels",type==Coat.Siding);  // ↳ Ruft paint.SetShaderParameter auf

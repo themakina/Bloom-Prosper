@@ -40,6 +40,7 @@ internal static class WorldDecisionTests  // ↳ Definiert die Klasse WorldDecis
         await Economy();  // ↳ Setzt Run fort
         await World();  // ↳ Setzt Run fort
         FarmBids();  // ↳ Individuellen Mindestpreis getrennt von bisherigen Festlieferungen prüfen.
+        RegionalEvidence();  // ↳ Reale Zahlung und eigene Kulturwahl der Nachbarn über mehrere Ernten vergleichen.
         Logistics();  // ↳ Ruft Logistics auf
         await TourGuard();  // ↳ Neue Bereitschaft und bereits bestätigte Fahrt getrennt prüfen.
         await HealthRights();  // ↳ Die Diagnosefreigabe unabhängig von der Logistik prüfen.
@@ -194,6 +195,49 @@ internal static class WorldDecisionTests  // ↳ Definiert die Klasse WorldDecis
         Console.WriteLine($"OK TAGESNACHFRAGE · {Valley.Content.Goods[item].Name} · Gebote {without.Sum(b=>b.Limit):0.00} → {with.Sum(b=>b.Limit):0.00} € · Standgrenze, Verkauf nach Laden, eine Modellrevision im laufenden Tag, Rückfall, Abschaltung und 2 defekte Zustände");  // ↳ Gibt $"OK TAGESNACHFRAGE · {Valley… aus
     }  // ↳ Ende von Economy
 
+    static void RegionalEvidence(){  // ↳ Nur der Regionalmarkt darf die Verkaufsbelege eines Nachbarn verändern.
+        var policy=new ModulePolicy(Assistance.Autonomous){PricePlans=true,SalesSignals=true};var v=Valley.Create(263);  // ↳ Drei Betriebe mit jeweils eigenen Konten.
+        Require(!v.ConfigureMind("market",policy with{PricePlans=false}).Ok&&v.ConfigureMind("world",policy).Ok,"Verkaufsvergleich nur für Nachbarbetriebe");  // ↳ Keine Übertragung auf persönliche Verhandlungen.
+        int scored=0,shifted=0,attempts=0;decimal[] totals=new decimal[3];long[] counts=new long[3];  // ↳ Eigene Summen ohne Bezug auf den Buchvortrag führen.
+        for(int step=0;step<72;step++){  // ↳ Genügend Zeit für das Abschneiden älterer Belege einräumen.
+            Require(v.Finish().Ok,"Markttag mit Absatzvergleich");  // ↳ Die echte Tagesroutine erzeugt Nachfrage, Anbau und Abnahmen.
+            foreach(var farm in v.Neighbours){  // ↳ Kein Ansehen fremder Konten bei der Berechnung einer Wahl.
+                if(farm.Answer is {Left:>0} rest&&rest.Day==v.F.Day){attempts++;Require(farm.LastDay<rest.Day&&farm.Book?.Sales.First().Day!=rest.Day,"Ablehnung erzeugt keinen Erlös");}  // ↳ Rückstellung ändert keinen Saldo.
+                if(farm.LastDay==v.F.Day){  // ↳ Auf diese Weise wird jede bezahlte Lieferung genau einmal erfasst.
+                    var sale=farm.Book!.Sales[0];totals[farm.Id]+=sale.Paid;counts[farm.Id]+=sale.Units;  // ↳ Die Verkäufe vor dem Zusammenfassen mitzählen.
+                    Require(sale.Farm==farm.Id&&sale.Crop==farm.Last&&sale.Day==v.F.Day&&sale.Paid==farm.Answer!.Proceeds,"Eigene bestätigte Zahlung");  // ↳ Kein bloßes Gebot als Erlös.
+                }  // ↳ Ende des Zahlungstages.
+                Require(farm.Earned==totals[farm.Id]&&farm.Units==counts[farm.Id],"Alle Lieferungen stimmen mit dem Saldo überein");  // ↳ Auch im Verlauf ohne neue Abnahme prüfen.
+                if(farm.Plan is not {SalesSignals:true} plan||plan.Sown!=v.F.Day)continue;  // ↳ Nur am tatsächlichen Entscheidungstag vergleichen.
+                var ranking=v.RegionalChoices(farm.Id);var top=ranking.First();Require(plan.Crop==top.Key,"Vergleich bestimmt Anbau");  // ↳ Vorschau und automatisch gewählte Kultur stimmen überein.
+                foreach(var option in ranking){  // ↳ Nur eigene bewegliche Verkaufspreise dürfen den Stückwert beeinflussen.
+                    var receipts=farm.Book?.Sales.Where(s=>s.Crop==option.Key&&s.Market).ToArray()??[];  // ↳ Aus Einzelbelegen unabhängig gewichten.
+                    Require(option.Paid==receipts.Sum(s=>s.Paid)&&option.Sold==receipts.Sum(s=>s.Units)&&option.Today==v.Game.Value(option.Key,1,plan.Units)/plan.Units,"Eigenes Marktgebot und Erlös je Kultur");  // ↳ Mengenabschläge im heutigen Gebot berücksichtigen.
+                    if(option.Sold>0&&option.Today!=option.Paid/option.Sold){  // ↳ Der Rückblick muss den Wert tatsächlich verschieben.
+                        var prior=farm.Book;farm.Book=null;var plain=v.RegionalChoices(farm.Id);farm.Book=prior;  // ↳ Identische Lage ohne bisherige Einzelbelege eines Althofs.
+                        if(!plain.Any(x=>x.Key==option.Key&&x.Score==option.Score))scored++;  // ↳ Ein veränderter Wert oder Kandidat zählt.
+                    }  // ↳ Ende des Vergleichs ohne Verkaufsbuch.
+                }  // ↳ Ende der Bewertung je Kultur.
+                if(ranking.Count>1){var quote=v.F.Market[top.Key];double demand=quote.Interest;quote.Interest=0;  // ↳ Nur die heutige Nachfrage der führenden Kultur absenken.
+                    if(v.RegionalChoices(farm.Id).First().Key!=top.Key)shifted++;quote.Interest=demand;  // ↳ Ein Rangwechsel muss erreichbar sein.
+                    Require(farm.Plan==plan,"Neue Marktlage ändert keine gebundene Aussaat");  // ↳ Der frühere Anbau bleibt bestehen.
+                }  // ↳ Ende der Nachfrageprobe.
+            }  // ↳ Ende der betrieblichen Gegenprüfung.
+            if(step%9==0)v=FarmFixtures.CheckedReload(v,Require);  // ↳ Spielstand einschließlich Buch und aktueller Strategie erhalten.
+        }  // ↳ Ende der echten Ernten.
+        Require(scored>0&&shifted>0&&attempts>0&&v.Neighbours.Any(f=>f.Book is {Earlier:>0,Sales.Count:6}),$"Vergleich mit Erlös {scored}, Nachfrage {shifted}, Rückstellung {attempts}");  // ↳ Alle drei Wirkungen sind tatsächlich eingetreten.
+        var copy=Reload(v);var first=copy.Neighbours[0];var book=first.Book!;var receipt=book.Sales[0];  // ↳ Änderungen nur an der geladenen Gegenprobe.
+        book.Sales[0]=receipt with{Farm=1};Reject(copy,"Fremder Regionalbeleg");  // ↳ Die Kennung des Nachbarn bindet die Abnahme.
+        book.Sales[0]=receipt with{Paid=receipt.Paid+.01m};first.Earned+=.01m;Reject(copy,"Abweichender Erlös trotz angepasster Summe");  // ↳ Die Preisrechnung schützt auch bei gleichzeitiger Änderung des Saldos.
+        book.Sales[0]=receipt;first.Earned-=.01m;book.Sales.Add(receipt);Reject(copy,"Doppelter Regionalbeleg");  // ↳ Eine erneute Abgabe darf die Historie nicht verlängern.
+        copy=Reload(v);first=copy.Neighbours[0];var cash=first.Earned;int priorCount=first.Deliveries;first.Book=null;copy=Reload(copy);  // ↳ Altstand allein mit Gesamtwert und letzter Kultur.
+        for(int n=0;n<24&&copy.Neighbours[0].Book==null;n++)Require(copy.Finish().Ok,"Erste neue Abnahme am Althof");  // ↳ Keine rückwirkenden Erlöse erzeugen.
+        var imported=Reload(copy).Neighbours[0].Book!;Require(imported.Sales.Count==1&&imported.Earlier==priorCount&&imported.Paid==cash,"Altbestand nur als Vortrag");  // ↳ Die Wahl darf die ältere Summe nicht als Einzelgebot werten.
+        v.F.Options.Market=false;Require(v.RegionalChoices(0).All(c=>c.Today==0&&c.Sold==0),"Keine Absatzwirkung mit Festpreisen");  // ↳ Keine erdachte Nachfrage bei fester Preisregel.
+        for(int i=0;i<24&&!v.Neighbours.Any(f=>f.Book?.Sales[0].Market==false);i++)Require(v.Finish().Ok,"Feste Marktpreise");  // ↳ Den ersten Verkauf nach Wechsel abwarten.
+        Require(Reload(v).Neighbours.Any(f=>f.Book?.Sales[0] is {Market:false,Supply:0,Gap:0,Demand:1}),"Fester Preis trotz mehrerer Stücke ohne Mengenabschlag");  // ↳ Auch ältere freie Zahlungen bleiben unverändert gültig.
+        Console.WriteLine($"OK REGIONALBELEGE · 72 Tage, drei Konten, {attempts} Rückstellungen, {scored} veränderte Vergleiche und {shifted} Rangwechsel bei Nachfrageprobe · Laden und Altstand");  // ↳ Nur tatsächlich eingetretene Fälle nennen.
+    }  // ↳ Ende der Verkaufsprüfung.
     static void FarmBids(){  // ↳ Dieselbe erste Ernte ohne und mit Preisdruck aus dem wirklichen Regionalmarkt vergleichen.
         var start=Valley.Create(263);var policy=new ModulePolicy(Assistance.Autonomous){PricePlans=true};  // ↳ Nur der Weltbereich darf die Preisstrategie einschalten.
         Require(!start.ConfigureMind("market",policy).Ok&&start.ConfigureMind("world",policy).Ok&&start.Finish().Ok,"Preismodus der Betriebe");  // ↳ Standardhöfe bleiben unverändert.

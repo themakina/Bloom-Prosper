@@ -72,7 +72,9 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
 
         // Chamfered seat and tabletop boards. Run the grain along the long axis
         // through the whole piece, bevel the eight outer edges in the section.
-        void Lath(Vector3 centre,Vector3 along,Vector3 across,float depth,Color color)  // ↳ Definiert die Aktion Lath
+        void Lath(Vector3 centre,Vector3 along,Vector3 across,float depth,Color color)=>  // ↳ Behält den allgemeinen Brettbau für den festen Pflanzrand bei.
+            Lath(centre,along,across,depth,color,-1);  // ↳ Verwendet dort weiter den vorhandenen Materialausschnitt.
+        void Lath(Vector3 centre,Vector3 along,Vector3 across,float depth,Color color,int board)  // ↳ Möbelbretter behalten ihre eigene Holzstelle an jedem Aufbauort.
         {  // ↳ Beginn von Lath
             var n=along.Cross(across).Normalized();  // ↳ Initialisiert n mit along.Cross(across).Normalized()
             float bevel=MathF.Min(.004f,depth*.18f);  // ↳ Initialisiert bevel mit den kleineren Wert aus (.004f,depth*.18f)
@@ -83,31 +85,43 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
             var edge=new[]{a+y,x+b,-x+b,-a+y,-a-y,-x-b,x-b,a-y};  // ↳ Initialisiert edge mit new[]{a+y,x+b,-x+b,-a+y,-a-y,-x-b,x-b,a-y}
             var start=centre-along*.5f;  // ↳ Initialisiert start mit centre-along*.5f
             var end=centre+along*.5f;  // ↳ Initialisiert end mit centre+along*.5f
+            var startUv=new Vector2(.173f*board+.59f*centre.X,.317f*board);  // ↳ Verteilt die Anschnitte auf der wiederholbaren Holztextur.
+            var grain=Vector2.Right*(along.Length()*.59f);  // ↳ Richtet die Faser am langen Brett unabhängig von der Weltdrehung aus.
+            var face=across.Normalized();  // ↳ Liefert die Breitenrichtung der beiden Stirnflächen.
+            Vector2 Cut(Vector3 q)=>new(q.Dot(face)*.59f,q.Dot(n)*.59f);  // ↳ Ein gemeinsamer Anschnitt über alle Dreiecke am Brettende.
+            var strip=startUv;  // ↳ Wickelt das Holzbild ohne Sprünge über die Fasen ab.
             for(int i=0;i<8;i++){  // ↳ Wiederholt den Schritt, solange i<8
                 var l=edge[i];var r=edge[(i+1)%8];  // ↳ Initialisiert l mit edge[i]
                 Panel(Coat.Joinery,color,l+r,start+l,end+l,end+r,start+r);  // ↳ Ruft Panel auf
                 Panel(Coat.Joinery,Tone(color,.77f),along,end,end+l,end+r);  // ↳ Ruft Panel auf
                 Panel(Coat.Joinery,Tone(color,.77f),-along,start,start+l,start+r);  // ↳ Ruft Panel auf
+                if(board<0)continue;  // ↳ Der feste Pflanzrand behält seine bisherige Textur.
+                var uv=surfaces[Coat.Joinery].uv;  // ↳ Die letzte Fläche und die beiden Stirndreiecke gehören zu dieser Kante.
+                var next=strip+Vector2.Down*(l.DistanceTo(r)*.59f);  // ↳ Die tatsächliche Breite der Fase entscheidet über die Texturbreite.
+                uv[^10]=strip;uv[^9]=strip+grain;uv[^8]=next+grain;uv[^7]=next;  // ↳ Schließt die Längsseiten direkt aneinander an.
+                uv[^6]=startUv+grain;uv[^5]=uv[^6]+Cut(l);uv[^4]=uv[^6]+Cut(r);  // ↳ Gemeinsame Projektion am rechten Ende.
+                uv[^3]=startUv;uv[^2]=startUv+Cut(l);uv[^1]=startUv+Cut(r);  // ↳ Gemeinsame Projektion am linken Ende.
+                strip=next;  // ↳ Die folgende Seite beginnt an der zuletzt erreichten Holzkante.
             }  // ↳ Ende von Zählschleife
         }  // ↳ Ende von Lath
 
         const int SeatLaths=7,BackLaths=4,Laths=SeatLaths+BackLaths;  // ↳ Sitzlatten und Lehne behalten beim Umstellen ihre einzelnen Holztöne.
-        static readonly Lazy<float[]> gardenGrain=new(()=>{  // ↳ Ermittelt beide Maserungen nur beim ersten freistehenden Stuhl.
-            var original=new Builder();original.PatioFlags();original.BistroTable(BoardTone(ChairFinish.Original.FrameOne));  // ↳ Verwendet dieselbe Folge wie beim Terrassenbau, ohne ein weiteres Modell hochzuladen.
-            var tones=new float[2*Laths];  // ↳ Nur die Helligkeiten der Bretter bleiben im Speicher.
+        const int TopBoards=11;  // ↳ Beide Hälften am Mast entstehen aus demselben Brett.
+        static readonly Lazy<float[]> gardenGrain=new(()=>{  // ↳ Der Hofstandort darf die Farbe einzelner Latten nicht ändern.
+            var original=new Builder();original.PatioFlags();  // ↳ Bewahrt die ursprüngliche Helligkeitsfolge nach dem Pflastern.
+            var tones=new float[TopBoards+2*Laths];  // ↳ Speichert nur die Helligkeiten von Tisch und beiden Stühlen.
             for(int i=0;i<tones.Length;i++)tones[i]=original.Vary(Colors.White).R;  // ↳ Die individuelle Lasur lässt sich später beliebig wechseln.
             return tones;  // ↳ Der Zufallsgenerator des Hofes bleibt unberührt.
         });  // ↳ Die Farben bleiben auch bei einem Neuladen dieselben.
         public void GardenSeat(ChairFinish chairs,int number){  // ↳ Baut dieselben Latten und Beschläge ab dem eigenen Bodenpunkt.
             BistroSeat(Vector2.Zero,Basis.Identity,BoardTone(number==1?chairs.FrameOne:chairs.FrameTwo),BoardTone(number==1?chairs.SeatOne:chairs.SeatTwo),number);  // ↳ Richtung und Lage kommen allein aus dem Weltknoten.
         }  // ↳ Das Pflaster und die Tischhöhe gehören nicht zum Gartenstuhl.
-        void BistroSeat(Vector2 place,Basis turn,Color metal,Color seat,int outside=0)  // ↳ Am Tisch gilt die bisherige Folge, auf der Wiese die zugehörige Maserung.
+        void BistroSeat(Vector2 place,Basis turn,Color metal,Color seat,int number)  // ↳ Ordnet die Maserung dem einzelnen Stuhl zu.
         {  // ↳ Beginn von BistroSeat
             var previous=basis;var anchor=origin;  // ↳ Initialisiert previous mit basis
             origin+=basis*(X*place.X+Z*place.Y);  // ↳ Nutzt dieselbe Ortsangabe wie die Nahansicht.
             basis*=turn;  // ↳ Übernimmt die Drehung relativ zum Tisch.
-            int start=(outside-1)*Laths;  // ↳ Der zweite Sitz hat seine eigene Folge von Brettfarben.
-            Color Grain(Color pigment)=>outside==0?Vary(pigment):Tone(pigment,gardenGrain.Value[start++]);  // ↳ Der Aufbauort ändert weder Material noch Helligkeit.
+            int first=TopBoards+(number-1)*Laths;  // ↳ Der zweite Stuhl behält seine Maserung auch bei abwesendem ersten Stuhl.
             Color wood=BoardTone(ChairFinish.Original.SeatOne);  // ↳ Die Rückenlehne behält ihre eigene Holzfarbe.
             foreach(int side in new[]{-1,1}){  // ↳ Verarbeitet jedes side aus new[]{-1,1}
                 var at=X*(.211f*side);  // ↳ Initialisiert at mit X*(.211f*side)
@@ -127,14 +141,20 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
             for(int i=0;i<SeatLaths;i++){  // ↳ Dieselbe Lattenzahl gilt am Tisch und im Garten.
                 float v=i/6f;  // ↳ Initialisiert v mit i/6f
                 var p=Y*(SeatMiddle+.017f*Mathf.Pow(2*v-1,2))+Z*((v-.5f)*.38f);  // ↳ Wölbt den Sitz zu den Rändern hin.
-                Lath(p,X*.474f,Z*.056f,SeatDepth,Grain(seat));  // ↳ Übernimmt die Lasur der Sitzfläche.
+                Lath(p,X*.474f,Z*.056f,SeatDepth,Tone(seat,gardenGrain.Value[first+i]),first+i);  // ↳ Legt die gewählte Lasur auf das zugehörige Sitzbrett.
+                if(i<2||i>=SeatLaths-2){  // ↳ Die erhöhten Randlatten brauchen Abstandhalter zum waagerechten Rohr.
+                    foreach(int side in new[]{-1,1}){  // ↳ Setzt sie beidseitig etwas innerhalb der Rohrenden.
+                        var joint=X*(side*.211f)+Z*Math.Clamp(p.Z,-.17f,.18f);  // ↳ Trifft vorn das Sitzrohr und hinten dessen Anschluss an die Lehne.
+                        Turn(joint+Y*.429f,joint+Y*(p.Y-SeatDepth*.5f+.001f),.009f,.008f,brass,Coat.Iron,8);  // ↳ Überbrückt die Lücke bis einen Millimeter ins Holz.
+                    }  // ↳ Der Beschlag behält seinen eigenen Farbton.
+                }  // ↳ Die übrigen Sitzlatten liegen am Rohr an.
             }  // ↳ Ende von Zählschleife
             for(int j=0;j<BackLaths;j++){  // ↳ Zählt die unverändert naturfarbenen Rückenbretter.
                 var p=Y*(.607f+.075f*j)-Z*(.181f+.0165f*j);  // ↳ Initialisiert p mit Y*(.607f+.075f*j)-Z*(.181f+.0165f*j)
-                Lath(p,X*.486f,new(0,.064f,-.014f),.02f,Grain(wood));  // ↳ Auch die Lehne behält ihre eigene Maserung.
+                Lath(p,X*.486f,new(0,.064f,-.014f),.02f,Tone(wood,gardenGrain.Value[first+SeatLaths+j]),first+SeatLaths+j);  // ↳ Auch die Lehne behält ihre eigene Maserung.
                 for(int h=-1;h<=1;h+=2){  // ↳ Wiederholt den Schritt, solange h<=1
                     var pin=p+X*(.211f*h);  // ↳ Initialisiert pin mit p+X*(.211f*h)
-                    Turn(pin+Z*.009f,pin+Z*.014f,.006f,.005f,brass,Coat.Iron,8);  // ↳ Ruft Turn auf
+                    Turn(pin-Z*.026f,pin+Z*.014f,.006f,.005f,brass,Coat.Iron,8);  // ↳ Führt den Messingstift von der Rückenstrebe durch das Brett bis zum sichtbaren Kopf.
                 }  // ↳ Ende von Zählschleife
             }  // ↳ Ende von Zählschleife
             basis=previous;origin=anchor;  // ↳ Setzt basis auf previous
@@ -164,13 +184,13 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
             for(int j=-5;j<=5;j++){  // ↳ Wiederholt den Schritt, solange j<=5
                 float r=j*BoardStep;  // ↳ Legt die Leiste im gleichmäßigen Abstand zur Mitte ab.
                 float length=2*MathF.Sqrt(.496f*.496f-r*r);  // ↳ Initialisiert length mit 2*MathF.Sqrt(.496f*.496f-r*r)
-                var colour=Vary(BoardTone(tint??ChairFinish.OriginalTop));  // ↳ Initialisiert colour mit Vary(new Color("bb8554"))
+                var colour=Tone(BoardTone(tint??ChairFinish.OriginalTop),gardenGrain.Value[j+5]);  // ↳ Behält die Helligkeit jedes Tischbretts auch nach einem Standortwechsel.
                 if(j==0){  // ↳ Führt den Zweig aus, wenn j==0
                     foreach(float d in new[]{-.264f,.264f})  // ↳ Verarbeitet jedes d aus new[]{-.264f,.264f}
-                        Lath(new(d,BoardMiddle,0),X*.464f,Z*.081f,BoardDepth,colour);  // ↳ Lässt die Mitte für den Schirm frei.
+                        Lath(new(d,BoardMiddle,0),X*.464f,Z*.081f,BoardDepth,colour,j+5);  // ↳ Lässt die Mitte für den Schirm frei.
                     continue;  // ↳ Wechselt zum nächsten Durchlauf
                 }  // ↳ Ende von Bedingung j==0
-                Lath(new(0,BoardMiddle,r),X*length,Z*.081f,BoardDepth,colour);  // ↳ Füllt die Tischfläche entlang der Rundung aus.
+                Lath(new(0,BoardMiddle,r),X*length,Z*.081f,BoardDepth,colour,j+5);  // ↳ Füllt die Tischfläche entlang der Rundung aus.
             }  // ↳ Ende von Zählschleife
             Wheel(Y*(TableTop+.001f),brass,Coat.Iron,20,(.026f,0),(.046f,0),(.043f,.004f),(.026f,.005f));  // ↳ Setzt den Mastring knapp oberhalb der Tischplatte.
             foreach(int side in new[]{-1,1}){  // ↳ Verarbeitet jedes side aus new[]{-1,1}
@@ -310,13 +330,10 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
             PatioFlags();  // ↳ Ruft PatioFlags auf
             origin=TerraceTable;  // ↳ Setzt origin auf TerraceTable
             if(chairs.OnDeck(ChairFinish.Table))BistroTable(frame,chairs.TopTint);  // ↳ Tischplatte und Fuß nur am aktuellen Standort.
-            else for(int i=0;i<11;i++)rnd.NextSingle();  // ↳ Die Maserung der folgenden Sitzlatten bleibt gleich.  // ↳ Ruft BistroTable mit frame auf
-            for(int n=1;n<=2;n++){  // ↳ Ein eigener Standort ersetzt den jeweiligen Sitz am Tisch.
-                if(!chairs.OnDeck(n)){  // ↳ Zeichnet keinen zweiten Stuhl auf der alten Fläche.
-                    for(int i=0;i<Laths;i++)rnd.NextSingle();  // ↳ Lässt die Brettfarben aus und hält Nachbarstuhl und Blüten unverändert.
-                    continue;  // ↳ Der Stuhl wird an seinem eigenen Standort gebaut.
-                }  // ↳ Bleibt der Sitz am Tisch, gelten weiterhin seine Tischkoordinaten.
-                BistroSeat(ChairOffset(chairs,n),ChairFrame(chairs,n),BoardTone(n==1?chairs.FrameOne:chairs.FrameTwo),BoardTone(n==1?chairs.SeatOne:chairs.SeatTwo));  // ↳ Verwendet die Lage des einzelnen Stuhls.
+            for(int i=0;i<TopBoards+2*Laths;i++)rnd.NextSingle();  // ↳ Nachfolgende Pflanzen behalten die bisherige Zufallsfolge unabhängig vom Möbelstandort.
+            for(int n=1;n<=2;n++){  // ↳ Beide Sitze sind einzeln mit ihrer Holzstelle verbunden.
+                if(!chairs.OnDeck(n))continue;  // ↳ Freie und eingelagerte Stühle fehlen auf der Terrasse.
+                BistroSeat(ChairOffset(chairs,n),ChairFrame(chairs,n),BoardTone(n==1?chairs.FrameOne:chairs.FrameTwo),BoardTone(n==1?chairs.SeatOne:chairs.SeatTwo),n);  // ↳ Verwendet die Lage des einzelnen Stuhls.
             }  // ↳ Schließt die beiden voneinander unabhängigen Plätze ab.
             if(chairs.OnDeck(ChairFinish.Parasol)){  // ↳ Zurückbleibender Schirm benötigt bei fehlendem Tisch einen Sockel.
                 if(!chairs.OnDeck(ChairFinish.Table))GardenParasol(chairs,variant);  // ↳ Selbstständig auf dem Terrassenboden.

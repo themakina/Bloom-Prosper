@@ -158,6 +158,30 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(saved.SequenceEqual(ValleyStore.Encode(V))&&!V.Busy,"Preisempfehlung ohne Buchung oder Erinnerung");  // ↳ Der ganze Hof muss unverändert sein.
         Open("");GD.Print("OK PREISEMPFEHLUNG · Tagesrahmen, freier Bestand, Centprüfung, Abbruch, Preis einsetzen und Gegenangebot ohne Buchung · ",controls," Bedienflächen");  // ↳ Getrennte Abnahme ohne echtes Modell.
     }  // ↳ Ende der Preisprobe.
+    IEnumerable<int> RegionalChecks(){  // ↳ Mit bereits eingerichteten Preisversuchen eine neue Anbauregel wählen.
+        for(int i=0;i<72&&(V.Neighbours[0].Book?.Sales.Count??0)<6;i++)Must(V.Finish().Ok,"Nachbarbetriebe verkaufen");  // ↳ Den vollen Platzbedarf mit realen Belegen prüfen.
+        var save=ValleyStore.Encode(V);LoadWorld(ValleyStore.Decode(save));yield return 0;  // ↳ Alle Anzeigen aus einem geladenen Hof gewinnen.
+        int text=Desk.Text;Desk.Text=120;  // ↳ Die größte angebotene Schrift verwenden.
+        Open("options");yield return 0;Hit("Bloom Intelligence");yield return 0;Hit("Talgeschehen");yield return 0;  // ↳ Der Weg ist ohne lokalen Dienst zugänglich.
+        Hit("Preisversuche");yield return 0;Hit("Verkaufsbelege");yield return 0;yield return 0;Ui.AuditPremium();  // ↳ Den Zugang über die tatsächlichen Schaltflächen prüfen.
+        Must(Ui.ShownFarm==0&&V.Neighbours[0].Book is {Sales.Count:6} book&&Ui.ShownSale==book.Sales[0],"Letzte eigene Abnahme nach Laden");  // ↳ Der jüngste Beleg steht oben.
+        Choose("regional.farm",1);yield return 0;yield return 0;  // ↳ Den zweiten Betrieb ohne neue Lieferung auswählen.
+        Must(Ui.ShownFarm==1&&Ui.ShownSale==V.Neighbours[1].Book!.Sales[0],"Keine Belege des vorigen Betriebs");  // ↳ Der erste Hof darf nicht weiter angezeigt werden.
+        Hit("Region Anbau");yield return 0;Ui.AuditPremium();  // ↳ Die echte Rangfolge unter denselben Platzgrenzen aufrufen.
+        Must(Ui.ShownCrop!=null&&Ui.ShownCrop==V.RegionalChoices(1).First()&&save.SequenceEqual(ValleyStore.Encode(V)),"Vergleich ohne Buchung");  // ↳ Eine Vorschau ändert weder Guthaben noch Lieferungen.
+        var prior=V.Neighbours.Select(f=>f.Plan).ToArray();decimal money=V.F.Money,paid=V.Neighbours.Sum(f=>f.Earned);  // ↳ Auch laufende Pläne gegen rückwirkende Neuwahl sichern.
+        Hit("Region Absatz");yield return 0;Hit("Zurück zu Preisversuchen");yield return 0;Hit("Zurück zum Protokoll");yield return 0;  // ↳ Die Anbauhilfe ausdrücklich freigeben.
+        Hit("Zum Spielmenü");yield return 0;Open("");LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Eingestellte Wahl neu laden.
+        Must(V.Policy("world").SalesSignals&&prior.Any(p=>p!=null)&&prior.SequenceEqual(V.Neighbours.Select(f=>f.Plan))&&V.F.Money==money&&paid==V.Neighbours.Sum(f=>f.Earned),"Freigabe ohne rückwirkende Buchung");  // ↳ Erst eine neue Aussaat darf abweichen.
+        for(int i=0;i<24&&!V.Neighbours.Any(f=>f.Plan is {SalesSignals:true});i++)Must(V.Finish().Ok,"Neue Anbaurunde");  // ↳ Die Tagesentscheidung abwarten.
+        var chosen=V.Neighbours.First(f=>f.Plan is {SalesSignals:true});Must(chosen.Plan!.Crop==V.RegionalChoices(chosen.Id).First().Key,"Anbau nach Absatzvergleich");  // ↳ Den tatsächlich gewählten Vorschlag kontrollieren.
+        Must(V.ConfigureMind("world",V.Policy("world") with{Permission=Authority.Read}).Ok,"Nur lesen");  // ↳ Das Recht zur automatischen Ausführung entziehen.
+        Open("options");yield return 0;Hit("Bloom Intelligence");yield return 0;Hit("Talgeschehen");yield return 0;  // ↳ Nach dem Widerruf bleibt der Nachweis zugänglich.
+        Hit("Preisversuche");yield return 0;Hit("Verkaufsbelege");yield return 0;  // ↳ Erneut bis zum Schalter gehen.
+        Must(Ui.ShownSale!=null&&!Ui.HasAction("Region Absatz"),"Ohne Tagesfreigabe nur eigene Belege lesen");  // ↳ Bei Leserecht ist keine neue Wahl möglich.
+        Desk.Text=text;Hit("Zum Spielmenü");yield return 0;Open("");  // ↳ Die persönlichen Einstellungen für weitere Proben wiederherstellen.
+        GD.Print("OK REGIONALWAHL · sechs Abnahmen, Betriebswechsel, Anbauvergleich, Freigabe ab nächster Aussaat, Laden und Leserecht");  // ↳ Den vollständigen Bedienweg melden.
+    }  // ↳ Ende der regionalen Anbauprobe.
     IEnumerable<int> FarmOfferChecks(){  // ↳ Im normalen Weltbereich eigene Mindestpreise für die nächsten Ernten erlauben.
         Open("");LoadWorld(Valley.Create(263));yield return 0;  // ↳ Neuer Hof ohne vorherige Freigabe.
         Open("options");yield return 0;Hit("Bloom Intelligence");yield return 0;  // ↳ Gewöhnlicher Bereichseinstieg.
@@ -176,6 +200,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Hit("Zurück zum Protokoll");yield return 0;Must(Ui.ShownOffer==null&&before.SequenceEqual(ValleyStore.Encode(V)),"Lesen ohne erneute Abgabe");  // ↳ Keine Preis- oder Mengenänderung.
         Hit("Zum Spielmenü");yield return 0;Open("");  // ↳ Nächster Prüfhof.
         GD.Print("OK PREISKARTEN · freiwillige Preisgrenzen ab Anbau, Mindestpreis, Ablehnung und Lager nach Laden, zurück zum Protokoll");  // ↳ Nur die sichtbare Bedienung belegen.
+        foreach(int frame in RegionalChecks())yield return frame;  // ↳ Nach der ersten Rückstellung bis zu echten Abnahmen weiterspielen.
     }  // ↳ Bestehende Standardlieferung bleibt gesondert geprüft.
     IEnumerable<int> HealthAccessChecks(){  // ↳ Eine ausgeschaltete Pflanzengesundheit an den echten Schaltflächen prüfen.
         Open("");LoadWorld(Valley.Create(263));yield return 0;  // ↳ Mit einem frisch gegründeten Hof beginnen.
