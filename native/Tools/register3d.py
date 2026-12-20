@@ -392,6 +392,10 @@ LOG.update(Graskantenspiel="GrasUndModell-Linux", Ortsalltagkern="GrasUndModell-
 PROBE_TYPES.update(Graskantenspiel="Spiel", Ortsalltagkern="Kern", Namensfenster="Spiel")  # ↳ Hält Ortsregeln und Bedienprobe auseinander.
 EVIDENCE.update(Graskantenspiel="Grasnarbe und Erde am freien Beet", Ortsalltagkern="Wege bei Wetterwechsel und gespeicherte Namen", Namensfenster="Namenswahl mit kontrollierter Antwort")  # ↳ Die Fensterprobe benötigt kein laufendes Sprachmodell.
 
+LOG.update(Punktwahlkern="Punktwahl-Linux", Punktwahlspiel="Punktwahl-Linux")  # ↳ Bindet neue und wiederholte Prüfungen an diesen Stand.
+PROBE_TYPES.update(Punktwahlkern="Kern", Punktwahlspiel="Spiel")  # ↳ Unterscheidet Namensvorgaben und Bedienwege.
+EVIDENCE.update(Punktwahlkern="Ortsbedarf und Vorgaben für Ortsnamen und Vornamen", Punktwahlspiel="Objektauswahl, Messpunkt, Erdsaum und Ortsanzeige")  # ↳ Die Fensterprobe verwendet kontrollierte Antworten.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

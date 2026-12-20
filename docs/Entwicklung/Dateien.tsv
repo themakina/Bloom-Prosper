@@ -376,6 +376,7 @@ docs/Weitental2/Tests31/Pflanzplatz-Linux.txt	Referenz	Prüfprotokoll und Messda
 docs/Weitental2/Tests31/Preisaufschluesselung-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Preisbindung-Dienst-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Pruefhelfer-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Punktwahl-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Quellzeilen-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Regalgruppen-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Regelabbruch-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
@@ -692,7 +693,7 @@ native/Tal/ForecastPage.cs	Quelle	Godot-Client	Client	BP-071 BP-069	Quelltext	�
 native/Tal/ForecastPage.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/FreeBeds.cs	Quelle	Godot-Client	Client	BP-030 BP-031 BP-101 BP-035	Quelltext	–
 native/Tal/FreeBeds.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
-native/Tal/FreeBuildChecks.cs	Quelle	Godot-Client	Clienttest	BP-014 BP-015 BP-016 BP-017	Quelltext	–
+native/Tal/FreeBuildChecks.cs	Quelle	Godot-Client	Clienttest	BP-014 BP-015 BP-016 BP-017 BP-030 BP-031 BP-134 BP-135	Quelltext	–
 native/Tal/FreeBuildChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/FreeDrawing.cs	Quelle	Godot-Client	Client	BP-140 BP-017 BP-030 BP-031 BP-046	Quelltext	–
 native/Tal/FreeDrawing.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
@@ -866,9 +867,9 @@ native/Tal/LoadComparison.cs	Quelle	Godot-Client	Client	BP-064	Quelltext	–
 native/Tal/LoadComparison.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/LotWindow.cs	Quelle	Godot-Client	Client	BP-063	Quelltext	–
 native/Tal/LotWindow.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
-native/Tal/Main.cs	Quelle	Godot-Client	Client	BP-003 BP-105	Quelltext	–
+native/Tal/Main.cs	Quelle	Godot-Client	Client	BP-003 BP-105 BP-134	Quelltext	–
 native/Tal/Main.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
-native/Tal/Main.tscn	Quelle	Godot-Client	Client	BP-003 BP-105	UTF-8	–
+native/Tal/Main.tscn	Quelle	Godot-Client	Client	BP-003 BP-105 BP-134	UTF-8	–
 native/Tal/MarketMotion.cs	Quelle	Godot-Client	Client	BP-065 BP-062 BP-018	Quelltext	–
 native/Tal/MarketMotion.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/MarketProfile.cs	Quelle	Godot-Client	Messwerkzeug	BP-117	Quelltext	–
@@ -893,7 +894,7 @@ native/Tal/MorningChecks.cs	Quelle	Godot-Client	Clienttest	BP-024	Quelltext	–
 native/Tal/MorningChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/MorningPanel.cs	Quelle	Godot-Client	Client	BP-024 BP-042	Quelltext	–
 native/Tal/MorningPanel.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
-native/Tal/NatureInspector.cs	Quelle	Godot-Client	Client	BP-103 BP-106	Quelltext	–
+native/Tal/NatureInspector.cs	Quelle	Godot-Client	Client	BP-103 BP-106 BP-134	Quelltext	–
 native/Tal/NatureInspector.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/NatureRules.cs	Quelle	Godot-Client	Client	BP-106	Quelltext	–
 native/Tal/NatureRules.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
@@ -1362,7 +1363,7 @@ native/Tal/WorldChecks.cs	Quelle	Godot-Client	Clienttest	BP-134 BP-021	Quelltext
 native/Tal/WorldChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/WorldMenu.cs	Quelle	Godot-Client	Client	BP-134 BP-133	Quelltext	–
 native/Tal/WorldMenu.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
-native/Tal/WorldView.cs	Quelle	Godot-Client	Client	BP-101 BP-011 BP-030	Quelltext	–
+native/Tal/WorldView.cs	Quelle	Godot-Client	Client	BP-101 BP-011 BP-030 BP-058 BP-134	Quelltext	–
 native/Tal/WorldView.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/export_presets.cfg	Quelle	Godot-Client	Konfiguration	BP-118	UTF-8	–
 native/Tal/packages.export.lock.json	Erzeugt	Godot-Client	–	–	JSON	–

@@ -37,7 +37,7 @@
 056|Client|native/Tal|FarmWindow RestWindow
 138|Client|native/Tal|FieldGuide
 106|Client|native/Tal|FieldMap NatureRules SpecimenPage
-103 106|Client|native/Tal|NatureInspector
+103 106 134|Client|native/Tal|NatureInspector
 072 007|Client|native/Tal|FinanceWindow
 047|Client|native/Tal|FishingWindow Waterfront WaterLight
 064|Client|native/Tal|FreightWindow
@@ -52,9 +52,9 @@
 137 136|Client|native/Tal|Journey
 070|Client|native/Tal|KitchenWindow
 101 011|Client|native/Tal|Landscape Thicket ValleyScenery WildGrowth MeadowForms TerrainSkin SurfaceSet VillageArchitecture
-101 011 030|Client|native/Tal|WorldView
+101 011 030 058 134|Client|native/Tal|WorldView
 015 101 103|Client|native/Tal|Lanes
-003 105|Client|native/Tal|Main Main.tscn
+003 105 134|Client|native/Tal|Main Main.tscn
 117|Messwerkzeug|native/Tal|MarketProfile RenderMonitor
 117 015 101|Messwerkzeug|native/Tal|VisualBenchmark
 091 087|Client|native/Tal|Operations
@@ -78,7 +78,7 @@
 003 117|Clienttest|native/Tal|Playthrough
 037|Clienttest|native/Tal|BotanyChecks
 014|Clienttest|native/Tal|BuildingChecks
-014 015 016 017|Clienttest|native/Tal|FreeBuildChecks
+014 015 016 017 030 031 134 135|Clienttest|native/Tal|FreeBuildChecks
 100|Clienttest|native/Tal|CameraChecks
 090 094|Clienttest|native/Tal|ChronicleChecks ShowChecks
 038 032|Clienttest|native/Tal|BreedingChecks

@@ -32,7 +32,7 @@ Die Spieltipps gelten für [Windows 1.4.0.0](https://github.com/themakina/Bloom-
 >
 > **Zuzug steuern** · Unter **Wachstum** bestimmst du mit **Wohnplätze** die Obergrenze von 0 bis 16 Häusern, einschließlich der vorhandenen Häuser. Stehen dort sechs Häuser und du erlaubst acht, bleibt Platz für zwei weitere. Wähle **Ausweisung bestätigen**. Ein bestätigter **Baustopp** beendet eine laufende Serie. Alle Häuser bleiben stehen.
 >
-> Ist Platz frei, entsteht nach drei Tagesabschlüssen in Folge mit mindestens 50 Punkten Nachfrage ein Haus. Vier verschiedene aktive Beetkulturen und ein Obstbaum ergeben bereits 50 Punkte. Sinkt die Nachfrage an einem Abend darunter, beginnt die Serie von vorn. Die Anzeige nennt auch die heutigen Einkäufe der Dorfhaushalte bei dir.
+> Ist Platz frei, entsteht nach drei Tagesabschlüssen in Folge mit mindestens 50 Punkten Nachfrage ein Haus. Vier verschiedene aktive Beetkulturen und ein Obstbaum ergeben bereits 50 Punkte. Sinkt die Nachfrage an einem Abend darunter, beginnt die Serie von vorn. Unter **Wachstum** siehst du die bezahlten Hofkäufe der vier Dorfhaushalte. Bei gleichbleibender Anziehung nennt das Spiel den noch nötigen Betrag für heute. Bei drei aktiven Kulturen ohne weitere Attraktivität und 3,79 € Hofkäufen fehlen 21 Cent. Eine ausstehende Lieferung zählt erst, wenn der Haushalt bezahlt hat.
 >
 > **Die Nachbarn besuchen** · Öffne **Bewohner** und wähle **Haus zeigen**. Ist die Person unterwegs, führt dich **Standort zeigen** zu ihr. Die Nachbarn aus dem Viertel stöbern an den Regalen und gehen wieder nach Hause. Im Fachmarkt kaufen weiterhin die vier Haushalte aus dem Ortskern.
 

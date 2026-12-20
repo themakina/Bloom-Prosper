@@ -798,3 +798,9 @@ graskante|Tal/Sod.cs|Tal/SketchChecks.cs|Graskantenspiel|OK GRASKANTE ·|GrassEd
 tagesrhythmus|TalCore/QuarterWalks.cs|TalTests/VillageTests.cs|Ortsalltagkern|OK TAGESRHYTHMUS ·|RhythmChecks
 ortsnamen|TalCore/Quarter.cs|TalTests/VillageTests.cs|Ortsalltagkern|OK ORTSNAMEN ·|LocalNameChecks
 namensvorschlag|Tal/SettlementPanel.cs|Tal/HallChecks.cs|Namensfenster|OK NAMENSVORSCHLAG ·|TownNameChecks
+ortsbedarf|TalCore/Settlement.cs|TalTests/VillageTests.cs|Punktwahlkern|OK ORTSBEDARF ·|QuarterChecks
+feintreffer|Tal/Main.cs|Tal/FreeBuildChecks.cs|Punktwahlspiel|OK FEINTREFFER ·|FineHitChecks
+namensfolge|TalCore/LocalNames.cs|TalTests/VillageTests.cs|Punktwahlkern|OK NAMENSFOLGE ·|LocalNameChecks
+beetmesspunkt|Tal/NatureInspector.cs|Tal/GardenChecks.cs|Punktwahlspiel|OK BEETMESSPUNKT ·|FormChecks
+ortsschild|Tal/WorldView.cs|Tal/HallChecks.cs|Punktwahlspiel|OK NAMENSVORSCHLAG ·|TownNameChecks
+erdsaum|Tal/FreeBeds.cs|Tal/SketchChecks.cs|Punktwahlspiel|OK GRASKANTE ·|GrassEdgeChecks

@@ -4,7 +4,9 @@
 
 ## Namen mit lokalem Modell prüfen
 
-Im Kernstand `49fd65c6` entsteht bei Welt-Seed 3 je ein Orts- und Rufname im ersten Versuch. Unter Debian 13 auf AMD EPYC 9V45 mit Gemma 4 E2B IT (UD-Q4_K_XL, CPU, Kontext 4096, eine Anfrage gleichzeitig, 35 Sekunden Frist) dauern die beiden Aufrufe von `SuggestName` 10.955 und 2.345 ms. Beide Vorschläge bestehen die Spielprüfung und bleiben nach Übernahme mit `AcceptName` und dem Laden erhalten. Zwei Aufrufe, keine Fristüberschreitung und kein Ersatzname. Die Lastwerte für die Freigabe sind vorgegeben. Diese Einzelprobe prüft weder den Windows-Download noch die Antwortzeit im laufenden Spiel.
+[Spielcode 3d16e57e](https://github.com/themakina/Bloom-Prosper/commit/3d16e57ee50cfef446e89824bda564cc13057e75bf95f05410c30089667eecd3) · Debian 13, AMD EPYC 9V45, CPU, Gemma 4 E2B IT (UD-Q4_K_XL), Kontext 4096, eine Anfrage gleichzeitig. Im Kern entstehen bei Welt-Seed 3 je ein Orts- und Rufname im ersten Versuch. Die beiden Aufrufe von `SuggestName` mit einer Frist von 35 Sekunden dauern 4.506 und 2.156 ms. Beide Vorschläge bestehen die Spielprüfung und bleiben nach Übernahme mit `AcceptName` und dem Laden erhalten. Zwei Aufrufe, keine Fristüberschreitung und kein Ersatzname. Die Lastwerte für die Freigabe sind vorgegeben.
+
+Im Godot-Client 4.8 ohne Bildausgabe mit demselben Dienst und `--tal-check --tal-modell=8091:gemma-4-e2b-it --tal-gartenmodell` überschreiten alle drei gesendeten Anfragen die Frist von 1.400 ms. Der Client holt die Zeitüberschreitung nach 1.404 ms für Pflanzenrat, 1.424 ms für Sitzplatz und 1.412 ms für Morgenrunde ab. Damit sind 0 von 3 Antworten rechtzeitig verwendbar. Die Bedienung bleibt frei, kein Modellvorschlag löst eine Buchung aus. Ein Aufruf je Aktion unter paralleler Prüflast erlaubt keine Aussage zur Verteilung oder zur Leistung unter Windows. Ersteinrichtung, Offline-Neustart und Grafikbeschleunigung auf dem Zielgerät sind offen.
 
 ## Einrichtung und Pflanzenrat im Entwicklungsstand prüfen
 
