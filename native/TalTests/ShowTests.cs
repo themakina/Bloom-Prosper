@@ -465,6 +465,12 @@ static class ShowTests  // ↳ Definiert die Klasse ShowTests
         Check(main.CanStart&&main.Lines.Single().Lot==house&&v.FreightDealNote(main)=="Vertrag Tag 10 · Lager −1","Hauscharge fehlt beim nächsten Vertragsabend");  // ↳ Die früheste Nummer der eingeladenen Linie ist für die Abholung nötig.
         Check(alternative.CanStart&&alternative.Lines.Single() is {N:1,Value:>0} delivery&&delivery.Person==buyer&&delivery.Lot==cold&&  // ↳ Der Ausweichposten darf keinen zweiten Empfänger oder eine andere Herkunft enthalten.
             v.FreightDealNote(alternative)==""&&v.InnLetter(line)!.Days==0&&before.SequenceEqual(ValleyStore.Encode(v)),"Kühlware ohne Vertragslücke oder Vorabbuchung");  // ↳ Die Umlagerung selbst war kein Liefertag.
+        var compare=v.DoorSample(buyer,"pea",cold);  // ↳ Der Käufer und der bewusst gewählte Kühlposten stimmen mit der zweiten Route überein.
+        Check(compare.Source==v.FindLot(cold)&&compare.Source?.Line==line&&compare.Parts.Sum(x=>x.Amount)==alternative.Value&&  // ↳ Die Einzelprobe muss den Centbetrag der realen Fahrt treffen.
+            v.DoorSample(buyer,"pea",house).Parts.Sum(x=>x.Amount)==main.Value&&v.DoorSample(buyer,"pea").Source?.Id==different,  // ↳ Die freie, aber nicht gewünschte Sorte bleibt unabhängig davon als erster Posten erhalten.
+            "Sortenpreis für den richtigen Posten");  // ↳ Keine stille Umstellung des Lagerabgangs.
+        Check(v.DoorSample(buyer,"apple",cold) is {Source:null,Parts.Count:0},"Falsche Ware hat keinen Preis");  // ↳ Eine passende Nummer allein genügt nicht.
+        Check(v.DoorSample(buyer,"pea",-1).Source==null&&v.DoorSample(buyer,"pea",int.MaxValue).Parts.Count==0&&before.SequenceEqual(ValleyStore.Encode(v)),"Falsche Nummern ohne Buchung");  // ↳ Eine ungültige Wahl darf keinen Ersatzposten liefern.
         var changed=Reload(v);var stale=changed.PlanFreight(second);  // ↳ Prüft eine veraltete Wahl auf einer unabhängigen Kopie derselben Ausgangslage.
         Work(changed,changed.Send(changed.PlanFreight(new(depot,0,1,Lot:cold))));  // ↳ Die gemerkte Charge liegt inzwischen im Haus, ihre Nummer ist erhalten.
         var moved=ValleyStore.Encode(changed);  // ↳ Ab diesem Zustand darf die alte Kühlfahrt keine Ware mehr belegen.
@@ -472,11 +478,13 @@ static class ShowTests  // ↳ Definiert die Klasse ShowTests
             changed.Trip==null&&changed.InnLetter(line)!.Days==0&&moved.SequenceEqual(ValleyStore.Encode(changed)),"Nach Umlagerung neu wählen statt Ersatzcharge buchen");  // ↳ Die gescheiterte Bestätigung lässt den Hof unverändert.
         decimal cash=v.F.Money,purse=v.S.People[buyer].Wallet;var terms=v.Deal!.Rate;  // ↳ Beide Kassen und die Preiszusage vor der echten Auslieferung festhalten.
         Yes(v.Send(alternative));Check(!v.Send(alternative).Ok&&v.InnLetter(line)!.Days==0,"Eine einzige Fahrt, noch kein Liefertag");  // ↳ Eine zweite Bestätigung darf keinen zweiten Transport auslösen.
+        Check(v.DoorSample(buyer,"pea",cold) is {Source:null,Parts.Count:0}&&v.DoorSample(buyer,"pea",house).Source?.Id==house,"Gebundene Charge sperren, andere Wahl erhalten");  // ↳ Derselbe Stückpreis ist keine Erlaubnis zum Austausch.
         v=Reload(v);Until(v,()=>!v.Busy&&v.Trip==null);v=Reload(v);  // ↳ Prüft den gespeicherten Auftrag vor und nach der tatsächlichen Übergabe.
         Check(v.InnLetter(line) is {FirstDay:8,SecondDay:0}&&v.InnRoutes(line).Count==0&&v.InnRoute(line)==null&&  // ↳ An diesem Tag sind beide Wege für einen weiteren Beitrag geschlossen.
             v.F.Money==cash+alternative.Value&&v.S.People[buyer].Wallet==purse-alternative.Value,"Ein Liefertag und genau ein regulärer Erlös");  // ↳ Das Gasthaus bezahlt den Betrag der gewählten Einzellieferung.
         Check(v.FindLot(cold)==null&&v.FindLot(house) is {Store:0}&&v.FindLot(different) is {Store:0}&&  // ↳ Die bisherige Empfehlung und die zweite Sorte dürfen nicht zusätzlich verbraucht werden.
             v.Deal is {Next:10} deal&&deal.Rate==terms&&v.RemainingDealWeeks().First().Evening is {Missing:0} evening&&evening.Stock==need,"Vertragsmenge, Termin und Preisgrundlage erhalten");  // ↳ Bestätigt die Deckung am wirklichen Vertragsplan nach der Ankunft.
+        Console.WriteLine("OK SORTENPREIS · Haustür je Charge, falsche Ware und Nummern, gebundener Posten, Lagerort und beide Kassen");  // ↳ Nach dem echten Zahlungseingang ausgeben.
         Console.WriteLine("OK GASTHAUSWAHL · zwei Lager, eigene Linie, Vertragsbedarf, neue Quelle, eine Kühlfahrt, beide Kassen und Laden");  // ↳ Meldet nur die tatsächlich geprüfte Lieferung.
     }  // ↳ Ende der Chargenwahl für einen Gasthausbrief.
     static void LineSwitch(Valley origin,int invited,int other,int inn){  // ↳ Schützt die Herkunft einer Erbse unabhängig von Preis und Chargennummer.
