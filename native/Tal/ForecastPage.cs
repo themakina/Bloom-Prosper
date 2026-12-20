@@ -16,17 +16,58 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     MoneyForecast ShownForecast(){  // ↳ Definiert ShownForecast mit Rückgabetyp MoneyForecast
         var key=(V.Revision,F.Day,F.Money,(int)F.Minutes);  // ↳ Initialisiert key mit (V.Revision,F.Day,F.Money,(int)F.Minutes)
         if(forecastShown==null||!ReferenceEquals(forecastOf,V)||key!=forecastKey){  // ↳ Führt den Zweig aus, wenn forecastShown==null||!ReferenceEquals…
+            pickupWeek=V.ForecastPickups();pickupRow=-1;  // ↳ Die Alternativrechnung arbeitet mit derselben aktuellen Woche.
             forecastShown=V.Forecast();forecastOf=V;forecastKey=key;  // ↳ Setzt forecastShown auf V.Forecast()
         }  // ↳ Ende von Bedingung forecastShown==null||!ReferenceE…
         return forecastShown;  // ↳ Liefert forecastShown
     }  // ↳ Ende von ShownForecast
     static string VerdictName(int verdict)=>verdict<0?"darunter":verdict>0?"darüber":"im Rahmen";  // ↳ VerdictName liefert je nach verdict<0 entweder "darunter" oder verdict>0?"darübe…
 
+    IReadOnlyList<PickupBudget> pickupWeek=[];  // ↳ Nur für die sichtbare Prognose und den aktuellen Hof ermitteln.
+    int pickupRow=-1;  // ↳ Ein negativer Index zeigt die gewohnte Kassenrechnung.
+    internal PickupBudget? ShownPickup=>pickupRow>=0&&pickupRow<pickupWeek.Count?pickupWeek[pickupRow]:null;  // ↳ Die gerade ausgewählte Modellrechnung.
+    void OpenPickupBudget(PickupBudget item){  // ↳ Zum richtigen Vertrag und zur Seite mit dem gewählten Abend springen.
+        if(App.Panel!="ledger"||ShownPickup!=item||!V.Contracts.Contains(item.Contract))return;  // ↳ Keine Zuordnung aus einem fremden Hof oder einer geschlossenen Folge.
+        var farm=V;var parent=detailReturn;int day=item.Deadline.Day;  // ↳ Rückkehr anhand der Fälligkeit, nicht anhand eines alten Betrags.
+        App.Open("village");dealView=true;SelectAgreement(item.Contract);DealByEvening=true;focusDeadline=day;  // ↳ Einzeltermine zeigen die echte Teilmenge und den konkreten Fehlbetrag.
+        detailReturn=(farm,"Zur Prognose",()=>{  // ↳ Die Karte kehrt auch bei einer inzwischen geänderten Planung zu den aktuellen Werten zurück.
+            if(V!=farm)return;OpenEnterprise(4);detailReturn=parent;forecastShown=null;ShownForecast();  // ↳ Bei neuer Zusage oder Kündigung immer frisch rechnen.
+            pickupRow=pickupWeek.ToList().FindIndex(x=>x.Deadline.Day==day);  // ↳ Ohne diesen Termin die normale Prognose zeigen.
+        });  // ↳ Ende der vorübergehenden Rückkehr.
+    }  // ↳ Ende des Wechsels zum Abholplan.
+    void PickupBudgetPage(PickupBudget item){  // ↳ Die Zahlen sind ein Alternativweg und werden nie zum vollständigen Lagerverkauf addiert.
+        Box(546,236,446,547,Leaf,14);Box(1008,236,437,547,Leaf,14);  // ↳ Kalender links und konkrete Abrechnung rechts.
+        T("Abholung am Hof",566,270,404,21,Ink,false,true);  // ↳ Höchstens ein gültiger Hausabend je Tag.
+        T("Tag · Betrieb · erwarteter Erlös ohne Bonus",566,305,407,16,Green);  // ↳ Weder Prämien noch Strafen sind im Erlös versteckt.
+        for(int i=0;i<pickupWeek.Count;i++){  // ↳ Es gibt höchstens sieben Übergaben in der Woche.
+            int index=i;var step=pickupWeek[i];  // ↳ Das Ziel der Taste gehört zur gezeigten Vereinbarung.
+            string label=$"{step.Deadline.Day} · {Valley.Content.Buyers[step.Contract.Buyer].Name} · {Euro.Show(step.Sales)}";  // ↳ Der Käufer bleibt von gleichartiger Ware anderer Betriebe unterscheidbar.
+            ChoiceButton(564,326+i*53,410,46,label,()=>pickupRow=index,index==pickupRow,control:$"Abholbudget Tag {step.Deadline.Day}");  // ↳ Nur die Vorschau wechselt.
+        }  // ↳ Ende der Abholungen in dieser Woche.
+        Hint("Alternativ zum freien Verkauf. Die Beträge kommen nicht zum Marktwert der Ware hinzu.",566,707,403,Fade,16,21);  // ↳ Beseitigt den Anschein einer zweiten Einnahme.
+        var d=item.Contract;var evening=item.Deadline.Evening;  // ↳ Die Zulässigkeit von Teilmengen steht schon im verbindlichen Plan.
+        T($"Tag {item.Deadline.Day} · {Product(d.K)}",1028,270,397,21,Ink,false,true);  // ↳ Die Vertragsware stets namentlich nennen.
+        T($"Für diesen Abend · {item.Units} von {d.Units} Stück",1028,310,397,18,Green,false,true);  // ↳ Keine kumulierte Strafe.
+        T($"Lager {evening.Stock} · Ernte geschätzt {evening.Growing}",1028,348,397,16,Ink);  // ↳ Der Ertrag kann je nach tatsächlicher Pflege abweichen.
+        T(d.Schedule.Spot?"Tagespreis · heutiger Vergleich":"Festpreis laut Vereinbarung",1028,387,397,16,Ink);  // ↳ Für spätere Abende keine Garantie unterstellen.
+        void AmountLine(int y,string title,decimal amount,Color tone){  // ↳ Der Vergleich trennt Erlöse, Prämie und mögliches Risiko.
+            T(title,1028,y,216,17,Ink);T(Euro.Show(amount),1246,y,179,18,tone,false,true,true);  // ↳ Beträge für diesen einen Abend.
+        }  // ↳ Ende der Vergleichszeile.
+        AmountLine(432,"Erlös erwartet",item.Sales,Green);  // ↳ Nur nach erfolgreicher Übergabe.
+        AmountLine(475,"Bonus erwartet",item.Bonus,Green);  // ↳ Nur bei lückenloser Folge.
+        AmountLine(518,"Strafe bis",item.FeeLimit,item.FeeLimit>0?Rust:Ink);  // ↳ Noch keine automatische Abbuchung.
+        Hint("Bei Fehlmenge zählt höchstens die Kasse vor Übergabe. Das Buchungslimit kann die Abholung ohne Strafe verhindern.",1028,555,397,Ink,16,21);  // ↳ Erklärung der Zahlungsgrenze.
+        Hint("Ernte und rechtzeitiger Rückweg sind offen. Prüfe die Vorräte im Vertrag.",1028,646,397,Fade,16,21);  // ↳ Die Prognose verspricht keine Arbeitskapazität.
+        LinkButton(1028,715,397,46,"Abholabend prüfen",()=>OpenPickupBudget(item));  // ↳ Die betroffene Vereinbarung ist ohne neue Auswahl auffindbar.
+    }  // ↳ Ende des alternativen Abholplans.
+
     void ForecastPage(){  // ↳ Definiert die Aktion ForecastPage
         var f=ShownForecast();  // ↳ Initialisiert f mit ShownForecast()
         enterpriseShown=f.Days.Count;  // ↳ Setzt enterpriseShown auf f.Days.Count
         T("Prognose",546,208,200,23,Ink,false,true);  // ↳ Zeichnet den Text „Prognose“
-        T($"Tag {f.Day} bis {f.Last}   ·   Kasse heute {Euro.Show(f.Cash)}",750,210,695,16,Green,false,false,true);  // ↳ Ruft T auf
+        T($"Tag {f.Day} bis {f.Last}   ·   Kasse heute {Euro.Show(f.Cash)}",956,210,489,16,Green,false,false,true);  // ↳ Platz für den Vergleich neben dem Titel lassen.
+        if(pickupWeek.Count>0)Button(715,183,228,43,ShownPickup==null?"Abholungen":"Kassenvergleich",()=>pickupRow=ShownPickup==null?0:-1,size:16);  // ↳ Nur bei realen Zusagen in der kommenden Woche.
+        if(ShownPickup is {} item){PickupBudgetPage(item);return;}  // ↳ Keine parallele Anzeige der Kasse nach vollständigem Abverkauf.  // ↳ Ruft T auf
         void Tile(int x,string title,string value,Color tone,string note){  // ↳ Definiert die lokale Funktion Tile
             Box(x,236,289,96,Leaf,14);  // ↳ Ruft Box auf
             T(title,x+18,262,253,14,Green);  // ↳ Ruft T auf

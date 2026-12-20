@@ -1233,9 +1233,11 @@ Am Hofstand öffnet ein Klick auf das Gebot je Stück die Preisrechnung. Ändere
 
 **Was gilt auf dem Verkaufsweg?** Wenn du unterwegs speicherst und später weiterspielst, bleibt der vereinbarte Preis bis zur Übergabe gültig. Auch ein Tageswechsel ändert ihn bei einer weiterhin gültigen Zusage nicht. Nach einem Abbruch prüfst du vor dem nächsten Verkauf ein neues Angebot.
 
-**Reicht es nach dem Verkauf noch für den Vertrag?** Wähle in **Handel & Vorräte** eine Charge und die Menge. Für den nächsten Abholabend zählt nur freie Hausware, die dann noch hält und die Mindestgüte erreicht. Mit **Auf … kürzen** verringerst du die Menge so weit, dass der Vorrat reicht oder eine bestehende Lücke nicht größer wird. Die Schaltfläche erscheint nur, wenn du noch etwas verkaufen kannst.
+**Reicht es nach dem Verkauf noch für den Vertrag?** Wähle in **Handel & Vorräte** eine Charge und die Menge. Für jeden Abholabend zählt nur freie Hausware, die dann noch hält und die Mindestgüte erreicht. Mit **Auf … kürzen** verringerst du die Menge so weit, dass der Vorrat reicht oder eine bestehende Lücke nicht größer wird. Die Schaltfläche erscheint nur, wenn du noch etwas verkaufen kannst.
 
 Morgen Abend sind sechs Tomaten ab Güte A fällig. Zwei Tomaten der Güte A laufen heute ab. Sechs weitere der Güte A und eine in Premium halten bis morgen. Verkaufst du vier Tomaten der Güte A, gehen die zwei kurz haltbaren zuerst. Fünf passende bleiben. Mit **Auf 3 kürzen** behältst du sechs.
+
+**Zwei Betriebe wollen dieselbe Ware?** Verkaufst du einen von zwei Kürbissen, kann der erste noch für den Gasthof reichen und der zweite für die Mühle fehlen. **Vertrag prüfen** öffnet dann den Abend der Mühle. Vor der Abgabe siehst du, wie viele Stücke der Betrieb aus dem Lager noch abholen könnte. **Ware behalten** oder **Esc** führt ohne Reservierung zurück. Mit **Trotz Lücke verkaufen** gibst du die Ware frei. Das gilt auch bei Kaufanfragen und im Verkaufsgespräch. Du kannst bis zum Abholabend noch Ersatz beschaffen.
 
 **Vertrag prüfen** zeigt unter **Je Abend** den aktuellen Vorrat vor dem Verkauf und die [weiteren Termine](#abholtermine-im-liefervertrag). **Zum Handel** bringt dich zur gekürzten Auswahl zurück. Erst der Verkaufsauftrag reserviert Ware.
 
@@ -1292,6 +1294,8 @@ Schließt du an Tag 10 für drei Termine alle zwei Tage ab, kommt der Betrieb mi
 **Wie vereinbare ich mehr als vier Abende?** Im Entwicklungsstand darf die letzte Abholung bis zu 112 Tage in der Zukunft liegen. Für die längste tägliche Folge wählst du die erste Abholung morgen, den Abstand **täglich** und die Anzahl **112 ×**. Möchtest du lieber seltener liefern, verkleinere zuerst die Anzahl. Die Seitenwahl oben zeigt je vier Abende und markiert die erste Lücke. Der Gesamtplan zählt über alle Seiten weiter.
 
 **Wie teile ich die Ernte auf?** Im Entwicklungsstand kannst du für Kürbisse zwischen Gasthaus und Mühle wählen. Schließe den ersten Vertrag und öffne unten **+ Neuer Vertrag**. Am Hof gibt es je Abend eine Übergabe. Wähle für den zweiten Betrieb andere Abende. Unter **Je Abend** siehst du, was nach den früheren Abholungen übrig bleibt. Gefährdet deine neue Zusage eine bestehende Lieferung, nennt die Schaltfläche den ersten betroffenen Tag und die zusätzliche Fehlmenge. Ändere die Menge oder den Termin, wenn du dieses Risiko vermeiden möchtest.
+
+**Was kommt diese Woche aus Verträgen herein?** Im Entwicklungsstand zeigt **J → Betrieb → Prognose → Abholungen** die Zusagen der nächsten sieben Tage. Wähle einen Abend und öffne **Abholabend prüfen**. Mit **Zur Prognose** kommst du zum selben Tag zurück. Die Vorschau setzt bei Tagespreis den heutigen Kurs an. Zähle die Einnahmen nicht zum möglichen Verkauf des Lagers dazu, denn beide Wege brauchen dieselbe Ware.
 
 **Festpreis oder Tagespreis?** Im Entwicklungsstand kannst du vor dem Abschluss zwischen beiden wählen. Beim Festpreis bleibt der heutige Stückpreis sicher. Beim Tagespreis zählt der Markt am jeweiligen Abend. Steigt der Kurs, bekommst du mehr. Sinkt er, bekommst du weniger. Aufschlag, Strafe und Bonus bleiben unverändert. Öffne im laufenden Vertrag rechts **Heute · Vorschau** und wähle einen früheren Abend, um Menge und tatsächliche Zahlung zu prüfen. Auch der letzte Abend steht im Tagesbericht.
 
