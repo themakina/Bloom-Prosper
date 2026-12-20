@@ -8,6 +8,8 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 // und erscheinen als Zeichen in Listen und in der Floristik. Lavendel und Sonnenblume behalten ihre Formen.
 // Die Wiesenblumen aus der eigenen Wiese (Wildflowers.cs) zeigen in Vase, Korb und Liste Margerite, Wiesensalbei
 // und Klatschmohn im Wechsel, in den Farben der Blütengruppen der Landschaft (MeadowForms.cs).
+// Zinnien und Schmuckkörbchen sind Korbblütler: Zinnien als buschige Pflanze mit gefüllten Köpfen in Karmin,
+// Orange und Magenta, Schmuckkörbchen als hohe, luftige Pflanze mit fadenfeinem Laub und einfachen Blüten.
 public static partial class Crops  // ↳ Definiert die Klasse Crops
 {  // ↳ Beginn von Crops
     sealed partial class Geometry  // ↳ Definiert die Klasse Geometry
@@ -16,6 +18,8 @@ public static partial class Crops  // ↳ Definiert die Klasse Crops
         bool CutFlowerForm(string key,V p,float s,float angle,int stage){  // ↳ Wählt Rosenstrauch oder Lilienstängel
             if(key=="rose"){RoseBush(p,s,angle,stage);return true;}  // ↳ Rosen als Strauch mit gefiederten Blättern
             if(key=="lily"){LilyStem(p,s,angle,stage);return true;}  // ↳ Lilien als hoher Stängel mit Trichterblüten
+            if(key=="zinnia"){ZinniaPlant(p,s,angle,stage);return true;}  // ↳ Zinnien als Busch mit gefüllten Köpfen
+            if(key=="cosmos"){CosmosPlant(p,s,angle,stage);return true;}  // ↳ Schmuckkörbchen als hohe, luftige Pflanze
             return false;  // ↳ Alle anderen Kulturen behalten ihre Wuchsform
         }  // ↳ Ende von CutFlowerForm
 
@@ -96,6 +100,71 @@ public static partial class Crops  // ↳ Definiert die Klasse Crops
                 Bulb(tip,axis,.009f*size,.012f*size,new("d39a2a"),4,2,detail:true);  // ↳ Goldgelber Staubbeutel
             }  // ↳ Ende der Staubgefäße
         }  // ↳ Ende von LilyTrumpet
+
+        // Vier aufrechte Triebe mit gegenständigen Blattpaaren. Ab dem dritten Stand trägt jeder Trieb eine gefärbte
+        // Knospe, erntereif einen gefüllten Kopf. Die Köpfe entstehen nach allem Laub, ihre Zufallswerte verschieben keine Blätter.
+        void ZinniaPlant(V p,float s,float angle,int stage){  // ↳ Definiert die Aktion ZinniaPlant
+            var green=new Color("4f7d33");  // ↳ Kräftiges Zinniengrün
+            Color[] hues=[new("d1314f"),new("ec7a1f"),new("c42d84")];  // ↳ Karmin, Orange und Magenta wie in einer Sommermischung
+            var heads=new (V Top,V Axis,Color Hue)[4];  // ↳ Spitze, Richtung und Farbe jedes Triebs
+            for(int j=0;j<4;j++){  // ↳ Vier Triebe aus der Mitte
+                float turn=angle+j*Tau/4+Rand(-.3f,.3f);  // ↳ Richtung des Triebs
+                var top=p+(Dir(turn)*Rand(.05f,.09f)+Up*Rand(.6f,.76f))*s;  // ↳ Triebspitze, bei voller Größe 60 bis 76 cm hoch
+                Stalk(p,top,.008f*s,.005f*s,green);  // ↳ Steifer Trieb
+                for(int i=0;i<3;i++){  // ↳ Drei Blattpaare je Trieb
+                    var node=p.Lerp(top,.18f+.2f*i);  // ↳ Blattansatz am Trieb
+                    for(int k=-1;k<=1;k+=2)  // ↳ Zwei gegenständige Blätter
+                        Leaf(node,Dir(turn+k*1.57f+i*.5f),(.075f-.012f*i)*s,.024f*s,.012f*s,.008f*s,-.15f,Tint(green,Rand(.88f,1.12f)),.04f,4);  // ↳ Eiförmiges, stängelumfassendes Blatt
+                }  // ↳ Ende der Blattpaare
+                heads[j]=(top,(top-p).Normalized(),Tint(hues[j%3],Rand(.92f,1.08f)));  // ↳ Der Kopf setzt den Trieb fort
+            }  // ↳ Ende der Triebe
+            if(stage<3)return;  // ↳ Junge Pflanzen tragen noch keine Knospe
+            foreach(var (top,axis,hue) in heads){  // ↳ Eine Knospe oder ein Kopf je Trieb
+                if(stage==3)Bulb(top+axis*(.01f*s),axis,.014f*s,.016f*s,Tint(hue,.7f),8,3,-.2f);  // ↳ Runde, gefärbte Knospe
+                else ZinniaBloom(top+axis*(.01f*s),axis,.045f*s,hue);  // ↳ Offener, gefüllter Kopf
+            }  // ↳ Ende der Köpfe
+        }  // ↳ Ende von ZinniaPlant
+
+        // Grüner Hüllkelch, zwei Kränze Zungenblüten übereinander und eine kleine gelbe Mitte.
+        void ZinniaBloom(V center,V axis,float size,Color petal){  // ↳ Definiert die Aktion ZinniaBloom
+            Bulb(center-axis*(size*.15f),axis,size*.22f,size*.16f,new("4f6a2c"),6,3);  // ↳ Hüllkelch unter dem Kopf
+            Flower(center,axis,size,12,Tint(petal,.9f),Tint(petal,.65f));  // ↳ Äußerer Kranz
+            Flower(center+axis*(size*.1f),axis,size*.72f,10,petal,Tint(petal,.7f));  // ↳ Innerer, steilerer Kranz
+            Bulb(center+axis*(size*.2f),axis,size*.26f,size*.16f,new("e3b52a"),8,3);  // ↳ Gelbe Röhrenblüten in der Mitte
+        }  // ↳ Ende von ZinniaBloom
+
+        // Ein hoher Hauptstängel mit fünf Seitentrieben und fadenfeinem, gefiedertem Laub. Erntereif öffnen sich an jedem
+        // Trieb einfache Blüten mit acht breiten Zungenblüten in Rosa, Weiß und Magenta.
+        void CosmosPlant(V p,float s,float angle,int stage){  // ↳ Definiert die Aktion CosmosPlant
+            var green=new Color("5c8f3a");  // ↳ Helles, frisches Laub
+            var top=p+(Up*Rand(.98f,1.12f)+Dir(angle)*.04f)*s;  // ↳ Spitze des Hauptstängels, bei voller Größe gut einen Meter hoch
+            Stalk(p,top,.008f*s,.005f*s,green);  // ↳ Hauptstängel
+            var heads=new (V At,V Axis)[6];  // ↳ Blütenansätze an fünf Seitentrieben und der Spitze
+            for(int i=0;i<5;i++){  // ↳ Fünf Seitentriebe in einer Schraube
+                float turn=angle+i*Step;  // ↳ Richtung des Seitentriebs
+                var node=p.Lerp(top,.3f+.12f*i);  // ↳ Ansatz am Hauptstängel
+                var tip=node+(Dir(turn)*(.16f-.02f*i)+Up*(.26f-.03f*i))*s;  // ↳ Spitze des Seitentriebs
+                Stalk(node,tip,.004f*s,.003f*s,green,true);  // ↳ Dünner Seitentrieb
+                for(int k=0;k<6;k++)  // ↳ Fadenfeine Fiedern entlang des Triebs
+                    Leaf(node.Lerp(tip,.15f+.13f*k),Dir(turn+(k%2==0?1.2f:-1.2f)),.05f*s,.004f*s,.008f*s,.006f*s,-.1f,Tint(green,Rand(.9f,1.12f)),.02f,3);  // ↳ Schmale Fieder
+                heads[i]=(tip,(tip-node).Normalized());  // ↳ Die Blüte sitzt an der Triebspitze
+            }  // ↳ Ende der Seitentriebe
+            heads[5]=(top,Up);  // ↳ Eine Blüte an der Spitze des Hauptstängels
+            if(stage<3)return;  // ↳ Junge Pflanzen tragen noch keine Knospe
+            Color[] hues=[new("e98bbd"),new("f6f1f3"),new("c8327f")];  // ↳ Rosa, Weiß und Magenta wie in einer Sommermischung
+            for(int h=0;h<heads.Length;h++){  // ↳ Eine Knospe oder Blüte je Trieb
+                var (at,axis)=heads[h];  // ↳ Ansatz und Richtung
+                var face=(axis+Up).Normalized();  // ↳ Die Blüten schauen nach oben
+                if(stage==3)Bulb(at+face*(.01f*s),face,.01f*s,.014f*s,new("8a5a6e"),6,3,-.2f);  // ↳ Rötlich grüne Knospe
+                else CosmosBloom(at+face*(.012f*s),face,.05f*s,Tint(hues[h%3],Rand(.94f,1.06f)));  // ↳ Offene Blüte
+            }  // ↳ Ende der Blüten
+        }  // ↳ Ende von CosmosPlant
+
+        // Acht breite Zungenblüten um eine gelbe, leicht gewölbte Scheibe.
+        void CosmosBloom(V center,V axis,float size,Color petal){  // ↳ Definiert die Aktion CosmosBloom
+            Flower(center,axis,size,8,petal,new("e2b324"));  // ↳ Zungenblüten mit gelber Scheibe
+            Bulb(center+axis*(size*.06f),axis,size*.2f,size*.14f,new("d39a1c"),8,3);  // ↳ Gewölbte Röhrenblüten
+        }  // ↳ Ende von CosmosBloom
     }  // ↳ Ende von Geometry
 }  // ↳ Ende von Crops
 
@@ -167,10 +236,38 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
             }  // ↳ Ende der drei Arten
         }  // ↳ Ende von MeadowHead
 
+        // Zinnienkopf in Vase und Korb: drei Kränze kurzer Zungenblüten und eine kleine gelbe Mitte, Farbe nach der Nummer des Stiels.
+        void ZinniaHead(Vector3 top,Vector3 axis,float phase,int kind,float size=1){  // ↳ Definiert die Aktion ZinniaHead
+            var hue=Vary(new Color(kind%3==0?"d1314f":kind%3==1?"ec7a1f":"c42d84"),.05f);  // ↳ Karmin, Orange oder Magenta
+            var across=axis.Cross(Mathf.Abs(axis.Y)<.95f?Vector3.Up:Vector3.Forward).Normalized();  // ↳ Querachse zur Blütenachse
+            Turn(top-axis*(.006f*size),top,.004f*size,.008f*size,new Color("4f6a2c"),Coat.Linen,8);  // ↳ Grüner Hüllkelch
+            for(int ring=0;ring<3;ring++){  // ↳ Drei Kränze von außen nach innen
+                int count=14-3*ring;  // ↳ Innen weniger, kürzere Zungenblüten
+                for(int i=0;i<count;i++){  // ↳ Zungenblüten eines Kranzes
+                    var ray=across.Rotated(axis,phase+i*Mathf.Tau/count+ring*.4f);  // ↳ Versetzt die Kränze gegeneinander
+                    var start=top+ray*(.003f*size)+axis*(.002f*ring*size);  // ↳ Innere Kränze sitzen höher
+                    var end=top+ray*((.026f-.006f*ring)*size)+axis*((.002f+.004f*ring)*size);  // ↳ Und stehen steiler
+                    Lamina(start,end,axis,(.008f-.001f*ring)*size,ring==1?hue.Lightened(.06f):hue,true);  // ↳ Zungenblüte
+                }  // ↳ Ende des Kranzes
+            }  // ↳ Ende der Kränze
+            Turn(top+axis*(.008f*size),top+axis*(.012f*size),.005f*size,.002f*size,new Color("e3b52a"),Coat.Linen,8);  // ↳ Gelbe Mitte
+        }  // ↳ Ende von ZinniaHead
+
+        // Schmuckkörbchen in Vase und Korb: acht breite Zungenblüten um eine gelbe Scheibe, Farbe nach der Nummer des Stiels.
+        void CosmosHead(Vector3 top,Vector3 axis,float phase,int kind,float size=1){  // ↳ Definiert die Aktion CosmosHead
+            var hue=Vary(new Color(kind%3==0?"e98bbd":kind%3==1?"f6f1f3":"c8327f"),.04f);  // ↳ Rosa, Weiß oder Magenta
+            var across=axis.Cross(Mathf.Abs(axis.Y)<.95f?Vector3.Up:Vector3.Forward).Normalized();  // ↳ Querachse zur Blütenachse
+            for(int i=0;i<8;i++){  // ↳ Acht Zungenblüten
+                var ray=across.Rotated(axis,phase+i*Mathf.Tau/8);  // ↳ Richtung der Zungenblüte
+                Lamina(top+ray*(.004f*size),top+ray*(.03f*size)+axis*(.004f*size),axis,.011f*size,i%2==0?hue:hue.Darkened(.05f),true);  // ↳ Breit und flach geöffnet
+            }  // ↳ Ende der Zungenblüten
+            Turn(top-axis*(.002f*size),top+axis*(.005f*size),.007f*size,.005f*size,new Color("e2b324"),Coat.Linen,10);  // ↳ Gelbe Scheibe
+        }  // ↳ Ende von CosmosHead
+
         // Gebundene Stiele im Verkaufskorb am Hofstand.
         void CutStems(string crop){  // ↳ Definiert die Aktion CutStems
             bool meadow=crop==Valley.Wildflower;  // ↳ Wiesenblumen liegen als bunt gemischter Bund
-            var green=new Color(crop=="rose"?"4b6b34":meadow?"5d8a43":"5f8c46");  // ↳ Stielgrün der Art
+            var green=new Color(crop=="rose"?"4b6b34":meadow?"5d8a43":crop=="zinnia"?"4f7d33":crop=="cosmos"?"5c8f3a":"5f8c46");  // ↳ Stielgrün der Art
             int count=meadow?6:5;  // ↳ Je zwei Margeriten, Salbeiähren und Mohnblüten, sonst fünf Stiele
             for(int i=0;i<count;i++){  // ↳ Stiele nebeneinander
                 var blossom=new Vector3(meadow?(i-2.5f)*.029f:(i-2)*.034f,Rand(.07f,.12f),Rand(.02f,.07f));  // ↳ Blüten fächern über den Korbrand
@@ -178,6 +275,8 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
                 var axis=(blossom-new Vector3(0,-.077f,-.114f)).Normalized();  // ↳ Die Blüte setzt den Stiel fort
                 if(crop=="rose")RoseHead(blossom,axis,i*.7f,1.15f);  // ↳ Rose
                 else if(meadow)MeadowHead(blossom,axis,i*.8f,i,1.25f);  // ↳ Margerite, Wiesensalbei oder Mohn
+                else if(crop=="zinnia")ZinniaHead(blossom,axis,i*.7f,i,1.2f);  // ↳ Zinnien in gemischten Farben
+                else if(crop=="cosmos")CosmosHead(blossom,axis,i*.8f,i,1.2f);  // ↳ Schmuckkörbchen in gemischten Farben
                 else LilyHead(blossom,axis,i*.9f,1.1f);  // ↳ Lilie
             }  // ↳ Ende der Stiele
         }  // ↳ Ende von CutStems
@@ -186,7 +285,7 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
 
 public partial class Hud  // ↳ Definiert die Klasse Hud
 {  // ↳ Beginn von Hud
-    // Zeichen der Rose, der Lilie und der Wiesenblumen in Listen, im Handel und in der Floristik.
+    // Zeichen der Rose, der Lilie, der Zinnie, des Schmuckkörbchens und der Wiesenblumen in Listen, im Handel und in der Floristik.
     void BloomIcon(string key,float x,float y,float size){  // ↳ Definiert die Aktion BloomIcon
         float s=size*.5f;  // ↳ Halbe Zeichengröße
         Vector2 P(float a,float b)=>new(x+s*a,y+s*b);  // ↳ Punkt relativ zur Mitte
@@ -208,7 +307,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         foreach(float side in new[]{-1f,1f}){  // ↳ Ein Blatt links und rechts
             var root=P(.02f,.5f+.12f*side);  // ↳ Blattansatz am Stiel
             var tip=P(.5f*side,.32f+.1f*side);  // ↳ Blattspitze
-            var mid=(root+tip)*.5f;var across=(tip-root).Orthogonal().Normalized()*s*(key=="rose"?.13f:.06f);  // ↳ Rosenblatt breit, Lilienblatt schmal
+            var mid=(root+tip)*.5f;var across=(tip-root).Orthogonal().Normalized()*s*(key=="rose"?.13f:key=="zinnia"?.1f:key=="cosmos"?.03f:.06f);  // ↳ Rosenblatt breit, Zinnienblatt eiförmig, Lilienblatt schmal, Fieder des Schmuckkörbchens fadenfein
             DrawColoredPolygon([root,mid+across,tip,mid-across],new("3f7231"));  // ↳ Blattfläche
         }  // ↳ Ende der Blätter
         if(key=="rose"){  // ↳ Rosenblüte von der Seite
@@ -218,6 +317,20 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             DrawColoredPolygon([P(-.16f,-.02f),P(0,-.12f),P(.18f,-.02f),P(0,.06f)],new("4f6a2c"));  // ↳ Kelchblätter
             return;  // ↳ Rose fertig
         }  // ↳ Ende der Rose
+        if(key is "zinnia" or "cosmos"){  // ↳ Korbblüte von vorn
+            bool zinnia=key=="zinnia";var head=P(0,-.36f);  // ↳ Mitte des Blütenkopfs
+            int rays=zinnia?14:8;  // ↳ Zinnien gefüllt, Schmuckkörbchen mit acht breiten Zungenblüten
+            for(int i=0;i<rays;i++){  // ↳ Äußerer Kranz
+                float a=i*Mathf.Tau/rays;var ray=new Vector2(Mathf.Cos(a),Mathf.Sin(a));  // ↳ Richtung der Zungenblüte
+                DrawLine(head+ray*s*.1f,head+ray*s*(zinnia?.44f:.52f),new Color(zinnia?(i%2==0?"d1314f":"b8243f"):(i%2==0?"e98bbd":"d672a6")),Mathf.Max(1,s*(zinnia?.15f:.22f)),true);  // ↳ Zungenblüte
+            }  // ↳ Ende des äußeren Kranzes
+            if(zinnia)for(int i=0;i<10;i++){  // ↳ Zweiter, kürzerer Kranz der gefüllten Zinnie
+                float a=i*Mathf.Tau/10+.3f;var ray=new Vector2(Mathf.Cos(a),Mathf.Sin(a));  // ↳ Versetzt zum äußeren Kranz
+                DrawLine(head+ray*s*.06f,head+ray*s*.28f,new("e8556d"),Mathf.Max(1,s*.12f),true);  // ↳ Hellere innere Zungenblüte
+            }  // ↳ Ende des inneren Kranzes
+            DrawCircle(head,s*(zinnia?.1f:.14f),new(zinnia?"e3b52a":"e2b324"));  // ↳ Gelbe Mitte
+            return;  // ↳ Korbblüte fertig
+        }  // ↳ Ende der Korbblüten
         var heart=P(0,-.38f);  // ↳ Mitte der Lilienblüte
         for(int i=0;i<6;i++){  // ↳ Sechs Blütenblätter als Stern
             float a=i*Mathf.Tau/6-Mathf.Pi*.5f;var ray=new Vector2(Mathf.Cos(a),Mathf.Sin(a));  // ↳ Richtung des Blütenblatts

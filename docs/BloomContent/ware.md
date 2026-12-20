@@ -732,6 +732,28 @@ ware.lily · Frischware · Katalogisiert · Datenstruktur vollständig · Simula
 
 **Belege** [spiel](Quellen.md#spiel) · Waren · lily
 
+<a id="ware.zinnia"></a>
+## Zinnie
+
+ware.zinnia · Frischware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+4,25 € Grundpreis. Zinnien lieben Wärme und gedeihen im Sommer am besten. Die Stiele schneiden, wenn die Blüte ganz offen ist und der Stiel unter dem Kopf fest bleibt. Danach blühen die Seitentriebe, drei Schnitte je Aussaat.
+
+**Siehe auch** [Zinnie](flora.md#fl-335) · [Lotte](firma.md#firma.market) · [Zinnie · Saatgut](saat.md#saat.zinnia)
+
+**Belege** [spiel](Quellen.md#spiel) · Waren · zinnia
+
+<a id="ware.cosmos"></a>
+## Schmuckkörbchen
+
+ware.cosmos · Frischware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+3,05 € Grundpreis. Schmuckkörbchen kommen mit wenig Nährstoffen aus. Die Stiele schneiden, wenn sich die Knospen gerade öffnen, dann halten sie in der Vase am längsten. Jeder Schnitt bringt neue Blüten, vier Schnitte je Aussaat.
+
+**Siehe auch** [Schmuckkörbchen](flora.md#fl-332) · [Lotte](firma.md#firma.market) · [Schmuckkörbchen · Saatgut](saat.md#saat.cosmos)
+
+**Belege** [spiel](Quellen.md#spiel) · Waren · cosmos
+
 <a id="ware.apfelmus"></a>
 ## Apfelmus
 

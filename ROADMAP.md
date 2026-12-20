@@ -277,7 +277,7 @@ Der [Katalogbestand](docs/BloomContent/README.md) trennt erfasste Karten von ihr
 1. BP-115.05 · Lücken und Integrationsquote je Karte im Register und im Spiel zeigen. Vorhandene Mechaniken wie Blütenfrost mit der passenden Karte verbinden.
 2. BP-034.04 · Pflaumenmus, Quittengelee und die Gläser aus Aprikose, Pfirsich, Granatapfel, Birne und Kirsche (in Entwicklung auf main) mit den verfügbaren Chargen abgleichen. Pflaumenkonfitüre und Dörren als eigenen Arbeitsschritt ergänzen.
 3. Paprika und Chili als Kulturformen von *Capsicum annuum* mit Chiliflocken und Gewürzmischung (BP-035.03).
-4. BP-035.04 · Rosen und Lilien wachsen in Entwicklung auf main als Schnittblumen mit eigenen Blütenformen, Kühlung, Strauß und Verkauf. Wiesenblumen aus der eigenen Wiese ergeben einen Wiesenstrauß. Offen sind weitere Farben und Sorten, Rosen als mehrjährige Pflanzung, eigene Arten der Wiesenblumen und eine Blühsaum-Aussaat für mehr Blüten.
+4. BP-035.04 · Rosen und Lilien wachsen in Entwicklung auf main als Schnittblumen mit eigenen Blütenformen, Kühlung, Strauß und Verkauf. Wiesenblumen aus der eigenen Wiese ergeben einen Wiesenstrauß, Zinnien und Schmuckkörbchen kommen als Sommerblumen aus Saat dazu. Offen sind weitere Farben und Sorten, Rosen als mehrjährige Pflanzung, eigene Arten der Wiesenblumen und eine Blühsaum-Aussaat für mehr Blüten.
 5. Imkerei mit Bienenvolk, Tracht, Bestäubung, Honig, Wachs und Kerzen (BP-052.01).
 6. Gräser, Rasen und Heu (BP-035.05), Löwenzahn als Wildpflanze (BP-046.07).
 7. Weidetiere auf einem allgemeinen Tierprofil (BP-052.02), dann Milch, Käse, Joghurt, Butter, Wolle und Garn (BP-054.01) sowie Tiermist und organischer Dünger (BP-048.02). Größtes Paket, berührt Personal, Bauen und Spielstände.

@@ -101,6 +101,6 @@ firma.market · Abnehmer · Katalogisiert · Datenstruktur vollständig · Simul
 
 Am Markt fehlen noch Blumen für einen Strauß.
 
-**Siehe auch** [Lavendel](ware.md#ware.lavender) · [Sonnenblume](ware.md#ware.sunflower) · [Karpfenfond](ware.md#ware.broth) · [Schleie in Aspik](ware.md#ware.aspic) · [Wiesenblumen](ware.md#ware.meadow) · [Erbsensuppe](ware.md#ware.peasoup) · [Zucchinirelish](ware.md#ware.zucjar) · [Gewürzgurken](ware.md#ware.cucjar) · [Rose](ware.md#ware.rose) · [Lilie](ware.md#ware.lily) · [Dorfrunde](dienst.md#dienst.runde) · [Apfelsaft](rezept.md#rezept.apfelsaft) · [Granatapfelgelee](rezept.md#rezept.granatapfelgelee)
+**Siehe auch** [Lavendel](ware.md#ware.lavender) · [Sonnenblume](ware.md#ware.sunflower) · [Karpfenfond](ware.md#ware.broth) · [Schleie in Aspik](ware.md#ware.aspic) · [Wiesenblumen](ware.md#ware.meadow) · [Erbsensuppe](ware.md#ware.peasoup) · [Zucchinirelish](ware.md#ware.zucjar) · [Gewürzgurken](ware.md#ware.cucjar) · [Rose](ware.md#ware.rose) · [Lilie](ware.md#ware.lily) · [Zinnie](ware.md#ware.zinnia) · [Schmuckkörbchen](ware.md#ware.cosmos) · [Dorfrunde](dienst.md#dienst.runde) · [Apfelsaft](rezept.md#rezept.apfelsaft) · [Granatapfelgelee](rezept.md#rezept.granatapfelgelee)
 
 **Belege** [spiel](Quellen.md#spiel)

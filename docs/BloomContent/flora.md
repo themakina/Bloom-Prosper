@@ -3135,11 +3135,13 @@ Tropaeolum majus · Tropaeolaceae
 <a id="fl-332"></a>
 ## Schmuckkörbchen
 
-FL-332 · Art · Katalogisiert
+FL-332 · Art · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
 
-Cosmos bipinnatus · Asteraceae · Kosmee
+Cosmos bipinnatus · Asteraceae · Kosmee · Schmuckkörbchen kommen mit wenig Nährstoffen aus. Die Stiele schneiden, wenn sich die Knospen gerade öffnen, dann halten sie in der Vase am längsten. Jeder Schnitt bringt neue Blüten, vier Schnitte je Aussaat.
 
-**Belege** [flora:gbif3098912](Quellen.md#flora-gbif3098912) · [flora:obi9291402](Quellen.md#flora-obi9291402)
+**Siehe auch** [Schmuckkörbchen](ware.md#ware.cosmos) · [Schmuckkörbchen · Saatgut](saat.md#saat.cosmos)
+
+**Belege** [flora:gbif3098912](Quellen.md#flora-gbif3098912) · [flora:obi9291402](Quellen.md#flora-obi9291402) · PlantBook · cosmos
 
 <a id="fl-333"></a>
 ## Sommeraster
@@ -3162,11 +3164,13 @@ Amaranthus caudatus · Amaranthaceae
 <a id="fl-335"></a>
 ## Zinnie
 
-FL-335 · Art · Katalogisiert
+FL-335 · Art · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
 
-Zinnia elegans · Asteraceae
+Zinnia elegans · Asteraceae · Zinnien lieben Wärme und gedeihen im Sommer am besten. Die Stiele schneiden, wenn die Blüte ganz offen ist und der Stiel unter dem Kopf fest bleibt. Danach blühen die Seitentriebe, drei Schnitte je Aussaat.
 
-**Belege** [flora:gbif3111754](Quellen.md#flora-gbif3111754) · [flora:obi9282070](Quellen.md#flora-obi9282070)
+**Siehe auch** [Zinnie](ware.md#ware.zinnia) · [Zinnie · Saatgut](saat.md#saat.zinnia)
+
+**Belege** [flora:gbif3111754](Quellen.md#flora-gbif3111754) · [flora:obi9282070](Quellen.md#flora-obi9282070) · PlantBook · zinnia
 
 <a id="fl-336"></a>
 ## Bartnelke

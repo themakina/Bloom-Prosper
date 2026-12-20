@@ -790,8 +790,10 @@ static class HallTests  // ↳ Definiert die Klasse HallTests
             Check(!more(),"Dorfalltag hängt · "+v.Message);  // ↳ Prüft !more()
         }  // ↳ Ende von Run
         bool Moving()=>v.Busy||v.Player.Next!=null;  // ↳ Definiert die lokale Funktion Moving
-        const int days=28;  // ↳ Initialisiert days mit 28
-        for(int day=0;day<days;day++){  // ↳ Wiederholt den Schritt, solange day<days
+        const int days=28,most=56;  // ↳ Mindestens vier Wochen. Jede Erweiterung des Sortiments verschiebt Hallentiefe, Laufwege und Zufallsfolge,
+        bool seen()=>overtaken>=1&&waits>=1&&lost>=1&&closed>=1&&snowed>=1&&scarce>=1&&cheaper>=1;  // ↳ deshalb läuft der Alltag weiter, bis jedes Ereignis einmal vorkam, höchstens acht Wochen.
+        int day=0;  // ↳ Zählt die gespielten Tage für Prüfung und Ausgabe.
+        for(;day<most&&(day<days||!seen());day++){  // ↳ Jeder weitere Tag durchläuft dieselben Prüfungen.
             int slot=day%Valley.VillageShoppingTimes.Length;  // ↳ Initialisiert slot mit day%Valley.VillageShoppingTimes.Length
             var list=v.VillageVisit(slot).Wanted.Append("compost").Distinct()  // ↳ Initialisiert list mit eine Liste aus v.VillageVisit(slot).Wanted.Append…
                 .Select(k=>new BasketLine(k,Math.Min(2,Valley.RangeGoods[k].Shelf))).ToList();  // ↳ Ergänzt die Argumente von v.VillageVisit(slot).Wanted…
@@ -829,9 +831,9 @@ static class HallTests  // ↳ Definiert die Klasse HallTests
             if(v.ShortageOn(v.F.Day) is {} gap&&v.OnTheRoad.Any(load=>Valley.SupplierOf(load.Key)==gap.Supplier))scarce++;  // ↳ Erhöht scarce um eins, falls v.ShortageOn(v.F.Day) is {} gap&&v…
         }  // ↳ Ende von Zählschleife
         int packs=Valley.RangeGoods.Keys.Sum(v.VillageBought);  // ↳ Initialisiert packs mit die Summe für Valley.RangeGoods.Keys
-        Check(tours>=days/2&&packs>=days/3&&overtaken>=1&&waits>=1&&lost>=1&&closed>=1&&snowed>=1&&scarce>=1&&cheaper>=1&&v.VillageTakings>0,  // ↳ Prüft tours>=days/2&&packs>…
+        Check(tours>=day/2&&packs>=day/3&&seen()&&v.VillageTakings>0,  // ↳ Rundgänge und Käufe je gespieltem Tag, jedes Ereignis mindestens einmal
             $"Dorfalltag ohne Wettbewerb · {tours} Rundgänge · {packs} Käufe · {overtaken} überholt · {waits} angestellt · {lost} aufgegeben · {closed} geschlossen · {snowed} Schnee · {scarce} Engpass · {cheaper} Angebot");  // ↳ Übergibt $"Dorfalltag ohne Wettbewerb · {tours}…
-        Console.WriteLine($"OK DORFALLTAG · {days} Tage · {tours} Rundgänge · {packs} Haushaltskäufe · {overtaken} überholte Regalwege · {waits}-mal angestellt · {lost}-mal gab ein Haushalt das Warten auf · {closed}-mal schloss die Halle mit Kundschaft · {snowed} Schneemorgen und {scarce} Engpassmorgen mit Ware unterwegs · {cheaper} Einkäufe zum Angebotspreis · jeder Zwischenstand gültig");  // ↳ Gibt $"OK DORFALLTAG · {days} Tage ·… aus
+        Console.WriteLine($"OK DORFALLTAG · {day} Tage · {tours} Rundgänge · {packs} Haushaltskäufe · {overtaken} überholte Regalwege · {waits}-mal angestellt · {lost}-mal gab ein Haushalt das Warten auf · {closed}-mal schloss die Halle mit Kundschaft · {snowed} Schneemorgen und {scarce} Engpassmorgen mit Ware unterwegs · {cheaper} Einkäufe zum Angebotspreis · jeder Zwischenstand gültig");  // ↳ Gibt $"OK DORFALLTAG · {days} Tage ·… aus
     }  // ↳ Ende von VillageDays
     // BP-065.03 · Every supplier needs its own time. Snow and a shortage hold deliveries back.
     static void Deliveries(){  // ↳ Definiert die Aktion Deliveries

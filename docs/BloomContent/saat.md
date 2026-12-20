@@ -555,3 +555,25 @@ saat.lily · Saatportion · Katalogisiert · Datenstruktur vollständig · Simul
 **Siehe auch** [Lilie](flora.md#fl-341) · [Lilie](ware.md#ware.lily)
 
 **Belege** [spiel](Quellen.md#spiel) · PlantBook · lily
+
+<a id="saat.zinnia"></a>
+## Zinnie · Saatgut
+
+saat.zinnia · Saatportion · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+7,85 € je Portion. Zinnien lieben Wärme und gedeihen im Sommer am besten. Die Stiele schneiden, wenn die Blüte ganz offen ist und der Stiel unter dem Kopf fest bleibt. Danach blühen die Seitentriebe, drei Schnitte je Aussaat.
+
+**Siehe auch** [Zinnie](flora.md#fl-335) · [Zinnie](ware.md#ware.zinnia)
+
+**Belege** [spiel](Quellen.md#spiel) · PlantBook · zinnia
+
+<a id="saat.cosmos"></a>
+## Schmuckkörbchen · Saatgut
+
+saat.cosmos · Saatportion · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+7,45 € je Portion. Schmuckkörbchen kommen mit wenig Nährstoffen aus. Die Stiele schneiden, wenn sich die Knospen gerade öffnen, dann halten sie in der Vase am längsten. Jeder Schnitt bringt neue Blüten, vier Schnitte je Aussaat.
+
+**Siehe auch** [Schmuckkörbchen](flora.md#fl-332) · [Schmuckkörbchen](ware.md#ware.cosmos)
+
+**Belege** [spiel](Quellen.md#spiel) · PlantBook · cosmos

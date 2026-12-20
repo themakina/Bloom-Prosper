@@ -42,8 +42,8 @@ public sealed class PlantAtlas  // ↳ Definiert die Klasse PlantAtlas
     public readonly Dictionary<string,string> Sources=[];  // ↳ Initialisiert Sources mit []
     // Wuchsformen der Beetkulturen. Rose und Lilie haben im Client eigene Blütenformen (BloomForms.cs, BP-035.04)
     // und gehören nur zu ihrer eigenen Art. Alle übrigen Formen dürfen verwandte Kulturen ausleihen.
-    internal static readonly string[] Shapes=["chard","beet","spinach","kale","kohlrabi","pea","bean","zucchini","basil","chive","rose","lily"];  // ↳ Zulässige Werte für model in Kulturen.json
-    static readonly string[] OwnShapes=["rose","lily"];  // ↳ Formen, die keine andere Kultur ausleihen darf
+    internal static readonly string[] Shapes=["chard","beet","spinach","kale","kohlrabi","pea","bean","zucchini","basil","chive","rose","lily","zinnia","cosmos"];  // ↳ Zulässige Werte für model in Kulturen.json
+    static readonly string[] OwnShapes=["rose","lily","zinnia","cosmos"];  // ↳ Formen der Schnittblumen, die keine andere Kultur ausleihen darf
     internal sealed record Specimen(int Schema,int Edition,PlantProfile[] Crops);  // ↳ Definiert den Datensatz Specimen
 
     static void Check(bool ok,string key){  // ↳ Definiert die Aktion Check

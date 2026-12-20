@@ -1055,6 +1055,74 @@
         ],
         "yield": 2
       }
+    },
+    {
+      "ref": "FL-335",
+      "key": "zinnia",
+      "use": "Blüte",
+      "climate": "warm",
+      "shade": false,
+      "height": 70,
+      "root": 2,
+      "guidance": "Zinnien lieben Wärme und gedeihen im Sommer am besten. Die Stiele schneiden, wenn die Blüte ganz offen ist und der Stiel unter dem Kopf fest bleibt. Danach blühen die Seitentriebe, drei Schnitte je Aussaat.",
+      "model": "zinnia",
+      "keep": 7,
+      "buyer": "market",
+      "emergence": 30,
+      "peak": 55,
+      "good": {
+        "family": "Korbblütler",
+        "across": 4,
+        "rows": 3,
+        "seed": 7.85,
+        "base": 4.25,
+        "days": 5,
+        "water": 38,
+        "n": 5,
+        "p": 5,
+        "k": 6,
+        "regrow": 2,
+        "cycles": 3,
+        "season": [
+          0,
+          1
+        ],
+        "yield": 2
+      }
+    },
+    {
+      "ref": "FL-332",
+      "key": "cosmos",
+      "use": "Blüte",
+      "climate": "mild",
+      "shade": false,
+      "height": 110,
+      "root": 2,
+      "guidance": "Schmuckkörbchen kommen mit wenig Nährstoffen aus. Die Stiele schneiden, wenn sich die Knospen gerade öffnen, dann halten sie in der Vase am längsten. Jeder Schnitt bringt neue Blüten, vier Schnitte je Aussaat.",
+      "model": "cosmos",
+      "keep": 5,
+      "buyer": "market",
+      "emergence": 28,
+      "peak": 50,
+      "good": {
+        "family": "Korbblütler",
+        "across": 3,
+        "rows": 3,
+        "seed": 7.45,
+        "base": 3.05,
+        "days": 5,
+        "water": 34,
+        "n": 3,
+        "p": 4,
+        "k": 5,
+        "regrow": 2,
+        "cycles": 4,
+        "season": [
+          0,
+          1
+        ],
+        "yield": 2
+      }
     }
   ]
 }

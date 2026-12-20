@@ -1622,7 +1622,9 @@
             "ware.zucjar",
             "ware.cucjar",
             "ware.rose",
-            "ware.lily"
+            "ware.lily",
+            "ware.zinnia",
+            "ware.cosmos"
           ],
           "source": "spiel",
           "description": "Am Markt fehlen noch Blumen für einen Strauß.",
@@ -7712,18 +7714,24 @@
           "id": "FL-332",
           "name": "Schmuckkörbchen",
           "section": "Art",
-          "links": [],
+          "links": [
+            "ware.cosmos"
+          ],
           "source": "flora:gbif3098912,flora:obi9291402",
-          "description": "Cosmos bipinnatus · Asteraceae · Kosmee",
+          "description": "Cosmos bipinnatus · Asteraceae · Kosmee · Schmuckkörbchen kommen mit wenig Nährstoffen aus. Die Stiele schneiden, wenn sich die Knospen gerade öffnen, dann halten sie in der Vase am längsten. Jeder Schnitt bringt neue Blüten, vier Schnitte je Aussaat.",
           "category": "flora",
-          "visual": "",
+          "visual": "PlantBook · cosmos",
           "dependencies": [],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
           "evidence": "",
-          "playable": false,
+          "playable": true,
           "key": "FL-332"
         },
         {
@@ -7766,18 +7774,24 @@
           "id": "FL-335",
           "name": "Zinnie",
           "section": "Art",
-          "links": [],
+          "links": [
+            "ware.zinnia"
+          ],
           "source": "flora:gbif3111754,flora:obi9282070",
-          "description": "Zinnia elegans · Asteraceae",
+          "description": "Zinnia elegans · Asteraceae · Zinnien lieben Wärme und gedeihen im Sommer am besten. Die Stiele schneiden, wenn die Blüte ganz offen ist und der Stiel unter dem Kopf fest bleibt. Danach blühen die Seitentriebe, drei Schnitte je Aussaat.",
           "category": "flora",
-          "visual": "",
+          "visual": "PlantBook · zinnia",
           "dependencies": [],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
           "evidence": "",
-          "playable": false,
+          "playable": true,
           "key": "FL-335"
         },
         {
@@ -12848,6 +12862,56 @@
           "evidence": "",
           "playable": true,
           "key": "lily"
+        },
+        {
+          "id": "saat.zinnia",
+          "name": "Zinnie · Saatgut",
+          "section": "Saatportion",
+          "links": [
+            "FL-335",
+            "ware.zinnia"
+          ],
+          "source": "spiel",
+          "description": "7,85 € je Portion. Zinnien lieben Wärme und gedeihen im Sommer am besten. Die Stiele schneiden, wenn die Blüte ganz offen ist und der Stiel unter dem Kopf fest bleibt. Danach blühen die Seitentriebe, drei Schnitte je Aussaat.",
+          "category": "saat",
+          "visual": "PlantBook · zinnia",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "zinnia"
+        },
+        {
+          "id": "saat.cosmos",
+          "name": "Schmuckkörbchen · Saatgut",
+          "section": "Saatportion",
+          "links": [
+            "FL-332",
+            "ware.cosmos"
+          ],
+          "source": "spiel",
+          "description": "7,45 € je Portion. Schmuckkörbchen kommen mit wenig Nährstoffen aus. Die Stiele schneiden, wenn sich die Knospen gerade öffnen, dann halten sie in der Vase am längsten. Jeder Schnitt bringt neue Blüten, vier Schnitte je Aussaat.",
+          "category": "saat",
+          "visual": "PlantBook · cosmos",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "cosmos"
         }
       ]
     },
@@ -18883,6 +18947,54 @@
           "evidence": "",
           "playable": true,
           "key": "lily"
+        },
+        {
+          "id": "ware.zinnia",
+          "name": "Zinnie",
+          "section": "Frischware",
+          "links": [
+            "FL-335"
+          ],
+          "source": "spiel",
+          "description": "4,25 € Grundpreis. Zinnien lieben Wärme und gedeihen im Sommer am besten. Die Stiele schneiden, wenn die Blüte ganz offen ist und der Stiel unter dem Kopf fest bleibt. Danach blühen die Seitentriebe, drei Schnitte je Aussaat.",
+          "category": "ware",
+          "visual": "Waren · zinnia",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "zinnia"
+        },
+        {
+          "id": "ware.cosmos",
+          "name": "Schmuckkörbchen",
+          "section": "Frischware",
+          "links": [
+            "FL-332"
+          ],
+          "source": "spiel",
+          "description": "3,05 € Grundpreis. Schmuckkörbchen kommen mit wenig Nährstoffen aus. Die Stiele schneiden, wenn sich die Knospen gerade öffnen, dann halten sie in der Vase am längsten. Jeder Schnitt bringt neue Blüten, vier Schnitte je Aussaat.",
+          "category": "ware",
+          "visual": "Waren · cosmos",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "cosmos"
         },
         {
           "id": "ware.apfelmus",

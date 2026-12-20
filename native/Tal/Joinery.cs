@@ -162,6 +162,7 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
 
         public ArrayMesh FlowerVase(string flower,int count){  // ↳ Formt die Vase mit den verbliebenen Stielen.
             bool sunflower=flower=="sunflower",rose=flower=="rose",lily=flower=="lily",meadow=flower==Valley.Wildflower;  // ↳ Lavendel ist der schmale Grundfall.
+            bool zinnia=flower=="zinnia",cosmos=flower=="cosmos";  // ↳ Zinnien und Schmuckkörbchen tragen Korbblüten, siehe BloomForms.cs
             float neck=sunflower||lily?.035f:.025f;  // ↳ Breite Blüten brauchen einen weiteren Hals, der Rand bleibt frei.
             Wheel(Vector3.Zero,new("397875"),Coat.Stoneware,20,(0,.004f),(.036f,.004f),(.038f,0),(.045f,0),  // ↳ Der Boden ist innerhalb des aufliegenden Rings leicht gewölbt.
                 (.046f,.008f),(.059f,.033f),(.064f,.066f),(.057f,.104f),(neck,.136f),  // ↳ Der breite Bauch gibt dem Strauß optisch Halt.
@@ -174,20 +175,22 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
                 var foot=outwards*.01f+Y*.129f;  // ↳ Der untere Abschnitt liegt innerhalb der Öffnung.
                 var bend=outwards*.013f+Y*.181f;  // ↳ Erst oberhalb der Lippe öffnet sich der Strauß.
                 var top=outwards*(sunflower?.076f:.064f)+Y*(.33f+.032f*i);  // ↳ Die vorderste Blüte bleibt etwas niedriger.
-                float r=sunflower?.005f:rose||lily?.003f:.002f;  // ↳ Sonnenblumen haben kräftigere Stängel, Rosen und Lilien mittlere.
-                var green=new Color(sunflower?"60803d":rose?"4b6b34":lily?"5f8c46":meadow?"5d8a43":"71937c");  // ↳ Übernimmt die Blattfarben der Kulturen im Beet und der Wiese.
+                float r=sunflower?.005f:rose||lily||zinnia?.003f:.002f;  // ↳ Sonnenblumen haben kräftigere Stängel, Rosen, Lilien und Zinnien mittlere.
+                var green=new Color(sunflower?"60803d":rose?"4b6b34":lily?"5f8c46":meadow?"5d8a43":zinnia?"4f7d33":cosmos?"5c8f3a":"71937c");  // ↳ Übernimmt die Blattfarben der Kulturen im Beet und der Wiese.
                 Turn(foot,bend,r,r,green,Coat.Linen,7,false);  // ↳ Der matte Stiel läuft bis zur Mündung.
                 Turn(bend,top,r,r*.79f,green,Coat.Linen,7,false);  // ↳ Der obere Abschnitt trägt Blätter und Blüten.
                 for(int j=0;j<(sunflower?2:4);j++){  // ↳ Unter den Blüten stehen breite oder paarweise schmale Blätter.
                     var start=bend.Lerp(top,.17f+(sunflower?j*.24f:j/2*.19f));  // ↳ Lavendel trägt gegenständige Blattpaare.
                     var side=outwards.Rotated(Y,(j%2==0?1:-1)*.99f);  // ↳ Vermeidet Überschneidungen zwischen benachbarten Stielen.
                     var end=start+side*(sunflower?.079f:.046f)+Y*(sunflower?-.019f:.037f);  // ↳ Breite Blätter hängen leicht über den Vasenrand.
-                    Lamina(start,end,Y+outwards*.28f,sunflower?.032f:rose?.012f:.006f,Vary(green),false);  // ↳ Nutzt Blattadern und Windbewegung der Terrassenstauden.
+                    Lamina(start,end,Y+outwards*.28f,sunflower?.032f:rose||zinnia?.012f:cosmos?.003f:.006f,Vary(green),false);  // ↳ Nutzt Blattadern und Windbewegung der Terrassenstauden.
                 }  // ↳ Die Blattpaare enden unter dem Blütenstand.
                 if(sunflower)SunflowerHead(top,outwards,angle);  // ↳ Die drei Körbe zeigen nach außen und leicht nach oben.
                 else if(rose)RoseHead(top,(top-bend).Normalized(),angle);  // ↳ Rosen und Lilien, siehe BloomForms.cs
                 else if(lily)LilyHead(top,(top-bend).Normalized(),angle);  // ↳ Die Trichter setzen die Richtung ihres Stiels fort.
                 else if(meadow)MeadowHead(top,(top-bend).Normalized(),angle,i,1.3f);  // ↳ Margerite, Wiesensalbei und Mohn, je Stiel eine Art.
+                else if(zinnia)ZinniaHead(top,(top-bend).Normalized(),angle,i,1.3f);  // ↳ Je Stiel ein Zinnienkopf in Karmin, Orange oder Magenta.
+                else if(cosmos)CosmosHead(top,(top-bend).Normalized(),angle,i,1.3f);  // ↳ Je Stiel eine Blüte in Rosa, Weiß oder Magenta.
                 else LavenderEar(top,(top-bend).Normalized(),angle);  // ↳ Lavendel setzt die Richtung seines Stiels fort.
             }  // ↳ Alle drei Stiele teilen die Oberflächen desselben Netzes.
             return Finish();  // ↳ Erzeugt die drei Materialflächen nur beim ersten Aufstellen je Art.

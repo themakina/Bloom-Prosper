@@ -1,8 +1,8 @@
 using Bloom;  // ↳ Prüft die Rückgaben der Spielhandlungen.
 using Tal;  // ↳ Rosen und Lilien laufen im selben Spielkern wie Lavendel und Sonnenblume.
 
-// BP-035.04: Rosen und Lilien als Schnittblumen. Vom Beet über die Floristik bis zum Hofstand und zur Terrassenvase
-// gelten dieselben Wege, Buchungen und Ladeprüfungen wie für die beiden ersten Blumen.
+// BP-035.04: Rosen, Lilien, Zinnien und Schmuckkörbchen als Schnittblumen. Vom Beet über die Floristik bis zum Hofstand
+// und zur Terrassenvase gelten dieselben Wege, Buchungen und Ladeprüfungen wie für die beiden ersten Blumen.
 static class CutFlowerTests  // ↳ Kurzlauf Tal.Tests --schnittblumen
 {  // ↳ Jede Probe beginnt mit einem eigenen Hof.
     static void Check(bool ok,string detail){if(!ok)throw new InvalidOperationException("Schnittblumen · "+detail);}  // ↳ Ordnet einen Fehler dem geprüften Schritt zu.
@@ -31,9 +31,16 @@ static class CutFlowerTests  // ↳ Kurzlauf Tal.Tests --schnittblumen
         Check(market.Wants.Contains(Valley.Wildflower)&&Valley.Content.Goods[Valley.Wildflower] is {Name:"Wiesenblumen",WeeklyDemand:true,Yield:Valley.WildflowerStems}&&
             Valley.Produce(Valley.Wildflower)&&!Valley.Content.Crop(Valley.Wildflower)&&Valley.ShelfLife(Valley.Wildflower)==4,"Wiesenblumen ohne Beet und Saat");  // ↳ Eine eigene Ware aus der Wiese.
         Check(atlas.Names["FL-120"] is {Name:"Löwenzahn",Rank:"Art"} d&&d.Taxon.Latin=="Taraxacum officinale","Löwenzahn als Art");  // ↳ BP-046.07: der Gewöhnliche Löwenzahn der Wiese.
+        var zinnia=atlas.Profiles["zinnia"];var cosmos=atlas.Profiles["cosmos"];  // ↳ Zwei Korbblütler für den Sommerstrauß.
+        Check(zinnia.Added&&cosmos.Added&&zinnia.Ref=="FL-335"&&cosmos.Ref=="FL-332"&&zinnia.Good!.Cycles==3&&cosmos.Good!.Cycles==4&&
+            atlas.Names["FL-335"] is {Name:"Zinnie",Rank:"Art"} z&&z.Taxon.Latin=="Zinnia elegans"&&
+            atlas.Names["FL-332"] is {Name:"Schmuckkörbchen",Rank:"Art"} c&&c.Taxon.Latin=="Cosmos bipinnatus","Zinnie und Schmuckkörbchen");  // ↳ Beide Arten standen schon mit Beleg im Pflanzenbuch.
+        Check(market.Wants.Contains("zinnia")&&market.Wants.Contains("cosmos")&&Valley.Content.Goods["zinnia"] is {Name:"Zinnie",WeeklyDemand:true}&&
+            Valley.Content.Goods["cosmos"] is {Name:"Schmuckkörbchen",WeeklyDemand:true}&&ShowBook.ClassOf("zinnia")!.Key=="kraut"&&ShowBook.ClassOf("cosmos")!.Key=="kraut"&&
+            Valley.ShelfLife("zinnia")==7&&Valley.ShelfLife("cosmos")==5,"Sommerblumen am Markt und an der Dorfschau");  // ↳ Wochennachfrage, Schauklasse und Vasenfrist.
         var v=Valley.Create(263);FarmFixtures.Stock(v,"rose",1);FarmFixtures.Stock(v,"lily",1);  // ↳ Je eine Charge aus dem Hauslager.
         Check(v.S.Lots.All(x=>Valley.ExtraLimit(x)==Math.Min(10,Valley.ShelfLife(x.K)))&&Valley.ShelfLife("rose")==6&&Valley.ShelfLife("lily")==8,"Kühlung");  // ↳ Die Kühlzelle verlängert die Vasenfrist wie bei Gemüse.
-        Check(v.PlanBouquet("tomato",1,out var why)==null&&why.Contains("Rosen")&&why.Contains("Lilien"),"Hinweis nennt alle Blumen");  // ↳ Eine Tomate bindet keinen Strauß.
+        Check(v.PlanBouquet("tomato",1,out var why)==null&&why.Contains("Rosen")&&why.Contains("Lilien")&&why.Contains("Zinnien")&&why.Contains("Schmuckkörbchen"),"Hinweis nennt alle Blumen");  // ↳ Eine Tomate bindet keinen Strauß.
     }  // ↳ Ende der Stammdaten.
 
     // Vom Beet bis zum Hofstand: drei Schnitte Rosen derselben Güte binden und als Strauß verkaufen.
@@ -73,6 +80,46 @@ static class CutFlowerTests  // ↳ Kurzlauf Tal.Tests --schnittblumen
         Check(v.F.Money==cash+offer.Price&&v.S.Bouquet==null&&!v.S.Lots.Any(l=>l.K=="rose"),"Rosenstrauß verkauft · "+Euro.Show(offer.Price));  // ↳ Genau eine Zahlung, keine Stiele übrig.
         Console.WriteLine($"OK ROSEN · Beet mit {portions} Portion Jungpflanzen, Beetberatung, Kompost zu jedem Schnitt, drei Schnitte in Premium zu je sechs Tagen, Strauß gebunden und am Hofstand für {Euro.Show(offer.Price)} verkauft, jeder Schritt geladen");  // ↳ Kennzeichnet die abgeschlossene Probe.
     }  // ↳ Ende der Rosenprobe.
+
+    // Zinnien und Schmuckkörbchen aus eigener Aussaat: Zinnien bis zum dritten und letzten Schnitt, danach ist das Beet frei,
+    // drei Stiele derselben Güte gehen als Strauß an den Hofstand. Das Schmuckkörbchen bis zum ersten Schnitt mit Beetberatung.
+    static void SummerFlowers(){  // ↳ Zwei Beete nebeneinander.
+        var v=Valley.Create(263);v.F.Money=500;  // ↳ Kasse für Stand und Saat.
+        Yes(v.Build("stand",new(0,5)));  // ↳ Eigener Hofstand für den Straußverkauf.
+        var beds=new[]{(Cell:new Cell(0,0),Key:"zinnia"),(Cell:new Cell(3,0),Key:"cosmos")};  // ↳ Zwei freie Wiesenbeete.
+        foreach(var (cell,key) in beds){  // ↳ Beet anlegen und säen.
+            Yes(v.Order("hoe",cell));v=Wait(v);  // ↳ Beet anlegen.
+            Yes(v.Buy(key,Planting.For(Valley.Content.Goods[key]).Portions));Yes(v.Order("sow",cell,key));v=Wait(v);  // ↳ Saat für das normale Muster.
+        }  // ↳ Ende der Aussaat.
+        var consult=v.ConsultBed(v.At(beds[1].Cell)!.Id)!;  // ↳ Beetberatung am Schmuckkörbchenbeet.
+        Check(consult.Interpret("Sind die Zinnien schon offen?")==BedTopic.OtherCrop&&consult.Interpret("Brauchen die Schmuckkörbchen Wasser?")!=BedTopic.OtherCrop&&
+            consult.Interpret("Blüht die Kosmee schon?")!=BedTopic.OtherCrop,"Beetberatung");  // ↳ Die Zinnie ist eine andere Pflanze, Schmuckkörbchen und Kosmee gehören zum Beet.
+        var cuts=new int[2];Lot[] cosmos=[];  // ↳ Schnitte je Beet und die erste Ernte des Schmuckkörbchens, bevor sie welkt.
+        for(int day=0;day<24&&(cuts[0]<3||cuts[1]<1);day++){  // ↳ Höchstens 24 Tage bis zum letzten Zinnienschnitt.
+            for(int b=0;b<2;b++){  // ↳ Beide Beete pflegen.
+                var bed=v.F.Find(v.At(beds[b].Cell)!.Id)!;  // ↳ Nach jedem Laden das aktuelle Beet verwenden.
+                if(bed.Crop==""||b==1&&cuts[1]>=1)continue;  // ↳ Ein geräumtes Beet braucht keine Pflege, das Schmuckkörbchen nur bis zum ersten Schnitt.
+                if(bed.Ready){Yes(v.Order("harvest",beds[b].Cell));v=Wait(v);cuts[b]++;if(b==1)cosmos=[..v.S.Lots.Where(l=>l.K=="cosmos")];continue;}  // ↳ Reife Stiele schneiden, die Charge des Schmuckkörbchens gleich festhalten.
+                if(bed.Weed){Yes(v.Order("weed",beds[b].Cell));v=Wait(v);}  // ↳ Unkraut entfernen.
+                if(v.S.Water.Need(bed)>0){Yes(v.Order("water",beds[b].Cell));v=Wait(v);}  // ↳ Gießen nach Bedarf.
+            }  // ↳ Ende der Beete.
+            Yes(v.Finish());v=Read(v);  // ↳ Tagesabschluss mit Laden.
+        }  // ↳ Ende der Pflege.
+        var zinnias=v.S.Lots.Where(l=>l.K=="zinnia").ToArray();  // ↳ Geerntete Zinnien.
+        Check(cuts[0]==3&&zinnias.Length==3&&zinnias.All(l=>l.N==2&&l.Until==l.Day+6)&&v.F.Find(v.At(beds[0].Cell)!.Id)!.Crop=="","Drei Zinnienschnitte, danach frei · "+string.Join(",",zinnias.Select(l=>$"{l.Day}/{l.Q}/{l.N}")));  // ↳ Zwei Stiele je Schnitt, sieben Tage Vasenfrist, der dritte Schnitt räumt das Beet.
+        Check(cuts[1]==1&&cosmos.Length==1&&cosmos[0] is {N:2} first&&first.Until==first.Day+4&&v.F.Find(v.At(beds[1].Cell)!.Id)!.Crop=="cosmos","Schmuckkörbchen treibt weiter · "+string.Join(",",cosmos.Select(l=>$"{l.Day}/{l.Until}/{l.N}")));  // ↳ Fünf Tage Vasenfrist, nach dem ersten von vier Schnitten bleibt die Aussaat stehen.
+        int grade=new[]{2,1,0}.FirstOrDefault(q=>v.FreeForSale("zinnia",q)>=Bouquet.Size,-1);  // ↳ Beste Güte mit drei freien Stielen.
+        Check(grade>=0,"Drei Zinnien derselben Güte");  // ↳ Sechs Stiele reichen für einen Strauß.
+        var plan=v.PlanBouquet("zinnia",grade,out var reason)??throw new InvalidOperationException(reason);  // ↳ Die zuerst fälligen Stiele.
+        Yes(v.TieBouquet(plan));v=Wait(v);  // ↳ Am Haus binden.
+        int stand=v.S.Sites.Single(s=>s.Kind=="stand"&&s.Owner==0).Id;  // ↳ Eigener Hofstand.
+        var offer=v.BouquetOffer(stand)??throw new InvalidOperationException("Kein Angebot für den Zinnienstrauß");  // ↳ Ein Haushalt bietet für den ganzen Strauß.
+        decimal cash=v.F.Money;int left=v.S.Lots.Where(l=>l.K=="zinnia").Sum(l=>l.N);  // ↳ Kasse und Stiele vor dem Verkauf.
+        Check(offer.Units==Bouquet.Size&&offer.K=="zinnia","Angebot über drei Stiele");  // ↳ Der Strauß wird ganz verkauft.
+        Yes(v.SellBouquet(v.S.Bouquet!,offer));v=Wait(v);  // ↳ Die Figur bringt den Strauß zum Stand.
+        Check(v.F.Money==cash+offer.Price&&v.S.Bouquet==null&&v.S.Lots.Where(l=>l.K=="zinnia").Sum(l=>l.N)==left-Bouquet.Size,"Zinnienstrauß verkauft · "+Euro.Show(offer.Price));  // ↳ Genau eine Zahlung, drei Stiele weniger.
+        Console.WriteLine($"OK ZINNIEN · drei Schnitte zu je zwei Stielen, danach Beet frei, Strauß in Güte {Valley.Content.Quality[grade]} am Hofstand für {Euro.Show(offer.Price)} verkauft; Schmuckkörbchen mit Beetberatung und erstem von vier Schnitten, jeder Schritt geladen");  // ↳ Kennzeichnet die bestandene Probe.
+    }  // ↳ Ende der Sommerblumen.
 
     // Lilien auf dem Gartentisch: binden, aufstellen, geladen zählen und zurückholen.
     static void Lilies(){  // ↳ Lilien aus dem Hauslager.
@@ -130,8 +177,9 @@ static class CutFlowerTests  // ↳ Kurzlauf Tal.Tests --schnittblumen
 
     public static void Run(){  // ↳ Alle Schnittblumenproben.
         Catalogue();  // ↳ Stammdaten.
-        Console.WriteLine("OK SCHNITTBLUMEN · Rose als Gartenrose, Lilie als Madonnenlilie, Wiesenblumen ohne Beet, Löwenzahn als Art, Nachfrage am Markt, Dorfschau, Kühlung und Hinweis");  // ↳ Kennzeichnet die Stammdatenprobe.
+        Console.WriteLine("OK SCHNITTBLUMEN · Rose als Gartenrose, Lilie als Madonnenlilie, Zinnie und Schmuckkörbchen als Arten, Wiesenblumen ohne Beet, Löwenzahn als Art, Nachfrage am Markt, Dorfschau, Kühlung und Hinweis");  // ↳ Kennzeichnet die Stammdatenprobe.
         Roses();  // ↳ Vom Beet zum Hofstand.
+        SummerFlowers();  // ↳ Zinnien und Schmuckkörbchen aus eigener Aussaat.
         Lilies();  // ↳ Vom Haus zur Vase.
         Meadow();  // ↳ Von der Wiese zum Hofstand.
     }  // ↳ Ende des Kurzlaufs.

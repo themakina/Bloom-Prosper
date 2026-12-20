@@ -3,7 +3,7 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
 public partial class Main  // ↳ Definiert die Klasse Main
 {  // ↳ Beginn von Main
-    // Rosen und Lilien als Schnittblumen im Bild (BP-035.04): eigene Gestalt im Beet, Blüten erst zur Ernte,
+    // Rosen, Lilien, Zinnien und Schmuckkörbchen als Schnittblumen im Bild (BP-035.04): eigene Gestalt im Beet, Blüten erst zur Ernte,
     // eigene Vase und eigener Korb je Blumenart, dazu Strauß über Handel und Floristik bis zum Verkauf und zum Gartentisch.
     // Wiesenblumen über die Standortansicht der eigenen Wiese bis zum verkauften Wiesenstrauß. Dass die Landschaft
     // geschnittene Blüten ausblendet, prüft die Mahdprobe der Landschaft über denselben Zähler (CoverRevision).
@@ -17,12 +17,12 @@ public partial class Main  // ↳ Definiert die Klasse Main
                 var mesh=bed.GetNode<MeshInstance3D>("Kultur").Mesh;  // ↳ Pflanzen ohne Krume
                 using var arrays=mesh.SurfaceGetArrays(0);  // ↳ Liest die Eckpunkte des Netzes
                 var colours=arrays[(int)Mesh.ArrayType.Color].AsColorArray();  // ↳ Farbe jeder Ecke
-                int blossom=colours.Count(c=>key=="rose"?c.R>.45f&&c.R>2.2f*c.G&&c.B<.4f:c.R>.85f&&c.G>.85f&&c.B>.8f);  // ↳ Rote Rosen- oder weiße Lilienblätter
+                int blossom=colours.Count(c=>key switch{"rose"=>c.R>.45f&&c.R>2.2f*c.G&&c.B<.4f,"lily"=>c.R>.85f&&c.G>.85f&&c.B>.8f,_=>c.R>.5f&&c.R>1.6f*c.G});  // ↳ Rote Rosen-, weiße Lilien- oder kräftig gefärbte Zungenblüten der Korbblütler
                 return(colours.Length,mesh.GetAabb().Size.Y,blossom);  // ↳ Ecken, Höhe und Blütenecken
             }finally{bed.Free();}  // ↳ Ende von geschützter Abschnitt
         }  // ↳ Ende von Measure
         var sizes=new List<string>();  // ↳ Gemessene Höhen für die Ausgabe
-        foreach(var (key,habit) in new[]{("rose","basil"),("lily","chive")}){  // ↳ Jede Schnittblume gegen ihre frühere Leihform
+        foreach(var (key,habit) in new[]{("rose","basil"),("lily","chive"),("zinnia","basil"),("cosmos","chive")}){  // ↳ Jede Schnittblume gegen die Wuchsform, die sie sonst geliehen hätte
             var borrowed=Measure(habit,4,0);  // ↳ Die Wuchsform, die die Art vorher geliehen hätte
             for(int v=0;v<4;v++){  // ↳ Alle vier Beetvarianten
                 var young=Measure(key,2,v);var bud=Measure(key,3,v);var ripe=Measure(key,4,v);  // ↳ Jung, mit Knospen und erntereif
