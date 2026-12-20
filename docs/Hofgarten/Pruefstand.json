@@ -1710,12 +1710,20 @@
       "supplement": [
         "Hofuebergabe-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "5a73355fd119c4b7e670702febd958c5c5f766373e3c55fef1eca5cb1a799c59",
+      "results": "98cd551bba965e5707ecbc8f1b8253a21e48224d401a5163625ffb7257e21102",
+      "supplement": [
+        "Kompostecke-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "5a73355fd119c4b7e670702febd958c5c5f766373e3c55fef1eca5cb1a799c59",
-  "results": "98cd551bba965e5707ecbc8f1b8253a21e48224d401a5163625ffb7257e21102",
+  "code": "b959c4a72fb8bcfa533dcff312e83116b0f0e04423d37f1bff5b34f74a7d24aa",
+  "results": "5cb18c3f9382a0d6f8a039e1404c92f6af103b2cc04dec25c0202cfc37abc63a",
   "supplement": [
-    "Kompostecke-Linux.txt"
+    "Wurmkiste-Linux.txt"
   ]
 }
