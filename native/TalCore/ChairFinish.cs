@@ -16,6 +16,20 @@ public sealed record ParasolStyle([property:JsonRequired] ParasolPattern Pattern
     };  // ↳ Jedes zulässige Muster hat genau fünf Hauptbahnen.
     public int Colour(int index)=>Primary(index)?Cloth:Contrast;  // ↳ Die sichtbare Farbe entscheidet über den tatsächlichen Farbbedarf.
 }  // ↳ Ende des vom Ziel unabhängigen Schirmentwurfs.
+public readonly record struct ParasolLoad(float Gust,double Force,double Moment,double OpenMoment,double Limit,bool Recommended){  // ↳ Spielvergleich am Mastfuß in m/s, Newton und Newtonmetern, kein Sicherheitsnachweis.
+    public static ParasolLoad At(float gust,bool folded){  // ↳ Beide Stellungen mit derselben lokalen Böe vergleichen.
+        if(!float.IsFinite(gust)||gust<0)throw new ArgumentOutOfRangeException(nameof(gust));  // ↳ Die Böe ist ein nicht negativer Geschwindigkeitsbetrag.
+        double pressure=.5*1.225*gust*gust;  // ↳ Staudruck in Pascal bei angenommener Luftdichte von 1,225 kg/m³.
+        const double openArea=2*Site.ParasolRadius*.30;  // ↳ Seitliche Projektion aus halber Dachhöhe und Volant, zusammen rund 30 cm über die Breite.
+        const double foldedArea=.44;  // ↳ Gefaltet etwa 58 cm Breite mal 1,23 m Dreieckshöhe zur Hälfte plus 14 cm Volant.
+        double openForce=pressure*1.2*openArea;  // ↳ Angenommener Widerstandsbeiwert 1,2 für quer angeströmten offenen Stoff.
+        double force=folded?pressure*.8*foldedArea:openForce;  // ↳ Für die gebündelten Falten gilt im Modell der kleinere Beiwert 0,8.
+        double openMoment=openForce*2.08;  // ↳ Mittlere Druckhöhe des offenen Dachs über der jeweiligen Standfläche in Metern.
+        double moment=folded?force*1.48:openMoment;  // ↳ Der gefaltete Stoff reicht tiefer zum Mastfuß und verkürzt den Hebel.
+        const double limit=40*9.81*.32;  // ↳ Modellannahme an beiden Orten, 40 kg zentrischer Ballast mit 32 cm Hebel bis zur Kippkante.
+        return new(gust,force,moment,openMoment,limit,!folded&&moment>=limit);  // ↳ Nur zum Schließen raten, weder Schäden noch automatische Betätigung auslösen.
+    }  // ↳ Ende der Lastabschätzung ohne Auftrieb oder dynamisches Schwingen.
+}  // ↳ Die Windlast wird aktuell ermittelt und nie gespeichert.
 public sealed partial record ChairFinish(int SeatOne=0xb78454,int FrameOne=0x304947,int SeatTwo=0xb78454,int FrameTwo=0x304947){  // ↳ Die Nummerierung folgt dem Aufbau am Tisch, auch nach Drehungen.
     public static readonly ChairFinish Original=new();  // ↳ Die ursprünglichen Brett- und Metallfarben gelten auch bei alten Höfen.
     public const int Parasol=0,OriginalPole=0x805438;  // ↳ Der Schirm hat keine Stuhlnummer. Sein Holzton entspricht dem bisherigen Mast.
@@ -31,8 +45,21 @@ public sealed partial record ChairFinish(int SeatOne=0xb78454,int FrameOne=0x304
     };  // ↳ Die bezahlte Oberfläche und die Vorschau verwenden dieselbe Farbauswahl.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public int? Pole {get;init;}  // ↳ Auch schwarzes Holz ist von der Ausgangsfarbe unterscheidbar.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public bool? SecondChair {get;init;}  // ↳ Nur der zweite Platz braucht einen Eintrag.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public int? GardenOne {get;init;}  // ↳ Nur ein herausgestellter Stuhl verweist auf eine eigene Fläche.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public int? GardenTwo {get;init;}  // ↳ Die beiden Stühle lassen sich unabhängig voneinander zurückstellen.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public int? GardenParasol {get;init;}  // ↳ Ohne Außenstandort bleibt der Schirm wie bisher am Tisch.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public bool Folded {get;init;}  // ↳ Ohne gespeicherte Stellung bleibt der Schirm geöffnet.
+    public int? Garden(int number)=>number switch{  // ↳ Am Tisch bleibt die ursprüngliche Stellung für die Rückkehr erhalten.
+        Parasol=>GardenParasol,1=>GardenOne,2=>GardenTwo,_=>throw new ArgumentOutOfRangeException(nameof(number))  // ↳ Der Schirm und beide Stühle haben jeweils höchstens einen Stellplatz.
+    };  // ↳ Ende der Standortwahl.
+    public ChairFinish WithGarden(int number,int? id)=>number switch{  // ↳ Der Standortwechsel übernimmt weder Farbe noch Pausenwahl vom anderen Stuhl.
+        Parasol=>this with{GardenParasol=id},1=>this with{GardenOne=id},2=>this with{GardenTwo=id},  // ↳ Beim Versetzen bleiben alle anderen Teile und die Lasur erhalten.
+        _=>throw new ArgumentOutOfRangeException(nameof(number))  // ↳ Weitere Teile sind keine bewegliche Einrichtung.
+    };  // ↳ Ende der Zuordnung.
     static bool Valid(int value)=>value is >=0 and <=0xffffff;  // ↳ Nur deckende RGB-Werte sind erlaubt.
     internal bool Saved(int id)=>this!=Original&&SecondChair!=false&&Valid(SeatOne)&&Valid(FrameOne)&&Valid(SeatTwo)&&Valid(FrameTwo)&&  // ↳ Nur die Abweichung vom ersten Platz ist als Zusatzwert zulässig.
+        (GardenOne is null or >0)&&(GardenTwo is null or >0)&&(GardenOne==null||GardenOne!=GardenTwo)&&  // ↳ Nur zwei verschiedene tatsächliche Standorte dürfen gleichzeitig belegt sein.
+        (GardenParasol==null||GardenParasol>0&&GardenParasol!=GardenOne&&GardenParasol!=GardenTwo)&&  // ↳ Kein Sitz darf auf denselben Stellplatz wie der Schirm verweisen.
         (Pattern is null or ParasolPattern.Paare or ParasolPattern.Haelften)&&(Contrast is not {} other||Valid(other)&&other!=ParasolStyle.DefaultContrast)&&  // ↳ Keine unbekannten Muster und keine doppelten Darstellungen der Ausgangswerte.
         (Cloth is not {} c||Valid(c)&&c!=OriginalCloth(id))&&(Pole is not {} p||Valid(p)&&p!=OriginalPole);  // ↳ Speichert nur echte Farbänderungen des jeweiligen Schirms.
     public int Sample(int number,ChairPart part,int site)=>(number,part) switch{  // ↳ Liest den ursprünglichen Stoffton aus der Kennung der Terrasse.
@@ -53,6 +80,19 @@ public sealed partial record ChairFinish(int SeatOne=0xb78454,int FrameOne=0x304
 public sealed partial record Site{  // ↳ Die Instanz trägt die Farben beider Stühle und des Schirms.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public ChairFinish? Chairs {get;init;}  // ↳ Alte Höfe und neue Terrassen bleiben ohne Zusatzfeld.
     [JsonIgnore] public ChairFinish ChairColours=>Chairs??ChairFinish.Original;  // ↳ Stellt die ursprüngliche Einrichtung ohne Nachrüstung bereit.
+    public const double ParasolRadius=1.218;  // ↳ Die äußersten Stoffspitzen liegen auf diesem Kreis um den Mast.
+    [JsonIgnore] public (double X,double Z) ParasolCentre=>Outline=="terrace"?Shape.World(ChairPosition.TableX,ChairPosition.TableZ):(X,Z);  // ↳ Der Mast sitzt im gedrehten Tisch oder mittig im freien Fuß.
+    internal bool ParasolHits(Site other){  // ↳ Vom freien Schirm aus auch die Hindernisse jenseits seines Sockels prüfen.
+        if(other.Outline is "parasol" or "terrace"){  // ↳ Auch der Schirm eines zweiten Tischs hat seinen eigenen Mittelpunkt.
+            if(other.Chairs?.GardenParasol!=null)return false;  // ↳ Ein ins Freie gestellter Schirm zählt nur noch an seinem wirklichen Ort.
+            var centre=other.ParasolCentre;double dx=X-centre.X,dz=Z-centre.Z;  // ↳ Die Lage des freien Fußes ist bereits der Mittelpunkt des Dachs.
+            return dx*dx+dz*dz<4*ParasolRadius*ParasolRadius-1e-9;  // ↳ Berührungen der beiden Kreise sind zulässig.
+        }  // ↳ Ende des Vergleichs zweier Schirme.
+        if(other.Outline is not ("hut" or "house" or "inn" or "market" or "well" or "shed" or "stand" or "glass" or "kitchen" or "coop" or "pump" or "apple" or "wood" or "lamp" or "lantern"))return false;  // ↳ Über Stühlen, niedrigen Zäunen und Beeten darf das Dach frei auskragen.
+        var (u,v)=other.Shape.Local(X,Z);  // ↳ Auch bei einer Baustelle den endgültigen gedrehten Grundriss verwenden.
+        double x=Math.Max(0,Math.Abs(u)-other.Width*.5),z=Math.Max(0,Math.Abs(v)-other.Depth*.5);  // ↳ Den nächsten Punkt auf der Kante oder Ecke des Hindernisses bestimmen.
+        return x*x+z*z<ParasolRadius*ParasolRadius-1e-9;  // ↳ Nur das tatsächliche Hineinragen in den Schirmkreis sperren.
+    }  // ↳ Ende der Dachprüfung unabhängig von Sockel, Personen und Wegen.
 }  // ↳ Die Gestaltung verändert weder Baupreis noch Grundriss.
 
 public sealed record ChairOffer(Site Before,int Number,ChairPart Part,int Rgb,decimal Area,int Ml,decimal Price,string Reason){  // ↳ Bindet die Freigabe an den bisherigen Stand genau einer Terrasse.
@@ -109,6 +149,90 @@ public sealed partial class Valley{  // ↳ Nutzt dieselbe Kasse wie die Hauslas
             !Euro.Valid(F.Log.Cost+price)?"Buchungsgrenze erreicht.":"";  // ↳ Beachtet die Grenze der bestehenden Tagesabrechnung.
         return new(seat,number,part,rgb,area,ml,price,reason);  // ↳ Zeigt Menge und Endpreis auch bei gesperrtem Auftrag.
     }  // ↳ Beendet die Kalkulation.
+    static string GardenKind(int number)=>number==ChairFinish.Parasol?"parasol":"chair";  // ↳ Die Kennung allein reicht nicht zur Zuordnung eines Stellplatzes.
+    public Site FurnitureLocation(Site table,int number){  // ↳ Die Terrasse bleibt der gemeinsame Bezugspunkt für Gestaltung und Kennzeichen.
+        if(number is >=0 and <=2&&table.ChairColours.Garden(number) is int id&&By(id) is {Owner:0} piece&&piece.Kind==GardenKind(number))return piece;  // ↳ Den tatsächlichen Standort nur beim passenden Möbeltyp liefern.
+        return table;  // ↳ Am Tisch bleibt der bisherige Zugang unverändert.
+    }  // ↳ Ende der Standortabfrage.
+    public (Site Table,int Number)? FurnitureOwner(int pieceId){  // ↳ Vom getroffenen Gartenstuhl zurück zur ursprünglichen Objektkarte.
+        if(By(pieceId) is not {Kind:"chair" or "parasol",Owner:0} place)return null;  // ↳ Fremde und nicht zur Einrichtung gehörende Dinge aussparen.
+        foreach(var table in S.Sites){  // ↳ Die Zuordnung steht nur in der zugehörigen Terrasse.
+            if(table is not {Kind:"terrace",Owner:0,Chairs:{} finish})continue;  // ↳ Alle anderen Gebäude besitzen keine Stühle auf der Wiese.
+            if(place.Kind=="parasol"){  // ↳ Nur der eigene Schirmverweis führt vom Mast zur Terrasse.
+                if(finish.GardenParasol==pieceId)return (table,ChairFinish.Parasol);  // ↳ Derselbe Teil trägt Namen, Muster und Farben.
+                continue;  // ↳ Einen Mast niemals als Sitz ausgeben.
+            }  // ↳ Bei Stühlen die jeweilige Seite am Tisch prüfen.
+            if(finish.GardenOne==pieceId)return (table,1);  // ↳ Der erste Stuhl behält seine Materialien und seinen Namen.
+            if(finish.GardenTwo==pieceId)return (table,2);  // ↳ Der gegenüberliegende Stuhl wird unabhängig davon geführt.
+        }  // ↳ Ende der Suche im Hof.
+        return null;  // ↳ Eine fehlende Zuordnung darf nie zum ersten Tisch führen.
+    }  // ↳ Ende der Rückwärtssuche.
+    internal static bool ValidGardenFurniture(Dictionary<int,Site> sites){  // ↳ Beim Laden muss jeder Stellplatz genau einmal zu einer eigenen Terrasse gehören.
+        var used=new HashSet<int>();  // ↳ Ein Standort kann keine zwei Stühle aufnehmen.
+        foreach(var table in sites.Values){  // ↳ Auch bei mehreren Terrassen wird jede Verknüpfung geprüft.
+            if(table.Chairs is not {} seats)continue;  // ↳ Höfe ohne gestaltete Sitzgruppe benötigen keine Zuordnung.
+            for(int n=ChairFinish.Parasol;n<=2;n++){  // ↳ Schirm und beide Stühle einzeln gegen die Standortliste prüfen.
+                if(seats.Garden(n) is not int id)continue;  // ↳ Ein am Tisch verbliebener Stuhl hat keinen weiteren Eintrag.
+                if(table is not {Kind:"terrace",Owner:0}||id<=table.Id||!used.Add(id)||  // ↳ Die Kennung des Stellplatzes entsteht erst nach dem Tisch.
+                   !sites.TryGetValue(id,out var piece)||piece.Kind!=GardenKind(n)||piece.Owner!=0||piece.Pivot==null||piece.BuiltDay!=table.BuiltDay)return false;  // ↳ Art, Eigentum, genaue Lage und ursprünglichen Kauftag sichern.
+            }  // ↳ Ende der beiden Sitzplätze.
+        }  // ↳ Ende der Zuordnungsprüfung.
+        return used.Count==sites.Values.Count(b=>b.Kind is "chair" or "parasol");  // ↳ Ein Stellplatz ohne passenden Verweis darf nicht erhalten bleiben.
+    }  // ↳ Ende der Bestandsprüfung.
+    public ParasolLoad ParasolWind(Site table){  // ↳ Die gespeicherte Tischkennung zum aktuellen Standort des Schirms verfolgen.
+        if(table is not {Kind:"terrace",Owner:0}||By(table.Id) is not {Kind:"terrace",Owner:0} current)throw new ArgumentException("Wähle die eigene Terrasse.",nameof(table));  // ↳ Keine Messung für eine entfernte oder fremde Sitzgruppe erfinden.
+        var mast=FurnitureLocation(current,ChairFinish.Parasol);  // ↳ Ein herausgestellter Schirm misst auf der Wiese statt am Tisch.
+        var (x,z)=mast.ParasolCentre;  // ↳ Die Drehung des versetzten Tischmittelpunkts berücksichtigen.
+        var cell=new Cell((int)Math.Floor(x),(int)Math.Floor(z));  // ↳ Auch bei negativen Koordinaten die Zelle des tatsächlichen Masts nutzen.
+        float height=Site.CanopyHeight+(mast.Kind=="terrace"?Site.ParasolDeck:0);  // ↳ Die Böe an der Spitze über dem Gelände messen, am Tisch einschließlich Pflaster.
+        var air=Climate.WindAt(cell,Airflow,mast.Id,height:height);  // ↳ Den aktuellen Wind ohne Windschutz durch das eigene Dach abfragen.
+        return ParasolLoad.At(air.Gust,current.ChairColours.Folded);  // ↳ Für die Kräfte zählt die gegenwärtige Stellung.
+    }  // ↳ Ende des örtlichen Windvergleichs.
+    public Result FoldParasol(Site table,bool folded){  // ↳ Den vorhandenen Schirm unmittelbar und ohne Kauf bedienen.
+        if(table is not {Kind:"terrace",Owner:0}||!ReferenceEquals(By(table.Id),table))return No("Wähle deine Terrasse erneut.");  // ↳ Die Freigabe gilt nur für die angezeigte Einrichtung.
+        var finish=table.ChairColours;  // ↳ Standort, Farben und Sitze bleiben beim Wechsel erhalten.
+        if(finish.Folded==folded)return No(folded?"Der Schirm ist schon geschlossen.":"Der Schirm ist schon offen.");  // ↳ Wiederholte Eingaben verändern weder Karte noch Klima.
+        UpdateChairs(table,finish with{Folded=folded},true);  // ↳ Die erneuerte Karte verwirft veraltete Licht- und Windwerte und erhöht die Revision.
+        return Yes(folded?"Schirm geschlossen. Der Platz zum Öffnen bleibt frei.":"Schirm geöffnet.");  // ↳ Das volle Dach bleibt auch geschlossen bei jeder Platzprüfung reserviert.
+    }  // ↳ Ende des manuellen Wechsels ohne Auftrag und Buchung.
+    public Result SurveyGardenFurniture(Site table,int number,Site? target){  // ↳ Prüft einen Standortwechsel ohne Reservierung, Kauf oder Materialverbrauch.
+        if(table is not {Kind:"terrace",Owner:0}||!ReferenceEquals(By(table.Id),table))return No("Wähle deine Terrasse erneut.");  // ↳ Fremde oder inzwischen ersetzte Objektkarten sind ungültig.
+        if(number is <0 or >2)return No("Wähle einen Stuhl oder den Schirm.");  // ↳ Nur gekaufte Teile der Terrasse lassen sich versetzen.
+        bool parasol=number==ChairFinish.Parasol;  // ↳ Der Mast ist kein möglicher Sitzplatz.
+        if(!parasol&&OccupiedChair(table)==number)return No("Beende zuerst die Pause auf diesem Stuhl.");  // ↳ Die Null für einen freien Tisch bezeichnet keine laufende Schirmpause.
+        if(Busy&&(Helper.Jobs.Count!=0||Player.Jobs is not [{Tool:"sit"}]))return No("Schließe zuerst die laufenden Arbeiten ab.");  // ↳ Nur der freie Stuhl darf während einer Pause bewegt werden.
+        int? current=table.ChairColours.Garden(number);  // ↳ Die Quelle ist stets der tatsächlich verknüpfte Standort.
+        if(current is int id&&(FurnitureOwner(id) is not {} owner||!ReferenceEquals(owner.Table,table)||owner.Number!=number))return No("Prüfe die Zuordnung zur Terrasse.");  // ↳ Niemals eine andere Sache unter derselben Kennung ersetzen.
+        if(target==null){  // ↳ Die Rückgabe stellt den Stuhl ohne Kauf am bisherigen Tischplatz auf.
+            if(current==null)return No(parasol?"Der Schirm steht bereits am Tisch.":"Der Stuhl steht bereits am Tisch.");  // ↳ Keine doppelte Rückgabe zulassen.
+            var restored=table.ChairColours.WithGarden(number,null);  // ↳ Die gespeicherte Tischpose und die übrige Einrichtung bleiben erhalten.
+            if(parasol){  // ↳ Beim Zurückstellen gilt wieder die gedrehte Tischmitte.
+                var home=table with{Chairs=restored};  // ↳ Den bisher freien Platz am Tisch vor der Übernahme prüfen.
+                if(S.Sites.Any(x=>x.Kind=="parasol"&&x.Id!=current&&x.ParasolHits(home)))return No("Ein anderer Schirm ragt über den Tisch. Versetze ihn zuerst.");  // ↳ Das bisherige eigene Dach verschwindet beim Umsetzen.
+            }  // ↳ Ende der Rückkehrprüfung.
+            if(ChairDeck.Block(table,restored) is {} reason)return No(reason);  // ↳ Auch nach einer Drehung der Terrasse den Antritt prüfen.
+            return Yes("Zurück an den Tisch");  // ↳ Die Terrasse hält die ursprüngliche Grundfläche frei.
+        }  // ↳ Ende der Rückgabeprüfung.
+        if(target.Kind!=GardenKind(number)||target is not {Id:0,Owner:0,Pivot:not null,Dir:>=0 and <=3,BuiltDay:0}||!target.At.Inside||!target.ValidBays)  // ↳ Nur die Lage des ausgewählten Teils darf sich ändern.
+            return No(parasol?"Wähle einen freien Standort für den Schirm.":"Wähle einen freien Standort für den Stuhl.");  // ↳ Geliehene Kennungen oder ein anderer Typ sind keine gültigen Entwürfe.
+        if(current==null&&(S.Sites.Count>=Cell.Count||F.Next<=table.Id||F.Next>=999_999_999||By(F.Next)!=null))return No("Kein weiterer Stellplatz verfügbar.");  // ↳ Nur das erste Herausstellen benötigt eine neue Kennung.
+        var piece=target with{Id=current??F.Next,BuiltDay=table.BuiltDay};  // ↳ Beim Versetzen bleibt die bisherige Kennung erhalten.
+        if(current!=null&&By(piece.Id)==piece)return No(parasol?"Der Schirm steht bereits hier.":"Der Stuhl steht bereits hier.");  // ↳ Ein identischer Auftrag ändert den Hof nicht.
+        return SurveyGround(piece,current??0,true,false,out _,table.Id);  // ↳ Nur das eigene Dach am Tisch fällt beim Herausstellen weg, das Pflaster bleibt belegt.
+    }  // ↳ Ende der Standortvorschau.
+    public Result PlaceGardenFurniture(Site table,int number,Site? target){  // ↳ Die Freigabe prüft noch einmal die aktuelle Terrasse und die Belegung.
+        var check=SurveyGardenFurniture(table,number,target);if(!check.Ok)return check;  // ↳ Vor dieser Entscheidung bleiben alle Standorte unverändert.
+        int? old=table.ChairColours.Garden(number),next=null;  // ↳ Ein Wechsel innerhalb der Wiese benötigt keine zweite Kennung.
+        if(target==null)S.Sites.Remove(By(old!.Value)!);  // ↳ Nur den Außenstandort entfernen, niemals das gekaufte Möbel oder sein Kennzeichen.
+        else{  // ↳ Das Herausstellen und das Verschieben teilen dieselbe Platzierung.
+            next=old??F.Next++;  // ↳ Nur ein neuer Stellplatz verbraucht eine freie Kennung.
+            var piece=target with{Id=next.Value,BuiltDay=table.BuiltDay};  // ↳ Das Alter gehört weiterhin zum Kauf der Sitzgruppe.
+            if(old==null)S.Sites.Add(piece);else S.Sites[S.Sites.IndexOf(By(old.Value)!)]=piece;  // ↳ Verschieben ersetzt genau den bisherigen Eintrag.
+        }  // ↳ Ende des Standortwechsels.
+        UpdateChairs(table,table.ChairColours.WithGarden(number,next),true);  // ↳ Erst mit vollständiger Zuordnung die Wege und die Hofansicht erneuern.
+        if(number==ChairFinish.Parasol)return Yes(target==null?"Der Schirm steht wieder am Tisch.":"Der Schirm steht im Garten.");  // ↳ Beim Standortwechsel fallen keine neuen Kosten an.
+        return Yes(target==null?"Der Stuhl steht wieder am Tisch.":"Der Stuhl steht im Garten.");  // ↳ Keine Buchung und kein neues Möbel.
+    }  // ↳ Ende des kostenlosen Umstellens.
     public string? PauseChairBlock(Site seat){  // ↳ Prüft die konkrete Terrasse für Anzeige und Bestätigung.
         if(seat is not {Kind:"terrace",Owner:0}||By(seat.Id)!=seat)return "Wähle die eigene Gartenterrasse erneut.";  // ↳ Weist fremde und inzwischen veränderte Ziele ab.
         return Player.Jobs.Any(j=>j.Tool=="sit"&&j.Id==seat.Id)?"Beende zuerst die Pause an diesem Tisch.":null;  // ↳ Der Platz steht schon während des Hinwegs fest.
@@ -120,9 +244,9 @@ public sealed partial class Valley{  // ↳ Nutzt dieselbe Kasse wie die Hauslas
         if(next!=seat.ChairColours)UpdateChairs(seat,next);  // ↳ Eine wiederholte Auswahl verändert den Hof nicht.
         return Yes("Dieser Stuhl ist jetzt dein Pausenplatz.");  // ↳ Bestätigt die Wahl ohne Material und Kosten.
     }  // ↳ Der reguläre Pausenauftrag prüft weiterhin Wetter und Zugang.
-    void UpdateChairs(Site seat,ChairFinish next){  // ↳ Erhält bei Farbauftrag und Platzwahl alle jeweils anderen Einstellungen.
+    void UpdateChairs(Site seat,ChairFinish next,bool rebuild=false){  // ↳ Nur das Aufstellen im Garten oder die Rückkehr verändert die Wege.
         S.Sites[S.Sites.IndexOf(seat)]=seat with{Chairs=next==ChairFinish.Original?null:next};  // ↳ Behält Kennung, Ausrichtung, Zugänge und Vase.
-        Revision++;  // ↳ Informiert die Ansicht über die neue Einrichtung.
+        if(rebuild)Rebuild();else Revision++;  // ↳ Die vollständige Änderung wird genau einmal für die Ansicht sichtbar.
     }  // ↳ Der unveränderte Ausgangszustand bleibt ohne Zusatzdaten.
     public Result ApplyChair(ChairOffer offer){  // ↳ Prüft die Freigabe unmittelbar vor der einzigen Zahlung.
         if(offer==null)return No("Prüfe den Anstrich erneut.");  // ↳ Ohne Angebot gibt es keine Freigabe.
