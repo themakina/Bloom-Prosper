@@ -70,7 +70,7 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um die Börse im Tal.
         }  // ↳ Ende der Zeilen
         if(up.Count+down.Count==0)T("Letzte Nacht hat sich kein Kurs bewegt.",Left,584,Span,15,Fade);  // ↳ Ohne Bewegung.
         Button(Left,628,Span,40,"Börse anhalten",()=>App.Act(V.SetMarketCourses(false),true),size:16,control:"Börse anhalten",  // ↳ Schalter, die Preise von heute bleiben.
-            advice:"Ab morgen gilt wieder die Nachfrage ohne Börse. Der Schwung der Kurse bleibt für später erhalten.");  // ↳ Erklärt die Folgen.
+            advice:"Ab morgen gilt wieder die Nachfrage ohne Börse. Kurse und Schwung bleiben für später erhalten.");  // ↳ Erklärt die Folgen.
         LinkButton(Left,678,Span,36,"Zum Talboten",()=>App.Open("paper"),size:15,control:"Zum Talboten");  // ↳ Rückweg zum Marktbericht.
     }  // ↳ Ende von MarketBoard
     // Texte der Meldung für morgen und der Bewegungen, auch für die Breitenprobe.
@@ -82,7 +82,7 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um die Börse im Tal.
         T(V.Tape==null?"Die Börse ist für diesen Hof aus.":"Die Börse ist angehalten.",Left,238,Span,17,Ink,false,true);  // ↳ Stand.
         Hint("Mit der Börse bewegt sich jede Nacht der Kurs jeder Ware: mit Schwung, Rückkehr zur Mitte und Marktmeldungen aus Knappheit, Angebot, Saison und Nachfrage. "+  // ↳ Was sie tut.
             "Der Kurs wirkt auf Marktpreis, Gebote am Hofstand und Anfragen und bleibt höchstens 18 % über oder unter dem Mittel. Die Preise von heute ändern sich beim Einschalten nicht.",Left,270,Span,Ink,16,21);  // ↳ Grenzen und Zeitpunkt.
-        if(V.Tape!=null)Hint("Der Schwung der Kurse bleibt erhalten. Laufende Meldungen zählen ihre Tage auch in der Pause und wirken nach dem Einschalten weiter, solange sie laufen.",Left,470,Span,Fade,15,19);  // ↳ Was beim Fortsetzen gilt.
+        if(V.Tape!=null)Hint("Kurse und Schwung bleiben erhalten. Laufende Meldungen zählen ihre Tage auch in der Pause und wirken nach dem Einschalten weiter, solange sie laufen.",Left,470,Span,Fade,15,19);  // ↳ Was beim Fortsetzen gilt.
         Button(Left,628,Span,40,"Börse einschalten",()=>App.Act(V.SetMarketCourses(true),true),primary:true,size:16,control:"Börse einschalten",  // ↳ Hauptschaltfläche.
             advice:"Die Kurse bewegen sich ab morgen früh.");  // ↳ Zeitpunkt der Wirkung.
         LinkButton(Left,678,Span,36,"Zum Talboten",()=>App.Open("paper"),size:15,control:"Zum Talboten");  // ↳ Rückweg zum Marktbericht.
