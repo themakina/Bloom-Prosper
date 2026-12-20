@@ -183,6 +183,7 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
                     (t.Last == "" || book.Crop(t.Last)) && t.Care >= 0 && t.Soil.N is >= 0 and <= 100 &&  // ↳ Ergänzt die Argumente von Require
                     t.Soil.P is >= 0 and <= 100 && t.Soil.K is >= 0 and <= 100 &&  // ↳ Ergänzt die Argumente von Require
                     t.Soil.ValidMoisture, "Beet und Boden");  // ↳ Ergänzt die Argumente von Require
+            Require((t.Soil.Layers==null||t.Soil.Layers.Day<f.Day&&t.Soil.Layers.Rest<=t.Soil.ExactMoisture*10)&&(t.Soil.BufferPh==null||s.Water.Quality!=null),"Bodenbilanz ohne abgeschlossenen Tag oder Wasserbuch");  // ↳ Weder künftige Nächte noch unbelegte pH-Werte zulassen.
             Require(t.RemainingCrop==0&&t.PickedCrop==0||t.SquareMetres>4&&book.Crop(t.Crop)&&t.Age>=book.Goods[t.Crop].Days&&  // ↳ Prüft „Teilernten“
                 t.RemainingCrop>0&&t.PickedCrop>0&&(long)t.RemainingCrop+t.PickedCrop<=  // ↳ Bereits geerntete und noch stehende Mengen teilen sich dieselbe Obergrenze.
                 Planting.For(book.Goods[t.Crop],t.SpotCount>0?0:1).On(t.SquareMetres).WithSpots(t.SpotCount).Yield+Valley.YieldRoom(t.Crop),"Teilernten");  // ↳ Bei Punktsaat begrenzen die tatsächlich gesetzten Pflanzen die Teilernte.

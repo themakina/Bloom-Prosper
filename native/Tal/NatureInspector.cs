@@ -50,6 +50,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         EndCounsel();  // ↳ Auch ein erneuter Aufruf im selben Fenster verwirft die vorherige Dienstprüfung.
         sampleCell=site!=null?Valley.CentreOf(site):V.Player.At.Inside?V.Player.At:default;  // ↳ Setzt sampleCell auf je nach site!=null entweder Valley.CentreOf… oder V.Player.At…
         if(site?.Form!=null&&V.At(sampleCell)?.Id!=site.Id)sampleCell=site.At;  // ↳ Bei konkaven und geteilten Beeten liegt der Anker auch dann im Beet, wenn die geometrische Mitte außerhalb liegt.
+        showSoil=false;  // ↳ Neue Standorte beginnen mit der vertrauten Übersicht.
         climateTab=0;  // ↳ Setzt climateTab auf 0
         windReference=null;  // ↳ Setzt windReference auf null
         ComparedWind=null;  // ↳ Setzt ComparedWind auf null
@@ -316,6 +317,30 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         _=>$"Windschutz {w.Shelter:P0}"  // ↳ Für _ gilt $"Windschutz {w.Shelter:P0}"
     };  // ↳ Ende von AirNote
 
+    bool showSoil;  // ↳ Nur die Fensteransicht wechselt, kein Hofwert.
+    internal SoilLayers? DisplayedLayers {get;private set;}  // ↳ Die angezeigte Nacht für den Abgleich mit dem Beet festhalten.
+    void SoilPage(Tile bed){  // ↳ Tagesabschluss und heutige Restfeuchte getrennt zeigen.
+        var soil=bed.Soil;bool active=V.Nature.Climate>0&&F.Options.Reserve;  // ↳ Keine Schichtwerte vortäuschen, wenn der Wasserhaushalt abgeschaltet ist.
+        string ph=soil.BufferPh is decimal value?$"Modell-pH {value:0.00}":"pH offen · Wasserbuch starten und bekanntes Wasser geben";  // ↳ Unbekannte Altgaben erhalten keinen erfundenen Messwert.
+        T(ph,671,400,775,18,Green,false,true);  // ↳ Die Bodenreaktion ist keine zweite Analyse der letzten Kanne.
+        T("Der Boden puffert Gießwasser. Sand reagiert schneller als Ton.",671,432,775,17,Ink);  // ↳ Die Wirkung mehrerer Gaben erklären.
+        if(active){  // ↳ Die Schichten teilen sich dieselbe Gesamtreserve.
+            var now=Valley.LayersOf(bed);  // ↳ Neue Gaben sind bereits enthalten.
+            T($"Jetzt · oben {now.Upper/10m:0.#} von 40 · unten {now.Lower/10m:0.#} von 60 · zusammen {soil.ExactMoisture:0.#} %",671,478,775,19,Green,false,true);  // ↳ Beide Schichten in derselben Einheit darstellen.
+            if(soil.Layers is {Day:>0} a){  // ↳ Eine Anfangslage allein ist noch keine Nacht.
+                DisplayedLayers=a;  // ↳ Dieselben geprüften Werte wie beim Speichern verwenden.
+                T($"Tag {a.Day} · Bilanz in Prozentpunkten der Beetreserve",671,526,775,18,Ink,false,true);  // ↳ Die Werte sind auf die gesamte Fläche bezogen.
+                T($"Oben · Start {a.Top/10m:0.#} + Zugang {a.Inlet/10m:0.#} − Sickerung {a.Down/10m:0.#} + Aufstieg {a.Rise/10m:0.#}",671,559,775,17,Ink);  // ↳ Nur der wirksam gespeicherte Anteil erreicht den Boden.
+                T($"− Verdunstung {a.Evaporation/10m:0.#} − Wurzeln {a.Shallow/10m:0.#} = {a.Upper/10m:0.#}",671,590,775,17,Ink);  // ↳ Den oberen Rest ausweisen.
+                T($"Unten · Start {a.Deep/10m:0.#} + Sickerung {a.Down/10m:0.#} − Aufstieg {a.Rise/10m:0.#}",671,632,775,17,Ink);  // ↳ Beide Übergänge mit genau umgekehrtem Vorzeichen zeigen.
+                T($"− Wurzeln {a.Roots/10m:0.#} − Abfluss {a.Drain/10m:0.#} = {a.Lower/10m:0.#}",671,663,775,17,Ink);  // ↳ Hochbeetabfluss und Tiefenentnahme unterscheiden.
+                T($"Rest nach der Nacht {a.Rest/10m:0.#} % · danach aufgenommen {soil.ExactMoisture-a.Rest/10m:0.#} Punkte",671,713,775,18,Green);  // ↳ Regen nach dem Abschluss zählt bereits zum neuen Tag.
+            }else T("Nach der ersten Nacht siehst du hier die Wasserflüsse.",671,531,775,18,Ink);  // ↳ Keine falsche Nullbilanz.
+        }else Hint("Aktiviere Klima in den Spielregeln und die Wasserreserve für die Schichtbilanz.",671,499,775,Ink,18,26);  // ↳ Den nächsten Schritt verständlich machen.
+        Button(669,781,370,43,"Zur Standortübersicht",()=>showSoil=false);  // ↳ Ohne Ortswechsel zur Pflanzenpflege zurückkehren.
+        Button(1051,781,408,43,"Beet und Werkzeuge",()=>App.Inspect(bed.Id,true));  // ↳ Der Spieler kann am richtigen Beet weiterarbeiten.
+    }  // ↳ Ende der Bodenbilanz.
+
     void ClimatePage(Site? site,Tile? bed)  // ↳ Definiert die Aktion ClimatePage
     {  // ↳ Beginn von ClimatePage
         bool planted=bed is {Crop.Length:>0};  // ↳ Initialisiert planted mit bed is {Crop.Length:>0}
@@ -324,8 +349,11 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         var sky=SunPosition.At(F.Season,F.Date,F.Options.Length,(float)F.Minutes/60);  // ↳ Initialisiert sky mit SunPosition.At(F.Season,F.Date,F.Options…
         bool shade=V.Climate.Shaded(sampleCell,sky,site?.Id??0);  // ↳ Initialisiert shade mit V.Climate.Shaded(sampleCell,sky,site?…
         string name=planted?Valley.Content.Goods[bed!.Crop].Name:site?.Spec.Name??(V.DandelionAt(sampleCell)?"Löwenzahn":"Wiese");  // ↳ Benennt den Löwenzahn nur an seinem tatsächlichen Standort.
+        bool canRead=climateLayer==5&&bed!=null&&bedNotice==""&&bedWorld==null;  // ↳ Laufende Modellentscheidungen behalten ihre Bedienelemente.
+        DisplayedLayers=null;  // ↳ Beim Feldwechsel keine alten Werte anzeigen.
+        if(canRead)SwitchButton(1035,168,190,41,"Bodenbilanz",()=>showSoil=!showSoil,showSoil,size:17,control:"Bodenbilanz",advice:"Wasserwege, Nachtbilanz und gepufferter pH dieses Beets.");  // ↳ In der Feuchtekarte denselben Platz wie der Windvergleich nutzen.
         bool showWind=climateLayer==1;  // ↳ Initialisiert showWind mit climateLayer==1
-        T($"{name}   ·   {sampleCell.X} / {sampleCell.Z}",669,191,showWind?355:553,25,Ink,false,true);  // ↳ Ruft T auf
+        T($"{name}   ·   {sampleCell.X} / {sampleCell.Z}",669,191,showWind||canRead?355:553,25,Ink,false,true);  // ↳ Ruft T auf
         if(showWind){  // ↳ Führt den Zweig aus, wenn showWind
             SwitchButton(1035,168,190,41,windReference.HasValue?"Vergleich lösen":"Ort merken",  // ↳ Ruft SwitchButton auf
                 ()=>windReference=windReference.HasValue?null:sampleCell,windReference.HasValue,  // ↳ Übergibt ()=>windReference=windReference…
@@ -349,6 +377,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         string light=sky.Height<0?"Nacht":shade?"Schatten":"direkte Sonne möglich";  // ↳ Initialisiert light mit je nach sky.Height<0 entweder "Nacht" oder shade?"Schatten":…
         ComparedWind=null;  // ↳ Setzt ComparedWind auf null
         CropWind=CropDay=null;  // ↳ Setzt CropWind auf CropDay=null
+        if(canRead&&showSoil){SoilPage(bed!);return;}  // ↳ Nur unter der gewohnten Messkarte umblättern.
         if(showWind){  // ↳ Führt den Zweig aus, wenn showWind
             var minutes=(int)F.Minutes;  // ↳ Initialisiert minutes mit (int)F.Minutes
             string kmh=(SelectedWind.Speed*3.6f).ToString("0.0",System.Globalization.CultureInfo.GetCultureInfo("de-DE"));  // ↳ Initialisiert kmh mit (SelectedWind.Speed*3.6f).ToString("0.0"…

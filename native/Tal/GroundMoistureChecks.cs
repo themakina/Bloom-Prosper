@@ -44,5 +44,18 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Open("");yield return 0;  // ↳ Ruft Open mit "" auf
         Must(ValleyStore.Encode(V).SequenceEqual(save),"Feuchtekarte verändert den Hof");  // ↳ Prüft „Feuchtekarte verändert den Hof“
         GD.Print($"OK FEUCHTEKARTE · Ebene Feuchte in der Standortkarte · zwei Tage nach dem Regen, die offene Wiese bei 50 %, Felder von {dry} bis {wet} % · Standortfenster nennt Feuchte, Tempo und Gründe, Kiesweg trocknet schneller, im Schuppen kein Boden · hell trocken, blau nass · Boden und Gras im Bild mit denselben Werten · Spielstand unverändert");  // ↳ Gibt $"OK FEUCHTEKARTE · Ebene… aus
+        LoadWorld(Valley.Create(263));yield return 0;  // ↳ Ein eigener Hof für die Bilanz.
+        V.SetNature(HabitatSettings.Natural with{Climate=1});Must(V.StartWaterBook().Ok,"Wasserbuch");  // ↳ Die Gabe erhält eine bekannte Herkunft.
+        foreach(var tool in new[]{"hoe","sow","water"}){  // ↳ Ein frisches Beet anlegen, säen und gießen.
+            Must(V.Order(tool,new(0,0),tool=="sow"?"radish":"").Ok,"Bodenbilanz · "+tool);Drain();  // ↳ Jeden einzelnen Auftrag abschließen.
+        }  // ↳ Ende der Vorbereitung.
+        Must(V.Finish().Ok,"Wachstumsnacht");LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Dieselbe Nacht nach dem Laden erreichen.
+        var tile=V.F.Tiles.Single();Ui.OpenNature(V.By(tile.Id));yield return 0;  // ↳ Das wirkliche Beet auswählen.
+        var before=ValleyStore.Encode(V);Hit("Klima Feuchte");yield return 0;Hit("Bodenbilanz");yield return 0;  // ↳ Beide Bedienelemente verwenden.
+        Must(Ui.DisplayedLayers is {Day:1,Inlet:1000}&&Ui.DisplayedLayers==tile.Soil.Layers&&tile.Soil.BufferPh>7,"Bodenbilanz nach Laden");  // ↳ Exakte Nacht und Bodenwert prüfen.
+        Hit("Zur Standortübersicht");yield return 0;  // ↳ Ohne Ortswechsel zur Pflanzenkarte.
+        Must(Ui.DisplayedLayers==null&&Ui.MeasuredSite==tile.Id&&before.SequenceEqual(ValleyStore.Encode(V)),"Bodenbilanz änderte Auswahl oder Hof");  // ↳ Keine Doppelbuchung.
+        Hit("Klima Sonne");yield return 0;Open("");yield return 0;  // ↳ Ausgangsansicht wiederherstellen.
+        GD.Print("OK BODENKARTE · Feuchte, Bodenbilanz am Radieschenbeet nach Laden, Rückkehr ohne Buchung");  // ↳ Den Spielweg bestätigen.
     }  // ↳ Ende von GroundMoistureChecks
 }  // ↳ Ende von Main

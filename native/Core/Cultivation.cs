@@ -16,6 +16,7 @@ public sealed partial class Game  // ↳ Definiert die Klasse Game
     public bool RainStoredInSoil {get;init;}  // ↳ Definiert die Eigenschaft RainStoredInSoil vom Typ bool
     public Func<Tile,bool>? RaisedBed {get;init;}  // ↳ Definiert die Eigenschaft RaisedBed vom Typ Func<Tile,bool>?
     public const int RaisedDrain=5;  // ↳ Initialisiert RaisedDrain mit 5
+    public Action<Tile,decimal,decimal,bool>? SoilNight {get;init;}  // ↳ Die räumliche Simulation erhält die echte Entnahme nur beim Abschluss einer Nacht.
     public Func<Tile,GrowthImpact>? Conditions {get;init;}  // ↳ Definiert die Eigenschaft Conditions vom Typ Func<Tile,GrowthImpact>?
     // Optional regional chain for spatial clients. Daybreak runs once per closed day, after the
     // weather has changed and before the price change is recorded. Scarcity is a surcharge in
@@ -183,7 +184,9 @@ public sealed partial class Game  // ↳ Definiert die Klasse Game
             var site=g!=null&&!t.Ready?Impact(t):default;  // ↳ Initialisiert site mit je nach g!=null&&!t.Ready entweder Impact(t) oder default
             bool grows=g!=null&&!t.Ready&&water>=use.Water&&!site.Paused;  // ↳ Initialisiert grows mit g!=null&&!t.Ready&&water>=use.Water&&!site…
             decimal stored=water==100?100:d.ExactMoisture;  // ↳ Initialisiert stored mit je nach water==100 entweder 100 oder d.ExactMoisture
-            d.SetMoisture(NightMoisture(t,stored,grows,site.Evaporation));  // ↳ Ruft d.SetMoisture auf
+            decimal rest=NightMoisture(t,stored,grows,site.Evaporation);  // ↳ Prognose und Abrechnung nutzen weiterhin denselben Endwert.
+            SoilNight?.Invoke(t,stored,rest,grows);  // ↳ Erst nach allen Wachstumsentscheidungen die gespeicherten Schichten fortschreiben.
+            d.SetMoisture(rest);  // ↳ Der gemeinsame Wasserhaushalt wird unverändert einmal belastet.
             t.Water=false;  // ↳ Setzt t.Water auf false
             if(g==null){  // ↳ Führt den Zweig aus, wenn g==null
                 int Rest(int n)=>n<70?Math.Min(n+6,70):n;  // ↳ Definiert die lokale Funktion Rest
