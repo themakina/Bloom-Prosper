@@ -1324,6 +1324,8 @@ Mit **Betrieb vergessen → Betrieb endgültig vergessen** löschst du alle Erin
 
 > **In Entwicklung** · Unter **Erste Abholung** bestimmst du den ersten Abend schon ab morgen. Für Vorlauf und Abstand stehen jeweils 1 bis 28 Tage zur Wahl. Vereinbarst du an Tag 10 drei Termine im Abstand von zwei Tagen mit dem ersten Abend an Tag 15, kommt das Dorf an Tag 15, 17 und 19. Prüfe die Vorschau vor der Zusage. Deine Ernte kann bis dahin reif sein, die Ware im Haus aber schon verdorben.
 
+**Wer kann am Abholtag ernten?** Öffne im Liefervertrag **Dienste** und wähle den Abend. Bei Krankheit, Urlaub oder Fortbildung fehlt die Schicht für die Ernte. Für heute oder morgen kannst du über **Personal** eine vorgeschlagene Vertretung prüfen und buchen. Erst dann zählt deren Dienst. **Zur Abholung** zeigt wieder denselben Abend. Prüfe auch andere Aufträge und den Heimweg. Die Schichtzeit steht selten vollständig zum Ernten bereit.
+
 **Welche Güte soll ich zusagen?** Wähle rechts die **Mindestgüte**. Bei **B** zählen auch A und Premium, bei **A** auch Premium. **Premium** verlangt ausschließlich Premiumware. Voreingestellt ist A. Bessere Ware bringt dir im Vertrag denselben Stückpreis. Ware unter der Grenze bleibt auch bei erlaubter Teilabholung am Hof.
 
 Für drei tägliche Termine hast du je eine volle Ladung in B, A und Premium. Alle drei halten bis zum letzten Abend. Mit B schaffst du alle Lieferungen. Mit A fehlt dir am dritten Abend Ware, mit Premium schon am zweiten. Vergleiche **Gesamtplan** und **Je Abend**. Die Vorschau reserviert keine Ware. Erst **Vertrag schließen** bindet deine Wahl.

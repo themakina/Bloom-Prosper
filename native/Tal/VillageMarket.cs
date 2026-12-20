@@ -65,7 +65,58 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         chartIndex=Math.Max(0,Array.IndexOf(products,k));dealStamp=null;  // ↳ Verlangt eine aktuelle Vorschau für das gewählte Produkt.
     }  // ↳ Definiert die Aktion ChartGood
 
-    internal void BrowseMarket(){  // ↳ Definiert die Aktion BrowseMarket
+    int staffDay,returnDay,staffIndex;  // ↳ Nur im geöffneten Fristenplan und bis zur Rückkehr aus dem Team gültig.
+    string[] staffDates=[];  // ↳ Der Terminwähler bleibt bis zur nächsten Auswahl unverändert.
+    internal int ShiftEvening=>staffDay;  // ↳ Tatsächlich geöffnetes Abholdatum der Schichtansicht.
+    internal IReadOnlyList<Valley.HarvestShift> ShownShifts {get;private set;}=[];  // ↳ Die sichtbaren Schichten stammen unmittelbar aus dem Dienstplan.
+    void ShowShifts(int day){  // ↳ Dieselbe Zeile des verbindlichen Vertrags oder unverbindlichen Angebots verwenden.
+        if(App.Panel!="village"||!dealView||!DealRows.Any(x=>x.Day==day))return;  // ↳ Keine veraltete Auswahl nach einem Wechsel übernehmen.
+        staffIndex=DealRows.ToList().FindIndex(r=>r.Day==day);staffDay=day;ShownShifts=V.HarvestRoster(day);  // ↳ Nur beim Wechsel oder Öffnen rechnen, nicht bei jedem Bild.
+        staffDates=DealRows.Select(r=>$"Tag {r.Day} · {Valley.WeekdayNames[Valley.Weekday(r.Day)]}").ToArray();  // ↳ Die Folge enthält nur echte und noch offene Abholungen.
+    }  // ↳ Ende der Terminwahl.
+    void ShiftTeam(string key){  // ↳ Die vorhandene Personalplanung bleibt die einzige Stelle für eine Buchung.
+        var farm=V;var parent=detailReturn;var contract=DisplayDeal;int day=staffDay;string product=ChartProduct;  // ↳ Auch vor einer Unterschrift zum selben Angebot zurückfinden.
+        var draft=(draftBuyer,draftCycle,draftGrade,draftQuantity,draftPartial,DealByEvening,dealChart);  // ↳ Nur die Auswahl merken, keine veraltete Berechnung.
+        OpenStaff(key==""?2:0,key);  // ↳ Ohne Beschäftigte die Bewerbungen öffnen, sonst die konkrete Person.
+        detailReturn=(farm,"Zur Abholung",()=>{  // ↳ Der Rückweg ist an diesen einen Hof gebunden.
+            if(V!=farm)return;  // ↳ Ein anderer Spielstand hat eine eigene Kalenderfolge.
+            App.Open("village");dealView=true;detailReturn=parent;  // ↳ Auch den Rückweg zu einem vorherigen Arbeitsplan erhalten.
+            if(contract!=null&&!V.Contracts.Contains(contract))return;  // ↳ Keine zwischenzeitlich entfallene Vereinbarung wiederbeleben.
+            SelectAgreement(contract);ChartGood(product);  // ↳ Marktverlauf und ausgewählte Vertragsware können sich unterscheiden.
+            (draftBuyer,draftCycle,draftGrade,draftQuantity,draftPartial,DealByEvening,dealChart)=draft;  // ↳ Der neue Dienstplan verändert keine Vertragsbedingung.
+            returnDay=focusDeadline=day;  // ↳ Erst nach erneuter Berechnung des Vertragsplans dieselbe Frist wieder öffnen.
+        });  // ↳ Ende des Rückwegs.
+    }  // ↳ Ende des Sprungs zur Personalplanung.
+    void ShiftCard(DealWeek row){  // ↳ Zeigt echte Anwesenheit getrennt von der unterstellten rechtzeitigen Ernte.
+        var evening=row.Evening;var k=DisplayDeal?.K??dealQuote!.K;  // ↳ Die Ware folgt der Zusage, nicht dem ausgewählten Kursdiagramm.
+        Modal(200,88,1200,708,"Liefervertrag    /    "+Product(k),"Schichten zur Abholung");  // ↳ Die Zusage selbst bleibt während der Prüfung unzugänglich.
+        int index=staffIndex;  // ↳ Gewählter Abend in der echten Terminfolge.
+        Choice("deal.shifts",877,123,400,staffDates,index,i=>{if(i>=0&&i<DealRows.Count)ShowShifts(DealRows[i].Day);},"Vergleiche die Erntedienste für jeden vereinbarten oder vorgeschlagenen Abend.");  // ↳ Auch späte Termine sind direkt erreichbar.
+        Box(237,211,1126,94,Pine,15);  // ↳ Den Arbeitsbedarf nicht aus der kumulierten Fehlmenge ableiten.
+        T($"Tag {row.Day} · Soll {evening.Required} Stück · Lager {evening.Stock} · Ernte geschätzt {evening.Growing}",260,239,1074,20,Milk,false,true);  // ↳ Geschätzte Ernte und freie Ware bleiben getrennt.
+        int need=Math.Max(0,evening.Required-evening.Stock);  // ↳ Tatsächlicher Bedarf bis zur vollständigen Lieferung.
+        T(need>0?$"Bis zur vollen Menge fehlen im Haus {need} Stück. Bei rechtzeitiger Ernte voraussichtlich {evening.ExpectedPickup} Stück abholbar.":"Der geplante Lagerbestand deckt diesen Abend.",260,277,1074,17,need>0?Ochre:Sub);  // ↳ Die Teilmengenschwelle gilt auch bei Ausfällen.
+        if(ShownShifts.Count==0){  // ↳ Die Spielfigur bleibt der einzige sichere Ausgangspunkt.
+            T("Kein Personal eingestellt. Plane Ernte und Rückweg selbst.",261,403,1060,20,Ink);  // ↳ Keine fiktive Aushilfe einrechnen.
+            LinkButton(261,442,316,43,"Bewerbungen",()=>ShiftTeam(""));  // ↳ Zur vorhandenen Personalauswahl führen.
+        }  // ↳ Ende der leeren Teamansicht.
+        int y=320;foreach(var shift in ShownShifts){  // ↳ Für jede der höchstens drei Personen eine eigene Zeile.
+            Box(237,y,1126,84,Leaf,11);  // ↳ Die Beschriftung muss auch bei großer Schrift neben die Taste passen.
+            T(shift.Name,260,y+24,262,18,Ink,false,true);  // ↳ Die angezeigte Person bestimmt das Ziel im Personalbereich.
+            string time=shift.End>shift.Start?$" · {Valley.Clock(shift.Start)}–{Valley.Clock(shift.End)}":"";  // ↳ Offene Dienste zeigen nur die verbleibende Zeit.
+            T(shift.State+time,530,y+24,558,18,shift.Minutes>0?Green:Ink,false,true);  // ↳ Krankheit, Urlaub und Fortbildung liefern keine Arbeitsminuten.
+            string text=shift.Minutes>0?$"{shift.Minutes} Min. Schicht · "+(shift.Automatic?"automatische Ernte erlaubt":"Ernte nur bei Zuteilung"):  // ↳ Ein Dienst ist keine garantierte Ernte.
+                shift.Cover is {} help?$"Vorschlag · {help.Name} · {help.Minutes} Min. für {Euro.Show(help.Cost)} · noch nicht gebucht":  // ↳ Nur das reale Ersatzangebot dieses Tages nennen.
+                shift.State is "Schicht" or "Im Dienst"?"Keine Qualifikation für die Beeternte.":"Keine Erntezeit aus diesem Dienst.";  // ↳ Auch eine gebuchte Aushilfe braucht die passende Fähigkeit.
+            T(text,260,y+58,828,16,Ink);  // ↳ Die Kosten des Vorschlags sind bis zur Buchung unverbindlich.
+            LinkButton(1106,y+20,229,44,"Personal",()=>ShiftTeam(shift.Key),control:"Schicht prüfen "+shift.Key);y+=92;  // ↳ Der Spieler prüft die Person vor jeder Änderung.
+        }  // ↳ Ende des Schichtvergleichs.
+        T($"Erntefähiges Team · {ShownShifts.Sum(x=>x.Minutes)} Min. Schichtzeit",260,619,1078,20,Ink,false,true);  // ↳ Die Aushilfe nie zusätzlich beim ausgefallenen Dienst mitzählen.
+        Hint("Schichtzeit ist keine freie Arbeitszeit. Andere Aufträge, Wege, Werkzeug und Lohnzahlung bleiben zu prüfen. Die Ernte kann schon vor dem Abholtag nötig sein. Ersatz ist nur für heute oder morgen buchbar.",260,654,1070,Fade,17,23);  // ↳ Die Planung verändert weder den Ertrag noch die Vertragszahlung.
+        LinkButton(237,721,330,45,"Zurück zum Vertrag",()=>{FirstVisibleDealRow=index/4*4;staffDay=0;});  // ↳ Beim Verlassen auch die Seite des gewählten Termins aufschlagen.
+    }  // ↳ Ende der Schichtübersicht.
+    internal void BrowseMarket(){
+        staffDay=returnDay=0;ShownShifts=[];  // ↳ Jeder unabhängige Einstieg beginnt im regulären Dorfhandel.  // ↳ Definiert die Aktion BrowseMarket
         exitOffer=null;focusDeadline=0;  // ↳ Ein neuer Besuch verlangt eine neue Entscheidung.
         selectedDeal=null;addingDeal=false;draftBuyer=null;  // ↳ Jeder Besuch beginnt bei der nächsten im Hof gespeicherten Zusage.
         draftGrade=1;draftQuantity=null;dealChart=false;  // ↳ Ein neuer Besuch beginnt ohne übernommene Gütewahl.
@@ -78,6 +129,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         quoteStamp=null;  // ↳ Setzt quoteStamp auf null
     }  // ↳ Ende von BrowseMarket
     void VillageMarket(){  // ↳ Definiert die Aktion VillageMarket
+        if(staffDay!=0&&dealView&&DealRows.FirstOrDefault(r=>r.Day==staffDay) is {} shift){ShiftCard(shift);return;}  // ↳ Beim Schichtvergleich keine verdeckten Unterschriften zulassen.
         var region=F.World;  // ↳ Initialisiert region mit F.World
         var o=region.Open;  // ↳ Initialisiert o mit region.Open
         Modal(200,88,1200,708,$"{S.Village}     /     Tag {F.Day}     /     {Euro.Show(F.Money)}","Dorfhandel");  // ↳ Ruft Modal auf
@@ -111,9 +163,11 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             Hint("Wähle rechts eine andere Ware. Du kannst jederzeit selbst verkaufen. Für verstrichene Fristen gibt es keine Strafe.",263,610,478,Sub,17,23);  // ↳ Ruft Hint auf
         }  // ↳ Ende von Alternativzweig
         if(dealView&&DealRows.Count>0){  // ↳ Nur bei vorhandenen Fristen sind beide Ansichten sinnvoll.
-            ChoiceButton(235,703,159,43,"Gesamtplan",()=>DealByEvening=false,!DealByEvening,control:"Vertrag Gesamtplan",  // ↳ Die Summen bis zum Termin zeigen Planabweichungen.
+            if(returnDay>0){ShowShifts(returnDay);returnDay=0;}  // ↳ Die angezeigten Werte sind nach dem Personalwechsel neu berechnet.
+            ChoiceButton(235,703,113,43,"Gesamtplan",()=>DealByEvening=false,!DealByEvening,size:15,control:"Vertrag Gesamtplan",  // ↳ Die Summen bis zum Termin zeigen Planabweichungen.
                 advice:"Saldo aller offenen Termine bis zum jeweiligen Tag. Frühere Lücken bleiben sichtbar.");  // ↳ Die Abweichung berechnet keine Vertragsstrafe.
-            ChoiceButton(402,703,140,43,"Je Abend",()=>DealByEvening=true,DealByEvening,control:"Vertrag je Abend",  // ↳ Zeigt die Mengen des einzelnen Abholabends.
+            LinkButton(449,703,99,43,"Dienste",()=>ShowShifts(DealRows[FirstVisibleDealRow].Day),size:15,control:"Abholdienste",advice:"Schichten und Ausfälle für die einzelnen Abholabende prüfen.");  // ↳ Die gerade gewählte Seite liefert den ersten Abend.
+            ChoiceButton(355,703,87,43,"Je Abend",()=>DealByEvening=true,DealByEvening,size:15,control:"Vertrag je Abend",  // ↳ Zeigt die Mengen des einzelnen Abholabends.
                 advice:"Vergleiche die freie Menge und die nach der gewählten Regel erwartete Abholung.");  // ↳ Erklärt den Unterschied zwischen freier und abholbarer Menge.
         }else if(!dealView)T($"Erledigte Kaufanfragen   ·   {region.Deliveries}",236,724,312,18,Green);  // ↳ Der Zähler gehört zu den Kaufanfragen.
         if(dealView&&V.Deal!=null)AgreementChoice();  // ↳ Der Talbote bleibt auf der Anfrageseite erreichbar.

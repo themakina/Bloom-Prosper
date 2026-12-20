@@ -267,6 +267,9 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Hit("Liefervertrag schließen");yield return 0;LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Jetzt erst liegen fünf verbindliche Abende vor.
         Open("village");yield return 0;if(!Ui.DealView){Hit("Liefervertrag");yield return 0;}Choose("deal.page",1);yield return 0;  // ↳ Nach Laden den letzten Abend erneut aufrufen.
         Must(Ui.FirstVisibleDealRow==4&&V.Deal?.Schedule.Count==5&&Ui.DealRows[4].Day==30&&V.F.Money==200,"Feste fünf Wochen nach Laden");  // ↳ Es wird erst bei einer Übergabe abgerechnet.
+        var active=ValleyStore.Encode(V);Hit("Abholdienste");yield return 0;yield return 0;  // ↳ Fünfter Termin eines gespeicherten Vertrags ohne zusätzliche Schichten.
+        Must(Ui.ShiftEvening==30&&Ui.HasAction("Bewerbungen")&&Ui.ShownShifts.Count==0,"Später Abend ohne fiktive Erntekräfte");Ui.AuditPremium();  // ↳ Auch der kleine Hof kann Hilfe suchen.
+        Hit("Zurück zum Vertrag");yield return 0;Must(Ui.FirstVisibleDealRow==4&&active.SequenceEqual(ValleyStore.Encode(V)),"Zurück zur fünften Abholung");  // ↳ Die bereits unterschriebene Folge bleibt unverändert.
         Desk.Text=previous;LoadWorld(Valley.Create(263));yield return 0;  // ↳ Andere Verträge starten ohne Seitenauswahl.
         GD.Print("OK ABHOLJAHR 3D · 120 % · 28 Seiten mit 112 Terminen, Abholung bis Tag 113, Rückwahl auf fünf Wochen und letzter Termin nach Laden");  // ↳ Erst nach der tatsächlich gewählten letzten Seite anzeigen.
     }  // ↳ Ende der Langzeitprobe.

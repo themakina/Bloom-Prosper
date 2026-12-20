@@ -182,7 +182,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             unhappy!=null?$"{unhappy.Name} ist unzufrieden. Prüfe Lohn, Auslastung und Urlaub.":  // ↳ Verknüpft die Teilausdrücke mit !=
             idle!=null?$"{FirstName(idle)} wartet auf Arbeit. Unter Aufgaben siehst du, was offen ist und warum.":  // ↳ Verknüpft die Teilausdrücke mit !=
             "Der Lohn einer Schicht ist beim Beginn gebucht. Eine Zuteilung kostet nichts extra.",178,640,296,unhappy!=null&&wishing==null&&crew.Count>0?Coral:Sub,16,22);  // ↳ Ergänzt die Argumente von Hint
-        LinkButton(155,738,166,45,"Handel",()=>App.Open("shop"),control:"Personal zum Handel");  // ↳ Ruft LinkButton auf
+        if(detailReturn is {Label:"Zur Abholung"} origin&&origin.Farm==V)LinkButton(155,738,166,45,origin.Label,origin.Back,size:15);  // ↳ Zum gleichen Abend im Vertragsentwurf zurückkehren.
+        else LinkButton(155,738,166,45,"Handel",()=>App.Open("shop"),control:"Personal zum Handel");  // ↳ Ruft LinkButton auf
         LinkButton(331,738,171,45,"Arbeitsplan",()=>App.Open("jobs"),control:"Personal zum Arbeitsplan");  // ↳ Ruft LinkButton auf
         switch(staffTab){  // ↳ Wählt den Fall für staffTab
             case 0:StaffTeam(crew);break;  // ↳ Behandelt den Wert 0
