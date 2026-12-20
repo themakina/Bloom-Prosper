@@ -120,6 +120,7 @@ public sealed class PlantHistory  // ↳ Definiert die Klasse PlantHistory
 }  // ↳ Ende von PlantHistory
 
 public sealed record SeedBatch(int Count,int TotalGrade);  // ↳ Definiert den Datensatz SeedBatch
+public sealed record WildLeaves(Cell Source,int Day);  // ↳ Ein heute gepflücktes Bündel, ohne eigenen Handelsartikel.
 public sealed class Habitat  // ↳ Definiert die Klasse Habitat
 {  // ↳ Beginn von Habitat
     public HabitatSettings Settings=new();  // ↳ Initialisiert Settings mit eine neue Instanz mit ()
@@ -128,12 +129,15 @@ public sealed class Habitat  // ↳ Definiert die Klasse Habitat
     public Dictionary<int,int> Pruned=[];  // ↳ Initialisiert Pruned mit []
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public GroundCover? Land;  // ↳ Legt Land vom Typ GroundCover? an
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<WildBee>? Bees;  // ↳ Ergänzt Valid um [JsonIgnore(Condition=JsonIgnoreCond…
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public WildLeaves? Greens;  // ↳ Nur während des Transports oder der Aufbewahrung am Pflücktag vorhanden.
     public int Seasons;  // ↳ Legt Seasons vom Typ int an
     internal bool Valid(State state)  // ↳ Definiert Valid mit Rückgabetyp bool
     {  // ↳ Beginn von Valid
         if(Bees!=null&&(Bees.Count>Valley.BeeLimit||Bees.Any(b=>!b.Valid)||Bees.Select(b=>b.Nest).Distinct().Count()!=Bees.Count))return false;  // ↳ Prüft die Bedingung (Bees!=null&&(Bees.Count>Valley.BeeLimit||Bees.A…
         if(Settings is not {Valid:true}||Seasons<0||Seasons>state.Farm.Day||Land is {Valid:false}||  // ↳ Liefert false, falls Settings is not {Valid:true}||Seasons<0|…
            Beds==null||Seeds==null||Pruned==null||Beds.Count>state.Farm.Tiles.Count)return false;  // ↳ Verknüpft die Teilausdrücke mit ==
+        if(Greens is {} leaves&&(leaves.Day!=state.Farm.Day||!leaves.Source.Inside||Land==null||Land.Flowers[leaves.Source.Index]!=9||  // ↳ Ein Bündel braucht eine am selben Tag abgeerntete Wiese.
+            !state.Land.Any(p=>p.Key==Valley.Plot(leaves.Source)&&p.Owner==0)))return false;  // ↳ Keine eingeführten Blätter von fremden Grundstücken.
         foreach(var (id,r) in Beds)  // ↳ Setzt Valid fort
             if(r==null||string.IsNullOrEmpty(r.Crop)||state.Farm.Find(id) is not {} bed||bed.Crop!=r.Crop||  // ↳ Liefert false, falls r==null||string.IsNullOrEmpty(r.Crop…
                 r.Pests!=null&&(r.Last<r.Started||!r.Pests.Valid(id,state.Farm.Next))||  // ↳ Befallswege müssen zu einem abgeschlossenen Pflanztag gehören.

@@ -400,9 +400,16 @@ Stehen die Pflanzen eng und fehlen Nährstoffe, wachsen sie langsamer. Versetze 
 >
 > Wildblumen stehen in lockeren Gruppen zwischen dem Gras. Nach dem Mähen verschwinden die Blüten auf den geschnittenen Feldern. Sie können mit dem Bewuchs zurückkehren. Mit dem **Blühsaum** lässt du einen Streifen am Beet stehen. Die Markierung schützt nur die betroffenen Felder deiner Pinselspur.
 >
-> **Löwenzahn finden und pflücken**
+
+### Löwenzahn finden und pflücken
+
+> **In Entwicklung · Standortkarte**
 >
 > Öffne **Karte → Ebenen → Vegetation → Standort** und wähle **Bewuchs**. Goldene Punkte zeigen Löwenzahn auf deiner freien Wiese. Fahre mit der Maus über einen Punkt, prüfe den Namen und klicke das Feld an. Wähle **Löwenzahn pflücken**, wenn deine Figur hungrig ist und der Weg frei ist. Die Figur geht zur Pflanze und isst die jungen Blätter dort als Wildsalat. Das senkt den Hunger um bis zu fünf Punkte. Es entsteht kein Vorrat.
+>
+> **Für später sammeln** · Mit einer eigenen Küche kannst du auch satt **Für Küche pflücken** wählen. Du trägst höchstens eine Portion bei dir. Gehe noch am selben Tag auf **Vegetation → Standort**. Wähle auf deiner Wiese **Zur Küche** oder klicke direkt deine Küche an. Wenn deine Figur hungrig ist, bestätige **Wildsalat zubereiten**. Sie geht zur Küchentür und isst dort die Blätter. Das senkt den Hunger um bis zu fünf Punkte. Du brauchst kein Glas und bezahlst nichts. Beim Tageswechsel verwelken die Blätter, auch wenn die Figur noch unterwegs ist.
+>
+> **Pusteblumen** · Stelle unter **Vegetation → Spielregeln → Ausbreitung** mindestens **Mittel** ein. Im Frühling finden Wildbienen schon an den gelben Köpfen Nahrung, bevor die Wiese voll blüht. Unter der Rosette wächst Gras langsamer nach. Aus der Blüte wird ein weißer Samenstand. Bei trockenem Wetter trägt der Wind die Samen auf ein Nachbarfeld. So kann dort neuer Löwenzahn blühen. In einem wachsenden Freilandbeet kann Unkraut auflaufen, wenn du diese Regel eingeschaltet hast. Dann hilft Jäten.
 >
 > Auch das Mähen entfernt Löwenzahn. Spare die Stelle mit dem Radierer aus, wenn du später pflücken willst. Nach einem Schnitt müssen Gras und Blüten erst nachwachsen. Im Winter und bei Schneefall findest du keinen Löwenzahn.
 
@@ -623,6 +630,8 @@ So kommst du gut durch Guss und Hagel:
 > **Hierher umstellen** kostet nichts. Die alten Einträge behalten ihren Standort, der neue Ort beginnt eine eigene Rückschau. Verschwindet das Beet, steht die Station am nächsten Abend wieder am Landhaus. So erkennst du kühle und warme Lagen deines Hofs, bevor du dort empfindliche Kulturen pflanzt.
 
 ## Obstwiese und Einkochküche
+
+> **In Entwicklung · Wildsalat** · Du kannst [Löwenzahn über die Standortkarte sammeln und in der Küche essen](#löwenzahn-finden-und-pflücken). Deine Portion hält nur bis zum Tageswechsel.
 
 ### Wie plane ich die Obstwiese?
 

@@ -537,6 +537,21 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(V.MowBrush([source],margin:false).Ok,"Pusteblume mähen");Drain();yield return 0;  // ↳ Reife Köpfe vor dem Flug entfernen.
         terrain.Sync(V);Must(!terrain.ShowsDandelion(source)&&!V.DandelionAt(source),"Samenstand nach Mahd");  // ↳ Keine zurückgebliebene Instanz.
         GD.Print("OK PUSTEBLUME · Ausbreitung Mittel, sichtbarer Samenstand nach Laden, Standort und Mahd");  // ↳ Eigenständiger Bediennachweis.
+        var fresh=Valley.Create(263);fresh.F.Money=500;  // ↳ Ein eigener Hof mit erreichbarer Küche.
+        Must(fresh.Build("kitchen",new(4,3)).Ok,"Salatküche");LoadWorld(fresh);yield return 0;  // ↳ Den regulären Küchenstandort in die Karte übernehmen.
+        Ui.OpenNature(source);yield return 0;Ui.AuditPremium();  // ↳ Auch satt gezielt für später pflücken.
+        Must(!Ui.HasAction("Löwenzahn pflücken"),"Sofort essen trotz Sättigung");  // ↳ Der Sofortweg behält seine Hungergrenze.
+        Hit("Für Küche pflücken");Drain();yield return 0;  // ↳ Einmal sammeln.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Die Portion muss die Unterbrechung überstehen.
+        V.S.Body=V.S.Body with{Hunger=12};Ui.OpenNature(source);yield return 0;Ui.AuditPremium();  // ↳ Zur gepflückten Wiese zurückkehren.
+        Hit("Zur Küche");yield return 0;Ui.AuditPremium();  // ↳ Nur das Gebäude auswählen.
+        Must(V.FreshLeaves&&!V.Busy,"Blätter vor Bestätigung");  // ↳ Ohne Auftrag bleibt die Tagesportion erhalten.
+        Hit("Wildsalat zubereiten");Drain();yield return 0;  // ↳ Echter Weg bis zur Küchentür.
+        Must(!V.FreshLeaves&&V.Player.At==V.LeafKitchen!.Door&&V.S.Body.Hunger<12,"Portion in der Küche");  // ↳ Das Essen hat am richtigen Ort stattgefunden.
+        Ui.OpenNature(V.LeafKitchen!.At);yield return 0;  // ↳ Direkte Küchenwahl auf der Karte nach dem Verzehr.
+        Must(!Ui.HasAction("Wildsalat zubereiten")&&Ui.BlockReason("Wildsalat zubereiten")!="","Zweite Küchenportion angeboten");  // ↳ Nur die Sperre bleibt sichtbar.
+        Open("");yield return 0;  // ↳ Das nächste Szenario ohne geöffnetes Fenster beginnen.
+        GD.Print("OK WILDKÜCHE · satt pflücken, laden, zur Küche wechseln, gesondert bestätigen und einmal essen");  // ↳ Bedienweg der Küchenblätter.
     }  // ↳ Ende von DandelionChecks
 
     IEnumerable<int> ModelSetupChecks(){  // ↳ Prüft die Bestätigungsseite unabhängig von Windows und ohne Netzabruf.
