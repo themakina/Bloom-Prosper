@@ -209,6 +209,36 @@ public partial class Main  // ↳ Definiert die Klasse Main
         }  // ↳ Auch am letzten Morgen ist die Ware am Hof von der Nachlieferung getrennt.
         GD.Print("OK PAVILLON 3D · zwei Obstbäume im Außengang, Kasse, einzelne Verladung, Laden und zwei Liefertermine am Pflanzenregal");  // ↳ Der Nachweis verlangt Fahrt und sichtbare Auffüllung.
     }  // ↳ Die folgende Katalogprobe verwendet einen unabhängigen Hof.
+    IEnumerable<int> ShelfSalePlay(){  // ↳ Verfolgt den einen Restposten über Postfach, Suche, Warenkorb und zwei Käufe.
+        int previous=Desk.Text;Desk.Text=120;  // ↳ Prüft den ausformulierten Rabatt mit vergrößerter Schrift.
+        var farm=Valley.Create(263);farm.F.Options.Length=7;farm.F.Money=500;  // ↳ Am fünften Frühlingstag droht die Sommerpause.
+        Must(farm.StarProduct("pea").Ok,"Fachmarkt ab Saisonbeginn");  // ↳ Ein gemerkter Artikel aktiviert den Markt ohne gefüllte Einkaufsliste.
+        while(farm.F.Date<4)Must(farm.Finish().Ok,"Tage ohne Verkauf");  // ↳ Beide Töpfe stehen noch zum regulären Preis im Regal.
+        LoadWorld(farm);Open("");ObserveHof();yield return 0;  // ↳ Das Postfach beobachtet den Übergang zum Aktionstag.
+        Must(V.Finish().Ok,"Morgen der Regalaktion");ObserveHof();yield return 0;  // ↳ Die Auswahl trifft der Markt am Tageswechsel.
+        string key=V.S.Retail!.Surplus!.Key,name=Valley.RangeGoods[key].Name;  // ↳ Keine Vorgabe einer Sorte im Spieltest.
+        decimal money=V.F.Money,capital=V.S.Retail.Capital,unit=Euro.Round(V.ListPrice(key,1)*.90m);  // ↳ Beide Einzelbeträge werden jeweils auf den Cent gerundet.
+        Must(V.Notices.Any(n=>n.Path=="supplies"&&n.Text.Contains(name)&&n.Text.Contains("unverkauft")),"Begründung im Marktpostfach");  // ↳ Belegt die nachlesbare Ursache der Preisentscheidung.
+        for(int purchase=1;purchase<=2;purchase++){  // ↳ Der zweite Kauf muss denselben Artikel nach dem Laden finden.
+            var before=ValleyStore.Encode(V);  // ↳ Vorschau und Listenentwurf dürfen nicht buchen.
+            Inspect(V.Market.Id,true);yield return 0;Hit("Fachmarkt");yield return 0;Hit("Lieferplan");yield return 0;  // ↳ Ruft die Angebotsübersicht direkt auf.
+            Must(Ui.SupplyBoardOffers().Contains($"{name} · {3-purchase} da · −10 %"),"Verbliebene Regalmenge im Lieferplan");  // ↳ Die Stückzahl folgt dem Abverkauf.
+            Hit("Marktartikel");yield return 0;var search=Ui.Widget<LineEdit>("retail.search");  // ↳ Kehrt zur vorhandenen Artikelsuche zurück.
+            search.Text="Restposten";search.EmitSignal(LineEdit.SignalName.TextChanged,search.Text);yield return 0;  // ↳ Findet die Aktion ohne Kenntnis des Namens.
+            Hit("Artikel "+key);yield return 0;Ui.Widget<HSlider>("retail.count").Value=1;yield return 0;  // ↳ Zwei getrennte Käufe statt einer gemeinsamen Rechnung.
+            Must(Ui.OfferPills.Contains("−10 %   ·   Restposten heute"),"Regalrabatt im Artikel");  // ↳ Der Preis gilt ausschließlich heute.
+            Hit("Auf die Liste");yield return 0;Hit("Marktkorb");yield return 0;Hit("Warenkorbpreise");yield return 0;yield return 0;  // ↳ Prüft den Rabatt vor der Bezahlung.
+            Must(Ui.BasketPriceView==(1,unit,unit)&&before.SequenceEqual(ValleyStore.Encode(V)),"Einzelpreis und Gesamtsumme vor Zahlung");  // ↳ Die Auswahl ist weiterhin unverbindlich.
+            Ui.AuditPremium();Hit("Zurück zum Warenkorb");yield return 0;Hit("Fachmarkt bezahlen");yield return 0;  // ↳ Die Zahlung läuft über die reguläre Freigabe.
+            Must(V.PendingPurchase!.Lines.Single()==new ReceiptLine(key,1,unit),"Kassenbeleg zum Regalpreis");  // ↳ Menge und Preis stimmen mit der Anzeige überein.
+            Hit("Abholung starten");Drain();yield return 0;  // ↳ Erst am Hof ist der Topf verfügbar.
+            LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));Open("");yield return 0;  // ↳ Lädt während des Aktionstages nach jeder Einzelzahlung.
+            Must(V.OnShelf(key)==2-purchase&&V.InStore(key)==purchase&&V.F.Money==money-unit*purchase&&  // ↳ Jeder Topf wechselt genau einmal vom Regal ins Lager.
+                V.S.Retail!.Capital==capital+unit*purchase&&V.ShelfSaleFor(key),"Restposten und beide Konten nach Laden");  // ↳ Der Händler vergibt keinen weiteren Artikelrabatt.
+        }  // ↳ Beide Töpfe sind abgeholt.
+        Desk.Text=previous;yield return 0;  // ↳ Stellt das Schriftprofil wieder her.
+        GD.Print("OK RESTPOSTEN 3D · Marktpostfach, Suche, verbliebene Stückzahl, Einzelpreis, Abholung und beide Kassen nach jedem Laden");  // ↳ Der Marker folgt der zweiten erfolgreichen Abholung.
+    }  // ↳ Ende der vollständigen Bedienprobe.
     IEnumerable<int> ShelfPauseChecks(){  // ↳ Kauft am letzten Frühlingstag vor der Sommerpause der Sträucher.
         int previous=Desk.Text;Desk.Text=120;  // ↳ Prüft die neue Erklärung mit der höchsten Schriftgröße.
         var farm=Valley.Create(263);farm.F.Options.Length=7;farm.F.Money=500;  // ↳ Sieben Sommertage und genug Geld für die reguläre Zahlung.
@@ -989,6 +1019,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(V.F.Tiles.Single() is {Crop:"pea",Feed:true}&&V.InStore("compost")==0&&V.InStore("pea")==0,"Verwendung am Beet");  // ↳ Prüft „Verwendung am Beet“
         GD.Print("OK MARKTHALLE 3D · Weg, Schiebetür, Dachschnitt, Regalprojektion, Korb, Rückgabe, Kasse, Rampe, Transport, Laden, Saat und Kompost");  // ↳ Gibt "OK MARKTHALLE 3D · Weg,… aus
         foreach(var frame in PavilionChecks())yield return frame;  // ↳ Verknüpft den Außenverkauf mit der Hallen- und Vollprobe.
+        foreach(var frame in ShelfSalePlay())yield return frame;  // ↳ Prüft den einzelnen Aktionsartikel vor dem allgemeinen Schlussverkauf.
         foreach(var frame in ShelfPauseChecks())yield return frame;  // ↳ Prüft die saisonale Disposition vor der ganzjährigen Lieferung.
         foreach(var frame in ShelfSupplyChecks())yield return frame;  // ↳ Prüft vor der Mischabholung den Katalog und die automatische Nachbestellung.
         foreach(var frame in SeedPrintChecks())yield return frame;  // ↳ Prüft die Bilder vor dem Beladen des nächsten Wagens.

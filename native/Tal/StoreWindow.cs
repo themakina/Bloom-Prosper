@@ -218,9 +218,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         storeQty=Math.Min(storeQty,most);  // ↳ Setzt storeQty auf den kleineren Wert aus (storeQty,most)
         bool beyond=storeQty>item.Shelf;  // ↳ Initialisiert beyond mit storeQty>item.Shelf
         RangeField("retail.count","Stück",dx+654,451,347,storeQty,1,most,n=>storeQty=n,dark:true);  // ↳ Behält die offene Menge beim Wechsel der Kartenseite.
-        decimal price=V.ShelfPrice(product,storeQty);  // ↳ Initialisiert price mit V.ShelfPrice(product,storeQty)
+        bool extra=V.ShelfSaleFor(product)&&storeQty>V.OnDisplay(product);  // ↳ Zusätzliche Lieferantenware wird nicht zum Räumungspreis beschafft.
+        decimal price=extra?V.OrderPrice(product,storeQty):V.ShelfPrice(product,storeQty);  // ↳ Zeigt den unveränderten Listenpreis vor einer größeren Anfrage.
         decimal saved=V.ShelfPrice(product,1)*storeQty-price;  // ↳ Initialisiert saved mit V.ShelfPrice(product,1)*storeQty-price
-        T($"{Euro.Show(price)}   ·   "+(onOffer?$"statt {Euro.Show(V.ListPrice(product,storeQty))}":saved>0?$"{Euro.Show(saved)} gespart":item.Kind==SupplyKind.Saatgut?"Rabatt ab 5 und 10":item.Kind==SupplyKind.Küche?"Rabatt ab 6":"Stückpreis"),dx+654,520,352,17,onOffer?Ochre:Milk);  // ↳ Vergleicht den aktuellen Mengenpreis mit Staffel oder Angebot.
+        T($"{Euro.Show(price)}   ·   "+(extra?"ohne Regalrabatt":onOffer?$"statt {Euro.Show(V.ListPrice(product,storeQty))}":saved>0?$"{Euro.Show(saved)} gespart":item.Kind==SupplyKind.Saatgut?"Rabatt ab 5 und 10":item.Kind==SupplyKind.Küche?"Rabatt ab 6":"Stückpreis"),dx+654,520,352,17,onOffer&&!extra?Ochre:Milk);  // ↳ Bezeichnet ausdrücklich die Grenze zwischen Regal und Vorbestellung.
         int listed=shoppingList.Find(l=>l.Key==product)?.Units??0;  // ↳ Initialisiert listed mit shoppingList.Find(l… oder ersatzweise 0
         bool replace=listed>0;  // ↳ Initialisiert replace mit listed>0
         // Eine Haupthandlung je Zustand: Solange Artikel oder Menge noch nicht auf der Liste

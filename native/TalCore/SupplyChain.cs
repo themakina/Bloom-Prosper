@@ -201,6 +201,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             stock.Cost+=wholesale*units;shop.Capital-=wholesale*units;  // ↳ Ergänzt stock.Cost um wholesale*units
             if(units>0)vans.Add(SupplierOf(load.Key).Key);  // ↳ Ergänzt SupplierOf(load.Key).Key in vans, falls units>0
         }  // ↳ Ende von Schleife über road.OrderBy(s=>s.Due)…
+        ChooseShelfSale(shop);  // ↳ Berücksichtigt die tatsächlichen Regalmengen nach der Ankunft und noch vorhandene Bestellungen.
         SettlePreorders(shop,vans);  // ↳ Ruft SettlePreorders auf
         shop.Docked=vans.Count==0?null:[..Suppliers.Select(s=>s.Key).Where(vans.Contains)];  // ↳ Setzt shop.Docked auf je nach vans.Count==0 entweder null oder [..Suppliers…
         // One entry per article and morning, in a fixed order. An empty road is not stored.

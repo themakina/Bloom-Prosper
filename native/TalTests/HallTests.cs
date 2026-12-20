@@ -181,6 +181,7 @@ static class HallTests  // ↳ Definiert die Klasse HallTests
         MarketTours();  // ↳ Ruft MarketTours auf
         MixedPickup();  // ↳ Zwei selbst getragene Säcke und die bezahlte Restmenge für Mira prüfen.
         ResumePurchase();  // ↳ Ruft ResumePurchase auf
+        ShelfSaleChecks();  // ↳ Prüft die autonome Preiswahl getrennt vom allgemeinen Saisonschluss.
         SeasonalRange();  // ↳ Ruft SeasonalRange auf
         ShopperClock();  // ↳ Prüft den Einkauf vor den Konkurrenzfällen.
         VillageShoppers();  // ↳ Ruft VillageShoppers auf
@@ -453,6 +454,38 @@ static class HallTests  // ↳ Definiert die Klasse HallTests
         while(v.F.Season!=season||v.F.Date<date)Accept(v.Finish());  // ↳ Wiederholt den Block, solange v.F.Season!=season||v.F.Date<date
         return Reload(v);  // ↳ Liefert Reload(v)
     }  // ↳ Ende von OnDate
+    static void ShelfSaleChecks(){  // ↳ Beobachtet die Regalentscheidung vor dem Saisonschluss im Frühling und Herbst.
+        var start=Valley.Create(263);start.F.Options.Length=7;start.F.Money=500;  // ↳ Fünfter Frühlingstag vor zwei regulären Aktionstagen.
+        Accept(start.SaveBasket([new("pea",1)]));  // ↳ Ein aktiver Fachmarkt hat die Saison ab Beginn beobachtet.
+        while(start.F.Day<4)Accept(start.Finish());  // ↳ Zwischenstand vor der Entscheidung für eine Alternative mit geringerem Vorrat sichern.
+        var v=Reload(start);Accept(v.Finish());  // ↳ Jetzt kommen ausschließlich Gehölze und Sträucher vor der Sommerpause in Frage.
+        var key=v.S.Retail!.Surplus!.Key;var article=Valley.RangeGoods[key];  // ↳ Die Entscheidung muss auf das volle Regal genau eines Artikels fallen.
+        var same=Valley.RangeGoods.Values.First(p=>p.Key!=key&&p.Kind==article.Kind);  // ↳ Eine gleichartige Pflanze bekommt keinen Mitnahmeeffekt.
+        Check(v.OnShelf(key)==2&&v.Off(key)==10&&v.Off(same.Key)==0&&v.BargainFor(key)?.ShelfKey==key&&  // ↳ Die Regalaktion ist auf die gewählte Sorte beschränkt.
+            Valley.RangeGoods.Keys.Count(v.ShelfSaleFor)==1&&v.BargainBoard().First().Contains(article.Name),"Einzelner Restposten vor der Sommerpause");  // ↳ Das Angebot ist im Lieferplan auffindbar.
+        var old=Reload(v);old.S.Retail!.Surplus=null;old=Reload(old);  // ↳ Ein Spielstand ohne Auswahl erhält nach dem Laden keine rückwirkende Aktion.
+        Check(old.Off(key)==0&&!old.ShelfSaleFor(key),"Keine nachträgliche Preissenkung im Altstand");  // ↳ Vorhandene Bestellungen bleiben unberührt.
+        Invalid(v,x=>x.S.Retail!.Surplus=new(x.F.Day-1,key));  // ↳ Ein alter Aktionsbeleg darf nicht weiterwirken.
+        Invalid(v,x=>x.S.Retail!.Surplus=new(x.F.Day,"pea"));  // ↳ Ganzjahresware kann nicht vor einer Saisonpause stehen.
+        var occupied=Reload(start);Accept(occupied.Checkout(occupied.QuoteBasket([new(key,1)])));  // ↳ Eine bereits abgesetzte Pflanze scheidet bei gleicher Kalenderlage aus.
+        Accept(occupied.Finish());occupied=Reload(occupied);  // ↳ Der reale Verkauf bestimmt die folgende Entscheidung.
+        Check(occupied.S.Retail!.Surplus is {} other&&other.Key!=key&&occupied.OnShelf(key)==1&&occupied.Off(key)==0,"Abverkauf vor Bestandsaktion");  // ↳ Ein einzelner verbliebener Topf gilt nicht als voller Überbestand.
+        var single=Euro.Round(v.ListPrice(key,1)*.90m);var pair=Euro.Round(v.ListPrice(key,2)*.90m);  // ↳ Rechnet unabhängig auf den Cent für Einzel- und Gesamtbeleg.
+        decimal cash=v.F.Money,capital=v.S.Retail.Capital;var offer=v.QuoteBasket([new(key,2)]);  // ↳ Beide Kassen vor der Übernahme festhalten.
+        Check(offer.Cost==pair&&v.BasketParts(offer).Single().Sum(t=>t.Amount)==pair&&v.ShelfPrice(key,1)==single,"Beide Töpfe im Aktionsbeleg");  // ↳ Dieselbe Summe steht in der Preisaufschlüsselung.
+        Accept(v.Checkout(offer));v=Reload(v);  // ↳ Beide verkauften Töpfe dürfen keinen zweiten Posten aktivieren.
+        Check(v.OnShelf(key)==0&&v.ShelfSaleFor(key)&&v.PendingPurchase!.Lines.Single().Price==pair&&  // ↳ Die bezahlte Ware liegt unabhängig vom leeren Regal an der Ausgabe.
+            v.F.Money==cash-pair&&v.S.Retail!.Capital==capital+pair,"Aktionspreis nach Laden auf beiden Konten");  // ↳ Das Kapital des Händlers steigt um die volle Zahlung.
+        Accept(v.Finish());v=Reload(v);  // ↳ Der nächste Tag wechselt zum regulären Saisonschluss.
+        Check(v.S.Retail!.Surplus==null&&v.Off(key)==25&&v.PendingPurchase!.Lines.Single().Price==pair,"Kein gestapelter Rabatt und kein neuer Abholpreis");  // ↳ Der alte Beleg wird nicht auf den neuen Rabatt umgerechnet.
+        while(v.F.Day<19){v.F.Forecast="cloud";Accept(v.Finish());}  // ↳ Am fünften Herbsttag endet der Verkauf der milden Saisonpflanzen in zwei Tagen.
+        var autumn=v.S.Retail!.Surplus!.Key;v.F.Forecast="cloud";  // ↳ Die zweitägige Lieferzeit reicht noch für eine Vorbestellung.
+        var request=v.QuotePreorder(autumn,3);  // ↳ Zusätzliche Pflanzen werden nicht aus dem Überbestand geliefert.
+        Check(v.Off(autumn)==10&&request.Block==""&&request.Price==v.ListPrice(autumn,3),"Keine Regalermäßigung auf nachbestellte Ware");  // ↳ Die zwei Regaltöpfe bleiben unberührt.
+        Accept(v.PlacePreorder(request));v=Reload(v);  // ↳ Anfrage und Rabatt können am selben Tag nebeneinander bestehen.
+        Check(v.PreorderOf(autumn)?.Price==request.Price&&v.ShelfSaleFor(autumn)&&v.OnShelf(autumn)==2,"Vorbestellung und Regal getrennt");  // ↳ Der Preis für Lieferantenware bleibt fest.
+        Console.WriteLine("OK RESTPOSTEN · volle und angebrochene Pflanzregale, Einzelpreis, zwei Töpfe, Altstand, Laden, Kassen und Vorbestellung");  // ↳ Belegt nur das tatsächlich getestete Saisonfenster.
+    }  // ↳ Ende der Gegenprobe zur Nachfrage.
     static void SeasonalRange(){  // ↳ Definiert die Aktion SeasonalRange
         string herb=Valley.RangeGoods.Values.First(p=>p.Kind==SupplyKind.Kräuter).Key;  // ↳ Initialisiert herb mit Valley.RangeGoods.Values.First(p=>p.Kind=…
         string shrub=Valley.RangeGoods.Values.First(p=>p.Kind==SupplyKind.Sträucher).Key;  // ↳ Initialisiert shrub mit Valley.RangeGoods.Values.First(p=>p.Kind=…
