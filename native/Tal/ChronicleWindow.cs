@@ -134,7 +134,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     // Headline, title and body of a chronicle notice. The catalogue guarantees titles without separators.
     static (string Head,string Title,string Body) HonourNote(Bulletin note){  // ↳ Definiert HonourNote mit Rückgabetyp (string Head,string Title,string Body)
         var part=note.Text.Split(" · ",3);  // ↳ Initialisiert part mit note.Text.Split(" · ",3)
-        if(part.Length==3&&part[0] is "Auszeichnung" or "Neuer Rang" or "Dorfschau" or "Speisekarte" or "Talgeschichte" or "Anliegen erfüllt")return (part[0],part[1],part[2]);  // ↳ Speisekarte und Talgeschichte halten Nummer, Kapitel oder Anliegen getrennt vom Text.
+        if(part.Length==3&&part[0] is "Auszeichnung" or "Neuer Rang" or "Dorfschau" or "Speisekarte" or "Talgeschichte" or "Anliegen erfüllt")return (part[0],part[1],part[2]);  // ↳ Auch bei der Speisekarte bleibt die Liniennummer getrennt vom frei gewählten Sortennamen. Talgeschichte und Dank halten Kapitel oder Anliegen getrennt vom Text.
         return part.Length>1?("Hofchronik",part[0],note.Text[(part[0].Length+3)..]):("Hofchronik",noticeNames[(int)note.Kind],note.Text);  // ↳ Liefert je nach part.Length>1 entweder ("Hofchronik"… oder ("Hofchronik"…
     }  // ↳ Ende von HonourNote
     // What a chronicle card shows below its title: the entry and where the farm stands with it.
