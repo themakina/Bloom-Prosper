@@ -34,7 +34,7 @@ public sealed class SkillBook  // ↳ Gespeicherte Erfahrung und erreichte Stufe
         "hoe" or "sow" or "water" or "weed" or "feed" or "harvest" or "pick" or "plant" or "roots" or "uproot" or "mow" or "prune" or "nurse"  // ↳ Beetarbeit und Obstbäume.
             or "save_seed" or "cross" or "blend" or "sift" or "tie"=>Fields[0],  // ↳ Saatgut, Kreuzung, Kompost und Strauß binden zählen zum Gärtnern.
         "hen_feed" or "hen_water" or "hen_care" or "hen_collect" or "hen_breed"  // ↳ Hühner versorgen, pflegen, Eier sammeln und brüten lassen.
-            or "fish_filter" or "fish_catch" or "fish_stock" or "fish_clean" or "fish_feed"=>Fields[1],  // ↳ Teich anlegen, angeln, besetzen, pflegen und zufüttern.
+            or "fish_filter" or "fish_catch" or "fish_stock" or "fish_clean" or "fish_feed" or "fish_probe" or "fish_skim"=>Fields[1],  // ↳ Teich anlegen, angeln, besetzen, pflegen, zufüttern, Wasser messen und Laub abschöpfen.
         "cook" or "jar"=>Fields[2],  // ↳ Einkochen und fertige Gläser abholen.
         "sell" or "handout" or "load" or "deliver" or "return" or "unload" or "packrun" or "collect_goods" or "receive_goods"  // ↳ Verkauf, Dorfrunde, Laden, Einlagern und Transport.
             or "vase_set" or "vase_collect"=>Fields[3],  // ↳ Sträuße im Dorf aufstellen und wieder einsammeln.
