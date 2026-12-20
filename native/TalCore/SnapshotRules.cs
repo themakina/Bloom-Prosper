@@ -64,6 +64,7 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
             }else Require(sites.GetValueOrDefault(native.Id) == native, "Ortskern oder Starthof");  // ↳ Ende von Bedingung native.Kind=="wood"&&native…
         }  // ↳ Ende von Schleife über original.S.Sites
         Require(s.Fallen>=0 && s.Trees.Count==s.Sites.Count(x=>x.Kind=="apple")&&s.Trees.DistinctBy(x=>x.Id).Count()==s.Trees.Count,"Streuobst");  // ↳ Prüft „Streuobst“
+        Require(s.Trees.All(t=>(uint)t.BoughMemory<(1u<<(3*FruitTree.Spurs))),"Fruchtzweige");  // ↳ Keine unsichtbaren Bits außerhalb der sechs Zweigverläufe.
         foreach(var t in s.Trees)  // ↳ Verarbeitet jedes t aus s.Trees
             Require(sites[t.Id].Kind=="apple"&&t.Days>=0&&t.Days<f.Day&&t.LastPick>=0&&t.LastPick<=t.Days&&t.Frost is >=0 and <=FrostLedger.Blossom&&  // ↳ Prüft „Baumzustand“
                 t.Moisture is >=0 and <=4&&(t.Fruit==0?t.RipeDay==0:Valley.ValidFruit(t,sites[t.Id])&&  // ↳ Ergänzt die Argumente von Require
