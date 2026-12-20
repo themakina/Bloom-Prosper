@@ -940,6 +940,8 @@ Vom Beet aus findest du im Handel die freie Ernte der passenden Kultur und Güte
 >
 > Öffne im Saatplan **Absatz prüfen → Verkaufswege**. Sechs erwartete Erbsen, davon vier für einen Vertrag eingeplant, lassen zwei für andere Käufer übrig. Eine Anfrage über drei Erbsen kannst du mit diesen beiden allein nicht erfüllen. Prüfe Frist und Güte und sieh im Lager nach, ob eine passende Charge bis zur Übergabe hält.
 >
+> Wenn die letzte freie Ware verkauft ist, entfällt die Überschusswarnung. Der offene Teil deiner künftigen Ernte braucht weiterhin einen Käufer. Achte auch auf einen Güteverlust durch Frost und vergleiche die einzelnen Abende unter **Für Abholung**.
+>
 > Die Übersicht nennt den heutigen Preis für das erste Stück. Ein Verkauf kann den Kurs schon für das zweite Stück verändern. Die Dorfvorräte zeigen, wie viel der Ort heute eingelagert hat. Die Vorschau verkauft und reserviert nichts.
 
 **Was mache ich, wenn das Saatziel belegt ist?** Im Saatplan siehst du den Grund, den gemerkten Abstand und wie viel Saat frei oder noch abzuholen ist. Über **Transport und Ausgabe** erreichst du die bezahlte Restmenge auch bei belegtem Ziel. Fordere die nächste Fahrt an. Mit **Anderes Beet wählen** kannst du einen freien Bereich doppelt anklicken. Öffne **Saatgut wählen → Bedarf & Einkauf** und prüfe die Menge für die neue Fläche. Erst deine Freigabe startet die Aussaat. Hast du eine Portion Erbsen zu Hause und holst sechs weitere ab, bleiben nach der Aussaat von zwei Portionen noch fünf frei.
@@ -1152,6 +1154,8 @@ Beim Feilschen gilt das Gebot je Stück. Für zwei Äpfel zu je 1,20 € erhält
 Für drei tägliche Termine hast du je eine volle Ladung in B, A und Premium. Alle drei halten bis zum letzten Abend. Mit B schaffst du alle Lieferungen. Mit A fehlt dir am dritten Abend Ware, mit Premium schon am zweiten. Vergleiche **Gesamtplan** und **Je Abend**. Die Vorschau reserviert keine Ware. Erst **Vertrag schließen** bindet deine Wahl.
 
 Schließt du an Tag 10 für drei Termine alle zwei Tage ab, kommt der Betrieb mit der Vorgabe abends an Tag 13, 15 und 17. Eine Fehlmenge verschiebt keinen Termin. Nach dem Laden siehst du die verbleibenden Termine mit ihren ursprünglichen Nummern. Bei Gefahr führt **Hofbuch → Übersicht → Lieferungen** zum Vertrag.
+
+**In Entwicklung · Welche Stückzahl passt zu meinem Vorrat?** Wähle neben dem ersten Abholtag die Menge je Termin. Hast du fünf haltbare Radieschen und zwei Termine, kannst du zweimal zwei sicher abgeben. Bei zweimal drei fehlt am zweiten Abend eines. Mit **Teilmenge zulassen** bezahlt der Betrieb dann die beiden übrigen Radieschen. Die vereinbarte Strafe fällt trotzdem an.
 
 **Welchen Abstand kann ich einhalten?** Vergleiche vor dem Abschluss die Spalten **Lager**, **Ernte**, **Soll**, **Saldo** und **Verfall**. Der Saldo vergleicht den Bedarf bis zum jeweiligen Abend mit den bis dahin nutzbaren Mengen. Der Verfall zeigt den ungenutzten Rest, der seit dem vorherigen Termin seine Haltbarkeit verliert. Im Saldo ist er schon berücksichtigt. Ein späterer Überschuss schließt eine frühere Lücke nicht. Ein längerer Abstand gibt dir mehr Zeit für Pflege und Einlagerung. Früh geerntete Ware kann in der Zwischenzeit verderben. Bei kurzen Abständen muss der nächste Vorrat schneller bereitliegen.
 
