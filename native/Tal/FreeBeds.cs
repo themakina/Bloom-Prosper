@@ -122,7 +122,7 @@ public static partial class Crops  // ↳ Definiert die Klasse Crops
                 float h=bank.Height(p,variant,out float distance,out float level);  // ↳ Bestimmt Randhöhe und Erdton aus dem gemeinsamen Verlauf.
                 var tone=new Color("e6c6ab").Lerp(new Color("fffaf1"),level);  // ↳ Gibt dem äußeren Saum einen wärmeren Erdton.
                 id=Add(new(p.X,h,p.Y),V.Up,Tint(tone,.76f+h*2.05f+.035f*MathF.Sin(15*level)));  // ↳ Beginnt aufwärts, damit die Dreiecke eindeutig gewickelt sind.
-                step.Add(scale*Math.Min(.095f,.018f+.56f*Math.Max(0,distance-.066f)));  // ↳ Stützt die Absätze eng und weitet das Netz erst nach innen.
+                step.Add(scale*.018f+.56f*Math.Max(0,distance-.066f));  // ↳ Auch bei gröberem Netz wächst die Schrittweite langsamer als der Randabstand.
                 cache.Add(p,id);return id;  // ↳ Verknüpft Höhe und Netzdichte.
             }  // ↳ Ende der Stützpunktprobe.
             Vector2 Point(int i)=>new(positions[i].X,positions[i].Z);  // ↳ Betrachtet die Kantenlängen in der Beetebene.
@@ -131,19 +131,21 @@ public static partial class Crops  // ↳ Definiert die Klasse Crops
                 return length>limit*limit?length:0;  // ↳ Null belässt die Kante ungeteilt.
             }  // ↳ Ende der Kantenprüfung.
             int Mid(int a,int b)=>Sample((Point(a)+Point(b))*.5f);  // ↳ Nutzt exakt den gleichen Mittelpunkt in beiden Richtungen.
-            void Fill(int a,int b,int c){  // ↳ Unterteilt lange Kanten bis zur örtlich geforderten Auflösung.
+            void Fill(int a,int b,int c,int depth=0){  // ↳ Unterteilt lange Kanten bis zur örtlich geforderten Auflösung.
                 if(positions.Count>limit||near.Count>3*limit)return;  // ↳ Den gesamten Entwurf anschließend gleichmäßig gröber aufbauen, ohne Lücken zu zeichnen.
+                if(a==b||b==c||c==a)return;  // ↳ Bei gleicher Position ist die Teilfläche leer.
+                if(depth>=32){Face(a,b,c);return;}  // ↳ Beendet auch bei Rundungsgrenzen die Teilung und behält die Restfläche.
                 float x=Split(a,b),y=Split(b,c),z=Split(c,a);  // ↳ Entscheidet allein anhand gemeinsamer Endpunkte.
                 if(x+y+z==0){Face(a,b,c);return;}  // ↳ Übernimmt die fertige Teilfläche mit korrekter Schattenseite.
                 if(x>0&&y>0&&z>0){  // ↳ Viertelt bei großen Innenflächen alle drei Kanten zugleich.
                     int ab=Mid(a,b),bc=Mid(b,c),ca=Mid(c,a);  // ↳ Teilt jede gemeinsame Strecke nur einmal.
-                    Fill(a,ab,ca);Fill(ab,b,bc);Fill(ca,bc,c);Fill(ab,bc,ca);  // ↳ Schließt auch das mittlere Dreieck.
+                    Fill(a,ab,ca,depth+1);Fill(ab,b,bc,depth+1);Fill(ca,bc,c,depth+1);Fill(ab,bc,ca,depth+1);  // ↳ Schließt auch das mittlere Dreieck.
                     return;  // ↳ Verhindert eine doppelte Überdeckung.
                 }  // ↳ Ende der gleichmäßigen Verfeinerung.
                 if(y>x&&y>=z)(a,b,c)=(b,c,a);  // ↳ Bringt die längste noch zu teilende Kante nach vorn.
                 else if(z>x&&z>y)(a,b,c)=(c,a,b);  // ↳ Beachtet auch die schließende Strecke.
                 int m=Mid(a,b);  // ↳ Teilt bei unterschiedlichen Dichten nur die benötigte Kante.
-                Fill(a,m,c);Fill(m,b,c);  // ↳ Behält schmale Spitzen und Buchten innerhalb der Kontur.
+                Fill(a,m,c,depth+1);Fill(m,b,c,depth+1);  // ↳ Behält schmale Spitzen und Buchten innerhalb der Kontur.
             }  // ↳ Ende der örtlichen Verfeinerung.
             for(;;scale*=2){  // ↳ Nur die Darstellungsauflösung ändert sich, alle Originalpunkte bleiben erhalten.
                 for(int i=0;i<triangles.Length;i+=3)Fill(Sample(rim[triangles[i]]),Sample(rim[triangles[i+1]]),Sample(rim[triangles[i+2]]));  // ↳ Der Rand ist auf allen Stufen identisch.

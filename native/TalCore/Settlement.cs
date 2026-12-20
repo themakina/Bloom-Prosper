@@ -15,10 +15,11 @@ public sealed class SettlementBook  // ↳ Behält pro Zuwachs drei Belege sowie
 public sealed partial class Valley  // ↳ Das Wohnviertel verändert weder die Käuferkonten noch die Grundstücke.
 {  // ↳ Beginn der Ortsentwicklung
     public const int HomeLimit=16;  // ↳ Begrenzt die Zahl der Häuser im zusätzlichen Viertel.
-    const int SettlementDays=3,SettlementGoal=50;  // ↳ Ein weiteres Haus setzt drei aufeinanderfolgende Tage mit jeweils mindestens 50 Punkten voraus.
+    const int SettlementDays=3,SettlementGoal=50,PointsPerEuro=5;  // ↳ Ein weiteres Haus setzt drei aufeinanderfolgende Tage mit jeweils mindestens 50 Punkten voraus.
     static int InitialHomes(uint seed)=>3*(1+(int)(Mix(seed,315)%3));  // ↳ Leitet drei, sechs oder neun Häuser ohne Verbrauch anderer Zufallsfolgen ab.
     public int QuarterSize=>InitialHomes(S.Seed)+(S.Settlement?.Progress.Count??0)/SettlementDays;  // ↳ Der Bildaufbau liest die Größe ohne Listen, Suchen oder neue Objekte.
-    static int HousingDemand(int attraction,decimal trade)=>Math.Min(100,attraction+(int)Math.Min(60m,decimal.Floor(trade*5)));  // ↳ Je 20 Cent Hofkauf bringen einen Punkt bis höchstens 60 Handelspunkten.
+    static int HousingDemand(int attraction,decimal trade)=>Math.Min(100,attraction+(int)Math.Min(60m,decimal.Floor(trade*PointsPerEuro)));  // ↳ Je 20 Cent Hofkauf bringen einen Punkt bis höchstens 60 Handelspunkten.
+    internal static decimal RemainingPurchases(int attraction,decimal trade)=>Math.Max(0,(SettlementGoal-attraction)/(decimal)PointsPerEuro-trade);  // ↳ Zieht bereits bezahlte Cent vor der Rundung ab, auch wenn sie noch keinen vollen Punkt ergeben.
     static decimal FarmPurchases(State state,int day){  // ↳ Liest ausschließlich die verbuchten Käufe beim Hof.
         decimal sum=0;  // ↳ Fehlende Haushaltseinträge früherer Höfe stehen für keinen nachgewiesenen Kauf.
         if(state.Budgets is {} book)foreach(var entry in book.Entries)if(entry.Day==day)sum+=entry.Farm;  // ↳ Fachmarktumsatz, Löhne und bloße Angebote bleiben außen vor.
@@ -44,7 +45,7 @@ public sealed partial class Valley  // ↳ Das Wohnviertel verändert weder die 
         string name=homes switch{<6=>"Weiler",<9=>"Dorf",<13=>"Großdorf",_=>"Kleinstadt"};  // ↳ Die Größenklasse folgt der wirklichen Belegung.
         int next=homes>=zoned?0:F.Day+SettlementDays-streak;  // ↳ Der Einzug erfolgt frühestens am Morgen nach der vollständigen Folge.
         string reason=homes>=HomeLimit?"Alle Wohnplätze sind belegt.":homes>=zoned?"Baugrenze erreicht. Erhöhe sie für weitere Häuser.":  // ↳ Unterscheidet die endgültige und die selbst gewählte Grenze.
-            demand<SettlementGoal?$"Noch {SettlementGoal-demand} Punkte für heute. Mehr Kulturen oder Hofverkäufe helfen.":  // ↳ Gibt bei zu geringer Nachfrage einen konkreten Ansatz.
+            demand<SettlementGoal?$"Heute fehlen {SettlementGoal-demand} von {SettlementGoal} Punkten. Bei gleicher Anziehung reichen {Euro.Show(RemainingPurchases(attraction,trade))} mehr an Hofkäufen.":  // ↳ Gibt bei zu geringer Nachfrage einen konkreten Ansatz.
             $"Heute genug Nachfrage. Noch {SettlementDays-streak} gute Tagesabschlüsse bis zum Einzug.";  // ↳ Der laufende Tag zählt erst nach dem Abschluss.
         return new(homes,homes,name,demand,attraction,trade,next,reason,zoned,InitialHomes(S.Seed),streak);  // ↳ Jedes Haus hat einen Bewohner, ohne einen zusätzlichen Käufer zu erzeugen.
     }  // ↳ Ende der Ortsvorschau

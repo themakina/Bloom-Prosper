@@ -1,9 +1,71 @@
 using Godot;  // ↳ Sendet die Eingaben über das normale Spielfenster.
 namespace Tal;  // ↳ Prüft die Bedienung gemeinsam mit den übrigen Spielproben.
 
+public partial class Hud  // ↳ Liest für die Bedienprobe nur die gewählten Beetnummern.
+{
+    internal int ComparedDensitySite=>densitySite;  // ↳ Der Dichtevergleich ändert noch keinen Auftrag.
+    internal int SoleCarePoint=>carePoints.Count==1?carePoints[0]:0;  // ↳ Genau ein markierter Pflegebereich muss zum Treffer passen.
+}
+
 public partial class Main  // ↳ Verwendet die echte Kamera, Bauleiste und Welt.
 {  // ↳ Beginn der freien Bauprobe.
+    IEnumerable<int> FineHitChecks(){  // ↳ Zwei disjunkte Grundflächen teilen dieselbe Meterzelle in beiden Baureihenfolgen.
+        foreach(bool lampFirst in new[]{false,true}){  // ↳ Die Reihenfolge in der Objektliste darf keinen Treffer entscheiden.
+            var farm=Valley.Create(263);var shared=new Cell(0,3);  // ↳ Der Mittelpunkt der Leuchte liegt am linken Rand dieser Zelle.
+            Site Light(int x)=>new(0,"lamp",shared,0,0){Pivot=new FinePoint(x,50)};  // ↳ Eine Leuchte beansprucht einen Meter um ihre wirkliche Mitte.
+            if(lampFirst)Must(farm.BuildSite(Light(10)).Ok,"Leuchte vor dem Beet");  // ↳ Ihr rechter Rand liegt bei 60 Zentimetern.
+            Must(farm.PrepareBeds([new(80,300),new(280,300),new(280,400),new(80,400)],PlotStyle.InkBed).Ok,"Freies Beet ab 80 Zentimetern");  // ↳ Lässt zwanzig Zentimeter freien Boden zwischen Leuchte und Erde.
+            farm.Advance(100);  // ↳ Führt den echten Auftrag zum Anlegen des Beetes aus.
+            Must(!farm.Busy&&farm.F.Tiles.Count==1&&farm.Order("walk",farm.Home.Door).Ok,"Beet vor der Auswahl fertigstellen");  // ↳ Die Spielfigur verlässt den Prüfausschnitt.
+            farm.Advance(100);  // ↳ Die Auswahl gilt jetzt den Objekten und keinem Gespräch.
+            if(!lampFirst)Must(farm.BuildSite(Light(10)).Ok,"Leuchte nach dem Beet");  // ↳ Prüft den umgekehrten Ablauf mit demselben Abstand.
+            var lamp=farm.S.Sites.Single(b=>b.Kind=="lamp"&&b.Owner==0);  // ↳ Prüft die echte versetzbare Leuchte.
+            Must(farm.CheckSite(Light(30),lamp.Id).Ok&&!farm.CheckSite(Light(31),lamp.Id).Ok,"Randkontakt und ein Zentimeter Überschneidung");  // ↳ Eine genaue Kante ist zulässig, ein Zentimeter im Beet nicht.
+            LoadWorld(ValleyStore.Decode(ValleyStore.Encode(farm)));Open("");  // ↳ Benutzt die unveränderte gespeicherte Geometrie.
+            var bed=V.S.Sites.Single(b=>b.Kind=="bed"&&b.Owner==0);  // ↳ Unterscheidet den Beetanker vom getroffenen Randstreifen.
+            Must(bed.Has(shared)&&bed.At!=shared&&V.At(shared)?.Id==lamp.Id,"Leuchte und Beet teilen einen Meter");  // ↳ Eine reine Zellabfrage würde hier die Leuchte liefern.
+            World.Focus(new(.5f,0,3.5f),9);World.Pitch=1.28f;World.Yaw=0;World.Camera(V,0,true);World.Display(V,0,true);yield return 0;  // ↳ Richtet die echte Kamera auf beide Seiten des schmalen Zwischenraums.
+            Vector2 Point(float x)=>World.Eye.UnprojectPosition(World.OnGround(new(x,0,3.5f)));  // ↳ Misst den Bildschirmort von der tatsächlichen Bodenhöhe aus.
+            var earth=Point(.92f);var bulb=Point(.1f);var gap=Point(.7f);  // ↳ Alle drei Ziele liegen in derselben Zelle.
+            Must(ToCell(gap,out var miss)==shared&&miss==null,"Freier Boden neben der Leuchte");  // ↳ Keine Auswahl nur aufgrund eines gemeinsam berührten Meters.
+            Must(ToCell(earth,out var plant)==shared&&plant?.Id==bed.Id&&ToCell(bulb,out var light)==shared&&light?.Id==lamp.Id,"Getrennte Sichttreffer");  // ↳ Prüft Objekt und unveränderte Bodenkoordinate gemeinsam.
+            void ClickObject(Vector2 point,MouseButton button,bool twice=false){  // ↳ Sendet die normalen Druck- und Loslassereignisse des Spielfensters.
+                Must(!Ui.Covered(point),"Objekt unter einer Bedienfläche");QaInput=true;  // ↳ Kein Zugriff durch geöffnete Leisten.
+                try{  // ↳ Der Test darf den Eingabeschutz nicht dauerhaft aufheben.
+                    foreach(bool down in new[]{true,false})_Input(new InputEventMouseButton{Position=point,ButtonIndex=button,Pressed=down,DoubleClick=down&&twice});  // ↳ Nur der Druck trägt das Doppelklickmerkmal.
+                }finally{QaInput=false;}  // ↳ Beendet die künstliche Eingabe.
+            }
+            ClickObject(bulb,MouseButton.Left);Must(Panel=="info"&&Selected==lamp.Id,"Leuchte anklicken");Open("");yield return 0;  // ↳ Die Leuchte bleibt trotz benachbarter Erde zugänglich.
+            ClickObject(earth,MouseButton.Left);Must(Panel=="info"&&Selected==bed.Id,"Beet am freien Rand anklicken");Open("");yield return 0;  // ↳ Prüft den Inspektor ohne Kamerasprung.
+            ClickObject(earth,MouseButton.Right);Must(Panel=="context"&&Selected==bed.Id,"Beetmenü am freien Rand");Open("");yield return 0;  // ↳ Der Rechtsklick öffnet das passende Objektmenü.
+            Hit("Saatgut");yield return 0;Hit("Radieschen");yield return 0;Hit("Dichtewirkung");yield return 0;  // ↳ Beginnt ohne vorgewähltes Beet.
+            ClickObject(bulb,MouseButton.Left);yield return 0;Must(Ui.ComparedDensitySite==0,"Leuchte ist kein Dichtevergleich");  // ↳ Der Nachbar in derselben Zelle darf nicht mitgewählt werden.
+            ClickObject(earth,MouseButton.Left);yield return 0;Must(Ui.ComparedDensitySite==bed.Id,"Dichtevergleich am Beetrand");  // ↳ Der Vergleich nutzt die tatsächliche Beetfläche.
+            Hit("Zur Saatwahl");yield return 0;Hit("Punktsaat");yield return 0;  // ↳ Wechselt aus der reinen Vergleichsansicht zum einzelnen Saatpunkt.
+            int available=V.FreeSeed("radish");  // ↳ Die Vorschau darf noch keine Portion reservieren.
+            ClickObject(gap,MouseButton.Left);yield return 0;Must(PointSeedBed==0&&SeedPoints.Count==0,"Keine Saat im Zwischenraum");  // ↳ Eine leere Stelle bleibt trotz gemeinsamer Zelle frei.
+            var seed=World.Eye.UnprojectPosition(World.OnGround(new(.92f,0,3.5f))+Vector3.Up*Architecture.BedLift(bed));  // ↳ Projiziert wie bei der freien Punktsaat auf die Beetoberfläche.
+            ClickObject(seed,MouseButton.Left);yield return 0;  // ↳ Setzt einen Punkt zwölf Zentimeter vom freien Rand.
+            var offset=PlantOffset.At(new System.Numerics.Vector2(.92f,3.5f)-bed.Form!.Centre);  // ↳ Die Position bleibt relativ zum echten Beetmittelpunkt erhalten.
+            Must(PointSeedBed==bed.Id&&SeedPoints.Count==1&&SeedPoints[0]==offset&&!V.Busy&&V.FreeSeed("radish")==available,"Punktsaat ohne Raster oder Vorabbuchung");  // ↳ Prüft Beet, Zentimeter und Vorrat gemeinsam.
+            Hit("Punkte säen");yield return 0;Drain();  // ↳ Erst die Freigabe verbraucht eine Portion.
+            Must(V.F.Find(bed.Id) is {Crop:"radish",SpotCount:1}&&V.FreeSeed("radish")==available-1,"Eine Pflanze im gewählten Beet");  // ↳ Das falsche Objekt in derselben Zelle bleibt unberührt.
+            V.F.Find(bed.Id)!.Weed=true;SwitchTool("weed");yield return 0;Hit("Pflegepunkte");yield return 0;  // ↳ Prüft den gleichen Standort mit einer ausführbaren Pflegearbeit.
+            World.Focus(new(.5f,0,3.5f),9);World.Pitch=1.28f;World.Yaw=0;World.Camera(V,0,true);World.Display(V,0,true);yield return 0;  // ↳ Stellt nach dem Auftrag den vorherigen Bildausschnitt wieder her.
+            ClickObject(bulb,MouseButton.Left);yield return 0;Must(!Ui.HasAction("Auswahl prüfen"),"Keine Pflege an der Leuchte");  // ↳ Ein Klick auf das Modell darf das Beet nicht markieren.
+            ClickObject(earth,MouseButton.Left);yield return 0;  // ↳ Markiert den schmalen Beetstreifen neben der Leuchte.
+            Must(Ui.SoleCarePoint==bed.Id&&Ui.HasAction("Auswahl prüfen")&&!V.Busy&&V.F.Find(bed.Id)!.Weed,"Nur das getroffene Beet zur Pflege vorgemerkt");  // ↳ Keine Arbeit vor der Freigabe.
+            Hit("Punkte verwerfen");yield return 0;  // ↳ Ohne Übergabe an die Morgenrunde bleibt das Beet unangetastet.
+            Must(!Ui.PickingCare&&Tool=="look"&&Panel=="","Zurück in der Objektauswahl");  // ↳ Ein Folgegriff darf keinen weiteren Pflegepunkt setzen.
+            earth=Point(.92f);  // ↳ Nach möglicher Kamerafahrt dieselbe Bodenstelle neu projizieren.
+            Must(PointTarget(earth)?.Id==bed.Id,"Nach der Pflege denselben Beetrand treffen");  // ↳ Die eigene Aussaat verdeckt das Beet nicht.
+            ClickObject(earth,MouseButton.Left);yield return 0;  // ↳ Erst der zweite Weltklick trägt das Doppelklickmerkmal, der vorangehende Abbruch gehört zum Fenster.
+            ClickObject(earth,MouseButton.Left,true);Must(Panel=="info"&&Selected==bed.Id&&World.Pitch<.8f,"Doppelklick auf den Beetrand");  // ↳ Der Doppelklick zentriert ebenfalls das richtige Objekt.
+        }
+        GD.Print("OK FEINTREFFER · Leuchte, freier Boden und Beetrand in einem Meter, beide Baufolgen, Randkontakt, Laden, drei Klickarten, Dichtevergleich, Punktsaat und Pflegepunkte");  // ↳ Meldet erst nach beiden gespeicherten Höfen Erfolg.
+    }
     IEnumerable<int> FreeBuildChecks(){  // ↳ Prüft Weltklick, Kollision, Rasterwahl und Kurvenenden.
+        foreach(var frame in FineHitChecks())yield return frame;  // ↳ Prüft die feine Objektauswahl vor dem bisherigen Baustand.
         LoadWorld(Valley.Create(263));V.F.Money=500;  // ↳ Verwendet denselben Garten wie die Abstandsprobe im Kern.
         World.Focus(new(1,0,3),23);World.Pitch=1.15f;World.Yaw=0;World.Camera(V,0,true);yield return 0;  // ↳ Richtet die Kamera auf beide Bauplätze aus.
         void MouseAt(float x,float z,bool down){  // ↳ Verwandelt eine bekannte Bodenposition in eine tatsächliche Mauseingabe.

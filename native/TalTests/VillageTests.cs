@@ -132,10 +132,27 @@ static class VillageTests  // ↳ Definiert die Klasse VillageTests
         sale=Reload(sale);var sold=sale.Settlement();  // ↳ Prüft die Nachfrage aus gespeicherten Buchungen.
         Check(!sale.Busy&&sale.Stock==0&&purse-sale.S.People[2].Wallet==order.Value&&sold.Trade==order.Value&&  // ↳ Gleicht den Kauf direkt mit dem Geldbeutel ab.
             sold.Demand==Math.Min(60m,decimal.Floor(order.Value*5)),"Hofkauf und Nachfrage nach Laden");  // ↳ Verhindert Mehrfachzählung und Rundung auf ganze Euro.
+        var before=ValleyStore.Encode(sale);  // ↳ Der Hinweis soll den heutigen Fehlbetrag zeigen, ohne einen Verkauf auszulösen.
+        Check(initial.Reason.Contains(Bloom.Euro.Show(10m))&&Valley.RemainingPurchases(0,0)==10m,"Offene Hofkäufe am leeren Hof");  // ↳ Ohne weitere Anziehung tragen zehn Euro den Tag.
+        Check(Valley.RemainingPurchases(30,3.79m)==.21m&&Valley.RemainingPurchases(30,3.99m)==.01m&&Valley.RemainingPurchases(30,4m)==0,  // ↳ Ein angefangener Punkt ist bereits teilweise bezahlt.
+            "Hofkäufe vor der Punktrundung anrechnen");  // ↳ Die Vorschau darf keinen schon bezahlten Cent erneut verlangen.
+        Check(Valley.RemainingPurchases(50,0)==0&&Valley.RemainingPurchases(sold.Attraction,sold.Trade)==Math.Max(0,10m-order.Value),  // ↳ Ein erreichter Schwellenwert erzeugt keinen negativen Bedarf.
+            "Genügend Anziehung oder gelieferte Ware nach Laden");  // ↳ Die wirkliche Bestellung kann bereits den ganzen Tag decken.
+        Check(sale.Settlement()==sold&&ValleyStore.Encode(sale).SequenceEqual(before),"Ortsauskunft ohne Buchung");  // ↳ Auch mehrfaches Öffnen bleibt ohne Wirkung.
+        Console.WriteLine("OK ORTSBEDARF · Rest bis 50 Punkte, Centgrenzen, Lieferung nach Laden und wiederholte Auskunft ohne Buchung");  // ↳ Belegt ausschließlich die bedingte Tagesrechnung.
         Console.WriteLine("OK ORTSWACHSTUM · Hofkauf, Baustopp, drei Tagesabschlüsse mit Laden, eine neue Adresse, durchgehende Haustürwege und Marktbummel");  // ↳ Belegt nur die abgeschlossenen Prüfschritte.
     }
 
     static void LocalNameChecks(){  // ↳ Prüft Übernahme und Ablehnung unabhängig vom Vorhandensein eines lokalen Modells.
+        var other=Reload(Valley.Create(263,"Jette"));  // ↳ Ein Hof ohne Namensliste darf auch einen anderen Spielernamen tragen.
+        Check(other.S.LocalNames==null&&other.Player.Name=="Jette"&&!other.CanName(0,"Jette"),"Spielername im unveränderten Ortsformat");  // ↳ Dieser Name ist für eine neue Auswahl bereits belegt.
+        Check(Valley.NameVariants==95,"Anzahl der Namensvarianten");  // ↳ Prüft die vollständige Kombination von 19 Buchstaben und fünf Stilen.
+        foreach(int target in new[]{-1,0}){  // ↳ Kontrolliert Ortsnamen und Vornamen getrennt.
+            var contexts=Enumerable.Range(0,Valley.NameVariants).Select(i=>other.NameContext(target,i)).ToArray();  // ↳ Erzeugt nur die tatsächlichen Aufgaben, ohne das Modell zu starten.
+            var loaded=Reload(other);  // ↳ Der nächste Zugriff rekonstruiert dieselbe Folge aus dem gespeicherten Hof.
+            Check(contexts.Distinct().Count()==95&&contexts.SequenceEqual(Enumerable.Range(0,95).Select(i=>loaded.NameContext(target,i))),"Unterschiedliche Vorgaben und gleiche Reihenfolge nach Laden");  // ↳ Weder Wiederholungen noch eine Verschiebung nach dem Laden sind erlaubt.
+        }  // ↳ Die Modellantwort selbst darf bei unterschiedlichen Vorgaben gleich ausfallen.
+        Console.WriteLine("OK NAMENSFOLGE · je 95 verschiedene Vorgaben für Ort und Person, identisch nach Laden");  // ↳ Die Gegenprobe benötigt keine Modellverbindung.
         var v=Valley.NewFarm(263);  // ↳ Startet mit der normalen Belegung desselben Orts.
         string founding=v.S.Village;  // ↳ Hält die ursprüngliche Bezeichnung für den Vergleich der Chronik fest.
         var home=v.QuarterHomes()[0];  // ↳ Der erste Wohnplatz hat einen festen Namen, Standort und eine Hausnummer.

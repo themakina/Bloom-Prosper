@@ -47,14 +47,19 @@ public partial class Hud
         ClearNameRequest();visitQuarter=false;nameTarget=target;  // ↳ Beim Zielwechsel wird niemals automatisch angefragt.
         if(target>=0)shownNeighbour=target;  // ↳ Der Bewohnerreiter kehrt zum gewählten Haus zurück.
     }
+    internal void ResetNameTries(){  // ↳ Beim Laden eines Hofs beginnt die Auswahl auch bei identischem Weltwert und Spieltag von vorn.
+        LeaveNames();namePeriod=default;Array.Clear(nameTries);  // ↳ Verwirft offene Vorschläge und alle Versuchszähler des vorigen Hofs.
+    }  // ↳ Ein bloßer Fensterwechsel behält die aktuelle Folge bei.
     void RequestTownName(){  // ↳ Nur der bewusste Tastendruck darf den Dienst aufrufen.
         if(nameJob!=null||nameTarget< -1||nameTarget>=V.QuarterSize||App.Panel!="settlement"||!NamesAllowed)return;  // ↳ Verhindert Doppelanfragen und veraltete Eingaben.
         ClearNameRequest();  // ↳ Eine weitere Variante ersetzt lediglich die Vorschau.
         if(namePeriod!=(S.Seed,F.Day)){namePeriod=(S.Seed,F.Day);Array.Clear(nameTries);}  // ↳ Der neue Tag beginnt für alle Wohnplätze bei der ersten Variante.
-        if(nameTries[nameTarget+1]>=256){nameMessage="Heute sind alle Varianten für dieses Ziel geprüft.";return;}  // ↳ Überschreitet den erlaubten Variantenbereich nicht.
+        if(nameTries[nameTarget+1]>=Valley.NameVariants){nameMessage="Alle Varianten für dieses Ziel aufgebraucht. Versuche es morgen erneut.";return;}  // ↳ Kein erneuter Versand derselben Kombination in dieser Tagesfolge.
+        var load=LocalLoad();  // ↳ Eine einzige Lastmessung gilt für die Anzeige und für die Anfrage.
+        if(load.Budget(Device,V.Policy("creative").Tier)==0){nameMessage=load.Limit(Device);return;}  // ↳ Ein gesperrtes Gerät verbraucht keinen Versuch und meldet die konkrete Grenze.
         nameWorld=V;nameDevice=Device;nameRevision=S.Intelligence!.SettingsRevision;nameBefore=CurrentName();  // ↳ Merkt sich Hof, Profil und bisherigen Namen nur in der Oberfläche.
         nameStop=new(TimeSpan.FromSeconds(Device.Seconds));  // ↳ Die eigentliche Last- und Modellprüfung übernimmt der gemeinsame lokale Dienst.
-        nameJob=V.SuggestName(nameTarget,nameTries[nameTarget+1]++,Device,LocalLoad(),nameStop.Token,probeService);  // ↳ Übergibt nur die Zielnummer und die vom Spieler ausgelöste Variante.
+        nameJob=V.SuggestName(nameTarget,nameTries[nameTarget+1]++,Device,load,nameStop.Token,probeService);  // ↳ Zählt erst nach bestandener Lastprüfung die angeforderte Variante.
         PollTownName();  // ↳ Bereits abgewiesene Aufträge brauchen keinen weiteren Bildaufbau.
     }
     void PollTownName(){  // ↳ Wertet die Antwort auf dem Spielthread aus.

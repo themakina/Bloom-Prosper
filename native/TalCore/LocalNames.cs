@@ -4,22 +4,29 @@ namespace Tal;  // ↳ Die Anfrage gehört zum Spielkern und setzt keine Benutze
 
 public sealed partial class Valley  // ↳ Holt auf Wunsch einen Entwurf ohne Änderung des Ortes oder seiner Bewohner.
 {  // ↳ Nur die bestehende Namensverwaltung darf einen geprüften Vorschlag später übernehmen.
+    const string NameLetters="ABCDEFGHJKLMNPRSTVW";  // ↳ Die 19 Anfangsbuchstaben werden je Stilrichtung einmal angeboten.
+    static readonly string[] placeStyles=["Wiese","Gehölz","Bach","Hügel","Obstgarten"];  // ↳ Fünf feste Landschaftsmotive ohne Angaben zum eigenen Ort.
+    static readonly string[] givenStyles=["weich","kurz","klangvoll","selten","zeitlos"];  // ↳ Die Vornamen haben ebenso viele voneinander unabhängige Stile.
+    public static int NameVariants=>NameLetters.Length*placeStyles.Length;  // ↳ Oberfläche und Kern begrenzen die Anzahl anhand derselben Kombinationen.
     public Task<string?> SuggestName(int index,int attempt,ModelEndpoint device,MachineLoad load,CancellationToken stop=default,MindService? service=null){  // ↳ Der Aufrufer wählt den Ort oder genau ein bestehendes Haus.
-        var policy=Policy("creative");  // ↳ Für Namensideen gilt die Freigabe zur Gestaltung des Hofs.
-        if(index is < -1 or >15||index>=QuarterSize||attempt is <0 or >255||stop.IsCancellationRequested||  // ↳ Keine Anfrage für künftige Häuser, ungültige Versuche oder zurückgezogene Wünsche.
+        var policy=Policy("creative");  // ↳ Namensideen erfordern die ausdrückliche Gestaltungsfreigabe.
+        if(index is < -1 or >15||index>=QuarterSize||attempt<0||attempt>=NameVariants||stop.IsCancellationRequested||  // ↳ Pro Ziel gibt es nur so viele Varianten wie verschiedene Aufgabenstellungen.
            policy.Mode<Assistance.Analysis||policy.Permission<Authority.Propose||!device.Enabled||!device.Valid()||OperatingSystem.IsBrowser())return Task.FromResult<string?>(null);  // ↳ Weder die Gerätefreigabe noch die Modulrechte allein reichen aus.
         int budget=load.Budget(device,policy.Tier);  // ↳ Beachtet die gemeinsamen Grenzen für Prozessor, Grafik und Speicher.
         if(budget==0)return Task.FromResult<string?>(null);  // ↳ Bei hoher Last entfällt der Versand.
-        const string letters="ABCDEFGHJKLMNPRSTVW";  // ↳ Ein wechselnder Anfangsbuchstabe lenkt die Idee, ohne einen Namen vorzugeben.
-        string[] styles=index<0?["Wiese","Gehölz","Bach","Hügel","Obstgarten"]:["weich","kurz","klangvoll","selten","zeitlos"];  // ↳ Beide Aufgaben verwenden feste Begriffe ohne persönlichen Bezug.
+        string context=NameContext(index,attempt);  // ↳ Erst nach der Lastprüfung wird die gewählte Variante aufgebaut.
+        if(Encoding.UTF8.GetByteCount(context)>budget*2)return Task.FromResult<string?>(null);  // ↳ Es gilt dieselbe Eingabegrenze wie bei den übrigen Modellanfragen.
+        var query=new ModelQuery(context,[],budget,1,device){NameRequest=true};  // ↳ Nur eine Namensidee ohne ausführbare Handlungskennung.
+        return Brain.NameIdea(query,stop,service??MindService.Shared);  // ↳ Der gemeinsame Dienst beachtet Warteschlange und Widerruf.
+    }  // ↳ Vor der Annahme wird die Verfügbarkeit des Namens am gewählten Ziel erneut geprüft.
+    internal string NameContext(int index,int attempt){  // ↳ Jeder Versuch derselben Tagesfolge erhält eine andere Kombination von Buchstabe und Stil.
+        const string letters=NameLetters;  // ↳ Beide Zielarten verwenden denselben Vorrat an Anfangsbuchstaben.
+        var styles=index<0?placeStyles:givenStyles;  // ↳ Die Zielart bestimmt die zulässigen Gestaltungshinweise.
         uint pick=Mix(S.Seed,unchecked(F.Day*17+index));  // ↳ Der Weltwert, das Datum und die Position bleiben auf diesem Rechner.
         string initial=letters[((int)(pick%letters.Length)+attempt)%letters.Length].ToString();  // ↳ Jeder weitere Klick ändert den gewünschten Anfang.
         string style=styles[((int)(pick/letters.Length%styles.Length)+attempt/letters.Length)%styles.Length];  // ↳ Wechselt nach einem Durchgang auch die gewünschte Stilrichtung.
-        string context=JsonSerializer.Serialize(new{target=index<0?"Ort":"Vorname",initial,style});  // ↳ Sendet nur die Art der Aufgabe und zwei anonyme Gestaltungshinweise.
-        if(Encoding.UTF8.GetByteCount(context)>budget*2)return Task.FromResult<string?>(null);  // ↳ Verwendet dieselbe Eingabegrenze wie die übrigen Modellanfragen.
-        var query=new ModelQuery(context,[],budget,1,device){NameRequest=true};  // ↳ Die Anfrage enthält weder Handlungskennungen noch einen Auftrag zur Ausführung.
-        return Brain.NameIdea(query,stop,service??MindService.Shared);  // ↳ Nutzt die bestehende Warteschlange und die Rücknahme der Modulfreigabe.
-    }  // ↳ Der Spielthread prüft die Eindeutigkeit am aktuellen Ziel vor Anzeige und Annahme erneut.
+        return JsonSerializer.Serialize(new{target=index<0?"Ort":"Vorname",initial,style});  // ↳ Die Aufgabenstellung enthält weder Weltwerte noch bereits vergebene Namen.
+    }  // ↳ Ein gleicher Vorschlag des Dienstes bleibt trotz verschiedener Aufgaben möglich.
 }  // ↳ Die Anfrage führt keine Buchung aus und ergänzt keinen gespeicherten Entscheidungseintrag.
 
 public sealed partial class BloomHub  // ↳ Bindet Namensideen an dieselbe Lebensdauer wie die übrigen Beratungen.

@@ -14,7 +14,7 @@ public partial class Hud  // ↳ Der Vergleich bleibt neben dem Beet und ändert
     }  // ↳ Ende der Rückkehr.
     internal bool CompareBed(Vector2 position){  // ↳ Ein Weltklick im Vergleich löst niemals die Aussaat aus.
         if(!densityView)return false;  // ↳ Überlässt der normalen Saatansicht ihre bisherigen Klicks.
-        if(App.ToCell(position) is Cell at&&V.At(at) is {Grows:true,Owner:0} site&&F.Find(site.Id) is {Crop:""})densitySite=site.Id;  // ↳ Rechnet alle vier Varianten auf derselben leeren Fläche.
+        if(App.PointTarget(position) is {Grows:true,Owner:0} site&&F.Find(site.Id) is {Crop:""})densitySite=site.Id;  // ↳ Rechnet alle vier Varianten auf derselben leeren Fläche.
         else App.Tell("Wähle für den Vergleich ein eigenes leeres Beet.");  // ↳ Das bisherige Vergleichsbeet bleibt bis zu einer gültigen Wahl erhalten.
         return true;  // ↳ Verbraucht auch einen Klick auf ungeeigneten Boden.
     }  // ↳ Ende des Flächenwechsels.

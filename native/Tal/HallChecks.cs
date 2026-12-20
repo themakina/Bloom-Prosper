@@ -10,6 +10,11 @@ public partial class Hud  // ↳ Schaltet das Gerät nur für die abgeschlossene
     }
 }
 
+public partial class WorldView  // ↳ Die Namensprobe liest das tatsächliche Schild am aufgebauten Markt.
+{
+    internal string MarketNameSign(int id)=>view[id].model.GetChildren().OfType<Label3D>().Single(label=>label.Text.StartsWith("FACHMARKT",StringComparison.Ordinal)).Text;  // ↳ Das Schild muss genau einmal am aktuellen Modell hängen.
+}
+
 public partial class Main  // ↳ Definiert die Klasse Main
 {  // ↳ Beginn von Main
     void PressObject(Cell cell,float height){  // ↳ Definiert die Aktion PressObject
@@ -152,7 +157,11 @@ public partial class Main  // ↳ Definiert die Klasse Main
         foreach(int f in Propose())yield return f;  // ↳ Erster Vorschlag für den Ort.
         foreach(int f in Propose())yield return f;  // ↳ Weitere Variante für dasselbe Ziel am selben Tag.
         Must(dummy.Requests.Count==2&&dummy.Requests[0]!=dummy.Requests[1]&&V.S.Village==village,"Andere Variante ohne vorzeitige Übernahme");  // ↳ Derselbe Ort erhält eine geänderte Vorgabe.
-        Hit("Namen übernehmen");yield return 0;Must(V.S.Village=="Waldbach","Bestätigter Ortsname");  // ↳ Nur der letzte Entwurf wird gültig.
+        World.Display(V,0,true);  // ↳ Die beiden Vorschläge dürfen das bisherige Schild nicht verändern.
+        Must(World.MarketNameSign(V.Market.Id)=="FACHMARKT   ·   "+village.ToUpperInvariant(),"Marktschild vor Übernahme");  // ↳ Liest den bisherigen Schriftzug direkt aus der Szene.
+        Hit("Namen übernehmen");yield return 0;Must(V.S.Village=="Waldbach","Bestätigter Ortsname");  // ↳ Übernimmt erst den zweiten Entwurf.
+        World.Display(V,0,true);  // ↳ Verwendet dieselbe laufende Welt ohne Laden oder Regalwechsel.
+        Must(World.MarketNameSign(V.Market.Id)=="FACHMARKT   ·   WALDBACH","Marktschild nach Übernahme");  // ↳ Nur der letzte Entwurf wird gültig.
         Hit("Personenname");yield return 0;foreach(int f in Propose())yield return f;  // ↳ Die erste Person erhält eine eigene Auswahl.
         Hit("Nächste Person");yield return 0;  // ↳ Verwirft die Vorschau beim Wechsel des Wohnplatzes.
         Must(!Ui.HasAction("Namen übernehmen")&&V.QuarterHomes().SequenceEqual(homes),"Kein fremder Vorschlag auf der nächsten Person");  // ↳ Beide bisherigen Vornamen bleiben unverändert.
@@ -177,6 +186,14 @@ public partial class Main  // ↳ Definiert die Klasse Main
             }
         }
         Ui.EndProbe();Must(Panel==""&&V.F.Money==cash&&!V.Busy,"Namenswahl ohne Hofauftrag");  // ↳ Schließt den simulierten Dienst vor der nächsten Probe.
+        LoadWorld(saved);Open("");yield return 0;  // ↳ Derselbe Spieltag und dieselbe Welt behalten die bestätigten Namen, aber keine offenen Versuche.
+        World.Display(V,0,true);  // ↳ Aktualisiert nach dem Laden auch die sichtbaren Beschriftungen.
+        Must(World.MarketNameSign(V.Market.Id)=="FACHMARKT   ·   WALDBACH","Marktschild nach Laden");  // ↳ Prüft die Beschriftung unabhängig vom gespeicherten Ortsnamen.
+        var resumed=new LocalNameProbe();Ui.UseProbe(resumed,load);yield return 0;  // ↳ Nutzt denselben kontrollierten Aufruf ohne Zugriff auf ein echtes Modell.
+        Hit("Karte");yield return 0;Hit("Ortsentwicklung");yield return 0;Hit("Namen");yield return 0;  // ↳ Der neue Besuch beginnt beim Ortsnamen.
+        foreach(int f in Propose())yield return f;  // ↳ Vergleicht die erste ungesperrte Anfrage mit der ersten nach dem Laden.
+        Must(resumed.Requests.Single()==dummy.Requests[0]&&V.S.Village=="Waldbach","Weder Lastsperre noch Laden überspringt die erste Variante");  // ↳ Der frühere Namensentwurf wurde nicht ungefragt übernommen.
+        Open("");Ui.EndProbe();yield return 0;  // ↳ Der zuletzt gespeicherte Ortsname bleibt bestehen.
         GD.Print("OK NAMENSVORSCHLAG · Gerät aus, Lastgrenze, zwei Varianten, Ortsname und Vorname, Laden, Zielwechsel, Abbruch, Widerruf und Schließen");  // ↳ Belegt die Bedienung mit kontrollierter Inferenz.
     }
     IEnumerable<int> QuarterSceneChecks(){  // ↳ Prüft die Ausweisung im Kartenmenü und die zugehörigen Modelle in derselben Spielwelt.

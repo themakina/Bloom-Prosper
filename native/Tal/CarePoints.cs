@@ -32,7 +32,7 @@ public partial class Hud
     }  // ↳ Ende der Rücknahme.
     internal void CareClick(Vector2 position,bool remove){  // ↳ Die Karte liefert den ganzen Pflegebereich, auch bei einer Mischkultur.
         if(!PickingCare)return;  // ↳ Schützt einen schon geschlossenen Plan.
-        if(App.ToCell(position) is not Cell cell||V.At(cell) is not {Grows:true,Owner:0} site){  // ↳ Keine Fremdflächen oder Zwischenräume übernehmen.
+        if(App.PointTarget(position) is not {Grows:true,Owner:0} site){  // ↳ Keine Fremdflächen oder Zwischenräume übernehmen.
             App.Tell("Klicke in ein eigenes Beet oder Gewächshaus.");return;  // ↳ Die bestehende Auswahl bleibt erhalten.
         }  // ↳ Ende der Zielprüfung.
         if(!carePoints.Remove(site.Id)){  // ↳ Erneutes Anklicken entfernt den ganzen Bereich.

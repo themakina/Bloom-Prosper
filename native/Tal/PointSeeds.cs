@@ -4,6 +4,7 @@ namespace Tal;  // ↳ Die Punktauswahl bleibt Teil des normalen Saatfensters.
 
 public partial class Main  // ↳ Hält den flüchtigen Entwurf getrennt von bereits beauftragter Saat.
 {  // ↳ Beginn der Punktauswahl.
+    internal Site? SeedHoverSite;  // ↳ Gilt nur für die Vorschau vor dem ersten Saatpunkt.
     readonly List<PlantOffset> seedPoints=[];  // ↳ Die Reihenfolge entspricht den nummerierten Pflanzen.
     readonly List<string> seedCultures=[];  // ↳ Behält für jeden gesetzten Punkt die beim Klick gewählte Kultur.
     internal IReadOnlyList<string> SeedCultures=>seedCultures;  // ↳ Ordnet die nummerierten Marken den beiden Pflegebereichen zu.
@@ -39,7 +40,7 @@ public partial class Main  // ↳ Hält den flüchtigen Entwurf getrennt von ber
     }  // ↳ Ende von ClearSeedPositions.
 
     void ClearPointSeeds(){  // ↳ Verwirft bei einem Werkzeugwechsel auch die Bindung an das alte Beet.
-        ClearSeedPositions();PointSeedBed=0;PointSeedCrop="";SeedByCount=false;SeedCountText="1";  // ↳ Der Hofzustand bleibt unverändert.
+        ClearSeedPositions();SeedHoverSite=null;PointSeedBed=0;PointSeedCrop="";SeedByCount=false;SeedCountText="1";  // ↳ Der Hofzustand bleibt unverändert.
     }  // ↳ Ende von ClearPointSeeds.
 
     internal void BeginPointSeeds(int bed,bool byCount=false){  // ↳ Übernimmt ein gezielt geöffnetes Beet oder wartet auf die erste Auswahl im Hof.
@@ -112,7 +113,7 @@ public partial class Main  // ↳ Hält den flüchtigen Entwurf getrennt von ber
             return;  // ↳ Kein Nachsetzen durch dieselbe Eingabe.
         }  // ↳ Ende des Radierens.
         if(remove&&!SeedByCount){PointSeedIssue="Es gibt noch keinen Punkt zum Entfernen.";return;}  // ↳ Umschalt legt nie eine neue Pflanze an.
-        if(ToCell(screen) is not Cell cell||V.At(cell) is not {Kind:"bed",Owner:0} site||V.F.Find(site.Id) is not {Crop:""}){  // ↳ Sperrt Wiese, Gewächshaus und bereits bepflanzte Flächen.
+        if(PointTarget(screen) is not {Kind:"bed",Owner:0} site||V.F.Find(site.Id) is not {Crop:""}){  // ↳ Sperrt Wiese, Gewächshaus und bereits bepflanzte Flächen.
             PointSeedIssue="Klicke in ein eigenes leeres Freilandbeet.";return;  // ↳ Keine automatische Aussaat außerhalb des Entwurfs.
         }  // ↳ Ende der Standortprüfung.
         if(SeedByCount){  // ↳ Ein Klick bestimmt im Zahlenmodus nur die Fläche für den Regler.
@@ -149,7 +150,7 @@ public partial class Main  // ↳ Hält den flüchtigen Entwurf getrennt von ber
 public partial class Hud  // ↳ Zeichnet den Entwurf auf der Welt und seine Auswirkungen in der bestehenden Seitenkarte.
 {  // ↳ Beginn der Anzeige.
     void PointSeedMarks(){  // ↳ Ersetzt die reguläre Reihenvorschau während der Punktsaat.
-        var site=App.PointSeedBed>0?V.By(App.PointSeedBed):App.Hover is Cell cell?V.At(cell):null;  // ↳ Vor dem ersten Klick folgt die Umrandung dem Zeiger.
+        var site=App.PointSeedBed>0?V.By(App.PointSeedBed):App.SeedHoverSite;  // ↳ Vor dem ersten Klick folgt die Umrandung dem Zeiger.
         if(site is not {Owner:0,Kind:"bed"}||F.Find(site.Id) is not {Crop:""})return;  // ↳ Keine Markierung einer fremden oder inzwischen belegten Fläche.
         var split=App.MixedPreview;  // ↳ Die Suche nach einer Trennlinie läuft nur bei Änderungen des Entwurfs.
         if(split!=null){  // ↳ Hebt beide geprüften Ränder ohne erneute Triangulation hervor.
