@@ -1062,3 +1062,37 @@ parallelabholung|TalCore/Deals.cs|TalTests/DealTests.cs|Parallelabholungkern|OK 
 parallelabholung3d|Tal/VillageMarket.cs|Tal/EnterpriseChecks.cs|Parallelabholungspiel|OK PARALLELABHOLUNG 3D ·|ParallelDealChecks
 vertragsende|TalCore/Deals.cs|TalTests/DealTests.cs|Vertragsendekern|OK VERTRAGSENDE ·|EndAfterNext
 vertragsende3d|Tal/VillageMarket.cs|Tal/EnterpriseChecks.cs|Vertragsendespiel|OK VERTRAGSENDE 3D ·|EndAgreementChecks
+hausteile|TalCore/HouseFinish.cs|TalTests/HouseFinishTests.cs|Hausbelagkern|OK HAUSTEILE ·|Facade
+hausteile3d|Tal/HouseFinish.cs|Tal/HouseFinishChecks.cs|Hausbelagspiel|OK HAUSTEILE 3D ·|HouseSurfaceChecks
+abendvorrang|TalCore/CrewWork.cs|TalTests/WorkforceTests.cs|Abendvorrangkern|OK ABENDVORRANG ·|EveningOrder
+abendvorrang3d|Tal/StaffWindow.cs|Tal/StaffChecks.cs|Abendvorrangspiel|OK ABENDVORRANG 3D ·|StaffChecks
+nachtverkauf|TalCore/Enterprise.cs|TalTests/ClockTests.cs|Nachtverkaufkern|OK NACHTVERKAUF ·|LateShiftSale
+nachtverkauf3d|Tal/EnterpriseWindow.cs|Tal/EnterpriseChecks.cs|Nachtverkaufspiel|OK NACHTVERKAUF 3D ·|EnterpriseChecks
+hofverbrauch|TalCore/FarmRules.cs|TalTests/RuleTests.cs|Hofverbrauchkern|OK HOFVERBRAUCH ·|WaterLimit
+hofverbrauch3d|Tal/RulesWindow.cs|Tal/RulesChecks.cs|Hofverbrauchspiel|OK HOFVERBRAUCH 3D ·|RulesChecks
+belegfragen|TalCore/BloomMemory.cs|TalTests/DealTests.cs|Belegfragen|OK BELEGFRAGEN ·|RecallDecade
+suchmerkmale|Tal/DeviceWindow.cs|Tal/MindChecks.cs|Suchmerkmale|OK SUCHMERKMALE ·|MindChecks
+haushaltsfreigabe|TalCore/ModelAdvice.cs|TalTests/ReasoningTests.cs|Haushaltsfreigabe|OK HAUSHALTSFREIGABE ·|BuyerLimits
+kundenfreigabe|Tal/IntelligenceWindow.cs|Tal/MindChecks.cs|Kundenfreigabe|OK KUNDENFREIGABE ·|PriceAdviceChecks
+mitbewerber|TalCore/NeighbourBid.cs|TalTests/IntelligenceTests.cs|Mitbewerber|OK MITGEBOT ·|PairChecks
+mitbewerberblick|Tal/TalkWindow.cs|Tal/MindChecks.cs|Mitbewerberblick|OK MITGEBOT 3D ·|MindChecks
+bietwege|TalCore/NeighbourBid.cs|TalTests/ReasoningTests.cs|Bietwege|OK BIETWEGE ·|Run
+warenformen|Tal/Merchandise.cs|Tal/HallChecks.cs|Warenformen|OK WARENFORMEN 3D ·|DisplayGoodsChecks
+wareneingang|Tal/MarketMotion.cs|Tal/HallChecks.cs|Wareneingang|OK WARENEINGANG 3D ·|ReceivingChecks
+saatnachbarn|Tal/SeedShopping.cs|Tal/ShopChecks.cs|Saatnachbarn|OK SAATNACHBARN ·|SeedNeighbourChecks
+objektiv|Tal/LensPass.cs|Tal/CameraChecks.cs|Objektiv|OK OBJEKTIV ·|LensChecks
+zaunumzug|TalCore/LinearBuild.cs|TalTests/LinearBuildTests.cs|Zaunumzug|OK ZAUNUMZUG ·|FenceShiftChecks
+zaungriff|Tal/Planner.cs|Tal/FreeBuildChecks.cs|Zaungriff|OK ZAUNGRIFF ·|FencePanelChecks
+pflegedienst94|TalCore/Roster.cs|TalTests/WorkforceTests.cs|Pflegedienstkern|OK PFLEGEDIENST ·|CareShifts
+pflegekalender94|Tal/DayPlanner.cs|Tal/StaffChecks.cs|Pflegekalenderspiel|OK PFLEGEKALENDER ·|CareDayChecks
+samenflug94|TalCore/Succession.cs|TalTests/HabitatTests.cs|Samenflugkern|OK SAMENFLUG ·|DandelionDrift
+pusteblume94|Tal/Dandelions.cs|Tal/GardenChecks.cs|Pusteblumespiel|OK PUSTEBLUME ·|DandelionChecks
+kuechenblatt94|TalCore/GroundCare.cs|TalTests/HabitatTests.cs|Kuechenblattkern|OK KÜCHENBLÄTTER ·|KitchenGreens
+wildkueche94|Tal/NatureInspector.cs|Tal/GardenChecks.cs|Wildkuechespiel|OK WILDKÜCHE ·|DandelionChecks
+folgevertrag3d|Tal/VillageMarket.cs|Tal/EnterpriseChecks.cs|Folgevertragspiel|OK FOLGEVERTRAG 3D ·|FollowOfferChecks
+abholkurs|TalCore/Deals.cs|TalTests/DealTests.cs|Abholkurskern|OK ABHOLKURS ·|MarketNights
+abholkurs3d|Tal/VillageMarket.cs|Tal/EnterpriseChecks.cs|Abholkursspiel|OK ABHOLKURS 3D ·|MarketRateChecks
+abholjahr|TalCore/Deals.cs|TalTests/DealTests.cs|Abholjahrkern|OK ABHOLJAHR ·|FullCalendar
+abholjahr3d|Tal/VillageMarket.cs|Tal/EnterpriseChecks.cs|Abholjahrspiel|OK ABHOLJAHR 3D ·|LongSeriesChecks
+abholanteil|TalCore/Deals.cs|TalTests/DealTests.cs|Abholanteilkern|OK ABHOLANTEIL ·|RiskShares
+abholanteil3d|Tal/VillageMarket.cs|Tal/EnterpriseChecks.cs|Abholanteilspiel|OK ABHOLANTEIL 3D ·|StakeChecks
