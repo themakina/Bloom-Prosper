@@ -55,9 +55,9 @@ public enum SoilKind { Lehm, Sand, Humus, Ton }  // ↳ Definiert die Aufzählun
 
 public readonly record struct LocalClimate(float SunHours,float DayLength,float Temperature,float GroundTemperature,  // ↳ Definiert den Datensatz LocalClimate
     float Humidity,float Evaporation,float Breeze,float Gust,float Shelter,float Slope,  // ↳ Übernimmt Humidity vom Typ float
-    bool Glass,SoilKind Ground,float Shade,float Rain,float Height,float ToLightX,float ToLightZ)  // ↳ Übernimmt Glass vom Typ bool
+    bool Glass,SoilKind Ground,float Shade,float Rain,float Height,float ToLightX,float ToLightZ,bool Bentonite=false)  // ↳ Bentonite: Sand dieses Felds mit Bentonit (BP-040.07).
 {  // ↳ Beginn von LocalClimate
-    public string SoilName=>Ground switch{SoilKind.Sand=>"Sand",SoilKind.Humus=>"Humus",SoilKind.Ton=>"Ton",_=>"Lehm"};  // ↳ SoilName liefert den passenden Fall für Ground
+    public string SoilName=>Ground switch{SoilKind.Sand=>Bentonite?"Sand mit Bentonit":"Sand",SoilKind.Humus=>"Humus",SoilKind.Ton=>"Ton",_=>"Lehm"};  // ↳ Behandelter Sand trägt den Zusatz „mit Bentonit“ (BP-040.07).
 }  // ↳ Ende von LocalClimate
 
 // The scene, the field inspector and the daily simulation sample one and the
@@ -281,11 +281,12 @@ public sealed partial class ClimateGrid  // ↳ Definiert die Klasse ClimateGrid
         if(!glass&&rain>0)humidity=Max(humidity,73+rain*.89f);  // ↳ Setzt humidity auf Max(humidity,73+rain*.89f), falls !glass&&rain>0
         if(!glass&&f.Weather=="mist")humidity=Max(humidity,88);  // ↳ Setzt humidity auf Max(humidity,88), falls !glass&&f.Weather=="mist"
         var soil=GroundAt(seed,p);  // ↳ Initialisiert soil mit GroundAt(seed,p)
+        bool clay=soil==SoilKind.Sand&&Clay(p.Index);  // ↳ Bentonit im Sand dieses Felds (BP-040.07).
         float ground=air*.81f+1.2f+light*.32f+1.1f*paving-1.84f*damp;  // ↳ Initialisiert ground mit air*.81f+1.2f+light*.32f+1.1f*paving-1…
         float evaporation=Math.Clamp((light*.54f+Max(0,air)*.32f+breeze*.72f)*(1.23f-humidity*.01f)  // ↳ Initialisiert evaporation mit den begrenzten Wert aus ((light*.54f+Max(0,air)*.32f+breeze*.72f)*…
-            *(soil==SoilKind.Sand?1.33f:soil==SoilKind.Ton?.73f:1)*(1+.21f*incline),0,28);
+            *(soil==SoilKind.Sand?clay?BentoniteSoil.SandFactor:1.33f:soil==SoilKind.Ton?.73f:1)*(1+.21f*incline),0,28);  // ↳ Behandelter Sand verdunstet weniger, Lehm, Humus und Ton bleiben gleich.
         return new(light,noon.Hours,air,ground,humidity,evaporation,breeze,wind.Gust,  // ↳ Liefert eine neue Instanz mit (light,noon.Hours,air,ground,humidity…
-            wind.Shelter,incline,glass,soil,Math.Clamp(shade,0,1),glass?0:rain,h,xLight,zLight);  // ↳ Übergibt wind.Shelter
+            wind.Shelter,incline,glass,soil,Math.Clamp(shade,0,1),glass?0:rain,h,xLight,zLight,clay);  // ↳ Übergibt auch, ob Bentonit im Sand liegt.
     }  // ↳ Ende von At
 }  // ↳ Ende von ClimateGrid
 

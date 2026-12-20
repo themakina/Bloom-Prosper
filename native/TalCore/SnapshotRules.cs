@@ -132,6 +132,7 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
         Require(s.Gauges==null||s.Gauges.Valid(s.Farm.Day,s.Farm.Next),"Regenmesser, Plätze oder Ablesungen");  // ↳ Prüft Plätze, Inhalt und Rückschau der Regenmesser (BP-103.14).
         Require(s.Water.Soaked<=s.Farm.Day,"Regen im Boden");  // ↳ Die Teilgabe aus Regen liegt nicht in der Zukunft.
         Require(s.Hose==null||s.Hose.Valid(s.Farm.Day),"Schlauchwagen");  // ↳ Kauftag und Zähler des Schlauchwagens (BP-042.09).
+        Require(s.Bentonite==null||s.Bentonite.Valid(s.Seed,s.Farm.Day),"Bentonit");  // ↳ Nur Sandfelder, bezahlt nach Fläche (BP-040.07).
         ValidatePeople(valley, original, sites);  // ↳ Ruft ValidatePeople auf
         return valley;  // ↳ Liefert valley
     }  // ↳ Ende von Validate
