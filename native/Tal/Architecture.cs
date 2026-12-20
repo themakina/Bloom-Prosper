@@ -1277,7 +1277,7 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
             if(Fishery.IsFish(crop)){FishBody(crop);return;}  // ↳ Führt den Zweig aus, wenn Fishery.IsFish(crop)
             if(crop=="apple"){Apple();return;}  // ↳ Führt den Zweig aus, wenn crop=="apple"
             if(crop=="egg"){Egg();return;}  // ↳ Führt den Zweig aus, wenn crop=="egg"
-            if(Apiary.IsGood(crop)){HiveGoods(crop=="wachs");return;}  // ↳ Honig im Glas und Wachsplatten aus HiveModel.cs.
+            if(Apiary.IsGood(crop)){HiveGoods(crop);return;}  // ↳ Honig im Glas, Wachsplatten und Kerzen aus HiveModel.cs.
             if(Valley.Content.Recipe(crop)){Preserve(crop is "jam" or "aspic" or "beetjar");return;}  // ↳ Führt den Zweig aus, wenn Valley.Content.Recipe(crop)
             if(crop is "sunflower" or "lavender"){  // ↳ Führt den Zweig aus, wenn crop is "sunflower" or "lavender"
                 int count=crop=="sunflower"?1:7;  // ↳ Initialisiert count mit je nach crop=="sunflower" entweder 1 oder 7

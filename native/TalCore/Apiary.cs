@@ -7,7 +7,8 @@ namespace Tal;  // ↳ Gehört zum Spielkern des Tals.
 // Imkerei am eigenen Hof (BP-052.01, Honig und Wachs aus BP-054). Ein Bienenstand trägt eine Beute mit höchstens
 // einem Volk. Das Volk folgt der Jahreszeit, sammelt an Flugtagen Tracht aus dem Tal, der eigenen Wiese, blühenden
 // Beeten und der Obstblüte, füllt zuerst den Wintervorrat im Brutraum und lagert erst den Überschuss im Honigraum ein.
-// Geerntet wird nur dieser Überschuss, Winterfutter bleibt im Brutraum. Alle Werte sind ganze Zahlen ohne Zufallszug.
+// Geerntet wird nur dieser Überschuss, Winterfutter bleibt im Brutraum. Aus den Wachsplatten zieht die Hofperson am
+// Stand Stabkerzen, Restwachs bleibt im Ziehtopf. Alle Werte sind ganze Zahlen ohne Zufallszug.
 public sealed class Colony  // ↳ Ein Bienenvolk in der Beute eines Bienenstands.
 {  // ↳ Beginn von Colony
     public int Id;  // ↳ Nummer des Bienenstands, eine Beute je Stand.
@@ -33,29 +34,36 @@ public sealed class Apiary  // ↳ Alle Bienenstände des Hofs mit gemeinsamer T
     public const int PlateGrams=100,WaxPerKilo=20,Weak=3000;  // ↳ Wachsplatte, Entdeckelungswachs je Kilo Honig und Untergrenze eines Volks.
     public const int RipeDays=3,Pollinators=8000,MeadowLimit=4000;  // ↳ Durchsicht gilt am selben und an drei weiteren Tagen, Bestäubung ab 8 000 Bienen, Wiesentracht höchstens 4 kg.
     public const int MaxHarvest=24,MaxPlates=6,WaxLimit=50_000;  // ↳ Höchstmengen einer Ernte und des gesammelten Wachsrests.
+    public const int CandleGrams=40,FrameWicks=8;  // ↳ Wachs einer Stabkerze und Dochte im Ziehrahmen, also höchstens acht Kerzen je Gang.
+    public const int DripLimit=PlateGrams+CandleGrams;  // ↳ Mehr Restwachs kann ein Gang nicht hinterlassen, denn eine Platte wird erst geschmolzen, wenn das Wachs für die nächste Kerze fehlt.
+    public const decimal WickPrice=.25m;  // ↳ Ein Baumwolldocht je Kerze.
     public int Since;  // ↳ Tag des ersten Bienenstands.
     public int Wax;  // ↳ Entdeckelungswachs, das noch keine volle Platte ergibt, in Gramm.
     public int Bought,Lost,Given;  // ↳ Gekaufte, eingegangene und abgegebene Völker.
     public long Jars,Plates;  // ↳ Insgesamt geerntete Gläser Honig und Wachsplatten.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Drip;  // ↳ Restwachs im Ziehtopf in Gramm. Es gehört zu den nächsten Kerzen und wird nie wieder eine Platte.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public long Candles;  // ↳ Insgesamt gezogene Kerzen, Spielstände ohne Kerzen speichern beide Felder nicht.
     public List<Colony> Hives=[];  // ↳ Eine Beute je Bienenstand in Bauordnung.
 
-    public static readonly string[] Goods=["honig","wachs"];  // ↳ Waren der Imkerei, Schlüssel wie die Karten ware.honig und ware.wachs.
-    public static bool IsGood(string key)=>key is "honig" or "wachs";  // ↳ Honig und Wachs entstehen nur am Bienenstand.
+    public static readonly string[] Goods=["honig","wachs","kerze"];  // ↳ Waren der Imkerei, Schlüssel wie die Karten ware.honig, ware.wachs und ware.kerze.
+    public static bool IsGood(string key)=>key is "honig" or "wachs" or "kerze";  // ↳ Honig und Wachs entstehen nur am Bienenstand, Kerzen nur aus dessen Wachs.
     public static bool Job(string tool)=>tool.StartsWith("bee_",StringComparison.Ordinal);  // ↳ Alle Arbeiten an der Beute tragen dieses Kürzel.
-    public static readonly string[] Tools=["bee_buy","bee_check","bee_harvest","bee_feed","bee_give"];  // ↳ Alle Arbeiten in der Reihenfolge des Fensters.
+    public static readonly string[] Tools=["bee_buy","bee_check","bee_harvest","bee_feed","bee_candle","bee_give"];  // ↳ Alle Arbeiten in der Reihenfolge des Fensters.
     static readonly CultureInfo German=CultureInfo.GetCultureInfo("de-DE");  // ↳ Schreibweise wie in Kasse und Messwerten.
     public static string Count(int n)=>n.ToString("#,##0",German);  // ↳ Bienenzahlen mit Tausenderpunkt, etwa 8.000.
     public static string Weight(int grams)=>Measures.Show(grams/1000m,Unit.Kilogram);  // ↳ Gramm als Kilogramm mit Komma, gemeinsame Messschreibweise.
     public static string Strength(int bees)=>bees==0?"leer":bees<Pollinators?"schwach":bees<20000?"mittel":"stark";  // ↳ Kurzes Urteil über die Volksstärke.
-    internal static void AddGoods(Catalog c){  // ↳ Trägt Honig und Wachs in den Katalog des Tals ein.
+    internal static void AddGoods(Catalog c){  // ↳ Trägt Honig, Wachs und Kerzen in den Katalog des Tals ein.
         // Wochennachfrage ohne Zufallszug: Wetter und Würfe bestehender Höfe bleiben gleich.
-        // Das Café nimmt Honig, der Wochenmarkt Honig und Wachs. Ohne Vorrat entstehen daraus keine Anfragen.
+        // Das Café nimmt Honig, der Wochenmarkt Honig, Wachs und Kerzen. Ohne Vorrat entstehen daraus keine Anfragen.
         c.Buyers["cafe"].Wants=[..c.Buyers["cafe"].Wants,"honig"];  // ↳ Honig zu Kuchen und Tee.
-        c.Buyers["market"].Wants=[..c.Buyers["market"].Wants,"honig","wachs"];  // ↳ Marktstand mit Honig und Wachsplatten.
+        c.Buyers["market"].Wants=[..c.Buyers["market"].Wants,"honig","wachs","kerze"];  // ↳ Marktstand mit Honig, Wachsplatten und Kerzen.
         c.Goods.Add("honig",new Good{Name="Blütenhonig",Latin="Mel",Family="Imkerei",Base=16.90m,Yield=MaxHarvest,Season=[2,3],  // ↳ Ein Glas mit 250 g, gefragt in Herbst und Winter.
             WeeklyDemand=true,Note="Sturzglas mit 250 g aus dem Honigraum. Lange haltbar."});  // ↳ Hinweis für Katalog und Lager.
         c.Goods.Add("wachs",new Good{Name="Bienenwachs",Latin="Cera flava",Family="Imkerei",Base=6.40m,Yield=MaxPlates,Season=[3],  // ↳ Eine Platte mit 100 g, gefragt im Winter.
             WeeklyDemand=true,Note="Wachsplatte mit 100 g aus der Entdeckelung beim Schleudern."});  // ↳ Hinweis für Katalog und Lager.
+        c.Goods.Add("kerze",new Good{Name="Stabkerze",Latin="Candela cerea",Family="Imkerei",Base=7.90m,Yield=FrameWicks,Season=[2,3],  // ↳ Eine gezogene Kerze, gefragt in Herbst und Winter.
+            WeeklyDemand=true,Note="Gezogene Stabkerze aus 40 g eigenem Bienenwachs mit Baumwolldocht."});  // ↳ Hinweis für Katalog und Lager.
     }  // ↳ Ende von AddGoods
 
     // Sollstärke im Lauf der Jahreszeit (Anteil 0 bis 99): Aufbau im Frühling, Höhepunkt im Sommer, Winterbienen.
@@ -146,6 +154,24 @@ public sealed partial class Valley  // ↳ Imkerei als Teil des Tals.
         return (jars,jars>0?plates:0);  // ↳ Ohne Honigernte keine Platte.
     }  // ↳ Ende von HarvestLoad
 
+    // Ein Gang am Ziehrahmen. Zuerst geht das Restwachs aus dem Ziehtopf in die Kerzen, eine weitere Platte wird erst
+    // geschmolzen, wenn das Wachs für die nächste Kerze fehlt. Neue Kerzen brauchen Platz im Korb und im Lager, eine
+    // verbrauchte Platte macht dort einen Platz frei. Reservierte Platten für Verkauf oder Lieferung bleiben unberührt.
+    public (int Plates,int Candles) CandleLoad(){  // ↳ Platten und Kerzen eines Gangs, wie bei Vorschau und Ankunft.
+        if(S.Apiary is not {} a)return (0,0);  // ↳ Ohne Imkerei kein Wachs.
+        int have=AvailableStock("wachs",1),room=Math.Max(0,Capacity-Stock),carry=Math.Max(0,LoadLimit);  // ↳ Freie Platten, freie Lagerplätze und was die Figur trägt.
+        int plates=0,candles=0;  // ↳ Noch nichts geschmolzen und gezogen.
+        while(candles<Apiary.FrameWicks){  // ↳ Höchstens acht Dochte im Rahmen.
+            if(a.Drip+plates*Apiary.PlateGrams<(candles+1)*Apiary.CandleGrams){  // ↳ Für die nächste Kerze fehlt Wachs.
+                if(plates==have)break;  // ↳ Keine freie Platte mehr.
+                plates++;continue;  // ↳ Die nächste Platte schmelzen.
+            }  // ↳ Ende des Nachschmelzens.
+            if(candles+1>carry||candles+1-plates>room)break;  // ↳ Die Kerze passt nicht mehr in Korb oder Lager.
+            candles++;  // ↳ Eine Kerze mehr am Rahmen.
+        }  // ↳ Ende des Gangs.
+        return (candles>0?plates:0,candles);  // ↳ Ohne Kerze wird keine Platte geschmolzen.
+    }  // ↳ Ende von CandleLoad
+
     public HiveQuote PreviewBees(int site,string tool){  // ↳ Prüft eine Arbeit an der Beute ohne sie vorzumerken.
         var b=By(site);  // ↳ Der gewählte Bienenstand.
         var order=new TaskOrder(tool,b?.Door??default,site);  // ↳ Ein Auftrag ohne Ware und Menge, die Menge folgt bei Ankunft.
@@ -162,6 +188,7 @@ public sealed partial class Valley  // ↳ Imkerei als Teil des Tals.
     (decimal Cost,int Units,int Plates,int Grade) BeeTerms(string tool,Colony h){  // ↳ Gemeinsame Rechnung für Vorschau und Ankunft.
         if(tool=="bee_buy")return (Apiary.ColonyPrice,1,0,0);  // ↳ Ein Ableger.
         if(tool=="bee_feed")return (Apiary.FeedPrice,Apiary.FeedGrams,0,0);  // ↳ Eine Futtergabe in Gramm.
+        if(tool=="bee_candle"){var (used,made)=CandleLoad();return (made*Apiary.WickPrice,made,used,1);}  // ↳ Je Kerze ein Docht, die Platten stammen aus dem Lager.
         if(tool!="bee_harvest")return (0,0,0,0);  // ↳ Durchsicht und Abgabe kosten nichts.
         var (jars,plates)=HarvestLoad(h);  // ↳ Ganze Gläser und fertige Platten mit Platz in Korb und Lager.
         return (jars*JarPrice,jars,plates,Apiary.Ripe(h,F.Day)?2:1);  // ↳ Nur Gläser kosten Geld, nach einer Durchsicht beste Güte.
@@ -193,12 +220,23 @@ public sealed partial class Valley  // ↳ Imkerei als Teil des Tals.
             case "bee_give":  // ↳ Volk abgeben.
                 if(h.Empty)return "Die Beute ist leer.";  // ↳ Nichts abzugeben.
                 break;  // ↳ Weiter.
+            case "bee_candle":  // ↳ Kerzen ziehen, auch ohne Volk und im Winter.
+                if(checkout&&CandleLoad().Candles==0)return CandleBlock();  // ↳ Gespeicherte Aufträge prüfen Wachs und Platz erst am Stand.
+                break;  // ↳ Weiter mit der Kasse.
             default:return "Unbekannte Arbeit am Bienenstand.";  // ↳ Fremde Kürzel ablehnen.
         }  // ↳ Ende der Fallunterscheidung.
         if(checkout&&cost>F.Money)return $"Es fehlen {Euro.Show(cost-F.Money)}.";  // ↳ Die Kasse muss die Arbeit tragen.
         if(checkout&&!Euro.Valid(F.Log.Cost+cost))return "Heutiger Buchungsrahmen ausgeschöpft.";  // ↳ Tagesrahmen der Buchungen.
         return "";  // ↳ Kein Hinderungsgrund.
     }  // ↳ Ende von BeeProblem
+
+    // Grund, warum kein Gang am Ziehrahmen möglich ist: zuerst fehlendes Wachs, dann der Platz für die Kerzen.
+    string CandleBlock(){  // ↳ Nur aufgerufen, wenn CandleLoad keine Kerze ergibt.
+        int drip=S.Apiary?.Drip??0;  // ↳ Restwachs im Ziehtopf.
+        if(drip<Apiary.CandleGrams&&AvailableStock("wachs",1)==0)  // ↳ Weder Restwachs noch eine freie Platte.
+            return F.Stock("wachs",1)>0?"Die Wachsplatten sind für Verkauf oder Lieferung vorgemerkt.":"Für Kerzen fehlen Wachsplatten. Sie entstehen bei der Honigernte.";  // ↳ Reservierte Platten bleiben unberührt.
+        return LoadLimit<1?"Der Korb ist voll.":"Im Lager ist kein Platz für Kerzen frei.";  // ↳ Sonst fehlt der Platz.
+    }  // ↳ Ende von CandleBlock
 
     // Merkt eine Arbeit an der Beute vor. Bezahlt wird erst am Bienenstand.
     public Result Beekeeping(int site,string tool){  // ↳ Planungsbefehl für Fenster und Handgriffe.
@@ -213,23 +251,28 @@ public sealed partial class Valley  // ↳ Imkerei als Teil des Tals.
 
     // Handgriffe für Weltmenü und Kontextkarte. Vorschau und Auftrag laufen über Beekeeping, Abgeben bleibt im Fenster mit Rückfrage.
     IEnumerable<Handle> BeeHandles(Site b,Colony h){  // ↳ Aufruf aus HandlesAt in WorldActions.cs.
-        if(h.Empty){  // ↳ Leere Beute: nur einsetzen.
+        if(h.Empty){  // ↳ Leere Beute: einsetzen.
             yield return new("bee_buy",Label("bee_buy"),()=>Beekeeping(b.Id,"bee_buy"),  // ↳ Ableger kaufen.
                 ()=>$"{Apiary.Count(Apiary.StartBees)} Bienen und {Apiary.Weight(Apiary.StartStores)} Futter"){Needs=Euro.Show(Apiary.ColonyPrice),Money=Apiary.ColonyPrice,Lead=true};  // ↳ Preis wird erst am Stand gezahlt.
-            yield break;  // ↳ Weitere Arbeiten brauchen ein Volk.
-        }  // ↳ Ende der leeren Beute.
-        var harvest=PreviewBees(b.Id,"bee_harvest");  // ↳ Menge, Güte und Glaskosten der nächsten Ernte.
-        bool checkFirst=harvest.Ok&&harvest.Grade<2;  // ↳ Vor einer Ernte ohne Durchsicht steht die Durchsicht vorn.
-        Handle Check(bool lead)=>new("bee_check",Label("bee_check"),()=>Beekeeping(b.Id,"bee_check"),  // ↳ Durchsicht.
-            ()=>$"Honig bis Tag {F.Day+Apiary.RipeDays} in Güte {Content.Quality[2]}"){Lead=lead};  // ↳ Wirkung der Durchsicht.
-        if(checkFirst)yield return Check(true);  // ↳ Erst durchsehen.
-        yield return new("bee_harvest",Label("bee_harvest"),()=>Beekeeping(b.Id,"bee_harvest"),  // ↳ Honig ernten.
-            ()=>$"+{harvest.Units} Gläser"+(harvest.Plates>0?$" · +{harvest.Plates} Wachsplatten":"")+$" · Güte {Content.Quality[harvest.Grade]}"){  // ↳ Ertrag der Ernte.
-            Needs=harvest.Cost>0?Euro.Show(harvest.Cost):"",Money=harvest.Cost,Lead=true};  // ↳ Gläser zahlt die Ernte.
-        if(!checkFirst)yield return Check(false);  // ↳ Sonst steht die Durchsicht hinter der Ernte.
-        yield return new("bee_feed",Label("bee_feed"),()=>Beekeeping(b.Id,"bee_feed"),  // ↳ Winterfutter.
-            ()=>$"Vorrat {Apiary.Weight(h.Stores)} → {Apiary.Weight(h.Stores+h.Honey+Apiary.FeedGrams)}"){  // ↳ Neuer Vorrat nach der Gabe.
-            Needs=Euro.Show(Apiary.FeedPrice),Money=Apiary.FeedPrice,Lead=F.Season==2&&h.Food<Apiary.StoreTarget-Apiary.FeedGrams};  // ↳ Im Herbst ist Füttern die Hauptarbeit.
+        }else{  // ↳ Arbeiten am Volk.
+            var harvest=PreviewBees(b.Id,"bee_harvest");  // ↳ Menge, Güte und Glaskosten der nächsten Ernte.
+            bool checkFirst=harvest.Ok&&harvest.Grade<2;  // ↳ Vor einer Ernte ohne Durchsicht steht die Durchsicht vorn.
+            Handle Check(bool lead)=>new("bee_check",Label("bee_check"),()=>Beekeeping(b.Id,"bee_check"),  // ↳ Durchsicht.
+                ()=>$"Honig bis Tag {F.Day+Apiary.RipeDays} in Güte {Content.Quality[2]}"){Lead=lead};  // ↳ Wirkung der Durchsicht.
+            if(checkFirst)yield return Check(true);  // ↳ Erst durchsehen.
+            yield return new("bee_harvest",Label("bee_harvest"),()=>Beekeeping(b.Id,"bee_harvest"),  // ↳ Honig ernten.
+                ()=>$"+{harvest.Units} Gläser"+(harvest.Plates>0?$" · +{harvest.Plates} Wachsplatten":"")+$" · Güte {Content.Quality[harvest.Grade]}"){  // ↳ Ertrag der Ernte.
+                Needs=harvest.Cost>0?Euro.Show(harvest.Cost):"",Money=harvest.Cost,Lead=true};  // ↳ Gläser zahlt die Ernte.
+            if(!checkFirst)yield return Check(false);  // ↳ Sonst steht die Durchsicht hinter der Ernte.
+            yield return new("bee_feed",Label("bee_feed"),()=>Beekeeping(b.Id,"bee_feed"),  // ↳ Winterfutter.
+                ()=>$"Vorrat {Apiary.Weight(h.Stores)} → {Apiary.Weight(h.Stores+h.Honey+Apiary.FeedGrams)}"){  // ↳ Neuer Vorrat nach der Gabe.
+                Needs=Euro.Show(Apiary.FeedPrice),Money=Apiary.FeedPrice,Lead=F.Season==2&&h.Food<Apiary.StoreTarget-Apiary.FeedGrams};  // ↳ Im Herbst ist Füttern die Hauptarbeit.
+        }  // ↳ Ende der Arbeiten am Volk.
+        if(F.Stock("wachs",1)==0&&(S.Apiary?.Drip??0)<Apiary.CandleGrams)yield break;  // ↳ Kerzen erscheinen erst, wenn Wachs im Haus oder im Ziehtopf ist.
+        var candle=PreviewBees(b.Id,"bee_candle");  // ↳ Kerzen, Platten und Dochtkosten des nächsten Gangs.
+        yield return new("bee_candle",Label("bee_candle"),()=>Beekeeping(b.Id,"bee_candle"),  // ↳ Kerzen ziehen, auch an leerer Beute.
+            ()=>$"+{candle.Units} Kerzen"+(candle.Plates>0?$" · −{candle.Plates} Wachsplatten":"")){  // ↳ Ertrag und Verbrauch des Gangs.
+            Needs=candle.Cost>0?Euro.Show(candle.Cost):"",Money=candle.Cost,Lead=F.Season==3};  // ↳ Im Winter ist Kerzenziehen die Hauptarbeit am Stand.
     }  // ↳ Ende von BeeHandles
 
     // Prüft einen gespeicherten oder laufenden Auftrag ohne Kasse, denn Geld kann sich unterwegs ändern.
@@ -268,17 +311,29 @@ public sealed partial class Valley  // ↳ Imkerei als Teil des Tals.
                 Revision++;  // ↳ Fenster und Lager aktualisieren.
                 return Yes($"{units} Gläser {Content.Goods["honig"].Name}"+(plates>0?$" und {plates} × {Content.Goods["wachs"].Name}":"")+  // ↳ Rückmeldung zur Ernte.
                     $"   ·   Güte {Content.Quality[grade]}   ·   −{Euro.Show(cost)}");  // ↳ Mit Güte und Glaskosten.
+            case "bee_candle":  // ↳ Kerzen ziehen.
+                Pay("Imkereibedarf",cost);  // ↳ Die Dochte dieses Gangs als Tageskosten wie die Gläser.
+                if(plates>0){  // ↳ Geschmolzene Platten verlassen das Lager wie ein Schaustück der Dorfschau.
+                    int bag=Math.Min(F.Bag["wachs"][1],plates);  // ↳ Zuerst die Platten im Korb.
+                    F.Bag["wachs"][1]-=bag;F.House["wachs"][1]-=plates-bag;  // ↳ Der Rest kommt aus dem Haus.
+                    UseLots("wachs",1,plates);  // ↳ Die ältesten freien Chargen zuerst, reservierte bleiben.
+                }  // ↳ Ende der Platten.
+                a.Drip+=plates*Apiary.PlateGrams-units*Apiary.CandleGrams;  // ↳ Was nicht in die Kerzen geht, bleibt im Ziehtopf und nie wieder als Platte im Lager.
+                HiveLot("kerze",grade,units,j.Id,false);a.Candles+=units;Revision++;  // ↳ Die Kerzen sind eine eigene Charge mit dem Stand als Quelle, keine Ernte.
+                return Yes($"{units} × {Content.Goods["kerze"].Name} gezogen"+(plates>0?$"   ·   {plates} Wachsplatten geschmolzen":"")+$"   ·   −{Euro.Show(cost)}");  // ↳ Rückmeldung mit Platten und Dochtkosten.
             default:return No("Unbekannte Arbeit am Bienenstand.");  // ↳ Fremde Kürzel ablehnen.
         }  // ↳ Ende der Fallunterscheidung.
     }  // ↳ Ende von DoBees
 
-    // Legt Honig oder Wachs als Charge mit dem Bienenstand als Quelle an. Erst der Korb, dann das Haus.
-    void HiveLot(string k,int q,int n,int source){  // ↳ Gemeinsamer Weg für beide Waren.
+    // Legt Honig, Wachs oder Kerzen als Charge mit dem Bienenstand als Quelle an. Erst der Korb, dann das Haus.
+    void HiveLot(string k,int q,int n,int source,bool harvest=true){  // ↳ Gemeinsamer Weg für alle Waren der Imkerei.
         int bag=Math.Min(F.Free(true),n);  // ↳ Was in den Korb passt.
         F.Bag[k][q]+=bag;F.House[k][q]+=n-bag;  // ↳ Der Rest steht im Haus.
         F.Collection[k]=F.Collection.GetValueOrDefault(k)+n;  // ↳ Sammlung des Hofs.
-        F.Log.Harvest[k]=F.Log.Harvest.GetValueOrDefault(k)+n;  // ↳ Tagesbuch der Ernte.
-        F.Log.Grades[q]+=n;  // ↳ Güteverteilung des Tages.
+        if(harvest){  // ↳ Kerzen sind verarbeitetes Wachs und keine Ernte des Tages.
+            F.Log.Harvest[k]=F.Log.Harvest.GetValueOrDefault(k)+n;  // ↳ Tagesbuch der Ernte.
+            F.Log.Grades[q]+=n;  // ↳ Güteverteilung des Tages.
+        }  // ↳ Ende der Ernte.
         S.Lots.Add(new(F.Next++,k,q,n,F.Day,F.Day+ShelfLife(k)-1){Source=source});  // ↳ Die Charge kennt ihren Bienenstand.
     }  // ↳ Ende von HiveLot
 
@@ -332,6 +387,8 @@ public sealed partial class Valley  // ↳ Imkerei als Teil des Tals.
         if(s.Apiary is not {} a){Check(stands.Count==0);return;}  // ↳ Ohne Imkerei kein Stand.
         Check(a.Since>=1&&a.Since<=f.Day&&a.Wax is >=0 and <=Apiary.WaxLimit&&a.Bought>=0&&a.Lost>=0&&a.Given>=0&&  // ↳ Zähler im gültigen Bereich.
             a.Jars>=0&&a.Plates>=0&&a.Jars<=f.Collection.GetValueOrDefault("honig")&&a.Plates<=f.Collection.GetValueOrDefault("wachs"));  // ↳ Geerntet ist höchstens, was der Hof gesammelt hat.
+        Check(a.Drip is >=0 and <Apiary.DripLimit&&a.Candles>=0&&a.Candles<=f.Collection.GetValueOrDefault("kerze")&&  // ↳ Ziehtopf im Rahmen, Kerzen nur aus der Imkerei.
+            a.Candles*Apiary.CandleGrams+a.Drip<=a.Plates*Apiary.PlateGrams);  // ↳ Kerzen und Restwachs stammen aus geernteten Platten, nie aus dem Nichts.
         Check(a.Hives.Count==stands.Count&&a.Hives.Select(h=>h.Id).SequenceEqual(stands.Select(b=>b.Id).Order()));  // ↳ Je Stand genau eine Beute in Bauordnung.
         foreach(var h in a.Hives){  // ↳ Jede Beute.
             Check(h.Bees==0?h.Stores==0&&h.Honey==0&&h.Hungry==0&&h.Gain==0&&h.Used==0:h.Bees is >=Apiary.Weak and <=60_000);  // ↳ Leere Beuten tragen weder Vorrat noch Honig noch Tageswerte.

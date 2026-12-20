@@ -3,8 +3,8 @@ using Bloom;  // ↳ Importiert Bloom
 namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
 // Spielprobe der Imkerei (BP-052.01). Sie baut den Bienenstand über die Hofübersicht, setzt im Fenster ein Volk ein,
-// sieht es über das Weltmenü durch, erntet im Fenster, findet den Stand über die Hofsuche, speichert und lädt und gibt
-// das Volk mit Rückfrage ab. Modell, Auslage und die Regeln der Bedienelemente laufen auf jeder besuchten Ansicht mit.
+// sieht es über das Weltmenü durch, erntet im Fenster, zieht aus den Wachsplatten Kerzen, findet den Stand über die
+// Hofsuche, speichert und lädt und gibt das Volk mit Rückfrage ab. Modell, Auslage und die Regeln der Bedienelemente laufen auf jeder besuchten Ansicht mit.
 public partial class Main  // ↳ Ergänzt die Spielprobe um die Imkerei.
 {  // ↳ Beginn von Main
     IEnumerable<int> ApiaryChecks(){  // ↳ Einzeln mit --tal-imkerei und im vollständigen Ablauf.
@@ -19,11 +19,12 @@ public partial class Main  // ↳ Ergänzt die Spielprobe um die Imkerei.
         var bounds=model.GetAabb();var foot=Architecture.Footing(model);model.Free();  // ↳ Hülle und Aufstandspunkte vor dem Freigeben lesen.
         Must(bounds.Position.X>=-.5f&&bounds.End.X<=.5f&&bounds.Position.Z>=-.5f&&bounds.End.Z<=.5f&&Math.Abs(bounds.Position.Y)<.01f&&  // ↳ Innerhalb des gebuchten Felds und auf dem Boden.
             bounds.Size.Y is >.9f and <1.1f&&foot is {Length:>0}&&foot.All(p=>Math.Abs(p.X)<.3f&&Math.Abs(p.Y)<.3f),"Modell des Bienenstands · "+bounds);  // ↳ Etwa einen Meter hoch, die Füße unter der Beute.
-        foreach(string good in new[]{"honig","wachs"}){  // ↳ Beide Waren der Imkerei auf dem Hofstand.
+        foreach(string good in new[]{"honig","wachs","kerze"}){  // ↳ Alle drei Waren der Imkerei auf dem Hofstand.
             var booth=Architecture.Model("stand",6,good);  // ↳ Ein Hofstand mit sechs Stück in der Auslage.
             var shelf=booth.GetNodeOrNull<MultiMeshInstance3D>("Auslage")?.Multimesh;  // ↳ Die Auslage aus Display.
             var piece=shelf?.Mesh.GetAabb().Size??Vector3.Zero;booth.Free();  // ↳ Größe einer Ware, dann den Stand freigeben.
-            Must(shelf is {InstanceCount:6}&&piece.X is >.08f and <.2f&&piece.Z is >.06f and <.2f&&(good=="honig"?piece.Y is >.15f and <.25f:piece.Y<.06f),  // ↳ Glas und flache Platte in Tischgröße.
+            Must(shelf is {InstanceCount:6}&&piece.X is >.08f and <.2f&&piece.Z is >.05f and <.2f&&  // ↳ Jede Ware in Tischgröße.
+                (good switch{"honig"=>piece.Y is >.15f and <.25f,"kerze"=>piece.Y is >.18f and <.26f,_=>piece.Y<.06f}),  // ↳ Hohes Glas, schlanke Kerzen auf der Leiste, flache Platte.
                 "Auslage "+good+" · "+piece);  // ↳ Nennt die gemessene Größe im Fehlerfall.
         }  // ↳ Ende der Auslage.
 
@@ -56,7 +57,7 @@ public partial class Main  // ↳ Ergänzt die Spielprobe um die Imkerei.
         Must(!colony.Empty&&colony.Bees==Apiary.StartBees&&colony.Stores==Apiary.StartStores&&V.F.Money==money-Spec.All["hive"].Price-Apiary.ColonyPrice,"Volk eingesetzt");  // ↳ Ableger mit Futter, Kasse belastet.
 
         // Ein Sommervolk mit vollem Honigraum, wie es die Kernprobe nach einer Jahreszeit erreicht.
-        colony.Bees=30000;colony.Stores=8000;colony.Honey=6000;  // ↳ Gültiger Stand, der Speichern und Laden besteht.
+        colony.Bees=30000;colony.Stores=8000;colony.Honey=6000;V.S.Apiary!.Wax=2*Apiary.PlateGrams;  // ↳ Gültiger Stand mit Wachsrest früherer Ernten für zwei Platten, der Speichern und Laden besteht.
         Inspect(stand.Id,false);yield return 0;Audit();  // ↳ Ein Klick auf den Stand öffnet das Fenster.
         var harvest=V.PreviewBees(stand.Id,"bee_harvest");  // ↳ Vorschau der Ernte vor der Durchsicht.
         Must(Panel=="flock"&&Target==stand&&harvest is {Ok:true,Grade:<2}&&Ui.HasAction("Volk durchsehen")&&Ui.HasAction("Honig ernten")&&  // ↳ Beide Arbeiten sind frei.
@@ -93,6 +94,14 @@ public partial class Main  // ↳ Ergänzt die Spielprobe um die Imkerei.
         Must(lot.N==harvest.Units&&lot.Q==2&&lot.Source==stand.Id&&apiary.Jars==harvest.Units&&apiary.Plates==harvest.Plates&&V.F.Money==cash-harvest.Cost,  // ↳ Gläser wie angekündigt, Kosten genau einmal.
             $"Ernte · {lot.N} von {harvest.Units} Gläsern, {V.F.Money} statt {cash-harvest.Cost}");  // ↳ Nennt die Abweichung im Fehlerfall.
 
+        // Kerzen im Fenster: Die Platten der Ernte gehen in den Ziehrahmen, die Kerzen auf dem Heimweg ins Lager.
+        Inspect(stand.Id,false);yield return 0;Audit();  // ↳ Fenster mit der Zeile „Kerzen ziehen“.
+        var candle=V.PreviewBees(stand.Id,"bee_candle");decimal purse=V.F.Money;  // ↳ Vorschau des Gangs und Kasse davor.
+        Must(harvest.Plates==2&&candle is {Ok:true,Units:5,Plates:2}&&Ui.HasAction("Kerzen ziehen"),"Kerzen im Fenster · "+candle.Problem);  // ↳ Zwei Platten reichen für fünf Kerzen ohne Rest.
+        Hit("Kerzen ziehen");yield return 0;Drain();yield return 0;  // ↳ Die Figur zieht die Kerzen und bringt sie ins Lager.
+        Must(apiary.Candles==candle.Units&&apiary.Drip==0&&V.F.Amount("kerze")==candle.Units&&V.F.Amount("wachs")==0&&V.F.Money==purse-candle.Cost,  // ↳ Kerzen wie angekündigt, Dochte genau einmal bezahlt.
+            $"Kerzen · {apiary.Candles} von {candle.Units}, {V.F.Money} statt {purse-candle.Cost}");  // ↳ Nennt die Abweichung im Fehlerfall.
+
         // Hofübersicht und Hofsuche führen zum selben Fenster.
         Open("farm");yield return 0;Audit();  // ↳ Die Zeile des Stands.
         Must(Ui.HasAction("Ansehen "+stand.Id)&&Ui.HasAction("Betreten "+stand.Id),"Zeile in der Hofübersicht");  // ↳ Beide Wege der Zeile.
@@ -104,13 +113,15 @@ public partial class Main  // ↳ Ergänzt die Spielprobe um die Imkerei.
         var find=Ui.Widget<LineEdit>("global");  // ↳ Das Suchfeld der Hofsuche.
         find.GrabFocus();find.Text="Honig";find.EmitSignal(LineEdit.SignalName.TextChanged,"Honig");yield return 0;  // ↳ Wie eine Eingabe über die Tastatur.
         Must(Ui.HasAction("Treffer Imkerei"),"Hofsuche findet die Imkerei unter Honig");Audit();  // ↳ Der Treffer steht in der Liste.
+        find.Text="Kerzen";find.EmitSignal(LineEdit.SignalName.TextChanged,"Kerzen");yield return 0;  // ↳ Auch die Suche nach Kerzen.
+        Must(Ui.HasAction("Treffer Imkerei"),"Hofsuche findet die Imkerei unter Kerzen");  // ↳ Derselbe Treffer.
         Hit("Treffer Imkerei");yield return 0;  // ↳ Der Spieler wählt den Treffer.
         Must(Panel=="flock"&&Target==stand,"Hofsuche führt zum Bienenstand");  // ↳ Dasselbe Fenster wie über die Hofübersicht.
 
         // Speichern und Laden behalten Volk, Ernte und Zähler.
         Open("");yield return 0;var saved=ValleyStore.Encode(V);  // ↳ Stand vor dem Speichern.
         Slot=3;Must(Save(false),"Speichern mit Bienenvolk");var old=V;Load(3);yield return 0;  // ↳ Speichern und erneut laden.
-        Must(V!=old&&ValleyStore.Encode(V).SequenceEqual(saved)&&V.Colony(stand.Id) is {Empty:false,Checked:>0}&&V.S.Apiary?.Jars==harvest.Units,"Imkerei nach dem Laden");  // ↳ Der geladene Hof gleicht dem gespeicherten.
+        Must(V!=old&&ValleyStore.Encode(V).SequenceEqual(saved)&&V.Colony(stand.Id) is {Empty:false,Checked:>0}&&V.S.Apiary?.Jars==harvest.Units&&V.S.Apiary.Candles==candle.Units,"Imkerei nach dem Laden");  // ↳ Der geladene Hof gleicht dem gespeicherten.
         stand=V.By(stand.Id)!;  // ↳ Der Stand des geladenen Hofs.
 
         // Abgabe mit Rückfrage: der erste Klick fragt nach, erst die Bestätigung merkt die Arbeit vor.
@@ -127,6 +138,6 @@ public partial class Main  // ↳ Ergänzt die Spielprobe um die Imkerei.
 
         var found=Ui.FaceIssues.Except(issues).ToArray();Must(found.Length==0,string.Join(" / ",found));  // ↳ Keine neuen Befunde an Beschriftungen und Trefferflächen.
         Open("");Store=primary;Slot=slot;  // ↳ Stellt Speicherort und Platz wieder her.
-        GD.Print($"OK IMKEREI SPIEL · Modell im Feld und Auslage für Honig und Wachs · Bau über die Hofübersicht für {Euro.Show(Spec.All["hive"].Price)}, Volk für {Euro.Show(Apiary.ColonyPrice)} erst am Stand · Durchsicht über das Weltmenü, Ernte von {harvest.Units} Gläsern in Güte {Valley.Content.Quality[2]} im Fenster · Hofübersicht, Hofsuche, Hilfe, Speichern und Laden · Abgabe mit Rückfrage · {views} Ansichten ohne neue Befunde");  // ↳ Beleg für den Prüflauf.
+        GD.Print($"OK IMKEREI SPIEL · Modell im Feld und Auslage für Honig, Wachs und Kerzen · Bau über die Hofübersicht für {Euro.Show(Spec.All["hive"].Price)}, Volk für {Euro.Show(Apiary.ColonyPrice)} erst am Stand · Durchsicht über das Weltmenü, Ernte von {harvest.Units} Gläsern in Güte {Valley.Content.Quality[2]} im Fenster · {candle.Units} Kerzen aus {candle.Plates} Wachsplatten für {Euro.Show(candle.Cost)} Dochte · Hofübersicht, Hofsuche, Hilfe, Speichern und Laden · Abgabe mit Rückfrage · {views} Ansichten ohne neue Befunde");  // ↳ Beleg für den Prüflauf.
     }  // ↳ Ende von ApiaryChecks
 }  // ↳ Ende von Main

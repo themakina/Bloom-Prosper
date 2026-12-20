@@ -4,7 +4,8 @@ using Bloom;  // ↳ Gemeinsame Ergebnisse, Waren und Katalog.
 
 // Proben der Imkerei (BP-052.01, Honig und Wachs aus BP-054.01). Sie prüfen Bau, Kauf, Durchsicht, Ernte, Futter,
 // Abgabe und Rückbau, die gemeinsame Tracht und die Bestäubung, Winter und Hunger, Kasse, Zeit und Platz, die Prüfung
-// des Spielstands, die Katalogkarten und ein ganzes Jahr mit einem Volk. Einzeln mit `Tal.Tests --imkerei`.
+// des Spielstands, die Katalogkarten, Kerzen aus eigenem Wachs und ein ganzes Jahr mit einem Volk. Einzeln mit
+// `Tal.Tests --imkerei`.
 static class ApiaryTests  // ↳ Alle Kernproben der Imkerei.
 {  // ↳ Beginn von ApiaryTests
     static void Check(bool ok,string detail){if(!ok)throw new InvalidOperationException("Imkereiprobe · "+detail);}  // ↳ Jeder Verstoß beendet den Lauf mit Fundstelle.
@@ -220,10 +221,57 @@ static class ApiaryTests  // ↳ Alle Kernproben der Imkerei.
         Check(Card("ware.wachs").Level>=6&&Card("ware.wachs").Origins.SequenceEqual(["Imkerei"])&&Card("ware.wachs").Sinks.Contains("Markt"),"Wachskarte");  // ↳ Wachs ist eigene Ware.
         Check(Card("tier.biene").Level>=6&&Card("bau.hive").Level>=1&&Valley.Content.Goods["honig"].WeeklyDemand&&Valley.Content.Goods["wachs"].WeeklyDemand,"Bienenkarte und Wochennachfrage");  // ↳ Neue Waren mit Wochennachfrage.
         Check(Valley.Content.Buyers["cafe"].Wants.Contains("honig")&&Valley.Content.Buyers["market"].Wants.Contains("wachs"),"Abnehmer");  // ↳ Café und Wochenmarkt nehmen Honig.
+        Check(Card("ware.kerze").Level>=6&&Card("ware.kerze").Origins.SequenceEqual(["Imkerei"])&&Card("ware.kerze").Sinks.Contains("Abnehmer")&&Card("rezept.kerze").Level>=6&&  // ↳ Die Stabkerze kommt aus der Imkerei, nicht aus der Hofküche.
+            Valley.Content.Goods["kerze"].WeeklyDemand&&!Valley.Content.Recipe("kerze")&&Valley.Content.Buyers["market"].Wants.Contains("kerze"),"Kerzenkarte");  // ↳ Wochennachfrage am Markt, kein Küchenrezept.
         var old=ValleyStore.Decode(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"Fixtures","Hof0214.bloomtal")));  // ↳ Echter Spielstand aus 0.2.0.14.
         Check(old.S.Apiary==null&&old.F.Market.ContainsKey("honig")&&old.F.House["wachs"].Sum()==0&&Reload(old).F.Money==old.F.Money,"Altbestand");  // ↳ Leere Preise und Plätze, keine Imkerei.
-        Console.WriteLine("OK BIENENKARTEN · Honig, Wachs und Honigbiene spielbar mit Herkunft Imkerei und Absatz an Markt und Abnehmer, Wochennachfrage, Altstand 0.2.0.14 ohne Imkerei");  // ↳ Nachweis im Kernlauf.
+        Console.WriteLine("OK BIENENKARTEN · Honig, Wachs, Stabkerze und Honigbiene spielbar mit Herkunft Imkerei und Absatz an Markt und Abnehmer, Wochennachfrage, Altstand 0.2.0.14 ohne Imkerei");  // ↳ Nachweis im Kernlauf.
     }  // ↳ Ende von Catalog
+
+    // Kerzen aus eigenem Wachs: Ein Gang schmilzt erst dann eine Platte, wenn das Wachs für die nächste Kerze fehlt.
+    // Restwachs bleibt im Ziehtopf und geht in den nächsten Gang, aber nie zurück ins Lager. Ein Volk braucht es nicht.
+    static void Candles(){  // ↳ Zwei Gänge am Ziehrahmen mit Platten aus einer echten Ernte.
+        var v=Valley.Create(263);decimal paid=1000-v.F.Money;v.F.Money=1000;  // ↳ Genug Geld für Stand, Volk, Gläser und Dochte, eingelegt ohne Buchung.
+        int id=Stand(v);var a=v.S.Apiary!;  // ↳ Ein Stand ohne Volk.
+        const string none="Für Kerzen fehlen Wachsplatten. Sie entstehen bei der Honigernte.";  // ↳ Grund ohne Wachs.
+        Check(v.PreviewBees(id,"bee_candle").Problem==none&&!v.Beekeeping(id,"bee_candle").Ok&&v.ActionsAt(id).All(x=>x.Key!="bee_candle"),"Ohne Wachs keine Kerzen");  // ↳ Weder Fenster noch Weltmenü bieten Kerzen an.
+        Work(v,id,"bee_buy");Do(v.BuyBarrow());var h=v.Colony(id)!;  // ↳ Ein Volk für die Ernte und eine Schubkarre für volle Gänge.
+        h.Bees=30000;h.Stores=Apiary.StoreTarget;h.Honey=Apiary.SuperLimit;a.Wax=10*Apiary.PlateGrams;  // ↳ Voller Honigraum und Wachsrest für mehr als sechs Platten, ein gültiger Spielstand.
+        Work(v,id,"bee_harvest");int plates=v.F.Amount("wachs");  // ↳ Eine echte Ernte bringt die Platten ins Lager.
+        Check(plates==Apiary.MaxPlates&&a.Plates==plates,"Platten aus der Ernte");  // ↳ Sechs Platten aus dem Wachsrest.
+        var first=v.PreviewBees(id,"bee_candle");decimal cash=v.F.Money;  // ↳ Vorschau des ersten Gangs.
+        Check(first.Ok&&first.Plates==4&&first.Units==Apiary.FrameWicks&&first.Grade==1&&first.Cost==Apiary.FrameWicks*Apiary.WickPrice,"Vorschau des ersten Gangs");  // ↳ Vier Platten für acht Kerzen, je Kerze ein Docht.
+        Do(v.Beekeeping(id,"bee_candle"));  // ↳ Gang vormerken.
+        for(int i=0;i<3000&&v.InHand==0;i++)v.Advance(.2/Valley.ClockRate);  // ↳ Bis die Kerzen im Korb sind.
+        var lot=v.S.Lots.Single(l=>l.K=="kerze");  // ↳ Die neue Kerzencharge.
+        Check(lot.N==first.Units&&lot.Q==1&&lot.Source==id&&lot.Until==v.F.Day+Valley.ShelfLife("kerze")-1&&v.F.Money==cash-first.Cost&&  // ↳ Charge mit Herkunft und Haltbarkeit, Dochte bezahlt.
+            a.Drip==4*Apiary.PlateGrams-8*Apiary.CandleGrams&&a.Candles==8&&v.F.Amount("wachs")==plates-4&&v.S.Lots.Single(l=>l.K=="wachs").N==plates-4&&  // ↳ 80 g Restwachs, die Platten verlassen Lager und Charge.
+            v.F.Collection["kerze"]==8&&!v.F.Log.Harvest.ContainsKey("kerze")&&v.Player.Jobs.Single().Tool=="deliver","Erster Gang");  // ↳ Kerzen sind keine Ernte, der Heimweg ist geplant.
+        var copy=Reload(v);Done(v);Done(copy);  // ↳ Heimweg auf beiden Höfen.
+        Check(ValleyStore.Encode(v).SequenceEqual(ValleyStore.Encode(copy))&&v.InHand==0&&v.S.Payload==null,"Heimweg nach dem Laden gleich");  // ↳ Eingelagert, bytegleich.
+        var winter=Reload(v);winter.F.Calendar+=(7-winter.F.Season)%4*winter.F.Options.Length;  // ↳ Derselbe Hof im Winter, nur für die Vorschau.
+        Check(winter.F.Season==3&&winter.ActionsAt(id).Single(x=>x.Primary).Key=="bee_candle","Im Winter Kerzen zuerst");  // ↳ Ernte und Durchsicht ruhen, im Weltmenü steht das Kerzenziehen vorn.
+        v.F.House["carrot"][0]+=v.Capacity-v.Stock;  // ↳ Das Lager ist voll.
+        Check(v.PreviewBees(id,"bee_candle").Problem=="Im Lager ist kein Platz für Kerzen frei.","Volles Lager");  // ↳ Restwachs reicht, aber keine Kerze hätte Platz.
+        v.F.House["carrot"][0]=0;Work(v,id,"bee_give");  // ↳ Platz frei, das Volk geht an den Imkerverein.
+        var second=v.PreviewBees(id,"bee_candle");  // ↳ Zweiter Gang an der leeren Beute.
+        Check(second.Ok&&second.Plates==2&&second.Units==7,"Vorschau des zweiten Gangs");  // ↳ 80 g Rest und zwei Platten reichen für sieben Kerzen.
+        Work(v,id,"bee_candle");  // ↳ Zweiter Gang mit Heimweg.
+        Check(a.Drip==0&&a.Candles==15&&v.F.Amount("wachs")==0&&v.F.Amount("kerze")==15&&v.PreviewBees(id,"bee_candle").Problem==none,"Zweiter Gang ohne Rest");  // ↳ Alles Wachs steckt in den Kerzen.
+        v=Reload(v);a=v.S.Apiary!;  // ↳ Gültig gespeichert.
+        void Bad(Action change,Action undo,string what){change();Reject(v,what);undo();}  // ↳ Ändern, Ablehnung prüfen, zurücksetzen.
+        Bad(()=>a.Drip=Apiary.DripLimit,()=>a.Drip=0,"Ziehtopf über dem Rest eines Gangs");  // ↳ Mehr Restwachs kann kein Gang hinterlassen.
+        Bad(()=>a.Drip=-1,()=>a.Drip=0,"negativer Ziehtopf");  // ↳ Kein Wachs unter null.
+        Bad(()=>a.Candles++,()=>a.Candles--,"Kerze ohne Charge");  // ↳ Mehr Kerzen als gesammelt.
+        Bad(()=>{a.Candles+=10;v.F.Collection["kerze"]+=10;},()=>{a.Candles-=10;v.F.Collection["kerze"]-=10;},"Kerzen ohne Wachs");  // ↳ Mehr Wachs in Kerzen als je geerntet.
+        Reload(v);  // ↳ Der zurückgesetzte Stand ist wieder gültig.
+        decimal earned=0;int sold=0;  // ↳ Erlös am Dorfmarkt.
+        foreach(var l in v.S.Lots.Where(l=>l.K=="kerze").ToArray())  // ↳ Kerzen anbieten.
+            if(Sell(v,l) is {} t){earned+=t.Price;sold+=t.Units;}  // ↳ Verkauf mit Weg.
+        Check(sold>0&&earned>0,"Kerzen am Dorfmarkt");  // ↳ Der Wochenmarkt nimmt Kerzen.
+        EnterpriseTests.Audit(v,paid);  // ↳ Hofbuch und Kasse stimmen bis auf die Einlage der Probe überein.
+        Console.WriteLine($"OK KERZEN · {first.Units} Kerzen aus {first.Plates} Wachsplatten für {Euro.Show(first.Cost)} Dochte, 80 g Restwachs im Ziehtopf, zweiter Gang {second.Units} Kerzen aus {second.Plates} Platten ohne Rest an leerer Beute, im Winter vorn im Weltmenü, volles Lager gesperrt, Heimweg nach Laden gleich, 4 Eingriffe abgelehnt, {sold} Kerzen für {Euro.Show(earned)} am Dorfmarkt");  // ↳ Nachweis im Kernlauf.
+    }  // ↳ Ende von Candles
 
     // Zwei Jahre mit einem Volk ab dem ersten Frühlingstag: Durchsicht vor jeder Ernte ab einem Kilo, Verkauf am Dorfmarkt,
     // Winterfutter im Spätherbst. Der Ableger bringt im ersten Jahr wenig, das eingewinterte Volk im zweiten mehr.
@@ -282,6 +330,6 @@ static class ApiaryTests  // ↳ Alle Kernproben der Imkerei.
     }  // ↳ Ende von Handles
 
     internal static void Run(){  // ↳ Alle Proben in fester Reihenfolge.
-        Start();Harvest();Forage();Winter();Give();Rules();Catalog();Handles();Year();  // ↳ Vom ersten Stand über das Weltmenü bis zum ganzen Jahr.
+        Start();Harvest();Forage();Winter();Give();Rules();Catalog();Handles();Candles();Year();  // ↳ Vom ersten Stand über das Weltmenü und die Kerzen bis zum ganzen Jahr.
     }  // ↳ Ende von Run
 }  // ↳ Ende von ApiaryTests

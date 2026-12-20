@@ -30,7 +30,7 @@ public static class ResourceRegister  // ↳ Definiert die Klasse ResourceRegist
     // Wer eine Ware erzeugt: eine spielbare verknüpfte Pflanzenart, ein Rezept oder ein Tier.
     static string? Producer(ContentCard c)=>c.Category switch{  // ↳ Producer liefert den passenden Fall für c.Category
         "flora"=>"Anbau",  // ↳ Für "flora" gilt "Anbau"
-        "rezept"=>"Hofküche",  // ↳ Für "rezept" gilt "Hofküche"
+        "rezept"=>c.Id=="rezept.kerze"?"Imkerei":"Hofküche",  // ↳ Kerzen zieht die Imkerei aus eigenem Wachs (BP-052.01), alle übrigen Rezepte gehören zur Hofküche.
         "tier"=>c.Section switch{"Fisch"=>"Teich","Bestäuber"=>"Imkerei",_=>"Tierhaltung"},  // ↳ Fische stammen aus dem Teich, Honig und Wachs aus der Imkerei, übrige Tierwaren aus der Tierhaltung.
         _=>null};  // ↳ Für _ gilt null
 

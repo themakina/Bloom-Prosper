@@ -222,7 +222,7 @@ public sealed class BloomContent  // ↳ Definiert die Klasse BloomContent
                 p==null?[]:["ware."+p.Key],p==null?"":"PlantBook · "+p.Key,string.Join(',',f.Evidence.Split(',').Select(k=>"flora:"+k)),p!=null);  // ↳ Übergibt p==null?[]:["ware."+p.Key]
         }  // ↳ Ende von Schleife über plants.Names.Values
         foreach(var (k,v) in book.Goods){  // ↳ Setzt Project fort
-            if(Apiary.IsGood(k)){  // ↳ Honig und Wachs haben schon eigene Katalogkarten (ware.json) mit Beschreibung und Verweisen.
+            if(Apiary.IsGood(k)){  // ↳ Honig, Wachs und Stabkerze haben schon eigene Katalogkarten (ware.json) mit Beschreibung und Verweisen.
                 Live(Groups["ware"].Entries.Single(e=>e.Id=="ware."+k),"Apiary · "+k,"native/TalTests/ApiaryTests.cs · "+v.Name);  // ↳ Die vorhandene Karte wird spielbar und belegt, keine zweite Karte.
                 continue;  // ↳ Weiter mit der nächsten Ware.
             }  // ↳ Ende der Imkereiwaren.
@@ -252,6 +252,7 @@ public sealed class BloomContent  // ↳ Definiert die Klasse BloomContent
         Live(battery,"Refrigeration · Batteriespeicher");  // ↳ Der Einbau erfolgt in der Kühltechnik am Schuppen.
         Live(Groups["tier"].Entries.Single(e=>e.Id=="tier.huhn"),"Flock · coop");  // ↳ Ruft Live auf
         Live(Groups["tier"].Entries.Single(e=>e.Id=="tier.biene"),"Apiary · hive","native/TalTests/ApiaryTests.cs · Bienenvolk");  // ↳ Das Bienenvolk lebt am Bienenstand (BP-052.01).
+        Live(Groups["rezept"].Entries.Single(e=>e.Id=="rezept.kerze"),"Apiary · bee_candle","native/TalTests/ApiaryTests.cs · Kerzen ziehen");  // ↳ Kerzen zieht die Hofperson am Bienenstand aus eigenem Wachs.
         Live(Groups["werk"].Entries.Single(e=>e.Id=="werk.angel"),"Fishery · rod");  // ↳ Ruft Live auf
         Live(Groups["saat"].Entries.Single(e=>e.Id=="saat.jungapfel"),"OrchardTree");  // ↳ Ruft Live auf
     }  // ↳ Ende von Project

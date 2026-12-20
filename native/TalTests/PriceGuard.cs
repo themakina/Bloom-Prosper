@@ -801,12 +801,14 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
         var strong = v.Colony(ids[0])!; strong.Bees = 30000; strong.Stores = 6000; strong.Honey = 3000; strong.Since = v.F.Day;  // ↳ Starkes Volk mit drei Kilo Honig.
         var weak = v.Colony(ids[2])!; weak.Bees = 12000; weak.Stores = 6000; weak.Since = v.F.Day;  // ↳ Volk ohne erntbaren Honig, bereit für Futter.
         v.S.Apiary!.Bought = 2; v = Load(Save(v));  // ↳ Zwei gekaufte Völker als gültiger Spielstand.
+        Stock(v, "wachs", 5); v.S.Apiary!.Plates = 5; v.F.Collection["wachs"] = 5; v = Load(Save(v));  // ↳ Fünf Wachsplatten aus früheren Ernten für die Kerzen.
         Previewed(p, v, "Imkerei", [  // ↳ Alle Vorschauen am Bienenstand.
             ("Volk kaufen", x => x.PreviewBees(ids[1], "bee_buy")),  // ↳ Kauf für die leere Beute.
             ("Durchsicht", x => x.PreviewBees(ids[0], "bee_check")),  // ↳ Durchsicht des starken Volks.
             ("Honigernte", x => x.PreviewBees(ids[0], "bee_harvest")),  // ↳ Ernte mit Glaskosten.
             ("Winterfutter", x => x.PreviewBees(ids[2], "bee_feed")),  // ↳ Futter für das schwache Volk.
             ("Volk abgeben", x => x.PreviewBees(ids[2], "bee_give")),  // ↳ Abgabe ohne Erlös.
+            ("Kerzen ziehen", x => x.PreviewBees(ids[1], "bee_candle")),  // ↳ Kerzen an der leeren Beute mit Dochtkosten.
             ("Tracht", x => x.ShownForage()),  // ↳ Anzeige der Tagestracht.
         ]);  // ↳ Ende der Vorschauen.
         Reloaded(p, v, "Imkerei", [  // ↳ Dieselben Arbeiten auf geladenen Kopien.
@@ -814,24 +816,26 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
             ("Durchsicht", x => x.Beekeeping(ids[0], "bee_check")),  // ↳ Durchsicht ohne Kosten.
             ("Honigernte", x => x.Beekeeping(ids[0], "bee_harvest")),  // ↳ Ernte mit Heimweg.
             ("Winterfutter", x => x.Beekeeping(ids[2], "bee_feed")),  // ↳ Futter mit Buchung.
+            ("Kerzen ziehen", x => x.Beekeeping(ids[1], "bee_candle")),  // ↳ Dochte erst am Stand.
         ]);  // ↳ Ende der Entscheidungen.
-        foreach (var (tool, site) in new[] { ("bee_buy", ids[1]), ("bee_check", ids[0]), ("bee_harvest", ids[0]), ("bee_feed", ids[2]), ("bee_give", ids[2]) })  // ↳ Jede Arbeit auf eigener Kopie.
+        foreach (var (tool, site) in new[] { ("bee_buy", ids[1]), ("bee_check", ids[0]), ("bee_harvest", ids[0]), ("bee_feed", ids[2]), ("bee_give", ids[2]), ("bee_candle", ids[1]) })  // ↳ Jede Arbeit auf eigener Kopie.
         {  // ↳ Beginn von Schleife.
-            var x = Load(Save(v)); decimal cash = x.F.Money; int units = Units(x), honey = x.Colony(site)!.Honey;  // ↳ Kasse, Ware und Honigraum vorher.
+            var x = Load(Save(v)); decimal cash = x.F.Money; int units = Units(x), honey = x.Colony(site)!.Honey, drip = x.S.Apiary!.Drip;  // ↳ Kasse, Ware, Honigraum und Ziehtopf vorher.
             var quote = x.PreviewBees(site, tool);  // ↳ Angebot der Vorschau.
             p.Bought++;  // ↳ Zählt den geprüften Kaufweg.
             if (!quote.Ok || !x.Beekeeping(site, tool).Ok) { p.Note("P0 Imkerei lehnt eine gültige Arbeit ab", $"{tool} · {quote.Problem}"); continue; }  // ↳ Jede Arbeit ist hier zulässig.
             Drain(x);  // ↳ Arbeit und Heimweg abschließen.
             if (x.F.Money != cash - quote.Cost) p.Note("P0 Imkerei bucht nicht genau den Vorschaubetrag", $"{tool} · {cash} € − {quote.Cost} € ≠ {x.F.Money} €");  // ↳ Genau einmal bezahlt.
-            int made = tool == "bee_harvest" ? quote.Units + quote.Plates : 0;  // ↳ Nur die Ernte bringt Ware.
+            int made = tool == "bee_harvest" ? quote.Units + quote.Plates : tool == "bee_candle" ? quote.Units - quote.Plates : 0;  // ↳ Die Ernte bringt Gläser und Platten, ein Gang macht Platten zu Kerzen.
             if (Units(x) != units + made) p.Note("P0 Imkerei vermehrt oder verliert Ware", $"{tool} · {units} + {made} ≠ {Units(x)}");  // ↳ Ware genau aus der Ernte.
             if (tool == "bee_harvest" && x.Colony(site)!.Honey != honey - quote.Units * Apiary.JarGrams) p.Note("P0 Honigernte entnimmt eine andere Menge", $"{honey} g − {quote.Units} Gläser ≠ {x.Colony(site)!.Honey} g");  // ↳ Jedes Glas leert genau 250 g aus dem Honigraum.
+            if (tool == "bee_candle" && (quote.Units == 0 || x.S.Apiary!.Drip != drip + quote.Plates * Apiary.PlateGrams - quote.Units * Apiary.CandleGrams)) p.Note("P0 Kerzen verbrauchen eine andere Wachsmenge", $"{drip} g + {quote.Plates} Platten − {quote.Units} Kerzen ≠ {x.S.Apiary!.Drip} g");  // ↳ Jede Kerze nimmt genau 40 g, der Rest bleibt im Ziehtopf.
             if (Consistent(x) is { Length: > 0 } broken) p.Note("P0 Ware nach der Imkerei ohne eindeutige Charge", $"{tool} · {broken}");  // ↳ Chargen und Lager stimmen.
         }  // ↳ Ende von Schleife.
         p.Bought++;  // ↳ Zählt den Rückkaufweg.
         if (v.Buyback(ids[1]).Ok) p.Note("P0 Bienenstand hat einen Rückkauf", "leerer Stand");  // ↳ Der Stand bringt beim Abbau kein Geld.
         if (p.Notes.Count == notes)  // ↳ Nur ohne neuen Befund melden.
-            Console.WriteLine("OK IMKEREI IM PREISSCHUTZ · 6 Vorschauen ohne Wirkung, 4 Arbeiten nach Laden gleich, Volk, Futter und Gläser genau einmal bezahlt, Ware nur aus der Ernte, kein Rückkauf des Stands");  // ↳ Eigener Nachweis im Preisschutzlauf.
+            Console.WriteLine("OK IMKEREI IM PREISSCHUTZ · 7 Vorschauen ohne Wirkung, 5 Arbeiten nach Laden gleich, Volk, Futter, Gläser und Dochte genau einmal bezahlt, Ware nur aus der Ernte, Kerzen nur aus eigenem Wachs, kein Rückkauf des Stands");  // ↳ Eigener Nachweis im Preisschutzlauf.
     }  // ↳ Ende von Bees.
 
     // ---------------------------------------------------------------------------------------------------------------

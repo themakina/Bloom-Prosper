@@ -2,7 +2,7 @@ using Godot;  // ↳ Importiert Godot
 
 namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
-// Bienenstand der Imkerei (BP-052.01) und die Waren Honig und Wachs am Marktstand.
+// Bienenstand der Imkerei (BP-052.01) und die Waren Honig, Wachs und Kerzen am Marktstand.
 // Meter, +Z ist die Seite mit dem Flugloch, der Ursprung liegt am Boden unter der Mitte.
 public static partial class Architecture  // ↳ Ergänzt die gemeinsamen Modelle um die Imkerei.
 {  // ↳ Beginn von Architecture
@@ -32,11 +32,20 @@ public static partial class Architecture  // ↳ Ergänzt die gemeinsamen Modell
             Box(0,.915f,0,.52f,.068f,.45f,zinc,Coat.Iron);  // ↳ Blechdeckel mit Überstand gegen Regen.
             Box(.07f,.973f,-.05f,.17f,.048f,.12f,Vary(stone),Coat.Mineral);  // ↳ Ein Stein hält den Deckel bei Wind.
         }  // ↳ Ende von Hive
-        // Honig im Sturzglas wie die Gläser der Küche, Wachs als flache Platte. Beide stehen auf dem Tisch bei -0,106 m.
-        void HiveGoods(bool wax)  // ↳ Ware der Imkerei für die Auslage.
+        // Honig im Sturzglas wie die Gläser der Küche, Wachs als flache Platte, Kerzen in einem Holzständer.
+        // Alle stehen auf dem Tisch bei -0,106 m.
+        void HiveGoods(string crop)  // ↳ Ware der Imkerei für die Auslage.
         {  // ↳ Beginn von HiveGoods
             const float floor=-.106f;  // ↳ Dieselbe Tischhöhe wie bei Eingemachtem.
-            if(wax){  // ↳ Eine Wachsplatte mit leicht hellerer Oberseite.
+            if(crop=="kerze"){  // ↳ Drei gezogene Stabkerzen nebeneinander.
+                Box(0,floor+.012f,0,.17f,.024f,.06f,Vary(oak));  // ↳ Holzleiste mit drei Bohrungen.
+                foreach(float x in new[]{-.055f,0f,.055f}){  // ↳ Gleicher Abstand wie die Dochte im Ziehrahmen.
+                    Turn(new Vector3(x,floor+.024f,0),new Vector3(x,floor+.21f,0),.017f,.012f,new Color("e8c45f"),Coat.Lime,12);  // ↳ Nach oben schlanker gezogenes Bienenwachs.
+                    Box(x,floor+.217f,0,.003f,.014f,.003f,new Color("2e2418"));  // ↳ Baumwolldocht.
+                }  // ↳ Ende der Kerzen.
+                return;  // ↳ Keine weiteren Teile.
+            }  // ↳ Ende der Kerzen.
+            if(crop=="wachs"){  // ↳ Eine Wachsplatte mit leicht hellerer Oberseite.
                 Box(0,floor+.016f,0,.15f,.032f,.1f,new Color("d9ad3f"),Coat.Lime);  // ↳ Gegossene Platte aus Bienenwachs.
                 Box(0,floor+.033f,0,.13f,.004f,.082f,new Color("f0cf62"),Coat.Lime);  // ↳ Glatte Oberseite der Form.
                 return;  // ↳ Keine weiteren Teile.
