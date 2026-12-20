@@ -592,6 +592,22 @@ static class RuleTests  // ↳ Definiert die Klasse RuleTests
     }  // ↳ Ende von Cover
 
     // Zweite Stufe: Vorschlag mit Bestätigung, selbst ausgeführt bis zum Kostenlimit, nichts doppelt.
+    static void Priority(Valley v,int bed){  // ↳ Zwei Feuchteregeln am gleichen Beet mit wechselnder Prüfreihenfolge vergleichen.
+        byte[] original=ValleyStore.Encode(v);  // ↳ Bei Normal darf kein neues Feld im alten Hof entstehen.
+        Check(!v.SetRuleRank("r2",0).Ok&&!v.SetRuleRank("r2",7).Ok&&!v.SetRuleRank("r3",1).Ok,"Falsche Reihenfolge abgewiesen");  // ↳ Nur vorhandene Regeln und gültige Stufen ändern.
+        foreach(int rank in new[]{1,2,3,5,6,4})Check(v.SetRuleRank("r2",rank).Ok,"Sechs auswählbare Stufen");  // ↳ Am Ende wieder den Ausgangszustand herstellen.
+        Check(ValleyStore.Encode(v).SequenceEqual(original),"Normal erhält den alten Stand");  // ↳ Keine Zahlung oder Meldung bei der Wahl.
+        Check(v.SetRuleRank("r2",1).Ok&&!v.SetRuleRank("r2",1).Ok&&v.RuleLog.Count==0,"Keine Sofortbuchung bei Sofort");  // ↳ Die Ausführung bleibt bei der Stundenprüfung.
+        v=ValleyStore.Decode(ValleyStore.Encode(v));  // ↳ Auch nach dem Laden geht die später angelegte Regel vor.
+        Check(v.CheckRules()==2&&v.RuleOffers.Single().Rule=="r2"&&v.RuleLog[0].Rule=="r2"&&v.Player.Jobs.Count==0,"Stufe vor Anlagefolge");  // ↳ Nur ein Vorschlag trotz zweier Auslöser.
+        Check(v.SetRuleRank("r2",6).Ok&&v.CheckRules()==0&&v.RuleOffers.Single().Rule=="r2","Offener Vorschlag bleibt gültig");  // ↳ Kein Austausch bereits angebotener Arbeit.
+        Check(v.ConfirmRuleOffer("water",bed).Ok&&!v.ConfirmRuleOffer("water",bed).Ok&&v.Player.Jobs.Count(j=>j.Tool=="water")==1,"Eine Gabe für dasselbe Beet");  // ↳ Nur eine Reservierung nach doppelter Bestätigung.
+        foreach(int rank in new[]{0,7}){  // ↳ Das Laden ungültiger Stufen verhindern.
+            var bad=ValleyStore.Decode(original);bad.FarmRules[1].Rank=rank;  // ↳ Ein vorhandenes Feld muss eine echte Stufe enthalten.
+            try{ValleyStore.Encode(bad);Check(false,"Ungültige Regelstufe angenommen");}catch(InvalidDataException){}  // ↳ Schon beim Speichern muss die Fachprüfung greifen.
+        }  // ↳ Ende der Gegenproben.
+        Console.WriteLine("OK REGELRANG · sechs Stufen, zwei Auslöser, ein Gießauftrag, offene Freigabe und Laden");  // ↳ Das Zusammenspiel der beiden Feuchteregeln getrennt ausweisen.
+    }  // ↳ Ende der Stufenprüfung.
     static string Actions()  // ↳ Definiert Actions mit Rückgabetyp string
     {  // ↳ Beginn von Actions
         var v=Valley.Create(264);v.F.Money=400;  // ↳ Initialisiert v mit Valley.Create(264)
@@ -610,6 +626,7 @@ static class RuleTests  // ↳ Definiert die Klasse RuleTests
         Check(!v.AddRule("cash",90,1,"ask").Ok&&!v.AddRule("store",90,1,"auto").Ok&&!v.AddRule("dry",90,1,"later").Ok&&!v.AddRule("dry",90,1,"ask",5).Ok&&  // ↳ Prüft „Ungültige Arbeitsweisen abgelehnt“
             !v.AddRule("well",20,1,"auto",201).Ok&&v.S.Rules==null,"Ungültige Arbeitsweisen abgelehnt");  // ↳ Ergänzt die Argumente von Check
         Check(v.AddRule("dry",95,1,"ask").Ok&&v.AddRule("dry",90,1,"ask").Ok,"Zwei Vorschlagsregeln für dasselbe Beet");  // ↳ Prüft „Zwei Vorschlagsregeln für dasselbe Beet“
+        Priority(ValleyStore.Decode(ValleyStore.Encode(v)),bed.Id);  // ↳ Die unveränderte Hofreihenfolge danach im ursprünglichen Spielstand weiterprüfen.
         Check(v.CheckRules()==2&&v.RuleOffers.Count==1&&v.RuleOffers[0] is {Rule:"r1",Action:"water"} offer&&offer.Site==bed.Id&&  // ↳ Prüft „Ein Vorschlag, kein doppelter, noch kein Auftrag“
             v.RuleLog[0].Act=="ask"&&v.RuleLog[1].Act==null&&v.Player.Jobs.Count==0,"Ein Vorschlag, kein doppelter, noch kein Auftrag");  // ↳ Verknüpft die Teilausdrücke mit ==
 

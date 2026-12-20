@@ -67,6 +67,19 @@ public partial class Main  // ↳ Definiert die Klasse Main
         regions+=Ui.AuditPremium();  // ↳ Ergänzt regions um Ui.AuditPremium()
         Hit("Regel anlegen");yield return 0;yield return 0;  // ↳ Löst „Regel anlegen“ im Test aus
         Must(V.FarmRules.Count==2&&V.FarmRules[1] is {Id:"r4",Trigger:"well",Limit:20,Mode:"ask",Budget:0},"Vorschlagsregel angelegt");  // ↳ Prüft „Vorschlagsregel angelegt“
+        var firstWell=ValleyStore.Encode(V);  // ↳ Die ursprüngliche Vorschlagsprobe danach im gleichen Hof fortsetzen.
+        Must(V.AddRule("well",25,1,"auto",10).Ok,"Zweite Brunnenregel mit Kostenlimit");yield return 0;  // ↳ Beide Auslöser treffen zur nächsten vollen Stunde zu.
+        decimal beforeWell=V.F.Money;  // ↳ Die Wahl der Reihenfolge muss kostenlos bleiben.
+        Hit("Regeln Vorrang");yield return 0;Hit("Vorrang Regel r5");yield return 0;  // ↳ Die jüngere Regel über ihre eigene Zeile auswählen.
+        Hit("Regelstufe Sofort");yield return 0;Ui.AuditPremium();  // ↳ Eine spätere Regel bei der nächsten Prüfung zuerst berücksichtigen.
+        Must(V.OrderedRules().First().Id=="r5"&&V.F.Money==beforeWell&&V.S.Water.Well==12&&V.RuleOffers.Count==0,"Reihenfolge ohne Sofortkauf");  // ↳ Keine Handlung beim Umstellen der Stufe.
+        Hit("Regelstufe Normal");yield return 0;Must(V.OrderedRules().First().Id=="r4","Gleichstand nach Anlagefolge");  // ↳ Die ältere ruhende Regel bleibt außen vor.
+        Hit("Regelstufe Hoch");yield return 0;Open("");LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Den neuen Vorrang vor der Stundenprüfung laden.
+        V.Advance(62/Valley.ClockRate);  // ↳ Genau die nächste volle Stunde auslösen.
+        Must(V.RuleLog.Last() is {Rule:"r5",Act:"auto",Spent:4.50m}&&V.RuleOffers.Count==0&&V.S.Water.Well==27&&V.F.Money==beforeWell-4.50m,"Eine Lieferung statt zweier Zusagen");  // ↳ Erst den neuen Brunnenstand für die ältere Regel prüfen.
+        Ui.OpenRules();yield return 0;Hit("Regeln Verlauf");yield return 0;Ui.AuditPremium();  // ↳ Die ausgeführte Regel im Verlauf zugänglich halten.
+        GD.Print("OK REGELRANG 3D · Stufe zurückgenommen, nach Laden zuerst 15 l für 4,50 €, kein zweiter Vorschlag");  // ↳ Die tatsächliche Freigabe und Bezahlung getrennt belegen.
+        Open("");LoadWorld(ValleyStore.Decode(firstWell));yield return 0;  // ↳ Die bestehende Abfolge mit Vorschlag und Bestätigung wiederholen.
         Open("");yield return 0;  // ↳ Ruft Open mit "" auf
         for(int i=0;i<31;i++)V.Advance(2/Valley.ClockRate);  // ↳ Wiederholt den Schritt, solange i<31
         Must(V.RuleOffers.Count==1&&V.RuleOffers[0] is {Action:"delivery",Litres:>0}&&V.S.Water.Well<20,"Vorschlag zur vollen Stunde");  // ↳ Prüft „Vorschlag zur vollen Stunde“
