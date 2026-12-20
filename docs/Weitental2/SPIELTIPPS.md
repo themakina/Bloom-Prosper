@@ -1165,7 +1165,7 @@ Schließt du an Tag 10 für drei Termine alle zwei Tage ab, kommt der Betrieb mi
 
 **Wie viel wird wirklich abgeholt?** Unter **Gesamtplan** siehst du die gesamte Entwicklung bis zu jedem Termin. **Je Abend** zeigt, wie viele Stücke der Betrieb am jeweiligen Abend voraussichtlich mitnimmt. Ein Fehlbetrag im Gesamtsaldo löst keine zusätzliche Strafe aus.
 
-Öffne **J → Dorfhandel → Liefervertrag → Bei Fehlmenge**. **Nur vollständig** ist voreingestellt. Reicht die Menge nicht, bleibt die Ware im Haus. Sie kann beim nächsten Termin noch zählen, wenn sie bis dahin frei und haltbar ist. Mit **Teilmenge zulassen** verkaufst du die verfügbaren Stücke zum vereinbarten Stückpreis. Vergleiche vor der Unterschrift die einzelnen Abende. Danach ist deine Wahl verbindlich.
+Öffne **J → Dorfhandel → Liefervertrag → Bei Fehlmenge**. **Nur vollständig** ist voreingestellt. Reicht die Menge nicht, bleibt die Ware im Haus. Sie kann beim nächsten Termin noch zählen, wenn sie bis dahin frei und haltbar ist. Mit **Teilmenge zulassen** verkaufst du ab einem Stück zum vereinbarten Stückpreis. Mit **Ab 4 Stück** bleiben drei Tomaten im Haus. Kommt bis zum Folgetermin eine vierte dazu, kann der Betrieb alle vier abholen. Solange die volle Menge fehlt, bleibt die Strafe möglich. Vergleiche vor der Unterschrift die einzelnen Abende. Danach ist deine Wahl verbindlich.
 
 Du brauchst heute und morgen je sechs Tomaten. Vier liegen im Haus und halten bis morgen. Morgen kommen zwei dazu. Bei **Nur vollständig** kannst du morgen alle sechs liefern. Bei Teilabholung gibst du heute vier und morgen zwei ab. So kann an beiden Abenden eine Strafe anfallen.
 
