@@ -144,11 +144,13 @@ static class ContentTests  // ↳ Definiert die Klasse ContentTests
         var expired=Reload(v);for(int i=0;i<3;i++)Ok(expired.Finish());Check(expired.Stock==0,"Los abgelaufen");  // ↳ Initialisiert expired mit Reload(v)
         var sale=v.Offer(v.Market.Id,"apple",1,3)!;Work(v,v.Ship(sale));Check(v.F.Money==12.05m+sale.Price&&v.Stock==0,"Einlösen");  // ↳ Initialisiert sale mit v.Offer(v.Market.Id,"apple",1,3)!
         Console.WriteLine($"OK Handstart · 32,00 EUR · Discovery · 3 Früchte · {Euro.Show(sale.Price)} direkt · {Euro.Show(v.F.Money)} Kasse · alternativ nach 3 Tagen verdorben");  // ↳ Gibt $"OK Handstart · 32,00 EUR ·… aus
+        Proven.Mark(ContentProof.Orchard,"sort.discovery",Valley.Atlas.Profiles["apple"].Ref,"ware.apple","saat.jungapfel");  // ↳ Jungbaum, Apfelbaum, Sorte und Apfel sind bis zum Verkauf durchgespielt.
         foreach(var (a,b,ab,ba) in new[]{("cox","bramley",false,true),("grieve","discovery",true,true),("cox","cox",false,false)}){  // ↳ Setzt Run fort
             v=Kitchen();Plant(v,loc,"sort."+a);Plant(v,second,"sort."+b);  // ↳ Setzt v auf Kitchen()
             for(int i=0;i<7;i++)Next(v);  // ↳ Wiederholt den Schritt, solange i<7
             Check(v.Pair(v.At(loc)!)==ab&&v.Pair(v.At(second)!)==ba,"Pollen "+a+b);  // ↳ Prüft v.Pair(v.At(loc)!)==ab&&v.Pair(v…
             Check(!v.Pair(Design(new(11,10),"sort.grieve")),"Grenze");  // ↳ Prüft „Grenze“
+            Proven.Mark(ContentProof.Orchard,"sort."+a,"sort."+b);  // ↳ Beide Sorten sind gepflanzt und auf Bestäubung geprüft.
         }  // ↳ Ende von Run
         // Weitere Obstbäume: Jede Sorte trägt ihre eigene Frucht, lagert sie als eigene Ware und verkauft sie am Markt.
         // Bestäuben kann nur ein Baum derselben Frucht.
@@ -171,6 +173,7 @@ static class ContentTests  // ↳ Definiert die Klasse ContentTests
             var sold=v.Offer(v.Market.Id,fruit.Key,1,n)!;decimal cash=v.F.Money;  // ↳ Initialisiert sold mit v.Offer(v.Market.Id,fruit.Key,1,n)!
             Work(v,v.Ship(sold));Check(v.F.Money==cash+sold.Price&&v.Stock==0,"Verkauf "+card.Id);  // ↳ Ruft Work auf
             fruits.Add($"{fruit.Name} {n}");  // ↳ Ergänzt $"{fruit.Name} {n}" in fruits
+            Proven.Mark(ContentProof.Orchard,card.Id,"ware."+fruit.Key,Valley.Atlas.Profiles[fruit.Key].Ref);  // ↳ Sorte, Frucht und Baumart sind bis zum Verkauf durchgespielt.
         }  // ↳ Ende von Schleife über db.Varieties.Values.Where(c…
         v=Kitchen();Plant(v,loc,"sort.apfelquitte");Plant(v,second,"sort.discovery");  // ↳ Setzt v auf Kitchen()
         for(int i=0;i<7;i++)Next(v);  // ↳ Wiederholt den Schritt, solange i<7
@@ -225,6 +228,7 @@ static class ContentTests  // ↳ Definiert die Klasse ContentTests
             Check(v.Packs.Stored==5&&!v.BuyPacks(e.Pack,1).Ok,"Rückbau");  // ↳ Prüft „Rückbau“
             Ok(v.Build("kitchen",new(4,3)));Ok(v.BuyPacks(e.Pack,1));  // ↳ Ruft Ok auf
             Check(Reload(v).Packs.Stored==6,"Wiederaufbau");  // ↳ Prüft „Wiederaufbau“
+            Proven.Mark(ContentProof.Orchard,e.Id,"ware."+key,e.Pack);  // ↳ Rezept, Glas und Gebinde sind vom Kauf bis zum Verkauf durchgespielt.
             Console.WriteLine($"OK {e.Name} · {g.Count} Früchte + 2 l + 1 × {e.Pack} · {g.Nights} Nacht/Nächte · {g.Keep} Tage · Handel {Euro.Show(sale.Price)} · Prüfung mit Abbruch und vier Ladepunkten");  // ↳ Gibt $"OK {e.Name} · {g.Count}… aus
         }  // ↳ Ende von Run
         // Baumobst in der Hofküche (BP-034.04): Jede Baumfrucht mit eigenem Rezept wird am Herd verarbeitet. Die geerntete
@@ -257,8 +261,11 @@ static class ContentTests  // ↳ Definiert die Klasse ContentTests
             Work(v,v.Ship(sale));v=Reload(v);  // ↳ Ruft Work auf
             Check(v.F.Money==cash+sale.Price&&v.F.Amount(key)==0,"Verkauf "+key);  // ↳ Prüft v.F.Money==cash+sale.Price&&v.F…
             cooked.Add($"{e.Name} aus {card.Name} {Euro.Show(sale.Price)}");  // ↳ Ergänzt $"{e.Name} aus {card.Name} {Euro… in cooked
+            Proven.Mark(ContentProof.Orchard,e.Id,"ware."+key,e.Pack);  // ↳ Rezept, Glas und Gebinde sind von der eigenen Ernte bis zum Verkauf durchgespielt.
         }  // ↳ Ende von Run
         Console.WriteLine($"OK Baumobst in der Hofküche · {string.Join(", ",cooked)} · Ernte mit Sorte, Ansatz, Nächte am Herd, Glas mit Sorte und Güte, Laden, Verkauf, Äpfel als Ersatz abgelehnt");  // ↳ Gibt $"OK Baumobst in der Hofküche ·… aus
+        int proofs=Proven.Settle(ContentProof.Orchard);  // ↳ Vergleicht die Testnachweise im Katalog mit den durchgespielten Karten.
+        Console.WriteLine($"OK TESTNACHWEIS OBST · {proofs} Katalogkarten aus Handstart, Bestäubung, Obstbäumen und Hofküche, jede einzeln durchgespielt");  // ↳ Meldet die Zahl der belegten Karten.
     }  // ↳ Ende von Run
     public static void Years(int years){  // ↳ Definiert die Aktion Years
         if(years is <1 or >100)throw new ArgumentOutOfRangeException(nameof(years));  // ↳ Lehnt die Eingabe mit ArgumentOutOfRangeException ab, falls years is <1 or >100

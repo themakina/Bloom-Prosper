@@ -146,6 +146,7 @@ public sealed class BloomContent  // ↳ Definiert die Klasse BloomContent
             var buyer=book.Buyers[customer];buyer.Wants=[..buyer.Wants,e.Key];  // ↳ Initialisiert buyer mit book.Buyers[customer]
         }  // ↳ Ende von Schleife über db.Recipes.Values
         db.Construction=BuildBook.Read(db.Cards);  // ↳ Setzt db.Construction auf BuildBook.Read(db.Cards)
+        if(Candidate==null)ContentProof.Apply(db,book,plants);  // ↳ Testnachweise aus den Einzelproben gelten nur für den eingebetteten Stand, nicht für Entwürfe im Studio.
         db.index=db.Cards.Values.OrderBy(e=>e.Name,StringComparer.Create(CultureInfo.GetCultureInfo("de-DE"),true)).ToArray();  // ↳ Setzt db.index auf ein Array aus db.Cards.Values.OrderBy(e=>e.Name…
         return db;  // ↳ Liefert db
     }  // ↳ Ende von Load
@@ -218,8 +219,11 @@ public sealed class BloomContent  // ↳ Definiert die Klasse BloomContent
         foreach(var f in plants.Names.Values){  // ↳ Verarbeitet jedes f aus plants.Names.Values
             var g=f.Taxon.Group switch{"Flechte"=>"flechte","Pilz"=>"pilz",_=>"flora"};  // ↳ Initialisiert g mit den passenden Fall für f.Taxon.Group
             var p=plants.ByName.GetValueOrDefault(f.Id);  // ↳ Initialisiert p mit plants.ByName.GetValueOrDefault(f.Id)
-            Add(g,f.Id,f.Name,f.Rank,string.Join(" · ",new[]{f.Taxon.Latin,f.Taxon.Family,f.Aliases,f.Hint,f.Warning,p?.Guidance}.Where(s=>!string.IsNullOrEmpty(s))),  // ↳ Ruft Add auf
-                p==null?[]:["ware."+p.Key],p==null?"":"PlantBook · "+p.Key,string.Join(',',f.Evidence.Split(',').Select(k=>"flora:"+k)),p!=null);  // ↳ Übergibt p==null?[]:["ware."+p.Key]
+            var pot=Valley.Pots.GetValueOrDefault(f.Id);  // ↳ Eine Art aus dem Gartencenter ist auch ohne Anbauprofil als Kübelpflanze im Spiel.
+            Add(g,f.Id,f.Name,f.Rank,string.Join(" · ",new[]{f.Taxon.Latin,f.Taxon.Family,f.Aliases,f.Hint,f.Warning,p?.Guidance,  // ↳ Ruft Add auf
+                pot==null?null:"Kübelpflanze im Gartencenter"}.Where(s=>!string.IsNullOrEmpty(s))),  // ↳ Macht die Kübelpflanze über die Suche nach „Kübel“ auffindbar.
+                p==null?[]:["ware."+p.Key],p!=null?"PlantBook · "+p.Key:pot!=null?$"Kübel · {pot.Form} · {pot.Height} cm":"",  // ↳ Das Anbauprofil hat Vorrang. Sonst zeigt der Kübel die Pflanze im Garten.
+                string.Join(',',f.Evidence.Split(',').Select(k=>"flora:"+k)),p!=null||pot!=null);  // ↳ Spielbar sind Arten mit Anbauprofil oder Kübel. Reine Lexikoneinträge bleiben Katalog.
         }  // ↳ Ende von Schleife über plants.Names.Values
         foreach(var (k,v) in book.Goods){  // ↳ Setzt Project fort
             string[] links=plants.Profiles.TryGetValue(k,out var p)?[p.Ref]:book.Recipe(k)?["rezept."+k]:k=="egg"?["tier.huhn"]:["tier."+k];  // ↳ Initialisiert links mit je nach plants.Profiles… entweder [p.Ref] oder book.Recipe(k)?…
@@ -235,6 +239,16 @@ public sealed class BloomContent  // ↳ Definiert die Klasse BloomContent
             Add(g,g+"."+k,v.Name,Spec.Buildable.Contains(k)?"Planbar":"Weltobjekt",v.Benefit+(v.Price>0?" Grundpreis "+Euro.Show(v.Price):""),  // ↳ Ruft Add auf
                 k=="apple"?["FL-004"]:[], "WorldView · "+k,play:k is not ("border" or "lantern"));  // ↳ Übergibt k=="apple"?["FL-004"]:[]
         }  // ↳ Ende von Project
+        // Kübelpflanzen aus dem Gartencenter (Gartencenter.json, BP-018): Jede Pflanze ist eine eigene Dekorkarte mit Verweis
+        // auf ihre Art. Größe, Kübel, Grundpreis und Verkaufszeit stammen aus denselben Daten wie das Angebot im Fachmarkt.
+        string[] seasons=["Frühling","Sommer","Herbst","Winter"];  // ↳ Namen der vier Jahreszeiten in der Reihenfolge des Spielkalenders.
+        foreach(var (key,pot) in Valley.Pots){  // ↳ Folgt der Reihenfolge im Gartencenter.
+            var times=Valley.OfferSeasons(pot.Section).Select(i=>seasons[i]).ToArray();  // ↳ Jahreszeiten, in denen die Abteilung die Pflanze anbietet.
+            string when=times.Length==4?"ganzjährig":"im "+string.Join(", ",times[..^1])+" und "+times[^1];  // ↳ Nennt die Verkaufszeit als ganzen Satzteil.
+            Add("dekor","dekor."+key,plants.Names[key].Name+" im Kübel",pot.Section.ToString(),  // ↳ Der Name grenzt den Kübel von der Pflanzenart im Pflanzenbuch ab.
+                $"{pot.Height} cm hoch im {pot.Litres}-l-Kübel. Grundpreis {Euro.Show(pot.Price)} im Gartencenter, angeboten {when}. "+  // ↳ Dieselben Werte wie im Fachmarkt.
+                "Zur Gestaltung ohne Ernte. Der Kübel lässt sich umstellen und ins Lager zurückholen.",[key],$"Kübel · {pot.Form} · {pot.Height} cm");  // ↳ Verweist auf die Art und beschreibt das Modell im Garten.
+        }  // ↳ Ende der Kübelpflanzen.
         foreach(var p in Fishery.Species)Add("tier","tier."+p.Key,p.Name,"Fisch",p.Latin+" · Besatz "+Euro.Show(p.StockPrice),["bau.pond","ware."+p.Key],"Fishery · "+p.Key);  // ↳ Verarbeitet jedes p aus Fishery.Species
         foreach(var (k,v) in book.Buyers)Add("firma","firma."+k,v.Name,"Abnehmer",v.Story,v.Wants.Select(s=>"ware."+s).ToArray());  // ↳ Setzt Project fort
         foreach(var (group,id,view) in new[]{("netz","netz.pv","Refrigeration · Solardach"),("dienst","dienst.runde","Route · Transport")}){  // ↳ Setzt Project fort

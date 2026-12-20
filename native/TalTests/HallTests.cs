@@ -317,9 +317,11 @@ static class HallTests  // ↳ Definiert die Klasse HallTests
                 Accept(v.BuildSite(kit with{At=new(1,0)},id));v=Reload(v);  // ↳ Prüft den Erfolg von v.BuildSite(kit with{At=new(1,0…
             }  // ↳ Ende von Bedingung key=="FL-114"
             Accept(v.Dismantle(id));Check(v.InStore(key)==1&&v.F.Money==money,"Kübel rücklagern");  // ↳ Prüft den Erfolg von v.Dismantle(id)
+            Proven.Mark(ContentProof.Centre,"dekor."+key,key);  // ↳ Kübel und Art sind gekauft, geliefert, aufgestellt und eingelagert.
         }  // ↳ Ende von Schleife über pots
         v=Reload(v);Check(v.InStore("sort.discovery")==0&&v.F.Money==money,"Saldo");  // ↳ Setzt v auf Reload(v)
-        Console.WriteLine($"OK GARTENCENTER · {v.Hall.Bays.Count} Artikel, {pots.Length} Topfpflanzen aufgestellt und eingelagert, Saatpack, Discovery · {estimate.Loads.Length} Handtransporte");  // ↳ Gibt $"OK GARTENCENTER · {v.Hall.Bays… aus
+        int proofs=Proven.Settle(ContentProof.Centre);  // ↳ Vergleicht die Testnachweise im Katalog mit den durchgespielten Kübeln.
+        Console.WriteLine($"OK GARTENCENTER · {v.Hall.Bays.Count} Artikel, {pots.Length} Topfpflanzen aufgestellt und eingelagert, Saatpack, Discovery · {estimate.Loads.Length} Handtransporte · {proofs} Katalogkarten mit Testnachweis");  // ↳ Meldet Umfang und belegte Karten.
     }  // ↳ Ende von GardenCentre
     static void Lessons(){  // ↳ Definiert die Aktion Lessons
         var v=Valley.Create(263);  // ↳ Initialisiert v mit Valley.Create(263)

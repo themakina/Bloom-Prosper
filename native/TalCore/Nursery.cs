@@ -4,6 +4,7 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
 public sealed record PotItem(string Plant,SupplyKind Section,string Form,int Height,string Blossom,decimal Price)  // ↳ Definiert den Datensatz PotItem
 {  // ↳ Beginn von PotItem
+    public int Litres=>Height switch{<45=>2,<85=>4,_=>6};  // ↳ Kübelgröße nach Wuchshöhe. Fachmarkt, Lieferung und Hofatlas nennen dieselbe Literzahl.
     internal sealed record Row(string Plant,string Section,string Form,int Height,string Blossom,decimal Price);  // ↳ Definiert den Datensatz Row
     internal static Dictionary<string,PotItem> Load(){  // ↳ Definiert Load mit Rückgabetyp Dictionary<string,PotItem>
         using var file=typeof(PotItem).Assembly.GetManifestResourceStream("Gartencenter.json")!;  // ↳ Initialisiert file mit typeof(PotItem).Assembly…
@@ -34,7 +35,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             yield return new("bulk."+id,g.Name+" · 6er",SupplyKind.Großpackungen,218,650,8,2,"Sechs Saatportionen. Beim Entladen automatisch aufgeteilt.");  // ↳ Gibt new("bulk."+id,g.Name+" · 6er",SupplyKind… als nächsten Wert aus
         foreach(var (key,p) in Pots){  // ↳ Setzt GardenGoods fort
             var f=Atlas.Names[key];  // ↳ Initialisiert f mit Atlas.Names[key]
-            int litres=p.Height switch{<45=>2,<85=>4,_=>6};  // ↳ Initialisiert litres mit den passenden Fall für p.Height
+            int litres=p.Litres;  // ↳ Übernimmt die gemeinsame Kübelgröße der Topfpflanze.
             yield return new(key,f.Name,p.Section,litres*720,litres*1300,2,1,  // ↳ Gibt new(key,f.Name,p.Section,litres*720… als nächsten Wert aus
                 $"{p.Height} cm · {litres} l Topf · zur Gestaltung. Nach Abholung aufstellbar, keine Ernte.");  // ↳ Übergibt $"{p.Height} cm · {litres} l Topf · zur…
         }  // ↳ Ende von GardenGoods
