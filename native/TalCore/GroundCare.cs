@@ -5,7 +5,7 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
 public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 {  // ↳ Beginn von Valley
-    internal static bool GardenWork(string tool)=>tool is "mow" or "prune" or "nurse" or "uproot" or "dandelion" or "wildleaves" or "wildmeal" or "loosen_soil";  // ↳ Pflege und Wildsalat belegen jeweils einen eigenen Arbeitsgang.
+    internal static bool GardenWork(string tool)=>tool is "mow" or "prune" or "nurse" or "uproot" or "dandelion" or "wildleaves" or "wildmeal" or "loosen_soil" or "clear_wood";  // ↳ Pflege und Wildsalat belegen jeweils einen eigenen Arbeitsgang.
 
     public bool DandelionAt(Cell c)=>c.Inside&&F.Season!=3&&F.Weather!="snow"&&  // ↳ Im Winter und bei Schneefall ist kein Wildsalat verfügbar.
         (Diary.Nature?.Land?.Dandelions?[c.Index]>0||Wind.Noise(S.Seed,c.X,c.Z,120)<1f/32)&&FloraAt(c) is {Height:>72,Flowers:>46,Shrubs:<10}&&  // ↳ Alte Standorte und neu angeflogene Rosetten brauchen dieselbe offene Wiese.
@@ -191,6 +191,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 
     internal bool ValidGardenWork(TaskOrder j)  // ↳ Definiert ValidGardenWork mit Rückgabetyp bool
     {  // ↳ Beginn von ValidGardenWork
+        if(j.Tool=="clear_wood")return ValidWildWood(j);  // ↳ Säge, Auftrag und Stamm am gespeicherten Standort prüfen.
         if(j.Tool=="loosen_soil"){  // ↳ Auch nach einem Tageswechsel darf eine inzwischen lockere Stelle noch als Wegziel bestehen.
             if(!j.Goal.Inside)return false;  // ↳ Keine manipulierte Koordinate an die Geometrie geben.
             var site=At(j.Goal);  // ↳ Das aktuelle Beet muss weiterhin zum Auftrag gehören.
@@ -221,6 +222,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 
     Result FinishGardenWork(TaskOrder j)  // ↳ Definiert FinishGardenWork mit Rückgabetyp Result
     {  // ↳ Beginn von FinishGardenWork
+        if(j.Tool=="clear_wood")return FinishWildWood(j);  // ↳ Reisig erst nach vollendeter Arbeit gutschreiben.
         if(j.Tool=="loosen_soil"){  // ↳ Erst bei Abschluss die ausgewählte Zelle verändern.
             if(!ValidGardenWork(j)||FloraAt(j.Goal).Compaction==0)return No("Diese Stelle kann nicht mehr gelockert werden.");  // ↳ Keine zweite Wirkung.
             var ground=LandMemory();int i=j.Goal.Index;  // ↳ Oberfläche und Verdichtung gehören demselben Bodenraster an.
