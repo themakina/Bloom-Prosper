@@ -39,11 +39,16 @@ static class DealTests  // ↳ Definiert die Klasse DealTests
     }  // ↳ Ende der lesenden Gegenprobe.
     static void OutletFrost(Valley v){  // ↳ Nutzt eine unabhängige Kopie des echten Frostabends aus dem zweiten Frühling.
         OutletWork(v,v.Order("hoe",new(0,0)));Good(v.RememberSowing(v.F.Tiles.Single().Id,"tomato",0));  // ↳ Das Beet ist noch leer und der Standort bereits bekannt.
+        Good(v.SignDeal(v.DealQuote("tomato",new(4,2),true,quantity:1)));  // ↳ Ein passendes Stück reicht für den ersten Abholabend nach der Reife.
         var cold=ReadOutlet(v);var safe=Reload(v);Good(safe.SetFrostRule(0));var mild=ReadOutlet(safe);  // ↳ Hält Wetter und Standort beim Regelwechsel konstant.
         Check(cold.Frost&&!mild.Frost&&cold.Grade==0&&mild.Grade==1&&cold.Units==mild.Units,"Froststufe eins senkt nur die erwartete Güte");  // ↳ Keine erfundene Ertragsminderung bei bloßer Gütewirkung.
+        Check(cold.Allocated==0&&cold.Unsecured==cold.Units&&cold.Reason.Contains("Güte zu niedrig")&&  // ↳ Frostgefährdete Ware der Güte B deckt keine Zusage für A.
+            mild.Allocated==mild.Units&&mild.Unsecured==0&&mild.Pickups.First(x=>x.Day>=mild.Earliest).Planned==1,"Frost ändert den belegten Abholplan");  // ↳ Die erste reife Ware kann bei passender Güte eingeplant werden.
         Good(safe.SetFrostRule(3));var severe=ReadOutlet(safe);  // ↳ Dieselbe Nacht kann bei strengerer Regel auch Menge kosten.
         Check(severe.Frost&&severe.Units==Math.Max(1,mild.Units-1)&&severe.Grade==cold.Grade,"Mengenwirkung der Froststufe drei");  // ↳ Der Entwurf muss sofort auf die aktuelle Regel reagieren.
         var loaded=ReadOutlet(Reload(v));Check(loaded.Frost&&loaded.Grade==cold.Grade,"Frostgefahr bleibt nach Laden sichtbar");  // ↳ Es werden keine Vorschauzahlen im Hof gespeichert.
+        Check(loaded.Pickups.SequenceEqual(cold.Pickups)&&loaded.Reason==cold.Reason,"Frostbegründung und alle Abende nach Laden");  // ↳ Auch die Einzelansicht muss zur geringeren Güte passen.
+        Console.WriteLine("OK SAATFROST · vier Abende, Güte A eingeplant, B vollständig offen, Ursache und Fristen nach Laden");  // ↳ Verbindet die geänderte Frostprognose mit einem echten Mindestgütevertrag.
     }  // ↳ Ende der Gegenprobe für den Wetterwechsel.
     static void OutletRemainder(Valley empty,int small){  // ↳ Vergleicht dieselben zwei geplanten Erbsen unter beiden Vertragsbedingungen.
         foreach(bool partial in new[]{false,true}){  // ↳ Wechselt ausschließlich die Freigabe für die Teilmenge.

@@ -140,11 +140,12 @@ public partial class Main  // ↳ Definiert die Klasse Main
         phase="Saatplan und Anfragemenge";int previous=Desk.Text;Desk.Text=120;  // ↳ Die zusätzliche Zeile bei großer Schrift prüfen.
         try{  // ↳ Die Schriftwahl auch beim Scheitern wiederherstellen.
             const string key="radish";  // ↳ Im normalen Beet reift ein Radieschen in zwei Nächten.
-            foreach(int wanted in new[]{2,1}){  // ↳ Erst die zu kleine Ernte und dann die exakte Mengengrenze durchspielen.
-                LoadWorld(Valley.Create(263));yield return 0;  // ↳ Beide Fälle verwenden denselben Weltstart.
-                V.F.Bag[key][1]+=wanted;  // ↳ Die Mühle soll genau die vorhandene Menge der erwarteten Güte anfragen.
-                for(int i=0;i<wanted;i++)V.S.Lots.Add(new(V.F.Next++,key,1,1,V.F.Day,Valley.ShelfLife(key)));  // ↳ Jedes Stück hat eine gültige Charge vom Gründungstag.
-                Must(V.Finish().Ok&&V.F.World.Open is {K:key,Grade:1} order&&order.N==wanted,"Mühle fragt die verfügbare Menge an");  // ↳ Den regulären Tageswechsel nutzen und die Anfrage nicht selbst setzen.
+            foreach(var (wanted,grade,late) in new[]{(2,1,false),(1,1,false),(1,0,false),(1,1,true),(1,0,true)}){  // ↳ Bei derselben Kultur Menge, Güte und Frist einzeln und gemeinsam unterscheiden.
+                LoadWorld(Valley.Create(263));yield return 0;  // ↳ Alle Fälle verwenden denselben Weltstart.
+                V.F.Bag[key][grade]+=wanted;  // ↳ Die Charge bestimmt die tatsächlich angefragte Güte der Mühle.
+                for(int i=0;i<wanted;i++)V.S.Lots.Add(new(V.F.Next++,key,grade,1,V.F.Day,Valley.ShelfLife(key)));  // ↳ Jedes Stück hat eine gültige Charge vom Gründungstag.
+                Must(V.Finish().Ok&&V.F.World.Open is {K:key} order&&order.Grade==grade&&order.N==wanted,"Mühle fragt die verfügbare Menge an");  // ↳ Frist, Preis und Güte stammen aus der echten Anfrage.
+                if(late)Must(V.Finish().Ok,"Erst am Folgetag planen");  // ↳ Ein Tag später reift die gleiche Sorte nach Ablauf der unveränderten Frist.
                 Must(V.Order("hoe",new(0,0)).Ok,"Beet für die Anfrage");Drain();  // ↳ Eine normale Beetfläche anlegen.
                 Must(V.RememberSowing(V.F.Tiles.Single().Id,key,0).Ok,"Ein Radieschen planen");  // ↳ Die Vorschau soll noch keine Aussaat beauftragen.
                 IEnumerable<int> Read(int home,int allocated,string expected){  // ↳ Nach jedem Zustandswechsel vom gespeicherten Hof aus neu öffnen.
@@ -152,22 +153,32 @@ public partial class Main  // ↳ Definiert die Klasse Main
                     SwitchTool("sow");yield return 0;Hit("Saatplan öffnen");yield return 0;Hit("Absatz prüfen");yield return 0;Hit("Verkaufswege");yield return 0;yield return 0;  // ↳ Den normalen Weg zur Mengenprüfung verwenden.
                     var p=Ui.DisplayedSeedMarket??throw new InvalidOperationException("Verkaufswege fehlen");  // ↳ Die tatsächliche Ansicht mit den Voraussetzungen vergleichen.
                     Must(p.Units==1&&p.Allocated==allocated&&p.Unsecured==1-allocated&&p.Market.Home==home&&p.Market.Cold==0,"Vorrat und offene Planmenge getrennt");  // ↳ Ware im Haus wird dem Plan nicht zugeschlagen.
-                    Must(p.Market.Requested==wanted&&p.Market.RequestGrade==p.Grade&&p.Market.Until==p.Earliest&&Ui.DisplayedSeedFit==expected,"Mengenhinweis am letzten passenden Tag · "+Ui.DisplayedSeedFit);  // ↳ Die Mengenfrage darf nicht durch Güte oder Frist verdeckt sein.
+                    Must(p.Grade==1&&p.Market.Requested==wanted&&p.Market.RequestGrade==grade&&p.Market.Until==p.Earliest-(late?1:0)&&  // ↳ Das Angebot gilt genau bis zur Reife oder bis zum Vortag.
+                        Ui.DisplayedSeedFit==expected,"Menge, Frist und Güte · "+Ui.DisplayedSeedFit);  // ↳ Eine offene Anfrage ist noch keine Abnahme.
+                    Must(p.Market.Warn==(home>0&&allocated==0)&&p.Market.Advice.Contains("Überschuss möglich")==p.Market.Warn,"Überschusswarnung nur bei freier Ware und offener Planmenge");  // ↳ Nach dem Verkauf bleibt die offene Ernte sichtbar.
                     Ui.AuditPremium();Hit("Zur Absatzübersicht");yield return 0;Hit("Zum Saatplan");yield return 0;  // ↳ Beide Rückwege bleiben bei großer Schrift erreichbar.
                     Must(Ui.PlanningSeed&&before.SequenceEqual(ValleyStore.Encode(V)),"Mengenprüfung ohne Buchung");  // ↳ Auch ein passender Plan ist keine Zusage.
                 }  // ↳ Ende der Ansichtsprüfung.
-                if(wanted==2){  // ↳ Derselbe Wunsch bleibt nach regulärem Marktverkauf offen.
+                if(late||grade!=1){  // ↳ Eine ausreichende Menge beseitigt weder einen Fristfehler noch die falsche Güte.
+                    string expected=late?(grade==1?"Frist endet vor der Ernte.":"Frist zu früh und Güte unpassend."):"Andere Güte als erwartet.";  // ↳ Bei zwei Hindernissen beide Ursachen sichtbar machen.
+                    foreach(var frame in Read(1,0,expected))yield return frame;  // ↳ Der Auftrag bleibt trotz unpassender Nachfrage unverändert.
+                }else if(wanted==2){  // ↳ Die freie Menge verkaufen und den verbleibenden Bedarf neu ablesen.
                     foreach(var frame in Read(2,0,"Zu wenig. Vorrat prüfen."))yield return frame;  // ↳ Vorhandene Ware kann helfen, ihre freie Stückzahl sichert die Lieferung nicht.
                     var sale=V.Offer(V.Market.Id,key,1,2)??throw new InvalidOperationException("Marktverkauf fehlt");  // ↳ Den Tagespreis statt des Anfragebetrags benutzen.
-                    Must(sale.Units==2&&V.Ship(sale).Ok,"Beide Radieschen regulär verkaufen");Drain();  // ↳ Die noch offene Anfrage hat nun keinen freien Vorrat.
+                    var cash=V.F.Money;Open("shop");yield return 0;Hit("Charge radish 1");yield return 0;  // ↳ Vom Saatplan zur echten Verkaufsauswahl.
+                    Ui.Widget<HSlider>("quantity").Value=2;yield return 0;yield return 0;  // ↳ Die beiden letzten frei verkäuflichen Stück wählen.
+                    Must(sale.Units==2&&Amount==2&&Ui.HasAction("Zum Markt bringen"),"Marktweg für beide Radieschen");  // ↳ Kein Direktverkauf am Transport vorbei.
+                    Hit("Zum Markt bringen");yield return 0;Must(V.Selling&&V.F.Money==cash,"Bis zur Übergabe nur reserviert");Drain();  // ↳ Den Weg vollständig ausführen.
+                    Must(V.Stock==0&&V.F.Money==cash+sale.Price,"Letzte Ware zum angekündigten Marktpreis abgegeben");  // ↳ Erst danach die unveränderte offene Ernte prüfen.
                     foreach(var frame in Read(0,0,"Offene Menge zu klein."))yield return frame;  // ↳ Ein geplantes Stück reicht für zwei verlangte Stücke nicht.
                 }else{  // ↳ Ein einzelnes Stück genügt nur ohne konkurrierenden Vertragsbedarf.
                     foreach(var frame in Read(1,0,"Menge reicht. Verkauf offen."))yield return frame;  // ↳ Gleichheit ist kein Mengenmangel.
                     Must(V.SignDeal(V.DealQuote(key,new(1,7),true)).Ok,"Teilabholung vereinbaren");  // ↳ Die Abholung darf auch eine kleinere Ernte einplanen.
                     foreach(var frame in Read(1,1,"Zu wenig. Vorrat prüfen."))yield return frame;  // ↳ Die bereits eingeplante Ernte nicht für die Anfrage doppelt zählen.
                 }  // ↳ Ende des jeweiligen Mengenfalls.
-            }  // ↳ Beide Anfragegrößen sind geprüft.
+            }  // ↳ Menge, Frist, Güte und die kombinierte Abweichung sind geprüft.
             GD.Print("OK SAATMENGE 3D · ein Radieschen für zwei angefragt, vor und nach Marktverkauf, Gleichstand und Vertragsbedarf bei 120 %");  // ↳ Die Prüfung betrifft die Vorschau, keine künftige Abnahme.
+            GD.Print("OK SAATANFRAGE 3D · Radieschen bei gleicher und abweichender Güte, Ernte am letzten Tag und einen Tag zu spät, Warnung nach Verkauf aus, Planmenge weiter offen");  // ↳ Erfordert echte Anfragen, Verkauf und gespeicherte Vergleichshöfe.
         }finally{Desk.Text=previous;}  // ↳ Die bisherige Schriftwahl erneut verwenden.
     }  // ↳ Ende der Mengenprüfung.
     IEnumerable<int> SeedEveningChecks(){  // ↳ Verfolgt die beiden Abholabende eines unterschriebenen Erbsenvertrags im geladenen Hof.

@@ -167,6 +167,27 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(V.F.Money==cash+offer.Price&&V.DealStock(q.K,1)==15,"Bestätigte Ladung genau einmal bezahlt");  // ↳ Die beiden gesperrten Stücke bleiben außerhalb der Deckung.
         GD.Print("OK ANGEBOTSWECHSEL 3D · volle Karre ohne Käufer · alte Kürzung verworfen · neue Vertragslücke vor erneuter Marktfreigabe");  // ↳ Meldet nur den vollständig geprüften Bedienweg.
     }  // ↳ Ende der Prüfung am Verkaufsfenster.
+    IEnumerable<int> SeedFrostChecks(){  // ↳ Prüft den bereits erreichten Frostabend auf einem noch unbesäten Beet.
+        var original=V;var test=ValleyStore.Decode(ValleyStore.Encode(V));  // ↳ Die spätere Ernteprobe behält ihren Hof ohne zusätzlichen Vertrag.
+        Must(test.RememberSowing(test.F.Tiles.Single().Id,"tomato",0).Ok&&test.SignDeal(test.DealQuote("tomato",new(4,2),true,quantity:1)).Ok,"Saatplan und vier einzelne Abholungen");  // ↳ Bei passender Güte kann jeweils ein Stück zum Termin eingeplant werden.
+        foreach(bool frost in new[]{true,false}){  // ↳ Beide Gegenproben haben denselben Standort und dieselbe Wettervorhersage.
+            if(!frost)Must(test.SetFrostRule(0).Ok,"Frostwirkung zum Vergleich ausschalten");  // ↳ Ändert nur die Wirkung der kalten Nacht.
+            var before=ValleyStore.Encode(test);LoadWorld(ValleyStore.Decode(before));yield return 0;  // ↳ Der Saatplan und die Fristen müssen in beiden Einstellungen erhalten bleiben.
+            SwitchTool("sow");yield return 0;Hit("Saatplan öffnen");yield return 0;Hit("Absatz prüfen");yield return 0;Hit("Absatz Abholung");yield return 0;  // ↳ Benutzt ausschließlich die erreichbaren Abholansichten.
+            int total=0;  // ↳ Doppelzählung über spätere Abende ausschließen.
+            for(int i=0;i<4;i++){  // ↳ Jeder Abend hat seine eigene Frist.
+                if(i>0){Hit("Spätere Abholung");yield return 0;}  // ↳ Die Ware wird erst am ersten passenden Termin abgezogen.
+                var row=Ui.DisplayedOutlet??throw new InvalidOperationException("Abholabend fehlt");var plan=row.Plan;  // ↳ Nur die sichtbaren Werte lesen.
+                Must(plan.Frost==frost&&plan.Grade==(frost?0:1)&&row.Evening.Day==V.F.Day+3+2*i&&row.Evening.Grade==1,"Güte und Frost am Abholabend "+(i+1));  // ↳ Die Mindestgüte bleibt trotz anderer Wetterregel gleich.
+                Must(row.Evening.Planned==(!frost&&row.Evening.Day>=plan.Earliest&&total<plan.Units?1:0),"Keine verfrühte oder doppelte Abholung");  // ↳ Ein späterer Überschuss darf die erste Lücke nicht verdecken.
+                total+=row.Evening.Planned;Ui.AuditPremium();  // ↳ Auch die letzte Seite muss bedienbar bleiben.
+            }  // ↳ Ende der vier Abendansichten.
+            Must(Ui.DisplayedOutlet is {} last&&total==(frost?0:last.Plan.Units)&&last.Plan.Unsecured==last.Plan.Units-total&&  // ↳ Die offene Menge ändert sich erst bei ausreichender Güte.
+                last.Plan.Reason.Contains("Güte zu niedrig")==frost&&before.SequenceEqual(ValleyStore.Encode(V)),"Grund und Restmenge ohne Änderung des Hofes");  // ↳ Die Übersicht darf weder ernten noch bezahlen.
+        }  // ↳ Ende des Vergleichs mit und ohne Güteverlust.
+        LoadWorld(original);yield return 0;  // ↳ Die vorhandene Probe setzt vor der tatsächlichen Aussaat fort.
+        GD.Print("OK SAATFROST 3D · vier Abende vor der Aussaat, Frost und Güte B, Vergleich mit A, Laden, keine Buchung");  // ↳ Nur nach beiden vollständigen Folgen ausgeben.
+    }  // ↳ Ende des Vergleichs im Saatplan.
     IEnumerable<int> DealQuantityChecks(){  // ↳ Zeigt am selben Vorrat den Unterschied zwischen kleiner Zusage und erlaubter Teilmenge.
         phase="Abholmenge";int previous=Desk.Text;Desk.Text=120;  // ↳ Prüft die beiden benachbarten Auswahllisten in großer Schrift.
         LoadWorld(Valley.Create(263));yield return 0;  // ↳ Ein unabhängiger Vertrag ohne frühere Bedienwahl.
@@ -963,6 +984,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         for(int i=1;i<=56;i++){V.F.Forecast=i==56?"sun":i%3==0?"rain":"cloud";Must(V.Finish().Ok,"Zweiter Frühling im Dorfhandel");}  // ↳ Lässt die Schonzeit regulär enden.
         V.F.Money=400;V.F.Seeds["tomato"]++;  // ↳ Die Bedingungen entsprechen der Gegenprobe im Kern.
         Must(Act(V.Order("hoe",new(0,0))),"Frostprobe Beet");Drain();  // ↳ Bereitet ein Freilandbeet vor.
+        foreach(int frame in SeedFrostChecks())yield return frame;  // ↳ Vor der Aussaat dieselbe Kälteprognose im Saatplan prüfen.
         Must(Act(V.Order("sow",new(0,0),"tomato")),"Frostprobe Saat");Drain();  // ↳ Sät die Vertragsware aus.
         var coldBed=V.F.Tiles.Single();coldBed.Age=coldBed.Definition.Days-Valley.DealLead;  // ↳ Die Reife fällt genau auf den ersten Abholabend.
         coldBed.Water=false;coldBed.Soil.SetMoisture(0);  // ↳ Dieselbe Ernte ist durch Wassermangel und Kälte gefährdet.
