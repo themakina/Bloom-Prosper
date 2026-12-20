@@ -20,6 +20,7 @@ public static class ContentProof  // ↳ Definiert die Klasse ContentProof
     public const string Farm="native/TalTests/ExpansionTests.cs";  // ↳ Landhaus als Ausgangspunkt der Hoferweiterung und Laubbäume auf zugekauftem Grund.
     public const string Village="native/TalTests/VillageTests.cs";  // ↳ Wohnhäuser und Gasthaus im Dorf.
     public const string Well="native/TalTests/GardenRunTests.cs";  // ↳ Brunnen als Wasserquelle der Gießrunde.
+    public const string Frost="native/TalTests/FrostTests.cs";  // ↳ Blütenfrost auf blühfähigen Obstbäumen.
     // Zuordnung in fester Reihenfolge. Die erste passende Probe gibt den Nachweis, spätere Treffer derselben Karte entfallen.
     internal static IEnumerable<(string Card,string Probe,string Case)> Claims(BloomContent db,Catalog book,PlantAtlas plants){  // ↳ Liefert Karte, Probedatei und Prüffall.
         foreach(var p in plants.Profiles.Values){  // ↳ Alle Anbauprofile in der Reihenfolge von Kulturen.json.
@@ -64,6 +65,7 @@ public static class ContentProof  // ↳ Definiert die Klasse ContentProof
         yield return ("bau.house",Village,"Einkauf aus dem Wohnhaus");  // ↳ Haustür mit Weg zum Markt, Einkauf mit genau einer Zahlung und Heimkehr.
         yield return ("bau.inn",Village,"Treffpunkt am Gasthof");  // ↳ Die vier Stammgäste treffen sich mittags am Gasthof, in 128 Orten.
         yield return ("netz.well",Well,"Gießkanne am Brunnen");  // ↳ Umweg zum Brunnen, Wasserbilanz und kein Wasser über den Vorrat hinaus.
+        yield return ("schaden.frost",Frost,"Blütenfrost am Apfelbaum");  // ↳ Frost nur im Blühfenster, kleinerer Fruchtansatz, Glied der Kette und Laden.
     }  // ↳ Ende von Claims
     internal static void Apply(BloomContent db,Catalog book,PlantAtlas plants){  // ↳ Trägt die Nachweise beim Laden des Katalogs ein.
         foreach(var (id,probe,run) in Claims(db,book,plants)){  // ↳ Geht die Zuordnung in ihrer festen Reihenfolge durch.

@@ -1007,4 +1007,5 @@ testnachweisabnehmer|TalCore/ContentProof.cs|TalTests/RequestTests.cs|Inhaltsnac
 testnachweishof|TalCore/ContentProof.cs|TalTests/ExpansionTests.cs|Inhaltsnachweis|OK TESTNACHWEIS HOF ·|Run
 testnachweisdorf|TalCore/ContentProof.cs|TalTests/VillageTests.cs|Inhaltsnachweis|OK TESTNACHWEIS DORF ·|Run
 testnachweisbrunnen|TalCore/ContentProof.cs|TalTests/GardenRunTests.cs|Inhaltsnachweis|OK TESTNACHWEIS BRUNNEN ·|Run
+testnachweisfrost|TalCore/ContentProof.cs|TalTests/FrostTests.cs|Inhaltsnachweis|OK TESTNACHWEIS FROST ·|Blossoms
 kuebelatlas|Tal/ContentWindow.cs|Tal/ContentChecks.cs|Kuebelspiel|OK KÜBEL 3D ·|PotChecks

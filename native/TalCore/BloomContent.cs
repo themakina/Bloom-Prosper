@@ -260,6 +260,7 @@ public sealed class BloomContent  // ↳ Definiert die Klasse BloomContent
         Live(Groups["tier"].Entries.Single(e=>e.Id=="tier.huhn"),"Flock · coop");  // ↳ Ruft Live auf
         Live(Groups["werk"].Entries.Single(e=>e.Id=="werk.angel"),"Fishery · rod");  // ↳ Ruft Live auf
         Live(Groups["saat"].Entries.Single(e=>e.Id=="saat.jungapfel"),"OrchardTree");  // ↳ Ruft Live auf
+        Live(Groups["schaden"].Entries.Single(e=>e.Id=="schaden.frost"),"");  // ↳ BP-115.05 · Blütenfrost wirkt über die Spätfrostkette auf blühende Obstbäume, ohne eigenes Bild.
     }  // ↳ Ende von Project
     // Kartenkennung eines Bautyps: Wasser und Wege stehen im Netz, Gestaltung bei der Dekoration, alles Übrige bei den Bauten.
     public static string SpecCard(string kind)=>(kind switch{"pump" or "well" or "path" or "lantern"=>"netz",  // ↳ Pumpe, Brunnen, Weg und Straßenleuchte.
