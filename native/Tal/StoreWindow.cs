@@ -405,7 +405,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         ShownShelf=null;  // ↳ Verwirft beim Zurückschalten den zuvor sichtbaren Regalstand.
         string target=shelfDetails?"Alle Lieferanten":"Regal & Nachschub";  // ↳ Benennt die jeweils erreichbare Gegenseite.
         LinkButton(605,170,287,40,target,()=>shelfDetails=!shelfDetails,control:target);  // ↳ Wechselt im Lieferplan zwischen Lieferanten und ausgewähltem Regal.
-        T(Valley.RangeGoods[product].Name,910,190,595,18,Ink,false,true);  // ↳ Zeigt, welcher Artikel aus dem Katalog geprüft wird.
+        bool showDock=!shelfDetails&&deliverySite==0&&seedOrigin==null&&S.Retail?.Docked is {Count:>0};  // ↳ Der reine Lagerblick unterbricht keine Bau- oder Saatplanung.
+        T(Valley.RangeGoods[product].Name,910,190,showDock?345:595,18,Ink,false,true);  // ↳ Hält den rechten Rand für den Kameraweg frei.
+        if(showDock)LinkButton(1265,170,241,40,"Wareneingang",OpenReceiving,size:16,control:"Wareneingang");  // ↳ Öffnet nur bei tatsächlichen Lieferungen die Einräumansicht.
         if(shelfDetails){ShelfDetails();return;}  // ↳ Die Detailansicht ersetzt die Tabelle der Lieferanten.
         T("LIEFERANT",625,245,200,14,Fade);  // ↳ Zeichnet den Text „LIEFERANT“
         T("ABTEILUNGEN",832,245,280,14,Fade);  // ↳ Zeichnet den Text „ABTEILUNGEN“

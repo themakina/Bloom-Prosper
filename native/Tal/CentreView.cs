@@ -123,6 +123,9 @@ internal partial class CentreView:Node3D  // ↳ Definiert die Klasse CentreView
                 var pos=living?new Vector3(.261f+i%2*.477f,deck,.674f-i/2*.34f):  // ↳ Initialisiert pos mit je nach living entweder new Vector3(.261f… oder new Vector3(.159f…
                     new Vector3(.159f+column%4*.227f,deck,(i==0||i>1&&i%2==1)?.671f:.345f);  // ↳ Ergänzt den Wert für pos
                 if(product.Key=="werk.spaten"){pos.X=.5f;pos.Z=.257f;turn=shift=0;deck=.2055f;}  // ↳ Führt den Zweig aus, wenn product.Key=="werk.spaten"
+                else if(product.Kind==SupplyKind.Werkzeuge){  // ↳ Jedes einzeln verkaufte Handgerät steht mittig unter seinem Preisschild.
+                    pos.X=.5f;pos.Z=.668f;turn=shift=0;deck=.1825f+2*.445f;  // ↳ Das obere Brett liegt über den anderen beiden Böden und bleibt für den langen Spaten frei.
+                }  // ↳ Ende der Werkzeugaufstellung.
                 var basis=new Basis(Vector3.Up,turn*(living?4.6f:.087f));  // ↳ Initialisiert basis mit ein neues Objekt vom Typ Basis
                 if(living)basis=basis.Scaled(Vector3.One*(.932f+turn*.09f));  // ↳ Setzt basis auf basis.Scaled(Vector3.One*(.932f+turn*.09f)…, falls living
                 var extent=new Transform3D(basis,Vector3.Zero)*bounds;  // ↳ Initialisiert extent mit new Transform3D(basis,Vector3.Zero)*bounds
@@ -285,6 +288,7 @@ internal partial class CentreView:Node3D  // ↳ Definiert die Klasse CentreView
         fixtures.Visible=!shell.Visible||target.Z<=-12&&target.Z>=v.Hall.LimitZ-1||camera.DistanceSquaredTo(new(52,1,0))<34*34;  // ↳ Setzt fixtures.Visible auf !shell.Visible||target.Z<=-12&&target.Z>=v…
         Signs(v,camera,target);  // ↳ Ruft Signs auf
         foreach(var lamp in lamps)lamp.LightEnergy=indoors?1.07f+.33f*(1-light):.31f+.99f*(1-light);  // ↳ Verarbeitet jedes lamp aus lamps
+        ShowReceiving(v,camera);  // ↳ Bezieht die Lagerarbeit auf dieselbe Halle und Kamera wie die Waren.
         ShowTill(v);  // ↳ Die Bedienzeit ändert sich auch ohne Bestandsänderung
         bool sliding=walkers;  // ↳ Auch Passanten vor der Schiebetür lösen den Sensor aus
         // The glass doors open for the farm and for every customer from the village.
