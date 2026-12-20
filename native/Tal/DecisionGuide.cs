@@ -169,10 +169,60 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         string next=costReturn==7&&!nextBuildStep?"Prüfe im Bauvergleich zunächst nur den nächsten Schritt.":"Prüfe im Hofbuch die Prognose oder verschiebe den Kauf.";  // ↳ Beim Eigenbau ist eine kleinere Bestellung direkt erreichbar.
         Paragraph(next,927,598,457,Mint,3,17,23);  // ↳ Einen praktischen Rückweg anbieten.
         T("Schätzung mit heutigen Einstellungen. Neue Betriebskosten und Umsätze bleiben offen.",184,709,1210,16,Fade);  // ↳ Kein Versprechen für die Zukunft.
-        Button(184,752,452,46,costReturn==7?"Zurück zum Bauvergleich":costReturn==9?"Betrag ändern":"Zurück zu Kosten und Folgen",()=>guideTab=costReturn,true,size:17,control:"Zurück zur Ausgabe");  // ↳ Die Vorschau verlässt den Auftrag unverändert.
+        Button(184,752,452,46,costReturn==7?"Zurück zum Bauvergleich":costReturn==9?"Betrag ändern":costReturn==10?"Zurück zur Technik":"Zurück zu Kosten und Folgen",()=>guideTab=costReturn,true,size:17,control:"Zurück zur Ausgabe");  // ↳ Die Vorschau verlässt den Auftrag unverändert.
         if(costReturn==6)Button(901,752,515,46,"Eigener Betrag",()=>{ownExpense=Math.Min(costAmount,20_000_000m);guideTab=9;},size:17,control:"Eigener Betrag");  // ↳ Alternativen prüfen, ohne den Angebotspreis zu verändern.
         if(costReturn==7&&!nextBuildStep&&reviewSite is {} site)Button(901,752,515,46,"Nur nächsten Schritt prüfen",()=>ShowBuildReview(site,true),size:17,control:"Kleineren Zukauf prüfen");  // ↳ Abhilfe ohne Kauf, mit neuer Stückliste.
     }  // ↳ Ende der Siebentageansicht.
+    bool firstDrain;  // ↳ Die Drainagereihenfolge nur beim Öffnen ermitteln.
+    int objectSite;  // ↳ Ein Ortswechsel darf den Vorschlag nicht auf ein anderes Objekt übertragen.
+    WorldAction? objectWater;  // ↳ Weg und Arbeit einmal beim Öffnen aus dem Handgriff des Beets übernehmen.
+    void ShowObjectAdvice(Site b){  // ↳ Die Auskunft ist nur lesend.
+        objectSite=b.Id;guideTab=10;  // ↳ Die Objektansicht gilt nur im angehaltenen Wegweiser.
+        firstDrain=F.Find(b.Id) is {} t&&V.Waterlogged(t)&&!V.Drained(b.Id)&&V.DrainOffer(1).Sites.FirstOrDefault()==b.Id;  // ↳ Das tatsächliche erste Beet im Angebot vormerken.
+        objectWater=b.Kind=="shed"?null:V.ActionsAt(b.Id).FirstOrDefault(a=>a.Key=="water");  // ↳ Dieselbe Personal- und Vorratsprüfung wie am Beet verwenden.
+    }  // ↳ Ende der Auftragsvorschau.
+    void ObjectAdvice(){  // ↳ Den nächsten Schritt auf das ausgewählte Objekt begrenzen.
+        Button(184,750,380,45,"Zurück zu Kosten und Folgen",()=>guideTab=6,size:17,control:"Objekthinweis schließen");  // ↳ Kein Klick in der Hilfe bucht einen Auftrag.
+        if(App.Target is not {Owner:0} b||b.Id!=objectSite){T("Wähle das Objekt erneut.",184,237,840,20,Rust);return;}  // ↳ Ein fehlendes Ziel nie stillschweigend ersetzen.
+        if(b.Kind=="shed"){ShedAdvice(b);return;}  // ↳ Am eigenen Schuppen den Ausbaustand vergleichen.
+        if(F.Find(b.Id) is not {Crop.Length:>0} t)return;  // ↳ Ein abgeerntetes Beet erhält keinen Pflegeaufruf.
+        int moisture=V.Game.Moisture(t),need=Planting.For(t).Water;var signs=V.Signs(t);  // ↳ Die tatsächliche Feuchte und die kulturspezifische Schwelle trennen.
+        string finding=signs.Soggy?"Staunässe":signs.Dry?"Wasserbedarf":moisture>=WetLedger.Soggy?"Sehr feucht":"Bedarf gedeckt";  // ↳ Nur die Kernregel erkennt echte Staunässe.
+        T($"{Valley.Content.Goods[t.Crop].Name}   ·   Beet {b.Id}",184,234,1130,27,Ink,false,true);  // ↳ Bei Mischkultur den betroffenen Teil nennen.
+        T($"{finding}   ·   Boden {moisture} %   ·   Ziel ab {need} %",184,295,1140,21,Green);  // ↳ Hängende Blätter allein erklären die Ursache nicht.
+        string why=signs.Soggy?$"{V.BedSoil(t)} staut bei dieser Nässe Wasser. Gieße heute nicht nach."  // ↳ Bei überlastetem Boden das Angebot prüfen.
+            :signs.Dry?$"Zur Zielmenge fehlen {Measures.Show(S.Water.Required(t,null,0),Unit.Litre)}. Prüfe vor dem Gießen die freie Kanne und den Weg zum Beet."  // ↳ Den wirklichen Bedarf ohne Zusage beziffern.
+            :moisture>=WetLedger.Soggy?"Aktuell liegt keine Staunässe vor. Warte mit dem Gießen und beobachte den Standort.":"Prüfe den Standort und die Feuchte vor dem nächsten Gießen.";  // ↳ Hohe Feuchte allein ist keine Staunässe.
+        Paragraph(why,184,359,1080,Ink,3,20,27);  // ↳ Grund und passende Gegenmaßnahme verbinden.
+        void Go(Action action){if(App.Target?.Id!=b.Id||objectSite!=b.Id)return;CloseGuide();action();}  // ↳ Die richtige Zielansicht ohne Auftrag öffnen.
+        if(signs.Soggy){  // ↳ Das Angebot reiht alle betroffenen Beete nach Risiko.
+            Paragraph(V.Drained(b.Id)?"Hier liegt schon eine Drainage. Verfolge die Nässe am Standort.":(firstDrain?"Dieses Beet steht in der Drainageliste an erster Stelle.":"Prüfe zuerst die Reihenfolge der Beete im Angebot.")+$" Je Beet {Euro.Show(WetLedger.Fee)}. Die Verlegung erfolgt bei Bestätigung sofort.",184,484,1080,Green,3,19,26);  // ↳ Bereits verlegte Entwässerung nie nochmals empfehlen.
+            if(!V.Drained(b.Id))Button(594,638,381,48,"Drainageliste prüfen",()=>Go(()=>OpenChain(chain:"wet")),true,size:17,control:"Zum Drainageangebot");  // ↳ Vor einer Zahlung noch Umfang und Orte prüfen.
+        }else if(signs.Dry&&objectWater is {} a){  // ↳ Nur bei echtem Wasserbedarf die Auftragsfolge erläutern.
+            Paragraph(HandTip(a),184,484,1080,a.Ready?Green:Rust,4,19,26);  // ↳ Einschließlich Weg und möglichem Füllen aus dem Handgriff.
+            if(!a.Ready&&V.StaffBlock("water",b.Id)!=null)Button(594,638,381,48,"Zuteilung prüfen",()=>Go(()=>OpenStaff(1,V.StaffHolder("water",b.Id)?.Key??"")),true,size:17,control:"Zur Wasserzuteilung");  // ↳ Bei belegter Kanne zum Personal gehen.
+            else if(!a.Ready&&S.Water.Can==0&&S.Water.Well==0)Button(594,638,381,48,"Wasserlieferung prüfen",()=>Go(()=>OpenChain(chain:"drought")),true,size:17,control:"Zur Wasserlieferung");  // ↳ Bei leerem Brunnen zu den Voraussetzungen der Lieferung gehen.
+            else Button(594,638,381,48,a.Ready?"Zum Gießen am Beet":"Arbeitsplan prüfen",()=>Go(()=>{if(a.Ready)App.Inspect(b.Id,true);else App.Open("jobs");}),true,size:17,control:"Zur Beetarbeit");  // ↳ Erst am Beet selbst beginnt der bestätigte Auftrag.
+        }  // ↳ Ende der Maßnahmen bei abweichender Feuchte.
+        Button(184,638,380,48,"Standort prüfen",()=>Go(()=>OpenNature(b)),size:17,control:"Zum Beetstandort");  // ↳ Den Messpunkt am selben Beet öffnen.
+    }  // ↳ Ende der Feuchteauskunft.
+    void ShedAdvice(Site b){  // ↳ Vor dem Umbau alle Preise des gewählten Schuppens gegenüberstellen.
+        var cold=V.Cold(b.Id);var spec=Valley.Cooler;var service=V.ServiceQuote(b.Id);  // ↳ Die Angebotswerte der Kühltechnik verwenden.
+        T($"Schuppen {b.Id}   ·   {cold?.Racks??0} von {b.Modules} Feldern belegt",184,234,1180,26,Ink,false,true);  // ↳ Nur der gewählte Schuppen zählt.
+        T("Soforteinbau und Service enthalten Arbeit und Material. Kein eigener Transport oder Zeitauftrag.",184,280,1190,18,Fade);  // ↳ Den Unterschied zu selbst montierten Gebäuden erklären.
+        void Item(int y,string title,decimal price,string text,string? block,string control){  // ↳ Teil, Preis, Nutzen und Sperre beieinander zeigen.
+            T(title,184,y,297,19,Ink,false,true);  // ↳ Sichtbare Bezeichnung des Bauteils.
+            Paragraph(block??text,490,y,569,block==null?Green:Fade,3,16,21);  // ↳ Die Voraussetzung hat Vorrang vor dem Nutzen.
+            Button(1096,y-16,320,43,block!=null?"Derzeit gesperrt":Euro.Show(price)+"   ·   prüfen",()=>ShowExpense(price,title),blocked:block,size:16,control:control,advice:text);  // ↳ Vor der Entscheidung sieben Abende ohne Kauf vergleichen.
+        }  // ↳ Ende der Preiszeile.
+        Item(350,"Kühlzelle",spec.Price,$"Ein Feld für {spec.Slots} weitere Kühlplätze.",cold?.Racks>=b.Modules?"Alle Felder belegt. Prüfe eine Erweiterung des Schuppens.":null,"Kühlzellenpreis prüfen");  // ↳ Ein Modul benötigt ein freies Feld.
+        Item(438,"Solardach",spec.Solar,"Eigenstrom zuerst für die Kühlung.",cold==null?"Baue zuerst eine Kühlzelle ein.":cold.Solar?"Bereits installiert.":null,"Dachpreis prüfen");  // ↳ Den bisherigen Ausbau beachten.
+        Item(526,"Speicher",spec.Battery,$"{spec.Capacity:0.##} kWh für Überschüsse am Solardach.",cold?.Solar!=true?"Montiere zuerst das Solardach.":cold.Battery!=null?"Bereits eingebaut.":null,"Speicherpreis prüfen");  // ↳ Pro Solardach nur ein Speicher.
+        Item(614,service.Action,service.Cost,$"Verschleiß {service.Wear} %. Danach beginnt die Zelle wieder bei 0 %.",service.Ok?null:service.Reason,"Servicepreis prüfen");  // ↳ Den Preis für Wartung und Reparatur aktuell unterscheiden.
+        void OpenRoom(int page){if(App.Target?.Id!=b.Id||objectSite!=b.Id)return;CloseGuide();OpenFreight(1,b.Id);SelectCold(page);}  // ↳ Den Schuppen durch den Wechsel der Ansicht behalten.
+        Button(600,750,380,45,"Ausbau und Wartung",()=>OpenRoom(2),true,size:17,control:"Zum Schuppenausbau");  // ↳ Im Technikfenster den Einbau oder Service erneut prüfen.
+        Button(1000,750,416,45,"Solarstrom und Speicher",()=>OpenRoom(1),blocked:cold==null?"Baue zuerst eine Kühlzelle ein.":null,size:17,control:"Zum Solardach");  // ↳ Den Stromvergleich im richtigen Reiter zeigen.
+    }  // ↳ Ende der Schuppenauskunft.
     void DecisionCard(Opportunity e){  // ↳ Definiert die Aktion DecisionCard
         string note=guideTrail.Count==0?guideNote:"";  // ↳ Initialisiert note mit je nach guideTrail.Count==0 entweder guideNote oder ""
         var info=Explanation.All[e.Key];  // ↳ Initialisiert info mit Explanation.All[e.Key]
@@ -199,6 +249,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Button(416,745,222,48,"Begriffe dazu",()=>{glossQuery=termKey="";termPage=0;guideTab=2;});  // ↳ Bietet „Begriffe dazu“ als Aktion an
         if(offerPrice is decimal price&&price>0)Button(650,745,220,48,"Sieben Tage prüfen",()=>ShowExpense(price,e.Title),size:16,control:"Ausgabe prüfen");  // ↳ Die Rechnung gilt nur für die konkrete Auswahl unter der Hilfe.
         else Button(650,745,220,48,"Eigener Betrag",()=>guideTab=9,size:17,control:"Eigener Betrag");  // ↳ Bietet „Zum Hofrat“ als Aktion an
+        if(b is {Owner:0}&&(b.Kind=="shed"||F.Find(b.Id) is {Crop.Length:>0}))  // ↳ Fachhinweise nur für ein konkretes eigenes Ziel anbieten.
+            Button(184,687,680,40,b.Kind=="shed"?"Ausbau und Wartung vergleichen":"Wasserbedarf prüfen",()=>ShowObjectAdvice(b),size:17,control:"Am Objekt prüfen");  // ↳ Den Objektbezug für den nächsten Schritt behalten.
         Button(901,745,515,48,articles[remedy].Link+"  ›",()=>GoToTopic(remedy),size:17,control:"Alternative öffnen");  // ↳ Bietet „Alternative öffnen“ als Aktion an
     }  // ↳ Ende von DecisionCard
     void AdviceBoard(GuidanceOptions h){  // ↳ Definiert die Aktion AdviceBoard

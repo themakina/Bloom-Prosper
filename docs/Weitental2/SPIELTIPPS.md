@@ -862,6 +862,10 @@ Für einen Hofstand kostet der sofortige Auftrag 68 €. Wenn du alle Teile neu 
 
 **Kühlung und Strom** · Bei **Kühltechnik** erklärt **F1** den Preis und die Voraussetzungen.
 
+**In Entwicklung · Am Schuppen** Öffne auf der Karte deines Schuppens **F1 → Kosten und Folgen → Ausbau und Wartung vergleichen**. Du siehst den Platzbedarf für die nächste Kühlzelle und kannst die Preise für Dach, Speicher und fälligen Service prüfen. Die Technik enthält Arbeit und Material. Unter **Ausbau und Wartung** oder **Solarstrom und Speicher** öffnest du den passenden Reiter desselben Schuppens. Erst dort bezahlst du bei Auftrag.
+
+**In Entwicklung · Am Beet** Wähle **F1 → Kosten und Folgen → Wasserbedarf prüfen**. Vergleiche die Bodenfeuchte mit dem Bedarf deiner Kultur. Ist die Kanne für das Personal reserviert, kannst du die Zuteilung prüfen. Bei 96 % Feuchte hängt Staunässe auch vom Boden und der Regenphase ab. Zeigt das Beet Staunässe an, prüfe in der Drainageliste, welche Beete zuerst an der Reihe sind.
+
 ## Gelände verändern
 
 Wähle **Bauen → Gelände** oder drücke **T**. Mit Radius null ziehst du ein Rechteck. Wähle 1 bis 5 m für den Pinsel. Stelle Stärke oder Zielhöhe ein. Die Vorschau zeigt die spätere Geländehöhe, die betroffenen Quadratmeter samt Böschung, den Zeitbedarf und die Kosten. Bei „Einebnen“ legt der erste Punkt die Zielhöhe fest. „Glätten“ mildert Übergänge. „Nullhöhe“ setzt nur die gewählte Fläche auf die Ausgangshöhe.

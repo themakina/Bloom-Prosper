@@ -46,7 +46,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende von ContextTopic
     internal void ResetGuide(){  // ↳ Definiert die Aktion ResetGuide
         guideTopic=guideNote="";  // ↳ Setzt guideTopic auf guideNote=""
-        ReviewPage=null;reviewSite=null;AfterPurchase=beforePurchase=null;ownExpense=0;offerPrice=null;  // ↳ Gibt beim Schließen Entwurf und Preisvergleich gemeinsam frei.
+        ReviewPage=null;reviewSite=null;AfterPurchase=beforePurchase=null;ownExpense=0;offerPrice=null;objectWater=null;objectSite=0;  // ↳ Gibt beim Schließen Entwurf und Preisvergleich gemeinsam frei.
         ClearReadings();counsel=null;advicePage=0;customize=false;guideTab=0;glossQuery="";termKey="";termPage=0;articles.Clear();guideTrail.Clear();ClearCursor();hoverAge=0;  // ↳ Ruft ClearReadings auf
     }  // ↳ Ende von ResetGuide
     internal void Explain(string key="",int tab=0,string note=""){  // ↳ Definiert die Aktion Explain
@@ -110,6 +110,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(e is InputEventKey k&&k.Pressed&&!k.Echo){  // ↳ Führt den Zweig aus, wenn e is InputEventKey k&&k.Pressed&&!k.Echo
             if(k.Keycode is Key.Escape or Key.F1)CloseGuide();  // ↳ Ruft CloseGuide auf, falls k.Keycode is Key.Escape or Key.F1
             else if(k.CtrlPressed&&k.Keycode==Key.K){DismissEdit();guideTab=4;}  // ↳ Sonst gilt die Bedingung k.CtrlPressed&&k.Keycode==Key.K
+            else if(k.Keycode==Key.Backspace&&guideTab==10)guideTab=6;  // ↳ Ohne Aktion zur Entscheidungskarte zurückkehren.
             else if(k.Keycode==Key.Backspace&&guideTab==8)guideTab=costReturn;  // ↳ Aus der Woche zum gewählten Umfang zurückkehren.
             else if(k.Keycode==Key.Backspace&&!Editing){if(guideTab!=0)guideTab=0;else if(guideTrail.Count>0)guideTopic=guideTrail.Pop();else CloseGuide();}  // ↳ Sonst gilt die Bedingung k.Keycode==Key.Backspace&&!Editing
             else KeyboardAction(k);  // ↳ Führt den Alternativzweig aus
@@ -276,6 +277,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(guideTab==4)Knowledge(h);  // ↳ Ruft Knowledge mit h auf, falls guideTab==4
         if(guideTab==5)AdviceBoard(h);  // ↳ Ruft AdviceBoard mit h auf, falls guideTab==5
         if(guideTab==6)DecisionCard(articles[guideTopic]);  // ↳ Ruft DecisionCard mit articles[guideTopic] auf, falls guideTab==6
+        if(guideTab==10)ObjectAdvice();  // ↳ Vom ausgewählten Objekt zur konkreten Handlung wechseln.
         if(guideTab==9)ExpenseEntry();  // ↳ Eigenen Betrag bei Bedarf eingeben.
         if(guideTab==8)ExpenseWindow();  // ↳ Die gemeinsame Rechnung für F1 und Bauvergleich öffnen.
         if(guideTab==7)BuildReviewWindow();  // ↳ Zeichnet die pausierte Bauvorschau im Wegweiser.
