@@ -24,6 +24,10 @@ Die Spieltipps gelten für [Windows 1.4.0.0](https://github.com/themakina/Bloom-
 - Unter **Bloom Intelligence → Lokales Modell** stellst du bei **Verbindung** die Kennung und den Port ein. Wähle **Leistung und Test**, um das Geräteprofil zu prüfen.
 - Mit **F6** startest du die Tastaturbedienung. **Tab** wechselt das Ziel. **Eingabe** oder **Leertaste** öffnen einen Reiter. **Esc** löst zunächst den Tastaturfokus.
 
+**In Entwicklung nach Windows 1.4.0.0** · Mit **F2 → Garderobe** stellst du **Arbeit** und **Freizeit** getrennt zusammen. Wähle zum Beispiel eine grüne Regenjacke für die Freizeit und drehe die Vorschau mit den Pfeilen. **Regen zeigen** ändert nur die Ansicht. Draußen erscheint die Jacke automatisch bei Regen und Schnee. Schultern, Haut und Frisur gelten für beide Garnituren.
+
+Wähle zuletzt die Garnitur aus, die du tragen möchtest. Mit **Arbeitskleidung anziehen** oder **Freizeitkleidung anziehen** übernimmst du beide Zusammenstellungen kostenlos. **Esc** verwirft die Anprobe. Du kannst in beiden Garnituren arbeiten und zu Besuch gehen. Erde bleibt an der jeweiligen Kleidung, bis am nächsten Morgen beide wieder sauber sind.
+
 ## Saat, Zucht und Vorrat im Tageshinweis
 
 > **In Entwicklung nach Windows 1.4.0.0** · Die tägliche Empfehlung berücksichtigt Fläche, Abstand und verfügbare Portionen. Ein 8 m² großes Radieschenbeet braucht bei normalem Abstand zwei Portionen, bei engem vier. Bestellte Saat bleibt bis zur Abholung getrennt. Im offenen Saatplan startet ein Klick neben dem Fenster keine Aussaat. Prüfe nach dem Einkauf den Bereich und wähle **Aussaat freigeben**. **Esc** führt zur Saatwahl zurück.

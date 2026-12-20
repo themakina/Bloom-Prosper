@@ -77,6 +77,10 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(drop.IsEqualApprox(worker.FirstDrop)&&pose.IsEqualApprox(worker.Transform),"Stillstand");  // ↳ Prüft „Stillstand“
         Shot("giessen");V.Advance(.123);yield return 0;  // ↳ Ruft Shot mit "giessen" auf
         Must(drop.DistanceTo(worker.FirstDrop)>.01f,"bewegter Gießstrahl");  // ↳ Prüft „bewegter Gießstrahl“
+        var inUse=V.Player.Jobs.Single();decimal can=V.S.Water.Can;  // ↳ Vor dem Umziehen Auftrag, Restwasser und Gießmenge sichern
+        KeyPress(Key.F2);yield return 0;Hit("Garderobe");yield return 0;Hit("Freizeitkleidung");yield return 0;Hit("Anziehen");yield return 0;  // ↳ Während des Gießens die Kleidung wechseln
+        worker=World.Actor(V.Player);  // ↳ Die Kanne an der neu angezogenen Figur prüfen
+        Must(worker.Dose==spent&&worker.Specks>0&&V.Player.Jobs.Single()==inUse&&V.S.Water.Can==can,"Kanne und Gießauftrag nach dem Umziehen");  // ↳ Keine neue Menge einplanen oder buchen
         var halfway=ValleyStore.Encode(V);  // ↳ Initialisiert halfway mit ValleyStore.Encode(V)
         LoadWorld(ValleyStore.Decode(halfway));yield return 0;  // ↳ Ruft LoadWorld auf
         Hit("Folgen 0");yield return 0;  // ↳ Löst „Folgen 0“ im Test aus
@@ -93,8 +97,52 @@ public partial class Main  // ↳ Definiert die Klasse Main
         yield return 0;  // ↳ Gibt 0 als nächsten Wert aus
         foreach(var frame in GradeChecks())yield return frame;  // ↳ Echte Böschung und Lasten zusätzlich zur flachen Wegprobe.
         GloveChecks();  // ↳ Die echte Nahansicht und die vollständige Gelenkmessung gehören zur selben Probe.
+        foreach(var frame in DressChecks())yield return frame;  // ↳ Die Garderobe auch in der Vollprobe über echte Tasten prüfen
         GD.Print("OK HANDARBEIT · Nahansicht, Rückkehr, Hacke, dichte Saat, Gießstrahl, Pause, Laden und 100 Wegproben");  // ↳ Gibt "OK HANDARBEIT · Nahansicht,… aus
     }  // ↳ Ende von WorkChecks
+    IEnumerable<int> DressChecks(){  // ↳ Arbeitsspuren, Wetter und Eigentümer durch einen vollständigen Wechsel begleiten
+        phase="Garderobe";LoadWorld(Valley.Create(263));yield return 0;  // ↳ Unveränderten Hof ohne Garderobenfelder laden
+        Must(V.Order("hoe",new(7,4)).Ok,"Beet für die Anprobe");Drain();  // ↳ Arbeitsspuren über einen echten Auftrag erzeugen
+        var legacy=ValleyStore.Encode(V);LoadWorld(ValleyStore.Decode(legacy));yield return 0;  // ↳ Bisheriges Format mit verschmutzter Arbeitskleidung
+        int soil=V.Player.SoilMarks;string name=V.S.Name;decimal money=V.F.Money;  // ↳ Vergleiche vor dem Umziehen sichern
+        Must(soil>0&&V.Player.Clothes==null&&V.Player.StoredMarks==0,"Arbeitskleidung im Altstand");  // ↳ Keine vorweggenommene Auswahl
+        KeyPress(Key.F2);yield return 0;Hit("Garderobe");yield return 0;  // ↳ Speicherplätze im aktiven Hof öffnen
+        Hit("Freizeitkleidung");yield return 0;Hit("Regen zeigen");yield return 0;  // ↳ Die Vorschau ändert das Wetter im Tal nicht
+        KeyPress(Key.Escape);yield return 0;Must(Panel=="profiles"&&legacy.SequenceEqual(ValleyStore.Encode(V)),"Abbruch der Anprobe");  // ↳ Keine Ausgabe und kein Speichereingriff
+        Hit("Garderobe");yield return 0;Hit("Hemd Lila");yield return 0;  // ↳ Zuerst die Arbeitskleidung färben
+        Hit("Freizeitkleidung");yield return 0;Hit("Hose Moos");yield return 0;  // ↳ Unabhängige Freizeithose wählen
+        Hit("Frisur Locken");yield return 0;Hit("Haarfarbe Silber");yield return 0;  // ↳ Haarfarbe unabhängig vom Schnitt wählen
+        Hit("Schultern Breit");yield return 0;Hit("Hautton Bronze");yield return 0;  // ↳ Körper und Gesicht kombinieren
+        Hit("Kopf Mütze");yield return 0;Hit("Regenjacke Kupfer");yield return 0;  // ↳ Jacke nur für das ausgewählte Fach festlegen
+        Hit("Anprobe rechts");yield return 0;yield return 0;Shot("garderobe");  // ↳ Kontrollbild der Drehansicht ermöglichen
+        Hit("Anziehen");yield return 0;  // ↳ Beide Garnituren gemeinsam bestätigen
+        var chosen=V.Player.Clothes!;var owner=V.Player;  // ↳ Ausgangsdaten für die Gegenprobe nach dem Laden sichern
+        Must(Panel==""&&chosen==new Attire(1,2,2,3,new(4,0,0,0),new(2,2,3,2),true)&&owner.SoilMarks==0&&owner.StoredMarks==soil,"Zwei getrennte Garnituren");  // ↳ Flecken bleiben beim abgelegten Latz
+        Must(V.Order("hoe",new(-8,0)).Ok,"Auch in Freizeitkleidung arbeiten");Drain();  // ↳ Arbeit unabhängig von der Garderobe zulassen
+        int other=V.Player.SoilMarks;Must(other>0,"Spuren auf der Freizeitkleidung");  // ↳ Zweite Garnitur ebenfalls verschmutzen
+        var bytes=ValleyStore.Encode(V);LoadWorld(ValleyStore.Decode(bytes));yield return 0;  // ↳ Keine Identitätsänderung beim Laden
+        Must(V.Player.Clothes==chosen&&V.S.Name==name&&V.F.Money==money&&V.Player.SoilMarks==other&&V.Player.StoredMarks==soil,"Beide Garnituren nach Laden");  // ↳ Der Wechsel kostet nichts
+        Must(!V.Wear(owner,chosen,chosen).Ok&&!V.Wear(V.Player,chosen,chosen with{Style=3}).Ok,"Veraltete und ungültige Entwürfe");  // ↳ Keine andere Person darf die Auswahl übernehmen
+        foreach(var bad in new Action<Agent>[]{a=>a.StoredMarks=101,a=>a.Clothes=chosen with{Leisure=null!},a=>a.Clothes=chosen with{Work=chosen.Work with{Pants=3}}}){  // ↳ Beide Fächer unabhängig prüfen
+            var copy=ValleyStore.Decode(bytes);bad(copy.Player);bool refused=false;  // ↳ Die echte Figur unverändert lassen
+            try{ValleyStore.Encode(copy);}catch(InvalidDataException){refused=true;}  // ↳ Beschädigte Daten müssen bereits vor dem Schreiben auffallen
+            Must(refused,"Ungültige Garderobe abweisen");  // ↳ Keine Ausweichfarbe beim Laden
+        }  // ↳ Alle Negativfälle müssen abgewiesen sein
+        V.F.Weather="rain";World.Display(V,0,false);Must(World.Actor(V.Player).WetJacket,"Regenjacke in der Freizeit");  // ↳ Tatsächlicher Wetterwechsel im Freien
+        KeyPress(Key.F2);yield return 0;Hit("Garderobe");yield return 0;Hit("Arbeitskleidung");yield return 0;Hit("Anziehen");yield return 0;  // ↳ Im Regen die ursprüngliche Kleidung anlegen
+        var worker=World.Actor(V.Player);Must(worker.WetJacket&&worker.Marks==soil&&V.Player.Clothes==chosen with{Visiting=false},"Arbeitsflecken und Regenjacke");  // ↳ Die abgelegte Garnitur ist wieder aktiv
+        V.F.Weather="sun";World.Display(V,0,false);Must(!worker.WetJacket&&worker.Marks==soil,"Jacke aus bei Sonne");  // ↳ Auch ohne Ölzeug bleiben die Spuren sichtbar
+        Must(V.Finish().Ok&&V.Player.SoilMarks==0&&V.Player.StoredMarks==0&&V.Player.Clothes==chosen with{Visiting=false},"Beide Fächer am nächsten Morgen");  // ↳ Nur die Spuren verschwinden über Nacht
+        float margin=float.MaxValue;int poses=0;  // ↳ Den Abstand zwischen Frisur und Kragen messen
+        for(int style=0;style<3;style++)for(int hat=0;hat<3;hat++)for(int frame=0;frame<2;frame++){  // ↳ Jede Kombination aus Haar, Kopfschutz und Schultern prüfen
+            var sample=new Person();World.AddChild(sample);sample.QueueFree();  // ↳ Nur Testmodelle verwenden
+            sample.Dress(frame==0,0,chosen with{Style=style,Frame=frame,Visiting=frame==1,Work=chosen.Work with{Hat=hat},Leisure=chosen.Leisure with{Hat=hat}});  // ↳ Beide Schnitte mit anderen Körperbreiten kombinieren
+            sample.CheckCollar(style,hat,ref margin,ref poses);  // ↳ Dieselben Frisurflächen wie in der Spielwelt abtasten
+        }  // ↳ Keine zusätzliche Testfigur bleibt im nächsten Bild erhalten
+        Must(margin>0&&poses==720,$"Abstand zum Kragen {margin} in {poses} Haltungen");  // ↳ Selbst die obere Kante des Regenkragens freihalten
+        GD.Print($"OK KRAGENPROBE · {poses} Haltungen, drei Frisuren, Kappe, Mütze und freies Haar, Abstand {margin*1000:F2} mm");  // ↳ Geometrieprüfung von persönlicher Sichtprobe trennen
+        GD.Print("OK KLEIDERWAHL · Altstand, Anprobe, zwei Garnituren, Wetter, getrennte Spuren, Laden und Tageswechsel");  // ↳ Wiederholbarer Bediennachweis
+    }  // ↳ Alte Spielstände bleiben bis zum ersten Anziehen ohne Garderobendaten
     IEnumerable<int> GradeChecks(){  // ↳ Steile Kanten mit den Bewegungsformen aus dem Spiel vergleichen.
         LoadWorld(Valley.Create(263));V.F.Money=100;  // ↳ Derselbe Hof wie beim Versetzen der Leuchte auf dem Plateau.
         Must(V.OrderEarth(new("raise",new(0,0),new(1,1),4)).Ok,"Böschung aufschütten");Drain();  // ↳ Das Gelände selbst wendet die Steigungsgrenze an.
@@ -147,6 +195,31 @@ public partial class Main  // ↳ Definiert die Klasse Main
 
 public partial class Person  // ↳ Geometrie der realen Finger und Arme für den isolierten Lauf prüfen.
 {  // ↳ Beginn der Netzprüfung.
+    sealed partial class Skin{  // ↳ Direkt die ausgeformten Strähnen vor dem Hochladen auslesen
+        internal Vector3[] Strands()=>coords.Distinct().ToArray();  // ↳ Gemeinsame Punkte an den Nähten nur einmal prüfen
+    }  // ↳ Die GPU muss keine Daten zurückliefern
+    internal void CheckCollar(int style,int hat,ref float margin,ref int poses){  // ↳ Die Form über den gesamten Kopf mit der Stoffhülle vergleichen
+        var hair=new Skin();HairStyle(hair,style,hat!=1,"281f1b","437589");  // ↳ Echte Haargeometrie einschließlich Band und Zopf verwenden
+        var points=hair.Strands();var crown=hat==0?FieldCap:SoftCap;  // ↳ Millimeterprofile der sichtbaren Kappe und Mütze
+        if(hat!=1)foreach(var p in points){  // ↳ Unter dem Stoff darf keine Haarspitze nach außen dringen
+            var q=p*1000;if(q.Y<crown[0].Y)continue;  // ↳ Haare unterhalb des Randes sind sichtbar
+            int i=Array.FindIndex(crown,r=>r.Y>=q.Y);  // ↳ Unteren und oberen Ring der betreffenden Höhe ermitteln
+            if(i<0)throw new InvalidOperationException("Haare über der Mütze");  // ↳ Oberste Kontur freihalten
+            var a=crown[Math.Max(0,i-1)];var b=crown[i];float t=i==0?0:(q.Y-a.Y)/(b.Y-a.Y);  // ↳ Stoff an der Höhe der Strähne interpolieren
+            float x=q.X/Mathf.Lerp(a.XRadius,b.XRadius,t),z=(q.Z-Mathf.Lerp(a.Z,b.Z,t))/Mathf.Lerp(a.Depth,b.Depth,t);  // ↳ In den elliptischen Querschnitt umrechnen
+            if(x*x+z*z>.96f)throw new InvalidOperationException("Strähne am Mützenrand "+q);  // ↳ Die Sehnen des sechzehnseitigen Profils liegen innerhalb der Ellipse
+        }  // ↳ Die Kopfbedeckung bewegt sich mit der Frisur
+        foreach(bool rain in new[]{false,true})foreach(string action in new[]{"walk","hoe","carry","sit"}){  // ↳ Hemd und Regenjacke bei den vier Gebrauchslagen prüfen
+            FitSample(rain,25);seat=seatHold=seatIn=action=="sit"?1:0;  // ↳ Für die Sitzprobe die abgesenkte Endlage verwenden
+            if(action=="carry")Cargo("carrot",4,false);  // ↳ Den Korb in die Tragehaltung nehmen
+            for(int n=0;n<5;n++){  // ↳ Neigung über den Arbeitszyklus verändern
+                priorTime=-1;Pose(n*.2f,n*.3f,action,n*.2f);poses++;  // ↳ Eine definierte Haltung ohne Übergang messen
+                if(!PoseFinite)throw new InvalidOperationException("Gelenke bei der Anprobe");  // ↳ Numerische Probleme sofort melden
+                var relative=shirt.Transform.AffineInverse()*head.Transform;  // ↳ Den bewegten Kopf in den Raum des Oberkörpers bringen
+                foreach(var p in points)margin=Math.Min(margin,(relative*p).Y-(rain?.531f:.516f));  // ↳ Abstand zur höchsten Naht der Jacke oder des Hemds
+            }  // ↳ Alle Posen gleich gewichten
+        }  // ↳ Keine Aussage über persönliche Wahrnehmung ableiten
+    }  // ↳ Die Passform ist unabhängig vom Farbton
     internal float VisibleEffort=>effort;  // ↳ Der in der tatsächlichen Körperhaltung verwendete Lastanteil.
     internal Vector3[] SoleMesh()=>((MeshInstance3D)sides[0].Boot).Mesh.GetFaces().Where(p=>p.Y<-.09099f).Distinct().ToArray();  // ↳ Das Schuhnetz ist unabhängig von den Stützpunkten der Bodenprüfung.
     internal void TestSoles(Vector3[] contacts,ref float sink,ref float hover,ref float stretch,ref int stands){  // ↳ Ein Doppelschritt prüft die Sohlen beider Beine.

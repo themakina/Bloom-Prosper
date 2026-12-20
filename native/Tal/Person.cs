@@ -241,7 +241,27 @@ public partial class Person : Node3D  // ↳ Definiert die Klasse Person mit Nod
     internal float HeadHeight=>Math.Clamp(head.Position.Y+.069f,.77f,1.62f);  // ↳ HeadHeight liefert den begrenzten Wert aus (head.Position.Y+.069f,.77f,1.62f)
     const string Leather="67432c", Sole="302c2a", Copper="d5a866", Thread="b99c6b", Steel="676a68";  // ↳ Legt Leather, Sole, Copper, Thread, Steel vom Typ string an
 
-    static Skin Head(bool male,int variant,string complexion,string hair,string cloth)  // ↳ Definiert Head mit Rückgabetyp Skin
+    static readonly Ring[] FieldCap=[new(132,90,109,-5),new(171,93,110,-6),new(198,78,87,-9),new(219,44,55,-11),new(225,14,17,-11)];  // ↳ Innenprofil der Kappe für Sicht- und Passprobe
+    static readonly Ring[] SoftCap=[new(131,87,107,-3),new(160,91,107,-4),new(188,82,94,-3),new(218,49,59),new(226,11,18)];  // ↳ Dieselbe Stoffkontur beim Prüfen und Zeichnen verwenden
+    static void HairStyle(Skin h,int style,bool covered,string hair,string cloth){  // ↳ Neue Frisuren lassen den Nacken über dem Regenkragen frei
+        if(covered)h.Form(hair,new(46,36,35,-52),new(85,69,55,-44),new(131,79,79,-19),new(154,80,94,-4),new(188,68,77,-6),new(209,42,46,-6),new(216,8,10,-6));  // ↳ Unter dem Stoff die oberen Strähnen enger zusammenlegen
+        else h.Form(hair,new(46,36,35,-52),new(85,69,55,-44),new(131,83,82,-23),new(154,84,98,-2),new(188,75,85),new(209,47,51),new(217,8,10));  // ↳ Ohne Kopfbedeckung das volle Volumen zeigen
+        if(style==2){  // ↳ Kurze Locken am Hinterkopf unter dem Mützenrand
+            for(int row=0;row<3;row++)for(int i=-4;i<=4;i++){  // ↳ Versetzte Reihen mit freien Ohren und freiem Nacken
+                float phi=(i+.24f*(row%2))*.32f;  // ↳ Den Hinterkopf bis zur Schläfe umschließen
+                h.Dot(hair,MathF.Sin(phi)*(60+6*row),64+21*row,-39-MathF.Cos(phi)*54,17,17,19,10);  // ↳ Die Oberkante bleibt unter dem Mützenrand
+            }  // ↳ Gleiches Volumen für alle Haarfarben
+        }else if(style==1){  // ↳ Den Zopf im Nacken zu einem geflochtenen Knoten binden
+            h.Dot(hair,0,87,-107,44,35,43,12);  // ↳ Den Ansatz unter der Kappe und über dem Kragen halten
+            h.Form(cloth,new(76,46,44,-109),new(86,46,44,-109));  // ↳ Ein Band aus demselben Stoff wie das Hemd verwenden
+            for(int n=0;n<8;n++){  // ↳ Abwechselnd versetzte Strähnen um den Haarknoten legen
+                float a=n*MathF.Tau/8;  // ↳ Gleichmäßig am Hinterkopf verteilen
+                h.Dot(hair,MathF.Cos(a)*32,86+MathF.Sin(a)*21,-135-5*(n%2),16,15,19,12);  // ↳ Die geflochtene Struktur von hinten erkennbar machen
+            }  // ↳ Nacken und Rücken bleiben frei
+        }  // ↳ Der Kurzschnitt benötigt keine Ergänzung
+    }  // ↳ Die Schläfen sind Teil der Gesichtsgeometrie
+
+    static Skin Head(bool male,int variant,string complexion,string hair,string cloth,Attire? attire)  // ↳ Den Kopf auf Frisur und Kopfbedeckung abstimmen
     {  // ↳ Beginn von Head
         var h=new Skin();  // ↳ Initialisiert h mit ein neues Objekt vom Typ Skin
         h.Form(complexion,new(-47,53,50),new(-15,44,47),new(38,43,46,-7));  // ↳ Ruft h.Form auf
@@ -288,18 +308,21 @@ public partial class Person : Node3D  // ↳ Definiert die Klasse Person mit Nod
                 h.Curve(hair,4,new(70*s,138,39),new(73*s,109,31),new(68*s,84,35),new(70*s,57,20));  // ↳ Ruft h.Curve auf
             }  // ↳ Ende von Bedingung !male
         }  // ↳ Ende von Schleife über new[]{-1,1}
-        h.Form(hair,new(42,36,35,-52),new(85,69,55,-44),new(131,83,82,-23),  // ↳ Ruft h.Form auf
-               new(154,84,98,-2),new(188,75,85),new(209,47,51),new(217,8,10));  // ↳ Übergibt new(154,84,98,-2)
-        if(!male){  // ↳ Führt den Zweig aus, wenn !male
-            h.Dot(hair,0,66,-112,53,51,56,12);  // ↳ Ruft h.Dot auf
-            h.Form(cloth,new(63,41,39,-106),new(76,43,35,-106));  // ↳ Ruft h.Form auf
-            for(int n=0;n<6;n++){  // ↳ Wiederholt den Schritt, solange n<6
-                h.Dot(hair,(n%2-.5f)*24,39-n*27,-99-n*5,33-n*2,31,30-n*2);  // ↳ Ruft h.Dot auf
-                h.Dot("573c2b",(n%2-.5f)*31,40-n*27,-120-n*3,19-n,20,10);  // ↳ Ruft h.Dot auf
-            }  // ↳ Ende von Zählschleife
-            h.Form(cloth,new(-95,26,22,-127),new(-83,27,24,-127));  // ↳ Ruft h.Form auf
-            h.Form(hair,new(-142,23,13,-146),new(-91,17,14,-129));  // ↳ Ruft h.Form auf
-        }  // ↳ Ende von Bedingung !male
+        if(attire!=null)HairStyle(h,attire.Style,attire.Active.Hat!=1,hair,cloth);  // ↳ Die gewählte Frisur auf die aktuelle Kopfbedeckung abstimmen
+        else{  // ↳ Unveränderte Formen für Altstände und Dorffiguren
+            h.Form(hair,new(42,36,35,-52),new(85,69,55,-44),new(131,83,82,-23),  // ↳ Ruft h.Form auf
+                   new(154,84,98,-2),new(188,75,85),new(209,47,51),new(217,8,10));  // ↳ Übergibt new(154,84,98,-2)
+            if(!male){  // ↳ Bestehende Figuren behalten den bisherigen langen Zopf
+                h.Dot(hair,0,66,-112,53,51,56,12);  // ↳ Ruft h.Dot auf
+                h.Form(cloth,new(63,41,39,-106),new(76,43,35,-106));  // ↳ Ruft h.Form auf
+                for(int n=0;n<6;n++){  // ↳ Wiederholt den Schritt, solange n<6
+                    h.Dot(hair,(n%2-.5f)*24,39-n*27,-99-n*5,33-n*2,31,30-n*2);  // ↳ Ruft h.Dot auf
+                    h.Dot("573c2b",(n%2-.5f)*31,40-n*27,-120-n*3,19-n,20,10);  // ↳ Ruft h.Dot auf
+                }  // ↳ Ende von Zählschleife
+                h.Form(cloth,new(-95,26,22,-127),new(-83,27,24,-127));  // ↳ Ruft h.Form auf
+                h.Form(hair,new(-142,23,13,-146),new(-91,17,14,-129));  // ↳ Ruft h.Form auf
+            }  // ↳ Ende von Bedingung !male
+        }  // ↳ Beide Modelle nutzen dasselbe Gesicht
         if(variant%4==2){  // ↳ Führt den Zweig aus, wenn variant%4==2
             foreach(int side in new[]{-1,1}){  // ↳ Verarbeitet jedes side aus new[]{-1,1}
                 for(int k=0;k<14;k++){  // ↳ Wiederholt den Schritt, solange k<14
@@ -313,9 +336,9 @@ public partial class Person : Node3D  // ↳ Definiert die Klasse Person mit Nod
             }  // ↳ Ende von Schleife über new[]{-1,1}
             h.Rod("b38853",new(-11,91,100),new(11,91,100),1.5f);  // ↳ Ruft h.Rod auf
         }  // ↳ Ende von Bedingung variant%4==2
-        if(variant%3==0){  // ↳ Führt den Zweig aus, wenn variant%3==0
+        if(attire==null?variant%3==0:attire.Active.Hat==0){  // ↳ Die Kappe bleibt die anfängliche Kopfbedeckung
             string cap=male?"234452":"19786f";  // ↳ Initialisiert cap mit je nach male entweder "234452" oder "19786f"
-            h.Form(cap,new(132,90,109,-5),new(171,93,110,-6),new(198,78,87,-9),new(219,44,55,-11),new(225,14,17,-11));  // ↳ Ruft h.Form auf
+            h.Form(cap,FieldCap);  // ↳ Geprüfte Kappenkontur verwenden
             h.Form("263b44",new(124,79,61,101),new(128,86,69,101),new(134,78,58,100));  // ↳ Ruft h.Form auf
             h.Form(cap,new(128,79,65,101),new(133,87,68,101),new(140,72,48,92));  // ↳ Ruft h.Form auf
             h.Hollow("213d42",new(130,92,111,-6),new(138,92,111,-6));  // ↳ Ruft h.Hollow auf
@@ -323,25 +346,26 @@ public partial class Person : Node3D  // ↳ Definiert die Klasse Person mit Nod
             h.Curve("e2f5ea",2.5f,new(-12,165,104),new(1,159,106),new(12,178,101));  // ↳ Ruft h.Curve auf
             foreach(int side in new[]{-1,1})  // ↳ Verarbeitet jedes side aus new[]{-1,1}
                 h.Curve("477073",1.3f,new(side*48,140,87),new(side*44,184,80),new(side*23,213,50),new(0,225,-10));  // ↳ Ruft h.Curve auf
-        }else if(male){  // ↳ Ende von Bedingung variant%3==0
-            h.Form(cloth,new(131,87,107,-3),new(160,91,107,-4),new(188,82,94,-3),new(218,49,59),new(226,11,18));  // ↳ Ruft h.Form auf
+        }else if(attire?.Active.Hat==2||attire==null&&male){  // ↳ Die Stoffmütze ist unabhängig vom Gesicht wählbar
+            h.Form(cloth,SoftCap);  // ↳ Geprüfte Mützenkontur verwenden
             h.Form(cloth,new(121,70,53,100),new(126,79,56,102),new(139,74,51,75));  // ↳ Ruft h.Form auf
             h.Dot(cloth,0,226,0,13,6,13);  // ↳ Ruft h.Dot auf
             h.Form(Leather,new(131,88,108,-3),new(145,90,109,-3));  // ↳ Ruft h.Form auf
-        }else{  // ↳ Ende von Bedingung male
+        }else if(attire==null){  // ↳ Das alte Stirnband der übrigen Figuren beibehalten
             h.Form(cloth,new(131,85,105,-6),new(149,88,107,-5),new(156,86,103,-4));  // ↳ Ruft h.Form auf
         }  // ↳ Ende von Alternativzweig
         return h;  // ↳ Liefert h
     }  // ↳ Ende von Head
 
-    public void Build(bool male,int variant)  // ↳ Definiert die Aktion Build
+    public void Build(bool male,int variant)=>Dress(male,variant,null);  // ↳ Die übrigen Figuren behalten ihre bisherige Garderobe
+    internal void Dress(bool male,int variant,Attire? attire)  // ↳ Die gewählte Kombination nur beim Wechsel neu aufbauen
     {  // ↳ Beginn von Build
         foreach(Node n in GetChildren()){RemoveChild(n);n.QueueFree();}  // ↳ Verarbeitet jedes n aus GetChildren()
         variant&=0x7fffffff;  // ↳ Aktualisiert variant über &= mit 0x7fffffff
         phaseBias=(variant%19)*1.31f;  // ↳ Setzt phaseBias auf (variant%19)*1.31f
-        width=male?.189f:.166f;  // ↳ Setzt width auf je nach male entweder .189f oder .166f
+        width=(attire?.Frame==1||attire==null&&male)?.189f:.166f;  // ↳ Beide Schulterbreiten stehen jeder Figur offen
         priorTime=-1;  // ↳ Setzt priorTime auf -1
-        Assemble(male,variant);  // ↳ Ruft Assemble auf
+        Assemble(male,variant,attire);  // ↳ Körperform und Garnitur gemeinsam anpassen
         cargo=new MeshInstance3D{Name="Verkaufsware"};  // ↳ Setzt cargo auf ein neues Objekt vom Typ MeshInstance3D
         basket.AddChild(cargo);  // ↳ Hängt cargo in den Szenenbaum ein
         loadedKind="";loadedUnits=0;basketScale=1;barrow=false;cart=null;secondCount=0;  // ↳ Setzt loadedKind auf ""
