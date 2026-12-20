@@ -81,6 +81,21 @@ Jede Zeile verwendet separat den siebten sortierten Wert. Das ergibt keine Einze
 
 Die Geldbörsen der vier Haushalte dieses Hofs lassen sich gegenrechnen. 708 € zu Beginn, 14.323 € von außerhalb und 265,11 € aus dem Ort abzüglich 15.174,23 € für Hofkäufe ergeben 121,88 €. Es gab keine zusätzlichen auswärtigen Käufer. Die Endkasse enthält die Investitionen. Die Probe ändert weder Löhne noch Verkaufspreise. Vor der nächsten Ausbaustufe müssen Abnahme, Arbeitszeit und Verderb zusammen betrachtet werden.
 
+### Was bringt der Ausbau pro Arbeitsstunde?
+
+In zwölf simulierten Höfen bringt der Ausbau in 168 Tagen 49,3 % mehr Ernte und erfordert 86,9 % mehr eigene Arbeitszeit einschließlich der Wege. Nach laufenden Ausgaben und vor Investitionen bleiben beim Wachstum **14,92 € je Arbeitsstunde**, beim Ausbau **8,31 €**. Das ist der Saldo aller zwölf Höfe geteilt durch ihre gesamte Arbeitszeit. Ein einzelner Standort kann davon abweichen.
+
+| Variante | Ernte | Verkauf | Verderb | Bestand | Arbeit (min) | Einnahmen (€) | Laufende Ausgaben (€) | Operativer Saldo (€) | Investitionen (€) | Kasse (€) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Wachstum · Hof 263 | 642 | 642 | 0 | 0 | 34.058,85 | 12.802,00 | 3.973,20 | 8.828,80 | 3.226,50 | 5.634,30 |
+| Wachstum · 12 Höfe | 7.583 | 7.583 | 0 | 0 | 408.940,85 | 148.913,55 | 47.199,60 | 101.713,95 | 38.224,00 | 63.873,95 |
+| Ausbau · Hof 263 | 969 | 854 | 92 | 23 | 60.142,80 | 15.174,23 | 6.334,05 | 8.840,18 | 3.916,50 | 4.955,68 |
+| Ausbau · 12 Höfe | 11.323 | 10.106 | 882 | 335 | 764.407,10 | 179.847,57 | 73.967,30 | 105.880,27 | 47.056,00 | 59.208,27 |
+
+Die Mengen sind Stückzahlen. Je Hof gilt Ernte = Rohverkauf + Verderb + Rest. Beide Strategien beginnen ohne Erntevorrat und mit 32 € je Hof. Die Kasse enthält Anfangsgeld und operativen Saldo abzüglich Investitionen. Es gibt hier weder Finanzierung noch Entnahmen oder Verarbeitung. Ein eigener Küchentest mit 500 € Startgeld verbraucht zwei Beeren für ein Glas Marmelade. Die Zutaten gehen nur einmal aus dem Bestand, das fertige Glas zählt einmal zum Bestand.
+
+[Die Gegenrechnung nach Hof und Artikel](docs/Weitental2/Tests31/HofzieleSpiel-Linux.txt) entsteht mit `dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --balance-bilanz 12 168`. Je Startwert läuft jede Strategie zweimal aus demselben gespeicherten Zustand. Die [Probe](native/TalTests/BalanceTrials.cs) kontrolliert Mengen und Kasse an jedem Tageswechsel und vergleicht die Schlussbilanzen. Reservierte Ware gehört weiterhin zum Bestand. Die Zahl der Tage ohne weiteres Kaufziel misst keine Spielmotivation.
+
 ### Was bringen Teilverkäufe?
 
 [Die Vergleichsprobe](native/TalTests/BalanceTrials.cs) startet jede der zwölf Welten zweimal mit bytegleichem Hof. Die zweite Variante nimmt bei fehlender Kaufkraft je Listeneintrag eine bezahlbare Teilmenge an. Der Vergleich auf [29e28cbf](https://github.com/themakina/Bloom-Prosper/commit/29e28cbff115c7d8c292313b6a7974be222e7efdbd48b49862bbc484ed7964b6) ist mit `dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --balance-teilmengen 12 168` im Release-Build wiederholbar.

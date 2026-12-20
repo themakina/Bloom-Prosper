@@ -813,3 +813,13 @@ saatsperre|Tal/SeedShopping.cs|Tal/ShopChecks.cs|Hofhilfespiel|OK SAATSPERRE ·|
 kuehlhinweis|TalCore/Hauling.cs|TalTests/SalesPathsTests.cs|Hofhilfekern|OK KÜHLHINWEIS ·|ColdHintChecks
 kuehlweg|Tal/SalesPathWindow.cs|Tal/FreightChecks.cs|Hofhilfespiel|OK KÜHLWEG ·|ColdHintPathChecks
 uebergabebilanz|TalCore/Freight.cs|TalTests/HaulTests.cs|Hofhilfekern|OK ÜBERGABEBILANZ ·|HandoverBalance
+rampenbilanz|TalCore/Provision.cs|TalTests/HallTests.cs|Hofzielkern|OK RAMPENBILANZ ·|MixedPickup
+pflegebilanz|TalCore/MorningRound.cs|TalTests/MorningTests.cs|Hofzielkern|OK PFLEGEBILANZ ·|SharedBeds
+beettreffer|Tal/Main.cs|Tal/FreeBuildChecks.cs|Hofzielspiel|OK BEETTREFFER ·|FineHitChecks
+chargenrueckweg|Tal/FreightWindow.cs|Tal/FreightChecks.cs|Hofzielspiel|OK CHARGENRÜCKWEG ·|ChargeReturnChecks
+hofvorhaben|TalCore/Walkthrough.cs|TalTests/GuideTests.cs|Hofzielkern|OK HOFVORHABEN ·|FarmGoal
+hofziele|Tal/Journey.cs|Tal/StartChecks.cs|Hofzielspiel|OK HOFZIELE ·|GoalChecks
+erbsengarten|TalCore/Trials.cs|TalTests/TrialTests.cs|Hofzielkern|OK ERBSENGARTEN ·|Run
+erbsengarten3d|Tal/ReferenceFarm.cs|Tal/VisualChecks.cs|Hofzielspiel|OK ERBSENGARTEN 3D ·|PeaGardenChecks
+hofbilanz|TalTests/BalanceTrials.cs|TalTests/BalanceTrials.cs|Hofzielkern|OK HOFBILANZ · 12 Höfe · 168 Tage ·|CompareBooks
+saatrueckweg|Tal/SeedShopping.cs|Tal/ShopChecks.cs|Hofzielspiel|OK SAATRÜCKWEG ·|SeedBasketBackChecks
