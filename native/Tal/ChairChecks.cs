@@ -875,13 +875,15 @@ public partial class Main{  // ↳ Prüft das Gestaltungswerkzeug direkt am gedr
         }  // ↳ Ende der vier Saisonprüfungen.
         Must(summer.Tip>.98f&&Architecture.BorderLevels(3).Tip<.85f,"Hohe Sommerähren und niedrige Winterblätter");  // ↳ Ein bloßer Farbwechsel reicht als Wuchsform nicht aus.
         var bed=WorldView.Locate(terrace)+new Vector3(-1.644f,0,0).Rotated(Vector3.Up,-Mathf.DegToRad(terrace.Degrees));  // ↳ Die feste Rabatte liegt am äußeren Rand der Terrassengruppe.
-        foreach(var (name,distance) in new[]{("stauden-nah",3.6f),("stauden-mitte",13f),("stauden-weit",32f),("waldrand-nah",9f),("waldrand-weit",51f),("stauden-zurueck",3.6f)}){  // ↳ Erst hinauszoomen, dann den Talrand und erneut dieselben Blüten betrachten.
+        KeyPress(Key.F10);yield return 0;Must(Photo&&!Ui.Visible,"Freier Blick auf die Pflanzen");  // ↳ Die Willkommenskarte darf weder Blütenspitzen noch Baumkronen verdecken.
+        foreach(var (name,distance) in new[]{("stauden-nah",3.6f),("stauden-mitte",13f),("stauden-weit",32f),("waldrand-nah",19f),("waldrand-weit",51f),("stauden-zurueck",3.6f)}){  // ↳ Erst hinauszoomen, dann den Talrand und erneut dieselben Blüten betrachten.
             bool edge=name.StartsWith("waldrand",StringComparison.Ordinal);var centre=edge?new Vector3(-31,0,0):bed;  // ↳ Die westliche Baumkulisse bleibt vom Rand der begehbaren Welt aus erreichbar.
-            World.Focus(centre,distance);World.Pitch=edge?.33f:.76f;World.Yaw=edge?Mathf.Pi*.5f:-Mathf.Pi*.5f;  // ↳ Freie Spieleransicht ohne versetzte Modelle oder Kamera außerhalb der Spielregeln.
+            World.Focus(centre,distance);World.Pitch=edge?.21f:.76f;World.Yaw=edge?Mathf.Pi*.5f:-Mathf.Pi*.5f;  // ↳ Freie Spieleransicht ohne versetzte Modelle oder Kamera außerhalb der Spielregeln.
             World.Camera(V,0,true);yield return 0;yield return 0;  // ↳ Das Bild nach der Kamerabewegung abwarten.
             Must(World.ChairMesh(terrace.Id)==original&&GetViewport().GetVisibleRect().HasPoint(World.Eye.UnprojectPosition(centre)),"Ziel und Modell beim Zoom "+name);  // ↳ Ein Blickwechsel darf weder das Beet ersetzen noch den Blickpunkt verlieren.
             Shot(name);  // ↳ Nur im ausdrücklich gewählten Bildlauf die angeforderten Ansichten für die Sichtprüfung sichern.
         }  // ↳ Ende der freien Kamerafahrt.
+        KeyPress(Key.F10);yield return 0;Must(!Photo&&Ui.Visible,"Rückweg zur Sitzgruppe");  // ↳ Nach der Sichtprüfung sind wieder alle Bedienelemente verfügbar.
         Must(before.SequenceEqual(ValleyStore.Encode(V)),"Kamerafahrt ohne Hofänderung");  // ↳ Das Beet bleibt reine Zierpflanzung ohne eigene Waren oder Kosten.
         GD.Print($"OK STAUDENSTUFEN · Sommer {summer.Near} / {summer.Middle} / {summer.Far} Dreiecke, vier Jahreszeiten, Terrasse und Talrand, Rückkehr ohne Buchung");  // ↳ Getrennter Marker für Modellprüfung und Kamerafahrt.
     }  // ↳ Ende des Tests der Terrassenstauden.
