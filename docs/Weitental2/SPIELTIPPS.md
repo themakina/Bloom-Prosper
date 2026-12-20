@@ -739,6 +739,8 @@ Wenn du einen Durchgang brauchst, wähle das mittlere Stück und **Abbauen → B
 
 Im Schaugarten liegt Pflaster zwischen der Terrasse und den Gemüsebeeten. Am Gewächshaus führt ein Kiesweg nach Osten und geht in Pflaster über. Zoome nach einem Schauer heran. Moos sitzt in den Fugen, das Wasser bleibt in tieferen Stellen länger stehen. Im Menü **Grafik → Spiegelungen** kannst du die Reflexe einstellen. Nasse Platten ändern das Gehtempo nicht.
 
+> **In Entwicklung · Fugenmoos.** Wähle eine eigene Pflasterplatte unter **Vegetation → Standort → Spielregeln → Samenwege & Boden**. Ab 16 von 255 Punkten kann sich Moos bei eingeschalteter Ausbreitung in der nächsten feuchten Nacht auf eine benachbarte Platte mit gemeinsamer Kante ausbreiten. Auch eine bemooste Wiese kann die Quelle sein. Regen und Nebel helfen, Schatten schützt vor Austrocknung. Bei aktiver Regel **Tritt & Radspuren** reibst du Moos auf häufig begangenen Wegen ab. Die Erde darunter bleibt versiegelt.
+
 **Zuweg planen** · Öffne am Brunnen oder einem eigenen Wirtschaftsgebäude den Wegvorschlag. Ziehe die Punkte an die gewünschte Stelle. Kies und Pflaster kosten 1 bzw. 3 € pro neuem Quadratmeter. Bereits verlegte Stücke behalten ihren Belag. Bestätige erst nach Prüfung der Kosten.
 
 Entwürfe bleiben nach dem Loslassen bearbeitbar. Bei einem Menüwechsel lässt sich eine unterbrochene Planung mit **Strg + Y** fortsetzen. Vor dem Kauf prüft der Hof den aktuellen Bestand noch einmal. **Esc** löst im Werkzeug zuerst den Entwurf. Neue Straßen und Zäune lassen sich unter den im Spiel genannten Bedingungen unmittelbar zurücknehmen.
