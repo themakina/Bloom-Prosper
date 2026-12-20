@@ -1,5 +1,28 @@
 # 1.4.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Die eigene Erbsensorte im Gasthaus
+
+[Spielcode f8bc5b797d35](https://github.com/themakina/Bloom-Prosper/commit/f8bc5b797d357ad7866eecaff10acbb31c9779f3b57a6ed49850cab83fdadcfd) · [Prüfstand 9917ebadc6b6](https://github.com/themakina/Bloom-Prosper/commit/9917ebadc6b6082736bae40e6041c30303a82a635c7cbf5292a12b4489c03103) · [Linux-Protokoll](Tests31/Dorfkarte-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Dorfkarte-Linux.txt 'Dorfschau, Gasthaus und gesicherte Lieferungen unter Linux. Windows-Zielgerät und persönliche Abnahme offen.' --regen --tal-regen --tal-kauf --tal-betrieb --preiswege --preisschutz --regeln --tal-regeln --logik-personal
+```
+
+| Schritt | Ablauf im Client | Nachweis im Kern |
+|---|---|---|
+| D1 · BP-094.04 | In der [Dorfschau](../../native/Tal/ShowChecks.cs) „Andere Charge“ öffnen, durch sechs Posten blättern und die eigene Erbse der Güte A anstelle von Premium abgeben. | [Lager und Schau](../../native/TalTests/ShowTests.cs) verlieren nur ein Stück der bestätigten Charge. Eine zwischenzeitliche Sperre, Entnahme oder ein Doppelklick führen zu keiner zweiten Abgabe. |
+| D2 · BP-094.10 | Bei einem Gasthausbrief die Frist und die im Zuchtbuch hinterlegte Linie prüfen. Vertagen, Absage prüfen, annehmen und laden. | Eine vorgestellte eigene Erbsenlinie genügt auch ohne Medaille. Der [Brief](../../native/TalCore/VillageShow.cs) zeigt das Ende der ersten vollständigen Erbsensaison ab Zusage. Getestet sind 7, 14 und 28 Tage je Jahreszeit. Keine Vertragsbindung oder Vorauszahlung. |
+| D3 · BP-094.11 | Von der Einladung zum Ladeschein, den Vertragshinweis beachten und an zwei Tagen je eine Erbse derselben Linie ans Gasthaus liefern. | Erst nach der bezahlten Übergabe zählt ein Tag. Andere Linie, anderes Haus, zweite Fahrt am selben Tag, verweigerte Übergabe und bloße Umlagerung bringen keinen weiteren Liefertag. Mischladung und Kühlware sind zulässig. |
+| D4 · BP-094.12 | Am Gasthaus die Speisekarte lesen. Über den Brief zurückkehren. Den Gruß im Folgejahr öffnen und zur Linie wechseln. | [Chronik und Speisekarte](../../native/TalCore/Chronicle.cs) halten den Namen beim Abschluss über 65 Lagerwechsel, Umbenennung, letzte Saatportion und zwei Jahreswechsel fest. Die Lohnbuchung bleibt einmalig, ausgeblendete Vorhaben bleiben verborgen. |
+
+**Schutz der Lieferungen.** [Preisprobe](../../native/TalTests/PriceTests.cs) und [Ladeschein](../../native/TalCore/Freight.cs) prüfen BP-066.07 und BP-115.03 bei veränderter Beladung, Empfänger, Fahrer, Ziel, Vorlage und Restpreis. Eine Centverschiebung zwischen Haushalten bei gleicher Summe von 42,00 € stoppt die Übergabe. Sind 37,81 € bereits bezahlt, bleibt es bei diesem Umsatz. Nur die unbezahlte Restladung kehrt zurück. Geprüft sind auch doppelter Abbruch und teilweiser Verfall.
+
+**Personal.** [Erntekiste](../../native/TalTests/WorkforceTests.cs) und [Logikprüfung](../../native/TalTests/LogicAudit.cs) erkennen bei einer kräftigen Aushilfe acht Radieschen als zulässige Handladung. Neun brauchen die tatsächlich belegte Schubkarre. Auch nach Stopp bleibt die Karre bis zur Einlagerung gebunden.
+
+Logikprüfung · 10 Zufallshöfe · 25000 Schritte · 10429 ausgeführt · 8039 abgelehnt · 1010 Speicherstände · 21682 Auskünfte, 21367 auf dem laufenden Hof · 1323 Tageswechsel · 0 Befunde
+
+Der Langlauf zählt automatisch erzeugte Handlungen. Ob Spielende die Einladung verstehen und sich im nächsten Frühjahr an die Sorte erinnern, bleibt persönlich zu prüfen. Die Wahlprojekte E1 bis E4 bleiben davon abhängig.
+
 ## Absatz vor der Saat und nach der Ernte
 
 [Spielcode bef25f7c2a8e](https://github.com/themakina/Bloom-Prosper/commit/bef25f7c2a8eecea905c442e17da9476d4daeb360d37e584a48235660775a3b6) · [Prüfstand 7963769e3f26](https://github.com/themakina/Bloom-Prosper/commit/7963769e3f26d9231893529f14ee4fda3610c0ece1c14cb6b5a58f72a8e68915) · [Linux-Protokoll](Tests31/Erntevorrat-Linux.txt)

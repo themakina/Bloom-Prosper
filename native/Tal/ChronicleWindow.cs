@@ -7,6 +7,40 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 public partial class Hud  // ↳ Definiert die Klasse Hud
 {  // ↳ Beginn von Hud
     int chronicleTab,honourChoice,honourPage,chroniclePage,chronicleYear,yearPage,chronicleShown,showChoice,sealPage;  // ↳ Legt chronicleTab, honourChoice, honourPage, chroniclePage, chronicleYear, yearPage, chronicleShown, showChoice, sealPage vom Typ int an
+    bool menuOpen;  // ↳ Die gewählte Seite lebt nur im Fenster.
+    internal string InnDish {get;private set;}="";  // ↳ Der angezeigte Name steht auch der echten Bedienprobe zur Verfügung.
+    void OpenInnMenu(int line){  // ↳ Gasthaus, Erinnerung und abgeschlossener Brief führen zum selben Gericht.
+        ReturnToInn(line);menuOpen=true;  // ↳ Nutzt das bestehende Hofbuch mit der dazugehörigen Schauklasse.
+    }  // ↳ Ende des Einstiegs in die Karte.
+    void MenuBoard(){  // ↳ Zeigt jede dauerhaft aufgenommene Sorte auf ihrer eigenen Seite.
+        var meals=V.InnMenu().ToArray();int page=Array.FindIndex(meals,m=>m.Line==innLine);  // ↳ Neue Gerichte verdrängen ältere nicht.
+        if(page<0){SelectInn(0);ShowBoard();return;}  // ↳ Ein Hofwechsel darf kein fremdes Gericht auswählen.
+        var meal=meals[page];InnDish=meal.Dish;  // ↳ Der Name stammt allein vom zweiten Liefertag.
+        PageBar("Speisekarte",546,199,546,meals.Length,page,1,n=>innLine=meals[n].Line);  // ↳ Blättert durch die erledigten Briefe statt durch die letzten Lieferbelege.
+        Button(1188,197,252,42,"Zum Gasthaus",()=>App.Inspect(S.Sites.First(b=>b.Kind=="inn").Id,true),size:17,control:"Karte Gasthaus");  // ↳ Die Hausansicht bleibt direkt erreichbar.
+        Box(546,260,894,383,Pine,19);  // ↳ Reserviert eine eigene Lesefläche für das Gericht.
+        T("GASTHAUS  ·  "+Valley.Content.Buyers["inn"].Name,586,306,814,18,Ochre);  // ↳ Der Betrieb kann anders heißen als die Figur am Eingang.
+        Icon("peasoup",655,424,118);  // ↳ Verwendet die vorhandene Erbsensuppe ohne neue Küchenbuchung.
+        Hint(InnDish,749,390,637,Milk,25,35);  // ↳ Lange Sortennamen dürfen über mehrere Zeilen laufen.
+        T($"{V.ShowName(meal.ShowDay)} · Tag {meal.ShowDay} · Linie {meal.Line}",586,542,814,19,Sub);  // ↳ Verbindet das Gericht mit der eigenen Einreichung.
+        T($"Geliefert an Tag {meal.FirstDay} und Tag {meal.SecondDay} · seither auf der Karte",586,587,814,18,Milk);  // ↳ Die Karte bleibt nach Ablauf der Einladung erhalten.
+        Button(546,671,266,47,"Zum Brief",()=>SelectInn(meal.Line),size:17,control:"Karte Brief");  // ↳ Erzählt dieselbe Geschichte wie der ursprüngliche Brief.
+        Button(829,671,278,47,"Zum Zuchtbuch",()=>OpenSeedBank("pea",meal.Line,tab:2),size:17,control:"Karte Zuchtbuch");  // ↳ Zeigt die Linie auch unter ihrem späteren Namen.
+        Button(1124,671,316,47,"Zur Dorfschau",()=>SelectInn(0),size:17,control:"Karte Dorfschau");  // ↳ Kehrt ohne Buchung zurück.
+    }  // ↳ Ende der Speisekarte.
+    int innLine;  // ↳ Merkt sich nur die im Fenster gewählte Linie.
+    bool declineInn;  // ↳ Eine Ablehnung benötigt einen zweiten bewussten Klick.
+    internal string InnHint {get;private set;}="";  // ↳ Der sichtbare Fristtext dient zugleich der Bedienprobe.
+    void SelectInn(int line){  // ↳ Die Auswahl verändert weder die Saatwahl noch das angeheftete Hofziel.
+        menuOpen=false;InnDish="";  // ↳ Beim Verlassen kein Gericht des letzten Hofs behalten.
+        innLine=line;declineInn=false;InnHint="";  // ↳ Ein abgebrochener Ablehnungsversuch gilt nicht für den nächsten Posten.
+    }  // ↳ Ende des Ansichtswechsels.
+    void ReturnToInn(int line){  // ↳ Öffnet aus dem Zuchtbuch wieder genau diese Sorte.
+        OpenChronicle(ShowTab);  // ↳ Stellt den normalen Hofbuchrahmen her.
+        showChoice=ShowBook.Classes.ToList().FindIndex(c=>c.Key=="frucht");  // ↳ Beim Verlassen bleibt die passende Schauklasse aktiv.
+        SelectInn(line);  // ↳ Erst nach dem Zurücksetzen des Fensters die Linie wählen.
+    }  // ↳ Ende der Rückkehr zur Einladung.
+    int showLot;  // ↳ Die Wahl gilt nur im geöffneten Fenster und verweist immer auf die tatsächliche Chargen-ID.
     string chronicleQuery="";  // ↳ Initialisiert chronicleQuery mit ""
     // Read by the client probe.
     internal (int Tab,string Track,int Lines,int Year) ChronicleView=>  // ↳ ChronicleView liefert (chronicleTab,HonourBook.Tracks[Math.Clamp…
@@ -20,10 +54,14 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     const int TrackNameWidth=152,TrackNameSize=15;  // ↳ Legt TrackNameWidth, TrackNameSize vom Typ int an
 
     void ResetChronicle(){  // ↳ Definiert die Aktion ResetChronicle
+        showLot=0;  // ↳ Beim erneuten Öffnen oder Wechseln beginnt die Schau mit den Empfehlungen.
+        SelectInn(0);  // ↳ Startet den Reiter ohne eine alte Entscheidung im Vordergrund.
         chronicleTab=honourChoice=honourPage=chroniclePage=chronicleYear=yearPage=chronicleShown=showChoice=sealPage=0;chronicleQuery="";  // ↳ Setzt chronicleTab auf honourChoice=honourPage=chroniclePage…
     }  // ↳ Ende von ResetChronicle
     void OpenChronicle(int tab=0,string honour=""){  // ↳ Definiert die Aktion OpenChronicle
         OpenReview(ChronicleTab);  // ↳ Ruft OpenReview mit ChronicleTab auf
+        showLot=0;  // ↳ Beim erneuten Öffnen oder Wechseln beginnt die Schau mit den Empfehlungen.
+        SelectInn(0);  // ↳ Startet den Reiter ohne eine alte Entscheidung im Vordergrund.
         chronicleTab=tab;  // ↳ Setzt chronicleTab auf tab
         if(HonourBook.ById.TryGetValue(honour,out var def)){  // ↳ Führt den Zweig aus, wenn HonourBook.ById.TryGetValue(honour,out…
             honourChoice=Math.Max(0,HonourBook.Tracks.ToList().IndexOf(def.Track));  // ↳ Setzt honourChoice auf den größeren Wert aus (0,HonourBook.Tracks.ToList().IndexOf(def…
@@ -33,6 +71,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     // A notice leads to the page that holds its entry.
     internal void OpenChronicle(Bulletin note){  // ↳ Definiert die Aktion OpenChronicle
         var (head,title,_)=HonourNote(note);  // ↳ Setzt var (head,title,_) auf HonourNote(note)
+        if(head=="Speisekarte"&&title.StartsWith("Linie ")&&int.TryParse(title.AsSpan(6),out int line)&&V.InnLetter(line)?.FinishedName!=null){OpenInnMenu(line);return;}  // ↳ Der Frühlingsgruß öffnet die zugehörige Karte, auch bei umbenannter Sorte.
         if(head=="Dorfschau")OpenChronicle(ShowTab);  // ↳ Ruft OpenChronicle mit ShowTab auf, falls head=="Dorfschau"
         else if(head=="Auszeichnung"&&HonourBook.All.FirstOrDefault(h=>h.Title==title) is {} def)OpenChronicle(0,def.Id);  // ↳ Sonst gilt die Bedingung head=="Auszeichnung"&&HonourBook.All…
         else OpenChronicle(title.StartsWith("Jahr ")?2:0);  // ↳ Führt den Alternativzweig aus
@@ -40,7 +79,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     // Headline, title and body of a chronicle notice. The catalogue guarantees titles without separators.
     static (string Head,string Title,string Body) HonourNote(Bulletin note){  // ↳ Definiert HonourNote mit Rückgabetyp (string Head,string Title,string Body)
         var part=note.Text.Split(" · ",3);  // ↳ Initialisiert part mit note.Text.Split(" · ",3)
-        if(part.Length==3&&part[0] is "Auszeichnung" or "Neuer Rang" or "Dorfschau")return (part[0],part[1],part[2]);  // ↳ Liefert (part[0],part[1],part[2]), falls part.Length==3&&part[0] is…
+        if(part.Length==3&&part[0] is "Auszeichnung" or "Neuer Rang" or "Dorfschau" or "Speisekarte")return (part[0],part[1],part[2]);  // ↳ Auch bei der Speisekarte bleibt die Liniennummer getrennt vom frei gewählten Sortennamen.
         return part.Length>1?("Hofchronik",part[0],note.Text[(part[0].Length+3)..]):("Hofchronik",noticeNames[(int)note.Kind],note.Text);  // ↳ Liefert je nach part.Length>1 entweder ("Hofchronik"… oder ("Hofchronik"…
     }  // ↳ Ende von HonourNote
     // What a chronicle card shows below its title: the entry and where the farm stands with it.
@@ -50,6 +89,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             return (def.Text,$"+{def.Points} Ansehen   ·   {fame.Title}   ·   {fame.Points} von {HonourBook.Total}");  // ↳ Liefert (def.Text,$"+{def.Points} Ansehen · {fame…
         if(entry.Head=="Neuer Rang")  // ↳ Liefert (entry.Body,fame.Ceiling==0?"Höchster Rang…, falls entry.Head=="Neuer Rang"
             return (entry.Body,fame.Ceiling==0?"Höchster Rang im Tal":$"Nächster Rang   ·   {fame.Next} ab {fame.Ceiling} Ansehen");  // ↳ Liefert (entry.Body,fame.Ceiling==0?"Höchster Rang…
+        if(entry.Head=="Speisekarte")return (entry.Body,"Die Speisekarte führt zum Brief und zur Sorte im Zuchtbuch.");  // ↳ Der Gruß enthält keine neue Auszeichnung oder Zahlung.
         if(entry.Head=="Dorfschau")  // ↳ Liefert (entry.Body,V.ShowMedals() is {Entries:>0}…, falls entry.Head=="Dorfschau"
             return (entry.Body,V.ShowMedals() is {Entries:>0} won?$"{won.Gold} Gold   ·   {won.Silver} Silber   ·   {won.Bronze} Bronze":"Bronze ab 55, Silber ab 70, Gold ab 85 Punkten");  // ↳ Liefert (entry.Body,V.ShowMedals() is {Entries:>0}…
         if(entry.Title.Split(' ') is ["Jahr",var number,..]&&int.TryParse(number,out int year)&&V.Annals.Years.Find(y=>y.Year==year) is {} p)  // ↳ Liefert ($"{p.Harvest} Stück geerntet · {p.Sold}…, falls entry.Title.Split(' ') is ["Jahr",var…
@@ -58,6 +98,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         return (entry.Body,$"{fame.Title}   ·   Ansehen {fame.Points} von {HonourBook.Total}");  // ↳ Liefert (entry.Body,$"{fame.Title} · Ansehen {fame…
     }  // ↳ Ende von HonourCard
     void ChronicleSection(int tab){  // ↳ Definiert die Aktion ChronicleSection
+        showLot=0;  // ↳ Beim erneuten Öffnen oder Wechseln beginnt die Schau mit den Empfehlungen.
+        SelectInn(0);  // ↳ Startet den Reiter ohne eine alte Entscheidung im Vordergrund.
         chronicleTab=tab;chroniclePage=yearPage=sealPage=0;  // ↳ Setzt chronicleTab auf tab
     }  // ↳ Ende von ChronicleSection
     void ChronicleWindow(){  // ↳ Definiert die Aktion ChronicleWindow
@@ -94,14 +136,17 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             T(goal.Track.Aim(goal.Value,next.Need),178,621,302,15,Sub);  // ↳ Ruft T auf
             Meter(178,641,302,goal.Progress,Mint,true);  // ↳ Ruft Meter auf
         }else T("Alle Auszeichnungen eingetragen",178,593,302,18,Milk,false,true);  // ↳ Ende von Bedingung tracks.Where(t=>t.Next!=null)…
-        Hint("Ansehen bringt kein Geld und stellt keine Aufgaben.",178,678,300,Sub,15,20);  // ↳ Zeigt den Hinweis „Ansehen bringt kein Geld und stellt keine Aufgaben.“
+        if(chronicleTab==ShowTab&&V.InnLetters.Count>0&&innLine==0){  // ↳ Das Gasthaus bleibt auch zwischen Schautagen und nach einem Neustart erreichbar.
+            var letter=V.InnLetters.LastOrDefault(x=>x.Pending)??V.InnLetters[^1];  // ↳ Eine offene Einladung hat beim Einstieg Vorrang.
+            Button(178,663,300,42,letter.Pending?"Einladung vom Gasthaus":"Gasthaus · Einladungen",()=>{showLot=0;SelectInn(letter.Line);},dark:true,size:16,control:"Gasthausbriefe");  // ↳ Bietet die Briefe im bestehenden Schaufenster an.
+        }else Hint("Ansehen bringt kein Geld und stellt keine Aufgaben.",178,678,300,Sub,15,20);  // ↳ Ohne Briefe bleibt der übliche Hinweis erhalten.
         Button(155,738,166,45,"Hofkasse",()=>OpenFinance());  // ↳ Bietet „Hofkasse“ als Aktion an
         Button(331,738,171,45,"Haushalte",()=>OpenFreight(4));  // ↳ Bietet „Haushalte“ als Aktion an
         switch(chronicleTab){  // ↳ Wählt den Fall für chronicleTab
             case 1:ChronicleList();break;  // ↳ Behandelt den Wert 1
             case 2:YearBook(book);break;  // ↳ Behandelt den Wert 2
             case 3:PatronBoard();break;  // ↳ Behandelt den Wert 3
-            case ShowTab:ShowBoard();break;  // ↳ Behandelt den Wert ShowTab
+            case ShowTab:if(menuOpen)MenuBoard();else if(innLine!=0)InnBoard();else ShowBoard();break;  // ↳ Hält die drei Wege unter derselben Schauklasse zusammen.
             case FocusTab:FocusBoard();break;  // ↳ Behandelt den Wert FocusTab
             default:HonourBoard(tracks,book);break;  // ↳ Behandelt alle übrigen Werte
         }  // ↳ Ende von Fallunterscheidung für chronicleTab
@@ -280,6 +325,74 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         (score.Named?$"{(farm?"Hofsorte":"benannte Sorte")} ({ShowScore.NameBonus})":"ohne Sorte (0)");  // ↳ Ergänzt die Deklaration von ShowBonus
     // The village show: classes on the left, the chosen class with its best lots on the
     // right. Only the button books anything, and only on the day of the show.
+    void InnBoard(){  // ↳ Zeigt vor jeder Entscheidung Sorte, Schautag, Anbaumöglichkeit und Frist.
+        var letters=V.InnLetters;int pos=0;  // ↳ Die Liste ist nach dem tatsächlichen Schautag geordnet.
+        while(pos<letters.Count&&letters[pos].Line!=innLine)pos++;  // ↳ Nach dem Laden oder Umbenennen zählt die Liniennummer.
+        if(pos==letters.Count||V.PreviewInn(innLine) is not {} offer){SelectInn(0);ShowBoard();return;}  // ↳ Eine weggefallene Auswahl bestätigt niemals eine andere Sorte.
+        var entry=offer.Entry;int id=entry.Line;  // ↳ Die übrigen Bedienziele verweisen auf diese konkrete Ernte.
+        PageBar("Gasthaus · "+Valley.Content.Buyers["inn"].Name,546,201,550,letters.Count,pos,1,n=>SelectInn(letters[n].Line));  // ↳ Mehrere Hofsorten haben jeweils ihren eigenen Brief.
+        Button(1192,198,248,40,"Zur Dorfschau",()=>SelectInn(0),size:17,control:"Zur Dorfschau");  // ↳ Beim Verlassen erfolgt keine Antwort.
+        Box(546,255,894,465,Leaf,16);  // ↳ Hält die freiwillige Einladung von Verträgen und Zahlungen getrennt.
+        Icon("pea",595,306,54);  // ↳ Zeigt die Erbse aus dem bestehenden Katalog.
+        T($"Erbse „{offer.Name}“",641,291,770,23,Ink,false,true);  // ↳ Der Name der Hofsorte darf sich im Zuchtbuch ändern.
+        T($"Linie {id} · {V.ShowName(entry.ShowDay)} an Tag {entry.ShowDay} · Ursprung #{entry.Origin}",641,325,770,16,Fade);  // ↳ Auch nach dem Verbrauch bleibt die Herkunft nachvollziehbar.
+        Hint("Für die Küche wünsche ich mir an zwei verschiedenen Tagen je eine Erbse dieser Linie. Nur die Übergabe auf der Dorfrunde zum Gasthaus zählt.",573,366,838,Ink,17,22);  // ↳ Eine Bestellung oder eine Umlagerung ist kein Liefertag.
+        InnHint=entry.Declined!=0?$"Abgelehnt an Tag {entry.Declined}.":offer.Until==0?"Das Saisonende liegt außerhalb des Kalenders.":  // ↳ Abgelehnte Angebote werden nicht erneut gestellt.
+            entry.Pending?$"Bei Annahme heute gültig bis einschließlich Tag {offer.Until}.":entry.Active(F.Day)?$"Angenommen an Tag {entry.Accepted} · gültig bis einschließlich Tag {offer.Until}.":$"Seit Tag {offer.Until+1} beendet. Keine Verpflichtung offen.";  // ↳ Nach der Annahme bleibt der bestätigte letzte Tag fest.
+        T(InnHint,573,447,838,18,Green,false,true);  // ↳ Das Datum ist vor dem ersten Klick sichtbar.
+        if(offer.Until>0)T($"Volle Erbsensaison · {Valley.Content.Seasons[ShowBook.Season(offer.Until,F.Options.Length)]} · Tag {offer.Until-F.Options.Length+1} bis {offer.Until}",573,479,838,16,Fade);  // ↳ Zeigt auch den ersten geeigneten Tag für einen späteren Anbau.
+        Hint("Freiwillig. Keine Abnahme, kein Vertrag und keine Reservierung. Auslassen oder Ablehnen kostet weder Geld noch Ansehen.",573,518,838,Fade,16,22);  // ↳ Trennt die Einladung ausdrücklich von einer Lieferzusage.
+        if(entry.Accepted!=0){  // ↳ Zeigt auch nach Ablauf die tatsächlich erreichten Tage.
+            string days=entry.Days switch{0=>"Noch kein Liefertag",1=>$"Erster Liefertag {entry.FirstDay}",_=>$"Erfüllt an Tag {entry.FirstDay} und {entry.SecondDay}"};  // ↳ Die beiden Termine stammen aus dem gespeicherten Brief.
+            T($"Gasthaus · {entry.Days} von 2 · {days}",573,570,838,17,Green,false,true);  // ↳ Der Spieler kann eine bereits gezählte Fahrt erkennen.
+            if(entry.Active(F.Day)&&entry.Days<2){  // ↳ Die Dorfrunde bleibt eine freiwillige Entscheidung.
+                var trip=V.InnRoute(id);  // ↳ Wählt ein freies Stück und den zum Gasthaus gehörenden Haushalt.
+                string tip=entry.FirstDay==F.Day?"Heute schon geliefert. Der nächste Beitrag braucht einen anderen Tag.":trip==null?"Keine freie Ernte dieser Linie. Prüfe Zuchtbuch, Lager und Reservierungen.":$"Eine Erbse aus Charge #{trip.Lot}. Es gilt nur der normale Verkaufspreis.";  // ↳ Erklärt auch eine fehlende Möglichkeit.
+                T(tip,573,603,838,16,Fade);  // ↳ Vor dem Öffnen des Ladescheins wird keine Tour gebucht.
+                if(trip!=null)Button(810,643,316,46,"Dorfrunde prüfen",()=>{OpenFreight();draft=trip;},size:17,control:"Gasthausfahrt");  // ↳ Zur Bestätigung gelangt der Spieler in die reguläre Tourplanung.
+            }  // ↳ Ende der offenen Liefertage.
+        }else if(offer.Advice!="")Hint(offer.Advice,573,575,838,Green,16,22);  // ↳ Bei offenen Briefen bleibt der Anbauhinweis erhalten.
+        Button(573,643,198,46,"Zum Zuchtbuch",()=>OpenSeedBank("pea",id,tab:2),size:16,control:"Einladung Zuchtbuch");  // ↳ Öffnet die Zuchthistorie genau dieser Sorte.
+        if(entry.FinishedName!=null)Button(810,643,316,46,"Speisekarte",()=>OpenInnMenu(id),size:17,control:"Brief Speisekarte");  // ↳ Auch ein abgelaufener Brief behält die Suppe.
+        if(!entry.Pending)return;  // ↳ Weder Ablauf noch Ablehnung erlauben eine weitere Antwort.
+        Button(784,643,158,46,"Später",()=>SelectInn(0),size:16,control:"Einladung später");  // ↳ Lässt die Frist offen und den Brief über die Schau erreichbar.
+        Button(955,643,215,46,declineInn?"Ja, ablehnen":"Ablehnen",()=>{  // ↳ Verhindert eine versehentliche dauerhafte Absage.
+            if(!declineInn){declineInn=true;return;}  // ↳ Erst der zweite Klick sendet die Antwort.
+            if(App.Act(V.AnswerInn(offer,false)))SelectInn(id);  // ↳ Der Brief bleibt mit der Entscheidung einsehbar.
+        },size:16,control:"Einladung ablehnen");  // ↳ Die Bestätigung gilt nur für die gewählte Nummer.
+        Button(1183,643,229,46,"Annehmen",()=>{if(App.Act(V.AnswerInn(offer,true)))SelectInn(id);},  // ↳ Die Frist wird mit der angezeigten Vorschau abgeglichen.
+            blocked:offer.Until>0?null:"Keine vollständige Saison erreichbar.",primary:true,size:16,control:"Einladung annehmen",advice:InnHint);  // ↳ Die Bestätigung nennt auch im Hinweis das Enddatum.
+    }  // ↳ Ende der freiwilligen Einladung.
+    void ShowLotPage(ShowClass chosen,int day){  // ↳ Eine ganze Karte je Charge lässt Platz für Sortennamen und Sperrgrund.
+        var lots=V.ShowLots(chosen.Key);  // ↳ Die Seite hält keine Kopie eines früheren Lagerbestands fest.
+        int index=0;  // ↳ Suche nach der Nummer statt nach einem veränderlichen Listenplatz.
+        while(index<lots.Count&&lots[index].Lot.Id!=showLot)index++;  // ↳ Auch nach einer Teilung ist allein die gewählte Nummer maßgeblich.
+        if(index==lots.Count){  // ↳ Ein entfernter Posten wird niemals still durch einen anderen ersetzt.
+            Hint("Diese Charge ist nicht mehr vorhanden. Gehe zurück und wähle erneut.",1002,292,438,Rust,17,23);  // ↳ Die Rückkehr bleibt oben erreichbar.
+            return;  // ↳ Keine Abgabe für einen verschwundenen Posten.
+        }  // ↳ Ende der Prüfung der Chargennummer.
+        var pick=lots[index];var lot=pick.Lot;var score=pick.Score;  // ↳ Angebot und Aktion beziehen sich auf dieselbe tatsächliche Charge.
+        T(chosen.Name,1002,251,438,19,Ink,false,true);  // ↳ Zeigt die von der Jury gewertete Klasse.
+        PageBar("Chargen",1002,274,438,lots.Count,index,1,n=>showLot=lots[n].Lot.Id);  // ↳ Blättert durch sämtliche Posten statt nur durch die besten drei.
+        Box(1002,322,438,416,Leaf,14);  // ↳ Auch die gesperrten Posten erhalten den vollen Platz für ihre Begründung.
+        T($"{Product(lot.K)} · #{lot.Id}",1020,350,402,19,Ink,false,true);  // ↳ Die aktuelle Chargennummer kann vom Ursprung abweichen.
+        string variety=lot.Line>0?V.StrainName(lot.Line):lot.Cultivar!=null?Valley.FruitName(lot.Cultivar):"Ohne Sortennamen";  // ↳ Unbenannte Linien erhalten keinen erfundenen Sortennamen.
+        T(variety,1020,379,402,17,Green);  // ↳ Zeigt den wirklichen Sortennamen auch bei mehreren Ernten derselben Kultur.
+        T($"Herkunft · {OriginTitle(lot.Source)}",1020,410,402,15,Ink);  // ↳ Ein fehlender Herkunftsort bleibt sichtbar.
+        T($"{V.DepotName(lot.Store)} · {lot.N} Stück · bis Tag {lot.Until}",1020,436,402,15,Ink);  // ↳ Nennt den Bestand und dessen tatsächliche Frist.
+        T(lot.Id==lot.Origin?$"Erzeugt an Tag {lot.Day}":$"Tag {lot.Day} · aus Charge #{lot.Origin}",1020,461,402,15,Fade);  // ↳ Bei Teilchargen nennt die Chronik später die Ursprungscharge.
+        T($"Tag {day} · {score.Total} Punkte · {MedalText(score)}",1020,497,402,17,pick.Ready?Green:Fade,false,true);  // ↳ Die Punkte sind eine Vorschau für die nächste Schau.
+        T($"Güte {Valley.Content.Quality[lot.Q]} ({score.Quality}) · Frische {score.Fresh} % ({score.Freshness})",1020,524,402,15,Ink);  // ↳ Verwendet die Frische am Schautag und die echte Gütestufe.
+        T(ShowBonus(score,V.ShowLine(lot)!=0),1020,549,402,15,Fade);  // ↳ Saison und Name haben unveränderte Zuschläge.
+        if(!pick.Ready)Hint(pick.Blocked,1020,586,402,Rust,16,23);  // ↳ Eine Sperre wird erklärt und bietet keinen Abgabeknopf.
+        else if(!V.ShowToday)Hint($"Vorschau für Tag {day}. Erst am Schautag kannst du ein Stück einreichen. Die Auswahl reserviert nichts.",1020,586,402,Fade,16,23);  // ↳ Keine Zusage für künftige freie Bestände.
+        else{  // ↳ Nur eine aktuell freie Charge darf heute eingereicht werden.
+            Hint("Ein Stück für diese Klasse. Es bleibt bei der Dorfschau und bringt kein Geld.",1020,586,402,Fade,16,23);  // ↳ Erklärt den Verbrauch vor der Entscheidung.
+            Button(1020,666,402,46,$"Charge #{lot.Id} einreichen",()=>{  // ↳ Der Knopf hält nur die dargestellte Nummer zur Abgabe fest.
+                if(showLot==lot.Id&&day==F.Day&&App.Act(V.EnterShow(chosen.Key,lot.Id),true))showLot=0;  // ↳ Am Abgabetag prüft der Kern erneut Sperren und die einmalige Teilnahme.
+            },true,size:17,control:"Schaucharge "+lot.Id);  // ↳ Eindeutiges Bedienziel für mehrere Chargen derselben Ware.
+        }  // ↳ Ende der Abgabe.
+    }  // ↳ Ende der Chargenauswahl.
     void ShowBoard(){  // ↳ Definiert die Aktion ShowBoard
         var classes=ShowBook.Classes;  // ↳ Initialisiert classes mit ShowBook.Classes
         showChoice=Math.Clamp(showChoice,0,classes.Count-1);  // ↳ Setzt showChoice auf den begrenzten Wert aus (showChoice,0,classes.Count-1)
@@ -288,13 +401,19 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         var won=V.ShowMedals();  // ↳ Initialisiert won mit V.ShowMedals()
         T(V.ShowName(day),546,208,250,23,Ink,false,true);  // ↳ Ruft T auf
         T(today?$"Heute   ·   Tag {day}":wait==1?$"Morgen   ·   Tag {day}":$"Tag {day}   ·   in {wait} Tagen",800,210,186,16,today?Green:Fade,false,false,true);  // ↳ Ruft T auf
-        T(won.Entries==0?"Noch keine Wertung":$"{won.Gold} Gold   ·   {won.Silver} Silber   ·   {won.Bronze} Bronze",1002,210,438,16,Green,false,false,true);  // ↳ Ruft T auf
+        var chosen=classes[showChoice];  // ↳ Den Wechsel zur Chargenwahl nur für eine noch offene Klasse anbieten.
+        bool canChoose=V.EnteredToday(chosen.Key)==null&&S.Lots.Any(l=>chosen.Items.Contains(l.K));  // ↳ Auch eine vollständig gesperrte Klasse bleibt erklärbar.
+        if(showLot!=0&&V.EnteredToday(chosen.Key)!=null)showLot=0;  // ↳ Nach einer erfolgreichen Abgabe hat die Wertung Vorrang.
+        string tally=won.Entries==0?"Noch keine Wertung":$"{won.Gold} Gold · {won.Silver} Silber · {won.Bronze} Bronze";  // ↳ Die Medaillen bleiben auch beim Blättern sichtbar.
+        T(tally,1190,210,250,14,Green,false,false,true);  // ↳ Hält links neben der Wertung den Zugang zur Einzelwahl frei.
+        if(showLot!=0)Button(1002,191,180,36,"Zurück",()=>showLot=0,size:16,control:"Zurück zur Empfehlung");  // ↳ Kehrt ohne Buchung zur selben Klasse zurück.
+        else if(canChoose)Button(1002,191,180,36,"Andere Charge",()=>showLot=V.ShowLots(chosen.Key).FirstOrDefault()?.Lot.Id??0,size:16,control:"Andere Charge");  // ↳ Ermittelt beim Öffnen das erste noch vorhandene Los.
         for(int i=0;i<classes.Count;i++){  // ↳ Wiederholt den Schritt, solange i<classes.Count
             var c=classes[i];  // ↳ Initialisiert c mit classes[i]
             int pos=i,y=236+i*60;  // ↳ Legt pos, y vom Typ int an
             bool active=i==showChoice;  // ↳ Initialisiert active mit i==showChoice
             // Schauklassen sind eine Auswahl wie die Wertungen: gemeinsame Kachel, Messingkontur für die gewählte.
-            var ink=ChoiceCard(new(546,y,440,54),"Schauklasse "+c.Key,()=>showChoice=pos,active,radius:11);  // ↳ Initialisiert ink mit ChoiceCard(new(546,y,440,54),"Schauklasse…
+            var ink=ChoiceCard(new(546,y,440,54),"Schauklasse "+c.Key,()=>{showChoice=pos;showLot=0;},active,radius:11);  // ↳ Eine neue Klasse übernimmt keine frühere Auswahl.
             T(c.Name,562,y+18,290,17,ink,false,true);  // ↳ Ruft T auf
             string state;  // ↳ Legt state vom Typ string an
             if(V.EnteredToday(c.Key) is {} entered){  // ↳ Führt den Zweig aus, wenn V.EnteredToday(c.Key) is {} entered
@@ -316,7 +435,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         T("Saisonware 10   ·   benannte Sorte oder Hofsorte 5",562,703,408,14,Ink);  // ↳ Zeichnet den Text „Saisonware 10  ·  benannte Sorte oder Hofsorte 5“
         T("Bronze ab 55 Punkten   ·   Silber ab 70   ·   Gold ab 85",562,725,408,14,Green);  // ↳ Zeichnet den Text „Bronze ab 55 Punkten  ·  Silber ab 70  ·  Gold ab 85“
 
-        var chosen=classes[showChoice];  // ↳ Initialisiert chosen mit classes[showChoice]
+        if(showLot!=0){ShowLotPage(chosen,day);return;}  // ↳ Für alle Chargendetails vorübergehend auch den Platz der Siegel nutzen.
         var seasonal=chosen.Items.Where(k=>ShowBook.InSeason(k,season)).Select(Product).ToArray();  // ↳ Initialisiert seasonal mit ein Array aus chosen.Items.Where(k=>ShowBook.InSeason(k…
         T(chosen.Name,1002,250,438,19,Ink,false,true);  // ↳ Ruft T auf
         T(seasonal.Length==0?$"Zur {V.ShowName(day)} hat in dieser Klasse nichts Saison.":$"In Saison   ·   {string.Join(", ",seasonal)}",1002,274,438,14,Fade);  // ↳ Ruft T auf
@@ -326,6 +445,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             T(ShowBonus(score,done.Line!=0),1060,348,358,13,Fade);  // ↳ Ruft T auf
             T(score.Medal>0?$"Eingereicht   ·   Schausiegel ab morgen bis Tag {done.Day+4*F.Options.Length}":"Eingereicht   ·   ohne Medaille kein Schausiegel",1024,371,394,14,Green);  // ↳ Ruft T auf
             Hint("In dieser Klasse ist heute eingereicht. Jede Klasse nimmt je Schau ein Stück an.",1002,418,438,Fade,15,21);  // ↳ Ruft Hint auf
+            if(done.Item=="pea"&&V.InnLetter(done.Line) is {} letter){  // ↳ Nur eine wirklich eingereichte Hofsorte hat einen zugehörigen Brief.
+                T($"{Valley.Content.Buyers["inn"].Name} · Gasthaus",1002,490,438,18,Green,false,true);  // ↳ Verwendet den Betriebsnamen aus dem bestehenden Katalog.
+                Button(1002,516,438,46,letter.Pending?"Einladung prüfen":"Einladung ansehen",()=>SelectInn(done.Line),letter.Pending,control:"Einladung prüfen");  // ↳ Auch eine wiederholte Einreichung öffnet nur den vorhandenen Eintrag.
+            }  // ↳ Ende des direkten Zugangs nach der Schau.
         }else{  // ↳ Ende von Bedingung V.EnteredToday(chosen.Key) is {}…
             var picks=V.ShowCandidates(chosen.Key);  // ↳ Initialisiert picks mit V.ShowCandidates(chosen.Key)
             if(picks.Count==0)Hint($"Keine Ware dieser Klasse im Lager. Zur Klasse gehören: {string.Join(", ",chosen.Items.Select(Product))}.",1002,310,438,Fade,16,23);  // ↳ Ruft Hint auf, falls picks.Count==0

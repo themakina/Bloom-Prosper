@@ -144,6 +144,7 @@ public sealed class Chronicle  // ↳ Definiert die Klasse Chronicle
     // Every piece judged at a village show, in the order of entry. Absent until the first
     // entry, so that a save without shows keeps the exact fields it was written with.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<ShowEntry>? Shows;  // ↳ Legt Shows vom Typ List<ShowEntry>? an
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<InnInvitation>? Invitations;  // ↳ Ältere Höfe behalten ohne neue Einreichung ihre bisherige Feldstruktur.
     [JsonIgnore] internal IReadOnlyList<ShowEntry> Judged=>Shows??(IReadOnlyList<ShowEntry>)Array.Empty<ShowEntry>();  // ↳ Judged liefert Shows oder ersatzweise (IReadOnlyList<ShowE…
     // Rows of the catalogue this farm has been compared with. When a newer version knows
     // more, the tiers its books already prove are entered once without a notice.
@@ -302,6 +303,7 @@ public sealed class Chronicle  // ↳ Definiert die Klasse Chronicle
             prime<0||prime>f.Collection.Values.Sum(n=>(long)n))return false;  // ↳ Verknüpft die Teilausdrücke mit <
         // Before the distinctions, which count medals from these entries.
         if(!ShowBook.Valid(s,c))return false;  // ↳ Liefert false, falls !ShowBook.Valid(s,c)
+        if(!InnInvitation.Valid(f,c))return false;  // ↳ Die Schauprüfung hat Herkunft, Sortenname und Linie bereits bestätigt.
         Dictionary<string,int> tiers=[];  // ↳ Initialisiert tiers mit []
         int previous=c.Since;  // ↳ Initialisiert previous mit c.Since
         foreach(var h in c.Honours){  // ↳ Verarbeitet jedes h aus c.Honours
@@ -423,6 +425,10 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             lines.Add(new(e.Day,Year(e.Day),"Dorfschau",(score.Medal==0?$"Teilnahme mit {name}":$"{ShowBook.Medals[score.Medal]} für {name}")+$" · {score.Total} Punkte",  // ↳ Ergänzt new(e.Day,Year(e.Day)… in lines
                 $"{ShowName(e.Day)} · {ShowBrief(e)} · Charge #{e.Lot}.",0));  // ↳ Übergibt $"{ShowName(e.Day)} · {ShowBrief(e)} ·…
         }  // ↳ Ende von Schleife über book.Judged
+        foreach(var meal in InnMenu()){  // ↳ Genau eine bleibende Zeile je abgeschlossener Einladung, ohne zweiten Buchungsweg.
+            lines.Add(new(meal.SecondDay,Year(meal.SecondDay),"Gasthaus",meal.Dish,  // ↳ Die Chronik findet auch den damaligen Namen der Hofsorte.
+                $"{ShowName(meal.ShowDay)} an Tag {meal.ShowDay} · Linie {meal.Line} · Charge #{meal.Origin} · geliefert an Tag {meal.FirstDay} und {meal.SecondDay}.",0));  // ↳ Nennt den Schaubefund und beide tatsächlichen Übergaben zusammen.
+        }  // ↳ Ende der dauerhaften Speisekarteneinträge.
         foreach(var e in book.Focus??[]){  // ↳ Verarbeitet jedes e aus book.Focus??[]
             if(e.From>F.Day)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls e.From>F.Day
             var c=ShowBook.Class(e.Class)!;  // ↳ Initialisiert c mit ShowBook.Class(e.Class)!
@@ -468,6 +474,11 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         book.Note(report);  // ↳ Ruft book.Note mit report auf
         int year=Chronicle.YearOf(F,report.Day);  // ↳ Initialisiert year mit Chronicle.YearOf(F,report.Day)
         if(year!=F.Year&&book.Years.All(p=>p.Year!=year)&&Chronicle.Page(F,year) is {} page)book.Bind(page,F);  // ↳ Ruft book.Bind auf, falls year!=F.Year&&book.Years.All(p=>p.Year!…
+        if(year!=F.Year&&!HelpState.GoalHidden){  // ↳ Nur die echte Nacht zum nächsten Frühjahr löst den Gruß aus, niemals Laden oder Lesen.
+            foreach(var meal in InnMenu().Where(x=>Chronicle.YearOf(F,x.SecondDay)==year)){  // ↳ Jede im abgelaufenen Jahr aufgenommene Suppe bekommt genau einen Gruß.
+                AddNotice($"Speisekarte · Linie {meal.Line} · {Content.Buyers["inn"].Name} fragt, ob du „{meal.FinishedName}“ wieder anbaust. Die Suppe bleibt auf der Karte.",BulletinKind.Honour,path:"chronicle");  // ↳ Berücksichtigt stumme Meldungen und lässt das angeheftete Ziel unangetastet.
+            }  // ↳ Ende der einmaligen Erinnerung.
+        }  // ↳ Ende des Frühlingsgrußes.
         Chronicle.Award(S);  // ↳ Ruft Chronicle.Award mit S auf
     }  // ↳ Ende von ChronicleNight
 }  // ↳ Ende von Valley

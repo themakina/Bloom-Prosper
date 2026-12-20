@@ -31,6 +31,31 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 {  // ↳ Beginn von Valley
     public const int Village=-1;  // ↳ Initialisiert Village mit -1
     public Freight? Trip=>S.Flow?.Trip;  // ↳ Trip liefert S.Flow?.Trip
+    Freight? confirmedFreight;  // ↳ Bewahrt den letzten gültigen Ladungsstand nur während der Sitzung auf.
+    TaskOrder? freightOrder;  // ↳ Der einzelne, unveränderliche Auftrag verbindet die Ladung mit dem tatsächlichen Handgriff.
+    void RememberFreight(){  // ↳ Nur nach Versand, Laden oder einem wirklichen Wechsel der Fahrt aktualisieren.
+        confirmedFreight=Trip is {Lines.Count:>0 and <=BarrowLimit} f?new Freight{  // ↳ Auch Kühlfahrten und Rückwege tragen eine konkrete Restmenge.
+            Source=f.Source,Target=f.Target,Actor=f.Actor,Sheet=f.Sheet,Loaded=f.Loaded,Returning=f.Returning,  // ↳ Das Abholen am Haus ist noch keine Übergabe beim Kunden.
+            Lines=[..f.Lines]}:null;  // ↳ Die einzelnen Posten sind unveränderlich, die Liste bleibt getrennt.
+        freightOrder=confirmedFreight is {Actor:0 or 1} cargo&&cargo.Actor<S.People.Count?S.People[cargo.Actor].Jobs.FirstOrDefault():null;  // ↳ Alte Höfe übernehmen den vom Ladeprüfer kontrollierten Auftrag.
+    }  // ↳ Ende der Zusage für den laufenden Schritt.
+    internal bool FreightIntact=>confirmedFreight is {} saved?Trip is {} f&&  // ↳ Ohne Fahrt gibt es keinen zu vergleichenden Ladeschein.
+        f.Source==saved.Source&&f.Target==saved.Target&&f.Actor==saved.Actor&&f.Sheet==saved.Sheet&&  // ↳ Niemand darf unterwegs die Strecke oder den zugehörigen Plan austauschen.
+        saved.Actor is 0 or 1&&saved.Actor<S.People.Count&&S.People[saved.Actor].Jobs is [var job]&&job==freightOrder&&  // ↳ Auch Zustellort und Art der Übergabe müssen zum Versand passen.
+        f.Loaded==saved.Loaded&&f.Returning==saved.Returning&&f.Lines!=null&&saved.Lines.SequenceEqual(f.Lines):Trip==null;  // ↳ Prüft auch Empfänger, Chargen, Mengen und Einzelpreise.
+    bool CheckFreightStep(){  // ↳ Bei einer Abweichung ausschließlich mit dem vorher bestätigten Auftrag aufräumen.
+        if(FreightIntact)return true;  // ↳ Auf regulären Wegen bleiben Fortschritt und Ansprüche unverändert.
+        var old=confirmedFreight;Ledger.Trip=old;  // ↳ Vor jedem Zugriff auf Empfänger oder Lager die ursprüngliche Restladung wieder einsetzen.
+        if(old is {Returning:true}){  // ↳ Eine Heimfahrt kann niemals wieder zu einem Verkauf werden.
+            var actor=S.People[old.Actor];  // ↳ Die ursprüngliche Person bleibt bis zur Einlagerung gebunden.
+            if(actor.Jobs is [var step]&&step==freightOrder){RememberFreight();return true;}  // ↳ Unveränderte Rückarbeit läuft mit ihrem bisherigen Fortschritt weiter.
+            actor.Jobs.Clear();actor.Jobs.Add(freightOrder!);actor.Road.Clear();actor.Work=0;  // ↳ Einen ausgetauschten Auftrag durch den gültigen Heimweg ersetzen.
+            RememberFreight();Revision++;return false;  // ↳ Erst am richtigen Lagerort darf die Arbeit enden.
+        }  // ↳ Ende der abgesicherten Heimfahrt.
+        if(old!=null)StopFreight(old);  // ↳ Vor Beladung freigeben, danach nur die noch nicht übergebenen Stücke zurücktragen.
+        Say("Ladeschein geändert. Die Fahrt wurde ohne weitere Zahlung gestoppt.",true);  // ↳ Keine stillschweigende Freigabe eines anderen Ziels.
+        return false;  // ↳ Der schon entfernte Arbeitsschritt darf nicht ein zweites Mal abgeschlossen werden.
+    }  // ↳ Ende der Prüfung vor dem Frachtwechsel.
     public static bool Shipping(string tool)=>tool is "packrun" or "unload" or "handout" or "recall";  // ↳ Shipping liefert tool is "packrun" or "unload" or "handout"…
     public Site AddressOf(int id)=>Residence(id);  // ↳ AddressOf liefert Residence(id)
     public int Demand(int id){  // ↳ Definiert Demand mit Rückgabetyp int
@@ -49,7 +74,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     public int DoorPremium(int id,string k)=>Math.Max(0,(Favorite(id,k)?18:4)+TrustBonus(id)+Loyalty(id)+Seal(k)+Focus(k));  // ↳ DoorPremium liefert den größeren Wert aus (0,(Favorite(id,k)?18:4)+TrustBonus(id)…
     public int Uncommitted(Lot l){  // ↳ Definiert Uncommitted mit Rückgabetyp int
         if(l.HeldSince>0||Carried(l.Id)||CrewCarries(l.Id))return 0;  // ↳ Liefert 0, falls l.HeldSince>0||Carried(l.Id…
-        int inUse=Trip?.Lines.Where(x=>x.Lot==l.Id).Sum(x=>x.N)??0;  // ↳ Initialisiert inUse mit Trip?.Lines.Where(x… oder ersatzweise 0
+        int inUse=confirmedFreight?.Lines.Where(x=>x.Lot==l.Id).Sum(x=>x.N)??0;  // ↳ Eine beschädigte öffentliche Liste gibt reservierte Stücke nicht vorzeitig frei.
         return l.N-inUse-BoundStems(l.Id)-(Player.Dispatch?.Count(x=>x==l.Id)??0)-(Helper.Dispatch?.Count(x=>x==l.Id)??0);  // ↳ Liefert l.N-inUse-(Player.Dispatch?.Count(x=>x==l…
     }  // ↳ Ende von Uncommitted
     public Lot? FindLot(int id)=>S.Lots.Find(l=>l.Id==id);  // ↳ FindLot liefert S.Lots.Find(l=>l.Id==id)
@@ -205,6 +230,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         return best;  // ↳ Liefert best
     }  // ↳ Ende von QuoteFreight
     public Result Send(Manifest expected){  // ↳ Definiert Send mit Rückgabetyp Result
+        if(confirmedFreight!=null)return No("Es ist bereits eine Lieferung unterwegs.");  // ↳ Eine zweite Eingabe darf auch eine beschädigte aktive Zusage nicht überschreiben.
         var plan=PlanFreight(expected.Options);  // ↳ Initialisiert plan mit PlanFreight(expected.Options)
         if(!plan.CanStart)return No(plan.Reason);  // ↳ Ruft No mit plan.Reason auf, falls !plan.CanStart
         if(!expected.CanStart||!expected.Lines.SequenceEqual(plan.Lines)||expected.Minutes!=plan.Minutes||  // ↳ Meldet die Ablehnung „Der Lieferplan hat sich geändert. Vorschau erneut prüfen.“, falls !expected.CanStart||!expected.Lines…
@@ -220,7 +246,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             ArrangeHandover(a,new("meet",Counter(dest),dest.Id));  // ↳ Ruft ArrangeHandover auf
         }  // ↳ Ende von Schleife über f.Lines.Select(x=>x.Person)…
         if(c.Staff)S.Trips++;  // ↳ Erhöht S.Trips um eins, falls c.Staff
-        courier.Jobs.Add(FreightJob(f));Revision++;  // ↳ Ergänzt FreightJob(f) in courier.Jobs
+        courier.Jobs.Add(FreightJob(f));RememberFreight();Revision++;  // ↳ Erst zusammen mit dem Abholauftrag ist die Zusage vollständig.
         return Yes($"{courier.Name} holt {f.Units} Stück ab   ·   {plan.Metres:0.0} m");  // ↳ Ruft Yes auf
     }  // ↳ Ende von Send
     TaskOrder FreightJob(Freight f){  // ↳ Definiert FreightJob mit Rückgabetyp TaskOrder
@@ -248,6 +274,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             a.Jobs.Add(FreightJob(f));  // ↳ Ergänzt FreightJob(f) in a.Jobs
         }  // ↳ Ende von Alternativzweig
         Revision++;  // ↳ Erhöht Revision um eins
+        RememberFreight();  // ↳ Entweder ist die Ware frei oder die bestätigte Heimfahrt hält sie weiter gebunden.
     }  // ↳ Ende von StopFreight
     void TransferCargo(Freight f){  // ↳ Definiert die Aktion TransferCargo
         foreach(var x in f.Lines){  // ↳ Verarbeitet jedes x aus f.Lines
@@ -277,7 +304,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             decimal due=products.Sum(x=>x.Value);  // ↳ Initialisiert due mit die Summe für products
             var items=products.Select(l=>(lot:FindLot(l.Lot)!,n:l.N)).ToList();  // ↳ Initialisiert items mit eine Liste aus products.Select(l=>(lot:FindLot(l.Lot)!…
             int count=items.Sum(p=>p.n);  // ↳ Initialisiert count mit die Summe für items
-            if(b.Wallet<due||Demand(b.Id)<count||!Game.CanCreditSale(due,count)||  // ↳ Führt den Zweig aus, wenn b.Wallet<due||Demand(b.Id)<count||!Game…
+            if(b.Wallet<due||Demand(b.Id)<count||!Game.CanCreditSale(due,count)||  // ↳ Nach der Ladungsprüfung auch Bedarf und beide Gegenkonten unmittelbar vor der Übergabe prüfen.
                 !items.GroupBy(p=>(p.lot.K,p.lot.Q)).All(g=>F.Stock(g.Key.K,g.Key.Q)>=g.Sum(p=>p.n))){  // ↳ Ergänzt die Bedingung b.Wallet<due||Demand(b.Id)<count||!Game…
                 foreach(int id in f.Lines.Select(x=>x.Person).Distinct())ReleaseVisit(id);  // ↳ Verarbeitet jedes id aus f.Lines.Select(x=>x.Person).Distinct()
                 f.Returning=true;a.Jobs.Add(FreightJob(f));  // ↳ Setzt f.Returning auf true
@@ -295,6 +322,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             ReleaseVisit(b.Id);  // ↳ Ruft ReleaseVisit mit b.Id auf
             f.Lines.RemoveAll(l=>l.Person==b.Id);  // ↳ Ruft f.Lines.RemoveAll mit l=>l.Person==b.Id auf
             PostRoute(f,count,due,f.Lines.Count==0);  // ↳ Ruft PostRoute auf
+            if(AddressOf(b.Id).Kind=="inn")CountInnDays(items);  // ↳ Erst nach Warenabgang, Kasse, Haushalt und Tourbuchung die unveränderten Chargendaten auswerten.
             if(f.Lines.Count==0)Ledger.Trip=null;  // ↳ Setzt Ledger.Trip auf null, falls f.Lines.Count==0
             else a.Jobs.Add(FreightJob(f));  // ↳ Führt den Alternativzweig aus
             return Yes($"{b.Name}   ·   {count} Stück übergeben   ·   {Euro.Show(due,true)}");  // ↳ Ruft Yes auf
@@ -310,5 +338,6 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         var a=S.People[f.Actor];  // ↳ Initialisiert a mit S.People[f.Actor]
         if(f.Lines.Count==0){a.Jobs.Clear();a.Road.Clear();a.Work=0;Ledger.Trip=null;}  // ↳ Führt den Zweig aus, wenn f.Lines.Count==0
         else a.Jobs[0]=FreightJob(f);  // ↳ Führt den Alternativzweig aus
+        RememberFreight();  // ↳ Nur nach dem Tageswechsel noch haltbare Posten bleiben auf dem Rückweg reserviert.
     }  // ↳ Ende von FreightMidnight
 }  // ↳ Ende von Valley

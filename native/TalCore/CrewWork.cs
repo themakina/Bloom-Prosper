@@ -540,7 +540,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         bool sowing=w.Body.Jobs.Any(j=>j.Tool=="sow");  // ↳ Initialisiert sowing mit ob es einen Treffer in w.Body.Jobs gibt
         StandDown(w);w.Auto=false;  // ↳ Ruft StandDown mit w auf
         w.Mood=Math.Max(0,w.Mood-(w.Card.Trait=="gelassen"?1:3));  // ↳ Setzt w.Mood auf den größeren Wert aus (0,w.Mood-(w.Card.Trait=="gelassen"?1:3))
-        return Yes($"{n} {(n==1?"Auftrag":"Aufträge")} von {w.Name} gestoppt. Gießkanne und Geräte sind wieder frei."+  // ↳ Ruft Yes auf
+        string transport=w.Wheel?" Die Schubkarre bleibt bis zur Einlagerung belegt.":"";  // ↳ Auch nach Abbruch bleibt die beladene Karre an die Heimfahrt gebunden.
+        return Yes($"{n} {(n==1?"Auftrag":"Aufträge")} von {w.Name} gestoppt."+transport+  // ↳ Keine pauschale Freigabe fremder oder noch benötigter Geräte versprechen.
             (w.Load!=null?" Die Ernte wird noch eingelagert.":"")+(sowing?" Die geplante Aussaat ist verworfen, die Saat ist wieder frei.":"")+  // ↳ Ergänzt die Argumente von Yes
             " Schalte die selbstständige Arbeit wieder ein, wenn es weitergehen soll.");  // ↳ Ergänzt die Argumente von Yes
     }  // ↳ Ende von StopStaff
@@ -822,7 +823,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 if(at!=a.Jobs[0].Goal)return false;  // ↳ Liefert false, falls at!=a.Jobs[0].Goal
             }  // ↳ Ende von Bedingung w.Way.Count>0
             if(w.Load is {} load){  // ↳ Führt den Zweig aus, wenn w.Load is {} load
-                if(load.Count is <1 or >BarrowLimit||LoadUnits(w)>BarrowLimit)return false;  // ↳ Liefert false, falls load.Count is <1 or >BarrowLimit||LoadUn…
+                if(load.Count is <1 or >BarrowLimit||LoadUnits(w)>StaffLimit(w))return false;  // ↳ Für jede Kiste gilt die Tragkraft der Person mit dem tatsächlich gebundenen Gerät.
                 foreach(int id in load)  // ↳ Verarbeitet jedes id aus load
                     if(!carried.Add(id)||FindLot(id) is not {Store:0,HeldSince:0}||Carried(id))return false;  // ↳ Liefert false, falls !carried.Add(id)||FindLot(id) is not…
             }  // ↳ Ende von Bedingung w.Load is {} load

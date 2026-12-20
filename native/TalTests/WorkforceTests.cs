@@ -239,6 +239,7 @@ static class WorkforceTests  // ↳ Definiert die Klasse WorkforceTests
             Check(v.LoadLimit==(barrow?Valley.BarrowLimit:Valley.HandLimit),"Tragkraft");  // ↳ Prüft „Tragkraft“
             Accept(v.Engage("enno",Contract.Aushilfe));  // ↳ Prüft den Erfolg von v.Engage("enno",Contract…
             Accept(v.BookShift("enno",v.F.Day,300,180));  // ↳ Prüft den Erfolg von v.BookShift("enno",v.F.Day,300…
+            bool checkedLoad=false;  // ↳ Auch bei veränderten Zeitschritten darf der Grenzfall nicht unbemerkt fehlen.
             int peak=0,runs=0,last=0;bool saved=false;  // ↳ Legt peak, runs, last vom Typ int an
             for(int i=0;i<20000;i++){  // ↳ Wiederholt den Schritt, solange i<20000
                 var enno=v.Employee("enno")!;  // ↳ Initialisiert enno mit v.Employee("enno")!
@@ -249,12 +250,25 @@ static class WorkforceTests  // ↳ Definiert die Klasse WorkforceTests
                     Check((v.WheelHolder==enno)==barrow&&v.LoadLimit==Valley.HandLimit&&  // ↳ Prüft „Schubkarre im Einsatz“
                         v.StaffKit(enno).Contains("Schubkarre")==barrow,"Schubkarre im Einsatz");  // ↳ Verknüpft die Teilausdrücke mit ==
                 }  // ↳ Ende von Bedingung n>0
+                if(!reload&&n!=last&&n==(barrow?9:8)){  // ↳ Nutzt die erste echte Überladung der Handkiste und genau ihre erlaubte Obergrenze.
+                    checkedLoad=true;var valid=CheckedReload(v,Check);var carrier=valid.Employee("enno")!;  // ↳ Die gültige Fahrt muss bytegleich ladbar sein.
+                    Check(valid.LoadUnits(carrier)==n&&carrier.Wheel==barrow&&LogicAudit.CheckCarrier(valid,false),"Gültige Tragkraft nach Laden");  // ↳ Acht von Hand und neun auf der Karre bleiben erlaubt.
+                    if(barrow){  // ↳ Ändert genau eine Angabe auf der getrennten Kopie der laufenden Ernte.
+                        var stopped=Reload(valid);var stop=stopped.StopStaff("enno");  // ↳ Nur noch offene Ernteaufträge abbrechen, während neun Stück auf der Karre liegen.
+                        Check(stop.Ok&&stop.Message.Contains("Schubkarre bleibt")&&stopped.WheelHolder!=null,"Rücktransport bleibt sichtbar belegt");  // ↳ Verhindert eine irreführende Freigabe.
+                        carrier.Wheel=false;  // ↳ In der zweiten Kopie nur die Karre entziehen.
+                        bool found=LogicAudit.CheckCarrier(valid,true);  // ↳ Die laufende Belegungsprüfung darf die zusätzliche Last nicht übersehen.
+                        RejectStaff(valid,"Neun Radieschen ohne Schubkarre gespeichert");  // ↳ Auch die unabhängige Speicherprüfung muss die Fahrt blockieren.
+                        Check(found,"Logikprüfung übersieht die überladene Erntekiste");  // ↳ Eine reine Speichersperre genügt nicht.
+                    }  // ↳ Ende der veränderten Fahrt.
+                }  // ↳ Der ursprüngliche Hof fährt ohne Eingriff weiter.
                 if(last>0&&n==0)runs++;  // ↳ Erhöht runs um eins, falls last>0&&n==0
                 peak=Math.Max(peak,n);last=n;  // ↳ Setzt peak auf den größeren Wert aus (peak,n)
                 if(reload&&!saved&&n>=3&&enno.Body.Next!=null){v=Reload(v);saved=true;}  // ↳ Führt den Zweig aus, wenn reload&&!saved&&n>=3&&enno.Body.Next!…
                 if(enno.Seen==v.F.Day&&(!enno.OnDuty||n==0&&!v.F.Tiles.Any(t=>t.Ready)&&enno.Body.Jobs.Count==0))break;  // ↳ Verlässt den aktuellen Fall oder die Schleife, falls enno.Seen==v.F.Day&&(!enno.OnDuty||n=…
                 v.Advance(.05);  // ↳ Rückt die Simulation um .05 vor
             }  // ↳ Ende von Zählschleife
+            Check(reload||checkedLoad,"Grenzladung während der Ernte erreicht");  // ↳ Die Fahrt mit Zwischenladen hat ihren eigenen Vergleich.
             Check(!reload||saved,"Zwischenstand mit Ladung");  // ↳ Prüft „Zwischenstand mit Ladung“
             return (peak,runs,v);  // ↳ Liefert (peak,runs,v)
         }  // ↳ Ende von Day
@@ -263,6 +277,7 @@ static class WorkforceTests  // ↳ Definiert die Klasse WorkforceTests
             $"Erntekiste {hand.peak}/{hand.runs} · Schubkarre {cart.peak}/{cart.runs}");  // ↳ Übergibt $"Erntekiste {hand.peak}/{hand.runs} ·…
         Check(Free(hand.v,"radish")==10&&Free(cart.v,"radish")==10&&cart.v.WheelHolder==null&&  // ↳ Prüft „Ernte eingelagert, Schubkarre zurück“
             cart.v.LoadLimit==Valley.BarrowLimit&&cart.v.StaffTotals.Tasks==10,"Ernte eingelagert, Schubkarre zurück");  // ↳ Verknüpft die Teilausdrücke mit ==
+        Console.WriteLine("OK TRAGKRAFT · Acht Radieschen von Hand, neun auf der Schubkarre, fehlende Karre in Logik und Speicher abgewiesen");  // ↳ Beide Erntewege haben ihre geplante Höchstladung erreicht.
         Check(ValleyStore.Encode(cart.v).SequenceEqual(ValleyStore.Encode(again.v)),"Neuladen mit Ladung ändert den Ablauf");  // ↳ Prüft „Neuladen mit Ladung ändert den Ablauf“
 
         // The shift ends early with goods in the barrow. They still go home, the rest stays in the bed.

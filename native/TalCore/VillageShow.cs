@@ -6,6 +6,44 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 // The village show closes every season. One piece of an own, fully traced lot is judged
 // by fixed points: never by chance and never against invented rivals. The piece leaves
 // the stock, the result is written once into the farm chronicle and pays no money.
+public sealed record InnInvitation(int Line,int ShowDay,int Origin,int Accepted=0,int Declined=0,int Until=0){  // ↳ Ein eigener Schauposten begründet höchstens eine Einladung je Linie.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int FirstDay {get;init;}  // ↳ Ein bisher nicht belieferter Brief bleibt beim Speichern bytegleich.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int SecondDay {get;init;}  // ↳ Ein zweiter Spieltag schließt die Lieferung ab.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public string? FinishedName {get;init;}  // ↳ Der Sortenname am zweiten Übergabetag bleibt auch nach einer Umbenennung erhalten.
+    [JsonIgnore] public string Dish=>$"Erbsensuppe aus deiner Sorte {FinishedName}";  // ↳ Die Speisekarte zeigt den historischen Namen statt eines neuen Warenpostens.
+    [JsonIgnore] public int Days=>SecondDay>0?2:FirstDay>0?1:0;  // ↳ Keine eigene veränderliche Zählung neben den beiden Belegtagen.
+    [JsonIgnore] public bool Pending=>Accepted==0&&Declined==0;  // ↳ Ohne Entscheidung läuft noch keine Frist.
+    public bool Active(int day)=>Accepted>0&&day>=Accepted&&day<=Until;  // ↳ Der letzte Saisontag zählt vollständig mit.
+    internal static int End(int day,int length){  // ↳ Die erste vollständige geeignete Jahreszeit beginnt frühestens am Tag der Annahme.
+        if(day<1||length is not (7 or 14 or 28))return 0;  // ↳ Rechnet nur mit unterstützten Kalendern.
+        long block=((long)day+length-2)/length;  // ↳ Am ersten Tag darf die laufende Saison zählen, danach erst die nächste.
+        for(int i=0;i<4;i++,block++){  // ↳ Ein Hofjahr reicht für die Suche nach der nächsten Erbsensaison.
+            if(!ShowBook.InSeason("pea",(int)(block%4)))continue;  // ↳ Verwendet dieselben Saisondaten wie die Jury.
+            long last=(block+1)*length;  // ↳ Die Berechnung darf am Ende des Kalenders nicht überlaufen.
+            return last<=int.MaxValue?(int)last:0;  // ↳ Eine nicht darstellbare Frist kann nicht angenommen werden.
+        }  // ↳ Ende der Kalendersuche.
+        return 0;  // ↳ Ohne geeignete Saison entsteht keine Frist.
+    }  // ↳ Ende der Fristberechnung.
+    internal static bool Valid(Farm farm,Chronicle book){  // ↳ Nur die Einladung selbst ist neu, der Schaubefund bleibt der Herkunftsnachweis.
+        if(book.Invitations is not {} rows)return true;  // ↳ Auch ein alter Hof mit früheren Erbsenwertungen bleibt ohne Rückwirkung gültig.
+        if(rows.Count==0||rows.Count>SeedBank.Room||rows.Count>book.Judged.Count)return false;  // ↳ Die Liste entsteht erst bei der ersten geeigneten Einreichung.
+        int last=0;HashSet<int> seen=[];  // ↳ Schautage sind geordnet und eine Linie kommt nur einmal vor.
+        foreach(var item in rows){  // ↳ Prüft offene, abgelehnte und angenommene Einladungen gemeinsam.
+            if(item==null||item.Line<=0||!seen.Add(item.Line)||item.ShowDay<=last||item.ShowDay>farm.Day)return false;  // ↳ Eine Klasse kann nicht zwei Einladungen am gleichen Tag auslösen.
+            if(!book.Judged.Any(e=>e.Day==item.ShowDay&&e.Class=="frucht"&&e.Item=="pea"&&e.Line==item.Line&&e.Lot==item.Origin))return false;  // ↳ Keine fremde Linie oder bloße Anzeige ohne Einreichung.
+            if(item.Accepted!=0){  // ↳ Das gespeicherte Ende muss exakt zum Tag der Annahme passen.
+                if(item.Declined!=0||item.Accepted<item.ShowDay||item.Accepted>farm.Day||item.Until<=0||item.Until!=End(item.Accepted,farm.Options.Length))return false;  // ↳ Eine Verlängerung oder doppelte Entscheidung ist ausgeschlossen.
+            }else if(item.Until!=0||item.Declined!=0&&(item.Declined<item.ShowDay||item.Declined>farm.Day))return false;  // ↳ Auch eine Ablehnung hat einen echten Entscheidungstag.
+            if(item.FirstDay!=0&&(!item.Active(item.FirstDay)||item.FirstDay>farm.Day))return false;  // ↳ Ein Beitrag setzt einen aktiven Brief und einen erreichten Spieltag voraus.
+            if(item.SecondDay!=0&&(item.FirstDay==0||item.SecondDay<=item.FirstDay||!item.Active(item.SecondDay)||item.SecondDay>farm.Day))return false;  // ↳ Eine weitere Fahrt am selben Tag zählt nicht.
+            if((item.SecondDay!=0)!=(item.FinishedName!=null))return false;  // ↳ Nur der zweite bestätigte Liefertag erzeugt den dauerhaften Karteneintrag und verlangt dessen Namen.
+            if(item.FinishedName is {} name&&(name.Length<2||Valley.CleanName(name)!=name))return false;  // ↳ Der Name bei Abschluss bleibt auch nach einer späteren Umbenennung der Sorte gültig.
+            last=item.ShowDay;  // ↳ Lässt ältere Schauen ohne Einladung unverändert.
+        }  // ↳ Ende der Einträge.
+        return true;  // ↳ Sämtliche Fristen und Bezüge passen.
+    }  // ↳ Ende der Speicherprüfung.
+}  // ↳ Ende des dauerhaften Einladungseintrags.
+public sealed record InnPreview(InnInvitation Entry,int Day,int Until,string Name,string Advice);  // ↳ Vor der Entscheidung zeigt das Fenster genau die später geprüften Daten.
 public sealed record ShowClass(string Key,string Name,string[] Items);  // ↳ Definiert den Datensatz ShowClass
 public sealed record ShowEntry(int Day,string Class,string Item,int Grade,int Fresh,int Lot)  // ↳ Definiert den Datensatz ShowEntry
 {  // ↳ Beginn von ShowEntry
@@ -109,6 +147,51 @@ public static class ShowBook  // ↳ Definiert die Klasse ShowBook
 
 public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 {  // ↳ Beginn von Valley
+    public IReadOnlyList<InnInvitation> InnLetters=>S.Chronicle?.Invitations??(IReadOnlyList<InnInvitation>)Array.Empty<InnInvitation>();  // ↳ Beim Lesen keine Chronik oder leere Liste anlegen.
+    public InnInvitation? InnLetter(int line)=>S.Chronicle?.Invitations?.Find(x=>x.Line==line);  // ↳ Auch eine umbenannte Sorte bleibt dieselbe Linie.
+    void InviteToInn(ShowEntry entry,Chronicle book){  // ↳ Nur die gerade erfolgreich abgegebene Ernte darf eine neue Einladung erzeugen.
+        if(entry is not {Class:"frucht",Item:"pea",Line:>0}||InnLetter(entry.Line)!=null)return;  // ↳ Medaille, Güte und laufender Vertrag sind keine Voraussetzungen.
+        (book.Invitations??=[]).Add(new(entry.Line,entry.Day,entry.Lot));  // ↳ Der Bezug gilt auch für eine inzwischen verbrauchte Teilcharge.
+    }  // ↳ Ende der einmaligen Einladung.
+    public IEnumerable<InnInvitation> InnMenu()=>InnLetters.Where(x=>x.FinishedName!=null).OrderByDescending(x=>x.SecondDay).ThenBy(x=>x.Line);  // ↳ Die Menüfolge hängt weder vom begrenzten Belegbuch noch von der heutigen Saat ab.
+    public Shipment? InnRoute(int line){  // ↳ Öffnet nur den Ladeschein und verspricht weder Verkauf noch Erlös.
+        if(InnLetter(line) is not {Days:<2} letter||!letter.Active(F.Day)||letter.FirstDay==F.Day)return null;  // ↳ Keine unnötige zweite Fahrt am selben Tag nahelegen.
+        int buyer=Buyers.Single(a=>AddressOf(a.Id).Kind=="inn").Id;  // ↳ Die Adresse verknüpft die Figur mit dem Betrieb unabhängig von beiden Namen.
+        var lot=S.Lots.Where(l=>l.K=="pea"&&l.Line==line&&(FreeForSale(l)>0||FreeCooled(l)>0)).OrderBy(l=>l.Until).ThenBy(l=>l.Id).FirstOrDefault();  // ↳ Es zählt nur die benannte Ernte, auch aus der Kühlzelle.
+        return lot==null?null:new(lot.Store,Village,1,Lot:lot.Id,Mask:1<<(buyer-2));  // ↳ Kein automatischer Ersatz durch eine andere Charge.
+    }  // ↳ Ende des Vorschlags für die Dorfrunde.
+    void CountInnDays(IEnumerable<(Lot lot,int n)> items){  // ↳ Der Aufrufer übergibt die vor dem Verbrauch festgehaltenen Chargen dieses Hauses.
+        if(S.Chronicle?.Invitations is not {} records)return;  // ↳ Keine Anlage neuer Daten auf Höfen ohne Einladung.
+        foreach(int line in items.Where(x=>x.n>0&&x.lot.K=="pea"&&x.lot.Line>0).Select(x=>x.lot.Line).Distinct()){  // ↳ Prüft gemischte Ladungen und mehrere Lose derselben Linie.
+            int index=records.FindIndex(x=>x.Line==line);  // ↳ Aussehen, Güte und Sortenname ersetzen die Liniennummer nicht.
+            if(index<0)continue;  // ↳ Ohne passenden Brief bleibt die Dorfrunde ein gewöhnlicher Verkauf.
+            var entry=records[index];  // ↳ Ein bereits bestätigter Tag wird niemals verschoben.
+            if(!entry.Active(F.Day)||entry.FirstDay>=F.Day||entry.SecondDay!=0)continue;  // ↳ Nur ein weiterer echter Tag innerhalb der Frist ist möglich.
+            records[index]=entry.FirstDay==0?entry with{FirstDay=F.Day}:entry with{SecondDay=F.Day,FinishedName=Line(line)!.Name};  // ↳ Hält den Namen genau einmal beim zweiten bestätigten Tag fest.
+            Revision++;  // ↳ Der Brief zeigt den neuen Stand direkt nach der Übergabe an.
+        }  // ↳ Ende der tatsächlich gelieferten Erbsenlinien.
+    }  // ↳ Ende des Nachweises ohne weitere Zahlung.
+    public InnPreview? PreviewInn(int line){  // ↳ Beurteilt die derzeitigen Möglichkeiten ohne Buchung oder Festlegung.
+        if(InnLetter(line) is not {} entry||Line(line) is not {Founder:false,Crop:"pea",Name:{} name})return null;  // ↳ Kein Ersatz durch Handelssaat oder eine gleichnamige Linie.
+        int end=entry.Pending?InnInvitation.End(F.Day,F.Options.Length):entry.Until;  // ↳ Späteres Ansehen verschiebt nie eine bereits angenommene Frist.
+        string advice="";  // ↳ Der Hinweis verändert keine Aufträge oder Beetwahl.
+        if(entry.Pending||entry.Active(F.Day)){  // ↳ Nach Ende oder Ablehnung wird keine Aussaat mehr nahegelegt.
+            bool growing=BedsOf("pea",line).Any();  // ↳ Auch ohne übrige Saat kann diese Linie noch auf einem Beet stehen.
+            int seed=FreeOf("pea",line);  // ↳ Wartende Aussaaten zählen nicht als freie Saat.
+            bool empty=F.Tiles.Any(t=>t.Crop==""&&By(t.Id) is {Grows:true,Owner:0});  // ↳ Prüft den aktuellen Pflanzenbestand, ohne einen freien Arbeitsweg zu versprechen.
+            advice=growing?"Diese Linie wächst bereits auf deinem Hof.":"Für diese Linie "+(seed==0?"ist keine freie Saat vorhanden.":empty?$"sind {seed} Saatportionen frei. Prüfe Beet und Saatbedarf.":"fehlt ein leeres Beet.");  // ↳ Eine fehlende Portion wird niemals durch eine andere Linie ersetzt.
+            if(entry.Pending&&!growing&&(seed==0||!empty)&&end>0)advice+=$" Du kannst ab Tag {end-F.Options.Length+1} erneut prüfen.";  // ↳ Das Angebot bleibt ohne Annahme auch später erreichbar.
+        }  // ↳ Ende der Anbauauskunft.
+        return new(entry,F.Day,end,name,advice);  // ↳ Die Anzeige enthält auch den aktuellen Namen zur Bestätigung.
+    }  // ↳ Ende der Vorschau.
+    public Result AnswerInn(InnPreview shown,bool accept){  // ↳ Eine Antwort ändert nur den Einladungsstatus.
+        if(shown?.Entry is not {Pending:true} old||PreviewInn(old.Line)!=shown)return No("Die Einladung hat sich geändert. Prüfe Sorte und Frist erneut.");  // ↳ Keine veraltete Frist, Wiederholung oder fremde Linie übernehmen.
+        if(accept&&shown.Until==0)return No("Die nächste Erbsensaison liegt außerhalb des Kalenders.");  // ↳ Ablehnen bleibt auch am Kalenderende möglich.
+        var rows=S.Chronicle!.Invitations!;  // ↳ Die soeben bestätigte Vorschau belegt den vorhandenen Eintrag.
+        rows[rows.IndexOf(old)]=accept?old with{Accepted=F.Day,Until=shown.Until}:old with{Declined=F.Day};  // ↳ Keine Reservierung, Vertragsänderung, Zahlung oder Rangänderung.
+        Revision++;  // ↳ Aktualisiert alle Ansichten des freiwilligen Vorhabens.
+        return Yes(accept?$"Einladung angenommen. Sie gilt bis einschließlich Tag {shown.Until}.":"Einladung abgelehnt. Dein Ansehen bleibt gleich.");  // ↳ Die Entscheidung bleibt beim erneuten Öffnen sichtbar.
+    }  // ↳ Ende der Antwort.
     public bool ShowToday=>ShowBook.Held(F.Day,F.Options.Length);  // ↳ ShowToday liefert ShowBook.Held(F.Day,F.Options.Length)
     // Today, when the show is held today.
     public int NextShow{get{int n=F.Options.Length;return (F.Day+n-1)/n*n;}}  // ↳ Definiert die Eigenschaft NextShow vom Typ int
@@ -141,10 +224,15 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         return "";  // ↳ Liefert ""
     }  // ↳ Ende von ShowBlock
     // Per product the lot that would score best at the next show, free lots first.
-    public IReadOnlyList<ShowCandidate> ShowCandidates(string key){  // ↳ Definiert ShowCandidates mit Rückgabetyp IReadOnlyList<ShowCandidate>
-        if(ShowBook.Class(key) is not {} c)return [];  // ↳ Liefert [], falls ShowBook.Class(key) is not {} c
-        int day=NextShow;  // ↳ Initialisiert day mit NextShow
-        return S.Lots.Where(l=>c.Items.Contains(l.K)).Select(l=>new ShowCandidate(l,JudgeLot(l,day),ShowBlock(l,day)))  // ↳ Liefert ein Array aus S.Lots.Where(l=>c.Items.Contains(l.K))…
+    IEnumerable<ShowCandidate> ShowStock(string key){  // ↳ Beide Ansichten prüfen dieselben Chargen zum selben Schautag.
+        if(ShowBook.Class(key) is not {} c)return [];  // ↳ Unbekannte Klassen bieten keine Ware an.
+        int day=NextShow;  // ↳ Auch gesperrte Posten erhalten eine nachvollziehbare Vorschau.
+        return S.Lots.Where(l=>c.Items.Contains(l.K)).Select(l=>new ShowCandidate(l,JudgeLot(l,day),ShowBlock(l,day)));  // ↳ Bewertet jedes Los ohne Verbrauch oder Reservierung.
+    }  // ↳ Ende der gemeinsamen Schauprüfung.
+    public IReadOnlyList<ShowCandidate> ShowLots(string key)=>ShowStock(key)  // ↳ Zeigt alle Chargen einschließlich gesperrter Teilmengen.
+        .OrderBy(p=>p.Lot.K,StringComparer.Ordinal).ThenBy(p=>p.Lot.Id).ToArray();  // ↳ Nachbarposten einer Kultur behalten ihre Reihenfolge auch bei einer Sperre.
+    public IReadOnlyList<ShowCandidate> ShowCandidates(string key){  // ↳ Der schnelle Weg bleibt bei einer Empfehlung je Erzeugnis.
+        return ShowStock(key)  // ↳ Die bisherigen Vorrangregeln für freie Ware, Punkte und Frische bleiben erhalten.
             .GroupBy(x=>x.Lot.K)  // ↳ Ergänzt die Argumente von S.Lots.Where(l=>c.Items…
             .Select(g=>g.OrderByDescending(x=>x.Ready).ThenByDescending(x=>x.Score.Total).ThenByDescending(x=>x.Score.Fresh).ThenBy(x=>x.Lot.Id).First())  // ↳ Ergänzt die Argumente von S.Lots.Where(l=>c.Items…
             .OrderByDescending(x=>x.Ready).ThenByDescending(x=>x.Score.Total).ThenBy(x=>x.Lot.K,StringComparer.Ordinal).ToArray();  // ↳ Ergänzt die Argumente von S.Lots.Where(l=>c.Items…
@@ -181,11 +269,11 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     public Result EnterShow(string key,int lotId){  // ↳ Definiert EnterShow mit Rückgabetyp Result
         if(!ShowToday)return No($"Die nächste Dorfschau ist an Tag {NextShow}. Eingereicht wird am Schautag.");  // ↳ Ruft No auf, falls !ShowToday
         if(ShowBook.Class(key) is not {} c)return No("Unbekannte Schauklasse.");  // ↳ Meldet die Ablehnung „Unbekannte Schauklasse.“, falls ShowBook.Class(key) is not {} c
-        var book=Annals;  // ↳ Initialisiert book mit Annals
         if(EnteredToday(key)!=null)return No($"In der Klasse {c.Name} hast du heute schon eingereicht.");  // ↳ Ruft No auf, falls EnteredToday(key)!=null
         if(FindLot(lotId) is not {} lot||!c.Items.Contains(lot.K))return No($"Diese Charge gehört nicht in die Klasse {c.Name}.");  // ↳ Ruft No auf, falls FindLot(lotId) is not {} lot||!c.Items…
         string blocked=ShowBlock(lot,F.Day);  // ↳ Initialisiert blocked mit ShowBlock(lot,F.Day)
         if(blocked!="")return No(blocked);  // ↳ Ruft No mit blocked auf, falls blocked!=""
+        var book=Annals;  // ↳ Erst nach der letzten Prüfung darf eine bisher fehlende Chronik entstehen.
         var entry=new ShowEntry(F.Day,key,lot.K,lot.Q,FreshPercent(lot),lot.Origin){Cultivar=lot.Cultivar,Line=ShowLine(lot),Season=ShowBook.InSeason(lot.K,F.Season)};  // ↳ Initialisiert entry mit ein neues Objekt vom Typ ShowEntry
         var score=ShowScoreOf(entry);  // ↳ Initialisiert score mit ShowScoreOf(entry)
         // The piece stays with the village. It leaves the stock like any other consumed unit.
@@ -194,6 +282,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         ShowCost(lot);  // ↳ Ruft ShowCost mit lot auf
         Consume([lot.Id]);  // ↳ Ruft Consume mit [lot.Id] auf
         (book.Shows??=[]).Add(entry);  // ↳ Ergänzt entry in (book.Shows??=[])
+        InviteToInn(entry,book);  // ↳ Erst der verbuchte Schaubefund lädt die eigene Erbsenlinie ein.
         int total=ShowBook.Sum(book,F.Day);  // ↳ Initialisiert total mit die Summe für ShowBook
         if(total>(book.Records.GetValueOrDefault("schau")?.Value??0))book.Records["schau"]=new(total,F.Day);  // ↳ Setzt book.Records["schau"] auf eine neue Instanz mit (total,F.Day), falls total>(book.Records.GetValueOrDefault…
         string name=Content.Goods[lot.K].Name,medal=ShowBook.Medals[score.Medal];  // ↳ Legt name, medal vom Typ string an

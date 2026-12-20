@@ -522,6 +522,12 @@ static class LogicAudit  // ↳ Definiert die Klasse LogicAudit
 
     // BP-115.03: Jede wirksame Belegung aus den Auftragslisten zählen. Eine Anzeige des ersten
     // Besitzers würde eine zweite Vergabe verdecken. Eine laufende Übergabe darf die Schicht überziehen.
+    internal static bool CheckCarrier(Valley farm,bool overloaded)  // ↳ Prüft ausschließlich den laufenden Hof, unabhängig von der Speicherprüfung.
+    {  // ↳ Verwendet die echte Personalbelegung aus dem Erntelauf.
+        var run = new Trial(farm.S.Seed, 0) { V = farm, Last = "Tragkraft beim Rücktransport" };  // ↳ Erfasst auch eine fehlende Fahrzeugreservierung.
+        Reservations(run);  // ↳ Dieselbe Kontrolle läuft nach jedem Schritt der Logikprüfung.
+        return overloaded ? run.Findings.Count == 1 && run.Findings[0].StartsWith("P0 Personal überladen ·") : run.Findings.Count == 0;  // ↳ Nur der erwartete Befund gilt als Treffer.
+    }  // ↳ Ende der isolierten Belegungsprüfung.
     static void Reservations(Trial run)  // ↳ Prüft die Belegung nach jedem Schritt, auch zwischen Speicherproben.
     {  // ↳ Beginn der unabhängigen Zählung.
         var v = run.V;  // ↳ Liest den aktuellen Hof einschließlich der zuletzt geladenen Aufträge.
@@ -558,12 +564,17 @@ static class LogicAudit  // ↳ Definiert die Klasse LogicAudit
             if (!w.OnDuty && w.Body.Jobs.Count == 0 && !w.Wheel && w.Load == null) continue;  // ↳ Überspringt freie Personen ohne Arbeit und Ladung.
             if (!staff.Add(w.Key)) run.Note("P0 Person doppelt im Dienst", w.Key);  // ↳ Verhindert zwei aktive Einträge für dieselbe Person.
             if (!w.OnDuty || w.From > Math.Ceiling(v.F.Minutes) || w.Paid != v.F.Day || w.Seen != v.F.Day) run.Note("P0 Belegung ohne gültigen Dienst", w.Name);  // ↳ Bei einem verspäteten Schichtbeginn zählt die angebrochene Minute wie bei der Lohnabrechnung aufgerundet.
-            if (w.Load is { } load)  // ↳ Die Ernte bleibt auf dem ganzen Rückweg gebunden.
+            if (w.Load is { } load)  // ↳ Erfasst die Stückzahl unabhängig vom Speicherprüfer.
+            {  // ↳ Jede Charge trägt ihre ganze Menge zur Last bei.
+                int limit = w.Wheel ? 24 : w.Card.Trait == "kraeftig" ? 8 : 6;  // ↳ Die körperliche Tragkraft gilt nur ohne reservierte Karre.
+                long units = load.Sum(id => (long)(v.FindLot(id)?.N ?? 0));  // ↳ Unbekannte Nummern prüft die Zuordnung einzeln.
+                if (units > limit) run.Note("P0 Personal überladen", $"{w.Name} · {units} von {limit}");  // ↳ Selbst bei richtiger Gesamtsumme kann eine einzelne Kiste überladen sein.
                 foreach (int id in load)  // ↳ Eine Kiste enthält vollständige Chargen.
                     if (!crates.Add(id) || v.FindLot(id) is not { Store: 0, HeldSince: 0 } || v.Carried(id) ||  // ↳ Keine zweite Kiste, Kühlung, Sperre oder eigene Ernteladung.
                         v.Player.Dispatch?.Contains(id) == true || v.Helper.Dispatch?.Contains(id) == true || v.Trip?.Lines.Any(l => l.Lot == id) == true)  // ↳ Auch eine Teilmenge darf noch nicht auf einen anderen Weg.
                         run.Note("P0 Personalcharge nicht eindeutig", $"{w.Name} · Charge {id}");  // ↳ Die normale Freimenge ist bei einer getragenen Charge immer null.
-            if (w.Body.Jobs.FirstOrDefault() is { Tool: "deliver" } drop &&  // ↳ Auch in der letzten angebrochenen Minute muss die Einlagerung stimmen.
+            }  // ↳ Ende der Personalladung.
+            if (w.Body.Jobs.FirstOrDefault() is { Tool: "deliver" } drop &&  // ↳ Der Rückweg braucht eine Ladung und einen erreichbaren Lagerort.
                 (w.Load is not { Count: > 0 } || drop.Id != v.Home.Id || drop.Goal != v.Home.Door))  // ↳ Der Rückweg braucht eine echte Ladung und das eigene Haus.
                 run.Note("P0 Einlagerung ohne Ladung oder Haus", w.Name);  // ↳ Eine leere Kiste darf die Karre nicht weiter binden.
             if (w.Load != null && w.Body.Jobs.Count == 0)  // ↳ Auch mitten im Dienst braucht jede geladene Kiste eine Fortsetzung.

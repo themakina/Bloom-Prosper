@@ -34,7 +34,7 @@ shift 3
 declare -A requested=()
 for probe in "$@"; do
   case "$probe" in
-    --regen|--mind|--geraeteprobe|--enterprise|--preiswege|--preisschutz|--regeln|--tal-regen|--tal-mind|--tal-kauf|--tal-betrieb|--tal-regeln|--tal-rueckwege|--balance-bilanz|--balance-wirkung|--wege) ;;
+    --regen|--mind|--geraeteprobe|--enterprise|--preiswege|--preisschutz|--logik-personal|--regeln|--tal-regen|--tal-mind|--tal-kauf|--tal-betrieb|--tal-regeln|--tal-rueckwege|--balance-bilanz|--balance-wirkung|--wege) ;;
     *) echo "Unbekannte Zusatzprobe $probe"; exit 1 ;;
   esac
   [[ ! -v requested[$probe] ]] || { echo "Doppelte Zusatzprobe $probe"; exit 1; }
@@ -53,6 +53,11 @@ spiel(){ BLOOM_TAL_QA=$(mktemp -d "$W/hof.XXXXXX") timeout 900 "$GODOT" --headle
 extra(){
   local task="$1"
   case "$task" in
+    --logik-personal)  # ↳ Zehn Höfe in derselben Personalvariante mit Zwischenständen und Fortsetzungen prüfen.
+      echo 'dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --logik-personal 10 2500 263'  # ↳ Die Zufallsfolge muss unabhängig vom Protokoll wiederholbar bleiben.
+      kern "$task" 10 2500 263  # ↳ Die regulären Gegenproben und Fehler des Kerns ebenfalls erfassen.
+      if grep -q '^BEFUND ' "$W/kern.txt"; then grep '^BEFUND ' "$W/kern.txt"; fail "Auffälligkeit im Personallauf"; fi  # ↳ Die ausführliche Logikprüfung kann Hinweise trotz erfolgreichem Prozess melden.
+      grep -E '^Logikprüfung · 10 Zufallshöfe · 25000 Schritte · .* · 0 Befunde$' "$W/kern.txt" || fail "Personallauf unvollständig" ;;  # ↳ Nur einen abgeschlossenen Lauf mit dem erwarteten Umfang übernehmen.
     --balance-wirkung)  # ↳ Bei gleicher Ausgangslage Küchenwahl, gebündelte Wege und die Kontrolle ohne Küche getrennt messen.
       local rule  # ↳ Keine andere Zusatzprobe übernimmt die letzte Regel.
       for rule in paare wege kontrolle; do  # ↳ Auch die entlastende oder ungünstige Wirkung einzelner Änderungen sichtbar lassen.
