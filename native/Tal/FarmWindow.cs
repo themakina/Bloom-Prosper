@@ -104,7 +104,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             bool warning=pond?.Quality<50||f!=null&&(f.Feed<f.Need||f.Water<f.Need||f.Eggs.Count==Flock.NestCapacity);  // ↳ Initialisiert warning mit pond?.Quality<50||f!=null&&(f.Feed<f…
             Box(208,y,751,76,warning?new("fce8d3"):new("edf0e7"),13);  // ↳ Ruft Box auf
             Icon(b.Kind,248,y+38,53);  // ↳ Ruft Icon auf
-            string summary=pond!=null?$"{pond.Total} / {pond.Capacity(b)} Fische":f!=null?$"{f.Birds.Count} Tiere  ·  {f.Eggs.Count} Eier":$"{w!.Batches.Count} Gläser  ·  {w.Ready.Count} fertig";  // ↳ Initialisiert summary mit je nach pond!=null entweder $"{pond.Total} /… oder f!=null?$"{f…
+            string summary=pond!=null?$"{pond.Total} / {pond.Capacity(b)} Fische":f!=null?$"{f.Birds.Count} Tiere  ·  {f.Eggs.Count} Eier":$"{w!.Batches.Count+w.Cooled} Gläser  ·  {w.Ready.Count} fertig";  // ↳ Teich, Stall oder Küche; in der Küche zählen Gläser am Herd und auf der Abkühlfläche.
             T(b.Spec.Name+"   /   "+summary,290,y+24,389,19,Ink);  // ↳ Ruft T auf
             T(pond!=null?$"{pond.Adults} groß   ·   Wasserqualität {pond.Quality} %":f!=null?FlockHint(f):StoveHint(w!),290,y+53,389,17,warning?Rust:Green);  // ↳ Ruft T auf
             LinkButton(696,y+16,118,44,"Ansehen",()=>Visit(b),control:"Ansehen "+b.Id);  // ↳ Ruft LinkButton auf

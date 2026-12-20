@@ -20,11 +20,14 @@ public sealed partial class Valley  // ↳ Ergänzt das Tal um Abkühlfläche, T
     const double RinseTime=.8,BottleTime=.9;  // ↳ Zusätzliche Arbeitszeit fürs Spülen und je Flasche.
 
     public static string? KitchenToolName(string item)=>KitchenTools.TryGetValue(item,out var tool)?tool.Name:null;  // ↳ Name für die Anlagenliste der Betriebsrechnung.
+    public string KitchenToolBlock(string key)=>!KitchenTools.TryGetValue(key,out var tool)?"Unbekanntes Küchenzubehör.":  // ↳ Nur die drei festen Teile sind käuflich.
+        Packs.Has(key)?$"{tool.Name} ist schon vorhanden.":  // ↳ Jedes Teil gibt es einmal je Hof.
+        S.Workshops.Count==0?"Das Küchenzubehör gehört zur eigenen Einkochküche.":  // ↳ Ohne Küche gibt es keinen Platz dafür.
+        tool.Price>F.Money?$"Es fehlen {Euro.Show(tool.Price-F.Money)}.":"";  // ↳ Kein Kauf auf Kredit. Leer heißt: Kauf möglich.
     public Result BuyKitchenTool(string key){  // ↳ Kauft ein Zubehörteil sofort und bucht es wie Erntekorb oder Angel.
-        if(!KitchenTools.TryGetValue(key,out var tool))return No("Unbekanntes Küchenzubehör.");  // ↳ Nur die drei festen Teile sind käuflich.
-        if(Packs.Has(key))return No($"{tool.Name} ist schon vorhanden.");  // ↳ Jedes Teil gibt es einmal je Hof.
-        if(S.Workshops.Count==0)return No("Das Küchenzubehör gehört zur eigenen Einkochküche.");  // ↳ Ohne Küche gibt es keinen Platz dafür.
-        if(tool.Price>F.Money)return No($"Es fehlen {Euro.Show(tool.Price-F.Money)}.");  // ↳ Kein Kauf auf Kredit.
+        string block=KitchenToolBlock(key);  // ↳ Dieselbe Prüfung wie an der Schaltfläche in der Küche.
+        if(block!="")return No(block);  // ↳ Nichts wird gebucht.
+        var tool=KitchenTools[key];  // ↳ Name und Preis des geprüften Teils.
         Pay("Ausrüstung",tool.Price,key);  // ↳ Gemeinsamer Buchungsweg: Kasse, Haushaltsbuch und Anlage.
         (Packs.Tools??=[])[key]=F.Day;  // ↳ Merkt sich den Kauftag.
         Revision++;  // ↳ Die Ansichten lesen das Zubehör neu.
