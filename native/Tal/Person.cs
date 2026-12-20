@@ -593,6 +593,7 @@ public partial class Person : Node3D  // ↳ Definiert die Klasse Person mit Nod
     {  // ↳ Beginn von Pose
         if(hips==null)return;  // ↳ Beendet den Aufruf, falls hips==null
         if(action=="uproot")action="weed";  // ↳ Setzt action auf "weed", falls action=="uproot"
+        action=Posture(action,seconds,workProgress);  // ↳ Tätigkeiten ohne eigene Pose zuordnen und Ruhe- und Gestenuhr führen (BodyLanguage.cs)
         float dt=seconds-priorTime;  // ↳ Initialisiert dt mit seconds-priorTime
         bool reset=priorTime<0||dt<0;  // ↳ Initialisiert reset mit priorTime<0||dt<0
         bool carryingCan=action is "carry_can" or "hold_can";  // ↳ Initialisiert carryingCan mit action is "carry_can" or "hold_can"
@@ -666,6 +667,7 @@ public partial class Person : Node3D  // ↳ Definiert die Klasse Person mit Nod
                                 -.13f*bend+lean-.014f*load);  // ↳ Übergibt -.13f*bend+lean-.014f*load
         var waist=Twist(-.085f*MathF.Cos(beat)*gait-.041f*rest)*Roll(.037f*sway-.032f*rest)*Pitch(.54f*bend);  // ↳ Initialisiert waist mit Twist(-.085f*MathF.Cos(beat)*gait-…
         SeatHips(ref origin,ref waist,breath);  // ↳ Ruft SeatHips auf
+        Contrapposto(ref origin,ref waist);  // ↳ Im ruhigen Stand das Becken über das Standbein verlagern
         if(blend<1){  // ↳ Führt den Zweig aus, wenn blend<1
             origin=fromHips.Origin.Lerp(origin,blend);  // ↳ Setzt origin auf fromHips.Origin.Lerp(origin,blend)
             waist=fromHips.Basis.Slerp(waist,blend);  // ↳ Setzt waist auf fromHips.Basis.Slerp(waist,blend)
@@ -674,15 +676,17 @@ public partial class Person : Node3D  // ↳ Definiert die Klasse Person mit Nod
         float pitch=.044f+.052f*gait-.011f*breath+bend*(low?1.17f:1.04f)-.048f*load+.103f*effort+(shopping is not null and not CartSize.Handkorb?.106f:0)-.1f*seat;  // ↳ Initialisiert pitch mit .044f+.052f*gait-.011f*breath+bend*(low?1…
         float twist=(.128f-.075f*load)*MathF.Cos(beat)*gait+(low?.155f*MathF.Sin(p*MathF.Tau):0)-.14f*stretch+.057f*rest;  // ↳ Initialisiert twist mit (.128f-.075f*load)*MathF.Cos(beat)*gait+…
         var shoulder=Twist(twist+.106f*gesture+.14f*headLead)*Pitch(pitch)*Roll(-.042f*sway+.039f*rest);  // ↳ Initialisiert shoulder mit Twist(twist+.106f*gesture+.14f*headLead…
+        shoulder=Carriage(shoulder,action);  // ↳ Weite Blicke, Gesten und Gegenneigung der Schultern ergänzen
         if(blend<1)shoulder=fromShoulder.Slerp(shoulder,blend);  // ↳ Setzt shoulder auf fromShoulder.Slerp(shoulder,blend), falls blend<1
         var spine=origin+waist.Y*(.05f+.004f*breath)-shoulder.Y*.032f;  // ↳ Initialisiert spine mit origin+waist.Y*(.05f+.004f*breath…
         shirt.Transform=new(shoulder,spine);  // ↳ Setzt shirt.Transform auf eine neue Instanz mit (shoulder,spine)
         var neck=spine+shoulder*new Vector3(0,.531f,.008f);  // ↳ Initialisiert neck mit spine+shoulder*new Vector3(0,.531f,.008f)
         float down=action=="prune"?-.44f:action=="mow"?.29f:(signing||action is "cook" or "jar")?.49f:grain||nest?.27f:0;  // ↳ Initialisiert down mit je nach action=="prune" entweder -.44f oder action=="mow"?…
         float glance=.15f*MathF.Sin(.94f*t)+.06f*MathF.Sin(t*1.71f);  // ↳ Initialisiert glance mit .15f*MathF.Sin(.94f*t)+.06f*MathF.Sin(t*1…
-        var look=Twist(-.03f*sway+(1-gait)*glance-.27f*stretch+.72f*headLead)*  // ↳ Initialisiert look mit Twist(-.03f*sway+(1-gait)*glance-…
+        var look=Twist(-.03f*sway+(1-gait)*glance*Drift-.27f*stretch+.72f*headLead)*  // ↳ Gesteuerte Blicke dämpfen das gleichmäßige Kopfpendeln
             Pitch(.024f+.132f*nod+.022f*breath+.69f*bend-.44f*stretch+.54f*transfer+down*envelope+.074f*load)*  // ↳ Ruft Pitch auf
             Roll(.029f*rest-.017f*sway);  // ↳ Ruft Roll mit .029f*rest-.017f*sway auf
+        look=Regard(look,action);  // ↳ Blickziel, Nicken und Kopfhaltung zur Geste ergänzen
         if(blend<1)look=fromHead.Slerp(look,blend);  // ↳ Setzt look auf fromHead.Slerp(look,blend), falls blend<1
         head.Transform=new(look,neck);  // ↳ Setzt head.Transform auf eine neue Instanz mit (look,neck)
         // A brief, staggered blink, driven only by the same pause-aware visual clock.
@@ -924,12 +928,13 @@ public partial class Person : Node3D  // ↳ Definiert die Klasse Person mit Nod
                 if(action!="harvest")palm=palm.Lerp(reach,envelope);  // ↳ Setzt palm auf palm.Lerp(reach,envelope), falls action!="harvest"
                 if(action=="sow"&&i==1)palm=packet.Position;  // ↳ Setzt palm auf packet.Position, falls action=="sow"&&i==1
             }  // ↳ Ende von Bedingung low
+            palm=GesturePalm(side,palm);  // ↳ Hand für Geste, Handarbeit oder Essen, Sitz und Werkzeug haben danach Vorrang
             palm=SeatHand(side,origin,palm);  // ↳ Setzt palm auf SeatHand(side,origin,palm)
             if(held)palm=WorkGrip(action,side);  // ↳ Setzt palm auf WorkGrip(action,side), falls held
             if(shopping is {} push&&action is "walk" or "idle")palm=CartContact(push,side,palm);  // ↳ Setzt palm auf CartContact(push,side,palm), falls shopping is {} push&&action is "walk" or…
             var grasp=pair.Grip=!held&&blend<1?pair.FromGrip.Lerp(palm,blend):palm;  // ↳ Initialisiert grasp mit pair.Grip=!held&&blend<1?pair.FromGrip…
             gripShift+=(grasp-palm)*.5f;  // ↳ Ergänzt gripShift um (grasp-palm)*.5f
-            Reach(pair.Sleeve,pair.Arm,start,grasp,new Vector3(side*.34f,-.47f,-.83f),.307f,.317f);  // ↳ Ruft Reach auf
+            Reach(pair.Sleeve,pair.Arm,start,grasp,Elbow(side),.307f,.317f);  // ↳ Armkette zur Hand, der Ellbogen zeigt je nach Geste in seine Richtung
         }  // ↳ Ende von Zählschleife
         if(blend<1){  // ↳ Führt den Zweig aus, wenn blend<1
             // Belt-to-hand pickup. Both hands and the shared load enter together.

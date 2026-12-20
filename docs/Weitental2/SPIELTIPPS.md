@@ -6,7 +6,7 @@ Die Spieltipps gelten für [Windows 1.4.0.0](https://github.com/themakina/Bloom-
 
 | Dein Ziel | Direkt zum Thema |
 | --- | --- |
-| Erst einmal umsehen | [Marktviertel in Entwicklung](#das-marktviertel-erkunden) · [Rundgang im Schaugarten](#den-sommergarten-erkunden) · [Kamera](#bedienung-und-kamera) · [Ton und Musik](#ton-und-musik) |
+| Erst einmal umsehen | [Marktviertel in Entwicklung](#das-marktviertel-erkunden) · [Rundgang im Schaugarten](#den-sommergarten-erkunden) · [Kamera](#bedienung-und-kamera) · [Figuren in Entwicklung](#was-zeigen-dir-die-figuren) · [Ton und Musik](#ton-und-musik) |
 | Den Garten pflegen | [Beetarten](#welches-beet-passt-zu-meinem-hof) · [Pflanzen und Wasser](#pflanzen-und-wasser) · [Eigene Sorten](#wie-züchte-ich-eine-eigene-sorte) · [Sorten im Hofatlas](#welche-sorten-kann-ich-anbauen) · [Trockenperioden](#was-tun-wenn-es-lange-nicht-regnet) · [Dauerregen](#was-tun-wenn-es-tagelang-regnet) · [Spätfrost](#was-tun-bei-frost-im-frühling) · [Hitze](#was-tun-bei-hitze-im-sommer) · [Starkregen und Hagel](#was-tun-bei-starkregen-und-hagel) · [Temperatur für morgen](#wie-warm-wird-es-morgen) · [Obst und Küche](#obstwiese-und-einkochküche) |
 | Tiere halten | [Hühner](#hühner-versorgen) · [Stall ausstatten](#stall-ausstatten) · [Stallarbeit abgeben](#stallarbeit-abgeben) · [Angeln und Fischzucht](#angeln-und-fische-züchten) |
 | Den Hof ausbauen | [Beete und Wege](#beete-und-wege-gestalten) · [Gebäude](#bauen-und-material-einkaufen) · [Gelände](#gelände-verändern) |
@@ -1404,6 +1404,12 @@ Steht dort **F1 zum Ergebnis**, drücke **F1** für die Erklärung. Sie gilt fü
 **Eine Beratung zurückziehen** · Änderst du unter **Esc → Bloom Intelligence → Bereiche** eine Moduleinstellung, verlieren offene Modellaufträge des Hofs ihre Freigabe. Wartende Gartenfragen werden entfernt. Eine laufende Anfrage erhält ein Abbruchsignal. Bereits versandte Daten kann das Spiel nicht zurückholen. Auch wenn du zurückschaltest, musst du deine Frage neu stellen. Speicherst du die Einstellungen unverändert, laufen deine Fragen weiter. Die Geräteprobe läuft unabhängig davon.
 
 Wenn du den Dienst selbst startest, begrenzt `--cache-ram 0` den zusätzlichen Speicherbedarf beim Verarbeiten von Anfragen.
+
+## Was zeigen dir die Figuren?
+
+> **In Entwicklung auf main** · Die Figuren zeigen mit dem Körper, was sie gerade erleben. Wer eine Weile still steht, verlagert das Gewicht auf ein Bein und wechselt es nach einigen Sekunden. Nach dem Hacken, Jäten oder Ernten streckt sich deine Figur einmal. In der Mittagshitze wischt sie sich über die Stirn und hält die Hand gegen die Sonne, bei Schnee und Frost reibt sie die Hände oder steckt sie in die Taschen. Kommt jemand auf deine Figur zu, schauen beide hin und nicken sich kurz zu. Unterwegs laufen die Figuren an Ecken einen Bogen. Beim Strauß binden, Löwenzahn pflücken, Trinken und Essen arbeiten die Hände sichtbar mit. Dauer und Ablauf der Arbeit ändern sich dadurch nicht.
+
+[Zurück zur Themenübersicht](#spieltipps-für-hof-und-garten)
 
 ## Ton und Musik
 

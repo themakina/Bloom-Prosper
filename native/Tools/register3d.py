@@ -784,6 +784,11 @@ LOG.update(Stallkern="Stallpflege-Linux", Stallspiel="Stallpflege-Linux")  # ↳
 PROBE_TYPES.update(Stallkern="Kern", Stallspiel="Spiel")  # ↳ Trennt die Stallrechnung im Kern von der Bedienung im Stallfenster.
 EVIDENCE.update(Stallkern="Futterautomat, Tanktränke, Einstreu je Feld, Brutnest und abgewiesene Manipulationen mit Laden", Stallspiel="Seite Ausstattung im Hühnerstall mit Klicks, Speichern und Laden")  # ↳ Nennt die belegten Teile der Stallpflege.
 
+# BP-102.04 bis 102.07: Körpersprache der Figuren. Die Clientprobe läuft im vollständigen Linux-Lauf des Pakets.
+LOG.update(Figurenspiel="Koerpersprache-Linux")  # ↳ Standbein, Gesten, Blicke, Gespräch, Wegbögen und Haltungen stammen aus demselben Lauf.
+PROBE_TYPES.update(Figurenspiel="Spiel")  # ↳ Eine Clientprobe der Darstellung, ohne eigene Kernprobe.
+EVIDENCE.update(Figurenspiel="Standbein, Gesten nach Wetter und Arbeit, Begegnung mit Blick und Nicken, Gespräch, Wegbögen, Haltungen ohne eigene Pose und Pause im Linux-Client ohne Bildausgabe")  # ↳ Nennt die belegten Teile der Körpersprache.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

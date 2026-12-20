@@ -1,5 +1,24 @@
 # 1.4.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Körpersprache der Figuren
+
+```bash
+bash native/Tools/einzelnachweis.sh . Koerpersprache-Linux.txt 'Körpersprache der Figuren unter Linux: Standbein und Gesten nach Wetter und Arbeit, Blick und Nicken bei Begegnungen, Hinwenden im Gespräch, Bögen an Wegecken und Haltungen für Tätigkeiten ohne eigene Pose (BP-102.04 bis 102.07). Offen: echtes Plaudern aus dem Kern, Windows, persönliche Abnahme.'
+BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-lebendig
+```
+
+Die [Clientprobe](../../native/Tal/LifeChecks.cs) lässt auf Hof 263 nur die Bilduhr laufen, der Hof bleibt im selben Zustand.
+
+**Standbein und Gesten.** Fünfzig Sekunden ruhiger Stand: Das Gewicht liegt einmal ganz auf dem linken und einmal ganz auf dem rechten Bein. Eine Minute im Schnee zeigt Hände reiben oder Hände in den Taschen, nie Hände in den Hüften oder Stirnwischen. Eine Minute mittags in der Mitte des Sommers bei Sonne verlangt mindestens 25 °C am Wohnhaus und zeigt Stirnwischen oder Augen beschatten, nie eine Kältegeste. Mitten in einer Geste hält die Pause Körper, Kopf, beide Hände und den Blick an. Nach dem Hacken eines Beets streckt sich die Hofperson binnen sieben Sekunden.
+
+**Haltungen ohne eigene Pose.** Binden, Strauß aufstellen und zurückholen zeigen Handarbeit, Löwenzahn bei 30 % des Auftrags Jäten und bei 80 % Essen, Trinken und Mahlzeit die Essenshaltung. Jedes Mal liegt mindestens eine Hand mehr als 12 cm von ihrer Lage im leeren Stand entfernt, und die Pose bleibt endlich.
+
+**Bögen an Wegecken.** Auf dem Weg vom Wohnhaus zum Beet bei (7, 4) weicht die Figur in den Bögen um mehr als 2 und höchstens 12 cm vom Zellenweg ab, zwischen zwei Bildern bewegt sie sich höchstens 5 cm und steht bei der Ankunft genau in der Zellmitte.
+
+**Begegnung und Gespräch.** Mira geht einen Schritt auf die Hofperson zu. Beide sehen sich an und nicken, die Pause hält beide Köpfe an, danach blickt die Hofperson weg und wieder zu Mira. Für das Gespräch ersetzt die Probe die Kernabfrage `Valley.ChatPartner` aus dem Paket „Beziehungen zu Dorfbewohnern“, die bis dahin als Attrappe kein Gegenüber liefert. Mira steht dafür neben der Hofperson: Nach drei Sekunden zeigen beide die Gesprächshaltung und sind einander zugewandt (Kosinus über 0,95). Ohne Gegenüber stehen beide nach einer Sekunde wieder ruhig.
+
+Die Gesten, Blicke und die Gesprächshaltung wurden in der Cloud mit OpenGL-Softwaredarstellung angesehen. Windows, große Schrift, die Wirkung über eine längere Spielzeit und die persönliche Abnahme bleiben offen.
+
 ## Ausstattung im Hühnerstall
 
 [Spielcode 7eeced2ee90b](https://github.com/themakina/Bloom-Prosper/commit/7eeced2ee90b6246c1a3f7ee54aa18b97727360eae22d40d9bafeb33d5bba68b) · [Prüfstand 627a08f88779](https://github.com/themakina/Bloom-Prosper/commit/627a08f8877943371aa5e48804946fb8fc7e246ae5853813451208e2d15c728e) · [Vollständiger Prüflauf unter Linux](Tests31/Stallpflege-Linux.txt)

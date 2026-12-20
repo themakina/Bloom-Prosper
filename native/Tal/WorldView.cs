@@ -570,6 +570,7 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
             lastLit=lit;lastSwitch=v.S.Lights;lightsDirty=false;  // ↳ Setzt lastLit auf lit
         }  // ↳ Ende von Bedingung lit!=lastLit || lastSwitch!=v.S…
         var pouring=Pouring(v);  // ↳ Initialisiert pouring mit Pouring(v)
+        Gather(v);  // ↳ Sichtbare Figuren und Wetterlage für Blicke und Gesten sammeln (BodyLanguage.cs)
         foreach(var a in v.S.People){  // ↳ Verarbeitet jedes a aus v.S.People
             var person=people[a.Id];  // ↳ Initialisiert person mit people[a.Id]
             person.Visible=(a!=v.Helper||v.HelperPresent)&&(a!=v.Player||!v.Sleeping)&&!v.Indoors(a);if(!person.Visible)continue;  // ↳ Setzt person.Visible auf (a!=v.Helper||v.HelperPresent)&&(a!=v…
