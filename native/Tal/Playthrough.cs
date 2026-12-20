@@ -194,6 +194,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         if(OS.GetCmdlineUserArgs().Contains("--tal-gestalten")){foreach(var frame in PaintChecks())yield return frame;yield break;}  // ↳ Startet die Gestaltungsprobe auch einzeln mit echtem Hof und Mausereignissen.
         if(OS.GetCmdlineUserArgs().Contains("--tal-premium")){foreach(var frame in PremiumChecks())yield return frame;yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
         if(OS.GetCmdlineUserArgs().Contains("--tal-schalter")){foreach(var frame in FaceChecks())yield return frame;FaceSummary();yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
+        if(OS.GetCmdlineUserArgs().Contains("--tal-objektiv")){foreach(int frame in LensChecks())yield return frame;yield break;}  // ↳ Einzelprobe für den Bildvergleich mit derselben Kamera wie im Gesamtlauf.
         if(OS.GetCmdlineUserArgs().Contains("--tal-grafik")){foreach(var frame in GraphicsChecks())yield return frame;yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
         if(OS.GetCmdlineUserArgs().Contains("--tal-freight")){foreach(var frame in FreightChecks())yield return frame;yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
         if(OS.GetCmdlineUserArgs().Contains("--tal-kochplan")){  // ↳ Startet die beiden gezielten Küchenproben auf Wunsch einzeln.
@@ -371,6 +372,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         foreach(var frame in CausesChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus CausesChecks()
         foreach(var frame in WorldChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus WorldChecks()
         foreach(var frame in StaffChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus StaffChecks()
+        foreach(int frame in LensChecks())yield return frame;  // ↳ Den optischen Abstand und die Bedienung auch in der Gesamtprobe prüfen.
         CameraChecks();  // ↳ Ruft CameraChecks auf
         foreach(int frame in PremiumChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus PremiumChecks()
         foreach(int frame in FaceChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus FaceChecks()
