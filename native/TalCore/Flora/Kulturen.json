@@ -1116,6 +1116,74 @@
       }
     },
     {
+      "ref": "FL-178",
+      "key": "scorzonera",
+      "use": "Wurzel",
+      "climate": "kühl",
+      "shade": false,
+      "height": 60,
+      "root": 3,
+      "guidance": "Wintergemüse mit langer schwarzer Wurzel. Verträgt Frost und bleibt bis zur Ernte im Beet. Nicht nach Salat, Sonnenblume oder Radicchio, alle sind Korbblütler.",
+      "model": "spinach",
+      "keep": 14,
+      "buyer": "inn",
+      "emergence": 33,
+      "peak": 60,
+      "good": {
+        "family": "Korbblütler",
+        "across": 4,
+        "rows": 3,
+        "seed": 7.2,
+        "base": 13.4,
+        "days": 7,
+        "water": 46,
+        "n": 7,
+        "p": 5,
+        "k": 11,
+        "regrow": 0,
+        "cycles": 1,
+        "season": [
+          2,
+          3
+        ],
+        "yield": 2
+      }
+    },
+    {
+      "ref": "FL-282",
+      "key": "radicchio",
+      "use": "Blatt",
+      "climate": "kühl",
+      "shade": true,
+      "height": 25,
+      "root": 2,
+      "guidance": "Herbst- und Wintersalat mit festem rotem Kopf. Verträgt Kälte und Halbschatten. Nicht nach Salat, Sonnenblume oder Schwarzwurzel, alle sind Korbblütler.",
+      "model": "spinach",
+      "keep": 10,
+      "buyer": "cafe",
+      "emergence": 30,
+      "peak": 52,
+      "good": {
+        "family": "Korbblütler",
+        "across": 4,
+        "rows": 4,
+        "seed": 6.2,
+        "base": 10.8,
+        "days": 6,
+        "water": 45,
+        "n": 8,
+        "p": 4,
+        "k": 8,
+        "regrow": 0,
+        "cycles": 1,
+        "season": [
+          2,
+          3
+        ],
+        "yield": 1
+      }
+    },
+    {
       "ref": "FL-156",
       "key": "quince",
       "use": "Obst",

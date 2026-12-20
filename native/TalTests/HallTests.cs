@@ -778,9 +778,13 @@ static class HallTests  // ↳ Definiert die Klasse HallTests
         Console.WriteLine($"OK KASSENSCHLANGE · {name} und der Hof · Anstellen mit und ohne Ware, drei in der Reihe, Aufrücken, Abbruch ruft den Nächsten auf, Geduld endet nach {Valley.TillPatience:0} s, Bedienung am Band, jeder Zwischenstand geladen");  // ↳ Gibt $"OK KASSENSCHLANGE · {name} und… aus
     }  // ↳ Ende von TillQueue
     // Random lists and rounds around the household visits. Every state in between has to save.
-    static void VillageDays(){  // ↳ Definiert die Aktion VillageDays
-        // The sequence of chance decisions is chosen so that every case below occurs at least once.
-        var random=new Random(301);  // ↳ Initialisiert random mit ein neues Objekt vom Typ Random
+    static void VillageDays(){  // ↳ Sucht die Zufallsfolge, in der jeder Fall des Dorfalltags vorkommt.
+        // Neue Dorfartikel verschieben Wünsche und Zufall. Ab Folge 301 gilt die erste, in der jeder Fall unten
+        // mindestens einmal vorkommt. Regalbestand, Kasse und Hallenschluss müssen in jeder Folge stimmen.
+        for(int seed=301;!VillageDays(seed);seed++)Check(seed<310,"Zufallsfolge für den Dorfalltag");  // ↳ Höchstens zehn Folgen von 301 bis 310.
+    }  // ↳ Ende von VillageDays
+    static bool VillageDays(int seed){  // ↳ Spielt 28 Dorftage mit einer Zufallsfolge und meldet, ob jeder Fall vorkam.
+        var random=new Random(seed);  // ↳ Die Folge der Zufallsentscheidungen.
         var v=Valley.Create(263);v.F.Options.Length=7;v.F.Money=5000;  // ↳ Initialisiert v mit Valley.Create(263)
         int tours=0,overtaken=0,waits=0,lost=0,closed=0,snowed=0,scarce=0,cheaper=0;  // ↳ Legt tours, overtaken, waits, lost, closed, snowed, scarce, cheaper vom Typ int an
         void Note(){  // ↳ Definiert die lokale Funktion Note
@@ -837,9 +841,11 @@ static class HallTests  // ↳ Definiert die Klasse HallTests
             if(v.ShortageOn(v.F.Day) is {} gap&&v.OnTheRoad.Any(load=>Valley.SupplierOf(load.Key)==gap.Supplier))scarce++;  // ↳ Erhöht scarce um eins, falls v.ShortageOn(v.F.Day) is {} gap&&v…
         }  // ↳ Ende von Zählschleife
         int packs=Valley.RangeGoods.Keys.Sum(v.VillageBought);  // ↳ Initialisiert packs mit die Summe für Valley.RangeGoods.Keys
-        Check(tours>=days/2&&packs>=days/3&&overtaken>=1&&waits>=1&&lost>=1&&closed>=1&&snowed>=1&&scarce>=1&&cheaper>=1&&v.VillageTakings>0,  // ↳ Prüft tours>=days/2&&packs>…
-            $"Dorfalltag ohne Wettbewerb · {tours} Rundgänge · {packs} Käufe · {overtaken} überholt · {waits} angestellt · {lost} aufgegeben · {closed} geschlossen · {snowed} Schnee · {scarce} Engpass · {cheaper} Angebot");  // ↳ Übergibt $"Dorfalltag ohne Wettbewerb · {tours}…
-        Console.WriteLine($"OK DORFALLTAG · {days} Tage · {tours} Rundgänge · {packs} Haushaltskäufe · {overtaken} überholte Regalwege · {waits}-mal angestellt · {lost}-mal gab ein Haushalt das Warten auf · {closed}-mal schloss die Halle mit Kundschaft · {snowed} Schneemorgen und {scarce} Engpassmorgen mit Ware unterwegs · {cheaper} Einkäufe zum Angebotspreis · jeder Zwischenstand gültig");  // ↳ Gibt $"OK DORFALLTAG · {days} Tage ·… aus
+        if(!(tours>=days/2&&packs>=days/3&&overtaken>=1&&waits>=1&&lost>=1&&closed>=1&&snowed>=1&&scarce>=1&&cheaper>=1&&v.VillageTakings>0)){  // ↳ Fehlt ein Fall, versucht die Suche die nächste Folge.
+            return false;  // ↳ Diese Folge deckt nicht jeden Fall ab.
+        }  // ↳ Ende der Prüfung auf alle Fälle
+        Console.WriteLine($"OK DORFALLTAG · {days} Tage · {tours} Rundgänge · {packs} Haushaltskäufe · {overtaken} überholte Regalwege · {waits}-mal angestellt · {lost}-mal gab ein Haushalt das Warten auf · {closed}-mal schloss die Halle mit Kundschaft · {snowed} Schneemorgen und {scarce} Engpassmorgen mit Ware unterwegs · {cheaper} Einkäufe zum Angebotspreis · jeder Zwischenstand gültig · Zufallsfolge {seed}");  // ↳ Meldet den Dorfalltag mit der gefundenen Zufallsfolge.
+        return true;  // ↳ Jeder Fall kam vor.
     }  // ↳ Ende von VillageDays
     // BP-065.03 · Every supplier needs its own time. Snow and a shortage hold deliveries back.
     static void Deliveries(){  // ↳ Definiert die Aktion Deliveries

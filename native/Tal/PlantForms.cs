@@ -510,6 +510,8 @@ public static partial class Crops  // ↳ Definiert die Klasse Crops
                     Stalk(p+Up*(.11f*g),p+Up*(.15f*g),.017f*g,.014f*g,new("8aa86a"),false,2);  // ↳ Hellgrüner Übergang zu den Blättern.
                     break;  // ↳ Verlässt den aktuellen Fall
                 case "parsnip":Bulb(p+Up*(.006f*g),Up,.034f*g,.024f*g,new("e6d9b0"),8,4,0,.04f);break;  // ↳ Pastinake: die cremeweiße Schulter der Wurzel schaut aus dem Boden.
+                case "scorzonera":Bulb(p+Up*(.004f*g),Up,.018f*g,.016f*g,new("3b2e26"),8,4,0,.04f);break;  // ↳ Schwarzwurzel: eine schlanke, dunkle Wurzelschulter am Boden.
+                case "radicchio":Bulb(p+Up*(.035f*g),Up,.05f*g,.045f*g,Tint(new("8c2440"),Rand(.94f,1.05f)),10,5,0,.04f);break;  // ↳ Radicchio: ein fester, weinroter Kopf in der Rosette.
                 case "aubergine":  // ↳ Aubergine: zwei schwere, längliche Früchte hängen an den unteren Trieben.
                     for(int j=0;j<2;j++){  // ↳ Je eine Frucht am ersten und dritten Trieb der Kräuterform.
                         var shoot=Dir(angle+Step*(j*2));  // ↳ Richtung des Triebs wie in Herb.
@@ -566,5 +568,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(key=="aubergine"){Stroke(0,-2,0,40,19,"4a2448");Dot(0,-4,8,"4f7a32");}  // ↳ Eine längliche, violette Frucht mit grünem Kelch unterscheidet die Aubergine.
         if(key=="leek"){Stroke(0,40,0,8,15,"e6ead0");Stroke(0,8,0,-6,12,"8aa86a");}  // ↳ Ein dicker weißer Schaft unterscheidet den Lauch vom Schnittlauch.
         if(key=="parsnip"){Stroke(0,30,0,56,13,"e6d9b0");Dot(0,32,12,"efe5c4");}  // ↳ Eine cremeweiße Wurzel unter den Blättern unterscheidet die Pastinake vom Spinat.
+        if(key=="scorzonera")Stroke(0,30,0,60,8,"3b2e26");  // ↳ Eine schlanke, dunkle Wurzel unterscheidet die Schwarzwurzel.
+        if(key=="radicchio"){Dot(0,14,24,"8c2440");Stroke(0,30,0,2,3,"eadfe2");}  // ↳ Ein weinroter Kopf mit heller Rippe unterscheidet den Radicchio.
     }  // ↳ Ende von GardenIcon
 }  // ↳ Ende von Hud

@@ -131,7 +131,7 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
                 "parsley"=>"3f8a3c","fennel"=>"9fbf6b","broccoli"=>"3f6e3a","watermelon"=>"d2464f","broadbean"=>"8fa35a",  // ↳ Für "parsley" gilt "3f8a3c"
                 "potato"=>"a87f4a","celery"=>"b5b47a","mint"=>"4fa585",  // ↳ Für "potato" gilt "a87f4a"
                 "paprika"=>"c8321e","chili"=>"a8231a","aubergine"=>"4b2a4f",  // ↳ Paprika und Chili tragen ein kräftiges Rot, die Aubergine ein dunkles Violett auf der Saattüte.
-                "leek"=>"4f7d4a","parsnip"=>"d6c79a",_=>"4e984e"});  // ↳ Lauch trägt ein Blaugrün, die Pastinake ein helles Creme auf der Saattüte.
+                "leek"=>"4f7d4a","parsnip"=>"d6c79a","scorzonera"=>"5a4a3e","radicchio"=>"8c2440",_=>"4e984e"});  // ↳ Lauch Blaugrün, Pastinake Creme, Schwarzwurzel Dunkelbraun, Radicchio Weinrot auf der Saattüte.
             float d=bulk?.143f:.034f;  // ↳ Initialisiert d mit je nach bulk entweder .143f oder .034f
             Box(0,.133f,-d*.5f,.175f,.264f,d,bulk?new("b89363"):paper,Coat.Linen);  // ↳ Ruft Box auf
             Box(0,.262f,-d*.5f,.18f,.024f,d+.003f,Tone(paper,.92f),Coat.Linen);  // ↳ Ruft Box auf

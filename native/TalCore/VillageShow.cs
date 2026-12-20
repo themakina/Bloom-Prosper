@@ -93,8 +93,8 @@ public static class ShowBook  // ↳ Definiert die Klasse ShowBook
     // Most products that can count for the distinction of sealed products at one time.
     public const int SealLimit=12;  // ↳ Initialisiert SealLimit mit 12
     public static readonly IReadOnlyList<ShowClass> Classes=[  // ↳ Initialisiert Classes mit [ new("wurzel","Wurzeln und Knollen",…
-        new("wurzel","Wurzeln und Knollen",["radish","carrot","beet","kohlrabi","potato","celery","fennel","onion","garlic","parsnip"]),  // ↳ Die Pastinake zeigt sich bei den Wurzeln.
-        new("blatt","Blattgemüse",["lettuce","chard","spinach","kale","lambslettuce","broccoli","leek"]),  // ↳ Der Lauch zeigt sich beim Blattgemüse, sein Schaft besteht aus Blattscheiden.
+        new("wurzel","Wurzeln und Knollen",["radish","carrot","beet","kohlrabi","potato","celery","fennel","onion","garlic","parsnip","scorzonera"]),  // ↳ Pastinake und Schwarzwurzel zeigen sich bei den Wurzeln.
+        new("blatt","Blattgemüse",["lettuce","chard","spinach","kale","lambslettuce","broccoli","leek","radicchio"]),  // ↳ Lauch und Radicchio zeigen sich beim Blattgemüse, der Lauchschaft besteht aus Blattscheiden.
         new("frucht","Fruchtgemüse und Hülsen",["tomato","pumpkin","zucchini","pea","bean","cucumber","broadbean","paprika","chili","aubergine"]),  // ↳ Ergänzt das Feld Classes
         new("kraut","Kräuter und Blüten",["lavender","sunflower","basil","chive","parsley","mint"]),  // ↳ Ergänzt das Feld Classes
         new("obst","Obst und Beeren",["apple","berry","watermelon","quince","plum","apricot","peach","pomegranate"]),  // ↳ Ergänzt das Feld Classes

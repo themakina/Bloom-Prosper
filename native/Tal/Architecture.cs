@@ -1319,11 +1319,17 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
                     Turn(-Y*.111f+stem*.48f,stem,thin?.004f:.009f,.005f,crop=="chard"?new Color("d76246"):light,Coat.Lime,5);  // ↳ Ruft Turn auf
                     if(thin)Turn(stem,tip,.004f,.002f,col,Coat.Lime,5);else Leaf(stem,tip,crop=="basil"?.023f:.044f,col);  // ↳ Ruft Turn auf, falls thin
                 }  // ↳ Ende von Zählschleife
-            }else if(crop is "carrot" or "parsnip"){  // ↳ Möhren und Pastinaken liegen als Wurzeln mit Laub in der Kiste.
+            }else if(crop is "carrot" or "parsnip" or "scorzonera"){  // ↳ Möhren, Pastinaken und Schwarzwurzeln liegen als Wurzeln mit Laub in der Kiste.
                 for(int j=-1;j<=1;j++){  // ↳ Wiederholt den Schritt, solange j<=1
                     var top=new Vector3(j*.071f,.051f,-.061f);  // ↳ Initialisiert top mit ein neues Objekt vom Typ Vector3
-                    Turn(new(.052f*j,-.045f,.122f),top,.008f,crop=="parsnip"?.052f:.045f,Vary(new Color(crop=="parsnip"?"e6d9b0":"eb7920")),Coat.Lime,9);  // ↳ Die Pastinake ist cremeweiß und an der Schulter breiter.
+                    Turn(new(.052f*j,-.045f,.122f),top,.008f,crop switch{"parsnip"=>.052f,"scorzonera"=>.026f,_=>.045f},Vary(new Color(crop switch{"parsnip"=>"e6d9b0","scorzonera"=>"3b2e26",_=>"eb7920"})),Coat.Lime,9);  // ↳ Die Pastinake ist cremeweiß und breit, die Schwarzwurzel dunkel und schlank.
                     Leaf(top,top+Y*.116f+X*(.037f*j),.032f,green);  // ↳ Ruft Leaf auf
+                }  // ↳ Ende von Zählschleife
+            }else if(crop=="radicchio"){  // ↳ Radicchio liegt als fester, weinroter Kopf mit hellen Rippen in der Kiste.
+                Round(Vector3.Zero,.078f,.084f,Vary(new Color("8c2440")));  // ↳ Der feste Kopf.
+                for(int i=0;i<6;i++){  // ↳ Sechs lose Außenblätter.
+                    float a=i*Mathf.Tau/6;  // ↳ Richtung des Blatts.
+                    Leaf(-Y*.06f,new Vector3(Mathf.Cos(a)*.1f,Rand(.03f,.08f),Mathf.Sin(a)*.095f),.045f,i%2==0?new Color("7a1f38"):new Color("e8dfe2"));  // ↳ Weinrote Blätter mit hellen Rippen.
                 }  // ↳ Ende von Zählschleife
             }else if(crop=="lettuce"){  // ↳ Ende von Bedingung crop=="carrot"
                 Round(Vector3.Zero,.093f,.101f,light);  // ↳ Ruft Round auf
