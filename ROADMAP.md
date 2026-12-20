@@ -2,6 +2,10 @@
 
 [Startseite](README.md) · [Projektstand](PROJECT_STATUS.md) · [Master-Konzept](docs/Weitental2/MASTER_CONCEPT.md) · [Anforderungsregister](FEATURE_REGISTRY.md)
 
+**Abschluss des Grundspiels.** Ziel für die nächste Veröffentlichung ist ein vollständig spielbares Grundspiel. Vor der Freigabe prüfen wir die zugesagten Spielabläufe, bestehende Spielstände und die offenen Risiken anhand des [Anforderungsregisters](FEATURE_REGISTRY.md). Jede offene Teilfunktion behält ihre BP-Nummer, ihre Priorität und ihren tatsächlichen Prüfstand.
+
+**Nach der Veröffentlichung** führen wir neue Inhalte und zusätzliche Spielmechaniken als Erweiterungen. Fehlerbehebungen, Schutz der Spielstände, Kompatibilität und Wartung gehören weiterhin zum Grundspiel.
+
 **Zuerst Preise und Belegung absichern.** Ein Hof darf Ware, Arbeitszeit und Geld jeweils nur einmal verwenden. Darauf bauen verlässliche Verträge, Aufgabenplanung und die optionale lokale KI auf. Die Fachbereiche entwickeln ihre spielbaren Abläufe parallel weiter.
 
 [Nächste Runde](#vom-ersten-verkauf-zur-eigenen-sorte-im-dorf) · [Abhängigkeiten](#welche-arbeiten-hängen-voneinander-ab) · [Prioritäten](#prioritäten-der-spielwelt) · [Fachaufträge](#offene-arbeit-je-fachgebiet) · [Abnahme](#weitere-offene-prüfungen)

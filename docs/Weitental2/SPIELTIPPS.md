@@ -631,6 +631,8 @@ So kommst du gut durch die Hitze:
 
 > **In Entwicklung auf main** · Klicke mit der rechten Maustaste auf dein Gewächshaus. Nach den Beetarbeiten stehen dort die Handgriffe für Dachfenster und Schattierung. Jede Zeile nennt vorher ihre Wirkung, meist die Wärme heute am Nachmittag unter Glas. Die Figur geht zur Tür und stellt um. Öffnen, Schließen und Ausziehen kosten nichts.
 >
+> **Wer arbeitet gerade hier?** Ist eine Gartenkraft für die Fläche eingeteilt, zeigt das Menü ihren Namen und ihre Aufgabe. Warte, bis sie fertig ist, oder stoppe ihren Auftrag unter **Personal**. Erst dann kannst du lüften, die Schattierung verstellen oder etwas einbauen. Solange der Einbau gesperrt ist, zahlst du nichts.
+>
 > **Dachfenster öffnen** stellt den Flügel im Dach ganz auf. Am Nachmittag bleibt es dann einige Grad kühler, und die Luft unter Glas wird trockener. **Dachfenster schließen** hält die Wärme wieder im Haus. Bleibt das Fenster über den Abend offen, kommt die Nachtkälte herein. In einer Frostnacht leiden empfindliche Kulturen wie Basilikum dann auch unter Glas. Schließe das Fenster deshalb vor kalten Nächten.
 >
 > **Fensteröffner einbauen · 46,00 €** rüstet einen Öffner mit Wachszylinder nach, der ohne Strom arbeitet. Ab etwa 17 °C im Haus öffnet er den Flügel, bei 26 °C steht der Flügel ganz offen. Kühlt es ab, schließt er langsamer, als er geöffnet hat. Vor dem Kauf nennt die Zeile die Wärme heute am Nachmittag ohne und mit Öffner und an wie vielen erfassten Tagen die Kultur im Haus unter Hitze litt. Mit eingebautem Öffner hält **Dachfenster verriegeln** den Flügel zu, etwa vor einer kalten Nacht. **Fensteröffner entriegeln** lässt ihn wieder arbeiten.
