@@ -1236,3 +1236,18 @@ spuelwasser94|TalCore/KitchenPlan.cs|TalTests/FillingTests.cs|Spuelwasser|OK SP�
 topfreste94|Tal/FillingWindow.cs|Tal/FillingChecks.cs|Topfrestseiten|OK TOPFRESTE ·|FillingChecks
 glaslueftung31|TalCore/GlassVents.cs|TalTests/GlassTests.cs|Glaslueftungkern|OK GEWÄCHSHAUS ·|Run
 glaslueftungspiel31|Tal/Conservatory.cs|Tal/GlassChecks.cs|Glaslueftungspiel|OK GEWÄCHSHAUS IM SPIEL ·|GlassChecks
+fallobstschutz183|TalCore/Valley.cs|TalTests/WindfallTests.cs|Fallobstschutzkern|OK FALLOBST SCHUTZ ·|Protection
+tassengriff183|Tal/ChairFinishView.cs|Tal/ChairChecks.cs|Tassengriffspiel|OK TASSENGRIFF 3D ·|CupPlaceChecks
+topfgewinn183|TalCore/Filling.cs|TalTests/FillingTests.cs|Topfgewinn|OK TOPFGEWINN ·|RestLimit
+topfvorschau183|Tal/RecipeWindow.cs|Tal/FillingChecks.cs|Topfvorschau|OK TOPFVORSCHAU ·|FillingChecks
+ratdienst183|Tal/PlantCounsel.cs|Tal/GardenChecks.cs|Ratdienstspiel|OK RATDIENST ·|CounselServiceChecks
+topfverlust183|TalCore/Workshop.cs|TalTests/WorkshopTests.cs|Topfverlustkern|OK TOPFVERLUST ·|KitchenRemoval
+topfverlust3d183|Tal/Planner.cs|Tal/QualityChecks.cs|Topfverlustspiel|OK TOPFVERLUST 3D ·|KitchenRemovalChecks
+modellordner183|Tal/ModelSetup.cs|Tal/GardenChecks.cs|Modellordnerspiel|OK MODELLORDNER ·|ModelSetupChecks
+zuchtfolge183|TalCore/Breeding.cs|TalTests/BreedingTests.cs|Zuchtfolge|OK ZUCHTFOLGE ·|EarnedStanding
+giessfortsetzung183|TalCore/MorningRound.cs|TalTests/MorningTests.cs|Giessfortsetzungkern|OK GIESSFORTSETZUNG ·|ResumeWater
+giessfortsetzung3d183|Tal/MorningPanel.cs|Tal/MorningChecks.cs|Giessfortsetzungspiel|OK GIESSFORTSETZUNG 3D ·|DrySelectionChecks
+abholnacht183|TalCore/Deals.cs|TalTests/LogisticsTests.cs|Abholnachtkern|OK ABHOLNACHT ·|DealWaste
+abholnacht3d183|Tal/FarmReviewWindow.cs|Tal/FreightChecks.cs|Abholnachtspiel|OK ABHOLNACHT 3D ·|PickupNightChecks
+vasengriff183|Tal/ChairFinishView.cs|Tal/ChairChecks.cs|Vasengriffspiel|OK VASENGRIFF 3D ·|VasePlaceChecks
+saatrampe183|Tal/SeedShopping.cs|Tal/HallChecks.cs|Saatrampe|OK SAATRAMPE 3D ·|SeedDockChecks

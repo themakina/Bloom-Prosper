@@ -2,6 +2,34 @@
 
 [Architektur](Spielwelt.md) · [Spieltests und Prüfgrenzen](../Weitental2/TESTING.md) · [Prüfablauf](../../TESTING.md)
 
+## Pflanzenrat bei Ausfall und unter Last
+
+**Bedienung.** Bei einem Dienstfehler der aktiven Beetfrage führt der Pflanzenrat am selben Beet zur manuellen Pflege zurück. Erst die bestätigte Erreichbarkeit öffnet den Zugang wieder. Eine ungültige Auswahl und ein Zeitablauf werden getrennt behandelt. Der [Lauf mit vorgegebenen Antworten](../Weitental2/Tests31/Hofgriffe-Linux.txt) auf [3ca0165fc675](https://github.com/themakina/Bloom-Prosper/commit/3ca0165fc675ffc29eaf573eee75f61d213107eb9a17bd18ba9a6dedec5797ed) prüft den Ausfall und die erneute Freigabe mit `OK RATDIENST`. `OK MODELLORDNER` prüft die gemeinsamen Startargumente aller drei Profile ohne Download. Der tatsächliche Offline-Start des Windows-Pakets bleibt offen.
+
+**Echter Dienst.** Am 20.12.2026 unter Debian 13.7 mit AMD EPYC 9V45, CPU-Kontingent für vier Kerne und 16 GiB RAM. Gemma 4 E2B IT UD-Q4_K_XL, llama.cpp b13368, vier Threads, 4.096 Kontextplätze, ein Serverplatz, keine GPU-Schichten. Die [Aufrufe für die Gartenhilfen](#direkte-gartenhilfen-mit-lokalem-dienst) verwenden eine eigene Testablage je Spielstart. Die Reihenfolge ist Pflanzenrat, Sitzplatz, Morgenrunde. Bei „Start“ ist der Dienst neu gestartet, nur der Pflanzenrat ist dann die erste Anfrage. Beim Folgelauf bleibt der Dienst aktiv. Ein kalter Dateicache ist nicht belegt.
+
+| Code | Frist | Lauf | Pflanzenrat | Sitzplatz | Morgenrunde | Rechtzeitig |
+|---|---:|---|---:|---:|---:|---:|
+| [17fe3212fecc](https://github.com/themakina/Bloom-Prosper/commit/17fe3212feccbdc98c67146087d55ac63a4d541760bfa9cb9d65df172e9d35ba) | 1.400 ms | Start, parallele Spielprobe | Frist | Frist | Frist | 0/3 |
+| [17fe3212fecc](https://github.com/themakina/Bloom-Prosper/commit/17fe3212feccbdc98c67146087d55ac63a4d541760bfa9cb9d65df172e9d35ba) | 3.000 ms | Folgelauf, parallele Spielprobe | Frist | Frist | 2.544 ms | 1/3 |
+| [17fe3212fecc](https://github.com/themakina/Bloom-Prosper/commit/17fe3212feccbdc98c67146087d55ac63a4d541760bfa9cb9d65df172e9d35ba) | 3.000 ms | Start nach Ende der Spielprobe | 1.332 ms | 1.340 ms | 1.628 ms | 3/3 |
+| [28b9074dbd78](https://github.com/themakina/Bloom-Prosper/commit/28b9074dbd788a02b3ec5a14daefa9e1d7afc94e2cd4325dfb3f23eb5a88a5ce) | 1.400 ms | Start ohne weiteren Spiellauf | Frist | Frist | Frist | 0/3 |
+| [28b9074dbd78](https://github.com/themakina/Bloom-Prosper/commit/28b9074dbd788a02b3ec5a14daefa9e1d7afc94e2cd4325dfb3f23eb5a88a5ce) | 3.000 ms | Start ohne weiteren Spiellauf | 1.744 ms | 1.668 ms | 1.684 ms | 3/3 |
+
+Alle 15 Anfragen wurden abgesendet. Zeiten bezeichnen die Abholung im Spiel. „Frist“ zählt je eine Zeitüberschreitung mit manueller Bedienung, die vollständige Dienstzeit ist unbekannt. Die sieben rechtzeitigen Antworten entsprachen dem jeweiligen Kernvorschlag. Keine Beratung löste eine Buchung aus. Dieser Kurzvergleich belegt weder eine Leistung auf dem Zielgerät noch eine optimale Wartefrist. Die Spielvorgaben bleiben unverändert.
+
+**Eingabe mit Bildausgabe.** Die gesonderte Probe auf [3ca0165fc675](https://github.com/themakina/Bloom-Prosper/commit/3ca0165fc675ffc29eaf573eee75f61d213107eb9a17bd18ba9a6dedec5797ed) nutzte Godot 4.8, Xvfb mit Mesa llvmpipe, Compatibility, 320 × 180, synthetische Antworten und zehn synthetische Klicks. Während der Wartezeit entstanden zwei Bilder. Median bis zur Rückkehr des Eingabehandlers 0,92 ms, bis zum gezeichneten Bild 560,17 ms, Maximum 692,57 ms. Eine Messung auf der Spielgrafikkarte bleibt offen.
+
+```bash
+BLOOM_TAL_QA=$(mktemp -d) LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=2 xvfb-run -a -s '-screen 0 1600x900x24 -nolisten tcp' "$GODOT" --fixed-fps 60 --resolution 320x180 --rendering-method gl_compatibility --audio-driver Dummy --path native/Tal -- --tal-bench --tal-reaktion
+```
+
+**Spiel und Kern mit echtem Modell.** Auf 3ca0165f folgten bei eigenem Dienst mit denselben Parametern der [Gerätetest und der Kernvergleich](#direkte-gartenhilfen-mit-lokalem-dienst). Währenddessen lief der allgemeine Spiellauf parallel. Der Modelldienst und seine beiden Prüfprozesse liefen mit `nice -n 7`. Die kleine Stichprobe dient zum Nachweis des Zugriffs und der korrekten Übergänge.
+
+- Das Gerätefenster zählte eine von sechs Antworten innerhalb von 1,4 Sekunden und alle sechs unter drei Sekunden. Das Maximum lag bei 2.420 ms. Das Fenster schlug drei Sekunden und einen erneuten Test vor.
+- Mit `--tal-modell=8091:gemma-4-e2b-it --tal-geraeteprobe` wurden alle acht Anfragen aus den Spielfenstern vom Modell beantwortet. Die acht Entscheidungen stimmten mit der Kernregel überein. Nach dem Laden stimmten die Verkaufstour über 46,66 €, Kasse und Lager.
+- Mit `--real-model gemma-4-e2b-it 8091 1` bestanden 14 Szenarien je zweimal. Alle 28 Antworten waren formal gültig, ohne Fristüberschreitung. Median 1,6 Sekunden, Maximum 2,8 Sekunden. Vier von vier Referenzfällen waren fachlich richtig und 16 von 16 geprüften Präferenzen plausibel. Acht Modellentscheidungen wichen von der Kernwahl ab. Der Tageslauf bestätigte zwei Entscheidungen und änderte eine. Der Nutzen der Änderungen bleibt gesondert zu beurteilen.
+
 ## Direkte Gartenhilfen mit lokalem Dienst
 
 **Gemma 4 E2B auf der Linux-CPU.** Am 20.12.2026 mit [Spielcode 83e78cadb3a9](https://github.com/themakina/Bloom-Prosper/commit/83e78cadb3a96a169a980c9488bdb76c63d4f96739d5e12d2fe447bdbb832624) erreichten bei warmem Dienst **34 von 60** Anfragen die Frist von 1,4 Sekunden. Bei 3 Sekunden waren es **60 von 60**. Alle gültigen Vorschläge bestätigten hier die Wahl der Spielregel. Bei den übrigen 26 Anfragen griff die Zeitgrenze. Insbesondere die Morgenrunde fiel mit der kurzen Frist 14-mal auf die Kernwahl zurück. Die Zahlen beschreiben diese Aufgaben auf diesem Rechner. Die Fristen und die Freigaben im Spiel bleiben unverändert.

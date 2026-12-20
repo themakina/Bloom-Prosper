@@ -1456,6 +1456,52 @@ LOG.update(Saattiefekern="Saattiefe-Linux", Saattiefespiel="Saattiefe-Linux")  #
 PROBE_TYPES.update(Saattiefekern="Kern", Saattiefespiel="Spiel")  # ↳ Trennt Bodenwelle, Messung und Kälte von der Bedienprobe.
 EVIDENCE.update(Saattiefekern="Keimwerte, Bodenwelle, Messung, Saatplan, Kälte nach der Aussaat, Laden und Gegenproben im Linux-Kern", Saattiefespiel="Weltmenü, Saatplan mit Messen, Warnung an der Freigabe und Aussaat trotz Warnung im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang beider Prüfarten.
 
+LOG.update(Fallobstschutzkern="Hofgriffe-Linux")  # ↳ Bindet die Prüfung an den gemeinsamen Lauf.
+PROBE_TYPES.update(Fallobstschutzkern="Kern")  # ↳ Ordnet die geprüfte Ebene zu.
+EVIDENCE.update(Fallobstschutzkern="Fünf Äpfel bleiben nach Baumabbau und Laden einmal verwertbar. Eine Sichtung für zwei Apfelbäume zählt einmal. Falsche Herkunft und eine zu große Menge werden abgewiesen.")  # ↳ Beschreibt die belegte Wirkung.
+LOG.update(Tassengriffspiel="Hofgriffe-Linux")  # ↳ Bindet die Prüfung an den gemeinsamen Lauf.
+PROBE_TYPES.update(Tassengriffspiel="Spiel")  # ↳ Ordnet die geprüfte Ebene zu.
+EVIDENCE.update(Tassengriffspiel="Becher, Henkel und Untertasse öffnen die richtige Karte am gedrehten Tisch. Auf der Terrasse und im Garten bleiben beide Gedecke getrennt.")  # ↳ Beschreibt die belegte Wirkung.
+LOG.update(Topfgewinn="Hofgriffe-Linux")  # ↳ Bindet die Prüfung an den gemeinsamen Lauf.
+PROBE_TYPES.update(Topfgewinn="Kern")  # ↳ Ordnet die geprüfte Ebene zu.
+EVIDENCE.update(Topfgewinn="Am fast vollen Geleetopf stimmen tatsächlicher Zuwachs, verschüttete Menge und Überhang. Bei vollem Topf bleibt der Zuwachs null.")  # ↳ Beschreibt die belegte Wirkung.
+LOG.update(Topfvorschau="Hofgriffe-Linux")  # ↳ Bindet die Prüfung an den gemeinsamen Lauf.
+PROBE_TYPES.update(Topfvorschau="Spiel")  # ↳ Ordnet die geprüfte Ebene zu.
+EVIDENCE.update(Topfvorschau="Die Rezeptprüfung zeigt für Granatapfelgelee die verbleibende Füllmenge und den Verlust vor der Bestätigung.")  # ↳ Beschreibt die belegte Wirkung.
+LOG.update(Ratdienstspiel="Hofgriffe-Linux")  # ↳ Bindet die Prüfung an den gemeinsamen Lauf.
+PROBE_TYPES.update(Ratdienstspiel="Spiel")  # ↳ Ordnet die geprüfte Ebene zu.
+EVIDENCE.update(Ratdienstspiel="Die simulierte Fehlwahl lässt den Rat offen. Ein Dienstfehler führt zur manuellen Pflege am selben Beet. Erst nach erneuter Prüfung ist lokaler Rat ohne Wasserbuchung verfügbar.")  # ↳ Beschreibt die belegte Wirkung.
+LOG.update(Topfverlustkern="Hofgriffe-Linux")  # ↳ Bindet die Prüfung an den gemeinsamen Lauf.
+PROBE_TYPES.update(Topfverlustkern="Kern")  # ↳ Ordnet die geprüfte Ebene zu.
+EVIDENCE.update(Topfverlustkern="Abbau und Bauteilverkauf binden die Topfreste an die bestätigte Küche. Geänderte Reste erzwingen eine neue Entscheidung. Die Hofkasse erhält den Erlös genau einmal.")  # ↳ Beschreibt die belegte Wirkung.
+LOG.update(Topfverlustspiel="Hofgriffe-Linux")  # ↳ Bindet die Prüfung an den gemeinsamen Lauf.
+PROBE_TYPES.update(Topfverlustspiel="Spiel")  # ↳ Ordnet die geprüfte Ebene zu.
+EVIDENCE.update(Topfverlustspiel="Der Inspektor und die Hofkasse warnen vor dem Verlust der Topfreste. Behalten, Abbau und Verkauf werden getrennt geprüft.")  # ↳ Beschreibt die belegte Wirkung.
+LOG.update(Modellordnerspiel="Hofgriffe-Linux")  # ↳ Bindet die Prüfung an den gemeinsamen Lauf.
+PROBE_TYPES.update(Modellordnerspiel="Spiel")  # ↳ Ordnet die geprüfte Ebene zu.
+EVIDENCE.update(Modellordnerspiel="Fester Modellordner und Offline-Hinweis für drei CPU-Profile. Die Probe prüft Startargumente mit und ohne Downloadfreigabe ohne Netzabruf oder Prozessstart.")  # ↳ Beschreibt die belegte Wirkung.
+LOG.update(Zuchtfolge="Hofgriffe-Linux")  # ↳ Bindet die Prüfung an den gemeinsamen Lauf.
+PROBE_TYPES.update(Zuchtfolge="Kern")  # ↳ Ordnet die geprüfte Ebene zu.
+EVIDENCE.update(Zuchtfolge="Vier Runden Buschbohnen bis zur vierten Generation mit vier Kreuzungen und sechs Hofsorten. Der erste Rangwechsel der Auslese bleibt nach Laden wirksam. Vergleich der Widerstandskraft bei Erbsen.")  # ↳ Beschreibt die belegte Wirkung.
+LOG.update(Giessfortsetzungkern="Hofgriffe-Linux")  # ↳ Bindet die Prüfung an den gemeinsamen Lauf.
+PROBE_TYPES.update(Giessfortsetzungkern="Kern")  # ↳ Ordnet die geprüfte Ebene zu.
+EVIDENCE.update(Giessfortsetzungkern="Erneute Flächenwahl nach Abbruch auf dem Hinweg. Der Restschritt, der vorgemerkte Bedarf und die Rücklage bleiben berücksichtigt.")  # ↳ Beschreibt die belegte Wirkung.
+LOG.update(Giessfortsetzungspiel="Hofgriffe-Linux")  # ↳ Bindet die Prüfung an den gemeinsamen Lauf.
+PROBE_TYPES.update(Giessfortsetzungspiel="Spiel")  # ↳ Ordnet die geprüfte Ebene zu.
+EVIDENCE.update(Giessfortsetzungspiel="Laufende Aufträge prüfen, nach dem Abbruch erneut ziehen und fünf Ziele mit 19 l nach Laden bestätigen.")  # ↳ Beschreibt die belegte Wirkung.
+LOG.update(Abholnachtkern="Hofgriffe-Linux")  # ↳ Bindet die Prüfung an den gemeinsamen Lauf.
+PROBE_TYPES.update(Abholnachtkern="Kern")  # ↳ Ordnet die geprüfte Ebene zu.
+EVIDENCE.update(Abholnachtkern="Volle und teilweise Abholung, Mindestmenge und Kassengrenze mit Bonus. Verkauf, Abbruch, Laden und Rückgewinnung nur aus der Restmenge.")  # ↳ Beschreibt die belegte Wirkung.
+LOG.update(Abholnachtspiel="Hofgriffe-Linux")  # ↳ Bindet die Prüfung an den gemeinsamen Lauf.
+PROBE_TYPES.update(Abholnachtspiel="Spiel")  # ↳ Ordnet die geprüfte Ebene zu.
+EVIDENCE.update(Abholnachtspiel="Die Nachtvorschau zeigt bei heute ablaufender Ware den Vertragsabruf getrennt von der Kühlung. Der Aufruf bucht nichts.")  # ↳ Beschreibt die belegte Wirkung.
+LOG.update(Vasengriffspiel="Hofgriffe-Linux")  # ↳ Bindet die Prüfung an den gemeinsamen Lauf.
+PROBE_TYPES.update(Vasengriffspiel="Spiel")  # ↳ Ordnet die geprüfte Ebene zu.
+EVIDENCE.update(Vasengriffspiel="Die Keramik am versetzten Tisch bleibt nach Laden aus schräger Sicht erreichbar. Der Raum neben dem Hals bleibt frei und die davorstehende Tasse hat Vorrang.")  # ↳ Beschreibt die belegte Wirkung.
+LOG.update(Saatrampe="Hofgriffe-Linux")  # ↳ Bindet die Prüfung an den gemeinsamen Lauf.
+PROBE_TYPES.update(Saatrampe="Spiel")  # ↳ Ordnet die geprüfte Ebene zu.
+EVIDENCE.update(Saatrampe="Fünfter Posten nach Teilabholung und Laden, geänderter Saatwunsch, Rückkehr zum gespeicherten Saatplan und Aussaat nach der Restabholung.")  # ↳ Beschreibt die belegte Wirkung.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)
