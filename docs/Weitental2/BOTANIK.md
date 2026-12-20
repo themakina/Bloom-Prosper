@@ -43,7 +43,7 @@ Suche im Pflanzenbuch nach „Beta vulgaris“. Wähle bei Mangold **Vergleich m
 
 Willst du mehrfach schneiden, plane Platz für Mangold ein. Wenn du eine Lieferung erst später erfüllen möchtest, lässt dir Rote Bete mehr Zeit. Du kannst sie auch zu Bete im Glas verarbeiten.
 
-> **In Entwicklung nach Windows 1.4.0.0** · Auch Brokkoli, Grünkohl, Kohlrabi und der neue Romanesco gehören zu einer Art, *Brassica oleracea*. Nach Kohl und nach Ölrettich braucht ein Beet ein Spieljahr Pause, bevor dort wieder Kohl wächst. Die Rainfarn-Phacelia unterbricht diese Pause nicht. [Wann darf wieder Kohl ins Beet?](SPIELTIPPS.md#wann-darf-wieder-kohl-ins-beet)
+> **In Entwicklung nach Windows 1.5.0.0** · Auch Brokkoli, Grünkohl, Kohlrabi und der neue Romanesco gehören zu einer Art, *Brassica oleracea*. Nach Kohl und nach Ölrettich braucht ein Beet ein Spieljahr Pause, bevor dort wieder Kohl wächst. Die Rainfarn-Phacelia unterbricht diese Pause nicht. [Wann darf wieder Kohl ins Beet?](SPIELTIPPS.md#wann-darf-wieder-kohl-ins-beet)
 
 Wähle die [Pflanzdichte](SPIELTIPPS.md#welche-pflanzdichte-passt-zum-beet) und öffne **Kosten und Erlös**. Das Buch rechnet mit einer vollen ersten Ernte auf 4 m² zum heutigen Dorfpreis und zieht die Saatkosten ab. Bei enger Saat setzt die Vorschau Güte B an, sonst Güte A. Die angebotene Menge beeinflusst den Stückpreis. Weitere Schnitte, Wege, Dünger, Käuferbudget und Ernteausfälle musst du selbst einplanen.
 
