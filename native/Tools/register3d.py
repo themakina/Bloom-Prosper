@@ -784,6 +784,11 @@ LOG.update(Stallkern="Stallpflege-Linux", Stallspiel="Stallpflege-Linux")  # ↳
 PROBE_TYPES.update(Stallkern="Kern", Stallspiel="Spiel")  # ↳ Trennt die Stallrechnung im Kern von der Bedienung im Stallfenster.
 EVIDENCE.update(Stallkern="Futterautomat, Tanktränke, Einstreu je Feld, Brutnest und abgewiesene Manipulationen mit Laden", Stallspiel="Seite Ausstattung im Hühnerstall mit Klicks, Speichern und Laden")  # ↳ Nennt die belegten Teile der Stallpflege.
 
+# BP-066.11: Börse im Tal. Kern und Fenster stammen aus demselben Linux-Lauf.
+LOG.update(Boersekern="Boerse-Linux", Boersespiel="Boerse-Linux")  # ↳ Kurse, Meldungen und Fenster der Börse stammen aus demselben Lauf.
+PROBE_TYPES.update(Boersekern="Kern", Boersespiel="Spiel")  # ↳ Trennt die Kursrechnung im Kern von der Bedienung im Fenster.
+EVIDENCE.update(Boersekern="Vier Höfe über 120 Tage mit Kurs, Wochenmarkt, Band, Meldungen, Modellwahl samt Rückfall, Anhalten, Laden und 30 beschädigten Spielständen", Boersespiel="Talbote, Fenster mit Wochenmarkt und Meldungen, Anhalten, Fortsetzen, Hofsuche und Einschalten auf einem älteren Hof")  # ↳ Beschreibt den Umfang beider Belege.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

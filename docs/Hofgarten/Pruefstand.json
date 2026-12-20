@@ -1718,12 +1718,20 @@
       "supplement": [
         "Warumfragen-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "7eeced2ee90b6246c1a3f7ee54aa18b97727360eae22d40d9bafeb33d5bba68b",
+      "results": "627a08f8877943371aa5e48804946fb8fc7e246ae5853813451208e2d15c728e",
+      "supplement": [
+        "Stallpflege-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "7eeced2ee90b6246c1a3f7ee54aa18b97727360eae22d40d9bafeb33d5bba68b",
-  "results": "627a08f8877943371aa5e48804946fb8fc7e246ae5853813451208e2d15c728e",
+  "code": "a1312a045f8132c299ecf204d2907edf910db24b1c61822753d305f751a9f13f",
+  "results": "855b4e46be7df02196b6eb2976692e74c53ccd3208de0ef734ad8f357be350b8",
   "supplement": [
-    "Stallpflege-Linux.txt"
+    "Boerse-Linux.txt"
   ]
 }

@@ -2,7 +2,7 @@ Datei	Rolle	BP	Roslyn-Einträge	Projektverweise
 native/Checks/Metrics.cs	Altprüfung	BP-112	2	–
 native/Checks/Parity.cs	Altprüfung	BP-112	1	–
 native/Checks/Program.cs	Altprüfung	BP-112	6	–
-native/Core/Cultivation.cs	Kern	BP-032 BP-040 BP-030 BP-031 BP-034 BP-006 BP-103	44	–
+native/Core/Cultivation.cs	Kern	BP-032 BP-040 BP-030 BP-031 BP-034 BP-006 BP-103	45	–
 native/Core/Decimals.cs	Kern	BP-069 BP-122	3	–
 native/Core/Director.cs	Kern	BP-080 BP-083	14	–
 native/Core/Euro.cs	Kern	BP-069 BP-122	4	–
@@ -186,6 +186,8 @@ native/Tal/LotWindow.cs	Client	BP-063 BP-065 BP-068 BP-070 BP-071 BP-038 BP-064 
 native/Tal/Main.cs	Client	BP-003 BP-105 BP-134 BP-030 BP-031 BP-081 BP-082 BP-043 BP-006 BP-103 BP-021 BP-014 BP-017	57	–
 native/Tal/Main.tscn	Client	BP-003 BP-105 BP-134	0	–
 native/Tal/MarkPanel.cs	Client	BP-134 BP-138 BP-021	13	–
+native/Tal/MarketBoard.cs	Client	BP-066 BP-080 BP-087	12	–
+native/Tal/MarketChecks.cs	Clienttest	BP-066 BP-087	2	–
 native/Tal/MarketMotion.cs	Client	BP-065 BP-062 BP-018	4	–
 native/Tal/MarketProfile.cs	Messwerkzeug	BP-117	1	–
 native/Tal/MaterialWindow.cs	Client	BP-065 BP-021	4	–
@@ -441,6 +443,7 @@ native/TalCore/LivingWorld.cs	Kern	BP-080 BP-032 BP-022	14	–
 native/TalCore/LocalNames.cs	Kern	BP-058 BP-081 BP-082 BP-084	5	–
 native/TalCore/LocalReasoning.cs	Kern	BP-081 BP-084	48	–
 native/TalCore/LotReview.cs	Kern	BP-063	20	–
+native/TalCore/MarketCourse.cs	Kern	BP-066 BP-080 BP-086	59	–
 native/TalCore/MarketHall.cs	Kern	BP-065 BP-062	31	–
 native/TalCore/Microclimate.cs	Kern	BP-032 BP-103 BP-106 BP-018 BP-021 BP-046	45	–
 native/TalCore/Midnight.cs	Kern	BP-004 BP-069 BP-065 BP-115 BP-066	3	–
@@ -570,6 +573,8 @@ native/TalTests/LogicAudit.cs	Kerntest	BP-121 BP-110 BP-025 BP-065 BP-115 BP-066
 native/TalTests/LogisticsMatrix.cs	Kerntest	BP-117	16	–
 native/TalTests/LogisticsTests.cs	Kerntest	BP-068 BP-064 BP-066 BP-115	24	–
 native/TalTests/LotChecks.cs	Kerntest	BP-063	5	–
+native/TalTests/MarketBalance.cs	Kerntest	BP-066 BP-080	3	–
+native/TalTests/MarketTests.cs	Kerntest	BP-066 BP-080	19	–
 native/TalTests/MigrationTests.cs	Kerntest	BP-111	6	–
 native/TalTests/MorningTests.cs	Kerntest	BP-024 BP-115	12	–
 native/TalTests/OrchardTests.cs	Kerntest	BP-034	6	–
