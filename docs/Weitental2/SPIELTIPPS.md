@@ -1076,6 +1076,8 @@ Auch Grabegabel beim Räumen (+22 %), Rundsichel beim Mähen (+19 %), Bestäubun
 
 Ab 70 % ist Wartung fällig. Bei 100 % geht die Arbeit im normalen Tempo weiter. Warte, bis keine passende Arbeit mehr ansteht. Wähle dann **Warten** für 5 % oder bei Ausfall **Reparieren** für 20 % des regulären Kaufpreises. Bei der Gießbrause sind das 0,29 € oder 1,15 €. Schaltest du die Regel aus, behält das Werkzeug seinen Verschleiß und bringt wieder den vollen Zeitvorteil.
 
+**Lohnt sich die Wartung heute?** Öffne bei aktivem Verschleiß **Hofbuch → Betrieb → Prognose → Wartung**. Vergleiche die fälligen Arbeiten am ganzen Hof mit den Kosten, wenn du bis morgen wartest. Der Vergleich nimmt für die Nacht den aktuellen Kühlplan an und rechnet ohne weitere Werkzeugeinsätze. Eine einzelne Kühlzelle bei 99 % kostet heute 2,63 € Wartung, nach dem Ausfall 10,50 € Reparatur. Wähle rechts das Gerät. Über **Zur Kühlanlage** oder **Zu den Werkzeugen** kommst du zum Auftrag. Erst dort bestätigst du die Zahlung. **Zur Prognose** zeigt den verbleibenden Bedarf.
+
 **Standort prüfen** · Suche im Hofatlas nach dem Bodenthermometer, dem Bodenfeuchtemesser oder dem Regenmesser. Wechsle zwischen deinen Freilandbeeten und öffne die Standortkarte. Du brauchst dafür kein Gerät zu kaufen. Die Wasserprobe misst den pH-Wert des Gießwassers. Der Boden-pH bleibt offen.
 
 ### Vom Saatplan zum Verkauf

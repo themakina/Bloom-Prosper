@@ -245,6 +245,30 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(V.Finish().Ok&&V.Deal==null&&V.F.Reports[^1].Log.Expense.GetValueOrDefault("Vertragsstrafe")>0,"Tatsächlicher Fehlabend der Mühle");  // ↳ Der vorher angezeigte Abend fällt ohne Ersatz wirklich aus.
         GD.Print("OK ABHOLVORRANG 3D · Zwei Kürbisse, Gasthof und Mühle · Gebot abgebrochen und bestätigt · nach Laden nur Tag 3 verfehlt");  // ↳ Belegt den gemeinsamen Weg aus Handel und Vertragsprüfung.
     }  // ↳ Ende der konkurrierenden Zusagen.
+    IEnumerable<int> ServiceBudgetChecks(){  // ↳ Vom Vergleich zu zwei echten Zahlungen mit Rückweg und neuer Reihenfolge.
+        phase="Wartungsprognose";int font=Desk.Text;Desk.Text=120;const string tool="werk.brause";  // ↳ Bei großer Schrift und gleichzeitigem Abholplan prüfen.
+        LoadWorld(Valley.Create(263));yield return 0;V.F.Money=500;  // ↳ Eigener Hof ohne fremde Ausgaben.
+        Must(V.Build("shed",new(4,3)).Ok,"Wartungsschuppen");int site=V.At(new(4,3))!.Id;  // ↳ Tatsächlicher Anlagenstandort.
+        Must(V.Install(site).Ok&&V.SetUpkeepRule(true).Ok&&V.Checkout(V.QuoteBasket([new(tool,1)])).Ok&&V.CollectGoods().Ok,"Kühlzelle und Brause");Drain();  // ↳ Erst am Hof stehen beide Positionen zur Verfügung.
+        Must(V.SignDeal(V.DealQuote("radish"),true).Ok,"Abholungen bleiben erreichbar");  // ↳ Eine vorhandene Abholung darf der neuen Taste nicht weichen.
+        V.S.Upkeep!.Wear[site]=99;V.S.Upkeep.Tools=new(){[tool]=70};  // ↳ Grenzstand unmittelbar vor einer teureren Reparatur.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;var saved=ValleyStore.Encode(V);decimal cash=V.F.Money;  // ↳ Der Vergleich beginnt auf einem gültigen geladenen Hof.
+        Open("ledger");yield return 0;Hit("Betrieb");yield return 0;Hit("Prognose");yield return 0;Ui.AuditPremium();  // ↳ Üblicher Einstieg aus dem Hofbuch.
+        Hit("Abholungen");yield return 0;Hit("Wartungsprognose");yield return 0;yield return 0;Ui.AuditPremium();  // ↳ Abholungen sind eine unabhängige Alternative.
+        Must(Ui.ShownPickup==null&&Ui.ShownServicePlan is {Today:2.92m,Tomorrow:10.79m}&&Ui.ShownServiceItem?.Site==site,"Beide Beträge und zuerst die gefährdete Kühlung");  // ↳ Keine doppelte Ausgabe.
+        Hit("Zur Kühlanlage");yield return 0;yield return 0;Ui.AuditPremium();  // ↳ Zum vorhandenen Wartungsknopf.
+        Must(Ui.ColdTab==2&&Ui.HasAction("Wartung")&&saved.SequenceEqual(ValleyStore.Encode(V)),"Vergleich und Wechsel ohne Buchung");  // ↳ Erst der folgende Klick darf zahlen.
+        Hit("Wartung");yield return 0;Hit("Zur Prognose");yield return 0;yield return 0;  // ↳ Die gewartete Anlage wandert in der Liste nach hinten.
+        Must(Ui.ShownServiceItem is {Wear:0} item&&item.Site==site&&Ui.ShownServicePlan?.Today==.29m&&V.F.Money==cash-2.63m,"Bemerkte Anlage und offener Werkzeugpreis");  // ↳ Neue Reihenfolge darf das Ziel nicht wechseln.
+        Choose("upkeep.order",0);yield return 0;Must(Ui.ShownServiceItem?.Tool==tool,"Jetzt Brause ausgewählt");  // ↳ Bleibende Wartung gezielt auswählen.
+        Hit("Zu den Werkzeugen");yield return 0;yield return 0;Ui.AuditPremium();Hit("Werkzeug warten "+tool);yield return 0;  // ↳ Der Werkzeugauftrag bleibt die einzige Buchungsstelle.
+        Hit("Zur Prognose");yield return 0;yield return 0;  // ↳ Nur die abgearbeitete Vorschau muss leer sein.
+        Must(Ui.ShownServicePlan is {Today:0,Tomorrow:0}&&Ui.ShownServiceItem?.Tool==tool&&V.F.Money==cash-2.92m,"Zwei Zahlungsvorgänge statt einer Sammelbuchung");  // ↳ Die Schaltfläche selbst bucht nicht.
+        Hit("Wartungsprognose");yield return 0;Must(Ui.ShownServicePlan==null&&Ui.HasAction("Abholungen"),"Zurück zum Kassenvergleich");  // ↳ Kein versteckter Wechsel in eine andere Prognose.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Entnommene Beträge müssen dauerhaft übereinstimmen.
+        Must(V.ServiceOutlook().Today==0&&V.F.Log.Expense["Instandhaltung"]==2.92m&&V.S.Upkeep!.Services==2,"Beide Wartungen nach Laden");  // ↳ Einmal je Gerät.
+        Desk.Text=font;GD.Print("OK WARTUNGSPLAN 3D · 120 % Schrift, Abholungen, Wartung statt Reparatur, beide Aufträge mit Rückkehr, 2,92 € nach Laden");  // ↳ Eigener Bediennachweis.
+    }  // ↳ Ende der Kostenprobe.
     IEnumerable<int> PickupBudgetChecks(){  // ↳ Der Finanzvergleich muss auch bei einem zweiten Vertrag auf die richtige Seite führen.
         phase="Abholbudget";int previous=Desk.Text;Desk.Text=120;LoadWorld(Valley.Create(263));yield return 0;  // ↳ Fünf tägliche Termine und ein weiterer Betrieb am letzten Abend der Woche.
         var first=V.DealQuote("pumpkin",new(5,1){Start=1},quantity:1,buyer:"inn");Must(V.SignDeal(first).Ok,"Abholungen an Tag zwei bis sechs");  // ↳ Die fünfte Pflicht steht auf der zweiten Seite.
@@ -1313,6 +1337,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         foreach(int frame in DealCycleChecks())yield return frame;  // ↳ Prüft zusätzlich die Wahl und die laufenden Termine nach dem Laden.
         foreach(int frame in ColdContractChecks())yield return frame;  // ↳ Kühllager und Hausabholung gemeinsam prüfen.
         foreach(int frame in ReservedSaleChecks())yield return frame;  // ↳ Auch ein frei gewähltes Gebot muss den zweiten Abnehmer beachten.
+        foreach(int frame in ServiceBudgetChecks())yield return frame;  // ↳ Freiwillige Kosten mit den späteren Buchungen abgleichen.
         foreach(int frame in PickupBudgetChecks())yield return frame;  // ↳ Die alternative Vorschau für die kommenden sieben Tage mit der Vertragskarte abgleichen.
         foreach(int frame in StakeChecks())yield return frame;  // ↳ Freiwillige Bonus- und Strafwahl vor der Laufzeitprobe prüfen.
         foreach(int frame in LongSeriesChecks())yield return frame;  // ↳ Die größte Zahl an Abenden und den Rückweg zum Wochenplan prüfen.
