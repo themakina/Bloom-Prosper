@@ -121,6 +121,12 @@ Die mitgelieferte **Bildvergleich.ps1** startet standardmäßig Mittel und Hoch 
 
 Bei der [automatischen Prüfung](../../native/Tools/bildvergleich.py) vergleichen wir Spielzustand, Kameraposition und Messbedingungen. Der Kurzlauf umfasst je sechs Aufwärmbilder und zwölf gemessene Bildzeiten. Die Wechselprobe beobachtet Speicher, Knoten und Ressourcen über vier Runden mit je sechs Orten. [Ergebnisse und Grenzen](TESTING.md)
 
+## Fotofokus und Kameraschwenk
+
+Im Entwicklungsstand misst die Kamera den Abstand zum Ziel erst nach der Ausweichbewegung über Gelände und Dächern. Die Fotoansicht verwendet ihn für die Hintergrundunschärfe. Bei einem harten Richtungswechsel, über 100 ms Bildabstand und in der Fotoansicht setzt die Bewegungsunschärfe aus.
+
+`--tal-check --tal-objektiv` prüft das Material bei einer Dachquerung, Zoom mit Mausrad und Touchpad, F10, ruhigem Schwenk und Kameraschnitt. Für die Bildprobe mit `--tal-view --tal-diagnose=dachfokus --tal-diagnose=objektiv-neutral` denselben Dachausschnitt mit und ohne Fotofokus vergleichen. Sichtprüfung und Messung auf einer Windows-Grafikkarte bleiben offen.
+
 ## Rendererentscheidung
 
 Compatibility bleibt die Voreinstellung. Bei einer 3D-Auflösung ungleich 100 % verzichtet der Farbpass unter OpenGL auf die Tiefenkopie. Zusätzliche Kontaktschatten, lokale Lichtstrahlen und Tiefenschärfe benötigen dort 100 %. Sonnenlicht, Schattenkarten, Nebel und Tonwerte bleiben aktiv. Fenster nutzen in Compatibility eine kleine Lichtquelle an der Brüstung. [Forward+](https://github.com/themakina/Bloom-Prosper/blob/35a8d9848af2b0c293346ce62046e2ed3c89d78fda5868a9af235619848ed432/docs/Weitental2/Tests30/Natur/Forward.txt) und [Vulkan Mobile](https://github.com/themakina/Bloom-Prosper/blob/35a8d9848af2b0c293346ce62046e2ed3c89d78fda5868a9af235619848ed432/docs/Weitental2/Tests30/Natur/Mobile.txt) nutzen gerichtete Lichtkegel. Der optionale Start über **Forward-Plus.cmd** ermöglicht zusätzlich indirektes Licht, Spiegelungen im Bildraum und räumlichen Nebel je nach Einstellung.

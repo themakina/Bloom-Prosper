@@ -1587,6 +1587,8 @@ Mit **Auswahl** lassen sich auch die kleinen Marken über Apfelbaum, Hühnerstal
 
 Unter **Menü → Grafik und Leistung** kannst du zwischen sechs Profilen bis **Ultra+** wechseln und 30 Werte einzeln ändern. Wenn das Spiel ruckelt, senke zuerst **Schattenkarte** oder **Wiesendichte**. Wachstum und Ernte bleiben gleich. **F3** zeigt Messwerte an. Mit **F7** speicherst du sie lokal. Für zusätzliche Kontaktschatten und Tiefenschärfe stelle unter Compatibility die 3D-Auflösung auf 100 %.
 
+**In Entwicklung** · Wähle **Tiefenschärfe → Nur mit F10** und drücke **F10**. Weicht die Kamera beim Zoomen über ein Dach aus, folgt die Schärfe weiter deinem Ziel. Mit **F10** kehrst du zur scharfen Spielansicht zurück. Für einen weichen Schwenk wähle **Kameraschwenk → Leicht verwischt**. Das Foto bleibt dabei ruhig.
+
 ## Weitere Spielhilfen
 
 Hier findest du die einzelnen Arbeitsschritte nach Thema.

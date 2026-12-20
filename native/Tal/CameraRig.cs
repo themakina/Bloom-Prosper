@@ -6,6 +6,7 @@ public partial class WorldView  // ↳ Definiert die Klasse WorldView
 {  // ↳ Beginn von WorldView
     const float NearOrbit=1.15f, FarOrbit=110;  // ↳ Legt NearOrbit, FarOrbit vom Typ float an
     Vector3 focusVelocity;  // ↳ Legt focusVelocity vom Typ Vector3 an
+    float lensRange;  // ↳ Die tatsächliche Entfernung zum Ziel kann über einem Dach größer als der Zoomradius sein.
     float zoomVelocity,followHeight,clearance;  // ↳ Legt zoomVelocity, followHeight, clearance vom Typ float an
     bool flight;  // ↳ Legt flight vom Typ bool an
     float facadeHeight;  // ↳ Legt facadeHeight vom Typ float an
@@ -210,7 +211,8 @@ public partial class WorldView  // ↳ Definiert die Klasse WorldView
         Eye.Position=eye;  // ↳ Setzt Eye.Position auf eye
         land.CullMeadow(eye);  // ↳ Ruft land.CullMeadow mit eye auf
         Eye.LookAt(aim);  // ↳ Ruft Eye.LookAt mit aim auf
-        RenderingServer.GlobalShaderParameterSet("bp_focus",new Vector4(aim.X,aim.Y,aim.Z,eye.DistanceTo(aim)));  // ↳ Ruft RenderingServer.GlobalShaderParameterSet auf
+        lensRange=eye.DistanceTo(aim);  // ↳ Erst nach Bodenfreiheit und Dachausweichbewegung messen.
+        RenderingServer.GlobalShaderParameterSet("bp_focus",new Vector4(aim.X,aim.Y,aim.Z,lensRange));  // ↳ Ruft RenderingServer.GlobalShaderParameterSet auf
         RevealPlayer(v,eye,dt,instant);  // ↳ Ruft RevealPlayer auf
     }  // ↳ Ende von Camera
 
