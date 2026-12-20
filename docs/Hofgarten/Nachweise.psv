@@ -1023,3 +1023,40 @@ tischteile|TalCore/ChairFinish.cs|TalTests/ChairFinishTests.cs|Tischteile|OK TER
 tischvase|TalCore/Floristry.cs|TalTests/VaseTests.cs|Tischvase|OK TISCHVASE ·|FreeTable
 kuebelwahl|Tal/Planner.cs|Tal/ChairChecks.cs|Kuebelwahl|OK TISCHTEILE 3D ·|PatioPieceChecks
 mustermass|Tal/ChairFinishView.cs|Tal/ChairChecks.cs|Mustermass|OK MUSTERTRANSFER 3D ·|SampleAndPatternChecks
+mittelgang|TalCore/Activity.cs|TalTests/BotanyTests.cs|Mittelgangkern|OK MITTELGANG ·|GlassVisit
+mittelgang3d|Tal/Planner.cs|Tal/GardenChecks.cs|Mittelgangspiel|OK MITTELGANG 3D ·|AisleChecks
+arbeitsfrist|TalCore/CrewWork.cs|TalTests/WorkforceTests.cs|Fristarbeitkern|OK ARBEITSFRIST ·|DeadlinePriority
+arbeitsfrist3d|Tal/StaffWindow.cs|Tal/StaffChecks.cs|Fristarbeitspiel|OK ARBEITSFRIST 3D ·|StaffChecks
+werkzeugpflege|TalCore/Upkeep.cs|TalTests/HallTests.cs|Werkzeugpflegekern|OK WERKZEUGPFLEGE ·|ToolService
+werkzeugpflege3d|Tal/EnterpriseWindow.cs|Tal/EnterpriseChecks.cs|Werkzeugpflegespiel|OK WERKZEUGPFLEGE 3D ·|EnterpriseChecks
+pflegeverkehr|TalCore/CarePlanner.cs|TalTests/WorldMindTests.cs|Pflegeverkehrkern|OK PFLEGEVERKEHR ·|SharedRoute
+pflegeverkehr3d|Tal/DayPlanner.cs|Tal/MorningChecks.cs|Pflegeverkehrspiel|OK PFLEGEVERKEHR 3D ·|CareTrafficChecks
+jahresrueckblick|TalCore/BloomMemory.cs|TalTests/DealTests.cs|Jahresrueckblick|OK ZEHNJAHRESRÜCKBLICK ·|RecallDecade
+gespraechssuche|Tal/DeviceWindow.cs|Tal/MindChecks.cs|Gespraechssuche|OK GESPRÄCHSSUCHE ·|MindChecks
+kundenwechsel|TalCore/NeighbourBid.cs|TalTests/IntelligenceTests.cs|Kundenwechsel|OK KUNDENWECHSEL ·|CompareHouseholds
+gebotsvergleich|Tal/TalkWindow.cs|Tal/MindChecks.cs|Gebotsvergleich|OK GEBOTSVERGLEICH ·|MindChecks
+parallelrueckblick|TalCore/BloomMemory.cs|TalTests/DealTests.cs|Parallelrueckblick|OK PARALLELRÜCKBLICK ·|RecallParallel
+rundenerloes|TalCore/BloomMemory.cs|TalTests/IntelligenceTests.cs|Rundenerloes|OK RUNDENERLÖS ·|RoundBenefit
+rundenvergleich|Tal/TalkWindow.cs|Tal/MindChecks.cs|Rundenvergleich|OK RUNDENVERGLEICH ·|MindChecks
+winterbummel|TalCore/QuarterWalks.cs|Tal/HallChecks.cs|Winterbummel|OK WINTERBUMMEL 3D ·|WinterQuarterChecks
+saisonvorlauf|TalCore/SupplyChain.cs|TalTests/HallTests.cs|Saisonvorlauf|OK SAISONVORLAUF ·|SeasonalRange
+saisonpause|Tal/StoreWindow.cs|Tal/HallChecks.cs|Saisonpause|OK SAISONPAUSE 3D ·|ShelfPauseChecks
+restposten|TalCore/Bargains.cs|TalTests/HallTests.cs|Restposten|OK RESTPOSTEN ·|ShelfSaleChecks
+restpostenspiel|Tal/StoreWindow.cs|Tal/HallChecks.cs|Restpostenspiel|OK RESTPOSTEN 3D ·|ShelfSalePlay
+arbeitsliste3d|Tal/Operations.cs|Tal/QualityChecks.cs|Arbeitsliste|OK ARBEITSLISTE 3D ·|WorkListChecks
+hofpostgruppe|Tal/BulletinCard.cs|Tal/QualityChecks.cs|Hofpostgruppe|OK HOFPOSTGRUPPE ·|WorkListChecks
+kaufwoche|Tal/BuildReviewWindow.cs|Tal/BuildReviewChecks.cs|Kaufwoche|OK KAUFWOCHE ·|ExpenseChecks
+ausgabenwahl|Tal/DecisionGuide.cs|Tal/BuildReviewChecks.cs|Ausgabenwahl|OK AUSGABENWAHL ·|ExpenseChecks
+technikweg|Tal/DecisionGuide.cs|Tal/BuildReviewChecks.cs|Technikweg|OK TECHNIKWEG ·|ObjectAdviceChecks
+bodenweg|Tal/DecisionGuide.cs|Tal/BuildReviewChecks.cs|Bodenweg|OK BODENWEG ·|ObjectAdviceChecks
+totholz94|TalCore/Succession.cs|TalTests/HabitatTests.cs|Totholzkern|OK TOTHOLZ ·|BranchLitter
+holzkarte94|Tal/NatureInspector.cs|Tal/GroundMoistureChecks.cs|Holzkartespiel|OK HOLZKARTE ·|GroundMoistureChecks
+mindestertrag94|TalCore/Individuals.cs|TalTests/HabitatTests.cs|Mindestertragkern|OK MINDESTERTRAG ·|LastCrown
+ausfallwahl94|Tal/SpecimenPage.cs|Tal/PremiumChecks.cs|Ausfallwahlspiel|OK AUSFALLWAHL ·|LossChecks
+blattzeichen94|Tal/PlantSignals.cs|Tal/PremiumChecks.cs|Blattzeichenspiel|OK BLATTZEICHEN ·|LeafViewChecks
+langfrist|TalCore/Deals.cs|TalTests/DealTests.cs|Langfristkern|OK LANGFRIST ·|WideDates
+langfrist3d|Tal/VillageMarket.cs|Tal/EnterpriseChecks.cs|Langfristspiel|OK LANGFRIST 3D ·|DealFirstChecks
+parallelabholung|TalCore/Deals.cs|TalTests/DealTests.cs|Parallelabholungkern|OK PARALLELABHOLUNG ·|ParallelPickups
+parallelabholung3d|Tal/VillageMarket.cs|Tal/EnterpriseChecks.cs|Parallelabholungspiel|OK PARALLELABHOLUNG 3D ·|ParallelDealChecks
+vertragsende|TalCore/Deals.cs|TalTests/DealTests.cs|Vertragsendekern|OK VERTRAGSENDE ·|EndAfterNext
+vertragsende3d|Tal/VillageMarket.cs|Tal/EnterpriseChecks.cs|Vertragsendespiel|OK VERTRAGSENDE 3D ·|EndAgreementChecks
