@@ -141,6 +141,17 @@ public partial class Main  // ↳ Definiert die Klasse Main
         int who=V.Bids(stall,"apple",1,1,0).First(b=>b.Accepts).Person;  // ↳ Initialisiert who mit V.Bids(stall,"apple",1,1,0).First(b=>b…
         var cash=V.F.Money;var wallet=V.S.People[who].Wallet;  // ↳ Initialisiert cash mit V.F.Money
         Hit("Verhandeln "+who);yield return 0;  // ↳ Ruft Hit mit "Verhandeln "+who auf
+        var unchanged=ValleyStore.Encode(V);var field=Ui.Widget<LineEdit>("talk.price");  // ↳ Eine offene Eingabe von einem abgesendeten Wunsch unterscheiden.
+        field.Text="0,01";field.EmitSignal(LineEdit.SignalName.TextChanged,field.Text);yield return 0;  // ↳ Ein extrem niedriger ungesendeter Entwurf.
+        Hit("Andere Gebote");yield return 0;controls+=Ui.AuditPremium();  // ↳ Alle sichtbaren Alternativen über die Bedienung prüfen.
+        var competitor=Ui.OtherOffers!.First();  // ↳ Echte erreichbare Alternative aus der gezeichneten Reihenfolge.
+        Must(competitor.Actor!=who&&competitor.Bid.Total>.01m&&!Ui.HasAction("Lieferung zusagen"),"Eigene Erstgebote ohne Entwurf");  // ↳ Das Feld hat noch keinen Einfluss.
+        Hit("Zum Gespräch");yield return 0;Must(Ui.Widget<LineEdit>("talk.price").Text=="0,01","Entwurf beim Vergleich erhalten");  // ↳ Auch ein Abbruch der Auswahl ist möglich.
+        Hit("Andere Gebote");yield return 0;Hit("Haushalt wechseln "+competitor.Actor);yield return 0;yield return 0;  // ↳ Die gewünschte Gegenpartei ausdrücklich öffnen.
+        Must(Ui.OtherOffers==null&&Ui.Widget<LineEdit>("talk.price").Text!="0,01","Sichtbarer Wechsel ohne fremden Preisentwurf");  // ↳ Die übermittelte Vorgabe bleibt maßgeblich.
+        Hit("Preis erklären");yield return 0;  // ↳ Der neue Stückpreis muss nachvollziehbar bleiben.
+        Must(Ui.TalkPriceView.Sum(p=>p.Amount)==competitor.Bid.Total&&unchanged.SequenceEqual(ValleyStore.Encode(V)),"Wechsel ohne Zusage und Buchung");  // ↳ Rechenweg am neuen Haushalt prüfen.
+        GD.Print("OK GEBOTSVERGLEICH · Erstgebot, ungesendeter Preis, Rückkehr, gewählter Haushalt und Betrag ohne Buchung");  // ↳ Keine Bewohnerdaten ins Protokoll aufnehmen.
         Hit("Zurück zu den Geboten");yield return 0;Must(V.Experience(who)==null,"Unverbindliche Auskunft");  // ↳ Löst „Zurück zu den Geboten“ im Test aus
         Hit("Verhandeln "+who);yield return 0;  // ↳ Ruft Hit mit "Verhandeln "+who auf
         var edit=Ui.Widget<LineEdit>("talk.price");  // ↳ Initialisiert edit mit Ui.Widget<LineEdit>("talk.price")
