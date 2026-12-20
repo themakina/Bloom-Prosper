@@ -41,7 +41,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         }  // ↳ Ende der Preisprüfung.
         return smallerQuote;  // ↳ Die Freigabe erfolgt weiterhin über den normalen Marktverkauf.
     }  // ↳ Ende der Teilmengenprüfung.
-    sealed record ReleaseQuestion(Valley Farm,int Revision,int Day,string Panel,string ActionLabel,TradeLoss Loss,Func<TradeLoss?> Check,Action Accepted);  // ↳ Ausschließlich ein flüchtiger Entwurf in der geöffneten Ansicht.
+    sealed record ReleaseQuestion(Valley Farm,int Revision,int Day,string Panel,string ActionLabel,string AcceptLabel,TradeLoss Loss,Func<TradeLoss?> Check,Action Accepted);  // ↳ Ausschließlich ein flüchtiger Entwurf in der geöffneten Ansicht.
     ReleaseQuestion? release;  // ↳ Ein früherer Klick ist kein allgemeiner Verzicht auf Vertragsware.
     internal TradeLoss? PendingLoss=>release?.Loss;  // ↳ Bezieht sich auf die tatsächlich angezeigte Rückfrage.
     internal bool KeepCargo(){  // ↳ Eine offene Rückfrage verwerfen, ohne das Gespräch oder die Mengenauswahl zu schließen.
@@ -49,11 +49,16 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende des Abbruchs.
     void OfferAfterCheck(Trade offer,Action confirmed)=>ReleaseAfterCheck(  // ↳ Hausanfrage, Markt und persönliche Gebote verwenden dieselbe Kontrolle.
         $"{offer.Units} × {Product(offer.K)} für {Euro.Show(offer.Price)}",()=>V.SaleLoss(offer),confirmed);  // ↳ Der schon angebotene Preis und die Ladung bleiben unverändert.
-    void ReleaseAfterCheck(string action,Func<TradeLoss?> check,Action confirmed){  // ↳ Nur ein zusätzlicher Fehlbestand braucht eine zweite ausdrückliche Entscheidung.
+    void ReleaseAfterCheck(string action,Func<TradeLoss?> check,Action confirmed,string accept="Trotz Lücke verkaufen"){  // ↳ Nur ein zusätzlicher Fehlbestand braucht eine zweite ausdrückliche Entscheidung.
         if(release!=null)return;  // ↳ Ein Doppelklick auf den ursprünglichen Auftrag ist keine Freigabe.
         if(check() is not {} risk){confirmed();return;}  // ↳ Bei freier Ware bleibt der gewohnte direkte Weg erhalten.
-        release=new(V,V.Revision,F.Day,App.Panel,action,risk,check,confirmed);  // ↳ Eine einzelne Entscheidung genau an den gezeigten Hof und Auftrag binden.
+        release=new(V,V.Revision,F.Day,App.Panel,action,accept,risk,check,confirmed);  // ↳ Eine einzelne Entscheidung genau an den gezeigten Hof und Auftrag binden.
     }  // ↳ Ende der Freigabevorbereitung.
+    void CheckDispatch(string action,IEnumerable<int> units,Action confirmed){  // ↳ Tour, Lagerwechsel und Zutaten greifen auf dieselben freien Stücke zu.
+        if(V.Deal==null){confirmed();return;}  // ↳ Ohne Verpflichtung genügt die gewohnte Auftragsprüfung.
+        var chosenLots=units.ToArray();  // ↳ Je Einheit eine Kennung festhalten, auch bei mehreren Stücken derselben Charge.
+        ReleaseAfterCheck(action,()=>V.CargoLoss(chosenLots),confirmed,"Trotz Lücke beauftragen");  // ↳ Auch Umlagern und Kochen können die spätere Abholung verhindern.
+    }  // ↳ Ende der Auftragsprüfung.
     void ReleaseCard(ReleaseQuestion ask){  // ↳ Die früheste durch den Verkauf verschlechterte Verpflichtung mit ihren wirklichen Bedingungen zeigen.
         var risk=ask.Loss;var d=risk.Contract;  // ↳ Ein zweiter Betrieb derselben Ware darf nicht mit dem früheren verwechselt werden.
         Modal(397,201,806,492,"Vor der Freigabe","Vertragsware abgeben?",false);  // ↳ Keine Bedienung der verdeckten Auswahl.
@@ -63,7 +68,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         T($"Abholung aus Lager · {risk.PreviousPickup} → {risk.ExpectedPickup} Stück · insgesamt fehlen {risk.Missing}",432,469,736,17,Ink);  // ↳ Auch eine volle oder anteilige Mindestabnahme wird berücksichtigt.
         Hint($"Ohne Ersatz drohen bis zu {Euro.Show(d.Penalty)} Strafe an diesem Abend. Spätere Abende können ebenfalls betroffen sein. Künftige Ernten sind hier nicht eingerechnet.",432,508,736,Ink,17,24);  // ↳ Kein vorweggenommener Ausfall und keine zweite Strafe aus einem Plansaldo.
         CancelButton(432,606,320,51,"Ware behalten",()=>KeepCargo());  // ↳ Menge und Kundenauswahl bleiben bestehen.
-        ConfirmButton(766,606,402,51,"Trotz Lücke verkaufen",()=>{  // ↳ Erst diese Handlung erlaubt das Übergehen der früheren Zusage.
+        ConfirmButton(766,606,402,51,ask.AcceptLabel,()=>{  // ↳ Erst diese Handlung erlaubt das Übergehen der früheren Zusage.
             if(!ReferenceEquals(release,ask))return;release=null;  // ↳ Eine Wiederholung des alten Tastendrucks bleibt ohne Wirkung.
             if(ask.Farm!=V||ask.Day!=F.Day||ask.Panel!=App.Panel||ask.Revision!=V.Revision||ask.Check()!=ask.Loss){  // ↳ Veränderte Gefahr vor dem ersten Auftrag verwerfen.
                 RetrySaleNotice();return;  // ↳ Im Ursprungsfenster das aktualisierte Angebot prüfen.
