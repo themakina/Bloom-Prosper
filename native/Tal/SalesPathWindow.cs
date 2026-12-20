@@ -33,7 +33,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         const int perPage=6;  // ↳ Initialisiert perPage mit 6
         string who=(draft.Staff?V.Helper:V.Player).Name;  // ↳ Initialisiert who mit (draft.Staff?V.Helper:V.Player).Name
         T("Absatz vergleichen",x,208,360,26,Ink,false,true);  // ↳ Zeichnet den Text „Absatz vergleichen“
-        T(who+"   ·   "+V.DepotName(draft.Source)+(draft.Lot==0?"":"   ·   #"+draft.Lot),493,208,674,18,Green,false,false,true);  // ↳ Ruft T auf
+        T(who+"   ·   "+V.DepotName(draft.Source)+(draft.Lot==0?"":"   ·   #"+draft.Lot),493,208,draft.Source>0?448:674,18,Green,false,false,true);  // ↳ Lässt bei Kühlware Platz für die direkte Rückplanung.
+        if(draft.Source>0)Button(960,187,221,42,"Ins Haus planen",()=>{  // ↳ Vor dem Markt muss die Ware im Haus liegen.
+            draft=draft with{Target=0};quoted=null;FreightTab(0);  // ↳ Behält Quelle, Charge und Menge im unbestätigten Entwurf.
+        },size:16,advice:"Plane die Umlagerung ins Haus. Erst danach kannst du die Ware zum Markt bringen.");  // ↳ Die Fahrt beginnt erst nach Freigabe.
         Button(1193,187,236,42,"Zur Tourplanung",()=>FreightTab(0));  // ↳ Bietet „Zur Tourplanung“ als Aktion an
         if(dayOffers!.Options.Count==0){  // ↳ Führt den Zweig aus, wenn dayOffers!.Options.Count==0
             T("Keine passende Übergabe",x,320,726,28,Ink,false,true);  // ↳ Zeichnet den Text „Keine passende Übergabe“

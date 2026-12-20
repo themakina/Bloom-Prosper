@@ -83,11 +83,33 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(V.PendingPurchase==null&&V.InStore("pea")==0,"Liste ist kein Auftrag");  // ↳ Kontrolliert den unverbindlichen Einkaufsentwurf.
         foreach(var frame in SettleAndCarry())yield return frame;  // ↳ Bezahlt über die Kasse und holt die Saat ab.
         decimal balance=V.F.Money;LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Startet nach der Entladung neu.
-        Crop="radish";Density=0;SwitchTool("sow");yield return 0;Hit("Saatplan öffnen");yield return 0;  // ↳ Ein abweichender Menüzustand muss dem gemerkten Entwurf weichen.
+        Crop="radish";Density=0;SwitchTool("sow");yield return 0;  // ↳ Beginnt nach dem Laden bewusst ohne ausgewählten Bereich.
+        Hit("Saatgut nachkaufen");yield return 0;  // ↳ Öffnet die freie Mengenplanung trotz vorhandenem Erbsenplan.
+        World.Focus(new(2,0,2),12);World.Pitch=1.25f;World.Yaw=0;World.Camera(V,0,true);yield return 0;  // ↳ Richtet die Kamera so aus, dass beide Flächen frei anklickbar sind.
+        int free=V.FreeSeed("radish");  // ↳ Verfügbare Saat macht einen versehentlichen Direktauftrag erkennbar.
+        Must(free>=3&&Ui.HasAction("Alle freien Beete"),"Saatbedarf · Freie Planung mit genügend Radieschen");  // ↳ Kein vorausgewähltes Ziel darf die Mengenkarte ersetzen.
+        Mouse(Soil(right));MouseAt(Soil(left));MouseAt(Soil(right),false);yield return 0;  // ↳ Klick und Flächenauswahl dürfen auch ohne Ziel keine Saat binden.
+        Must(!V.Busy&&Drag==null&&V.FreeSeed("radish")==free&&V.Diary.Sowing?.Site==right&&V.F.Money==balance,"Saatbedarf · Weltklick ohne Ziel");  // ↳ Bewahrt auch das bestehende Vorhaben einer anderen Kultur.
+        Hit("Zur Saatwahl");yield return 0;Hit("Saatplan öffnen");yield return 0;  // ↳ Wechselt vom allgemeinen Bedarf zurück zum gespeicherten Zuschnitt.
         Must(Crop=="pea"&&Density==1&&Selected==right&&V.FreeSeed("pea")==6&&!V.Busy,"Rückkehr zur Teilfläche");  // ↳ Nur die Vorschau ist aktiv.
+        World.Focus(new(2,0,2),12);World.Pitch=1.25f;World.Yaw=0;World.Camera(V,0,true);yield return 0;  // ↳ Bringt beide Teilflächen neben dem geöffneten Saatplan in Reichweite.
+        Vector2 Soil(int id){  // ↳ Verwendet die echte Kamera und die aktuelle Höhe des gewählten Teilbeets.
+            var site=V.By(id)!;var point=World.Eye.UnprojectPosition(World.OnGround(WorldView.Locate(site))+Vector3.Up*Architecture.BedLift(site));  // ↳ Projiziert eine Stelle im Inneren der jeweiligen Fläche.
+            Must(!Ui.Covered(point)&&ToCell(point) is {} cell&&V.At(cell)?.Id==id,"Saatplan · sichtbares Weltziel "+id);  // ↳ Ein verdeckter oder falscher Treffer würde eine wertlose Gegenprobe erzeugen.
+            return point;  // ↳ Liefert die echte Mausposition im Spielfenster.
+        }  // ↳ Ende der Zielprüfung.
+        var here=Soil(right);var other=Soil(left);var camera=World.Target;  // ↳ Trennt den gemerkten Bereich vom kleineren Nachbarbeet.
+        Mouse(here);  // ↳ Ein Klick auf Erde darf den noch offenen Saatplan nicht umgehen.
+        Must(!V.Busy&&V.FreeSeed("pea")==6,"Saatplan · Weltklick hat ohne Freigabe Saat reserviert");  // ↳ Belegt bereits den ersten ungewollten Auftrag vor jeder weiteren Eingabe.
+        Mouse(other);MouseAt(other);MouseAt(here,false);yield return 0;  // ↳ Prüft die Nachbarfläche und das Ziehen über beide Bereiche.
+        Must(Drag==null&&!V.Busy&&V.FreeSeed("pea")==6&&V.Diary.Sowing?.Site==right&&Selected==right&&World.Target==camera&&Ui.HasAction("Aussaat freigeben"),"Saatplan · Auswahl und Saat nach Weltklick und Ziehen");  // ↳ Nur die ausdrückliche Schaltfläche darf säen.
+        KeyPress(Key.Escape);yield return 0;  // ↳ Geht wie „Zur Saatwahl“ nur um eine Stufe zurück.
+        Must(Panel=="seeds"&&Crop=="pea"&&Density==1&&Selected==right&&World.Target==camera&&Ui.HasAction("Saatplan öffnen")&&!Ui.HasAction("Aussaat freigeben"),"Saatplan · Rückweg zur Saatwahl");  // ↳ Weder das Ziel noch der persönliche Abstand dürfen verloren gehen.
+        Hit("Saatplan öffnen");yield return 0;  // ↳ Kehrt zum unveränderten Bereich zurück und prüft die Menge erneut.
         Hit("Aussaat freigeben");Drain();yield return 0;  // ↳ Gibt einmal den Auftrag für die ausgesuchte Teilfläche.
         Must(V.F.Find(right) is {Crop:"pea",Density:1}&&V.F.Find(left)?.Crop==""&&V.F.Money==balance&&V.Diary.Sowing==null,"Bereich und Kassenstand");  // ↳ Lässt die Nachbarfläche frei.
         GD.Print("OK SAATPLAN 3D · Bereich wählen, Sechserpack prüfen, bezahlen, abholen, laden, Saatplan öffnen und nur rechts dicht säen");  // ↳ Meldet die vollständige Bedienfolge.
+        GD.Print("OK SAATSPERRE · Bedarf mit und ohne Ziel, Weltklick und Ziehen ohne Auftrag, Rückweg per Taste und Schaltfläche, nur nach Freigabe säen");  // ↳ Bestätigt die Eingabegrenze nach der tatsächlichen Aussaat.
     }  // ↳ Ende der Bedienprobe.
     IEnumerable<int> SeedPartChecks(){  // ↳ Prüft die Rückkehr über den Nutzungslink der noch ausstehenden Packung.
         phase="Saat nach Teilabholung";LoadWorld(Valley.Create(263));V.F.Money=500;yield return 0;  // ↳ Verwendet einen eigenen Hof ohne gespeicherte Liste.

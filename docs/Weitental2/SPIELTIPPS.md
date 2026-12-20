@@ -22,6 +22,14 @@ Die Spieltipps gelten für [Windows 1.4.0.0](https://github.com/themakina/Bloom-
 - Unter **Bloom Intelligence → Lokales Modell** stellst du bei **Verbindung** die Kennung und den Port ein. Wähle **Leistung und Test**, um das Geräteprofil zu prüfen.
 - Mit **F6** startest du die Tastaturbedienung. **Tab** wechselt das Ziel. **Eingabe** oder **Leertaste** öffnen einen Reiter. **Esc** löst zunächst den Tastaturfokus.
 
+## Saat, Zucht und Vorrat im Tageshinweis
+
+> **In Entwicklung nach Windows 1.4.0.0** · Die tägliche Empfehlung berücksichtigt Fläche, Abstand und verfügbare Portionen. Ein 8 m² großes Radieschenbeet braucht bei normalem Abstand zwei Portionen, bei engem vier. Bestellte Saat bleibt bis zur Abholung getrennt. Im offenen Saatplan startet ein Klick neben dem Fenster keine Aussaat. Prüfe nach dem Einkauf den Bereich und wähle **Aussaat freigeben**. **Esc** führt zur Saatwahl zurück.
+>
+> Eine bestäubte Mutterpflanze bleibt bei der Sammelernte stehen. Im Liefervertrag siehst du die Menge, die nur bei Aufgabe der Kreuzung hinzukäme. Wähle am Beet **Kreuzung behalten**, wenn du später Saat gewinnen möchtest. Eine gezielte Frischernte durch dich oder eine Gartenkraft verlangt die Entscheidung **Kreuzung aufgeben und ernten**. Sie betrifft nur das angezeigte Beet. Nach dem Laden musst du neu entscheiden.
+>
+> Der Markt nimmt freie Ware aus dem Haus an. Bei drei gekühlten Äpfeln und zwei im Haus kannst du dort höchstens zwei anbieten. Für die Kühlcharge öffnet **Absatz prüfen** den Vergleich. Liefere direkt ins Dorf oder wähle **Ins Haus planen**. Der Vergleich startet keine Fahrt. Prüfe Menge, Weg und Käuferbudget vor der Freigabe.
+
 ## Das Marktviertel erkunden
 
 > **In Entwicklung** · Diese Möglichkeiten kommen nach der Windows-Version 1.4.0.0.

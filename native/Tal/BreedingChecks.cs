@@ -127,6 +127,22 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Inspect(Bed(0).Id,false);yield return 0;  // ↳ Ruft Inspect auf
         Must(!Ui.HasAction("Kreuzung planen"),"Bestäubtes Beet nicht erneut kreuzen");  // ↳ Prüft „Bestäubtes Beet nicht erneut kreuzen“
         for(int i=0;i<5&&!(Bed(0).Ready&&Bed(0).Ripening==2);i++)GrowDay();  // ↳ Wiederholt den Schritt, solange i<5&&!(Bed(0).Ready&&Bed(0).Ripening==2)
+        var readyCross=ValleyStore.Encode(V);  // ↳ Prüft beide Entscheidungen aus derselben reifen Kreuzung.
+        int crossedBed=Bed(0).Id;  // ↳ Verfolgt die Mutterpflanze unabhängig von der Wahl des Werkzeugs.
+        SwitchTool("harvest");Use(cells[0],cells[0]);yield return 0;  // ↳ Ein direkter Werkzeugklick muss die Frage öffnen.
+        Must(FreshChoice?.Site==crossedBed&&!V.Busy,"Frischernte wartet auf Zustimmung");regions+=Ui.AuditPremium();  // ↳ Keine vorzeitige Reservierung oder verdeckte Taste.
+        Hit("Kreuzung behalten");yield return 0;  // ↳ Die sichere Wahl erhält das Ausgangsbeet.
+        Must(FreshChoice==null&&!V.Busy&&V.PollenOf(Bed(0))==father,"Abbruch lässt das Zuchtbeet stehen");  // ↳ Weder Saat noch Ernte wird beauftragt.
+        DoAt(V.By(crossedBed)!,"harvest");yield return 0;  // ↳ Der Objektweg verwendet dieselbe Rückfrage.
+        var stale=FreshChoice!;  // ↳ Eine alte Freigabe darf nie auf den geladenen Hof übergehen.
+        LoadWorld(ValleyStore.Decode(readyCross));yield return 0;  // ↳ Mutter und Spender bleiben im geladenen Spiel verfügbar.
+        DecideFresh(stale,true);Must(!V.Busy&&FreshChoice==null,"Laden verwirft Zustimmung");  // ↳ Bestätigen nach Laden startet keinen Auftrag.
+        DoAt(V.By(crossedBed)!,"harvest");yield return 0;  // ↳ Erneutes Öffnen erfordert eine neue Freigabe.
+        var current=FreshChoice!;Hit("Kreuzung aufgeben und ernten");DecideFresh(current,true);Drain();yield return 0;  // ↳ Auch zwei Bestätigungen führen zu einer einzigen Ernte.
+        Must(!Bed(0).Ready&&V.PollenOf(Bed(0))==null&&V.S.Lots.Where(l=>l.Line==mother.Id).Sum(l=>l.N)==current.Units,"Bestätigte Ernte ohne Doppelbuchung");  // ↳ Nur die richtige Sorte landet im Lager.
+        LoadWorld(ValleyStore.Decode(readyCross));yield return 0;  // ↳ Für die Saatgewinnung erneut dieselbe Ausgangslage herstellen.
+        mother=V.Line(mother.Id)!;father=V.Line(father.Id)!;  // ↳ Folgende Vergleiche nutzen die Linien der geladenen Welt.
+        GD.Print("OK KREUZUNGSSCHUTZ · Werkzeug, Beet, Abbruch, Laden, erneute Freigabe und einmalige Ernte");  // ↳ Getrennter Nachweis für die bewusste Frischernte.
         Inspect(Bed(0).Id,false);yield return 0;  // ↳ Ruft Inspect auf
         Hit("Saat gewinnen");Drain();yield return 0;  // ↳ Löst „Saat gewinnen“ im Test aus
         var cross=V.SeedLines("pea").First();  // ↳ Initialisiert cross mit V.SeedLines("pea").First()

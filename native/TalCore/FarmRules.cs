@@ -249,7 +249,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 int moist=Game.Moisture(bed);  // ↳ Initialisiert moist mit Game.Moisture(bed)
                 return moist>=rule.Limit?$"Beet {o.Site} hat inzwischen {moist} % Feuchte, die Grenze ist {rule.Limit} %.":null;  // ↳ Liefert je nach moist>=rule.Limit entweder $"Beet {o.Site}… oder null
             case "harvest":  // ↳ Behandelt den Wert "harvest"
-                return bed==null||bed.Ready?null:$"Auf Beet {o.Site} ist nichts mehr erntereif.";  // ↳ Liefert je nach bed==null||bed.Ready entweder null oder $"Auf Beet {o…
+                if(bed!=null&&CrossProtected(bed))return HarvestInfo(bed).Reason;  // ↳ Auch gespeicherte Vorschläge dürfen keine Kreuzung mehr aufgeben.
+                return bed==null||bed.Ready?null:$"Auf Beet {o.Site} ist nichts mehr erntereif.";  // ↳ Verwirft eine inzwischen erledigte Ernte.
             case "delivery":  // ↳ Behandelt den Wert "delivery"
                 return S.Water.Well>=rule.Limit?$"Im Brunnen stehen inzwischen {Measures.Show(S.Water.Well,Unit.Litre)}, die Grenze ist {rule.Limit} l.":null;  // ↳ Liefert je nach S.Water.Well>=rule.Limit entweder $"Im Brunnen… oder null
             case "list":{  // ↳ Behandelt den Wert "list"
@@ -528,9 +529,9 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 return ($"Regel: Im Vorrat liegen noch {seeds} Samen, unter {rule.Limit}. Der Fachmarkt liefert Saatgut nach.",0,BulletinKind.Supply,null);  // ↳ Liefert ($"Regel: Im Vorrat liegen noch {seeds}…
             }  // ↳ Ende von Fallunterscheidung für rule.Trigger
             case "ripe":{  // ↳ Behandelt den Wert "ripe"
-                int ready=F.Tiles.Count(t=>t.Ready);  // ↳ Initialisiert ready mit F.Tiles.Count(t=>t.Ready)
+                int ready=F.Tiles.Count(t=>t.Ready&&!CrossProtected(t));  // ↳ Geschützte Pflanzen lösen keine automatisierte Frischernte aus.
                 if(ready<rule.Limit)return null;  // ↳ Liefert null, falls ready<rule.Limit
-                var first=F.Tiles.Where(t=>t.Ready).OrderBy(t=>t.Id).First();  // ↳ Initialisiert first mit F.Tiles.Where(t=>t.Ready).OrderBy(t=>t.Id)…
+                var first=F.Tiles.Where(t=>t.Ready&&!CrossProtected(t)).OrderBy(t=>t.Id).First();  // ↳ Wählt nur unter den zuvor gezählten Beeten.
                 return ($"Regel: {ready} {(ready==1?"Beet ist":"Beete sind")} erntereif, zuerst Beet {first.Id}.",first.Id,BulletinKind.Harvest,null);  // ↳ Liefert ($"Regel: {ready} {(ready==1?"Beet…
             }  // ↳ Ende von Fallunterscheidung für rule.Trigger
             case "well":{  // ↳ Behandelt den Wert "well"

@@ -4,7 +4,47 @@ using System.Text.Json;  // ↳ Importiert System.Text.Json
 
 public static partial class LogisticsTests  // ↳ Definiert die Klasse LogisticsTests
 {  // ↳ Beginn von LogisticsTests
+    static void ColdHintChecks(){  // ↳ Verfolgt dieselben drei Äpfel vom Haus über die Kühlzelle zu beiden Absatzwegen.
+        var v=Valley.Create(263);v.F.Money=520;  // ↳ Legt einen Hof mit ausreichendem Ausbaukapital an.
+        int cold=Build(v,new(4,3));Supply(v,"apple",3);  // ↳ Nutzt die regulär ausgebaute Kühlzelle und eine einheitliche Güte.
+        var market=v.Offer(v.Market.Id,"apple",1,3)!;  // ↳ Merkt das ursprüngliche Marktangebot für die Gegenprobe.
+        Check(market.Units==3&&v.NextStep().Detail.StartsWith("3 Stück liegen im Haus."),"Ausgangsbestand am Haus");  // ↳ Der Hinweis stimmt mit der Abholung überein.
+        Yes(v.Send(v.PlanFreight(new(0,cold,3))));  // ↳ Reserviert alle drei Stück für den Transport.
+        Check(v.FreeForSale("apple",1)==0&&v.ColdSaleHint()==null,"Reservierung doppelt angeboten");  // ↳ Vor dem Laden ist keine zweite Zusage möglich.
+        Until(v,()=>v.Trip!.Loaded);v=Reload(v);  // ↳ Lädt den Hof mit Ware auf dem Weg.
+        Check(v.FreeForSale("apple",1)==0&&v.ColdSaleHint()==null,"Ladung doppelt angeboten");  // ↳ Auch die laufende Fahrt zählt an keinem der beiden Orte.
+        Until(v,()=>!v.Busy);v=Reload(v);  // ↳ Prüft die neue Lagerzuordnung nach Ankunft und Laden.
+        var before=ValleyStore.Encode(v);var hint=v.NextStep();  // ↳ Der Erstverkauf bleibt eine reine Auskunft.
+        Check(hint is {Stage:StartStage.Stock,Tool:"freight",Units:3}&&hint.Site==cold&&v.FindLot(hint.SaleLot)?.Store==cold,"Kühlcharge im Einstieg");  // ↳ Der Einstieg verweist auf den tatsächlichen Lagerort.
+        var ask=v.ColdShipment(hint)!;var study=v.CompareSales(ask);  // ↳ Verwendet dieselbe Vorschau wie die Schaltfläche im Handel.
+        Check(ask.Source==cold&&ask.Lot==hint.SaleLot&&ask.Limit==3&&study.Options.Count>0&&  // ↳ Der Vergleich ist auf diese Charge beschränkt.
+            study.Options.All(o=>o.Delivery!=null&&o.Stock.All(id=>id==ask.Lot))&&before.SequenceEqual(ValleyStore.Encode(v)),"Vorschau oder Fernverkauf");  // ↳ Kein Marktweg und keine automatische Buchung.
+        Check(v.Offer(v.Market.Id,"apple",1,3)==null&&!v.Ship(market).Ok,"Markt holt in der Kühlzelle ab");  // ↳ Auch das alte Angebot ist jetzt ungültig.
+        var day=Reload(v);day.F.Stats["sold"]=Valley.SeasonedSales;  // ↳ Schaltet für die Gegenprobe nur den Tageshinweis frei.
+        Check(day.ColdShipment(day.NextStep())==ask,"Abweichende Lagerwahl im Tageshinweis");  // ↳ Beide Hinweise wählen dieselbe Charge.
+        Supply(day,"apple",2);  // ↳ Neben den drei gekühlten Äpfeln liegen zwei gleicher Güte im Haus.
+        Check(day.NextStep().Detail.StartsWith("2 Stück liegen zum Verkauf bereit.")&&day.Offer(day.Market.Id,"apple",1,5)?.Units==2,"Mischbestand im Handel");  // ↳ Höchstens zwei Stück können zum Markt.
+        var route=study.Options.First();var poor=Reload(v);  // ↳ Prüft dasselbe Angebot bei veränderten Käuferbudgets.
+        foreach(var buyer in poor.Buyers)buyer.Wallet=0;  // ↳ Keine Haustür kann noch ein Stück bezahlen.
+        var none=poor.CompareSales(ask);  // ↳ Die leere Vorschau muss den tatsächlichen Ablehnungsgrund liefern.
+        Check(!poor.TakeSale(route).Ok&&none.Options.Count==0&&none.Note.Contains("bezahlen")&&poor.Trip==null,"Kaufkraft vor Freigabe");  // ↳ Eine veraltete Zusage löst keine Fahrt aus.
+        Send(poor,ask with{Target=0});  // ↳ Prüft die angebotene Alternative über die echte Rückfahrt ins Haus.
+        Check(poor.ColdShipment(hint)==null&&poor.FreeForSale("apple",1)==3&&poor.Offer(poor.Market.Id,"apple",1,3)==null,"Umlagern füllt keine Käuferkasse");  // ↳ Der Lagerort genügt erst bei vorhandener Kaufkraft.
+        var backed=Reload(v);Send(backed,ask with{Target=0});  // ↳ Wiederholt die Hausfahrt mit dem ursprünglichen Käuferbudget.
+        Check(backed.ColdShipment(hint)==null&&backed.Offer(backed.Market.Id,"apple",1,3)?.Units==3,"Hausweg nach Umlagerung");  // ↳ Der alte Kühlhinweis erlischt und alle drei Stücke sind am Markt verkäuflich.
+        var busy=Reload(v);Yes(busy.Order("walk",new(1,1)));  // ↳ Die vorgesehene Transportperson übernimmt einen anderen Auftrag.
+        Check(!busy.TakeSale(route).Ok&&busy.Trip==null,"Transportperson inzwischen belegt");  // ↳ Die Freigabe lässt den anderen Auftrag bestehen.
+        var expired=Reload(v);int index=expired.S.Lots.FindIndex(l=>l.Id==ask.Lot);  // ↳ Verändert isoliert die Frist bei gleichem Tag und gleicher Uhrzeit.
+        expired.S.Lots[index]=expired.S.Lots[index] with{Until=expired.F.Day-1};  // ↳ Simuliert eine abgelaufene Charge ohne einen Tageswechsel als zweite Sperre.
+        Check(expired.ColdShipment(hint)==null&&!expired.TakeSale(route).Ok,"Ablauf vor Freigabe");  // ↳ Auch das zuvor gültige Angebot wird erneut geprüft.
+        var held=Reload(v);Yes(held.CommitReview(held.PlanReview(ask.Lot,3)));  // ↳ Sperrt den Kühlbestand über die reguläre Warenprüfung.
+        Check(held.ColdSaleHint()==null&&!held.TakeSale(route).Ok,"Gesperrte Kühlware im Angebot");  // ↳ Eine gesperrte Charge erreicht weder Vergleich noch Verkauf.
+        decimal balance=v.F.Money;Work(v,v.TakeSale(route));  // ↳ Liefert erst nach ausdrücklicher Bestätigung aus der Kühlzelle.
+        Check(v.Stock==3-route.Count&&v.F.Money==balance+route.Value,"Menge und Erlös der Dorfübergabe");  // ↳ Menge und Zahlung entsprechen genau dem geprüften Angebot.
+        Console.WriteLine("OK KÜHLHINWEIS · Haus, Kühlzelle, Ladung, Sperre und Mischbestand nach Laden · Freigabe, Dorfübergabe und Rückfahrt");  // ↳ Meldet den Nachweis erst nach beiden realen Transporten.
+    }  // ↳ Ende der Lagerortprobe.
     static void SalesPaths(){  // ↳ Definiert die Aktion SalesPaths
+        ColdHintChecks();  // ↳ Prüft vor dem allgemeinen Vergleich den Weg aus den Verkaufshinweisen.
         var v=Valley.Create(263);v.F.Money=520;  // ↳ Initialisiert v mit Valley.Create(263)
         Yes(v.Build("stand",new(0,5)));  // ↳ Ruft Yes auf
         var stall=v.At(new(0,5))!;  // ↳ Initialisiert stall mit v.At(new(0,5))!

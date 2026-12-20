@@ -70,7 +70,8 @@ public sealed record DealTerms(string Buyer,string K,int Units,int Grade,decimal
     int Need,int Stock,int Growing,string Outlook,string Block)  // ↳ Übernimmt Need vom Typ int
 {  // ↳ Beginn von DealTerms
     public DealRate? Rate {get;init;}  // ↳ Der Entwurf zeigt dieselbe Preisgrundlage, die der Abschluss bindet.
-    public IReadOnlyList<DealWeek> Weeks {get;init;}=[];  // ↳ Lehnt der Abnehmer die Ware ab, gibt es keine Fristen.
+    public int Crossed {get;init;}  // ↳ Diese Stücke erfordern die Aufgabe einer Kreuzung und decken keinen Termin.
+    public IReadOnlyList<DealWeek> Weeks {get;init;}=[];  // ↳ Zeigt die Fristen ausschließlich mit frei verfügbarer Ernte.
     public DealWeek? FirstGap=>Weeks.FirstOrDefault(w=>w.Balance<0);  // ↳ Ein späterer Überschuss kann eine frühere Lücke nicht aufheben.
     public bool Ok=>Block=="";  // ↳ Ok liefert Block==""
     public bool AllowPartial {get;init;}  // ↳ Die Entscheidung gehört zum gezeigten Angebot.
@@ -125,9 +126,11 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     public int DealGrowing(string k,int grade,int until)=>  // ↳ Die Ernteauskunft verwendet dieselben Beete wie die Fristen und der heutige Arbeitsweg.
         DealBeds(k).Where(t=>RipeDay(t)<=until&&Game.Grade(t)>=grade).Sum(t=>Game.HarvestUnits(t));  // ↳ Nur rechtzeitige Reife und passende Güte zählen.
     HashSet<int> BedsWithoutProduce()=>Player.Jobs.Where(j=>j.Tool is "save_seed" or "uproot").Select(j=>j.Id).ToHashSet();  // ↳ Saatgewinnung und Räumung erzeugen keine Frischware.
-    IEnumerable<Tile> DealBeds(string k){  // ↳ Auch bei mehreren Fristen wird jede Kultur nur einmal geprüft.
+    public int DealCrossed(string k,int grade,int until)=>SeedCrop(k)?  // ↳ Zeigt dieselbe bedingte Menge auch während eines laufenden Vertrags.
+        DealBeds(k,true).Where(t=>RipeDay(t)<=until&&Game.Grade(t)>=grade).Sum(t=>Game.HarvestUnits(t)):0;  // ↳ Ausgefallene Güte und zu späte Ernte zählen nicht.
+    IEnumerable<Tile> DealBeds(string k,bool crossed=false){  // ↳ Beide Mengen verwenden dieselben Reservierungen und schließen einander aus.
         var excluded=BedsWithoutProduce();  // ↳ Abbruch und Laden wirken beim nächsten Blick auf den Plan.
-        return F.Tiles.Where(t=>t.Bed&&t.Crop==k&&!excluded.Contains(t.Id));  // ↳ Laufende Ernteaufträge behalten ihre erwartete Frischware.
+        return F.Tiles.Where(t=>t.Bed&&t.Crop==k&&!excluded.Contains(t.Id)&&CrossProtected(t)==crossed);  // ↳ Wochenrechnung und heutige Abholroute überspringen alle geschützten Mutterbeete.
     }  // ↳ Ende der Beetauswahl für den Vertrag.
 
     internal readonly record struct DealSupply(int From,int Until,int Grade,int Units,bool Harvest=false,bool Dry=false,int FrostLoss=0,int? FrostGrade=null);  // ↳ Beschreibt das nutzbare Zeitfenster einer Charge oder einer erwarteten Ernte.
@@ -257,7 +260,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         string block=S.Deal!=null?"Es läuft bereits ein Liefervertrag.":FarmClosed?"Der Hof ist aufgegeben.":  // ↳ Initialisiert block mit je nach S.Deal!=null entweder "Es läuft bereits… oder FarmClosed?"Der…
             price<=0||!Euro.Valid(price*schedule.Count+bonus)?"Buchungsgrenze erreicht.":"";  // ↳ Der vollständige Vertragswert einschließlich Bonus muss buchbar sein.
         return new(id,k,units,grade,price,penalty,bonus,first,need,stock,growing,outlook,block){  // ↳ Liefert den Betrag für eine vollständige Abholung.
-            Weeks=weeks,Schedule=schedule,AllowPartial=allowPartial,Rate=rate};  // ↳ Der zugehörige Preisbeleg gilt nur für diese Auswahl.
+            Weeks=weeks,Schedule=schedule,AllowPartial=allowPartial,Rate=rate,Crossed=DealCrossed(k,grade,last)};  // ↳ Nur die zusätzliche Auskunft zeigt die bedingte Menge.
     }  // ↳ Ende von DealQuote
 
     public Result SignDeal(DealTerms terms){  // ↳ Definiert SignDeal mit Rückgabetyp Result

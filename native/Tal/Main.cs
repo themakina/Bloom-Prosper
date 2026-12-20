@@ -181,6 +181,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
         if(World!=null){Ui.OnMenuChanged();Ui.ResetToday();RemoveChild(World);World.QueueFree();}  // ↳ Führt den Zweig aus, wenn World!=null
         Ui.ResetGuide();Crop="radish";Ui.ResetBook();Selection=null;shownEarth=null;EarthQuote=null;EarthStep=2;EarthRadius=TargetLevel=0;EarthMode="raise";  // ↳ Ruft Ui.ResetGuide auf
         Sapling=null;PhaseIndex=0;Trace=TraceMode.Straight;FreeStraight=true;BendRadius=6;ReverseBend=false;Layout=PlotStyle.InkBed;InkWidth=100;InkMode="Malen";BrushRadius=0;LeaveMargin=Eraser=false;Aligned=true;Density=Desk.SeedDensity(Crop);PathWidth=Bays=DepthRows=1;Fine=0;Pivot=null;turnStart=null;Across=Pavers=RaisedBeds=false;BedGap=RowGap=0;Plan="stand";PlanTurn=0;  // ↳ Setzt Sapling auf null;PhaseIndex=0;Trace=TraceMode.…
+        FreshChoice=null;  // ↳ Laden übernimmt keine offene Einwilligung aus dem vorigen Hof.
         IrrigationGoal=100;IrrigationLitres=null;ResumeDraft=null;Ui.ForgetAnnouncements();v.BeginObserving();Ui.InvalidateSearch();Station=null;Ui.Unfold();Ui.ResetPoultry();V=v;lastPreview=null;World=new(){IndividualSquare=Testing&&OS.GetCmdlineUserArgs().Contains("--tal-einzeln")};AddChild(World);World.Build(v);World.ApplyVisuals(Graphics);previousSignal=v.Signals;  // ↳ Setzt IrrigationGoal auf 100
         padDrag=pan=orbit=pressWorld=false;ResetDrawing();Panel="";Tool="look";Selected=Moving=UprootTarget=0;PlotKey=null;Drag=null;Staff=false;Paused=false;Overlay="";  // ↳ Setzt padDrag auf pan=orbit=pressWorld=false
         GardenPreview=false;BackupPreview=null;Creating=RemovePrompt=ReloadPrompt=false;Field.Visible=Seed.Visible=false;  // ↳ Setzt GardenPreview auf false
@@ -222,6 +223,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
         if(Panel=="desk"){Listening=false;PersistDesk();}  // ↳ Führt den Zweig aus, wenn Panel=="desk"
         if(Panel=="hall"&&which!=Panel)World.Centre.Mark(V.Hall,null,"");  // ↳ Ruft World.Centre.Mark auf, falls Panel=="hall"&&which!=Panel
         if(which!=Panel){Stash();Ui.OnMenuChanged();}  // ↳ Führt den Zweig aus, wenn which!=Panel
+        FreshChoice=null;  // ↳ Beim Fensterwechsel bleibt keine alte Ernteeinwilligung zurück.
         EmptyPrompt=false;UprootTarget=0;  // ↳ Setzt EmptyPrompt auf false
         if(which=="shop"&&Panel!="shop")Ui.SelectHarvest(Panel is "info" or "context"?Selected:0);  // ↳ Die Beetkultur vor dem Zurücksetzen der Auswahl an den Handel übergeben.
         if(which=="station"){Station=V.CurrentStation();Selected=Station?.Site??0;}else Station=null;  // ↳ Führt den Zweig aus, wenn which=="station"
@@ -539,6 +541,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
             Anchor=end;NoteTime=0;lastPreview=null;ShowPlan();return;  // ↳ Setzt Anchor auf end
         }  // ↳ Ende von Bedingung Tool=="build"
         if(Tool=="look"){ObserveAt(end,V.At(end));return;}  // ↳ Reine Zellbefehle ohne Zeiger besitzen keinen genaueren Modelltreffer.
+        if(Tool=="harvest"&&start==end&&V.At(end) is {} target&&ProtectCross(target.Id,Tool))return;  // ↳ Die gezielte Einzelernte fragt vor dem Verlust, eine Sammelernte lässt Kreuzungen stehen.
         if(Tool=="feed"&&start==end&&V.At(end) is {Grows:true,Owner:0} feedBed&&V.F.Find(feedBed.Id) is {Crop.Length:>0}){  // ↳ Ein Klick auf eine Kultur verwendet denselben Auftrag wie der Rechtsklick.
             DoAt(feedBed,"feed");return;  // ↳ Die Flächenplanung bleibt für das Ziehen über mehrere Felder erhalten.
         }  // ↳ Der Einzelauftrag ist vollständig geprüft.
@@ -598,7 +601,9 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
         if((!Field.Visible||Ui.HasCursor)&&Ui.KeyboardAction(k)){GetViewport().SetInputAsHandled();return;}  // ↳ Führt den Zweig aus, wenn (!Field.Visible||Ui.HasCursor)&&Ui…
         if(Panel is "nature" or "retreat" or "morning" or "route"&&k.Keycode is Key.Space or Key.Key1 or Key.Key2 or Key.Key3)return;  // ↳ Beendet den Aufruf, falls Panel is "nature" or "retreat" or…
         if(k.Keycode==Key.Escape){  // ↳ Führt den Zweig aus, wenn k.Keycode==Key.Escape
+            if(FreshChoice is {} choice){DecideFresh(choice,false);return;}  // ↳ Escape schließt zuerst die Erntefrage und bewahrt die Kreuzung.
             if(Ui.CloseDensity()||Ui.BackFromFlowers()||Ui.BackFromMind())return;  // ↳ Beendet den Aufruf, falls Ui.BackFromMind()
+            if(Ui.BackFromSeedDemand())return;  // ↳ Erst ein weiterer Abbruch verlässt die Saatwahl.
             if(Ui.CloseStain())return;  // ↳ Esc führt von der Lasur zur unveränderten Hausauswahl zurück.
             if(Field.Visible||RemovePrompt||ReloadPrompt||GardenPreview||BackupPreview!=null){Open("profiles");return;}  // ↳ Führt den Zweig aus, wenn Field.Visible||RemovePrompt||ReloadPromp…
             if(MustChoose||CancelDrawing())return;  // ↳ Beendet den Aufruf, falls MustChoose||CancelDrawing()
@@ -647,6 +652,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
 
     void HandlePointer(InputEventMouseButton m){  // ↳ Definiert die Aktion HandlePointer
         if(m.ButtonIndex==MouseButton.Left&&!m.Pressed){  // ↳ Führt den Zweig aus, wenn m.ButtonIndex==MouseButton.Left&&!m…
+            if(Ui.PlanningSeed){pressWorld=false;Drag=null;return;}  // ↳ Auch ein vor dem Öffnen begonnener Weltgriff darf nicht zur Saat werden.
             if(Ui.PickingCare&&pressWorld){  // ↳ Der Entwurf bleibt von den Direktwerkzeugen getrennt.
                 pressWorld=false;Drag=null;  // ↳ Keine zweite Flächenaktion auslösen.
                 if(!Ui.Covered(m.Position))Ui.CareClick(m.Position,m.ShiftPressed);  // ↳ Loslassen über dem Fenster verwirft den Klick.
@@ -685,6 +691,9 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
         }  // ↳ Ende von Bedingung m.ButtonIndex==MouseButton.Right
         if(!m.Pressed)return;  // ↳ Beendet den Aufruf, falls !m.Pressed
         if(m.ButtonIndex==MouseButton.Left&&Ui.Click(m.Position,m.DoubleClick)){if(Sound)Audio.Click();GetViewport().SetInputAsHandled();return;}  // ↳ Führt den Zweig aus, wenn m.ButtonIndex==MouseButton.Left&&Ui…
+        if(m.ButtonIndex==MouseButton.Left&&Ui.PlanningSeed){  // ↳ Die Karte hatte Vorrang. Ein Weltklick im Saatbedarf startet keinen Auftrag.
+            pressWorld=false;Drag=null;GetViewport().SetInputAsHandled();return;  // ↳ Auch Ziehen und ein zweiter Druck bleiben ohne Wirkung auf den Hof.
+        }  // ↳ Ende der Eingabesperre während der Mengenplanung.
         if(Ui.PickingCare&&m.ButtonIndex==MouseButton.Left){  // ↳ Nur ein Klick aus der Kartenfläche darf ein Pflegeziel setzen.
             pressWorld=!m.DoubleClick&&!Ui.Covered(m.Position);Drag=null;return;  // ↳ Ein Doppelklick darf den ersten Punkt nicht wieder abwählen.
         }  // ↳ Ende der Kartenprüfung.

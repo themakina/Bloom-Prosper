@@ -59,9 +59,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
 
     void SeedMarkers(){  // ↳ Definiert die Aktion SeedMarkers
         if(App.PointSeedsActive){PointSeedMarks();return;}  // ↳ Zeigt ausschließlich die selbst gesetzten Punkte.
-        if(App.Tool=="sow" && App.Hover is Cell plantCell && V.At(plantCell) is {Grows:true,Owner:0} target && F.Find(target.Id) is {Crop:""}){  // ↳ Führt den Zweig aus, wenn App.Tool=="sow" && App.Hover is Cell…
-            var pattern=Planting.For(Valley.Content.Goods[App.Crop],App.Density).On(target.Form?.Area??4);  // ↳ Initialisiert pattern mit Planting.For(Valley.Content.Goods[App.Crop…
-            bool enough=V.FreeSeed(App.Crop)>=pattern.Portions;  // ↳ Initialisiert enough mit V.FreeSeed(App.Crop)>=pattern.Portions
+        if(PlanningSeed)return;  // ↳ Der Saatplan markiert seine eigene Fläche und bietet keinen Direktauftrag im Hof an.
+        if(App.Tool=="sow" && App.Hover is Cell plantCell && V.At(plantCell) is {Grows:true,Owner:0} target && F.Find(target.Id) is {Crop:""} bed){  // ↳ Die Vorschau folgt der berührten Nutzfläche.
+            var pattern=Planting.For(Valley.Content.Goods[App.Crop],App.Density).On(bed.SquareMetres);  // ↳ Verwendet dieselbe Fläche wie der Auftrag.
+            bool enough=V.FreeSeed(App.Crop)>=pattern.Portions&&(!Valley.SeedCrop(App.Crop)||V.SeedPlan(App.Crop,App.Density,bed.SquareMetres).Ok);  // ↳ Auch bei Zuchtlinien muss ein einzelner Saatposten reichen.
             Outline(target,enough?Mint:Coral,.22f,3.8f);  // ↳ Ruft Outline auf
             var roots=target.Form?.Roots(pattern.Plants);  // ↳ Initialisiert roots mit target.Form?.Roots(pattern.Plants)
             for(int k=0;k<pattern.Plants;k++){  // ↳ Wiederholt den Schritt, solange k<pattern.Plants
@@ -302,7 +303,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(App.PointSeedsActive){PointSeedPanel();return;}  // ↳ Wechselt innerhalb derselben Saatkarte zur Einzelplatzierung.
         if(densityView){DensityPanel();return;}  // ↳ Ersetzt die Sortenliste vorübergehend durch den Vergleich der vier Saatmuster.
         if(planningSeed){SeedDemandPanel();return;}  // ↳ Führt den Zweig aus, wenn planningSeed
-        Side("Garten   /   Aussaat","Saatgut",614);  // ↳ Ruft Side auf
+        if(seedArea!=0&&(V.By(seedArea) is not {Grows:true,Owner:0} site||site.Form?.Slice!=seedSlice||F.Find(seedArea) is not {Crop:""})){  // ↳ Ein geänderter Zuschnitt ist kein sicherer Ersatz für die gewählte Fläche.
+            seedArea=0;App.Tell("Der Bereich ist geändert oder belegt. Wähle ein freies Beet neu.");  // ↳ Löst nur die örtliche Auswahl und behält den gespeicherten Saatplan.
+        }  // ↳ Ende der Zielprüfung.
+        Side("Garten   /   Aussaat","Saatgut",614);  // ↳ Zeigt die normale Auswahl der Beetkulturen.
         int row=0;  // ↳ Initialisiert row mit 0
         Button(Left+133,169,106,34,"Punktsaat",()=>App.BeginPointSeeds(seedArea),size:15,  // ↳ Startet ohne Saatverbrauch und übernimmt ein gezielt aufgerufenes Beet.
             blocked:seedArea!=0&&V.By(seedArea) is not {Kind:"bed",Owner:0}?"Wähle ein eigenes Freilandbeet.":null,  // ↳ Gewächshäuser behalten ihr bestehendes Saatmuster.
@@ -335,7 +339,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         // One bed takes its seed from one lot. Trade seed comes first unless a line was chosen in the seed bank.
         var lot=Valley.SeedCrop(App.Crop)?V.SeedPlan(App.Crop,App.Density,area):null;  // ↳ Initialisiert lot mit je nach Valley.SeedCrop(App.Crop) entweder V.SeedPlan(App… oder null
         bool short_=V.FreeSeed(App.Crop)<p.Portions;  // ↳ Initialisiert short_ mit V.FreeSeed(App.Crop)<p.Portions
-        T(short_?"Zu wenig Saatgut für dieses Muster":lot is {Ok:false}?"Saatposten reicht nicht   ·   Saatgutbank öffnen":  // ↳ Ruft T auf
+        T(short_?$"{V.FreeSeed(App.Crop)} frei · {V.OrderedSeed(App.Crop)} bezahlt · {p.Portions} nötig":lot is {Ok:false}?"Saatposten reicht nicht   ·   Saatgutbank öffnen":  // ↳ Noch nicht abgeladene Bestellungen ersetzen keine freie Saat.
             p.GradePenalty>0?"Weniger Licht. Mehrertrag braucht N, P, K.":"Bodenbedarf pro Tag   ·   N "+p.N+"   P "+p.P+"   K "+p.K,Left,609,Span,16,Fade);  // ↳ Verknüpft die Teilausdrücke mit >
         Button(Left,631,166,38,"Pflanzenbuch",()=>OpenPlant(Flora.Profiles[App.Crop].Ref));  // ↳ Bietet „Pflanzenbuch“ als Aktion an
         // Die naheliegende Handlung ist die, die den Mangel behebt: Saat nachkaufen oder einen anderen Saatposten wählen.
@@ -474,8 +478,20 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(price!=p.Price)  // ↳ Ruft T auf, falls price!=p.Price
             T($"Grundpreis {Euro.Show(p.Price)}   ·   +{Valley.LandStep*100*(S.Land.Count(q=>q.Owner==0)-1):0} % für bereits zugekaufte Flächen",Left,583,Span,17,Fade,true);  // ↳ Ruft T auf
     }  // ↳ Ende von PlotPanel
+    void FreshHarvest(Main.HarvestConsent choice){  // ↳ Der Verlust der gekreuzten Saat wird vor eigener und zugeteilter Frischernte benannt.
+        Side($"Beet {choice.Site}   /   Zucht","Kreuzung aufgeben?",466);  // ↳ Die Beetnummer macht die Reichweite der Wahl eindeutig.
+        string source=V.Line(choice.Father) is {} sire?V.StrainName(sire):"nicht mehr vorhanden";  // ↳ Verweist auf den tatsächlichen Pollenspender.
+        string actor=choice.Worker is {Length:>0} key?V.Employee(key)?.Name??"Gartenkraft":"Du";  // ↳ Unterscheidet Einzelernte und Personalauftrag.
+        Hint($"Pollenspender {source}",Left,234,Span,Green,17,21);  // ↳ Der Name der Linie bleibt lesbar, auch nach einer Umbenennung.
+        Hint($"Frischernte durch {actor} · {choice.Units} Stück. Die Kreuzung auf diesem Beet geht verloren.",Left,300,Span,Rust,17,22);  // ↳ Der Hinweis bezieht sich nur auf diese Mutterpflanze.
+        string time=choice.Nights==0?"jetzt möglich":choice.Nights==1?"nach einer Nacht möglich":$"nach {choice.Nights} Nächten möglich";  // ↳ Stammt aus derselben Reifeprognose wie die Tageshilfe.
+        Hint("Saat gewinnen ist "+time+". Wähle dafür „Kreuzung behalten“.",Left,392,Span,Ink,17,22);  // ↳ Der sichere Ausweg bleibt die erste Handlung.
+        Button(Left,462,Span,44,"Kreuzung behalten",()=>App.DecideFresh(choice,false),true,size:17);  // ↳ Bricht ohne Entnahme von Saat oder Ware ab.
+        RiskButton(Left,516,Span,44,"Kreuzung aufgeben und ernten",()=>App.DecideFresh(choice,true),armed:true,size:16);  // ↳ Abgesetzte Taste verhindert unmittelbares Durchklicken beim Ernten.
+    }  // ↳ Ende der Entscheidung am Beet.
     void Info(){  // ↳ Definiert die Aktion Info
         var b=App.Target;if(b==null)return;  // ↳ Initialisiert b mit App.Target
+        if(App.FreshChoice is {} choice&&choice.Site==b.Id){FreshHarvest(choice);return;}  // ↳ Zeigt am gewählten Beet nur die Folgen der offenen Entscheidung.
         if(b.Kind=="yard"){ConstructionPanel(b);return;}  // ↳ Führt den Zweig aus, wenn b.Kind=="yard"
         if(b.Kind=="terrace"&&chairPaint!=null){ChairPanel(b);return;}  // ↳ Behält die Terrasse als Ziel für beide Plätze.
         if(b.Kind=="hut"&&stain!=null){StainPanel(b);return;}  // ↳ Die Gestaltungsansicht ersetzt nur den Inhalt des eigenen Hausfensters.

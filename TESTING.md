@@ -160,6 +160,36 @@ python3 -B native/Tools/laufzeitvergleich.py --dotnet "$DOTNET_ALT" --dotnet "$D
 
 Der Vergleich nennt Rechenzeit und Spitzenspeicher. Exit 0 bedeutet identische unkomprimierte Spielstände, Exit 1 eine Abweichung. Unterschiede der komprimierten Datei allein sind zulässig. Exit 2 meldet einen ungültigen Aufruf oder eine fehlgeschlagene Prüfung, etwa wenn neuere APIs unter net8.0 fehlen. In diesem Fall gibt es keine Ersatzmessung.
 
+## Unbegleiteter Einstieg und Windows-Vergleich
+
+**Offene Proben vor Änderungen.** Für beide Reihen das [Windows-Paket](BUILD_WINDOWS.md) aus einem sauberen Stand von `d5740e75e1e45450bb2878015dd847733b712a8d6c1314ff575c1eb24d30e82a` prüfen. Quellstand und SHA256 der ZIP-Datei festhalten. Ein späterer Stand erhält eigene Zeilen. Fehlt der Ausgangsstand, bleibt der Vorhervergleich offen. Nur anonyme Notizen und technische Messdaten, keine Medien oder persönlichen Spielstände weitergeben.
+
+### B1 · Fünf einzelne Einstiege
+
+BP-136.07, BP-136.09 und BP-118.01. Jeweils eine neue Person beginnt allein auf einem freien Platz mit den gleichen Voreinstellungen. Nur „Verdiene Geld mit etwas, das du selbst angebaut hast.“ vorgeben. Die eingebaute Hilfe ist erlaubt. Keine Hinweise zum Weg geben. Beim ersten bedienbaren Startmenü die Zeit starten. Erst die bestätigte Gutschrift für die eigene Ernte beendet die Messung. Anschließend die freiwillige nächste Handlung abwarten. Bei Abbruch Dauer und letzten erreichbaren Schritt festhalten, ohne eine Verkaufszeit einzutragen.
+
+| Probe | Hof, Startwert, Spieltag und Startwahl | Erste Hürde, falsches Ziel, genutzte Hilfe und Rückfrage | Erwartung, Beobachtung und Einordnung | Gutschrift, Dauer oder Abbruch | Nächste Absicht und Handlung |
+|---|---|---|---|---|---|
+| 1 | | | | | |
+| 2 | | | | | |
+| 3 | | | | | |
+| 4 | | | | | |
+| 5 | | | | | |
+
+Fehlbedienung, unklare Regel und technischen Fehler auseinanderhalten. Bei ungeklärtem Grund die Beobachtung stehen lassen. Dieselbe Hürde bei mindestens zwei Personen zuerst nachstellen und beheben. Für die spätere unabhängige Abnahme andere Personen vorsehen. [Automatische Klickfolgen](native/Tal/StartChecks.cs) und `Spieltest.ps1` separat ausweisen.
+
+### F3 · Bildzeiten und Eingabe
+
+BP-117.02, BP-117.06 und BP-133.01. Auf dem Legion 5 mit RTX 3060 Laptop unter Windows bei 1920 × 1080 beginnen. Gerät, Treiber, Stromprofil, Spielprofil, Renderer, VSync und Modellbetrieb je Reihe festhalten. Andere Geräte getrennt auswerten. Vorher und nachher dieselben lokalen Prüfhöfe, Startwerte, Spieltage, Wetterlagen und Kamerapositionen verwenden. Pro Vergleich nur eine Einstellung ändern.
+
+1. **Feste Ansichten.** Im Paket `./Bildvergleich.ps1 -Profile Mittel` zum Aufwärmen ausführen. Die sechs lokalen Referenzdateien aus dem Profilordner aufbewahren. Für Wiederholungen in einer eigenen PowerShell-Sitzung `$env:BLOOM_TAL_REFERENCE` auf diesen Ordner mit den sechs `.bloomtal`-Dateien setzen. Den gleichen Aufruf dreimal ausführen. Vor dem Vergleich je Szene Startprüfsumme, Kamerapose und Einstellungen auch zwischen den Messordnern prüfen. Das [Messprogramm](native/Tal/VisualBenchmark.cs) nutzt ohne Referenz den Starthof für Start und einen aufgebauten Hof für Garten, Ufer, Abend, Dorf und Region. Es misst nach sechs Aufwärmbildern 100 Bilder bei fester Kamera. Der Tiefwert beruht hier auf einem einzigen Bild.
+2. **Bewegte Kamera.** Auf kleinem Hof und Lastspielstand für jeden der sechs Orte Startpunkt, Richtung, Zoom, Dauer und Rückweg vorab festlegen. Pro Strecke einmal aufwärmen, dann dreimal vom gleichen gespeicherten Zustand aus fahren. Mit geschlossenem Menü den [Monitor](docs/Weitental2/GRAFIK.md#reproduzierbarer-vergleich) vor jeder Fahrt über F3 frisch starten und unmittelbar nach der Fahrt über F7 exportieren. Das Fenster fasst 600 Bildzeiten. Längere Fahrten vorab in kürzere Messabschnitte teilen. Beim Rückwechsel jeweils denselben Fokus- und Bedienweg wiederholen. Hänger, verlorene Eingaben und Doppelaktionen getrennt von den Bildzeiten festhalten.
+3. **Auswertung.** Pro Stand, Gerät, Hof und Strecke die drei Durchschnittsraten sortieren und den mittleren Wert melden. Ziele sind 60 FPS im Normalbetrieb und 30 FPS unter Last. Je Lauf die mittlere Bildzeit, den Tiefwert des langsamsten Prozents ab 100 Bildern, die längste Bildzeit und den Prozessspeicher notieren. Fehlende GPU- oder VRAM-Werte offenlassen. Bei einem Hänger den Abschnitt einzeln wiederholen und nur eine nachgewiesene Ursache benennen.
+
+| Stand und Gerät | Hof, Ort und Messart | Profil und Renderer | FPS je Lauf und Median | Bildzeiten, Tiefwert und Speicher je Lauf | Rückwechsel, Eingabe und offene Ursache |
+|---|---|---|---|---|---|
+| | | | | | |
+
 ## Spielbare Freigabe
 
 [Entwicklungsstandard](DEVELOPMENT_STANDARDS.md) befolgen. Betroffene Mechaniken, Altspielstände und Rückwege prüfen. Den [Windows-Export und die Paketprüfung](BUILD_WINDOWS.md) aus einem sauberen Checkout ausführen. Bericht und Prüfsumme beim zugehörigen Release hinterlegen. Linux-Tests, Paketinhalt, native Windows-Ausführung, Hardwaremessungen und persönliche Spielabnahme getrennt bewerten.

@@ -128,6 +128,44 @@ public static class HaulTests  // ↳ Definiert die Klasse HaulTests
               "Übergabe nicht genau einmal gebucht");  // ↳ Übergibt "Übergabe nicht genau einmal gebucht"
     }  // ↳ Ende von Sale
 
+    static void HandoverBalance(){  // ↳ BP-066.07 und BP-115.03 prüfen dieselben Tomaten auf drei konkurrierenden Wegen.
+        var v=Valley.Create(263);v.F.Money=500;  // ↳ Finanziert Küche und Schicht vor dem Kassenvergleich.
+        Do(v.Build("kitchen",new(4,1)));Do(v.Hire());  // ↳ Mira kann unabhängig vom eigenen Küchenweg verkaufen.
+        var recipe=Valley.Content.Goods["sauce"];int stove=v.S.Workshops.Single().Id;  // ↳ Verwendet die echte Rezeptmenge und den gebauten Herd.
+        FarmFixtures.Stock(v,"tomato",recipe.Count);  // ↳ Nur eine vollständige Portion derselben Güte ist vorrätig.
+        var terms=v.DealQuote("tomato");Do(v.SignDeal(terms));  // ↳ Der Liefervertrag prognostiziert die Ware, er sperrt sie nicht.
+        var offer=v.Offer(v.Market.Id,"tomato",1,1,true)??throw new InvalidOperationException("Tomatenverkauf für Mira fehlt");  // ↳ Bereits eine Tomate weniger verhindert das ganze Rezept.
+        var lots=v.S.Lots.ToArray();decimal cash=v.F.Money,wallet=v.S.People[offer.Buyer].Wallet;  // ↳ Hält Reihenfolge und beide Kassen vor dem ersten Auftrag fest.
+        void Unchanged(Func<Result> attempt,string why){  // ↳ Prüft die vollständige Ablehnung einschließlich Arbeitszeit und offener Aufträge.
+            var before=ValleyStore.Encode(v);  // ↳ Erfasst auch Vertragsfristen und den Rest der Ladung.
+            Check(!attempt().Ok&&before.SequenceEqual(ValleyStore.Encode(v)),why);  // ↳ Eine Ablehnung darf weder buchen noch den Auftrag verschieben.
+        }  // ↳ Ende der Gegenprobe ohne Zeitfortschritt.
+        Unchanged(()=>v.SignDeal(terms),"Zweiter Vertrag trotz laufender Zusage");  // ↳ Bewahrt die Begrenzung auf einen Liefervertrag.
+        Do(v.Prepare(stove,"sauce",1));v=Reload(v);  // ↳ Die Zutaten sind bereits vor Ankunft am Herd vorgemerkt.
+        Check(v.DealStock("tomato",1)==0&&v.F.Money==cash&&v.S.Lots.SequenceEqual(lots),"Küchenweg ohne Vorabbuchung");  // ↳ Die Prognose verliert die Zutaten, der Bestand bleibt erhalten.
+        Unchanged(()=>v.Ship(offer),"Mira verwendet die inzwischen vorgemerkten Zutaten");  // ↳ Das frühere Angebot muss erneut geprüft werden.
+        v.Cancel();Drain(v);v=Reload(v);  // ↳ Gibt die noch nicht verarbeiteten Tomaten wieder frei.
+        Check(v.DealStock("tomato",1)==lots.Length&&v.F.Money==cash&&v.F.Kitchen.Count==0,"Küchenabbruch vor Verbrauch");  // ↳ Der gesamte Vorrat steht wieder zur Verfügung.
+        var begin=v.F.Played;Do(v.Ship(offer));  // ↳ Startet den zuvor abgewiesenen Verkauf erst nach tatsächlicher Freigabe.
+        Until(v,()=>Moving(v.Helper,"sell"),"Tomate auf Miras Marktweg");v=Reload(v);  // ↳ Speichert nach der Abholung und vor der Bezahlung.
+        Check(v.DealStock("tomato",1)==lots.Length-1&&v.CheckCooking(stove,"sauce",1).Bound==1&&v.F.Money==cash,"Genau eine Tomate unterwegs");  // ↳ Beide Abnehmer sehen dieselbe Lücke.
+        Unchanged(()=>v.Prepare(stove,"sauce",1),"Küche nutzt Miras Ladung");  // ↳ Auch die umgekehrte Reihenfolge darf keine Zutat doppelt vergeben.
+        Unchanged(()=>v.Ship(offer),"Doppelklick während des Marktwegs");  // ↳ Ein zweiter Klick darf die Restliste nicht verkürzen.
+        var sale=Reload(v);v.Cancel(true);v=Reload(v);  // ↳ Vergleicht Rückweg und echte Übergabe vom selben beladenen Stand aus.
+        Check(v.DealStock("tomato",1)==lots.Length-1&&v.Helper.Jobs.Single().Tool=="return","Abgesagte Ware vor Rückkehr frei");  // ↳ Solange die Ware unterwegs ist, bleibt sie gebunden.
+        Unchanged(()=>v.Prepare(stove,"sauce",1),"Zugriff auf die Rückladung");  // ↳ Der Herd darf nicht vor der Einlagerung beginnen.
+        Drain(v);v=Reload(v);  // ↳ Erst die Rückgabe beendet die Reservierung.
+        Check(v.S.Lots.SequenceEqual(lots)&&v.F.Money==cash&&v.S.People[offer.Buyer].Wallet==wallet&&v.DealStock("tomato",1)==lots.Length,"Rückgabe ohne Umsatz");  // ↳ Die Ladung kommt vollständig und unbezahlt zurück.
+        var returned=v.F.Played;Do(v.Prepare(stove,"sauce",1));Drain(v);v=Reload(v);  // ↳ Setzt die freigegebene Ware tatsächlich am Herd ein.
+        Check(v.F.Played>returned&&v.F.Money==cash-recipe.Cost&&v.Stock==0&&v.F.Kitchen.Single().K=="sauce"&&v.DealStock("tomato",1)==0,"Soße einmal nach Rückgabe");  // ↳ Die Küche kostet Geld und Arbeitszeit, der Vertrag verliert genau diese Zutaten.
+        v=sale;Drain(v);v=Reload(v);  // ↳ Im zweiten Verlauf schließt Mira die zugesagte Übergabe ab.
+        double lag=(v.F.Played-begin)*Valley.ClockRate-offer.Minutes;  // ↳ Vergleicht die tatsächlich verstrichene Spielzeit mit beiden Anfahrten und Übergabe.
+        Check(lag is >=-.11 and <=.31&&v.F.Money==cash+offer.Price&&v.S.People[offer.Buyer].Wallet==wallet-offer.Price&&  // ↳ Beide Geldänderungen müssen dem bestätigten Preis entsprechen.
+            v.S.Lots.SequenceEqual(lots.Skip(1))&&v.Reserved==0&&v.DealStock("tomato",1)==lots.Length-1&&v.S.Trips==1,"Teilverkauf samt Restliste und Zeit");  // ↳ Nur das älteste Stück verlässt den Haushalt.
+        Unchanged(()=>v.Prepare(stove,"sauce",1),"Bereits verkaufte Zutat nach Laden verfügbar");  // ↳ Ein abgeschlossener Verkauf bleibt auch am Herd endgültig.
+        Console.WriteLine("OK ÜBERGABEBILANZ · Vertrag, Küche und Mira · Rückladung oder Teilverkauf · Geld, Stücke, Restliste und Zeit nach Laden");  // ↳ Bestätigt beide Verläufe erst nach sämtlichen Gegenproben.
+    }  // ↳ Ende der konkurrierenden Übergaben.
+
     static void Equipment()  // ↳ Definiert die Aktion Equipment
     {  // ↳ Beginn von Equipment
         var v = Valley.Create(263);  // ↳ Initialisiert v mit Valley.Create(263)
@@ -167,6 +205,7 @@ public static class HaulTests  // ↳ Definiert die Klasse HaulTests
 
     public static void Run()  // ↳ Definiert die Aktion Run
     {  // ↳ Beginn von Run
+        HandoverBalance();  // ↳ Verknüpft den Vertragsvorrat mit Küche und Verkauf vor den einzelnen Transportproben.
         var first = FirstHarvest();  // ↳ Initialisiert first mit FirstHarvest()
         Sale(Reload(first), false);  // ↳ Ruft Sale auf
         Sale(Reload(first), true);  // ↳ Ruft Sale auf

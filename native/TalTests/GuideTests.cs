@@ -17,7 +17,53 @@ static class GuideTests  // ↳ Definiert die Klasse GuideTests
         try{ValleyStore.Encode(copy);Check(false,"Fehlerhafte Nachrichten gespeichert");}  // ↳ Beginnt den Abschnitt mit Fehlerbehandlung
         catch(InvalidDataException){}  // ↳ Behandelt InvalidDataException
     }  // ↳ Ende von Invalid
-    public static void Run(){  // ↳ Definiert die Aktion Run
+    static void SeedHints(){  // ↳ Vergleicht beide Hilfen mit dem Saatplan und dem tatsächlich ausführbaren Auftrag.
+        const string crop="radish";  // ↳ Ein einziger Saatvorrat macht jede Abweichung sichtbar.
+        int cases=0;  // ↳ Zählt nur vollständig abgeschlossene Kombinationen.
+        foreach(int area in new[]{4,8,12}){  // ↳ Drei echte Einzelbeete statt künstlich geänderter Flächenwerte.
+            var farm=Valley.Create(263);  // ↳ Hält Wetter und Baugrund über alle Fälle gleich.
+            int x=area/2;  // ↳ Zwei Meter Breite und die jeweils nötige Länge.
+            Check(farm.PrepareBeds([new(0,0),new(x,0),new(x,2),new(0,2)],PlotStyle.Polygon).Ok,"Saatfläche "+area);Work(farm);  // ↳ Schließt den regulären Bauauftrag ab.
+            foreach(string k in farm.F.Seeds.Keys.ToArray())farm.F.Seeds[k]=0;  // ↳ Schließt ungewollte Ausweicharten aus.
+            farm.F.DailySeed=true;  // ↳ Bei Fehlbestand soll genau die fehlende Menge zum Kauf angeboten werden.
+            var saved=ValleyStore.Encode(farm);  // ↳ Ladetest für jeden Einzelversuch.
+            foreach(int density in new[]{0,1})foreach(int delta in new[]{-1,0,1}){  // ↳ Normal und eng mit zu wenig, genau genügend und einer Portion mehr.
+                int need=area/4*(density+1),stock=need+delta;  // ↳ Unabhängige Sollwerte ohne Aufruf der produktiven Flächenformel.
+                string test=$"{area} m² · Dichte {density} · {stock} Portionen";  // ↳ Nennt im Fehlerfall die genaue Kombination.
+                var v=ValleyStore.Decode(saved);v.F.Seeds[crop]=stock;  // ↳ Jeder Fall beginnt ohne Vorgängerauftrag.
+                var bed=v.F.Tiles.Single();int id=bed.Id;  // ↳ Bestimmt das Ziel aus dem geladenen Hof.
+                Check(bed.SquareMetres==area&&v.RememberSowing(id,crop,density).Ok,test+" · Bereich");  // ↳ Verwendet dieselbe Auswahl wie der Saatplan im Spiel.
+                var before=ValleyStore.Encode(v);  // ↳ Abfragen und abgewiesene Aufträge müssen diesen Zustand bewahren.
+                var review=v.ReviewSowing();  // ↳ Prüft die Freigabe am konkreten Ziel.
+                Check(review.Demand?.Required==need&&review.Demand.Free==stock&&(review.Block=="")==(delta>=0),test+" · Saatplan");  // ↳ Die freie Menge allein reicht nicht als Kriterium.
+                var daily=ValleyStore.Decode(before);daily.F.Stats["sold"]=Valley.SeasonedSales;  // ↳ Schaltet nur in der zweiten Kopie auf den laufenden Hof um.
+                bool Correct(StartStep step)=>step.Site==id&&(delta<0?step is {Stage:StartStage.SeedShop,Item:crop,Units:1}:step is {Stage:StartStage.Seed,SowCrop:crop});  // ↳ Prüft Ziel, Kultur und die einzelne fehlende Portion.
+                Check(Correct(v.NextStep(crop,density,id))&&daily.Established&&Correct(daily.NextStep(crop,density,id)),test+" · beide Hinweise");  // ↳ Beide Hofphasen müssen zur gleichen Handlung führen.
+                if(density==0)Check(Correct(v.NextStep())&&Correct(daily.NextStep()),test+" · Standardabfrage");  // ↳ Prüft auch die bisherige Schnittstelle ohne explizite Auswahl.
+                Check(before.SequenceEqual(ValleyStore.Encode(v)),test+" · Vorschau ohne Buchung");  // ↳ Die Beratung darf weder kaufen noch säen.
+                var order=v.Order("sow",v.By(id)!.At,crop,density);  // ↳ Nutzt den echten Ausführungsweg statt eines zweiten Vorschauvergleichs.
+                Check(order.Ok==(delta>=0)&&v.FreeSeed(crop)==(delta<0?stock:delta),test+" · Reservierung");  // ↳ Prüft auch den Überschuss bei einer zusätzlichen Portion.
+                if(delta<0)Check(before.SequenceEqual(ValleyStore.Encode(v)),test+" · Ablehnung verändert den Hof");  // ↳ Ein fehlgeschlagener Auftrag hinterlässt keine Teilbuchung.
+                else{  // ↳ Der erledigte Auftrag muss genau die zuvor reservierte Menge verbrauchen.
+                    Check(v.NextStep().Stage==StartStage.SowWork,test+" · kein Doppelauftrag");Work(v);  // ↳ Verplante Beete werden nicht nochmals zum Säen angeboten.
+                    Check(bed.Crop==crop&&v.F.Seeds[crop]==delta,test+" · Verbrauch");  // ↳ Prüft den tatsächlichen Bestand nach Abschluss.
+                }  // ↳ Ende der Ausführung.
+                cases++;  // ↳ Zählt auch die korrekt abgewiesenen Fälle.
+            }  // ↳ Ende der Kombinationen pro Fläche.
+            if(area!=8)continue;  // ↳ Eine zusätzliche Probe trennt freie Einzelpunkte vom Bedarf des ganzen Beets.
+            var points=ValleyStore.Decode(saved);int site=points.F.Tiles.Single().Id;  // ↳ Wählt dasselbe echte Achtquadratmeterbeet.
+            points.F.Seeds[crop]=1;points.F.Seeds["carrot"]=2;  // ↳ Die Alternative passt nur beim normalen Abstand.
+            Check(points.NextStep(crop,0,site).SowCrop=="carrot"&&points.NextStep(crop,0,site,_=>1).Stage==StartStage.SeedShop,"Alternative und gespeicherter Abstand");  // ↳ Beim Wechsel gilt die Dichte der neuen Kultur.
+            points.F.Seeds["carrot"]=0;  // ↳ Die verbleibende Portion reicht für einen Punkt, nicht für das ganze Beet.
+            Check(points.DistributeSeeds(site,crop,1,out var one).Ok&&points.CheckSowPoints(site,crop,one).Ok&&points.FreeSeed(crop)==1,"Punktvorschau ohne Reservierung");  // ↳ Die Punktprüfung verwendet die tatsächlich gewählte Anzahl.
+            Check(points.SowPoints(site,crop,one).Ok&&points.FreeSeed(crop)==0,"Punktsaat mit einer Portion");Work(points);  // ↳ Bestätigt den begrenzten Auftrag.
+            Check(ValleyStore.Decode(ValleyStore.Encode(points)).F.Find(site)?.SpotCount==1,"Punkt nach Laden");  // ↳ Der Auftrag wird nicht zur vollständigen Belegung erweitert.
+        }  // ↳ Ende der drei Flächengrößen.
+        Check(cases==18,"Unvollständige Saatmatrix");  // ↳ Die Zahlen im Protokoll gelten erst nach allen Gegenproben.
+        Console.WriteLine("OK SAATHINWEIS · 18 Fälle · 4/8/12 m² · normal und eng · Erstverkauf, Tageshinweis, Saatplan und Auftrag · Alternative und Punktsaat");  // ↳ Eindeutiger Nachweis für die Bereichsprüfung.
+    }  // ↳ Ende der Saatproben.
+    public static void Run(){  // ↳ Ruft alle Prüfungen der Spielhilfe auf.
+        SeedHints();  // ↳ Prüft die Saatempfehlungen vor der bestehenden Entdeckungsprobe.
         var v=Valley.Create(263);  // ↳ Initialisiert v mit Valley.Create(263)
         var saved=ValleyStore.Encode(v);  // ↳ Initialisiert saved mit ValleyStore.Encode(v)
         v.BeginObserving();  // ↳ Ruft v.BeginObserving auf
