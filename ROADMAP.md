@@ -44,10 +44,11 @@ Die Fertig-Liste sammelt, was beim Durchspielen aus Sicht einer Person ohne Vorw
 | P1 | Die Sprechblase der Einführung überdeckt Schaltflächen im Fensterkopf und die Beschriftung „Hofstand“ | BP-136.07 | Offen |
 | P1 | Die Fenster für Garten und Gießen sind sehr dicht beschrieben | BP-105.05 | Offen |
 | P2 | Auf Rechnern ohne deutsche Spracheinstellung stehen manche Dezimalzahlen mit Punkt, etwa „9.8 h“ neben „1,07 m/s“. Große Zahlen haben keinen Tausenderpunkt, etwa „10777 m zu Fuß“ | BP-105 | Offen |
-| P2 | Einzahl und Mehrzahl passen nicht überall, etwa „1 Beete erntereif“ | BP-105 | In Entwicklung auf main für Nachtruhe und Morgenrunde, weitere Stellen offen |
+| P2 | Einzahl und Mehrzahl passten nicht überall, etwa „1 Beete erntereif“ oder „1 Plätze frei“ | BP-105.06 | In Entwicklung auf main für Nachtruhe, Morgenrunde, Lager, Wege, Gruppen, Hofübersicht und Brunnen. Arbeitsplan, Handel, Betriebsfenster und Texte für das lokale Modell offen |
 | P2 | Nach dem ersten Verkauf stand der Erlös als Kassenstand da | BP-136.07 | In Entwicklung auf main |
-| P2 | Markthalle, Lager und Arbeit in der Navigation sowie Betrieb, Wetter und Info in der Kopfzeile erklären sich beim Zeigen nicht | BP-105.03 | Offen |
-| P2 | Neben dem Kompass der Karte stehen Blickrichtung und Neigung ohne Erklärung als „032° / 33°“ | BP-106 | Offen |
+| P2 | Gelände, Hofverwaltung, Hofbuch und Bedienung unter „Mehr“ sowie Figur verfolgen und Kameramenü in der Kartenansicht zeigten beim Zeigen nur den allgemeinen Satz zur Auswahl eines Beets | BP-105.06 | In Entwicklung auf main: jeder Eintrag erklärt seinen Zweck |
+| P2 | Neben dem Kompass der Karte stehen Blickrichtung und Neigung ohne Erklärung als „032° / 33°“ | BP-105.06 | In Entwicklung auf main: der Hinweis beim Zeigen nennt „Blickrichtung 032° nach Nordosten, Neigung 33° nach unten“ |
+| P2 | Beim Zeilenumbruch rutschte eine Einheit allein in die nächste Zeile, etwa „21“ am Ende und „°C“ am Anfang der nächsten Zeile im Talboten | BP-105.06 | In Entwicklung auf main: Zahl und Einheit bleiben in allen Fließtexten zusammen |
 | P2 | Mitwirkende und Lizenzen lassen sich im Spiel nicht aufrufen. Die Texte liegen nur dem Paket bei | BP-001 | Offen |
 
 ## Welche Arbeiten hängen voneinander ab?

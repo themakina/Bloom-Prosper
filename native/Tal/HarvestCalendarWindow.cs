@@ -76,7 +76,7 @@ public partial class Hud  // ↳ Erweitert das Hofbuch um die tägliche Erntepla
             Button(1035,672,139,40,"Zurück",()=>harvestBedPage--,false,start>0,size:16,control:"Erntebeete zurück");  // ↳ Blättert nur innerhalb des gewählten Tages zurück.
             Button(1186,672,151,40,"Weitere",()=>harvestBedPage++,false,start+HarvestPageSize<active.Beds.Count,size:16,control:"Weitere Erntebeete");  // ↳ Zeigt die nächsten Beete und sperrt den Knopf auf der letzten Seite.
         }  // ↳ Ende der Beetnavigation.
-        CalendarSpace=$"Tag {active.Day} ohne Abgänge   ·   nach früheren Ernten {active.FreeBefore} Plätze frei   ·   {active.StorageUnits} nötig"+  // ↳ Zeigt den Rest nach den früheren Ernten bei unverändertem Bestand.
+        CalendarSpace=$"Tag {active.Day} ohne Abgänge   ·   nach früheren Ernten {Many(active.FreeBefore,"Platz","Plätze")} frei   ·   {active.StorageUnits} nötig"+  // ↳ Zeigt den Rest nach den früheren Ernten bei unverändertem Bestand.
             (active.MissingSpace>0?$"   ·   {active.MissingSpace} zusätzlich nötig":"   ·   Platz reicht");  // ↳ Bezieht den Mehrbedarf nur auf die gewählte Tagesernte.
         T(CalendarSpace,263,742,1074,17,active.MissingSpace>0?Rust:Green);  // ↳ Eine mögliche Lieferung wird nicht als sicherer Abgang verrechnet.
         string note=active.ContractDue>0&&V.Deal is {} deal  // ↳ Der Vertrag kann auch eine andere Ware als die Tagesernte betreffen.

@@ -890,6 +890,8 @@ native/Tal/LeafPrint.cs	Quelle	Godot-Client	Client	BP-035 BP-032 BP-101	Quelltex
 native/Tal/LeafPrint.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/LeafSurface.cs	Quelle	Godot-Client	Client	BP-035 BP-032 BP-101	Quelltext	–
 native/Tal/LeafSurface.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/LegibilityChecks.cs	Quelle	Godot-Client	Clienttest	BP-105 BP-106	Quelltext	–
+native/Tal/LegibilityChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/LensPass.cs	Quelle	Godot-Client	Client	BP-103 BP-101	Quelltext	–
 native/Tal/LensPass.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/LineArt.cs	Quelle	Godot-Client	Client	BP-105 BP-106 BP-130 BP-134	Quelltext	–
@@ -1344,6 +1346,8 @@ native/Tal/TalkWindow.cs	Quelle	Godot-Client	Client	BP-085 BP-065 BP-080 BP-066	
 native/Tal/TalkWindow.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/TerrainSkin.cs	Quelle	Godot-Client	Client	BP-101 BP-011	Quelltext	–
 native/Tal/TerrainSkin.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/TextFlow.cs	Quelle	Godot-Client	Client	BP-105 BP-087 BP-106	Quelltext	–
+native/Tal/TextFlow.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/Thicket.cs	Quelle	Godot-Client	Client	BP-101 BP-011	Quelltext	–
 native/Tal/Thicket.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/TitleChecks.cs	Quelle	Godot-Client	Clienttest	BP-006 BP-105	Quelltext	–

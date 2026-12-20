@@ -114,7 +114,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 lost++;  // ↳ Erhöht lost um eins
             }  // ↳ Ende von Schleife über w.Batches.ToArray()
         }  // ↳ Ende von Schleife über S.Workshops
-        if(lost>0)report.Log.Events.Add($"In den Küchen sind {lost} Gläser verdorben.");  // ↳ Ergänzt $"In den Küchen sind {lost}… in report.Log.Events, falls lost>0
+        if(lost>0)report.Log.Events.Add(lost==1?"In den Küchen ist 1 Glas verdorben.":$"In den Küchen sind {lost} Gläser verdorben.");  // ↳ Meldet verdorbene Gläser mit passender Einzahl (BP-105.06).
         return lost;  // ↳ Liefert lost
     }  // ↳ Ende von FinishKitchen
 

@@ -168,7 +168,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 if(lake&&pool.Taken>=2)return "Die Tagesmenge am Dorfsee ist erreicht.";  // ↳ Liefert "Die Tagesmenge am Dorfsee ist erreicht.", falls lake&&pool.Taken>=2
                 if(n>free)return lake?"Zwei Alttiere je Art bleiben für die Fortpflanzung.":"Zu wenige ausgewachsene Fische.";  // ↳ Liefert je nach lake entweder "Zwei Alttiere je… oder "Zu wenige…, falls n>free
                 if(n>LoadLimit)return "Der Fang passt nicht in den Korb.";  // ↳ Liefert "Der Fang passt nicht in den Korb.", falls n>LoadLimit
-                if(n>Capacity-Stock)return $"Im Lager fehlen {n-(Capacity-Stock)} Plätze.";  // ↳ Liefert $"Im Lager fehlen {n-(Capacity-Stock)}…, falls n>Capacity-Stock
+                if(n>Capacity-Stock)return n-(Capacity-Stock)==1?"Im Lager fehlt 1 Platz.":$"Im Lager fehlen {n-(Capacity-Stock)} Plätze.";  // ↳ Nennt fehlende Lagerplätze mit passender Einzahl (BP-105.06).
                 if(pool.Quality<30)return "Pflege zuerst das Gewässer.";  // ↳ Liefert "Pflege zuerst das Gewässer.", falls pool.Quality<30
                 break;  // ↳ Verlässt den aktuellen Fall oder die Schleife
             case "fish_stock":  // ↳ Behandelt den Wert "fish_stock"
@@ -238,7 +238,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 return Yes($"Jungfische versorgt   ·   −{Euro.Show(quote.Cost)}");  // ↳ Ruft Yes auf
             case "fish_filter":  // ↳ Behandelt den Wert "fish_filter"
                 Pay("Pflanzfilter",quote.Cost);p.Reeds=true;  // ↳ Ruft Pay auf
-                return Yes($"Bepflanzte Uferzone   ·   {p.Capacity(b)} Plätze verbleiben   ·   −{Euro.Show(quote.Cost)}");  // ↳ Ruft Yes auf
+                return Yes($"Bepflanzte Uferzone   ·   {(p.Capacity(b)==1?"1 Platz verbleibt":$"{p.Capacity(b)} Plätze verbleiben")}   ·   −{Euro.Show(quote.Cost)}");  // ↳ Ruft Yes auf
             case "fish_clean":  // ↳ Behandelt den Wert "fish_clean"
                 p.Cleaned=true;p.Quality=Math.Min(100,p.Quality+28);  // ↳ Setzt p.Cleaned auf true
                 return Yes($"Ufer gepflegt   ·   Wasserqualität {p.Quality} %");  // ↳ Ruft Yes auf

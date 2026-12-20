@@ -161,7 +161,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         // Mira on fixed weekdays: the farm books her on such a morning, each switch changes one day at once.
         T("VERKAUFSHILFE",178,535,302,15,Ochre);  // ↳ Zeichnet den Text „VERKAUFSHILFE“
         int miraNext=V.NextMiraDay,miraDays=V.MiraDays;  // ↳ Legt miraNext, miraDays vom Typ int an
-        Row(566,"Mira",V.Shift?$"{Math.Max(0,4-S.Trips)} Wege frei":miraNext==F.Day?"heute fest":miraNext>0?$"fest ab Tag {miraNext}":"im Handel buchbar");  // ↳ Ruft Row auf
+        Row(566,"Mira",V.Shift?Many(Math.Max(0,4-S.Trips),"Weg","Wege")+" frei":miraNext==F.Day?"heute fest":miraNext>0?$"fest ab Tag {miraNext}":"im Handel buchbar");  // ↳ Ruft Row auf
         for(int d=0;d<7;d++){  // ↳ Wiederholt den Schritt, solange d<7
             int bit=1<<d;  // ↳ Initialisiert bit mit 1<<d
             ToggleButton(178+43*d,580,38,30,Valley.WeekdayNames[d],()=>App.Act(V.PlanMira(miraDays^bit),true),(miraDays&bit)!=0,size:14,  // ↳ Ruft ToggleButton auf

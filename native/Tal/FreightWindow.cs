@@ -202,7 +202,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         RangeField("tour.limit","Maximal",170,374,427,draft.Limit,1,capacity,n=>draft=draft with{Limit=n},"Stk.",hint:"Verfügbare Menge, freie Plätze, Traglast und Kaufkraft begrenzen die Tour.");  // ↳ Ruft RangeField auf
         Choice("tour.rank",170,424,427,["Kürzeste Haltbarkeit zuerst","Hoher Warenwert zuerst"],draft.Revenue?1:0,n=>draft=draft with{Revenue=n==1},"Preis oder knappe Restlaufzeit priorisieren.");  // ↳ Ruft Choice auf
         if(draft.Staff||V.Shift&&S.Trips<4){  // ↳ Führt den Zweig aus, wenn draft.Staff||V.Shift&&S.Trips<4
-            Choice("tour.who",170,474,427,[S.Name,$"Mira   ·   {4-S.Trips} Wege frei"],draft.Staff?1:0,n=>SwitchCarrier(n!=0),  // ↳ Übernimmt die Menge auch bei einer derzeit gesperrten Fahrt.
+            Choice("tour.who",170,474,427,[S.Name,"Mira   ·   "+Many(4-S.Trips,"Weg","Wege")+" frei"],draft.Staff?1:0,n=>SwitchCarrier(n!=0),  // ↳ Übernimmt die Menge auch bei einer derzeit gesperrten Fahrt.
                 "Feste Mengen bleiben bis zur Traglast erhalten. Automatische Vollbeladung richtet sich nach der Tragehilfe.");  // ↳ Erklärt den Unterschied zwischen konkreter Wahl und voller Kapazität.
         }else T(!V.Shift?$"Zu Fuß mit {S.Name}   ·   Hilfe im Handel buchbar":"Miras Wege sind verbraucht.",170,494,426,17,Fade);  // ↳ Ende von Bedingung draft.Staff||V.Shift&&S.Trips<4
         if(sale){  // ↳ Führt den Zweig aus, wenn sale

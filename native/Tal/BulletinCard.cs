@@ -44,14 +44,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende von SeasonNote
     // Zeilen, die der Text einer Meldung zur Jahreszeit auf der Karte braucht. Dieselbe Umbruchregel wie Paragraph
     // mit Schriftgröße 15 auf 368 Pixeln. Die Clientprobe misst damit alle vier Jahreszeiten gegen die vier Zeilen der Karte.
-    internal int SeasonLines(Bulletin n){  // ↳ Zählt umbrochene Zeilen ohne zu zeichnen.
-        int lines=1;string line="";  // ↳ Beginnt mit einer leeren ersten Zeile.
-        foreach(var word in SeasonNote(n).Body.Split(' ',StringSplitOptions.RemoveEmptyEntries)){  // ↳ Wort für Wort wie Paragraph.
-            string next=line==""?word:line+" "+word;  // ↳ Zeile mit dem nächsten Wort.
-            if(line!=""&&Body.GetStringSize(next,fontSize:15).X>368){lines++;line=word;}else line=next;  // ↳ Zu breit: das Wort beginnt eine neue Zeile.
-        }  // ↳ Ende der Wörter
-        return lines;  // ↳ Liefert die benötigten Zeilen.
-    }  // ↳ Ende von SeasonLines
+    internal int SeasonLines(Bulletin n)=>Rows(SeasonNote(n).Body,368,15).Count;  // ↳ Zählt umbrochene Zeilen ohne zu zeichnen, mit demselben Umbruch wie Paragraph.
     void BulletinCard(){  // ↳ Definiert die Aktion BulletinCard
         // Karten warten hinter Werkzeug, Fenster und Arbeit. Was sich in der Wartezeit erledigt, entfällt
         // und kehrt nicht zurück. Der Verlauf unter Mehr › Nachrichten behält jede Meldung.

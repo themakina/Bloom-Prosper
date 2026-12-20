@@ -1460,6 +1460,7 @@ Alle Schaltflächen sind nach derselben Regel gestaltet. So erkennst du, was ein
 - Text mit Pfeil ohne Fläche führt in ein anderes Fenster (↗) oder zurück (←). Solche Verweise stehen vor allem oben im Fensterkopf. Das **Spielmenü** unter **Esc** ist eine kurze Liste mit **Weiterspielen** als einziger hervorgehobener Schaltfläche, das **Hofbuch** führt links über seine Seiten.
 - Tastenkürzel stehen als kleine Taste an der Schaltfläche oder leichter gesetzt hinter der Beschriftung.
 - Unter **F4** macht **Hoher Kontrast und deckende Fenster** Rahmen und Schrift kräftiger. **Weniger Bewegung** schaltet die Übergänge ab.
+- **In Entwicklung nach Windows 1.4.0.0** · Zeigst du auf einen Eintrag unter **Mehr** oder in der Kartenansicht, nennt der Hinweis seinen Zweck, etwa bei **Gelände**, **Hofbuch** oder **Figur verfolgen**. Neben der Karte stehen Blickrichtung und Neigung der Kamera als „032° / 33°“. Zeigst du auf den Kompass, nennt der Hinweis beides in Worten, etwa „Blickrichtung 032° nach Nordosten, Neigung 33° nach unten“. Bricht ein Text um, bleiben Zahl und Einheit wie „21 °C“ oder „12,50 €“ in derselben Zeile.
 
 ### Handgriffe am Objekt
 

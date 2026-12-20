@@ -175,7 +175,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         }  // ↳ Ende des Wasserprogramms.
         Box(Left,529,Span,85,Pine);  // ↳ Beide Reiter zeigen denselben Abendplan vor der Übernahme.
         if(estimate.Ok){  // ↳ Nur eine gültige Vorschau darf Reichweite und Gaben versprechen.
-            T($"Heute {estimate.EffectiveRadius} m von {plan.Radius} m   ·   {estimate.Covered} Beete im Kreis",Left+12,547,Span-24,17,Milk);  // ↳ Unterscheidet Wunsch und nutzbare Reichweite.
+            T($"Heute {estimate.EffectiveRadius} m von {plan.Radius} m   ·   {Many(estimate.Covered,"Beet","Beete")} im Kreis",Left+12,547,Span-24,17,Milk);  // ↳ Unterscheidet Wunsch und nutzbare Reichweite.
             T($"Versorgt {estimate.Served}   ·   davon außen {estimate.Distant}   ·   {Litres(estimate.Litres)}",Left+12,572,Span-24,16,Milk);  // ↳ Zählt nur tatsächlich erreichbare Gaben und deren Wasserbedarf.
             string why=plan.BatterySite>0&&estimate.PowerReason!=""&&App.StationPower?estimate.PowerReason:estimate.Message;  // ↳ Zeigt bei einer Verkürzung auch im Programm den Grund.
             T(why,Left+12,596,Span-24,16,Sub);  // ↳ Verwendet die Entscheidung des Kerns ohne zweite Stromregel.
