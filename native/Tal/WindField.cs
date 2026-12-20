@@ -311,6 +311,7 @@ internal sealed class WindField  // ↳ Definiert die Klasse WindField
         return (x,z);  // ↳ Liefert (x,z)
     }  // ↳ Ende von Carried
 
+    internal byte ContactAt(Cell c)=>cells[((c.Z+36)*Span+c.X+36)*4+1];  // ↳ Den gespeicherten Kontaktdruck einer Wiesenstelle für die Laufprobe lesen
     public void Touch(Vector3 point,float strength)  // ↳ Definiert die Aktion Touch
     {  // ↳ Beginn von Touch
         if(!sampling)return;  // ↳ Beendet den Aufruf, falls !sampling

@@ -109,11 +109,15 @@ public partial class Main  // ↳ Definiert die Klasse Main
         KeyPress(Key.F2);yield return 0;Hit("Garderobe");yield return 0;  // ↳ Speicherplätze im aktiven Hof öffnen
         Hit("Freizeitkleidung");yield return 0;Hit("Regen zeigen");yield return 0;  // ↳ Die Vorschau ändert das Wetter im Tal nicht
         KeyPress(Key.Escape);yield return 0;Must(Panel=="profiles"&&legacy.SequenceEqual(ValleyStore.Encode(V)),"Abbruch der Anprobe");  // ↳ Keine Ausgabe und kein Speichereingriff
+        Must(!Ui.ToolHelp("saving").Steps.Contains("Regen zeigen"),"Spielstandhilfe nach Abbruch wiederhergestellt");  // ↳ Im normalen Fenster weiter die Speicherplätze erklären
         Hit("Garderobe");yield return 0;Hit("Hemd Lila");yield return 0;  // ↳ Zuerst die Arbeitskleidung färben
         Hit("Freizeitkleidung");yield return 0;Hit("Hose Moos");yield return 0;  // ↳ Unabhängige Freizeithose wählen
         Hit("Frisur Locken");yield return 0;Hit("Haarfarbe Silber");yield return 0;  // ↳ Haarfarbe unabhängig vom Schnitt wählen
         Hit("Schultern Breit");yield return 0;Hit("Hautton Bronze");yield return 0;  // ↳ Körper und Gesicht kombinieren
         Hit("Kopf Mütze");yield return 0;Hit("Regenjacke Kupfer");yield return 0;  // ↳ Jacke nur für das ausgewählte Fach festlegen
+        KeyPress(Key.F1);yield return 0;  // ↳ Mit einem noch unbestätigten Entwurf die Hilfe öffnen
+        Must(Ui.Explaining&&Ui.HasAction("Zur Anprobe")&&Ui.ToolHelp("saving").Steps.Contains("Regen zeigen"),"Garderobenhilfe statt Platzwahl");  // ↳ Die Anleitung muss den aktiven Kontext zeigen
+        Hit("Werkzeug öffnen");yield return 0;Must(!Ui.Explaining&&Ui.HasAction("Anziehen"),"Zurück zur offenen Anprobe");  // ↳ Alle gewählten Merkmale vor dem Anziehen behalten
         Hit("Anprobe rechts");yield return 0;yield return 0;Shot("garderobe");  // ↳ Kontrollbild der Drehansicht ermöglichen
         Hit("Anziehen");yield return 0;  // ↳ Beide Garnituren gemeinsam bestätigen
         var chosen=V.Player.Clothes!;var owner=V.Player;  // ↳ Ausgangsdaten für die Gegenprobe nach dem Laden sichern
