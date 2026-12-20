@@ -426,3 +426,10 @@
 134 138 115 021 018|Kern|native/TalCore|SiteMarks
 134 138 021|Client|native/Tal|MarkPanel
 021 134 115 014|Kern|native/TalCore|ChairPlacement
+103 034 032|Kern|native/TalCore|TreeRest
+103 034 032|Kerntest|native/TalTests|TreeRestTests
+103 034|Client|native/Tal|LeafoutMap
+103 034|Clienttest|native/Tal|LeafoutChecks
+034 023 063 070|Kern|native/TalCore|Windfall
+034 023 063 070|Kerntest|native/TalTests|WindfallTests
+034 023|Clienttest|native/Tal|WindfallChecks
