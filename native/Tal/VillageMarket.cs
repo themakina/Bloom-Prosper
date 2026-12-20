@@ -14,7 +14,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     static readonly string[] dealCounts=Enumerable.Range(1,Valley.DealWeeks).Select(n=>n==1?"1 Termin":$"{n} Termine").ToArray();  // ↳ Die Zahl der Abholungen bestimmt das Vertragsende.
     static readonly string[] dealIntervals=Enumerable.Range(1,Valley.DealEvery).Select(n=>n==1?"täglich":$"alle {n} Tage").ToArray();  // ↳ Zeigt den Rhythmus direkt im Angebot.
     DealCycle draftCycle=DealCycle.Standard;  // ↳ Der Entwurf bleibt lokal, bis der Spieler den Vertrag schließt.
-    static readonly string[] dealOptions=["Nur vollständig","Teilmenge zulassen"];  // ↳ Ohne ausdrückliche Auswahl gilt die bisherige Vollabholung.
+    string[] dealOptions=[];  // ↳ Nur kleinere Teilmengen als die aktuelle Vollmenge sind wählbar.
+    void ResetPartial(){  // ↳ Nach einer unpassenden Mengenwahl keine ungewollte Teilabholung zulassen.
+        draftPartial=false;draftCycle=draftCycle with{PartialFrom=null};  // ↳ Die Regel bleibt bis zur ausdrücklichen Freigabe auf vollständiger Abholung.
+    }  // ↳ Ende der Rückstellung.
     int? draftQuantity;  // ↳ Die Höchstmenge des gewählten Abnehmers gilt bis zur eigenen Wahl.
     string[] dealQuantities=[];  // ↳ Die Auswahlliste wird nur bei einer anderen Obergrenze erneuert.
     int draftGrade=1;  // ↳ Ausgangswert für neue Angebote ist Güte A.
@@ -34,7 +37,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     internal bool DealView=>dealView;  // ↳ DealView liefert dealView
     internal string ChartProduct=>products[chartIndex];  // ↳ Die Marktauswahl bleibt für einen freiwilligen Preisvergleich veränderbar.
     internal void ChartGood(string k){  // ↳ Eine vereinbarte Menge passt möglicherweise nicht zur nächsten Ware.
-        if(k!=ChartProduct)draftQuantity=null;  // ↳ Ein Wechsel des Reiters allein verwirft die Wahl nicht.
+        if(k!=ChartProduct){draftQuantity=null;ResetPartial();}  // ↳ Für eine andere Ware Menge und Teilgrenze erneut vereinbaren.
         chartIndex=Math.Max(0,Array.IndexOf(products,k));dealStamp=null;  // ↳ Verlangt eine aktuelle Vorschau für das gewählte Produkt.
     }  // ↳ Definiert die Aktion ChartGood
 
@@ -112,9 +115,17 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         decimal price=d?.Price??dealQuote!.Price,penalty=d?.Penalty??dealQuote!.Penalty;  // ↳ Weder Tagespreis noch aktueller Käuferaufschlag ändern die Bedingungen.
         int units=d?.Units??dealQuote!.Units;  // ↳ Alle Beiträge beziehen sich auf das Soll eines einzelnen Termins.
         T("Bei Fehlmenge",841,590,194,20,Ink,false,true);  // ↳ Kennzeichnet die Vertragswahl.
-        if(d==null)Choice("deal.partial",1039,570,320,dealOptions,partial?1:0,i=>{draftPartial=i==1;DealByEvening=true;},  // ↳ Die Abendansicht zeigt die Wirkung sofort für alle offenen Termine.
-            "Bei Teilabholung gilt der Stückpreis. Die Strafe ist auf die Kasse vor der Abholung begrenzt.");  // ↳ Vor der Auswahl auf den möglichen Nachteil hinweisen.
-        else T(partial?"Teilmenge vereinbart":"Nur vollständig",1039,590,320,19,Green,false,true,true);  // ↳ Die Regel ist nach Unterschrift fest.
+        int minimum=(d?.Schedule??draftCycle).PartialFrom??1;  // ↳ Der Altvertrag mit Teilfreigabe beginnt beim ersten Stück.
+        if(d==null){  // ↳ Nur das neue Angebot lässt sich ändern.
+            if(dealOptions.Length!=units)dealOptions=Enumerable.Range(0,units).Select(i=>i switch{  // ↳ Erst bei einer anderen Menge die Beschriftungen neu bilden.
+                0=>"Nur vollständig",1=>"Teilmenge zulassen",_=>$"Ab {i} Stück"  // ↳ Der Eintrag an Position zwei bezeichnet genau zwei Stück.
+            }).ToArray();  // ↳ Eine Zusage über ein Stück hat nur die Vollregel.
+            Choice("deal.partial",1039,570,320,dealOptions,partial?minimum:0,i=>{  // ↳ Die Abendansicht zeigt die Wirkung sofort für alle offenen Termine.
+                if(i<0||i>=units||dealStamp==null||dealStamp.Value.quantity!=draftQuantity)return;  // ↳ Keine Wahl aus einer überholten Mengenliste übernehmen.
+                draftPartial=i>0;draftCycle=draftCycle with{PartialFrom=i>1?i:null};DealByEvening=true;  // ↳ Nur eine ausdrücklich höhere Schwelle benötigt eine neue Angabe.
+            },"Teilmenge zulassen gilt ab einem Stück. Unter der gewählten Grenze bleibt alles im Haus. Bei Fehlmenge gilt die Strafe.");  // ↳ Nennt die Folge der Mindestwahl vor der Unterschrift.
+        }  // ↳ Ende der wählbaren Abholbedingungen.
+        else T(!partial?"Nur vollständig":minimum>1?$"Teilmenge ab {minimum} Stück":"Teilmenge vereinbart",1039,590,320,19,Green,false,true,true);  // ↳ Nennt die bindende Mindestzahl auch nach dem Laden.
         DealPayment=partial?$"Je abgeholtem Stück {Euro.Show(price/units)}. Keine Nachlieferung.":  // ↳ Keine Nachforderung des fehlenden Anteils.
             "Keine Abholung. Die Ware bleibt im Haus.";  // ↳ Bei der Vollregel entsteht bei einer Lücke kein Erlös.
         T(DealPayment,841,637,518,17,Ink);  // ↳ Die Entscheidung zwischen Erlös und zurückbehaltener Ware bleibt sichtbar.
@@ -145,7 +156,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             "Verschiebt auch alle weiteren Abholungen. Prüfe vor der Zusage die Deckung je Abend.");  // ↳ Die Vorschau berücksichtigt die neue Terminfolge.
         int maximum=Valley.DealMaximum(Valley.Content.Buyers[terms.Buyer]);  // ↳ Derselbe Bedarf begrenzt Angebot und Unterschrift.
         if(dealQuantities.Length!=maximum)dealQuantities=Enumerable.Range(1,maximum).Select(n=>$"{n} Stück").ToArray();  // ↳ Ein Eintrag je tatsächlich möglicher Stückzahl.
-        Choice("deal.quantity",610,325,140,dealQuantities,terms.Units-1,i=>draftQuantity=i+1==maximum?null:i+1,  // ↳ Die Auswahl bezieht sich auf jeden einzelnen Abend.
+        Choice("deal.quantity",610,325,140,dealQuantities,terms.Units-1,i=>{  // ↳ Die Auswahl bezieht sich auf jeden einzelnen Abend.
+            draftQuantity=i+1==maximum?null:i+1;  // ↳ Bei der bisherigen Höchstmenge bleibt das alte Format erhalten.
+            if(i==0||draftCycle.PartialFrom>=i+1)ResetPartial();  // ↳ Eine nun unmögliche Teilgrenze nie stillschweigend absenken.
+        },  // ↳ Ende der Mengenwahl.
             $"1 bis {maximum} Stück je Abholung. Eine kleinere Zusage senkt den Erlös, die Strafe und den Bonus.");  // ↳ Der Stückpreis bleibt gleich.
         Choice("deal.count",517,212,134,dealCounts,draftCycle.Count-1,i=>{  // ↳ Wählt zwischen einem und vier Abholabenden.
             draftCycle=draftCycle with{Count=i+1,Every=i==0?Valley.DealEvery:draftCycle.Every};  // ↳ Behält den ersten Abend auch bei Wechsel zur einmaligen Abholung.
@@ -263,7 +277,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         DealHarvestNote=mixed?"* Risiko heute Nacht · F Frost, W Wassermangel.":frost?"* Schätzung · Klammer zeigt Frostrisiko heute Nacht.":  // ↳ Spätere Nächte werden nicht vorausgesagt.
             exposed?"* Schätzung · Klammer zeigt Risiko ohne Wasser heute.":"* Ernte geschätzt · Zeit für Einlagerung bleibt offen.";  // ↳ Ohne heutige Bewässerung fehlt mindestens eine Wachstumsnacht.
         T(DealHarvestNote,263,581,475,16,exposed?Ochre:Sub);  // ↳ Die Ernte bleibt eine Prognose.
-        string rule=DealRows[0].Evening.AllowPartial?"Teilmenge möglich. Bei Fehlmenge droht Strafe.":"Nur volle Mengen. Bei einer Lücke bleibt die Ware.";  // ↳ Je nach Klausel ändern sich auch die Bestände der Folgeabende.
+        string rule=cycle.PartialFrom is int n?$"Unter {n} Stück bleibt alles da. Strafe bei Lücke.":  // ↳ Die Fehlmenge richtet sich weiterhin nach der vereinbarten Vollmenge.
+            DealRows[0].Evening.AllowPartial?"Teilmenge möglich. Bei Fehlmenge droht Strafe.":"Nur volle Mengen. Bei einer Lücke bleibt die Ware.";  // ↳ Bestehende Regeln ohne neue Mindestwahl.
         DealPlanNote=DealByEvening?rule:"Verfall je Zeitraum vor Abholung ohne weitere Kühlung.";  // ↳ Am Einzelabend bleibt die Abholung bis zum Stichtag eine Möglichkeit.
         T(DealPlanNote,263,601,475,16,Sub);  // ↳ Verspricht weder Ertrag noch verfügbare Arbeitszeit.
     }  // ↳ Ende der gemeinsamen Fristenanzeige.

@@ -1036,10 +1036,10 @@ static class LogicAudit  // ↳ Definiert die Klasse LogicAudit
                     var slip=d.Pickups![i];int date=first+i*d.Schedule.Every;  // ↳ Jeden Teilbeleg vom ersten vereinbarten Abend aus nachzählen.
                     if (slip.Day!=date||slip.Before is not {} start) { run.Note("P0 Teilbeleg ohne Ausgangslage", d.K);continue; }  // ↳ Ein fehlender oder vertauschter Termin ist kein regulärer Ausfall.
                     bool blocked=d.LimitedDays?.Contains(date)==true;  // ↳ Technische Ausfälle kosten keine Strafe.
-                    int quantity=blocked?0:start.Offered;  // ↳ Ohne Buchungsgrenze gilt die vorbereitete Menge.
+                    int quantity=blocked||start.Offered<(d.Schedule.PartialFrom??1)?0:start.Offered;  // ↳ Unterhalb der vereinbarten Schwelle bleibt alles im Haus, auch bei freier Kasse.
                     decimal fee=blocked||quantity==d.Units?0:Math.Min(start.Cash,d.Penalty);  // ↳ Vom neu gebuchten Erlös darf keine Strafe abgehen.
                     if (quantity==d.Units) filled++;  // ↳ Jede vollständig versorgte Abholung zählt einmal.
-                    if (quantity<0||quantity>d.Units||slip.Units!=quantity||slip.Paid!=d.Price/d.Units*quantity||slip.Fee!=fee)  // ↳ Aus dem Gesamtpreis den einzelnen Stückpreis zurückrechnen.
+                    if (start.Offered<0||start.Offered>d.Units||blocked&&start.Offered<(d.Schedule.PartialFrom??1)||slip.Units!=quantity||slip.Paid!=d.Price/d.Units*quantity||slip.Fee!=fee)  // ↳ Auch eine erfundene Buchungssperre bei zu wenig Ware ist unzulässig.
                         run.Note("P0 Unstimmige Teilabholung", $"Tag {date}, {quantity} von {d.Units}");  // ↳ Betrag, Stück und Fehlmenge gemeinsam abgleichen.
                 }  // ↳ Ende der einzelnen Prüfung.
                 if (filled!=d.Done) run.Note("P0 Teilmengen als Vollerfolg", d.K);  // ↳ Nur die unabhängige Anzahl voller Abende darf den Bonus bestimmen.
