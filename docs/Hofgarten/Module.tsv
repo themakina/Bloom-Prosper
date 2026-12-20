@@ -519,7 +519,7 @@ native/TalTests/ContinuityTests.cs	Kerntest	BP-111	3	–
 native/TalTests/ContourTests.cs	Kerntest	BP-030 BP-031 BP-042	2	–
 native/TalTests/CoolingTrials.cs	Kerntest	BP-068	3	–
 native/TalTests/CounselTests.cs	Kerntest	BP-137	4	–
-native/TalTests/DealTests.cs	Kerntest	BP-066 BP-106 BP-115	39	–
+native/TalTests/DealTests.cs	Kerntest	BP-066 BP-106 BP-115	40	–
 native/TalTests/DecimalTests.cs	Kerntest	BP-069 BP-122 BP-118	7	–
 native/TalTests/DeviceBenchmarkTests.cs	Kerntest	BP-082 BP-080 BP-081 BP-083 BP-084 BP-085	9	–
 native/TalTests/DispatchTests.cs	Kerntest	BP-064	13	–

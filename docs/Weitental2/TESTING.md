@@ -1,5 +1,19 @@
 # 1.4.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Betrag und Stückzahl bei der Hausabholung
+
+[Spielcode 7dbcc7c5a693](https://github.com/themakina/Bloom-Prosper/commit/7dbcc7c5a693f88b014616f78565040b2a725e12e6740f927f99d514ed7cdb2b) · [Prüfstand 64b0c2ba9e8f](https://github.com/themakina/Bloom-Prosper/commit/64b0c2ba9e8f3e8d162ad8cffab31c31b4f8ee786ab7873d474d2113a94acf5e) · [Linux-Protokoll](Tests31/Hauswert-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Hauswert-Linux.txt 'Vertrag und eindeutigen Hausbeleg bei Teilabholung in beide Richtungen prüfen. Linux ohne persönliche Abnahme.' --regen --tal-regen --tal-kauf --tal-betrieb --preiswege --preisschutz --regeln --tal-regeln --enterprise
+```
+
+**J → Dorfhandel → Liefervertrag.** Im [Vertragstest](../../native/TalTests/DealTests.cs) bei Startwert 263 die Teilabholung für Radieschen zulassen. Drei Stück der Güte 1 bereitstellen und vor der Abholung 1,23 € in der Kasse lassen. Die Strafe bleibt auf das verfügbare Geld begrenzt. Der Käufer übernimmt drei Stück zu je 15,15 €. Der unveränderte Spielstand bleibt nach Laden und erneutem Speichern bytegleich.
+
+**Zwei Gegenproben.** Einmal nur die Hausquittung um einen Cent erhöhen oder senken. Dann ausgehend vom gültigen Hof die Teilabholung von drei auf zwei Stück kürzen und ein Stück samt Erlös den früheren Verkäufen zurechnen. Die Tagesmenge, der Tageserlös und die Strafe bleiben dabei gleich. Der [Spielkern](../../native/TalCore/Deals.cs) weist jede dieser Änderungen beim Laden wegen des widersprüchlichen Liefervertrags ab.
+
+**Grenzen.** Der Abgleich gilt für eine eindeutig zuordenbare Hausabholung. Marktanfragen bleiben getrennt. Fehlende oder mehrdeutige Einzelbelege liefern keinen Gegenbeweis. Für mehrere parallele Verträge über dieselbe Ware bleibt die eindeutige Zuordnung zum jeweiligen Termin offen. Die Linux-Prüfung ersetzt keine persönliche Spielabnahme.
+
 ## Chargen am Verkaufsstand und Abholbelege am Haus
 
 [Spielcode d7542f83e3ff](https://github.com/themakina/Bloom-Prosper/commit/d7542f83e3ff1612fac9c36d7452995bf1c920388835bdb3b55e08e7e67385ae) · [Prüfstand d02fc0271b54](https://github.com/themakina/Bloom-Prosper/commit/d02fc0271b545a9d8095c746d0c96c1085d9104ecf753ab64259776f735ceda9) · [Linux-Protokoll](Tests31/Kassenweg-Linux.txt)

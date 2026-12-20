@@ -891,3 +891,5 @@ teamvorschau3d|Tal/StaffWindow.cs|Tal/MorningChecks.cs|Teamplanungspiel|OK TEAMV
 standentnahme|TalCore/Activity.cs|TalTests/VaseTests.cs|Kassenwegkern|OK STANDENTNAHME ·|StandSelection
 hausbeleg|TalCore/Deals.cs|TalTests/DealTests.cs|Hausbelegkern|OK HAUSBELEG ·|MarketAndPickup
 standwechsel3d|Tal/StandBids.cs|Tal/FreightChecks.cs|Kassenwegspiel|OK STANDWECHSEL 3D ·|StandChangeChecks
+hauswert|TalCore/Deals.cs|TalTests/DealTests.cs|Hauswertkern|OK HAUSWERT ·|PickupProof
+teilbeleg|TalCore/Deals.cs|TalTests/DealTests.cs|Hauswertkern|OK TEILBELEG ·|PickupProof

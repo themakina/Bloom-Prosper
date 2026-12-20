@@ -530,6 +530,27 @@ static class DealTests  // ↳ Definiert die Klasse DealTests
         Alter(piece with{Before=piece.Before!.Value with{Cash=0}},"Falsche Kasse vor Übergabe");  // ↳ Keine Änderung der Deckelung durch den neuen Erlös.
         Alter(piece with{Before=piece.Before!.Value with{Offered=4}},"Falscher freier Bestand");  // ↳ Bereits verwendete Stücke nicht erneut als frei melden.
         Alter(piece with{Units=0,Paid=0,Before=piece.Before!.Value with{Offered=0}},"Gelöschter Verkauf trotz Tagesumsatz");  // ↳ Der Tagesumsatz muss den Beleg unabhängig bestätigen.
+        var prior=piece.Before!.Value;  // ↳ Verwendet die ursprüngliche Kasse und die bis zur Abholung gebuchten Verkäufe.
+        decimal agreed=partial.Price/partial.Units;  // ↳ Ein Stück zum vereinbarten Preis wechselt rechnerisch den Verkaufsweg.
+        var house=chosen.Ledger.Receipts.Single(r=>r.Day==piece.Day&&r.Place==chosen.Home.Id&&r.Purpose=="Anfrage");  // ↳ Der Warenbeleg bleibt beim Ändern des Vertrags unangetastet.
+        Check(piece.Units==3&&prior.Offered==3&&house.Goods.Sum(g=>g.N)==3&&house.Value==piece.Paid&&piece.Paid==3*agreed,"Hausbeleg über drei Stück");  // ↳ Belegt den Ausgangsfall unabhängig vom Tagesumsatz.
+        var shifted=prior with{Offered=2,Sold=prior.Sold+1,Income=prior.Income+agreed};  // ↳ Verlegt das dritte Stück samt Erlös in die angeblich früheren Verkäufe.
+        var smaller=piece with{Units=2,Paid=piece.Paid-agreed,Before=shifted};  // ↳ Lässt Tag, Kasse und Vertragsstrafe unverändert.
+        var daily=chosen.F.Reports[^1].Log;  // ↳ Vergleicht die geänderten Angaben mit dem echten Abschluss.
+        Check(shifted.Sold+smaller.Units==daily.Sales.GetValueOrDefault(k)&&shifted.Income+smaller.Paid==daily.Income.GetValueOrDefault("Lieferungen")&&  // ↳ Stückzahl und Erlös stimmen weiterhin mit dem Tagesbuch überein.
+            smaller.Paid==2*agreed&&smaller.Fee==Math.Min(partial.Penalty,shifted.Cash)&&smaller.Fee==daily.Expense.GetValueOrDefault("Vertragsstrafe"),"Gleiche Tagesbilanz und Teilstrafe");  // ↳ Auch Preis und begrenzte Strafe bleiben plausibel.
+        Alter(smaller,"Zwei statt drei Stück trotz ausgeglichener Tageswerte und erhaltenem Hausbeleg");  // ↳ Verlangt die Ablehnung beim echten Laden wegen des Vertragswiderspruchs.
+        Console.WriteLine("OK TEILBELEG · drei Stück am Haus · zwei im Vertrag trotz gleicher Tagesmenge, Einnahmen und Strafe abgewiesen");  // ↳ Meldet den Erfolg erst nach der gezielten Ablehnung.
+        string EntryText(DeliveryEntry entry)=>System.Text.Json.JsonSerializer.Serialize(entry,Data.Json);  // ↳ Verwendet das Speicherformat des Warenbuchs.
+        var intact=ValleyStore.Encode(chosen);  // ↳ Beide Gegenproben beginnen am selben unveränderten Hof.
+        foreach(decimal offset in new[]{-.01m,.01m}){  // ↳ Verschiebt ausschließlich den Hausbetrag um einen Cent in beide Richtungen.
+            var changed=MigrationTests.Edit(intact,EntryText(house),EntryText(house with{Value=house.Value+offset}),"BPTAL02\n");  // ↳ Der Vertrag und seine Tagesabrechnung bleiben gültig.
+            try{ValleyStore.Decode(changed);}  // ↳ Lädt den Hof mit widersprüchlichem Einzelbeleg über den regulären Speicherweg.
+            catch(InvalidDataException e)when(e.Message.Contains("(Liefervertrag)")){continue;}  // ↳ Nur der erwartete Belegwiderspruch besteht die Probe.
+            throw new Exception("Abweichender Warenwert der Hausabholung zugelassen");  // ↳ Ein fehlerhafter Betrag darf die Zuordnung nicht aufheben.
+        }  // ↳ Ende des Vergleichs beider Centabweichungen.
+        Check(intact.SequenceEqual(ValleyStore.Encode(ValleyStore.Decode(intact))),"Unveränderter Teilbeleg nach beiden Gegenproben");  // ↳ Der korrekte Hof lässt sich unverändert fortsetzen.
+        Console.WriteLine("OK HAUSWERT · drei Stück, Hausquittung um je einen Cent zu hoch oder zu niedrig abgewiesen, gültiger Hof unverändert geladen");  // ↳ Bestätigt erst nach erfolgreichem Laden des Kontrollstands.
         Deny(chosen,d=>{d.AllowPartial=false;d.Rate=d.Rate! with{AllowPartial=false};},"Beide Klauseln nach Teilübergabe entfernt");  // ↳ Mit Teilbeleg ist der Wechsel in den Altmodus unzulässig.
         Deny(chosen,d=>{d.Done=1;d.Missed=0;},"Teillieferung als voller Erfolg");  // ↳ Auch ein bezahlter Teil verwirkt den Bonus.
         var shortTerm=Valley.Create(263);Good(shortTerm.SignDeal(shortTerm.DealQuote(k,new(3,2))));  // ↳ Belegt einen vom bisherigen Standard abweichenden Vertrag.

@@ -100,6 +100,21 @@ Am 20.12.2026 lief auf [Stand 61b24160ad10](https://github.com/themakina/Bloom-P
 
 Diese Aufgaben haben unterschiedliche Fristen. Die acht Abweichungen belegen keinen spielerischen Vorteil. Der Test bewertet weder den Windows-Start noch GPU- oder Hybridbetrieb.
 
+### Gerätetest und Gartenhilfe im selben Lauf
+
+Am 20.12.2026 auf [Spielcode d7542f83e3ff](https://github.com/themakina/Bloom-Prosper/commit/d7542f83e3ff1612fac9c36d7452995bf1c920388835bdb3b55e08e7e67385ae) mit dem [Linux-CPU-Profil](#messung-wiederholen) von Gemma 4 E2B IT. Parallel lief eine weitere Spielprüfung ohne Bildausgabe. Vier Spielstarts mit demselben lokalen Dienst und den Fristen 1,4 s, 3 s, 3 s und 1,4 s. Für die lange Frist zusätzlich `--tal-gartenlang` übergeben. Der erste Gerätevergleich folgt unmittelbar auf die Dienstfreigabe.
+
+```bash
+BLOOM_TAL_QA=$(mktemp -d) DOTNET_PROCESSOR_COUNT=3 OMP_NUM_THREADS=4 "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-modell=8091:gemma-4-e2b-it --tal-geraeteprobe --tal-gartenmodell
+```
+
+| Gewählte Frist | Gerätefragen rechtzeitig | Gartenhilfen rechtzeitig | Fristwarnungen im Hof |
+|---|---:|---:|---:|
+| 1,4 s | 5 von 12 | 0 von 6 | 6 |
+| 3 s | 12 von 12 | 6 von 6 | 0 |
+
+In beiden kurzen Läufen empfahl der Gerätetest, drei Sekunden auszuprobieren. Im Hof blieben bei allen sechs Zeitüberschreitungen die Kernwahl und die manuelle Bedienung verfügbar. Der Hinweis erschien bei Pflanzenrat, Sitzplatz und Morgenrunde. Bei drei Sekunden kamen alle sechs gültigen Vorschläge nach 1.828 bis 2.036 ms im Spiel an. Sie entsprachen der Kernwahl. Keine Beratung löste eine Buchung aus. Die festen Gerätefragen und die Anfragen aus dem Hof sind unterschiedliche Aufgaben. Die kleine CPU-Stichprobe unter wechselnder Last erlaubt keine allgemeine Fristvorgabe oder Aussage zur Leistung eines Windows-Laptops.
+
 ### Gerätefenster und andere Aufgaben
 
 Einen eigenen Dienst mit den gleichen Serverparametern starten. Der zweite Lauf verwendet den bereits laufenden Dienst. Die drei Gartenhilfen aus dem Fristvergleich werden hierbei getrennt betrachtet.
