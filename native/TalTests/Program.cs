@@ -71,6 +71,7 @@ if(args.Contains("--content")){ContentTests.Run();return;}  // ↳ Führt den Zw
 if(args.Length==2&&args[0]=="--flora-years"){GardenYears.Run(int.Parse(args[1]));return;}  // ↳ Führt den Zweig aus, wenn args.Length==2&&args[0]=="--flora-years"
 if(args.Contains("--flora")){BotanyTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--flora")
 if(args.Contains("--breeding")){BreedingTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--breeding")
+if(args.Contains("--bestaeubung")){PollinationTests.Run();return;}  // ↳ Prüft nur Kürbissaat je gekennzeichneter Frucht und den Blühplan für eine Kreuzung.
 if(args.Contains("--pond")){FishingTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--pond")
 if(args.Contains("--brunnen")){WellSupplyTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--brunnen")
 if(args.Contains("--verbund")){TradeLinkTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--verbund")
@@ -111,6 +112,7 @@ LogisticsTests.Run();  // ↳ Ruft LogisticsTests.Run auf
 ContentTests.Run();  // ↳ Ruft ContentTests.Run auf
 BotanyTests.Run();  // ↳ Ruft BotanyTests.Run auf
 BreedingTests.Run();  // ↳ Ruft BreedingTests.Run auf
+PollinationTests.Run();  // ↳ Prüft Kürbissaat je Frucht und Blühplan direkt nach der Züchtung, auf deren Saatgutbank beide bauen.
 ClockTests.Run();  // ↳ Ruft ClockTests.Run auf
 VillageTests.Run();  // ↳ Ruft VillageTests.Run auf
 PriceTests.Run();  // ↳ Ruft PriceTests.Run auf
