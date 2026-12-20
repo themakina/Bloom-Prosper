@@ -143,12 +143,14 @@ BP-082.03 und BP-085.01 · [Preiswahl](../Weitental2/SPIELTIPPS.md#verhandeln-un
 
 ## Abholungen im Betriebsgedächtnis
 
-BP-083.02 · [Bedienung und Vergessen](../Weitental2/SPIELTIPPS.md#abholtermine-im-liefervertrag). Die Suche nach Waren und Ereignissen verknüpft Begriffe im Spiel mit gebuchten Ergebnissen. „Fehlmenge“ umfasst beispielsweise Ausfälle und Teilabholungen. Die Suche nutzt lokal die Schreibvarianten der Hofchronik. Sie sendet weder Daten noch Suchtexte an ein Modell. Eine freie Sprachsuche über beliebige Hofdaten ist damit nicht belegt.
+BP-083.02 · [Bedienung und Vergessen](../Weitental2/SPIELTIPPS.md#verhandeln-und-preise-nachrechnen). Die Suche nach Waren und Ereignissen verknüpft Begriffe im Spiel mit gebuchten Ergebnissen. „Fehlmenge“ umfasst beispielsweise Ausfälle und Teilabholungen. Die Suche nutzt lokal die Schreibvarianten der Hofchronik. Sie sendet weder Daten noch Suchtexte an ein Modell. Eine freie Sprachsuche über beliebige Hofdaten ist damit nicht belegt.
 
 Im [Hofgedächtnis](../../native/TalCore/BloomMemory.cs) bleibt je Betrieb und angefragter Ware für höchstens fünf Ergebnisse je eine Zeile mit Häufigkeit und letztem Termin erhalten. Die Ergebnisse unterscheiden vollständige Abholung, Abholung mit Bonus, Teilabholung, Ausfall und Buchungsgrenze. Bei alten Höfen lassen sich nur geprüfte Einzelbelege des noch laufenden Vertrags übernehmen. Eine leere Liste nach dem Vergessen verhindert, dass diese Belege wieder als Erinnerung auftauchen. Ein abgeschlossener Altvertrag ohne Einzelbelege lässt sich aus dem Tageserlös nicht eindeutig rekonstruieren.
 
 - [Kernprobe](../../native/TalTests/DealTests.cs) mit `--enterprise` und `OK VERTRAGSGEDÄCHTNIS` prüft zwei Betriebe, die Zusammenfassung wiederholter Teilabholungen, Ausfall, Bonus, getrenntes Vergessen, Althöfe und das Abweisen doppelter oder falsch zugeordneter Daten.
 - [Bedienprobe](../../native/Tal/MindChecks.cs) mit `--tal-check --tal-mind` und `OK ABHOLRÜCKBLICK` sucht nach einem abgeschlossenen Vertrag, wechselt bei offener Löschbestätigung zum anderen Betrieb und prüft die Kasse sowie erneutes Laden. Beide Läufe arbeiten ohne Sprachmodell.
+
+Die Suche im Haushalt ergänzt die zwölf jüngsten Gespräche um höchstens einen älteren Beleg pro Ware und Ausgang, sofern er im kurzen Verlauf fehlt. Das Verhandlungsmodell erhält diese Zusatzbelege nicht. Die [Zehnjahresprobe](../../native/TalTests/DealTests.cs) mit `--enterprise` und `OK ZEHNJAHRESRÜCKBLICK` durchläuft zehn Jahre mit je vier Jahreszeiten zu sieben Tagen. Sie vergleicht die frühe Zahlung und den ersten Vertragsbeleg mit der späteren Suche. Jährlich wird ein weiterer Vertrag des zweiten Käufers zwischen den beiden Abholungen geladen und die Folgezahlung getrennt vom Bonus geprüft. Die [Bedienprobe](../../native/Tal/MindChecks.cs) mit `--tal-check --tal-mind` und `OK GESPRÄCHSSUCHE` trennt bezahlte und abgelehnte Angebote und wechselt den Haushalt. Beide Proben verwenden nur lokale Suchregeln und belegen keine allgemeine Sprachverarbeitung oder Modellanpassung.
 
 ## Namen mit lokalem Modell prüfen
 
