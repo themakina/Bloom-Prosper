@@ -981,3 +981,6 @@ hofuebergabebilanz|TalCore/FarmTakeover.cs|TalTests/TakeoverTests.cs|Hofuebergab
 hofuebergabestand|TalCore/FarmTakeover.cs|TalTests/TakeoverTests.cs|Hofuebergabekern|OK HOFUEBERGABE SPIELSTAND ·|Manipulated
 hofuebergabebetrieb|TalCore/FarmTakeover.cs|TalTests/TakeoverTests.cs|Hofuebergabekern|OK HOFUEBERGABE BETRIEB ·|Whole
 hofuebergabespiel|Tal/TakeoverPage.cs|Tal/TakeoverChecks.cs|Hofuebergabespiel|OK HOFUEBERGABE SPIEL ·|TakeoverChecks
+jahreszeit31|TalCore/SeasonNews.cs|TalTests/SeasonTests.cs|Jahreszeitkern|OK JAHRESZEIT ·|Run
+jahreszeitspiel31|Tal/BulletinCard.cs|Tal/SeasonChecks.cs|Jahreszeitspiel|OK JAHRESZEIT KARTE ·|SeasonChecks
+startbild31|Tal/project.godot|Tal/SeasonChecks.cs|Startbildspiel|OK STARTBILD ·|SeasonChecks

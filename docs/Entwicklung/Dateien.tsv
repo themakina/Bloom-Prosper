@@ -554,6 +554,8 @@ native/Tal/Art/shop.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	–
 native/Tal/Art/shop.webp.import	Erzeugt	Spielgrafik	–	–	Godot-Original	–
 native/Tal/Art/sign.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	–
 native/Tal/Art/sign.webp.import	Erzeugt	Spielgrafik	–	–	Godot-Original	–
+native/Tal/Art/splash.png	Ressource	Spielgrafik	Asset	BP-118 BP-105	Dateikennung	–
+native/Tal/Art/splash.png.import	Erzeugt	Spielgrafik	–	–	Godot-Original	–
 native/Tal/Art/spring.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	–
 native/Tal/Art/spring.webp.import	Erzeugt	Spielgrafik	–	–	Godot-Original	–
 native/Tal/Art/sprinkler.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	–
@@ -1010,6 +1012,8 @@ native/Tal/RulesWindow.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/SalesPathWindow.cs	Quelle	Godot-Client	Client	BP-065 BP-067 BP-066 BP-064	Quelltext	–
 native/Tal/SalesPathWindow.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/Schaugarten.bloomtal	Ressource	Godot-Client	Szenario	BP-006	Dateikennung	–
+native/Tal/SeasonChecks.cs	Quelle	Godot-Client	Clienttest	BP-103 BP-137 BP-087 BP-118	Quelltext	–
+native/Tal/SeasonChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/SeatMotion.cs	Quelle	Godot-Client	Client	BP-021 BP-102 BP-134 BP-014	Quelltext	–
 native/Tal/SeatMotion.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/SeatPanel.cs	Quelle	Godot-Client	Client	BP-021 BP-080 BP-101 BP-014 BP-017	Quelltext	–
@@ -1579,6 +1583,7 @@ native/TalCore/Returns.cs	Quelle	Hofsimulation	Kern	BP-065 BP-062	Quelltext	–
 native/TalCore/RootSpace.cs	Quelle	Hofsimulation	Kern	BP-031	Quelltext	–
 native/TalCore/Roster.cs	Quelle	Hofsimulation	Kern	BP-025 BP-024 BP-057 BP-064	Quelltext	–
 native/TalCore/SalesRoutes.cs	Quelle	Hofsimulation	Kern	BP-065 BP-066	Quelltext	–
+native/TalCore/SeasonNews.cs	Quelle	Hofsimulation	Kern	BP-103 BP-137 BP-087 BP-065 BP-066	Quelltext	–
 native/TalCore/SeatDesign.cs	Quelle	Hofsimulation	Kern	BP-021 BP-080	Quelltext	–
 native/TalCore/SeedDemand.cs	Quelle	Hofsimulation	Kern	BP-031 BP-065 BP-066 BP-106 BP-136 BP-091	Quelltext	–
 native/TalCore/Settlement.cs	Quelle	Hofsimulation	Kern	BP-058 BP-065 BP-110	Quelltext	–
@@ -1694,6 +1699,7 @@ native/TalTests/RuleTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-079
 native/TalTests/SPIELSTART.txt	Quelle	Kernproben und Windows-Paket	Paketprüfung	BP-118	UTF-8	–
 native/TalTests/SalesPathsTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-065 BP-062 BP-064 BP-136 BP-068	Quelltext	–
 native/TalTests/SaveTrial.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-110	Quelltext	–
+native/TalTests/SeasonTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-103 BP-137 BP-087	Quelltext	–
 native/TalTests/ShapeTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-030 BP-031 BP-042 BP-017 BP-034 BP-115 BP-134	Quelltext	–
 native/TalTests/ShowGarden.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-101	Quelltext	–
 native/TalTests/ShowTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-090 BP-094 BP-111 BP-038 BP-064 BP-066 BP-115	Quelltext	–

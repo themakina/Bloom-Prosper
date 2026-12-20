@@ -4,7 +4,7 @@
 
 **Zuerst Preise und Belegung absichern.** Ein Hof darf Ware, Arbeitszeit und Geld jeweils nur einmal verwenden. Darauf bauen verlässliche Verträge, Aufgabenplanung und die optionale lokale KI auf. Die Fachbereiche entwickeln ihre spielbaren Abläufe parallel weiter.
 
-[Nächste Runde](#vom-ersten-verkauf-zur-eigenen-sorte-im-dorf) · [Abhängigkeiten](#welche-arbeiten-hängen-voneinander-ab) · [Prioritäten](#prioritäten-der-spielwelt) · [Fachaufträge](#offene-arbeit-je-fachgebiet) · [Abnahme](#weitere-offene-prüfungen)
+[Fertig-Liste](#was-fehlt-damit-das-spiel-fertig-wirkt) · [Nächste Runde](#vom-ersten-verkauf-zur-eigenen-sorte-im-dorf) · [Abhängigkeiten](#welche-arbeiten-hängen-voneinander-ab) · [Prioritäten](#prioritäten-der-spielwelt) · [Fachaufträge](#offene-arbeit-je-fachgebiet) · [Abnahme](#weitere-offene-prüfungen)
 
 ## Was kann ich schon spielen?
 
@@ -27,6 +27,28 @@ Die Tabelle zeigt den **Entwicklungsstand**. Für das [Windows-Paket](https://gi
 | Leistung und Langzeitspiel · BP-117, BP-141 | Grafikeinstellungen wählen und vorhandene Höfe weiterführen | Große Höfe im direkten Vergleich messen, den Langzeitlauf mit aktiven Betrieben und die höchsten Grafikstufen auf geeigneter Hardware prüfen |
 
 **Vollständig spielbare Abläufe liefern.** Die Fachbereiche bündeln offene Arbeiten nach Priorität und Abhängigkeiten bis zur [Abnahme der betroffenen Teilfunktionen](docs/Hofgarten/Funktionen.psv). Für jede Mechanik und jeden Inhalt zählt der [belegte Weg im Spiel](DEVELOPMENT_STANDARDS.md#abgleich-bei-jeder-änderung) bis zum nutzbaren Ergebnis. Katalogeinträge, vorbereitete Modellzugänge und Berufsprofile allein schalten keine Aktion frei. Fehlende Schritte bleiben im Register und in der Planung sichtbar.
+
+## Was fehlt, damit das Spiel fertig wirkt?
+
+Die Fertig-Liste sammelt, was beim Durchspielen aus Sicht einer Person ohne Vorwissen unfertig wirkt: Einstieg, erste Woche, erste Jahreszeit und zweites Jahr. Grundlage sind Durchgänge im Entwicklungsstand, keine Abnahme unter Windows. **P0** betrifft jeden Hof, **P1** fällt in den ersten Spielstunden auf, **P2** ist Feinschliff. Erledigte Punkte bleiben bis zur nächsten Freigabe mit dem Vermerk „In Entwicklung auf main“ stehen.
+
+| Priorität | Was wirkt unfertig? | Registerpunkt | Stand |
+|---|---|---|---|
+| P0 | Ab dem zweiten Jahr fehlen Ziele. Das Geld wächst, neue Aufgaben und lohnende Ausgaben fehlen. Der Umsatz stößt an die Kaufkraft der Haushalte im Dorf | BP-094.08 | Offen, siehe [Balance](GAME_BALANCE.md) |
+| P0 | Die Grafik erreicht das Zielbild nicht. Ein frisch angelegtes Beet ist in der Hofansicht nur ein kleiner runder Fleck | BP-101, BP-030.02 | Offen, siehe [Grafik und Spielgefühl](#nächste-ziele-für-grafik-und-spielgefühl) |
+| P0 | Niemand hat das Spiel unter Windows ohne Vorwissen vom Start bis ins zweite Jahr gespielt | BP-118.01, BP-136 | Offen, siehe [Abnahme](#weitere-offene-prüfungen) |
+| P1 | Beim Programmstart erschien das Logo der Spiel-Engine | BP-118.02 | In Entwicklung auf main: eigenes Startbild |
+| P1 | Die Jahreszeit wechselte still, obwohl sich Saisonpreise und das Sortiment des Fachmarkts ändern | BP-103.18 | In Entwicklung auf main: Hofpost und Talbote melden den Wechsel |
+| P1 | Es gibt keinen Titelbildschirm mit neuem Spiel, Laden, Einstellungen und Beenden. Das Spiel öffnet direkt den Hof | BP-006 | Offen |
+| P1 | Viele Einträge im Katalog sind nicht spielbar. Ziegen, Schafe und Bienen fehlen | BP-115.05 | Offen |
+| P1 | Die Sprechblase der Einführung überdeckt Schaltflächen im Fensterkopf und die Beschriftung „Hofstand“ | BP-136.07 | Offen |
+| P1 | Die Fenster für Garten und Gießen sind sehr dicht beschrieben | BP-105.05 | Offen |
+| P2 | Auf Rechnern ohne deutsche Spracheinstellung stehen manche Dezimalzahlen mit Punkt, etwa „9.8 h“ neben „1,07 m/s“. Große Zahlen haben keinen Tausenderpunkt, etwa „10777 m zu Fuß“ | BP-105 | Offen |
+| P2 | Einzahl und Mehrzahl passen nicht überall, etwa „1 Beete erntereif“ | BP-105 | In Entwicklung auf main für Nachtruhe und Morgenrunde, weitere Stellen offen |
+| P2 | Nach dem ersten Verkauf stand der Erlös als Kassenstand da | BP-136.07 | In Entwicklung auf main |
+| P2 | Markthalle, Lager und Arbeit in der Navigation sowie Betrieb, Wetter und Info in der Kopfzeile erklären sich beim Zeigen nicht | BP-105.03 | Offen |
+| P2 | Neben dem Kompass der Karte stehen Blickrichtung und Neigung ohne Erklärung als „032° / 33°“ | BP-106 | Offen |
+| P2 | Mitwirkende und Lizenzen lassen sich im Spiel nicht aufrufen. Die Texte liegen nur dem Paket bei | BP-001 | Offen |
 
 ## Welche Arbeiten hängen voneinander ab?
 
