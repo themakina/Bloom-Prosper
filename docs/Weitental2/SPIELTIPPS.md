@@ -1121,6 +1121,8 @@ Der Dorfplatz ist gepflastert und bepflanzt. Die Bewohner haben feste Adressen u
 
 **M** öffnet den Handel. Beim Verkauf am Markt zählen Grundpreis und Güte. Bei aktivem Markt wirken auch Nachfrage, Jahreszeit und regionales Angebot auf den Preis. Verkaufst du mehrere Stücke derselben Ware auf einer Fahrt, können spätere Stücke weniger einbringen.
 
+**Warum sinkt das Gebot nach einem Kauf?** Unter **Kundengebote** siehst du den verbleibenden Etat. Klicke auf das Gebot je Stück. Hat der Haushalt noch 73 Cent, kann er für zwei Äpfel höchstens je 36 Cent zahlen. Leere das Preisfeld, um wieder die automatischen Gebote zu vergleichen.
+
 **Wo kann ich verhandeln?** · Am eigenen Hofstand kannst du einen Wunschpreis je Stück eintragen, etwa **3,50 €**. Öffne **Kundengebote → Verhandeln**. Das Höchstgebot des Haushalts begrenzt deinen Spielraum. Die Listenpreise im Fachmarkt und den Marktpreis kannst du hier nicht ändern.
 
 > **In Entwicklung · Noch einmal Preise vergleichen**
