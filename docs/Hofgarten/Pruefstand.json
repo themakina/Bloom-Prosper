@@ -1774,12 +1774,64 @@
       "supplement": [
         "Obstwinter-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "7af65533c7dc800c0580866c66a555fe2cbb0115278d9ac5e8127d629d8b2b7c",
+      "results": "c731a7de2474079258da9d992d3c0e014230cbf80827587500ef00a881b4751b",
+      "supplement": [
+        "Saattiefe-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "7af65533c7dc800c0580866c66a555fe2cbb0115278d9ac5e8127d629d8b2b7c",
-  "results": "c731a7de2474079258da9d992d3c0e014230cbf80827587500ef00a881b4751b",
+  "code": "f9673dea9014fc4b35ee4e423ae89ccd13e968c6227affe5138854022d4ae59d",
+  "results": "2a63a752d7d312249970758ee0b24b391329e4b849b57f9768b5c90d0f373b30",
   "supplement": [
-    "Saattiefe-Linux.txt"
-  ]
+    "Obsthain-Linux.txt",
+    "Topfreste-Linux.txt",
+    "Hofwege-Linux.txt",
+    "Gartenbetrieb-Linux.txt",
+    "Gestaltung-Linux.txt",
+    "Einrichtung-Linux.txt",
+    "Obstgarten-Linux.txt",
+    "Einkochhof-Linux.txt"
+  ],
+  "parallel": {
+    "Topfreste-Linux.txt": {
+      "platform": "Linux",
+      "code": "f31bceb01fec772cee4e42d2699d759824c193fcb9b08e054c64b47c0cbbbc2d",
+      "results": "fcb27e7b7498b7f4a1a6f4b7c17227598509038d8f25f465c0818e8369bd4270"
+    },
+    "Hofwege-Linux.txt": {
+      "platform": "Linux",
+      "code": "3755a6a1d4523cc36da0125f6f49e100b75bd8ab2a7bf29f65f4d7c572af368c",
+      "results": "adb27a16bc8743f3bbf9a7e58759d7f6b0822e4d6e1b33ad83f86e0c5e4cc73f"
+    },
+    "Gartenbetrieb-Linux.txt": {
+      "platform": "Linux",
+      "code": "815cca69232fbdff461108b5a6070f7394274e3a91eaced2274059dc746916a9",
+      "results": "e380c5eeb99f64b36f7439b86a0b3cb685ff6d099e35430cfbafc84b0e635b07"
+    },
+    "Gestaltung-Linux.txt": {
+      "platform": "Linux",
+      "code": "eccffda9ce4263ff70408a0e443ed9d6edf95fc0ecec4d16ad464e6e8c738bd0",
+      "results": "0aff6a89fc678016fce229275df38558ca1f2bbf82f61726117b2288fd8f9516"
+    },
+    "Einrichtung-Linux.txt": {
+      "platform": "Linux",
+      "code": "81a9261fb0b60b829b4a4ae21f2c2337a2f0debbfd31289fbb6d4a0ead4cbc0a",
+      "results": "af6b0d6e6560db6da83717134b60af82a5f056762a703c67ff2307eaa4864b6c"
+    },
+    "Obstgarten-Linux.txt": {
+      "platform": "Linux",
+      "code": "559bacdefe714092153287de4954b734cb3384e7389c67e23efb0e1cda21c817",
+      "results": "2e5f1b0ce179ca414d57096263fc94d5f4e3c09b954682c7b41ae026a951d25c"
+    },
+    "Einkochhof-Linux.txt": {
+      "platform": "Linux",
+      "code": "34d7747a7728fd1971dbf8e76c021a4e51b966e77d5c39cc0ec66f473272f799",
+      "results": "4d28af5b1d5f990c1ca7ef0920a238a46c4292b71c24b0ef9e94bc59c68311a0"
+    }
+  }
 }
