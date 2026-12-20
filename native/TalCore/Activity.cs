@@ -26,6 +26,7 @@ public sealed record TaskOrder(string Tool,Cell Goal,int Id=0,string K="",int Q=
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public decimal UnitPrice {get;init;}  // ↳ Definiert die Eigenschaft UnitPrice vom Typ decimal
     // Null retains the full reservoir for existing saves. Zero means just the crop's current demand.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public int? WaterTarget {get;init;}  // ↳ Definiert die Eigenschaft WaterTarget vom Typ int?
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public int? WaterCap {get;init;}  // ↳ Nur Gießaufträge mit einer bei der Regel bestätigten Grenze behalten sie bis zur vollständigen Gabe.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public decimal? DoseLitres {get;init;}  // ↳ Definiert die Eigenschaft DoseLitres vom Typ decimal?
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Cut {get;init;}  // ↳ Definiert die Eigenschaft Cut vom Typ int
     // Seed lot of a sowing, fixed when the order is placed (0 = trade seed),
@@ -571,6 +572,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(j.Tool=="cross")return Pollinate(b,j.Mate);  // ↳ Liefert Pollinate(b,j.Mate), falls j.Tool=="cross"
         if(j.Tool=="water"){  // ↳ Führt den Zweig aus, wenn j.Tool=="water"
             decimal demand=WaterRequired(j);  // ↳ Initialisiert demand mit WaterRequired(j)
+            if(j.WaterCap is int cap&&!FitsWaterCap(cap,demand))return No("Gießauftrag gestoppt. Hoflimit oder Wasserrücklage reicht nicht mehr für die vollständige Gabe.");  // ↳ Den noch offenen Bedarf vor jeder Kanne prüfen, keine verkürzte Gabe erfinden.
             // Round moisture once for the complete dose, not once per can.
             decimal goal=j.PourLeft>0?j.PourGoal:Irrigation.After(b,demand);  // ↳ Initialisiert goal mit je nach j.PourLeft>0 entweder j.PourGoal oder Irrigation.After…
             decimal litres=j.PourLeft>0?S.Water.ContinuePour(b,j.PourLeft,Diary.Trials):S.Water.Give(b,j.WaterTarget,j.DoseLitres,Diary.Trials);  // ↳ Initialisiert litres mit je nach j.PourLeft>0 entweder S.Water.ContinueP… oder S.Water.Give(b,j…
