@@ -676,9 +676,9 @@ Entwürfe bleiben nach dem Loslassen bearbeitbar. Bei einem Menüwechsel lässt 
 
 Wähle **B → Gartenterrasse** und klicke auf eine freie Fläche von **4 × 3 m**. Halte den markierten Zugang frei. Mit **R** drehst du die Vorschau um 90°. Für eine genauere Ausrichtung ziehst du den goldenen Griff oder gibst den Winkel ein.
 
-Der Direktbau kostet **48 €**. Bestätige mit **Auftrag** oder nutze **Vormerken**, wenn du erst noch etwas verkaufen möchtest. Über **Versetzen** ziehst du später mit der ganzen Terrasse um. Sitzgruppe, Sonnenschirm und Stauden gehören zusammen. In **Windows 1.4.0.0** haben die Möbel feste Plätze am Tisch.
+Der Direktbau kostet **48 €**. Bestätige mit **Auftrag** oder nutze **Vormerken**, wenn du erst noch etwas verkaufen möchtest. In **Windows 1.4.0.0** haben die Möbel feste Plätze am Tisch. Mit **Versetzen** ziehen Sitzgruppe, Sonnenschirm und Stauden gemeinsam um.
 
-Klicke mit der rechten Maustaste auf die Terrasse und wähle **Pause machen**. Deine Figur geht zum Tisch, setzt sich für 30 Minuten und ist danach um bis zu 10 Prozentpunkte weniger müde. Bei Regen und Schnee und wenn die Figur ausgeruht ist, bleibt der Handgriff gesperrt. Ein anderer Auftrag beendet die Pause vorzeitig. [Weitere Handgriffe](#handgriffe-am-objekt)
+In **Windows 1.4.0.0** klickst du mit der rechten Maustaste auf die Terrasse und wählst **Pause machen**. Deine Figur geht zum Tisch, setzt sich für 30 Minuten und ist danach um bis zu 10 Prozentpunkte weniger müde. Bei Regen und Schnee und wenn die Figur ausgeruht ist, bleibt der Handgriff gesperrt. Ein anderer Auftrag beendet die Pause vorzeitig. [Weitere Handgriffe](#handgriffe-am-objekt)
 
 ### Wie baue ich einen Weg ohne Raster?
 
@@ -727,7 +727,17 @@ Beispiel mit dem Mischton aus 52 Rot, 109 Grün und 170 Blau. Am Eingang kosten 
 >
 > Klicke mit **Auswahl** im Hof auf die Sitzfläche oder Lehne eines Stuhls oder auf den Mast des Sonnenschirms. Auch ohne eigenen Namen hat jedes dieser Stücke eine Karte. Dort öffnest du **Gestalten** oder **Kennzeichen**. Zum Beispiel kannst du an einem Stuhl die Sitzfläche färben und den anderen unverändert lassen. **Zur Terrasse** bringt dich zurück zur Sitzgruppe.
 >
-> Mit **Hier sitzen** gehst du über den Zugang der Terrasse zum angeklickten Stuhl und ruhst dich dort für 30 Minuten aus. Dein bevorzugter Sitz bleibt erhalten. **Als Pausenplatz** merkt sich den Stuhl für spätere Pausen. Klicke mit der rechten Maustaste auf die Terrasse und wähle **Pause machen**, um den gemerkten Sitz zu nutzen.
+> Mit **Hier sitzen** ruhst du dich einmal für 30 Minuten auf dem angeklickten Stuhl aus. Am Tisch gehst du über den Zugang der Terrasse, auf der Wiese direkt zum freien Platz vor dem Stuhl. Dein bevorzugter Sitz bleibt erhalten. **Als Pausenplatz** merkt sich den Stuhl für spätere Pausen. Klicke mit der rechten Maustaste auf die Terrasse und wähle **Pause machen**, um den gemerkten Sitz zu nutzen.
+
+> **In Entwicklung · Stuhl oder Schirm auf die Wiese stellen**
+>
+> Öffne die Karte des Stücks und wähle **Frei stellen**. Klicke auf eine ebene Stelle deiner Wiese. Ziehe das Quadrat mit der linken Maustaste. Mit **Strg + Pfeil** verschiebst du es um 1 cm. Drehe es am goldenen Griff oder gib den **Winkel** ein. Erst **Platzieren** übernimmt die Lage. **Abbrechen** lässt das Stück am alten Ort. Beides ist kostenlos.
+>
+> **Beispiel** · Stelle einen Stuhl an den Rand des Schirms. Halte den Zugang vor dem Sitz frei. Der Kreis zeigt den Dachrand. Ein Stuhl passt darunter, eine hohe Leuchte braucht mehr Abstand. Vergleiche am selben Spieltag unter **Karte → Ebenen → Vegetation → Standort → Sonne** den Wert **Licht pro Tag** am Beet vor und nach dem Umstellen. Bei tief stehender Sonne kann Licht unter dem Saum durchfallen.
+>
+> **Bei Wind** · Klicke am Tisch oder auf der Wiese auf den Schirm. Die Karte zeigt die örtliche Böe in m/s, die Kraft in N und das Kippmoment in Nm. Mit **Zuklappen** verkleinerst du den Schatten. Am zugeklappten Schirm siehst du, welches Kippmoment bei derselben Böe nach dem **Aufspannen** zu erwarten wäre. Beides ist kostenlos. Der Platz für das offene Dach bleibt reserviert. Die Windanzeige ist eine Spielhilfe. Du entscheidest selbst, wann du zuklappst. Der Schirm nimmt keinen Sturmschaden.
+>
+> **Zur Terrasse** öffnet die Karte der Gruppe. **Zum Tisch** stellt das ausgewählte Stück sofort kostenlos zurück. Ist der Sitz belegt, beende zuerst die Pause. Ragt ein anderer Schirm über die Rückkehrstelle, versetze ihn zuerst. Name, Farben und Muster bleiben erhalten. Vor dem Abbau der Terrasse musst du alle Stücke zurückstellen.
 
 > **In Entwicklung · Eigene Namen vergeben**
 >
@@ -735,15 +745,15 @@ Beispiel mit dem Mischton aus 52 Rot, 109 Grün und 170 Blau. Am Eingang kosten 
 >
 > Drücke **L** in der Standardbelegung und suche nach „Morgensonne“. Auch ohne Namen findest du **Gartenstuhl** und **Sonnenschirm**. Tragen beide Stühle denselben Namen, prüfe die Tischseite und den Standort. Klicke auf den Treffer, um die Karte zu öffnen. Auf der Objektkarte kannst du bei genügend Platz auch direkt auf das Kennzeichen klicken. **Kennzeichen entfernen** löscht die Bezeichnung und das Symbol am gewählten Teil. Der Stuhl bleibt stehen und behält seinen Anstrich.
 
-> **In Entwicklung · Farbe mitnehmen** · Öffne am Stuhl **Gestalten** und nimm mit der **Pipette** zum Beispiel die Farbe der Sitzfläche auf. Klicke auf **Ziel wählen** und dann auf den anderen Stuhl an derselben Terrasse. Wähle unter **Gestalten** wieder die Sitzfläche und dann **Übertragen**. Prüfe den Preis vor **Jetzt streichen**. Die Pipette leert sich beim Abbrechen oder beim Hofwechsel.
+> **In Entwicklung · Farbe mitnehmen** · Öffne am Stuhl **Gestalten** und nimm mit der **Pipette** zum Beispiel die Farbe der Sitzfläche auf. Klicke auf **Ziel wählen** und dann auf den anderen Stuhl derselben Terrasse. Das geht auch, wenn er auf der Wiese steht. Wähle unter **Gestalten** wieder die Sitzfläche und dann **Übertragen**. Prüfe den Preis vor **Jetzt streichen**. Die Pipette leert sich beim Abbrechen oder beim Hofwechsel.
 
-> **In Entwicklung · Einen Stuhl versetzen**
+> **In Entwicklung · Einen Stuhl am Tisch ausrichten**
 >
-> Klicke im Hof auf den Stuhl und öffne **Stuhl stellen**. Er bleibt auf seiner Seite des Tischs. Klicke auf das Terrassenpflaster oder ziehe die Regler für **Quer**, **Tiefe** oder **Blickwinkel**. Für eine genaue Lage kannst du Millimeter und Grad eingeben. Die Vorschau zeigt beide Stühle am Tisch. Prüfe bei einer Warnung auch den Platz neben dem Stuhl. Dort tritt die Figur an, bevor sie sich setzt.
+> Klicke auf einen Stuhl am Tisch und öffne **Stuhl stellen**. Bei einem Stuhl auf der Wiese wählst du zuerst **Zum Tisch**. Jeder Stuhl bleibt auf seiner Tischseite. Klicke auf das Terrassenpflaster oder ziehe die Regler für **Quer**, **Tiefe** oder **Blickwinkel**. Für eine genaue Lage kannst du Millimeter und Grad eingeben. Die Vorschau zeigt die Ausrichtung zum Tisch. Prüfe bei einer Warnung auch den Platz neben dem Stuhl. Dort tritt die Figur an, bevor sie sich setzt.
 >
 > **Originalplatz zeigen** holt die Ausgangslage in die Vorschau. Erst **Übernehmen** stellt diesen Stuhl um. **Abbrechen** lässt alles stehen. Beides kostet nichts. Den Sitz für die nächste Pause bestimmst du weiterhin separat. Bis zum Ende der Pause kannst du den freien Nachbarstuhl auf seiner Tischseite umstellen.
 
-**Windows 1.4.0.0 · Pausenplatz wählen** · Wähle an jeder Gartenterrasse **Stuhl 1** oder **Stuhl 2**. Die Auswahl bleibt beim Laden und Versetzen erhalten. Während der Pause bleibt der Platz belegt.
+**Windows 1.4.0.0 · Pausenplatz wählen** · Wähle an jeder Gartenterrasse den linken oder rechten Sitzplatz. Die Auswahl bleibt beim Laden und Versetzen erhalten. Während der Pause bleibt der Platz belegt.
 
 **Windows 1.4.0.0 · Stühle färben** · Wähle an deiner Gartenterrasse **Gestalten** und dann den gewünschten Stuhl. Für die **Sitzfläche** aus sieben Holzlatten zahlst du 0,73 €, für das **Gestell** 0,71 €. Arbeit und Material sind enthalten. Die Lehne bleibt unverändert. Wähle ein Farbfeld oder **Frei mischen**. Erst **Jetzt streichen** bezahlt das gewählte Teil.
 
@@ -798,14 +808,16 @@ Wähle **Bauen** (**B**) und in **Frei** einen Standort. Ziehe die Grundfläche 
 | Hühnerstall | 6 × 5 m, frei drehbar | Der Auslauf gehört zur Grundfläche. Vor dem Abbau muss der Stall leer sein. |
 | Regenstation | 2 × 2 m, frei drehbar | Nur eine Station gleichzeitig, einschließlich Baustelle. Der Standort bestimmt, welche Beete sie erreicht. |
 | Fischteich | 5, 10 oder 15 m breit, 4 m tief, frei drehbar | Vor **Umbauen** Fische entnehmen. Der vorhandene Pflanzfilter passt nur zur bisherigen Größe. Verkleinern ist ausgeschlossen. |
-| Gartenterrasse | 4 × 3 m, frei drehbar | Tisch, Schirm und Pflanzung ziehen mit. Erst Pause beenden und einen abgestellten Strauß zurückholen. Der Zugang zu den Stühlen muss frei bleiben. |
+| Gartenterrasse | 4 × 3 m, frei drehbar | Tisch, Pflanzung und die am Tisch verbliebenen Möbel ziehen mit. Auf der Wiese bleiben Stühle und Schirm an ihrem Platz. Beende zuerst die Pause und hole einen abgestellten Strauß zurück. Der Zugang zu den Stühlen muss frei bleiben. |
 | Hofleuchte und Pflanzkübel | Je 1 × 1 m, Drehung in 90°-Schritten | Leuchte über **Bauen** wählen. Beim Kübel nach dem Abladen **Im Garten platzieren** wählen. **Einlagern** gibt ihn ins Lager zurück. |
 | Obstbaum | 1 × 1 m, keine Drehung | Wähle den Standort vor dem Pflanzen. Mindestens 4 m Abstand zu anderen Obst- und Laubbäumen, später kein Versetzen. |
 
-**Für Stühle, Beete und Strecken gelten eigene Werkzeuge.**
+**Für Stühle, Sonnenschirme, Beete und Strecken gelten eigene Werkzeuge.**
 
 | Auswahl | Bedienung und Maße | Grenze und Grund |
 |---|---|---|
+| Gartenstuhl → Frei stellen | 1 × 1 m, 0 bis 359°. Ziehen und mit **Platzieren** bestätigen. | Halte den Zugang frei. Schon auf dem Hinweg bleibt der Sitz bis zum Ende oder Abbruch der Pause belegt. |
+| Sonnenschirm → Frei stellen | Sockel 1 × 1 m, 0 bis 359°. Der Kreis zeigt den Dachradius von 1,218 m. | Zwischen zwei Schirmmitten brauchst du auch zugeklappt mindestens 2,436 m. Halte das Dach von Leuchten und hohen Gebäuden frei. |
 | Gartenstuhl anklicken → Stuhl stellen | Linke Tischseite von −1.100 bis −780 mm und 65 bis 115°. Rechte Tischseite von 780 bis 1.250 mm und −115 bis −65°. Tiefe jeweils −450 bis 600 mm ab Tischmitte. | Prüfe **Quer**, **Tiefe** und **Blickwinkel**, dann **Übernehmen**. Tisch, Kübel und Sitzweg verkleinern den nutzbaren Bereich. Der Pausenplatz ist schon auf dem Hinweg belegt. |
 | Beete → Einzelformen | **Pinsel → Frei** zeichnet zentimetergenau, Breite 10 bis 300 cm. Im 10-cm-Raster gibt es 10, 30 oder 50 cm, im Meterraster 1, 3, 5, 7 oder 9 m. Oval, Dreieck und Freiform nutzen Meterpunkte. | Freie und feine Pinselbeete brauchen je mindestens 0,50 m². Getrennte Beete dürfen sich keinen Bodenmeter teilen. Die Pflege wird je Fläche geführt. |
 | Beete → Beetgruppe | Je 2 × 2 m, metergenau oder im 2-m-Raster. Reihen- und Beetlücken jeweils 0 bis 4 m. | Die Gruppe nimmt nur ganze Beete auf. Angelegte Beete bleiben am Bodenort. |

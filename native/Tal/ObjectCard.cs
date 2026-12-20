@@ -19,6 +19,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         foreach(var a in hits)if(r.Intersects(a.rect))return true;  // ↳ Verarbeitet jedes a aus hits
         return false;  // ↳ Liefert false
     }  // ↳ Ende von Crowded
+    internal int? ReadingSite {get;private set;}  // ↳ Belegt in der Bedienprobe den tatsächlichen Ort der sichtbaren Karte.
     internal SiteMark? ReadingMark {get;private set;}  // ↳ Berichtet das erste tatsächlich gezeigte Kennzeichen der aktuellen Objektkarte.
     bool BeginReading(Site place,float height,bool work=false){  // ↳ Während der Bewässerung bleibt die kompakte Arbeitsanzeige unverändert.
         if(!work&&LabelsFor(place) is {} labels){  // ↳ Verwendet nur das Kennzeichen des betrachteten Stücks.
@@ -37,7 +38,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende der Wahl zwischen erweiterter und kompakter Objektkarte.
     bool PlaceReading(Site place,float height,int cardHeight){  // ↳ Prüft Bildschirmrand und belegte Fläche für die gesamte Karte.
         int part=CurrentPiece(place);  // ↳ Folgt dem aktuell ausgewählten Möbel.
-        var anchor=part>0?WorldView.ChairCentre(place,part):WorldView.Locate(place);  // ↳ Beachtet den versetzten Stuhl auf gedrehten Terrassen.
+        var location=part>=0?V.FurnitureLocation(place,part):place;  // ↳ Die Karte folgt dem Gegenstand, während das Kennzeichen am Tisch gespeichert bleibt.
+        var anchor=part>=0?WorldView.PieceCentre(location,part):WorldView.Locate(place);  // ↳ Beachtet den versetzten Stuhl auf gedrehten Terrassen.
         var point=View.OnGround(anchor)+Vector3.Up*(height+(place.Raised?Architecture.FieldLift:0));  // ↳ Hebt die Beschriftung über den Standort.
         if(!View.Eye.IsPositionInFrustum(point))return false;  // ↳ Liefert false, falls !View.Eye.IsPositionInFrustum(point)
         Vector2 p=View.Eye.UnprojectPosition(point);  // ↳ Initialisiert p mit View.Eye.UnprojectPosition(point)
@@ -53,6 +55,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 float x=Math.Clamp(p.X-dx,12,safe.End.X-w);  // ↳ Initialisiert x mit den begrenzten Wert aus (p.X-dx,12,safe.End.X-w)
                 var r=new Rect2(x,y,w,h);  // ↳ Initialisiert r mit ein neues Objekt vom Typ Rect2
                 if(Crowded(r))continue;  // ↳ Wechselt zum nächsten Durchlauf, falls Crowded(r)
+                ReadingSite=location.Id;  // ↳ Nur eine tatsächlich gezeichnete Karte erhält eine Ortsangabe.
                 watchRect=r;  // ↳ Setzt watchRect auf r
                 float px=Math.Clamp(p.X,x+23*z,x+w-23*z);  // ↳ Initialisiert px mit den begrenzten Wert aus (p.X,x+23*z,x+w-23*z)
                 float tail=dy<0?r.End.Y:y;  // ↳ Initialisiert tail mit je nach dy<0 entweder r.End.Y oder y
@@ -74,7 +77,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         return false;  // ↳ Liefert false
     }  // ↳ Ende von BeginReading
     void ObjectReading(){  // ↳ Definiert die Aktion ObjectReading
-        ReadingMark=null;  // ↳ Ein ausgeblendetes oder anderes Objekt meldet keine frühere Markierung.
+        ReadingMark=null;ReadingSite=null;  // ↳ Ein ausgeblendetes oder anderes Objekt meldet keine frühere Markierung.
         if(MarkPart!=null)return;  // ↳ Vermeidet einen zweiten Bearbeitungszugang während eines offenen Namensentwurfs.
         if(Designing)return;  // ↳ Hält die Gestaltungsansicht frei von überlagerten Hinweisen.
         if(App.Drawing||App.Tool is not ("look" or "water")||App.Panel is not ("" or "info" or "waterplan")  // ↳ Beendet den Aufruf, falls App.Drawing||App.Tool is not ("look" or…
@@ -121,7 +124,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Sign(b.Kind switch{"well"=>"well","pump"=>"rain","shed"=>"supply",_=>"pin"},33,36,35,Mint);  // ↳ Ruft Sign auf
         int part=CurrentPiece(b);  // ↳ Hält Details und Kennzeichen beim gleichen Ziel.
         T(part>=0?PieceKind(part):b.Pavers?"Pflasterweg":b.Spec.Name,61,21,240,20,Milk,false,true);  // ↳ Ein Stuhl wird als eigenes Möbel vorgestellt.
-        T(part>=0?TableSide(part):siteLine.text!,62,50,151,16,Milk);  // ↳ Zeigt die Lage am Tisch statt der Größe der ganzen Terrasse.
+        T(part>=0&&ReadingSite!=b.Id?"Im Garten":part>=0?TableSide(part):siteLine.text!,62,50,151,16,Milk);  // ↳ Zeigt die Lage am Tisch statt der Größe der ganzen Terrasse.
         readingSite=b;  // ↳ Merkt das gerade betrachtete Objekt.
         inspectReading??=()=>{  // ↳ Die Detailaktion bleibt beim gewählten Einzelstück.
             if(readingSite is not {} site)return;  // ↳ Eine geschlossene Karte hat kein Ziel.

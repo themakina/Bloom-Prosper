@@ -174,6 +174,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
         Ui.ProfileField(box);return box;  // ↳ Ruft Ui.ProfileField mit box auf
     }  // ↳ Ende von InputBox
     internal void LoadWorld(Valley v){  // ↳ Definiert die Aktion LoadWorld
+        GardenMove=null;tableReturn=null;SitePreviewPending=false;  // ↳ Beim Hofwechsel weder Stellvorschau noch alte Rückkehrprüfung weiterverwenden.
         if(World!=null)Ui.DropSetupChoice();  // ↳ Ein anderer oder erneut geladener Hof übernimmt keine ausstehende Profilfreigabe.
         waitingPoints=null;  // ↳ Entwürfe im Fachmarkt dürfen nie in einen geladenen oder neuen Hof gelangen.
         ClearPointSeeds();  // ↳ Übernimmt keine unbestätigten Saatpunkte in die nächste Ansicht.
@@ -231,6 +232,11 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
         if(Panel=="camera"&&which!=Panel){Preferences();PersistDesk();}  // ↳ Führt den Zweig aus, wenn Panel=="camera"&&which!=Panel
         if(Panel=="desk"){Listening=false;PersistDesk();}  // ↳ Führt den Zweig aus, wenn Panel=="desk"
         if(Panel=="hall"&&which!=Panel)World.Centre.Mark(V.Hall,null,"");  // ↳ Ruft World.Centre.Mark auf, falls Panel=="hall"&&which!=Panel
+        if(GardenMove is {} seat){  // ↳ Ein einzelner vorhandener Stuhl ist weder Bauvorlage noch fortsetzbarer Neubau.
+            GardenMove=null;Anchor=null;Pivot=null;lastPreview=null;Approach=null;turnStart=null;SitePreviewPending=false;  // ↳ Keine Stellung an den nächsten Bauauftrag weitergeben.
+            if(Plan is "chair" or "parasol")Plan=seat.Previous;  // ↳ Den Möbelentwurf nicht als nächste Bauart übernehmen.
+            World.Preview(null,false);  // ↳ Die Vorschau verschwindet bereits beim Verlassen der Karte.
+        }  // ↳ Ein früher gemerkter regulärer Entwurf bleibt unberührt.
         if(which!=Panel){Stash();Ui.OnMenuChanged();}  // ↳ Führt den Zweig aus, wenn which!=Panel
         FreshChoice=null;  // ↳ Beim Fensterwechsel bleibt keine alte Ernteeinwilligung zurück.
         EmptyPrompt=false;UprootTarget=0;  // ↳ Setzt EmptyPrompt auf false
@@ -476,7 +482,13 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
         int traffic=0;  // ↳ Initialisiert traffic mit 0
         foreach(var a in V.S.People)traffic=HashCode.Combine(traffic,a.At,a.Next,a.Jobs.Count);  // ↳ Verarbeitet jedes a aus V.S.People
         var key=(V.Revision,b,Moving,V.F.Money,V.Busy,traffic);  // ↳ Initialisiert key mit (V.Revision,b,Moving,V.F.Money,V.Busy…
-        if(lastPreview!=key){lastValidation=V.Survey(b,Moving,true,Site.Rotatable(b.Kind),out Approach);lastPreview=key;}  // ↳ Führt den Zweig aus, wenn lastPreview!=key
+        if(lastPreview!=key){  // ↳ Die Mausvorschau und das Seitenfenster teilen sich die Standortprüfung.
+            if(b.Kind is "chair" or "parasol"){  // ↳ Stühle und Schirme werden als eigene Stücke der vorhandenen Terrasse geprüft.
+                Approach=null;  // ↳ Keine Weglinie eines vorherigen Gebäudes übernehmen.
+                lastValidation=GardenMove is {} seat?V.SurveyGardenFurniture(seat.Table,seat.Number,b):Result.No("Wähle das Möbel erneut.");  // ↳ Zuordnung zum Tisch und Standort gemeinsam prüfen.
+            }else lastValidation=V.Survey(b,Moving,true,Site.Rotatable(b.Kind),out Approach);  // ↳ Andere Bauwerke behalten Preis und Zugangsprüfung.
+            lastPreview=key;  // ↳ Beim nächsten Standort oder Weltwechsel wird erneut geprüft.
+        }  // ↳ Ende der gemeinsamen Standortprüfung.
         return lastValidation;  // ↳ Liefert lastValidation
     }  // ↳ Ende von SiteCheck
     bool possible;  // ↳ Legt possible vom Typ bool an
@@ -496,6 +508,10 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
             World.Preview(null,false);lastPreview=null;return;  // ↳ Ruft World.Preview auf
         }  // ↳ Ende von Bedingung Tool!="build"||placement is not…
         var b=Proposed(c);  // ↳ Initialisiert b mit Proposed(c)
+        if(GardenMove is {} seat){  // ↳ Der frühere Standort bleibt bis zur Bestätigung als Vergleich erhalten.
+            possible=SiteCheck(b).Ok;  // ↳ Die andere Sitzposition darf auch während einer Pause frei sein.
+            World.Preview(b,possible,seat.Table,seat.Number);return;  // ↳ Zeigt die Farben des gewählten Stuhls am neuen Ort.
+        }  // ↳ Das übrige Bauen verwendet weiterhin die gewöhnliche Finanzierung.
         possible=!V.Busy&&(V.F.Money>=V.BuildCost(b,Moving)||Moving==0&&Valley.HasAssembly(b.Kind))&&SiteCheck(b).Ok;  // ↳ Setzt possible auf !V.Busy&&(V.F.Money>=V.BuildCost(b,Moving…
         World.Preview(b,possible,Moving>0&&b.Kind=="terrace"?V.By(Moving):null);  // ↳ Die Sitzgruppe wandert in der Vorschau mit, während der Bauvorschlag unverändert bleibt.
     }  // ↳ Ende von ShowPlan
@@ -520,7 +536,8 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
         if(World.Ground(p) is not {} hit)return null;  // ↳ Liefert null, falls World.Ground(p) is not {} hit
         Cell cell=new(Mathf.FloorToInt(hit.X),Mathf.FloorToInt(hit.Z));  // ↳ Initialisiert cell mit eine neue Instanz mit (Mathf.FloorToInt(hit.X),Mathf.FloorToInt…
         if(mode=="look"&&cell.Inside){  // ↳ Bei verfehltem Baukörper zählt die tatsächliche Grundfläche.
-            bool Covers(Site b){  // ↳ Prüft die Position innerhalb einer möglicherweise nur gestreiften Zelle.
+            bool Covers(Site b){  // ↳ Sucht am Boden nur Ziele, die der direkte Strahltest noch nicht behandelt hat.
+                if(b.Kind is "chair" or "parasol")return false;  // ↳ Nur das tatsächlich getroffene Modell öffnet eine Einzelkarte, kein freier Boden unter der Kuppel.
                 if(b.Form is {} rim)return rim.Contains(hit.X,hit.Z);  // ↳ Lässt freie Zwischenräume von Beeten offen.
                 if(b.Arc is {} arc){  // ↳ Auch zwischen einem schmalen Weg und dem Einzelobjekt kann Boden frei bleiben.
                     foreach(var strip in arc.Layout().Tiles[cell]){  // ↳ Verwendet dieselben Wegstreifen wie die Platzierungsprüfung.
@@ -558,12 +575,17 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
         if(SitePreviewPending)return;  // ↳ Schützt Auftrag, Ausbau und Versetzen auch bei direkter Bestätigung über die Eingabetaste.
         if(Anchor is not Cell c)return;  // ↳ Beendet den Aufruf, falls Anchor is not Cell c
         var b=Proposed(c);  // ↳ Initialisiert b mit Proposed(c)
+        if(GardenMove is {} seat){  // ↳ Enter und der Knopf führen dieselbe Bestätigung aus.
+            if(Panel=="build"&&Tool=="build"&&b.Kind==(seat.Number==ChairFinish.Parasol?"parasol":"chair")&&Act(V.PlaceGardenFurniture(seat.Table,seat.Number,b),true))BackToPiece();  // ↳ Teil und Art müssen vor der erneuten Standortprüfung übereinstimmen.
+            return;  // ↳ Nie einen Stuhl mit der allgemeinen Baufunktion bestellen.
+        }  // ↳ Ende des einzelnen Stellauftrags.
         if(!Act(V.BuildSite(b,Moving),true))return;  // ↳ Beendet den Aufruf, falls !Act(V.BuildSite(b,Moving),true)
         Anchor=null;  // ↳ Setzt Anchor auf null
         if(Plan is "pond" or "coop" or "kitchen" or "pump" or "shed"){Open("info");Selected=V.At(b.At)!.Id;}  // ↳ Führt den Zweig aus, wenn Plan is "pond" or "coop" or "kitchen" or…
         else if(Moving!=0){Moving=0;Open("");}  // ↳ Sonst gilt die Bedingung Moving!=0
     }  // ↳ Ende von Place
     bool ObservePiece(Site? site,Vector2 cursor,bool focus){  // ↳ Erst den regulären Sichttreffer auf der eigenen Terrasse genauer zuordnen.
+        if(site is {Kind:"chair" or "parasol",Owner:0}){Inspect(site.Id,focus);return true;}  // ↳ Für abgetrennte Möbel die zugehörige Einzelkarte am richtigen Tisch finden.
         if(site is not {Kind:"terrace",Owner:0}||World.PieceAt(site,cursor) is not int part)return false;  // ↳ Das Pflaster und der Tisch behalten ihren bisherigen Inspektor.
         InspectPiece(site.Id,part,focus);  // ↳ Auch zwischen den beiden Stühlen derselben geöffneten Terrasse wechseln.
         return true;  // ↳ Keine zweite Auswahl und keinen Gehauftrag auslösen.
@@ -661,7 +683,8 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
         if(Ui.CloseMark())return;  // ↳ Nach Ende der Namenseingabe führt Escape erst zum selben Objekt zurück.
             if(Ui.CloseStain())return;  // ↳ Esc führt von der Lasur zur unveränderten Hausauswahl zurück.
             if(Field.Visible||RemovePrompt||ReloadPrompt||GardenPreview||BackupPreview!=null){Open("profiles");return;}  // ↳ Führt den Zweig aus, wenn Field.Visible||RemovePrompt||ReloadPromp…
-            if(MustChoose||CancelDrawing())return;  // ↳ Beendet den Aufruf, falls MustChoose||CancelDrawing()
+            if(GardenMove!=null){BackToPiece();return;}  // ↳ Esc verlässt den Stuhlentwurf ohne Bestätigung. Ein aktiver Griff fängt Esc zuvor selbst ab.
+            if(MustChoose||CancelDrawing())return;  // ↳ Alle weiteren Entwürfe behalten die bisherige Rücknahme.
             if(Panel!=""||Tool!="look")Open("");else Open("options");  // ↳ Ruft Open mit "" auf, falls Panel!=""||Tool!="look"
             return;  // ↳ Beendet den Aufruf
         }  // ↳ Ende von Bedingung k.Keycode==Key.Escape
@@ -672,7 +695,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
         if(pressWorld&&(Brush||Tool=="terrain")&&k.Keycode is Key.Z or Key.Y or Key.Enter)return;  // ↳ Die vorherige Auswahl nicht während des Zeichnens ausführen.
         if((Nodes||Brush)&&k.CtrlPressed&&k.Keycode==Key.Y&&HasRedo){StepPoint(true);return;}  // ↳ Führt den Zweig aus, wenn (Nodes||Brush)&&k.CtrlPressed&&k.Keycode…
         if(k.CtrlPressed&&k.Keycode==Key.Z){if(Drawing)UndoDrawing();else CancelDrawing();return;}  // ↳ Führt den Zweig aus, wenn k.CtrlPressed&&k.Keycode==Key.Z
-        if(k.CtrlPressed&&k.Keycode==Key.Y){if(redo!=null)RevisePlan();else ResumeDraft?.Invoke();return;}  // ↳ Führt den Zweig aus, wenn k.CtrlPressed&&k.Keycode==Key.Y
+        if(k.CtrlPressed&&k.Keycode==Key.Y){if(GardenMove!=null)return;if(redo!=null)RevisePlan();else ResumeDraft?.Invoke();return;}  // ↳ Eine gespeicherte Bauvorlage darf den aktiven Stuhl nicht ersetzen.
         if(k.Keycode==Key.Enter){  // ↳ Führt den Zweig aus, wenn k.Keycode==Key.Enter
             if(Selection!=null)StartEarth();else if(Draft!=null)ConfirmStroke();else if(Anchor!=null)Place();  // ↳ Ruft StartEarth auf, falls Selection!=null
             return;  // ↳ Beendet den Aufruf
@@ -740,12 +763,13 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
         if(m.ButtonIndex==MouseButton.Right){  // ↳ Führt den Zweig aus, wenn m.ButtonIndex==MouseButton.Right
             if(!m.Pressed)pan=false;  // ↳ Setzt pan auf false, falls !m.Pressed
             else if(!MustChoose){  // ↳ Sonst gilt die Bedingung !MustChoose
+                if(GardenMove!=null){BackToPiece();return;}  // ↳ Rechtsklick verwirft nur den noch offenen Standort.
                 if(CancelDrawing())return;  // ↳ Beendet den Aufruf, falls CancelDrawing()
                 if(Panel=="retreat"){Ui.CancelSeats();return;}  // ↳ Rechtsklick verwirft den Vorschlag ohne Gespräch oder Weltauftrag.
                 var atMouse=ToCell(m.Position,out var targetSite);  // ↳ Verwendet denselben Treffer für Gespräch, Fachmarkt und Objektmenü.
                 if(Tool=="look"&&atMouse is {} picked&&V.Hall.Contains(picked))Ui.MarketObject(picked,true);  // ↳ Öffnet das Menü der Markthalle.
                 else if(atMouse is Cell under&&Greet(m.Position,under)){}  // ↳ Eine sichtbare Person behält Vorrang.
-                else if(Tool=="look"&&Panel is "" or "info" or "context"&&targetSite!=null)Context(targetSite,m.Position);  // ↳ Öffnet das Menü des direkt getroffenen Körpers.
+                else if(Tool=="look"&&Panel is "" or "info" or "context"&&targetSite!=null){if(targetSite.Kind is "chair" or "parasol")Inspect(targetSite.Id,false);else Context(targetSite,m.Position);}  // ↳ Auch der Rechtsklick öffnet nur die Karte des getroffenen Einzelstücks.
                 else if(Tool!="look"||Panel!="")Open("");else{pan=true;last=m.Position;}  // ↳ Sonst gilt die Bedingung Tool!="look"||Panel!=""
                 Drag=null;pressWorld=false;  // ↳ Setzt Drag auf null
             }  // ↳ Ende von Bedingung !MustChoose

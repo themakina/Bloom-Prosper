@@ -46,11 +46,12 @@ public partial class Hud  // ↳ Nutzt Tastatur, Skalierung und Sperrgründe des
     static readonly HouseSide[] houseSides=[HouseSide.Eingang,HouseSide.Rückseite,HouseSide.Links,HouseSide.Rechts];  // ↳ Zeigt gegenüberliegende Wände paarweise.
     int? sampledWood;  // ↳ Die Pipette merkt genau einen Farbwert für den aktuellen Besuch am Haus.
     (Site Terrace,int Target,ChairPart Part,int Rgb)? chairSample;  // ↳ Eine mitgenommene Farbe ist keine bezahlte Lasur und kein gespeicherter Entwurf.
-    internal void CarryChairSample(int id,int part){  // ↳ Der Weltklick ruft diese Übergabe vor dem Schließen der bisherigen Karte auf.
-        chairSample=null;  // ↳ Eine Probe gilt für genau einen direkten Wechsel.
-        if(chairPaint is not {Number:1 or 2} from||part is not (1 or 2)||part==from.Number||from.Before.Id!=id)return;  // ↳ Nur zwischen den Stühlen desselben Tischs übertragen.
-        if(sampledWood is int rgb&&sampledPart is ChairPart material)chairSample=(from.Before,part,material,rgb);  // ↳ Die Probe merkt ihr Ursprungsmaterial auch beim Wechsel des Reiters.
-    }  // ↳ Ende der direkten Übergabe.
+    internal bool CarryChairSample(Site table,int part){  // ↳ Meldet nur eine tatsächlich übernommene Farbprobe an den Kartenwechsel zurück.
+        chairSample=null;  // ↳ Ein Wechsel ohne gültige Probe verwirft jede ältere Übergabe.
+        if(chairPaint is not {Number:1 or 2} from||part is not (1 or 2)||part==from.Number||!ReferenceEquals(from.Before,table))return false;  // ↳ Nur das andere Möbel desselben unveränderten Tisches ist ein gültiges Ziel.
+        if(sampledWood is not int rgb||sampledPart is not ChairPart material)return false;  // ↳ Ohne aufgenommene Farbe bleibt die gewöhnliche Kameraführung bestehen.
+        chairSample=(table,part,material,rgb);return true;  // ↳ Erst Übertragen wendet die Farbe als Vorschau auf das passende Material an.
+    }  // ↳ Schließt die Übergabe zwischen den Einzelkarten ab.
     void ReceiveChairSample(Site site,int number){  // ↳ Eine fremde Terrasse oder ein ersetztes Möbel dürfen keine Farbprobe erben.
         if(chairSample is {} sample&&ReferenceEquals(sample.Terrace,site)&&sample.Target==number){  // ↳ Die Identität schützt auch vor gleichen Nummern nach dem Laden.
             sampledWood=sample.Rgb;sampledPart=sample.Part;  // ↳ Die vorhandene Materialprüfung sperrt unpassende Ziele.
