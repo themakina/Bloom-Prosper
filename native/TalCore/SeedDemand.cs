@@ -10,6 +10,9 @@ public sealed record SeedDraft(int Site,BedSlice? Slice,string Crop,int Density)
         (Slice==null||Slice.Valid&&Slice.Parent<=Site);  // ↳ Jede weitere Teilfläche erhält eine höhere Kennung als ihr Stammbeet.
 }  // ↳ Ende des Aussaatentwurfs.
 public sealed record SeedReview(SeedDemand? Demand,int Preordered,string Block);  // ↳ Trennt fehlende Fläche, offene Vorbestellungen und die tatsächliche Freigabe.
+public readonly record struct OutletPickup(int Day,int Grade,int Required,int Stock,int Growing,int Planned,int Missing,bool Partial);  // ↳ Trennt je Abend das Soll, den verfügbaren Bestand und den angenommenen Beitrag der neuen Saat.
+public sealed record SeedOutlet(int Units,int Grade,int Earliest,int Until,int Storage,int Stock,int Growing,int Required,  // ↳ Beschreibt die erste Ernte bei heutiger Aussaat und die heute freien Lagerplätze.
+    int Allocated,int Unsecured,bool Frost,string Reason,IReadOnlyList<OutletPickup> Pickups);  // ↳ Nur eine Auskunft, keine Reservierung, Käuferzusage oder neue Speicherdaten.
 
 public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 {  // ↳ Beginn von Valley
@@ -88,18 +91,67 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(!draft.Valid(F.Next))return No("Kultur und Pflanzabstand prüfen.");  // ↳ Verwirft unzulässige Eingaben.
         Diary.Sowing=draft;Revision++;return Yes($"Saatplan für Bereich {site} gemerkt. Noch kein Auftrag.");  // ↳ Die Auswahl reserviert weder Geld noch Saat.
     }  // ↳ Ende der Auswahl.
-    public SeedReview ReviewSowing(){  // ↳ Ermittelt beim Wiedereinstieg alle veränderlichen Werte neu.
-        if(Diary.Sowing is not {} p)return new(null,0,"Kein Saatplan gemerkt.");  // ↳ Ermöglicht einen sicheren Aufruf auch ohne Entwurf.
-        if(!p.Valid(F.Next))return new(null,0,"Ungültiger Saatplan. Bitte neu wählen.");  // ↳ Prüft die gemerkten Eingaben vor dem Katalogzugriff und erneut bei der Freigabe.
-        if(By(p.Site) is not {Owner:0,Grows:true} b||b.Form?.Slice!=p.Slice||F.Find(p.Site) is not {} bed)  // ↳ Weicht nie auf die erste freie Nachbarfläche aus.
-            return new(null,0,$"Bereich {p.Site} wurde geändert oder entfernt. Bitte neu wählen.");  // ↳ Ein Umbau erfordert eine neue Auswahl.
-        if(bed.Crop!="")return new(null,0,$"Bereich {p.Site} ist mit {bed.Definition.Name} belegt. Bitte neu wählen.");  // ↳ Schützt zwischenzeitlich ausgebrachte Kulturen.
-        if(PlannedSowing(p.Site)!=null)return new(null,0,"Hier ist schon eine Aussaat geplant.");  // ↳ Berücksichtigt auch die Aufträge der Belegschaft.
+    (Tile? Bed,string Block) SowingArea(SeedDraft p){  // ↳ Saatbedarf und Absatz verwenden exakt denselben noch freien Bereich.
+        if(!p.Valid(F.Next))return (null,"Ungültiger Saatplan. Bitte neu wählen.");  // ↳ Erkennt ungültige Kultur und ungültigen Abstand.
+        if(By(p.Site) is not {Owner:0,Grows:true} b||b.Form?.Slice!=p.Slice||F.Find(p.Site) is not {} bed)  // ↳ Vergleicht Eigentum, Flächenteil und Kennung.
+            return (null,$"Bereich {p.Site} wurde geändert oder entfernt. Bitte neu wählen.");  // ↳ Verhindert den stillen Wechsel auf eine andere Teilfläche.
+        if(bed.Crop!="")return (null,$"Bereich {p.Site} ist mit {bed.Definition.Name} belegt. Bitte neu wählen.");  // ↳ Bereits bestellte Beete liefern keinen weiteren Planertrag.
+        if(PlannedSowing(p.Site)!=null)return (null,"Hier ist schon eine Aussaat geplant.");  // ↳ Berücksichtigt auch die Aufträge der Belegschaft.
+        return (bed,"");  // ↳ Das echte Beet bleibt unverändert.
+    }  // ↳ Ende der gemeinsamen Flächenprüfung.
+    public SeedReview ReviewSowing(){  // ↳ Prüft die weiterhin gültige Merkliste und ihre Beschaffung.
+        if(Diary.Sowing is not {} p)return new(null,0,"Kein Saatplan gemerkt.");  // ↳ Einen fehlenden Merkzettel nicht ersetzen.
+        var area=SowingArea(p);  // ↳ Kontrolliert den Standort unabhängig von der verfügbaren Saat.
+        if(area.Bed is not {} bed)return new(null,0,area.Block);  // ↳ Gibt wie bisher den konkreten Sperrgrund zurück.
         int need=Planting.For(Content.Goods[p.Crop],p.Density).On(bed.SquareMetres).Portions;  // ↳ Rundet ausschließlich für die tatsächlich gewählte Fläche.
         var demand=SeedQuote(p.Crop,1,1,[need],0);  // ↳ Nutzt für den gewählten Bereich dieselbe Bestandsrechnung wie für alle freien Bereiche.
         var action=ActionsAt(p.Site,p.Crop,p.Density).FirstOrDefault(a=>a.Key=="sow");  // ↳ Die reguläre Auftragsprobe prüft auch Saatposten und Erreichbarkeit.
         return new(demand,demand.Preordered,action?.Reason??"Aussaat hier nicht möglich.");  // ↳ Die Vorschau löst keine Arbeit aus.
     }  // ↳ Ende der erneuten Prüfung.
+    public SeedOutlet? SowingOutlet(SeedDraft plan){  // ↳ Rechnet nur den gemerkten Saatplan und nur dessen erste Ernte durch.
+        if(plan==null||Diary.Sowing!=plan||SowingArea(plan).Bed is not {} empty)return null;  // ↳ Nach einem Austausch, einer Belegung oder Teilung ist eine neue Auswahl nötig.
+        var preview=empty.At(empty.Pos);  // ↳ Die Beetkopie liest den Boden nur, sie wird nie dem Hof hinzugefügt.
+        preview.LocalBook=Content;preview.Crop=plan.Crop;preview.Density=plan.Density;  // ↳ Verwendet die echte Anbaufläche, Fruchtfolge und Versorgung am Standort.
+        preview.Age=preview.Round=preview.SpotCount=preview.Exposure=preview.Ripening=preview.RemainingCrop=preview.PickedCrop=0;  // ↳ Keine Resternte oder Einzelpunkte aus einem anderen Durchgang.
+        var seed=SeedPlan(plan.Crop,plan.Density,preview.SquareMetres);  // ↳ Berücksichtigt den gewählten Saatposten und seine bereits gebundenen Portionen.
+        var line=Line(seed.Line);  // ↳ Ohne bekannte Zuchtlinie gelten die Werte der Handelssaat.
+        int pace=line==null?0:Genome.Head(line.Score(Trait.Pace),false);  // ↳ Schnelle Linien beginnen früher, langsame benötigen eine zusätzliche Wachstumsnacht.
+        if(By(plan.Site)?.Kind=="glass")preview.Age=1;  // ↳ Ein Gewächshaus startet wie bei der echten Aussaat mit einem Wachstumstag Vorsprung.
+        if(pace>0)preview.Age=Math.Min(preview.Definition.Days-1,preview.Age+pace);  // ↳ Gleiche Obergrenze wie nach einer echten Aussaat.
+        int first=RipeDay(preview)+Math.Max(0,-pace),until=first+ShelfLife(plan.Crop)-1;  // ↳ Früheste Ernte ohne Pflegerückstand, letzter nutzbarer Tag im Haus einschließlich.
+        bool frost=FrostThreat(preview);  // ↳ Prüft nur die bevorstehende Nacht am konkreten Standort.
+        int nights=frost?Math.Max(0,1-(line==null?0:Genome.Tolerance(line.Score(Trait.Hardiness)))):0;  // ↳ Die bekannte Toleranz wirkt wie bei der wachsenden Kultur.
+        var toll=(S.Frost??new FrostLedger()).Toll(nights);  // ↳ Keine erfundenen Frostnächte und keine Änderung der Frostchronik.
+        int bonus=line==null?0:BredYield(preview,new PlantHistory{Line=line.Id});  // ↳ Übernimmt die normale Mengenwirkung einer Zuchtlinie für die erste Ernte.
+        int units=Game.ProjectedYield(preview,toll.Missing-bonus),grade=Game.GradeWith(preview,toll.Grade);  // ↳ Rechnet mit der vorhandenen Ertrags- und Güteregel ohne künftige Pflegeboni.
+        int storage=Math.Max(0,Capacity-Stock);  // ↳ Heutige freie Plätze, ohne angenommene Verkäufe oder spätere Erweiterungen.
+        var deal=DealIntact&&Deal?.K==plan.Crop?Deal:null;  // ↳ Nur ein unterzeichneter, unveränderter Vertrag für diese Ware ist eine Abnahmegrundlage.
+        int stock=DealStock(plan.Crop,deal?.Grade??0);  // ↳ Aktuell freie Hausware ab Mindestgüte, ohne Kühlware, laufende Aufträge und Reservierungen.
+        int growing=0;OutletPickup[] rows=[];  // ↳ Ohne passende Unterschrift gibt es keine zugeteilten Stücke.
+        if(deal!=null){  // ↳ Angebotsanfragen und Tagesgeldbeutel sagen nichts über eine spätere Zahlung aus.
+            int closed=deal.Done+deal.Missed;rows=new OutletPickup[deal.Schedule.Count-closed];  // ↳ Erledigte Abende nicht nochmals verrechnen.
+            bool InTime(DealSupply s)=>Enumerable.Range(0,rows.Length).Any(i=>{  // ↳ Eine Ernte muss an mindestens einem verbleibenden Abend verfügbar sein.
+                int due=deal.Next+i*deal.Schedule.Every;return s.From<=due&&due<=s.Until;  // ↳ Am letzten haltbaren Tag ist die Abholung noch möglich.
+            });  // ↳ Eine mehrmals passende Charge wird dennoch nur einmal als Quelle angelegt.
+            var sources=DealSources(plan.Crop).Where(InTime).ToList();  // ↳ Geschützte Kreuzungen, Saatgewinnung und vorgemerkte Rodung fehlen zu Recht.
+            frost|=sources.Any(s=>s.Grade>=deal.Grade&&(s.FrostLoss>0||s.FrostGrade<s.Grade));  // ↳ Meldet auch die nächtliche Gefährdung bestehender Beetware.
+            var usable=sources.Select(s=>s.AfterFrost()).Where(s=>s.Grade>=deal.Grade&&s.Units>0).ToList();  // ↳ Überschätzt die Deckung nicht durch heute schon erkennbaren Frostschaden.
+            growing=usable.Where(s=>s.Harvest).Sum(s=>s.Units);  // ↳ Zählt passende bestehende Beetmengen unabhängig von der Zahl ihrer Abholtermine einmal.
+            if(grade>=deal.Grade&&storage>0)usable.Add(new(first,until,grade,Math.Min(units,storage),Harvest:true,Planned:true));  // ↳ Die neue Quelle folgt bei gleicher Güte und Frist der schon vorhandenen Ware.
+            AllocateWeeks(deal.Next,deal.Units,usable,deal.Schedule,closed,null,deal.AllowPartial,rows,deal.Grade);  // ↳ Derselbe Verteilungsweg wie in der Vertragsvorschau, einschließlich der Teilabnahme.
+        }  // ↳ Kein Liefervertrag wird angelegt, fortgeschrieben oder geändert.
+        int allocated=rows.Sum(r=>r.Planned);  // ↳ Nur die in diesem Szenario wirklich benötigte eigene Erntemenge.
+        string why=storage<units?"Heute fehlt Lagerplatz. Schaffe vor der Ernte Platz oder wähle weniger Fläche.":  // ↳ Die Rechnung setzt keine freien Plätze in der Zukunft voraus.
+            deal==null?"Keine bestätigte Abnahme. Prüfe den Dorfhandel oder plane eine kleinere Fläche.":  // ↳ Spätere Nachfrage bleibt offen.
+            grade<deal.Grade?"Güte zu niedrig. Prüfe Abstand, Düngung und Frostschutz vor der Aussaat.":  // ↳ Weist auf die vertragliche Gütegrenze hin.
+            rows.All(r=>r.Day<first)?"Die Abholung liegt vor der Reife. Prüfe vorhandene Ware oder eine frühere Kultur.":  // ↳ Ein zu später Ertrag kann keinen früheren Termin bedienen.
+            !rows.Any(r=>r.Day>=first&&r.Day<=until)?"Kein Termin in der Frischezeit. Prüfe eine spätere Aussaat.":  // ↳ Rechnet nicht mit unbestätigter Kühlung.
+            allocated==0&&rows.Any(r=>r.Day>=first&&r.Day<=until&&!r.Partial&&r.Missing>0)?"Für die volle Abholung fehlt Ware. Prüfe weitere passende Beete.":  // ↳ Teilmengen werden nur nach vereinbarter Teilabnahme abgeholt.
+            allocated==0?"Der Bedarf ist bereits gedeckt. Prüfe eine andere Kultur oder einen späteren Termin.":  // ↳ Bestehende Mengen ersetzen keine zusätzliche Käuferzusage.
+            allocated<units?"Für den Rest ist die Nachfrage offen. Prüfe Lagerung oder eine kleinere Fläche.":  // ↳ Die übrige Ernte ist nicht für einen Verkauf festgelegt.
+            "Nur bei rechtzeitiger Ernte und passender Güte. Prüfe die Termine vor der Abholung.";  // ↳ Auch rechnerische Deckung ist keine Zahlungsgarantie.
+        return new(units,grade,first,until,storage,stock,growing,rows.Sum(r=>r.Required),allocated,units-allocated,frost,why,rows);  // ↳ Die Zahlen gelten nur für diesen Aufruf und werden nicht gespeichert.
+    }  // ↳ Ende der reinen Absatzvorschau.
     public Result FinishSeedDraft(SeedDraft expected,bool sow){  // ↳ Nur eine ausdrückliche Bestätigung oder das Verwerfen beendet den Plan.
         if(Diary.Sowing is not {} p||p!=expected)return No("Saatplan geändert. Bitte erneut prüfen.");  // ↳ Schützt vor einem zweiten Klick und veralteten Dialogen.
         if(sow){  // ↳ Beim Verwerfen bleibt die Bestellung unberührt.

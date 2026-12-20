@@ -61,7 +61,106 @@ public static class WorkshopTests  // ↳ Definiert die Klasse WorkshopTests
         Check(v.CheckCooking(-1,"jam",1).Block!=""&&v.CheckCooking(id,"jam",3).Block!="","Ziel und Güte");  // ↳ Prüft „Ziel und Güte“
         Console.WriteLine($"OK REZEPTPRÜFUNG · {cases} Rezept-Güte-Paare, 1 Cent, 0,01 l, Gebinde, Bindung und Abbruch");  // ↳ Gibt $"OK REZEPTPRÜFUNG · {cases}… aus
     }  // ↳ Ende von RecipeChecks
+
+    static void LotChoiceChecks(){  // ↳ Vergleicht die tatsächlichen Verwendungsmöglichkeiten je Charge.
+        var v=Kitchen();Stock(v,"pea",1);  // ↳ Eine einzelne Erbse reicht für eine Lieferung, aber nicht für Suppe.
+        int id=v.S.Lots.Single().Id;  // ↳ Alle Entscheidungen beziehen sich auf genau diese eine Erbse.
+        Stock(v,"pea",1,2);  // ↳ Die zweite Erbse gehört zunächst einer anderen Güte an.
+        Check(v.CompareLot(id).Cook is {Free:1,Need:2,Block.Length:>0},"Küche vermischt Güten");  // ↳ Der Herd darf die bessere Ware nicht ungefragt verwenden.
+        Stock(v,"pea",1);  // ↳ Eine weitere Charge derselben Güte deckt den Bedarf.
+        int other=v.S.Lots.Last().Id;  // ↳ Erwartet diese zweite Herkunft im fertigen Gericht.
+        var raw=ValleyStore.Encode(v);var offer=v.CompareLot(id);  // ↳ Vergleicht auch Zeit, Geld und Aufträge vor und nach der Auskunft.
+        Check(offer.Delivery is {CanStart:true,Count:1,Value:>0,Minutes:>0} plan&&plan.Lines.Single().Lot==id,"falsche Lieferung");  // ↳ Nur die gewählte Charge erhält ein konkretes Angebot.
+        Check(offer.Cook is {Recipe:"peasoup",Need:2,WaterNeed:2,Slots:3,Nights:1,Keep:14,Cost:2.75m,Block:""} pot&&  // ↳ Prüft das Rezept ohne fiktiven Verkaufserlös.
+            pot.Lots.SequenceEqual(new[]{id,other})&&pot.Ready==v.F.Day+1&&Valley.ShelfLife("pea")==3,"Rezept oder Herkunft");  // ↳ Der Herstellungstag ist der erste haltbare Tag.
+        Check(offer.ColdBlock!=""&&raw.SequenceEqual(ValleyStore.Encode(v)),"Auskunft verändert den Hof");  // ↳ Ohne Anlage kann keine Fahrt angesetzt werden.
+        var copy=Reload(v);Check(!copy.ConfirmLot(offer,"cook").Ok,"fremde Freigabe");  // ↳ Dieselben Nummern nach dem Laden erfordern eine neue Auswahl.
+        var dry=copy.CompareLot(id);copy.S.Water.Can=0;copy.S.Water.Well=1.99m;  // ↳ Ein Hundertstel Liter fehlt erst nach der Auswahl.
+        Check(copy.CompareLot(id).CookBlock.Contains("Wasser")&&!copy.ConfirmLot(dry,"cook").Ok&&!copy.Busy,"Wasser vor der Freigabe");  // ↳ Die Vorschau ist keine Reservierung.
+        copy=Reload(v);var run=copy.CompareLot(id);  // ↳ Bei laufender Planung kann sich auch das Käuferbudget ändern.
+        foreach(var buyer in copy.Buyers)buyer.Wallet=0;  // ↳ Jeder Haushalt hat weiterhin Bedarf, aber kein Geld.
+        Check(copy.CompareLot(id).Delivery is {Block:FreightBlock.Budget,Value:0}&&!copy.ConfirmLot(run,"delivery").Ok&&copy.Trip==null,"fehlendes Budget");  // ↳ Keine Fahrt auf Kredit.
+        copy=Reload(v);var sale=copy.CompareLot(id);decimal wallet=copy.F.Money;  // ↳ Die Haushalte dieses Hofs können die gezeigte Lieferung bezahlen.
+        Do(copy.ConfirmLot(sale,"delivery"));Wait(copy);  // ↳ Durchläuft Abholung und echte Übergabe im Dorf.
+        Check(copy.FindLot(id)==null&&copy.FindLot(other)!=null&&copy.F.Money==wallet+sale.Delivery!.Value,"Liefermenge und Erlös");  // ↳ Die zweite Erbse verbleibt im Lager.
+        copy=Reload(v);Stock(copy,"pea",1);var late=copy.CompareLot(copy.S.Lots.Last().Id);  // ↳ Die dritte gleich gute Charge würde im ersten Topf nicht verbraucht.
+        Check(late.CookBlock!=""&&!copy.ConfirmLot(late,"cook").Ok,"ausgewählte Erbse würde im Haus bleiben");  // ↳ Keine stille Ersetzung der Auswahl.
+        copy=Reload(v);Stock(copy,"pea",6);  // ↳ Drei Ansätze und Vorrat für einen weiteren füllen den Herd.
+        int stove=copy.S.Workshops.Single().Id;  // ↳ Alle Ansätze warten am selben Herd.
+        for(int i=0;i<3;i++){Do(copy.Prepare(stove,"peasoup",1));Wait(copy);}  // ↳ Belegt alle Plätze durch reguläres Einkochen.
+        var full=copy.CompareLot(copy.S.Lots.Last().Id);  // ↳ Auch zwei weitere passende Zutaten schaffen keinen vierten Platz.
+        Check(full.Cook is {Slots:0}&&full.CookBlock.Contains("belegt")&&!copy.ConfirmLot(full,"cook").Ok,"voller Herd");  // ↳ Keine Umbuchung in eine andere Warteschlange.
+        decimal money=v.F.Money;Do(v.ConfirmLot(offer,"cook"));  // ↳ Beauftragt den regulären Küchenweg.
+        Check(v.F.Money==money&&v.Stock==3&&!v.ConfirmLot(offer,"delivery").Ok,"Doppelauftrag oder Vorabbuchung");  // ↳ Erst am Herd werden Mittel verbraucht.
+        Wait(v);Check(v.F.Money==money-2.75m&&v.S.Water.Total==2&&v.Stock==1&&v.F.Kitchen.Single().Left==1,"Ansatzbilanz");  // ↳ Zieht genau zwei Erbsen und die Kochkosten ab.
+        int batch=v.F.Kitchen.Single().Id;Do(v.Finish());v=Reload(v);  // ↳ Eine echte Nacht und erneutes Laden gehen der Abholung voraus.
+        Do(v.FetchJar(v.S.Workshops.Single().Id,batch));Wait(v);  // ↳ Reguläre Ausgabe des fertigen Gerichts.
+        var soup=v.S.Lots.Single(l=>l.K=="peasoup");  // ↳ Das Rezept darf nur eine Einheit erzeugen.
+        Check(soup.N==1&&soup.Until-soup.Day==13&&v.S.Lots.Single(l=>l.K=="pea").Q==2&&  // ↳ Die fremde Güte bleibt unangetastet.
+            soup.Inputs!.Select(i=>i.Lot).Order().SequenceEqual(new[]{id,other}),"Ausgabe oder Zutatenbeleg");  // ↳ Beide Quellen müssen im fertigen Gericht erhalten bleiben.
+        var cold=Valley.Create(263);cold.F.Money=500;Do(cold.Build("shed",new(4,3)));  // ↳ Ein eigener Hof prüft die Kühlung ohne konkurrierende Aufträge.
+        int room=cold.At(new(4,3))!.Id;Do(cold.Install(room));Do(cold.ConfigureCold(room,2,200));  // ↳ Verwendet einen aktiven Raum ohne Solarstrom.
+        Stock(cold,"pea",2);int selected=cold.S.Lots.First().Id;  // ↳ Nur die erste der zwei Chargen soll einziehen.
+        var move=cold.CompareLot(selected);  // ↳ Die Rechnung umfasst den erwarteten Zugang vor der Nacht.
+        Check(move.Cold is {Block:"",Night.Eligible:1,Night.Cost:>0,Gain:0}&&cold.Stored(room)==0,"Kühlprognose");  // ↳ Die erste Nacht verlängert die Frist noch nicht.
+        Do(cold.ConfirmLot(move,"cold"));Wait(cold);  // ↳ Die Ware fährt erst nach Bestätigung zur Kühlung.
+        Check(cold.FindLot(selected)?.Store==room&&cold.Stored(room)==1&&cold.CoolingPlan().Single()==move.Cold!.Night,"Raumkosten nach Einlagerung");  // ↳ Vergleicht die vollständige Prognose mit der echten Belegung.
+        Console.WriteLine("OK CHARGENVERGLEICH · Lieferung, Kühlraum und Erbsensuppe · Freigabe mit Herkunft");  // ↳ Meldet den Nachweis erst nach dem realen Verbrauch.
+    }  // ↳ Ende der Chargenprobe.
+
+    static void SeedToSoup(){  // ↳ Von der Aussaat bis zur Suppe entsteht jede Charge im Spiel.
+        var v=Kitchen();const string crop="pea";  // ↳ Der bestehende Testhof startet mit Küche, aber ohne Erbsenware.
+        void Work(Result action){Do(action);Wait(v);}  // ↳ Alle Wege bis zur wirklichen Ankunft durchlaufen.
+        void Bed(int z){  // ↳ Zwölf Quadratmeter tragen bei normalem Abstand sechs Erbsen.
+            Work(v.PrepareBeds([new(-8,z),new(-2,z),new(-2,z+2),new(-8,z+2)],PlotStyle.Polygon));  // ↳ Eigene Flächen mit getrennten Zugängen und Erntetagen.
+        }  // ↳ Ende des Beetaufbaus.
+        void Night(){  // ↳ Der Hof pflegt seine Beete vor dem regulären Tageswechsel.
+            foreach(var tile in v.F.Tiles.Where(t=>t.Crop==crop&&!t.Ready).ToArray()){  // ↳ Nur stehende Pflanzen werden gepflegt.
+                var at=v.By(tile.Id)!.At;  // ↳ Die Arbeitskraft muss jedes Beet tatsächlich erreichen.
+                if(tile.Weed)Work(v.Order("weed",at));  // ↳ Keine künstliche Verbesserung der Güte.
+                if(!v.Game.Wet(tile))Work(v.Order("water",at));  // ↳ Wasser kommt aus dem vorhandenen Vorrat oder dem Brunnen.
+            }  // ↳ Ende der Pflege.
+            Do(v.Finish());  // ↳ Führt Wachstum, Abholungen und Küche gemeinsam aus.
+        }  // ↳ Ende des Spieltags.
+        Bed(0);Bed(4);Work(v.Order("hoe",new(0,0)));  // ↳ Zwei große Beete und ein kleines liefern zusammen vierzehn Stück.
+        int planned=v.At(new(-8,4))!.Id;decimal cost=v.Game.PurchasePrice(crop,7),cash=v.F.Money;  // ↳ Der reguläre Mengenpreis ist die Vergleichsgröße.
+        Do(v.Buy(crop,7));Check(v.F.Money==cash-cost&&v.Stock==0,"Sieben Saatportionen bezahlt, noch keine Ernte");  // ↳ Keine zwischenzeitlich erzeugten Lagerbestände.
+        Work(v.Order("sow",new(-8,0),crop));Night();  // ↳ Die erste der zwei Abholungen braucht den Vorsprung von einem Tag.
+        Work(v.Order("sow",new(0,0),crop));Do(v.RememberSowing(planned,crop,0));  // ↳ Das kleine Beet deckt zwei Stück des zweiten Termins.
+        var terms=v.DealQuote(crop,new(2,1));Do(v.SignDeal(terms));  // ↳ Sechs Erbsen an zwei aufeinanderfolgenden Abenden.
+        var draft=v.Diary.Sowing!;var outlook=v.SowingOutlet(draft)!;  // ↳ Der Plan wird erst nach der Prognose ausgeführt.
+        Check(outlook is {Units:6,Allocated:4,Unsecured:2}&&outlook.Pickups[0].Growing==6&&outlook.Pickups[1].Planned==4&&outlook.Earliest==terms.First+1,"Zweiter Termin braucht vier der sechs geplanten Erbsen");  // ↳ Der erste Abend darf die zweite Ernte nicht vorziehen.
+        Do(v.FinishSeedDraft(draft,true));Check(v.FreeSeed(crop)==0&&v.Stock==0,"Saat gebunden, noch keine verkäufliche Ware");Wait(v);  // ↳ Erst die Saatbestätigung bindet die letzten Portionen.
+        while(v.F.Day<terms.First)Night();  // ↳ Die erste Ernte wächst bis zur realen Vertragsfrist.
+        Work(v.Order("harvest",new(-8,0)));Check(v.Stock==6,"Sechs Stück am ersten Abholtag");  // ↳ Vorgezogene Ware für den ersten Vertragstermin.
+        cash=v.F.Money;Night();v=Reload(v);  // ↳ Der Dorfkäufer holt die erste Menge ab.
+        Check(v.Stock==0&&v.Deal is {Done:1,Missed:0}&&v.F.Money==cash+terms.Price,"Erste Abholung bezahlt");  // ↳ Der Bonus steht erst am letzten Termin zu.
+        Work(v.Order("harvest",new(0,0)));Work(v.Order("harvest",new(-8,4)));  // ↳ Das kleine Beet wird zuerst eingelagert.
+        Check(v.Stock==8&&v.S.Lots.Where(l=>l.Source==planned).Sum(l=>l.N)==outlook.Units&&v.DealStock(crop,terms.Grade)==8,"Acht Stück erntereif und lieferbar");  // ↳ Tatsächliche Menge und Mindestgüte vor der Abholung.
+        cash=v.F.Money;Do(v.Finish());v=Reload(v);  // ↳ Erst nach der echten Abholung ist der Rest sicher frei.
+        Check(v.Deal==null&&v.Stock==2&&v.F.Money==cash+terms.Price+terms.Bonus,"Zweite Abholung mit Bonus, zwei Erbsen übrig");  // ↳ Weder Küche noch Vergleich dürfen Lieferware vorwegnehmen.
+        var raw=v.S.Lots.Single();var choices=v.CompareLot(raw.Id);  // ↳ Betrachtet die übrig gebliebene Charge aus dem geplanten Beet.
+        Check(raw.K==crop&&raw.Source==planned&&raw.N==outlook.Unsecured&&raw.Until-raw.Day==2&&choices.Delivery is {CanStart:true,Count:2,Value:>0,Minutes:>0},"Zwei echte Erbsen mit alternativem Lieferangebot");  // ↳ Eine mögliche Dorfrunde ist noch kein Erlös.
+        Check(choices.Cook is {Recipe:"peasoup",Need:2,WaterNeed:2,Cost:2.75m,Nights:1,Keep:14,Block:""} pot&&pot.Lots.SequenceEqual(new[]{raw.Id,raw.Id}),"Beide Zutaten derselben Charge");  // ↳ Die Küche muss den vollen Überschuss verwenden.
+        var route=Reload(v);var sale=route.CompareLot(raw.Id);decimal alt=route.F.Money;double start=route.F.Minutes;  // ↳ Eine unabhängige Fortsetzung vergleicht den angebotenen Absatz mit einer echten Dorfrunde.
+        Do(route.ConfirmLot(sale,"delivery"));Check(route.F.Money==alt&&route.FreeForSale(route.FindLot(raw.Id)!)==0,"Gebundene Lieferung noch ohne Erlös");  // ↳ Der Start allein reicht für die Zahlung nicht.
+        Wait(route);var sold=Reload(route);  // ↳ Die zweite Entscheidung bleibt ausschließlich auf dieser Kopie.
+        Check(sold.Stock==0&&sold.F.Day==v.F.Day&&sold.F.Minutes>start&&sold.F.Money==alt+choices.Delivery!.Value&&v.Stock==2&&v.F.Money==alt,"Direktverkauf nur im Vergleichshof nach dem Weg bezahlt");  // ↳ Kein doppelter Erlös auf dem Küchenhof.
+        decimal input=v.Books.Lots[raw.Origin].Value,water=v.S.Water.Total;cash=v.F.Money;int day=v.F.Day;double minute=v.F.Minutes;  // ↳ Die beiden Erbsen tragen bereits anteilige Herstellkosten.
+        Do(v.ConfirmLot(choices,"cook"));  // ↳ Der Weg zur Küche ist noch keine Verarbeitung.
+        Check(v.IngredientHeld(crop,raw.Q)&&v.FreeForSale(raw)==0&&!v.ConfirmLot(choices,"delivery").Ok&&v.F.Money==cash&&v.Stock==2,"Keine Doppelverwertung oder vorzeitige Abbuchung");  // ↳ Während der Bindung sind Verkauf und Lieferung ausgeschlossen.
+        Wait(v);int batch=v.F.Kitchen.Single().Id;  // ↳ Erst am Herd werden Erbsen, Wasser und Verarbeitungskosten verbraucht.
+        Check(v.Stock==0&&v.F.Day==day&&v.F.Minutes>minute&&v.F.Money==cash-2.75m&&v.S.Water.Total==water+2&&v.Pot(batch)!.Left==1,"Küchenweg, Ansatz und Wartezeit");  // ↳ Der Ansatz ist noch keine verkäufliche Suppe.
+        Check(input>0&&v.Books.Centres[batch].Parts[Valley.InputPart]==input&&!v.Books.Lots.ContainsKey(raw.Origin),"Zutatenkosten vollständig im Ansatz");  // ↳ Der Rohposten bleibt nicht doppelt in der Bilanz.
+        Do(v.Finish());v=Reload(v);Work(v.FetchJar(v.S.Workshops.Single().Id,batch));  // ↳ Eine volle Nacht und ein echter Weg zur Ausgabe.
+        var soup=v.S.Lots.Single();var source=soup.Inputs!.Single();  // ↳ Der Herkunftsbeleg fasst die beiden Stücke derselben Charge zusammen.
+        Check(soup.K=="peasoup"&&soup.N==1&&soup.Day==day+1&&soup.Until-soup.Day==13&&source.Lot==raw.Origin&&source.N==2&&source.Q==raw.Q,"Ein Glas mit vierzehn Tagen Haltbarkeit und belegter Herkunft");  // ↳ Es entsteht weder eine zweite Suppe noch eine andere Güte.
+        Check(v.Books.Lots[soup.Origin].Value==input+2.75m&&v.F.Money==cash-2.75m&&v.F.Kitchen.Count==0,"Verarbeitung genau einmal und kein fiktiver Erlös");  // ↳ Das Glas bleibt im Lager, der Alternativverkauf wurde nicht ausgelöst.
+        Console.WriteLine($"OK ERNTEKÜCHE · Tag {terms.First} und {terms.First+1} je sechs Erbsen für {Euro.Show(terms.Price)}, Bonus {Euro.Show(terms.Bonus)} · zwei Erbsen zu {Euro.Show(input)} Wareneinsatz, 2 l und 2,75 € · eine Suppe an Tag {soup.Day} im Lager · nur im Vergleichshof {Euro.Show(sold.F.Money-alt)} Direkterlös");  // ↳ Getrennte Angaben zu Verkäufen und noch unverkaufter Verarbeitung.
+    }  // ↳ Ende der durchgehenden Ernteprobe.
     public static void Run(){  // ↳ Definiert die Aktion Run
+        SeedToSoup();  // ↳ Verbindet Saatplanung, bestätigte Abnahme und Verwertung vor den Einzelprüfungen.
+        LotChoiceChecks();  // ↳ Prüft die Verwertung einer ausgewählten Charge vor den übrigen Rezeptfällen.
         RecipeChecks();  // ↳ Ruft RecipeChecks auf
         var v=Kitchen();  // ↳ Initialisiert v mit Kitchen()
         var a=v.S.Workshops[0].Id;  // ↳ Initialisiert a mit v.S.Workshops[0].Id

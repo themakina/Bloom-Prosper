@@ -5,7 +5,84 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 public partial class Hud  // ↳ Definiert die Klasse Hud
 {  // ↳ Beginn von Hud
     string OriginTitle(int id)=>id<=0?"Quelle nicht erfasst":V.By(id) is {} source?source.Spec.Name+" #"+id:"Ehemaliger Ort #"+id;  // ↳ OriginTitle liefert je nach id<=0 entweder "Quelle nicht… oder V.By(id) is {}…
+    sealed record UseView(LotOrigin Origin,LotOptions Offer,string Choice,string Notice);  // ↳ Hält ausschließlich die sichtbare Vorschau im aktuellen Fenster.
+    UseView? useView;  // ↳ Eine Auswahl hat keine Wirkung auf den Spielstand.
+    void LeaveUses(UseView state){  // ↳ Kehrt über die Kennung statt über eine möglicherweise geänderte Zeilennummer zurück.
+        useView=null;detail=detailPage=partPage=0;  // ↳ Ohne gültige Charge bleibt die Bestandsübersicht erreichbar.
+        if(state.Origin.Farm==V)RestoreLot(state.Origin,false);  // ↳ Nutzt dieselbe Rückkehr wie der Liefervergleich.
+    }  // ↳ Das Schließen der Vorschau bucht nichts.
+    void ConfirmUse(UseView state){  // ↳ Nur diese Schaltfläche darf den gewählten Weg beauftragen.
+        if(App.Panel!="freight"||routePage!=2||state.Origin.Farm!=V||!ReferenceEquals(useView,state)||state.Choice=="")return;  // ↳ Ignoriert alte und wiederholte Eingaben.
+        var result=V.ConfirmLot(state.Offer,state.Choice);  // ↳ Die Fachlogik prüft Ware, Kosten und Verfügbarkeit unmittelbar vor der Freigabe.
+        if(!result.Ok){  // ↳ Eine geänderte Grundlage benötigt eine neue Entscheidung.
+            useView=new(state.Origin,V.CompareLot(state.Origin.Id),"",result.Message);  // ↳ Zeigt den konkreten Grund und löscht die Auswahl.
+            App.Tell(result.Message);return;  // ↳ Es erfolgt kein automatischer zweiter Versuch.
+        }  // ↳ Erst der angenommene Arbeitsauftrag führt zurück auf den Hof.
+        useView=null;App.Act(result);App.Open("");View.Track(V.Player);  // ↳ Folgt der beauftragten Figur ohne eine weitere Buchung.
+    }  // ↳ Ende der ausdrücklichen Freigabe.
+    void UseWindow(UseView state){  // ↳ Stellt drei Wege für dieselbe Partie nebeneinander.
+        var offer=state.Offer;  // ↳ Vergleicht nur beim Öffnen oder bei ausdrücklicher Aktualisierung.
+        LinkButton(1195,186,232,42,"Zur Charge",()=>LeaveUses(state));  // ↳ Der Rückweg bleibt auch bei verschwundener Ware sichtbar.
+        if(offer.Lot is not {} lot){  // ↳ Der Vergleich darf keine andere Partie einsetzen.
+            Hint(offer.Block==""?"Die Charge fehlt. Kehre zur Übersicht zurück.":offer.Block,172,266,960,Rust);return;  // ↳ Keine Freigabe ohne gültige Ware.
+        }  // ↳ Ab hier gehören alle Angaben zur ausgewählten Kennung.
+        T($"{Product(lot.K)} · #{lot.Id} · {Valley.Content.Quality[lot.Q]} · {offer.Free} von {lot.N} frei",171,204,666,21,Ink,false,true);  // ↳ Trennt Gesamtmenge und freie Stücke.
+        T($"{V.DepotName(lot.Store)} · bis Tag {lot.Until}",845,205,329,16,Green,false,false,true);  // ↳ Nennt Lagerort und tatsächliche Frist.
+        void CardFor(int x,string label,string action,string block,string[] lines,string detailText){  // ↳ Jede Möglichkeit hat dieselbe Fläche und eine eigene Sperrerklärung.
+            bool selected=state.Choice==action;string reason=offer.Block!=""?offer.Block:block;  // ↳ Eine allgemeine Sperre gilt für alle drei Wege.
+            Box(x,245,406,385,selected?Pine:new Color("e6eee6"),14);  // ↳ Markiert auch bei großer Schrift die gesamte gewählte Spalte.
+            var ink=selected?Milk:Ink;  // ↳ Der Kontrast bleibt bei Auswahl erhalten.
+            T(label,x+19,276,368,23,ink,false,true);  // ↳ Benennt den konkreten Weg.
+            for(int i=0;i<lines.Length;i++)T(lines[i],x+19,320+i*31,368,17,ink);  // ↳ Zeigt Mengen, Fristen und Beträge in getrennten Zeilen.
+            Paragraph(reason==""?detailText:reason,x+19,487,368,reason==""?selected?Sub:Green:Rust,3,16,22);  // ↳ Der vollständige Sperrgrund bleibt auch am Knopf abrufbar.
+            ChoiceButton(x+19,564,368,46,selected?"Ausgewählt":label+" wählen",()=>useView=state with{Choice=action,Notice=""},  // ↳ Die Wahl aktualisiert nur die Vorschau.
+                blocked:reason==""?null:reason,selected:selected,dark:selected,size:17,control:label+" wählen",advice:detailText);  // ↳ Beim Fokuswechsel bleibt die Kennung gleich.
+        }  // ↳ Ende einer Entscheidungsfläche.
+        var delivery=offer.Delivery;  // ↳ Nur ein tatsächlich berechnetes Angebot besitzt einen Erlös.
+        CardFor(171,"Lieferung","delivery",offer.DeliveryBlock,delivery is {CanStart:true} trip?[  // ↳ Liefert ausschließlich die zugesagte Menge.
+            $"{trip.Count} Stück ins Dorf",  // ↳ Ein Rest der Charge bleibt im Lager.
+            $"Erlös bei Übergabe · {Euro.Show(trip.Value)}",  // ↳ Vor der Übergabe fließt kein Geld.
+            $"Weg · {Math.Ceiling(trip.Metres)} m",  // ↳ Die Strecke stammt aus der Tourplanung.
+            $"Bis zur Übergabe · {Math.Ceiling(trip.Minutes)} Min.",  // ↳ Keine erfundene Rückfahrt.
+            $"{offer.Free-trip.Count} Stück bleiben frei"]:["Kein bestätigtes Angebot"],  // ↳ Ohne Abnahme bleibt der Erlös offen.
+            "Zeit bis zur letzten Übergabe. Die Ware wird erst am Ziel bezahlt.");  // ↳ Erklärt den Bezugszeitpunkt.
+        var cold=offer.Cold;  // ↳ Die Kosten beziehen sich auf den Kühlraum, nicht nur auf die Charge.
+        CardFor(597,"Kühlung","cold",offer.ColdBlock,cold==null?["Keine passende Einlagerung"]:[  // ↳ Nennt nur einen konkret erreichbaren Lagerort.
+            V.DepotName(cold.Route.Options.Target),  // ↳ Ziel des geprüften Transports.
+            $"{cold.Route.Count} Stück · {cold.Space} Plätze frei",  // ↳ Die freie Kapazität ist kein Kaufvorschlag.
+            $"Umlagern · {Math.Ceiling(cold.Route.Minutes)} Min.",  // ↳ Zeit bis zur Einlagerung.
+            $"Raumkosten nachts · {Euro.Show(cold.Night.Cost)}",  // ↳ Einschließlich anderer Ware und Dachstrom.
+            $"Fristgewinn diese Nacht · {cold.Gain} Tage"],  // ↳ Nur für die konkrete Ware berechnete Verlängerung.
+            "Kosten für den gesamten Kühlraum in der nächsten Nacht. Kein Verkauf.");  // ↳ Der Vergleich weist keine erfundenen Stückkosten aus.
+        var cook=offer.Cook;  // ↳ Das Rezept wird aus der tatsächlich nutzbaren Ware ermittelt.
+        CardFor(1023,"Küche","cook",offer.CookBlock,cook==null?["Kein passendes Rezept"]:[  // ↳ Die Küche wird nicht automatisch gebaut oder erweitert.
+            Product(cook.Recipe)+" · "+Euro.Show(cook.Cost),  // ↳ Zeigt die Ausgabe am Herd ohne fiktiven Erlös.
+            $"{cook.Need} gleicher Güte · {cook.Free} frei",  // ↳ Der Posten darf mit anderen passenden Zutaten ergänzt werden.
+            $"Wasser {Litres(cook.WaterNeed)} · {Litres(cook.Water)} da",  // ↳ Bedarf und erreichbares Wasser.
+            $"{cook.Slots} Plätze frei · fertig Tag {cook.Ready}",  // ↳ Bezieht die Warteliste am Herd ein.
+            $"Haltbarkeit · {Valley.ShelfLife(lot.K)} auf {cook.Keep} Tage"],  // ↳ Vergleicht die Katalogfristen beider Produkte.
+            cook==null?"Prüfe den Küchenbestand.":$"Küche #{cook.Kitchen} · {(cook.Nights==1?"eine Nacht":cook.Nights+" Nächte")} am Herd. Erlös noch offen.");  // ↳ Keine Zahlung aus einem bloßen Rezept.
+        Box(171,646,1258,128,Pine,14);  // ↳ Hält Auswahl und verbindliche Bestätigung räumlich getrennt.
+        string summary=state.Choice switch{  // ↳ Wiederholt vor der Freigabe auch die unmittelbar betroffenen Mengen.
+            "delivery"=>$"{delivery!.Count} Stück liefern · {Euro.Show(delivery.Value)} bei Übergabe",  // ↳ Maßgeblich ist das gezeigte Angebot.
+            "cold"=>$"{cold!.Route.Count} Stück nach {V.DepotName(cold.Route.Options.Target)} umlagern",  // ↳ Nur die Umlagerung wird beauftragt.
+            "cook"=>$"{cook!.Need} × {Product(lot.K)} für {Product(cook.Recipe)} · {Euro.Show(cook.Cost)} am Herd",  // ↳ Zeigt den Verbrauch der Rezeptmenge.
+            _=>"Wähle einen Weg. Noch ist nichts beauftragt."};  // ↳ Die Vorauswahl bleibt leer.
+        T(summary,193,677,852,19,Milk,false,true);  // ↳ Wiederholt die Entscheidung vor der Freigabe.
+        string note=state.Choice=="cook"?("Zutaten aus "+string.Join(", ",cook!.Lots.Distinct().Select(id=>"Charge #"+id))):"Vor der Freigabe werden die Voraussetzungen erneut geprüft.";  // ↳ Nennt auch ergänzende Zutatenchargen.
+        string risk=offer.DealNote(state.Choice);  // ↳ Bezieht die Warnung auf den konkreten Weg und seine Mengen.
+        if(risk!=""){  // ↳ Im unteren Feld bleibt je eine Zeile für die Herkunft und die betroffene Abholung.
+            T(note,193,710,842,16,Sub);  // ↳ Oben bleiben Preis und Ziel, die Karte darüber erklärt die Dauer.
+            T(risk,193,744,842,17,Ochre,false,true);  // ↳ Der Termin ist sichtbar, bevor die Freigabe einen Auftrag startet.
+        }else Paragraph(state.Notice!=""?state.Notice:note,193,715,842,Ochre,2,16,22);  // ↳ Eine Ablehnung erklärt die notwendige neue Auswahl.
+        ConfirmButton(1065,684,341,52,"Auftrag bestätigen",()=>ConfirmUse(state),blocked:state.Choice==""?"Wähle zuerst einen verfügbaren Weg.":null,  // ↳ Erst eine konkrete Wahl kann eine Arbeit auslösen.
+            primary:true,dark:true,size:17,control:"Verwertung bestätigen",advice:risk==""?note:risk+" · "+note);  // ↳ Der Tastaturhinweis nennt dieselbe Auswirkung und Herkunft.
+    }  // ↳ Ende des Vergleichs der Verwertungswege.
     void Logbook(){  // ↳ Definiert die Aktion Logbook
+        if(useView is {} state){  // ↳ Der Vergleich bleibt eine Unterseite der gewählten Charge.
+            if(state.Origin.Farm==V&&routePage==2){UseWindow(state);return;}  // ↳ Nur der aktuelle Hof darf die Auswahl öffnen.
+            useView=null;  // ↳ Verwirft die Auswahl bei einem Wechsel.
+        }  // ↳ Ohne Vergleich bleibt die ursprüngliche Navigation erhalten.
         bool history=routePage==3;  // ↳ Initialisiert history mit routePage==3
         var entries=S.Flow?.Receipts;  // ↳ Initialisiert entries mit S.Flow?.Receipts
         var stocks=S.Lots.OrderBy(x=>x.Until).ThenBy(x=>x.Id).ToArray();  // ↳ Initialisiert stocks mit ein Array aus S.Lots.OrderBy(x=>x.Until).ThenBy(x=>x.Id)
@@ -96,6 +173,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             Button(902,728,252,48,id>0?"Einlagern":"Kühltechnik planen",()=>{if(id>0)Forward(id);else FreightTab(1);},  // ↳ Ruft Button auf
                 blocked:(l.HeldSince==0)?null:"Diese Charge ist für die Prüfung gesperrt.");  // ↳ Übergibt (l.HeldSince==0)?null:"Diese Charge ist…
         }  // ↳ Ende von Bedingung Valley.Chillable(l)
+        Button(659,675,762,42,"Verwertung vergleichen",()=>{  // ↳ Öffnet für die gewählte Charge drei getrennte Möglichkeiten.
+            var origin=new LotOrigin(V,l.Id,l.Store,V.Uncommitted(l),partPage,-1,0,detailReturn);  // ↳ Merkt Kennung, Herkunftsseite und gegebenenfalls den vorherigen Rückweg.
+            useView=new(origin,V.CompareLot(l.Id),"","");  // ↳ Die erste Auskunft wählt keinen Auftrag vor.
+        },size:17,advice:"Direkt liefern, kühlen oder verarbeiten. Erst die gesonderte Bestätigung erteilt einen Auftrag.");  // ↳ Auch bei einer Sperre bleiben die Gründe zugänglich.
         if(l.Source>0&&V.By(l.Source)!=null)  // ↳ Bietet „Zum Ursprung“ als Aktion an, falls l.Source>0&&V.By(l.Source)!=null
             Button(1165,728,256,48,"Zum Ursprung",()=>App.Inspect(l.Source,true));  // ↳ Bietet „Zum Ursprung“ als Aktion an
     }  // ↳ Ende von StockDetail

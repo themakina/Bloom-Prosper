@@ -152,8 +152,10 @@ internal static class BalanceTrials  // ↳ Definiert die Klasse BalanceTrials
                 var any=Valley.Content.Goods.Keys.Where(Valley.Content.Crop).OrderByDescending(PerDay).ToList();  // ↳ Ordnet alle Kulturen nach dem erwarteten Tagesertrag.
                 for(int i=0;i<houses.Count&&v.F.Day==day;i++)Tend(v.By(houses[i])!.At,houses[i],i,any);  // ↳ Berücksichtigt den Tageswechsel auch unter Glas.
             }  // ↳ Ende von Zählschleife
+            if(meter!=null&&v.F.Day==day&&meter.Rule!=null)meter.Decide(days,Try);  // ↳ Erst nach der Pflege vor der täglichen Marktrunde vergleichen.
             foreach(var lot in v.S.Lots.ToArray()){  // ↳ Verarbeitet jedes lot aus v.S.Lots.ToArray()
                 if(meter!=null&&v.F.Day!=day)break;  // ↳ Nur Ware aus der noch aktuellen Tagesplanung anbieten.
+                if(meter?.Rule is "wege" or "kontrolle"&&meter.Bundle(lot,Try))continue;  // ↳ Die kombinierte Regel und die Kontrolle bündeln gleiche Ware auf dem Marktweg.
                 var offer=v.Offer(v.Market.Id,lot.K,lot.Q,lot.N);  // ↳ Initialisiert offer mit v.Offer(v.Market.Id,lot.K,lot.Q,lot.N)
                 if(offer!=null){  // ↳ Bei einem regulären Angebot handeln beide Varianten gleich.
                     int before=v.Stock;  // ↳ Die Marktmenge kann kleiner als die ursprüngliche Charge sein.
@@ -222,7 +224,7 @@ internal static class BalanceTrials  // ↳ Definiert die Klasse BalanceTrials
             }  // ↳ Ende der Auswertung einer Jahreszeit.
         }  // ↳ Ende von Zählschleife
         if(meter!=null)sold=meter.Sales;  // ↳ Bei Mitternacht können auch Verluste den Bestand während einer Fahrt verringern.
-        if(glass)Require(v.Diary.Picks.Values.Sum(x=>x.Units)==sold+v.S.Spoiled+v.Stock,"Ernte, Absatz, Verderb und Bestand");  // ↳ Prüft die Mengenbilanz der Ausbauprobe.
+        if(glass)Require(v.Diary.Picks.Values.Sum(x=>x.Units)==sold+v.S.Spoiled+v.Stock+(meter?.Converted??0),"Ernte, Absatz, Verderb und Bestand");  // ↳ Ergänzt verbrauchte Zutaten abzüglich der bereits mitgezählten Produkte.
         var fame=v.Standing();  // ↳ Übernimmt die tatsächliche Hofwertung.
         var order=used.OrderBy(x=>x).ToArray();  // ↳ Initialisiert order mit ein Array aus used.OrderBy(x=>x)
         return new(seed,firstSale,w1,w2,s1,s2,upgrade,beds.Count,harvests,sold,v.S.Flow?.Lost??0,stalled,minimum,v.F.Money,  // ↳ Liefert eine neue Instanz mit (seed,firstSale,w1,w2,s1,s2,upgrade,beds…
@@ -248,6 +250,43 @@ internal static class BalanceTrials  // ↳ Definiert die Klasse BalanceTrials
         readonly decimal opening;  // ↳ Anfangskasse vor dem ersten Spatenstich.
         readonly int oldWaste;  // ↳ Aus dem Startbestand übernommener Verderb ist kein neuer Verlust.
         readonly SortedDictionary<string,Article> articles=new(StringComparer.Ordinal);  // ↳ Feste Reihenfolge unabhängig von der Sprache des Rechners.
+        public int Converted=>articles.Values.Sum(x=>x.Input-x.Made)+jars.Count;  // ↳ Nur die bereits abgeholten Produkte sind in Absatz, Verderb oder Lager enthalten.
+        public string? Rule {get;init;}  // ↳ Ohne Regel bleibt der bisherige Versuch unverändert.
+        public Action<int,Valley>? CompareDay {get;init;}  // ↳ Optional die unveränderte Spielwelt direkt nach jeder Tagesabrechnung prüfen.
+        public int Views,Bundles,Pairs,Affordable,Prepared;  // ↳ Hält Sichtungen, Wegbündel, geeignete Paare, zahlungsfähige Nachfrage und wirkliche Ansätze auseinander.
+        public Impact Measure()=>new(articles.Where(x=>!Valley.Content.Recipe(x.Key)).Sum(x=>x.Value.Lost),  // ↳ Rohverluste ohne Gerichte aus der Küche.
+            articles.Where(x=>Valley.Content.Recipe(x.Key)).Sum(x=>x.Value.Lost),articles.Values.Sum(x=>x.Picked),  // ↳ Erfasst auch verdorbene Gläser im Abholfach.
+            Math.Round((decimal)minutes,6),income,expense,articles.Values.Sum(x=>x.Input),articles.Values.Sum(x=>x.Made),  // ↳ Die Zeitauflösung liegt weit unter einem Simulationsschritt.
+            articles.Where(x=>Valley.Content.Recipe(x.Key)).Sum(x=>x.Value.Sold),World.F.Kitchen.Count);  // ↳ Offene Ansätze und Abholungen nicht als Absatz werten.
+        public void Decide(int end,Func<Result,bool> work){  // ↳ Nur in der Probe gibt es diese feste Küchenregel.
+            var v=World;int day=v.F.Day;  // ↳ Die Sichtung bezieht sich auf den heutigen Vorrat.
+            if(Rule is "paare" or "wege"){  // ↳ Nur die beiden Küchenregeln holen fertige Ansätze ab.
+                foreach(var w in v.S.Workshops)foreach(int id in w.Ready.Keys.ToArray()){  // ↳ Schon fertige Ware braucht einen eigenen Weg.
+                    if(v.Stock<v.Capacity&&!work(v.FetchJar(w.Id,id)))return;  // ↳ Volles Lager lässt das Glas im Abholfach.
+                    if(v.F.Day!=day)return;  // ↳ Ein Tageswechsel beendet die Entscheidung.
+                }  // ↳ Ende der Abholungen.
+            }  // ↳ Ende der zusätzlichen Arbeit.
+            foreach(var lot in v.S.Lots.OrderBy(l=>l.Until).ThenBy(l=>l.Id)){  // ↳ Die älteste verfügbare Rohware hat Vorrang.
+                if(v.FreeForSale(lot)==0||Valley.Content.Recipe(lot.K))continue;  // ↳ Keine gebundenen, fremden oder fertigen Stücke verarbeiten.
+                var view=v.CompareLot(lot.Id);Views++;  // ↳ B und C lesen dieselbe Spielvorschau mit echten Lager- und Preisgrenzen.
+                if(Rule is "blick" or "kontrolle"||view.Cook is not {Block:"",Need:2} cook||cook.Ready>end||v.F.Kitchen.Count!=0)continue;  // ↳ Nur ein gemeinsamer, vor Prüfende abholbarer Ansatz zur Zeit.
+                if(v.DealSale(lot.K,lot.Q,2).Reduced>0||cook.Lots.Count!=2||cook.Lots[0]!=lot.Id)continue;  // ↳ Kein Entzug zugesagter Ware und kein fremdes erstes Rohstück.
+                if(lot.Until>day+1&&v.Offer(v.Market.Id,lot.K,lot.Q,lot.N)!=null)continue;  // ↳ Noch gut haltbare, als Posten verkäufliche Ware bleibt für den Markt.
+                Pairs++;  // ↳ Zwei gleiche freie Stücke und alle Küchenmittel stehen bereit.
+                if(!v.DoorShares(cook.Recipe,lot.Q).Any(x=>x.Units>0&&v.S.People[x.Household].Wallet>=x.Top))continue;  // ↳ Ein Haushalt muss heute Bedarf und Geld für das erste Stück haben.
+                Affordable++;  // ↳ Das ist ein heutiges Signal und keine Zusage für den Abholtag.
+                if(work(v.ConfirmLot(view,"cook"))&&v.F.Kitchen.Count>0)Prepared++;  // ↳ Zählt nur am Herd verbuchte Ansätze.
+                return;  // ↳ Ein Haushaltsetat darf nicht gleichzeitig mehrere neue Ansätze begründen.
+            }  // ↳ Ende der Auswahl vor der Marktrunde.
+        }  // ↳ Ende der Verarbeitungsregel.
+        public bool Bundle(Lot lot,Func<Result,bool> work){  // ↳ Verkauft zusammenpassende Posten auf einer gemeinsamen Fahrt.
+            var v=World;  // ↳ Ein früherer Marktweg kann schon die ganze Charge erfasst haben.
+            if(v.FindLot(lot.Id) is not {} current)return true;  // ↳ Keine zweite Fahrt für bereits verkaufte Stücke.
+            int n=Math.Min(v.FreeForSale(lot.K,lot.Q),v.TransportLimit(false));  // ↳ Gleiches Produkt und gleiche Güte aus dem Haus.
+            if(n<=current.N||v.Offer(v.Market.Id,lot.K,lot.Q,n) is not {} bid||bid.Units!=n)return false;  // ↳ Ohne zahlungsfähigen Käufer bleibt der gewöhnliche Einzelweg.
+            if(work(v.Ship(bid)))Bundles++;  // ↳ Keine Zeitpauschale, der wirkliche Weg wird mitgemessen.
+            return true;  // ↳ Die normale Marktrunde bearbeitet danach den nächsten Posten.
+        }  // ↳ Ende der zusätzlichen Wegeregel.
         public int Sales=>articles.Values.Sum(row=>row.Sold);  // ↳ Liefert gebuchte Verkäufe für die bestehende Gesamtprüfung.
         readonly HashSet<int> batches=[];  // ↳ Eine verarbeitete Zutat gehört genau zu einem angesetzten Glas.
         readonly Dictionary<int,(string Key,int Until)> jars=[];  // ↳ Fertige Gläser in der Küche sind Bestand, auch vor der Abholung.
@@ -305,6 +344,7 @@ internal static class BalanceTrials  // ↳ Definiert die Klasse BalanceTrials
         public void Closed(){  // ↳ Den letzten Beleg auswerten, bevor die auf 112 Tage begrenzte Historie ihn entfernt.
             var f=World.F;var r=f.Reports[^1];var log=r.Log;  // ↳ Der laufende Tag enthält bereits ein neues Kassenbuch.
             Check(r.Day==++days&&f.Day==days+1,"Abschluss fehlt oder ist doppelt");  // ↳ Kein stilles Überspringen eines Tages.
+            CompareDay?.Invoke(days,World);  // ↳ Der Kontenvergleich allein erkennt keine versetzte Pflanze oder geänderte Reservierung.
             var costs=World.Books.Days.LastOrDefault(x=>x.Day==r.Day);  // ↳ Manche Tage benötigen keinen Kostenbeleg.
             decimal investments=costs?.Invested.Values.Sum()??0;  // ↳ Enthält auch Land, Korb und die übrigen Gebäude.
             Check(investments>=0&&investments<=log.Cost,"Investitionen außerhalb der Auszahlungen");  // ↳ Keine Abschreibungen als Auszahlung zählen.
@@ -398,6 +438,55 @@ internal static class BalanceTrials  // ↳ Definiert die Klasse BalanceTrials
         }  // ↳ Ende der Weltfolge.
         Console.WriteLine($"OK HOFBILANZ · {worlds} Höfe · {days} Tage · Wachstum und Ausbau je zweimal · Waren, Kasse und Küchenprobe");  // ↳ Erfolg erst nach allen Gegenprüfungen.
     }  // ↳ Ende der Vergleichsreihe.
+
+    readonly record struct Impact(int Raw,int Finished,int Picked,decimal Minutes,decimal Income,decimal Expense,int Used,int Made,int Sold,int Open){  // ↳ Summen aus geprüften Tagesbüchern.
+        public decimal Net=>Income-Expense;  // ↳ Investitionen und Finanzierung zählen nicht zum laufenden Überschuss.
+        public static Impact operator +(Impact a,Impact b)=>new(a.Raw+b.Raw,a.Finished+b.Finished,a.Picked+b.Picked,  // ↳ Verlust und Ernte nach Stückzahl summieren.
+            a.Minutes+b.Minutes,a.Income+b.Income,a.Expense+b.Expense,a.Used+b.Used,a.Made+b.Made,a.Sold+b.Sold,a.Open+b.Open);  // ↳ Die Schwellen gelten für die Summe aller Höfe.
+        public string Show(int days)=>$"Rohverlust {Raw} · Fertigverlust {Finished} · Ernte {Picked} · Arbeit {Minutes:F2} min · täglich {Minutes/days:F3} min · Einnahmen {Income:F2} · Ausgaben {Expense:F2} · operativ {Net:F2} · Zutaten {Used} · fertig {Made} · Produktverkauf {Sold} · am Herd {Open}";  // ↳ Tägliche Arbeit schließt auch Tage ohne Auftrag ein.
+    }  // ↳ Ende der vergleichbaren Kennzahlen.
+    public static void CompareImpact(int worlds,int days,string rule){  // ↳ Läuft nur auf ausdrückliche Anforderung, außerhalb der Spielentscheidungen.
+        if(worlds is <1 or >12||days is <1 or >168||rule is not ("paare" or "wege" or "kontrolle"))throw new ArgumentException("1 bis 12 Welten, 1 bis 168 Tage, paare, wege oder kontrolle");  // ↳ Beschränkt die Auswahl auf die vorgegebenen Weltwerte und Regeln.
+        Console.WriteLine($"PRÜFREGEL {rule} · {worlds} Ausbauhöfe · {days} Tage · nur im Versuch");  // ↳ Trennt den Versuch vom Verhalten im Spiel.
+        Impact a=default,c=default;int improved=0;  // ↳ Verwendet keine übernommenen Ausgangswerte aus einer anderen Messung.
+        for(int index=0;index<worlds;index++){  // ↳ Beginnt jede Welt mit einem gemeinsamen Speicherbild.
+            uint seed=WorldSeed(index);var start=ValleyStore.Encode(Valley.Create(seed));  // ↳ Es gibt keine zusätzliche Ausstattung oder Förderung.
+            var states=new Queue<byte[]>();  // ↳ Tagesstände nur für den aktuellen Hof und bis zur jeweiligen Gegenprobe im Arbeitsspeicher halten.
+            void SaveDay(int _,Valley v)=>states.Enqueue(ValleyStore.Encode(v));  // ↳ A liefert je abgeschlossenem Tag genau eine Referenz.
+            void CheckDay(int day,Valley v){  // ↳ B ruft die Vorschau auf und führt ansonsten die identischen Handlungen aus.
+                if(!states.TryDequeue(out var reference)||!reference.SequenceEqual(ValleyStore.Encode(v)))  // ↳ Auch unverhoffte Änderungen vor dem letzten Tag erkennen.
+                    throw new InvalidOperationException($"Vorschau ändert Hof {seed} am Tag {day}");  // ↳ Den ersten betroffenen Tag im Fehlerbericht benennen.
+            }  // ↳ Der geprüfte Vergleichsstand kann sofort freigegeben werden.
+            (Impact Stats,byte[] State,string Book) Run(string path,string? policy){  // ↳ Nur die Prüfregel unterscheidet sich zwischen den Durchgängen.
+                var v=ValleyStore.Decode(start);  // ↳ Der vorherige Durchgang hinterlässt keine Waren oder Aufträge.
+                if(!ValleyStore.Encode(v).SequenceEqual(start))throw new InvalidOperationException($"Startabweichung {seed}");  // ↳ Alle drei Kopien müssen identisch sein.
+                var meter=new TrialBook(v,"Ausbau"){Rule=policy,CompareDay=path=="A"?SaveDay:path=="B"?CheckDay:null};  // ↳ Nutzt dieselbe Buchprüfung wie die Ausgangsbilanz.
+                Simulate(seed,days,8,null,true,false,0,true,true,false,meter);  // ↳ Ausbau mit Gewächshäusern und vollständigen Marktangeboten.
+                string book=meter.Statement(days);var stats=meter.Measure();  // ↳ Prüft für jeden Pfad Bestand, Geschäftsbuch und Zeitraum.
+                Console.WriteLine($"WIRKUNG {path} · Hof {seed} · {stats.Show(days)} · Vorschauen {meter.Views} · Paare {meter.Pairs} · bezahlbar {meter.Affordable} · angesetzt {meter.Prepared} · gebündelt {meter.Bundles}");  // ↳ Zeigt auch die tatsächliche Nutzung der Regel.
+                return (stats,ValleyStore.Encode(v),book);  // ↳ Vergleicht den vollständigen speicherbaren Hof statt nur einzelner Summen.
+            }  // ↳ Ende eines Durchgangs.
+            var baseline=Run("A",null);var preview=Run("B","blick");  // ↳ B liest zusätzlich die unverbindlichen Vorschauen.
+            if(states.Count>0||baseline.Stats!=preview.Stats||baseline.Book!=preview.Book||!baseline.State.SequenceEqual(preview.State))throw new InvalidOperationException($"Vorschau verändert Hof {seed}");  // ↳ Jede Abweichung der Entscheidungen oder des Speicherbilds bricht ab.
+            var candidate=Run("C",rule);a+=baseline.Stats;c+=candidate.Stats;  // ↳ C wird mit derselben frisch gemessenen Basis verglichen.
+            if(candidate.Stats.Raw<baseline.Stats.Raw)improved++;  // ↳ Gleichstand ist kein Erfolg.
+            Console.WriteLine($"VERGLEICH {seed} · A und B identisch · Rohverlust C minus A {candidate.Stats.Raw-baseline.Stats.Raw}");  // ↳ Jede einzelne Welt bleibt nachvollziehbar.
+        }  // ↳ Ende der Einzelvergleiche.
+        Console.WriteLine($"SUMME A · {a.Show(days*worlds)}");Console.WriteLine($"SUMME C · {rule} · {c.Show(days*worlds)}");  // ↳ Zeigt die ungewichteten Gesamtsummen und Tagesmittel je Hof.
+        bool work=c.Minutes<=a.Minutes,harvest=c.Picked*100L>=a.Picked*95L,loss=c.Finished<=a.Finished;  // ↳ Prüft Mehrarbeit und Produktverluste ohne Toleranz.
+        bool cash=c.Net>=(a.Net>0?a.Net*.95m:a.Net);  // ↳ Kein zusätzliches Defizit bei neutralem oder negativem Ausgang.
+        Console.WriteLine($"ZIELE · Rohverlust kleiner {improved}/{worlds} · Arbeit {work} · Ernte {harvest} · Fertigverlust {loss} · operativ {cash} · verarbeitet {c.Used>0}");  // ↳ Eine ungenutzte Regel ist kein Nachweis für die Küche.
+        if(worlds!=12||days!=168){Console.WriteLine("TEILPROBE · kein Nachweis über zwölf Höfe und 168 Tage");return;}  // ↳ Ein einzelner Hof gilt nie als Abnahme.
+        if(rule=="wege")Console.WriteLine("OK TAGESVERGLEICH · 12 Ausbauhöfe · 168 tägliche Zustände je Hof mit und ohne Vorschau identisch");  // ↳ Den Nachweis der täglichen Übereinstimmung getrennt von den wirtschaftlichen Zielen führen.
+        else Console.WriteLine($"OK KONTROLLTAGE {rule} · 12 Ausbauhöfe · je 168 Zustände mit und ohne Vorschau identisch");  // ↳ Die beiden weiteren Reihen prüfen die Ausgangslage erneut.
+        if(rule=="kontrolle"){  // ↳ Die Zusatzreihe misst ausschließlich die Wirkung gemeinsamer Wege.
+            if(c.Used!=0||c.Made!=0)throw new InvalidOperationException("Kontrollreihe hat Zutaten verbraucht.");  // ↳ Unbeabsichtigte Verarbeitung macht die Trennung ungültig.
+            Console.WriteLine("KONTROLLE · Marktwege ohne Küche · keine Bewertung der Küchenregel");return;  // ↳ Diese Reihe kann die Küchenregel nicht bestätigen.
+        }  // ↳ Ende der getrennten Kontrolle.
+        if(improved<8||!work||!harvest||!loss||!cash||c.Used==0){Console.WriteLine("OFFEN · Wirkungsziel nicht erreicht");return;}  // ↳ Ein rotes Messergebnis ist kein Abbruch oder Bilanzfehler.
+        if(rule=="wege")Console.WriteLine("OK AUSBAUWIRKUNG · Küche und gebündelte Wege · zwölf Ausbauhöfe über 168 Tage erfüllen das Vergleichsziel");  // ↳ Die gemeinsam geprüften Maßnahmen ausdrücklich benennen.
+        else Console.WriteLine("OK KÜCHENWIRKUNG · zwölf Ausbauhöfe über 168 Tage erfüllen das Vergleichsziel");  // ↳ Meldet erst nach allen Einzel- und Summenprüfungen Erfolg.
+    }  // ↳ Ende der Wirkungsprüfung.
 
     static uint WorldSeed(int index)=>unchecked(263u+2654435761u*(uint)index);  // ↳ Nutzt in allen Reihen dieselbe reproduzierbare Weltfolge.
     public static void CompareParts(int worlds,int days){  // ↳ Misst nur das Ausbaupaar, ohne die reguläre Balanceprobe zu verlängern.

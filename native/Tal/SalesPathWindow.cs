@@ -135,12 +135,15 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 blocked:(boxPage+1<nPages)?null:"Es gibt keine weiteren Einträge.",dark:true,control:"Ladung weiter");  // ↳ Übergibt (boxPage+1<nPages)?null:"Es gibt keine…
         }  // ↳ Ende von Bedingung nPages>1
         int end=Math.Min(1439,(int)Math.Ceiling(row.Start+row.Budget));  // ↳ Initialisiert end mit den kleineren Wert aus (1439,(int)Math.Ceiling(row.Start+row…
-        T($"Letzte Übergabe ca. {end/60:00}:{end%60:00} Uhr",989,643,420,18,Milk,false,true);  // ↳ Ruft T auf
-        T("Ohne Rückweg. Geld erst bei Übergabe.",989,675,421,16,Sub);  // ↳ Zeichnet den Text „Ohne Rückweg. Geld erst bei Übergabe.“
+        string risk=V.StockDealNote(row.Stock);  // ↳ Der Absatzvergleich kennt die wirklichen Chargen auch am Markt und am Stand.
+        T($"Letzte Übergabe ca. {end/60:00}:{end%60:00} Uhr",989,risk==""?643:635,420,18,Milk,false,true);  // ↳ Der Zeitpunkt bleibt vor der Freigabe sichtbar.
+        T("Ohne Rückweg. Geld erst bei Übergabe.",989,risk==""?675:660,421,16,Sub);  // ↳ Keine Vorabzahlung durch den Vertragshinweis.
+        if(risk!="")T(risk,989,685,421,16,Ochre,false,true);  // ↳ Nutzt den Platz unter der Ladeübersicht unabhängig von ihrer Seitenzahl.
         if(row.Delivery is {} plan)Button(969,722,187,53,"Tour ansehen",()=>{draft=plan.Options;FreightTab(0);});  // ↳ Bietet „Tour ansehen“ als Aktion an, falls row.Delivery is {} plan
         Button(row.Delivery==null?969:1168,722,row.Delivery==null?459:260,53,"Auftrag erteilen",()=>{  // ↳ Bietet „Auftrag erteilen“ als Aktion an
+            if(V.StockDealNote(row.Stock)!=risk){App.Tell("Der Vertragsbedarf hat sich geändert. Prüfe die Ladung erneut.");CompareToday();return;}  // ↳ Keine Freigabe mit inzwischen überholter Warnung.
             if(App.Act(V.TakeSale(row))){App.Open("");View.Track(row.Staff?V.Helper:V.Player);}  // ↳ Führt den Zweig aus, wenn App.Act(V.TakeSale(row))
             else CompareToday();  // ↳ Führt den Alternativzweig aus
-        },true,control:"Absatz bestätigen");  // ↳ Ende von anonyme Funktion
+        },true,control:"Absatz bestätigen",advice:risk==""?null:risk);  // ↳ Auch der Tastaturfokus nennt die betroffene Abholung.
     }  // ↳ Ende von PathContents
 }  // ↳ Ende von Hud

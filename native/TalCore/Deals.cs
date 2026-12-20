@@ -133,7 +133,9 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         return F.Tiles.Where(t=>t.Bed&&t.Crop==k&&!excluded.Contains(t.Id)&&CrossProtected(t)==crossed);  // ↳ Wochenrechnung und heutige Abholroute überspringen alle geschützten Mutterbeete.
     }  // ↳ Ende der Beetauswahl für den Vertrag.
 
-    internal readonly record struct DealSupply(int From,int Until,int Grade,int Units,bool Harvest=false,bool Dry=false,int FrostLoss=0,int? FrostGrade=null);  // ↳ Beschreibt das nutzbare Zeitfenster einer Charge oder einer erwarteten Ernte.
+    internal readonly record struct DealSupply(int From,int Until,int Grade,int Units,bool Harvest=false,bool Dry=false,int FrostLoss=0,int? FrostGrade=null,bool Planned=false){  // ↳ Nur der Saatvergleich markiert eine noch nicht vorhandene Quelle.
+        internal DealSupply AfterFrost()=>this with{Units=Units-FrostLoss,Grade=FrostGrade??Grade};  // ↳ Dieselbe Nachtwirkung gilt in Vertragsvergleich und Saatplanung.
+    }  // ↳ Diese Rechengröße gehört nicht zum gespeicherten Liefervertrag.
     IEnumerable<DealSupply> DealSources(string k){  // ↳ Liest ausschließlich die für das Angebot gewählte Ware.
         foreach(var lot in S.Lots.Where(l=>l.K==k).OrderBy(l=>l.Id))  // ↳ Ordnet gleichwertige Lose wie bei der Abholung nach Kennung.
             if(FreeForSale(lot) is >0 and var n)yield return new(F.Day,lot.Until,lot.Q,n);  // ↳ Lässt auch die für Imbiss oder Küche vorgemerkte Güte aus der Fristvorschau heraus.
@@ -199,7 +201,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         int[]? supplied=frost?new int[schedule.Count-closed]:null;  // ↳ Für den Vergleich zählt die tatsächlich deckbare Einzelrate.
         var weeks=AllocateWeeks(first,units,all,schedule,closed,supplied,allowPartial);  // ↳ Rechnet alle offenen Fristen mit dem derzeitigen Ertrag.
         if(supplied==null)return weeks;  // ↳ Die Wasserwarnung bleibt auch ohne Frost erhalten.
-        var reduced=all.Select(l=>l with{Units=l.Units-l.FrostLoss,Grade=l.FrostGrade??l.Grade}).Where(l=>l.Grade>=grade);  // ↳ Verwendet dieselbe Mindestgüte und nur den möglichen Rest.
+        var reduced=all.Select(l=>l.AfterFrost()).Where(l=>l.Grade>=grade);  // ↳ Prüft die Mindestgüte nach der aktuellen Frostnacht erneut.
         int[] covered=new int[weeks.Length];  // ↳ Auch Ausweichware kann nur einer Abholung zugeteilt werden.
         var alternative=AllocateWeeks(first,units,reduced,schedule,closed,covered,allowPartial);  // ↳ Bezieht die veränderte Gütereihenfolge und vorherigen Verbrauch ein.
         for(int i=0;i<weeks.Length;i++){  // ↳ Die heutige Nacht kann eine spätere Frist treffen, ohne weiteres Wetter anzunehmen.
@@ -210,7 +212,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         return weeks;  // ↳ Kein Eingriff in Lager, Schutzmaßnahmen oder Vertrag.
     }  // ↳ Ende der Fristenvorschau.
 
-    static DealWeek[] AllocateWeeks(int first,int units,IEnumerable<DealSupply> sources,DealCycle schedule,int closed,int[]? supplied,bool allowPartial){  // ↳ Verwendet genau eine zeitliche Zuteilung für beide Wetterlagen.
+    static DealWeek[] AllocateWeeks(int first,int units,IEnumerable<DealSupply> sources,DealCycle schedule,int closed,int[]? supplied,bool allowPartial,  // ↳ Verteilt alle passenden Mengen nur einmal nach Güte und Haltbarkeit.
+        OutletPickup[]? outlets=null,int minimumGrade=0){  // ↳ Nur der Saatplan benötigt zusätzlich die je Abend aus dem Entwurf entnommene Teilmenge.
         var lots=sources.OrderBy(l=>l.Grade).ThenBy(l=>l.Until).ToArray();  // ↳ Entspricht der Abholung nach niedrigster passender Güte und kürzester Haltbarkeit.
         var weeks=new DealWeek[schedule.Count-closed];  // ↳ Erzeugt genau eine Zeile je offenem Abholabend.
         int stored=0,harvested=0;  // ↳ Hält bereits zugeteilte Mengen getrennt nach ihrer Herkunft fest.
@@ -220,6 +223,10 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             var ready=lots.Where(l=>l.From<=day&&day<=l.Until);  // ↳ Spätere Ernten und ungenutzte verdorbene Reste zählen nicht.
             int stock=ready.Where(l=>!l.Harvest).Sum(l=>l.Units),growing=ready.Where(l=>l.Harvest).Sum(l=>l.Units);  // ↳ Ermittelt die noch nicht zugeteilten Stücke.
             var evening=new DealEvening(stock,growing,units,allowPartial);  // ↳ Noch haltbare Reste sind vor der Abholung frei, bereits gelieferte Ware fehlt hier.
+            if(outlets!=null){  // ↳ Trennt vor der Entnahme die echte Beetprognose vom hypothetischen Neuanbau.
+                int pending=ready.Where(l=>l.Planned).Sum(l=>l.Units);  // ↳ Nur noch nicht zugeteilte, bereits haltbare Planware zählt für diesen Abend.
+                outlets[i]=new(day,minimumGrade,units,stock,growing-pending,0,evening.Missing,allowPartial);  // ↳ Die Unterdeckung berücksichtigt den Entwurf, auch bei ausbleibender Vollabnahme.
+            }  // ↳ Die reguläre Vertragsrechnung braucht diese Aufteilung nicht.
             if(supplied!=null)supplied[i]=units-evening.Missing;  // ↳ Trennt die heute deckbare Menge von früheren Fehlmengen und Überschuss.
             int dry=ready.Where(l=>l.Harvest&&l.Dry&&l.From==day).Sum(l=>l.Units);  // ↳ Nur bei Reife genau am Abholtag kostet die heutige Wachstumspause den Termin.
             int risk=Math.Max(0,dry-Math.Max(0,stock+growing-units));  // ↳ Sonst nutzbarer Überschuss fängt den möglichen Ausfall auf.
@@ -230,6 +237,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 if(lot.From>day||lot.Until<day)continue;  // ↳ Überspringt noch unreife oder nicht mehr haltbare Stücke.
                 int take=Math.Min(left,lot.Units);  // ↳ Begrenzt die Entnahme auf die noch fehlende Menge.
                 lots[j]=lot with{Units=lot.Units-take};  // ↳ Verhindert eine zweite Zuordnung derselben Stücke.
+                if(outlets!=null&&lot.Planned)outlets[i]=outlets[i] with{Planned=outlets[i].Planned+take};  // ↳ Bei Vollabnahme zählen nur die entnommenen neuen Stücke, nicht der gesamte durch sie ermöglichte Absatz.
                 if(lot.Harvest)harvested+=take;else stored+=take;  // ↳ Bereits verwendete Stücke bleiben auch nach Ablauf der ursprünglichen Haltbarkeit im kumulierten Vergleich.
                 left-=take;  // ↳ Beendet die Vergabe, sobald der Termin gedeckt ist.
             }  // ↳ Ende der Verteilung für diesen Abend.

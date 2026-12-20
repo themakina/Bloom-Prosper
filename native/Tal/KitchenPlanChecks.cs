@@ -2,9 +2,68 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu.
 
 public partial class Main  // ↳ Ergänzt die Spielprobe der Küche um zwei Bedienfolgen.
 {  // ↳ Beginn von KitchenPlanChecks
+    IEnumerable<int> LotUseChecks(){  // ↳ Verfolgt dieselbe Partie vom Vergleich bis zur abgeholten Suppe.
+        int previous=Desk.Text;Desk.Text=120;  // ↳ Belastet die drei nebeneinanderliegenden Spalten mit großer Schrift.
+        LoadWorld(Valley.Create(263));V.F.Money=900;  // ↳ Isolierter Prüfhof mit Mitteln für beide Einrichtungen.
+        Must(V.Build("kitchen",new(4,1)).Ok&&V.Build("shed",new(-6,4)).Ok,"Küche und Schuppen für Erbsen");  // ↳ Verwendet reguläre Gebäude.
+        int kitchen=V.S.Workshops.Single().Id,shed=V.At(new(-6,4))!.Id;  // ↳ Hält die beiden Ziele auseinander.
+        Must(V.Install(shed).Ok&&V.ConfigureCold(shed,2,200).Ok,"Betriebsbereite Kühlzelle");  // ↳ Richtet eine tatsächlich verfügbare Alternative ein.
+        Must(V.SignDeal(V.DealQuote("pea")).Ok&&V.Finish().Ok,"Abholung am vierten Tag");  // ↳ Der heutige Bestand hält gerade bis zum ersten Termin.
+        string warning=$"Vertrag Tag {V.Deal!.Next} · Lager −2";  // ↳ Jede der vier Freigaben entzieht beide Stücke.
+        V.F.Bag["pea"][1]+=2;int id=V.F.Next++;  // ↳ Ergänzt genau die zwei gleichwertigen Zutaten für eine Suppe.
+        V.S.Lots.Add(new(id,"pea",1,2,V.F.Day,V.F.Day+Valley.ShelfLife("pea")-1));  // ↳ Beide Erbsen stammen aus der ausgewählten Charge.
+        var initial=ValleyStore.Encode(V);  // ↳ Grundlage für den zweiten Durchlauf nach dem gezielten Entzug einer Voraussetzung.
+        int controls=0;  // ↳ Zählt die geprüften Bedienflächen des Vergleichs.
+        void PressUse(string label){  // ↳ Bedient die sichtbare Fläche über Drücken und Loslassen.
+            var p=Ui.Spot(label)??throw new InvalidOperationException("Bedienfeld fehlt · "+label);  // ↳ Kein Aufruf einer verdeckten Auswahl.
+            MouseAt(p);MouseAt(p,false);  // ↳ Verwendet die reguläre Mausauswertung.
+        }  // ↳ Ende des einzelnen Klicks.
+        foreach(bool stale in new[]{true,false}){  // ↳ Vergleicht eine veraltete Freigabe mit der gültigen Auswahl desselben Hofs.
+            LoadWorld(ValleyStore.Decode(initial));yield return 0;  // ↳ Vorherige Dialoge und Entwürfe dürfen nicht weitergelten.
+            Open("shop");yield return 0;Hit("Lieferungen");yield return 0;Hit("Chargen");yield return 0;yield return 0;  // ↳ Geht über den normalen Handel zum Chargenlager.
+            var before=ValleyStore.Encode(V);var camera=World.Target;  // ↳ Merkt Zeit, Bestand, Geld, Aufträge und Kameraziel.
+            PressUse("Verwertung vergleichen");yield return 0;yield return 0;  // ↳ Öffnet nur die reine Auskunft.
+            Must(Panel=="freight"&&Frozen&&Ui.HasAction("Küche wählen")&&Ui.Locked("Verwertung bestätigen"),"Vergleich ohne Auftrag");  // ↳ Kein vorausgewählter Kauf oder Kochauftrag.
+            controls+=Ui.AuditPremium();  // ↳ Prüft Trennung und Sichtbarkeit der Eingabeflächen.
+            if(stale){  // ↳ Die erste Auswahl wird vor einer Freigabe ausdrücklich zurückgenommen.
+                Must(Ui.HasAction("Lieferung wählen")&&Ui.HasAction("Kühlung wählen"),"Direktlieferung und Kühlung für dieselben Erbsen");  // ↳ Beide Alternativen müssen tatsächlich anwählbar sein.
+                PressUse("Lieferung wählen");yield return 0;yield return 0;  // ↳ Erst die gewählte Lieferung bestimmt die betroffene Menge.
+                Must(Ui.ControlTip("Verwertung bestätigen").Contains(warning),"Vertragswarnung bei Direktlieferung");  // ↳ Der Vergleich darf die Warnung des Tourplans nicht umgehen.
+                PressUse("Kühlung wählen");yield return 0;yield return 0;  // ↳ Die Ware wäre zur Abholung nicht mehr im Haus.
+                Must(Ui.ControlTip("Verwertung bestätigen").Contains(warning),"Vertragswarnung bei Einlagerung");  // ↳ Die Umlagerung ist kein Verkauf und hat trotzdem Folgen.
+                PressUse("Zur Charge");yield return 0;yield return 0;  // ↳ Verwirft die Wahl und behält das Kameraziel.
+                Must(Ui.HasAction("Bestand 0")&&World.Target.IsEqualApprox(camera)&&before.SequenceEqual(ValleyStore.Encode(V)),"Rückweg ohne Buchung");  // ↳ Keiner der Transportwege hat Ware reserviert.
+                PressUse("Charge vergleichen");yield return 0;yield return 0;  // ↳ Der zweite Vergleich kann ohne den Tourplan unmittelbar verkaufen.
+                Must(Ui.ControlTip("Absatz bestätigen").Contains(warning),"Vertragswarnung im Absatzvergleich");  // ↳ Auch das beste Angebot muss seinen Lagerbedarf offenlegen.
+                PressUse("Zur Charge");yield return 0;yield return 0;  // ↳ Die Kosten der Alternativen werden nicht gebucht.
+                PressUse("Verwertung vergleichen");yield return 0;yield return 0;  // ↳ Der erneute Aufruf benötigt eine neue Wahl.
+                Must(Ui.Locked("Verwertung bestätigen"),"Keine alte Auswahl nach Rückkehr");  // ↳ Ein vorheriger Entwurf ist keine Freigabe.
+            }  // ↳ Nun wird die Küche gewählt.
+            PressUse("Küche wählen");yield return 0;yield return 0;  // ↳ Die Rezeptwahl bleibt eine reine Vorschau.
+            Must(Ui.ControlTip("Verwertung bestätigen").Contains(warning)&&Ui.ControlTip("Verwertung bestätigen").Contains($"#{id}"),"Vertragswarnung mit Herkunft vor dem Einkochen");  // ↳ Zwei Zutaten aus einer Charge dürfen nur einmal als Quelle, aber zweimal als Stück zählen.
+            Must(Ui.HasAction("Verwertung bestätigen")&&before.SequenceEqual(ValleyStore.Encode(V)),"Rezeptwahl bucht noch nichts");  // ↳ Auch die zweite Entscheidung benötigt einen eigenen Klick.
+            if(stale){  // ↳ Simuliert eine zwischenzeitliche Änderung des Wasserbestands.
+                V.S.Water.Can=V.S.Water.Well=0;  // ↳ Der bereits gezeichnete Auftrag darf ohne die zwei Liter nicht starten.
+                PressUse("Verwertung bestätigen");yield return 0;yield return 0;  // ↳ Die Kernprüfung muss die alte Vorschau ablehnen.
+                Must(!V.Busy&&V.Trip==null&&V.Stock==2&&V.F.Kitchen.Count==0&&Ui.Locked("Küche wählen")&&Ui.Locked("Verwertung bestätigen"),"Wasser fehlt, Auswahl zurückgenommen");  // ↳ Nach dem Fehlschlag ist keine zweite Freigabe möglich.
+                continue;  // ↳ Der nächste Durchlauf verwendet den unveränderten Ausgangshof.
+            }  // ↳ Ende der Sperrprobe.
+            decimal cash=V.F.Money,water=V.S.Water.Can+V.S.Water.Well;int day=V.F.Day;  // ↳ Rechnet den konkreten Produktionsweg unabhängig nach.
+            PressUse("Verwertung bestätigen");yield return 0;  // ↳ Nur der letzte Klick beauftragt die Arbeit.
+            Must(V.Busy&&Panel==""&&V.Stock==2&&V.F.Money==cash,"Abzug erst am Herd");Drain();  // ↳ Wartet bis zur tatsächlichen Verarbeitung.
+            Must(V.Stock==0&&V.F.Money==cash-2.75m&&water-V.S.Water.Can-V.S.Water.Well==2&&V.F.Kitchen.Single() is {K:"peasoup",Left:1},"Zwei Erbsen, zwei Liter und genau eine Suppe");  // ↳ Der Vergleich zahlt keinen Verkaufserlös aus.
+            LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Prüft den laufenden Ansatz nach Laden.
+            Must(V.Finish().Ok&&V.F.Day==day+1&&V.F.Kitchen.Single().Left==0,"Erbsensuppe nach einer Nacht");  // ↳ Erst am Folgetag ist die Suppe abholbar.
+            Open("preserves");Selected=kitchen;yield return 0;yield return 0;Hit("Abholen "+V.F.Kitchen.Single().Id);Drain();yield return 0;  // ↳ Holt das fertige Produkt über die bestehende Küche ab.
+            var soup=V.S.Lots.Single();  // ↳ Die ursprünglichen Rohstücke dürfen nicht zusätzlich im Lager liegen.
+            Must(soup is {K:"peasoup",N:1}&&soup.Until-soup.Day+1==14&&Valley.ShelfLife("pea")==3&&soup.Inputs?.Where(x=>x.Lot==id).Sum(x=>x.N)==2&&V.F.Kitchen.Count==0,"Genau eine Suppe mit Herkunft und 14 Tagen Frische");  // ↳ Prüft das fertige Los und seine tatsächlich verbrauchten Zutaten.
+        }  // ↳ Beide Durchläufe müssen erfolgreich sein.
+        Desk.Text=previous;Godot.GD.Print($"OK CHARGENWEGE · Lieferung, Kühlung, Küche, Rückweg und Wasserentzug · zwei Erbsen, eine Suppe nach Laden · {controls} Bedienflächen bei 120 % Schrift");  // ↳ Gibt den Beleg erst nach der Abholung aus.
+    }  // ↳ Ende der Bedienprobe der drei Verwertungswege.
     IEnumerable<int> KitchenPlanChecks(){  // ↳ Prüft konkurrierende Rezepte, getrennte Güten und die tatsächliche Abbuchung.
         if(!Testing)throw new InvalidOperationException("Nur im Testhof.");  // ↳ Schützt echte Höfe vor Testdaten.
         phase="Kochplan";  // ↳ Setzt phase auf "Kochplan";
+        foreach(var frame in LotUseChecks())yield return frame;  // ↳ Prüft die konkrete Verwertung vor dem allgemeineren Kochplan.
         LoadWorld(Valley.Create(263));yield return 0;  // ↳ Startet die Probe mit einem festen Hof und wartet auf die Anzeige.
         V.F.Money=500;  // ↳ Stellt für die Probe Geld für Küche und Gebinde bereit.
         Must(V.Build("kitchen",new(4,3)).Ok,"Eigene Einkochküche");  // ↳ Prüft „Eigene Einkochküche“.

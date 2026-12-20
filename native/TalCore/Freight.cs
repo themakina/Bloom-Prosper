@@ -98,6 +98,22 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         public readonly Dictionary<int,double> Meetings=[];  // ↳ Initialisiert Meetings mit []
         public readonly Dictionary<(Cell,int),FreightLeg> Paths=[];  // ↳ Initialisiert Paths mit []
     }  // ↳ Ende von QuoteRoutes
+    public string FreightDealNote(Manifest plan)=>plan.CanStart&&plan.Options.Source==0?  // ↳ Nur ein möglicher Abgang aus dem Haus berührt die Abholung.
+        StockDealNote(plan.Lines.SelectMany(l=>Enumerable.Repeat(l.Lot,l.N))):"";  // ↳ Für jede Einheit der Fahrt zählt die tatsächlich zugeordnete Charge.
+    public string StockDealNote(IEnumerable<int> units){  // ↳ Lieferung, Einlagerung und Küche nutzen dieselben Termine und Restmengen.
+        if(Deal is not {} d||!DealIntact)return "";  // ↳ Ohne laufenden Vertrag ist keine Projektion nötig.
+        var cargo=units.GroupBy(id=>id).ToDictionary(g=>g.Key,g=>g.Count());  // ↳ Auch mehrere Zutaten oder Übergaben aus derselben Charge zählen stückweise.
+        var stock=S.Lots.Where(l=>l.K==d.K&&l.Q>=d.Grade&&l.Until>=d.Next&&FreeForSale(l)>0).OrderBy(l=>l.Id).ToArray();  // ↳ Sperren, Reservierungen und Termine verwenden dieselbe Grundlage wie die Abholung.
+        if(!stock.Any(l=>cargo.ContainsKey(l.Id)))return "";  // ↳ Andere Ladungen ändern die Deckung nicht.
+        DealWeek[] Projection(bool after)=>DealSchedule(d.Next,d.Units,d.Grade,stock.Select(l=>new DealSupply(F.Day,l.Until,l.Q,  // ↳ Der bestehende Fristenplan teilt dieselbe Ware nicht doppelt zu.
+            Math.Max(0,FreeForSale(l)-(after?cargo.GetValueOrDefault(l.Id):0)))),d.Schedule,d.Done+d.Missed,d.AllowPartial);  // ↳ Entnimmt ausschließlich die im Ladeschein genannten Stücke.
+        var before=Projection(false);var reduced=Projection(true);  // ↳ Keine weitere Preisregel und keine künstliche Reservierung.
+        for(int i=0;i<before.Length;i++){  // ↳ Zeigt den ersten betroffenen Abholabend.
+            int lost=reduced[i].Evening.Missing-before[i].Evening.Missing;  // ↳ Bereits bestehende Fehlmengen nicht der Tour zuschreiben.
+            if(lost>0)return $"Vertrag Tag {before[i].Day} · Lager −{lost}";  // ↳ Warnung ohne automatische Strafe oder Sperre.
+        }  // ↳ Ende des Vergleichs aller offenen Termine.
+        return "";  // ↳ Andere Ware deckt die Abholung.
+    }  // ↳ Ende der Warnung im Ladeschein.
     public Manifest PlanFreight(Shipment options)=>QuoteFreight(options,null);  // ↳ PlanFreight liefert QuoteFreight(options,null)
     Manifest QuoteFreight(Shipment options,QuoteRoutes? shared){  // ↳ Definiert QuoteFreight mit Rückgabetyp Manifest
         Manifest Fail(string why)=>Blocked(why,FreightBlock.Selection);  // ↳ Definiert die lokale Funktion Fail

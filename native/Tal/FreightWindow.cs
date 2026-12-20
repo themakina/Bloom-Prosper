@@ -90,6 +90,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         App.Tell(reason);  // ↳ Erklärt den Grund auch dann, wenn inzwischen eine andere Ware verfügbar wäre.
     }  // ↳ Es wird kein Ersatzauftrag angelegt.
     internal void ResetFreight(){  // ↳ Löst den Bezug zum bisherigen Hof und zu seinem Preisvergleich.
+        useView=null;  // ↳ Auch die offene Verwertungskarte enthält den bisherigen Hof und dessen Chargen.
         lotOrigin=null;saleChoice=null;comparedLoad=null;lotFocus=null;routePage=-1;  // ↳ Keine Charge oder Rückkehr eines anderen Hofs behalten.
         cachedTour=null;quoted=null;originalLoad=null;slipRows=[];  // ↳ Ein alter Ladeschein ist auch bei gleichen Kennungen ungültig.
         dayOffers=null;sameGoods=null;availablePaths=[];fitting=null;  // ↳ Bei der nächsten Auswahl Lager, Käufer und Preis neu prüfen.
@@ -100,6 +101,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         FreightTab(panel);App.Open("freight");  // ↳ Setzt cachedTour auf null
     }  // ↳ Ende von OpenFreight
     void FreightTab(int panel){  // ↳ Definiert die Aktion FreightTab
+        useView=null;  // ↳ Eine andere Lieferseite übernimmt keine offene Bestätigung.
         CaptureLot(panel);var origin=lotOrigin;lotFocus=null;  // ↳ Merkt die Herkunft vor dem Zurücksetzen der Seiten.
         if(panel is not (0 or 7))lotOrigin=null;  // ↳ Eine neue Fachansicht beendet den bisherigen Rückweg.
         slipRows=[];  // ↳ Kehrt beim Reiterwechsel zur Tourübersicht zurück.
@@ -118,7 +120,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     void FreightWindow(){  // ↳ Definiert die Aktion FreightWindow
         CheckLotOrigin();  // ↳ Zeigt bei ungültig gewordener Ladung zuerst die betroffene Charge.
         Modal(139,65,1322,745,$"{S.Village}     /     Tag {F.Day}     /     {Euro.Show(F.Money)}     /     {V.Stock} Stück im Bestand","Frische & Wege");  // ↳ Ruft Modal auf
-        if(routePage==2)ReturnButton(1081,74);  // ↳ Ruft ReturnButton auf, falls routePage==2
+        if(routePage==2&&useView==null)ReturnButton(1081,74);  // ↳ Ein übergeordneter Rückweg erscheint wieder nach der Rückkehr zur Charge.
         else if(lotOrigin is {} origin){  // ↳ Nutzt den freien Platz über den Reitern für den Rückweg.
             bool review=origin.Filter>=0,keyboard=HasCursor;  // ↳ Der Prüfplan besitzt einen eigenen Rückweg und eine andere Seitengröße.
             LinkButton(1081,74,250,32,review?"Zur Prüfung":"Zur Charge",()=>ReturnToLot(review,keyboard),size:16);  // ↳ Führt zur gewählten Ware ohne einen Transport auszulösen.
@@ -202,7 +204,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             else Button(170,727,424,43,"Kühlung einstellen",()=>{fridge=draft.Target>0?draft.Target:draft.Source;FreightTab(1);});  // ↳ Führt den Alternativzweig aus
         }  // ↳ Ende von Alternativzweig
         var key=(V,V.Revision,draft);  // ↳ Initialisiert key mit (V,V.Revision,draft)
-        if(quoted!=key){cachedTour=V.PlanFreight(draft);quoted=key;runPage=0;slipRows=[];}  // ↳ Verwirft bei einer neuen Ladung oder Reihenfolge die vorherige Erklärung.
+        if(quoted!=key){cachedTour=V.PlanFreight(draft);freightDealNote=V.FreightDealNote(cachedTour);quoted=key;runPage=0;slipRows=[];}  // ↳ Die Warnung wird nur mit dem tatsächlichen Ladeschein neu berechnet.
         var p=cachedTour!;  // ↳ Initialisiert p mit cachedTour!
         if(slipRows.Count>0){ShowSlipPrice(p);return;}  // ↳ Blendet während der Erklärung Karte und Versandknopf aus.
         Box(626,189,805,289,Pine,18);  // ↳ Ruft Box auf
@@ -259,6 +261,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         },  // ↳ Ende von anonyme Funktion
             blocked:(p.CanStart)?null:p.Reason,primary:true);  // ↳ Übergibt (p.CanStart)?null:p.Reason
     }  // ↳ Ende von Tour
+    string freightDealNote="";  // ↳ Erklärt den ersten vom geplanten Abgang betroffenen Vertragstermin.
     void RouteMap(Manifest p){  // ↳ Definiert die Aktion RouteMap
         var a=draft.Staff?V.Helper:V.Player;  // ↳ Initialisiert a mit je nach draft.Staff entweder V.Helper oder V.Player
         var points=p.Legs.SelectMany(l=>l.Path).Prepend(a.At).ToArray();  // ↳ Initialisiert points mit ein Array aus p.Legs.SelectMany(l=>l.Path).Prepend(a.At)
@@ -282,6 +285,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         }  // ↳ Ende von Schleife über stops
         T($"{Measures.Show(Decimals.From(p.Metres),Unit.Metre)}   ·   ca. {Math.Ceiling(p.Budget)} Min.",1031,222,370,23,Milk,false,true);  // ↳ Ruft T auf
         T(p.Value>0?Euro.Show(p.Value,true):"Lagerwechsel",1031,261,356,24,Ochre,false,true);  // ↳ Ruft T auf
+        if(freightDealNote!="")T(freightDealNote,1031,285,370,15,Ochre,false,true);  // ↳ Warnt unter dem Betrag vor dem gefährdeten Lageranteil und lässt den Zahlungshinweis stehen.
         for(int i=0;i<p.Legs.Count;i++){  // ↳ Wiederholt den Schritt, solange i<p.Legs.Count
             var leg=p.Legs[i];  // ↳ Initialisiert leg mit p.Legs[i]
             string text=i==0?"Abholung":leg.Person>0?S.People[leg.Person].Name:V.DepotName(draft.Target);  // ↳ Initialisiert text mit je nach i==0 entweder "Abholung" oder leg.Person>0?S…

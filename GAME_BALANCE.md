@@ -96,6 +96,23 @@ Die Mengen sind Stückzahlen. Je Hof gilt Ernte = Rohverkauf + Verderb + Rest. B
 
 [Die Gegenrechnung nach Hof und Artikel](docs/Weitental2/Tests31/HofzieleSpiel-Linux.txt) entsteht mit `dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --balance-bilanz 12 168`. Je Startwert läuft jede Strategie zweimal aus demselben gespeicherten Zustand. Die [Probe](native/TalTests/BalanceTrials.cs) kontrolliert Mengen und Kasse an jedem Tageswechsel und vergleicht die Schlussbilanzen. Reservierte Ware gehört weiterhin zum Bestand. Die Zahl der Tage ohne weiteres Kaufziel misst keine Spielmotivation.
 
+### Wann lohnt sich Erbsensuppe?
+
+Der Verkauf zweier Erbsen bringt im [Vergleichshof](native/TalTests/WorkshopTests.cs) 18,55 €. Wer stattdessen kocht, setzt beide Erbsen, zwei Liter Wasser, eine Nacht am Herd und 2,75 € ein. Der ausgewiesene Warenwert von 4,99 € ist dabei keine zusätzliche Abbuchung. Die Suppe hält laut Katalog 14 Tage, frische Erbsen drei. Solange kein Käufer feststeht, bleibt der spätere Erlös offen.
+
+**Versuch über 168 Tage.** Zwölf ausgebaute Höfe spielen mit jeweils identischem Start. Die Vorschau allein ändert keinen der 2016 täglichen Speicherzustände. Die Küchenregel prüft vor dem Verfall ungebundene Paare, Rezept, Kapazität und Nachfrage. Bei gebündelten Wegen wartet der Test mit kleinen Marktladungen, soweit die Ware das zulässt. Alle Zahlen außer der Hofzahl sind Summen.
+
+| Spielweise | Höfe mit weniger Rohverlust | Verdorbene Rohware | Ernte | Arbeit in Minuten | Operativer Saldo in € | Zutaten | Produkte verkauft |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Ausgangshof | — | 882 | 11323 | 764.407,10 | 105.880,27 | 0 | 0 |
+| Küche | 4/12 | 868 | 11300 | 763.083,30 | 106.036,82 | 48 | 24 |
+| Küche und Wege | 9/12 | 826 | 11295 | 751.234,15 | 106.073,55 | 36 | 18 |
+| Nur Wege | 8/12 | 842 | 11348 | 754.078,00 | 105.741,80 | 0 | 0 |
+
+Die Kombination spart 56 Stück Rohware und 13.172,95 Arbeitsminuten. Die Ernte sinkt um 28 Stück, der operative Saldo steigt um 193,28 €. Kein fertiges Produkt verdirbt. Allein die Küchenregel erreicht das Ziel von acht Höfen mit geringerem Verlust nicht. Schon die Kontrollreihe mit gebündelten Wegen verändert das Ergebnis. Aus diesen Versuchen folgt keine allgemeine Kaufempfehlung. Sie starten im Spiel keine selbsttätige Verarbeitung oder Lieferung.
+
+[Protokoll mit den einzelnen Höfen](docs/Weitental2/Tests31/Erntevorrat-Linux.txt) · [Versuch wiederholen](docs/Weitental2/TESTING.md#absatz-vor-der-saat-und-nach-der-ernte)
+
 ### Was bringen Teilverkäufe?
 
 [Die Vergleichsprobe](native/TalTests/BalanceTrials.cs) startet jede der zwölf Welten zweimal mit bytegleichem Hof. Die zweite Variante nimmt bei fehlender Kaufkraft je Listeneintrag eine bezahlbare Teilmenge an. Der Vergleich auf [29e28cbf](https://github.com/themakina/Bloom-Prosper/commit/29e28cbff115c7d8c292313b6a7974be222e7efdbd48b49862bbc484ed7964b6) ist mit `dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --balance-teilmengen 12 168` im Release-Build wiederholbar.

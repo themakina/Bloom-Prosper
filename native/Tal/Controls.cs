@@ -33,6 +33,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     internal void OnMenuChanged(){  // ↳ Definiert die Aktion OnMenuChanged.
         densityView=false;densitySite=0;  // ↳ Beim Menüwechsel bleiben nur die ausdrücklich gemerkten Saatvorgaben erhalten.
         seedOrigin=null;refocusSeed=false;  // ↳ Nur der direkte Saatrückweg übernimmt die Ansicht über den Menüwechsel hinweg.
+        seedOutlet=OutletPage.Closed;  // ↳ Bei Fensterwechsel und Laden keine Absatzseite eines früheren Beets übernehmen.
         seedArea=0;  // ↳ Ein Menüwechsel löst nur die Auswahl der Oberfläche, der gemerkte Saatplan bleibt im Gartenbuch.
         atlasDraft=false;  // ↳ Verhindert die Übernahme eines früheren Einkaufsentwurfs nach Fenster- oder Hofwechseln.
         editingPlant=0;  // ↳ Verlässt die Pflanzkarte ohne eine unbestätigte Änderung zu buchen.

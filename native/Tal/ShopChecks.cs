@@ -3,6 +3,7 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
 public partial class Hud  // ↳ Kontrolliert die Angebotszeilen mit der geladenen Spielschrift.
 {  // ↳ Beginn der Regalprüfung.
+    internal (SeedOutlet Plan,OutletPickup Evening)? DisplayedOutlet {get;private set;}  // ↳ Hält im Test nur die vom Abholfenster wirklich gezeichnete Zeile fest.
     internal int ViewedSeedPage=>seedPage;  // ↳ Liest für die Rückwegprobe die Listenposition unabhängig von der gewählten Kultur.
     internal int AuditStorePane(string tab){  // ↳ Misst den echten Fensterrahmen und die sichtbaren Reiter.
         if(WindowCard() is not {} card||card.Size.X>980||card.Position.X-CentreOffset.X<540)throw new InvalidOperationException("Fachmarkt verdeckt zu viel Karte · "+tab);  // ↳ Links bleibt mindestens ein Drittel des Grundlayouts frei.
@@ -73,6 +74,64 @@ public partial class Main  // ↳ Definiert die Klasse Main
         World.Follow=false;  // ↳ Setzt World.Follow auf false
         if(back!=""){Open(back);yield return 0;}  // ↳ Führt den Zweig aus, wenn back!=""
     }  // ↳ Ende von SettleAndCarry
+    IEnumerable<int> SeedOutletChecks(int area){  // ↳ Nutzt den echten, noch nicht bezahlten Erbsenplan vor dem Wechsel in den Fachmarkt.
+        var saved=ValleyStore.Encode(V);var camera=World.Target;int previous=Desk.Text;  // ↳ Ein Vergleich aller gespeicherten Werte erkennt auch unsichtbare Buchungen.
+        Desk.Text=120;yield return 0;  // ↳ Die beiden benachbarten Handlungen mit großer Schrift prüfen.
+        int controls=Ui.AuditPremium();  // ↳ Erfasst Überschneidungen und Ausreißer auf dem Saatplan.
+        Hit("Absatz prüfen");yield return 0;  // ↳ Erst die Schaltfläche öffnet die freiwillige Vorschau.
+        Must(!Ui.HasAction("Saatliste prüfen")&&!Ui.HasAction("Aussaat freigeben")&&Ui.HasAction("Zum Saatplan"),"Absatz ohne Kauf und Aussaat");  // ↳ Verdeckte Handlungen dürfen nicht erreichbar bleiben.
+        controls+=Ui.AuditPremium();  // ↳ Prüft die Übersicht mit den drei Quellen.
+        foreach(string source in new[]{"Absatz Ernte","Absatz Lager","Absatz Abholung"}){  // ↳ Jeder fachliche Wert muss in seine Erläuterung führen.
+            Hit(source);yield return 0;  // ↳ Die Prüfung nutzt dieselben Schaltflächen wie die Hofleitung.
+            Must(Ui.HasAction("Zur Absatzübersicht")&&!Ui.HasAction("Zum Saatplan"),"Quelle öffnen · "+source);  // ↳ Die Quelle erhält eine eigene Rückstufe.
+            controls+=Ui.AuditPremium();  // ↳ Auch in den drei Detailansichten müssen alle Bedienflächen erreichbar sein.
+            if(source=="Absatz Lager")KeyPress(Key.Escape);else Hit("Zur Absatzübersicht");  // ↳ Taste und Schaltfläche führen beide zurück.
+            yield return 0;  // ↳ Neu gezeichnete Ziele vor der nächsten Aktion abwarten.
+        }  // ↳ Ende der Quellenprobe.
+        Hit("Zum Saatplan");yield return 0;  // ↳ Rückkehr zur selben gemerkten Fläche.
+        Hit("Absatz prüfen");yield return 0;KeyPress(Key.Escape);yield return 0;  // ↳ Auch Escape darf nicht direkt bis zur allgemeinen Saatwahl springen.
+        Must(Ui.PlanningSeed&&Ui.HasAction("Saatliste prüfen")&&V.Diary.Sowing?.Site==area&&Crop=="pea"&&Density==1&&World.Target==camera,"Rückkehr zur Erbsensaat");  // ↳ Ansicht, Dichte und Beet bleiben erhalten.
+        Must(!V.Busy&&saved.SequenceEqual(ValleyStore.Encode(V)),"Absatzprüfung verändert den Hof");  // ↳ Zeit, Kasse, Ware und Aufträge müssen vollständig übereinstimmen.
+        Desk.Text=previous;yield return 0;  // ↳ Für den anschließenden Einkauf die ursprüngliche Schriftgröße wiederherstellen.
+        GD.Print($"OK SAATABSATZ 3D · Erbsen, drei Quellen, Rückweg per Taste und Schaltfläche, Hof unverändert · {controls} Bedienflächen");  // ↳ Nur den abgeschlossenen Bedienweg belegen.
+    }  // ↳ Ende der Absatzprüfung im Spiel.
+    IEnumerable<int> SeedEveningChecks(){  // ↳ Verfolgt die beiden Abholabende eines unterschriebenen Erbsenvertrags im geladenen Hof.
+        phase="Saatplan und Abholabende";int previous=Desk.Text;Desk.Text=120;  // ↳ Nutzt große Schrift auf beiden Seiten.
+        LoadWorld(Valley.Create(263));V.F.Money=520;V.F.Seeds["pea"]+=8;yield return 0;  // ↳ Wiederholt die Ausgangslage der Vertragsprobe im Kern.
+        Must(V.PrepareBeds([new(0,0),new(4,0),new(4,4),new(0,4)],PlotStyle.Polygon,raised:true).Ok,"Erbsenbeet anlegen");Drain();  // ↳ Baut ein zusammenhängendes Beet im Spiel.
+        int site=V.At(new(0,0))!.Id;Must(V.SplitBed(site,false,3).Ok,"Beet in zwölf und vier Quadratmeter teilen");Drain();  // ↳ Links bleibt die größere Planfläche frei.
+        var right=V.At(new(3,0))!.At;Must(V.Order("sow",right,"pea").Ok,"Rechte Teilfläche ansäen");Drain();  // ↳ Zwei Stück stammen aus der bestehenden Kultur.
+        Must(V.RememberSowing(site,"pea",0).Ok&&V.SignDeal(V.DealQuote("pea",new(2,1))).Ok,"Saat merken und zwei Abende vereinbaren");  // ↳ Sechs weitere Stück stammen nur aus dem Entwurf.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Die Bedienprobe beginnt erst nach dem Laden.
+        SwitchTool("sow");yield return 0;Hit("Saatplan öffnen");yield return 0;yield return 0;  // ↳ Übernimmt die gespeicherte Kultur und den gewählten Teilbereich.
+        var before=ValleyStore.Encode(V);int day=V.F.Day,stock=V.Stock,seeds=V.FreeSeed("pea");  // ↳ Unabhängige Ausgangswerte für Uhr, Vorrat und freie Saat.
+        var minutes=V.F.Minutes;decimal cash=V.F.Money;int controls=0;  // ↳ Auch das Blättern darf keine Zeit oder Kosten auslösen.
+        void Unchanged(){  // ↳ Prüft die sichtbaren Werte und den vollständigen Hof einschließlich Aufträgen.
+            Must(V.F.Day==day&&V.F.Minutes==minutes&&V.F.Money==cash&&V.Stock==stock&&V.FreeSeed("pea")==seeds&&  // ↳ Trennt unverbindliche Schätzungen vom echten Bestand.
+                !V.Busy&&before.SequenceEqual(ValleyStore.Encode(V)),"Abendansicht verändert Zeit, Ware, Kasse oder Aufträge");  // ↳ Selbst eine ungewollte Reservierung fällt auf.
+        }  // ↳ Ende der Zustandsprüfung.
+        void Evening(bool second){  // ↳ Vergleicht beide Seiten mit unabhängigen Mengen und absoluten Tagen.
+            var shown=Ui.DisplayedOutlet??throw new InvalidOperationException("Abholabend nicht gezeichnet");  // ↳ Keine zweite Berechnung im Test.
+            Must(shown.Plan is {Units:6,Allocated:4,Unsecured:2,Required:12,Pickups.Count:2},"Sechs erwartet, vier benötigt, zwei offen");  // ↳ Die Gesamtangabe muss auf beiden Seiten gleich sein.
+            Must(shown.Evening.Day==day+(second?4:3)&&shown.Evening is {Required:6,Grade:1,Stock:0}&&  // ↳ Der erste Abend liegt vor der Reife und der zweite auf dem Erntetag.
+                (second?shown.Evening is {Growing:2,Planned:4,Missing:0}:shown.Evening is {Growing:0,Planned:0,Missing:6}),"Abend, Bestand und Restbedarf");  // ↳ Die bestehende Aussaat darf nicht doppelt zur Verfügung stehen.
+            Must(Ui.HasAction("Frühere Abholung")==second&&Ui.HasAction("Spätere Abholung")!=second&&Ui.HasAction("Zur Absatzübersicht"),"Richtige Blättergrenze");  // ↳ Am Listenende ist nur die tatsächlich mögliche Richtung aktiv.
+            controls+=Ui.AuditPremium();Unchanged();  // ↳ Prüft die Trefferflächen und den unberührten Spielstand.
+        }  // ↳ Ende der einzelnen Abendprüfung.
+        Hit("Absatz prüfen");yield return 0;Hit("Absatz Abholung");yield return 0;yield return 0;Evening(false);  // ↳ Erster Termin nach dem Laden.
+        Hit("Spätere Abholung");yield return 0;yield return 0;Evening(true);  // ↳ Die Ernte reicht am zweiten Abend zusammen mit der bestehenden Kultur.
+        Hit("Frühere Abholung");yield return 0;yield return 0;Evening(false);  // ↳ Der Rückweg zeigt wieder den ungedeckten ersten Abend.
+        Hit("Spätere Abholung");yield return 0;yield return 0;Evening(true);  // ↳ Hält die zweite Seite für die Änderung der Warenbindung offen.
+        Must(V.Order("uproot",right).Ok,"Rodung für die Gegenprobe vormerken");  // ↳ Ändert allein im Prüfhof die Verfügbarkeit der bereits wachsenden Erbsen.
+        var reserved=ValleyStore.Encode(V);yield return 0;yield return 0;  // ↳ Lässt die offene Ansicht ohne neuen Klick zeichnen.
+        Must(Ui.DisplayedOutlet is {} current&&current.Evening.Day==day+4&&current.Evening is {Growing:0,Planned:6,Missing:0}&&  // ↳ Die gerodete Teilfläche darf keine Menge mehr beisteuern.
+            current.Plan.Unsecured==0&&reserved.SequenceEqual(ValleyStore.Encode(V)),"Vorgemerkte Rodung aktualisiert den sichtbaren zweiten Abend");  // ↳ Die Anzeige selbst verändert auch den neuen Zustand nicht.
+        V.Cancel();yield return 0;yield return 0;  // ↳ Hebt die absichtliche Bindung wieder auf.
+        Must(Ui.DisplayedOutlet is {} restored&&restored.Evening.Day==day+4&&restored.Evening.Planned==4&&restored.Plan.Unsecured==2,"Abbruch gibt die bisherige Ernte frei");  // ↳ Die aktuelle Seite wird erneut aus dem Hof berechnet.
+        var after=ValleyStore.Encode(V);Hit("Zur Absatzübersicht");yield return 0;Hit("Zum Saatplan");yield return 0;yield return 0;  // ↳ Kehrt zum ursprünglichen Entwurf zurück.
+        Must(Ui.PlanningSeed&&V.Diary.Sowing?.Site==site&&Crop=="pea"&&Density==0&&after.SequenceEqual(ValleyStore.Encode(V)),"Zurück zum unveränderten Saatplan");  // ↳ Kein Kauf und keine Aussaat durch das Schließen.
+        Desk.Text=previous;GD.Print($"OK ABHOLABENDE 3D · sechs Erbsen, vier zur Abholung, zwei offen · beide Termine nach Laden, Rückweg, Rodung und Abbruch · {controls} Bedienflächen bei 120 % Schrift");  // ↳ Gibt den Nachweis erst nach dem vollständigen Rückweg aus.
+    }  // ↳ Ende der Prüfung über die sichtbaren Abholseiten.
     IEnumerable<int> SeedReturnChecks(){  // ↳ Prüft die Rückkehr über die tatsächlichen Schaltflächen nach einem Einkauf.
         phase="Saatplan";LoadWorld(Valley.Create(263));V.F.Money=500;yield return 0;  // ↳ Verwendet einen eigenen Testhof.
         Must(V.PrepareBeds([new(0,0),new(4,0),new(4,4),new(0,4)],PlotStyle.Polygon).Ok,"Beet anlegen");Drain();  // ↳ Bereitet zwei unterschiedlich große Bereiche vor.
@@ -80,6 +139,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         int right=V.At(new(3,0))!.Id;Crop="pea";Density=1;Inspect(right,true);yield return 0;  // ↳ Wählt den großen Bereich und das enge Muster.
         Hit("Saatgut wählen");yield return 0;Hit("Saatgut nachkaufen");yield return 0;  // ↳ Merkt den Bereich über den Beetinspektor.
         Must(V.Diary.Sowing?.Site==right&&!Ui.HasAction("Aussaat freigeben"),"Keine Saat am Hof");  // ↳ Ohne Vorrat darf kein Auftrag entstehen.
+        foreach(int frame in SeedOutletChecks(right))yield return frame;  // ↳ Prüft die Vorschau vor dem unveränderten Ablauf für Einkauf und Rückkehr.
         Hit("Saatliste prüfen");yield return 0;  // ↳ Öffnet den passenden Sechserpack ohne Kauf.
         Must(V.PendingPurchase==null&&V.InStore("pea")==0,"Liste ist kein Auftrag");  // ↳ Kontrolliert den unverbindlichen Einkaufsentwurf.
         foreach(var frame in SettleAndCarry())yield return frame;  // ↳ Bezahlt über die Kasse und holt die Saat ab.
@@ -337,6 +397,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         foreach(var frame in SmallerMarketChecks())yield return frame;  // ↳ Prüft den Weg zur Teilmenge vor dem Fachmarkteinkauf.
         foreach(var frame in ShelfOrderChecks())yield return frame;  // ↳ Prüft den Bezugsvergleich mit echter Vorbestellung.
         foreach(var frame in SeedPartChecks())yield return frame;  // ↳ Prüft den Rückweg bei gemischten Packungen.
+        foreach(var frame in SeedEveningChecks())yield return frame;  // ↳ Prüft zusätzlich zwei feste Abholungen im geladenen Saatplan.
         foreach(var frame in SeedReturnChecks())yield return frame;  // ↳ Prüft zunächst die unterbrochene Aussaat.
         phase="Fachmarkt";  // ↳ Setzt phase auf "Fachmarkt"
         LoadWorld(Valley.Create(263));yield return 0;  // ↳ Ruft LoadWorld mit Valley.Create(263) auf
