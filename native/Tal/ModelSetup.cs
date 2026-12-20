@@ -83,7 +83,7 @@ internal sealed class ModelSetup : IDisposable  // ↳ Besitzt höchstens einen 
         return info;  // ↳ Erst Run startet den geprüften Aufruf.
     }  // ↳ Ende von Command
 
-    static bool Package(FileStream file){  // ↳ Vergleicht das Skript neben der Spiel-EXE mit der zur Bauzeit eingebetteten Fassung.
+    internal static bool Package(Stream file){  // ↳ Den geöffneten Starter oder eine Prüfkopie bytegenau mit dem eingebetteten Skript vergleichen.
         using var source=typeof(ModelSetup).Assembly.GetManifestResourceStream("Tal.Start-Modell.ps1");  // ↳ Vertraut keinem Hash aus demselben entpackten Ordner.
         if(source==null||source.Length is <=0 or >262144||file.Length!=source.Length)return false;  // ↳ Verwirft fehlende, verkürzte und erweiterte Fassungen.
         byte[] reference=new byte[(int)source.Length],actual=new byte[reference.Length];  // ↳ Liest nur die begrenzte Skriptgröße und niemals Modellgewichte.
