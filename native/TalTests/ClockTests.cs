@@ -19,6 +19,26 @@ static class ClockTests  // ↳ Definiert die Klasse ClockTests
         throw new Exception("Ungültige Weckzeit oder Körperwerte gespeichert");  // ↳ Lehnt die Eingabe mit Exception ab
     }  // ↳ Ende von Invalid
     static Valley Harvest()=>ValleyStore.Decode(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"Fixtures","Ernte0207.bloomtal")));  // ↳ Harvest liefert ValleyStore.Decode(File.ReadAllBytes(Path…
+    public static void LateShiftSale(){  // ↳ Die Lohnverteilung muss auch bei einem tatsächlichen Verkauf nach Mitternacht stimmen.
+        foreach(bool earlier in new[]{false,true}){  // ↳ Einmal ist es der erste Verkauf, einmal schon der zweite der Schicht.
+            var v=Harvest();var item=v.S.Lots.Single();var extra=item.K=="apple"?"carrot":"apple";  // ↳ Derselbe alte Erntehof wie beim Preisvergleich.
+            v.F.Money+=100;decimal start=v.F.Money;int day=v.F.Day;Do(v.Hire());  // ↳ Genug Geld für eine zweite unabhängige Schicht bereitstellen.
+            decimal first=0;if(earlier){  // ↳ Eine andere Ware wurde vor der Nacht übergeben.
+                Stock(v,extra,2);var trade=v.Offer(v.Market.Id,extra,1,2,true)!;  // ↳ Zwei Stück für einen genau nachprüfbaren Anteil.
+                Check(trade.Units==2,"Früheres Angebot");Work(v,v.Ship(trade));first=trade.Price;  // ↳ Den echten Weg einschließlich Übergabe beenden.
+                Check(v.ProductResultOf(extra,1)!.Wage==Valley.ShiftCost,"Vorläufiger Lohn der ersten Ware");  // ↳ Hier ist noch die gesamte Schicht zugeordnet.
+            }  // ↳ Ende des vorbereitenden Verkaufs.
+            v.F.Minutes=1439;var sale=v.Offer(v.Market.Id,item.K,item.Q,1,true)!;Do(v.Ship(sale));v.Advance(Sec(1));  // ↳ Die zweite Übergabe findet sicher erst morgen statt.
+            v=Reload(v);Check(v.F.Day==day+1&&v.Selling&&!v.Hire().Ok,"Keine zweite Buchung unterwegs");  // ↳ Die eindatierte Schicht muss nach dem Laden erhalten bleiben.
+            v.Advance(Sec(200));v=Reload(v);decimal share=earlier?6m:18m;  // ↳ Zwei Stück vor der Nacht und eines danach ergeben sechs Euro je Stück.
+            Check(v.ProductResultOf(item.K,1) is {Wage:0} today&&today.Revenue==sale.Price&&v.ProductResultOf(item.K,2)!.Wage==share,"Umsatz heute, Verkaufslohn am Vortag");  // ↳ Die Zahlung gehört erst zum tatsächlichen Verkauf.
+            Check(!earlier||v.ProductResultOf(extra,2)!.Wage==12m,"Abgeschlossenen Lohn neu aufteilen");  // ↳ Der erste Anteil darf nicht einfach bestehen bleiben.
+            Check(v.Earnings(2) is {IdleLabour:0,Wage:18m}&&v.F.Money==start-18m+first+sale.Price,"Eine Schicht trotz Tageswechsel");  // ↳ Die Zuordnung bewegt kein Geld.
+            Do(v.Hire());v=Reload(v);Check(v.Earnings(1) is {IdleLabour:18m,Wage:0}&&v.ProductResultOf(item.K,1)!.Wage==0,"Neue Schicht finanziert keinen alten Weg");  // ↳ Die zweite Schicht ist noch nicht für einen Verkauf eingesetzt.
+            Do(v.Finish());v=Reload(v);Check(v.Earnings(3) is {IdleLabour:18m,Wage:18m}&&v.ProductResultOf(item.K,3)!.Wage==share&&v.F.Money==start-36m+first+sale.Price,"Kein erneuter Lohn nach der Nacht");  // ↳ Auch der nächste Tagesabschluss darf nichts doppelt zuordnen.
+        }  // ↳ Beide Abläufe mit und ohne Vorverkauf abschließen.
+        Console.WriteLine("OK NACHTVERKAUF · Mira, Lohn am Vortag, Erlös nach Mitternacht, 12 + 6 Euro und neue Schicht getrennt");  // ↳ Prüft die Auswirkung auf die sichtbare Betriebsrechnung.
+    }  // ↳ Ende der Gegenprobe für eine nächtliche Übergabe.
     static void TradeAtMidnight(bool staff){  // ↳ Definiert die Aktion TradeAtMidnight
         var v=Harvest();  // ↳ Initialisiert v mit Harvest()
         if(staff)Do(v.Hire());  // ↳ Ruft Do mit v.Hire() auf, falls staff

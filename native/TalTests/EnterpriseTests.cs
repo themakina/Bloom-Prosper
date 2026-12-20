@@ -1474,6 +1474,7 @@ public static class EnterpriseTests  // ↳ Definiert die Klasse EnterpriseTests
         BatteryAssets();  // ↳ Kauf, Übernahme und Ausbuchung von Batteriespeichern prüfen.
         Adoption(Assets());  // ↳ Ruft Adoption mit Assets() auf
         Labour();  // ↳ Ruft Labour auf
+        ClockTests.LateShiftSale();  // ↳ Auch ein über den Tageswechsel laufender Verkauf bleibt bei der bezahlten Schicht.
         Staff();  // ↳ Ruft Staff auf
         StaffDays();  // ↳ Ruft StaffDays auf
         Storage();  // ↳ Ruft Storage auf
