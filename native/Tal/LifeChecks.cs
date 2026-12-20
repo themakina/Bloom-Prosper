@@ -41,6 +41,14 @@ public partial class Main  // ↳ Ergänzt Main um die Probe der Körpersprache
         for(int i=0;i<200&&me.Gesture==Person.Mien.None;i++)World.Display(V,.1f,false);  // ↳ Wartet auf die nächste deutliche Geste
         Must(me.Gesture!=Person.Mien.None&&Frozen(me),"Pause hält die Geste an");  // ↳ Mitten in der Geste steht alles still
 
+        // Müdigkeit: Die sehr müde Hofperson lässt Schultern und Kopf etwas hängen und stemmt öfter die Hände in die Hüften oder ins Kreuz.
+        var body=V.S.Body;  // ↳ Körperzustand vor diesem Teil
+        V.S.Body=body with {Fatigue=95};for(int i=0;i<120;i++)World.Display(V,.05f,false);float weary=me.Weary;  // ↳ Sechs Sekunden sehr müde
+        V.S.Body=body with {Fatigue=10};for(int i=0;i<120;i++)World.Display(V,.05f,false);  // ↳ Sechs Sekunden ausgeruht
+        var slump=me.Slump();float tiredShare=Person.TiredShare(true),restShare=Person.TiredShare(false);  // ↳ Haltung und Gestenwahl im Vergleich
+        V.S.Body=body;  // ↳ Wieder der ursprüngliche Zustand
+        Must(weary>.9f&&me.Weary<.1f&&slump.Shoulders>.08f&&slump.Head>.1f&&tiredShare>restShare+.1f,$"Müdigkeit · Haltung {weary:0.00} und {me.Weary:0.00}, Schultern {slump.Shoulders:0.00} rad, Kopf {slump.Head:0.00} rad, Hüften und Kreuz {tiredShare:P0} statt {restShare:P0}");  // ↳ Müde Haltung kommt und geht mit dem Körperzustand
+
         // BP-102.07 · Tätigkeiten ohne eigene Pose: Binden und Vasen als Handarbeit, Löwenzahn erst jäten, dann kosten, Pausen mit Essen.
         LoadWorld(Valley.Create(263));Open("");yield return 0;  // ↳ Neuer Testhof für die Einzelhaltungen
         me=World.Actor(V.Player);  // ↳ Figur der neuen Welt
@@ -163,7 +171,7 @@ public partial class Main  // ↳ Ergänzt Main um die Probe der Körpersprache
         V.Player.At=stayP;V.Helper.At=stayH;foreach(var who in new[]{V.Player,V.Helper}){who.Next=null;who.Road.Clear();who.Alpha=0;}  // ↳ Beide zurück an die vorigen Standorte
         for(int i=0;i<4;i++)World.Display(V,.0125f,false);  // ↳ Die Figuren stehen wieder dort
         yield return 0;  // ↳ Gibt 0 als nächsten Wert aus
-        GD.Print($"OK LEBENDIG · Standbein, Gesten bei Schnee ({string.Join("/",cold)}) und Sommerhitze ({string.Join("/",hot)}), Strecken nach der Arbeit, Begegnung mit Blick und Nicken, Gespräch zugewandt, {held} Haltungen ohne eigene Pose, Bögen an Wegecken ({1000*bent:0} mm), Ausweichen bei Gegenverkehr ({100*gap:0} cm Abstand) und um Stehende ({100*clear:0} cm, Platz {100*room:0} cm), neben der Wand nur {100*tight:0} cm, Pause");  // ↳ Meldet die bestandene Probe
+        GD.Print($"OK LEBENDIG · Standbein, Gesten bei Schnee ({string.Join("/",cold)}) und Sommerhitze ({string.Join("/",hot)}), Strecken nach der Arbeit, Begegnung mit Blick und Nicken, Gespräch zugewandt, {held} Haltungen ohne eigene Pose, Bögen an Wegecken ({1000*bent:0} mm), Ausweichen bei Gegenverkehr ({100*gap:0} cm Abstand) und um Stehende ({100*clear:0} cm, Platz {100*room:0} cm), neben der Wand nur {100*tight:0} cm, müde Haltung (Kopf {slump.Head:0.00} rad), Pause");  // ↳ Meldet die bestandene Probe
         HenChecks();  // ↳ Alltag der Hühner im Auslauf (HenChecks.cs)
     }  // ↳ Ende von LifeChecks
 }  // ↳ Ende von Main
@@ -172,4 +180,15 @@ public partial class Person  // ↳ Lesezugriffe nur für die Probe
 {  // ↳ Beginn von Person
     internal Vector3 HandAt(int i)=>sides[i].Arm.Transform*new Vector3(0,-.317f,0);  // ↳ Handgelenk am Ende des Unterarms wie in der Griffprobe
     internal Transform3D HeadPose=>head.Transform;  // ↳ Lage des Kopfs
+    internal (float Shoulders,float Head) Slump(){  // ↳ Neigung von Schultern und Kopf erschöpft gegen ausgeruht im selben Augenblick
+        float keep=weary;weary=0;var s0=Carriage(Basis.Identity,"idle");var h0=Regard(Basis.Identity,"idle");  // ↳ Ausgeruht
+        weary=1;var s1=Carriage(Basis.Identity,"idle");var h1=Regard(Basis.Identity,"idle");weary=keep;  // ↳ Erschöpft, danach wie vorher
+        return (s0.Z.AngleTo(s1.Z),h0.Z.AngleTo(h1.Z));  // ↳ Winkel zwischen den Vorwärtsachsen
+    }  // ↳ Ende von Slump
+    internal static float TiredShare(bool tired){  // ↳ Anteil von Hüften und Kreuz an allen gewählten Gesten bei mildem Wetter
+        var probe=new Person{toiledAt=-99,weary=tired?1:0};int hits=0,all=0;  // ↳ Nur die Auswahl wird gebraucht, kein Modell
+        for(int r=0;r<19;r++){probe.phaseBias=r*1.31f;for(int m=1;m<40;m++){var g=probe.Choose(m);if(g==Mien.None)continue;all++;if(g is Mien.Hips or Mien.Stretch)hits++;}}  // ↳ Alle Varianten und viele Fenster
+        probe.Free();  // ↳ Der Hilfsknoten kommt nie in den Szenenbaum
+        return (float)hits/all;  // ↳ Anteil der müden Gesten
+    }  // ↳ Ende von TiredShare
 }  // ↳ Ende von Person

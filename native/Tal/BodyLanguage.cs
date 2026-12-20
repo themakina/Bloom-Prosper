@@ -51,6 +51,8 @@ public partial class Person  // ↳ Die Körpersprache ergänzt die vorhandene P
     Person? watched,noticed;  // ↳ Angeblickte und zuletzt begrüßte Figur
     Vector3 lastSpot,pace;  // ↳ Letzte Position und Geschwindigkeit der Figur
     bool spotKnown,attending,heatMood,coldMood,rainMood,brightMood;  // ↳ Zustand der Blicke und Wetterlage am Standort
+    float weary;  // ↳ Müdigkeit im Körper, 0 ausgeruht bis 1 erschöpft, nur bei der Hofperson aus dem Kern
+    internal float Weary=>weary;  // ↳ Für die Probe: Anteil der müden Haltung
 
     internal Mien Gesture=>mienWeight>.5f?mien:Mien.None;  // ↳ Für die Probe: deutlich sichtbare Geste
     internal float Shift=>weightShift;  // ↳ Für die Probe: positiv steht die Figur auf dem linken Bein
@@ -128,6 +130,7 @@ public partial class Person  // ↳ Die Körpersprache ergänzt die vorhandene P
         if(coldMood){pool[count++]=Mien.Rub;pool[count++]=Mien.Rub;}  // ↳ Kälte: Hände reiben
         if(coldMood||rainMood)pool[count++]=Mien.Pockets;  // ↳ Nass oder kalt: Hände in die Taschen
         if(!heatMood&&!coldMood&&!rainMood)pool[count++]=Mien.Hips;  // ↳ Bei mildem Wetter öfter locker in die Hüften
+        if(weary>.5f){if(!coldMood)pool[count++]=Mien.Hips;pool[count++]=Mien.Stretch;}  // ↳ Müde öfter die Hände in die Hüften oder ins Kreuz
         return pool[h/100%count];  // ↳ Feste Wahl aus dem Vorrat
     }  // ↳ Ende von Choose
     static float Length(Mien m)=>m switch{Mien.Hips=>5.5f,Mien.Fold=>5,Mien.Stretch=>2.8f,Mien.Brow=>2.3f,Mien.Rub=>3.6f,Mien.Shade=>3.2f,Mien.Pockets=>6,_=>1};  // ↳ Dauer je Geste in Bildsekunden
@@ -155,6 +158,7 @@ public partial class Person  // ↳ Die Körpersprache ergänzt die vorhandene P
         float bow=mienWeight*mien switch{Mien.Stretch=>-.2f,Mien.Rub=>.08f,Mien.Pockets=>.05f,Mien.Hips=>-.035f,Mien.Shade=>-.03f,Mien.Fold=>.02f,_=>0f};  // ↳ Strecken biegt zurück, Frieren zieht zusammen
         if(action=="handwork")bow+=craftWeight*(craft==1?.1f:.17f);  // ↳ Über die Handarbeit gebeugt
         if(action=="talk")bow+=.03f*craftWeight;  // ↳ Im Gespräch leicht zum Gegenüber geneigt
+        if(action is "idle" or "walk")bow+=.1f*weary;  // ↳ Müde hängen die Schultern etwas nach vorn
         return Twist(turn)*shoulder*Pitch(bow)*Roll(-.06f*weightShift);  // ↳ Die Schultern neigen sich gegen das Becken
     }  // ↳ Ende von Carriage
 
@@ -165,6 +169,7 @@ public partial class Person  // ↳ Die Körpersprache ergänzt die vorhandene P
         float pitch=gazePitch*share+.17f*nod;  // ↳ Neigung zum Ziel und Nicken
         pitch+=mienWeight*mien switch{Mien.Stretch=>-.3f,Mien.Brow=>.08f,Mien.Rub=>.14f,Mien.Pockets=>.1f,Mien.Fold=>.05f,Mien.Shade=>-.07f,Mien.Hips=>-.03f,_=>0f};  // ↳ Beim Strecken nach oben, beim Frieren nach unten
         if(action=="handwork")pitch+=.42f*craftWeight;  // ↳ Blick auf die Hände
+        if(action is "idle" or "walk")pitch+=.12f*weary;  // ↳ Müde sinkt der Kopf etwas
         if(action=="snack")pitch+=craftWeight*(.12f-.18f*bite);  // ↳ Beim Abbeißen hebt sich das Kinn
         float tilt=.025f*weightShift;  // ↳ Der Kopf bleibt beim Standbeinwechsel fast gerade
         if(action=="talk"){  // ↳ Reden betont mit dem Kopf, Zuhören nickt und neigt ihn
@@ -230,6 +235,8 @@ public partial class Person  // ↳ Die Körpersprache ergänzt die vorhandene P
         var mood=floor.Mood;  // ↳ Wetterlage dieses Bilds
         bool open=!v.Hall.Indoors(a.At);  // ↳ In der Verkaufshalle zählt das Wetter nicht
         heatMood=mood.Hot&&open;coldMood=mood.Cold&&open;rainMood=mood.Rain&&open;brightMood=mood.Bright&&open;  // ↳ Wetter nur unter freiem Himmel
+        float tired=a==v.Player?Smooth(((float)v.S.Body.Fatigue-55)/30):0;  // ↳ Ab 55 % Müdigkeit sinkt die Haltung, ab 85 % ganz; nur die Hofperson hat einen Körperzustand im Kern
+        weary+=(tired-weary)*(1-MathF.Exp(-dt*.8f));  // ↳ Die Haltung folgt in wenigen Sekunden
         pace=spotKnown?(Position-lastSpot)/dt:Vector3.Zero;  // ↳ Geschwindigkeit aus dem letzten Bild
         lastSpot=Position;spotKnown=true;  // ↳ Position für das nächste Bild merken
         bool walking=a.Next!=null;striding=walking;  // ↳ Unterwegs blickt die Figur meist nach vorn, andere Figuren sehen, ob sie geht
