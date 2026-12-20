@@ -143,6 +143,8 @@ BP-082.03 und BP-085.01 · [Preiswahl](../Weitental2/SPIELTIPPS.md#verhandeln-un
 
 Der [Vergleich im Gespräch](../../native/Tal/TalkWindow.cs) zeigt nur erreichbare Erstgebote anderer Haushalte mit derselben Menge, Güte und dem letzten übermittelten Wunschpreis. `OK KUNDENWECHSEL` aus `--mind` prüft die Übereinstimmung mit einzelnen Erstrunden, die Sperre bei geänderten Hofgrenzen und die ausschließliche Zahlung des gewählten Haushalts nach Laden. `OK GEBOTSVERGLEICH` aus `--tal-check --tal-mind` prüft Rückkehr mit ungesendeter Eingabe und den Betrag nach dem Wechsel. Die Haushalte bieten dabei nicht eigenständig nach.
 
+Der Rundenvergleich nutzt den letzten geprüften Preis desselben Haushalts und dieselbe Menge. `OK RUNDENERLÖS` aus `--mind` prüft drei Runden, Laden der Zusage und der Zahlung, Abbruch, fehlende frühere Preise und unzulässige Centbeträge. `OK RUNDENVERGLEICH` aus `--tal-check --tal-mind` trennt die Angebotsdifferenz für zwei Stück von der bezahlten Einzelübergabe im Rückblick. Weder Vergleich noch Absage erzeugen einen Erlös.
+
 ## Abholungen im Betriebsgedächtnis
 
 BP-083.02 · [Bedienung und Vergessen](../Weitental2/SPIELTIPPS.md#verhandeln-und-preise-nachrechnen). Die Suche nach Waren und Ereignissen verknüpft Begriffe im Spiel mit gebuchten Ergebnissen. „Fehlmenge“ umfasst beispielsweise Ausfälle und Teilabholungen. Die Suche nutzt lokal die Schreibvarianten der Hofchronik. Sie sendet weder Daten noch Suchtexte an ein Modell. Eine freie Sprachsuche über beliebige Hofdaten ist damit nicht belegt.
