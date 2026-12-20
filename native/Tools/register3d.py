@@ -770,6 +770,8 @@ LOG.update(Wetterstationkern="Wetterstation-Linux", Wetterstationspiel="Wetterst
 PROBE_TYPES.update(Wetterstationkern="Kern", Wetterstationspiel="Spiel")  # ↳ Trennt Ansage, Messung und Buchung von der Bedienprobe.
 EVIDENCE.update(Wetterstationkern="Talprognose, Kauf, Messung, Umstellen, Laden und Gegenproben im Linux-Kern", Wetterstationspiel="Hofübersicht, Fenster, Kauf, Standortwahl, Talbote und Hofsuche im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang beider Prüfarten.
 
+LOG.update(Klangkern="Arbeitstoene-Linux", Klangspiel="Arbeitstoene-Linux")  # ↳ Bindet Hörmodell, Klangerzeugung und die Klangproben im Client an den Lauf mit Arbeitstönen, Brunnen und Windpfeifen.
+
 LOG.update(Hofuebergabekern="Hofuebergabe-Linux", Hofuebergabespiel="Hofuebergabe-Linux")  # ↳ Kern und Hofkasse der Hofübergabe stammen aus demselben Lauf.
 PROBE_TYPES.update(Hofuebergabekern="Kern", Hofuebergabespiel="Spiel")  # ↳ Trennt die Übergabebilanz im Kern von der Bedienung in der Hofkasse.
 EVIDENCE.update(Hofuebergabekern="Sperren ohne Wirkung, bytegleiche Vorschau, Bestätigung mit Übergabebilanz und Chronik, elf manipulierte Spielstände und ausgebauter Hof mit Zwilling", Hofuebergabespiel="Hofkasse → Kassenstand → Hofübergabe und Hofsuche mit Sperren, Abbruch, Laden vor der Bestätigung, Bestätigung, Chronik und langem Namen ohne Kürzung")  # ↳ Keine Windows-Bedienung und keine persönliche Abnahme ableiten.

@@ -132,16 +132,36 @@ public partial class Main  // ↳ Definiert die Klasse Main
         V.F.Day=stormy;V.F.Calendar=stormy-1;V.F.Minutes=720;V.F.Weather="rain";  // ↳ Setzt V.F.Day auf stormy
         int thunder=Audio.HeardThunder;Hear(70);  // ↳ Initialisiert thunder mit Audio.HeardThunder
         Must(Audio.Heard!.Storm>.4f&&Audio.HeardThunder>thunder,"Donner im Gewitter");  // ↳ Prüft „Donner im Gewitter“
+        // In the storm the narrowest jet of the wind map whistles, higher than at a fresh breeze.
+        var gale=V.Airflow;  // ↳ Talwind des Sturmtags.
+        var gap=Enumerable.Range(0,72*72).Select(i=>new Cell(i%72-36,i/72-36)).Select(cell=>(Cell:cell,Air:V.Climate.WindAt(cell,gale)))  // ↳ Alle Felder des Hofs mit ihrem Wind.
+            .Where(place=>place.Air.Character==AirCharacter.Jet).ToArray();  // ↳ Nur die Düsen der Windkarte.
+        Must(gap.Length>0,"Düsen im Sturm");  // ↳ Ohne Düse gäbe es nichts zu pfeifen.
+        var nozzle=gap.MaxBy(place=>place.Air.Gain).Cell;  // ↳ Die engste Düse des Hofs.
+        ear=new Vector3(nozzle.X+.5f,(float)V.Elevation(nozzle.X+.5,nozzle.Z+.5),nozzle.Z+.5f);Hear(4);  // ↳ Die Kamera schaut mitten in die Düse.
+        Must(Audio.Sounding("whistle")&&Audio.Level("whistle")>.015f&&Audio.Heard!.WhistlePitch>1,"Wind pfeift in der Düse");  // ↳ Hörbar und höher als bei frischem Wind.
         Moment(1,12,"sun");thunder=Audio.HeardThunder;Hear(70);  // ↳ Ruft Moment auf
         Must(Audio.HeardThunder==thunder&&Audio.Heard!.Storm==0,"Kein Donner bei Sonne");  // ↳ Prüft „Kein Donner bei Sonne“
+        int still=Enumerable.Range(1,120).MinBy(day=>Wind.At(V.S.Seed,day,"sun",12).Gust);  // ↳ Der ruhigste Sonnentag.
+        V.F.Day=still;V.F.Calendar=still-1;V.F.Minutes=720;V.F.Weather="sun";Hear(3);  // ↳ Derselbe Hörpunkt bei fast stehender Luft.
+        Must(!Audio.Sounding("whistle")&&Audio.Heard!.Whistle.Level==0,"Kein Pfeifen bei Windstille");  // ↳ Schwache Böen bringen keine Ritze zum Singen.
+        // The well splashes while water runs from its spout and falls silent once the stream stops.
+        var well=V.Well;var hands=V.Player;var (handsAt,handsNext,handsWork)=(hands.At,hands.Next,hands.Work);  // ↳ Brunnen und Spielfigur, deren Stand die Probe danach wiederherstellt.
+        decimal stock=V.S.Water.Well;V.S.Water.Well=Math.Max(stock,20);  // ↳ Genug Wasser im Brunnen.
+        hands.At=well.Door;hands.Next=null;hands.Jobs.Insert(0,new("fill",well.Door,well.Id));  // ↳ Die Figur steht zum Kannefüllen am Brunnen.
+        ear=WorldView.Locate(well);hands.Work=.5*Valley.Length(hands.Jobs[0]);Hear(.5f);  // ↳ Mitten im Strahl.
+        Must(Audio.Sounding("spout")&&Audio.Level("spout")>.015f,"Brunnen plätschert beim Wasserholen");  // ↳ Das Plätschern setzt sofort ein.
+        hands.Work=.9*Valley.Length(hands.Jobs[0]);Hear(.5f);  // ↳ Der Strahl ist vorbei.
+        Must(!Audio.Sounding("spout"),"Brunnen still nach dem Strahl");  // ↳ Und verklingt binnen einer halben Sekunde.
+        hands.Jobs.RemoveAt(0);(hands.At,hands.Next,hands.Work)=(handsAt,handsNext,handsWork);V.S.Water.Well=stock;  // ↳ Stellt Figur und Brunnen wieder her.
         // Nobody listens in a check run, so the mixer is asked what a place hands over.
         float[] arrived=new float[2];  // ↳ Initialisiert arrived mit new float[2]
         foreach(int f in PlacedTones(arrived))yield return f;  // ↳ Verarbeitet jedes f aus PlacedTones(arrived)
         Must(Mathf.Abs(arrived[0])<1&&Mathf.Abs(arrived[1])<1,$"Orte erreichen das Mischpult unverfälscht {arrived[0]:0.0}/{arrived[1]:0.0} dB");  // ↳ Prüft Mathf.Abs(arrived[0])<1&&Mathf…
         var spots=Audio.GetChildren().OfType<AudioStreamPlayer3D>().Where(spot=>!spot.Name.ToString().StartsWith("Dorfweg",StringComparison.Ordinal)).ToArray();  // ↳ Initialisiert spots mit ein Array aus Audio.GetChildren().OfType<AudioStreamPlay…
-        Must(spots.Length==13&&spots.All(spot=>spot.AttenuationFilterDb==0&&spot.AttenuationFilterCutoffHz>=20500&&  // ↳ Prüft „Alle Orte und Rufe ohne Entfernungsfilter“
+        Must(spots.Length==15&&spots.All(spot=>spot.AttenuationFilterDb==0&&spot.AttenuationFilterCutoffHz>=20500&&  // ↳ Prüft „Alle Orte und Rufe ohne Entfernungsfilter“
             spot.AttenuationModel==AudioStreamPlayer3D.AttenuationModelEnum.Disabled),"Alle Orte und Rufe ohne Entfernungsfilter");  // ↳ Verknüpft die Teilausdrücke mit ==
-        GD.Print($"OK KLANGKULISSE · Sommernacht am Teich, Abstand, Regen am Gewächshaus und in der Regentonne, Bienen, {dawn} Rufe von {kinds} Vogelarten im Morgenchor gegen {winter} am verschneiten Wintermittag, Donner nur im Gewitter, Pause und Stummschaltung, tiefer und hoher Ton eines Ortes am Mischpult gemessen ({arrived[0]:+0.0;-0.0;0.0} und {arrived[1]:+0.0;-0.0;0.0} dB zum Soll)");  // ↳ Gibt $"OK KLANGKULISSE · Sommernacht… aus
+        GD.Print($"OK KLANGKULISSE · Sommernacht am Teich, Abstand, Regen am Gewächshaus und in der Regentonne, Bienen, {dawn} Rufe von {kinds} Vogelarten im Morgenchor gegen {winter} am verschneiten Wintermittag, Donner nur im Gewitter, Windpfeifen in der Düse nur bei Sturm, Brunnen nur beim Wasserholen, Pause und Stummschaltung, tiefer und hoher Ton eines Ortes am Mischpult gemessen ({arrived[0]:+0.0;-0.0;0.0} und {arrived[1]:+0.0;-0.0;0.0} dB zum Soll)");  // ↳ Gibt $"OK KLANGKULISSE · Sommernacht… aus
 
         // Work and signals.
         signals=Audio.HeardSignals;  // ↳ Setzt signals auf Audio.HeardSignals
@@ -167,7 +187,22 @@ public partial class Main  // ↳ Definiert die Klasse Main
             ear=WorldView.Locate(V.Player);Hear(.1f);  // ↳ Setzt ear auf WorldView.Locate(V.Player)
         }  // ↳ Ende von Zählschleife
         Must(!V.Busy&&Audio.Count("scythe")>=2,"Sense beim Mähen");  // ↳ Prüft „Sense beim Mähen“
-        GD.Print($"OK ARBEITSTON · {Audio.Count("scythe")} Sensenschwünge beim Mähen, Münze bei Einnahme, vier Hinweistöne, Ton je Meldungsart");  // ↳ Gibt $"OK ARBEITSTON · {Audio.Count… aus
+        // Every kind of work has its own tone. Each job is played through at the player's place without moving the farm on.
+        var worker=V.Player;var (workerAt,workerNext,workerWork)=(worker.At,worker.Next,worker.Work);worker.Next=null;  // ↳ Die Figur steht still, damit ihre Arbeit zählt.
+        int leaves=Audio.Count("leaves"),paving=Audio.Count("paving");  // ↳ Die früheren Ersatztöne dürfen nicht mehr erklingen.
+        var works=new (TaskOrder Job,string Key,int Times)[]{(new("feed",worker.At),"compost",1),(new("weed",worker.At),"weed",1),  // ↳ Düngen und Jäten mit je einem Ton.
+            (new("uproot",worker.At),"weed",2),(new("mount",worker.At,0,"shed",1),"mount",2),(new("unbolt",worker.At,0,"shed",2),"unbolt",2)};  // ↳ Pflanzen entfernen, Montieren und Demontieren mit je zwei Tönen.
+        foreach(var (job,key,times) in works){  // ↳ Spielt jede Arbeit einmal ganz durch.
+            int heard=Audio.Count(key);  // ↳ Zählerstand vor der Arbeit.
+            worker.Jobs.Insert(0,job);  // ↳ Die Arbeit steht vorne im Auftrag.
+            double length=Valley.Length(job);  // ↳ Dauer in Spielminuten, beim Bau je nach Bauschritt.
+            for(double done=.01;done<length;done+=.04){worker.Work=done;Audio.UpdateSound(V,.04f,false,true,ear);}  // ↳ Rückt die Arbeit in kleinen Schritten vor.
+            worker.Jobs.RemoveAt(0);worker.Work=0;Audio.UpdateSound(V,.04f,false,true,ear);  // ↳ Beendet die Arbeit ohne Buchung.
+            Must(length>0&&Audio.Count(key)==heard+times,"Eigener Arbeitston beim "+Valley.Label(job.Tool));  // ↳ Genau so oft wie vorgesehen.
+        }  // ↳ Ende der Arbeiten.
+        Must(Audio.Count("leaves")==leaves&&Audio.Count("paving")==paving,"Kein Laub und kein Pflaster mehr bei diesen Arbeiten");  // ↳ Die eigenen Töne ersetzen die früheren.
+        (worker.At,worker.Next,worker.Work)=(workerAt,workerNext,workerWork);  // ↳ Stellt die Figur wieder her.
+        GD.Print($"OK ARBEITSTON · {Audio.Count("scythe")} Sensenschwünge beim Mähen, eigene Töne für Düngen, Jäten, Pflanzen entfernen, Montieren und Demontieren, Münze bei Einnahme, vier Hinweistöne, Ton je Meldungsart");  // ↳ Gibt $"OK ARBEITSTON · {Audio.Count… aus
 
         // Music: nothing plays unasked in a check run. With the schedule switched on, the piece of the moment is rendered and played.
         Moment(0,10,"sun");ear=home;Hear(40);  // ↳ Ruft Moment auf
