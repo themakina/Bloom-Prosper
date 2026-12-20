@@ -64,9 +64,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         TabButton(904,127,192,36,"Welt und Effekte",()=>picturePage=1,picturePage==1,size:16,control:"Bildseiten 1");  // ↳ Ruft TabButton auf
         TabButton(1107,127,158,36,"Feindetails",()=>picturePage=2,picturePage==2,size:16,control:"Bildseiten 2");  // ↳ Ruft TabButton auf
         if(picturePage==2){  // ↳ Führt den Zweig aus, wenn picturePage==2
-            Paragraph(VisualSettings.Forward?"Forward+ ist aktiv.":"Compatibility und Mobile verwenden Himmelslicht und die gewählte MSAA-Stufe.",819,277,476,Ink,3,18);  // ↳ Ruft Paragraph auf
-            Paragraph("Raumlicht, Licht im Nebel und Bildglättung benötigen Forward+. FSR greift unter 100 % Auflösung.",819,361,476,Fade,4);  // ↳ Ruft Paragraph auf
-            Paragraph(RenderingServer.GetCurrentRenderingMethod()=="gl_compatibility"?"Ultra+ nutzt 100 % für Bodenkontakt, Licht zwischen Blättern und den Tiefenpuffer.":"Ultra+ rendert die Welt mit 120 % Auflösung. Menüs und Spielstand bleiben unverändert.",819,481,476,Fade,4);  // ↳ Ruft Paragraph auf
+            Paragraph(VisualSettings.Forward?"Forward+ ist aktiv.":"Compatibility und Mobile verwenden Himmelslicht und die gewählte MSAA-Stufe.",819,333,476,Ink,3,18);  // ↳ Beginnt unter der Wahl „Laubrahmen“, die oben in der rechten Spalte steht
+            Paragraph("Raumlicht, Licht im Nebel und Bildglättung benötigen Forward+. FSR greift unter 100 % Auflösung.",819,411,476,Fade,3);  // ↳ Ruft Paragraph auf
+            Paragraph(RenderingServer.GetCurrentRenderingMethod()=="gl_compatibility"?"Ultra+ nutzt 100 % für Bodenkontakt, Licht zwischen Blättern und den Tiefenpuffer.":"Ultra+ rendert die Welt mit 120 % Auflösung. Menüs und Spielstand bleiben unverändert.",819,489,476,Fade,4);  // ↳ Ruft Paragraph auf
         }  // ↳ Ende von Bedingung picturePage==2
         for(int i=picturePage*12;i<Math.Min(VisualSettings.Choices.Length,(picturePage+1)*12);i++)  // ↳ Wiederholt den Schritt, solange i<Math.Min(VisualSettings.Choices.Length,…
         {  // ↳ Beginn von Zählschleife

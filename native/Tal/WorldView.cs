@@ -83,6 +83,7 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
         valley=v;  // ↳ Setzt valley auf v
         AddChild(sun);AddChild(new WorldEnvironment{Environment=env});AddChild(Eye);Eye.Current=true;  // ↳ Hängt sun in den Szenenbaum ein
         AddChild(land);land.Build(v.S.Seed);AddChild(centre);centre.Build(v);AddChild(weather);weather.Build(Eye);weather.MakeSwifts();life.Build(this);sparrows.Build(this);  // ↳ Hängt land in den Szenenbaum ein
+        AddChild(frame);  // ↳ Hängt den Laubrahmen ein; Display führt ihn mit der Kamera.
         foreach(var a in v.S.People){  // ↳ Verarbeitet jedes a aus v.S.People
             var person=new Person();AddChild(person);person.Build(a.Id==0?v.S.Male:a.Id is 3 or 5,a.Id);  // ↳ Initialisiert person mit ein neues Objekt vom Typ Person
             people.Add(person);  // ↳ Ergänzt person in people
@@ -545,6 +546,7 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
         life.Show(v.F.Season,v.F.Weather,colour);  // ↳ Ruft life.Show auf
         sparrows.Show(life.Quality,v.F.Season,v.F.Weather,colour,clock);  // ↳ Ruft sparrows.Show auf
         weather.Fly(paused?0:dt,v.F.Weather,v.F.Season,colour);  // ↳ Ruft weather.Fly auf
+        frame.Follow(Eye,v.F.Season,FrameReach(v),dt);  // ↳ Laubrahmen nach der Kamera dieses Bildes, auch in der Pause.
         Architecture.CottageDaylight(colour);  // ↳ Ruft Architecture.CottageDaylight mit colour auf
         bool walkers=ShowQuarterPeople(v,dt,paused);  // ↳ Fußgänger vor dem Eingang zusammen mit dem Viertel darstellen
         centre.ShowHall(v,Eye.Position,Look,colour,dt,people[0],walkers,paused);  // ↳ Türsensor und Kassenanzeige auch ohne eigenen Wagen bedienen

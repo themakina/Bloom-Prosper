@@ -127,6 +127,8 @@ public static partial class OrchardTree  // ↳ Definiert die Klasse OrchardTree
         uniform float load_bend;
         uniform int season;
         uniform vec4 air;
+        // Zweige des Bildrahmens hängen an der Kamera: kein Ausdünnen vor dem Auge, feste Blühzeit.
+        uniform bool frame;
         varying float coverage;
         varying float leaf_u;
         varying vec3 local;
@@ -140,7 +142,8 @@ public static partial class OrchardTree  // ↳ Definiert die Klasse OrchardTree
             vec3 joint=pendant?tree:world;
             float level=pendant?INSTANCE_CUSTOM.r*8.:max(0.,world.y-tree.y);
             vec4 zone=surroundings(joint.xz);
-            vec3 phase=phenology(tree.xz);
+            // Der Rahmen wandert mit der Kamera. Ein fester Wurzelpunkt verhindert Flackern von Austrieb und Herbstfarbe.
+            vec3 phase=phenology(frame?vec2(.41,.67):tree.xz);
             leaf_u=COLOR.a;
             float anchor=clamp(level*.024,0.,.23);
             float free_end=season==-1||pendant?anchor:mix(anchor,.89,leaf_u*leaf_u);
@@ -202,10 +205,13 @@ public static partial class OrchardTree  // ↳ Definiert die Klasse OrchardTree
                 float clear=1.-smoothstep(.905,1.07,edge);
                 hide=max(hide,gate*near_eye*clear);
             }
-            coverage=min(1.-hide,smoothstep(.57,1.43,length(offset)));
+            // Der Rahmen liegt bewusst am Bildrand und bleibt dort vollständig, ohne Rasterlücken.
+            coverage=frame?1.:min(1.-hide,smoothstep(.57,1.43,length(offset)));
             if(season>=0){
                 float leaf_age=fract(UV.x*13.17);
                 float light=smoothstep(.31,2.77,length(local.xz)+.26*local.y);
+                // Ein Rahmenzweig hängt am sonnigen Rand einer Krone: volles Außenlicht und die Helligkeit oberer Blätter.
+                if(frame){light=1.;COLOR.rgb*=1.12;}
                 COLOR.rgb*=mix(vec3(.48,.53,.49),vec3(1.04,1.08,.97),light);
                 COLOR.rgb*=vec3(.78+.18*leaf_age,.89+.12*leaf_age,.91+.19*leaf_age);
                 NORMAL.xz+=.057*(move+branch*.38)*leaf_u;
@@ -348,7 +354,7 @@ public static partial class OrchardTree  // ↳ Definiert die Klasse OrchardTree
         Pedicel(m);  // ↳ Ruft Pedicel mit m auf
         return m.Bake(V.One);  // ↳ Liefert m.Bake(V.One)
     }  // ↳ Ende von Fruit
-sealed class Nursery  // ↳ Definiert die Klasse Nursery
+    sealed partial class Nursery  // ↳ Definiert die Klasse Nursery, deren Rahmenzweig in FoliageFrame.cs wächst
     {  // ↳ Beginn von Nursery
         readonly int kind;  // ↳ Legt kind vom Typ int an
         readonly bool wild,birch;  // ↳ Legt wild, birch vom Typ bool an
@@ -356,6 +362,7 @@ sealed class Nursery  // ↳ Definiert die Klasse Nursery
         readonly Geometry wood=new(),leaves=new(),bloom=new(),cuts=new();  // ↳ Legt wood, leaves, bloom, cuts vom Typ Geometry an
         readonly V[] stems=new V[6];  // ↳ Initialisiert stems mit new V[6]
         readonly Color bark,green;  // ↳ Legt bark, green vom Typ Color an
+        readonly float fine=1;  // ↳ Blattmaß je Trieb: Bäume behalten 1, der Laubrahmen nimmt kleinere und dafür mehr Blätter.
         float Range(float low,float high) => low+(high-low)*rng.NextSingle();  // ↳ Range liefert low+(high-low)*rng.NextSingle()
 
         public Nursery(int kind,bool wild)  // ↳ Initialisiert eine Instanz von Nursery
@@ -460,14 +467,14 @@ sealed class Nursery  // ↳ Definiert die Klasse Nursery
             var outward=(tip-basePoint).Normalized();  // ↳ Initialisiert outward mit (tip-basePoint).Normalized()
             Branch(basePoint,tip,.013f,.004f,3);  // ↳ Ruft Branch auf
             float shade=Range(.78f,1.15f)*(.95f+.12f*outward.Y);  // ↳ Initialisiert shade mit Range(.78f,1.15f)*(.95f+.12f*outward.Y)
-            int blades=12+(int)(5.95f*Abs(Sin(13*tip.Y+11*tip.X)));  // ↳ Initialisiert blades mit 12+(int)(5.95f*Abs(Sin(13*tip.Y+11*tip.X))…
+            int blades=(int)((12+(int)(5.95f*Abs(Sin(13*tip.Y+11*tip.X))))/(fine*fine));  // ↳ Blätter je Trieb; feineres Laub deckt mit mehr Blättern dieselbe Fläche.
             for(int i=0;i<blades;i++){  // ↳ Wiederholt den Schritt, solange i<blades
                 float t=.1f+.9f*i/(blades-1);  // ↳ Initialisiert t mit .1f+.9f*i/(blades-1)
                 float a=i*Golden+warmth*Tau;  // ↳ Initialisiert a mit i*Golden+warmth*Tau
                 var side=Radial(a);  // ↳ Initialisiert side mit Radial(a)
                 var start=basePoint.Lerp(tip,t);  // ↳ Initialisiert start mit basePoint.Lerp(tip,t)
                 var ray=side*Range(.098f,.209f)+outward*.063f+Up*Range(birch?-.192f:-.098f,.116f);  // ↳ Initialisiert ray mit side*Range(.098f,.209f)+outward*.063f…
-                ray*=1.05f+.185f*Sin(3.43f*i+warmth*Tau);  // ↳ Multipliziert ray mit 1.05f+.185f*Sin(3.43f*i…
+                ray*=(1.05f+.185f*Sin(3.43f*i+warmth*Tau))*fine;  // ↳ Blattlänge mit leichtem Wechsel, im Laubrahmen kleiner.
                 Leaf(start,ray,(outward+side*.4f).Normalized(),Light(green,shade*Range(.81f,1.11f)),warmth);  // ↳ Ruft Leaf auf
             }  // ↳ Ende von Zählschleife
             if(rng.NextSingle()<.61f){  // ↳ Führt den Zweig aus, wenn rng.NextSingle()<.61f
