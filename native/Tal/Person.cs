@@ -447,11 +447,12 @@ public partial class Person : Node3D  // ↳ Definiert die Klasse Person mit Nod
             float x=148*ring*MathF.Sin(angle),z=99*ring*MathF.Cos(angle);  // ↳ Legt x, z vom Typ float an
             float y=(units<4?12:38)+(i>=9?55:0);  // ↳ Initialisiert y mit (units<4?12:38)+(i>=9?55:0)
             if(item=="apple")lot.Apple(x,y,z,i);  // ↳ Ruft lot.Apple auf, falls item=="apple"
-            else if(item is "lavender" or "sunflower" or "rose" or "lily"){  // ↳ Schnittblumen tragen Stiel und Blüte.
+            else if(item is "lavender" or "sunflower" or "rose" or "lily" or Valley.Wildflower){  // ↳ Schnittblumen tragen Stiel und Blüte.
                 lot.Rod("497241",new(x,y,z),new(x+28,y+142,z),7);  // ↳ Ruft lot.Rod auf
                 if(item=="lavender")lot.Dot("9866ad",x+26,y+143,z,22,57,24);  // ↳ Ruft lot.Dot auf, falls item=="lavender"
                 else if(item=="rose"){lot.Dot("a8233b",x+26,y+146,z,29,27,29);lot.Dot("7a1428",x+26,y+158,z,13,12,13);}  // ↳ Rote Rosenblüte mit dunklem Herz
                 else if(item=="lily"){lot.Dot("f3eedd",x+26,y+150,z,40,24,40);lot.Dot("e0bf4c",x+26,y+156,z,12,10,12);}  // ↳ Weißer Trichter mit gelbem Schlund
+                else if(item==Valley.Wildflower){lot.Dot("f4f1e6",x+18,y+146,z,20,10,20);lot.Dot("7a4fae",x+32,y+152,z+9,11,20,11);lot.Dot("d8261c",x+27,y+153,z-9,17,10,17);}  // ↳ Margerite, Wiesensalbei und Mohn
                 else {  // ↳ Führt den Alternativzweig aus
                     lot.Dot("eab337",x+26,y+142,z,47,49,26);  // ↳ Ruft lot.Dot auf
                     lot.Dot("744627",x+26,y+142,z+17,30,30,16);  // ↳ Ruft lot.Dot auf

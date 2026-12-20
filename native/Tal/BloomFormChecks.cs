@@ -5,6 +5,8 @@ public partial class Main  // ↳ Definiert die Klasse Main
 {  // ↳ Beginn von Main
     // Rosen und Lilien als Schnittblumen im Bild (BP-035.04): eigene Gestalt im Beet, Blüten erst zur Ernte,
     // eigene Vase und eigener Korb je Blumenart, dazu Strauß über Handel und Floristik bis zum Verkauf und zum Gartentisch.
+    // Wiesenblumen über die Standortansicht der eigenen Wiese bis zum verkauften Wiesenstrauß. Dass die Landschaft
+    // geschnittene Blüten ausblendet, prüft die Mahdprobe der Landschaft über denselben Zähler (CoverRevision).
     // Einzeln mit --tal-schnittblumen, im vollen Clientlauf nach den Fruchtformen.
     IEnumerable<int> CutFlowerChecks(){  // ↳ Definiert CutFlowerChecks mit Rückgabetyp IEnumerable<int>
         if(!Testing)throw new InvalidOperationException("Nur im Testhof.");  // ↳ Lehnt die Eingabe ab, wenn kein Testhof läuft
@@ -92,5 +94,41 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Drain();yield return 0;  // ↳ Die Figur stellt die Vase auf
         Must(World.VaseAt(seat.Id) is {} shown&&shown.IsVisibleInTree()&&shown.Mesh==vases["lily"]&&V.TableFlowers(seat.Id,out int stems)=="lily"&&stems==Bouquet.Size,"Lilienvase auf dem Gartentisch");  // ↳ Die volle Lilienvase steht sichtbar
         GD.Print("OK LILIENVASE 3D · drei Lilien über das Weltmenü auf den Gartentisch, eigenes Vasennetz");  // ↳ Protokolliert den Weg
+        phase="Wiesenstrauß";  // ↳ Setzt phase auf "Wiesenstrauß"
+        var lawn=Valley.Create(263);lawn.F.Money=250;  // ↳ Unveränderte Startwiese im Frühling
+        Must(lawn.Build("stand",new Cell(0,5)).Ok,"Hofstand für den Wiesenstrauß");  // ↳ Verkauf ohne Dorfweg
+        foreach(var buyer in lawn.Buyers)buyer.Wallet=200;  // ↳ Jeder Haushalt kann bezahlen
+        LoadWorld(lawn);yield return 0;  // ↳ Baut Karte und Landschaft aus demselben Spielstand
+        bool Rich(Cell p)=>V.MeadowAllowed(p)&&V.FloraAt(p) is {Flowers:>=Valley.WildflowerBloom,Height:>=40};  // ↳ Ein blühendes Feld für einen Stiel
+        var spot=(from z in Enumerable.Range(-11,22) from x in Enumerable.Range(-11,22) let c=new Cell(x,z)  // ↳ Feste Suchreihenfolge über den eigenen Grund
+                  where !V.DandelionSite(c)&&Enumerable.Range(-1,3).All(dz=>Enumerable.Range(-1,3).All(dx=>Rich(c.Offset(dx,dz))))&&V.CanTend("wildflowers",c).Ok  // ↳ Neun blühende Felder in Armreichweite, kein Löwenzahn
+                  select c).First();  // ↳ Die erste passende Stelle
+        int grade=Valley.WildflowerGrade(V.WildflowerPatch(spot).Sum(p=>V.FloraAt(p).Flowers)/Valley.WildflowerStems);  // ↳ Erwartete Güte aus der mittleren Blüte
+        Hit("Karte");yield return 0;Hit("Vegetation");yield return 0;  // ↳ Öffnet die echte Vegetationskarte
+        Ui.OpenNature(spot);yield return 0;  // ↳ Standortansicht der gewählten Wiesenstelle
+        int meadowControls=Ui.AuditPremium();  // ↳ Prüft alle Bedienflächen der Standortansicht
+        Must(Ui.HasAction("Wiesenblumen schneiden")&&!Ui.HasAction("Löwenzahn pflücken"),"Blumenschnitt statt Löwenzahn");  // ↳ Hier wächst kein Löwenzahn
+        Hit("Wiesenblumen schneiden");  // ↳ Erteilt den Auftrag über den Knopf
+        Must(V.Busy&&!V.Order("wildflowers",spot).Ok,"Wiesenblumen nicht doppelt beauftragen");  // ↳ Ein Gang zur Zeit
+        Drain();yield return 0;  // ↳ Die Figur geht hin und schneidet
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Prüft den Schnitt im geladenen Spiel
+        Must(V.S.Lots.Single(l=>l.K==Valley.Wildflower) is {N:Valley.WildflowerStems} picked&&picked.Q==grade,"Drei Stiele in der erwarteten Güte");  // ↳ Eine Charge mit drei Stielen
+        Open("shop");yield return 0;Hit($"Charge {Valley.Wildflower} {grade}");yield return 0;  // ↳ Wählt die Wiesenblumen im Handel
+        Must(Ui.HasAction("Floristik"),"Floristik für Wiesenblumen");  // ↳ Wiesenblumen führen wie Rosen zur Floristik
+        Hit("Floristik");yield return 0;yield return 0;  // ↳ Öffnet die Floristik mit dem Bild der Wiesenblumen
+        meadowControls+=Ui.AuditPremium();  // ↳ Prüft die Floristik
+        Must(Ui.HasAction("Strauß binden"),"Wiesenstrauß binden");  // ↳ Drei Stiele genügen
+        Hit("Strauß binden");yield return 0;  // ↳ Bindet den Strauß am Haus
+        Must(V.S.Bouquet is {K:Valley.Wildflower,Phase:BouquetPhase.Binding},"Wiesenblumen gebunden");  // ↳ Alle drei Stiele sind reserviert
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));Drain();yield return 0;  // ↳ Schließt die Arbeit im geladenen Spiel ab
+        Open("shop");yield return 0;Hit("Floristik");yield return 0;yield return 0;  // ↳ Zurück zum gebundenen Strauß
+        int meadowStall=V.S.Sites.Single(site=>site.Kind=="stand").Id;  // ↳ Der eigene Hofstand
+        var offer=V.BouquetOffer(meadowStall);  // ↳ Gebot für den Wiesenstrauß
+        Must(offer!=null&&Ui.HasAction("Strauß verkaufen"),"Wiesenstrauß zum Verkauf");  // ↳ Verkauf am Hofstand
+        decimal cash=V.F.Money;  // ↳ Kasse vor dem Verkauf
+        Hit("Strauß verkaufen");yield return 0;  // ↳ Die Figur bringt den Strauß zum Hofstand
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));Drain();yield return 0;  // ↳ Übergabe im geladenen Spiel
+        Must(V.S.Bouquet==null&&V.F.Money==cash+offer!.Price,"Wiesenstrauß bezahlt");  // ↳ Bezahlt wird einmal bei der Übergabe
+        GD.Print($"OK WIESENSTRAUSS 3D · Standortansicht der Wiese, drei Stiele in Güte {Valley.Content.Quality[grade]} geschnitten, über Handel und Floristik gebunden und am Hofstand für {offer!.Price:0.00} € verkauft, Laden nach jedem Schritt, {meadowControls} Bedienflächen");  // ↳ Protokolliert den Weg
     }  // ↳ Ende von CutFlowerChecks
 }  // ↳ Ende von Main

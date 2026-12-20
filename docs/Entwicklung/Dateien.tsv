@@ -1632,6 +1632,7 @@ native/TalCore/WeatherStation.cs	Quelle	Hofsimulation	Kern	BP-103 BP-005 BP-069 
 native/TalCore/Wegweiser.psv	Quelle	Hofsimulation	Kern	BP-136 BP-138	UTF-8	–
 native/TalCore/WetSpell.cs	Quelle	Hofsimulation	Kern	BP-103 BP-042 BP-032 BP-066 BP-091	Quelltext	–
 native/TalCore/WildBees.cs	Quelle	Hofsimulation	Kern	BP-046	Quelltext	–
+native/TalCore/Wildflowers.cs	Quelle	Hofsimulation	Kern	BP-035 BP-046	Quelltext	–
 native/TalCore/Workforce.cs	Quelle	Hofsimulation	Kern	BP-025 BP-024 BP-057 BP-064	Quelltext	–
 native/TalCore/Workshop.cs	Quelle	Hofsimulation	Kern	BP-070	Quelltext	–
 native/TalCore/WorldActions.cs	Quelle	Hofsimulation	Kern	BP-134 BP-024 BP-021 BP-014	Quelltext	–

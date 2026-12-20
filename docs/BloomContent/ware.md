@@ -86,13 +86,13 @@ Kleine gekühlte Chargen für die Ladentheke.
 <a id="ware.bund"></a>
 ## Wiesenstrauß
 
-ware.bund · Floristik · Katalogisiert
+ware.bund · Floristik · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
 
 Nur aus eigener Schnittfläche binden. Entnahme mit der Trachtfläche abgleichen.
 
-**Siehe auch** [Streuobstwiese](stil.md#stil.wiese)
+**Siehe auch** [Streuobstwiese](stil.md#stil.wiese) · [Wiesenblumen](ware.md#ware.meadow)
 
-**Belege** [spiel](Quellen.md#spiel)
+**Belege** [spiel](Quellen.md#spiel) · Floristry · meadow
 
 <a id="ware.korb"></a>
 ## Weidenkorb
@@ -280,6 +280,17 @@ ware.aspic · Küchenware · Katalogisiert · Datenstruktur vollständig · Simu
 **Siehe auch** [Schleie in Aspik](rezept.md#rezept.aspic) · [Lotte](firma.md#firma.market)
 
 **Belege** [spiel](Quellen.md#spiel) · Waren · aspic
+
+<a id="ware.meadow"></a>
+## Wiesenblumen
+
+ware.meadow · Frischware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+6,40 € Grundpreis. Aus der eigenen blühenden Wiese geschnitten. Hält vier Tage, in der Kühlzelle länger.
+
+**Siehe auch** [Wiesenstrauß](ware.md#ware.bund) · [Lotte](firma.md#firma.market)
+
+**Belege** [spiel](Quellen.md#spiel) · Waren · meadow
 
 <a id="ware.apple"></a>
 ## Apfel

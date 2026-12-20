@@ -1617,6 +1617,7 @@
             "ware.sunflower",
             "ware.broth",
             "ware.aspic",
+            "ware.meadow",
             "ware.peasoup",
             "ware.zucjar",
             "ware.cucjar",
@@ -3942,10 +3943,10 @@
         {
           "id": "FL-120",
           "name": "Löwenzahn",
-          "section": "Gattung / Gruppe",
+          "section": "Art",
           "links": [],
-          "source": "flora:auftrag",
-          "description": "Taraxacum · Asteraceae",
+          "source": "flora:gbif5394163",
+          "description": "Taraxacum officinale · Asteraceae · Gewöhnlicher Löwenzahn,Kuhblume,Pusteblume · Gemeint ist der Gewöhnliche Löwenzahn der Wiesen und Weiden.",
           "category": "flora",
           "visual": "",
           "dependencies": [],
@@ -17485,14 +17486,18 @@
           "source": "spiel",
           "description": "Nur aus eigener Schnittfläche binden. Entnahme mit der Trachtfläche abgleichen.",
           "category": "ware",
-          "visual": "",
+          "visual": "Floristry · meadow",
           "dependencies": [],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
           "evidence": "",
-          "playable": false,
+          "playable": true,
           "key": "bund"
         },
         {
@@ -17894,6 +17899,30 @@
           "evidence": "",
           "playable": true,
           "key": "aspic"
+        },
+        {
+          "id": "ware.meadow",
+          "name": "Wiesenblumen",
+          "section": "Frischware",
+          "links": [
+            "ware.bund"
+          ],
+          "source": "spiel",
+          "description": "6,40 € Grundpreis. Aus der eigenen blühenden Wiese geschnitten. Hält vier Tage, in der Kühlzelle länger.",
+          "category": "ware",
+          "visual": "Waren · meadow",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "meadow"
         },
         {
           "id": "ware.apple",
@@ -20464,6 +20493,7 @@
     "flora:gbif5384307": "https://www.gbif.org/species/5384307",
     "flora:gbif5384466": "https://www.gbif.org/species/5384466",
     "flora:gbif5392252": "https://www.gbif.org/species/5392252",
+    "flora:gbif5394163": "https://www.gbif.org/species/5394163",
     "flora:gbif5708780": "https://www.gbif.org/species/5708780",
     "flora:gbif6109611": "https://www.gbif.org/species/6109611",
     "flora:gbif7393329": "https://www.gbif.org/species/7393329",

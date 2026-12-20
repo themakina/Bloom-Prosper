@@ -161,7 +161,7 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
         }  // ↳ Ende von BistroTable
 
         public ArrayMesh FlowerVase(string flower,int count){  // ↳ Formt die Vase mit den verbliebenen Stielen.
-            bool sunflower=flower=="sunflower",rose=flower=="rose",lily=flower=="lily";  // ↳ Lavendel ist der schmale Grundfall.
+            bool sunflower=flower=="sunflower",rose=flower=="rose",lily=flower=="lily",meadow=flower==Valley.Wildflower;  // ↳ Lavendel ist der schmale Grundfall.
             float neck=sunflower||lily?.035f:.025f;  // ↳ Breite Blüten brauchen einen weiteren Hals, der Rand bleibt frei.
             Wheel(Vector3.Zero,new("397875"),Coat.Stoneware,20,(0,.004f),(.036f,.004f),(.038f,0),(.045f,0),  // ↳ Der Boden ist innerhalb des aufliegenden Rings leicht gewölbt.
                 (.046f,.008f),(.059f,.033f),(.064f,.066f),(.057f,.104f),(neck,.136f),  // ↳ Der breite Bauch gibt dem Strauß optisch Halt.
@@ -175,7 +175,7 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
                 var bend=outwards*.013f+Y*.181f;  // ↳ Erst oberhalb der Lippe öffnet sich der Strauß.
                 var top=outwards*(sunflower?.076f:.064f)+Y*(.33f+.032f*i);  // ↳ Die vorderste Blüte bleibt etwas niedriger.
                 float r=sunflower?.005f:rose||lily?.003f:.002f;  // ↳ Sonnenblumen haben kräftigere Stängel, Rosen und Lilien mittlere.
-                var green=new Color(sunflower?"60803d":rose?"4b6b34":lily?"5f8c46":"71937c");  // ↳ Übernimmt die Blattfarben der Kulturen im Beet.
+                var green=new Color(sunflower?"60803d":rose?"4b6b34":lily?"5f8c46":meadow?"5d8a43":"71937c");  // ↳ Übernimmt die Blattfarben der Kulturen im Beet und der Wiese.
                 Turn(foot,bend,r,r,green,Coat.Linen,7,false);  // ↳ Der matte Stiel läuft bis zur Mündung.
                 Turn(bend,top,r,r*.79f,green,Coat.Linen,7,false);  // ↳ Der obere Abschnitt trägt Blätter und Blüten.
                 for(int j=0;j<(sunflower?2:4);j++){  // ↳ Unter den Blüten stehen breite oder paarweise schmale Blätter.
@@ -187,6 +187,7 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
                 if(sunflower)SunflowerHead(top,outwards,angle);  // ↳ Die drei Körbe zeigen nach außen und leicht nach oben.
                 else if(rose)RoseHead(top,(top-bend).Normalized(),angle);  // ↳ Rosen und Lilien, siehe BloomForms.cs
                 else if(lily)LilyHead(top,(top-bend).Normalized(),angle);  // ↳ Die Trichter setzen die Richtung ihres Stiels fort.
+                else if(meadow)MeadowHead(top,(top-bend).Normalized(),angle,i,1.3f);  // ↳ Margerite, Wiesensalbei und Mohn, je Stiel eine Art.
                 else LavenderEar(top,(top-bend).Normalized(),angle);  // ↳ Lavendel setzt die Richtung seines Stiels fort.
             }  // ↳ Alle drei Stiele teilen die Oberflächen desselben Netzes.
             return Finish();  // ↳ Erzeugt die drei Materialflächen nur beim ersten Aufstellen je Art.

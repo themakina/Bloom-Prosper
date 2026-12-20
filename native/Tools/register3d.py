@@ -792,7 +792,7 @@ EVIDENCE.update(Fruchtformkern="Birne und Kirsche mit Kauf, Ernte, Lager, Pollen
 # BP-035.04: Rose und Lilie als Schnittblumen mit eigenen Blütenformen. Kern und Client stammen aus demselben Linux-Lauf.
 LOG.update(Schnittblumenkern="Schnittblumen-Linux", Schnittblumenspiel="Schnittblumen-Linux")  # ↳ Bindet Beet, Strauß, Vase und Blütenformen an denselben Lauf.
 PROBE_TYPES.update(Schnittblumenkern="Kern", Schnittblumenspiel="Spiel")  # ↳ Trennt Anbau und Verkauf im Kern von Bild und Bedienung im Client.
-EVIDENCE.update(Schnittblumenkern="Rose und Lilie mit Art, Nachfrage, Dorfschau, Kühlung, Beet, Kompost, drei Schnitten in Premium, Strauß am Hofstand und Lilienvase", Schnittblumenspiel="Blütenformen in vier Beetvarianten, Vase und Auslage je Blumenart, Rosenstrauß über Handel und Floristik verkauft, Lilienvase über das Weltmenü")  # ↳ Nennt die belegten Teile, ohne Windows oder persönliche Abnahme abzuleiten.
+EVIDENCE.update(Schnittblumenkern="Rose und Lilie mit Art, Nachfrage, Dorfschau, Kühlung, Beet, Kompost, drei Schnitten in Premium, Strauß am Hofstand und Lilienvase, Wiesenblumen aus der eigenen Wiese bis zum verkauften Wiesenstrauß", Schnittblumenspiel="Blütenformen in vier Beetvarianten, Vase und Auslage je Blumenart, Rosenstrauß über Handel und Floristik verkauft, Lilienvase über das Weltmenü, Wiesenstrauß über die Standortansicht der Wiese")  # ↳ Nennt die belegten Teile, ohne Windows oder persönliche Abnahme abzuleiten.
 
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}

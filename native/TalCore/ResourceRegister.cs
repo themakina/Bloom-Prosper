@@ -27,7 +27,8 @@ public static class ResourceRegister  // ↳ Definiert die Klasse ResourceRegist
         6=>c.Status.Contains("Getestet"),  // ↳ Für 6 gilt c.Status.Contains("Getestet")
         _=>false};  // ↳ Für _ gilt false
 
-    // Wer eine Ware erzeugt: eine spielbare verknüpfte Pflanzenart, ein Rezept oder ein Tier.
+    // Wer eine Ware erzeugt: eine spielbare verknüpfte Pflanzenart, ein Rezept oder ein Tier. Die Wiesenblumen
+    // stammen als einzige Ware von der eigenen Wiese (siehe Entries).
     static string? Producer(ContentCard c)=>c.Category switch{  // ↳ Producer liefert den passenden Fall für c.Category
         "flora"=>"Anbau",  // ↳ Für "flora" gilt "Anbau"
         "rezept"=>"Hofküche",  // ↳ Für "rezept" gilt "Hofküche"
@@ -46,6 +47,7 @@ public static class ResourceRegister  // ↳ Definiert die Klasse ResourceRegist
             if(c.Category=="ware"&&book.Goods.TryGetValue(c.Key,out var good)){  // ↳ Führt den Zweig aus, wenn c.Category=="ware"&&book.Goods…
                 origins=c.Links.Select(l=>lib.Cards.GetValueOrDefault(l)).Where(x=>x is {Playable:true})  // ↳ Setzt origins auf ein Array aus c.Links.Select(l=>lib.Cards…
                     .Select(x=>Producer(x!)).OfType<string>().Distinct().ToArray();  // ↳ Ergänzt die Argumente von c.Links.Select(l=>lib.Cards…
+                if(c.Key==Valley.Wildflower)origins=[..origins,"Wiese"];  // ↳ Wiesenblumen wachsen ohne Beet und Saat auf der eigenen Wiese (Wildflowers.cs).
                 sinks=new[]{  // ↳ Setzt sinks auf ein Array aus new[]{ good.Base>0?"Markt":null, book…
                     good.Base>0?"Markt":null,  // ↳ Verknüpft die Teilausdrücke mit >
                     book.Buyers.Values.Any(b=>b.Wants.Contains(c.Key))?"Abnehmer":null,  // ↳ Ruft Any auf

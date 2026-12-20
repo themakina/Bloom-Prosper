@@ -97,6 +97,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         "tie"=>4/ClockRate,"vase_fetch" or "vase_set" or "vase_collect" or "vase_return"=>1/ClockRate,"collect_goods"=>1.35,"receive_goods"=>1.05,"draw_well"=>2.8,"draw_tank"=>2.3,"purify"=>6.0,"water_sample"=>3.1,"empty_can"=>1.2,  // ↳ Für "collect_goods" gilt 1.35
         "blend"=>3.8,"sift"=>2.5,"packrun"=>1.4,"handout"=>1.8,"unload" or "recall"=>1.15,  // ↳ Für "blend" gilt 3.8
         "dandelion"=>1.25,  // ↳ Das Pflücken dauert so lange wie ein einfacher Erntegang.
+        "wildflowers"=>2.4,  // ↳ Drei Stiele aussuchen und schneiden, BP-035.04.
         "uproot"=>2.3,"mow"=>3.3,"prune"=>3.8,"nurse"=>2.6,"save_seed"=>2.35,"cross"=>3.4,"sit"=>PauseMinutes/ClockRate,  // ↳ Für "uproot" gilt 2.3
         "return" or "deliver"=>1.05,"load"=>1.15,"cook"=>3.25,"jar"=>1.3,"hen_feed"=>1.45,"hen_water"=>1.65,"hen_care"=>2,"hen_breed"=>1.6,"hen_collect"=>1.5,  // ↳ Für "return" or "deliver" gilt 1.05
         "fish_filter"=>4.5,"fish_catch"=>5,"fish_stock"=>2.2,"fish_clean"=>3.6,"fish_feed"=>1.65,"fish_give"=>2.5,  // ↳ Für "fish_filter" gilt 4.5
@@ -110,6 +111,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         "water_sample"=>"Wasser prüfen","empty_can"=>"Kanne leeren",  // ↳ Für "water_sample" gilt "Wasser prüfen"
         "blend"=>"Kompost ansetzen","sift"=>"Kompost sieben","packrun"=>"Ladung abholen","unload"=>"Ware einlagern","handout"=>"Dorfrunde","recall"=>"Rücktransport",  // ↳ Für "blend" gilt "Kompost ansetzen"
         "dandelion"=>"Löwenzahn pflücken und essen",  // ↳ Benennt die unmittelbare Verwendung als Wildsalat.
+        "wildflowers"=>"Wiesenblumen schneiden",  // ↳ Stiele für einen Wiesenstrauß.
         "uproot"=>"Pflanzen entfernen","mow"=>"Mähen","prune"=>"Krone schneiden","nurse"=>"Pflanzen pflegen","save_seed"=>"Saatgut gewinnen","cross"=>"Blüten kreuzen",  // ↳ Für "uproot" gilt "Pflanzen entfernen"
         "rest"=>"Ausruhen","drink"=>"Wasser trinken","meal"=>"Mahlzeit","snack"=>"Eigene Ernte essen","sit"=>"Pause machen",  // ↳ Für "rest" gilt "Ausruhen"
         "earth"=>"Erdarbeiten","return"=>"Rücktransport","deliver"=>"Einlagern","load"=>"Ware abholen","cook"=>"Einkochen","jar"=>"Glas abholen","hen_hen"=>"Henne einziehen lassen","hen_rooster"=>"Hahn einziehen lassen",  // ↳ Für "earth" gilt "Erdarbeiten"
@@ -118,7 +120,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         "pick"=>"Äpfel pflücken","plant"=>"Baum pflanzen","roots"=>"Baum gießen","hoe"=>"Boden lockern","sow"=>"Aussäen","fill"=>"Wasser holen","water"=>"Gießen","harvest"=>"Ernten",  // ↳ Für "pick" gilt "Äpfel pflücken"
         "take_pack"=>"Einpacken","give_back"=>"Zurückstellen","weed"=>"Jäten","feed"=>"Düngen","sell"=>"Verkaufen","store"=>"Tonne füllen","walk"=>"Gehen",_=>"Bummeln"  // ↳ Für "take_pack" gilt "Einpacken"
     };  // ↳ Ende von Label
-    public static int ShelfLife(string crop)=>Library.Recipes.TryGetValue(crop,out var r)?r.Cooking!.Keep:Atlas.Freshness.TryGetValue(crop,out int days)?days:crop switch{"carp" or "tench"=>2,"broth" or "aspic"=>10,"egg"=>8,"sauce"=>28,"jam"=>42,"berry" or "lettuce"=>3,"apple"=>12,"tomato"=>5,"radish"=>6,"sunflower" or "lavender"=>14,_=>9};  // ↳ ShelfLife liefert je nach Library.Recipes… entweder r.Cooking!.Keep oder Atlas.Freshness…
+    public static int ShelfLife(string crop)=>Library.Recipes.TryGetValue(crop,out var r)?r.Cooking!.Keep:Atlas.Freshness.TryGetValue(crop,out int days)?days:crop switch{"carp" or "tench"=>2,Wildflower=>4,"broth" or "aspic"=>10,"egg"=>8,"sauce"=>28,"jam"=>42,"berry" or "lettuce"=>3,"apple"=>12,"tomato"=>5,"radish"=>6,"sunflower" or "lavender"=>14,_=>9};  // ↳ ShelfLife liefert je nach Library.Recipes… entweder r.Cooking!.Keep oder Atlas.Freshness…
     public bool Shift=>S.Shifts==F.Day;  // ↳ Shift liefert S.Shifts==F.Day
     public bool Selling=>Trip is {Target:Village,Returning:false}||Player.Jobs.Concat(Helper.Jobs).Any(j=>j.Tool=="sell");  // ↳ Selling liefert Trip is {Target:Village…
     public int Reserved=>(Trip?.Units??0)+Player.Jobs.Concat(Helper.Jobs).Where(j=>j.Tool=="sell").Sum(j=>j.Units);  // ↳ Reserved liefert (Trip?.Units??0)+Player.Jobs.Concat(Helper…
@@ -175,7 +177,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(StaffClaim(tool,obj,jobs) is {} claim)return No(claim);  // ↳ Ruft No mit claim auf, falls StaffClaim(tool,obj,jobs) is {} claim
         TaskOrder job;  // ↳ Legt job vom Typ TaskOrder an
         switch(tool){  // ↳ Wählt den Fall für tool
-            case "dandelion":  // ↳ Das Ziel ist die Pflanze selbst und kein Gebäudezugang.
+            case "dandelion":case "wildflowers":  // ↳ Das Ziel ist die Pflanze oder Wiesenstelle selbst und kein Gebäudezugang.
                 var salad=CanTend(tool,at);if(!salad.Ok)return salad;  // ↳ Prüft Weg, Hunger, Besitz, Bewuchs und laufende Arbeit.
                 jobs.Add(new(tool,at));  // ↳ Ein Einzelauftrag ohne Artikel, Menge oder Kosten genügt.
                 return Yes(Label(tool)+" vorgemerkt");  // ↳ Die Blätter bleiben bis zur tatsächlichen Ankunft stehen.

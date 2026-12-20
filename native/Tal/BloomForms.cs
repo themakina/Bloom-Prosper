@@ -6,6 +6,8 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 // Eigene Blütenformen der Schnittrosen und Lilien (BP-035.04). Beide wachsen im Beet in eigener Gestalt statt
 // in einer geliehenen Wuchsform. Dieselben Blüten stehen in der Terrassenvase, liegen im Korb am Hofstand
 // und erscheinen als Zeichen in Listen und in der Floristik. Lavendel und Sonnenblume behalten ihre Formen.
+// Die Wiesenblumen aus der eigenen Wiese (Wildflowers.cs) zeigen in Vase, Korb und Liste Margerite, Wiesensalbei
+// und Klatschmohn im Wechsel, in den Farben der Blütengruppen der Landschaft (MeadowForms.cs).
 public static partial class Crops  // ↳ Definiert die Klasse Crops
 {  // ↳ Beginn von Crops
     sealed partial class Geometry  // ↳ Definiert die Klasse Geometry
@@ -133,14 +135,50 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
             }  // ↳ Ende der Blütenblätter
         }  // ↳ Ende von LilyHead
 
+        // Wiesenblumen in Vase und Korb: Margerite, Wiesensalbei und Klatschmohn im Wechsel nach der Nummer des Stiels.
+        void MeadowHead(Vector3 top,Vector3 axis,float phase,int kind,float size=1){  // ↳ Definiert die Aktion MeadowHead
+            var across=axis.Cross(Mathf.Abs(axis.Y)<.95f?Vector3.Up:Vector3.Forward).Normalized();  // ↳ Querachse zur Blütenachse
+            if(kind%3==0){  // ↳ Margerite: weiße Zungenblüten um eine gelbe Scheibe
+                var white=Vary(new Color("f4f1e6"),.04f);  // ↳ Weiß mit leichtem Elfenbeinton
+                for(int i=0;i<13;i++){  // ↳ Dreizehn schmale Zungenblüten
+                    var ray=across.Rotated(axis,phase+i*Mathf.Tau/13);  // ↳ Richtung der Zungenblüte
+                    Lamina(top+ray*(.006f*size),top+ray*(.03f*size)-axis*(.003f*size),axis,.0055f*size,i%2==0?white:white.Darkened(.04f),true);  // ↳ Flach ausgebreitet, Spitzen leicht abwärts
+                }  // ↳ Ende der Zungenblüten
+                Turn(top-axis*(.002f*size),top+axis*(.005f*size),.008f*size,.006f*size,new Color("e2b324"),Coat.Linen,10);  // ↳ Gewölbte gelbe Scheibe
+            }else if(kind%3==1){  // ↳ Wiesensalbei: Quirle violetter Lippenblüten an der Ähre
+                for(int j=0;j<5;j++){  // ↳ Fünf Quirle von unten nach oben
+                    var at=top-axis*((.036f-.008f*j)*size);  // ↳ Die Ähre nimmt die obersten vier Zentimeter des Stiels ein
+                    float reach=(.011f-.0012f*j)*size;  // ↳ Die Lippen werden zur Spitze kürzer
+                    for(int k=0;k<3;k++){  // ↳ Drei Lippenblüten je Quirl
+                        var ray=across.Rotated(axis,phase+k*Mathf.Tau/3+j*1.03f);  // ↳ Versetzt die Quirle gegeneinander
+                        var violet=Vary(new Color(k==1?"8852b2":"67469c"),.08f);  // ↳ Dieselben Töne wie der Wiesensalbei der Landschaft
+                        Lamina(at+ray*(.002f*size),at+ray*reach+axis*(.006f*size),axis,.0045f*size,violet,true);  // ↳ Aufgerichtete Oberlippe
+                    }  // ↳ Ende des Quirls
+                }  // ↳ Ende der Quirle
+                Turn(top-axis*(.004f*size),top+axis*(.004f*size),.0025f*size,.0012f*size,new Color("c0a3ed"),Coat.Linen,6);  // ↳ Helle Knospenspitze
+            }else{  // ↳ Klatschmohn: vier breite rote Kronblätter als offene Schale
+                var red=Vary(new Color("d8261c"),.05f);  // ↳ Leuchtendes Mohnrot
+                for(int i=0;i<4;i++){  // ↳ Vier Kronblätter
+                    var ray=across.Rotated(axis,phase+i*Mathf.Tau/4);  // ↳ Richtung des Kronblatts
+                    Lamina(top+ray*(.003f*size),top+ray*(.026f*size)+axis*(.014f*size),axis,.019f*size,i%2==0?red:red.Darkened(.08f),true);  // ↳ Breit und schalenförmig nach oben gewölbt
+                }  // ↳ Ende der Kronblätter
+                Turn(top,top+axis*(.006f*size),.0055f*size,.0035f*size,new Color("1f1a17"),Coat.Linen,8);  // ↳ Schwarzer Fleck mit Staubgefäßen
+                Turn(top+axis*(.006f*size),top+axis*(.009f*size),.0045f*size,.001f*size,new Color("6b7a3c"),Coat.Linen,8);  // ↳ Grüne Samenkapsel mit Narbe
+            }  // ↳ Ende der drei Arten
+        }  // ↳ Ende von MeadowHead
+
         // Gebundene Stiele im Verkaufskorb am Hofstand.
         void CutStems(string crop){  // ↳ Definiert die Aktion CutStems
-            var green=new Color(crop=="rose"?"4b6b34":"5f8c46");  // ↳ Stielgrün der Art
-            for(int i=0;i<5;i++){  // ↳ Fünf Stiele nebeneinander
-                var blossom=new Vector3((i-2)*.034f,Rand(.07f,.12f),Rand(.02f,.07f));  // ↳ Blüten fächern über den Korbrand
-                Turn(new(0,-.077f,-.114f),blossom,.004f,.005f,green,Coat.Lime,5,false);  // ↳ Stiel aus dem Bund
+            bool meadow=crop==Valley.Wildflower;  // ↳ Wiesenblumen liegen als bunt gemischter Bund
+            var green=new Color(crop=="rose"?"4b6b34":meadow?"5d8a43":"5f8c46");  // ↳ Stielgrün der Art
+            int count=meadow?6:5;  // ↳ Je zwei Margeriten, Salbeiähren und Mohnblüten, sonst fünf Stiele
+            for(int i=0;i<count;i++){  // ↳ Stiele nebeneinander
+                var blossom=new Vector3(meadow?(i-2.5f)*.029f:(i-2)*.034f,Rand(.07f,.12f),Rand(.02f,.07f));  // ↳ Blüten fächern über den Korbrand
+                Turn(new(0,-.077f,-.114f),blossom,meadow?.0025f:.004f,meadow?.003f:.005f,green,Coat.Lime,5,false);  // ↳ Stiel aus dem Bund, Wiesenblumen zarter
                 var axis=(blossom-new Vector3(0,-.077f,-.114f)).Normalized();  // ↳ Die Blüte setzt den Stiel fort
-                if(crop=="rose")RoseHead(blossom,axis,i*.7f,1.15f);else LilyHead(blossom,axis,i*.9f,1.1f);  // ↳ Rose oder Lilie
+                if(crop=="rose")RoseHead(blossom,axis,i*.7f,1.15f);  // ↳ Rose
+                else if(meadow)MeadowHead(blossom,axis,i*.8f,i,1.25f);  // ↳ Margerite, Wiesensalbei oder Mohn
+                else LilyHead(blossom,axis,i*.9f,1.1f);  // ↳ Lilie
             }  // ↳ Ende der Stiele
         }  // ↳ Ende von CutStems
     }  // ↳ Ende von Builder
@@ -148,10 +186,24 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
 
 public partial class Hud  // ↳ Definiert die Klasse Hud
 {  // ↳ Beginn von Hud
-    // Zeichen der Rose und der Lilie in Listen, im Handel und in der Floristik.
+    // Zeichen der Rose, der Lilie und der Wiesenblumen in Listen, im Handel und in der Floristik.
     void BloomIcon(string key,float x,float y,float size){  // ↳ Definiert die Aktion BloomIcon
         float s=size*.5f;  // ↳ Halbe Zeichengröße
         Vector2 P(float a,float b)=>new(x+s*a,y+s*b);  // ↳ Punkt relativ zur Mitte
+        if(key==Valley.Wildflower){  // ↳ Drei Stiele: Margerite, Wiesensalbei und Klatschmohn
+            var daisy=P(-.44f,-.28f);var sage=P(0,-.62f);var poppy=P(.44f,-.24f);  // ↳ Blütenköpfe, die Salbeiähre ragt am höchsten
+            foreach(var head in new[]{daisy,sage,poppy})DrawLine(new(x+(head.X-x)*.3f,y+s*.95f),head,new("4b7a34"),Mathf.Max(1,s*.07f),true);  // ↳ Stiele aus einem Bund
+            for(int i=0;i<10;i++){float a=i*Mathf.Tau/10;DrawLine(daisy,daisy+new Vector2(Mathf.Cos(a),Mathf.Sin(a))*s*.3f,new("f6f3ea"),Mathf.Max(1,s*.09f),true);}  // ↳ Weiße Zungenblüten
+            DrawCircle(daisy,s*.1f,new("e2b324"));  // ↳ Gelbe Scheibe
+            for(int i=0;i<5;i++){  // ↳ Fünf violette Quirle der Salbeiähre, unten breiter
+                var at=sage+new Vector2(0,s*.11f*i);float r=s*(.045f+.009f*i);  // ↳ Höhe und Breite des Quirls
+                DrawCircle(at+new Vector2(-r*.8f,0),r,new("67469c"));DrawCircle(at+new Vector2(r*.8f,0),r,new("8852b2"));  // ↳ Zwei Lippen je Quirl
+            }  // ↳ Ende der Quirle
+            DrawCircle(sage-new Vector2(0,s*.07f),s*.035f,new("c0a3ed"));  // ↳ Helle Knospenspitze
+            DrawCircle(poppy,s*.28f,new("b8201a"));DrawCircle(poppy+new Vector2(s*.04f,-s*.04f),s*.22f,new("e0372a"));  // ↳ Mohnschale mit hellerem Innenrand
+            DrawCircle(poppy,s*.07f,new("1f1a17"));  // ↳ Schwarzer Fleck
+            return;  // ↳ Wiesenblumen fertig
+        }  // ↳ Ende der Wiesenblumen
         DrawLine(P(.04f,.95f),P(0,-.05f),new("4b7a34"),Mathf.Max(1,s*.09f),true);  // ↳ Stiel
         foreach(float side in new[]{-1f,1f}){  // ↳ Ein Blatt links und rechts
             var root=P(.02f,.5f+.12f*side);  // ↳ Blattansatz am Stiel

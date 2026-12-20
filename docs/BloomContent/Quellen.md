@@ -847,6 +847,9 @@ Externe Seiten belegen ausgewählte Merkmale oder liefern eine fachliche Orienti
 <a id="flora-gbif5392252"></a>
 **flora:gbif5392252** · <https://www.gbif.org/species/5392252>
 
+<a id="flora-gbif5394163"></a>
+**flora:gbif5394163** · <https://www.gbif.org/species/5394163>
+
 <a id="flora-gbif5708780"></a>
 **flora:gbif5708780** · <https://www.gbif.org/species/5708780>
 

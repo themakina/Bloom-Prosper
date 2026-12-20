@@ -17,7 +17,7 @@ static class CutFlowerTests  // ↳ Kurzlauf Tal.Tests --schnittblumen
     // Atlas, Käufer, Dorfschau, Beetberatung und Kühlung kennen beide neuen Arten.
     static void Catalogue(){  // ↳ Stammdaten ohne Spielhandlung.
         var atlas=Valley.Atlas;  // ↳ Pflanzenkatalog mit Arten und Anbauprofilen.
-        var blooms=atlas.Profiles.Values.Where(p=>p.Use=="Blüte").Select(p=>p.Key).Order(StringComparer.Ordinal);  // ↳ Alle Kulturen, die man für die Blüte anbaut.
+        var blooms=atlas.Profiles.Values.Where(p=>p.Use=="Blüte").Select(p=>p.Key).Append(Valley.Wildflower).Order(StringComparer.Ordinal);  // ↳ Alle Kulturen, die man für die Blüte anbaut, und die Wiesenblumen.
         Check(blooms.SequenceEqual(Valley.CutFlowers.Order(StringComparer.Ordinal)),"Jede Blütenkultur ist eine Schnittblume");  // ↳ Eine neue Blütenkultur braucht zuerst ihre Formen.
         var rose=atlas.Profiles["rose"];var lily=atlas.Profiles["lily"];  // ↳ Beide Profile tragen eigene Anbauwerte.
         Check(rose.Added&&lily.Added&&rose.Good!.Cycles==4&&lily.Good!.Cycles==1,"Schnittfolge");  // ↳ Rosen treiben nach dem Schnitt neu aus, Lilien blühen einmal.
@@ -27,7 +27,10 @@ static class CutFlowerTests  // ↳ Kurzlauf Tal.Tests --schnittblumen
         var market=Valley.Content.Buyers["market"];  // ↳ Lotte sucht am Markt Blumen für einen Strauß.
         Check(market.Wants.Contains("rose")&&market.Wants.Contains("lily")&&Valley.Content.Goods["rose"] is {Name:"Rose",WeeklyDemand:true}&&
             Valley.Content.Goods["lily"] is {Name:"Lilie",WeeklyDemand:true},"Nachfrage am Markt");  // ↳ Beide Blumen haben eine Wochennachfrage.
-        Check(ShowBook.ClassOf("rose")!.Key=="kraut"&&ShowBook.ClassOf("lily")!.Key=="kraut","Dorfschau");  // ↳ Klasse „Kräuter und Blüten“.
+        Check(ShowBook.ClassOf("rose")!.Key=="kraut"&&ShowBook.ClassOf("lily")!.Key=="kraut"&&ShowBook.ClassOf(Valley.Wildflower)!.Key=="kraut","Dorfschau");  // ↳ Klasse „Kräuter und Blüten“.
+        Check(market.Wants.Contains(Valley.Wildflower)&&Valley.Content.Goods[Valley.Wildflower] is {Name:"Wiesenblumen",WeeklyDemand:true,Yield:Valley.WildflowerStems}&&
+            Valley.Produce(Valley.Wildflower)&&!Valley.Content.Crop(Valley.Wildflower)&&Valley.ShelfLife(Valley.Wildflower)==4,"Wiesenblumen ohne Beet und Saat");  // ↳ Eine eigene Ware aus der Wiese.
+        Check(atlas.Names["FL-120"] is {Name:"Löwenzahn",Rank:"Art"} d&&d.Taxon.Latin=="Taraxacum officinale","Löwenzahn als Art");  // ↳ BP-046.07: der Gewöhnliche Löwenzahn der Wiese.
         var v=Valley.Create(263);FarmFixtures.Stock(v,"rose",1);FarmFixtures.Stock(v,"lily",1);  // ↳ Je eine Charge aus dem Hauslager.
         Check(v.S.Lots.All(x=>Valley.ExtraLimit(x)==Math.Min(10,Valley.ShelfLife(x.K)))&&Valley.ShelfLife("rose")==6&&Valley.ShelfLife("lily")==8,"Kühlung");  // ↳ Die Kühlzelle verlängert die Vasenfrist wie bei Gemüse.
         Check(v.PlanBouquet("tomato",1,out var why)==null&&why.Contains("Rosen")&&why.Contains("Lilien"),"Hinweis nennt alle Blumen");  // ↳ Eine Tomate bindet keinen Strauß.
@@ -88,10 +91,48 @@ static class CutFlowerTests  // ↳ Kurzlauf Tal.Tests --schnittblumen
         Console.WriteLine("OK LILIEN · drei Stiele gebunden, auf dem Gartentisch, geladen, zurückgeholt und gelöst");  // ↳ Kennzeichnet die abgeschlossene Probe.
     }  // ↳ Ende der Lilienprobe.
 
+    // Von der eigenen Wiese zum Hofstand: drei Schnitte an derselben Stelle, ein Wiesenstrauß, Nachblühen über Nacht.
+    public static void Meadow(){  // ↳ Wiesenblumen aus der eigenen Wiese, auch im Kurzlauf --preisschutz als neuer Weg, auf dem Ware den Hof erreicht.
+        var v=Valley.Create(263);v.F.Money=500;  // ↳ Kasse für den Hofstand.
+        Yes(v.Build("stand",new(0,5)));  // ↳ Eigener Hofstand für den Straußverkauf.
+        bool Rich(Cell p)=>v.MeadowAllowed(p)&&v.FloraAt(p) is {Flowers:>=Valley.WildflowerBloom,Height:>=40};  // ↳ Ein Quadratmeter mit einem Stiel.
+        var spot=Enumerable.Range(-11,22).SelectMany(z=>Enumerable.Range(-11,22).Select(x=>new Cell(x,z)))  // ↳ Feste Suchreihenfolge über den eigenen Grund.
+            .First(c=>!v.DandelionSite(c)&&Enumerable.Range(-1,3).All(dz=>Enumerable.Range(-1,3).All(dx=>Rich(c.Offset(dx,dz))))&&v.CanTend("wildflowers",c).Ok);  // ↳ Neun blühende Felder in Armreichweite.
+        var area=Enumerable.Range(-1,3).SelectMany(dz=>Enumerable.Range(-1,3).Select(dx=>spot.Offset(dx,dz))).ToArray();  // ↳ Die ganze Reichweite.
+        var before=area.ToDictionary(p=>p,p=>v.FloraAt(p).Flowers);  // ↳ Blüten vor dem ersten Schnitt.
+        var first=v.WildflowerPatch(spot).ToArray();  // ↳ Die drei üppigsten Felder.
+        int grade=Valley.WildflowerGrade(first.Sum(p=>before[p])/3);  // ↳ Güte aus der mittleren Blüte.
+        Check(v.CanTend("wildflowers",spot).Message.Contains("Güte "+Valley.Content.Quality[grade]),"Vorschau nennt die Güte");  // ↳ Vor dem Klick bekannt.
+        Check(!v.CanTend("wildflowers",new Cell(0,5)).Ok&&!v.Order("wildflowers",new Cell(0,5)).Ok,"Kein Schnitt am Hofstand");  // ↳ Gebäude tragen keine Wiesenblumen.
+        Yes(v.Order("wildflowers",spot));  // ↳ Die Figur geht zur Stelle.
+        Check(!v.Order("wildflowers",spot).Ok,"Kein zweiter Auftrag während des Gangs");  // ↳ Ein einzelner Gang wie beim Löwenzahn.
+        v=Wait(v);  // ↳ Schnitt bei Ankunft, danach geladen.
+        var lot=v.S.Lots.Single(l=>l.K==Valley.Wildflower);  // ↳ Genau eine Charge.
+        Check(lot.Q==grade&&lot.N==Valley.WildflowerStems&&lot.Until==lot.Day+3&&v.F.Stock(Valley.Wildflower,grade)==3,"Drei Stiele mit vier Tagen Frist");  // ↳ Charge und Bestand stimmen überein.
+        Check(first.All(p=>v.FloraAt(p).Flowers==before[p]/3&&v.FloraAt(p).Height>=40),"Ein Drittel der Blüten bleibt, das Gras steht");  // ↳ Kein Mähen.
+        Check(area.Except(first).All(p=>v.FloraAt(p).Flowers==before[p]),"Nachbarn unverändert");  // ↳ Nur die geschnittenen Felder.
+        for(int i=0;i<2;i++){Yes(v.Order("wildflowers",spot));v=Wait(v);}  // ↳ Zweiter und dritter Schnitt an derselben Stelle.
+        Check(v.S.Lots.Count(l=>l.K==Valley.Wildflower)==3&&area.All(p=>v.FloraAt(p).Flowers<Valley.WildflowerBloom),"Drei Schnitte leeren die Reichweite");  // ↳ Neun Felder, drei Sträuße.
+        var empty=v.CanTend("wildflowers",spot);  // ↳ Die Stelle ist abgeblüht.
+        Check(!empty.Ok&&empty.Message.Contains("zu wenige")&&!v.Order("wildflowers",spot).Ok,"Vierter Schnitt gesperrt · "+empty.Message);  // ↳ Kein Stiel ohne Blüte.
+        var plan=v.PlanBouquet(Valley.Wildflower,grade,out var reason)??throw new InvalidOperationException(reason);  // ↳ Strauß aus dem ältesten Schnitt.
+        Yes(v.TieBouquet(plan));v=Wait(v);  // ↳ Am Haus binden.
+        int stand=v.S.Sites.Single(s=>s.Kind=="stand"&&s.Owner==0).Id;  // ↳ Eigener Hofstand.
+        var offer=v.BouquetOffer(stand)??throw new InvalidOperationException("Kein Angebot für den Wiesenstrauß");  // ↳ Ein Haushalt bietet für den ganzen Strauß.
+        decimal cash=v.F.Money;  // ↳ Kasse vor dem Verkauf.
+        Yes(v.SellBouquet(v.S.Bouquet!,offer));v=Wait(v);  // ↳ Die Figur bringt den Strauß zum Stand.
+        Check(v.F.Money==cash+offer.Price&&v.S.Bouquet==null&&v.S.Lots.Where(l=>l.K==Valley.Wildflower).Sum(l=>l.N)==6,"Wiesenstrauß verkauft · "+Euro.Show(offer.Price));  // ↳ Genau eine Zahlung, sechs Stiele bleiben.
+        var cut=area.ToDictionary(p=>p,p=>v.FloraAt(p).Flowers);  // ↳ Blüten nach den drei Schnitten.
+        for(int night=0;night<6;night++){Yes(v.Finish());v=Read(v);}  // ↳ Sechs Nächte im Frühling.
+        Check(area.All(p=>v.FloraAt(p).Flowers>cut[p]),"Die Wiese blüht nach");  // ↳ Jedes geschnittene Feld treibt neue Blüten.
+        Console.WriteLine($"OK WIESENSTRAUSS · drei Schnitte zu drei Stielen in Güte {Valley.Content.Quality[grade]} an derselben Stelle, vierter gesperrt, Strauß am Hofstand für {Euro.Show(offer.Price)} verkauft, Wiese blüht in sechs Nächten nach, jeder Schritt geladen");  // ↳ Kennzeichnet die abgeschlossene Probe.
+    }  // ↳ Ende der Wiesenprobe.
+
     public static void Run(){  // ↳ Alle Schnittblumenproben.
         Catalogue();  // ↳ Stammdaten.
-        Console.WriteLine("OK SCHNITTBLUMEN · Rose als Gartenrose, Lilie als Madonnenlilie, Nachfrage am Markt, Dorfschau, Kühlung und Hinweis");  // ↳ Kennzeichnet die Stammdatenprobe.
+        Console.WriteLine("OK SCHNITTBLUMEN · Rose als Gartenrose, Lilie als Madonnenlilie, Wiesenblumen ohne Beet, Löwenzahn als Art, Nachfrage am Markt, Dorfschau, Kühlung und Hinweis");  // ↳ Kennzeichnet die Stammdatenprobe.
         Roses();  // ↳ Vom Beet zum Hofstand.
         Lilies();  // ↳ Vom Haus zur Vase.
+        Meadow();  // ↳ Von der Wiese zum Hofstand.
     }  // ↳ Ende des Kurzlaufs.
 }  // ↳ Ende von CutFlowerTests

@@ -1138,11 +1138,11 @@ Laurus nobilis · Lauraceae
 <a id="fl-120"></a>
 ## Löwenzahn
 
-FL-120 · Gattung / Gruppe · Katalogisiert
+FL-120 · Art · Katalogisiert
 
-Taraxacum · Asteraceae
+Taraxacum officinale · Asteraceae · Gewöhnlicher Löwenzahn,Kuhblume,Pusteblume · Gemeint ist der Gewöhnliche Löwenzahn der Wiesen und Weiden.
 
-**Belege** [flora:auftrag](Quellen.md#flora-auftrag)
+**Belege** [flora:gbif5394163](Quellen.md#flora-gbif5394163)
 
 <a id="fl-121"></a>
 ## Luzerne

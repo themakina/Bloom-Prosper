@@ -425,7 +425,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 why=$"Wildbienen am Hof {V.BeeCount} · {near} Besuche im Umkreis. Blühsaum im Mähpinsel erhält Futter und Nistplätze. Beim Mähen sinken Gras und Blüten, das Schnittgut wird zu Humus.";  // ↳ Setzt why auf $"Wildbienen am Hof {V.BeeCount}…
             }  // ↳ Ende von Measure
             Hint(why,671,599,764,Ink,18,25);  // ↳ Ruft Hint auf
-            if(site==null&&V.MeadowAllowed(sampleCell))DandelionButton(sampleCell);  // ↳ Hält den zweiten Handgriff auf der eigenen freien Wiese bereit.
+            if(site==null&&V.MeadowAllowed(sampleCell)){  // ↳ Hält den zweiten Handgriff auf der eigenen freien Wiese bereit.
+                if(V.DandelionSite(sampleCell))DandelionButton(sampleCell);  // ↳ Am Fundort des Löwenzahns bleibt das Pflücken, auch wenn er gerade fehlt.
+                else WildflowerButton(sampleCell);  // ↳ Überall sonst lassen sich Wiesenblumen für einen Strauß schneiden (BP-035.04).
+            }  // ↳ Ende des Wiesenhandgriffs
             CareButton(tree?"prune":"mow",tree?site!.At:sampleCell);  // ↳ Ruft CareButton auf
         }  // ↳ Ende von Alternativzweig
     }  // ↳ Ende von ClimatePage
@@ -439,6 +442,16 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         },blocked:reason,size:17,control:label,advice:check.Message);  // ↳ Erläutert die Wirkung oder den konkreten Sperrgrund.
         Hint(check.Message,923,677,533,reason==null?Green:Rust,16,20);  // ↳ Macht den sofortigen Verzehr bereits vor dem Klick deutlich.
     }  // ↳ Ende von DandelionButton.
+
+    void WildflowerButton(Cell where){  // ↳ Schneidet drei Stiele aus den blühendsten Feldern in Armreichweite, siehe Wildflowers.cs.
+        var check=V.CanTend("wildflowers",where);  // ↳ Der Kern prüft Blüte, Jahreszeit, Lagerplatz und Zugang für die ausgewählte Stelle.
+        string? reason=check.Ok?null:check.Message;  // ↳ Auch laufende Arbeiten und Besuche prüft der Kern.
+        const string label="Wiesenblumen schneiden";  // ↳ Hält die Beschriftung auch bei einem gesperrten Auftrag stabil.
+        Button(669,670,239,43,label,()=>{  // ↳ Bindet den Auftrag an das bei der Anzeige geprüfte Feld.
+            if(App.Act(V.Order("wildflowers",where)))App.Open("");  // ↳ Erst ein angenommener Auftrag schließt die Standortansicht.
+        },blocked:reason,size:17,control:label,advice:check.Message);  // ↳ Erläutert Güte und Nachblühen oder den konkreten Sperrgrund.
+        Hint(check.Message,923,677,533,reason==null?Green:Rust,16,20);  // ↳ Nennt Güte und Folgen schon vor dem Klick.
+    }  // ↳ Ende von WildflowerButton.
 
     void CareButton(string tool,Cell where)  // ↳ Definiert die Aktion CareButton
     {  // ↳ Beginn von CareButton
