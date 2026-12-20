@@ -671,11 +671,11 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             }  // ↳ Ende von Bedingung Resting&&Remaining<=1e-8
         }  // ↳ Ende von while-Schleife
     }  // ↳ Ende von Advance
-    static readonly Lazy<Dictionary<string,ContentCard>> ToolsByWork=new(IndexTools);  // ↳ Initialisiert ToolsByWork mit eine neue Instanz mit (IndexTools)
-    static Dictionary<string,ContentCard> IndexTools()=>Library.Cards.Values  // ↳ IndexTools liefert Library.Cards.Values .Where(c=>c…
-        .Where(c=>c.Implement!=null).ToDictionary(c=>c.Implement!.Action);  // ↳ Ergänzt die Argumente von Library.Cards.Values .Where
-    public ContentCard? WorkTool(TaskOrder job)=>S.Retail!=null&&ToolsByWork.Value.TryGetValue(job.Tool,out var tool)&&  // ↳ WorkTool liefert je nach S.Retail!=null&&ToolsByWo… entweder tool oder null
-        InStore(tool.Id)>0?tool:null;  // ↳ Verknüpft die Teilausdrücke mit >
+    internal static readonly Lazy<Dictionary<string,ContentCard>> ToolsByWork=new(IndexTools);  // ↳ Grundwerkzeug je Handgriff, wie bisher genau eine Karte je Arbeit.
+    static Dictionary<string,ContentCard> IndexTools()=>ToolSets.Value  // ↳ Leitet das Grundwerkzeug aus allen Stufen des Handgriffs ab (BP-023.10).
+        .ToDictionary(p=>p.Key,p=>p.Value[^1]);  // ↳ Die Liste steht schnellstes zuerst, ihr letzter Eintrag ist die langsamste Stufe.
+    public ContentCard? WorkTool(TaskOrder job)=>S.Retail==null?null:  // ↳ Ohne Fachmarktbuch gibt es kein gekauftes Werkzeug.
+        ToolsFor(job.Tool).FirstOrDefault(tool=>InStore(tool.Id)>0);  // ↳ Das schnellste abgeholte Werkzeug arbeitet, ein weiteres zählt nicht zusätzlich.
     internal double PersonalRate(TaskOrder job,Condition body)=>WorkSpeed(job,body)*(1+(WorkTool(job)?.Implement?.Percent??0)*.01);  // ↳ PersonalRate liefert WorkSpeed(job,body)*(1+(WorkTool(job)?…
     public double Rate(Agent actor,TaskOrder job)=>actor==Player?PersonalRate(job,S.Body):1;  // ↳ Rate liefert je nach actor==Player entweder PersonalRate(job… oder 1
     internal static double WorkSpeed(TaskOrder job,Condition body)=>job.Tool is  // ↳ WorkSpeed liefert je nach job.Tool is "hoe" or… entweder body.WorkRate oder 1

@@ -173,6 +173,7 @@ static class HallTests  // ↳ Definiert die Klasse HallTests
         ReceiptPrices();  // ↳ Prüft die gegenseitige Deckung der Fachmarktbelege.
         FieldTools();  // ↳ Prüft Werkzeuge für Feld und Wiese.
         GardenTools();  // ↳ Prüft den Kauf und Einsatz von Gießbrause und Baumsäge vor den übrigen Fachmarktproben.
+        ToolTierTests.Run();  // ↳ Prüft beide Werkzeugstufen je Handgriff mit Kauf, Abholung, Laden und Aushilfe (BP-023.10).
         Extend();  // ↳ Ruft Extend auf
         MaterialChecks();  // ↳ Ruft MaterialChecks auf
         Lessons();  // ↳ Ruft Lessons auf
