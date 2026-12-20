@@ -248,6 +248,12 @@ Mit **Wasser** prüfst du die Bodenreserve der Wiese und deiner Beete. Im Freila
 
 Im **Wasserbuch** kannst du Gießwasser mischen und prüfen. Unter **Hofbuch → Beetvergleich** vergleichst du Ernte und anteilige Kosten zweier Beete derselben Kultur. [So untersuchst du hängende Blätter](../../WEITENTAL.md#hängende-blätter-untersuchen).
 
+**In Entwicklung · Wasser aufbereiten und Strom für die Nacht lassen** Wähle im **Wasserbuch → Mischen** die mobile Umkehrosmose. Der Dienst bringt seinen Strom mit. Für einen einzelnen Auftrag kannst du unter **Hofstrom** einen eigenen Schuppen mit Solardach und Speicher wählen. Stelle mit **Rest halten** ein, wie viele Wattstunden die Aufbereitung im Akku lassen soll. Die Kühlung kann diese Reserve abends nutzen. Ist der Speicher gesperrt, kommt der ganze Bedarf aus dem Netz.
+
+Vergleiche den Preis der Mischung mit der angezeigten Nacht am selben Schuppen. Für 8,5 l Reinwasser braucht der Dienst 17 l Brunnenwasser und 102 Wh Strom. Bei 1 000 Wh Ladung und 930 Wh Reserve nutzt er 70 Wh aus dem Speicher. Die übrigen 32 Wh kommen für 1 Cent aus dem Netz. Der Dienst zieht 3 Cent ab. So zahlst du mit Netzstrom 1,25 € statt 1,27 €. Steigt die Kühlung gleichzeitig von 16 auf 19 Cent, kostet dich der Tag insgesamt 1 Cent mehr.
+
+Über **Zur Mischung → Mischung beauftragen** bestätigst du die Wahl. Der Hof zahlt erst am Brunnen. Fehlt bei der Entnahme der zugesagte Akkustrom, bricht der Dienst ab. Beim nächsten Auftrag entscheidest du neu.
+
 ### Wie züchte ich eine eigene Sorte?
 
 Züchten kannst du Erbse und Buschbohne. Du gewinnst Saat von deinen besten Beeten, säst sie wieder aus und liest über mehrere Generationen aus, bis eine Linie stabil ist und einen Namen bekommt. Unter **F1 → Lernwege** begleitet dich **Eine eigene Sorte züchten** in fünf Schritten.
