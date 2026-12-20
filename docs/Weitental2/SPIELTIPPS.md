@@ -7,7 +7,7 @@ Die Spieltipps gelten für [Windows 1.4.0.0](https://github.com/themakina/Bloom-
 | Dein Ziel | Direkt zum Thema |
 | --- | --- |
 | Erst einmal umsehen | [Marktviertel in Entwicklung](#das-marktviertel-erkunden) · [Rundgang im Schaugarten](#den-sommergarten-erkunden) · [Kamera](#bedienung-und-kamera) · [Ton und Musik](#ton-und-musik) |
-| Den Garten pflegen | [Beetarten](#welches-beet-passt-zu-meinem-hof) · [Pflanzen und Wasser](#pflanzen-und-wasser) · [Eigene Sorten](#wie-züchte-ich-eine-eigene-sorte) · [Sorten im Hofatlas](#welche-sorten-kann-ich-anbauen) · [Trockenperioden](#was-tun-wenn-es-lange-nicht-regnet) · [Dauerregen](#was-tun-wenn-es-tagelang-regnet) · [Spätfrost](#was-tun-bei-frost-im-frühling) · [Hitze](#was-tun-bei-hitze-im-sommer) · [Starkregen und Hagel](#was-tun-bei-starkregen-und-hagel) · [Obst und Küche](#obstwiese-und-einkochküche) |
+| Den Garten pflegen | [Beetarten](#welches-beet-passt-zu-meinem-hof) · [Pflanzen und Wasser](#pflanzen-und-wasser) · [Eigene Sorten](#wie-züchte-ich-eine-eigene-sorte) · [Sorten im Hofatlas](#welche-sorten-kann-ich-anbauen) · [Trockenperioden](#was-tun-wenn-es-lange-nicht-regnet) · [Dauerregen](#was-tun-wenn-es-tagelang-regnet) · [Spätfrost](#was-tun-bei-frost-im-frühling) · [Hitze](#was-tun-bei-hitze-im-sommer) · [Starkregen und Hagel](#was-tun-bei-starkregen-und-hagel) · [Temperatur für morgen](#wie-warm-wird-es-morgen) · [Obst und Küche](#obstwiese-und-einkochküche) |
 | Tiere halten | [Hühner](#hühner-versorgen) · [Stall ausstatten](#stall-ausstatten) · [Stallarbeit abgeben](#stallarbeit-abgeben) · [Angeln und Fischzucht](#angeln-und-fische-züchten) |
 | Den Hof ausbauen | [Beete und Wege](#beete-und-wege-gestalten) · [Gebäude](#bauen-und-material-einkaufen) · [Gelände](#gelände-verändern) |
 | Ware bewegen | [Fachmarkt](#einkauf-und-lieferung) · [Routen](#gartenarbeit-planen) · [Lager und Kühlung](#ernte-lagern-und-kühlen) |
@@ -585,6 +585,14 @@ So kommst du gut durch Guss und Hagel:
 - **Nasse Beete nicht betreten.** Tritte verdichten den nassen Boden.
 - **Vor dem Hagel ernten.** Steht **Hagel angesagt**, ernte reife Freilandbeete noch am selben Tag. Was unter Glas wächst, trifft der Hagel nicht.
 - **Hagelnetz spannen.** Wähle in der Kette Starkregen das Feld **Hagelschlag** und unten im Fenster die Zahl der Beete. Das Spiel schlägt die bepflanzten Freilandbeete ohne Netz vor, verderbliche Kulturen zuerst. Vor der Buchung siehst du je Beet, was ein Hagel ohne Netz kostet, dazu Preis und Restkasse. Ein Netz kostet einmal 6 € je Beet, wird unter „Hagelnetz“ gebucht und bleibt, solange das Beet besteht. Ein Beet unter Netz trägt keinen Hagelschaden. Gegen Nässe hilft das Netz nicht, dafür bleibt die Drainage.
+
+## Wie warm wird es morgen?
+
+> **In Entwicklung nach Windows 1.4.0.0** · Der **Talbote** nennt neben dem Wetter die Tagestemperatur für heute und morgen. Diese **Talprognose** gilt für das offene Tal. Dein Hof kann wärmer oder kälter sein, etwa am gepflasterten Haus, am Teich, im Schatten oder unter Glas. Öffne **Betrieb** (**K**). Unter **Heute im Blick → Wetter morgen** steht die Ansage für morgen. Ein Klick darauf öffnet die **Wetterstation**, die Hofsuche findet sie ebenfalls.
+>
+> Mit **Hier aufstellen · 58,00 €** kaufst du eine eigene Station am Landhaus. Mit **Vorige** und **Nächste** wählst du vorher ein eigenes Beet, das Gewächshaus oder einen eigenen Obstbaum. **Zeigen** führt die Kamera dorthin. Jeden Abend misst die Station die Tagestemperatur an ihrem Standort und schreibt die Ansage vom Vorabend daneben, etwa **angesagt 12 °C, gemessen 9 °C, 3 °C Unterschreitung**. Ein Eintrag bleibt so stehen, auch wenn sich das Wetter später ändert. Ab drei Messungen nennt das Fenster, wie warm es morgen an deinem Standort etwa wird.
+>
+> **Hierher umstellen** kostet nichts. Die alten Einträge behalten ihren Standort, der neue Ort beginnt eine eigene Rückschau. Verschwindet das Beet, steht die Station am nächsten Abend wieder am Landhaus. So erkennst du kühle und warme Lagen deines Hofs, bevor du dort empfindliche Kulturen pflanzt.
 
 ## Obstwiese und Einkochküche
 

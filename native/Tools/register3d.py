@@ -765,6 +765,12 @@ LOG.update(Hofzielkern="HofzieleSpiel-Linux", Hofzielspiel="HofzieleSpiel-Linux"
 PROBE_TYPES.update(Hofzielkern="Kern", Hofzielspiel="Spiel")  # ↳ Hält die Hofbilanz von einer Spielprüfung getrennt.
 EVIDENCE.update(Hofzielkern="Übergaben, Vorhaben, Erbsen und Hofbilanz", Hofzielspiel="Beetwahl, Chargen, Vorhaben und Erbsengarten")  # ↳ Nennt die getrennten Nachweise dieses Pakets.
 
+# BP-103.17: Talprognose und Wetterstation. Kern und Fenster stammen aus demselben vollständigen Linux-Lauf.
+LOG.update(Wetterstationkern="Wetterstation-Linux", Wetterstationspiel="Wetterstation-Linux")  # ↳ Beide Belege gehören zum Lauf der Wetterstation.
+PROBE_TYPES.update(Wetterstationkern="Kern", Wetterstationspiel="Spiel")  # ↳ Trennt Ansage, Messung und Buchung von der Bedienprobe.
+EVIDENCE.update(Wetterstationkern="Talprognose, Kauf, Messung, Umstellen, Laden und Gegenproben im Linux-Kern", Wetterstationspiel="Hofübersicht, Fenster, Kauf, Standortwahl, Talbote und Hofsuche im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang beider Prüfarten.
+
+# BP-050.04, 051.02, 053.01 und 053.03: Ausstattung des Hühnerstalls. Kern und Stallfenster stammen aus demselben Linux-Lauf.
 LOG.update(Stallkern="Stallpflege-Linux", Stallspiel="Stallpflege-Linux")  # ↳ Futterautomat, Tanktränke, Einstreu und Brutnest stammen aus demselben Lauf.
 PROBE_TYPES.update(Stallkern="Kern", Stallspiel="Spiel")  # ↳ Trennt die Stallrechnung im Kern von der Bedienung im Stallfenster.
 EVIDENCE.update(Stallkern="Futterautomat, Tanktränke, Einstreu je Feld, Brutnest und abgewiesene Manipulationen mit Laden", Stallspiel="Seite Ausstattung im Hühnerstall mit Klicks, Speichern und Laden")  # ↳ Nennt die belegten Teile der Stallpflege.

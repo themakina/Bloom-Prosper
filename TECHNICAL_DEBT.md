@@ -8,6 +8,8 @@
 
 - BP-106.02 · Der Ernteplan nennt die früheste Reife aus den ausstehenden Wachstumsnächten. Künftiger Wassermangel, Wachstumspausen und ein noch nicht begonnener Wiederaustrieb sind keine festen Termine. Nachfrage, Marktpreis und Lagerbelegung am jeweiligen Tag bleiben getrennt.
 
+- BP-103.17 und BP-103.13 · Die [Wetterstation](docs/Weitental2/SPIELTIPPS.md#wie-warm-wird-es-morgen) misst nur die Tagestemperatur am Abend, mit derselben Rechnung wie die Hitzekette. Die Talprognose kennt die Lage des Standorts nicht, ihr Vorhersagefehler ist je Tag fest und höchstens anderthalb Grad groß. Frostnacht, Regenmenge und Wind am Standort, ein Objekt in der Welt, mehrere Stationen und Hinweise in Wegweiser und Möglichkeiten fehlen. Die Rückschau hält höchstens 56 Abende. Eine Woche mit Station unter Windows ist persönlich nicht gespielt.
+
 - BP-015.01 · [Gegenprobe an 360 Kreisbögen](docs/Weitental2/GESTALTUNG.md#welche-formen-blieben-bei-den-gegenproben-erhalten). An einer Feldkante weicht eine Koordinate um weniger als einen Mikrometer ab. Belegung und Centbeträge blieben im Vergleich gleich. Vor einer Korrektur Teilrückbau und ältere Spielstände prüfen.
 
 - BP-103.05 · Der Flug über Blüten berücksichtigt gedrehte Grundrisse und Zaunfelder. Einzelne verzierte Vorsprünge, überhängende Dächer und der Flug vom Nest sind nicht räumlich simuliert. Persönliche Sichtprüfung offen.
