@@ -105,13 +105,13 @@ static class ChairFinishTests{  // ↳ Trennt die Möbelprobe von den Hauswände
         Check(tone.Style==(style with{Cloth=0})&&tone.Price==3.78m&&v.ApplyChair(tone).Ok&&Other().ChairColours.Style(id+1)==tone.Style,"Einzelfarbe erhält Muster und Zweitfarbe");  // ↳ Der alte Bedienweg darf die neue Gestaltung nicht verwerfen.
         Check(!v.SaveParasolTemplate(copy).Ok&&v.S.ParasolTemplate==original,"Veraltete Vorlage nicht übernehmen");  // ↳ Die ursprüngliche Freigabe passt nicht mehr zu diesem Tisch.
         var badPattern=style with{Pattern=(ParasolPattern)99};  // ↳ Einen unbekannten Wert auch außerhalb der Auswahl erzwingen.
-        foreach(var bad in new[]{badPattern,style with{Cloth=-1},style with{Contrast=0x1000000}}){  // ↳ Eine defekte Vorlage darf weder beim Erwerb noch beim Laden gültig werden.
+        foreach(var bad in new[]{badPattern,style with{Rotation=-1},style with{Rotation=10},style with{Cloth=-1},style with{Contrast=0x1000000}}){  // ↳ Eine defekte Vorlage darf weder beim Erwerb noch beim Laden gültig werden.
             var invalid=v.QuoteParasol(First(),bad);  // ↳ Unbekannte Muster und Farben vor dem Anwenden verwerfen.
             Check(!invalid.Ready&&!v.ApplyChair(invalid).Ok&&!v.SaveParasolTemplate(invalid).Ok,"Ungültige Schirmvorlage");  // ↳ Auch der kostenlose Speicherweg muss prüfen.
             var corrupt=Reload(v);corrupt.S.ParasolTemplate=bad;  // ↳ Nur die Hofvorlage auf einer getrennten Kopie verfälschen.
             try{SnapshotRules.Validate(corrupt.S,loading:true);Check(false,"Ungültige Vorlage geladen");}catch(InvalidDataException){}  // ↳ Ungültige Daten müssen den Ladevorgang stoppen.
         }  // ↳ Ende der Vorlagenfehler.
-        foreach(var bad in new[]{new ChairFinish{Pattern=badPattern.Pattern},new ChairFinish{Pattern=ParasolPattern.Wechsel},  // ↳ Werkseinstellungen brauchen keine zusätzlichen Felder.
+        foreach(var bad in new[]{new ChairFinish{Rotation=10},new ChairFinish{Rotation=-1},new ChairFinish{Pattern=badPattern.Pattern},new ChairFinish{Pattern=ParasolPattern.Wechsel},  // ↳ Werkseinstellungen brauchen keine zusätzlichen Felder.
             new ChairFinish{Contrast=-1},new ChairFinish{Contrast=ParasolStyle.DefaultContrast}})Reject(v,First() with{Chairs=bad});  // ↳ Die zweite Farbe am einzelnen Schirm unterliegt denselben Grenzen.
         Console.WriteLine("OK SCHIRMSTOFF · 2304 Vergleiche mit drei Mustern und vier Farbtönen · zehn Bahnen für 7,56 € · eine Vorlage, zwei Terrassen und Laden");  // ↳ Den Marker erst nach allen Fehlerproben ausgeben.
     }  // ↳ Ende des Anwendungs- und Speichernachweises.

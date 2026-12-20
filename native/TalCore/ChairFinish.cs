@@ -7,8 +7,15 @@ public enum ChairPart { Sitzfläche, Gestell, Stoff, Mast, Platte, Fuß, Keramik
 public enum ParasolPattern { Wechsel, Paare, Haelften }  // ↳ Die Reihenfolge der Bahnen läuft vom ersten Schirmsegment einmal um den Mast.
 public sealed record ParasolStyle([property:JsonRequired] ParasolPattern Pattern,[property:JsonRequired] int Cloth,[property:JsonRequired] int Contrast){  // ↳ Eine Vorlage beschreibt alle zehn Bahnen unabhängig von der Terrassennummer.
     public const int DefaultContrast=0xedddba;  // ↳ Der helle Stoff älterer Schirme bleibt ohne gespeicherten Farbwert erhalten.
-    [JsonIgnore] public bool Valid=>Enum.IsDefined(Pattern)&&Cloth is >=0 and <=0xffffff&&Contrast is >=0 and <=0xffffff;  // ↳ Zwei gleiche deckende Farben ergeben einen einfarbigen Schirm.
-    public bool Primary(int index)=>index is <0 or >=10?throw new ArgumentOutOfRangeException(nameof(index)):Pattern switch{  // ↳ Modell und Rechnung beziehen sich auf dieselben zehn Bahnen.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Rotation {get;init;}  // ↳ Schritte von je einer Stoffbahn, im Standard ohne Versatz.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public bool Wide {get;init;}  // ↳ Doppelte Breite um die Mustermitte, die Stoffmenge bleibt gleich.
+    [JsonIgnore] public bool Valid=>Rotation is >=0 and <10&&Enum.IsDefined(Pattern)&&Cloth is >=0 and <=0xffffff&&Contrast is >=0 and <=0xffffff;  // ↳ Zwei gleiche deckende Farben ergeben einen einfarbigen Schirm.
+    public bool Primary(int index){  // ↳ Die tatsächlichen zehn Stoffbahnen sind auch die Grenze der Vorschau.
+        if(index is <0 or >=10)throw new ArgumentOutOfRangeException(nameof(index));  // ↳ Keine erfundenen Zusatzflächen.
+        int shifted=(index+10-Rotation)%10;  // ↳ Ein Schritt dreht das Muster um 36 Grad um den Mast.
+        return PrimaryBand(Wide?2+shifted/2:shifted);  // ↳ Der breite Ausschnitt verwendet die inneren fünf Musterspalten zweimal.
+    }  // ↳ Fang, Farbe und Preis folgen der gleichen Drehung.
+    bool PrimaryBand(int index)=>Pattern switch{  // ↳ Modell und Rechnung beziehen sich auf dieselben zehn Bahnen.
         ParasolPattern.Wechsel=>index%2==0,  // ↳ Die Hauptfarbe beginnt auf Bahn null und wechselt an jeder Naht.
         ParasolPattern.Paare=>index is 0 or 1 or 4 or 5 or 8,  // ↳ Nach zwei Doppelpaaren folgt je eine Einzelbahn beider Farben.
         ParasolPattern.Haelften=>index<5,  // ↳ Jede Schirmhälfte trägt fünf benachbarte Bahnen einer Farbe.
@@ -46,8 +53,11 @@ public sealed partial record ChairFinish(int SeatOne=0xb78454,int FrameOne=0x304
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public int? Cloth {get;init;}  // ↳ Alte Spielstände brauchen keinen Stoffeintrag.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public ParasolPattern? Pattern {get;init;}  // ↳ Das ursprüngliche Wechselmuster braucht keinen Eintrag.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public int? Contrast {get;init;}  // ↳ Schwarz bleibt von der fehlenden Kontrastfarbe unterscheidbar.
-    public ParasolStyle Style(int site)=>new(Pattern??ParasolPattern.Wechsel,Cloth??OriginalCloth(site),Contrast??ParasolStyle.DefaultContrast);  // ↳ Auch ein alter, bereits gefärbter Schirm behält genau seine Farben.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public bool Wide {get;init;}  // ↳ Ohne Vergrößerung bleiben Höfe bytegleich.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Rotation {get;init;}  // ↳ Keine Änderung der Ausrichtung des Masts.
+    public ParasolStyle Style(int site)=>new(Pattern??ParasolPattern.Wechsel,Cloth??OriginalCloth(site),Contrast??ParasolStyle.DefaultContrast){Rotation=Rotation,Wide=Wide};  // ↳ Auch ein alter, bereits gefärbter Schirm behält genau seine Farben.
     internal ChairFinish Fabric(ParasolStyle style,int site)=>this with{  // ↳ Stühle, Pausenplatz und Mast bleiben bei jeder Stoffwahl erhalten.
+        Rotation=style.Rotation,Wide=style.Wide,  // ↳ Die Vorlage bleibt unabhängig vom Original.
         Cloth=style.Cloth==OriginalCloth(site)?null:style.Cloth,  // ↳ Die Hauptfarbe des jeweiligen Schirms benötigt keinen Zusatzwert.
         Contrast=style.Contrast==ParasolStyle.DefaultContrast?null:style.Contrast,  // ↳ Beim Rückfärben den hellen Ausgangston wieder aus dem Modell beziehen.
         Pattern=style.Pattern==ParasolPattern.Wechsel?null:style.Pattern  // ↳ Die ursprüngliche Verteilung erhält ihre bisherige Darstellung im Spielstand.
@@ -77,7 +87,7 @@ public sealed partial record ChairFinish(int SeatOne=0xb78454,int FrameOne=0x304
     };  // ↳ Ende der Zuordnung.
     static bool Valid(int value)=>value is >=0 and <=0xffffff;  // ↳ Nur deckende RGB-Werte sind erlaubt.
     static bool Changed(int? value,int original)=>value is not int tint||Valid(tint)&&tint!=original;  // ↳ Nur echte Farbabweichungen gehören in den Spielstand.
-    internal bool Saved(int id)=>this!=Original&&SecondChair!=false&&Valid(SeatOne)&&Valid(FrameOne)&&Valid(SeatTwo)&&Valid(FrameTwo)&&  // ↳ Nur die Abweichung vom ersten Platz ist als Zusatzwert zulässig.
+    internal bool Saved(int id)=>this!=Original&&Rotation is >=0 and <10&&SecondChair!=false&&Valid(SeatOne)&&Valid(FrameOne)&&Valid(SeatTwo)&&Valid(FrameTwo)&&  // ↳ Nur die Abweichung vom ersten Platz ist als Zusatzwert zulässig.
         Changed(TopTint,OriginalTop)&&Changed(FootTint,OriginalFoot)&&Changed(GrassTint,OriginalPot(Grass,id))&&  // ↳ Bei den Kübeln zählt die ursprüngliche Terrassenkennung.
         Changed(LilacTint,OriginalPot(Lilac,id))&&Changed(WhiteTint,OriginalPot(White,id))&&  // ↳ Jeder weitere Stellplatz wird beim Wiederaufbau genau einmal zugeordnet.
         (GardenOne is null or >0)&&(GardenTwo is null or >0)&&(GardenOne==null||GardenOne!=GardenTwo)&&  // ↳ Nur zwei verschiedene tatsächliche Standorte dürfen gleichzeitig belegt sein.

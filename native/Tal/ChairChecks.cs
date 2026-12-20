@@ -748,6 +748,32 @@ public partial class Main{  // ↳ Prüft das Gestaltungswerkzeug direkt am gedr
         yield return 0;yield return 0;  // ↳ Wartet auf die ursprünglichen Modelle und Bedienelemente.
         GD.Print($"OK ZWEISITZE 3D · {GetWindow().Size} · 100 und 120 %, Linksklick, Rechtsklick, Doppelklick, Schirm, zwei Sitze mit gemeinsamer Tür, Abbruch und Laden");  // ↳ Meldet nur die vollständig ausgeführten Durchläufe.
     }  // ↳ Ende der zusätzlichen Einzelwahl.
+    IEnumerable<int> SampleAndPatternChecks(){  // ↳ Zwei getrennte Gruppen mit je zwei baugleichen Stühlen.
+        var farm=Valley.Create(263);farm.F.Money=500;int id=farm.F.Next;  // ↳ Haupt- und Vergleichstisch auf demselben Hof.
+        Must(farm.Build("terrace",new(3,-4),1).Ok&&farm.Build("terrace",new(-7,6)).Ok,"Zwei gleiche Gruppen für Übertragungen");  // ↳ Keine Vorlage im Ausgangshof.
+        LoadWorld(farm);Open("");Paused=true;yield return 0;yield return 0;var cash=V.F.Money;  // ↳ Kosten und Vorschau getrennt nachhalten.
+        Site First()=>V.By(id)!;Site Other()=>V.By(id+1)!;  // ↳ Immer die aktuelle Terrassenversion prüfen.
+        foreach(bool accept in new[]{false,true}){  // ↳ Den ersten Versuch abbrechen, erst den zweiten bezahlen.
+            InspectPiece(id,1,false);yield return 0;Hit("Stuhl gestalten");yield return 0;Hit("Lasur Honig");yield return 0;Hit("Lasur aufnehmen");yield return 0;  // ↳ Der Ausgangsstuhl bleibt unberührt.
+            InspectPiece(id+1,1,true);yield return 0;Hit("Stuhl gestalten");yield return 0;  // ↳ Anderer Tisch, gleiche Teilnummer.
+            Hit("Stuhl Gestell");yield return 0;Must(Ui.Locked("Lasur übertragen"),"Metall verweigert die Sitzlasur");  // ↳ Keine stille Übernahme zwischen Materialien.
+            Hit("Stuhl Sitzfläche");yield return 0;Hit("Lasur übertragen");yield return 0;yield return 0;  // ↳ Nur die Vorschau des angewählten Stuhls.
+            Must(First().Chairs==null&&Other().Chairs==null&&V.F.Money==cash,"Unbezahlte Farbprobe");  // ↳ Drei weitere Stücke bleiben unberührt.
+            Hit(accept?"Stuhl beauftragen":"Lasur abbrechen");yield return 0;yield return 0;  // ↳ Eine Freigabe färbt nur die Sitzfläche.
+            Must(First().Chairs==null&&Other().Chairs==(accept?new ChairFinish(SeatOne:0xc48639):null)&&V.F.Money==cash-(accept?.73m:0),"Alle Gestelle sowie drei weitere Sitzflächen unverändert");  // ↳ Der Abbruch kostet nichts.
+        }  // ↳ Dieselbe Farbe ist nur einmal bezahlt.
+        var original=First();var marked=Other();cash=V.F.Money;  // ↳ Der gespeicherte Anstrich gehört zum Vergleichshof.
+        InspectPiece(id,0,false);yield return 0;Hit("Schirm gestalten");yield return 0;Hit("Lasur Honig");yield return 0;Hit("Schirm Muster");yield return 0;  // ↳ Eigenes Muster auf den Stoffbahnen.
+        Hit("Mustermaßstab");yield return 0;Hit("Musterdrehung");yield return 0;Hit("Schirmvorlage speichern");yield return 0;Ui.AuditFaces();  // ↳ Auf 2× und 36 Grad wechseln.
+        Hit("Lasur abbrechen");yield return 0;LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));Paused=true;Open("");yield return 0;yield return 0;  // ↳ Die Vorlage bleibt ohne bezahlten Anstrich.
+        var style=V.S.ParasolTemplate!;  // ↳ Die zehn Bahnen gegen eine unabhängig ausgerechnete Folge halten.
+        Must(style is {Wide:true,Rotation:1}&&Enumerable.Range(0,10).All(i=>style.Primary(i)==("1110011001"[i]=='1'))&&V.F.Money==cash&&First()==original&&Other()==marked,"Mustermaßstab und Drehwinkel getrennt vom Kauf");  // ↳ Sechs geänderte Bahnen.
+        InspectPiece(id+1,0,false);yield return 0;Hit("Schirm gestalten");yield return 0;Hit("Schirm Muster");yield return 0;Hit("Schirmvorlage laden");yield return 0;yield return 0;  // ↳ Ein anderer Schirm bekommt die Vorschau.
+        Must(Ui.ParasolDraft is {ChangedPanels:6,Ml:420,Price:4.54m}&&Other()==marked&&V.F.Money==cash,"Sechs Bahnen vor Auftrag");  // ↳ Sechsmal 0,56 m² und 70 ml.
+        Hit("Schirm beauftragen");yield return 0;yield return 0;LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));Paused=true;Open("");yield return 0;yield return 0;  // ↳ Nach dem Auftrag nochmals neu laden.
+        Must(Other().ChairColours.Style(id+1)==style&&Other().ChairColours.SeatOne==0xc48639&&First()==original&&V.F.Money==cash-4.54m,"Ziel, Farben und Kosten nach Laden");  // ↳ Keine versehentliche Änderung am Ausgangsschirm.
+        GD.Print("OK MUSTERTRANSFER 3D · vier Sitze, Metall gesperrt, Abbruch, Einzelwahl, Muster 2× um 36° gedreht, sechs Bahnen für 4,54 € nach Laden");  // ↳ Anzeige, Wirkung und Abrechnung gemeinsam.
+    }  // ↳ Die ursprüngliche Terrassenauswahl bleibt unabhängig.
     IEnumerable<int> PatioPieceChecks(){  // ↳ Mit Weltklick durch die Preisanzeige und wieder zurück zur Terrasse.
         var farm=Valley.Create(263);farm.F.Money=500;int id=farm.F.Next;  // ↳ Spielbarer Hof mit benachbarter Vergleichsgruppe.
         Must(farm.Build("terrace",new(3,-4),1).Ok&&farm.Build("terrace",new(-7,6)).Ok,"Zwei gleiche Gruppen für Tisch und Kübel");  // ↳ Ausgangspreis 96 Euro.
@@ -890,6 +916,7 @@ public partial class Main{  // ↳ Prüft das Gestaltungswerkzeug direkt am gedr
             foreach(int frame in GardenChairChecks(id))yield return frame;  // ↳ Prüft den bereits gekennzeichneten Stuhl am eigenen Standort außerhalb der Terrasse.
             foreach(int frame in GardenParasolChecks(id))yield return frame;  // ↳ Der Schirm desselben Tisches folgt nach der Rückkehr beider Sitze.
             foreach(int frame in TwinSeatChecks())yield return frame;
+            foreach(int frame in SampleAndPatternChecks())yield return frame;  // ↳ Unterschiedliche Gruppen und Materialien trennen.
             foreach(int frame in PatioPieceChecks())yield return frame;  // ↳ Bestehende Stuhlprobe um Tisch und drei Kübel ergänzen.  // ↳ Ergänzt die Einzelproben um zwei Sitze am selben Zugang mit freiem Schirm.
             var found=Ui.FaceIssues.Except(issues).ToArray();Must(found.Length==0,string.Join(" / ",found));  // ↳ Untersucht Beschriftungen und Bedienflächen.
             GD.Print($"OK STUHLFARBEN 3D · {GetWindow().Size} · {targets} Ziele · zwei Tische, getrennte Teile, Pipette, Abbruch, 2,17 €, Modellwechsel und 22° nach Laden");  // ↳ Kennzeichnet den erfolgreich geprüften Ablauf.

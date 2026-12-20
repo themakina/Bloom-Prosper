@@ -48,8 +48,11 @@ public partial class Hud  // ↳ Nutzt Tastatur, Skalierung und Sperrgründe des
     (Site Terrace,int Target,ChairPart Part,int Rgb)? chairSample;  // ↳ Eine mitgenommene Farbe ist keine bezahlte Lasur und kein gespeicherter Entwurf.
     internal bool CarryChairSample(Site table,int part){  // ↳ Meldet nur eine tatsächlich übernommene Farbprobe an den Kartenwechsel zurück.
         chairSample=null;  // ↳ Ein Wechsel ohne gültige Probe verwirft jede ältere Übergabe.
-        if(chairPaint is not {Number:1 or 2} from||part is not (1 or 2)||part==from.Number||!ReferenceEquals(from.Before,table))return false;  // ↳ Nur das andere Möbel desselben unveränderten Tisches ist ein gültiges Ziel.
+        if(chairPaint is not {} from||part==from.Number&&ReferenceEquals(from.Before,table)||!ReferenceEquals(V.By(from.Before.Id),from.Before))return false;  // ↳ Ein absichtlich angeklicktes Teil einer anderen Terrasse ist ebenfalls zulässig.  // ↳ Nur das andere Möbel desselben unveränderten Tisches ist ein gültiges Ziel.
         if(sampledWood is not int rgb||sampledPart is not ChairPart material)return false;  // ↳ Ohne aufgenommene Farbe bleibt die gewöhnliche Kameraführung bestehen.
+        if(ChairFinish.Kind(from.Number)!=ChairFinish.Kind(part)){  // ↳ Falsches Material niemals übertragen.
+            App.Tell($"Die Pipette enthält {material}. Wähle ein gleiches Teil.");return false;  // ↳ Auch bei gleicher Grundfarbe keine andere Oberfläche streichen.
+        }  // ↳ Bei gleicher Bauart prüft die Farbpalette zusätzlich die Fläche.
         chairSample=(table,part,material,rgb);return true;  // ↳ Erst Übertragen wendet die Farbe als Vorschau auf das passende Material an.
     }  // ↳ Schließt die Übergabe zwischen den Einzelkarten ab.
     void ReceiveChairSample(Site site,int number){  // ↳ Eine fremde Terrasse oder ein ersetztes Möbel dürfen keine Farbprobe erben.

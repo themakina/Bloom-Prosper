@@ -100,11 +100,11 @@ Persea americana · Lauraceae
 <a id="fl-010"></a>
 ## Azalee
 
-FL-010 · Gattung / Gruppe · Katalogisiert
+FL-010 · Art · Katalogisiert
 
-Rhododendron · Ericaceae · Sammelbezeichnung innerhalb der Rhododendren. · Giftig
+Rhododendron periclymenoides · Ericaceae · Wildazalee als Beispiel für die Azaleen. · Giftig
 
-**Belege** [flora:gifts](Quellen.md#flora-gifts)
+**Belege** [flora:gifts](Quellen.md#flora-gifts) · [flora:ncsu010](Quellen.md#flora-ncsu010)
 
 <a id="fl-011"></a>
 ## Baldrian
@@ -277,13 +277,13 @@ Cichorium intybus · Asteraceae · Brüsseler Salat
 <a id="fl-029"></a>
 ## Chili
 
-FL-029 · Gattung / Gruppe · Katalogisiert
+FL-029 · Art · Katalogisiert
 
-Capsicum · Solanaceae
+Capsicum chinense · Solanaceae · Beispiel Habanero. Andere Chilis können zu anderen Arten gehören.
 
 **Siehe auch** [Bhut Jolokia Red](sort.md#sort.bhutjolokiared) · [Lemon Drop](sort.md#sort.lemondrop) · [Trinidad Moruga Scorpion](sort.md#sort.trinidadmorugascorpion)
 
-**Belege** [flora:auftrag](Quellen.md#flora-auftrag)
+**Belege** [flora:ncsu029](Quellen.md#flora-ncsu029)
 
 <a id="fl-030"></a>
 ## Chinakohl
@@ -1345,13 +1345,13 @@ Brassica rapa · Brassicaceae · Pakchoi,Bok Choy
 <a id="fl-143"></a>
 ## Paprika
 
-FL-143 · Gattung / Gruppe · Katalogisiert
+FL-143 · Art · Katalogisiert
 
-Capsicum · Solanaceae
+Capsicum annuum · Solanaceae · Beispiel Gemüsepaprika. Die Art umfasst auch scharfe Formen.
 
 **Siehe auch** [California Wonder](sort.md#sort.californiawonder) · [Pusztagold](sort.md#sort.pusztagold) · [Yolo Wonder B](sort.md#sort.yolowonderb)
 
-**Belege** [flora:auftrag](Quellen.md#flora-auftrag)
+**Belege** [flora:ncsu143](Quellen.md#flora-ncsu143)
 
 <a id="fl-144"></a>
 ## Pastinake
@@ -1447,11 +1447,11 @@ Vaccinium vitis-idaea · Ericaceae
 <a id="fl-153"></a>
 ## Quendel
 
-FL-153 · Gattung / Gruppe · Katalogisiert
+FL-153 · Art · Katalogisiert
 
-Thymus · Lamiaceae · Wilder Thymian
+Thymus serpyllum · Lamiaceae · Wilder Thymian · Hier der Sand-Thymian.
 
-**Belege** [flora:auftrag](Quellen.md#flora-auftrag)
+**Belege** [flora:ncsu153](Quellen.md#flora-ncsu153)
 
 <a id="fl-154"></a>
 ## Queller
@@ -1516,11 +1516,11 @@ Rheum · Polygonaceae
 <a id="fl-160"></a>
 ## Rhododendron
 
-FL-160 · Gattung / Gruppe · Katalogisiert
+FL-160 · Art · Katalogisiert
 
-Rhododendron · Ericaceae · Alpenrose · Giftig
+Rhododendron catawbiense · Ericaceae · Alpenrose · Als Beispiel der Catawba-Rhododendron. · Giftig
 
-**Belege** [flora:gifts](Quellen.md#flora-gifts)
+**Belege** [flora:gifts](Quellen.md#flora-gifts) · [flora:ncsu160](Quellen.md#flora-ncsu160)
 
 <a id="fl-161"></a>
 ## Ringelblume
@@ -1842,13 +1842,13 @@ Abies · Pinaceae
 <a id="fl-194"></a>
 ## Thymian
 
-FL-194 · Gattung / Gruppe · Katalogisiert
+FL-194 · Art · Katalogisiert
 
-Thymus · Lamiaceae
+Thymus vulgaris · Lamiaceae · Hier der Echte Thymian.
 
 **Siehe auch** [Winterkönig](sort.md#sort.winterkoenig)
 
-**Belege** [flora:auftrag](Quellen.md#flora-auftrag)
+**Belege** [flora:ncsu194](Quellen.md#flora-ncsu194)
 
 <a id="fl-195"></a>
 ## Tomate

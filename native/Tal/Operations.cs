@@ -69,7 +69,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         if(!ChairFinish.Piece(part)||V.By(id) is not {Owner:0,Kind:"terrace"} site){  // ↳ Bei einem alten Treffer niemals auf ein anderes Objekt ausweichen.
             Tell("Wähle ein Möbelstück deiner Terrasse.");return;  // ↳ Die vorhandene Auswahl bleibt unangetastet.
         }  // ↳ Ende der Zielprüfung.
-        if(Ui.CarryChairSample(site,part)&&(site.ChairColours.Garden(1)!=null||site.ChairColours.Garden(2)!=null))focus=true;  // ↳ Nach dem Schließen der Ursprungsvorschau bleibt der angeklickte entfernte Sitz im Bild.
+        if(Ui.CarryChairSample(site,part)&&(Target!=site||part>=ChairFinish.Table||site.ChairColours.Garden(1)!=null||site.ChairColours.Garden(2)!=null))focus=true;  // ↳ Nach dem Schließen der Ursprungsvorschau bleibt der angeklickte entfernte Sitz im Bild.
         Inspect(id,false);TerracePart=part;  // ↳ Erst nach dem Öffnen das einzelne Möbelstück auswählen.
         if(!focus)return;  // ↳ Ein einfacher Klick lässt die Kamera stehen.
         var centre=WorldView.PieceCentre(V.FurnitureLocation(site,part),part);  // ↳ Die Kamera folgt dem tatsächlichen Möbel, auch wenn die anderen Teile längst im Garten stehen.

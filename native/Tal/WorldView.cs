@@ -9,9 +9,9 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
     readonly record struct ModelGrowth(string? Crop,int? Density,int Stage,bool? Weed,int Season,string? Cultivar,  // ↳ Liest den Bewuchs, ohne das veränderliche Beet zu speichern.
         int? TreeStage,int? Fruit,int Rings,int Cut);  // ↳ Fruchtansatz, Zuwachs und Rückschnitt ändern den Baum unabhängig voneinander.
     readonly record struct SeatSurface(int Seat,int Frame,ChairPose? Position);  // ↳ Erfasst die am jeweiligen Standort sichtbaren Farben und die Lage am Tisch.
-    readonly record struct ShadeSurface(int Cloth,int Pole,int Contrast,ParasolPattern Pattern,bool Folded){  // ↳ Ein Stellungswechsel verlangt auch bei unveränderter Farbe das passende Modell.
+    readonly record struct ShadeSurface(int Cloth,int Pole,int Contrast,ParasolPattern Pattern,bool Folded,int Rotation,bool Wide){  // ↳ Ein Stellungswechsel verlangt auch bei unveränderter Farbe das passende Modell.
         public static ShadeSurface For(ChairFinish c,int table)=>new(c.Cloth??ChairFinish.OriginalCloth(table),c.Pole??ChairFinish.OriginalPole,  // ↳ Die Herkunft des Schirms bestimmt seinen ursprünglichen Farbton.
-            c.Contrast??ParasolStyle.DefaultContrast,c.Pattern??ParasolPattern.Wechsel,c.Folded);  // ↳ Schirm und Markierung behalten ihre Herkunft am Tisch wie auf der Wiese.
+            c.Contrast??ParasolStyle.DefaultContrast,c.Pattern??ParasolPattern.Wechsel,c.Folded,c.Rotation,c.Wide);  // ↳ Schirm und Markierung behalten ihre Herkunft am Tisch wie auf der Wiese.
     }  // ↳ Die Vorschau und der bestätigte Zustand nutzen dieselbe Auswahl.
     readonly record struct ChairSurface(SeatSurface? First,SeatSurface? Second,ShadeSurface? Shade,int? Top=null,int? Foot=null,int? Grass=null,int? Lilac=null,int? White=null){  // ↳ Ausgelagerte Stücke fehlen im Modell des Tischs.
         public static ChairSurface Outside(ChairFinish c,int n,int table)=>n switch{  // ↳ Der eigene Standort bringt Lage und Drehung bereits mit.

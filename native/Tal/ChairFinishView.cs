@@ -234,20 +234,24 @@ public partial class Hud{  // ↳ Teilt den Farbmischer mit der bestehenden Haus
         Pattern(0,"Wechsel",ParasolPattern.Wechsel);Pattern(1,"Paare",ParasolPattern.Paare);Pattern(2,"Hälften",ParasolPattern.Haelften);  // ↳ Nutzt in der Anzeige die deutsche Schreibweise.
         void Colours(float y,string label,ParasolStyle sample){  // ↳ Zeigt zehn Bahnen ohne Verfälschung durch das Tageslicht.
             string name=sample.Pattern==ParasolPattern.Haelften?"Hälften":sample.Pattern.ToString();  // ↳ Schreibt das Muster auch bei identischen Farbtönen aus.
-            T($"{label} · {name}",Left,y,Span,16,Ink,false,true);  // ↳ Die Beschriftung unterscheidet die gespeicherte Wahl vom Entwurf.
-            for(int i=0;i<10;i++)WoodSample(Left+15+35*i,y+26,sample.Colour(i));  // ↳ Die Reihenfolge entspricht den tatsächlichen Bahnen am Schirm.
+            T($"{label} · {name} · {(sample.Wide?2:1)}× · {sample.Rotation*36}°",Left,y,Span,15,Ink,false,true);  // ↳ Die Beschriftung unterscheidet die gespeicherte Wahl vom Entwurf.
+            for(int i=0;i<10;i++)WoodSample(Left+15+35*i,y+22,sample.Colour(i));  // ↳ Die Reihenfolge entspricht den tatsächlichen Bahnen am Schirm.
         }  // ↳ Ende der Farbfolge.
-        Colours(361,"Entwurf",style);  // ↳ Die obere Reihe folgt jeder Änderung am Stoff.
+        Button(Left,346,169,35,style.Wide?"Maßstab 2×":"Maßstab 1×",()=>ChooseFabric(plan,style with{Wide=!style.Wide}),  // ↳ Ohne Mehrverbrauch zwischen zwei Breiten wechseln.
+            size:15,control:"Mustermaßstab",advice:"1× zeigt das ganze Muster. 2× verdoppelt die Breite der fünf inneren Bahnen.");  // ↳ Andersfarbige Bahnen kosten erst nach der Freigabe.
+        Button(Left+177,346,169,35,$"Drehen · {style.Rotation*36}°",()=>ChooseFabric(plan,style with{Rotation=(style.Rotation+1)%10}),  // ↳ Um genau eine Bahn zur nächsten Lage wechseln.
+            size:15,control:"Musterdrehung",advice:"Dreht das Stoffmuster um 36°. Der Schirm selbst bleibt stehen.");  // ↳ Keine Verschiebung des Fußes.
+        Colours(398,"Entwurf",style);  // ↳ Die obere Reihe folgt jeder Änderung am Stoff.
         var saved=S.ParasolTemplate;  // ↳ Die Vorlage ist an diesen Hof und nicht an einen bestimmten Tisch gebunden.
-        if(saved!=null)Colours(425,"Hofvorlage",saved);  // ↳ Beim Laden übernimmt der Spieler immer beide Farben und das Muster.
-        else T("Noch keine Hofvorlage",Left,435,Span,16,Fade);  // ↳ Ohne gespeicherte Wahl bleibt das Laden gesperrt.
-        Button(Left,475,169,38,saved==null?"Speichern":"Ersetzen",()=>{  // ↳ Kennzeichnet das Überschreiben der einen Vorlage ausdrücklich.
+        if(saved!=null)Colours(450,"Hofvorlage",saved);  // ↳ Beim Laden übernimmt der Spieler immer beide Farben und das Muster.
+        else T("Noch keine Hofvorlage",Left,463,Span,16,Fade);  // ↳ Ohne gespeicherte Wahl bleibt das Laden gesperrt.
+        Button(Left,495,169,38,saved==null?"Speichern":"Ersetzen",()=>{  // ↳ Kennzeichnet das Überschreiben der einen Vorlage ausdrücklich.
             if(ParasolDraft==plan&&S.ParasolTemplate==saved)App.Act(V.SaveParasolTemplate(plan));  // ↳ Speichert ohne Zahlung und ohne den Entwurf zu schließen.
         },size:16,control:"Schirmvorlage speichern",advice:"Speichert Farben und Muster kostenlos für diesen Hof. Die Vorlage bleibt auch nach Abbrechen erhalten.");  // ↳ Trennt die Vorlage von der kostenpflichtigen Ausführung.
-        Button(Left+177,475,169,38,"Vorlage laden",()=>{  // ↳ Öffnet den gespeicherten Stil als unverbindliche Vorschau.
+        Button(Left+177,495,169,38,"Vorlage laden",()=>{  // ↳ Öffnet den gespeicherten Stil als unverbindliche Vorschau.
             if(saved!=null&&S.ParasolTemplate==saved)ChooseFabric(plan,saved);  // ↳ Ersetzt nur den aktuellen Stoffentwurf und lässt den Mast unberührt.
         },blocked:saved==null?"Speichere zuerst einen Entwurf.":null,size:16,control:"Schirmvorlage laden",advice:"Übernimmt beide Farben und das Muster zur Ansicht.");  // ↳ Verlangt vor jeder Zahlung die normale Bestätigung.
-        T("Vorlage speichern und laden ist kostenlos.",Left,534,Span,15,Green);  // ↳ Der Preis darunter gilt nur für die tatsächliche Färbung.
+        // Die Hinweise der Vorlagenknöpfe erklären die kostenlose Übernahme.  // ↳ Der Preis darunter gilt nur für die tatsächliche Färbung.
     }  // ↳ Ende der Musteransicht.
     void SelectChair(Site site,int number,ChairPart part){  // ↳ Ein Wechsel wählt die bezahlte Farbe des neuen Ziels.
         if(App.Panel!="info"||!ReferenceEquals(App.Target,site)||site is not {Kind:"terrace",Owner:0}||App.TerracePart!=number||ChairDraft!=null)return;  // ↳ Die Teilwahl gehört zur aktuellen Objektkarte.
@@ -263,12 +267,13 @@ public partial class Hud{  // ↳ Teilt den Farbmischer mit der bestehenden Haus
         if(stainDirty){View.ShowChair(plan);stainDirty=false;}  // ↳ Fasst mehrere Reglerbewegungen eines Bildes zusammen.
         bool shade=plan.Number==ChairFinish.Parasol;  // ↳ Im selben Fenster gibt es zwei Plätze und einen Schirm.
         Side("Vorschau",plan.Target+" gestalten",630);  // ↳ Material und Farbe beziehen sich auf das direkt angeklickte Möbel.
-        bool hasSample=plan.Number is 1 or 2&&sampledWood!=null;  // ↳ Bietet die Zielansicht nur bei einer vorliegenden Stuhlprobe an.
+        bool hasSample=sampledWood!=null;  // ↳ Auch Platte, Fuß, Stoff und Keramik lassen sich gezielt übertragen.  // ↳ Bietet die Zielansicht nur bei einer vorliegenden Stuhlprobe an.
         T(PartLabel(site,plan.Number),Left,233,hasSample?195:Span,18,Ink,false,true);  // ↳ Lässt den Namen des Ausgangsstuhls neben der Ansichtstaste stehen.
         if(hasSample)Button(Left+202,216,145,36,"Ziel wählen",()=>{  // ↳ Nur die ausdrückliche Wahl ändert den Bildausschnitt.
             if(chairPaint!=plan||App.TerracePart!=plan.Number||!ReferenceEquals(App.Target,plan.Before)||sampledWood==null)return;  // ↳ Ein veralteter Entwurf bewegt die Kamera nicht.
-            View.FrameChairPair(site,panelOrigin.X+194*panelScale>=ScreenSize.X*.5f);  // ↳ Lässt beide Stühle ohne Materialwechsel auswählen.
-        },size:15,control:"Pipettenziel",advice:"Klicke auf den anderen Stuhl und wähle Gestalten. Für die Nahansicht klicke wieder auf Sitzfläche oder Gestell.");  // ↳ Beschreibt die Rückkehr zum Detail.
+            if(plan.Number is 1 or 2)View.FrameChairPair(site,panelOrigin.X+194*panelScale>=ScreenSize.X*.5f);  // ↳ Beide Sitzplätze im bisherigen Blick zeigen.
+            else View.Focus(WorldView.Locate(site),11);  // ↳ Die Gruppe mit den weiteren Kübeln überblicken.  // ↳ Lässt beide Stühle ohne Materialwechsel auswählen.
+        },size:15,control:"Pipettenziel",advice:"Klicke auf ein gleiches Stück im Hof. Wähle unter Gestalten dieselbe Fläche und dann Übertragen.");  // ↳ Beschreibt die Rückkehr zum Detail.
         void Surface(float x,ChairPart part,string advice){  // ↳ Die zweite Reihe zeigt genau die beiden möglichen Oberflächen.
             ChoiceButton(x,259,169,35,part.ToString(),()=>SelectChair(site,plan.Number,part),plan.Part==part,size:16,control:plan.Target+" "+part,advice:advice);  // ↳ Ein Teilwechsel wählt den tatsächlich bezahlten Farbton.
         }  // ↳ Ende der Teilauswahl.

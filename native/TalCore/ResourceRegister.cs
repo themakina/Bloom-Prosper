@@ -86,7 +86,7 @@ public static class ResourceRegister  // ↳ Definiert die Klasse ResourceRegist
         foreach(var e in entries){  // ↳ Entries liefert Gruppen und IDs in sprachunabhängiger Reihenfolge.
             var g=groups[e.Group];  // ↳ Zähler und Quoten beziehen sich auf denselben Kartenbestand.
             string[] cells=[g.Name,g.Cards.ToString(),g.Playable.ToString(),g.Share(g.Playable),g.Complete.ToString(),g.Share(g.Complete),e.Id,e.Name,e.Level.ToString(),e.State,  // ↳ Zeigt die absoluten Mengen neben den Anteilen.
-                string.Join(", ",e.Gaps),string.Join(", ",e.Origins),string.Join(", ",e.Sinks),e.Access,lib.Cards[e.Id].Evidence];  // ↳ Lücken und Verwendungswege bleiben auch ohne Spiel einsehbar.
+                string.Join(", ",e.Gaps),string.Join(", ",e.Origins),string.Join(", ",e.Sinks),e.Access,lib.Cards[e.Id].Evidence is {Length:>0} proof?proof:"–"];  // ↳ Lücken und Verwendungswege bleiben auch ohne Spiel einsehbar.
             if(cells.Any(c=>c.IndexOfAny(['\t','\r','\n'])>=0))throw new InvalidDataException("Ungültige Tabellenspalte bei "+e.Id);  // ↳ Keine Karte darf die Spalten oder nachfolgende Zeilen verschieben.
             text.AppendJoin('\t',cells).Append('\n');  // ↳ Hält die Ausgabe unter Windows und Linux vergleichbar.
         }  // ↳ Ende der Kartenliste.
