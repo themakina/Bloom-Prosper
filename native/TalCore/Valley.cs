@@ -122,6 +122,8 @@ public sealed class State  // ↳ Definiert die Klasse State
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<Blueprint>? Plans;  // ↳ Legt Plans vom Typ List<Blueprint>? an
     public List<FruitTree> Trees=[];  // ↳ Initialisiert Trees mit []
     public int Fallen;  // ↳ Legt Fallen vom Typ int an
+    // Aufgelesenes, noch nicht gesichtetes Fallobst je Baum (BP-034.13). Ohne Eintrag ist die Kiste leer.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<WindfallBox>? Windfall;  // ↳ Alte Spielstände bleiben gültig.
     public List<Site> Sites=[];  // ↳ Initialisiert Sites mit []
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<SiteMark>? Marks;  // ↳ Optionale persönliche Kennzeichen liegen getrennt von Bauplänen und Sitzwahl.
     public List<Parcel> Land=[];  // ↳ Initialisiert Land mit []
@@ -429,7 +431,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(b.Kind=="pond"&&PoolAt(id)!.Total>0)return No("Erst die Fische entnehmen oder abgeben.");  // ↳ Meldet die Ablehnung „Erst die Fische entnehmen oder abgeben.“, falls b.Kind=="pond"&&PoolAt(id)!.Total>0
         if(b.Kind=="coop"&&!S.Flocks.Single(x=>x.Id==id).CanRemove)  // ↳ Meldet die Ablehnung „Der Stall muss vor dem Abbau leer sein.“, falls b.Kind=="coop"&&!S.Flocks.Single(x=>x.Id…
             return No("Der Stall muss vor dem Abbau leer sein.");  // ↳ Meldet die Ablehnung „Der Stall muss vor dem Abbau leer sein.“
-        if(b.Kind=="kitchen"&&Stove(id)!.Batches.Count>0)  // ↳ Meldet die Ablehnung „Erst die Gläser fertigstellen und abholen.“, falls b.Kind=="kitchen"&&Stove(id)!.Batches…
+        if(b.Kind=="kitchen"&&Stove(id)!.Batches.Count+Stove(id)!.Cooled>0)  // ↳ Auch Gläser auf der Abkühlfläche müssen vorher abgeholt sein.
             return No("Erst die Gläser fertigstellen und abholen.");  // ↳ Meldet die Ablehnung „Erst die Gläser fertigstellen und abholen.“
         if(b.Kind=="shed"&&Cold(id)!=null)return No("Erst die Kühlzellen leeren und abbauen.");  // ↳ Meldet die Ablehnung „Erst die Kühlzellen leeren und abbauen.“, falls b.Kind=="shed"&&Cold(id)!=null
         if(b.Kind=="shed"&&F.Free(false)<40*b.Modules)return No($"Im Haus müssen {40*b.Modules} Plätze frei sein.");  // ↳ Ruft No auf, falls b.Kind=="shed"&&F.Free(false)<40*b…
