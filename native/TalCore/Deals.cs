@@ -19,9 +19,9 @@ public readonly record struct DealCycle(int Count,int Every){  // ↳ BP-066.10 
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public int? PartialFrom {get;init;}  // ↳ Ohne Mindestwahl gilt bei erlaubter Teilabholung weiterhin jedes einzelne Stück.
     internal bool FitsPartial(int units,bool allow)=>PartialFrom is not int n||allow&&n>=2&&n<units;  // ↳ Ein Stück und die volle Menge haben schon eigene eindeutige Vertragsformen.
     internal int Threshold(int units,bool allow)=>allow?PartialFrom??1:units;  // ↳ Die Abendplanung, der Ernteweg und die Abrechnung verwenden dieselbe Mindestzahl.
-    [JsonIgnore] public bool Valid=>Count is >=1 and <=Valley.DealWeeks&&Every is >=1 and <=Valley.DealMaxGap&&  // ↳ Anzahl und Abstand gelten unverändert für jeden zulässigen Beginn.
-        (Count>1||Every==Valley.DealEvery)&&(Start is null or (>=1 and <=Valley.DealMaxLead and not Valley.DealLead));  // ↳ Für den Einzeltermin und den üblichen Vorlauf gibt es jeweils nur eine gültige Schreibweise.
-    internal int? BoundUntil(int signed)=>Lead is <3 or >7||Every>7?signed+Lead+Span:null;  // ↳ Neue Zeiträume binden zusätzlich den letzten Tag, alte Belege behalten ihr Format.
+    [JsonIgnore] public bool Valid=>Count is >=1 and <=Valley.DealHorizon&&Every is >=1 and <=Valley.DealMaxGap&&  // ↳ Vor der Berechnung beide Faktoren gegen den Kalender begrenzen.
+        (Count>1||Every==Valley.DealEvery)&&(Start is null or (>=1 and <=Valley.DealMaxLead and not Valley.DealLead))&&Lead+Span<=Valley.DealHorizon;  // ↳ Für den Einzeltermin und den üblichen Vorlauf gibt es jeweils nur eine gültige Schreibweise.
+    internal int? BoundUntil(int signed)=>Lead is <3 or >7||Every>7||Count>Valley.DealWeeks?signed+Lead+Span:null;  // ↳ Neue Zeiträume binden zusätzlich den letzten Tag, alte Belege behalten ihr Format.
     [JsonIgnore] public int Span=>(Count-1)*Every;  // ↳ Zeit zwischen erster und letzter Abholung.
     [JsonIgnore] public bool Weekly=>Count>1&&Every==Valley.DealEvery;  // ↳ Bei kürzeren Abständen bezeichnet eine Zeile einen Termin, keine Woche.
     public string Label(int number)=>Weekly?$"Woche {number}":$"Termin {number}";  // ↳ Verwendet dieselbe Nummerierung im Hofbuch und im Dorfhandel.
@@ -113,7 +113,7 @@ public sealed record DealTrip(int Needed,double Remaining,double? Minutes,string
 public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 {  // ↳ Beginn von Valley
     public const int DealWeeks=4,DealEvery=7,DealLead=3;  // ↳ Unverändert vier Termine im Wochenabstand ab dem dritten Folgetag.
-    public const int DealMaxLead=28,DealMaxGap=28;  // ↳ Der letzte Abend liegt spätestens 112 Tage nach der Zusage und damit innerhalb der Tagesberichte.
+    public const int DealMaxLead=28,DealMaxGap=28,DealHorizon=112;  // ↳ Der letzte Abend liegt spätestens 112 Tage nach der Zusage und damit innerhalb der Tagesberichte.
     public const decimal DealPenaltyShare=.25m,DealBonusShare=.1m;  // ↳ Legt DealPenaltyShare, DealBonusShare vom Typ decimal an
     readonly record struct DealStamp(string Buyer,string K,int Units,int Grade,int Signed,int Next,int Done,int Missed,  // ↳ Bindet Vertrag und bereits abgerechnete Termine an diesen Hof.
         decimal Price,decimal Penalty,decimal Bonus,DealCycle? Cycle,DealRate? Rate,ImmutableList<DealPickup>? Pickups,ImmutableList<int>? LimitedDays,bool AllowPartial,DealNotice? Notice);  // ↳ Auch den Grund für ausgefallene Abholungen an die tatsächliche Abrechnung binden.
@@ -304,7 +304,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     public DealTerms DealQuote(string k,DealCycle schedule,bool allowPartial=false,int grade=1,int? quantity=null,string? buyer=null){  // ↳ Ein weiterer Vertrag verlangt die ausdrückliche Wahl seines Abnehmers.
         if(grade is <0 or >2)return Refuse("Wähle B, A oder Premium als Mindestgüte.");  // ↳ Ungültige Güten vor jeder Markt- und Bestandsabfrage abweisen.
         DealTerms Refuse(string why)=>new("",k??"",0,1,0,0,0,0,0,0,0,"",why);  // ↳ Definiert die lokale Funktion Refuse
-        if(!schedule.Valid)return Refuse("Wähle 1 bis 4 Termine und für Vorlauf und Abstand jeweils 1 bis 28 Tage.");  // ↳ Unzulässige Eingaben vor jeder Terminrechnung verwerfen.
+        if(!schedule.Valid)return Refuse("Vorlauf und Abstand je 1 bis 28 Tage. Letzte Abholung spätestens in 112 Tagen.");  // ↳ Unzulässige Eingaben vor jeder Terminrechnung verwerfen.
         if(F.Day>int.MaxValue-schedule.Lead-schedule.Span)return Refuse("Die Abholung liegt außerhalb des Kalenders.");  // ↳ Auch die letzte Abholung nach längerem Vorlauf muss in den Kalender passen.
         if(k==null||!Content.Goods.ContainsKey(k)||!Produce(k))return Refuse("Unbekannte Ware.");  // ↳ Liefert Refuse("Unbekannte Ware."), falls k==null||!Content.Goods.ContainsKey(k…
         if((buyer??DealBuyer(k)) is not {} id||!Content.Buyers.TryGetValue(id,out var b)||!b.Wants.Contains(k))return Refuse("Kein passender Vertragspartner für diese Ware.");  // ↳ Nur Betriebe mit tatsächlichem Bedarf sind wählbar.
@@ -524,7 +524,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     }  // ↳ Ende der Abholprüfung.
 
     internal bool ValidDeal(){  // ↳ Nutzt für Haus und Abnehmer dieselbe Zuordnung wie die echte Abholung.
-        if(S.FurtherDeals!=null&&(S.Deal==null||S.FurtherDeals.Count is <1 or >112||S.FurtherDeals.Any(d=>d==null)))return false;  // ↳ Heute und höchstens 112 weitere Abende können im belegbaren Zeitraum offen sein.
+        if(S.FurtherDeals!=null&&(S.Deal==null||S.FurtherDeals.Count is <1 or >DealHorizon||S.FurtherDeals.Any(d=>d==null)))return false;  // ↳ Heute und höchstens 112 weitere Abende können im belegbaren Zeitraum offen sein.
         int last=0;HashSet<int> days=[];  // ↳ Prüft bereits verstrichene und ausstehende Abende aller noch aktiven Zusagen.
         foreach(var d in Contracts){  // ↳ Jeder geladene Vertrag muss für sich gültig und zeitlich eindeutig sein.
             if(d.Next<=last||!ValidAgreement(d))return false;  // ↳ Eine vertauschte Reihenfolge könnte die tatsächliche Mitternachtsabrechnung verhindern.

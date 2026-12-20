@@ -533,6 +533,26 @@ static class DealTests  // ↳ Definiert die Klasse DealTests
         }  // ↳ Ende der Abrechnungsvarianten.
         Console.WriteLine("OK ABHOLMENGE · 1 bis 8 je Abend, erste Lücke, Preisaufschlüsselung, zwei Abende mit und ohne Teilmenge nach Laden");  // ↳ Nur nach vollständiger Kassenprüfung ausgeben.
     }  // ↳ Ende der Mengenprobe.
+    static void FullCalendar(){  // ↳ Zwei Verträge belegen alle 112 Abende im gesicherten Rechnungszeitraum.
+        var v=Valley.Create(263);v.F.Money=200;const string k="pumpkin";var first=new DealCycle(56,2){Start=1,Spot=true};  // ↳ Das Gasthaus holt an den geraden Tagen ab.
+        var daily=new DealCycle(112,1){Start=1};var all=v.DealQuote(k,daily);  // ↳ Ein Einzelvertrag ist ebenfalls bis zum letzten nachprüfbaren Abend möglich.
+        Check(all.Ok&&all.Weeks.Count==112&&all.Last==113&&all.Rate!.BoundUntil==113&&!v.DealQuote(k,daily with{Start=2}).Ok,"112 volle Abende und ein Tag zu viel");  // ↳ Keine Zusage nach Ende der belegbaren Preisgeschichte.
+        var inn=v.DealQuote(k,first,true,quantity:1,buyer:"inn");Good(v.SignDeal(inn));  // ↳ Die Stückmenge bleibt unabhängig vom Abstand.
+        var mill=v.DealQuote(k,new(56,2){Start=2},quantity:1,buyer:"mill");Good(v.SignDeal(mill));  // ↳ An jedem anderen Abend empfängt die Mühle die Ware.
+        Check(!v.DealQuote(k,new(1,7){Start=28},quantity:1,buyer:"mill").Ok,"Auch später belegte Abende gesperrt");  // ↳ Der lange Kalender darf keine doppelte Übergabe anbieten.
+        Good(v.Finish());v=Reload(v);decimal cash=v.F.Money;int bytes=0;  // ↳ Der Abschlusstag selbst bleibt ohne Lieferung.
+        for(int day=2;day<=113;day++){  // ↳ Die letzte Zahlung prüft die älteste noch gespeicherte Preisgrundlage.
+            var d=v.Deal!;Check(d.Next==day&&d.Buyer==(day%2==0?"inn":"mill"),"Abwechselnder Käufer am Tag "+day);  // ↳ Nach Laden dieselbe Zuordnung erhalten.
+            Supply(v,k,1,1);cash+=v.PickupPrice(d)+(day>=112?d.Bonus:0);Good(v.Finish());  // ↳ Erst an den beiden letzten Abenden fällt je ein Bonus an.
+            Check(v.Stock==0&&v.F.Money==cash,"Eine Ware und eine Zahlung am Tag "+day);  // ↳ Die Einnahmen dürfen weder nachgeholt noch doppelt gebucht werden.
+            if(day is 65 or 111 or 112 or 113){  // ↳ Kurzen Warenbelegspeicher und äußerste Tagesberichtsgrenze überqueren.
+                var image=ValleyStore.Encode(v);bytes=Math.Max(bytes,image.Length);v=ValleyStore.Decode(image);  // ↳ Nach Abschluss eines Käufers den anderen selbständig weiter beliefern.
+                Check(ValleyStore.Encode(v).SequenceEqual(image)&&v.F.Money==cash,"Unveränderter Hof nach langem Lieferplan");  // ↳ Kein erneutes Einziehen von Geld, Ware oder Bonus.
+            }  // ↳ Ende der gespeicherten Zwischenstände.
+        }  // ↳ Ende des vollen Abholkalenders.
+        Check(v.Deal==null&&v.F.Reports.Count==112,"Beide langen Verträge geschlossen");  // ↳ Der ursprüngliche Unterschriftstag fällt erst jetzt aus dem Berichtsbestand.
+        Console.WriteLine($"OK ABHOLJAHR · 112 Abende, zweimal 56 Abholungen im Wechsel, zwei Schlussboni, höchstens {bytes} Byte in vier Zwischenständen");  // ↳ Messwert statt pauschaler Größenannahme.
+    }  // ↳ Ende des Kalendervergleichs.
     static void MarketNights(){  // ↳ Die Tageszahlung unabhängig vom Angebotspreis mit echten Marktbewegungen vergleichen.
         const string k="pumpkin";  // ↳ Kürbisse lassen sich am selben Abend in jeder Güte frisch bereitstellen.
         foreach(int grade in new[]{0,1,2})foreach(bool partial in new[]{false,true}){  // ↳ Alle Klassen mit vollem und mit anteiligem Absatz.
@@ -710,7 +730,7 @@ static class DealTests  // ↳ Definiert die Klasse DealTests
             Check(Reload(sample).Deal?.Schedule==cycle&&sample.RemainingDealWeeks().SequenceEqual(q.Weeks),"Laufende Folge nach Laden");  // ↳ Vergleicht die Vorschau mit dem unterschriebenen Plan.
         }  // ↳ Ende der vollen Auswahl.
         Check(plans==22&&before.SequenceEqual(ValleyStore.Encode(v)),"Auswahl verändert nichts");  // ↳ Auch wiederholte Vorschauen sind rein lesend.
-        foreach(var invalid in new DealCycle[]{new(0,7),new(5,2),new(1,2),new(2,0),new(4,29),new(int.MaxValue,int.MinValue)})  // ↳ Unzulässige Eingaben werden nie zur Berechnung von Fristen benutzt.
+        foreach(var invalid in new DealCycle[]{new(0,7),new(5,28),new(113,1),new(1,2),new(2,0),new(4,29),new(int.MaxValue,int.MinValue)})  // ↳ Unzulässige Eingaben werden nie zur Berechnung von Fristen benutzt.
             Check(!v.DealQuote(k,invalid).Ok&&!v.SignDeal(ordinary with{Schedule=invalid}).Ok,"Ungültige Folge abweisen");  // ↳ Die erneute Bestätigung prüft dieselben Grenzen.
         var stale=v.DealQuote(k,new(3,2));  // ↳ Zwei Vorschauen mit gleichem Preis und verschiedener Fälligkeit.
         Check(!v.SignDeal(stale with{Schedule=new(3,1)}).Ok&&!v.SignDeal(stale with{Need=1}).Ok&&before.SequenceEqual(ValleyStore.Encode(v)),"Geänderte Termine ohne Buchung abgewiesen");  // ↳ Preisgleichheit reicht nicht für eine Zusage.
@@ -1091,6 +1111,7 @@ static class DealTests  // ↳ Definiert die Klasse DealTests
         MissedBeforeRepayment();  // ↳ Prüft gleichzeitig fällige Lieferung und Rate.
         MinimumGrade();  // ↳ Prüft die Gütewahl vor dem Standardablauf.
         Quantities();  // ↳ Prüft die vereinbarte Stückzahl vor den unterschiedlichen Vorlaufzeiten.
+        FullCalendar();  // ↳ Die vollständige belegbare Laufzeit ohne überlappende Abende prüfen.
         MarketNights();  // ↳ Variable Erlöse getrennt vom unveränderten Festpreis prüfen.
         EndAfterNext();  // ↳ Die Kündigung beendet nur die gewählte Zusage nach dem nächsten Abend.
         ParallelPickups();  // ↳ Prüft konkurrierende Ware einschließlich der tatsächlichen Geldbewegung.

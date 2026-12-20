@@ -188,6 +188,23 @@ public partial class Main  // ↳ Definiert die Klasse Main
         LoadWorld(original);yield return 0;  // ↳ Die vorhandene Probe setzt vor der tatsächlichen Aussaat fort.
         GD.Print("OK SAATFROST 3D · vier Abende vor der Aussaat, Frost und Güte B, Vergleich mit A, Laden, keine Buchung");  // ↳ Nur nach beiden vollständigen Folgen ausgeben.
     }  // ↳ Ende des Vergleichs im Saatplan.
+    IEnumerable<int> LongSeriesChecks(){  // ↳ Eine lange Vertragsfolge bleibt in derselben Karte seitenweise lesbar.
+        phase="Abholjahr";int previous=Desk.Text;Desk.Text=120;LoadWorld(Valley.Create(263));yield return 0;  // ↳ Die Bedienelemente werden bei großer Schrift geprüft.
+        V.F.Money=200;var before=ValleyStore.Encode(V);Open("village");yield return 0;if(!Ui.DealView){Hit("Liefervertrag");yield return 0;}  // ↳ Die längste Folge beginnt morgen.
+        Choose("price-history",Array.IndexOf(Valley.Content.Goods.Keys.Where(Valley.Produce).ToArray(),"pumpkin"));yield return 0;  // ↳ Einen tatsächlich gefragten Artikel auswählen.
+        Choose("deal.first",0);yield return 0;Choose("deal.interval",0);yield return 0;Choose("deal.count",111);yield return 0;  // ↳ Den längsten täglich belegbaren Zeitraum ausnutzen.
+        var pages=Ui.Widget<OptionButton>("deal.page");Ui.AuditPremium();  // ↳ Die Seitenwahl liegt außerhalb der bisherigen Bedientasten.
+        Must(Ui.DealRows.Count==112&&pages.ItemCount==28&&pages.GetItemText(0).Contains("Lücke")&&Ui.Widget<OptionButton>("deal.first").ItemCount==1&&Ui.Widget<OptionButton>("deal.interval").ItemCount==1,"112 Abende und kein unbelegbarer Folgetag");  // ↳ Nur ein täglicher Beginn am Folgetag füllt den ganzen Zeitraum.
+        Choose("deal.page",27);yield return 0;Hit("Vertrag je Abend");yield return 0;Ui.AuditPremium();  // ↳ Der Wechsel der Rechnungsweise behält die sichtbaren Tage.
+        Must(Ui.FirstVisibleDealRow==108&&Ui.DealRows[108].Day==110&&Ui.DealRows[^1].Day==113&&before.SequenceEqual(ValleyStore.Encode(V)),"Letzte vier Abende ohne Buchung");  // ↳ Keine Verkürzung auf die erste angezeigte Seite.
+        Choose("deal.count",4);yield return 0;Choose("deal.interval",6);yield return 0;  // ↳ Nach Rücknahme der Zahl steht der Wochenabstand wieder zur Verfügung.
+        Must(Ui.DealRows.Count==5&&pages.Selected==0&&pages.ItemCount==2&&Ui.DealRows[^1].Day==30,"Fünfter Abend auf eigener Seite");  // ↳ Die Seitenzahl passt sich an.
+        Hit("Liefervertrag schließen");yield return 0;LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Jetzt erst liegen fünf verbindliche Abende vor.
+        Open("village");yield return 0;if(!Ui.DealView){Hit("Liefervertrag");yield return 0;}Choose("deal.page",1);yield return 0;  // ↳ Nach Laden den letzten Abend erneut aufrufen.
+        Must(Ui.FirstVisibleDealRow==4&&V.Deal?.Schedule.Count==5&&Ui.DealRows[4].Day==30&&V.F.Money==200,"Feste fünf Wochen nach Laden");  // ↳ Es wird erst bei einer Übergabe abgerechnet.
+        Desk.Text=previous;LoadWorld(Valley.Create(263));yield return 0;  // ↳ Andere Verträge starten ohne Seitenauswahl.
+        GD.Print("OK ABHOLJAHR 3D · 120 % · 28 Seiten mit 112 Terminen, Abholung bis Tag 113, Rückwahl auf fünf Wochen und letzter Termin nach Laden");  // ↳ Erst nach der tatsächlich gewählten letzten Seite anzeigen.
+    }  // ↳ Ende der Langzeitprobe.
     IEnumerable<int> MarketRateChecks(){  // ↳ Der Spielweg beginnt ausdrücklich mit dem bisherigen Festpreis.
         phase="Abholkurs";int previous=Desk.Text;Desk.Text=120;LoadWorld(Valley.Create(263));yield return 0;  // ↳ Gespeicherte Einstellungen anderer Höfe bleiben unberührt.
         V.F.Money=200;V.F.Options.Market=true;const string k="pumpkin";  // ↳ Der Vergleich verwendet echte Kursänderungen am Abend.
@@ -1116,6 +1133,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         AddTomato();Open("village");yield return 0;  // ↳ Die letzte freie Lagereinheit ersetzt die Ernte.
         Must(Ui.DealRows.All(w=>w.NightRisk==0)&&Ui.DealHarvestNote.Contains("Einlagerung"),"Passende Ersatzware hebt die Warnung auf");  // ↳ Der tatsächliche Frost auf dem Beet löst keine pauschale Warnung aus.
         foreach(int frame in DealCycleChecks())yield return frame;  // ↳ Prüft zusätzlich die Wahl und die laufenden Termine nach dem Laden.
+        foreach(int frame in LongSeriesChecks())yield return frame;  // ↳ Die größte Zahl an Abenden und den Rückweg zum Wochenplan prüfen.
         foreach(int frame in MarketRateChecks())yield return frame;  // ↳ Die neue Auswahl und frühere Einnahmen in derselben Karte prüfen.
         foreach(int frame in FollowOfferChecks())yield return frame;  // ↳ Prüft die freiwillige Fortsetzung vor der Kündigungsprobe.
         foreach(int frame in EndAgreementChecks())yield return frame;  // ↳ Die Kündigung vor dem regulären Parallelvertrag prüfen.
