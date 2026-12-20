@@ -391,7 +391,9 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Choose("tour.lot",LotRow(innHouse));yield return 0;yield return 0;  // ↳ Stellt die ausdrücklich gewählte Hauscharge wieder her.
         Must(Ui.SlipOrigin==peaLabel&&Ui.TourMatches(houseAsk,1)&&innShown.SequenceEqual(ValleyStore.Encode(V)),"Ursprüngliche Charge ohne Buchung wiedergewählt");  // ↳ Der anschließende Versand behält Empfänger, Preis und Menge.
         GD.Print("OK FRACHTSORTE 3D · Gasthausbrief, zwei Erbsenlinien, Mischwahl ohne Sortenangabe und unveränderter Ladeschein");  // ↳ Meldet nur die tatsächlich geprüfte Auswahl.
-        Hit("Dorfrunde starten");yield return 0;  // ↳ Erst diese Bestätigung startet den Weg.
+        Hit("Dorfrunde starten");yield return 0;  // ↳ Die gewählte Hauscharge ist bereits für die Abholung eingeplant.
+        Must(Ui.PendingLoss is {Additional:1}&&V.Trip==null&&innShown.SequenceEqual(ValleyStore.Encode(V)),"Vertragslücke vor Gasthausfahrt ungebucht");  // ↳ Noch kein Auftrag und kein Geldfluss.
+        Hit("Trotz Lücke beauftragen");yield return 0;  // ↳ Erst diese Bestätigung startet den Weg.
         for(int i=0;i<5000&&V.Trip is {Loaded:false};i++)V.Advance(.05);  // ↳ Mit echter Last zwischen Haus und Gasthaus sichern.
         Must(V.Trip is {Loaded:true} innTrip&&innTrip.Lines.SequenceEqual(innPlan.Lines)&&V.F.Money==innCash&&V.S.People[innBuyer].Wallet==innWallet&&V.InnLetters.Single().Days==0,"Nur reserviert und noch nicht bezahlt");  // ↳ Person, Menge, Einzelcharge und Preis je Zeile prüfen.
         LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));Drain();yield return 0;  // ↳ Nach dem Laden die tatsächliche Haustürübergabe abwarten.
