@@ -188,6 +188,24 @@ public partial class Main  // ↳ Definiert die Klasse Main
         LoadWorld(original);yield return 0;  // ↳ Die vorhandene Probe setzt vor der tatsächlichen Aussaat fort.
         GD.Print("OK SAATFROST 3D · vier Abende vor der Aussaat, Frost und Güte B, Vergleich mit A, Laden, keine Buchung");  // ↳ Nur nach beiden vollständigen Folgen ausgeben.
     }  // ↳ Ende des Vergleichs im Saatplan.
+    IEnumerable<int> EndAgreementChecks(){  // ↳ Öffnet die Kündigung bei zwei aktiven Zusagen und behält den anderen Vertrag.
+        phase="Vertragsende";int previous=Desk.Text;Desk.Text=120;LoadWorld(Valley.Create(263));yield return 0;  // ↳ Prüft beide Wege in großer Schrift.
+        var q=V.DealQuote("tomato",new(3,2){Start=1},quantity:2);Must(V.SignDeal(q).Ok,"Drei Abholungen ab morgen");  // ↳ Abende zwei, vier und sechs.
+        var other=V.DealQuote("radish",new(1,7){Start=2},quantity:1,buyer:"mill");Must(V.SignDeal(other).Ok,"Dritte Nacht für die Mühle");  // ↳ Die fremde Abholung muss unabhängig bleiben.
+        V.F.Money=200;var before=ValleyStore.Encode(V);Open("village");yield return 0;if(!Ui.DealView){Hit("Liefervertrag");yield return 0;}  // ↳ Der Dorfhandel öffnet den frühesten Abend.
+        Hit("Vertrag kündigen");yield return 0;Ui.AuditPremium();  // ↳ Die Vorschau allein hat keine Wirkung.
+        Must(Ui.ExitSummary.Contains("Tag 6 → Tag 2")&&Ui.DealRows.Count==3&&before.SequenceEqual(ValleyStore.Encode(V)),"Vorher und nachher ohne Kündigung");  // ↳ Der ursprüngliche Kalender bleibt bis zur Freigabe lesbar.
+        Hit("Behalten");yield return 0;Must(Ui.HasAction("Vertrag kündigen")&&before.SequenceEqual(ValleyStore.Encode(V)),"Abbruch ohne Buchung");  // ↳ Das bloße Öffnen oder Zurückgehen gibt keine Ware frei.
+        Hit("Vertrag kündigen");yield return 0;Choose("deal.slot",1);yield return 0;  // ↳ Wechselt direkt zur zweiten Vereinbarung.
+        Must(!Ui.HasAction("Kündigung bestätigen")&&!Ui.HasAction("Vertrag kündigen")&&before.SequenceEqual(ValleyStore.Encode(V)),"Kein fremder oder veralteter Antrag");  // ↳ Die Einzelabholung ist bereits ihr letzter verbindlicher Abend.
+        Choose("deal.slot",0);yield return 0;Hit("Vertrag kündigen");yield return 0;Hit("Kündigung bestätigen");yield return 0;yield return 0;  // ↳ Den richtigen Antrag nach erneutem Lesen bestätigen.
+        Must(V.F.Money==200&&V.Contracts.Count()==2&&Ui.DealRows.Single().Day==2&&!Ui.HasAction("Vertrag kündigen"),"Nur die späteren Termine entfallen");  // ↳ Kein Vorschuss und keine Kündigungsgebühr.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;Open("village");yield return 0;if(!Ui.DealView){Hit("Liefervertrag");yield return 0;}  // ↳ Nach Laden denselben verbindlichen Rest sehen.
+        Must(Ui.DealRiskLine.Contains("Gekündigt")&&Ui.DealRows.Single().Day==2&&V.Finish().Ok&&V.Finish().Ok,"Letzte Abholung trotz Kündigung");  // ↳ Ohne Ware wird die bestehende Fehlmengenregel fällig.
+        Must(V.Deal?.K=="radish"&&V.F.Money==200-q.Penalty,"Mühle bleibt, Strafe nur für den letzten Abend");  // ↳ Der zweite Abnehmer hat seinen Termin nicht verloren.
+        Desk.Text=previous;LoadWorld(Valley.Create(263));yield return 0;  // ↳ Für die nächste Probe einen frischen Hof öffnen.
+        GD.Print("OK VERTRAGSENDE 3D · 120 % · Tag 6 auf Tag 2, Behalten, Vertragswechsel, Freigabe, Laden, eine Strafe, Mühle bleibt");  // ↳ Protokolliert erst das wirksame Vertragsende.
+    }  // ↳ Ende der Bedienprobe.
     IEnumerable<int> ParallelDealChecks(){  // ↳ Zwei gesonderte Preisangebote für die fünf Kürbisse desselben Hofes.
         phase="Parallele Abholung";int previous=Desk.Text;Desk.Text=120;  // ↳ Kontrolliert die eigentliche Vertragskarte auch bei großer Schrift.
         LoadWorld(Valley.Create(263));yield return 0;V.F.Money=200;const string k="pumpkin";  // ↳ Gasthaus und Mühle suchen beide Kürbisse.
@@ -1058,6 +1076,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         AddTomato();Open("village");yield return 0;  // ↳ Die letzte freie Lagereinheit ersetzt die Ernte.
         Must(Ui.DealRows.All(w=>w.NightRisk==0)&&Ui.DealHarvestNote.Contains("Einlagerung"),"Passende Ersatzware hebt die Warnung auf");  // ↳ Der tatsächliche Frost auf dem Beet löst keine pauschale Warnung aus.
         foreach(int frame in DealCycleChecks())yield return frame;  // ↳ Prüft zusätzlich die Wahl und die laufenden Termine nach dem Laden.
+        foreach(int frame in EndAgreementChecks())yield return frame;  // ↳ Die Kündigung vor dem regulären Parallelvertrag prüfen.
         foreach(int frame in ParallelDealChecks())yield return frame;  // ↳ Prüft mehrere Zusagen vor den bisherigen Einzelmengen.
         foreach(int frame in DealQuantityChecks())yield return frame;  // ↳ Kontrolliert die freie Menge und die Abrechnung nach dem Laden.
         foreach(int frame in DealFirstChecks())yield return frame;  // ↳ Prüft anschließend den Vorlauf und die Haltbarkeit am ersten Abholabend.

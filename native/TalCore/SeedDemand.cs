@@ -161,8 +161,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             if(grade>=minimum&&storage>0)usable.Add(new(first,until,grade,Math.Min(units,storage),Harvest:true,Planned:true));  // ↳ Begrenzt den neuen Ertrag auf den verfügbaren Platz.
             List<OutletPickup> timeline=[];  // ↳ Alle Abende werden anschließend chronologisch angezeigt.
             foreach(var deal in deals){  // ↳ Die Aufteilung erfolgt nach derselben Reihenfolge wie bei der tatsächlichen Abholung.
-                int closed=deal.Done+deal.Missed;var selected=new OutletPickup[deal.Schedule.Count-closed];  // ↳ Abgerechnete Abende sind erledigt.
-                AllocateWeeks(deal.Next,deal.Units,usable,deal.Schedule,closed,null,deal.AllowPartial,selected,deal.Grade,deals.Where(x=>x!=deal));  // ↳ Frühere Abnehmer verbrauchen die passenden Stücke zuerst.
+                int closed=deal.Done+deal.Missed;var selected=new OutletPickup[deal.OpenSchedule.Count-closed];  // ↳ Abgerechnete Abende sind erledigt.
+                AllocateWeeks(deal.Next,deal.Units,usable,deal.OpenSchedule,closed,null,deal.AllowPartial,selected,deal.Grade,deals.Where(x=>x!=deal));  // ↳ Frühere Abnehmer verbrauchen die passenden Stücke zuerst.
                 timeline.AddRange(selected);  // ↳ Jeder Abend hat genau einen Abnehmer und eine eigene Zeile.
             }  // ↳ Ende der Vertragsfolge.
             rows=timeline.OrderBy(r=>r.Day).ToArray();  // ↳ Die Blätterfolge beginnt beim nächsten Termin der Kultur.

@@ -24,6 +24,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     SupplyDeal? DisplayDeal=>addingDeal?null:selectedDeal??V.Deal;  // ↳ Der nächste Abholabend bleibt das übliche Einstiegsziel.
     internal string DealConflict {get;private set;}="";  // ↳ Text des ersten zusätzlich gefährdeten Abends für die sichtbare Gegenprobe.
     void SelectAgreement(SupplyDeal? selected){  // ↳ Teilt den Rückweg aus Handel und Betriebsübersicht mit der Vertragsliste.
+        exitOffer=null;  // ↳ Ein Abnehmerwechsel beendet die unverbindliche Kündigungsvorschau.
         selectedDeal=selected;addingDeal=selected==null&&V.Deal!=null;  // ↳ Ein ausdrücklich neuer Vertrag beginnt bei den bisherigen Standardbedingungen.
         draftBuyer=null;draftQuantity=null;draftGrade=1;draftCycle=DealCycle.Standard;ResetPartial();dealChart=false;  // ↳ Keine fremden Bedingungen aus dem vorherigen Vertrag übernehmen.
         ChartGood(selected?.K??ChartProduct);dealStamp=null;  // ↳ Prüft alle Termine und Preise erneut.
@@ -64,6 +65,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Definiert die Aktion ChartGood
 
     internal void BrowseMarket(){  // ↳ Definiert die Aktion BrowseMarket
+        exitOffer=null;  // ↳ Ein neuer Besuch verlangt eine neue Entscheidung.
         selectedDeal=null;addingDeal=false;draftBuyer=null;  // ↳ Jeder Besuch beginnt bei der nächsten im Hof gespeicherten Zusage.
         draftGrade=1;draftQuantity=null;dealChart=false;  // ↳ Ein neuer Besuch beginnt ohne übernommene Gütewahl.
         draftPartial=false;  // ↳ Bei einem neuen Besuch beginnt jedes Angebot ohne Teilabholung.
@@ -114,6 +116,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         }else if(!dealView)T($"Erledigte Kaufanfragen   ·   {region.Deliveries}",236,724,312,18,Green);  // ↳ Der Zähler gehört zu den Kaufanfragen.
         if(dealView&&V.Deal!=null)AgreementChoice();  // ↳ Der Talbote bleibt auf der Anfrageseite erreichbar.
         else Button(555,703,213,43,"Der Talbote",()=>App.Open("paper"));  // ↳ Bietet „Der Talbote“ als Aktion an
+        if(!dealView||exitOffer?.Contract!=DisplayDeal)exitOffer=null;  // ↳ Kein Kündigungsknopf aus einer anderen Ansicht.
+        if(exitOffer is {} preview){ExitCard(preview);return;}  // ↳ Auf der linken Seite bleibt der bisherige Plan zum Vergleich stehen.
         PriceHistory(ChartProduct);  // ↳ Ruft PriceHistory mit products[chartIndex] auf
         if(dealView&&DealRows.Count>0){DealConditions();return;}  // ↳ Die Vertragsbedingungen stehen unmittelbar neben dem Angebot und bleiben nach der Unterschrift sichtbar.
         T("Aus dem Dorf",841,590,440,23,Ink,false,true);  // ↳ Zeichnet den Text „Aus dem Dorf“
@@ -217,10 +221,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 d.Blocked==0?$"{d.Done} geliefert   ·   {d.Missed} verpasst":$"{d.Done} geliefert · {d.Shortfalls}× zu wenig · {d.Blocked}× Limit";  // ↳ Eine geblockte Zahlung ist keine unvollständige Lieferung.
             DealSummary=d.AllowPartial?$"{count} · bis {Euro.Show(d.Price)}":$"{count}   ·   je {Euro.Show(d.Price)}";  // ↳ Bei Teilabholung ist die volle Rate der Höchstbetrag vor Bonus und Strafe.
             T(DealSummary,263,381,475,17,Milk);  // ↳ Der Zähler bezieht sich auf Termine, der Beleg rechts auf Stücke.
-            string bonus=d.Missed==0?$"Bonus {Euro.Show(d.Bonus)}"+(d.Schedule.Count==1?"":$" für alle {d.Schedule.Count}"):"Bonus entfallen";  // ↳ Nach einer verpassten Lieferung ist der Bonus nicht mehr erreichbar.
+            string bonus=d.Notice!=null?"Kein Bonus":d.Missed==0?$"Bonus {Euro.Show(d.Bonus)}"+(d.Schedule.Count==1?"":$" für alle {d.Schedule.Count}"):"Bonus entfallen";  // ↳ Nach einer verpassten Lieferung ist der Bonus nicht mehr erreichbar.
             T($"Strafe bei Fehlmenge {Euro.Show(d.Penalty)}   ·   {bonus}",263,405,475,17,Milk);  // ↳ Eine volle Kasse allein löst keine Strafe aus.
-            DealTable(d.Schedule,d.Schedule.Count==1?"Einmalig":$"{d.Schedule.Label(d.Done+d.Missed+1)} von {d.Schedule.Count}");  // ↳ Zeigt nur die offenen Termine und die erste Lücke im verbleibenden Plan.
-            T($"Heute im Haus frei   ·   {V.DealStock(d.K,d.Grade)} Stück",263,618,475,16,Milk);  // ↳ Unterscheidet den heutigen freien Vorrat vom haltbaren Anteil am Abholtag.
+            DealTable(d.Schedule,d.Notice!=null?"Gekündigt":d.Schedule.Count==1?"Einmalig":$"{d.Schedule.Label(d.Done+d.Missed+1)} von {d.Schedule.Count}");  // ↳ Zeigt nur die offenen Termine und die erste Lücke im verbleibenden Plan.
+            T(d.Notice!=null?$"Letzter Abend · Tag {d.Next} · keine weiteren Termine":$"Heute im Haus frei   ·   {V.DealStock(d.K,d.Grade)} Stück",263,618,475,16,Milk);  // ↳ Unterscheidet den heutigen freien Vorrat vom haltbaren Anteil am Abholtag.
             if(dealTrip is {} trip){  // ↳ Nur heute fällige, noch einzulagernde Ware benötigt eine persönliche Zeitschätzung.
                 string rest=trip.Remaining<1?"unter 1":$"{trip.Remaining:0.#}";  // ↳ Zeigt kurz vor Mitternacht keine irreführende Null.
                 DealTripLine=trip.MissingAfter==0?$"Heute noch {trip.Needed} Stück holen   ·   bis Mitternacht {rest} Min.":  // ↳ Eine volle Runde kann den Abend noch decken.
@@ -390,8 +394,34 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         }else DealUnitLine=$"{units} Stück für {Euro.Show(price)}";  // ↳ Bei Altverträgen ist nur die Gesamtsumme belegt.
         T(DealUnitLine,863,428,473,21,Green,true,true);  // ↳ Der Gesamtbetrag ist bei erfüllter Menge garantiert.
         T(grade==2?"Nur Premium zählt.": "Bessere Ware zählt zum selben Festpreis.",863,463,473,16,Ink,true);  // ↳ Auch gemischte Güten verdienen keinen Aufschlag.
-        LinkButton(888,494,426,43,"Marktverlauf für Güte A",()=>dealChart=true);  // ↳ Die Marktchronik ist weiterhin ausdrücklich ein Vergleich für Güte A.
+        if(d!=null&&d.Notice==null&&d.Done+d.Missed+1<d.Schedule.Count&&!V.FarmClosed){  // ↳ Ein Einzeltermin oder bereits letzter Abend lässt keine künftige Freigabe zu.
+            LinkButton(850,494,253,43,"Marktverlauf für Güte A",()=>dealChart=true,size:16);  // ↳ Der Preisvergleich bleibt bei längeren Verträgen erhalten.
+            LinkButton(1110,494,238,43,"Vertrag kündigen",()=>exitOffer=V.QuoteDealExit(d),size:16,advice:"Erst die Folgen für den nächsten und alle späteren Termine prüfen.");  // ↳ Die erste Auswahl ändert weder Ware noch Vertrag.
+        }else LinkButton(888,494,426,43,"Marktverlauf für Güte A",()=>dealChart=true);  // ↳ Ohne Kündigungsoption bleibt die bisherige breite Taste.
     }  // ↳ Ende der Vertragsrechnung.
+
+    DealExit? exitOffer;  // ↳ Die gelesenen Bedingungen sind nur für diese Karte gültig.
+    internal string ExitSummary {get;private set;}="";  // ↳ Stellt die sichtbare Gegenüberstellung für die Bedienprobe bereit.
+    void ExitCard(DealExit plan){  // ↳ Der alte Terminplan bleibt links, die Folgen für genau diesen Vertrag stehen rechts.
+        var d=plan.Contract;var n=plan.Notice;string name=Valley.Content.Buyers[d.Buyer].Name;  // ↳ Bindet alle Angaben an denselben Haushalt.
+        T($"Vertrag mit {name} kündigen?",841,230,518,22,Ink,false,true);  // ↳ Nennt den Empfänger vor dem verbindlichen Schritt.
+        Box(841,267,518,180,new("e7eee6"),16);  // ↳ Die letzte Pflicht und die entfallenen Termine stehen beieinander.
+        ExitSummary=$"Letzter Abend · Tag {plan.OriginalEnd} → Tag {n.LastDay}";  // ↳ Vergleicht das ursprüngliche und das geänderte Ende.
+        T(ExitSummary,859,298,482,19,Green,false,true);  // ↳ Auch nach einem vorangegangenen Ausfall bleibt diese Pflicht bestehen.
+        T($"Es bleiben {d.Units} × {Product(d.K)} am Tag {n.LastDay}.",859,339,482,17,Ink);  // ↳ Die Menge am nächsten Tag wird nicht reduziert.
+        T($"Volle Lieferung · {Euro.Show(d.Price)}",859,377,482,17,Ink);  // ↳ Der bisherige Einzelpreis bleibt fest.
+        T($"Bei Fehlmenge bis {Euro.Show(d.Penalty)} Strafe.",859,415,482,17,Ink);  // ↳ Der Betrag gilt nur am letzten tatsächlichen Abend.
+        T($"{n.Released} × {d.Units} Stück entfallen · bis {Euro.Show(plan.ReleasedValue)}",841,477,518,17,Ink,false,true);  // ↳ Kein versprochener Erlös aus gestrichenen Abholungen.
+        T($"Entfallender Bonus · {Euro.Show(plan.LostBonus)}",841,514,518,17,Ink);  // ↳ Ein bereits verwirkter Bonus zählt nicht doppelt.
+        T($"Vorschuss {Euro.Show(plan.Advance)} · Erstattung {Euro.Show(plan.Refund)}",841,551,518,17,Ink);  // ↳ Dieser Vertragsweg nimmt keine Vorauszahlung an.
+        T("Keine Gebühr. Frühere Zahlungen bleiben.",841,588,518,17,Ink);  // ↳ Heute bewegt sich kein Geld.
+        Hint("Die nächste Abholung bleibt verbindlich. Danach endet nur dieser Vertrag. Andere Zusagen laufen weiter.",841,610,518,Ink,16,24);  // ↳ Die bekannte Abholregel bleibt einschließlich der Teilgrenze wirksam.
+        Button(841,703,161,43,"Behalten",()=>exitOffer=null);  // ↳ Die Vorschau ohne Folgen verlassen.
+        Button(1014,703,345,43,"Kündigung bestätigen",()=>{  // ↳ Erst nach der Gegenüberstellung darf der Hof kündigen.
+            if(App.Panel!="village"||!dealView||DisplayDeal!=d||exitOffer!=plan)return;  // ↳ Eine alte Schaltfläche erreicht keinen fremden Vertrag.
+            exitOffer=null;dealStamp=null;App.Act(V.CancelDeal(plan));  // ↳ Der Kern prüft die ursprünglichen Bedingungen vor jeder Änderung erneut.
+        },primary:true);  // ↳ Ende der Kündigungsbestätigung.
+    }  // ↳ Ende der Gegenüberstellung.
 
     void PriceHistory(string k){  // ↳ Definiert die Aktion PriceHistory
         bool contract=dealView&&DealRows.Count>0;  // ↳ Bei nicht nachgefragten Waren bleibt die Marktansicht erhalten.
