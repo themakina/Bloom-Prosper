@@ -448,6 +448,37 @@ static class ShowTests  // ↳ Definiert die Klasse ShowTests
         }  // ↳ Ende der Reservierungsprobe.
         Console.WriteLine("OK SCHAUPARTIE · sechs Chargen, Hofsorte A statt Premium, Sperre und Entnahme, Teilcharge, Reservierung, Laden und Doppelklick");  // ↳ Separater Nachweis für die Wahl außerhalb der Empfehlung.
     }  // ↳ Ende der Kernprobe zur Dorfschau.
+    static void InnLotChoice(Valley v,int line,int other){  // ↳ Beginnt am siebten Tag mit einer angenommenen Einladung und einer zweiten eigenen Sorte.
+        int Pea(int family){  // ↳ Erzeugt wie die übrigen Schauproben einzelne Ernteposten mit Herkunft.
+            int lot=Supply(v,"pea",1);v.S.Lots[^1]=v.S.Lots[^1] with{Line=family};return lot;  // ↳ Gleiche Güte lässt nur die Herkunft als Unterscheidung zu.
+        }  // ↳ Ende der Erntevorbereitung.
+        Yes(v.SignDeal(v.DealQuote("pea")));Yes(v.Finish());  // ↳ Der erste Vertragsabend liegt an Tag zehn.
+        Yes(v.Build("shed",new(4,3)));int depot=v.At(new(4,3))!.Id;Yes(v.Install(depot));Yes(v.ConfigureCold(depot,2,200));  // ↳ Nutzt einen vom Hof errichteten und ausgerüsteten Schuppen.
+        int different=Pea(other),house=Pea(line),cold=Pea(line);  // ↳ Die früheste Nummer derselben Güte gehört der falschen Sorte.
+        Work(v,v.Send(v.PlanFreight(new(0,depot,1,Lot:cold))));  // ↳ Nur die letzte der drei Erbsen gelangt tatsächlich in die Kühlung.
+        int need=v.Deal!.Units;FarmFixtures.Stock(v,"pea",need-2,1);v=Reload(v);  // ↳ Die Hausware deckt den ersten Termin exakt, die Kühlware zählt dafür nicht.
+        int buyer=v.Buyers.Single(a=>v.AddressOf(a.Id).Kind=="inn").Id,mask=1<<(buyer-2);  // ↳ Nur der Haushalt des Gasthauses darf die Lieferung erhalten.
+        var first=new Shipment(0,Valley.Village,1,Lot:house,Mask:mask);var second=new Shipment(depot,Valley.Village,1,Lot:cold,Mask:mask);  // ↳ Erwartet für jede echte Quelle genau ein Stück für denselben Empfänger.
+        var before=ValleyStore.Encode(v);var routes=v.InnRoutes(line);  // ↳ Die Auswahl selbst muss vollständig unverbindlich bleiben.
+        Check(routes.SequenceEqual(new[]{first,second})&&v.InnRoute(line)==first&&v.InnRoutes(other).Count==0,"Nur die eingeladene Linie, erste Wahl nach Chargennummer bei gleicher Frist");  // ↳ Eigene fremde Linie und neutrale Vertragserbsen bleiben außerhalb dieser Einladung.
+        var main=v.PlanFreight(routes[0]);var alternative=v.PlanFreight(routes[1]);  // ↳ Beide Vorschläge durchlaufen dieselbe reguläre Frachtprüfung.
+        Check(main.CanStart&&main.Lines.Single().Lot==house&&v.FreightDealNote(main)=="Vertrag Tag 10 · Lager −1","Hauscharge fehlt beim nächsten Vertragsabend");  // ↳ Die früheste Nummer der eingeladenen Linie ist für die Abholung nötig.
+        Check(alternative.CanStart&&alternative.Lines.Single() is {N:1,Value:>0} delivery&&delivery.Person==buyer&&delivery.Lot==cold&&  // ↳ Der Ausweichposten darf keinen zweiten Empfänger oder eine andere Herkunft enthalten.
+            v.FreightDealNote(alternative)==""&&v.InnLetter(line)!.Days==0&&before.SequenceEqual(ValleyStore.Encode(v)),"Kühlware ohne Vertragslücke oder Vorabbuchung");  // ↳ Die Umlagerung selbst war kein Liefertag.
+        var changed=Reload(v);var stale=changed.PlanFreight(second);  // ↳ Prüft eine veraltete Wahl auf einer unabhängigen Kopie derselben Ausgangslage.
+        Work(changed,changed.Send(changed.PlanFreight(new(depot,0,1,Lot:cold))));  // ↳ Die gemerkte Charge liegt inzwischen im Haus, ihre Nummer ist erhalten.
+        var moved=ValleyStore.Encode(changed);  // ↳ Ab diesem Zustand darf die alte Kühlfahrt keine Ware mehr belegen.
+        Check(changed.InnRoutes(line).SequenceEqual(new[]{first,second with{Source=0}})&&!changed.Send(stale).Ok&&  // ↳ Weder dieselbe Nummer aus neuer Quelle noch die vorherige Empfehlung stillschweigend verwenden.
+            changed.Trip==null&&changed.InnLetter(line)!.Days==0&&moved.SequenceEqual(ValleyStore.Encode(changed)),"Nach Umlagerung neu wählen statt Ersatzcharge buchen");  // ↳ Die gescheiterte Bestätigung lässt den Hof unverändert.
+        decimal cash=v.F.Money,purse=v.S.People[buyer].Wallet;var terms=v.Deal!.Rate;  // ↳ Beide Kassen und die Preiszusage vor der echten Auslieferung festhalten.
+        Yes(v.Send(alternative));Check(!v.Send(alternative).Ok&&v.InnLetter(line)!.Days==0,"Eine einzige Fahrt, noch kein Liefertag");  // ↳ Eine zweite Bestätigung darf keinen zweiten Transport auslösen.
+        v=Reload(v);Until(v,()=>!v.Busy&&v.Trip==null);v=Reload(v);  // ↳ Prüft den gespeicherten Auftrag vor und nach der tatsächlichen Übergabe.
+        Check(v.InnLetter(line) is {FirstDay:8,SecondDay:0}&&v.InnRoutes(line).Count==0&&v.InnRoute(line)==null&&  // ↳ An diesem Tag sind beide Wege für einen weiteren Beitrag geschlossen.
+            v.F.Money==cash+alternative.Value&&v.S.People[buyer].Wallet==purse-alternative.Value,"Ein Liefertag und genau ein regulärer Erlös");  // ↳ Das Gasthaus bezahlt den Betrag der gewählten Einzellieferung.
+        Check(v.FindLot(cold)==null&&v.FindLot(house) is {Store:0}&&v.FindLot(different) is {Store:0}&&  // ↳ Die bisherige Empfehlung und die zweite Sorte dürfen nicht zusätzlich verbraucht werden.
+            v.Deal is {Next:10} deal&&deal.Rate==terms&&v.RemainingDealWeeks().First().Evening is {Missing:0} evening&&evening.Stock==need,"Vertragsmenge, Termin und Preisgrundlage erhalten");  // ↳ Bestätigt die Deckung am wirklichen Vertragsplan nach der Ankunft.
+        Console.WriteLine("OK GASTHAUSWAHL · zwei Lager, eigene Linie, Vertragsbedarf, neue Quelle, eine Kühlfahrt, beide Kassen und Laden");  // ↳ Meldet nur die tatsächlich geprüfte Lieferung.
+    }  // ↳ Ende der Chargenwahl für einen Gasthausbrief.
     static void InnDays(){  // ↳ Die Einladung darf ausschließlich aus gebuchten Dorfrunden entstehen.
         var v=Farm(7);v.F.Money=520;var own=Bred(v,"pea",2);var other=Bred(v,"pea",0);  // ↳ Zwei echte Linien derselben Kultur teilen eine Güte.
         Yes(v.NameLine(own.Id,"Talperle"));Yes(v.NameLine(other.Id,"Schneeperle"));  // ↳ Auch eine andere benannte Linie darf nicht zählen.
@@ -460,6 +491,7 @@ static class ShowTests  // ↳ Definiert die Klasse ShowTests
             var plan=farm.PlanFreight(request);Check(plan.CanStart,plan.Reason);decimal cash=farm.F.Money;  // ↳ Auch Umlagerungen verwenden die normale Planung.
             Work(farm,farm.Send(plan));Check(farm.F.Money==cash+plan.Value,"Nur tatsächlicher Erlös der Fahrt");  // ↳ Der Brief schenkt kein Geld.
         }  // ↳ Ende der Preisgegenprobe.
+        InnLotChoice(Reload(v),own.Id,other.Id);  // ↳ Prüft die bewusste Chargenwahl unabhängig vom anschließenden Lieferverlauf.
         var wrong=Reload(v);Send(wrong,new(0,Valley.Village,1,Lot:Pea(wrong,other.Id),Mask:mask));  // ↳ Richtige Adresse und falsche Linie.
         Send(wrong,new(0,Valley.Village,1,Lot:Pea(wrong,own.Id),Mask:15^mask));  // ↳ Richtige Linie und fremdes Haus.
         Check(wrong.InnLetters.Single().Days==0,"Andere Linie und anderes Haus");  // ↳ Beide Gegenproben bleiben ohne Beitrag.

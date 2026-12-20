@@ -28,6 +28,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         }  // ↳ Ab hier gehören alle Angaben zur ausgewählten Kennung.
         T($"{Product(lot.K)} · #{lot.Id} · {Valley.Content.Quality[lot.Q]} · {offer.Free} von {lot.N} frei",171,204,666,21,Ink,false,true);  // ↳ Trennt Gesamtmenge und freie Stücke.
         T($"{V.DepotName(lot.Store)} · bis Tag {lot.Until}",845,205,329,16,Green,false,false,true);  // ↳ Nennt Lagerort und tatsächliche Frist.
+        if(LotVariety(lot) is {Length:>0} name)T(name,171,229,1000,16,Green);  // ↳ Ordnet die Alternativen der ausgewählten Sorte zu.
         void CardFor(int x,string label,string action,string block,string[] lines,string detailText){  // ↳ Jede Möglichkeit hat dieselbe Fläche und eine eigene Sperrerklärung.
             bool selected=state.Choice==action;string reason=offer.Block!=""?offer.Block:block;  // ↳ Eine allgemeine Sperre gilt für alle drei Wege.
             Box(x,245,406,385,selected?Pine:new Color("e6eee6"),14);  // ↳ Markiert auch bei großer Schrift die gesamte gewählte Spalte.
@@ -144,10 +145,19 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             T(OriginTitle(g.Source),1117,yy+25,289,17,Green,false,false,true);  // ↳ Ruft T auf
         }  // ↳ Ende von Zählschleife
     }  // ↳ Ende von Parts
+    string LotVariety(Lot l){  // ↳ Zeigt nur die für diesen Posten belegte Linie oder Obstsorte.
+        if(l.Line>0&&l.Cultivar==null&&V.Line(l.Line) is {Trade:false} line&&line.Crop==l.K)  // ↳ Bezieht die Angabe aus der zugehörigen Kultur im Zuchtbuch.
+            return line.Name==null?$"Linie {line.Id}":$"{V.StrainName(line)} · Linie {line.Id}";  // ↳ Trennt den aktuellen Namen von der dauerhaften Kennung.
+        return l.Line==0&&l.Cultivar is {} id&&Valley.Library.Varieties.TryGetValue(id,out var card)&&card.Orchard?.Fruit==l.K  // ↳ Nennt die Sorte nur bei einer passenden echten Frucht.
+            ?"Sorte "+card.Name:"";  // ↳ Keine Ableitung aus dem Produktnamen, aus Zutaten oder aus ähnlich benannten Posten.
+    }  // ↳ Ende der Sortenauskunft.
+    string CargoLabel(Lot l)=>LotVariety(l) is {Length:>0} name?$"Charge #{l.Id} · {name}":"";  // ↳ Hält die aktuelle Chargennummer auch nach einer Teilentnahme von der Herkunft getrennt.
     void StockDetail(Lot l){  // ↳ Definiert die Aktion StockDetail
         Box(653,190,777,203,Pine,18);  // ↳ Ruft Box auf
         Icon(l.K,715,246,74);  // ↳ Ruft Icon auf
-        T($"{Product(l.K)}   ·   Charge #{l.Id}",774,227,613,25,Milk,false,true);  // ↳ Ruft T auf
+        string variety=LotVariety(l);  // ↳ Nur ein tatsächlich belegter Sortenname braucht eine zusätzliche Zeile.
+        T($"{Product(l.K)}   ·   Charge #{l.Id}",774,variety==""?227:215,613,variety==""?25:21,Milk,false,true);  // ↳ Behält Produkt und konkrete Chargennummer über der Herkunft.
+        if(variety!="")T(variety,774,242,624,16,Ochre);  // ↳ Zeigt die Zuchtlinie oder Obstsortenbezeichnung des ausgewählten Postens.
         T($"Tag {l.Day}   ·   {Valley.Content.Quality[l.Q]}   ·   {OriginTitle(l.Source)}",774,267,624,18,Sub);  // ↳ Ruft T auf
         T($"{V.DepotName(l.Store)}    /    {V.Uncommitted(l)} von {l.N} frei    /    fällig am Tag {l.Until}",682,313,720,19,Milk);  // ↳ Ruft T auf
         string text=Valley.ExtraLimit(l)>0?$"+{Valley.DayGain(l)} von {Valley.ExtraLimit(l)} Kühltagen   ·   {l.Cooling%3} / 3 Punkte":"Fertigware   ·   keine zusätzliche Kühlung";  // ↳ Initialisiert text mit je nach Valley.ExtraLimit(l)>0 entweder $"+{Valley… oder "Fertigware ·…

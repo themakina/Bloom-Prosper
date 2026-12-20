@@ -16,7 +16,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         var line=plan.Lines[slipIndex];var item=V.FindLot(line.Lot)!;  // ↳ Verwendet die angeklickte Charge des Ladescheins.
         T($"Posten {slipIndex+1}   ·   {S.People[line.Person].Name}",635,211,510,23,Ink,false,true);  // ↳ Verknüpft den Preis mit dem empfangenden Haushalt.
         LinkButton(1157,190,258,44,"Zum Ladeschein",()=>slipRows=[]);  // ↳ Erhält Seite und Auswahl, ohne die Runde zu starten.
-        T($"{line.N} × {Product(item.K)}   ·   Charge #{item.Id}   ·   Güte {Valley.Content.Quality[item.Q]}",635,251,785,18,Fade);  // ↳ Zeigt Menge, Ware und Herkunft der Preisbasis.
+        string variety=LotVariety(item);  // ↳ Liest auch bei gemischter Ladung nur die Sorte dieses Preispostens.
+        T($"{line.N} × {Product(item.K)}   ·   Charge #{item.Id}   ·   Güte {Valley.Content.Quality[item.Q]}",635,variety==""?251:243,785,17,Fade);  // ↳ Trennt die beschriebene Charge von der anschließenden Preisrechnung.
+        if(variety!="")T(variety,635,265,785,15,Green);  // ↳ Erhält die Sortenangabe beim Öffnen der Preisanteile.
         int y=DrawPriceRows(slipRows,635,288,785,22);  // ↳ Nutzt die Preiszeilen von Stand und Gespräch auch für die Lieferung.
         T("Bei Übergabe für diesen Posten",641,y+7,545,19,Ink,false,true);  // ↳ Unterscheidet den Teilbetrag vom gesamten Tourerlös.
         T(Euro.Show(line.Value),1220,y+7,194,19,Green,false,true,true);  // ↳ Übernimmt genau die ausgewählte Zeile des Ladescheins.
@@ -25,6 +27,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     static string Product(string key)=>Valley.Content.Goods[key].Name;  // ↳ Product liefert Valley.Content.Goods[key].Name
     // Loading slip, second column: number and shelf life of a lot, or the taste share of an own line on the door round.
     readonly string[] slipNotes=["","","",""];  // ↳ Initialisiert slipNotes mit ["","","",""]
+    internal string SlipOrigin {get;private set;}="";  // ↳ Enthält die Zusatzzeile des tatsächlich gezeichneten Ladescheins.
     internal string TourLimitNote {get;private set;}="";  // ↳ Die Bedienprobe prüft die tatsächliche Begründung am Ladeschein.
     internal IReadOnlyList<string> SlipNotes=>slipNotes;  // ↳ SlipNotes liefert slipNotes
     internal bool SlipNotesFit=>slipNotes.All(n=>Body.GetStringSize(n,fontSize:16).X<=178);  // ↳ SlipNotesFit liefert slipNotes.All(n=>Body.GetStringSize(n…
@@ -90,6 +93,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         App.Tell(reason);  // ↳ Erklärt den Grund auch dann, wenn inzwischen eine andere Ware verfügbar wäre.
     }  // ↳ Es wird kein Ersatzauftrag angelegt.
     internal void ResetFreight(){  // ↳ Löst den Bezug zum bisherigen Hof und zu seinem Preisvergleich.
+        clippedLoad=null;  // ↳ Ein neuer Ladeschein oder ein anderer Hof beginnt ohne gekürzte Vorwahl.
         useView=null;  // ↳ Auch die offene Verwertungskarte enthält den bisherigen Hof und dessen Chargen.
         lotOrigin=null;saleChoice=null;comparedLoad=null;lotFocus=null;routePage=-1;  // ↳ Keine Charge oder Rückkehr eines anderen Hofs behalten.
         cachedTour=null;quoted=null;originalLoad=null;slipRows=[];  // ↳ Ein alter Ladeschein ist auch bei gleichen Kennungen ungültig.
@@ -101,6 +105,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         FreightTab(panel);App.Open("freight");  // ↳ Setzt cachedTour auf null
     }  // ↳ Ende von OpenFreight
     void FreightTab(int panel){  // ↳ Definiert die Aktion FreightTab
+        clippedLoad=null;  // ↳ Die gekürzte Vorwahl gilt nur für den unmittelbar geöffneten Tourentwurf.
         useView=null;  // ↳ Eine andere Lieferseite übernimmt keine offene Bestätigung.
         CaptureLot(panel);var origin=lotOrigin;lotFocus=null;  // ↳ Merkt die Herkunft vor dem Zurücksetzen der Seiten.
         if(panel is not (0 or 7))lotOrigin=null;  // ↳ Eine neue Fachansicht beendet den bisherigen Rückweg.
@@ -156,8 +161,18 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende von PageBar
     string StoreText(int id)=>id==Valley.Village?"Dorfrunde   ·   Haushalte":  // ↳ StoreText liefert je nach id==Valley.Village entweder "Dorfrunde ·… oder V.DepotName(id)+"…
         V.DepotName(id)+"   ·   "+V.Stored(id)+(id==0?" Stück":$" / {V.RackCapacity(id)}");  // ↳ Verknüpft die Teilausdrücke mit +
+    (Shipment Draft,int Wanted)? clippedLoad;  // ↳ Merkt nur für den unveränderten Entwurf eine durch die Traglast verkleinerte Wunschmenge.
+    void SwitchCarrier(bool staff){  // ↳ Wechselt den Transport ohne Änderung von Charge, Lager, Ziel oder Kundenauswahl.
+        if(staff==draft.Staff)return;  // ↳ Eine erneute Wahl derselben Person ändert den Entwurf nicht.
+        int capacity=V.TransportLimit(staff);  // ↳ Beachtet die für diese Person verfügbare Tragehilfe.
+        int wanted=clippedLoad is {} prior&&prior.Draft==draft?prior.Wanted:  // ↳ Stellt eine frühere Beschränkung nur bei unveränderter Tour wieder her.
+            draft.Lot>0||draft.Limit<V.TransportLimit(draft.Staff)?draft.Limit:capacity;  // ↳ Nur eine automatische, bisher voll ausgelastete Tour wächst mit der Traglast.
+        draft=draft with{Staff=staff,Limit=Math.Min(wanted,capacity)};  // ↳ Überschreitet weder Wunschmenge noch Ladekapazität.
+        clippedLoad=wanted>capacity?(draft,wanted):null;  // ↳ Vergisst die Hilfsangabe, sobald der Wunsch vollständig erfüllt ist.
+    }  // ↳ Ende des Fahrerwechsels.
     void Tour(){  // ↳ Definiert die Aktion Tour
         TourLimitNote="";  // ↳ Keine alte Begründung bei leerer, gesperrter oder bereits laufender Tour übernehmen.
+        SlipOrigin="";  // ↳ Übernimmt beim Umwählen keine Namen vom vorigen Entwurf.
         int[] stores=[0,..S.Sites.Where(b=>b.Owner==0&&b.Kind=="shed"&&V.Cold(b.Id)!=null).Select(x=>x.Id).Order()];  // ↳ Initialisiert stores mit [0,..S.Sites.Where(b=>b.Owner==0&&b.Kind=…
         if(!stores.Contains(draft.Source)){  // ↳ Ein entfernter Schuppen darf keine stillschweigende Ersatzfahrt erzeugen.
             draft=new(0,Valley.Village,V.LoadLimit);FreightTab(2);App.Tell("Das Startlager fehlt. Prüfe die verfügbaren Chargen.");return;  // ↳ Weicht zur Bestandsliste aus.
@@ -171,6 +186,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         }  // ↳ Automatisches Mischen bleibt nur als eigene Auswahl erhalten.
         int capacity=V.TransportLimit(draft.Staff);  // ↳ Initialisiert capacity mit V.TransportLimit(draft.Staff)
         draft=draft with{Limit=Math.Min(capacity,draft.Limit)};  // ↳ Setzt draft auf eine Kopie von draft mit angepassten Werten
+        if(clippedLoad is {} prior&&prior.Draft!=draft)clippedLoad=null;  // ↳ Bei einer geänderten Auswahl zählt ausschließlich die neu angezeigte Menge.
         bool sale=draft.Target==Valley.Village;  // ↳ Initialisiert sale mit draft.Target==Valley.Village
         T("01    Ladung",170,199,210,24,Ink,false,true);  // ↳ Zeichnet den Text „01  Ladung“
         var repeat=V.FindRoute(draft);  // ↳ Initialisiert repeat mit V.FindRoute(draft)
@@ -184,7 +200,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         RangeField("tour.limit","Maximal",170,374,427,draft.Limit,1,capacity,n=>draft=draft with{Limit=n},"Stk.",hint:"Verfügbare Menge, freie Plätze, Traglast und Kaufkraft begrenzen die Tour.");  // ↳ Ruft RangeField auf
         Choice("tour.rank",170,424,427,["Kürzeste Haltbarkeit zuerst","Hoher Warenwert zuerst"],draft.Revenue?1:0,n=>draft=draft with{Revenue=n==1},"Preis oder knappe Restlaufzeit priorisieren.");  // ↳ Ruft Choice auf
         if(draft.Staff||V.Shift&&S.Trips<4){  // ↳ Führt den Zweig aus, wenn draft.Staff||V.Shift&&S.Trips<4
-            Choice("tour.who",170,474,427,[S.Name,$"Mira   ·   {4-S.Trips} Wege frei"],draft.Staff?1:0,n=>draft=draft with{Staff=n!=0,Limit=V.TransportLimit(n!=0)},"Traglast und Startpunkt werden neu berechnet.");  // ↳ Ruft Choice auf
+            Choice("tour.who",170,474,427,[S.Name,$"Mira   ·   {4-S.Trips} Wege frei"],draft.Staff?1:0,n=>SwitchCarrier(n!=0),  // ↳ Übernimmt die Menge auch bei einer derzeit gesperrten Fahrt.
+                "Feste Mengen bleiben bis zur Traglast erhalten. Automatische Vollbeladung richtet sich nach der Tragehilfe.");  // ↳ Erklärt den Unterschied zwischen konkreter Wahl und voller Kapazität.
         }else T(!V.Shift?$"Zu Fuß mit {S.Name}   ·   Hilfe im Handel buchbar":"Miras Wege sind verbraucht.",170,494,426,17,Fade);  // ↳ Ende von Bedingung draft.Staff||V.Shift&&S.Trips<4
         if(sale){  // ↳ Führt den Zweig aus, wenn sale
             T("02    Ziele",170,545,270,23,Ink,false,true);  // ↳ Zeichnet den Text „02  Ziele“
@@ -220,9 +237,15 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             // Rücknahme einer übernommenen Alternative: ein leiser Rückweg im Kopf statt einer Platte.
             LinkButton(1098,74,275,32,"Zurück zum vorigen Entwurf",()=>{draft=initial;originalLoad=null;quoted=null;},size:16,control:"Vorigen Entwurf laden");  // ↳ Ruft LinkButton auf
         }  // ↳ Ende von Bedingung originalLoad is {} initial
-        if(p.Count==0){LoadingHelp(p);return;}  // ↳ Führt den Zweig aus, wenn p.Count==0
+        if(lot>0)SlipOrigin=CargoLabel(goods[lot-1]);  // ↳ Die Einzelwahl verweist direkt auf die bereits geprüfte Lagerliste.
+        if(p.Count==0){  // ↳ Auch eine gesperrte Fahrt hat eine überprüfbare Chargenauswahl.
+            LoadingHelp(p);  // ↳ Begründet weiterhin die Sperre.
+            if(SlipOrigin!="")T(SlipOrigin,652,501,740,16,Green);  // ↳ Die Sortenangabe stellt keine Zusage dar.
+            return;  // ↳ Ohne Ladung bleibt die Abfahrt gesperrt.
+        }  // ↳ Ende der gesperrten Tour.
         RouteMap(p);  // ↳ Ruft RouteMap mit p auf
-        PageBar($"Ladeschein   ·   {p.Count} von {draft.Limit} Stück",635,494,786,p.Lines.Count,runPage,4,n=>runPage=n);  // ↳ Ruft PageBar auf
+        PageBar($"Ladeschein   ·   {p.Count} von {draft.Limit} Stück",635,SlipOrigin==""?494:479,786,p.Lines.Count,runPage,4,n=>runPage=n);  // ↳ Schafft Platz für die eindeutige Einzelcharge unter der Überschrift.
+        if(SlipOrigin!="")T(SlipOrigin,635,521,786,16,Green);  // ↳ Ein gemischter Ladeschein bekommt keine pauschale Sortenangabe.
         int row=0;  // ↳ Initialisiert row mit 0
         Array.Fill(slipNotes,"");  // ↳ Ruft Array.Fill auf
         foreach(var line in p.Lines.Skip(runPage*4).Take(4)){  // ↳ Verarbeitet jedes line aus p.Lines.Skip(runPage*4).Take(4)

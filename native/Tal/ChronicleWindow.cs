@@ -41,8 +41,22 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     internal string InnHint {get;private set;}="";  // ↳ Der sichtbare Fristtext dient zugleich der Bedienprobe.
     void SelectInn(int line){  // ↳ Die Auswahl verändert weder die Saatwahl noch das angeheftete Hofziel.
         menuOpen=false;InnDish="";if(line==0)menuOrigin=0;  // ↳ Beim Schließen oder Wechseln der Ansicht wird der alte Verweis verworfen.
-        innLine=line;declineInn=false;InnHint="";  // ↳ Ein abgebrochener Ablehnungsversuch gilt nicht für den nächsten Posten.
+        innLine=line;declineInn=false;InnHint="";  // ↳ Beim Blättern verweist die Seite nur noch auf den gewählten Brief.
+        innChoice=null;innQuote=null;InnBatch=0;InnContract="";  // ↳ Auch zwei gleichnamige Sorten haben unabhängige Chargen.
+        innState=null;innPreview=null;InnBatches=[];innIndex=0;  // ↳ Beim Wechsel des Briefs die frühere Liste freigeben.
     }  // ↳ Ende des Ansichtswechsels.
+    bool MissingInnDay(InnInvitation entry)=>entry.Active(F.Day)&&entry.Until==F.Day&&entry.Days<2&&(entry.Days==0||entry.FirstDay==F.Day);  // ↳ Am letzten Tag zählt eine erste Lieferung nicht zugleich als zweite.
+    const string TooLateForDish="Heute endet die Einladung. Für zwei Liefertage ist es zu spät.";  // ↳ Die gewöhnliche Dorfrunde bleibt freiwillig möglich.
+    InnInvitation? InnAtDoor(){  // ↳ Das Gebäude bevorzugt angenommene Wünsche mit kurzer Restfrist.
+        InnInvitation? active=null,pending=null,last=null;  // ↳ Auch ein nicht mehr erfüllbarer Wunsch lässt sich am letzten Tag noch nachlesen.
+        foreach(var entry in V.InnLetters){  // ↳ Ohne Wegsuche oder Lagersortierung über die wenigen Briefe gehen.
+            if(entry.Pending){pending=entry;continue;}  // ↳ Von den unbeantworteten Briefen den jüngsten aufheben.
+            if(entry.Days==2||!entry.Active(F.Day))continue;  // ↳ Erledigte, abgelaufene und abgelehnte Briefe nicht erneut anbieten.
+            if(MissingInnDay(entry)){last??=entry;continue;}  // ↳ Ein noch erfüllbarer Wunsch geht vor.
+            if(active==null||entry.Until<active.Until)active=entry;  // ↳ Bei gleicher Frist hat der frühere Schautag Vorrang.
+        }  // ↳ Die Reihenfolge der Briefe selbst bleibt erhalten.
+        return active??pending??last;  // ↳ Zum Blättern bleibt der gesamte Briefstapel erreichbar.
+    }  // ↳ Ende der Auswahl am Gasthaus.
     void ReturnToInn(int line){  // ↳ Öffnet aus dem Zuchtbuch wieder genau diese Sorte.
         OpenChronicle(ShowTab);  // ↳ Stellt den normalen Hofbuchrahmen her.
         showChoice=ShowBook.Classes.ToList().FindIndex(c=>c.Key=="frucht");  // ↳ Beim Verlassen bleibt die passende Schauklasse aktiv.
@@ -350,10 +364,65 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         (score.Named?$"{(farm?"Hofsorte":"benannte Sorte")} ({ShowScore.NameBonus})":"ohne Sorte (0)");  // ↳ Ergänzt die Deklaration von ShowBonus
     // The village show: classes on the left, the chosen class with its best lots on the
     // right. Only the button books anything, and only on the day of the show.
+    Shipment? innChoice;  // ↳ Behält die gezeigte Charge samt Lager statt einer veränderlichen Listenposition.
+    (Valley Farm,int Revision,int Day,InnInvitation Entry,bool Busy)? innState;  // ↳ Die Anzeige gilt nur für den geöffneten Brief und denselben pausierten Hof.
+    InnPreview? innPreview;  // ↳ Die Beratung prüft freie Beete und Saat einmal je geänderter Lage.
+    (Manifest Plan,Lot Stock)? innQuote;  // ↳ Weg und Chargenwerte gehören zusammen.
+    internal IReadOnlyList<Shipment> InnBatches {get;private set;}=[];  // ↳ Auch eine leere Auswahl braucht keine erneute Suche je Bild.
+    int innIndex;  // ↳ Beim Blättern ist die Position der neuen Auswahl schon bekannt.
+    InnPreview? CurrentLetter(InnInvitation entry){  // ↳ Ermittelt nach einer Änderung dieselbe Ernte im aktuellen Lager.
+        var key=(V,V.Revision,F.Day,entry,V.Busy);  // ↳ Person, Hofzustand und Liefertag bestimmen die mögliche Fahrt.
+        if(innState==key)return innPreview;  // ↳ Keine weitere Sortierung im unveränderten Brief.
+        innState=key;innQuote=null;InnBatch=0;InnContract="";  // ↳ Eine alte Rechnung darf nicht unter neuen Bedingungen erscheinen.
+        innPreview=V.PreviewInn(entry.Line);InnBatches=V.InnRoutes(entry.Line);  // ↳ Plan und Auswahl aus demselben Spielzustand lesen.
+        innIndex=0;  // ↳ Die erste passende Charge bleibt der Vorschlag beim Öffnen.
+        if(innChoice!=null)while(innIndex<InnBatches.Count&&InnBatches[innIndex]!=innChoice)innIndex++;  // ↳ Ein anderes Lager gilt als neue Wahl, selbst wenn die Nummer gleich bleibt.
+        return innPreview;  // ↳ Eine fehlende Linie wird vom aufrufenden Fenster behandelt.
+    }  // ↳ Die Auswahl ist weder Auftrag noch Reservierung.
+    void SelectInnBatch(int index){  // ↳ Blättern innerhalb derselben angezeigten Liste.
+        if(index<0||index>=InnBatches.Count)return;  // ↳ Eine veraltete Taste darf keine ungeprüfte Ersatzfahrt beginnen.
+        innChoice=InnBatches[index];innIndex=index;innQuote=null;  // ↳ Nur die gewählte Fahrt neu berechnen.
+    }  // ↳ Ende der Auswahl im Brief.
+    internal int InnBatch {get;private set;}  // ↳ Prüft die tatsächlich sichtbare Charge unabhängig von der Reihenfolge im Lager.
+    internal string InnContract {get;private set;}="";  // ↳ Für die Probe gilt der im Brief abgelesene Vertragshinweis.
+    void InnHarvest(InnInvitation entry){  // ↳ Liefertag, verfügbare Erbsen und bestehende Verpflichtung gemeinsam prüfen.
+        var routes=InnBatches;  // ↳ Nur die für diesen Brief geprüften Startlager berücksichtigen.
+        InnBatch=0;  // ↳ Solange die Wahl fehlt, ist keine Charge für die Fahrt vorgemerkt.
+        if(routes.Count==0){  // ↳ Für einen abgeschlossenen Liefertag ist der Lagerbestand unerheblich.
+            InnContract="";innQuote=null;  // ↳ Die leere Auswahl trägt weder Erlös noch Warnung einer vorigen Fahrt.
+            T(entry.FirstDay==F.Day?"Der heutige Liefertag zählt bereits.":"Keine freie Ernte dieser Linie. Prüfe Zuchtbuch, Lager und Reservierungen.",573,570,838,16,Fade);  // ↳ Fehlende Ernte und Tagesgrenze haben unterschiedliche Lösungen.
+            return;  // ↳ Kein leerer Ladeschein.
+        }  // ↳ Ein neuer Vorrat erfordert bei verschwundener Auswahl eine bewusste Entscheidung.
+        var trip=innChoice??=routes[0];int index=innIndex;  // ↳ Die Auswahl übersteht Änderungen der übrigen Chargen.
+        if(index==routes.Count){  // ↳ Nach Umlagerung oder anderweitiger Vergabe keinen Ersatz vorbelegen.
+            InnContract="";innQuote=null;  // ↳ Die frühere Rechnung gehört nicht zur neuen Ernte.
+            T($"Charge #{trip.Lot} ist dort nicht mehr frei. Wähle die Erbse für das Gasthaus neu.",573,570,838,16,Rust);  // ↳ Der Spieler sieht, weshalb die angezeigte Fahrt entfällt.
+            Button(810,643,316,46,"Neu wählen",()=>SelectInnBatch(0),size:17,control:"Gasthaus neu wählen");  // ↳ Erst dieser Klick kehrt zur ersten verfügbaren Charge zurück.
+            return;  // ↳ Eine ungültige Wahl bleibt ohne Wirkung.
+        }  // ↳ Der zugehörige Bestand und die Vorschau sind jetzt eindeutig.
+        if(innQuote==null){  // ↳ Nach dem Blättern oder einer Änderung den gewöhnlichen Ladeschein rechnen.
+            var plan=V.PlanFreight(trip);  // ↳ Preis, Weg und Sperrgrund kommen von der gewählten Fahrt.
+            innQuote=(plan,V.FindLot(trip.Lot)!);InnContract=V.FreightDealNote(plan);  // ↳ Nur eine reale Hausentnahme kann die Vertragsdeckung im Lager schmälern.
+        }  // ↳ Weg und Gegenrechnung bleiben bis zur nächsten Änderung gültig.
+        var (offer,lot)=innQuote.Value;InnBatch=lot.Id;  // ↳ Nur diese eine Erbse wird im Ladeschein vorgeschlagen.
+        T($"Charge {index+1} von {routes.Count}   ·   #{lot.Id}   ·   {V.DepotName(trip.Source)}",573,528,838,17,Ink,false,true);  // ↳ Nummer und Lager unterscheiden auch äußerlich gleiche Erbsen.
+        T($"Güte {Valley.Content.Quality[lot.Q]}   ·   haltbar bis Tag {lot.Until}",573,560,475,16,Fade);  // ↳ Die verbleibende Haltbarkeit macht die Reihenfolge verständlich.
+        if(offer.CanStart){  // ↳ Ein blockierter Weg verspricht keinen Erlös.
+            T($"1 Erbse   ·   Erlös {Euro.Show(offer.Value)}",1050,560,360,16,Green,false,true,true);  // ↳ Die Vorschau bucht weder Geld noch Ware.
+            T(InnContract!=""?InnContract:"Erst die Übergabe zählt als Liefertag.",573,600,838,16,InnContract!=""?Rust:Fade);  // ↳ Ein Vertragsrisiko steht bereits vor der Wahl des Ladescheins im Brief.
+        }else Hint(offer.Reason,573,587,838,Rust,15,20);  // ↳ Die Sperre kann sich mit der Charge oder dem Lagerort ändern.
+        Button(810,643,316,46,"Dorfrunde prüfen",()=>{  // ↳ Der Spieler prüft die ausgewählte Erbse vor der endgültigen Freigabe.
+            if(!V.InnRoutes(entry.Line).Contains(trip)){App.Tell("Diese Charge ist nicht mehr frei. Prüfe den Brief erneut.");return;}  // ↳ Ein veralteter Klick öffnet keine andere Fahrt.
+            OpenFreight();draft=trip;  // ↳ Der Ladeschein rechnet erneut, ohne den Verkauf zu starten.
+        },size:17,control:"Gasthausfahrt");  // ↳ Der bestehende Zugang bleibt auch zur Klärung einer Sperre verfügbar.
+        if(routes.Count<2)return;  // ↳ Für eine einzige Charge sind keine Blättertasten erforderlich.
+        Button(1140,643,130,46,"‹ Vorige",()=>SelectInnBatch((index+routes.Count-1)%routes.Count),size:16,control:"Gasthaus vorige Charge");  // ↳ Vom Anfang aus zur letzten freien Charge wechseln.
+        Button(1281,643,130,46,"Nächste ›",()=>SelectInnBatch((index+1)%routes.Count),size:16,control:"Gasthaus nächste Charge");  // ↳ Der Wechsel betrifft nur den Entwurf.
+    }  // ↳ Kein Eintrag geht durch die Auswahl in den Spielstand ein.
     void InnBoard(){  // ↳ Zeigt vor jeder Entscheidung Sorte, Schautag, Anbaumöglichkeit und Frist.
         var letters=V.InnLetters;int pos=0;  // ↳ Die Liste ist nach dem tatsächlichen Schautag geordnet.
         while(pos<letters.Count&&letters[pos].Line!=innLine)pos++;  // ↳ Nach dem Laden oder Umbenennen zählt die Liniennummer.
-        if(pos==letters.Count||V.PreviewInn(innLine) is not {} offer){SelectInn(0);ShowBoard();return;}  // ↳ Eine weggefallene Auswahl bestätigt niemals eine andere Sorte.
+        if(pos==letters.Count||CurrentLetter(letters[pos]) is not {} offer){SelectInn(0);ShowBoard();return;}  // ↳ Bei einem fehlenden Brief wieder zur Dorfschau wechseln.
         var entry=offer.Entry;int id=entry.Line;  // ↳ Die übrigen Bedienziele verweisen auf diese konkrete Ernte.
         PageBar("Gasthaus · "+Valley.Content.Buyers["inn"].Name,546,201,550,letters.Count,pos,1,n=>SelectInn(letters[n].Line));  // ↳ Mehrere Hofsorten haben jeweils ihren eigenen Brief.
         Button(1192,198,248,40,"Zur Dorfschau",()=>SelectInn(0),size:17,control:"Zur Dorfschau");  // ↳ Beim Verlassen erfolgt keine Antwort.
@@ -364,19 +433,17 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Hint("Für die Küche wünsche ich mir an zwei verschiedenen Tagen je eine Erbse dieser Linie. Nur die Übergabe auf der Dorfrunde zum Gasthaus zählt.",573,366,838,Ink,17,22);  // ↳ Eine Bestellung oder eine Umlagerung ist kein Liefertag.
         InnHint=entry.Declined!=0?$"Abgelehnt an Tag {entry.Declined}.":offer.Until==0?"Das Saisonende liegt außerhalb des Kalenders.":  // ↳ Abgelehnte Angebote werden nicht erneut gestellt.
             entry.Pending?$"Bei Annahme heute gültig bis einschließlich Tag {offer.Until}.":entry.Active(F.Day)?$"Angenommen an Tag {entry.Accepted} · gültig bis einschließlich Tag {offer.Until}.":$"Seit Tag {offer.Until+1} beendet. Keine Verpflichtung offen.";  // ↳ Nach der Annahme bleibt der bestätigte letzte Tag fest.
-        T(InnHint,573,447,838,18,Green,false,true);  // ↳ Das Datum ist vor dem ersten Klick sichtbar.
+        bool urgent=MissingInnDay(entry);  // ↳ Die Anzeige unterscheidet eine mögliche letzte Lieferung von einer unmöglichen zweiten.
+        if(urgent)InnHint=TooLateForDish;  // ↳ Ein gewöhnlicher Verkauf am letzten Tag bleibt ein Verkauf.
+        T(InnHint,573,447,838,18,urgent?Rust:Green,false,true);  // ↳ Das Datum ist vor dem ersten Klick sichtbar.
         if(offer.Until>0)T($"Volle Erbsensaison · {Valley.Content.Seasons[ShowBook.Season(offer.Until,F.Options.Length)]} · Tag {offer.Until-F.Options.Length+1} bis {offer.Until}",573,479,838,16,Fade);  // ↳ Zeigt auch den ersten geeigneten Tag für einen späteren Anbau.
-        Hint("Freiwillig. Keine Abnahme, kein Vertrag und keine Reservierung. Auslassen oder Ablehnen kostet weder Geld noch Ansehen.",573,518,838,Fade,16,22);  // ↳ Trennt die Einladung ausdrücklich von einer Lieferzusage.
-        if(entry.Accepted!=0){  // ↳ Zeigt auch nach Ablauf die tatsächlich erreichten Tage.
-            string days=entry.Days switch{0=>"Noch kein Liefertag",1=>$"Erster Liefertag {entry.FirstDay}",_=>$"Erfüllt an Tag {entry.FirstDay} und {entry.SecondDay}"};  // ↳ Die beiden Termine stammen aus dem gespeicherten Brief.
-            T($"Gasthaus · {entry.Days} von 2 · {days}",573,570,838,17,Green,false,true);  // ↳ Der Spieler kann eine bereits gezählte Fahrt erkennen.
-            if(entry.Active(F.Day)&&entry.Days<2){  // ↳ Die Dorfrunde bleibt eine freiwillige Entscheidung.
-                var trip=V.InnRoute(id);  // ↳ Wählt ein freies Stück und den zum Gasthaus gehörenden Haushalt.
-                string tip=entry.FirstDay==F.Day?"Heute schon geliefert. Der nächste Beitrag braucht einen anderen Tag.":trip==null?"Keine freie Ernte dieser Linie. Prüfe Zuchtbuch, Lager und Reservierungen.":$"Eine Erbse aus Charge #{trip.Lot}. Es gilt nur der normale Verkaufspreis.";  // ↳ Erklärt auch eine fehlende Möglichkeit.
-                T(tip,573,603,838,16,Fade);  // ↳ Vor dem Öffnen des Ladescheins wird keine Tour gebucht.
-                if(trip!=null)Button(810,643,316,46,"Dorfrunde prüfen",()=>{OpenFreight();draft=trip;},size:17,control:"Gasthausfahrt");  // ↳ Zur Bestätigung gelangt der Spieler in die reguläre Tourplanung.
-            }  // ↳ Ende der offenen Liefertage.
-        }else if(offer.Advice!="")Hint(offer.Advice,573,575,838,Green,16,22);  // ↳ Bei offenen Briefen bleibt der Anbauhinweis erhalten.
+        bool compare=entry.Accepted!=0&&entry.Active(F.Day)&&entry.Days<2;  // ↳ Nur ein noch offener Liefertag braucht den verfügbaren Platz für die Chargen.
+        if(!compare)Hint("Freiwillig. Keine Abnahme, kein Vertrag und keine Reservierung. Auslassen oder Ablehnen kostet weder Geld noch Ansehen.",573,518,838,Fade,16,22);  // ↳ Vor der Annahme bleiben die Bedingungen vollständig sichtbar.
+        if(entry.Accepted!=0){  // ↳ Die beiden Liefertage werden nur bei wirklicher Übergabe fortgeschrieben.
+            string days=entry.Days switch{0=>"Noch kein Liefertag",1=>$"Erster Liefertag {entry.FirstDay}",_=>$"Erfüllt an Tag {entry.FirstDay} und {entry.SecondDay}"};  // ↳ Eine zweite Erbse am selben Tag zählt nicht doppelt.
+            T($"Gasthaus · {entry.Days} von 2 · {days}"+(compare?" · freiwillig":""),573,compare?415:570,838,17,Green,false,true);  // ↳ Der Fortschritt steht im aktiven Brief beim Saisonfenster.
+            if(compare)InnHarvest(entry);  // ↳ Außerhalb der Frist bleibt der Brief ein Rückblick.
+        }else if(offer.Advice!="")Hint(offer.Advice,573,575,838,Green,16,22);  // ↳ Die Anbauhilfe gilt vor der Annahme.
         Button(573,643,198,46,"Zum Zuchtbuch",()=>OpenSeedBank("pea",id,tab:2),size:16,control:"Einladung Zuchtbuch");  // ↳ Öffnet die Zuchthistorie genau dieser Sorte.
         if(entry.FinishedName!=null)Button(810,643,316,46,"Speisekarte",()=>OpenInnMenu(id),size:17,control:"Brief Speisekarte");  // ↳ Auch ein abgelaufener Brief behält die Suppe.
         if(!entry.Pending)return;  // ↳ Weder Ablauf noch Ablehnung erlauben eine weitere Antwort.

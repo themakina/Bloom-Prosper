@@ -120,6 +120,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         const int take=4;  // ↳ Initialisiert take mit 4
         for(int i=0;i<take&&i+take*boxPage<contents.Length;i++){  // ↳ Wiederholt den Schritt, solange i<take&&i+take*boxPage<contents.Length
             var group=contents[i+take*boxPage];var l=V.FindLot(group.Key)!;  // ↳ Initialisiert group mit contents[i+take*boxPage]
+            if(i==0&&contents.Length==1&&draft.Lot==l.Id&&CargoLabel(l) is {Length:>0} name)  // ↳ Zeigt nur die im gewählten Angebot tatsächlich enthaltene Einzelcharge.
+                T(name,170,298,772,16,Green);  // ↳ Behält Sorte und Kennung zwischen Filter und Angebotsliste sichtbar.
             int yy=431+i*44;  // ↳ Initialisiert yy mit 431+i*44
             Icon(l.K,1007,yy,32);  // ↳ Ruft Icon auf
             T($"{group.Count()} × {Product(l.K)}",1031,yy-8,268,17,Milk,false,true);  // ↳ Ruft T auf

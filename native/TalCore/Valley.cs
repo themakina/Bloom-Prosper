@@ -301,6 +301,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             var old=By(moving);  // ↳ Initialisiert old mit By(moving)
             if(old==null||old.Owner!=0||old.Kind!=proposed.Kind||old.Display!=proposed.Display||old.Pavers!=proposed.Pavers||old.Arc!=null||  // ↳ Prüft die Bedingung (old==null||old.Owner!=0||old.Kind!=proposed.Kin…
                 old.Kind=="apple")return No("Dieses Objekt kannst du nicht versetzen.");  // ↳ Verknüpft die Teilausdrücke mit ==
+            if(old.Door!=proposed.Door&&StaffSiteBlock(moving) is {} reason)return No(reason);  // ↳ Ein neuer Zugang würde den Arbeitsauftrag beim Neuberechnen der Wege verwerfen.
             if(old.Kind=="shed"&&Stored(moving)>0&&(old.X!=proposed.X||old.Z!=proposed.Z||old.Degrees!=proposed.Degrees))  // ↳ Prüft die Bedingung (old.Kind=="shed"&&Stored(moving)>0&&(old.X!=pro…
                 return No("Erst die Kühlzelle leeren, dann den Schuppen versetzen.");  // ↳ Meldet die Ablehnung „Erst die Kühlzelle leeren, dann den Schuppen versetzen.“
             if(old.Kind=="pond"&&PoolAt(old.Id)!.Reeds&&proposed.Modules!=old.Modules)  // ↳ Meldet die Ablehnung „Der Pflanzfilter passt nur zur bisherigen Teichgröße.“, falls old.Kind=="pond"&&PoolAt(old.Id)!…
@@ -387,6 +388,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         }  // ↳ Ende von Bedingung kind=="glass"
         Rebuild();  // ↳ Ruft Rebuild auf
     }  // ↳ Ende von Install
+    string? StaffSiteBlock(int id)=>AssignedWorker(id) is {} worker?  // ↳ Auch vorgemerkte Arbeiten binden den Zugang zum Ziel.
+        $"{worker.Name} hat hier einen Auftrag. Warte oder stoppe alle Aufträge dieser Person.":null;  // ↳ Dieselbe Freigabe gilt für Abbau und Versetzen.
     public Result CanRemoveSite(int id){
         if(HoldsVase(id))return No(VaseInUse);
         if(Busy)return No("Schließe die laufenden Arbeiten ab.");  // ↳ Meldet die Ablehnung „Schließe die laufenden Arbeiten ab.“, falls Busy
@@ -403,7 +406,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(b.Grows&&F.Find(id)!.Crop!="")return No("Ernte zuerst die Pflanzen.");  // ↳ Meldet die Ablehnung „Ernte zuerst die Pflanzen.“, falls b.Grows&&F.Find(id)!.Crop!=""
         if(b.Kind=="pump"&&S.Water.Reserve>0)return No("Verbrauche das Wasser oder leere die Tonne an der Station.");  // ↳ Meldet die Ablehnung „Verbrauche das Wasser oder leere die Tonne an der Station.“, falls b.Kind=="pump"&&S.Water.Reserve>0
         if(b.Kind=="apple"&&Fruit(b.Id)!.Fruit!=0)return No($"Erst die {FruitOf(b.Cultivar).Plural} abpflücken.");  // ↳ Ruft No auf, falls b.Kind=="apple"&&Fruit(b.Id)!.Fruit!=0
-        if(AssignedWorker(id) is {} worker)return No($"{worker.Name} hat hier einen Auftrag. Warte oder stoppe alle Aufträge dieser Person.");  // ↳ Bewahrt laufende und vorgemerkte Personalaufträge vor stillem Verlust beim Abbau.
+        if(StaffSiteBlock(id) is {} reason)return No(reason);  // ↳ Schützt die zugeteilte Arbeit auch beim Abbau.
         return Yes(b.Spec.Name);  // ↳ Ruft Yes mit b.Spec.Name auf
     }  // ↳ Ende von CanRemoveSite
     public Result Dismantle(int id){  // ↳ Definiert Dismantle mit Rückgabetyp Result
