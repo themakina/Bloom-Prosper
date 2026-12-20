@@ -80,6 +80,7 @@ if(args.Contains("--wet")){WetTests.Run();return;}  // ↳ Führt den Zweig aus,
 if(args.Contains("--frost")){FrostTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--frost")
 if(args.Contains("--heat")){HeatTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--heat")
 if(args.Contains("--downpour")){DownpourTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--downpour")
+if(args.Contains("--wetterstation")){StationTests.Run();return;}  // ↳ Prüft nur Talprognose, Kauf, Umstellen und Rückschau der Wetterstation.
 if(args.Contains("--start")){StartTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--start")
 if(args.Contains("--handgriffe")){WorldActionTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--handgriffe")
 if(args.Contains("--sound")){SoundTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--sound")
@@ -122,6 +123,7 @@ WetTests.Run();  // ↳ Ruft WetTests.Run auf
 FrostTests.Run();  // ↳ Ruft FrostTests.Run auf
 HeatTests.Run();  // ↳ Ruft HeatTests.Run auf
 DownpourTests.Run();  // ↳ Ruft DownpourTests.Run auf
+StationTests.Run();  // ↳ Prüft Talprognose und Wetterstation nach den Wetterketten, weil die Station deren Abendtemperatur misst.
 GardenTrials.Run();  // ↳ Ruft GardenTrials.Run auf
 ContinuityTests.Run();  // ↳ Ruft ContinuityTests.Run auf
 WayTests.Run();  // ↳ Ruft WayTests.Run auf
