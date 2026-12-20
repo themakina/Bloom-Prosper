@@ -151,7 +151,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                     Note($"Auszeichnung · {def.Title} · {def.Text} Ansehen {points}.",BulletinKind.Honour,"chronicle");  // ↳ Ruft Note auf
                 }  // ↳ Ende von Schleife über annals.Honours.Skip(before…
                 if(HonourBook.Rank(points) is var reached&&reached>rank)  // ↳ Ruft Note auf, falls HonourBook.Rank(points) is var…
-                    Note(RankNote(reached,points),BulletinKind.Honour,"chronicle");  // ↳ Meldet den Rang samt den Gästen, die ab dem nächsten Abend kommen.
+                    Note(RankNote(reached,points),BulletinKind.Honour,"chronicle");  // ↳ Meldet den Rang samt den Gästen, die ab dem nächsten Lohnabend kommen.
             }  // ↳ Ende von Bedingung now.Honours>before.Honours
         }  // ↳ Ende von Bedingung S.Chronicle is {} annals
         Settle();  // ↳ Ruft Settle auf
