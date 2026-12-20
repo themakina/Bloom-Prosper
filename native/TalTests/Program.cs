@@ -82,6 +82,8 @@ if(args.Contains("--chain")){ChainTests.Run();return;}  // ↳ Führt den Zweig 
 if(args.Length==2&&args[0]=="--chain-years"){ChainTests.Years(int.Parse(args[1]),[1,263,9331,182971],true);return;}  // ↳ Führt den Zweig aus, wenn args.Length==2&&args[0]=="--chain-years"
 if(args.Contains("--wet")){WetTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--wet")
 if(args.Contains("--frost")){FrostTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--frost")
+if(args.Contains("--winterruhe")){TreeRestTests.Run();return;}  // ↳ Winterruhe und Austrieb der Obstbäume einzeln prüfen.
+if(args.Contains("--fallobst")){WindfallTests.Run();return;}  // ↳ Fallobst auflesen und sichten einzeln prüfen.
 if(args.Contains("--heat")){HeatTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--heat")
 if(args.Contains("--downpour")){DownpourTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--downpour")
 if(args.Contains("--wetterstation")){StationTests.Run();return;}  // ↳ Prüft nur Talprognose, Kauf, Umstellen und Rückschau der Wetterstation.
@@ -127,6 +129,8 @@ RequestTests.Run();  // ↳ Ruft RequestTests.Run auf
 ChainTests.Run();  // ↳ Ruft ChainTests.Run auf
 WetTests.Run();  // ↳ Ruft WetTests.Run auf
 FrostTests.Run();  // ↳ Ruft FrostTests.Run auf
+TreeRestTests.Run();  // ↳ Winterruhe und Austrieb der Obstbäume (BP-103.04).
+WindfallTests.Run();  // ↳ Fallobst auflesen und sichten (BP-034.13).
 HeatTests.Run();  // ↳ Ruft HeatTests.Run auf
 DownpourTests.Run();  // ↳ Ruft DownpourTests.Run auf
 StationTests.Run();  // ↳ Prüft Talprognose und Wetterstation nach den Wetterketten, weil die Station deren Abendtemperatur misst.
