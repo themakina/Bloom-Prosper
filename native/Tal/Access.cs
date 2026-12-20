@@ -88,15 +88,15 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(markedAt!=(V,V.Revision)){  // ↳ Nur bei geänderten Hofdaten die Ziele neu zuordnen.
             var farm=V;markedSites.Clear();markedAt=(farm,farm.Revision);  // ↳ Bindet auch spätere Klicks an den ursprünglichen Hof.
             foreach(var m in marks){  // ↳ Legt ohne ausdrückliches Kennzeichen keinen Möbelzugang in der Suche an.
-                string part=m.Part switch{0=>"Schirm",1=>"Stuhl 1",2=>"Stuhl 2",_=>"Objekt"};  // ↳ Der Schirm ist Teil null, das Gesamtobjekt bleibt davon getrennt.
-                string title=$"#{m.Site} · {part} · {m.Name}";  // ↳ Nummer und Teil stehen auch bei langen gleichlautenden Namen vorn.
+                string title=m.Part<0?$"#{m.Site} · Objekt · {m.Name}":m.Name;  // ↳ Bei Einzelstücken genügt der persönliche Name.
                 string detail=$"{m.Shape} · {MarkColourName(m.Colour)}";  // ↳ Form und Farbe stehen zusätzlich als lesbare Suchwörter bereit.
                 void OpenLabel(){  // ↳ Prüft die sichtbare Markierung unmittelbar vor der Auswahl neu.
                     if(V!=farm||V.By(m.Site) is not {Owner:0} current||V.MarkOf(m.Site,m.Part)!=m||m.Part>=0&&current.Kind!="terrace"){  // ↳ Ein veralteter Treffer darf keine fremde oder neu zugeordnete Fläche öffnen.
                         App.Tell("Das Kennzeichen hat sich geändert. Wähle das Objekt erneut.");return;  // ↳ Ohne eine neue Auswahl bleibt der Hof unverändert.
                     }  // ↳ Ende der Prüfung von Hof, Besitzer, Objekt und Möbelteil.
-                    App.Inspect(m.Site,true);OpenMark(m.Site,m.Part);  // ↳ Zentriert den aktuellen Standort und öffnet genau das bezeichnete Teil.
-                }  // ↳ Ende des gemeinsamen Ziels für Karte und Suche.
+                    if(m.Part>=0)App.InspectPiece(m.Site,m.Part,true);else App.Inspect(m.Site,true);  // ↳ Öffnet die zum Kennzeichen gehörende Einzelkarte.
+                    OpenMark(m.Site,m.Part);  // ↳ Bearbeitet nur die aufgerufene Markierung.
+                }  // ↳ Beendet die geprüfte Kartenaktion.
                 if(!markedSites.TryGetValue(m.Site,out var group))markedSites[m.Site]=group=[];  // ↳ Legt pro markiertem Standort eine Gruppe an.
                 group.Add(new(m,title,detail,"Karte "+title,OpenLabel));  // ↳ Erzeugt den anklickbaren Namen nur beim Indexaufbau.
             }  // ↳ Ende der Kennzeichenliste.
@@ -105,12 +105,29 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         return markedSites.GetValueOrDefault(site.Id);  // ↳ Ohne Kennzeichen bleibt die ursprüngliche Karte bestehen.
     }  // ↳ Ende der Zuordnung nach Objektkennung.
     void IndexSite(Site site,string title,string detail,string terms){  // ↳ Ergänzt die vorhandene Kategorie Weltobjekte um Namen und Teilziele.
-        var labels=LabelsFor(site);  // ↳ Jede Terrasse kann neben der eigenen Bezeichnung drei benannte Teile haben.
+        var labels=LabelsFor(site);  // ↳ Holt auch für die Einzelsuche die vorhandenen Zeichen aus dem Hofindex.
+        if(site is {Owner:0,Kind:"terrace"}){  // ↳ Eigene Möbel sind auch vor der ersten Benennung einzeln auffindbar.
+            var farm=V;  // ↳ Bindet Treffer an den Hof der Suche.
+            for(int n=-1;n<=2;n++){  // ↳ Erfasst Grundfläche, Sonnenschirm und beide Stühle.
+                int part=n;var tag=labels?.Find(x=>x.Badge.Part==part);  // ↳ Hält das richtige Stück für die spätere Auswahl fest.
+                string kind=PieceKind(part),name=tag?.Badge.Name??kind;  // ↳ Der eigene Name steht vor der Gattungsbezeichnung.
+                string side=$"{TableSide(part)} · {site.At.X}, {site.At.Z} m";  // ↳ Trennt gleich benannte Stücke auch auf mehreren Terrassen.
+                void OpenPiece(){  // ↳ Öffnet direkt die Aktionen des einzelnen Stücks.
+                    if(V!=farm||V.By(site.Id)!=site||V.MarkOf(site.Id,part)!=tag?.Badge){  // ↳ Eine inzwischen versetzte oder umbenannte Einrichtung muss erneut gewählt werden.
+                        App.Tell("Das Objekt hat sich geändert. Suche es erneut.");return;  // ↳ Verhindert eine Auswahl im falschen Hof.
+                    }  // ↳ Schließt die Prüfung des Treffers ab.
+                    if(part<0)App.Inspect(site.Id,true);else App.InspectPiece(site.Id,part,true);  // ↳ Der Platz selbst bleibt als eigenes Ziel erhalten.
+                }  // ↳ Beendet die Auswahl ohne den Namenseditor zu öffnen.
+                string sub=kind==name?side:side+" · "+kind;  // ↳ Hält die Tischseite auch bei langer Beschriftung sichtbar.
+                index.Add(new(name,sub,$"{terms} {kind} {tag?.Detail} {(tag==null?"":"Kennzeichen")}",3,OpenPiece,tag,name+" · "+side));  // ↳ Auch benannte Stücke bleiben über die Möbelart auffindbar.
+            }  // ↳ Hat alle eigenständigen Ziele dieser Terrasse erfasst.
+            return;  // ↳ Verhindert einen weiteren Sammel-Eintrag.
+        }  // ↳ Alle anderen Objekte behalten ihren Suchweg.
         if(labels==null||labels[0].Badge.Part!=-1)index.Add(new(title,detail,terms,3,()=>App.Inspect(site.Id,true)));  // ↳ Bewahrt den normalen Inspektor für jedes unbenannte Gesamtobjekt.
         if(labels==null)return;  // ↳ Keine zusätzlichen Treffer ohne Kennzeichen.
         foreach(var link in labels)index.Add(new(link.Title,link.Detail+" · "+title,"Kennzeichen "+terms+" "+detail,3,link.Open,link));  // ↳ Behält Adresse, Eigentümer, Lage, Pflanzenart und technische Bezeichnung als Suchbegriffe.
     }  // ↳ Ende der Weltobjekteinträge.
-    sealed record Entry(string Head,string Sub,string Terms,int Category,Action Go,MarkLink? Label=null){  // ↳ Nur benannte Ziele benötigen ein farbiges Zeichen.
+    sealed record Entry(string Head,string Sub,string Terms,int Category,Action Go,MarkLink? Label=null,string? TargetName=null){  // ↳ Ergänzt für namensgleiche Treffer ein eindeutiges Bedienziel.
         public string TitleKey {get;}=DiscoverySearch.Normalize(Label==null?Head:Label.Badge.Name+" "+Head);  // ↳ Wertet den gewählten Namen trotz vorangestellter Kennung als Titelanfang.
         public string AllKeys {get;}=DiscoverySearch.Normalize(Head+" "+Sub+" "+Terms);  // ↳ Definiert die Eigenschaft AllKeys vom Typ string
     }  // ↳ Ende von Entry
@@ -224,7 +241,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         int y=352;  // ↳ Initialisiert y mit 352
         foreach(var e in matches.Skip(findPage*5).Take(5)){  // ↳ Verarbeitet jedes e aus matches.Skip(findPage*5).Take(5)
             var r=new Rect2(Left,y,Span,50);  // ↳ Initialisiert r mit ein neues Objekt vom Typ Rect2
-            RowCard(r,"Treffer "+e.Head,e.Go);  // ↳ Ruft RowCard auf
+            RowCard(r,"Treffer "+(e.TargetName??e.Head),e.Go);  // ↳ Unterscheidet gleichnamige Stücke über ihre Position.
             int inset=e.Label==null?12:40;  // ↳ Reserviert nur bei benannten Treffern links Platz für das Zeichen.
             if(e.Label is {} link)MarkIcon(Left+21,y+25,link.Badge.Shape,link.Badge.Colour);  // ↳ Zeigt dasselbe Symbol wie auf der Objektkarte.
             T(e.Head,Left+inset,y+15,Span-inset-33,17,Ink);  // ↳ Die dauerhafte Nummer bleibt vor einem langen Anzeigenamen sichtbar.

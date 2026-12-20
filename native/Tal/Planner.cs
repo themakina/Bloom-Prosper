@@ -285,7 +285,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         T(SideHead(top),Left,149,179,15,Green);  // ↳ Ruft T auf
         if(site is {Owner:0})MarkHeading(site,title);  // ↳ Lässt die Bedienelemente rechts oben frei.
         else T(title,Left,181,300,29,Ink,false,true);  // ↳ Fremde Stücke und Fachansichten zeigen wie bisher nur die Bezeichnung.
-        Button(1516,127,38,32,"×",()=>App.Open(""),size:23);  // ↳ Bietet „×“ als Aktion an
+        Button(1516,127,38,32,"×",()=>{if(App.Panel=="retreat")CancelSeats();else App.Open("");},size:23);  // ↳ Auch das Schließkreuz erhält bei der Sitzplatzberatung den eigenen Bauplatz.
         DrawLine(new(Left,210),new(1554,210),Line,1.5f);  // ↳ Ruft DrawLine auf
     }  // ↳ Ende von Side
     void Zones(){  // ↳ Definiert die Aktion Zones
@@ -393,6 +393,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             lot.Ok?"Mit diesem Saatposten wird das nächste Beet bestellt. In der Saatgutbank wählst du eine andere Linie.":lot.Reason);  // ↳ Ergänzt die Argumente von Button
     }  // ↳ Ende von Seeds
     void BuildPanel(){  // ↳ Definiert die Aktion BuildPanel
+        App.SitePreviewPending=false;  // ↳ Ersetzt die Trefferliste aus der Bewegung durch Befehle für den sichtbaren Entwurf.
         string Label(string k)=>k switch{"apple"=>"apple","pump"=>"sprinkler","glass"=>"sprout","stand"=>"shop","terrace"=>"build","shed"=>"build","path"=>"stone",_=>k};  // ↳ Definiert die lokale Funktion Label
         Side("Hof   /   Bauplanung",App.Moving==0?"Bauplätze":App.Plan=="shed"?"Umbau":"Versetzen",App.LaneTool||Site.FreePosition(App.Plan)?630:578);  // ↳ Ruft Side auf.
         Button(Left+186,161,152,38,"Gelände   "+App.Shortcut("terrain"),()=>App.Open("terrain"),size:17,control:"Gelände");  // ↳ Bietet „Gelände“ als Aktion an
@@ -425,7 +426,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             var a=Valley.Variety(b);  // ↳ Initialisiert a mit Valley.Variety(b)
             T($"{HarvestWindow(a)}   ·   {a?.Keep??12} Tage lagerfähig",Left,496,Span,16,Ink);  // ↳ Ruft T auf
         }else if(b.Kind=="terrace"&&App.Moving==0){  // ↳ Ende von Bedingung b.Kind=="apple"
-            Button(Left,444,Span,46,"Sitzplatz gestalten",OpenSeats,true,control:"Sitzplatz gestalten");  // ↳ Bietet „Sitzplatz gestalten“ als Aktion an
+            Button(Left,444,Span,46,"Sitzplatz gestalten",OpenSeats,primary:!placed,control:"Sitzplatz gestalten");  // ↳ Nach der Standortwahl ist nur der Bauauftrag hervorgehoben.
             T("Kostenlose Vorschau · mit oder ohne KI",Left,503,Span,15,Fade);  // ↳ Zeichnet den Text „Kostenlose Vorschau · mit oder ohne KI“
         }else if(b.Display is {} display){  // ↳ Ende von Bedingung b.Kind=="terrace"&&App.Moving==0
             T($"{Valley.RangeGoods[display].Name}   ·   {V.InStore(display)} im Lager",Left,461,Span,18,Green);  // ↳ Ruft T auf
@@ -438,7 +439,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         }else Hint(b.Kind=="path"&&App.Moving>0?"Beim Versetzen bleibt der Belag erhalten.":b.Spec.Benefit,Left,460,Span,Fade,16,19);  // ↳ Ende von Bedingung b.Kind=="lamp"&&App.Moving==0
         if(Site.FreePosition(b.Kind)){  // ↳ Die Position lässt sich unabhängig von den erlaubten Drehwinkeln einstellen.
             ChoiceButton(Left,682,85,36,"Raster",()=>App.Precision(false),!App.FreeLocation,size:16,advice:"Setzt die Mitte auf das Bauraster zurück.");  // ↳ Zeigt „Raster“ mit der zugehörigen Bedienaktion.
-            ChoiceButton(Left+92,682,72,36,"Frei",()=>App.Precision(true),App.FreeLocation,size:16,advice:"Genauen Punkt der Wiese anklicken. Strg + Pfeil bewegt die Mitte um 1 cm, mit Umschalt um 10 cm.");  // ↳ Zeigt „Frei“ mit der zugehörigen Bedienaktion.
+            ChoiceButton(Left+92,682,72,36,"Frei",()=>App.Precision(true),App.FreeLocation,size:16,advice:"Klicke auf die Wiese und ziehe die Grundfläche. Über dem Menü oder mit Esc brichst du den Zug ab. Strg + Pfeil bewegt um 1 cm, mit Umschalt um 10 cm.");  // ↳ Die Hilfe zur freien Platzierung bleibt auch bei fehlendem Geld erreichbar.
             T(App.FreeLocation?"Strg + Pfeil · 1 cm":"Strg + Klick · frei",Left+173,700,174,16,Green);  // ↳ Erklärt den nächsten präzisen Schritt für beide Modi.
         }  // ↳ Beendet die Wahl zwischen freier und eingerasteter Mitte.
         if(Site.Rotatable(b.Kind)){  // ↳ Nur drehbare Bauten tragen einen stufenlosen Winkelregler.
@@ -460,14 +461,16 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         }else T($"{b.Width} × {b.Depth} m{extra}{route}",Left,578,Span,17,Ink,true);  // ↳ Behält für Versetzen und Direktbau die volle Breite.
         string why=V.Busy?"Laufende Arbeiten zuerst abschließen.":placed&&!status.Ok?status.Message:  // ↳ Initialisiert why mit je nach V.Busy entweder "Laufende… oder placed&&!status…
             F.Money<cost?$"Es fehlen {Euro.Show(cost-F.Money)}. Planen ist kostenlos.":  // ↳ Verknüpft die Teilausdrücke mit <
-            !placed?b.Kind=="apple"?"Standort anklicken. Baum bleibt am Pflanzort.":"Standort anklicken. R dreht die Vorschau.":b.Kind=="shed"&&App.Moving>0&&cost>0?$"+{40*(b.Modules-V.By(App.Moving)!.Modules)} Plätze. Bestand angerechnet.":  // ↳ Ergänzt den Wert für why
-            Site.Rotatable(b.Kind)?App.FreeLocation?"Mitte in cm anpassen. Der Griff dreht um diese Mitte.":"Goldener Griff zum Drehen · Linie zum Eingang":"Standort frei. Erneut klicken zum Verschieben.";  // ↳ Ruft Site.Rotatable auf.
+            !placed?b.Kind=="apple"?"Standort anklicken. Baum bleibt am Pflanzort.":App.FreeLocation?"Wiese anklicken, dann Fläche ziehen.":"Standort anklicken. R dreht die Vorschau.":  // ↳ Vor dem ersten Klick das Ziehen nur im freien Modus anbieten.
+            b.Kind=="shed"&&App.Moving>0&&cost>0?$"+{40*(b.Modules-V.By(App.Moving)!.Modules)} Plätze. Bestand angerechnet.":  // ↳ Bei Erweiterungen hat der konkrete Preis Vorrang.
+            App.FreeLocation?"Grundfläche ziehen · Esc verwirft den Zug.":Site.Rotatable(b.Kind)?"Goldener Griff zum Drehen · Linie zum Eingang":"Standort frei. Erneut klicken zum Verschieben.";  // ↳ Die freie Vorschau lässt sich auch abseits der Mitte greifen.
         Hint(why,Left,604,Span,placed&&!status.Ok||F.Money<cost?Rust:Fade,15,17);  // ↳ Ruft Hint auf
         if(App.Moving==0&&Valley.HasAssembly(b.Kind)){  // ↳ Führt den Zweig aus, wenn App.Moving==0&&Valley.HasAssembly(b.Kind…
             bool valid=placed&&status.Ok&&!V.Busy;  // ↳ Initialisiert valid mit placed&&status.Ok&&!V.Busy
             Button(Left,635,62,42,"Lösen",()=>{App.Anchor=null;App.RefreshSite();},  // ↳ Bietet „Lösen“ als Aktion an
                 blocked:(placed)?null:"Klicke zuerst einen Standort auf der Karte an.",size:15);  // ↳ Übergibt (placed)?null:"Klicke zuerst einen…
             ConfirmButton(Left+68,635,136,42,"Eigenbau "+Euro.Show(Valley.MaterialPrice(b)),()=>{  // ↳ Ruft ConfirmButton auf
+                if(App.SitePreviewPending)return;  // ↳ Ein schneller Klick nach dem Abbruch darf die verworfene Baustelle nicht abstecken.
                 if(App.Act(V.Stake(b),true))App.Inspect(S.Sites.Last().Id,false);  // ↳ Ruft App.Inspect auf, falls App.Act(V.Stake(b),true)
             },  // ↳ Ende von anonyme Funktion
                 blocked:(valid)?null:!placed?"Wähle zuerst einen Standort.":why,primary:true,size:15,control:"Eigenbau");  // ↳ Übergibt (valid)?null:!placed?"Wähle zuerst einen…
@@ -552,6 +555,46 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             DrawCircle(new(x+3,y-5),2.5f,color);DrawCircle(new(x+13,y-5),2.5f,color);  // ↳ Beide Eltern als deutliche Endpunkte zeigen.
         }  // ↳ Ende des Kreuzungszeichens.
     }  // ↳ Ende der gemeinsamen Symbolzeichnung.
+    void PieceCard(Site site,int part){  // ↳ Die Einzelkarte bietet ausschließlich Aktionen für das getroffene Möbelstück.
+        bool shade=part==ChairFinish.Parasol;var finish=site.ChairColours;  // ↳ Nur die wirksame Ausstattung dieser Terrasse anzeigen.
+        string title=PartLabel(site,part);var mark=V.MarkOf(site.Id,part);  // ↳ Ein eigener Name gehört immer zum selben Stück.
+        Side(shade?"Terrasse · Schirm":"Terrasse · Stuhl","",shade?358:622);  // ↳ Der Stuhl braucht zwei getrennte Entscheidungen für jetzt und später.
+        int inset=mark==null?0:30;  // ↳ Das Symbol verschiebt nur den Schriftbeginn.
+        if(mark!=null)MarkIcon(Left+11,181,mark.Shape,mark.Colour);  // ↳ Form und Farbe bleiben auch bei gleichem Namen unterscheidbar.
+        T(title,Left+inset,181,Span-inset,mark==null?25:18,Ink,false,true);  // ↳ Lange Eigennamen erhalten eine kleinere Schrift.
+        Box(Left,223,Span,65,Pine,12);  // ↳ Auf dunklem Grund sind die tatsächlichen Farbmuster gut erkennbar.
+        if(shade){  // ↳ Die zehn Stoffbahnen entsprechen der aktuellen Schirmgestaltung.
+            var style=finish.Style(site.Id);  // ↳ Auch bisher ungefärbte Schirme haben eine eindeutige Grundfarbe.
+            T("Stoff",Left+13,242,205,16,Milk);T("Mast",Left+272,242,64,16,Milk);  // ↳ Den Holzton vom Stoff unterscheiden.
+            for(int i=0;i<10;i++)WoodSample(Left+22+24*i,268,style.Colour(i));  // ↳ Das Bahnmuster in derselben Reihenfolge wie am Modell zeigen.
+            WoodSample(Left+291,268,finish.Sample(part,ChairPart.Mast,site.Id));  // ↳ Die Farbe des Masts bleibt unabhängig.
+        }else{  // ↳ Die beiden vorhandenen Farbtöne gehören nur zum gewählten Stuhl.
+            WoodSample(Left+23,255,finish.Sample(part,ChairPart.Sitzfläche,site.Id));T("Sitzfläche",Left+44,255,126,17,Milk);  // ↳ Die Sitzlatten haben ihren eigenen Anstrich.
+            WoodSample(Left+194,255,finish.Sample(part,ChairPart.Gestell,site.Id));T("Gestell",Left+215,255,119,17,Milk);  // ↳ Der Rahmen kann getrennt davon gestaltet werden.
+        }  // ↳ Ende der Materialanzeige.
+        bool Current()=>App.Panel=="info"&&App.TerracePart==part&&ReferenceEquals(App.Target,site);  // ↳ Kein alter Klick darf ein zwischenzeitlich anderes Möbelstück bearbeiten.
+        Button(Left,304,Span,46,"Gestalten",()=>{  // ↳ Die Vorschau öffnet das gewählte Stück direkt.
+            if(!Current())return;ClearCursor();SelectChair(site,part,shade?ChairPart.Stoff:ChairPart.Sitzfläche);  // ↳ Beim Schirm mit dem Stoff und beim Stuhl mit dem Sitz beginnen.
+        },primary:shade,control:shade?"Schirm gestalten":"Stuhl gestalten",advice:"Farbe und Kosten vor dem Auftrag prüfen.");  // ↳ Beide Einstiege bleiben für die Bedienhilfe unterscheidbar.
+        if(!shade){  // ↳ Nur Stühle können bewegt und für eine Pause ausgewählt werden.
+            bool chosen=part==(finish.SecondChair==true?2:1);var reason=V.PauseChairBlock(site);  // ↳ Eine laufende Pause schützt ihren Platz.
+            bool occupied=V.OccupiedChair(site)==part;  // ↳ Auch auf dem Hinweg bleibt genau der bestellte Stuhl an seinem Platz.
+            Button(Left,361,Span,42,occupied?"Stuhl stellen · nur Vorschau":"Stuhl stellen",()=>{if(Current())SelectChairMove(site,part);},size:17,control:"Stuhl stellen",advice:occupied?"Erst nach der Pause kannst du diesen Stuhl verschieben.":"Diesen Stuhl am Tisch verschieben und drehen.");  // ↳ Die gesperrte Stellung lässt sich weiterhin ansehen.
+            var block=V.PauseHereBlock(site,part);  // ↳ Der Auftrag prüft dieselben Bedingungen noch einmal beim Klick.
+            Button(Left,414,Span,42,"Hier sitzen",()=>{if(Current())App.Act(V.PauseHere(site,part));},blocked:block,primary:block==null,size:17,control:"Hier sitzen",advice:"Einmal hier sitzen. Dein Pausenplatz bleibt gleich.");  // ↳ Nur der ausdrücklich angeklickte Stuhl erhält einen Auftrag.
+            double relief=Math.Round(Math.Min(S.Body.Fatigue,Valley.PauseRelief));  // ↳ Zeigt den gleichen gerundeten Abbau wie die gewohnte Pausenaktion.
+            T($"{Valley.PauseMinutes} Min. · Müdigkeit −{relief:0} %",Left,478,Span,16,block==null?Green:Fade);  // ↳ Die Dauer gilt für das Sitzen ohne Anmarsch.
+            Hint(block??"Nur diesmal. Dein Pausenplatz bleibt gleich.",Left,502,Span,block==null?Fade:Rust,16,21);  // ↳ Auch ohne Mauszeiger bleibt der konkrete Sperrgrund sichtbar.
+            ChoiceButton(Left,544,Span,42,"Als Pausenplatz",()=>{  // ↳ Diese Wahl merkt den Stuhl ohne einen Weg zu starten.
+                if(!Current())return;var result=V.SetPauseChair(site,part);  // ↳ Vor der Änderung prüft der Kern erneut die Belegung.
+                App.Act(result.Ok?result with{Message="Pausenplatz · "+title}:result);  // ↳ Die Rückmeldung verwendet denselben Namen wie die Einzelkarte.
+            },blocked:reason,selected:chosen,size:17,advice:"Für künftige Pausen merken, ohne loszugehen.");  // ↳ Die bisherige Sperre schützt eine laufende Pause.
+            T(chosen?"Dein Pausenplatz an diesem Tisch.":"Für spätere Pausen merken.",Left,606,Span,16,chosen?Green:Fade);  // ↳ Die Vorliebe bleibt auch beim einmaligen Sitzen auf dem anderen Stuhl erkennbar.
+        }  // ↳ Ende der Stuhlaktionen.
+        int y=shade?362:628;  // ↳ Kennzeichen und Rückweg liegen unter beiden Pausenaktionen.
+        Button(Left,y,Span,41,"Kennzeichen",()=>{if(Current())OpenMark(site.Id,part);},size:17,advice:"Name und Zeichen für dieses Stück ändern.");  // ↳ Die Kennzeichnung betrifft genau dieses Teil.
+        LinkButton(Left,y+51,Span,41,"Zur Terrasse",()=>{if(Current())App.Inspect(site.Id,false);},size:17);  // ↳ Erst auf der Terrassenkarte stehen gemeinsame Bauaktionen zur Verfügung.
+    }  // ↳ Ende der Einzelkarte.
     void Info(){  // ↳ Definiert die Aktion Info
         var b=App.Target;if(b==null)return;  // ↳ Initialisiert b mit App.Target
         if(App.FreshChoice is {} choice&&choice.Site==b.Id){FreshHarvest(choice);return;}  // ↳ Zeigt am gewählten Beet nur die Folgen der offenen Entscheidung.
@@ -562,6 +605,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             CloseStain();  // ↳ Verwirft einen inzwischen ungültigen Entwurf ohne Wirkung auf das neue Ziel.
         }  // ↳ Ende der Stellvorschau.
         if(b.Kind=="terrace"&&chairPaint!=null){ChairPanel(b);return;}  // ↳ Behält die Terrasse als Ziel für beide Plätze.
+        if(b is {Kind:"terrace",Owner:0}&&App.TerracePart is >=0 and <=2){PieceCard(b,App.TerracePart);return;}  // ↳ Die aktive Gestaltung hat Vorrang, danach folgt die Einzelkarte vor den Bauaktionen.
         if(b.Kind=="hut"&&stain!=null){StainPanel(b);return;}  // ↳ Die Gestaltungsansicht ersetzt nur den Inhalt des eigenen Hausfensters.
         var tile=F.Find(b.Id);  // ↳ Initialisiert tile mit F.Find(b.Id)
         var invitation=b.Kind=="inn"?InnAtDoor():null;  // ↳ Nur am Gasthaus nach einer aktuellen Einladung suchen.
@@ -721,16 +765,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             Button(Left,399,Span,46,V.Bin==null?"Komposter planen":V.Bin.Ready?"Kompost sieben":"Komposter am Haus",()=>OpenFreight(5),control:"Komposter am Haus");  // ↳ Bietet „Komposter am Haus“ als Aktion an
             Button(Left,509,Span,37,"Gestalten",()=>{ClearCursor();SelectWall(HouseSide.Eingang);},size:16,control:"Haus gestalten",advice:"Probiere eine Holzlasur an einer Hausseite. Erst der Auftrag kostet Geld.");  // ↳ Öffnet die unverbindliche Vorschau am echten Haus.
         }  // ↳ Ende von Bedingung b.Kind=="hut"
-        else if(b.Kind=="terrace"&&b.Owner==0){  // ↳ Öffnet das gewohnte Gestaltungswerkzeug direkt am vorhandenen Tisch.
-            Button(Left,361,169,43,"Gestalten",()=>{ClearCursor();SelectChair(b,1,ChairPart.Sitzfläche);},size:16,control:"Stühle gestalten",advice:"Stuhl oder Schirm färben. Prüfe den Preis in der Vorschau.");  // ↳ Öffnet weiterhin die Farbe des ersten Stuhls.
-            Button(Left+177,361,170,43,"Stuhl stellen",()=>SelectChairMove(b,1),size:16,control:"Stuhl stellen",advice:"Verschiebe oder drehe einen Stuhl am Tisch. Der Pausenplatz bleibt gleich.");  // ↳ Lässt auch während einer Pause den freien Nachbarstuhl wählen.
-            var reason=V.PauseChairBlock(b);bool second=b.ChairColours.SecondChair==true;  // ↳ Prüft nur die gewählte Terrasse.
-            int number=second?2:1;var chairName=V.MarkOf(b.Id,number)?.Name;  // ↳ Liest ausschließlich den Namen des aktuellen Pausenplatzes.
-            T($"Pausenplatz · Stuhl {number}"+(chairName==null?"":" · "+chairName),Left,429,Span,18,Ink);  // ↳ Die Nummer bleibt auch bei langen oder gleichen Namen sichtbar.
-            ChoiceButton(Left,445,169,39,"Stuhl 1",()=>App.Act(V.SetPauseChair(b,1)),blocked:reason,selected:!second,size:16,control:"Pausenplatz 1",advice:"Beim nächsten Ausruhen auf Stuhl 1 sitzen.");  // ↳ Wählt den ursprünglichen Platz.
-            ChoiceButton(Left+177,445,170,39,"Stuhl 2",()=>App.Act(V.SetPauseChair(b,2)),blocked:reason,selected:second,size:16,control:"Pausenplatz 2",advice:"Beim nächsten Ausruhen auf Stuhl 2 sitzen.");  // ↳ Wählt den Platz gegenüber.
-            Hint(reason??"Platz und Farben bleiben beim Versetzen erhalten.",Left,505,Span,Fade,16,20);  // ↳ Macht die Sperre bereits beim Hinweg sichtbar.
-        }  // ↳ Schließt die Terrassenaktionen ab.
+        else if(b.Kind=="terrace"&&b.Owner==0){  // ↳ Am Boden bleibt die Terrasse selbst ausgewählt.
+            T("Möbel auswählen",Left,361,Span,21,Ink,false,true);  // ↳ Die Möbel werden in der Hofansicht direkt getroffen.
+            Hint("Klicke auf einen Stuhl zum Sitzen, Stellen oder Gestalten. „Als Pausenplatz“ merkt ihn für später. Am Schirm kannst du Stoff und Mast gestalten.",Left,398,Span,Fade,16,23);  // ↳ Die Terrasse erklärt die beiden Wege ohne Nummernwahl.
+        }  // ↳ Ende der Hinweise auf die Möbel.
         else if(b.Kind=="lamp"){  // ↳ Sonst gilt die Bedingung b.Kind=="lamp"
             var control=Valley.ControlFor(b)!;  // ↳ Initialisiert control mit Valley.ControlFor(b)!
             Deed(b,"switch",Left,342,Span,42,true,control:"Leuchtenschalter");  // ↳ Ruft Deed auf
@@ -782,7 +820,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             Button(Left,602,169,40,"Salz · "+Fixed(analysis.SoilEc(b.Id))+" dS/m",()=>OpenWater(2,b.Id),size:15,control:"Bodenbilanz");  // ↳ Bietet „Bodenbilanz“ als Aktion an
         if(b.Owner==0&&b.Kind is not ("hut" or "well")){  // ↳ Führt den Zweig aus, wenn b.Owner==0&&b.Kind is not ("hut" or…
             if(b.Kind is not ("bed" or "wood" or "apple"))Button(Left,602,169,40,b.Kind=="pond"?"Umbauen":"Versetzen",()=>App.BeginMove(b),  // ↳ Ruft Button auf, falls b.Kind is not ("bed" or "wood" or…
-                blocked:b.Arc!=null?"Entferne das Wegstück und zeichne den Verlauf neu.":(b.Kind!="pond"||V.PoolAt(b.Id)!.Total==0)?null:"Gib vor dem Umbau die Fische ab.");  // ↳ Legt den Eintrag blocked fest.
+                blocked:V.LineMoveBlock(b)??(b.Kind=="pond"&&V.PoolAt(b.Id)!.Total>0?"Gib vor dem Umbau die Fische ab.":null));  // ↳ Bei einer freien Linie vor dem Wechsel in den Rasterentwurf den passenden Ausweg anzeigen.
             if(tile is {Crop.Length:>0}&&b.Grows){  // ↳ Führt den Zweig aus, wenn tile is {Crop.Length:>0}&&b.Grows
                 bool armed=App.UprootTarget==b.Id;  // ↳ Initialisiert armed mit App.UprootTarget==b.Id
                 RiskButton(Left+177,602,170,40,armed?"Ja, entfernen":"Kultur entfernen",()=>{  // ↳ Ruft RiskButton auf

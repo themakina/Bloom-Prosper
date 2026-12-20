@@ -21,20 +21,24 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende von Crowded
     internal SiteMark? ReadingMark {get;private set;}  // ↳ Berichtet das erste tatsächlich gezeigte Kennzeichen der aktuellen Objektkarte.
     bool BeginReading(Site place,float height,bool work=false){  // ↳ Während der Bewässerung bleibt die kompakte Arbeitsanzeige unverändert.
-        if(!work&&LabelsFor(place) is {} labels&&PlaceReading(place,height,76+40*labels.Count)){  // ↳ Versucht zuerst alle benannten Teile zusammen mit der normalen Karte anzuzeigen.
-            ReadingMark=labels[0].Badge;int y=74;  // ↳ Beginnt unter den bisherigen Informationen und der Schaltfläche für Details.
-            foreach(var link in labels){  // ↳ Jede sichtbare Zeile öffnet ein einzelnes benanntes Ziel.
-                var ink=ActionFace(new(10,y,302,36),link.Card,link.Open,tip:link.Detail);  // ↳ Teilt sich die genaue Zielprüfung mit der Hofsuche.
-                MarkIcon(29,y+18,link.Badge.Shape,link.Badge.Colour);  // ↳ Verwendet dieselbe Form und Farbe wie im Inspektor.
-                T(link.Title,47,y+18,252,16,ink);  // ↳ Zeigt Kennung, Teil und Namen ohne die Zustandszeile zu ersetzen.
-                y+=40;  // ↳ Lässt zwischen zwei anklickbaren Namen vier Punkte Abstand.
-            }  // ↳ Ende der benannten Teile.
-            return true;  // ↳ Die Standardinhalte werden im unveränderten oberen Kartenbereich ergänzt.
-        }  // ↳ Bei zu wenig Platz für Zusatzzeilen haben die bisherigen Aktionen Vorrang.
+        if(!work&&LabelsFor(place) is {} labels){  // ↳ Verwendet nur das Kennzeichen des betrachteten Stücks.
+            int part=CurrentPiece(place);  // ↳ Bei der allgemeinen Ansicht gilt allein der Platz.
+            foreach(var link in labels){  // ↳ Vermeidet eine zusätzliche Suchfunktion pro Bild.
+                if(link.Badge.Part!=part)continue;  // ↳ Andere Stücke bieten hier keine Bedienflächen an.
+                if(!PlaceReading(place,height,116))break;  // ↳ Lässt bei Platzmangel die einfache Karte zu.
+                ReadingMark=link.Badge;bool terrace=place.Kind=="terrace";  // ↳ Verbindet das sichtbare Zeichen mit dem aktuellen Ziel.
+                var ink=ActionFace(new(10,74,302,36),terrace?"Karte Kennzeichen":link.Card,link.Open,tip:link.Detail);  // ↳ Bearbeitet genau das abgebildete Stück.
+                MarkIcon(29,92,link.Badge.Shape,link.Badge.Colour);  // ↳ Übernimmt Form und Farbe aus der Einzelmarkierung.
+                T(terrace?link.Badge.Name:link.Title,47,92,252,16,ink);  // ↳ Zeigt den persönlichen Namen ohne Stuhlnummer.
+                return true;  // ↳ Ein Stück hat höchstens ein Kennzeichen.
+            }  // ↳ Schließt die Prüfung vorhandener Kennzeichen ab.
+        }  // ↳ Sonst genügt die gewöhnliche Objektkarte.
         return PlaceReading(place,height,76);  // ↳ Versucht die Grundkarte erneut mit den ursprünglichen Abmessungen.
     }  // ↳ Ende der Wahl zwischen erweiterter und kompakter Objektkarte.
     bool PlaceReading(Site place,float height,int cardHeight){  // ↳ Prüft Bildschirmrand und belegte Fläche für die gesamte Karte.
-        var point=View.OnGround(WorldView.Locate(place))+Vector3.Up*(height+(place.Raised?Architecture.FieldLift:0));  // ↳ Initialisiert point mit View.OnGround(WorldView.Locate(place))…
+        int part=CurrentPiece(place);  // ↳ Folgt dem aktuell ausgewählten Möbel.
+        var anchor=part>0?WorldView.ChairCentre(place,part):WorldView.Locate(place);  // ↳ Beachtet den versetzten Stuhl auf gedrehten Terrassen.
+        var point=View.OnGround(anchor)+Vector3.Up*(height+(place.Raised?Architecture.FieldLift:0));  // ↳ Hebt die Beschriftung über den Standort.
         if(!View.Eye.IsPositionInFrustum(point))return false;  // ↳ Liefert false, falls !View.Eye.IsPositionInFrustum(point)
         Vector2 p=View.Eye.UnprojectPosition(point);  // ↳ Initialisiert p mit View.Eye.UnprojectPosition(point)
         if(!new Rect2(Vector2.Zero,ScreenSize).Grow(-10).HasPoint(p))return false;  // ↳ Liefert false, falls !new Rect2(Vector2.Zero,ScreenSize).Grow…
@@ -115,10 +119,15 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             _=>$"{V.Owner(b.Owner)}   ·   {b.Width} × {b.Depth} m"  // ↳ Für _ gilt $"{V.Owner(b.Owner)} · {b.Width} × {b…
         });  // ↳ Ende von Bedingung siteLine.text==null||siteLine…
         Sign(b.Kind switch{"well"=>"well","pump"=>"rain","shed"=>"supply",_=>"pin"},33,36,35,Mint);  // ↳ Ruft Sign auf
-        T(b.Pavers?"Pflasterweg":b.Spec.Name,61,21,240,20,Milk,false,true);  // ↳ Ruft T auf
-        T(siteLine.text!,62,50,151,16,Milk);  // ↳ Ruft T auf
-        readingSite=b;  // ↳ Setzt readingSite auf b
-        inspectReading??=()=>{if(readingSite is {} site)App.Inspect(site.Id,true);};  // ↳ Setzt inspectReading nur dann auf ()=>{if(readingSite is {} site…, wenn der Wert fehlt
+        int part=CurrentPiece(b);  // ↳ Hält Details und Kennzeichen beim gleichen Ziel.
+        T(part>=0?PieceKind(part):b.Pavers?"Pflasterweg":b.Spec.Name,61,21,240,20,Milk,false,true);  // ↳ Ein Stuhl wird als eigenes Möbel vorgestellt.
+        T(part>=0?TableSide(part):siteLine.text!,62,50,151,16,Milk);  // ↳ Zeigt die Lage am Tisch statt der Größe der ganzen Terrasse.
+        readingSite=b;  // ↳ Merkt das gerade betrachtete Objekt.
+        inspectReading??=()=>{  // ↳ Die Detailaktion bleibt beim gewählten Einzelstück.
+            if(readingSite is not {} site)return;  // ↳ Eine geschlossene Karte hat kein Ziel.
+            int piece=CurrentPiece(site);  // ↳ Prüft die aktuelle Auswahl beim Aufruf.
+            if(piece>=0)App.InspectPiece(site.Id,piece,true);else App.Inspect(site.Id,true);  // ↳ Zentriert das passende Möbel oder Grundobjekt.
+        };  // ↳ Verwendet die Detailaktion in folgenden Bildern erneut.
         ReadingLink("Objektdetails","Details",Inspecting?ObjectState(b):ReadingHint,inspectReading);  // ↳ Ruft ReadingLink auf
         EndBlock();  // ↳ Ruft EndBlock auf
         return true;  // ↳ Liefert true

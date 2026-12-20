@@ -234,21 +234,36 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     }  // ↳ Ende von Approach
 
     // A short rest at the garden table. Time passes at the normal pace, sleep stays at the house.
-    public Result Pause(int site)  // ↳ Definiert Pause mit Rückgabetyp Result
-    {  // ↳ Beginn von Pause
-        if(By(site) is not {Kind:"terrace",Owner:0} seat)return No("Wähle deine Gartenterrasse.");  // ↳ Meldet die Ablehnung „Wähle deine Gartenterrasse.“, falls By(site) is not {Kind:"terrace",Owner:0}…
-        if(Player.Jobs.Count!=0||Player.Dispatch!=null||Trip?.Actor==0)return No("Erst die aktuelle Arbeit beenden.");  // ↳ Meldet die Ablehnung „Erst die aktuelle Arbeit beenden.“, falls Player.Jobs.Count!=0||Player.Dispatch!…
-        if(F.Weather is "rain" or "snow")return No(F.Weather=="rain"?"Bei Regen bleibt der Sitzplatz nass.":"Bei Schnee bleibt der Sitzplatz frei.");  // ↳ Ruft No auf, falls F.Weather is "rain" or "snow"
-        if(S.Body.Fatigue<1)return No("Du bist ausgeruht.");  // ↳ Meldet die Ablehnung „Du bist ausgeruht.“, falls S.Body.Fatigue<1
-        if(ChairDeck.Block(seat,seat.ChairColours) is {} obstruction)return No(obstruction);  // ↳ Vom Türfeld aus muss auch der Antritt zum Sitz frei sein.
-        if(Map.Find(Player.Next??Player.At,seat.Door)==null)return No("Kein Zugang zum Sitzplatz.");  // ↳ Meldet die Ablehnung „Kein Zugang zum Sitzplatz.“, falls Map.Find(Player.Next??Player.At,seat…
-        Player.Jobs.Add(new("sit",seat.Door,seat.Id));  // ↳ Ergänzt new("sit",seat.Door,seat.Id) in Player.Jobs
-        Revision++;  // ↳ Erhöht Revision um eins
-        return Yes(Label("sit")+" vorgemerkt");  // ↳ Ruft Yes auf
-    }  // ↳ Ende von Pause
-    internal bool ValidPause(TaskOrder j)=>Player.Jobs.Count==1&&By(j.Id) is {Kind:"terrace",Owner:0} seat&&  // ↳ ValidPause liefert Player.Jobs.Count==1&&By(j.Id) is…
-        ChairDeck.Block(seat,seat.ChairColours)==null&&  // ↳ Nach dem Laden und vor der Erholung dieselben Abstände wie in der Vorschau sichern.
-        j==new TaskOrder("sit",seat.Door,seat.Id);  // ↳ Verknüpft die Teilausdrücke mit ==
+    (WayMap Map,Cell From,Cell Door,bool Reachable)? pauseAccess;  // ↳ Die Objektkarte fragt denselben Zugang häufig ab. Beim Kartenwechsel verfällt das Ergebnis.
+    public int OccupiedChair(Site seat){  // ↳ Der Auftrag reserviert einen konkreten Stuhl ab dem Hinweg bis zum Ende oder Abbruch.
+        if(seat is not {Kind:"terrace",Owner:0}||Player.Jobs is not [{Tool:"sit"} job]||job.Id!=seat.Id||!ReferenceEquals(By(seat.Id),seat))return 0;  // ↳ Die Kennung allein reicht bei einem gewechselten Hof nicht aus.
+        int number=job.Chair??(seat.ChairColours.SecondChair==true?2:1);  // ↳ Nur der allgemeine Pausenauftrag nutzt den gespeicherten Lieblingsplatz.
+        return number is 1 or 2?number:0;  // ↳ Weder der Schirm noch ein unbekannter Platz kann belegt sein.
+    }  // ↳ Ende der Belegungsabfrage.
+    public string? PauseHereBlock(Site seat,int number){  // ↳ Die Einzelkarte und die tatsächliche Buchung prüfen dieselben Voraussetzungen.
+        if(seat is not {Kind:"terrace",Owner:0}||!ReferenceEquals(By(seat.Id),seat))return "Wähle deine Gartenterrasse.";  // ↳ Eine alte Objektkarte darf nicht den nächsten Tisch auswählen.
+        if(number is not (1 or 2))return "Klicke auf einen Stuhl.";  // ↳ Der Schirm hat keinen Sitzplatz.
+        if(Player.Jobs.Count!=0||Player.Dispatch!=null||Trip?.Actor==0)return "Erst die aktuelle Arbeit beenden.";  // ↳ Ein anderer Weg wird nicht stillschweigend abgebrochen.
+        if(F.Weather is "rain" or "snow")return F.Weather=="rain"?"Bei Regen bleibt der Sitzplatz nass.":"Bei Schnee bleibt der Sitzplatz frei.";  // ↳ Nur trockenes Wetter erlaubt die Pause.
+        if(S.Body.Fatigue<1)return "Du bist ausgeruht.";  // ↳ Die Erholung setzt Müdigkeit voraus.
+        if(ChairDeck.Block(seat,seat.ChairColours) is {} obstruction)return obstruction;  // ↳ Beide Antritte am Tisch müssen frei bleiben.
+        var from=Player.Next??Player.At;var door=seat.Door;  // ↳ Ein begonnener Laufschritt endet vor dem Weg zur Terrasse.
+        if(pauseAccess is not {} access||access.Map!=Map||access.From!=from||access.Door!=door){  // ↳ Der Wegeplan ist unveränderlich und wird nach einem Umbau ersetzt.
+            access=(Map,from,door,Map.Find(from,door)!=null);pauseAccess=access;  // ↳ Speichert nur die Erreichbarkeit, niemals Wetter oder eine Handlungserlaubnis.
+        }  // ↳ Ende der Wegprüfung.
+        return access.Reachable?null:"Kein Zugang zum Sitzplatz.";  // ↳ Die Vorschau verändert weder Hof noch Arbeitsliste.
+    }  // ↳ Ende der Sperrgründe.
+    public Result Pause(int site)=>By(site) is {Kind:"terrace",Owner:0} seat?StartPause(seat,null):No("Wähle deine Gartenterrasse.");  // ↳ Der Tisch behält die bisherige Pausenwahl und das bisherige Speicherformat.
+    public Result PauseHere(Site seat,int number)=>StartPause(seat,number);  // ↳ Die direkte Wahl ändert den gespeicherten Pausenplatz nicht.
+    Result StartPause(Site seat,int? number){  // ↳ Beide Wege legen erst nach vollständiger Prüfung genau einen kostenlosen Auftrag an.
+        if(PauseHereBlock(seat,number??(seat.ChairColours.SecondChair==true?2:1)) is {} reason)return No(reason);  // ↳ Vor dem Eintragen auch Wetter, Müdigkeit und Belegung erneut prüfen.
+        Player.Jobs.Add(new("sit",seat.Door,seat.Id){Chair=number});  // ↳ Die einmalige Wahl endet mit diesem Auftrag.
+        Revision++;  // ↳ Die Karten zeigen die Belegung bereits auf dem Hinweg.
+        return Yes(Label("sit")+" vorgemerkt");  // ↳ Die Erholung folgt wie bisher erst nach der vollständigen Pause.
+    }  // ↳ Ende der Pausenplanung.
+    internal bool ValidPause(TaskOrder j)=>Player.Jobs.Count==1&&By(j.Id) is {Kind:"terrace",Owner:0} seat&&  // ↳ Nur ein einziger eigener Sitzauftrag ist erlaubt.
+        (j.Chair is null or 1 or 2)&&ChairDeck.Block(seat,seat.ChairColours)==null&&  // ↳ Alte Aufträge ohne Sitz bleiben gültig.
+        j==new TaskOrder("sit",seat.Door,seat.Id){Chair=j.Chair};  // ↳ Ziel, Standort und sämtliche übrigen Auftragsfelder müssen unverändert stimmen.
     Result FinishPause(TaskOrder j)  // ↳ Definiert FinishPause mit Rückgabetyp Result
     {  // ↳ Beginn von FinishPause
         if(!ValidPause(j))return No("Der Sitzplatz steht nicht mehr bereit.");  // ↳ Meldet die Ablehnung „Der Sitzplatz steht nicht mehr bereit.“, falls !ValidPause(j)

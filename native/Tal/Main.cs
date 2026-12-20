@@ -189,6 +189,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
         Sapling=null;PhaseIndex=0;Trace=TraceMode.Straight;FreeStraight=true;BendRadius=6;ReverseBend=false;Layout=PlotStyle.InkBed;InkWidth=100;InkMode="Malen";BrushRadius=0;LeaveMargin=Eraser=false;Aligned=true;Density=Desk.SeedDensity(Crop);PathWidth=Bays=DepthRows=1;Fine=0;Pivot=null;turnStart=null;Across=Pavers=RaisedBeds=false;BedGap=RowGap=0;Plan="stand";PlanTurn=0;  // ↳ Setzt Sapling auf null;PhaseIndex=0;Trace=TraceMode.…
         FreshChoice=null;  // ↳ Laden übernimmt keine offene Einwilligung aus dem vorigen Hof.
         IrrigationGoal=100;IrrigationLitres=null;ResumeDraft=null;Ui.ForgetAnnouncements();v.BeginObserving();Ui.InvalidateSearch();Station=null;Ui.Unfold();Ui.ResetPoultry();V=v;lastPreview=null;World=new(){IndividualSquare=Testing&&OS.GetCmdlineUserArgs().Contains("--tal-einzeln")};AddChild(World);World.Build(v);World.ApplyVisuals(Graphics);previousSignal=v.Signals;  // ↳ Setzt IrrigationGoal auf 100
+        TerracePart=-1;  // ↳ Eine frühere Teilwahl darf nicht zur gleich nummerierten Terrasse eines anderen Hofs gehören.
         padDrag=pan=orbit=pressWorld=false;ResetDrawing();Panel="";Tool="look";Selected=Moving=UprootTarget=0;PlotKey=null;Drag=null;Staff=false;Paused=false;Overlay="";  // ↳ Setzt padDrag auf pan=orbit=pressWorld=false
         GardenPreview=false;BackupPreview=null;Creating=RemovePrompt=ReloadPrompt=false;Field.Visible=Seed.Visible=false;  // ↳ Setzt GardenPreview auf false
         WakeMinute=420;Tomorrow=true;Speed=1;sinceSave=0;loaded=true;dirty=true;NoteTime=WakeTime=0;  // ↳ Setzt WakeMinute auf 420
@@ -237,6 +238,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
         if(which=="station"){Station=V.CurrentStation();Selected=Station?.Site??0;StationPower=false;}else Station=null;  // ↳ Eine neu geöffnete Regenstation beginnt beim bestätigten Wasserprogramm.
         Selection=null;UpdateEarth(null);Ui.DismissEdit();Ui.Unfold();Ui.ResetPoultry();Ui.ResetFishing();Panel=which;RemovePrompt=ReloadPrompt=false;Creating=false;PendingSlot=0;Field.Visible=Seed.Visible=false;  // ↳ Setzt Selection auf null
         ResetDrawing();padDrag=orbit=pan=false;  // ↳ Ruft ResetDrawing auf
+        TerracePart=-1;  // ↳ Jede neue Objektansicht beginnt beim Ganzen, bis ausdrücklich ein Teil gewählt wird.
         if(which!="build")Moving=0;  // ↳ Setzt Moving auf 0, falls which!="build"
         if(which is not ("seeds" or "build" or "land"))Tool="look";  // ↳ Setzt Tool auf "look", falls which is not ("seeds" or "build" or…
         if(which is not ("info" or "flock" or "fishery" or "preserves" or "context" or "station"))Selected=0;  // ↳ Setzt Selected auf 0, falls which is not ("info" or "flock" or…
@@ -381,7 +383,18 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
     }  // ↳ Ende von FinishExit
     public override void _Notification(int what){  // ↳ Definiert die Aktion _Notification
         if(what==NotificationWMCloseRequest&&!Testing)Exit();  // ↳ Ruft Exit auf, falls what==NotificationWMCloseRequest&&!Testi…
-        if(what==NotificationWMWindowFocusOut&&loaded&&!Testing){padDrag=pan=orbit=false;if(turnStart!=null)EndTurn(false);else if(Nodes)DropPoint(false);else if(Brush&&pressWorld)AbortBrush();else if(!Brush)ResetDrawing();Paused=true;}  // ↳ Prüft die Bedingung (what==NotificationWMWindowFocusOut&&loaded&&!Te…
+        if(what==NotificationWMWindowFocusOut&&loaded&&!Testing){  // ↳ Beim Verlassen des Spielfensters laufende Eingaben beenden und pausieren.
+            padDrag=pan=orbit=false;  // ↳ Kamerabewegungen dürfen nach der Rückkehr nicht fortlaufen.
+            if(siteDrag!=null)EndSiteDrag(false);  // ↳ Während des Ziehens zum letzten gewählten Standort zurückkehren.
+            else if(turnStart!=null)EndTurn(false);  // ↳ Eine begonnene Drehung zurücknehmen.
+            else if(Nodes)DropPoint(false);  // ↳ Einen gegriffenen Stützpunkt loslassen.
+            else if(Brush&&pressWorld)AbortBrush();  // ↳ Eine unvollständige Pinselspur abbrechen.
+            else if(!Brush){  // ↳ Sonstige angefangene Gesten wie bisher verwerfen.
+                var keep=Panel=="build"&&FreeLocation?Anchor:null;  // ↳ Ein bereits gesetzter freier Entwurf ist keine laufende Geste.
+                ResetDrawing();Anchor=keep;  // ↳ Spätes Loslassen ignorieren und die Mitte mit unverändertem Zentimeterversatz erhalten.
+            }  // ↳ Ende der Eingaberücknahme.
+            Paused=true;  // ↳ Die Hofzeit erst nach bewusster Fortsetzung weiterlaufen lassen.
+        }  // ↳ Ende der Behandlung des Fokusverlusts.
     }  // ↳ Ende von _Notification
     // Spielminuten je Sekunde beim Ausruhen: im Haus 300, auf dem Heimweg 8, wie vor den längeren Tagen.
     const double SleepPace=300,RestPace=8;  // ↳ Legt SleepPace, RestPace vom Typ double an
@@ -542,6 +555,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
         }.Centred(cell);  // ↳ Ende von Anfangswerte
     }  // ↳ Ende von Proposed
     internal void Place(){  // ↳ Definiert die Aktion Place
+        if(SitePreviewPending)return;  // ↳ Schützt Auftrag, Ausbau und Versetzen auch bei direkter Bestätigung über die Eingabetaste.
         if(Anchor is not Cell c)return;  // ↳ Beendet den Aufruf, falls Anchor is not Cell c
         var b=Proposed(c);  // ↳ Initialisiert b mit Proposed(c)
         if(!Act(V.BuildSite(b,Moving),true))return;  // ↳ Beendet den Aufruf, falls !Act(V.BuildSite(b,Moving),true)
@@ -549,6 +563,11 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
         if(Plan is "pond" or "coop" or "kitchen" or "pump" or "shed"){Open("info");Selected=V.At(b.At)!.Id;}  // ↳ Führt den Zweig aus, wenn Plan is "pond" or "coop" or "kitchen" or…
         else if(Moving!=0){Moving=0;Open("");}  // ↳ Sonst gilt die Bedingung Moving!=0
     }  // ↳ Ende von Place
+    bool ObservePiece(Site? site,Vector2 cursor,bool focus){  // ↳ Erst den regulären Sichttreffer auf der eigenen Terrasse genauer zuordnen.
+        if(site is not {Kind:"terrace",Owner:0}||World.PieceAt(site,cursor) is not int part)return false;  // ↳ Das Pflaster und der Tisch behalten ihren bisherigen Inspektor.
+        InspectPiece(site.Id,part,focus);  // ↳ Auch zwischen den beiden Stühlen derselben geöffneten Terrasse wechseln.
+        return true;  // ↳ Keine zweite Auswahl und keinen Gehauftrag auslösen.
+    }  // ↳ Ende der Einzelwahl im Hof.
     void ObserveAt(Cell end,Site? picked){  // ↳ Nutzt den Sichttreffer für den Inspektor und nur den Bodenpunkt zum Gehen.
         if(V.Hall.Contains(end)){Ui.MarketObject(end);return;}  // ↳ Der Fachmarkt behält seine eigenen Regal- und Kassenziele.
         if(picked!=null){Inspect(picked.Id,false);return;}  // ↳ Die Ansicht bleibt beim einfachen Klick an ihrem Ort.
@@ -589,6 +608,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
     }  // ↳ Ende von SwitchPhoto
     public override void _Input(InputEvent e){  // ↳ Definiert die Aktion _Input
         if(leaving||V==null||Testing&&!QaInput)return;  // ↳ Beendet den Aufruf, falls leaving||V==null||Testing&&!QaInput
+        if(siteDrag!=null){SiteDragInput(e);GetViewport().SetInputAsHandled();return;}  // ↳ Ein laufender Griff darf weder eine Schaltfläche noch ein zweites Werkzeug auslösen.
         if(V.Resting){RestInput(e);return;}  // ↳ Führt den Zweig aus, wenn V.Resting
         if(!Photo&&e is InputEventJoypadButton {Pressed:true} pad&&Ui.PadKey(pad) is Key key&&key!=Key.None){  // ↳ Führt den Zweig aus, wenn !Photo&&e is InputEventJoypadButton…
             using var command=new InputEventKey{Pressed=true,Keycode=key};  // ↳ Initialisiert command mit ein neues Objekt vom Typ InputEventKey
@@ -634,6 +654,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
         if(Panel is "nature" or "retreat" or "morning" or "route"&&k.Keycode is Key.Space or Key.Key1 or Key.Key2 or Key.Key3)return;  // ↳ Beendet den Aufruf, falls Panel is "nature" or "retreat" or…
         if(k.Keycode==Key.Escape){  // ↳ Führt den Zweig aus, wenn k.Keycode==Key.Escape
             if(FreshChoice is {} choice){DecideFresh(choice,false);return;}  // ↳ Escape schließt zuerst die Erntefrage und bewahrt die Kreuzung.
+            if(Panel=="retreat"){Ui.CancelSeats();return;}  // ↳ Erst nach Ende einer Texteingabe schließt Escape die Sitzplatzberatung.
             if(Ui.CloseDensity()||Ui.BackFromFlowers()||Ui.BackFromMind())return;  // ↳ Beendet den Aufruf, falls Ui.BackFromMind()
             if(PointSeedsActive&&PointSupplyOpen){PointSupplyOpen=false;return;}  // ↳ Erst aus der Saatübersicht zum unveränderten Entwurf zurückkehren.
             if(Ui.BackFromSeedDemand())return;  // ↳ Erst ein weiterer Abbruch verlässt die Saatwahl.
@@ -705,7 +726,9 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
                 }  // ↳ Ende der eindeutigen Zielprüfung.
                 if(RoundBrush||PrecisePath||Tool=="terrain")Sample(to,false);  // ↳ Ausschließlich echte Eingaben erzeugen neue Punkte.
                 if(Tool=="terrain"&&interrupted)Tell("Strich unterbrochen. Ziehe auf freiem Gelände außerhalb der Fenster.");  // ↳ Verdeckte Meter dürfen die Höhe nicht verändern.
-                else if(Tool=="look"){if(!Greet(m.Position,to))ObserveAt(to,released);}  // ↳ Ein Gespräch hat weiterhin Vorrang vor der Objektwahl.
+                else if(Tool=="look"){  // ↳ Die Wahl gilt erst beim Loslassen auf der freien Spielfläche.
+                    if(!Greet(m.Position,to)&&!ObservePiece(released,m.Position,false))ObserveAt(to,released);  // ↳ Personen und laufende Werkzeugaktionen behalten Vorrang.
+                }  // ↳ Ende des einfachen Prüfklicks.
                 else if(Drawing||!Greet(m.Position,to))ChooseLocation(m.Position,from,to,m.CtrlPressed);  // ↳ Markiert nur die Fläche. Aufträge bleiben separat.
             }  // ↳ Ende der gültigen Freigabe auf der Karte.
             else if(pressWorld&&Brush)AbortBrush();  // ↳ Prüft die Bedingung (pressWorld&&Brush)AbortBrush();
@@ -718,6 +741,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
             if(!m.Pressed)pan=false;  // ↳ Setzt pan auf false, falls !m.Pressed
             else if(!MustChoose){  // ↳ Sonst gilt die Bedingung !MustChoose
                 if(CancelDrawing())return;  // ↳ Beendet den Aufruf, falls CancelDrawing()
+                if(Panel=="retreat"){Ui.CancelSeats();return;}  // ↳ Rechtsklick verwirft den Vorschlag ohne Gespräch oder Weltauftrag.
                 var atMouse=ToCell(m.Position,out var targetSite);  // ↳ Verwendet denselben Treffer für Gespräch, Fachmarkt und Objektmenü.
                 if(Tool=="look"&&atMouse is {} picked&&V.Hall.Contains(picked))Ui.MarketObject(picked,true);  // ↳ Öffnet das Menü der Markthalle.
                 else if(atMouse is Cell under&&Greet(m.Position,under)){}  // ↳ Eine sichtbare Person behält Vorrang.
@@ -743,7 +767,11 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
         }  // ↳ Die übrigen Werkzeuge behalten ihre bisherige Bedienung.
         if(m.ButtonIndex==MouseButton.Left&&Ui.CompareBed(m.Position))return;  // ↳ Im Dichtevergleich wählt ein Klick ausschließlich die Bezugsfläche.
         if(Panel=="context"){Open("");return;}  // ↳ Führt den Zweig aus, wenn Panel=="context"
-        if(m.ButtonIndex==MouseButton.Left&&m.DoubleClick&&Tool=="look"&&ToCell(m.Position,out var focus)!=null&&focus!=null){Inspect(focus.Id,true);return;}  // ↳ Führt den Zweig aus, wenn m.ButtonIndex==MouseButton.Left&&m…
+        if(m.ButtonIndex==MouseButton.Left&&m.DoubleClick&&Tool=="look"&&ToCell(m.Position,out var focus)!=null&&focus!=null){  // ↳ Der Doppelklick behält die Kamerafunktion des ausgewählten Objekts.
+            pressWorld=false;Drag=null;  // ↳ Das Loslassen darf die Auswahl nicht erneut ausführen.
+            if(!ObservePiece(focus,m.Position,true))Inspect(focus.Id,true);  // ↳ Beim Heranholen eines Stuhls oder Schirms dieselbe Einzelwahl behalten.
+            return;  // ↳ Keine weitere Werkzeugaktion beginnen.
+        }  // ↳ Ende der fokussierten Auswahl.
         if(m.ButtonIndex==MouseButton.Left){  // ↳ Führt den Zweig aus, wenn m.ButtonIndex==MouseButton.Left
             if(PointSeedsActive){pressWorld=true;Drag=null;return;}  // ↳ Erfasst nur einen freien Weltklick, niemals ein Rechteck für die Aussaat.
             if(ShiftPhase&&CanPlan){  // ↳ Führt den Zweig aus, wenn ShiftPhase&&CanPlan
@@ -753,6 +781,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
                 return;  // ↳ Beendet den Aufruf
             }  // ↳ Ende von Bedingung ShiftPhase&&CanPlan
             ErasePhase=false;  // ↳ Setzt ErasePhase auf false
+            if(BeginSiteDrag(m.Position)){GetViewport().SetInputAsHandled();return;}  // ↳ Erst nach Fenster-, Drehgriff- und Vorlagenbedienung den freien Entwurf greifen.
             if(Nodes){BeginPoint(m.Position);return;}  // ↳ Führt den Zweig aus, wenn Nodes
             Drag=FineBed||InkBed||PrecisePath?BuildingHover(m.Position):ToCell(m.Position);pressWorld=Drag!=null;  // ↳ Bewahrt die Position innerhalb einer Meterzelle.
             pressedPlot=PlotTool&&Drag is {} meter?DirectPlot(m.Position,meter):null;  // ↳ Merkt das Einzelziel auch dann getrennt, wenn später über mehrere Meter gezogen wird.

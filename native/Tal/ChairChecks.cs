@@ -62,7 +62,7 @@ public partial class Main{  // ↳ Prüft das Gestaltungswerkzeug direkt am gedr
             Must(GetViewport().GetVisibleRect().HasPoint(pixel)&&!Ui.Covered(pixel),"Schirmziel verdeckt · "+pixel);  // ↳ Kein Bedienelement darf auf dem Ziel liegen.
             Must(cloth?World.Eye.Position.Y>point.Y:World.Eye.Position.Y<centre.Y+1.9f,"Kamerahöhe am Schirm");  // ↳ Verhindert den Blick durch das Schirmdach auf den Mast.
         }  // ↳ Ende der Zielprüfung.
-        Inspect(id,false);yield return 0;Hit("Stühle gestalten");yield return 0;Hit("Schirm");yield return 0;  // ↳ Öffnet die zusätzliche Wahl bei einem bereits eingerichteten Hof.
+        InspectPiece(id,0,false);yield return 0;Hit("Schirm gestalten");yield return 0;  // ↳ Die Schirmkarte öffnet den eigenen Stoffentwurf.
         Must(!Ui.HasAction("Schirm beauftragen"),"Unveränderter Schirm kostenlos");  // ↳ Ohne Farbwechsel ist kein Auftrag möglich.
         Hit("Lasur mischen");yield return 0;  // ↳ Prüft die freie Mischung an den tatsächlichen Stoffbahnen.
         Ui.Widget<HSlider>("lasur.rot").Value=52;Ui.Widget<SpinBox>("lasur.gruen.number").Value=109;Ui.Widget<HSlider>("lasur.blau").Value=170;  // ↳ Mischt genau den in der Fachprobe verwendeten Ton.
@@ -70,27 +70,28 @@ public partial class Main{  // ↳ Prüft das Gestaltungswerkzeug direkt am gedr
         KeyPress(Key.F1);yield return 0;Must(Ui.Explaining&&Ui.GuideTopic=="stuhl","Schirmhilfe");KeyPress(Key.Escape);yield return 0;  // ↳ Die gemeinsame Anleitung öffnet sich ohne Zahlung.
         Hit("Lasur aufnehmen");yield return 0;Hit("Schirm Mast");yield return 0;  // ↳ Die Pipette enthält eine Stofffarbe.
         Must(!Ui.HasAction("Lasur übertragen")&&!Ui.HasAction("Schirm beauftragen"),"Stofffarbe nicht auf Mast übertragen");  // ↳ Schützt unterschiedliche Teile vor Übertragung.
-        Hit("Stuhl 2");yield return 0;Must(!Ui.HasAction("Lasur übertragen"),"Stofffarbe nicht auf den Sitz übertragen");  // ↳ Auch die andere Art am selben Tisch bleibt unabhängig.
-        Hit("Schirm");yield return 0;Hit("Lasur übertragen");yield return 0;Hit("Lasur abbrechen");yield return 0;  // ↳ Verwirft die übertragene Mischung erneut.
+        Hit("Schirm Stoff");yield return 0;Hit("Lasur übertragen");yield return 0;  // ↳ Die Stoffprobe bleibt beim Materialwechsel desselben Stücks erhalten.
+        InspectPiece(id,2,false);yield return 0;Hit("Stuhl gestalten");yield return 0;Must(!Ui.HasAction("Lasur übertragen"),"Stofffarbe nicht auf den Sitz übertragen");  // ↳ Auch nach dem Kartenwechsel bleibt die Materialgrenze wirksam.
+        InspectPiece(id,0,false);yield return 0;Hit("Schirm gestalten");yield return 0;Must(!Ui.HasAction("Lasur übertragen"),"Keine Stoffprobe nach Verlassen des Schirms");Hit("Lasur abbrechen");yield return 0;  // ↳ Der Wechsel zwischen verschiedenen Möbelarten verwirft die Probe.
         Must(V.By(id)!.ChairColours==before&&V.F.Money==cash&&World.ChairMesh(id+3)==other&&Paused,"Abbruch ohne Schirmzahlung");  // ↳ Pause, Bestand und Nachbar bleiben unverändert.
-        Hit("Stühle gestalten");yield return 0;Hit("Schirm");yield return 0;Hit("Lasur zuletzt");yield return 0;  // ↳ Kein Eintrag ohne Auftrag.
+        Hit("Schirm gestalten");yield return 0;Hit("Lasur zuletzt");yield return 0;  // ↳ Die Schirmkarte öffnet den eigenen Stoffentwurf.
         Must(!Ui.HasAction("Farbton #346DAA")&&!Ui.HasAction("Lasur übertragen"),"Leere Stoffliste und Pipette nach Abbruch");  // ↳ Der Entwurf zählt nicht als bezahlte Farbe.
         Hit("Lasur Farbfelder");yield return 0;Hit("Lasur Fjord");yield return 0;Hit("Schirm beauftragen");yield return 0;yield return 0;  // ↳ Bezahlt nur die Stoffbahnen.
         var fabric=World.ChairMesh(id);CheckParasolMesh(original,fabric,true);  // ↳ Vergleicht das bezahlte Modell mit demselben Tisch vor der Änderung.
         Must(V.By(id)!.ChairColours==(before with{Cloth=0x3c7183})&&V.F.Money==cash-3.78m,"Stoff am gewählten Tisch bezahlt");  // ↳ Prüft auch die bereits vorhandenen Sitzfarben.
-        Hit("Stühle gestalten");yield return 0;Hit("Schirm");yield return 0;Hit("Lasur zuletzt");yield return 0;  // ↳ Ruft die bezahlte Stofffarbe auf.
+        Hit("Schirm gestalten");yield return 0;Hit("Lasur zuletzt");yield return 0;  // ↳ Die Schirmkarte öffnet den eigenen Stoffentwurf.
         Must(Ui.HasAction("Farbton #3C7183"),"Stoff im Farbverlauf");Hit("Schirm Mast");yield return 0;  // ↳ Wechselt vom Tuch auf den Schaft.
         Must(!Ui.HasAction("Farbton #3C7183"),"Eigene Liste am Mast");Hit("Lasur Farbfelder");yield return 0;Hit("Lasur Kreide");yield return 0;yield return 0;  // ↳ Wählt eine andere Holzlasur.
         Visible(false);targets+=Ui.AuditFaces();CheckParasolMesh(fabric,World.ChairMesh(id),false);  // ↳ Zeigt den Mast unter den bezahlten Bahnen.
         Hit("Schirm beauftragen");yield return 0;yield return 0;  // ↳ Die Lasur wird getrennt bezahlt.
         var both=before with{Cloth=0x3c7183,Pole=0xe6dac4};  // ↳ Beide Stuhlfarben bleiben bestehen.
         Must(V.By(id)!.ChairColours==both&&V.F.Money==cash-4.21m&&V.Stock==stock&&World.ChairMesh(id+3)==other&&Paused,"Einzelauftrag ohne Neubuchung oder Lagerbewegung");  // ↳ Beide Käufe gehören nur zur gewählten Terrasse.
-        var paid=World.ChairMesh(id);Inspect(id+3,false);yield return 0;Hit("Stühle gestalten");yield return 0;Hit("Schirm");yield return 0;  // ↳ Wählt die andere Terrasse ausdrücklich aus.
+        var paid=World.ChairMesh(id);InspectPiece(id+3,0,false);yield return 0;Hit("Schirm gestalten");yield return 0;  // ↳ Die Schirmkarte öffnet den eigenen Stoffentwurf.
         Hit("Lasur zuletzt");yield return 0;Hit("Farbton #3C7183");yield return 0;yield return 0;  // ↳ Verwendet die zuletzt bezahlte Stofffarbe nur zur Ansicht.
         CheckParasolMesh(other,World.ChairMesh(id+3),true);Must(World.ChairMesh(id)==paid,"Keine Übertragung zum ersten Schirm");  // ↳ Die erste Instanz bleibt vollständig unverändert.
         KeyPress(Key.Escape);yield return 0;Must(World.ChairMesh(id+3)==other&&V.By(id+3)!.Chairs==null&&V.F.Money==cash-4.21m,"Zweite Vorschau kostenlos verworfen");  // ↳ Stellt den ursprünglichen Schirm am zweiten Tisch wieder her.
-        Inspect(id,false);yield return 0;  // ↳ Kehrt zum bereits bezahlten Schirm zurück.
-        Hit("Stühle gestalten");yield return 0;Hit("Schirm");yield return 0;Hit("Lasur Original");yield return 0;  // ↳ Ein unbestätigter Rückauftrag bleibt Vorschau.
+        InspectPiece(id,0,false);yield return 0;  // ↳ Ruft das betreffende Einzelstück am gedrehten Tisch auf.
+        Hit("Schirm gestalten");yield return 0;Hit("Lasur Original");yield return 0;  // ↳ Die Schirmkarte öffnet den eigenen Stoffentwurf.
         LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));Paused=true;yield return 0;yield return 0;  // ↳ Lädt während der Vorschau mit den beiden bezahlten Farben.
         Must(V.By(id)!.ChairColours==both&&V.By(id+3)!.Chairs==null&&V.F.Money==cash-4.21m,"Schirmfarben nach Laden");  // ↳ Die unbestätigte Rückkehr zur Ausgangsfarbe entfällt.
         CheckParasolMesh(fabric,World.ChairMesh(id),false);  // ↳ Die geladenen Farben stimmen auch am sichtbaren Modell.
@@ -109,7 +110,7 @@ public partial class Main{  // ↳ Prüft das Gestaltungswerkzeug direkt am gedr
             Must(Ui.HasAction("Schirm beauftragen")==(panels>0),"Nur Änderungen kostenpflichtig freigeben");Ui.AuditFaces();  // ↳ Prüft Klickziele bei großer Schrift auch vor der Freigabe.
         }  // ↳ Ende der Angebotsprüfung.
         Must(Desk.Text==120&&V.S.ParasolTemplate==null,"Große Schrift und Hof ohne Stoffvorlage");  // ↳ Der vorherige Einzelauftrag speichert keine Vorlage.
-        Hit("Stühle gestalten");yield return 0;Hit("Schirm");yield return 0;Hit("Schirm Kontrast");yield return 0;  // ↳ Der vorherige Pausentest endet am ersten Tisch.
+        InspectPiece(id,0,false);yield return 0;Hit("Schirm gestalten");yield return 0;Hit("Schirm Kontrast");yield return 0;  // ↳ Die Schirmkarte öffnet den eigenen Stoffentwurf.
         if(!Ui.HasAction("Lasur Honig")){Hit("Lasur Farbfelder");yield return 0;}  // ↳ Wechselt aus dem zuletzt verwendeten Farbmischer oder Verlauf.
         Hit("Lasur Honig");yield return 0;yield return 0;Offer(stripes,5,3.78m);  // ↳ Färbt die andere Hälfte des Stoffs zur Probe.
         var alternate=World.ChairMesh(id);CheckParasolMesh(original,alternate,true,"0101010101");  // ↳ Nur die fünf bisherigen Kontrastbahnen und deren Volants wechseln.
@@ -123,19 +124,19 @@ public partial class Main{  // ↳ Prüft das Gestaltungswerkzeug direkt am gedr
         CheckParasolMesh(World.ChairMesh(id),alternate,true,"0101010101");  // ↳ Nach Abbruch sind die ursprünglichen Kontrastbahnen wieder sichtbar.
         LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));Paused=true;Open("");yield return 0;yield return 0;  // ↳ Verwirft sämtliche flüchtigen Vorschaufarben.
         Must(V.S.ParasolTemplate==stripes&&V.By(id)!.ChairColours==before,"Gespeicherter Entwurf getrennt vom Schirm");  // ↳ Ein Ladevorgang darf kein Auftrag sein.
-        Inspect(id,false);yield return 0;Hit("Stühle gestalten");yield return 0;Hit("Schirm");yield return 0;Hit("Schirm Muster");yield return 0;  // ↳ Öffnet das Angebot nach erneutem Laden.
+        InspectPiece(id,0,false);yield return 0;Hit("Schirm gestalten");yield return 0;Hit("Schirm Muster");yield return 0;  // ↳ Die Schirmkarte öffnet den eigenen Stoffentwurf.
         Hit("Schirmvorlage laden");yield return 0;yield return 0;Offer(stripes,5,3.78m);Balance(0);  // ↳ Noch keine Zahlung beim Übertragen der Vorlage.
         Hit("Schirm beauftragen");yield return 0;yield return 0;Balance(3.78m);  // ↳ Bezahlt die fünf Kontrastbahnen genau einmal.
         var paid=World.ChairMesh(id);var nodes=World.RefreshModels(V);CheckParasolMesh(original,paid,true,"0101010101");  // ↳ Ermittelt die bezahlte Ausgangsform für den reinen Musterwechsel.
         Must(V.By(id)!.ChairColours==(before with{Contrast=stripes.Contrast}),"Nur Kontrast bezahlt");  // ↳ Stühle und Mast bleiben exakt erhalten.
-        Hit("Stühle gestalten");yield return 0;Hit("Schirm");yield return 0;Hit("Schirm Muster");yield return 0;  // ↳ Vergleicht das neue Muster mit der bereits bezahlten Farbe.
+        Hit("Schirm gestalten");yield return 0;Hit("Schirm Muster");yield return 0;  // ↳ Die Schirmkarte öffnet den eigenen Stoffentwurf.
         Hit("Muster Paare");yield return 0;yield return 0;Offer(pairs,4,3.02m);Balance(3.78m);  // ↳ Vier geänderte Bahnen statt eines vollständigen Neuanstrichs.
         Hit("Schirm beauftragen");yield return 0;yield return 0;Balance(6.80m);var changed=World.RefreshModels(V);  // ↳ Erzwingt den Vergleich beim geschlossenen Farbfenster.
         Must(nodes[id]!=changed[id]&&nodes[id+3]==changed[id+3],"Modellwechsel ausschließlich am ersten Tisch");  // ↳ Das Muster gehört zur Identität der Darstellung.
         CheckParasolMesh(paid,World.ChairMesh(id),true,"0110011000");  // ↳ Auch ohne Farbaustausch muss die Änderung sichtbar bleiben.
-        Hit("Stühle gestalten");yield return 0;Hit("Schirm");yield return 0;Hit("Schirm Muster");yield return 0;Offer(pairs,0,0);  // ↳ Das gleiche Muster lässt sich nicht erneut bezahlen.
+        Hit("Schirm gestalten");yield return 0;Hit("Schirm Muster");yield return 0;Offer(pairs,0,0);  // ↳ Die Schirmkarte öffnet den eigenen Stoffentwurf.
         Hit("Lasur abbrechen");yield return 0;Balance(6.80m);var second=World.ChairMesh(id+3);  // ↳ Der Nachbartisch trägt noch den ursprünglichen Stoff.
-        Inspect(id+3,false);yield return 0;Hit("Stühle gestalten");yield return 0;Hit("Schirm");yield return 0;Hit("Schirm Muster");yield return 0;  // ↳ Wechselt zu einer anderen Terrasse derselben Bauart.
+        InspectPiece(id+3,0,false);yield return 0;Hit("Schirm gestalten");yield return 0;Hit("Schirm Muster");yield return 0;  // ↳ Die Schirmkarte öffnet den eigenen Stoffentwurf.
         Hit("Muster Hälften");yield return 0;Hit("Schirmvorlage laden");yield return 0;yield return 0;Offer(stripes,10,7.56m);Balance(6.80m);  // ↳ Ersetzt beide Farben und das abweichende Muster durch die gespeicherte Wahl.
         Hit("Schirm beauftragen");yield return 0;yield return 0;Balance(14.36m);  // ↳ Bezahlt nur die neue Gesamtfläche der zweiten Terrasse.
         LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));Paused=true;Open("");yield return 0;yield return 0;Balance(14.36m);  // ↳ Kontrolliert beide dauerhaften Ergebnisse nach der Abrechnung.
@@ -145,14 +146,16 @@ public partial class Main{  // ↳ Prüft das Gestaltungswerkzeug direkt am gedr
     }  // ↳ Ende der Stoffprüfung.
     IEnumerable<int> PauseChairChecks(int id){  // ↳ Prüft die Sitzwahl nach dem echten Farbauftrag an der versetzten Terrasse.
         Site Table()=>V.By(id)!;var before=Table().ChairColours;var cash=V.F.Money;  // ↳ Behält die vorhandenen Stuhl- und Schirmfarben als Gegenprobe.
-        Inspect(id,false);yield return 0;Ui.AuditFaces();  // ↳ Öffnet die Platzwahl mit großer Schrift.
+        InspectPiece(id,2,false);yield return 0;Ui.AuditFaces();  // ↳ Ruft das betreffende Einzelstück am gedrehten Tisch auf.
         var node=World.RefreshModels(V)[id];  // ↳ Merkt den Modellknoten vor dem Wechsel ohne Anstrich.
-        Hit("Pausenplatz 2");yield return 0;  // ↳ Bestätigt den gegenüberliegenden Stuhl im Objektfenster.
+        var origin=ValleyStore.Encode(V);  // ↳ Vergleicht später die einmalige Wahl am selben Ausgangshof mit unveränderter Sitzvorliebe.
+        Hit("Als Pausenplatz");yield return 0;  // ↳ Die Wahl gilt genau für den aufgerufenen Stuhl.
         Must(Table().ChairColours==(before with{SecondChair=true})&&V.By(id+3)!.Chairs==null&&V.F.Money==cash&&!V.Busy,"Nur der gewählte Platz wechselt");  // ↳ Die Auswahl beginnt keine Pause.
         Must(World.RefreshModels(V)[id]==node,"Platzwahl ohne Modellwechsel");  // ↳ Die Auswahl verändert kein Bauteil.
         Open("");V.S.Body=V.S.Body with{Fatigue=40};  // ↳ Nutzt eine regulär mögliche Pause.
-        Must(V.Perform(id,"sit").Ok,"Sitzpause vormerken");Inspect(id,false);yield return 0;  // ↳ Öffnet dieselbe Ansicht während des Anmarschs.
-        Must(!Ui.HasAction("Pausenplatz 1")&&!Ui.HasAction("Pausenplatz 2")&&Ui.Faces.Count(f=>f.Id.StartsWith("Pausenplatz ")&&(f.Mode&(FaceMode.Disabled|FaceMode.Locked))!=0)==2,"Beide Stühle sichtbar gesperrt");  // ↳ Keine Umschaltung auf dem Hinweg.
+        Must(V.Perform(id,"sit").Ok,"Sitzpause vormerken");InspectPiece(id,2,false);yield return 0;  // ↳ Ruft das betreffende Einzelstück am gedrehten Tisch auf.
+        Must(!Ui.HasAction("Als Pausenplatz")&&Ui.Locked("Als Pausenplatz"),"Gewählter Stuhl während der Pause gesperrt");Ui.AuditFaces();  // ↳ Der vorgemerkte Sitz darf nicht gewechselt werden.
+        InspectPiece(id,1,false);yield return 0;Must(!Ui.HasAction("Als Pausenplatz")&&Ui.Locked("Als Pausenplatz"),"Auch der andere Stuhl bleibt gesperrt");  // ↳ Prüft die zweite Sperre auf der anderen Karte.
         Ui.AuditFaces();Open("");  // ↳ Setzt die Probe ohne modales Fenster fort.
         double length=Valley.Length(V.Player.Jobs.Single());  // ↳ Leitet alle Schritte aus der realen Auftragsdauer ab.
         void AdvanceTo(double part){  // ↳ Lässt die Figur selbst laufen und aufstehen.
@@ -177,17 +180,53 @@ public partial class Main{  // ↳ Prüft das Gestaltungswerkzeug direkt am gedr
         for(int i=0;i<12;i++)yield return 0;CheckPose();  // ↳ Ein gespeicherter Platz darf nicht zum ersten Stuhl springen.
         AdvanceTo(.9575);for(int i=0;i<12;i++)yield return 0;CheckWalk(true);  // ↳ Der Blick führt zurück zur Tür.
         Drain();yield return 0;Must(!World.Actor(V.Player).Seated&&V.Player.At==Table().Door&&V.S.Body.Fatigue<35,"Erholt am Zugang");  // ↳ Der gewöhnliche Auftrag schließt einmal ab.
-        Inspect(id,false);yield return 0;Hit("Pausenplatz 1");yield return 0;  // ↳ Der beendete Auftrag gibt die Auswahl wieder frei.
+        InspectPiece(id,1,false);yield return 0;Hit("Als Pausenplatz");yield return 0;  // ↳ Der erste Stuhl ist nach der Pause wieder frei.
         Must(Table().ChairColours==before&&V.F.Money==cash,"Ursprünglicher Platz mit allen Farben");  // ↳ Kein weiterer Farbauftrag wurde ausgelöst.
         GD.Print("OK PAUSENPLATZ 3D · Stuhl 2, zwei Terrassen, 22° Drehung, Antritt, Sperre, Sitzhöhe, Laden, Abkehr und Rückwahl ohne Modellwechsel");  // ↳ Trennt die Belegung von der Materialprüfung.
+        phase="Hier sitzen";LoadWorld(ValleyStore.Decode(origin));Paused=true;Open("");yield return 0;yield return 0;  // ↳ Beginnt den zweiten Durchgang vor der dauerhaften Platzwahl.
+        const string once="Hier sitzen";var weather=V.F.Weather;  // ↳ Beide Gegenfälle verwenden dieselbe Bedienfläche.
+        Must(Table().ChairColours==before&&before.SecondChair!=true&&V.Player.At!=Table().Door,"Bevorzugter linker Stuhl mit echtem Hinweg");  // ↳ Die einmalige Pause soll abweichend davon rechts stattfinden.
+        V.S.Body=V.S.Body with{Fatigue=0};InspectPiece(id,2,false);yield return 0;yield return 0;  // ↳ Weder ausgeruhte noch durchnässte Figuren beginnen eine Pause.
+        void Blocked(string cause){  // ↳ Vergleicht die Sperre der Karte mit der aktuellen Spielregel.
+            Must(V.PauseHereBlock(Table(),2) is {} why&&why.Contains(cause)&&Ui.BlockReason(once).Contains(why)&&Ui.Locked(once)&&!Ui.HasAction(once),"Pausengrund auf der Karte · "+cause);  // ↳ Eine deaktivierte Fläche muss den tatsächlichen Grund nennen.
+            Must(!V.PauseHere(Table(),2).Ok&&!V.Busy&&V.OccupiedChair(Table())==0&&Table().ChairColours==before,"Kein Auftrag bei "+cause);  // ↳ Auch eine verspätete Bestätigung darf keinen Platz belegen.
+        }  // ↳ Ende der beiden Sperrproben.
+        Blocked("ausgeruht");V.S.Body=V.S.Body with{Fatigue=40};V.F.Weather="rain";InspectPiece(id,2,false);yield return 0;yield return 0;  // ↳ Müdigkeit allein genügt bei Regen nicht.
+        Blocked("Regen");V.F.Weather=weather;Open("");World.Focus(WorldView.Locate(Table()),9);  // ↳ Zurück zur regulären Wetterlage und zur freien Weltansicht.
+        World.Yaw=-Mathf.DegToRad(Table().Degrees);World.Pitch=.75f;World.Camera(V,0,true);yield return 0;yield return 0;  // ↳ Richtet den Blick auf die inzwischen um 22 Grad gedrehte Terrasse.
+        var seatPoint=World.PiecePoint(Table(),2);Must(!Ui.Covered(seatPoint)&&GetViewport().GetVisibleRect().HasPoint(seatPoint),"Freier Blick auf den rechten Sitz");  // ↳ Verhindert eine versehentliche Auswahl über die Bedienleiste.
+        BrushEvent(seatPoint,true);yield return 0;BrushEvent(seatPoint,false);yield return 0;yield return 0;  // ↳ Aus der freien Welt direkt die zweite Stuhlkarte öffnen.
+        Must(Panel=="info"&&Selected==id&&TerracePart==2&&Ui.HasAction(once)&&Ui.HasAction("Als Pausenplatz"),"Einmalige und dauerhafte Wahl getrennt erreichbar");Ui.AuditFaces();  // ↳ Die Karte bietet beide Entscheidungen nebeneinander an.
+        var click=Ui.Spot(once)??throw new InvalidOperationException("Bedienfläche für die einmalige Pause fehlt");  // ↳ Trifft die aktive Taste an ihrem tatsächlichen Bildschirmort.
+        MouseAt(click);MouseAt(click,false);yield return 0;  // ↳ Die erste Betätigung erteilt den Auftrag über die Oberfläche.
+        var order=V.Player.Jobs.Single();Must(order.Tool=="sit"&&order.Id==id&&order.Chair==2&&order.Goal==Table().Door&&V.OccupiedChair(Table())==2,"Rechter Sitz bereits beim Losgehen belegt");  // ↳ Der Auftrag muss vor der zweiten Betätigung feststehen.
+        using(var twice=new InputEventMouseButton{Position=click,ButtonIndex=MouseButton.Left,Pressed=true,DoubleClick=true}){  // ↳ Die zweite Betätigung trägt dieselbe Doppelklickkennung wie eine echte Maus.
+            QaInput=true;try{_Input(twice);}finally{QaInput=false;}  // ↳ Schickt das Ereignis durch die reguläre Behandlung und begrenzt die Prüffreigabe.
+        }  // ↳ Die Taste wird am ursprünglichen Punkt losgelassen.
+        MouseAt(click,false);yield return 0;yield return 0;  // ↳ Auch eine inzwischen deaktivierte Fläche darf keinen Weltauftrag durchlassen.
+        Must(Selected==id&&TerracePart==2&&Panel=="info"&&Ui.Locked(once)&&!Ui.HasAction(once)&&Ui.Locked("Als Pausenplatz")&&!Ui.Explaining,"Belegte Karte nach Doppelklick");  // ↳ Die Karte bleibt sichtbar und erklärt die Sperre.
+        Must(V.Player.Jobs.Single()==order&&Table().ChairColours==before&&V.OccupiedChair(V.By(id+3)!)==0,"Genau ein Auftrag ohne Änderung am zweiten Tisch");  // ↳ Keine zweite Buchung oder dauerhafte Umschaltung.
+        InspectPiece(id,1,false);yield return 0;Must(Ui.Locked(once)&&!Ui.HasAction(once)&&!V.PauseHere(Table(),1).Ok,"Keine weitere Pause am anderen Stuhl");  // ↳ Die handelnde Figur kann nur einmal Platz nehmen.
+        Open("");V.Advance(.02);Must(V.Player.Next!=null&&V.OccupiedChair(Table())==2&&!World.Actor(V.Player).Seated,"Auf dem Weg zur Terrasse");  // ↳ Der reservierte Stuhl gehört auch vor der Ankunft zum laufenden Auftrag.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));Paused=true;Open("");yield return 0;yield return 0;  // ↳ Prüft den Spielstand bereits auf dem Hinweg.
+        Must(V.Player.Jobs.Single()==order&&V.OccupiedChair(Table())==2&&Table().ChairColours==before,"Einmaliges Ziel nach Laden des Hinwegs");  // ↳ Die Vorliebe bleibt am linken Stuhl.
+        AdvanceTo(.0425);for(int i=0;i<12;i++)yield return 0;CheckWalk(false);  // ↳ Derselbe Antritt wie bei der dauerhaften Wahl des rechten Platzes.
+        AdvanceTo(.5);for(int i=0;i<12;i++)yield return 0;CheckPose();  // ↳ Prüft Blick, Hüfte und Sohlen am tatsächlich gewählten Sitz.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));Paused=true;Open("");for(int i=0;i<12;i++)yield return 0;CheckPose();  // ↳ Die neue Figur sitzt weiterhin auf dem einmaligen Platz.
+        Must(V.OccupiedChair(Table())==2&&Table().ChairColours==before,"Rechts sitzen ohne die linke Vorliebe zu überschreiben");  // ↳ Abweichende Sitzwahl bleibt im Auftrag.
+        AdvanceTo(.9575);for(int i=0;i<12;i++)yield return 0;CheckWalk(true);  // ↳ Auch der Rückweg beginnt auf der richtigen Tischseite.
+        Drain();yield return 0;Must(V.OccupiedChair(Table())==0&&V.Player.At==Table().Door&&!World.Actor(V.Player).Seated&&V.S.Body.Fatigue is >25 and <35,"Genau einmal erholt und Zugang erreicht");  // ↳ Zwei Erholungen würden die Müdigkeit zu stark senken.
+        Must(V.Perform(id,"sit").Ok&&V.OccupiedChair(Table())==1,"Nächste gewöhnliche Pause wieder links");V.Cancel();  // ↳ Prüft die nächste tatsächliche Vormerkung und gibt sie vor dem Sitzen wieder frei.
+        Must(!V.Busy&&V.OccupiedChair(Table())==0&&Table().ChairColours==before&&V.F.Money==cash,"Auswahl ohne Umbau oder Kosten");  // ↳ Die folgende Gestaltung beginnt ohne offenen Auftrag.
+        GD.Print("OK HIER SITZEN 3D · Weltklick, Regen, Erholung, Doppelklick, Hinweg, Laden unterwegs und im Sitzen, Rückweg und ursprünglicher Pausenplatz");  // ↳ Erst die vollständige Gegenprobe bestätigt die einmalige Wahl.
     }  // ↳ Beendet die Bedienprobe der Platzwahl.
     IEnumerable<int> SiteMarkChecks(int id){  // ↳ Zwei gleich benannte Stühle bleiben über Terrassennummer und Teil getrennt erreichbar.
         phase="Hofkennzeichen";Open("");Paused=true;yield return 0;  // ↳ Der gestaltete Tisch aus der Stoffprobe bleibt stehen.
         var table=V.By(id)!;var other=V.By(id+3)!;var template=V.S.ParasolTemplate;  // ↳ Kennzeichen dürfen das bezahlte Erscheinungsbild nicht ersetzen.
         decimal cash=V.F.Money,cost=V.F.Log.Cost,gain=V.F.Log.Gain;int stock=V.Stock;  // ↳ Vor der ersten Eingabe Kasse, Tagesbuch und Bestand festhalten.
         const string same="Bienenruh",changed="Kleeblick";  // ↳ Der gleiche Name dient beiden Plätzen, die spätere Änderung nur einem.
-        string First()=>$"Treffer #{id} · Stuhl 1 · {same}";  // ↳ Die Hofsuche führt auch bei gleichen Namen zum richtigen Teil.
-        string Second(string name)=>$"Treffer #{id} · Stuhl 2 · {name}";  // ↳ Eine Umbenennung verändert die Teilkennung nicht.
+        string First()=> $"Treffer {same} · links · {table.At.X}, {table.At.Z} m";  // ↳ Unterscheidet die gleichnamigen Karten anhand der Seite und des Standorts.
+        string Second(string name)=> $"Treffer {name} · rechts · {table.At.X}, {table.At.Z} m";  // ↳ Unterscheidet die gleichnamigen Karten anhand der Seite und des Standorts.
         void TypeInto(string key,string text){  // ↳ Eingabe und Suche über die tatsächlich sichtbaren Textfelder auslösen.
             var edit=Ui.Widget<LineEdit>(key);Must(edit.Visible,"Sichtbares Eingabefeld "+key);  // ↳ Kein Schreiben in ein verdecktes Vorgängerfeld.
             edit.GrabFocus();edit.Text=text;edit.EmitSignal(LineEdit.SignalName.TextChanged,text);  // ↳ Die reguläre Änderung des Entwurfs oder Suchfilters melden.
@@ -205,7 +244,7 @@ public partial class Main{  // ↳ Prüft das Gestaltungswerkzeug direkt am gedr
         var one=new SiteMark(id,1,same,0xb34738,MarkShape.Raute);  // ↳ Rote Raute am ersten Platz.
         var two=new SiteMark(id,2,same,0xc98617,MarkShape.Quadrat);  // ↳ Goldenes Quadrat am zweiten Platz trotz gleichen Namens.
         foreach(var mark in new[]{terrace,canopy,one,two}){  // ↳ Jede Oberfläche benötigt eine eigene ausdrückliche Freigabe.
-            Hit("Kennzeichen");yield return 0;Choose("mark.part",mark.Part+1);yield return 0;  // ↳ Denselben Tisch über die sichtbare Teileauswahl aufrufen.
+            if(mark.Part<0)Inspect(id,true);else InspectPiece(id,mark.Part,true);yield return 0;Hit("Kennzeichen");yield return 0;  // ↳ Beginnt die Namenswahl immer auf der zuständigen Karte.
             Must(Ui.MarkPart==mark.Part&&Selected==id,"Gewähltes Stück am eigenen Tisch");  // ↳ Vor der Eingabe prüfen, welches Teil gerade aktiv ist.
             TypeInto("mark.name",mark.Name);yield return 0;KeyPress(Key.Escape);yield return 0;  // ↳ Den Fokus für die anschließende Mauswahl freigeben.
             Hit("Zeichen "+mark.Shape);yield return 0;  // ↳ Das Symbol über die tatsächliche Schaltfläche setzen.
@@ -216,19 +255,19 @@ public partial class Main{  // ↳ Prüft das Gestaltungswerkzeug direkt am gedr
         var saved=ValleyStore.Encode(V);LoadWorld(ValleyStore.Decode(saved));Paused=true;yield return 0;  // ↳ Eine echte gespeicherte Welt ohne Auswahl aus der vorigen Ansicht laden.
         Inspect(id,true);World.Yaw=0;World.Pitch=.9f;World.Camera(V,0,true);yield return 0;yield return 0;  // ↳ Freien Blick auf die Objektkarte in der Nähe schaffen.
         Must(Ui.ReadingMark==terrace&&V.MarkOf(id,0)==canopy&&V.MarkOf(id,1)==one&&V.MarkOf(id,2)==two,"Objektkarte und vier Kennzeichen nach Laden");  // ↳ Die Karte beschreibt das Ganze und hält die Teile auseinander.
-        Hit($"Karte #{id} · Schirm · {canopy.Name}");yield return 0;  // ↳ Springt vom markierten Eintrag direkt zum Schirm am richtigen Tisch.
+        InspectPiece(id,0,true);yield return 0;yield return 0;Must(Ui.ReadingMark==canopy,"Kennzeichen des Schirms");Hit("Karte Kennzeichen");yield return 0;  // ↳ Die Weltkarte zeigt nur den gewählten Schirm.
         Must(Ui.MarkPart==0&&Selected==id,"Schirm aus der Objektkarte");  // ↳ Der danebenliegende Sitzplatz bleibt unverändert.
         Hit("Kennzeichen zurück");yield return 0;  // ↳ Kehrt vor der Suche zur Terrasse zurück.
         Open("find");yield return 0;TypeInto("global",same);yield return 0;  // ↳ Über den gemeinsamen Namen beide Suchtreffer erreichen.
         Must(Ui.HasAction(First())&&Ui.HasAction(Second(same)),"Beide gleichnamigen Stühle in der Hofsuche");  // ↳ Kein Überschreiben nach Name oder Reihenfolge.
-        Hit(Second(same));yield return 0;Must(Selected==id&&Ui.MarkPart==2&&Ui.Widget<LineEdit>("mark.name").Text==same,"Zweiter Sitz im Entwurf");  // ↳ Der Treffer muss im richtigen Teileditor ankommen.
+        Hit(Second(same));yield return 0;Must(Panel=="info"&&TerracePart==2,"Treffer öffnet den rechten Stuhl");Hit("Kennzeichen");yield return 0;Must(Selected==id&&Ui.MarkPart==2&&Ui.Widget<LineEdit>("mark.name").Text==same,"Zweiter Sitz im Entwurf");  // ↳ Aus dem eindeutigen Suchtreffer gezielt den Namen bearbeiten.
         Must(saved.SequenceEqual(ValleyStore.Encode(V)),"Lesen und Suchen ohne Umbuchung");  // ↳ Durch die Auswahl selbst darf kein Zeichen wechseln.
         TypeInto("mark.name",changed);yield return 0;KeyPress(Key.Escape);yield return 0;  // ↳ Nur den zweiten Namen ersetzen.
         Hit("Zeichen Kreis");yield return 0;Hit("Farbe Blau");yield return 0;Hit("Kennzeichen übernehmen");yield return 0;  // ↳ Symbol und Farbe des zweiten Stuhls gemeinsam ändern.
         Must(V.MarkOf(id,1)==one&&V.MarkOf(id,2)==new SiteMark(id,2,changed,0x256599,MarkShape.Kreis),"Erster Platz unverändert");  // ↳ Die beiden gleichnamigen Ziele müssen unabhängig bleiben.
         Open("find");yield return 0;TypeInto("global",same);yield return 0;  // ↳ Die alte Suche nach dem Umbenennen erneut aufrufen.
         Must(Ui.HasAction(First())&&!Ui.HasAction(Second(same)),"Suchindex nach Änderung erneuert");  // ↳ Der frühere zweite Treffer ist ungültig.
-        TypeInto("global",changed);yield return 0;Hit(Second(changed));yield return 0;  // ↳ Den zweiten Sitz über seinen neuen Namen wiederfinden.
+        TypeInto("global",changed);yield return 0;Hit(Second(changed));yield return 0;Must(Panel=="info"&&TerracePart==2,"Treffer öffnet den rechten Stuhl");Hit("Kennzeichen");yield return 0;  // ↳ Aus dem eindeutigen Suchtreffer gezielt den Namen bearbeiten.
         Must(Ui.MarkPart==2&&Selected==id,"Entfernen betrifft den umbenannten Platz");Hit("Kennzeichen entfernen");yield return 0;  // ↳ Nur das ausdrücklich angewählte Zeichen entfernen.
         LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));Paused=true;yield return 0;  // ↳ Auch die Entfernung muss nach erneutem Laden wirksam bleiben.
         Must(V.MarkOf(id,2)==null&&V.MarkOf(id,1)==one&&V.MarkOf(id,0)==canopy&&V.MarkOf(id)==terrace&&V.S.Marks?.Count==3,"Genau ein Kennzeichen gelöscht");  // ↳ Weder Schirm noch andere Plätze verlieren ihre Verbindung.
@@ -255,11 +294,12 @@ public partial class Main{  // ↳ Prüft das Gestaltungswerkzeug direkt am gedr
         Must(moved>180,"Sitz und Gestell wurden tatsächlich bewegt");  // ↳ Nicht nur den Mittelpunkt des Stuhls prüfen.
     }  // ↳ Ende der Modellprobe.
     IEnumerable<int> ChairMoveChecks(int id){  // ↳ Nach der Farb- und Kennzeichenprobe bleiben zwei vollständig ausgestattete Terrassen verfügbar.
-        phase="Stühle stellen";Paused=true;Inspect(id,false);yield return 0;  // ↳ Im Inspektor der gedrehten Terrasse beginnen.
+        phase="Stühle stellen";Paused=true;InspectPiece(id,2,false);yield return 0;  // ↳ Ruft das betreffende Einzelstück am gedrehten Tisch auf.
         Site Table()=>V.By(id)!;  // ↳ Auch nach dem Laden immer die aktuelle Terrasse lesen.
         var original=Table();var other=V.By(id+3)!;var mark=V.MarkOf(id,1);var template=V.S.ParasolTemplate;  // ↳ Bei jedem Schritt die richtigen Teile wiederfinden.
         var start=World.ChairMesh(id);decimal cash=V.F.Money,cost=V.F.Log.Cost;int stock=V.Stock;  // ↳ Die Änderung betrifft nur die Möbelstellung.
-        Hit("Pausenplatz 2");yield return 0;var before=ValleyStore.Encode(V);  // ↳ Der bevorzugte Sitz darf die erste Auswahl nicht verändern.
+        Hit("Als Pausenplatz");yield return 0;var before=ValleyStore.Encode(V);  // ↳ Die Wahl gilt genau für den aufgerufenen Stuhl.
+        InspectPiece(id,1,false);yield return 0;  // ↳ Der Stellversuch beginnt unabhängig vom rechten Pausenplatz am linken Sitz.
         var first=new ChairPose(-900,100,90);var second=new ChairPose(820,100,-90);  // ↳ Zwei gültige, gegenüber der Ausgangslage verschobene und gedrehte Sitze.
         IEnumerable<int> FloorClick(int x,int z){  // ↳ Projiziert den gewünschten Bodenpunkt unabhängig von der neuen Eingaberoutine.
             var table=Table();var prior=V.Player.Jobs.ToArray();  // ↳ Auch bei einem gesperrten Versuch darf kein anderer Hofauftrag entstehen.
@@ -294,7 +334,7 @@ public partial class Main{  // ↳ Prüft das Gestaltungswerkzeug direkt am gedr
         Must(Panel=="info"&&Selected==id&&before.SequenceEqual(ValleyStore.Encode(V)),"Abbruch ohne Wirkung");  // ↳ Der gespeicherte Hof bleibt vollständig gleich.
         Hit("Stuhl stellen");yield return 0;yield return 0;Set(first);yield return 0;yield return 0;Hit("Stuhlposition übernehmen");yield return 0;yield return 0;  // ↳ Erst hier ist Stuhl eins dauerhaft bewegt.
         var single=World.ChairMesh(id);CheckChairShift(start,single,1);  // ↳ Auch nach Verlassen des Fensters stimmt das Modell.
-        Hit("Stuhl stellen");yield return 0;Hit("Stuhl stellen 2");yield return 0;yield return 0;  // ↳ Den zweiten Sitz unabhängig auswählen.
+        InspectPiece(id,2,false);yield return 0;Hit("Stuhl stellen");yield return 0;yield return 0;  // ↳ Die zweite Karte öffnet den rechten Stellplatz.
         Set(new(900,100,-90));yield return 0;yield return 0;Shot("stuhl-eng");  // ↳ Neben der Hortensie fehlt der nötige Platz für den Körper.
         Must(Ui.ChairDraft is {Ready:false,Number:2,Reason.Length:>0}&&!Ui.HasAction("Stuhlposition übernehmen")&&Table().ChairColours.PlaceTwo==null,"Enger Zugang gesperrt");  // ↳ Die Vorschau allein darf keinen ungültigen Sitz setzen.
         Set(second);yield return 0;yield return 0;Offer(2,second);  // ↳ Der bisherige Nachweis über die Zahlenfelder bleibt bestehen.
@@ -313,9 +353,9 @@ public partial class Main{  // ↳ Prüft das Gestaltungswerkzeug direkt am gedr
         var facing=frame*new Basis(Vector3.Up,Mathf.DegToRad(-90));  // ↳ Die Figur soll in die unabhängig vorgegebene Richtung sehen.
         Must(WorldView.ChairCentre(Table(),2).DistanceTo(centre)<.001f&&(frame*Architecture.ChairFrame(pair,2)).Z.Dot(facing.Z)>.9999f,"Sitzmitte und Drehung in Weltkoordinaten");  // ↳ Keine Vertauschung von Achsen oder Vorzeichen.
         V.S.Body=V.S.Body with{Fatigue=40};Must(V.Perform(id,"sit").Ok,"Pause am verschobenen Platz");  // ↳ Dieselbe reale Pausenhandlung wie bei der ursprünglichen Sitzordnung.
-        Inspect(id,false);yield return 0;Hit("Stuhl stellen");yield return 0;yield return 0;  // ↳ Die Pause belegt ausschließlich den rechten Sitz.
+        InspectPiece(id,1,false);yield return 0;Hit("Stuhl stellen");yield return 0;yield return 0;  // ↳ Ruft das betreffende Einzelstück am gedrehten Tisch auf.
         Hit("Stuhl zurücksetzen");yield return 0;yield return 0;Offer(1,null);  // ↳ Die linke Seite ist weiterhin verfügbar.
-        Hit("Stuhl stellen 2");yield return 0;yield return 0;Hit("Stuhl zurücksetzen");yield return 0;yield return 0;  // ↳ Auch das Zurücksetzen darf den reservierten Sitz nicht versetzen.
+        Hit("Stuhlposition abbrechen");yield return 0;InspectPiece(id,2,false);yield return 0;Hit("Stuhl stellen");yield return 0;yield return 0;Hit("Stuhl zurücksetzen");yield return 0;yield return 0;  // ↳ Verwirft den freien Entwurf und prüft den belegten Stuhl separat.
         Must(Ui.ChairDraft is {Number:2,Ready:false} blocked&&blocked.Reason.Contains("Pause")&&!Ui.HasAction("Stuhlposition übernehmen")&&Ui.ChairMoveHint.Contains("Pause"),"Belegten Pausenplatz erklären und sperren");  // ↳ Der Ablehnungsgrund ist im Menü verfügbar.
         foreach(int tick in FloorClick(840,0))yield return tick;  // ↳ Auch ein freier Bodenpunkt kann den laufenden Pausenauftrag nicht verdrängen.
         Must(Ui.ChairDraft is {Number:2,Ready:false}&&Ui.ChairMoveHint.Contains("Pause")&&!Ui.HasAction("Stuhlposition übernehmen")&&Table().ChairColours==pair&&V.Player.Jobs.Single().Tool=="sit","Belegter Stuhl bleibt nach Klick gesperrt");  // ↳ Der belegte Platz behält Stellung und Auftrag.
@@ -334,15 +374,15 @@ public partial class Main{  // ↳ Prüft das Gestaltungswerkzeug direkt am gedr
         Drain();yield return 0;Must(!World.Actor(V.Player).Seated&&V.S.Body.Fatigue<35,"Pause wirksam beendet");  // ↳ Mit dem Aufstehen wird der rechte Sitz wieder frei.
         Inspect(id,false);yield return 0;  // ↳ Die beiden Stühle einzeln zurückstellen.
         foreach(int n in new[]{2,1}){  // ↳ Den eben freigegebenen Stuhl zuerst prüfen.
-            Hit("Stuhl stellen");yield return 0;yield return 0;  // ↳ Der erste Entwurf gehört immer zu Stuhl eins.
-            if(n==2){Hit("Stuhl stellen 2");yield return 0;yield return 0;}  // ↳ Nur bei der ersten Rückstellung den rechten Sitz wählen.
+            InspectPiece(id,n,false);yield return 0;  // ↳ Beide Karten nach dem Ende der Pause einzeln öffnen.
+            Hit("Stuhl stellen");yield return 0;yield return 0;  // ↳ Der Stellauftrag gilt für das ausgewählte Stück.
             var prior=Table();Hit("Stuhl zurücksetzen");yield return 0;yield return 0;Offer(n,null);  // ↳ Die Originalstellung ist zunächst eine Vorschau.
             Must(Table()==prior,"Rückstellung wartet auf Bestätigung");Hit("Stuhlposition übernehmen");yield return 0;yield return 0;  // ↳ Erst hier wird die Position entfernt.
             if(n==2)CheckChairShift(start,World.ChairMesh(id),1);  // ↳ Der linke Stuhl wurde durch die erste Rückstellung nicht verändert.
         }  // ↳ Ende der einzelnen Rückstellungen.
-        Hit("Pausenplatz 1");yield return 0;  // ↳ Auch die unabhängige Sitzwahl auf ihren Anfangswert zurückstellen.
+        Hit("Als Pausenplatz");yield return 0;  // ↳ Die Wahl gilt genau für den aufgerufenen Stuhl.
         Must(Table()==original&&V.By(id+3)==other&&V.MarkOf(id,1)==mark&&V.S.ParasolTemplate==template&&V.F.Money==cash&&V.F.Log.Cost==cost&&V.Stock==stock,"Ursprungslage mit Farben und Kennzeichen ohne Buchung");  // ↳ Beide Geländeobjekte und die Kasse bleiben unverändert.
-        Inspect(other.Id,true);World.Distance=12.75f;yield return 0;yield return 0;  // ↳ Die zweite Terrasse bekommt eine eigene, vom Standard abweichende Ansicht.
+        InspectPiece(other.Id,1,true);World.Distance=12.75f;yield return 0;yield return 0;  // ↳ Die zweite Terrasse erhält eine eigene Stuhlansicht.
         (float,float,float,float,float) Viewpoint()=>(World.Target.X,World.Target.Z,World.Distance,World.Yaw,World.Pitch);  // ↳ Prüft die Zielwerte der Kamera unabhängig von der Bewegungsdauer.
         var initialView=Viewpoint();Hit("Stuhl stellen");yield return 0;yield return 0;  // ↳ Die Hilfe soll später genau zu dieser Bearbeitung zurückführen.
         Set(first);yield return 0;yield return 0;  // ↳ Eine geänderte Lage bleibt bis zur ausdrücklichen Bestätigung ein Entwurf.
@@ -369,54 +409,92 @@ public partial class Main{  // ↳ Prüft das Gestaltungswerkzeug direkt am gedr
             LoadWorld(ValleyStore.Decode(ValleyStore.Encode(v)));Open("");Paused=true;yield return 0;yield return 0;  // ↳ Lädt einen bisherigen Hof ohne Stuhlfarben.
             Site Seat()=>V.By(id)!;var cash=V.F.Money;var original=World.ChairMesh(id);var issues=Ui.FaceIssues.ToHashSet();int targets=0;  // ↳ Sichert Kasse, Geometrie und bestehende Hinweise.
             var nodes=World.RefreshModels(V);Must(World.ChairMesh(id+3)==original,"Gemeinsames Ausgangsmodell");  // ↳ Macht fehlerhafte Farbänderungen am dritten und vierten Stuhl sichtbar.
+            foreach(int piece in new[]{1,2,0}){  // ↳ Wählt beide Stühle und den Schirm ohne vorherige Teilvorgabe in der Spielwelt.
+                Open("");World.Focus(WorldView.Locate(Seat()),9);World.Yaw=-Mathf.DegToRad(Seat().Degrees);World.Pitch=.75f;  // ↳ Hält die gedrehte Sitzgruppe mittig im freien Bild.
+                World.Camera(V,0,true);yield return 0;yield return 0;var point=World.PiecePoint(Seat(),piece);  // ↳ Projiziert den tatsächlichen Sitz oder Mast in der fertigen Ansicht.
+                Must(GetViewport().GetVisibleRect().HasPoint(point)&&!Ui.Covered(point),"Freier Zielpunkt am Terrassenstück "+piece);  // ↳ Kein Stellvertreter im Menü darf den Klick empfangen.
+                BrushEvent(point,true);yield return 0;BrushEvent(point,false);yield return 0;yield return 0;  // ↳ Drückt die linke Maustaste und lässt sie auf dem jeweiligen Stück los.
+                Must(Panel=="info"&&Selected==id&&TerracePart==piece&&Ui.HasAction("Kennzeichen"),"Einzelkarte am Weltpunkt "+piece);  // ↳ Der Zielort muss das konkrete Stück desselben Tischs bestimmen.
+                if(piece==1){yield return 0;yield return 0;Shot("stuhlkarte");}  // ↳ Hält die erste Stuhlkarte nach zwei vollständig gezeichneten Bildern fest.
+                Must(Ui.HasAction("Schirm gestalten")==(piece==0)&&Ui.HasAction("Stuhl gestalten")==(piece!=0)&&Ui.HasAction("Stuhl stellen")==(piece!=0),"Nur passende Aktionen am Stück");  // ↳ Auf dem Schirm gibt es keinen Stellauftrag für den Sitz.
+                targets+=Ui.AuditFaces();Hit("Zur Terrasse");yield return 0;  // ↳ Wechselt über die sichtbare Taste zur gesamten Sitzgruppe.
+                Must(Selected==id&&TerracePart==-1&&!Ui.HasAction("Stühle gestalten")&&!Ui.HasAction("Stuhl stellen")&&!Ui.HasAction("Stuhl gestalten")&&!Ui.HasAction("Schirm gestalten"),"Terrasse ohne Sammelschalter");  // ↳ Die Gesamtkarte erhält keinen heimlichen ersten Stuhl.
+            }  // ↳ Alle drei Teile wurden über tatsächliche Mausereignisse ausgewählt.
+            Must(V.F.Money==cash&&!V.Busy&&Seat().Chairs==null,"Auswahl ohne Auftrag");  // ↳ Reines Ansehen darf weder Geld verbrauchen noch die Figur fortschicken.
+            GD.Print("OK EINZELSTÜCK 3D · beide Stühle und Schirm per Weltklick, eigene Karten und Rückweg zur Terrasse bei 120 %");  // ↳ Gibt den Beleg nach den drei Rückwegen aus.
             void Visible(int n){  // ↳ Prüft die tatsächlich von der Kamera wiedergegebene Sitzmitte.
                 World.Camera(V,0,true);var p=World.OnGround(WorldView.ChairCentre(Seat(),n))+Vector3.Up*.52f;  // ↳ Bezieht Gelände und Terrassendrehung ein.
                 Must(World.Eye.Position.Y-p.Y<1.28f,"Blick unter dem Schirm · Stuhl "+n);  // ↳ Eine Projektion auf freie Bildpunkte allein erkennt einen verdeckenden Schirm nicht.
                 var pixel=World.Eye.UnprojectPosition(p);Must(GetViewport().GetVisibleRect().HasPoint(pixel)&&!Ui.Covered(pixel),"Stuhl verdeckt · "+n+" · "+pixel);  // ↳ Auch ein vergrößertes Fenster lässt die Fläche frei.
             }  // ↳ Beendet die Sichtprobe.
-            Inspect(id,false);yield return 0;Hit("Stühle gestalten");yield return 0;Hit("Lasur mischen");yield return 0;  // ↳ Der Einstieg gilt dem ersten Sitz.
+            InspectPiece(id,1,false);yield return 0;Hit("Stuhl gestalten");yield return 0;Hit("Lasur mischen");yield return 0;  // ↳ Öffnet die Farbwahl am zuvor bestimmten Stuhl.
             Ui.Widget<HSlider>("lasur.rot").Value=52;Ui.Widget<SpinBox>("lasur.gruen.number").Value=109;Ui.Widget<HSlider>("lasur.blau").Value=170;  // ↳ Nutzt dieselbe freie Mischung wie an der Hauswand.
             yield return 0;yield return 0;Visible(1);CheckChairMesh(original,World.ChairMesh(id),1,true);targets+=Ui.AuditFaces();  // ↳ Prüft die erste Sitzfläche und alle bedienbaren Ziele.
             yield return 0;yield return 0;Shot("stuhl-sitz");Hit("Lasur aufnehmen");yield return 0;Hit("Stuhl Gestell");yield return 0;  // ↳ Die Pipette enthält ausschließlich die Holzfarbe.
             Must(!Ui.HasAction("Lasur übertragen")&&World.ChairMesh(id)==original,"Keine Sitzlasur auf Metall");  // ↳ Der Teilwechsel verwirft den ersten Entwurf.
-            Hit("Stuhl 2");yield return 0;Hit("Stuhl Sitzfläche");yield return 0;Hit("Lasur übertragen");yield return 0;yield return 0;  // ↳ Erfordert die ausdrückliche Auswahl des zweiten Sitzes.
+            InspectPiece(id,2,false);yield return 0;Hit("Stuhl gestalten");yield return 0;Hit("Stuhl Sitzfläche");yield return 0;Hit("Lasur übertragen");yield return 0;yield return 0;  // ↳ Die Pipette muss die passende Sitzfarbe auf die zweite Karte übertragen.
             Visible(2);CheckChairMesh(original,World.ChairMesh(id),2,true);  // ↳ Der erste Sitz und die Gestelle bleiben im Original.
             Must(Seat().Chairs==null&&V.F.Money==cash&&World.ChairMesh(id+3)==original&&World.RefreshModels(V)[id]==nodes[id],"Entwurf ohne Buchung und ohne Knotenwechsel");  // ↳ Auch die benachbarte Terrasse bleibt unverändert.
             KeyPress(Key.F1);yield return 0;Must(Ui.Explaining&&Ui.GuideTopic=="stuhl","Stuhlhilfe");KeyPress(Key.Escape);yield return 0;  // ↳ Die Hilfe bezieht sich auf das gewählte Teil.
             Hit("Lasur abbrechen");yield return 0;Must(Seat().Chairs==null&&V.F.Money==cash&&World.ChairMesh(id)==original,"Abbruch des übertragenen Entwurfs");  // ↳ Verwirft beide vorläufigen Sitzfarben.
-            Hit("Stühle gestalten");yield return 0;Must(!Ui.HasAction("Lasur übertragen"),"Pipette nach Abbruch leer");  // ↳ Ein neuer Auftrag beginnt ohne frühere Übernahme.
+            InspectPiece(id,1,false);yield return 0;Hit("Stuhl gestalten");yield return 0;Must(!Ui.HasAction("Lasur übertragen"),"Pipette nach Abbruch leer");  // ↳ Öffnet die Farbwahl am zuvor bestimmten Stuhl.
             Must(Ui.HasAction("Lasur zuletzt"),"Verlauf auch vor der ersten Zahlung erreichbar");  // ↳ Öffnet die Erklärung für eine noch leere Farbliste.
-            Must(Ui.HasAction("Schirm"),"Schirm im Gestaltungsfenster nicht erreichbar");  // ↳ Prüft die Auswahl am eigenen Terrassentisch.
+            Must(!Ui.HasAction("Schirm")&&!Ui.HasAction("Schirm gestalten")&&!Ui.HasAction("Stuhl 2"),"Keine fremden Stücke in der Sitzgestaltung");  // ↳ Der Schirm ist ausschließlich über seine eigene Karte erreichbar.
             Hit("Lasur zuletzt");yield return 0;targets+=Ui.AuditFaces();  // ↳ Prüft die noch leere Auswahl mit großer Schrift.
             Must(!Ui.HasAction("Farbton #346DAA"),"Abgebrochene Mischung fehlt im Verlauf");  // ↳ Das Übertragen allein zählt nicht als Zahlung.
             Hit("Lasur Farbfelder");yield return 0;  // ↳ Der normale Weg zu den festen Farben bleibt offen.
             Hit("Lasur Fjord");yield return 0;Hit("Stuhl beauftragen");yield return 0;yield return 0;  // ↳ Bezahlt nur die Sitzfläche von Stuhl eins.
             var paid=World.ChairMesh(id);CheckChairMesh(original,paid,1,true);var after=World.RefreshModels(V);  // ↳ Vergleicht die reale Instanz nach dem Auftrag.
             Must(after[id]!=nodes[id]&&after[id+3]==nodes[id+3]&&Seat().Chairs==new ChairFinish(SeatOne:0x3c7183)&&V.F.Money==cash-.73m,"Nur die ausgewählte Terrasse erneuert");  // ↳ Prüft den Modellwechsel mit dem neuen Zustandsvergleich.
-            Hit("Stühle gestalten");yield return 0;Hit("Lasur zuletzt");yield return 0;Hit("Farbton #3C7183");yield return 0;  // ↳ Am bereits gestrichenen Sitz gibt es keinen zweiten Auftrag.
+            Hit("Stuhl gestalten");yield return 0;Hit("Lasur zuletzt");yield return 0;Hit("Farbton #3C7183");yield return 0;  // ↳ Öffnet die Farbwahl am zuvor bestimmten Stuhl.
             Must(!Ui.HasAction("Stuhl beauftragen")&&Paused,"Keine Doppelzahlung im Farbverlauf");  // ↳ Die Pause bleibt bestehen.
             Hit("Stuhl Gestell");yield return 0;Must(!Ui.HasAction("Farbton #3C7183"),"Keine Sitzfarben am Gestell");  // ↳ Metall hat eine getrennte Liste.
-            Hit("Stuhl 2");yield return 0;Hit("Stuhl Sitzfläche");yield return 0;Hit("Farbton #3C7183");yield return 0;yield return 0;  // ↳ Nur der gewählte Nachbarsitz erhält eine neue Vorschau.
+            InspectPiece(id,2,false);yield return 0;Hit("Stuhl gestalten");yield return 0;Hit("Stuhl Sitzfläche");yield return 0;Hit("Lasur zuletzt");yield return 0;Hit("Farbton #3C7183");yield return 0;yield return 0;  // ↳ Der bezahlte Sitzton steht auf der anderen Stuhlkarte bereit.
             CheckChairMesh(paid,World.ChairMesh(id),2,true);targets+=Ui.AuditFaces();  // ↳ Kontrolliert die geänderten Sitzlatten und die Trefferflächen.
             Hit("Lasur abbrechen");yield return 0;Must(V.F.Money==cash-.73m&&World.ChairMesh(id+3)==original&&Seat().Chairs==new ChairFinish(SeatOne:0x3c7183),"Sitzvorschau kostenlos verworfen");  // ↳ Der erste Sitz bleibt bezahlt, die zweite Terrasse unverändert.
-            Hit("Stühle gestalten");yield return 0;Hit("Lasur aufnehmen");yield return 0;Hit("Stuhl 2");yield return 0;Hit("Lasur übertragen");yield return 0;  // ↳ Übernimmt die bezahlte Farbe ohne Beleuchtung.
-            CheckChairMesh(paid,World.ChairMesh(id),2,true);Hit("Stuhl beauftragen");yield return 0;yield return 0;  // ↳ Die zweite Freigabe betrifft nur Stuhl zwei.
-            var pair=World.ChairMesh(id);Hit("Stühle gestalten");yield return 0;Must(!Ui.HasAction("Stuhl beauftragen"),"Gleicher Ton bleibt gesperrt");  // ↳ Keine Doppelzahlung.
-            Hit("Stuhl 2");yield return 0;Hit("Stuhl Gestell");yield return 0;Hit("Lasur Kreide");yield return 0;yield return 0;  // ↳ Nur der zweite Metallrahmen erhält den hellen Lack.
+            Open("");yield return 0;yield return 0;  // ↳ Startet in der vorherigen Übersicht ohne offene Möbelkarte.
+            Vector2 SeatPixel(int n){  // ↳ Prüft den sichtbaren Punkt der Sitzlatten auch bei großer Schrift.
+                var pixel=World.PiecePoint(Seat(),n);  // ↳ Projiziert die echte Lage am gedrehten Tisch.
+                Must(GetViewport().GetVisibleRect().HasPoint(pixel)&&!Ui.Covered(pixel),"Sitzfläche für die Pipette nicht erreichbar · "+n+" · "+pixel);  // ↳ Kein verdeckter oder außerhalb liegender Testklick.
+                return pixel;  // ↳ Gibt den Punkt an die normale Mausbedienung weiter.
+            }  // ↳ Beendet die Sichtprüfung.
+            IEnumerable<int> PickSeat(int n){  // ↳ Wählt das Möbel nur durch Drücken und Loslassen im Spielbild.
+                var p=SeatPixel(n);BrushEvent(p,true);yield return 0;  // ↳ Beginnt die Auswahl im freien Bild.
+                BrushEvent(p,false);yield return 0;yield return 0;  // ↳ Wartet auf die gezeichnete Einzelkarte.
+                Must(Selected==id&&TerracePart==n&&Panel=="info"&&Ui.HasAction("Stuhl gestalten"),"Farbziel öffnet die eigene Karte");  // ↳ Eine allgemeine Terrassenkarte genügt nicht.
+                foreach(var step in BrushClick("Stuhl gestalten"))yield return step;  // ↳ Öffnet das Farbfenster über seine sichtbare Taste.
+            }  // ↳ Beendet den Einstieg in die Farbgestaltung.
+            World.Camera(V,0,true);foreach(var step in PickSeat(1))yield return step;  // ↳ Klickt auf den bereits bezahlten Sitz.
+            var restored=World.ChairMesh(id);CheckChairMesh(original,restored,1,true);  // ↳ Nach dem Abbruch zeigt das neu erzeugte Modell wieder nur die bereits bezahlte Sitzfarbe.
+            Visible(1);var closeDistance=World.Distance;  // ↳ Hält die Nahansicht vor der Aufnahme fest.
+            foreach(var step in BrushClick("Lasur aufnehmen"))yield return step;  // ↳ Nimmt die gespeicherte Sitzfarbe per Pipette auf.
+            Must(World.Distance==closeDistance&&TerracePart==1,"Aufnahme allein behält Nähe und Auswahl");targets+=Ui.AuditFaces();  // ↳ Die Pipette erzwingt keinen Kamerasprung.
+            foreach(var step in BrushClick("Pipettenziel"))yield return step;  // ↳ Öffnet die gemeinsame Ansicht ausdrücklich.
+            World.Camera(V,0,true);yield return 0;SeatPixel(1);SeatPixel(2);  // ↳ Beide Sitze sind gleichzeitig anklickbar.
+            Must(TerracePart==1&&World.Distance>closeDistance&&World.ChairMesh(id)==restored&&V.F.Money==cash-.73m,$"Zielansicht ohne Übertragung oder Kosten · Karte {TerracePart}, Abstand {World.Distance} ab {closeDistance}, Modell {World.ChairMesh(id)==restored}, Kasse {V.F.Money}");  // ↳ Erhält die Ausgangskarte bis zur Wahl.
+            foreach(var step in BrushClick("Stuhl Sitzfläche"))yield return step;  // ↳ Kehrt auf Wunsch wieder zur Nahansicht zurück.
+            Visible(1);Must(World.Distance==closeDistance,"Sitzfläche holt den Stuhl wieder heran");  // ↳ Beim erneuten Aufruf bleibt die Pipette gefüllt.
+            foreach(var step in BrushClick("Pipettenziel"))yield return step;  // ↳ Holt den gegenüberliegenden Stuhl wieder ins Bild.
+            World.Camera(V,0,true);yield return 0;foreach(var step in PickSeat(2))yield return step;  // ↳ Wählt den zweiten Sitz im Spielbild und öffnet die passende Gestaltung.
+            Must(Ui.HasAction("Lasur übertragen")&&World.ChairMesh(id)==restored,"Farbe wartet auf ausdrückliche Übertragung");  // ↳ Der Klick übernimmt noch keine Farbe.
+            foreach(var step in BrushClick("Lasur übertragen"))yield return step;yield return 0;  // ↳ Zeigt den übertragenen Ton vor der vorhandenen Zahlungsprüfung.
+            CheckChairMesh(restored,World.ChairMesh(id),2,true);Hit("Stuhl beauftragen");yield return 0;yield return 0;  // ↳ Die zweite Freigabe betrifft nur Stuhl zwei.
+            var pair=World.ChairMesh(id);Hit("Stuhl gestalten");yield return 0;Must(!Ui.HasAction("Stuhl beauftragen"),"Gleicher Ton bleibt gesperrt");  // ↳ Öffnet die Farbwahl am zuvor bestimmten Stuhl.
+            Must(TerracePart==2,"Weiter am zweiten Stuhl");Hit("Stuhl Gestell");yield return 0;Hit("Lasur Kreide");yield return 0;yield return 0;  // ↳ Bleibt nach dem Auftrag beim selben Stuhl und wechselt nur das Material.
             Visible(2);targets+=Ui.AuditFaces();CheckChairMesh(pair,World.ChairMesh(id),2,false);yield return 0;yield return 0;Shot("stuhl-gestell");  // ↳ Prüft Sitz und Metall unabhängig.
             Hit("Stuhl beauftragen");yield return 0;yield return 0;Open("");  // ↳ Bezahlt den Lack getrennt von den beiden Lasuren.
             Must(V.BuildSite(Seat() with{At=new(5,-3),Dir=0,Skew=22},id).Ok,"Terrasse schräg versetzen");  // ↳ Beide Plätze folgen der Drehung.
             LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));Paused=true;yield return 0;yield return 0;  // ↳ Öffnet den tatsächlich bezahlten Stand erneut.
             Must(Seat().Degrees==22&&Seat().Chairs==new ChairFinish(SeatOne:0x3c7183,SeatTwo:0x3c7183,FrameTwo:0xe6dac4)&&V.F.Money==cash-2.17m&&World.ChairMesh(id+3)==original,"Drei Aufträge und unangetastete Nachbarn nach Laden");  // ↳ Der dritte und vierte Stuhl blieben unverändert.
-            CheckChairMesh(pair,World.ChairMesh(id),2,false);Inspect(id,false);yield return 0;Hit("Stühle gestalten");yield return 0;Visible(1);  // ↳ Prüft die Instanz in der schrägen Aufstellung.
+            CheckChairMesh(pair,World.ChairMesh(id),2,false);InspectPiece(id,1,false);yield return 0;Hit("Stuhl gestalten");yield return 0;Visible(1);  // ↳ Öffnet die Farbwahl am zuvor bestimmten Stuhl.
             Hit("Lasur Honig");yield return 0;KeyPress(Key.Escape);yield return 0;CheckChairMesh(pair,World.ChairMesh(id),2,false);  // ↳ Esc verwirft auch nach Laden ausschließlich den Entwurf.
             foreach(string tone in new[]{"Honig","Salbei","Fjord","Kreide","Honig","Nuss"}){  // ↳ Vier Plätze mit Wiederholung und einer fünften Farbe belegen.
-                Hit("Stühle gestalten");yield return 0;Hit("Lasur "+tone);yield return 0;Hit("Stuhl beauftragen");yield return 0;yield return 0;  // ↳ Jeder Eintrag kommt aus einem ausdrücklich bezahlten Auftrag.
+                Hit("Stuhl gestalten");yield return 0;Hit("Lasur "+tone);yield return 0;Hit("Stuhl beauftragen");yield return 0;yield return 0;  // ↳ Öffnet die Farbwahl am zuvor bestimmten Stuhl.
             }  // ↳ Salbei ist nun die älteste verdrängte Farbe.
-            Hit("Stühle gestalten");yield return 0;Hit("Lasur zuletzt");yield return 0;targets+=Ui.AuditFaces();  // ↳ Die gefüllte Auswahl muss bei 120 Prozent Text erreichbar bleiben.
+            Hit("Stuhl gestalten");yield return 0;Hit("Lasur zuletzt");yield return 0;targets+=Ui.AuditFaces();  // ↳ Öffnet die Farbwahl am zuvor bestimmten Stuhl.
             var colours=Ui.Faces.Where(face=>face.Id.StartsWith("Farbton #")).Select(face=>face.Id);  // ↳ Liest die tatsächliche Reihenfolge der Schaltflächen.
             Must(colours.SequenceEqual(new[]{"Farbton #684736","Farbton #C48639","Farbton #E6DAC4","Farbton #3C7183"}),"Vier jüngste verschiedene Sitzfarben · "+string.Join(", ",colours));  // ↳ Die Wiederholung zählt einmal, der älteste Ton entfällt.
-            Hit("Stuhl 2");yield return 0;Hit("Farbton #C48639");yield return 0;Hit("Stuhl beauftragen");yield return 0;yield return 0;  // ↳ Übernimmt Honig am zweiten Sitz mit eigener Zahlung.
+            InspectPiece(id,2,false);yield return 0;Hit("Stuhl gestalten");yield return 0;Hit("Lasur zuletzt");yield return 0;Hit("Farbton #C48639");yield return 0;Hit("Stuhl beauftragen");yield return 0;yield return 0;  // ↳ Geht über die zweite Karte zum gemeinsamen Sitzverlauf.
             Must(Seat().Chairs==new ChairFinish(SeatOne:0x684736,SeatTwo:0xc48639,FrameTwo:0xe6dac4)&&V.F.Money==cash-2.17m-7*.73m&&Paused,"Einzelpreis und Ziel beim Wiederverwenden");  // ↳ Gleicher Preis und unverändertes Gestell.
             Inspect(V.Home.Id,false);yield return 0;Hit("Haus gestalten");yield return 0;Hit("Lasur zuletzt");yield return 0;  // ↳ Wechselt vom Sitz zur eigenen Holzfassade.
             Must(!Ui.HasAction("Farbton #C48639")&&V.S.Finish==null,"Keine Sitzfarben im Wandverlauf");  // ↳ Auch Holz und Holz bleiben getrennt.

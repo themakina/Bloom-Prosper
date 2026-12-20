@@ -2,7 +2,10 @@ using Godot;  // ↳ Zeichnet die Kennzeichen in denselben Koordinaten wie die B
 namespace Tal;  // ↳ Verwendet die gemeinsamen Objekt- und Teilkennungen des Hofs.
 
 public partial class Hud{  // ↳ Der Entwurf bleibt innerhalb des bereits geöffneten Inspektors.
-    static readonly string[] markParts=["Terrasse","Schirm","Stuhl 1","Stuhl 2"];  // ↳ Der Listenplatz entspricht der Teilkennung plus eins.
+    static string PieceKind(int part)=>part switch{1 or 2=>"Gartenstuhl",0=>"Sonnenschirm",_=>"Gartenterrasse"};  // ↳ Spricht das einzelne Möbel ohne interne Nummer an.
+    static string TableSide(int part)=>part switch{1=>"links",2=>"rechts",0=>"Mitte",_=>"Terrasse"};  // ↳ Unterscheidet gleiche Namen anhand der Tischseite.
+    internal string PartLabel(Site site,int part)=>V.MarkOf(site.Id,part)?.Name??(site.Kind=="terrace"?PieceKind(part):site.Spec.Name);  // ↳ Bevorzugt den selbst vergebenen Namen am jeweiligen Stück.
+    int CurrentPiece(Site site)=>site.Kind=="terrace"&&App.Panel=="info"&&App.Selected==site.Id?App.TerracePart:-1;  // ↳ Bindet die Auswahl an den gerade geöffneten Platz.
     static readonly (string Name,int Colour)[] markPalette=[("Blau",0x256599),("Grün",0x26724a),("Rot",0xb34738),("Gold",0xc98617)];  // ↳ Eigene Farbnamen machen die Auswahl auch ohne Farbsehen verständlich.
     Site? markTarget;  // ↳ Bindet die Bestätigung an den ursprünglichen Standort und Zustand.
     SiteMark? markBefore,markDraft;  // ↳ Vergleich und Entwurf sind getrennt vom gespeicherten Kennzeichen.
@@ -27,11 +30,11 @@ public partial class Hud{  // ↳ Der Entwurf bleibt innerhalb des bereits geöf
             MarkIcon(Left+10,195,mark.Shape,mark.Colour);T(mark.Name,Left+25,195,183,16,Green);  // ↳ Der vollständige Name steht im Eingabefeld und am Knopf.
         }  // ↳ Ende des benannten Titels.
         LinkButton(1422,165,132,36,"Kennzeichen",()=>OpenMark(site.Id),size:15,control:"Kennzeichen",  // ↳ Die Leiste zum Anheften und Schließen endet über diesem Zugang.
-            advice:$"{title} · Nr. {site.Id} · Name und farbiges Zeichen bearbeiten");  // ↳ Gleich benannte Stücke bleiben anhand der Nummer unterscheidbar.
-    }  // ↳ Ende des Zugangs.
+            advice:site.Kind=="terrace"?"Namen und Zeichen der Terrasse bearbeiten":$"{title} · Nr. {site.Id} · Name und farbiges Zeichen bearbeiten");  // ↳ Der Platz selbst behält einen eigenen Namen.
+    }  // ↳ Beendet die Überschrift des Grundobjekts.
     internal void OpenMark(int site,int part=-1){  // ↳ Auch die Hofsuche kann ein konkretes Teil nach der Inspektion öffnen.
         if(App.Panel!="info"||App.Target is not {Owner:0} target||target.Id!=site||App.FreshChoice!=null||Designing)return;  // ↳ Eine fremde Auswahl oder offene Entscheidung wird nicht übergangen.
-        if(part!= -1&&(target.Kind!="terrace"||part is <0 or >2))return;  // ↳ Nur die Terrasse hat einzeln benennbare feste Teile.
+        if(part!=CurrentPiece(target)||part is <-1 or >2)return;  // ↳ Verwirft einen Aufruf von einer inzwischen verlassenen Einzelkarte.
         if(markTarget==target&&MarkPart==part)return;  // ↳ Erneute Auswahl desselben Teils erhält den Entwurf.
         DismissEdit();ClearCursor();markTarget=target;markBefore=V.MarkOf(site,part);  // ↳ Ein Wechsel beginnt beim gespeicherten Namen des neuen Teils.
         markDraft=markBefore??new(site,part,"",markPalette[0].Colour,MarkShape.Kreis);  // ↳ Das leere Namensfeld erzeugt noch keinen Eintrag.
@@ -42,12 +45,10 @@ public partial class Hud{  // ↳ Der Entwurf bleibt innerhalb des bereits geöf
     }  // ↳ Ende des Verwerfens.
     bool MarkPanel(Site site){  // ↳ Verwendet den gemeinsamen Rahmen und die bestehende Texteingabe.
         if(markDraft is not {} draft)return false;  // ↳ Ohne offene Wahl zeichnet der normale Inspektor weiter.
-        if(site!=markTarget||site.Owner!=0){CloseMark();return false;}  // ↳ Ein zwischenzeitlich geändertes Ziel darf nichts übernehmen.
-        var previous=markBefore;bool terrace=site.Kind=="terrace";  // ↳ Die alte Kennzeichnung bleibt bis zur Entscheidung unberührt.
-        Side($"Objekt · Nr. {site.Id}","Kennzeichen",565);  // ↳ Name und Zeichen bleiben im sichtbaren Bereich des Seitenfensters.
-        if(terrace)Choice("mark.part",Left,223,Span,markParts,draft.Part+1,i=>OpenMark(site.Id,i-1),  // ↳ Wählt den ganzen Tisch oder genau ein festes Teil.
-            "Wechselt das Teil und verwirft unbestätigte Eingaben. Die Stuhlnummer bleibt beim Versetzen gleich.");  // ↳ Kein stilles Übertragen auf den anderen Stuhl.
-        else T(site.Spec.Name,Left,242,Span,19,Ink,false,true);  // ↳ Der ursprüngliche Typ bleibt unabhängig vom gewählten Namen sichtbar.
+        if(site!=markTarget||site.Owner!=0||draft.Part!=CurrentPiece(site)){CloseMark();return false;}  // ↳ Ein Wechsel des Stücks beendet den alten Entwurf.
+        var previous=markBefore;bool terrace=site.Kind=="terrace";  // ↳ Behält das bisherige Zeichen für den Vergleich beim Speichern.
+        Side(terrace?PieceKind(draft.Part):$"Objekt · Nr. {site.Id}","Kennzeichen",565);  // ↳ Der Editor gilt nur für das gewählte Stück.
+        T(terrace?PartLabel(site,draft.Part):site.Spec.Name,Left,242,Span,19,Ink,false,true);  // ↳ Zeigt den bisherigen Namen während der Eingabe.
         T($"Name · bis {SiteMark.MaxLength} Zeichen",Left,284,Span,16,Green);  // ↳ Die gültige Länge bestimmt der Spielkern.
         SearchField("mark.name",Left,301,Span,draft.Name,text=>{  // ↳ Verwendet die vorhandene Eingabe samt Tastaturfokus und Löschtaste.
             if(markDraft is {} current&&current.Site==draft.Site&&current.Part==draft.Part)markDraft=current with{Name=text};  // ↳ Mehrere Eingaben pro Bild betreffen nur das geöffnete Teil.

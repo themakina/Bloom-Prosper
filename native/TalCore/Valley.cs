@@ -300,14 +300,16 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         Survey(proposed,moving,occupied,false,out _);  // ↳ Ruft Survey auf
     public Result Survey(Site proposed,int moving,bool occupied,bool showRoute,out List<Cell>? path){  // ↳ Definiert Survey mit Rückgabetyp Result
         path=null;  // ↳ Setzt path auf null
+        if(proposed.Fence!=null)return No("Zeichne den Zaun unter Bauen → Holzzaun als ganze Linie.");  // ↳ Nur der Linienbau prüft und berechnet alle Teilstücke gemeinsam.
         if(!proposed.At.Inside||!proposed.ValidBays)return No("Ungültige Lage, Drehung oder Modulzahl.");  // ↳ Meldet die Ablehnung „Ungültige Lage, Drehung oder Modulzahl.“, falls !proposed.At.Inside||!proposed.ValidBays
         if(proposed.Kind=="pot"&&moving==0&&InStore(proposed.Display!)<1)return No("Diesen Kübel zuerst im Fachmarkt abholen.");  // ↳ Meldet die Ablehnung „Diesen Kübel zuerst im Fachmarkt abholen.“, falls proposed.Kind=="pot"&&moving==0&&InStore…
         if(!Spec.Buildable.Contains(proposed.Kind)&&proposed.Kind is not ("bed" or "pot")||proposed.Dir is <0 or >3)return No("Unbekannter Bauplan.");  // ↳ Meldet die Ablehnung „Unbekannter Bauplan.“, falls !Spec.Buildable.Contains(proposed.Kind…
         if(moving!=0){  // ↳ Führt den Zweig aus, wenn moving!=0
             if(HoldsVase(moving))return No(VaseInUse);
             var old=By(moving);  // ↳ Initialisiert old mit By(moving)
-            if(old==null||old.Owner!=0||old.Kind!=proposed.Kind||old.Display!=proposed.Display||old.Pavers!=proposed.Pavers||old.Arc!=null||  // ↳ Prüft die Bedingung (old==null||old.Owner!=0||old.Kind!=proposed.Kin…
-                old.Kind=="apple")return No("Dieses Objekt kannst du nicht versetzen.");  // ↳ Verknüpft die Teilausdrücke mit ==
+            if(old==null||old.Owner!=0||old.Kind!=proposed.Kind||old.Display!=proposed.Display||old.Pavers!=proposed.Pavers||old.Kind=="apple")  // ↳ Eigentum, Art, Belag und feste Pflanzorte schützen.
+                return No("Dieses Objekt kannst du nicht versetzen.");  // ↳ Bei unpassenden Ausgangsdaten keinen Umbau erlauben.
+            if(LineMoveBlock(old) is {} lineBlock)return No(lineBlock);  // ↳ Die bestehende Spur ist auch dann bindend, wenn der Entwurf nur ein Rasterfeld enthält.
             if(old.Kind=="terrace"){  // ↳ Der Bauentwurf enthält die Möbelpositionen erst beim endgültigen Umzug.
                 if(PauseChairBlock(old) is {} reserved)return No(reserved);  // ↳ Bereits der Hinweg zur Pause sperrt den Umzug der ganzen Gruppe.
                 if(ChairDeck.Block(proposed,old.ChairColours) is {} chairIssue)return No(chairIssue);  // ↳ Bei geänderter Drehung den Weg von der neuen Tür zu beiden Sitzen prüfen.

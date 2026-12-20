@@ -23,7 +23,7 @@ public partial class Person  // ↳ Definiert die Klasse Person
         if(a.Next!=null||a.Action!="sit"||a.Jobs.FirstOrDefault() is not {Tool:"sit"} job||  // ↳ Liefert null, falls a.Next!=null||a.Action!="sit"||a.Jobs…
             v.By(job.Id) is not {Kind:"terrace"} place||a.At!=place.Door)return null;  // ↳ Ruft v.By mit job.Id auf
         var frame=new Basis(Up,Mathf.DegToRad(-place.Degrees));  // ↳ Initialisiert frame mit ein neues Objekt vom Typ Basis
-        int number=place.ChairColours.SecondChair==true?2:1;  // ↳ Die zuletzt bestätigte Pausenwahl bestimmt den Stuhl, nicht der offene Entwurf.
+        int number=v.OccupiedChair(place);if(number is not (1 or 2))return null;  // ↳ Die Figur folgt dem Sitzauftrag, auch wenn ein anderer Platz für später gemerkt ist.
         var position=place.ChairColours.Position(number);  // ↳ Verwendet die gleiche Geometrie wie die Prüfung des Einstiegswegs.
         var chairFrame=frame*Architecture.ChairFrame(place.ChairColours,number);  // ↳ Erst den Stuhl, dann die ganze Terrasse drehen.
         var centre=WorldView.Locate(place)+frame*(Architecture.TerraceTable with{Y=0});  // ↳ Die Höhe erhält die Figur getrennt über Pflaster und Sitzfläche.

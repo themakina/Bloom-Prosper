@@ -34,13 +34,24 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende von ChangeSeatWish
     (Vector3 target,float distance,float pitch,float yaw,bool follow)? formerView;  // ↳ Legt formerView vom Typ (Vector3 target,float distance,float pitch… an
 
+    (Valley Farm,Action Restore,Action? Previous)? seatOrigin;  // ↳ Hält nur während der Beratung den Rückweg zum bereits gesetzten Terrassenentwurf.
+    internal void CancelSeats(){  // ↳ Knopf, Schließkreuz, Escape und Rechtsklick verwerfen nur den Vorschlag.
+        if(App.Panel!="retreat")return;  // ↳ Ein verspäteter Klick darf kein anderes Menü schließen.
+        if(seatOrigin is {} origin&&origin.Farm==V&&App.ResumeDraft==origin.Restore){  // ↳ Nur den zu diesem Hof und zu dieser Beratung gehörenden Entwurf zurückholen.
+            origin.Restore();App.ResumeDraft=origin.Previous;  // ↳ Stash stellt Anker, Feinpunkt und Drehung wieder her und prüft den Standort erneut.
+        }else App.Open("");  // ↳ Ohne vorher gewählten Bauplatz bleibt der bisherige Rückweg zur Wiese.
+    }  // ↳ Die Rückkehr löst weder Bau noch Zahlung aus.
     void OpenSeats(){  // ↳ Definiert die Aktion OpenSeats
+        bool placed=App.Panel=="build"&&App.Plan=="terrace"&&App.Moving==0&&App.Anchor!=null;  // ↳ Die bloße Vorschau unter der Maus ist noch kein gewählter Standort.
+        var previous=App.ResumeDraft;  // ↳ Ein früherer, unabhängiger Entwurf soll erhalten bleiben.
         App.Open("retreat");  // ↳ Ruft App.Open mit "retreat" auf
+        if(placed&&App.ResumeDraft is {} restore&&restore!=previous)seatOrigin=(V,restore,previous);  // ↳ Der Menüwechsel hat den vollständigen Entwurf bereits vorgemerkt.
         formerView=(View.Target,View.Distance,View.Pitch,View.Yaw,View.Follow);  // ↳ Setzt formerView auf (View.Target,View.Distance,View.Pitch,View…
         seatRequest="Pflegeleichter Sitzplatz";  // ↳ Setzt seatRequest auf "Pflegeleichter Sitzplatz"
         SeatSearch(false);  // ↳ Ruft SeatSearch mit false auf
     }  // ↳ Ende von OpenSeats
     void ClearSeats(){  // ↳ Definiert die Aktion ClearSeats
+        seatOrigin=null;  // ↳ Auch beim Laden und beim direkten Wechsel in ein anderes Fenster den Rückweg lösen.
         if(formerView is not {} start)return;  // ↳ Beendet den Aufruf, falls formerView is not {} start
         View.PreviewSeat(null);  // ↳ Ruft View.PreviewSeat mit null auf
         View.Focus(start.target,start.distance);View.Pitch=start.pitch;View.Yaw=start.yaw;View.Follow=start.follow;  // ↳ Ruft View.Focus auf
@@ -99,7 +110,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(seat is not {} plan){  // ↳ Führt den Zweig aus, wenn seat is not {} plan
             Hint(seatHint,Left,396,Span,Ink);  // ↳ Ruft Hint auf
             Button(Left,598,Span,42,"Pflegeleicht vorschlagen",()=>{seatRequest="Pflegeleichter Sitzplatz";SeatSearch(false);});  // ↳ Bietet „Pflegeleicht vorschlagen“ als Aktion an
-            CancelButton(Left,698,Span,42,"Abbrechen",()=>App.Open(""),control:"Entwurf verwerfen");return;  // ↳ Ruft CancelButton auf
+            CancelButton(Left,698,Span,42,"Abbrechen",CancelSeats,control:"Entwurf verwerfen");return;  // ↳ Auch bei einem unerfüllbaren Wunsch zum eigenen Bauplatz zurückkehren.
         }  // ↳ Ende von Bedingung seat is not {} plan
         int i=0;  // ↳ Initialisiert i mit 0
         foreach(var option in designs){  // ↳ Verarbeitet jedes option aus designs
@@ -117,10 +128,11 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         T(plan.Price>F.Money?$"Bau {Euro.Show(plan.Price)} · Kasse {Euro.Show(F.Money)}":  // ↳ Ruft T auf
             $"Kasse {Euro.Show(F.Money)} → {Euro.Show(F.Money-plan.Price)}",Left,637,Span,17,Ink,false,true);  // ↳ Ergänzt die Argumente von T
         T(plan.Block==""?"Erst der Bau kostet Geld.":plan.Block,Left,666,Span,16,plan.Block==""?Green:Rust);  // ↳ Ruft T auf
-        CancelButton(Left,699,143,45,"Abbrechen",()=>App.Open(""),size:16,control:"Entwurf verwerfen");  // ↳ Ruft CancelButton auf
+        CancelButton(Left,699,143,45,"Abbrechen",CancelSeats,size:16,control:"Entwurf verwerfen");  // ↳ Den Vorschlag schließen und den eigenen Entwurf wieder anzeigen.
         ConfirmButton(Left+151,699,196,45,"Jetzt bauen",()=>{  // ↳ Ruft ConfirmButton auf
             if(plan!=seat)return;  // ↳ Beendet den Aufruf, falls plan!=seat
             if(App.Act(V.BuildSeat(plan),true)){  // ↳ Führt den Zweig aus, wenn App.Act(V.BuildSeat(plan),true)
+                if(seatOrigin is {} origin&&origin.Farm==V&&App.ResumeDraft==origin.Restore)App.ResumeDraft=origin.Previous;  // ↳ Nach dem Bau keinen zweiten Terrassenentwurf über Strg + Y anbieten.
                 formerView=null;View.PreviewSeat(null);seat=null;designs=[];App.Open("");  // ↳ Setzt formerView auf null
             }else SeatSearch(false);  // ↳ Ende von Bedingung App.Act(V.BuildSeat(plan),true)
         },blocked:plan.Block==""?null:plan.Block,primary:true,size:17,control:"Sitzplatz bauen");  // ↳ Ende von anonyme Funktion

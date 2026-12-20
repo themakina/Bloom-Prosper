@@ -115,6 +115,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
 
     internal void ResetDrawing()  // ↳ Definiert die Aktion ResetDrawing
     {  // ↳ Beginn von ResetDrawing
+        siteDrag=null;  // ↳ Beim Laden oder Werkzeugwechsel gehört kein Griff mehr zum neuen Entwurf.
         ClearInk();InkCursor=null;ResetLanes();  // ↳ Ein neuer Entwurf übernimmt keine Zeigerpunkte.
         ForeignBed=false;FineHover=null;FinePreview=[];earthTrail=null;  // ↳ Bei einem Werkzeugwechsel bleiben keine Restpunkte zurück.
         ClearPoints();ErasePhase=ShiftPhase=false;Draft=null;redo=null;Anchor=null;  // ↳ Ruft ClearPoints auf
