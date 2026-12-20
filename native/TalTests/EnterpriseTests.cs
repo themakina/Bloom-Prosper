@@ -718,6 +718,7 @@ public static class EnterpriseTests  // ↳ Definiert die Klasse EnterpriseTests
             own+=Sell(v,lot);  // ↳ Ergänzt own um Sell(v,lot)
         }  // ↳ Ende von Schleife über v.S.Lots.OrderBy(l=>l.Id)…
         var second=v.ProductResultOf("radish",1)!;  // ↳ Initialisiert second mit v.ProductResultOf("radish",1)!
+        CompareSales(v,waste,first,second,mixed);  // ↳ Beide Wege stammen von derselben Radieschenernte vor dem Verkauf des Restes.
         Check(second.Margin==own-cost&&second.Margin>0&&second.Wage==0&&second.Stored==0,"Verkauf von Hand nach einer Nacht im Lager");  // ↳ Prüft „Verkauf von Hand nach einer Nacht im Lager“
         Check(string.Join(" ",v.ExplainProduct("radish",1)).Contains("bringt Gewinn"),"Erklärung des Gewinns");  // ↳ Prüft „Erklärung des Gewinns“
         var total=v.ProductResultOf("radish")!;  // ↳ Initialisiert total mit v.ProductResultOf("radish")!
@@ -1415,6 +1416,23 @@ public static class EnterpriseTests  // ↳ Definiert die Klasse EnterpriseTests
         }  // ↳ Ende des Hofwechsels.
         Console.WriteLine("OK BETRIEBSABFRAGEN · fünf Zeiträume, drei Radieschen zu 0,80 € und eine Erbse zu 0,53 €, gleiche Erklärungen und Lieferhinweise nach Hofwechsel");  // ↳ Meldet die Prüfung der gemeinsamen Werte.
     }  // ↳ Ende der Abfrageprobe.
+    static void CompareSales(Valley v,Valley waste,ProductResult first,ProductResult second,ProductResult mixed){  // ↳ Vergleich der echten Verkaufstage mit einem Hof, auf dem der Rest verdirbt.
+        var before=ValleyStore.Encode(v);var pair=v.CompareProduct("radish",1);  // ↳ Die Prüfung beginnt bei noch offener Tagesabrechnung.
+        Check(pair.Previous is {Produced:3,Sold:1,Lost:0} prior&&prior.From==v.F.Day-1&&prior.To==prior.From&&  // ↳ Der Erntetag liegt genau vor dem zweiten Verkauf.
+            prior.Wage==Valley.ShiftCost&&prior.Revenue==first.Revenue&&prior.Cost==first.Cost&&prior.AfterLoss==first.Margin&&  // ↳ Einmaliger Verkaufslohn für das erste Stück.
+            pair.Current is {Produced:0,Sold:2,Wage:0} current&&current.From==v.F.Day&&current.To==v.F.Day&&  // ↳ Die übrigen Stücke verkauft die Spielfigur selbst.
+            current.UnitMargin==second.UnitMargin&&current.AfterLoss==second.Margin&&pair.Change==second.Margin-first.Margin,"Vergleich der tatsächlichen Verkaufswege");  // ↳ Veränderte Anzahl und Lohn bleiben getrennt nachrechenbar.
+        var both=v.CompareProduct("radish",2);  // ↳ Die zweite Länge schließt beide Buchungen im selben Fenster ein.
+        Check(both.Current is {Produced:3,Sold:3} all&&all.Margin==first.Margin+second.Margin&&  // ↳ Beide Rechnungen dürfen zusammen keinen Grenztag doppelt enthalten.
+            both.Previous is {Sold:0,UnitMargin:null,AfterLoss:0},"Keine Stückrendite ohne Verkäufe");  // ↳ Ein belegter Nullbetrag ist keine fehlende Vorperiode.
+        var expired=waste.CompareProduct("radish",1);  // ↳ Der alternative Hof hat die beiden verbliebenen Stücke im Lager verloren.
+        Check(expired.Current is {Produced:0,Sold:0,Lost:2,UnitMargin:null} day&&day.AfterLoss==-mixed.Loss&&day.AfterLoss<0,"Verderb älterer Ware ohne Ernte oder Verkauf");  // ↳ Es gibt hier keinen Verlustanteil an der aktuellen Ernte.
+        Check(v.CompareProduct("radish",56) is {Current:null,Previous:null,Change:null}&&before.SequenceEqual(ValleyStore.Encode(v)),"Keine fiktiven Vormonate oder Buchung");  // ↳ Ein junger Hof hat keine volle Jahresreihe.
+        var restored=Reload(v);Check(restored.CompareProduct("radish",1)==pair,"Unveränderter Zeitvergleich nach Laden");  // ↳ Innere Werte und Zeitraum werden nach dem Laden neu gelesen.
+        restored.F.Reports.RemoveAll(r=>r.Day==v.F.Day-1);  // ↳ Nur an der Kopie einen einzelnen Tagesabschluss entziehen.
+        Check(restored.CompareProduct("radish",1) is {Current:not null,Previous:null,Change:null},"Keine Veränderung über fehlenden Bericht");  // ↳ Die belegte aktuelle Auswahl bleibt erhalten.
+        Console.WriteLine("OK PRODUKTZEIT · drei Radieschen, Verkaufslohn und Eigenverkauf, Verderb im Lager, Zeitfenster, fehlender Bericht und Laden");  // ↳ Eigener Prüfmarker für die zwei Zeitabschnitte.
+    }  // ↳ Ende der Gegenprobe für den Produktvergleich.
     static void AreaResults(){  // ↳ BP-071.09 · Unterscheidet eine belegte Null von einem fehlenden Flächenbezug.
         var v=Valley.Create(263);  // ↳ Beginnt mit der eigenen Startparzelle und fremden Nachbarflächen.
         Check(v.Earnings(7) is {FarmSquareMetres:576,ResultPerSquareMetre:0},"Leerer Hof mit Ergebnis null");  // ↳ Gemeinde und freie Nachbarflächen zählen nicht.
