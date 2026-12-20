@@ -96,7 +96,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         }  // ↳ Ende von Walk
         foreach(var job in queued){  // ↳ Verarbeitet jedes job aus queued
             decimal need=job.Tool=="hen_water"&&S.Flocks.Find(f=>f.Id==job.Id) is {} flock?flock.Need-flock.Water:  // ↳ Initialisiert need mit je nach job.Tool=="hen_water"&&S… entweder flock.Need-flock… oder job.Tool=…
-                job.Tool=="cook"?PotWater:WaterRequired(job);  // ↳ Verknüpft die Teilausdrücke mit ==
+                job.Tool=="cook"?KitchenWater(job):WaterRequired(job);  // ↳ Küchenaufträge mit Trichter oder Flaschen brauchen mehr Wasser.
             if(job.Tool=="fill"){  // ↳ Führt den Zweig aus, wenn job.Tool=="fill"
                 Walk(job.Goal);seconds+=Length(job);  // ↳ Ruft Walk mit job.Goal auf
                 decimal drawn=Math.Min(well,S.Water.LitresPerCan-can);can+=drawn;well-=drawn;  // ↳ Initialisiert drawn mit den kleineren Wert aus (well,S.Water.LitresPerCan-can)
