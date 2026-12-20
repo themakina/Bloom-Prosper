@@ -171,6 +171,11 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             Choice("mind.right",882,378,548,["Nur lesen","Vorschläge","Auftrag nach Zustimmung"],(int)p.Permission,  // ↳ Ruft Choice auf
                 i=>Set(p with{Permission=(Authority)i}),daily?"Ohne Auftragsfreigabe ruht die tägliche Entscheidung.":"Eine Lieferung setzt Freigaben im Markt und in der Logistik voraus.");  // ↳ Übergibt i=>Set(p with{Permission=(Authority)i})
         }  // ↳ Ende von Bedingung face.Rights
+        else if(m.Id=="creative"){  // ↳ Für Namen und Sitzplätze gibt es nur Vorschläge ohne Auftragsrecht.
+            T("Freigabe",662,397,188,17,Fade);  // ↳ Dieselbe Zeile wie bei den anderen Bereichen nutzen.
+            Choice("mind.right",882,378,548,["Nur lesen","Vorschläge"],p.Permission==Authority.Read?0:1,  // ↳ Frühere Auftragsrechte gelten hier höchstens als Vorschlagsrecht.
+                i=>Set(p with{Permission=(Authority)i}),"Ab Analyse mit lokalem Modell unter Karte → Ortsentwicklung → Namen. Erst deine Bestätigung übernimmt den Vorschlag.");  // ↳ Eine Auswahl verändert weder Ort noch Bewohner.
+        }  // ↳ Keine autonome Gestaltung anbieten.
         int[] times=[5,15,60,180];  // ↳ Initialisiert times mit [5,15,60,180]
         if(!face.Budget){  // ↳ Führt den Zweig aus, wenn !face.Budget
             T("Mindestabstand",662,457,212,17,Fade);  // ↳ Zeichnet den Text „Mindestabstand“
