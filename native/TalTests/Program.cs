@@ -25,6 +25,10 @@ if(args is ["--habitat-years",var horizon]){HabitatTests.Years(int.Parse(horizon
 if(args is ["--save-bench"]){SaveTrial.Run();return;}  // ↳ Führt den Zweig aus, wenn args is ["--save-bench"]
 if(args is ["--integrity"]){IntegrityTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args is ["--integrity"]
 if(args.Length==4&&args[0]=="--sales-paths"){LogisticsTests.PathWindow(int.Parse(args[1]),int.Parse(args[2]),int.Parse(args[3]));return;}  // ↳ Führt den Zweig aus, wenn args.Length==4&&args[0]=="--sales-paths"
+if(args.Length>0&&args[0]=="--balance-wirkung"){  // ↳ Vergleicht ausschließlich die drei Ausbaupfade.
+    if(args.Length is <3 or >4)throw new ArgumentException("--balance-wirkung Welten Tage [paare|wege|kontrolle]");  // ↳ Eine unvollständige Eingabe startet keinen Volltest.
+    BalanceTrials.CompareImpact(int.Parse(args[1]),int.Parse(args[2]),args.Length==4?args[3]:"wege");return;  // ↳ Jede Regel erhält eine neue Ausgangsbilanz.
+}  // ↳ Ende der gesonderten Wirkungsprobe.
 if(args.Length>0&&args[0]=="--balance-bilanz"){  // ↳ Führt ausschließlich die vergleichbaren Hofbilanzen aus.
     if(args.Length!=3)throw new ArgumentException("--balance-bilanz Welten Tage");  // ↳ Unvollständige Angaben starten keinen anderen Prüflauf.
     BalanceTrials.CompareBooks(int.Parse(args[1]),int.Parse(args[2]));return;  // ↳ Ein Hof wählt den Startwert 263, zwölf die gesamte Vergleichsreihe.

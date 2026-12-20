@@ -96,8 +96,9 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     }  // ↳ Ende von CompareCooling
     // Only the chosen site's settings differ. Earlier rooms still draw from the
     // same cash and later rooms see the remaining balance, just as at midnight.
-    IReadOnlyList<NightQuote> ProjectCooling(int site,int proposal,int ceiling){  // ↳ Definiert ProjectCooling mit Rückgabetyp IReadOnlyList<NightQuote>
+    IReadOnlyList<NightQuote> ProjectCooling(int site,int proposal,int ceiling,Lot? incoming=null){  // ↳ Ein voraussichtlicher Zugang aus dem Haus verändert nur die Vorschau.
         if(S.Flow==null||S.Flow.Rooms.Count==0)return [];  // ↳ Liefert [], falls S.Flow==null||S.Flow.Rooms.Count==0
+        IEnumerable<Lot> inventory=incoming==null?S.Lots:S.Lots.Append(incoming);  // ↳ Der geplante Teil bleibt im Haus und wird nur im Zielraum mitgerechnet.
         var result=new List<NightQuote>();  // ↳ Initialisiert result mit ein neues Objekt vom Typ List<NightQuote>
         decimal cash=F.Money,spent=F.Log.Cost,heat=1+HeatCoolingShare/100m;  // ↳ Legt cash, spent, heat vom Typ decimal an
         foreach(var (id,c) in S.Flow.Rooms.OrderBy(x=>x.Key)){  // ↳ Setzt ProjectCooling fort
@@ -105,7 +106,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             int mode=id==site?proposal:c.Mode;  // ↳ Initialisiert mode mit je nach id==site entweder proposal oder c.Mode
             int limit=id==site?ceiling:c.Ceiling;  // ↳ Initialisiert limit mit je nach id==site entweder ceiling oder c.Ceiling
             decimal available=cash;  // ↳ Initialisiert available mit cash
-            foreach(var l in S.Lots){  // ↳ Verarbeitet jedes l aus S.Lots
+            foreach(var l in inventory){  // ↳ Nur der zugehörige Raum sieht den voraussichtlichen Zugang.
                 if(l.Store!=id||!Chillable(l))continue;  // ↳ Wechselt zum nächsten Durchlauf, falls l.Store!=id||!Chillable(l)
                 int units=InRoom(l);  // ↳ Initialisiert units mit InRoom(l)
                 n+=units;  // ↳ Ergänzt n um units

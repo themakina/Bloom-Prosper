@@ -34,7 +34,7 @@ shift 3
 declare -A requested=()
 for probe in "$@"; do
   case "$probe" in
-    --regen|--mind|--geraeteprobe|--enterprise|--preiswege|--preisschutz|--regeln|--tal-regen|--tal-mind|--tal-kauf|--tal-betrieb|--tal-regeln|--tal-rueckwege|--balance-bilanz|--wege) ;;
+    --regen|--mind|--geraeteprobe|--enterprise|--preiswege|--preisschutz|--regeln|--tal-regen|--tal-mind|--tal-kauf|--tal-betrieb|--tal-regeln|--tal-rueckwege|--balance-bilanz|--balance-wirkung|--wege) ;;
     *) echo "Unbekannte Zusatzprobe $probe"; exit 1 ;;
   esac
   [[ ! -v requested[$probe] ]] || { echo "Doppelte Zusatzprobe $probe"; exit 1; }
@@ -53,6 +53,13 @@ spiel(){ BLOOM_TAL_QA=$(mktemp -d "$W/hof.XXXXXX") timeout 900 "$GODOT" --headle
 extra(){
   local task="$1"
   case "$task" in
+    --balance-wirkung)  # ↳ Bei gleicher Ausgangslage Küchenwahl, gebündelte Wege und die Kontrolle ohne Küche getrennt messen.
+      local rule  # ↳ Keine andere Zusatzprobe übernimmt die letzte Regel.
+      for rule in paare wege kontrolle; do  # ↳ Auch die entlastende oder ungünstige Wirkung einzelner Änderungen sichtbar lassen.
+        echo 'dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --balance-wirkung 12 168' "$rule"  # ↳ Jede Variante muss gesondert wiederholbar bleiben.
+        kern "$task" 12 168 "$rule"  # ↳ Eine Abweichung im Tageszustand stoppt den gesamten Lauf.
+        grep -E '^(PRÜFREGEL|WIRKUNG |VERGLEICH |SUMME |ZIELE |OFFEN |KONTROLLE )' "$W/kern.txt"  # ↳ Auch bei nicht erreichten Spielzielen jeden Ausgang berichten.
+      done ;;  # ↳ Ende der Versuchsvarianten.
     --balance-bilanz)  # ↳ Dieselbe Bilanz bei zwölf Ausgangshöfen über jeweils 168 Spieltage wiederholen.
       echo 'dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --balance-bilanz 12 168'  # ↳ Die Größe der Messung gehört in den Nachweis.
       kern "$task" 12 168  # ↳ Wachstum und Ausbau je zweimal aus denselben Startkopien prüfen.

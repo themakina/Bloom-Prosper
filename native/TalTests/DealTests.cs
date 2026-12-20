@@ -27,6 +27,53 @@ static class DealTests  // ↳ Definiert die Klasse DealTests
     static decimal Booked(Valley v,string account,bool income)=>  // ↳ Booked liefert (income?v.F.Reports[^1].Log.Income:v.F…
         (income?v.F.Reports[^1].Log.Income:v.F.Reports[^1].Log.Expense).GetValueOrDefault(account);  // ↳ Ruft GetValueOrDefault mit account auf
 
+    static void OutletWork(Valley v,Result action){  // ↳ Führt ausschließlich die ausdrücklich beauftragten Arbeiten im Prüfhof aus.
+        Good(action);for(int i=0;i<8000&&v.Busy;i++)v.Advance(.1/Valley.ClockRate);  // ↳ Wartet in Spielminuten auf die Fertigstellung.
+        Check(!v.Busy,"Arbeit am Planbeet beendet");  // ↳ Die Absatzvorschau selbst erhält keine Spielzeit.
+    }  // ↳ Ende der Vorbereitung einer Testaktion.
+    static SeedOutlet ReadOutlet(Valley v){  // ↳ Vergleicht vor und nach jeder Auskunft den vollständigen Spielstand.
+        var before=ValleyStore.Encode(v);var plan=v.Diary.Sowing!;  // ↳ Schließt auch Warteschlangen, Zeit, Kasse und Waren ein.
+        var view=v.SowingOutlet(plan)??throw new InvalidOperationException("Gültiger Saatplan ohne Absatzvorschau");  // ↳ Verlangt das konkrete, noch verfügbare Beet.
+        Check(before.SequenceEqual(ValleyStore.Encode(v)),"Absatzvorschau verändert den Hof");  // ↳ Bereits eine ungewollte Vormerkung wäre ein Fehler.
+        return view;  // ↳ Für jede Gegenprobe erneut aufrufen.
+    }  // ↳ Ende der lesenden Gegenprobe.
+    static void OutletFrost(Valley v){  // ↳ Nutzt eine unabhängige Kopie des echten Frostabends aus dem zweiten Frühling.
+        OutletWork(v,v.Order("hoe",new(0,0)));Good(v.RememberSowing(v.F.Tiles.Single().Id,"tomato",0));  // ↳ Das Beet ist noch leer und der Standort bereits bekannt.
+        var cold=ReadOutlet(v);var safe=Reload(v);Good(safe.SetFrostRule(0));var mild=ReadOutlet(safe);  // ↳ Hält Wetter und Standort beim Regelwechsel konstant.
+        Check(cold.Frost&&!mild.Frost&&cold.Grade==0&&mild.Grade==1&&cold.Units==mild.Units,"Froststufe eins senkt nur die erwartete Güte");  // ↳ Keine erfundene Ertragsminderung bei bloßer Gütewirkung.
+        Good(safe.SetFrostRule(3));var severe=ReadOutlet(safe);  // ↳ Dieselbe Nacht kann bei strengerer Regel auch Menge kosten.
+        Check(severe.Frost&&severe.Units==Math.Max(1,mild.Units-1)&&severe.Grade==cold.Grade,"Mengenwirkung der Froststufe drei");  // ↳ Der Entwurf muss sofort auf die aktuelle Regel reagieren.
+        var loaded=ReadOutlet(Reload(v));Check(loaded.Frost&&loaded.Grade==cold.Grade,"Frostgefahr bleibt nach Laden sichtbar");  // ↳ Es werden keine Vorschauzahlen im Hof gespeichert.
+    }  // ↳ Ende der Gegenprobe für den Wetterwechsel.
+    static void SeedOutlets(){  // ↳ Verbindet eine reale Teilfläche und eine echte Unterschrift ohne zusätzliche Absatzregel.
+        const string k="pea";var v=Valley.Create(263);v.F.Money=520;v.F.Seeds[k]+=8;  // ↳ Genug Saat auch für die Gegenprobe mit engem Abstand.
+        OutletWork(v,v.PrepareBeds([new(0,0),new(4,0),new(4,4),new(0,4)],PlotStyle.Polygon,raised:true));  // ↳ Legt ein zusammenhängendes Beet an.
+        OutletWork(v,v.SplitBed(v.F.Tiles.Single().Id,false,3));  // ↳ Zwölf Quadratmeter links und vier rechts.
+        int site=v.At(new(0,0))!.Id;var right=v.At(new(3,0))!;  // ↳ Der rechte Teil trägt bereits eine andere, echte Aussaat derselben Kultur.
+        OutletWork(v,v.Order("sow",right.At,k));Good(v.RememberSowing(site,k,0));  // ↳ Die linke Seite bleibt ein unverbindlicher Entwurf.
+        var terms=v.DealQuote(k,new(2,1));var open=ReadOutlet(v);  // ↳ Eine Anfrage ohne Unterschrift ist keine gesicherte Nachfrage.
+        Check(terms.Units==6&&open is {Units:6,Grade:1,Allocated:0,Unsecured:6,Pickups.Count:0}&&open.Earliest==v.F.Day+4&&open.Until==v.F.Day+6,"Erbsenmenge und Frische ohne Vertrag");  // ↳ Zwei Erntedurchgänge sind keine gleichzeitige Ernte.
+        Good(v.SignDeal(terms));var sold=ReadOutlet(v);  // ↳ Zwei Abende mit sechs Stück, davon liegt der erste vor der Reife.
+        Check(sold is {Units:6,Stock:0,Growing:2,Required:12,Allocated:4,Unsecured:2,Pickups.Count:2}&&  // ↳ Die zwei schon wachsenden Stücke ersetzen zwei geplante.
+            sold.Pickups[0] is {Growing:0,Planned:0,Missing:6}&&sold.Pickups[1] is {Growing:2,Planned:4,Missing:0},"Sechs erwartet, vier gebraucht, zwei ohne Abnahme");  // ↳ Kein doppeltes Zählen der frühen Unterdeckung.
+        var loaded=ReadOutlet(Reload(v));  // ↳ Stellt alle Zahlen aus dem gespeicherten Hof neu her.
+        Check(loaded.Pickups.SequenceEqual(sold.Pickups)&&(loaded with{Pickups=sold.Pickups})==sold,"Abende und Erntemengen nach Laden");  // ↳ Vergleicht auch die Texte und den Lagerraum.
+        var close=Reload(v);Good(close.RememberSowing(site,k,1));var low=ReadOutlet(close);  // ↳ Ändert nur den Pflanzabstand und damit auch die erwartete Güte.
+        Check(low.Grade==0&&low.Allocated==0&&low.Unsecured==low.Units&&close.SowingOutlet(v.Diary.Sowing!)==null,"Mindestgüte und überholter Plan");  // ↳ Keine Freigabe mit einem alten Entwurf.
+        var other=Reload(v);Good(other.Order("uproot",right.At));var reserved=ReadOutlet(Reload(other));  // ↳ Eine vorgemerkte Rodung bindet die bereits wachsende Kultur.
+        Check(reserved is {Growing:0,Allocated:6,Unsecured:0},"Veränderte Bindung vor der Ernte");  // ↳ Nun werden alle sechs geplanten Erbsen benötigt.
+        other.Cancel();Check(ReadOutlet(other).Allocated==4,"Auftragsabbruch gibt die Beeternte frei");  // ↳ Die Vorschau hält keine alte Reservierung fest.
+        Supply(v,k,2,1);var shortLife=ReadOutlet(v);  // ↳ Diese Ware ist heute frei, hält aber nicht bis zum ersten Abend.
+        Check(shortLife.Stock==2&&shortLife.Storage==sold.Storage-2&&shortLife.Allocated==4&&shortLife.Pickups.All(p=>p.Stock==0),"Freies Lager und vor dem Termin abgelaufene Ware");  // ↳ Lagerplatz und Eignung für einen Vertrag sind verschiedene Größen.
+        Good(v.CommitReview(v.PlanReview(v.S.Lots.Single().Id,2)));var held=ReadOutlet(Reload(v));  // ↳ Sperrt den vollständigen Posten und lädt den Spielstand neu.
+        Check(held.Stock==0&&held.Storage==shortLife.Storage&&held.Allocated==4,"Gesperrte Ware belegt Platz ohne Zusage");  // ↳ Die Sperre schafft keinen neuen Lagerraum.
+        Good(v.Order("sow",v.By(site)!.At,k));Check(v.SowingOutlet(v.Diary.Sowing!)==null,"Bereits beauftragte Aussaat erhält keinen zusätzlichen Planertrag");  // ↳ Eine spätere erneute Freigabe ist kein zweites Beet.
+        var cross=BreedingTests.HintFarm();Good(cross.SignDeal(cross.DealQuote(k,new(1,7),grade:0)));  // ↳ Drei echte reife Erbsenbeete, davon eine bestäubte Mutter.
+        Good(cross.Finish());OutletWork(cross,cross.Order("hoe",new(0,3)));  // ↳ Die beiden freien Ernten halten jetzt bis zur Abholung.
+        Good(cross.RememberSowing(cross.At(new(0,3))!.Id,k,0));var breeding=ReadOutlet(Reload(cross));  // ↳ Der Zuchtzweck muss auch nach dem Laden erhalten bleiben.
+        Check(breeding.Growing==4&&breeding.Pickups.Single() is {Growing:4,Missing:2,Planned:0}&&breeding.Allocated==0,"Zwei Erbsen der Kreuzung nicht zur Abholung zählen");  // ↳ Die neue Saat ist für diesen Abend zu spät.
+        Console.WriteLine("OK SAATABSATZ · sechs Erbsen, vier für die Abholung, zwei offen · Fristen, Frost, Güte, Sperre, Rodung, Zucht, Laden und unveränderte Spielstände");  // ↳ Meldet ausschließlich den vollständig durchlaufenen Vergleich.
+    }  // ↳ Ende der Kernprobe für den Saatplan.
     static void Deadlines(){  // ↳ BP-066.06 prüft die vier Termine unabhängig von der tatsächlich ausgeführten Abendabrechnung.
         const string k="tomato";  // ↳ Für Tomaten gibt es ein reguläres Angebot und eine kurze Haltbarkeit.
         var v=Valley.Create(263);  // ↳ Hält den Prüfhof von den anschließenden Vertragsabschlüssen getrennt.
@@ -187,6 +234,7 @@ static class DealTests  // ↳ Definiert die Klasse DealTests
         Good(v.SetChainRules(0,0,1));  // ↳ Isoliert die Frostregel von Trockenperioden und Dauerregen.
         for(int i=1;i<=56;i++){v.F.Forecast=i==56?"sun":i%3==0?"rain":"cloud";Good(v.Finish());}  // ↳ Erreicht den zweiten Frühling über echte Nachtwechsel.
         v.F.Money=400;v.F.Seeds[k]++;  // ↳ Die Vertragsprobe verfügt über Saat und Betriebsmittel.
+        OutletFrost(Reload(v));  // ↳ Prüft die noch ungesäte Fläche auf demselben Frostabend, ohne den Vertragshof zu verändern.
         void Work(Result r){  // ↳ Führt die Aufträge auf dem Hof aus.
             Good(r);for(int i=0;i<2000&&v.Busy;i++)v.Advance(.05);  // ↳ Begrenzt die Wartezeit.
             Check(!v.Busy,"Arbeit am Frostbeet");  // ↳ Erst nach Erledigung die Wirkung prüfen.
@@ -656,6 +704,7 @@ static class DealTests  // ↳ Definiert die Klasse DealTests
         MidnightPickup();  // ↳ Vergleicht den freien Bestand mit der tatsächlich ausgelieferten Güte am Tageswechsel.
         Remaining();  // ↳ Verfolgt offene Wochen vom Abschluss bis zum letzten Abholabend.
         Deadlines();  // ↳ Prüft die unverbindliche Vorschau vor den echten Zahlungen und Abholungen.
+        SeedOutlets();  // ↳ Vergleicht die Erstaussaat mit den tatsächlich unterschriebenen Abholterminen.
         const string k="tomato";  // ↳ Initialisiert k mit "tomato"
         var v=Valley.Create(263);v.F.Money=200;  // ↳ Initialisiert v mit Valley.Create(263)
         Check(!v.DealQuote("nichts").Ok&&v.DealQuote("nichts").Block=="Unbekannte Ware.","unbekannte Ware");  // ↳ Prüft „unbekannte Ware“
