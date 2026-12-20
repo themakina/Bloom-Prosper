@@ -48,7 +48,8 @@ public partial class Hud  // ↳ Erweitert die Spieloberfläche um den Vergleich
         decimal rest=F.Money-page.Cost;  // ↳ Prüft die Kasse ausschließlich gegen den noch offenen Einkauf.
         LineItem(rest<0?"Zum Kauf fehlen":"Danach in der Kasse",Euro.Show(Math.Abs(rest)),469);  // ↳ Zeigt entweder den verbleibenden Kassenstand oder den fehlenden Betrag.
         Paragraph(page.Advice,983,523,409,Milk,5,17,22);  // ↳ Gibt eine zum Zustand der Baustelle passende Handlung an.
-        Paragraph("Heute geschätzt. Erst an der Kasse zahlst du für die Teile.",983,652,410,Mint,3,16,20);  // ↳ Erklärt den Geltungszeitraum der Preise und den Zeitpunkt der Zahlung.
+        if(page.Cost>0)Button(983,650,409,47,"Zukauf für sieben Tage prüfen",()=>ShowExpense(page.Cost,"Zukauf · "+q.Name),dark:true,size:17,control:"Zukauf prüfen");  // ↳ Nur offene Käufe beeinflussen die Kasse.
+        else Paragraph("Heute geschätzt. Erst an der Kasse zahlst du für die Teile.",983,652,410,Mint,3,16,20);  // ↳ Erklärt den Geltungszeitraum der Preise und den Zeitpunkt der Zahlung.
         Button(184,755,280,42,"Bauanleitung",()=>Explain("construction"),size:17,control:"Bauanleitung");  // ↳ Öffnet den allgemeinen Ablauf im selben Wegweiser.
         Button(480,755,450,42,placed?"Zurück zur Baustelle":"Zurück zum Grundriss",CloseGuide,!placed,size:17,control:"Bauvergleich schließen");  // ↳ Kehrt ohne Auftrag zum Grundriss oder zur Baustelle zurück.
         if(placed)Button(960,755,456,42,"Material prüfen",()=>{CloseGuide();OpenMaterials(q.Id);justPhase=nextBuildStep;},true,size:17,control:"Zum Materialbedarf");  // ↳ Öffnet für die Baustelle die Budgetprüfung mit dem gewählten Umfang.

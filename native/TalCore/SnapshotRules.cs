@@ -277,7 +277,7 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
                         Valley.Content.Goods.ContainsKey(purchase.K)&&Valley.Produce(purchase.K),"Einkaufsbeleg");  // ↳ Sucht purchase.K in Valley.Content.Goods
             Require(a.Next is Cell p ? v.Map.Edge(a.At, p) : a.Alpha == 0, "Laufschritt");  // ↳ Prüft „Laufschritt“
             Require(a.Work == 0 || a.Next == null && a.Jobs.Count > 0 && a.Jobs[0].Goal == a.At &&  // ↳ Prüft „Arbeitszeit“
-                    a.Work < Valley.Length(a.Jobs[0]), "Arbeitszeit");  // ↳ Verknüpft die Teilausdrücke mit <
+                    (a.Jobs[0].Tool=="aisle"?i==0&&v.ValidAisle(a.Jobs[0]):a.Work < Valley.Length(a.Jobs[0])), "Arbeitszeit");  // ↳ Verknüpft die Teilausdrücke mit <
             Require(a.Jobs.Count <= (i == 0 ? 129 : i == 1 ? 2 : 1) &&  // ↳ Prüft „Arbeitsliste“
                     (i != 1 || v.Shift || !v.HelperPresent || v.PendingPurchase is {Courier:true,Carrier:1} || v.S.Shifts>0&&v.S.Shifts==v.F.Day-1), "Arbeitsliste");  // ↳ Ergänzt die Argumente von Require
             Require(a.Jobs.All(j=>j.PourLeft==0&&j.PourGoal==0||i==0&&j.Tool=="water"&&j.PourGoal is >=0 and <=100&&j.PourGoal%.1m==0&&j.DoseLitres==null&&j.PourLeft>0&&j.PourLeft%.01m==0&&  // ↳ Prüft „Gießrest“
@@ -363,6 +363,9 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
                     Require(i==0&&v.ValidBreak(job),"Ruhezeit oder Verpflegung");  // ↳ Prüft „Ruhezeit oder Verpflegung“
                     continue;  // ↳ Wechselt zum nächsten Durchlauf
                 }  // ↳ Ende von Bedingung job.Tool is "rest" or "meal" or…
+                if(job.Tool=="aisle"){  // ↳ Das Besuchsziel gehört nur zum gerade betretenen eigenen Gewächshaus.
+                    Require(i==0&&v.ValidAisle(job),"Ziel im Gewächshaus");continue;  // ↳ Rückwege und Haltepunkte prüfen.
+                }  // ↳ Pflegeaufträge bleiben unverändert.
                 if(job.Tool=="sit")continue;  // ↳ Die gesamte Pausenfolge wurde bereits vor den Sonderfällen geprüft.
                 if(job.Tool.StartsWith("fish_",StringComparison.Ordinal)){  // ↳ Führt den Zweig aus, wenn job.Tool.StartsWith("fish_"…
                     Require(i==0&&a.Jobs.Count==1&&v.ValidFishing(job),"Fischerei");  // ↳ Prüft „Fischerei“

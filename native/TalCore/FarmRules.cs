@@ -366,7 +366,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         (string K,int Q,int Free)? best=null;  // ↳ Initialisiert best mit null
         foreach(var key in S.Lots.Where(l=>l.Store==0).Select(l=>l.K).Distinct().Order(StringComparer.Ordinal))  // ↳ Verarbeitet jedes key aus S.Lots.Where(l=>l.Store==0).Select(l=>l.K)…
             for(int q=0;q<=2;q++){  // ↳ Wiederholt den Schritt, solange q<=2
-                if(!Produce(key)||IngredientHeld(key,q)||S.Deal is {} d&&d.K==key&&q>=d.Grade)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls !Produce(key)||IngredientHeld(key,q)||S…
+                if(!Produce(key)||IngredientHeld(key,q)||Contracts.Any(d=>d.K==key&&q>=d.Grade))continue;  // ↳ Wechselt zum nächsten Durchlauf, falls !Produce(key)||IngredientHeld(key,q)||S…
                 int free=AvailableStock(key,q);  // ↳ Initialisiert free mit AvailableStock(key,q)
                 if(free>(best?.Free??0))best=(key,q,free);  // ↳ Setzt best auf (key,q,free), falls free>(best?.Free??0)
             }  // ↳ Ende von Zählschleife
@@ -555,14 +555,12 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 return ($"Regel: Das Lager ist zu {share} % belegt, Grenze {rule.Limit} %.",0,BulletinKind.Supply,null);  // ↳ Liefert ($"Regel: Das Lager ist zu {share} %…
             }  // ↳ Ende von Fallunterscheidung für rule.Trigger
             case "deal":{  // ↳ Behandelt den Wert "deal"
-                if(S.Deal is not {} d)return null;  // ↳ Nach Vertragsende gibt es keinen offenen Abholtermin.
-                int left=d.Next-F.Day;  // ↳ Die Regel gilt für die nächste offene Lieferung.
-                if(left<0||left>rule.Limit)return null;  // ↳ Außerhalb des gewählten Vorlaufs ist keine Fristprüfung nötig.
-                if(RemainingDealWeeks().FirstOrDefault() is not {} next||next.Evening.Stock>=d.Units)return null;  // ↳ Nur freie Hausware, die bis zum Abholabend hält, deckt das Soll.
-                var evening=next.Evening;  // ↳ Der Vertrag liefert den Bestand und die getrennte Ernteschätzung für denselben Abend.
+                var due=Contracts.Where(x=>x.Next-F.Day<=rule.Limit).Select(x=>(Deal:x,Evening:RemainingDealWeeks(x)[0])).FirstOrDefault(x=>x.Evening.Evening.Stock<x.Deal.Units);  // ↳ Ein gedeckter früherer Termin verdeckt keine offene Zusage eines anderen Abnehmers.
+                if(due.Deal is not {} d)return null;  // ↳ Keine Meldung ohne absehbare Lücke.
+                int left=d.Next-F.Day;var next=due.Evening;var evening=next.Evening;  // ↳ Frist und Fehlmenge gehören demselben Abnehmer.
                 int today=DealStock(d.K,d.Grade);  // ↳ Der Unterschied zur verfügbaren Hausware heute erklärt den nahenden Verfall.
                 string when=left==0?"heute Abend":left==1?"morgen":$"in {left} Tagen";  // ↳ Den Vorlauf in ganzen Spieltagen nennen.
-                string notice=today>evening.Stock?  // ↳ Für Ware am letzten haltbaren Abend erscheint kein vorzeitiger Verfall.
+                string notice=today>evening.Stock&&S.FurtherDeals==null?  // ↳ Für Ware am letzten haltbaren Abend erscheint kein vorzeitiger Verfall.
                     $"Regel: {d.Units} × {Content.Goods[d.K].Name} für {Content.Buyers[d.Buyer].Name} {when} fällig. Bis Tag {next.Day} halten ohne weitere Kühlung {evening.Stock} von {today} Stück.":  // ↳ Die Prognose nimmt keine künftige Kühlung vorweg.
                     $"Regel: Die Vertragslieferung von {d.Units} {Content.Goods[d.K].Name} an {Content.Buyers[d.Buyer].Name} ist {when} fällig, im Vorrat liegen nur {evening.Stock}.";  // ↳ Bei reiner Bestandslücke bleibt die bestehende Meldung erhalten.
                 if(evening.Growing>0)notice+=$" Erwartete Ernte von {evening.Growing} Stück noch nicht im Haus.";  // ↳ Erwartete Ware ist erst nach der Einlagerung gesichert.

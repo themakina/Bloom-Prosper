@@ -75,7 +75,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             case "staff":OpenStaff();break;  // ↳ Behandelt den Wert "staff"
             case "tasks":OpenStaff(1);break;  // ↳ Behandelt den Wert "tasks"
             case "freight":OpenStore(pane:StorePane.Supply);break;  // ↳ Öffnet den Lieferplan direkt über die Hofübersicht.
-            case "deal":dealView=true;dealStamp=null;App.Open("village");break;  // ↳ Behandelt den Wert "deal"
+            case "deal":dealView=true;dealStamp=null;App.Open("village");SelectAgreement(V.DealPriority().Contract);break;  // ↳ Behandelt den Wert "deal"
             case "store":App.Open("shop");break;  // ↳ Behandelt den Wert "store"
             case "harvest":App.SwitchTool("harvest");break;  // ↳ Behandelt den Wert "harvest"
             case "plants":App.SwitchTool("water");break;  // ↳ Behandelt den Wert "plants"

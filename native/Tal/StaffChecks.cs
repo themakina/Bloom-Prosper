@@ -455,6 +455,19 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(V.Employee("tomke")!.Body.Jobs.First(j=>j.Tool!="fill") is {Tool:"water"} target&&target.Id==lastBed,"Zone 5 zuerst nach Laden");  // ↳ Die Auftragswahl mit der Anzeige abgleichen.
         GD.Print("OK ZONENRANG 3D · fünf Zonen, zwei Seiten, Rücknahme, Laden und erste Gießarbeit der Schicht");  // ↳ Die vollständige Bedienprobe ausweisen.
         LoadWorld(ValleyStore.Decode(plainRanks));yield return 0;  // ↳ Den unveränderten Ausgangspunkt für die folgenden Proben wiederherstellen.
+        Ui.OpenStaff(4);yield return 0;Hit("Vorrang Fristen");yield return 0;  // ↳ Die Frist für dasselbe Beet diesmal ohne Zone einstellen.
+        Hit($"Frist water {lastBed} 60");yield return 0;Ui.AuditPremium();  // ↳ Die letzte Stunde gibt der Gießarbeit Vorrang vor gleichzeitiger Pflege.
+        Must(V.TaskRank("water",lastBed).Rank==2&&V.F.Money==unspent,"Fristwahl zahlt keinen Lohn");  // ↳ Die Anhebung muss auch ohne Schicht sichtbar sein.
+        Hit($"Frist water {lastBed} 0");yield return 0;Must(V.S.Staff!.Deadlines==null,"Frist zurückgenommen");  // ↳ Eine Änderung ohne Ausführung hinterlässt keine Reservierung.
+        Hit($"Frist water {lastBed} 30");yield return 0;Open("");  // ↳ Die neue Frist ausdrücklich bestätigen.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Der gleiche Zeitpunkt gilt auch nach dem Laden.
+        Must(V.BookShift("tomke",V.F.Day,480,360).Ok,"Dienst mit Frist");  // ↳ Die früheste offene Arbeit vom Personal übernehmen lassen.
+        Until(()=>V.Employee("tomke")!.Body.Jobs.Any(j=>j.Tool!="fill"),"Beginn der Gießarbeit mit Frist");  // ↳ Einen etwaigen Brunnenweg zulassen.
+        Must(V.Employee("tomke")!.Body.Jobs.First(j=>j.Tool!="fill").Id==lastBed,"Wunschzeit beeinflusst Vergabe");  // ↳ Das fernere Beet wird tatsächlich bevorzugt.
+        Until(()=>V.S.Staff!.Deadlines==null,"Frist mit erster Arbeit erfüllt");  // ↳ Nur die erledigte Arbeit verliert ihre Frist.
+        Must(V.Game.Wet(V.F.Find(lastBed)!)&&V.Payroll.Count==1,"Frist einmal ohne Zusatzlohn erfüllt");  // ↳ Die Pflicht zum Wasserholen bleibt bestehen.
+        GD.Print("OK ARBEITSFRIST 3D · zurückgenommen, nach Laden zuerst gegossen und einmal bezahlt");  // ↳ Die sichtbare Reihenfolge und die echte Erledigung belegen.
+        LoadWorld(ValleyStore.Decode(plainRanks));yield return 0;  // ↳ Die alte Probe zu Hof- und Personenwahl unverändert ausführen.
         Ui.OpenStaff(4);yield return 0;  // ↳ Ruft Ui.OpenStaff mit 4 auf
         Must(Ui.StaffView.Tab==4&&Ui.HasAction("Vorrang Jäten und Kompost Sehr hoch"),"Abschnitt Vorrang");  // ↳ Prüft „Abschnitt Vorrang“
         Hit("Vorrang Jäten und Kompost Sehr hoch");yield return 0;  // ↳ Löst „Vorrang Jäten und Kompost Sehr hoch“ im Test aus

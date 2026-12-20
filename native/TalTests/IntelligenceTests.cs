@@ -92,8 +92,49 @@ internal static class IntelligenceTests  // ↳ Definiert die Klasse Intelligenc
         Require(Reload(v).NegotiatedVolume() is {Today:0,Week:0},"Neuer Wochenrahmen");  // ↳ Keine alte Buchung nach der Wochengrenze.
         Console.WriteLine("OK GEBOTSGRENZEN · Empfehlung ohne Zusage, zwei Haushalte, Preis, Abweichung, Kasse, freie Ware, Tag, Woche, Widerruf, Abbruch und Laden");  // ↳ Den Umfang der Freigabeprobe kenntlich machen.
     }  // ↳ Keine allgemeine Freigabe für andere Geschäftsvorfälle.
+    static void CompareHouseholds(){  // ↳ Echte konkurrierende Gebote bei identischer Güte und Menge prüfen.
+        var(v,ask)=Context();var first=v.Brain.Prepare(ask)!;  // ↳ Ein erreichbarer Haushalt mit freier Ware.
+        var round=v.Brain.Counter(first,199m)!;var before=ValleyStore.Encode(v);  // ↳ Ein eigenes Gegenangebot darf fremde Gebote nicht erhöhen.
+        var others=v.Brain.OtherBids(round)!;  // ↳ Noch keine Übernahme oder Absage.
+        Require(others.Count>0&&others.Select(x=>x.Actor).Distinct().Count()==others.Count&&others.All(x=>x.Actor!=ask.Actor),"Weitere Haushalte genau einmal");  // ↳ Keine Konkurrenz mit sich selbst.
+        foreach(var (actor,bid) in others){  // ↳ Direkter Einzelaufruf als Vergleich.
+            var opening=v.Brain.Prepare(ask with{Actor=actor})!;  // ↳ Erste Runde ohne den Abschlag aus einem fremden Gespräch.
+            Require(opening.Pick==bid&&v.Brain.Validate(opening,opening.Selected,true).Ok,"Angebot mit echtem Lieferweg");  // ↳ Nur erreichbare und bezahlbare Ware.
+        }  // ↳ Die Haushalte müssen nicht dasselbe zahlen.
+        var(who,price)=others[0];  // ↳ Die erste Zeile als bewusst gewählte Gegenpartei.
+        Require(v.Brain.SwitchBuyer(round,who,price with{Unit=price.Unit+.01m})==null&&Reload(v).Brain.OtherBids(round)==null,"Veränderter Betrag und fremder Hof");  // ↳ Kein ungeprüfter Wechsel nach dem Laden.
+        var chosen=v.Brain.SwitchBuyer(round,who,price)!;  // ↳ Eine neue Runde ohne automatische Annahme.
+        Require(chosen.Ask==ask with{Actor=who}&&chosen.Pick==price&&!v.Brain.Commit(round,round.Selected).Ok&&before.SequenceEqual(ValleyStore.Encode(v)),"Wechsel ohne Zusage oder Absage");  // ↳ Keine Zahlung und keine Vertrauensänderung.
+        decimal cash=v.F.Money;Require(v.Brain.Commit(chosen,chosen.Selected).Ok,"Nur gewählten Haushalt beliefern");  // ↳ Gesonderte Bestätigung.
+        v=Reload(v);Drain(v);v=Reload(v);  // ↳ Erst die tatsächliche Übergabe liefert Erlös.
+        Require(v.F.Money==cash+price.Total&&v.Experience(ask.Actor)==null&&v.Experience(who)?.Paid==price.Total,"Ein Empfänger nach Laden");  // ↳ Kein erfundener Umsatz beim ersten Haushalt.
+        var (held,initial)=Context();var offer=held.Brain.Prepare(initial)!;  // ↳ Zweiter Hof mit derselben Ausgangslage.
+        Require(held.ConfigureMind("market",held.Policy("market") with{Limits=new(Floor:200)}).Ok&&held.Brain.SwitchBuyer(offer,who,price)==null&&  // ↳ Die geänderte Preisgrenze entwertet die alte Auswahl.
+            held.Brain.OtherBids(held.Brain.Prepare(initial)!) is {Count:0},"Keine unzulässige Alternative");  // ↳ Eine zu hohe Grenze liefert keine Scheinangebote.
+        Console.WriteLine("OK KUNDENWECHSEL · echte Erstgebote, geänderte Preisgrenze, neuer Haushalt und erst bei Übergabe bezahlt");  // ↳ Nur den sachlichen Nachweis protokollieren.
+    }  // ↳ Die eigentliche Lieferung bleibt im normalen Handelsweg.
+    static void RoundBenefit(){  // ↳ Zwei Gegenangebote mit tatsächlicher Menge, höherem und niedrigerem Stückpreis.
+        foreach(bool cancel in new[]{false,true}){  // ↳ Nur eine bezahlte Übergabe erzeugt einen Vergleich im Rückblick.
+            var(v,ask)=Context();int actor=v.Bids(ask.Site,ask.Item,1,2,0).First(b=>b.Accepts).Person;  // ↳ Haushalt mit Platz und Geld für zwei Äpfel.
+            var start=v.Brain.Prepare(ask with{Actor=actor,Count=2,Ask=1m})!;  // ↳ Zwei Euro als erstes Gesamtgebot.
+            var second=v.Brain.Counter(start,2m)!;var third=v.Brain.Counter(second,1.50m)!;  // ↳ Erst erhöhen, danach die Preisvorstellung zurücknehmen.
+            Require(start.PriorUnit==null&&second.PriorUnit==1&&second.Pick!.Total==4&&third.PriorUnit==2&&third.Pick!.Total==3&&  // ↳ Nur der unmittelbar vorherige Preis zählt.
+                v.Brain.Counter(third,3m)==null&&v.Experience(actor)==null,"Drei Runden ohne vierte Wahl oder Zahlung");  // ↳ Die Obergrenze der Verhandlung gilt unverändert.
+            decimal cash=v.F.Money;Require(v.Brain.Commit(third,third.Selected).Ok,"Letzten Preis zusagen");v=Reload(v);  // ↳ Die Spielentscheidung steht vor der Übergabe.
+            Require(v.S.Intelligence!.Pending is {PriorUnit:2,PaidDifference:null}&&v.F.Money==cash,"Noch kein bezahlter Vergleich");  // ↳ Vorschau und tatsächlich bezahlter Betrag sind verschieden.
+            var bad=Reload(v);bad.S.Intelligence!.Pending=bad.S.Intelligence.Pending! with{PriorUnit=1.234m};Reject(bad);  // ↳ Zusätzliche Preise erfordern ebenso volle Cent.
+            if(cancel)v.Cancel();  // ↳ Eine zurückgenommene Lieferung ist kein Minusgeschäft.
+            Drain(v);v=Reload(v);var entry=v.Experience(actor)!.Recent.Single();  // ↳ Kein weiterer Preisaufruf nach dem Laden.
+            Require(entry.PaidDifference==(cancel?null:-1m)&&v.F.Money==cash+(cancel?0:3m),"Gezahlte drei Euro einmal buchen und mit vier vergleichen");  // ↳ Kein weiterer Abzug des Vergleichsbetrags.
+            var legacy=Reload(v);legacy.Experience(actor)!.Recent[0]=entry with{PriorUnit=null};  // ↳ Ein früherer Hof kannte nur den Endbetrag.
+            Require(Reload(legacy).Experience(actor)!.Recent.Single().PaidDifference==null,"Ohne Beleg kein Vergleich");  // ↳ Keine Rückrechnung aus einer Preisvorstellung.
+        }  // ↳ Beide Ausgänge sind gespeichert und erneut geprüft.
+        Console.WriteLine("OK RUNDENERLÖS · zwei Äpfel, drei Runden, vier Euro vorher, drei bezahlt, Abbruch und fehlender Altbeleg ohne Vergleich");  // ↳ Nur gezahlte Erlöse ausweisen.
+    }  // ↳ Fachprobe zur abweichenden Preisvorstellung.
     public static void Run(){  // ↳ Definiert die Aktion Run
         MarketGuardChecks();  // ↳ Neben den bisherigen Geboten auch die Grenzen konkurrierender Aufträge prüfen.
+        CompareHouseholds();  // ↳ Weitere erreichbare Haushalte im selben Gespräch prüfen.
+        RoundBenefit();  // ↳ Die Zahlungsdifferenz zweier Runden an der vereinbarten Menge prüfen.
         ChangedBid();  // ↳ Prüft den Fehlerweg vor der regulären Zahlung.
         var (v,a)=Context();  // ↳ Setzt var (v,a) auf Context()
         var before=ValleyStore.Encode(v);  // ↳ Initialisiert before mit ValleyStore.Encode(v)

@@ -21,7 +21,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             decimal unit=ListPrice(SeedOf(line.Key),1),list=ListPrice(line.Key,line.Units);  // ↳ Nutzt sowohl den regulären Einzelpreis als auch die bestehende Staffel je Position.
             List<(string Label,decimal Price)> steps=[($"{units} × {Euro.Show(unit)}"+(bulk?" einzeln":""),unit*units),  // ↳ Beginnt vor jedem Abzug.
                 (bulk?"Mengenrabatt je Sechserpack":"Mengenrabatt",list)];  // ↳ Der Rabatt für zwei Packungen wird aus zweimal sechs Portionen berechnet.
-            if(BargainFor(line.Key) is {} b)steps.Add(($"{(b.Clearance?"Saisonschluss":"Angebot")} −{b.Percent} %",line.Price));  // ↳ Nur die wirksame Aktion mindert den bereits gestaffelten Preis.
+            if(BargainFor(line.Key) is {} b)steps.Add(($"{(b.ShelfKey!=null?"Restposten":b.Clearance?"Saisonschluss":"Angebot")} −{b.Percent} %",line.Price));  // ↳ Trennt die Regalaktion vom Nachlass des Lieferanten.
             result.Add(RouteParts(steps));  // ↳ Zeigt Differenzen in Cent und lässt wirkungslose Schritte weg.
         }  // ↳ Ende der Warenkorbpositionen.
         return result;  // ↳ Ändert weder Regal, Einkaufsliste noch Kasse.
@@ -56,8 +56,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     // Der angebotene Liefervertrag (DealQuote) zum heutigen Tag. Ein laufender Vertrag behält seinen Preis
     // aus dem Tag der Unterschrift und wird hier nicht neu gerechnet.
     public IReadOnlyList<PricePart> DealQuoteParts(string k)=>DealQuoteParts(k,DealCycle.Standard);  // ↳ Behält den bisherigen Preisvergleich für die Standardfolge.
-    public IReadOnlyList<PricePart> DealQuoteParts(string k,DealCycle schedule,int grade=1,int? quantity=null){  // ↳ Der Rechenweg beginnt beim Angebot der gewählten Mindestgüte.
-        var terms=DealQuote(k,schedule,schedule.PartialFrom.HasValue,grade,quantity);  // ↳ Die Mindestabholung setzt Teilmengen voraus und verändert den Stückpreis nicht.
+    public IReadOnlyList<PricePart> DealQuoteParts(string k,DealCycle schedule,int grade=1,int? quantity=null,string? buyer=null){  // ↳ Der Rechenweg beginnt beim Angebot der gewählten Mindestgüte.
+        var terms=DealQuote(k,schedule,schedule.PartialFrom.HasValue,grade,quantity,buyer);  // ↳ Die Mindestabholung setzt Teilmengen voraus und verändert den Stückpreis nicht.
         return terms.Buyer==""?[]:RewardParts(k,terms.Units,terms.Grade,terms.Buyer,F.World.Relations.GetValueOrDefault(terms.Buyer));  // ↳ Liefert je nach terms.Buyer=="" entweder [] oder RewardParts(k…
     }  // ↳ Ende von DealQuoteParts
 

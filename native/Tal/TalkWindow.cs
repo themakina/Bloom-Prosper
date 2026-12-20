@@ -19,6 +19,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     bool staleOffer;  // ↳ Legt staleOffer vom Typ bool an
     IReadOnlyList<PricePart> talkRows=[];  // ↳ Bewahrt nur die geöffnete Rechnung der laufenden Gesprächsrunde.
     internal IReadOnlyList<PricePart> TalkPriceView=>talkRows;  // ↳ Stellt der Bedienprobe die im Fenster verwendeten Centbeträge bereit.
+    internal decimal? ProposedDifference=>talkRows.Count>0&&talk?.PriorUnit is decimal old&&talk.Pick is {} bid?bid.Total-old*talk.Ask.Count:null;  // ↳ Gegenüber dem unmittelbar vorigen Gebot für genau dieselbe Menge.
     void ShowTalkPrice(OptionNote bid,int count){  // ↳ Zeigt die ausgewählte Antwort ohne Zusage oder neue Modellanfrage.
         T("So entsteht das Gebot",647,215,460,24,Ink,false,true);  // ↳ Ordnet die Rechnung dem sichtbaren Gebot zu.
         LinkButton(1120,192,245,46,"Zum Gespräch",()=>talkRows=[]);  // ↳ Behält beim Zurückkehren die Runde und den Eingabeentwurf.
@@ -26,8 +27,30 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         int y=DrawPriceRows(talkRows,647,294,748,22);  // ↳ Nutzt die gemeinsame Darstellung für Grundpreis, Zuschläge und Mengenanteil.
         T($"Bei Übergabe   ·   {count} × {Euro.Show(bid.Unit)}",653,y+9,518,19,Ink,false,true);  // ↳ Erklärt den gebotenen Stückpreis unabhängig von der noch nicht gesendeten Eingabe.
         T(Euro.Show(bid.Total),1195,y+9,194,19,Green,false,true,true);  // ↳ Übernimmt die Gesamtsumme direkt aus dem geprüften Angebot.
-        T("Du hast noch nichts zugesagt.",653,y+47,728,16,Fade);  // ↳ Verdeutlicht die unverbindliche Ansicht.
+        string comparison=ProposedDifference is decimal change?$"Vorher {Euro.Show(bid.Total-change)} · Unterschied {Cash(change)} · noch keine Zusage":"Du hast noch nichts zugesagt.";  // ↳ Die Differenz ist kein Erlös und keine weitere Preiszeile.
+        T(comparison,653,y+47,728,16,Fade);  // ↳ Der Vergleich verändert die Summe der Preiszeilen nicht.
     }  // ↳ Ende der Gesprächsrechnung.
+    internal IReadOnlyList<(int Actor,OptionNote Bid)>? OtherOffers {get;private set;}  // ↳ Nur das geöffnete Vergleichsfenster hält die zusätzlichen Erstgebote.
+    void CompareOffers(BloomTicket ticket,IReadOnlyList<(int Actor,OptionNote Bid)> offers){  // ↳ Den laufenden Preis mit echten Erstrunden weiterer Haushalte vergleichen.
+        T("Andere Haushalte",647,215,460,24,Ink,false,true);  // ↳ Die linke Spalte bleibt beim ursprünglichen Haushalt.
+        LinkButton(1120,192,245,46,"Zum Gespräch",()=>OtherOffers=null);  // ↳ Die ursprüngliche Runde und ihren Preisentwurf behalten.
+        T($"Aktuelles Gebot   ·   {Euro.Show(ticket.Pick!.Total)} für {ticket.Ask.Count} Stück",647,267,755,21,Green,false,true);  // ↳ Vergleichbare Summen mit identischer Menge.
+        Hint("Gleiche Güte und letzter übermittelter Preiswunsch. Jeder Haushalt beginnt mit seinem eigenen klassischen Erstgebot.",647,308,735,Fade,17,24);  // ↳ Eingabefelder ohne Übermittlung bleiben privat.
+        if(offers.Count==0)Hint("Kein weiteres lieferbares Erstgebot innerhalb deiner Hofgrenzen.",647,399,730,Ink,19,25);  // ↳ Keine erfundenen Vergleichswerte.
+        int y=394;  // ↳ Platz für bis zu drei weitere Haushalte.
+        foreach(var (actor,bid) in offers){  // ↳ Nur die beim Öffnen geprüften Vergleichswerte zeichnen.
+            T(S.People[actor].Name,647,y,271,19,Ink,false,true);  // ↳ Dieselbe Person wie im Kundenbuch.
+            T(Euro.Show(bid.Total),923,y,197,20,Green,false,true,true);  // ↳ Gesamtbetrag vor dem Wechsel zeigen.
+            T($"{Euro.Show(bid.Unit)} je Stück   ·   {bid.Metres:0.#} m   ·   ca. {Math.Ceiling(bid.Minutes)} Min.",647,y+34,481,16,Fade);  // ↳ Tatsächliche Strecke und Zeit des möglichen Verkaufs.
+            Button(1144,y-17,245,56,"Gespräch wechseln",()=>{  // ↳ Keine Zusage durch den Preisvergleich.
+                if(talk!=ticket||OtherOffers!=offers)return;  // ↳ Keine Aktion aus einer verlassenen Ansicht.
+                if(V.Brain.SwitchBuyer(ticket,actor,bid) is {} next){StartRound(next);return;}  // ↳ Neu prüfen und mit dem gewählten Haushalt beginnen.
+                OtherOffers=null;staleOffer=true;reply="Gebot abgelaufen. Bitte erneut anfragen.";  // ↳ Bei Änderungen weder Ersatzpreis noch Auftrag einsetzen.
+            },control:"Haushalt wechseln "+actor,advice:"Neue erste Runde ohne Zusage oder Absage. Dein ungesendeter Entwurf entfällt.");  // ↳ Die Konsequenz vor der Auswahl erklären.
+            y+=97;  // ↳ Die nächste Zeile bleibt auch bei vergrößerter Schrift getrennt.
+        }  // ↳ Ende der tatsächlichen Angebote.
+        Hint("Ein Wechsel beendet dieses Gespräch ohne Absage oder Verkauf. Ein noch nicht gesendeter Entwurf entfällt.",647,706,733,Fade,17,24);  // ↳ Ausdrückliche Zusage bleibt im regulären Gespräch.
+    }  // ↳ Keine fremden Gebote im Modellkontext.
     void BeginTalk(int stall,int actor,decimal unit){  // ↳ Definiert die Aktion BeginTalk
         var t=V.Brain.Prepare(new(NeighbourBid.Key,actor,stall,chosen,grade,App.Amount,unit,App.Staff));  // ↳ Initialisiert t mit V.Brain.Prepare(new(NeighbourBid.Key,actor…
         if(t!=null)StartRound(t);  // ↳ Ruft StartRound mit t auf, falls t!=null
@@ -37,6 +60,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         reply="Klassische Auswertung";  // ↳ Setzt reply auf "Klassische Auswertung"
     }  // ↳ Ende von CancelTurn
     void StartRound(BloomTicket t){  // ↳ Definiert die Aktion StartRound
+        OtherOffers=null;  // ↳ Kein Vergleich aus einer früheren Runde oder einem anderen Hof.
         talkRows=[];  // ↳ Verwirft die Preiszeilen der vorherigen Runde.
         CancelTurn();talk=t;staleOffer=false;tone=recommendation="";  // ↳ Ruft CancelTurn auf
         suggestedPrice=null;  // ↳ Ein neuer Haushalt bekommt keine Empfehlung aus der vorherigen Runde.
@@ -67,6 +91,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         QueueRedraw();  // ↳ Ruft QueueRedraw auf
     }  // ↳ Ende von PollTalk
     void CloseMind(){  // ↳ Schließt die offene Beratung.
+        OtherOffers=null;  // ↳ Kein Vergleich aus einer früheren Runde oder einem anderen Hof.
         talkRows=[];  // ↳ Entfernt die Preisansicht auch bei einem Wechsel des Hofs.
         StopBenchmark();  // ↳ Schließt auch die laufende Geräteprüfung.
         EndCounsel();LeaveNames();ForgetOpinion();ForgetAmends();ClearPlanner();talk=null;mindOpen=false;forgetPrompt=false;amendsText=forgetHabit="";  // ↳ Ruft ForgetOpinion auf
@@ -89,14 +114,20 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         var prior=V.Experience(a.Actor);  // ↳ Initialisiert prior mit V.Experience(a.Actor)
         T("Aus bisherigen Gesprächen",184,504,380,20,Milk,false,true);  // ↳ Zeichnet den Text „Aus bisherigen Gesprächen“
         Hint(prior==null?"Kein Verlauf verfügbar.":$"{prior.Sales} Übergaben · {prior.Refusals} Absagen · {prior.Interrupted} abgebrochene Wege. Bezahlt wurden {Euro.Show(prior.Paid)}.",184,545,374,Sub,18,26);  // ↳ Ruft Hint auf
-        T("Deine Preisvorstellung",184,672,390,18,Sub);  // ↳ Zeichnet den Text „Deine Preisvorstellung“
-        T(a.Ask>0?Euro.Show(a.Ask)+" je Stück":"Offen für ein Gebot",184,722,390,25,Milk,false,true);  // ↳ Ruft T auf
+        T("Deine Preisvorstellung",184,656,390,18,Sub);  // ↳ Platz für einen freiwilligen Vergleich lassen.
+        T(a.Ask>0?Euro.Show(a.Ask)+" je Stück":"Offen für ein Gebot",184,696,390,23,Milk,false,true);  // ↳ Weiterhin nur den bereits übermittelten Preis zeigen.
         if(!ticket.Available||ticket.Pick is not {} bid){  // ↳ Führt den Zweig aus, wenn !ticket.Available||ticket.Pick is not {}…
             T("Heute kein Gebot",651,252,741,28,Rust,false,true);  // ↳ Zeichnet den Text „Heute kein Gebot“
             Hint(q.Block+" "+q.Next,651,316,717,Ink,21,31);  // ↳ Ruft Hint auf
             return;  // ↳ Beendet den Aufruf
         }  // ↳ Ende von Bedingung !ticket.Available||ticket.Pick…
         if(talkRows.Count>0){ShowTalkPrice(bid,a.Count);return;}  // ↳ Während der Erklärung bleiben Eingabe und Versand ausgeblendet.
+        if(OtherOffers is {} offers){CompareOffers(ticket,offers);return;}  // ↳ Preisvergleich statt Eingabe und Verkaufsbestätigung.
+        if(suggestion==null&&!staleOffer)Button(184,716,383,48,"Andere Gebote",()=>{  // ↳ Die zusätzlichen Wege ausschließlich auf Wunsch berechnen.
+            if(ticket!=talk||suggestion!=null)return;  // ↳ Eine noch laufende Beratung nicht unterbrechen.
+            OtherOffers=V.Brain.OtherBids(ticket);  // ↳ Nur den zuletzt übermittelten Wunschpreis vergleichen.
+            if(OtherOffers==null){staleOffer=true;reply="Gebot abgelaufen. Bitte erneut anfragen.";}  // ↳ Eine veraltete Runde bleibt gesperrt.
+        },dark:true,advice:"Weitere Haushalte, Gesamtbeträge und Lieferwege für dieselbe Menge vergleichen.");  // ↳ Zugang auch im Empfehlungsmodus.
         bool waiting=suggestion!=null;  // ↳ Initialisiert waiting mit suggestion!=null
         string pre=tone=="warm"?"Danke für das Angebot! ":tone=="careful"?"Ich muss gut rechnen. ":"";  // ↳ Initialisiert pre mit je nach tone=="warm" entweder "Danke für das… oder tone=="careful"?"…
         T(waiting?"Der lokale Dienst prüft die Optionen …":reply,647,215,733,17,staleOffer?Rust:Green);  // ↳ Ruft T auf

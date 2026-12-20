@@ -110,11 +110,14 @@ public sealed partial class BloomHub  // ↳ Definiert die Klasse BloomHub
 {  // ↳ Beginn von BloomHub
     public string? MarketBlock(BloomTicket ticket,OptionNote offer){  // ↳ Die angezeigte Grenze wird beim Buchen anhand desselben Angebots erneut geprüft.
         if(ticket.Owner!=this||ticket.Spec.Id!=NeighbourBid.Key||!ticket.State.Options.Contains(offer))return "Bitte das Gebot erneut öffnen.";  // ↳ Keine Auskunft über fremde Höfe.
+        return MarketBlock(ticket.Ask,ticket.State,offer);  // ↳ Für Vergleich und Bestätigung dieselben Grenzen verwenden.
+    }  // ↳ Der Vergleich erzeugt keine weiteren Buchungsfreigaben.
+    string? MarketBlock(Intention ask,Snapshot state,OptionNote offer){  // ↳ Nur fachlich geprüfte Varianten bewerten.
         if(world.Policy("market").Limits is not {} limits)return null;  // ↳ Bestehende Höfe ohne eigene Grenzwerte unverändert behandeln.
-        var ask=ticket.Ask;var used=world.NegotiatedVolume();  // ↳ Der Käuferetat bleibt vom Verkaufsrahmen des Hofs getrennt.
+        var used=world.NegotiatedVolume();  // ↳ Bereits bezahlte Beträge des aktuellen Hofs verwenden.
         if(offer.Unit<limits.Floor)return $"Mindestpreis {Euro.Show(limits.Floor)} je Stück unterschritten.";  // ↳ Der Preis stammt aus dem geprüften Gebot.
         if(limits.Deviation<100){  // ↳ Hundert steht für eine ausgeschaltete Abweichungsgrenze.
-            decimal baseline=ticket.State.Options.Single(x=>x.Id==ticket.State.Native).Unit;  // ↳ Referenz ist immer das klassische Gebot derselben Runde.
+            decimal baseline=state.Options.Single(x=>x.Id==state.Native).Unit;  // ↳ Jeder Haushalt besitzt ein eigenes klassisches Gebot.
             if(Math.Abs(offer.Unit-baseline)*100>baseline*limits.Deviation)return $"Mehr als {limits.Deviation} % vom klassischen Gebot {Euro.Show(baseline)} entfernt.";  // ↳ Die Grenze ohne Rundung am Prozentwert prüfen.
         }  // ↳ Ein anderer Gegenpreis erzeugt eine eigene geprüfte Runde.
         if(limits.Keep>0&&world.AvailableStock(ask.Item,ask.Grade)-ask.Count<limits.Keep)return $"Für diese Güte müssen {limits.Keep} Stück frei bleiben.";  // ↳ Reservierte Ware nicht als freien Rest zählen.
@@ -123,6 +126,24 @@ public sealed partial class BloomHub  // ↳ Definiert die Klasse BloomHub
         if(limits.Weekly>0&&used.Week+offer.Total>limits.Weekly)return $"Wochenrahmen reicht nicht. Frei sind {Euro.Show(Math.Max(0,limits.Weekly-used.Week))}.";  // ↳ Auch nach Kürzung oder Löschen der Erinnerung wirksam.
         return null;  // ↳ Die anschließende Fachprüfung prüft Weg und Ware.
     }  // ↳ Eine Warnung sperrt nur die betreffende Verhandlungszusage.
+    static Intention FirstOffer(Intention ask,int actor)=>ask with{Actor=actor,Round=0,Previous=0};  // ↳ Nur den vom Spieler genannten Wunsch weiterverwenden.
+    public IReadOnlyList<(int Actor,OptionNote Bid)>? OtherBids(BloomTicket ticket){  // ↳ Ein Klick fragt weitere erreichbare Haushalte zu denselben Waren.
+        if(ticket.Spec.Id!=NeighbourBid.Key||!Validate(ticket,ticket.Selected,false).Ok||catalog.Find(ticket.Spec.Id) is not NeighbourBid adapter)return null;  // ↳ Ein abgelaufenes Gespräch liefert keinen neuen Preisvergleich.
+        List<(int Actor,OptionNote Bid)> bids=[];  // ↳ Vergleichswerte ohne Reservierung und ohne weitere Vorgänge im Freigabespeicher.
+        for(int actor=2;actor<=5;actor++){  // ↳ Dieselben vier Haushalte wie im persönlichen Handel.
+            if(actor==ticket.Ask.Actor)continue;  // ↳ Den eigenen Haushalt nicht als Konkurrenz zählen.
+            var ask=FirstOffer(ticket.Ask,actor);var view=adapter.Read(world,ask);  // ↳ Jede Gegenpartei beginnt ohne fremde Preisvorgeschichte.
+            if(view.Block!=""||view.Options.FirstOrDefault(o=>o.Id==view.Native) is not {} offer)continue;  // ↳ Nur tatsächlich angebotene Preise anzeigen.
+            if(MarketBlock(ask,view,offer)==null&&adapter.Check(world,ask,offer).Ok)bids.Add((actor,offer));  // ↳ Menge, Weg, Geld und Hofgrenzen prüfen.
+        }  // ↳ Nur erreichbare Alternativen aufnehmen.
+        return bids.OrderByDescending(b=>b.Bid.Total).ThenBy(b=>b.Bid.Minutes).ToArray();  // ↳ Bei gleichem Erlös zuerst die kürzere Lieferung zeigen.
+    }  // ↳ Eine leere Liste unterscheidet sich von einem ungültigen Ausgangsgebot.
+    public BloomTicket? SwitchBuyer(BloomTicket current,int actor,OptionNote seen){  // ↳ Erst nach einem bewussten Wechsel die neue Runde eröffnen.
+        if(current.Spec.Id!=NeighbourBid.Key||actor==current.Ask.Actor||actor is <2 or >5||!Validate(current,current.Selected,false).Ok)return null;  // ↳ Kein fremder oder bereits geschlossener Vorgang.
+        var next=Prepare(FirstOffer(current.Ask,actor));  // ↳ Die aktuellen Werte des gewählten Haushalts erneut berechnen.
+        if(next?.Pick is not {} offer||seen!=offer||MarketBlock(next,offer)!=null||!Validate(next,next.Selected,false).Ok)return null;  // ↳ Geänderte Beträge oder Wege nicht still übernehmen.
+        current.Consumed=true;valid.Remove(current.Code);return next;  // ↳ Keine Absage buchen und nur das alte Gespräch beenden.
+    }  // ↳ Der neue Haushalt wartet auf eine gesonderte Entscheidung.
     public OptionNote? RecommendBid(BloomTicket ticket,string? local=null){  // ↳ Eine Empfehlung ist ein Vorschlag zum Weiterverhandeln ohne Festlegung des Haushalts.
         if(ticket.Spec.Id!=NeighbourBid.Key||world.Policy("market") is not {Mode:Assistance.Recommendation,Permission:>=Authority.Propose}||  // ↳ Reine Leserechte reichen für eine Empfehlung nicht aus.
             !Validate(ticket,ticket.State.Native,false).Ok)return null;  // ↳ Veraltete Preisstände nicht empfehlen.
@@ -139,6 +160,7 @@ public sealed partial class BloomHub  // ↳ Definiert die Klasse BloomHub
         var ask=previous.Ask with{Round=previous.Ask.Round+1,Previous=previous.Pick!.Unit,Ask=unit};  // ↳ Initialisiert ask mit eine Kopie von previous.Ask mit angepassten Werten
         var next=Prepare(ask);  // ↳ Initialisiert next mit Prepare(ask)
         if(next==null||!next.Available)return null;  // ↳ Liefert null, falls next==null||!next.Available
+        next.PriorUnit=previous.Pick!.Unit;  // ↳ Den geprüften Stückpreis der Vorstufe behalten, bei Haushaltswechsel beginnt eine neue Folge.
         previous.Consumed=true;valid.Remove(previous.Code);  // ↳ Setzt previous.Consumed auf true
         return next;  // ↳ Liefert next
     }  // ↳ Ende von Counter

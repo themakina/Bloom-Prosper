@@ -62,9 +62,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         RangeField("opacity","Deckkraft",312,367,448,p.Opacity,75,100,x=>p.Opacity=x,"%");  // ↳ Ruft RangeField auf
         RangeField("mapalpha","Kartenebenen",312,419,448,p.Overlay,20,100,x=>p.Overlay=x,"%");  // ↳ Ruft RangeField auf
         Choice("dock",312,478,448,["Links andocken","Frei verschieben","Rechts andocken"],p.Dock+1,x=>p.Dock=x-1,"Ziehe die Titelleiste bis an den Bildschirmrand.");  // ↳ Ruft Choice auf
-        Toggle("contrast",312,535,448,"Hoher Kontrast und deckende Fenster",p.Contrast,x=>p.Contrast=x,"Verstärkt Sekundärtexte und verdeckt den Hintergrund.");  // ↳ Ruft Toggle auf
-        Toggle("motion",312,581,448,"Weniger Bewegung",p.Still,x=>p.Still=x,"Verkürzt Fenster- und Kamerafahrten.");  // ↳ Ruft Toggle auf
-        Toggle("quiet",312,627,448,"Hinweistöne stumm",p.Quiet,x=>p.Quiet=x,"Lässt Natur- und Arbeitsgeräusche eingeschaltet.");  // ↳ Ruft Toggle auf
+        Toggle("contrast",312,526,448,"Hoher Kontrast und deckende Fenster",p.Contrast,x=>p.Contrast=x,"Verstärkt Sekundärtexte und verdeckt den Hintergrund.");  // ↳ Ruft Toggle auf
+        Toggle("motion",312,569,448,"Weniger Bewegung",p.Still,x=>p.Still=x,"Verkürzt Fenster- und Kamerafahrten.");  // ↳ Ruft Toggle auf
+        Toggle("quiet",312,612,448,"Hinweistöne stumm",p.Quiet,x=>p.Quiet=x,"Lässt Natur- und Arbeitsgeräusche eingeschaltet.");  // ↳ Ruft Toggle auf
+        Toggle("work-list",312,655,448,"Ausführliche Arbeitsliste",p.DetailedJobs,x=>p.DetailedJobs=x,"Im Arbeitsplan alle Aufträge mit Reihenfolge und Ziel durchblättern.");  // ↳ Das Profil bestimmt die erste Ansicht.
         DrawLine(new(790,206),new(790,675),Line,2);  // ↳ Ruft DrawLine auf
         T("Schnellzugriff",823,219,440,22,Ink,false,true);  // ↳ Zeichnet den Text „Schnellzugriff“
         var actions=Main.Actions;  // ↳ Initialisiert actions mit Main.Actions

@@ -65,6 +65,12 @@ static class DealTests  // ↳ Definiert die Klasse DealTests
             var loaded=ReadOutlet(Reload(farm));  // ↳ Rekonstruiert die Vorschau aus der gespeicherten Vereinbarung.
             Check(rows.SequenceEqual(loaded.Pickups)&&(loaded with{Pickups=rows})==plan,"Gleiche Abholvorschau nach Laden");  // ↳ Prüft alle Einzelwerte und Gesamtsummen.
         }  // ↳ Ende der beiden Freigaben.
+        var two=Reload(empty);Good(two.RememberSowing(small,"pea",0));  // ↳ Zwei Erbsen und zwei voneinander getrennte Einzeltermine in der Frischezeit.
+        string buyer=Valley.DealBuyer("pea")!;  // ↳ Verwendet den tatsächlichen Abnehmer der Kultur.
+        Good(two.SignDeal(two.DealQuote("pea",new(1,7){Start=4},quantity:1,buyer:buyer)));  // ↳ Ein Stück am Reifetag.
+        Good(two.SignDeal(two.DealQuote("pea",new(1,7){Start=5},true,quantity:2,buyer:buyer)));  // ↳ Am Folgetag kann nur das zweite Stück angeboten werden.
+        var shared=ReadOutlet(Reload(two));  // ↳ Kein bereits zugeteiltes Stück steht nach dem Laden nochmals zur Verfügung.
+        Check(shared is {Allocated:2,Unsecured:0,Required:3}&&shared.Pickups.Select(p=>p.Planned).SequenceEqual([1,1]),"Zwei Erbsen über zwei Verträge nur einmal verplanen");  // ↳ Die offene Menge gehört genau dem zweiten Termin.
         var gated=Reload(empty);Good(gated.RememberSowing(small,"pea",0));  // ↳ Dieselben zwei Erbsen brauchen bei einer Mindestzahl von drei weitere Ware.
         Good(gated.SignDeal(gated.DealQuote("pea",new(3,1){PartialFrom=3},true)));  // ↳ Alle drei Termine verwenden dieselbe Schwelle.
         var loose=ReadOutlet(Reload(gated));  // ↳ Die Schwelle muss den gespeicherten Saatplan erreichen.
@@ -527,11 +533,67 @@ static class DealTests  // ↳ Definiert die Klasse DealTests
         }  // ↳ Ende der Abrechnungsvarianten.
         Console.WriteLine("OK ABHOLMENGE · 1 bis 8 je Abend, erste Lücke, Preisaufschlüsselung, zwei Abende mit und ohne Teilmenge nach Laden");  // ↳ Nur nach vollständiger Kassenprüfung ausgeben.
     }  // ↳ Ende der Mengenprobe.
+    static void ParallelPickups(){  // ↳ Zwei Betriebe verlangen dieselbe Ware an abwechselnden Abenden.
+        const string k="pumpkin";var v=Valley.Create(263);v.F.Money=200;Supply(v,k,5,1);  // ↳ Fünf Kürbisse decken zwei volle und eine halbe Abholung.
+        var mill=v.DealQuote(k,new(2,2){Start=2},true,quantity:2,buyer:"mill");  // ↳ Die später fällige Mühle unterschreibt zuerst.
+        Check(mill.Ok&&mill.First==3&&mill.Last==5&&mill.FirstGap==null&&!v.DealQuote(k,mill.Schedule,buyer:"cafe").Ok,"Nur passende Abnehmer");  // ↳ Ein anderer Betrieb ohne Interesse darf nicht zugreifen.
+        Good(v.SignDeal(mill));var raw=ValleyStore.Encode(v);  // ↳ Die erste Unterschrift darf durch die zweite nicht ersetzt werden.
+        var conflict=v.DealQuote(k,new(2,2){Start=2},quantity:2,buyer:"inn");  // ↳ Der einzige Hausabholbeleg des Abends ist bereits vergeben.
+        Check(!conflict.Ok&&conflict.Block.Contains("Tag 3")&&!v.SignDeal(conflict,true).Ok,"Bereits besetzter Übergabeabend");  // ↳ Auch eine Risikobestätigung übergeht keine belegte Rampe.
+        var inn=v.DealQuote(k,new(2,2){Start=1},quantity:2,buyer:"inn");  // ↳ Ein früherer Abend darf die spätere Ware nur nach einem ausdrücklichen Hinweis binden.
+        Check(inn.Ok&&inn.Price!=mill.Price&&inn.DisplacedDay==5&&inn.DisplacedUnits==1&&!v.SignDeal(inn).Ok&&raw.SequenceEqual(ValleyStore.Encode(v)),"Frühere Zusage gefährdet die Mühle");  // ↳ Der erste Fehlabend der Mühle bleibt bis zur Bestätigung unverändert.
+        Good(v.SignDeal(inn,true));v=Reload(v);  // ↳ Die echte Freigabe bindet beide Abnehmer und beide Preisbelege.
+        var both=v.Contracts.ToArray();var rows=both.SelectMany(d=>v.RemainingDealWeeks(d)).OrderBy(r=>r.Day).ToArray();  // ↳ Gemeinsamer Zeitstrahl aus den getrennten Vertragstabellen.
+        Check(both.Length==2&&both[0].Buyer=="inn"&&both[1].Buyer=="mill"&&rows.Select(r=>r.Evening.Stock).SequenceEqual([5,3,1,1])&&  // ↳ Bei fehlender Vollmenge bleibt ein Stück für den anderen Abnehmer.
+            rows.Select(r=>r.Evening.ExpectedPickup).SequenceEqual([2,2,0,1])&&v.DealPriority().Risk?.Day==4,"Keine Mehrfachnutzung nach Laden");  // ↳ Fünf Stück werden höchstens einmal verbraucht.
+        var surplus=Reload(v);Supply(surplus,k,4,1);  // ↳ Neun Stück stehen vier Lieferungen zu je zwei gegenüber.
+        var offer=surplus.Offer(surplus.Market.Id,k,1,2)!;var risk=surplus.TradeDealRisk(offer);  // ↳ Zwei Stück aus dem Haus lassen die Mühle am letzten Termin zu kurz kommen.
+        Check(offer.Units==2&&risk.Warning.Contains("Tag 5")&&risk.Reduced==1&&surplus.TradeDealRisk(surplus.Offer(surplus.Market.Id,k,1,1)!).Warning=="","Nur ein freies Stück neben den vier Zusagen");  // ↳ Der Markt darf die gleiche Ware nicht zweimal als frei bewerten.
+        string Text(SupplyDeal d)=>System.Text.Json.JsonSerializer.Serialize(d,Data.Json);  // ↳ Bearbeitet nur den zweiten Preisbeleg im gespeicherten Hof.
+        var image=ValleyStore.Encode(v);var later=Reload(v).Contracts.Last();string original=Text(later);  // ↳ Die Zusatzliste enthält die Mühle.
+        later.Next=2;later.Cycle=later.Schedule with{Start=1};later.Rate=later.Rate! with{Cycle=later.Cycle};  // ↳ Beide Verträge wären einzeln plausibel, teilen aber dieselben Abende.
+        try{ValleyStore.Decode(MigrationTests.Edit(image,original,Text(later),"BPTAL02\n"));Check(false,"Doppelt belegter Hausabend geladen");}  // ↳ Die kombinierte Ladeprüfung muss das trotz zweier passender Einzelbelege ablehnen.
+        catch(InvalidDataException e)when(e.Message.Contains("(Liefervertrag)")){}  // ↳ Nur der erwartete Widerspruch am Vertragskalender gilt.
+        var duplicate=Reload(v);duplicate.S.FurtherDeals!.Add(duplicate.Deal!);Reject(duplicate);  // ↳ Keine zusätzlichen Termine durch mehrfache Referenzen beim Speichern.
+        var changed=Reload(v);changed.S.FurtherDeals![0].Price+=.01m;Reject(changed);Check(!changed.Finish().Ok,"Geänderte zweite Zusage");  // ↳ Auch eine spätere Abholung ist vor Tagesabschluss geschützt.
+        Good(v.Finish());v=Reload(v);decimal money=v.F.Money;  // ↳ Noch keine Bewegung vor dem ersten Abholtag.
+        foreach(var (buyer,taken,price,fee) in new[]{("inn",2,inn.Price,0m),("mill",2,mill.Price,0m),("inn",0,0m,inn.Penalty),("mill",1,mill.Price/2,mill.Penalty)}){  // ↳ Vergleich mit unabhängig erwarteten Tageswerten.
+            Check(v.Deal is {} due&&due.Next==v.F.Day&&due.Buyer==buyer,"Richtiger nächster Abnehmer");  // ↳ Nicht die Reihenfolge der Unterschriften entscheidet.
+            int stock=v.Stock;Good(v.Finish());v=Reload(v);money+=price-fee;  // ↳ Nach jedem Wechsel auf dem gespeicherten Hof weiterspielen.
+            Check(v.Stock==stock-taken&&v.F.Money==money&&Booked(v,"Lieferungen",true)==price&&Booked(v,"Vertragsstrafe",false)==fee&&Booked(v,"Vertragsbonus",true)==0,"Abrechnung "+buyer);  // ↳ Weder doppelter Ertrag noch zweite Strafe.
+        }  // ↳ Ende der vier Übergaben.
+        Check(v.Deal==null&&v.S.FurtherDeals==null&&v.Stock==0,"Beide Zusagen beendet");  // ↳ Kein leerer Zusatzbestand im Speicherformat.
+        Console.WriteLine("OK PARALLELABHOLUNG · Gasthaus und Mühle, fünf Kürbisse, Abholungen 2, 2, 0, 1, belegter Abend, bestätigte Lücke, getrennte Preise und Strafen nach Laden");  // ↳ Eindeutiger Nachweis beider Preiswege.
+    }  // ↳ Ende der parallelen Abholprüfung.
+    static void WideDates(){  // ↳ Vergleicht jede angebotene Kombination und spielt die Grenzen über echte Abholungen.
+        const string k="tomato";var farm=Valley.Create(263);farm.F.Money=200;  // ↳ Die Höfe beginnen bei demselben Markt und Geldstand.
+        var original=ValleyStore.Encode(farm);var standard=farm.DealQuote(k);int count=0;  // ↳ Nur der Termin ändert sich zwischen den Angeboten.
+        for(int lead=1;lead<=28;lead++)for(int events=1;events<=4;events++)for(int gap=1;gap<=28;gap++){  // ↳ Prüft auch beliebige ungerade Abstände zwischen den Wochen.
+            if(events==1&&gap!=7)continue;  // ↳ Ein einzelner Abend hat kein wählbares Intervall.
+            var cycle=new DealCycle(events,gap){Start=lead==3?null:lead};var plan=farm.DealQuote(k,cycle);  // ↳ Drei Tage bleiben die eindeutige historische Vorgabe.
+            Check(plan.Ok&&plan.First==1+lead&&plan.Last==1+lead+(events-1)*gap&&plan.Price==standard.Price&&plan.Weeks.Count==events&&  // ↳ Der gleiche Festpreis gilt vom morgigen Abend bis zum längsten Angebot.
+                plan.Weeks.Select((w,i)=>w.Day==1+lead+i*gap).All(x=>x),"Unstimmige Terminreihe "+cycle);count++;  // ↳ Jeder Zwischentermin ist wichtig, auch bei gedeckter Gesamtsumme.
+        }  // ↳ Ende des Angebotsvergleichs.
+        Check(count==2380&&original.SequenceEqual(ValleyStore.Encode(farm)),"Alle Terminvarianten ohne Buchung");  // ↳ 28 erste Abende mit je einem Einzeltermin und 84 mehrteiligen Folgen.
+        foreach(int days in new[]{1,8,15,28}){  // ↳ Untergrenze, beide Seiten der zweiten Woche und äußerster Abholtag.
+            var v=ValleyStore.Decode(original);var cycle=new DealCycle(4,days){Start=days,PartialFrom=2};  // ↳ Auch die neu vereinbarte Teilgrenze muss bis zum letzten Tag erhalten bleiben.
+            var q=v.DealQuote(k,cycle,true,quantity:3);Good(v.SignDeal(q));  // ↳ Drei Tomaten je Termin zu einem heute vereinbarten Stückpreis.
+            for(int i=1;i<=4;i++){  // ↳ Bis zur letzten Abholung darf es weder einen verfrühten Bonus noch eine Fehlbuchung geben.
+                int due=1+i*days;while(v.F.Day<due)Good(v.Finish());  // ↳ Verwendet den echten Tageswechsel einschließlich aller Jahreszeiten.
+                v=Reload(v);Check(v.Deal is {} d&&d.Schedule==cycle&&d.Next==due&&d.Done==i-1&&d.Missed==0&&v.F.Money==200+(i-1)*q.Price,"Frist vor Abholung "+due);  // ↳ Am längsten Termin liegt die Zusage genau 112 Tage zurück.
+                Supply(v,k,3,1);Good(v.Finish());v=Reload(v);  // ↳ Frische Ware kommt erst am fälligen Tag und wird nur einmal abgeholt.
+                Check(v.DealStock(k,1)==0&&Booked(v,"Lieferungen",true)==q.Price&&Booked(v,"Vertragsbonus",true)==(i==4?q.Bonus:0)&&  // ↳ Der Markt der neuen Jahreszeit darf die Rate nicht verändern.
+                    v.F.Money==200+i*q.Price+(i==4?q.Bonus:0),"Festpreis bis zur letzten Abholung "+due);  // ↳ Beide Buchungen fließen auf den Cent in die Hofkasse.
+            }  // ↳ Ende der echten Abholungen.
+            Check(v.Deal==null,"Vertrag nach vier Abholungen beendet");  // ↳ Ein abgeschlossenes Angebot läuft auch nach Laden nicht weiter.
+        }  // ↳ Ende des Fristenvergleichs.
+        Console.WriteLine("OK LANGFRIST · 2.380 Terminfolgen, Vorlauf und Abstand 1, 8, 15 und 28 Tage, vier Festpreiszahlungen und ein Bonus bis Tag 113 nach Laden");  // ↳ Meldet nur die belegten Zahlungsfolgen.
+    }  // ↳ Ende der Prüfung über den längsten Belegzeitraum.
     static void FirstDates(){  // ↳ Ergänzt die 22 bisherigen Folgen mit drei Tagen Vorlauf um alle späteren Anfänge.
         const string k="tomato";var v=Valley.Create(263);v.F.Money=200;  // ↳ Derselbe Markt und dieselbe Kaufkraft für alle Angebote.
         var before=ValleyStore.Encode(v);var standard=v.DealQuote(k);int plans=0;  // ↳ Die Wahl allein darf noch keine Zusage anlegen.
         var reset=new DealCycle(4,7){Start=6} with{Start=null};  // ↳ Nach der Rückwahl gilt die ursprüngliche Folge ohne Zusatzfeld.
-        Check(Valley.DealLead==3&&Valley.DealMaxLead==7&&reset==DealCycle.Standard&&reset.Lead==3&&  // ↳ Die frühere Voreinstellung bleibt an Tag vier des neuen Hofs fällig.
+        Check(Valley.DealLead==3&&Valley.DealMaxLead==28&&Valley.DealMaxGap==28&&reset==DealCycle.Standard&&reset.Lead==3&&  // ↳ Die frühere Voreinstellung bleibt an Tag vier des neuen Hofs fällig.
             standard.First==4&&standard.Rate is {Cycle:null}&&v.DealQuote(k,reset).Weeks.SequenceEqual(standard.Weeks),"Drei Tage Vorlauf nach Rückwahl");  // ↳ Auch der Festpreisbeleg bleibt im alten Format.
         Check(System.Text.Json.JsonSerializer.SerializeToElement(new DealCycle(2,1),Data.Json).EnumerateObject().Count()==2,"Alte Folge ohne Zusatzfelder");  // ↳ Nur Anzahl und Intervall werden bei der bisherigen Wahl gespeichert.
         for(int lead=4;lead<=7;lead++)for(int count=1;count<=4;count++)for(int gap=count==1?7:1;gap<=7;gap++){  // ↳ Eine Einzelabholung behält den festen Wochenabstand.
@@ -586,7 +648,7 @@ static class DealTests  // ↳ Definiert die Klasse DealTests
             Check(Reload(sample).Deal?.Schedule==cycle&&sample.RemainingDealWeeks().SequenceEqual(q.Weeks),"Laufende Folge nach Laden");  // ↳ Vergleicht die Vorschau mit dem unterschriebenen Plan.
         }  // ↳ Ende der vollen Auswahl.
         Check(plans==22&&before.SequenceEqual(ValleyStore.Encode(v)),"Auswahl verändert nichts");  // ↳ Auch wiederholte Vorschauen sind rein lesend.
-        foreach(var invalid in new DealCycle[]{new(0,7),new(5,2),new(1,2),new(2,0),new(4,8),new(int.MaxValue,int.MinValue)})  // ↳ Unzulässige Eingaben werden nie zur Berechnung von Fristen benutzt.
+        foreach(var invalid in new DealCycle[]{new(0,7),new(5,2),new(1,2),new(2,0),new(4,29),new(int.MaxValue,int.MinValue)})  // ↳ Unzulässige Eingaben werden nie zur Berechnung von Fristen benutzt.
             Check(!v.DealQuote(k,invalid).Ok&&!v.SignDeal(ordinary with{Schedule=invalid}).Ok,"Ungültige Folge abweisen");  // ↳ Die erneute Bestätigung prüft dieselben Grenzen.
         var stale=v.DealQuote(k,new(3,2));  // ↳ Zwei Vorschauen mit gleichem Preis und verschiedener Fälligkeit.
         Check(!v.SignDeal(stale with{Schedule=new(3,1)}).Ok&&!v.SignDeal(stale with{Need=1}).Ok&&before.SequenceEqual(ValleyStore.Encode(v)),"Geänderte Termine ohne Buchung abgewiesen");  // ↳ Preisgleichheit reicht nicht für eine Zusage.
@@ -962,6 +1024,56 @@ static class DealTests  // ↳ Definiert die Klasse DealTests
         Console.WriteLine("OK VERTRAGSKASSE · 25,70 € Ausfallrisiko vor 12,24 € Rate · Tag 8 nach Laden · Entwarnung durch Ersatzware");  // ↳ Kennzeichnet die Gegenprobe beider Tagesabschlüsse.
     }  // ↳ Ende von MissedBeforeRepayment
 
+    static void RecallParallel(){  // ↳ Zwei laufende Aufträge derselben Ware mit verschiedenen Partnern.
+        var v=Valley.Create(263);v.F.Money=500;  // ↳ Dieselben Voraussetzungen wie im Abholvergleich.
+        var inn=v.DealQuote("pumpkin",new(2,2){Start=1},quantity:2,buyer:"inn");Good(v.SignDeal(inn));  // ↳ Die erste Lieferung ist schon am Folgetag fällig.
+        var mill=v.DealQuote("pumpkin",new(2,2){Start=2},quantity:2,buyer:"mill");Good(v.SignDeal(mill));  // ↳ Die Mühle wechselt sich mit dem Gasthaus ab.
+        Good(v.Finish());  // ↳ Noch keine Abholung am Tag der Unterschrift.
+        foreach(var order in new[]{inn,mill}){  // ↳ Je ein bezahlter Termin beider Käufer.
+            Supply(v,order.K,2,1);Good(v.Finish());v=Reload(v);  // ↳ Die verkleinerte Vollmenge zählt als erfüllt.
+            var entry=v.RecallContracts(order.Buyer,"erfüllt").Single();  // ↳ Die Suche darf keinen Teilmengenhinweis liefern.
+            Check(entry.Required==2&&entry.Units==2&&entry.Day==order.First&&entry.Paid==order.Price,"Voller kleiner Vertrag beim richtigen Abnehmer");  // ↳ Ursprüngliche Menge und Frist am echten Beleg prüfen.
+        }  // ↳ Beide Verträge laufen noch.
+        var bad=Reload(v);bad.S.Intelligence!.Contracts![0]=bad.S.Intelligence.Contracts[0] with{Quantity=1};Reject(bad);  // ↳ Eine kleinere Sollmenge als die Übergabe ist ungültig.
+        v.S.Intelligence!.Contracts=null;v=Reload(v);  // ↳ Ein Hof enthält nur die ursprünglichen Einzelbelege der beiden laufenden Verträge.
+        Check(v.RecallContracts(inn.Buyer).Single().Day==inn.First&&v.RecallContracts(mill.Buyer).Single().Day==mill.First,"Übernahme beider laufenden Verträge");  // ↳ Keine Übernahme nur des nächsten Auftrags.
+        Good(v.ForgetContracts(inn.Buyer));v=Reload(v);  // ↳ Einzelnen Käufer trotz noch offener Termine vergessen.
+        Check(v.RecallContracts(inn.Buyer).Count==0&&v.RecallContracts(mill.Buyer).Single().Paid==mill.Price,"Andere Abholung bleibt erhalten");  // ↳ Der noch laufende Vertrag ersetzt keinen gelöschten Nachweis.
+        Console.WriteLine("OK PARALLELRÜCKBLICK · zwei verkleinerte Vollmengen, verschiedene Käufer und Preise, zwei Altbelege, getrenntes Vergessen");  // ↳ Die Suchergebnisse und Mengen neben der Zahlungsprobe abnehmen.
+    }  // ↳ Diese Gegenprobe ergänzt den bestehenden Zehnjahresvergleich.
+    static void RecallDecade(){  // ↳ Zehn vollständige Jahre mit laufenden Verträgen und einem frühen Hofverkauf.
+        var(v,ask)=IntelligenceTests.Context();v.Game.SetLength(7);v.F.Money=500;  // ↳ Kurze Jahreszeiten mit echtem Tagesabschluss.
+        var ticket=v.Brain.Prepare(ask)!;OutletWork(v,v.Brain.Commit(ticket,ticket.Selected));  // ↳ Ein Apfel wechselt nach Zahlung den Besitzer.
+        var sale=v.Experience(ask.Actor)!.Recent.Single();  // ↳ Das ursprüngliche Gebot als unabhängiger Vergleich.
+        for(int i=0;i<15;i++)Good(v.Brain.Decline(v.Brain.Prepare(ask)!));  // ↳ Die frühe Übergabe aus den jüngsten zwölf Gesprächen drängen.
+        var q=v.DealQuote("radish",new(2,1),true);Good(v.SignDeal(q));  // ↳ Die Mühle erhält zuerst eine Teilmenge.
+        Until(ref v,q.First);Supply(v,q.K,3,1);Good(v.Finish());v=Reload(v);  // ↳ Den laufenden Vertrag mit echtem Abholbeleg laden.
+        var first=v.RecallContracts(q.Buyer,"Wann gab es zu wenig Radieschen?").Single();  // ↳ Eine Frage nach Fehlmengen schließt Teilmengen ein.
+        Check(first.Paid==Booked(v,"Lieferungen",true)&&first.Fee==Booked(v,"Vertragsstrafe",false)&&v.Deal!.Pickups!.Count==1,"Früher Vertragsbeleg");  // ↳ Vor der Verdichtung mit Tagesbuch und aktivem Vertrag vergleichen.
+        Good(v.Finish());  // ↳ Eine zweite fällige Abholung fällt aus.
+        for(int year=1;year<=10;year++){  // ↳ Jedes Jahr einen weiteren Vertrag mit einem anderen Betrieb durchspielen.
+            var next=v.DealQuote("tomato",new(2,1));Good(v.SignDeal(next));  // ↳ Verbindliche Folge von zwei Abholungen.
+            while(v.F.Day<next.First)Good(v.Finish());  // ↳ Bis zum ersten Termin ohne Kalendersprung spielen.
+            Supply(v,next.K,next.Units,1);Good(v.Finish());v=Reload(v);  // ↳ Wirklich bezahlt und noch eine Abholung offen.
+            var current=v.RecallContracts(next.Buyer,"Wann wurden Tomaten bezahlt?").First();  // ↳ Nur abgewickelte Termine werden gefunden.
+            Check(v.Deal!.Pickups!.Count==1&&current.Signed==next.First-Valley.DealLead&&current.Times==year&&current.Paid==Booked(v,"Lieferungen",true),"Aktiver Jahresvertrag "+year);  // ↳ Keine Bonuszahlung oder offene Zusage mitzählen.
+            Supply(v,next.K,next.Units,1);Good(v.Finish());  // ↳ Erst die vollständige Serie verdient den Abschlussbonus.
+            while(v.F.Year==year)Good(v.Finish());v=Reload(v);  // ↳ Den echten Jahreswechsel und die Speicherung durchlaufen.
+            Check(v.RecallContracts(next.Buyer,"Bonus").Single().Times==year&&v.RecallContracts(next.Buyer,"Radieschen").Count==0,"Getrennte Betriebe "+year);  // ↳ Der alte Hofbeleg darf nicht zum zweiten Käufer wandern.
+        }  // ↳ Ein Jahrzehnt ohne zusätzlichen Gesprächsverkauf.
+        var before=ValleyStore.Encode(v);  // ↳ Die Suche darf weder Zahlungen noch die Welt ändern.
+        Check(v.F.Year==11&&v.Experience(ask.Actor)!.Recent.All(e=>e.Outcome==ConversationEnd.Declined)&&v.RecallTalks(ask.Actor,"Wann habe ich Äpfel verkauft?").Single()==sale&&  // ↳ Ein verdrängter Verkauf bleibt privat auffindbar.
+            v.RecallTalks(ask.Actor,"Welche Äpfel wurden bezahlt?").Single()==sale&&v.RecallTalks(ask.Actor,"Was wurde nicht bezahlt?").Count==12&&  // ↳ Eine abgesagte Lieferung bleibt ohne Einnahme.
+            v.RecallTalks(ask.Actor==2?3:2,"Äpfel").Count==0&&v.RecallContracts(q.Buyer,"Radieschen teilweise bezahlt").Single()==first&&  // ↳ Kein Übergang zwischen Personen und Vertragsbetrieben.
+            v.RecallContracts(q.Buyer,"Wofür habe ich eine Strafe bezahlt?").Count==2&&v.RecallContracts(q.Buyer,"Was wurde nicht abgeholt?").Single().Units==0&&  // ↳ Ausfall und Teilzahlung unterscheiden.
+            before.SequenceEqual(ValleyStore.Encode(v)),"Rückblick über zehn Jahre ohne Buchung");  // ↳ Keine Frage im Speicherstand.
+        var bad=Reload(v);bad.Experience(ask.Actor)!.Earlier!.Add(sale);Reject(bad);  // ↳ Doppelte alte Belege ablehnen.
+        Good(v.ConfigureMind("memory",new(Assistance.Off)));v=Reload(v);  // ↳ Auch die Langzeitsuche erfordert eine Freigabe.
+        Check(v.RecallTalks(ask.Actor,"bezahlt").Count==0&&v.RecallContracts(q.Buyer).Count==0,"Lesesperre nach zehn Jahren");  // ↳ Keine Suche durch die Sperre.
+        Good(v.ConfigureMind("memory",new()));Good(v.ForgetTalks(ask.Actor));v=Reload(v);  // ↳ Nur einen Haushalt einschließlich Archiv vergessen.
+        Check(v.RecallTalks(ask.Actor,"bezahlt").Count==0&&v.RecallContracts(q.Buyer,"Teilabholung").Single()==first,"Vergessen nur im gewählten Haushalt");  // ↳ Das andere Gedächtnis bleibt erhalten.
+        Console.WriteLine("OK ZEHNJAHRESRÜCKBLICK · zwölf jüngste Gespräche, älterer Apfelverkauf, zwei Käufer, zehn geladene laufende Folgeaufträge, Ausfall und Bonus getrennt");  // ↳ Ausschließlich sachliche Prüfaussage.
+    }  // ↳ Gemeinsame Abnahme von Haushalten und Betrieben.
     static void ContractRecall(){  // ↳ Liefert echte Belege aus dem Tagesabschluss statt vorbereiteter Erinnerungen.
         var v=Valley.Create(263);v.F.Money=500;  // ↳ Genügend Geld für eine tatsächliche Vertragsstrafe.
         var q=v.DealQuote("radish",new(3,1),true);Good(v.SignDeal(q));  // ↳ Zwei Teilmengen und ein Ausfall im selben Vertrag.
@@ -992,10 +1104,14 @@ static class DealTests  // ↳ Definiert die Klasse DealTests
     }  // ↳ Abschluss der Gegenprobe für Abholungen.
     public static void Run(){  // ↳ Definiert die Aktion Run
         ContractRecall();  // ↳ Nur abgeschlossene Termine als Betriebserinnerung auswerten.
+        RecallParallel();  // ↳ Kleinere Mengen und abwechselnde Verträge derselben Ware getrennt erinnern.
+        RecallDecade();  // ↳ Die getrennte Suche nach zehn vollständigen Jahren prüfen.
         ShiftedCash();  // ↳ Prüft die Zahlungsfolge bei selbst gewähltem Vorlauf.
         MissedBeforeRepayment();  // ↳ Prüft gleichzeitig fällige Lieferung und Rate.
         MinimumGrade();  // ↳ Prüft die Gütewahl vor dem Standardablauf.
         Quantities();  // ↳ Prüft die vereinbarte Stückzahl vor den unterschiedlichen Vorlaufzeiten.
+        ParallelPickups();  // ↳ Prüft konkurrierende Ware einschließlich der tatsächlichen Geldbewegung.
+        WideDates();  // ↳ Längste und kürzeste Folgen vor den historischen Standardproben prüfen.
         FirstDates();  // ↳ Vergleicht die zusätzlichen Ersttermine mit den bisherigen Folgen.
         Cycles();  // ↳ Prüft die echte Auswahl und Auszahlung vor dem Belegvergleich.
         LimitedPickup(new(1,7));LimitedPickup(new(2,1));  // ↳ Prüft die letzte Bonuszahlung auch bei einer oder zwei Abholungen.

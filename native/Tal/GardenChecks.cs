@@ -610,6 +610,32 @@ public partial class Main  // ↳ Definiert die Klasse Main
         GD.Print("OK RATZUGANG · manuelle Pflege ohne Modell, verspätete Antwort, Abbruch, fehlender Dienst, Zugang und Entzug ohne Auftrag");  // ↳ Kein echter Modellaufruf in dieser Probe.
     }  // ↳ Ende der Zugangsprüfung.
 
+    IEnumerable<int> AisleChecks(){  // ↳ Ohne Pflegeauftrag von der Objektkarte durch die Schiebetür gehen.
+        LoadWorld(Example());Paused=true;yield return 0;yield return 0;  // ↳ Mit einer bepflanzten Fläche beginnen.
+        int id=V.S.Sites.Single(b=>b.Kind=="glass").Id;  // ↳ Die Kultur bleibt während des Besuchs am selben Ort.
+        Inspect(id,true);yield return 0;yield return 0;  // ↳ Die echte Objektkarte statt einer Testabkürzung verwenden.
+        var cash=V.F.Money;var water=V.S.Water.Total;  // ↳ Schon die Vorschau darf keinen Auftrag erteilen.
+        Ui.Widget<SpinBox>("glass.aisle.number").Value=273;yield return 0;  // ↳ Freie Zwischenstelle über das Zahlenfeld wählen.
+        Must(!V.Busy&&Ui.HasAction("Gang betreten"),"Freie Gangwahl ist nur Vorschau");  // ↳ Die Figur wartet weiterhin draußen.
+        Hit("Gang betreten");yield return 0;yield return 0;  // ↳ Die Auswahl wird erst jetzt ein Auftrag.
+        Must(Paused&&V.AisleTarget(id)==273&&V.Player.Work==0,"Besuch in Pause begonnen");  // ↳ Auch das Fokussieren darf die Pause nicht beenden.
+        for(int i=0;i<600&&V.Player.Work<Valley.AisleDistance(V.By(id)!,273);i++)V.Advance(.05);  // ↳ Die Spieluhr kontrolliert bis zur gewählten Tiefe führen.
+        yield return 0;yield return 0;  // ↳ Darstellung am erreichten Ziel aktualisieren.
+        void At(int cm){  // ↳ Die Position der tatsächlichen Figur mit der vom Bauplan unabhängigen Entfernung abgleichen.
+            var house=V.By(id)!;var point=house.Shape.World(0,1.88-cm*.01);  // ↳ Von der vorderen Glasfläche nach innen messen.
+            var position=World.AisleVisitor;  // ↳ Weltposition nach Bodenanpassung und Animationswechsel.
+            Must(Math.Abs(point.X-position.X)<.002&&Math.Abs(point.Z-position.Z)<.002&&World.Slide(id)>1,$"Freier Gang {cm} cm · {position}");  // ↳ Die Tür darf beim Laden nicht durch die Figur schneiden.
+        }  // ↳ Der nächste Halt wird unabhängig berechnet.
+        At(273);LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));Paused=true;yield return 0;yield return 0;  // ↳ Beim Laden in Pause den Wegwert erhalten.
+        At(273);Inspect(id,true);yield return 0;yield return 0;  // ↳ Die Auswahl über die Gebäudekarte zurückholen.
+        Must(Ui.Widget<SpinBox>("glass.aisle.number").Value==273&&Ui.HasAction("Gang verlassen"),"Ziel und Ausgang nach Laden");  // ↳ Das echte Ziel aus dem Auftrag zeigen.
+        Ui.Widget<HSlider>("glass.aisle").Value=75;yield return 0;Hit("Gang betreten");yield return 0;  // ↳ Im Gang per Regler umkehren.
+        for(int i=0;i<40;i++)V.Advance(.1);yield return 0;yield return 0;At(75);  // ↳ Der vordere Arbeitstisch ist ohne neuen Außenweg erreichbar.
+        Hit("Gang verlassen");yield return 0;  // ↳ Auch in Pause einen Rückweg beauftragen.
+        for(int i=0;i<60&&V.Busy;i++)V.Advance(.1);yield return 0;yield return 0;  // ↳ Bis vor das Haus gehen.
+        Must(!V.Busy&&V.Player.At==V.By(id)!.Door&&V.F.Money==cash&&V.S.Water.Total==water,"Zur Tür ohne Pflege oder Buchung");  // ↳ Der nächste Auftrag ist wieder frei.
+        GD.Print("OK MITTELGANG 3D · bepflanztes Gewächshaus, 273 cm in Pause geladen, Regler auf 75 cm, Ausgang, unveränderte Kasse und Wasser");  // ↳ Bediennachweis für den freien Gang.
+    }
     IEnumerable<int> RainMorningChecks()  // ↳ Definiert RainMorningChecks mit Rückgabetyp IEnumerable<int>
     {  // ↳ Beginn von RainMorningChecks
         foreach(var frame in AdviceAccessChecks())yield return frame;  // ↳ Offline-Bedienung vor den positiven Beratungsschritten prüfen.
@@ -1258,6 +1284,7 @@ public partial class WorldView  // ↳ Definiert die Klasse WorldView
 {  // ↳ Beginn von WorldView
     internal int Droop(Site bed)=>signals.Wilt(bed);  // ↳ Droop liefert signals.Wilt(bed)
     internal int SoilBand(int id)=>topsoils[id].level;  // ↳ SoilBand liefert topsoils[id].level
+    internal Vector3 AisleVisitor=>people[0].Position;  // ↳ Die tatsächliche Figur beim Durchqueren des Mittelgangs messen.
     internal MeshInstance3D GlassDoor(int id)=>panes[id].Door;  // ↳ GlassDoor liefert panes[id].Door
     internal Mesh CropLayer(int id)=>specimens[id].Mesh.Mesh;  // ↳ CropLayer liefert specimens[id].Mesh.Mesh
     internal bool BedLayersAt(int id,float y)=>Mathf.IsEqualApprox(topsoils[id].node.GlobalPosition.Y,y)&&  // ↳ BedLayersAt liefert Mathf.IsEqualApprox(topsoils[id].node…

@@ -79,7 +79,7 @@ public partial class Hud  // ↳ Erweitert das Hofbuch um die tägliche Erntepla
         CalendarSpace=$"Tag {active.Day} ohne Abgänge   ·   nach früheren Ernten {active.FreeBefore} Plätze frei   ·   {active.StorageUnits} nötig"+  // ↳ Zeigt den Rest nach den früheren Ernten bei unverändertem Bestand.
             (active.MissingSpace>0?$"   ·   {active.MissingSpace} zusätzlich nötig":"   ·   Platz reicht");  // ↳ Bezieht den Mehrbedarf nur auf die gewählte Tagesernte.
         T(CalendarSpace,263,742,1074,17,active.MissingSpace>0?Rust:Green);  // ↳ Eine mögliche Lieferung wird nicht als sicherer Abgang verrechnet.
-        string note=active.ContractDue>0&&V.Deal is {} deal  // ↳ Der Vertrag kann auch eine andere Ware als die Tagesernte betreffen.
+        string note=active.ContractDue>0&&V.Contracts.FirstOrDefault(d=>Valley.PickupDays(d).Contains(active.Day)) is {} deal  // ↳ Der Vertrag kann auch eine andere Ware als die Tagesernte betreffen.
             ?$"Erst abends fällig   ·   {active.ContractDue} × {Valley.Content.Goods[deal.K].Name} im Liefervertrag. Vorher bleibt der Platz belegt."  // ↳ Die Abholung setzt genügend Ware der richtigen Güte voraus.
             :"Pro Beet zählt die nächste Ernte. Fehlendes Wasser oder eine Wachstumspause können die Reife verzögern.";  // ↳ Erklärt den frühestmöglichen Termin.
         T(note,263,774,1074,16,Fade);  // ↳ Weist auf die Beschränkung auf eine Ernte und mögliche Wachstumsverzögerungen hin.

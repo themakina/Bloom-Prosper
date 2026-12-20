@@ -93,7 +93,50 @@ public sealed record Trade(int Stall,int Buyer,string K,int Q,int Units,decimal 
 }  // ↳ Ende von Trade
 public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 {  // ↳ Beginn von Valley
-    public static double Duration(string tool)=>tool switch{  // ↳ Duration liefert den passenden Fall für tool
+    // Der freie Mittelgang besitzt dieselbe Lage wie das gedrehte Haus. Der übrige Grundriss bleibt gesperrt.
+    public const int AisleMin=55,AisleMax=320;  // ↳ Abstand in Zentimetern hinter der Schiebetür, mit Abstand zur Rückwand.
+    public const double GlassFront=1.88,GlassLanding=2.38;  // ↳ Vorderkante der Verglasung und freier Antritt vor der Schwelle.
+    public static double AisleApproach(Site house){  // ↳ Den letzten Teil des Weges auch bei einer freien Drehung berücksichtigen.
+        var (x,z)=house.Shape.World(0,GlassLanding);  // ↳ Die Figur richtet sich vor dem Rahmen mittig aus.
+        return double.Hypot(house.Door.X+.5-x,house.Door.Z+.5-z);  // ↳ Weg von der Mitte der Zugangszelle zum Antritt.
+    }  // ↳ Außerhalb des Antritts bleibt die normale Wegsuche zuständig.
+    public static double AisleDistance(Site house,int cm)=>cm==0?0:AisleApproach(house)+GlassLanding-GlassFront+cm/100d;  // ↳ Null führt nach draußen.
+    public int? AisleTarget(int id)=>Player.Jobs is [{Tool:"aisle"} job]&&job.Id==id?job.Units:null;  // ↳ Ausschließlich das tatsächlich besuchte Haus zeigt den Rückweg.
+    (WayMap Map,Cell Start,Cell Door,bool Reachable)? glassPath;  // ↳ Nur die letzte Wegprüfung der Objektkarte bis zur nächsten Änderung am Wegenetz behalten.
+    public string? AisleBlock(Site house){  // ↳ Keine zweite Belegung während der Pflege oder einer Übergabe.
+        if(house is not {Kind:"glass",Owner:0}||!ReferenceEquals(By(house.Id),house))return "Wähle dein Gewächshaus erneut.";  // ↳ Veraltete Karten dürfen keinen Weg auslösen.
+        if(AisleTarget(house.Id)!=null)return null;  // ↳ Der Ausgang bleibt auch nach einer Änderung der Umgebung erreichbar.
+        if(Player.Jobs.Count!=0||Player.Dispatch!=null||Trip?.Actor==0)return "Beende zuerst die laufende Arbeit.";  // ↳ Freies Gehen ersetzt keinen Auftrag.
+        if(Helper.Jobs.Any(j=>j.Id==house.Id)||StaffReservation("aisle",house.Id)!=null)return "Warte, bis der Mittelgang für dich frei ist.";  // ↳ Zugang zur Kultur freihalten.
+        var from=Player.Next??Player.At;  // ↳ Einen begonnenen Schritt zu Ende gehen.
+        if(glassPath is not {} path||path.Map!=Map||path.Start!=from||path.Door!=house.Door){  // ↳ Ohne Ortsänderung keine zweite Wegsuche je Bild auslösen.
+            path=(Map,from,house.Door,Map.Find(from,house.Door)!=null);glassPath=path;  // ↳ Bei einem Umbau oder einer neuen Tür den Weg neu prüfen.
+        }  // ↳ Die tatsächliche Bewegung sichert jeden begonnenen Schritt erneut ab.
+        return !path.Reachable?"Halte den Weg zur Schiebetür frei.":null;  // ↳ Derselbe Zugang wie bei der Bewässerung.
+    }  // ↳ Eine Vorschau verändert weder die Figur noch den Hof.
+    public Result VisitGlass(Site house,int cm){  // ↳ Den Zielpunkt auch während des Gehens ändern, ohne einen Folgeauftrag anzulegen.
+        if(AisleBlock(house) is {} block)return No(block);  // ↳ Unmittelbar vor dem Start nochmals prüfen.
+        int? old=AisleTarget(house.Id);  // ↳ Ein Ausgang ohne laufenden Besuch wäre keine sinnvolle Aktion.
+        if(cm==0&&old==null||cm!=0&&cm is <AisleMin or >AisleMax)return No("Wähle einen Punkt im freien Mittelgang.");  // ↳ Kein Sprung durch Tische oder Rückwand.
+        if(cm==old)return No("Dieses Ziel ist schon gewählt.");  // ↳ Zweiten Klick ohne zweite Laufstrecke abweisen.
+        if(cm==0&&Player.Work==0){Cancel();return Yes("Der Hinweg ist abgebrochen.");}  // ↳ Unterwegs noch vor der Schwelle abbrechen.
+        var job=new TaskOrder("aisle",house.Door,house.Id,Units:cm);  // ↳ Der allgemeine Weg endet an der bestehenden Tür.
+        if(old==null)Player.Jobs.Add(job);else Player.Jobs[0]=job;  // ↳ Bei einem Zielwechsel bleibt der erreichte Ort erhalten.
+        Revision++;  // ↳ Karten und Auftragsanzeige neu auswerten.
+        return Yes(cm==0?"Zurück durch die Schiebetür.":$"Mittelgang · {cm} cm hinter der Schiebetür.");  // ↳ Das Ziel ist sichtbar, auch wenn der Hof pausiert.
+    }  // ↳ Die Position wird ausschließlich von der Simulation fortgeschrieben.
+    internal bool ValidAisle(TaskOrder job)=>Player.Jobs.Count==1&&By(job.Id) is {Kind:"glass",Owner:0} house&&  // ↳ Leere Altstände benötigen kein neues Feld.
+        job==new TaskOrder("aisle",house.Door,house.Id,Units:job.Units)&&Player.Work<=AisleDistance(house,AisleMax)+1e-8&&  // ↳ Keine fremden Belege oder unzulässigen Koordinaten.
+        (job.Units is >=AisleMin and <=AisleMax||job.Units==0&&Player.Work>0);  // ↳ Den Rückweg nur von einer echten Innenposition laden.
+    void WalkAisle(Agent actor,TaskOrder job,double dt){  // ↳ Abstand auf dem geknickten Weg in Metern statt einer ablaufenden Arbeitszeit.
+        double target=AisleDistance(By(job.Id)!,job.Units),delta=target-actor.Work;  // ↳ Auch rückwärts zum Ausgang den kürzesten freien Weg nehmen.
+        double distance=Math.Min(1.25*dt,Math.Abs(delta));  // ↳ Im schmalen Gang zu Fuß und ohne Werkzeug.
+        actor.Work=distance>=Math.Abs(delta)?target:actor.Work+Math.CopySign(distance,delta);  // ↳ Der genaue Zielpunkt bleibt bis zur nächsten Eingabe bestehen.
+        actor.Metres+=distance;S.Distance+=distance;  // ↳ Nur tatsächlich gelaufene Meter erfassen, auch bei einer Richtungsänderung.
+        if(target==0&&actor.Work==0){actor.Jobs.Clear();actor.Road.Clear();Revision++;}  // ↳ Erst draußen den Auftrag freigeben.
+    }  // ↳ Der Besuch ändert weder Pflanzengüte noch Geld.
+    public static double Duration(string tool)=>tool switch{
+        "aisle"=>0,  // ↳ Ohne vorgegebene Dauer. Der Besuch endet erst am Ausgang.
         "tie"=>4/ClockRate,"vase_fetch" or "vase_set" or "vase_collect" or "vase_return"=>1/ClockRate,"collect_goods"=>1.35,"receive_goods"=>1.05,"draw_well"=>2.8,"draw_tank"=>2.3,"purify"=>6.0,"water_sample"=>3.1,"empty_can"=>1.2,  // ↳ Für "collect_goods" gilt 1.35
         "blend"=>3.8,"sift"=>2.5,"packrun"=>1.4,"handout"=>1.8,"unload" or "recall"=>1.15,  // ↳ Für "blend" gilt 3.8
         "dandelion"=>1.25,  // ↳ Das Pflücken dauert so lange wie ein einfacher Erntegang.
@@ -102,7 +145,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         "fish_filter"=>4.5,"fish_catch"=>5,"fish_stock"=>2.2,"fish_clean"=>3.6,"fish_feed"=>1.65,"fish_give"=>2.5,  // ↳ Für "fish_filter" gilt 4.5
         "take_pack" or "give_back"=>.6,"pick"=>2.5,"plant"=>2.9,"roots"=>1.55,"hoe"=>1.65,"sow"=>1.05,"water"=>1.55,"harvest"=>1.25,"sell"=>1.8,"walk"=>0,_=>1  // ↳ Für "take_pack" or "give_back" gilt .6
     };  // ↳ Ende von Duration
-    public static string Label(string tool)=>tool switch{  // ↳ Label liefert den passenden Fall für tool
+    public static string Label(string tool)=>tool switch{
+        "aisle"=>"Im Gewächshaus",  // ↳ Persönlicher Rundgang ohne Pflegeauftrag.
         "vase_fetch"=>"Strauß abholen","vase_set"=>"Strauß aufstellen","vase_collect"=>"Strauß zurückholen","vase_return"=>"Blumen einlagern",
         "tie"=>"Strauß binden","mount"=>"Montieren","unbolt"=>"Demontieren",  // ↳ Für "mount" gilt "Montieren"
         "switch_site"=>"Anschluss bedienen","collect_goods"=>"Ware verladen","receive_goods"=>"Ware entladen",  // ↳ Für "switch_site" gilt "Anschluss bedienen"
@@ -155,7 +199,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     // A separate list is a draft. GardenRun checks its complete path, including
     // all refills and returns. Standalone commands still check their own path.
     // Einzelaufträge erlauben weder weitere Werkzeugaktionen noch nachträglich angehängte Beetflächen.
-    bool ExclusiveVisit(List<TaskOrder> jobs)=>Trip?.Actor==0||jobs.Any(j=>GardenWork(j.Tool)||j.Tool=="switch_site"||ShelfJob(j.Tool)||AssemblyJob(j.Tool)||SupplyJob(j.Tool)||WaterWork(j.Tool)||VaseJob(j.Tool)||j.Tool is "tie" or "rest" or "drink" or "meal" or "snack" or "sit" or "cook" or "jar" or "plant" or "earth" or "blend" or "sift"||j.Tool.StartsWith("fish_",StringComparison.Ordinal)||j.Tool.StartsWith("hen_",StringComparison.Ordinal));
+    bool ExclusiveVisit(List<TaskOrder> jobs)=>Trip?.Actor==0||jobs.Any(j=>GardenWork(j.Tool)||j.Tool=="switch_site"||ShelfJob(j.Tool)||AssemblyJob(j.Tool)||SupplyJob(j.Tool)||WaterWork(j.Tool)||VaseJob(j.Tool)||j.Tool is "aisle" or "tie" or "rest" or "drink" or "meal" or "snack" or "sit" or "cook" or "jar" or "plant" or "earth" or "blend" or "sift"||j.Tool.StartsWith("fish_",StringComparison.Ordinal)||j.Tool.StartsWith("hen_",StringComparison.Ordinal));
     Result StageTask(List<TaskOrder> jobs,string tool,Cell at,string key,int density,int target,decimal? dose,int mate=0,  // ↳ Prüft einen einzelnen Arbeitsauftrag vor der Aufnahme in die Arbeitsliste.
         IReadOnlyList<PlantOffset>? points=null,(Site Site,Tile Tile)? section=null,bool sketch=false){  // ↳ Für eine geplante Mischsaat können Ziel und Fläche schon vor der Teilung geprüft werden.
         if(sketch&&(tool!="sow"||points==null||ReferenceEquals(jobs,Player.Jobs)))return No("Punkte zuerst als Entwurf prüfen.");  // ↳ Ein Entwurf ohne Saatprüfung darf niemals in die Arbeitsliste gelangen.
@@ -299,7 +343,10 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(n==0)return No(detail);  // ↳ Ruft No mit detail auf, falls n==0
         return Yes($"{Label(tool)}   ·   {n} von {cells.Count}"+(detail!=""?"   ·   "+detail:""));  // ↳ Ruft Yes auf
     }  // ↳ Ende von PlanArea
-    public void Cancel(bool staff=false)=>Halt(staff,true);  // ↳ Cancel liefert Halt(staff,true)
+    public void Cancel(bool staff=false){  // ↳ Beim Verlassen die Tür statt eines Sprungs an die Außenkante benutzen.
+        if(!staff&&Player.Work>0&&Player.Jobs is [{Tool:"aisle"} visit]){VisitGlass(By(visit.Id)!,0);return;}  // ↳ Die zweite Abbruchgeste verkürzt den Rückweg nicht.
+        Halt(staff,true);  // ↳ Sonstige Arbeit unverändert abbrechen.
+    }  // ↳ Cancel liefert Halt(staff,true)
     // The simulation also stops work on its own, at midnight or when a path is lost.
     // Only a cancellation the player chose costs a household's trust.
     void Halt(bool staff,bool chosen){  // ↳ Definiert die Aktion Halt
@@ -678,9 +725,10 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     static readonly Lazy<Dictionary<string,ContentCard>> ToolsByWork=new(IndexTools);  // ↳ Initialisiert ToolsByWork mit eine neue Instanz mit (IndexTools)
     static Dictionary<string,ContentCard> IndexTools()=>Library.Cards.Values  // ↳ IndexTools liefert Library.Cards.Values .Where(c=>c…
         .Where(c=>c.Implement!=null).ToDictionary(c=>c.Implement!.Action);  // ↳ Ergänzt die Argumente von Library.Cards.Values .Where
-    public ContentCard? WorkTool(TaskOrder job)=>S.Retail!=null&&ToolsByWork.Value.TryGetValue(job.Tool,out var tool)&&  // ↳ WorkTool liefert je nach S.Retail!=null&&ToolsByWo… entweder tool oder null
-        InStore(tool.Id)>0?tool:null;  // ↳ Verknüpft die Teilausdrücke mit >
-    internal double PersonalRate(TaskOrder job,Condition body)=>WorkSpeed(job,body)*(1+(WorkTool(job)?.Implement?.Percent??0)*.01);  // ↳ PersonalRate liefert WorkSpeed(job,body)*(1+(WorkTool(job)?…
+    public ContentCard? WorkTool(TaskOrder job)=>WorkTool(job,0);  // ↳ Für die laufende Arbeit zählt der tatsächliche Zustand.
+    ContentCard? WorkTool(TaskOrder job,int prior)=>S.Retail!=null&&ToolsByWork.Value.TryGetValue(job.Tool,out var tool)&&  // ↳ In einer Vorschau können mehrere Einsätze derselben Art aufeinanderfolgen.
+        InStore(tool.Id)>0&&(!UpkeepRule||ToolWear(tool.Id)+prior<WearFail)?tool:null;  // ↳ Bei Ausfall bleibt nur die Handarbeit ohne Tempobonus.
+    internal double PersonalRate(TaskOrder job,Condition body,int prior=0)=>WorkSpeed(job,body)*(1+(WorkTool(job,prior)?.Implement?.Percent??0)*.01);  // ↳ Vorgemerkte Einsätze für die Gartenroute berücksichtigen.
     public double Rate(Agent actor,TaskOrder job)=>actor==Player?PersonalRate(job,S.Body):1;  // ↳ Rate liefert je nach actor==Player entweder PersonalRate(job… oder 1
     internal static double WorkSpeed(TaskOrder job,Condition body)=>job.Tool is  // ↳ WorkSpeed liefert je nach job.Tool is "hoe" or… entweder body.WorkRate oder 1
         "hoe" or "sow" or "weed" or "feed" or "water" or "save_seed" or "cross" or "harvest" or "pick" or "fish_catch" or "fish_clean"?body.WorkRate:1;  // ↳ Ergänzt die Deklaration von WorkSpeed
@@ -742,7 +790,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             if(dt>1e-8)Step(a,dt,endMinute,atStop);  // ↳ Überträgt nur den noch verfügbaren Teil auf das nächste Wegstück.
             return;  // ↳ Beendet den Aufruf
         }  // ↳ Ende von Bedingung a.At!=goal
-        if(goal!=j.Goal)return;  // ↳ Beendet den Aufruf, falls goal!=j.Goal
+        if(goal!=j.Goal)return;
+        if(j.Tool=="aisle"){WalkAisle(a,j,dt);return;}  // ↳ Hinter der Tür nur den begehbaren Mittelgang freigeben.
         if(j.Tool is "meet" or "rest")return;  // ↳ Beendet den Aufruf, falls j.Tool is "meet" or "rest"
         if(j.Tool=="visit"){  // ↳ Führt den Zweig aus, wenn j.Tool=="visit"
             atStop[a.Id]=dt;  // ↳ Der Gehweg bis zur Ankunft ist schon verbraucht.
@@ -765,7 +814,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         int previous=S.Lots.Count;  // ↳ Initialisiert previous mit S.Lots.Count
         var result=CostedStep(a,j);a.Jobs.RemoveAt(0);a.Work=0;a.Road.Clear();Revision++;  // ↳ Initialisiert result mit CostedStep(a,j)
         if(freight)RememberFreight();  // ↳ Nach dem Handgriff gilt nur noch der wirkliche Rest, auch bei verweigerter Übergabe.
-        if(result.Ok)ReviewHonours();  // ↳ Ruft ReviewHonours auf, falls result.Ok
+        if(result.Ok){if(a==Player&&UpkeepRule)WearTool(WorkTool(j));TaskFinished(j);ReviewHonours();}  // ↳ Nur ein erfolgreicher Einsatz der eigenen Figur verbraucht das Werkzeug.
         if(result.Ok)a.Stain(j,F.Find(j.Id)?.Soil.Moisture??S.Water.OpenGround);  // ↳ Ruft a.Stain auf, falls result.Ok
         if(j.Tool=="sell")EndSale(a,j,result.Ok);  // ↳ Eine gescheiterte Übergabe beendet das Gespräch ohne Erlös.
         if(result.Ok&&a==Player)RecordStep(j.Tool=="handout"?"sell":j.Tool);  // ↳ Ruft RecordStep auf, falls result.Ok&&a==Player
@@ -783,6 +832,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     Result CloseDate(bool midnight){  // ↳ Definiert CloseDate mit Rückgabetyp Result
         if(!DealIntact)return No("Liefervertrag hat sich geändert. Bitte den letzten gültigen Hof laden.");  // ↳ Vor Lohn, Kühlung, Ware und Zahlung sämtliche Folgebuchungen anhalten.
         if(midnight)CheckFreightStep();  // ↳ Vor Kühlung, Vertragsabholung und Verfall die gültige Ladung sicherstellen und den Tag in jedem Fall abschließen.
+        GuardLastShoots();  // ↳ Vertrag und Arbeit auf der letzten Pflanze vor Abschluss der Schichten prüfen.
         StaffNight();  // ↳ Ruft StaffNight auf
         int season=F.Season;  // ↳ Initialisiert season mit F.Season
         // Whatever the day has earned is entered under its own date before the books turn.
