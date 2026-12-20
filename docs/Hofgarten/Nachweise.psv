@@ -241,6 +241,17 @@ fein31|TalCore/Footprint.cs|Tal/SketchChecks.cs|Bauspiel|OK FEINBAU ·|LocationC
 baufrage31|Tal/GuideSheet.cs|Tal/SketchChecks.cs|Bauspiel|OK WERKZEUGHILFE ·|LocationChecks
 
 bienen31|TalCore/WildBees.cs|Tal/AirCargoChecks.cs|Hoflebenspiel|OK WILDBIENEN ·|WildBeeChecks
+bienenstand|TalCore/Apiary.cs|TalTests/ApiaryTests.cs|Imkereikern|OK BIENENSTAND ·|Start
+honigernte|TalCore/Apiary.cs|TalTests/ApiaryTests.cs|Imkereikern|OK HONIGERNTE ·|Harvest
+bienentracht|TalCore/Apiary.cs|TalTests/ApiaryTests.cs|Imkereikern|OK TRACHT ·|Forage
+bienenwinter|TalCore/Apiary.cs|TalTests/ApiaryTests.cs|Imkereikern|OK BIENENWINTER ·|Winter
+volksabgabe|TalCore/Apiary.cs|TalTests/ApiaryTests.cs|Imkereikern|OK VOLKSABGABE ·|Give
+imkereistand|TalCore/Apiary.cs|TalTests/ApiaryTests.cs|Imkereikern|OK IMKEREI IM SPIELSTAND ·|Rules
+bienenkarten|TalCore/Apiary.cs|TalTests/ApiaryTests.cs|Imkereikern|OK BIENENKARTEN ·|Catalog
+bienenjahre|TalCore/Apiary.cs|TalTests/ApiaryTests.cs|Imkereikern|OK BIENENJAHRE ·|Year
+bienenweltmenue|TalCore/Apiary.cs|TalTests/ApiaryTests.cs|Imkereikern|OK BIENEN IM WELTMENÜ ·|Handles
+imkereischutz|TalCore/Apiary.cs|TalTests/PriceGuard.cs|Imkereikern|OK IMKEREI IM PREISSCHUTZ ·|Bees
+imkereispiel|Tal/ApiaryWindow.cs|Tal/ApiaryChecks.cs|Imkereispiel|OK IMKEREI SPIEL ·|ApiaryChecks
 
 flugraum31|Tal/LivingAir.cs|Tal/AirCargoChecks.cs|Flugprobe|OK FLUGRAUM ·|FlightChecks
 vergleich31|Tal/FinanceWindow.cs|Tal/EnterpriseChecks.cs|Hoflebenspiel|OK REGELVERGLEICH ·|RepaymentChecks

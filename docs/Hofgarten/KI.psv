@@ -47,7 +47,7 @@
 048|recycling|Teilauskunft|recycling.inspect
 050|population|Teilauskunft|population.inspect
 051|population|Kein Modellauftrag|–
-052|population|Geplant|–
+052|population|Kein Modellauftrag|–
 053|quality|Geplant|–
 054|production|Geplant|–
 055|relations|Kein Modellauftrag|–
@@ -213,7 +213,7 @@
 050.02|population|Kein Modellauftrag|–
 050.03|population|Kein Modellauftrag|–
 051.01|population|Kein Modellauftrag|–
-052.01|population|Geplant|–
+052.01|population|Kein Modellauftrag|–
 052.02|population|Geplant|–
 052.03|population|Geplant|–
 054.01|production|Geplant|–

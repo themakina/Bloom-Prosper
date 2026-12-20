@@ -139,7 +139,7 @@ public partial class Hud  // ↳ Ergänzt die Oberfläche um die Imkerei.
         }  // ↳ Ende der Tracht.
         string tip=!free?"Deine Figur ist unterwegs. Schließe das Fenster, damit die Arbeit weitergeht.":  // ↳ Ein Hinweis nach Dringlichkeit.
             h.Empty?(F.Season==3?"Im Winter gibt es keine Ableger. Setze im Frühling ein Volk ein.":$"Das Volk kostet {Euro.Show(Apiary.ColonyPrice)}. Du zahlst erst am Bienenstand."):  // ↳ Leere Beute.
-            h.Hungry>0?"Das Volk hungert. Ernte den Honig und gib Winterfutter, sonst stirbt es nach vier Nächten.":  // ↳ Hunger.
+            h.Hungry>0?"Das Volk hungert. Gib heute Winterfutter, nach der dritten Hungernacht in Folge stirbt es.":  // ↳ Hunger: ohne Futter stirbt das Volk in der dritten Hungernacht (HiveNight).
             F.Season==3?"Winterruhe. Die Bienen zehren vom Vorrat im Brutraum, die Beute bleibt geschlossen.":  // ↳ Winter.
             harvest.Ok&&harvest.Grade<2?"Sieh das Volk vor der Ernte durch. Dann bekommt der Honig drei Tage lang die beste Güte.":  // ↳ Durchsicht vor der Ernte.
             harvest.Ok?"Der Honig ist reif geprüft. Ernte ihn in Gläser, Wachs sammelt sich für Platten.":  // ↳ Ernte.
