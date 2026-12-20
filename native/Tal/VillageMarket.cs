@@ -156,6 +156,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         else T(!partial?"Nur vollständig":minimum>1?$"Teilmenge ab {minimum} Stück":"Teilmenge vereinbart",1039,590,320,19,Green,false,true,true);  // ↳ Nennt die bindende Mindestzahl auch nach dem Laden.
         DealPayment=partial?$"Je abgeholtem Stück {Euro.Show(price/units)}. Keine Nachlieferung.":  // ↳ Keine Nachforderung des fehlenden Anteils.
             "Keine Abholung. Die Ware bleibt im Haus.";  // ↳ Bei der Vollregel entsteht bei einer Lücke kein Erlös.
+        if(partial&&(d?.Schedule??draftCycle).Spot)DealPayment="Tagespreis je abgeholtem Stück. Keine Nachlieferung.";  // ↳ Die beim Abschluss gezeigte Vergleichssumme ist kein garantierter Erlös.
         T(DealPayment,841,637,518,17,Ink);  // ↳ Die Entscheidung zwischen Erlös und zurückbehaltener Ware bleibt sichtbar.
         if(dealCrossed>0){  // ↳ Die Tabelle rechnet diese Ernte nicht zur Deckung hinzu.
             T($"Strafe bis {Euro.Show(penalty)} je Fehltermin, höchstens die Kasse.",841,664,518,17,Ink);  // ↳ Beide Grenzen bleiben auch bei einer Kreuzung sichtbar.
@@ -165,7 +166,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             T($"Je Fehltermin einmal bis {Euro.Show(penalty)} Strafe.",841,664,518,17,Ink);  // ↳ Nennt die Obergrenze je Termin.
             T("Höchstens die Kasse vor der Abholung.",841,691,518,17,Ink);  // ↳ Die Zahlung für eine Teilmenge erhöht diese Grenze nicht.
         }  // ↳ Ende der Hinweise zur Deckung.
-        T("Schon ein fehlendes Stück kostet den Bonus.",841,718,518,17,Ink);  // ↳ Als vollständig gilt nur die vereinbarte Menge jedes Abends.
+        T((d?.Schedule??draftCycle).Spot?"Strafe und Bonus bleiben fest. Bonus nur bei voller Folge.":"Schon ein fehlendes Stück kostet den Bonus.",841,718,518,17,Ink);  // ↳ Als vollständig gilt nur die vereinbarte Menge jedes Abends.
         if(d?.Pickups is {Count:>0} list&&partial){  // ↳ Im laufenden Vertrag den jüngsten Beleg ausweisen.
             var last=list[^1];  // ↳ Die Buchungen stammen aus dem geladenen Nachweis.
             T($"Tag {last.Day} · {last.Units}/{units} Stück · +{Euro.Show(last.Paid)} · −{Euro.Show(last.Fee)}",841,748,518,17,Green);  // ↳ Erlös und gezahlte Strafe bleiben als zwei Beträge erkennbar.
@@ -197,6 +198,18 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             "Abstand zwischen zwei Abholabenden in Spieltagen.");  // ↳ Kalender und Vertragsrhythmus bleiben unabhängig.
     }  // ↳ Ende der Terminwahl.
     string buyerProduct="";string[] buyerKeys=[],buyerNames=[];  // ↳ Abnehmerliste für die jeweils angezeigte Ware.
+    void FollowOffer(SupplyDeal d){  // ↳ Die bisherige Unterschrift bleibt bestehen, nur eine neue Angebotskarte wird vorbereitet.
+        long next=(long)d.Next+(d.Schedule.Count-d.Done-d.Missed)*d.Schedule.Every;  // ↳ Unmittelbar nach dem letzten Abend im alten Rhythmus fortsetzen.
+        int day=F.Day;long lead=next-day;  // ↳ Die Frist beginnt am aktuellen Tag der neuen Preisberechnung.
+        string? block=next+d.Schedule.Span>int.MaxValue?"Die letzte Abholung liegt außerhalb des Kalenders.":  // ↳ Auch das Ende der geplanten Folge muss im Kalender liegen.
+            lead>Valley.DealMaxLead?$"Ab Tag {next-Valley.DealMaxLead} kannst du den Anschluss für Tag {next} prüfen.":null;  // ↳ Vor dem bekannten Planungshorizont keine verkürzte Folge unterstellen.
+        Button(517,211,251,41,"Folgevertrag prüfen",()=>{  // ↳ Die Vorschau ist auch für die letzte noch offene Einzelabholung erreichbar.
+            if(block!=null||App.Panel!="village"||!dealView||DisplayDeal!=d||F.Day!=day||d.Notice!=null||!V.Contracts.Contains(d))return;  // ↳ Kein veraltetes Angebot aus einer anderen Auswahl übernehmen.
+            SelectAgreement(null);ChartGood(d.K);draftBuyer=d.Buyer;draftQuantity=d.Units;  // ↳ Zuerst die Ware wechseln, dann die dazugehörige Menge und den echten Abnehmer setzen.
+            draftGrade=d.Grade;draftPartial=d.AllowPartial;draftCycle=d.Schedule with{Start=lead==Valley.DealLead?null:(int)lead};  // ↳ Güte, Terminzahl, Rhythmus und die Grenze der Teilabholung bleiben vorbelegt.
+            App.Tell($"Folge ab Tag {next} mit neuer Preisprüfung. Erst die Zusage bindet dich.");  // ↳ Die normale Wettbewerbsprüfung bleibt für diesen Abschluss vollständig aktiv.
+        },blocked:block,advice:"Öffnet ein neues Angebot mit aktueller Preisgrundlage. Die laufende Vereinbarung bleibt unverändert.");  // ↳ Die Vorschau selbst bucht nichts.
+    }  // ↳ Ende der Vorbelegung.
     void DealCard(){  // ↳ Definiert die Aktion DealCard
         DealTripLine="";  // ↳ Keine veraltete Teilmenge beim Wechsel des Vertrags oder nach Entladung.
         DealTimeLine="";  // ↳ Entfernt den alten Zeithinweis auch nach einer Abholung.
@@ -207,8 +220,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         DealConflict="";  // ↳ Keine vorige Warnung auf die neue Auswahl übertragen.
         if(selectedDeal!=null&&!V.Contracts.Contains(selectedDeal))SelectAgreement(V.Deal);  // ↳ Ein abgerechneter Vertrag darf nicht mehr angezeigt werden.
         if(DisplayDeal is {} d){  // ↳ Verwendet die vereinbarten Bedingungen unabhängig von der Warenauswahl rechts.
+            if(exitOffer==null&&d.Notice==null&&!V.FarmClosed)FollowOffer(d);  // ↳ Keine Verlängerung aus dem Kündigungsdialog oder für einen aufgegebenen Betrieb.
             var active=(V,V.Revision,F.Day,-1,d.Schedule,d.AllowPartial,d.Grade,d.Rate?.Quantity);  // ↳ Trennt den laufenden Vertrag von allen Angebotsindizes.
             if(dealStamp!=active){  // ↳ Nach Abbruch, Auftrag oder Laden alle Mengen gemeinsam aktualisieren.
+                slipChoice=0;slipOptions=d.Schedule.Spot?new[]{"Heute · Vorschau"}.Concat(d.Pickups?.Select(p=>$"Tag {p.Day} · Abrechnung")??[]).ToArray():[];  // ↳ Den angezeigten Abend bei Vertragswechsel auf heute zurücksetzen.
                 DealRows=V.RemainingDealWeeks(d);dealTrip=d==V.Deal?V.TodayDealTrip():null;  // ↳ Die Abholroute enthält ausschließlich freie Ernten.
                 dealCrossed=DealRows.Count==0?0:V.DealCrossed(d.K,d.Grade,DealRows[^1].Day);  // ↳ Verwendet die Frist der letzten noch offenen Abholung.
                 dealStamp=active;  // ↳ Erst die vollständige Vorschau wiederverwenden.
@@ -220,6 +235,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             string count=d.AllowPartial?$"{d.Done} voll · {d.Shortfalls} mit Lücke"+(d.Blocked>0?$" · {d.Blocked} gesperrt":""):  // ↳ Unvollständige Termine und technische Ausfälle separat ausweisen.
                 d.Blocked==0?$"{d.Done} geliefert   ·   {d.Missed} verpasst":$"{d.Done} geliefert · {d.Shortfalls}× zu wenig · {d.Blocked}× Limit";  // ↳ Eine geblockte Zahlung ist keine unvollständige Lieferung.
             DealSummary=d.AllowPartial?$"{count} · bis {Euro.Show(d.Price)}":$"{count}   ·   je {Euro.Show(d.Price)}";  // ↳ Bei Teilabholung ist die volle Rate der Höchstbetrag vor Bonus und Strafe.
+            if(d.Schedule.Spot)DealSummary=$"{count} · Tagespreis";  // ↳ Bisherige Zahlungen sind rechts je Abend abrufbar.
             T(DealSummary,263,381,475,17,Milk);  // ↳ Der Zähler bezieht sich auf Termine, der Beleg rechts auf Stücke.
             string bonus=d.Notice!=null?"Kein Bonus":d.Missed==0?$"Bonus {Euro.Show(d.Bonus)}"+(d.Schedule.Count==1?"":$" für alle {d.Schedule.Count}"):"Bonus entfallen";  // ↳ Nach einer verpassten Lieferung ist der Bonus nicht mehr erreichbar.
             T($"Strafe bei Fehlmenge {Euro.Show(d.Penalty)}   ·   {bonus}",263,405,475,17,Milk);  // ↳ Eine volle Kasse allein löst keine Strafe aus.
@@ -272,11 +288,12 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             +$" · Bonus {Euro.Show(q.Bonus)}":  // ↳ Der Bonus bleibt getrennt vom möglichen Erlös einer Abholung.
             once?$"Abholung an Tag {q.First} für {Euro.Show(q.Price)} · Bonus {Euro.Show(q.Bonus)}":  // ↳ Bei einem einzigen Termin wird der Bonus bereits an diesem Abend fällig.
             $"{q.Schedule.Count} Lieferungen zu je {Euro.Show(q.Price)} · Bonus {Euro.Show(q.Bonus)} für alle";  // ↳ Hält den Bonus an die vollständige Lieferung gebunden.
+        if(q.Schedule.Spot)DealSummary=$"{q.Schedule.Count} × Tagespreis · Bonus {Euro.Show(q.Bonus)} bei voller Folge";  // ↳ Nur der Bonus ist bereits beziffert.
         T(DealSummary,263,381,475,17,Milk);  // ↳ Vor der Unterschrift stehen Erlös und Bonus zusammen im Angebot.
         T($"Strafe bei Fehlmenge je Termin {Euro.Show(q.Penalty)}",263,405,475,17,Milk);  // ↳ Die Buchungsgrenze führt nicht zu einer Vertragsstrafe.
         DealTable(q.Schedule,q.Outlook);  // ↳ Verwendet schon vor Vertragsabschluss dieselben Spalten und Warnungen.
         if(q.DisplacedDay>0)DealConflict=$"Tag {q.DisplacedDay} fehlen {q.DisplacedUnits} mehr";  // ↳ Die Auswahl eines früheren Abends kann eine andere Zusage verschlechtern.
-        Button(235,622,533,51,q.DisplacedDay>0?$"Zusagen? {DealConflict}":q.AllowPartial?$"Vertrag schließen · {Euro.Show(q.Price/q.Units)} je Stück":  // ↳ Ein eigenes Risikoversprechen ersetzt die unbedingte Zusage.
+        Button(235,622,533,51,q.DisplacedDay>0?$"Zusagen? {DealConflict}":q.Schedule.Spot?"Vertrag schließen · Tagespreis":q.AllowPartial?$"Vertrag schließen · {Euro.Show(q.Price/q.Units)} je Stück":  // ↳ Ein eigenes Risikoversprechen ersetzt die unbedingte Zusage.
             $"Vertrag schließen   ·   {Euro.Show(q.Price)}"+(once?"":" je Abholung"),()=>{  // ↳ Bestätigt nur das tatsächlich angezeigte Angebot.
                 if(App.Panel!="village"||!dealView||DisplayDeal!=null||draftBuyer!=q.Buyer||dealStamp!=key||OfferKey()!=key){  // ↳ Sperrt auch einen geänderten Entwurf vor dem nächsten Bildaufbau.
                     dealStamp=null;App.Tell("Das Angebot hat sich geändert. Prüfe die Termine erneut.");return;  // ↳ Fordert eine neue Vorschau ohne Vertragsabschluss an.
@@ -284,7 +301,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 dealStamp=null;var signed=V.SignDeal(q,q.DisplacedDay>0);App.Act(signed);  // ↳ Das Risiko gilt nur für die unverändert gelesene Lücke.
                 if(signed.Ok)SelectAgreement(V.Contracts.First(c=>c.Next==q.First));  // ↳ Direkt den neu abgeschlossenen Vertrag anzeigen.
             },  // ↳ Ende der ausdrücklichen Zusage.
-            blocked:q.Ok?null:q.Block,primary:true,control:"Liefervertrag schließen",advice:q.DisplacedDay>0?"Die neue Abholung lässt bei einem bestehenden Vertrag zusätzliche Ware fehlen. Prüfe vor der Zusage den betroffenen Abend.":q.AllowPartial?"Teilmenge vereinbaren. Fehlende Stücke werden nicht nachgeholt. Bei Fehlmenge fällt die Strafe an.":  // ↳ Auch vor dem letzten Bestätigungsschritt gilt die gewählte Klausel.
+            blocked:q.Ok?null:q.Block,primary:true,control:"Liefervertrag schließen",advice:q.DisplacedDay>0?"Die neue Abholung lässt bei einem bestehenden Vertrag zusätzliche Ware fehlen. Prüfe vor der Zusage den betroffenen Abend.":q.Schedule.Spot?"Die Zahlung richtet sich nach dem jeweiligen Abendkurs. Strafe und Bonus sind fest.":q.AllowPartial?"Teilmenge vereinbaren. Fehlende Stücke werden nicht nachgeholt. Bei Fehlmenge fällt die Strafe an.":  // ↳ Auch vor dem letzten Bestätigungsschritt gilt die gewählte Klausel.
                 once?$"Einmalige Abholung am Abend von Tag {q.First} zum Festpreis.":$"Abholung {DealFrequency(q.Schedule)} ab Tag {q.First} bis Tag {q.Last} zum Festpreis.");  // ↳ Beschreibt den festen Preis und die gewählten Abholabende.
     }  // ↳ Ende von DealCard
 
@@ -376,6 +393,18 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             "Zahlung bei Übergabe. "+due,237,677,530,16,rush?Rust:Fade);  // ↳ Ergänzt die Argumente von T
     }  // ↳ Ende von RequestCard
 
+    static readonly string[] rateKinds=["Festpreis","Tagespreis"];  // ↳ Der bisherige Preis bleibt die erste Wahl.
+    int slipChoice;string[] slipOptions=[];  // ↳ Die Auswahl selbst ist keine gespeicherte Änderung am Vertrag.
+    void SpotCard(SupplyDeal d){  // ↳ Zeigt den aktuellen Kurs oder die tatsächliche Zahlung eines früheren Abends.
+        Choice("deal.receipt",863,330,473,slipOptions,slipChoice,i=>{if(DisplayDeal==d&&i>=0&&i<slipOptions.Length)slipChoice=i;},  // ↳ Beim Wechsel darf kein fremder Beleg aufgerufen werden.
+            "Marktpreis in der vereinbarten Güte und Stückpreis mit dem bei Abschluss festgelegten Aufschlag.");  // ↳ Früheren Preis und Menge getrennt zeigen.
+        var receipt=slipChoice>0?d.Pickups![slipChoice-1]:(DealPickup?)null;var spot=receipt?.Spot;  // ↳ Ohne gewählten Beleg ist die Rechnung eine Momentaufnahme.
+        decimal market=spot?.MarketUnit(d.Grade)??V.Game.Price(d.K,d.Grade),unit=spot?.Unit??V.PickupPrice(d)/d.Units;  // ↳ Die Auswahl eines früheren Abends verwendet niemals eine neue Marktnotierung.
+        T($"Markt {Euro.Show(market)} · mit Aufschlag {Euro.Show(unit)}",863,391,473,17,Ink,true);  // ↳ Zeigt den Weg vom Gütepreis zum Vertrag.
+        DealUnitLine=receipt is {} paid?$"{paid.Units} × {Euro.Show(unit)} = {Euro.Show(paid.Paid)}":$"{d.Units} × {Euro.Show(unit)} = {Euro.Show(unit*d.Units)}";  // ↳ Nur abgeholte Stücke wurden damals bezahlt.
+        T(DealUnitLine,863,428,473,21,Green,true,true);  // ↳ Die Strafe wird nicht mit den Einnahmen verrechnet.
+        T(receipt is {} booked?$"Tagespreis · Strafe {Euro.Show(booked.Fee)}":"Der Tagespreis kann bis zum Abend steigen oder fallen.",863,463,473,16,Ink,true);  // ↳ Die heutige Vorschau ist keine Garantie.
+    }  // ↳ Ende der Tagespreisansicht.
     void DealPriceCard(){  // ↳ Beim Angebot und nach der Unterschrift dieselbe Grundlage zeigen.
         var d=DisplayDeal;  // ↳ Altverträge ohne Preisnachweis dürfen keinen heutigen Kurs als Basis bekommen.
         var rate=d==null?dealQuote!.Rate:d.Rate;  // ↳ Nur der Entwurf verwendet die heutige Marktlage.
@@ -385,15 +414,24 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(d==null)Choice("deal.grade",1096,281,240,Valley.Content.Quality,grade,i=>draftGrade=i,  // ↳ Der nächste Bildaufbau berechnet Preis und alle Abende neu.
             "Höhere Güte zählt mit. Der Betrieb zahlt für jedes Stück den Preis der Mindestgüte.");  // ↳ Kein Aufpreis für bessere Ware.
         else T(Valley.Content.Quality[grade],1096,302,240,20,Green,false,true,true);  // ↳ Die Unterschrift bindet die Güte für alle offenen Termine.
-        if(rate!=null){  // ↳ Die Werte stammen aus dem ausgewiesenen Marktbeleg.
-            T($"Tag {rate.Signed} · Markt je Stück in {Valley.Content.Quality[grade]}",863,353,326,17,Ink);  // ↳ Kurs am Tag der Zusage, nach Güte.
-            T(Euro.Show(rate.MarketUnit),1193,353,143,17,Ink,false,false,true);  // ↳ Der damalige Kurs bleibt nach dem Laden erhalten.
-            T("Abnehmer und Beziehung",863,387,326,17,Ink);  // ↳ Beide Aufschläge gemeinsam, einschließlich Cent-Rundung.
-            T(Cash(rate.Unit-rate.MarketUnit),1193,387,143,17,Ink,false,false,true);  // ↳ Differenz statt einer zweiten Preisberechnung.
-            DealUnitLine=$"{units} × {Euro.Show(rate.Unit)} = {Euro.Show(price)}";  // ↳ Die Rechnung bezieht sich auf den vollständigen Abend.
-        }else DealUnitLine=$"{units} Stück für {Euro.Show(price)}";  // ↳ Bei Altverträgen ist nur die Gesamtsumme belegt.
-        T(DealUnitLine,863,428,473,21,Green,true,true);  // ↳ Der Gesamtbetrag ist bei erfüllter Menge garantiert.
-        T(grade==2?"Nur Premium zählt.": "Bessere Ware zählt zum selben Festpreis.",863,463,473,16,Ink,true);  // ↳ Auch gemischte Güten verdienen keinen Aufschlag.
+        if(d?.Schedule.Spot==true)SpotCard(d);  // ↳ Die unverbindliche Vorschau wird nicht mit dem alten Preis bei Abschluss verwechselt.
+        else{  // ↳ Beim Festpreis und beim Angebot gilt weiter der Preis des Unterschriftstags.
+            if(rate!=null){  // ↳ Die Werte stammen aus dem ausgewiesenen Marktbeleg.
+                T($"Tag {rate.Signed} · Markt je Stück in {Valley.Content.Quality[grade]}",863,353,326,17,Ink);  // ↳ Kurs am Tag der Zusage, nach Güte.
+                T(Euro.Show(rate.MarketUnit),1193,353,143,17,Ink,false,false,true);  // ↳ Der damalige Kurs bleibt nach dem Laden erhalten.
+                T("Abnehmer und Beziehung",863,387,326,17,Ink);  // ↳ Beide Aufschläge gemeinsam, einschließlich Cent-Rundung.
+                T(Cash(rate.Unit-rate.MarketUnit),1193,387,143,17,Ink,false,false,true);  // ↳ Differenz statt einer zweiten Preisberechnung.
+                DealUnitLine=$"{units} × {Euro.Show(rate.Unit)} = {Euro.Show(price)}";  // ↳ Die Rechnung bezieht sich auf den vollständigen Abend.
+            }else DealUnitLine=$"{units} Stück für {Euro.Show(price)}";  // ↳ Bei Altverträgen ist nur die Gesamtsumme belegt.
+            T(DealUnitLine,863,428,473,21,Green,true,true);  // ↳ Der Gesamtbetrag ist bei erfüllter Menge garantiert.
+            T(draftCycle.Spot&&d==null?"Vergleich heute. Es gilt der Kurs am Abholabend.":grade==2?"Nur Premium zählt.": "Bessere Ware zählt zum selben Festpreis.",863,463,473,16,Ink,true);  // ↳ Auch gemischte Güten verdienen keinen Aufschlag.
+        }  // ↳ Ende der einheitlichen Preisaufschlüsselung.
+        if(d==null){  // ↳ Eine bestehende Vereinbarung lässt sich nicht rückwirkend umpreisen.
+            LinkButton(850,494,253,43,"Marktverlauf für Güte A",()=>dealChart=true,size:16);  // ↳ Der Kursverlauf bleibt unabhängig von der Vertragsform abrufbar.
+            Choice("deal.rate",1110,494,238,rateKinds,draftCycle.Spot?1:0,i=>draftCycle=draftCycle with{Spot=i==1},  // ↳ Die Preisregel ist Teil der geprüften Angebotskennung.
+                "Festpreis ab Abschluss oder Marktpreis am Abholabend. Bei beiden bleiben Güte, Aufschlag, Strafe und Bonus fest.");  // ↳ Wahl vor der Unterschrift erklären.
+            return;  // ↳ Nur laufende Verträge haben einen Kündigungseinstieg.
+        }  // ↳ Ende der Preiswahl.
         if(d!=null&&d.Notice==null&&d.Done+d.Missed+1<d.Schedule.Count&&!V.FarmClosed){  // ↳ Ein Einzeltermin oder bereits letzter Abend lässt keine künftige Freigabe zu.
             LinkButton(850,494,253,43,"Marktverlauf für Güte A",()=>dealChart=true,size:16);  // ↳ Der Preisvergleich bleibt bei längeren Verträgen erhalten.
             LinkButton(1110,494,238,43,"Vertrag kündigen",()=>exitOffer=V.QuoteDealExit(d),size:16,advice:"Erst die Folgen für den nächsten und alle späteren Termine prüfen.");  // ↳ Die erste Auswahl ändert weder Ware noch Vertrag.
@@ -409,9 +447,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         ExitSummary=$"Letzter Abend · Tag {plan.OriginalEnd} → Tag {n.LastDay}";  // ↳ Vergleicht das ursprüngliche und das geänderte Ende.
         T(ExitSummary,859,298,482,19,Green,false,true);  // ↳ Auch nach einem vorangegangenen Ausfall bleibt diese Pflicht bestehen.
         T($"Es bleiben {d.Units} × {Product(d.K)} am Tag {n.LastDay}.",859,339,482,17,Ink);  // ↳ Die Menge am nächsten Tag wird nicht reduziert.
-        T($"Volle Lieferung · {Euro.Show(d.Price)}",859,377,482,17,Ink);  // ↳ Der bisherige Einzelpreis bleibt fest.
+        T((d.Schedule.Spot?"Volle Menge heute · ":"Volle Lieferung · ")+Euro.Show(V.PickupPrice(d)),859,377,482,17,Ink);  // ↳ Der bisherige Einzelpreis bleibt fest.
         T($"Bei Fehlmenge bis {Euro.Show(d.Penalty)} Strafe.",859,415,482,17,Ink);  // ↳ Der Betrag gilt nur am letzten tatsächlichen Abend.
-        T($"{n.Released} × {d.Units} Stück entfallen · bis {Euro.Show(plan.ReleasedValue)}",841,477,518,17,Ink,false,true);  // ↳ Kein versprochener Erlös aus gestrichenen Abholungen.
+        T($"{n.Released} × {d.Units} Stück entfallen · {(d.Schedule.Spot?"heute":"bis")} {Euro.Show(plan.ReleasedValue)}",841,477,518,17,Ink,false,true);  // ↳ Kein versprochener Erlös aus gestrichenen Abholungen.
         T($"Entfallender Bonus · {Euro.Show(plan.LostBonus)}",841,514,518,17,Ink);  // ↳ Ein bereits verwirkter Bonus zählt nicht doppelt.
         T($"Vorschuss {Euro.Show(plan.Advance)} · Erstattung {Euro.Show(plan.Refund)}",841,551,518,17,Ink);  // ↳ Dieser Vertragsweg nimmt keine Vorauszahlung an.
         T("Keine Gebühr. Frühere Zahlungen bleiben.",841,588,518,17,Ink);  // ↳ Heute bewegt sich kein Geld.
