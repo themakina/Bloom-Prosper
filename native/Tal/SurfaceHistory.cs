@@ -7,6 +7,29 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 internal sealed class SurfaceHistory  // ↳ Definiert die Klasse SurfaceHistory
 {  // ↳ Beginn von SurfaceHistory
     const int Span=72;  // ↳ Initialisiert Span mit 72
+    const int Banks=12,Step=Span/Banks;  // ↳ Der Standortkern bildet im 72-Meter-Tal zwölf geologische Bereiche pro Achse.
+    static readonly byte[] soils=new byte[Banks*Banks*4];  // ↳ Je ein Anteil für Lehm, Sand, Humus und Ton.
+    static ImageTexture? strata;  // ↳ Eine kleine gemeinsame Karte für alle Feuchtestufen und Konturen.
+    static uint? strataSeed;  // ↳ Bodenarten ändern sich nur mit dem Weltschlüssel.
+    internal static ImageTexture Strata(){  // ↳ Auch vor dem ersten Hof ein gültiges Material bereitstellen.
+        if(strata!=null)return strata;  // ↳ Die Textur beim Weltwechsel in allen Materialien behalten.
+        using var initial=Image.CreateFromData(Banks,Banks,false,Image.Format.Rgba8,soils);  // ↳ Unbekannte Anteile lassen die Lehmoberfläche unverändert.
+        return strata=ImageTexture.CreateFromImage(initial);  // ↳ Alle Beete lesen dieselben Standortdaten.
+    }  // ↳ Ende des Texturzugangs.
+    internal static SoilKind SoilAt(Cell c){  // ↳ Den tatsächlich hochgeladenen Kanal gegen den Standortkern prüfen.
+        int i=4*((c.Z+Span/2)/Step*Banks+(c.X+Span/2)/Step);  // ↳ Negative Meter vom westlichen und nördlichen Kartenrand aus zählen.
+        return (SoilKind)(Array.IndexOf(soils,(byte)255,i,4)-i);  // ↳ Genau ein Ausgangsmaterial je Messpunkt.
+    }  // ↳ Ende der Gegenprüfung.
+    static void ReadStrata(Valley v){  // ↳ Kein zusätzlicher Klimadurchlauf pro Bild oder Regentag.
+        if(strataSeed==v.S.Seed)return;  // ↳ Auch beim erneuten Laden einer Welt dieselbe Karte verwenden.
+        Array.Clear(soils);var sky=v.Climate;  // ↳ Alte Anteile beim Hofwechsel vollständig löschen.
+        for(int z=0;z<Banks;z++)for(int x=0;x<Banks;x++){  // ↳ Jede Bodenregion einmal in ihrer Mitte messen.
+            var local=sky.At(new Cell(x*Step+Step/2-Span/2,z*Step+Step/2-Span/2));  // ↳ Dieselbe Bodenart wie in Verdunstung und Bodenkarte.
+            soils[4*(z*Banks+x)+(int)local.Ground]=255;  // ↳ Vier getrennte Anteile für sanfte Materialübergänge.
+        }  // ↳ Ende der Ortsmessung.
+        using var next=Image.CreateFromData(Banks,Banks,false,Image.Format.Rgba8,soils);  // ↳ 576 Byte für den ganzen Hof.
+        Strata().Update(next);strataSeed=v.S.Seed;  // ↳ Erst nach dem Übertragen als aktuell markieren.
+    }  // ↳ Ende der Bodenkarte.
     static ImageTexture? map;  // ↳ Legt map vom Typ ImageTexture? an
     readonly byte[] values=new byte[4*Span*Span];  // ↳ Initialisiert values mit new byte[4*Span*Span]
     WayMap? roads;  // ↳ Legt roads vom Typ WayMap? an
@@ -35,6 +58,7 @@ internal sealed class SurfaceHistory  // ↳ Definiert die Klasse SurfaceHistory
     }  // ↳ Ende von Trace
     public void Observe(Valley v)  // ↳ Definiert die Aktion Observe
     {  // ↳ Beginn von Observe
+        ReadStrata(v);  // ↳ Den Weltschlüssel unabhängig von der Alterung der Gebäude prüfen.
         int now=(int)v.F.Minutes/60;  // ↳ Initialisiert now mit (int)v.F.Minutes/60
         if(roads==v.Map&&day==v.F.Day&&(revision==v.GroundRevision||hour==now)&&pump==v.S.Water.Pumped&&  // ↳ Beendet den Aufruf, falls roads==v.Map&&day==v.F.Day&&(revision==v…
             serviced==(v.S.Water.Program?.ServicedAt??0))return;  // ↳ Verknüpft die Teilausdrücke mit ==

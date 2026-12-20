@@ -105,6 +105,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(Ui.SeedLocation==entry.Target&&account.SequenceEqual(ValleyStore.Encode(V)),"Samenweg zum Ziel ohne Buchung");  // ↳ Die Karte bewegt keine Figur.
         Open("");yield return 0;  // ↳ Standortansicht schließen.
         GD.Print("OK SAMENKARTE · Ausbreitung Mittel, leerer Beginn, zweite Seite nach Laden, Ziel ohne erneute Buchung");  // ↳ Nachweis für das Beobachtungsfenster.
+        foreach(var frame in SoilSurfaceChecks())yield return frame;  // ↳ Bodenmaterial nach Form, Streu und Weltschlüssel prüfen.
         foreach(var frame in JointChecks())yield return frame;  // ↳ Den Wegzustand unabhängig von Wiesenpflege und Werkzeugen prüfen.
         LoadWorld(Valley.Create(263));yield return 0;  // ↳ Unberührte Wiese für eine tatsächliche Trittspur.
         V.SetNature(HabitatSettings.Natural with{Traffic=3});  // ↳ Starke Verdichtung bei häufiger Nutzung.
@@ -138,6 +139,38 @@ public partial class Main  // ↳ Definiert die Klasse Main
         }  // ↳ Ende der Rodungen.
         GD.Print("OK WILDWUCHS · Baumkrone, zwei Heckenmeter, Baumsäge, Standortkarte, Laden und verbleibender Einzelstamm");  // ↳ Sichtprüfung beider Formen und ihrer Entfernung.
     }  // ↳ Ende von GroundMoistureChecks
+    IEnumerable<int> SoilSurfaceChecks(){  // ↳ Natürliche Bodenlagen mit vorhandener Bewirtschaftung abgleichen.
+        var map=SurfaceHistory.Strata();var seen=new HashSet<SoilKind>();  // ↳ Der Hofwechsel darf keine zweite Karte je Feuchtewert anlegen.
+        foreach(uint seed in new uint[]{263,151,263}){  // ↳ Der erste Weltschlüssel muss nach einem Wechsel wieder passen.
+            LoadWorld(Valley.Create(seed));yield return 0;  // ↳ Die Oberfläche über die reguläre Weltanzeige aufbauen.
+            var before=ValleyStore.Encode(V);World.Display(V,.12f,false);  // ↳ Die Bodenkarte löst keine Buchung aus.
+            for(int z=-36;z<36;z+=6)for(int x=-36;x<36;x+=6){  // ↳ Alle 144 Bereiche einschließlich der negativen Koordinaten.
+                var p=new Cell(x,z);var kind=V.Climate.At(p).Ground;seen.Add(kind);  // ↳ Die Ecke anstelle des im Kartenaufbau verwendeten Mittelpunkts abfragen.
+                Must(SurfaceHistory.SoilAt(p)==kind&&SurfaceHistory.SoilAt(p.Offset(5,5))==kind,"Bodenkarte nach Weltwechsel");  // ↳ Beide Enden einer Bodenregion müssen korrekt sein.
+            }  // ↳ Ende der Standortprüfung.
+            Must(map==SurfaceHistory.Strata()&&ValleyStore.Encode(V).SequenceEqual(before),"Doppelte Textur oder Änderung am Hof");  // ↳ Die Karte ist nur eine Ansicht.
+        }  // ↳ Ende des Weltwechsels.
+        Must(seen.Count==4,"Nicht alle Bodenarten gefunden");  // ↳ Die Probe benötigt alle vier Bodenarten.
+        var sand=Haven.Get("Erde","Ufer");var leaves=Haven.Get("Erde","Laub","feucht");  // ↳ Die vorhandenen Materialsätze aus dem Katalog.
+        for(int m=0;m<=100;m++){  // ↳ Auch ein späterer Feuchtewechsel behält alle Lagen.
+            var skin=Crops.FieldSkin(m);  // ↳ Dasselbe Material wie am bewirtschafteten Beet.
+            Texture2D Channel(string key)=>skin.GetShaderParameter(key).As<Texture2D>();  // ↳ Die gebundene Ressource direkt am Material prüfen.
+            Must(Channel("strata")==map&&Channel("living_soil")==WindField.Soil()&&Channel("soil_colour")==Crops.Loam.Colour&&  // ↳ Ortslage, Streu und örtliche Erde müssen zusammenpassen.
+                Channel("sand_colour")==sand.Colour&&Channel("sand_normal")==sand.Normal&&Channel("sand_rough")==sand.Roughness&&  // ↳ Sandkörner brauchen neben Farbe auch eine eigene Oberflächenstruktur.
+                Channel("organic_colour")==leaves.Colour&&Channel("organic_normal")==leaves.Normal&&Channel("organic_rough")==leaves.Roughness,"Bodenmaterial bei "+m+" Prozent");  // ↳ Mulch bleibt bei jedem Wasserstand verfügbar.
+        }  // ↳ Ende der Materialprüfung.
+        Cell spot=new(0,0);Must(V.MowBrush([spot]).Ok,"Mulch für Beet");Drain();  // ↳ Echtes Mähgut statt eines künstlichen Farbeintrags.
+        int debris=V.FloraAt(spot).Litter;Must(debris>0,"Keine Streu nach dem Schnitt");  // ↳ Die Ausgangsmenge an derselben Stelle erfassen.
+        Must(V.PrepareBeds([new(3,3),new(195,3),new(179,170),new(99,120),new(2,176)],PlotStyle.InkBed).Ok,"Freie Mulchfläche");Drain();  // ↳ Der Rand des Beets weicht bewusst vom Meterraster ab.
+        var tile=V.F.Tiles.Single();var site=V.By(tile.Id)!;  // ↳ Die Form bleibt im bestehenden Beetmodell.
+        Must(V.Order("sow",site.At,"radish").Ok,"Saat auf freier Kontur");Drain();yield return 0;  // ↳ Das Feld auf dem normalen Pflegeweg vorbereiten.
+        var initial=World.SoilMaterial(tile.Id);int dry=V.Game.Moisture(tile);  // ↳ Den Feuchtewert vor der tatsächlichen Gabe sichern.
+        Must(V.Order("water",site.At).Ok,"Gießen auf freier Kontur");Drain();yield return 0;  // ↳ Wasser soll die Oberfläche wechseln, die Bodenart aber nicht.
+        int wet=V.Game.Moisture(tile);Must(wet>dry&&initial!=World.SoilMaterial(tile.Id),"Keine nasse Krume");  // ↳ Tatsächlichen Materialwechsel nachweisen.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Der Hof trägt die echten Werte, keine Kopie der Grafikdaten.
+        Must(V.By(tile.Id)?.Form?.Style==PlotStyle.InkBed&&V.FloraAt(spot).Litter==debris&&World.SoilMaterial(tile.Id)==Crops.FieldSkin(wet),"Kontur, Streu oder Feuchte nach Laden");  // ↳ Keine Änderung des Umrisses beim Wechsel der Lagen.
+        GD.Print($"OK BODENLAGEN · 3 Weltaufrufe, 144 Regionen, vier Böden, 101 Feuchtestufen, freie Kontur, {debris} Streu, Gießen von {dry} auf {wet} Prozent und Laden");  // ↳ Normaler Spielweg mit tatsächlicher Feuchte.
+    }  // ↳ Ende der Prüfung zu den Bodenlagen.
     IEnumerable<int> JointChecks(){  // ↳ Der Bestand zwischen den Platten erreicht Oberfläche und Standortkarte.
         var yard=Valley.Create(263);yard.SetNature(HabitatSettings.Active);  // ↳ Eigene Spielregeln mit aktivem Abrieb.
         Cell slab=new(0,0);  // ↳ Ein freier Hofmeter gegenüber dem Ausgangspunkt.
