@@ -9,6 +9,11 @@ public partial class Hud  // ↳ Macht die tatsächliche Auswahl für die Bedien
     internal string SelectedPlantEntry=>activeEntry;  // ↳ Liefert die gewählte Karte unabhängig von den anderen sichtbaren Treffern.
 }  // ↳ Ende des Lesezugriffs.
 
+public partial class WorldView  // ↳ Kontrolliert das in der Spielwelt aufgebaute Modell statt einer zweiten Beispielkrone.
+{  // ↳ Im Test ist der Baum über seine gespeicherte Standortkennung eindeutig.
+    internal MultiMesh? CropOnTree(int id)=>view[id].model.GetNodeOrNull<MultiMeshInstance3D>("Äpfel")?.Multimesh;  // ↳ Der gemeinsame Fruchtknoten behält seinen technischen Namen auch bei einer anderen Sorte.
+}  // ↳ Ende des rein lesenden Zugriffs auf den Behang.
+
 public partial class Main  // ↳ Definiert die Klasse Main
 {  // ↳ Beginn von Main
     IEnumerable<int> ReadingChecks(){  // ↳ Geht vom Hofatlas über echte Beete zur Standortkarte.
@@ -101,11 +106,42 @@ public partial class Main  // ↳ Definiert die Klasse Main
         }  // ↳ Ende der belegten Einzelwege.
         GD.Print($"OK RESSOURCENWEGE · {actions} Karten nach Laden · Filter, Kataloggrenze und Blütenfrost");  // ↳ Nennt die tatsächlich geprüften Fälle.
     }  // ↳ Ende der Bedienprobe.
+    IEnumerable<int> FruitFormChecks(){  // ↳ Je ein echter Baumschulauftrag für alle weiteren Fruchtarten im selben Testhof.
+        var sizes=new HashSet<(int Width,int Height)>();  // ↳ Farbänderungen allein genügen dem Formenvergleich nicht.
+        foreach(string key in new[]{"quince","plum","apricot","peach","pomegranate"}){  // ↳ Für jeden Baum gelten seine eigenen Reife- und Haltbarkeitsregeln.
+            var card=Valley.Library.Varieties.Values.First(c=>c.Orchard?.Fruit==key);  // ↳ Die Zuordnung kommt aus dem Katalog der Baumschule.
+            phase="Baumfrucht "+card.Name;LoadWorld(Valley.Create(263));Open("");yield return 0;  // ↳ Der frische Hof isoliert Ertrag und Ausgaben der gewählten Sorte.
+            V.F.Money=500;var place=new Cell(-4,1);  // ↳ Gleiche Lage und ausreichender Etat unabhängig vom Preis der Jungpflanze.
+            Must(Act(V.BuildSite(new Site(0,"apple",place,0,0){Cultivar=card.Id})),"Baum pflanzen");Drain();  // ↳ Der reguläre Auftrag muss vor dem ersten Tageswechsel fertig sein.
+            int id=V.S.Trees.Single().Id;var spec=card.Orchard!;  // ↳ Die gespeicherte Baumkennung bleibt auch nach dem Laden bestehen.
+            Must(V.F.Money==500-spec.Price&&V.By(id)!.Cultivar==card.Id,"Sortenpreis und Standort");  // ↳ Keine zweite Zahlung für die Fruchtform.
+            for(int i=0;i<160&&V.Fruit(id)!.Fruit==0;i++){  // ↳ Die Probe wartet auf den eigenen Ansatz der Sorte, ohne eine Ernte einzusetzen.
+                if(V.F.Weather!="rain"&&V.Fruit(id)!.Moisture<4){Must(V.Order("water",place).Ok,"Bewässern");Drain();}  // ↳ Ein einzelner gut versorgter Baum muss ohne fremde Früchte auskommen.
+                Must(V.Finish().Ok,"Reifetag");  // ↳ Wetter und Reife aus dem normalen Tagesabschluss übernehmen.
+            }  // ↳ Ende der Pflege bis zur ersten Ernte.
+            LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));Open("");yield return 0;  // ↳ Die Ansicht entsteht aus den tatsächlich geladenen Sorten- und Ertragsdaten.
+            int count=V.Fruit(id)!.Fruit;var site=V.By(id)!;  // ↳ Die neu geladene Instanz liefert die maßgeblichen Werte.
+            World.Focus(WorldView.Locate(site),6);World.Yaw=0;World.Pitch=.41f;World.Camera(V,0,true);yield return 0;yield return 0;  // ↳ Spielerperspektive im freien Kameramodus.
+            var fruit=World.CropOnTree(id)??throw new InvalidOperationException(phase+" · Fruchtknoten fehlt");  // ↳ Ein leerer Baum trotz vorhandener Ernte ist ein Darstellungsfehler.
+            Must(count==spec.Alone&&fruit.InstanceCount==count&&fruit.UseCustomData,"Reife Stückzahl und Windanbindung");  // ↳ Die Instanzzahl im Bild folgt dem Ertrag des echten Baums.
+            using var arrays=fruit.Mesh.SurfaceGetArrays(0);  // ↳ Vergleich direkt aus den Oberflächen der gezeichneten Früchte.
+            var points=arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();  // ↳ Auf den Fruchtkörper unterhalb des Stielblatts beschränken.
+            var body=points.Where(p=>p.Y<-.085f).ToArray();  // ↳ Stiel und Blatt dürfen die Breitenmessung nicht verfälschen.
+            int width=Mathf.RoundToInt((body.Max(p=>p.Z)-body.Min(p=>p.Z))*1000),height=Mathf.RoundToInt(-body.Min(p=>p.Y)*1000);  // ↳ Maße in Millimetern reichen für den Formenvergleich.
+            Must(sizes.Add((width,height))&&arrays[(int)Mesh.ArrayType.Normal].AsVector3Array().All(n=>n.IsFinite()&&n.LengthSquared()>.98f),"Eigene Kontur und gültige Lichtnormalen");  // ↳ Kein zweites bloß umgefärbtes Modell zulassen.
+            Must(key switch{"quince"=>width>210&&height>270,"plum"=>width<125&&height>200,"apricot"=>width is >130 and <150,"peach"=>width is >175 and <210,"pomegranate"=>height>300,_=>false},"Fruchtmaße "+width+" × "+height);  // ↳ Verwechselte Arten erkennen, auch wenn ihre Formen untereinander verschieden sind.
+            Shot("obst-"+key);Inspect(id,false);yield return 0;Hit("Pflücken");Drain();yield return 0;yield return 0;  // ↳ Der sichtbare Baum führt über seine Karte zum tatsächlichen Ernteauftrag.
+            var lot=V.S.Lots.Single(l=>l.K==key);  // ↳ Nur die richtige Frucht darf das Haus erreichen.
+            Must(lot.N==count&&lot.Cultivar==card.Id&&V.Fruit(id)!.Fruit==0&&World.CropOnTree(id)==null,"Sorte im Haus und abgepflückte Krone");  // ↳ Die 3D-Ansicht darf nach der Entnahme keinen zweiten Behang vortäuschen.
+        }  // ↳ Ende der fünf getrennten Aufträge.
+        GD.Print("OK FRUCHTFORMEN 3D · Quitte, Zwetschge, Aprikose, Pfirsich und Granatapfel, Kaufpreis, Reife, Laden, Kontur, Pflücken und leere Krone");  // ↳ Marker erst nach allen Pflanzen und zugehörigen Chargen ausgeben.
+    }  // ↳ Ende des Baumvergleichs der Baumschule.
     IEnumerable<int> ContentChecks(){  // ↳ Bündelt die Bedienproben des Hofatlas.
         foreach(var frame in ResourceChecks())yield return frame;  // ↳ Nutzt den bestehenden Inhaltslauf und die gesamte Spielprobe.
         if(!Testing)throw new InvalidOperationException("Nur im Testhof.");  // ↳ Lehnt die Eingabe mit InvalidOperationException ab, falls !Testing
         foreach(var frame in BaseSeedChecks())yield return frame;  // ↳ Prüft den Fachmarktweg für Sortenkarten.
         foreach(var frame in ReadingChecks())yield return frame;  // ↳ Prüft die Standortverknüpfungen vor dem Obst- und Küchenablauf.
+        foreach(var frame in FruitFormChecks())yield return frame;  // ↳ Die fünf Obstbäume durchlaufen den vorhandenen Inhalts- und Gesamtspieltest.
         phase="Hofatlas";  // ↳ Setzt phase auf "Hofatlas"
         LoadWorld(Valley.Create(263));yield return 0;  // ↳ Ruft LoadWorld mit Valley.Create(263) auf
         var before=ValleyStore.Encode(V);  // ↳ Initialisiert before mit ValleyStore.Encode(V)
