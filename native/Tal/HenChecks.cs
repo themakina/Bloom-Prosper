@@ -94,11 +94,28 @@ public partial class Main  // ↳ Ergänzt Main um die Probe des Hühneralltags
             Must(!habits.Contains(BirdView.Habit.Dust),"Kein Sandbad im Regen");  // ↳ Nasser Staub badet nicht
 
             Must(ground>-.005f,$"Schnabel {ground:0.000} m unter dem Boden");  // ↳ Picken, Putzen und Sandbad bleiben über der Streu
+            // Ein Mensch steht im Auslauf: ruhende Hühner bis 2,5 m sehen ruckartig zu ihm hin, ganz nah brechen sie ihre Gewohnheit ab.
+            birds.Air=(false,false,false,true);habits.Clear();  // ↳ Milder, heller Tag
+            var yard=birds.Survey().Aggregate(Vector3.Zero,(sum,h)=>sum+h.Body)/6;yard.Y=0;birds.People.Add(yard);  // ↳ Ein Mensch mitten zwischen den Hühnern
+            int looked=0,aimed=0,near=0,busy=0;var since=new Dictionary<int,int>();  // ↳ Gemessene Bilder, davon mit Blick zum Menschen, Bilder ganz nah und davon mit Gewohnheit
+            Run(1600,false,false,(a,b)=>{  // ↳ Vierzig Sekunden mit dem Menschen
+                since[b.Id]=b.Wary?since.GetValueOrDefault(b.Id)+1:0;  // ↳ Seit wie vielen Bildern das Huhn hinsieht
+                var to=yard-b.Body;to.Y=0;float far=to.Length();  // ↳ Richtung und Abstand zum Menschen
+                if(since[b.Id]<20||far<.2f)return;  // ↳ Erst nach einer halben Sekunde messen, nicht direkt unter dem Menschen
+                float toward=Math.Clamp(Mathf.Wrap(MathF.Atan2(to.X,to.Z)-b.Yaw,-MathF.PI,MathF.PI),-.62f,.62f);  // ↳ Erwartete Kopfrichtung, so weit der Hals reicht
+                looked++;if(MathF.Abs(b.Glance-toward)<.1f)aimed++;  // ↳ Blick zum Menschen
+                if(far<1.1f){near++;if(b.Habit is not (BirdView.Habit.None or BirdView.Habit.Crow))busy++;}  // ↳ Ganz nah keine Gewohnheit außer dem Krähen
+            });  // ↳ Ende der Zeit mit dem Menschen
+            birds.People.Clear();  // ↳ Der Mensch geht wieder
+            Must(looked>200&&aimed>looked*.8f&&near>40&&busy==0,$"Blick zum Menschen {aimed}/{looked} Bilder, ganz nah {near} Bilder, davon {busy} mit Gewohnheit");  // ↳ Hinsehen und Aufmerken
+            Run(200,false,false,null);  // ↳ Fünf Sekunden ohne Menschen
+            Must(birds.Survey().All(h=>!h.Wary),"Ohne Menschen sieht kein Huhn mehr hin");  // ↳ Die Blicke springen wieder frei
+
             // Pause: ohne Bildzeit bewegt sich kein Huhn.
             var frozen=birds.Survey().ToList();  // ↳ Lage vor der Pause
             for(int i=0;i<3;i++)birds.Display(flock,0);  // ↳ Drei Bilder in der Pause
             Must(birds.Survey().Zip(frozen).All(p=>p.First.Head==p.Second.Head&&p.First.Toe0==p.Second.Toe0&&p.First.Open1==p.Second.Open1),"Pause hält die Hühner an");  // ↳ Kopf, Füße und Flügel unverändert
-            GD.Print($"OK HÜHNERALLTAG · Scharren ({100*rake:0} cm) mit Picken, Gefiederpflege, Flügelschlagen und Strecken, Kopf steht beim Gehen in {(float)hold/stride:P0} der Bilder still, ruckartige Blicke, Hahnenschrei am Morgen, Plustern und ein Bein bei Kälte, Sandbad bei Sonne, {contacts} Trogkontakte, Pause");  // ↳ Meldet die bestandene Probe
+            GD.Print($"OK HÜHNERALLTAG · Scharren ({100*rake:0} cm) mit Picken, Gefiederpflege, Flügelschlagen und Strecken, Kopf steht beim Gehen in {(float)hold/stride:P0} der Bilder still, ruckartige Blicke, Hahnenschrei am Morgen, Plustern und ein Bein bei Kälte, Sandbad bei Sonne, Blick zum Menschen ({100f*aimed/looked:0} % der Bilder), {contacts} Trogkontakte, Pause");  // ↳ Meldet die bestandene Probe
         }finally{birds.Free();}  // ↳ Ansicht freigeben
     }  // ↳ Ende von HenChecks
 }  // ↳ Ende von Main

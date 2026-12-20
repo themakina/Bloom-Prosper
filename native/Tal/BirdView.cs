@@ -436,6 +436,7 @@ public partial class BirdView : Node3D  // ↳ Definiert die Klasse BirdView mit
             foreach(var item in flockView)if(item.Id==bird.Id){view=item;break;}  // ↳ Verarbeitet jedes item aus flockView
             if(view==null){view=new Actor(this,bird.Id);flockView.Add(view);}  // ↳ Führt den Zweig aus, wenn view==null
             view.Weather=Air;  // ↳ Wetterlage für Plustern, Hitze und Sandbad
+            view.Watcher=Nearest(view.Root.Position);  // ↳ Nächster Mensch, zu dem das Huhn hinsieht (HenHabits.cs)
             view.Update(bird,flock.Broody(bird.Id),dt,ref occupied,flock,night,rain);  // ↳ Die Glucke im Brutnest sitzt wie bei der Einzelbrut auf dem Nest
         }  // ↳ Ende von Schleife über flock.Birds
     }  // ↳ Ende von Display

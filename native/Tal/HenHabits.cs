@@ -4,12 +4,19 @@ using static System.MathF;  // ↳ Sinus, Kosinus, Wurzel und Tau ohne Präfix
 namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
 /// <summary>Alltag der Hühner im Auslauf (BP-102.08, 102.09): Gewohnheiten während der Rast, ruckartige Blicke,
-/// Kopfnicken beim Gehen, Haltungen bei Kälte und Hitze und der Hahnenschrei am Morgen. Nur Darstellung:
+/// Kopfnicken beim Gehen, Haltungen bei Kälte und Hitze, der Hahnenschrei am Morgen und der Blick zu Menschen in der
+/// Nähe, bei dem ein ruhendes Huhn ganz nah seine Gewohnheit abbricht. Nur Darstellung:
 /// Tiere, Eier, Futter und Wasser des Stalls bleiben unberührt, die Wege der Tiere bleiben dieselben.</summary>
 public partial class BirdView  // ↳ Ergänzt die Hühneransicht um das Verhalten im Auslauf
 {  // ↳ Beginn der Ergänzung
     internal enum Habit { None, Scratch, Preen, Flap, Stretch, Dust, Crow, Tuck }  // ↳ Scharren, Gefieder putzen, Flügelschlagen, Strecken, Sandbad, Krähen, auf einem Bein stehen
     internal (bool Hot,bool Cold,bool Rain,bool Bright) Air {get;set;}  // ↳ Wetterlage am Hof, von der Weltansicht vor jedem Bild gesetzt
+    internal readonly List<Vector3> People=[];  // ↳ Menschen in der Lage dieser Ansicht, von der Weltansicht vor jedem Bild gesetzt
+    Vector3? Nearest(Vector3 at){  // ↳ Nächster Mensch bis 2,5 m um ein Huhn
+        Vector3? best=null;float near=2.5f;  // ↳ Wer weiter weg ist, bleibt unbeachtet
+        foreach(var p in People){var d=p-at;d.Y=0;float l=d.Length();if(l<near){near=l;best=p;}}  // ↳ Den nächsten wählen
+        return best;  // ↳ Ohne Menschen in der Nähe null
+    }  // ↳ Ende von Nearest
     const float ScratchTime=.42f, StepTime=.34f, PeckTime=.3f, BobReach=.042f;  // ↳ Dauer je Scharrzug, Schritt zurück und Pickstoß, größter Kopfversatz in Metern
 
     struct Gait  // ↳ Zuschläge zur Grundhaltung eines Huhns für ein Bild
@@ -20,12 +27,15 @@ public partial class BirdView  // ↳ Ergänzt die Hühneransicht um das Verhalt
     }  // ↳ Ende von Gait
 
     internal readonly record struct HenFrame(int Id,Habit Habit,float Phase,Vector3 Body,float Yaw,Vector3 Head,Vector3 Bill,  // ↳ Für die Probe: Zustand eines Huhns im Raum der Hühneransicht
-        Vector3 Toe0,Vector3 Toe1,float Open0,float Open1,float Lower,float Puff,bool Walking,bool Feet,float Glance,bool Asleep);  // ↳ Zehen, Flügel, Körperhöhe, Plustern, Gang, sichtbare Füße, Blick und Schlaf
+        Vector3 Toe0,Vector3 Toe1,float Open0,float Open1,float Lower,float Puff,bool Walking,bool Feet,float Glance,bool Asleep,bool Wary);  // ↳ Zehen, Flügel, Körperhöhe, Plustern, Gang, sichtbare Füße, Blick und Schlaf
     internal IEnumerable<HenFrame> Survey()=>flockView.Select(a=>a.Frame());  // ↳ Für die Probe: alle Hühner des letzten Bilds
 
     sealed partial class Actor  // ↳ Ergänzt das einzelne Huhn
     {  // ↳ Beginn von Actor
         internal (bool Hot,bool Cold,bool Rain,bool Bright) Weather;  // ↳ Wetterlage dieses Bilds aus der Hühneransicht
+        internal Vector3? Watcher;  // ↳ Nächster Mensch bis 2,5 m, von der Hühneransicht vor jedem Bild gesetzt
+        bool wary;  // ↳ Das Huhn sieht gerade zu einem Menschen hin
+        bool Close=>Watcher is Vector3 w&&new Vector2(w.X-Root.Position.X,w.Z-Root.Position.Z).Length()<1.2f;  // ↳ Ein Mensch steht so nah, dass das Huhn aufmerkt
         Gait gait;  // ↳ Zuschläge des laufenden Bilds
         Habit habit;  // ↳ Laufende Gewohnheit
         float habitAt,habitLength,fade=1,lastBack;  // ↳ Beginn und Dauer der Gewohnheit, Ausblenden beim Abbruch, letzter Schritt zurück
@@ -56,6 +66,7 @@ public partial class BirdView  // ↳ Ergänzt die Hühneransicht um das Verhalt
                 Habit[] kinds=[Habit.Scratch,Habit.Preen,Habit.Flap,Habit.Stretch,Habit.Dust,Habit.Crow];  // ↳ Dieselbe Reihenfolge wie die Anteile
                 for(int i=0;i<odds.Length&&pick==Habit.None;i++)if((r-=odds[i])<0)pick=kinds[i];  // ↳ Erster Anteil, in den der Würfel fällt
             }  // ↳ Ende der Wahl ohne Kälte
+            if(Close)pick=Habit.None;  // ↳ Steht ein Mensch ganz nah, bleibt das Huhn aufmerksam statt zu scharren oder zu baden
             if(pick!=Habit.None)Start(pick,.15f+.5f*Luck.NextSingle());  // ↳ Kurz nach dem Ankommen beginnen
         }  // ↳ Ende von Plan
 
@@ -88,12 +99,15 @@ public partial class BirdView  // ↳ Ergänzt die Hühneransicht um das Verhalt
                 if(variant==3){crowDue=clock+1.2f+2.5f*Luck.NextSingle();crows=2+Luck.Next(2);}  // ↳ Der Hahn kräht nach dem Aufwachen zwei- bis dreimal
             }  // ↳ Ende des Morgens
             bool settled=!brood&&spot>=0&&next<0&&visit<0&&repose<.02f;  // ↳ Steht wach auf seinem Platz
+            bool alert=settled&&!night&&spot is not (4 or 5)&&Watcher!=null;  // ↳ Ein Mensch in der Nähe und das Huhn ruht frei, nicht am Trog
+            if(alert&&!wary)glanceHold=0;  // ↳ Kommt ein Mensch neu heran, sieht das Huhn sofort hin
+            wary=alert;  // ↳ Für den Blickwechsel und die Probe
             if(crowDue>=0&&clock>=crowDue&&settled&&spot is not (4 or 5)&&habit is Habit.None or Habit.Tuck){  // ↳ Ruf fällig und der Hahn steht frei
                 Start(Habit.Crow,0);  // ↳ Sofort krähen
                 crowDue=--crows>0?clock+7+4*Luck.NextSingle():-1;  // ↳ Nächster Ruf nach einigen Sekunden
             }  // ↳ Ende des Hahnenschreis
             if(habit!=Habit.None){  // ↳ Laufende Gewohnheit
-                if(night||brood||next>=0||visit>=0||repose>.02f)fade=Mathf.MoveToward(fade,0,dt*5);  // ↳ Nacht, Brut oder ein Weg brechen sie in einer Fünftelsekunde ab
+                if(night||brood||next>=0||visit>=0||repose>.02f||Close&&habit!=Habit.Crow)fade=Mathf.MoveToward(fade,0,dt*5);  // ↳ Nacht, Brut, ein Weg oder ein Mensch ganz nah brechen sie in einer Fünftelsekunde ab
                 if(fade<=0||clock>=habitAt+habitLength){  // ↳ Vorbei
                     habit=Habit.None;fade=1;  // ↳ Zurück zur Grundhaltung
                     if(settled)Root.Position=Point(spot);  // ↳ Genau auf dem eigenen Platz, damit der nächste Weg dort beginnt
@@ -104,6 +118,10 @@ public partial class BirdView  // ↳ Ergänzt die Hühneransicht um das Verhalt
                 glanceGoal=(Luck.NextSingle()*2-1)*(walking?.22f:.62f);  // ↳ Neue Blickrichtung zur Seite
                 cockGoal=Luck.Next(100)<28?(Luck.Next(2)*2-1)*(.22f+.18f*Luck.NextSingle()):0;  // ↳ Manchmal den Kopf schräg legen und mit einem Auge schauen
                 glanceHold=(walking?.25f:.35f)+Luck.NextSingle()*(walking?.5f:1.1f);  // ↳ Den Blick eine Weile halten
+                if(wary&&Watcher is Vector3 w){  // ↳ Ein Mensch in der Nähe: der neue Blick gilt ihm, weiter ruckartig
+                    var to=w-Root.Position;float toward=Mathf.Wrap(MathF.Atan2(to.X,to.Z)-yaw,-MathF.PI,MathF.PI);  // ↳ Richtung zum Menschen gegen die Blickrichtung des Körpers
+                    glanceGoal=Math.Clamp(toward,-.62f,.62f);cockGoal=.3f*MathF.Sign(toward);glanceHold*=.6f;  // ↳ Mit einem Auge hinsehen und öfter nachsehen
+                }  // ↳ Ende des Blicks zum Menschen
             }  // ↳ Ende des Blickwechsels
             float k=1-Exp(-dt*26);  // ↳ Der Kopf springt in etwa einer Zehntelsekunde
             glanceYaw+=(glanceGoal-glanceYaw)*k;cock+=(cockGoal-cock)*k;  // ↳ Zur neuen Richtung drehen
@@ -233,7 +251,7 @@ public partial class BirdView  // ↳ Ergänzt die Hühneransicht um das Verhalt
             Vector3 Toe(MeshInstance3D foot)=>root*(foot.Transform*new Vector3(0,.004f,.055f));  // ↳ Spitze der Mittelzehe
             float phase=habit==Habit.None?0:(clock-habitAt)/habitLength;  // ↳ Fortschritt der Gewohnheit
             return new(Id,habit,phase,root*body.Transform.Origin,yaw,root*head.Transform.Origin,root*(head.Transform*Bill),  // ↳ Körper, Kopf und Schnabelspitze
-                Toe(left),Toe(right),spread[0],spread[1],gait.Lower,puff,next>=0,left.Visible&&right.Visible,glanceYaw,Resting);  // ↳ Zehen, Flügel, Höhe, Plustern, Gang, Füße, Blick und Schlaf
+                Toe(left),Toe(right),spread[0],spread[1],gait.Lower,puff,next>=0,left.Visible&&right.Visible,glanceYaw,Resting,wary);  // ↳ Zehen, Flügel, Höhe, Plustern, Gang, Füße, Blick und Schlaf
         }  // ↳ Ende von Frame
     }  // ↳ Ende von Actor
 }  // ↳ Ende der Ergänzung

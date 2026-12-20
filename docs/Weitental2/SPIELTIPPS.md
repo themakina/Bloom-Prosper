@@ -669,7 +669,7 @@ Angestellte mit dem Fach Tierpflege übernehmen Tränke, Futter, Pflege und Eier
 
 ### Was zeigen dir die Hühner im Auslauf?
 
-> **In Entwicklung auf main** · Deine Hühner haben ihren eigenen Alltag. Sie scharren mit den Füßen, treten einen Schritt zurück und picken in die aufgescharrte Erde, putzen ihr Gefieder, schlagen mit den Flügeln oder strecken einen Flügel und das Bein derselben Seite nach hinten. Beim Gehen nicken sie mit dem Kopf, im Stehen schauen sie ruckartig umher und legen den Kopf schief. Bei Frost und Schnee plustern sie sich auf und stehen oft auf einem Bein, in der Sommerhitze halten sie die Flügel vom Körper ab. Bei Sonne nehmen sie gern ein Sandbad und schütteln sich danach aus. Lebt ein Hahn im Stall, kräht er bei Tagesanbruch. Futter, Wasser, Eier und Wohlbefinden ändern sich dadurch nicht.
+> **In Entwicklung auf main** · Deine Hühner haben ihren eigenen Alltag. Sie scharren mit den Füßen, treten einen Schritt zurück und picken in die aufgescharrte Erde, putzen ihr Gefieder, schlagen mit den Flügeln oder strecken einen Flügel und das Bein derselben Seite nach hinten. Beim Gehen nicken sie mit dem Kopf, im Stehen schauen sie ruckartig umher und legen den Kopf schief. Kommt jemand in den Auslauf, schauen sie mit einem Auge zu ihm hin, und steht er ganz nah, hören sie mit Scharren, Putzen oder Sandbad auf. Bei Frost und Schnee plustern sie sich auf und stehen oft auf einem Bein, in der Sommerhitze halten sie die Flügel vom Körper ab. Bei Sonne nehmen sie gern ein Sandbad und schütteln sich danach aus. Lebt ein Hahn im Stall, kräht er bei Tagesanbruch. Futter, Wasser, Eier und Wohlbefinden ändern sich dadurch nicht.
 
 ### Stall ausstatten
 
