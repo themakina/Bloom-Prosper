@@ -56,17 +56,12 @@ public partial class Person  // ↳ Definiert die Klasse Person
         Rainwear(!inHall&&v.F.Weather is "rain" or "snow");  // ↳ Ruft Rainwear auf
         Stain(a.SoilMarks);  // ↳ Ruft Stain mit a.SoilMarks auf
         shopping=inHall&&a==v.Player?v.Cart?.Size:null;  // ↳ Setzt shopping auf je nach inHall&&a==v.Player entweder v.Cart?.Size oder null
-        float desired=0;  // ↳ Initialisiert desired mit 0
-        if(shopping is {} kind&&v.Cart is {} purchase){  // ↳ Führt den Zweig aus, wenn shopping is {} kind&&v.Cart is {}…
-            var load=Valley.LoadOf(kind,purchase.Lines);  // ↳ Initialisiert load mit Valley.LoadOf(kind,purchase.Lines)
-            desired=Math.Min(1,load.Grams/(load.MaxKg*1000f));  // ↳ Setzt desired auf den kleineren Wert aus (1,load.Grams/(load.MaxKg*1000f))
-        }else if(a.Action=="carry"||loadedUnits>0&&a.Jobs.FirstOrDefault()?.Tool is "load" or "harvest" or "deliver"){  // ↳ Ende von Bedingung shopping is {} kind&&v.Cart is…
-            desired=Math.Min(1,loadedUnits/(barrow?16f:6));  // ↳ Setzt desired auf den kleineren Wert aus (1,loadedUnits/(barrow?16f:6))
-        }else if(a.Jobs.FirstOrDefault()?.Tool is "fill" or "draw_well" or "draw_tank" or "purify" or "store" or "water" or "roots" or "hen_water"){  // ↳ Ende von Bedingung a.Action=="carry"||loadedUnits>0…
-            desired=.84f*(float)v.S.Water.Can/v.S.Water.LitresPerCan;  // ↳ Setzt desired auf .84f*(float)v.S.Water.Can/v.S.Water…
-        }  // ↳ Ende von Bedingung a.Jobs.FirstOrDefault()?.Tool is…
-        if(paused&&dt>0)return;  // ↳ Beendet den Aufruf, falls paused&&dt>0
-        effort=dt==0?desired:Mathf.MoveToward(effort,desired,dt*3);  // ↳ Setzt effort auf je nach dt==0 entweder desired oder Mathf.MoveToward…
+        if(paused&&dt>0)return;  // ↳ In einer Pause dauert die letzte Haltung an.
+        shoppingEffort=0;  // ↳ Ein verlassener Markt beeinflusst den Weg mit dem Hofkorb nicht mehr.
+        if(shopping is {} kind&&v.Cart is {} purchase){  // ↳ Der Fachmarkt erfasst das Gewicht im Wagen in Gramm.
+            var load=Valley.LoadOf(kind,purchase.Lines);  // ↳ Den zulässigen Wert des gewählten Wagens verwenden.
+            shoppingEffort=Math.Min(1,load.Grams/(load.MaxKg*1000f));  // ↳ Für das gemeinsame Ausrichten des Körpers merken.
+        }  // ↳ Ende der Marktlast.
         float target=Rotation.Y;  // ↳ Initialisiert target mit Rotation.Y
         if(Math.Abs(direction.X)+Math.Abs(direction.Z)>.01)target=Mathf.Atan2(direction.X,direction.Z);  // ↳ Setzt target auf Mathf.Atan2(direction.X,direction.Z), falls Math.Abs(direction.X)+Math.Abs(direction…
         if(dt<=0){Rotation=new(0,target,0);headLead=turnRate=0;return;}  // ↳ Führt den Zweig aus, wenn dt<=0
@@ -77,6 +72,19 @@ public partial class Person  // ↳ Definiert die Klasse Person
         Rotation=new(0,Mathf.LerpAngle(Rotation.Y+turn,target,atTap?stepIn:0),0);  // ↳ Setzt Rotation auf eine neue Instanz mit (0,Mathf.LerpAngle(Rotation.Y+turn,target…
         headLead=Mathf.Lerp(headLead,Math.Clamp(delta-turn,-.69f,.69f),1-Mathf.Exp(-dt*14));  // ↳ Setzt headLead auf Mathf.Lerp(headLead,Math.Clamp(delta-turn…
     }  // ↳ Ende von Prepare
+
+    float shoppingEffort;  // ↳ Der Markt kann das Gewicht vor dem Zusammensetzen des sichtbaren Korbs angeben.
+    void BalanceLoad(string action,float dt,bool reset){  // ↳ Erst nach dem aktuellen Korb, der Karre und der Kannenfüllung berechnen.
+        float desired=0;  // ↳ Ohne Ware oder Gerät zum freien Gang zurückkehren.
+        if(shopping!=null)desired=shoppingEffort;  // ↳ Im Fachmarkt zählen die tatsächlichen Gewichte.
+        else if(action is "carry" or "holding" or "load" or "harvest" or "deliver" or "sell"){  // ↳ Auch der Rückweg vom Beet und das Absetzen haben eine Last.
+            int limit=barrow?Valley.BarrowLimit:basketScale>1?Valley.BasketLimit:Valley.HandLimit;  // ↳ Dieselben Kapazitäten wie beim Befüllen der beiden Körbe verwenden.
+            desired=Math.Min(1,loadedUnits/(float)limit);  // ↳ Eine halbe Ladung beeinflusst den Gang schwächer als eine volle.
+        }else if(action is "carry_can" or "hold_can" or "water" or "fill" or "store" or "hen_water"){  // ↳ Der Füllstand gehört zur Kanne im Bild.
+            desired=.84f*startingLitres/Math.Max(.1f,capacity);  // ↳ Auch eine volle Kanne bleibt etwas leichter als die maximale Korblast.
+        }  // ↳ Ende der Lastzuordnung.
+        effort=reset?desired:Mathf.MoveToward(effort,desired,Math.Max(0,dt)*3);  // ↳ Beim Laden sofort einnehmen, im laufenden Spiel allmählich übernehmen.
+    }  // ↳ Ende von BalanceLoad.
 
     static void GardenTool(Skin tool,string name)  // ↳ Definiert die Aktion GardenTool
     {  // ↳ Beginn von GardenTool
@@ -121,11 +129,14 @@ public partial class Person  // ↳ Definiert die Klasse Person
             }  // ↳ Ende von Zählschleife
         }  // ↳ Ende von Alternativzweig
     }  // ↳ Ende von Tend
-    Vector3 ToolGrip(string action,int side)  // ↳ Definiert ToolGrip mit Rückgabetyp Vector3
-    {  // ↳ Beginn von ToolGrip
-        if(action=="mow")return implement.Transform*(side>0?new Vector3(.093f,.782f,-.031f):new Vector3(0,.974f,0));  // ↳ Liefert implement.Transform*(side>0?new Vector3(…, falls action=="mow"
-        return (side<0?implement:accessory).Transform*new Vector3(.047f*side,-.079f,-.032f);  // ↳ Liefert (side<0?implement:accessory).Transform*new…
-    }  // ↳ Ende von ToolGrip
+    Handle ToolGrip(string action,int side){  // ↳ Die Hand sitzt mittig am Gummi der tatsächlich bewegten Werkzeughälfte.
+        if(action=="mow"){  // ↳ Der seitliche Zweitgriff steht schräg zum Stiel.
+            var branch=new Vector3(103,-4,-32);  // ↳ Richtung des Quergriffs am Mähwerkzeug.
+            return side<0?At(implement,new(0,974,0),Up,23):At(implement,new Vector3(0,786,0)+branch*.57f,branch,19);  // ↳ Vier Finger bleiben auf dem Griff.
+        }  // ↳ Ende des Mähwerkzeugs.
+        var a=new Vector3(side*61,-146,-61);var b=new Vector3(side*33,2,0);  // ↳ Enden der gummierten Scherenschenkel.
+        return At(side<0?implement:accessory,a.Lerp(b,.29f),b-a,15);  // ↳ Beide Hände folgen der Öffnung um das gemeinsame Scharnier.
+    }  // ↳ Ende von ToolGrip.
     Vector3 CartContact(CartSize kind,int side,Vector3 hand)  // ↳ Definiert CartContact mit Rückgabetyp Vector3
     {  // ↳ Beginn von CartContact
         if(kind==CartSize.Handkorb)return side<0?hand:new Vector3(.39f,.851f,.07f);  // ↳ Liefert je nach side<0 entweder hand oder new Vector3(.39f,…, falls kind==CartSize.Handkorb
