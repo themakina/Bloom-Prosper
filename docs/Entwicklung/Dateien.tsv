@@ -605,6 +605,8 @@ native/Tal/BreedingChecks.cs	Quelle	Godot-Client	Clienttest	BP-038 BP-032 BP-136
 native/Tal/BreedingChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/BudgetBook.cs	Quelle	Godot-Client	Client	BP-066 BP-064 BP-094	Quelltext	–
 native/Tal/BudgetBook.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/BuildFeeChecks.cs	Quelle	Godot-Client	Clienttest	BP-014 BP-017 BP-094	Quelltext	–
+native/Tal/BuildFeeChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/BuildReviewChecks.cs	Quelle	Godot-Client	Clienttest	BP-017 BP-021 BP-131 BP-134	Quelltext	–
 native/Tal/BuildReviewChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/BuildReviewWindow.cs	Quelle	Godot-Client	Client	BP-017 BP-021 BP-131 BP-134	Quelltext	–
@@ -1432,6 +1434,7 @@ native/TalCore/BloomMemory.cs	Quelle	Hofsimulation	Kern	BP-083 BP-080	Quelltext	
 native/TalCore/BloomModules.psv	Quelle	Hofsimulation	–	–	UTF-8	–
 native/TalCore/Blueprints.cs	Quelle	Hofsimulation	Kern	BP-017 BP-030	Quelltext	–
 native/TalCore/Breeding.cs	Quelle	Hofsimulation	Kern	BP-038 BP-032 BP-060 BP-024 BP-136	Quelltext	–
+native/TalCore/BuildFees.cs	Quelle	Hofsimulation	Kern	BP-014 BP-094 BP-045 BP-068	Quelltext	–
 native/TalCore/BuildReview.cs	Quelle	Hofsimulation	Kern	BP-017 BP-021 BP-131 BP-134	Quelltext	–
 native/TalCore/BuildingSupply.cs	Quelle	Hofsimulation	Kern	BP-021 BP-017	Quelltext	–
 native/TalCore/Buyback.cs	Quelle	Hofsimulation	Kern	BP-072 BP-007	Quelltext	–
@@ -1626,6 +1629,7 @@ native/TalTests/Bildvergleich.ps1	Quelle	Kernproben und Windows-Paket	Messwerkze
 native/TalTests/BotanyTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-035 BP-036	Quelltext	–
 native/TalTests/BreedingTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-038 BP-032 BP-089 BP-066 BP-136 BP-024 BP-134 BP-031	Quelltext	–
 native/TalTests/Build-Weitental.ps1	Quelle	Kernproben und Windows-Paket	Paketprüfung	BP-118	Quelltext	–
+native/TalTests/BuildFeeTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-014 BP-094 BP-122	Quelltext	–
 native/TalTests/CauseTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-091	Quelltext	–
 native/TalTests/ChainTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-103 BP-042 BP-032 BP-066 BP-091 BP-006 BP-115	Quelltext	–
 native/TalTests/ChairFinishTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-018 BP-021 BP-101 BP-115 BP-134 BP-014 BP-046	Quelltext	–
