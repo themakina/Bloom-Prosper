@@ -8,7 +8,7 @@ Die Spieltipps gelten für [Windows 1.4.0.0](https://github.com/themakina/Bloom-
 | --- | --- |
 | Erst einmal umsehen | [Marktviertel in Entwicklung](#das-marktviertel-erkunden) · [Rundgang im Schaugarten](#den-sommergarten-erkunden) · [Kamera](#bedienung-und-kamera) · [Figuren in Entwicklung](#was-zeigen-dir-die-figuren) · [Ton und Musik](#ton-und-musik) |
 | Den Garten pflegen | [Beetarten](#welches-beet-passt-zu-meinem-hof) · [Pflanzen und Wasser](#pflanzen-und-wasser) · [Eigene Sorten](#wie-züchte-ich-eine-eigene-sorte) · [Sorten im Hofatlas](#welche-sorten-kann-ich-anbauen) · [Trockenperioden](#was-tun-wenn-es-lange-nicht-regnet) · [Dauerregen](#was-tun-wenn-es-tagelang-regnet) · [Spätfrost](#was-tun-bei-frost-im-frühling) · [Hitze](#was-tun-bei-hitze-im-sommer) · [Starkregen und Hagel](#was-tun-bei-starkregen-und-hagel) · [Temperatur für morgen](#wie-warm-wird-es-morgen) · [Obst und Küche](#obstwiese-und-einkochküche) |
-| Tiere halten | [Hühner](#hühner-versorgen) · [Stall ausstatten](#stall-ausstatten) · [Stallarbeit abgeben](#stallarbeit-abgeben) · [Angeln und Fischzucht](#angeln-und-fische-züchten) · [Teichpflege](#wie-pflege-ich-den-teich) |
+| Tiere halten | [Hühner](#hühner-versorgen) · [Hühner im Auslauf in Entwicklung](#was-zeigen-dir-die-hühner-im-auslauf) · [Stall ausstatten](#stall-ausstatten) · [Stallarbeit abgeben](#stallarbeit-abgeben) · [Angeln und Fischzucht](#angeln-und-fische-züchten) · [Teichpflege](#wie-pflege-ich-den-teich) |
 | Den Hof ausbauen | [Beete und Wege](#beete-und-wege-gestalten) · [Gebäude](#bauen-und-material-einkaufen) · [Gelände](#gelände-verändern) |
 | Ware bewegen | [Fachmarkt](#einkauf-und-lieferung) · [Routen](#gartenarbeit-planen) · [Lager und Kühlung](#ernte-lagern-und-kühlen) |
 | Den Betrieb führen | [Dorfhandel](#im-dorf-handeln) · [Personal](#personal-einstellen-und-einplanen) · [Aushilfe und Hofkasse](#einen-ausbau-bezahlen) · [Gewinn und Verlust](#was-verdient-der-hof) · [Hofchronik und Stammkunden](#hofchronik-ansehen-und-stammkunden) · [Dorfschau](#dorfschau-und-schausiegel) · [Schwerpunkte](#schwerpunkte-des-hofs) |
@@ -650,6 +650,10 @@ Der Plan rechnet mit einem Start heute und einem Herd, der die Ansätze nacheina
 Für Nachwuchs brauchst du einen Hahn und ein befruchtetes Ei. Versorge den Stall drei Nächte lang während der Brut. Nach sieben weiteren versorgten Nächten ist das Küken ausgewachsen.
 
 Angestellte mit dem Fach Tierpflege übernehmen Tränke, Futter, Pflege und Eier für dich. Wie das geht, steht unter [Stallarbeit](#stallarbeit-abgeben).
+
+### Was zeigen dir die Hühner im Auslauf?
+
+> **In Entwicklung auf main** · Deine Hühner haben ihren eigenen Alltag. Sie scharren mit den Füßen, treten einen Schritt zurück und picken in die aufgescharrte Erde, putzen ihr Gefieder, schlagen mit den Flügeln oder strecken einen Flügel und das Bein derselben Seite nach hinten. Beim Gehen nicken sie mit dem Kopf, im Stehen schauen sie ruckartig umher und legen den Kopf schief. Bei Frost und Schnee plustern sie sich auf und stehen oft auf einem Bein, in der Sommerhitze halten sie die Flügel vom Körper ab. Bei Sonne nehmen sie gern ein Sandbad und schütteln sich danach aus. Lebt ein Hahn im Stall, kräht er bei Tagesanbruch. Futter, Wasser, Eier und Wohlbefinden ändern sich dadurch nicht.
 
 ### Stall ausstatten
 
@@ -1425,7 +1429,7 @@ Wenn du den Dienst selbst startest, begrenzt `--cache-ram 0` den zusätzlichen S
 
 ## Was zeigen dir die Figuren?
 
-> **In Entwicklung auf main** · Die Figuren zeigen mit dem Körper, was sie gerade erleben. Wer eine Weile still steht, verlagert das Gewicht auf ein Bein und wechselt es nach einigen Sekunden. Nach dem Hacken, Jäten oder Ernten streckt sich deine Figur einmal. In der Mittagshitze wischt sie sich über die Stirn und hält die Hand gegen die Sonne, bei Schnee und Frost reibt sie die Hände oder steckt sie in die Taschen. Kommt jemand auf deine Figur zu, schauen beide hin und nicken sich kurz zu. Unterwegs laufen die Figuren an Ecken einen Bogen. Beim Strauß binden, Löwenzahn pflücken, Trinken und Essen arbeiten die Hände sichtbar mit. Dauer und Ablauf der Arbeit ändern sich dadurch nicht.
+> **In Entwicklung auf main** · Die Figuren zeigen mit dem Körper, was sie gerade erleben. Wer eine Weile still steht, verlagert das Gewicht auf ein Bein und wechselt es nach einigen Sekunden. Nach dem Hacken, Jäten oder Ernten streckt sich deine Figur einmal. In der Mittagshitze wischt sie sich über die Stirn und hält die Hand gegen die Sonne, bei Schnee und Frost reibt sie die Hände oder steckt sie in die Taschen. Kommt jemand auf deine Figur zu, schauen beide hin und nicken sich kurz zu. Unterwegs laufen die Figuren an Ecken einen Bogen. Beim Strauß binden, Löwenzahn pflücken, Trinken und Essen arbeiten die Hände sichtbar mit. Dauer und Ablauf der Arbeit ändern sich dadurch nicht. Was deine Hühner im Auslauf zeigen, steht unter [Hühner im Auslauf](#was-zeigen-dir-die-hühner-im-auslauf).
 
 [Zurück zur Themenübersicht](#spieltipps-für-hof-und-garten)
 

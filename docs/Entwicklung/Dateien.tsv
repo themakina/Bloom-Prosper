@@ -856,9 +856,9 @@ native/Tal/Haven/wooden_crate_01/wooden_crate_01.gltf	Ressource	Modelle und Mate
 native/Tal/Haven/wooden_crate_01/wooden_crate_01.gltf.import	Erzeugt	Modelle und Materialien	–	–	Godot-Original	–
 native/Tal/HavenModels.cs	Quelle	Godot-Client	Client	BP-101 BP-021 BP-065	Quelltext	–
 native/Tal/HavenModels.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
-native/Tal/HenChecks.cs	Quelle	Godot-Client	–	–	Quelltext	–
+native/Tal/HenChecks.cs	Quelle	Godot-Client	Clienttest	BP-102 BP-050	Quelltext	–
 native/Tal/HenChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
-native/Tal/HenHabits.cs	Quelle	Godot-Client	–	–	Quelltext	–
+native/Tal/HenHabits.cs	Quelle	Godot-Client	Client	BP-102 BP-050	Quelltext	–
 native/Tal/HenHabits.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/Herbaceous.cs	Quelle	Godot-Client	Client	BP-021	Quelltext	–
 native/Tal/Herbaceous.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–

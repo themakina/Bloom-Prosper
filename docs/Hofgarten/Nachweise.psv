@@ -1001,3 +1001,4 @@ brutnest|TalCore/CoopGear.cs|TalTests/CoopGearTests.cs|Stallkern|OK Brutnest ·|
 stallausstattung|TalCore/CoopGear.cs|TalTests/CoopGearTests.cs|Stallkern|OK Stallausstattung ·|Tampered
 stallpflege|Tal/CoopGearWindow.cs|Tal/CoopGearChecks.cs|Stallspiel|OK STALLPFLEGE ·|CoopGearChecks
 lebendig|Tal/BodyLanguage.cs|Tal/LifeChecks.cs|Figurenspiel|OK LEBENDIG ·|LifeChecks
+huehneralltag|Tal/HenHabits.cs|Tal/HenChecks.cs|Figurenspiel|OK HÜHNERALLTAG ·|HenChecks

@@ -3,11 +3,11 @@
 ## Körpersprache der Figuren
 
 ```bash
-bash native/Tools/einzelnachweis.sh . Koerpersprache-Linux.txt 'Körpersprache der Figuren unter Linux: Standbein und Gesten nach Wetter und Arbeit, Blick und Nicken bei Begegnungen, Hinwenden im Gespräch, Bögen an Wegecken und Haltungen für Tätigkeiten ohne eigene Pose (BP-102.04 bis 102.07). Offen: echtes Plaudern aus dem Kern, Windows, persönliche Abnahme.'
+bash native/Tools/einzelnachweis.sh . Koerpersprache-Linux.txt 'Körpersprache der Figuren unter Linux: Standbein und Gesten nach Wetter und Arbeit, Blick und Nicken bei Begegnungen, Hinwenden im Gespräch, Bögen an Wegecken, Haltungen für Tätigkeiten ohne eigene Pose sowie Scharren, Putzen, Kopfnicken und Wetterhaltung der Hühner (BP-102.04 bis 102.09). Offen: echtes Plaudern aus dem Kern, Windows, persönliche Abnahme.'
 BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-lebendig
 ```
 
-Die [Clientprobe](../../native/Tal/LifeChecks.cs) lässt auf Hof 263 nur die Bilduhr laufen, der Hof bleibt im selben Zustand.
+Die [Clientprobe](../../native/Tal/LifeChecks.cs) lässt auf Hof 263 nur die Bilduhr laufen, der Hof bleibt im selben Zustand. Danach prüft die [Hühnerprobe](../../native/Tal/HenChecks.cs) eine eigene Hühneransicht ohne Spielwelt.
 
 **Standbein und Gesten.** Fünfzig Sekunden ruhiger Stand: Das Gewicht liegt einmal ganz auf dem linken und einmal ganz auf dem rechten Bein. Eine Minute im Schnee zeigt Hände reiben oder Hände in den Taschen, nie Hände in den Hüften oder Stirnwischen. Eine Minute mittags in der Mitte des Sommers bei Sonne verlangt mindestens 25 °C am Wohnhaus und zeigt Stirnwischen oder Augen beschatten, nie eine Kältegeste. Mitten in einer Geste hält die Pause Körper, Kopf, beide Hände und den Blick an. Nach dem Hacken eines Beets streckt sich die Hofperson binnen sieben Sekunden.
 
@@ -17,7 +17,9 @@ Die [Clientprobe](../../native/Tal/LifeChecks.cs) lässt auf Hof 263 nur die Bil
 
 **Begegnung und Gespräch.** Mira geht einen Schritt auf die Hofperson zu. Beide sehen sich an und nicken, die Pause hält beide Köpfe an, danach blickt die Hofperson weg und wieder zu Mira. Für das Gespräch ersetzt die Probe die Kernabfrage `Valley.ChatPartner` aus dem Paket „Beziehungen zu Dorfbewohnern“, die bis dahin als Attrappe kein Gegenüber liefert. Mira steht dafür neben der Hofperson: Nach drei Sekunden zeigen beide die Gesprächshaltung und sind einander zugewandt (Kosinus über 0,95). Ohne Gegenüber stehen beide nach einer Sekunde wieder ruhig.
 
-Die Gesten, Blicke und die Gesprächshaltung wurden in der Cloud mit OpenGL-Softwaredarstellung angesehen. Windows, große Schrift, die Wirkung über eine längere Spielzeit und die persönliche Abnahme bleiben offen.
+**Hühneralltag.** Fünf Hennen und ein Hahn laufen bei 40 Bildern je Sekunde im Auslauf mit gefüllten Trögen. In 100 Sekunden mildem Wetter beginnen Scharren, Putzen, Flügelschlagen und Strecken, aber weder Sandbad noch Stehen auf einem Bein, und keine Henne kräht. Beim Scharren reicht eine Zehe mehr als 7 cm hinter ihre Lage im Stand, danach pickt der Schnabel bis weniger als 6 cm über den Boden. Mitten im Putzen liegt der Schnabel mehr als 5 cm hinter der Körpermitte und 6 bis 14 cm daneben, beim Flügelschlagen stehen beide Flügel mehr als 1 rad offen, beim Strecken reicht eine Zehe mehr als 8 cm nach hinten. Unterwegs steht der Kopf in mehr als der Hälfte der Bilder still, während der Körper weitergeht, und schnellt mit mehr als doppelter Körpergeschwindigkeit vor. Im ruhigen Stand hält der Blick in mehr als der Hälfte der Bilder still und springt mit über 4 rad/s. Jeder Trogbesuch trifft mit dem Schnabel Futter oder Wasser, die Vorräte im Stall bleiben unverändert. Nach zwölf Sekunden Nacht schlafen alle ohne Tätigkeit, am Morgen kräht der Hahn mit dem Schnabel mehr als 3 cm über dem Kopf. Eine Minute Kälte plustert alle auf, ein Huhn zieht einen Fuß mehr als 6 cm hoch, Sandbad und Flügelschlagen beginnen nicht. Zwei Minuten Hitze mit Sonne bringen ein Sandbad mehr als 6 cm tief ohne sichtbare Füße, im Stand stehen die Flügel mindestens 0,15 rad ab, und niemand steht auf einem Bein. Eine halbe Minute Regen bringt kein Sandbad. Der Schnabel geht nie mehr als 5 mm unter den Boden, und drei Bilder Pause halten Köpfe, Füße und Flügel an.
+
+Die Gesten, Blicke, die Gesprächshaltung und die Hühner wurden in der Cloud mit OpenGL-Softwaredarstellung angesehen. Windows, große Schrift, die Wirkung über eine längere Spielzeit und die persönliche Abnahme bleiben offen.
 
 ## Teichpflege mit Messung, Futtergabe und Teichgeräten
 
