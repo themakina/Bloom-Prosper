@@ -2,8 +2,8 @@ using Bloom;  // ↳ Nutzt Ergebnisse und Euro des Kerns.
 namespace Tal;  // ↳ Ordnet die Probe dem Tal zu.
 
 // BP-103.18 · Jahreszeitenwechsel im Tal. Am ersten Morgen jeder Jahreszeit steht genau eine Hofpost unter
-// „Handel und Fristen“ mit Saisonware und Fachmarkt, der Talbote nennt den Anfang in der Kopfzeile, sofern keine
-// Wetterlage vorn steht. Die Meldung bucht nichts, erscheint nach dem Laden nicht erneut, zählt einen Wechsel auch
+// „Handel und Fristen“ mit Saisonware und Fachmarkt, der Talbote nennt den Anfang in einer eigenen Zeile, unter
+// einer Wetterlage an zweiter Stelle. Die Meldung bucht nichts, erscheint nach dem Laden nicht erneut, zählt einen Wechsel auch
 // nach mehreren unbeobachteten Tagen genau einmal und fehlt, wenn der Spieler Handelsmeldungen abgeschaltet hat.
 public static class SeasonTests  // ↳ Bündelt die Proben zum Jahreszeitenwechsel.
 {  // ↳ Beginn von SeasonTests
