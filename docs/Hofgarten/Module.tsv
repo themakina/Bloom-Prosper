@@ -124,8 +124,8 @@ native/Tal/FieldGuide.cs	Client	BP-138	5	–
 native/Tal/FieldMap.cs	Client	BP-106	8	–
 native/Tal/FieldMotion.cs	Client	BP-102	8	–
 native/Tal/FinanceWindow.cs	Client	BP-072 BP-007	17	–
-native/Tal/FishingChecks.cs	Clienttest	BP-047	2	–
-native/Tal/FishingWindow.cs	Client	BP-047	6	–
+native/Tal/FishingChecks.cs	Clienttest	BP-047	4	–
+native/Tal/FishingWindow.cs	Client	BP-047	9	–
 native/Tal/FlockWindow.cs	Client	BP-050 BP-051	9	–
 native/Tal/FloristryWindow.cs	Client	BP-035 BP-065 BP-063	5	–
 native/Tal/ForecastPage.cs	Client	BP-071 BP-069	5	–
@@ -458,6 +458,7 @@ native/TalCore/PlantResponse.cs	Kern	BP-032	13	–
 native/TalCore/PlantTriage.cs	Kern	BP-091 BP-032	10	–
 native/TalCore/PlotContour.cs	Kern	BP-030	6	–
 native/TalCore/PointSowing.cs	Kern	BP-031 BP-038	9	–
+native/TalCore/PondCare.cs	Kern	BP-047 BP-044 BP-048 BP-068 BP-103	34	–
 native/TalCore/Preorders.cs	Kern	BP-065 BP-062	23	–
 native/TalCore/PriceRoutes.cs	Kern	BP-066	11	–
 native/TalCore/Provision.cs	Kern	BP-065 BP-062	61	–
@@ -535,7 +536,7 @@ native/TalTests/ExpansionTests.cs	Kerntest	BP-010	6	–
 native/TalTests/FarmFixtures.cs	Kerntest	BP-115 BP-080 BP-082 BP-070 BP-103 BP-134	4	–
 native/TalTests/FarmSeasons.cs	Kerntest	BP-117	3	–
 native/TalTests/FinanceTests.cs	Kerntest	BP-072 BP-007	10	–
-native/TalTests/FishingTests.cs	Kerntest	BP-047	14	–
+native/TalTests/FishingTests.cs	Kerntest	BP-047	20	–
 native/TalTests/Fixtures/Markt029.bloomtal	Kerntest	BP-111 BP-118	0	–
 native/TalTests/Fixtures/Schaugarten029.bloomtal	Kerntest	BP-111 BP-118	0	–
 native/TalTests/FlockTests.cs	Kerntest	BP-050	14	–
@@ -568,7 +569,7 @@ native/TalTests/PaletteTests.cs	Kerntest	BP-130	2	–
 native/TalTests/PlacementTests.cs	Kerntest	BP-014	4	–
 native/TalTests/PlayTests.cs	Kerntest	BP-032	14	–
 native/TalTests/PrecisionTests.cs	Kerntest	BP-130	5	–
-native/TalTests/PriceGuard.cs	Kerntest	BP-122 BP-115 BP-065 BP-069 BP-072 BP-066 BP-106	64	–
+native/TalTests/PriceGuard.cs	Kerntest	BP-122 BP-115 BP-065 BP-069 BP-072 BP-066 BP-106	68	–
 native/TalTests/PriceTests.cs	Kerntest	BP-069 BP-064 BP-066 BP-115 BP-065 BP-086	49	–
 native/TalTests/Program.cs	Kerntest	BP-121 BP-068 BP-071 BP-115	1	–
 native/TalTests/ProvisionTests.cs	Kerntest	BP-065 BP-062	6	–

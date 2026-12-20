@@ -770,6 +770,11 @@ LOG.update(Wetterstationkern="Wetterstation-Linux", Wetterstationspiel="Wetterst
 PROBE_TYPES.update(Wetterstationkern="Kern", Wetterstationspiel="Spiel")  # ↳ Trennt Ansage, Messung und Buchung von der Bedienprobe.
 EVIDENCE.update(Wetterstationkern="Talprognose, Kauf, Messung, Umstellen, Laden und Gegenproben im Linux-Kern", Wetterstationspiel="Hofübersicht, Fenster, Kauf, Standortwahl, Talbote und Hofsuche im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang beider Prüfarten.
 
+# BP-047.06, 047.09, 047.10 und 047.11: Teichpflege. Kern und Teichfenster stammen aus demselben vollständigen Linux-Lauf.
+LOG.update(Teichdosis="Teichpflege-Linux", Teichluft="Teichpflege-Linux", Teicheis="Teichpflege-Linux", Teichlaub="Teichpflege-Linux", Teichpflegespiel="Teichpflege-Linux")  # ↳ Alle fünf Belege gehören zum Lauf der Teichpflege.
+PROBE_TYPES.update(Teichdosis="Kern", Teichluft="Kern", Teicheis="Kern", Teichlaub="Kern", Teichpflegespiel="Spiel")  # ↳ Trennt die Teichrechnung im Kern von der Bedienprobe im Teichfenster.
+EVIDENCE.update(Teichdosis="Messung, empfohlene Gabe, Reste und Wasserqualität bei 10 und 22 Grad, Sperren, Angebot und Laden im Linux-Kern", Teichluft="Zwei warme Nächte mit und ohne Belüfter, Teichstrom in der Kostenstelle, Verlust ohne Belüftung, leere Kasse und Laden im Linux-Kern", Teicheis="Erste Eisnacht, Winterstrom, offene Stelle, Zufrieren ohne Strom und Laden im Linux-Kern", Teichlaub="Laub aus dem Wind, Reichweite des Keschers, Ablage am Ufer, Schlamm nach dem Absinken, Gegenproben und Laden im Linux-Kern", Teichpflegespiel="Pflege und Technik im Teichfenster mit Messung, Regler, Laub am Steg, Gerätekauf, Sperre ohne Geld, Nacht mit Belüfter und Laden bei 120 Prozent Schrift im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang der fünf Prüfarten.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)
