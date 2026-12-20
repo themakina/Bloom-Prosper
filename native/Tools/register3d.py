@@ -771,6 +771,11 @@ LOG.update(Hofzielkern="HofzieleSpiel-Linux", Hofzielspiel="HofzieleSpiel-Linux"
 PROBE_TYPES.update(Hofzielkern="Kern", Hofzielspiel="Spiel")  # ↳ Hält die Hofbilanz von einer Spielprüfung getrennt.
 EVIDENCE.update(Hofzielkern="Übergaben, Vorhaben, Erbsen und Hofbilanz", Hofzielspiel="Beetwahl, Chargen, Vorhaben und Erbsengarten")  # ↳ Nennt die getrennten Nachweise dieses Pakets.
 
+# BP-038.20 und 038.22: Kürbissaat je Frucht und Blühplan. Nur Kernproben, ein Bedienweg fehlt noch.
+LOG.update(Bestaeubungskern="Kuerbissaat-Linux")  # ↳ Beide Belege stammen aus dem Prüflauf zu Kürbissaat und Blühplan.
+PROBE_TYPES.update(Bestaeubungskern="Kern")  # ↳ Ohne Clientprobe bleibt der Stand technisch.
+EVIDENCE.update(Bestaeubungskern="Etiketten, Nachreife, Saatposten je Frucht, Blühplan mit Korrektur nach dem Aufgang, Laden und Gegenproben im Linux-Kern ohne Bedienweg")  # ↳ Nennt den Umfang der Kernprobe.
+
 # BP-103.17: Talprognose und Wetterstation. Kern und Fenster stammen aus demselben vollständigen Linux-Lauf.
 LOG.update(Wetterstationkern="Wetterstation-Linux", Wetterstationspiel="Wetterstation-Linux")  # ↳ Beide Belege gehören zum Lauf der Wetterstation.
 PROBE_TYPES.update(Wetterstationkern="Kern", Wetterstationspiel="Spiel")  # ↳ Trennt Ansage, Messung und Buchung von der Bedienprobe.
@@ -791,6 +796,10 @@ LOG.update(Stallkern="Stallpflege-Linux", Stallspiel="Stallpflege-Linux")  # ↳
 PROBE_TYPES.update(Stallkern="Kern", Stallspiel="Spiel")  # ↳ Trennt die Stallrechnung im Kern von der Bedienung im Stallfenster.
 EVIDENCE.update(Stallkern="Futterautomat, Tanktränke, Einstreu je Feld, Brutnest und abgewiesene Manipulationen mit Laden", Stallspiel="Seite Ausstattung im Hühnerstall mit Klicks, Speichern und Laden")  # ↳ Nennt die belegten Teile der Stallpflege.
 
+# BP-035.03: Paprika und Cayenne-Chili als Kulturformen einer Art. Kern, Pflanzenbuch und Beetdeckung stammen aus demselben vollständigen Linux-Lauf.
+LOG.update(Paprikakern="Capsicum-Linux", Paprikaspiel="Capsicum-Linux")  # ↳ Beide Belege gehören zum Lauf mit Paprika und Cayenne-Chili.
+PROBE_TYPES.update(Paprikakern="Kern", Paprikaspiel="Spiel")  # ↳ Trennt Namen, Klima, Fruchtwechsel und Hofküche von Pflanzenbuch und Beetbild.
+EVIDENCE.update(Paprikakern="Art und Kulturformen, Suche, Frostgrenze, Fruchtwechsel, Hofküche, Beetrat, ältere Spielstände und Regalplätze im Linux-Kern", Paprikaspiel="Pflanzenbuch mit Peperoni und Chili sowie Beetdeckung von Paprika und Chili im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang beider Prüfarten.
 # BP-094.14: Talgeschichte mit Kapiteln, Briefen und Anliegen. Kern und Fenster stammen aus demselben Linux-Lauf.
 LOG.update(Geschichtekern="Talgeschichte-Linux", Geschichtespiel="Talgeschichte-Linux")  # ↳ Katalog, Ablauf, Schutz und Fenster stammen aus demselben Lauf.
 PROBE_TYPES.update(Geschichtekern="Kern", Geschichtespiel="Spiel")  # ↳ Trennt Regeln und Ladeprüfung im Kern von der Bedienung im Fenster.

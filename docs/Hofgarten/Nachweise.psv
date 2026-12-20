@@ -548,6 +548,10 @@ kulturfolge31|TalCore/Flora/Kulturen.json|TalTests/BotanyTests.cs|Kulturkern|OK 
 kulturschau31|TalCore/VillageShow.cs|TalTests/ShowTests.cs|Kulturkern|OK Schauordnung ·|Rules
 kulturform31|Tal/PlantForms.cs|Tal/ArtChecks.cs|Kulturspiel|OK BLATTPROBE ·|SpecimenChecks
 kulturspiel31|TalCore/Flora/Kulturen.json|Tal/BotanyChecks.cs|Kulturspiel|OK KULTUREN ·|BotanyChecks
+paprika31|TalCore/Flora/Kulturen.json|TalTests/CapsicumTests.cs|Paprikakern|OK PAPRIKA UND CHILI ·|Run
+paprikabuch31|TalCore/Flora/Namen.psv|Tal/BotanyChecks.cs|Paprikaspiel|OK PFLANZENBUCH ·|BotanyChecks
+paprikabeet31|Tal/PlantForms.cs|Tal/ArtChecks.cs|Paprikaspiel|OK BEETDECKUNG · paprika ·|CoverageChecks
+chilibeet31|Tal/PlantForms.cs|Tal/ArtChecks.cs|Paprikaspiel|OK BEETDECKUNG · chili ·|CoverageChecks
 landpreis31|TalCore/Valley.cs|TalTests/ExpansionTests.cs|Balancekern|OK Ein Hof ·|Run
 landpreisspiel31|TalCore/Valley.cs|Tal/FarmPlaythrough.cs|Balancespiel|OK LANDPREIS ·|NewFarmChecks
 obstbaum31|TalCore/Orchard.cs|TalTests/ContentTests.cs|Obstkern|OK Obstbäume ·|Run
@@ -561,6 +565,8 @@ dezimal|Core/Decimals.cs|TalTests/DecimalTests.cs|Dezimalkern|OK Dezimalumrechnu
 alphadeckung31|Tal/Landscape.cs|Tal/ArtChecks.cs|Maskenspiel|OK ALPHAABDECKUNG ·|MaskCoverageChecks
 ueberstundevorschlag31|TalCore/Roster.cs|TalTests/WorkforceTests.cs|Personalkern|OK PERSONAL Überstunde vorgeschlagen ·|Urge
 zuchtverwerfen31|TalCore/Breeding.cs|TalTests/BreedingTests.cs|Zuchtkern|OK ZÜCHTUNG Verwerfen ·|Discard
+kuerbissaat31|TalCore/Breeding.cs|TalTests/PollinationTests.cs|Bestaeubungskern|OK KÜRBISSAAT ·|Fruits
+bluehplan31|TalCore/Breeding.cs|TalTests/PollinationTests.cs|Bestaeubungskern|OK BLÜHPLAN ·|Timing
 zuchtverwerfen3d31|Tal/SeedBankWindow.cs|Tal/BreedingChecks.cs|Zuchtspiel|OK VERWERFEN 3D ·|BreedingChecks
 zuchtansehen31|TalCore/Breeding.cs|TalTests/BreedingTests.cs|Zuchtkern|OK ZÜCHTUNG Ansehen ·|Standing
 zuchtansehen3d31|Tal/SeedBankWindow.cs|Tal/BreedingChecks.cs|Zuchtspiel|OK ANSEHEN 3D ·|BreedingChecks

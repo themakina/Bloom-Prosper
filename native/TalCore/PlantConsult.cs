@@ -29,7 +29,8 @@ public sealed record BedAdvice(int Id,string Crop,string Stamp,string Observatio
         ("cucumber","gurke"),("onion","zwiebel"),("garlic","knoblauch"),("lambslettuce","feldsalat"),  // ↳ Ergänzt das Feld Varieties
         ("lambslettuce","rapunzel"),("parsley","petersil"),("fennel","fenchel"),("broccoli","brokkoli"),  // ↳ Ergänzt das Feld Varieties
         ("watermelon","melone"),("broadbean","ackerbohne"),("broadbean","puffbohne"),("broadbean","dicke bohne"),  // ↳ Ergänzt das Feld Varieties
-        ("potato","kartoffel"),("celery","sellerie"),("mint","minze")  // ↳ Ergänzt das Feld Varieties
+        ("potato","kartoffel"),("celery","sellerie"),("mint","minze"),  // ↳ Ergänzt das Feld Varieties
+        ("paprika","paprika"),("chili","chili"),("chili","peperon"),("chili","cayenne")  // ↳ Erkennt Gemüsepaprika und Cayenne-Chili, auch als Peperoni, als eigene Kulturen.
     ];  // ↳ Ergänzt das Feld Varieties
 
     // Only a single, explicit forward-looking quantity can update the preview.

@@ -2,7 +2,7 @@
 
 ## Wie wirkt Regen auf den Marktpreis?
 
-**In Entwicklung auf main** · Wenn es regnet und die Liefermenge gleich bleibt, bekommst du für Kopfsalat und Erdbeeren bei sonst gleichen Bedingungen denselben Marktpreis wie bei Sonne. Auch Hagel allein löst keinen Aufschlag aus. Führt Dauerregen, Trockenheit oder Spätfrost zu einem Engpass im Tal, steigt der Preis je nach betroffener Ware.
+Wenn es regnet und die Liefermenge gleich bleibt, bekommst du für Kopfsalat und Erdbeeren bei sonst gleichen Bedingungen denselben Marktpreis wie bei Sonne. Auch Hagel allein löst keinen Aufschlag aus. Führt Dauerregen, Trockenheit oder Spätfrost zu einem Engpass im Tal, steigt der Preis je nach betroffener Ware.
 
 Die [Preisprobe](native/TalTests/PriceTests.cs) vergleicht den zweiten Tag bei Startwert 263, normaler Güte und einem Regentag ohne Lieferlücke. Die Beträge gelten für das erste Stück vor weiteren Verkäufen oder Lieferungen.
 
@@ -17,13 +17,13 @@ Bereits vereinbarte Preise bleiben gültig. So zahlt der Dorfmarkt für einen fr
 
 ## Wie teuer ist ein frei gezogener Weg?
 
-**In Entwicklung auf main** · Neue [Geraden und Radiuswege](docs/Weitental2/SPIELTIPPS.md#wie-baue-ich-einen-weg-ohne-raster) kosten pro Quadratmeter 1 € für Kies oder 3 € für Pflaster. Ein neuer gerader Weg mit 3 m in Ost- und 4 m in Südrichtung ist 5 m lang. Bei einem Meter Breite kostet das Pflaster 15 €. Mit **Rücknahme** direkt nach dem Bau erhältst du den Kaufpreis zurück. Bereits belegte Wegfelder werden ausgelassen.
+Neue [Geraden und Radiuswege](docs/Weitental2/SPIELTIPPS.md#wie-baue-ich-einen-weg-ohne-raster) kosten pro Quadratmeter 1 € für Kies oder 3 € für Pflaster. Ein neuer gerader Weg mit 3 m in Ost- und 4 m in Südrichtung ist 5 m lang. Bei einem Meter Breite kostet das Pflaster 15 €. Mit **Rücknahme** direkt nach dem Bau erhältst du den Kaufpreis zurück. Bereits belegte Wegfelder werden ausgelassen.
 
 Im [Vergleich](docs/Weitental2/Tests31/Freibau-Linux.txt) kosten zwei aneinandergrenzende Hofstände je 68 €. Eine abgelehnte Überschneidung kostet nichts.
 
 ## Wurzelraum bei knapper Versorgung
 
-Im Entwicklungsstand wächst der Durchmesser der Wurzelzone von 70 % bis zur vollen Breite. Beim Wiederaustrieb bleibt sie ausgewachsen. Die volle Breite beträgt bei flachen, mittleren und tiefen Wurzeln 90 %, 85 % oder 80 % des engeren normalen Reihen- oder Pflanzabstands. Die Dichte ändert die Positionen, der Platzbedarf bleibt an die Kultur gebunden.
+Der Durchmesser der Wurzelzone wächst von 70 % bis zur vollen Breite. Beim Wiederaustrieb bleibt sie ausgewachsen. Die volle Breite beträgt bei flachen, mittleren und tiefen Wurzeln 90 %, 85 % oder 80 % des engeren normalen Reihen- oder Pflanzabstands. Die Dichte ändert die Positionen, der Platzbedarf bleibt an die Kultur gebunden.
 
 Je Pflanze zählt die stärkste Überlappung mit einem lebenden Nachbarn derselben Aussaat. Für zwei gleich große Wurzelkörper mit dem Abstandsverhältnis x aus Abstand durch Durchmesser ergibt sich bei x unter 1 ein gemeinsamer Volumenanteil von 50 × (2 + x) × (1 − x)² Prozent. Die Rechnung rundet auf ganze Prozent. Die Ringe in der Karte zeigen die Ausdehnung von oben.
 
