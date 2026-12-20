@@ -771,6 +771,11 @@ LOG.update(Hofzielkern="HofzieleSpiel-Linux", Hofzielspiel="HofzieleSpiel-Linux"
 PROBE_TYPES.update(Hofzielkern="Kern", Hofzielspiel="Spiel")  # ↳ Hält die Hofbilanz von einer Spielprüfung getrennt.
 EVIDENCE.update(Hofzielkern="Übergaben, Vorhaben, Erbsen und Hofbilanz", Hofzielspiel="Beetwahl, Chargen, Vorhaben und Erbsengarten")  # ↳ Nennt die getrennten Nachweise dieses Pakets.
 
+# BP-038.20 und 038.22: Kürbissaat je Frucht und Blühplan. Nur Kernproben, ein Bedienweg fehlt noch.
+LOG.update(Bestaeubungskern="Kuerbissaat-Linux")  # ↳ Beide Belege stammen aus dem Prüflauf zu Kürbissaat und Blühplan.
+PROBE_TYPES.update(Bestaeubungskern="Kern")  # ↳ Ohne Clientprobe bleibt der Stand technisch.
+EVIDENCE.update(Bestaeubungskern="Etiketten, Nachreife, Saatposten je Frucht, Blühplan mit Korrektur nach dem Aufgang, Laden und Gegenproben im Linux-Kern ohne Bedienweg")  # ↳ Nennt den Umfang der Kernprobe.
+
 # BP-103.17: Talprognose und Wetterstation. Kern und Fenster stammen aus demselben vollständigen Linux-Lauf.
 LOG.update(Wetterstationkern="Wetterstation-Linux", Wetterstationspiel="Wetterstation-Linux")  # ↳ Beide Belege gehören zum Lauf der Wetterstation.
 PROBE_TYPES.update(Wetterstationkern="Kern", Wetterstationspiel="Spiel")  # ↳ Trennt Ansage, Messung und Buchung von der Bedienprobe.
@@ -791,7 +796,18 @@ LOG.update(Stallkern="Stallpflege-Linux", Stallspiel="Stallpflege-Linux")  # ↳
 PROBE_TYPES.update(Stallkern="Kern", Stallspiel="Spiel")  # ↳ Trennt die Stallrechnung im Kern von der Bedienung im Stallfenster.
 EVIDENCE.update(Stallkern="Futterautomat, Tanktränke, Einstreu je Feld, Brutnest und abgewiesene Manipulationen mit Laden", Stallspiel="Seite Ausstattung im Hühnerstall mit Klicks, Speichern und Laden")  # ↳ Nennt die belegten Teile der Stallpflege.
 
-# BP-021.32: Einbauten am Geräteschuppen (Kistenregal, Traufrinne). Kern, Preisschutz und Weltmenü stammen aus demselben Linux-Lauf.
+# BP-035.03: Paprika und Cayenne-Chili als Kulturformen einer Art. Kern, Pflanzenbuch und Beetdeckung stammen aus demselben vollständigen Linux-Lauf.
+LOG.update(Paprikakern="Capsicum-Linux", Paprikaspiel="Capsicum-Linux")  # ↳ Beide Belege gehören zum Lauf mit Paprika und Cayenne-Chili.
+PROBE_TYPES.update(Paprikakern="Kern", Paprikaspiel="Spiel")  # ↳ Trennt Namen, Klima, Fruchtwechsel und Hofküche von Pflanzenbuch und Beetbild.
+EVIDENCE.update(Paprikakern="Art und Kulturformen, Suche, Frostgrenze, Fruchtwechsel, Hofküche, Beetrat, ältere Spielstände und Regalplätze im Linux-Kern", Paprikaspiel="Pflanzenbuch mit Peperoni und Chili sowie Beetdeckung von Paprika und Chili im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang beider Prüfarten.
+
+# BP-103.04 und BP-034.13: Winterruhe der Obstbäume und Fallobst. Kern und Client stammen aus demselben vollständigen Linux-Lauf.
+LOG.update(Obstruhekern="Obstwinter-Linux", Obstruhespiel="Obstwinter-Linux", Fallobstkern="Obstwinter-Linux", Fallobstspiel="Obstwinter-Linux")  # ↳ Alle vier Belege gehören zum Lauf Obstwinter.
+PROBE_TYPES.update(Obstruhekern="Kern", Obstruhespiel="Spiel", Fallobstkern="Kern", Fallobstspiel="Spiel")  # ↳ Trennt Rechnung und Speicherstand von der Bedienprobe.
+EVIDENCE.update(Obstruhekern="Kältestunden, Ende der Ruhe und Austrieb zweier Winter, spätester Austrieb, Laden und unzulässige Stände im Linux-Kern", Obstruhespiel="Kronenkarte gleich dem Kern, Standortfenster und Laden im Linux-Client ohne Bildausgabe",  # ↳ Nennt den Umfang der Prüfarten zur Winterruhe.
+                Fallobstkern="Fallen, Faulen, Auflesen, Sichten, Küche, Rollsammler, Laden und unzulässige Stände im Linux-Kern", Fallobstspiel="Liegendes Obst im Baummodell, Standortfenster, Weltmenü an Baum und Haus und Laden im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang der Prüfarten zum Fallobst.
+
+# BP-021.32: Einbauten am Geräteschuppen (Kistenregal, Traufrinne) und an der Regenstation (Regenzisterne). Kern, Preisschutz und Weltmenü stammen aus demselben Linux-Lauf.
 LOG.update(Einbaukern="Einbauten-Linux", Einbauspiel="Einbauten-Linux")  # ↳ Beide Belege gehören zum Lauf der Einbauten.
 PROBE_TYPES.update(Einbaukern="Kern", Einbauspiel="Spiel")  # ↳ Trennt Einbauregeln und Preisschutz im Kern von der Bedienung über das Weltmenü.
 EVIDENCE.update(Einbaukern="Teile aus dem Fachmarkt, Menüzeilen mit Sperrgrund, Dauer, Reservierung, Lagerplätze, Regenwasser bis zur vollen Tonne, Regenzisterne mit größerer Tonne und Ausbausperre bei voller Tonne, Ausbau, Abbausperre, Versetzen, zehn gefälschte Spielstände und Preisschutz im Linux-Kern", Einbauspiel="Rechtsklick auf den Schuppen, gesperrte Zeile mit Erklärung, Einbau und Ausbau per Menüklick, Regal und Rinne im Modell, Regenzisterne an der Regenstation, Laden im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang beider Prüfarten.
