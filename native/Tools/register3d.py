@@ -659,11 +659,11 @@ EVIDENCE.update(Stuhlwiese="Zwei Stühle, Zugang, Sperren, Abbruch, alter Hof, k
 
 LOG.update(Stuhlbindung="Gartenwind-Linux")  # ↳ Ordnet die Probe dem vollständigen Lauf Gartenwind zu.
 PROBE_TYPES.update(Stuhlbindung="Kern")  # ↳ Bindet den Sitzauftrag an seinen aktuellen Gartenplatz.
-EVIDENCE.update(Stuhlbindung="Zwei gleich erreichbare Stühle, Manipulationsschutz, Abbruch und Rückweg vor und nach Laden")  # ↳ Beschreibt die belegte Teilfunktion.
+EVIDENCE.update(Stuhlbindung="Zwei Stühle mit gemeinsamem Zugang, Einzelwahl, bevorzugter Platz, Standortbindung, Abbruch und Platztausch nach dem Laden")  # ↳ Beschreibt die belegte Teilfunktion.
 
 LOG.update(Stuhlwert="Gartenwind-Linux")  # ↳ Ordnet die Probe dem vollständigen Lauf Gartenwind zu.
 PROBE_TYPES.update(Stuhlwert="Kern")  # ↳ Prüft die Restwertbuchung am Tagesende.
-EVIDENCE.update(Stuhlwert="Veräußerter Hofstand, unzulässige Anlagenkennung am Stuhl und korrekte Abrechnung nach Laden")  # ↳ Beschreibt die belegte Teilfunktion.
+EVIDENCE.update(Stuhlwert="Abgebauter Hofstand, fremde Anlagenkennung am Stuhl gesperrt und Restwert nach dem Laden genau einmal ausgebucht")  # ↳ Beschreibt die belegte Teilfunktion.
 
 LOG.update(Wiesensitz="Gartenwind-Linux")  # ↳ Ordnet die Probe dem vollständigen Lauf Gartenwind zu.
 PROBE_TYPES.update(Wiesensitz="Spiel")  # ↳ Verfolgt den tatsächlich angeklickten Gartenstuhl.
