@@ -1,17 +1,17 @@
 # Registerprüfung · 1.4.0.0 · 2026-12-19
 
-[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...3287bd96b23fc44c24856f85537fd751076e54bc38bbd02d08f08d147f73a7da) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/d163601a019f1a3c75d43bb6858df7d2bfbd13b5778599a65f01317c21a9f42e) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.4.0.0.tsv)
+[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...8012d65e70b634036a2f49c5145e682ed8c5f7f062bb7ab9203998668191f8ed) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/df2fabf82b6d880af90de13cfb3302c30fd63c62d130c31d5e73cb5ab2c17e7e) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.4.0.0.tsv)
 
-Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 527 C#-Dateien einschließlich Altbestand, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
+Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 529 C#-Dateien einschließlich Altbestand, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
 
 | Merkmal | 0.2.0.30 | 1.4.0.0 |
 |---|---:|---:|
-| Roslyn-Einträge | 4231 | 10179 |
-| Eigene Unterfunktions-IDs | 168 | 722 |
+| Roslyn-Einträge | 4231 | 10208 |
+| Eigene Unterfunktions-IDs | 168 | 723 |
 | Themen mit eigener Untergliederung | 59 | 92 |
 | Mehrdimensionale Prüfwerte je Unterfunktion | 13 | 13 |
 
-**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 22, Vorschau-Archiv 21, Zusammengeführt 16, geändert 813, neu 6081, nicht zugeordnet 5, verschoben und geändert 11, Überarbeitet 98. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
+**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 22, Vorschau-Archiv 21, Zusammengeführt 16, geändert 813, neu 6110, nicht zugeordnet 5, verschoben und geändert 11, Überarbeitet 98. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
 
 **Wortlautvergleich** · 187 normalisierte Gruppen. 89 mit gemeinsamer Zuständigkeit, 94 mit mehreren fachlichen Bezügen, 4 mit Nachfolgeregel. Davon 47 mit unterschiedlichen Altstatus. [Abgrenzung](docs/Hofgarten/Textgruppen.psv) und [Konfliktentscheidungen](docs/Hofgarten/Konflikte.psv) bewahren die Originale. Semantische Ähnlichkeit über verschiedene Formulierungen hinweg bleibt eine Fachprüfung.
 
@@ -40,6 +40,7 @@ Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Mess
 
 ## Befunde und Grenzen
 
+- [Laub als Bildrahmen](https://github.com/themakina/Bloom-Prosper/blob/df2fabf82b6d880af90de13cfb3302c30fd63c62d130c31d5e73cb5ab2c17e7e/docs/Weitental2/Tests31/Laubrahmen-Linux.txt) · [Spielcode 8012d65e70b6](https://github.com/themakina/Bloom-Prosper/commit/8012d65e70b634036a2f49c5145e682ed8c5f7f062bb7ab9203998668191f8ed). Zwei Zweige an den oberen Bildecken folgen der Kamera, freie Bildmitte bei 4:3, 16:9 und 21:9, 802 Blätter und vier Äpfel am Holz, Winter, Frühling und Herbst, Zurückziehen in Draufsicht, Beetansicht, Übersicht und bei Aus, Spielstand bytegleich. Bild unter Windows offen.
 - [Warum-Fragen zum Betrieb](https://github.com/themakina/Bloom-Prosper/blob/d163601a019f1a3c75d43bb6858df7d2bfbd13b5778599a65f01317c21a9f42e/docs/Weitental2/Tests31/Warumfragen-Linux.txt) · [Spielcode 3287bd96b23f](https://github.com/themakina/Bloom-Prosper/commit/3287bd96b23fc44c24856f85537fd751076e54bc38bbd02d08f08d147f73a7da). Acht Fragen auf zehn Höfen im Kern, jede Summe auf den Cent wie Ergebnis, Marktpreis, Haushaltsbuch, freie Aufträge, Wasserbilanz, Vertragssaldo, freie Plätze und Kühlstrom, Spielstand unverändert und nach dem Laden gleich. Im Hofbuch alle Fragen, Zeitraum, Ware, Zeile und fünf Sprünge mit Rückweg geprüft, dazu Beet, Gießkanne und Wohnhaus. Keine Aussage zu Windows, Rechenzeit auf großen Höfen oder persönlicher Abnahme.
 - [Hofübergabe mit Bilanz und Chronik](https://github.com/themakina/Bloom-Prosper/blob/ef3900a82f0f0e96bd89aad44fde59b248518f84e0e2e4a993ea2b721610647c/docs/Weitental2/Tests31/Hofuebergabe-Linux.txt) · [Spielcode 7c0f1bf41dc2](https://github.com/themakina/Bloom-Prosper/commit/7c0f1bf41dc2ea1c85dd297c9a58b5fb28d7ef842046dd13231396265e25afc7). Acht Sperren ohne Wirkung, bytegleiche Vorschau, Bestätigung mit Übergabebilanz und Chronik, elf manipulierte Spielstände und ein ausgebauter Hof mit Kredit, Vertrag und Personal, der bis auf Name und Figur gleich weiterläuft. Windows und persönliche Abnahme offen.
 - [Arbeitstöne, Brunnen und Windpfeifen](https://github.com/themakina/Bloom-Prosper/blob/c2c0f04dba3c989bac35890ade1c59fa8199e2792baeb59f5d21790ad012bd1b/docs/Weitental2/Tests31/Arbeitstoene-Linux.txt) · [Spielcode b06dc29d4055](https://github.com/themakina/Bloom-Prosper/commit/b06dc29d405517f1322aabfbb50aac55d3368db44a5a4763d6d3ba9f2bfffb6b). Sechs neue Geräusche zweimal berechnet und in der Tonlage geprüft, Brunnen nur beim Wasserholen und mit dem Abstand leiser, Windpfeifen nur in Düsen bei Sturm, eigene Töne je Arbeit im Client gezählt. Keine Aussage zu Klangqualität, echter Tonausgabe oder persönlicher Hörprobe.

@@ -779,6 +779,11 @@ LOG.update(Hofuebergabekern="Hofuebergabe-Linux", Hofuebergabespiel="Hofuebergab
 PROBE_TYPES.update(Hofuebergabekern="Kern", Hofuebergabespiel="Spiel")  # ↳ Trennt die Übergabebilanz im Kern von der Bedienung in der Hofkasse.
 EVIDENCE.update(Hofuebergabekern="Sperren ohne Wirkung, bytegleiche Vorschau, Bestätigung mit Übergabebilanz und Chronik, elf manipulierte Spielstände und ausgebauter Hof mit Zwilling", Hofuebergabespiel="Hofkasse → Kassenstand → Hofübergabe und Hofsuche mit Sperren, Abbruch, Laden vor der Bestätigung, Bestätigung, Chronik und langem Namen ohne Kürzung")  # ↳ Keine Windows-Bedienung und keine persönliche Abnahme ableiten.
 
+# BP-101.10: Laub als Bildrahmen. Lage, Jahreszeit und Zurückziehen prüft der vollständige Linux-Client ohne Bildausgabe.
+LOG.update(Rahmenspiel="Laubrahmen-Linux")  # ↳ Bindet die Clientprobe des Laubrahmens an seinen Lauf.
+PROBE_TYPES.update(Rahmenspiel="Spiel")  # ↳ Eine Probe im Client.
+EVIDENCE.update(Rahmenspiel="Lage an beiden oberen Bildecken, freie Bildmitte bei 4:3, 16:9 und 21:9, Jahreszeiten, Zurückziehen und unveränderter Spielstand im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang der Probe.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

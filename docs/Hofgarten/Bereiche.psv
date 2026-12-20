@@ -415,3 +415,5 @@
 134 138 115 021 018|Kern|native/TalCore|SiteMarks
 134 138 021|Client|native/Tal|MarkPanel
 021 134 115 014|Kern|native/TalCore|ChairPlacement
+101 034 100 120|Client|native/Tal|FoliageFrame
+101 034 120|Clienttest|native/Tal|FoliageFrameChecks
