@@ -8,7 +8,7 @@ Die Spieltipps gelten für [Windows 1.4.0.0](https://github.com/themakina/Bloom-
 | --- | --- |
 | Erst einmal umsehen | [Marktviertel in Entwicklung](#das-marktviertel-erkunden) · [Rundgang im Schaugarten](#den-sommergarten-erkunden) · [Kamera](#bedienung-und-kamera) · [Ton und Musik](#ton-und-musik) |
 | Den Garten pflegen | [Beetarten](#welches-beet-passt-zu-meinem-hof) · [Pflanzen und Wasser](#pflanzen-und-wasser) · [Eigene Sorten](#wie-züchte-ich-eine-eigene-sorte) · [Sorten im Hofatlas](#welche-sorten-kann-ich-anbauen) · [Trockenperioden](#was-tun-wenn-es-lange-nicht-regnet) · [Dauerregen](#was-tun-wenn-es-tagelang-regnet) · [Spätfrost](#was-tun-bei-frost-im-frühling) · [Hitze](#was-tun-bei-hitze-im-sommer) · [Starkregen und Hagel](#was-tun-bei-starkregen-und-hagel) · [Temperatur für morgen](#wie-warm-wird-es-morgen) · [Obst und Küche](#obstwiese-und-einkochküche) |
-| Tiere halten | [Hühner](#hühner-versorgen) · [Stallarbeit abgeben](#stallarbeit-abgeben) · [Angeln und Fischzucht](#angeln-und-fische-züchten) |
+| Tiere halten | [Hühner](#hühner-versorgen) · [Stall ausstatten](#stall-ausstatten) · [Stallarbeit abgeben](#stallarbeit-abgeben) · [Angeln und Fischzucht](#angeln-und-fische-züchten) |
 | Den Hof ausbauen | [Beete und Wege](#beete-und-wege-gestalten) · [Gebäude](#bauen-und-material-einkaufen) · [Gelände](#gelände-verändern) |
 | Ware bewegen | [Fachmarkt](#einkauf-und-lieferung) · [Routen](#gartenarbeit-planen) · [Lager und Kühlung](#ernte-lagern-und-kühlen) |
 | Den Betrieb führen | [Dorfhandel](#im-dorf-handeln) · [Personal](#personal-einstellen-und-einplanen) · [Aushilfe und Hofkasse](#einen-ausbau-bezahlen) · [Gewinn und Verlust](#was-verdient-der-hof) · [Hofchronik und Stammkunden](#hofchronik-ansehen-und-stammkunden) · [Dorfschau](#dorfschau-und-schausiegel) · [Schwerpunkte](#schwerpunkte-des-hofs) |
@@ -640,6 +640,17 @@ Der Plan rechnet mit einem Start heute und einem Herd, der die Ansätze nacheina
 Für Nachwuchs brauchst du einen Hahn und ein befruchtetes Ei. Versorge den Stall drei Nächte lang während der Brut. Nach sieben weiteren versorgten Nächten ist das Küken ausgewachsen.
 
 Angestellte mit dem Fach Tierpflege übernehmen Tränke, Futter, Pflege und Eier für dich. Wie das geht, steht unter [Stallarbeit](#stallarbeit-abgeben).
+
+### Stall ausstatten
+
+> **In Entwicklung auf main** · Im Stall wechselst du oben zwischen **Hühner** und **Ausstattung**. Die Ausstattung nimmt dir tägliche Gänge ab und braucht selbst Pflege.
+
+- **Futterautomat** · Stelle mit dem Regler eine Menge zwischen 50 g und 6 kg ein und wähle **Einfüllen**. Eine Portion Hühnerfutter wiegt 750 g. Sobald im Trog Futter fehlt, rutscht je 750 g im Behälter eine Portion nach, auch in der Nacht. **Entnehmen** legt Futter in die angebrochene Portion neben dem Automaten zurück. Die Seite zeigt, wie viele Nächte Trog und Behälter zusammen reichen.
+- **Tanktränke** · Streue zuerst ein. Dann gießt **Tank füllen** eine Kanne in den Tank, der 24 Liter fasst. Ist der Zulauf offen, läuft jede Nacht so viel in die Rinne, wie die Tiere brauchen. Nach fünf Nächten ist die Rinne verschmutzt. **Rinne reinigen** sperrt den Zulauf und leert die Rinne. Bis du **Zulauf öffnen** wählst, können die Hühner dort nicht trinken.
+- **Einstreu** · **Einstreuen** legt in alle vier Stallfelder frisches Stroh für 6,00 €. Das Feld unter der Tränke wird mit der Zeit nass. Mit **Nasse Stelle** tauschst du nur dieses Feld für 1,50 €. Nasse oder verschmutzte Einstreu senkt das Wohlbefinden.
+- **Brutnest** · Wähle eine Henne als Glucke und markiere mit **Bruteier markieren** bis zu drei befruchtete Eier. Beim Eiersammeln bleiben sie liegen. Die Glucke legt bis zum Schlüpfen nicht. Nach drei versorgten Nächten schlüpfen die Küken.
+
+Was im Automaten, im Tank und in der Einstreu liegt, geht beim Abbau des Stalls verloren. Angestellte füllen Automat und Tank nicht und reinigen auch nicht.
 
 ## Angeln und Fische züchten
 
@@ -1315,6 +1326,8 @@ Kauft ein Haushalt länger als 10 Tage nichts, ruht eine Stufe. Nach mehr als 28
 **Lieferungen** führt bei einem Engpass zur ersten gefährdeten Abholung. Muss noch Ware reifen, ist die Zeile **zu beachten**. Reicht auch die erwartete Ernte nicht aus, wird die offene Menge in den letzten drei Tagen **wichtig**. Prüfe dann den [Vertrag](#offene-lieferwochen-lesen) und die mögliche Strafe. Ohne Vertragslücke öffnet **Zeigen** den Lieferplan im Fachmarkt. **Lager** nennt, wie viele Stück heute Nacht verderben, wenn du sie nicht verkaufst, verarbeitest oder kühlst. Betrifft eine Zeile ein bestimmtes Beet, einen Baum oder den Stall, bringt dich **Zum Beet**, **Zum Baum** oder **Zum Stall** in der Hofansicht dorthin. Fehlt jemand oder ist jemand im Dienst ohne Arbeit, öffnet **Zur Person** diese Person im Fenster Personal.
 
 **Warum bringt ein Beet weniger?** · Öffne **Hofbuch → Übersicht → Ursachen**. Links stehen deine bepflanzten Beete, die größten Verluste zuerst, mit Güte und erwarteter Ernte. Tippe ein Beet an: Rechts steht jeder Einfluss mit seiner Wirkung, etwa **Pflegerückstand −1 Güte** oder **Trockenstress −1 Stück**, und was du dagegen tun kannst. Zusammen ergeben die Zeilen genau die Güte und die Ernte, mit denen das Spiel rechnet. **Pflanzenverlauf** öffnet den Verlauf dieses Beets.
+
+> **In Entwicklung · Warum-Fragen zum ganzen Hof** · Unter **Hofbuch → Übersicht → Ursachen → Betrieb** stehen acht Fragen: **Ergebnis**, **Warenwert**, **Kundschaft**, **Personal**, **Bewässerung**, **Liefervertrag**, **Lager** und **Kühlstrom**. Tippe eine Frage an. Rechts steht die Antwort mit dem Ausgangswert, jeder Ursache und dem Ergebnis, auf den Cent so, wie das Spiel rechnet. Beim Ergebnis wählst du **7 Tage** oder **28 Tage**, beim Warenwert wechselst du mit **‹** und **›** die Ware. **Kundschaft** zeigt je Haushalt, was er in den letzten 7 Tagen bei dir und im Fachmarkt ausgegeben hat, verglichen mit den 7 Tagen davor, und ob seine Stufe im [Kundenbuch](#hofchronik-ansehen-und-stammkunden) ruht. Tippe eine Zeile an, um ihren Rat zu lesen. **Zum Beet** oder **Zum Haus** zeigt den Ort in der Hofansicht. Oben rechts öffnet ein Verweis den passenden Bereich, etwa **Ergebnis**, **Handel** oder das **Haushaltsbuch**. Von dort führt **Zurück zur Frage** zu deiner Frage, Ware und Zeile zurück.
 
 **Woran soll der Hof dich erinnern?** · Öffne **Hofbuch → Übersicht → Regeln**. Wähle **Feuchte**, **Saatvorrat**, **Ernte**, **Brunnen**, **Lager**, **Kasse**, **Ausfall**, **Vertrag** oder **Frost**, stelle die Grenze und die Meldungen am Tag ein und tippe **Regel anlegen**. Zu jeder vollen Stunde prüft der Hof deine Regeln und meldet sich in der Hofpost, zum Beispiel wenn ein Beet unter 35 % Feuchte fällt oder weniger als 50 € in der Kasse liegen. **Ruht** schaltet eine Regel ab, **×** entfernt sie. Unter **Verlauf** stehen die letzten Meldungen.
 

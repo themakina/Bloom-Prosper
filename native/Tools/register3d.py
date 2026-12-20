@@ -134,9 +134,12 @@ PROBE_TYPES.update(Tageskern='Kern',Tagesspiel='Spiel')  # ↳ Ruft PROBE_TYPES.
 EVIDENCE.update(Tageskern='Uhr und erster Verkauf bei drei Tempi im Linux-Kern',Tagesspiel='Linux-Client ohne Bildausgabe')  # ↳ Ruft EVIDENCE.update auf.
 PROBE_TYPES.update(Regelkern='Kern',Regelspiel='Spiel')  # ↳ Ruft PROBE_TYPES.update auf.
 EVIDENCE.update(Regelkern='Betriebsregeln im Linux-Kern',Regelspiel='Linux-Client ohne Bildausgabe')  # ↳ Ruft EVIDENCE.update auf.
-LOG.update(Ursachkern='Ursachen-Linux',Ursachspiel='Erntereife-Linux')  # ↳ Ruft LOG.update auf.
+LOG.update(Ursachkern='Warumfragen-Linux',Ursachspiel='Warumfragen-Linux')  # ↳ Die Ursachen laufen im Lauf der Warum-Fragen mit, der die Seite Ursachen geändert hat.
 PROBE_TYPES.update(Ursachkern='Kern',Ursachspiel='Spiel')  # ↳ Ruft PROBE_TYPES.update auf.
 EVIDENCE.update(Ursachkern='Ursachen im Linux-Kern',Ursachspiel='Linux-Client ohne Bildausgabe')  # ↳ Ruft EVIDENCE.update auf.
+LOG.update(Warumkern='Warumfragen-Linux',Warumspiel='Warumfragen-Linux')  # ↳ Belegt die Warum-Fragen im Kern und im Hofbuch mit demselben Lauf.
+PROBE_TYPES.update(Warumkern='Kern',Warumspiel='Spiel')  # ↳ Trennt die Rechnung der Antworten von der Bedienung im Hofbuch.
+EVIDENCE.update(Warumkern='Acht Fragen auf zehn Höfen, jede Summe auf den Cent wie die Rechnung des Kerns, Spielstand unverändert und nach dem Laden gleich',Warumspiel='Reiter Betrieb, Antworten wie im Kern, Sprünge mit Rückweg, gemerkte Frage und Bedienflächen')  # ↳ Beschreibt den Umfang beider Belege.
 ROOT = Path(__file__).resolve().parents[2]  # ↳ Setzt ROOT auf Path(__file__).resolve().parents[2…
 
 def require(ok, message):  # ↳ Definiert die Funktion require
@@ -775,6 +778,11 @@ LOG.update(Klangkern="Arbeitstoene-Linux", Klangspiel="Arbeitstoene-Linux")  # �
 LOG.update(Hofuebergabekern="Hofuebergabe-Linux", Hofuebergabespiel="Hofuebergabe-Linux")  # ↳ Kern und Hofkasse der Hofübergabe stammen aus demselben Lauf.
 PROBE_TYPES.update(Hofuebergabekern="Kern", Hofuebergabespiel="Spiel")  # ↳ Trennt die Übergabebilanz im Kern von der Bedienung in der Hofkasse.
 EVIDENCE.update(Hofuebergabekern="Sperren ohne Wirkung, bytegleiche Vorschau, Bestätigung mit Übergabebilanz und Chronik, elf manipulierte Spielstände und ausgebauter Hof mit Zwilling", Hofuebergabespiel="Hofkasse → Kassenstand → Hofübergabe und Hofsuche mit Sperren, Abbruch, Laden vor der Bestätigung, Bestätigung, Chronik und langem Namen ohne Kürzung")  # ↳ Keine Windows-Bedienung und keine persönliche Abnahme ableiten.
+
+# BP-050.04, 051.02, 053.01 und 053.03: Ausstattung des Hühnerstalls. Kern und Stallfenster stammen aus demselben Linux-Lauf.
+LOG.update(Stallkern="Stallpflege-Linux", Stallspiel="Stallpflege-Linux")  # ↳ Futterautomat, Tanktränke, Einstreu und Brutnest stammen aus demselben Lauf.
+PROBE_TYPES.update(Stallkern="Kern", Stallspiel="Spiel")  # ↳ Trennt die Stallrechnung im Kern von der Bedienung im Stallfenster.
+EVIDENCE.update(Stallkern="Futterautomat, Tanktränke, Einstreu je Feld, Brutnest und abgewiesene Manipulationen mit Laden", Stallspiel="Seite Ausstattung im Hühnerstall mit Klicks, Speichern und Laden")  # ↳ Nennt die belegten Teile der Stallpflege.
 
 # BP-103.18, BP-118.02, BP-006.03 und BP-105.06: Jahreszeitenwechsel in Hofpost und Talbote, Startbild und Titelbild beim Programmstart, lesbare Texte. Ein Lauf für alle fünf Belege.
 LOG.update(Jahreszeitkern="Spielersicht-Linux", Jahreszeitspiel="Spielersicht-Linux", Startbildspiel="Spielersicht-Linux", Titelspiel="Spielersicht-Linux", Lesbarspiel="Spielersicht-Linux")  # ↳ Kern, Karte, Startbild, Titelbild und Lesbarkeit gehören zum selben Lauf.

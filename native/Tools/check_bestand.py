@@ -99,3 +99,25 @@ with zipfile.ZipFile(io.BytesIO(),'w') as archive:  # ↳ Begrenzt die Lebensdau
     denied(lambda:check_files(archive,{}))  # ↳ Ruft denied auf.
     denied(lambda:check_files(archive,{'Bloom-Prosper/Beet.cs':'veraltet'}))  # ↳ Ruft denied auf.
 print("OK Wiederaufnahme · falsche Version, abweichender Zweig, Fremddatei und veränderter Inhalt abgelehnt")  # ↳ Gibt "OK Wiederaufnahme · falsche Version… aus.
+from bestand import history_hint  # ↳ Prüft den Hinweis für flache Klone und abweichende Freigabe-Tags an echten Git-Beständen.
+with tempfile.TemporaryDirectory() as d:  # ↳ Alle Probebestände entstehen nur im temporären Verzeichnis.
+    p=Path(d);origin=p/'origin';full=p/'voll';flat=p/'flach';alone=p/'ohne'  # ↳ Ursprung, vollständiger Klon, flacher Klon und ein Bestand ohne origin.
+    author=['-c','user.name=Tagprobe','-c','user.email=test@example.invalid']  # ↳ Neutrale Kennung nur für die Probe.
+    git('init','-q','--object-format=sha256','-b','main',str(origin))  # ↳ Verwendet dasselbe Objektformat wie das Projekt.
+    for text in ('Erste Freigabe','Zweite Freigabe'):  # ↳ Zwei Commits erlauben einen verschobenen Tag.
+        git(*author,'commit','--allow-empty','-q','-m',text,repo=origin)  # ↳ Leere Commits genügen für die Geschichte.
+    git('tag','release-9.0.0.0','HEAD~1',repo=origin)  # ↳ Einfacher Tag auf der ersten Freigabe.
+    git(*author,'tag','-a','-m','Probe','release-9.1.0.0','HEAD',repo=origin)  # ↳ Annotierter Tag, verglichen wird sein aufgelöster Commit.
+    git('clone','-q','--no-local',str(origin),str(full))  # ↳ Vollständiger Klon mit allen Tags.
+    check(history_hint(full)=='')  # ↳ Ohne Abweichung bleibt es bei der ursprünglichen Meldung.
+    git('tag','-f','release-9.0.0.0','HEAD',repo=origin)  # ↳ Verschiebt den Tag auf origin, wie es mit release-1.2.0.0 geschah.
+    sp.run(['git','-C',str(full),'fetch','-q','--tags','origin'],capture_output=True)  # ↳ Ein einfacher Abruf weist den geänderten Tag ab und lässt ihn im Klon unverändert.
+    stale=history_hint(full)  # ↳ Der Klon zeigt noch auf den alten Commit.
+    check('release-9.0.0.0 lokal' in stale and 'release-9.1.0.0' not in stale and 'git fetch --force --tags origin' in stale)  # ↳ Nennt genau den verschobenen Tag und die Abhilfe.
+    git('fetch','-q','--force','--tags','origin',repo=full)  # ↳ Wendet die genannte Abhilfe an.
+    check(history_hint(full)=='')  # ↳ Danach stimmt der Klon wieder mit origin überein.
+    git('clone','-q','--depth','1','file://'+str(origin),str(flat))  # ↳ Flacher Klon mit nur dem letzten Commit.
+    check('git fetch --unshallow origin' in history_hint(flat))  # ↳ Der flache Klon wird vor dem Tagvergleich erkannt.
+    git('init','-q','--object-format=sha256',str(alone))  # ↳ Bestand ohne origin, etwa eine entpackte Kopie.
+    check(history_hint(alone)=='')  # ↳ Ohne origin entfällt der Vergleich ohne Fehler.
+print('OK Git-Geschichte · flacher Klon, verschobener und annotierter Freigabe-Tag, Abhilfe und Bestand ohne origin')  # ↳ Meldet die geprüften Fälle des Hinweises.
