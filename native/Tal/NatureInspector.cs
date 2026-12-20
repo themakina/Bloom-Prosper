@@ -143,7 +143,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 else if(site!=null&&!site.Grows&&wet==null)tint=tint.Lerp(Pine,.52f);  // ↳ Sonst gilt die Bedingung site!=null&&!site.Grows&&wet==null
             }  // ↳ Ende von Bedingung climateLayer!=1
             // Walls and hedges explain the detours of the air.
-            else if(site!=null&&ClimateGrid.Density(site.Kind)>0)tint=tint.Lerp(Pine,ClimateGrid.Density(site.Kind)*.0052f);  // ↳ Sonst gilt die Bedingung site!=null&&ClimateGrid.Density(site.Kind…
+            else if(site!=null&&ClimateGrid.Density(site)>0)tint=tint.Lerp(Pine,ClimateGrid.Density(site)*.0052f);  // ↳ Sonst gilt die Bedingung site!=null&&ClimateGrid.Density(site.Kind…
             DrawRect(new(x,y,19,19),tint);  // ↳ Ruft DrawRect auf
             if(site?.Grows==true)DrawCircle(new(x+9,y+9),3,Milk);  // ↳ Ruft DrawCircle auf, falls site?.Grows==true
             else if(site?.Kind is "wood" or "apple")DrawCircle(new(x+9,y+9),5,Mint,false,1.6f);  // ↳ Sonst gilt die Bedingung site?.Kind is "wood" or "apple"
@@ -165,7 +165,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 for(int k=0;k<4;k++){  // ↳ Wiederholt den Schritt, solange k<4
                     int i=(row-k/2)*24+col-k%2;  // ↳ Initialisiert i mit (row-k/2)*24+col-k%2
                     // Rooms and glasshouses stay blank.
-                    if(occupants[i] is {} room&&ClimateGrid.Density(room.Kind)>=100)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls occupants[i] is {} room&&ClimateGrid…
+                    if(occupants[i] is {} room&&ClimateGrid.Density(room)>=100)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls occupants[i] is {} room&&ClimateGrid…
                     var w=air[i];  // ↳ Initialisiert w mit air[i]
                     drift+=new Vector2(w.X,w.Z)*w.Speed;  // ↳ Ergänzt drift um new Vector2(w.X,w.Z)*w.Speed
                     churn+=w.Turbulence;gain+=w.Gain;shelter+=w.Shelter;  // ↳ Ergänzt churn um w.Turbulence
@@ -360,7 +360,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 string result=pin==sampleCell?"Zweites Feld wählen":Math.Abs(diff)<.005f?"gleich stark":  // ↳ Initialisiert result mit je nach pin==sampleCell entweder "Zweites Feld… oder Math.Abs(diff)<…
                     $"hier {Speed(Math.Abs(diff))} "+(diff>0?"stärker":"schwächer");  // ↳ Verknüpft die Teilausdrücke mit +
                 T($"Vergleich {pin.X} / {pin.Z}   ·   {Speed(other.Speed)}   ·   Schutz {other.Shelter:P0}   ·   {result}",671,427,775,16,Ink);  // ↳ Ruft T auf
-            }else if(site?.Kind=="glass")T("Unter Glas steht die Luft. Ort merken und ein zweites Feld wählen, um den Windschutz zu vergleichen.",671,427,775,16,Fade);  // ↳ Ende von Bedingung windReference is {} pin
+            }else if(site?.Kind=="glass")T($"Unter Glas sind Wind und Böen um {SelectedWind.Shelter*100:0} % gedämpft. Vergleiche ein Feld im Freien.",671,427,775,16,Fade);  // ↳ Ende von Bedingung windReference is {} pin
             else if(planted){  // ↳ Sonst gilt die Bedingung planted
                 // A crop meets the air at the height of its own crown.
                 var now=V.WindLoadOn(bed!,mapWind);  // ↳ Initialisiert now mit V.WindLoadOn(bed!,mapWind)
@@ -371,7 +371,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 WindAloft=[WindOn(sampleCell,mapWind,.5f),WindOn(sampleCell,mapWind,2),WindOn(sampleCell,mapWind,6)];  // ↳ Setzt WindAloft auf [WindOn(sampleCell,mapWind,.5f),WindOn…
                 T($"Über diesem Feld   ·   in 0,5 m {Speed(WindAloft[0].Speed)}   ·   in 2 m {Speed(WindAloft[1].Speed)}   ·   in 6 m {Speed(WindAloft[2].Speed)}",671,427,775,16,Fade);  // ↳ Ruft T auf
             }  // ↳ Ende von Alternativzweig
-            T(SelectedCargo is {} cargo?CargoNote(cargo,sampleCell):"Drinnen steht die Luft und trägt nichts fort.",671,452,775,16,Fade);  // ↳ Ruft T auf
+            T(SelectedCargo is {} cargo?CargoNote(cargo,sampleCell):"Im Innenraum trägt der Wind weder Staub noch Laub weiter.",671,452,775,16,Fade);  // ↳ Ruft T auf
         }else{  // ↳ Ende von Bedingung showWind
             T($"Modellwerte   ·   {light}    /    {s.SoilName}    /    {s.Rain:0.0} mm Regen    /    Gefälle {s.Slope:P0}",671,399,777,17,Fade);  // ↳ Ruft T auf
             T($"Hanghöhe {s.Height:0.0} m   ·   Böen bis {Speed(SelectedWind.Gust)}   ·   {s.Shade:P0} der Sonnenbahn beschattet",671,427,775,16,Fade);  // ↳ Ruft T auf

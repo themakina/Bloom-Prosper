@@ -128,6 +128,7 @@ public sealed partial class ClimateGrid  // ↳ Definiert die Klasse ClimateGrid
     // Share of an obstacle's face that stops air, in percent. Slatted and
     // leafy structures bleed. They calm the air behind them without a vortex.
     readonly byte[] dense=new byte[Side*Side];  // ↳ Initialisiert dense mit new byte[Side*Side]
+    public static byte Density(Site site)=>site.Kind=="terrace"&&(site.ChairColours.Garden(0)!=null||site.ChairColours.Folded)?(byte)12:Density(site.Kind);  // ↳ Bei geschlossenem oder versetztem Schirm bleiben die niedrigen Möbel als Windschutz.
     public static byte Density(string kind)=>kind switch{  // ↳ Density liefert den passenden Fall für kind
         "house" or "inn" or "hut" or "shed" or "kitchen" or "glass" or "coop"=>100,  // ↳ Für "house" or "inn" or "hut"… gilt 100
         "market"=>70,"stand"=>60,"well"=>80,"pump"=>70,  // ↳ Für "market" gilt 70
@@ -273,13 +274,19 @@ public sealed partial class ClimateGrid  // ↳ Definiert die Klasse ClimateGrid
         if(ignore!=0){  // ↳ Führt den Zweig aus, wenn ignore!=0
             for(int dz=-2;dz<=2;dz++)for(int dx=-2;dx<=2;dx++){  // ↳ Wiederholt den Schritt, solange dz<=2
                 var q=p.Offset(dx,dz);  // ↳ Initialisiert q mit p.Offset(dx,dz)
-                if(q.Inside&&owner[q.Index]==ignore&&blocking![q.Index]!=0)return (wind.X,wind.Z);  // ↳ Liefert (wind.X,wind.Z), falls q.Inside&&owner[q.Index]=…
+                if(q.Inside&&owner[q.Index]==ignore&&(blocking![q.Index]!=0||foldedMasts?.Contains(ignore)==true))return (wind.X,wind.Z);  // ↳ Auch bei auf null gerundeter Möbeldichte bleibt die eigene Tischgruppe aus der Messung am Mast heraus.
             }  // ↳ Ende von Zählschleife
         }  // ↳ Ende von Bedingung ignore!=0
         return field.Along(p.Index,wind.X,wind.Z);  // ↳ Liefert field.Along(p.Index,wind.X,wind.Z)
     }  // ↳ Ende von Ambient
 
     const float GlassShelter=.95f;  // ↳ Initialisiert GlassShelter mit .95f
+    bool AtParasolMast(Cell p,int ignore){  // ↳ Die punktgenaue Außenmessung von einer allgemeinen Abfrage in der Gebäudezelle trennen.
+        if(ignore<=0||canopies==null)return false;  // ↳ Ohne gezielt bezeichneten Mast bleibt der gewohnte Raumschutz bestehen.
+        foreach(var mast in canopies)  // ↳ Nur bei einer von Wänden berührten Zelle die Schirmpositionen dieses Klimastands prüfen.
+            if(mast.Id==ignore)return Floor(mast.X)==p.X&&Floor(mast.Z)==p.Z;  // ↳ Ein freigegebener Mast steht auch neben einer schrägen Wand im Freien.
+        return false;  // ↳ Andere Kennungen ändern die Innenmessung nicht.
+    }  // ↳ Ende der Ausnahme für die Mastzelle.
     // The detour around walls belongs to the air near the ground. Above the
     // highest roof of the village the regional wind passes undisturbed.
     const float Ceiling=7;  // ↳ Initialisiert Ceiling mit 7
@@ -293,11 +300,11 @@ public sealed partial class ClimateGrid  // ↳ Definiert die Klasse ClimateGrid
         if(height<0||float.IsNaN(height))throw new ArgumentOutOfRangeException(nameof(height));  // ↳ Lehnt die Eingabe mit ArgumentOutOfRangeException ab, falls height<0||float.IsNaN(height)
         if(glass)return new(wind.Speed*(1-GlassShelter),wind.Gust*(1-GlassShelter),GlassShelter,wind.X,wind.Z);  // ↳ Liefert eine neue Instanz mit (wind.Speed*(1-GlassShelter),wind.Gust*…, falls glass
         float level=height>0?height:.18f,rate=height>0?Profile(height):1;  // ↳ Legt level, rate vom Typ float an
-        // Within walls the air stands as still as under glass. Above the
-        // roof it moves freely.
+        // Innenräume behalten wie Gewächshäuser einen Restwind. Oberhalb
+        // des Dachs und neben schrägen Wänden zählt die Strömung im Freien.
         int here=p.Index;  // ↳ Initialisiert here mit p.Index
         bool walls=dense[here]>=100&&owner[here]!=ignore;  // ↳ Initialisiert walls mit dense[here]>=100&&owner[here]!=ignore
-        if(walls&&top[here]-baseHeight[here]>level)  // ↳ Liefert eine neue Instanz mit (wind.Speed*(1-GlassShelter),wind.Gust*…, falls walls&&top[here]-baseHeight[here]>level
+        if(walls&&top[here]-baseHeight[here]>level&&!AtParasolMast(p,ignore))  // ↳ Am freien Mast weiter Windschatten und Wirbel aus der tatsächlichen Anströmrichtung berechnen.
             return new(wind.Speed*(1-GlassShelter),wind.Gust*(1-GlassShelter),GlassShelter,wind.X,wind.Z);  // ↳ Liefert eine neue Instanz mit (wind.Speed*(1-GlassShelter),wind.Gust*…
         float shield=Shelter(p,wind,ignore,level);  // ↳ Initialisiert shield mit Shelter(p,wind,ignore,level)
         var (churn,eddy)=Wake(p,wind,ignore,level);  // ↳ Setzt var (churn,eddy) auf Wake(p,wind,ignore,level)
