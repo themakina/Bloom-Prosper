@@ -769,6 +769,10 @@ EVIDENCE.update(Hofzielkern="Übergaben, Vorhaben, Erbsen und Hofbilanz", Hofzie
 LOG.update(Wetterstationkern="Wetterstation-Linux", Wetterstationspiel="Wetterstation-Linux")  # ↳ Beide Belege gehören zum Lauf der Wetterstation.
 PROBE_TYPES.update(Wetterstationkern="Kern", Wetterstationspiel="Spiel")  # ↳ Trennt Ansage, Messung und Buchung von der Bedienprobe.
 EVIDENCE.update(Wetterstationkern="Talprognose, Kauf, Messung, Umstellen, Laden und Gegenproben im Linux-Kern", Wetterstationspiel="Hofübersicht, Fenster, Kauf, Standortwahl, Talbote und Hofsuche im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang beider Prüfarten.
+# BP-045.06, BP-045.07, BP-045.01: Fensteröffner und Schattiergewebe im Gewächshaus. Kern und Spiel stammen aus demselben Linux-Lauf.
+LOG.update(Glaslueftungkern="Glaslueftung-Linux", Glaslueftungspiel="Glaslueftung-Linux")  # ↳ Beide Belege gehören zum Lauf mit Lüftung und Gewebe.
+PROBE_TYPES.update(Glaslueftungkern="Kern", Glaslueftungspiel="Spiel")  # ↳ Trennt Tagesverlauf, Buchung und Laden von der Bedienprobe.
+EVIDENCE.update(Glaslueftungkern="Tagesverlauf, Kauf, Vorschau, Nachtkälte, Reihenlicht, Jahreszeitvergleich und Speicherteile im Linux-Kern", Glaslueftungspiel="Rechtsklickmenü, Kauf, Dachflügel, Gewebebahn und Laden im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang beider Prüfarten.
 
 LOG.update(Klangkern="Arbeitstoene-Linux", Klangspiel="Arbeitstoene-Linux")  # ↳ Bindet Hörmodell, Klangerzeugung und die Klangproben im Client an den Lauf mit Arbeitstönen, Brunnen und Windpfeifen.
 
