@@ -204,6 +204,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             foreach(var entry in Valley.Library.Varieties.Values)  // ↳ Verarbeitet jedes entry aus Valley.Library.Varieties.Values
                 index.Add(new(entry.Name,Valley.FruitOf(entry.Id).Tree[..^4]+"sorte",$"{Valley.FruitOf(entry.Id).Name} Obstbaum Baumschule",2,()=>OpenCatalog(entry.Id)));  // ↳ Ergänzt new(entry.Name,Valley.FruitOf… in index
             index.Add(new("Der Talbote","Marktbericht und Wetter","Zeitung Dorfpreis Tagespreis",1,()=>App.Open("paper")));  // ↳ Ergänzt new("Der Talbote","Marktbericht… in index
+            index.Add(new("Dorfkalender","Feste, Markttage und Besuche im Dorf","Dorfleben Fest Feste Markttag Wochenmarkt Händler Wanderhändler Kalender Termin Termine Frühlingsfest Sommerfest Erntedank Erntedankfest Lichtermarkt Maibaum Gäste Dorfrat",1,()=>App.Open("events")));  // ↳ Führt zum Dorfkalender (BP-088.01).
             index.Add(new("Wetterstation","Talprognose und eigene Messung","Wetter Temperatur Prognose Vorhersage Thermometer Messung Abweichung Grad",1,()=>App.Open("sky")));  // ↳ Führt zur Wetterstation (BP-103.17).
             index.Add(new("Börse im Tal","Kurse, Talindex und Marktmeldungen","Börse Kurs Kurse Aktie Aktien Marktkurs Talindex Marktmeldung Index Kursverlauf",1,()=>App.Open("boerse")));  // ↳ Führt zur Börse im Tal (BP-066.11).
             index.Add(new("Hofrat","Handgriffe für heute","Berater Wasser Pflege",1,()=>Explain("",5)));  // ↳ Ergänzt new("Hofrat","Handgriffe für… in index

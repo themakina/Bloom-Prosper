@@ -127,6 +127,8 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
         Require(s.Frost==null||s.Frost.Valid(s.Farm.Day,s.Farm.Next),"Spätfrost, Vlies oder Blütenfrost");  // ↳ Prüft „Spätfrost, Vlies oder Blütenfrost“
         Require(s.Heat==null||s.Heat.Valid(s.Farm.Day),"Hitzetage am Hof");  // ↳ Prüft „Hitzetage am Hof“
         Require(s.Downpour==null||s.Downpour.Valid(s.Farm.Day,s.Farm.Next),"Gewittergüsse oder Hagelnetze am Hof");  // ↳ Prüft „Gewittergüsse oder Hagelnetze am Hof“
+        Require(s.GuestDay==null||s.GuestDay.Valid(s.Farm.Day),"Gästetag");  // ↳ Ein Gästetag gilt nur am laufenden Tag und in seinen Grenzen (BP-094.13).
+        Require(s.Events==null||s.VillageEdition==2&&s.Events.Valid(s.Farm.Day),"Dorfkalender");  // ↳ Termine nur auf Höfen mit Dorfleben, geordnet, mit freiem Tag dazwischen und im Planungsfenster (BP-088).
         Require(s.Station==null||s.Station.Valid(s.Farm.Day,s.Farm.Next),"Wetterstation, Talprognose oder Rückschau");  // ↳ Prüft Standort, offene Ansage und Einträge der Wetterstation.
         Require(s.Tape==null||s.Tape.Valid(s.Farm),"Börse im Tal, Kurse oder Marktmeldungen");  // ↳ Prüft Schwung, laufende Meldungen, Auswahl für morgen und Talindex (BP-066.11).
         ValidatePeople(valley, original, sites);  // ↳ Ruft ValidatePeople auf
@@ -264,12 +266,15 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
         Require(v.ValidPayload(),"Waren auf dem Weg zum Haus");  // ↳ Prüft „Waren auf dem Weg zum Haus“
         TaskOrder? sale = null;  // ↳ Initialisiert sale mit null
         HashSet<Cell> prepared = [];  // ↳ Initialisiert prepared mit []
+        // Ansehen sinkt nie, deshalb begrenzt der belegte Rang den Gästeanteil jedes geladenen Lohnzettels (BP-094.13).
+        int guestCeiling = Valley.GuestCeiling(Valley.ProvenRank(v.S));  // ↳ Die Hofchronik ist zu diesem Zeitpunkt schon geprüft.
         for (int i = 0; i < v.S.People.Count; i++)  // ↳ Wiederholt den Schritt, solange i < v.S.People.Count
         {  // ↳ Beginn von Zählschleife
             Agent a = v.S.People[i];  // ↳ Initialisiert a mit v.S.People[i]
             Require(a.Id == i && a.Name == original.S.People[i].Name && Euro.Valid(a.Wallet) && a.Wallet <= 200 &&  // ↳ Prüft „Person“
-                    (a.LastPay==null||i>=2&&a.LastPay.Valid(v.F.Day,a.Wallet)&&  // ↳ Ergänzt die Argumente von Require
-                        a.LastPay==Valley.Income(i,v.F.Day-1,a.LastPay.Before,v.F.Reports[^1].Log.Expense.GetValueOrDefault("Hofausbau"))) &&  // ↳ Verknüpft die Teilausdrücke mit ==
+                    (a.LastPay==null||i>=2&&a.LastPay.Valid(v.F.Day,a.Wallet)&&a.LastPay.Guests<=guestCeiling&&  // ↳ Mehr Gäste als der erreichte Rang erlaubt, sind ungültig.
+                        a.LastPay==Valley.Income(i,v.F.Day-1,a.LastPay.Before,v.F.Reports[^1].Log.Expense.GetValueOrDefault("Hofausbau"),a.LastPay.Guests,  // ↳ Rechnet den Lohnzettel mit seinen Gästen nach.
+                            a.LastPay.Boost??Valley.GuestDayBase)) &&  // ↳ Ein Gästetag des Vorabends gilt mit seinem festgehaltenen Prozentsatz.
                     (i >= 2 || a.Wallet == 0 && a.Visits == 0) &&  // ↳ Ergänzt die Argumente von Require
                     a.SoilMarks is >=0 and <=100 && a.Visits >= 0 && a.Rest is >= 0 and <= 8 && a.Metres >= 0 && double.IsFinite(a.Metres) &&  // ↳ Ergänzt die Argumente von Require
                     a.Work >= 0 && double.IsFinite(a.Work) && a.Alpha is >= 0 and < 1, "Person");  // ↳ Verknüpft die Teilausdrücke mit >=

@@ -49,7 +49,7 @@
 047 018 021|Client|native/Tal|WaterLight
 047|Client|native/Tal|FishingWindow Waterfront
 064 133 134 136 065 070 094 066 038 043 044|Client|native/Tal|FreightWindow
-066 064|Client|native/Tal|BudgetBook
+066 064 094|Client|native/Tal|BudgetBook
 024 042|Client|native/Tal|GardenPanelRoute MorningPanel RouteBookWindow
 136 094 081 084 068 043 044 021 014 018|Client|native/Tal|GuideSheet
 140 017 030|Client|native/Tal|Handles
@@ -154,7 +154,8 @@
 136 138 094|Kern|native/TalCore|Walkthrough
 137|Kern|native/TalCore|Guidance Opportunities
 060 061|Kern|native/TalCore|Hauling
-066|Kern|native/TalCore|Households HouseholdBook PriceRoutes
+066 094|Kern|native/TalCore|Households HouseholdBook
+066|Kern|native/TalCore|PriceRoutes
 042 043 044 068|Kern|native/TalCore|Irrigation
 015 016 134 014|Kern|native/TalCore|LinearBuild
 063|Kern|native/TalCore|LotReview
@@ -199,6 +200,7 @@
 010|Kerntest|native/TalTests|ExpansionTests
 117|Kerntest|native/TalTests|FarmSeasons GardenYears LogisticsMatrix
 117 071 094|Kerntest|native/TalTests|BalanceTrials
+094 066 090|Kerntest|native/TalTests|GuestTests
 072 007|Kerntest|native/TalTests|FinanceTests
 072 090|Kerntest|native/TalTests|TakeoverTests
 047|Kerntest|native/TalTests|FishingTests

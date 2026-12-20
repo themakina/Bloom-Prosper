@@ -604,7 +604,7 @@ native/Tal/BotanyChecks.cs	Quelle	Godot-Client	Clienttest	BP-037	Quelltext	–
 native/Tal/BotanyChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/BreedingChecks.cs	Quelle	Godot-Client	Clienttest	BP-038 BP-032 BP-136 BP-134 BP-024	Quelltext	–
 native/Tal/BreedingChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
-native/Tal/BudgetBook.cs	Quelle	Godot-Client	Client	BP-066 BP-064	Quelltext	–
+native/Tal/BudgetBook.cs	Quelle	Godot-Client	Client	BP-066 BP-064 BP-094	Quelltext	–
 native/Tal/BudgetBook.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/BuildReviewChecks.cs	Quelle	Godot-Client	Clienttest	BP-017 BP-021 BP-131 BP-134	Quelltext	–
 native/Tal/BuildReviewChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
@@ -1502,8 +1502,8 @@ native/TalCore/Habitat.cs	Quelle	Hofsimulation	Kern	BP-032	Quelltext	–
 native/TalCore/Hauling.cs	Quelle	Hofsimulation	Kern	BP-060 BP-061	Quelltext	–
 native/TalCore/HeatSpell.cs	Quelle	Hofsimulation	Kern	BP-103 BP-032 BP-091 BP-068 BP-044	Quelltext	–
 native/TalCore/HouseFinish.cs	Quelle	Hofsimulation	Kern	BP-018 BP-021	Quelltext	–
-native/TalCore/HouseholdBook.cs	Quelle	Hofsimulation	Kern	BP-066	Quelltext	–
-native/TalCore/Households.cs	Quelle	Hofsimulation	Kern	BP-066	Quelltext	–
+native/TalCore/HouseholdBook.cs	Quelle	Hofsimulation	Kern	BP-066 BP-094	Quelltext	–
+native/TalCore/Households.cs	Quelle	Hofsimulation	Kern	BP-066 BP-094	Quelltext	–
 native/TalCore/Individuals.cs	Quelle	Hofsimulation	Kern	BP-032	Quelltext	–
 native/TalCore/Inhalte/Quellen.json	Quelle	Katalogquelle	Katalog	BP-114 BP-123	JSON	–
 native/TalCore/Inhalte/arbeit.json	Quelle	Katalogquelle	Katalog	BP-114 BP-123	JSON	–
@@ -1673,6 +1673,7 @@ native/TalTests/GardenLoopback.cs	Quelle	Kernproben und Windows-Paket	Kerntest	B
 native/TalTests/GardenRunTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-024	Quelltext	–
 native/TalTests/GardenTrials.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-040	Quelltext	–
 native/TalTests/GardenYears.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-117	Quelltext	–
+native/TalTests/GuestTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-094 BP-066 BP-090	Quelltext	–
 native/TalTests/GuideTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-137 BP-031 BP-136 BP-094 BP-106 BP-065	Quelltext	–
 native/TalTests/HabitatTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-034 BP-103 BP-106 BP-046 BP-117 BP-018 BP-021	Quelltext	–
 native/TalTests/HallTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-065 BP-062 BP-111 BP-115 BP-066	Quelltext	–

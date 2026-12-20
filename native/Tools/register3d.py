@@ -784,6 +784,10 @@ LOG.update(Stallkern="Stallpflege-Linux", Stallspiel="Stallpflege-Linux")  # ↳
 PROBE_TYPES.update(Stallkern="Kern", Stallspiel="Spiel")  # ↳ Trennt die Stallrechnung im Kern von der Bedienung im Stallfenster.
 EVIDENCE.update(Stallkern="Futterautomat, Tanktränke, Einstreu je Feld, Brutnest und abgewiesene Manipulationen mit Laden", Stallspiel="Seite Ausstattung im Hühnerstall mit Klicks, Speichern und Laden")  # ↳ Nennt die belegten Teile der Stallpflege.
 
+LOG.update(Gaestekern="Gaeste-Linux", Gaestespiel="Gaeste-Linux")  # ↳ Kern und Seiten der Gäste im Tal stammen aus demselben Lauf.
+PROBE_TYPES.update(Gaestekern="Kern", Gaestespiel="Spiel")  # ↳ Trennt Lohn, Gästetag und Ladeprüfung von den Texten in Hofchronik und Haushaltsbuch.
+EVIDENCE.update(Gaestekern="Anteil je Rang, unveränderter Lohn ohne Gäste, Ruhetage, Etat, Gästetag für einen Abend, Meldung, Haushaltsbuch, ältere Lohnzettel und abgewiesene veränderte Spielstände", Gaestespiel="Satz der Hofchronik und Meldung zu allen sieben Rängen sowie Erklärung im Haushaltsbuch mit Gästetag ohne gekürzten Text")  # ↳ Keine Windows-Bedienung und keine persönliche Abnahme.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

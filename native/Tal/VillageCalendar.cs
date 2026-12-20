@@ -1,0 +1,81 @@
+using Godot;  // ↳ Nutzt Farben von Godot.
+using Bloom;  // ↳ Nutzt Ergebnisse des Kerns.
+namespace Tal;  // ↳ Ordnet das Fenster dem Tal zu.
+
+// BP-088.01 · Seitenfenster „Dorfkalender“: der heutige Termin im Dorf, die nächsten zwei Wochen und das nächste
+// Jahreszeitenfest. Das Fenster rechnet nichts selbst. Termine, Herkunft, Gästetag und gefragte Waren stammen aus
+// VillageEvents.cs. Einstiege: die Hofpost zu Markttag und Wanderhändler, die Zeile „Dorfleben“ im Talboten und die Hofsuche.
+public partial class Hud  // ↳ Ergänzt die Bedienung um den Dorfkalender.
+{  // ↳ Beginn von Hud
+    static readonly string[] dayShort=["Mo","Di","Mi","Do","Fr","Sa","So"];  // ↳ Kurznamen der Wochentage wie im Personalfenster.
+    // Gemerkte Werte gelten je Hof, Hofstand, Tag und zehn Spielminuten, damit die Zahl der Haushalte beim Fest mitläuft.
+    (Valley? World,int Revision,int Day,int Slot) calendarKey;  // ↳ Hofstand, zu dem die gemerkten Werte gehören.
+    ValleyEventDate? calendarToday;  // ↳ Heutiger Termin oder null.
+    IReadOnlyList<ValleyEventDate> calendarAhead=[];  // ↳ Kommende Termine in fester Folge, höchstens vier.
+    int calendarGuests;  // ↳ Haushalte, die gerade beim heutigen Termin sind.
+    internal IReadOnlyList<ValleyEventDate> CalendarRows=>calendarAhead;  // ↳ Für die Proben: die gezeigten kommenden Termine.
+
+    // Herkunft eines Termins in Worten.
+    string EventOrigin(ValleyEventDate e)=>e.By switch{"fest"=>"Jahreszeitenfest zur "+V.ShowName(e.Start),"leitung"=>"Geplant von der Spielleitung",_=>"Geplant vom Dorfrat"};  // ↳ Fest, Spielleitung oder Dorfrat.
+    // Wochentag und Tag, etwa „Fr, Tag 19“.
+    static string EventDay(int day)=>$"{dayShort[Valley.Weekday(day)]}, Tag {day}";  // ↳ Wochentag nach derselben Regel wie das Personal.
+    // Zeitraum in Worten: „heute“, „morgen“, „in 3 Tagen“.
+    string EventWhen(int day)=>day<=F.Day?"heute":day==F.Day+1?"morgen":$"in {day-F.Day} Tagen";  // ↳ Abstand zum heutigen Tag.
+    // Breite eines Verweises, der links wie Fließtext beginnt: Pfeil, Beschriftung in der Schrift der Schaltflächen, etwas Luft.
+    float LinkFit(string title,int size){  // ↳ Höchstens die Breite des Seitenfensters.
+        int step=Botanical.LabelStep(size),shown=Math.Min(step+3,(int)Math.Round(step*StylePrefs.Text*.01f));  // ↳ Schriftgrad wie in Label.
+        return Math.Min(Span,strong.GetStringSize(title,fontSize:shown).X+29);  // ↳ 21 für den Pfeil und 8 Luft.
+    }  // ↳ Ende von LinkFit
+    // Öffnungszeit, etwa „8 bis 13 Uhr“.
+    static string EventHours(VillageEventSpec s)=>$"{s.Open/60} bis {s.Close/60} Uhr";  // ↳ Alle Termine beginnen und enden zur vollen Stunde.
+
+    void VillageCalendar(){  // ↳ Zeichnet das Seitenfenster.
+        var key=((Valley?)V,V.Revision,F.Day,(int)F.Minutes/10);  // ↳ Hofstand dieses Bildes.
+        if(calendarKey!=key){  // ↳ Neu lesen nur bei neuem Hofstand oder nach zehn Spielminuten.
+            calendarKey=key;calendarToday=V.EventToday;  // ↳ Heutiger Termin.
+            var ahead=V.EventsAhead(F.Day+1,F.Day+Valley.EventHorizon).Where(e=>e.Start>F.Day).ToList();  // ↳ Kommende Termine ohne den laufenden.
+            if(ahead.Count<4&&V.NextFestival(F.Day+1) is {} fest&&ahead.All(e=>e.Start!=fest.Start))ahead.Add(fest);  // ↳ Das nächste Fest auch über zwei Wochen hinaus.
+            calendarAhead=ahead.Take(4).ToArray();  // ↳ Höchstens vier Zeilen.
+            calendarGuests=V.Buyers.Count(V.AtEvent);  // ↳ Dieselbe Auskunft wie im Inspektor.
+        }  // ↳ Ende von Bedingung calendarKey!=key
+        Side($"Dorfleben   /   {EventDay(F.Day)}","Dorfkalender",610);  // ↳ Rahmen mit Titel und Schließen, endet über der Werkzeugleiste.
+        if(!V.VillageLife){  // ↳ Ältere Ortsanlage ohne Dorfplatz.
+            Hint("Feste, Markttage und Besuche gibt es auf Höfen mit dem neuen Dorfplatz. Beginne dafür einen neuen Hof.",Left,244,Span,Ink,17,23);  // ↳ Erklärt die Grenze.
+            LinkButton(Left,676,Span,34,"Zum Talboten",()=>App.Open("paper"),size:15,control:"Zum Talboten");  // ↳ Rückweg zum Talboten.
+            return;  // ↳ Mehr gibt es auf diesem Hof nicht.
+        }  // ↳ Ende von Bedingung !V.VillageLife
+        T("Heute",Left,238,Span,15,Sub);  // ↳ Überschrift des heutigen Tages.
+        if(calendarToday is {} e){  // ↳ Heute ist ein Termin.
+            T(e.Name,Left,270,Span-118,26,Ink,false,true);  // ↳ Name des Termins.
+            var site=V.EventSite(e);  // ↳ Dorfplatz oder Gasthof.
+            LinkButton(Left+Span-112,253,112,34,"Zeigen",()=>App.Focus(site),size:16,control:"Termin zeigen",advice:$"Zeigt den {e.Spec.Spot} auf der Karte.");  // ↳ Führt die Kamera zum Ort, das Fenster bleibt offen.
+            string days=e.Spec.Days>1?$"   ·   Tag {F.Day-e.Start+1} von {e.Spec.Days}":"";  // ↳ Mehrtägige Termine nennen den laufenden Tag.
+            T($"{e.Spec.Spot}   ·   {EventHours(e.Spec)}{days}",Left,300,Span,16,Ink);  // ↳ Ort und Zeiten.
+            T(EventOrigin(e),Left,322,Span,14,Fade);  // ↳ Herkunft des Termins.
+            string wares=e.Wares.Count==0?"":$" Gefragt {(e.Wares.Count==1?"ist":"sind")} {Valley.WareList(e.Wares)}, Nachfrage {Valley.PushText(e.Spec.Push)}.";  // ↳ Gefragte Waren mit ihrem Schub.
+            Paragraph($"Gäste von auswärts: Die Haushalte verdienen heute Abend {e.Spec.Guests-100} % mehr.{wares}",Left,350,Span,Ink,3,15,20);  // ↳ Wirkung auf Lohn und Nachfrage in höchstens drei Zeilen.
+            int minute=(int)F.Minutes;  // ↳ Uhrzeit für die Zeile zu den Gästen.
+            string here=minute<e.Spec.Open?$"Die Haushalte kommen ab {e.Spec.Open/60} Uhr.":  // ↳ Vor Beginn.
+                minute>=e.Spec.Close?"Für heute ist Schluss."+(F.Day<e.End?$" Morgen wieder ab {e.Spec.Open/60} Uhr.":""):  // ↳ Nach dem Ende, mehrtägige Termine nennen den nächsten Tag.
+                $"{(F.Weather=="rain"?"Wegen Regen im Gasthof":e.Spec.Place=="inn"?"Am Gasthof":"Auf dem Dorfplatz")}: {calendarGuests} von {V.Buyers.Count()} Haushalten";  // ↳ Wer gerade da ist.
+            T(here,Left,412,Span,15,Green);  // ↳ Laufende Lage beim Termin.
+            T(e.Spec.Look,Left,432,Span,14,Fade);  // ↳ Schmuck und Stände, die man im Dorf sieht.
+        }else{  // ↳ Heute ist kein Termin.
+            T("Heute ist kein Termin im Dorf.",Left,270,Span,19,Ink,false,true);  // ↳ Klare Auskunft.
+            Hint("Feste, Markttage und Besuche bringen Gäste von auswärts ins Dorf. Die Haushalte verdienen dann mehr und fragen bestimmte Waren stärker nach.",Left,304,Span,Fade,15,20);  // ↳ Erklärt den Nutzen.
+        }  // ↳ Ende von Alternativzweig
+        DrawLine(new(Left,450),new(Left+Span,450),Line,1);  // ↳ Trennt heute und die kommenden Termine.
+        T("Nächste Termine",Left,470,Span,15,Sub);  // ↳ Überschrift der Liste.
+        int y=496;  // ↳ Erste Zeile der Liste.
+        foreach(var next in calendarAhead){  // ↳ Höchstens vier kommende Termine.
+            T(EventDay(next.Start),Left,y,86,14,Sub);  // ↳ Wochentag und Tag.
+            T(next.Name,Left+90,y,Span-90,17,Ink);  // ↳ Name des Termins.
+            T($"{next.Spec.Spot}   ·   {EventHours(next.Spec)}   ·   {EventWhen(next.Start)}",Left+90,y+19,Span-90,14,Fade);  // ↳ Ort, Zeiten und Abstand.
+            y+=40;  // ↳ Nächste Zeile.
+        }  // ↳ Ende von Schleife über calendarAhead
+        if(calendarAhead.Count==0)Hint("In den nächsten zwei Wochen ist nichts geplant.",Left,y,Span,Fade,15,20);  // ↳ Leere Liste.
+        T(V.EventsLed?"Es plant die Spielleitung.":$"Es plant der Dorfrat, jeden Morgen für {Valley.EventPlanAhead} Tage später.",Left,660,Span,14,Fade);  // ↳ Wer die wählbaren Termine plant.
+        LinkButton(Left,676,170,34,"Zum Talboten",()=>App.Open("paper"),size:15,control:"Zum Talboten");  // ↳ Rückweg zu Talbote und Marktbericht.
+        LinkButton(Left+177,676,170,34,"Dorfschau",()=>OpenChronicle(4),size:15,control:"Dorfschau",advice:"Jedes Jahreszeitenfest beginnt mit der Dorfschau.");  // ↳ Weg zur Dorfschau in der Hofchronik.
+    }  // ↳ Ende von VillageCalendar
+}  // ↳ Ende von Hud
