@@ -136,6 +136,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         FrostEvening();  // ↳ Ruft FrostEvening auf
         HeatEvening();  // ↳ Ruft HeatEvening auf
         DownpourEvening();  // ↳ Ruft DownpourEvening auf
+        StationEvening();  // ↳ Die Wetterstation misst mit demselben Abendklima wie Frost, Hitze und Guss (BP-103.17).
         bool hail=HailToday;  // ↳ Initialisiert hail mit HailToday
         var rules=Nature;  // ↳ Initialisiert rules mit Nature
         var activity=BeeFlights();  // ↳ Nutzt am Abend eine gemeinsame Besuchsliste für alle Pflanzen.

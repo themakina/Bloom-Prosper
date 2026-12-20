@@ -223,7 +223,7 @@ Das Hofbuch verbindet Trockenheit, Dauerregen, Spätfrost, Hitze und Starkregen 
 
 1. Bei Hitze Verdunstung, Hitzelast und den Stromzuschlag der Kühlzelle von 5 % je Grad über 25 °C abgleichen. Sonnenbrand, Schattiernetz, Durst der Hühner und Frost nach warmen Tagen ergänzen.
 2. Starkregen mit Hagelwarnung, Hagelnetzen und Hofpost prüfen. Eigene Regenmengen, Abschwemmung, Wasser in Senken, langsamere Wege und Verderb bei feuchter Luft ergänzen.
-3. Wind, Sonne, Schatten, Gefälle und örtliche Wetterentwicklung mit Bodenfeuchte, Staunässe und Austrocknung am einzelnen Beet vergleichen. Prüfen, ob Spieler ohne Erklärung Wasserlieferung, Vlies und Drainage finden.
+3. Wind, Sonne, Schatten, Gefälle und örtliche Wetterentwicklung mit Bodenfeuchte, Staunässe und Austrocknung am einzelnen Beet vergleichen. Prüfen, ob Spieler ohne Erklärung Wasserlieferung, Vlies und Drainage finden. Die [Wetterstation](docs/Weitental2/SPIELTIPPS.md#wie-warm-wird-es-morgen) misst auf main schon die Tagestemperatur am gewählten Standort gegen die Talprognose (BP-103.17). Als Nächstes Frostnacht und Regenmenge am Standort messen, die Station in der Welt zeigen und Wegweiser und Möglichkeiten auf sie verweisen lassen.
 4. Überangebot nach guter Ernte mit Preisverfall, vollem Lager und der Entscheidung zwischen Einkochen und späterem Verkauf prüfen.
 
 ## Was lässt sich in der Welt direkt bedienen?

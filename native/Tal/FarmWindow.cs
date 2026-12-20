@@ -132,8 +132,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         DrawLine(new(1012,536),new(1360,536),Slate,2);  // ↳ Ruft DrawLine auf
         T("HEUTIGER SALDO",1012,568,169,15,Sub);  // ↳ Zeichnet den Text „HEUTIGER SALDO“
         T(Cash(F.Log.Gain-F.Log.Cost),1180,568,181,24,Ochre,false,true,true);  // ↳ Ruft T auf
-        T("Wetter morgen",1012,608,189,17,Sub);  // ↳ Zeichnet den Text „Wetter morgen“
-        T(Valley.Content.Weather[F.Forecast],1204,608,157,20,Milk,false,true,true);  // ↳ Ruft T auf
+        T("Wetter morgen",1012,608,112,17,Sub);  // ↳ Zeichnet den Text „Wetter morgen“, schmal genug für den breiten Verweis daneben.
+        // Wetter und Talprognose für morgen. Der Verweis öffnet die Wetterstation (BP-103.17).
+        LinkButton(1130,590,231,36,$"{Valley.Content.Weather[F.Forecast]}   ·   {V.ForecastTomorrow} °C",()=>App.Open("sky"),false,true,true,16,"Wetterstation",  // ↳ Zeigt die Ansage und führt zur eigenen Messung.
+            "Talprognose für morgen. Eine eigene Wetterstation zeigt, wie stark sie am Hof abweicht.");  // ↳ Hinweis am Verweis.
         // Kartenansichten und andere Fenster sind Verweise, Ausruhen bleibt die Handlung der Spalte.
         LinkButton(1012,647,167,42,"Bewässerung",()=>{App.Open("");App.Overlay="water";App.GoHome();},false,true,true,16);  // ↳ Ruft LinkButton auf
         LinkButton(1189,647,172,42,"Reife anzeigen",()=>{App.Open("");App.Overlay="ready";App.GoHome();},false,true,true,16);  // ↳ Ruft LinkButton auf
