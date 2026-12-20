@@ -698,7 +698,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             else if(study!=null)Button(x,552,w,40,"Vergleich "+(study.A.Id==b.Id?"A":"B"),()=>BackToTrial(study.Number),size:narrow?14:16,control:"Versuch öffnen");  // ↳ Der Vergleich führt weiterhin zum passenden Beet.
         }else if(b.Kind=="inn"&&V.InnMenu().FirstOrDefault() is {} soup){  // ↳ Nur am Gasthaus öffnet die Küche ihre dauerhaft erweiterte Speisekarte.
             FaceButton(FaceRole.Flat,new(Left,552,169,40),"Zentrieren",()=>App.Focus(b),false,true,16,"Kamera zentrieren",null);  // ↳ Behält den bisherigen Kamerasprung.
-            Button(Left+177,552,170,40,"Speisekarte",()=>OpenInnMenu(soup.Line),true,size:16,control:"Speisekarte",advice:soup.Dish);  // ↳ Das jüngste Gericht erscheint zuerst, weitere bleiben erreichbar.
+            Button(Left+177,552,170,40,"Speisekarte",()=>OpenInnMenu(soup.Line),size:16,control:"Speisekarte",advice:soup.Dish);  // ↳ Das jüngste Gericht erscheint zuerst, weitere bleiben erreichbar.
         }else FaceButton(FaceRole.Flat,new(Left,552,Span,40),"Kamera zentrieren",()=>App.Focus(b),false,true,18,null,null);  // ↳ Ohne Eintrag ändert sich das Hausfenster nicht.
         if(b.Kind=="bed"&&S.Water.Quality is {} analysis)  // ↳ Bietet „Bodenbilanz“ als Aktion an, falls b.Kind=="bed"&&S.Water.Quality is {}…
             Button(Left,602,169,40,"Salz · "+Fixed(analysis.SoilEc(b.Id))+" dS/m",()=>OpenWater(2,b.Id),size:15,control:"Bodenbilanz");  // ↳ Bietet „Bodenbilanz“ als Aktion an
