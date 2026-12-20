@@ -134,9 +134,12 @@ PROBE_TYPES.update(Tageskern='Kern',Tagesspiel='Spiel')  # ↳ Ruft PROBE_TYPES.
 EVIDENCE.update(Tageskern='Uhr und erster Verkauf bei drei Tempi im Linux-Kern',Tagesspiel='Linux-Client ohne Bildausgabe')  # ↳ Ruft EVIDENCE.update auf.
 PROBE_TYPES.update(Regelkern='Kern',Regelspiel='Spiel')  # ↳ Ruft PROBE_TYPES.update auf.
 EVIDENCE.update(Regelkern='Betriebsregeln im Linux-Kern',Regelspiel='Linux-Client ohne Bildausgabe')  # ↳ Ruft EVIDENCE.update auf.
-LOG.update(Ursachkern='Ursachen-Linux',Ursachspiel='Erntereife-Linux')  # ↳ Ruft LOG.update auf.
+LOG.update(Ursachkern='Warumfragen-Linux',Ursachspiel='Warumfragen-Linux')  # ↳ Die Ursachen laufen im Lauf der Warum-Fragen mit, der die Seite Ursachen geändert hat.
 PROBE_TYPES.update(Ursachkern='Kern',Ursachspiel='Spiel')  # ↳ Ruft PROBE_TYPES.update auf.
 EVIDENCE.update(Ursachkern='Ursachen im Linux-Kern',Ursachspiel='Linux-Client ohne Bildausgabe')  # ↳ Ruft EVIDENCE.update auf.
+LOG.update(Warumkern='Warumfragen-Linux',Warumspiel='Warumfragen-Linux')  # ↳ Belegt die Warum-Fragen im Kern und im Hofbuch mit demselben Lauf.
+PROBE_TYPES.update(Warumkern='Kern',Warumspiel='Spiel')  # ↳ Trennt die Rechnung der Antworten von der Bedienung im Hofbuch.
+EVIDENCE.update(Warumkern='Acht Fragen auf zehn Höfen, jede Summe auf den Cent wie die Rechnung des Kerns, Spielstand unverändert und nach dem Laden gleich',Warumspiel='Reiter Betrieb, Antworten wie im Kern, Sprünge mit Rückweg, gemerkte Frage und Bedienflächen')  # ↳ Beschreibt den Umfang beider Belege.
 ROOT = Path(__file__).resolve().parents[2]  # ↳ Setzt ROOT auf Path(__file__).resolve().parents[2…
 
 def require(ok, message):  # ↳ Definiert die Funktion require
@@ -771,6 +774,10 @@ PROBE_TYPES.update(Wetterstationkern="Kern", Wetterstationspiel="Spiel")  # ↳ 
 EVIDENCE.update(Wetterstationkern="Talprognose, Kauf, Messung, Umstellen, Laden und Gegenproben im Linux-Kern", Wetterstationspiel="Hofübersicht, Fenster, Kauf, Standortwahl, Talbote und Hofsuche im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang beider Prüfarten.
 
 LOG.update(Klangkern="Arbeitstoene-Linux", Klangspiel="Arbeitstoene-Linux")  # ↳ Bindet Hörmodell, Klangerzeugung und die Klangproben im Client an den Lauf mit Arbeitstönen, Brunnen und Windpfeifen.
+
+LOG.update(Hofuebergabekern="Hofuebergabe-Linux", Hofuebergabespiel="Hofuebergabe-Linux")  # ↳ Kern und Hofkasse der Hofübergabe stammen aus demselben Lauf.
+PROBE_TYPES.update(Hofuebergabekern="Kern", Hofuebergabespiel="Spiel")  # ↳ Trennt die Übergabebilanz im Kern von der Bedienung in der Hofkasse.
+EVIDENCE.update(Hofuebergabekern="Sperren ohne Wirkung, bytegleiche Vorschau, Bestätigung mit Übergabebilanz und Chronik, elf manipulierte Spielstände und ausgebauter Hof mit Zwilling", Hofuebergabespiel="Hofkasse → Kassenstand → Hofübergabe und Hofsuche mit Sperren, Abbruch, Laden vor der Bestätigung, Bestätigung, Chronik und langem Namen ohne Kürzung")  # ↳ Keine Windows-Bedienung und keine persönliche Abnahme ableiten.
 
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}

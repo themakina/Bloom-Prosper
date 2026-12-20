@@ -257,7 +257,7 @@ BP-070.01	Zutaten und Engpässe der Küche	production	Bloom Production	Kein Mode
 BP-072.01	Kreditangebot und Raten	finance	Bloom Finance	Kein Modellauftrag	–
 BP-072.02	Rückstand und Stundung	finance	Bloom Finance	Kein Modellauftrag	–
 BP-072.03	Bauteilverkauf und Sanierung	finance	Bloom Finance	Kein Modellauftrag	–
-BP-072.04	Übernahme und Beteiligung	finance	Bloom Finance	Geplant	–
+BP-072.04	Übernahme und Beteiligung	finance	Bloom Finance	Kein Modellauftrag	–
 BP-080.01	Treffpunkte und Ausflüge planen	dynamics	Bloom Dynamics	Aktion mit Modellwahl	dynamics.outing
 BP-080.02	Bereiche mit Hofdaten verknüpfen	dynamics	Bloom Dynamics	Teilauskunft	dynamics.inspect
 BP-080.03	Tagesnachfrage des Dorfes	economy	Bloom Economy	Aktion mit Modellwahl	economy.demand
@@ -433,7 +433,7 @@ BP-066.10	Lieferverträge vollständig im Betrieb	market	Bloom Market	Kein Model
 BP-065.24	Fachmarkt plant Einkauf, Preise und Sortiment selbst	market	Bloom Market	Kein Modellauftrag	–
 BP-079.02	Betriebsregeln mit verknüpften Bedingungen und Prioritäten	automation	Bloom Automation	Geplant	–
 BP-024.08	Nachvollziehbare Aufgabenwahl nach Dringlichkeit, Weg und Risiko	priority	Arbeitsplanung	Geplant	–
-BP-091.08	Warum-Fragen über den ganzen Betrieb	analytics	Bloom Analytics	Geplant	–
+BP-091.08	Warum-Fragen über den ganzen Betrieb	analytics	Bloom Analytics	Kein Modellauftrag	–
 BP-080.04	KI-Entscheidungen mit Gründen und Nachprüfung	analytics	Bloom Analytics	Geplant	–
 BP-082.03	Berechtigungsstufen je KI-Modul mit Grenzen	validation	Bloom Validation	Technische Anbindung	–
 BP-086.03	Konkurrenzbetriebe mit eigenem Zustand und gleichen Regeln	enterprise	Bloom Enterprise	Geplant	–
