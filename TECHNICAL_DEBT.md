@@ -5,7 +5,7 @@
 ## Welche Übergaben sind noch offen?
 
 - **BP-066.06 und BP-066.10.** Der Lieferplan rechnet mit frühestmöglicher Reife. Zwei Betriebe teilen sich das freie Angebot über verschiedene Abende. An Tagen mit knapper Arbeitszeit, Ausfall der Kühlung oder blockiertem Weg bleibt der tatsächliche Liefererfolg offen. Eine Warnung belastet weder Kasse noch Verträge.
-- **BP-018.07 und BP-134.05.** Tisch, zwei Stühle, Schirm und drei Kübel haben eigene Karten. Die Auswahl im Gedränge, die Oberflächen bei Gegenlicht und die Rückkehr nach einer Einlagerung sind gesondert zu prüfen.
+- **BP-018.07 und BP-134.05.** Tisch, zwei Stühle, Schirm und drei Kübel haben eigene Karten. Die Hofsuche öffnet jedes eingelagerte Stück einzeln. Die Auswahl im Gedränge, die Oberflächen bei Gegenlicht und die Zuordnung zu einer anderen Terrasse bleiben gesondert zu prüfen.
 - BP-106.02 · Der Ernteplan nennt die früheste Reife aus den ausstehenden Wachstumsnächten. Künftiger Wassermangel, Wachstumspausen und ein noch nicht begonnener Wiederaustrieb sind keine festen Termine. Nachfrage, Marktpreis und Lagerbelegung am jeweiligen Tag bleiben getrennt.
 
 - BP-103.17 und BP-103.13 · Die [Wetterstation](docs/Weitental2/SPIELTIPPS.md#wie-warm-wird-es-morgen) misst nur die Tagestemperatur am Abend, mit derselben Rechnung wie die Hitzekette. Die Talprognose kennt die Lage des Standorts nicht, ihr Vorhersagefehler ist je Tag fest und höchstens anderthalb Grad groß. Frostnacht, Regenmenge und Wind am Standort, ein Objekt in der Welt, mehrere Stationen und Hinweise in Wegweiser und Möglichkeiten fehlen. Die Rückschau hält höchstens 56 Abende. Eine Woche mit Station unter Windows ist persönlich nicht gespielt.

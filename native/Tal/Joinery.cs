@@ -305,22 +305,22 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
             Box(0,-.015f,0,TerraceSpan.X-.03f,.116f,TerraceSpan.Y-.04f,new("766751"),Coat.Mineral);  // ↳ Rückt den Sockel leicht von den Außenkanten ab.
             PatioFlags();  // ↳ Ruft PatioFlags auf
             origin=TerraceTable;  // ↳ Setzt origin auf TerraceTable
-            if(chairs.GardenTable==null)BistroTable(frame,chairs.TopTint);  // ↳ Tischplatte und Fuß nur am aktuellen Standort.
+            if(chairs.OnDeck(ChairFinish.Table))BistroTable(frame,chairs.TopTint);  // ↳ Tischplatte und Fuß nur am aktuellen Standort.
             else for(int i=0;i<11;i++)rnd.NextSingle();  // ↳ Die Maserung der folgenden Sitzlatten bleibt gleich.  // ↳ Ruft BistroTable mit frame auf
             for(int n=1;n<=2;n++){  // ↳ Ein eigener Standort ersetzt den jeweiligen Sitz am Tisch.
-                if(chairs.Garden(n)!=null){  // ↳ Zeichnet keinen zweiten Stuhl auf der alten Fläche.
+                if(!chairs.OnDeck(n)){  // ↳ Zeichnet keinen zweiten Stuhl auf der alten Fläche.
                     for(int i=0;i<Laths;i++)rnd.NextSingle();  // ↳ Lässt die Brettfarben aus und hält Nachbarstuhl und Blüten unverändert.
                     continue;  // ↳ Der Stuhl wird an seinem eigenen Standort gebaut.
                 }  // ↳ Bleibt der Sitz am Tisch, gelten weiterhin seine Tischkoordinaten.
                 BistroSeat(ChairOffset(chairs,n),ChairFrame(chairs,n),BoardTone(n==1?chairs.FrameOne:chairs.FrameTwo),BoardTone(n==1?chairs.SeatOne:chairs.SeatTwo));  // ↳ Verwendet die Lage des einzelnen Stuhls.
             }  // ↳ Schließt die beiden voneinander unabhängigen Plätze ab.
-            if(chairs.GardenParasol==null){  // ↳ Zurückbleibender Schirm benötigt bei fehlendem Tisch einen Sockel.
-                if(chairs.GardenTable!=null)GardenParasol(chairs,variant);  // ↳ Selbstständig auf dem Terrassenboden.
+            if(chairs.OnDeck(ChairFinish.Parasol)){  // ↳ Zurückbleibender Schirm benötigt bei fehlendem Tisch einen Sockel.
+                if(!chairs.OnDeck(ChairFinish.Table))GardenParasol(chairs,variant);  // ↳ Selbstständig auf dem Terrassenboden.
                 else Parasol(chairs.Style(variant),BoardTone(chairs.Pole??ChairFinish.OriginalPole),chairs.Folded);  // ↳ Der Tisch nimmt den Mast auf.
-            }else if(chairs.GardenTable==null)Plug();  // ↳ Ohne Tisch bleibt keine schwebende Abdeckung.
+            }else if(chairs.OnDeck(ChairFinish.Table))Plug();  // ↳ Ohne Tisch bleibt keine schwebende Abdeckung.
             Face();TerraceFlowers(season);  // ↳ Pflanzkasten und Dielen bleiben Teil der Terrasse.
             for(int part=ChairFinish.Grass;part<=ChairFinish.Last;part++){  // ↳ Kein Doppelmodell nach dem Umstellen.
-                if(chairs.Garden(part)!=null)continue;  // ↳ Für gelöste Kübel entsteht ein eigenes Modell.
+                if(!chairs.OnDeck(part))continue;  // ↳ Für gelöste Kübel entsteht ein eigenes Modell.
                 origin=PieceOrigin(part);GardenPot(chairs,part,variant,season);  // ↳ Die Farbe bleibt am gewählten Stück.
             }  // ↳ Die übrigen Kübel behalten ihre Standorte.
             Face();  // ↳ Transformation für weitere Bauteile zurücksetzen.
