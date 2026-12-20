@@ -120,5 +120,21 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(!Ui.HasAction("Mit Grabegabel lockern")&&V.FloraAt(worn).Compaction==0&&V.FloraAt(beside).Compaction>0,"Andere Zielzelle oder zweite Freigabe");  // ↳ Nachbar weiterhin verdichtet.
         Open("");yield return 0;  // ↳ Zum Hof zurück.
         GD.Print("OK BODENARBEIT · zehn Fußwege hin und zurück, Standortkarte, Grabegabel, Laden und unveränderter Nachbarmeter");  // ↳ Eigener Bediennachweis.
+        Cell tree=new(0,0),hedge=new(4,2);  // ↳ Freie, voneinander getrennte Meter auf derselben Wiese.
+        var wood=V.Diary.Nature!.Land!.Wood;  // ↳ Das vorhandene Speicherraster auf einen alten Bestand einstellen.
+        int AtStem(Cell c)=>(c.Z+36)*72+c.X+36;  // ↳ Weltmittelpunkt im Wiesenraster des Tals.
+        wood[AtStem(tree)]=Vegetation.Crown;wood[AtStem(hedge)]=wood[AtStem(hedge.Offset(1,0))]=Vegetation.Stem;  // ↳ Eine Krone und zwei benachbarte Heckenmeter.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Die Landschaft vollständig aus dem gespeicherten Hof erzeugen.
+        Must(World.WildTrees==1&&World.WildHedges==2,"Kronen und Hecken vor Rodung");  // ↳ Tatsächlich hochgeladene Modelle zählen.
+        Ui.OpenNature(tree);yield return 0;Hit("Natur Spielregeln");yield return 0;Hit("Samenwege");yield return 0;  // ↳ Über die Standortkarte zum einzelnen Stamm.
+        Must(!Ui.HasAction("Wildgehölz roden"),"Rodung vor Erwerb der Baumsäge");Open("");  // ↳ Die Grabegabel ersetzt keine Säge.
+        Must(V.Checkout(V.QuoteBasket([new("werk.baumsaege",1)])).Ok&&V.CollectGoods().Ok,"Baumsäge abholen");Drain();  // ↳ Tatsächlicher Besitz vor der Rodung.
+        foreach(var chosen in new[]{tree,hedge}){  // ↳ Dieselbe Bedienfolge für beide Wuchsformen.
+            Ui.OpenNature(chosen);yield return 0;Hit("Natur Spielregeln");yield return 0;Hit("Samenwege");yield return 0;Ui.AuditPremium();  // ↳ Auch die Baumhöhe muss in die Karte passen.
+            Hit("Wildgehölz roden");Must(V.Player.Jobs.Single().Tool=="clear_wood"&&V.FloraAt(chosen).Woody,"Kein vorgemerkter Sägeeinsatz");  // ↳ Noch keine sofortige Wirkung.
+            LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));Drain();yield return 0;  // ↳ Der aktuelle Auftrag bleibt nach Laden erhalten.
+            Must(World.WildTrees==0&&World.WildHedges==(chosen==tree?2:0)&&V.FloraAt(hedge.Offset(1,0)).Woody,"Kronenwechsel oder Nachbarstamm");  // ↳ Der verbleibende Einzelstamm ist kein Heckenstreifen mehr.
+        }  // ↳ Ende der Rodungen.
+        GD.Print("OK WILDWUCHS · Baumkrone, zwei Heckenmeter, Baumsäge, Standortkarte, Laden und verbleibender Einzelstamm");  // ↳ Sichtprüfung beider Formen und ihrer Entfernung.
     }  // ↳ Ende von GroundMoistureChecks
 }  // ↳ Ende von Main

@@ -130,13 +130,16 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             T($"{meadowRoutePage+1} / {last+1}",367,622,119,17,Ink,true);  // ↳ Sichtbarer Stand.
             Button(498,601,213,42,"Nächste Seite",()=>meadowRoutePage++,blocked:meadowRoutePage==last?"Letzte Seite.":null,size:16);  // ↳ Die letzte Seite nicht überschreiten.
         }  // ↳ Ende der Seitenwahl.
-        var ground=V.FloraAt(sampleCell);var check=V.CheckLoosening(sampleCell);  // ↳ Der gewählte Bodenmeter bleibt unabhängig von der sichtbaren Seite.
-        Box(140,659,1316,152,new Color("e4eee7"),12);  // ↳ Die Handarbeit optisch von den Samenwegen trennen.
-        T($"Boden {sampleCell.X} / {sampleCell.Z}   ·   Verdichtung {ground.Compaction} / 255   ·   Spuren {ground.Tracks} / 255",157,691,940,19,Ink,false,true);  // ↳ Ungerundete Werte auch für leichte Spuren zeigen.
-        Hint(check.Message,157,726,872,check.Ok?Green:Rust,17,24);  // ↳ Präziser Sperrgrund oder Wirkung vor der Bestätigung.
-        Button(1060,681,374,47,"Mit Grabegabel lockern",()=>{  // ↳ Erst der ausdrückliche Klick übergibt den Einzelauftrag.
-            if(App.Act(V.LoosenSoil(sampleCell))){meadowRoutePage=-1;App.Open("");}  // ↳ Der Spieler geht zur tatsächlichen Stelle.
-        },blocked:check.Ok?null:check.Message,size:17,primary:true);  // ↳ Keine neue Arbeit während einer belegten Schichtaufgabe.
+        var ground=V.FloraAt(sampleCell);bool woody=ground.Woody&&V.MeadowAllowed(sampleCell);  // ↳ Erst kräftiges Wildholz entfernen, dann den freiliegenden Boden lockern.
+        var check=woody?V.CheckWildWood(sampleCell):V.CheckLoosening(sampleCell);  // ↳ Die Karte bezieht sich auf genau einen Standort.
+        Box(140,659,1316,152,new Color("e4eee7"),12);  // ↳ Boden und Wildgehölze teilen sich den Arbeitsbereich.
+        string plant=ground.Mature?"Wildbaum":V.WildHedge(sampleCell)?"Hecke":"Wildgehölz";  // ↳ Dieselben Reifegrenzen wie im Landschaftsbild.
+        string label=woody?$"{plant} · {Vegetation.BrushHeight(ground.Shrubs):F2} m":"Boden";  // ↳ Bei Gehölzen die tatsächliche Schattenhöhe nennen.
+        T($"{label} {sampleCell.X} / {sampleCell.Z}   ·   Verdichtung {ground.Compaction} / 255   ·   Spuren {ground.Tracks} / 255",157,691,940,19,Ink,false,true);  // ↳ Koordinaten und Belastung vor der Bestätigung prüfen.
+        Hint(check.Message,157,726,872,check.Ok?Green:Rust,17,24);  // ↳ Bei fehlendem Werkzeug den Kauf und die Abholung erklären.
+        Button(1060,681,374,47,woody?"Wildgehölz roden":"Mit Grabegabel lockern",()=>{  // ↳ Wahl nach dem angezeigten Zustand festhalten.
+            if(App.Act(woody?V.ClearWildWood(sampleCell):V.LoosenSoil(sampleCell))){meadowRoutePage=-1;App.Open("");}  // ↳ Bei veränderter Lage keinen Ersatzauftrag erteilen.
+        },blocked:check.Ok?null:check.Message,size:17,primary:true);  // ↳ Der Fachbefehl prüft den Einsatz nochmals.
         Button(1060,743,374,47,"Andere Stelle wählen",()=>{meadowRoutePage=-1;climateTab=0;},size:16);  // ↳ Zurück zur ursprünglichen Standortkarte.
     }  // ↳ Ende des Samenfensters.
     void RulesPage()  // ↳ Definiert die Aktion RulesPage
