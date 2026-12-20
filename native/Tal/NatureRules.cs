@@ -25,9 +25,12 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         var current=V.BedFindings(tile).Causes;var flags=current==0?V.History(tile)?.Scars??0:current;  // ↳ Eine fehlende Akte bleibt in der Anzeige ausdrücklich unbekannt.
         leafGroup=Math.Max(0,Array.FindIndex(leafGroups,g=>(g.Mask&flags)!=0));pestPanel=false;  // ↳ Bei unbelasteten Pflanzen zunächst die Wasserversorgung zeigen.
     }  // ↳ Ändert weder die Pflanze noch ihre Pflege.
+    internal float LeafInk {get;private set;}  // ↳ Helligkeit der tatsächlich gezeichneten Formen für die Bedienprobe.
     void LeafShape(int index,float x,float y){  // ↳ Feste Konturen bleiben auch bei reduzierter Bewegung und ohne Farbinformation lesbar.
-        void Line(float a,float b,float c,float d)=>DrawLine(new(x+a,y+b),new(x+c,y+d),Ink,2,true);  // ↳ Zeichnet im selben Maßstab wie die Beschriftung.
-        if(index<2){BedIcons(new(false,false,index==0,index==1),true,x-8,y,Ink);return;}  // ↳ Verwendet den Tropfen und die Wellen des Beetfensters.
+        var pen=TextOn(ScreenRect(new(x-12,y-12,24,24)).GetCenter(),Ink);  // ↳ Dieselbe kontrastreiche Zeichenfarbe wie bei der benachbarten Beschriftung verwenden.
+        LeafInk=Math.Min(LeafInk,Botanical.Luma(pen));  // ↳ Prüft auch das dunkelste der acht Symbole in der Kontrastansicht.
+        void Line(float a,float b,float c,float d)=>DrawLine(new(x+a,y+b),new(x+c,y+d),pen,2.4f,true);  // ↳ Zeichnet im selben Maßstab wie die Beschriftung.
+        if(index<2){BedIcons(new(false,false,index==0,index==1),true,x-8,y,pen);return;}  // ↳ Verwendet den Tropfen und die Wellen des Beetfensters.
         if(index==6){Line(-8,12,-4,-3);Line(-4,-3,11,3);Line(-4,-3,-11,-8);Line(11,3,9,-3);return;}  // ↳ Knick mit seitlich weggekipptem Zweig.
         Line(-11,11,8,-8);Line(-8,8,-10,-2);Line(-10,-2,-4,-9);  // ↳ Gemeinsame Mittelrippe und linke Blatthälfte.
         if(index==7){Line(-5,5,5,6);Line(1,-1,0,-8);return;}  // ↳ Nur die Adern bleiben an der offenen Seite.
@@ -35,13 +38,13 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(index==2){Line(-4,4,-5,-4);Line(0,0,6,1);return;}  // ↳ Blattadern kennzeichnen ausbleichende Zwischenräume.
         if(index==5){Line(-6,-1,-2,-6);Line(-2,-6,4,-7);Line(7,2,2,5);return;}  // ↳ Doppelte Kante für Randschäden.
         foreach(var p in new[]{new Vector2(-4,-3),new Vector2(4,3)}){  // ↳ Vollpunkte und offene Kreise bleiben unabhängig von der Farbe unterscheidbar.
-            if(index==3)DrawCircle(new Vector2(x,y)+p,2.5f,Ink);else DrawArc(new Vector2(x,y)+p,2.6f,0,Mathf.Tau,14,Ink,1.5f,true);  // ↳ Fleck oder Loch.
+            if(index==3)DrawCircle(new Vector2(x,y)+p,2.5f,pen);else DrawArc(new Vector2(x,y)+p,2.6f,0,Mathf.Tau,14,pen,2,true);  // ↳ Fleck oder Loch.
         }  // ↳ Ende der beiden Markierungen.
     }  // ↳ Das Piktogramm löst selbst keine Eingabe aus.
     void LeafGuide(Site place,Tile tile,Injury now,PlantHistory? history){  // ↳ Nutzt dieselben Messwerte und Narben wie der Pflanzenverlauf.
         var signs=V.Signs(tile);  // ↳ Zeigt Reife und Kreuzung mit denselben Zeichen wie auf der Beetkarte.
         string phase=signs.Ready?"Erntereif":Valley.Atlas.Profiles[tile.Crop].Stage(tile);  // ↳ Auch eine Kreuzung behält ihre Wachstumsphase.
-        BedIcons(signs,false,670,275,Ink);int width=IconWidth(signs,false);  // ↳ Hält Korb und Verzweigung voneinander getrennt.
+        LeafInk=1;BedIcons(signs,false,670,275,TextOn(ScreenRect(new(670,264,40,22)).GetCenter(),Ink));int width=IconWidth(signs,false);  // ↳ Hält Korb und Verzweigung voneinander getrennt.
         T(phase+(signs.Cross?" · Kreuzung":"")+"   /   Wähle ein mögliches Anzeichen.",670+width,275,779-width,18,Ink);  // ↳ Benennt die Formen unabhängig von Farbe und Ton.
         for(int i=0;i<leafGroups.Length;i++){  // ↳ Zwei Spalten mit vier gleich hohen Feldern.
             int pick=i,x=675+i%2*399,y=302+i/2*50;var g=leafGroups[i];  // ↳ Hält die gewählte Form beim Vergleich mit dem Nachbarbeet fest.
