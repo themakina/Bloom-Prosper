@@ -366,8 +366,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(receipt==null||receipt.Buyer!=Courier(new(){Buyer=d.Buyer}).Id||  // ↳ Verdrängte Belege und andere Abnehmer liefern keinen Gegenbeweis.
             receipt.Goods.Any(g=>g.K!=d.K||g.Q<d.Grade))return true;  // ↳ Jede enthaltene Charge muss zum Vertrag passen.
         int units=receipt.Goods.Sum(g=>g.N);  // ↳ Zählt die tatsächlich übernommenen Stücke über alle zulässigen Güten.
-        if(units>d.Units||units<d.Units&&!d.AllowPartial||receipt.Value!=d.Rate!.Unit*units)return true;  // ↳ Nur die vereinbarte Menge und der gebundene Stückpreis erlauben den Abgleich.
-        return slip.Units==units&&slip.Paid==receipt.Value;  // ↳ Eine belegte Zahlung darf beim Laden nicht zum Ausfall werden.
+        if(units>d.Units||units<d.Units&&!d.AllowPartial)return true;  // ↳ Fremde Mengen sind keinem zulässigen Abruf dieses Vertrags zuzuordnen.
+        return slip.Units==units&&slip.Paid==receipt.Value&&receipt.Value==d.Rate!.Unit*units;  // ↳ Zum eindeutigen Warenbeleg müssen Menge, Zahlung und gebundener Stückpreis stimmen.
     }  // ↳ Ende des ergänzenden Abgleichs mit dem Warenbuch.
 
     bool ValidPickups(SupplyDeal d){  // ↳ Prüft die fälligen Termine gegen Tagesbücher und noch vorhandene Hausbelege.
