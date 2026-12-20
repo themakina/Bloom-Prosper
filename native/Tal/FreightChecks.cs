@@ -583,9 +583,39 @@ public partial class Main  // ↳ Definiert die Klasse Main
             V.F.Money==held.F.Money+.12m&&V.Stored(id)==6&&V.S.Lots.Where(l=>l.Store==id).All(l=>l.Cooling==1),"Gleiche Kühlung für zwölf Cent weniger Netzstrom");  // ↳ Die Äpfel haben tatsächlich Kühlzeit erhalten.
         Desk.Text=previous;GD.Print("OK SOLARRESERVE 3D · Speicher gekauft · 1,62 kWh gehalten · im Regen 0,34 kWh genutzt · 0,12 € gespart · Ladung und Zähler nach Laden");  // ↳ Meldet beide geprüften Betriebsarten.
     }  // ↳ Ende der Solarreserveprobe.
+    IEnumerable<int> StandWalletChecks(){  // ↳ Derselbe Käufer zahlt zweimal aus einem begrenzten Etat.
+        LoadWorld(Valley.Create(263));yield return 0;V.F.Money=200;  // ↳ Eigener Vergleichshof ohne frühere Haushaltsbuchungen.
+        Must(V.Build("stand",new(0,5)).Ok,"Stand für den Etatvergleich");  // ↳ Nutzt einen begehbaren Hofstand.
+        V.F.Bag["apple"][1]+=3;V.S.Lots.Add(new(V.F.Next++,"apple",1,3,V.F.Day,V.F.Day+Valley.ShelfLife("apple")-1));  // ↳ Alle drei Äpfel stammen aus derselben Charge.
+        int stand=V.S.Sites.Single(x=>x.Kind=="stand").Id;  // ↳ Auf diesem Hof ist keine Standwahl nötig.
+        int buyer=V.Bids(stand,"apple",1,1,3.50m).First(b=>b.Accepts).Person;  // ↳ Nur ein Interessent mit ausreichend hoher Zahlungsbereitschaft kommt infrage.
+        V.S.People[buyer].Wallet=4.23m;decimal cash=V.F.Money;  // ↳ Vor dem ersten Bucheintrag bleiben nach dem geplanten Kauf 73 Cent für zwei Stück.
+        void Ask(string text){  // ↳ Nutzt für jeden Preis die reale Texteingabe des Handels.
+            var field=Ui.Widget<LineEdit>("bids.price");field.Text=text;field.EmitSignal(LineEdit.SignalName.TextChanged,text);  // ↳ Löst die Neuberechnung des Angebots aus.
+        }  // ↳ Ende der Preiseingabe.
+        Open("shop");yield return 0;Hit("Kundengebote");yield return 0;  // ↳ Öffnet die Haushalte vor der ersten Zahlung.
+        Ui.Widget<HSlider>("bids.amount").Value=1;yield return 0;yield return 0;Ask("3,50");yield return 0;yield return 0;  // ↳ Nur der erste Apfel wird zum eigenen Preis angeboten.
+        Hit("Gebot erklären "+buyer);yield return 0;yield return 0;  // ↳ Prüft vor der Zusage die ausgewiesene Rechnung.
+        Must(Ui.BidView.Total==3.50m&&Ui.BidView.Unit>=3.50m,"Preis vor Etatänderung");  // ↳ Die Grenze des Kunden reicht für diesen Kauf.
+        Hit("Alle Gebote");yield return 0;Hit("Zusage "+buyer);yield return 0;Drain();Open("");  // ↳ Die tatsächliche Übergabe verringert den Etat.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Alte Angebotszeilen dürfen den Hofwechsel nicht überleben.
+        Must(V.F.Money==cash+3.50m&&V.S.People[buyer].Wallet==.73m&&V.Stock==2,"Restetat nach erstem Verkauf");  // ↳ Überprüft beide Geldseiten vor der zweiten Eingabe.
+        var saved=ValleyStore.Encode(V);Open("shop");yield return 0;Hit("Kundengebote");yield return 0;  // ↳ Beginnt eine zweite Verhandlung mit dem gleichen Haushalt.
+        Ui.Widget<HSlider>("bids.amount").Value=2;yield return 0;yield return 0;Ask("0,37");yield return 0;yield return 0;  // ↳ 74 Cent wären einen Cent zu viel.
+        Must(!Ui.HasAction("Zusage "+buyer),"Kein Verkauf über Restetat");  // ↳ Kein Abrunden des Gesamtbetrags zugunsten des Standes.
+        Hit("Gebot erklären "+buyer);yield return 0;yield return 0;  // ↳ Die Preisgrenze bleibt trotz Ablehnung einsehbar.
+        Must(Ui.BidView==(buyer,2,.36m,(decimal?)null),"Verbleibende 73 Cent begrenzen zwei Äpfel auf je 36 Cent");  // ↳ Ein nicht zahlbares Angebot zeigt keinen Erlös.
+        Ask("");yield return 0;yield return 0;  // ↳ Das automatische Angebot verwendet den höchsten bezahlbaren Stückpreis.
+        Must(Ui.BidView==(buyer,2,.36m,.72m)&&saved.SequenceEqual(ValleyStore.Encode(V)),"Automatische Rechnung ohne Buchung");  // ↳ Die Erklärung und die abgelehnte Vorgabe bleiben unverbindlich.
+        Hit("Alle Gebote");yield return 0;Hit("Zusage "+buyer);yield return 0;  // ↳ Gibt beide übrigen Äpfel ausdrücklich frei.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;Drain();Open("");  // ↳ Setzt auch die zweite Zusage nach Laden fort.
+        Must(V.Stock==0&&V.Pantry(buyer)==3&&V.F.Money==cash+4.22m&&V.S.People[buyer].Wallet==.01m,"Zweite Übergabe mit einem Cent Rest");  // ↳ Vergleicht Preiszeilen, Lager und beide Kassen.
+        GD.Print("OK RESTETAT 3D · 4,23 € Etat, 3,50 € bezahlt, zweimal 37 Cent abgelehnt, zweimal 36 Cent nach Laden gebucht, 1 Cent übrig");  // ↳ Protokolliert nur den bestätigten Ausgang.
+    }  // ↳ Ende der Etatprobe.
     IEnumerable<int> FreightChecks(){  // ↳ Definiert FreightChecks mit Rückgabetyp IEnumerable<int>
         if(!Testing)throw new InvalidOperationException("Nur im Testhof.");  // ↳ Lehnt die Eingabe mit InvalidOperationException ab, falls !Testing
         phase="Lieferungen";  // ↳ Setzt phase auf "Lieferungen"
+        foreach(int frame in StandWalletChecks())yield return frame;  // ↳ Vergleicht zwei tatsächliche Zahlungen aus demselben Etat.
         foreach(int frame in ChargeReturnChecks())yield return frame;  // ↳ Prüft den Rückweg vor den weiteren Lieferproben.
         foreach(int frame in ColdHintPathChecks())yield return frame;  // ↳ Prüft den Tageshinweis vor den übrigen Lieferwegen.
         foreach(int frame in StandPriceChecks())yield return frame;  // ↳ Prüft die Kosten vor dem Vergleich mit dem Dorfmarkt.
