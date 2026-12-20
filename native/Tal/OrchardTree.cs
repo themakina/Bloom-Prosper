@@ -46,7 +46,7 @@ public static partial class OrchardTree  // ↳ Definiert die Klasse OrchardTree
         if(season==0 && !wild && stage>=2 && count==0) Surface("Blüte",tree.Bloom,-2);  // ↳ Ruft Surface auf, falls season==0 && !wild && stage>=2 && count=…
         if(count>0) {  // ↳ Führt den Zweig aus, wenn count>0
             string hue=orchard?.Color??"c01c19";  // ↳ Initialisiert hue mit orchard?.Color oder ersatzweise "c01c19"
-            if(!skins.TryGetValue(hue,out var apple))skins.Add(hue,apple=Fruit(hue));  // ↳ Ergänzt hue in skins, falls !skins.TryGetValue(hue,out var apple)
+            var apple=HangingFruit(orchard?.Fruit??"apple",hue);  // ↳ Die Sorte bestimmt die Fruchtform auch bei gleicher Schalenfarbe.
             // The compatibility renderer packs instance colour and custom
             // data together. Without a colour of its own the fruit turns black.
             var bunch=new MultiMesh {  // ↳ Initialisiert bunch mit ein neues Objekt vom Typ MultiMesh

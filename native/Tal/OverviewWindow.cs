@@ -19,8 +19,58 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     // Für die Proben: Der Fachmarkt zeigt den Lieferplan.
     internal bool SupplyBoardOpen=>storePane==StorePane.Supply;  // ↳ Erkennt den geöffneten Lieferplan am aktiven Fachmarktreiter.
 
+    const int SaleRows=6;  // ↳ Sechs Zeilen halten auch bei großer Schrift genug Abstand.
+    IReadOnlyList<Valley.OutletReview>? saleList;  // ↳ Nur die geöffnete Übersicht hält den Vergleich.
+    int salePosition;  // ↳ Die Rückkehr aus dem Ernteplan behält die Auswahl.
+    internal Valley.OutletReview? DisplayedOutletReview=>saleList?.ElementAtOrDefault(salePosition);  // ↳ Belegt den tatsächlich gewählten Posten im Spieltest.
+    void OpenOutletReview(){  // ↳ Ermittelt beim Öffnen einmal die aktuelle Lage des pausierten Hofs.
+        saleList=V.MarketOverview();salePosition=0;  // ↳ Ein gültiger Saatentwurf steht vor den schon wachsenden Kulturen.
+    }  // ↳ Ende OpenOutletReview.
+    void OutletDestination(Valley.OutletReview row){  // ↳ Das Ziel muss vor dem Wechsel noch gelten.
+        if(row.Plan!=null){  // ↳ Ein bestehender Entwurf wird nur gelesen.
+            if(V.Diary.Sowing is not {} draft||draft.Site!=row.Bed||draft.Crop!=row.Crop||V.SowingOutlet(draft)==null){OpenOutletReview();return;}  // ↳ Keine Ersatzaussaat an einer anderen Stelle.
+            App.SwitchTool("sow");ResumeSeedPlan(draft);seedOutlet=OutletPage.Market;return;  // ↳ Öffnet denselben Entwurf ohne Saatfreigabe.
+        }  // ↳ Ende des Sprungs zum Saatplan.
+        harvestDays=V.HarvestCalendar();  // ↳ Behalte die Übersicht für die direkte Rückkehr vom Erntetag.
+        int day=harvestDays.ToList().FindIndex(h=>h.Day==row.Day);  // ↳ Neu ermittelte Daten statt einer alten Zeilennummer.
+        int position=day<0?-1:harvestDays[day].Beds.ToList().FindIndex(b=>b.ForStorage&&b.Crop.Bed==row.Bed&&b.Crop.Crop==row.Crop&&b.Crop.Grade==row.Grade);  // ↳ Verweist genau auf diese Kultur und Güte.
+        if(position<0){OpenOutletReview();return;}  // ↳ Bei einer inzwischen veränderten Ernte die Liste erneuern.
+        PickHarvestDay(day);harvestBedPage=position/HarvestPageSize;reviewTab=HarvestCalendarTab;  // ↳ Zeigt den richtigen Tag auch auf einer späteren Seite.
+    }  // ↳ Ende OutletDestination.
+    void OutletReviewWindow(IReadOnlyList<Valley.OutletReview> rows){  // ↳ Waren am Hof, heutige Nachfrage und früheste Reife nebeneinander.
+        Modal(233,65,1134,746,$"{S.Village}     /     Tag {F.Day}     /     Betriebsübersicht","Absatz prüfen");  // ↳ Gleiche Abmessungen wie im Hofbuch.
+        LinkButton(1035,111,244,43,"Zur Übersicht",()=>saleList=null,control:"Absatz zur Übersicht");  // ↳ Die Rückkehr hat keine Buchungswirkung.
+        if(DisplayedOutletReview is not {} item){  // ↳ Noch keine verwertbare Ernte oder kein gültiger Entwurf.
+            T("Noch keine Ernte geplant",275,245,960,25,Ink,false,true);  // ↳ Ein leerer Hof hat keine messbare Absatzlücke.
+            Hint("Säe ein Beet aus oder merke eine freie Fläche im Saatplan. Hier kannst du dann vor der Aussaat Preis, Lager und Kaufanfragen vergleichen.",275,304,896,Fade,19,29);  // ↳ Der nächste mögliche Schritt steht direkt im Fenster.
+            return;  // ↳ Keine leere Tabelle.
+        }  // ↳ Ende Leerzustand.
+        int page=salePosition/SaleRows,start=page*SaleRows;  // ↳ Auswahl und sichtbare Seite gemeinsam verschieben.
+        PageBar("Kulturen",263,204,367,rows.Count,page,SaleRows,p=>salePosition=p*SaleRows);  // ↳ Ein Seitenwechsel wählt den ersten sichtbaren Posten.
+        for(int i=start;i<Math.Min(start+SaleRows,rows.Count);i++){  // ↳ Nur die sichtbaren Zeilen zeichnen.
+            int index=i;var line=rows[i];int y=254+(i-start)*79;  // ↳ Die Kennung bleibt bei der Auswahl eindeutig.
+            string when=line.Plan==null?$"Tag {line.Day}":"Saatplan";  // ↳ Entwurf und bereits angelegte Beete erkennbar trennen.
+            ChoiceButton(263,y,367,44,Valley.Content.Goods[line.Crop].Name,()=>salePosition=index,i==salePosition,size:17,control:"Absatzposten "+index);  // ↳ Kein Start einer Tätigkeit durch die Auswahl.
+            T($"{when}   ·   {line.Units} Stück   ·   Güte {Valley.Content.Quality[line.Grade]}",278,y+60,350,15,Fade);  // ↳ Mehrere Reifetage derselben Kultur bleiben getrennt.
+        }  // ↳ Ende der Auswahlliste.
+        var market=item.Market;bool mismatch=item.TooLate||item.WrongGrade;  // ↳ Prüft Termin und Güte unabhängig.
+        Box(660,200,674,105,Pine,12);  // ↳ Preis und Datumsbezug direkt zusammenhalten.
+        T($"Heute · {Valley.Content.Goods[item.Crop].Name} · Güte {Valley.Content.Quality[item.Grade]}",685,231,624,19,Milk);  // ↳ Die gewählte Kultur bleibt im Detail sichtbar.
+        T($"{Euro.Show(market.Unit)} für das erste Stück",685,271,624,24,Milk,false,true);  // ↳ Vermeidet eine Multiplikation mit später fallenden Stückpreisen.
+        T($"Frühestens Tag {item.Day}   ·   {item.Units} Stück erwartet",670,341,654,19,Ink,false,true);  // ↳ Beschreibt eine Prognose.
+        T(item.Plan is {} p?$"Für Verträge geplant {p.Allocated}   ·   offen {p.Unsecured}":"Laut Ernteplan · vor Abzug der Abholungen",670,378,654,17,Fade);  // ↳ Bruttoernte und Nettoplanung werden nicht vermischt.
+        T($"Frei in allen Güten   ·   Haus {market.Home}   ·   gekühlt {market.Cold}",670,425,654,17,Ink);  // ↳ Freie Ware je Lager ohne Reservierungen.
+        T($"Heute in Dorfvorräte gegangen   ·   {market.Local} Stück",670,459,654,17,Ink);  // ↳ Beobachtete Käufe sind keine Zusage.
+        T(market.Requested==0?"Keine offene Kaufanfrage":$"Gesucht bis Tag {market.Until}   ·   {market.Requested} Stück in Güte {Valley.Content.Quality[market.RequestGrade]}",670,513,654,18,mismatch?Rust:Ink,false,true);  // ↳ Bereits angenommene Anfragen werden vom gemeinsamen Fachweg ausgeschlossen.
+        string risk=item.TooLate?(item.WrongGrade?"Die Anfrage endet vor der Reife. Auch die Güte weicht ab.":"Die Anfrage endet vor der frühesten Reife."):item.WrongGrade?"Die angefragte Güte weicht ab.":  // ↳ Beide Abweichungen bleiben beim gemeinsamen Auftreten sichtbar.
+            item.Plan!=null?market.Advice:market.Home+market.Cold>0?"Es ist noch Ware frei. Prüfe Abholungen und Haltbarkeit vor der nächsten Ernte.":"Prüfe die Nachfrage am Erntetag erneut.";  // ↳ Kein Absatzversprechen allein aufgrund eines heutigen Angebots.
+        Hint(risk,670,548,644,mismatch||market.Warn?Rust:Ink,17,25);  // ↳ Benennt die Ursache zusätzlich zur Farbe.
+        T("Der Preis kann sich bis zur Ernte ändern.",670,646,652,16,Fade);  // ↳ Den heutigen Preis von gebundenen Beträgen abgrenzen.
+        Button(670,681,319,50,item.Plan==null?"Zum Erntetag":"Zum Saatplan",()=>OutletDestination(item),true,control:"Absatz zum Plan");  // ↳ Öffnet nur den passenden Plan.
+    }  // ↳ Ende OutletReviewWindow.
     void OverviewWindow()  // ↳ Definiert die Aktion OverviewWindow
     {  // ↳ Beginn von OverviewWindow
+        if(saleList!=null){OutletReviewWindow(saleList);return;}  // ↳ Eine eigene Seite hält die neun Lagezeilen übersichtlich.
         var lines=V.Overview();  // ↳ Initialisiert lines mit V.Overview()
         Modal(233,65,1134,746,$"{S.Village}    /    Tag {F.Day}    /    {Euro.Show(F.Money)}","Betriebsübersicht");  // ↳ Ruft Modal auf
         LinkButton(951,111,160,43,"Regeln",()=>OpenRules(),control:"Übersicht Regeln",  // ↳ Ruft LinkButton auf
@@ -51,7 +101,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             Button(1207,y+7,130,44,"Zeigen",()=>ShowOverview(target),size:16,control:"Übersicht "+line.Title,  // ↳ Bietet „Zeigen“ als Aktion an
                 advice:OverviewAdvice(target));  // ↳ Übergibt OverviewAdvice(target)
         }  // ↳ Ende von Zählschleife
-        T("Zeigen führt zur Ursache. Der Ernteplan ordnet alle bepflanzten Beete nach Tagen.",263,764,805,16,Fade);  // ↳ Erklärt den zusätzlichen Überblick ohne das Ziel einer bestehenden Zeile zu ändern.
+        T("Zeigen führt zur Ursache. Pläne lösen keine Buchung aus.",263,764,582,16,Fade);  // ↳ Beide Planungswege sind lesend.
+        Button(879,743,205,44,"Absatz",OpenOutletReview,size:17,control:"Übersicht Absatz",advice:"Heutige Preise und Kaufanfragen mit der nächsten Ernte vergleichen.");  // ↳ Erklärt den zusätzlichen Überblick ohne das Ziel einer bestehenden Zeile zu ändern.
         Button(1097,743,240,44,"Ernteplan",OpenHarvestCalendar,size:17,control:"Ernteplan",advice:"Vergleiche früheste Reife, Güte und Ertrag für jedes Beet.");  // ↳ Öffnet die Tagesgruppen direkt in der pausierten Übersicht.
     }  // ↳ Ende von OverviewWindow
 

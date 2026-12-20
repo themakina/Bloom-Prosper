@@ -330,7 +330,7 @@ internal static class RealModelTests  // ↳ Definiert die Klasse RealModelTests
                 }  // ↳ Ende von Bedingung v.Bids(stand,focus.Item,1,1,0)…
             }  // ↳ Ende von Bedingung v.DemandToday is {} focus
             v=Reload(v);  // ↳ Setzt v auf Reload(v)
-            while(v.Brain.NextDaily() is {} again)Require(again.Spec.Id=="dynamics.outing","Nach dem Laden keine zweite Rückfrage zu "+again.Spec.Id);  // ↳ Wiederholt den Block, solange v.Brain.NextDaily() is {} again
+            Require(v.Brain.NextDaily()==null,"Nach dem Laden keine zweite automatische Tagesrückfrage");  // ↳ Auch der Dorfplan muss seinen abgeschlossenen Versuch behalten.
             Require(v.S.Intelligence!.Demand is null or {Final:true}||late>0,"Tagesnachfrage steht fest");  // ↳ Prüft „Tagesnachfrage steht fest“
         }  // ↳ Ende von Zählschleife
         Require(asked>=days&&tape.Peak==1&&v.Neighbours.Count==3,"Tageslauf");  // ↳ Prüft „Tageslauf“

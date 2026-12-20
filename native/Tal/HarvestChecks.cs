@@ -3,6 +3,45 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
 public partial class Main  // ↳ Definiert die Klasse Main
 {  // ↳ Beginn von Main
+    IEnumerable<int> TwigChecks(){  // ↳ Kontakt am Heckenrand aus einem gespeicherten Hof prüfen
+        var test=Valley.Create(263);test.F.Money=900;test.SetNature(HabitatSettings.Natural);  // ↳ Ausreichend Geld für den anschließenden Bau lassen
+        for(int day=0;day<test.F.Options.Length;day++)Must(test.Finish().Ok,"Sommerlaub für den Vergleich");  // ↳ Den Standort nach vollständigem Austrieb prüfen
+        test.F.Minutes=720;test.F.Weather="sun";  // ↳ Die einzelnen Blattansätze im Mittagslicht ablesen
+        test.Diary.Nature??=new();test.Diary.Nature.Land??=new();  // ↳ Eine zusammenhängende Wildhecke im eigenen Land vorbereiten
+        var hedge=new Cell(4,2);var wall=new Cell(4,3);  // ↳ Der Schuppen wird später direkt daneben stehen
+        for(int x=4;x<6;x++)test.Diary.Nature.Land.Wood[(2+36)*72+x+36]=Vegetation.Stem;  // ↳ Zwei getrennte Stämme derselben Hecke
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(test)));yield return 0;  // ↳ Die Lage aus dem Speicherstand aufbauen
+        Landscape Field()=>World.GetChildren().OfType<Landscape>().Single();  // ↳ Den tatsächlich aktiven Landschaftsknoten verwenden
+        void Frame(){  // ↳ Die Äste von der freien Seite der Wand vergleichen
+            World.Focus(new(5,.72f,2.5f),4.7f);World.Yaw=2.42f;World.Pitch=.61f;World.Camera(V,0,true);  // ↳ Identischer Ausschnitt für die drei Zustände
+        }  // ↳ Auch die zweite Hecke muss sichtbar bleiben
+        Frame();SwitchPhoto();yield return 0;yield return 0;Shot("zweige-frei");  // ↳ Erst nach dem Bildaufbau aufnehmen
+        var land=Field();var quiet=ValleyStore.Encode(V);var field=new WindField();float time=500;  // ↳ Sichtdaten getrennt vom Spielstand lesen
+        uint Sample(bool contact,float delta=.12f){  // ↳ Einen echten Karreifen in das Gegenfeld rollen lassen
+            field.Begin(V,time+=delta);  // ↳ Das Zeitraster der Spur bis zur Pause fortsetzen
+            if(contact)field.Touch(new(wall.X+.5f,0,wall.Z+.5f),1);  // ↳ Voller Kontaktdruck in der Nachbarzelle
+            field.End();land.FlexTwigs(V,field,time);return land.TwigAngles(hedge);  // ↳ Die an den Renderer übergebenen Zweige zurücklesen
+        }  // ↳ Der Stamm bleibt dabei stets unverändert
+        Must(World.WildHedges==2&&Sample(false)==0,"Freie Zweige vor dem Kontakt");  // ↳ Zwei Standorte im gemeinsamen Pflanzenfeld
+        uint bent=Sample(true);Must(bent!=0&&bent!=0xfffff&&Sample(false,0)==bent,"Einzelzweige und Pause "+bent);  // ↳ Nur die berührte Seite bewegt sich
+        yield return 0;yield return 0;Shot("zweige-druck");SwitchPhoto();  // ↳ Den während der Pause gehaltenen Winkel zeigen
+        uint easing=Sample(false);Must(easing>0&&easing<bent,"Zweige richten sich schrittweise auf");  // ↳ Kein Sprung in die Ruhelage
+        for(int i=0;i<26;i++)Sample(false);  // ↳ Die Erholung des Kontaktfelds vollständig abwarten
+        Must(land.TwigAngles(hedge)==0&&quiet.SequenceEqual(ValleyStore.Encode(V)),"Kein Schaden oder Auftrag nach dem Durchgang");  // ↳ Nur die Darstellung ändert sich
+        Must(V.Build("shed",wall).Ok,"Wand an die Hecke stellen");  // ↳ Das feste Hindernis muss auch ohne Person wirken
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Nach dem Laden aus Wand und Wachstum neu berechnen
+        land=Field();uint against=land.TwigAngles(hedge);Must(against!=0&&against!=0xfffff,"Nur wandnahe Zweige biegen sich");  // ↳ Übrige Seite der Hecke bleibt frei
+        Frame();SwitchPhoto();yield return 0;yield return 0;Shot("zweige-wand");SwitchPhoto();  // ↳ Unveränderte Lage zur Schuppenwand nach Laden dokumentieren
+        Must(V.Dismantle(V.At(wall)!.Id).Ok,"Schuppen entfernen");World.Display(V,.2f,false);  // ↳ Ohne Laden die neue Freifläche übernehmen
+        Must(land.TwigAngles(hedge)==0,"Rückstellung nach Abbau");  // ↳ Keine dauerhafte Verformung am früheren Standort
+        var home=V.Player.At;Must(V.Order("walk",wall).Ok,"Entlang der Wildhecke gehen");Drain();  // ↳ Den freien Platz nach dem Abbau tatsächlich erreichen
+        World.Display(V,.2f,false);uint passing=land.TwigAngles(hedge);  // ↳ Die aktive Spielfigur liefert den Druck ohne künstliche Vorgabe
+        Must(V.Player.At==wall&&passing!=0&&passing!=0xfffff,"Die Person berührt die nahen Zweige");  // ↳ Die abgewandte Seite bleibt frei
+        Must(V.Order("walk",home).Ok,"Von der Hecke zurückkehren");Drain();  // ↳ Dieselbe Welt ohne Rücksetzen der Vegetation weiterspielen
+        for(int n=0;n<24;n++)World.Display(V,.12f,false);  // ↳ Die gewöhnliche Erholung im Spielbild abwarten
+        Must(V.Player.At==home&&land.TwigAngles(hedge)==0,"Nach der Rückkehr stehen die Zweige wieder frei");  // ↳ Kein Winkel bleibt nach Ende der Berührung gespeichert
+        GD.Print("OK ZWEIGKONTAKT · Wildhecke, örtlicher Druck, Pause, Erholung, gebaute Wand nach Laden, Abbau, Hinweg und Rückkehr");  // ↳ Wiederholbarer Nachweis im Spiel
+    }  // ↳ Der Versuch lässt natürliche Entwicklung und Buchungen unverändert
     IEnumerable<int> ParcelWeightChecks(){  // ↳ Unterwegs nur die aktuell sichtbare Teilmenge wiegen
         float light=0,heavy=0;int legs=0;  // ↳ Vergleich bei gleicher Packungszahl und getrennten Fahrten
         foreach(int run in new[]{0,1,2}){  // ↳ Saatgut, Kompost und einen aufgeteilten Einkauf getrennt abholen
@@ -160,6 +199,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(V.Stock==V.Capacity&&V.F.Tiles.Count(t=>t.Ready)==4,"Ernte erhalten");  // ↳ Prüft „Ernte erhalten“
         WheelChecks();  // ↳ Den sichtbaren Reifen auch in der Vollprobe prüfen
         foreach(int frame in ParcelWeightChecks())yield return frame;  // ↳ Zusätzliche Rückwege im langen und im kurzen Prüflauf durchspielen
+        foreach(int frame in TwigChecks())yield return frame;  // ↳ Die Zweige im normalen und im kurzen Lauf prüfen
         GD.Print("OK LAGERAUSWAHL · Platzwarnung, vier Beete bestätigt, vier reif geblieben");  // ↳ Gibt "OK LAGERAUSWAHL · Platzwarnung,… aus
     }  // ↳ Ende von HarvestChecks
 }  // ↳ Ende von Main

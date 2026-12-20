@@ -44,6 +44,9 @@ public partial class Main  // ↳ Definiert die Klasse Main
         int regions=Ui.AuditPremium();  // ↳ Initialisiert regions mit Ui.AuditPremium()
         Hit("Betriebsübersicht");yield return 0;yield return 0;  // ↳ Löst „Betriebsübersicht“ im Test aus
         var lines=V.Overview();  // ↳ Initialisiert lines mit V.Overview()
+        Hit("Übersicht Absatz");yield return 0;  // ↳ Ohne Ernten und Saatplan gibt es keinen scheinbaren Verkauf.
+        Must(Ui.DisplayedOutletReview==null&&!Ui.HasAction("Absatz zum Plan"),"Leere Absatzliste ohne Preis");  // ↳ Keine erfundenen Erntemengen.
+        Hit("Absatz zur Übersicht");yield return 0;  // ↳ Der leere Hof bleibt erreichbar.
         Must(Panel=="ledger"&&Ui.ReviewTab==Hud.OverviewTab&&lines.Count==9&&lines.All(l=>Ui.HasAction("Übersicht "+l.Title)),"Eine Zeile je Bereich");  // ↳ Prüft „Eine Zeile je Bereich“
         regions+=Ui.AuditPremium();  // ↳ Ergänzt regions um Ui.AuditPremium()
         Open("");yield return 0;  // ↳ Ruft Open mit "" auf
@@ -85,6 +88,18 @@ public partial class Main  // ↳ Definiert die Klasse Main
         foreach(int id in beds)V.F.Find(id)!.Soil.Moisture=5;  // ↳ Verarbeitet jedes id aus beds
         Open("ledger");yield return 0;  // ↳ Ruft Open mit "ledger" auf
         Ui.OpenOverview();yield return 0;yield return 0;  // ↳ Ruft Ui.OpenOverview auf
+        int planText=Desk.Text;Desk.Text=120;var untouched=ValleyStore.Encode(V);  // ↳ Große Schrift und Vergleich mit exakt demselben Spielstand.
+        Hit("Übersicht Absatz");yield return 0;yield return 0;  // ↳ Öffnet die Auswertung zweier bepflanzter Beete.
+        var offer=Ui.DisplayedOutletReview??throw new InvalidOperationException("Absatz fehlt");  // ↳ Die erste sichtbare Zeile trägt eine echte Kultur.
+        var date=V.HarvestCalendar().Single(d=>d.Day==offer.Day);  // ↳ Vergleiche mit dem tatsächlichen Ernteplan.
+        Must(offer is {Plan:null,Crop:"radish"}&&offer.Market.Unit==V.Game.Price(offer.Crop,offer.Grade)&&  // ↳ Heutiges erstes Stück statt Preisversprechen.
+            offer.Units==date.Beds.Where(t=>t.ForStorage&&t.Crop.Grade==offer.Grade).Sum(t=>t.Crop.Units),"Preis und Menge derselben Güte");  // ↳ Beide Radieschenbeete sind Teil des Plans.
+        regions+=Ui.AuditPremium();Hit("Absatz zum Plan");yield return 0;yield return 0;  // ↳ Öffnet genau den zugehörigen Termin.
+        Must(Ui.ReviewTab==Hud.HarvestCalendarTab&&Ui.HasAction("Erntebeet "+offer.Bed),"Zum passenden Erntetag");  // ↳ Der ausgewählte Ort muss auf der sichtbaren Seite stehen.
+        Hit("Ernteplan Übersicht");yield return 0;  // ↳ Verwendet die bestehende Rückkehrkennung.
+        Must(Ui.DisplayedOutletReview==offer&&untouched.SequenceEqual(ValleyStore.Encode(V)),"Absatz bleibt ohne Buchung");  // ↳ Prüfung und Rückweg lösen keine Ware aus.
+        Hit("Absatz zur Übersicht");Desk.Text=planText;yield return 0;  // ↳ Stellt die Schrift des übrigen Tests wieder her.
+        GD.Print("OK ABSATZBLICK · zwei Beete, Tagespreis je Güte und Sprung zum Erntetag bei 120 %, zurück ohne Buchung");  // ↳ Trennt den Vergleich von den Verkaufswegen des Saatentwurfs.
         var placed=V.Overview().Where(l=>l.Site>0).ToList();  // ↳ Initialisiert placed mit eine Liste aus V.Overview().Where(l=>l.Site>0)
         Must(placed.Any(l=>l.Key=="plants"&&beds.Contains(l.Site))&&placed.All(l=>Ui.HasAction("Übersicht Ort "+l.Title)),"Kritisches Beet mit Ort");  // ↳ Prüft „Kritisches Beet mit Ort“
         regions+=Ui.AuditPremium();  // ↳ Ergänzt regions um Ui.AuditPremium()

@@ -194,6 +194,63 @@ public partial class Main  // ↳ Verwendet die echte Kamera, Bauleiste und Welt
             loaded.S.Sites.Count(b=>b.Owner==0&&b.Kind=="stand")==2&&loaded.F.Money==364,"Zwei Stände nach Laden ohne zweiten Kauf");  // ↳ Das Versetzen darf kein drittes Gebäude erzeugen.
         GD.Print("OK FREIZIEHEN 3D · Griffversatz, Zentimeterschritt, Escape, Leiste und Wandkontakt, freie Wiese, Versetzen und Laden");  // ↳ Nur nach allen Bedien- und Modellvergleichen melden.
     }  // ↳ Ende der freien Ziehprobe.
+    IEnumerable<int> DirectSiteChecks(){  // ↳ Einen neuen Plan beginnen und eine absichtlich unterbrochene Auswahl getrennt fortsetzen.
+        phase="Baugröße und Sortenwechsel";LoadWorld(Valley.Create(263));yield return 0;  // ↳ Die leere Kühltechnik bietet genau ein Modul an.
+        World.Focus(new(1,0,6),28);World.Pitch=1.22f;World.Yaw=0;World.Camera(V,0,true);yield return 0;  // ↳ Den Standort von oben anvisieren.
+        Hit("Bauen");yield return 0;Hit("Geräteschuppen");yield return 0;  // ↳ Der Listenweg eröffnet einen leeren Einzelplan.
+        Cell anchor=new(1,7);var basic=Proposed(anchor);  // ↳ Die Ausgangsmaße für den Direktvergleich bewahren.
+        Plot(1,7);yield return 0;Ui.Widget<HSlider>("bays").Value=2;Ui.Widget<HSlider>("rows.shed").Value=2;yield return 0;  // ↳ Vier Module vorwählen, ohne zu bauen.
+        Ui.Widget<HSlider>("bearing").Value=19;yield return 0;  // ↳ Der alte Plan bleibt auch am Winkel erkennbar.
+        var large=Proposed(Anchor!.Value);var balance=V.F.Money;  // ↳ Bei knappem Geld darf die Planung frei bleiben.
+        Must(large.Modules==4&&large.Degrees==19&&V.BuildCost(large,0)==340,"Vier Module in der Bauliste");  // ↳ Die erste Wahl muss tatsächlich von der zweiten abweichen.
+        Open("");yield return 0;Hit("Handel");yield return 0;Hit("Lieferungen");yield return 0;Hit("Kühltechnik");yield return 0;  // ↳ Den bestehenden Entwurf über einen anderen Bereich verlassen.
+        Hit("Schuppen planen   ·   "+Bloom.Euro.Show(85));yield return 0;  // ↳ Die ausdrücklich angebotene Einheit aufrufen.
+        var offered=Proposed(anchor);  // ↳ Die Vorschau hat noch keine Position und muss mit der neuen Bauliste übereinstimmen.
+        Must(Anchor==null&&FreeLocation&&offered==basic&&V.BuildCost(offered,0)==85,"Schuppenpreis aus der Kühltechnik · tatsächlich "+V.BuildCost(offered,0));  // ↳ Keine still übernommene Breite oder Tiefe.
+        KeyPress(Key.Y,true);yield return 0;  // ↳ Jetzt ausdrücklich zum vorherigen Plan zurückkehren.
+        Must(Anchor is Cell site&&Proposed(site)==large&&V.F.Money==balance&&V.S.Sites.All(s=>s.Kind!="shed"||s.Owner!=0),"Großer Schuppen bleibt bei Strg und Y unverändert");  // ↳ Das kleine Angebot überschreibt den großen Plan nicht.
+        LoadWorld(Valley.Create(263));V.F.Money=100;yield return 0;  // ↳ Eine vorher bezahlte Sorte darf nicht durch einen anderen Baum ersetzt werden.
+        const string key="sort.cox";  // ↳ Dieser Baum ist im Fachmarkt und im Bauplan einzeln wählbar.
+        Must(V.Order("walk",V.Market.Door).Ok,"Weg zum Fachmarkt");Drain();  // ↳ Die Ausgabe am Markt erreichen.
+        Must(V.Checkout(V.QuoteBasket([new(key,1)])).Ok&&V.CollectGoods().Ok,"Sortenbaum kaufen und abholen");Drain();  // ↳ Der Baum liegt erst am Ende der echten Transportkette vor.
+        var paid=V.F.Money;Must(V.InStore(key)==1&&paid==71.25m,"Ein bezahlter Baum");  // ↳ 28,75 € einmalig für Cox.
+        Hit("Bauen");yield return 0;Hit("Kiesweg");yield return 0;Hit("Raster");yield return 0;Open("");yield return 0;  // ↳ Die vorherige Wahl darf die Pflanzstelle nicht einrasten lassen.
+        Hit("Handel");yield return 0;Hit("Fachmarkt");yield return 0;  // ↳ Zum passenden Artikel zurückgehen.
+        var search=Ui.Widget<LineEdit>("retail.search");search.Text="Cox";search.EmitSignal(LineEdit.SignalName.TextChanged,"Cox");yield return 0;yield return 0;  // ↳ Einen gekauften Sortenbaum suchen.
+        Hit("Artikel "+key);yield return 0;Hit("Gartenplatz");yield return 0;  // ↳ Vom Regal direkt zum freien Pflanzen wechseln.
+        World.Focus(new(-3,0,2),23);World.Pitch=1.15f;World.Yaw=0;World.Camera(V,0,true);yield return 0;  // ↳ Dasselbe freie Ziel wie in der Baumprobe verwenden.
+        var p=World.Eye.UnprojectPosition(World.OnGround(new(-3.97f,0,1.65f)));  // ↳ Über eine Zellgrenze hinweg sind drei und 65 Zentimeter eindeutig.
+        BrushEvent(p,true);BrushEvent(p,false);yield return 0;  // ↳ Den Lagerbaum noch nicht pflanzen.
+        var tree=Proposed(Anchor!.Value);Must(tree is {Kind:"apple",Cultivar:key}&&tree.Pivot==new FinePoint(3,65)&&V.BuildCost(tree,0)==0,"Sortenbaum vom Regal am freien Punkt");  // ↳ Das bereits bezahlte Exemplar im Plan erkennen.
+        Ui.OpenPlant(Valley.Atlas.Profiles["apple"].Ref);yield return 0;Hit("Apfelbaum platzieren");yield return 0;  // ↳ Im Pflanzenbuch einen neuen allgemeinen Baum wählen.
+        Must(FreeLocation&&Anchor==null&&Proposed(tree.At).Cultivar==null&&V.BuildCost(Proposed(tree.At),0)==24,"Neuer Baum im Buch zum regulären Preis");  // ↳ Der Standardbaum darf die Sorte nicht übernehmen.
+        KeyPress(Key.Y,true);yield return 0;  // ↳ Den alten Marktplan mit seinem ursprünglichen Baum wieder aufnehmen.
+        Must(Anchor is Cell plot&&Proposed(plot)==tree&&V.BuildCost(Proposed(plot),0)==0&&V.F.Money==paid,"Zurück zum bereits bezahlten Baum am selben Punkt");  // ↳ Ein Sortentausch würde hier den falschen Preis und eine zweite Zahlung auslösen.
+        Hit("Platzieren");yield return 0;LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;Drain();  // ↳ Den begonnenen Pflanzauftrag laden und fertigstellen.
+        var loaded=ValleyStore.Decode(ValleyStore.Encode(V));  // ↳ Auch im fertigen Zustand müssen Sorte und Lager stimmen.
+        var planted=loaded.By(loaded.S.Trees.Single().Id)!;  // ↳ Die einzige eigene Pflanzung prüfen.
+        Must(planted.Cultivar==key&&planted.At==tree.At&&planted.Pivot==tree.Pivot&&loaded.InStore(key)==0&&loaded.F.Money==paid,"Ein Sortenbaum, nur die ursprüngliche Zahlung");  // ↳ Aus dem Kauf entsteht genau der gewählte Baum.
+        LoadWorld(Valley.Create(263));yield return 0;  // ↳ Für beide Kübel einen getrennten Hof mit echtem Warenbestand nutzen.
+        Must(V.Order("walk",V.Market.Door).Ok,"Mit zwei Kübeln zur Ausgabe");Drain();  // ↳ Die Hauslieferung beginnt beim Markt.
+        const string lavender="FL-114",curry="FL-032";  // ↳ Zwei unterschiedliche Kräuter aus demselben Regal.
+        Must(V.Checkout(V.QuoteBasket([new(lavender,1),new(curry,1)])).Ok&&V.CollectGoods().Ok,"Lavendel und Currykraut kaufen");Drain();  // ↳ Beide Pflanzen müssen wirklich vorrätig sein.
+        var afterPots=V.F.Money;  // ↳ Das Aufstellen verbraucht ausschließlich den gewählten Topf.
+        IEnumerable<int> FromShelf(string term,string item){  // ↳ Je Pflanze denselben sichtbaren Regalweg benutzen.
+            Hit("Handel");yield return 0;Hit("Fachmarkt");yield return 0;  // ↳ Zuerst die Artikelliste des Markts öffnen.
+            var box=Ui.Widget<LineEdit>("retail.search");box.Text=term;box.EmitSignal(LineEdit.SignalName.TextChanged,term);yield return 0;yield return 0;  // ↳ Die Treffer nach dem echten Pflanzennamen filtern.
+            Hit("Artikel "+item);yield return 0;Hit("Gartenplatz");yield return 0;  // ↳ Den Entwurf noch ohne Kauf beginnen.
+            Must(FreeLocation&&Plan=="pot"&&PotKey==item&&Anchor==null,"Kübelwahl "+term);  // ↳ Die neue Wahl muss zunächst unabhängig vom alten Standort sein.
+        }  // ↳ Ende der Artikelauswahl.
+        foreach(var f in FromShelf("Lavendel",lavender))yield return f;  // ↳ Ein frei platziertes Exemplar zunächst nur planen.
+        World.Focus(new(0,0,2),23);World.Pitch=1.15f;World.Yaw=0;World.Camera(V,0,true);yield return 0;  // ↳ Einen erreichbaren Punkt in der freien Wiese anpeilen.
+        var spot=World.Eye.UnprojectPosition(World.OnGround(new(.46f,0,1.65f)));BrushEvent(spot,true);BrushEvent(spot,false);yield return 0;  // ↳ Beide Zentimeterwerte für den Vergleich merken.
+        var pot=Proposed(Anchor!.Value);Open("");yield return 0;  // ↳ Den Lavendelplatz beim Wechsel zum Fachmarkt speichern.
+        foreach(var f in FromShelf("Currykraut",curry))yield return f;  // ↳ Ein anderes gekauftes Kraut öffnen.
+        KeyPress(Key.Y,true);yield return 0;Must(Anchor is Cell pos&&Proposed(pos)==pot&&pot.Display==lavender,"Lavendel samt freiem Standort fortgesetzt");  // ↳ Nur den ersten Entwurf wieder aufnehmen.
+        Hit("Platzieren");yield return 0;var garden=ValleyStore.Decode(ValleyStore.Encode(V));  // ↳ Die Zuordnung aus dem Spielstand lesen.
+        Must(garden.InStore(lavender)==0&&garden.InStore(curry)==1&&garden.F.Money==afterPots&&garden.S.Sites.Single(s=>s.Display==lavender).Pivot==pot.Pivot,"Nur Lavendel am gewählten Punkt, Currykraut bleibt im Lager");  // ↳ Ein Topf, eine Lagerentnahme und keine Zusatzkosten.
+        GD.Print("OK BAURÜCKKEHR 3D · Schuppen für 85 statt 340 €, alter Entwurf mit 19 Grad, Markt und Pflanzenbuch, ein Sortenbaum und richtiger Kübel nach Laden");  // ↳ Erst nach allen Eingabewegen melden.
+    }  // ↳ Ende der direkten Planungsprobe.
     IEnumerable<int> ShedGripChecks(){  // ↳ Direkte Bauplanung aus der Kühltechnik ohne vorhandenes Lagergebäude.
         phase="Schuppen aus der Kühltechnik";LoadWorld(Valley.Create(263));V.F.Money=200;yield return 0;  // ↳ Ein einzelner Bauauftrag ist bezahlbar.
         var before=ValleyStore.Encode(V);int space=V.Capacity,id=V.F.Next;  // ↳ Die Vorschau darf weder Geld noch Lagerplätze oder Kennungen verändern.
@@ -264,6 +321,7 @@ public partial class Main  // ↳ Verwendet die echte Kamera, Bauleiste und Welt
     }  // ↳ Ende der Bedienprobe für den eigenen Terrassenentwurf.
     IEnumerable<int> FreeBuildChecks(){  // ↳ Prüft Weltklick, Kollision, Rasterwahl und Kurvenenden.
         foreach(var frame in TerraceReturnChecks())yield return frame;  // ↳ Eine abgelehnte Sitzplatzidee gibt den eigenen Entwurf wieder frei.
+        foreach(var frame in DirectSiteChecks())yield return frame;  // ↳ Vor der eigentlichen Platzierung die Herkunft des Entwurfs prüfen.
         foreach(var frame in ShedGripChecks())yield return frame;  // ↳ Freie Planung aus der Kühltechnik zusätzlich zur Bauliste prüfen.
         foreach(var frame in RaisedDragChecks())yield return frame;  // ↳ Die Leuchte prüft den Zug bei geänderter Höhe und nach Kamerawechsel.
         foreach(var frame in FineHitChecks())yield return frame;  // ↳ Prüft die feine Objektauswahl vor dem bisherigen Baustand.

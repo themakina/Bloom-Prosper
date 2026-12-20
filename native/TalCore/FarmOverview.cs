@@ -58,6 +58,27 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             .OrderBy(x=>x.Risk.Balance>=0).ThenBy(x=>x.Risk.Day).FirstOrDefault();  // ↳ Bei gleichem Risiko zählt der frühere Abend.
         return (urgent.Contract??Deal,urgent.Risk,urgent.Rows??[]);  // ↳ Ohne Lücke zum nächsten Abnehmer.
     }  // ↳ Ende der gemeinsamen Priorisierung.
+    public sealed record OutletReview(string Crop,int Grade,int Units,int Day,int Bed,SeedMarketView Market,SeedOutlet? Plan){  // ↳ Ein Posten je Reifetag, Kultur und Güte oder die gesondert berechnete geplante Saat.
+        public bool TooLate=>Market.Requested>0&&Market.Until<Day;  // ↳ Bei gleicher Frist ist eine Übergabe noch nicht ausgeschlossen.
+        public bool WrongGrade=>Market.Requested>0&&Market.RequestGrade!=Grade;  // ↳ Kaufanfragen betreffen genau die gesuchte Güte.
+    }  // ↳ Ende OutletReview.
+    public IReadOnlyList<OutletReview> MarketOverview(){  // ↳ Der Saatentwurf ist keine zweite gebuchte Ernte.
+        List<OutletReview> sales=[];  // ↳ Die erste Zeile gehört einem gültigen Entwurf.
+        if(Diary.Sowing is {} draft&&SowingOutlet(draft) is {} plan)  // ↳ Prüft die freie Fläche und die aktuelle Vertragslage erneut.
+            sales.Add(new(draft.Crop,plan.Grade,plan.Units,plan.Earliest,draft.Site,plan.Market,plan));  // ↳ Der Saatplan liefert alle Felder einschließlich der noch offenen Menge.
+        Dictionary<(string,int),SeedMarketView> prices=[];  // ↳ Kühllager und Dorfvorräte pro Kultur und Güte nur einmal lesen.
+        foreach(var day in HarvestCalendar()){  // ↳ Der Ernteplan liefert die echte Reihenfolge einschließlich Teilernte.
+            foreach(var group in day.Beds.Where(x=>x.ForStorage).Select(x=>x.Crop).GroupBy(c=>(c.Crop,c.Grade))){  // ↳ Verplante Beete wie Rodungen liefern keine neue Ware.
+                var (crop,grade)=group.Key;  // ↳ Keine Durchschnittspreise über mehrere Gütestufen hinweg.
+                if(!prices.TryGetValue(group.Key,out var market)){  // ↳ Alle Tage nutzen denselben heutigen Preis.
+                    market=SowingMarket(crop,grade,0,DealStock(crop,0),0) with{Advice="Vertrag und Abholungen separat prüfen."};  // ↳ Zeigt keine vermeintliche Deckung für bereits bepflanzte Beete.
+                    prices.Add(group.Key,market);  // ↳ Der Zwischenspeicher gilt nur während dieser Abfrage.
+                }  // ↳ Ende der Preisabfrage.
+                sales.Add(new(crop,grade,group.Sum(c=>c.Units),day.Day,group.First().Bed,market,null));  // ↳ Ein Verweis genügt für den passenden Tag und die richtige Beetliste.
+            }  // ↳ Ende der Gütegruppe.
+        }  // ↳ Ende der Erntetage.
+        return sales;  // ↳ Weder Waren noch Geld noch Aufträge werden gebucht.
+    }  // ↳ Ende MarketOverview.
     public IReadOnlyList<OverviewLine> Overview(){  // ↳ Definiert Overview mit Rückgabetyp IReadOnlyList<OverviewLine>
         var lines=new List<OverviewLine>();  // ↳ Initialisiert lines mit ein neues Objekt vom Typ List<OverviewLine>
 

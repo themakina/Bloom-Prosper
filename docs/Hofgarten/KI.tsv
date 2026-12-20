@@ -48,7 +48,7 @@ BP-048	Futterwirtschaft und Reststoffe	recycling	Reststoffe	Teilauskunft	recycli
 BP-050	Hühnerhaltung	population	Bloom Population	Teilauskunft	population.inspect
 BP-051	Fortpflanzung	population	Bloom Population	Kein Modellauftrag	–
 BP-052	Weitere Tierarten	population	Bloom Population	Geplant	–
-BP-053	Tiergesundheit	quality	Bloom Quality	Geplant	–
+BP-053	Tiergesundheit	quality	Bloom Quality	Kein Modellauftrag	–
 BP-054	Tierprodukte und Handwerk	production	Bloom Production	Geplant	–
 BP-055	Figur gestalten	relations	Bloom Social	Kein Modellauftrag	–
 BP-056	Persönlichkeit und Bedürfnisse	relations	Bloom Social	Kein Modellauftrag	–
@@ -684,13 +684,13 @@ BP-047.11	Futter nach Wassertemperatur dosieren	population	Bloom Population	Gepl
 BP-048.03	Futterreste in der Wurmkiste prüfen	recycling	Reststoffe	Geplant	–
 BP-048.04	Herbstlaub zwischen Winterquartier und Rotte aufteilen	recycling	Reststoffe	Geplant	–
 BP-048.05	Reifen Kompost direkt in die Schubkarre sieben	recycling	Reststoffe	Geplant	–
-BP-050.04	Futter nach dem Verbrauch nachrutschen lassen	population	Bloom Population	Geplant	–
+BP-050.04	Futter nach dem Verbrauch nachrutschen lassen	population	Bloom Population	Kein Modellauftrag	–
 BP-050.05	Geflügelauslauf zwischen Weideabschnitten wechseln	population	Bloom Population	Geplant	–
-BP-051.02	Belegte Brutnester vom Eiersammeln ausnehmen	population	Bloom Population	Geplant	–
+BP-051.02	Belegte Brutnester vom Eiersammeln ausnehmen	population	Bloom Population	Kein Modellauftrag	–
 BP-052.04	Heuvorrat auf überwinternde Tiergruppen verteilen	population	Bloom Population	Geplant	–
-BP-053.01	Nasse Einstreu im Stall gezielt ersetzen	quality	Bloom Quality	Geplant	–
+BP-053.01	Nasse Einstreu im Stall gezielt ersetzen	quality	Bloom Quality	Kein Modellauftrag	–
 BP-053.02	Nutzbare Auslauffläche im Gehege nachmessen	quality	Bloom Quality	Geplant	–
-BP-053.03	Tränkrinne bei gefülltem Tank reinigen	quality	Bloom Quality	Geplant	–
+BP-053.03	Tränkrinne bei gefülltem Tank reinigen	quality	Bloom Quality	Kein Modellauftrag	–
 BP-062.06	Treppenweg mit Sackkarre	logistics	Bloom Logistics	Geplant	–
 BP-062.07	Rückfracht mit Faltkisten	logistics	Bloom Logistics	Geplant	–
 BP-062.08	Gurtreihenfolge bei Teillieferung	logistics	Bloom Logistics	Geplant	–
