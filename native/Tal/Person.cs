@@ -465,9 +465,12 @@ public partial class Person : Node3D  // ↳ Definiert die Klasse Person mit Nod
                     lot.Rod(item=="chard"?"dc7854":"93ae4e",new(x,y,z),new(x+t*16,y+78,z+t*8),6,4);  // ↳ Ruft lot.Rod auf
                     if(item!="chive")lot.Dot(item=="kale"?"346346":"649240",x+t*17,y+74,z+t*8,21,34,11);  // ↳ Ruft lot.Dot auf, falls item!="chive"
                 }  // ↳ Ende von Zählschleife
-            }else if(item=="carrot"){  // ↳ Ende von Bedingung item is "chard" or "basil" or…
-                lot.Rod("df8938",new(x,y-18,z-17),new(x+12,y+64,z+26),8,22);  // ↳ Ruft lot.Rod auf
+            }else if(item is "carrot" or "parsnip"){  // ↳ Möhre und Pastinake liegen als Wurzel mit grünem Schopf im Korb.
+                lot.Rod(item=="parsnip"?"e6d9b0":"df8938",new(x,y-18,z-17),new(x+12,y+64,z+26),8,item=="parsnip"?26:22);  // ↳ Die Pastinake ist cremeweiß und an der Schulter breiter als die Möhre.
                 lot.Dot("629545",x+16,y+90,z+38,21,32,14);  // ↳ Ruft lot.Dot auf
+            }else if(item=="leek"){  // ↳ Lauch liegt als Stange mit weißem Schaft und grünen Blättern im Korb.
+                lot.Rod("e9ecd6",new(x,y-18,z-17),new(x+10,y+44,z+14),13,13);  // ↳ Weißer Schaft.
+                lot.Rod("4f7d4a",new(x+10,y+44,z+14),new(x+20,y+92,z+40),12,7);  // ↳ Blaugrüne Blätter am oberen Ende.
             }else{  // ↳ Ende von Bedingung item=="carrot"
                 string colour=item switch{"tomato"=>"c4432d","lettuce"=>"8eb252",  // ↳ Initialisiert colour mit den passenden Fall für item
                     "berry"=>"b3242b","pumpkin"=>"d47824","watermelon"=>"3d6b35","potato"=>"b8955e",  // ↳ Für "berry" gilt "b3242b"

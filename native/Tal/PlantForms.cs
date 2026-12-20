@@ -505,6 +505,11 @@ public static partial class Crops  // ↳ Definiert die Klasse Crops
                         Stalk(bend,end,.0072f*g,.0012f*g,colour,false,2);  // ↳ Spitz zulaufender unterer Teil.
                     }  // ↳ Ende von Zählschleife
                     break;  // ↳ Verlässt den aktuellen Fall
+                case "leek":  // ↳ Lauch: ein dicker weißer Schaft trägt die Blätter.
+                    Stalk(p,p+Up*(.11f*g),.02f*g,.017f*g,Tint(new("e6ead0"),Rand(.95f,1.04f)),false,2);  // ↳ Weißer Schaft aus Blattscheiden.
+                    Stalk(p+Up*(.11f*g),p+Up*(.15f*g),.017f*g,.014f*g,new("8aa86a"),false,2);  // ↳ Hellgrüner Übergang zu den Blättern.
+                    break;  // ↳ Verlässt den aktuellen Fall
+                case "parsnip":Bulb(p+Up*(.006f*g),Up,.034f*g,.024f*g,new("e6d9b0"),8,4,0,.04f);break;  // ↳ Pastinake: die cremeweiße Schulter der Wurzel schaut aus dem Boden.
                 case "aubergine":  // ↳ Aubergine: zwei schwere, längliche Früchte hängen an den unteren Trieben.
                     for(int j=0;j<2;j++){  // ↳ Je eine Frucht am ersten und dritten Trieb der Kräuterform.
                         var shoot=Dir(angle+Step*(j*2));  // ↳ Richtung des Triebs wie in Herb.
@@ -559,5 +564,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(key=="paprika"){Stroke(-1,-4,2,-11,5,"4f7a32");Dot(0,12,18,"c8321e");Dot(-7,5,6,"e8664f");}  // ↳ Eine rote Paprikafrucht vor den Blättern unterscheidet sie vom Basilikum.
         if(key=="chili")for(int k=-1;k<=1;k+=2)Stroke(11*k,-6,17*k,30,7,"b3201b");  // ↳ Zwei rote Schoten unterscheiden das Chili von Paprika und Basilikum.
         if(key=="aubergine"){Stroke(0,-2,0,40,19,"4a2448");Dot(0,-4,8,"4f7a32");}  // ↳ Eine längliche, violette Frucht mit grünem Kelch unterscheidet die Aubergine.
+        if(key=="leek"){Stroke(0,40,0,8,15,"e6ead0");Stroke(0,8,0,-6,12,"8aa86a");}  // ↳ Ein dicker weißer Schaft unterscheidet den Lauch vom Schnittlauch.
+        if(key=="parsnip"){Stroke(0,30,0,56,13,"e6d9b0");Dot(0,32,12,"efe5c4");}  // ↳ Eine cremeweiße Wurzel unter den Blättern unterscheidet die Pastinake vom Spinat.
     }  // ↳ Ende von GardenIcon
 }  // ↳ Ende von Hud

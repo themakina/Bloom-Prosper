@@ -704,7 +704,7 @@ public static partial class Crops  // ↳ Definiert die Klasse Crops
         // leaves cover a two-centimetre sample just once in either LOD.
         public (int plants,int close,int far) Coverage(){  // ↳ Definiert Coverage mit Rückgabetyp (int plants,int close,int far)
             // Chive tubes and lavender blades share the stem channel.
-            int tissue=habit switch{"carrot"=>7,"onion" or "garlic" or "chive" or "lavender"=>0,_=>1};  // ↳ Initialisiert tissue mit den passenden Fall für habit
+            int tissue=habit switch{"carrot"=>7,"onion" or "garlic" or "chive" or "leek" or "lavender"=>0,_=>1};  // ↳ Auch die Blätter des Lauchs aus der Schnittlauchform liegen im Stielkanal.
             int Covered(List<int> indices){  // ↳ Definiert die lokale Funktion Covered
                 var mask=new bool[10000];  // ↳ Initialisiert mask mit new bool[10000]
                 Vector2 Point(int index)=>new(positions[index].X*50+49.5f,positions[index].Z*50+49.5f);  // ↳ Definiert die lokale Funktion Point

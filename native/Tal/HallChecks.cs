@@ -420,8 +420,16 @@ public partial class Main  // ↳ Definiert die Klasse Main
         GD.Print("OK REST 3D · fehlende Küche aus der Restliste planen, Einkauf und Guthaben unverändert");  // ↳ Gibt "OK REST 3D · fehlende Küche aus… aus
         phase="Saisonregal und Dorfeinkauf";  // ↳ Setzt phase auf "Saisonregal und Dorfeinkauf"
         {  // ↳ Beginn von HallChecks
-            var winter=Valley.Create(263);winter.F.Options.Length=7;winter.F.Money=500;  // ↳ Initialisiert winter mit Valley.Create(263)
-            while(winter.F.Season<3)Must(winter.Finish().Ok,"Tageswechsel");  // ↳ Wiederholt den Block, solange winter.F.Season<3
+            // Neue Dorfartikel verschieben die Wünsche der Haushalte. Ab Tal 263 gilt das erste Tal, in dem im Winter
+            // mindestens ein Dorfeinkauf des Tages eine Ware der Jahreszeit verlangt.
+            Valley winter=null!;  // ↳ Das gefundene Wintertal.
+            for(uint seed=263;;seed++){  // ↳ Prüft ein Tal nach dem anderen.
+                Must(seed<283,"Tal mit Winterwunsch");  // ↳ Bricht ab, wenn kein Tal in Reichweite passt.
+                winter=Valley.Create(seed);winter.F.Options.Length=7;winter.F.Money=500;  // ↳ Kurze Jahreszeiten und genug Geld.
+                while(winter.F.Season<3)Must(winter.Finish().Ok,"Tageswechsel");  // ↳ Schließt Tage ab, bis der Winter beginnt.
+                var w=winter;  // ↳ Für die Abfrage unten.
+                if(Enumerable.Range(0,Valley.VillageShoppingTimes.Length).SelectMany(i=>w.VillageVisit(i).Wanted).Any(w.InSeason))break;  // ↳ Ein Wunsch passt in den Winter.
+            }  // ↳ Ende der Suche nach dem Tal
             LoadWorld(winter);Open("");yield return 0;  // ↳ Ruft LoadWorld mit winter auf
         }  // ↳ Ende von HallChecks
         {  // ↳ Beginn von HallChecks

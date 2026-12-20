@@ -1319,10 +1319,10 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
                     Turn(-Y*.111f+stem*.48f,stem,thin?.004f:.009f,.005f,crop=="chard"?new Color("d76246"):light,Coat.Lime,5);  // ↳ Ruft Turn auf
                     if(thin)Turn(stem,tip,.004f,.002f,col,Coat.Lime,5);else Leaf(stem,tip,crop=="basil"?.023f:.044f,col);  // ↳ Ruft Turn auf, falls thin
                 }  // ↳ Ende von Zählschleife
-            }else if(crop=="carrot"){  // ↳ Ende von Bedingung crop is "kale" or "chard" or…
+            }else if(crop is "carrot" or "parsnip"){  // ↳ Möhren und Pastinaken liegen als Wurzeln mit Laub in der Kiste.
                 for(int j=-1;j<=1;j++){  // ↳ Wiederholt den Schritt, solange j<=1
                     var top=new Vector3(j*.071f,.051f,-.061f);  // ↳ Initialisiert top mit ein neues Objekt vom Typ Vector3
-                    Turn(new(.052f*j,-.045f,.122f),top,.008f,.045f,Vary(new Color("eb7920")),Coat.Lime,9);  // ↳ Ruft Turn auf
+                    Turn(new(.052f*j,-.045f,.122f),top,.008f,crop=="parsnip"?.052f:.045f,Vary(new Color(crop=="parsnip"?"e6d9b0":"eb7920")),Coat.Lime,9);  // ↳ Die Pastinake ist cremeweiß und an der Schulter breiter.
                     Leaf(top,top+Y*.116f+X*(.037f*j),.032f,green);  // ↳ Ruft Leaf auf
                 }  // ↳ Ende von Zählschleife
             }else if(crop=="lettuce"){  // ↳ Ende von Bedingung crop=="carrot"
@@ -1350,6 +1350,13 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
                         Round(p,.058f,.074f,Vary(new Color(i==2?"4f7d2c":"c8321e")));  // ↳ Zwei rote und eine grüne Frucht, etwas höher als breit.
                         Turn(p+Y*.068f,p+Y*.096f+X*.01f,.008f,.006f,green,Coat.Lime,5);  // ↳ Kurzer grüner Stiel.
                     }  // ↳ Ende der Unterscheidung
+                }  // ↳ Ende von Zählschleife
+            }else if(crop=="leek"){  // ↳ Lauchstangen liegen nebeneinander, unten weiß, oben blaugrün.
+                for(int i=0;i<3;i++){  // ↳ Drei Stangen nebeneinander.
+                    var m=new Vector3((i-1)*.048f,i%2*.01f-.03f,.1f);  // ↳ Wurzelende der Stange vorn in der Kiste.
+                    var neck=m+new Vector3(.004f*(i-1),.004f,-.11f);  // ↳ Übergang vom weißen Schaft zu den Blättern.
+                    Turn(m,neck,.019f,.018f,Vary(new Color("e9ecd6")),Coat.Lime,8);  // ↳ Weißer Schaft.
+                    Turn(neck,neck+new Vector3(.01f*(i-1),.02f,-.09f),.018f,.012f,Vary(new Color("4f7d4a")),Coat.Lime,6);  // ↳ Blaugrüne Blätter.
                 }  // ↳ Ende von Zählschleife
             }else if(crop=="aubergine"){  // ↳ Auberginen liegen als längliche, dunkelviolette Früchte in der Kiste.
                 for(int i=0;i<3;i++){  // ↳ Drei Früchte nebeneinander.
