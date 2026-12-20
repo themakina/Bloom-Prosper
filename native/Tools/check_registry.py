@@ -1,4 +1,6 @@
 """Prüfe Zuordnungen unabhängig vom fertigen Bericht. Keine Änderung an Projektdateien."""  # ↳ Ergänzt den aktuellen Ausdruck um """Prüfe Zuordnungen unabhängig vom…
+from bestand import explain_failures  # ↳ Nennt bei einem Abbruch einen flachen Klon oder abweichende Freigabe-Tags als Ursache.
+explain_failures()  # ↳ Gilt für alle folgenden Prüfungen, auch für die Freigabekette.
 from register3d import ROOT, catalogue, inputs, require  # ↳ Bindet register3d import ROOT, catalogue, inputs… ein.
 
 data,notes,proof=inputs(ROOT)  # ↳ Ergänzt den aktuellen Ausdruck um data,notes,proof=inputs(ROOT)

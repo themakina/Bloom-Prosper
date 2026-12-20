@@ -1,5 +1,5 @@
 BLOOM & PROSPER   /   DEINE WELT, DEIN HOF
-Version 1.4.0.0 • Windows x64 • 19. Dezember 2026
+Version 1.5.0.0 • Windows x64 • 20. Dezember 2026
 
 Entpacke den ganzen Ordner. Starte BloomAndProsper.exe neben der PCK-Datei
 und dem Datenordner. Du brauchst weder SDK noch Browser, Konto, Internet
@@ -1058,6 +1058,14 @@ Platz. Am eigenen Teich benötigst du keine Tageskarte. Setze einen Teich
 erst um, wenn er leer ist. Die Abgabe des gesamten Besatzes bringt kein
 Geld.
 
+Unter „Pflege“ misst du am Steg das Wasser. Kaltes Wasser senkt die
+Fresslust, warmes zehrt nachts mehr Sauerstoff. Nach der Messung ist bei
+„Zufutter geben“ die passende Gabe vorgewählt. Reste belasten das Wasser.
+Herbstlaub, das auf den Teich weht, schöpfst du vom Steg aus ab, bevor es
+nach zwei Tagen als Schlamm absinkt. Unter „Technik“ kaufst du Belüfter
+und Eisfreihalter und wählst, wann sie nachts laufen. Den Strom zahlt die
+Hofkasse. Fehlt das Geld, bleiben die Geräte aus.
+
 Einkochen und Kompost ansetzen
 ------------------------------
 
@@ -1162,11 +1170,11 @@ rückgängig.
 Den lokalen Dienst einrichten
 -----------------------------
 
-In Entwicklung · CPU-Einrichtung im Spiel
+CPU-Einrichtung im Spiel
 
-Im Windows-Download 1.4.0.0 verwendest du das Startskript weiter unten. In
-der Entwicklungsversion wählst du unter Esc → Bloom Intelligence → Lokales
-Modell → Einrichtung das CPU-Profil. Für die Dateien von Gemma 4 E2B
+Wähle unter Esc → Bloom Intelligence → Lokales Modell → Einrichtung das
+CPU-Profil. Das Startskript weiter unten bleibt der manuelle Weg. Für die
+Dateien von Gemma 4 E2B
 brauchst du rund 3 GiB, für Gemma 4 12B geschätzt 7 GiB und für
 Qwen4-35B-A3B rund 32,8 GiB. Lass Platz für den Dienst und das Entpacken.
 
