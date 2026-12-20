@@ -66,12 +66,16 @@ public static class MarketTests  // ↳ Bündelt die Proben der Börse im Tal.
         for(int day=0;day<40;day++){  // ↳ Vierzig Nächte nebeneinander.
             Check(v.Finish().Ok&&bare.Finish().Ok,"Tagesabschluss ohne Spielzug");  // ↳ Beide Höfe schlafen.
             Check(v.F.Weather==bare.F.Weather&&v.F.Forecast==bare.F.Forecast&&v.F.Rng==bare.F.Rng,$"Tag {v.F.Day} · Wetter und Zufallsfolge wie ohne Börse");  // ↳ Kein zusätzlicher Zufallszug.
-            foreach(var k in weekly)Check(v.F.Market[k].Interest==Math.Clamp(bare.F.Market[k].Interest*MarketTape.Interest(v.CourseLevel(k)),.82,1.18),$"Tag {v.F.Day} · {k} · Wochenmarkt wie ohne Börse, Kurs obendrauf");  // ↳ Der Wochentag des Kerns bleibt.
-            double day1=bare.F.Market[weekly[0]].Interest;  // ↳ Wochenmarkt des Kerns ohne Börse.
+            var calm=weekly.Where(k=>v.CalendarDemand(k,v.F.Day)==0).ToArray();  // ↳ Waren ohne Dorftermin, ihre Nachfrage ohne Börse ist der reine Wochentag.
+            foreach(var k in calm)Check(v.F.Market[k].Interest==Math.Clamp(bare.F.Market[k].Interest*MarketTape.Interest(v.CourseLevel(k)),.82,1.18),$"Tag {v.F.Day} · {k} · Wochenmarkt wie ohne Börse, Kurs obendrauf");  // ↳ Der Wochentag des Kerns bleibt.
+            double day1=bare.F.Market[calm[0]].Interest;  // ↳ Wochenmarkt des Kerns ohne Börse.
             if(day1>1){lifted++;Check(v.MarketWeekday==120,"Wochenmarkt im Fenster");}else if(day1<1){lowered++;Check(v.MarketWeekday==-80,"Tag nach dem Wochenmarkt im Fenster");}else Check(v.MarketWeekday==0,"Tag ohne Wochenmarkt");  // ↳ Dieselbe Regel für die Anzeige.
         }  // ↳ Ende der Nächte
         Check(weekly.Length>0&&lifted==12&&lowered==5,$"Wochenmarkt an {lifted} Tagen, Tag danach {lowered}-mal in vierzig Nächten");  // ↳ Tage 2 bis 41: zwölf Freitage und Samstage, fünf Montage wie im Kern.
         Check(!Same(Demand(v),Demand(bare)),"Die Börse bewegt die Nachfrage");  // ↳ Die Börse wirkt.
+        var wg=Valley.Content.Goods[weekly[0]];  // ↳ Eine Wochenmarktware für den Schub eines Dorftermins.
+        Check(Valley.DemandOf(wg,6,40,45)==Math.Clamp(Valley.DemandOf(wg,6,40)*(1+45/1000d),.82,1.18)&&Valley.DemandOf(wg,6,40,0)==Valley.DemandOf(wg,6,40)&&  // ↳ Schub auf Kurs und Wochentag, ohne Termin unverändert.
+            Valley.DemandOf(wg,6,170,60)==1.18&&Valley.DemandOf(wg,2,-180,-60)==.82,"Ein Dorftermin hebt oder senkt die Nachfrage nur im Band");  // ↳ Auch am Rand bleibt das Band.
         var x=Valley.NewFarm(9331);var y=Valley.NewFarm(9331);  // ↳ Zwei gleiche Höfe.
         for(int day=1;day<=30;day++){  // ↳ Dreißig Nächte.
             Check(x.Finish().Ok&&y.Finish().Ok,"Gleiche Nächte");  // ↳ Beide schlafen.
@@ -100,7 +104,7 @@ public static class MarketTests  // ↳ Bündelt die Proben der Börse im Tal.
                 days++;  // ↳ Zählt den Tag.
                 foreach(var k in traded){  // ↳ Jede Ware mit Kurs.
                     var q=v.F.Market[k];int level=v.CourseLevel(k),move=level-noon[k];  // ↳ Neuer Kurs und Bewegung der Nacht.
-                    Check(Math.Abs(level)<=MarketTape.Band&&q.Interest is >=.82 and <=1.18&&Valley.DemandOf(Valley.Content.Goods[k],v.F.Day,level)==q.Interest,$"Hof {seed} · {k} · Nachfrage aus Kurs und Wochenmarkt im Band");  // ↳ Anfragen finden ihren Eröffnungskurs.
+                    Check(Math.Abs(level)<=MarketTape.Band&&q.Interest is >=.82 and <=1.18&&Valley.DemandOf(Valley.Content.Goods[k],v.F.Day,level,v.CalendarDemand(k,v.F.Day))==q.Interest,$"Hof {seed} · {k} · Nachfrage aus Kurs und Wochenmarkt im Band");  // ↳ Anfragen finden ihren Eröffnungskurs.
                     Check(Math.Abs(move)<=MarketTape.Step&&move==v.CourseMove(k),$"Hof {seed} · {k} · Bewegung begrenzt und als Schwung gespeichert");  // ↳ Höchstens 6 % je Nacht.
                     moves++;sum+=Math.Abs(move);if(move==0)still[k]++;  // ↳ Für Mittelwert und Stillstand.
                 }  // ↳ Ende der Waren
@@ -243,11 +247,11 @@ public static class MarketTests  // ↳ Bündelt die Proben der Börse im Tal.
         noon=Demand(v);  // ↳ Preise vor dem Fortsetzen.
         Check(v.SetMarketCourses(true).Ok&&v.MarketOn&&Same(noon,Demand(v))&&v.Tape is {Index.Count:1,Options.Count:>0}&&v.Tape.Since==since&&!v.SetMarketCourses(true).Ok,"Fortsetzen ab morgen früh");  // ↳ Heute unverändert.
         v=Reload(v);  // ↳ Fortsetzen übersteht das Laden.
-        Check(v.Finish().Ok&&Traded(v).All(k=>Valley.DemandOf(Valley.Content.Goods[k],v.F.Day,v.CourseLevel(k))==v.F.Market[k].Interest)&&v.MarketLine()!="","Nachfrage nach dem Fortsetzen wieder aus Kurs und Wochenmarkt");  // ↳ Die Börse läuft.
+        Check(v.Finish().Ok&&Traded(v).All(k=>Valley.DemandOf(Valley.Content.Goods[k],v.F.Day,v.CourseLevel(k),v.CalendarDemand(k,v.F.Day))==v.F.Market[k].Interest)&&v.MarketLine()!="","Nachfrage nach dem Fortsetzen wieder aus Kurs und Wochenmarkt");  // ↳ Die Börse läuft.
         var old=Valley.Create(263);  // ↳ Bestehender Hof ohne Börse.
         Check(old.Finish().Ok&&old.SetMarketCourses(true).Ok&&old.Tape is {Index.Count:1,Paused:false}&&old.Tape.Since==old.F.Day&&old.MarketOn,"Bestehender Hof schaltet die Börse ein");  // ↳ Beginnt heute.
         old=Reload(old);  // ↳ Speichern und Laden.
-        Check(old.Finish().Ok&&old.MarketLine().StartsWith("Börse · Talindex ",StringComparison.Ordinal)&&Traded(old).All(k=>Valley.DemandOf(Valley.Content.Goods[k],old.F.Day,old.CourseLevel(k))==old.F.Market[k].Interest),"Eingeschaltete Börse bewegt die Kurse ab der nächsten Nacht");  // ↳ Wirkt.
+        Check(old.Finish().Ok&&old.MarketLine().StartsWith("Börse · Talindex ",StringComparison.Ordinal)&&Traded(old).All(k=>Valley.DemandOf(Valley.Content.Goods[k],old.F.Day,old.CourseLevel(k),old.CalendarDemand(k,old.F.Day))==old.F.Market[k].Interest),"Eingeschaltete Börse bewegt die Kurse ab der nächsten Nacht");  // ↳ Wirkt.
     }  // ↳ Ende von Toggle
 
     // Jede Verletzung der Regeln der Börse lässt Speichern und Laden scheitern.

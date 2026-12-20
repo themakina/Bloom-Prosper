@@ -110,9 +110,16 @@ public sealed partial class Valley  // ↳ Erweitert das Tal um die Börse.
         var traded=Content.Goods.Where(g=>MarketTape.Traded(g.Key)&&F.Market.ContainsKey(g.Key)).ToArray();  // ↳ Waren mit eigenem Kurs.
         return (traded.Count(g=>g.Value.WeeklyDemand),traded.Length);  // ↳ Wochenmarktware und alle.
     }}  // ↳ Ende von MarketGoods
-    // Nachfrage des Kerns aus Kurs und Wochenmarkt am Tag day, im Band der Anfragen wie die Regel des Kerns.
-    internal static double DemandOf(Good good,int day,int level)=>good.WeeklyDemand&&day>1?  // ↳ Wochenmarktware ab der ersten Nacht.
-        Math.Clamp(Bloom.Game.WeekdayDemand(day-1)*MarketTape.Interest(level),.82,1.18):MarketTape.Interest(level);  // ↳ Wochentag mal Kurs, sonst der Kurs selbst.
+    // Nachfrage des Kerns aus Kurs und Wochenmarkt am Tag day, im Band der Anfragen wie die Regel des Kerns. Ein Dorftermin
+    // hebt sie um calendar Promille, nur an seinem Tag und ohne den Kurs zu verschieben, so wie ohne Börse in der Nacht.
+    internal static double DemandOf(Good good,int day,int level,int calendar=0){  // ↳ Für die Nacht der Börse und die Proben.
+        double demand=good.WeeklyDemand&&day>1?Math.Clamp(Bloom.Game.WeekdayDemand(day-1)*MarketTape.Interest(level),.82,1.18):MarketTape.Interest(level);  // ↳ Wochentag mal Kurs, sonst der Kurs selbst.
+        return calendar==0?demand:Math.Clamp(demand*(1+calendar/1000d),.82,1.18);  // ↳ Ohne Termin unverändert, sonst der Schub des Termins im Band.
+    }  // ↳ Ende von DemandOf
+    // Schub der Dorftermine für die Ware key am Tag day in Promille. Der Dorfkalender ergänzt diese Methode in seiner
+    // eigenen Datei. Ohne ihn entfällt der Aufruf, die Nachfrage folgt dann nur Kurs und Wochenmarkt.
+    partial void CalendarPush(string key,int day,ref int permille);  // ↳ Haken für Feste, Markttage und Händler im Dorf.
+    internal int CalendarDemand(string key,int day){int permille=0;CalendarPush(key,day,ref permille);return permille;}  // ↳ Für die Nacht der Börse und die Proben.
     // Bewegung der letzten Nacht in Promille.
     public int CourseMove(string key)=>S.Tape?.Drift.GetValueOrDefault(Content.Recipe(key)?Content.Goods[key].Input:key)??0;  // ↳ Eingekochtes bewegt sich mit seiner Zutat.
     public int TalIndex=>S.Tape is {Index.Count:>0} t?t.Index[^1]:1000+TradedAverage();  // ↳ Letzter Tagesbeginn oder der heutige Stand.
@@ -178,7 +185,7 @@ public sealed partial class Valley  // ↳ Erweitert das Tal um die Börse.
             int noise=(int)(Mix(S.Seed,hash)%37)+(int)(Mix(S.Seed^0x5bd1e995u,hash)%37)-36;  // ↳ Dreieckiges Rauschen von minus bis plus 36 Promille.
             int push=t.Running.Where(n=>n.Item==key).Sum(n=>n.Impulse(day));  // ↳ Schub der laufenden Meldung dieser Ware.
             var (level,move)=MarketTape.Step1(t.Course.GetValueOrDefault(key),t.Drift.GetValueOrDefault(key),noise+common+push);  // ↳ Ein Schritt vom gespeicherten Kurs mit Schwung und Rückkehr zur Mitte.
-            quote.Interest=DemandOf(good,day,level);  // ↳ Neue Nachfrage für den ganzen Tag, Wochenmarktware mit ihrem Wochentag.
+            quote.Interest=DemandOf(good,day,level,CalendarDemand(key,day));  // ↳ Neue Nachfrage für den ganzen Tag, Wochenmarktware mit ihrem Wochentag, dazu ein Dorftermin.
             if(level!=0)course[key]=level;if(move!=0)drift[key]=move;  // ↳ Mitte und Stillstand brauchen keinen Eintrag.
         }  // ↳ Ende der Kurse
         t.Course=course;t.Drift=drift;  // ↳ Ersetzt Kurse und Schwung der letzten Nacht.
