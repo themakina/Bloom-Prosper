@@ -787,6 +787,11 @@ LOG.update(Stallkern="Stallpflege-Linux", Stallspiel="Stallpflege-Linux")  # ↳
 PROBE_TYPES.update(Stallkern="Kern", Stallspiel="Spiel")  # ↳ Trennt die Stallrechnung im Kern von der Bedienung im Stallfenster.
 EVIDENCE.update(Stallkern="Futterautomat, Tanktränke, Einstreu je Feld, Brutnest und abgewiesene Manipulationen mit Laden", Stallspiel="Seite Ausstattung im Hühnerstall mit Klicks, Speichern und Laden")  # ↳ Nennt die belegten Teile der Stallpflege.
 
+# BP-123.01 und 123.02: Testnachweise je Katalogkarte und Kübelkarten im Hofatlas. Kern und Hofatlas aus demselben Linux-Lauf.
+LOG.update(Inhaltsnachweis="Inhaltsnachweis-Linux", Kuebelspiel="Inhaltsnachweis-Linux")  # ↳ Pflanzen-, Inhalts- und Gartencenterprobe sowie die Kübelprobe im Hofatlas stammen aus demselben Lauf.
+PROBE_TYPES.update(Inhaltsnachweis="Kern", Kuebelspiel="Spiel")  # ↳ Trennt die Rückmeldung der Kernproben von der Bedienung im Hofatlas.
+EVIDENCE.update(Inhaltsnachweis="Grundkulturen im Beet, Testnachweise aus Pflanzen-, Obst- und Gartencenterprobe in beiden Richtungen verglichen", Kuebelspiel="Kübelkarte im Hofatlas mit Pflanzenbuch, Gartencenter ohne Kauf, Produktansicht und Aufstellen nach dem Abladen")  # ↳ Nennt den Umfang beider Prüfarten ohne Windows-Lauf oder persönliche Abnahme.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

@@ -187,87 +187,87 @@ rezept.aspic · Grundrezept · Katalogisiert · Datenstruktur vollständig · Si
 <a id="rezept.beetjar"></a>
 ## Bete im Glas
 
-rezept.beetjar · Grundrezept · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+rezept.beetjar · Grundrezept · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 2 × Rote Bete + 2 l Wasser. 1 Nächte. 2,25 €.
 
 **Siehe auch** [Einkochküche](bau.md#bau.kitchen) · [Rote Bete](ware.md#ware.beet) · [Bete im Glas](ware.md#ware.beetjar)
 
-**Belege** [spiel](Quellen.md#spiel) · JarIcon · beetjar
+**Belege** [spiel](Quellen.md#spiel) · JarIcon · beetjar · native/TalTests/BotanyTests.cs · Hofküche Bete im Glas
 
 <a id="rezept.peasoup"></a>
 ## Erbsensuppe
 
-rezept.peasoup · Grundrezept · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+rezept.peasoup · Grundrezept · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 2 × Erbse + 2 l Wasser. 1 Nächte. 2,75 €.
 
 **Siehe auch** [Einkochküche](bau.md#bau.kitchen) · [Erbse](ware.md#ware.pea) · [Erbsensuppe](ware.md#ware.peasoup)
 
-**Belege** [spiel](Quellen.md#spiel) · JarIcon · peasoup
+**Belege** [spiel](Quellen.md#spiel) · JarIcon · peasoup · native/TalTests/BotanyTests.cs · Hofküche Erbsensuppe
 
 <a id="rezept.beanjar"></a>
 ## Bohnen im Glas
 
-rezept.beanjar · Grundrezept · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+rezept.beanjar · Grundrezept · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 2 × Buschbohne + 2 l Wasser. 2 Nächte. 2,60 €.
 
 **Siehe auch** [Einkochküche](bau.md#bau.kitchen) · [Buschbohne](ware.md#ware.bean) · [Bohnen im Glas](ware.md#ware.beanjar)
 
-**Belege** [spiel](Quellen.md#spiel) · JarIcon · beanjar
+**Belege** [spiel](Quellen.md#spiel) · JarIcon · beanjar · native/TalTests/BotanyTests.cs · Hofküche Bohnen im Glas
 
 <a id="rezept.zucjar"></a>
 ## Zucchinirelish
 
-rezept.zucjar · Grundrezept · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+rezept.zucjar · Grundrezept · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 2 × Zucchini + 2 l Wasser. 1 Nächte. 3,20 €.
 
 **Siehe auch** [Einkochküche](bau.md#bau.kitchen) · [Zucchini](ware.md#ware.zucchini) · [Zucchinirelish](ware.md#ware.zucjar)
 
-**Belege** [spiel](Quellen.md#spiel) · JarIcon · zucjar
+**Belege** [spiel](Quellen.md#spiel) · JarIcon · zucjar · native/TalTests/BotanyTests.cs · Hofküche Zucchinirelish
 
 <a id="rezept.cucjar"></a>
 ## Gewürzgurken
 
-rezept.cucjar · Grundrezept · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+rezept.cucjar · Grundrezept · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 2 × Gurke + 2 l Wasser. 2 Nächte. 2,40 €.
 
 **Siehe auch** [Einkochküche](bau.md#bau.kitchen) · [Gurke](ware.md#ware.cucumber) · [Gewürzgurken](ware.md#ware.cucjar)
 
-**Belege** [spiel](Quellen.md#spiel) · JarIcon · cucjar
+**Belege** [spiel](Quellen.md#spiel) · JarIcon · cucjar · native/TalTests/BotanyTests.cs · Hofküche Gewürzgurken
 
 <a id="rezept.onionjar"></a>
 ## Zwiebelconfit
 
-rezept.onionjar · Grundrezept · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+rezept.onionjar · Grundrezept · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 2 × Zwiebel + 2 l Wasser. 1 Nächte. 2,85 €.
 
 **Siehe auch** [Einkochküche](bau.md#bau.kitchen) · [Zwiebel](ware.md#ware.onion) · [Zwiebelconfit](ware.md#ware.onionjar)
 
-**Belege** [spiel](Quellen.md#spiel) · JarIcon · onionjar
+**Belege** [spiel](Quellen.md#spiel) · JarIcon · onionjar · native/TalTests/BotanyTests.cs · Hofküche Zwiebelconfit
 
 <a id="rezept.potsalad"></a>
 ## Kartoffelsalat
 
-rezept.potsalad · Grundrezept · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+rezept.potsalad · Grundrezept · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 3 × Kartoffel + 2 l Wasser. 1 Nächte. 2,10 €.
 
 **Siehe auch** [Einkochküche](bau.md#bau.kitchen) · [Kartoffel](ware.md#ware.potato) · [Kartoffelsalat](ware.md#ware.potsalad)
 
-**Belege** [spiel](Quellen.md#spiel) · JarIcon · potsalad
+**Belege** [spiel](Quellen.md#spiel) · JarIcon · potsalad · native/TalTests/BotanyTests.cs · Hofküche Kartoffelsalat
 
 <a id="rezept.mintsyrup"></a>
 ## Minzsirup
 
-rezept.mintsyrup · Grundrezept · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+rezept.mintsyrup · Grundrezept · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
 
 1 × Pfefferminze + 2 l Wasser. 2 Nächte. 2,30 €.
 
 **Siehe auch** [Einkochküche](bau.md#bau.kitchen) · [Pfefferminze](ware.md#ware.mint) · [Minzsirup](ware.md#ware.mintsyrup)
 
-**Belege** [spiel](Quellen.md#spiel) · JarIcon · mintsyrup
+**Belege** [spiel](Quellen.md#spiel) · JarIcon · mintsyrup · native/TalTests/BotanyTests.cs · Hofküche Minzsirup

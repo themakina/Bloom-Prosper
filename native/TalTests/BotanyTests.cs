@@ -233,7 +233,7 @@ static class BotanyTests  // ↳ Definiert die Klasse BotanyTests
             Basic(p);  // ↳ Saatkauf bis Dorfverkauf.
             Proven.Mark(ContentProof.Botany,p.Ref,"saat."+p.Key,"ware."+p.Key);  // ↳ Art, Saatgut und Ware sind durchgespielt.
         }  // ↳ Ende der Grundkulturen.
-        Console.WriteLine($"OK Grundkulturen · {basic.Length} Kulturen ({string.Join(", ",basic.Select(p=>Valley.Content.Goods[p.Key].Name))}) · Saatkauf, Pflege, Ernte nach dem Laden, Dorfverkauf, Kasse und Gegenkonto");  // ↳ Meldet die geprüften Grundkulturen.
+        Console.WriteLine($"OK GRUNDKULTUREN IM BEET · {basic.Length} Kulturen ({string.Join(", ",basic.Select(p=>Valley.Content.Goods[p.Key].Name))}) · Saatkauf, Pflege, Ernte nach dem Laden, Dorfverkauf, Kasse und Gegenkonto");  // ↳ Meldet die geprüften Grundkulturen.
         foreach(var p in Valley.Atlas.Profiles.Values.Where(p=>p.Added)){  // ↳ Verarbeitet jedes p aus Valley.Atlas.Profiles.Values.Where(p=>p…
             foreach(int d in new[]{-2,-1,0,1})Round(p,d);  // ↳ Verarbeitet jedes d aus new[]{-2,-1,0,1}
             Proven.Mark(ContentProof.Botany,p.Ref,"saat."+p.Key,"ware."+p.Key);  // ↳ Art, Saatgut und Ware aller vier Pflanzmuster sind durchgespielt.

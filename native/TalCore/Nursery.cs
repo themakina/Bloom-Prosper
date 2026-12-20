@@ -41,6 +41,10 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         }  // ↳ Ende von GardenGoods
     }  // ↳ Ende von GardenGoods
     public static bool Potted(string key)=>Pots.ContainsKey(key);  // ↳ Potted liefert Pots.ContainsKey(key)
+    public static string OfferTime(SupplyKind kind){  // ↳ Verkaufszeit einer Abteilung als Satzteil, gemeinsam für Katalogkarte und Hofatlas.
+        var times=OfferSeasons(kind).Select(i=>Content.Seasons[i]).ToArray();  // ↳ Jahreszeiten aus dem Spielkalender, in denen die Abteilung anbietet.
+        return times.Length==4?"ganzjährig":"im "+string.Join(", ",times[..^1])+" und "+times[^1];  // ↳ Etwa „im Frühling, Sommer und Herbst“.
+    }  // ↳ Ende von OfferTime
     public static string SeedOf(string key)=>key.StartsWith("bulk.",StringComparison.Ordinal)?key[5..]:key;  // ↳ SeedOf liefert je nach key.StartsWith("bulk."… entweder key[5..] oder key
     public string ShopTerms(SupplyItem p)=>(Potted(p.Key)?Atlas.Names[p.Key].Terms:  // ↳ ShopTerms liefert (Potted(p.Key)?Atlas.Names[p.Key].Terms: p…
         p.Kind==SupplyKind.Obstbäume?$"{FruitOf(p.Key).Tree} Obstbaum Baumschule {FruitOf(p.Key).Name} "+Library.Cards[p.Key].Description:  // ↳ Verknüpft die Teilausdrücke mit ==

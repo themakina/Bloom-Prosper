@@ -4,6 +4,8 @@
 
 ## Welche Übergaben sind noch offen?
 
+- BP-123.01 und BP-123.02 · [Kübelpflanzen im Hofatlas](docs/Weitental2/SPIELTIPPS.md#einkauf-und-lieferung) und Testnachweise je Katalogkarte. 331 von 394 spielbaren Karten tragen den Nachweis einer Einzelprobe. Ohne Einzelprobe mit Rückmeldung bleiben 63 spielbare Karten: Gebäude, Netz und Wege, Fischteich mit Karpfen und Schleie, Hühnerstall mit Ei, Tomatensoße, Erdbeerkonfitüre, Werkzeuge, Abnehmer und Baustoffe. Die Zuordnung steht in native/TalCore/ContentProof.cs, die Rückmeldung in native/TalTests/Proven.cs. Eine neue Regel braucht immer beides, sonst bricht der Kernlauf ab. Kübel haben weder Wasserbedarf noch Wachstum oder Pflege. Nach der Produktansicht springt die Trefferliste im Hofatlas auf den ersten Treffer zurück, das gilt für alle Karten. Alles ist nur unter Linux automatisch geprüft, nicht unter Windows und nicht von einer Person gespielt.
+
 - BP-050.04, BP-051.02, BP-053.01 und BP-053.03 · Futterautomat, Tanktränke, Einstreu und Brutnest bedient nur die Hofperson. Angestellte füllen Automat und Tank nicht, reinigen nicht und rechnen den Automaten nicht in ihre Futterplanung ein. Beim Abriss des Stalls gehen Futter im Automaten, Wasser im Tank, Einstreu und Mist verloren. Der Mist wird noch nicht verwertet. Stroh steht als gewöhnliche Ausgabe und nicht in der Eierkostenstelle. Bei gesperrtem Zulauf meldet die Hofpost fehlendes Wasser, ohne auf den Zulauf zu verweisen. Die Seite „Ausstattung“ und die Bruteier im Stall unter Windows mit großer Schrift ansehen.
 
 - BP-106.02 · Der Ernteplan nennt die früheste Reife aus den ausstehenden Wachstumsnächten. Künftiger Wassermangel, Wachstumspausen und ein noch nicht begonnener Wiederaustrieb sind keine festen Termine. Nachfrage, Marktpreis und Lagerbelegung am jeweiligen Tag bleiben getrennt.
@@ -72,7 +74,7 @@ Mit dem gleichen Hof, Filter und Ausschnitt die angezeigten Treffer und die Bild
 
 ## Ressourcenregister
 
-- **BP-115.05.** Die [Linux-Probe des Ressourcenregisters](docs/Weitental2/Tests31/Ressourcenregister-Linux.txt) prüft Zustände, Quote, Herkunft, Absatz und Dubletten im Kern. „Vollständig integriert“ verlangt bisher den Stand „Getestet“ aus dem Katalog, den nur 15 Karten mit eigenem Beleg tragen. Bedienweg und Speichern werden je Karte noch nicht einzeln geprüft. Quote und Lücken je Karte gibt es nur im Kern, weder als erzeugte Tabelle noch im Spiel. Blütenfrost und Spätfrostwarnung wirken im Spiel, ihre Karten stehen aber auf „Katalogisiert“. Drei Gattungen tragen mehrere Namen ohne eigene Art (Azalee/Rhododendron, Chili/Paprika, Quendel/Thymian).
+- **BP-115.05.** Die [Linux-Probe des Ressourcenregisters](docs/Weitental2/Tests31/Ressourcenregister-Linux.txt) prüft Zustände, Quote, Herkunft, Absatz und Dubletten im Kern. „Vollständig integriert“ verlangt den Stand „Getestet“ aus dem Katalog. Ihn tragen 331 Karten, deren Einzelprobe Kauf oder Anbau, Ernte oder Aufstellen, Verkauf oder Einlagern und das Laden durchspielt (BP-123.01). Für 63 spielbare Karten fehlt eine solche Probe. Quote und Lücken je Karte gibt es nur im Kern, weder als erzeugte Tabelle noch im Spiel. Blütenfrost und Spätfrostwarnung wirken im Spiel, ihre Karten stehen aber auf „Katalogisiert“. Drei Gattungen tragen mehrere Namen ohne eigene Art (Azalee/Rhododendron, Chili/Paprika, Quendel/Thymian).
 
 ## Weitere Obstbäume
 

@@ -241,12 +241,9 @@ public sealed class BloomContent  // ↳ Definiert die Klasse BloomContent
         }  // ↳ Ende von Project
         // Kübelpflanzen aus dem Gartencenter (Gartencenter.json, BP-018): Jede Pflanze ist eine eigene Dekorkarte mit Verweis
         // auf ihre Art. Größe, Kübel, Grundpreis und Verkaufszeit stammen aus denselben Daten wie das Angebot im Fachmarkt.
-        string[] seasons=["Frühling","Sommer","Herbst","Winter"];  // ↳ Namen der vier Jahreszeiten in der Reihenfolge des Spielkalenders.
         foreach(var (key,pot) in Valley.Pots){  // ↳ Folgt der Reihenfolge im Gartencenter.
-            var times=Valley.OfferSeasons(pot.Section).Select(i=>seasons[i]).ToArray();  // ↳ Jahreszeiten, in denen die Abteilung die Pflanze anbietet.
-            string when=times.Length==4?"ganzjährig":"im "+string.Join(", ",times[..^1])+" und "+times[^1];  // ↳ Nennt die Verkaufszeit als ganzen Satzteil.
             Add("dekor","dekor."+key,plants.Names[key].Name+" im Kübel",pot.Section.ToString(),  // ↳ Der Name grenzt den Kübel von der Pflanzenart im Pflanzenbuch ab.
-                $"{pot.Height} cm hoch im {pot.Litres}-l-Kübel. Grundpreis {Euro.Show(pot.Price)} im Gartencenter, angeboten {when}. "+  // ↳ Dieselben Werte wie im Fachmarkt.
+                $"{pot.Height} cm hoch im {pot.Litres}-l-Kübel. Grundpreis {Euro.Show(pot.Price)} im Gartencenter, angeboten {Valley.OfferTime(pot.Section)}. "+  // ↳ Dieselben Werte wie im Fachmarkt und im Hofatlas.
                 "Zur Gestaltung ohne Ernte. Der Kübel lässt sich umstellen und ins Lager zurückholen.",[key],$"Kübel · {pot.Form} · {pot.Height} cm");  // ↳ Verweist auf die Art und beschreibt das Modell im Garten.
         }  // ↳ Ende der Kübelpflanzen.
         foreach(var p in Fishery.Species)Add("tier","tier."+p.Key,p.Name,"Fisch",p.Latin+" · Besatz "+Euro.Show(p.StockPrice),["bau.pond","ware."+p.Key],"Fishery · "+p.Key);  // ↳ Verarbeitet jedes p aus Fishery.Species

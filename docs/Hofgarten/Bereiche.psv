@@ -420,3 +420,5 @@
 134 138 115 021 018|Kern|native/TalCore|SiteMarks
 134 138 021|Client|native/Tal|MarkPanel
 021 134 115 014|Kern|native/TalCore|ChairPlacement
+123 115 036 018 065|Katalog|native/TalCore|ContentProof
+123 115 036|Kerntest|native/TalTests|Proven
