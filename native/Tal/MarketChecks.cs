@@ -5,7 +5,7 @@ namespace Tal;  // ↳ Ordnet die Probe dem Tal zu.
 public partial class Main  // ↳ Ergänzt die Clientproben um die Börse im Tal.
 {  // ↳ Beginn von Main
     // Börse im Tal (BP-066.11). Geprüft werden auf einem neuen Hof die Börsenzeile des Talboten als Verweis, das Fenster
-    // mit Talindex, laufenden Meldungen, Meldung für morgen und Bewegungen, das Anhalten mit unveränderten Preisen und
+    // mit Talindex, Wochenmarkt, laufenden Meldungen, Meldung für morgen und Bewegungen, das Anhalten mit unveränderten Preisen und
     // ohne Börsenzeile, das Fortsetzen, die Hofsuche, der Rückweg zum Talboten, das Einschalten auf einem bestehenden Hof
     // und die Regeln für Bedienelemente. Das Ansehen ändert den Spielstand nicht.
     IEnumerable<int> MarketChecks(){  // ↳ Liefert die Bildschritte der Probe.
@@ -17,8 +17,8 @@ public partial class Main  // ↳ Ergänzt die Clientproben um die Börse im Tal
             Must(Ui.MarketWidth(text,size)<=width,$"Text passt nicht · {where} · {text}");  // ↳ Nennt Ort und Text.
         Must(V.MarketOn&&V.MarketLine()=="","Neuer Hof mit Börse, noch ohne Börsenzeile");  // ↳ Vor der ersten Nacht keine Änderung.
         int nights=0;  // ↳ Nächte bis zu einer laufenden Meldung.
-        while(nights<12&&(nights<3||V.MarketToday.Count==0)){Must(Act(V.Finish()),"Tagesabschluss");nights++;yield return 0;}  // ↳ Mindestens drei Nächte, dann bis eine Meldung läuft.
-        Must(V.MarketToday.Count>0&&V.Tape!.Index.Count>1,"Börse mit Verlauf und laufender Meldung");  // ↳ Ausgangsstand für das Fenster.
+        while(nights<21&&(nights<3||V.MarketToday.Count==0||V.MarketWeekday<=0)){Must(Act(V.Finish()),"Tagesabschluss");nights++;yield return 0;}  // ↳ Mindestens drei Nächte, dann bis an einem Wochenmarkttag eine Meldung läuft.
+        Must(V.MarketToday.Count>0&&V.MarketWeekday>0&&V.Tape!.Index.Count>1,"Börse mit Verlauf und laufender Meldung am Wochenmarkt");  // ↳ Ausgangsstand für das Fenster.
         var untouched=ValleyStore.Encode(V);  // ↳ Spielstand vor dem Ansehen.
 
         // Talbote: die Börsenzeile ist ein Verweis mit dem Anlass darunter.
@@ -29,8 +29,10 @@ public partial class Main  // ↳ Ergänzt die Clientproben um die Börse im Tal
         Shot("boerse-talbote");  // ↳ Haltepunkt für die Bildprobe des Talboten.
         Hit("Börse im Tal");yield return 0;yield return 0;  // ↳ Folgt dem Verweis.
         Must(Panel=="boerse"&&Ui.HasAction("Börse anhalten")&&Ui.HasAction("Zum Talboten")&&!Ui.HasAction("Börse einschalten"),"Verweis öffnet die Börse mit Schalter und Rückweg");  // ↳ Fenster offen.
-        int shown=Ui.MarketRows.Count;  // ↳ Zeilen unter „Heute“.
-        Must(shown==Math.Min(3,V.MarketToday.Count),"Laufende Meldungen im Fenster");  // ↳ Höchstens drei Zeilen.
+        var (weekly,all)=V.MarketGoods;int shown=Ui.MarketRows.Count-1;  // ↳ Zeilen unter „Heute“ ohne den Wochenmarkt.
+        Must(weekly>0&&weekly<all&&Ui.MarketRows[0]==(Hud.MarketDay(V.MarketWeekday,weekly,all),"+12,0 %",120),"Wochenmarkt als erste Zeile");  // ↳ Freitag oder Samstag.
+        Must(shown==Math.Min(2,V.MarketToday.Count),"Laufende Meldungen im Fenster");  // ↳ Höchstens drei Zeilen mit dem Wochenmarkt.
+        Fits(Hud.MarketDay(120,weekly,all),15,Hud.MarketText,"Wochenmarkt");Fits(Hud.MarketDay(-80,weekly,all),15,Hud.MarketText,"Tag nach dem Wochenmarkt");  // ↳ Beide Fassungen passen in die linke Spalte.
         // Jede Ware mit Kurs und jede Art passt in die Spalten, nicht nur die heutige Auswahl.
         var traded=Valley.Content.Goods.Keys.Where(k=>MarketTape.Traded(k)&&V.F.Market.ContainsKey(k)).ToArray();  // ↳ Alle Waren mit Kurs.
         string[] kinds=["nachfrage","angebot","knapp","saison","erholung","gewinn"];  // ↳ Alle Arten mit Ware.
@@ -83,7 +85,7 @@ public partial class Main  // ↳ Ergänzt die Clientproben um die Börse im Tal
         Must(Ui.HasAction("Börse im Tal"),"Börsenzeile nach der ersten Nacht");  // ↳ Die Börse läuft.
         Open("");yield return 0;  // ↳ Schließt das Fenster.
         Must(Ui.FaceIssues.Count==issues,"Bedienregeln\n"+string.Join("\n",Ui.FaceIssues));  // ↳ Keine neuen Befunde der Bedienregeln.
-        GD.Print($"OK BÖRSE FENSTER · Talbote führt über die Börsenzeile hinein, Hofsuche über „Aktie“ · Talindex mit Verlauf, {shown} {(shown==1?"laufende Meldung":"laufende Meldungen")}, Meldung für morgen und Bewegungen der Nacht · "+  // ↳ Meldet das Ergebnis.
+        GD.Print($"OK BÖRSE FENSTER · Talbote führt über die Börsenzeile hinein, Hofsuche über „Aktie“ · Talindex mit Verlauf, Wochenmarkt für {weekly} von {all} Waren, {shown} {(shown==1?"laufende Meldung":"laufende Meldungen")}, Meldung für morgen und Bewegungen der Nacht · "+  // ↳ Meldet das Ergebnis.
             $"Anhalten und Fortsetzen im Fenster ohne Preisänderung, ohne Börse wieder die Preiszeile im Talboten · bestehender Hof schaltet ein · {regions} Bedienflächen ohne Überlagerung · Ansehen ohne Wirkung");  // ↳ Zählt die geprüften Flächen.
     }  // ↳ Ende von MarketChecks
 }  // ↳ Ende von Main

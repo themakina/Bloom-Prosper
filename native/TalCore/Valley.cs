@@ -255,7 +255,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         S = s;  // ↳ Setzt S auf s
         foreach(var site in s.Sites)if(site.Form!=null&&s.Farm.Find(site.Id) is {} bed)bed.SquareMetres=site.Area;  // ↳ Verarbeitet jedes site aus s.Sites
         Game = new(s.Farm, s.Seed, Content) { RainStoredInSoil = true, RaisedBed = t=>By(t.Id)?.Raised==true,  // ↳ Setzt Game auf eine neue Instanz mit (s.Farm, s.Seed, Content)
-            Deliveries = this, Conditions = Response, Scarcity = Scarcity, Dusk = MarketDusk, Daybreak = Dawnbreak,  // ↳ Wirkungsketten und Börse hängen am selben Tageswechsel, die Börse merkt sich vorher die Kurse.
+            Deliveries = this, Conditions = Response, Scarcity = Scarcity, Daybreak = Dawnbreak,  // ↳ Wirkungsketten und Börse hängen am selben Tageswechsel.
             WeatherDraw = s.SeedWeather ? ForecastRoll : null };  // ↳ Beim Laden nur die gespeicherte Regel verbinden und die angekündigte Witterung übernehmen.
         Hall=new(Market.Dir,s.MarketShift??0);  // ↳ Rekonstruiert den Fachmarkt vor dem Wegenetz, bei alten Höfen in der ursprünglichen Mittellage.
         Map = MapFor(S.Sites);  // ↳ Setzt Map auf MapFor(S.Sites)

@@ -4,14 +4,17 @@ using Bloom;  // ↳ Nutzt Ergebnisse, Geldbeträge und den Spielkern.
 using static Bloom.Result;  // ↳ Kurzform für Zusage und Ablehnung.
 namespace Tal;  // ↳ Ordnet die Börse dem Tal zu.
 
-// BP-066.11 · Börse im Tal. Jede Ware ohne Rezept hat einen Kurs: die Marktnachfrage des Kerns (Quote.Interest) als
-// Abweichung vom Mittel in Promille. Jede Nacht bewegt sich der Kurs mit dem Schwung des Vortags, kehrt langsam zur
-// Mitte zurück, schwankt um ein Rauschen aus Weltzahl, Tag und Ware und folgt den laufenden Marktmeldungen. Er bleibt
+// BP-066.11 · Börse im Tal. Jede Ware ohne Rezept hat einen Kurs: eine Abweichung vom Mittel in ganzen Promille, die der
+// Spielstand der Börse führt (MarketTape.Course). Jede Nacht bewegt sich der Kurs mit dem Schwung des Vortags, kehrt
+// langsam zur Mitte zurück, schwankt um ein Rauschen aus Weltzahl, Tag und Ware und folgt den laufenden Marktmeldungen.
+// Aus dem Kurs entsteht die Marktnachfrage des Kerns (Quote.Interest). Wochenmarktware (Good.WeeklyDemand) behält dabei
+// den Wochenmarkt des Kerns (Game.WeekdayDemand): freitags und samstags mal 1,12, montags mal 0,92. Die Nachfrage bleibt
 // im Band 0,82 bis 1,18. Nur in diesem Band rekonstruieren Anfragen, Lieferverträge und Spielstände ihren
-// Eröffnungskurs (Requests.PossibleOpening). Der Kurs ändert sich nur beim Tageswechsel vor den Anfragen des Tages,
-// nie tagsüber. Die Börse zieht keine Zufallszahl des Hofs, Wetter und Saatwürfe bleiben gleich.
-// In jeder Nacht legt die Börse die Auswahl der Marktmeldungen für den neuen Tag fest. Die Kernregel wählt die stärkste. Ein
-// freigegebenes lokales Modell darf einmal am Tag eine andere Meldung aus derselben Auswahl wählen (MarketPulse).
+// Eröffnungskurs (Requests.PossibleOpening). Sie ändert sich nur beim Tageswechsel vor den Anfragen des Tages, nie
+// tagsüber. Die Börse zieht keine Zufallszahl des Hofs, Wetter und Saatwürfe bleiben gleich.
+// Jeden Morgen legt die Börse nach den Lieferungen der Nacht die Auswahl der Marktmeldungen für morgen fest. Die
+// Kernregel wählt die stärkste. Ein freigegebenes lokales Modell darf einmal am Tag eine andere Meldung aus derselben
+// Auswahl wählen (MarketPulse).
 
 // Eine Marktmeldung schiebt den Kurs einer Ware: Push in Promille, verteilt über Days Tage ab dem Tag Day.
 public sealed record MarketNews(string Id,string Kind,string Item,int Push,int Days,string Cause)  // ↳ Unveränderlicher Eintrag für Auswahl und laufende Meldungen.
@@ -43,6 +46,7 @@ public sealed class MarketTape  // ↳ Kurse, Meldungen und Talindex eines Hofs.
     public const int Band=180,Step=60,Kept=28,MaxRunning=4,MaxOptions=6,StrongestNews=60,LongestNews=4,LongestCause=120;  // ↳ Grenzen für Kurs, Tagesbewegung, Verlauf und Meldungen.
     public int Since;  // ↳ Tag, an dem die Börse für diesen Hof begann.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public bool Paused;  // ↳ Vom Spieler angehalten: dann gilt die frühere Nachfrageregel des Kerns.
+    public Dictionary<string,int> Course=[];  // ↳ Kurs je Ware in Promille vom Mittel, ohne Wochenmarkt. Fehlende Waren stehen in der Mitte.
     public Dictionary<string,int> Drift=[];  // ↳ Bewegung der letzten Nacht je Ware in Promille, der Schwung für die nächste.
     public List<MarketNews> Running=[];  // ↳ Laufende Meldungen mit Starttag.
     public List<MarketNews> Options=[];  // ↳ Auswahl für morgen, fest bis Mitternacht.
@@ -72,7 +76,8 @@ public sealed class MarketTape  // ↳ Kurse, Meldungen und Talindex eines Hofs.
         return (peak,at);  // ↳ Liefert Ausschlag und Tag.
     }  // ↳ Ende von Response
     internal bool Valid(Farm f){  // ↳ Ladeprüfung aller Felder der Börse.
-        if(Since<1||Since>f.Day||Drift==null||Running==null||Options==null||Index==null)return false;  // ↳ Beginn und Listen müssen vorhanden sein.
+        if(Since<1||Since>f.Day||Course==null||Drift==null||Running==null||Options==null||Index==null)return false;  // ↳ Beginn und Listen müssen vorhanden sein.
+        if(Course.Count>Valley.Content.Goods.Count||Course.Any(c=>!Traded(c.Key)||!f.Market.ContainsKey(c.Key)||c.Value is <-Band or >Band))return false;  // ↳ Nur bekannte Waren, Kurs im Band.
         if(Drift.Count>Valley.Content.Goods.Count||Drift.Any(d=>!Traded(d.Key)||!f.Market.ContainsKey(d.Key)||d.Value is <-Step or >Step))return false;  // ↳ Nur bekannte Waren und begrenzte Bewegung.
         if(Running.Count>MaxRunning||Running.Any(n=>n==null||!n.Valid()||n.Kind==MarketNews.Calm||n.Day<Since||n.Day>f.Day||f.Day-n.Day>=n.Days)||  // ↳ Laufende Meldungen gehören zu diesem Zeitraum.
             Running.Select(n=>n.Item).Distinct().Count()!=Running.Count)return false;  // ↳ Je Ware höchstens eine laufende Meldung.
@@ -91,15 +96,30 @@ public sealed partial class Valley  // ↳ Erweitert das Tal um die Börse.
     // Die Börse läuft, wenn der Hof sie hat und nicht angehalten ist.
     public bool MarketOn=>S.Tape is {Paused:false};  // ↳ Grundlage für Anzeige, Talboten und Tagesentscheidung.
     public MarketTape? Tape=>S.Tape;  // ↳ Lesezugriff für Fenster und Proben.
-    // Kurs einer Ware in Promille vom Mittel. Eingekochtes zeigt den Kurs seiner Zutat.
-    public int CourseLevel(string key)=>F.Market.TryGetValue(key,out var quote)?MarketTape.Level(quote.Interest):0;  // ↳ Liest die gespeicherte Nachfrage.
+    // Kurs einer Ware in Promille vom Mittel, ohne Wochenmarkt. Eingekochtes zeigt den Kurs seiner Zutat. Ohne Börse gilt
+    // die Nachfrage des Kerns als Kurs.
+    public int CourseLevel(string key){  // ↳ Für Fenster, Talbote, Hofpost, Modell und Kandidaten.
+        string k=Content.Recipe(key)?Content.Goods[key].Input:key;  // ↳ Eingekochtes über seine Zutat.
+        return S.Tape is {} t?t.Course.GetValueOrDefault(k):F.Market.TryGetValue(k,out var quote)?MarketTape.Level(quote.Interest):0;  // ↳ Gespeicherter Kurs oder die Nachfrage ohne Börse.
+    }  // ↳ Ende von CourseLevel
+    // Wochenmarkt heute für Wochenmarktware in Promille: freitags und samstags +120, montags −80, sonst 0. Am ersten Spieltag
+    // gab es noch keine Nacht, die Nachfrage steht dann für alle Waren in der Mitte.
+    public int MarketWeekday=>F.Day>1?(int)Math.Round((Bloom.Game.WeekdayDemand(F.Day-1)-1)*1000):0;  // ↳ Aus derselben Regel wie die Nacht des Kerns.
+    // Waren mit Kurs und davon Wochenmarktware, für die Zeile zum Wochenmarkt im Fenster.
+    public (int Weekly,int All) MarketGoods{get{  // ↳ Zählt nur Waren, die der Hof im Markt führt.
+        var traded=Content.Goods.Where(g=>MarketTape.Traded(g.Key)&&F.Market.ContainsKey(g.Key)).ToArray();  // ↳ Waren mit eigenem Kurs.
+        return (traded.Count(g=>g.Value.WeeklyDemand),traded.Length);  // ↳ Wochenmarktware und alle.
+    }}  // ↳ Ende von MarketGoods
+    // Nachfrage des Kerns aus Kurs und Wochenmarkt am Tag day, im Band der Anfragen wie die Regel des Kerns.
+    internal static double DemandOf(Good good,int day,int level)=>good.WeeklyDemand&&day>1?  // ↳ Wochenmarktware ab der ersten Nacht.
+        Math.Clamp(Bloom.Game.WeekdayDemand(day-1)*MarketTape.Interest(level),.82,1.18):MarketTape.Interest(level);  // ↳ Wochentag mal Kurs, sonst der Kurs selbst.
     // Bewegung der letzten Nacht in Promille.
     public int CourseMove(string key)=>S.Tape?.Drift.GetValueOrDefault(Content.Recipe(key)?Content.Goods[key].Input:key)??0;  // ↳ Eingekochtes bewegt sich mit seiner Zutat.
     public int TalIndex=>S.Tape is {Index.Count:>0} t?t.Index[^1]:1000+TradedAverage();  // ↳ Letzter Tagesbeginn oder der heutige Stand.
     public int TalIndexChange=>S.Tape is {Index.Count:>1} t?t.Index[^1]-t.Index[^2]:0;  // ↳ Änderung zum Vortag in Promillepunkten.
     int TradedAverage(){  // ↳ Mittlerer Kurs aller Waren mit eigenem Kurs.
         int sum=0,count=0;  // ↳ Summe und Zahl der Kurse.
-        foreach(var key in Content.Goods.Keys)if(MarketTape.Traded(key)&&F.Market.TryGetValue(key,out var q)){sum+=MarketTape.Level(q.Interest);count++;}  // ↳ Zählt jede Ware einmal.
+        foreach(var key in Content.Goods.Keys)if(MarketTape.Traded(key)&&F.Market.ContainsKey(key)){sum+=CourseLevel(key);count++;}  // ↳ Zählt jede Ware einmal, ohne Wochenmarkt.
         return count==0?0:sum/count;  // ↳ Ganzzahliges Mittel ohne Rundungsrichtung.
     }  // ↳ Ende von TradedAverage
     // Heute laufende Meldungen, neueste zuerst.
@@ -120,7 +140,7 @@ public sealed partial class Valley  // ↳ Erweitert das Tal um die Börse.
 
     // Neue Höfe beginnen mit der Börse. Heute bewegt sich nichts, die erste Auswahl gilt für morgen.
     internal void StartMarket(){  // ↳ Legt die Börse beim Gründen oder Einschalten an.
-        var t=S.Tape??=new(){Since=F.Day};  // ↳ Ein angehaltener Hof behält Schwung und laufende Meldungen.
+        var t=S.Tape??=new(){Since=F.Day};  // ↳ Ein angehaltener Hof behält Kurse, Schwung und laufende Meldungen.
         if(t.Paused||t.Index.Count==0)t.Index=[Math.Clamp(1000+TradedAverage(),1000-MarketTape.Band,1000+MarketTape.Band)];  // ↳ Der Verlauf beginnt neu, eine Lücke aus der Pause würde täuschen.
         t.Paused=false;  // ↳ Läuft ab jetzt.
         ChooseOptions(t);  // ↳ Auswahl für morgen aus dem heutigen Stand.
@@ -131,21 +151,17 @@ public sealed partial class Valley  // ↳ Erweitert das Tal um die Börse.
         if(on)StartMarket();  // ↳ Neue Börse oder Fortsetzung mit gespeichertem Schwung.
         else{  // ↳ Anhalten.
             var t=S.Tape!;  // ↳ Die laufende Börse.
-            t.Paused=true;t.Options.Clear();t.Next=null;t.Final=t.ByModel=false;  // ↳ Der Schwung bleibt für später, laufende Meldungen zählen ihre Tage weiter.
+            t.Paused=true;t.Options.Clear();t.Next=null;t.Final=t.ByModel=false;  // ↳ Kurse und Schwung bleiben für später, laufende Meldungen zählen ihre Tage weiter.
         }  // ↳ Ende des Anhaltens
         Revision++;  // ↳ Kennzeichnet die Änderung für Spielstand und Fenster.
         return Yes(on?"Börse im Tal eingeschaltet. Die Kurse bewegen sich ab morgen früh.":"Börse im Tal angehalten. Ab morgen gilt wieder die Nachfrage ohne Börse.");  // ↳ Nennt den Zeitpunkt der Wirkung.
     }  // ↳ Ende von SetMarketCourses
 
-    // Die Nacht des Kerns überschreibt die Nachfrage jeder Ware mit seiner früheren Regel. Am Abend davor merkt sich die
-    // Börse deshalb den Kurs jeder Ware. Das Feld lebt nur innerhalb derselben Tagesrechnung und kommt nie in den Spielstand.
-    Dictionary<string,int>? dusk;  // ↳ Kurse des endenden Tags in Promille, zwischen Abend und Morgen derselben Nacht.
-    void MarketDusk()=>dusk=S.Tape is {Paused:false}?F.Market.Where(x=>MarketTape.Traded(x.Key)).ToDictionary(x=>x.Key,x=>MarketTape.Level(x.Value.Interest)):null;  // ↳ Nur bei laufender Börse.
     // Tageswechsel des Kerns: erst die Wirkungsketten, dann die Börse mit neuem Wetter und neuer Knappheit.
     void Dawnbreak(Report report){DryDawn(report);MarketDawn();}  // ↳ Beide laufen vor Preisänderung und Anfragen des neuen Tages.
-    // Tageswechsel, nach dem Wetter und vor Preisänderung, Anfragen und Lieferungen des neuen Tages.
+    // Tageswechsel, nach dem Wetter und vor Preisänderung, Anfragen und Lieferungen des neuen Tages. Die Nacht des Kerns hat
+    // die Nachfrage schon nach seiner früheren Regel gesetzt. Die laufende Börse ersetzt sie für jede Ware mit Kurs.
     void MarketDawn(){  // ↳ Wird vom Kern einmal je Nacht aufgerufen.
-        var seen=dusk;dusk=null;  // ↳ Kurse vom Abend, danach verworfen.
         if(S.Tape is not {} t)return;  // ↳ Höfe ohne Börse behalten die bisherige Nachfrage.
         int day=F.Day;  // ↳ Der neue Tag.
         t.Running.RemoveAll(n=>day-n.Day>=n.Days);  // ↳ Abgelaufene Meldungen entfallen auch bei angehaltener Börse.
@@ -155,18 +171,17 @@ public sealed partial class Valley  // ↳ Erweitert das Tal um die Börse.
             if(t.Running.Count>MarketTape.MaxRunning)t.Running.RemoveAt(0);  // ↳ Die älteste Meldung weicht.
         }  // ↳ Ende des Starts
         int common=(int)(Mix(S.Seed,day*7919+31)%17)-8;  // ↳ Gemeinsame Stimmung aller Waren, minus 8 bis plus 8 Promille.
-        var drift=new Dictionary<string,int>();  // ↳ Neuer Schwung in Katalogreihenfolge, damit gleiche Höfe gleiche Spielstände schreiben.
+        var course=new Dictionary<string,int>();var drift=new Dictionary<string,int>();  // ↳ Neue Kurse und neuer Schwung in Katalogreihenfolge, damit gleiche Höfe gleiche Spielstände schreiben.
         foreach(var (key,good) in Content.Goods){  // ↳ Feste Reihenfolge des Katalogs.
             if(!MarketTape.Traded(key)||!F.Market.TryGetValue(key,out var quote))continue;  // ↳ Eingekochtes folgt unten seiner Zutat.
             int hash=day*104729+NameHash(key);  // ↳ Eigener Schlüssel je Tag und Ware.
             int noise=(int)(Mix(S.Seed,hash)%37)+(int)(Mix(S.Seed^0x5bd1e995u,hash)%37)-36;  // ↳ Dreieckiges Rauschen von minus bis plus 36 Promille.
             int push=t.Running.Where(n=>n.Item==key).Sum(n=>n.Impulse(day));  // ↳ Schub der laufenden Meldung dieser Ware.
-            int before=seen!=null&&seen.TryGetValue(key,out var kept)?kept:MarketTape.Level(quote.Interest);  // ↳ Kurs vom Abend, nicht die Nachfrage, die der Kern in der Nacht gesetzt hat.
-            var (level,move)=MarketTape.Step1(before,t.Drift.GetValueOrDefault(key),noise+common+push);  // ↳ Ein Schritt mit Schwung und Rückkehr zur Mitte.
-            quote.Interest=MarketTape.Interest(level);  // ↳ Neue Nachfrage für den ganzen Tag.
-            if(move!=0)drift[key]=move;  // ↳ Ohne Bewegung entfällt der Eintrag.
+            var (level,move)=MarketTape.Step1(t.Course.GetValueOrDefault(key),t.Drift.GetValueOrDefault(key),noise+common+push);  // ↳ Ein Schritt vom gespeicherten Kurs mit Schwung und Rückkehr zur Mitte.
+            quote.Interest=DemandOf(good,day,level);  // ↳ Neue Nachfrage für den ganzen Tag, Wochenmarktware mit ihrem Wochentag.
+            if(level!=0)course[key]=level;if(move!=0)drift[key]=move;  // ↳ Mitte und Stillstand brauchen keinen Eintrag.
         }  // ↳ Ende der Kurse
-        t.Drift=drift;  // ↳ Ersetzt den Schwung der letzten Nacht.
+        t.Course=course;t.Drift=drift;  // ↳ Ersetzt Kurse und Schwung der letzten Nacht.
         foreach(var (key,good) in Content.Goods)  // ↳ Eingekochtes und Gläser.
             if(Content.Recipe(key)&&F.Market.TryGetValue(key,out var jar)&&F.Market.TryGetValue(good.Input,out var input))jar.Interest=input.Interest;  // ↳ Folgt der Zutat wie in der Nacht des Kerns.
         t.Index.Add(Math.Clamp(1000+TradedAverage(),1000-MarketTape.Band,1000+MarketTape.Band));  // ↳ Neuer Punkt im Talindex.
@@ -222,19 +237,19 @@ public sealed partial class Valley  // ↳ Erweitert das Tal um die Börse.
         var wish=traded.Where(k=>In(k,season)&&!used.Contains(k)).Select(k=>{  // ↳ Bewertet jede Saisonware.
             int fans=Buyers.Count(a=>Favorite(a.Id,k));  // ↳ Haushalte mit dieser Lieblingsware.
             var firm=Content.Buyers.Where(b=>b.Value.Wants.Contains(k)).Select(b=>b.Key).OrderBy(b=>b,StringComparer.Ordinal).ToArray();  // ↳ Betriebe, die diese Ware suchen.
-            int score=20+4*fans+4*firm.Length+(MarketTape.Level(F.Market[k].Interest)<-50?6:0)+(int)(Mix(S.Seed,target*131+NameHash(k))%9);  // ↳ Vorlieben, Wünsche, tiefer Kurs und etwas Abwechslung.
+            int score=20+4*fans+4*firm.Length+(CourseLevel(k)<-50?6:0)+(int)(Mix(S.Seed,target*131+NameHash(k))%9);  // ↳ Vorlieben, Wünsche, tiefer Kurs und etwas Abwechslung.
             return (Key:k,Fans:fans,Firm:firm.FirstOrDefault(),Firms:firm.Length,Score:score);  // ↳ Alles für Text und Stärke.
         }).OrderByDescending(x=>x.Score).ThenBy(x=>x.Key,StringComparer.Ordinal).FirstOrDefault();  // ↳ Stärkster Wunsch.
         if(wish.Key!=null)Add("nachfrage",wish.Key,30+5*(wish.Fans+wish.Firms),3,  // ↳ Mehr Interessenten, stärkerer Schub.
             wish.Firm!=null?$"{Business(wish.Firm)} kauft {Name(wish.Key)} in größeren Mengen":wish.Fans>=2?$"Haushalte im Tal fragen {Name(wish.Key)} nach":$"Händler aus der Stadt fragen {Name(wish.Key)} nach",wish.Score);  // ↳ Nennt den Anlass.
         // Kursstand: tiefe Kurse locken Käufer an, hohe Kurse bringen Gewinnmitnahmen.
-        var low=traded.Where(k=>!used.Contains(k)).Select(k=>(Key:k,Level:MarketTape.Level(F.Market[k].Interest))).Where(x=>x.Level<=-120).OrderBy(x=>x.Level).ThenBy(x=>x.Key,StringComparer.Ordinal).FirstOrDefault();  // ↳ Tiefster Kurs.
+        var low=traded.Where(k=>!used.Contains(k)).Select(k=>(Key:k,Level:CourseLevel(k))).Where(x=>x.Level<=-120).OrderBy(x=>x.Level).ThenBy(x=>x.Key,StringComparer.Ordinal).FirstOrDefault();  // ↳ Tiefster Kurs.
         if(low.Key!=null)Add("erholung",low.Key,30,2,$"Schnäppchenjäger kaufen {Name(low.Key)}",32+(-low.Level-120)/2);  // ↳ Erholung vom Tief, dringender je tiefer der Kurs.
-        var high=traded.Where(k=>!used.Contains(k)).Select(k=>(Key:k,Level:MarketTape.Level(F.Market[k].Interest))).Where(x=>x.Level>=120).OrderByDescending(x=>x.Level).ThenBy(x=>x.Key,StringComparer.Ordinal).FirstOrDefault();  // ↳ Höchster Kurs.
+        var high=traded.Where(k=>!used.Contains(k)).Select(k=>(Key:k,Level:CourseLevel(k))).Where(x=>x.Level>=120).OrderByDescending(x=>x.Level).ThenBy(x=>x.Key,StringComparer.Ordinal).FirstOrDefault();  // ↳ Höchster Kurs.
         if(high.Key!=null)Add("gewinn",high.Key,-30,2,$"Gewinnmitnahmen bei {Name(high.Key)}",32+(high.Level-120)/2);  // ↳ Rücksetzer vom Hoch, dringender je höher der Kurs.
         // Gute Ernte im Umland: eine Saisonkultur ohne Knappheit wird reichlich angeboten, eher wenn ihr Kurs schon hoch steht.
         var plenty=traded.Where(k=>Content.Crop(k)&&In(k,season)&&!used.Contains(k)&&Scarcity(k)<10).Select(k=>(Key:k,  // ↳ Kulturen der Jahreszeit ohne Lücke im Tal.
-            Score:22+(MarketTape.Level(F.Market[k].Interest)>40?8:0)+(int)(Mix(S.Seed,target*733+NameHash(k))%12))).OrderByDescending(x=>x.Score).ThenBy(x=>x.Key,StringComparer.Ordinal).FirstOrDefault();  // ↳ Stärkster Anlass.
+            Score:22+(CourseLevel(k)>40?8:0)+(int)(Mix(S.Seed,target*733+NameHash(k))%12))).OrderByDescending(x=>x.Score).ThenBy(x=>x.Key,StringComparer.Ordinal).FirstOrDefault();  // ↳ Stärkster Anlass.
         if(plenty.Key!=null)Add("angebot",plenty.Key,-(25+(int)(Mix(S.Seed,target*389+NameHash(plenty.Key))%11)),3,$"Gute Ernte im Umland: {Name(plenty.Key)} wird reichlich angeboten",plenty.Score);  // ↳ Druck auf den Kurs.
         // Ruhiger Markttag, mal stärker, mal schwächer als schwache Anlässe.
         int calm=28+(int)(Mix(S.Seed,target*977+5)%30);  // ↳ 28 bis 57 Punkte.
@@ -270,8 +285,9 @@ public sealed partial class Valley  // ↳ Erweitert das Tal um die Börse.
         $"{Content.Goods[k].Name} {Percent(m.Move)}":"ruhiger Handel";  // ↳ Ohne Bewegung ein ruhiger Handel.
 }  // ↳ Ende von Valley
 
-// Bloom Economy. Die Börse wählt jeden Abend die Marktmeldung für morgen. Die Kernregel steht schon beim Tageswechsel
-// fest. Ein freigegebenes lokales Modell darf einmal am Tag eine andere Meldung aus derselben Auswahl wählen.
+// Bloom Economy. Die Börse wählt jeden Morgen die Marktmeldung für morgen. Die Kernregel steht schon vor den
+// Entscheidungen des Tages fest. Ein freigegebenes lokales Modell darf einmal am Tag eine andere Meldung aus derselben
+// Auswahl wählen.
 public sealed class MarketPulse:IBloomAdapter  // ↳ Tagesentscheidung der Börse.
 {  // ↳ Beginn von MarketPulse
     public const string Key="economy.course";  // ↳ Kennung im Katalog und im Entscheidungsprotokoll.
@@ -283,7 +299,7 @@ public sealed class MarketPulse:IBloomAdapter  // ↳ Tagesentscheidung der Bör
     public static string Name(string kind)=>Valley.NewsKind(kind);  // ↳ Name einer Art im Protokoll.
     public Snapshot Read(Valley v,Intention i){  // ↳ Auswahl und Fakten des Tages.
         if(i.Actor!=0)return Snapshot.Refuse("Kein Zugriff.","Hofleitung erforderlich.");  // ↳ Nur die Hofleitung.
-        if(v.S.Tape is not {Paused:false} t)return Snapshot.Refuse("Die Börse im Tal ist aus.","Im Talboten oder in der Börse einschalten.");  // ↳ Ohne Börse keine Meldung.
+        if(v.S.Tape is not {Paused:false} t)return Snapshot.Refuse("Die Börse im Tal ist aus.","Im Fenster Börse im Tal einschalten, die Hofsuche findet es unter „Börse“.");  // ↳ Ohne Börse keine Meldung.
         if(t.Final)return Snapshot.Refuse("Die Marktmeldung für morgen steht fest.","Morgen früh beginnt sie, danach wählt die Börse neu.");  // ↳ Nur eine Änderung am Tag.
         if(t.Next==null||t.Options.Count==0)return Snapshot.Refuse("Noch keine Auswahl für morgen.","Nach dem nächsten Tageswechsel.");  // ↳ Vor der ersten Nacht.
         var options=t.Options.Select(n=>new OptionNote(n.Id,v.NewsLabel(n)){Kind=n.Kind}).ToList();  // ↳ Dieselben Texte wie im Fenster.

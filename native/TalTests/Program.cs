@@ -81,6 +81,7 @@ if(args.Contains("--frost")){FrostTests.Run();return;}  // ↳ Führt den Zweig 
 if(args.Contains("--heat")){HeatTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--heat")
 if(args.Contains("--downpour")){DownpourTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--downpour")
 if(args.Contains("--wetterstation")){StationTests.Run();return;}  // ↳ Prüft nur Talprognose, Kauf, Umstellen und Rückschau der Wetterstation.
+if(args is ["--boerse-balance",var marketWorlds,var marketDays]){MarketBalance.Compare(int.Parse(marketWorlds),int.Parse(marketDays));return;}  // ↳ Misst die Kasse gleicher Welten mit und ohne Börse im Tal (BP-066.11).
 if(args.Contains("--boerse")){MarketTests.Run();return;}  // ↳ Prüft nur Kurse, Marktmeldungen, Modellwahl und Schalter der Börse im Tal (BP-066.11).
 if(args.Contains("--start")){StartTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--start")
 if(args.Contains("--handgriffe")){WorldActionTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--handgriffe")

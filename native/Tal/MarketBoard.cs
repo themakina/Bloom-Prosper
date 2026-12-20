@@ -2,16 +2,24 @@ using Godot;  // ↳ Nutzt Farben, Punkte und Linien von Godot.
 using Bloom;  // ↳ Nutzt Ergebnisse des Kerns.
 namespace Tal;  // ↳ Ordnet das Fenster dem Tal zu.
 
-// BP-066.11 · Seitenfenster „Börse im Tal“: Talindex mit dem Verlauf der letzten Tage, laufende Marktmeldungen, die
-// Meldung für morgen mit ihrer Herkunft, die größten Bewegungen der letzten Nacht und der Schalter der Börse. Das Fenster
+// BP-066.11 · Seitenfenster „Börse im Tal“: Talindex mit dem Verlauf der letzten Tage, Wochenmarkt und laufende
+// Marktmeldungen, die Meldung für morgen mit ihrer Herkunft, die größten Bewegungen der letzten Nacht und der Schalter der Börse. Das Fenster
 // rechnet nichts selbst. Kurse, Meldungen und Auswahl stammen aus MarketCourse.cs. Einstiege: der Verweis in der ersten
 // Marktzeile des Talboten und die Hofsuche unter „Börse“, „Kurs“, „Aktie“ und „Talindex“.
 public partial class Hud  // ↳ Ergänzt die Bedienung um die Börse im Tal.
 {  // ↳ Beginn von Hud
     // Für die Proben: Breite eines Textes in der Leseschrift ohne Vergrößerung durch die Einstellungen.
     internal float MarketWidth(string text,int size)=>Body.GetStringSize(text,fontSize:size).X;  // ↳ Misst wie T bei normaler Schrift.
-    // Für die Proben: die Zeilen der laufenden Meldungen, wie das Fenster sie schreibt.
-    internal IReadOnlyList<(string Text,string Value)> MarketRows=>V.MarketToday.Take(3).Select(n=>MarketRow(n)).ToArray();  // ↳ Höchstens drei Zeilen.
+    // Für die Proben: die Zeilen unter „Heute“, wie das Fenster sie schreibt. Zuerst der Wochenmarkt, dann laufende Meldungen.
+    internal IReadOnlyList<(string Text,string Value,int Level)> MarketRows{get{  // ↳ Höchstens drei Zeilen mit Farbe nach dem Vorzeichen.
+        var rows=new List<(string Text,string Value,int Level)>();  // ↳ Gesammelte Zeilen.
+        int weekday=V.MarketWeekday;var (weekly,all)=V.MarketGoods;  // ↳ Wochenmarkt heute und betroffene Waren.
+        if(weekday!=0&&weekly>0)rows.Add((MarketDay(weekday,weekly,all),Valley.Percent(weekday),weekday));  // ↳ Freitag, Samstag oder Montag.
+        foreach(var n in V.MarketToday.Take(3-rows.Count)){var (text,value)=MarketRow(n);rows.Add((text,value,V.CourseLevel(n.Item)));}  // ↳ Laufende Meldungen mit ihrem Kurs.
+        return rows;  // ↳ Liefert die Zeilen.
+    }}  // ↳ Ende von MarketRows
+    // Zeile zum Wochenmarkt: wie viele Waren mit Kurs heute zusätzlich gefragt sind oder weniger.
+    internal static string MarketDay(int weekday,int weekly,int all)=>$"{(weekday>0?"Wochenmarkt":"Nach dem Markt")}   ·   {weekly} von {all} Waren";  // ↳ Die übrigen Waren folgen nur ihrem Kurs.
     // Eine laufende Meldung: Ware und Art links, heutiger Kurs rechts.
     internal static (string Text,string Value) MarketRow(MarketNews n,int level)=>  // ↳ Für Fenster und Breitenprobe.
         ($"{Valley.Content.Goods[n.Item].Name}   ·   {Valley.NewsKind(n.Kind)}",Valley.Percent(level));  // ↳ Zwei Spalten, der Kurs unter der Spaltenüberschrift.
@@ -42,9 +50,9 @@ public partial class Hud  // ↳ Ergänzt die Bedienung um die Börse im Tal.
         T("Heute",Left,356,MarketText,15,Sub);T("Kurs",Left+MarketText,356,Span-MarketText,15,Sub,false,false,true);  // ↳ Überschrift und Spaltenkopf.
         var rows=MarketRows;  // ↳ Höchstens drei Zeilen.
         if(rows.Count==0)T("Heute läuft keine Marktmeldung. Die Kurse folgen Schwung und Zufall.",Left,378,Span,15,Fade);  // ↳ Ruhiger Markt.
-        for(int i=0;i<rows.Count;i++){  // ↳ Eine Zeile je Meldung.
-            T(rows[i].Text,Left,378+22*i,MarketText,15,Ink);  // ↳ Ware und Art.
-            T(rows[i].Value,Left+MarketText,378+22*i,Span-MarketText,15,V.CourseLevel(V.MarketToday[i].Item)<0?Rust:Green,false,false,true);  // ↳ Kurs rechtsbündig.
+        for(int i=0;i<rows.Count;i++){  // ↳ Eine Zeile je Wochenmarkt oder Meldung.
+            T(rows[i].Text,Left,378+22*i,MarketText,15,Ink);  // ↳ Wochenmarkt oder Ware und Art.
+            T(rows[i].Value,Left+MarketText,378+22*i,Span-MarketText,15,rows[i].Level<0?Rust:Green,false,false,true);  // ↳ Wirkung oder Kurs rechtsbündig.
         }  // ↳ Ende der Zeilen
         // Meldung für morgen mit Herkunft der Wahl.
         T($"Morgen   ·   {V.MarketSource}",Left,446,Span,15,Sub);  // ↳ Wahl der Kernregel oder des lokalen Modells.

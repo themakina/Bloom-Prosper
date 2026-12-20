@@ -3,8 +3,9 @@ namespace Tal;  // ↳ Ordnet die Probe dem Tal zu.
 
 // BP-066.11 · Börse im Tal. Neue Höfe führen für jede Ware ohne Rezept einen Kurs, der jede Nacht mit Schwung, Rückkehr
 // zur Mitte, Rauschen aus Weltzahl, Tag und Ware sowie den laufenden Marktmeldungen weiterzieht. Die Probe spielt vier
-// Höfe über 120 Tage und prüft Band und Promilleraster, feste Nachfrage tagsüber, Eingekochtes mit seiner Zutat, Wetter
-// und Zufallsfolge wie ohne Börse, Hofpost und Talboten sowie Speichern und Laden mit offenen Anfragen. Dazu kommen die
+// Höfe über 120 Tage und prüft Band und Promilleraster, die Nachfrage aus Kurs und Wochenmarkt, feste Nachfrage tagsüber,
+// Eingekochtes mit seiner Zutat, Wetter, Zufallsfolge und Wochenmarkt wie ohne Börse, Hofpost und Talboten sowie
+// Speichern und Laden mit offenen Anfragen. Dazu kommen die
 // Wirkung einer Meldung auf zwei Kopien desselben Abends, die Modellwahl samt Rückfall, Anhalten und Fortsetzen mit der
 // früheren Nachfrage des Kerns, das Einschalten auf einem bestehenden Hof und beschädigte Spielstände.
 public static class MarketTests  // ↳ Bündelt die Proben der Börse im Tal.
@@ -43,9 +44,9 @@ public static class MarketTests  // ↳ Bündelt die Proben der Börse im Tal.
         ModelChoice().GetAwaiter().GetResult();  // ↳ Modellwahl und Rückfall.
         Toggle();  // ↳ Anhalten, Fortsetzen und Einschalten.
         Broken();  // ↳ Beschädigte Spielstände.
-        Console.WriteLine($"OK BÖRSE · {Seeds.Length} Höfe je 120 Tage · Kurse im Band 0,82 bis 1,18 in ganzen Promille, nachts höchstens 6 % und tagsüber fest · "+  // ↳ Band und Raster.
+        Console.WriteLine($"OK BÖRSE · {Seeds.Length} Höfe je 120 Tage · Kurse in ganzen Promille höchstens 18 % vom Mittel, nachts höchstens 6 % · Nachfrage aus Kurs und Wochenmarkt im Band 0,82 bis 1,18 und tagsüber fest · "+  // ↳ Band, Raster und Wochenmarkt.
             $"mittlere Tagesbewegung {course.Mean.ToString("0.0",German)} % · {course.Started} Marktmeldungen in {course.Kinds} Arten, an {course.Quiet} % der Tage ohne laufende Meldung · "+  // ↳ Dynamik.
-            $"Talindex {Valley.IndexText(course.Low)} bis {Valley.IndexText(course.High)} · {effect} · Wetter und Zufallsfolge wie ohne Börse · "+  // ↳ Wirkung und Unabhängigkeit.
+            $"Talindex {Valley.IndexText(course.Low)} bis {Valley.IndexText(course.High)} · {effect} · Wetter, Zufallsfolge und Wochenmarkt wie ohne Börse · "+  // ↳ Wirkung und Unabhängigkeit.
             $"Modell wählt einmal am Tag aus der Auswahl, Rückfall bei Zeitlimit, Dienstfehler und ungültiger Antwort · Anhalten mit der früheren Nachfrage, Fortsetzen ab morgen früh · "+  // ↳ Modell und Schalter.
             $"{rejected} beschädigte Spielstände abgelehnt");  // ↳ Ladeprüfung.
     }  // ↳ Ende von Run
@@ -56,14 +57,20 @@ public static class MarketTests  // ↳ Bündelt die Proben der Börse im Tal.
         var old=Valley.Create(263);  // ↳ Probenhof wie bisher.
         Check(old.Tape==null&&!old.MarketOn&&old.MarketLine()==""&&old.Finish().Ok&&old.Tape==null,"Valley.Create bleibt ohne Börse");  // ↳ Alte Regel unverändert.
         var v=Valley.NewFarm(263);  // ↳ Gründung wie im Spiel.
-        Check(v.Tape is {Paused:false,Index.Count:1,Running.Count:0,Drift.Count:0} t&&t.Since==v.F.Day&&v.MarketOn&&v.MarketLine()=="","Neuer Hof beginnt mit der Börse");  // ↳ Noch ohne Bewegung.
+        Check(v.Tape is {Paused:false,Index.Count:1,Running.Count:0,Course.Count:0,Drift.Count:0} t&&t.Since==v.F.Day&&v.MarketOn&&v.MarketLine()=="","Neuer Hof beginnt mit der Börse");  // ↳ Noch ohne Bewegung, alle Kurse in der Mitte.
         Check(v.MarketChoices.Count>=1&&v.MarketChoices.Any(n=>n.Kind==MarketNews.Calm)&&v.MarketTomorrow==v.MarketChoices[0]&&  // ↳ Die stärkste Meldung gilt.
             v.MarketChoices.All(n=>n.Day==v.F.Day+1)&&v.MarketSource=="Kernregel","Auswahl für morgen am ersten Tag");  // ↳ Für morgen, von der Kernregel.
         var bare=Reload(v);bare.S.Tape=null;  // ↳ Derselbe Hof ohne Börse.
+        var weekly=Traded(v).Where(k=>Valley.Content.Goods[k].WeeklyDemand).ToArray();  // ↳ Wochenmarktware mit eigenem Kurs.
+        int lifted=0,lowered=0;  // ↳ Tage mit Wochenmarkt und Tage danach.
         for(int day=0;day<40;day++){  // ↳ Vierzig Nächte nebeneinander.
             Check(v.Finish().Ok&&bare.Finish().Ok,"Tagesabschluss ohne Spielzug");  // ↳ Beide Höfe schlafen.
             Check(v.F.Weather==bare.F.Weather&&v.F.Forecast==bare.F.Forecast&&v.F.Rng==bare.F.Rng,$"Tag {v.F.Day} · Wetter und Zufallsfolge wie ohne Börse");  // ↳ Kein zusätzlicher Zufallszug.
+            foreach(var k in weekly)Check(v.F.Market[k].Interest==Math.Clamp(bare.F.Market[k].Interest*MarketTape.Interest(v.CourseLevel(k)),.82,1.18),$"Tag {v.F.Day} · {k} · Wochenmarkt wie ohne Börse, Kurs obendrauf");  // ↳ Der Wochentag des Kerns bleibt.
+            double day1=bare.F.Market[weekly[0]].Interest;  // ↳ Wochenmarkt des Kerns ohne Börse.
+            if(day1>1){lifted++;Check(v.MarketWeekday==120,"Wochenmarkt im Fenster");}else if(day1<1){lowered++;Check(v.MarketWeekday==-80,"Tag nach dem Wochenmarkt im Fenster");}else Check(v.MarketWeekday==0,"Tag ohne Wochenmarkt");  // ↳ Dieselbe Regel für die Anzeige.
         }  // ↳ Ende der Nächte
+        Check(weekly.Length>0&&lifted==12&&lowered==5,$"Wochenmarkt an {lifted} Tagen, Tag danach {lowered}-mal in vierzig Nächten");  // ↳ Tage 2 bis 41: zwölf Freitage und Samstage, fünf Montage wie im Kern.
         Check(!Same(Demand(v),Demand(bare)),"Die Börse bewegt die Nachfrage");  // ↳ Die Börse wirkt.
         var x=Valley.NewFarm(9331);var y=Valley.NewFarm(9331);  // ↳ Zwei gleiche Höfe.
         for(int day=1;day<=30;day++){  // ↳ Dreißig Nächte.
@@ -84,12 +91,16 @@ public static class MarketTests  // ↳ Bündelt die Proben der Börse im Tal.
             var still=traded.ToDictionary(k=>k,_=>0);  // ↳ Nächte ohne Bewegung je Ware.
             int news=0;  // ↳ Begonnene Meldungen dieses Hofs.
             for(int day=1;day<=120;day++){  // ↳ Hundertzwanzig Nächte.
-                var noon=Demand(v);  // ↳ Nachfrage am Tag vor der Nacht.
+                var noon=traded.ToDictionary(k=>k,v.CourseLevel);  // ↳ Kurse am Tag vor der Nacht.
+                if(day%10==0){  // ↳ An einigen Tagen läuft die Uhr bis zum Abend.
+                    var morning=Demand(v);v.Advance(600/Valley.ClockRate);  // ↳ Zehn Spielstunden ohne Tageswechsel.
+                    Check(v.F.Day==day&&Same(morning,Demand(v)),$"Hof {seed} · Tag {v.F.Day} · Nachfrage tagsüber fest");  // ↳ Anfragen des Tages behalten ihren Eröffnungskurs.
+                }  // ↳ Ende des Tagesgangs
                 Check(v.Finish().Ok,$"Hof {seed} · Tag {v.F.Day} · Tagesabschluss");  // ↳ Nacht ohne Spielzug.
                 days++;  // ↳ Zählt den Tag.
                 foreach(var k in traded){  // ↳ Jede Ware mit Kurs.
-                    var q=v.F.Market[k];int level=MarketTape.Level(q.Interest),move=level-MarketTape.Level(noon[k]);  // ↳ Neuer Kurs und Bewegung der Nacht.
-                    Check(q.Interest is >=.82 and <=1.18&&MarketTape.Interest(level)==q.Interest,$"Hof {seed} · {k} · Kurs im Band und in ganzen Promille");  // ↳ Anfragen finden ihren Eröffnungskurs.
+                    var q=v.F.Market[k];int level=v.CourseLevel(k),move=level-noon[k];  // ↳ Neuer Kurs und Bewegung der Nacht.
+                    Check(Math.Abs(level)<=MarketTape.Band&&q.Interest is >=.82 and <=1.18&&Valley.DemandOf(Valley.Content.Goods[k],v.F.Day,level)==q.Interest,$"Hof {seed} · {k} · Nachfrage aus Kurs und Wochenmarkt im Band");  // ↳ Anfragen finden ihren Eröffnungskurs.
                     Check(Math.Abs(move)<=MarketTape.Step&&move==v.CourseMove(k),$"Hof {seed} · {k} · Bewegung begrenzt und als Schwung gespeichert");  // ↳ Höchstens 6 % je Nacht.
                     moves++;sum+=Math.Abs(move);if(move==0)still[k]++;  // ↳ Für Mittelwert und Stillstand.
                 }  // ↳ Ende der Waren
@@ -215,7 +226,7 @@ public static class MarketTests  // ↳ Bündelt die Proben der Börse im Tal.
         var v=Valley.NewFarm(182971);  // ↳ Neuer Hof.
         for(int day=0;day<12;day++)Check(v.Finish().Ok,"Tagesabschluss");  // ↳ Börse mit Verlauf.
         var t=v.Tape!;int since=t.Since;  // ↳ Laufende Börse.
-        var noon=Demand(v);var drift=new Dictionary<string,int>(t.Drift);  // ↳ Preise und Schwung vor dem Anhalten.
+        var noon=Demand(v);var drift=new Dictionary<string,int>(t.Drift);var course=new Dictionary<string,int>(t.Course);  // ↳ Preise, Schwung und Kurse vor dem Anhalten.
         var view=ValleyStore.Encode(v);  // ↳ Stand vor dem Ansehen.
         _=v.MarketLine();_=v.MarketMovers(true,5);_=v.MarketMovers(false,5);_=v.MarketCandidates(v.F.Day+1);_=v.MarketFacts();_=v.Edition().ToList();  // ↳ Alles, was Fenster und Modell lesen.
         foreach(var n in v.MarketChoices)_=v.NewsLabel(n);_=v.Brain.Prepare(new(MarketPulse.Key,0));  // ↳ Texte und Vorschau.
@@ -227,15 +238,16 @@ public static class MarketTests  // ↳ Bündelt die Proben der Börse im Tal.
             Check(v.Finish().Ok&&bare.Finish().Ok,"Angehaltene Nacht");  // ↳ Beide schlafen.
             Check(Same(Demand(v),Demand(bare))&&v.F.Rng==bare.F.Rng&&v.MarketLine()==""&&!v.Notices.Any(n=>n.Day==v.F.Day&&n.Text.StartsWith("Börse · ",StringComparison.Ordinal)),"Angehalten gilt die frühere Nachfrage des Kerns");  // ↳ Wie ohne Börse.
         }  // ↳ Ende der Nächte
-        Check(v.Tape!.Drift.Count==drift.Count&&drift.All(d=>v.Tape.Drift[d.Key]==d.Value)&&v.Tape.Running.All(n=>v.F.Day-n.Day<n.Days),"Schwung bleibt, abgelaufene Meldungen entfallen");  // ↳ Kein Neustart durch Anhalten.
+        Check(v.Tape!.Drift.Count==drift.Count&&drift.All(d=>v.Tape.Drift[d.Key]==d.Value)&&course.Count>0&&v.Tape.Course.Count==course.Count&&course.All(c=>v.Tape.Course[c.Key]==c.Value)&&  // ↳ Kurse und Schwung wie beim Anhalten.
+            v.Tape.Running.All(n=>v.F.Day-n.Day<n.Days),"Kurse und Schwung bleiben, abgelaufene Meldungen entfallen");  // ↳ Kein Neustart durch Anhalten.
         noon=Demand(v);  // ↳ Preise vor dem Fortsetzen.
         Check(v.SetMarketCourses(true).Ok&&v.MarketOn&&Same(noon,Demand(v))&&v.Tape is {Index.Count:1,Options.Count:>0}&&v.Tape.Since==since&&!v.SetMarketCourses(true).Ok,"Fortsetzen ab morgen früh");  // ↳ Heute unverändert.
         v=Reload(v);  // ↳ Fortsetzen übersteht das Laden.
-        Check(v.Finish().Ok&&Traded(v).All(k=>MarketTape.Interest(v.CourseLevel(k))==v.F.Market[k].Interest)&&v.MarketLine()!="","Kurse nach dem Fortsetzen wieder im Promilleraster");  // ↳ Die Börse läuft.
+        Check(v.Finish().Ok&&Traded(v).All(k=>Valley.DemandOf(Valley.Content.Goods[k],v.F.Day,v.CourseLevel(k))==v.F.Market[k].Interest)&&v.MarketLine()!="","Nachfrage nach dem Fortsetzen wieder aus Kurs und Wochenmarkt");  // ↳ Die Börse läuft.
         var old=Valley.Create(263);  // ↳ Bestehender Hof ohne Börse.
         Check(old.Finish().Ok&&old.SetMarketCourses(true).Ok&&old.Tape is {Index.Count:1,Paused:false}&&old.Tape.Since==old.F.Day&&old.MarketOn,"Bestehender Hof schaltet die Börse ein");  // ↳ Beginnt heute.
         old=Reload(old);  // ↳ Speichern und Laden.
-        Check(old.Finish().Ok&&old.MarketLine().StartsWith("Börse · Talindex ",StringComparison.Ordinal)&&Traded(old).All(k=>MarketTape.Interest(old.CourseLevel(k))==old.F.Market[k].Interest),"Eingeschaltete Börse bewegt die Kurse ab der nächsten Nacht");  // ↳ Wirkt.
+        Check(old.Finish().Ok&&old.MarketLine().StartsWith("Börse · Talindex ",StringComparison.Ordinal)&&Traded(old).All(k=>Valley.DemandOf(Valley.Content.Goods[k],old.F.Day,old.CourseLevel(k))==old.F.Market[k].Interest),"Eingeschaltete Börse bewegt die Kurse ab der nächsten Nacht");  // ↳ Wirkt.
     }  // ↳ Ende von Toggle
 
     // Jede Verletzung der Regeln der Börse lässt Speichern und Laden scheitern.
@@ -249,6 +261,10 @@ public static class MarketTests  // ↳ Bündelt die Proben der Börse im Tal.
         var running=v.Tape!.Running[0];var news=v.Tape.Options.First(n=>n.Kind!=MarketNews.Calm);var calm=v.Tape.Options.First(n=>n.Kind==MarketNews.Calm);  // ↳ Vorlagen.
         string free=traded.First(k=>v.Tape.Running.All(n=>n.Item!=k)&&v.Tape.Options.All(n=>n.Item!=k));  // ↳ Ware ohne Meldung.
         void Bad(string what,Action<MarketTape> alter){var copy=Reload(v);alter(copy.Tape!);Reject(copy,what);}  // ↳ Je Fall eine frische Kopie.
+        Bad("Kurs über dem Band",t=>t.Course[good]=MarketTape.Band+1);  // ↳ Mehr als 18 % vom Mittel.
+        Bad("Kurs einer unbekannten Ware",t=>t.Course["gold"]=5);  // ↳ Ware gibt es nicht.
+        Bad("Kurs für Eingekochtes",t=>t.Course[recipe]=5);  // ↳ Eingekochtes folgt seiner Zutat.
+        Bad("Kurse fehlen",t=>t.Course=null!);  // ↳ Unvollständiger Spielstand.
         Bad("Schwung über 60 Promille",t=>t.Drift[good]=61);  // ↳ Zu große Bewegung.
         Bad("Schwung einer unbekannten Ware",t=>t.Drift["gold"]=5);  // ↳ Ware gibt es nicht.
         Bad("Schwung für Eingekochtes",t=>t.Drift[recipe]=5);  // ↳ Eingekochtes hat keinen eigenen Kurs.
