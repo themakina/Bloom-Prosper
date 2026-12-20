@@ -600,6 +600,8 @@ So kommst du gut durch Guss und Hagel:
 
 **Kompost** · Öffne am Haus „Komposter am Haus“. Fehlen Geld, Reste oder Wasser, führt die Schaltfläche daneben zur passenden Übersicht.
 
+**In Entwicklung** · Wähle unter **Handel → Hofatlas** eine Karte und öffne **Integration**. Du siehst, welche Funktion die Karte hat, was noch fehlt und wie viele Einträge der ganzen Gruppe spielbar sind. Mit **Zur Karte** behältst du deine Suche. Suche zum Beispiel nach **Blütenfrost** und öffne **Blüten prüfen**, um die Folgen für deine Apfelbäume zu sehen.
+
 ### Welche Sorten kann ich anbauen?
 
 Öffne **Handel → Hofatlas → Sorten**. Mit **Nur im Spiel** siehst du die neun Obstsorten mit eigener Spielmechanik. Schalte den Filter aus, damit auch die 148 Saatgutnamen erscheinen. Suche nach „Vertus 2“ und wähle **Pflanze im Buch ansehen**. Das Pflanzenbuch öffnet den Wirsing.

@@ -4,6 +4,7 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 public partial class Hud  // ↳ Macht die tatsächliche Auswahl für die Bedienprobe lesbar.
 {  // ↳ Beginn des Lesezugriffs.
     internal bool SeedOfferMatches(string key,params BasketLine[] lines)=>shopping&&product==key&&shoppingList.SequenceEqual(lines);  // ↳ Prüft die tatsächliche Artikelauswahl und jede offene Listenposition.
+    internal int AtlasFreightPage=>routePage;  // ↳ Prüft den tatsächlich erreichten Logistikreiter nach dem Verlassen der Karte.
     internal string MeasuredLayer=>layers[climateLayer];  // ↳ Meldet die tatsächlich angezeigte Ebene der Standortkarte.
     internal string SelectedPlantEntry=>activeEntry;  // ↳ Liefert die gewählte Karte unabhängig von den anderen sichtbaren Treffern.
 }  // ↳ Ende des Lesezugriffs.
@@ -71,7 +72,37 @@ public partial class Main  // ↳ Definiert die Klasse Main
         }  // ↳ Ende beider Einkaufsproben.
         GD.Print("OK GRUNDKULTUR 3D · Harzfeuer F1 öffnet Tomatensaat, Delikett ohne Erbsenersatz, Liste, Entwurf und Geld unverändert");  // ↳ Bestätigt die geprüften Einkaufswege.
     }  // ↳ Ende der Sortenprobe.
-    IEnumerable<int> ContentChecks(){  // ↳ Definiert ContentChecks mit Rückgabetyp IEnumerable<int>
+    IEnumerable<int> ResourceChecks(){  // ↳ Ruft für jede vollständig integrierte Karte die belegte Aktion am geladenen Hof auf.
+        phase="Hofatlas und Integration";  // ↳ Ordnet auch einen fehlenden Treffer der richtigen Probe zu.
+        var farm=Valley.Create(263);farm.F.Money+=200;  // ↳ Der Prüfhof benötigt eine Küche und Platz für leere Gefäße.
+        Must(farm.Build("kitchen",new(4,3)).Ok,"Küche für die Integrationsprobe");  // ↳ Durchläuft die normale Bauprüfung.
+        var saved=ValleyStore.Encode(farm);  // ↳ Vor jeder Aktion gilt derselbe gültige Ausgangszustand.
+        var entries=ResourceRegister.Entries(Valley.Library,Valley.Content);  // ↳ Bestimmt die Prüfliste aus den tatsächlichen Karten.
+        int actions=0;  // ↳ Zählt erst nach dem Wechsel zum passenden Ziel.
+        foreach(var entry in entries.Where(e=>e.Level==8||e.Id=="tier.ziege")){  // ↳ Eine reine Katalogkarte bildet die Gegenprobe.
+            LoadWorld(ValleyStore.Decode(saved));yield return 0;  // ↳ Verhindert Übernahmen aus dem vorherigen Entwurf.
+            Open("shop");yield return 0;Hit("Hofatlas");yield return 0;yield return 0;  // ↳ Öffnet die normale Spielansicht aus dem Handel.
+            Hit("Alle Kataloge");yield return 0;  // ↳ Sucht auch Karten ohne ausführbare Spielmechanik.
+            var query=Ui.Widget<LineEdit>("atlas.query");  // ↳ Verwendet das echte Suchfeld und die unveränderliche Kennung.
+            query.Text=entry.Id;query.EmitSignal(LineEdit.SignalName.TextChanged,entry.Id);yield return 0;  // ↳ Stößt die Suche wie bei einer Eingabe an.
+            Hit("Eintrag "+entry.Id);yield return 0;Hit("Integration");yield return 0;  // ↳ Öffnet die Einzelansicht nach der Suche.
+            Must(Ui.HasAction("Zur Karte")&&!Ui.HasAction(entry.Access)&&query.Text==entry.Id,"Integrationsansicht "+entry.Id);  // ↳ Die verdeckte Aktion darf keinen Klick abfangen.
+            Hit("Zur Karte");yield return 0;  // ↳ Kehrt mit der bisherigen Auswahl zur Bedienung zurück.
+            Must(saved.SequenceEqual(ValleyStore.Encode(V))&&query.Text==entry.Id,"Lesen ohne Buchung "+entry.Id);  // ↳ Prüft auch den aktuellen Suchbegriff.
+            if(entry.Level<8){Must(entry.Access==""&&entry.Gaps.Contains("ohne Spielfunktion"),"Katalog bleibt gesperrt");continue;}  // ↳ Aus einem Eintrag entsteht kein Tierkauf.
+            Hit(entry.Access);yield return 0;  // ↳ Ruft die echte Schaltfläche über ihren angegebenen Zugang auf.
+            bool target=entry.Group switch{  // ↳ Prüft das erreichte Ziel unabhängig vom Text der Aktion.
+                "sort"=>Proposed(new(1,1)).Cultivar==entry.Id,  // ↳ Der Pflanzentwurf muss die gewählte Sorte tragen.
+                "pack"=>Panel=="shop"&&Ui.SeedOfferMatches(entry.Id,new BasketLine(entry.Id,1)),  // ↳ Der Fachmarkt erhält das Gebinde als Entwurf.
+                "rezept"=>Panel=="preserves"&&Selected==V.S.Workshops.Single().Id,  // ↳ Öffnet die vorhandene Küche.
+                "schaden"=>Panel=="ledger"&&Ui.ChainName=="frost"&&Ui.ChainFocus=="blossom",  // ↳ Das richtige Kettenglied bleibt auch ohne betroffenen Baum erreichbar.
+                _=>Panel=="freight"&&Ui.AtlasFreightPage==(entry.Id switch{"mittel.kompost"=>5,"dienst.runde"=>0,_=>1})};  // ↳ Komposter, Kühltechnik und Fahrt gehören zur Logistik.
+            Must(target&&saved.SequenceEqual(ValleyStore.Encode(V)),"Ziel ohne Buchung "+entry.Id);actions++;  // ↳ Die Vorschau allein darf nichts abbuchen.
+        }  // ↳ Ende der belegten Einzelwege.
+        GD.Print($"OK RESSOURCENWEGE · {actions} Karten nach Laden · Filter, Kataloggrenze und Blütenfrost");  // ↳ Nennt die tatsächlich geprüften Fälle.
+    }  // ↳ Ende der Bedienprobe.
+    IEnumerable<int> ContentChecks(){  // ↳ Bündelt die Bedienproben des Hofatlas.
+        foreach(var frame in ResourceChecks())yield return frame;  // ↳ Nutzt den bestehenden Inhaltslauf und die gesamte Spielprobe.
         if(!Testing)throw new InvalidOperationException("Nur im Testhof.");  // ↳ Lehnt die Eingabe mit InvalidOperationException ab, falls !Testing
         foreach(var frame in BaseSeedChecks())yield return frame;  // ↳ Prüft den Fachmarktweg für Sortenkarten.
         foreach(var frame in ReadingChecks())yield return frame;  // ↳ Prüft die Standortverknüpfungen vor dem Obst- und Küchenablauf.

@@ -246,6 +246,8 @@ public sealed class BloomContent  // ↳ Definiert die Klasse BloomContent
         Check(!battery.Playable,battery.Id);  // ↳ Eine zusätzliche Spielfunktion auf derselben Karte würde den Geräteeintrag überschreiben.
         battery.Dependencies=["modul.kalt","netz.pv"];  // ↳ Erst die Kühlzelle mit eigenem Solardach kann einen Speicher aufnehmen.
         Live(battery,"Refrigeration · Batteriespeicher");  // ↳ Der Einbau erfolgt in der Kühltechnik am Schuppen.
+        var frost=Groups["schaden"].Entries.Single(e=>e.Id=="schaden.frost");  // ↳ Die vorhandene Schadenskarte führt zum tatsächlichen Blütenverlust.
+        Live(frost,"Spätfrost · Blüten",Candidate==null?"native/TalTests/FrostTests.cs · Blossoms":"");  // ↳ Ein externer Prüfkatalog erbt keinen Nachweis des eingebetteten Bestands.
         Live(Groups["tier"].Entries.Single(e=>e.Id=="tier.huhn"),"Flock · coop");  // ↳ Ruft Live auf
         Live(Groups["werk"].Entries.Single(e=>e.Id=="werk.angel"),"Fishery · rod");  // ↳ Ruft Live auf
         Live(Groups["saat"].Entries.Single(e=>e.Id=="saat.jungapfel"),"OrchardTree");  // ↳ Ruft Live auf

@@ -52,6 +52,15 @@ static class ContentTests  // ↳ Definiert die Klasse ContentTests
     }  // ↳ Ende von Trial
     // Ressourcenregister (BP-115.05): acht Zustände je Karte, Integrationsquote, Herkunft und Absatz jeder Ware,
     // Dubletten. Gegenproben mit einer Ware ohne Karte und einer Ware ohne Absatz.
+    public static void ExportResources(bool verify){  // ↳ Erzeugt oder prüft die Tabelle nur bei ausdrücklichem Aufruf aus dem Projektstamm.
+        const string path="docs/Hofgarten/Ressourcen.tsv";  // ↳ Hält den Ausgabepfad fest, ohne ein beliebiges Ziel zu überschreiben.
+        var db=Valley.Library;var entries=ResourceRegister.Entries(db,Valley.Content);  // ↳ Nimmt dieselben Daten wie der Hofatlas.
+        ResourceRegister.Validate(entries,db,Valley.Content,Valley.Atlas);  // ↳ Verwirft ungültige Waren und doppelte Arten vor dem Schreiben.
+        var bytes=System.Text.Encoding.UTF8.GetBytes(ResourceRegister.Table(entries,db));  // ↳ Schreibt UTF-8 ohne plattformabhängige Vorzeichen.
+        if(!verify)File.WriteAllBytes(path,bytes);  // ↳ Im Prüfmodus bleibt die Datei unverändert.
+        if(!File.Exists(path)||!File.ReadAllBytes(path).SequenceEqual(bytes))throw new InvalidDataException(path+" mit --ressourcen neu erzeugen");  // ↳ Erkennt auch fehlende oder veraltete Zeilen.
+        Console.WriteLine($"OK {path} · {entries.Length} Karten");  // ↳ Nennt den überprüften Umfang.
+    }  // ↳ Ende der Tabellenausgabe.
     static void Register(BloomContent db){  // ↳ Definiert die Aktion Register
         var book=Valley.Content;  // ↳ Initialisiert book mit Valley.Content
         var register=ResourceRegister.Entries(db,book);  // ↳ Initialisiert register mit ResourceRegister.Entries(db,book)
@@ -67,10 +76,15 @@ static class ContentTests  // ↳ Definiert die Klasse ContentTests
             Ware("apple").Sinks.Contains("Verarbeitung")&&Ware("apple").Sinks.Contains("Markt")&&Ware("pflaumenmus").Origins.SequenceEqual(["Hofküche"])&&  // ↳ Sucht "Verarbeitung" in Ware("apple").Sinks
             Ware("plum").Sinks.Contains("Verarbeitung")&&Ware("quince").Sinks.Contains("Verarbeitung"),"Herkunft und Absatz");  // ↳ Sucht "Verarbeitung" in Ware("plum").Sinks
         var only=register.Where(e=>e.Group=="ware"&&e.Level<6).Select(e=>e.Name).ToArray();  // ↳ Initialisiert only mit ein Array aus register.Where(e=>e.Group=="ware"&&e…
-        Check(only.Contains("Ziegenmilch")&&only.Contains("Blütenhonig")&&register.Single(e=>e.Id=="tier.ziege").Gaps.SequenceEqual(["ohne Spielfunktion"]),"nur katalogisiert");  // ↳ Prüft „nur katalogisiert“
+        Check(only.Contains("Ziegenmilch")&&only.Contains("Blütenhonig")&&register.Single(e=>e.Id=="tier.ziege").Gaps.Contains("ohne Spielfunktion"),"nur katalogisiert");  // ↳ Prüft „nur katalogisiert“
         Check(register.Single(e=>e.Id=="tier.huhn").Level>=6&&register.All(e=>e.Level<8||e.Gaps.Length==0),"Zustände");  // ↳ Prüft „Zustände“
         var genera=ResourceRegister.SharedGenera(Valley.Atlas);  // ↳ Initialisiert genera mit ResourceRegister.SharedGenera(Valley.Atlas…
-        Check(genera.Any(g=>g.SequenceEqual(["Chili","Paprika"])),"Gattung mit mehreren Namen");  // ↳ Prüft „Gattung mit mehreren Namen“
+        Check(genera.Length==0&&new[]{"FL-010","FL-160","FL-029","FL-143","FL-153","FL-194"}.Select(id=>Valley.Atlas.Names[id].Taxon.Species).Where(n=>n!="").Distinct().Count()==6,"sechs Bezugsarten");  // ↳ Verhindert eine Rückkehr zur mehrdeutigen Sammelkarte.
+        var lines=ResourceRegister.Table(register,db).Split('\n',StringSplitOptions.RemoveEmptyEntries);  // ↳ Prüft die echte Tabellenansicht und ihre Zuordnung zu den Karten.
+        Check(lines.Length==register.Length+1&&lines.Skip(1).Select(l=>l.Split('\t')).Zip(register).All(p=>p.First.Length==15&&p.First[6]==p.Second.Id&&p.First[9]==p.Second.State&&p.First[10]==string.Join(", ",p.Second.Gaps)),"Ressourcentabelle");  // ↳ Jede Zeile zeigt Zustand und offene Punkte der richtigen Karte.
+        Check(register.All(e=>e.Level==8?e.Access!=""&&db.Cards[e.Id].Evidence!="":e.Gaps.Length>0)&&register.Single(e=>e.Id=="schaden.frost").Level==8,"Einzelbelege");  // ↳ Die grüne Stufe braucht einen eigenen Zugang und eine echte Prüfung.
+        Check(new ResourceQuota("","",3,2,1).Share(1)=="33,3 %"&&lines.SequenceEqual(ResourceRegister.Table(ResourceRegister.Entries(db,book),db).Split('\n',StringSplitOptions.RemoveEmptyEntries)),"stabile Quote");  // ↳ Prüft den Rundungsfall und eine unabhängige Neuerzeugung.
+        Console.WriteLine($"OK RESSOURCENTABELLE · {register.Length} Karten · {complete} mit Zugang und Beleg · sechs Bezugsarten");  // ↳ Der Bedienweg wird im Client getrennt geprüft.
         void Rejects(Catalog trial,string what){  // ↳ Definiert die lokale Funktion Rejects
             try{ResourceRegister.Validate(ResourceRegister.Entries(db,trial),db,trial,Valley.Atlas);}  // ↳ Beginnt den Abschnitt mit Fehlerbehandlung
             catch(InvalidDataException){return;}  // ↳ Behandelt InvalidDataException
@@ -80,7 +94,7 @@ static class ContentTests  // ↳ Definiert die Klasse ContentTests
         Rejects(new Catalog{Goods=new(book.Goods){["radish"]=new(){Name="Radieschen",Days=1}},Buyers=[]},"eine Ware ohne Absatz");  // ↳ Ruft Rejects auf
         Console.WriteLine($"OK RESSOURCENREGISTER · {register.Length} Karten in {quota.Length} Gruppen · {playable} spielbar ({100*playable/register.Length} %) · "+  // ↳ Gibt $"OK RESSOURCENREGISTER ·… aus
             $"{complete} vollständig integriert · {wares.Length} Waren mit Herkunft und Absatz · {only.Length} Waren nur katalogisiert · "+  // ↳ Ergänzt die Argumente von Console.WriteLine
-            $"{genera.Length} Gattungen mit mehreren Namen ({string.Join(", ",genera.Select(g=>string.Join("/",g)))}) · Gegenproben Ware ohne Karte und ohne Absatz");  // ↳ Ergänzt die Argumente von Console.WriteLine
+            $"{genera.Length} Gattungen mit mehreren Namen · Gegenproben Ware ohne Karte und ohne Absatz");  // ↳ Ergänzt die Argumente von Console.WriteLine
     }  // ↳ Ende von Register
     static void BaseSeeds(ContentCard[] cards){  // ↳ Zählt die exakten Verknüpfungen zu spielbaren Grundkulturen unabhängig von den Sortennamen.
         Dictionary<string,string> keys=[];  // ↳ Ordnet jeder geeigneten Sorte genau einen Saatartikel zu.
@@ -146,6 +160,7 @@ static class ContentTests  // ↳ Definiert die Klasse ContentTests
         Console.WriteLine($"OK Handstart · 32,00 EUR · Discovery · 3 Früchte · {Euro.Show(sale.Price)} direkt · {Euro.Show(v.F.Money)} Kasse · alternativ nach 3 Tagen verdorben");  // ↳ Gibt $"OK Handstart · 32,00 EUR ·… aus
         foreach(var (a,b,ab,ba) in new[]{("cox","bramley",false,true),("grieve","discovery",true,true),("cox","cox",false,false)}){  // ↳ Setzt Run fort
             v=Kitchen();Plant(v,loc,"sort."+a);Plant(v,second,"sort."+b);  // ↳ Setzt v auf Kitchen()
+            v=Reload(v);Check(v.At(loc)?.Cultivar=="sort."+a&&v.At(second)?.Cultivar=="sort."+b,"Sorten nach Laden");  // ↳ Erfasst beide Standorte und jede der vier belegten Apfelsorten nach dem Speicherwechsel.
             for(int i=0;i<7;i++)Next(v);  // ↳ Wiederholt den Schritt, solange i<7
             Check(v.Pair(v.At(loc)!)==ab&&v.Pair(v.At(second)!)==ba,"Pollen "+a+b);  // ↳ Prüft v.Pair(v.At(loc)!)==ab&&v.Pair(v…
             Check(!v.Pair(Design(new(11,10),"sort.grieve")),"Grenze");  // ↳ Prüft „Grenze“
@@ -182,7 +197,8 @@ static class ContentTests  // ↳ Definiert die Klasse ContentTests
             var c=r.Cooking!;string id=c.Preferred;string fruit=Valley.FruitOf(id).Key;  // ↳ Initialisiert c mit r.Cooking!
             sample.F.Bag[fruit][1]=c.Count;  // ↳ Setzt sample.F.Bag[fruit][1] auf c.Count
             sample.S.Lots.Add(new(sample.F.Next++,fruit,1,c.Count,sample.F.Day,sample.F.Day+db.Varieties[id].Orchard!.Keep-1){Cultivar=id});  // ↳ Ergänzt new(sample.F.Next++,fruit,1,c… in sample.S.Lots
-            Ok(sample.BuyPacks(r.Pack,1));  // ↳ Ruft Ok auf
+            Ok(sample.BuyPacks(r.Pack,1));  // ↳ Legt genau ein passendes Gefäß ins Regal.
+            sample=Reload(sample);Check(sample.Packs.Left(r.Pack)==1,"Gebinde nach Laden "+r.Pack);  // ↳ Jedes der verwendeten Gefäße muss vor seinem Verbrauch erhalten bleiben.
             var plan=sample.ForecastBatch(key,1);  // ↳ Initialisiert plan mit sample.ForecastBatch(key,1)
             Check(plan.OutputGrade==2&&plan.Origin==id,"passende Ernte");  // ↳ Prüft „passende Ernte“
             Work(sample,sample.Prepare(sample.S.Workshops.Single().Id,key,1));  // ↳ Ruft Work auf

@@ -7,9 +7,13 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 // Waren auf Herkunft und Absatz sowie den Katalog auf doppelte Ressourcen. Es legt kein zweites Register an.
 public sealed record ResourceEntry(string Id,string Name,string Group,int Level,string[] Origins,string[] Sinks,string[] Gaps)  // ↳ Definiert den Datensatz ResourceEntry
 {  // ↳ Beginn von ResourceEntry
+    public string Access {get;init;}="";  // ↳ Benennt das geprüfte Ziel auf der gewählten Karte, wenn ein eigener Bedienweg vorliegt.
     public string State=>ResourceRegister.States[Level-1];  // ↳ State liefert ResourceRegister.States[Level-1]
 }  // ↳ Ende von ResourceEntry
-public sealed record ResourceQuota(string Group,string Name,int Cards,int Playable,int Complete);  // ↳ Definiert den Datensatz ResourceQuota
+public sealed record ResourceQuota(string Group,string Name,int Cards,int Playable,int Complete)  // ↳ Hält die drei absoluten Werte der Gruppe für Spiel und Tabelle zusammen.
+{  // ↳ Berechnet beide Anteile mit demselben Nenner.
+    public string Share(int count)=>FormattableString.Invariant($"{100m*count/Cards:0.0} %").Replace('.',',');  // ↳ Eine Dezimalstelle und deutsches Komma gelten auch im automatischen Lauf.
+}  // ↳ Definiert den Datensatz ResourceQuota
 
 public static class ResourceRegister  // ↳ Definiert die Klasse ResourceRegister
 {  // ↳ Beginn von ResourceRegister
@@ -34,6 +38,15 @@ public static class ResourceRegister  // ↳ Definiert die Klasse ResourceRegist
         "tier"=>c.Section=="Fisch"?"Teich":"Tierhaltung",  // ↳ Für "tier" gilt je nach c.Section=="Fisch" entweder "Teich" oder "Tierhaltung"
         _=>null};  // ↳ Für _ gilt null
 
+    static string Access(ContentCard card)=>card switch{  // ↳ Für Stufe acht muss die Karte eine erreichbare Aktion und einen eigenen Funktionsbeleg haben.
+        {Orchard:not null}=>"Sorte planen",  // ↳ Öffnet den Entwurf für genau diese Obstsorte.
+        {Container:not null}=>"Gebinde kaufen",  // ↳ Der Kauf setzt eine Küche und Platz im Regal voraus.
+        {Cooking:not null}=>"An der Küche ansehen",  // ↳ Ohne Küche führt dieselbe Stelle zur Bauplanung.
+        {Id:"netz.akku" or "netz.pv" or "modul.kalt"}=>"Zur Kühltechnik",  // ↳ Alle drei Ausbauten benutzen den vorhandenen Reiter.
+        {Id:"dienst.runde"}=>"Dorfrunde planen",  // ↳ Den Transport stellt der Hof selbst zusammen.
+        {Id:"mittel.kompost"}=>"Zum Komposter",  // ↳ Öffnet die Verwertung.
+        {Id:"schaden.frost"}=>"Blüten prüfen",  // ↳ Zeigt die Wirkung der Frostnächte.
+        _=>""};  // ↳ Weder ein Bild noch ein allgemeiner Rückverweis genügt als Beleg.
     public static ResourceEntry[] Entries(BloomContent lib,Catalog book){  // ↳ Definiert Entries mit Rückgabetyp ResourceEntry[]
         var result=new List<ResourceEntry>();  // ↳ Initialisiert result mit ein neues Objekt vom Typ List<ResourceEntry>
         foreach(var c in lib.Cards.Values.OrderBy(c=>c.Category,StringComparer.Ordinal).ThenBy(c=>c.Id,StringComparer.Ordinal)){  // ↳ Verarbeitet jedes c aus lib.Cards.Values.OrderBy(c=>c.Category…
@@ -42,7 +55,10 @@ public static class ResourceRegister  // ↳ Definiert die Klasse ResourceRegist
             if(!Reached(c,0))level=0;  // ↳ Setzt level auf 0, falls !Reached(c,0)
             string[] origins=[],sinks=[];  // ↳ Legt origins, sinks vom Typ string[] an
             var gaps=new List<string>();  // ↳ Initialisiert gaps mit ein neues Objekt vom Typ List<string>
-            if(!c.Playable)gaps.Add("ohne Spielfunktion");  // ↳ Ergänzt "ohne Spielfunktion" in gaps, falls !c.Playable
+            string access=Access(c);  // ↳ Der Bedienweg gehört zur Karte und hängt nicht vom aktuell geladenen Hof ab.
+            if(!c.Playable)gaps.Add("ohne Spielfunktion");  // ↳ Eine Katalogkarte verspricht noch keinen Kauf oder Anbau.
+            if(level<7||string.IsNullOrWhiteSpace(c.Evidence))gaps.Add("Funktionsbeleg fehlt");  // ↳ Auch spielbare Karten können noch ohne eigenen Nachweis sein.
+            if(level==7&&access=="")gaps.Add("Bedienweg offen");  // ↳ Ein isolierter Kerntest genügt nicht zur vollständigen Integration.
             if(c.Category=="ware"&&book.Goods.TryGetValue(c.Key,out var good)){  // ↳ Führt den Zweig aus, wenn c.Category=="ware"&&book.Goods…
                 origins=c.Links.Select(l=>lib.Cards.GetValueOrDefault(l)).Where(x=>x is {Playable:true})  // ↳ Setzt origins auf ein Array aus c.Links.Select(l=>lib.Cards…
                     .Select(x=>Producer(x!)).OfType<string>().Distinct().ToArray();  // ↳ Ergänzt die Argumente von c.Links.Select(l=>lib.Cards…
@@ -55,7 +71,7 @@ public static class ResourceRegister  // ↳ Definiert die Klasse ResourceRegist
                 if(sinks.Length==0)gaps.Add("ohne Absatz");  // ↳ Ergänzt "ohne Absatz" in gaps, falls sinks.Length==0
             }  // ↳ Ende von Bedingung c.Category=="ware"&&book.Goods…
             if(level==7&&gaps.Count==0)level=8;  // ↳ Setzt level auf 8, falls level==7&&gaps.Count==0
-            result.Add(new(c.Id,c.Name,c.Category,Math.Max(level,1),origins,sinks,gaps.ToArray()));  // ↳ Ergänzt new(c.Id,c.Name,c.Category,Math… in result
+            result.Add(new(c.Id,c.Name,c.Category,Math.Max(level,1),origins,sinks,gaps.ToArray()){Access=access});  // ↳ Ergänzt new(c.Id,c.Name,c.Category,Math… in result
         }  // ↳ Ende von Schleife über lib.Cards.Values.OrderBy(c…
         return result.ToArray();  // ↳ Liefert ein Array aus result
     }  // ↳ Ende von Entries
@@ -64,7 +80,20 @@ public static class ResourceRegister  // ↳ Definiert die Klasse ResourceRegist
         entries.GroupBy(e=>e.Group).OrderBy(g=>g.Key,StringComparer.Ordinal)  // ↳ Ruft ToArray auf
             .Select(g=>new ResourceQuota(g.Key,lib.Groups[g.Key].Name,g.Count(),g.Count(e=>e.Level>=6),g.Count(e=>e.Level==8))).ToArray();  // ↳ Ergänzt die Argumente von entries.GroupBy(e=>e.Group)…
 
-    // Gattungen, die mehrere Namen ohne eigene Art tragen (etwa Chili und Paprika als Capsicum). Kulturformen einer Art
+    public static string Table(ResourceEntry[] entries,BloomContent lib){  // ↳ Gibt für jede Atlas-ID genau eine Zeile einschließlich der Quote ihrer Gruppe aus.
+        var groups=Quota(entries,lib).ToDictionary(g=>g.Group);  // ↳ Alle Karten der Gruppe zählen auch bei einer eingeschränkten Suche.
+        var text=new System.Text.StringBuilder("Gruppe\tKarten\tSpielbar\tSpielbar in %\tVollständig\tIntegriert in %\tID\tKarte\tStufe\tZustand\tOffen\tHerkunft\tAbsatz\tBedienweg\tBeleg\n");  // ↳ Für den Vergleich bleiben Reihenfolge und Zeilenenden fest.
+        foreach(var e in entries){  // ↳ Entries liefert Gruppen und IDs in sprachunabhängiger Reihenfolge.
+            var g=groups[e.Group];  // ↳ Zähler und Quoten beziehen sich auf denselben Kartenbestand.
+            string[] cells=[g.Name,g.Cards.ToString(),g.Playable.ToString(),g.Share(g.Playable),g.Complete.ToString(),g.Share(g.Complete),e.Id,e.Name,e.Level.ToString(),e.State,  // ↳ Zeigt die absoluten Mengen neben den Anteilen.
+                string.Join(", ",e.Gaps),string.Join(", ",e.Origins),string.Join(", ",e.Sinks),e.Access,lib.Cards[e.Id].Evidence];  // ↳ Lücken und Verwendungswege bleiben auch ohne Spiel einsehbar.
+            if(cells.Any(c=>c.IndexOfAny(['\t','\r','\n'])>=0))throw new InvalidDataException("Ungültige Tabellenspalte bei "+e.Id);  // ↳ Keine Karte darf die Spalten oder nachfolgende Zeilen verschieben.
+            text.AppendJoin('\t',cells).Append('\n');  // ↳ Hält die Ausgabe unter Windows und Linux vergleichbar.
+        }  // ↳ Ende der Kartenliste.
+        return text.ToString();  // ↳ Erst nach vollständiger Prüfung darf die Ausgabe geschrieben werden.
+    }  // ↳ Ende des Tabellenexports.
+
+    // Gattungen, die mehrere Namen ohne eigene Art tragen. Kulturformen einer Art
     // sind gewollt und zählen nicht.
     public static string[][] SharedGenera(PlantAtlas plants)=>  // ↳ SharedGenera liefert ein Array aus plants.Names.Values.Where(n=>n.Rank=…
         plants.Names.Values.Where(n=>n.Rank=="Gattung / Gruppe").GroupBy(n=>n.Taxon.Latin)  // ↳ Ruft ToArray auf
