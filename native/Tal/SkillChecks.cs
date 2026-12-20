@@ -84,7 +84,7 @@ public partial class Main  // ↳ Ergänzt Main um die Proben der Fertigkeiten
         Must(cook.BuyPacks(roester.Pack,1).Ok,"Glas kaufen");  // ↳ Ein passendes Glas.
         LoadWorld(cook);Open("preserves");Selected=stove;yield return 0;  // ↳ Hofküche öffnen wie über den Weg der Freischaltung.
         int page=Array.IndexOf(Valley.Library.Recipes.Keys.ToArray(),"zwetschgenroester")/2;  // ↳ Seite der Obsternte mit dem Rezept.
-        for(int i=0;i<=page;i++){Hit("Apfelrezepte");yield return 0;}  // ↳ Blättert wie ein Spieler bis zum Rezept.
+        for(int i=0;i<=(Valley.Library.Recipes.Count+1)/2&&!Ui.HasAction("Sperre zwetschgenroester 1");i++){Hit("Apfelrezepte");yield return 0;}  // ↳ Blättert wie ein Spieler bis zum Rezept, auch wenn ein früherer Besuch die Obsternte auf einer anderen Seite verlassen hat.
         Must(Ui.HasAction("Sperre zwetschgenroester 1")&&!Ui.HasAction("Kochen zwetschgenroester 1")&&V.CheckCooking(stove,"zwetschgenroester",1).Block.StartsWith("Hausrezept · "),"Röster vor Küche Stufe 2 gesperrt");  // ↳ Nur der Grund.
         controls=Ui.AuditPremium();  // ↳ Küche mit gesperrtem Rezept ohne Überlagerung.
         V.S.Skills=new(){Since=V.F.Day,Points={["kueche"]=SkillBook.Need[2]},Reached={["kueche"]=[V.F.Day,V.F.Day]}};yield return 0;  // ↳ Küche Stufe 2 wie nach vielen Gläsern.
