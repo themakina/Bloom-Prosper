@@ -529,6 +529,7 @@ static class HallTests  // ↳ Definiert die Klasse HallTests
     // in dem der erste Dorfkunde genau einen Artikel der Saison wünscht und als reichster Haushalt die Regenstation kauft.
     // Sein Etat reicht für den Aufbruch, nach dem Bauteilkauf aber nicht mehr für den Artikel. Der Etat der Centproben
     // bleibt unter der Obergrenze des Haushaltsbuchs, und auch mit ihm bleibt der Haushalt der reichste Bauteilkäufer.
+    // Zuletzt muss der nächste Besuch desselben Haushalts mit dem Geldeingang bezahlbar sein, sonst gilt das nächste Tal.
     static uint ReserveValley(){  // ↳ Liefert den Startwert des Prüftals.
         for(uint seed=49;seed<600;seed++){  // ↳ Durchsucht die Täler in fester Reihenfolge.
             var v=Valley.Create(seed);v.F.Money=200;  // ↳ Dieselbe Ausgangslage wie in der Probe.
@@ -540,10 +541,26 @@ static class HallTests  // ↳ Definiert die Klasse HallTests
             if(a.Wallet-price<Valley.VillageReserve||a.Wallet-parts.Price-price>=Valley.VillageReserve)continue;  // ↳ Aufbruch ja, Kauf nach den Bauteilen nein.
             if(Valley.VillageReserve+parts.Price+price>HouseholdBook.Purse)continue;  // ↳ Der Etat der Centproben bleibt im gültigen Haushaltsbuch.
             a.Wallet=Valley.VillageReserve+parts.Price+price-.01m;  // ↳ Knappster Etat der beiden Centproben.
-            if(v.Buyback(v.Pump.Id).Buyer==who)return seed;  // ↳ Auch mit diesem Etat bleibt der Haushalt der reichste Bauteilkäufer.
+            if(v.Buyback(v.Pump.Id).Buyer==who&&SecondVisit(seed))return seed;  // ↳ Auch mit diesem Etat bleibt der Haushalt der reichste Bauteilkäufer.
         }  // ↳ Ende der Suche.
         throw new InvalidOperationException("Kein Prüftal für die Lebensmittelreserve");  // ↳ Meldet eine Lücke, statt eine andere Lage zu prüfen.
     }  // ↳ Ende von ReserveValley
+    // Spielt den natürlichen Fall der Probe bis zum nächsten Vormittagsbesuch desselben Haushalts vor. Neue Artikel verschieben
+    // auch diesen Wunsch. Das Tal taugt nur, wenn Ware und Geld dann für den ganzen Korb reichen, ohne die Reserve anzugreifen.
+    static bool SecondVisit(uint seed){  // ↳ Liefert true, wenn der zweite Einkauf in diesem Tal bezahlbar ist.
+        var v=Valley.Create(seed);v.F.Money=200;  // ↳ Dieselbe Ausgangslage wie in der Probe.
+        Accept(v.Build("pump",new(0,0)));int id=v.Pump!.Id;  // ↳ Die Regenstation für den Bauteilkauf.
+        var (who,wanted)=v.VillageVisit(0);  // ↳ Erster vorgesehener Käufer mit seinem Tageswunsch.
+        Accept(v.SaveBasket([new(wanted.Single(),1)]));  // ↳ Dieselbe Einkaufsliste wie in der Probe.
+        v.F.Minutes=Valley.VillageShoppingTimes[0]-.5;  // ↳ Kurz vor dem regulären Aufbruch.
+        Wait(v,()=>v.TillPlace(who)==0&&v.GuestOf(who) is {Served:>0});  // ↳ Ware an der Kasse, Zahlung offen.
+        var sale=v.Buyback(id);if(sale.Buyer!=who||!v.SellParts(sale).Ok)return false;  // ↳ Derselbe Haushalt kauft die Bauteile.
+        Wait(v,()=>v.GuestOf(who) is {Leaving:true});Wait(v,()=>v.GuestOf(who)==null);  // ↳ Kasse und Heimweg wie in der Probe.
+        do{Accept(v.Finish());}while(v.F.Day<16&&v.VillageVisit(0).Household!=who);  // ↳ Normale Tagesabschlüsse bis zum nächsten Besuch.
+        var next=v.VillageVisit(0);var basket=next.Wanted.Where(v.InSeason).ToArray();  // ↳ Der nächste Korb mit Ware der Saison.
+        decimal due=basket.Sum(k=>v.ShelfPrice(k,1));  // ↳ Regalpreise wie bei der späteren Zahlung.
+        return next.Household==who&&due>0&&v.S.People[who].Wallet-due>=Valley.VillageReserve&&basket.All(k=>v.OnShelf(k)>0);  // ↳ Dieselbe Bedingung wie die Probe.
+    }  // ↳ Ende von SecondVisit
     static void VillageFoodReserve(){  // ↳ Zwischen Regal und Kasse kann derselbe Haushalt noch Bauteile vom Hof kaufen.
         uint seed=ReserveValley();  // ↳ Erstes passendes Tal ab 49.
         foreach(decimal? margin in new decimal?[]{0m,null,-.01m}){  // ↳ Prüft die exakte Grenze, den unveränderten Dorfetat und einen fehlenden Cent.
