@@ -1517,7 +1517,7 @@ Kauft ein Haushalt länger als 10 Tage nichts, ruht eine Stufe. Nach mehr als 28
 
 ## Den Tag planen
 
-Öffne **Esc → Bloom Intelligence → Tagesplanung**. Wähle eine Pflegerunde oder ein Ziel für das Dorf. Die Bewohner kehren nachts heim. Eine laufende Abholung hat Vorrang. Mit **Bloom Dynamics → Täglich automatisch** wählt die Simulation bei Mitternacht ein neues Tagesziel.
+Öffne **Esc → Bloom Intelligence → Tagesplanung**. Wähle eine Pflegerunde oder ein Ziel für das Dorf. Die Bewohner kehren nachts heim. Eine laufende Abholung hat Vorrang. Wähle unter **Bereiche → Bloom Dynamics** den Modus **Täglich automatisch** und **Tagesentscheid erlauben**, damit das Dorf zu Beginn des nächsten Tages ein Ziel festlegt. Bei mehreren Möglichkeiten darf der lokale Dienst den Plan einmal automatisch prüfen. Ein bereits bestätigtes Ziel bleibt beim Laden erhalten. Möchtest du es ändern, öffne **Tagesplanung → Dorfleben planen** und bestätige die neue Wahl mit **Tagesplan übernehmen**.
 
 **Lohnt sich die nächste Aussaat?** · Öffne **Hofbuch → Übersicht → Absatz**. Dein gemerkter Saatplan steht vor den bepflanzten Beeten. Pro Kultur und Güte siehst du den heutigen Preis für das erste Stück, freie Mengen im Haus und im Kühllager sowie die heutigen Einkäufe für die Dorfvorräte. Prüfe Frist, Güte und Stückzahl einer Anfrage. Eine frühe Frist oder eine andere Güte kann den Verkauf verhindern. Der spätere Preis bleibt offen.
 
