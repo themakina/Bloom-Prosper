@@ -141,6 +141,7 @@ public sealed class State  // ↳ Definiert die Klasse State
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public FrostLedger? Frost;  // ↳ Legt Frost vom Typ FrostLedger? an
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public HeatLedger? Heat;  // ↳ Legt Heat vom Typ HeatLedger? an
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public DownpourLedger? Downpour;  // ↳ Legt Downpour vom Typ DownpourLedger? an
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public WeatherStation? Station;  // ↳ Eigene Wetterstation mit Rückschau, fehlt bei Höfen ohne Station (BP-103.17).
 }  // ↳ Ende von State
 public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 {  // ↳ Beginn von Valley

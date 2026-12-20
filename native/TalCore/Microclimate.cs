@@ -152,6 +152,13 @@ public sealed partial class ClimateGrid  // ↳ Definiert die Klasse ClimateGrid
         return false;  // ↳ Liefert false
     }  // ↳ Ende von Shaded
 
+    // BP-103.13 · Anteil der Sonnenstrahlung je Wetter und Lufttemperatur des offenen Tals ohne Ort: Jahreslauf,
+    // Tageslaune und Bewölkung. At ergänzt die Lage des Felds, die Talprognose (WeatherStation.cs) sagt genau diesen
+    // Wert für den nächsten Tag an. Die Summe läuft in derselben Reihenfolge wie zuvor in At, das Hofklima bleibt gleich.
+    internal static float Flux(string weather)=>weather switch{"sun"=>1,"cloud"=>.66f,"rain"=>.39f,"mist"=>.48f,_=>.32f};  // ↳ Sonne voll, Wolken, Nebel und Regen schwächer.
+    internal static float ValleyAir(uint seed,int day,float year,float flux)=>  // ↳ Lufttemperatur des Tals für Tag und Sonnenjahr.
+        11.75f+12.8f*Sin((year-.125f)*Tau)+6*(Wind.Noise(seed,day,42)-.5f)+3.6f*(flux-.64f);  // ↳ Jahreslauf, Tageslaune aus Kanal 42 und Bewölkung.
+
     internal static SoilKind GroundAt(uint seed,Cell p)  // ↳ GroundAt liefert (SoilKind)(int)(Wind.Noise(seed,(p.X+36)/6…
         =>(SoilKind)(int)(Wind.Noise(seed,(p.X+36)/6,(p.Z+36)/6,79)*4);  // ↳ Bestimmt das Ergebnis aus (SoilKind)(int)(Wind.Noise(seed,(p.X+36)/6…
 
@@ -180,12 +187,12 @@ public sealed partial class ClimateGrid  // ↳ Definiert die Klasse ClimateGrid
             xLight+=ray.X/Steps;zLight+=ray.Z/Steps;  // ↳ Ergänzt xLight um ray.X/Steps
         }  // ↳ Ende von Schleife über sunlight
         float shade=1-hours/noon.Hours;  // ↳ Initialisiert shade mit 1-hours/noon.Hours
-        float flux=f.Weather switch{"sun"=>1,"cloud"=>.66f,"rain"=>.39f,"mist"=>.48f,_=>.32f};  // ↳ Initialisiert flux mit den passenden Fall für f.Weather
+        float flux=Flux(f.Weather);  // ↳ Anteil der Sonnenstrahlung beim heutigen Wetter, wie in der Talprognose.
         float light=flux*hours*(glass?.87f:1f);  // ↳ Initialisiert light mit flux*hours*(glass?.87f:1f)
         float rain=f.Weather=="rain"?4+16*Wind.Noise(seed,day,87):0;  // ↳ Initialisiert rain mit je nach f.Weather=="rain" entweder 4+16*Wind.Noise… oder 0
         float breeze=wind.Speed;  // ↳ Initialisiert breeze mit wind.Speed
-        float air=11.75f+12.8f*Sin((noon.Year-.125f)*Tau)+6*(Wind.Noise(seed,day,42)-.5f)  // ↳ Initialisiert air mit 11.75f+12.8f*Sin((noon.Year-.125f)*Tau)+6*…
-            +3.6f*(flux-.64f)-.11f*h+1.84f*paving-1.61f*damp-2.12f*shade;  // ↳ Ergänzt den Wert für air
+        float air=ValleyAir(seed,day,noon.Year,flux)  // ↳ Beginnt mit der Luft des offenen Tals, die auch die Talprognose ansagt.
+            -.11f*h+1.84f*paving-1.61f*damp-2.12f*shade;  // ↳ Ergänzt Höhe, Pflaster, Wassernähe und Schatten des Felds.
         if(f.Weather=="snow")air=Min(-1,air);  // ↳ Setzt air auf Min(-1,air), falls f.Weather=="snow"
         if(glass)air+=4.6f+light*.28f;  // ↳ Ergänzt air um 4.6f+light*.28f, falls glass
         float humidity=Math.Clamp(61+15*damp+10*shade+24*(1-flux)-.94f*(air-13)-1.3f*breeze+(glass?9:0),22,99);  // ↳ Initialisiert humidity mit den begrenzten Wert aus (61+15*damp+10*shade+24*(1-flux)-.94f*…

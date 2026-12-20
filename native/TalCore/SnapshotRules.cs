@@ -124,6 +124,7 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
         Require(s.Frost==null||s.Frost.Valid(s.Farm.Day,s.Farm.Next),"Spätfrost, Vlies oder Blütenfrost");  // ↳ Prüft „Spätfrost, Vlies oder Blütenfrost“
         Require(s.Heat==null||s.Heat.Valid(s.Farm.Day),"Hitzetage am Hof");  // ↳ Prüft „Hitzetage am Hof“
         Require(s.Downpour==null||s.Downpour.Valid(s.Farm.Day,s.Farm.Next),"Gewittergüsse oder Hagelnetze am Hof");  // ↳ Prüft „Gewittergüsse oder Hagelnetze am Hof“
+        Require(s.Station==null||s.Station.Valid(s.Farm.Day,s.Farm.Next),"Wetterstation, Talprognose oder Rückschau");  // ↳ Prüft Standort, offene Ansage und Einträge der Wetterstation.
         ValidatePeople(valley, original, sites);  // ↳ Ruft ValidatePeople auf
         return valley;  // ↳ Liefert valley
     }  // ↳ Ende von Validate

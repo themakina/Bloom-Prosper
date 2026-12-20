@@ -201,6 +201,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             foreach(var entry in Valley.Library.Varieties.Values)  // ↳ Verarbeitet jedes entry aus Valley.Library.Varieties.Values
                 index.Add(new(entry.Name,Valley.FruitOf(entry.Id).Tree[..^4]+"sorte",$"{Valley.FruitOf(entry.Id).Name} Obstbaum Baumschule",2,()=>OpenCatalog(entry.Id)));  // ↳ Ergänzt new(entry.Name,Valley.FruitOf… in index
             index.Add(new("Der Talbote","Marktbericht und Wetter","Zeitung Dorfpreis Tagespreis",1,()=>App.Open("paper")));  // ↳ Ergänzt new("Der Talbote","Marktbericht… in index
+            index.Add(new("Wetterstation","Talprognose und eigene Messung","Wetter Temperatur Prognose Vorhersage Thermometer Messung Abweichung Grad",1,()=>App.Open("sky")));  // ↳ Führt zur Wetterstation (BP-103.17).
             index.Add(new("Hofrat","Handgriffe für heute","Berater Wasser Pflege",1,()=>Explain("",5)));  // ↳ Ergänzt new("Hofrat","Handgriffe für… in index
             index.Add(new("Fotomodus","Ohne Bedienleiste · F10","Kamera Ansicht",1,()=>App.SwitchPhoto()));  // ↳ Ergänzt new("Fotomodus","Ohne… in index
             index.Add(new("Spielhilfe","Bedienung   ·   F1","Anleitung Tutorial",1,()=>App.Open("help")));  // ↳ Ergänzt new("Spielhilfe","Bedienung ·… in index
