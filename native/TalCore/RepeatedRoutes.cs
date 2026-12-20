@@ -58,7 +58,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         var entry=RouteBook.SingleOrDefault(x=>x.Id==id);  // ↳ Initialisiert entry mit RouteBook.SingleOrDefault(x=>x.Id==id)
         if(entry==null||entry!=FindRoute(offer.Options))return No("Vorlage oder Ladung hat sich geändert.");  // ↳ Meldet die Ablehnung „Vorlage oder Ladung hat sich geändert.“, falls entry==null||entry!=FindRoute(offer…
         var result=Send(offer);  // ↳ Initialisiert result mit Send(offer)
-        if(result.Ok)Trip!.Sheet=id;  // ↳ Setzt Trip!.Sheet auf id, falls result.Ok
+        if(result.Ok){Trip!.Sheet=id;RememberFreight();}  // ↳ Die gerade geprüfte Vorlage wird erst nach erfolgreichem Versand Teil der Zusage.
         return result;  // ↳ Liefert result
     }  // ↳ Ende von SendPlan
     void PostRoute(Freight f,int units,decimal due,bool completed){  // ↳ Definiert die Aktion PostRoute

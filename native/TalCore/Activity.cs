@@ -286,6 +286,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     void Halt(bool staff,bool chosen){  // ↳ Definiert die Aktion Halt
         if(!staff)S.Earth=null;  // ↳ Setzt S.Earth auf null, falls !staff
         var a=staff?Helper:Player;  // ↳ Initialisiert a mit je nach staff entweder Helper oder Player
+        if((confirmedFreight?.Actor==a.Id||Trip?.Actor==a.Id)&&!CheckFreightStep())return;  // ↳ Beim Stopp nur die tatsächlich vereinbarten Empfänger freigeben.
         if(StopCollection(a))return;  // ↳ Beendet den Aufruf, falls StopCollection(a)
         if(Trip is {} f&&f.Actor==a.Id){  // ↳ Führt den Zweig aus, wenn Trip is {} f&&f.Actor==a.Id
             StopFreight(f);Say(f.Loaded?"Restladung wird zum Abholort zurückgetragen.":"Ladung freigegeben.");return;  // ↳ Ruft StopFreight mit f auf
@@ -651,6 +652,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             if(a.Jobs.FirstOrDefault() is {Tool:"sell"} selling&&selling.Goal==a.At)Revision++;  // ↳ Erhöht Revision um eins, falls a.Jobs.FirstOrDefault() is {Tool:"sell"}…
             dt-=used;  // ↳ Zieht used von dt ab
         }  // ↳ Ende von Bedingung a.Next is Cell next
+        if(confirmedFreight?.Actor==a.Id&&(a.Jobs.Count!=1||!ReferenceEquals(a.Jobs[0],freightOrder))&&!CheckFreightStep())return;  // ↳ Nur bei fehlendem oder ausgetauschtem Auftrag vor dem Zugriff auf die Adresse prüfen.
         if(a.Jobs.Count==0){  // ↳ Führt den Zweig aus, wenn a.Jobs.Count==0
             if(a.Id<2)return;  // ↳ Beendet den Aufruf, falls a.Id<2
             // BP-024.06 · Die Pause endet innerhalb des Zeitfensters. Nur die Restzeit gehört zum nächsten Besuch.
@@ -703,8 +705,11 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(j.Tool is "sell" or "handout"&&S.People[j.Buyer] is var b&&(b.Next!=null||b.Jobs.Count==0||b.At!=b.Jobs[0].Goal))return;  // ↳ Beendet den Aufruf, falls j.Tool is "sell" or "handout"&&S.People…
         a.Work+=dt*Rate(a,j);  // ↳ Ergänzt a.Work um dt*Rate(a,j)
         if(a.Work+1e-8<Length(j))return;  // ↳ Beendet den Aufruf, falls a.Work+1e-8<Length(j)
+        bool freight=Shipping(j.Tool);  // ↳ Der Vergleich läuft erst beim fertigen Handgriff und nicht je Bild oder Wegstück.
+        if(freight&&!CheckFreightStep())return;  // ↳ Vor Abholung, Entladung, Heimkehr und jeder Übergabe prüfen.
         int previous=S.Lots.Count;  // ↳ Initialisiert previous mit S.Lots.Count
         var result=CostedStep(a,j);a.Jobs.RemoveAt(0);a.Work=0;a.Road.Clear();Revision++;  // ↳ Initialisiert result mit CostedStep(a,j)
+        if(freight)RememberFreight();  // ↳ Nach dem Handgriff gilt nur noch der wirkliche Rest, auch bei verweigerter Übergabe.
         if(result.Ok)ReviewHonours();  // ↳ Ruft ReviewHonours auf, falls result.Ok
         if(result.Ok)a.Stain(j,F.Find(j.Id)?.Soil.Moisture??S.Water.OpenGround);  // ↳ Ruft a.Stain auf, falls result.Ok
         if(j.Tool=="sell")EndSale(a,j,result.Ok);  // ↳ Eine gescheiterte Übergabe beendet das Gespräch ohne Erlös.
@@ -722,6 +727,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     }  // ↳ Ende von Finish
     Result CloseDate(bool midnight){  // ↳ Definiert CloseDate mit Rückgabetyp Result
         if(!DealIntact)return No("Liefervertrag hat sich geändert. Bitte den letzten gültigen Hof laden.");  // ↳ Vor Lohn, Kühlung, Ware und Zahlung sämtliche Folgebuchungen anhalten.
+        if(midnight)CheckFreightStep();  // ↳ Vor Kühlung, Vertragsabholung und Verfall die gültige Ladung sicherstellen und den Tag in jedem Fall abschließen.
         StaffNight();  // ↳ Ruft StaffNight auf
         int season=F.Season;  // ↳ Initialisiert season mit F.Season
         // Whatever the day has earned is entered under its own date before the books turn.

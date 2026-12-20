@@ -545,6 +545,70 @@ static class PriceTests  // ↳ Definiert die Klasse PriceTests
         Check(!v.Selling&&v.Stock==1&&v.FreeForSale("apple",2)==0&&v.F.Money==cash+15.94m&&v.S.People[part.Buyer].Wallet==wallet-15.94m,"Abrechnung mit Teilsperre");  // ↳ Gesperrte Ware bleibt unberührt, beide Konten stimmen.
         Console.WriteLine("OK DORFMARKTPREIS · 8,10 + 7,84 + 7,58 €, Festpreis 24,30 €, nach Teilsperre 15,94 € nach Laden beidseitig gebucht");  // ↳ Kennzeichnet die Gegenprobe im Prüflauf.
     }  // ↳ Ende der Dorfmarktprobe.
+    static void FreightBorders(Valley sent){  // ↳ Nutzt die echte Apfeltour vor dem ersten Handgriff am Haus.
+        var initial=sent.Trip!.Lines.ToArray();decimal opening=sent.F.Money;  // ↳ Der erste Kunde hat noch keine Ware erhalten.
+        var wallets=sent.Buyers.ToDictionary(a=>a.Id,a=>a.Wallet);  // ↳ Prüft auch die getrennten Gegenkonten.
+        void NoPayment(Valley v){  // ↳ Sowohl vor dem Beladen als auch nach dem Rückweg bleibt alles im Haus.
+            Check(v.Trip==null&&!v.Busy&&v.Stock==6&&v.F.Money==opening&&v.Ledger.Sales==0&&v.Ledger.Turnover==0&&  // ↳ Keine Gutschrift ohne tatsächliche Übergabe.
+                v.Buyers.All(a=>a.Wallet==wallets[a.Id]&&a.Jobs.All(j=>j.Tool!="meet")),"Fremde Zahlung oder verwaiste Zusage");  // ↳ Alle ursprünglichen Empfänger müssen freigegeben werden.
+            CheckedReload(v,Check);  // ↳ Die Freigabe muss ohne nachträgliche Reparatur speicherbar sein.
+        }  // ↳ Ende der Kontenprüfung.
+        void RejectSlip(Valley v){  // ↳ Ein abweichender Ladeschein darf beim Speichern nicht zur neuen Grundlage werden.
+            try{ValleyStore.Encode(v);Check(false,"Fremde Ladungsphase gespeichert");}catch(InvalidDataException){}  // ↳ Nur die fachliche Ablehnung ist ein Erfolg.
+        }  // ↳ Ende der Speichergegenprobe.
+        foreach(Action<Freight> alter in new Action<Freight>[]{f=>f.Loaded=true,f=>f.Lines.Clear(),f=>f.Target=0,f=>f.Actor=1,f=>f.Sheet=999}){  // ↳ Ein Eingriff zwischen Versand und Abholung darf keine falsche Übergabe auslösen.
+            var v=CheckedReload(sent,Check);var ask=v.PlanFreight(new(0,Valley.Village,6));  // ↳ Die zweite Eingabe darf die aktive Zusage nicht ersetzen.
+            Check(!ask.CanStart&&!v.Send(ask).Ok&&v.Trip!.Lines.SequenceEqual(initial),"Zweite Fahrt vor der Beladung");  // ↳ Der erste Auftrag bleibt vollständig erhalten.
+            alter(v.Trip!);RejectSlip(v);  // ↳ Die gespeicherte Kontrollkopie bleibt unabhängig vom Eingriff.
+            for(int i=0;i<2000&&v.Trip!=null&&v.Stock==6;i++)v.Advance(.1);  // ↳ Simuliert auch den Fall einer verfrüht behaupteten Beladung.
+            Check(v.Stock==6&&v.F.Money==opening,"Beladung am Haus hat eine Übergabe bezahlt");  // ↳ Der erste Haushalt darf erst an seiner eigenen Tür bezahlen.
+            NoPayment(v);  // ↳ Eine nicht abgeholte Ladung braucht keinen Heimweg.
+        }  // ↳ Ende der Anfahrtsfälle.
+        var loaded=CheckedReload(sent,Check);  // ↳ Ein regulärer Auftrag kommt bis zur Abfahrt.
+        for(int i=0;i<2000&&loaded.Trip is {Loaded:false};i++)loaded.Advance(.1);  // ↳ Wartet auf die wirkliche Beladung.
+        Check(loaded.Trip is {Loaded:true,Returning:false},"Abfahrt mit sechs Äpfeln");  // ↳ Keine stille Stornierung eines gültigen Auftrags.
+        loaded=CheckedReload(loaded,Check);var cargo=loaded.Trip!.Lines;  // ↳ Die Zusage gilt auch nach dem Laden.
+        cargo[^1]=cargo[^1] with{Person=cargo[0].Person};loaded.Cancel();loaded.Cancel();  // ↳ Die falsche Adresse darf den letzten Haushalt nicht gebunden halten.
+        Check(loaded.Trip is {Returning:true} recall&&recall.Lines.SequenceEqual(initial),"Falsche Rückladung nach doppeltem Abbruch");  // ↳ Beide Empfänger und die unveränderte Menge gehören zum alten Beleg.
+        loaded=CheckedReload(loaded,Check);loaded.Trip!.Returning=false;RejectSlip(loaded);  // ↳ Ein Rückweg ist keine neue Verkaufserlaubnis.
+        for(int i=0;i<2000&&loaded.Trip!=null;i++)loaded.Advance(.1);  // ↳ Schließt die Rückgabe ab.
+        NoPayment(loaded);  // ↳ Kein Haushalt zahlt und die gesamte Ladung ist wieder frei.
+        var late=Valley.Create(263);Stock(late,"carp",1);Stock(late,"egg",1);  // ↳ Ein Stück verfällt heute Nacht, das andere bleibt haltbar.
+        Check(late.Finish().Ok&&late.S.Lots.Count(l=>l.Until==late.F.Day)==1,"Gemischte Restfrist");  // ↳ Nutzt die normalen Katalogfristen der beiden Waren.
+        var plan=late.PlanFreight(new(0,Valley.Village,2));  // ↳ Die Fahrt ist zu Beginn zeitlich noch möglich.
+        Check(plan.Count==2&&late.Send(plan).Ok,"Fracht vor dem Fristwechsel");  // ↳ Am Abend sollen noch beide Stücke unterwegs sein.
+        for(int i=0;i<2000&&late.Trip is {Loaded:false};i++)late.Advance(.1);  // ↳ Erst nach dem Beladen wird die Uhr an die Tagesgrenze gesetzt.
+        Check(late.Trip is {Loaded:true},"Beladung vor Tageswechsel");late.F.Minutes=1439.95;late.Advance(.1);  // ↳ Die echte Nacht muss das abgelaufene Stück aus der Rückladung entfernen.
+        late=CheckedReload(late,Check);  // ↳ Der gültige Rest ist der neue Bezug für die Heimfahrt.
+        for(int i=0;i<2000&&late.Trip!=null;i++)late.Advance(.1);  // ↳ Keine Wiederherstellung der verdorbenen Ware aus einer alten Zusage.
+        Check(late.Trip==null&&late.Stock==1&&late.S.Lots.Single().K=="egg"&&late.S.Spoiled==1&&late.Ledger.Sales==0,"Teilverdorbene Heimfahrt");  // ↳ Verfall genau einmal ohne Verkauf.
+        CheckedReload(late,Check);  // ↳ Die Schlussbilanz übersteht einen weiteren Neustart.
+        Console.WriteLine("OK TOURGRENZEN · Beladung, Ziel, Fahrer, Vorlage, Doppelstopp und Teilverfall ohne Scheinzahlung");  // ↳ Neuer Nachweis unabhängig von der bisherigen Centprüfung.
+    }  // ↳ Ende der Tourgrenzen.
+    static void FreightCommitment(Valley sent){  // ↳ Übt die laufende Dorfrunde unabhängig von der unveränderten Kontrollfahrt.
+        foreach(bool partial in new[]{false,true}){  // ↳ Beim zweiten Durchgang ist der erste Haushalt bereits vollständig beliefert.
+            var v=CheckedReload(sent,Check);  // ↳ Keine Änderung des unberührten Vergleichshofs.
+            for(int i=0;i<2000&&v.Trip!=null&&(partial?v.Stock==6:!v.Trip.Loaded);i++)v.Advance(.1);  // ↳ Hält nach dem Laden der Ware oder beim ersten bezahlten Halt an.
+            Check(v.Trip is {Loaded:true,Returning:false}&&v.Stock==(partial?1:6)&&v.Ledger.Turnover==(partial?37.81m:0),"Unveränderte erste Übergabe");  // ↳ Welt 263 liefert fünf Stück an Haushalt vier, dann eines an drei.
+            v=CheckedReload(v,Check);var cargo=v.Trip!.Lines;var agreed=cargo.ToArray();  // ↳ Prüft einen Eingriff nach dem Laden eines gültigen Spielstands.
+            decimal cash=v.F.Money,turnover=v.Ledger.Turnover;int stock=v.Stock,sales=v.Ledger.Sales;  // ↳ Alle bisher bezahlten Stücke bleiben abgeschlossen.
+            var wallets=v.Buyers.ToDictionary(a=>a.Id,a=>a.Wallet);  // ↳ Die Haushaltssummen getrennt vom Hof prüfen.
+            Check(cargo[^1] is {Person:3,Value:4.19m}&&cargo[0].Person==(partial?3:4),"Preisbelege der Apfeltour");  // ↳ Ein Reststück zu 4,19 Euro muss erkennbar sein.
+            cargo[0]=cargo[0] with{Value=cargo[0].Value+.01m};  // ↳ Erhöht den nächsten Zahlungsposten um einen Cent.
+            if(!partial)cargo[^1]=cargo[^1] with{Value=cargo[^1].Value-.01m};  // ↳ Die Gesamtsumme bleibt trotz zweier falscher Haushaltsbeträge unverändert.
+            try{ValleyStore.Encode(v);Check(false,"Geänderte Dorfrunde gespeichert");}  // ↳ Die bisherige Speicherprüfung muss weiterhin greifen.
+            catch(InvalidDataException){}  // ↳ Die Abweisung berechtigt nicht zur Zahlung während der laufenden Sitzung.
+            for(int i=0;i<2000&&v.Trip is {Returning:false};i++)v.Advance(.1);  // ↳ Übergabe ohne erneutes Laden tatsächlich versuchen.
+            Check(v.Trip is {Returning:true} back&&back.Lines.SequenceEqual(agreed)&&v.F.Money==cash&&v.Buyers.All(a=>a.Wallet==wallets[a.Id]),  // ↳ Eine unveränderte Gesamtsumme allein genügt nicht.
+                $"Geänderte Dorfrunde bezahlt · Rest {stock} · Hof {v.F.Money-cash} · Haushalt 4 {wallets[4]-v.S.People[4].Wallet} · Haushalt 3 {wallets[3]-v.S.People[3].Wallet}");  // ↳ Meldet die tatsächlichen Buchungen beim Fehllauf.
+            v=CheckedReload(v,Check);v.Cancel();v.Cancel();  // ↳ Mehrfaches Stoppen darf den Rückweg nicht neu beginnen.
+            for(int i=0;i<2000&&v.Trip!=null;i++)v.Advance(.1);  // ↳ Lagert nur noch nicht verkaufte Äpfel wieder ein.
+            v=CheckedReload(v,Check);  // ↳ Nach der Einlagerung darf keine zweite Gutschrift entstehen.
+            Check(v.Trip==null&&!v.Busy&&v.Stock==stock&&v.AvailableStock("apple",2)+v.AvailableStock("apple",0)==stock&&  // ↳ Der unveränderte Rest ist wieder frei.
+                v.F.Money==cash&&v.Ledger.Turnover==turnover&&v.Ledger.Sales==sales&&v.Buyers.All(a=>a.Wallet==wallets[a.Id]),"Rückladung oder Haushaltszahlung doppelt");  // ↳ Prüft Hof, Kundengelder und Verkaufsbuch.
+        }  // ↳ Ende der beiden abgewiesenen Preisänderungen.
+        Console.WriteLine("OK TOURPREISBINDUNG · 42,00 € unverändert aufgeteilt, Centverschiebung abgewiesen · 37,81 € bezahlt, 4,19 € Rest geschützt · Rückweg mit sechs und einem Stück nach Laden");  // ↳ Belegt beide Rückgaben getrennt von der positiven Referenzfahrt.
+    }  // ↳ Ende der Preisbindung für laufende Dorfrunden.
     static void FreightPrices(){  // ↳ Vergleicht zwei unterschiedlich gute Apfelchargen auf derselben Dorfrunde.
         var v=Valley.Create(263);  // ↳ Beginnt vor allen Verkäufen und ohne saisonalen Apfelaufschlag.
         foreach(int q in new[]{2,0}){  // ↳ Erzeugt zwei Chargen zu je drei Stück mit verschiedenen Güten.
@@ -571,6 +635,8 @@ static class PriceTests  // ↳ Definiert die Klasse PriceTests
         var altered=plan with{Lines=[..plan.Lines]};altered.Lines[^1]=altered.Lines[^1] with{Value=altered.Lines[^1].Value+.01m};  // ↳ Verändert nur den letzten Centbetrag der Vorschau.
         Check(v.FreightPriceParts(altered,0).Count==0&&!v.Send(altered).Ok&&v.FreightPriceParts(plan,-1).Count==0&&before.SequenceEqual(ValleyStore.Encode(v)),"Geänderte Runde ohne Wirkung");  // ↳ Eine überholte Tour darf auch keine einzelne Zeile mehr bestätigen.
         Check(v.Send(plan).Ok&&v.FreightPriceParts(plan,0).Count==0,"Reservierte Ware nicht erneut anbieten");  // ↳ Startet nur die ursprüngliche Tour.
+        FreightBorders(v);  // ↳ Prüft die Phasen unabhängig von der bestehenden Preisgegenprobe.
+        FreightCommitment(v);  // ↳ Prüft die Preisbindung nach dem Versand auf zwei geladenen Kopien.
         v=CheckedReload(v,Check);  // ↳ Lädt mit den reservierten Chargen und unveränderter Summe.
         for(int i=0;i<1000&&v.Trip!=null;i++)v.Advance(1/Valley.ClockRate);  // ↳ Wartet die tatsächlichen Übergaben in Spielminuten ab.
         Check(v.Trip==null&&v.Stock==0&&v.F.Money==cash+total&&v.Buyers.All(b=>wallets[b.Id]==b.Wallet),"Abrechnung je Haushalt");  // ↳ Gleicht Hofkasse, alle Gegenkonten und Bestand ab.

@@ -408,6 +408,213 @@ static class ShowTests  // ↳ Definiert die Klasse ShowTests
 
     // A farm variety with its own name counts like a named variety of the stock: five points
     // for the harvest of a line that carries its name on the day of the show.
+    static void ShowLotChoice(){  // ↳ Zwei Erbsenposten konkurrieren mit vier anderen Erzeugnissen derselben Schauklasse.
+        var v=Farm(7);var line=Bred(v,"pea",2);Yes(v.NameLine(line.Id,"Talperle"));  // ↳ Die benannte Linie ist bereits am Schautag anerkannt.
+        int premium=Supply(v,"pea",2),own=Supply(v,"pea",1);  // ↳ Die stärkere anonyme Charge wird zuerst eingelagert.
+        v.S.Lots[^1]=v.S.Lots[^1] with{Line=line.Id};  // ↳ Ausschließlich die zweite Ernte gehört zur Hofsorte.
+        Supply(v,"bean",2);Supply(v,"cucumber",2);Supply(v,"tomato",2);  // ↳ Die eigene Erbse muss außerhalb der drei Empfehlungen erreichbar bleiben.
+        int hidden=Supply(v,"pumpkin",2,traced:false);  // ↳ Auch eine Ware ohne Nachweis muss erreichbar und erklärt sein.
+        v=Reload(v);var before=ValleyStore.Encode(v);  // ↳ Die Wahl erfolgt aus einem tatsächlich wieder eingelesenen Bestand.
+        var fast=v.ShowCandidates("frucht");var lots=v.ShowLots("frucht");  // ↳ Beide Wege verwenden dieselben Freigaben.
+        Check(fast.Count==5&&fast.Single(p=>p.Lot.K=="pea").Lot.Id==premium&&lots.Count==6&&lots.Select(p=>p.Lot.Id).Distinct().Count()==6,"Eine Empfehlung je Kultur und alle sechs Chargen");  // ↳ Eine zweite Ernte darf nicht in der Gruppierung verloren gehen.
+        var target=lots.Single(p=>p.Lot.Id==own);  // ↳ Die aktive Nummer ist weder der Klassenrang noch die Herkunft.
+        Check(target.Ready&&target.Score is {Named:true,Grade:1,Fresh:100}&&v.StrainName(target.Lot.Line).Contains("Talperle")&&lots.Single(p=>p.Lot.Id==premium).Score.Total==target.Score.Total+10,"Hofsorte A hinter namenloser Premiumware");  // ↳ Fünf Namenspunkte gleichen die fünfzehn Gütepunkte nicht aus.
+        Check(!lots.Single(p=>p.Lot.Id==hidden).Ready&&v.ShowLots("unbekannt").Count==0&&before.SequenceEqual(ValleyStore.Encode(v)),"Vorschau mit gesperrtem Posten ohne Buchung");  // ↳ Auch ein ungültiger Klassenname bleibt folgenlos.
+        var changed=Reload(v);Yes(changed.CommitReview(changed.PlanReview(own,1)));  // ↳ Der Prüfplan sperrt die zuvor freie Nummer vor der Bestätigung.
+        var held=ValleyStore.Encode(changed);No(changed.EnterShow("frucht",own),"Prüfplan","Sperre nach Vorschau");  // ↳ Die Einreichung muss den aktuellen Bestand prüfen.
+        Check(held.SequenceEqual(ValleyStore.Encode(changed))&&changed.ShowLots("frucht").Single(p=>p.Lot.Id==own).Blocked.Contains("Prüfplan"),"Sperre wird erklärt und nicht übergangen");  // ↳ Es darf kein besserer Ersatzposten verbraucht werden.
+        var empty=Reload(v);Remove(empty,own);No(empty.EnterShow("frucht",own),"gehört nicht","Entfernte Charge");  // ↳ Eine veraltete Auswahl darf nie auf die andere Erbse wechseln.
+        Check(empty.FindLot(premium)!=null&&empty.ShowEntries.Count==0,"Kein Ersatz nach Entnahme");  // ↳ Der bessere Posten ist unverändert vorhanden.
+        decimal cash=v.F.Money;var others=v.S.Lots.Where(l=>l.Id!=own).ToArray();  // ↳ Alle fremden Posten einschließlich der namenlosen Erbse bleiben liegen.
+        Yes(v.EnterShow("frucht",own));  // ↳ Nur die ausgewählte Charge wird bestätigt.
+        Check(v.S.Lots.SequenceEqual(others)&&v.F.Money==cash&&v.ShowEntries.Single() is {Grade:1} entry&&entry.Lot==own&&entry.Line==line.Id&&v.ShowScoreOf(entry)==target.Score,"Nur das bestätigte Stück verbraucht");  // ↳ Bewertet wird die tatsächliche Hofsorte ohne Erlös.
+        v=Reload(v);var after=ValleyStore.Encode(v);  // ↳ Der Schutz gegen eine doppelte Abgabe gilt über das Laden hinaus.
+        No(v.EnterShow("frucht",own),"heute schon","Doppelklick");No(v.EnterShow("frucht",premium),"heute schon","Andere Charge gleicher Klasse");  // ↳ Die Begrenzung gilt je Klasse und Tag.
+        Check(after.SequenceEqual(ValleyStore.Encode(v))&&v.ShowEntries.Single().Lot==own,"Keine zweite Buchung");  // ↳ Die Ablehnung verändert weder Chronik noch Bestand.
+        var split=Farm(7);int source=Supply(split,"carrot",2);  // ↳ Ein Prüfplan kann die ursprüngliche Charge aufteilen.
+        split.F.Bag["carrot"][2]++;split.S.Lots[0]=split.S.Lots[0] with{N=2};  // ↳ Vor der Teilung liegen beide Stücke in einer einzigen Charge.
+        Yes(split.CommitReview(split.PlanReview(source,1)));int child=split.S.Lots.Single(l=>l.Parent==source).Id;  // ↳ Der gesperrte Teil hat eine eigene Nummer.
+        Yes(split.CommitReview(split.PlanReview(child,1)));split=Reload(split);  // ↳ Die Freigabe erhält die Teilnummer und den gemeinsamen Ursprung.
+        Yes(split.EnterShow("wurzel",child));split=Reload(split);  // ↳ Die Auswahl muss die Teilcharge verbrauchen.
+        Check(split.FindLot(child)==null&&split.FindLot(source)?.N==1&&split.ShowEntries.Single().Lot==source,"Teilnummer verbraucht, Herkunft dokumentiert");  // ↳ Die Chronik behält wie bisher die Ursprungsnummer.
+        foreach(int n in new[]{1,2}){  // ↳ Bei gleicher Fahrt wird einmal alles und einmal nur die Hälfte benötigt.
+            var route=Farm(7);int number=Supply(route,"carrot",2);  // ↳ Ein echter Auftrag reserviert genau ein Stück für die Dorfrunde.
+            route.F.Bag["carrot"][2]+=n-1;route.S.Lots[0]=route.S.Lots[0] with{N=n};  // ↳ Lagerbuch und Chargenmenge bleiben deckungsgleich.
+            Yes(route.Send(route.PlanFreight(new(0,Valley.Village,1,Lot:number))));  // ↳ Die Reservierung entsteht über den regulären Transportweg.
+            Check(route.ShowLots("wurzel").Single().Ready==(n==2),"Nur der freie Rest darf auf die Schau");  // ↳ Ein reserviertes Stück darf weder doppelt angeboten noch pauschal der ganze Posten gesperrt werden.
+            if(n==1)No(route.EnterShow("wurzel",number),"verplant","Vollständig gebundene Ware");  // ↳ Eine ausgeschöpfte Menge ist nicht verfügbar.
+            else Yes(route.EnterShow("wurzel",number));  // ↳ Ein freies Stück darf trotz einer Reservierung abgegeben werden.
+            route=Reload(route);Check(route.FindLot(number)?.N==1&&route.Trip!.Lines.Single().Lot==number&&route.ShowEntries.Count==n-1,"Reserviertes Stück nach Laden erhalten");  // ↳ Genau das benötigte Stück bleibt dem Auftrag zugeordnet.
+        }  // ↳ Ende der Reservierungsprobe.
+        Console.WriteLine("OK SCHAUPARTIE · sechs Chargen, Hofsorte A statt Premium, Sperre und Entnahme, Teilcharge, Reservierung, Laden und Doppelklick");  // ↳ Separater Nachweis für die Wahl außerhalb der Empfehlung.
+    }  // ↳ Ende der Kernprobe zur Dorfschau.
+    static void InnDays(){  // ↳ Die Einladung darf ausschließlich aus gebuchten Dorfrunden entstehen.
+        var v=Farm(7);v.F.Money=520;var own=Bred(v,"pea",2);var other=Bred(v,"pea",0);  // ↳ Zwei echte Linien derselben Kultur teilen eine Güte.
+        Yes(v.NameLine(own.Id,"Talperle"));Yes(v.NameLine(other.Id,"Schneeperle"));  // ↳ Auch eine andere benannte Linie darf nicht zählen.
+        int Pea(Valley farm,int line){  // ↳ Lagert je ein Stück mit dem tatsächlichen Linienbezug ein.
+            int id=Supply(farm,"pea",1);farm.S.Lots[^1]=farm.S.Lots[^1] with{Line=line};return id;  // ↳ Ein einzelnes Stück verschwindet bei seiner Übergabe ganz.
+        }  // ↳ Ende des Wareneingangs.
+        Yes(v.EnterShow("frucht",Pea(v,own.Id)));Yes(v.AnswerInn(v.PreviewInn(own.Id)!,true));  // ↳ Erst nach Annahme kommt ein Beitrag infrage.
+        int inn=v.Buyers.Single(a=>v.AddressOf(a.Id).Kind=="inn").Id,mask=1<<(inn-2);  // ↳ Weder der Firmenname noch der Bewohnername steuert das Ziel.
+        void Send(Valley farm,Shipment request){  // ↳ Jede Lieferung muss exakt den angebotenen Preis erzielen.
+            var plan=farm.PlanFreight(request);Check(plan.CanStart,plan.Reason);decimal cash=farm.F.Money;  // ↳ Auch Umlagerungen verwenden die normale Planung.
+            Work(farm,farm.Send(plan));Check(farm.F.Money==cash+plan.Value,"Nur tatsächlicher Erlös der Fahrt");  // ↳ Der Brief schenkt kein Geld.
+        }  // ↳ Ende der Preisgegenprobe.
+        var wrong=Reload(v);Send(wrong,new(0,Valley.Village,1,Lot:Pea(wrong,other.Id),Mask:mask));  // ↳ Richtige Adresse und falsche Linie.
+        Send(wrong,new(0,Valley.Village,1,Lot:Pea(wrong,own.Id),Mask:15^mask));  // ↳ Richtige Linie und fremdes Haus.
+        Check(wrong.InnLetters.Single().Days==0,"Andere Linie und anderes Haus");  // ↳ Beide Gegenproben bleiben ohne Beitrag.
+        var refused=Reload(v);Pea(refused,own.Id);Yes(refused.Send(refused.PlanFreight(refused.InnRoute(own.Id)!)));  // ↳ Die reine Zusage genügt nicht.
+        Until(refused,()=>refused.Trip!.Loaded);decimal money=refused.F.Money;refused.S.People[inn].Wallet=0;  // ↳ Die bereits beladene Tour erreicht einen zahlungsunfähigen Haushalt.
+        Until(refused,()=>refused.Trip==null);Check(refused.F.Money==money&&refused.Stock==1&&refused.InnLetters.Single().Days==0,"Verweigerte Übergabe mit Rückweg");  // ↳ Die Erbse bleibt im Lager.
+        var risk=Reload(v);Yes(risk.SignDeal(risk.DealQuote("pea")));Yes(risk.Finish());  // ↳ Erst am nächsten Tag reicht die Haltbarkeit bis zur Abholung.
+        Pea(risk,own.Id);var cargo=risk.PlanFreight(risk.InnRoute(own.Id)!);  // ↳ Die echte Nummer fließt in den Fristenvergleich ein.
+        Check(cargo.CanStart&&risk.FreightDealNote(cargo).Contains("Tag 10")&&risk.InnLetters.Single().Days==0,"Vertragsbedarf vor Tourbeginn");  // ↳ Die Vorschau zählt nicht als Beitrag.
+        Yes(risk.Build("kitchen",new(4,1)));Pea(risk,other.Id);  // ↳ Zwei einzelne Erbsen derselben Güte reichen für ein Gericht und fehlen danach beim Vertrag.
+        var prior=risk.CompareLot(cargo.Options.Lot);  // ↳ Der erste Posten der Küche ist die gewählte Hofsorte.
+        Check(prior.Cook is {Block:"",Need:2} pot&&pot.Lots.Distinct().Count()==2,"Zwei echte Herkünfte für das Gasthaus");  // ↳ Eine fehlende Zutat darf den Versuch nicht erklären.
+        FarmFixtures.Stock(risk,"pea",risk.Deal!.Units,2);  // ↳ Die andere Güte deckt die Abholung, ohne die angezeigten Kochzutaten zu ändern.
+        var fresh=risk.CompareLot(cargo.Options.Lot);  // ↳ Am gleichen Tag ist nur der bisherige Vertragshinweis überholt.
+        Check(risk.FreightDealNote(cargo)==""&&fresh.Cook is {Block:""} valid&&valid.Lots.SequenceEqual(prior.Cook!.Lots),"Neue Deckung bei gleicher Rezeptwahl");  // ↳ Die Kundschaft kann weiterhin denselben Posten erhalten.
+        var unchanged=ValleyStore.Encode(risk);  // ↳ Der abgewiesene Versuch darf keine Ware oder Arbeit binden.
+        Check(!risk.ConfirmLot(prior,"cook").Ok&&unchanged.SequenceEqual(ValleyStore.Encode(risk)),"Veraltete Warnung trotz identischer Zutaten");  // ↳ Eine neue Entscheidung ist nötig, wenn der angezeigte Vertragsbedarf entfällt.
+        Yes(risk.ConfirmLot(fresh,"cook"));  // ↳ Der aktualisierte Plan bleibt ausführbar.
+        Yes(v.Build("shed",new(4,3)));int depot=v.At(new(4,3))!.Id;Yes(v.Install(depot));Yes(v.ConfigureCold(depot,2,200));  // ↳ Die zweite Ernte geht über eine eigene Kühlzelle.
+        int cold=Pea(v,own.Id);Send(v,new(0,depot,1,Lot:cold));Check(v.InnLetters.Single().Days==0,"Umlagerung zählt nicht");  // ↳ Auch bei einem vollständigen Transport fehlt der Verkauf.
+        Pea(v,other.Id);Pea(v,own.Id);var mixed=new Shipment(0,Valley.Village,2,Mask:mask);  // ↳ Die gewünschte Sorte ist der zweite Posten einer gemischten Ladung.
+        Check(v.PlanFreight(mixed).Lines.Count==2,"Zwei Chargen für das Gasthaus");Send(v,mixed);v=Reload(v);  // ↳ Der erste bestätigte Tag bleibt über das Laden erhalten.
+        Check(v.InnLetters.Single() is {FirstDay:7,SecondDay:0}&&v.InnRoute(own.Id)==null,"Ein bestätigter Liefertag");  // ↳ Der Brief schlägt keinen zweiten Verkauf desselben Tages vor.
+        Send(v,new(0,Valley.Village,1,Lot:Pea(v,own.Id),Mask:mask));Check(v.InnLetters.Single().Days==1,"Zweite bezahlte Fahrt am selben Tag");  // ↳ Auch bei echtem Erlös zählt nur ein Tag.
+        Yes(v.Finish());var next=v.InnRoute(own.Id)!;Check(next.Source==depot&&next.Lot==cold&&next.Mask==mask,"Kühlware zum Gasthaus");  // ↳ Das vorgeschlagene Lager und Ziel sind eindeutig.
+        Send(v,next);v=Reload(v);Check(v.InnLetters.Single() is {FirstDay:7,SecondDay:8}&&v.InnRoute(own.Id)==null,"Zweiter Tag aus Kühlzelle");  // ↳ Der Erfolg bleibt nach Laden abgeschlossen.
+        Reject(v,"Doppelter Liefertag",a=>a.Annals.Invitations![0]=a.InnLetters[0] with{SecondDay=7});  // ↳ Zwei gleiche Tage sind kein gültiger Nachweis.
+        Reject(v,"Lieferung vor Annahme",a=>a.Annals.Invitations![0]=a.InnLetters[0] with{FirstDay=6});  // ↳ Frühere Verkäufe bleiben außen vor.
+        Console.WriteLine("OK GASTHAUSFAHRT · Linie, Haus, Vertrag, Rückladung, Mischfahrt, einmal täglich, Kühlzelle und Laden ohne Zusatzerlös");  // ↳ Trennt die Lieferprobe von der bloßen Einladung.
+        MenuHistory(Reload(v),depot,own.Id);  // ↳ Der erste Liefertag wurde bereits vor dem Abschluss geladen.
+    }  // ↳ Ende der Fahrten zum Gasthaus.
+    static void MenuHistory(Valley v,int depot,int line){  // ↳ Nutzt die beiden wirklichen Dorfrunden der Einladungsprobe.
+        const string dish="Erbsensuppe aus deiner Sorte Talperle";  // ↳ Der Name am zweiten Übergabetag bleibt erhalten.
+        void Read(Valley farm){  // ↳ Auch wiederholtes Lesen darf keine zusätzliche Anerkennung auslösen.
+            var before=ValleyStore.Encode(farm);var meal=farm.InnMenu().Single();  // ↳ Der dauerhafte Beleg ist vom Verlauf der letzten Fahrten getrennt.
+            var row=farm.ChronicleLines("Talperle").Single(r=>r.Kind=="Gasthaus");  // ↳ Der historische Name muss suchbar bleiben.
+            Check(meal.Line==line&&meal.Dish==dish&&row.Day==8&&row.Title==dish&&row.Text.Contains("Tag 7 und 8")&&row.Text.Contains("Frühjahrsschau")&&row.Points==0,"Genau eine Suppe für beide Übergaben und die Schau");  // ↳ Kein zweiter Eintrag und keine Rangpunkte.
+            Check(before.SequenceEqual(ValleyStore.Encode(farm)),"Lesen ohne Buchung");  // ↳ Kein Geld, kein Warenabgang und keine erneute Meldung.
+        }  // ↳ Ende der wiederholbaren Kartenprüfung.
+        Read(v);Yes(v.NameLine(line,"Talgold"));v=Reload(v);Read(v);  // ↳ Eine Umbenennung schreibt die Speisekarte nicht um.
+        Reject(v,"Erfüllte Einladung ohne Kartennamen",a=>a.Annals.Invitations![0]=a.InnLetters[0] with{FinishedName=null});  // ↳ Ohne Abschlussnamen gäbe es nach zwei Lieferungen weder Speisekarte noch eine weitere Liefermöglichkeit.
+        Reject(v,"Zweiter Liefertag ohne ersten",a=>a.Annals.Invitations![0]=a.InnLetters[0] with{FirstDay=0});  // ↳ Die Karte braucht weiterhin zwei unterschiedliche belegte Tage.
+        Reject(v,"Unzulässiger Kartenname",a=>a.Annals.Invitations![0]=a.InnLetters[0] with{FinishedName="|"});  // ↳ Es gelten die Namensregeln des Zuchtbuchs.
+        Reject(v,"Speisekarte vor Abschluss",a=>a.Annals.Invitations![0]=a.InnLetters[0] with{SecondDay=0});  // ↳ Kein Eintrag ohne zweiten bestätigten Tag.
+        int apple=Supply(v,"apple",1);decimal cash=v.F.Money;  // ↳ Eine einzige Charge kann viele echte Transportbelege erzeugen.
+        for(int i=0;i<65;i++){  // ↳ Verdrängt beide Dorfrunden aus dem auf 64 Belege begrenzten Verlauf.
+            int from=i%2==0?0:depot,to=from==0?depot:0;  // ↳ Ohne Marktübergabe bleibt jeder Lagerwechsel zahlungsfrei.
+            Work(v,v.Send(v.PlanFreight(new(from,to,1,Lot:apple))));  // ↳ Nutzt echte Transporte ohne den Verlauf direkt zu bearbeiten.
+        }  // ↳ Ende der Langzeitprobe für den Lieferverlauf.
+        Check(v.F.Money==cash&&v.S.Flow!.Receipts.Count==64&&v.S.Flow.Receipts.All(r=>r.Purpose=="Umlagerung"),"Belegliste vollständig ersetzt, keine zusätzliche Zahlung");  // ↳ Ein verlorener Beleg darf die bleibende Geschichte nicht entfernen.
+        v=Reload(v);Read(v);  // ↳ Auch nach Laden ohne ursprüngliche Belege bleibt die Sorte erhalten.
+        var bank=Reload(v);Yes(bank.DiscardSeed(line));bank=Reload(bank);Read(bank);  // ↳ Verwirft in einem eigenen Zweig die letzte Saatportion nach dem Wechsel aller Lieferbelege.
+        Check(bank.Line(line) is {Seeds:0,Name:"Talgold"},"Benannte Linie ohne Restbestand");  // ↳ Die gespeicherte Speisekarte nennt weiterhin den Abschlussnamen.
+        while(bank.F.Day<28)Yes(bank.Finish());  // ↳ Erreicht den letzten Tag des ersten Hofjahres.
+        Yes(bank.Engage("enno",Contract.Aushilfe));Yes(bank.BookShift("enno",bank.F.Day,300,120));  // ↳ Plant eine einzelne Schicht ohne Folgeverpflichtung.
+        decimal beforeShift=bank.F.Money,wage=Valley.ShiftWage(bank.Employee("enno")!.Rate,120);  // ↳ Nutzt den wirklichen Vertrag für den erwarteten Lohn.
+        Until(bank,()=>bank.WagesToday>0);bank=Reload(bank);Read(bank);  // ↳ Speichert bei laufender Schicht mit bereits gezahltem Lohn.
+        Check(bank.WagesToday==wage&&bank.F.Money==beforeShift-wage,"Schicht genau einmal bezahlt");  // ↳ Die Karte löst keine weitere Buchung aus.
+        Yes(bank.Finish());bank=Reload(bank);Read(bank);  // ↳ Prüft die erste Jahresgrenze unmittelbar nach der Schicht.
+        while(bank.F.Day<57)Yes(bank.Finish());bank=Reload(bank);Read(bank);  // ↳ Prüft das übernächste Frühjahr ohne neue Ernte.
+        Check(bank.StaffTotals.Shifts==1&&bank.WagesToday==0&&bank.Line(line) is {Seeds:0,Name:"Talgold"},"Lohn und Linie nach zwei Jahreswechseln");  // ↳ Weder die Schicht noch das Saatgut kehren durch Laden zurück.
+        Console.WriteLine("OK DAUERKARTE · Letzte Saat verworfen, Schicht bezahlt, Abschlussname nach zwei Jahreswechseln");  // ↳ Meldet den kombinierten Nachweis erst nach der letzten Ladeprobe.
+        while(v.F.Day<28)Yes(v.Finish());var quiet=Reload(v);  // ↳ Vergleich vor dem letzten Winterabend.
+        quiet.ConfigureGuide(quiet.HelpState with{Goal="trial",GoalHidden=true});quiet=Reload(quiet);  // ↳ Das freiwillige Sortenziel wurde bewusst ausgeblendet.
+        Yes(quiet.Finish());Yes(v.Finish());v=Reload(v);quiet=Reload(quiet);  // ↳ Zwei gleiche Jahreswechsel mit und ohne sichtbarem Ziel.
+        Check(quiet.HelpState is {Goal:"trial",GoalHidden:true}&&Notes(quiet,"Speisekarte").Length==0&&quiet.F.Money==v.F.Money,"Kein unerwünschter Gruß oder zusätzlicher Erlös");  // ↳ Auch ein ausgeblendetes Ziel bleibt ausgeblendet.
+        Check(Notes(v,"Speisekarte").Single() is {Day:29,Count:1,Path:"chronicle"} greet&&greet.Text.Contains("Talperle"),"Ein Gruß im nächsten Frühjahr");  // ↳ Die Einladung wird nicht erneut erteilt.
+        Read(v);Read(quiet);while(v.F.Day<57)Yes(v.Finish());v=Reload(v);Read(v);  // ↳ Im übernächsten Frühjahr bleibt die Speisekarte ohne erneute Nachfrage.
+        Check(Notes(v,"Speisekarte").All(n=>n.Day==29&&n.Count==1),"Kein jährlicher Wiederholungsgruß");  // ↳ Auch ein späterer Jahreswechsel erzeugt keine neue Erinnerung.
+        Console.WriteLine("OK SPEISEKARTE · 65 echte Lagerwechsel, Abschlussname trotz Umbenennung, Chronik, zwei Jahreswechsel, einmaliger Gruß und verborgenes Ziel");  // ↳ Belegt die dauerhafte Anerkennung ohne neue Buchung.
+    }  // ↳ Ende der Prüfung von Karte und Erinnerung.
+    static void ParallelInvitations(){  // ↳ Zwei gleich gute Erbsenlinien mit eigener Schau, gemeinsamer Fahrt und getrennten Fristenkontrollen.
+        var v=Farm(7);int a=Bred(v,"pea",2).Id,b=Bred(v,"pea",0).Id;  // ↳ Nutzt die beiden geprüften Linien des bestehenden Schautests.
+        Yes(v.NameLine(a,"Talperle"));Yes(v.NameLine(b,"Schneeperle"));  // ↳ Die Namen dürfen sich ändern, die Kennungen bleiben gleich.
+        int Pea(Valley farm,int line){  // ↳ Nur die Testware vor der Fahrt stammt aus dem vorbereiteten Lager.
+            int lot=Supply(farm,"pea",1);farm.S.Lots[^1]=farm.S.Lots[^1] with{Line=line};return lot;  // ↳ Jede Erbse erhält eine neue Chargennummer.
+        }  // ↳ Ende der Testvorbereitung.
+        void Deliver(Valley farm,params int[] lots){  // ↳ Übergibt über die echte Dorfrunde, auch dann, wenn ein Brief schon abgelaufen ist.
+            int buyer=farm.Buyers.Single(p=>farm.AddressOf(p.Id).Kind=="inn").Id;  // ↳ Die Adresse entscheidet über den Empfänger.
+            var plan=farm.PlanFreight(new(0,Valley.Village,lots.Length,Lot:lots.Length==1?lots[0]:0,Mask:1<<(buyer-2)));  // ↳ Gemischte Fahrt oder gezielte einzelne Charge.
+            Check(plan.CanStart&&plan.Count==lots.Length&&plan.Lines.All(p=>p.Person==buyer)&&plan.Lines.Select(p=>p.Lot).ToHashSet().SetEquals(lots),"Ladeschein zum Gasthaus · "+plan.Reason);  // ↳ Vergleicht die wirklichen Chargen vor der Freigabe.
+            decimal money=farm.F.Money;Work(farm,farm.Send(plan));  // ↳ Wartet auf die vollständige Übergabe.
+            Check(plan.Value>0&&farm.F.Money==money+plan.Value&&lots.All(id=>farm.FindLot(id)==null),"Nur Verkaufserlös und genau die geladenen Stücke");  // ↳ Ein Brief erzeugt keine weitere Zahlung.
+        }  // ↳ Ende der Fahrt.
+        int first=Pea(v,a);Yes(v.EnterShow("frucht",first));  // ↳ Die erste Einladung bleibt zunächst unbeantwortet.
+        while(v.F.Day<14)Yes(v.Finish());int second=Pea(v,b);Yes(v.EnterShow("frucht",second));  // ↳ Die zweite Sorte nimmt an der Sommerschau teil.
+        var stale=v.PreviewInn(b)!;Yes(v.NameLine(b,"Sommergold"));  // ↳ Die alte Vorschau darf trotz identischer Nummer nicht mehr gelten.
+        Check(!v.AnswerInn(stale,true).Ok&&v.InnLetters.Count==2&&v.InnLetters.All(x=>x.Pending),"Veralteter Name und zwei offene Briefe");  // ↳ Keine automatische Annahme bei einer Umbenennung.
+        Yes(v.AnswerInn(v.PreviewInn(b)!,true));Yes(v.AnswerInn(v.PreviewInn(a)!,true));v=Reload(v);  // ↳ Antwort in umgekehrter Reihenfolge.
+        Check(v.InnLetters.All(x=>x.Accepted==14&&x.Until==35)&&v.InnLetter(a)?.Origin==first&&v.InnLetter(b)?.Origin==second,"Beide bis zum Ende des nächsten Frühjahrs");  // ↳ Der Ursprung bleibt bei der jeweiligen Linie.
+        Deliver(v,Pea(v,a));Yes(v.Finish());  // ↳ Nur die erste Linie hat bereits einen Liefertag.
+        int lotB=Pea(v,b),lotA=Pea(v,a);  // ↳ Die Reihenfolge im Lager weicht von der Schaufolge ab.
+        Check(v.InnRoute(a)?.Lot==lotA&&v.InnRoute(b)?.Lot==lotB,"Eigene Charge je Brief trotz gleicher Güte");  // ↳ Prüft den Vorschlag beider Briefe vor der gemischten Fahrt.
+        Deliver(v,lotB,lotA);v=Reload(v);  // ↳ Eine Übergabe kann für zwei verschiedene Linien zählen.
+        Check(v.InnLetter(a) is {FirstDay:14,SecondDay:15,FinishedName:"Talperle"}&&v.InnLetter(b) is {FirstDay:15,SecondDay:0}&&v.InnMenu().Single().Line==a,"Nur die erste Sorte ist vollständig");  // ↳ Die zweite Linie hat erst einen Tag.
+        var limit=Reload(v);Yes(v.Finish());Yes(v.NameLine(b,"Sonnenkern"));  // ↳ Speichert dieselbe offene zweite Einladung für die Fristprobe.
+        Deliver(v,Pea(v,b));Yes(v.NameLine(b,"Winterglanz"));v=Reload(v);  // ↳ Nach dem Abschluss ändert sich nur der Zuchtbuchname.
+        Check(v.InnMenu().Select(m=>m.Line).SequenceEqual(new[]{b,a})&&v.InnLetter(b) is {FirstDay:15,SecondDay:16,FinishedName:"Sonnenkern"},"Menü nach Abschluss, nicht nach Schaufolge");  // ↳ Die Karte bewahrt den Namen des zweiten Liefertags.
+        while(v.F.Day<29)Yes(v.Finish());v=Reload(v);  // ↳ Die beiden Abschlüsse liegen im selben vergangenen Hofjahr.
+        var greetings=Notes(v,"Speisekarte · ");  // ↳ Prüft die Namen und die getrennten Ziele der Frühjahrspost.
+        Check(greetings.Length==2&&greetings.All(n=>n is {Day:29,Count:1,Path:"chronicle"})&&v.ChronicleLines().Count(row=>row.Kind=="Gasthaus")==2,"Je Linie ein Gruß und eine Chronikzeile");  // ↳ Keine Dopplung beim Laden.
+        foreach(var meal in v.InnMenu())Check(greetings.Single(n=>n.Text.StartsWith($"Speisekarte · Linie {meal.Line} · ")).Text.Contains(meal.FinishedName!),"Gruß mit dem Namen beim Abschluss");  // ↳ Die Briefe bleiben auch unter neuen Namen getrennt.
+        while(limit.F.Day<35)Yes(limit.Finish());var late=Reload(limit);  // ↳ Zwei unabhängige Fortsetzungen mit einem offenen Liefertag.
+        int last=Pea(limit,b);Check(limit.InnRoute(b)?.Lot==last,"Fahrt am letzten Tag noch möglich");Deliver(limit,last);  // ↳ Letzter Termin einschließlich.
+        Check(Reload(limit).InnLetter(b) is {SecondDay:35,FinishedName:"Sommergold"},"Abschluss genau am Fristende");  // ↳ Der andere Zweig hat die Umbenennung nicht übernommen.
+        Yes(late.Finish());int missed=Pea(late,b);Check(late.InnRoute(b)==null,"Kein Briefvorschlag nach Fristende");Deliver(late,missed);  // ↳ Der gewöhnliche Verkauf bleibt möglich.
+        late=Reload(late);Check(late.InnLetter(b) is {FirstDay:15,SecondDay:0,FinishedName:null}&&late.InnMenu().Single().Line==a,"Verspäteter Verkauf ohne Fortschritt oder zweite Suppe");  // ↳ Der bestehende Erfolg bleibt erhalten.
+        Console.WriteLine("OK ZWEI BRIEFE · Getrennte Linien, gemeinsame Fahrt, Verkaufserlöse, zwei Abschlussnamen und Grüße, Tag 35 und 36");  // ↳ Meldet den Nachweis erst nach der verspäteten Fahrt.
+    }  // ↳ Ende der Prüfung gleichzeitiger Einladungen.
+    static void InnLetters(){  // ↳ Prüft die Einladung unabhängig von der Wahl der besten Charge.
+        foreach(int length in new[]{7,14,28}){  // ↳ Der erste volle geeignete Block ist für jede einstellbare Saisondauer gleich definiert.
+            int End(int day)=>InnInvitation.End(day,length);  // ↳ Die Sollwerte folgen direkt dem Kalender mit Frühjahr und Sommer als Erbsenzeit.
+            Check(End(1)==length&&End(2)==2*length&&End(length)==2*length&&End(length+1)==2*length,"Erster und späterer Tag im Frühjahr sowie Sommerbeginn");  // ↳ Auch der erste Sommertag nutzt die noch volle Jahreszeit.
+            Check(End(length+2)==5*length&&End(2*length+1)==5*length&&End(4*length)==5*length&&End(4*length+1)==5*length,"Später Sommer bis zum nächsten Frühjahr");  // ↳ Herbst und Winter dürfen das Ende nicht vorziehen.
+        }  // ↳ Ende der Kalenderprobe.
+        var v=Farm(19);var own=Bred(v,"pea",2);Yes(v.NameLine(own.Id,"Talperle"));  // ↳ Im Herbst ist die Erbse keine Saisonware.
+        Yes(v.Finish());Yes(v.Finish());  // ↳ Am letzten Herbsttag darf auch eine ältere, noch haltbare Erbse antreten.
+        void Show(Valley valley,int line,int age=0){  // ↳ Jede weitere Einreichung erhält eine eigene echte Chargennummer.
+            int id=Supply(valley,"pea",0,age);  // ↳ Eine schwache Güte schließt die Einladung nicht aus.
+            valley.S.Lots[^1]=valley.S.Lots[^1] with{Line=line};  // ↳ Die Linienkennung stammt aus dem vorhandenen Zuchtbuch.
+            Yes(valley.EnterShow("frucht",id));  // ↳ Es gibt keinen gesonderten Freischaltbefehl.
+        }  // ↳ Ende der Schauvorbereitung.
+        Show(v,own.Id,2);var entry=v.ShowEntries.Single();  // ↳ Frische und Güte bleiben unter Bronze.
+        Check(v.ShowScoreOf(entry).Medal==0&&v.InnLetters.Single() is {Pending:true,ShowDay:21} invitation&&invitation.Origin==entry.Lot,"Einladung ohne Medaille");  // ↳ Eine bestätigte Schau genügt.
+        v=Reload(v);var preview=v.PreviewInn(own.Id)!;  // ↳ Auch ein unbeantworteter Brief ist dauerhaft auffindbar.
+        Check(preview.Until==35&&preview.Name=="Talperle"&&preview.Advice.Contains("Tag 29"),"Nächstes volles Frühjahr und Hinweis auf fehlendes Beet");  // ↳ Das Ende ist vor der Annahme sichtbar.
+        var old=Reload(v);old.Annals.Invitations=null;old=Reload(old);  // ↳ Entspricht der bisherigen Feldstruktur mit benannter Erbsenwertung.
+        Check(old.InnLetters.Count==0&&old.PreviewInn(own.Id)==null&&old.ShowEntries.Single()==entry,"Keine Rückwirkung auf alte Höfe");  // ↳ Weder Laden noch Lesen erzeugt Ansprüche.
+        var decline=Reload(v);var standing=decline.Standing();decimal cash=decline.F.Money;  // ↳ Eine Absage betrifft ausschließlich die Einladung.
+        Yes(decline.AnswerInn(preview,false));decline=Reload(decline);  // ↳ Das Ablehnen bleibt nach Laden verbindlich.
+        Check(decline.InnLetters.Single().Declined==21&&!decline.AnswerInn(preview,true).Ok&&decline.F.Money==cash&&decline.Standing()==standing&&decline.Deal==null,"Keine Kosten oder Rangverluste durch Absage");  // ↳ Eine alte Bestätigung darf keine zweite Antwort zulassen.
+        while(decline.F.Day<28)Yes(decline.Finish());Show(decline,own.Id);  // ↳ Die erneute Einreichung am nächsten Schautag bleibt zulässig.
+        Check(Reload(decline).InnLetters.Single().Declined==21,"Kein neuer Brief derselben Linie");  // ↳ Einmalig je Linie statt je Schautag.
+        while(decline.F.Day<35)Yes(decline.Finish());var second=Bred(decline,"pea",0);Yes(decline.NameLine(second.Id,"Schneeperle"));Show(decline,second.Id);  // ↳ Eine andere Linie bekommt einen unabhängigen Brief.
+        Check(Reload(decline).InnLetters.Count==2&&decline.InnLetter(second.Id) is {Pending:true},"Zweite eigene Sorte bleibt unabhängig");  // ↳ Kein globales Einladungsverbot nach einer Absage.
+        var active=Reload(v);Yes(active.SignDeal(active.DealQuote("pea")));  // ↳ Bestehende Lieferzusagen behalten ihre Bedingungen.
+        var terms=active.Deal!;var dates=active.RemainingDealWeeks().ToArray();var rate=terms.Rate;decimal price=terms.Price;  // ↳ Prüft die vollständige Terminfolge und den Preisbeleg.
+        var money=active.F.Money;var rank=active.Standing();int stock=active.Stock;  // ↳ Weder Geld noch Ware oder Ansehen werden verschenkt.
+        Yes(active.AnswerInn(active.PreviewInn(own.Id)!,true));active=Reload(active);  // ↳ Ein laufender Liefervertrag ist kein Hindernis.
+        Check(active.InnLetters.Single() is {Accepted:21,Until:35}&&active.Deal?.Rate==rate&&active.Deal?.Price==price&&dates.SequenceEqual(active.RemainingDealWeeks()),"Vertrag nach Annahme und Laden unverändert");  // ↳ Die Einladung ist kein weiterer Vertrag.
+        Check(active.F.Money==money&&active.Standing()==rank&&active.Stock==stock&&!active.AnswerInn(preview,true).Ok,"Keine Zahlung oder doppelte Annahme");  // ↳ Die Entscheidung darf nur einmal gelingen.
+        Reject(active,"Frist verlängert",a=>a.Annals.Invitations![0]=a.InnLetters[0] with{Until=36});  // ↳ Gespeicherte Fristen sind aus dem Annahmetag nachprüfbar.
+        Reject(active,"Fremde Schaucharge",a=>a.Annals.Invitations![0]=a.InnLetters[0] with{Origin=0});  // ↳ Jede Einladung braucht ihren Ursprungsbeleg.
+        Reject(active,"Zwei Entscheidungen",a=>a.Annals.Invitations![0]=a.InnLetters[0] with{Declined=21});  // ↳ Annahme und Ablehnung schließen sich aus.
+        Reject(active,"Doppelter Brief",a=>a.Annals.Invitations!.Add(a.InnLetters[0]));  // ↳ Eine gespeicherte Dublette wird abgewiesen.
+        while(v.F.Day<29)Yes(v.Finish());  // ↳ Der unbeantwortete Brief bleibt bis zum Saisonbeginn verfügbar.
+        Check(!v.AnswerInn(preview,true).Ok&&v.InnLetters.Single().Pending,"Veraltete Prüfung nach Tageswechsel");  // ↳ Auch bei gleichem Enddatum muss der neue Tag bestätigt werden.
+        Yes(v.AnswerInn(v.PreviewInn(own.Id)!,true));v=Reload(v);  // ↳ Am ersten Frühjahrstag ist die ganze Saison nutzbar.
+        while(v.F.Day<35)Yes(v.Finish());Check(v.InnLetters.Single().Active(v.F.Day),"Letzter Tag vollständig eingeschlossen");  // ↳ Am letzten Abend gibt es noch keinen Ablauf.
+        var passive=Reload(v);passive.Annals.Invitations=null;passive=Reload(passive);  // ↳ Derselbe Hof ohne den Brief ist die Kontrolle für die Nacht.
+        Yes(v.Finish());Yes(passive.Finish());v=Reload(v);  // ↳ Beim Ablauf bleibt das übrige Tagesgeschehen identisch.
+        Check(!v.InnLetters.Single().Active(v.F.Day)&&v.F.Money==passive.F.Money&&v.Standing()==passive.Standing()&&v.Deal==null,"Ablauf ohne Strafe, Vertrag oder Rangverlust");  // ↳ Die Frist erzeugt keine Forderung.
+        var anonymous=Farm(7);Show(anonymous,0);Check(anonymous.InnLetters.Count==0,"Handelssaat ohne Einladung");  // ↳ Nicht die Kultur allein löst die Einladung aus.
+        Console.WriteLine("OK GASTHAUSBRIEF · Einladung je Hofsorte ohne Medaille, 7/14/28 Tage, alte Chronik, Aufschub, Absage, Vertrag, Ablauf und Laden");  // ↳ Belegt ausschließlich die Einladung und ihre Frist.
+    }  // ↳ Ende der Kernprobe zu den Einladungen.
     static void FarmVariety(){  // ↳ Definiert die Aktion FarmVariety
         Cell[] at=[new(0,0),new(3,0),new(6,0)];  // ↳ Initialisiert at mit [new(0,0),new(3,0),new(6,0)]
         void Night(Valley w){  // ↳ Definiert die lokale Funktion Night
@@ -614,6 +821,10 @@ static class ShowTests  // ↳ Definiert die Klasse ShowTests
         var v=Judging();  // ↳ Initialisiert v mit Judging()
         Seals();  // ↳ Ruft Seals auf
         Costs();  // ↳ Ruft Costs auf
+        ShowLotChoice();  // ↳ Prüft die freie Wahl getrennt von der Ernte einer echten Zuchtlinie.
+        InnLetters();  // ↳ Prüft die freiwillige Einladung nach der Chargenwahl.
+        ParallelInvitations();  // ↳ Spielt zwei gleichzeitig angenommene Einladungen.
+        InnDays();  // ↳ Prüft echte Übergaben nach der Einladung.
         FarmVariety();  // ↳ Ruft FarmVariety auf
         FarmFocus();  // ↳ Ruft FarmFocus auf
         Tampering(v);  // ↳ Ruft Tampering mit v auf

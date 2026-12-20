@@ -258,6 +258,77 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(Panel=="ledger"&&Ui.ChronicleView.Tab==5,"Hofsuche führt zu den Schwerpunkten");  // ↳ Prüft „Hofsuche führt zu den Schwerpunkten“
         Open("");yield return 0;  // ↳ Ruft Open mit "" auf
         GD.Print("OK SCHWERPUNKTE · Medaillen der Sommerschau öffnen 6 Klassen, ",places==1?"1 Platz":$"{places} Plätze"," mit dem Rang ",V.Standing().Title," · Wahl, Zurücknehmen und Ende über die Seite · ab Tag 16 je Gebot +2 % neben dem Schausiegel · nach Speichern und Laden unverändert · Hofsuche führt hinein · ",controls," Bedienflächen ohne Überlagerung");  // ↳ Gibt "OK SCHWERPUNKTE · Medaillen der… aus
+        var showcase=Valley.Create(263);showcase.F.Options.Length=7;LoadWorld(showcase);Open("");yield return 0;  // ↳ Eine eigene Schau lässt die bisherigen sieben Klassen und deren Medaillen unverändert.
+        while(V.F.Day<7)Night();  // ↳ Die Abgabe erfolgt am tatsächlichen Schautag.
+        var peaBank=V.Diary.Bank??=new();  // ↳ Die Testlinie nutzt denselben Aufbau wie die Bohne in der Sommerprobe.
+        var pea=new Strain{Id=peaBank.Next+1,Crop="pea",Genes=genes,Dam=peaBank.Next,Generation=1,Filial=2,Born=V.F.Day,Last=V.F.Day,Saved=1};  // ↳ Eine stabile Erbsenlinie kann einen eigenen Namen tragen.
+        peaBank.Next+=2;peaBank.Lines.Add(pea);peaBank.Bred++;peaBank.Stable++;peaBank.Top=Math.Max(peaBank.Top,1);  // ↳ Hält die Linienzählung und den Zuchtfortschritt konsistent.
+        Must(V.NameLine(pea.Id,"Talperle").Ok,"Hofsorte für die Chargenwahl");  // ↳ Der Name entsteht durch den normalen Spielbefehl.
+        int premium=Put("pea",2),target=Put("pea",1,line:pea.Id);  // ↳ Die Premiumerbse verdrängt die eigene Ernte aus dem Schnellweg.
+        Put("bean",2);Put("cucumber",2);Put("tomato",2);int unknown=Put("pumpkin",2,traced:false);  // ↳ Ein weiterer Posten bleibt sichtbar, aber gesperrt.
+        ObserveHof();foreach(int frame in Page())yield return frame;  // ↳ Öffnet die Schau über den normalen Hofbuchweg.
+        Hit("Schauklasse frucht");yield return 0;  // ↳ Nicht die zunächst aktive Wurzelklasse prüfen.
+        var all=V.ShowLots("frucht");var original=ValleyStore.Encode(V);  // ↳ Die Anzeige darf keine Ware festhalten oder abbuchen.
+        Must(all.Count==6&&V.ShowCandidates("frucht").Single(p=>p.Lot.K=="pea").Lot.Id==premium&&Ui.HasAction("Andere Charge"),"Andere Charge neben der Empfehlung");  // ↳ Die eigene Sorte liegt außerhalb der Vorschläge.
+        Hit("Andere Charge");yield return 0;Ui.AuditPremium();  // ↳ Öffnet die neue Einzelansicht.
+        Hit("Zurück zur Empfehlung");yield return 0;  // ↳ Der Rückweg darf keine Einreichung auslösen.
+        Must(Ui.ShowView.Class=="frucht"&&Ui.HasAction("Andere Charge"),"Rückkehr zur gewählten Klasse");  // ↳ Die Klassenauswahl bleibt bestehen.
+        Hit("Andere Charge");yield return 0;  // ↳ Blättert nun durch jede Nummer bis zum letzten Eintrag.
+        for(int i=0;i<all.Count;i++){  // ↳ Auch Einträge nach der dritten Karte müssen bedienbar sein.
+            if(i>0){Hit("Chargen weiter");yield return 0;}  // ↳ Nutzt den vorhandenen Seitenwechsler.
+            var current=all[i];Ui.AuditPremium();  // ↳ Prüft die Bedienflächen jeder Seite.
+            Must(Ui.HasAction("Schaucharge "+current.Lot.Id)==current.Ready&&all.Where(p=>p.Lot.Id!=current.Lot.Id).All(p=>!Ui.HasAction("Schaucharge "+p.Lot.Id)),"Nur aktive freie Nummer einreichbar");  // ↳ Es gibt kein verdecktes zweites Abgabeziel.
+            if(current.Lot.Id==unknown){Must(current.Blocked.Contains("Herkunft"),"Fehlender Herkunftsnachweis");Shot("schaugesperrt");}  // ↳ Hält auch die gesperrte Ansicht für die Sichtprobe fest.
+        }  // ↳ Ende der vollständigen Seitenfolge.
+        Must(!Ui.HasAction("Chargen weiter")&&Ui.HasAction("Chargen zurück"),"Letzte Chargenseite");  // ↳ Kein Sprung über das Lagerende hinaus.
+        for(int i=0;i<all.Count&&!Ui.HasAction("Schaucharge "+target);i++){Hit("Chargen zurück");yield return 0;}  // ↳ Sucht die eigene Erbse anhand der Nummer und nicht anhand der Güte.
+        Must(Ui.HasAction("Schaucharge "+target)&&original.SequenceEqual(ValleyStore.Encode(V)),"Freie Wahl ohne Buchung");Shot("schaupartie");  // ↳ Auch Rückkehr und erneutes Öffnen verändern den Hof nicht.
+        cash=V.F.Money;Hit("Schaucharge "+target);yield return 0;  // ↳ Bestätigt genau die benannte Erbse.
+        Must(V.EnteredToday("frucht") is {Grade:1} chose&&chose.Lot==target&&chose.Line==pea.Id&&V.FindLot(target)==null&&V.FindLot(premium)?.N==1&&V.Stock==5&&V.F.Money==cash,"Nur die ausgewählte Hofsorte abgegeben");  // ↳ Die bessere Ernte bleibt im Lager.
+        Must(!Ui.HasAction("Andere Charge")&&!Ui.HasAction("Schaucharge "+target)&&!Ui.HasAction("Einreichen pea"),"Keine zweite Abgabe");Ui.AuditPremium();  // ↳ Nach der Wertung verschwinden alle Einreichwege.
+        GD.Print("OK SCHAUPARTIE 3D · sechs Chargen, gesperrte Herkunft, Rückkehr und geblätterte Wahl der eigenen Erbse statt Premium, Wiederholung gesperrt");  // ↳ Belegt den Bedienweg zusätzlich zum Kerntest.
+        Must(Ui.HasAction("Einladung prüfen")&&V.InnLetters.Single().Pending,"Nach der Schau ist eine Einladung für die eigene Erbse sichtbar");  // ↳ Der Zugriff folgt auf die echte Chargenabgabe.
+        var unaccepted=ValleyStore.Encode(V);Hit("Einladung prüfen");yield return 0;Ui.AuditPremium();  // ↳ Die reine Prüfung darf nichts kaufen oder bestätigen.
+        Must(Ui.InnHint.Contains("Tag 14")&&Ui.ControlTip("Einladung annehmen")==Ui.InnHint&&V.PreviewInn(pea.Id)!.Advice.Contains("Tag 8"),"Frist und nächster Saisonbeginn vor der Entscheidung");  // ↳ Auch ohne übrige Saat gibt es eine Rückkehrmöglichkeit.
+        Shot("gasthausbrief");Hit("Einladung später");yield return 0;  // ↳ Der erste Aufruf bleibt ohne Antwort.
+        Must(V.InnLetters.Single().Pending&&unaccepted.SequenceEqual(ValleyStore.Encode(V))&&Ui.HasAction("Gasthausbriefe"),"Später ohne Buchung");  // ↳ Der Brief bleibt in der Dorfschau erreichbar.
+        Hit("Gasthausbriefe");yield return 0;Hit("Einladung Zuchtbuch");yield return 0;Ui.AuditPremium();  // ↳ Der Zuchtbuchweg wählt die eingereichte Linie aus.
+        Must(Panel=="seedbank"&&Ui.SeedBankView is {Crop:"pea",Tab:2} bookView&&bookView.Line==pea.Id&&Ui.HasAction("Zuchtbuch Einladung"),"Zuchtbuch derselben Erbse mit Rückkehr");  // ↳ Kein Wechsel zur Handelssaat.
+        Hit("Zuchtbuch Einladung");yield return 0;  // ↳ Der Rückweg stellt die ursprüngliche Einladung wieder her.
+        Must(Panel=="ledger"&&Ui.ShowView.Class=="frucht"&&Ui.InnHint.Contains("Tag 14"),"Rückkehr zur Frist");  // ↳ Die Frist bleibt vor der Annahme sichtbar.
+        Hit("Einladung ablehnen");yield return 0;Must(V.InnLetters.Single().Pending,"Absage zunächst nur prüfen");  // ↳ Ein einzelner Fehlklick verwirft den Brief nicht.
+        Hit("Einladung später");yield return 0;Hit("Gasthausbriefe");yield return 0;  // ↳ Nach dem Verlassen ist eine neue Entscheidung möglich.
+        Hit("Einladung annehmen");yield return 0;Ui.AuditPremium();  // ↳ Annahme über die wirkliche Schaltfläche.
+        Must(V.InnLetters.Single() is {Accepted:7,Until:14}&&V.F.Money==cash&&V.Deal==null&&!Ui.HasAction("Einladung annehmen")&&!Ui.HasAction("Einladung ablehnen"),"Annahme ohne Zahlung und Vertrag");  // ↳ Die Antwortwege sind nach Abschluss gesperrt.
+        Open("");Slot=3;Must(Save(false),"Einladung speichern");Load(3);yield return 0;  // ↳ Verwendet denselben isolierten Testhof wie die Schausiegel.
+        foreach(int frame in Page())yield return frame;Hit("Gasthausbriefe");yield return 0;  // ↳ Der Brief ist auch ohne erneute Schau erreichbar.
+        Must(V.InnLetters.Single() is {Accepted:7,Until:14}&&Ui.InnHint.Contains("Tag 14")&&!Ui.HasAction("Einladung annehmen"),"Ein Brief nach dem Laden");  // ↳ Kein doppeltes Angebot.
+        Hit("Zur Dorfschau");yield return 0;Ui.AuditPremium();  // ↳ Eine Rückkehr bleibt auch nach der Bestätigung möglich.
+        GD.Print("OK GASTHAUSBRIEF 3D · Schautag, Frist vor Annahme, später, Zuchtbuch und zurück, Antwort, Laden ohne Doppelangebot");  // ↳ Kennzeichnet die vollständige Bedienprobe.
+        Open("");yield return 0;  // ↳ Für beide Fahrten bleibt der gerade geladene Brief auf dem Hof.
+        for(int visit=0;visit<2;visit++){  // ↳ Die zweite Fahrt folgt nach einer echten Nacht.
+            if(visit>0)Night();  // ↳ Ein neuer Spieltag öffnet die nächste Gelegenheit.
+            int parcel=Put("pea",1,line:pea.Id);var proposal=V.InnRoute(pea.Id)!;  // ↳ Eine passende Ernte zwischen den übrigen Waren im Haus.
+            Must(proposal.Lot==parcel&&V.FindLot(premium)!=null,"Nur die eigene Linie zum Gasthaus");  // ↳ Die stärkere Erbse wird nicht automatisch ausgetauscht.
+            foreach(int frame in Page())yield return frame;Hit("Gasthausbriefe");yield return 0;  // ↳ Die Schau muss heute nicht erneut geöffnet sein.
+            Hit("Gasthausfahrt");yield return 0;Ui.AuditPremium();  // ↳ Der Brief führt nur zur regulären Vorschau.
+            var delivery=V.PlanFreight(proposal);cash=V.F.Money;  // ↳ Die tatsächliche Zahlung wird mit dem angebotenen Preis verglichen.
+            Must(Panel=="freight"&&Ui.TourMatches(proposal,1)&&V.Trip==null&&V.InnLetters.Single().Days==visit,"Ladeschein ohne Fortschritt");  // ↳ Keine Übergabe durch bloßes Öffnen.
+            Hit("Dorfrunde starten");yield return 0;Drain();  // ↳ Erst die Ankunft verbucht die Ernte und den Liefertag.
+            Must(V.InnLetters.Single().Days==visit+1&&V.F.Money==cash+delivery.Value&&V.FindLot(parcel)==null,"Ein Liefertag und genau ein Erlös");  // ↳ Die Einladung zahlt keinen weiteren Betrag.
+            foreach(int frame in Page())yield return frame;Hit("Gasthausbriefe");yield return 0;  // ↳ Die aktualisierte Einladung erneut lesen.
+            Must(!Ui.HasAction("Gasthausfahrt"),"Keine zweite Fahrt für denselben Tag");Ui.AuditPremium();Open("");yield return 0;  // ↳ Die gewöhnliche Dorfrunde bleibt weiterhin erreichbar.
+        }  // ↳ Ende der beiden echten Übergaben.
+        GD.Print("OK GASTHAUSFAHRT 3D · Brief, Chargenwahl, Ladeschein und zwei echte Lieferungen an verschiedenen Tagen");  // ↳ Belegt den vollständigen Weg durch beide Fenster.
+        var tavern=V.S.Sites.Single(b=>b.Kind=="inn");Inspect(tavern.Id,true);yield return 0;  // ↳ Die Speisekarte wird direkt am vorhandenen Gasthaus aufgerufen.
+        Must(Ui.HasAction("Speisekarte"),"Speisekarte am Gasthaus");Ui.AuditPremium();Hit("Speisekarte");yield return 0;  // ↳ Öffnet die echte Kartenansicht.
+        Must(Ui.InnDish=="Erbsensuppe aus deiner Sorte Talperle","Sortenname am zweiten Liefertag");Ui.AuditPremium();Shot("speisekarte");  // ↳ Belegt die sichtbare Suppe mit der gelieferten Linie.
+        Hit("Karte Brief");yield return 0;Hit("Brief Speisekarte");yield return 0;Hit("Karte Gasthaus");yield return 0;  // ↳ Die Rückkehr bleibt zwischen Haus, Brief und Gericht erhalten.
+        Open("");while(V.F.Day<29)Night();yield return 0;  // ↳ Die Einladung ist längst abgelaufen, die Speisekarte bleibt.
+        var reminder=Notes("Speisekarte · ").Single();Ui.OpenChronicle(reminder);yield return 0;  // ↳ Der einmalige Gruß führt unmittelbar zum richtigen Gericht.
+        Must(Ui.InnDish=="Erbsensuppe aus deiner Sorte Talperle"&&reminder.Count==1,"Karte im folgenden Frühjahr");  // ↳ Eine Wiederholung des Schautags ist nicht erforderlich.
+        Hit("Karte Zuchtbuch");yield return 0;Must(Ui.SeedBankView.Line==pea.Id,"Karte führt zur richtigen Linie");  // ↳ Der Name auf der Karte verweist auf die ursprüngliche Hofsorte.
+        GD.Print("OK SPEISEKARTE 3D · vom Gasthaus zur Suppe, Brief und zurück, Frühlingsgruß und Zuchtbuch der Hofsorte");  // ↳ Die Oberfläche setzt den dauerhaften Erfolg in einen erreichbaren Spielweg um.
         Open("");Store=primary;Slot=slot;  // ↳ Ruft Open mit "" auf
     }  // ↳ Ende von ShowChecks
 }  // ↳ Ende von Main
