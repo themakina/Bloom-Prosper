@@ -280,6 +280,10 @@
 031 032 065 111|Clienttest|native/Tal|PointSeedChecks
 031 032|Clienttest|native/Tal|PlantPlaceChecks RootSpaceChecks
 070 034 065 068 071|Clienttest|native/Tal|KitchenPlanChecks
+070 073 068 024|Kern|native/TalCore|Filling
+070 073 068 122|Kerntest|native/TalTests|FillingTests
+070 073 068|Client|native/Tal|FillingWindow
+070 073 068|Clienttest|native/Tal|FillingChecks
 137 136|Kern|native/TalCore|Counsel Readiness
 064|Kern|native/TalCore|DispatchAdvice
 068 044 071 103 043|Kerntest|native/TalTests|CoolingTrials

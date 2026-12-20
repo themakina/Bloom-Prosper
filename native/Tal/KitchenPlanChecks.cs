@@ -132,6 +132,7 @@ public partial class Main  // ↳ Ergänzt die Spielprobe der Küche um zwei Bed
         Must(full.Rows[2].NoSlot&&full.Rows[0].Ready==V.F.Day+V.F.Kitchen.Single().Left+1,"Belegter Herd begrenzt Plätze und verschiebt den Termin");  // ↳ Prüft „Belegter Herd begrenzt Plätze und verschiebt den Termin“.
         Open("");  // ↳ Schließt das Küchenfenster.
         Godot.GD.Print("OK KOCHPLAN · vier Äpfel in zwei Chargen für Mus und Saft, Reihenfolge, Güte, Glas, Herdplatz, Abholtag, Rückweg und genau ein Auftrag");  // ↳ Protokolliert den bestandenen Abschnitt der Spielprobe.
+        foreach(var frame in FillingChecks())yield return frame;  // ↳ Danach Abfüllen mit Glasheber, Trichter und Flaschenbürste.
     }  // ↳ Ende von Apples
 
     IEnumerable<int> PlumKitchenChecks(){  // ↳ Verfolgt Pflaumenmus von der Ernte bis zum fertigen Glas.

@@ -40,6 +40,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     {  // ↳ Beginn von KitchenWindow
         if(checkedRecipe!=""){RecipeWindow(kitchen);return;}  // ↳ Führt den Zweig aus, wenn checkedRecipe!=""
         if(showCookingList){KitchenPlanWindow(kitchen);return;}  // ↳ Zeigt den unverbindlichen Vergleich anstelle der einzelnen Rezepte.
+        if(showFilling){FillingWindow(kitchen);return;}  // ↳ Zeigt Zubehör, Abkühlfläche, Topfreste und Leergut.
         var w=V.Stove(kitchen.Id)!;  // ↳ Initialisiert w mit V.Stove(kitchen.Id)!
         bool free=V.Player.Jobs.Count==0&&V.Player.Next==null;  // ↳ Initialisiert free mit V.Player.Jobs.Count==0&&V.Player.Next=…
         Modal(148,78,1304,725,$"Verarbeitung   /   Tag {F.Day}    /    {Euro.Show(F.Money)}","Einkochküche");  // ↳ Ruft Modal auf
@@ -122,11 +123,15 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             }  // ↳ Ende von Alternativzweig
         }  // ↳ Ende von Zählschleife
         string message=!free?"Deine Figur ist beschäftigt. Warte, bis sie frei ist.":  // ↳ Initialisiert message mit je nach !free entweder "Deine Figur ist… oder w.Batches.Count=…
+            w.Batches.Count==3&&V.CanLift(w)?"Alle Plätze sind belegt. Der Glasheber setzt beim nächsten Ansatz ein fertiges Glas auf die Abkühlfläche.":  // ↳ BP-070.06: Der Herd wird trotzdem frei.
+            w.Batches.Count==3&&w.Cooled>=Workshop.Cooling?"Herd und Abkühlfläche sind voll. Hole fertige Gläser ab, um Platz zu schaffen.":  // ↳ Volle Fläche: Der Herd bleibt belegt.
             w.Batches.Count==3?"Alle Plätze sind belegt. Hole fertige Gläser ab, um Platz zu schaffen.":  // ↳ Verknüpft die Teilausdrücke mit ==
+            w.Cooled>0?$"Auf der Abkühlfläche {(w.Cooled==1?"steht ein fertiges Glas":$"stehen {w.Cooled} fertige Gläser")}. Du holst sie unter Abfüllen ab.":  // ↳ Abgestellte Gläser stehen nicht in den Herdplätzen.
             S.Water.Well+S.Water.Can<Valley.PotWater?"Wasser fehlt. Der Brunnen füllt sich über Nacht.":  // ↳ Verknüpft die Teilausdrücke mit <
             "Pro Küche arbeitet ein Herd. Die Figur holt bei Bedarf Wasser und verarbeitet die älteste passende Ware.";  // ↳ Ergänzt den Wert für message
         Hint(message,910,639,469,Milk,18,24);  // ↳ Ruft Hint auf
-        Button(904,704,235,43,"Küche ansehen",()=>Visit(kitchen),false,true,true);  // ↳ Bietet „Küche ansehen“ als Aktion an
-        Button(1151,704,239,43,"Zum Handel",()=>App.Open("shop"),false,true,true);  // ↳ Bietet „Zum Handel“ als Aktion an
+        Button(904,704,172,43,"Küche ansehen",()=>Visit(kitchen),false,true,true);  // ↳ Bietet „Küche ansehen“ als Aktion an, links von drei Knöpfen in einer Zeile.
+        Button(1088,704,140,43,"Abfüllen",()=>showFilling=true,false,true,true,control:"Abfüllen",advice:"Glasheber, Einmachtrichter und Flaschenbürste für diese Küche.");  // ↳ Öffnet das Zubehör der Küche.
+        Button(1240,704,150,43,"Zum Handel",()=>App.Open("shop"),false,true,true);  // ↳ Bietet „Zum Handel“ als Aktion an, rechts neben Abfüllen.
     }  // ↳ Ende von KitchenWindow
 }  // ↳ Ende von Hud
