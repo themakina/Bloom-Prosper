@@ -529,6 +529,42 @@ LOG.update(Linienbeleg="Sortenwunsch-Linux")  # ↳ Ordnet die Probe dem vollst�
 PROBE_TYPES.update(Linienbeleg="Kern")  # ↳ Prüft die Zuordnung zur tatsächlich verladenen Erbse.
 EVIDENCE.update(Linienbeleg="Zwei Linien mit gleichem Preis, Austausch vor Versand und Übergabe, Rückkehr und alte Ladescheine ohne Sortenangabe")  # ↳ Beschreibt die belegte Teilfunktion.
 
+LOG.update(Schirmmusterkern="Terrassendetails-Linux")  # ↳ Ordnet die Probe dem vollständigen Lauf Terrassendetails zu.
+PROBE_TYPES.update(Schirmmusterkern="Kern")  # ↳ Prüft die geänderte Stofffläche je Entwurf.
+EVIDENCE.update(Schirmmusterkern="Drei Muster und vier Farben in 2304 Vergleichen, Kosten, Vorlage, zwei Schirme und Laden")  # ↳ Beschreibt die belegte Teilfunktion.
+
+LOG.update(Schirmmusterspiel="Terrassendetails-Linux")  # ↳ Ordnet die Probe dem vollständigen Lauf Terrassendetails zu.
+PROBE_TYPES.update(Schirmmusterspiel="Spiel")  # ↳ Prüft die drei Aufteilungen im Terrassenmodell.
+EVIDENCE.update(Schirmmusterspiel="Farbe und Kontrast, Wechsel, Paare, Hälften und Volant an zwei Tischen, Abbruch, Übernahme und Laden bei 120 Prozent Schrift")  # ↳ Beschreibt die belegte Teilfunktion.
+
+LOG.update(Kennzeichenkern="Terrassendetails-Linux")  # ↳ Ordnet die Probe dem vollständigen Lauf Terrassendetails zu.
+PROBE_TYPES.update(Kennzeichenkern="Kern")  # ↳ Prüft die getrennte Benennung eigener Stücke.
+EVIDENCE.update(Kennzeichenkern="Eigene und fremde Objekte, Namen, Farbe, Zeichen, Versetzen, Abbau, Laden und ungültige Einträge")  # ↳ Beschreibt die belegte Teilfunktion.
+
+LOG.update(Kennzeichenspiel="Terrassendetails-Linux")  # ↳ Ordnet die Probe dem vollständigen Lauf Terrassendetails zu.
+PROBE_TYPES.update(Kennzeichenspiel="Spiel")  # ↳ Prüft die Wahl gleich benannter Einzelteile im Spiel.
+EVIDENCE.update(Kennzeichenspiel="Inspektor, Objektkarte und Suche bei 120 Prozent Schrift, Teilwechsel, Abbruch, Fokus, Entfernen und Laden")  # ↳ Beschreibt die belegte Teilfunktion.
+
+LOG.update(Kennzeichenbeet="Terrassendetails-Linux")  # ↳ Ordnet die Probe dem vollständigen Lauf Terrassendetails zu.
+PROBE_TYPES.update(Kennzeichenbeet="Kern")  # ↳ Verfolgt beide Teile eines Beets.
+EVIDENCE.update(Kennzeichenbeet="Zwei Namen auf geteilten 16 m² und der ursprüngliche Name nach dem Zusammenlegen")  # ↳ Beschreibt die belegte Teilfunktion.
+
+LOG.update(Kennzeichenweg="Terrassendetails-Linux")  # ↳ Ordnet die Probe dem vollständigen Lauf Terrassendetails zu.
+PROBE_TYPES.update(Kennzeichenweg="Kern")  # ↳ Unterscheidet die Wegstücke bei der Rücknahme.
+EVIDENCE.update(Kennzeichenweg="Gleich benannte Anschlüsse auf Erde und Pflaster, Rücknahme und Laden")  # ↳ Beschreibt die belegte Teilfunktion.
+
+LOG.update(Stuhllagekern="Terrassendetails-Linux")  # ↳ Ordnet die Probe dem vollständigen Lauf Terrassendetails zu.
+PROBE_TYPES.update(Stuhllagekern="Kern")  # ↳ Prüft die unabhängige Stellung beider Terrassenstühle.
+EVIDENCE.update(Stuhllagekern="Freier Platz an beiden Tischseiten, Sperre am Kübel, Fußraum und Zugang, Versetzen der Gruppe, Kennzeichen, Laden und Einzelrückstellung")  # ↳ Beschreibt die belegte Teilfunktion.
+
+LOG.update(Stuhllagespiel="Terrassendetails-Linux")  # ↳ Ordnet die Probe dem vollständigen Lauf Terrassendetails zu.
+PROBE_TYPES.update(Stuhllagespiel="Spiel")  # ↳ Verfolgt das gewählte Möbelstück bis zur Sitzpause.
+EVIDENCE.update(Stuhllagespiel="Millimeter und Drehwinkel am Tisch, Vorschau, Antritt, Abbruch, Übernahme, Sperre, Laden und Aufstehen bei 120 Prozent Schrift")  # ↳ Beschreibt die belegte Teilfunktion.
+
+LOG.update(Stuhlpunkttest="Terrassendetails-Linux")  # ↳ Ordnet die Probe dem vollständigen Lauf Terrassendetails zu.
+PROBE_TYPES.update(Stuhlpunkttest="Spiel")  # ↳ Prüft die direkte Platzwahl für den einzelnen Stuhl.
+EVIDENCE.update(Stuhlpunkttest="Klick auf gedrehte Terrasse, Millimeterposition, Zahlenfeld, unzulässiger Platz, Rücknahme, Übernahme und Pause")  # ↳ Beschreibt die belegte Teilfunktion.
+
 LOG.update(Hauswertkern="Hauswert-Linux")  # ↳ Die beiden Änderungen an derselben Teilabholung werden im Lauf Hauswert geprüft.
 PROBE_TYPES.update(Hauswertkern="Kern")  # ↳ Die Probe lädt gezielt geänderte Belege im Spielkern.
 EVIDENCE.update(Hauswertkern="Teilabholung am Haus mit unabhängig veränderter Zahlung oder Stückzahl")  # ↳ Preis und Menge werden getrennt mit dem Vertrag verglichen.

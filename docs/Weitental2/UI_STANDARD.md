@@ -207,7 +207,7 @@ Am natürlich eingetretenen Regentag 37 zeigt die Anzeige „Wasser“ sowohl au
 | Figuren und Spielstände | Name und Erscheinung im Profil. Eigene Rückfragen für Neuladen und dauerhafte Löschung. Drei Plätze sind unabhängige Spiele mit je einem Hof | Fortschritt und Fehler beim Laden großer Daten sichtbar machen. Wiederherstellung und defekte Datensätze getrennt testen |
 | Kataster, Betrieb und Ausruhen | Eigentum und Kosten prüfen. Erst Arbeitsende, dann Heute oder Morgen und Wecker wählen. Heimweg, Ruhe und Körperwerte vorab anzeigen. |
 | Stall und Küche | Tierzustand, Versorgung, Nachzucht, Verarbeitung, Gläser und Haltbarkeit hängen an echten Beständen | Liquiditätswarnung für erste Nacht, Auftragsvorschau und spätere Verbrauchsprognosen erweitern. Tastenwege und Druckzustände nachprüfen |
-| Hofsuche und Nachrichten | Suche nach Werkzeugen, einzelnen Synonymen, Wissenschaftsnamen, Personen und vorhandenen Anlagen. Ergebnisse führen zu Inspektor oder Werkzeug. Meldungen nach Art, Zeitpunkt und Objekt | Volltexte, Mehrfachfavoriten, zuletzt benutzt, Kategorien für Grundstücke und zukünftige Inhalte, übergreifende Wissenssuche, Langzeitverlauf und mehrstufige Priorität fehlen |
+| Hofsuche und Nachrichten | Suche nach Werkzeugen, einzelnen Synonymen, Wissenschaftsnamen, Personen, Anlagen und eigenen Kennzeichen. Gleiche Namen anhand von Objektnummer und Teil unterscheiden. Treffer führen zum Kennzeichen, Inspektor oder Werkzeug. Meldungen nach Art, Zeitpunkt und Objekt | Volltexte, Mehrfachfavoriten, zuletzt benutzt, Kategorien für Grundstücke und zukünftige Inhalte, übergreifende Wissenssuche, Langzeitverlauf und mehrstufige Priorität fehlen |
 
 ## Verbindliche Erweiterungsregeln
 
