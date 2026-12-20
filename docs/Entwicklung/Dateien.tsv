@@ -233,6 +233,7 @@ docs/Weitental2/Tests23/Alt022/Kasse22.bloomtal	Referenz	Prüfprotokoll und Mess
 docs/Weitental2/Tests23/Alt022/Start22.bloomtal	Referenz	Prüfprotokoll und Messdaten	–	–	Dateikennung	–
 docs/Weitental2/Tests23/Alt022/Wagen22.bloomtal	Referenz	Prüfprotokoll und Messdaten	–	–	Dateikennung	–
 docs/Weitental2/Tests29/Referenz28/Schaugarten.bloomtal	Referenz	Prüfprotokoll und Messdaten	–	–	Dateikennung	–
+docs/Weitental2/Tests31/Abholbeginn-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Alphaabdeckung-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Altbestand-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Arbeitsvorrang-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
@@ -670,7 +671,7 @@ native/Tal/EarthChecks.cs	Quelle	Godot-Client	Clienttest	BP-013	Quelltext	–
 native/Tal/EarthChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/EarthPanel.cs	Quelle	Godot-Client	Client	BP-013	Quelltext	–
 native/Tal/EarthPanel.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
-native/Tal/EnterpriseChecks.cs	Quelle	Godot-Client	Clienttest	BP-071 BP-069 BP-066 BP-065	Quelltext	–
+native/Tal/EnterpriseChecks.cs	Quelle	Godot-Client	Clienttest	BP-071 BP-069 BP-066 BP-065 BP-106 BP-115	Quelltext	–
 native/Tal/EnterpriseChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/EnterpriseWindow.cs	Quelle	Godot-Client	Client	BP-071 BP-069	Quelltext	–
 native/Tal/EnterpriseWindow.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
@@ -1340,7 +1341,7 @@ native/Tal/VillageArchitecture.cs	Quelle	Godot-Client	Client	BP-101 BP-011	Quell
 native/Tal/VillageArchitecture.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/VillageChecks.cs	Quelle	Godot-Client	Clienttest	BP-058	Quelltext	–
 native/Tal/VillageChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
-native/Tal/VillageMarket.cs	Quelle	Godot-Client	Client	BP-065 BP-067 BP-066	Quelltext	–
+native/Tal/VillageMarket.cs	Quelle	Godot-Client	Client	BP-065 BP-067 BP-066 BP-106 BP-115	Quelltext	–
 native/Tal/VillageMarket.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/VisualBenchmark.cs	Quelle	Godot-Client	Messwerkzeug	BP-117 BP-015 BP-101	Quelltext	–
 native/Tal/VisualBenchmark.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
@@ -1436,7 +1437,7 @@ native/TalCore/Enterprise.cs	Quelle	Hofsimulation	Kern	BP-071 BP-069 BP-122 BP-0
 native/TalCore/FarmDay.cs	Quelle	Hofsimulation	Kern	BP-136 BP-137 BP-043 BP-044	Quelltext	–
 native/TalCore/FarmFocus.cs	Quelle	Hofsimulation	Kern	BP-090 BP-094	Quelltext	–
 native/TalCore/FarmGrowth.cs	Quelle	Hofsimulation	Kern	BP-136 BP-137	Quelltext	–
-native/TalCore/FarmOverview.cs	Quelle	Hofsimulation	Kern	BP-106 BP-071 BP-025 BP-091 BP-103	Quelltext	–
+native/TalCore/FarmOverview.cs	Quelle	Hofsimulation	Kern	BP-106 BP-071 BP-025 BP-091 BP-103 BP-066	Quelltext	–
 native/TalCore/FarmReview.cs	Quelle	Hofsimulation	Kern	BP-071 BP-005 BP-068	Quelltext	–
 native/TalCore/FarmRules.cs	Quelle	Hofsimulation	Kern	BP-079 BP-024 BP-042 BP-065 BP-066	Quelltext	–
 native/TalCore/FenceTrace.cs	Quelle	Hofsimulation	Kern	BP-015 BP-016	Quelltext	–
@@ -1606,7 +1607,7 @@ native/TalTests/ContinuityTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	
 native/TalTests/ContourTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-030 BP-031 BP-042	Quelltext	–
 native/TalTests/CoolingTrials.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-068 BP-044 BP-071 BP-103 BP-043	Quelltext	–
 native/TalTests/CounselTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-137	Quelltext	–
-native/TalTests/DealTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-066 BP-106 BP-115	Quelltext	–
+native/TalTests/DealTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-066 BP-106 BP-115 BP-071 BP-079	Quelltext	–
 native/TalTests/DecimalTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-069 BP-122 BP-118	Quelltext	–
 native/TalTests/DeviceBenchmarkTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-082 BP-080 BP-081 BP-083 BP-084 BP-085	Quelltext	–
 native/TalTests/DispatchTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-064	Quelltext	–
@@ -1645,7 +1646,7 @@ native/TalTests/HouseFinishTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest
 native/TalTests/IntegrityTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-110	Quelltext	–
 native/TalTests/IntelligenceTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-082 BP-080 BP-081 BP-083 BP-084 BP-085	Quelltext	–
 native/TalTests/LinearBuildTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-015 BP-016	Quelltext	–
-native/TalTests/LogicAudit.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-121 BP-110 BP-025 BP-065 BP-115	Quelltext	–
+native/TalTests/LogicAudit.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-121 BP-110 BP-025 BP-065 BP-115 BP-066	Quelltext	–
 native/TalTests/LogisticsMatrix.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-117	Quelltext	–
 native/TalTests/LogisticsTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-068 BP-064 BP-066 BP-115	Quelltext	–
 native/TalTests/LotChecks.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-063	Quelltext	–
@@ -1657,7 +1658,7 @@ native/TalTests/PaletteTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-
 native/TalTests/PlacementTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-014	Quelltext	–
 native/TalTests/PlayTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-032	Quelltext	–
 native/TalTests/PrecisionTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-130	Quelltext	–
-native/TalTests/PriceGuard.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-122 BP-115 BP-065 BP-069 BP-072	Quelltext	–
+native/TalTests/PriceGuard.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-122 BP-115 BP-065 BP-069 BP-072 BP-066 BP-106	Quelltext	–
 native/TalTests/PriceTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-069 BP-064 BP-066 BP-115 BP-065 BP-086	Quelltext	–
 native/TalTests/Program.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-121 BP-068 BP-071 BP-115	Quelltext	–
 native/TalTests/ProvisionTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-065 BP-062	Quelltext	–

@@ -132,6 +132,6 @@ Mit **X** kannst du bis zu drei Angestellte einstellen, die im Dienst gießen, j
 
 - **Zeit sparen.** Im Fachmarkt findest du [sieben Werkzeuge](docs/Weitental2/SPIELTIPPS.md#was-bringen-die-neuen-werkzeuge), die nach dem Entladen unterschiedliche Arbeiten beschleunigen.
 - **Eine Terrasse einrichten.** Mische unter **Gestalten** eine Farbe für die Sitzfläche. Mit der Pipette übernimmst du den Ton für den zweiten Stuhl. [Einen Strauß für den Gartentisch binden](docs/Weitental2/SPIELTIPPS.md#den-gartentisch-decken-und-das-haus-gestalten).
-- **Die nächste Abholung planen.** Prüfe unter **J → Dorfhandel → Liefervertrag** Mindestgüte, Preis und Abholtage. Vergleiche die haltbare Ware im Haus mit der erwarteten Ernte. [Lieferfristen und Teilmengen prüfen](docs/Weitental2/SPIELTIPPS.md#abholtermine-im-liefervertrag).
+- **Die nächste Abholung planen.** Wähle unter **J → Dorfhandel → Liefervertrag** die **Erste Abholung** mit drei bis sieben Tagen Vorlauf. Prüfe Mindestgüte, Preis und Abholtage. Vergleiche die haltbare Ware im Haus mit der erwarteten Ernte. [Lieferfristen und Teilmengen prüfen](docs/Weitental2/SPIELTIPPS.md#abholtermine-im-liefervertrag).
 
 [Zurück zur Startseite](README.md) · [Alle Spieltipps](docs/Weitental2/SPIELTIPPS.md) · [Windows-Download](https://github.com/themakina/Bloom-Prosper/releases/latest)

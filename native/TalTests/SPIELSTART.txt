@@ -632,10 +632,12 @@ sieben Tage setzen. Die Vorgabe ist viermal im Wochenabstand. „Gesamtplan“
 zeigt den Saldo bis zum gewählten Tag, „Je Abend“ den Bedarf für jeden
 offenen Termin. Eine Lücke in der Vorschau löst keine Zahlung aus.
 
-Die erste Abholung ist drei Tage nach Abschluss. Bei einer Zusage an Tag 10
-für drei Termine alle zwei Tage kommt der Betrieb abends an Tag 13, 15 und
-17. Nur ein Vertrag kann gleichzeitig laufen. Eine offene Kaufanfrage kannst
-du ohne Strafe verstreichen lassen.
+Unter „Erste Abholung“ wählst du einen Abend in drei bis sieben Tagen.
+Bei einer Zusage an Tag 10 für drei Termine alle zwei Tage kommt der
+Betrieb mit der Vorgabe abends an Tag 13, 15 und 17. Beginnst du an Tag 15,
+folgen Tag 17 und 19. Prüfe, wie lange deine Ware frisch bleibt. Du kannst
+einen Vertrag gleichzeitig führen. Eine offene Kaufanfrage kannst du ohne
+Strafe verstreichen lassen.
 
 Wähle die Mindestgüte vor der Zusage. Bei B zählen auch A und Premium, bei A
 auch Premium. Bei „Nur Premium“ zählt ausschließlich diese Güte. Prüfe nach

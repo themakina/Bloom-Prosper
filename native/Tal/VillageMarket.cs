@@ -127,14 +127,24 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             T($"Tag {last.Day} · {last.Units}/{units} Stück · +{Euro.Show(last.Paid)} · −{Euro.Show(last.Fee)}",841,748,518,17,Green);  // ↳ Erlös und gezahlte Strafe bleiben als zwei Beträge erkennbar.
         }else T("Am Buchungslimit entfallen Abholung und Strafe.",841,748,518,17,Fade);  // ↳ Ein technischer Ausfall kostet keine Ware.
     }  // ↳ Ende der Bedingungen.
+    int firstDealDay=-1;  // ↳ Die Beschriftung der Abholabende hängt nur vom aktuellen Spieltag ab.
+    string[] dealStarts=[];  // ↳ Verwendet die Kalenderdaten während des ganzen Tages wieder.
     void DealChoices(){  // ↳ Ändert nur das noch unverbindliche Angebot.
+        if(firstDealDay!=F.Day){  // ↳ Erst nach einem Tageswechsel oder beim ersten Öffnen neu beschriften.
+            firstDealDay=F.Day;  // ↳ Alle Optionen beziehen sich auf den Tag der möglichen Zusage.
+            dealStarts=Enumerable.Range(Valley.DealLead,Valley.DealMaxLead-Valley.DealLead+1)  // ↳ Verwendet dieselben Grenzen wie die Vertragsprüfung.
+                .Select(lead=>$"Erste Abholung · Tag {(long)firstDealDay+lead}").ToArray();  // ↳ Zeigt den tatsächlichen Kalendertag statt eines Listenplatzes.
+        }  // ↳ Ende der Tagesauswahl.
+        Choice("deal.first",350,325,395,dealStarts,draftCycle.Lead-Valley.DealLead,  // ↳ Nur vor der Zusage kann der erste Abend festgelegt werden.
+            i=>draftCycle=draftCycle with{Start=i==0?null:Valley.DealLead+i},  // ↳ Die kürzeste Frist bleibt mit dem bisherigen Vertragsformat identisch.
+            "Verschiebt auch alle weiteren Abholungen. Prüfe vor der Zusage die Deckung je Abend.");  // ↳ Die Vorschau berücksichtigt die neue Terminfolge.
         Choice("deal.count",517,212,134,dealCounts,draftCycle.Count-1,i=>{  // ↳ Wählt zwischen einem und vier Abholabenden.
-            draftCycle=new(i+1,i==0?Valley.DealEvery:draftCycle.Every);  // ↳ Einmalige Abholung verwendet den einzigen zulässigen Eintrag ohne Zeitfolge.
-        },"Zahl der Abholungen ab dem dritten Tag nach der Zusage.");  // ↳ Erklärt den unveränderten Vorlauf.
+            draftCycle=draftCycle with{Count=i+1,Every=i==0?Valley.DealEvery:draftCycle.Every};  // ↳ Behält den ersten Abend auch bei Wechsel zur einmaligen Abholung.
+        },"Zahl der Termine ab dem gewählten ersten Abholabend.");  // ↳ Der Beginn kann unabhängig von der Vertragsdauer gewählt werden.
         if(draftCycle.Count==1)T("einmalig",658,230,138,17,Green,true);  // ↳ Für nur einen Termin entfällt die Abstandswahl.
-        else Choice("deal.interval",658,212,138,dealIntervals,draftCycle.Every-1,i=>draftCycle=new(draftCycle.Count,i+1),  // ↳ Ändert auch die Fristenvorschau und deren Lagerzuordnung.
+        else Choice("deal.interval",658,212,138,dealIntervals,draftCycle.Every-1,i=>draftCycle=draftCycle with{Every=i+1},  // ↳ Ändert nur den Abstand zwischen den Abholungen.
             "Abstand zwischen zwei Abholabenden in Spieltagen.");  // ↳ Kalender und Vertragsrhythmus bleiben unabhängig.
-    }  // ↳ Ende der beiden Angebotsfelder.
+    }  // ↳ Ende der Terminwahl.
     void DealCard(){  // ↳ Definiert die Aktion DealCard
         DealTripLine="";  // ↳ Keine veraltete Teilmenge beim Wechsel des Vertrags oder nach Entladung.
         DealTimeLine="";  // ↳ Entfernt den alten Zeithinweis auch nach einer Abholung.
@@ -177,7 +187,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             T(d.Blocked>0?"Am Buchungslimit entfällt die Abholung ohne Strafe.":"Bei Fehlmenge zahlst du, soweit die Kasse reicht.",263,666,475,16,Sub);  // ↳ Die straffreie Zahlungsgrenze von einer echten Fehlmenge trennen.
             return;  // ↳ Ein weiterer Vertrag kann hier nicht abgeschlossen werden.
         }  // ↳ Ende der aktiven Vertragsansicht.
-        var key=(V,V.Revision,F.Day,chartIndex,draftCycle,draftPartial,draftGrade);  // ↳ Reagiert auch ohne Tageswechsel oder Buchung auf die Terminauswahl.
+        (Valley,int,int,int,DealCycle,bool,int) OfferKey()=>(V,V.Revision,F.Day,chartIndex,draftCycle,draftPartial,draftGrade);  // ↳ Identifiziert das sichtbare Angebot einschließlich des gewählten ersten Termins.
+        var key=OfferKey();  // ↳ Hält die beim Zeichnen gültigen Bedingungen für die spätere Zusage fest.
         // Time is paused here. Do not count the beds on every repaint.
         if(dealStamp!=key||dealQuote==null){dealQuote=V.DealQuote(products[chartIndex],draftCycle,draftPartial,draftGrade);dealStamp=key;}  // ↳ Berechnet die aktualisierte Vorschau nur einmal pro Änderung.
         var q=dealQuote;  // ↳ Verwendet das zur Warenauswahl passende Angebot.
@@ -189,8 +200,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             return;  // ↳ Beendet den Aufruf
         }  // ↳ Ende von Bedingung q.Buyer==""
         DealChoices();  // ↳ Zeigt die Auswahl nur für Waren mit einem Angebot und vor der Unterschrift.
-        T($"{Valley.Content.Buyers[q.Buyer].Name}   ·   {q.Units} × {productNames[chartIndex]}",350,313,395,22,Milk,false,true);  // ↳ Zeigt Abnehmer und Menge je Abholung neben der Ware.
-        T($"{DealFrequency(q.Schedule)} · {DealMinimum(q.Grade)}",350,345,395,18,Sub);  // ↳ Nennt die Mindestgüte für jede Lieferung.
+        T($"{Valley.Content.Buyers[q.Buyer].Name}   ·   {q.Units} × {productNames[chartIndex]}",350,300,395,22,Milk,false,true);  // ↳ Lässt unter Käufer und Menge Platz für die erste Abholung.
         bool once=q.Schedule.Count==1;  // ↳ Einzelabholung und wiederkehrende Raten sind vor der Zusage unterscheidbar.
         DealSummary=q.AllowPartial?(once?$"Tag {q.First} · bis {Euro.Show(q.Price)}":$"{q.Schedule.Count} Termine · je bis {Euro.Show(q.Price)}")  // ↳ Der volle Lieferpreis wird bei einer Teilmenge nicht versprochen.
             +$" · Bonus {Euro.Show(q.Bonus)}":  // ↳ Der Bonus bleibt getrennt vom möglichen Erlös einer Abholung.
@@ -200,7 +210,12 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         T($"Strafe bei Fehlmenge je Termin {Euro.Show(q.Penalty)}",263,405,475,17,Milk);  // ↳ Die Buchungsgrenze führt nicht zu einer Vertragsstrafe.
         DealTable(q.Schedule,q.Outlook);  // ↳ Verwendet schon vor Vertragsabschluss dieselben Spalten und Warnungen.
         Button(235,622,533,51,q.AllowPartial?$"Vertrag schließen · {Euro.Show(q.Price/q.Units)} je Stück":  // ↳ Der volle Lieferpreis ist bei Teilmengen kein garantierter Erlös.
-            $"Vertrag schließen   ·   {Euro.Show(q.Price)}"+(once?"":" je Abholung"),()=>{dealStamp=null;App.Act(V.SignDeal(q));},  // ↳ Baut nach einer geänderten Vorschau auch bei Ablehnung die Terminliste neu auf.
+            $"Vertrag schließen   ·   {Euro.Show(q.Price)}"+(once?"":" je Abholung"),()=>{  // ↳ Bestätigt nur das tatsächlich angezeigte Angebot.
+                if(App.Panel!="village"||!dealView||V.Deal!=null||dealStamp!=key||OfferKey()!=key){  // ↳ Sperrt auch einen geänderten Entwurf vor dem nächsten Bildaufbau.
+                    dealStamp=null;App.Tell("Das Angebot hat sich geändert. Prüfe die Termine erneut.");return;  // ↳ Fordert eine neue Vorschau ohne Vertragsabschluss an.
+                }  // ↳ Ende der Prüfung des sichtbaren Angebots.
+                dealStamp=null;App.Act(V.SignDeal(q));  // ↳ Der Spielkern prüft die Konditionen vor der Buchung erneut.
+            },  // ↳ Ende der ausdrücklichen Zusage.
             blocked:q.Ok?null:q.Block,primary:true,control:"Liefervertrag schließen",advice:q.AllowPartial?"Teilmenge vereinbaren. Fehlende Stücke werden nicht nachgeholt. Bei Fehlmenge fällt die Strafe an.":  // ↳ Auch vor dem letzten Bestätigungsschritt gilt die gewählte Klausel.
                 once?$"Einmalige Abholung am Abend von Tag {q.First} zum Festpreis.":$"Abholung {DealFrequency(q.Schedule)} ab Tag {q.First} bis Tag {q.Last} zum Festpreis.");  // ↳ Beschreibt den festen Preis und die gewählten Abholabende.
     }  // ↳ Ende von DealCard

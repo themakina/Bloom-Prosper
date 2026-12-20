@@ -74,7 +74,7 @@
 006 030 038 039|Szenario|native/Tal|ReferenceFarm
 065 067 066 064|Client|native/Tal|SalesPathWindow
 065 067 066 038 115 134|Client|native/Tal|StandBids
-065 067 066|Client|native/Tal|VillageMarket
+065 067 066 106 115|Client|native/Tal|VillageMarket
 065 139 031 066 106|Client|native/Tal|SeedShopping
 065 139|Client|native/Tal|ShoppingGuide
 065 139 058|Client|native/Tal|StoreWindow
@@ -196,8 +196,8 @@
 065 062|Kerntest|native/TalTests|ProvisionTests
 060 061|Kerntest|native/TalTests|RouteTrials
 110|Kerntest|native/TalTests|IntegrityTests SaveTrial
-121 110 025 065 115|Kerntest|native/TalTests|LogicAudit
-122 115 065 069 072|Kerntest|native/TalTests|PriceGuard
+121 110 025 065 115 066|Kerntest|native/TalTests|LogicAudit
+122 115 065 069 072 066 106|Kerntest|native/TalTests|PriceGuard
 015 016|Kerntest|native/TalTests|LinearBuildTests
 068 064 066 115|Kerntest|native/TalTests|LogisticsTests
 063|Kerntest|native/TalTests|LotChecks
@@ -339,10 +339,10 @@
 071 069 122 072 038 068 044|Kern|native/TalCore|Statements
 071 069 122 025 066 068 044|Kerntest|native/TalTests|EnterpriseTests
 071 069|Client|native/Tal|EnterpriseWindow ForecastPage
-071 069 066 065|Clienttest|native/Tal|EnterpriseChecks
+071 069 066 065 106 115|Clienttest|native/Tal|EnterpriseChecks
 105 130 131 133 142|Client|native/Tal|Faces
 105 141 142|Clienttest|native/Tal|FaceChecks
-106 071 025 091 103|Kern|native/TalCore|FarmOverview
+106 071 025 091 103 066|Kern|native/TalCore|FarmOverview
 106 071 025|Kerntest|native/TalTests|OverviewTests
 106 071 025 091|Client|native/Tal|OverviewWindow
 106 071|Clienttest|native/Tal|OverviewChecks
@@ -353,7 +353,7 @@
 071 068|Kern|native/TalCore|Upkeep
 071 068|Kerntest|native/TalTests|UpkeepTests
 066 071 106 115|Kern|native/TalCore|Deals
-066 106 115|Kerntest|native/TalTests|DealTests
+066 106 115 071 079|Kerntest|native/TalTests|DealTests
 091|Kern|native/TalCore|BedCauses
 091|Kerntest|native/TalTests|CauseTests
 091 106|Client|native/Tal|CausesWindow
