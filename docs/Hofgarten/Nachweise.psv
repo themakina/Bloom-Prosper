@@ -995,3 +995,7 @@ einstreu|TalCore/CoopGear.cs|TalTests/CoopGearTests.cs|Stallkern|OK Einstreu ·|
 brutnest|TalCore/CoopGear.cs|TalTests/CoopGearTests.cs|Stallkern|OK Brutnest ·|Nest
 stallausstattung|TalCore/CoopGear.cs|TalTests/CoopGearTests.cs|Stallkern|OK Stallausstattung ·|Tampered
 stallpflege|Tal/CoopGearWindow.cs|Tal/CoopGearChecks.cs|Stallspiel|OK STALLPFLEGE ·|CoopGearChecks
+geschichtekatalog31|TalCore/Storybook.cs|TalTests/StoryTests.cs|Geschichtekern|OK TALGESCHICHTE KATALOG ·|Catalogue
+geschichte31|TalCore/Storybook.cs|TalTests/StoryTests.cs|Geschichtekern|OK TALGESCHICHTE ABLAUF ·|Finale
+geschichteschutz31|TalCore/Storybook.cs|TalTests/StoryTests.cs|Geschichtekern|OK TALGESCHICHTE SCHUTZ ·|Tampering
+geschichtespiel31|Tal/StoryPanel.cs|Tal/StoryChecks.cs|Geschichtespiel|OK TALGESCHICHTE FENSTER ·|StoryChecks

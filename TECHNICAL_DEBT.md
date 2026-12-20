@@ -4,6 +4,8 @@
 
 ## Welche Übergaben sind noch offen?
 
+- **BP-094.14, in Entwicklung auf main.** Die Talgeschichte erzählt zwölf feste Kapitel. Die Briefe kennen weder Freundschaftsstufen noch Feste aus dem Dorfkalender, nach Kapitel 12 kommt kein weiteres. Das Fenster hat kein eigenes Hilfethema, weil die Zuordnung der Hilfethemen in `GuideSheet.cs` liegt. F1 öffnet dort die allgemeine Hilfe. Die Mengen sind mit gespielten Höfen gemessen (`Tal.Tests --geschichte-messung 6 168`), nicht mit Menschen. Dorfanfragen erfüllen die gespielten Höfe nie, ob „Die erste Anfrage“ für neue Spieler verständlich ist, bleibt offen. Wer Kapitel anhängt, prüft alle Texte mit `--tal-check --tal-geschichte` auf ungekürzte Zeilen. Unter Windows ist die Talgeschichte weder gebaut noch gespielt.
+
 - BP-050.04, BP-051.02, BP-053.01 und BP-053.03 · Futterautomat, Tanktränke, Einstreu und Brutnest bedient nur die Hofperson. Angestellte füllen Automat und Tank nicht, reinigen nicht und rechnen den Automaten nicht in ihre Futterplanung ein. Beim Abriss des Stalls gehen Futter im Automaten, Wasser im Tank, Einstreu und Mist verloren. Der Mist wird noch nicht verwertet. Stroh steht als gewöhnliche Ausgabe und nicht in der Eierkostenstelle. Bei gesperrtem Zulauf meldet die Hofpost fehlendes Wasser, ohne auf den Zulauf zu verweisen. Die Seite „Ausstattung“ und die Bruteier im Stall unter Windows mit großer Schrift ansehen.
 
 - BP-106.02 · Der Ernteplan nennt die früheste Reife aus den ausstehenden Wachstumsnächten. Künftiger Wassermangel, Wachstumspausen und ein noch nicht begonnener Wiederaustrieb sind keine festen Termine. Nachfrage, Marktpreis und Lagerbelegung am jeweiligen Tag bleiben getrennt.

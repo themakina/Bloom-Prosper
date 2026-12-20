@@ -23,6 +23,7 @@
 065 062 018|Client|native/Tal|CentreArchitecture CentreView MarketMotion Merchandise Pavilion Storefront
 065 062 018 111 066|Client|native/Tal|CentrePanel
 090 094 038 064 066|Client|native/Tal|ChronicleWindow
+094 090 092 137|Client|native/Tal|StoryPanel
 068 044 043 071 014|Client|native/Tal|ColdWindow
 068|Client|native/Tal|Refrigeration
 017 021 134|Client|native/Tal|ConstructionPanel
@@ -99,6 +100,7 @@
 014 015 016 017 030 031 134 135 021 101 068|Clienttest|native/Tal|FreeBuildChecks
 100|Clienttest|native/Tal|CameraChecks
 090 094|Clienttest|native/Tal|ChronicleChecks
+094 090 137|Clienttest|native/Tal|StoryChecks
 072 090|Clienttest|native/Tal|TakeoverChecks
 090 094 038 064 066|Clienttest|native/Tal|ShowChecks
 038 032 136 134 024|Clienttest|native/Tal|BreedingChecks
@@ -129,6 +131,7 @@
 065 066|Kern|native/TalCore|BuyerChoice SalesRoutes
 090 094 038 064|Kern|native/TalCore|Chronicle
 090 094|Kern|native/TalCore|Ehrungen.psv FarmFocus
+094 090 092 058|Kern|native/TalCore|Storybook Talgeschichte.psv
 090 094 038 064 066 110 115|Kern|native/TalCore|VillageShow
 068 044 065 066 115 071 043 038 064 094|Kern|native/TalCore|ColdChain
 138|Kern|native/TalCore|DiscoverySearch
@@ -189,6 +192,7 @@
 035 065 063|Client|native/Tal|FloristryWindow
 035 036|Kerntest|native/TalTests|BotanyTests
 090 094 111|Kerntest|native/TalTests|ChronicleTests
+094 090|Kerntest|native/TalTests|StoryTests
 090 094 111 038 064 066 115|Kerntest|native/TalTests|ShowTests
 004|Kerntest|native/TalTests|ClockTests
 114 068 044|Kerntest|native/TalTests|ContentTests

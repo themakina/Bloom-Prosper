@@ -141,6 +141,10 @@ Der Kaufknopf im Planer und die Preisschilder auf der Karte zeigen den geltenden
 
 > 3D · 0.2.0.19 · Der Handstart bleibt bei 32,00 € und sechs Samen. Das separate Beispiel verwendet erspielte Anlagen. Die verglichenen Grafikprofile haben dieselben Anfangs- und Endstände je Szene. Sie ändern keine Nachfrage, Erträge oder Wasserbilanz.
 
+### Wie schwer sind die Anliegen der Talgeschichte?
+
+**In Entwicklung auf main (BP-094.14).** `Tal.Tests --geschichte-messung 6 168` spielt sechs Welten je 168 Tage mit den Strategien Wachstum und Grundhof, ohne die Anliegen gezielt anzugehen. Je Anliegen zählt die Messung, auf wie vielen Höfen es innerhalb seines Kapitels erfüllt wird, nach wie vielen Tagen und mit welchem Zuwachs je Tag. Die Mengen für Ernte, Verkauf und Umsatz erreichen alle Höfe, im Median nach 5 bis 11 von 14 Tagen. In mindestens der Hälfte der Welten erfüllt der Wachstumshof 24 und der Grundhof 21 der 36 Anliegen. Nie erfüllt werden Anliegen zu Tätigkeiten, die beide Strategien nicht spielen: Dorfanfragen, Dorfschau, Eier, Gläser, Personal, eigene Saat, Kreuzung und Fische. Die Mengen stehen in [Talgeschichte.psv](native/TalCore/Talgeschichte.psv) und gelten für Jahreszeiten von 14 Tagen. Vor einer Änderung die Messung mit denselben Welten wiederholen und Mengen nur senken.
+
 ## 0.2.0.18 · Ab wann tragen sich Anschaffungen?
 
 [32 Vergleichswelten mit jeweils sechs Verkaufswegen](docs/Weitental2/TESTING.md) · Für die folgende Betrachtung bewirtschaftet die Figur ein Beet und liefert nach Erreichen von 270 € nur noch wöchentlich. Der Preis dieser Ruhe lässt sich in verdorbenen Portionen oder Kosten für zusätzliche Arbeit und Lagerung ausdrücken. Die 270 € dienen ausschließlich dem Versuch.

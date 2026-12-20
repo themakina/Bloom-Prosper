@@ -264,6 +264,8 @@ Werkzeug, Kontextmenü und Inspektor (BP-134.03 und BP-134.04) verwenden dieselb
 
 Hofchronik, Ansehen, Dorfschau und Stammkundschaft (BP-090.01 bis BP-090.04 und BP-094.04 bis BP-094.06) verbinden Entscheidungen über mehrere Jahre. Bei Erweiterungen Wertungen, Medaillen, Siegel und Spezialisierungen aus den Einträgen nachvollziehbar erhalten. Nächste Ziele sind Erfolge für Vertragstreue, gemeinsame Dorfprojekte, Ereignisse mit Vorsorge und weitere Teilnehmer bei der Dorfschau.
 
+Die Talgeschichte (BP-094.14, in Entwicklung auf main) gibt den ersten drei Jahren einen roten Faden: zwölf Kapitel mit Briefen und 36 freiwilligen Anliegen aus dem Dorf, belohnt mit Ansehen in der Wertung Nachbarschaft. Nächste Schritte sind Briefe, die Freundschaftsstufen der Dorfbewohner aufgreifen, Kapitel zu Festen aus dem Dorfkalender und ein zweiter Bogen ab dem vierten Jahr. Kapitel und Anliegen nur am Ende des Katalogs anhängen.
+
 Die Zucht von Erbse und Buschbohne verbindet Saatposten, Kreuzung, Auslese, Stammbaum und Hofsorte. Reservierte Saat schützen (BP-038.17). Neue Erbanlagen nur anhängen, ihre gespeicherte Bedeutung erhalten. Für BP-038.09 Geschmack, Seltenheit und Sortenname über Dorfrunde, Stand, Markt, Nachfrage und Prognose hinweg prüfen. Danach weitere Kulturen, Zuchtlinien und Sortentausch im Dorf ergänzen.
 
 ## Mehr Vielfalt im Anbau

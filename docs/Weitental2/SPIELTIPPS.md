@@ -11,7 +11,7 @@ Die Spieltipps gelten für [Windows 1.4.0.0](https://github.com/themakina/Bloom-
 | Tiere halten | [Hühner](#hühner-versorgen) · [Stall ausstatten](#stall-ausstatten) · [Stallarbeit abgeben](#stallarbeit-abgeben) · [Angeln und Fischzucht](#angeln-und-fische-züchten) |
 | Den Hof ausbauen | [Beete und Wege](#beete-und-wege-gestalten) · [Gebäude](#bauen-und-material-einkaufen) · [Gelände](#gelände-verändern) |
 | Ware bewegen | [Fachmarkt](#einkauf-und-lieferung) · [Routen](#gartenarbeit-planen) · [Lager und Kühlung](#ernte-lagern-und-kühlen) |
-| Den Betrieb führen | [Dorfhandel](#im-dorf-handeln) · [Personal](#personal-einstellen-und-einplanen) · [Aushilfe und Hofkasse](#einen-ausbau-bezahlen) · [Gewinn und Verlust](#was-verdient-der-hof) · [Hofchronik und Stammkunden](#hofchronik-ansehen-und-stammkunden) · [Dorfschau](#dorfschau-und-schausiegel) · [Schwerpunkte](#schwerpunkte-des-hofs) |
+| Den Betrieb führen | [Dorfhandel](#im-dorf-handeln) · [Personal](#personal-einstellen-und-einplanen) · [Aushilfe und Hofkasse](#einen-ausbau-bezahlen) · [Gewinn und Verlust](#was-verdient-der-hof) · [Hofchronik und Stammkunden](#hofchronik-ansehen-und-stammkunden) · [Talgeschichte](#talgeschichte-was-wünscht-sich-das-dorf) · [Dorfschau](#dorfschau-und-schausiegel) · [Schwerpunkte](#schwerpunkte-des-hofs) |
 | Den Tag planen | [Tagesplanung](#den-tag-planen) · [Sprachmodell](#lokales-sprachmodell-einrichten) |
 
 ## Fenster wechseln und den Hof im Blick behalten
@@ -1294,6 +1294,24 @@ Jede Auszeichnung bringt Ansehen. Das Ansehen bleibt dir erhalten und bestimmt, 
 Kauft ein Haushalt länger als 10 Tage nichts, ruht eine Stufe. Nach mehr als 28 Tagen ruhen zwei. Der nächste Einkauf holt sie zurück. Sagst du eine vereinbarte Übergabe selbst ab, kostet das 2 Punkte. Den Stand aller Haushalte findest du unter **J → Hofchronik → Stammkunden** und unter **Handel → Lieferungen → Haushalte → Stammkunden**.
 
 **Meldungen abschalten** · Eine neue Auszeichnung erscheint als Karte und in den Meldungen. Unter **N → Hinweise anpassen** kannst du **Auszeichnungen und Chronik** ausschalten. Die Einträge entstehen trotzdem.
+
+[Zurück zur Themenübersicht](#spieltipps-für-hof-und-garten)
+
+## Talgeschichte: Was wünscht sich das Dorf?
+
+> **In Entwicklung nach Windows 1.4.0.0** · Die Talgeschichte fehlt im Windows-Paket 1.4.0.0.
+
+**Wann beginnt sie?** · Am Morgen, nachdem [dein Hof läuft](../../WEITENTAL.md#nach-dem-ersten-verkauf), liegt der erste Brief in der Hofpost. Danach schreibt dir höchstens einmal je Jahreszeit jemand aus dem Dorf: Mira, die Küche des Gasthauses oder einer der vier Haushalte. So erzählen zwölf Kapitel die ersten drei Jahre deines Hofs.
+
+**Worum wirst du gebeten?** · Jeder Brief nennt drei Anliegen, die zu deinem Hof passen, zum Beispiel 20 Stück ernten, sechs Stück an Ida verkaufen, einen Hühnerstall bauen oder bei der [Dorfschau](#dorfschau-und-schausiegel) mitmachen. Es zählt, was du ab dem Brief tust. Steht der Stall schon, ist dieses Anliegen sofort erfüllt. Mengen wie Ernte, Verkauf oder Umsatz gelten für Jahreszeiten mit 14 Tagen. Bei 7 Tagen halbiert, bei 28 Tagen verdoppelt das Spiel sie.
+
+**Wo finde ich die Briefe?** · Öffne **J → Hofchronik**. In der linken Spalte steht neben **Ansehen** die Schaltfläche **Talgeschichte**. Das Fenster zeigt das offene Kapitel mit dem Brief, den drei Anliegen, ihrem Fortschritt und dem letzten Tag. **Übersicht** listet alle zwölf Kapitel, **Lesen** öffnet ein früheres. Unter **N** führt **Zur Talgeschichte** von jedem Brief und jedem Dank zum passenden Kapitel. Die Hofsuche findet das Fenster unter „Anliegen“.
+
+**Muss ich alles erfüllen?** · Nein. Ein Kapitel bleibt eine Jahreszeit lang offen. Was du bis dahin nicht schaffst, verfällt ohne Folgen. Das nächste Kapitel beginnt frühestens mit der nächsten Jahreszeit. Mit **Überspringen** legst du ein Anliegen beiseite, **Aufnehmen** holt es bis zum Ende des Kapitels zurück. Beides kostet nichts. Sind alle drei Anliegen erfüllt oder übersprungen, schließt das Kapitel in der Nacht.
+
+**Was bringt es dir?** · Für jedes erfüllte Anliegen bedankt sich die Person in der Hofpost. Die Wertung **Nachbarschaft** in der [Hofchronik](#hofchronik-ansehen-und-stammkunden) zählt deine erfüllten Anliegen: fünf Auszeichnungen bei 3, 9, 18, 27 und 36 Anliegen mit zusammen 20 Ansehen. Mit ihr hat die Hofchronik 122 Auszeichnungen in 34 Wertungen. Geld oder Ware gibt es für Anliegen nicht. Abgeschlossene Kapitel stehen mit ihrem Ergebnis in der **Chronik**.
+
+**Als Vorhaben anheften** · Hast du noch kein Vorhaben gewählt, heftet das erste Kapitel die Talgeschichte an. Solange kein Fenster offen ist, steht dann oben die Zeile **Talgeschichte** mit Kapitel und erfüllten Anliegen. Ein Klick öffnet das Kapitel, **×** blendet die Zeile aus. Im Fenster schaltest du **Anheften** ein oder aus. Unter **Möglichkeiten am Hof → Eigene Vorhaben** wählst du ein anderes Vorhaben.
 
 [Zurück zur Themenübersicht](#spieltipps-für-hof-und-garten)
 
