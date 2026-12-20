@@ -153,7 +153,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             return No("Ungültige KI-Einstellung.");  // ↳ Meldet die Ablehnung „Ungültige KI-Einstellung.“
         if(Policy(module)==policy)return Yes("Einstellung unverändert.");  // ↳ Meldet den Erfolg „Einstellung unverändert.“, falls Policy(module)==policy
         var book=S.Intelligence??=new();  // ↳ Initialisiert book mit S.Intelligence??=new()
-        if(module=="memory"&&book.Contracts==null&&Deal?.Pickups!=null)book.Contracts=EarlierPickups();  // ↳ Beim ersten Wechsel nur Abholungen aus der bisher erlaubten Rückschau übernehmen.
+        if(module=="memory"&&book.Contracts==null&&Contracts.Any(d=>d.Pickups!=null))book.Contracts=EarlierPickups();  // ↳ Auch vorübergehend nachrangige Verträge bei der Lesesperre schützen.
         if(policy==new ModulePolicy())book.Policies.Remove(module);else book.Policies[module]=policy;  // ↳ Entfernt module aus book.Policies, falls policy==new ModulePolicy()
         book.SettingsRevision=book.SettingsRevision==int.MaxValue?1:book.SettingsRevision+1;  // ↳ Setzt book.SettingsRevision auf je nach book.SettingsRevision=… entweder 1 oder book.SettingsRevi…
         Revision++;  // ↳ Erhöht Revision um eins
@@ -168,7 +168,10 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     }  // ↳ Die Liste enthält weder Lagerplätze noch fremde Erinnerungen.
     List<ContractMemory> EarlierPickups(){  // ↳ Für alte Höfe nur die geprüften Einzelbelege des laufenden Vertrags auswerten.
         List<ContractMemory> notes=[];  // ↳ Aus allgemeinen Tageseinnahmen lässt sich kein Betrieb ableiten.
-        if(Policy("memory").CanRead&&Deal is {Pickups:{} saved} d)foreach(var slip in saved)AddPickup(notes,d,slip,0);  // ↳ Der Abschlussbonus ist erst am letzten Tag möglich.
+        if(Policy("memory").CanRead){  // ↳ Bei gesperrtem Gedächtnis auch weitere Verträge auslassen.
+            var saved=Contracts.Where(d=>d.Pickups!=null).SelectMany(d=>d.Pickups!.Select(slip=>(Deal:d,Slip:slip)));  // ↳ Jede frühere Abholung gehört zu genau einem laufenden Vertrag.
+            foreach(var entry in saved.OrderBy(x=>x.Slip.Day))AddPickup(notes,entry.Deal,entry.Slip,0);  // ↳ Älteste zuerst einfügen, damit der jüngste Termin oben steht.
+        }  // ↳ Keine Einzelbelege abgeschlossener Altverträge erfinden.
         return notes;  // ↳ Eine reine Auskunft verändert keinen Spielstand.
     }  // ↳ Eine bereits gelöschte Liste wird niemals erneut eingelesen.
     void RememberPickup(SupplyDeal d,DealPickup pickup){  // ↳ Genau einmal pro geschlossenem Abholtermin.

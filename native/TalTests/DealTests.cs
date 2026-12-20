@@ -1010,6 +1010,23 @@ static class DealTests  // ↳ Definiert die Klasse DealTests
         Console.WriteLine("OK VERTRAGSKASSE · 25,70 € Ausfallrisiko vor 12,24 € Rate · Tag 8 nach Laden · Entwarnung durch Ersatzware");  // ↳ Kennzeichnet die Gegenprobe beider Tagesabschlüsse.
     }  // ↳ Ende von MissedBeforeRepayment
 
+    static void RecallParallel(){  // ↳ Zwei laufende Aufträge derselben Ware mit verschiedenen Partnern.
+        var v=Valley.Create(263);v.F.Money=500;  // ↳ Dieselben Voraussetzungen wie im Abholvergleich.
+        var inn=v.DealQuote("pumpkin",new(2,2){Start=1},quantity:2,buyer:"inn");Good(v.SignDeal(inn));  // ↳ Die erste Lieferung ist schon am Folgetag fällig.
+        var mill=v.DealQuote("pumpkin",new(2,2){Start=2},quantity:2,buyer:"mill");Good(v.SignDeal(mill));  // ↳ Die Mühle wechselt sich mit dem Gasthaus ab.
+        Good(v.Finish());  // ↳ Noch keine Abholung am Tag der Unterschrift.
+        foreach(var order in new[]{inn,mill}){  // ↳ Je ein bezahlter Termin beider Käufer.
+            Supply(v,order.K,2,1);Good(v.Finish());v=Reload(v);  // ↳ Die verkleinerte Vollmenge zählt als erfüllt.
+            var entry=v.RecallContracts(order.Buyer,"erfüllt").Single();  // ↳ Die Suche darf keinen Teilmengenhinweis liefern.
+            Check(entry.Required==2&&entry.Units==2&&entry.Day==order.First&&entry.Paid==order.Price,"Voller kleiner Vertrag beim richtigen Abnehmer");  // ↳ Ursprüngliche Menge und Frist am echten Beleg prüfen.
+        }  // ↳ Beide Verträge laufen noch.
+        var bad=Reload(v);bad.S.Intelligence!.Contracts![0]=bad.S.Intelligence.Contracts[0] with{Quantity=1};Reject(bad);  // ↳ Eine kleinere Sollmenge als die Übergabe ist ungültig.
+        v.S.Intelligence!.Contracts=null;v=Reload(v);  // ↳ Ein Hof enthält nur die ursprünglichen Einzelbelege der beiden laufenden Verträge.
+        Check(v.RecallContracts(inn.Buyer).Single().Day==inn.First&&v.RecallContracts(mill.Buyer).Single().Day==mill.First,"Übernahme beider laufenden Verträge");  // ↳ Keine Übernahme nur des nächsten Auftrags.
+        Good(v.ForgetContracts(inn.Buyer));v=Reload(v);  // ↳ Einzelnen Käufer trotz noch offener Termine vergessen.
+        Check(v.RecallContracts(inn.Buyer).Count==0&&v.RecallContracts(mill.Buyer).Single().Paid==mill.Price,"Andere Abholung bleibt erhalten");  // ↳ Der noch laufende Vertrag ersetzt keinen gelöschten Nachweis.
+        Console.WriteLine("OK PARALLELRÜCKBLICK · zwei verkleinerte Vollmengen, verschiedene Käufer und Preise, zwei Altbelege, getrenntes Vergessen");  // ↳ Die Suchergebnisse und Mengen neben der Zahlungsprobe abnehmen.
+    }  // ↳ Diese Gegenprobe ergänzt den bestehenden Zehnjahresvergleich.
     static void RecallDecade(){  // ↳ Zehn vollständige Jahre mit laufenden Verträgen und einem frühen Hofverkauf.
         var(v,ask)=IntelligenceTests.Context();v.Game.SetLength(7);v.F.Money=500;  // ↳ Kurze Jahreszeiten mit echtem Tagesabschluss.
         var ticket=v.Brain.Prepare(ask)!;OutletWork(v,v.Brain.Commit(ticket,ticket.Selected));  // ↳ Ein Apfel wechselt nach Zahlung den Besitzer.
@@ -1073,6 +1090,7 @@ static class DealTests  // ↳ Definiert die Klasse DealTests
     }  // ↳ Abschluss der Gegenprobe für Abholungen.
     public static void Run(){  // ↳ Definiert die Aktion Run
         ContractRecall();  // ↳ Nur abgeschlossene Termine als Betriebserinnerung auswerten.
+        RecallParallel();  // ↳ Kleinere Mengen und abwechselnde Verträge derselben Ware getrennt erinnern.
         RecallDecade();  // ↳ Die getrennte Suche nach zehn vollständigen Jahren prüfen.
         ShiftedCash();  // ↳ Prüft die Zahlungsfolge bei selbst gewähltem Vorlauf.
         MissedBeforeRepayment();  // ↳ Prüft gleichzeitig fällige Lieferung und Rate.
